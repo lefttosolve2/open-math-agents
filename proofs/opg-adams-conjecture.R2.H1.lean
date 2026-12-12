@@ -44,11 +44,6 @@ def pathSet {n : ℕ} (adj : Fin n → Fin n → Prop) (x y : Fin n) : Set (List
 noncomputable def pathCount {n : ℕ} (adj : Fin n → Fin n → Prop) (x y : Fin n) : ℕ :=
   (pathSet adj x y).ncard
 
-theorem mem_pathSet_iff {n : ℕ} (adj : Fin n → Fin n → Prop) (x y : Fin n) (l : List (Fin n)) :
-    l ∈ pathSet adj x y ↔
-      l.Nodup ∧ l.IsChain adj ∧ l.head? = some x ∧ l.getLast? = some y :=
-  Iff.rfl
-
 /-! ## List facts -/
 
 section ListFacts
@@ -404,203 +399,7 @@ theorem decrease_of_paths {n : ℕ} (adj : Fin n → Fin n → Prop) (hirr : ∀
   have h1 := one_le_pathCount adj hirr a b hab
   omega
 
-/-- The reversal of `a -> b` decreases the number of cycles exactly when there are at most as
-many paths from `a` to `b` as from `b` to `a`. -/
-theorem decrease_iff {n : ℕ} (adj : Fin n → Fin n → Prop) (hirr : ∀ i, ¬ adj i i)
-    (htour : ∀ i j, i ≠ j → (adj i j ↔ ¬ adj j i)) (a b : Fin n) (hab : adj a b) :
-    (cycles (reverse adj a b)).ncard < (cycles adj).ncard ↔
-      pathCount adj a b ≤ pathCount adj b a := by
-  have h := gain_identity adj hirr htour a b hab
-  have h1 := one_le_pathCount adj hirr a b hab
-  constructor
-  · intro h2
-    omega
-  · intro h2
-    omega
-
-/-- The gain identity over the integers. -/
-theorem gain_identity_int {n : ℕ} (adj : Fin n → Fin n → Prop) (hirr : ∀ i, ¬ adj i i)
-    (htour : ∀ i j, i ≠ j → (adj i j ↔ ¬ adj j i)) (a b : Fin n) (hab : adj a b) :
-    ((cycles adj).ncard : ℤ) - (cycles (reverse adj a b)).ncard =
-      (pathCount adj b a : ℤ) - pathCount adj a b + 1 := by
-  have h := gain_identity adj hirr htour a b hab
-  have h1 := one_le_pathCount adj hirr a b hab
-  omega
-
 /-! ## Further path API -/
-
-/-- The only path from a vertex to itself is the one-vertex list. -/
-theorem pathSet_self (adj : Fin n → Fin n → Prop) (x : Fin n) : pathSet adj x x = {[x]} := by
-  ext l
-  simp only [Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨hnd, _, hh, hlast⟩
-    obtain ⟨t, rfl⟩ := exists_eq_cons_of_head? hh
-    rcases t with _ | ⟨z, t⟩
-    · rfl
-    · exfalso
-      rw [List.getLast?_cons_cons] at hlast
-      exact (List.nodup_cons.1 hnd).1 (List.mem_of_getLast? hlast)
-  · rintro rfl
-    exact ⟨List.nodup_singleton x, List.isChain_singleton x, rfl, rfl⟩
-
-theorem pathCount_self (adj : Fin n → Fin n → Prop) (x : Fin n) : pathCount adj x x = 1 := by
-  rw [pathCount, pathSet_self, Set.ncard_singleton]
-
-/-- Splitting the paths from `x` to `y` by their first arc `x -> z`. -/
-theorem pathSet_eq_iUnion_first (adj : Fin n → Fin n → Prop) (x y : Fin n) (hxy : x ≠ y) :
-    pathSet adj x y = ⋃ z, List.cons x '' {l | l ∈ pathSet adj z y ∧ x ∉ l ∧ adj x z} := by
-  ext l
-  simp only [Set.mem_iUnion, Set.mem_image]
-  constructor
-  · rintro ⟨hnd, hch, hh, hlast⟩
-    obtain ⟨t, rfl⟩ := exists_eq_cons_of_head? hh
-    rcases t with _ | ⟨z, t⟩
-    · simp only [List.getLast?_singleton, Option.some.injEq] at hlast
-      exact absurd hlast hxy
-    · rw [List.getLast?_cons_cons] at hlast
-      rw [List.isChain_cons_cons] at hch
-      exact ⟨z, z :: t, ⟨⟨(List.nodup_cons.1 hnd).2, hch.2, rfl, hlast⟩,
-        (List.nodup_cons.1 hnd).1, hch.1⟩, rfl⟩
-  · rintro ⟨z, l, ⟨⟨hnd, hch, hh, hlast⟩, hx, hxz⟩, rfl⟩
-    obtain ⟨t, rfl⟩ := exists_eq_cons_of_head? hh
-    refine ⟨List.nodup_cons.2 ⟨hx, hnd⟩, List.isChain_cons_cons.2 ⟨hxz, hch⟩, rfl, ?_⟩
-    rw [List.getLast?_cons_cons]
-    exact hlast
-
-/-- First-step form, with the adjacency `x -> z` as a condition inside each term. -/
-theorem pathCount_eq_sum_first' (adj : Fin n → Fin n → Prop) (x y : Fin n) (hxy : x ≠ y) :
-    pathCount adj x y = ∑ z, {l | l ∈ pathSet adj z y ∧ x ∉ l ∧ adj x z}.ncard := by
-  rw [pathCount, pathSet_eq_iUnion_first adj x y hxy, Set.ncard_iUnion_of_finite,
-    finsum_eq_sum_of_fintype]
-  · exact Finset.sum_congr rfl fun z _ => Set.ncard_image_of_injective _ List.cons_injective
-  · intro z
-    exact ((pathSet_finite adj z y).subset fun l hl => hl.1).image _
-  · intro z z' hzz'
-    show Disjoint _ _
-    refine Set.disjoint_left.2 ?_
-    rintro _ ⟨l, ⟨⟨_, _, hh, _⟩, _⟩, rfl⟩ ⟨l', ⟨⟨_, _, hh', _⟩, _⟩, heq⟩
-    apply hzz'
-    have hl : l' = l := List.cons_injective heq
-    rw [hl, hh] at hh'
-    exact Option.some.inj hh'
-
-/-- First-step form: for `x` different from `y`, the paths from `x` to `y` are counted by the
-out-neighbour `z` of `x` they visit second, each contributing the paths from `z` to `y` that
-avoid `x`. -/
-theorem pathCount_eq_sum_first (adj : Fin n → Fin n → Prop) [DecidableRel adj] (x y : Fin n)
-    (hxy : x ≠ y) :
-    pathCount adj x y =
-      ∑ z ∈ Finset.univ.filter (fun z => adj x z), {l | l ∈ pathSet adj z y ∧ x ∉ l}.ncard := by
-  rw [pathCount_eq_sum_first' adj x y hxy, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  split_ifs with h
-  · congr 1
-    ext l
-    exact ⟨fun hl => ⟨hl.1, hl.2.1⟩, fun hl => ⟨hl.1, hl.2, h⟩⟩
-  · have hempty : {l | l ∈ pathSet adj z y ∧ x ∉ l ∧ adj x z} = (∅ : Set (List (Fin n))) :=
-      Set.eq_empty_of_forall_notMem fun l hl => h hl.2.2
-    rw [hempty, Set.ncard_empty]
-
-/-- Reversing a path gives a path of the converse digraph. -/
-theorem reverse_mem_pathSet_iff (adj : Fin n → Fin n → Prop) (x y : Fin n) (l : List (Fin n)) :
-    l.reverse ∈ pathSet (fun u v => adj v u) y x ↔ l ∈ pathSet adj x y := by
-  show (_ ∧ _ ∧ _ ∧ _) ↔ (_ ∧ _ ∧ _ ∧ _)
-  rw [List.nodup_reverse, List.isChain_reverse, List.head?_reverse, List.getLast?_reverse]
-  exact ⟨fun ⟨h1, h2, h3, h4⟩ => ⟨h1, h2, h4, h3⟩, fun ⟨h1, h2, h3, h4⟩ => ⟨h1, h2, h4, h3⟩⟩
-
-theorem pathCount_flip (adj : Fin n → Fin n → Prop) (x y : Fin n) :
-    pathCount (fun u v => adj v u) y x = pathCount adj x y := by
-  have h : pathSet (fun u v => adj v u) y x = List.reverse '' pathSet adj x y := by
-    ext l
-    constructor
-    · intro hl
-      refine ⟨l.reverse, (reverse_mem_pathSet_iff adj x y l.reverse).1 ?_, List.reverse_reverse l⟩
-      rw [List.reverse_reverse]
-      exact hl
-    · rintro ⟨l, hl, rfl⟩
-      exact (reverse_mem_pathSet_iff adj x y l).2 hl
-  rw [pathCount, pathCount, h, Set.ncard_image_of_injective _ List.reverse_injective]
-
-theorem ncard_avoid_flip (adj : Fin n → Fin n → Prop) (w x y : Fin n) (P : Prop) :
-    {l | l ∈ pathSet (fun u v => adj v u) y x ∧ w ∉ l ∧ P}.ncard =
-      {l | l ∈ pathSet adj x y ∧ w ∉ l ∧ P}.ncard := by
-  have h : {l | l ∈ pathSet (fun u v => adj v u) y x ∧ w ∉ l ∧ P} =
-      List.reverse '' {l | l ∈ pathSet adj x y ∧ w ∉ l ∧ P} := by
-    ext l
-    constructor
-    · rintro ⟨hl, hw, hP⟩
-      refine ⟨l.reverse, ⟨(reverse_mem_pathSet_iff adj x y l.reverse).1 ?_, ?_, hP⟩,
-        List.reverse_reverse l⟩
-      · rw [List.reverse_reverse]
-        exact hl
-      · rw [List.mem_reverse]
-        exact hw
-    · rintro ⟨l, ⟨hl, hw, hP⟩, rfl⟩
-      refine ⟨(reverse_mem_pathSet_iff adj x y l).2 hl, ?_, hP⟩
-      rw [List.mem_reverse]
-      exact hw
-  rw [h, Set.ncard_image_of_injective _ List.reverse_injective]
-
-/-- Last-step form, with the adjacency `z -> y` as a condition inside each term. -/
-theorem pathCount_eq_sum_last' (adj : Fin n → Fin n → Prop) (x y : Fin n) (hxy : x ≠ y) :
-    pathCount adj x y = ∑ z, {l | l ∈ pathSet adj x z ∧ y ∉ l ∧ adj z y}.ncard := by
-  rw [← pathCount_flip, pathCount_eq_sum_first' _ y x hxy.symm]
-  exact Finset.sum_congr rfl fun z _ => ncard_avoid_flip adj y x z (adj z y)
-
-/-- Last-step form: for `x` different from `y`, the paths from `x` to `y` are counted by the
-in-neighbour `z` of `y` they visit just before `y`, each contributing the paths from `x` to `z`
-that avoid `y`. -/
-theorem pathCount_eq_sum_last (adj : Fin n → Fin n → Prop) [DecidableRel adj] (x y : Fin n)
-    (hxy : x ≠ y) :
-    pathCount adj x y =
-      ∑ z ∈ Finset.univ.filter (fun z => adj z y), {l | l ∈ pathSet adj x z ∧ y ∉ l}.ncard := by
-  rw [pathCount_eq_sum_last' adj x y hxy, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  split_ifs with h
-  · congr 1
-    ext l
-    exact ⟨fun hl => ⟨hl.1, hl.2.1⟩, fun hl => ⟨hl.1, hl.2, h⟩⟩
-  · have hempty : {l | l ∈ pathSet adj x z ∧ y ∉ l ∧ adj z y} = (∅ : Set (List (Fin n))) :=
-      Set.eq_empty_of_forall_notMem fun l hl => h hl.2.2
-    rw [hempty, Set.ncard_empty]
-
-/-- Relabelling: an equivalence `e` carrying `adj` to `adj'` carries the paths from `x` to `y`
-onto the paths from `e x` to `e y`. -/
-theorem pathSet_map_equiv (adj adj' : Fin n → Fin n → Prop) (e : Fin n ≃ Fin n)
-    (he : ∀ i j, adj' (e i) (e j) ↔ adj i j) (x y : Fin n) :
-    pathSet adj' (e x) (e y) = List.map e '' pathSet adj x y := by
-  ext l
-  constructor
-  · rintro ⟨hnd, hch, hh, hlast⟩
-    refine ⟨l.map e.symm, ⟨hnd.map e.symm.injective, ?_, ?_, ?_⟩, ?_⟩
-    · rw [List.isChain_map]
-      exact hch.imp fun a b hab => (he _ _).1 (by simpa using hab)
-    · rw [List.head?_map, hh]
-      simp
-    · rw [List.getLast?_map, hlast]
-      simp
-    · simp
-  · rintro ⟨l, ⟨hnd, hch, hh, hlast⟩, rfl⟩
-    refine ⟨hnd.map e.injective, ?_, ?_, ?_⟩
-    · rw [List.isChain_map]
-      exact hch.imp fun a b hab => (he a b).2 hab
-    · rw [List.head?_map, hh]
-      rfl
-    · rw [List.getLast?_map, hlast]
-      rfl
-
-theorem pathCount_map_equiv (adj adj' : Fin n → Fin n → Prop) (e : Fin n ≃ Fin n)
-    (he : ∀ i j, adj' (e i) (e j) ↔ adj i j) (x y : Fin n) :
-    pathCount adj' (e x) (e y) = pathCount adj x y := by
-  rw [pathCount, pathCount, pathSet_map_equiv adj adj' e he x y,
-    Set.ncard_image_of_injective _ (List.map_injective_iff.2 e.injective)]
-
-/-- Path counts are invariant under an automorphism of the digraph. -/
-theorem pathCount_automorphism (adj : Fin n → Fin n → Prop) (e : Fin n ≃ Fin n)
-    (he : ∀ i j, adj (e i) (e j) ↔ adj i j) (x y : Fin n) :
-    pathCount adj (e x) (e y) = pathCount adj x y :=
-  pathCount_map_equiv adj adj e he x y
 
 end OMA.AdamBridge
 
@@ -678,8 +477,6 @@ theorem Hyp.ne_v (H : Hyp adj v s0 s1 s2) {x : Fin n} (hx : InS s0 s1 s2 x) : x 
   rintro rfl
   exact H.irr x (H.adj_v hx)
 
-theorem Hyp.notS_v (H : Hyp adj v s0 s1 s2) : ¬ InS s0 s1 s2 v := fun h => H.ne_v h rfl
-
 /-- An out-neighbour of a triangle vertex is not `v`. -/
 theorem Hyp.ne_v_of_adj (H : Hyp adj v s0 s1 s2) {s p : Fin n} (hs : InS s0 s1 s2 s)
     (hp : adj s p) : p ≠ v := by
@@ -723,10 +520,7 @@ theorem Hyp.nx3 (H : Hyp adj v s0 s1 s2) {a : Fin n} (ha : InS s0 s1 s2 a) :
   have h12 := H.ne12
   have h20 := H.ne20
   unfold nx
-  rcases ha with rfl | rfl | rfl
-  · simp [h01.symm, h12.symm, h20]
-  · simp [h01.symm, h12.symm, h20]
-  · simp [h01.symm, h12.symm, h20]
+  rcases ha with rfl | rfl | rfl <;> simp [h01.symm, h12.symm, h20]
 
 theorem Hyp.nx_ne (H : Hyp adj v s0 s1 s2) {a : Fin n} (ha : InS s0 s1 s2 a) :
     nx s0 s1 s2 a ≠ a :=
@@ -1458,11 +1252,6 @@ theorem F2_injective : Function.Injective (F2 (n := n) s0 s1 s2) := by
   rintro ⟨s, Q⟩ ⟨s', Q'⟩ h
   simp only [F2, List.cons.injEq] at h
   rw [h.2.2.1, h.2.2.2]
-
-theorem Hyp.last_not_adj (H : Hyp adj v s0 s1 s2) {p : Fin n × List (Fin n)}
-    (hp : p ∈ Pr adj v s0 s1 s2) {q : Fin n} (hq : p.2.getLast? = some q) :
-    ¬ adj q (nx s0 s1 s2 p.1) :=
-  H.not_adj (hp.2.2.2.2.2.2 q hq)
 
 theorem Hyp.F1_pos (H : Hyp adj v s0 s1 s2) {p : Fin n × List (Fin n)}
     (hp : p ∈ Pr adj v s0 s1 s2) : F1 s0 s1 s2 p ∈ Pos adj v s0 s1 s2 := by

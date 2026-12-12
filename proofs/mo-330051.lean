@@ -2,6 +2,8 @@ import OMAStatements.S_mo_330051
 import Mathlib.Topology.MetricSpace.CoveringNumbers
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.Topology.MetricSpace.Contracting
+set_option maxHeartbeats 4500000 in
+section
 
 /-
 Crux. For every n : ℕ with 0 < n and every M : Type equipped with a Hausdorff
@@ -532,7 +534,6 @@ private theorem normalEquation_of_isLocalMin {g : E → F} {x : E} {z : F}
   have hv : ‖v‖ = 0 := by nlinarith
   exact norm_eq_zero.mp hv
 
-set_option maxHeartbeats 650000 in
 private theorem exists_local_normal_solver {g : E → F} {x : E}
     (hg : ContDiffAt ℝ 2 g x) (hI : Injective (fderiv ℝ g x)) :
     ∃ P : F → E, ContDiffAt ℝ 1 P (g x) ∧ P (g x) = x ∧
@@ -585,7 +586,6 @@ private theorem exists_local_normal_solver {g : E → F} {x : E}
   rw [hψ₀] at he
   exact he
 
-set_option maxHeartbeats 600000 in
 private theorem nearest_contDiffAt_of_parametrization
     {S : Set F} {r : F → F}
     (hr : ∀ z, r z ∈ S ∧ ∀ a ∈ S, dist (r z) z ≤ dist a z)
@@ -637,7 +637,6 @@ private theorem nearest_contDiffAt_of_parametrization
     hP.congr_of_eventuallyEq (hlocal.mono fun _ hz => hz.1.symm)⟩
 end
 
-set_option maxHeartbeats 800000 in
 private theorem exists_smooth_nearest_retraction {n d : ℕ} {M : Type*}
     [TopologicalSpace M] [T2Space M] [CompactSpace M] [Nonempty M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] [IsManifold (𝓡 n) ∞ M]
@@ -675,9 +674,7 @@ private theorem exists_smooth_nearest_retraction {n d : ℕ} {M : Type*}
   have hgx : g x = e p := congrArg e (φ.left_inv hφ)
   have hw : LeftInverse w e := leftInverse_invFun hE.injective
   obtain ⟨V, hVopen, hVeq⟩ := hE.isEmbedding.isInducing.isOpen_iff.mp (isOpen_extChartAt_source (I := 𝓡 n) p)
-  have hpV : e p ∈ V := by
-    change p ∈ e ⁻¹' V
-    rwa [hVeq]
+  have hpV : e p ∈ V := by grind
   have hV : V ∈ 𝓝 (g x) := hgx ▸ hVopen.mem_nhds hpV
   have hcover : range e ∩ V ⊆ g '' U := by
     rintro z ⟨⟨y, rfl⟩, hz⟩
@@ -723,17 +720,11 @@ private theorem exists_smooth_nearest_retraction {n d : ℕ} {M : Type*}
     obtain ⟨L, hL⟩ := hderiv
     rw [← hL]
     exact (hI (φ.symm x)).comp L.injective
-  have hmin (z : F) : r z ∈ range e ∧ ∀ a ∈ range e, dist (r z) z ≤ dist a z := by
-    refine ⟨⟨R z, rfl⟩, ?_⟩
-    rintro _ ⟨q, rfl⟩
-    exact hR z q
+  have hmin (z : F) : r z ∈ range e ∧ ∀ a ∈ range e, dist (r z) z ≤ dist a z := by grind
   obtain ⟨hr, hres⟩ := nearest_contDiffAt_of_parametrization hmin hU hx hV hcover hmap hInv hv hg2 hgdiff hgI
   rw [hgx] at hr hres
   refine ⟨hr, ?_⟩
-  have hEq : extChartAt (𝓡 n) p ∘ R = v ∘ r := by
-    funext z
-    change φ (R z) = φ (w (e (R z)))
-    rw [hw]
+  have hEq : extChartAt (𝓡 n) p ∘ R = v ∘ r := by grind
   rw [hEq]
   exact hres
 
@@ -774,7 +765,6 @@ section
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
 
-set_option maxHeartbeats 650000 in
 private theorem exists_orthogonal_graph_chart
     {g : E → F} {a : E} {S : Set F}
     (hg : ContDiffAt ℝ 1 g a) (hgi : Injective (fderiv ℝ g a))
@@ -892,20 +882,6 @@ private structure GraphChart (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ
   retract : ∀ z ∈ Metric.closedBall p ρ, ContDiffAt ℝ 1 r z ∧
     ‖(proj.comp (fderiv ℝ r z)).comp inclusion - ContinuousLinearMap.id ℝ E‖ ≤ ε
 
-private def graphChart_shrink {S : Set F} {r : F → F} {p : F} {ρ τ ε : ℝ}
-    (G : GraphChart E S r p ρ ε) (hτρ : τ ≤ ρ) : GraphChart E S r p τ ε :=
-  {
-    proj := G.proj
-    inclusion := G.inclusion
-    graph := G.graph
-    proj_norm := G.proj_norm
-    inclusion_isometry := G.inclusion_isometry
-    proj_inclusion := G.proj_inclusion
-    graph_zero := G.graph_zero
-    coords := fun x hx => G.coords x (Metric.closedBall_subset_closedBall hτρ hx)
-    points := fun z hz => G.points z (Metric.closedBall_subset_closedBall hτρ hz)
-    retract := fun z hz => G.retract z (Metric.closedBall_subset_closedBall hτρ hz) }
-
 private noncomputable def graphChart_recenter {S : Set F} {r : F → F} {p q : F} {ρ τ ε : ℝ}
     (G : GraphChart E S r p ρ ε) (hq : q ∈ S) (hτ : 0 ≤ τ) (hd : dist q p + τ ≤ ρ) :
     GraphChart E S r q τ ε := by
@@ -942,7 +918,6 @@ private noncomputable def graphChart_recenter {S : Set F} {r : F → F} {p q : F
   · intro z hz
     exact G.retract z ((dist_triangle z q p).trans (by linarith only [Metric.mem_closedBall.mp hz, hd]))
 
-set_option maxHeartbeats 650000 in
 private theorem exists_graphChart_at {S : Set F} {r : F → F}
     {g : E → F} {a : E}
     (hg : ContDiffAt ℝ 1 g a) (hgi : Injective (fderiv ℝ g a))
@@ -1020,8 +995,8 @@ private theorem exists_uniform_graphChart {S : Set F} (hS : IsCompact S)
       refine ⟨min τ (ρ p / 2), lt_min hτ (half_pos (hρ p)), ?_⟩
       intro q hq
       rcases Finset.mem_insert.mp hq with rfl | hq
-      · exact min_le_right _ _
-      · exact (min_le_left _ _).trans (hτt q hq)
+      · grind
+      · grind
   refine ⟨τ, hτ, fun p hp => ?_⟩
   obtain ⟨q, hq, hpq⟩ := mem_iUnion₂.mp (ht hp)
   obtain ⟨Gq⟩ := G q
@@ -1411,21 +1386,9 @@ private theorem det_gram_avoiding_affineSpan {p : ι → G} {x : G}
       | some i => exact ⟨i, rfl⟩
     · rintro ⟨i, rfl⟩
       exact ⟨some i, Option.some_ne_none i, rfl⟩
-  have hnot : q none ∉ affineSpan ℝ (q '' {j | j ≠ none}) := by
-    rw [hrange]
-    exact hx
+  have hnot : q none ∉ affineSpan ℝ (q '' {j | j ≠ none}) := by grind
   exact Matrix.det_gram_ne_zero_iff_linearIndependent.mpr
     (affineIndependent_option_iff.mp (hindep.affineIndependent_of_notMem_span hnot))
-
-private theorem continuous_det_gram {l : E → G} (hl : Continuous l) :
-    Continuous (fun q : (ι → E) × E =>
-      (Matrix.gram ℝ (fun i => l (q.1 i) - l q.2)).det) := by
-  have hv (i : ι) : Continuous (fun q : (ι → E) × E => l (q.1 i) - l q.2) :=
-    (hl.comp ((continuous_apply i).comp continuous_fst)).sub (hl.comp continuous_snd)
-  apply Continuous.matrix_det
-  apply continuous_matrix
-  intro i j
-  exact (hv i).inner (hv j)
 
 private theorem interior_zero_det_gram_of_avoids_affineSpans
     [FiniteDimensional ℝ G] {l : E → G} {p : ι → E}
@@ -1450,9 +1413,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [Nontrivial E]
 
 private def paraboloidLift (x : E) : WithLp 2 (E × ℝ) := WithLp.toLp 2 (x, ‖x‖ ^ 2)
-
-private theorem continuous_paraboloidLift : Continuous (paraboloidLift (E := E)) :=
-  (WithLp.prod_continuous_toLp 2 E ℝ).comp (continuous_id.prodMk (continuous_norm.pow 2))
 
 private theorem interior_preimage_paraboloidLift_eq_empty
     (A : AffineSubspace ℝ (WithLp 2 (E × ℝ))) (hA : A ≠ ⊤) :
@@ -1567,7 +1527,6 @@ private theorem liftedDistanceGram_sqDist (p : Option ι → E) :
   rw [WithLp.prod_inner_apply]
   simp [mul_comm]
 
-
 end
 
 private theorem uniform_margin_with_open_constraints
@@ -1590,8 +1549,8 @@ private theorem uniform_margin_with_open_constraints
         refine ⟨min d (|f j p x| / 2), lt_min hd (half_pos (abs_pos.mpr (hg j))), ?_⟩
         intro i hi
         rcases Finset.mem_insert.mp hi with rfl | hi
-        · exact (min_le_right ..).trans_lt (half_lt_self (abs_pos.mpr (hg i)))
-        · exact (min_le_left ..).trans_lt (hdt i hi)
+        · grind
+        · grind
     obtain ⟨d, hd, hdt⟩ := aux Finset.univ
     exact ⟨x, d, hd, hx, fun i => hdt i (Finset.mem_univ _)⟩
   choose x t ht hx htx using hmin
@@ -1609,8 +1568,8 @@ private theorem uniform_margin_with_open_constraints
       obtain ⟨η, hη, hηA⟩ := ih
       refine ⟨min η (t a), lt_min hη (ht a), fun b hb => ?_⟩
       rcases Finset.mem_insert.mp hb with rfl | hb
-      · exact min_le_right _ _
-      · exact (min_le_left _ _).trans (hηA b hb)
+      · grind
+      · grind
   obtain ⟨η, hη, hηT⟩ := hlow T
   refine ⟨η, hη, fun p hp => ?_⟩
   obtain ⟨q, hq, hpq⟩ := mem_iUnion₂.mp (hT hp)
@@ -1680,7 +1639,6 @@ private theorem exists_margins_by_arity
         exact hnew j
       · simpa [s] using hx.2 j
 
-
 section
 variable {I X : Type*} [DecidableEq I]
 
@@ -1714,22 +1672,8 @@ private theorem finite_local_insertion
       obtain ⟨x, hx, hg⟩ := ih hS
       obtain ⟨z, hz, hp⟩ := hstep S hS j hjT hj x hx hg
       refine ⟨Function.update x j z, ?_, fun s hs ha => ?_⟩
-      · intro i hi
-        rcases Finset.mem_insert.mp hi with rfl | hi
-        · simpa only [Function.update_self] using hz
-        · have hne : i ≠ j := fun he => hj (he ▸ hi)
-          rw [Function.update_of_ne hne]
-          exact hx i hi
-      · by_cases hjs : j ∈ s
-        · exact hp s hs hjs ha
-        · have hsub : s ⊆ S := fun i hi => (Finset.mem_insert.mp (hs hi)).resolve_left
-            (fun e => hjs (e ▸ hi))
-          have he : (fun i : s => Function.update x j z i) = (fun i : s => x i) := by
-            funext i
-            have hne : i.val ≠ j := fun e => hjs (e ▸ i.property)
-            exact Function.update_of_ne hne _ _
-          rw [he]
-          exact hg s hsub ha
+      · grind
+      · grind
   exact h T Subset.rfl
 
 end
@@ -1863,7 +1807,6 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [Nontrivial E]
 
-set_option maxHeartbeats 800000 in
 private theorem uniform_extensionMargins {n : ℕ} (hdim : Module.finrank ℝ E = n)
     (J : Type*) [Finite J] (L : ℝ) {r : ℝ} (hr : 0 < r) :
     ∃ t : Fin (n + 1) → ℝ, (∀ k, 0 < t k) ∧
@@ -1943,9 +1886,7 @@ private theorem uniform_extensionMargins {n : ℕ} (hdim : Module.finrank ℝ E 
         have h := (Set.mem_pi.mp (Set.mem_pi.mp hC k (mem_univ _)) j.1 (mem_univ _)).1
         simpa using h
       have heq : f m j p = fun x => (1 - (p k j.1).1) + (p k j.1).1 *
-          extendMargin (n := n) (fun i => (j.2 k i).elim x (p k j.1).2) := by
-        funext x
-        exact dif_pos hm
+          extendMargin (n := n) (fun i => (j.2 k i).elim x (p k j.1).2) := by grind
       rw [heq]
       rcases h01 with h0 | h1
       · simp [h0]
@@ -1960,8 +1901,7 @@ private theorem uniform_extensionMargins {n : ℕ} (hdim : Module.finrank ℝ E 
           | succ m =>
             have h := hp.2
             simp only [mem_iInter, mem_setOf_eq] at h
-            have hb : s ⟨m, Nat.lt_succ_self m⟩ / 2 ≤ |plainMargin (p k j.1).2| := by
-              simpa [k, h1] using h ⟨m, Nat.lt_succ_self m⟩ k j.1
+            have hb : s ⟨m, Nat.lt_succ_self m⟩ / 2 ≤ |plainMargin (p k j.1).2| := by grind
             exact (distanceGram_ne_zero_iff _).mp (abs_pos.mp ((half_pos (hs _)).trans_le hb))
         have h := interior_zero_extendMargin hdim (show k.val ≤ n from Nat.le_of_lt_succ hm)
           (p k j.1).2 hi (j.2 k)
@@ -1984,9 +1924,7 @@ private theorem uniform_extensionMargins {n : ℕ} (hdim : Module.finrank ℝ E 
     · simp only [mem_iInter, mem_setOf_eq]
       intro i k j
       by_cases hk : k.val = i.val + 1
-      · by_cases hj : active k j
-        · exact Or.inr (Or.inr (ha i k j hk hj))
-        · exact Or.inr (Or.inl (if_neg hj))
+      · grind
       · exact Or.inl hk
   obtain ⟨x, hx, hval⟩ := hselect data hdata
   refine ⟨x, by simpa [Metric.mem_ball, dist_zero_right] using hx, ?_⟩
@@ -2103,7 +2041,6 @@ private theorem uniform_card_separated_closedBall
     exact hb
   linarith only [ha, hba, htriangle, hdist]
 
-
 section
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [Nontrivial E]
@@ -2123,7 +2060,6 @@ private theorem dist_scaled {δ : ℝ} (hδ : 0 < δ) (x y : F) :
     dist (δ⁻¹ • x) (δ⁻¹ • y) = dist x y / δ := by
   rw [dist_eq_norm, ← smul_sub, norm_scaled_sub hδ]
 
-set_option maxHeartbeats 3000000 in
 private theorem exists_localGramMargin_perturbation {n : ℕ} (hdim : Module.finrank ℝ E = n)
     (L : ℝ) (hL : 0 ≤ L) :
     ∃ t : Fin (n + 1) → ℝ, (∀ k, 0 < t k) ∧ ∃ η > 0,
@@ -2165,8 +2101,8 @@ private theorem exists_localGramMargin_perturbation {n : ℕ} (hdim : Module.fin
       obtain ⟨ε, he, h⟩ := ih
       refine ⟨min ε (η k), lt_min he (hη k), fun i hi => ?_⟩
       rcases Finset.mem_insert.mp hi with rfl | hi
-      · exact min_le_right _ _
-      · exact (min_le_left _ _).trans (h i hi)
+      · grind
+      · grind
   refine ⟨t, ht, ε, hε, (fun k p q hp hq hh =>
     hdist k p q hp hq (fun i j => (hh i j).trans_le (hεη k))),
     fun {δ} hδ S T hST hsep hcharts => ?_⟩
@@ -2252,11 +2188,7 @@ private theorem exists_localGramMargin_perturbation {n : ℕ} (hdim : Module.fin
     · obtain ⟨m, hm⟩ := harange
       let e : Equiv.Perm (Option (Option (Fin k.val))) := Equiv.swap none m
       have he0 : e none = m := Equiv.swap_apply_left _ _
-      have hes (i : Option (Fin k.val)) : (q (e (some i))).val ≠ a := by
-        intro he
-        have hh := e.injective (q.injective (Subtype.ext (he.trans hm.symm) |>.trans
-          (congrArg q he0).symm))
-        exact Option.some_ne_none _ hh
+      have hes (i : Option (Fin k.val)) : (q (e (some i))).val ≠ a := by grind
       let w (i : Option (Fin k.val)) : W := ⟨(q (e (some i))).val, Finset.mem_filter.mpr
         ⟨hAT ((Finset.mem_insert.mp (hs (q _).property)).resolve_left (hes i)),
           hm ▸ hq (e (some i)) m⟩⟩
@@ -2266,11 +2198,9 @@ private theorem exists_localGramMargin_perturbation {n : ℕ} (hdim : Module.fin
         exact congrArg Subtype.val (leftInverse_invFun pack.injective (w i))
       have hact : active k j := by
         refine ⟨fun i l h => ?_, fun i => ?_, fun i l => ?_⟩
-        · simp only [hj, w] at h
-          exact Option.some_injective _ (e.injective (q.injective (Subtype.ext h)))
-        · rw [hj]
-          exact (Finset.mem_insert.mp (hs (q (e (some i))).property)).resolve_left (hes i)
-        · simpa only [hj, w] using hq (e (some i)) (e (some l))
+        · grind
+        · grind
+        · grind
       let Z (i : Option (Option (Fin k.val))) := Function.update x a z (q i)
       have hZ (i) : Z i ∈ S ∩ Metric.closedBall a ((L + 1) * δ) := by
         have hwi : (q i).val ∈ W :=
@@ -2349,7 +2279,6 @@ private theorem exists_finite_separated_cover {X : Type*} [MetricSpace X] {S : S
   rw [hCf.coe_toFinset]
   exact ⟨Metric.maximalSeparatedSet_subset, Metric.isSeparated_maximalSeparatedSet,
     Metric.isCover_maximalSeparatedSet htop⟩
-
 
 section
 open Matrix Function
@@ -2516,20 +2445,6 @@ private theorem sphere_center_unique (p : Option ι → E)
       Submodule.span ℝ (range (fun i : ι => p (some i) - p none)) from htop.symm ▸ Submodule.mem_top)
   change inner ℝ (u - v) (u - v) = 0 at hz
   exact sub_eq_zero.mp (inner_self_eq_zero.mp hz)
-
-private theorem full_sphere_iff_residual_pos
-    (p : Option ι → E) (X : Set E) (hcard : Fintype.card ι = Module.finrank ℝ E)
-    (hdet : (distanceGram (fun i j => dist (p i) (p j) ^ 2)).det ≠ 0) :
-    (∃ u : E, (∀ i, dist (p i) u ^ 2 = dist (p none) u ^ 2) ∧
-        ∀ x ∈ X, dist (p none) u ^ 2 < dist x u ^ 2) ↔
-      ∀ x ∈ X, 0 < sphereResidual (fun i j => dist (p i) (p j) ^ 2)
-        (fun i => dist x (p i) ^ 2) := by
-  obtain ⟨u, hu, hres⟩ := sphereResidual_eq_dist_sq_sub p hcard hdet
-  simp only [hres, sub_pos]
-  constructor
-  · rintro ⟨v, hv, h⟩
-    rwa [sphere_center_unique p hcard hdet hv hu] at h
-  · exact fun h => ⟨u, hu, h⟩
 
 end
 
@@ -2881,81 +2796,6 @@ private def simplicialComplexOfCells {E : Type*} [AddCommGroup E] [Module ℝ E]
 open Set Filter
 open scoped Topology
 
-private theorem finite_positive_margin {ι : Type*} (s : Finset ι) (a : ι → ℝ)
-    (ha : ∀ i ∈ s, 0 < a i) : ∃ ε > 0, ∀ i ∈ s, ε < a i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨1, zero_lt_one, by simp⟩
-  | @insert i s hi ih =>
-    obtain ⟨ε, hε, hle⟩ := ih (fun j hj => ha j (Finset.mem_insert_of_mem hj))
-    have hi' := ha i (Finset.mem_insert_self i s)
-    refine ⟨min ε (a i / 2), lt_min hε (by positivity), fun j hj => ?_⟩
-    rcases Finset.mem_insert.mp hj with rfl | hj
-    · exact (min_le_right _ _).trans_lt (by linarith)
-    · exact (min_le_left _ _).trans_lt (hle j hj)
-
-/-- The uniform avoidance step in Bowditch, Lemma 3.2. The parameter set is a compact
-space of admissible configurations of previously chosen vertices. The functions
-can represent determinants detecting affine dependence or cosphericity. -/
-private theorem exists_uniform_perturbation {P E ι : Type*} [TopologicalSpace P]
-    [TopologicalSpace E] [BaireSpace E] [Finite ι]
-    (S : Set P) (hS : IsCompact S) (U : Set E) (hU : IsOpen U) (hne : U.Nonempty)
-    (D : ι → P → E → ℝ) (hD : ∀ i, Continuous (Function.uncurry (D i)))
-    (hzero : ∀ p ∈ S, ∀ i, interior {x | D i p x = 0} = ∅) :
-    ∃ η > 0, ∀ p ∈ S, ∃ x ∈ U, ∀ i, η ≤ |D i p x| := by
-  classical
-  letI := Fintype.ofFinite ι
-  have hpoint (p : S) : ∃ x ∈ U, ∃ ε > 0, ∀ i, ε < |D i p x| := by
-    let V (i : ι) : Set E := {x | D i p x = 0}ᶜ
-    have hcont (i : ι) : Continuous (D i p) :=
-      (hD i).comp (continuous_const.prodMk continuous_id)
-    have hd : Dense (⋂ i, V i) :=
-      dense_iInter_of_isOpen
-        (fun i => ((isClosed_singleton (x := (0 : ℝ))).preimage (hcont i)).isOpen_compl)
-        (fun i => interior_eq_empty_iff_dense_compl.mp (hzero p p.property i))
-    obtain ⟨x, hxU, hx⟩ := hd.inter_open_nonempty U hU hne
-    have hx' (i : ι) : 0 < |D i p x| := by
-      have hxi : x ∈ V i := mem_iInter.mp hx i
-      exact abs_pos.mpr hxi
-    obtain ⟨ε, hε, hbound⟩ := finite_positive_margin Finset.univ (fun i => |D i p x|)
-      (fun i _ => hx' i)
-    exact ⟨x, hxU, ε, hε, fun i => hbound i (Finset.mem_univ i)⟩
-  choose x hx ε hε hbound using hpoint
-  let V (p : S) : Set P := {q | ∀ i, ε p < |D i q (x p)|}
-  have hV (p : S) : V p ∈ 𝓝 p.val := by
-    apply eventually_all.mpr
-    intro i
-    have hc : Continuous (fun q : P => |D i q (x p)|) :=
-      ((hD i).comp (continuous_id.prodMk continuous_const)).abs
-    exact hc.continuousAt (Ioi_mem_nhds (hbound p i))
-  obtain ⟨T, hT⟩ := hS.elim_nhds_subcover' (fun p hp => V ⟨p, hp⟩)
-    (fun p hp => hV ⟨p, hp⟩)
-  obtain ⟨η, hη, hmin⟩ := finite_positive_margin T ε (fun p _ => hε p)
-  refine ⟨η, hη, fun p hp => ?_⟩
-  obtain ⟨q, hq, hqp⟩ := mem_iUnion₂.mp (hT hp)
-  exact ⟨x q, hx q, fun i => (hmin q hq).le.trans (hqp i).le⟩
-
-/-- Small chart coordinate changes preserve every fixed positive margin on a
-compact set of Euclidean configurations. This is the continuity step of
-Bowditch, Lemma 7.2, once the charts are aligned by an isometry. -/
-private theorem margin_stable_under_perturbation {E ι : Type*} [PseudoMetricSpace E] [Finite ι]
-    (S : Set E) (hS : IsCompact S) (D : ι → E → ℝ) (hD : ∀ i, ContinuousOn (D i) S)
-    {w : ℝ} (hw : 0 < w) :
-    ∃ δ > 0, ∀ x ∈ S, ∀ y ∈ S, dist x y < δ →
-      ∀ i, w ≤ |D i x| → w / 2 ≤ |D i y| := by
-  classical
-  letI := Fintype.ofFinite ι
-  have hu (i : ι) := hS.uniformContinuousOn_of_continuous (hD i).abs
-  have hlocal (i : ι) : ∃ δ > 0, ∀ x ∈ S, ∀ y ∈ S,
-      dist x y < δ → dist (|D i x|) (|D i y|) < w / 2 :=
-    Metric.uniformContinuousOn_iff.mp (hu i) _ (by positivity)
-  choose δ hδ hbound using hlocal
-  obtain ⟨δ', hδ', hsmall⟩ := finite_positive_margin Finset.univ δ (fun i _ => hδ i)
-  refine ⟨δ', hδ', fun x hx y hy hxy i hi => ?_⟩
-  have h := hbound i x hx y hy (hxy.trans (hsmall i (Finset.mem_univ i)))
-  rw [Real.dist_eq] at h
-  linarith [(abs_lt.mp h).2]
-
 /-- A point on the lower boundary of an upward-closed convex set, above the
 interior of its horizontal projection, has an affine support from below.
 The cylinder hypothesis records a uniform upper bound on nearby fibers. -/
@@ -3164,46 +3004,6 @@ private theorem mem_emptySphereCell_of_mem_interior
     · rw [Finset.mem_filter, and_iff_right ha]
       constructor <;> intro heq <;> linarith [hu a]
 
-private theorem exists_finite_delaunay_complex
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    (S : Finset E) (hS : (interior (convexHull ℝ (S : Set E))).Nonempty)
-    (hgen : ∀ s : Finset E, IsEmptySphereCell S s → AffineIndependent ℝ ((↑) : s → E)) :
-    ∃ K : SimplicialComplex ℝ E, K.space = convexHull ℝ (S : Set E) ∧ K.faces.Finite ∧
-      (∀ s ∈ K.faces, ∃ t, IsEmptySphereCell S t ∧ s ⊆ t) := by
-  classical
-  let K := simplicialComplexOfCells {s | IsEmptySphereCell S s} hgen (by
-    intro s hs t ht
-    obtain ⟨-, hsS, u, r, hu⟩ := hs
-    obtain ⟨-, htS, v, q, hv⟩ := ht
-    rw [← Finset.coe_inter, convexHull_inter_of_empty_spheres
-      (show (s : Set E) ⊆ (S : Set E) from hsS)
-      (show (t : Set E) ⊆ (S : Set E) from htS) hu hv])
-  have hface (s : Finset E) : s ∈ K.faces ↔
-      s.Nonempty ∧ ∃ t, IsEmptySphereCell S t ∧ s ⊆ t := by
-    change (∃ t, IsEmptySphereCell S t ∧ s ⊆ t) ∧ s ≠ ∅ ↔ _
-    rw [Finset.nonempty_iff_ne_empty, and_comm]
-  have hfin : K.faces.Finite := by
-    apply (S.powerset.finite_toSet).subset
-    intro s hs
-    obtain ⟨-, t, ht, hst⟩ := (hface s).mp hs
-    exact Finset.mem_powerset.mpr (hst.trans ht.2.1)
-  refine ⟨K, Subset.antisymm ?_ ?_, hfin, fun s hs => ((hface s).mp hs).2⟩
-  · intro x hx
-    obtain ⟨s, hs, hx⟩ := SimplicialComplex.mem_space_iff.mp hx
-    obtain ⟨-, t, ht, hst⟩ := (hface s).mp hs
-    exact convexHull_mono (hst.trans ht.2.1) hx
-  · have hcover : interior (convexHull ℝ (S : Set E)) ⊆ K.space := by
-      intro x hx
-      obtain ⟨s, hs, hxs⟩ := mem_emptySphereCell_of_mem_interior S hx
-      exact SimplicialComplex.mem_space_iff.mpr ⟨s, (hface s).mpr ⟨hs.1, s, hs, Subset.rfl⟩, hxs⟩
-    have hclosed : IsClosed K.space := by
-      rw [SimplicialComplex.space]
-      exact hfin.isClosed_biUnion fun s _ => (s.finite_toSet.isCompact_convexHull (𝕜 := ℝ)).isClosed
-    have hclosure := closure_mono hcover
-    rw [(convex_convexHull ℝ _).closure_interior_eq_closure_of_nonempty_interior hS,
-      hclosed.closure_eq] at hclosure
-    exact subset_closure.trans hclosure
-
 private theorem emptySphereCell_radius_lt_of_dense
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {S s : Finset E} {x u : E} {r ε : ℝ} (hε : 0 < ε)
@@ -3290,63 +3090,6 @@ private theorem mem_interior_convexHull_of_dense
   have hh := mul_lt_mul_of_pos_left hnorm (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hu))
   linarith [ha a haS]
 
-private theorem exists_local_delaunay_complex
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    (S : Finset E) {x : E} {ε R : ℝ} (hε : 0 < ε) (hR : 0 < R)
-    (hdense : ∀ y ∈ Metric.closedBall x (R + 2 * ε), ∃ a ∈ S, dist y a < ε)
-    (hgen : ∀ s : Finset E, IsEmptySphereCell S s → AffineIndependent ℝ ((↑) : s → E)) :
-    ∃ K : SimplicialComplex ℝ E, K.faces.Finite ∧ Metric.closedBall x R ⊆ K.space ∧
-      ∀ s ∈ K.faces, ∃ u : E, ∃ ρ < ε, ∃ t : Finset E,
-        s ⊆ t ∧ t ⊆ S ∧
-        ∀ a ∈ S, ρ ≤ dist a u ∧ (dist a u = ρ ↔ a ∈ t) := by
-  classical
-  have hdense' (z : E) (hz : z ∈ Metric.closedBall x R) :
-      ∀ y ∈ Metric.closedBall z (2 * ε), ∃ a ∈ S, dist y a < ε := by
-    intro y hy
-    apply hdense
-    exact (dist_triangle y z x).trans (by
-      linarith [Metric.mem_closedBall.mp hy, Metric.mem_closedBall.mp hz])
-  let cells := {s : Finset E | IsEmptySphereCell S s ∧
-    (convexHull ℝ (s : Set E) ∩ Metric.closedBall x R).Nonempty}
-  let K := simplicialComplexOfCells cells
-    (fun s hs => hgen s hs.1) (by
-      intro s hs t ht
-      obtain ⟨-, hsS, u, r, hu⟩ := hs.1
-      obtain ⟨-, htS, v, q, hv⟩ := ht.1
-      rw [← Finset.coe_inter, convexHull_inter_of_empty_spheres
-        (show (s : Set E) ⊆ (S : Set E) from hsS)
-        (show (t : Set E) ⊆ (S : Set E) from htS) hu hv])
-  have hface (s : Finset E) : s ∈ K.faces ↔ s.Nonempty ∧ ∃ t ∈ cells, s ⊆ t := by
-    change (∃ t ∈ cells, s ⊆ t) ∧ s ≠ ∅ ↔ _
-    rw [Finset.nonempty_iff_ne_empty, and_comm]
-  have hfin : K.faces.Finite := by
-    apply (S.powerset.finite_toSet).subset
-    intro s hs
-    obtain ⟨-, t, ht, hst⟩ := (hface s).mp hs
-    exact Finset.mem_powerset.mpr (hst.trans ht.1.2.1)
-  refine ⟨K, hfin, ?_, ?_⟩
-  · intro z hz
-    obtain ⟨s, hs, hzs⟩ := mem_emptySphereCell_of_mem_interior S
-      (mem_interior_convexHull_of_dense S hε (hdense' z hz))
-    refine SimplicialComplex.mem_space_iff.mpr ⟨s, (hface s).mpr ?_, hzs⟩
-    exact ⟨hs.1, s, ⟨hs, z, hzs, hz⟩, Subset.rfl⟩
-  · intro s hs
-    obtain ⟨-, t, ht, hst⟩ := (hface s).mp hs
-    obtain ⟨⟨htne, htS, u, r, hu⟩, z, hzt, hzx⟩ := ht
-    obtain ⟨ρ, hρ, -, htρ⟩ := emptySphereCell_radius_lt_of_dense hε
-      (hdense' z hzx) htne htS hu hzt
-    obtain ⟨b, hb⟩ := htne
-    have hρ0 : 0 ≤ ρ := htρ b hb ▸ dist_nonneg
-    have hρr : ρ ^ 2 = r := by
-      rw [← htρ b hb, dist_eq_norm]
-      exact (hu b (htS hb)).2.mpr hb
-    refine ⟨u, ρ, hρ, t, hst, htS, fun a ha => ⟨?_, ⟨?_, htρ a⟩⟩⟩
-    · have h := (hu a ha).1
-      rw [← dist_eq_norm, ← hρr] at h
-      nlinarith [dist_nonneg (x := a) (y := u)]
-    · intro h
-      exact (hu a ha).2.mp (by rw [← dist_eq_norm, h, hρr])
-
 private theorem affineIndependent_of_lifts_on_sphere
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {s : Finset E} {u : E} {r : ℝ} (hs : ∀ a ∈ s, ‖a - u‖ ^ 2 = r)
@@ -3395,7 +3138,6 @@ private theorem empty_interior_convexHull_of_card_lt
   simp only [Fintype.card_coe] at hc'
   omega
 
-set_option maxHeartbeats 900000 in
 private theorem local_full_delaunay_cover
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (S : Finset E) {x : E} {ε R : ℝ} (hε : 0 < ε) (hR : 0 < R)
@@ -3448,41 +3190,6 @@ private theorem local_full_delaunay_cover
   intro z hz
   obtain ⟨s, hs, hzs⟩ := mem_iUnion₂.mp (hcover hz)
   exact ⟨s, hs.1, hs.2, hzs⟩
-
-private theorem emptySphereCell_iff_of_agree_near
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {S T s : Finset E} {x : E} {ε : ℝ} (hε : 0 < ε)
-    (hdS : ∀ y ∈ Metric.closedBall x (2 * ε), ∃ a ∈ S, dist y a < ε)
-    (hdT : ∀ y ∈ Metric.closedBall x (2 * ε), ∃ a ∈ T, dist y a < ε)
-    (hST : ∀ y ∈ Metric.ball x (2 * ε), y ∈ S ↔ y ∈ T)
-    (hx : x ∈ convexHull ℝ (s : Set E)) :
-    IsEmptySphereCell S s ↔ IsEmptySphereCell T s := by
-  have transfer (A B : Finset E)
-      (hA : ∀ y ∈ Metric.closedBall x (2 * ε), ∃ a ∈ A, dist y a < ε)
-      (hAB : ∀ y ∈ Metric.ball x (2 * ε), y ∈ A ↔ y ∈ B)
-      (hs : IsEmptySphereCell A s) : IsEmptySphereCell B s := by
-    obtain ⟨hsne, hsA, u, r, hu⟩ := hs
-    obtain ⟨ρ, hρ, hxρ, hEq⟩ := emptySphereCell_radius_lt_of_dense hε hA hsne hsA hu hx
-    obtain ⟨b, hb⟩ := hsne
-    have hρ0 : 0 ≤ ρ := hEq b hb ▸ dist_nonneg
-    have hρr : ρ ^ 2 = r := by
-      rw [← hEq b hb, dist_eq_norm]
-      exact (hu b (hsA hb)).2.mpr hb
-    have hnear (a : E) (ha : dist a u ≤ ρ) : a ∈ Metric.ball x (2 * ε) := by
-      rw [Metric.mem_ball]
-      have htri := dist_triangle a u x
-      rw [dist_comm u x] at htri
-      linarith
-    refine ⟨⟨b, hb⟩, fun a ha => (hAB a (hnear a (hEq a ha).le)).mp (hsA ha), u, r, ?_⟩
-    intro a ha
-    by_cases h : a ∈ Metric.ball x (2 * ε)
-    · exact hu a ((hAB a h).mpr ha)
-    · have hd : ρ < dist a u := lt_of_not_ge (fun h' => h (hnear a h'))
-      have hlt : r < ‖a - u‖ ^ 2 := by
-        rw [← dist_eq_norm, ← hρr]
-        nlinarith [sq_nonneg (dist a u - ρ)]
-      exact ⟨hlt.le, iff_of_false hlt.ne' (fun hs' => h (hnear a (hEq a hs').le))⟩
-  exact ⟨transfer S T hdS hST, transfer T S hdT (fun y hy => (hST y hy).symm)⟩
 
 section
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -4339,7 +4046,6 @@ private theorem local_projected_pieces
   have eq_j : B he.choose (P z) = z := hleft he.choose hzj
   simp only [b, dif_pos he, eq_i, eq_j, hzi, and_self]
 
-set_option maxHeartbeats 600000 in
 private theorem local_fiber_of_projected_pieces
     {K : SimplicialComplex ℝ (EuclideanSpace ℝ (Fin d))}
     {M : Type*} (f : K.space → M) (p : M)
@@ -4421,11 +4127,9 @@ private theorem homeomorph_of_finite_complex {d : ℕ} {M : Type*}
   have heq : K.space = ⋃ s ∈ K.faces, convexHull ℝ (s : Set _) := by
     ext x
     rw [SimplicialComplex.mem_space_iff, mem_iUnion₂]
-    constructor
-    · rintro ⟨s, hs, hx⟩
-      exact ⟨s, hs, hx⟩
-    · rintro ⟨s, hs, hx⟩
-      exact ⟨s, hs, hx⟩
+    constructor <;> (
+      rintro ⟨s, hs, hx⟩
+      exact ⟨s, hs, hx⟩)
   have hc : IsCompact K.space := by
     rw [heq]
     exact hK.isCompact_biUnion fun s _ => s.finite_toSet.isCompact_convexHull ℝ
@@ -4433,7 +4137,6 @@ private theorem homeomorph_of_finite_complex {d : ℕ} {M : Type*}
   let E := Equiv.ofBijective f hb
   exact ⟨E.toHomeomorphOfContinuousClosed hf hf.isClosedMap, rfl⟩
 
-set_option maxHeartbeats 500000 in
 private theorem immersiveSimplexCharts_of_projected_deriv {n d m : ℕ} {M : Type*}
     [TopologicalSpace M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] [IsManifold (𝓡 n) ∞ M]
@@ -4489,8 +4192,6 @@ private theorem immersiveSimplexCharts_of_projected_deriv {n d m : ℕ} {M : Typ
   · change extChartAt (𝓡 n) (f p) (f q) = φ (R (A q.val))
     rw [← hf q]
 
-
-set_option maxHeartbeats 4500000 in
 private theorem smoothTriangulation_pos {n : ℕ} (_hn : 0 < n) (M : Type*) [TopologicalSpace M] [T2Space M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] [IsManifold (𝓡 n) ∞ M] [CompactSpace M] [Nonempty M] :
     ∃ (m : ℕ) (K : SimplicialComplex ℝ (EuclideanSpace ℝ (Fin m))),
@@ -5203,7 +4904,6 @@ private theorem smoothTriangulation_pos {n : ℕ} (_hn : 0 < n) (M : Type*) [Top
     simp only [ContinuousLinearMap.comp_apply, hlin]
     exact h)
   rw [← hlin u, ← hlin w, hh]
-
 
 private theorem smoothTriangulation {n : ℕ} (M : Type*) [TopologicalSpace M] [T2Space M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] [IsManifold (𝓡 n) ∞ M] [CompactSpace M] :

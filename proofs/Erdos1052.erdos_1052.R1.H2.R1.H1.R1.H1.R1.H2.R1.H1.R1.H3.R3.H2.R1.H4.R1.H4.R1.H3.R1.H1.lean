@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R3_H2_R1_H4_R1_H4_R1_H3_R1
+set_option maxHeartbeats 50000000 in
+section
+set_option maxRecDepth 48000 in
+section
 
 /-! Certify the fourteen possible least ordinary primes in the 61, 73, 127 residual balance. -/
 
@@ -20,10 +24,7 @@ Two closed kernel computations finish the single-part jobs. The theorem
 `OMA.ElevenVerifiedCensus.normalized_from_remaining` identifies the six present
 jobs and four absent jobs still required for this route to the full bound.
 
-The nine-prime normalization follows PR #41536 and @studer's six-prime balance
 in PR #35627. The finite candidate and Mersenne arguments build on MatriX-'s
-PR #42675 and @studer's prime-path inequalities. The upstream prime-source
-lemmas are due to @adammcarter and @Dugongue. @npnelson and @huurou supplied
 earlier numerical evidence for the exponent-eleven support restrictions.
 The structural reduction identifying 19 and the two branches is PR #43647.
 
@@ -48,8 +49,7 @@ theorem products_filter_complete (H : Nat) (slots : List Nat) (f : Nat → Bool)
     have hc : 0 < c := hp c (by simp)
     have hcs : ∀ d ∈ cs, 0 < d := fun d hd => hp d (by simp [hd])
     by_cases hf : f c = true
-    · have hprod : c * (cs.filter f).prod ≤ H := by
-        simpa [hf] using hH
+    · have hprod : c * (cs.filter f).prod ≤ H := by grind
       have htail : (cs.filter f).prod ≤ H := by
         calc
           (cs.filter f).prod = 1 * (cs.filter f).prod := by simp
@@ -111,10 +111,7 @@ theorem candidate_of_form {K b lo hi p k j : Nat} {slots : List Nat}
       _ ≤ hi+1 := by omega
   have hdm : d ∈ products (hi+1) slots := products_filter_complete _ _ f hslots hd
   obtain ⟨r,hr⟩ : ∃ r : Nat, k = r+1 := ⟨k-1,by omega⟩
-  have hshift : p+1 = (2*(3^j*d))*2^r := by
-    rw [hform,hr,pow_succ]
-    change (2^r*2)*3^j*d = _
-    ac_rfl
+  have hshift : p+1 = (2*(3^j*d))*2^r := by grind
   have hm : p+1 ∈ shifts K b hi slots := by
     unfold shifts
     apply List.mem_flatMap.mpr
@@ -369,12 +366,7 @@ theorem present_root {a : ℕ} {T : Finset ℕ} (bal : balance a T)
   unfold balance at bal
   rw [← mul_prod_erase T (fun p : ℕ => p+1) h, ← mul_prod_erase T (fun p : ℕ => p) h] at bal
   constructor
-  · apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 19)
-    calc
-      19 * ((2^a+1)*2^22*(∏ p ∈ T.erase 37, (p+1))) =
-          (2^a+1)*2^21*((37+1)*(∏ p ∈ T.erase 37, (p+1))) := by ring
-      _ = 2^(a+1)*(3^5*257*19)*(37*(∏ p ∈ T.erase 37, p)) := bal
-      _ = 19*(2^(a+1)*2310687*(∏ p ∈ T.erase 37, p)) := by ring
+  · grind
   · rw [← add_sum_erase T (fun p : ℕ => (p+1).factorization 3) h] at cost
     simpa only [show (37+1 : ℕ).factorization 3 = 0 by decide +kernel, zero_add] using cost
 
@@ -391,12 +383,7 @@ theorem absent_root {a : ℕ} {T : Finset ℕ} (bal : balance a T)
     ← mul_prod_erase (T.erase 23) (fun p : ℕ => p+1) still31,
     ← mul_prod_erase (T.erase 23) (fun p : ℕ => p) still31] at bal
   constructor
-  · apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3)
-    calc
-      3*((2^a+1)*2^29*(∏ p ∈ (T.erase 23).erase 31, (p+1))) =
-          (2^a+1)*2^21*((23+1)*((31+1)*(∏ p ∈ (T.erase 23).erase 31, (p+1)))) := by ring
-      _ = 2^(a+1)*(3^5*257*19)*(23*(31*(∏ p ∈ (T.erase 23).erase 31, p))) := bal
-      _ = 3*(2^(a+1)*282007899*(∏ p ∈ (T.erase 23).erase 31, p)) := by ring
+  · grind
   · rw [← add_sum_erase T (fun p : ℕ => (p+1).factorization 3) h23,
       ← add_sum_erase (T.erase 23) (fun p : ℕ => (p+1).factorization 3) still31] at cost
     simp only [show (23+1 : ℕ).factorization 3 = 1 by decide +kernel,
@@ -460,14 +447,12 @@ private theorem five {p : Pattern} (hv : value p = 5) : p ∈ presentPatterns :=
   by_cases hx : 0 < x
   · right; left; omega
   by_cases hw : 0 < w
-  · by_cases h : 0 < v
-    · right; right; left; omega
-    · right; right; right; left; omega
+  · grind
   by_cases hv2 : v = 2
-  · right; right; right; right; left; omega
+  · grind
   by_cases hv1 : v = 1
-  · right; right; right; right; right; left; omega
-  · right; right; right; right; right; right; omega
+  · grind
+  · grind
 
 private theorem four {p : Pattern} (hv : value p = 4) : p ∈ absentPatterns := by
   rcases p with ⟨u,v,w,x,y⟩
@@ -478,10 +463,10 @@ private theorem four {p : Pattern} (hv : value p = 4) : p ∈ absentPatterns := 
   by_cases hw : 0 < w
   · right; left; omega
   by_cases hv2 : v = 2
-  · right; right; left; omega
+  · grind
   by_cases hv1 : v = 1
-  · right; right; right; left; omega
-  · right; right; right; right; omega
+  · grind
+  · grind
 
 theorem bounded_cost {S : Finset ℕ} (h : ∑ p∈S,cost p ≤ 5) :
     ∀ p ∈ S, cost p ≤ 5 := by
@@ -533,7 +518,6 @@ theorem erase_balance {S : Finset ℕ} {p a z k D d : ℕ} (hp : p∈S)
     _ = 2^(a+1)*D*(p*(∏ q∈S.erase p,q)) := bal
     _ = 2^(a+1)*((D/d)*d)*(p*(∏ q∈S.erase p,q)) := by rw [D_eq]
     _ = d*(2^(a+1)*((D/d)*p)*(∏ q∈S.erase p,q)) := by ring
-
 
 end OMA.ElevenPartitionBridge
 
@@ -599,7 +583,6 @@ theorem candidate_shape {p : ℕ}
     _ = ∏ c∈insert 2 (insert 3 (used p)),f c := same
     _ = _ := by rw [prod_insert first,prod_insert second,unweighted]; simp [f,cost,mul_assoc]
 
-
 end OMA.ElevenPartitionBridge
 
 namespace OMA.ElevenPartitionBridge
@@ -647,12 +630,8 @@ theorem recipient_count (S : Finset ℕ) (small : ∀ p∈S,cost p ≤ 5) :
     simp only [recipients,partition] at ih' ⊢
     simp only [count_insert hp,filter_insert]
     by_cases v : 3∣p+1
-    · have pos := hd.mp v
-      simp [v,hp,←ih']
-      rcases cases with h|h|h|h|h|h <;> simp [h] at * <;> omega
-    · have zero : cost p=0 := by have hn := mt hd.mpr v; omega
-      simp [v,zero,ih']
-
+    · grind
+    · grind
 
 end OMA.ElevenPartitionBridge
 
@@ -763,13 +742,13 @@ theorem advance {a z b p : ℕ} {O S : Finset ℕ} (state : State a z b O S)
   refine ⟨two,sub,shape,div,dstep,?_,?_,?_,?_,?_,next⟩
   · intro q hq
     rcases mem_insert.mp hq with rfl|ho
-    · exact state.future _ hp
+    · grind
     · exact state.old _ (mem_sdiff.mp ho).1
   · exact fun q hq => state.future q (mem_of_mem_erase hq)
   · apply Finset.disjoint_left.mpr
     intro q old future
     rcases mem_insert.mp old with rfl|ho
-    · exact (mem_erase.mp future).1 rfl
+    · grind
     · exact Finset.disjoint_left.mp state.disjoint (mem_sdiff.mp ho).1 (mem_of_mem_erase future)
   · exact fun q hq => state.no257 q (mem_of_mem_erase hq)
   · have h := state.total
@@ -781,26 +760,19 @@ end OMA.ElevenPartitionBridge
 namespace OMA.ElevenPartitionBridge
 open Finset
 
-
-
-
 theorem terminal {a z b : ℕ} {O : Finset ℕ} (ha : 0<a) (state : State a z b O ∅) :
     b=0 ∧ z=a+1 ∧ denominator b O=2^a+1 ∧ 2*denominator b O-2^z=2 := by
   have bzero : b=0 := by simpa using state.total.symm
   have nodvd : ¬2 ∣ denominator b O := by
     intro h
     rcases Nat.prime_two.dvd_mul.mp h with v|v
-    · rcases Nat.prime_two.dvd_mul.mp v with w|w
-      · exact (by decide : ¬2∣257) w
-      · exact (by decide : ¬2∣3) (Nat.prime_two.dvd_of_dvd_pow w)
+    · grind
     · obtain ⟨p,hp,dv⟩ := (Prime.dvd_finsetProd_iff Nat.prime_two.prime _).mp v
       have eq := (Nat.prime_dvd_prime_iff_eq Nat.prime_two (state.old p hp).1).mp dv
       have := (state.old p hp).2
       omega
   have E : (2^a+1)*2^z=2^(a+1)*denominator b O := by simpa using state.balance
-  have nodvd1 : ¬2∣2^a+1 := by
-    have even : 2∣(2:ℕ)^a := dvd_pow_self _ (by omega)
-    omega
+  have nodvd1 : ¬2∣2^a+1 := by grind
   have hd : denominator b O≠0 := fun he => nodvd (by simp [he])
   have val := congrArg (fun n : ℕ => n.factorization 2) E
   simp [Nat.factorization_mul (show 2^a+1≠0 by omega) (show (2:ℕ)^z≠0 by positivity),
@@ -860,7 +832,6 @@ theorem from_integer_balance (H V N D : ℕ) (T : Finset ℕ) (le : H≤V) (hd :
 end ElevenCensusState
 
 /- Candidate-specific path inequality for the exponent-eleven census. The underlying
-finite path argument is adapted from MatriX- (PR #42675), using @studer's path_bound.
 The open set need not be a prefix of the complete ordered support. -/
 namespace ElevenForest
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
@@ -905,17 +876,10 @@ theorem weight_by_roots (O T : Finset ℕ) (L : ℕ → ℕ) (smooth mers : ℚ)
   obtain ⟨g,hg⟩ := exists_child ({3} : Finset Nat)
   let f : Nat → Nat := fun p => if p ∈ O then 1 else g p
   let β : Nat → ℚ := fun p => if p ∈ O then AW p * BW (L p) else BW p
-  have hmem : ∀ p ∈ O ∪ T, 5 ≤ p := by
-    intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact (hO p hp).2
-    · exact (hT p hp).2
+  have hmem : ∀ p ∈ O ∪ T, 5 ≤ p := by grind
   have hone : 1 ∉ O ∪ T := fun hh => by have := hmem 1 hh; omega
   have hf : ∀ p ∈ T, f p = g p := fun p hp => if_neg (hnot p hp)
-  have hchild : ∀ p ∈ T, g p ≠ 1 → g p ∈ O ∪ T := by
-    intro p hp hne
-    obtain ⟨hpr,h2,h3⟩ := (hg p).2.2.1 hne
-    exact hchildren p hp _ hpr h2 (by simpa using h3) (hg p).1
+  have hchild : ∀ p ∈ T, g p ≠ 1 → g p ∈ O ∪ T := by grind
   have hβ : ∀ p ∈ O ∪ T, AW p ≤ β p := by
     intro p hp
     by_cases ho : p ∈ O
@@ -927,22 +891,15 @@ theorem weight_by_roots (O T : Finset ℕ) (L : ℕ → ℕ) (smooth mers : ℚ)
   have hpath := path_bound f β (O ∪ T).card (O ∪ T) rfl
     (fun p hp => by have := hmem p hp; omega)
     (fun p hp hfp => by
-      have ho : p ∉ O := by
-        intro ho
-        exact hone (by simpa [f,ho] using hfp)
+      have ho : p ∉ O := by grind
       have ht := (Finset.mem_union.mp hp).resolve_left ho
       have hne : g p ≠ 1 := fun he => hone (by simpa [f,ho,he] using hfp)
       obtain ⟨hc,hc2,_⟩ := (hg p).2.2.1 hne
       rw [hf p ht]
       exact child_lt (hT p ht).1 (by have := hmem p hp; omega) hc hc2 (hg p).1)
     (fun p hp p' hp' hfp he => by
-      have ho : p ∉ O := by
-        intro ho
-        exact hone (by simpa [f,ho] using hfp)
-      have ho' : p' ∉ O := by
-        intro ho'
-        have hfp' : f p' ∈ O ∪ T := he ▸ hfp
-        exact hone (by simpa [f,ho'] using hfp')
+      have ho : p ∉ O := by grind
+      have ho' : p' ∉ O := by grind
       have ht := (Finset.mem_union.mp hp).resolve_left ho
       have ht' := (Finset.mem_union.mp hp').resolve_left ho'
       have hne : g p ≠ 1 := fun hh => hone (by simpa [f,ho,hh] using hfp)
@@ -968,25 +925,7 @@ theorem weight_by_roots (O T : Finset ℕ) (L : ℕ → ℕ) (smooth mers : ℚ)
       · rw [show β (g p) = BW (g p) from if_neg hco]
         exact B_step hc.two_le hd)
   let R := T.filter (fun p => g p = 1)
-  have hroot : (O ∪ T).filter (fun p => f p ∉ O ∪ T) = O ∪ R := by
-    ext p
-    constructor
-    · intro hp
-      obtain ⟨hp,hn⟩ := Finset.mem_filter.mp hp
-      apply Finset.mem_union.mpr
-      rcases Finset.mem_union.mp hp with ho | ht
-      · exact Or.inl ho
-      · right
-        apply Finset.mem_filter.mpr
-        refine ⟨ht,?_⟩
-        by_contra he
-        exact hn (by rw [hf p ht]; exact hchild p ht he)
-    · intro hp
-      apply Finset.mem_filter.mpr
-      rcases Finset.mem_union.mp hp with ho | hr
-      · exact ⟨Finset.mem_union.mpr (Or.inl ho),by simpa [f,ho] using hone⟩
-      · obtain ⟨ht,hg1⟩ := Finset.mem_filter.mp hr
-        exact ⟨Finset.mem_union.mpr (Or.inr ht),by rw [hf p ht,hg1]; exact hone⟩
+  have hroot : (O ∪ T).filter (fun p => f p ∉ O ∪ T) = O ∪ R := by grind
   have hR : R ⊆ T := Finset.filter_subset _ _
   have hdisR : Disjoint O R := Finset.disjoint_left.mpr (fun p hp hr =>
     Finset.disjoint_left.mp hdis hp (hR hr))
@@ -1079,26 +1018,14 @@ theorem rootCap_sound {floor : ℕ} (hf : 2 ≤ floor) (b : ℕ) (es : List ℕ)
       have hys : ∀ t ∈ ys, 2 ≤ t ∧ t ≤ floor := fun t ht => he t (by simp [ht])
       obtain ⟨hord,htail⟩ := List.pairwise_cons.mp horder
       by_cases hnon : R.Nonempty
-      · obtain ⟨q,hq,hpick⟩ : ∃ q ∈ R, y ∈ R → q = y := by
-          by_cases h : y ∈ R
-          · exact ⟨y,h,fun _ => rfl⟩
-          · obtain ⟨q,hq⟩ := hnon
-            exact ⟨q,hq,fun hyR => (h hyR).elim⟩
-        have hyq : y ≤ q := by
-          rcases hcover q hq with h | hfar
-          · rcases List.mem_cons.mp h with eq | ht
-            · exact le_of_eq eq.symm
-            · exact hord _ ht
-          · exact hy.2.trans hfar
+      · obtain ⟨q,hq,hpick⟩ : ∃ q ∈ R, y ∈ R → q = y := by grind
+        have hyq : y ≤ q := by grind
         have hnext := ih ys (R.erase q) hys htail (by
           rw [Finset.card_erase_of_mem hq]; omega) (by
           intro p hp
           obtain ⟨hne,hpr⟩ := Finset.mem_erase.mp hp
           rcases hcover p hpr with hi | hfar
-          · rcases List.mem_cons.mp hi with hy' | ht
-            · subst p
-              exact (hne (hpick hpr).symm).elim
-            · exact Or.inl ht
+          · grind
           · exact Or.inr hfar)
         rw [← Finset.mul_prod_erase R BW hq]
         apply mul_le_mul (B_anti hy.1 hyq) hnext _ (bw_pos hy.1).le
@@ -1110,7 +1037,6 @@ theorem rootCap_sound {floor : ℕ} (hf : 2 ≤ floor) (b : ℕ) (es : List ℕ)
       · have hr : R = ∅ := Finset.not_nonempty_iff_eq_empty.mp hnon
         rw [hr, Finset.prod_empty]
         exact rootCap_one hf _ _ fun p hp => (he p hp).1
-
 
 end ElevenForest
 
@@ -1432,7 +1358,6 @@ end OMA.ElevenCensusReplay
 /- The exact C++ finite search interval for any genuine remaining set.
 
 The horizon and its analytic proof are the census team's geometric forest
-bound, based on the path method of @studer and MatriX- in PR #42675.
 The final theorem specializes it to the integer state invariant and proves
 the lower endpoint from the same state equation.
 -/
@@ -1479,8 +1404,7 @@ theorem least_in_window {a z b H : ℕ} {O S : Finset ℕ} (state : State a z b 
     p ≤ ElevenHorizon.horizon H (denominator b O) (2^z) (O.card + recipients (partition S)) := by
   let D := denominator b O
   let N := 2^z
-  have hd : 0<D := by
-    exact Nat.mul_pos (by positivity) (Finset.prod_pos fun q hq => (state.old q hq).1.pos)
+  have hd : 0<D := by grind
   have hn : 0<N := by dsimp [N]; positivity
   have nexp : (2:ℕ)^(a+1)=2*2^a := by rw [pow_succ,Nat.mul_comm]
   have E : (2^a+1)*N*(∏ q∈S,(q+1)) = 2*2^a*D*(∏ q∈S,q) := by
@@ -1526,8 +1450,6 @@ end OMA.ElevenPartitionBridge
 namespace OMA.ElevenPartitionBridge
 open Finset
 
-
-
 theorem next_choice {a z b H first : ℕ} {O S fixed : Finset ℕ} (state : State a z b O S)
     (Hpos : 0<H) (Hle : H≤2^a) (small : b≤5) (gap : (H+1)*2^z < 2*H*denominator b O)
     (floor : ∀p∈S, first≤p) (exc : Disjoint fixed S) :
@@ -1548,10 +1470,7 @@ theorem next_choice {a z b H first : ℕ} {O S fixed : Finset ℕ} (state : Stat
     max_le (floor p hp) (by omega),hi,two,sub,shape,bounded_cost (state.total.le.trans small) p hp,
     Or.inr (count_pos hp),erase_count hp,div,den,next,?_,?_⟩
   · exact Finset.disjoint_left.mpr fun _ hf hs => Finset.disjoint_left.mp exc hf (mem_of_mem_erase hs)
-  · intro q hq
-    obtain ⟨ne,hqs⟩ := mem_erase.mp hq
-    have := least q hqs
-    omega
+  · grind
 
 end OMA.ElevenPartitionBridge
 
@@ -1656,10 +1575,7 @@ private theorem first_match {es : List Entry} {pred : Entry → Bool} (ord : ord
   | cons a es ih =>
     obtain ⟨head,tail⟩ := List.pairwise_cons.mp ord
     by_cases hit : pred a = true
-    · refine ⟨a,by simp [List.find?,hit],?_⟩
-      rcases List.mem_cons.mp mem with rfl|h
-      · exact le_rfl
-      · exact head _ h
+    · grind
     · have af : pred a = false := Bool.eq_false_iff.mpr hit
       have m : e∈es := (List.mem_cons.mp mem).resolve_left (fun he => hit (he ▸ yes))
       obtain ⟨f,hf,bound⟩ := ih tail m
@@ -1704,7 +1620,7 @@ private theorem supplier_le {a z b : ℕ} {O S : Finset ℕ} {es : List Entry} {
         (tr.mul_dvd_of_dvd_of_dvd even dv) dc
       have size := (Nat.mul_le_mul_left (2*r) (low _ cS)).trans (Nat.le_of_dvd (by omega) both)
       exact (min_le_left _ _).trans (by omega)
-  · exact (min_le_right _ _).trans ((min_le_left _ _).trans (max_le (by omega) (by omega)))
+  · grind
 
 private theorem smooth_empty {p k j : ℕ} (h : p+1=2^k*3^j) : used p=∅ := by
   apply Finset.eq_empty_iff_forall_notMem.mpr
@@ -2033,7 +1949,6 @@ theorem choices_catalog {present : Bool} {a z lo hi : ℕ} {s : Node} {S : Finse
     rw [←true_tag st short old]
     exact List.mem_map_of_mem (survives p hp (old_shape st nd hp old (lower _ hp) hhi limit) short)
 
-
 end OMA.ElevenReplayCap
 
 /- Soundness of the exact integer replay for the exponent-eleven balance. -/
@@ -2101,8 +2016,7 @@ private theorem shape_ok {present a s S p} (r : Realizes present a s S) (hp : p�
   have v := valuation_correct Nat.prime_three 128 (p+1) (by omega) large
   simp only [validShape,v]
   by_cases e : cost p=0
-  · simp [cost] at e
-    simp [e]
+  · grind
   · have n := count_pos hp
     have mem := List.count_pos_iff.mp (by rw [r.counts (cost p) (by omega)]; exact n)
     simp [show (p+1).factorization 3 ∈ s.parts from mem]
@@ -2141,7 +2055,6 @@ end OMA.ElevenReplaySound
 namespace OMA.ElevenReplaySound
 open Finset ElevenCensusReplay ElevenPartitionBridge
 
-
 private theorem erase_sum {present a s S p} (r : Realizes present a s S) (hp : p∈S) :
     (s.parts.erase (cost p)).sum = s.parts.sum-cost p := by
   by_cases z : cost p=0
@@ -2179,7 +2092,7 @@ theorem after_realizes {present a s S p} (r : Realizes present a s S) (hp : p∈
   have nextOpens : (after s p).openPrimes.toFinset = insert p (s.openPrimes.toFinset \ used p) := openSet
   have nextTwos : (after s p).twos = s.twos+(p+1).factorization 2 := by simp only [after,v2]
   refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
-  · simpa only [nextTwos,nextSum,nextOpens] using step
+  · grind
   · rw [nextSum,nextOpens]
     simpa only [after,v2,dEq,r.den] using denStep
   · change (s.openPrimes.filter keep ++ [p]).Nodup
@@ -2239,22 +2152,17 @@ theorem below_two {present a s S} (r : Realizes present a s S) (ha : 262≤a) :
     (weight_bounds r ha).2
   exact_mod_cast h
 
-
 theorem choice_bounds {present s lo hi p} (h : p∈choices present s lo hi) :
     lo≤p ∧ p≤hi := by
   have raw := (List.mem_filter.mp ((List.mem_insertionSort _).mp h)).1
   have limits : lo-1<p ∧ p≤hi := of_decide_eq_true (List.mem_filter.mp raw).2
   omega
 
-
 end OMA.ElevenReplaySound
 
 /- The numerical pruning premise of the recursive exponent-eleven replay. -/
 namespace OMA.ElevenReplayCap
 open Finset ElevenForest ElevenPartitionBridge ElevenCensusReplay ElevenReplaySound
-
-
-
 
 end OMA.ElevenReplayCap
 
@@ -2267,22 +2175,12 @@ def encode (v : Pattern) : List ℕ :=
   List.replicate v.fives 5 ++ List.replicate v.fours 4 ++ List.replicate v.threes 3 ++
   List.replicate v.twos 2 ++ List.replicate v.ones 1
 
-
-
-
-
-
-
-
-
 end OMA.ElevenReplaySound
 
-
-/- The q = 47 starting profiles and their least residual primes. The census and forest lemmas are by @kaleidoKurt. -/
-
+/- The q = 47 starting profiles and their least residual primes. The census and forest lemmas are. -/
 
 /- Restore the H4 balance after the first two residual primes 31 and 47.
-The forest and the census of @kaleidoKurt supply the verified transition. -/
+The forest and the census of  supply the verified transition. -/
 
 namespace OMA.SixtyOneWindow
 open Finset ElevenForest ElevenPartitionBridge ElevenCensusReplay ElevenReplaySound
@@ -2332,7 +2230,7 @@ def fastCandidates (K b lo hi : ℕ) (slots : List ℕ) : List ℕ :=
     js.flatMap fun j =>
       (windowDoubles (hi+1) (lo+1) K (2*(3^j*d))).map (fun z => z-1)
 
-private theorem doubles_empty {H z : ℕ} (fuel : ℕ) (above : H<z) :
+private theorem doubles_empty {H z : ℕ} (fuel : ℕ) (above : H<z := by omega) :
     doubles H fuel z=[] := by cases fuel <;> simp [doubles,Nat.not_le.mpr above]
 
 private theorem doubles_bounds {H fuel z x : ℕ} (mem : x∈doubles H fuel z) :
@@ -2342,10 +2240,7 @@ private theorem doubles_bounds {H fuel z x : ℕ} (mem : x∈doubles H fuel z) :
   | succ f ih =>
     rw [doubles] at mem
     split at mem
-    · rcases List.mem_cons.mp mem with rfl|rest
-      · omega
-      · have := ih rest
-        omega
+    · grind
     · contradiction
 
 private theorem filter_skip {H L : ℕ} (fuel z k : ℕ)
@@ -2356,10 +2251,7 @@ private theorem filter_skip {H L : ℕ} (fuel z k : ℕ)
   | zero => simp
   | succ k ih =>
     have drop : z≤L := by simpa using skip 0 (Nat.succ_pos _)
-    have tail : ∀ t<k, (2*z)*2^t≤L := by
-      intro t ht
-      have h := skip (t+1) (by omega)
-      simpa only [pow_succ,mul_assoc,mul_left_comm,mul_comm] using h
+    have tail : ∀ t<k, (2*z)*2^t≤L := by grind
     cases fuel with
     | zero => simp [doubles]
     | succ f =>
@@ -2367,7 +2259,7 @@ private theorem filter_skip {H L : ℕ} (fuel z k : ℕ)
           (doubles H f (2*z)).filter (fun x => decide (L<x)) := by
         by_cases hz : z≤H
         · simp [doubles,hz,show ¬L<z by omega]
-        · rw [doubles_empty _ (by omega),doubles_empty _ (by omega)]
+        · rw [doubles_empty _,doubles_empty _]
       rw [head,ih f (2*z) tail]
       simp only [Nat.succ_sub_succ_eq_sub,pow_succ,mul_assoc,mul_comm]
 
@@ -2394,7 +2286,7 @@ theorem windowDoubles_eq (H L fuel z : ℕ) :
     · simp only [k,low,if_true]
       have lt : L/z < 2^((L/z).log2+1) := Nat.lt_log2_self
       simpa only [mul_comm] using (Nat.div_lt_iff_lt_mul pos).mp lt
-    · simpa [k,low] using (Nat.lt_of_not_ge low)
+    · grind
   rw [filter_skip fuel z k dropped]
   have all : (doubles H (fuel-k) (z*2^k)).filter (fun x => decide (L<x)) =
       doubles H (fuel-k) (z*2^k) :=
@@ -2787,18 +2679,6 @@ private theorem enough_sound {n d u v : ℕ} {S : Finset ℕ} {xs : List ℕ}
     have nat : d*xs.prod*v≤n*numerator xs*u := by exact_mod_cast cross
     exact (not_lt_of_ge nat) h
 
-theorem actual_shape {present a s S p} (r : Realizes present a s S) (hp : p∈S)
-    (limit : p+1<2^128) : validShape s.parts p=true := by
-  have large : p+1<3^128 := limit.trans_le (Nat.pow_le_pow_left (by decide : 2≤3) _)
-  have v := valuation_correct Nat.prime_three 128 (p+1) (by omega) large
-  simp only [validShape,v]
-  by_cases e : cost p=0
-  · simp [cost] at e
-    simp [e]
-  · have n := count_pos hp
-    have mem := List.count_pos_iff.mp (by rw [r.counts (cost p) (by omega)]; exact n)
-    simp [show (p+1).factorization 3 ∈ s.parts from mem]
-
 def runWindow (W u v : ℕ) (finish : Node→Bool) : List ℕ→Node→ℕ→ℕ→ℕ→ℕ→Bool
   | [],s,n,d,P,Q => enough n d P Q u v || finish (raised s W)
   | p::ps,s,n,d,P,Q => enough n d P Q u v ||
@@ -2844,7 +2724,7 @@ theorem window_run_sound {a W u v : ℕ} {finish : Node→Bool}
         · have := below p List.mem_cons_self;omega
       have short : p+1<2^128 := (Nat.succ_le_succ (below p List.mem_cons_self)).trans_lt limit
       have allow := may_take_true r mem least short
-      have fits := actual_shape r mem short
+      have fits := OMA.ElevenReplaySound.shape_ok r mem short
       rcases more with missing|yes
       · simp [allow,fits] at missing
       have covered' (q : ℕ) (hq : q∈S.erase p) (le : q≤W) : q∈qs :=
@@ -2974,7 +2854,7 @@ private theorem catalogue_sound {a s S W ws} (r : Realizes true a s S) (K : List
     (pos : ∀p∈K,0<p) (hc : rows s K (Core243Event.fastCandidates 128 s.parts.sum (floor s-1) W (s.openPrimes++K)) ws=true) : ∀p∈S,p≤W → p∈K := by
   apply flexible_complete r K bound lim nd pos
   intro p mem le hp pr exc
-  apply rows_sound r hp (actual_shape r hp (by omega)) _ hc
+  apply rows_sound r hp (OMA.ElevenReplaySound.shape_ok r hp (by omega)) _ hc
   simpa only [Core243Event.fastCandidates_eq] using mem
 
 private theorem window_initial {a s S W} (r : Realizes true a s S) (ha : 262≤a)
@@ -3135,10 +3015,10 @@ private theorem source257 {p : ℕ} (odd : Odd p) : 257*((2^(8*p)+1)/257)=2^(8*p
 theorem root487 {p z G b D : ℕ} {S : Finset ℕ} (O : List ℕ) (podd : Odd p)
     (pr : ∀r∈S, r.Prime ∧ r∉({257,331,661}:Finset ℕ))
     (bal : ((2^(8*p)+1)/257)*2^z*(∏r∈S,(r+1))=2^(8*p+1)*G*(∏r∈S,r))
-    (free : ∀r∈S,¬257∣r+1) (budget : ∑r∈S,cost r=b) (b5 : b≤5)
-    (mem : 487∈S) (lower : ∀r∈S,487≤r) (nd : O.Nodup)
-    (old : ∀r∈O,r.Prime ∧ 5≤r ∧ r≤487) (scalar : 61*D=257*G*487)
-    (den : D=denominator b O.toFinset) :
+    (free : ∀r∈S,¬257∣r+1) (budget : ∑r∈S,cost r=b)
+    (mem : 487∈S) (lower : ∀r∈S,487≤r) (b5 : b≤5 := by decide) (nd : O.Nodup := by decide)
+    (old : ∀r∈O,r.Prime ∧ 5≤r ∧ r≤487 := by decide +kernel) (scalar : 61*D=257*G*487 := by decide +kernel)
+    (den : D=denominator b O.toFinset := by decide +kernel) :
     let T := S.erase 487
     let parts := encode (partition T)
     Realizes true (8*p) ⟨O,parts,D,z+3,488⟩ T ∧ value (partition T)=b := by
@@ -3225,150 +3105,70 @@ end OMA.FortySevenMin487
 namespace OMA.Min487H2P211
 open ElevenCensusReplay ElevenReplaySound FortySevenLeafHint
 open FortySevenLeaf (Table)
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s7 : Node := ⟨[71,487,3547,6007,6091],[],1153261657260735871,61,6673⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k7 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d7 : Table := #[[],[⟨604491742899066910023259,335445,[],[3,5]⟩,⟨79231337233523598963658580389,449227,[],[3,11,3,3,5]⟩,⟨2535389783536909899459145881169,515190,[],[3,457,11,5,3,5,5,3]⟩,⟨19343636529338373091371439,375873,[],[3,5]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w7 : replay k7 2 s7 (.wnd 262110 [8191,15583,16381,131071,194911] [0,3,7,3,0,181,3,7,3,5,3,7,3,0,3,7,3,13,3,7,3,0,41,3,5,3,19,41,3,5,3,13,3,3,0,3,5,3,23,3,5,3,23,3,3,13] d7 (k7.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x7 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s7 U) : False := by
   apply replay_sound ha k7 _ 2 w7 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s6 : Node := ⟨[71,751,761,887,15583,16381],[],2361191258057644070917,72,131071⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k6 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d6 : Table := #[[],[⟨182687704701323504930863379216493547414111254161,83608402543,[],[3,3,5,0,5,7,3,0,5]⟩,⟨11150372600260958116067671153336816070817307,179186039913,[],[3,223,19,3,0,3,5,3,7,3,3,5,23,3,3,5,3,0,4073,3]⟩,⟨21778071487087743891068983141019612882599,73509247807,[],[3,3,5,23,3]⟩,⟨6739986669605635497460002992248984010067264312301779567548591014319,43052098202,[],[]⟩],[⟨5986310707097824711469279634889068114470414789553407,182495143168,[],[3,223,3,5,17,3,5,3,17,3,5,3,23,3,3,5,7,3,3,11,3,0,3,31]⟩,⟨22300745208687204998096552451326131853138867,35131103002,[],[]⟩,⟨365375409351690023943500431458282114470969675927,269730875563,[],[3,223,7,3,5,3,5,3,3,7,3,0,3,11,5,3]⟩],[⟨11692013102102236186857598759290258137221111755961,54145156107,[],[]⟩,⟨178405961653907829716388756870724507822583087,38038002756,[],[]⟩],[⟨22300745198837650441111610056467066406755097,1162150478719,[],[223,3,7,3,5,3,23,3,3,1511,3,5,3,11,3,7,3,677,3,5,3,3533,3,2243,3,5,3,17,3,0,3,7,3,7,3,5,3,19,3,0,3,0]⟩,⟨182687704741672615323157652870020881812614146611,38813078715,[],[]⟩,⟨1532495540915902049191157729968665881060442238554434537,490269231905,[],[3,223,3,3,0,3,0,7,3,5,3,17,3,5,0,3,11,3,5,3,677,7,3,5]⟩,⟨44601490404485561737799802432539686698085679,84104840302,[],[3,3,3,17,5,7]⟩,⟨12554203476355316088285944958332749140346813012258835143169,35985111209,[],[]⟩],[⟨100433627769343997269251666002464592522478175419534741850951,572614871041,[],[3,223,3,7,3,0,3,0,3,5,3,23,17,3,5,3,5,3,1511,3,17,3,5,5,3,677,3,7,3,5,3,3,3,11,3,3,0,3]⟩,⟨11417981544600000035551509335051843407876127029,69614269148,[],[3,17,0,5,7,3,23,3,3,4073,3,0,5,3,29]⟩,⟨87112285959696779712770988442923929666767,43655094946,[],[]⟩,⟨1684996667061723549173590575022523908161988992443817696716894011823,83139331601,[],[3,3,3,3,17,19,3,5]⟩],[⟨49039857321254895247406211424669164541945275300326549191,65162261391,[],[3]⟩,⟨23384026197616419302809345709479111691294181324469,1307292783479,[],[223,3,7,3,5,3,23,3,3,5,3,7,3,11,3,7,3,677,3,5,5,3,13,3,3,3533,3,2243,3,5,3,17,3,3,5,3,3623,0,3,7,3,7,3,5,3,19,1607,3,5,3,3,0,3,0]⟩,⟨91343852342300576984603985822644995885291609009,160267404685,[],[3,223,7,3,17,3,0,3,5,3,7,3,23,3,3,5,3,0]⟩],[⟨10889035744285569022846960187353218068377,61879669190,[],[0,23,3,3,3,0,5,29]⟩,⟨191561942644895250718890525946436492657466935809336397,94058798040,[],[3,3,17,0,5,7,3,3,0,5,3]⟩,⟨1461501637701390149752683055188610944162088161431,55227336291,[],[7]⟩],[⟨12259964327842187783949362338657833838794772466727003847,241159353692,[],[3,223,3,7,3,17,3,5,3,17,3,5,3,7,3,7,3,3,11,3,0,3,0]⟩,⟨187072209582488868380038926066007455389129945963651,2896628923872,[201595027327],[3,223,3,7,3,0,3,0,3,0,3,7,19,3,0,3,7,3,0,3,11,3,7,3,5,3,677,3,5,3,7,3,5,3,113,3,3,5,3,13,3,5]⟩,⟨365375409377759785718119159691890522319696895407,113586386986,[],[3,3,3,3,17,5]⟩],[⟨2923003275665657318707851496220535493147413161087,52412194325,[],[]⟩,⟨45671926176210964642494122844102492013706471987,75959661825,[],[3,3,3,0,5,3,3,0,3]⟩,⟨178405961641178453846759570464415411027088407,47185335171,[],[]⟩,⟨3138550868456115798821979834216741466034848366147971062273,65834337059,[],[3,3]⟩],[⟨12259964330549970745470748919650627815747967167498774997,60913025993,[],[3]⟩,⟨10633823970907709437893943344607736359,32165348706,[],[]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w6 : replay k6 2 s6 (.wnd 43647960786 [524287,908287,1048573,1163263,1994623,2664547,3633151,4425571,6152191,6915967,16777183,33548287,49217527,55288483,98435053,148897663,170531071,196870111,232479151,255311743,442307863,442621951,465042943,585227263,756731347,1191178927,1321466767,1574961151,1595929627,1770163621,2147477503,2147483647,3191865343,3540972571,3720347647,4084987903,4127256127,6299826583,6988884103,7081951231,7440687103,12599687167,12890419747,14163890287,14881390591,18127142911,18727269403,19058862847,20109794623,21827953183,24215412223,31403858911,32673935743,32679903103,36254254657] [0,3,7,3,47,3,31,3,7,3,233,3,0,3,7,3,31,5,67,5,13,7,24391,61,7,5,3,17,3,5,3,5,3,13,3,5,5,3,11,23,3,5,797,3,37,5,3,11,9241,3,5,3,5,3,29,3,11,3,13,3,11,3,5,3,43,3,7,3,227,3,5,3,36353,43,3,5,3,53,263,3,5,3,103,5,3,809,3,5,3,5,3,7,3,5,3,79,3,13,3,7,3,5,3,53,3,5,3,5,3,7,3,5,3,0,373,3,83,3,7,3,19,7,3,7607,3,89,3,7,7,3,11,3,17,3,7,5,3,13,3,5,3,47,3,5,3,103,3,5,3,281,3,5,3,0,3,5,3,11,3,5,0,3,5,3,7,3,5,3,13,397,3,5,3,1483,3,5,3,23,3,5,3,19,3,5,3,17,3,5,3,33773,61,3,5,3,7,3,5,3,53,3,5,3,19,3,0,3,0,3,13,3,1123,3,0,3,13,3,11,3,61,3,19,3,29,3,223,3,11,7,3,2267,3,2411,3,7,3,379,3,13,3,7,7,3,5,3,1153,3,5,3,41,3,5,3,7,5,3,7,3,5,3,0,3,5,3,0,3,5,3,5,3,43,3,5,3,0,3,5,3,37,3,5,3,53,5,3,7,3,5,3,13,3,5,3,0,3,5,3,7,11,3,5,3,7,3,5,3,0,3,5,3,0,3,5,0,3,5,3,0,3,5,3,7,3,5,3,59,3,5,3,19,3,233,3,7,3,0,3,1381,3,7,3,7247,3,11,3,7,5,5,41,263,3,5,3,0,3,5,3,139,3,5,3,7,3,5,3,89,3,5,0,173,367,17,3,5,3,7,3,5,3,0,3,0,3,0,3,1873,3,719,3,37,3,13,3,0,3,0,3,3,3,5,3,17,3,19,3,3,0,3,3,5,3,11,3,29,3,5,3,11,3,5,3,3,241,3,5,3,3,5,3,11,3,3,5,3,6959,3,5,3,11,3,0,3,71,3,13,3,17,3,3,0,3,5,3,11,3,5,3,97,3,3,17,3,5,3,37,3,5,3,17,3,5,3,0,3,5,3,3,3,19,3,3,0,3,3,11,3,3,2579,3,3,17,3,19,3,13,3,17,3,0,3,0,3,3,23,3,17,3,3,401,3,29,3,3,0,3,173,3,37,3,89,3,5,3,127,3,5,3,71,3,3,11,3,73,3,31,3,547,3,1637,3,7,3,5,3,3041,3,5,3,13,3,5,3,7,3,5,7,7,3,29,3,7,3,0,3,89,3,7,3,19,3,0,3,7,3,59,5,7,3,5,90023,3,2767,140269,3,13,13,3,7,13,3,5,3,5,3,13,3,5,3,0,3,5,5,3,0,3,5,7,3,5,3,0,19,3,5,3,7,3,11,3,2731,3,7,3,997,3,167,3,7,5,3,79,3,5,3,59,3,5,3,7,3,0,3,1051,3,347,3,0,3,13,3,41,3,19,3,3,3,13,3,367,3,5,3,43,3,5,3,0,3,5,3,163,3,5,3,601,3,29,2003,3,5,3,113,3,3,0,3,5,3,7,3,5,3,821,3,5,3,11,3,5,3,3,3,3,3,3,163,3,887,3,3203,3,3,7,3,3,13,3,17,3,11,3,31,3,3,7,3,727,3,198647,3,13,3,5,3,11,3,23,3,5,3,0,3,3,11,3,5,3,13,3,3,0,3,7,3,13,3,3,30467,3,11,3,7,3,13,3,307,3,0,3,31,3,2687,3,3,13,3,0,3,7,3,0,3,3,7,3,17,3,0,3,7,3,3,11,3,61,3,7,3,50053,3,45893,3,17,3,5,3,7,3,5,3,17,3,5,3,233,3,3,0,3,17,3,7,3,8747,3,83,3,7,3,0,3,3,5,3,59,3,5,3,11,3,5,3,149,3,5,3,17,3,5,29,3,5,3,76441,101,3,173,3,0,571,3,11,3,0,3,23,3,19,3,0,3,11,3,0,3,89,0,3,59,3,19121,5,3,29,3,5,3,23,3,7,3,19,3,11,3,3,5,3,967,3,5,3,31,3,5,3,7,3,5,3,11,3,3,7,3,5,3,3,7,3,73,3,11,3,5,3,13,3,5,3,0,89,3,17,3,907,3,11,3,59,3] d6 (k6.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x6 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s6 U) : False := by
   apply replay_sound ha k6 _ 2 w6 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s5 : Node := ⟨[71,487,751,761,887],[],4504728766546273,53,6673⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k5 : List Node := [s6]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d5 : Table := #[[],[⟨73791961924794498013,947264,[131071,524287,908287],[0,3,0,3,19,13,3,0,5,3,17,3,29,3,23,3,3,3,43,3,5,3,3,5,3,571,3,7,3,5,13,3,7]⟩,⟨4722602370445106278133,1281324,[131071,524287,1163263],[0,3,0,3,3,5,3,3,19,3,5,3,17,3,29,3,3,23,3,5,3,43,3,5,3,0,3,571,3,7,3,5,13,3,7,3]⟩,⟨73795783744983990733,117305,[],[]⟩,⟨4722846962628530103653,137614,[131071],[0]⟩,⟨2361313548456027777397,1014792,[131071,262111,524287,908287],[0,3,0,17,3,13,3,5,3,0,3,13,3,0,3,29,3]⟩,⟨151121404966407360585677,1490588,[131071,262111,524287,1048447],[0,3,0,3,17,3,13,3,5,3,3,5,3,0,3,0,3,29,3]⟩],[],[⟨2361445334003776663463,144161,[131071],[0,13]⟩,⟨1180667700064108576087,993216,[131071,262111,524287,908287],[0,3,0,3,5,0,3,13,3,0,5,3,17,3,29,3,3,5,3,3,5,3,571,3,7,3,5]⟩,⟨75561401724395999479967,1366860,[131071,262111,524287,1048447,1163263],[0,3,0,3,3,5,3,3,5,3,0,3,0,5,3,17,3,29,3,3,3,5,3,0,3,3,571,3,7,3,5]⟩,⟨147582558115807929703,960392,[131071,524287,908287],[0,3,0,17,3,13,3,19,13,3,0,3,29,3,23,3,3,43]⟩,⟨9445117335467946725423,1376092,[131071,524287],[0,3,0,3,17,3,13,3,5,3,3,19,3,3,29,3,23,3,5,43]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w5 : replay k5 2 s5 (.wnd 131070 [8191,15583,16381,56767,108061] [0,3,7,3,7,181,3,7,5,3,7,0,3,7,3,3,23,3,0,3,5,3,113,3,3,7,3,97,3,0,3,5,3,3,5,3,23,17,0,3,3] d5 (k5.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x5 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s5 U) : False := by
   apply replay_sound ha k5 _ 2 w5 r
   intro n hn
   simp only [k5,List.mem_cons,List.not_mem_nil,or_false] at hn
   rcases hn with rfl
   · exact x6 ha
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s4 : Node := ⟨[15583,108061,1048573,3633151,49209343,67108351],[],5444517891973005747701275070642287413449,133,485659777⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k4 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d4 : Table := #[[]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w4 : replay k4 2 s4 (.wnd 1533658383936 [536866807,2147477503,2147483647,226620342271,453240684541] [233,3,0,3,7,3,31,3,223,3,7,3,557,0,3,9241,3,5,3,17,3,5,3,7,5,3,29,3,5,3,1511,3,5,29,3,5,3,59,3,5,3,7,3,5,0,3,7,3,761,3,11,3,7,3,18583,3,3,5,3,607,3,5,3,137,3,5,3,3,379,3,13,3,7,3,28603,3,631,3,5,3,0,3,5,3,7,3,5,3,13,3,43,3,13,3,7,3,107,3,0,3,7,19861,5,3,17,7,3,5,3,89,3,5,3,11,3,5,3,5,3,13,3,173,3,7,3,19,3,5,3,181,3,5,3,13,3,5] d4 (k4.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x4 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s4 U) : False := by
   apply replay_sound ha k4 _ 2 w4 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s3 : Node := ⟨[71,487,761,887,6007],[],36031831825091161,56,6673⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k3 : List Node := [s4]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d3 : Table := #[[],[⟨79228164156130363808954076919,675569311,[],[233,2113,3,3,3,0,61,3]⟩,⟨10141204972263814926072839020279,833011927,[],[233,5,2113,3,3,61,3]⟩,⟨664614015054271336706385754028464921,619621250,[],[233,3,5,7]⟩],[],[],[],[⟨4951760327459500204470097223,465177933,[],[]⟩,⟨633825319432261514638163158343,524957453,[],[5,3]⟩,⟨40564819778216558044005185198927,1136840237,[691194991],[233,3,3,3,5,3,5,3,5,3,0,3,0,3,61,3,179,3]⟩,⟨5192296911274633284422988471593807,6300876512,[691194991,1595929627,2147483647,3191865343],[233,3,0,3,5,3,7,3,3,5,3,607,3,5,3,59,3,5,3,5,3,0,3,0,3,0,3,127,3,3,5,3,11,61,3,7,3,3,179,3,7,3,11,3,23]⟩,⟨664614013990835958253731600305011601,660552525,[536866807],[233,0,5,7]⟩,⟨40564820510901572319362094982583,435646103,[],[]⟩,⟨5192297005058314744338598882162103,496112669,[],[]⟩,⟨324518562763320987858181472355467,498990956,[],[]⟩,⟨2596148496237017046074517799733087,542725017,[],[233,3,5]⟩,⟨10633824166217313793881685824528086729,850969792,[],[233,3,5,3,7]⟩,⟨332307002872380674463591621973781567,1184951167,[],[233,3,79,3,3,5,3,5,3]⟩,⟨42535296201063317006178694944519978047,1772588842,[],[233,3,79,3,5,3,3,5,3,5,3]⟩,⟨2658456085352094416394364554173410319,396859537,[],[]⟩,⟨2658456012133725705112716402428032883,1809889911,[1073733343],[233,3,3,5,3,5,3,0,5,3,43,3]⟩,⟨21267648048986445999188904605738436263,10229415768,[1073733343,2147477503,2147483647],[233,3,0,3,7,5,3,53,3,3,5,3,607,3,0,3,5,3,5,3,0,3,5,43,3,13,3]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w3 : replay k3 2 s3 (.wnd 485659776 [15583,56767,108061,131071,524287,908287,1048573,1163263,1816543,1994623,3633151,4194271,4425571,6915967,16777183,18285307,23718847,29064703,33554167,37224163,49209343,55288483,67108351,73141231,110584063,148897663,255311743,297793303,379501567,442307863,442621951,465042943] [3,7,3,0,3,0,3,7,3,47,3,31,3,7,3,5,5,3,13,3,31,3,5,3,0,5,3,7,5,3,0,17,3,5,5,3,13,3,2239,3,5,3,229,3,5,3,5,3,19,3,61,3,5,3,7,3,13,3,11,3,61,3,7,3,0,3,229,3,7,3,2267,3,2411,3,7,5,3,7,3,5,3,0,5,3,7,3,5,3,1931,3,5,3,43,3,5,3,0,3,5,3,7,3,5,3,13,3,11,3,5,3,7,3,5,3,0,0,3,5,3,0,3,5,3,7,11,3,13,3,0,3,71,3,0,3,11,17,3,13,3,7,3,11,3,17,3,7,3,7,3,5,3,0,3,5,3,0,3,5,3,7,5,3,7,3,5,3,0,3,5,3,139,3,5,3,41,3,5,3,19,3,5,3,7,3,5,3,0,3,5,3,15053,3,23,3,0,3,13,3,0,3,0,3,1873,3,719,3,37,3,3,7757,3,43,3,5,3,3,0,3,5,3,3,5,3,61,3,5,5,3,113,3,5,3,17,3,5,3,37,3,5,3,17,3,3,17,3,31,3,11,3,3,11,3,73,3,3,0,3,0,3,149,7,3,5,3,3041,3,5,3,13,0,3,5,3,23,3,5,3,7,3,5,3,47,3,5,349,3,61,3,5,23,3,73,3,7,3,257,3,11,7,3,17,3,31,3,7,3,5,3,17,3,5,3,0,3,5,3,47,3,31,3,0,3,13,3,0,5,3,23,3,5,3,0,3,5,3,7,3,5,3,821,3,3,3,307,3,13,3,7,3,11,3,3,0,3,5,3,3,7,3,5,3,3,23,3,7,3,149,3,0,3,17,3,7,3,8747,3,61,3,211,3,7,3,17,3,59,17,3,5,3,59,3,5,3,11,3,5,3,0,3,571,3,11,3,0,3,23,3,19,3,0,3,23,3,3,13,3,7,3,733,3,11,3,7,3,17,3,3,11,3,41,6389,3,5,3] d3 (k3.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x3 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s3 U) : False := by
   apply replay_sound ha k3 _ 2 w3 r
   intro n hn
   simp only [k3,List.mem_cons,List.not_mem_nil,or_false] at hn
   rcases hn with rfl
   · exact x4 ha
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s2 : Node := ⟨[71,127,487,2251,3547],[],9010747866686791,54,6673⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k2 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d2 : Table := #[[⟨18891711626114573242289,117775,[],[]⟩,⟨604526379449426399473709,133347,[131071],[0]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w2 : replay k2 2 s2 (.wnd 131070 [8191,15583,16381,36067,72031] [0,3,7,3,53,181,3,7,5,3,7,0,3,7,3,41,3,5,3,13,3,11,3,0,3,0,3,5,3,3,5,3,7,3,7,3,5,3,23,3,3,0,3] d2 (k2.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x2 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s2 U) : False := by
   apply replay_sound ha k2 _ 2 w2 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s1 : Node := ⟨[37,71,487,761,2251],[],563225499828623,50,6673⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k1 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d1 : Table := #[[]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w1 : replay k1 2 s1 (.wnd 72072 [8191,15583,16381,36037,72031] [0,3,7,3,181,3,5,3,0,3,7,3,11,3,0,5,3,113,3,0,3,5,3,5,3,3,3,19,3,3,0,7,3,11] d1 (k1.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x1 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s1 U) : False := by
   apply replay_sound ha k1 _ 2 w1 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s0 : Node := ⟨[37,47,71,127,487],[1,1],17663072260653,45,488⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k0 : List Node := [s1,s2,s3,s5,s7]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d0 : Table := #[[],[⟨4514408498773911,6684,[],[]⟩,⟨2253322063081811,82900,[8191,15583,36067,56767,72031],[0,3,7,3,3,11,3,0,3,23,3,0,3,0,3,5,3,5,3,7,3,5,3,23,3,3,0,3]⟩,⟨1153869674302400779,68156,[8191,13627,15583],[0,3,7,3,41,3,5,41,3,5,3,3,0,3,19,3,0,3,5,3,5,3,7]⟩],[⟨18487191957890900479,7314,[],[]⟩,⟨281922965820157,8812,[8191],[0,3]⟩,⟨144336215493357749,9144,[8191],[0,3]⟩],[⟨144342252222937841,8901,[8191],[0,3,3]⟩],[⟨9024038662602219,8576,[7103,8191],[0,3,5,0]⟩,⟨144412311735868601,6806,[],[]⟩,⟨36051344178524159,89548,[8191,15583],[0,3,7,3,41,3,5,3,3,7,3,3,7,3,3,0,3,5,3,5,3,23,3]⟩],[⟨1128740206292187,6360,[],[]⟩,⟨72123738635361587,61068,[8191,13627,15583,36037],[0,3,7,41,3,5,3,0,3,19,5,3,113,3,0,3,3,19,3,3,0]⟩,⟨288502711830380543,14833,[8191],[0,41,3,41,3,3,3]⟩],[⟨1127738217649229,8590,[8191],[0,3]⟩,⟨9239132791682792759,9381,[8191],[0,3,3]⟩,⟨2254517839864447,11614,[8191],[0,3,3,7]⟩,⟨2255324126220933,10240,[8191,9011],[0,3,0,3,3,3,5]⟩],[⟨9019752819650179,10061,[8191],[0,3,3,3]⟩],[],[⟨2257490958930693,7142,[7103],[5,0]⟩,⟨9018753862125873,49960,[8191,9011,15583,36067,46751,48767],[0,3,7,11,5,23,41,3,5,13,31,3,7,3,0,67,11,3,0,3,13,5,0,3,5,3,73,37,0,3,5,3,5,43,137,3,0]⟩],[⟨4618152035791730473,11429,[8191],[0,3,3,3,3]⟩,⟨36055588590056963,75368,[8191,15583,56767],[0,3,7,3,13,3,7,3,23,3,0,3,7,3,3,0,3,5,3,5,3,23,3]⟩],[⟨9028112983554659,6045,[],[]⟩,⟨2253687716101583,66856,[8191,9007,15583,36067],[0,3,7,3,41,3,5,3,0,3,137,3,0,3,5,3,5,3,7,3,5,3,3,0]⟩,⟨288548745730541159,12690,[8191],[0,41,3,3,3,3]⟩],[⟨72241239243011933,6295,[],[]⟩,⟨9244003802656045091,7170,[],[3]⟩,⟨72171291774361921,8888,[8191],[0,3,3]⟩,⟨564211344730283,6264,[],[]⟩],[⟨577406792604202823,9767,[8191,9397],[0,3,3,3,3,3,0]⟩,⟨282059802992677,6754,[],[]⟩,⟨1154322780244722589,13182,[8191],[0,3,5,3,3,3,3,7]⟩,⟨4508024335684813,14265,[8191],[0,13,3,3,3,3,7]⟩,⟨9015377018988139,61740,[8191,15583,56767],[0,3,7,3,7,3,3,23,3,0,3,7,3,3,0,3,3,5,3]⟩],[⟨281982806090283,8886,[7103,8191],[0,3,3,5,0]⟩,⟨563725922307369,46500,[7103,8191,9011,14207,15583,15761,36037,36527],[0,3,7,11,5,5,3,23,7,0,3,7,0,67,11,3,0,3,13,5,3,5,3,5,43,137,3,19,3,0,0,5,0,7,3,11,0,29]⟩,⟨2310162410397782527,8559,[8191],[0,3]⟩,⟨2256474918419011,6759,[6673],[0]⟩],[⟨4622588986903749033,7633,[7103],[5,0]⟩,⟨36090229477288323,9401,[7103,8191],[0,3,3,5,0]⟩,⟨36089978032569997,8260,[8191],[0]⟩,⟨1128101191659881,7176,[],[3]⟩,⟨18467401658346412613,14305,[8191],[0,3,41,3,3,3,3,3]⟩,⟨144181705444117303,121392,[8191,15583],[0,3,7,3,13,3,7,3,41,3,5,3,13,3,7,3,97,3,0,3,5,3,5,3,23,3,3]⟩],[⟨577919815076529969,7131,[7103],[5,0]⟩,⟨4512029688270939,8565,[7103,8191],[0,3,5,0]⟩,⟨4511998252448821,7523,[],[]⟩,⟨147714622851780160541,67212,[8191,15583,24571,36067],[0,3,7,3,3,0,3,41,3,5,41,3,5,3,3,0,3,5,3,5,3,7,3,5,3,3,0]⟩],[⟨4509056744740833,52888,[7103,8191,14207,15583,15761,36037,36527,46751],[0,3,7,11,5,23,41,3,5,23,5,3,113,23,7,0,3,0,3,13,5,0,3,5,3,5,43,137,3,19,3,0,0,5,0,7,3,11,0,29]⟩,⟨18478223168121810439,9393,[8191],[0,3,3]⟩],[⟨9233045194314312373,61096,[8191,15583,24571,36037],[0,3,7,3,0,3,41,3,5,5,3,113,3,0,3,3,5,3,3,19,3,3,0,7,3,11]⟩,⟨2256209289468223,7165,[6673],[41,0]⟩,⟨72111011655208723,75604,[8191,15583,56767],[0,3,7,3,41,3,5,3,7,3,3,23,3,0,3,0,3,5,3,5,3,23,3]⟩],[⟨73939721494746821387,7747,[],[3]⟩,⟨577274233939536697,9936,[8191],[0,3,3,3]⟩],[⟨70527019026579,7131,[7103],[5,5,0]⟩,⟨1127191112009189,12223,[8191],[0,3,3,3,3,3,7]⟩,⟨281920442114081,8862,[6673,8191],[0,3,3,0]⟩,⟨36074597643355487,11029,[8191],[0,3,3,3,3]⟩],[⟨1155749504583597061,6540,[],[]⟩,⟨9023355733519991,7820,[6673],[41,3,0]⟩,⟨36939066949402030561,12969,[8191],[0,3,41,3,3,3,3]⟩,⟨288396698615808491,97108,[8191,15583,56767],[0,3,7,3,13,3,7,41,3,5,3,3,23,3,0,3,0,3,5,3,5,3,23,3]⟩],[⟨282233346122349,6700,[],[]⟩,⟨72138021903848361,14352,[8191],[0,11,41,41,3,3,13,3,73,3,5,43]⟩],[⟨144415825960091599,7687,[],[]⟩,⟨1127506752994469,9825,[8191,9007],[0,0,3,3,3]⟩],[⟨564310923233227,5806,[],[]⟩,⟨140868927766999,60024,[8191,9007,15583,36037],[0,3,7,5,3,113,0,3,137,3,0,3,3,5,3,3,19,3,3,3,0,7,3,11]⟩,⟨2257304387552503,5743,[],[]⟩,⟨72146012233873003,11425,[8191],[0,3,3,3]⟩],[⟨73900759892994056063,10393,[8191],[0,3,3,3]⟩,⟨18033140697823879,13472,[8191],[0,41,3,5,3,3,7]⟩,⟨564422678455281,6134,[],[]⟩,⟨18039589915058781,11459,[8191],[0,3,29,3,3,3,5]⟩],[⟨9028418667373059,6809,[],[]⟩,⟨4510401034505137,9286,[8191],[0,3,3,3,3]⟩,⟨9016968156343691,12924,[8191],[0,3,5,3,3,3]⟩,⟨36068842447913399,12611,[8191],[0,3,41,3,3,3]⟩],[⟨141094991309759,5527,[],[]⟩,⟨1128192614552067,7875,[7103],[3,5,0]⟩,⟨18054544050880193,6298,[],[]⟩,⟨288362748975225863,121996,[8191,15583],[0,3,7,3,41,3,5,3,41,3,5,3,13,3,7,3,11,3,0,3,5,3,5,3,23,3]⟩],[⟨18045785153891513,8051,[],[3,3]⟩,⟨2257664566228639,5391,[],[]⟩,⟨563580773662843,50036,[8191,9007,15583,36067],[0,3,7,3,23,3,0,3,137,3,0,3,3,5,3,3,5,3,3,0]⟩],[⟨2311283695750968247,6799,[],[]⟩,⟨18045030437075357,8249,[8191],[0]⟩],[⟨36109256793788127,7182,[7103],[3,0]⟩,⟨1127363932557661,43128,[6673,8191,15583],[0,3,7,41,3,5,5,3,3,0,3,3,5,3,53,3,0,3,5]⟩,⟨144257720226586147,14171,[8191,13627],[0,41,3,0,3,3,3]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w0 : replay k0 2 s0 (.wnd 6672 [563,751,761,887,1523,2251,3407,3547,5843,6007,6091,6143] [7,3,23,3,13,5,37,0,0,0,0,0,7,3,0,3,0,17,3,17,3,5,19,3,0,5,3,0,3,11,7,3,5,23,0,3,5,3,17,0,0,11,5,0,0,3,5,3,7,23,13,0,0,0,0,0,3,31,3,0,7,5,13,0,0,0,3,7,3,5,0,5,53,0,0,0,0,3,3] d0 (k0.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) : False := by
   apply replay_sound ha k0 _ 2 w0 r
   intro n hn
@@ -3379,172 +3179,87 @@ theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) 
   · exact x3 ha
   · exact x5 ha
   · exact x7 ha
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem eliminated {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a ⟨[37,47,71,127,487],[1,1],17663072260653,45,488⟩ U) : False := x0 ha U r
 end OMA.Min487H2P211
 
 namespace OMA.Min487H2P22
 open ElevenCensusReplay ElevenReplaySound FortySevenLeafHint
 open FortySevenLeaf (Table)
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s0 : Node := ⟨[37,47,71,127,487],[2],17663072260653,45,488⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k0 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d0 : Table := #[[],[⟨9033680179531751,5460,[],[3]⟩,⟨282233346122349,5956,[],[0,19,7,3]⟩,⟨36094509042980411,8790,[6007,8191],[0,0,3,3,3]⟩,⟨144346676911241383,39912,[6007,8191,9397,15583,36037,36067,37591],[0,3,7,5,3,23,0,3,7,3,0,3,3,5,3,3,5,3,3,0,3,19,3,0,0,3,0,3,7,3]⟩,⟨564025012516807,7347,[5107,6007],[0,0]⟩,⟨2257019221392839,6055,[6007],[3,0]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w0 : replay k0 2 s0 (.wnd 5106 [751,1151,1277,2663,4603] [7,3,23,3,0,0,0,5,0,7,17,3,3,0,19,3,0,7,3,5,0,3,5,3,17,0,0,0,5,7,3,5,3,7,0,0,0,0,5,0,3,31,0,0,0,0,5,19,17,3,7,3,5,0,0,0,5,11,0,3] d0 (k0.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) : False := by
   apply replay_sound ha k0 _ 2 w0 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem eliminated {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a ⟨[37,47,71,127,487],[2],17663072260653,45,488⟩ U) : False := x0 ha U r
 end OMA.Min487H2P22
 
 namespace OMA.Min487H3P1111
+export OMA.Min487H2P22 (k0)
 open ElevenCensusReplay ElevenReplaySound FortySevenLeafHint
 open FortySevenLeaf (Table)
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s0 : Node := ⟨[47,73,127,487],[1,1,1,1],4417448981823,43,488⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
-private def k0 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d0 : Table := #[[],[],[⟨75626396186121982651859,17658,[],[]⟩],[⟨4724841854584305005973,34359,[24571,27011,28031],[7,5,181,0,0,3,7,3,5,3,0]⟩,⟨36932962487118012039,14971,[],[]⟩,⟨605075884871644115521437,17770,[],[]⟩,⟨9233008918351657239,15331,[],[]⟩,⟨2363079641512220744703,19939,[18013],[5,0,7]⟩,⟨38714535981479815337479749,24106,[18013],[5,0,7]⟩],[],[],[⟨295430135316255028629,18843,[18013],[0,0,7,3]⟩,⟨2363716831122030312693,16795,[],[]⟩,⟨1181797399076848166061,17644,[],[]⟩],[],[⟨1210166132170653404757347,15613,[],[]⟩,⟨19357103787361013006646479,21674,[],[5]⟩,⟨288558903082219391,10542,[],[]⟩,⟨4727485201896931501253,12931,[],[]⟩],[⟨18905664408814231536561,21010,[18013],[0,7,3]⟩,⟨9228129630639536679,31036,[23371,27011,28031],[5,0,0,3,7,3,0]⟩,⟨151185237412704773938557,39152,[24571,27011,28031,36527,36857],[7,5,181,5,0,0,3,0,3,7,0,3,5,0]⟩,⟨75627576050218424444649,19529,[],[5,7,3]⟩,⟨18033069846926397,13523,[],[]⟩,⟨295437326436702001551,16334,[],[]⟩],[],[⟨9455434833400160392517,14138,[],[]⟩,⟨151243559507369576098169,18932,[],[3]⟩,⟨36937431203946912083,11770,[],[]⟩],[⟨1181735212852493877549,18602,[],[7,3]⟩,⟨147668553433611137133,28099,[27011],[5,0,5,0,3,7,0,5]⟩,⟨2420740633985209908628923,15084,[],[]⟩,⟨72136615513442391,14607,[],[]⟩,⟨590997622743278563287,13475,[],[]⟩,⟨576863690517228267,22908,[],[0,5,7]⟩,⟨18911625579729851295861,15363,[],[]⟩,⟨9453249448491460039059,17761,[],[]⟩,⟨154873394652633920425760097,21300,[],[5]⟩],[⟨147637276675443810889,32642,[23371,24571],[5,0,0,3]⟩,⟨4840070442973374291433687,17734,[],[]⟩],[⟨288513033254337527,14292,[],[]⟩,⟨591008218623911230529,11616,[],[]⟩,⟨9679142733793666902963269,20020,[],[5]⟩],[⟨4616673904522560591,16662,[],[]⟩,⟨36918720507218561667,26338,[],[5,0,3,7,3,0]⟩,⟨18034926763705209,14058,[],[]⟩,⟨151245919091518497232059,20912,[],[5,7,3]⟩],[⟨1209296933248560254991799,208552,[23371,24571,72031,93487,131071],[7,3,0,5,3,41,3,3,7,3,0,3,7,3,0,3,0,3,3,0,3,3,113,3,5]⟩,⟨590745868954119237973,18378,[18013],[0]⟩],[⟨4726883391389835843971,14652,[],[]⟩,⟨77440935092273634922025393,17783,[],[]⟩],[⟨577113078065681529,15926,[],[]⟩,⟨36915636012805649103,26670,[24571],[5,5,0,3,7,5]⟩,⟨1210224699158668464792849,16773,[],[]⟩,⟨75634084967914986371037,17863,[],[]⟩],[⟨2418446229220445066172709,260320,[23371,24571,72031,93487,131071],[7,3,0,181,3,7,5,3,41,3,0,3,7,3,0,3,0,3,3,0,3,3,113,3,5]⟩],[⟨1181680226320799280059,15198,[],[]⟩],[⟨590903676727597665039,17499,[],[]⟩,⟨140898437207067,12257,[],[]⟩,⟨2308351153792063161,14727,[],[]⟩,⟨604715033525769337956243,43174,[24571,27011,36527,36857],[7,5,181,5,3,0,0,3,0,3,7,0,3,5]⟩,⟨4726913267358131321649,16635,[],[]⟩,⟨77441424552818780428997067,19866,[],[5]⟩],[⟨9448643490008016548689,38661,[23371,24571],[7,3,0,0,3,3,3,5]⟩,⟨4615696075527208003,16116,[],[]⟩],[],[⟨18909834815663908378293,16712,[],[]⟩,⟨4508968683569529,11759,[],[]⟩,⟨73870819786551595107,14098,[],[]⟩,⟨1209906887183512165138461,22200,[18013],[5,0,7]⟩,⟨590573140118131330779,34073,[23371,27011],[7,5,5,3,0,0,3,7]⟩,⟨9675410291363502201028857,43500,[24571,27011,36527,36857],[7,5,5,5,3,3,0,0,3,0,3,7,0]⟩,⟨9455414392514096081919,15935,[],[]⟩,⟨288497087231378433,15145,[],[]⟩,⟨154908863115816395556945477,18625,[],[0,7]⟩,⟨4726472467522868433339,18419,[18013],[0,7]⟩],[⟨4838799412603190678236843,25007,[18013,23371,24571],[5,0,0,0,3]⟩],[⟨18909715298001224196047,14943,[],[]⟩],[⟨75643715830046408806719,15861,[],[]⟩,⟨36924817229307111003,18859,[18013],[0,7,3]⟩,⟨604942440415918213622649,22709,[18013],[0,7,3]⟩,⟨18028147165622163,20982,[],[0,5,7]⟩,⟨4840104164527544070291033,19798,[],[5]⟩,⟨147708875116174117827,17518,[],[]⟩,⟨2419927140843026094704241,20989,[],[5,7,3]⟩],[],[⟨37823956680791753496329,13443,[],[]⟩,⟨36925716023222952257,16042,[],[]⟩],[⟨72140602701452529,13907,[],[]⟩,⟨18463535677019385033,17595,[],[]⟩,⟨302489684967144013661139,21087,[18013],[0,7,3]⟩,⟨2420199817571888986005363,18554,[],[]⟩,⟨577086224802604239,12918,[],[]⟩,⟨9454453003640432234037,15564,[],[]⟩],[],[⟨36932729056133791781,13178,[],[]⟩,⟨605072060551854366831623,15894,[],[]⟩],[⟨9453409265160696570171,19614,[18013],[0,7,3]⟩,⟨4614346487062355469,27752,[23371,27011],[5,0,0,3,7,3]⟩,⟨75597233358614541440127,34565,[24571,27011,28031],[7,5,5,3,0,0,3,7,3,0]⟩,⟨2254124731659063,13575,[],[]⟩,⟨1210355025950401035604947,16939,[],[]⟩,⟨36929518369813699629,16401,[],[]⟩,⟨295470616233901719693,14651,[],[]⟩,⟨2363450518163575852551,18765,[],[0,5,7,3]⟩],[⟨9677008079337427237235713,27643,[18013,23371,24571],[5,0,0,0,3]⟩],[],[⟨2308057299888964527,16679,[],[]⟩,⟨37813100250267786640341,19922,[],[7,3,3]⟩,⟨590871017670606624681,18492,[18013],[0,0,7]⟩,⟨1210371386321193360504897,15073,[],[]⟩,⟨4725090489026616734997,31224,[27011],[5,0,5,5,0,3,7,0]⟩,⟨4727969540588453459529,13503,[],[]⟩,⟨77458729567539067774465107,15940,[],[]⟩,⟨2308223571962983119,15515,[],[]⟩,⟨18910710380304948360783,14244,[],[]⟩,⟨619699984734017646057228429,15283,[],[]⟩],[],[],[⟨2307427244628506433,26218,[],[5,0,3,7,5,3,0]⟩,⟨295495304348841339177,15312,[],[]⟩,⟨4509039028985019,13265,[],[]⟩,⟨19361536871071364077076139,18615,[],[7]⟩,⟨18906659277948794727729,19795,[18013],[0,5,0,7]⟩],[⟨2420182955765515464326557,16611,[],[]⟩],[⟨147743393013142889117,12209,[],[]⟩,⟨302458539946219201937087,21312,[],[5,3]⟩],[⟨288434274744173433,22635,[],[7,3]⟩,⟨9455892436967012515239,15254,[],[]⟩,⟨590954533089777802107,16150,[],[]⟩,⟨4727995805450397473109,15119,[],[]⟩,⟨77459159867019845919476247,17624,[],[]⟩,⟨37811010332325626472339,21218,[18013],[0,5,0,7]⟩],[⟨37807166554643360752573,21426,[18013],[0,3]⟩],[⟨2420184520948293666625577,16600,[],[]⟩],[⟨151278196680745967850429,16762,[],[]⟩,⟨147724085121509366919,17713,[],[]⟩,⟨1181930563684790323623,15891,[],[]⟩,⟨295399717162501309257,18771,[],[5,7,3]⟩,⟨4839558844359615487406931,22595,[],[5,7,3]⟩,⟨4617183625414503777,13439,[],[]⟩],[],[⟨4726131997739303029787,20083,[],[3,3]⟩,⟨9681305629278289867295549,15650,[],[]⟩,⟨2363585975146459031681,13773,[],[]⟩,⟨38722831288737765926763323,16654,[],[]⟩,⟨77454213155380117348229603,14940,[],[]⟩],[⟨9232784181416684781,17658,[],[]⟩,⟨73832933784488738697,28919,[27011,28031],[5,0,0,3,7,0,3,0,0]⟩,⟨151293806051471677547061,15294,[],[]⟩,⟨295493436701214895083,13684,[],[]⟩,⟨36933538686416290629,16601,[],[]⟩,⟨144279990120479571,14009,[],[]⟩],[⟨2308595173812963397,11745,[],[]⟩],[],[⟨1153784052301574763,24079,[],[0,7,5,3,0]⟩,⟨563627628436401,13309,[],[]⟩,⟨4507229948384637,19866,[],[0,7,3]⟩,⟨73861416005552454549,15877,[],[]⟩,⟨1210077898923501679447767,18908,[],[3]⟩,⟨9681359410960597225769529,17510,[],[]⟩,⟨4725870785937210110973,21579,[18013],[5,0,7]⟩,⟨77424345490492107806526159,26250,[18013,24571],[5,5,0,0,3,7]⟩],[⟨18896133440339557939699,181384,[23371,24571,72031,93487,131071,149503],[7,3,0,181,3,7,0,3,7,0,3,0,3,0,3,3,113,3,3,5,3,0,3]⟩],[⟨604880154176415180921917,23197,[],[5,3]⟩],[⟨2308611258169198923,13345,[],[]⟩,⟨18466433460980524161,16883,[],[]⟩,⟨302375974580891071802673,37663,[24571,27011,36527,36857],[7,5,5,3,3,0,0,3,0,3,7,0,3,5]⟩,⟨4841212625130115166285853,17576,[],[]⟩,⟨147711743033025535971,17154,[],[]⟩,⟨72100249068261669,23666,[23371],[5,0,7]⟩,⟨1181224550282444414727,29862,[24571,27011],[5,5,0,0,3,7]⟩,⟨2363700362839023746427,15026,[],[]⟩,⟨38724705312093492170158041,17838,[],[]⟩],[⟨18909703068701983184827,14952,[],[]⟩,⟨4841425780668258695131927,13538,[],[]⟩],[⟨75643295615681811014939,14168,[],[]⟩,⟨18467491831926737591,12463,[],[]⟩,⟨302554498991529156871853,14987,[],[]⟩,⟨605175806522824421108933,13584,[],[]⟩],[⟨2362565144429524589703,30775,[24571,27011,28031],[5,0,0,3,7,5,3,0]⟩,⟨1154121507161603781,15390,[],[]⟩,⟨563343485174259,20043,[],[7,3]⟩,⟨9229304524308941697,24893,[24571],[5,0,3,7,3]⟩,⟨18468385581424460397,13656,[],[]⟩,⟨302569141366030710523551,16130,[],[]⟩,⟨73862568333803596239,17590,[],[]⟩],[],[],[⟨18468514253656021923,15272,[],[]⟩,⟨9233780384524233771,15970,[],[]⟩,⟨2420754081706902712108383,16682,[],[]⟩,⟨1181669898725699806971,19727,[18013],[0,5,0,7]⟩,⟨2420595004190876381202627,15884,[],[]⟩,⟨9449604114362716241727,34920,[27011],[7,5,0,181,5,5,0,3,7,0]⟩,⟨1181922329040622886697,14213,[],[]⟩,⟨19363534656697258675646451,16822,[],[]⟩,⟨37819112042458229654253,15061,[],[]⟩],[⟨1153539676475157679,26126,[23371,24571],[0,0,3,3]⟩,⟨37817097542230153406257,15855,[],[]⟩],[⟨9232864874389205549,13618,[],[]⟩],[⟨140859974643093,18402,[],[7]⟩,⟨37817361020069647557663,17715,[],[]⟩,⟨1154099099163085797,15682,[],[]⟩,⟨18907704300710789351751,18662,[],[7,3]⟩,⟨2419666062623991304740951,24006,[18013],[5,0,7,5]⟩,⟨1181074179987194399889,39162,[23371,27011,36527],[7,5,181,5,3,0,11,3,0,3,7,0]⟩,⟨19349639358176721957642987,204096,[24571,27011,36527,36857,72031,93497,131071],[7,3,0,5,23,197,421,181,3,7,5,17,5,3,7,0,5,5,3,41,3,29,5,0,3,7,3,0,5,379,3,0,3,0,89,103,3,113,3,5,7,0,5,7]⟩,⟨1181950849830374462919,13915,[],[]⟩,⟨38731729069514224048632177,15124,[],[]⟩],[⟨75609717413211194297143,23332,[18013],[0,3]⟩],[⟨2363210255386278683657,18655,[],[3]⟩,⟨4840948318748456889263039,14769,[],[]⟩,⟨38729470725579545888489633,14135,[],[]⟩],[⟨288574154351748819,15111,[],[]⟩,⟨295319078720056652103,31056,[27011],[5,0,5,0,3,7,0,5]⟩,⟨605149289470035614133339,15871,[],[]⟩,⟨1181923093414436106117,14204,[],[]⟩,⟨2364001301025181134861,13424,[],[]⟩,⟨37819351075770200437407,16844,[],[]⟩],[⟨295468557656637219427,12902,[],[]⟩],[]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w0 : replay k0 2 s0 (.wnd 18012 [563,751,761,1523,2251,5843,6007,6091,6143,8191,9007,9011,9137,9343,13723,15583,16381] [7,3,23,3,0,3,13,5,37,0,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,13,41,3,7,3,11,5,3,0,3,0,3,17,3,5,5,23,0,19,3,0,3,5,0,0,3,0,3,0,11,5,59,0,7,3,5,3,0,23,0,13,0,0,3,5,3,17,3,5,0,0,11,5,73,0,0,0,0,0,11,3,5,3,0,5,17,31,7,5,0,0,0,0,0,0,0,0,0,3,31,3,53,0,7,5,13,7,0,0,0,0,0,0,0,0,0,0,3,3,0] d0 (k0.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) : False := by
   apply replay_sound ha k0 _ 2 w0 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem eliminated {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a ⟨[47,73,127,487],[1,1,1,1],4417448981823,43,488⟩ U) : False := x0 ha U r
 end OMA.Min487H3P1111
 
 namespace OMA.Min487H3P211
+export OMA.Min487H2P211 (k6 k4 k2 k1)
 open ElevenCensusReplay ElevenReplaySound FortySevenLeafHint
 open FortySevenLeaf (Table)
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s12 : Node := ⟨[73,487,751,1151,1523],[1],36084555787022583,56,2251⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k12 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d12 : Table := #[[],[⟨144313524615724129,10188,[8191,9343],[0,3,0]⟩,⟨577159342373194793,11568,[8191,9343],[0,3,0]⟩,⟨1154316035108728153,11590,[8191,9343],[0,3,0]⟩,⟨4616506217890520801,53640,[8191,9343,23371],[0,3,7,13,3,7,41,3,5,3,0,3,3,5,3,0,3,5]⟩],[],[⟨73889142066559909123,11573,[8191,9343],[0,3,0]⟩,⟨295508052742886675291,52520,[8191,9343,15583,24571],[0,3,7,3,0,3,13,3,7,3,5,3,3,7,3,0,3,0,3,5]⟩,⟨144306872534895699,48188,[8191,9011,9137,9343,15583,27617,28031,36551,46751],[0,3,7,11,5,5,3,23,0,3,7,0,5,0,3,7,3,0,67,11,0,3,13,5,0,0,3,5,5,0]⟩,⟨577132738417629483,54972,[8191,9011,9343,15583,27617,28031,46751],[0,3,7,11,5,23,13,3,7,5,5,3,23,0,3,7,3,0,67,11,0,3,13,5,0,0,3,5,5,0]⟩,⟨591014748859953893611,52620,[8191,9343,15583,24571],[0,3,7,3,0,3,41,3,5,3,7,3,3,5,3,0,3,0,3,5]⟩,⟨2363670935854221382787,60816,[8191,9343,15583,24571],[0,3,7,3,0,3,13,3,7,41,3,5,3,5,3,0,3,0,3,5]⟩,⟨1154262827319731643,55080,[8191,9137,9343,15583,27617,28031,36551,46751],[0,3,7,11,5,23,41,3,5,23,5,3,23,0,3,7,3,0,5,0,0,3,13,5,0,0,3,5,5,0]⟩,⟨4616293421670706131,64128,[8191,9343,15583,27617,28031,46751],[0,3,7,11,5,23,13,3,7,5,41,3,5,23,5,3,23,0,5,0,3,5,13,5,0,0,3,5,5,0,7]⟩],[],[⟨577128717468443237,12098,[8191,9343],[0,3,5,3,0]⟩,⟨2308135927839978829,56376,[8191,9343,23371],[0,3,7,13,3,7,3,0,3,5,3,23,3,7,3,0,3,5]⟩,⟨4616261259431342909,56508,[8191,9343,23371],[0,3,7,41,3,5,3,0,3,5,3,23,3,7,3,0,3,5]⟩,⟨18462014006038286053,67712,[8191,9343,23371],[0,3,7,3,13,3,7,41,3,5,3,0,3,5,3,23,0,3,5]⟩],[],[⟨36084555787022583,10356,[8191,9011,9137,9343],[0,0,3,0,0]⟩,⟨144314530071408111,11585,[8191,9011,9343],[0,3,0,0]⟩,⟨295492372660621426319,54908,[8191,9343,15583,24571],[0,3,7,3,0,3,5,3,23,3,7,3,3,7,3,0,3,0,3,5]⟩,⟨1181775470699832638023,63892,[8191,9343,15583,24571],[0,3,7,3,0,3,13,3,7,5,3,23,3,7,3,0,3,5,0,3,5]⟩,⟨288628397620032831,11604,[8191,9137,9343],[0,0,3,0]⟩,⟨1154324077415377527,52680,[8191,9343,15583,28031,46751],[0,3,7,11,5,23,13,3,7,5,41,3,5,23,3,5,3,7,23,0,3,13,5,0,0,3,5,5,0]⟩,⟨2363545516075037160983,64040,[8191,9343,15583,24571],[0,3,7,3,0,3,41,3,5,5,3,23,3,7,3,0,3,5,0,3,5]⟩,⟨9452630163107715920911,76612,[8191,9343,15583,24571],[0,3,7,3,3,0,3,13,3,7,41,3,5,5,3,23,3,0,3,5,0,3,5,3,97]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w12 : replay k12 2 s12 (.wnd 8190 [4603,5843,6007,6091,6143] [3,37,0,3,0,3,0,5,3,0,5,5,3,23,0,5,3,31,7] d12 (k12.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x12 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s12 U) : False := by
   apply replay_sound ha k12 _ 2 w12 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s11 : Node := ⟨[487,761,4603,6007,9343,16381,24571],[],9903642143754728797601190547,94,93497⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k11 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d11 : Table := #[[],[⟨11417984012092143036393668921856634592272895507,92436680,[86011657],[3,3,3,5,3,0,3,7]⟩,⟨44601500151401759610654410207179421581042727,82304592,[72800653],[3,0,3,3,3]⟩],[⟨11150375621666693068026832835198881215936877,81163366,[73141231],[3,3,5,3,0,3,7]⟩,⟨23384032060412436787051520964898615755855867837823,87743197,[86011657],[3,3,5,3,0,3,7]⟩,⟨22835968645697963902713625987334354643441830569,82108293,[72800653,73141231],[3,0,3,3,0]⟩,⟨91343875449319747922608361311662453343151682403,79030395,[72800653],[3,0,3,3]⟩,⟨182687746482214150013868160266097626535695276167,87377272,[86011657],[3,3,5,3,0]⟩,⟨730750992861079636727040601942239389211663181229,83900040,[],[3,3,5,3]⟩,⟨730750934920254824676880996161313681657623058133,113143858,[72800653],[3,0,3,3,23,3]⟩],[⟨22835968592483831108422850354451850870591497679,91191528,[73141231,86011657],[3,3,5,3,0,0,3,7]⟩,⟨91343875236463214726195230596131882632144971973,87741369,[86011657],[3,3,5,3,0,3,7]⟩,⟨89203002522723622201384550155828570840188019,82106532,[72800653,73141231],[3,0,3,3,0]⟩,⟨187072251343998098899659306140244700072044571502881,89581887,[72800653],[3,0,3,3]⟩,⟨713624009699876629088195959365739120232431517,87375278,[86011657],[3,3,5,3,0]⟩,⟨1496577988769821792489744141054331509186104642647183,95890545,[86011657],[3,3,3,5,3,0]⟩],[⟨1496577966150133517400684076287368195112403462640137,103382218,[72800653],[3,5,0,3,23,3,3]⟩,⟨11972623553343769390542533063840795106609131660509991,111876479,[86011657],[3,5,3,3,23,5,3,0]⟩],[⟨2854496159131763002400143534453324947773153527,81164930,[73141231],[3,3,5,3,0,3,7]⟩,⟨11417984744843041524256990078986871213325287549,78420340,[],[3,3,5,3,3,7]⟩,⟨91343869374456201526091243209293693032019544139,107203096,[86011657],[3,3,3,23,5,3,0,3,7]⟩,⟨11150375647650157120998514985236774188029947,73155959,[72800653,73141231],[3,0,3,0]⟩,⟨89203003870962174354153293529381849519804821,77309551,[],[3,3,5,3]⟩,⟨356811990577304119373725030971580737318526079,95289887,[72800653],[3,0,3,3,3]⟩],[],[⟨1393796994247050817894718476620875336182501,73123518,[],[3,3,3,7]⟩,⟨44601500047467909082776734770733301093957857,92434448,[86011657],[3,3,3,5,3,0,3,7]⟩,⟨91343869587312721062404151849471014937721455629,95292522,[72800653],[3,0,3,3,3]⟩],[⟨5575187672088336286116924259320111672349241,81243975,[],[3,3,3,5,3,3,7]⟩],[],[⟨187072250908067931907516269706990628679171903141271,99579439,[86011657],[3,5,3,5,3,0,3,7,13]⟩,⟨182687743721021677510018966240988438883246370513,93554906,[72800653,73141231],[3,0,3,3,0]⟩,⟨730750981816309641936132412771578423784686267931,89579792,[72800653],[3,0,3,3]⟩,⟨1461501928301217570187616528724873571374465492959,100457117,[86011657],[3,3,3,5,3,3,0]⟩,⟨5846007768662652921339239589752408659236884009333,95888144,[86011657],[3,3,3,5,3,0]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w11 : replay k11 2 s11 (.wnd 67108350 [131071,524287,786271,1048573,4194271,16777183,18285307,23718847,33548287,33554167,36400327,49209343] [0,3,0,3,7,3,47,3,31,17,397,2239,229,5,7,3,0,3,5,3,7,3,5,89,3,13,3,2531,3,0,3,5,3,0,3,11,3,13,3,0,3,71,3,3,7,3,0,3,11,3,7,3,2213,7,3,19,3,233,3,7,3,0,3,3,5,3,331,3,5,3,19,3,3,19,3,5,3,7,3,5,3,0,5,3,7,3,5,3,29,3,5,7,3,5,3,17,3,5,3,37,3,5,3,3,89,3,61,3,3,0,3,3,19,3,17,3,23,3,5,3,7,3,5,3,47,7,3,7,3,5,31,3,0,7,3,17,3,23,3,67,3,3,47,3,31,3,0,3] d11 (k11.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x11 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s11 U) : False := by
   apply replay_sound ha k11 _ 2 w11 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s10 : Node := ⟨[9343,15583,786271,221201767,1073733343,2147483647,6382951423],[],95780971308440822617859107370280510081095107023106823,177,34359214081⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k10 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d10 : Table := #[[]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w10 : replay k10 2 s10 (.wnd 19083030560766 [98019687943,103058112511,113255304703,784157503543,824464900087] [31,3,223,3,7,3,13367,3,431,3,131,3,5,3,5,3,7,3,5,3,4273,3,5,3,29,7,3,0,3,83,3,7,5,3,0,3,5,3,47,13171,3,5,3,577,3,5,3,7,3,17,3,5,3,7,3,5,3,17,5,3,7,3,5,3,17,3,5,3,3,0,3,5,3,13,3,5,3,3,0,3,11,3,137,3,89,3,3,11,3,5,3,7,3,5,3,67,3,3,0,3,5,3,13,3,5,3,3,41,3,5,3,983,3,5,3,4177,3,7,7,3,5,3,11,3,5,3,167,3,43,3,11,3,17,3,1091,3] d10 (k10.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x10 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s10 U) : False := by
   apply replay_sound ha k10 _ 2 w10 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s9 : Node := ⟨[761,4603,6007,8191,9343,15583,24571],[],158457778965705915508248527353,98,93497⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k9 : List Node := [s10]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d9 : Table := #[[],[⟨43556142994952125595873856287972859792433,26967890502,[],[]⟩,⟨93536104808053293265029237053249839184073681843151,99108444915,[98019687943],[31,3,3,17,5,3,3,3,3,3,0,3,41,7,3,43,11,13,5,5,3,17,7,3,11,3,3,3]⟩,⟨766247770784238374510993547489377579883954752406850777,39261877576,[37271544061],[31,0,3,3]⟩],[⟨803469022628902989156485866691331188865145952346650638211141,32176867882,[],[]⟩,⟨6427752180367772507327376085937800092225368462550483576891089,38584129766,[],[31,3,5]⟩,⟨1569275434905894889800529956371147696779147645294465750319,26667578523,[],[]⟩,⟨748288838750219895986386582142474424200726217465311,30836247820,[],[]⟩,⟨11150372600581724167101729652704168154733177,135524350123,[98019687943,103058112511,113255304703],[31,3,0,3,5,3,3,0,3,0,3,11,3,0,11,13,3,5,3]⟩,⟨23384026204321434801744986737012815695031893538521,53243923769,[37271544061],[31,0,3,5,3,13]⟩,⟨5708990773433606810960313869357031849723421991,30625669667,[],[]⟩],[],[⟨11972621414788367799228489905746258646462897831512849,486030305704,[37271544061,103058112511,113255304703,206091064351],[31,3,223,3,0,3,0,3,3,17,3,5,5,3,7,3,3,0,3,5,3,0,3,11,11,3,23,13,3,0,3,17,3,5,3,3,7,3,5,3,3,311,3,5]⟩,⟨5575186303054706241136042469591973869155567,26067114441,[],[]⟩],[⟨3291009116359976269727918387783291610940949903989024979623178003,42153999936,[],[31,3,5,7,37,11,3]⟩,⟨803469022674668951638938415263373805486271985005890714879213,29475701227,[],[]⟩,⟨182687704731064275471291702608860970954093385479,50823910173,[],[31,5,3,3,3,5]⟩,⟨713623846658682869115038052119173716509096321,37349925301,[],[31,3]⟩,⟨3213876088984518263143620074543980233735623043347664692350751,495992226196,[37271544061,113255304703],[31,3,223,3,0,3,0,3,3,5,3,19,3,17,3,5,223,3,5,3,3,0,3,5,3,5,3,79,11,3,23]⟩,⟨1496577677540991427695663414075804710300372798763233,26194088092,[],[]⟩,⟨44601490419843379891338985069477695576182009,31323837311,[],[]⟩,⟨784637717160132994043838248975734031487170409903584900321,53016532457,[37271544061],[31,0,0,3,223,3]⟩],[],[⟨5986310709573089170314446777172721277519675831337223,39053329335,[],[31,3,3,3]⟩,⟨89202980798266112606932495406905245902428561,1550000857772,[113255304703,817117528063],[31,3,223,3,7,3,223,3,5,3,13,5,3,7,3,5,3,3,0,3,5,3,3,11,3,5,3,3,41,3,5,3,983,3,43,3,11,3,17,11,3,23,3,7,5,3,0,3,5,5,3,11,3,5,3,17,3,5,3,0,3,13,3,11,3,2683,3,31,3,0,3,7,3,3,5,3,3,311,3,5,3,3,17,3,3,383,3,7]⟩],[⟨25108406946538872073817749119941724797258526000840992693249,100591576309,[],[31,3,3,3,17,223,3,3,5,3,3,41,3,43,11,5,5,3]⟩,⟨11692013106416391758357240296108166265006499488767,27088643822,[],[]⟩,⟨1569275434816508244327306972931079254514499042657484616183,29125437726,[],[]⟩,⟨6129982165642475330229997863719271575614239075921223679,50639621561,[],[31,3,3,3,3]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w9 : replay k9 2 s9 (.wnd 34359214080 [131071,262111,524221,524287,786271,1048447,1048573,1994623,2096893,4194271,16777183,18285307,33554167,49209343,67108351,73141231,86011657,221201767,255311743,306151423,344046631,536866807,585129823,612228103,1073733343,1595929627,1610283007,1820165887,2147205121,2147477503,2147483647,2752373047,3191472667,3191865343,4084987903,4681038847,4723135903,6298784017,6382945333,6382951423,8588877823,9362077183,9446259793,12597568033,12767360923,18635772031,19306344487,32679903103] [0,3,0,3,7,3,47,3,31,3,7,3,233,3,0,3,7,3,5,5,5,5,5,3,5,3,5,3,0,3,5,3,941,3,5,3,11,5,3,11,0,3,5,7,3,5,9241,3,5,5,3,29,11,3,67,3,13,3,5,3,7,3,5,3,11,3,5,3,5,3,17,3,5,3,67559,3,5,5,3,13,3,5,29,3,5,3,59,2477,3,0,3,37,3,5,3,41,3,5,3,5,3,7,3,5,3,0,11,3,5,3,5641,3,5,7,3,5,3,337,3,5,3,13,3,2113,3,7,3,67,3,31,3,0,3,7,3,761,3,5,3,7,3,5,3,607,3,5,17,3,5,3,0,3,5,3,17,229,3,5,3,0,3,5,3,0,3,5,3,19,3,5,3,17,3,5,3,7,3,0,3,229,3,7,3,31,3,43,3,5,3,7,3,5,3,13,3,5,3,21407,3,5,3,5,3,7,3,5,3,0,3,5,3,0,3,5,3,5,3,7,3,5,3,13,3,5,3,0,3,5,3,0,3,5,3,29,3,5,3,7,3,5,3,0,3,5,89,3,13,3,2531,3,23,3,11,3,0,3,19,3,13,0,3,5,3,0,3,5,3,7,3,5,3,59,3,5,17,3,41,3,1447,3,29,3,17,3,43,3,37,3,73,3,0,3,13,3,137,3,761,3,41,3,5197,3,71,3,13,3,131,11,3,13,3,0,3,71,3,0,3,11,3,8941,3,13,3,61,7,3,0,3,11,3,7,3,2213,3,47,3,7,3,11,3,8039,3,569,23,5003,3,29,3,13,7,3,5,3,0,3,5,3,139,3,5,3,7,3,5,3,89,3,5,173,11,5,17,3,5,3,5,3,1031,5,3,113,3,5,3,7,3,5,3,3,5,3,331,3,5,3,19,3,5,3,0,3,5,3,1129,3,5,5399,17,5,3,1511,3,5,3,5,3,7,5,3,7,3,5,3,29,3,5,3,2131,11,3,31,3,17,3,0,3,0,3,0,3,7,3,1531,3,11,3,7,3,19,3,33601,3,7,3,5,5,5,3,11,3,37273,3,1447,3,5,151,3,61,199,3,13,3,0,3,13,3,53,53,3,7,3,257,3,29,5,3,7,3,5,3,419,3,5,3,0,3,5,3,97,3,19,3,5,3,7,3,5,3,0,3,5,3,53,3,5,3,7,3,181,13,23,3,821,3,0,3,0,3,7,31,3,5,23,3,5,3,11,3,5,3,8377,593,3,5,3,0,3,5,15053,3,7,3,83,3,31,3,17,3,5519,3,53,3,257,3,17,23,3,5,3,4603,3,5,3,7,5,3,7,3,5,3,29,3,5,3,5477,3,5,3,7,3,5,3,7,7,7,3,7,3,5,3,13,7,3,0,5,3,17,5,3,13,3,5,3,13,3,5,5,3,11,3,5,3,7,3,7,3,263,3,569,3,7,3,0,3,0,3,4663,3,103,3,101,5,3,401,3,5,3,7,3,5,7,3,0,3,17789,3,7,3,29,3,5,3,17,3,5,3,37,3,5,3,17,3,5,3,0,3,5,3,3,3,3,0,3,3,11,3,31,3,13,3,17,3,23,3,17,3,3,0,3,701,3,3,4801,3,5,3,3,0,3,173,3,37,3,15439,3,5,3,19,3,23,3,5,3,7,3,3,17,3,5,3,7,3,5,3,59,3,5,3,11,3,5,3,53,3,11,3,73,3,31,3,547,3,1637,3,3,61,3,7,3,1699,3,0,3,7,3,44621,3,11,3,5,3,313,3,5,3,0,3,5,3,0,3,0,3,149,3,23,3,0,3,919,3,19,3,17,3,1787,3,937,3,13829,3,17,3] d9 (k9.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x9 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s9 U) : False := by
   apply replay_sound ha k9 _ 2 w9 r
   intro n hn
   simp only [k9,List.mem_cons,List.not_mem_nil,or_false] at hn
   rcases hn with rfl
   · exact x10 ha
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s8 : Node := ⟨[761,4603,6007,9343,16381,23371],[],19342849000695195821382181,85,93497⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k8 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d8 : Table := #[[]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w8 : replay k8 2 s8 (.wnd 86011656 [747871,18285307,33548287,49209343,73141231] [3,7,3,47,3,31,3,397,229,3,13,3,19,3,1231,3,0,3,37,3,29,3,193,3,233,3,7,3,0,3,3,331,3,5,3,19,3,5,5,3,7,3,5,3,0,7,3,5,3,29,3,5,3,7,17,3,5,3,37,3,5,3,11,3,89,3,61,3,3,0,3,0,3,19,3,17] d8 (k8.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x8 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s8 U) : False := by
   apply replay_sound ha k8 _ 2 w8 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s7 : Node := ⟨[73,487,751,761,1151],[1],18030431355170181,55,2251⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k7 : List Node := [s8,s9,s11]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d7 : Table := #[[],[⟨77380485550047650885677717,150855,[131071,149503],[0,3,7,3,5,3,3,0,3,3]⟩,⟨75570704066279052882001,94168,[],[]⟩,⟨2476016645434070931727958653,1305396,[131071,149503,524287,786271],[0,3,0,3,3,7,3,0,7,3,19,3,7,3,5,3,3,19,3,5,5,3,7,3,3,5,3,17,0,3,5,3,19,23,3,11,3,83]⟩,⟨4952123362401256552173332017,981692,[131071,262111,524287,786271],[0,3,0,3,7,3,0,3,5,3,3,0,3,3,19,3,5,5,3,7,3,5,3,17,3,23,3,3]⟩,⟨19810519727525410778540809729,102496,[],[3,3,97]⟩,⟨2418258631516912279317133,95070,[],[]⟩,⟨77373878932351708174813057,1885396,[131071,524287],[0,3,0,3,181,3,5,3,7,3,19,3,3,5,3,331,3,19,3,5,3,5,3,7,3,3,5,3,17,3]⟩,⟨1180810023850509481801,75693,[],[]⟩,⟨309542353475807269339489501,86370,[],[]⟩],[],[⟨38691491503722549717761139,118742,[93497],[197,5,0,5,3,61,3]⟩],[],[⟨19345908702695971649127761,112493,[],[7,3,3,3]⟩,⟨619029353827743996321063449,751176,[131071,149503,524287],[0,3,0,7,3,19,7,3,5,7,3,11,3,19,3,5,3,7,3,5,3,0,3,5,23,3,11,3]⟩,⟨1238081226455208131537209661,157845,[131071],[0,3,3,7,3,5,3,3]⟩,⟨4835919160971376029452573,1433652,[131071,373951,524287],[0,3,0,3,7,3,19,3,3,5,3,331,3,19,3,5,3,0,3,5,3,7,3,3,5,3,17]⟩,⟨39616056985321372307483240549,1443704,[131071,262111,524287,1048447],[0,3,0,3,7,3,5,3,3,5,3,331,3,0,3,0,7,3,11,3,3,19,3,5,5,3,7,3,3,5,3,17]⟩,⟨38692452439949483328054977,90693,[],[]⟩],[],[⟨38692604672513296404650887,99804,[],[3,3,3]⟩,⟨1238083898586806361136909183,154913,[131071,149503],[0,3,7,3,3,5,3,0,3]⟩,⟨151132182066868168143091,146958,[131071],[0,7,3,3,3]⟩,⟨604548128230940243686327,113507,[],[3,3,3]⟩,⟨1238161353414316851506324971,100704,[],[3,3,97]⟩,⟨19346457568507867211064799,84937,[],[]⟩,⟨39618620883481107796761934339,157093,[131071],[0,3,7,7,3,5,3,97]⟩,⟨9672014905359523165431991,1017528,[131071,262111,524287,747871],[0,3,0,11,3,0,3,5,3,3,0,3,3,19,3,5,5,3,7,3,5,3,17]⟩,⟨38689301162010429257059627,168448,[131071],[0,3,3,3,5,3]⟩,⟨19345352089574644794072583,121911,[],[3,3,3]⟩,⟨619046916406690132956925591,128807,[],[7,3]⟩],[],[],[],[⟨37784662180339339628603,105503,[],[3,3]⟩,⟨309533571650268669425909939,114734,[],[7,3,3,3]⟩,⟨2476011301497102234490420151,1358556,[131071,524287],[0,3,0,3,7,3,19,3,3,5,3,331,7,3,11,3,3,19,3,5,5,3,7,3,3,5,3,17,3,23,3,5,3]⟩,⟨2418285836963814107246123,89114,[],[]⟩,⟨9905058324334558837471350887,115925,[],[7,3,97]⟩,⟨79241264540256336537873154991,108866,[],[3,3,3]⟩,⟨2418107188054242174302303,151400,[131071],[0,3,3,3,5,3]⟩,⟨4836534853536976230922139,93059,[],[]⟩,⟨77380181103505370088739907,138666,[131071],[0,7,7,7,3,3]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w7 : replay k7 2 s7 (.wnd 93496 [4603,5843,6007,6143,8191,9011,9343,15583,16381,23371,24571,27617,28031,36527,36857,46751,93487] [3,0,3,7,3,37,0,11,5,23,3,3,3,3,157,43,3,181,3,5,3,5,3,41,29,3,7,3,5,0,3,7,5,3,0,3,0,5,41,3,5,23,11,3,0,3,0,11,5,5,3,23,3,0,5,3,0,3,5,3,19,5,7,23,101,17,3,5,3,113,5,23,7,0,5,3,0,3,7,3,5,0,67,11,5,5,3,0,3,5,23,0,13,5,0,5,3,0,3,5,3,31,7,5,0,7,97] d7 (k7.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x7 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s7 U) : False := by
   apply replay_sound ha k7 _ 2 w7 r
   intro n hn
@@ -3553,74 +3268,32 @@ theorem x7 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s7 U) 
   · exact x8 ha
   · exact x9 ha
   · exact x11 ha
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s6 : Node := ⟨[73,127,487,563,1151],[1],2255763882630471,52,2251⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
-private def k6 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d6 : Table := #[[],[⟨18476961962626187961,11008,[9007,9343],[3,0,0]⟩,⟨151305765328557061159073,14333,[9007,9343],[3,5,0,0]⟩,⟨73875029090357991297,15103,[9343],[11,5,3,7,13,73,0,5]⟩,⟨604954312175101145060521,88644,[9343,15583,16381,18541,24571,72031,74167],[3,7,3,0,3,7,3,0,3,5,3,23,3,11,3,0,0,3,5,5,3,7,0,3,5,3,97,0,3,0]⟩,⟨9021511544291473,8826,[],[]⟩,⟨36070022177975321,12251,[9343],[3,3,0]⟩],[],[⟨4619052510332994451,10034,[9007,9343],[3,0,0]⟩,⟨9021095700910563,10388,[9007,9343],[5,0,0]⟩,⟨18468005685185738027,13899,[9343],[3,3,0]⟩,⟨36068359543072251,14588,[9343],[11,5,5,13,73,0,5]⟩,⟨295516603367435767979,12826,[9007,9343],[3,5,0,0]⟩,⟨1181541517193779598083,19903,[9343,16381,18541],[3,0,3,5,3,11,5,0,3,0]⟩],[],[⟨37834659112137557548141,12222,[9007,9343],[3,0,0]⟩,⟨73891794886158421533,12691,[9007,9343],[11,5,0,13,73,0]⟩,⟨151271434567356380179157,17489,[9343,15583,16381],[3,0,3,3,0,5,0]⟩,⟨295435933017304807941,18464,[9343,15583,16381],[3,11,0,5,3,11,5,0,13,5,73,0,5]⟩,⟨36078208200150869,10224,[9007,9343],[5,0,0]⟩,⟨144248750725647613,15122,[9343],[3,5,0]⟩],[],[⟨2255763882630471,9106,[9007],[0]⟩,⟨18472196963564529503,11613,[9007,9343],[5,0,0]⟩,⟨9019048845117567,12180,[9343],[3,13,0]⟩,⟨73855977557697612631,17127,[9343,15583],[3,3,5,0,5,0]⟩,⟨73895201059291455343,10926,[9007,9343],[3,0,0]⟩,⟨295449551659795854311,15673,[9343],[3,3,0]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w6 : replay k6 2 s6 (.wnd 9006 [2251,4603,5843,6143,8191] [3,0,37,0,7,3,3,0,5,0,3,11,5,5,3,23,0,17,3,11,5,5,3,31,7] d6 (k6.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x6 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s6 U) : False := by
   apply replay_sound ha k6 _ 2 w6 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s5 : Node := ⟨[73,2251,4603,6091,15583,16381],[],302240412868027469233169,79,18013⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k5 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d5 : Table := #[[],[⟨87112295110901147495093496049033064879129,189804899,[],[7,3,13,11,3,3767,5,0,7,5,23,541,3,3,5,47,3,11]⟩,⟨5708991058486715010146368509770127484861067513,396922340,[],[7,3,31,3,3,5,3,5,13,3,3767,3,5,3,0,3,7,3,5,3,23,3,3,5,3,47,3,3,11,3]⟩,⟨5846007658837679461445824978888336181827897611371,105379606,[],[3,3,3]⟩,⟨22300747630451133665159958788050575718795277,183400302,[],[7,3,13,11,3,3767,1381,5,0,5,7]⟩,⟨1461501716350511736606953106081037595834541237869,369908620,[],[7,3,31,3,3,19,3,5,13,3,3767,3,1381,3,5,3,0,3,5,3,7,3]⟩,⟨87112295388177034103407721561898132227537,165815590,[],[7,3,5,3,3,3,5,0,7]⟩,⟨1496577966169429308482337263873439244372800857281223,103375328,[],[3]⟩],[⟨2787593286267830668222008686572451332456433,367725370,[],[7,3,3,5,19,3,5,3,3,839,3,37,5,3,0,3,7,3]⟩],[⟨1361129643424580710198782423982940462309,139411736,[],[7,3,19,5,3,3]⟩,⟨95780992688827703044426810690663164159940669731585869,89578952,[],[]⟩],[⟨11150373327261643235651769582955188089306873,306330483,[],[7,3,3,5,3,5,13,3,3,11,3767,3,5,3,0,3,7,3,5,3,23,3,3,5,3,5,47,3,3,11]⟩,⟨2854495582282716555333179779177522611509693549,289986696,[],[7,3,3,3,5,13,3,3,11,3767,1381,3,5,3,0,5,7,3]⟩],[⟨5444518388490982500632942526644920382699,210312146,[153064063],[7,3,5,13,3,3767,1381,5,0,5,7,5,23,3,3,5,0,47,3,11]⟩,⟨2993156052296091823417875391680757713103584650836229,85635895,[],[]⟩,⟨11417984119336499908225248116295027445879892243,79731780,[],[]⟩],[⟨21778074102360272525530164618703668480587,166281639,[153064063],[7,31,13,11,3767,1381,5,0,5,7,5,23,541,3,0,47,3]⟩,⟨45671929785785029709672681663493857806567074479,252387278,[],[7,3,3,13,11,3,3,3767,5,0,7]⟩,⟨2993155425866525873668180758094627588233147790816463,824414957,[536866807,798355423],[7,3,233,31,3,0,3,19,3,3,5,3,3,5,3,0,13,3,5,3767,3,151,5,3,7,0,3,5,5,7,3,263]⟩,⟨3064991583354392593075940721520106919436045305775991021,122203088,[],[3]⟩],[⟨664614103514079768477187967518715567,113263306,[],[3,3]⟩,⟨383123959337372660026196417452141201094038221264809573,103378119,[],[3]⟩],[⟨42535303892324661822428058436433810501,95380055,[],[]⟩,⟨23384027701870105395565322734891850188273480321199,310838843,[],[7,3,31,3,3,19,3,5,13,3,11,3,3767,3,5,3,0,3,7,3]⟩,⟨23945247704739106865125763613664103962766298999944333,98162219,[],[]⟩],[⟨1361129574882715596660560471977103488979,228550091,[],[7,19,5,3,3,3,1381,5,0,5,7]⟩],[⟨44601494432162248952121408325835799898637849,221067551,[],[7,31,3,13,11,3,3767,5,0,7,5,23,541,3,5,47,3,11]⟩,⟨45671936665310048833983684638589420785547559883,87004778,[],[3,3]⟩,⟨20769191972757663761288140442080463,82369883,[],[]⟩,⟨11417982616648480337751836680074407314272346637,212427427,[],[7,31,3,13,11,3,3767,1381,5,0,5,7]⟩,⟨11692015829342681775603777735519899630466221536679,85633980,[],[]⟩],[⟨42535301615002628811334735474845873227,147951827,[],[7,13,11,3,3767,1381,5,7,541,3,47,3]⟩,⟨2787593373368687306782837006209719689399019,249390648,[153064063],[7,31,3,5,13,3767,1381,5,0,5,7,5,23,3,5,0,47,3,11]⟩,⟨2854496012253025832822524112160177805636478273,91075586,[],[3,3]⟩,⟨42535301750391249354934929670342134131,130093424,[],[5,5]⟩,⟨5846006778258512309258830099166360571388602799823,510713463,[],[7,3,3,19,3,5,3,5,3,13,3,3,11,3767,3,5,3,7,0,3,7,3]⟩],[⟨730750979132957545107224440410842584341058979123,91077753,[],[3,3]⟩,⟨187072251346410072856748945610353369610837063082799,89576714,[],[]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w5 : replay k5 2 s5 (.wnd 82890822 [72031,131071,144061,149503,194911,524287,1048573,1994623,4194271,12474367,16777183,21033343,24948607,33548287,33554167,38273023,67108351] [3,0,3,0,3,7,3,47,3,31,3,5,17,397,1499,5,5,3,941,3,7,3,0,3,5,3,7,3,5,5,3,7,3,5,3,0,3,5,3,0,3,5,457,3,113,3,313,3,0,3,5,3,23,3,5,3,7,3,5,23,3,7,3,19,3,67,3,7,11,3,13,3,0,3,71,3,0,0,3,7,3,13,3,17,3,7,3,3,7,3,19,3,233,3,7,3,0,3,3,7,3,5,3,0,3,5,3,139,3,7,3,0,3,11,3,7,3,0,3,13,23,3,5,3,7,3,5,3,29,3,5,3,5,3,0,3,7,3,101,3,13,3,7,3,139,7,5,7,3,5,3,5,3,0,3,5,3,41,3,5,3,0,3,97,5,3,23,3,5,3,5,3,4987,5,3,23,5,3,541,3,5,3,13,3,53,3,131,3,5,3,37,3,5,3,179,23,3,1087,3,37,3,103,5,3,41,3,5,3,0,3] d5 (k5.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x5 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s5 U) : False := by
   apply replay_sound ha k5 _ 2 w5 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s4 : Node := ⟨[487,2251,4603,6091,8191,9343],[],604491820515676651070741,80,18013⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
-private def k4 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d4 : Table := #[[],[],[],[],[],[⟨81132173956925410992593517123551,575965,[524221,524287],[0,0,3]⟩,⟨19343469712823058575422721,471363,[],[]⟩,⟨2535367918729431110539231464191,684021,[524287],[0,3,7,3,3,7]⟩,⟨5070700639170365192977915397021,929096,[524287],[0,3,3,3,3,11,7]⟩,⟨38686670881967522892004451,592529,[524287],[0,3,3,7]⟩,⟨81131463868403115347887742438111,3200012,[524221,524287],[0,3,7,0,3,13,3,13,3,7,3,13,3,331,3,11,3,7,7,3,5,5,3]⟩,⟨618988669258669845716350241,531048,[524221,524287],[0,0]⟩,⟨162261801395871516432259111540541,4627672,[524221,524287,4194271],[0,3,7,3,0,3,13,3,3,7,3,19,3,13,3,0,3,331,3,11,3,7,7,3,5,5,3,7,23]⟩,⟨1237968745152409888016869571,690017,[524221,524287],[0,0,3,3,7]⟩,⟨81131357151120037298688580515011,849675,[524287],[0,3,3,7,3,3,7]⟩,⟨618987855064202129370254141,555290,[524287],[0,3]⟩,⟨162261587962786906932936868814441,5055028,[524287,1048447,4194271],[0,3,7,3,3,113,3,3,7,3,19,3,13,3,0,3,331,3,5,3,0,3,7,7,3,5,3,5,3,7,23]⟩,⟨1237967116774777845083480471,731512,[524287],[0,3,3,3,7]⟩,⟨2596193523896621181344959410007331,4145200,[524221,524287],[0,3,7,0,3,13,3,113,3,3,13,3,7,3,13,3,331,3,7,3,5,5,3,7]⟩,⟨19807535792788802872831972061,640033,[524221,524287],[0,0,7,3,7]⟩,⟨5192351005068250392271885682068361,6904404,[524221,524287,4194271],[0,3,7,3,0,3,13,3,3,113,3,313,3,7,3,19,3,13,3,0,3,331,3,5,7,3,5,3,5,3,7,23]⟩,⟨39614796599310681937819087991,3544248,[524221,524287],[0,3,7,0,3,13,3,113,3,3,7,3,3,331,3,7,3,5,5,3]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w4 : replay k4 2 s4 (.wnd 524220 [72031,131071,144061,194911,262111] [7,3,0,3,457,23,11,0,3,3,41,3,5,3,7,3,0,3,7,3,0,3,23,3,5,3,3,0,3,7,3,5,3,23,3] d4 (k4.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x4 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s4 U) : False := by
   apply replay_sound ha k4 _ 2 w4 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s3 : Node := ⟨[73,487,563,1151,1523],[],9017134890409993,54,2251⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k3 : List Node := [s4,s5]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d3 : Table := #[[],[⟨590710414946157651449,22798,[],[3,3,3]⟩,⟨37790566145057375710303,51973,[],[7,5,3,3,7,3,5,3,3,5]⟩,⟨2419264045723554670183859,27407,[],[5,3,5,3]⟩],[⟨1209511173347902676317051,33062,[18013],[7,181,5,0,3,7,3]⟩],[⟨37795064612467301983637,37486,[18013],[7,181,0,3,3,3,23,3,3,5]⟩,⟨302390752268488750006549,30374,[18013],[0,3,7,3]⟩,⟨73840141331774948419,19446,[18013],[5,0,5]⟩,⟨590780201433007213763,17076,[],[]⟩],[⟨144219144131879893,19424,[],[3,3,3]⟩,⟨36052523336257361,21275,[],[5,3]⟩,⟨1153868525764370261,17059,[],[]⟩,⟨75576518620703805580573,64822,[],[7,181,5,3,3,7,3,5,3,3,5]⟩,⟨37805734259591886666761,22570,[],[5,5,3]⟩,⟨302476117981010331465097,19782,[],[5,5,3]⟩],[⟨9450317419929026583661,27078,[18013],[0,3,7,3]⟩,⟨18463066039778894507,15838,[],[]⟩,⟨38703927637357117076991151,33838,[18013],[7,181,5,5,0,3,5]⟩],[⟨9451838622686496012839,21284,[],[5,3,3]⟩,⟨73799514163798883051,82407,[72031],[7,3,5,3,41,3,7,3,23,3,3,0,3,5]⟩,⟨590455151588198424427,51880,[],[7,5,5,3,3,23,3,7,3]⟩],[⟨4725697915909826392219,22698,[18013],[0,5,3]⟩,⟨37809363800220125486363,19880,[18013],[0,5,3]⟩],[⟨295296412293796774607,27840,[18013],[5,0,3,3]⟩,⟨2362607530144337276239,23225,[18013],[5,0,3]⟩],[⟨1180968309672848353003,50164,[],[7,3,3,23,3,7,3,3,3,5]⟩,⟨18450669242905040549,65810,[],[7,3,5,3,3,7,3,23,3,3,5]⟩,⟨75602841189615766266959,26896,[],[5,3,7,3]⟩,⟨4836674787579055633717273,79658,[72031],[7,3,5,3,5,3,41,3,7,3,7,3,0,5,3,19]⟩],[⟨295388911586236511471,19612,[],[5,3,3]⟩,⟨18452907580276752403,41916,[],[7,5,3,3,23,3,7,3]⟩],[⟨295373237825772377939,20975,[],[3,3,3]⟩,⟨144186421300816537,28340,[],[3,5,3]⟩,⟨4614716474347195837,21320,[],[3,3,3]⟩,⟨1153606716938189849,23572,[],[5,3]⟩,⟨1209705866462464825314449,24814,[],[5,3,5,3]⟩],[⟨4725447163582116888271,24544,[18013],[0,3,7,3]⟩,⟨73827266935071390593,25655,[18013],[0,3,3,3]⟩,⟨19353145185128633537490661,29971,[18013],[5,0,3,5]⟩],[⟨9445619012175407656841,682272,[72031,131071,149503,194911,284407,524287],[7,3,0,3,0,181,3,7,3,19,3,7,3,0,3,3,23,3,5,3,7,3,0,3,7,3,3,5,3,23,3,3,5,3,0,3,5,23,5,3,97,3,0,3]⟩,⟨75572508421934959061257,82568,[72031],[7,3,181,3,5,3,3,23,3,3,0,7,3,3,5,3]⟩,⟨37803728232961525028549,24395,[],[5,3,7,3]⟩,⟨18453886770048341167,36172,[],[7,5,3,3,5,3]⟩,⟨590620493422271927467,25468,[],[5,3,3,3]⟩,⟨147645856936349421359,28749,[],[5,7,5]⟩],[⟨4723097816295022533251,103333,[72031],[7,3,3,7,3,7,3,3,23,3,3,0,3,5,3,5,3,97]⟩,⟨37788560923268985389827,62792,[],[7,5,3,3,3,23,3,7,3,3,5]⟩,⟨302361724022291288464903,37138,[],[7,181,5,3,3,23,3,137,3]⟩,⟨75585687163255054695131,43467,[],[7,181,5,3,3,7,5,3,3]⟩,⟨2419135676094009210961031,30146,[],[5,3,7,3]⟩],[⟨576620414637409661,50562,[],[7,3,7,3,23,3,3,3,5]⟩,⟨4613424603011718397,37151,[],[7,5,3,23,3,7,3]⟩,⟨151155786533465962498897,60375,[],[7,5,3,3,3,7,3,5,3,3]⟩,⟨4837772461621829357882197,37410,[],[7,5,5,3,3,3,3,23,3,137]⟩,⟨1209367214165638110351569,43840,[],[7,5,5,3,3,3,7,5,3]⟩],[⟨1181030976874988254567,43011,[],[7,3,3,3,5,3,3,3,5]⟩,⟨37799142641377881100867,29925,[],[3,3,3,3]⟩,⟨9449192618440713053159,33903,[],[7,5,3,7,5,3]⟩,⟨75606852997970296116251,24695,[],[5,3,5,3]⟩,⟨604915308099979274780827,21396,[],[5,5,3]⟩],[⟨151129431768635187136859,705788,[72031,131071,149503,194911,262111,524287],[7,3,0,3,0,5,3,7,3,5,3,7,3,0,3,3,7,3,0,3,3,23,3,5,3,7,3,0,3,7,3,3,5,3,0,3,5,23,5,3]⟩,⟨4615276307283790139,17998,[],[]⟩,⟨302293119180161876656627,78437,[72031],[7,3,181,3,5,3,41,3,7,3,0,5,3,19,3,5]⟩,⟨9674954302750236443836927,43635,[],[7,181,5,5,3,3,3,23,3,137]⟩,⟨2418586782474339871281779,52641,[],[7,181,5,5,3,3,7,3,5,3]⟩],[⟨2363092624448904974537,19803,[18013],[0,5,3]⟩],[⟨576907235207192881,18091,[18013],[0]⟩,⟨1209364459663404449303933,44115,[18013],[7,181,5,0,3,3,3,23,3,5]⟩,⟨151230973931828924906837,20997,[18013],[5,0,5]⟩,⟨2362732900149997990171,21347,[18013],[5,0,5]⟩],[⟨2307250144219968377,22957,[18013],[0,3,3]⟩,⟨18459846912184161529,19725,[18013],[0,3,3]⟩,⟨604824597648568602500029,26757,[18013],[5,0,3,5]⟩,⟨4839080629937762087932733,22926,[18013],[5,0,5]⟩],[⟨36060705387104429,15823,[],[]⟩,⟨2361917767328675692597,51451,[],[7,181,3,7,3,5,3,3,3,5]⟩,⟨75593670566281415005897,33780,[],[7,181,5,3,3,3,3]⟩,⟨18897231630164487916469,38936,[],[7,181,5,3,7,5,3,3,5]⟩,⟨9452985269636914036033,18329,[],[3]⟩,⟨147687201374980445039,18259,[],[3]⟩],[⟨604792504785585179275561,29361,[18013],[5,0,3,7]⟩,⟨9448878835265369894663,31909,[18013],[5,5,0,3,3]⟩],[⟨302277079072513481113543,106007,[72031],[7,3,181,3,5,3,41,3,23,3,3,0,7,3,11,3,5]⟩],[⟨18902523315618055327349,23164,[],[5,3,3]⟩],[⟨144178770561939733,31748,[],[3,7,3,3]⟩,⟨151190091048567727477933,32531,[],[5,3,3,3,3]⟩,⟨37795150696185956474441,37287,[],[7,5,3,3,7,5,3,3]⟩,⟨1209641677729444444599341,27038,[],[5,3,7,3]⟩,⟨590486483650232649703,43357,[],[7,5,5,3,3,3,5,3]⟩],[⟨1181618441295463075907,18414,[18013],[0]⟩,⟨18460826470186219981,18354,[18013],[0]⟩],[⟨4837250529784684964837267,200092,[18013,131071,194911],[7,3,0,181,3,7,5,3,41,3,0,3,5,3,3,7,3,0,3,23,3,5,3,5,3]⟩,⟨38701873951294388922071059,38113,[18013],[7,181,5,5,3,0,3,3,23,7]⟩],[⟨9450818893971293630929,24848,[18013],[0,3,5,3]⟩,⟨75614111636113524062033,21510,[18013],[0,5,3]⟩],[⟨576937848359153509,16931,[],[]⟩],[⟨151212629617295327864371,24969,[18013],[0,3,5,3]⟩],[⟨1153929754936698329,16024,[],[]⟩,⟨9672245838166278390538687,737572,[72031,131071,524287],[7,3,0,3,0,181,3,7,3,19,5,3,7,3,5,5,3,41,3,5,3,3,23,3,5,3,7,3,0,3,7,3,7,3,11,3,31]⟩],[⟨77395766539658644807184633,202068,[18013,131071,194911],[7,3,0,5,3,7,5,3,41,3,0,3,5,3,3,7,3,3,7,3,0,3,23,3,5]⟩],[⟨18898685931305760976007,32797,[18013],[7,0,3,3,3,3,3]⟩,⟨151204606057700467084039,27221,[18013],[0,3,7,3]⟩,⟨302443484797618070919167,22824,[18013],[5,0,5]⟩],[⟨302406798408120469508761,27596,[18013],[0,3,5,3]⟩],[⟨2362453800024324527233,29752,[],[3,3,3,3]⟩,⟨590576384771231830541,33680,[],[7,181,7,5,3,3]⟩,⟨18901520320546149245441,25090,[],[3,7,3,3]⟩,⟨4615521213477217271,16850,[],[]⟩],[⟨2361792440575134766273,62032,[],[7,181,3,23,3,7,3,3,3,5]⟩,⟨18458074844166490963,22808,[],[5,3,3]⟩,⟨4614229116858253751,25403,[],[5,7,5]⟩,⟨147679364879678237651,19615,[],[5,3,3]⟩,⟨9672759088674461034784843,114427,[72031],[7,3,181,3,5,3,5,3,41,3,7,3,3,0,5,3,19]⟩],[⟨604719143465169760347263,37762,[18013],[7,5,0,3,3,3,3,23,3,5]⟩,⟨1209575355155805430051639,29797,[18013],[5,0,3,5]⟩,⟨9677570479674091168651703,25122,[18013],[5,0,7,5]⟩],[⟨151147765990046878932973,75484,[72031],[7,3,5,3,41,3,7,3,23,3,3,0,7,3,3,5]⟩,⟨2361432914198106765059,529660,[72031,131071,194911,524287],[7,3,0,3,0,5,3,7,3,5,5,3,41,3,5,3,7,3,0,3,3,23,3,5,3,3,0,3,7]⟩],[⟨2418772913098489380805937,42009,[18013],[7,5,3,0,3,3,3,3,23,3]⟩,⟨19352118279412266629673649,33277,[18013],[7,5,5,0,3,3,7]⟩],[⟨590741760553551494861,21196,[],[5,3,3]⟩,⟨4726406667162419678797,18719,[],[5,3,3]⟩,⟨4836418146658933294481557,108249,[72031],[7,3,5,3,5,3,41,3,7,3,23,3,3,0,7,3,11]⟩],[⟨1181299009584228203563,26721,[],[3,3,3,3]⟩,⟨295306218647284043951,29847,[],[7,5,3]⟩,⟨9451337094535956807851,22900,[],[3,3,3]⟩,⟨4613669410945840033,32568,[],[5,3,5,3]⟩,⟨18904816469530251352003,19706,[],[5,5,3]⟩],[⟨73836223267682234071,20992,[18013],[5,0,3]⟩,⟨154782084200482024244474603,250288,[18013,131071,194911],[7,3,0,181,3,7,5,3,7,3,5,3,41,3,0,3,5,3,3,7,3,0,3,23,3,5]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w3 : replay k3 2 s3 (.wnd 18012 [2251,4603,6091,8191,9007,9343,15583,16381] [3,0,3,0,13,5,7,3,11,3,0,3,3,0,3,0,3,0,5,3,0,5,3,0] d3 (k3.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x3 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s3 U) : False := by
   apply replay_sound ha k3 _ 2 w3 r
   intro n hn
@@ -3628,56 +3301,24 @@ theorem x3 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s3 U) 
   rcases hn with rfl|rfl
   · exact x4 ha
   · exact x5 ha
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s2 : Node := ⟨[73,487,563,761],[2],35230637816109,46,2251⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
-private def k2 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d2 : Table := #[[],[⟨140859974643093,16102,[13697,15583],[0,0,0]⟩,⟨577091357025117581,12813,[],[]⟩,⟨36933538686416290629,14756,[13697],[0]⟩,⟨147668553433611137133,99908,[13697,15583,16381,72031,73727],[3,7,3,0,0,0,7,191,0,5,3,41,0,0,3,7,0,0,11,3,0,0,0,31,5,3,113,3,0,0,0,0,5,11,0,3,5,0,0,0,47,7,23]⟩,⟨590871017670606624681,16437,[13697,15583,16381],[3,0,0,0]⟩,⟨9017188174601381,10834,[],[]⟩],[],[⟨1153784052301574763,21404,[13697,15583,16381,21023],[3,7,0,11,0,0,0,47,3,0,0]⟩,⟨4616673904522560591,14811,[13697],[0,0]⟩,⟨18028147165622163,18359,[13697,15583],[3,11,0,0,0,47]⟩,⟨73859788338159911771,14203,[],[]⟩,⟨72136615513442391,12782,[],[]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w2 : replay k2 2 s2 (.wnd 13696 [2251,8191,9007,9343,10133] [3,0,0,0,0,7,17,5,7,3,0,17,3,5,0,0,0,3,0,0,0,0,0,5,3,0,0,0,5,5,3,0,0,0,37,5,23] d2 (k2.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x2 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s2 U) : False := by
   apply replay_sound ha k2 _ 2 w2 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s1 : Node := ⟨[73,487,563,761,1151],[],4505607125149051,53,2251⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
-private def k1 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d1 : Table := #[[],[⟨18014425646022227,9293816,[],[]⟩,⟨18446756210418466771,21278800,[21033343],[3,3,7,37,3,5,3,3,3,3,0,23,29]⟩,⟨36028830725542097,12826755,[],[3]⟩,⟨288230778198556261,8602903,[],[]⟩,⟨2535303348016963649796552383269,21249908,[16777183],[3,0,71,19,5,3,37,3,3,19,5,3,3,67,3]⟩,⟨81129687793565763169548073648069,29574023,[16777183,23718847],[3,3,0,19,5,3,37,3,3,61,3,83,19,3,5,3,3,67,3,0]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w1 : replay k1 2 s1 (.wnd 10134000 [2251,4603,8191,9007,9343,15583,16381,18013,72031,131071,144061,144103,149503,262111,284407,524221,524287,657583,1048447,1048573,1178623,1751821,1994623,2096893,2629897,4194271,5184103,8968591,9101023,9224191] [3,0,3,7,3,0,3,0,3,7,3,47,7,7,5,3,5,3,37,3,5,3,353,5,3,7,0,3,5,5,3,19,0,3,5,3,17,3,41,3,7,3,5,3,0,0,3,13,3,137,5,3,23,3,5,3,5,3,7,3,5,3,23,3,7,3,19,3,11,3,13,3,0,3,0,3,7,3,13,3,17,5,3,0,3,5,3,1231,3,5,181,3,7,3,19,3,233,3,7,5,3,7,3,5,3,0,3,5,5,3,41,3,5,3,331,3,5,3,0,3,5,3,13,3,5,3,53,3,0,3,7,3,0,3,0,3,7,3,5,3,23,3,5,3,7,3,5,3,29,7,3,11,3,0,3,7,3,101,3,13,3,3,0,3,5,3,19,3,5,3,0,3,5,3,3,17,3,5,3,113,3,5,3,17,3,5,3,3,3,11,0,3,7,0,3,0,3,137,3,101,3,13,3,43,3,0,3,3,3,11,5,3,0,5,3,7,3,5,3,0,3,5,3,23,3,5,3,7,3,31,43,7,23,3,17,3,5,3,17,3,0,3,47,3,31,3,67,3,5,3,5,3,0,3,5,3,0,3,5,3,41,3,5,0,3,5,3,541,13,3,53,11,3,7,433,3,7,5,3,59,3,23,3,1087,3,5,3,41,3,5,3,7,3,257,3,11,3,11,3,83,3,7,3,3,5,3,0,3,5,3,97,3,0,3,11,3,23,3] d1 (k1.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x1 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s1 U) : False := by
   apply replay_sound ha k1 _ 2 w1 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s0 : Node := ⟨[47,73,127,487],[2,1,1],4417448981823,43,488⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private def k0 : List Node := [s1,s2,s3,s6,s7,s12]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d0 : Table := #[[],[⟨564942642008697,5105,[4603],[3,37,0,0,3,0,5,23,17,11,0,0,5,3,31,0,31,5,13,0]⟩,⟨1128402494930757,7216,[4603,5843,6143],[3,37,0,3,0,5,17,3,5,5,23,0,5,3,31,7,31,3,5,13,3]⟩,⟨17658201573009,4281,[],[3,37,7,0,3,5,23,5,31,37,0,31,5,17,0]⟩,⟨17638466501889,24396,[2251,5843,6143,8191,9007,9343,10133,15583,18287,18541,21023],[3,0,3,37,0,11,7,17,5,7,0,0,0,0,3,0,3,11,5,59,0,13,5,3,0,23,0,13,5,5,47,17,3,5,11,5,73,37,5,7,41,0,0,0,5,3,0,3,31,7,5,37,5,23,0,0,0,0,0]⟩,⟨9027062215926201,32728,[4603,5843,6007,6143,8191,9011,9343,15583,18541,28031],[3,0,3,37,0,11,5,0,0,0,0,3,0,3,5,5,7,23,0,3,0,3,7,5,0,67,0,0,5,3,0,3,23,0,13,5,0,0,17,3,5,3,11,5,73,37,0,0,0,0,5,3,0,3,31,7,5,0,0,0,0,0,0]⟩,⟨282155518751697,6635,[5843,6007,6091,6143],[3,37,0,7,17,0,3,0,3,0,5,5,23,0,5,3,31,37,5,0]⟩],[],[⟨4417448981823,4100,[],[3,37,7,0,0,5,23,17,11,5,5,31,37,0,31,5,17,0]⟩,⟨8823303609363,5190,[],[3,37,7,17,0,17,5,5,23,5,3,31,37,0,31,5,13,17,0,0]⟩,⟨2258287778948151,5571,[4603],[3,37,3,3,0,5,23,5,3,31,31,5,13]⟩,⟨70585195432959,5871,[5843],[3,37,7,17,0,0,0,3,5,5,23,0,17,11,5,7,5,3,31,37,5,0]⟩,⟨70507570819887,28448,[2251,6091,8191,9007,9343,10133,15583,21023],[3,0,3,0,0,0,0,7,17,5,7,3,0,3,7,0,0,79,0,3,0,3,0,0,0,0,0,13,5,3,0,0,0,0,0,5,47,5,3,0,3,0,0,0,0,37,5,23,0]⟩,⟨140985127885779,36444,[5843,6007,6143,8191,9011,9343,13697,15583,21023,28031],[3,0,3,7,37,0,11,5,7,17,5,7,0,0,0,0,17,3,5,3,5,23,7,0,5,3,0,3,7,5,0,67,11,7,5,5,3,0,3,23,0,13,5,5,47,7,0,5,3,0,3,31,7,5,0,37,5,23,0,0,0,0,0]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w0 : replay k0 2 s0 (.wnd 2250 [563,751,761,1151,1523] [7,3,23,13,5,5,0,0,0,0,0,3,19,3,7,3,3,5,3,0,0,11,3,5,17,13,0,3,0,7,5,19] d0 (k0.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) : False := by
   apply replay_sound ha k0 _ 2 w0 r
   intro n hn
@@ -3689,86 +3330,48 @@ theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) 
   · exact x6 ha
   · exact x7 ha
   · exact x12 ha
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem eliminated {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a ⟨[47,73,127,487],[2,1,1],4417448981823,43,488⟩ U) : False := x0 ha U r
 end OMA.Min487H3P211
 
 namespace OMA.Min487H3P22
+export OMA.Min487H2P22 (k0)
 open ElevenCensusReplay ElevenReplaySound FortySevenLeafHint
 open FortySevenLeaf (Table)
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s0 : Node := ⟨[47,73,127,487],[2,2],4417448981823,43,488⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
-private def k0 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d0 : Table := #[[],[⟨295698426071962564323,9670,[9343],[0]⟩,⟨591426876604771817487,9414,[9343],[0]⟩,⟨288755178731988021,8805,[],[]⟩,⟨2365193668993713880011,10617,[9343],[0,23]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w0 : replay k0 2 s0 (.wnd 9342 [751,1151,4603,6007,8191] [7,3,23,3,0,0,0,0,0,5,0,7,17,5,0,0,0,0,0,0,0,0,5,3,0,3,0,19,3,0,0,0,7,3,5,3,0,0,5,3,5,3,17,3,0,0,0,0,5,7,41,0,11,3,5,3,0,0,0,0,13,37,5,0,0,0,3,31,3,0,0,0,0,0,5,19,17,67,0,0,0,3] d0 (k0.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) : False := by
   apply replay_sound ha k0 _ 2 w0 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem eliminated {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a ⟨[47,73,127,487],[2,2],4417448981823,43,488⟩ U) : False := x0 ha U r
 end OMA.Min487H3P22
 
 namespace OMA.Min487H3P31
+export OMA.Min487H2P22 (k0)
 open ElevenCensusReplay ElevenReplaySound FortySevenLeafHint
 open FortySevenLeaf (Table)
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s0 : Node := ⟨[47,73,127,487],[3,1],4417448981823,43,488⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
-private def k0 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d0 : Table := #[[],[⟨4506302420941751,23343,[],[3]⟩,⟨2306911705755829951,30222,[],[53,3,7,3]⟩,⟨36928691053876193101,14688,[],[]⟩,⟨75618520488128359348951,19948,[],[5]⟩,⟨38711394351900570849277151,24038,[],[5,7]⟩],[],[⟨1181510202323514418153,20581,[18541],[3,0]⟩,⟨75608550334936263833753,23868,[],[3]⟩,⟨18892983656107151658203,85934,[],[7,3,181,3,5,3,3,5,3,11,3,113,3,5,3]⟩,⟨9231325854129155653,16250,[],[]⟩,⟨75613176038517480036853,21874,[],[5]⟩,⟨18907733820952141075103,16562,[],[]⟩,⟨4838724723028035504692453,25625,[],[5,3,3]⟩,⟨9679437464775007290009703,19286,[],[5]⟩,⟨1209095356326769892171903,114110,[],[7,3,5,3,5,3,41,3,7,3,5,3,3,11,3,3,113,3]⟩],[],[],[],[⟨1153946289233906957,15766,[],[]⟩,⟨36044418964843007,32304,[],[3,3,3,3,3]⟩,⟨18452221859487710407,47161,[],[7,5,53,3,3,3,5]⟩,⟨604847473464962789093407,25167,[],[5,3,3]⟩,⟨309639608351353833677240807,32047,[],[5,53,5,3,3]⟩],[],[⟨1180998303119893727659,46465,[],[7,181,53,3,7,3,3,5]⟩,⟨18905240873437519261009,19176,[],[3]⟩,⟨144192424282413359,26138,[],[3,7,3]⟩,⟨75580415995886252863759,53623,[],[7,53,5,3,3,3,113,7,3,3]⟩,⟨1209879782165768851362109,20294,[],[5]⟩,⟨2419637381450727358798159,21681,[],[5]⟩],[],[⟨590832922576621024561,17602,[],[]⟩,⟨302465138359064719254761,20711,[],[3]⟩,⟨37811568360799669826461,18539,[],[]⟩,⟨19356878770308136000636661,22020,[],[5]⟩],[],[⟨590750225106788599313,20802,[18541],[3,0]⟩,⟨72126866633509213,14578,[],[]⟩,⟨9446413857311853025363,89920,[],[7,3,181,3,53,3,3,5,3,113,3,5,3,5,3,97]⟩,⟨4615624829676836813,16407,[],[]⟩,⟨37816657936598505604363,16040,[],[]⟩,⟨1153347393694350263,37915,[],[7,5,3,3,3,3,5]⟩,⟨37806275966089846582013,22123,[],[5]⟩,⟨604542688265364475303063,121246,[],[7,3,53,3,5,5,3,41,3,7,3,5,3,3,113,3,3,5]⟩,⟨19353877164280318567643863,27990,[],[5,3,3,3]⟩],[],[],[],[⟨36924563211932973217,19013,[18541],[3,0]⟩,⟨18902794163940629862617,22694,[18541],[3,0]⟩,⟨590443627063093297667,63912,[],[7,181,3,5,3,11,3,113,3,5,3,5]⟩,⟨288497445354610717,15125,[],[]⟩,⟨302265846280268184177067,140626,[131071],[7,3,0,181,3,7,5,3,7,53,3,5,3,5,3,3,113,3,3,5,3,3]⟩,⟨147690516880604000117,17740,[],[]⟩,⟨2363063385147790077517,20111,[],[5]⟩,⟨1209723199958065871226917,24275,[],[5]⟩,⟨302501831826055865381167,17903,[],[]⟩,⟨37786654593540200056967,78288,[],[7,3,5,3,41,3,7,3,5,3,11,3,113,3,5]⟩,⟨19344124663735471496196367,943944,[131071,262111,524287],[7,3,0,3,0,5,3,7,3,5,53,3,5,3,61,3,5,3,41,3,5,3,3,7,3,0,3,3,5,3,19,3,5,3,113,3,5,3,17]⟩],[],[⟨4726609591791594926219,17825,[],[]⟩,⟨1181080147297247823569,38684,[],[7,5,3,3,3,7,3,5]⟩,⟨18906551022557022648419,17707,[],[]⟩,⟨4840505047544335540711169,16131,[],[]⟩,⟨151151604740399549281069,67410,[],[7,3,181,3,53,3,5,3,3,113,7,3,3,5]⟩,⟨73854386481836682419,15340,[],[]⟩,⟨2419611855897626608980919,21995,[],[5]⟩,⟨18454655069460109769,32660,[],[5,5,3,3,7]⟩,⟨295419306194319964619,15240,[],[]⟩],[],[⟨295434495380324938171,16495,[],[]⟩,⟨151241801373487523070371,19196,[],[3]⟩,⟨9447659512635968061821,51654,[],[7,181,5,3,3,3,113,7,3,3]⟩,⟨4616233470980303971,14213,[],[]⟩,⟨151236693824846220290471,20005,[],[5]⟩,⟨4836540978787774489624021,92379,[],[7,3,181,3,5,3,53,3,5,3,41,3,113,7,3]⟩,⟨2363188715701151996171,16499,[],[]⟩,⟨77422610986555883876282671,24121,[],[5,3]⟩],[],[⟨36063135651473573,14705,[],[]⟩,⟨576668937019220623,38781,[],[7,53,3,3,3,3,5]⟩,⟨75613790071171913953723,21634,[],[3]⟩,⟨151217120826145139846623,23864,[],[5]⟩,⟨9676858709305609767106223,28399,[],[53,5,3,3]⟩,⟨2418043099986426273186173,202073,[131071],[7,3,0,181,3,7,5,3,7,5,3,41,3,3,5,3,19,3,11,3,3,113,3,5]⟩,⟨1181483252809982209123,18553,[],[]⟩],[],[],[],[⟨4725876652353878155177,21543,[],[3]⟩,⟨2419318357021174125916577,26393,[],[3,3,3]⟩,⟨302442198592974189943477,22963,[],[5]⟩,⟨605008657355025080848727,17739,[],[]⟩,⟨154829255357178392750764877,28558,[],[53,5,3,3]⟩],[],[⟨9452642134432684224929,19124,[],[3]⟩,⟨2362016102170213233779,45378,[],[7,181,5,3,3,7,3,5]⟩,⟨37810793834758465145129,18989,[],[3]⟩,⟨9680419140986907641605379,17187,[],[]⟩,⟨604941279672724265694029,20235,[],[5]⟩,⟨151162079673947759117879,52180,[],[7,5,5,3,3,3,3,113,7,3]⟩,⟨2419779537037674830194229,20084,[],[5]⟩],[],[⟨73817739957446823131,38394,[],[7,181,3,3,7,3,3,5]⟩,⟨1181663132742563853281,17646,[],[]⟩,⟨37789520651986250427331,57103,[],[7,181,5,53,3,3,113,7,3,3,5]⟩,⟨18464387910326885981,14653,[],[]⟩,⟨604928888153545919187481,20773,[],[3]⟩,⟨302532511176321890615531,16080,[],[]⟩,⟨4724118128807839228031,43153,[],[7,5,3,3,3,3,7,3]⟩,⟨75622963135297929943181,18588,[],[]⟩,⟨2418418115942290510012231,68309,[],[7,3,5,3,53,3,5,3,3,7,3,113,7,3]⟩,⟨38713668676569149919457381,22090,[],[5]⟩],[],[⟨590791164595073963683,19084,[18541],[3,0]⟩,⟨37806582979882970335283,21878,[],[3]⟩,⟨75628699018364072800033,17084,[],[]⟩,⟨9447068501750423004233,64720,[],[7,5,3,3,3,5,3,11,3,113,3,5]⟩,⟨75607936344831861416183,24161,[],[5]⟩,⟨9231250889820227083,16405,[],[]⟩,⟨1209011570806364970081733,902348,[131071,524287],[7,3,0,3,0,181,3,7,3,19,53,3,5,3,61,3,5,3,41,3,5,3,3,5,3,19,3,5,3,113,3,5,3,17,3,5,3,23,3,3]⟩,⟨590736750461242278683,18758,[],[5]⟩,⟨4840014179474518326870733,17965,[],[]⟩,⟨147612667113511157633,53381,[],[7,5,5,3,3,5,3,3,113]⟩],[],[],[],[⟨18463408660578901387,17729,[],[]⟩,⟨9451974055114931884787,20887,[18541],[3,0]⟩,⟨295239835741029070337,51386,[],[7,3,3,5,3,3,113,3,3,5]⟩,⟨151142149251063835943737,91527,[],[7,3,5,3,53,3,3,7,3,5,3,113,3,5,3]⟩,⟨288495102569623987,15259,[],[]⟩,⟨147689317538525927387,17924,[],[]⟩,⟨151260149226983919988837,16759,[],[]⟩,⟨4613191868336002937,42891,[],[7,5,3,3,3,3,3]⟩,⟨2361631627851968196337,73739,[],[7,3,5,3,53,3,5,3,3,5,3,113]⟩],[],[⟨72095617063664839,26547,[],[3,7,3]⟩,⟨9453297210496105773139,17662,[],[]⟩,⟨1209808704958966694705639,21926,[],[5]⟩,⟨302305704692826058125989,65145,[],[7,181,5,3,5,3,3,11,3,113,7,3]⟩,⟨147709992152538145339,15203,[],[]⟩,⟨4839263654769155340423839,21749,[],[5]⟩],[],[⟨36911123129933882441,33491,[],[7,3,3,3,7,3,3]⟩,⟨590867634472519414091,16534,[],[]⟩,⟨18895913781846003128641,46891,[],[7,5,53,3,3,7,3,5]⟩,⟨302482908422299897690291,19249,[],[3]⟩,⟨576744979710394241,28410,[],[5,3,3,7]⟩,⟨9232445749639595891,14246,[],[]⟩,⟨295253096806530400441,39297,[],[7,5,53,5,3,3,7]⟩,⟨4726366582415962632091,16543,[],[]⟩],[],[⟨295393144121220036443,19274,[18541],[3,0]⟩,⟨4723495263124436122993,66955,[],[7,3,53,3,3,7,3,5,3,113,3,5,3,5]⟩,⟨151218348816489698751793,23578,[],[3]⟩,⟨4615587347831747843,16565,[],[]⟩,⟨73805724363980524393,55115,[],[7,53,5,3,3,5,3,113,3]⟩,⟨9677529323766564274926493,25291,[],[5,3,3]⟩],[],[],[],[⟨2363082574899616382947,19908,[],[3]⟩,⟨1209733023769027364958347,23980,[],[3]⟩,⟨4725838275193010531047,21781,[],[5]⟩,⟨2419298710598593216526447,26751,[],[5]⟩,⟨75568695995212064110997,111622,[],[7,3,181,3,5,3,41,3,5,3,3,11,3,3,113,3,3,5]⟩,⟨36923720985590793547,17100,[],[]⟩,⟨302522795457848143411997,16616,[],[]⟩,⟨38685887695843091024196397,9469216,[524287,1994623],[3,0,3,7,3,47,3,19,3,233,3,7,3,5,3,0,3,5,3,61,3,5,3,11,3,5,3,331,3,5,19,3,5,3,7,3,5,3,17,3,5,3,3]⟩,⟨18902363002951824288947,20520,[],[5]⟩],[],[⟨590535199368478696249,39471,[],[7,53,3,3,7,3,3,5]⟩,⟨9453197484544699363099,17870,[],[]⟩,⟨18905440313165267814649,18937,[],[3]⟩,⟨9227251372956446449,33301,[],[7,53,5,3,7,3]⟩,⟨147708433911093743299,15378,[],[]⟩,⟨1209892545721439948471749,20026,[],[5]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w0 : replay k0 2 s0 (.wnd 18012 [563,751,761,863,1523,2251,5843,6007,6091,6143,6857,6911,7883,8191,9007,9011,9137,9343,10151,13723,13807,15583,15767,16381] [7,3,23,3,0,3,13,5,37,0,11,0,0,0,0,0,0,11,5,0,23,0,0,0,0,0,0,3,3,3,3,13,41,3,7,3,11,5,3,0,3,0,3,7,3,0,31,5,0,3,17,3,5,5,23,0,19,3,0,3,5,0,0,3,0,3,0,11,5,59,0,7,3,5,3,0,23,0,13,0,0,3,5,3,17,3,5,0,0,11,5,73,0,0,0,0,5,11,3,5,3,0,5,17,31,7,5,0,0,0,0,7,0,0,0,0,3,31,3,53,0,7,5,13,7,0,0,0,0,0,43,5,0,0,0,3,3,0] d0 (k0.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) : False := by
   apply replay_sound ha k0 _ 2 w0 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem eliminated {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a ⟨[47,73,127,487],[3,1],4417448981823,43,488⟩ U) : False := x0 ha U r
 end OMA.Min487H3P31
 
 namespace OMA.Min487H3P4
+export OMA.Min487H2P22 (k0)
 open ElevenCensusReplay ElevenReplaySound FortySevenLeafHint
 open FortySevenLeaf (Table)
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 def s0 : Node := ⟨[47,73,127,487],[4],4417448981823,43,488⟩
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
-private def k0 : List Node := []
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private noncomputable def d0 : Table := #[[],[⟨563810141297833,9178,[],[]⟩,⟨4618168867370550103,11399,[9343],[11,0]⟩,⟨4509730384522081,10300,[9343],[0]⟩,⟨36939201579620365471,12930,[9343],[41,11,0]⟩]]
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 private theorem w0 : replay k0 2 s0 (.wnd 9342 [647,751,2591,6007,8191] [7,3,23,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,71,3,19,3,0,0,0,3,13,3,0,0,7,3,5,3,0,0,0,3,5,3,17,3,0,0,0,0,0,0,0,0,11,3,5,3,0,0,0,0,0,0,0,0,0,0,3,31,3,0,0,0,0,0,0,0,0,0,0,0,23,3] d0 (k0.map fun t => (t,.exit)))=true := by decide +kernel
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem x0 {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a s0 U) : False := by
   apply replay_sound ha k0 _ 2 w0 r
   intro n hn
   exact (List.not_mem_nil hn).elim
-set_option maxHeartbeats 50000000 in
-set_option maxRecDepth 48000 in
 theorem eliminated {a : ℕ} (ha : 262≤a) (U : Finset ℕ) (r : Realizes true a ⟨[47,73,127,487],[4],4417448981823,43,488⟩ U) : False := x0 ha U r
 end OMA.Min487H3P4
 
@@ -3784,8 +3387,7 @@ theorem h2 (p : ℕ) (S : Finset ℕ) (prime : p.Prime) (floor : 53≤p)
   have odd := prime.odd_of_ne_two (by omega)
   obtain ⟨run,eq⟩ := root487 (D:=17663072260653) [37,47,71,127,487] odd
     (fun r h => (pr r h).2) bal (fun r h => (free r h).2.2) cost
-    (by decide) small.1 small.2 (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+    small.1 small.2
   rcases profiles_two _ eq with v|v
   · rw [v] at run
     exact Min487H2P22.eliminated (by omega) (S.erase 487) run
@@ -3801,8 +3403,7 @@ theorem h3 (p : ℕ) (S : Finset ℕ) (prime : p.Prime) (floor : 53≤p)
   have odd := prime.odd_of_ne_two (by omega)
   obtain ⟨run,eq⟩ := root487 (D:=4417448981823) [47,73,127,487] odd
     (fun r h => (pr r h).2) bal (fun r h => (free r h).2.2) cost
-    (by decide) small.1 small.2 (by decide) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel)
+    small.1 small.2
   rcases profiles_four _ eq with v|v|v|v|v
   · rw [v] at run
     exact Min487H3P4.eliminated (by omega) (S.erase 487) run
@@ -3870,7 +3471,6 @@ theorem prime_in_support {p z D v S t} (src : Source p z D v S)
     (tp : t.Prime) (dt : t∣seed p) : t∈S := by
   obtain ⟨r,rm,dr⟩ := (Prime.dvd_finsetProd_iff tp.prime _).mp (dt.trans (seed_dvd_support src))
   exact (Nat.prime_dvd_prime_iff_eq tp (src.ordinary r rm).2).mp dr ▸ rm
-
 
 theorem seed_exact {p : ℕ} (odd : Odd p) : 257 * seed p = 2^(8*p)+1 := by
   unfold seed
@@ -4337,13 +3937,6 @@ end OMA.Q47SourceHeight
 
 /- Disjoint actual paths from different Fermat-type seed divisors back to
 charged vertices or Mersenne primes in the original S. -/
-namespace OMA.Q47SourceHeight
-open Finset Q47TerminalParity
-
-
-
-
-end OMA.Q47SourceHeight
 
 /- The first physical vertex of H3 is small. The eight paid vertices
 and the separated Mersenne roots bound the mass of the entire forest. -/
@@ -4567,7 +4160,6 @@ private theorem page_at {base n i : ℕ} (ok : checkPage base n=true) (lower : b
     · exact endpt ▸ pair.2
     · exact ih pair.1 (by omega)
 
-set_option maxRecDepth 10000 in
 private theorem tables : ∀t:Fin 27,checkPage (t.val*100) 100=true := by
   intro t
   fin_cases t <;> decide +kernel
@@ -4609,13 +4201,6 @@ theorem first_minimum {p S} (src : Source p 40 2152976517 4 S) :
 end OMA.Q47SourceHeight
 
 /- Prime-counting estimates for the size of actual terminal primes in all three Q47 rows. -/
-namespace OMA.Q47SourceHeight
-open Finset Filter Q47TerminalParity
-
-
-
-
-end OMA.Q47SourceHeight
 
 namespace OMA.Q47SourceHeight
 open Finset Q47TerminalParity

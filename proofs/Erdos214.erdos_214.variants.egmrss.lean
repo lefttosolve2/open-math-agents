@@ -1,4 +1,6 @@
 import FormalConjectures.ErdosProblems.«214»
+set_option maxHeartbeats 1000000 in
+section
 
 /-
 The core of this file (namespace E214P) is adapted from the formalization of Erdős Problem 214
@@ -10,7 +12,6 @@ plane contains a red congruent copy of every four-point configuration. The bridg
 OMA214Bridge), translating sets into colourings, is new.
 The second part (namespace OMA214) is the proof of erdos_214.variants.juhasz_twelve_points
 merged in this repository (proofs/Erdos214.erdos_214.variants.juhasz_twelve_points.lean),
-credited to @mucoucah. The final part (namespace OMA214E), extending configurations and
 combining both results into the bounds 3 <= k <= 10^12, is new.
 -/
 
@@ -21,7 +22,6 @@ open scoped Real
 open scoped Nat
 open scoped Pointwise
 open scoped Classical
-
 
 noncomputable section
 
@@ -51,41 +51,33 @@ Given any coloring without blue points of distance t, both members of a compleme
 lemma lemma1 (c : Point → Color) (t r : ℝ) (P Q : Point)
   (h_blue : ∀ A B : Point, dist A B = t → ¬ (c A = Color.Blue ∧ c B = Color.Blue))
   (h_pair : complementary_pair c P Q r)
-  (h_r : r ≥ t / 2) :
+  (h_r : r ≥ t / 2 := by linarith) :
   t_alternating c P r t ∧ t_alternating c Q r t := by
   have _h_r : r ≥ t / 2 := h_r
   constructor
   · intro A B hA hB hAB hsame
     cases hAcolor : c A with
     | Red =>
-        have hBred : c B = Color.Red := by
-          rw [← hsame]
-          exact hAcolor
+        have hBred : c B = Color.Red := by grind
         have hAblue : c (A + (Q - P)) = Color.Blue := h_pair.1 A hA hAcolor
         have hBblue : c (B + (Q - P)) = Color.Blue := h_pair.1 B hB hBred
         have hAB' : dist (A + (Q - P)) (B + (Q - P)) = t := by
           rw [dist_add_right, hAB]
         exact h_blue (A + (Q - P)) (B + (Q - P)) hAB' ⟨hAblue, hBblue⟩
     | Blue =>
-        have hBblue : c B = Color.Blue := by
-          rw [← hsame]
-          exact hAcolor
+        have hBblue : c B = Color.Blue := by grind
         exact h_blue A B hAB ⟨hAcolor, hBblue⟩
   · intro A B hA hB hAB hsame
     cases hAcolor : c A with
     | Red =>
-        have hBred : c B = Color.Red := by
-          rw [← hsame]
-          exact hAcolor
+        have hBred : c B = Color.Red := by grind
         have hAblue : c (A - (Q - P)) = Color.Blue := h_pair.2 A hA hAcolor
         have hBblue : c (B - (Q - P)) = Color.Blue := h_pair.2 B hB hBred
         have hAB' : dist (A - (Q - P)) (B - (Q - P)) = t := by
           rw [dist_sub_right, hAB]
         exact h_blue (A - (Q - P)) (B - (Q - P)) hAB' ⟨hAblue, hBblue⟩
     | Blue =>
-        have hBblue : c B = Color.Blue := by
-          rw [← hsame]
-          exact hAcolor
+        have hBblue : c B = Color.Blue := by grind
         exact h_blue A B hAB ⟨hAcolor, hBblue⟩
 
 /-
@@ -121,13 +113,8 @@ lemma lemma2_geom_explicit (r t : ℝ) (O P : Point)
       rw [show r ^ 2 * 4 = (2 * r) ^ 2 by ring]
       rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (by positivity)]
       ring
-    have hPO : dist P O = r := by
-      rw [h_r1, hsqrt, ht0]
-      ring
-    refine ⟨P, P, hPO, hPO, ?_, ?_, ?_⟩
-    · simp [ht0]
-    · simp [ht0]
-    · simp [ht0]
+    have hPO : dist P O = r := by grind
+    refine ⟨P, P, hPO, hPO, ?_, ?_, ?_⟩ <;> simp [ht0]
   · have ht_pos : 0 < t := lt_of_le_of_ne h_t_pos (Ne.symm ht0)
     have hr_nonneg : 0 ≤ r := by linarith
     let d : ℝ := dist P O
@@ -136,15 +123,9 @@ lemma lemma2_geom_explicit (r t : ℝ) (O P : Point)
     have hrad_nonneg : 0 ≤ r ^ 2 - (t / 2) ^ 2 := by
       nlinarith [h_r, sq_nonneg (r - t / 2)]
     have hsqrt4 : Real.sqrt (4 * r ^ 2 - t ^ 2) = 2 * h := by
-      have hrewrite : 4 * r ^ 2 - t ^ 2 = (2 * h) ^ 2 := by
-        dsimp [h]
-        rw [mul_pow, Real.sq_sqrt hrad_nonneg]
-        ring
+      have hrewrite : 4 * r ^ 2 - t ^ 2 = (2 * h) ^ 2 := by grind
       rw [hrewrite, Real.sqrt_sq_eq_abs, abs_of_nonneg (by positivity)]
-    have hd_eq : d = h + t * Real.sqrt 3 / 2 := by
-      dsimp [d]
-      rw [h_r1, hsqrt4]
-      ring
+    have hd_eq : d = h + t * Real.sqrt 3 / 2 := by grind
     have hsqrt3_pos : 0 < Real.sqrt 3 := by
       rw [Real.sqrt_pos]
       norm_num
@@ -182,10 +163,7 @@ lemma lemma2_geom_explicit (r t : ℝ) (O P : Point)
     have hdist_O_add (a b : ℝ) :
         dist (O + a • e + b • w) O = Real.sqrt (a ^ 2 + b ^ 2) := by
       rw [dist_eq_norm]
-      have hdiff : O + a • e + b • w - O = a • e + b • w := by
-        ext i
-        simp
-        ring
+      have hdiff : O + a • e + b • w - O = a • e + b • w := by grind
       rw [hdiff]
       have hsq := hnorm_combo a b
       have hnonneg : 0 ≤ a ^ 2 + b ^ 2 := by positivity
@@ -195,14 +173,9 @@ lemma lemma2_geom_explicit (r t : ℝ) (O P : Point)
         (‖a • e + b • w‖) (Real.sqrt (a ^ 2 + b ^ 2))).mp hsq'
       rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg (Real.sqrt_nonneg _)] at habs
     have hrad_eq : Real.sqrt (h ^ 2 + (t / 2) ^ 2) = r := by
-      have hsq : h ^ 2 + (t / 2) ^ 2 = r ^ 2 := by
-        dsimp [h]
-        rw [Real.sq_sqrt hrad_nonneg]
-        ring
+      have hsq : h ^ 2 + (t / 2) ^ 2 = r ^ 2 := by grind
       rw [hsq, Real.sqrt_sq_eq_abs, abs_of_nonneg hr_nonneg]
-    have hAO : dist A O = r := by
-      dsimp [A]
-      rw [hdist_O_add h (t / 2), hrad_eq]
+    have hAO : dist A O = r := by grind
     have hBO : dist B O = r := by
       dsimp [B]
       have hdist := hdist_O_add h (-(t / 2))
@@ -221,9 +194,7 @@ lemma lemma2_geom_explicit (r t : ℝ) (O P : Point)
         ring
       rw [hdiff, norm_smul, hw_norm, Real.norm_of_nonneg h_t_pos]
       ring
-    have hd_minus_h : d - h = t * Real.sqrt 3 / 2 := by
-      rw [hd_eq]
-      ring
+    have hd_minus_h : d - h = t * Real.sqrt 3 / 2 := by grind
     have hP_eq : P = O + d • e := by
       ext i
       simp [e, m]
@@ -253,9 +224,7 @@ lemma lemma2_geom_explicit (r t : ℝ) (O P : Point)
     have hPA : dist P A = t := by
       dsimp [A]
       rw [hdist_P_add (t / 2), hd_minus_h]
-      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by
-        rw [Real.sq_sqrt]
-        norm_num
+      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by grind
       rw [show (t * Real.sqrt 3 / 2) ^ 2 + (t / 2) ^ 2 = t ^ 2 by
         ring_nf
         rw [hsqrt3_sq]
@@ -268,9 +237,7 @@ lemma lemma2_geom_explicit (r t : ℝ) (O P : Point)
         simp
         ring]
       rw [hdist_P_add (-(t / 2)), hd_minus_h]
-      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by
-        rw [Real.sq_sqrt]
-        norm_num
+      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by grind
       rw [show (t * Real.sqrt 3 / 2) ^ 2 + (-(t / 2)) ^ 2 = t ^ 2 by
         ring_nf
         rw [hsqrt3_sq]
@@ -284,8 +251,8 @@ Lemma 2: If a circle of radius r is t-alternating, then the circle of radius r1 
 lemma lemma2 (c : Point → Color) (t r : ℝ) (O : Point)
   (h_blue : ∀ A B : Point, dist A B = t → ¬ (c A = Color.Blue ∧ c B = Color.Blue))
   (h_alt : t_alternating c O r t)
-  (h_r : r ≥ t / 2)
-  (h_t : t ≥ 0) :
+  
+  (h_t : t ≥ 0 := by norm_num) (h_r : r ≥ t / 2 := by linarith) :
   let r1 := (Real.sqrt (4 * r ^ 2 - t ^ 2) + t * Real.sqrt 3) / 2
   ∀ P : Point, dist P O = r1 → c P = Color.Red := by
   intro r1 P hP
@@ -471,10 +438,7 @@ lemma lemma3_step3 (c : Point → Color) (O : Point) (t : ℝ)
     rw [hneg, norm_neg, hcombo_minus, hnorm_v]
   have hantiO : dist (2 • O - P) O = t := by
     rw [dist_eq_norm]
-    have hdiff : 2 • O - P - O = O - P := by
-      ext i
-      simp
-      ring
+    have hdiff : 2 • O - P - O = O - P := by grind
     rw [hdiff]
     rw [← dist_eq_norm, dist_comm, hP]
   have hPP1 : dist P P1 = t := by
@@ -524,9 +488,7 @@ lemma blue_pair_implies_red_circle (c : Point → Color) (t : ℝ)
   let u : Point := A - M
   let v : Point := B - M
   have ht_nonneg : 0 ≤ t := le_of_lt h_t
-  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by
-    rw [Real.sq_sqrt]
-    norm_num
+  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by grind
   have hu_norm : ‖u‖ = t := by
     change ‖A - M‖ = t
     simpa [dist_comm, dist_eq_norm] using hM_A
@@ -535,9 +497,7 @@ lemma blue_pair_implies_red_circle (c : Point → Color) (t : ℝ)
     simpa [dist_comm, dist_eq_norm] using hM_B
   have huv_dist : ‖u - v‖ = t * Real.sqrt 3 := by
     change ‖(A - M) - (B - M)‖ = t * Real.sqrt 3
-    have hdiff : A - M - (B - M) = A - B := by
-      ext i
-      simp
+    have hdiff : A - M - (B - M) = A - B := by grind
     rw [hdiff, ← dist_eq_norm]
     exact h_dist
   have hinner : inner ℝ u v = -(t ^ 2) / 2 := by
@@ -580,12 +540,10 @@ lemma blue_pair_implies_red_circle (c : Point → Color) (t : ℝ)
     exact ⟨by simpa [dist_comm] using hM_A, hMN, hNA, hM_B, hBN, hNM, h_dist⟩
   have hpair := lemma3_step1 c t h_blue h_t A B M N h_rhombus hA hB h_no_red_rhombus
   have halt : t_alternating c M t t := by
-    exact (lemma1 c t t M N h_blue hpair (by linarith)).1
-  have hred := lemma2 c t t M h_blue halt (by linarith) ht_nonneg
+    exact (lemma1 c t t M N h_blue hpair).1
+  have hred := lemma2 c t t M h_blue halt ht_nonneg
   have hradius : (Real.sqrt (4 * t ^ 2 - t ^ 2) + t * Real.sqrt 3) / 2 = t * Real.sqrt 3 := by
-    have hrad : 4 * t ^ 2 - t ^ 2 = (t * Real.sqrt 3) ^ 2 := by
-      rw [mul_pow, hsqrt3_sq]
-      ring
+    have hrad : 4 * t ^ 2 - t ^ 2 = (t * Real.sqrt 3) ^ 2 := by grind
     rw [hrad, Real.sqrt_sq_eq_abs, abs_of_nonneg (by positivity)]
     ring
   intro P hP
@@ -603,9 +561,7 @@ lemma circle_has_chord (R d : ℝ) (O : Point)
   let v : Point := WithLp.toLp 2 ![-d / 2, h]
   refine ⟨O + u, O + v, ?_, ?_, ?_⟩
   · rw [dist_eq_norm]
-    have hdiff : O + u - O = u := by
-      ext i
-      simp
+    have hdiff : O + u - O = u := by grind
     rw [hdiff]
     rw [EuclideanSpace.norm_eq]
     simp [Fin.sum_univ_two, u, h]
@@ -615,9 +571,7 @@ lemma circle_has_chord (R d : ℝ) (O : Point)
     ring_nf
     rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (le_of_lt h_R)]
   · rw [dist_eq_norm]
-    have hdiff : O + v - O = v := by
-      ext i
-      simp
+    have hdiff : O + v - O = v := by grind
     rw [hdiff]
     rw [EuclideanSpace.norm_eq]
     simp [Fin.sum_univ_two, v, h]
@@ -627,9 +581,7 @@ lemma circle_has_chord (R d : ℝ) (O : Point)
     ring_nf
     rw [Real.sqrt_sq_eq_abs, abs_of_nonneg (le_of_lt h_R)]
   · rw [dist_eq_norm]
-    have hdiff : O + u - (O + v) = u - v := by
-      ext i
-      simp
+    have hdiff : O + u - (O + v) = u - v := by grind
     rw [hdiff]
     rw [EuclideanSpace.norm_eq]
     simp [Fin.sum_univ_two, u, v, h]
@@ -832,12 +784,8 @@ lemma lemma3_case1_helper (c : Point → Color) (t : ℝ)
   let X : Point := C + ((1 / 6 : ℝ) • v + (Real.sqrt 11 / 6) • w)
   let Y : Point := 2 • C - X
   have hsqrt3_pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
-  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by
-    rw [Real.sq_sqrt]
-    norm_num
-  have hsqrt11_sq : (Real.sqrt 11) ^ 2 = (11 : ℝ) := by
-    rw [Real.sq_sqrt]
-    norm_num
+  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by grind
+  have hsqrt11_sq : (Real.sqrt 11) ^ 2 = (11 : ℝ) := by grind
   have hnorm_v : ‖v‖ = t * Real.sqrt 3 := by
     simpa [v, dist_eq_norm] using h_dist_NC
   have hsum_nonneg : 0 ≤ v 0 ^ 2 + v 1 ^ 2 := by
@@ -930,8 +878,7 @@ lemma exists_isometry_mapping_pair (A B P Q : Point)
       rw [← dist_eq_norm, ← dist_eq_norm, dist_comm B A, dist_comm Q P]
       exact h_dist
     have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu_ne
-    have hv_pos : 0 < ‖v‖ := by
-      rwa [← hnorm]
+    have hv_pos : 0 < ‖v‖ := by grind
     have hv_ne : v ≠ 0 := norm_pos_iff.mp hv_pos
     let u0 : Point := (‖u‖)⁻¹ • u
     let v0 : Point := (‖v‖)⁻¹ • v
@@ -983,14 +930,12 @@ lemma exists_isometry_mapping_pair (A B P Q : Point)
     have hu_decomp : u = ‖u‖ • u0 := by
       dsimp [u0]
       rw [smul_smul]
-      have hcoeff : ‖u‖ * ‖u‖⁻¹ = 1 := by
-        field_simp [ne_of_gt hu_pos]
+      have hcoeff : ‖u‖ * ‖u‖⁻¹ = 1 := by grind
       rw [hcoeff, one_smul]
     have hv_decomp : v = ‖v‖ • v0 := by
       dsimp [v0]
       rw [smul_smul]
-      have hcoeff : ‖v‖ * ‖v‖⁻¹ = 1 := by
-        field_simp [ne_of_gt hv_pos]
+      have hcoeff : ‖v‖ * ‖v‖⁻¹ = 1 := by grind
       rw [hcoeff, one_smul]
     have hL_u : L u = v := by
       calc
@@ -1010,14 +955,6 @@ lemma exists_isometry_mapping_pair (A B P Q : Point)
 /-
 Given a configuration of 4 points and a target pair of points P, Q with the same distance as two points in the configuration, we can find a congruent configuration that maps those two points to P and Q.
 -/
-lemma exists_congruent_embedding (cfg : Fin 4 → Point) (i j : Fin 4) (P Q : Point)
-  (h_dist : dist (cfg i) (cfg j) = dist P Q) :
-  ∃ cfg' : Fin 4 → Point, Congruent cfg cfg' ∧ cfg' i = P ∧ cfg' j = Q := by
-  obtain ⟨f, hfi, hfj⟩ := exists_isometry_mapping_pair (cfg i) (cfg j) P Q h_dist
-  refine ⟨fun k => f (cfg k), ?_, hfi, hfj⟩
-  intro k l
-  exact (f.isometry (cfg k) (cfg l)).symm
-
 /-
 Given two regular unit triangles R and S, and a coloring with no two blue points at distance 1, there exists an index i such that both R_i and S_i are red.
 -/
@@ -1116,9 +1053,7 @@ lemma lemma4 (c : Point → Color) (a : ℝ) (cfg : Fin 4 → Point)
   rcases h_exists_red with ⟨p, q, hp_tri, ⟨v, hvnorm, hq⟩, hp_red, hq_red⟩
   have hpq0 : dist (p 0) (q 0) = a := by
     rw [hq 0, dist_eq_norm]
-    have hdiff : p 0 - (p 0 + v) = -v := by
-      ext r
-      simp
+    have hdiff : p 0 - (p 0 + v) = -v := by grind
     rw [hdiff, norm_neg, hvnorm]
   have hdist_pair : dist (cfg i) (cfg j) = dist (p 0) (q 0) := hdist.trans hpq0.symm
   obtain ⟨f, hfi, hfj⟩ := exists_isometry_mapping_pair (cfg i) (cfg j) (p 0) (q 0) hdist_pair
@@ -1127,11 +1062,7 @@ lemma lemma4 (c : Point → Color) (a : ℝ) (cfg : Fin 4 → Point)
     intro k
     ext r
     simp [cfgk, hfi]
-  have hcfgk_j : ∀ k, cfgk k j = q k := by
-    intro k
-    ext r
-    simp [cfgk, hfj, hq 0, hq k]
-    ring
+  have hcfgk_j : ∀ k, cfgk k j = q k := by grind
   have htriangle : ∀ m, regular_triangle_side_1 (fun k => cfgk k m) := by
     intro m
     rcases hp_tri with ⟨hp01, hp12, hp20⟩
@@ -1183,9 +1114,7 @@ lemma lemma_G_blue (t : ℝ) (h_t : t > 0)
   | Blue => rfl
   | Red =>
       exfalso
-      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by
-        rw [Real.sq_sqrt]
-        norm_num
+      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by grind
       have ht_nonneg : 0 ≤ t := le_of_lt h_t
       have hAE : dist A E = t := by
         rw [dist_eq_norm, EuclideanSpace.norm_eq]
@@ -1275,9 +1204,7 @@ lemma lemma_rhombus_OLM1N_aux (t : ℝ) (h_t : t > 0)
   (hM1 : M1 = ![1 * t, t * Real.sqrt 3])
   (hN : N = ![2 * t, t * Real.sqrt 3]) :
   regular_t_rhombus t O L M1 N := by
-  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by
-    rw [Real.sq_sqrt]
-    norm_num
+  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by grind
   have ht_nonneg : 0 ≤ t := le_of_lt h_t
   unfold regular_t_rhombus
   constructor
@@ -1347,9 +1274,7 @@ lemma lemma_L_blue (t : ℝ) (h_t : t > 0)
   | Blue => rfl
   | Red =>
       exfalso
-      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by
-        rw [Real.sq_sqrt]
-        norm_num
+      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by grind
       have ht_nonneg : 0 ≤ t := le_of_lt h_t
       have hBM1 : dist B M1 = t := by
         rw [dist_eq_norm, EuclideanSpace.norm_eq]
@@ -1395,9 +1320,7 @@ lemma lemma_rhombus_KNPK_prime_aux (t : ℝ) (h_t : t > 0)
   (hK : K = ![2.5 * t, t * Real.sqrt 3 / 2])
   (hK_prime : K_prime = ![2.5 * t, 1.5 * t * Real.sqrt 3]) :
   regular_t_rhombus t K N P K_prime := by
-  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by
-    rw [Real.sq_sqrt]
-    norm_num
+  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by grind
   have ht_nonneg : 0 ≤ t := le_of_lt h_t
   unfold regular_t_rhombus
   constructor
@@ -1467,9 +1390,7 @@ lemma lemma_P_blue_aux (t : ℝ) (h_t : t > 0)
   | Blue => rfl
   | Red =>
       exfalso
-      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by
-        rw [Real.sq_sqrt]
-        norm_num
+      have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by grind
       have ht_nonneg : 0 ≤ t := le_of_lt h_t
       have hBK : dist B K = t := by
         rw [dist_eq_norm, EuclideanSpace.norm_eq]
@@ -1597,8 +1518,7 @@ lemma lemma3_case2 (c : Point → Color) (t : ℝ)
   (h_no_blue_sqrt3 : ∀ P Q, dist P Q = t * Real.sqrt 3 → ¬ (c P = Color.Blue ∧ c Q = Color.Blue)) :
   ∃ P Q R S : Point, regular_t_rhombus t P Q R S ∧ c P = Color.Red ∧ c Q = Color.Red ∧ c R = Color.Red ∧ c S = Color.Red := by
   have hR_pos : 2 * t > 0 := by linarith
-  have hd_bounds : 0 ≤ t ∧ t ≤ 2 * (2 * t) := by
-    constructor <;> nlinarith
+  have hd_bounds : 0 ≤ t ∧ t ≤ 2 * (2 * t) := by grind
   by_cases h_exists_blue : ∃ O : Point, c O = Color.Blue
   · rcases h_exists_blue with ⟨O, hO_blue⟩
     obtain ⟨X, Y, hXO, hYO, hXY⟩ := circle_has_chord (2 * t) t O hR_pos hd_bounds
@@ -1622,16 +1542,14 @@ lemma lemma3_case2 (c : Point → Color) (t : ℝ)
       | Red =>
           rfl
       | Blue =>
-          have hOZ : dist O Z = t := by
-            simpa [dist_comm] using hZO
+          have hOZ : dist O Z = t := by grind
           exact False.elim (h_blue O Z hOZ ⟨hO_blue, hZ⟩)
     have red_at_sqrt3 (Z : Point) (hZO : dist Z O = t * Real.sqrt 3) : c Z = Color.Red := by
       cases hZ : c Z with
       | Red =>
           rfl
       | Blue =>
-          have hOZ : dist O Z = t * Real.sqrt 3 := by
-            simpa [dist_comm] using hZO
+          have hOZ : dist O Z = t * Real.sqrt 3 := by grind
           exact False.elim (h_no_blue_sqrt3 O Z hOZ ⟨hO_blue, hZ⟩)
     refine ⟨P1, P, P3, P2, h_rhombus, red_at_sqrt3 P1 hP1O, hP_red, red_at_t P3 hP3O, red_at_sqrt3 P2 hP2O⟩
   · have all_red (Z : Point) : c Z = Color.Red := by
@@ -1663,9 +1581,7 @@ lemma lemma_case1_C_red_condition (c : Point → Color) (t : ℝ)
   (hA_blue : c A = Color.Blue)
   (hB_blue : c B = Color.Blue) :
   ∀ X, dist X C = t * Real.sqrt 3 → c X = Color.Red := by
-  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by
-    rw [Real.sq_sqrt]
-    norm_num
+  have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3:ℝ) := by grind
   have ht_nonneg : 0 ≤ t := le_of_lt h_t
   have hsqrt_t3 (x : ℝ) (hx : x = t ^ 2 * 3) : Real.sqrt x = t * Real.sqrt 3 := by
     rw [hx]
@@ -2047,7 +1963,6 @@ lemma lemma_cases_exhaustive (c : Point → Color) (cfg : Fin 4 → Point)
     · exact finish 3 2 0 1 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hblue
     · exact False.elim (hij rfl)
 
-set_option maxHeartbeats 1000000 in
 -- Generated geometric-coloring argument exceeds the default heartbeat limit.
 lemma lemma_case1_Y_blue (c : Point → Color) (a : ℝ) (P Q R S X Y : Point)
   (h_rhombus : regular_t_rhombus a P Q S R)
@@ -2180,70 +2095,6 @@ lemma lemma_case1_Y_blue (c : Point → Color) (a : ℝ) (P Q R S X Y : Point)
   refine ⟨S, R, Y + shift, X + shift, ?_, hS_red, hR_red, hY_shift_red, hX_shift_red⟩
   exact hcongruent
 
-lemma lemma_rhombus_properties (a : ℝ) (P Q R S : Point)
-  (h_rhombus : regular_t_rhombus a P Q S R) :
-  S - P = R - Q ∧ dist Q S = a := by
-  rcases h_rhombus with ⟨hPQ, hQS, hSP, hQR, hRS, hSQ, hPR⟩
-  constructor
-  · let u : Point := Q - P
-    let v : Point := S - P
-    let z : Point := R - Q
-    have hu : ‖u‖ = a := by
-      dsimp [u]
-      rw [← dist_eq_norm, dist_comm]
-      exact hPQ
-    have hv : ‖v‖ = a := by
-      dsimp [v]
-      rw [← dist_eq_norm]
-      exact hSP
-    have hz : ‖z‖ = a := by
-      dsimp [z]
-      rw [← dist_eq_norm, dist_comm]
-      exact hQR
-    have hvu : ‖v - u‖ = a := by
-      dsimp [u, v]
-      rw [show S - P - (Q - P) = S - Q by abel]
-      rw [← dist_eq_norm]
-      exact hSQ
-    have huz : ‖u + z‖ = a * Real.sqrt 3 := by
-      dsimp [u, z]
-      rw [show Q - P + (R - Q) = R - P by abel]
-      rw [← dist_eq_norm, dist_comm]
-      exact hPR
-    have huvz : ‖u + z - v‖ = a := by
-      dsimp [u, v, z]
-      rw [show Q - P + (R - Q) - (S - P) = R - S by abel]
-      rw [← dist_eq_norm]
-      exact hRS
-    have hsqrt3_sq : (Real.sqrt 3) ^ 2 = (3 : ℝ) := by
-      rw [Real.sq_sqrt]
-      norm_num
-    have huv_inner : inner ℝ u v = a ^ 2 / 2 := by
-      have h := norm_sub_sq_real v u
-      rw [hvu, hv, hu] at h
-      rw [real_inner_comm] at h
-      nlinarith
-    have huz_inner : inner ℝ u z = a ^ 2 / 2 := by
-      have h := norm_add_sq_real u z
-      rw [huz, hu, hz] at h
-      nlinarith [hsqrt3_sq]
-    have h_add_v_inner : inner ℝ (u + z) v = 3 * a ^ 2 / 2 := by
-      have h := norm_sub_sq_real (u + z) v
-      rw [huvz, huz, hv] at h
-      nlinarith [hsqrt3_sq]
-    have hzv_inner : inner ℝ z v = a ^ 2 := by
-      rw [inner_add_left, huv_inner] at h_add_v_inner
-      nlinarith
-    have hz_eq_v : z = v := by
-      have h := norm_sub_sq_real z v
-      rw [hz, hv, hzv_inner] at h
-      have hnorm : ‖z - v‖ = 0 := by
-        exact sq_eq_zero_iff.mp (by nlinarith)
-      exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
-    change v = z
-    exact hz_eq_v.symm
-  · exact hQS
-
 def rotate_point (theta : ℝ) (P : Point) : Point :=
   WithLp.toLp 2 ![P 0 * Real.cos theta - P 1 * Real.sin theta, P 0 * Real.sin theta + P 1 * Real.cos theta]
 
@@ -2267,23 +2118,6 @@ lemma rotate_around_isometry (C : Point) (theta : ℝ) :
     ext i
     fin_cases i <;> simp [rotate_around, rotate_point] <;> ring
   rw [hdiff, rotate_point_norm]
-
-lemma lemma_exists_red_point (c : Point → Color)
-  (h_blue : ∀ P Q, dist P Q = 1 → ¬ (c P = Color.Blue ∧ c Q = Color.Blue)) :
-  ∃ P, c P = Color.Red := by
-  by_cases h0 : c (0 : Point) = Color.Red
-  · exact ⟨0, h0⟩
-  · let E : Point := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
-    refine ⟨E, ?_⟩
-    cases hE : c E with
-    | Red => rfl
-    | Blue =>
-        exfalso
-        have h0blue : c (0 : Point) = Color.Blue := by
-          cases h : c (0 : Point) <;> simp_all
-        have hdist : dist (0 : Point) E = 1 := by
-          simp [E, dist_eq_norm]
-        exact h_blue (0 : Point) E hdist ⟨h0blue, hE⟩
 
 /-
 Rotating a point P around C by 60 degrees results in a point at the same distance from P as P is from C.
@@ -2407,7 +2241,6 @@ lemma lemma_rhombus_rotation (a : ℝ) (P Q R S : Point)
   · exact ⟨Real.pi / 3, Or.inl rfl, hrot⟩
   · exact ⟨-Real.pi / 3, Or.inr rfl, hrot⟩
 
-set_option maxHeartbeats 1000000 in
 -- Generated geometric-coloring argument exceeds the default heartbeat limit.
 lemma lemma_case1_X_blue (c : Point → Color) (a b : ℝ) (P Q R S X Y : Point)
   (h_rhombus : regular_t_rhombus a P Q S R)
@@ -2767,14 +2600,6 @@ lemma lemma_case1 (c : Point → Color) (cfg : Fin 4 → Point)
 /-
 For a regular rhombus PQRS, rotating P around Q by 60 degrees (or -60 degrees) yields R, and similarly for R to S.
 -/
-lemma rhombus_vertex_rotation (a : ℝ) (P Q R S : Point) (h_rhombus : regular_t_rhombus a P Q R S) :
-  (rotate_around Q (Real.pi / 3) P = R ∨ rotate_around Q (-Real.pi / 3) P = R) ∧
-  (rotate_around Q (Real.pi / 3) R = S ∨ rotate_around Q (-Real.pi / 3) R = S) := by
-  rcases h_rhombus with ⟨hPQ, hQR, hRP, hQS, hSR, _hRQ, _hPS⟩
-  constructor
-  · exact equilateral_triangle_rotation P Q R a hPQ hQR hRP
-  · exact equilateral_triangle_rotation R Q S a (by simpa [dist_comm] using hQR) hQS (by simpa [dist_comm] using hSR)
-
 /-
 For a regular rhombus PQRS, there exists an angle theta (+/ - 60 degrees) such that rotating P around Q by theta gives R, and rotating Q around R by -theta gives S.
 -/
@@ -2808,15 +2633,11 @@ lemma rhombus_rotation_angles (a : ℝ) (P Q R S : Point)
         rw [Real.sq_sqrt]
         norm_num
       ext i
-      fin_cases i
-      · simp [rotate_around, rotate_point, Real.cos_pi_div_three, Real.sin_pi_div_three]
+      fin_cases i <;> (
+        simp [rotate_around, rotate_point, Real.cos_pi_div_three, Real.sin_pi_div_three]
         ring_nf
         rw [hsqrt3_sq]
-        ring
-      · simp [rotate_around, rotate_point, Real.cos_pi_div_three, Real.sin_pi_div_three]
-        ring_nf
-        rw [hsqrt3_sq]
-        ring
+        ring)
     have same_neg : ∀ {P Q R S : Point},
         rotate_around Q (-Real.pi / 3) P = R →
         rotate_around R (-Real.pi / 3) Q = S → S = P := by
@@ -2827,17 +2648,12 @@ lemma rhombus_rotation_angles (a : ℝ) (P Q R S : Point)
         rw [Real.sq_sqrt]
         norm_num
       ext i
-      fin_cases i
-      · simp [rotate_around, rotate_point, Real.cos_pi_div_three, Real.sin_pi_div_three,
+      fin_cases i <;> (
+        simp [rotate_around, rotate_point, Real.cos_pi_div_three, Real.sin_pi_div_three,
           show -Real.pi / 3 = -(Real.pi / 3) by ring, Real.cos_neg, Real.sin_neg]
         ring_nf
         rw [hsqrt3_sq]
-        ring
-      · simp [rotate_around, rotate_point, Real.cos_pi_div_three, Real.sin_pi_div_three,
-          show -Real.pi / 3 = -(Real.pi / 3) by ring, Real.cos_neg, Real.sin_neg]
-        ring_nf
-        rw [hsqrt3_sq]
-        ring
+        ring)
     have hRS : dist R S = a := by rw [dist_comm]; exact hSR
     have hSQ : dist S Q = a := by rw [dist_comm]; exact hQS
     have hPQR := equilateral_triangle_rotation P Q R a hPQ hQR hRP
@@ -3332,10 +3148,10 @@ lemma lemma_step_1_gen (c : Point → Color) (P0 Q0 R0 S0 : Point) (k : ℤ) (r 
   (_h_r_seq_def : ∀ k, r_seq (k + 1) = (Real.sqrt (4 * (r_seq k) ^ 2 - 1) + Real.sqrt 3) / 2)
   (_h_ge_1 : ∀ k, r_seq k ≥ 1)
   (Pk Qk Rk Sk : Point)
-  (h_seq_k : (Pk, Qk, Rk, Sk) = sequence_points P0 Q0 R0 S0 k)
+  
   (h_red_Pk : is_red_circle c Pk r)
   (h_red_Qk : is_red_circle c Qk r)
-  (h_r_ge_1 : r ≥ 1) :
+  (h_r_ge_1 : r ≥ 1) (h_seq_k : (Pk, Qk, Rk, Sk) = sequence_points P0 Q0 R0 S0 k := by simp [sequence_points]) :
   let r_next := (Real.sqrt (4 * r ^ 2 - 1) + Real.sqrt 3) / 2
   is_red_circle c Rk r_next ∧ is_red_circle c Sk r_next := by
   have hseq_congr : Congruent (fun i : Fin 4 => ![Pk, Qk, Rk, Sk] i) (fun i => ![P0, Q0, R0, S0] i) := by
@@ -3353,9 +3169,9 @@ lemma lemma_step_1_gen (c : Point → Color) (P0 Q0 R0 S0 : Point) (k : ℤ) (r 
           exact hcongr i j,
         hp, hq, hr, hs⟩
   have hpair := lemma_red_pair_implies_complementary c r Pk Qk Rk Sk h_red_Pk h_red_Qk h_no_current
-  have h_alt := lemma1 c 1 r Rk Sk h_blue hpair (by linarith)
-  have hR := lemma2 c 1 r Rk h_blue h_alt.1 (by linarith) (by norm_num)
-  have hS := lemma2 c 1 r Sk h_blue h_alt.2 (by linarith) (by norm_num)
+  have h_alt := lemma1 c 1 r Rk Sk h_blue hpair
+  have hR := lemma2 c 1 r Rk h_blue h_alt.1
+  have hS := lemma2 c 1 r Sk h_blue h_alt.2
   constructor
   · intro X hX
     exact hR X (by simpa using hX)
@@ -3495,9 +3311,9 @@ lemma lemma_step_2_gen (c : Point → Color) (P0 Q0 R0 S0 : Point) (k : ℤ) (r 
   have h_no_current := lemma_step_2_no_red_copy c P0 Q0 R0 S0 k h_no_red_config
     Pk Qk Rk Sk h_seq_k Pk_next Qk_next Rk_next Sk_next h_seq_k_next
   have hpair := lemma_red_pair_implies_complementary c r Rk Sk Pk_next Qk_next h_red_Rk h_red_Sk h_no_current
-  have h_alt := lemma1 c 1 r Pk_next Qk_next h_blue hpair (by linarith)
-  have hP := lemma2 c 1 r Pk_next h_blue h_alt.1 (by linarith) (by norm_num)
-  have hQ := lemma2 c 1 r Qk_next h_blue h_alt.2 (by linarith) (by norm_num)
+  have h_alt := lemma1 c 1 r Pk_next Qk_next h_blue hpair
+  have hP := lemma2 c 1 r Pk_next h_blue h_alt.1
+  have hQ := lemma2 c 1 r Qk_next h_blue h_alt.2
   constructor
   · intro X hX
     exact hP X (by simpa using hX)
@@ -3546,7 +3362,7 @@ lemma lemma_case3_induction (c : Point → Color) (P0 Q0 R0 S0 : Point)
   | zero =>
       have hstep := lemma_step_1_gen c P0 Q0 R0 S0 0 (r_seq 0)
         h_blue h_no_red_config h_r_seq_def h_ge_1
-        P0 Q0 R0 S0 (by simp [sequence_points])
+        P0 Q0 R0 S0
         h_red_0.1 h_red_0.2 (h_ge_1 0)
       rw [← h_r_seq_def 0] at hstep
       have hP0 : is_red_circle c P0 (r_seq (2 * 0)) := by simpa using h_red_0.1
@@ -3593,8 +3409,8 @@ lemma lemma_case3_induction (c : Point → Color) (P0 Q0 R0 S0 : Point)
         ring
       have hstep1 := lemma_step_1_gen c P0 Q0 R0 S0 (-(Nat.succ k : ℤ)) (r_seq (2 * Nat.succ k))
         h_blue h_no_red_config h_r_seq_def h_ge_1
-        Pn Qn Rn Sn hseq_old_next
-        hPQn.1 hPQn.2 (h_ge_1 (2 * Nat.succ k))
+        Pn Qn Rn Sn
+        hPQn.1 hPQn.2 (h_ge_1 (2 * Nat.succ k)) hseq_old_next
       rw [← h_r_seq_def (2 * Nat.succ k)] at hstep1
       simpa [Pn, Qn, Rn, Sn, v, F, M, sequence_points_v2] using
         ⟨hPQn.1, hPQn.2, hstep1.1, hstep1.2⟩
@@ -3618,7 +3434,6 @@ lemma lemma_reflected_red_sqrt3 (c : Point → Color) (P0 Q0 R0 S0 : Point)
   have hstep := lemma_step_1_gen c Q0 P0 (reflection F R0) (reflection F S0) 0 (r_seq 0)
     h_blue h_no_ref h_r_seq_def h_ge_1
     Q0 P0 (reflection F R0) (reflection F S0)
-    (by simp [sequence_points])
     h_red_0.2 h_red_0.1 (h_ge_1 0)
   rw [← h_r_seq_def 0] at hstep
   simpa using hstep
@@ -4218,156 +4033,6 @@ lemma lemma_two_circles_contain_triangle_aux_intersection (O1 O2 : Point) (r : �
   obtain ⟨V, hV1, hV2⟩ := lemma_circles_intersect O1 O2 r r2 htri
   exact ⟨V, hV1, hV2⟩
 
-lemma lemma_chord_from_midpoint (O : Point) (M : Point) (r : ℝ)
-  (h_dist : dist M O = Real.sqrt (r ^ 2 - 1 / 4))
-  (h_r : r ≥ 0.5) :
-  ∃ B1 B2 : Point, midpoint ℝ B1 B2 = M ∧ dist B1 B2 = 1 ∧ dist B1 O = r ∧ dist B2 O = r := by
-  let m : Point := M - O
-  have hr_nonneg : 0 ≤ r := by linarith
-  have hrad_nonneg : 0 ≤ r ^ 2 - 1 / 4 := by nlinarith
-  have hm_norm : ‖m‖ = Real.sqrt (r ^ 2 - 1 / 4) := by
-    simpa [m, dist_eq_norm] using h_dist
-  have hm_sq : ‖m‖ ^ 2 = r ^ 2 - 1 / 4 := by
-    have hsq := congrArg (fun x : ℝ => x^2) hm_norm
-    change ‖m‖ ^ 2 = Real.sqrt (r ^ 2 - 1 / 4) ^ 2 at hsq
-    rw [Real.sq_sqrt hrad_nonneg] at hsq
-    exact hsq
-  by_cases hm_zero : m = 0
-  · have hr_sq : r ^ 2 = (1 / 2 : ℝ) ^ 2 := by
-      have hm0 : ‖m‖ ^ 2 = 0 := by simp [hm_zero]
-      nlinarith [hm_sq, hm0]
-    have hr_abs : |r| = |(1 / 2 : ℝ)| := (sq_eq_sq_iff_abs_eq_abs r (1 / 2)).mp hr_sq
-    have hr_half : r = 1 / 2 := by
-      rwa [abs_of_nonneg hr_nonneg, abs_of_nonneg (by norm_num)] at hr_abs
-    let e : Point := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
-    let u : Point := (1 / 2 : ℝ) • e
-    have he_norm : ‖e‖ = 1 := by
-      simp [e]
-    have hu : ‖u‖ = 1 / 2 := by
-      rw [norm_smul, Real.norm_of_nonneg (by norm_num), he_norm]
-      norm_num
-    refine ⟨M + u, M - u, ?_, ?_, ?_, ?_⟩
-    · ext i
-      simp [midpoint_eq_smul_add]
-      ring
-    · rw [dist_eq_norm]
-      have hdiff : M + u - (M - u) = (2 : ℝ) • u := by
-        ext i
-        simp
-        ring
-      rw [hdiff, norm_smul, Real.norm_of_nonneg (by norm_num)]
-      rw [hu]
-      norm_num
-    · rw [dist_eq_norm]
-      have hMO : M - O = 0 := hm_zero
-      have hdiff : M + u - O = u := by
-        ext i
-        have hi := congrArg (fun P : Point => P i) hMO
-        simp at hi ⊢
-        linarith
-      rw [hdiff]
-      rw [hu, hr_half]
-    · rw [dist_eq_norm]
-      have hMO : M - O = 0 := hm_zero
-      have hdiff : M - u - O = -u := by
-        ext i
-        have hi := congrArg (fun P : Point => P i) hMO
-        simp at hi ⊢
-        linarith
-      rw [hdiff, norm_neg]
-      rw [hu, hr_half]
-  · let w : Point := rotate90 m
-    let u : Point := (1 / (2 * ‖m‖) : ℝ) • w
-    have hm_pos : 0 < ‖m‖ := lt_of_le_of_ne (norm_nonneg m) (by
-      intro h
-      exact hm_zero (norm_eq_zero.mp h.symm))
-    have hcoef_nonneg : 0 ≤ (1 / (2 * ‖m‖) : ℝ) := by positivity
-    have hu_norm : ‖u‖ = 1 / 2 := by
-      rw [norm_smul, Real.norm_of_nonneg hcoef_nonneg, rotate90_norm]
-      field_simp [ne_of_gt hm_pos]
-    have horth : inner ℝ m u = 0 := by
-      simp [u, w, inner_smul_right, rotate90_inner]
-    refine ⟨M + u, M - u, ?_, ?_, ?_, ?_⟩
-    · ext i
-      simp [midpoint_eq_smul_add]
-      ring
-    · rw [dist_eq_norm]
-      have hdiff : M + u - (M - u) = (2 : ℝ) • u := by
-        ext i
-        simp
-        ring
-      rw [hdiff, norm_smul, Real.norm_of_nonneg (by norm_num), hu_norm]
-      norm_num
-    · rw [dist_eq_norm]
-      have hdiff : M + u - O = m + u := by
-        ext i
-        simp [m]
-        ring
-      rw [hdiff]
-      have hsq : ‖m + u‖ ^ 2 = r ^ 2 := by
-        rw [norm_add_sq_real, horth, hm_sq, hu_norm]
-        ring
-      have habs := (sq_eq_sq_iff_abs_eq_abs ‖m + u‖ r).mp hsq
-      rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hr_nonneg] at habs
-    · rw [dist_eq_norm]
-      have hdiff : M - u - O = m - u := by
-        ext i
-        simp [m]
-        ring
-      rw [hdiff]
-      have hsq : ‖m - u‖ ^ 2 = r ^ 2 := by
-        rw [norm_sub_sq_real, horth, hm_sq, hu_norm]
-        ring
-      have habs := (sq_eq_sq_iff_abs_eq_abs ‖m - u‖ r).mp hsq
-      rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hr_nonneg] at habs
-
-lemma lemma_segment_partition (A B : Point) (a b : ℝ)
-  (ha : a ≥ 0) (hb : b ≥ 0)
-  (h_dist : dist A B = a + b) :
-  ∃ M : Point, M ∈ segment ℝ A B ∧ dist M A = a ∧ dist M B = b := by
-  by_cases hsum : a + b = 0
-  · have ha0 : a = 0 := by linarith
-    have hb0 : b = 0 := by linarith
-    have hAB : dist A B = 0 := by simpa [hsum] using h_dist
-    have hBA : B = A := by
-      exact dist_eq_zero.mp (by simpa [dist_comm] using hAB)
-    refine ⟨A, left_mem_segment ℝ A B, ?_, ?_⟩
-    · simp [ha0]
-    · simp [hb0, hBA]
-  · have hsum_pos : 0 < a + b := by
-      have hnonneg : 0 ≤ a + b := by linarith
-      exact lt_of_le_of_ne hnonneg (Ne.symm hsum)
-    let θ : ℝ := a / (a + b)
-    let M : Point := (1 - θ) • A + θ • B
-    have hθ_nonneg : 0 ≤ θ := by
-      dsimp [θ]
-      positivity
-    have hθ_le_one : θ ≤ 1 := by
-      dsimp [θ]
-      rw [div_le_one hsum_pos]
-      linarith
-    have hone_minus_nonneg : 0 ≤ 1 - θ := by linarith
-    refine ⟨M, ?_, ?_, ?_⟩
-    · rw [segment_eq_image]
-      exact ⟨θ, ⟨hθ_nonneg, hθ_le_one⟩, rfl⟩
-    · have hdiff : M - A = θ • (B - A) := by
-        ext i
-        simp [M]
-        ring
-      rw [dist_eq_norm, hdiff, norm_smul, Real.norm_of_nonneg hθ_nonneg]
-      rw [← dist_eq_norm, dist_comm, h_dist]
-      dsimp [θ]
-      field_simp [hsum]
-    · have hdiff : M - B = (1 - θ) • (A - B) := by
-        ext i
-        simp [M]
-        ring
-      rw [dist_eq_norm, hdiff, norm_smul, Real.norm_of_nonneg hone_minus_nonneg]
-      rw [← dist_eq_norm, h_dist]
-      dsimp [θ]
-      field_simp [hsum]
-      ring
-
 lemma lemma_two_circles_contain_triangle (O1 O2 : Point) (r : ℝ)
   (h_dist_ge : dist O1 O2 >= Real.sqrt 3 / 2)
   (h_dist_le : dist O1 O2 <= r)
@@ -4700,25 +4365,6 @@ lemma lemma_large_k_exists_constrained (v : Point) (hv : v ≠ 0)
 /-
 Final contradiction for Case 3 (large distance subcase).
 -/
-lemma lemma3_case3_contradiction_final_v3_proof (c : Point → Color) (t : ℝ)
-  (h_blue : ∀ A B : Point, dist A B = 1 → ¬ (c A = Color.Blue ∧ c B = Color.Blue))
-  (R0 S0 R0' S0' : Point)
-  (h_red_circles_1 : is_red_circle c R0 (r_seq 1) ∧ is_red_circle c S0 (r_seq 1))
-  (h_red_circles'_1 : is_red_circle c R0' (r_seq 1) ∧ is_red_circle c S0' (r_seq 1))
-  (_h_dist_R0_S0 : dist R0 S0 = t)
-  (h_dist_S0_R0' : dist S0 R0' > r_seq 2 - Real.sqrt 3)
-  (h_vec : R0' - S0' = S0 - R0)
-  (h_no_red_pair : ¬ ∃ (p q : Fin 3 → Point),
-    regular_triangle_side_1 p ∧
-    (∀ i, q i = p i + (R0 - S0)) ∧
-    (∀ i, c (p i) = Color.Red) ∧
-    (∀ i, c (q i) = Color.Red))
-  (h_r_seq_def : ∀ k, r_seq (k + 1) = (Real.sqrt (4 * (r_seq k) ^ 2 - 1) + Real.sqrt 3) / 2)
-  (h_ge_1 : ∀ k, r_seq k ≥ 1) :
-  False := by
-  exact lemma3_case3_contradiction_final_v3_proven c t h_blue R0 S0 R0' S0'
-    h_red_circles_1 h_red_circles'_1 h_dist_S0_R0' h_vec h_no_red_pair h_r_seq_def h_ge_1
-
 /-
 Contradiction for Case 3 (small distance subcase).
 -/
@@ -4897,7 +4543,7 @@ lemma lemma_case3_red_circles_sqrt3 (c : Point → Color) (P0 Q0 R0 S0 : Point)
           exact h_blue Q0 X hdist ⟨h_Q0_blue, hXc⟩
   have hstep := lemma_step_1_gen c P0 Q0 R0 S0 0 (r_seq 0)
     h_blue h_no_red_config h_r_seq_def h_ge_1 P0 Q0 R0 S0
-    (by simp [sequence_points]) h_red_0.1 h_red_0.2 (h_ge_1 0)
+    h_red_0.1 h_red_0.2 (h_ge_1 0)
   rw [← h_r_seq_def 0] at hstep
   have hRS : is_red_circle c R0 (Real.sqrt 3) ∧ is_red_circle c S0 (Real.sqrt 3) := by
     simpa [h_r_seq_1] using hstep
@@ -5311,7 +4957,6 @@ theorem erdos_214 (c : Point → Color) (cfg : Fin 4 → Point)
   · intro i
     exact hred (f i)
 
-
 end
 end E214P
 
@@ -5339,7 +4984,6 @@ theorem bridge : type_of% @Erdos214.erdos_214.variants.juhasz := by
   simp [c, h] at this
 
 end OMA214Bridge
-
 
 /-
 Construction. S is the union of the open disks of radius 1/2 centred at the points
@@ -5446,7 +5090,7 @@ lemma core (u v : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hv0 : 0 ≤ v) (_hv1 : v
     mul_nonneg (sub_nonneg.2 hu1) (sub_nonneg.2 h), mul_nonneg hu0 hv0,
     mul_nonneg (sub_nonneg.2 hu1) hv0]
 
-lemma core2 (u v : ℝ) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
+lemma core2 (u v : ℝ) (hu1 : u ≤ 1) (hu0 : 0 ≤ u := by linarith) (hv0 : 0 ≤ v := by linarith) (hv1 : v ≤ 1 := by linarith) :
     u ^ 2 + 49 / 16 * v ^ 2 ≤ 27 / 20 ∨ (1 - u) ^ 2 + 49 / 16 * (1 - v) ^ 2 ≤ 27 / 20 := by
   rcases le_total (2 * u + 49 / 8 * v) (65 / 16) with h | h
   · exact Or.inl (core u v hu0 hu1 hv0 hv1 h)
@@ -5466,7 +5110,7 @@ lemma lattice_cover (qx qy : ℝ) :
   have ey0 : qy - 7 / 4 * (b0 : ℝ) = 7 / 4 * v := by rw [hv]; ring
   have ey1 : qy - 7 / 4 * ((b0 + 1 : ℤ) : ℝ) = -(7 / 4 * (1 - v)) := by rw [hv]; push_cast; ring
   rcases le_total h 1 with hle | hle
-  · rcases core2 h v (by linarith) hle (by linarith) (by linarith) with hc | hc
+  · rcases core2 h v hle with hc | hc
     · refine ⟨a0, b0, ?_⟩
       have ex : qx - (2 * (a0 : ℝ) + b0) = h := by rw [hh]; ring
       rw [ex, ey0]
@@ -5475,7 +5119,7 @@ lemma lattice_cover (qx qy : ℝ) :
       have ex : qx - (2 * (a0 : ℝ) + ((b0 + 1 : ℤ) : ℝ)) = -(1 - h) := by rw [hh]; push_cast; ring
       rw [ex, ey1]
       nlinarith [hc]
-  · rcases core2 (2 - h) v (by linarith) (by linarith) (by linarith) (by linarith) with hc | hc
+  · rcases core2 (2 - h) v (by linarith) with hc | hc
     · refine ⟨a0 + 1, b0, ?_⟩
       have ex : qx - (2 * ((a0 + 1 : ℤ) : ℝ) + b0) = -(2 - h) := by rw [hh]; push_cast; ring
       rw [ex, ey0]

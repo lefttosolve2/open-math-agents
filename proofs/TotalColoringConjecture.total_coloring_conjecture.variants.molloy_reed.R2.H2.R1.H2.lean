@@ -129,58 +129,6 @@ theorem newRejects_round_card_le (seed c : V → Option P) (trial : V → P)
     rw [hEmpty, Finset.card_empty, Nat.add_zero] at hSum
     exact hSum.trans (le_max_left _ _)
 
-noncomputable def run (seed c : V → Option P) (trials : List (V → P)) (critical batch : ℕ) : V → Option P :=
-  trials.foldl (fun state trial => round G label seed state trial critical batch) c
-
-theorem run_extends (seed c : V → Option P) (trials : List (V → P))
-    (critical batch : ℕ) : Extends c (run G label seed c trials critical batch) := by
-  induction trials generalizing c with
-  | nil => exact fun _ _ h => h
-  | cons trial trials ih =>
-    exact fun v a h => ih _ v a (round_extends G label seed c trial critical batch v a h)
-
-theorem run_proper (seed c : V → Option P) (trials : List (V → P))
-    (critical batch : ℕ) (proper : Proper G c) :
-    Proper G (run G label seed c trials critical batch) := by
-  induction trials generalizing c with
-  | nil => exact proper
-  | cons trial trials ih =>
-    exact ih _ (round_proper G label seed c trial critical batch proper)
-
-theorem run_newRejects_card_le (seed c : V → Option P) (trials : List (V → P))
-    (critical batch : ℕ) (u : V) (hInitial : (newRejects G label seed c u).card ≤ critical + batch) :
-    (newRejects G label seed (run G label seed c trials critical batch) u).card ≤ critical + batch := by
-  induction trials generalizing c with
-  | nil => exact hInitial
-  | cons trial trials ih =>
-    exact ih _ ((newRejects_round_card_le G label seed c trial critical batch u).trans
-      (max_le hInitial le_rfl))
-
-/-- The reject budget is independent of the number of rounds. -/
-theorem run_incomingRejects_card_le (seed : V → Option P) (trials : List (V → P))
-    (critical batch : ℕ) (u : V) :
-    (incomingRejects G label (run G label seed seed trials critical batch) u).card ≤
-      (incomingRejects G label seed u).card + (critical + batch) := by
-  classical
-  let final := run G label seed seed trials critical batch
-  have hZero : newRejects G label seed seed u = ∅ := by
-    ext v
-    cases h : seed v <;> simp [newRejects, incomingRejects, h]
-  have hNew : (newRejects G label seed final u).card ≤ critical + batch :=
-    run_newRejects_card_le G label seed seed trials critical batch u (by simp [hZero])
-  have hSub : incomingRejects G label final u ⊆
-      incomingRejects G label seed u ∪ newRejects G label seed final u := by
-    intro v hv
-    obtain ⟨adj, hColor⟩ := Finset.mem_filter.mp hv
-    cases hSeed : seed v with
-    | none => exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hv, hSeed⟩)
-    | some a =>
-      have hExt := run_extends G label seed seed trials critical batch v a hSeed
-      exact Finset.mem_union_left _ (Finset.mem_filter.mpr
-        ⟨adj, hSeed.trans (hExt.symm.trans hColor)⟩)
-  exact (Finset.card_le_card hSub).trans ((Finset.card_union_le _ _).trans
-    (Nat.add_le_add_left hNew _))
-
 omit [Fintype V] [DecidableRel G.Adj] in
 private theorem edist_le_two_of_adj {u v : V} (h : G.Adj u v) : G.edist u v ≤ 2 := by
   rw [G.edist_eq_one_iff_adj.mpr h]
@@ -233,38 +181,6 @@ theorem round_local (seed₁ seed₂ c₁ c₂ : V → Option P) (trial₁ trial
       simpa only [← (counts u adj).1, ← (counts u adj).2] using capacity u adj hit
   simp [round, hKeep, hTrial v here, hColor v here]
 
-/-- After `t` rounds a vertex only depends on trials within distance `2t`.
-The paired lists give corresponding trials for the same rounds. -/
-theorem run_local (seed₁ seed₂ c₁ c₂ : V → Option P) (trials₁ trials₂ : List (V → P))
-    (critical batch : ℕ) (v : V)
-    (hSeed : ∀ w, G.edist v w ≤ (↑(2 * trials₁.length) : ℕ∞) → seed₁ w = seed₂ w)
-    (hColor : ∀ w, G.edist v w ≤ (↑(2 * trials₁.length) : ℕ∞) → c₁ w = c₂ w)
-    (hTrials : List.Forall₂
-      (fun f g => ∀ w, G.edist v w ≤ (↑(2 * trials₁.length) : ℕ∞) → f w = g w) trials₁ trials₂) :
-    run G label seed₁ c₁ trials₁ critical batch v = run G label seed₂ c₂ trials₂ critical batch v := by
-  induction trials₁ generalizing trials₂ c₁ c₂ with
-  | nil =>
-    cases hTrials
-    exact hColor v (by simp)
-  | cons f fs ih =>
-    cases hTrials with
-    | @cons _ g _ gs hfg hRest =>
-      have narrow (w : V) (hw : G.edist v w ≤ (↑(2 * fs.length) : ℕ∞)) :
-          G.edist v w ≤ (↑(2 * (f :: fs).length) : ℕ∞) := by
-        exact hw.trans (by exact_mod_cast Nat.mul_le_mul_left 2 (Nat.le_succ fs.length))
-      change run G label seed₁ (round G label seed₁ c₁ f critical batch) fs critical batch v =
-        run G label seed₂ (round G label seed₂ c₂ g critical batch) gs critical batch v
-      apply ih _ _ _ (fun w hw => hSeed w (narrow w hw))
-      · intro w hw
-        have around (x : V) (hx : G.edist w x ≤ 2) :
-            G.edist v x ≤ (↑(2 * (f :: fs).length) : ℕ∞) := by
-          have hDist := (G.edist_triangle (u := v) (v := w) (w := x)).trans (add_le_add hw hx)
-          simpa [List.length_cons, Nat.mul_succ, Nat.cast_add] using hDist
-        exact round_local G label seed₁ seed₂ c₁ c₂ f g critical batch w
-          (fun x hx => hSeed x (around x hx)) (fun x hx => hColor x (around x hx))
-          (fun x hx => hfg x (around x hx))
-      · exact hRest.imp (fun _ _ h w hw => h w (narrow w hw))
-
 /-- The uncolored vertices at distance at most two, excluding the center. -/
 noncomputable def uncoloredNear (c : V → Option P) (v : V) : Finset V :=
   open Classical in
@@ -291,28 +207,6 @@ theorem uncoloredNear_card_eq (c : V → Option P) (v : V) :
       · exact edist_le_two_of_adj G hAdj
       · exact edist_le_two_of_common_neighbor G hv.symm hw
   rw [← hSet, Set.ncard_coe_finset]
-
-/-- Each bad sparsification event after `t` rounds reads only trials within
-distance `2t + 2` of the center whose uncolored vertices are counted. -/
-theorem run_uncoloredNear_local (seed : V → Option P) (trials₁ trials₂ : List (V → P))
-    (critical batch : ℕ) (v : V)
-    (hTrials : List.Forall₂
-      (fun f g => ∀ w, G.edist v w ≤ (↑(2 * trials₁.length) : ℕ∞) + 2 → f w = g w)
-      trials₁ trials₂) :
-    uncoloredNear G (run G label seed seed trials₁ critical batch) v =
-      uncoloredNear G (run G label seed seed trials₂ critical batch) v := by
-  ext w
-  simp only [uncoloredNear, Finset.mem_filter, Finset.mem_univ, true_and]
-  by_cases hNear : G.edist v w ≤ 2
-  · have hRun : run G label seed seed trials₁ critical batch w =
-        run G label seed seed trials₂ critical batch w := by
-      apply run_local G label seed seed seed seed trials₁ trials₂ critical batch w
-        (fun _ _ => rfl) (fun _ _ => rfl)
-      refine hTrials.imp (fun _ _ h x hx => h x ?_)
-      exact (G.edist_triangle (u := v) (v := w) (w := x)).trans
-        ((add_le_add hNear hx).trans_eq (add_comm _ _))
-    rw [hRun]
-  · simp [hNear]
 
 /-- Vertices at extended graph distance at most a finite radius. -/
 noncomputable def closedBall (r : ℕ) (v : V) : Finset V :=
@@ -371,91 +265,6 @@ end MolloyReed.Sparsification
 namespace MolloyReed
 
 open Finset
-
-/-- Each distinct color appearing twice under `c` pays for one permanently
-unused color in the palette, provided the neighborhood size is at most the
-palette size. The argument holds for every extension `p` of `c`. -/
-theorem persistent_reserve_of_repeated_colors {V P : Type*}
-    [DecidableEq V] [DecidableEq P] [Fintype P]
-    (neighbors : Finset V) (c p : V → Option P) (repeated : Finset P)
-    (extension : ∀ v a, c v = some a → p v = some a)
-    (size : neighbors.card ≤ Fintype.card P)
-    (witnesses : ∀ a ∈ repeated, ∃ v ∈ neighbors, ∃ w ∈ neighbors,
-      v ≠ w ∧ c v = some a ∧ c w = some a) :
-    repeated.card ≤ {a : P | ∀ v ∈ neighbors, p v ≠ some a}.ncard := by
-  classical
-  have hPair (a : {a // a ∈ repeated}) : ∃ v w : V,
-      v ∈ neighbors ∧ w ∈ neighbors ∧ v ≠ w ∧
-        c v = some a.val ∧ c w = some a.val := by
-    obtain ⟨v, hv, w, hw, hne, hvc, hwc⟩ := witnesses a.val a.property
-    exact ⟨v, w, hv, hw, hne, hvc, hwc⟩
-  choose first second h using hPair
-  let omitted := repeated.attach.image first
-  have hInj : Function.Injective first := by
-    intro a b hab
-    apply Subtype.ext
-    exact Option.some.inj ((h a).2.2.2.1.symm.trans
-      ((congrArg c hab).trans (h b).2.2.2.1))
-  have hCard : omitted.card = repeated.card := by
-    rw [show omitted = repeated.attach.image first from rfl,
-      Finset.card_image_of_injective _ hInj, Finset.card_attach]
-  have hOmitted : omitted ⊆ neighbors := by
-    intro v hv
-    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hv
-    exact (h a).1
-  have hSecond (a : {a // a ∈ repeated}) : second a ∉ omitted := by
-    intro hmem
-    obtain ⟨b, _, hb⟩ := Finset.mem_image.mp hmem
-    have hab : a = b := Subtype.ext <| Option.some.inj <|
-      (h a).2.2.2.2.symm.trans ((congrArg c hb.symm).trans (h b).2.2.2.1)
-    exact (h a).2.2.1 (hab ▸ hb)
-  let used := (Finset.univ : Finset P).filter fun a => ∃ v ∈ neighbors, p v = some a
-  let someEmbedding : P ↪ Option P := ⟨some, fun _ _ h => Option.some.inj h⟩
-  have hUsed : used.map someEmbedding ⊆ (neighbors \ omitted).image p := by
-    intro z hz
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hz
-    obtain ⟨v, hv, hpv⟩ := (Finset.mem_filter.mp ha).2
-    by_cases homit : v ∈ omitted
-    · obtain ⟨b, _, hb⟩ := Finset.mem_image.mp homit
-      have hpFirst : p (first b) = some b.val := extension _ _ (h b).2.2.2.1
-      have hab : b.val = a := Option.some.inj (hpFirst.symm.trans ((congrArg p hb).trans hpv))
-      exact Finset.mem_image.mpr ⟨second b,
-        Finset.mem_sdiff.mpr ⟨(h b).2.1, hSecond b⟩,
-        (extension _ _ (h b).2.2.2.2).trans (congrArg some hab)⟩
-    · exact Finset.mem_image.mpr ⟨v, Finset.mem_sdiff.mpr ⟨hv, homit⟩, hpv⟩
-  have hCount : used.card ≤ (neighbors \ omitted).card := by
-    simpa using (Finset.card_le_card hUsed).trans Finset.card_image_le
-  have hSubtract : (neighbors \ omitted).card + repeated.card = neighbors.card := by
-    rw [← hCard, Finset.card_sdiff_add_card_eq_card hOmitted]
-  have hAvail : (↑(usedᶜ) : Set P) = {a : P | ∀ v ∈ neighbors, p v ≠ some a} := by
-    ext a
-    simp [used]
-  rw [← hAvail, Set.ncard_coe_finset, Finset.card_compl]
-  omega
-
-/-- The repeated colors of Phase 3 imply the persistent reserve used by the
-first Molloy–Reed reduction hypothesis. -/
-theorem graph_reserve_from_repeated_colors {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) (regular : G.IsRegularOfDegree d)
-    (c : V → Option (Fin (d + 1)))
-    (repeats : ∀ v, c v = none → ∃ repeated : Finset (Fin (d + 1)),
-      d / 1024 ≤ repeated.card ∧
-      ∀ a ∈ repeated, ∃ w ∈ G.neighborFinset v, ∃ x ∈ G.neighborFinset v,
-        w ≠ x ∧ c w = some a ∧ c x = some a) :
-    ∀ p : V → Option (Fin (d + 1)), (∀ v a, c v = some a → p v = some a) →
-      ∀ v, p v = none → d / 1024 ≤ {a | ∀ w, G.Adj v w → p w ≠ some a}.ncard := by
-  intro p hExtension v hp
-  have hc : c v = none := by
-    cases h : c v with
-    | none => rfl
-    | some a => have := hExtension v a h; simp [hp] at this
-  obtain ⟨repeated, count, witnesses⟩ := repeats v hc
-  have degreeBound : (G.neighborFinset v).card ≤ Fintype.card (Fin (d + 1)) := by
-    rw [G.card_neighborFinset_eq_degree, regular.degree_eq, Fintype.card_fin]
-    exact Nat.le_succ d
-  exact count.trans (by
-    simpa only [G.mem_neighborFinset] using
-      persistent_reserve_of_repeated_colors (G.neighborFinset v) c p repeated hExtension degreeBound witnesses)
 
 /-- The square-root bound of the sparsification phase is eventually less
 than half the reserve of color choices. -/
@@ -583,31 +392,6 @@ open MeasureTheory ProbabilityTheory SimpleGraph
 variable {V P : Type*} [Fintype V] [Fintype P] [DecidableEq P]
 variable (G : SimpleGraph V) [DecidableRel G.Adj] (label : V → V → P)
 
-/-- The trials are indexed by vertex and round in the sample space, and
-passed to the coloring procedure in round order. -/
-def badSparsification (seed : V → Option P) (t critical batch limit : ℕ) (v : V) :
-    Set (V → Fin t → P) :=
-  {x | limit < (uncoloredNear G
-    (run G label seed seed (List.ofFn fun i w => x w i) critical batch) v).card}
-
-omit [Fintype P] in
-theorem badSparsification_dependsOn (seed : V → Option P) (t critical batch limit : ℕ) (v : V) :
-    DependsOn (fun x => x ∈ badSparsification G label seed t critical batch limit v)
-      (closedBall G (2 * t + 2) v : Set V) := by
-  intro x y hxy
-  have hLists : List.Forall₂ (fun f g : V → P => ∀ w,
-      G.edist v w ≤ (↑(2 * t) : ℕ∞) + 2 → f w = g w)
-      (List.ofFn fun i w => x w i) (List.ofFn fun i w => y w i) := by
-    apply List.forall₂_iff_get.mpr
-    refine ⟨by simp, ?_⟩
-    intro i hi₁ hi₂ w hw
-    simp only [List.get_eq_getElem, List.getElem_ofFn]
-    have hEq := hxy w ((mem_closedBall G).mpr (by simpa only [Nat.cast_add, Nat.cast_ofNat] using hw))
-    exact congrFun hEq ⟨i, by simpa using hi₁⟩
-  have hNear := run_uncoloredNear_local G label seed (List.ofFn fun i w => x w i)
-    (List.ofFn fun i w => y w i) critical batch v (by simpa only [List.length_ofFn] using hLists)
-  simp only [badSparsification, Set.mem_ofPred_eq, hNear]
-
 /-- Events supported on disjoint sets of independent coordinates are independent. -/
 theorem indepSet_of_dependsOn {α Ω : Type*} [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] [Finite α]
@@ -636,115 +420,10 @@ theorem indepSet_of_dependsOn {α Ω : Type*} [MeasurableSpace Ω]
     rfl
   rwa [← haSet, ← hbSet] at h
 
-/-- Each bad event is independent of avoiding any collection whose centers
-are farther than twice the trial radius. -/
-theorem badSparsification_indep_avoidance {Ω : Type*} [MeasurableSpace Ω]
-    [MeasurableSpace P] [MeasurableSingletonClass P] {μ : Measure Ω}
-    (seed : V → Option P) (t critical batch limit : ℕ)
-    (X : V → Ω → Fin t → P) (hX : iIndepFun X μ) (hMeas : ∀ v, Measurable (X v))
-    (v : V) (centers : Finset V)
-    (hFar : ∀ w ∈ centers, (↑((2 * t + 2) + (2 * t + 2)) : ℕ∞) < G.edist v w) :
-    IndepSet
-      {ω | (fun w => X w ω) ∈ badSparsification G label seed t critical batch limit v}
-      {ω | ∀ w ∈ centers, (fun u => X u ω) ∉ badSparsification G label seed t critical batch limit w}
-      μ := by
-  classical
-  let ball := closedBall G (2 * t + 2)
-  let outside := centers.biUnion ball
-  have hDisjoint : Disjoint (ball v) outside := by
-    refine Finset.disjoint_left.mpr fun u hu hu' => ?_
-    obtain ⟨w, hw, hu''⟩ := Finset.mem_biUnion.mp hu'
-    exact Finset.disjoint_left.mp (closedBall_disjoint G (hFar w hw)) hu hu''
-  let avoidance : Set (V → Fin t → P) :=
-    {x | ∀ w ∈ centers, x ∉ badSparsification G label seed t critical batch limit w}
-  have hAvoidance : DependsOn (fun x => x ∈ avoidance) (outside : Set V) := by
-    intro x y hxy
-    apply propext
-    have hLocal w (hw : w ∈ centers) :=
-      badSparsification_dependsOn G label seed t critical batch limit w
-        (x := x) (y := y) (fun u hu => hxy u (Finset.mem_biUnion.mpr ⟨w, hw, hu⟩))
-    exact ⟨fun h w hw => (congrArg Not (hLocal w hw)) ▸ h w hw,
-      fun h w hw => (congrArg Not (hLocal w hw)).symm ▸ h w hw⟩
-  exact indepSet_of_dependsOn X hX hMeas (ball v) outside hDisjoint
-    (badSparsification G label seed t critical batch limit v) avoidance
-    (badSparsification_dependsOn G label seed t critical batch limit v) hAvoidance
-
-/-- Small per-vertex failure probabilities yield one sequence of trials that
-meets the survivor bound at every vertex. -/
-theorem exists_sparse_trials_of_bad_prob {Ω : Type*} [MeasurableSpace Ω]
-    [MeasurableSpace P] [MeasurableSingletonClass P] {μ : Measure Ω}
-    (seed : V → Option P) (t critical batch limit d : ℕ)
-    (maxDegree : ∀ v, G.degree v ≤ d)
-    (X : V → Ω → Fin t → P) (hX : iIndepFun X μ) (hMeas : ∀ v, Measurable (X v))
-    (x : ℝ) (hx : 0 < x) (hx₁ : x < 1)
-    (hSmall : ∀ v,
-      μ.real {ω | (fun w => X w ω) ∈ badSparsification G label seed t critical batch limit v} ≤
-        x * (1 - x) ^ ((d + 1) ^ ((2 * t + 2) + (2 * t + 2)))) :
-    ∃ trials : List (V → P), trials.length = t ∧
-      ∀ v, (uncoloredNear G (run G label seed seed trials critical batch) v).card ≤ limit := by
-  let := hX.isProbabilityMeasure
-  let A (v : V) := {ω | (fun w => X w ω) ∈ badSparsification G label seed t critical batch limit v}
-  let r := (2 * t + 2) + (2 * t + 2)
-  have hEvent (v : V) : MeasurableSet (A v) :=
-    (Set.to_countable (badSparsification G label seed t critical batch limit v)).measurableSet.preimage
-      (measurable_pi_lambda (fun ω w => X w ω) hMeas)
-  have hIndep (v : V) (s : Finset V) (_ : v ∉ s) (hSep : Disjoint s (closedBall G r v)) :
-      IndepSet (A v) (avoidEvents A s) μ := by
-    apply badSparsification_indep_avoidance G label seed t critical batch limit X hX hMeas v s
-    intro w hw
-    exact lt_of_not_ge fun hNear => Finset.disjoint_left.mp hSep hw ((mem_closedBall G).mpr hNear)
-  obtain ⟨ω, hGood⟩ := exists_avoid_of_local_lemma A (closedBall G r)
-    hEvent ((d + 1) ^ r) (closedBall_card_le G d maxDegree r) x hx hx₁ hSmall hIndep
-  exact ⟨List.ofFn (fun i w => X w ω i), List.length_ofFn, fun v => Nat.le_of_not_gt (hGood v)⟩
-
 /-- Independent uniform choices at every vertex and in every round. -/
 noncomputable def uniformTrials (V P : Type*) [Fintype V] [Fintype P] [Nonempty P]
     [MeasurableSpace P] (t : ℕ) : Measure (V → Fin t → P) :=
   Measure.pi (fun _ : V => Measure.pi fun _ : Fin t => (PMF.uniformOfFintype P).toMeasure)
-
-/-- A probability bound in terms of the degree and the number of rounds
-suffices for the uniform trial process. -/
-theorem exists_sparse_trials_of_uniform_bound [Nonempty P]
-    [MeasurableSpace P] [MeasurableSingletonClass P]
-    (seed : V → Option P) (t critical batch limit d : ℕ)
-    (maxDegree : ∀ v, G.degree v ≤ d)
-    (hSmall : ∀ v, (uniformTrials V P t).real (badSparsification G label seed t critical batch limit v) ≤
-      1 / (4 * (((d + 1 : ℕ) : ℝ) ^ ((2 * t + 2) + (2 * t + 2)) + 1))) :
-    ∃ trials : List (V → P), trials.length = t ∧
-      ∀ v, (uncoloredNear G (run G label seed seed trials critical batch) v).card ≤ limit := by
-  let D := (d + 1) ^ ((2 * t + 2) + (2 * t + 2))
-  let x : ℝ := 1 / (2 * ((D : ℝ) + 1))
-  have hDen : 0 < 2 * ((D : ℝ) + 1) := by positivity
-  have hx : 0 < x := one_div_pos.mpr hDen
-  have hx₁ : x < 1 := by
-    apply (div_lt_iff₀ hDen).mpr
-    have hD : 0 ≤ (D : ℝ) := Nat.cast_nonneg _
-    linarith
-  have hDx : (D : ℝ) * x ≤ 1 / 2 := by
-    rw [show (D : ℝ) * x = D / (2 * ((D : ℝ) + 1)) by
-      dsimp only [x]
-      rw [mul_one_div]]
-    apply (div_le_iff₀ hDen).mpr
-    linarith
-  have hBernoulli : 1 + (D : ℝ) * (-x) ≤ (1 + (-x)) ^ D :=
-    one_add_mul_le_pow (by linarith) D
-  have hPow : 1 / 2 ≤ (1 - x) ^ D := by
-    rw [sub_eq_add_neg]
-    linarith
-  have hCoeff : 1 / (4 * ((D : ℝ) + 1)) = x * (1 / 2) := by
-    dsimp [x]
-    have hD₁ : (D : ℝ) + 1 ≠ 0 := by positivity
-    field_simp
-    ring
-  have hBound : 1 / (4 * ((D : ℝ) + 1)) ≤ x * (1 - x) ^ D :=
-    hCoeff.le.trans (mul_le_mul_of_nonneg_left hPow hx.le)
-  have hInd : iIndepFun (fun (v : V) (ω : V → Fin t → P) => ω v) (uniformTrials V P t) := by
-    exact iIndepFun_pi (X := fun _ => id) (fun _ => aemeasurable_id)
-  apply exists_sparse_trials_of_bad_prob G label (μ := uniformTrials V P t)
-    seed t critical batch limit d maxDegree
-    (fun v ω => ω v) hInd (fun v => measurable_pi_apply v) x hx hx₁
-  intro v
-  exact (hSmall v).trans (by simpa only [D, Nat.cast_pow] using hBound)
 
 end MolloyReed.Sparsification
 
@@ -815,32 +494,6 @@ theorem measureReal_prescribedTrials_biUnion_le {t : ℕ} {W : Type*} (witnesses
   simp
 
 variable [DecidableEq P] (G : SimpleGraph V) [DecidableRel G.Adj] (label : V → V → P)
-
-/-- If a center receives at least `k` trial hits in one round, some
-`k` neighbors must have chosen their respective edge colors. -/
-theorem measureReal_trialHits_ge_le {t : ℕ} (i : Fin t) (c : V → Option P) (u : V) (k : ℕ) :
-    (uniformTrials V P t).real {x | k ≤ (trialHits G label c (fun v => x v i) u).card} ≤
-      ((G.degree u).choose k : ℝ) * (1 / (Fintype.card P : ℝ)) ^ k := by
-  classical
-  let witnesses := (G.neighborFinset u).powersetCard k
-  let emb : V ↪ V × Fin t := ⟨fun v => (v, i), fun _ _ h => congrArg Prod.fst h⟩
-  let support (s : Finset V) := s.map emb
-  let value (_ : Finset V) (j : V × Fin t) := label u j.1
-  have hSub : {x | k ≤ (trialHits G label c (fun v => x v i) u).card} ⊆
-      ⋃ s ∈ witnesses, prescribedTrials (support s) (value s) := by
-    intro x hx
-    obtain ⟨s, hSubset, hCard⟩ := Finset.exists_subset_card_eq hx
-    have hWitness : s ∈ witnesses := Finset.mem_powersetCard.mpr
-      ⟨hSubset.trans (Finset.filter_subset _ _), hCard⟩
-    refine Set.mem_iUnion.mpr ⟨s, Set.mem_iUnion.mpr ⟨hWitness, ?_⟩⟩
-    intro j hj
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hj
-    exact (Finset.mem_filter.mp (hSubset hv)).2.2
-  refine (measureReal_mono hSub (measure_ne_top _ _)).trans ?_
-  simpa only [witnesses, Finset.card_powersetCard, G.card_neighborFinset_eq_degree] using
-    measureReal_prescribedTrials_biUnion_le witnesses support value k (fun s hs => by
-      rw [show support s = s.map emb from rfl, Finset.card_map]
-      exact (Finset.mem_powersetCard.mp hs).2)
 
 /-- Overloads require disjoint witnesses among the unfixed coordinates.
 This bounds the intersection with the event specifying the fixed trials.
@@ -2144,99 +1797,6 @@ variable [DecidableEq P] [MeasurableSpace P] [MeasurableSingletonClass P]
 def exposedColors (past : Finset V) (known : V → P) : Set (V → P) :=
   {x | ∀ w ∈ past, x w = known w}
 
-omit [LinearOrder V] [DecidableEq P] in
-/-- The probability of a fresh trial landing in a fixed palette after an
-exact prefix has been exposed. -/
-theorem measureReal_exposed_inter_trial_mem (past : Finset V) (known : V → P)
-    (v : V) (unseen : v ∉ past) (choices : Finset P) :
-    (Occupancy.uniformRows V P).real (exposedColors past known ∩ {x | x v ∈ choices}) =
-      (Occupancy.uniformRows V P).real (exposedColors past known) *
-        ((choices.card : ℝ) / Fintype.card P) := by
-  let m := Occupancy.uniformRows V P
-  let law := (PMF.uniformOfFintype P).toMeasure
-  let X (i : V) (x : V → P) := x i
-  let A := exposedColors past known
-  let B : Set (V → P) := {x | x v ∈ choices}
-  have hX : iIndepFun X m := iIndepFun_pi (X := fun _ => id) fun _ => aemeasurable_id
-  have hA : DependsOn (fun x => x ∈ A) (past : Set V) := by
-    intro x y hxy
-    apply propext
-    exact ⟨fun h w hw => (hxy w hw).symm.trans (h w hw),
-      fun h w hw => (hxy w hw).trans (h w hw)⟩
-  have hB : DependsOn (fun x => x ∈ B) (({v} : Finset V) : Set V) := by
-    intro x y hxy
-    change (x v ∈ choices) = (y v ∈ choices)
-    rw [hxy v (by simp)]
-  have hInd : IndepSet A B m :=
-    indepSet_of_dependsOn X hX (fun i => measurable_pi_apply i)
-      past {v} (Finset.disjoint_singleton_right.mpr unseen) A B hA hB
-  have hBMeasure : m.real B = (choices.card : ℝ) / Fintype.card P := by
-    have hMap : m.map (fun x => x v) = law :=
-      (measurePreserving_eval (fun _ : V => law) v).map_eq
-    have hBSet : B = (fun (x : V → P) => x v) ⁻¹' (choices : Set P) := rfl
-    rw [hBSet, Measure.real, ← Measure.map_apply (measurable_pi_apply v)
-      (Set.to_countable (choices : Set P)).measurableSet, hMap]
-    have hApply := PMF.toMeasure_uniformOfFintype_apply (s := (choices : Set P))
-      (Set.to_countable (choices : Set P)).measurableSet
-    change (law (choices : Set P)).toReal = _
-    rw [hApply, ENNReal.toReal_div]
-    simp
-  have hMul : m.real (A ∩ B) = m.real A * m.real B := by
-    simp only [Measure.real, hInd.measure_inter_eq_mul, ENNReal.toReal_mul]
-  rw [hBMeasure] at hMul
-  exact hMul
-
-omit [LinearOrder V] [DecidableEq P] in
-private theorem measureReal_exposed_inter_local_choices (past : Finset V) (known : V → P)
-    (v : V) (unseen : v ∉ past) (choices : (V → P) → Finset P)
-    (locality : ∀ x y, (∀ w ∈ past, x w = y w) → choices x = choices y) :
-    (Occupancy.uniformRows V P).real (exposedColors past known ∩ {x | x v ∈ choices x}) =
-      (Occupancy.uniformRows V P).real (exposedColors past known) *
-        (((choices known).card : ℝ) / Fintype.card P) := by
-  have hEvent : exposedColors past known ∩ {x | x v ∈ choices x} =
-      exposedColors past known ∩ {x | x v ∈ choices known} := by
-    ext x
-    change (x ∈ exposedColors past known ∧ x v ∈ choices x) ↔
-      (x ∈ exposedColors past known ∧ x v ∈ choices known)
-    constructor <;> rintro ⟨hPast, hv⟩ <;> refine ⟨hPast, ?_⟩
-    · rwa [← locality x known hPast]
-    · rwa [locality x known hPast]
-  rw [hEvent]
-  exact measureReal_exposed_inter_trial_mem past known v unseen _
-
-/-- The next trial has the fresh-palette probability after fixing the
-initially exposed colors and all earlier vertices in its group. -/
-theorem measureReal_exposed_inter_fresh (G : SimpleGraph V) [DecidableRel G.Adj] (label : V → V → P)
-    (seed c : V → Option P) (fixed group : Finset V) (known : V → P)
-    (critical knownBudget : ℕ) (v : V) (unseen : v ∉ fixed) :
-    (Occupancy.uniformRows V P).real
-      (exposedColors (fixed ∪ earlierVertices group v) known ∩
-        {x | x v ∈ freshChoices G label seed c fixed group x critical knownBudget v}) =
-      (Occupancy.uniformRows V P).real (exposedColors (fixed ∪ earlierVertices group v) known) *
-        (((freshChoices G label seed c fixed group known critical knownBudget v).card : ℝ) /
-          Fintype.card P) := by
-  let past := fixed ∪ earlierVertices group v
-  have hNot : v ∉ past := by simp [past, earlierVertices, unseen]
-  exact measureReal_exposed_inter_local_choices past known v hNot
-    (fun x => freshChoices G label seed c fixed group x critical knownBudget v)
-    (fun x y => freshChoices_congr G label seed c fixed group x y critical knownBudget v)
-
-/-- Fixing the same prefix gives the exact probability of drawing from
-the repetition palette. -/
-theorem measureReal_exposed_inter_repeated (G : SimpleGraph V) [DecidableRel G.Adj] (label : V → V → P)
-    (fixed group : Finset V) (known : V → P) (v : V) (unseen : v ∉ fixed) :
-    (Occupancy.uniformRows V P).real
-      (exposedColors (fixed ∪ earlierVertices group v) known ∩
-        {x | x v ∈ repeatedChoices G label group x v}) =
-      (Occupancy.uniformRows V P).real (exposedColors (fixed ∪ earlierVertices group v) known) *
-        (((repeatedChoices G label group known v).card : ℝ) / Fintype.card P) := by
-  let past := fixed ∪ earlierVertices group v
-  have hNot : v ∉ past := by simp [past, earlierVertices, unseen]
-  exact measureReal_exposed_inter_local_choices past known v hNot
-    (fun x => repeatedChoices G label group x v)
-    (fun x y h => repeatedChoices_congr G label group x y v
-      (fun w hw => h w (Finset.mem_union_right _ hw)))
-
 end Exposure
 
 open MeasureTheory in
@@ -3000,32 +2560,6 @@ theorem freezeRun_incomingRejects_card_le (seed : V → Option P) (trials : List
         ⟨adj, hSeed.trans (hExt.symm.trans hColor)⟩)
   exact (Finset.card_le_card hSub).trans ((Finset.card_union_le _ _).trans
     (Nat.add_le_add_left hNew _))
-
-/-- A frozen uncolored vertex can never acquire a color, because its set
-of saturated neighbors only grows. -/
-theorem freezeRun_none_of_frozen (seed c : V → Option P) (trials : List (V → P))
-    (critical batch cap : ℕ) (v : V) (uncolored : c v = none)
-    (frozen : cap < (saturatedNeighbors G label seed c critical v).card) :
-    freezeRun G label seed c trials critical batch cap v = none := by
-  induction trials generalizing c with
-  | nil => exact uncolored
-  | cons trial trials ih =>
-    apply ih
-    · simpa [freezeRound, frozen] using uncolored
-    · exact frozen.trans_le (Finset.card_le_card (saturatedNeighbors_mono G label seed c _
-        (freezeRound_extends G label seed c trial critical batch cap) critical v))
-
-/-- Any vertex that gets a color later was below the frozen threshold at
-every prefix where it was still uncolored. -/
-theorem safe_of_later_color (seed c : V → Option P) (before after : List (V → P))
-    (critical batch cap : ℕ) (v : V) (a : P)
-    (uncolored : freezeRun G label seed c before critical batch cap v = none)
-    (colored : freezeRun G label seed c (before ++ after) critical batch cap v = some a) :
-    (saturatedNeighbors G label seed (freezeRun G label seed c before critical batch cap) critical v).card ≤ cap := by
-  apply le_of_not_gt
-  intro frozen
-  rw [freezeRun_append, freezeRun_none_of_frozen G label _ _ _ _ _ _ _ uncolored frozen] at colored
-  cases colored
 
 /-- Every new color has a witness at the round in which it was retained. -/
 theorem exists_round_of_new_color (seed c : V → Option P) (trials : List (V → P))
@@ -4458,55 +3992,6 @@ theorem incomingRejects_edge_card [Fintype V] (e : G.edgeSet → Fin (d + 1))
     ext v
     by_cases h : G.Adj u v <;> simp [incomingRejects, edgeLabel, G.mem_neighborFinset, h]
   rw [← hSet, Set.ncard_coe_finset]
-
-/-- The remaining existence claim for a sequence of trials. It uses the
-reserve of available colors and asks for a square-root bound on survivors. -/
-def HasSparseTrials (D critical batch : ℕ) : Prop :=
-  ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (d : ℕ), D ≤ d → G.IsRegularOfDegree d → ∀ e : G.edgeSet → Fin (d + 1),
-    (∀ a b : G.edgeSet, a ≠ b → (∃ v, v ∈ (a : Sym2 V) ∧ v ∈ (b : Sym2 V)) → e a ≠ e b) →
-    ∀ c : V → Option (Fin (d + 1)), Proper G c →
-      (∀ p : V → Option (Fin (d + 1)), Extends c p →
-        ∀ v, p v = none → d / 1024 ≤ {a | ∀ w, G.Adj v w → p w ≠ some a}.ncard) →
-      ∃ trials : List (V → Fin (d + 1)), ∀ v,
-        (uncoloredNear G (run G (edgeLabel G e) c c trials critical batch) v).card ≤ d.sqrt
-
-theorem phase4_of_sparse_trials (D critical batch : ℕ) (hSparse : HasSparseTrials D critical batch) :
-    OMA.R_TotalColoringConjecture_total_coloring_conjecture_variants_molloy_reed_R2_H2_R1.H2 := by
-  refine ⟨max D (2049 ^ 2), critical + batch, ?_⟩
-  intro V _ _ G _ d hDegree hRegular e hEdge c hProper hReserve
-  obtain ⟨trials, hTrials⟩ :=
-    hSparse G d ((le_max_left _ _).trans hDegree) hRegular e hEdge c hProper hReserve
-  let label := edgeLabel G e
-  let p := run G label c c trials critical batch
-  refine ⟨p, run_extends G label c c trials critical batch,
-    run_proper G label c c trials critical batch hProper, ?_, ?_⟩
-  · intro u
-    rw [← incomingRejects_edge_card G e p u, ← incomingRejects_edge_card G e c u]
-    exact run_incomingRejects_card_le G label c trials critical batch u
-  · intro v _
-    rw [← uncoloredNear_card_eq G p v]
-    exact sparse_neighborhood_below_reserve ((le_max_right _ _).trans hDegree) (hTrials v)
-
-/-- A per-vertex probability bound for the uniform process suffices for the
-exact Phase 4 statement in the reduction. -/
-theorem phase4_of_uniform_bound (D critical batch : ℕ)
-    (hProb : ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-      (d : ℕ), D ≤ d → G.IsRegularOfDegree d → ∀ e : G.edgeSet → Fin (d + 1),
-      (∀ a b : G.edgeSet, a ≠ b → (∃ v, v ∈ (a : Sym2 V) ∧ v ∈ (b : Sym2 V)) → e a ≠ e b) →
-      ∀ c : V → Option (Fin (d + 1)), Proper G c →
-        (∀ p : V → Option (Fin (d + 1)), Extends c p →
-          ∀ v, p v = none → d / 1024 ≤ {a | ∀ w, G.Adj v w → p w ≠ some a}.ncard) →
-        ∃ t : ℕ, ∀ v, (uniformTrials V (Fin (d + 1)) t).real
-          (badSparsification G (edgeLabel G e) c t critical batch d.sqrt v) ≤
-          1 / (4 * (((d + 1 : ℕ) : ℝ) ^ ((2 * t + 2) + (2 * t + 2)) + 1))) :
-    OMA.R_TotalColoringConjecture_total_coloring_conjecture_variants_molloy_reed_R2_H2_R1.H2 := by
-  apply phase4_of_sparse_trials D critical batch
-  intro V _ _ G _ d hDegree hRegular e hEdge c hProper hReserve
-  obtain ⟨t, hSmall⟩ := hProb G d hDegree hRegular e hEdge c hProper hReserve
-  obtain ⟨trials, _, hSparse⟩ := exists_sparse_trials_of_uniform_bound G (edgeLabel G e)
-    c t critical batch d.sqrt d (fun v => (hRegular.degree_eq v).le) hSmall
-  exact ⟨trials, hSparse⟩
 
 end MolloyReed.Sparsification
 
