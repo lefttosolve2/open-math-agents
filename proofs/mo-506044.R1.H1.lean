@@ -1,6 +1,7 @@
 import OMAReductions.R_mo_506044_R1
 
-namespace MO506044Boundary
+-- Source: lefttosolve2/open-math-agents PR #193920, by @dogaozden.
+-- Brendan McKay's pair-weight problem, statement by @SantaDemolisher. The boundary construction and its pair-count identity are from @dogaozden in PR #193920 (proofs/mo-506044.R1.H1.lean). LocalSymmetry combined the cast and subtraction argument, simplified the indicator sum, and proved the prescribed step directly. OpenAI Codex gpt-6.2-astra.
 open Finset OMA.S_mo_506044
 
 private theorem chooseReal (n : ℕ) : (n.choose 2 : ℝ) = (n : ℝ) * ((n : ℝ) - 1) / 2 := by
@@ -45,7 +46,7 @@ private theorem pairSum {v : ℕ} (W A : Finset (Fin v)) (α β : ℝ) :
       simp only [sum_const, nsmul_eq_mul, card_powersetCard]
       ring
 
-private theorem boundary : OMA.R_mo_506044_R1.H1 := by
+theorem OMA.solution : OMA.R_mo_506044_R1.H1 := by
   classical
   intro v k hk hv hb
   obtain ⟨A, -, hA⟩ := Finset.exists_subset_card_eq (s := (univ : Finset (Fin v))) (n := k)
@@ -54,7 +55,7 @@ private theorem boundary : OMA.R_mo_506044_R1.H1 := by
   let β : ℝ := ((k : ℝ) - 2) * ((k : ℝ) - 1) / 2
   let C : ℝ := (k.choose 2 : ℝ)
   have hC : 0 < C := by
-    change (0 : ℝ) < (k.choose 2 : ℝ)
+    dsimp only [C]
     exact_mod_cast Nat.choose_pos hk
   have sumAt (W : Finset (Fin v)) (hW : W.card = k) :
       (∑ e ∈ W.powersetCard 2, twoClass A α β e) = if W = A then C else 0 := by
@@ -73,30 +74,21 @@ private theorem boundary : OMA.R_mo_506044_R1.H1 := by
       · rintro rfl
         simp [j]
     rw [pairSum, hW]
-    have hh : ((W ∩ A).card : ℝ) + (j : ℝ) = (k : ℝ) := by exact_mod_cast hjc
-    have hi : ((W ∩ A).card : ℝ) = (k : ℝ) - (j : ℝ) := by linarith
-    change α * (k.choose 2 : ℝ) + (1 - α) * ((W ∩ A).card.choose 2 : ℝ) +
-        (β - α) * (j.choose 2 : ℝ) = _
-    unfold C
-    simp only [chooseReal, hi, ← hz, α, β]
+    have hi : ((W ∩ A).card : ℝ) = (k : ℝ) - j := by
+      apply eq_sub_iff_add_eq.mpr
+      exact_mod_cast hjc
+    simp only [C, chooseReal, hi, ← hz, α, β, ← show j = (W \ A).card from rfl]
     interval_cases j <;> norm_num <;> ring
   have hmoment (p : ℕ) (hp : p ≠ 0) : moment k p (twoClass A α β) = C ^ p := by
     unfold moment
-    calc
-      _ = ∑ W ∈ (univ : Finset (Fin v)).powersetCard k, (if W = A then C ^ p else 0) := by
-        apply sum_congr rfl
-        intro W hW
-        rw [sumAt W (mem_powersetCard.mp hW).2]
-        split_ifs <;> simp [hp]
-      _ = _ := by simp [hA]
+    trans ∑ W ∈ (univ : Finset (Fin v)).powersetCard k, (if W = A then C ^ p else 0)
+    · apply sum_congr rfl
+      intro W hW
+      rw [sumAt W (mem_powersetCard.mp hW).2]
+      split_ifs <;> simp [hp]
+    · simp [hA]
   refine ⟨A, α, β, ?_, ?_⟩
   · rw [hmoment 2 (by decide)]
     positivity
   · rw [hmoment 4 (by decide), hmoment 2 (by decide)]
     ring
-
-end MO506044Boundary
-
-/-- An explicit two-class weight concentrates the pair-sum array on one k-set.
-This proves the boundary hypothesis of the reduction, not its interior claims. -/
-theorem OMA.solution : OMA.R_mo_506044_R1.H1 := MO506044Boundary.boundary
