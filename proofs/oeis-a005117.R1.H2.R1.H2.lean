@@ -1,5 +1,6 @@
--- Credit: @MBimrose
 import OMAReductions.R_oeis_a005117_R1_H2_R1
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # `oeis-a005117.R1.H2.R1.H2` — the finite Lucas step `15 ≤ n ≤ 30`, sorry-free
@@ -78,29 +79,12 @@ def isSqf (m : ℕ) : Prop := 0 < m ∧ Squarefree m
 instance decidablePredIsSqf : DecidablePred isSqf := fun m =>
   inferInstanceAs (Decidable (0 < m ∧ Squarefree m))
 
-theorem isSqf_iff {m : ℕ} : isSqf m ↔ 0 < m ∧ Squarefree m := Iff.rfl
-
-/-- The predicate defining `coeff` is definitionally `isSqf`. -/
-theorem coeff_eq_nth (k : ℕ) : coeff k = Nat.nth isSqf k := rfl
-
-/-- There are infinitely many positive squarefree numbers: each prime is one. -/
-theorem infinite_sqf : {m : ℕ | isSqf m}.Infinite :=
-  Nat.infinite_setOfPred_prime.mono fun _ hp => ⟨hp.pos, hp.squarefree⟩
-
 /-- **The counting criterion.**  If `v` is a positive squarefree number and exactly `k`
 squarefree numbers lie strictly below `v`, then `coeff k = v`. -/
 theorem coeff_of_count (k v : ℕ) (hv : isSqf v) (hc : Nat.count isSqf v = k) : coeff k = v := by
   have h := Nat.nth_count (p := isSqf) (n := v) hv
   rw [hc] at h
   exact h
-
-theorem coeff_strictMono : StrictMono coeff := Nat.nth_strictMono infinite_sqf
-
-theorem coeff_isSqf (k : ℕ) : isSqf (coeff k) := Nat.nth_mem_of_infinite infinite_sqf k
-
-theorem coeff_pos (k : ℕ) : 0 < coeff k := (coeff_isSqf k).1
-
-theorem coeff_squarefree (k : ℕ) : Squarefree (coeff k) := (coeff_isSqf k).2
 
 /-! ### The coefficients -/
 
@@ -254,149 +238,14 @@ squarefree numbers lie below it. -/
 theorem coeff_29 : coeff 29 = 46 :=
   coeff_of_count 29 46 (by decide +kernel) (by decide +kernel)
 
-/-- The 30-th squarefree number (0-indexed) is 47: 47 itself is squarefree, and 30
-squarefree numbers lie below it. -/
-theorem coeff_30 : coeff 30 = 47 :=
-  coeff_of_count 30 47 (by decide +kernel) (by decide +kernel)
-
-/-- The 31-th squarefree number (0-indexed) is 51: 51 itself is squarefree, and 31
-squarefree numbers lie below it. -/
-theorem coeff_31 : coeff 31 = 51 :=
-  coeff_of_count 31 51 (by decide +kernel) (by decide +kernel)
-
-/-- The 32-th squarefree number (0-indexed) is 53: 53 itself is squarefree, and 32
-squarefree numbers lie below it. -/
-theorem coeff_32 : coeff 32 = 53 :=
-  coeff_of_count 32 53 (by decide +kernel) (by decide +kernel)
-
-/-- The 33-th squarefree number (0-indexed) is 55: 55 itself is squarefree, and 33
-squarefree numbers lie below it. -/
-theorem coeff_33 : coeff 33 = 55 :=
-  coeff_of_count 33 55 (by decide +kernel) (by decide +kernel)
-
-/-- The 34-th squarefree number (0-indexed) is 57: 57 itself is squarefree, and 34
-squarefree numbers lie below it. -/
-theorem coeff_34 : coeff 34 = 57 :=
-  coeff_of_count 34 57 (by decide +kernel) (by decide +kernel)
-
-/-- The 35-th squarefree number (0-indexed) is 58: 58 itself is squarefree, and 35
-squarefree numbers lie below it. -/
-theorem coeff_35 : coeff 35 = 58 :=
-  coeff_of_count 35 58 (by decide +kernel) (by decide +kernel)
-
-/-- The 36-th squarefree number (0-indexed) is 59: 59 itself is squarefree, and 36
-squarefree numbers lie below it. -/
-theorem coeff_36 : coeff 36 = 59 :=
-  coeff_of_count 36 59 (by decide +kernel) (by decide +kernel)
-
-/-- The 37-th squarefree number (0-indexed) is 61: 61 itself is squarefree, and 37
-squarefree numbers lie below it. -/
-theorem coeff_37 : coeff 37 = 61 :=
-  coeff_of_count 37 61 (by decide +kernel) (by decide +kernel)
-
-/-- The 38-th squarefree number (0-indexed) is 62: 62 itself is squarefree, and 38
-squarefree numbers lie below it. -/
-theorem coeff_38 : coeff 38 = 62 :=
-  coeff_of_count 38 62 (by decide +kernel) (by decide +kernel)
-
-/-- The 39-th squarefree number (0-indexed) is 65: 65 itself is squarefree, and 39
-squarefree numbers lie below it. -/
-theorem coeff_39 : coeff 39 = 65 :=
-  coeff_of_count 39 65 (by decide +kernel) (by decide +kernel)
-
-/-- The 40-th squarefree number (0-indexed) is 66: 66 itself is squarefree, and 40
-squarefree numbers lie below it. -/
-theorem coeff_40 : coeff 40 = 66 :=
-  coeff_of_count 40 66 (by decide +kernel) (by decide +kernel)
-
 /-! ### The search window -/
-
-theorem coeff_le_sixty_five {n : ℕ} (h : n ≤ 39) : coeff n ≤ 65 := by
-  have hmono : coeff n ≤ coeff 39 := coeff_strictMono.monotone h
-  simpa only [coeff_39] using hmono
-
-/-- The last coefficient of a length-`n` polynomial is below the window `(n+3)*(n+4)` inside
-which the step searches for its base. -/
-theorem window (n : ℕ) (h1 : 15 ≤ n) (h2 : n ≤ 40) : coeff (n - 1) < (n + 3) * (n + 4) := by
-  have hle : coeff (n - 1) ≤ 65 := coeff_le_sixty_five (by omega)
-  have hsq : 65 < (n + 3) * (n + 4) := by nlinarith
-  omega
 
 /-! ### The polynomial, as it appears in `primeBases` -/
 
 /-- `∑ i < k, coeff i * b^i`, the hypothesis polynomial of `primeBases k`. -/
 noncomputable def pval (b k : ℕ) : ℕ := ∑ i ∈ Finset.range k, coeff i * b ^ i
 
-theorem pval_zero (b : ℕ) : pval b 0 = 0 := by simp [pval]
-
-theorem pval_succ (b k : ℕ) : pval b (k + 1) = pval b k + coeff k * b ^ k := by
-  simp only [pval, Finset.sum_range_succ]
-
-/-- Block decomposition: split the sum after `k` terms. -/
-theorem pval_split (b k m : ℕ) :
-    pval b (k + m) = pval b k + b ^ k * ∑ i ∈ Finset.range m, coeff (i + k) * b ^ i := by
-  rw [pval, pval, Finset.sum_range_add, Finset.mul_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [pow_add]
-  ring
-
 /-! ### Unfolded forms -/
-
-theorem pval_1 (b : ℕ) : pval b 1 = 1 := by
-  simp [pval, coeff_0]
-
-theorem pval_2 (b : ℕ) : pval b 2 = 1 + 2 * b := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1]
-  try ring
-
-theorem pval_3 (b : ℕ) : pval b 3 = 1 + 2 * b + 3 * b^2 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2]
-  try ring
-
-theorem pval_4 (b : ℕ) : pval b 4 = 1 + 2 * b + 3 * b^2 + 5 * b^3 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3]
-  try ring
-
-theorem pval_5 (b : ℕ) : pval b 5 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4]
-  try ring
-
-theorem pval_6 (b : ℕ) : pval b 6 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5]
-  try ring
-
-theorem pval_7 (b : ℕ) : pval b 7 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6]
-  try ring
-
-theorem pval_8 (b : ℕ) : pval b 8 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7]
-  try ring
-
-theorem pval_9 (b : ℕ) : pval b 9 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8]
-  try ring
-
-theorem pval_10 (b : ℕ) : pval b 10 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9]
-  try ring
-
-theorem pval_11 (b : ℕ) : pval b 11 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10]
-  try ring
-
-theorem pval_12 (b : ℕ) : pval b 12 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11]
-  try ring
-
-theorem pval_13 (b : ℕ) : pval b 13 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12]
-  try ring
-
-theorem pval_14 (b : ℕ) : pval b 14 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13]
-  try ring
 
 theorem pval_15 (b : ℕ) : pval b 15 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 := by
   simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14]
@@ -460,46 +309,6 @@ theorem pval_29 (b : ℕ) : pval b 29 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 
 
 theorem pval_30 (b : ℕ) : pval b 30 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 := by
   simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29]
-  try ring
-
-theorem pval_31 (b : ℕ) : pval b 31 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30]
-  try ring
-
-theorem pval_32 (b : ℕ) : pval b 32 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31]
-  try ring
-
-theorem pval_33 (b : ℕ) : pval b 33 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 + 53 * b^32 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31, coeff_32]
-  try ring
-
-theorem pval_34 (b : ℕ) : pval b 34 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 + 53 * b^32 + 55 * b^33 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31, coeff_32, coeff_33]
-  try ring
-
-theorem pval_35 (b : ℕ) : pval b 35 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 + 53 * b^32 + 55 * b^33 + 57 * b^34 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31, coeff_32, coeff_33, coeff_34]
-  try ring
-
-theorem pval_36 (b : ℕ) : pval b 36 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 + 53 * b^32 + 55 * b^33 + 57 * b^34 + 58 * b^35 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31, coeff_32, coeff_33, coeff_34, coeff_35]
-  try ring
-
-theorem pval_37 (b : ℕ) : pval b 37 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 + 53 * b^32 + 55 * b^33 + 57 * b^34 + 58 * b^35 + 59 * b^36 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31, coeff_32, coeff_33, coeff_34, coeff_35, coeff_36]
-  try ring
-
-theorem pval_38 (b : ℕ) : pval b 38 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 + 53 * b^32 + 55 * b^33 + 57 * b^34 + 58 * b^35 + 59 * b^36 + 61 * b^37 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31, coeff_32, coeff_33, coeff_34, coeff_35, coeff_36, coeff_37]
-  try ring
-
-theorem pval_39 (b : ℕ) : pval b 39 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 + 53 * b^32 + 55 * b^33 + 57 * b^34 + 58 * b^35 + 59 * b^36 + 61 * b^37 + 62 * b^38 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31, coeff_32, coeff_33, coeff_34, coeff_35, coeff_36, coeff_37, coeff_38]
-  try ring
-
-theorem pval_40 (b : ℕ) : pval b 40 = 1 + 2 * b + 3 * b^2 + 5 * b^3 + 6 * b^4 + 7 * b^5 + 10 * b^6 + 11 * b^7 + 13 * b^8 + 14 * b^9 + 15 * b^10 + 17 * b^11 + 19 * b^12 + 21 * b^13 + 22 * b^14 + 23 * b^15 + 26 * b^16 + 29 * b^17 + 30 * b^18 + 31 * b^19 + 33 * b^20 + 34 * b^21 + 35 * b^22 + 37 * b^23 + 38 * b^24 + 39 * b^25 + 41 * b^26 + 42 * b^27 + 43 * b^28 + 46 * b^29 + 47 * b^30 + 51 * b^31 + 53 * b^32 + 55 * b^33 + 57 * b^34 + 58 * b^35 + 59 * b^36 + 61 * b^37 + 62 * b^38 + 65 * b^39 := by
-  simp [pval, Finset.sum_range_succ, coeff_0, coeff_1, coeff_2, coeff_3, coeff_4, coeff_5, coeff_6, coeff_7, coeff_8, coeff_9, coeff_10, coeff_11, coeff_12, coeff_13, coeff_14, coeff_15, coeff_16, coeff_17, coeff_18, coeff_19, coeff_20, coeff_21, coeff_22, coeff_23, coeff_24, coeff_25, coeff_26, coeff_27, coeff_28, coeff_29, coeff_30, coeff_31, coeff_32, coeff_33, coeff_34, coeff_35, coeff_36, coeff_37, coeff_38, coeff_39]
   try ring
 
 end OMA.A005117CoeffLayerV2
@@ -815,7 +624,6 @@ theorem leaf_3677 : Nat.Prime 3677 := by norm_num
 
 theorem leaf_3889 : Nat.Prime 3889 := by norm_num
 
-set_option maxRecDepth 100000 in
 theorem pr_4211 : Nat.Prime 4211 :=
   lucas_prime 4211 6 [2, 5, 421]
     (by norm_num)
@@ -834,7 +642,6 @@ theorem pr_4211 : Nat.Prime 4211 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_4523 : Nat.Prime 4523 :=
   lucas_prime 4523 5 [2, 7, 17, 19]
     (by norm_num)
@@ -855,7 +662,6 @@ theorem pr_4523 : Nat.Prime 4523 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_4561 : Nat.Prime 4561 :=
   lucas_prime 4561 11 [2, 2, 2, 2, 3, 5, 19]
     (by norm_num)
@@ -882,7 +688,6 @@ theorem pr_4561 : Nat.Prime 4561 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_4679 : Nat.Prime 4679 :=
   lucas_prime 4679 11 [2, 2339]
     (by norm_num)
@@ -899,7 +704,6 @@ theorem pr_4679 : Nat.Prime 4679 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_4967 : Nat.Prime 4967 :=
   lucas_prime 4967 5 [2, 13, 191]
     (by norm_num)
@@ -918,7 +722,6 @@ theorem pr_4967 : Nat.Prime 4967 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_5011 : Nat.Prime 5011 :=
   lucas_prime 5011 2 [2, 3, 5, 167]
     (by norm_num)
@@ -939,7 +742,6 @@ theorem pr_5011 : Nat.Prime 5011 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_5059 : Nat.Prime 5059 :=
   lucas_prime 5059 2 [2, 3, 3, 281]
     (by norm_num)
@@ -960,7 +762,6 @@ theorem pr_5059 : Nat.Prime 5059 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_5521 : Nat.Prime 5521 :=
   lucas_prime 5521 11 [2, 2, 2, 2, 3, 5, 23]
     (by norm_num)
@@ -987,7 +788,6 @@ theorem pr_5521 : Nat.Prime 5521 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_5851 : Nat.Prime 5851 :=
   lucas_prime 5851 2 [2, 3, 3, 5, 5, 13]
     (by norm_num)
@@ -1012,7 +812,6 @@ theorem pr_5851 : Nat.Prime 5851 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_6101 : Nat.Prime 6101 :=
   lucas_prime 6101 2 [2, 2, 5, 5, 61]
     (by norm_num)
@@ -1035,7 +834,6 @@ theorem pr_6101 : Nat.Prime 6101 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_6203 : Nat.Prime 6203 :=
   lucas_prime 6203 2 [2, 7, 443]
     (by norm_num)
@@ -1054,7 +852,6 @@ theorem pr_6203 : Nat.Prime 6203 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_6229 : Nat.Prime 6229 :=
   lucas_prime 6229 2 [2, 2, 3, 3, 173]
     (by norm_num)
@@ -1077,7 +874,6 @@ theorem pr_6229 : Nat.Prime 6229 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_6311 : Nat.Prime 6311 :=
   lucas_prime 6311 7 [2, 5, 631]
     (by norm_num)
@@ -1096,7 +892,6 @@ theorem pr_6311 : Nat.Prime 6311 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_6961 : Nat.Prime 6961 :=
   lucas_prime 6961 13 [2, 2, 2, 2, 3, 5, 29]
     (by norm_num)
@@ -1123,7 +918,6 @@ theorem pr_6961 : Nat.Prime 6961 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_7213 : Nat.Prime 7213 :=
   lucas_prime 7213 5 [2, 2, 3, 601]
     (by norm_num)
@@ -1144,7 +938,6 @@ theorem pr_7213 : Nat.Prime 7213 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_7517 : Nat.Prime 7517 :=
   lucas_prime 7517 2 [2, 2, 1879]
     (by norm_num)
@@ -1163,7 +956,6 @@ theorem pr_7517 : Nat.Prime 7517 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_7877 : Nat.Prime 7877 :=
   lucas_prime 7877 2 [2, 2, 11, 179]
     (by norm_num)
@@ -1184,7 +976,6 @@ theorem pr_7877 : Nat.Prime 7877 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_7901 : Nat.Prime 7901 :=
   lucas_prime 7901 2 [2, 2, 5, 5, 79]
     (by norm_num)
@@ -1207,7 +998,6 @@ theorem pr_7901 : Nat.Prime 7901 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_8161 : Nat.Prime 8161 :=
   lucas_prime 8161 7 [2, 2, 2, 2, 2, 3, 5, 17]
     (by norm_num)
@@ -1236,7 +1026,6 @@ theorem pr_8161 : Nat.Prime 8161 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_8179 : Nat.Prime 8179 :=
   lucas_prime 8179 2 [2, 3, 29, 47]
     (by norm_num)
@@ -1257,7 +1046,6 @@ theorem pr_8179 : Nat.Prime 8179 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_8443 : Nat.Prime 8443 :=
   lucas_prime 8443 2 [2, 3, 3, 7, 67]
     (by norm_num)
@@ -1280,7 +1068,6 @@ theorem pr_8443 : Nat.Prime 8443 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_9137 : Nat.Prime 9137 :=
   lucas_prime 9137 3 [2, 2, 2, 2, 571]
     (by norm_num)
@@ -1303,7 +1090,6 @@ theorem pr_9137 : Nat.Prime 9137 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_9907 : Nat.Prime 9907 :=
   lucas_prime 9907 2 [2, 3, 13, 127]
     (by norm_num)
@@ -1324,7 +1110,6 @@ theorem pr_9907 : Nat.Prime 9907 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_10067 : Nat.Prime 10067 :=
   lucas_prime 10067 2 [2, 7, 719]
     (by norm_num)
@@ -1343,7 +1128,6 @@ theorem pr_10067 : Nat.Prime 10067 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_10597 : Nat.Prime 10597 :=
   lucas_prime 10597 5 [2, 2, 3, 883]
     (by norm_num)
@@ -1364,7 +1148,6 @@ theorem pr_10597 : Nat.Prime 10597 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_11867 : Nat.Prime 11867 :=
   lucas_prime 11867 2 [2, 17, 349]
     (by norm_num)
@@ -1383,7 +1166,6 @@ theorem pr_11867 : Nat.Prime 11867 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_12653 : Nat.Prime 12653 :=
   lucas_prime 12653 2 [2, 2, 3163]
     (by norm_num)
@@ -1402,7 +1184,6 @@ theorem pr_12653 : Nat.Prime 12653 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_12967 : Nat.Prime 12967 :=
   lucas_prime 12967 3 [2, 3, 2161]
     (by norm_num)
@@ -1421,7 +1202,6 @@ theorem pr_12967 : Nat.Prime 12967 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_14401 : Nat.Prime 14401 :=
   lucas_prime 14401 11 [2, 2, 2, 2, 2, 2, 3, 3, 5, 5]
     (by norm_num)
@@ -1454,7 +1234,6 @@ theorem pr_14401 : Nat.Prime 14401 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_16253 : Nat.Prime 16253 :=
   lucas_prime 16253 2 [2, 2, 17, 239]
     (by norm_num)
@@ -1475,7 +1254,6 @@ theorem pr_16253 : Nat.Prime 16253 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_17431 : Nat.Prime 17431 :=
   lucas_prime 17431 3 [2, 3, 5, 7, 83]
     (by norm_num)
@@ -1498,7 +1276,6 @@ theorem pr_17431 : Nat.Prime 17431 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_18493 : Nat.Prime 18493 :=
   lucas_prime 18493 2 [2, 2, 3, 23, 67]
     (by norm_num)
@@ -1521,7 +1298,6 @@ theorem pr_18493 : Nat.Prime 18493 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_21649 : Nat.Prime 21649 :=
   lucas_prime 21649 14 [2, 2, 2, 2, 3, 11, 41]
     (by norm_num)
@@ -1548,7 +1324,6 @@ theorem pr_21649 : Nat.Prime 21649 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_24097 : Nat.Prime 24097 :=
   lucas_prime 24097 5 [2, 2, 2, 2, 2, 3, 251]
     (by norm_num)
@@ -1575,7 +1350,6 @@ theorem pr_24097 : Nat.Prime 24097 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_24793 : Nat.Prime 24793 :=
   lucas_prime 24793 5 [2, 2, 2, 3, 1033]
     (by norm_num)
@@ -1598,7 +1372,6 @@ theorem pr_24793 : Nat.Prime 24793 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_27691 : Nat.Prime 27691 :=
   lucas_prime 27691 3 [2, 3, 5, 13, 71]
     (by norm_num)
@@ -1621,7 +1394,6 @@ theorem pr_27691 : Nat.Prime 27691 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_29327 : Nat.Prime 29327 :=
   lucas_prime 29327 5 [2, 11, 31, 43]
     (by norm_num)
@@ -1642,7 +1414,6 @@ theorem pr_29327 : Nat.Prime 29327 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_32251 : Nat.Prime 32251 :=
   lucas_prime 32251 3 [2, 3, 5, 5, 5, 43]
     (by norm_num)
@@ -1667,7 +1438,6 @@ theorem pr_32251 : Nat.Prime 32251 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_32507 : Nat.Prime 32507 :=
   lucas_prime 32507 2 [2, 16253]
     (by norm_num)
@@ -1684,7 +1454,6 @@ theorem pr_32507 : Nat.Prime 32507 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_33773 : Nat.Prime 33773 :=
   lucas_prime 33773 2 [2, 2, 8443]
     (by norm_num)
@@ -1703,7 +1472,6 @@ theorem pr_33773 : Nat.Prime 33773 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_38261 : Nat.Prime 38261 :=
   lucas_prime 38261 2 [2, 2, 5, 1913]
     (by norm_num)
@@ -1724,7 +1492,6 @@ theorem pr_38261 : Nat.Prime 38261 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_38567 : Nat.Prime 38567 :=
   lucas_prime 38567 5 [2, 11, 1753]
     (by norm_num)
@@ -1743,7 +1510,6 @@ theorem pr_38567 : Nat.Prime 38567 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_39929 : Nat.Prime 39929 :=
   lucas_prime 39929 3 [2, 2, 2, 7, 23, 31]
     (by norm_num)
@@ -1768,7 +1534,6 @@ theorem pr_39929 : Nat.Prime 39929 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_44351 : Nat.Prime 44351 :=
   lucas_prime 44351 19 [2, 5, 5, 887]
     (by norm_num)
@@ -1789,7 +1554,6 @@ theorem pr_44351 : Nat.Prime 44351 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_45943 : Nat.Prime 45943 :=
   lucas_prime 45943 6 [2, 3, 13, 19, 31]
     (by norm_num)
@@ -1812,7 +1576,6 @@ theorem pr_45943 : Nat.Prime 45943 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_46351 : Nat.Prime 46351 :=
   lucas_prime 46351 3 [2, 3, 3, 5, 5, 103]
     (by norm_num)
@@ -1837,7 +1600,6 @@ theorem pr_46351 : Nat.Prime 46351 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_47947 : Nat.Prime 47947 :=
   lucas_prime 47947 2 [2, 3, 61, 131]
     (by norm_num)
@@ -1858,7 +1620,6 @@ theorem pr_47947 : Nat.Prime 47947 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_50591 : Nat.Prime 50591 :=
   lucas_prime 50591 7 [2, 5, 5059]
     (by norm_num)
@@ -1877,7 +1638,6 @@ theorem pr_50591 : Nat.Prime 50591 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_58511 : Nat.Prime 58511 :=
   lucas_prime 58511 13 [2, 5, 5851]
     (by norm_num)
@@ -1896,7 +1656,6 @@ theorem pr_58511 : Nat.Prime 58511 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_60761 : Nat.Prime 60761 :=
   lucas_prime 60761 6 [2, 2, 2, 5, 7, 7, 31]
     (by norm_num)
@@ -1923,7 +1682,6 @@ theorem pr_60761 : Nat.Prime 60761 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_65809 : Nat.Prime 65809 :=
   lucas_prime 65809 11 [2, 2, 2, 2, 3, 3, 457]
     (by norm_num)
@@ -1950,7 +1708,6 @@ theorem pr_65809 : Nat.Prime 65809 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_70003 : Nat.Prime 70003 :=
   lucas_prime 70003 2 [2, 3, 3, 3889]
     (by norm_num)
@@ -1971,7 +1728,6 @@ theorem pr_70003 : Nat.Prime 70003 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_82729 : Nat.Prime 82729 :=
   lucas_prime 82729 7 [2, 2, 2, 3, 3, 3, 383]
     (by norm_num)
@@ -1998,7 +1754,6 @@ theorem pr_82729 : Nat.Prime 82729 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_107377 : Nat.Prime 107377 :=
   lucas_prime 107377 10 [2, 2, 2, 2, 3, 2237]
     (by norm_num)
@@ -2023,7 +1778,6 @@ theorem pr_107377 : Nat.Prime 107377 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_121523 : Nat.Prime 121523 :=
   lucas_prime 121523 2 [2, 60761]
     (by norm_num)
@@ -2040,7 +1794,6 @@ theorem pr_121523 : Nat.Prime 121523 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_122021 : Nat.Prime 122021 :=
   lucas_prime 122021 2 [2, 2, 5, 6101]
     (by norm_num)
@@ -2061,7 +1814,6 @@ theorem pr_122021 : Nat.Prime 122021 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_144583 : Nat.Prime 144583 :=
   lucas_prime 144583 3 [2, 3, 24097]
     (by norm_num)
@@ -2080,7 +1832,6 @@ theorem pr_144583 : Nat.Prime 144583 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_144737 : Nat.Prime 144737 :=
   lucas_prime 144737 3 [2, 2, 2, 2, 2, 4523]
     (by norm_num)
@@ -2105,7 +1856,6 @@ theorem pr_144737 : Nat.Prime 144737 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_197569 : Nat.Prime 197569 :=
   lucas_prime 197569 13 [2, 2, 2, 2, 2, 2, 3, 3, 7, 7, 7]
     (by norm_num)
@@ -2140,7 +1890,6 @@ theorem pr_197569 : Nat.Prime 197569 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_205951 : Nat.Prime 205951 :=
   lucas_prime 205951 6 [2, 3, 5, 5, 1373]
     (by norm_num)
@@ -2163,7 +1912,6 @@ theorem pr_205951 : Nat.Prime 205951 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_237749 : Nat.Prime 237749 :=
   lucas_prime 237749 2 [2, 2, 7, 7, 1213]
     (by norm_num)
@@ -2186,7 +1934,6 @@ theorem pr_237749 : Nat.Prime 237749 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_259219 : Nat.Prime 259219 :=
   lucas_prime 259219 2 [2, 3, 3, 14401]
     (by norm_num)
@@ -2207,7 +1954,6 @@ theorem pr_259219 : Nat.Prime 259219 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_303293 : Nat.Prime 303293 :=
   lucas_prime 303293 2 [2, 2, 11, 61, 113]
     (by norm_num)
@@ -2230,7 +1976,6 @@ theorem pr_303293 : Nat.Prime 303293 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_303547 : Nat.Prime 303547 :=
   lucas_prime 303547 2 [2, 3, 50591]
     (by norm_num)
@@ -2249,7 +1994,6 @@ theorem pr_303547 : Nat.Prime 303547 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_402403 : Nat.Prime 402403 :=
   lucas_prime 402403 2 [2, 3, 7, 11, 13, 67]
     (by norm_num)
@@ -2274,7 +2018,6 @@ theorem pr_402403 : Nat.Prime 402403 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_619277 : Nat.Prime 619277 :=
   lucas_prime 619277 3 [2, 2, 7, 17, 1301]
     (by norm_num)
@@ -2297,7 +2040,6 @@ theorem pr_619277 : Nat.Prime 619277 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_646103 : Nat.Prime 646103 :=
   lucas_prime 646103 5 [2, 17, 31, 613]
     (by norm_num)
@@ -2318,7 +2060,6 @@ theorem pr_646103 : Nat.Prime 646103 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_686737 : Nat.Prime 686737 :=
   lucas_prime 686737 10 [2, 2, 2, 2, 3, 3, 19, 251]
     (by norm_num)
@@ -2347,7 +2088,6 @@ theorem pr_686737 : Nat.Prime 686737 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_795187 : Nat.Prime 795187 :=
   lucas_prime 795187 2 [2, 3, 3, 7, 6311]
     (by norm_num)
@@ -2370,7 +2110,6 @@ theorem pr_795187 : Nat.Prime 795187 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_868423 : Nat.Prime 868423 :=
   lucas_prime 868423 3 [2, 3, 144737]
     (by norm_num)
@@ -2389,7 +2128,6 @@ theorem pr_868423 : Nat.Prime 868423 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1007137 : Nat.Prime 1007137 :=
   lucas_prime 1007137 7 [2, 2, 2, 2, 2, 3, 3, 13, 269]
     (by norm_num)
@@ -2420,7 +2158,6 @@ theorem pr_1007137 : Nat.Prime 1007137 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1020683 : Nat.Prime 1020683 :=
   lucas_prime 1020683 2 [2, 13, 37, 1061]
     (by norm_num)
@@ -2441,7 +2178,6 @@ theorem pr_1020683 : Nat.Prime 1020683 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1190929 : Nat.Prime 1190929 :=
   lucas_prime 1190929 7 [2, 2, 2, 2, 3, 43, 577]
     (by norm_num)
@@ -2468,7 +2204,6 @@ theorem pr_1190929 : Nat.Prime 1190929 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1366657 : Nat.Prime 1366657 :=
   lucas_prime 1366657 5 [2, 2, 2, 2, 2, 2, 2, 3, 3559]
     (by norm_num)
@@ -2499,7 +2234,6 @@ theorem pr_1366657 : Nat.Prime 1366657 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1851217 : Nat.Prime 1851217 :=
   lucas_prime 1851217 5 [2, 2, 2, 2, 3, 38567]
     (by norm_num)
@@ -2524,7 +2258,6 @@ theorem pr_1851217 : Nat.Prime 1851217 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1890529 : Nat.Prime 1890529 :=
   lucas_prime 1890529 17 [2, 2, 2, 2, 2, 3, 47, 419]
     (by norm_num)
@@ -2553,7 +2286,6 @@ theorem pr_1890529 : Nat.Prime 1890529 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_3180797 : Nat.Prime 3180797 :=
   lucas_prime 3180797 2 [2, 2, 43, 18493]
     (by norm_num)
@@ -2574,7 +2306,6 @@ theorem pr_3180797 : Nat.Prime 3180797 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_3737989 : Nat.Prime 3737989 :=
   lucas_prime 3737989 2 [2, 2, 3, 3, 3, 3, 83, 139]
     (by norm_num)
@@ -2603,7 +2334,6 @@ theorem pr_3737989 : Nat.Prime 3737989 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_4824559 : Nat.Prime 4824559 :=
   lucas_prime 4824559 3 [2, 3, 3, 109, 2459]
     (by norm_num)
@@ -2626,7 +2356,6 @@ theorem pr_4824559 : Nat.Prime 4824559 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_6924221 : Nat.Prime 6924221 :=
   lucas_prime 6924221 3 [2, 2, 5, 461, 751]
     (by norm_num)
@@ -2649,7 +2378,6 @@ theorem pr_6924221 : Nat.Prime 6924221 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_8625959 : Nat.Prime 8625959 :=
   lucas_prime 8625959 11 [2, 11, 37, 10597]
     (by norm_num)
@@ -2670,7 +2398,6 @@ theorem pr_8625959 : Nat.Prime 8625959 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_10713481 : Nat.Prime 10713481 :=
   lucas_prime 10713481 29 [2, 2, 2, 3, 5, 73, 1223]
     (by norm_num)
@@ -2697,7 +2424,6 @@ theorem pr_10713481 : Nat.Prime 10713481 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_10942453 : Nat.Prime 10942453 :=
   lucas_prime 10942453 2 [2, 2, 3, 3, 3, 3, 33773]
     (by norm_num)
@@ -2724,7 +2450,6 @@ theorem pr_10942453 : Nat.Prime 10942453 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_11883467 : Nat.Prime 11883467 :=
   lucas_prime 11883467 2 [2, 7, 233, 3643]
     (by norm_num)
@@ -2745,7 +2470,6 @@ theorem pr_11883467 : Nat.Prime 11883467 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_11909291 : Nat.Prime 11909291 :=
   lucas_prime 11909291 2 [2, 5, 1190929]
     (by norm_num)
@@ -2764,7 +2488,6 @@ theorem pr_11909291 : Nat.Prime 11909291 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_13720589 : Nat.Prime 13720589 :=
   lucas_prime 13720589 2 [2, 2, 7, 7, 70003]
     (by norm_num)
@@ -2787,7 +2510,6 @@ theorem pr_13720589 : Nat.Prime 13720589 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_30665473 : Nat.Prime 30665473 :=
   lucas_prime 30665473 13 [2, 2, 2, 2, 2, 2, 2, 2, 3, 39929]
     (by norm_num)
@@ -2820,7 +2542,6 @@ theorem pr_30665473 : Nat.Prime 30665473 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_37067263 : Nat.Prime 37067263 :=
   lucas_prime 37067263 5 [2, 3, 757, 8161]
     (by norm_num)
@@ -2841,7 +2562,6 @@ theorem pr_37067263 : Nat.Prime 37067263 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_49534477 : Nat.Prime 49534477 :=
   lucas_prime 49534477 2 [2, 2, 3, 593, 6961]
     (by norm_num)
@@ -2864,7 +2584,6 @@ theorem pr_49534477 : Nat.Prime 49534477 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_58814123 : Nat.Prime 58814123 :=
   lucas_prime 58814123 2 [2, 241, 122021]
     (by norm_num)
@@ -2883,7 +2602,6 @@ theorem pr_58814123 : Nat.Prime 58814123 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_60388247 : Nat.Prime 60388247 :=
   lucas_prime 60388247 5 [2, 127, 237749]
     (by norm_num)
@@ -2902,7 +2620,6 @@ theorem pr_60388247 : Nat.Prime 60388247 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_63615941 : Nat.Prime 63615941 :=
   lucas_prime 63615941 2 [2, 2, 5, 3180797]
     (by norm_num)
@@ -2923,7 +2640,6 @@ theorem pr_63615941 : Nat.Prime 63615941 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_65183089 : Nat.Prime 65183089 :=
   lucas_prime 65183089 7 [2, 2, 2, 2, 3, 271, 5011]
     (by norm_num)
@@ -2950,7 +2666,6 @@ theorem pr_65183089 : Nat.Prime 65183089 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_66403861 : Nat.Prime 66403861 :=
   lucas_prime 66403861 2 [2, 2, 3, 5, 19, 31, 1879]
     (by norm_num)
@@ -2977,7 +2692,6 @@ theorem pr_66403861 : Nat.Prime 66403861 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_77096323 : Nat.Prime 77096323 :=
   lucas_prime 77096323 2 [2, 3, 3, 23, 73, 2551]
     (by norm_num)
@@ -3002,7 +2716,6 @@ theorem pr_77096323 : Nat.Prime 77096323 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_78039001 : Nat.Prime 78039001 :=
   lucas_prime 78039001 14 [2, 2, 2, 3, 3, 5, 5, 5, 13, 23, 29]
     (by norm_num)
@@ -3037,7 +2750,6 @@ theorem pr_78039001 : Nat.Prime 78039001 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_81631763 : Nat.Prime 81631763 :=
   lucas_prime 81631763 2 [2, 47, 868423]
     (by norm_num)
@@ -3056,7 +2768,6 @@ theorem pr_81631763 : Nat.Prime 81631763 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_122661893 : Nat.Prime 122661893 :=
   lucas_prime 122661893 2 [2, 2, 30665473]
     (by norm_num)
@@ -3075,7 +2786,6 @@ theorem pr_122661893 : Nat.Prime 122661893 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_139977469 : Nat.Prime 139977469 :=
   lucas_prime 139977469 2 [2, 2, 3, 3, 47, 82729]
     (by norm_num)
@@ -3100,7 +2810,6 @@ theorem pr_139977469 : Nat.Prime 139977469 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_185060287 : Nat.Prime 185060287 :=
   lucas_prime 185060287 3 [2, 3, 3, 83, 97, 1277]
     (by norm_num)
@@ -3125,7 +2834,6 @@ theorem pr_185060287 : Nat.Prime 185060287 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_196873531 : Nat.Prime 196873531 :=
   lucas_prime 196873531 18 [2, 3, 5, 7, 79, 11867]
     (by norm_num)
@@ -3150,7 +2858,6 @@ theorem pr_196873531 : Nat.Prime 196873531 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_274009691 : Nat.Prime 274009691 :=
   lucas_prime 274009691 10 [2, 5, 29, 383, 2467]
     (by norm_num)
@@ -3173,7 +2880,6 @@ theorem pr_274009691 : Nat.Prime 274009691 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_432161797 : Nat.Prime 432161797 :=
   lucas_prime 432161797 2 [2, 2, 3, 11, 593, 5521]
     (by norm_num)
@@ -3198,7 +2904,6 @@ theorem pr_432161797 : Nat.Prime 432161797 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_711248401 : Nat.Prime 711248401 :=
   lucas_prime 711248401 11 [2, 2, 2, 2, 3, 3, 5, 5, 197569]
     (by norm_num)
@@ -3229,7 +2934,6 @@ theorem pr_711248401 : Nat.Prime 711248401 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_783369289 : Nat.Prime 783369289 :=
   lucas_prime 783369289 7 [2, 2, 2, 3, 3, 13, 41, 137, 149]
     (by norm_num)
@@ -3260,7 +2964,6 @@ theorem pr_783369289 : Nat.Prime 783369289 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_835968439 : Nat.Prime 835968439 :=
   lucas_prime 835968439 3 [2, 3, 3, 3, 3, 17, 303547]
     (by norm_num)
@@ -3287,7 +2990,6 @@ theorem pr_835968439 : Nat.Prime 835968439 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1524389249 : Nat.Prime 1524389249 :=
   lucas_prime 1524389249 3 [2, 2, 2, 2, 2, 2, 2, 11909291]
     (by norm_num)
@@ -3316,7 +3018,6 @@ theorem pr_1524389249 : Nat.Prime 1524389249 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_3716974067 : Nat.Prime 3716974067 :=
   lucas_prime 3716974067 2 [2, 13, 19, 1213, 6203]
     (by norm_num)
@@ -3339,7 +3040,6 @@ theorem pr_3716974067 : Nat.Prime 3716974067 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_5703976363 : Nat.Prime 5703976363 :=
   lucas_prime 5703976363 2 [2, 3, 7, 4211, 32251]
     (by norm_num)
@@ -3362,7 +3062,6 @@ theorem pr_5703976363 : Nat.Prime 5703976363 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_6116668793 : Nat.Prime 6116668793 :=
   lucas_prime 6116668793 3 [2, 2, 2, 13, 58814123]
     (by norm_num)
@@ -3385,7 +3084,6 @@ theorem pr_6116668793 : Nat.Prime 6116668793 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_8152853669 : Nat.Prime 8152853669 :=
   lucas_prime 8152853669 2 [2, 2, 197, 2083, 4967]
     (by norm_num)
@@ -3408,7 +3106,6 @@ theorem pr_8152853669 : Nat.Prime 8152853669 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_12514202969 : Nat.Prime 12514202969 :=
   lucas_prime 12514202969 3 [2, 2, 2, 43, 2087, 17431]
     (by norm_num)
@@ -3433,7 +3130,6 @@ theorem pr_12514202969 : Nat.Prime 12514202969 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_19879442663 : Nat.Prime 19879442663 :=
   lucas_prime 19879442663 5 [2, 23, 432161797]
     (by norm_num)
@@ -3452,7 +3148,6 @@ theorem pr_19879442663 : Nat.Prime 19879442663 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_40713263141 : Nat.Prime 40713263141 :=
   lucas_prime 40713263141 2 [2, 2, 5, 11, 185060287]
     (by norm_num)
@@ -3475,7 +3170,6 @@ theorem pr_40713263141 : Nat.Prime 40713263141 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_87737360369 : Nat.Prime 87737360369 :=
   lucas_prime 87737360369 3 [2, 2, 2, 2, 7, 783369289]
     (by norm_num)
@@ -3500,7 +3194,6 @@ theorem pr_87737360369 : Nat.Prime 87737360369 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_128056240393 : Nat.Prime 128056240393 :=
   lucas_prime 128056240393 5 [2, 2, 2, 3, 449, 11883467]
     (by norm_num)
@@ -3525,7 +3218,6 @@ theorem pr_128056240393 : Nat.Prime 128056240393 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_146751366043 : Nat.Prime 146751366043 :=
   lucas_prime 146751366043 2 [2, 3, 3, 8152853669]
     (by norm_num)
@@ -3546,7 +3238,6 @@ theorem pr_146751366043 : Nat.Prime 146751366043 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_175474720739 : Nat.Prime 175474720739 :=
   lucas_prime 175474720739 2 [2, 87737360369]
     (by norm_num)
@@ -3563,7 +3254,6 @@ theorem pr_175474720739 : Nat.Prime 175474720739 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_178406031757 : Nat.Prime 178406031757 :=
   lucas_prime 178406031757 2 [2, 2, 3, 21649, 686737]
     (by norm_num)
@@ -3586,7 +3276,6 @@ theorem pr_178406031757 : Nat.Prime 178406031757 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_216494793997 : Nat.Prime 216494793997 :=
   lucas_prime 216494793997 2 [2, 2, 3, 13, 13, 29, 83, 44351]
     (by norm_num)
@@ -3615,7 +3304,6 @@ theorem pr_216494793997 : Nat.Prime 216494793997 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_338414413279 : Nat.Prime 338414413279 :=
   lucas_prime 338414413279 3 [2, 3, 37, 1524389249]
     (by norm_num)
@@ -3636,7 +3324,6 @@ theorem pr_338414413279 : Nat.Prime 338414413279 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_359529462653 : Nat.Prime 359529462653 :=
   lucas_prime 359529462653 2 [2, 2, 107, 823, 1020683]
     (by norm_num)
@@ -3659,7 +3346,6 @@ theorem pr_359529462653 : Nat.Prime 359529462653 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_655157316533 : Nat.Prime 655157316533 :=
   lucas_prime 655157316533 2 [2, 2, 19, 19, 2203, 205951]
     (by norm_num)
@@ -3684,7 +3370,6 @@ theorem pr_655157316533 : Nat.Prime 655157316533 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_876831011201 : Nat.Prime 876831011201 :=
   lucas_prime 876831011201 7 [2, 2, 2, 2, 2, 2, 2, 5, 5, 274009691]
     (by norm_num)
@@ -3717,7 +3402,6 @@ theorem pr_876831011201 : Nat.Prime 876831011201 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1076533707569 : Nat.Prime 1076533707569 :=
   lucas_prime 1076533707569 3 [2, 2, 2, 2, 11, 6116668793]
     (by norm_num)
@@ -3742,7 +3426,6 @@ theorem pr_1076533707569 : Nat.Prime 1076533707569 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_7430527364501 : Nat.Prime 7430527364501 :=
   lucas_prime 7430527364501 2 [2, 2, 5, 5, 5, 67, 211, 467, 2251]
     (by norm_num)
@@ -3773,7 +3456,6 @@ theorem pr_7430527364501 : Nat.Prime 7430527364501 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_16463581787281 : Nat.Prime 16463581787281 :=
   lucas_prime 16463581787281 7 [2, 2, 2, 2, 3, 5, 9907, 6924221]
     (by norm_num)
@@ -3802,7 +3484,6 @@ theorem pr_16463581787281 : Nat.Prime 16463581787281 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_20291493925249 : Nat.Prime 20291493925249 :=
   lucas_prime 20291493925249 11 [2, 2, 2, 2, 2, 2, 2, 3, 7, 13, 13, 71, 101, 6229]
     (by norm_num)
@@ -3843,7 +3524,6 @@ theorem pr_20291493925249 : Nat.Prime 20291493925249 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_43531071748709 : Nat.Prime 43531071748709 :=
   lucas_prime 43531071748709 2 [2, 2, 61, 178406031757]
     (by norm_num)
@@ -3864,7 +3544,6 @@ theorem pr_43531071748709 : Nat.Prime 43531071748709 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_46037119170397 : Nat.Prime 46037119170397 :=
   lucas_prime 46037119170397 2 [2, 2, 3, 795187, 4824559]
     (by norm_num)
@@ -3887,7 +3566,6 @@ theorem pr_46037119170397 : Nat.Prime 46037119170397 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_256193092278941 : Nat.Prime 256193092278941 :=
   lucas_prime 256193092278941 2 [2, 2, 5, 73, 175474720739]
     (by norm_num)
@@ -3910,7 +3588,6 @@ theorem pr_256193092278941 : Nat.Prime 256193092278941 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_374097434801537 : Nat.Prime 374097434801537 :=
   lucas_prime 374097434801537 3 [2, 2, 2, 2, 2, 2, 2, 67, 103, 9137, 46351]
     (by norm_num)
@@ -3945,7 +3622,6 @@ theorem pr_374097434801537 : Nat.Prime 374097434801537 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1139301397200203 : Nat.Prime 1139301397200203 :=
   lucas_prime 1139301397200203 2 [2, 1951, 7877, 37067263]
     (by norm_num)
@@ -3966,7 +3642,6 @@ theorem pr_1139301397200203 : Nat.Prime 1139301397200203 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_2278602794400407 : Nat.Prime 2278602794400407 :=
   lucas_prime 2278602794400407 5 [2, 1139301397200203]
     (by norm_num)
@@ -3983,7 +3658,6 @@ theorem pr_2278602794400407 : Nat.Prime 2278602794400407 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_51018416089486949 : Nat.Prime 51018416089486949 :=
   lucas_prime 51018416089486949 2 [2, 2, 293, 43531071748709]
     (by norm_num)
@@ -4004,7 +3678,6 @@ theorem pr_51018416089486949 : Nat.Prime 51018416089486949 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1119331650596297977 : Nat.Prime 1119331650596297977 :=
   lucas_prime 1119331650596297977 7 [2, 2, 2, 3, 3, 3, 66403861, 78039001]
     (by norm_num)
@@ -4033,7 +3706,6 @@ theorem pr_1119331650596297977 : Nat.Prime 1119331650596297977 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_5253074977628139619 : Nat.Prime 5253074977628139619 :=
   lucas_prime 5253074977628139619 2 [2, 3, 11, 4679, 121523, 139977469]
     (by norm_num)
@@ -4058,7 +3730,6 @@ theorem pr_5253074977628139619 : Nat.Prime 5253074977628139619 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_9727596322777253959 : Nat.Prime 9727596322777253959 :=
   lucas_prime 9727596322777253959 3 [2, 3, 673, 3677, 655157316533]
     (by norm_num)
@@ -4081,7 +3752,6 @@ theorem pr_9727596322777253959 : Nat.Prime 9727596322777253959 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_306603145138993607609 : Nat.Prime 306603145138993607609 :=
   lucas_prime 306603145138993607609 3 [2, 2, 2, 11, 11, 38261, 107377, 77096323]
     (by norm_num)
@@ -4110,7 +3780,6 @@ theorem pr_306603145138993607609 : Nat.Prime 306603145138993607609 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_38272145165057397160631 : Nat.Prime 38272145165057397160631 :=
   lucas_prime 38272145165057397160631 7 [2, 5, 7, 259219, 10713481, 196873531]
     (by norm_num)
@@ -4135,7 +3804,6 @@ theorem pr_38272145165057397160631 : Nat.Prime 38272145165057397160631 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_39558149283305495646131 : Nat.Prime 39558149283305495646131 :=
   lucas_prime 39558149283305495646131 10 [2, 5, 17, 4561, 51018416089486949]
     (by norm_num)
@@ -4158,7 +3826,6 @@ theorem pr_39558149283305495646131 : Nat.Prime 39558149283305495646131 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_29074724542975535763625103 : Nat.Prime 29074724542975535763625103 :=
   lucas_prime 29074724542975535763625103 5 [2, 646103, 1366657, 16463581787281]
     (by norm_num)
@@ -4179,7 +3846,6 @@ theorem pr_29074724542975535763625103 : Nat.Prime 29074724542975535763625103 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_34367904371807681915567449 : Nat.Prime 34367904371807681915567449 :=
   lucas_prime 34367904371807681915567449 7 [2, 2, 2, 3, 3, 11, 109, 859, 10067, 46037119170397]
     (by norm_num)
@@ -4212,7 +3878,6 @@ theorem pr_34367904371807681915567449 : Nat.Prime 34367904371807681915567449 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_88808798466102227704126933 : Nat.Prime 88808798466102227704126933 :=
   lucas_prime 88808798466102227704126933 2 [2, 2, 3, 113, 58511, 1119331650596297977]
     (by norm_num)
@@ -4237,7 +3902,6 @@ theorem pr_88808798466102227704126933 : Nat.Prime 88808798466102227704126933 :=
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_428203897123019832870120977 : Nat.Prime 428203897123019832870120977 :=
   lucas_prime 428203897123019832870120977 3 [2, 2, 2, 2, 1091, 2039, 13720589, 876831011201]
     (by norm_num)
@@ -4266,7 +3930,6 @@ theorem pr_428203897123019832870120977 : Nat.Prime 428203897123019832870120977 :
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_3405491978873047985224127941 : Nat.Prime 3405491978873047985224127941 :=
   lucas_prime 3405491978873047985224127941 6 [2, 2, 3, 5, 127, 45943, 9727596322777253959]
     (by norm_num)
@@ -4293,7 +3956,6 @@ theorem pr_3405491978873047985224127941 : Nat.Prime 3405491978873047985224127941
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_50868155262355803516031629481 : Nat.Prime 50868155262355803516031629481 :=
   lucas_prime 50868155262355803516031629481 7 [2, 2, 2, 3, 3, 5, 139, 47947, 3716974067, 5703976363]
     (by norm_num)
@@ -4326,7 +3988,6 @@ theorem pr_50868155262355803516031629481 : Nat.Prime 508681552623558035160316294
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_75594283811736392985425267801 : Nat.Prime 75594283811736392985425267801 :=
   lucas_prime 75594283811736392985425267801 3 [2, 2, 2, 5, 5, 13, 29074724542975535763625103]
     (by norm_num)
@@ -4353,7 +4014,6 @@ theorem pr_75594283811736392985425267801 : Nat.Prime 755942838117363929854252678
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_89233216129517805192768710989 : Nat.Prime 89233216129517805192768710989 :=
   lucas_prime 89233216129517805192768710989 2 [2, 2, 3, 11, 23, 743, 39558149283305495646131]
     (by norm_num)
@@ -4380,7 +4040,6 @@ theorem pr_89233216129517805192768710989 : Nat.Prime 892332161295178051927687109
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_19893160133399369443351079140937 : Nat.Prime 19893160133399369443351079140937 :=
   lucas_prime 19893160133399369443351079140937 3 [2, 2, 2, 37, 557, 911, 7901, 49534477, 338414413279]
     (by norm_num)
@@ -4411,7 +4070,6 @@ theorem pr_19893160133399369443351079140937 : Nat.Prime 198931601333993694433510
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_147120755990515496136864897687557 : Nat.Prime 147120755990515496136864897687557 :=
   lucas_prime 147120755990515496136864897687557 2 [2, 2, 17, 41, 107, 223, 7213, 306603145138993607609]
     (by norm_num)
@@ -4440,7 +4098,6 @@ theorem pr_147120755990515496136864897687557 : Nat.Prime 14712075599051549613686
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_10046328341507817480516922051661209 : Nat.Prime 10046328341507817480516922051661209 :=
   lucas_prime 10046328341507817480516922051661209 7 [2, 2, 2, 3, 3, 3, 3, 29, 41, 53, 1889, 24793, 5253074977628139619]
     (by norm_num)
@@ -4479,7 +4136,6 @@ theorem pr_10046328341507817480516922051661209 : Nat.Prime 100463283415078174805
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_426442563259134273176746182121891273 : Nat.Prime 426442563259134273176746182121891273 :=
   lucas_prime 426442563259134273176746182121891273 10 [2, 2, 2, 3, 7, 19, 31, 829, 20291493925249, 256193092278941]
     (by norm_num)
@@ -4512,7 +4168,6 @@ theorem pr_426442563259134273176746182121891273 : Nat.Prime 42644256325913427317
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_3617791549316776545333044928986857219 : Nat.Prime 3617791549316776545333044928986857219 :=
   lucas_prime 3617791549316776545333044928986857219 2 [2, 3, 13, 131, 1890529, 8625959, 60388247, 359529462653]
     (by norm_num)
@@ -4541,7 +4196,6 @@ theorem pr_3617791549316776545333044928986857219 : Nat.Prime 3617791549316776545
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_8593127358889316010490244314021840763 : Nat.Prime 8593127358889316010490244314021840763 :=
   lucas_prime 8593127358889316010490244314021840763 2 [2, 127, 1217, 3737989, 19879442663, 374097434801537]
     (by norm_num)
@@ -4566,7 +4220,6 @@ theorem pr_8593127358889316010490244314021840763 : Nat.Prime 8593127358889316010
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_9081468627174907806224032146609369865757 : Nat.Prime 9081468627174907806224032146609369865757 :=
   lucas_prime 9081468627174907806224032146609369865757 2 [2, 2, 7, 719, 2617, 12967, 303293, 40713263141, 1076533707569]
     (by norm_num)
@@ -4597,7 +4250,6 @@ theorem pr_9081468627174907806224032146609369865757 : Nat.Prime 9081468627174907
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_68866867795340654192576212659235902970157 : Nat.Prime 68866867795340654192576212659235902970157 :=
   lucas_prime 68866867795340654192576212659235902970157 2 [2, 2, 89, 347, 359, 3571, 12653, 34367904371807681915567449]
     (by norm_num)
@@ -4626,7 +4278,6 @@ theorem pr_68866867795340654192576212659235902970157 : Nat.Prime 688668677953406
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_122916346603876486120551205279193329510499 : Nat.Prime 122916346603876486120551205279193329510499 :=
   lucas_prime 122916346603876486120551205279193329510499 2 [2, 10942453, 146751366043, 38272145165057397160631]
     (by norm_num)
@@ -4647,7 +4298,6 @@ theorem pr_122916346603876486120551205279193329510499 : Nat.Prime 12291634660387
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_222267957225836860990540400633354993198521 : Nat.Prime 222267957225836860990540400633354993198521 :=
   lucas_prime 222267957225836860990540400633354993198521 7 [2, 2, 2, 3, 5, 19, 41, 1051, 3469, 402403, 711248401, 2278602794400407]
     (by norm_num)
@@ -4684,7 +4334,6 @@ theorem pr_222267957225836860990540400633354993198521 : Nat.Prime 22226795722583
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_229462124938468729179779294034900854664294989 : Nat.Prime 229462124938468729179779294034900854664294989 :=
   lucas_prime 229462124938468729179779294034900854664294989 2 [2, 2, 2267, 7430527364501, 3405491978873047985224127941]
     (by norm_num)
@@ -4707,7 +4356,6 @@ theorem pr_229462124938468729179779294034900854664294989 : Nat.Prime 22946212493
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_761098018171203202058453063088765096329009809 : Nat.Prime 761098018171203202058453063088765096329009809 :=
   lucas_prime 761098018171203202058453063088765096329009809 7 [2, 2, 2, 2, 3, 3, 43, 122916346603876486120551205279193329510499]
     (by norm_num)
@@ -4736,7 +4384,6 @@ theorem pr_761098018171203202058453063088765096329009809 : Nat.Prime 76109801817
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_146130819488871014795222988113042898495169883329 : Nat.Prime 146130819488871014795222988113042898495169883329 :=
   lucas_prime 146130819488871014795222988113042898495169883329 11 [2, 2, 2, 2, 2, 2, 3, 761098018171203202058453063088765096329009809]
     (by norm_num)
@@ -4765,7 +4412,6 @@ theorem pr_146130819488871014795222988113042898495169883329 : Nat.Prime 14613081
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_743196457735778226981255498338902635097887081907 : Nat.Prime 743196457735778226981255498338902635097887081907 :=
   lucas_prime 743196457735778226981255498338902635097887081907 2 [2, 3, 1007137, 835968439, 147120755990515496136864897687557]
     (by norm_num)
@@ -4788,7 +4434,6 @@ theorem pr_743196457735778226981255498338902635097887081907 : Nat.Prime 74319645
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1350315475958301941427978537972346115466234251568857 : Nat.Prime 1350315475958301941427978537972346115466234251568857 :=
   lucas_prime 1350315475958301941427978537972346115466234251568857 3 [2, 2, 2, 29, 1543, 8179, 63615941, 81631763, 88808798466102227704126933]
     (by norm_num)
@@ -4819,7 +4464,6 @@ theorem pr_1350315475958301941427978537972346115466234251568857 : Nat.Prime 1350
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_5378674478342214502180612855188986005791800314265593 : Nat.Prime 5378674478342214502180612855188986005791800314265593 :=
   lucas_prime 5378674478342214502180612855188986005791800314265593 5 [2, 2, 2, 3, 3, 3, 3, 144583, 619277, 216494793997, 428203897123019832870120977]
     (by norm_num)
@@ -4854,7 +4498,6 @@ theorem pr_5378674478342214502180612855188986005791800314265593 : Nat.Prime 5378
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_38652161373922354028841135957609648246170911355819257 : Nat.Prime 38652161373922354028841135957609648246170911355819257 :=
   lucas_prime 38652161373922354028841135957609648246170911355819257 5 [2, 2, 2, 3, 11, 197, 743196457735778226981255498338902635097887081907]
     (by norm_num)
@@ -4881,7 +4524,6 @@ theorem pr_38652161373922354028841135957609648246170911355819257 : Nat.Prime 386
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_304305084075546762862036616245624719633532812819463661 : Nat.Prime 304305084075546762862036616245624719633532812819463661 :=
   lucas_prime 304305084075546762862036616245624719633532812819463661 10 [2, 2, 5, 7, 17, 19, 29327, 229462124938468729179779294034900854664294989]
     (by norm_num)
@@ -4910,7 +4552,6 @@ theorem pr_304305084075546762862036616245624719633532812819463661 : Nat.Prime 30
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_204420670105718943961075284564497875801791416088305350729 : Nat.Prime 204420670105718943961075284564497875801791416088305350729 :=
   lucas_prime 204420670105718943961075284564497875801791416088305350729 41 [2, 2, 2, 3, 53, 1163, 7517, 32507, 65809, 8593127358889316010490244314021840763]
     (by norm_num)
@@ -4943,7 +4584,6 @@ theorem pr_204420670105718943961075284564497875801791416088305350729 : Nat.Prime
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1077407710347295715652098616098658767152507725333261744733073029 : Nat.Prime 1077407710347295715652098616098658767152507725333261744733073029 :=
   lucas_prime 1077407710347295715652098616098658767152507725333261744733073029 6 [2, 2, 3, 83, 122661893, 128056240393, 68866867795340654192576212659235902970157]
     (by norm_num)
@@ -4970,7 +4610,6 @@ theorem pr_1077407710347295715652098616098658767152507725333261744733073029 : Na
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_6008683954487976613802761145265651214304038833691725505883373457 : Nat.Prime 6008683954487976613802761145265651214304038833691725505883373457 :=
   lucas_prime 6008683954487976613802761145265651214304038833691725505883373457 10 [2, 2, 2, 2, 3, 11, 41, 89, 991, 27691, 12514202969, 9081468627174907806224032146609369865757]
     (by norm_num)
@@ -5007,7 +4646,6 @@ theorem pr_6008683954487976613802761145265651214304038833691725505883373457 : Na
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_223748837875712836170944826695975163138983949800603578125598541050081767067 : Nat.Prime 223748837875712836170944826695975163138983949800603578125598541050081767067 :=
   lucas_prime 223748837875712836170944826695975163138983949800603578125598541050081767067 17 [2, 3, 3, 3, 59, 65183089, 1077407710347295715652098616098658767152507725333261744733073029]
     (by norm_num)
@@ -5034,7 +4672,6 @@ theorem pr_223748837875712836170944826695975163138983949800603578125598541050081
         · decide +kernel
         · decide +kernel)
 
-set_option maxRecDepth 100000 in
 theorem pr_1749613123761944979385554302076700258324709743326053182063218316046669339300803556737 : Nat.Prime 1749613123761944979385554302076700258324709743326053182063218316046669339300803556737 :=
   lucas_prime 1749613123761944979385554302076700258324709743326053182063218316046669339300803556737 13 [2, 2, 2, 2, 2, 2, 2, 3, 11, 1851217, 223748837875712836170944826695975163138983949800603578125598541050081767067]
     (by norm_num)
