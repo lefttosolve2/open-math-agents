@@ -166,7 +166,7 @@ def derivative(x0,x1,y0,y1,r,solid):
 W = 10**7
 
 
-def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0, T=C, deep=0, restrict=True):
+def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0, T=C, deep=0, restrict=True, cut=None):
     # Line distance in [g,h], nearest distance in [low,high].
     H=h*C//1000
     G=g*C//1000
@@ -184,6 +184,8 @@ def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0, T=C, deep=
         stack=[(-mx,-mn,deep*C//1000,C)]
     while stack:
         x0,x1,y0,y1=stack.pop()
+        if cut is not None:
+            y1=min(y1,divup(1733*(cut*C//1000-x0),1000))
         y0=max(y0,x0)
         x1=min(x1,y1)
         if x0>x1 or y0>y1:
@@ -1155,7 +1157,7 @@ def local_shell(scale):
     require(all(d*t**3>=eps for d,t in zip(ds[:4],u[:4])))
     t=u[-1]
     require(Q(ds[-1])==Q('.002325'))
-    d=Q('.375')
+    d=Q('.33')
     k=1/scale
     require(t+d<=k)
     # Edge nearest point. Check the vertices of the triangle (p,w).
@@ -1174,47 +1176,108 @@ def local_shell(scale):
                 for c in [a/3,C0]:
                     require(sep(a,b,c)<k*k)
 
-    exclude(0,u[0],Q('.458'),1)
-    exclude(u[0],u[2],Q('.5'),1)
-    exclude(u[2],u[3],Q('.54'),1)
     exclude(0,t,Q('.55'),Q('.55'))
-    require(u[3]<Q('.458')<Q('.5')<Q('.54')<Q('.55')<t)
-
     require(ds[-1]*t**3>=eps)
     def total(atoms,bounds,vol):
         K=vol-sum(Q(p,W)*(1 if r>0 else Q(-r,10000)**3) for r,p in atoms)
         return (1-(B if K>=0 else A))*K-Q(sum(bounds),W)
 
-    # A designated cap in one of three possible distance ranges.
-    tests=[
-        (458,0,[378,533],[(10000,11696101),(-5400,6665754),(-5150,571235),(-4650,190043)],
-         [-1420394,-491631,-533195]),
-        (500,2,[346,488,886],[(10000,12306496),(-5150,5171098),(-4650,297329)],
-         [-1502693,-516904,-466798,-84139]),
-        (540,3,[232,321,452],
-         [(10000,10000000),(6250,144680),(5750,23015),(5500,23144),
-          (5250,34825),(5000,26302),(4750,38224),(4500,23672),
-          (4250,31670),(4000,28791),(3750,18506),(3500,26004),
-          (-6400,5003093),(-5900,1560033)],
-         [-663811,-373129,-373129,-336515])]
-    for radius,index,slots,atoms,bounds in tests:
+    # Subball radius, cap distance interval, ordered final-slot table.
+    tests=[(378, 0, 5, [(323, [(10000, 13636221)], [-1814294, -696470, -696470]),
+           (363, [(10000, 12154787), (-3500, 7433666), (-3250, 7298204)], [-1359617, -526263, -587839]),
+           (403, [(10000, 11689640), (-4000, 659164), (-3750, 13535890)], [-1222340, -472841, -554616]),
+           (423, [(10000, 11321292), (-4250, 3921800), (-4000, 9818152)], [-1124497, -434251, -534329]),
+           (443, [(10000, 11030566), (-4500, 2454110), (-4250, 11036644)], [-1049638, -404343, -519067]),
+           (484, [(10000, 10714240), (-4750, 2151364), (-4500, 11063420)], [-975661, -375363, -502631]),
+           (565, [(10000, 9659642), (-5500, 157234), (-5000, 12186188)], [-602355, -212894, -440300]),
+           (646, [(10000, 8626012), (-6250, 1143183), (-5750, 10861464)], [-470942, -157354, -435355])]),
+           (380, 5, 10, [(321, [(10000, 13715814)], [-1859723, -703572, -703572]),
+           (401, [(10000, 11990698), (-4000, 1204907), (-3500, 12547542)], [-1305128, -501232, -567766]),
+           (441, [(10000, 11286247), (-4250, 7037432), (-4000, 6209517)], [-1113031, -426303, -527727]),
+           (482, [(10000, 10795380), (-4750, 1563011), (-4500, 11321296)], [-997111, -381432, -504127]),
+           (562, [(10000, 9736956), (-5000, 11832771), (-4750, 110524)], [-615775, -212166, -438327]),
+           (643, [(10000, 8713775), (-6250, 661074), (-5750, 11118455)], [-482497, -159584, -432344])]),
+           (382, 10, 15, [(319, [(10000, 13794388)], [-1903897, -710933, -710933]),
+           (399, [(10000, 12059290), (-3750, 3083983), (-3500, 10092081)], [-1331071, -506805, -571202]),
+           (439, [(10000, 11349966), (-4250, 6529237), (-4000, 6468611)], [-1134756, -431093, -530091]),
+           (479, [(10000, 10678379), (-4500, 12164208)], [-898729, -327357, -485252]),
+           (639, [(10000, 9474601), (-6250, 2018330), (-5000, 9573749)], [-591639, -200651, -418210])]),
+           (384, 15, 25, [(318, [(10000, 13932248)], [-1978121, -727110, -727110]),
+           (397, [(10000, 12147570), (-3750, 4526000), (-3500, 7981641)], [-1370474, -515442, -578277]),
+           (437, [(10000, 11461126), (-4250, 6168864), (-4000, 6350243)], [-1175235, -441148, -536334]),
+           (477, [(10000, 10977661), (-4750, 425703), (-4500, 11880168)], [-1055820, -396680, -511081]),
+           (556, [(10000, 9857313), (-5000, 9619477), (-4750, 1852844)], [-643403, -201214, -437496]),
+           (636, [(10000, 8887578), (-5750, 10519400), (-5500, 842440)], [-509919, -158501, -428471])]),
+           (388, 25, 35, [(314, [(10000, 14061043)], [-2047547, -740098, -740098]),
+           (392, [(10000, 12275964), (-3750, 5117611), (-3500, 6616130)], [-1423845, -526764, -586641]),
+           (471, [(10000, 10782455), (-4500, 2810669), (-4000, 7278630)], [-802323, -214548, -454793]),
+           (629, [(10000, 9616274), (-6250, 2933815), (-4750, 8080286)], [-627406, -181974, -416321])]),
+           (392, 35, 45, [(311, [(10000, 14157027)], [-2098514, -749287, -749287]),
+           (467, [(10000, 11212792), (-4500, 2911441), (-3250, 4374028)], [-911100, -195166, -457016]),
+           (623, [(10000, 9695918), (-6250, 2762187), (-4750, 7909043)], [-650063, -169885, -413475])]),
+           (395, 45, 60, [(309, [(10000, 14249659)], [-2146537, -759667, -759667]),
+           (386, [(10000, 12483152), (-3750, 7170389), (-3500, 3613963)], [-1521425, -547333, -604996]),
+           (463, [(10000, 10890499), (-4250, 4019688), (-4000, 5249574)], [-863665, -163404, -455591]),
+           (618, [(10000, 9796672), (-6000, 3171440), (-4750, 7102546)], [-680316, -152975, -414443])]),
+           (400, 60, 75, [(305, [(10000, 14296816)], [-2170372, -762191, -762191]),
+           (457, [(10000, 11361169), (-4500, 3410933)], [-1023145, -101062, -459357]),
+           (610, [(10000, 9909553), (-6000, 2846828), (-4750, 6971420)], [-720656, -128173, -412855])]),
+           (405, 75, 90, [(301, [(10000, 14311243)], [-2175882, -760943, -760943]),
+           (452, [(10000, 11391434), (-4500, 3180275)], [-1067032, -58815, -456551]),
+           (603, [(10000, 10014969), (-6000, 1110130), (-5000, 8347163)], [-758628, -103851, -411840])]),
+           (415, 90, 105, [(294, [(10000, 14335599)], [-2177579, -761853, -761853]),
+           (588, [(10000, 10616041), (-6000, 3899326)], [-954780, -33353, -398684])]),
+           (425, 105, 125, [(287, [(10000, 14359655)], [-2173835, -766057, -766057]),
+           (575, [(10000, 10768694), (-5750, 3849432)], [-1001344, -4594, -400290])]),
+           (437, 125, 150, [(559, [(10000, 11967283), (4500, 23882), (-5500, 5386999)], [-1487508, -508817, -508794])]),
+           (451, 150, 190, [(542, [(10000, 12106927), (-5500, 692244), (-5250, 5088950)], [-1498069, -523843, -523821])]),
+           (472, 190, 225, [(517, [(10000, 12254457), (-5250, 2781705), (-5000, 3108761)], [-1510208, -542164, -542143])]),
+           (488, 225, 244, [(500, [(10000, 12391558), (-5000, 5869686)], [-1529954, -557437, -557416])]),
+           (497, 244, 300, [(491, [(10000, 12469921), (-4750, 6515271)], [-1327192, -450041, -449897, -449877])]),
+           (519, 300, 365, [(471, [(10000, 12254046), (-4750, 8084539)], [-1140990, -502939, -474996, -502904])]),
+           (540, 365, 443, [(452, [(10000, 8989849), (6750, 252653), (6500, 395121), (6000, 261955), (5750, 369815), (5250, 205714), (5000, 308471), (4500, 138250), (4250, 131679), (3750, 54125), (3500, 98117), (3000, 31334), (2750, 63503), (-4500, 3882335), (-2250, 3191827)], [-560818, -303442, -289704, -303409])])]
+    end=leaves=checks=0
+    for radius,i,j,rows in tests:
+        require(end==i<j<radius<=540 and radius>244)
         r=Q(radius,1000)
-        expected={0:ranks[1:3],2:ranks[1:4],3:ranks[:3]}[index]
-        require(len(slots)==len(expected)==len(bounds)-1)
-        require(all(x*radius>=1000*y for x,y in zip(slots,expected)))
-        cut=(1000*ranks[index]+radius-1)//radius
-        n=region(1000,0,0,cut,atoms,bounds[0],0,True)
-        for i,s in enumerate(slots):
-            delta=108170 if index==0 and i==1 else 20000 if index==2 and i==2 else 0
-            for cap in [False,True]:
-                n+=region(1000,0,0,s,atoms,bounds[i+1],delta,cap,restrict=False)
-        for cap in [False,True]:
-            n+=region(1000,0,0,900,atoms,0,0,cap,restrict=False)
-        require(atoms[0][0]==10000 and Q(atoms[0][1],W)>=3*(1-Q('.9')**2))
-        result=r**3*total(atoms,bounds,Q(1))
+        if i<75:
+            require(Q('.943')**2>Q(8,9))
+            for a in (Q(i,1000),Q(j,1000)):
+                for b in (a/3,a/3+Q('.943')*r):
+                    for c in (a/3,Q(1)):
+                        require(sep(a,b,c)<k*k)
+        else:
+            exclude(Q(i,1000),Q(j,1000),r,1)
+        end=j
+        if j<=244:
+            steps=ranks[1:3]
+        else:
+            require(i>=244)
+            steps=ranks[:3]
+        lo=n=0
+        best=1
+        for hi,atoms,bounds in rows:
+            require(lo<hi and len(bounds)==1+len(steps))
+            cut=divup(1000*j,radius)
+            n+=region(1000,0,1000*i//radius,cut,atoms,bounds[0],0,True)
+            for m,step in enumerate(steps):
+                cap=min(hi,divup(1000*step,radius))
+                last=m+1==len(steps)
+                n+=region(1000,0,lo if last else 0,cap,atoms,bounds[m+1],
+                          108170 if last else 0,restrict=False,cut=cut)
+            n+=region(1000,0,0,900,atoms,0,0,restrict=False)
+            require(atoms[0][0]==10000 and Q(atoms[0][1],W)>=3*(1-Q('.9')**2))
+            value=r**3*total(atoms,bounds,Q(1))
+            require(value>eps)
+            best=min(best,value)
+            leaves+=1
+            lo=hi
+        require(lo*radius>=244000)
+        checks+=n
         print('Cap radius, rectangles and lower bound in billionths',
-              radius,n,int(result*10**9),flush=True)
-        require(result>eps)
+              radius,n,int(best*10**9),flush=True)
+    require(end==443)
+    print("Ordered cap checks",leaves,checks)
 
     atoms=[(10000,3197750),(5500,13645),(5250,474304),(4750,31440),
            (4500,21428),(4250,14645),(4000,11235),(3750,8110),
@@ -1232,19 +1295,32 @@ def local_shell(scale):
     for cap in [False,True]:
         boxes+=region(1000,0,0,870,atoms,bounds[4],2325,cap,T=T)
     # The fifth piece may be cut by three planes.
-    exclude(u[3],t,Q('.55'),1)
-    low=550
-    for high,third in [(650,946),(700,907),(750,864),(780,837),(800,817),(808,808)]:
-        exclude(u[3],t,Q(high,1000),Q(third,1000))
-        # If b>=.808 the last row follows from c>=b as well.
-        require(low<=high and third>=550)
-        cut=radial(-443*C//1000,third*C//1000,C,False)
-        loss=divup(atoms[0][1]*(557*W//2000-cut),W)
-        require(loss>=0)
-        boxes+=region(1000,0,443,870,atoms,bounds[4]-loss,2325,
-                      T=T,deep=low)
-        low=high
-    require(low==808)
+    exclude(u[3],t,Q('.40'),1)
+    # a, b, c are first offset and two remaining signed thresholds.
+    # For each a and b interval lower bound c by convex corner tests.
+    for i,j in [(443,700),(700,870)]:
+        low=400
+        for high in [600,650,700,730,750,760,770,775,780,785,*range(787,814,2),820,830,850,880,900,1000]:
+            require(low<high)
+            def safe(z):
+                return all(sep(a,b,c)<k*k
+                           for a in [Q(i,1000),Q(j,1000)]
+                           for b in [a/3,Q(high,1000)]
+                           for c in [a/3,Q(z,1000)])
+            third,stop=low,1001
+            while stop>third+1:
+                mid=(third+stop)//2
+                if safe(mid):
+                    third=mid
+                else:
+                    stop=mid
+            require(third==low or safe(third))
+            cut=radial(-i*C//1000,third*C//1000,C,False)
+            loss=divup(atoms[0][1]*((1000-i)*W//2000-cut),W)
+            require(loss>=0)
+            boxes+=region(1000,0,i,j,atoms,bounds[4]-loss,2325,T=T,deep=low)
+            low=high
+        require(low==1000)
     require(bounds[4]+ds[-1]*sum(p*Q(-r,10000)**3 for r,p in atoms if r<0)<0)
     result=total(atoms,bounds,t**3)
     print('Outer test rectangles and lower bound in billionths',boxes,int(10**9*result))
@@ -1304,7 +1380,7 @@ def occupied(price,a,b,c):
 
 def other_bodies(price,h,pay,extra=0):
     H=price[-1][0]
-    stack=[([0 if extra else 25*C//747,-h,-h],[h,H,H])]
+    stack=[([0 if extra else 11*C//360,-h,-h],[h,H,H])]
     count=0
     while stack:
         lo,hi=stack.pop()
@@ -1312,7 +1388,7 @@ def other_bodies(price,h,pay,extra=0):
         d,e,f=hi
         b=max(-d,b)
         c=max(b,c)
-        if not extra and d*249<25*C:
+        if not extra and d*120<11*C:
             e=min(e,d//3+1)
         if b>e or c>f or 8*a*a+max(0,a-3*e)**2>=8*h*h:
             continue
@@ -1344,7 +1420,7 @@ def affected_edges(price,h,mt,pay,credit,extra=0):
         y=max(x,y)
         X=min(X,Y)
         # Minimum distance to the wedge and distance to the edge line.
-        if x>X or y>Y or (not extra and (8*x*x+max(0,-x-3*y)**2)*249**2<8*(25*C)**2):
+        if x>X or y>Y or (not extra and (8*x*x+max(0,-x-3*y)**2)*120**2<8*(11*C)**2):
             continue
         z2=8*X*X+max(0,x+3*y,-X-3*Y)**2
         if z2>=8*C*C:
@@ -1413,7 +1489,7 @@ def expanded_edges(H,mt,credit):
 
 def owner(h):
     # Upper bound at each inner shell, rounding D/3 upward.
-    d=divup(25*C,249)
+    d=divup(11*C,120)
     n=5000
     require(h%n==0)
     volume=0
@@ -1435,16 +1511,16 @@ def owner(h):
 
 
 def numerator(spheres,pay):
-    d=25*C//249
+    d=11*C//120
     v1=owner(75*C//100)
     v0=sum(k*surface(-d,d,d,H)for H,k in spheres)
-    require(v1<Q(".113791"))
+    require(v1<Q(".106039"))
     return sum(k for H,k in spheres)-Q(v0,W)-pay*(1-v1)
 
 
 def packing():
     angles()
-    scale=Q(200,249)
+    scale=Q(5,6)
     eps,t=local_shell(scale)
     require(Q('.816')**2<Q(2,3))
     require(W==10**7 and C==10**8)
@@ -1452,7 +1528,7 @@ def packing():
     omega=(3*A-Q(1,2))/2
     # Test I about the shifted vertex.
     price=[(125*C//100,197),(195*C//100,658),(230*C//100,602)]
-    pay,credit=419,204
+    pay,credit=413,204
     H,h,mt=price[-1][0],75*C//100,2*C
     require(price==sorted(price) and all(k>0 and r>3*h//2 for r,k in price))
     other_bodies(price,h,pay)
@@ -1471,9 +1547,9 @@ def packing():
     lam,g=Q(pay,1000),Q(credit,1000)
     mt2,T,G=Q(mt2,C),Q(price2[-1][0],C),Q(credit2,1000)
     h2,lam2=Q(h2,C),Q(pay2,1000)
-    D=Q(".375")*scale
-    require(D==Q(25,83))
-    last=4040
+    D=Q(".33")*scale
+    require(D==Q(11,40))
+    last=4000
     rmax=Q(last,50000)
     Rmax=scale*rmax
     rho=t*Rmax
@@ -1521,7 +1597,7 @@ def packing():
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
     print("Reciprocal deficit, upper thousandths",int(1000*(1+beta)/beta)+1)
-    ceiling=Q(19999,20000)
+    ceiling=Q(18899,18900)
     require(1/(1+beta)<=ceiling)
     print(json.dumps({"interval":["4000/4671",str(ceiling)]}))
 
