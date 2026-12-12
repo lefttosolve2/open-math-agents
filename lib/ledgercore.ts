@@ -11,7 +11,7 @@
  */
 import type { Kind } from "@/lib/catalog";
 import type { Event, Leader2, Profile, Solved, Stats } from "@/lib/db";
-import { points as pointsOf } from "@/lib/points";
+import { PHYSICS_POINTS_FROM, physicsPoints, points as pointsOf } from "@/lib/points";
 import { REDUCTION_FILE_RE, STEP_RE } from "@/lib/steps";
 
 export type LedgerKind = "proof" | "reduction" | "statement" | "shorter";
@@ -114,7 +114,11 @@ export type World = {
   entries: number;
   /** Whether a solution's points are held in escrow (see ESCROW_FROM): a proof of a step of an unreleased tree. */
   held: (s: Payable) => boolean;
+  /** What `held` looks at, one row per registered reduction: [id, number of steps, 1 if its tree is released else 0,
+   * its author in lower case]. heldFromTable answers as `held` from these rows alone (lib/profileslice.ts). */
+  escrowTable: () => EscrowRow[];
 };
+export type EscrowRow = [string, number, 0 | 1, string];
 
 export type Lookup = (id: string) => { difficulty: number; kind: Kind; fame?: number; prize?: string | null; forumPosts?: number } | undefined;
 
@@ -126,10 +130,13 @@ export type Lookup = (id: string) => { difficulty: number; kind: Kind; fame?: nu
  *    max(1, sum of the steps' points / 10), the step solvers as contributors;
  *  - reductions/<target>.R<n>.lean: 2 to 4 hypotheses, at most 3 reductions per target (oma_register_reduction), each
  *    step worth max(1, the target's points / n), the database's figure when it has the step;
- *  - statements/<id>.lean and shorter proofs: no points, shown in the person's history.
+ *  - statements/<id>.lean and shorter proofs: no points, shown in the person's history;
+ *  - physics: the credits of physicsCredits (content/physics/results.json), after the mathematics ones and apart from
+ *    them (ids physics:<id>, never a catalogue or step id): they change no mathematics credit.
  */
 export function computeWorld(
   entries: LedgerEntry[], problem: Lookup, dbSteps: Map<string, { points: number; reduction: string }>, repo: string, escrowFrom = ESCROW_FROM,
+  physics: Credit[] = [],
 ): World {
   const sorted = [...entries].sort((a, b) => (a.merged_at < b.merged_at ? -1 : a.merged_at > b.merged_at ? 1 : a.pr - b.pr));
   const url = (n: number) => `https://github.com/${repo}/pull/${n}`;
@@ -271,9 +278,134 @@ export function computeWorld(
       c.points = 0;
     }
   }
+  for (const c of physics) {
+    if (!c.problem_id.startsWith(PHYSICS_PREFIX) || (c.first && firsts.has(c.problem_id))) continue;
+    const own = { ...c };
+    credit(own);
+    if (own.first) firsts.set(own.problem_id, own);
+    event(c.handle, "accepted", c.problem_id, c.pr_url, c.created_at, c.pr_url);
+  }
+  const escrowTable = (): EscrowRow[] =>
+    [...reductions.values()].map((r) => [r.id, r.steps.length, isReleased(r.id) ? 1 : 0, r.handle.toLowerCase()]);
   const people = new Set<string>();
   for (const e of entries) people.add(e.handle.toLowerCase());
-  return { credits, firsts, byHandle, events, ids, handles: people.size, entries: entries.length, held };
+  for (const c of physics) people.add(c.handle.toLowerCase());
+  return { credits, firsts, byHandle, events, ids, handles: people.size, entries: entries.length, held, escrowTable };
+}
+
+/** Ids of physics credits: physics:<problem id>. A colon is in no catalogue, step or reduction id (lib/params.ts
+ * ID_RE), so a physics credit never settles a lease, never marks a mathematics problem solved and never meets a row of
+ * the database (which has no physics solutions): it always reaches the pages as a ledger credit. */
+export const PHYSICS_PREFIX = "physics:";
+
+/** A record of content/physics/results.json (lib/physics-core.ts PhysicsResult), as untrusted JSON. */
+export type PhysicsRecord = Record<string, unknown>;
+/** The best known rigorous enclosure of a certified problem (content/physics/baselines.json); null: unbounded side. */
+export type PhysicsBaseline = { lo?: string | null; hi?: string | null };
+
+type Rat = [bigint, bigint]; // numerator, positive denominator (BigInt() calls: the target is ES2017, no 0n literals)
+const B0 = BigInt(0), B1 = BigInt(1), B10 = BigInt(10);
+const EXACT_RE = /^-?(?:\d{1,200}(?:\.\d{0,200})?|\.\d{1,200})(?:[eE][+-]?\d{1,4})?$|^-?\d{1,200}\/\d{1,200}$/;
+/** An exact rational from "p/q" or a decimal string (as tools/physics_claim.py exact), or null. */
+export function exactRat(x: unknown): Rat | null {
+  if (typeof x !== "string") return null;
+  const s = x.trim();
+  if (!EXACT_RE.test(s)) return null;
+  if (s.includes("/")) {
+    const [p, q] = s.split("/");
+    const d = BigInt(q);
+    return d === B0 ? null : [BigInt(p), d];
+  }
+  const m = /^(-?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(s)!;
+  const exp = Number(m[4] ?? 0) - (m[3] ?? "").length;
+  if (Math.abs(exp) > 1000) return null;
+  let n = BigInt((m[2] || "0") + (m[3] ?? ""));
+  if (m[1]) n = -n;
+  return exp >= 0 ? [n * B10 ** BigInt(exp), B1] : [n, B10 ** BigInt(-exp)];
+}
+const cmpRat = (a: Rat, b: Rat) => {
+  const l = a[0] * b[1], r = b[0] * a[1];
+  return l < r ? -1 : l > r ? 1 : 0;
+};
+
+/**
+ * Whether a certified result is progress over its problem's baseline: [lo, hi] exact with lo < hi, meeting the
+ * baseline, and strictly tighter at one end. No baseline: never (a maintainer sets one first).
+ */
+export function beyondBaseline(interval: unknown, base: PhysicsBaseline | undefined): boolean {
+  if (!base || !Array.isArray(interval) || interval.length !== 2) return false;
+  const lo = exactRat(interval[0]), hi = exactRat(interval[1]);
+  if (!lo || !hi || cmpRat(lo, hi) >= 0) return false;
+  const bl = base.lo == null ? null : exactRat(base.lo), bh = base.hi == null ? null : exactRat(base.hi);
+  if ((base.lo != null && !bl) || (base.hi != null && !bh) || (!bl && !bh)) return false;
+  if ((bl && cmpRat(hi, bl) < 0) || (bh && cmpRat(lo, bh) > 0)) return false; // does not meet the known enclosure
+  return (!!bl && cmpRat(lo, bl) > 0) || (!!bh && cmpRat(hi, bh) < 0);
+}
+
+/**
+ * Credits of physics results, from content/physics/results.json (written only on main: by tools/physics_merge.py
+ * after an automatic check, or by a maintainer with tools/physics_record.py), in record order, as a mathematics proof
+ * is credited: the first VALID result of a problem earns physicsPoints() and is its first solve (physics:<id>); every
+ * later result earns 0 and is shown in the person's history. A record counts from PHYSICS_POINTS_FROM, with its
+ * contract (reproducible: "reproduced"; certified: "certified"), a pull request and the author's login. Valid: signed
+ * off by a reviewer (a maintainer or reviewer agent, tools/physics_record.py --signed-off), and reproduced, or certified
+ * and beyondBaseline. A record without sign-off (an automatic one) earns 0 points and is shown in the history. No double credit: one credit per pull request, none for a program
+ * already credited on the problem (same key: a copy, up to comments and names, tools/physics_merge.py code_key), one
+ * reproduction per person and problem. Points go to the first author listed (the pull request's author).
+ */
+export function physicsCredits(
+  records: PhysicsRecord[], baselines: Record<string, PhysicsBaseline>, repo: string, from = PHYSICS_POINTS_FROM, points = physicsPoints(),
+): Credit[] {
+  const out: Credit[] = [];
+  const prs = new Set<number>();
+  const keys = new Set<string>();
+  const repro = new Set<string>();
+  const won = new Set<string>();
+  for (const r of Array.isArray(records) ? records : []) {
+    if (!r || typeof r !== "object") continue;
+    const pid = typeof r.problem === "string" && /^[a-z0-9][a-z0-9-]{4,70}$/.test(r.problem) ? r.problem : null;
+    const pr = Number(r.pr);
+    const by = Array.isArray(r.by) ? r.by.filter((b): b is string => typeof b === "string" && HANDLE_RE.test(b)) : [];
+    const date = typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : null;
+    const kind = r.verify === "reproducible" && r.outcome === "reproduced" ? "reproduced"
+      : r.verify === "certified" && r.outcome === "certified" ? "certified" : null;
+    if (!pid || !kind || !Number.isInteger(pr) || pr <= 0 || !by.length || !date || date < from || prs.has(pr)) continue;
+    const key = typeof r.key === "string" && /^[0-9a-f]{64}$/.test(r.key) ? `${pid} ${r.key}` : null;
+    if (key && keys.has(key)) continue; // a copy of a credited program
+    const who = `${pid} ${by[0].toLowerCase()}`;
+    if (kind === "reproduced" && repro.has(who)) continue; // one reproduction per person and problem
+    prs.add(pr);
+    if (key) keys.add(key);
+    if (kind === "reproduced") repro.add(who);
+    // Points only for a reviewer's record (tools/physics_record.py --signed-off): an automatic check shows that a program
+    // prints what its own claim.json says (print(42) with {"result": 42} passes), not that it computes the quantity.
+    const valid = r.signed_off === true && (kind === "reproduced" || beyondBaseline(r.interval, baselines?.[pid]));
+    const first = valid && !won.has(pid);
+    if (first) won.add(pid);
+    out.push({
+      problem_id: PHYSICS_PREFIX + pid, handle: by[0], agent: "physics", model: null, polarity: "proof",
+      pr_url: `https://github.com/${repo}/pull/${pr}`, points: first ? points : 0, contributors: by.length > 1 ? by.slice(1) : null,
+      created_at: `${date}T00:00:00.000Z`, first,
+    });
+  }
+  return out;
+}
+
+/** `held` of a world from its escrowTable alone: the same answer for any solution (the escrow looks only at the step's
+ * reduction: its number of steps, whether its tree is released, its author). */
+export function heldFromTable(rows: EscrowRow[], escrowFrom = ESCROW_FROM): (s: Payable) => boolean {
+  const byId = new Map<string, EscrowRow>();
+  for (const r of rows) byId.set(r[0], r);
+  return (s) => {
+    const m = /^(.+)\.H(\d+)$/.exec(s.problem_id);
+    const r = m ? byId.get(m[1]) : undefined;
+    const k = m ? Number(m[2]) : 0;
+    // a step id is exactly <reduction>.H<k>, 1 <= k <= its number of steps (computeWorld)
+    if (!r || !m || String(k) !== m[2] || k < 1 || k > r[1]) return false;
+    if (!(Date.parse(s.created_at) >= escrowFrom)) return false;
+    if (s.polarity === "disproof") return r[3] === s.handle.toLowerCase();
+    return r[2] === 0;
+  };
 }
 
 /** A pull request by its number ("#closed" kept for a closure by reduction), whatever owner its link names: the
@@ -299,11 +431,16 @@ export function extraCredits(world: World, dbSolved: Solved[]): Credit[] {
 export function escrowSolved<T extends { problem_id: string; polarity: string; created_at: string; points: number; handle?: string }>(
   world: World | undefined, rows: T[], handle?: string,
 ): T[] {
-  if (!world) return rows;
+  return world ? escrowWith(world.held, rows, handle) : rows;
+}
+/** escrowSolved with the world's `held` alone. */
+function escrowWith<T extends { problem_id: string; polarity: string; created_at: string; points: number; handle?: string }>(
+  held: World["held"], rows: T[], handle?: string,
+): T[] {
   let out: T[] | null = null;
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    if (r.points > 0 && world.held({ ...r, handle: r.handle ?? handle ?? "" })) {
+    if (r.points > 0 && held({ ...r, handle: r.handle ?? handle ?? "" })) {
       out ??= [...rows];
       out[i] = { ...r, points: 0 };
     }
@@ -312,15 +449,18 @@ export function escrowSolved<T extends { problem_id: string; polarity: string; c
 }
 
 /** Every solved problem: the database's list plus the ledger's first solves it lacks, newest first. */
-export function mergeSolved(dbSolved: Solved[], extra: Credit[], world?: World): Solved[] {
+export function mergeSolved(dbSolved: Solved[], extra0: Credit[], world?: World): Solved[] {
   const db = escrowSolved(world, dbSolved);
+  // the solved list (/solved, /api/solved) is the catalogue's Lean proofs: physics credits are on the board and profiles
+  const extra = extra0.filter((c) => !c.problem_id.startsWith(PHYSICS_PREFIX));
   if (!extra.length) return db;
   return [...db, ...extra.map(strip)].sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0));
 }
 
 export function mergeStats(stats: Stats, extra: Credit[], world: World, now = Date.now()): Stats {
   const have = new Set(stats.solved.map((s) => s.problem_id));
-  const add = extra.filter((c) => !have.has(c.problem_id));
+  // physics credits are points, not catalogue problems solved by Lean proofs (the counts of the home page and the desk)
+  const add = extra.filter((c) => !have.has(c.problem_id) && !c.problem_id.startsWith(PHYSICS_PREFIX));
   if (!add.length && stats.contributors >= world.handles) return stats;
   const day = now - 86400_000;
   return {
@@ -395,44 +535,111 @@ export function mergeBoard(
 
 const asEvent = (e: LEvent) => ({ id: e.id, kind: e.kind, problem_id: e.problem_id, detail: e.detail, created_at: e.created_at });
 
+type ProfileRow = Profile["solutions"][number];
+/**
+ * What one person's profile takes from the ledger (and from the database's solved list the ledger was merged with),
+ * apart from the database's profile itself: mergeProfile is applyProfileSlice(profile, profileSliceOf(...)). Computed
+ * for everyone at once when a Worker builds the ledger, and kept in KV per handle (lib/profileslice.ts), so a profile
+ * page reads its person's slice instead of building the whole ledger (11 Dec 2026: crawled profiles of uncached handles
+ * each built it, 147k entries, and exceeded the Worker's 128 MB, Error 1102).
+ */
+export type ProfileSlice = {
+  /** The handle as spelled in the person's first credit, else first event; null with neither. */
+  name: string | null;
+  /** The person's credits as profile rows (merge order), each with its pull request key (prKey). */
+  rows: { pk: string; row: ProfileRow }[];
+  /** The ledger's events of the person (an "accepted" one only for a credit in rows), merge order. */
+  events: LEvent[];
+  /** Solutions of record closed by someone else's reduction whose steps this person proved. */
+  closures: { problem_id: string; lead: string; created_at: string }[];
+};
+/** The parts of a ledger base every person's slice is made from (made once for all of them). */
+export type SliceContext = { world: World; dbSolved0: Solved[]; dbSolved: Solved[]; dbRow: Map<string, number>; extraPr: Set<string> };
+export function sliceContext(world: World, dbSolved0: Solved[], extra: Credit[]): SliceContext {
+  const dbSolved = escrowSolved(world, dbSolved0);
+  return { world, dbSolved0, dbSolved, dbRow: new Map(dbSolved.map((s, i) => [prKey(s.pr_url), i])), extraPr: new Set(extra.map((c) => prKey(c.pr_url))) };
+}
+const isRecordIn = (ctx: SliceContext, c: Credit) => ctx.dbRow.has(prKey(c.pr_url)) || ctx.extraPr.has(prKey(c.pr_url));
+/** The closures (credits of reductions closed by their steps) that name `k` (lower case) as a contributor, not as lead. */
+export function closuresFor(ctx: SliceContext, k: string): Credit[] {
+  return [...ctx.world.firsts.values()].filter((c) =>
+    c.agent === "reduction" && isRecordIn(ctx, c) && c.handle.toLowerCase() !== k && !!c.contributors?.some((h) => h.toLowerCase() === k));
+}
+/** closuresFor of every contributor at once (lower-cased handle -> closures, in the same order). */
+export function closuresByContributor(ctx: SliceContext): Map<string, Credit[]> {
+  const by = new Map<string, Credit[]>();
+  for (const c of ctx.world.firsts.values()) {
+    if (c.agent !== "reduction" || !c.contributors || !isRecordIn(ctx, c)) continue;
+    const lead = c.handle.toLowerCase();
+    for (const k of new Set(c.contributors.map((h) => h.toLowerCase()))) {
+      if (k === lead) continue;
+      const list = by.get(k) ?? [];
+      list.push(c);
+      by.set(k, list);
+    }
+  }
+  return by;
+}
+
+/** The slice of `k` (a lower-cased handle); closures: closuresFor(ctx, k). */
+export function profileSliceOf(ctx: SliceContext, k: string, closures: Credit[]): ProfileSlice {
+  const { world, dbSolved0, dbSolved, dbRow, extraPr } = ctx;
+  const mine = (world.byHandle.get(k) ?? []).filter((c) => c.agent !== "reduction" || isRecordIn(ctx, c));
+  const minePr = new Set(mine.map((c) => c.pr_url));
+  const evs = (world.events.get(k) ?? []).filter((e) => e.kind !== "accepted" || minePr.has(e.pr));
+  const rows = mine.map((c) => {
+    const index = dbRow.get(prKey(c.pr_url));
+    const d = index === undefined ? undefined : dbSolved[index];
+    const held = index !== undefined ? dbSolved0[index].points - dbSolved[index].points
+      : extraPr.has(prKey(c.pr_url)) ? c.held : undefined;
+    const row: ProfileRow = {
+      ...(held ? { held } : {}),
+      problem_id: d?.problem_id ?? c.problem_id, polarity: d?.polarity ?? c.polarity, pr_url: c.pr_url, agent: d?.agent ?? c.agent,
+      model: d?.model ?? c.model, points: d ? d.points : extraPr.has(prKey(c.pr_url)) ? c.points : 0, created_at: d?.created_at ?? c.created_at,
+    };
+    return { pk: prKey(c.pr_url), row };
+  });
+  return {
+    name: mine[0]?.handle ?? evs[0]?.handle ?? null, rows, events: evs,
+    closures: closures.map((c) => ({ problem_id: c.problem_id, lead: c.handle, created_at: c.created_at })),
+  };
+}
+
 /** One person's profile: the database's, with the ledger's solutions it lacks (union by pull request); built from the
  * ledger alone when the database has none to give. A proof the ledger has but that is not the first solve of its
  * problem shows with no points; a closure by reduction shows only where it is the solution of record. */
 export function mergeProfile(p0: Profile | null, handle: string, world: World, dbSolved0: Solved[], extra: Credit[]): Profile | null {
+  const ctx = sliceContext(world, dbSolved0, extra);
   const k = handle.toLowerCase();
-  const dbSolved = escrowSolved(world, dbSolved0);
+  return applyProfileSlice(p0, handle, profileSliceOf(ctx, k, closuresFor(ctx, k)), world.held);
+}
+
+/** mergeProfile from the person's slice; held: the world's (or heldFromTable of its escrowTable). */
+export function applyProfileSlice(p0: Profile | null, handle: string, slice: ProfileSlice, held: World["held"]): Profile | null {
   let p = p0;
   if (p) {
     // The database's own points, less what is held in escrow.
-    const solutions = escrowSolved(world, p.solutions, p.handle);
+    const original = p.solutions;
+    const solutions = escrowWith(held, original, p.handle);
     const heldPts = p.solutions.reduce((a, s, i) => a + s.points - solutions[i].points, 0);
-    if (heldPts) p = { ...p, solutions, points: Math.max(0, (p.points ?? p.solutions.reduce((a, s) => a + s.points, 0)) - heldPts) };
+    // Only a positive amount actually removed by escrow supports a per-proof explanation.
+    if (heldPts) p = { ...p, solutions: solutions.map((row, i) =>
+      row.points < original[i].points ? { ...row, held: original[i].points - row.points } : row),
+      points: Math.max(0, (p.points ?? p.solutions.reduce((a, s) => a + s.points, 0)) - heldPts) };
   }
-  const dbRow = new Map(dbSolved.map((s) => [prKey(s.pr_url), s]));
-  const extraPr = new Set(extra.map((c) => prKey(c.pr_url)));
-  const isRecord = (c: Credit) => dbRow.has(prKey(c.pr_url)) || extraPr.has(prKey(c.pr_url));
-  const mine = (world.byHandle.get(k) ?? []).filter((c) => c.agent !== "reduction" || isRecord(c));
-  const minePr = new Set(mine.map((c) => c.pr_url));
-  const evs = (world.events.get(k) ?? []).filter((e) => e.kind !== "accepted" || minePr.has(e.pr));
+  const evs = slice.events;
+  const closures = slice.closures;
   const known = new Set((p?.solutions ?? []).map((s) => prKey(s.pr_url)));
-  const added = mine.filter((c) => !known.has(prKey(c.pr_url))).map((c) => {
-    const d = dbRow.get(prKey(c.pr_url));
-    return {
-      problem_id: d?.problem_id ?? c.problem_id, polarity: d?.polarity ?? c.polarity, pr_url: c.pr_url, agent: d?.agent ?? c.agent,
-      model: d?.model ?? c.model, points: d ? d.points : extraPr.has(prKey(c.pr_url)) ? c.points : 0, created_at: d?.created_at ?? c.created_at,
-    };
-  });
+  const added = slice.rows.filter((r) => !known.has(r.pk)).map((r) => ({ ...r.row }));
   const gained = added.reduce((a, s) => a + s.points, 0);
-  const closures = [...world.firsts.values()].filter((c) =>
-    c.agent === "reduction" && isRecord(c) && c.handle.toLowerCase() !== k && !!c.contributors?.some((h) => h.toLowerCase() === k));
   const byDate = <T extends { created_at: string }>(a: T, b: T) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0);
   if (!p) {
-    if (!mine.length && !evs.length && !closures.length) return null;
+    if (!slice.rows.length && !evs.length && !closures.length) return null;
     const events = [...evs].sort(byDate).map(asEvent);
     return {
-      handle: mine[0]?.handle ?? evs[0]?.handle ?? handle,
+      handle: slice.name ?? handle,
       solutions: added.sort(byDate),
-      contributed: closures.map((c) => ({ problem_id: c.problem_id, lead: c.handle, created_at: c.created_at })),
+      contributed: closures.map((c) => ({ problem_id: c.problem_id, lead: c.lead, created_at: c.created_at })),
       points: gained, live: [], events, claims: 0,
       firstSeen: events.length ? events[events.length - 1].created_at : null,
     };
@@ -447,7 +654,7 @@ export function mergeProfile(p0: Profile | null, handle: string, world: World, d
     .map(asEvent);
   const contributed = [...(p.contributed ?? [])];
   const haveContrib = new Set(contributed.map((c) => c.problem_id));
-  for (const c of closures) if (!haveContrib.has(c.problem_id)) contributed.push({ problem_id: c.problem_id, lead: c.handle, created_at: c.created_at });
+  for (const c of closures) if (!haveContrib.has(c.problem_id)) contributed.push({ problem_id: c.problem_id, lead: c.lead, created_at: c.created_at });
   if (!added.length && !extraEvents.length && contributed.length === (p.contributed?.length ?? 0)) return p;
   return {
     ...p,
