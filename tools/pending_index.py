@@ -96,6 +96,9 @@ def open_index(path, repo):
         cols = {row[1] for row in db.execute("PRAGMA table_info(file_titles)")}
         if "kind" not in cols:
             db.execute("ALTER TABLE file_titles ADD COLUMN kind TEXT")
+        # Older rows have no observed path or timestamp.
+        if "evidence" not in cols:
+            db.execute("ALTER TABLE file_titles ADD COLUMN evidence TEXT")
         for table in ("live", "census"):
             db.execute(f"CREATE TABLE IF NOT EXISTS {table}(pr INTEGER PRIMARY KEY, created TEXT NOT NULL, github_id INTEGER NOT NULL, body TEXT NOT NULL)")
         if meta(db, "repo") not in (None, repo):
@@ -256,8 +259,14 @@ def refresh_file_titles(db, api):
     deadline = time.monotonic() + 25
     with db:
         db.execute("DELETE FROM file_titles WHERE pr NOT IN (SELECT pr FROM live)")
+        # A retarget or revision may later return to the same head. Keep its
+        # title cache but do not revive invalidated evidence.
+        db.execute("""UPDATE file_titles SET evidence=NULL WHERE evidence IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM live l WHERE l.pr=file_titles.pr AND file_titles.head=json_extract(l.body, '$.head')
+            AND json_extract(l.body, '$.file_node') IS NOT NULL)""")
     if api.remaining < 200:
         return
+    repository = meta(db, "repo")
     query = """
         SELECT l.pr, json_extract(l.body, '$.head'), json_extract(l.body, '$.file_node'), json_extract(l.body, '$.title')
         FROM live l LEFT JOIN file_titles f ON f.pr=l.pr AND f.head=json_extract(l.body, '$.head')
@@ -270,6 +279,25 @@ def refresh_file_titles(db, api):
         newest = db.execute(query + " ORDER BY l.created DESC, l.github_id DESC LIMIT 280").fetchall()
         seen = set(oldest)
         pending += [r for r in newest if r not in seen][:245]
+    # Fill only unused slots in the last existing request. Old positive cache
+    # entries from before the migration have a kind but no observation. A
+    # same-head hit also outlives the scout's two-hour evidence window.
+    # Never start another request for scouts or move a filing lookup back.
+    spare = -len(pending) % 35
+    renew = set()
+    if spare:
+        # Rotate past missing or unsuccessful lookups, wrapping at the end.
+        cursor = int(meta(db, "scout_cursor") or 0)
+        extra = db.execute("""
+            SELECT l.pr, f.head, json_extract(l.body, '$.file_node'), json_extract(l.body, '$.title')
+            FROM file_titles f JOIN live l ON l.pr=f.pr AND f.head=json_extract(l.body, '$.head')
+            WHERE f.kind IS NOT NULL AND json_extract(l.body, '$.file_node') IS NOT NULL
+              AND ((f.evidence IS NULL AND f.problem IS NOT NULL)
+                   OR json_extract(f.evidence, '$.observedAt') <= ?)
+            ORDER BY f.pr <= ?, f.pr LIMIT ?
+        """, (utc(time.time() - 7200), cursor, spare)).fetchall()
+        renew = {r[0] for r in extra}
+        pending.extend(extra)
     for start in range(0, len(pending), 35):
         if api.remaining < 200 or time.monotonic() + 8 > deadline:
             break
@@ -277,7 +305,10 @@ def refresh_file_titles(db, api):
         expected = {node: (n, head, title) for n, head, node, title in group}
         try:
             with db:
-                for row in api.files(list(expected)):
+                results = api.files(list(expected))
+                if group[-1][0] in renew:
+                    put(db, "scout_cursor", group[-1][0])
+                for row in results:
                     got = expected.get(row["id"]) if row else None
                     if not got or got[:2] != (row["number"], row["headRefOid"]):
                         continue
@@ -285,16 +316,27 @@ def refresh_file_titles(db, api):
                         continue
                     problem = None
                     kind = ""
+                    evidence = None
                     if row["changedFiles"] == 1:
                         files = row["files"]["nodes"]
                         if len(files) != 1:
                             continue
                         file = files[0]
                         match = re.fullmatch(r"(proofs|reductions|statements)/([A-Za-z0-9_.'-]{1,200})\.lean", file["path"])
-                        if match and (file["changeType"] == "ADDED" or (match[1] == "proofs" and file["changeType"] == "MODIFIED")):
-                            problem = match[2]
-                            kind = file_kind(file["path"], got[2] or "") or ""
-                    db.execute("INSERT OR REPLACE INTO file_titles VALUES (?,?,?,?)", (row["number"], row["headRefOid"], problem, kind))
+                        if match and file["changeType"] in ("ADDED", "MODIFIED"):
+                            evidence = json.dumps({"path": file["path"], "head": row["headRefOid"],
+                                                   "repository": repository, "base": row["baseRefName"],
+                                                   "observedAt": utc(time.time())}, separators=(",", ":"))
+                            if file["changeType"] == "ADDED" or match[1] == "proofs":
+                                problem = match[2]
+                                kind = file_kind(file["path"], got[2] or "") or ""
+                    if row["number"] in renew:
+                        # Optional observations must not change the filing ID or queue kind.
+                        db.execute("UPDATE file_titles SET evidence=? WHERE pr=? AND head=?",
+                                   (evidence, row["number"], row["headRefOid"]))
+                        continue
+                    db.execute("INSERT OR REPLACE INTO file_titles(pr,head,problem,kind,evidence) VALUES (?,?,?,?,?)",
+                               (row["number"], row["headRefOid"], problem, kind, evidence))
         except (Deferred, KeyError, TypeError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
             print(f"pending index: file lookups will resume ({exc})", file=sys.stderr)
             break
@@ -305,8 +347,8 @@ def write_rows(db, path):
     with temp.open("w") as output:
         # GitHub orders equal creation timestamps by the underlying PR database ID.
         # Concurrently opened PRs can receive repository numbers in a different order.
-        for body, problem, kind in db.execute("""
-                SELECT l.body, f.problem, f.kind FROM live l LEFT JOIN file_titles f
+        for body, problem, kind, evidence in db.execute("""
+                SELECT l.body, f.problem, f.kind, f.evidence FROM live l LEFT JOIN file_titles f
                 ON f.pr=l.pr AND json_extract(l.body, '$.file_node') IS NOT NULL AND f.head=json_extract(l.body, '$.head')
                 ORDER BY l.created DESC, l.github_id DESC"""):
             # The publisher reads title as a problem ID. Kind comes from the file path, before that overwrite.
@@ -317,6 +359,9 @@ def write_rows(db, path):
                 changed = True
             if problem is not None:
                 row["title"] = problem
+                changed = True
+            if evidence is not None:
+                row["matchEvidence"] = json.loads(evidence)
                 changed = True
             if changed:
                 body = json.dumps(row, separators=(",", ":"), ensure_ascii=False)

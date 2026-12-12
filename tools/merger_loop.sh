@@ -761,7 +761,10 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   # and waiting for its verdict, rejected with the reason, labelled needs-human-review) and the size of GitHub's queue:
   # the site shows each contributor where their submissions stand (/a/<handle>, /api/pending?handle=). Same single
   # listing of the open pull requests as before, plus one call for the number of queued checks.
-  local CUT PID reply; CUT=$(iso $(( $(date -u +%s) - 129600 )))
+  local CUT PID reply now evidence_listed_from
+  now=$(date -u +%s) || return 1
+  CUT=$(iso $(( now - 129600 )))
+  evidence_listed_from=$(iso "$now") || return 1
   PID='def pid: .title | sub("^(proof|disproof|statement|reduction|reduce|step|formalize|Proof)\\s*:\\s*"; "") | gsub("^\\s+|\\s+$"; "");'
   list_pending_pulls || { echo "$(date -u +%H:%M:%S) pending: incomplete GitHub listing, retaining published snapshot" >> "$ROOT/merger_out.txt"; return 1; }
   local OIDC=""
@@ -802,6 +805,7 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
       end;
     (.number|tostring) as $key | {pr: .number, id: pid, by: .by, since: .created_at} +
     (if kind == null then {} else {kind: kind} end) +
+    (if .matchEvidence then {matchEvidence} else {} end) +
     (if $chk[0][$key] then {st: "checking"} elif $ver[0][$key] then {st: "verdict"}
      elif $rej[0][$key] then {st: "rejected"} + ($why[0][$key] // {})
      elif .review then {st: "review"} else {} end)' open_all.jsonl | jq -s '.' > open_states.json || return 1
@@ -811,7 +815,8 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   # verdicts given in the last hour (one done/pr.<n>.<head> per verdict): the pace that the site's wait estimates use
   PERHOUR=$(awk -v t=$(( $(date -u +%s) - 3600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l); [[ "$PERHOUR" =~ ^[0-9]+$ ]] || PERHOUR=0
   jq -n --slurpfile items open_prs.json --slurpfile prs open_states.json --arg oidc "$OIDC" --argjson running "$RUNNING" --argjson queued "$QUEUED" --argjson perhour "$PERHOUR" \
-    '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), queue: {running: $running, queued: $queued, perHour: $perhour}}' > pending_post.json || return 1
+    --arg began "$evidence_listed_from" \
+    '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), evidenceComplete: true, evidenceListedFrom: $began, queue: {running: $running, queued: $queued, perHour: $perhour}}' > pending_post.json || return 1
   reply=$(curl -fsS -m 60 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
     -H 'Content-Type: application/json' --data-binary @pending_post.json) || return 1
   jq -e '.ok == true' <<< "$reply" >/dev/null || return 1

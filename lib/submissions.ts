@@ -1,5 +1,6 @@
 import "server-only";
 import { readSnapshot } from "@/lib/pending-snapshot";
+import { OPEN_LIST_MAX_AGE, separateScoutRows, type FileObservation } from "@/lib/pending-matches";
 import { pendingKv } from "@/lib/pendingprs";
 import { readLedger, type LedgerEntry } from "@/lib/ledger";
 import { mergedOrder } from "@/lib/profileslice";
@@ -19,11 +20,22 @@ import { etaMinutes, queuePlace, type QueueKind } from "@/lib/queueplace";
  * Fewer than that is reported as no estimate. Position and blockers are lib/queueplace.ts.
  */
 export const PRS_KEY = "pending:prs:v1";
-export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string; f?: string; kind?: QueueKind };
+export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string; f?: string; kind?: QueueKind; matchEvidence?: FileObservation };
 /** `listedFrom`: when the merger's listing began (when it sends it): every pull request opened before then is on the list. */
 /** `open`: the number of every open pull request not rejected ([batch] ones included: `prs` lists only those whose
  *  title is a problem id), for the queue's filing-order hold (app/api/queue/route.ts). */
-export type PrList = { at: string; listedFrom?: string; open?: number[]; queue: { running: number; queued: number | null; perHour?: number | null }; prs: PublishedPr[] };
+export type PrList = {
+  at: string;
+  listedFrom?: string;
+  open?: number[];
+  evidenceComplete?: boolean;
+  evidenceListedFrom?: string;
+  fallback?: boolean;
+  scoutStart?: number;
+  scoutRows?: PublishedPr[];
+  queue: { running: number; queued: number | null; perHour?: number | null };
+  prs: PublishedPr[];
+};
 export type SubmissionState = "sent" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
 export type Submission = {
   state: SubmissionState;
@@ -64,7 +76,8 @@ function placeOf(list: PrList, p: PublishedPr) {
 let mem: { at: number; list: PrList | null } | null = null;
 
 /** A list under two hours old: older ones no longer stand for the open pull requests. */
-const fresh = (l: PrList | null | undefined): l is PrList => !!l && Date.now() - Date.parse(l.at) < 7200_000;
+const fresh = (l: PrList | null | undefined): l is PrList => !!l && Date.now() - Date.parse(l.at) < OPEN_LIST_MAX_AGE;
+const asFallback = (list: PrList): PrList => list.fallback ? list : { ...list, fallback: true };
 
 /** The merger's latest list (cached 5 minutes per isolate, never past its own two hours), or the last good one this
  *  isolate read while that is under two hours old, or null. */
@@ -73,11 +86,12 @@ export async function getPrList(): Promise<PrList | null> {
   let list: PrList | null = null;
   try {
     const kv = pendingKv();
-    list = kv && await readSnapshot<PublishedPr, "prs", PrList>(kv, PRS_KEY, "prs");
+    list = kv && await readSnapshot<PublishedPr, "prs", PrList>(kv, PRS_KEY, "prs", asFallback);
+    if (list) list = separateScoutRows(list);
   } catch {
     // Immutable overflow pages can reach a colo after their root: the last good list below, while it is fresh.
   }
-  if (!fresh(list)) list = fresh(mem?.list) ? mem!.list : null;
+  if (!fresh(list)) list = fresh(mem?.list) ? asFallback(mem!.list) : null;
   mem = { at: Date.now(), list };
   return list;
 }

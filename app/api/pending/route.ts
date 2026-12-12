@@ -8,13 +8,14 @@ import { HANDLE_RE } from "@/lib/params";
 import { openPrNumbers } from "@/lib/submitcore";
 import { normalizeOthers, othersRows } from "@/lib/otherprs-core";
 import { OTHERS_KEY } from "@/lib/otherprs";
+import { earliestForPaths, fileObservation, scoutCacheAge, SUBMISSION_PATH_RE } from "@/lib/pending-matches";
+import { REPO } from "@/lib/site";
 import { NextResponse } from "next/server";
 
 const ID_RE = /^[A-Za-z0-9_.'-]{1,200}$/;
 const HEAD_RE = /^[0-9a-f]{40}$/;
 const STATES = new Set(["checking", "verdict", "rejected", "review"]);
 const KINDS = new Set(["proof", "disproof", "statement", "reduction", "step"]);
-const SUBMISSION_PATH_RE = /^(proofs|reductions|statements)\/[A-Za-z0-9_.'-]{1,200}\.lean$/;
 
 function recoveredReasons(kv: PendingKv): Response {
   async function* chunks() {
@@ -78,19 +79,29 @@ export async function POST(req: Request) {
   let prs = 0;
   let listed = new Set<number>();
   if (Array.isArray(b.prs)) {
+    const scoutRows: PublishedPr[] = [];
     const list: PublishedPr[] = b.prs
-      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown; kind?: unknown })
-      .filter((x) => Number.isInteger(x.pr) && typeof x.id === "string" && ID_RE.test(x.id) && typeof x.by === "string" && HANDLE_RE.test(x.by.replace(/\[bot\]$/, "")))
-      .map((x) => ({
-        pr: x.pr as number, id: x.id as string, by: x.by as string, since: typeof x.since === "string" ? x.since.slice(0, 25) : "",
-        ...(typeof x.st === "string" && STATES.has(x.st) ? { st: x.st } : {}),
-        ...(x.st === "rejected" && typeof x.reason === "string" && x.reason &&
-          typeof x.reasonHead === "string" && HEAD_RE.test(x.reasonHead) ? { reasonHead: x.reasonHead } : {}),
-        ...(typeof x.reason === "string" && x.reason ? { reason: x.reason.replace(/\s+/g, " ").slice(0, 300) } : {}),
-        // the submitted file, when the merger sends it: view=earliest matches by it instead of the title
-        ...(typeof x.f === "string" && SUBMISSION_PATH_RE.test(x.f) ? { f: x.f } : {}),
-        ...(typeof x.kind === "string" && KINDS.has(x.kind) ? { kind: x.kind as "proof" | "disproof" | "statement" | "reduction" | "step" } : {}),
-      }));
+      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown; kind?: unknown; matchEvidence?: unknown })
+      .filter((x) => Number.isInteger(x.pr) && typeof x.by === "string" && HANDLE_RE.test(x.by.replace(/\[bot\]$/, "")))
+      .flatMap((x) => {
+        const author = { pr: x.pr as number, by: x.by as string, since: typeof x.since === "string" ? x.since.slice(0, 25) : "" };
+        const matchEvidence = fileObservation(x.matchEvidence, REPO, at);
+        if (typeof x.id !== "string" || !ID_RE.test(x.id)) {
+          // An edited statement or reduction may have no filing ID. Isolate these observations from
+          // the contributor list, assignment caps, estimates and standard filing-order responses.
+          if (matchEvidence && x.st !== "rejected") scoutRows.push({ ...author, id: "", matchEvidence });
+          return [];
+        }
+        return [{ ...author, id: x.id, ...(matchEvidence ? { matchEvidence } : {}),
+          ...(typeof x.st === "string" && STATES.has(x.st) ? { st: x.st } : {}),
+          ...(x.st === "rejected" && typeof x.reason === "string" && x.reason &&
+            typeof x.reasonHead === "string" && HEAD_RE.test(x.reasonHead) ? { reasonHead: x.reasonHead } : {}),
+          ...(typeof x.reason === "string" && x.reason ? { reason: x.reason.replace(/\s+/g, " ").slice(0, 300) } : {}),
+          // the submitted file, when the merger sends it: view=earliest matches by it instead of the title
+          ...(typeof x.f === "string" && SUBMISSION_PATH_RE.test(x.f) ? { f: x.f } : {}),
+          ...(typeof x.kind === "string" && KINDS.has(x.kind) ? { kind: x.kind as "proof" | "disproof" | "statement" | "reduction" | "step" } : {}),
+        }];
+      });
     const n = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : null);
     const queue = { running: n(b.queue?.running) ?? 0, queued: n(b.queue?.queued), perHour: n(b.queue?.perHour) };
     // when the merger's listing began, if it says (filing order: every pull request opened before then is listed)
@@ -99,7 +110,13 @@ export async function POST(req: Request) {
     // open: every open pull request's number, before the problem-id filter above ([batch] titles fail it), less the
     // rejected ones (as view=earliest): the queue's filing-order hold (app/api/queue/route.ts)
     const open = openPrNumbers(b.prs);
-    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, open, ...(listedFrom ? { listedFrom } : {}) }, list);
+    const coverage = "evidenceComplete" in b && b.evidenceComplete === true &&
+      "evidenceListedFrom" in b && typeof b.evidenceListedFrom === "string" &&
+      Date.parse(b.evidenceListedFrom) <= Date.parse(at)
+      ? { evidenceComplete: true, evidenceListedFrom: new Date(b.evidenceListedFrom).toISOString() } : {};
+    // Publish observations in the same generation as the filing list.
+    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, open, ...(listedFrom ? { listedFrom } : {}), ...coverage,
+      ...(scoutRows.length ? { scoutStart: list.length } : {}) }, scoutRows.length ? list.concat(scoutRows) : list);
     prs = list.length;
     listed = new Set(list.map((p) => p.pr));
   }
@@ -134,23 +151,8 @@ export async function GET(req: Request) {
     }
     const list = await getPrList();
     if (!list) return json({ error: "submission_list_unavailable" }, 503);
-    const byPath = new Map<string, string>(), byId = new Map<string, string[]>();
-    for (const x of paths) {
-      byPath.set(x, x);
-      const id = x.slice(x.indexOf("/") + 1, -5).toLowerCase();
-      byId.set(id, [...(byId.get(id) ?? []), x]);
-    }
-    const earliest: Record<string, { pr: number; by: string; since: string }> = {};
-    for (const p of list.prs) {
-      if (p.st === "rejected" || (p.by ?? "").toLowerCase() === by) continue;
-      const hits = typeof p.f === "string" ? (byPath.has(p.f) ? [p.f] : []) : (byId.get(String(p.id).toLowerCase()) ?? []);
-      for (const x of hits) {
-        const e = earliest[x];
-        if (!e || p.pr < e.pr) earliest[x] = { pr: p.pr, by: p.by, since: p.since };
-      }
-    }
-    return NextResponse.json({ asOf: list.at, ...(list.listedFrom ? { listedFrom: list.listedFrom } : {}), earliest },
-      { headers: { "Cache-Control": "public, s-maxage=60" } });
+    const result = earliestForPaths(list, paths, by, params.get("evidence") === "1");
+    return NextResponse.json(result, { headers: { "Cache-Control": `public, s-maxage=${scoutCacheAge(result.evidence)}` } });
   }
   const handle = params.get("handle") ?? "";
   if (!HANDLE_RE.test(handle)) return json({ error: "bad_request", hint: "GET /api/pending?handle=<your GitHub handle>" }, 400);
