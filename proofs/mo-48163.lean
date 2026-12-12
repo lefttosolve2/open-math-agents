@@ -14,9 +14,8 @@ private theorem strip (d : ℝ) :
   have hm (a : ℝ) : ENNReal.ofReal (max 0 a) = ENNReal.ofReal a := by simp
   rw [hm]
   congr 1
-  by_cases hd : 0 ≤ d
-  · rw [abs_of_nonneg hd, max_eq_left (by linarith : -d ≤ 0), min_eq_right (by linarith : 1-d ≤ 1), sub_zero]
-  · rw [abs_of_neg (lt_of_not_ge hd), max_eq_right (by linarith : 0 ≤ -d), min_eq_left (by linarith : 1 ≤ 1-d)]
+  simp only [min_def, max_def, abs_eq_max_neg]
+  split_ifs <;> linarith
 
 theorem OMA.solution : type_of% @OMA.S_mo_48163.main := by
   intro n hn angle
@@ -40,18 +39,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_48163.main := by
     have hg : Measurable g := measurable_const.prodMk measurable_id
     change (∫⁻ x, f u x) = volume (g ⁻¹' A)
     rw [← lintegral_indicator_one (hA.preimage hg)]
-    apply lintegral_congr
-    intro x
-    exact (Set.indicator_comp_right g (g := (1 : U × X → ENNReal)) (x := x)).symm
+    exact lintegral_congr fun x => (Set.indicator_comp_right g (g := (1 : U × X → ENNReal)) (x := x)).symm
   have hright (x : X) : (∫⁻ u, f u x ∂μ) = ∏ i : I, ENNReal.ofReal (max 0 (1 - |gridCoord (angle i.1) x i.2|)) := by
     let g : U → U × X := fun u => (u,x)
     have hg : Measurable g := measurable_id.prodMk measurable_const
     calc
       (∫⁻ u, f u x ∂μ) = μ (g ⁻¹' A) := by
         rw [← lintegral_indicator_one (hA.preimage hg)]
-        apply lintegral_congr
-        intro u
-        exact (Set.indicator_comp_right g (g := (1 : U × X → ENNReal)) (x := u)).symm
+        exact lintegral_congr fun u => (Set.indicator_comp_right g (g := (1 : U × X → ENNReal)) (x := u)).symm
       _ = ∏ i : I, (volume.restrict (Ico (0 : ℝ) 1)) {t : ℝ | t + gridCoord (angle i.1) x i.2 ∈ Ico (0 : ℝ) 1} := by
         rw [show g ⁻¹' A = univ.pi (fun i : I => {t : ℝ | t + gridCoord (angle i.1) x i.2 ∈ Ico (0 : ℝ) 1}) by
           ext u
