@@ -5,7 +5,7 @@ namespace Proof_S_arxiv_2304_01145
 open Finset Filter
 open OMA.S_arxiv_2304_01145 (Draw unfinishedHistoryCount expectedCoverTime)
 
-lemma card_draw (n r : ℕ) : Fintype.card (Draw n r) = n.choose r := by
+lemma q0 (n r : ℕ) : Fintype.card (Draw n r) = n.choose r := by
   classical
   have e : Draw n r ≃ ↥((Finset.univ : Finset (Fin n)).powersetCard r) :=
     Equiv.subtypeEquivRight fun A => by simp [Finset.mem_powersetCard]
@@ -17,11 +17,11 @@ def Adj {n r : ℕ} (A B : Draw n r) : Prop := (A.val \ B.val).card = 1
 instance {n r : ℕ} (A B : Draw n r) : Decidable (Adj A B) :=
   inferInstanceAs (Decidable ((A.val \ B.val).card = 1))
 
-lemma adj_symm {n r : ℕ} {A B : Draw n r} : Adj A B ↔ Adj B A := by
+lemma q1 {n r : ℕ} {A B : Draw n r} : Adj A B ↔ Adj B A := by
   unfold Adj
   rw [Finset.card_sdiff, Finset.card_sdiff, A.property, B.property, inter_comm]
 
-def replace {n r : ℕ} (A : Draw n r) (i j : Fin n)
+def q2 {n r : ℕ} (A : Draw n r) (i j : Fin n)
     (hi : i ∈ A.val) (hj : j ∉ A.val) : Draw n r :=
   ⟨insert j (A.val.erase i), by
     rw [card_insert_of_notMem (fun h => hj (mem_of_mem_erase h)),
@@ -30,48 +30,48 @@ def replace {n r : ℕ} (A : Draw n r) (i j : Fin n)
     rw [A.property] at hc
     omega⟩
 
-lemma left_difference {n r : ℕ} (A : Draw n r) {i j : Fin n}
+lemma q3 {n r : ℕ} (A : Draw n r) {i j : Fin n}
     (hi : i ∈ A.val) (hj : j ∉ A.val) :
-    A.val \ (replace A i j hi hj).val = {i} := by
+    A.val \ (q2 A i j hi hj).val = {i} := by
   have hij : i ≠ j := fun e => hj (e ▸ hi)
   ext x
   by_cases h : x = i
   · subst x
-    simp [replace, hi, hij]
-  · simp [replace, h]
+    simp [q2, hi, hij]
+  · simp [q2, h]
     aesop
 
-lemma right_difference {n r : ℕ} (A : Draw n r) {i j : Fin n}
+lemma q4 {n r : ℕ} (A : Draw n r) {i j : Fin n}
     (hi : i ∈ A.val) (hj : j ∉ A.val) :
-    (replace A i j hi hj).val \ A.val = {j} := by
+    (q2 A i j hi hj).val \ A.val = {j} := by
   ext x
   by_cases h : x = j
   · subst x
-    simp [replace, hj]
-  · simp [replace, h]
+    simp [q2, hj]
+  · simp [q2, h]
 
-noncomputable def neighborEquiv {n r : ℕ} (A : Draw n r) :
+noncomputable def q5 {n r : ℕ} (A : Draw n r) :
     (↥A.val × ↥(A.valᶜ)) ≃ {B : Draw n r // Adj A B} :=
   Equiv.ofBijective
     (fun (ij : ↥A.val × ↥(A.valᶜ)) =>
       let hj : ij.2.val ∉ A.val := mem_compl.mp ij.2.property
-      ⟨replace A ij.1.val ij.2.val ij.1.property hj, by
-        simp [Adj, left_difference A ij.1.property hj]⟩) (by
+      ⟨q2 A ij.1.val ij.2.val ij.1.property hj, by
+        simp [Adj, q3 A ij.1.property hj]⟩) (by
     constructor
     · rintro ⟨i, j⟩ ⟨i', j'⟩ h
       have hB := congrArg (fun B : {B : Draw n r // Adj A B} => B.val) h
-      change replace A i.val j.val i.property (mem_compl.mp j.property) =
-        replace A i'.val j'.val i'.property (mem_compl.mp j'.property) at hB
+      change q2 A i.val j.val i.property (mem_compl.mp j.property) =
+        q2 A i'.val j'.val i'.property (mem_compl.mp j'.property) at hB
       have h₁ : ({i.val} : Finset (Fin n)) = {i'.val} := by
-        rw [← left_difference A i.property (mem_compl.mp j.property), hB,
-          left_difference A i'.property (mem_compl.mp j'.property)]
+        rw [← q3 A i.property (mem_compl.mp j.property), hB,
+          q3 A i'.property (mem_compl.mp j'.property)]
       have h₂ : ({j.val} : Finset (Fin n)) = {j'.val} := by
-        rw [← right_difference A i.property (mem_compl.mp j.property), hB,
-          right_difference A i'.property (mem_compl.mp j'.property)]
+        rw [← q4 A i.property (mem_compl.mp j.property), hB,
+          q4 A i'.property (mem_compl.mp j'.property)]
       exact Prod.ext (Subtype.ext (by simpa using h₁)) (Subtype.ext (by simpa using h₂))
     · rintro ⟨B, hB⟩
       obtain ⟨i, hi⟩ := card_eq_one.mp hB
-      obtain ⟨j, hj⟩ := card_eq_one.mp (adj_symm.mp hB)
+      obtain ⟨j, hj⟩ := card_eq_one.mp (q1.mp hB)
       have hi' : i ∈ A.val ∧ i ∉ B.val := mem_sdiff.mp (by simp [hi])
       have hj' : j ∈ B.val ∧ j ∉ A.val := mem_sdiff.mp (by simp [hj])
       use (⟨i, hi'.1⟩, ⟨j, mem_compl.mpr hj'.2⟩)
@@ -94,21 +94,21 @@ noncomputable def neighborEquiv {n r : ℕ} (A : Draw n r) :
         · exact Or.inr ⟨fun he => hi'.2 (he ▸ hx), h⟩
         · exact Or.inl (jh x hx h))
 
-noncomputable def stepWeight {n r : ℕ} (A B : Draw n r) : ℝ :=
+noncomputable def q6 {n r : ℕ} (A B : Draw n r) : ℝ :=
   if Adj A B then ((r * (n - r) : ℕ) : ℝ)⁻¹ else 0
 
-lemma stepWeight_nonneg {n r : ℕ} (A B : Draw n r) : 0 ≤ stepWeight A B := by
-  unfold stepWeight
+lemma q7 {n r : ℕ} (A B : Draw n r) : 0 ≤ q6 A B := by
+  unfold q6
   split <;> positivity
 
-lemma stepWeight_symm {n r : ℕ} (A B : Draw n r) : stepWeight A B = stepWeight B A := by
-  simp only [stepWeight, adj_symm (A := A) (B := B)]
+lemma q8 {n r : ℕ} (A B : Draw n r) : q6 A B = q6 B A := by
+  simp only [q6, q1 (A := A) (B := B)]
 
-lemma sum_stepWeight {n r : ℕ} (hr : 0 < r) (hn : r < n) (A : Draw n r) :
-    ∑ B, stepWeight A B = 1 := by
-  unfold stepWeight
+lemma q9 {n r : ℕ} (hr : 0 < r) (hn : r < n) (A : Draw n r) :
+    ∑ B, q6 A B = 1 := by
+  unfold q6
   rw [← sum_filter, sum_subtype _ (fun x => mem_filter_univ x), ←
-    Fintype.sum_equiv (neighborEquiv A) _ _ (fun _ => rfl), sum_const,
+    Fintype.sum_equiv (q5 A) _ _ (fun _ => rfl), sum_const,
     card_univ, Fintype.card_prod, Fintype.card_coe, Fintype.card_coe,
     card_compl, Fintype.card_fin, A.property, nsmul_eq_mul]
   have hd : 0 < r * (n - r) := Nat.mul_pos hr (Nat.sub_pos_of_lt hn)
@@ -116,14 +116,14 @@ lemma sum_stepWeight {n r : ℕ} (hr : 0 < r) (hn : r < n) (A : Draw n r) :
 
 
 lemma step_sum_replacements {n r : ℕ} (A : Draw n r) (f : Draw n r → ℝ) :
-    (∑ B, stepWeight A B * f B) =
+    (∑ B, q6 A B * f B) =
       ((r * (n - r) : ℕ) : ℝ)⁻¹ *
         ∑ i : ↥A.val, ∑ j : ↥(A.valᶜ),
-          f (replace A i.val j.val i.property (mem_compl.mp j.property)) := by
+          f (q2 A i.val j.val i.property (mem_compl.mp j.property)) := by
   classical
-  simp_rw [stepWeight, ite_mul, zero_mul]
+  simp_rw [q6, ite_mul, zero_mul]
   rw [← sum_filter, sum_subtype _ (fun x => mem_filter_univ x)]
-  rw [← Fintype.sum_equiv (neighborEquiv A) _ _ (fun _ => rfl)]
+  rw [← Fintype.sum_equiv (q5 A) _ _ (fun _ => rfl)]
   rw [Fintype.sum_prod_type, mul_sum]
   refine sum_congr rfl fun i _ => ?_
   rw [mul_sum]
@@ -168,33 +168,33 @@ lemma mover_map {α : Type*} [Fintype α] [DecidableEq α]
     exact h _ hy
   · simpa using hc.ge
 
-def mapDraw {n r : ℕ} (e : Equiv.Perm (Fin n)) : Draw n r ≃ Draw n r :=
+def q10 {n r : ℕ} (e : Equiv.Perm (Fin n)) : Draw n r ≃ Draw n r :=
   Equiv.subtypeEquiv e.finsetCongr (by intro A; simp)
 
-lemma mapDraw_val {n r : ℕ} (e : Equiv.Perm (Fin n)) (A : Draw n r) :
-    (mapDraw e A).val = A.val.map e.toEmbedding := rfl
+lemma q11 {n r : ℕ} (e : Equiv.Perm (Fin n)) (A : Draw n r) :
+    (q10 e A).val = A.val.map e.toEmbedding := rfl
 
 lemma stepWeight_map {n r : ℕ} (e : Equiv.Perm (Fin n)) (A B : Draw n r) :
-    stepWeight (mapDraw e A) (mapDraw e B) = stepWeight A B := by
-  simp [stepWeight, Adj, mapDraw_val, ← Finset.map_sdiff]
+    q6 (q10 e A) (q10 e B) = q6 A B := by
+  simp [q6, Adj, q11, ← Finset.map_sdiff]
 
-def avoiding {n r s : ℕ} (C : Finset (Draw n s)) : Finset (Draw n r) :=
+def q12 {n r s : ℕ} (C : Finset (Draw n s)) : Finset (Draw n r) :=
   univ.filter fun A => ∀ S ∈ C, ¬ S.val ⊆ A.val
 
-lemma mem_avoiding {n r s : ℕ} {C : Finset (Draw n s)} {A : Draw n r} :
-    A ∈ avoiding C ↔ ∀ S ∈ C, ¬ S.val ⊆ A.val := by
-  simp [avoiding]
+lemma q13 {n r s : ℕ} {C : Finset (Draw n s)} {A : Draw n r} :
+    A ∈ q12 C ↔ ∀ S ∈ C, ¬ S.val ⊆ A.val := by
+  simp [q12]
 
-def unionCoupons {n s : ℕ} (C : Finset (Draw n s)) : Finset (Fin n) :=
+def q14 {n s : ℕ} (C : Finset (Draw n s)) : Finset (Fin n) :=
   C.biUnion Subtype.val
 
-lemma coupon_subset_union {n s : ℕ} {C : Finset (Draw n s)} {S : Draw n s}
-    (hS : S ∈ C) : S.val ⊆ unionCoupons C := fun _ h => mem_biUnion.mpr ⟨S, hS, h⟩
+lemma q15 {n s : ℕ} {C : Finset (Draw n s)} {S : Draw n s}
+    (hS : S ∈ C) : S.val ⊆ q14 C := fun _ h => mem_biUnion.mpr ⟨S, hS, h⟩
 
 lemma avoiding_map {n r s : ℕ} (C : Finset (Draw n s)) (e : Equiv.Perm (Fin n))
-    (he : ∀ x ∈ unionCoupons C, e x = x) (A : Draw n r) :
-    mapDraw e A ∈ avoiding C ↔ A ∈ avoiding C := by
-  rw [mem_avoiding, mem_avoiding]
+    (he : ∀ x ∈ q14 C, e x = x) (A : Draw n r) :
+    q10 e A ∈ q12 C ↔ A ∈ q12 C := by
+  rw [q13, q13]
   apply forall_congr'
   intro S
   apply imp_congr_right
@@ -205,26 +205,26 @@ lemma avoiding_map {n r s : ℕ} (C : Finset (Draw n s)) (e : Equiv.Perm (Fin n)
     · intro y hy
       obtain ⟨x, hx, rfl⟩ := mem_map.mp hy
       change e x ∈ S.val
-      rw [he x (coupon_subset_union hS hx)]
+      rw [he x (q15 hS hx)]
       exact hx
     · simp
-  rw [mapDraw_val]
+  rw [q11]
   calc
     S.val ⊆ A.val.map e.toEmbedding ↔
         S.val.map e.toEmbedding ⊆ A.val.map e.toEmbedding := by rw [hs]
     _ ↔ _ := Finset.map_subset_map
 
 lemma zero_level_avoids {n r s : ℕ} {C : Finset (Draw n s)} (hs : 0 < s)
-    {A : Draw n r} (hA : Disjoint A.val (unionCoupons C)) :
-    A ∈ avoiding C := by
-  rw [mem_avoiding]
+    {A : Draw n r} (hA : Disjoint A.val (q14 C)) :
+    A ∈ q12 C := by
+  rw [q13]
   intro S hS hsub
   obtain ⟨x, hx⟩ : S.val.Nonempty := card_pos.mp (by simpa only [S.property] using hs)
-  exact disjoint_left.mp hA (hsub hx) (coupon_subset_union hS hx)
+  exact disjoint_left.mp hA (hsub hx) (q15 hS hx)
 
 lemma unionCoupons_card {n s : ℕ} (C : Finset (Draw n s)) :
-    (unionCoupons C).card ≤ C.card * s := by
-  unfold unionCoupons
+    (q14 C).card ≤ C.card * s := by
+  unfold q14
   calc
     _ ≤ ∑ S ∈ C, S.val.card := card_biUnion_le
     _ = ∑ _S ∈ C, s := sum_congr rfl (fun S _ => S.property)
@@ -236,15 +236,15 @@ section Kernel
 variable {V : Type*} [DecidableEq V]
 variable (P : V → V → ℝ) (D : Finset V)
 
-noncomputable def restrictedStep (f : V → ℝ) (x : V) : ℝ :=
+noncomputable def q16 (f : V → ℝ) (x : V) : ℝ :=
   ∑ y ∈ D, P x y * f y
 
-noncomputable def survival (t : ℕ) : V → ℝ :=
-  (restrictedStep P D)^[t] (fun _ => 1)
+noncomputable def q17 (t : ℕ) : V → ℝ :=
+  (q16 P D)^[t] (fun _ => 1)
 
-lemma survival_succ (t : ℕ) (x : V) :
-    survival P D (t + 1) x = ∑ y ∈ D, P x y * survival P D t y := by
-  simp [survival, Function.iterate_succ_apply', restrictedStep]
+lemma q18 (t : ℕ) (x : V) :
+    q17 P D (t + 1) x = ∑ y ∈ D, P x y * q17 P D t y := by
+  simp [q17, Function.iterate_succ_apply', q16]
 
 variable {P D}
 variable (hp : ∀ x y, 0 ≤ P x y)
@@ -253,16 +253,16 @@ variable (hrow : ∀ x ∈ D, ∑ y ∈ D, P x y ≤ 1)
 variable (hstay : ∀ x ∈ D, 1 - b ≤ ∑ y ∈ D, P x y)
 
 include hp hb₁ hrow hstay in
-lemma iter_bounds {f : V → ℝ} {m M : ℝ} (hm : 0 ≤ m) (hM : 0 ≤ M)
+lemma q19 {f : V → ℝ} {m M : ℝ} (hm : 0 ≤ m) (hM : 0 ≤ M)
     (hf : ∀ x ∈ D, m ≤ f x ∧ f x ≤ M) (j : ℕ) {x : V} (hx : x ∈ D) :
-    (1 - b) ^ j * m ≤ (restrictedStep P D)^[j] f x ∧
-      (restrictedStep P D)^[j] f x ≤ M := by
+    (1 - b) ^ j * m ≤ (q16 P D)^[j] f x ∧
+      (q16 P D)^[j] f x ≤ M := by
   induction j generalizing x with
   | zero => simpa using hf x hx
   | succ j ih =>
     rw [Function.iterate_succ_apply']
-    change _ ≤ ∑ y ∈ D, P x y * (restrictedStep P D)^[j] f y ∧
-      (∑ y ∈ D, P x y * (restrictedStep P D)^[j] f y) ≤ _
+    change _ ≤ ∑ y ∈ D, P x y * (q16 P D)^[j] f y ∧
+      (∑ y ∈ D, P x y * (q16 P D)^[j] f y) ≤ _
     constructor
     · calc
         (1 - b) ^ (j + 1) * m = (1 - b) * ((1 - b) ^ j * m) := by ring
@@ -287,14 +287,14 @@ lemma iter_level_bounds {f : V → ℝ} {m M z : ℝ} (hm : 0 ≤ m)
     (hmz : m ≤ z) (hzM : z ≤ M) (hf : ∀ x ∈ D, m ≤ f x ∧ f x ≤ M)
     (hbase : ∀ x ∈ D, level x = 0 → f x = z)
     (j : ℕ) {x : V} (hx : x ∈ D) (hj : level x ≤ j) :
-    (1 - b) ^ j * m + c ^ j * (z - m) ≤ (restrictedStep P D)^[j] f x ∧
-      (restrictedStep P D)^[j] f x ≤ M - c ^ j * (M - z) := by
+    (1 - b) ^ j * m + c ^ j * (z - m) ≤ (q16 P D)^[j] f x ∧
+      (q16 P D)^[j] f x ≤ M - c ^ j * (M - z) := by
   induction j generalizing x with
   | zero =>
     simp [hbase x hx (Nat.eq_zero_of_le_zero hj)]
   | succ j ih =>
     let G := D.filter (fun y => level y ≤ j)
-    let g := (restrictedStep P D)^[j] f
+    let g := (q16 P D)^[j] f
     let l := (1 - b) ^ j * m
     let w := c ^ j * (z - m)
     let u := c ^ j * (M - z)
@@ -308,14 +308,14 @@ lemma iter_level_bounds {f : V → ℝ} {m M z : ℝ} (hm : 0 ≤ m)
       · rw [if_pos h]
         exact (ih hy (mem_filter.mp h).2).1
       · simpa only [if_neg h, add_zero] using
-          (iter_bounds hp hb₁ hrow hstay hm hM hf j hy).1
+          (q19 hp hb₁ hrow hstay hm hM hf j hy).1
     have hupp : ∀ y ∈ D, g y ≤ M - (if y ∈ G then u else 0) := by
       intro y hy
       by_cases h : y ∈ G
       · rw [if_pos h]
         exact (ih hy (mem_filter.mp h).2).2
       · simpa only [if_neg h, sub_zero] using
-          (iter_bounds hp hb₁ hrow hstay hm hM hf j hy).2
+          (q19 hp hb₁ hrow hstay hm hM hf j hy).2
     have hfilter (v : ℝ) :
         (∑ y ∈ D, P x y * (if y ∈ G then v else 0)) = (∑ y ∈ G, P x y) * v := by
       rw [sum_mul, sum_filter]
@@ -344,7 +344,7 @@ lemma iter_level_bounds {f : V → ℝ} {m M z : ℝ} (hm : 0 ≤ m)
           simpa using mul_le_mul_of_nonneg_right (hrow x hx) hM
         _ = _ := by dsimp [u]; ring
 
-lemma bernoulli_sub {b : ℝ} (_hb : 0 ≤ b) (hb₁ : b ≤ 1) (j : ℕ) :
+lemma q20 {b : ℝ} (_hb : 0 ≤ b) (hb₁ : b ≤ 1) (j : ℕ) :
     1 - (j : ℝ) * b ≤ (1 - b) ^ j := by
   induction j with
   | zero => simp
@@ -360,10 +360,10 @@ include hp hb hb₁ hrow hstay hc hdrop in
 lemma survival_spread (L : ℕ) (hL : 0 < L) (hlev : ∀ x ∈ D, level x ≤ L)
     (hD : ∃ x ∈ D, level x = 0)
     (hbase : ∀ t x y, x ∈ D → y ∈ D → level x = 0 → level y = 0 →
-      survival P D t x = survival P D t y)
+      q17 P D t x = q17 P D t y)
     (hc₁ : c ≤ 1) (δ : ℝ) (hδ : 0 ≤ δ)
     (hsmall : (1 + δ) * ((L : ℝ) * b) ≤ c ^ L * δ) :
-    ∀ t x y, x ∈ D → y ∈ D → survival P D t x ≤ (1 + δ) * survival P D t y := by
+    ∀ t x y, x ∈ D → y ∈ D → q17 P D t x ≤ (1 + δ) * q17 P D t y := by
   classical
   have hbL : 0 ≤ (L : ℝ) * b := by positivity
   have hcL : c ^ L ≤ 1 := pow_le_one₀ hc hc₁
@@ -376,12 +376,12 @@ lemma survival_spread (L : ℕ) (hL : 0 < L) (hlev : ∀ x ∈ D, level x ≤ L)
     intro x y hx hy
     by_cases ht : t < L
     · have hxy (z : V) (hz : z ∈ D) :
-          (1 - b) ^ t ≤ survival P D t z ∧ survival P D t z ≤ 1 := by
-        simpa [survival] using iter_bounds hp hb₁ hrow hstay
+          (1 - b) ^ t ≤ q17 P D t z ∧ q17 P D t z ≤ 1 := by
+        simpa [q17] using q19 hp hb₁ hrow hstay
           (f := fun _ => 1) (m := 1) (M := 1) (by norm_num) (by norm_num) (by simp) t hz
       have hbt : (t : ℝ) * b ≤ (L : ℝ) * b :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast ht.le) hb
-      have h := (sub_le_sub_left hbt 1).trans (bernoulli_sub hb hb₁ t)
+      have h := (sub_le_sub_left hbt 1).trans (q20 hb hb₁ t)
       calc
         _ ≤ 1 := (hxy x hx).2
         _ ≤ (1 + δ) * (1 - (L : ℝ) * b) := by linarith
@@ -390,7 +390,7 @@ lemma survival_spread (L : ℕ) (hL : 0 < L) (hlev : ∀ x ∈ D, level x ≤ L)
       let k := t - L
       have hk : k < t := by dsimp [k]; omega
       have htk : t = L + k := by dsimp [k]; omega
-      let f := survival P D k
+      let f := q17 P D k
       have hne : D.Nonempty := ⟨x, hx⟩
       let m := D.inf' hne f
       let M := D.sup' hne f
@@ -399,7 +399,7 @@ lemma survival_spread (L : ℕ) (hL : 0 < L) (hlev : ∀ x ∈ D, level x ≤ L)
       have hm : 0 ≤ m := by
         dsimp [m]
         rw [him]
-        have h := (iter_bounds hp hb₁ hrow hstay (f := fun _ => 1) (m := 1) (M := 1)
+        have h := (q19 hp hb₁ hrow hstay (f := fun _ => 1) (m := 1) (M := 1)
           (by norm_num) (by norm_num) (by simp) k hi).1
         exact (mul_nonneg (pow_nonneg (sub_nonneg.mpr hb₁) _) zero_le_one).trans h
       have hMm : M ≤ (1 + δ) * m := by
@@ -416,14 +416,14 @@ lemma survival_spread (L : ℕ) (hL : 0 < L) (hlev : ∀ x ∈ D, level x ≤ L)
         iter_level_bounds hp hb₁ hrow hstay hc hdrop hm hmx hxM hf
           (fun w hw h0 => hbase k w p hw hpD h0 hp0) L hv (hlev v hv)
       have hfx (v : V) :
-          survival P D t v = (restrictedStep P D)^[L] f v := by
+          q17 P D t v = (q16 P D)^[L] f v := by
         rw [htk]
-        simp [survival, Function.iterate_add_apply, f]
+        simp [q17, Function.iterate_add_apply, f]
       rw [hfx x, hfx y]
-      have hbern := bernoulli_sub hb hb₁ L
+      have hbern := q20 hb hb₁ L
       have hlow :
           (1 - (L : ℝ) * b) * m + c ^ L * (z - m) ≤
-            (restrictedStep P D)^[L] f y :=
+            (q16 P D)^[L] f y :=
         (add_le_add_left (mul_le_mul_of_nonneg_right hbern hm) _).trans (hbnd y hy).1
       have hterm : (1 - c ^ L) * M ≤ (1 - c ^ L) * ((1 + δ) * m) :=
         mul_le_mul_of_nonneg_left hMm (sub_nonneg.mpr hcL)
@@ -431,7 +431,7 @@ lemma survival_spread (L : ℕ) (hL : 0 < L) (hlev : ∀ x ∈ D, level x ≤ L)
         mul_nonneg hδ (mul_nonneg (pow_nonneg hc _) (sub_nonneg.mpr hmx))
       have herr := mul_le_mul_of_nonneg_right hsmall hm
       calc
-        (restrictedStep P D)^[L] f x ≤ M - c ^ L * (M - z) := (hbnd x hx).2
+        (q16 P D)^[L] f x ≤ M - c ^ L * (M - z) := (hbnd x hx).2
         _ ≤ (1 + δ) * ((1 - (L : ℝ) * b) * m + c ^ L * (z - m)) := by linarith
         _ ≤ _ := mul_le_mul_of_nonneg_left hlow hone
 
@@ -442,68 +442,68 @@ section Stationary
 variable {V : Type*} [DecidableEq V] {P : V → V → ℝ} {D : Finset V}
 
 lemma survival_nonneg (hp : ∀ x y, 0 ≤ P x y) (t : ℕ) (x : V) :
-    0 ≤ survival P D t x := by
+    0 ≤ q17 P D t x := by
   induction t generalizing x with
-  | zero => simp [survival]
+  | zero => simp [q17]
   | succ t ih =>
-    rw [survival_succ]
+    rw [q18]
     exact sum_nonneg fun y _ => mul_nonneg (hp x y) (ih y)
 
-lemma survival_sum_bounds
+lemma q21
     (hp : ∀ x y, 0 ≤ P x y) (hsym : ∀ x y, P x y = P y x)
     (hrow : ∀ x ∈ D, ∑ y ∈ D, P x y ≤ 1) (hD : D.Nonempty)
     {δ l u : ℝ} (hδ : 0 ≤ δ) (hl : l ≤ 1) (hu : u ≤ 1)
     (hspread : ∀ t x y, x ∈ D → y ∈ D →
-      survival P D t x ≤ (1 + δ) * survival P D t y)
+      q17 P D t x ≤ (1 + δ) * q17 P D t y)
     (hlo : l * (1 + δ) * (D.card : ℝ) ≤ ∑ x ∈ D, (1 - ∑ y ∈ D, P x y))
     (hhi : (∑ x ∈ D, (1 - ∑ y ∈ D, P x y)) * (1 + δ) ≤ u * (D.card : ℝ))
     (t : ℕ) :
-    (D.card : ℝ) * (1 - u) ^ t ≤ (∑ x ∈ D, survival P D t x) ∧
-    (∑ x ∈ D, survival P D t x) ≤ (D.card : ℝ) * (1 - l) ^ t := by
+    (D.card : ℝ) * (1 - u) ^ t ≤ (∑ x ∈ D, q17 P D t x) ∧
+    (∑ x ∈ D, q17 P D t x) ≤ (D.card : ℝ) * (1 - l) ^ t := by
   induction t with
-  | zero => simp [survival]
+  | zero => simp [q17]
   | succ t ih =>
     let q x := 1 - ∑ y ∈ D, P x y
-    let S := ∑ x ∈ D, survival P D t x
+    let S := ∑ x ∈ D, q17 P D t x
     let E := ∑ x ∈ D, q x
-    let X := ∑ x ∈ D, q x * survival P D t x
+    let X := ∑ x ∈ D, q x * q17 P D t x
     let d := (D.card : ℝ)
     have hd : 0 < d := by dsimp [d]; exact_mod_cast hD.card_pos
     have hδp : 0 < 1 + δ := by linarith
     have hq (x) (hx : x ∈ D) : 0 ≤ q x := sub_nonneg.mpr (hrow x hx)
     have hS : 0 ≤ S := sum_nonneg fun x _ => survival_nonneg hp t x
-    have hchange : (∑ x ∈ D, survival P D (t + 1) x) = S - X := by
-      simp_rw [survival_succ]
+    have hchange : (∑ x ∈ D, q17 P D (t + 1) x) = S - X := by
+      simp_rw [q18]
       rw [sum_comm]
-      have hs (x y : V) : P y x * survival P D t x =
-          P x y * survival P D t x := by rw [hsym y x]
+      have hs (x y : V) : P y x * q17 P D t x =
+          P x y * q17 P D t x := by rw [hsym y x]
       simp_rw [hs, ← sum_mul]
       dsimp [S, X, q]
       rw [← sum_sub_distrib]
       exact sum_congr rfl fun x _ => by ring
     have each (x) (hx : x ∈ D) :
-        S ≤ (1 + δ) * d * survival P D t x ∧
-          d * survival P D t x ≤ (1 + δ) * S := by
+        S ≤ (1 + δ) * d * q17 P D t x ∧
+          d * q17 P D t x ≤ (1 + δ) * S := by
       constructor
       · calc
-          S ≤ ∑ y ∈ D, ((1 + δ) * survival P D t x) :=
+          S ≤ ∑ y ∈ D, ((1 + δ) * q17 P D t x) :=
             sum_le_sum fun y hy => hspread t y x hy hx
           _ = _ := by simp [sum_const, nsmul_eq_mul, d] <;> ring
       · calc
-          d * survival P D t x = ∑ y ∈ D, survival P D t x := by
+          d * q17 P D t x = ∑ y ∈ D, q17 P D t x := by
             simp [sum_const, nsmul_eq_mul, d]
-          _ ≤ ∑ y ∈ D, (1 + δ) * survival P D t y :=
+          _ ≤ ∑ y ∈ D, (1 + δ) * q17 P D t y :=
             sum_le_sum fun y hy => hspread t x y hx hy
           _ = _ := by rw [mul_sum]
     have hlo' : S * E ≤ (1 + δ) * d * X := by
       calc
         S * E = ∑ x ∈ D, q x * S := by change _ * (∑ x ∈ D, q x) = _; rw [mul_comm S, sum_mul]
-        _ ≤ ∑ x ∈ D, q x * ((1 + δ) * d * survival P D t x) :=
+        _ ≤ ∑ x ∈ D, q x * ((1 + δ) * d * q17 P D t x) :=
           sum_le_sum fun x hx => mul_le_mul_of_nonneg_left (each x hx).1 (hq x hx)
         _ = _ := by rw [mul_sum]; exact sum_congr rfl fun x _ => by ring
     have hhi' : d * X ≤ (1 + δ) * E * S := by
       calc
-        d * X = ∑ x ∈ D, q x * (d * survival P D t x) := by
+        d * X = ∑ x ∈ D, q x * (d * q17 P D t x) := by
           dsimp [X]; rw [mul_sum]; exact sum_congr rfl fun x _ => by ring
         _ ≤ ∑ x ∈ D, q x * ((1 + δ) * S) :=
           sum_le_sum fun x hx => mul_le_mul_of_nonneg_left (each x hx).2 (hq x hx)
@@ -539,21 +539,21 @@ section Histories
 
 variable {n r : ℕ}
 
-def validWalk {t : ℕ} (h : Fin t → Draw n r) : Prop :=
+def q22 {t : ℕ} (h : Fin t → Draw n r) : Prop :=
   ∀ i j : Fin t, j.val = i.val + 1 → Adj (h i) (h j)
 
-instance {t : ℕ} (h : Fin t → Draw n r) : Decidable (validWalk h) := by
-  unfold validWalk
+instance {t : ℕ} (h : Fin t → Draw n r) : Decidable (q22 h) := by
+  unfold q22
   infer_instance
 
 abbrev Walk (D : Finset (Draw n r)) (t : ℕ) :=
-  {h : Fin (t + 1) → Draw n r // validWalk h ∧ ∀ i, h i ∈ D}
+  {h : Fin (t + 1) → Draw n r // q22 h ∧ ∀ i, h i ∈ D}
 
 abbrev From (D : Finset (Draw n r)) (t : ℕ) (x : Draw n r) :=
   {h : Walk D t // h.val 0 = x}
 
-lemma validWalk_cons {t : ℕ} (x : Draw n r) (h : Fin (t + 1) → Draw n r) :
-    validWalk (Fin.cons x h) ↔ Adj x (h 0) ∧ validWalk h := by
+lemma q23 {t : ℕ} (x : Draw n r) (h : Fin (t + 1) → Draw n r) :
+    q22 (Fin.cons x h) ↔ Adj x (h 0) ∧ q22 h := by
   constructor
   · intro H
     constructor
@@ -580,7 +580,7 @@ lemma validWalk_cons {t : ℕ} (x : Draw n r) (h : Fin (t + 1) → Draw n r) :
           omega
         simpa using hh i j hhij
 
-lemma validWalk_one (h : Fin 1 → Draw n r) : validWalk h := by
+lemma validWalk_one (h : Fin 1 → Draw n r) : q22 h := by
   intro i j h
   have hi := i.isLt
   have hj := j.isLt
@@ -595,10 +595,10 @@ def fromSuccEquiv (D : Finset (Draw n r)) (t : ℕ) (x : Draw n r) (hx : x ∈ D
       refine Fin.cases ?_ (fun j => ?_) i
       · exact p.property.symm
       · rfl
-    have hv := validWalk_cons x h |>.mp (heq.symm ▸ p.val.property.1)
+    have hv := q23 x h |>.mp (heq.symm ▸ p.val.property.1)
     ⟨⟨h, hv.2, fun i => p.val.property.2 i.succ⟩, hv.1⟩
   invFun q := ⟨⟨Fin.cons x q.val.val,
-      (validWalk_cons x q.val.val).mpr ⟨q.property, q.val.property.1⟩,
+      (q23 x q.val.val).mpr ⟨q.property, q.val.property.1⟩,
       fun i => Fin.cases hx (fun j => q.val.property.2 j) i⟩, rfl⟩
   left_inv p := by
     apply Subtype.ext
@@ -629,7 +629,7 @@ noncomputable def fromOneEquiv (D : Finset (Draw n r)) (x : Draw n r) (hx : x �
       simpa [h] using p.property }
   exact Equiv.ofUnique _ _
 
-lemma card_walk_filter (D : Finset (Draw n r)) (t : ℕ)
+lemma q24 (D : Finset (Draw n r)) (t : ℕ)
     (p : Draw n r → Prop) [DecidablePred p] :
     Fintype.card {h : Walk D t // p (h.val 0)} =
       ∑ x ∈ D, if p x then Fintype.card (From D t x) else 0 := by
@@ -661,54 +661,54 @@ lemma card_walk (D : Finset (Draw n r)) (t : ℕ) :
     Fintype.card (Walk D t) = ∑ x ∈ D, Fintype.card (From D t x) := by
   let e : {h : Walk D t // True} ≃ Walk D t := Equiv.subtypeUnivEquiv (fun _ => trivial)
   rw [← Fintype.card_congr e]
-  simpa using card_walk_filter D t (fun _ => True)
+  simpa using q24 D t (fun _ => True)
 
 lemma card_from_normalized (hr : 0 < r) (hn : r < n)
     (D : Finset (Draw n r)) (t : ℕ) (x : Draw n r) (hx : x ∈ D) :
     (Fintype.card (From D t x) : ℝ) / ((r * (n - r) : ℕ) : ℝ) ^ t =
-      survival stepWeight D t x := by
+      q17 q6 D t x := by
   let d := ((r * (n - r) : ℕ) : ℝ)
   change (Fintype.card (From D t x) : ℝ) / d ^ t = _
   induction t generalizing x with
   | zero =>
     rw [Fintype.card_congr (fromOneEquiv D x hx)]
-    simp [survival]
+    simp [q17]
   | succ t ih =>
-    rw [Fintype.card_congr (fromSuccEquiv D t x hx), card_walk_filter,
-      Nat.cast_sum, sum_div, survival_succ]
+    rw [Fintype.card_congr (fromSuccEquiv D t x hx), q24,
+      Nat.cast_sum, sum_div, q18]
     apply sum_congr rfl
     intro y hy
     by_cases h : Adj x y
     · rw [if_pos h, ← ih y hy]
-      simp only [stepWeight, if_pos h]
+      simp only [q6, if_pos h]
       change _ / d ^ (t + 1) = d⁻¹ * (_ / d ^ t)
       rw [pow_succ, div_mul_eq_div_div, div_eq_mul_inv (_ / d ^ t), mul_comm]
-    · simp [h, stepWeight]
+    · simp [h, q6]
 
-lemma card_walk_normalized (hr : 0 < r) (hn : r < n)
+lemma q25 (hr : 0 < r) (hn : r < n)
     (D : Finset (Draw n r)) (t : ℕ) :
     (Fintype.card (Walk D t) : ℝ) /
         ((n.choose r : ℝ) * ((r * (n - r) : ℕ) : ℝ) ^ t) =
-      (∑ x ∈ D, survival stepWeight D t x) / (n.choose r : ℝ) := by
+      (∑ x ∈ D, q17 q6 D t x) / (n.choose r : ℝ) := by
   rw [card_walk, Nat.cast_sum, mul_comm, ← div_div, sum_div]
   congr 1
   exact sum_congr rfl fun x hx => card_from_normalized hr hn D t x hx
 
-lemma total_walk_normalized (hr : 0 < r) (hn : r < n) (t : ℕ) :
+lemma q26 (hr : 0 < r) (hn : r < n) (t : ℕ) :
     (Fintype.card (Walk (univ : Finset (Draw n r)) t) : ℝ) /
         ((n.choose r : ℝ) * ((r * (n - r) : ℕ) : ℝ) ^ t) = 1 := by
   have h (t : ℕ) (x : Draw n r) :
-      survival stepWeight (univ : Finset (Draw n r)) t x = 1 := by
+      q17 q6 (univ : Finset (Draw n r)) t x = 1 := by
     induction t generalizing x with
-    | zero => simp [survival]
-    | succ t ih => simpa [survival_succ, ih] using sum_stepWeight hr hn x
-  rw [card_walk_normalized hr hn]
-  simp only [h, sum_const, card_univ, nsmul_eq_mul, mul_one, card_draw]
+    | zero => simp [q17]
+    | succ t ih => simpa [q18, ih] using q9 hr hn x
+  rw [q25 hr hn]
+  simp only [h, sum_const, card_univ, nsmul_eq_mul, mul_one, q0]
   exact div_self (by exact_mod_cast (Nat.choose_pos hn.le).ne')
 
 end Histories
 
-lemma sum_as_indicator {V : Type*} [Fintype V] [DecidableEq V]
+lemma q27 {V : Type*} [Fintype V] [DecidableEq V]
     (D : Finset V) (f : V → ℝ) :
     (∑ x ∈ D, f x) = ∑ x, if x ∈ D then f x else 0 := by
   rw [← sum_filter]
@@ -721,25 +721,25 @@ section Model
 variable {n r s : ℕ}
 noncomputable section
 
-lemma step_event (A : Draw n r) (D : Finset (Draw n r)) :
-    (∑ B ∈ D, stepWeight A B) =
+lemma q28 (A : Draw n r) (D : Finset (Draw n r)) :
+    (∑ B ∈ D, q6 A B) =
       ((r * (n - r) : ℕ) : ℝ)⁻¹ *
         ∑ i : ↥A.val, ∑ j : ↥(A.valᶜ),
-          if replace A i.val j.val i.property (mem_compl.mp j.property) ∈ D then 1 else 0 := by
-  rw [sum_as_indicator D]
+          if q2 A i.val j.val i.property (mem_compl.mp j.property) ∈ D then 1 else 0 := by
+  rw [q27 D]
   simpa only [mul_ite, mul_one, mul_zero] using
     step_sum_replacements A (fun B => if B ∈ D then 1 else 0)
 
-def containsCoupon (r : ℕ) (S : Finset (Fin n)) : Finset (Draw n r) :=
+def q29 (r : ℕ) (S : Finset (Fin n)) : Finset (Draw n r) :=
   univ.filter (fun B => S ⊆ B.val)
 
-@[simp] lemma mem_containsCoupon {S : Finset (Fin n)} {B : Draw n r} :
-    B ∈ containsCoupon r S ↔ S ⊆ B.val := by
-  simp [containsCoupon]
+@[simp] lemma q30 {S : Finset (Fin n)} {B : Draw n r} :
+    B ∈ q29 r S ↔ S ⊆ B.val := by
+  simp [q29]
 
-lemma step_hits_bound (hr : 0 < r) (hn : r < n)
+lemma q31 (hr : 0 < r) (hn : r < n)
     (A : Draw n r) (S : Finset (Fin n)) (hS : ¬ S ⊆ A.val) :
-    (∑ B ∈ containsCoupon r S, stepWeight A B) ≤ ((n - r : ℕ) : ℝ)⁻¹ := by
+    (∑ B ∈ q29 r S, q6 A B) ≤ ((n - r : ℕ) : ℝ)⁻¹ := by
   classical
   obtain ⟨x, hxS, hxA⟩ : ∃ x ∈ S, x ∉ A.val := by
     by_contra h
@@ -749,20 +749,20 @@ lemma step_hits_bound (hr : 0 < r) (hn : r < n)
     exact h ⟨x, hx, hn⟩
   let x' : ↥(A.valᶜ) := ⟨x, mem_compl.mpr hxA⟩
   have hterm (i : ↥A.val) (j : ↥(A.valᶜ)) :
-      (if replace A i.val j.val i.property (mem_compl.mp j.property) ∈
-        containsCoupon r S then (1 : ℝ) else 0) ≤ if j = x' then 1 else 0 := by
+      (if q2 A i.val j.val i.property (mem_compl.mp j.property) ∈
+        q29 r S then (1 : ℝ) else 0) ≤ if j = x' then 1 else 0 := by
     split_ifs with h h'
     · exact le_rfl
     · exfalso
       apply h'
       apply Subtype.ext
-      have hh := mem_containsCoupon.mp h hxS
+      have hh := q30.mp h hxS
       rcases mem_insert.mp hh with hc | hc
       · exact hc.symm
       · exact (hxA (mem_of_mem_erase hc)).elim
     · norm_num
     · exact le_rfl
-  rw [step_event]
+  rw [q28]
   calc
     _ ≤ ((r * (n - r) : ℕ) : ℝ)⁻¹ *
         ∑ i : ↥A.val, ∑ j : ↥(A.valᶜ), if j = x' then (1 : ℝ) else 0 := by
@@ -773,15 +773,15 @@ lemma step_hits_bound (hr : 0 < r) (hn : r < n)
       have hrr : (r : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
       field_simp
 
-lemma step_leaves_exact (hr : 0 < r) (hn : r < n)
+lemma q32 (hr : 0 < r) (hn : r < n)
     (A : Draw n r) (S : Finset (Fin n)) (hS : S ⊆ A.val) :
-    (∑ B ∈ (containsCoupon r S)ᶜ, stepWeight A B) = (S.card : ℝ) / r := by
+    (∑ B ∈ (q29 r S)ᶜ, q6 A B) = (S.card : ℝ) / r := by
   classical
-  rw [step_event]
+  rw [q28]
   have hiff (i : ↥A.val) (j : ↥(A.valᶜ)) :
-      replace A i.val j.val i.property (mem_compl.mp j.property) ∈
-        (containsCoupon r S)ᶜ ↔ i.val ∈ S := by
-    rw [mem_compl, mem_containsCoupon]
+      q2 A i.val j.val i.property (mem_compl.mp j.property) ∈
+        (q29 r S)ᶜ ↔ i.val ∈ S := by
+    rw [mem_compl, q30]
     constructor
     · intro h
       by_contra hi
@@ -809,77 +809,77 @@ lemma step_leaves_exact (hr : 0 < r) (hn : r < n)
   push_cast
   field_simp
 
-lemma step_compl (hr : 0 < r) (hn : r < n) (A : Draw n r)
+lemma q33 (hr : 0 < r) (hn : r < n) (A : Draw n r)
     (D : Finset (Draw n r)) :
-    (∑ B ∈ Dᶜ, stepWeight A B) = 1 - ∑ B ∈ D, stepWeight A B := by
-  rw [← sum_stepWeight hr hn A, ← sum_add_sum_compl D (stepWeight A)]
+    (∑ B ∈ Dᶜ, q6 A B) = 1 - ∑ B ∈ D, q6 A B := by
+  rw [← q9 hr hn A, ← sum_add_sum_compl D (q6 A)]
   ring
 
-lemma step_row_le (hr : 0 < r) (hn : r < n) (A : Draw n r)
+lemma q34 (hr : 0 < r) (hn : r < n) (A : Draw n r)
     (D : Finset (Draw n r)) :
-    (∑ B ∈ D, stepWeight A B) ≤ 1 := by
-  rw [← sum_stepWeight hr hn A]
-  exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun x _ _ => stepWeight_nonneg A x
+    (∑ B ∈ D, q6 A B) ≤ 1 := by
+  rw [← q9 hr hn A]
+  exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun x _ _ => q7 A x
 
-lemma step_avoids (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s))
-    (A : Draw n r) (hA : A ∈ avoiding C) :
-    1 - (C.card : ℝ) / ((n - r : ℕ) : ℝ) ≤ ∑ B ∈ avoiding C, stepWeight A B := by
+lemma q35 (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s))
+    (A : Draw n r) (hA : A ∈ q12 C) :
+    1 - (C.card : ℝ) / ((n - r : ℕ) : ℝ) ≤ ∑ B ∈ q12 C, q6 A B := by
   classical
-  have hle : (∑ B ∈ (avoiding C)ᶜ, stepWeight A B) ≤
-      ∑ S ∈ C, ∑ B ∈ containsCoupon r S.val, stepWeight A B := by
-    rw [sum_as_indicator (avoiding C)ᶜ]
-    simp_rw [sum_as_indicator (containsCoupon r _)]
+  have hle : (∑ B ∈ (q12 C)ᶜ, q6 A B) ≤
+      ∑ S ∈ C, ∑ B ∈ q29 r S.val, q6 A B := by
+    rw [q27 (q12 C)ᶜ]
+    simp_rw [q27 (q29 r _)]
     rw [sum_comm]
     apply sum_le_sum
     intro B _
     split_ifs with hB
     · have h : ∃ S ∈ C, S.val ⊆ B.val := by
-        simpa [mem_compl, mem_avoiding, not_forall, Classical.not_imp] using hB
+        simpa [mem_compl, q13, not_forall, Classical.not_imp] using hB
       obtain ⟨S, hS, hsub⟩ := h
       refine le_trans ?_ (single_le_sum
-        (fun S _ => by split <;> first | exact stepWeight_nonneg A B | exact le_rfl) hS)
+        (fun S _ => by split <;> first | exact q7 A B | exact le_rfl) hS)
       simp [hsub]
-    · exact sum_nonneg fun S _ => by split <;> first | exact stepWeight_nonneg A B | rfl
+    · exact sum_nonneg fun S _ => by split <;> first | exact q7 A B | rfl
   have hle' := hle.trans (sum_le_sum (fun S hS =>
-    step_hits_bound hr hn A S.val (mem_avoiding.mp hA S hS)))
-  rw [step_compl hr hn, sum_const, nsmul_eq_mul] at hle'
+    q31 hr hn A S.val (q13.mp hA S hS)))
+  rw [q33 hr hn, sum_const, nsmul_eq_mul] at hle'
   simpa [div_eq_mul_inv] using (by linarith :
-    1 - (C.card : ℝ) * ((n - r : ℕ) : ℝ)⁻¹ ≤ ∑ B ∈ avoiding C, stepWeight A B)
+    1 - (C.card : ℝ) * ((n - r : ℕ) : ℝ)⁻¹ ≤ ∑ B ∈ q12 C, q6 A B)
 
 def level (C : Finset (Draw n s)) (A : Draw n r) : ℕ :=
-  (A.val ∩ unionCoupons C).card
+  (A.val ∩ q14 C).card
 
 lemma level_le (C : Finset (Draw n s)) (A : Draw n r) : level C A ≤ r := by
   unfold level
   exact (card_le_card inter_subset_left).trans (le_of_eq A.property)
 
-lemma level_disjoint (C : Finset (Draw n s)) (A : Draw n r) :
-    level C A = 0 ↔ Disjoint A.val (unionCoupons C) := by
+lemma q36 (C : Finset (Draw n s)) (A : Draw n r) :
+    level C A = 0 ↔ Disjoint A.val (q14 C) := by
   rw [level, card_eq_zero, disjoint_iff_inter_eq_empty]
 
-lemma empty_level_exists (hs : 0 < s) (C : Finset (Draw n s))
-    (hn : r + (unionCoupons C).card ≤ n) :
-    ∃ A ∈ (avoiding C : Finset (Draw n r)), level C A = 0 := by
-  have hc : r ≤ (unionCoupons C)ᶜ.card := by
+lemma q37 (hs : 0 < s) (C : Finset (Draw n s))
+    (hn : r + (q14 C).card ≤ n) :
+    ∃ A ∈ (q12 C : Finset (Draw n r)), level C A = 0 := by
+  have hc : r ≤ (q14 C)ᶜ.card := by
     rw [card_compl, Fintype.card_fin]
     omega
-  have hp : 0 < #((unionCoupons C)ᶜ.powersetCard r) := by
+  have hp : 0 < #((q14 C)ᶜ.powersetCard r) := by
     rw [card_powersetCard]
     exact Nat.choose_pos hc
   obtain ⟨A, hA⟩ := card_pos.mp hp
   obtain ⟨hA, ha⟩ := mem_powersetCard.mp hA
-  have hd : Disjoint A (unionCoupons C) := disjoint_left.mpr fun x hx hx' =>
+  have hd : Disjoint A (q14 C) := disjoint_left.mpr fun x hx hx' =>
     mem_compl.mp (hA hx) hx'
-  exact ⟨⟨A, ha⟩, zero_level_avoids hs hd, (level_disjoint _ _).mpr hd⟩
+  exact ⟨⟨A, ha⟩, zero_level_avoids hs hd, (q36 _ _).mpr hd⟩
 
 set_option maxHeartbeats 800000 in
 lemma step_drop (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s))
-    (hsize : 2 * (unionCoupons C).card ≤ n - r)
-    (j : ℕ) (A : Draw n r) (hA : A ∈ avoiding C) (hj : level C A ≤ j + 1) :
+    (hsize : 2 * (q14 C).card ≤ n - r)
+    (j : ℕ) (A : Draw n r) (hA : A ∈ q12 C) (hj : level C A ≤ j + 1) :
     (2 * (r : ℝ))⁻¹ ≤
-      ∑ B ∈ (avoiding C).filter (fun B => level C B ≤ j), stepWeight A B := by
+      ∑ B ∈ (q12 C).filter (fun B => level C B ≤ j), q6 A B := by
   classical
-  let U := unionCoupons C
+  let U := q14 C
   obtain ⟨i, hi⟩ : ∃ i : ↥A.val, level C A ≠ 0 → i.val ∈ U := by
     by_cases h : level C A = 0
     · have hh : 0 < A.val.card := by rw [A.property]; exact hr
@@ -887,13 +887,13 @@ lemma step_drop (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s))
       exact ⟨⟨i, hi⟩, fun h' => (h' h).elim⟩
     · obtain ⟨i, hi⟩ := card_pos.mp (Nat.pos_of_ne_zero h)
       exact ⟨⟨i, (mem_inter.mp hi).1⟩, fun _ => (mem_inter.mp hi).2⟩
-  let G := (avoiding C : Finset (Draw n r)).filter (fun B => level C B ≤ j)
+  let G := (q12 C : Finset (Draw n r)).filter (fun B => level C B ≤ j)
   have good (z : ↥(A.valᶜ)) (hz : z.val ∉ U) :
-      replace A i.val z.val i.property (mem_compl.mp z.property) ∈ G := by
-    let B := replace A i.val z.val i.property (mem_compl.mp z.property)
+      q2 A i.val z.val i.property (mem_compl.mp z.property) ∈ G := by
+    let B := q2 A i.val z.val i.property (mem_compl.mp z.property)
     have he : B.val ∩ U = (A.val ∩ U).erase i.val := by
       ext x
-      simp only [B, replace, mem_inter, mem_insert, mem_erase]
+      simp only [B, q2, mem_inter, mem_insert, mem_erase]
       constructor
       · rintro ⟨rfl | ⟨hne, ha⟩, hu⟩
         · exact (hz hu).elim
@@ -902,11 +902,11 @@ lemma step_drop (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s))
         exact ⟨Or.inr ⟨hne, ha⟩, hu⟩
     apply mem_filter.mpr
     constructor
-    · rw [mem_avoiding]
+    · rw [q13]
       intro S hS hs'
-      apply mem_avoiding.mp hA S hS
+      apply q13.mp hA S hS
       intro x hx
-      have hxu := coupon_subset_union hS hx
+      have hxu := q15 hS hx
       exact (mem_inter.mp (mem_of_mem_erase (he ▸ mem_inter.mpr ⟨hs' hx, hxu⟩))).1
     · change #(B.val ∩ U) ≤ j
       rw [he]
@@ -935,8 +935,8 @@ lemma step_drop (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s))
   have hrr : (0 : ℝ) < r := by exact_mod_cast hr
   have hnn : (0 : ℝ) < ((n - r : ℕ) : ℝ) := by
     exact_mod_cast Nat.sub_pos_of_lt hn
-  change _ ≤ ∑ B ∈ G, stepWeight A B
-  rw [step_event]
+  change _ ≤ ∑ B ∈ G, q6 A B
+  rw [q28]
   calc
     _ ≤ ((r * (n - r) : ℕ) : ℝ)⁻¹ * (((A.val ∪ U)ᶜ).card : ℝ) := by
       push_cast
@@ -950,7 +950,7 @@ lemma step_drop (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s))
       apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (by positivity))
       rw [← hsum]
       let w (k : ↥A.val) (z : ↥(A.valᶜ)) : ℝ :=
-        if replace A k.val z.val k.property (mem_compl.mp z.property) ∈ G then 1 else 0
+        if q2 A k.val z.val k.property (mem_compl.mp z.property) ∈ G then 1 else 0
       change _ ≤ ∑ k, ∑ z, w k z
       calc
         _ ≤ ∑ z, w i z := by
@@ -973,12 +973,12 @@ variable {n r s : ℕ}
 noncomputable section
 
 lemma survival_map (C : Finset (Draw n s)) (e : Equiv.Perm (Fin n))
-    (he : ∀ x ∈ unionCoupons C, e x = x) (t : ℕ) (A : Draw n r) :
-    survival stepWeight (avoiding C) t (mapDraw e A) =
-      survival stepWeight (avoiding C) t A := by
+    (he : ∀ x ∈ q14 C, e x = x) (t : ℕ) (A : Draw n r) :
+    q17 q6 (q12 C) t (q10 e A) =
+      q17 q6 (q12 C) t A := by
   classical
-  let D : Finset (Draw n r) := avoiding C
-  let E := (mapDraw (r := r) e)
+  let D : Finset (Draw n r) := q12 C
+  let E := (q10 (r := r) e)
   have heD : ∀ x, E x ∈ D ↔ x ∈ D := avoiding_map C e he
   have hD : D.map E.toEmbedding = D := by
     ext x
@@ -988,90 +988,90 @@ lemma survival_map (C : Finset (Draw n s)) (e : Equiv.Perm (Fin n))
       exact (heD y).mpr hy
     · intro h
       exact mem_map.mpr ⟨E.symm x, (heD _).mp (by simpa using h), E.apply_symm_apply x⟩
-  change survival stepWeight D t (E A) = survival stepWeight D t A
+  change q17 q6 D t (E A) = q17 q6 D t A
   induction t generalizing A with
   | zero => rfl
   | succ t ih =>
-    simp only [survival_succ]
+    simp only [q18]
     calc
-      _ = ∑ B ∈ D.map E.toEmbedding, stepWeight (E A) B * survival stepWeight D t B := by
+      _ = ∑ B ∈ D.map E.toEmbedding, q6 (E A) B * q17 q6 D t B := by
         rw [hD]
       _ = _ := by
         rw [sum_map]
         exact sum_congr rfl fun B _ => by
-          change stepWeight (mapDraw e A) (mapDraw e B) *
-            survival stepWeight D t (mapDraw e B) = _
+          change q6 (q10 e A) (q10 e B) *
+            q17 q6 D t (q10 e B) = _
           rw [stepWeight_map, ih]
 
 lemma draw_spread (hr : 0 < r) (hs : 0 < s) (hn : r < n)
-    (C : Finset (Draw n s)) (hsize : 2 * (unionCoupons C).card ≤ n - r)
+    (C : Finset (Draw n s)) (hsize : 2 * (q14 C).card ≤ n - r)
     (δ : ℝ) (hδ : 0 ≤ δ) (hb : (C.card : ℝ) / ((n - r : ℕ) : ℝ) ≤ 1)
     (hδb : (1 + δ) * ((r : ℝ) * ((C.card : ℝ) / ((n - r : ℕ) : ℝ))) ≤
       (2 * (r : ℝ))⁻¹ ^ r * δ) :
-    ∀ (t : ℕ) (A B : Draw n r), A ∈ avoiding C → B ∈ avoiding C →
-      survival stepWeight (avoiding C) t A ≤ (1 + δ) * survival stepWeight (avoiding C) t B := by
+    ∀ (t : ℕ) (A B : Draw n r), A ∈ q12 C → B ∈ q12 C →
+      q17 q6 (q12 C) t A ≤ (1 + δ) * q17 q6 (q12 C) t B := by
   have hrr : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have hc : (2 * (r : ℝ))⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
-  have hC := empty_level_exists (r := r) hs C (by omega)
-  refine survival_spread (P := stepWeight) (D := avoiding C) stepWeight_nonneg
-    (by positivity) hb (fun x _ => step_row_le hr hn x _) (step_avoids hr hn C)
+  have hC := q37 (r := r) hs C (by omega)
+  refine survival_spread (P := q6) (D := q12 C) q7
+    (by positivity) hb (fun x _ => q34 hr hn x _) (q35 hr hn C)
     (level := level C) (by positivity) (step_drop hr hn C hsize) r hr
     (fun x _ => level_le C x) hC ?_ hc δ hδ hδb
   intro t A B _ _ hA hB
-  have hAd := (level_disjoint C A).mp hA
-  have hBd := (level_disjoint C B).mp hB
+  have hAd := (q36 C A).mp hA
+  have hBd := (q36 C B).mp hB
   have hcard : A.val.card = B.val.card := A.property.trans B.property.symm
-  let e := mover A.val B.val (unionCoupons C) hcard hAd hBd
-  have hmap : mapDraw e A = B := Subtype.ext (mover_map hcard hAd hBd)
+  let e := mover A.val B.val (q14 C) hcard hAd hBd
+  have hmap : q10 e A = B := Subtype.ext (mover_map hcard hAd hBd)
   rw [← hmap]
   exact (survival_map C e (mover_fixed hcard hAd hBd) t A).symm
 
-lemma contains_card {S : Finset (Fin n)} (hr : S.card ≤ r) :
-    (containsCoupon r S).card = (n - S.card).choose (r - S.card) := by
+lemma q38 {S : Finset (Fin n)} (hr : S.card ≤ r) :
+    (q29 r S).card = (n - S.card).choose (r - S.card) := by
   classical
   let U : Finset (Fin n) := univ
-  let E : ↥(containsCoupon r S) ≃ ↥((U.powersetCard r).filter (S ⊆ ·)) :=
+  let E : ↥(q29 r S) ≃ ↥((U.powersetCard r).filter (S ⊆ ·)) :=
     { toFun := fun A => ⟨A.val.val, mem_filter.mpr
-        ⟨mem_powersetCard.mpr ⟨subset_univ _, A.val.property⟩, mem_containsCoupon.mp A.property⟩⟩
+        ⟨mem_powersetCard.mpr ⟨subset_univ _, A.val.property⟩, q30.mp A.property⟩⟩
       invFun := fun A => ⟨⟨A.val, (mem_powersetCard.mp (mem_filter.mp A.property).1).2⟩,
-        mem_containsCoupon.mpr (mem_filter.mp A.property).2⟩
+        q30.mpr (mem_filter.mp A.property).2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [← Fintype.card_coe, Fintype.card_congr E, Fintype.card_coe,
     card_filter_powersetCard_subset S U r (subset_univ _) hr]
   simp [U]
 
-lemma contains_fraction {S : Finset (Fin n)} (hr : S.card ≤ r) (hn : r ≤ n) :
-    ((containsCoupon r S).card : ℝ) / n.choose r =
+lemma q39 {S : Finset (Fin n)} (hr : S.card ≤ r) (hn : r ≤ n) :
+    ((q29 r S).card : ℝ) / n.choose r =
       (r.choose S.card : ℝ) / n.choose S.card := by
   have h₁ : (0 : ℝ) < n.choose r := by exact_mod_cast Nat.choose_pos hn
   have h₂ : (0 : ℝ) < n.choose S.card := by exact_mod_cast Nat.choose_pos (hr.trans hn)
   apply (div_eq_div_iff h₁.ne' h₂.ne').mpr
-  rw [mul_comm _ (↑(n.choose S.card) : ℝ), mul_comm _ (↑(n.choose r) : ℝ), contains_card hr]
+  rw [mul_comm _ (↑(n.choose S.card) : ℝ), mul_comm _ (↑(n.choose r) : ℝ), q38 hr]
   exact_mod_cast (Nat.choose_mul (n := n) hr).symm
 
 lemma contains_mass_small (hr : 0 < r) (hn : r < n)
     (hs : 0 < s) (S : Draw n s) :
-    ((containsCoupon r S.val).card : ℝ) / n.choose r ≤
+    ((q29 r S.val).card : ℝ) / n.choose r ≤
       (r : ℝ) / ((n - r : ℕ) : ℝ) := by
   have hp : 0 < S.val.card := by rw [S.property]; exact hs
   obtain ⟨x, hx⟩ := card_pos.mp hp
-  have hsub : containsCoupon r S.val ⊆ containsCoupon r {x} := by
+  have hsub : q29 r S.val ⊆ q29 r {x} := by
     intro A ha
-    exact mem_containsCoupon.mpr (singleton_subset_iff.mpr (mem_containsCoupon.mp ha hx))
+    exact q30.mpr (singleton_subset_iff.mpr (q30.mp ha hx))
   have hd : (0 : ℝ) ≤ n.choose r := by positivity
   calc
-    _ ≤ ((containsCoupon r {x}).card : ℝ) / n.choose r :=
+    _ ≤ ((q29 r {x}).card : ℝ) / n.choose r :=
       div_le_div_of_nonneg_right (by exact_mod_cast card_le_card hsub) hd
     _ = (r : ℝ) / n := by
-      rw [contains_fraction (by simpa using (show 1 ≤ r from hr)) hn.le]
+      rw [q39 (by simpa using (show 1 ≤ r from hr)) hn.le]
       simp
     _ ≤ _ := div_le_div_of_nonneg_left (by positivity)
       (by exact_mod_cast Nat.sub_pos_of_lt hn) (by exact_mod_cast Nat.sub_le n r)
 
 lemma overlap_small (h : s ≤ r) (hn : r < n) (S T : Draw n s) (hne : S ≠ T) :
-    (((containsCoupon r S.val) ∩ (containsCoupon r T.val)).card : ℝ) ≤
-      ((containsCoupon r S.val).card : ℝ) * ((r : ℝ) / ((n - r : ℕ) : ℝ)) := by
+    (((q29 r S.val) ∩ (q29 r T.val)).card : ℝ) ≤
+      ((q29 r S.val).card : ℝ) * ((r : ℝ) / ((n - r : ℕ) : ℝ)) := by
   obtain ⟨x, hxT, hxS⟩ : ∃ x ∈ T.val, x ∉ S.val := by
     have hns : ¬ T.val ⊆ S.val := fun hst =>
       hne (Subtype.ext (eq_of_subset_of_card_le hst (by rw [S.property, T.property])).symm)
@@ -1080,88 +1080,88 @@ lemma overlap_small (h : s ≤ r) (hn : r < n) (S T : Draw n s) (hne : S ≠ T) 
     intro x hx
     by_contra h'
     exact h ⟨x,hx,h'⟩
-  have hin : containsCoupon r S.val ∩ containsCoupon r T.val ⊆
-      containsCoupon r (insert x S.val) := by
+  have hin : q29 r S.val ∩ q29 r T.val ⊆
+      q29 r (insert x S.val) := by
     intro A ha
     rw [mem_inter] at ha
-    rw [mem_containsCoupon]
-    exact insert_subset_iff.mpr ⟨mem_containsCoupon.mp ha.2 hxT, mem_containsCoupon.mp ha.1⟩
+    rw [q30]
+    exact insert_subset_iff.mpr ⟨q30.mp ha.2 hxT, q30.mp ha.1⟩
   have hcard : (insert x S.val).card = s + 1 := by rw [card_insert_of_notMem hxS, S.property]
   by_cases hrs : s < r
   · have hS : S.val.card ≤ r := by rw [S.property]; exact h
     have hX : (insert x S.val).card ≤ r := by rw [hcard]; omega
     have hh := Nat.choose_mul (n := n - s) (k := r - s) (s := 1) (by omega)
-    have hident : (containsCoupon r S.val).card * (r - s) =
-        (n - s) * (containsCoupon r (insert x S.val)).card := by
-      rw [contains_card hS, contains_card hX, S.property, hcard]
+    have hident : (q29 r S.val).card * (r - s) =
+        (n - s) * (q29 r (insert x S.val)).card := by
+      rw [q38 hS, q38 hX, S.property, hcard]
       simp only [Nat.choose_one_right] at hh
       have hn' : n - s - 1 = n - (s + 1) := by omega
       have hr' : r - s - 1 = r - (s + 1) := by omega
       simpa only [hn', hr'] using hh
     have hident' :
-        ((containsCoupon r S.val).card : ℝ) * ((r - s : ℕ) : ℝ) =
-          ((n - s : ℕ) : ℝ) * ((containsCoupon r (insert x S.val)).card : ℝ) := by
+        ((q29 r S.val).card : ℝ) * ((r - s : ℕ) : ℝ) =
+          ((n - s : ℕ) : ℝ) * ((q29 r (insert x S.val)).card : ℝ) := by
       exact_mod_cast hident
     have hd : (0 : ℝ) < ((n - r : ℕ) : ℝ) := by exact_mod_cast Nat.sub_pos_of_lt hn
     have hnd : ((n - r : ℕ) : ℝ) ≤ ((n - s : ℕ) : ℝ) := by
       exact_mod_cast Nat.sub_le_sub_left h n
     have hrd : ((r - s : ℕ) : ℝ) ≤ (r : ℝ) := by exact_mod_cast Nat.sub_le r s
     calc
-      _ ≤ ((containsCoupon r (insert x S.val)).card : ℝ) := by
+      _ ≤ ((q29 r (insert x S.val)).card : ℝ) := by
         exact_mod_cast card_le_card hin
       _ ≤ _ := by
         rw [← mul_div_assoc, le_div_iff₀ hd]
         calc
-          _ ≤ ((n - s : ℕ) : ℝ) * ((containsCoupon r (insert x S.val)).card : ℝ) := by
+          _ ≤ ((n - s : ℕ) : ℝ) * ((q29 r (insert x S.val)).card : ℝ) := by
             rw [mul_comm ((n - s : ℕ) : ℝ)]
             exact mul_le_mul_of_nonneg_left hnd (by positivity)
           _ = _ := hident'.symm
           _ ≤ _ := mul_le_mul_of_nonneg_left hrd (by positivity)
-  · have he : containsCoupon r (insert x S.val) = ∅ := by
+  · have he : q29 r (insert x S.val) = ∅ := by
       apply eq_empty_iff_forall_notMem.mpr
       intro A ha
-      have hle := card_le_card (mem_containsCoupon.mp ha)
+      have hle := card_le_card (q30.mp ha)
       rw [hcard, A.property] at hle
       omega
     rw [he] at hin
     rw [subset_empty.mp hin, card_empty, Nat.cast_zero]
     positivity
 
-def avoidFlux (D : Finset (Draw n r)) : ℝ :=
-  ∑ A ∈ D, (1 - ∑ B ∈ D, stepWeight A B)
+def q40 (D : Finset (Draw n r)) : ℝ :=
+  ∑ A ∈ D, (1 - ∑ B ∈ D, q6 A B)
 
-lemma avoidFlux_eq (hr : 0 < r) (hn : r < n) (D : Finset (Draw n r)) :
-    avoidFlux D = ∑ B ∈ Dᶜ, ∑ A ∈ D, stepWeight B A := by
-  unfold avoidFlux
-  simp_rw [← step_compl hr hn]
+lemma q41 (hr : 0 < r) (hn : r < n) (D : Finset (Draw n r)) :
+    q40 D = ∑ B ∈ Dᶜ, ∑ A ∈ D, q6 B A := by
+  unfold q40
+  simp_rw [← q33 hr hn]
   rw [sum_comm]
-  exact sum_congr rfl fun B _ => sum_congr rfl fun A _ => stepWeight_symm A B
+  exact sum_congr rfl fun B _ => sum_congr rfl fun A _ => q8 A B
 
-lemma avoid_single {S : Draw n s} : avoiding ({S} : Finset (Draw n s)) =
-    (containsCoupon r S.val)ᶜ := by
+lemma q42 {S : Draw n s} : q12 ({S} : Finset (Draw n s)) =
+    (q29 r S.val)ᶜ := by
   ext A
-  simp [mem_avoiding]
+  simp [q13]
 
-lemma avoid_pair {S T : Draw n s} : avoiding ({S, T} : Finset (Draw n s)) =
-    (containsCoupon r S.val ∪ containsCoupon r T.val)ᶜ := by
+lemma avoid_pair {S T : Draw n s} : q12 ({S, T} : Finset (Draw n s)) =
+    (q29 r S.val ∪ q29 r T.val)ᶜ := by
   ext A
-  simp [mem_avoiding, not_or]
+  simp [q13, not_or]
 
 lemma single_flux (hr : 0 < r) (hn : r < n) (S : Draw n s) :
-    avoidFlux (avoiding (r := r) {S}) = ((containsCoupon r S.val).card : ℝ) * ((s : ℝ) / r) := by
-  rw [avoidFlux_eq hr hn, avoid_single, compl_compl]
+    q40 (q12 (r := r) {S}) = ((q29 r S.val).card : ℝ) * ((s : ℝ) / r) := by
+  rw [q41 hr hn, q42, compl_compl]
   calc
-    _ = ∑ _A ∈ containsCoupon r S.val, (s : ℝ) / r :=
-      sum_congr rfl fun A hA => by rw [step_leaves_exact hr hn _ _ (mem_containsCoupon.mp hA), S.property]
+    _ = ∑ _A ∈ q29 r S.val, (s : ℝ) / r :=
+      sum_congr rfl fun A hA => by rw [q32 hr hn _ _ (q30.mp hA), S.property]
     _ = _ := by rw [sum_const, nsmul_eq_mul]
 
 lemma pair_flux_lower (hr : 0 < r) (hn : r < n) (hs : 0 < s) (hsr : s ≤ r)
     (S T : Draw n s) (hne : S ≠ T) :
-    2 * ((containsCoupon r S.val).card : ℝ) * ((s : ℝ) / r) *
-      (1 - 2 * (r : ℝ) / ((n - r : ℕ) : ℝ)) ≤ avoidFlux (avoiding (r := r) {S, T}) := by
+    2 * ((q29 r S.val).card : ℝ) * ((s : ℝ) / r) *
+      (1 - 2 * (r : ℝ) / ((n - r : ℕ) : ℝ)) ≤ q40 (q12 (r := r) {S, T}) := by
   classical
-  let A := containsCoupon r S.val
-  let B := containsCoupon r T.val
+  let A := q29 r S.val
+  let B := q29 r T.val
   let a := (s : ℝ) / r
   let d := ((n - r : ℕ) : ℝ)⁻¹
   have hs' : (1 : ℝ) ≤ s := by exact_mod_cast hs
@@ -1170,8 +1170,8 @@ lemma pair_flux_lower (hr : 0 < r) (hn : r < n) (hs : 0 < s) (hsr : s ≤ r)
   have hd : 0 ≤ d := by dsimp [d]; positivity
   have hab : A.card = B.card := by
     dsimp [A, B]
-    rw [contains_card (by rw [S.property]; exact hsr),
-      contains_card (by rw [T.property]; exact hsr), S.property, T.property]
+    rw [q38 (by rw [S.property]; exact hsr),
+      q38 (by rw [T.property]; exact hsr), S.property, T.property]
   have hsmall : ((A ∩ B).card : ℝ) ≤ (A.card : ℝ) * ((r : ℝ) * d) := by
     simpa only [div_eq_mul_inv, A, B, d] using overlap_small hsr hn S T hne
   have hdle : d ≤ a * ((r : ℝ) * d) := by
@@ -1179,38 +1179,38 @@ lemma pair_flux_lower (hr : 0 < r) (hn : r < n) (hs : 0 < s) (hsr : s ≤ r)
     rw [he]
     simpa using mul_le_mul_of_nonneg_right hs' hd
   have hstep (U V : Finset (Draw n r)) (x : Draw n r) :
-      (∑ y ∈ (U ∪ V)ᶜ, stepWeight x y) ≥
-        (∑ y ∈ Uᶜ, stepWeight x y) - ∑ y ∈ V, stepWeight x y := by
-    rw [step_compl hr hn, step_compl hr hn]
-    have hh : (∑ y ∈ U ∪ V, stepWeight x y) ≤
-        (∑ y ∈ U, stepWeight x y) + ∑ y ∈ V, stepWeight x y := by
-      rw [sum_as_indicator (U ∪ V), sum_as_indicator U, sum_as_indicator V,
+      (∑ y ∈ (U ∪ V)ᶜ, q6 x y) ≥
+        (∑ y ∈ Uᶜ, q6 x y) - ∑ y ∈ V, q6 x y := by
+    rw [q33 hr hn, q33 hr hn]
+    have hh : (∑ y ∈ U ∪ V, q6 x y) ≤
+        (∑ y ∈ U, q6 x y) + ∑ y ∈ V, q6 x y := by
+      rw [q27 (U ∪ V), q27 U, q27 V,
         ← sum_add_distrib]
       apply sum_le_sum
       intro y _
       simp only [mem_union]
       by_cases hu : y ∈ U <;> by_cases hv : y ∈ V <;>
         simp only [hu, hv, if_true, if_false, true_or, false_or, add_zero, zero_add, le_refl]
-      linarith [stepWeight_nonneg x y]
+      linarith [q7 x y]
     linarith
   have hterm (x : Draw n r) (hx : x ∈ A ∪ B) :
       (if x ∈ A then a - d else 0) + (if x ∈ B then a - d else 0) -
         (if x ∈ A ∩ B then 2 * a else 0) ≤
-          ∑ y ∈ (A ∪ B)ᶜ, stepWeight x y := by
+          ∑ y ∈ (A ∪ B)ᶜ, q6 x y := by
     by_cases hA : x ∈ A <;> by_cases hB : x ∈ B
     · simp only [if_pos hA, if_pos hB, if_pos (mem_inter.mpr ⟨hA,hB⟩)]
-      linarith [sum_nonneg (s := (A ∪ B)ᶜ) (fun y _ => stepWeight_nonneg x y)]
+      linarith [sum_nonneg (s := (A ∪ B)ᶜ) (fun y _ => q7 x y)]
     · have h₁ := hstep A B x
-      have h₂ := step_hits_bound hr hn x T.val (mt mem_containsCoupon.mpr hB)
-      have h₃ := step_leaves_exact hr hn x S.val (mem_containsCoupon.mp hA)
+      have h₂ := q31 hr hn x T.val (mt q30.mpr hB)
+      have h₃ := q32 hr hn x S.val (q30.mp hA)
       rw [S.property] at h₃
       simp only [hA, hB, mem_inter, and_false, if_true, if_false, add_zero, sub_zero]
       change (s : ℝ) / r - ((n-r : ℕ) : ℝ)⁻¹ ≤ _
       linarith
     · have h₁ := hstep B A x
       rw [union_comm B A] at h₁
-      have h₂ := step_hits_bound hr hn x S.val (mt mem_containsCoupon.mpr hA)
-      have h₃ := step_leaves_exact hr hn x T.val (mem_containsCoupon.mp hB)
+      have h₂ := q31 hr hn x S.val (mt q30.mpr hA)
+      have h₃ := q32 hr hn x T.val (q30.mp hB)
       rw [T.property] at h₃
       simp only [hA, hB, mem_inter, false_and, if_true, if_false, zero_add, sub_zero]
       change (s : ℝ) / r - ((n-r : ℕ) : ℝ)⁻¹ ≤ _
@@ -1226,7 +1226,7 @@ lemma pair_flux_lower (hr : 0 < r) (hn : r < n) (hs : 0 < s) (hsr : s ≤ r)
     rw [hh, sum_const, nsmul_eq_mul]
   rw [sum_sub_distrib, sum_add_distrib, hsum subset_union_left, hsum subset_union_right,
     hsum (inter_subset_left.trans subset_union_left), ← hab] at htot
-  rw [avoidFlux_eq hr hn, avoid_pair, compl_compl]
+  rw [q41 hr hn, avoid_pair, compl_compl]
   change 2 * (A.card : ℝ) * a * (1 - 2 * (r : ℝ) * d) ≤ _
   have h₁ := mul_le_mul_of_nonneg_right hsmall (show 0 ≤ 2 * a by positivity)
   have h₂ := mul_le_mul_of_nonneg_left hdle (show 0 ≤ (A.card : ℝ) by positivity)
@@ -1240,22 +1240,22 @@ section Moments
 variable {Ω I : Type*} [Fintype Ω] [Fintype I]
 noncomputable section
 
-def average (f : Ω → ℝ) : ℝ := (∑ x, f x) / Fintype.card Ω
+def q43 (f : Ω → ℝ) : ℝ := (∑ x, f x) / Fintype.card Ω
 
 def ind (p : Prop) : ℝ := @ite ℝ p (Classical.propDecidable p) 1 0
 
-def probability (p : Ω → Prop) : ℝ := average (fun x => ind (p x))
+def q44 (p : Ω → Prop) : ℝ := q43 (fun x => ind (p x))
 
 lemma average_mono {f g : Ω → ℝ} (h : ∀ x, f x ≤ g x) :
-    average f ≤ average g :=
+    q43 f ≤ q43 g :=
   div_le_div_of_nonneg_right (sum_le_sum fun x _ => h x) (by positivity)
 
-lemma average_sum {J : Type*} (S : Finset J) (f : J → Ω → ℝ) :
-    average (fun x => ∑ j ∈ S, f j x) = ∑ j ∈ S, average (f j) := by
-  unfold average
+lemma q45 {J : Type*} (S : Finset J) (f : J → Ω → ℝ) :
+    q43 (fun x => ∑ j ∈ S, f j x) = ∑ j ∈ S, q43 (f j) := by
+  unfold q43
   rw [sum_comm, sum_div]
 
-lemma ind_nonneg (p : Prop) : 0 ≤ ind p := by
+lemma q46 (p : Prop) : 0 ≤ ind p := by
   unfold ind
   split <;> norm_num
 
@@ -1266,10 +1266,10 @@ lemma ind_le_one (p : Prop) : ind p ≤ 1 := by
 lemma ind_mul_ind (p q : Prop) : ind p * ind q = ind (p ∧ q) := by
   by_cases h : p <;> by_cases h' : q <;> simp [ind, h, h']
 
-lemma probability_count (p : Ω → Prop) [DecidablePred p] :
-    probability p = (Fintype.card {x // p x} : ℝ) / Fintype.card Ω := by
+lemma q47 (p : Ω → Prop) [DecidablePred p] :
+    q44 p = (Fintype.card {x // p x} : ℝ) / Fintype.card Ω := by
   classical
-  unfold probability average
+  unfold q44 q43
   rw [Fintype.card_subtype]
   congr 1
   calc
@@ -1280,57 +1280,57 @@ lemma probability_count (p : Ω → Prop) [DecidablePred p] :
     _ = _ := by
       rw [← sum_filter, sum_const, nsmul_eq_mul, mul_one]
 
-lemma probability_nonneg (p : Ω → Prop) : 0 ≤ probability p :=
-  div_nonneg (sum_nonneg fun _ _ => ind_nonneg _) (by positivity)
+lemma q48 (p : Ω → Prop) : 0 ≤ q44 p :=
+  div_nonneg (sum_nonneg fun _ _ => q46 _) (by positivity)
 
-lemma probability_le_one (p : Ω → Prop) : probability p ≤ 1 := by
+lemma probability_le_one (p : Ω → Prop) : q44 p ≤ 1 := by
   rcases isEmpty_or_nonempty Ω with h | h
-  · simp [probability, average, Fintype.card_eq_zero]
+  · simp [q44, q43, Fintype.card_eq_zero]
   · have h' : (0 : ℝ) < Fintype.card Ω := by exact_mod_cast Fintype.card_pos
-    unfold probability average
+    unfold q44 q43
     apply (div_le_iff₀ h').mpr
     calc
       _ ≤ ∑ _x : Ω, (1 : ℝ) := sum_le_sum fun _ _ => ind_le_one _
       _ = _ := by simp
 
 lemma probability_exists_le (p : I → Ω → Prop) {u : ℝ}
-    (h : ∀ i, probability (p i) ≤ u) :
-    probability (fun x => ∃ i, p i x) ≤ (Fintype.card I : ℝ) * u := by
+    (h : ∀ i, q44 (p i) ≤ u) :
+    q44 (fun x => ∃ i, p i x) ≤ (Fintype.card I : ℝ) * u := by
   classical
   have hpt (x : Ω) : ind (∃ i, p i x) ≤ ∑ i, ind (p i x) := by
     by_cases hex : ∃ i, p i x
     · obtain ⟨i, hi⟩ := hex
       rw [show ind (∃ i, p i x) = ind (p i x) from by simp [ind, hi, show ∃ j, p j x from ⟨i, hi⟩]]
-      exact single_le_sum (fun j _ => ind_nonneg (p j x)) (mem_univ i)
-    · simpa [ind, hex] using sum_nonneg (fun j _ => ind_nonneg (p j x))
+      exact single_le_sum (fun j _ => q46 (p j x)) (mem_univ i)
+    · simpa [ind, hex] using sum_nonneg (fun j _ => q46 (p j x))
   calc
-    _ ≤ average (fun x => ∑ i, ind (p i x)) := average_mono hpt
-    _ = ∑ i, probability (p i) := average_sum univ (fun i x => ind (p i x))
+    _ ≤ q43 (fun x => ∑ i, ind (p i x)) := average_mono hpt
+    _ = ∑ i, q44 (p i) := q45 univ (fun i x => ind (p i x))
     _ ≤ ∑ _i : I, u := sum_le_sum fun i _ => h i
     _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]
 
 set_option maxHeartbeats 800000 in
 lemma probability_exists_ge [Nonempty I] (p : I → Ω → Prop) {q Q : ℝ}
     (hq : 0 < q) (hQ : 0 ≤ Q)
-    (hsingle : ∀ i, q ≤ probability (p i))
-    (hpair : ∀ i j, i ≠ j → probability (fun x => p i x ∧ p j x) ≤ Q) :
+    (hsingle : ∀ i, q ≤ q44 (p i))
+    (hpair : ∀ i j, i ≠ j → q44 (fun x => p i x ∧ p j x) ≤ Q) :
     (1 / ((Fintype.card I : ℝ) * q) + Q / q ^ 2)⁻¹ ≤
-      probability (fun x => ∃ i, p i x) := by
+      q44 (fun x => ∃ i, p i x) := by
   classical
   let m := (Fintype.card I : ℝ)
   let Z (x : Ω) := ∑ i, ind (p i x)
-  let A := average Z
-  let F := probability (fun x => ∃ i, p i x)
+  let A := q43 Z
+  let F := q44 (fun x => ∃ i, p i x)
   have hm : 0 < m := by dsimp [m]; exact_mod_cast Fintype.card_pos
-  have hmean : A = ∑ i, probability (p i) := average_sum univ (fun i x => ind (p i x))
+  have hmean : A = ∑ i, q44 (p i) := q45 univ (fun i x => ind (p i x))
   have hA : m * q ≤ A := by
     rw [hmean]
     calc
       _ = ∑ _i : I, q := by simp [m]
       _ ≤ _ := sum_le_sum fun i _ => hsingle i
   have hAp : 0 < A := (mul_pos hm hq).trans_le hA
-  have hF : 0 ≤ F := probability_nonneg _
-  have hcs : A ^ 2 ≤ F * average (fun x => Z x ^ 2) := by
+  have hF : 0 ≤ F := q48 _
+  have hcs : A ^ 2 ≤ F * q43 (fun x => Z x ^ 2) := by
     have hi (x : Ω) : ind (∃ i, p i x) * Z x = Z x := by
       by_cases hx : ∃ i, p i x
       · simp [ind, hx]
@@ -1342,19 +1342,19 @@ lemma probability_exists_ge [Nonempty I] (p : I → Ω → Prop) {q Q : ℝ}
     have h := sum_mul_sq_le_sq_mul_sq (R := ℝ) (univ : Finset Ω)
       (fun x => ind (∃ i, p i x)) Z
     simp only [hi, hi'] at h
-    dsimp [A, F, probability, average]
+    dsimp [A, F, q44, q43]
     rw [div_pow, div_mul_div_comm, ← pow_two]
     exact div_le_div_of_nonneg_right h (by positivity)
-  have hsecond : average (fun x => Z x ^ 2) ≤ A + m ^ 2 * Q := by
+  have hsecond : q43 (fun x => Z x ^ 2) ≤ A + m ^ 2 * Q := by
     have hsq (x : Ω) : Z x ^ 2 = ∑ i, ∑ j, ind (p i x ∧ p j x) := by
       rw [pow_two]
       simp only [Z]
       rw [sum_mul]
       simp_rw [mul_sum, ind_mul_ind]
-    simp_rw [hsq, average_sum]
+    simp_rw [hsq, q45]
     rw [hmean]
     calc
-      _ ≤ ∑ i, (probability (p i) + m * Q) := by
+      _ ≤ ∑ i, (q44 (p i) + m * Q) := by
         apply sum_le_sum
         intro i _
         rw [← sum_erase_add _ _ (mem_univ i)]
@@ -1367,10 +1367,10 @@ lemma probability_exists_ge [Nonempty I] (p : I → Ω → Prop) {q Q : ℝ}
           dsimp only [m]
           change _ ≤ (((univ : Finset I).card : ℕ) : ℝ)
           exact_mod_cast (card_le_card (erase_subset i (univ : Finset I)))
-        have he : probability (fun x => p i x ∧ p i x) = probability (p i) := by
+        have he : q44 (fun x => p i x ∧ p i x) = q44 (p i) := by
           simp
-        change ((∑ j ∈ univ.erase i, probability (fun x => p i x ∧ p j x)) +
-          probability (fun x => p i x ∧ p i x)) ≤ _
+        change ((∑ j ∈ univ.erase i, q44 (fun x => p i x ∧ p j x)) +
+          q44 (fun x => p i x ∧ p i x)) ≤ _
         rw [he]
         linarith
       _ = _ := by rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul]; dsimp [m]; ring
@@ -1403,55 +1403,55 @@ section Tail
 variable {n r s : ℕ}
 noncomputable section
 
-abbrev History (n r t : ℕ) := Walk (univ : Finset (Draw n r)) t
+abbrev q49 (n r t : ℕ) := Walk (univ : Finset (Draw n r)) t
 
-def missed (S : Draw n s) {t : ℕ} (h : History n r t) : Prop :=
+def q50 (S : Draw n s) {t : ℕ} (h : q49 n r t) : Prop :=
   ∀ i, ¬ S.val ⊆ (h.val i).val
 
 def tail (n r s t : ℕ) : ℝ :=
-  probability (fun h : History n r t => ∃ S : Draw n s, missed S h)
+  q44 (fun h : q49 n r t => ∃ S : Draw n s, q50 S h)
 
 lemma tail_eq (hr : 0 < r) (hn : r < n) (t : ℕ) :
     tail n r s t =
       (unfinishedHistoryCount n r s (t + 1) : ℝ) /
         ((n.choose r : ℝ) * ((r * (n - r) : ℕ) : ℝ) ^ t) := by
   classical
-  let E : {h : History n r t // ∃ S : Draw n s, missed S h} ≃
-      {h : Fin (t + 1) → Draw n r // validWalk h ∧
+  let E : {h : q49 n r t // ∃ S : Draw n s, q50 S h} ≃
+      {h : Fin (t + 1) → Draw n r // q22 h ∧
         ∃ S : Draw n s, ∀ i, ¬ S.val ⊆ (h i).val} :=
     { toFun := fun h => ⟨h.val.val, h.val.property.1, h.property⟩
       invFun := fun h => ⟨⟨h.val, h.property.1, by simp⟩, h.property.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  have htotal := total_walk_normalized hr hn t
+  have htotal := q26 hr hn t
   have hpos : (0 : ℝ) < (n.choose r : ℝ) * ((r * (n - r) : ℕ) : ℝ) ^ t := by
     have hh₁ := Nat.choose_pos hn.le
     have hh₂ := Nat.mul_pos hr (Nat.sub_pos_of_lt hn)
     positivity
   rw [div_eq_iff hpos.ne', one_mul] at htotal
   unfold tail unfinishedHistoryCount
-  rw [probability_count, Fintype.card_congr E, Nat.card_eq_fintype_card, htotal]
+  rw [q47, Fintype.card_congr E, Nat.card_eq_fintype_card, htotal]
   rfl
 
-lemma family_probability (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s)) (t : ℕ) :
-    probability (fun h : History n r t => ∀ S ∈ C, missed S h) =
-      (∑ A ∈ avoiding (r := r) C, survival stepWeight (avoiding C) t A) / (n.choose r : ℝ) := by
+lemma q51 (hr : 0 < r) (hn : r < n) (C : Finset (Draw n s)) (t : ℕ) :
+    q44 (fun h : q49 n r t => ∀ S ∈ C, q50 S h) =
+      (∑ A ∈ q12 (r := r) C, q17 q6 (q12 C) t A) / (n.choose r : ℝ) := by
   classical
-  let E : {h : History n r t // ∀ S ∈ C, missed S h} ≃ Walk (avoiding C) t :=
+  let E : {h : q49 n r t // ∀ S ∈ C, q50 S h} ≃ Walk (q12 C) t :=
     { toFun := fun h => ⟨h.val.val, h.val.property.1, fun i =>
-        mem_avoiding.mpr (fun S hS => h.property S hS i)⟩
+        q13.mpr (fun S hS => h.property S hS i)⟩
       invFun := fun h => ⟨⟨h.val, h.property.1, by simp⟩, fun S hS i =>
-        mem_avoiding.mp (h.property.2 i) S hS⟩
+        q13.mp (h.property.2 i) S hS⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  have htotal := total_walk_normalized hr hn t
+  have htotal := q26 hr hn t
   have hpos : (0 : ℝ) < (n.choose r : ℝ) * ((r * (n - r) : ℕ) : ℝ) ^ t := by
     have hh₁ := Nat.choose_pos hn.le
     have hh₂ := Nat.mul_pos hr (Nat.sub_pos_of_lt hn)
     positivity
   rw [div_eq_iff hpos.ne', one_mul] at htotal
-  rw [probability_count, Fintype.card_congr E, htotal]
-  exact card_walk_normalized hr hn _ _
+  rw [q47, Fintype.card_congr E, htotal]
+  exact q25 hr hn _ _
 
 lemma tail_expected (hr : 0 < r) (hn : r < n) :
     expectedCoverTime n r s = 1 + ∑' t : ℕ, tail n r s t := by
@@ -1468,36 +1468,36 @@ noncomputable section
 
 def vac (n r : ℕ) : ℝ := ((n - r : ℕ) : ℝ)⁻¹
 
-def spreadFactor (r : ℕ) : ℝ := 4 * (r : ℝ) / ((2 * (r : ℝ))⁻¹ ^ r)
+def q52 (r : ℕ) : ℝ := 4 * (r : ℝ) / ((2 * (r : ℝ))⁻¹ ^ r)
 
-def errorFactor (r : ℕ) : ℝ := 4 * (spreadFactor r + 2 * (r : ℝ) + 1)
+def q53 (r : ℕ) : ℝ := 4 * (q52 r + 2 * (r : ℝ) + 1)
 
-def entrance (n r s : ℕ) : ℝ := ((s : ℝ) / r) * (r.choose s : ℝ) / n.choose s
+def q54 (n r s : ℕ) : ℝ := ((s : ℝ) / r) * (r.choose s : ℝ) / n.choose s
 
-lemma errorFactor_nonneg (r : ℕ) : 0 ≤ errorFactor r := by
-  unfold errorFactor spreadFactor
+lemma q55 (r : ℕ) : 0 ≤ q53 r := by
+  unfold q53 q52
   positivity
 
 set_option maxHeartbeats 800000 in
-lemma finite_target_bounds (hs : 0 < s) (hsr : s ≤ r)
+lemma q56 (hs : 0 < s) (hsr : s ≤ r)
     (hn : r < n) (hlarge : 4 * s + 2 ≤ n - r)
-    (he : errorFactor r * vac n r ≤ 1 / 4) :
-    let e := errorFactor r * vac n r
-    let a := entrance n r s
+    (he : q53 r * vac n r ≤ 1 / 4) :
+    let e := q53 r * vac n r
+    let a := q54 n r s
     0 < a ∧ a ≤ e ∧
     (∀ t (S : Draw n s),
-      (1 - e) * (1 - a * (1 + e)) ^ t ≤ probability (missed (t := t) (r := r) S) ∧
-      probability (missed (t := t) (r := r) S) ≤ (1 - a * (1 - e)) ^ t) ∧
+      (1 - e) * (1 - a * (1 + e)) ^ t ≤ q44 (q50 (t := t) (r := r) S) ∧
+      q44 (q50 (t := t) (r := r) S) ≤ (1 - a * (1 - e)) ^ t) ∧
     (∀ t (S T : Draw n s), S ≠ T →
-      probability (fun h : History n r t => missed S h ∧ missed T h) ≤
+      q44 (fun h : q49 n r t => q50 S h ∧ q50 T h) ≤
         (1 - 2 * a * (1 - e)) ^ t) := by
   classical
   dsimp only
   let d := vac n r
-  let K := spreadFactor r
+  let K := q52 r
   let δ := K * d
-  let e := errorFactor r * d
-  let a := entrance n r s
+  let e := q53 r * d
+  let a := q54 n r s
   let N := (n.choose r : ℝ)
   let c := (2 * (r : ℝ))⁻¹
   have hr : 0 < r := hs.trans_le hsr
@@ -1506,49 +1506,49 @@ lemma finite_target_bounds (hs : 0 < s) (hsr : s ≤ r)
   have hsr' : (s : ℝ) ≤ r := by exact_mod_cast hsr
   have hn' : (0 : ℝ) < ((n - r : ℕ) : ℝ) := by exact_mod_cast Nat.sub_pos_of_lt hn
   have hd : 0 ≤ d := by dsimp [d, vac]; positivity
-  have hK : 0 ≤ K := by dsimp [K, spreadFactor]; positivity
+  have hK : 0 ≤ K := by dsimp [K, q52]; positivity
   have hδ : 0 ≤ δ := mul_nonneg hK hd
   have hrd : 0 ≤ (r : ℝ) * d := mul_nonneg hr'.le hd
   have heq : e = 4 * (δ + 2 * (r : ℝ) * d + d) := by
-    simp only [e, errorFactor, δ, K]
+    simp only [e, q53, δ, K]
     ring
   have he0 : 0 ≤ e := by linarith
   have hδe : δ ≤ e := by linarith
   have hδ₁ : δ ≤ 1 := by linarith
   have hN : 0 < N := by dsimp [N]; exact_mod_cast Nat.choose_pos hn.le
   have hap : 0 < a := by
-    unfold a entrance
+    unfold a q54
     have h₁ : 0 < r.choose s := Nat.choose_pos hsr
     have h₂ : 0 < n.choose s := Nat.choose_pos (hsr.trans hn.le)
     positivity
-  have hmass (S : Draw n s) : ((containsCoupon r S.val).card : ℝ) / N ≤ (r : ℝ) * d := by
+  have hmass (S : Draw n s) : ((q29 r S.val).card : ℝ) / N ≤ (r : ℝ) * d := by
     simpa only [d, vac, N, div_eq_mul_inv] using contains_mass_small hr hn hs S
   have haeq (S : Draw n s) :
-      a = ((containsCoupon r S.val).card : ℝ) / N * ((s : ℝ) / r) := by
-    have hc := contains_fraction (S := S.val) (by simpa only [S.property] using hsr) hn.le
+      a = ((q29 r S.val).card : ℝ) / N * ((s : ℝ) / r) := by
+    have hc := q39 (S := S.val) (by simpa only [S.property] using hsr) hn.le
     rw [S.property] at hc
-    dsimp only [a, entrance, N]
+    dsimp only [a, q54, N]
     rw [hc]
     ring
   have haD (S : Draw n s) : a ≤ (r : ℝ) * d := by
     rw [haeq S]
     calc
-      _ ≤ ((containsCoupon r S.val).card : ℝ) / N := by
+      _ ≤ ((q29 r S.val).card : ℝ) / N := by
         have h₁ : (s : ℝ) / r ≤ 1 := (div_le_one hr').mpr hsr'
         simpa using mul_le_mul_of_nonneg_left h₁ (by positivity :
-          0 ≤ ((containsCoupon r S.val).card : ℝ) / N)
+          0 ≤ ((q29 r S.val).card : ℝ) / N)
       _ ≤ _ := hmass S
-  have hex : Nonempty (Draw n s) := Fintype.card_pos_iff.mp (by rw [card_draw]; exact Nat.choose_pos (hsr.trans hn.le))
+  have hex : Nonempty (Draw n s) := Fintype.card_pos_iff.mp (by rw [q0]; exact Nat.choose_pos (hsr.trans hn.le))
   let S₀ := Classical.choice hex
   have ha : a ≤ e := (haD S₀).trans (by linarith)
   have hl : a * (1 - e) ≤ 1 := by nlinarith [mul_nonneg hap.le he0]
   have hlu : 2 * a * (1 - e) ≤ 1 := by nlinarith [mul_nonneg hap.le he0]
   have hu : a * (1 + e) ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left he hap.le]
   have aux (C : Finset (Draw n s)) (hC : C.card ≤ 2) :
-      (avoiding (r := r) C).Nonempty ∧
-      ∀ t (A B : Draw n r), A ∈ avoiding C → B ∈ avoiding C →
-        survival stepWeight (avoiding C) t A ≤ (1 + δ) * survival stepWeight (avoiding C) t B := by
-    have hsize : 2 * (unionCoupons C).card ≤ n - r := by
+      (q12 (r := r) C).Nonempty ∧
+      ∀ t (A B : Draw n r), A ∈ q12 C → B ∈ q12 C →
+        q17 q6 (q12 C) t A ≤ (1 + δ) * q17 q6 (q12 C) t B := by
+    have hsize : 2 * (q14 C).card ≤ n - r := by
       have hsz := (unionCoupons_card C).trans (Nat.mul_le_mul_right s hC)
       omega
     have hb : (C.card : ℝ) / ((n - r : ℕ) : ℝ) ≤ 1 := by
@@ -1556,7 +1556,7 @@ lemma finite_target_bounds (hs : 0 < s) (hsr : s ≤ r)
       exact_mod_cast hC.trans (by omega : 2 ≤ n - r)
     have hc : 0 < c ^ r := by dsimp [c]; positivity
     have hcδ : c ^ r * δ = (4 * (r : ℝ)) * d := by
-      dsimp only [δ, K, spreadFactor, c]
+      dsimp only [δ, K, q52, c]
       have hcc : (2 * (r : ℝ))⁻¹ ^ r ≠ 0 := hc.ne'
       rw [← mul_assoc, mul_div_cancel₀]
       exact hcc
@@ -1571,30 +1571,30 @@ lemma finite_target_bounds (hs : 0 < s) (hsr : s ≤ r)
         _ ≤ 2 * ((r : ℝ) * (2 * d)) :=
           mul_le_mul_of_nonneg_right (by linarith) (by positivity)
         _ = _ := by ring
-    obtain ⟨A,hA,_⟩ := empty_level_exists (r := r) hs C (by omega)
+    obtain ⟨A,hA,_⟩ := q37 (r := r) hs C (by omega)
     exact ⟨⟨A,hA⟩, draw_spread hr hs hn C hsize δ hδ hb hsmall⟩
   change 0 < a ∧ a ≤ e ∧ _ ∧ _
   refine ⟨hap, ha, ?_, ?_⟩
   · intro t S
-    let D : Finset (Draw n r) := avoiding {S}
-    let M := ((containsCoupon r S.val).card : ℝ)
+    let D : Finset (Draw n r) := q12 {S}
+    let M := ((q29 r S.val).card : ℝ)
     have hdcard : (D.card : ℝ) = N - M := by
-      have hp : (containsCoupon r S.val).card ≤ n.choose r := by
-        rw [← card_draw n r]; exact card_le_univ _
+      have hp : (q29 r S.val).card ≤ n.choose r := by
+        rw [← q0 n r]; exact card_le_univ _
       dsimp only [D, M, N]
-      rw [avoid_single, card_compl, card_draw, Nat.cast_sub hp]
-    have hDle : (D.card : ℝ) ≤ N := by rw [hdcard]; dsimp [M]; linarith [show (0:ℝ) ≤ (containsCoupon r S.val).card by positivity]
+      rw [q42, card_compl, q0, Nat.cast_sub hp]
+    have hDle : (D.card : ℝ) ≤ N := by rw [hdcard]; dsimp [M]; linarith [show (0:ℝ) ≤ (q29 r S.val).card by positivity]
     have hde : (1 - e) * N ≤ (D.card : ℝ) := by
       have h := (div_le_iff₀ hN).mp (hmass S)
       rw [hdcard]
       have h' : (r : ℝ) * d ≤ e := by linarith
       dsimp only [M]
       nlinarith [mul_le_mul_of_nonneg_right h' hN.le]
-    have hF : avoidFlux D = N * a := by
+    have hF : q40 D = N * a := by
       rw [haeq S, single_flux hr hn S]
       field_simp [hN.ne']
     have h₁ : (1 - e) * (1 + δ) ≤ 1 := by nlinarith [mul_nonneg he0 hδ]
-    have hlo : (a * (1 - e)) * (1 + δ) * (D.card : ℝ) ≤ avoidFlux D := by
+    have hlo : (a * (1 - e)) * (1 + δ) * (D.card : ℝ) ≤ q40 D := by
       rw [hF]
       have hd' : 0 ≤ (D.card : ℝ) := by positivity
       have h := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₁ hap.le) hd'
@@ -1610,17 +1610,17 @@ lemma finite_target_bounds (hs : 0 < s) (hsr : s ≤ r)
       rw [hdcard]
       dsimp only [M]
       linarith
-    have hhi : avoidFlux D * (1 + δ) ≤ (a * (1 + e)) * (D.card : ℝ) := by
+    have hhi : q40 D * (1 + δ) ≤ (a * (1 + e)) * (D.card : ℝ) := by
       rw [hF]
       have h := mul_le_mul_of_nonneg_left h₂ hap.le
       linarith
     have haux := aux {S} (by simp)
-    have hbnd := survival_sum_bounds stepWeight_nonneg stepWeight_symm
-      (fun A _ => step_row_le hr hn A D) haux.1 hδ hl hu haux.2 hlo hhi t
-    have hp := family_probability hr hn ({S} : Finset (Draw n s)) t
+    have hbnd := q21 q7 q8
+      (fun A _ => q34 hr hn A D) haux.1 hδ hl hu haux.2 hlo hhi t
+    have hp := q51 hr hn ({S} : Finset (Draw n s)) t
     simp only [mem_singleton, forall_eq] at hp
-    change probability (missed (t := t) (r := r) S) =
-      (∑ x ∈ D, survival stepWeight D t x) / N at hp
+    change q44 (q50 (t := t) (r := r) S) =
+      (∑ x ∈ D, q17 q6 D t x) / N at hp
     rw [hp]
     constructor
     · apply (le_div_iff₀ hN).mpr
@@ -1633,21 +1633,21 @@ lemma finite_target_bounds (hs : 0 < s) (hsr : s ≤ r)
           (pow_nonneg (by linarith) t : 0 ≤ (1 - a * (1 - e)) ^ t))
   · intro t S T hST
     let C : Finset (Draw n s) := {S, T}
-    let D : Finset (Draw n r) := avoiding C
+    let D : Finset (Draw n r) := q12 C
     have hC : C.card ≤ 2 := by
       dsimp only [C]
       rw [card_insert_of_notMem (by simpa using hST), card_singleton]
     have haux := aux C hC
-    have hDle : (D.card : ℝ) ≤ N := by dsimp [N]; rw [← card_draw n r]; exact_mod_cast card_le_univ D
-    have hF : 2 * N * a * (1 - 2 * (r : ℝ) * d) ≤ avoidFlux D := by
-      have hEQ : N * a = ((containsCoupon r S.val).card : ℝ) * ((s : ℝ) / r) := by
+    have hDle : (D.card : ℝ) ≤ N := by dsimp [N]; rw [← q0 n r]; exact_mod_cast card_le_univ D
+    have hF : 2 * N * a * (1 - 2 * (r : ℝ) * d) ≤ q40 D := by
+      have hEQ : N * a = ((q29 r S.val).card : ℝ) * ((s : ℝ) / r) := by
         rw [haeq S]
         field_simp [hN.ne']
       simpa only [d, vac, div_eq_mul_inv, mul_assoc] using (show
-        2 * (N * a) * (1 - 2 * (r : ℝ) / ((n - r : ℕ) : ℝ)) ≤ avoidFlux D by
+        2 * (N * a) * (1 - 2 * (r : ℝ) / ((n - r : ℕ) : ℝ)) ≤ q40 D by
           rw [hEQ]
           simpa only [mul_assoc] using pair_flux_lower hr hn hs hsr S T hST)
-    have hlo : (2 * a * (1 - e)) * (1 + δ) * (D.card : ℝ) ≤ avoidFlux D := by
+    have hlo : (2 * a * (1 - e)) * (1 + δ) * (D.card : ℝ) ≤ q40 D := by
       have he' : (1 - e) * (1 + δ) ≤ 1 - 2 * (r : ℝ) * d := by
         nlinarith [mul_nonneg he0 hδ]
       have hw : 0 ≤ 1 - 2 * (r : ℝ) * d := by linarith
@@ -1657,25 +1657,25 @@ lemma finite_target_bounds (hs : 0 < s) (hsr : s ≤ r)
       have h' := mul_le_mul_of_nonneg_right hDle (mul_nonneg (show 0 ≤ 2 * a by positivity) hw)
       exact (by linarith : _ ≤ _).trans hF
     have hstay (x : Draw n r) (hx : x ∈ D) :
-        (1 - ∑ y ∈ D, stepWeight x y) * (1 + δ) ≤ 1 := by
+        (1 - ∑ y ∈ D, q6 x y) * (1 + δ) ≤ 1 := by
       have hb : (C.card : ℝ) / ((n - r : ℕ) : ℝ) ≤ 1 / 2 := by
         apply (div_le_iff₀ hn').mpr
         have h₃ : (C.card : ℝ) ≤ 2 := by exact_mod_cast hC
         have h₄ : (4 : ℝ) ≤ ((n - r : ℕ) : ℝ) := by exact_mod_cast (by omega : 4 ≤ n-r)
         linarith
-      have h := step_avoids hr hn C x hx
-      have h' : 1 - ∑ y ∈ D, stepWeight x y ≤ (1 : ℝ) / 2 := by linarith
+      have h := q35 hr hn C x hx
+      have h' : 1 - ∑ y ∈ D, q6 x y ≤ (1 : ℝ) / 2 := by linarith
       have hh := mul_le_mul_of_nonneg_right h' (show 0 ≤ 1 + δ by linarith)
       linarith
-    have hhi : avoidFlux D * (1 + δ) ≤ 1 * (D.card : ℝ) := by
-      unfold avoidFlux
+    have hhi : q40 D * (1 + δ) ≤ 1 * (D.card : ℝ) := by
+      unfold q40
       rw [sum_mul, one_mul]
       simpa using sum_le_sum hstay
-    have hbnd := (survival_sum_bounds stepWeight_nonneg stepWeight_symm
-      (fun A _ => step_row_le hr hn A D) haux.1 hδ hlu le_rfl haux.2 hlo hhi t).2
-    have hp := family_probability hr hn C t
-    have hP : ∀ h : History n r t, (∀ X ∈ C, missed X h) =
-        (missed S h ∧ missed T h) := by
+    have hbnd := (q21 q7 q8
+      (fun A _ => q34 hr hn A D) haux.1 hδ hlu le_rfl haux.2 hlo hhi t).2
+    have hp := q51 hr hn C t
+    have hP : ∀ h : q49 n r t, (∀ X ∈ C, q50 X h) =
+        (q50 S h ∧ q50 T h) := by
       intro h
       simp [C]
     simp only [hP] at hp
@@ -1869,7 +1869,7 @@ section CoverLimit
 
 open scoped Topology
 
-lemma binomial_tendsto {s : ℕ} (hs : 0 < s) :
+lemma q57 {s : ℕ} (hs : 0 < s) :
     Tendsto (fun n : ℕ => (n.choose s : ℝ)) atTop atTop := by
   have hn : Tendsto (fun n : ℕ => ((n + 1 - s : ℕ) : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp ((tendsto_sub_atTop_nat s).comp (tendsto_add_atTop_nat 1))
@@ -1880,13 +1880,13 @@ lemma binomial_tendsto {s : ℕ} (hs : 0 < s) :
   simpa only [Function.comp_apply, ← div_eq_inv_mul] using (Nat.pow_le_choose (α := ℝ) s n)
 
 lemma error_tendsto (r : ℕ) :
-    Tendsto (fun n : ℕ => errorFactor r * vac n r) atTop (𝓝 0) := by
+    Tendsto (fun n : ℕ => q53 r * vac n r) atTop (𝓝 0) := by
   have h : Tendsto (fun n : ℕ => ((n - r : ℕ) : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp (tendsto_sub_atTop_nat r)
-  simpa [vac] using h.inv_tendsto_atTop.const_mul (errorFactor r)
+  simpa [vac] using h.inv_tendsto_atTop.const_mul (q53 r)
 
 lemma error_log_tendsto (r : ℕ) {s : ℕ} (hs : 0 < s) :
-    Tendsto (fun n : ℕ => (errorFactor r * vac n r) * Real.log (n.choose s : ℝ))
+    Tendsto (fun n : ℕ => (q53 r * vac n r) * Real.log (n.choose s : ℝ))
       atTop (𝓝 0) := by
   have h₁ : Tendsto (fun n : ℕ => Real.log (n : ℝ) / ((n - r : ℕ) : ℝ)) atTop (𝓝 0) := by
     have h := (Real.tendsto_pow_log_div_mul_add_atTop 1 (-(r : ℝ)) 1 one_ne_zero).comp
@@ -1894,12 +1894,12 @@ lemma error_log_tendsto (r : ℕ) {s : ℕ} (hs : 0 < s) :
     apply h.congr'
     filter_upwards [eventually_ge_atTop r] with n hn
     simp [Function.comp_apply, Nat.cast_sub hn, sub_eq_add_neg]
-  have h₂ : Tendsto (fun n : ℕ => (errorFactor r * (s : ℝ)) *
+  have h₂ : Tendsto (fun n : ℕ => (q53 r * (s : ℝ)) *
       (Real.log (n : ℝ) / ((n - r : ℕ) : ℝ))) atTop (𝓝 0) := by
-    simpa using h₁.const_mul (errorFactor r * (s : ℝ))
+    simpa using h₁.const_mul (q53 r * (s : ℝ))
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h₂
-  · filter_upwards [(binomial_tendsto hs).eventually_ge_atTop 1] with n hn
-    have he := errorFactor_nonneg r
+  · filter_upwards [(q57 hs).eventually_ge_atTop 1] with n hn
+    have he := q55 r
     have hh : 0 ≤ Real.log (n.choose s : ℝ) := Real.log_nonneg hn
     unfold vac
     positivity
@@ -1908,10 +1908,10 @@ lemma error_log_tendsto (r : ℕ) {s : ℕ} (hs : 0 < s) :
     have hb : (n.choose s : ℝ) ≤ (n : ℝ) ^ s := by exact_mod_cast Nat.choose_le_pow n s
     have h := Real.log_le_log hpos hb
     rw [Real.log_pow] at h
-    have hd : 0 ≤ errorFactor r * vac n r := by
-      exact mul_nonneg (errorFactor_nonneg r) (by unfold vac; positivity)
+    have hd : 0 ≤ q53 r * vac n r := by
+      exact mul_nonneg (q55 r) (by unfold vac; positivity)
     calc
-      _ ≤ (errorFactor r * vac n r) * ((s : ℝ) * Real.log (n : ℝ)) :=
+      _ ≤ (q53 r * vac n r) * ((s : ℝ) * Real.log (n : ℝ)) :=
         mul_le_mul_of_nonneg_left h hd
       _ = _ := by unfold vac; simp only [div_eq_mul_inv]; ring
 
@@ -1923,11 +1923,11 @@ lemma cover_limit {r s : ℕ} (hs : 0 < s) (hsr : s ≤ r) :
   classical
   let m (n : ℕ) := (n.choose s : ℝ)
   let L (n : ℕ) := Real.log (m n)
-  let a (n : ℕ) := entrance n r s
-  let e (n : ℕ) := errorFactor r * vac n r
+  let a (n : ℕ) := q54 n r s
+  let e (n : ℕ) := q53 r * vac n r
   let f (n : ℕ) := tail n r s
   have hr : 0 < r := hs.trans_le hsr
-  have hm : Tendsto m atTop atTop := binomial_tendsto hs
+  have hm : Tendsto m atTop atTop := q57 hs
   have hL : Tendsto L atTop atTop := Real.tendsto_log_atTop.comp hm
   have he : Tendsto e atTop (𝓝 0) := error_tendsto r
   have heL : Tendsto (fun n => e n * L n) atTop (𝓝 0) := error_log_tendsto r hs
@@ -1937,7 +1937,7 @@ lemma cover_limit {r s : ℕ} (hs : 0 < s) (hsr : s ≤ r) :
     exact ⟨by omega, by omega, he'.le⟩
   have haa : ∀ᶠ n in atTop, 0 < a n ∧ a n ≤ e n := by
     filter_upwards [hn'] with n ⟨hn, hg, hε⟩
-    have h := finite_target_bounds hs hsr hn hg hε
+    have h := q56 hs hsr hn hg hε
     exact ⟨h.1, h.2.1⟩
   have ha : Tendsto a atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds he
@@ -1954,12 +1954,12 @@ lemma cover_limit {r s : ℕ} (hs : 0 < s) (hsr : s ≤ r) :
         let q := (1 - e n) * (1 - a n * (1 + e n)) ^ t
         let Q := (1 - 2 * a n * (1 - e n)) ^ t
         (1 / (m n * q) + Q / q ^ 2)⁻¹ ≤ f n t) := by
-    obtain ⟨ha', hae, hsingle, hpair⟩ := finite_target_bounds hs hsr hn hg he'
-    haveI : Nonempty (Draw n s) := Fintype.card_pos_iff.mp (by rw [card_draw]; exact Nat.choose_pos (hsr.trans hn.le))
+    obtain ⟨ha', hae, hsingle, hpair⟩ := q56 hs hsr hn hg he'
+    haveI : Nonempty (Draw n s) := Fintype.card_pos_iff.mp (by rw [q0]; exact Nat.choose_pos (hsr.trans hn.le))
     refine ⟨ha', hae, ?_, ?_⟩
     · intro t
-      simpa only [f, tail, m, card_draw] using
-        probability_exists_le (fun (S : Draw n s) (h : History n r t) => missed S h)
+      simpa only [f, tail, m, q0] using
+        probability_exists_le (fun (S : Draw n s) (h : q49 n r t) => q50 S h)
           (fun S => (hsingle t S).2)
     · intro t
       have h₁ : 0 < 1 - a n * (1 + e n) := by
@@ -1968,8 +1968,8 @@ lemma cover_limit {r s : ℕ} (hs : 0 < s) (hsr : s ≤ r) :
         have h₃ : 0 ≤ a n * e n := mul_nonneg ha'.le (ha'.le.trans hae)
         nlinarith
       have h₃ : 0 < 1 - e n := by linarith
-      simpa only [f, tail, m, card_draw] using
-        probability_exists_ge (fun (S : Draw n s) (h : History n r t) => missed S h)
+      simpa only [f, tail, m, q0] using
+        probability_exists_ge (fun (S : Draw n s) (h : q49 n r t) => q50 S h)
           (q := (1 - e n) * (1 - a n * (1 + e n)) ^ t)
           (Q := (1 - 2 * a n * (1 - e n)) ^ t)
           (by positivity) (pow_nonneg h₂ _) (fun S => (hsingle t S).1) (hpair t)
@@ -1984,7 +1984,7 @@ lemma cover_limit {r s : ℕ} (hs : 0 < s) (hsr : s ≤ r) :
       nlinarith [mul_nonneg ha'.le (ha'.le.trans hae)]
     have hL' : 0 < L n := Real.log_pos hm'
     obtain ⟨hs, hh⟩ := upper_tsum_bound hm' hl hl' (f n)
-      (fun _ => probability_nonneg _) (fun _ => probability_le_one _) hu
+      (fun _ => q48 _) (fun _ => probability_le_one _) hu
     refine ⟨hs, (div_le_div_of_nonneg_right hh (div_nonneg hL'.le ha'.le)).trans_eq ?_⟩
     change (L n / (a n * (1 - e n)) + 2 + (a n * (1 - e n))⁻¹) / (L n / a n) = _
     field_simp [hp.ne', ha'.ne', hL'.ne']
@@ -2003,7 +2003,7 @@ lemma cover_limit {r s : ℕ} (hs : 0 < s) (hsr : s ≤ r) :
     have hscale : L n / a n =
         ((r : ℝ) / s) * (n.choose s : ℝ) * Real.log (n.choose s : ℝ) /
           (r.choose s : ℝ) := by
-      dsimp only [L, a, entrance]
+      dsimp only [L, a, q54]
       change Real.log (m n) / (((s : ℝ) / r) * (r.choose s : ℝ) / m n) =
         ((r : ℝ) / s) * m n * Real.log (m n) / r.choose s
       field_simp [hs'.ne', hr'.ne', hc.ne', hm₀]
@@ -2052,7 +2052,7 @@ lemma cover_limit {r s : ℕ} (hs : 0 < s) (hsr : s ≤ r) :
     obtain ⟨ha', hae, hu, hd⟩ := hfin n hm' hn hg he'
     have hsu := (hupper n hm' ha' hae he' hu).1
     exact hθn.trans_le (cover_tsum_lower hm' ha' hae he' hθ hθ'.le hγn.le _
-      (fun _ => probability_nonneg _) hsu hd)
+      (fun _ => q48 _) hsu hd)
   · intro x hx
     have hU : Tendsto (fun n => (1 - e n)⁻¹ +
         (2 * a n + (1 - e n)⁻¹) / L n) atTop (𝓝 1) := by
