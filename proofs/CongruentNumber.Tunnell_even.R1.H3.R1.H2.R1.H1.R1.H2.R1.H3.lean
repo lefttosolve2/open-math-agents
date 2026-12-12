@@ -1,24 +1,8 @@
 import OMAReductions.R_CongruentNumber_Tunnell_even_R1_H3_R1_H2_R1_H1_R1_H2_R1
 import Mathlib
 
-namespace TunnellFiniteSymbols
-end TunnellFiniteSymbols
-namespace TunnellFullClassTheta
-end TunnellFullClassTheta
-namespace TunnellGaussCalibration
-end TunnellGaussCalibration
-namespace TunnellRankin
-end TunnellRankin
-namespace TunnellRankinCalibration
-end TunnellRankinCalibration
-namespace TunnellRankinEisenstein
-end TunnellRankinEisenstein
-namespace TunnellToric
-end TunnellToric
-
-/- TunnellFrickePrimitive -/
 section
-namespace TunnellFricke
+namespace TF
 open Complex hiding eta
 open Function ModularForm Set Filter Metric
 open UpperHalfPlane hiding I
@@ -43,44 +27,19 @@ lemma q_T (z : ℂ) : Periodic.qParam 4 (z+1) = I*Periodic.qParam 4 z := by
   push_cast
   rw [show 2*(Real.pi:ℂ)*I*(z+1)/4 = Real.pi/2*I + 2*Real.pi*I*z/4 by ring,
     exp_add,exp_pi_div_two_mul_I]
-end TunnellFricke
+end TF
 end
 
-
-/- TunnellBaseActual -/
-section
-namespace TunnellRoot
-open Complex UpperHalfPlane Matrix MatrixGroups ModularForm
-open scoped Manifold Topology
-end TunnellRoot
-namespace TunnellRoot
-open Complex UpperHalfPlane Matrix MatrixGroups ModularForm
-open Matrix.GeneralLinearGroup Matrix.SpecialLinearGroup ConjAct Pointwise
-open scoped Manifold
-end TunnellRoot
-namespace TunnellEtaUniform
-open Filter Finset Polynomial
-open scoped Topology
-end TunnellEtaUniform
-namespace TunnellTaylor
-open Filter Polynomial Finset
-open scoped Topology
-end TunnellTaylor
-namespace TunnellEtaValue
+namespace EV
 open UpperHalfPlane Function MatrixGroups ModularForm
 open scoped Manifold Real Topology
 noncomputable def etaValue (z : ℍ) : ℂ :=
   eta (4*(z:ℂ))^2 * eta (8*(z:ℂ))^2
-end TunnellEtaValue
-open UpperHalfPlane MatrixGroups
-open TunnellEtaValue
-end
+end EV
 
-
-/- TunnellEtaLevelGenerators -/
 section
-namespace TunnellEtaLevel
-open Complex TunnellFricke Matrix MatrixGroups ModularGroup
+namespace EL
+open Complex TF Matrix MatrixGroups ModularGroup
 open UpperHalfPlane hiding I
 open scoped ModularForm
 noncomputable section
@@ -104,27 +63,23 @@ lemma trans (n : ℤ) (z : ℂ) : h (z+(n:ℂ))=I^n*h z := by
     rw [←he,zpow_sub₀ I_ne_zero,zpow_one]
     field_simp
 end
-end TunnellEtaLevel
+end EL
 end
 
-
-/- TunnellEtaCongruence -/
 section
-namespace TunnellEtaLevel
-open Complex TunnellFricke Matrix MatrixGroups ModularGroup CongruenceSubgroup TunnellEtaValue
+namespace EL
+open Complex TF Matrix MatrixGroups ModularGroup CongruenceSubgroup EV
 open UpperHalfPlane hiding I
 open scoped ModularForm
 noncomputable section
 lemma physical (z : ℍ) : etaValue z = h (4*(z:ℂ)) := by
   simp [etaValue,h,show 2*(4*(z:ℂ))=8*z by ring]
 end
-end TunnellEtaLevel
+end EL
 end
 
-
-/- TunnellHalfConjugate -/
 section
-namespace TunnellHalfNormalizer
+namespace HN
 open Matrix MatrixGroups ModularGroup CongruenceSubgroup
 noncomputable section
 def tau (s : ℤ) : SL(2,ℝ) := ⟨!![1,(s:ℝ)/2;0,1],by simp [Matrix.det_fin_two]⟩
@@ -186,13 +141,11 @@ def conjugate : Gamma0 32 ≃ Gamma0 32 where
   left_inv := undo 1
   right_inv g := by simpa using undo (-1) g
 end
-end TunnellHalfNormalizer
+end HN
 end
 
-
-/- TunnellHalfNormalizer -/
 section
-namespace TunnellHalfNormalizer
+namespace HN
 open Matrix MatrixGroups ModularGroup CongruenceSubgroup MeasureTheory
 open UpperHalfPlane hiding I
 noncomputable section
@@ -211,26 +164,22 @@ lemma U_coe (z : ℍ) : (U z:ℂ)=(z:ℂ)+1/2 := by
 lemma U_im (z : ℍ) : (U z).im=z.im := by
   change (↑(U z):ℂ).im=(z:ℂ).im; rw [U_coe]; norm_num
 end
-end TunnellHalfNormalizer
+end HN
 end
 
-
-/- TunnellTraceExpansion -/
 section
-namespace TunnellHalfFourier
+namespace HF
 open scoped UpperHalfPlane
 noncomputable section
 abbrev q (z : ℍ) := Function.Periodic.qParam 1 (z:ℂ)
 def Expansion (F : ℍ→ℂ) (a : ℕ→ℂ) := ∀ z, HasSum (fun m : ℕ => a m*q z^m) (F z)
 end
-end TunnellHalfFourier
+end HF
 end
 
-
-/- TunnellHalfFourier -/
 section
-namespace TunnellHalfFourier
-open TunnellHalfNormalizer
+namespace HF
+open HN
 open UpperHalfPlane hiding I
 noncomputable section
 lemma half_q (z : ℍ) : q (U z)= -q z := by
@@ -250,13 +199,11 @@ theorem even_fixed {F : ℍ→ℂ} {a : ℕ→ℂ} (hF : Expansion F a) (hodd : 
   · rw [hodd n hn,zero_mul,zero_mul]
 def remainder (u v w : ℂ) (F F₁ F₁₇ : ℍ→ℂ) (z : ℍ) := u*F z - v*F₁ z-w*F₁₇ z
 end
-end TunnellHalfFourier
+end HF
 end
 
-
-/- TunnellTraceRegular -/
 section
-namespace TunnellHalfPairing
+namespace HP
 open ModularForm Complex MeasureTheory MatrixGroups ModularGroup CongruenceSubgroup UpperHalfPlane
 open scoped UpperHalfPlane ComplexConjugate
 noncomputable section
@@ -265,28 +212,12 @@ def regular (F : ℍ→ℂ) :=
   Measurable (pair F) ∧ (∀ (g : Gamma0 32) z, pair F (g.val • z)=pair F z) ∧
   ∀ q : SL(2,ℤ) ⧸ Gamma0 32, IntegrableOn (fun z => pair F (q.out⁻¹ • z)) fdo
 end
-end TunnellHalfPairing
+end HP
 end
 
-
-/- TunnellShell -/
 section
-namespace TunnellShell
-open OMA.R_CongruentNumber_Tunnell_even_R1 CongruentNumber Finset
-open scoped PowerSeries.WithPiTopology
-abbrev Triple := ℤ × ℤ × ℤ
-def normSq (v : Triple) : ℤ := v.1^2+v.2.1^2+v.2.2^2
-def shell (N : ℕ) : Finset Triple :=
-  let I := Finset.Icc (-(N:ℤ)-1) (N+1:ℤ)
-  (I ×ˢ (I ×ˢ I)).filter (fun v => normSq v=N)
-end TunnellShell
-end
-
-
-/- TunnellRankinCosetTiles -/
-section
-namespace TunnellRankinIntegral
-open Matrix MatrixGroups ModularGroup CongruenceSubgroup TunnellRankinEisenstein
+namespace RI
+open Matrix MatrixGroups ModularGroup CongruenceSubgroup
 noncomputable section
 abbrev Cosets (L : ℕ) := SL(2,ℤ) ⧸ Gamma0 L
 def rep {L : ℕ} (q : Cosets L) : SL(2,ℤ) := q.out⁻¹
@@ -310,13 +241,11 @@ lemma cosetProd_bijective (L : ℕ) : Function.Bijective (cosetProd (L:=L)) := b
     rw [inv_inv] at hh
     exact ⟨(q,⟨g*q.out,hh⟩),by simp [cosetProd,rep]⟩
 end
-end TunnellRankinIntegral
+end RI
 end
 
-
-/- TunnellRankinModularDomain -/
 section
-namespace TunnellRankinDomain
+namespace RD
 open Complex Matrix MatrixGroups ModularGroup UpperHalfPlane Set MeasureTheory Metric
 open scoped Pointwise Modular
 noncomputable section
@@ -370,13 +299,11 @@ theorem ae_pair : ∀ᵐ z : ℍ, ∃ g : SL(2,ℤ),
         _= -g := by rw [eq]; simp
   · rintro (rfl|rfl) <;> simpa only [SL_neg_smul] using hg'
 end
-end TunnellRankinDomain
+end RD
 end
 
-
-/- TunnellRankinTileIntegral -/
 section
-namespace TunnellRankinDomain
+namespace RD
 open Complex Matrix MatrixGroups ModularGroup UpperHalfPlane Set MeasureTheory
 open scoped Pointwise ENNReal
 noncomputable section
@@ -416,37 +343,32 @@ lemma pull_eq (g : SL(2,ℤ)) {f : ℍ→ℝ≥0∞} (hf : Measurable f) :
   intro z
   by_cases hz : z∈fdo <;> simp [pull,mark,hz]
 end
-end TunnellRankinDomain
+end RD
 end
 
-
-/- TunnellRankinPetersson -/
 section
-namespace TunnellRankinIntegral
-open Complex Matrix MatrixGroups ModularGroup CongruenceSubgroup TunnellRankinEisenstein TunnellRankin
-open TunnellShell TunnellFullClassTheta TunnellEtaValue Set MeasureTheory
+namespace RI
+open Complex Matrix MatrixGroups ModularGroup CongruenceSubgroup
+open EV Set MeasureTheory
 open UpperHalfPlane hiding I
 open scoped ComplexConjugate ENNReal
 noncomputable section
 def petersson (L : ℕ) (F : ℍ→ℂ) : ℂ :=
   ∑' q : Cosets L, ∫ z in fdo,F (rep q • z)
-variable {d : ℕ} {b : Triple} (hsq : Squarefree (2*d)) (hd : d%4=1) (hb : b∈shell (2*d))
 end
-end TunnellRankinIntegral
+end RI
 end
 
-
-/- TunnellHalfPairing -/
 section
-namespace TunnellHalfNormalizer
-open TunnellEtaLevel TunnellEtaValue TunnellFricke
+namespace HN
+open EL EV TF
 open UpperHalfPlane hiding I
 lemma eta_anti (z : ℍ) : etaValue (U z)= -etaValue z := by
   rw [physical,physical,U_coe,show 4*((z:ℂ)+1/2)=4*(z:ℂ)+((2:ℤ):ℂ) by push_cast; ring,trans]
   norm_num [Complex.I_sq]
-end TunnellHalfNormalizer
-namespace TunnellHalfPairing
-open Complex MeasureTheory Set TunnellRankinIntegral TunnellEtaValue TunnellHalfNormalizer TunnellHalfFourier
+end HN
+namespace HP
+open Complex MeasureTheory Set RI EV HN HF
 open MatrixGroups ModularGroup CongruenceSubgroup
 open scoped UpperHalfPlane
 open scoped ComplexConjugate
@@ -488,15 +410,13 @@ theorem linear (u v w : ℝ) {F G H : ℍ→ℂ} (hf : regular F) (hg : regular 
   dsimp only [f,g,h]
   simp only [MeasureTheory.integral_const_mul]
 end
-end TunnellHalfPairing
+end HP
 end
 
-
-/- TunnellPeterssonMask -/
 section
-namespace TunnellPeterssonMask
+namespace PM
 open Complex Matrix MatrixGroups ModularGroup CongruenceSubgroup MeasureTheory Set
-open TunnellRankinIntegral TunnellRankinDomain
+open RI RD
 open UpperHalfPlane hiding I
 open scoped ENNReal Pointwise
 noncomputable section
@@ -550,14 +470,12 @@ lemma replace_mask (L : ℕ) {a b f : ℍ→ℝ≥0∞} (ha : Measurable a) (hb 
   intro z
   simp [-ModularGroup.sl_moeb,inv,mul_left_comm]
 end
-end TunnellPeterssonMask
+end PM
 end
 
-
-/- TunnellPeterssonNormalizer -/
 section
-namespace TunnellPeterssonMask
-open Matrix MatrixGroups ModularGroup CongruenceSubgroup MeasureTheory TunnellRankinIntegral
+namespace PM
+open Matrix MatrixGroups ModularGroup CongruenceSubgroup MeasureTheory RI
 open UpperHalfPlane Set
 open scoped ENNReal
 noncomputable section
@@ -579,10 +497,10 @@ lemma integrable_quotient {f : ℍ→ℂ} (hf : Measurable f)
   intro q
   exact (integrable_map_measure hf.aestronglyMeasurable (measurePreserving_smul ((rep q):GL (Fin 2) ℝ) volume).measurable.aemeasurable).mpr (hi q)
 lemma quotient_integral {f : ℍ→ℂ} (hf : Measurable f) (hi : Integrable f (quotientMeasure L)) :
-    TunnellRankinIntegral.petersson L f = ∫ z,f z ∂quotientMeasure L := by
+    RI.petersson L f = ∫ z,f z ∂quotientMeasure L := by
   letI := Fintype.ofFinite (Cosets L)
   rw [quotient_tiles] at hi ⊢
-  rw [integral_sum_measure hi,TunnellRankinIntegral.petersson]
+  rw [integral_sum_measure hi,RI.petersson]
   apply tsum_congr; intro q
   symm; exact integral_map (measurePreserving_smul ((rep q):GL (Fin 2) ℝ) volume).measurable.aemeasurable hf.aestronglyMeasurable
 variable (U : ℍ ≃ᵐ ℍ) (hU : MeasurePreserving U) (e : Gamma0 L ≃ Gamma0 L)
@@ -621,7 +539,7 @@ lemma normalizer_map {f : ℍ→ℂ} (hf : Measurable f)
 include hU he in
 theorem normalizer {f : ℍ→ℂ} (hf : Measurable f) (hi : Integrable f (quotientMeasure L))
     (H : ∀ (g : Gamma0 L) z,f (g.val • z)=f z) :
-    TunnellRankinIntegral.petersson L (f ∘ U) = TunnellRankinIntegral.petersson L f := by
+    RI.petersson L (f ∘ U) = RI.petersson L f := by
   let μ := quotientMeasure L
   have eq := normalizer_map L U hU e he hf H
   have hfi : Integrable id (Measure.map f μ) :=
@@ -636,32 +554,28 @@ theorem normalizer {f : ℍ→ℂ} (hf : Measurable f) (hi : Integrable f (quoti
     _ = ∫ x : ℂ,x ∂Measure.map f μ := by rw [eq]
     _ = _ := integral_map hf.aemeasurable measurable_id.aestronglyMeasurable
 end
-end TunnellPeterssonMask
+end PM
 end
 
-
-/- TunnellSignedTraceSquare -/
 section
-namespace TunnellWindingTrace
-open TunnellShell TunnellHalfFourier TunnellHalfPairing TunnellHalfNormalizer TunnellRankinIntegral
-open TunnellFiniteSymbols TunnellFricke TunnellRankinCalibration TunnellGaussCalibration TunnellToric
+namespace WT
+open HF HP HN RI
+open TF
 open scoped UpperHalfPlane
 noncomputable section
 lemma vanish {F : ℍ→ℂ} (hr : regular F) (he : ∀ z, F (U z)=F z) : petersson 32 (pair F)=0 := by
-  have h := TunnellPeterssonMask.normalizer 32 U preserving conjugate intertwine hr.1
-    (TunnellPeterssonMask.integrable_quotient 32 hr.1 hr.2.2) hr.2.1
+  have h := PM.normalizer 32 U preserving conjugate intertwine hr.1
+    (PM.integrable_quotient 32 hr.1 hr.2.2) hr.2.1
   rw [anti he] at h
   simp only [petersson,MeasureTheory.integral_neg,tsum_neg] at h ⊢
   linear_combination -h/2
 end
-end TunnellWindingTrace
+end WT
 end
 
-
-/- TunnellPublicHalfMoment -/
 section
-namespace TunnellPublicHalfMoment
-open TunnellHalfPairing TunnellHalfFourier TunnellRankinIntegral TunnellWindingTrace TunnellHalfNormalizer
+namespace PH
+open HP HF RI WT HN
 open scoped UpperHalfPlane
 noncomputable section
 theorem result : OMA.R_CongruentNumber_Tunnell_even_R1_H3_R1_H2_R1_H1_R1_H2_R1.H3 := by
@@ -685,8 +599,7 @@ theorem result : OMA.R_CongruentNumber_Tunnell_even_R1_H3_R1_H2_R1_H1_R1_H2_R1.H
   dsimp only [A,B,C] at H0; push_cast at H0
   linear_combination H0
 end
-end TunnellPublicHalfMoment
+end PH
 end
 
-
-theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_even_R1_H3_R1_H2_R1_H1_R1_H2_R1.H3 := TunnellPublicHalfMoment.result
+theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_even_R1_H3_R1_H2_R1_H1_R1_H2_R1.H3 := PH.result
