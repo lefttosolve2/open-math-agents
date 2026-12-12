@@ -1,6 +1,6 @@
 # The minimum face count of a homogeneous monostable solid is 13 or 14
 
-We prove **13 ≤ F_min ≤ 14**. The lower calculation excludes all 7,809 rooted trees with four through twelve vertices. These cover every combinatorial type, including both the triangular prism and the quadrilateral pyramid for five faces. The upper calculation checks the fourteen support planes from [Reshetov, Appendix A](https://research.nvidia.com/publication/2014-03_unistable-polyhedron-14-faces). The existence of a homogeneous nondegenerate monostable solid with thirteen faces remains open.
+We prove **13 ≤ F_min ≤ 14**. The lower proof covers all 7,809 rooted tree patterns with four through twelve vertices by testing exactly twelve labels. These cover every combinatorial type, including both the triangular prism and the quadrilateral pyramid for five faces. The upper calculation checks the fourteen support planes from [Reshetov, Appendix A](https://research.nvidia.com/publication/2014-03_unistable-polyhedron-14-faces). The existence of a homogeneous nondegenerate monostable solid with thirteen faces remains open.
 
 The obstruction is a second-moment inequality on **every** plane through the center of mass. A section of a three-dimensional solid need not have the same centroid as the solid. We bound the imbalance by associating a different planar convex body with the solid. The program tests the inequality on carefully chosen sections. It also uses the rooted tree, cosine envelope and facet weight ideas of [drdedge, PR 224970](https://github.com/lefttosolve2/open-math-agents/pull/224970). That earlier certificate excluded up to nine faces. We recheck all smaller sizes with the new method.
 
@@ -8,7 +8,9 @@ Run `python3 -I run.py` with Python 3.12. The program uses the standard library 
 
 ### A guide to the computation
 
-For sizes four through eleven the tree counts are 4, 9, 20, 48, 115, 286, 719 and 1,842. Of these 3,043 trees, 75 reach the path argument, which checks 206 profiles in 22 groups. At size twelve the count is 4,766. The first projection test rules out 1,319 of those. The arm tests rule out another 3,329 and the path tests handle the remaining 118, with 605 profiles in 46 groups. The order of enumeration makes these three counts disjoint. Every compressed stream stores choices of estimates or subdivisions. The verifier recomputes every inequality it needs.
+The rooted tree counts for sizes four through twelve are 4, 9, 20, 48, 115, 286, 719, 1,842 and 4,766. Adding redundant inequalities reduces the verification to the 4,766 trees of size twelve. Of these, the first projection test rules out 1,319. The arm tests rule out another 3,329 and the path tests handle the remaining 118, with 605 profiles in 46 groups. The order of enumeration makes these counts disjoint. Functions whose names end in 11 are geometric tests retained from an earlier calculation. They apply to any number of labels meeting their hypotheses.
+
+All code is plain Python. The large data literal at the end of the file is a Base85-encoded XZ archive of numerical choices, decoded with the standard library. Each record has a two-byte big-endian length. The dictionaries bind geometrical descriptors to record numbers starting at zero. The last record contains the path multipliers and tree instructions described below. The verifier reconstructs each partition and checks its inequalities.
 
 ## From support planes to a rooted tree
 
@@ -33,6 +35,12 @@ $$
 $$
 
 Indeed choose the minimizing label $i$. The convex combination for $-a_i/3$ can put at most two fifths of its weight on each of the two largest values.
+
+### Why twelve labels suffice
+
+Suppose there are fewer than twelve faces. Keep the original solid and blocker tree. Adjoin leaves to its root until the tree has twelve vertices. Give each new label a different normal $t e$ with $0<t<1$, avoiding the finite list of original normals. Since $e\cdot x\le 1$ on the solid, each new inequality $t e\cdot x\le 1$ is strictly redundant. Each new label is strictly blocked by the root because $t>t^2$. The normals remain distinct and their norms strictly decrease along the edges. A label need not be a facet from this step onward.
+
+The polar hull stays fixed since $0$ is interior and the segment from zero to $e$ belongs to the hull. All support values, central sections, moments and the centroid are unchanged. Convex representations of $-a_i/3$ can be extended with zero weights on the added labels. For an added normal, express it as a convex combination of the original normals in the hull and average their capped representations. This preserves the coefficient cap. Equivalently the three largest projection upper bounds can only increase, and the actual opposite support is unchanged. The facet integrals and the coefficient argument below concern only the original facets. All subsequent exclusions use only the support bounds, sections, or the labeled tree and its blocking inequalities. Consequently a smaller counterexample would also supply one of the twelve-label cases checked here.
 
 ### Why the coefficient cap holds
 
@@ -94,7 +102,7 @@ For $k\ge2$ the increasing function $T_k$ is concave. Write $w=\cos(\arccos(t)/k
 
 ## Two selected subtrees
 
-The function `verify_arms` first replays all decisions in `ARM_DATA`. Only then may `covered_arms` use a class to exclude a tree. Each key $(m,j,M,J,e_*,b)$ describes two anchors. For $b=0$ choose two distinct depth-two anchors. For $b=1$ they must share a parent. For $b=2$ the first anchor is at depth three with the second as its parent. Assign the first anchor and all its descendants to the first group. The second group comprises the second anchor and its remaining descendants. Outside these groups and the two anchor parents the maximum depth must be at most $e_*$. Maximum depths within the groups are $m,j$ measured from the root. A multiplicity code of zero allows at most one label per depth. Code three permits arbitrary multiplicity. A code one or two permits that many labels at maximum depth with unrestricted shallower multiplicity.
+The program checks the two-anchor subdivision data before using any descriptor to classify a tree. Each key $(m,j,M,J,e_*,b)$ describes two anchors. For $b=0$ choose two distinct depth-two anchors. For $b=1$ they must share a parent. For $b=2$ the first anchor is at depth three with the second as its parent. Assign the first anchor and all its descendants to the first group. The second group comprises the second anchor and its remaining descendants. Outside these groups and the two anchor parents the maximum depth must be at most $e_*$. Maximum depths within the groups are $m,j$ measured from the root. A multiplicity code of zero allows at most one label per depth. Code three permits arbitrary multiplicity. A code one or two permits that many labels at maximum depth with unrestricted shallower multiplicity.
 
 ### Directions and radii
 
@@ -123,9 +131,9 @@ For a depth-three first anchor, its $\delta$ interval instead encodes an indepen
 
 ### Support and section tests
 
-Each subtree supplies upper projections for its parent, its deepest label and its next two deepest labels. For depth $n$ descended from depth two the envelope uses $T_{n-1}$. From depth three use $T_{n-2}$. Unassigned labels use the unrestricted depth bound from the root. For the capped comparison we keep enough copies to bound the three largest projections, repeating a depth estimate when multiplicity permits. Unused slots may overestimate these maxima. The same parent may be counted twice. A missing parent slot in `Third` has zero because the actual parent belongs to the second group. In `test_support` the probes have first component $-1$. The root cannot improve the largest three estimates used. A lower estimate in the opposite direction uses the root and the negatives of upper estimates on parent projections.
+Each subtree supplies upper projections for its parent, its deepest label and its next two deepest labels. For depth $n$ descended from depth two the envelope uses $T_{n-1}$. From depth three use $T_{n-2}$. Unassigned labels use the unrestricted depth bound from the root. For the capped comparison we keep enough copies to bound the three largest projections, repeating a depth estimate when multiplicity permits. Unused slots may overestimate these maxima. The same parent may be counted twice. A missing parent slot in `Third` has zero because the actual parent belongs to the second group. In `support11` the probes have first component $-1$. The root cannot improve the largest three estimates used. A lower estimate in the opposite direction uses the root and the negatives of upper estimates on parent projections.
 
-The section tests use the plane $y=(d/16)z$ and height $H=z+(t/16)x$. In $(H,x)$ coordinates use the rays through $(n-|i|,i)$ for integers $-n\le i\le n$ and their negatives. Consecutive determinants equal $n$. Some probes first align the horizontal axis with the first anchor or opposite the second anchor, using $d=0$. Then one arm uses azimuth zero, the other $2q$, with the signs specified above.
+The section tests use the plane $y=(d/16)z$ and height $H=z+(t/16)x$. In $(H,x)$ coordinates use the rays through $(n-|i|,i)$ for integers $-n\le i\le n$ and their negatives. Consecutive determinants equal $n$. Some probes first align the horizontal axis with the first anchor or opposite the second anchor, including probes with $d=0$. Then one arm uses azimuth zero, the other $2q$, with the signs specified above.
 
 The endpoint of the section along ray $w$ is $w/\max_i(w\cdot a_i)$. For successive rays of heights $u,v$ and positive supports $a,b$ the triangle from zero contributes to the squared height integral
 $$
@@ -141,7 +149,7 @@ The function `improve` needs only the interval between the first and last indice
 
 ### How to check the subdivision
 
-The compressed bytes contain only choices of bisections and tests. In preorder, 0 through 4 bisect the indicated interval into two closed children. Larger bytes select a support or section test to recompute. All entries must be consumed. Infeasible radius intervals and incompatible shared parents are discarded directly. Equal descriptors allow interchange of the two anchors, so one can omit boxes strictly in reverse polar angle order.
+The arm records are written in preorder. In the regular subdivisions used by `replay11`, `replay12`, `replay47` and `replay74`, zero means to bisect a weighted widest interval at the integer midpoint, taking the lowest index on ties. The weights are $(20,20,10,10,14)$ except in `replay74`, where they are $(18,18,30,13,8)$. Function `decision` reconstructs the axis. Other arm records store bisection axes zero to four directly. Both closed children must be checked. In `replay8` and `fringe`, codes 160 to 164 specify the axis for a split at the following two-byte little-endian interior pivot. Other codes from five upwards select a support or section test to recompute. All entries must be consumed. Infeasible radius intervals and incompatible shared parents are discarded directly. Equal descriptors allow interchange of the two anchors, so one can omit boxes strictly in reverse polar angle order.
 
 The angle index $i$ from 0 to $P=4096$ means $2\arctan(i/P)$, with reflection about $\pi/2$ for indices up to $2P$. Thus all endpoint sines and cosines are rational and two angles sum to at least $\pi$ exactly when the indices sum to at least $2P$. The alternate radius coordinate for depth three is $i/(2P)$.
 
@@ -191,7 +199,7 @@ All three numerical bounds on $T_7$ are checked by the same rational tangents as
 
 ## The remaining rooted trees
 
-The verifier `verify_paths` uses the preceding arm tests, the opposite barycentric bound with coefficient cap $2/5$, and the ratio 8 for second moments on central plane sections. Its additional test localizes the ancestors of a marked label by a quadratic form along the blocker path. The tree setup and opposite barycenter criterion follow drdedge's nine-face certificate, [PR 224970](https://github.com/lefttosolve2/open-math-agents/pull/224970).
+The verifier `verify_paths12` uses the preceding arm tests, the opposite barycentric bound with coefficient cap $2/5$, and the ratio 8 for second moments on central plane sections. Its additional test localizes the ancestors of a marked label by a quadratic form along the blocker path. The tree setup and opposite barycenter criterion follow drdedge's nine-face certificate, [PR 224970](https://github.com/lefttosolve2/open-math-agents/pull/224970).
 
 Write $e=a_0$ for the unit root. For the proof write
 $$
@@ -206,9 +214,9 @@ Here hats denote unit directions. This is the cosine-product bound used for the 
 * For the largest three depth bounds $A\ge B\ge C$ on nonroot vertices, $6A+6B+3C\ge5$. This is `initial`.
 * Some vertex, called the mark, has $-e\cdot a\ge1/3$. Its depth is at least four. All its ancestors have length at least $1/3$.
 
-For every size from 4 through 11, `trees` forms all rooted trees by placing a multiset of smaller trees under a root. It orders the children by size and, at equal size, lexicographically. For each tree passing `initial` that has not already been excluded by the arm or re-rooted certificates, try each possible mark. Write $z_i=e\cdot a_i$ on the path to the mark, using subscripts for depths along this path. Choose the cutoffs $c_i$ in `thresholds`, which depend only on the maximum tree depth and its multiplicity. The first label after the root has $z_1\ge |a_1|^2\ge1/9>c_1=\lfloor S/10\rfloor/S$. The mark has negative root coordinate. There must be a first depth $k\ge2$ where $z_k\le c_k$. If fewer thresholds than path vertices are specified, the last threshold equals 1. Hence the tests only need to consider the listed depths. Prior vertices have $z_i\ge c_i$. Thresholds are arbitrary choices for the cover and need no optimality property.
+From the one-vertex tree through size twelve, `trees` forms all rooted trees by placing a multiset of smaller trees under a root. It orders the children by size and, at equal size, lexicographically. For each tree assigned to a path check try each possible mark. Write $z_i=e\cdot a_i$ on the path to the mark, using subscripts for depths along this path. In mode zero choose the root-coordinate cutoffs $c_i$ given in `collect12`. Modes one and two replace some coordinates by angles as detailed below. The first label after the root has $z_1\ge |a_1|^2\ge1/9>c_1=\lfloor S/10\rfloor/S$. The mark has negative root coordinate. There must be a first depth $k\ge2$ where $z_k\le c_k$. If fewer thresholds than path vertices are specified, the last threshold equals 1. Hence the tests only need to consider the listed depths. Prior vertices have $z_i\ge c_i$. Thresholds are arbitrary choices for the cover and need no optimality property.
 
-Fix an anchor $b=a_k$ at this crossing. For each vertex, `lab` records a pair $(i,j)$ where $a_i$ is its last common ancestor with $b$, and $j$ counts edges from $a_i$ to the vertex. Retain the entire multiset of pairs. The tests only use this multiset, the chosen cutoffs, and the maximum distance to a possible mark. Thus `collect` groups cases with identical profiles. For a group it takes the largest marked depth since this only enters the necessary reach test through a $T_k$ that increases with $k$.
+Fix an anchor $b=a_k$ at this crossing. For each vertex, `lab` records a pair $(i,j)$ where $a_i$ is its last common ancestor with $b$, and $j$ counts edges from $a_i$ to the vertex. Retain the entire multiset of pairs. The tests only use this multiset, the chosen cutoffs, and the maximum distance to a possible mark. Thus `collect12` groups cases with identical profiles. For a group it takes the largest marked depth since this only enters the necessary reach test through a $T_k$ that increases with $k$.
 
 ### Bounds along a path
 
@@ -255,13 +263,13 @@ $$
 $$
 On the positive side, apply the same linear support lower bound at both endpoints of the sector to obtain an outer triangle, and take the best such bound per sector. If none works, skip this test. On the negative side, separate upper bounds on the two supports yield an inner triangle by convexity. A lower negative sum exceeding eight times the upper positive sum excludes the box.
 
-The `strong` test adds the one-point improvements from the arm proof. For each surviving singleton tag $q$ with a nonempty final segment, recompute the shortened maximum after deleting that tag, and clip this estimate at the original upper bound. This still bounds the support of all other labels. Removing a surviving tag cannot make another surviving tag dominated. Thus the indices with strictly improved support bounds are disjoint for the different deletions. The individual guaranteed gains add by the same nonnegative-product expansion used for two arms.
+The strengthened section test for the path argument appears below under “Two exposed labels on the negative side”.
 
 The recursive test starts with the whole angle and radius range, bisecting into both closed children whenever some profiles remain. It stops successfully only after all profiles are excluded. Compressed bytes specify which direction and moment tests to try at nontrivial nodes in preorder. Every enabled test is re-evaluated with exact bounds. Missing instructions, unused instructions, and unresolved profiles raise exceptions.
 
 ### Integer rounding
 
-All decisions in `verify_paths` use integers or rational numbers. The scale is $S=2^{22}$. Angles use the same rational half-angle parametrization as the arm proof. The extrema of $z\cos\theta+x\sin\theta$ are bounded using the endpoints, with the negative full norm rounded down if the derivative switches from negative to positive, and negation for the upper bound. Each cosine-product tangent is evaluated at $q=j/512$ with the above positivity check on $d_i$. The Chebyshev cosine value is $d_{k+1}-qd_k$ and the slope is $q^{k-1}/d_k$. Slopes and intercepts are nonnegative. Flooring the scaled slope and increasing the floored scaled intercept by two covers both errors for inputs in $[-1,1]$. Thus `upper` can use independent upper bounds on norm product and dot product, clipping the latter to the allowed interval. The first argument $k=1$ uses the positive part directly.
+All decisions in `verify_paths12` use integers or rational numbers. The scale is $S=2^{22}$. Angles use the same rational half-angle parametrization as the arm proof. The extrema of $z\cos\theta+x\sin\theta$ are bounded using the endpoints, with the negative full norm rounded down if the derivative switches from negative to positive, and negation for the upper bound. Each cosine-product tangent is evaluated at $q=j/512$ with the above positivity check on $d_i$. The Chebyshev cosine value is $d_{k+1}-qd_k$ and the slope is $q^{k-1}/d_k$. Slopes and intercepts are nonnegative. Flooring the scaled slope and increasing the floored scaled intercept by two covers both errors for inputs in $[-1,1]$. Thus `upper` can use independent upper bounds on norm product and dot product, clipping the latter to the allowed interval. The first argument $k=1$ uses the positive part directly.
 
 For the ball estimate, let
 $$
@@ -511,9 +519,9 @@ The coefficient unit is $1/L$ with $L=10^8$. Each of the two triples in `factors
 
 `qcuts` lists adjacent closed intervals covering the full central azimuth range. `rectcap` clips boxes only by the central restrictions, using lower endpoints in the tests on sums of indices. Subdividing $[0,4096]\times[0,2048]$ therefore covers every required pair. Bytes 0 and 1 specify midpoint subdivisions and other bytes specify $W,n$. The endpoints belong to both neighboring intervals. In particular the interval ending at 500 includes the lower long-arm cutoff of 1610 for the entire slice at 500. The interval starting at 500 can use 1740. The same reasoning applies at 600 and 640. The main verifier calls `verify8` for the outer tests on $3+8$ and `checkdual` for all three central regions. Each leaf must yield a valid estimate, every byte must be read, and for each azimuth interval `jointcheck` requires the common integral plus the two upper scores to be strictly negative. This contradicts the section inequality.
 
-## The twelfth layer
+## Completing the path checks
 
-Function `verify_paths12` continues the blocker-tree proof with 12 labels. It enumerates the rooted trees by the same recursion. Every remaining tree must be covered by the earlier tests or by a complete path check. The path check takes all trees of height at least nine and 54 additional trees of height eight. Zero-based tree indices only choose which tests to use. They do not certify any case. The argument through `tailcap`, including the mark and the ball enclosures, applies unchanged except for the extra choices below.
+Function `verify_paths12` enumerates all rooted trees on twelve labels using the recursion above. Every remaining tree must be covered by the earlier tests or by a complete path check. The path check takes all trees of height at least nine and 54 additional trees of height eight. Zero-based tree indices only choose which tests to use. They do not certify any case. The argument through `tailcap`, including the mark and the ball enclosures, applies unchanged except for the extra choices below.
 
 ### Angular thresholds and branches
 
@@ -583,7 +591,7 @@ F(a)\ge t^{-5}((5t-4)F(H)+\nabla F(H)\cdot(a-H))
 $$
 Function `pair_bound` floors this lower bound and compares it with eight times the upper positive sum.
 
-Finally, a compressed stream chooses the enclosure, a subset of the weighted witnesses, and the tests at each visited node. A zero enclosure instruction simply subdivides the full surviving list. Every child is visited unless its cases have been excluded. All exclusions are recomputed. A missing instruction, extra instruction, uncovered short tree, or unresolved case fails the check.
+The last record begins with the witness rows for each $k$ from two to seven. A one-byte count precedes each group of rows, which consist of $3k-2$ unsigned little-endian 16-bit entries each. The next byte counts the distinct 16-bit instructions, followed by that many instructions in the same byte order. The remaining bytes index the instructions in preorder. The two low bits choose the enclosure. The next thirteen bits select tests. Bit 15 enables the additional weighted witnesses for the current depth. A zero enclosure instruction simply subdivides the full surviving list. Every child is visited unless its cases have been excluded. All exclusions are recomputed. A missing instruction, extra instruction, uncovered short tree or unresolved case fails the check.
 
 ## The fourteen-face example
 
