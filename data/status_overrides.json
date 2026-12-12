@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-11",
+  "reviewed": "2026-12-12",
   "policy": "solved = settled by a machine-checked proof or by the curated upstream source (formal-conjectures, erdosproblems.com); removed from the open problems and listed on /status. claimed = a solution has been announced (often by an AI lab) but is not verified or is disputed; kept, flagged, ranked lower and not handed out by default.",
   "entries": [
     {
@@ -1648,40 +1648,22 @@
       "id": "InvariantSubspaceProblem.Invariant_subspace_problem",
       "status": "claimed",
       "title": "Invariant Subspace Problem",
-      "summary": "On 2 Dec 2026 Anthropic published a five-page paper bylined 'Claude, Anthropic' with about 3,700 lines of Lean 4 claiming a counterexample on l2: a bounded operator whose only closed invariant subspaces are {0} and the whole space. The authors say an internal model produced the proof on 14 Nov and that their researchers confirmed the argument; the Lean kernel and third-party checkers accepted an export, with only the three standard axioms. No independent specialist review and no machine check that the formal statement matches the paper are documented, so the problem stays listed and flagged.",
+      "summary": "Anthropic published on 2 Dec 2026 a five-page paper bylined 'Claude, Anthropic' with ~3,700 lines of Lean 4 claiming a counterexample on l2: a bounded operator whose only closed invariant subspaces are {0} and the whole space. An independent clean-room replay (Go Check Yourself, audit-isp-hilbert, 2026-12-06) rebuilt it on the exact pinned Lean 4.34.1/Mathlib, unfolded the formal statement against the Hilbert-space problem, and passed three independent kernels (Lean, nanoda, lean4lean) with no sorry and only propext/Classical.choice/Quot.sound. Journal review of the companion paper is still pending, so the problem stays listed and flagged.",
       "date": "2026-12-02",
       "sources": [
-        "https://www.netpractitioner.com/story/2026-12-02-anthropic-claude-invariant-subspace-paper-announced",
-        "https://djalil.chafai.net/aim/archives/20261203T053101Z-b196aab8.html"
+        "https://gocheckyourself.org/open-problems/invariant-subspace/gcy-audit/",
+        "https://www.netpractitioner.com/story/2026-12-02-anthropic-claude-invariant-subspace-paper-announced"
       ]
     },
     {
       "id": "PoincareConjecture.poincare_conjecture.variants.smooth_dimension_four",
       "status": "claimed",
       "title": "Smooth four-dimensional Poincaré conjecture",
-      "summary": "On 4 Dec 2026 OpenAI posted six AI-generated manuscripts (465 pages) claiming exotic smooth 4-spheres, which would make the smooth 4-dimensional Poincaré conjecture false. The accompanying Lean formalization covers only the existence of one exotic 4-sphere, by a different argument, and was not run before publication. No independent verification had been reported as of 5 Dec 2026; the topological 4D case (Freedman) and the 3D case (Perelman) are unaffected.",
+      "summary": "OpenAI posted on 4 Dec 2026 six AI-generated manuscripts (465 pages) claiming exotic smooth 4-spheres, i.e. that the smooth 4-dimensional Poincaré conjecture is false. Andrew Sutherland (MIT) has since run independent Lean checks of both the OpenAI and Anthropic developments against the Formal Conjectures statement (page last updated 2026-12-08): sandboxed builds, axiom checks, full kernel replays, comparator/con-leche/con-ron and nanoda all pass for the exact statement. The result is therefore machine-checked, though not journal-reviewed, so the entry stays claimed. The topological 4D case (Freedman) and the 3D case (Perelman) are unaffected.",
       "date": "2026-12-04",
       "sources": [
-        "https://cairn-commons.com/guides/smooth-4d-poincare-conjecture-exotic-spheres-december-2026",
-        "https://cryptobriefing.com/openai-model-disprove-four-dimensional-poincare-conjecture"
-      ]
-    },
-    {
-      "id": "CohenLenstraHeuristics.cohen_lenstra_imaginary_quadratic_p_sylow_conjecture",
-      "status": "claimed",
-      "summary": "Manuscripts dated 3 Dec 2026 (Cogentic and Pagano, credited to an internal Gemini 4) claim a Cohen-Lenstra average and a bounded 3-torsion second moment for class groups. The scope for the real quadratic case is not checked; both quadratic entries are flagged until someone confirms which one the claim covers. Not peer reviewed and not checked here.",
-      "date": "2026-12-03",
-      "sources": [
-        "https://kingy.ai/mathematics-science-breakthrough-tracker"
-      ]
-    },
-    {
-      "id": "CohenLenstraHeuristics.cohen_lenstra_real_quadratic_p_sylow_conjecture",
-      "status": "claimed",
-      "summary": "Manuscripts dated 3 Dec 2026 (Cogentic and Pagano, credited to an internal Gemini 4) claim a Cohen-Lenstra average and a bounded 3-torsion second moment for class groups. The scope for the real quadratic case is not checked; both quadratic entries are flagged until someone confirms which one the claim covers. Not peer reviewed and not checked here.",
-      "date": "2026-12-03",
-      "sources": [
-        "https://kingy.ai/mathematics-science-breakthrough-tracker"
+        "https://math.mit.edu/~drew/exotic4sphere/",
+        "https://cairn-commons.com/guides/smooth-4d-poincare-conjecture-exotic-spheres-december-2026"
       ]
     }
   ]
