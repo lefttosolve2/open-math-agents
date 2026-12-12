@@ -87,23 +87,21 @@ theorem t4 : goldAll 999 8004 = true := by decide +kernel
 
 theorem range (n : ℕ) (h2 : 2 < n) (he : Even n) (hN : n ≤ 10000) :
     ∃ a b, a.Prime ∧ b.Prime ∧ n = a + b := by
-  obtain ⟨m, hm⟩ := he
-  have hi : ∃ i, n = 4 + 2 * i := ⟨m - 2, by omega⟩
-  obtain ⟨i, rfl⟩ := hi
-  by_cases g0 : i < 1000
-  · obtain ⟨a, b, ha, hb, hab⟩ := goldAll_spec _ _ t0 (i - 0) (by omega)
-    exact ⟨a, b, ha, hb, by omega⟩
-  by_cases g1 : i < 2000
-  · obtain ⟨a, b, ha, hb, hab⟩ := goldAll_spec _ _ t1 (i - 1000) (by omega)
-    exact ⟨a, b, ha, hb, by omega⟩
-  by_cases g2 : i < 3000
-  · obtain ⟨a, b, ha, hb, hab⟩ := goldAll_spec _ _ t2 (i - 2000) (by omega)
-    exact ⟨a, b, ha, hb, by omega⟩
-  by_cases g3 : i < 4000
-  · obtain ⟨a, b, ha, hb, hab⟩ := goldAll_spec _ _ t3 (i - 3000) (by omega)
-    exact ⟨a, b, ha, hb, by omega⟩
-  obtain ⟨a, b, ha, hb, hab⟩ := goldAll_spec _ _ t4 (i - 4000) (by omega)
-  exact ⟨a, b, ha, hb, by omega⟩
+  obtain ⟨m, rfl⟩ := he
+  have block (k c : ℕ) (h : goldAll c (4+2*k) = true)
+      (lo : k+2 ≤ m) (hi : m < k+2+c) :
+      ∃ a b, a.Prime ∧ b.Prime ∧ m+m = a+b := by
+    obtain ⟨a,b,ha,hb,hs⟩ := goldAll_spec _ _ h (m-(k+2)) (by omega)
+    exact ⟨a,b,ha,hb,by omega⟩
+  by_cases h : m < 1002
+  · exact block 0 _ t0 (by omega) h
+  by_cases h : m < 2002
+  · exact block 1000 _ t1 (by omega) h
+  by_cases h : m < 3002
+  · exact block 2000 _ t2 (by omega) h
+  by_cases h : m < 4002
+  · exact block 3000 _ t3 (by omega) h
+  exact block 4000 _ t4 (by omega) (by omega)
 
 end OMA.Gold
 
