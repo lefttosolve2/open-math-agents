@@ -257,248 +257,250 @@ theorem distEq (f : Frame) (i j : Fin 14) : dist (framePt f i) (framePt f j) = 1
 
 set_option maxHeartbeats 2400000 in
 set_option maxRecDepth 8192 in
+theorem no (a b : Fin 14) (h : ¬ edge a b := by decide +kernel) : ¬ edge a b := h
+
 theorem edgeLengths (f : Frame) (hc : Circles f) : ∀ i j : Fin 14,
     edge i j → (f.xx i-f.xx j)^2+(f.yy i-f.yy j)^2=4 := by
   intro i j hij
   fin_cases i <;> fin_cases j
-  · exact False.elim ((by decide : ¬ edge 0 0) hij)
+  · exact False.elim ((no 0 0) hij)
   · change (1 - -(f.u))^2+(f.s - f.v)^2=4
     linear_combination hc.c2
-  · exact False.elim ((by decide : ¬ edge 0 2) hij)
-  · exact False.elim ((by decide : ¬ edge 0 3) hij)
-  · exact False.elim ((by decide : ¬ edge 0 4) hij)
+  · exact False.elim ((no 0 2) hij)
+  · exact False.elim ((no 0 3) hij)
+  · exact False.elim ((no 0 4) hij)
   · change (1 - -(f.d))^2+(f.s - 0)^2=4
     linear_combination hc.c0
-  · exact False.elim ((by decide : ¬ edge 0 6) hij)
-  · exact False.elim ((by decide : ¬ edge 0 7) hij)
-  · exact False.elim ((by decide : ¬ edge 0 8) hij)
-  · exact False.elim ((by decide : ¬ edge 0 9) hij)
-  · exact False.elim ((by decide : ¬ edge 0 10) hij)
-  · exact False.elim ((by decide : ¬ edge 0 11) hij)
-  · exact False.elim ((by decide : ¬ edge 0 12) hij)
+  · exact False.elim ((no 0 6) hij)
+  · exact False.elim ((no 0 7) hij)
+  · exact False.elim ((no 0 8) hij)
+  · exact False.elim ((no 0 9) hij)
+  · exact False.elim ((no 0 10) hij)
+  · exact False.elim ((no 0 11) hij)
+  · exact False.elim ((no 0 12) hij)
   · change (1 - -(1))^2+(f.s - f.s)^2=4
     ring
   · change (-(f.u) - 1)^2+(f.v - f.s)^2=4
     linear_combination hc.c2
-  · exact False.elim ((by decide : ¬ edge 1 1) hij)
+  · exact False.elim ((no 1 1) hij)
   · change (-(f.u) - f.w)^2+(f.v - f.k)^2=4
     linear_combination hc.c6
-  · exact False.elim ((by decide : ¬ edge 1 3) hij)
-  · exact False.elim ((by decide : ¬ edge 1 4) hij)
-  · exact False.elim ((by decide : ¬ edge 1 5) hij)
-  · exact False.elim ((by decide : ¬ edge 1 6) hij)
-  · exact False.elim ((by decide : ¬ edge 1 7) hij)
-  · exact False.elim ((by decide : ¬ edge 1 8) hij)
-  · exact False.elim ((by decide : ¬ edge 1 9) hij)
+  · exact False.elim ((no 1 3) hij)
+  · exact False.elim ((no 1 4) hij)
+  · exact False.elim ((no 1 5) hij)
+  · exact False.elim ((no 1 6) hij)
+  · exact False.elim ((no 1 7) hij)
+  · exact False.elim ((no 1 8) hij)
+  · exact False.elim ((no 1 9) hij)
   · change (-(f.u) - f.r)^2+(f.v - f.j)^2=4
     linear_combination hc.c5
-  · exact False.elim ((by decide : ¬ edge 1 11) hij)
-  · exact False.elim ((by decide : ¬ edge 1 12) hij)
-  · exact False.elim ((by decide : ¬ edge 1 13) hij)
-  · exact False.elim ((by decide : ¬ edge 2 0) hij)
+  · exact False.elim ((no 1 11) hij)
+  · exact False.elim ((no 1 12) hij)
+  · exact False.elim ((no 1 13) hij)
+  · exact False.elim ((no 2 0) hij)
   · change (f.w - -(f.u))^2+(f.k - f.v)^2=4
     linear_combination hc.c6
-  · exact False.elim ((by decide : ¬ edge 2 2) hij)
+  · exact False.elim ((no 2 2) hij)
   · change (f.w - -(f.r))^2+(f.k - f.j)^2=4
     linear_combination hc.c7
-  · exact False.elim ((by decide : ¬ edge 2 4) hij)
-  · exact False.elim ((by decide : ¬ edge 2 5) hij)
-  · exact False.elim ((by decide : ¬ edge 2 6) hij)
+  · exact False.elim ((no 2 4) hij)
+  · exact False.elim ((no 2 5) hij)
+  · exact False.elim ((no 2 6) hij)
   · change (f.w - -((-1)))^2+(f.k - f.t)^2=4
     linear_combination hc.c4
-  · exact False.elim ((by decide : ¬ edge 2 8) hij)
-  · exact False.elim ((by decide : ¬ edge 2 9) hij)
-  · exact False.elim ((by decide : ¬ edge 2 10) hij)
-  · exact False.elim ((by decide : ¬ edge 2 11) hij)
-  · exact False.elim ((by decide : ¬ edge 2 12) hij)
-  · exact False.elim ((by decide : ¬ edge 2 13) hij)
-  · exact False.elim ((by decide : ¬ edge 3 0) hij)
-  · exact False.elim ((by decide : ¬ edge 3 1) hij)
+  · exact False.elim ((no 2 8) hij)
+  · exact False.elim ((no 2 9) hij)
+  · exact False.elim ((no 2 10) hij)
+  · exact False.elim ((no 2 11) hij)
+  · exact False.elim ((no 2 12) hij)
+  · exact False.elim ((no 2 13) hij)
+  · exact False.elim ((no 3 0) hij)
+  · exact False.elim ((no 3 1) hij)
   · change (-(f.r) - f.w)^2+(f.j - f.k)^2=4
     linear_combination hc.c7
-  · exact False.elim ((by decide : ¬ edge 3 3) hij)
+  · exact False.elim ((no 3 3) hij)
   · change (-(f.r) - 1)^2+(f.j - -f.s)^2=4
     linear_combination hc.c3
-  · exact False.elim ((by decide : ¬ edge 3 5) hij)
-  · exact False.elim ((by decide : ¬ edge 3 6) hij)
-  · exact False.elim ((by decide : ¬ edge 3 7) hij)
-  · exact False.elim ((by decide : ¬ edge 3 8) hij)
-  · exact False.elim ((by decide : ¬ edge 3 9) hij)
-  · exact False.elim ((by decide : ¬ edge 3 10) hij)
-  · exact False.elim ((by decide : ¬ edge 3 11) hij)
+  · exact False.elim ((no 3 5) hij)
+  · exact False.elim ((no 3 6) hij)
+  · exact False.elim ((no 3 7) hij)
+  · exact False.elim ((no 3 8) hij)
+  · exact False.elim ((no 3 9) hij)
+  · exact False.elim ((no 3 10) hij)
+  · exact False.elim ((no 3 11) hij)
   · change (-(f.r) - f.u)^2+(f.j - f.v)^2=4
     linear_combination hc.c5
-  · exact False.elim ((by decide : ¬ edge 3 13) hij)
-  · exact False.elim ((by decide : ¬ edge 4 0) hij)
-  · exact False.elim ((by decide : ¬ edge 4 1) hij)
-  · exact False.elim ((by decide : ¬ edge 4 2) hij)
+  · exact False.elim ((no 3 13) hij)
+  · exact False.elim ((no 4 0) hij)
+  · exact False.elim ((no 4 1) hij)
+  · exact False.elim ((no 4 2) hij)
   · change (1 - -(f.r))^2+(-f.s - f.j)^2=4
     linear_combination hc.c3
-  · exact False.elim ((by decide : ¬ edge 4 4) hij)
+  · exact False.elim ((no 4 4) hij)
   · change (1 - -(f.d))^2+(-f.s - 0)^2=4
     linear_combination hc.c0
-  · exact False.elim ((by decide : ¬ edge 4 6) hij)
-  · exact False.elim ((by decide : ¬ edge 4 7) hij)
-  · exact False.elim ((by decide : ¬ edge 4 8) hij)
+  · exact False.elim ((no 4 6) hij)
+  · exact False.elim ((no 4 7) hij)
+  · exact False.elim ((no 4 8) hij)
   · change (1 - -(1))^2+(-f.s - -f.s)^2=4
     ring
-  · exact False.elim ((by decide : ¬ edge 4 10) hij)
-  · exact False.elim ((by decide : ¬ edge 4 11) hij)
-  · exact False.elim ((by decide : ¬ edge 4 12) hij)
-  · exact False.elim ((by decide : ¬ edge 4 13) hij)
+  · exact False.elim ((no 4 10) hij)
+  · exact False.elim ((no 4 11) hij)
+  · exact False.elim ((no 4 12) hij)
+  · exact False.elim ((no 4 13) hij)
   · change (-(f.d) - 1)^2+(0 - f.s)^2=4
     linear_combination hc.c0
-  · exact False.elim ((by decide : ¬ edge 5 1) hij)
-  · exact False.elim ((by decide : ¬ edge 5 2) hij)
-  · exact False.elim ((by decide : ¬ edge 5 3) hij)
+  · exact False.elim ((no 5 1) hij)
+  · exact False.elim ((no 5 2) hij)
+  · exact False.elim ((no 5 3) hij)
   · change (-(f.d) - 1)^2+(0 - -f.s)^2=4
     linear_combination hc.c0
-  · exact False.elim ((by decide : ¬ edge 5 5) hij)
+  · exact False.elim ((no 5 5) hij)
   · change (-(f.d) - (-1))^2+(0 - f.t)^2=4
     linear_combination hc.c1
-  · exact False.elim ((by decide : ¬ edge 5 7) hij)
-  · exact False.elim ((by decide : ¬ edge 5 8) hij)
-  · exact False.elim ((by decide : ¬ edge 5 9) hij)
-  · exact False.elim ((by decide : ¬ edge 5 10) hij)
-  · exact False.elim ((by decide : ¬ edge 5 11) hij)
-  · exact False.elim ((by decide : ¬ edge 5 12) hij)
-  · exact False.elim ((by decide : ¬ edge 5 13) hij)
-  · exact False.elim ((by decide : ¬ edge 6 0) hij)
-  · exact False.elim ((by decide : ¬ edge 6 1) hij)
-  · exact False.elim ((by decide : ¬ edge 6 2) hij)
-  · exact False.elim ((by decide : ¬ edge 6 3) hij)
-  · exact False.elim ((by decide : ¬ edge 6 4) hij)
+  · exact False.elim ((no 5 7) hij)
+  · exact False.elim ((no 5 8) hij)
+  · exact False.elim ((no 5 9) hij)
+  · exact False.elim ((no 5 10) hij)
+  · exact False.elim ((no 5 11) hij)
+  · exact False.elim ((no 5 12) hij)
+  · exact False.elim ((no 5 13) hij)
+  · exact False.elim ((no 6 0) hij)
+  · exact False.elim ((no 6 1) hij)
+  · exact False.elim ((no 6 2) hij)
+  · exact False.elim ((no 6 3) hij)
+  · exact False.elim ((no 6 4) hij)
   · change ((-1) - -(f.d))^2+(f.t - 0)^2=4
     linear_combination hc.c1
-  · exact False.elim ((by decide : ¬ edge 6 6) hij)
+  · exact False.elim ((no 6 6) hij)
   · change ((-1) - -((-1)))^2+(f.t - f.t)^2=4
     ring
-  · exact False.elim ((by decide : ¬ edge 6 8) hij)
-  · exact False.elim ((by decide : ¬ edge 6 9) hij)
-  · exact False.elim ((by decide : ¬ edge 6 10) hij)
+  · exact False.elim ((no 6 8) hij)
+  · exact False.elim ((no 6 9) hij)
+  · exact False.elim ((no 6 10) hij)
   · change ((-1) - -(f.w))^2+(f.t - f.k)^2=4
     linear_combination hc.c4
-  · exact False.elim ((by decide : ¬ edge 6 12) hij)
-  · exact False.elim ((by decide : ¬ edge 6 13) hij)
-  · exact False.elim ((by decide : ¬ edge 7 0) hij)
-  · exact False.elim ((by decide : ¬ edge 7 1) hij)
+  · exact False.elim ((no 6 12) hij)
+  · exact False.elim ((no 6 13) hij)
+  · exact False.elim ((no 7 0) hij)
+  · exact False.elim ((no 7 1) hij)
   · change (-((-1)) - f.w)^2+(f.t - f.k)^2=4
     linear_combination hc.c4
-  · exact False.elim ((by decide : ¬ edge 7 3) hij)
-  · exact False.elim ((by decide : ¬ edge 7 4) hij)
-  · exact False.elim ((by decide : ¬ edge 7 5) hij)
+  · exact False.elim ((no 7 3) hij)
+  · exact False.elim ((no 7 4) hij)
+  · exact False.elim ((no 7 5) hij)
   · change (-((-1)) - (-1))^2+(f.t - f.t)^2=4
     ring
-  · exact False.elim ((by decide : ¬ edge 7 7) hij)
+  · exact False.elim ((no 7 7) hij)
   · change (-((-1)) - f.d)^2+(f.t - 0)^2=4
     linear_combination hc.c1
-  · exact False.elim ((by decide : ¬ edge 7 9) hij)
-  · exact False.elim ((by decide : ¬ edge 7 10) hij)
-  · exact False.elim ((by decide : ¬ edge 7 11) hij)
-  · exact False.elim ((by decide : ¬ edge 7 12) hij)
-  · exact False.elim ((by decide : ¬ edge 7 13) hij)
-  · exact False.elim ((by decide : ¬ edge 8 0) hij)
-  · exact False.elim ((by decide : ¬ edge 8 1) hij)
-  · exact False.elim ((by decide : ¬ edge 8 2) hij)
-  · exact False.elim ((by decide : ¬ edge 8 3) hij)
-  · exact False.elim ((by decide : ¬ edge 8 4) hij)
-  · exact False.elim ((by decide : ¬ edge 8 5) hij)
-  · exact False.elim ((by decide : ¬ edge 8 6) hij)
+  · exact False.elim ((no 7 9) hij)
+  · exact False.elim ((no 7 10) hij)
+  · exact False.elim ((no 7 11) hij)
+  · exact False.elim ((no 7 12) hij)
+  · exact False.elim ((no 7 13) hij)
+  · exact False.elim ((no 8 0) hij)
+  · exact False.elim ((no 8 1) hij)
+  · exact False.elim ((no 8 2) hij)
+  · exact False.elim ((no 8 3) hij)
+  · exact False.elim ((no 8 4) hij)
+  · exact False.elim ((no 8 5) hij)
+  · exact False.elim ((no 8 6) hij)
   · change (f.d - -((-1)))^2+(0 - f.t)^2=4
     linear_combination hc.c1
-  · exact False.elim ((by decide : ¬ edge 8 8) hij)
+  · exact False.elim ((no 8 8) hij)
   · change (f.d - -(1))^2+(0 - -f.s)^2=4
     linear_combination hc.c0
-  · exact False.elim ((by decide : ¬ edge 8 10) hij)
-  · exact False.elim ((by decide : ¬ edge 8 11) hij)
-  · exact False.elim ((by decide : ¬ edge 8 12) hij)
+  · exact False.elim ((no 8 10) hij)
+  · exact False.elim ((no 8 11) hij)
+  · exact False.elim ((no 8 12) hij)
   · change (f.d - -(1))^2+(0 - f.s)^2=4
     linear_combination hc.c0
-  · exact False.elim ((by decide : ¬ edge 9 0) hij)
-  · exact False.elim ((by decide : ¬ edge 9 1) hij)
-  · exact False.elim ((by decide : ¬ edge 9 2) hij)
-  · exact False.elim ((by decide : ¬ edge 9 3) hij)
+  · exact False.elim ((no 9 0) hij)
+  · exact False.elim ((no 9 1) hij)
+  · exact False.elim ((no 9 2) hij)
+  · exact False.elim ((no 9 3) hij)
   · change (-(1) - 1)^2+(-f.s - -f.s)^2=4
     ring
-  · exact False.elim ((by decide : ¬ edge 9 5) hij)
-  · exact False.elim ((by decide : ¬ edge 9 6) hij)
-  · exact False.elim ((by decide : ¬ edge 9 7) hij)
+  · exact False.elim ((no 9 5) hij)
+  · exact False.elim ((no 9 6) hij)
+  · exact False.elim ((no 9 7) hij)
   · change (-(1) - f.d)^2+(-f.s - 0)^2=4
     linear_combination hc.c0
-  · exact False.elim ((by decide : ¬ edge 9 9) hij)
+  · exact False.elim ((no 9 9) hij)
   · change (-(1) - f.r)^2+(-f.s - f.j)^2=4
     linear_combination hc.c3
-  · exact False.elim ((by decide : ¬ edge 9 11) hij)
-  · exact False.elim ((by decide : ¬ edge 9 12) hij)
-  · exact False.elim ((by decide : ¬ edge 9 13) hij)
-  · exact False.elim ((by decide : ¬ edge 10 0) hij)
+  · exact False.elim ((no 9 11) hij)
+  · exact False.elim ((no 9 12) hij)
+  · exact False.elim ((no 9 13) hij)
+  · exact False.elim ((no 10 0) hij)
   · change (f.r - -(f.u))^2+(f.j - f.v)^2=4
     linear_combination hc.c5
-  · exact False.elim ((by decide : ¬ edge 10 2) hij)
-  · exact False.elim ((by decide : ¬ edge 10 3) hij)
-  · exact False.elim ((by decide : ¬ edge 10 4) hij)
-  · exact False.elim ((by decide : ¬ edge 10 5) hij)
-  · exact False.elim ((by decide : ¬ edge 10 6) hij)
-  · exact False.elim ((by decide : ¬ edge 10 7) hij)
-  · exact False.elim ((by decide : ¬ edge 10 8) hij)
+  · exact False.elim ((no 10 2) hij)
+  · exact False.elim ((no 10 3) hij)
+  · exact False.elim ((no 10 4) hij)
+  · exact False.elim ((no 10 5) hij)
+  · exact False.elim ((no 10 6) hij)
+  · exact False.elim ((no 10 7) hij)
+  · exact False.elim ((no 10 8) hij)
   · change (f.r - -(1))^2+(f.j - -f.s)^2=4
     linear_combination hc.c3
-  · exact False.elim ((by decide : ¬ edge 10 10) hij)
+  · exact False.elim ((no 10 10) hij)
   · change (f.r - -(f.w))^2+(f.j - f.k)^2=4
     linear_combination hc.c7
-  · exact False.elim ((by decide : ¬ edge 10 12) hij)
-  · exact False.elim ((by decide : ¬ edge 10 13) hij)
-  · exact False.elim ((by decide : ¬ edge 11 0) hij)
-  · exact False.elim ((by decide : ¬ edge 11 1) hij)
-  · exact False.elim ((by decide : ¬ edge 11 2) hij)
-  · exact False.elim ((by decide : ¬ edge 11 3) hij)
-  · exact False.elim ((by decide : ¬ edge 11 4) hij)
-  · exact False.elim ((by decide : ¬ edge 11 5) hij)
+  · exact False.elim ((no 10 12) hij)
+  · exact False.elim ((no 10 13) hij)
+  · exact False.elim ((no 11 0) hij)
+  · exact False.elim ((no 11 1) hij)
+  · exact False.elim ((no 11 2) hij)
+  · exact False.elim ((no 11 3) hij)
+  · exact False.elim ((no 11 4) hij)
+  · exact False.elim ((no 11 5) hij)
   · change (-(f.w) - (-1))^2+(f.k - f.t)^2=4
     linear_combination hc.c4
-  · exact False.elim ((by decide : ¬ edge 11 7) hij)
-  · exact False.elim ((by decide : ¬ edge 11 8) hij)
-  · exact False.elim ((by decide : ¬ edge 11 9) hij)
+  · exact False.elim ((no 11 7) hij)
+  · exact False.elim ((no 11 8) hij)
+  · exact False.elim ((no 11 9) hij)
   · change (-(f.w) - f.r)^2+(f.k - f.j)^2=4
     linear_combination hc.c7
-  · exact False.elim ((by decide : ¬ edge 11 11) hij)
+  · exact False.elim ((no 11 11) hij)
   · change (-(f.w) - f.u)^2+(f.k - f.v)^2=4
     linear_combination hc.c6
-  · exact False.elim ((by decide : ¬ edge 11 13) hij)
-  · exact False.elim ((by decide : ¬ edge 12 0) hij)
-  · exact False.elim ((by decide : ¬ edge 12 1) hij)
-  · exact False.elim ((by decide : ¬ edge 12 2) hij)
+  · exact False.elim ((no 11 13) hij)
+  · exact False.elim ((no 12 0) hij)
+  · exact False.elim ((no 12 1) hij)
+  · exact False.elim ((no 12 2) hij)
   · change (f.u - -(f.r))^2+(f.v - f.j)^2=4
     linear_combination hc.c5
-  · exact False.elim ((by decide : ¬ edge 12 4) hij)
-  · exact False.elim ((by decide : ¬ edge 12 5) hij)
-  · exact False.elim ((by decide : ¬ edge 12 6) hij)
-  · exact False.elim ((by decide : ¬ edge 12 7) hij)
-  · exact False.elim ((by decide : ¬ edge 12 8) hij)
-  · exact False.elim ((by decide : ¬ edge 12 9) hij)
-  · exact False.elim ((by decide : ¬ edge 12 10) hij)
+  · exact False.elim ((no 12 4) hij)
+  · exact False.elim ((no 12 5) hij)
+  · exact False.elim ((no 12 6) hij)
+  · exact False.elim ((no 12 7) hij)
+  · exact False.elim ((no 12 8) hij)
+  · exact False.elim ((no 12 9) hij)
+  · exact False.elim ((no 12 10) hij)
   · change (f.u - -(f.w))^2+(f.v - f.k)^2=4
     linear_combination hc.c6
-  · exact False.elim ((by decide : ¬ edge 12 12) hij)
+  · exact False.elim ((no 12 12) hij)
   · change (f.u - -(1))^2+(f.v - f.s)^2=4
     linear_combination hc.c2
   · change (-(1) - 1)^2+(f.s - f.s)^2=4
     ring
-  · exact False.elim ((by decide : ¬ edge 13 1) hij)
-  · exact False.elim ((by decide : ¬ edge 13 2) hij)
-  · exact False.elim ((by decide : ¬ edge 13 3) hij)
-  · exact False.elim ((by decide : ¬ edge 13 4) hij)
-  · exact False.elim ((by decide : ¬ edge 13 5) hij)
-  · exact False.elim ((by decide : ¬ edge 13 6) hij)
-  · exact False.elim ((by decide : ¬ edge 13 7) hij)
+  · exact False.elim ((no 13 1) hij)
+  · exact False.elim ((no 13 2) hij)
+  · exact False.elim ((no 13 3) hij)
+  · exact False.elim ((no 13 4) hij)
+  · exact False.elim ((no 13 5) hij)
+  · exact False.elim ((no 13 6) hij)
+  · exact False.elim ((no 13 7) hij)
   · change (-(1) - f.d)^2+(f.s - 0)^2=4
     linear_combination hc.c0
-  · exact False.elim ((by decide : ¬ edge 13 9) hij)
-  · exact False.elim ((by decide : ¬ edge 13 10) hij)
-  · exact False.elim ((by decide : ¬ edge 13 11) hij)
+  · exact False.elim ((no 13 9) hij)
+  · exact False.elim ((no 13 10) hij)
+  · exact False.elim ((no 13 11) hij)
   · change (-(1) - f.u)^2+(f.s - f.v)^2=4
     linear_combination hc.c2
-  · exact False.elim ((by decide : ¬ edge 13 13) hij)
+  · exact False.elim ((no 13 13) hij)
 
 def distanceBox (i j : Fin 14) : Ball :=
   let x := Ball.minus (bx i) (bx j)

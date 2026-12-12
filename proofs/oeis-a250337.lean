@@ -264,6 +264,10 @@ private theorem joinCounts {k a b p q r total : ℕ} (hr : a+b = r) (ht : p+q = 
   rw [← hr, Finset.sum_range_add, h, h', ht]
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 180000000 in
+private theorem blk (k start len val : ℕ)
+    (h : (∑ i ∈ Finset.range len, weight k (start + i)) = val := by decide +kernel) :
+    (∑ i ∈ Finset.range len, weight k (start + i)) = val := h
+
 private theorem pn0 : patternNumber 0 = 0 := by
   rw [count_weights]
   simp
@@ -272,7 +276,7 @@ set_option maxHeartbeats 180000000 in
 private theorem pn1 : patternNumber 1 = 1 := by
   rw [count_weights]
   have prefix0 : ∑ i ∈ Finset.range 0, weight 1 i = 0 := by simp
-  have block0 : ∑ i ∈ Finset.range 1, weight 1 (0+i) = 1 := by decide +kernel
+  have block0 := blk 1 0 1 1
   have prefix1 : ∑ i ∈ Finset.range 1, weight 1 i = 1 := joinCounts (a := 0) (b := 1) (p := 0) (q := 1) rfl rfl prefix0 block0
   exact prefix1
 set_option maxRecDepth 8000 in
@@ -280,7 +284,7 @@ set_option maxHeartbeats 180000000 in
 private theorem pn2 : patternNumber 2 = 42 := by
   rw [count_weights]
   have prefix0 : ∑ i ∈ Finset.range 0, weight 2 i = 0 := by simp
-  have block0 : ∑ i ∈ Finset.range 64, weight 2 (0+i) = 42 := by decide +kernel
+  have block0 := blk 2 0 64 42
   have prefix64 : ∑ i ∈ Finset.range 64, weight 2 i = 42 := joinCounts (a := 0) (b := 64) (p := 0) (q := 42) rfl rfl prefix0 block0
   exact prefix64
 set_option maxRecDepth 8000 in
@@ -288,11 +292,11 @@ set_option maxHeartbeats 180000000 in
 private theorem pn3 : patternNumber 3 = 300 := by
   rw [count_weights]
   have prefix0 : ∑ i ∈ Finset.range 0, weight 3 i = 0 := by simp
-  have block0 : ∑ i ∈ Finset.range 256, weight 3 (0+i) = 92 := by decide +kernel
+  have block0 := blk 3 0 256 92
   have prefix256 : ∑ i ∈ Finset.range 256, weight 3 i = 92 := joinCounts (a := 0) (b := 256) (p := 0) (q := 92) rfl rfl prefix0 block0
-  have block256 : ∑ i ∈ Finset.range 256, weight 3 (256+i) = 125 := by decide +kernel
+  have block256 := blk 3 256 256 125
   have prefix512 : ∑ i ∈ Finset.range 512, weight 3 i = 217 := joinCounts (a := 256) (b := 256) (p := 92) (q := 125) rfl rfl prefix256 block256
-  have block512 : ∑ i ∈ Finset.range 217, weight 3 (512+i) = 83 := by decide +kernel
+  have block512 := blk 3 512 217 83
   have prefix729 : ∑ i ∈ Finset.range 729, weight 3 i = 300 := joinCounts (a := 512) (b := 217) (p := 217) (q := 83) rfl rfl prefix512 block512
   exact prefix729
 set_option maxRecDepth 8000 in
@@ -300,37 +304,37 @@ set_option maxHeartbeats 180000000 in
 private theorem pn4 : patternNumber 4 = 600 := by
   rw [count_weights]
   have prefix0 : ∑ i ∈ Finset.range 0, weight 4 i = 0 := by simp
-  have block0 : ∑ i ∈ Finset.range 256, weight 4 (0+i) = 12 := by decide +kernel
+  have block0 := blk 4 0 256 12
   have prefix256 : ∑ i ∈ Finset.range 256, weight 4 i = 12 := joinCounts (a := 0) (b := 256) (p := 0) (q := 12) rfl rfl prefix0 block0
-  have block256 : ∑ i ∈ Finset.range 256, weight 4 (256+i) = 46 := by decide +kernel
+  have block256 := blk 4 256 256 46
   have prefix512 : ∑ i ∈ Finset.range 512, weight 4 i = 58 := joinCounts (a := 256) (b := 256) (p := 12) (q := 46) rfl rfl prefix256 block256
-  have block512 : ∑ i ∈ Finset.range 256, weight 4 (512+i) = 40 := by decide +kernel
+  have block512 := blk 4 512 256 40
   have prefix768 : ∑ i ∈ Finset.range 768, weight 4 i = 98 := joinCounts (a := 512) (b := 256) (p := 58) (q := 40) rfl rfl prefix512 block512
-  have block768 : ∑ i ∈ Finset.range 256, weight 4 (768+i) = 32 := by decide +kernel
+  have block768 := blk 4 768 256 32
   have prefix1024 : ∑ i ∈ Finset.range 1024, weight 4 i = 130 := joinCounts (a := 768) (b := 256) (p := 98) (q := 32) rfl rfl prefix768 block768
-  have block1024 : ∑ i ∈ Finset.range 256, weight 4 (1024+i) = 46 := by decide +kernel
+  have block1024 := blk 4 1024 256 46
   have prefix1280 : ∑ i ∈ Finset.range 1280, weight 4 i = 176 := joinCounts (a := 1024) (b := 256) (p := 130) (q := 46) rfl rfl prefix1024 block1024
-  have block1280 : ∑ i ∈ Finset.range 256, weight 4 (1280+i) = 36 := by decide +kernel
+  have block1280 := blk 4 1280 256 36
   have prefix1536 : ∑ i ∈ Finset.range 1536, weight 4 i = 212 := joinCounts (a := 1280) (b := 256) (p := 176) (q := 36) rfl rfl prefix1280 block1280
-  have block1536 : ∑ i ∈ Finset.range 256, weight 4 (1536+i) = 48 := by decide +kernel
+  have block1536 := blk 4 1536 256 48
   have prefix1792 : ∑ i ∈ Finset.range 1792, weight 4 i = 260 := joinCounts (a := 1536) (b := 256) (p := 212) (q := 48) rfl rfl prefix1536 block1536
-  have block1792 : ∑ i ∈ Finset.range 256, weight 4 (1792+i) = 40 := by decide +kernel
+  have block1792 := blk 4 1792 256 40
   have prefix2048 : ∑ i ∈ Finset.range 2048, weight 4 i = 300 := joinCounts (a := 1792) (b := 256) (p := 260) (q := 40) rfl rfl prefix1792 block1792
-  have block2048 : ∑ i ∈ Finset.range 256, weight 4 (2048+i) = 40 := by decide +kernel
+  have block2048 := blk 4 2048 256 40
   have prefix2304 : ∑ i ∈ Finset.range 2304, weight 4 i = 340 := joinCounts (a := 2048) (b := 256) (p := 300) (q := 40) rfl rfl prefix2048 block2048
-  have block2304 : ∑ i ∈ Finset.range 256, weight 4 (2304+i) = 48 := by decide +kernel
+  have block2304 := blk 4 2304 256 48
   have prefix2560 : ∑ i ∈ Finset.range 2560, weight 4 i = 388 := joinCounts (a := 2304) (b := 256) (p := 340) (q := 48) rfl rfl prefix2304 block2304
-  have block2560 : ∑ i ∈ Finset.range 256, weight 4 (2560+i) = 36 := by decide +kernel
+  have block2560 := blk 4 2560 256 36
   have prefix2816 : ∑ i ∈ Finset.range 2816, weight 4 i = 424 := joinCounts (a := 2560) (b := 256) (p := 388) (q := 36) rfl rfl prefix2560 block2560
-  have block2816 : ∑ i ∈ Finset.range 256, weight 4 (2816+i) = 46 := by decide +kernel
+  have block2816 := blk 4 2816 256 46
   have prefix3072 : ∑ i ∈ Finset.range 3072, weight 4 i = 470 := joinCounts (a := 2816) (b := 256) (p := 424) (q := 46) rfl rfl prefix2816 block2816
-  have block3072 : ∑ i ∈ Finset.range 256, weight 4 (3072+i) = 32 := by decide +kernel
+  have block3072 := blk 4 3072 256 32
   have prefix3328 : ∑ i ∈ Finset.range 3328, weight 4 i = 502 := joinCounts (a := 3072) (b := 256) (p := 470) (q := 32) rfl rfl prefix3072 block3072
-  have block3328 : ∑ i ∈ Finset.range 256, weight 4 (3328+i) = 40 := by decide +kernel
+  have block3328 := blk 4 3328 256 40
   have prefix3584 : ∑ i ∈ Finset.range 3584, weight 4 i = 542 := joinCounts (a := 3328) (b := 256) (p := 502) (q := 40) rfl rfl prefix3328 block3328
-  have block3584 : ∑ i ∈ Finset.range 256, weight 4 (3584+i) = 46 := by decide +kernel
+  have block3584 := blk 4 3584 256 46
   have prefix3840 : ∑ i ∈ Finset.range 3840, weight 4 i = 588 := joinCounts (a := 3584) (b := 256) (p := 542) (q := 46) rfl rfl prefix3584 block3584
-  have block3840 : ∑ i ∈ Finset.range 256, weight 4 (3840+i) = 12 := by decide +kernel
+  have block3840 := blk 4 3840 256 12
   have prefix4096 : ∑ i ∈ Finset.range 4096, weight 4 i = 600 := joinCounts (a := 3840) (b := 256) (p := 588) (q := 12) rfl rfl prefix3840 block3840
   exact prefix4096
 set_option maxRecDepth 8000 in
@@ -338,129 +342,129 @@ set_option maxHeartbeats 180000000 in
 private theorem pn5 : patternNumber 5 = 360 := by
   rw [count_weights]
   have prefix0 : ∑ i ∈ Finset.range 0, weight 5 i = 0 := by simp
-  have block0 : ∑ i ∈ Finset.range 256, weight 5 (0+i) = 0 := by decide +kernel
+  have block0 := blk 5 0 256 0
   have prefix256 : ∑ i ∈ Finset.range 256, weight 5 i = 0 := joinCounts (a := 0) (b := 256) (p := 0) (q := 0) rfl rfl prefix0 block0
-  have block256 : ∑ i ∈ Finset.range 256, weight 5 (256+i) = 0 := by decide +kernel
+  have block256 := blk 5 256 256 0
   have prefix512 : ∑ i ∈ Finset.range 512, weight 5 i = 0 := joinCounts (a := 256) (b := 256) (p := 0) (q := 0) rfl rfl prefix256 block256
-  have block512 : ∑ i ∈ Finset.range 256, weight 5 (512+i) = 0 := by decide +kernel
+  have block512 := blk 5 512 256 0
   have prefix768 : ∑ i ∈ Finset.range 768, weight 5 i = 0 := joinCounts (a := 512) (b := 256) (p := 0) (q := 0) rfl rfl prefix512 block512
-  have block768 : ∑ i ∈ Finset.range 256, weight 5 (768+i) = 6 := by decide +kernel
+  have block768 := blk 5 768 256 6
   have prefix1024 : ∑ i ∈ Finset.range 1024, weight 5 i = 6 := joinCounts (a := 768) (b := 256) (p := 0) (q := 6) rfl rfl prefix768 block768
-  have block1024 : ∑ i ∈ Finset.range 256, weight 5 (1024+i) = 6 := by decide +kernel
+  have block1024 := blk 5 1024 256 6
   have prefix1280 : ∑ i ∈ Finset.range 1280, weight 5 i = 12 := joinCounts (a := 1024) (b := 256) (p := 6) (q := 6) rfl rfl prefix1024 block1024
-  have block1280 : ∑ i ∈ Finset.range 256, weight 5 (1280+i) = 6 := by decide +kernel
+  have block1280 := blk 5 1280 256 6
   have prefix1536 : ∑ i ∈ Finset.range 1536, weight 5 i = 18 := joinCounts (a := 1280) (b := 256) (p := 12) (q := 6) rfl rfl prefix1280 block1280
-  have block1536 : ∑ i ∈ Finset.range 256, weight 5 (1536+i) = 13 := by decide +kernel
+  have block1536 := blk 5 1536 256 13
   have prefix1792 : ∑ i ∈ Finset.range 1792, weight 5 i = 31 := joinCounts (a := 1536) (b := 256) (p := 18) (q := 13) rfl rfl prefix1536 block1536
-  have block1792 : ∑ i ∈ Finset.range 256, weight 5 (1792+i) = 5 := by decide +kernel
+  have block1792 := blk 5 1792 256 5
   have prefix2048 : ∑ i ∈ Finset.range 2048, weight 5 i = 36 := joinCounts (a := 1792) (b := 256) (p := 31) (q := 5) rfl rfl prefix1792 block1792
-  have block2048 : ∑ i ∈ Finset.range 256, weight 5 (2048+i) = 9 := by decide +kernel
+  have block2048 := blk 5 2048 256 9
   have prefix2304 : ∑ i ∈ Finset.range 2304, weight 5 i = 45 := joinCounts (a := 2048) (b := 256) (p := 36) (q := 9) rfl rfl prefix2048 block2048
-  have block2304 : ∑ i ∈ Finset.range 256, weight 5 (2304+i) = 3 := by decide +kernel
+  have block2304 := blk 5 2304 256 3
   have prefix2560 : ∑ i ∈ Finset.range 2560, weight 5 i = 48 := joinCounts (a := 2304) (b := 256) (p := 45) (q := 3) rfl rfl prefix2304 block2304
-  have block2560 : ∑ i ∈ Finset.range 256, weight 5 (2560+i) = 6 := by decide +kernel
+  have block2560 := blk 5 2560 256 6
   have prefix2816 : ∑ i ∈ Finset.range 2816, weight 5 i = 54 := joinCounts (a := 2560) (b := 256) (p := 48) (q := 6) rfl rfl prefix2560 block2560
-  have block2816 : ∑ i ∈ Finset.range 256, weight 5 (2816+i) = 6 := by decide +kernel
+  have block2816 := blk 5 2816 256 6
   have prefix3072 : ∑ i ∈ Finset.range 3072, weight 5 i = 60 := joinCounts (a := 2816) (b := 256) (p := 54) (q := 6) rfl rfl prefix2816 block2816
-  have block3072 : ∑ i ∈ Finset.range 256, weight 5 (3072+i) = 0 := by decide +kernel
+  have block3072 := blk 5 3072 256 0
   have prefix3328 : ∑ i ∈ Finset.range 3328, weight 5 i = 60 := joinCounts (a := 3072) (b := 256) (p := 60) (q := 0) rfl rfl prefix3072 block3072
-  have block3328 : ∑ i ∈ Finset.range 256, weight 5 (3328+i) = 8 := by decide +kernel
+  have block3328 := blk 5 3328 256 8
   have prefix3584 : ∑ i ∈ Finset.range 3584, weight 5 i = 68 := joinCounts (a := 3328) (b := 256) (p := 60) (q := 8) rfl rfl prefix3328 block3328
-  have block3584 : ∑ i ∈ Finset.range 256, weight 5 (3584+i) = 4 := by decide +kernel
+  have block3584 := blk 5 3584 256 4
   have prefix3840 : ∑ i ∈ Finset.range 3840, weight 5 i = 72 := joinCounts (a := 3584) (b := 256) (p := 68) (q := 4) rfl rfl prefix3584 block3584
-  have block3840 : ∑ i ∈ Finset.range 256, weight 5 (3840+i) = 0 := by decide +kernel
+  have block3840 := blk 5 3840 256 0
   have prefix4096 : ∑ i ∈ Finset.range 4096, weight 5 i = 72 := joinCounts (a := 3840) (b := 256) (p := 72) (q := 0) rfl rfl prefix3840 block3840
-  have block4096 : ∑ i ∈ Finset.range 256, weight 5 (4096+i) = 0 := by decide +kernel
+  have block4096 := blk 5 4096 256 0
   have prefix4352 : ∑ i ∈ Finset.range 4352, weight 5 i = 72 := joinCounts (a := 4096) (b := 256) (p := 72) (q := 0) rfl rfl prefix4096 block4096
-  have block4352 : ∑ i ∈ Finset.range 256, weight 5 (4352+i) = 6 := by decide +kernel
+  have block4352 := blk 5 4352 256 6
   have prefix4608 : ∑ i ∈ Finset.range 4608, weight 5 i = 78 := joinCounts (a := 4352) (b := 256) (p := 72) (q := 6) rfl rfl prefix4352 block4352
-  have block4608 : ∑ i ∈ Finset.range 256, weight 5 (4608+i) = 12 := by decide +kernel
+  have block4608 := blk 5 4608 256 12
   have prefix4864 : ∑ i ∈ Finset.range 4864, weight 5 i = 90 := joinCounts (a := 4608) (b := 256) (p := 78) (q := 12) rfl rfl prefix4608 block4608
-  have block4864 : ∑ i ∈ Finset.range 256, weight 5 (4864+i) = 9 := by decide +kernel
+  have block4864 := blk 5 4864 256 9
   have prefix5120 : ∑ i ∈ Finset.range 5120, weight 5 i = 99 := joinCounts (a := 4864) (b := 256) (p := 90) (q := 9) rfl rfl prefix4864 block4864
-  have block5120 : ∑ i ∈ Finset.range 256, weight 5 (5120+i) = 6 := by decide +kernel
+  have block5120 := blk 5 5120 256 6
   have prefix5376 : ∑ i ∈ Finset.range 5376, weight 5 i = 105 := joinCounts (a := 5120) (b := 256) (p := 99) (q := 6) rfl rfl prefix5120 block5120
-  have block5376 : ∑ i ∈ Finset.range 256, weight 5 (5376+i) = 3 := by decide +kernel
+  have block5376 := blk 5 5376 256 3
   have prefix5632 : ∑ i ∈ Finset.range 5632, weight 5 i = 108 := joinCounts (a := 5376) (b := 256) (p := 105) (q := 3) rfl rfl prefix5376 block5376
-  have block5632 : ∑ i ∈ Finset.range 256, weight 5 (5632+i) = 3 := by decide +kernel
+  have block5632 := blk 5 5632 256 3
   have prefix5888 : ∑ i ∈ Finset.range 5888, weight 5 i = 111 := joinCounts (a := 5632) (b := 256) (p := 108) (q := 3) rfl rfl prefix5632 block5632
-  have block5888 : ∑ i ∈ Finset.range 256, weight 5 (5888+i) = 9 := by decide +kernel
+  have block5888 := blk 5 5888 256 9
   have prefix6144 : ∑ i ∈ Finset.range 6144, weight 5 i = 120 := joinCounts (a := 5888) (b := 256) (p := 111) (q := 9) rfl rfl prefix5888 block5888
-  have block6144 : ∑ i ∈ Finset.range 256, weight 5 (6144+i) = 0 := by decide +kernel
+  have block6144 := blk 5 6144 256 0
   have prefix6400 : ∑ i ∈ Finset.range 6400, weight 5 i = 120 := joinCounts (a := 6144) (b := 256) (p := 120) (q := 0) rfl rfl prefix6144 block6144
-  have block6400 : ∑ i ∈ Finset.range 256, weight 5 (6400+i) = 12 := by decide +kernel
+  have block6400 := blk 5 6400 256 12
   have prefix6656 : ∑ i ∈ Finset.range 6656, weight 5 i = 132 := joinCounts (a := 6400) (b := 256) (p := 120) (q := 12) rfl rfl prefix6400 block6400
-  have block6656 : ∑ i ∈ Finset.range 256, weight 5 (6656+i) = 12 := by decide +kernel
+  have block6656 := blk 5 6656 256 12
   have prefix6912 : ∑ i ∈ Finset.range 6912, weight 5 i = 144 := joinCounts (a := 6656) (b := 256) (p := 132) (q := 12) rfl rfl prefix6656 block6656
-  have block6912 : ∑ i ∈ Finset.range 256, weight 5 (6912+i) = 8 := by decide +kernel
+  have block6912 := blk 5 6912 256 8
   have prefix7168 : ∑ i ∈ Finset.range 7168, weight 5 i = 152 := joinCounts (a := 6912) (b := 256) (p := 144) (q := 8) rfl rfl prefix6912 block6912
-  have block7168 : ∑ i ∈ Finset.range 256, weight 5 (7168+i) = 12 := by decide +kernel
+  have block7168 := blk 5 7168 256 12
   have prefix7424 : ∑ i ∈ Finset.range 7424, weight 5 i = 164 := joinCounts (a := 7168) (b := 256) (p := 152) (q := 12) rfl rfl prefix7168 block7168
-  have block7424 : ∑ i ∈ Finset.range 256, weight 5 (7424+i) = 12 := by decide +kernel
+  have block7424 := blk 5 7424 256 12
   have prefix7680 : ∑ i ∈ Finset.range 7680, weight 5 i = 176 := joinCounts (a := 7424) (b := 256) (p := 164) (q := 12) rfl rfl prefix7424 block7424
-  have block7680 : ∑ i ∈ Finset.range 256, weight 5 (7680+i) = 8 := by decide +kernel
+  have block7680 := blk 5 7680 256 8
   have prefix7936 : ∑ i ∈ Finset.range 7936, weight 5 i = 184 := joinCounts (a := 7680) (b := 256) (p := 176) (q := 8) rfl rfl prefix7680 block7680
-  have block7936 : ∑ i ∈ Finset.range 256, weight 5 (7936+i) = 11 := by decide +kernel
+  have block7936 := blk 5 7936 256 11
   have prefix8192 : ∑ i ∈ Finset.range 8192, weight 5 i = 195 := joinCounts (a := 7936) (b := 256) (p := 184) (q := 11) rfl rfl prefix7936 block7936
-  have block8192 : ∑ i ∈ Finset.range 256, weight 5 (8192+i) = 13 := by decide +kernel
+  have block8192 := blk 5 8192 256 13
   have prefix8448 : ∑ i ∈ Finset.range 8448, weight 5 i = 208 := joinCounts (a := 8192) (b := 256) (p := 195) (q := 13) rfl rfl prefix8192 block8192
-  have block8448 : ∑ i ∈ Finset.range 256, weight 5 (8448+i) = 8 := by decide +kernel
+  have block8448 := blk 5 8448 256 8
   have prefix8704 : ∑ i ∈ Finset.range 8704, weight 5 i = 216 := joinCounts (a := 8448) (b := 256) (p := 208) (q := 8) rfl rfl prefix8448 block8448
-  have block8704 : ∑ i ∈ Finset.range 256, weight 5 (8704+i) = 11 := by decide +kernel
+  have block8704 := blk 5 8704 256 11
   have prefix8960 : ∑ i ∈ Finset.range 8960, weight 5 i = 227 := joinCounts (a := 8704) (b := 256) (p := 216) (q := 11) rfl rfl prefix8704 block8704
-  have block8960 : ∑ i ∈ Finset.range 256, weight 5 (8960+i) = 13 := by decide +kernel
+  have block8960 := blk 5 8960 256 13
   have prefix9216 : ∑ i ∈ Finset.range 9216, weight 5 i = 240 := joinCounts (a := 8960) (b := 256) (p := 227) (q := 13) rfl rfl prefix8960 block8960
-  have block9216 : ∑ i ∈ Finset.range 256, weight 5 (9216+i) = 0 := by decide +kernel
+  have block9216 := blk 5 9216 256 0
   have prefix9472 : ∑ i ∈ Finset.range 9472, weight 5 i = 240 := joinCounts (a := 9216) (b := 256) (p := 240) (q := 0) rfl rfl prefix9216 block9216
-  have block9472 : ∑ i ∈ Finset.range 256, weight 5 (9472+i) = 7 := by decide +kernel
+  have block9472 := blk 5 9472 256 7
   have prefix9728 : ∑ i ∈ Finset.range 9728, weight 5 i = 247 := joinCounts (a := 9472) (b := 256) (p := 240) (q := 7) rfl rfl prefix9472 block9472
-  have block9728 : ∑ i ∈ Finset.range 256, weight 5 (9728+i) = 5 := by decide +kernel
+  have block9728 := blk 5 9728 256 5
   have prefix9984 : ∑ i ∈ Finset.range 9984, weight 5 i = 252 := joinCounts (a := 9728) (b := 256) (p := 247) (q := 5) rfl rfl prefix9728 block9728
-  have block9984 : ∑ i ∈ Finset.range 256, weight 5 (9984+i) = 3 := by decide +kernel
+  have block9984 := blk 5 9984 256 3
   have prefix10240 : ∑ i ∈ Finset.range 10240, weight 5 i = 255 := joinCounts (a := 9984) (b := 256) (p := 252) (q := 3) rfl rfl prefix9984 block9984
-  have block10240 : ∑ i ∈ Finset.range 256, weight 5 (10240+i) = 6 := by decide +kernel
+  have block10240 := blk 5 10240 256 6
   have prefix10496 : ∑ i ∈ Finset.range 10496, weight 5 i = 261 := joinCounts (a := 10240) (b := 256) (p := 255) (q := 6) rfl rfl prefix10240 block10240
-  have block10496 : ∑ i ∈ Finset.range 256, weight 5 (10496+i) = 9 := by decide +kernel
+  have block10496 := blk 5 10496 256 9
   have prefix10752 : ∑ i ∈ Finset.range 10752, weight 5 i = 270 := joinCounts (a := 10496) (b := 256) (p := 261) (q := 9) rfl rfl prefix10496 block10496
-  have block10752 : ∑ i ∈ Finset.range 256, weight 5 (10752+i) = 12 := by decide +kernel
+  have block10752 := blk 5 10752 256 12
   have prefix11008 : ∑ i ∈ Finset.range 11008, weight 5 i = 282 := joinCounts (a := 10752) (b := 256) (p := 270) (q := 12) rfl rfl prefix10752 block10752
-  have block11008 : ∑ i ∈ Finset.range 256, weight 5 (11008+i) = 6 := by decide +kernel
+  have block11008 := blk 5 11008 256 6
   have prefix11264 : ∑ i ∈ Finset.range 11264, weight 5 i = 288 := joinCounts (a := 11008) (b := 256) (p := 282) (q := 6) rfl rfl prefix11008 block11008
-  have block11264 : ∑ i ∈ Finset.range 256, weight 5 (11264+i) = 0 := by decide +kernel
+  have block11264 := blk 5 11264 256 0
   have prefix11520 : ∑ i ∈ Finset.range 11520, weight 5 i = 288 := joinCounts (a := 11264) (b := 256) (p := 288) (q := 0) rfl rfl prefix11264 block11264
-  have block11520 : ∑ i ∈ Finset.range 256, weight 5 (11520+i) = 0 := by decide +kernel
+  have block11520 := blk 5 11520 256 0
   have prefix11776 : ∑ i ∈ Finset.range 11776, weight 5 i = 288 := joinCounts (a := 11520) (b := 256) (p := 288) (q := 0) rfl rfl prefix11520 block11520
-  have block11776 : ∑ i ∈ Finset.range 256, weight 5 (11776+i) = 4 := by decide +kernel
+  have block11776 := blk 5 11776 256 4
   have prefix12032 : ∑ i ∈ Finset.range 12032, weight 5 i = 292 := joinCounts (a := 11776) (b := 256) (p := 288) (q := 4) rfl rfl prefix11776 block11776
-  have block12032 : ∑ i ∈ Finset.range 256, weight 5 (12032+i) = 8 := by decide +kernel
+  have block12032 := blk 5 12032 256 8
   have prefix12288 : ∑ i ∈ Finset.range 12288, weight 5 i = 300 := joinCounts (a := 12032) (b := 256) (p := 292) (q := 8) rfl rfl prefix12032 block12032
-  have block12288 : ∑ i ∈ Finset.range 256, weight 5 (12288+i) = 0 := by decide +kernel
+  have block12288 := blk 5 12288 256 0
   have prefix12544 : ∑ i ∈ Finset.range 12544, weight 5 i = 300 := joinCounts (a := 12288) (b := 256) (p := 300) (q := 0) rfl rfl prefix12288 block12288
-  have block12544 : ∑ i ∈ Finset.range 256, weight 5 (12544+i) = 5 := by decide +kernel
+  have block12544 := blk 5 12544 256 5
   have prefix12800 : ∑ i ∈ Finset.range 12800, weight 5 i = 305 := joinCounts (a := 12544) (b := 256) (p := 300) (q := 5) rfl rfl prefix12544 block12544
-  have block12800 : ∑ i ∈ Finset.range 256, weight 5 (12800+i) = 7 := by decide +kernel
+  have block12800 := blk 5 12800 256 7
   have prefix13056 : ∑ i ∈ Finset.range 13056, weight 5 i = 312 := joinCounts (a := 12800) (b := 256) (p := 305) (q := 7) rfl rfl prefix12800 block12800
-  have block13056 : ∑ i ∈ Finset.range 256, weight 5 (13056+i) = 3 := by decide +kernel
+  have block13056 := blk 5 13056 256 3
   have prefix13312 : ∑ i ∈ Finset.range 13312, weight 5 i = 315 := joinCounts (a := 13056) (b := 256) (p := 312) (q := 3) rfl rfl prefix13056 block13056
-  have block13312 : ∑ i ∈ Finset.range 256, weight 5 (13312+i) = 9 := by decide +kernel
+  have block13312 := blk 5 13312 256 9
   have prefix13568 : ∑ i ∈ Finset.range 13568, weight 5 i = 324 := joinCounts (a := 13312) (b := 256) (p := 315) (q := 9) rfl rfl prefix13312 block13312
-  have block13568 : ∑ i ∈ Finset.range 256, weight 5 (13568+i) = 4 := by decide +kernel
+  have block13568 := blk 5 13568 256 4
   have prefix13824 : ∑ i ∈ Finset.range 13824, weight 5 i = 328 := joinCounts (a := 13568) (b := 256) (p := 324) (q := 4) rfl rfl prefix13568 block13568
-  have block13824 : ∑ i ∈ Finset.range 256, weight 5 (13824+i) = 13 := by decide +kernel
+  have block13824 := blk 5 13824 256 13
   have prefix14080 : ∑ i ∈ Finset.range 14080, weight 5 i = 341 := joinCounts (a := 13824) (b := 256) (p := 328) (q := 13) rfl rfl prefix13824 block13824
-  have block14080 : ∑ i ∈ Finset.range 256, weight 5 (14080+i) = 7 := by decide +kernel
+  have block14080 := blk 5 14080 256 7
   have prefix14336 : ∑ i ∈ Finset.range 14336, weight 5 i = 348 := joinCounts (a := 14080) (b := 256) (p := 341) (q := 7) rfl rfl prefix14080 block14080
-  have block14336 : ∑ i ∈ Finset.range 256, weight 5 (14336+i) = 6 := by decide +kernel
+  have block14336 := blk 5 14336 256 6
   have prefix14592 : ∑ i ∈ Finset.range 14592, weight 5 i = 354 := joinCounts (a := 14336) (b := 256) (p := 348) (q := 6) rfl rfl prefix14336 block14336
-  have block14592 : ∑ i ∈ Finset.range 256, weight 5 (14592+i) = 6 := by decide +kernel
+  have block14592 := blk 5 14592 256 6
   have prefix14848 : ∑ i ∈ Finset.range 14848, weight 5 i = 360 := joinCounts (a := 14592) (b := 256) (p := 354) (q := 6) rfl rfl prefix14592 block14592
-  have block14848 : ∑ i ∈ Finset.range 256, weight 5 (14848+i) = 0 := by decide +kernel
+  have block14848 := blk 5 14848 256 0
   have prefix15104 : ∑ i ∈ Finset.range 15104, weight 5 i = 360 := joinCounts (a := 14848) (b := 256) (p := 360) (q := 0) rfl rfl prefix14848 block14848
-  have block15104 : ∑ i ∈ Finset.range 256, weight 5 (15104+i) = 0 := by decide +kernel
+  have block15104 := blk 5 15104 256 0
   have prefix15360 : ∑ i ∈ Finset.range 15360, weight 5 i = 360 := joinCounts (a := 15104) (b := 256) (p := 360) (q := 0) rfl rfl prefix15104 block15104
-  have block15360 : ∑ i ∈ Finset.range 256, weight 5 (15360+i) = 0 := by decide +kernel
+  have block15360 := blk 5 15360 256 0
   have prefix15616 : ∑ i ∈ Finset.range 15616, weight 5 i = 360 := joinCounts (a := 15360) (b := 256) (p := 360) (q := 0) rfl rfl prefix15360 block15360
-  have block15616 : ∑ i ∈ Finset.range 9, weight 5 (15616+i) = 0 := by decide +kernel
+  have block15616 := blk 5 15616 9 0
   have prefix15625 : ∑ i ∈ Finset.range 15625, weight 5 i = 360 := joinCounts (a := 15616) (b := 9) (p := 360) (q := 0) rfl rfl prefix15616 block15616
   exact prefix15625
 set_option maxRecDepth 8000 in
@@ -468,371 +472,371 @@ set_option maxHeartbeats 180000000 in
 private theorem pn6 : patternNumber 6 = 0 := by
   rw [count_weights]
   have prefix0 : ∑ i ∈ Finset.range 0, weight 6 i = 0 := by simp
-  have block0 : ∑ i ∈ Finset.range 256, weight 6 (0+i) = 0 := by decide +kernel
+  have block0 := blk 6 0 256 0
   have prefix256 : ∑ i ∈ Finset.range 256, weight 6 i = 0 := joinCounts (a := 0) (b := 256) (p := 0) (q := 0) rfl rfl prefix0 block0
-  have block256 : ∑ i ∈ Finset.range 256, weight 6 (256+i) = 0 := by decide +kernel
+  have block256 := blk 6 256 256 0
   have prefix512 : ∑ i ∈ Finset.range 512, weight 6 i = 0 := joinCounts (a := 256) (b := 256) (p := 0) (q := 0) rfl rfl prefix256 block256
-  have block512 : ∑ i ∈ Finset.range 256, weight 6 (512+i) = 0 := by decide +kernel
+  have block512 := blk 6 512 256 0
   have prefix768 : ∑ i ∈ Finset.range 768, weight 6 i = 0 := joinCounts (a := 512) (b := 256) (p := 0) (q := 0) rfl rfl prefix512 block512
-  have block768 : ∑ i ∈ Finset.range 256, weight 6 (768+i) = 0 := by decide +kernel
+  have block768 := blk 6 768 256 0
   have prefix1024 : ∑ i ∈ Finset.range 1024, weight 6 i = 0 := joinCounts (a := 768) (b := 256) (p := 0) (q := 0) rfl rfl prefix768 block768
-  have block1024 : ∑ i ∈ Finset.range 256, weight 6 (1024+i) = 0 := by decide +kernel
+  have block1024 := blk 6 1024 256 0
   have prefix1280 : ∑ i ∈ Finset.range 1280, weight 6 i = 0 := joinCounts (a := 1024) (b := 256) (p := 0) (q := 0) rfl rfl prefix1024 block1024
-  have block1280 : ∑ i ∈ Finset.range 256, weight 6 (1280+i) = 0 := by decide +kernel
+  have block1280 := blk 6 1280 256 0
   have prefix1536 : ∑ i ∈ Finset.range 1536, weight 6 i = 0 := joinCounts (a := 1280) (b := 256) (p := 0) (q := 0) rfl rfl prefix1280 block1280
-  have block1536 : ∑ i ∈ Finset.range 256, weight 6 (1536+i) = 0 := by decide +kernel
+  have block1536 := blk 6 1536 256 0
   have prefix1792 : ∑ i ∈ Finset.range 1792, weight 6 i = 0 := joinCounts (a := 1536) (b := 256) (p := 0) (q := 0) rfl rfl prefix1536 block1536
-  have block1792 : ∑ i ∈ Finset.range 256, weight 6 (1792+i) = 0 := by decide +kernel
+  have block1792 := blk 6 1792 256 0
   have prefix2048 : ∑ i ∈ Finset.range 2048, weight 6 i = 0 := joinCounts (a := 1792) (b := 256) (p := 0) (q := 0) rfl rfl prefix1792 block1792
-  have block2048 : ∑ i ∈ Finset.range 256, weight 6 (2048+i) = 0 := by decide +kernel
+  have block2048 := blk 6 2048 256 0
   have prefix2304 : ∑ i ∈ Finset.range 2304, weight 6 i = 0 := joinCounts (a := 2048) (b := 256) (p := 0) (q := 0) rfl rfl prefix2048 block2048
-  have block2304 : ∑ i ∈ Finset.range 256, weight 6 (2304+i) = 0 := by decide +kernel
+  have block2304 := blk 6 2304 256 0
   have prefix2560 : ∑ i ∈ Finset.range 2560, weight 6 i = 0 := joinCounts (a := 2304) (b := 256) (p := 0) (q := 0) rfl rfl prefix2304 block2304
-  have block2560 : ∑ i ∈ Finset.range 256, weight 6 (2560+i) = 0 := by decide +kernel
+  have block2560 := blk 6 2560 256 0
   have prefix2816 : ∑ i ∈ Finset.range 2816, weight 6 i = 0 := joinCounts (a := 2560) (b := 256) (p := 0) (q := 0) rfl rfl prefix2560 block2560
-  have block2816 : ∑ i ∈ Finset.range 256, weight 6 (2816+i) = 0 := by decide +kernel
+  have block2816 := blk 6 2816 256 0
   have prefix3072 : ∑ i ∈ Finset.range 3072, weight 6 i = 0 := joinCounts (a := 2816) (b := 256) (p := 0) (q := 0) rfl rfl prefix2816 block2816
-  have block3072 : ∑ i ∈ Finset.range 256, weight 6 (3072+i) = 0 := by decide +kernel
+  have block3072 := blk 6 3072 256 0
   have prefix3328 : ∑ i ∈ Finset.range 3328, weight 6 i = 0 := joinCounts (a := 3072) (b := 256) (p := 0) (q := 0) rfl rfl prefix3072 block3072
-  have block3328 : ∑ i ∈ Finset.range 256, weight 6 (3328+i) = 0 := by decide +kernel
+  have block3328 := blk 6 3328 256 0
   have prefix3584 : ∑ i ∈ Finset.range 3584, weight 6 i = 0 := joinCounts (a := 3328) (b := 256) (p := 0) (q := 0) rfl rfl prefix3328 block3328
-  have block3584 : ∑ i ∈ Finset.range 256, weight 6 (3584+i) = 0 := by decide +kernel
+  have block3584 := blk 6 3584 256 0
   have prefix3840 : ∑ i ∈ Finset.range 3840, weight 6 i = 0 := joinCounts (a := 3584) (b := 256) (p := 0) (q := 0) rfl rfl prefix3584 block3584
-  have block3840 : ∑ i ∈ Finset.range 256, weight 6 (3840+i) = 0 := by decide +kernel
+  have block3840 := blk 6 3840 256 0
   have prefix4096 : ∑ i ∈ Finset.range 4096, weight 6 i = 0 := joinCounts (a := 3840) (b := 256) (p := 0) (q := 0) rfl rfl prefix3840 block3840
-  have block4096 : ∑ i ∈ Finset.range 256, weight 6 (4096+i) = 0 := by decide +kernel
+  have block4096 := blk 6 4096 256 0
   have prefix4352 : ∑ i ∈ Finset.range 4352, weight 6 i = 0 := joinCounts (a := 4096) (b := 256) (p := 0) (q := 0) rfl rfl prefix4096 block4096
-  have block4352 : ∑ i ∈ Finset.range 256, weight 6 (4352+i) = 0 := by decide +kernel
+  have block4352 := blk 6 4352 256 0
   have prefix4608 : ∑ i ∈ Finset.range 4608, weight 6 i = 0 := joinCounts (a := 4352) (b := 256) (p := 0) (q := 0) rfl rfl prefix4352 block4352
-  have block4608 : ∑ i ∈ Finset.range 256, weight 6 (4608+i) = 0 := by decide +kernel
+  have block4608 := blk 6 4608 256 0
   have prefix4864 : ∑ i ∈ Finset.range 4864, weight 6 i = 0 := joinCounts (a := 4608) (b := 256) (p := 0) (q := 0) rfl rfl prefix4608 block4608
-  have block4864 : ∑ i ∈ Finset.range 256, weight 6 (4864+i) = 0 := by decide +kernel
+  have block4864 := blk 6 4864 256 0
   have prefix5120 : ∑ i ∈ Finset.range 5120, weight 6 i = 0 := joinCounts (a := 4864) (b := 256) (p := 0) (q := 0) rfl rfl prefix4864 block4864
-  have block5120 : ∑ i ∈ Finset.range 256, weight 6 (5120+i) = 0 := by decide +kernel
+  have block5120 := blk 6 5120 256 0
   have prefix5376 : ∑ i ∈ Finset.range 5376, weight 6 i = 0 := joinCounts (a := 5120) (b := 256) (p := 0) (q := 0) rfl rfl prefix5120 block5120
-  have block5376 : ∑ i ∈ Finset.range 256, weight 6 (5376+i) = 0 := by decide +kernel
+  have block5376 := blk 6 5376 256 0
   have prefix5632 : ∑ i ∈ Finset.range 5632, weight 6 i = 0 := joinCounts (a := 5376) (b := 256) (p := 0) (q := 0) rfl rfl prefix5376 block5376
-  have block5632 : ∑ i ∈ Finset.range 256, weight 6 (5632+i) = 0 := by decide +kernel
+  have block5632 := blk 6 5632 256 0
   have prefix5888 : ∑ i ∈ Finset.range 5888, weight 6 i = 0 := joinCounts (a := 5632) (b := 256) (p := 0) (q := 0) rfl rfl prefix5632 block5632
-  have block5888 : ∑ i ∈ Finset.range 256, weight 6 (5888+i) = 0 := by decide +kernel
+  have block5888 := blk 6 5888 256 0
   have prefix6144 : ∑ i ∈ Finset.range 6144, weight 6 i = 0 := joinCounts (a := 5888) (b := 256) (p := 0) (q := 0) rfl rfl prefix5888 block5888
-  have block6144 : ∑ i ∈ Finset.range 256, weight 6 (6144+i) = 0 := by decide +kernel
+  have block6144 := blk 6 6144 256 0
   have prefix6400 : ∑ i ∈ Finset.range 6400, weight 6 i = 0 := joinCounts (a := 6144) (b := 256) (p := 0) (q := 0) rfl rfl prefix6144 block6144
-  have block6400 : ∑ i ∈ Finset.range 256, weight 6 (6400+i) = 0 := by decide +kernel
+  have block6400 := blk 6 6400 256 0
   have prefix6656 : ∑ i ∈ Finset.range 6656, weight 6 i = 0 := joinCounts (a := 6400) (b := 256) (p := 0) (q := 0) rfl rfl prefix6400 block6400
-  have block6656 : ∑ i ∈ Finset.range 256, weight 6 (6656+i) = 0 := by decide +kernel
+  have block6656 := blk 6 6656 256 0
   have prefix6912 : ∑ i ∈ Finset.range 6912, weight 6 i = 0 := joinCounts (a := 6656) (b := 256) (p := 0) (q := 0) rfl rfl prefix6656 block6656
-  have block6912 : ∑ i ∈ Finset.range 256, weight 6 (6912+i) = 0 := by decide +kernel
+  have block6912 := blk 6 6912 256 0
   have prefix7168 : ∑ i ∈ Finset.range 7168, weight 6 i = 0 := joinCounts (a := 6912) (b := 256) (p := 0) (q := 0) rfl rfl prefix6912 block6912
-  have block7168 : ∑ i ∈ Finset.range 256, weight 6 (7168+i) = 0 := by decide +kernel
+  have block7168 := blk 6 7168 256 0
   have prefix7424 : ∑ i ∈ Finset.range 7424, weight 6 i = 0 := joinCounts (a := 7168) (b := 256) (p := 0) (q := 0) rfl rfl prefix7168 block7168
-  have block7424 : ∑ i ∈ Finset.range 256, weight 6 (7424+i) = 0 := by decide +kernel
+  have block7424 := blk 6 7424 256 0
   have prefix7680 : ∑ i ∈ Finset.range 7680, weight 6 i = 0 := joinCounts (a := 7424) (b := 256) (p := 0) (q := 0) rfl rfl prefix7424 block7424
-  have block7680 : ∑ i ∈ Finset.range 256, weight 6 (7680+i) = 0 := by decide +kernel
+  have block7680 := blk 6 7680 256 0
   have prefix7936 : ∑ i ∈ Finset.range 7936, weight 6 i = 0 := joinCounts (a := 7680) (b := 256) (p := 0) (q := 0) rfl rfl prefix7680 block7680
-  have block7936 : ∑ i ∈ Finset.range 256, weight 6 (7936+i) = 0 := by decide +kernel
+  have block7936 := blk 6 7936 256 0
   have prefix8192 : ∑ i ∈ Finset.range 8192, weight 6 i = 0 := joinCounts (a := 7936) (b := 256) (p := 0) (q := 0) rfl rfl prefix7936 block7936
-  have block8192 : ∑ i ∈ Finset.range 256, weight 6 (8192+i) = 0 := by decide +kernel
+  have block8192 := blk 6 8192 256 0
   have prefix8448 : ∑ i ∈ Finset.range 8448, weight 6 i = 0 := joinCounts (a := 8192) (b := 256) (p := 0) (q := 0) rfl rfl prefix8192 block8192
-  have block8448 : ∑ i ∈ Finset.range 256, weight 6 (8448+i) = 0 := by decide +kernel
+  have block8448 := blk 6 8448 256 0
   have prefix8704 : ∑ i ∈ Finset.range 8704, weight 6 i = 0 := joinCounts (a := 8448) (b := 256) (p := 0) (q := 0) rfl rfl prefix8448 block8448
-  have block8704 : ∑ i ∈ Finset.range 256, weight 6 (8704+i) = 0 := by decide +kernel
+  have block8704 := blk 6 8704 256 0
   have prefix8960 : ∑ i ∈ Finset.range 8960, weight 6 i = 0 := joinCounts (a := 8704) (b := 256) (p := 0) (q := 0) rfl rfl prefix8704 block8704
-  have block8960 : ∑ i ∈ Finset.range 256, weight 6 (8960+i) = 0 := by decide +kernel
+  have block8960 := blk 6 8960 256 0
   have prefix9216 : ∑ i ∈ Finset.range 9216, weight 6 i = 0 := joinCounts (a := 8960) (b := 256) (p := 0) (q := 0) rfl rfl prefix8960 block8960
-  have block9216 : ∑ i ∈ Finset.range 256, weight 6 (9216+i) = 0 := by decide +kernel
+  have block9216 := blk 6 9216 256 0
   have prefix9472 : ∑ i ∈ Finset.range 9472, weight 6 i = 0 := joinCounts (a := 9216) (b := 256) (p := 0) (q := 0) rfl rfl prefix9216 block9216
-  have block9472 : ∑ i ∈ Finset.range 256, weight 6 (9472+i) = 0 := by decide +kernel
+  have block9472 := blk 6 9472 256 0
   have prefix9728 : ∑ i ∈ Finset.range 9728, weight 6 i = 0 := joinCounts (a := 9472) (b := 256) (p := 0) (q := 0) rfl rfl prefix9472 block9472
-  have block9728 : ∑ i ∈ Finset.range 256, weight 6 (9728+i) = 0 := by decide +kernel
+  have block9728 := blk 6 9728 256 0
   have prefix9984 : ∑ i ∈ Finset.range 9984, weight 6 i = 0 := joinCounts (a := 9728) (b := 256) (p := 0) (q := 0) rfl rfl prefix9728 block9728
-  have block9984 : ∑ i ∈ Finset.range 256, weight 6 (9984+i) = 0 := by decide +kernel
+  have block9984 := blk 6 9984 256 0
   have prefix10240 : ∑ i ∈ Finset.range 10240, weight 6 i = 0 := joinCounts (a := 9984) (b := 256) (p := 0) (q := 0) rfl rfl prefix9984 block9984
-  have block10240 : ∑ i ∈ Finset.range 256, weight 6 (10240+i) = 0 := by decide +kernel
+  have block10240 := blk 6 10240 256 0
   have prefix10496 : ∑ i ∈ Finset.range 10496, weight 6 i = 0 := joinCounts (a := 10240) (b := 256) (p := 0) (q := 0) rfl rfl prefix10240 block10240
-  have block10496 : ∑ i ∈ Finset.range 256, weight 6 (10496+i) = 0 := by decide +kernel
+  have block10496 := blk 6 10496 256 0
   have prefix10752 : ∑ i ∈ Finset.range 10752, weight 6 i = 0 := joinCounts (a := 10496) (b := 256) (p := 0) (q := 0) rfl rfl prefix10496 block10496
-  have block10752 : ∑ i ∈ Finset.range 256, weight 6 (10752+i) = 0 := by decide +kernel
+  have block10752 := blk 6 10752 256 0
   have prefix11008 : ∑ i ∈ Finset.range 11008, weight 6 i = 0 := joinCounts (a := 10752) (b := 256) (p := 0) (q := 0) rfl rfl prefix10752 block10752
-  have block11008 : ∑ i ∈ Finset.range 256, weight 6 (11008+i) = 0 := by decide +kernel
+  have block11008 := blk 6 11008 256 0
   have prefix11264 : ∑ i ∈ Finset.range 11264, weight 6 i = 0 := joinCounts (a := 11008) (b := 256) (p := 0) (q := 0) rfl rfl prefix11008 block11008
-  have block11264 : ∑ i ∈ Finset.range 256, weight 6 (11264+i) = 0 := by decide +kernel
+  have block11264 := blk 6 11264 256 0
   have prefix11520 : ∑ i ∈ Finset.range 11520, weight 6 i = 0 := joinCounts (a := 11264) (b := 256) (p := 0) (q := 0) rfl rfl prefix11264 block11264
-  have block11520 : ∑ i ∈ Finset.range 256, weight 6 (11520+i) = 0 := by decide +kernel
+  have block11520 := blk 6 11520 256 0
   have prefix11776 : ∑ i ∈ Finset.range 11776, weight 6 i = 0 := joinCounts (a := 11520) (b := 256) (p := 0) (q := 0) rfl rfl prefix11520 block11520
-  have block11776 : ∑ i ∈ Finset.range 256, weight 6 (11776+i) = 0 := by decide +kernel
+  have block11776 := blk 6 11776 256 0
   have prefix12032 : ∑ i ∈ Finset.range 12032, weight 6 i = 0 := joinCounts (a := 11776) (b := 256) (p := 0) (q := 0) rfl rfl prefix11776 block11776
-  have block12032 : ∑ i ∈ Finset.range 256, weight 6 (12032+i) = 0 := by decide +kernel
+  have block12032 := blk 6 12032 256 0
   have prefix12288 : ∑ i ∈ Finset.range 12288, weight 6 i = 0 := joinCounts (a := 12032) (b := 256) (p := 0) (q := 0) rfl rfl prefix12032 block12032
-  have block12288 : ∑ i ∈ Finset.range 256, weight 6 (12288+i) = 0 := by decide +kernel
+  have block12288 := blk 6 12288 256 0
   have prefix12544 : ∑ i ∈ Finset.range 12544, weight 6 i = 0 := joinCounts (a := 12288) (b := 256) (p := 0) (q := 0) rfl rfl prefix12288 block12288
-  have block12544 : ∑ i ∈ Finset.range 256, weight 6 (12544+i) = 0 := by decide +kernel
+  have block12544 := blk 6 12544 256 0
   have prefix12800 : ∑ i ∈ Finset.range 12800, weight 6 i = 0 := joinCounts (a := 12544) (b := 256) (p := 0) (q := 0) rfl rfl prefix12544 block12544
-  have block12800 : ∑ i ∈ Finset.range 256, weight 6 (12800+i) = 0 := by decide +kernel
+  have block12800 := blk 6 12800 256 0
   have prefix13056 : ∑ i ∈ Finset.range 13056, weight 6 i = 0 := joinCounts (a := 12800) (b := 256) (p := 0) (q := 0) rfl rfl prefix12800 block12800
-  have block13056 : ∑ i ∈ Finset.range 256, weight 6 (13056+i) = 0 := by decide +kernel
+  have block13056 := blk 6 13056 256 0
   have prefix13312 : ∑ i ∈ Finset.range 13312, weight 6 i = 0 := joinCounts (a := 13056) (b := 256) (p := 0) (q := 0) rfl rfl prefix13056 block13056
-  have block13312 : ∑ i ∈ Finset.range 256, weight 6 (13312+i) = 0 := by decide +kernel
+  have block13312 := blk 6 13312 256 0
   have prefix13568 : ∑ i ∈ Finset.range 13568, weight 6 i = 0 := joinCounts (a := 13312) (b := 256) (p := 0) (q := 0) rfl rfl prefix13312 block13312
-  have block13568 : ∑ i ∈ Finset.range 256, weight 6 (13568+i) = 0 := by decide +kernel
+  have block13568 := blk 6 13568 256 0
   have prefix13824 : ∑ i ∈ Finset.range 13824, weight 6 i = 0 := joinCounts (a := 13568) (b := 256) (p := 0) (q := 0) rfl rfl prefix13568 block13568
-  have block13824 : ∑ i ∈ Finset.range 256, weight 6 (13824+i) = 0 := by decide +kernel
+  have block13824 := blk 6 13824 256 0
   have prefix14080 : ∑ i ∈ Finset.range 14080, weight 6 i = 0 := joinCounts (a := 13824) (b := 256) (p := 0) (q := 0) rfl rfl prefix13824 block13824
-  have block14080 : ∑ i ∈ Finset.range 256, weight 6 (14080+i) = 0 := by decide +kernel
+  have block14080 := blk 6 14080 256 0
   have prefix14336 : ∑ i ∈ Finset.range 14336, weight 6 i = 0 := joinCounts (a := 14080) (b := 256) (p := 0) (q := 0) rfl rfl prefix14080 block14080
-  have block14336 : ∑ i ∈ Finset.range 256, weight 6 (14336+i) = 0 := by decide +kernel
+  have block14336 := blk 6 14336 256 0
   have prefix14592 : ∑ i ∈ Finset.range 14592, weight 6 i = 0 := joinCounts (a := 14336) (b := 256) (p := 0) (q := 0) rfl rfl prefix14336 block14336
-  have block14592 : ∑ i ∈ Finset.range 256, weight 6 (14592+i) = 0 := by decide +kernel
+  have block14592 := blk 6 14592 256 0
   have prefix14848 : ∑ i ∈ Finset.range 14848, weight 6 i = 0 := joinCounts (a := 14592) (b := 256) (p := 0) (q := 0) rfl rfl prefix14592 block14592
-  have block14848 : ∑ i ∈ Finset.range 256, weight 6 (14848+i) = 0 := by decide +kernel
+  have block14848 := blk 6 14848 256 0
   have prefix15104 : ∑ i ∈ Finset.range 15104, weight 6 i = 0 := joinCounts (a := 14848) (b := 256) (p := 0) (q := 0) rfl rfl prefix14848 block14848
-  have block15104 : ∑ i ∈ Finset.range 256, weight 6 (15104+i) = 0 := by decide +kernel
+  have block15104 := blk 6 15104 256 0
   have prefix15360 : ∑ i ∈ Finset.range 15360, weight 6 i = 0 := joinCounts (a := 15104) (b := 256) (p := 0) (q := 0) rfl rfl prefix15104 block15104
-  have block15360 : ∑ i ∈ Finset.range 256, weight 6 (15360+i) = 0 := by decide +kernel
+  have block15360 := blk 6 15360 256 0
   have prefix15616 : ∑ i ∈ Finset.range 15616, weight 6 i = 0 := joinCounts (a := 15360) (b := 256) (p := 0) (q := 0) rfl rfl prefix15360 block15360
-  have block15616 : ∑ i ∈ Finset.range 256, weight 6 (15616+i) = 0 := by decide +kernel
+  have block15616 := blk 6 15616 256 0
   have prefix15872 : ∑ i ∈ Finset.range 15872, weight 6 i = 0 := joinCounts (a := 15616) (b := 256) (p := 0) (q := 0) rfl rfl prefix15616 block15616
-  have block15872 : ∑ i ∈ Finset.range 256, weight 6 (15872+i) = 0 := by decide +kernel
+  have block15872 := blk 6 15872 256 0
   have prefix16128 : ∑ i ∈ Finset.range 16128, weight 6 i = 0 := joinCounts (a := 15872) (b := 256) (p := 0) (q := 0) rfl rfl prefix15872 block15872
-  have block16128 : ∑ i ∈ Finset.range 256, weight 6 (16128+i) = 0 := by decide +kernel
+  have block16128 := blk 6 16128 256 0
   have prefix16384 : ∑ i ∈ Finset.range 16384, weight 6 i = 0 := joinCounts (a := 16128) (b := 256) (p := 0) (q := 0) rfl rfl prefix16128 block16128
-  have block16384 : ∑ i ∈ Finset.range 256, weight 6 (16384+i) = 0 := by decide +kernel
+  have block16384 := blk 6 16384 256 0
   have prefix16640 : ∑ i ∈ Finset.range 16640, weight 6 i = 0 := joinCounts (a := 16384) (b := 256) (p := 0) (q := 0) rfl rfl prefix16384 block16384
-  have block16640 : ∑ i ∈ Finset.range 256, weight 6 (16640+i) = 0 := by decide +kernel
+  have block16640 := blk 6 16640 256 0
   have prefix16896 : ∑ i ∈ Finset.range 16896, weight 6 i = 0 := joinCounts (a := 16640) (b := 256) (p := 0) (q := 0) rfl rfl prefix16640 block16640
-  have block16896 : ∑ i ∈ Finset.range 256, weight 6 (16896+i) = 0 := by decide +kernel
+  have block16896 := blk 6 16896 256 0
   have prefix17152 : ∑ i ∈ Finset.range 17152, weight 6 i = 0 := joinCounts (a := 16896) (b := 256) (p := 0) (q := 0) rfl rfl prefix16896 block16896
-  have block17152 : ∑ i ∈ Finset.range 256, weight 6 (17152+i) = 0 := by decide +kernel
+  have block17152 := blk 6 17152 256 0
   have prefix17408 : ∑ i ∈ Finset.range 17408, weight 6 i = 0 := joinCounts (a := 17152) (b := 256) (p := 0) (q := 0) rfl rfl prefix17152 block17152
-  have block17408 : ∑ i ∈ Finset.range 256, weight 6 (17408+i) = 0 := by decide +kernel
+  have block17408 := blk 6 17408 256 0
   have prefix17664 : ∑ i ∈ Finset.range 17664, weight 6 i = 0 := joinCounts (a := 17408) (b := 256) (p := 0) (q := 0) rfl rfl prefix17408 block17408
-  have block17664 : ∑ i ∈ Finset.range 256, weight 6 (17664+i) = 0 := by decide +kernel
+  have block17664 := blk 6 17664 256 0
   have prefix17920 : ∑ i ∈ Finset.range 17920, weight 6 i = 0 := joinCounts (a := 17664) (b := 256) (p := 0) (q := 0) rfl rfl prefix17664 block17664
-  have block17920 : ∑ i ∈ Finset.range 256, weight 6 (17920+i) = 0 := by decide +kernel
+  have block17920 := blk 6 17920 256 0
   have prefix18176 : ∑ i ∈ Finset.range 18176, weight 6 i = 0 := joinCounts (a := 17920) (b := 256) (p := 0) (q := 0) rfl rfl prefix17920 block17920
-  have block18176 : ∑ i ∈ Finset.range 256, weight 6 (18176+i) = 0 := by decide +kernel
+  have block18176 := blk 6 18176 256 0
   have prefix18432 : ∑ i ∈ Finset.range 18432, weight 6 i = 0 := joinCounts (a := 18176) (b := 256) (p := 0) (q := 0) rfl rfl prefix18176 block18176
-  have block18432 : ∑ i ∈ Finset.range 256, weight 6 (18432+i) = 0 := by decide +kernel
+  have block18432 := blk 6 18432 256 0
   have prefix18688 : ∑ i ∈ Finset.range 18688, weight 6 i = 0 := joinCounts (a := 18432) (b := 256) (p := 0) (q := 0) rfl rfl prefix18432 block18432
-  have block18688 : ∑ i ∈ Finset.range 256, weight 6 (18688+i) = 0 := by decide +kernel
+  have block18688 := blk 6 18688 256 0
   have prefix18944 : ∑ i ∈ Finset.range 18944, weight 6 i = 0 := joinCounts (a := 18688) (b := 256) (p := 0) (q := 0) rfl rfl prefix18688 block18688
-  have block18944 : ∑ i ∈ Finset.range 256, weight 6 (18944+i) = 0 := by decide +kernel
+  have block18944 := blk 6 18944 256 0
   have prefix19200 : ∑ i ∈ Finset.range 19200, weight 6 i = 0 := joinCounts (a := 18944) (b := 256) (p := 0) (q := 0) rfl rfl prefix18944 block18944
-  have block19200 : ∑ i ∈ Finset.range 256, weight 6 (19200+i) = 0 := by decide +kernel
+  have block19200 := blk 6 19200 256 0
   have prefix19456 : ∑ i ∈ Finset.range 19456, weight 6 i = 0 := joinCounts (a := 19200) (b := 256) (p := 0) (q := 0) rfl rfl prefix19200 block19200
-  have block19456 : ∑ i ∈ Finset.range 256, weight 6 (19456+i) = 0 := by decide +kernel
+  have block19456 := blk 6 19456 256 0
   have prefix19712 : ∑ i ∈ Finset.range 19712, weight 6 i = 0 := joinCounts (a := 19456) (b := 256) (p := 0) (q := 0) rfl rfl prefix19456 block19456
-  have block19712 : ∑ i ∈ Finset.range 256, weight 6 (19712+i) = 0 := by decide +kernel
+  have block19712 := blk 6 19712 256 0
   have prefix19968 : ∑ i ∈ Finset.range 19968, weight 6 i = 0 := joinCounts (a := 19712) (b := 256) (p := 0) (q := 0) rfl rfl prefix19712 block19712
-  have block19968 : ∑ i ∈ Finset.range 256, weight 6 (19968+i) = 0 := by decide +kernel
+  have block19968 := blk 6 19968 256 0
   have prefix20224 : ∑ i ∈ Finset.range 20224, weight 6 i = 0 := joinCounts (a := 19968) (b := 256) (p := 0) (q := 0) rfl rfl prefix19968 block19968
-  have block20224 : ∑ i ∈ Finset.range 256, weight 6 (20224+i) = 0 := by decide +kernel
+  have block20224 := blk 6 20224 256 0
   have prefix20480 : ∑ i ∈ Finset.range 20480, weight 6 i = 0 := joinCounts (a := 20224) (b := 256) (p := 0) (q := 0) rfl rfl prefix20224 block20224
-  have block20480 : ∑ i ∈ Finset.range 256, weight 6 (20480+i) = 0 := by decide +kernel
+  have block20480 := blk 6 20480 256 0
   have prefix20736 : ∑ i ∈ Finset.range 20736, weight 6 i = 0 := joinCounts (a := 20480) (b := 256) (p := 0) (q := 0) rfl rfl prefix20480 block20480
-  have block20736 : ∑ i ∈ Finset.range 256, weight 6 (20736+i) = 0 := by decide +kernel
+  have block20736 := blk 6 20736 256 0
   have prefix20992 : ∑ i ∈ Finset.range 20992, weight 6 i = 0 := joinCounts (a := 20736) (b := 256) (p := 0) (q := 0) rfl rfl prefix20736 block20736
-  have block20992 : ∑ i ∈ Finset.range 256, weight 6 (20992+i) = 0 := by decide +kernel
+  have block20992 := blk 6 20992 256 0
   have prefix21248 : ∑ i ∈ Finset.range 21248, weight 6 i = 0 := joinCounts (a := 20992) (b := 256) (p := 0) (q := 0) rfl rfl prefix20992 block20992
-  have block21248 : ∑ i ∈ Finset.range 256, weight 6 (21248+i) = 0 := by decide +kernel
+  have block21248 := blk 6 21248 256 0
   have prefix21504 : ∑ i ∈ Finset.range 21504, weight 6 i = 0 := joinCounts (a := 21248) (b := 256) (p := 0) (q := 0) rfl rfl prefix21248 block21248
-  have block21504 : ∑ i ∈ Finset.range 256, weight 6 (21504+i) = 0 := by decide +kernel
+  have block21504 := blk 6 21504 256 0
   have prefix21760 : ∑ i ∈ Finset.range 21760, weight 6 i = 0 := joinCounts (a := 21504) (b := 256) (p := 0) (q := 0) rfl rfl prefix21504 block21504
-  have block21760 : ∑ i ∈ Finset.range 256, weight 6 (21760+i) = 0 := by decide +kernel
+  have block21760 := blk 6 21760 256 0
   have prefix22016 : ∑ i ∈ Finset.range 22016, weight 6 i = 0 := joinCounts (a := 21760) (b := 256) (p := 0) (q := 0) rfl rfl prefix21760 block21760
-  have block22016 : ∑ i ∈ Finset.range 256, weight 6 (22016+i) = 0 := by decide +kernel
+  have block22016 := blk 6 22016 256 0
   have prefix22272 : ∑ i ∈ Finset.range 22272, weight 6 i = 0 := joinCounts (a := 22016) (b := 256) (p := 0) (q := 0) rfl rfl prefix22016 block22016
-  have block22272 : ∑ i ∈ Finset.range 256, weight 6 (22272+i) = 0 := by decide +kernel
+  have block22272 := blk 6 22272 256 0
   have prefix22528 : ∑ i ∈ Finset.range 22528, weight 6 i = 0 := joinCounts (a := 22272) (b := 256) (p := 0) (q := 0) rfl rfl prefix22272 block22272
-  have block22528 : ∑ i ∈ Finset.range 256, weight 6 (22528+i) = 0 := by decide +kernel
+  have block22528 := blk 6 22528 256 0
   have prefix22784 : ∑ i ∈ Finset.range 22784, weight 6 i = 0 := joinCounts (a := 22528) (b := 256) (p := 0) (q := 0) rfl rfl prefix22528 block22528
-  have block22784 : ∑ i ∈ Finset.range 256, weight 6 (22784+i) = 0 := by decide +kernel
+  have block22784 := blk 6 22784 256 0
   have prefix23040 : ∑ i ∈ Finset.range 23040, weight 6 i = 0 := joinCounts (a := 22784) (b := 256) (p := 0) (q := 0) rfl rfl prefix22784 block22784
-  have block23040 : ∑ i ∈ Finset.range 256, weight 6 (23040+i) = 0 := by decide +kernel
+  have block23040 := blk 6 23040 256 0
   have prefix23296 : ∑ i ∈ Finset.range 23296, weight 6 i = 0 := joinCounts (a := 23040) (b := 256) (p := 0) (q := 0) rfl rfl prefix23040 block23040
-  have block23296 : ∑ i ∈ Finset.range 256, weight 6 (23296+i) = 0 := by decide +kernel
+  have block23296 := blk 6 23296 256 0
   have prefix23552 : ∑ i ∈ Finset.range 23552, weight 6 i = 0 := joinCounts (a := 23296) (b := 256) (p := 0) (q := 0) rfl rfl prefix23296 block23296
-  have block23552 : ∑ i ∈ Finset.range 256, weight 6 (23552+i) = 0 := by decide +kernel
+  have block23552 := blk 6 23552 256 0
   have prefix23808 : ∑ i ∈ Finset.range 23808, weight 6 i = 0 := joinCounts (a := 23552) (b := 256) (p := 0) (q := 0) rfl rfl prefix23552 block23552
-  have block23808 : ∑ i ∈ Finset.range 256, weight 6 (23808+i) = 0 := by decide +kernel
+  have block23808 := blk 6 23808 256 0
   have prefix24064 : ∑ i ∈ Finset.range 24064, weight 6 i = 0 := joinCounts (a := 23808) (b := 256) (p := 0) (q := 0) rfl rfl prefix23808 block23808
-  have block24064 : ∑ i ∈ Finset.range 256, weight 6 (24064+i) = 0 := by decide +kernel
+  have block24064 := blk 6 24064 256 0
   have prefix24320 : ∑ i ∈ Finset.range 24320, weight 6 i = 0 := joinCounts (a := 24064) (b := 256) (p := 0) (q := 0) rfl rfl prefix24064 block24064
-  have block24320 : ∑ i ∈ Finset.range 256, weight 6 (24320+i) = 0 := by decide +kernel
+  have block24320 := blk 6 24320 256 0
   have prefix24576 : ∑ i ∈ Finset.range 24576, weight 6 i = 0 := joinCounts (a := 24320) (b := 256) (p := 0) (q := 0) rfl rfl prefix24320 block24320
-  have block24576 : ∑ i ∈ Finset.range 256, weight 6 (24576+i) = 0 := by decide +kernel
+  have block24576 := blk 6 24576 256 0
   have prefix24832 : ∑ i ∈ Finset.range 24832, weight 6 i = 0 := joinCounts (a := 24576) (b := 256) (p := 0) (q := 0) rfl rfl prefix24576 block24576
-  have block24832 : ∑ i ∈ Finset.range 256, weight 6 (24832+i) = 0 := by decide +kernel
+  have block24832 := blk 6 24832 256 0
   have prefix25088 : ∑ i ∈ Finset.range 25088, weight 6 i = 0 := joinCounts (a := 24832) (b := 256) (p := 0) (q := 0) rfl rfl prefix24832 block24832
-  have block25088 : ∑ i ∈ Finset.range 256, weight 6 (25088+i) = 0 := by decide +kernel
+  have block25088 := blk 6 25088 256 0
   have prefix25344 : ∑ i ∈ Finset.range 25344, weight 6 i = 0 := joinCounts (a := 25088) (b := 256) (p := 0) (q := 0) rfl rfl prefix25088 block25088
-  have block25344 : ∑ i ∈ Finset.range 256, weight 6 (25344+i) = 0 := by decide +kernel
+  have block25344 := blk 6 25344 256 0
   have prefix25600 : ∑ i ∈ Finset.range 25600, weight 6 i = 0 := joinCounts (a := 25344) (b := 256) (p := 0) (q := 0) rfl rfl prefix25344 block25344
-  have block25600 : ∑ i ∈ Finset.range 256, weight 6 (25600+i) = 0 := by decide +kernel
+  have block25600 := blk 6 25600 256 0
   have prefix25856 : ∑ i ∈ Finset.range 25856, weight 6 i = 0 := joinCounts (a := 25600) (b := 256) (p := 0) (q := 0) rfl rfl prefix25600 block25600
-  have block25856 : ∑ i ∈ Finset.range 256, weight 6 (25856+i) = 0 := by decide +kernel
+  have block25856 := blk 6 25856 256 0
   have prefix26112 : ∑ i ∈ Finset.range 26112, weight 6 i = 0 := joinCounts (a := 25856) (b := 256) (p := 0) (q := 0) rfl rfl prefix25856 block25856
-  have block26112 : ∑ i ∈ Finset.range 256, weight 6 (26112+i) = 0 := by decide +kernel
+  have block26112 := blk 6 26112 256 0
   have prefix26368 : ∑ i ∈ Finset.range 26368, weight 6 i = 0 := joinCounts (a := 26112) (b := 256) (p := 0) (q := 0) rfl rfl prefix26112 block26112
-  have block26368 : ∑ i ∈ Finset.range 256, weight 6 (26368+i) = 0 := by decide +kernel
+  have block26368 := blk 6 26368 256 0
   have prefix26624 : ∑ i ∈ Finset.range 26624, weight 6 i = 0 := joinCounts (a := 26368) (b := 256) (p := 0) (q := 0) rfl rfl prefix26368 block26368
-  have block26624 : ∑ i ∈ Finset.range 256, weight 6 (26624+i) = 0 := by decide +kernel
+  have block26624 := blk 6 26624 256 0
   have prefix26880 : ∑ i ∈ Finset.range 26880, weight 6 i = 0 := joinCounts (a := 26624) (b := 256) (p := 0) (q := 0) rfl rfl prefix26624 block26624
-  have block26880 : ∑ i ∈ Finset.range 256, weight 6 (26880+i) = 0 := by decide +kernel
+  have block26880 := blk 6 26880 256 0
   have prefix27136 : ∑ i ∈ Finset.range 27136, weight 6 i = 0 := joinCounts (a := 26880) (b := 256) (p := 0) (q := 0) rfl rfl prefix26880 block26880
-  have block27136 : ∑ i ∈ Finset.range 256, weight 6 (27136+i) = 0 := by decide +kernel
+  have block27136 := blk 6 27136 256 0
   have prefix27392 : ∑ i ∈ Finset.range 27392, weight 6 i = 0 := joinCounts (a := 27136) (b := 256) (p := 0) (q := 0) rfl rfl prefix27136 block27136
-  have block27392 : ∑ i ∈ Finset.range 256, weight 6 (27392+i) = 0 := by decide +kernel
+  have block27392 := blk 6 27392 256 0
   have prefix27648 : ∑ i ∈ Finset.range 27648, weight 6 i = 0 := joinCounts (a := 27392) (b := 256) (p := 0) (q := 0) rfl rfl prefix27392 block27392
-  have block27648 : ∑ i ∈ Finset.range 256, weight 6 (27648+i) = 0 := by decide +kernel
+  have block27648 := blk 6 27648 256 0
   have prefix27904 : ∑ i ∈ Finset.range 27904, weight 6 i = 0 := joinCounts (a := 27648) (b := 256) (p := 0) (q := 0) rfl rfl prefix27648 block27648
-  have block27904 : ∑ i ∈ Finset.range 256, weight 6 (27904+i) = 0 := by decide +kernel
+  have block27904 := blk 6 27904 256 0
   have prefix28160 : ∑ i ∈ Finset.range 28160, weight 6 i = 0 := joinCounts (a := 27904) (b := 256) (p := 0) (q := 0) rfl rfl prefix27904 block27904
-  have block28160 : ∑ i ∈ Finset.range 256, weight 6 (28160+i) = 0 := by decide +kernel
+  have block28160 := blk 6 28160 256 0
   have prefix28416 : ∑ i ∈ Finset.range 28416, weight 6 i = 0 := joinCounts (a := 28160) (b := 256) (p := 0) (q := 0) rfl rfl prefix28160 block28160
-  have block28416 : ∑ i ∈ Finset.range 256, weight 6 (28416+i) = 0 := by decide +kernel
+  have block28416 := blk 6 28416 256 0
   have prefix28672 : ∑ i ∈ Finset.range 28672, weight 6 i = 0 := joinCounts (a := 28416) (b := 256) (p := 0) (q := 0) rfl rfl prefix28416 block28416
-  have block28672 : ∑ i ∈ Finset.range 256, weight 6 (28672+i) = 0 := by decide +kernel
+  have block28672 := blk 6 28672 256 0
   have prefix28928 : ∑ i ∈ Finset.range 28928, weight 6 i = 0 := joinCounts (a := 28672) (b := 256) (p := 0) (q := 0) rfl rfl prefix28672 block28672
-  have block28928 : ∑ i ∈ Finset.range 256, weight 6 (28928+i) = 0 := by decide +kernel
+  have block28928 := blk 6 28928 256 0
   have prefix29184 : ∑ i ∈ Finset.range 29184, weight 6 i = 0 := joinCounts (a := 28928) (b := 256) (p := 0) (q := 0) rfl rfl prefix28928 block28928
-  have block29184 : ∑ i ∈ Finset.range 256, weight 6 (29184+i) = 0 := by decide +kernel
+  have block29184 := blk 6 29184 256 0
   have prefix29440 : ∑ i ∈ Finset.range 29440, weight 6 i = 0 := joinCounts (a := 29184) (b := 256) (p := 0) (q := 0) rfl rfl prefix29184 block29184
-  have block29440 : ∑ i ∈ Finset.range 256, weight 6 (29440+i) = 0 := by decide +kernel
+  have block29440 := blk 6 29440 256 0
   have prefix29696 : ∑ i ∈ Finset.range 29696, weight 6 i = 0 := joinCounts (a := 29440) (b := 256) (p := 0) (q := 0) rfl rfl prefix29440 block29440
-  have block29696 : ∑ i ∈ Finset.range 256, weight 6 (29696+i) = 0 := by decide +kernel
+  have block29696 := blk 6 29696 256 0
   have prefix29952 : ∑ i ∈ Finset.range 29952, weight 6 i = 0 := joinCounts (a := 29696) (b := 256) (p := 0) (q := 0) rfl rfl prefix29696 block29696
-  have block29952 : ∑ i ∈ Finset.range 256, weight 6 (29952+i) = 0 := by decide +kernel
+  have block29952 := blk 6 29952 256 0
   have prefix30208 : ∑ i ∈ Finset.range 30208, weight 6 i = 0 := joinCounts (a := 29952) (b := 256) (p := 0) (q := 0) rfl rfl prefix29952 block29952
-  have block30208 : ∑ i ∈ Finset.range 256, weight 6 (30208+i) = 0 := by decide +kernel
+  have block30208 := blk 6 30208 256 0
   have prefix30464 : ∑ i ∈ Finset.range 30464, weight 6 i = 0 := joinCounts (a := 30208) (b := 256) (p := 0) (q := 0) rfl rfl prefix30208 block30208
-  have block30464 : ∑ i ∈ Finset.range 256, weight 6 (30464+i) = 0 := by decide +kernel
+  have block30464 := blk 6 30464 256 0
   have prefix30720 : ∑ i ∈ Finset.range 30720, weight 6 i = 0 := joinCounts (a := 30464) (b := 256) (p := 0) (q := 0) rfl rfl prefix30464 block30464
-  have block30720 : ∑ i ∈ Finset.range 256, weight 6 (30720+i) = 0 := by decide +kernel
+  have block30720 := blk 6 30720 256 0
   have prefix30976 : ∑ i ∈ Finset.range 30976, weight 6 i = 0 := joinCounts (a := 30720) (b := 256) (p := 0) (q := 0) rfl rfl prefix30720 block30720
-  have block30976 : ∑ i ∈ Finset.range 256, weight 6 (30976+i) = 0 := by decide +kernel
+  have block30976 := blk 6 30976 256 0
   have prefix31232 : ∑ i ∈ Finset.range 31232, weight 6 i = 0 := joinCounts (a := 30976) (b := 256) (p := 0) (q := 0) rfl rfl prefix30976 block30976
-  have block31232 : ∑ i ∈ Finset.range 256, weight 6 (31232+i) = 0 := by decide +kernel
+  have block31232 := blk 6 31232 256 0
   have prefix31488 : ∑ i ∈ Finset.range 31488, weight 6 i = 0 := joinCounts (a := 31232) (b := 256) (p := 0) (q := 0) rfl rfl prefix31232 block31232
-  have block31488 : ∑ i ∈ Finset.range 256, weight 6 (31488+i) = 0 := by decide +kernel
+  have block31488 := blk 6 31488 256 0
   have prefix31744 : ∑ i ∈ Finset.range 31744, weight 6 i = 0 := joinCounts (a := 31488) (b := 256) (p := 0) (q := 0) rfl rfl prefix31488 block31488
-  have block31744 : ∑ i ∈ Finset.range 256, weight 6 (31744+i) = 0 := by decide +kernel
+  have block31744 := blk 6 31744 256 0
   have prefix32000 : ∑ i ∈ Finset.range 32000, weight 6 i = 0 := joinCounts (a := 31744) (b := 256) (p := 0) (q := 0) rfl rfl prefix31744 block31744
-  have block32000 : ∑ i ∈ Finset.range 256, weight 6 (32000+i) = 0 := by decide +kernel
+  have block32000 := blk 6 32000 256 0
   have prefix32256 : ∑ i ∈ Finset.range 32256, weight 6 i = 0 := joinCounts (a := 32000) (b := 256) (p := 0) (q := 0) rfl rfl prefix32000 block32000
-  have block32256 : ∑ i ∈ Finset.range 256, weight 6 (32256+i) = 0 := by decide +kernel
+  have block32256 := blk 6 32256 256 0
   have prefix32512 : ∑ i ∈ Finset.range 32512, weight 6 i = 0 := joinCounts (a := 32256) (b := 256) (p := 0) (q := 0) rfl rfl prefix32256 block32256
-  have block32512 : ∑ i ∈ Finset.range 256, weight 6 (32512+i) = 0 := by decide +kernel
+  have block32512 := blk 6 32512 256 0
   have prefix32768 : ∑ i ∈ Finset.range 32768, weight 6 i = 0 := joinCounts (a := 32512) (b := 256) (p := 0) (q := 0) rfl rfl prefix32512 block32512
-  have block32768 : ∑ i ∈ Finset.range 256, weight 6 (32768+i) = 0 := by decide +kernel
+  have block32768 := blk 6 32768 256 0
   have prefix33024 : ∑ i ∈ Finset.range 33024, weight 6 i = 0 := joinCounts (a := 32768) (b := 256) (p := 0) (q := 0) rfl rfl prefix32768 block32768
-  have block33024 : ∑ i ∈ Finset.range 256, weight 6 (33024+i) = 0 := by decide +kernel
+  have block33024 := blk 6 33024 256 0
   have prefix33280 : ∑ i ∈ Finset.range 33280, weight 6 i = 0 := joinCounts (a := 33024) (b := 256) (p := 0) (q := 0) rfl rfl prefix33024 block33024
-  have block33280 : ∑ i ∈ Finset.range 256, weight 6 (33280+i) = 0 := by decide +kernel
+  have block33280 := blk 6 33280 256 0
   have prefix33536 : ∑ i ∈ Finset.range 33536, weight 6 i = 0 := joinCounts (a := 33280) (b := 256) (p := 0) (q := 0) rfl rfl prefix33280 block33280
-  have block33536 : ∑ i ∈ Finset.range 256, weight 6 (33536+i) = 0 := by decide +kernel
+  have block33536 := blk 6 33536 256 0
   have prefix33792 : ∑ i ∈ Finset.range 33792, weight 6 i = 0 := joinCounts (a := 33536) (b := 256) (p := 0) (q := 0) rfl rfl prefix33536 block33536
-  have block33792 : ∑ i ∈ Finset.range 256, weight 6 (33792+i) = 0 := by decide +kernel
+  have block33792 := blk 6 33792 256 0
   have prefix34048 : ∑ i ∈ Finset.range 34048, weight 6 i = 0 := joinCounts (a := 33792) (b := 256) (p := 0) (q := 0) rfl rfl prefix33792 block33792
-  have block34048 : ∑ i ∈ Finset.range 256, weight 6 (34048+i) = 0 := by decide +kernel
+  have block34048 := blk 6 34048 256 0
   have prefix34304 : ∑ i ∈ Finset.range 34304, weight 6 i = 0 := joinCounts (a := 34048) (b := 256) (p := 0) (q := 0) rfl rfl prefix34048 block34048
-  have block34304 : ∑ i ∈ Finset.range 256, weight 6 (34304+i) = 0 := by decide +kernel
+  have block34304 := blk 6 34304 256 0
   have prefix34560 : ∑ i ∈ Finset.range 34560, weight 6 i = 0 := joinCounts (a := 34304) (b := 256) (p := 0) (q := 0) rfl rfl prefix34304 block34304
-  have block34560 : ∑ i ∈ Finset.range 256, weight 6 (34560+i) = 0 := by decide +kernel
+  have block34560 := blk 6 34560 256 0
   have prefix34816 : ∑ i ∈ Finset.range 34816, weight 6 i = 0 := joinCounts (a := 34560) (b := 256) (p := 0) (q := 0) rfl rfl prefix34560 block34560
-  have block34816 : ∑ i ∈ Finset.range 256, weight 6 (34816+i) = 0 := by decide +kernel
+  have block34816 := blk 6 34816 256 0
   have prefix35072 : ∑ i ∈ Finset.range 35072, weight 6 i = 0 := joinCounts (a := 34816) (b := 256) (p := 0) (q := 0) rfl rfl prefix34816 block34816
-  have block35072 : ∑ i ∈ Finset.range 256, weight 6 (35072+i) = 0 := by decide +kernel
+  have block35072 := blk 6 35072 256 0
   have prefix35328 : ∑ i ∈ Finset.range 35328, weight 6 i = 0 := joinCounts (a := 35072) (b := 256) (p := 0) (q := 0) rfl rfl prefix35072 block35072
-  have block35328 : ∑ i ∈ Finset.range 256, weight 6 (35328+i) = 0 := by decide +kernel
+  have block35328 := blk 6 35328 256 0
   have prefix35584 : ∑ i ∈ Finset.range 35584, weight 6 i = 0 := joinCounts (a := 35328) (b := 256) (p := 0) (q := 0) rfl rfl prefix35328 block35328
-  have block35584 : ∑ i ∈ Finset.range 256, weight 6 (35584+i) = 0 := by decide +kernel
+  have block35584 := blk 6 35584 256 0
   have prefix35840 : ∑ i ∈ Finset.range 35840, weight 6 i = 0 := joinCounts (a := 35584) (b := 256) (p := 0) (q := 0) rfl rfl prefix35584 block35584
-  have block35840 : ∑ i ∈ Finset.range 256, weight 6 (35840+i) = 0 := by decide +kernel
+  have block35840 := blk 6 35840 256 0
   have prefix36096 : ∑ i ∈ Finset.range 36096, weight 6 i = 0 := joinCounts (a := 35840) (b := 256) (p := 0) (q := 0) rfl rfl prefix35840 block35840
-  have block36096 : ∑ i ∈ Finset.range 256, weight 6 (36096+i) = 0 := by decide +kernel
+  have block36096 := blk 6 36096 256 0
   have prefix36352 : ∑ i ∈ Finset.range 36352, weight 6 i = 0 := joinCounts (a := 36096) (b := 256) (p := 0) (q := 0) rfl rfl prefix36096 block36096
-  have block36352 : ∑ i ∈ Finset.range 256, weight 6 (36352+i) = 0 := by decide +kernel
+  have block36352 := blk 6 36352 256 0
   have prefix36608 : ∑ i ∈ Finset.range 36608, weight 6 i = 0 := joinCounts (a := 36352) (b := 256) (p := 0) (q := 0) rfl rfl prefix36352 block36352
-  have block36608 : ∑ i ∈ Finset.range 256, weight 6 (36608+i) = 0 := by decide +kernel
+  have block36608 := blk 6 36608 256 0
   have prefix36864 : ∑ i ∈ Finset.range 36864, weight 6 i = 0 := joinCounts (a := 36608) (b := 256) (p := 0) (q := 0) rfl rfl prefix36608 block36608
-  have block36864 : ∑ i ∈ Finset.range 256, weight 6 (36864+i) = 0 := by decide +kernel
+  have block36864 := blk 6 36864 256 0
   have prefix37120 : ∑ i ∈ Finset.range 37120, weight 6 i = 0 := joinCounts (a := 36864) (b := 256) (p := 0) (q := 0) rfl rfl prefix36864 block36864
-  have block37120 : ∑ i ∈ Finset.range 256, weight 6 (37120+i) = 0 := by decide +kernel
+  have block37120 := blk 6 37120 256 0
   have prefix37376 : ∑ i ∈ Finset.range 37376, weight 6 i = 0 := joinCounts (a := 37120) (b := 256) (p := 0) (q := 0) rfl rfl prefix37120 block37120
-  have block37376 : ∑ i ∈ Finset.range 256, weight 6 (37376+i) = 0 := by decide +kernel
+  have block37376 := blk 6 37376 256 0
   have prefix37632 : ∑ i ∈ Finset.range 37632, weight 6 i = 0 := joinCounts (a := 37376) (b := 256) (p := 0) (q := 0) rfl rfl prefix37376 block37376
-  have block37632 : ∑ i ∈ Finset.range 256, weight 6 (37632+i) = 0 := by decide +kernel
+  have block37632 := blk 6 37632 256 0
   have prefix37888 : ∑ i ∈ Finset.range 37888, weight 6 i = 0 := joinCounts (a := 37632) (b := 256) (p := 0) (q := 0) rfl rfl prefix37632 block37632
-  have block37888 : ∑ i ∈ Finset.range 256, weight 6 (37888+i) = 0 := by decide +kernel
+  have block37888 := blk 6 37888 256 0
   have prefix38144 : ∑ i ∈ Finset.range 38144, weight 6 i = 0 := joinCounts (a := 37888) (b := 256) (p := 0) (q := 0) rfl rfl prefix37888 block37888
-  have block38144 : ∑ i ∈ Finset.range 256, weight 6 (38144+i) = 0 := by decide +kernel
+  have block38144 := blk 6 38144 256 0
   have prefix38400 : ∑ i ∈ Finset.range 38400, weight 6 i = 0 := joinCounts (a := 38144) (b := 256) (p := 0) (q := 0) rfl rfl prefix38144 block38144
-  have block38400 : ∑ i ∈ Finset.range 256, weight 6 (38400+i) = 0 := by decide +kernel
+  have block38400 := blk 6 38400 256 0
   have prefix38656 : ∑ i ∈ Finset.range 38656, weight 6 i = 0 := joinCounts (a := 38400) (b := 256) (p := 0) (q := 0) rfl rfl prefix38400 block38400
-  have block38656 : ∑ i ∈ Finset.range 256, weight 6 (38656+i) = 0 := by decide +kernel
+  have block38656 := blk 6 38656 256 0
   have prefix38912 : ∑ i ∈ Finset.range 38912, weight 6 i = 0 := joinCounts (a := 38656) (b := 256) (p := 0) (q := 0) rfl rfl prefix38656 block38656
-  have block38912 : ∑ i ∈ Finset.range 256, weight 6 (38912+i) = 0 := by decide +kernel
+  have block38912 := blk 6 38912 256 0
   have prefix39168 : ∑ i ∈ Finset.range 39168, weight 6 i = 0 := joinCounts (a := 38912) (b := 256) (p := 0) (q := 0) rfl rfl prefix38912 block38912
-  have block39168 : ∑ i ∈ Finset.range 256, weight 6 (39168+i) = 0 := by decide +kernel
+  have block39168 := blk 6 39168 256 0
   have prefix39424 : ∑ i ∈ Finset.range 39424, weight 6 i = 0 := joinCounts (a := 39168) (b := 256) (p := 0) (q := 0) rfl rfl prefix39168 block39168
-  have block39424 : ∑ i ∈ Finset.range 256, weight 6 (39424+i) = 0 := by decide +kernel
+  have block39424 := blk 6 39424 256 0
   have prefix39680 : ∑ i ∈ Finset.range 39680, weight 6 i = 0 := joinCounts (a := 39424) (b := 256) (p := 0) (q := 0) rfl rfl prefix39424 block39424
-  have block39680 : ∑ i ∈ Finset.range 256, weight 6 (39680+i) = 0 := by decide +kernel
+  have block39680 := blk 6 39680 256 0
   have prefix39936 : ∑ i ∈ Finset.range 39936, weight 6 i = 0 := joinCounts (a := 39680) (b := 256) (p := 0) (q := 0) rfl rfl prefix39680 block39680
-  have block39936 : ∑ i ∈ Finset.range 256, weight 6 (39936+i) = 0 := by decide +kernel
+  have block39936 := blk 6 39936 256 0
   have prefix40192 : ∑ i ∈ Finset.range 40192, weight 6 i = 0 := joinCounts (a := 39936) (b := 256) (p := 0) (q := 0) rfl rfl prefix39936 block39936
-  have block40192 : ∑ i ∈ Finset.range 256, weight 6 (40192+i) = 0 := by decide +kernel
+  have block40192 := blk 6 40192 256 0
   have prefix40448 : ∑ i ∈ Finset.range 40448, weight 6 i = 0 := joinCounts (a := 40192) (b := 256) (p := 0) (q := 0) rfl rfl prefix40192 block40192
-  have block40448 : ∑ i ∈ Finset.range 256, weight 6 (40448+i) = 0 := by decide +kernel
+  have block40448 := blk 6 40448 256 0
   have prefix40704 : ∑ i ∈ Finset.range 40704, weight 6 i = 0 := joinCounts (a := 40448) (b := 256) (p := 0) (q := 0) rfl rfl prefix40448 block40448
-  have block40704 : ∑ i ∈ Finset.range 256, weight 6 (40704+i) = 0 := by decide +kernel
+  have block40704 := blk 6 40704 256 0
   have prefix40960 : ∑ i ∈ Finset.range 40960, weight 6 i = 0 := joinCounts (a := 40704) (b := 256) (p := 0) (q := 0) rfl rfl prefix40704 block40704
-  have block40960 : ∑ i ∈ Finset.range 256, weight 6 (40960+i) = 0 := by decide +kernel
+  have block40960 := blk 6 40960 256 0
   have prefix41216 : ∑ i ∈ Finset.range 41216, weight 6 i = 0 := joinCounts (a := 40960) (b := 256) (p := 0) (q := 0) rfl rfl prefix40960 block40960
-  have block41216 : ∑ i ∈ Finset.range 256, weight 6 (41216+i) = 0 := by decide +kernel
+  have block41216 := blk 6 41216 256 0
   have prefix41472 : ∑ i ∈ Finset.range 41472, weight 6 i = 0 := joinCounts (a := 41216) (b := 256) (p := 0) (q := 0) rfl rfl prefix41216 block41216
-  have block41472 : ∑ i ∈ Finset.range 256, weight 6 (41472+i) = 0 := by decide +kernel
+  have block41472 := blk 6 41472 256 0
   have prefix41728 : ∑ i ∈ Finset.range 41728, weight 6 i = 0 := joinCounts (a := 41472) (b := 256) (p := 0) (q := 0) rfl rfl prefix41472 block41472
-  have block41728 : ∑ i ∈ Finset.range 256, weight 6 (41728+i) = 0 := by decide +kernel
+  have block41728 := blk 6 41728 256 0
   have prefix41984 : ∑ i ∈ Finset.range 41984, weight 6 i = 0 := joinCounts (a := 41728) (b := 256) (p := 0) (q := 0) rfl rfl prefix41728 block41728
-  have block41984 : ∑ i ∈ Finset.range 256, weight 6 (41984+i) = 0 := by decide +kernel
+  have block41984 := blk 6 41984 256 0
   have prefix42240 : ∑ i ∈ Finset.range 42240, weight 6 i = 0 := joinCounts (a := 41984) (b := 256) (p := 0) (q := 0) rfl rfl prefix41984 block41984
-  have block42240 : ∑ i ∈ Finset.range 256, weight 6 (42240+i) = 0 := by decide +kernel
+  have block42240 := blk 6 42240 256 0
   have prefix42496 : ∑ i ∈ Finset.range 42496, weight 6 i = 0 := joinCounts (a := 42240) (b := 256) (p := 0) (q := 0) rfl rfl prefix42240 block42240
-  have block42496 : ∑ i ∈ Finset.range 256, weight 6 (42496+i) = 0 := by decide +kernel
+  have block42496 := blk 6 42496 256 0
   have prefix42752 : ∑ i ∈ Finset.range 42752, weight 6 i = 0 := joinCounts (a := 42496) (b := 256) (p := 0) (q := 0) rfl rfl prefix42496 block42496
-  have block42752 : ∑ i ∈ Finset.range 256, weight 6 (42752+i) = 0 := by decide +kernel
+  have block42752 := blk 6 42752 256 0
   have prefix43008 : ∑ i ∈ Finset.range 43008, weight 6 i = 0 := joinCounts (a := 42752) (b := 256) (p := 0) (q := 0) rfl rfl prefix42752 block42752
-  have block43008 : ∑ i ∈ Finset.range 256, weight 6 (43008+i) = 0 := by decide +kernel
+  have block43008 := blk 6 43008 256 0
   have prefix43264 : ∑ i ∈ Finset.range 43264, weight 6 i = 0 := joinCounts (a := 43008) (b := 256) (p := 0) (q := 0) rfl rfl prefix43008 block43008
-  have block43264 : ∑ i ∈ Finset.range 256, weight 6 (43264+i) = 0 := by decide +kernel
+  have block43264 := blk 6 43264 256 0
   have prefix43520 : ∑ i ∈ Finset.range 43520, weight 6 i = 0 := joinCounts (a := 43264) (b := 256) (p := 0) (q := 0) rfl rfl prefix43264 block43264
-  have block43520 : ∑ i ∈ Finset.range 256, weight 6 (43520+i) = 0 := by decide +kernel
+  have block43520 := blk 6 43520 256 0
   have prefix43776 : ∑ i ∈ Finset.range 43776, weight 6 i = 0 := joinCounts (a := 43520) (b := 256) (p := 0) (q := 0) rfl rfl prefix43520 block43520
-  have block43776 : ∑ i ∈ Finset.range 256, weight 6 (43776+i) = 0 := by decide +kernel
+  have block43776 := blk 6 43776 256 0
   have prefix44032 : ∑ i ∈ Finset.range 44032, weight 6 i = 0 := joinCounts (a := 43776) (b := 256) (p := 0) (q := 0) rfl rfl prefix43776 block43776
-  have block44032 : ∑ i ∈ Finset.range 256, weight 6 (44032+i) = 0 := by decide +kernel
+  have block44032 := blk 6 44032 256 0
   have prefix44288 : ∑ i ∈ Finset.range 44288, weight 6 i = 0 := joinCounts (a := 44032) (b := 256) (p := 0) (q := 0) rfl rfl prefix44032 block44032
-  have block44288 : ∑ i ∈ Finset.range 256, weight 6 (44288+i) = 0 := by decide +kernel
+  have block44288 := blk 6 44288 256 0
   have prefix44544 : ∑ i ∈ Finset.range 44544, weight 6 i = 0 := joinCounts (a := 44288) (b := 256) (p := 0) (q := 0) rfl rfl prefix44288 block44288
-  have block44544 : ∑ i ∈ Finset.range 256, weight 6 (44544+i) = 0 := by decide +kernel
+  have block44544 := blk 6 44544 256 0
   have prefix44800 : ∑ i ∈ Finset.range 44800, weight 6 i = 0 := joinCounts (a := 44544) (b := 256) (p := 0) (q := 0) rfl rfl prefix44544 block44544
-  have block44800 : ∑ i ∈ Finset.range 256, weight 6 (44800+i) = 0 := by decide +kernel
+  have block44800 := blk 6 44800 256 0
   have prefix45056 : ∑ i ∈ Finset.range 45056, weight 6 i = 0 := joinCounts (a := 44800) (b := 256) (p := 0) (q := 0) rfl rfl prefix44800 block44800
-  have block45056 : ∑ i ∈ Finset.range 256, weight 6 (45056+i) = 0 := by decide +kernel
+  have block45056 := blk 6 45056 256 0
   have prefix45312 : ∑ i ∈ Finset.range 45312, weight 6 i = 0 := joinCounts (a := 45056) (b := 256) (p := 0) (q := 0) rfl rfl prefix45056 block45056
-  have block45312 : ∑ i ∈ Finset.range 256, weight 6 (45312+i) = 0 := by decide +kernel
+  have block45312 := blk 6 45312 256 0
   have prefix45568 : ∑ i ∈ Finset.range 45568, weight 6 i = 0 := joinCounts (a := 45312) (b := 256) (p := 0) (q := 0) rfl rfl prefix45312 block45312
-  have block45568 : ∑ i ∈ Finset.range 256, weight 6 (45568+i) = 0 := by decide +kernel
+  have block45568 := blk 6 45568 256 0
   have prefix45824 : ∑ i ∈ Finset.range 45824, weight 6 i = 0 := joinCounts (a := 45568) (b := 256) (p := 0) (q := 0) rfl rfl prefix45568 block45568
-  have block45824 : ∑ i ∈ Finset.range 256, weight 6 (45824+i) = 0 := by decide +kernel
+  have block45824 := blk 6 45824 256 0
   have prefix46080 : ∑ i ∈ Finset.range 46080, weight 6 i = 0 := joinCounts (a := 45824) (b := 256) (p := 0) (q := 0) rfl rfl prefix45824 block45824
-  have block46080 : ∑ i ∈ Finset.range 256, weight 6 (46080+i) = 0 := by decide +kernel
+  have block46080 := blk 6 46080 256 0
   have prefix46336 : ∑ i ∈ Finset.range 46336, weight 6 i = 0 := joinCounts (a := 46080) (b := 256) (p := 0) (q := 0) rfl rfl prefix46080 block46080
-  have block46336 : ∑ i ∈ Finset.range 256, weight 6 (46336+i) = 0 := by decide +kernel
+  have block46336 := blk 6 46336 256 0
   have prefix46592 : ∑ i ∈ Finset.range 46592, weight 6 i = 0 := joinCounts (a := 46336) (b := 256) (p := 0) (q := 0) rfl rfl prefix46336 block46336
-  have block46592 : ∑ i ∈ Finset.range 64, weight 6 (46592+i) = 0 := by decide +kernel
+  have block46592 := blk 6 46592 64 0
   have prefix46656 : ∑ i ∈ Finset.range 46656, weight 6 i = 0 := joinCounts (a := 46592) (b := 64) (p := 0) (q := 0) rfl rfl prefix46592 block46592
   exact prefix46656
 
