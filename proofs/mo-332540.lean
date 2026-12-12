@@ -1,11 +1,12 @@
 import OMAStatements.S_mo_332540
+open OMA.S_mo_332540
 -- Credit: @LordMike. Shortened from the proof by @Solfanbtc.
 open Finset Nat Real
 
 
 open Asymptotics Filter Finset
 
-namespace OMA.S_mo_332540.Disproof
+namespace Disproof
 
 private lemma count_prime_two : count Nat.Prime 2 = 0 := by
   rw [Nat.count_eq_zero ⟨2, prime_two⟩]
@@ -82,29 +83,29 @@ private lemma rpow_two_eq_sq {a : ℝ} :
   have h11 : (1 : ℝ) + 1 = ((2 : ℕ) : ℝ) := by norm_num
   rw [h11, rpow_natCast]
 
-end OMA.S_mo_332540.Disproof
+end Disproof
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_332540.main) := by
   classical
   intro hmain
   have h1 := hmain 1 zero_lt_one
-  have hev_left : (fun x => OMA.S_mo_332540.gapCount (· ≤ ·) (1 - 1) x) =ᶠ[atTop]
+  have hev_left : (fun x => gapCount (· ≤ ·) (1 - 1) x) =ᶠ[atTop]
       (fun _ : ℝ => (1 : ℝ)) := by
     filter_upwards [eventually_ge_atTop (3 : ℝ)] with x hx
-    exact OMA.S_mo_332540.Disproof.gapCount_zero_eq_one hx
-  have h1' : (fun x => OMA.S_mo_332540.gapCount (· ≥ ·) (1 + 1) x) ~[atTop]
+    exact Disproof.gapCount_zero_eq_one hx
+  have h1' : (fun x => gapCount (· ≥ ·) (1 + 1) x) ~[atTop]
       (fun _ : ℝ => (1 : ℝ)) :=
     (h1.congr_left hev_left).symm
-  have htend : Tendsto (fun x => OMA.S_mo_332540.gapCount (· ≥ ·) (1 + 1) x) atTop (nhds 1) :=
+  have htend : Tendsto (fun x => gapCount (· ≥ ·) (1 + 1) x) atTop (nhds 1) :=
     (Asymptotics.isEquivalent_const_iff_tendsto one_ne_zero).mp h1'
   rw [Metric.tendsto_atTop] at htend
   obtain ⟨X₀, hX₀⟩ := htend (1 / 2) (by norm_num)
-  have hcard_one : ∀ x : ℝ, X₀ ≤ x → (OMA.S_mo_332540.Disproof.largeGapSet x).card = 1 := by
+  have hcard_one : ∀ x : ℝ, X₀ ≤ x → (Disproof.largeGapSet x).card = 1 := by
     intro x hx
     have hdist := hX₀ x hx
-    rw [Real.dist_eq, OMA.S_mo_332540.Disproof.gapCount_two_eq_card] at hdist
+    rw [Real.dist_eq, Disproof.gapCount_two_eq_card] at hdist
     have habs := abs_lt.mp hdist
-    set k := (OMA.S_mo_332540.Disproof.largeGapSet x).card
+    set k := (Disproof.largeGapSet x).card
     have hlt2 : (k : ℝ) < (2 : ℕ) := by push_cast; linarith only [habs.2]
     have hgt0 : ((0 : ℕ) : ℝ) < (k : ℝ) := by push_cast; linarith only [habs.1]
     have hk_lt2 : k < 2 := cast_lt.mp hlt2
@@ -115,9 +116,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_332540.main) := by
   have hX_ge_3 : 3 ≤ X := le_max_right _ _
   have hX_pos : 0 < X := by linarith only [hX_ge_3]
   have hlogX_pos : 0 < log X := log_pos (by linarith only [hX_ge_3])
-  have hcardX : (OMA.S_mo_332540.Disproof.largeGapSet X).card = 1 := hcard_one X hX_ge_X₀
+  have hcardX : (Disproof.largeGapSet X).card = 1 := hcard_one X hX_ge_X₀
   obtain ⟨n₀, hn₀_eq⟩ := card_eq_one.mp hcardX
-  have hn₀_memX : n₀ ∈ OMA.S_mo_332540.Disproof.largeGapSet X := by
+  have hn₀_memX : n₀ ∈ Disproof.largeGapSet X := by
     rw [hn₀_eq]
     exact mem_singleton_self n₀
   have hn₀_props := mem_filter.mp hn₀_memX
@@ -125,7 +126,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_332540.main) := by
   have hn₀_prime_leX : (nth Nat.Prime (n₀ + 1) : ℝ) ≤ X := hn₀_props.2.1
   set g₀ : ℝ := (nth Nat.Prime (n₀ + 1) : ℝ) - (nth Nat.Prime n₀ : ℝ)
   have hg₀_ge : log X ^ ((1 : ℝ) + 1) ≤ g₀ := hn₀_props.2.2
-  rw [OMA.S_mo_332540.Disproof.rpow_two_eq_sq] at hg₀_ge
+  rw [Disproof.rpow_two_eq_sq] at hg₀_ge
   have hg₀_pos : 0 < g₀ := lt_of_lt_of_le (sq_pos_of_pos hlogX_pos) hg₀_ge
   set x₁ : ℝ := exp (sqrt g₀)
   have hlogX_le_sqrt : log X ≤ sqrt g₀ := by
@@ -141,16 +142,16 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_332540.main) := by
     rw [hlog_x₁]
     exact sqrt_pos.mpr hg₀_pos
   have hlog_x₁_rpow : log x₁ ^ ((1 : ℝ) + 1) = g₀ := by
-    rw [OMA.S_mo_332540.Disproof.rpow_two_eq_sq, hlog_x₁, sq_sqrt (le_of_lt hg₀_pos)]
-  have hn₀_mem_x₁ : n₀ ∈ OMA.S_mo_332540.Disproof.largeGapSet x₁ := by
-    unfold OMA.S_mo_332540.Disproof.largeGapSet
+    rw [Disproof.rpow_two_eq_sq, hlog_x₁, sq_sqrt (le_of_lt hg₀_pos)]
+  have hn₀_mem_x₁ : n₀ ∈ Disproof.largeGapSet x₁ := by
+    unfold Disproof.largeGapSet
     rw [mem_filter, mem_range]
     refine ⟨?_, le_trans hn₀_prime_leX hX_le_x₁, ?_⟩
     · have hfl : ⌊X⌋₊ ≤ ⌊x₁⌋₊ := floor_mono hX_le_x₁
       omega
     · rw [hlog_x₁_rpow]
-  have hcard_x₁ : (OMA.S_mo_332540.Disproof.largeGapSet x₁).card = 1 := hcard_one x₁ hx₁_ge_X₀
-  have hset_x₁ : OMA.S_mo_332540.Disproof.largeGapSet x₁ = {n₀} := by
+  have hcard_x₁ : (Disproof.largeGapSet x₁).card = 1 := hcard_one x₁ hx₁_ge_X₀
+  have hset_x₁ : Disproof.largeGapSet x₁ = {n₀} := by
     obtain ⟨m, hm⟩ := card_eq_one.mp hcard_x₁
     have hnm : n₀ = m := by
       rw [hm] at hn₀_mem_x₁
@@ -171,9 +172,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_332540.main) := by
         exact cast_lt.mp hlt_real
       omega
     · exact floor_mono (le_of_lt hx₁_lt_x₂)
-  have hcard_x₂ : (OMA.S_mo_332540.Disproof.largeGapSet x₂).card = 1 := hcard_one x₂ hx₂_ge_X₀
+  have hcard_x₂ : (Disproof.largeGapSet x₂).card = 1 := hcard_one x₂ hx₂_ge_X₀
   obtain ⟨n₁, hn₁_eq⟩ := card_eq_one.mp hcard_x₂
-  have hn₁_mem_x₂ : n₁ ∈ OMA.S_mo_332540.Disproof.largeGapSet x₂ := by
+  have hn₁_mem_x₂ : n₁ ∈ Disproof.largeGapSet x₂ := by
     rw [hn₁_eq]
     exact mem_singleton_self n₁
   have hn₁_props := mem_filter.mp hn₁_mem_x₂
@@ -189,13 +190,13 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_332540.main) := by
   have hlog_lt : log x₁ < log x₂ :=
     log_lt_log hx₁_pos hx₁_lt_x₂
   have hrpow_lt : log x₁ ^ ((1 : ℝ) + 1) < log x₂ ^ ((1 : ℝ) + 1) := by
-    rw [OMA.S_mo_332540.Disproof.rpow_two_eq_sq, OMA.S_mo_332540.Disproof.rpow_two_eq_sq]
+    rw [Disproof.rpow_two_eq_sq, Disproof.rpow_two_eq_sq]
     exact sq_lt_sq' (by linarith only [hlog_x₁_pos, hlog_lt]) hlog_lt
   have hn₁_gap_gt : log x₁ ^ ((1 : ℝ) + 1) <
       (nth Nat.Prime (n₁ + 1) : ℝ) - (nth Nat.Prime n₁ : ℝ) :=
     lt_of_lt_of_le hrpow_lt hn₁_props.2.2
-  have hn₁_mem_x₁ : n₁ ∈ OMA.S_mo_332540.Disproof.largeGapSet x₁ := by
-    unfold OMA.S_mo_332540.Disproof.largeGapSet
+  have hn₁_mem_x₁ : n₁ ∈ Disproof.largeGapSet x₁ := by
+    unfold Disproof.largeGapSet
     rw [mem_filter, mem_range]
     exact ⟨hn₁_range_x₁, hn₁_prime_le_x₁, le_of_lt hn₁_gap_gt⟩
   rw [hset_x₁, mem_singleton] at hn₁_mem_x₁
