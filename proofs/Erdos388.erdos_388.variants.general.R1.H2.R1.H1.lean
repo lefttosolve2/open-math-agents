@@ -5,6 +5,7 @@ import OMAReductions.R_Erdos388_erdos_388_variants_general_R1_H2_R1
 
 open Finset in
 theorem OMA.solution : OMA.R_Erdos388_erdos_388_variants_general_R1_H2_R1.H1 := by
+  -- The lower block starts after m and has length k. The upper starts after n and has length l.
   intro a b m k n l _ hb hk _ h ha hkl
   apply ne_of_lt
   refine lt_of_lt_of_le ?_ (Nat.le_mul_of_pos_left _ hb)
