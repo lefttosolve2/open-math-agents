@@ -1,6 +1,4 @@
 import OMAStatements.S_mo_453342
-import Mathlib
-noncomputable section
 namespace MO453342
 open Set MvPolynomial OMA.S_mo_453342
 structure A where
@@ -37,8 +35,8 @@ lemma inR (v : Fin 6 → ℂ) (p : v 0*v 1=1) (q : v 3*v 4=1) : v ∈ range c :=
 lemma closedR : ZClosed (range c) := by
   intro v hv
   by_cases p : v 0*v 1=1
-  · have q : v 3*v 4 ≠ 1 := fun h => hv (inR v p h)
-    exact ⟨X 3 * X 4 - 1, by rintro _ ⟨x,rfl⟩; simp [c], by simpa using sub_ne_zero.mpr q⟩
+  · exact ⟨X 3 * X 4 - 1, by rintro _ ⟨x,rfl⟩; simp [c],
+      by simpa using sub_ne_zero.mpr (fun h => hv (inR v p h))⟩
   · exact ⟨X 0 * X 1 - 1, by rintro _ ⟨x,rfl⟩; simp [c], by simpa using sub_ne_zero.mpr p⟩
 lemma closedH : ZClosed (c '' (H : Set G)) := by
   intro v hv
@@ -46,27 +44,25 @@ lemma closedH : ZClosed (c '' (H : Set G)) := by
   · obtain ⟨⟨x,y⟩,rfl⟩ := h
     have hn : x ≠ y := fun e => hv ⟨(x,y),e,rfl⟩
     by_cases e : x.a = y.a
-    · refine ⟨X 2-X 5, ?_, ?_⟩
-      · rintro _ ⟨⟨z,w⟩, (rfl : z = w),rfl⟩; simp [c]
-      · simpa [c] using sub_ne_zero.mpr (fun f => hn (A.ext e f))
-    · refine ⟨X 0-X 3, ?_, ?_⟩
-      · rintro _ ⟨⟨z,w⟩, (rfl : z = w),rfl⟩; simp [c]
-      · simpa [c] using sub_ne_zero.mpr (fun f => e (Units.ext f))
+    · refine ⟨X 2-X 5, by rintro _ ⟨⟨z,w⟩, (rfl : z = w),rfl⟩; simp [c], ?_⟩
+      simpa [c] using sub_ne_zero.mpr (fun f => hn (A.ext e f))
+    · refine ⟨X 0-X 3, by rintro _ ⟨⟨z,w⟩, (rfl : z = w),rfl⟩; simp [c], ?_⟩
+      simpa [c] using sub_ne_zero.mpr (fun f => e (Units.ext f))
   · obtain ⟨p,hp,hv'⟩ := closedR v h
     exact ⟨p, by rintro _ ⟨x,_,rfl⟩; exact hp _ ⟨x,rfl⟩,hv'⟩
 lemma closedEu {s : Set (Fin 6 → ℂ)} (h : ZClosed s) : IsClosed s := by
-  have eq : s = ⋂ p : {p : MvPolynomial (Fin 6) ℂ // ∀ x ∈ s, eval x p = 0}, {v | eval v p.val = 0} := by
-    ext v; simp only [mem_iInter,mem_setOf_eq]; constructor
-    · exact fun hv p => p.prop _ hv
-    · intro hv; by_contra hn; obtain ⟨p,hp,hq⟩ := h v hn; exact hq (hv ⟨p,hp⟩)
-  rw [eq]; exact isClosed_iInter fun p => isClosed_eq p.val.continuous_eval continuous_const
+  rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
+  intro v hv
+  obtain ⟨p, hp, hq⟩ := h v hv
+  filter_upwards [p.continuous_eval.continuousAt.eventually_ne hq] with y hy
+  exact fun h => hy (hp y h)
 lemma conn {s : Set (Fin 6 → ℂ)} (h : IsPreconnected s) : ZConn s := by
   intro u v hu hv
   exact isPreconnected_iff_subset_of_disjoint_closed.mp h u v (closedEu hu) (closedEu hv)
 abbrev P := ℂˣ × ℂ
 def param (x : P) : A := ⟨x.1,x.2⟩
 lemma cont : Continuous (fun x : P × P => c (param x.1,param x.2)) := by
-  apply continuous_pi; intro i; fin_cases i <;> dsimp [c,param] <;> fun_prop
+  unfold c param; fun_prop
 lemma connR : ZConn (range c) := by
   apply conn
   convert isPreconnected_range cont using 1
@@ -75,13 +71,13 @@ lemma connR : ZConn (range c) := by
   · rintro ⟨x,rfl⟩; exact ⟨_,rfl⟩
 lemma connH : ZConn (c '' (H : Set G)) := by
   apply conn
-  have h := isPreconnected_range (cont.comp (continuous_id.prodMk continuous_id : Continuous (fun x : P => (x,x))))
+  have h := isPreconnected_range (cont.comp (by fun_prop : Continuous fun x : P => (x,x)))
   convert h using 1
   ext v; constructor
   · rintro ⟨⟨x,y⟩,(rfl : x = y),rfl⟩; exact ⟨(x.a,x.b),rfl⟩
   · rintro ⟨x,rfl⟩; exact ⟨(param x,param x),rfl,rfl⟩
-def L (i : Fin 6) : MvPolynomial (Fin 6 ⊕ Fin 6) ℂ := X (.inl i)
-def RR (i : Fin 6) : MvPolynomial (Fin 6 ⊕ Fin 6) ℂ := X (.inr i)
+noncomputable def L (i : Fin 6) : MvPolynomial (Fin 6 ⊕ Fin 6) ℂ := X (.inl i)
+noncomputable def RR (i : Fin 6) : MvPolynomial (Fin 6 ⊕ Fin 6) ℂ := X (.inr i)
 lemma mulreg (i : Fin 6) : ∃ p : MvPolynomial (Fin 6 ⊕ Fin 6) ℂ, ∀ x y, eval (Sum.elim (c x) (c y)) p = c (x*y) i := by
   refine ⟨![L 0*RR 0,RR 1*L 1,L 2+L 0*RR 2,L 3*RR 3,RR 4*L 4,L 5+L 3*RR 5] i,?_⟩
   intro x y; fin_cases i <;> simp [L,RR,c,mul_comm]
@@ -107,7 +103,7 @@ lemma normH : Subgroup.normalizer (H : Set G) = H := by
   have hb : w.b = 0 := by linear_combination hd / 2
   have he : y⁻¹*x = 1 := A.ext ha hb
   exact inv_mul_eq_one.mp he |>.symm
-lemma tout : (t,(1 : A)) ∉ H := by intro h; have hb := congrArg A.b (show t = 1 from h); norm_num [t] at hb
+lemma tout : (t,(1 : A)) ∉ H := by intro h; have hb := congrArg A.b h; norm_num [t] at hb
 end MO453342
 open MO453342 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_453342.main) := by
