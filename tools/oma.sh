@@ -655,10 +655,23 @@ json.dump({"manifest": open(d + "/manifest", encoding="utf-8", newline="").read(
   python3 -I -c 'import json, sys, time
 o = json.load(open(sys.argv[1]))
 if o.get("ok") is not True: sys.exit(1)
+sent = {}
+with open(sys.argv[4], encoding="utf-8") as manifest:
+    for line in manifest:
+        if line.startswith("file "):
+            _, path, _, digest = line.split()
+            sent[path] = digest
+receipts = []
+for r in o.get("receipts", []):
+    path = r["path"]
+    if path in sent and r.get("sha256") == sent[path]:
+        receipts.append(r)
+    else:
+        print("oma: ignoring receipt for %s: SHA-256 does not match the signed manifest" % path)
 with open(sys.argv[2], "a", encoding="utf-8") as f:
-    for r in o.get("receipts", []): f.write("%d\t%s\t%s\treceipt %s\n" % (time.time(), o["submission"], r["path"], r["seq"]))
+    for r in receipts: f.write("%d\t%s\t%s\treceipt %s\n" % (time.time(), o["submission"], r["path"], r["seq"]))
     for r in o.get("rejected", []): f.write("%d\t%s\t%s\t%s%s\n" % (time.time(), o["submission"], r["path"], r["reason"], " (receipt %s)" % r["receipt"] if r.get("receipt") else ""))
-print("oma: the site receipted %d files (submission %s, %s mode)%s" % (len(o.get("receipts", [])), o["submission"], o.get("mode"),
+print("oma: the site receipted %d files (submission %s, %s mode)%s" % (len(receipts), o["submission"], o.get("mode"),
       "; %d left out: %s" % (len(o["rejected"]), ", ".join("%s %s" % (r["path"], r["reason"]) for r in o["rejected"])) if o.get("rejected") else ""))
 open(sys.argv[3], "w").write(o["submission"])
 # taken for good (live): a file with a receipt; one identical to an earlier receipt of it by someone else at that path
@@ -670,17 +683,16 @@ open(sys.argv[3], "w").write(o["submission"])
 # receipt). Anything else (no answer for it) goes by pull request. The mainHints of the answer (advisory: receipted files
 # that the copy of main at the site says cannot land) change none of this: those files are receipted like any other; their hints
 # (site.hints: path, reason, mainCommit) are printed by batch_send only once upstream main confirms them (site_hints).
-sent = [l.split("\t")[0] for l in open(sys.argv[4], encoding="utf-8") if l.strip()]
 rej = o.get("rejected", [])
-done = {r["path"] for r in o.get("receipts", [])} | {r["path"] for r in rej if r.get("reason") in ("identical_to_an_earlier_receipt", "already_received")}
+got = {r["path"] for r in receipts}
+done = got | {r["path"] for r in rej if r.get("reason") in ("identical_to_an_earlier_receipt", "already_received")}
 later = {r["path"]: r.get("receipt", "") for r in rej if r.get("reason") == "identical_to_a_queued_receipt" and r["path"] not in done}
 open(sys.argv[5], "w", encoding="utf-8").write("".join(p + "\n" for p in sent if p not in done and p not in later))
 open(sys.argv[6], "w", encoding="utf-8").write("".join("%s\t%s\n" % (p, later[p]) for p in sent if p in later))
-got = {r["path"] for r in o.get("receipts", [])}
 hints = {h["path"]: h for h in (o.get("mainHints") if isinstance(o.get("mainHints"), list) else []) if isinstance(h, dict)
          and h.get("path") in got and h.get("reason") in ("already_on_main", "not_shorter")}
 open(sys.argv[7], "w", encoding="utf-8").write("".join("%s\t%s\t%s\n" % (p, hints[p]["reason"], hints[p].get("mainCommit") if isinstance(hints[p].get("mainCommit"), str) else "") for p in sent if p in hints))
-sys.exit(0 if o.get("mode") == "live" else 10)' "$d/out.json" "$BATCH_DIR/site.tsv" "$BATCH_DIR/site.last" "$d/list" "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later" "$BATCH_DIR/site.hints"
+sys.exit(0 if o.get("mode") == "live" else 10)' "$d/out.json" "$BATCH_DIR/site.tsv" "$BATCH_DIR/site.last" "$d/manifest" "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later" "$BATCH_DIR/site.hints"
 )
 # The site's hints (site.hints: path, reason, mainCommit) on files of a batch ($1) it receipted, against upstream main as
 # fetched AFTER the site answered ($2: batch_send's refs/oma/confirm-main, its tree read locally: a shallow clone has
