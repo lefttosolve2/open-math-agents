@@ -36,6 +36,7 @@ section DisproofImpl
 
 open MeasureTheory Set
 open scoped ContDiff
+open OMA.S_mo_137002
 
 namespace Disproof_mo_137002
 
@@ -43,8 +44,8 @@ namespace Disproof_mo_137002
 
 lemma partialDeriv_eq_fderiv {m : ℕ} (i : Fin m) {u : (Fin m → ℝ) → ℝ}
     (hu : Differentiable ℝ u) (x : Fin m → ℝ) :
-    OMA.S_mo_137002.partialDeriv i u x = fderiv ℝ u x (Pi.single i 1) := by
-  unfold OMA.S_mo_137002.partialDeriv
+    partialDeriv i u x = fderiv ℝ u x (Pi.single i 1) := by
+  unfold partialDeriv
   have h1 : HasFDerivAt u (fderiv ℝ u x) (Function.update x i (x i)) := by
     simpa [Function.update_eq_self] using (hu x).hasFDerivAt
   have h2 : HasDerivAt (fun s : ℝ => Function.update x i s) (Pi.single i 1) (x i) :=
@@ -53,8 +54,8 @@ lemma partialDeriv_eq_fderiv {m : ℕ} (i : Fin m) {u : (Fin m → ℝ) → ℝ}
 
 lemma contDiff_partialDeriv {m : ℕ} (i : Fin m) {u : (Fin m → ℝ) → ℝ}
     (hu : ContDiff ℝ ⊤ u) :
-    ContDiff ℝ ⊤ (OMA.S_mo_137002.partialDeriv i u) := by
-  have heq : OMA.S_mo_137002.partialDeriv i u = fun x => (fderiv ℝ u x) (Pi.single i 1) := by
+    ContDiff ℝ ⊤ (partialDeriv i u) := by
+  have heq : partialDeriv i u = fun x => (fderiv ℝ u x) (Pi.single i 1) := by
     ext x
     exact partialDeriv_eq_fderiv i (hu.differentiable (by simp)) x
   rw [heq]
@@ -63,8 +64,8 @@ lemma contDiff_partialDeriv {m : ℕ} (i : Fin m) {u : (Fin m → ℝ) → ℝ}
 
 lemma continuous_w12Density {m n : ℕ} {g : (Fin m → ℝ) → (Fin n → ℝ)}
     (hg : ∀ α : Fin n, ContDiff ℝ ⊤ (fun x => g x α)) :
-    Continuous (OMA.S_mo_137002.w12Density g) := by
-  unfold OMA.S_mo_137002.w12Density
+    Continuous (w12Density g) := by
+  unfold w12Density
   apply Continuous.add
   · exact continuous_finsetSum _ (fun α _ => (hg α).continuous.pow 2)
   · apply continuous_finsetSum
@@ -75,8 +76,8 @@ lemma continuous_w12Density {m n : ℕ} {g : (Fin m → ℝ) → (Fin n → ℝ)
 
 lemma continuous_w22Density {m n : ℕ} {g : (Fin m → ℝ) → (Fin n → ℝ)}
     (hg : ∀ α : Fin n, ContDiff ℝ ⊤ (fun x => g x α)) :
-    Continuous (OMA.S_mo_137002.w22Density g) := by
-  unfold OMA.S_mo_137002.w22Density
+    Continuous (w22Density g) := by
+  unfold w22Density
   apply Continuous.add (continuous_w12Density hg)
   apply continuous_finsetSum
   intro α _
@@ -231,9 +232,9 @@ lemma denom_update_1 (c : Fin 2 → ℝ) (ε : ℝ) (x : Fin 2 → ℝ) (s : ℝ
     Function.update_of_ne]
 
 lemma pd0_comp0 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 0) x =
+    partialDeriv 0 (fun y => bubbleMap c ε κ y 0) x =
       2 * ε * ((ε ^ 2 + (x 1 - c 1) ^ 2) - (x 0 - c 0) ^ 2) / (denom c ε x) ^ 2 := by
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ => bubbleMap c ε κ (Function.update x 0 s) 0) =
       fun s : ℝ => 2 * ε * (s - c 0) / ((ε ^ 2 + (x 1 - c 1) ^ 2) + (s - c 0) ^ 2) := by
     ext s
@@ -243,9 +244,9 @@ lemma pd0_comp0 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fi
   ring_nf
 
 lemma pd1_comp0 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 0) x =
+    partialDeriv 1 (fun y => bubbleMap c ε κ y 0) x =
       -2 * (2 * ε * (x 0 - c 0)) * (x 1 - c 1) / (denom c ε x) ^ 2 := by
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ => bubbleMap c ε κ (Function.update x 1 s) 0) =
       fun s : ℝ => (2 * ε * (x 0 - c 0)) / ((ε ^ 2 + (x 0 - c 0) ^ 2) + (s - c 1) ^ 2) := by
     ext s
@@ -255,9 +256,9 @@ lemma pd1_comp0 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fi
   ring_nf
 
 lemma pd0_comp1 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 1) x =
+    partialDeriv 0 (fun y => bubbleMap c ε κ y 1) x =
       -2 * (2 * ε * (x 1 - c 1)) * (x 0 - c 0) / (denom c ε x) ^ 2 := by
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ => bubbleMap c ε κ (Function.update x 0 s) 1) =
       fun s : ℝ => (2 * ε * (x 1 - c 1)) / ((ε ^ 2 + (x 1 - c 1) ^ 2) + (s - c 0) ^ 2) := by
     ext s
@@ -267,9 +268,9 @@ lemma pd0_comp1 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fi
   ring_nf
 
 lemma pd1_comp1 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 1) x =
+    partialDeriv 1 (fun y => bubbleMap c ε κ y 1) x =
       2 * ε * ((ε ^ 2 + (x 0 - c 0) ^ 2) - (x 1 - c 1) ^ 2) / (denom c ε x) ^ 2 := by
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ => bubbleMap c ε κ (Function.update x 1 s) 1) =
       fun s : ℝ => 2 * ε * (s - c 1) / ((ε ^ 2 + (x 0 - c 0) ^ 2) + (s - c 1) ^ 2) := by
     ext s
@@ -279,9 +280,9 @@ lemma pd1_comp1 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fi
   ring_nf
 
 lemma pd0_comp2 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 2) x =
+    partialDeriv 0 (fun y => bubbleMap c ε κ y 2) x =
       -2 * (-2 * ε ^ 2) * (x 0 - c 0) / (denom c ε x) ^ 2 := by
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ => bubbleMap c ε κ (Function.update x 0 s) 2) =
       fun s : ℝ => 1 + (-2 * ε ^ 2) / ((ε ^ 2 + (x 1 - c 1) ^ 2) + (s - c 0) ^ 2) := by
     ext s
@@ -291,9 +292,9 @@ lemma pd0_comp2 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fi
   ring_nf
 
 lemma pd1_comp2 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 2) x =
+    partialDeriv 1 (fun y => bubbleMap c ε κ y 2) x =
       -2 * (-2 * ε ^ 2) * (x 1 - c 1) / (denom c ε x) ^ 2 := by
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ => bubbleMap c ε κ (Function.update x 1 s) 2) =
       fun s : ℝ => 1 + (-2 * ε ^ 2) / ((ε ^ 2 + (x 0 - c 0) ^ 2) + (s - c 1) ^ 2) := by
     ext s
@@ -303,22 +304,22 @@ lemma pd1_comp2 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fi
   ring_nf
 
 lemma pd_comp3 (c : Fin 2 → ℝ) (ε κ : ℝ) (i : Fin 2) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv i (fun y => bubbleMap c ε κ y 3) x = 0 := by
-  unfold OMA.S_mo_137002.partialDeriv
+    partialDeriv i (fun y => bubbleMap c ε κ y 3) x = 0 := by
+  unfold partialDeriv
   simp [bubbleMap]
 
 -- Explicit pure second partial derivatives of bubbleMap
 
 lemma pd00_comp0 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 0
-      (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 0)) x =
+    partialDeriv 0
+      (partialDeriv 0 (fun y => bubbleMap c ε κ y 0)) x =
       4 * ε * (x 0 - c 0) * ((x 0 - c 0) ^ 2 - 3 * (ε ^ 2 + (x 1 - c 1) ^ 2)) /
         (denom c ε x) ^ 3 := by
-  have h1 : OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 0) =
+  have h1 : partialDeriv 0 (fun y => bubbleMap c ε κ y 0) =
       fun y => 2 * ε * ((ε ^ 2 + (y 1 - c 1) ^ 2) - (y 0 - c 0) ^ 2) / (denom c ε y) ^ 2 :=
     funext (pd0_comp0 c hε κ)
   rw [h1]
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ =>
       2 * ε * ((ε ^ 2 + (Function.update x 0 s 1 - c 1) ^ 2) - (Function.update x 0 s 0 - c 0) ^ 2) /
         (denom c ε (Function.update x 0 s)) ^ 2) =
@@ -331,15 +332,15 @@ lemma pd00_comp0 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : F
   ring_nf
 
 lemma pd11_comp0 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 1
-      (OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 0)) x =
+    partialDeriv 1
+      (partialDeriv 1 (fun y => bubbleMap c ε κ y 0)) x =
       4 * ε * (x 0 - c 0) * (3 * (x 1 - c 1) ^ 2 - (ε ^ 2 + (x 0 - c 0) ^ 2)) /
         (denom c ε x) ^ 3 := by
-  have h1 : OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 0) =
+  have h1 : partialDeriv 1 (fun y => bubbleMap c ε κ y 0) =
       fun y => -2 * (2 * ε * (y 0 - c 0)) * (y 1 - c 1) / (denom c ε y) ^ 2 :=
     funext (pd1_comp0 c hε κ)
   rw [h1]
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ =>
       -2 * (2 * ε * (Function.update x 1 s 0 - c 0)) * (Function.update x 1 s 1 - c 1) /
         (denom c ε (Function.update x 1 s)) ^ 2) =
@@ -352,15 +353,15 @@ lemma pd11_comp0 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : F
   ring_nf
 
 lemma pd00_comp1 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 0
-      (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 1)) x =
+    partialDeriv 0
+      (partialDeriv 0 (fun y => bubbleMap c ε κ y 1)) x =
       4 * ε * (x 1 - c 1) * (3 * (x 0 - c 0) ^ 2 - (ε ^ 2 + (x 1 - c 1) ^ 2)) /
         (denom c ε x) ^ 3 := by
-  have h1 : OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 1) =
+  have h1 : partialDeriv 0 (fun y => bubbleMap c ε κ y 1) =
       fun y => -2 * (2 * ε * (y 1 - c 1)) * (y 0 - c 0) / (denom c ε y) ^ 2 :=
     funext (pd0_comp1 c hε κ)
   rw [h1]
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ =>
       -2 * (2 * ε * (Function.update x 0 s 1 - c 1)) * (Function.update x 0 s 0 - c 0) /
         (denom c ε (Function.update x 0 s)) ^ 2) =
@@ -373,15 +374,15 @@ lemma pd00_comp1 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : F
   ring_nf
 
 lemma pd11_comp1 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 1
-      (OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 1)) x =
+    partialDeriv 1
+      (partialDeriv 1 (fun y => bubbleMap c ε κ y 1)) x =
       4 * ε * (x 1 - c 1) * ((x 1 - c 1) ^ 2 - 3 * (ε ^ 2 + (x 0 - c 0) ^ 2)) /
         (denom c ε x) ^ 3 := by
-  have h1 : OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 1) =
+  have h1 : partialDeriv 1 (fun y => bubbleMap c ε κ y 1) =
       fun y => 2 * ε * ((ε ^ 2 + (y 0 - c 0) ^ 2) - (y 1 - c 1) ^ 2) / (denom c ε y) ^ 2 :=
     funext (pd1_comp1 c hε κ)
   rw [h1]
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ =>
       2 * ε * ((ε ^ 2 + (Function.update x 1 s 0 - c 0) ^ 2) - (Function.update x 1 s 1 - c 1) ^ 2) /
         (denom c ε (Function.update x 1 s)) ^ 2) =
@@ -394,15 +395,15 @@ lemma pd11_comp1 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : F
   ring_nf
 
 lemma pd00_comp2 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 0
-      (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 2)) x =
+    partialDeriv 0
+      (partialDeriv 0 (fun y => bubbleMap c ε κ y 2)) x =
       4 * ε ^ 2 * (ε ^ 2 + (x 1 - c 1) ^ 2 - 3 * (x 0 - c 0) ^ 2) /
         (denom c ε x) ^ 3 := by
-  have h1 : OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 2) =
+  have h1 : partialDeriv 0 (fun y => bubbleMap c ε κ y 2) =
       fun y => -2 * (-2 * ε ^ 2) * (y 0 - c 0) / (denom c ε y) ^ 2 :=
     funext (pd0_comp2 c hε κ)
   rw [h1]
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ =>
       -2 * (-2 * ε ^ 2) * (Function.update x 0 s 0 - c 0) /
         (denom c ε (Function.update x 0 s)) ^ 2) =
@@ -415,15 +416,15 @@ lemma pd00_comp2 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : F
   ring_nf
 
 lemma pd11_comp2 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv 1
-      (OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 2)) x =
+    partialDeriv 1
+      (partialDeriv 1 (fun y => bubbleMap c ε κ y 2)) x =
       4 * ε ^ 2 * (ε ^ 2 + (x 0 - c 0) ^ 2 - 3 * (x 1 - c 1) ^ 2) /
         (denom c ε x) ^ 3 := by
-  have h1 : OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 2) =
+  have h1 : partialDeriv 1 (fun y => bubbleMap c ε κ y 2) =
       fun y => -2 * (-2 * ε ^ 2) * (y 1 - c 1) / (denom c ε y) ^ 2 :=
     funext (pd1_comp2 c hε κ)
   rw [h1]
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   have hfun : (fun s : ℝ =>
       -2 * (-2 * ε ^ 2) * (Function.update x 1 s 1 - c 1) /
         (denom c ε (Function.update x 1 s)) ^ 2) =
@@ -436,23 +437,23 @@ lemma pd11_comp2 (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : F
   ring_nf
 
 lemma pd_ii_comp3 (c : Fin 2 → ℝ) (ε κ : ℝ) (i : Fin 2) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.partialDeriv i
-      (OMA.S_mo_137002.partialDeriv i (fun y => bubbleMap c ε κ y 3)) x = 0 := by
-  have h1 : OMA.S_mo_137002.partialDeriv i (fun y => bubbleMap c ε κ y 3) = fun _ => 0 :=
+    partialDeriv i
+      (partialDeriv i (fun y => bubbleMap c ε κ y 3)) x = 0 := by
+  have h1 : partialDeriv i (fun y => bubbleMap c ε κ y 3) = fun _ => 0 :=
     funext (pd_comp3 c ε κ i)
   rw [h1]
-  unfold OMA.S_mo_137002.partialDeriv
+  unfold partialDeriv
   simp
 
 -- Pointwise algebraic identities: sphere norm, gradient energy, harmonic map PDE
 
 lemma grad_sq_sum_eq (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 0) x) ^ 2 +
-    (OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 0) x) ^ 2 +
-    (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 1) x) ^ 2 +
-    (OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 1) x) ^ 2 +
-    (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 2) x) ^ 2 +
-    (OMA.S_mo_137002.partialDeriv 1 (fun y => bubbleMap c ε κ y 2) x) ^ 2 =
+    (partialDeriv 0 (fun y => bubbleMap c ε κ y 0) x) ^ 2 +
+    (partialDeriv 1 (fun y => bubbleMap c ε κ y 0) x) ^ 2 +
+    (partialDeriv 0 (fun y => bubbleMap c ε κ y 1) x) ^ 2 +
+    (partialDeriv 1 (fun y => bubbleMap c ε κ y 1) x) ^ 2 +
+    (partialDeriv 0 (fun y => bubbleMap c ε κ y 2) x) ^ 2 +
+    (partialDeriv 1 (fun y => bubbleMap c ε κ y 2) x) ^ 2 =
       8 * ε ^ 2 / (denom c ε x) ^ 2 := by
   rw [pd0_comp0 c hε κ x, pd1_comp0 c hε κ x, pd0_comp1 c hε κ x,
       pd1_comp1 c hε κ x, pd0_comp2 c hε κ x, pd1_comp2 c hε κ x]
@@ -462,9 +463,9 @@ lemma grad_sq_sum_eq (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x
   ring
 
 lemma w12Density_bubbleMap (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) (x : Fin 2 → ℝ) :
-    OMA.S_mo_137002.w12Density (bubbleMap c ε κ) x =
+    w12Density (bubbleMap c ε κ) x =
       (1 + κ ^ 2) + 8 * ε ^ 2 / (denom c ε x) ^ 2 := by
-  unfold OMA.S_mo_137002.w12Density
+  unfold w12Density
   rw [Fin.sum_univ_four, Fin.sum_univ_four]
   simp only [Fin.sum_univ_two, pd_comp3]
   have hgrad := grad_sq_sum_eq c hε κ x
@@ -480,7 +481,7 @@ lemma w12Density_bubbleMap (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : �
   linarith
 
 lemma bubbleMap_isGlobalSmoothSolution (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ) :
-    OMA.S_mo_137002.IsGlobalSmoothSolution unitSquare harmonicPoly
+    IsGlobalSmoothSolution unitSquare harmonicPoly
       (fun _ x => bubbleMap c ε κ x) := by
   refine ⟨?_, ?_⟩
   · have hunc : Function.uncurry (fun (_ : ℝ) (x : Fin 2 → ℝ) => bubbleMap c ε κ x) =
@@ -490,14 +491,14 @@ lemma bubbleMap_isGlobalSmoothSolution (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 <
   · intro t _ x _ α
     have htime : deriv (fun _ : ℝ => bubbleMap c ε κ x α) t = 0 := deriv_const t _
     rw [htime]
-    unfold OMA.S_mo_137002.laplacian
+    unfold laplacian
     rw [Fin.sum_univ_two]
     have hd : denom c ε x ≠ 0 := (denom_pos c hε x).ne'
     have hgrad := grad_sq_sum_eq c hε κ x
     have hα : α = 0 ∨ α = 1 ∨ α = 2 ∨ α = 3 := by fin_cases α <;> decide
     rcases hα with rfl | rfl | rfl | rfl
     · rw [pd00_comp0 c hε κ x, pd11_comp0 c hε κ x]
-      simp only [OMA.S_mo_137002.evalNonlinearity, harmonicPoly, energyPoly,
+      simp only [evalNonlinearity, harmonicPoly, energyPoly,
         Sum.elim_inl, Sum.elim_inr, map_mul, map_add, map_pow, MvPolynomial.eval_X]
       rw [hgrad]
       dsimp only [bubbleMap]
@@ -505,7 +506,7 @@ lemma bubbleMap_isGlobalSmoothSolution (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 <
       unfold denom
       ring
     · rw [pd00_comp1 c hε κ x, pd11_comp1 c hε κ x]
-      simp only [OMA.S_mo_137002.evalNonlinearity, harmonicPoly, energyPoly,
+      simp only [evalNonlinearity, harmonicPoly, energyPoly,
         Sum.elim_inl, Sum.elim_inr, map_mul, map_add, map_pow, MvPolynomial.eval_X]
       rw [hgrad]
       dsimp only [bubbleMap]
@@ -513,7 +514,7 @@ lemma bubbleMap_isGlobalSmoothSolution (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 <
       unfold denom
       ring
     · rw [pd00_comp2 c hε κ x, pd11_comp2 c hε κ x]
-      simp only [OMA.S_mo_137002.evalNonlinearity, harmonicPoly, energyPoly,
+      simp only [evalNonlinearity, harmonicPoly, energyPoly,
         Sum.elim_inl, Sum.elim_inr, map_mul, map_add, map_pow, MvPolynomial.eval_X]
       rw [hgrad]
       dsimp only [bubbleMap]
@@ -521,7 +522,7 @@ lemma bubbleMap_isGlobalSmoothSolution (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 <
       unfold denom
       ring
     · rw [pd_ii_comp3 c ε κ 0 x, pd_ii_comp3 c ε κ 1 x]
-      simp [OMA.S_mo_137002.evalNonlinearity, harmonicPoly]
+      simp [evalNonlinearity, harmonicPoly]
 
 -- Measure and integral lemmas on Fin 2 → ℝ
 
@@ -674,12 +675,12 @@ noncomputable def calibratedKappa (c : Fin 2 → ℝ) (ε : ℝ) : ℝ :=
   Real.sqrt ((8 * Real.pi ^ 2 - gradEnergy c ε) / 4)
 
 lemma sobolevW12Norm_calibrated (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) :
-    OMA.S_mo_137002.sobolevW12Norm unitSquare (bubbleMap c ε (calibratedKappa c ε)) =
+    sobolevW12Norm unitSquare (bubbleMap c ε (calibratedKappa c ε)) =
       Real.sqrt (4 + 8 * Real.pi ^ 2) := by
-  unfold OMA.S_mo_137002.sobolevW12Norm
+  unfold sobolevW12Norm
   congr 1
   set κ := calibratedKappa c ε
-  have hfun : OMA.S_mo_137002.w12Density (bubbleMap c ε κ) =
+  have hfun : w12Density (bubbleMap c ε κ) =
       fun x => (1 + κ ^ 2) + 8 * ε ^ 2 / (denom c ε x) ^ 2 :=
     funext (w12Density_bubbleMap c hε κ)
   rw [hfun]
@@ -703,8 +704,8 @@ lemma sobolevW12Norm_calibrated (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) :
 -- Lower bound on W^{2,2}(Ω') norm
 
 lemma w22Density_nonneg {m n : ℕ} (g : (Fin m → ℝ) → (Fin n → ℝ)) (x : Fin m → ℝ) :
-    0 ≤ OMA.S_mo_137002.w22Density g x := by
-  unfold OMA.S_mo_137002.w22Density OMA.S_mo_137002.w12Density
+    0 ≤ w22Density g x := by
+  unfold w22Density w12Density
   apply add_nonneg
   · apply add_nonneg
     · exact Finset.sum_nonneg (fun _ _ => sq_nonneg _)
@@ -723,7 +724,7 @@ lemma sq_sum422_ge (F : Fin 4 → Fin 2 → Fin 2 → ℝ) :
 
 lemma w22Density_lower_on_smallSquare (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ)
     {x : Fin 2 → ℝ} (hx : x ∈ smallSquare c (ε / 4)) :
-    1 / ε ^ 4 ≤ OMA.S_mo_137002.w22Density (bubbleMap c ε κ) x := by
+    1 / ε ^ 4 ≤ w22Density (bubbleMap c ε κ) x := by
   have hx0 : x 0 ∈ Set.Icc (c 0 - ε / 4) (c 0 + ε / 4) := hx 0 (Set.mem_univ 0)
   have hx1 : x 1 ∈ Set.Icc (c 1 - ε / 4) (c 1 + ε / 4) := hx 1 (Set.mem_univ 1)
   have hu0 : (x 0 - c 0) ^ 2 ≤ ε ^ 2 / 16 := by
@@ -735,8 +736,8 @@ lemma w22Density_lower_on_smallSquare (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < 
     unfold denom
     linarith [sq_nonneg (x 0 - c 0), sq_nonneg (x 1 - c 1)]
   have hpd : 1 / ε ^ 2 ≤
-      OMA.S_mo_137002.partialDeriv 0
-        (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 2)) x := by
+      partialDeriv 0
+        (partialDeriv 0 (fun y => bubbleMap c ε κ y 2)) x := by
     rw [pd00_comp2 c hε κ x, div_le_div_iff₀ (by positivity) (pow_pos hd_pos 3)]
     have hden3 : (denom c ε x) ^ 3 ≤ ((9 / 8) * ε ^ 2) ^ 3 :=
       pow_le_pow_left₀ hd_pos.le hd_le 3
@@ -757,22 +758,22 @@ lemma w22Density_lower_on_smallSquare (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < 
     have hε6 : 0 ≤ ε ^ 6 := by positivity
     linarith
   have hsq : 1 / ε ^ 4 ≤
-      (OMA.S_mo_137002.partialDeriv 0
-        (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 2)) x) ^ 2 := by
+      (partialDeriv 0
+        (partialDeriv 0 (fun y => bubbleMap c ε κ y 2)) x) ^ 2 := by
     have h1 : (1 / ε ^ 2) ^ 2 ≤
-        (OMA.S_mo_137002.partialDeriv 0
-          (OMA.S_mo_137002.partialDeriv 0 (fun y => bubbleMap c ε κ y 2)) x) ^ 2 :=
+        (partialDeriv 0
+          (partialDeriv 0 (fun y => bubbleMap c ε κ y 2)) x) ^ 2 :=
       pow_le_pow_left₀ (by positivity) hpd 2
     have hrew : (1 / ε ^ 2) ^ 2 = 1 / ε ^ 4 := by ring
     linarith
-  unfold OMA.S_mo_137002.w22Density
-  have hw12 : 0 ≤ OMA.S_mo_137002.w12Density (bubbleMap c ε κ) x := by
-    unfold OMA.S_mo_137002.w12Density
+  unfold w22Density
+  have hw12 : 0 ≤ w12Density (bubbleMap c ε κ) x := by
+    unfold w12Density
     exact add_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
       (Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _)))
   have hterm := sq_sum422_ge (fun α i j =>
-    OMA.S_mo_137002.partialDeriv i
-      (OMA.S_mo_137002.partialDeriv j (fun y => bubbleMap c ε κ y α)) x)
+    partialDeriv i
+      (partialDeriv j (fun y => bubbleMap c ε κ y α)) x)
   linarith
 
 lemma smallSquare_subset_ball (c : Fin 2 → ℝ) {r δ : ℝ} (hr : 0 ≤ r) (hrδ : r < δ) :
@@ -787,17 +788,17 @@ lemma smallSquare_subset_ball (c : Fin 2 → ℝ) {r δ : ℝ} (hr : 0 ≤ r) (h
 lemma sobolevW22Norm_lower {Ω' : Set (Fin 2 → ℝ)} (hΩ'_bdd : Bornology.IsBounded Ω')
     (c : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) (κ : ℝ)
     (hsub : smallSquare c (ε / 4) ⊆ Ω') :
-    1 / (2 * ε) ≤ OMA.S_mo_137002.sobolevW22Norm Ω' (bubbleMap c ε κ) := by
-  unfold OMA.S_mo_137002.sobolevW22Norm
+    1 / (2 * ε) ≤ sobolevW22Norm Ω' (bubbleMap c ε κ) := by
+  unfold sobolevW22Norm
   apply Real.le_sqrt_of_sq_le
   have hsq : (1 / (2 * ε)) ^ 2 = 1 / (4 * ε ^ 2) := by ring
   rw [hsq]
-  have hcont : Continuous (OMA.S_mo_137002.w22Density (bubbleMap c ε κ)) :=
+  have hcont : Continuous (w22Density (bubbleMap c ε κ)) :=
     continuous_w22Density (contDiff_bubbleMap_coord c hε κ)
-  have hint_Ω' : IntegrableOn (OMA.S_mo_137002.w22Density (bubbleMap c ε κ)) Ω' volume :=
+  have hint_Ω' : IntegrableOn (w22Density (bubbleMap c ε κ)) Ω' volume :=
     integrableOn_of_continuous_bounded hΩ'_bdd hcont
-  have hmono1 : ∫ x in smallSquare c (ε / 4), OMA.S_mo_137002.w22Density (bubbleMap c ε κ) x ≤
-      ∫ x in Ω', OMA.S_mo_137002.w22Density (bubbleMap c ε κ) x :=
+  have hmono1 : ∫ x in smallSquare c (ε / 4), w22Density (bubbleMap c ε κ) x ≤
+      ∫ x in Ω', w22Density (bubbleMap c ε κ) x :=
     setIntegral_mono_set hint_Ω'
       (ae_of_all _ (w22Density_nonneg (bubbleMap c ε κ)))
       hsub.eventuallyLE
@@ -811,7 +812,7 @@ lemma sobolevW22Norm_lower {Ω' : Set (Fin 2 → ℝ)} (hΩ'_bdd : Bornology.IsB
       (smallSquare c (ε / 4)) volume :=
     integrableOn_of_continuous_bounded (hΩ'_bdd.subset hsub) continuous_const
   have hmono2 : ∫ _ : Fin 2 → ℝ in smallSquare c (ε / 4), (1 / ε ^ 4 : ℝ) ≤
-      ∫ x in smallSquare c (ε / 4), OMA.S_mo_137002.w22Density (bubbleMap c ε κ) x :=
+      ∫ x in smallSquare c (ε / 4), w22Density (bubbleMap c ε κ) x :=
     setIntegral_mono_on hint_const (hint_Ω'.mono_set hsub) hmeas_small
       (fun x hx => w22Density_lower_on_smallSquare c hε κ hx)
   have hconst_val : (∫ _ : Fin 2 → ℝ in smallSquare c (ε / 4), (1 / ε ^ 4 : ℝ)) =
@@ -840,17 +841,17 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_137002.main) := by
   have hε : 0 < ε := lt_min hδ₀ (by positivity)
   set κ : ℝ := Disproof_mo_137002.calibratedKappa c ε
   set f : ℝ → (Fin 2 → ℝ) → (Fin 4 → ℝ) := fun _ x => Disproof_mo_137002.bubbleMap c ε κ x
-  have hsol : OMA.S_mo_137002.IsGlobalSmoothSolution Disproof_mo_137002.unitSquare
+  have hsol : IsGlobalSmoothSolution Disproof_mo_137002.unitSquare
       Disproof_mo_137002.harmonicPoly f :=
     Disproof_mo_137002.bubbleMap_isGlobalSmoothSolution c hε κ
-  have hint_w12 : MeasureTheory.IntegrableOn (OMA.S_mo_137002.w12Density (f 0))
+  have hint_w12 : MeasureTheory.IntegrableOn (w12Density (f 0))
       Disproof_mo_137002.unitSquare MeasureTheory.volume :=
     Disproof_mo_137002.integrableOn_of_continuous_bounded
       Disproof_mo_137002.unitSquare_isBounded
       (Disproof_mo_137002.continuous_w12Density
         (Disproof_mo_137002.contDiff_bubbleMap_coord c hε κ))
   obtain ⟨t₀, _, ht₀_le⟩ := hB f hsol hint_w12
-  have hw12 : OMA.S_mo_137002.sobolevW12Norm Disproof_mo_137002.unitSquare (f 0) = E₀ :=
+  have hw12 : sobolevW12Norm Disproof_mo_137002.unitSquare (f 0) = E₀ :=
     Disproof_mo_137002.sobolevW12Norm_calibrated c hε
   rw [hw12] at ht₀_le
   have hΩ'_bdd : Bornology.IsBounded Ω' :=
@@ -860,7 +861,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_137002.main) := by
     have hrδ : ε / 4 < δ₀ := by linarith
     exact Set.Subset.trans
       (Disproof_mo_137002.smallSquare_subset_ball c (by positivity) hrδ) hball
-  have hw22 : 1 / (2 * ε) ≤ OMA.S_mo_137002.sobolevW22Norm Ω' (f t₀) :=
+  have hw22 : 1 / (2 * ε) ≤ sobolevW22Norm Ω' (f t₀) :=
     Disproof_mo_137002.sobolevW22Norm_lower hΩ'_bdd c hε κ hsmall_sub
   have hε_M : ε ≤ 1 / (4 * M) := min_le_right _ _
   have h2M : 2 * M ≤ 1 / (2 * ε) := by
