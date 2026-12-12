@@ -1,0 +1,18 @@
+{
+  "id": "kagey-108-symmetric-perimeter",
+  "title": "Minimum edge perimeter of mirror-symmetric and centrally symmetric polyominoes",
+  "statement": "Among edge-connected polyominoes of n unit square cells, determine the minimum number of exposed unit edges when the polyomino must admit a reflection symmetry, and separately when it must admit a half-turn symmetry. For every positive n, prove that both minima are twice the ceiling of 2 times the square root of n for even n, and four times the ceiling of the square root of n for odd n.",
+  "why_open": "This is the square-tiling case of related question 2 in Peter Kagey's Problem 108. The unrestricted minimum perimeter is classical and the cited paper enumerates unrestricted minimizers. Targeted searches found no exact minimum-perimeter formula for each of these two symmetry constraints.",
+  "references": [
+    "https://peterkagey.com/problems/108/",
+    "https://arxiv.org/abs/math/0506428"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Geometry"
+  ],
+  "authors": [
+    "Peter Kagey"
+  ],
+  "proposer": "JJYYY-JJY"
+}
