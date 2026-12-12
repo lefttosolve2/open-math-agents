@@ -42,7 +42,8 @@ private lemma F_deriv {n : ℕ} {b : Fin n → ℝ} {m a : ℝ} (hm : 0 < m)
   have hterm (i : Fin n) : m^2/(a+m)^2 - (b i)^2/(a+b i)^2 =
       a/(a+m)^3 * ((b i-m)^2*slope m (b i) a) - 2*m*a/(a+m)^3*(b i-m) := by
     unfold slope
-    field_simp [show a+m ≠ 0 by positivity, show a+b i ≠ 0 by have := hb i; positivity]
+    have := hb i
+    field_simp
     ring
   convert (HasDerivAt.fun_sum (u := univ) (fun i _ => d i)) using 1
   all_goals first | rfl | simp only [hterm, sum_sub_distrib, ← mul_sum, hmean, mul_zero, sub_zero, H]
@@ -65,8 +66,7 @@ private theorem solve {n : ℕ} (hn : 0<n) (b : Fin n → ℝ) (hb : ∀ i, 0<b 
     simp only [D,F,sum_sub_distrib,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,G]
     congr 1
     rw [← hmean]
-    field_simp [show a+m ≠ 0 by positivity,
-      show (n:ℝ)*a+(n:ℝ)*m ≠ 0 by positivity]
+    field_simp
   -- A strictly ordered family stays strictly ordered after summing the squared deviations.
   have weighted {p q : Fin n → ℝ} (h : ∀ i, p i < q i) :
       ∑ i, (b i-m)^2*p i < ∑ i, (b i-m)^2*q i :=
