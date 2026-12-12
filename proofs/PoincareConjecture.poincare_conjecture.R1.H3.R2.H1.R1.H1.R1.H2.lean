@@ -39,21 +39,6 @@ theorem isCompact (hC : IsHPolytope C) : IsCompact C := hC.1
 
 theorem isClosed (hC : IsHPolytope C) : IsClosed C := hC.1.isClosed
 
-theorem convex (hC : IsHPolytope C) : Convex ℝ C := by
-  obtain ⟨_, ι, _, l, c, rfl⟩ := hC
-  intro x hx y hy a b ha hb hab i
-  rw [map_add, map_smul, map_smul]
-  change a * l i x + b * l i y ≤ c i
-  calc
-    a * l i x + b * l i y ≤ a * c i + b * c i :=
-      add_le_add (mul_le_mul_of_nonneg_left (hx i) ha) (mul_le_mul_of_nonneg_left (hy i) hb)
-    _ = c i := by rw [← add_mul, hab, one_mul]
-
-theorem univ_of_subsingleton [Subsingleton E] : IsHPolytope (univ : Set E) :=
-  ⟨isCompact_univ, Empty, inferInstance, fun i => i.elim, fun i => i.elim, by
-    ext x
-    simp⟩
-
 theorem inter (hC : IsHPolytope C) (hD : IsHPolytope D) : IsHPolytope (C ∩ D) := by
   obtain ⟨hCc, ι, hι, l, c, rfl⟩ := hC
   obtain ⟨hDc, κ, hκ, m, d, rfl⟩ := hD
@@ -189,15 +174,6 @@ theorem iUnion {ι : Type*} [Finite ι] {P : ι → Set E} (hP : ∀ i, IsPolyhe
   rw [iUnion_sigma]
   simp_rw [← hP]
   exact (e.symm.surjective.iUnion_comp P).symm
-
-theorem finsetBiUnion {ι : Type*} (t : Finset ι) {P : ι → Set E} (hP : ∀ i, IsPolyhedron (P i)) :
-    IsPolyhedron (⋃ i ∈ t, P i) := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simpa using IsPolyhedron.empty
-  | insert j t hj ih =>
-    rw [Finset.set_biUnion_insert]
-    exact (hP j).union ih
 
 theorem inter (hP : IsPolyhedron P) (hQ : IsPolyhedron Q) : IsPolyhedron (P ∩ Q) := by
   obtain ⟨ι, hι, C, hC, rfl⟩ := hP
@@ -493,15 +469,6 @@ theorem subset_of_mem_openSimplex_of_mem_convexHull {s t₁ t₂ : Finset E}
   intro v hv
   exact mem_of_mem_convexHull_of_affineIndependent hs ht₂ (ht₁ hv) (h (Finset.mem_coe.mpr hv))
 
-theorem eq_of_mem_openSimplex_of_mem_openSimplex {s t₁ t₂ : Finset E}
-    (hs : AffineIndependent ℝ ((↑) : s → E)) (ht₁ : t₁ ⊆ s) (ht₂ : t₂ ⊆ s) {x : E}
-    (hx₁ : x ∈ openSimplex t₁) (hx₂ : x ∈ openSimplex t₂) : t₁ = t₂ :=
-  Finset.Subset.antisymm
-    (subset_of_mem_openSimplex_of_mem_convexHull hs ht₁ ht₂ hx₁
-      (openSimplex_subset_convexHull _ hx₂))
-    (subset_of_mem_openSimplex_of_mem_convexHull hs ht₂ ht₁ hx₂
-      (openSimplex_subset_convexHull _ hx₁))
-
 theorem exists_face_mem_openSimplex (K : Geometry.SimplicialComplex ℝ E) {x : E}
     (hx : x ∈ K.space) : ∃ t ∈ K.faces, x ∈ openSimplex t := by
   obtain ⟨s, hs, hxs⟩ := K.mem_space_iff.mp hx
@@ -555,19 +522,6 @@ theorem weights_eq {s : Finset E} (hs : AffineIndependent ℝ ((↑) : s → E))
     (hx : x ∈ convexHull ℝ (s : Set E)) {w : E → ℝ} (hw : ∑ v ∈ s, w v = 1)
     (hwx : ∑ v ∈ s, w v • v = x) : ∀ v ∈ s, weights s x v = w v :=
   eq_on_of_sum_smul_eq hs (sum_weights hx) hw ((sum_weights_smul hx).trans hwx.symm)
-
-theorem weights_combo {s : Finset E} (hs : AffineIndependent ℝ ((↑) : s → E)) {a b : E}
-    (ha : a ∈ convexHull ℝ (s : Set E)) (hb : b ∈ convexHull ℝ (s : Set E)) {α β : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hab : α + β = 1) :
-    ∀ v ∈ s, weights s (α • a + β • b) v = α * weights s a v + β * weights s b v := by
-  have hmem : α • a + β • b ∈ convexHull ℝ (s : Set E) :=
-    (convex_convexHull ℝ _) ha hb hα hβ hab
-  refine weights_eq hs hmem ?_ ?_
-  · rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, sum_weights ha,
-      sum_weights hb, mul_one, mul_one, hab]
-  · simp_rw [add_smul, mul_smul]
-    rw [Finset.sum_add_distrib, ← Finset.smul_sum, ← Finset.smul_sum, sum_weights_smul ha,
-      sum_weights_smul hb]
 
 theorem mem_openSimplex_iff_weights_pos {s t : Finset E}
     (hs : AffineIndependent ℝ ((↑) : s → E)) (ht : t ⊆ s) {x : E}
@@ -706,15 +660,6 @@ theorem convexHull_eq_biUnion (h : IsSubdivision K' K) {t : Finset E} (ht : t �
     exact mem_biUnion (x := s) ⟨hs, h.convexHull_subset_of_mem_openSimplex ht hs hxs hx⟩
       (openSimplex_subset_convexHull s hxs)
   · exact iUnion₂_subset fun s hs => hs.2
-
-theorem exists_face_subset_of_mem (h : IsSubdivision K' K) {t : Finset E} (ht : t ∈ K.faces)
-    {x : E} (hx : x ∈ convexHull ℝ (t : Set E)) :
-    ∃ s ∈ K'.faces, x ∈ convexHull ℝ (s : Set E) ∧
-      convexHull ℝ (s : Set E) ⊆ convexHull ℝ (t : Set E) := by
-  have hx' : x ∈ K'.space := h.1 ▸ K.convexHull_subset_space ht hx
-  obtain ⟨s, hs, hxs⟩ := exists_face_mem_openSimplex K' hx'
-  exact ⟨s, hs, openSimplex_subset_convexHull s hxs,
-    h.convexHull_subset_of_mem_openSimplex ht hs hxs hx⟩
 
 end IsSubdivision
 
@@ -1117,10 +1062,6 @@ noncomputable def derived [DecidableEq E] : Geometry.SimplicialComplex ℝ E whe
     rw [heq] at hs
     exact Finset.mem_coe.mpr (Finset.mem_image_of_mem c (Finset.mem_of_mem_filter s hs))
 
-theorem mem_derived_faces_iff [DecidableEq E] {f : Finset E} :
-    f ∈ (derived K hc).faces ↔ ∃ d : Finset (Finset E), IsFlag K d ∧ d.Nonempty ∧ f = d.image c :=
-  Iff.rfl
-
 theorem exists_flag_of_mem_openSimplex_aux [DecidableEq E] :
     ∀ (n : ℕ) {u : Finset E}, u.card ≤ n → u ∈ K.faces → ∀ {x : E}, x ∈ openSimplex u →
       ∃ d : Finset (Finset E), IsFlag K d ∧ d.Nonempty ∧ (∀ s ∈ d, s ⊆ u) ∧
@@ -1446,13 +1387,6 @@ theorem comp [FiniteDimensional ℝ E] {g : F → G} {t : Set F}
 
 end IsPiecewiseAffineWithinAt
 
-theorem isPiecewiseAffineOn_of_affine_of_isHPolytope (A : E →ᵃ[ℝ] F) {P : Set E}
-    (hP : IsHPolytope P) : IsPiecewiseAffineOn A P := by
-  intro x _
-  exact ⟨Unit, inferInstance, fun _ => P, fun _ => A, fun _ => ⟨hP, subset_rfl, fun _ _ => rfl⟩, by
-    rw [iUnion_const]
-    exact self_mem_nhdsWithin⟩
-
 theorem isPiecewiseAffineOn_of_affine [FiniteDimensional ℝ E] (A : E →ᵃ[ℝ] F) {u : Set E}
     (hu : IsOpen u) : IsPiecewiseAffineOn A u := by
   intro x hx
@@ -1464,18 +1398,6 @@ theorem isPiecewiseAffineOn_of_affine [FiniteDimensional ℝ E] (A : E →ᵃ[�
 theorem isPiecewiseAffineOn_id [FiniteDimensional ℝ E] {u : Set E} (hu : IsOpen u) :
     IsPiecewiseAffineOn (id : E → E) u :=
   isPiecewiseAffineOn_of_affine (AffineMap.id ℝ E) hu
-
-theorem isPiecewiseAffineOn_of_subsingleton [Subsingleton E] (f : E → F) (u : Set E) :
-    IsPiecewiseAffineOn f u := by
-  intro x _
-  refine ⟨Unit, inferInstance, fun _ => univ, fun _ => AffineMap.const ℝ E (f x),
-    fun _ => ⟨IsHPolytope.univ_of_subsingleton, fun y _ => ?_, fun y _ => ?_⟩, by
-      rw [iUnion_const]
-      exact univ_mem⟩
-  · rw [Subsingleton.elim y x]
-    assumption
-  · rw [Subsingleton.elim y x]
-    simp
 
 theorem isPiecewiseAffineOn_of_locally {f : E → F} {u : Set E}
     (h : ∀ x ∈ u, ∃ v, IsOpen v ∧ x ∈ v ∧ IsPiecewiseAffineOn f (u ∩ v)) :
@@ -1636,11 +1558,9 @@ noncomputable section
 namespace DifferentialGeometry.Topology.SimplicialComplex
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-
 theorem isCompact_geometricSpace (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces] :
     IsCompact K.space :=
   (Set.toFinite K.faces).isCompact_biUnion (fun s _ => s.finite_toSet.isCompact_convexHull ℝ)
-
 
 instance compactSpace_geometricSpace (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces] :
     CompactSpace K.space := isCompact_iff_compactSpace.mp (isCompact_geometricSpace K)
@@ -1913,24 +1833,9 @@ def regularNeighborhoodIn (K : Geometry.SimplicialComplex ℝ E) (A : Set E) :
     exact ⟨K.nonempty_of_mem_faces ht, fun t' ht't ht' =>
       ⟨K.down_closed ht ht't ht', u, hu, ht't.trans htu, hA⟩⟩
 
-theorem mem_regularNeighborhoodIn_faces_iff (K : Geometry.SimplicialComplex ℝ E) (A : Set E)
-    {t : Finset E} : t ∈ (regularNeighborhoodIn K A).faces ↔
-      t ∈ K.faces ∧ ∃ u ∈ K.faces, t ⊆ u ∧ (convexHull ℝ (u : Set E) ∩ A).Nonempty :=
-  Iff.rfl
-
-theorem regularNeighborhoodIn_le (K : Geometry.SimplicialComplex ℝ E) (A : Set E) :
-    regularNeighborhoodIn K A ≤ K :=
-  fun _ ht => ht.1
-
 instance (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces] (A : Set E) :
     Finite (regularNeighborhoodIn K A).faces :=
   ((Set.toFinite K.faces).subset fun _ ht => ht.1).to_subtype
-
-theorem space_regularNeighborhoodIn_subset (K : Geometry.SimplicialComplex ℝ E) (A : Set E) :
-    (regularNeighborhoodIn K A).space ⊆ K.space := by
-  intro x hx
-  obtain ⟨t, ht, hxt⟩ := (regularNeighborhoodIn K A).mem_space_iff.mp hx
-  exact K.convexHull_subset_space ht.1 hxt
 
 theorem closedStar_subset_regularNeighborhoodIn (K : Geometry.SimplicialComplex ℝ E) (A : Set E)
     {x : E} (hx : x ∈ A) : closedStar K x ⊆ (regularNeighborhoodIn K A).space := by
@@ -1953,10 +1858,6 @@ noncomputable def secondDerived (K : Geometry.SimplicialComplex ℝ E) :
     Geometry.SimplicialComplex ℝ E :=
   barycentricSubdivision (barycentricSubdivision K)
 
-theorem secondDerived_isSubdivision (K : Geometry.SimplicialComplex ℝ E) :
-    IsSubdivision (secondDerived K) K :=
-  (barycentricSubdivision_isSubdivision _).trans (barycentricSubdivision_isSubdivision K)
-
 instance (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces] :
     Finite (secondDerived K).faces :=
   inferInstanceAs (Finite (barycentricSubdivision (barycentricSubdivision K)).faces)
@@ -1965,22 +1866,9 @@ noncomputable def regularNeighborhood (K : Geometry.SimplicialComplex ℝ E) (A 
     Geometry.SimplicialComplex ℝ E :=
   regularNeighborhoodIn (secondDerived K) A
 
-theorem regularNeighborhood_le (K : Geometry.SimplicialComplex ℝ E) (A : Set E) :
-    regularNeighborhood K A ≤ secondDerived K :=
-  regularNeighborhoodIn_le _ _
-
 instance (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces] (A : Set E) :
     Finite (regularNeighborhood K A).faces :=
   inferInstanceAs (Finite (regularNeighborhoodIn (secondDerived K) A).faces)
-
-theorem space_regularNeighborhood_subset (K : Geometry.SimplicialComplex ℝ E) (A : Set E) :
-    (regularNeighborhood K A).space ⊆ K.space :=
-  (space_regularNeighborhoodIn_subset _ _).trans (secondDerived_isSubdivision K).space_eq.subset
-
-theorem regularNeighborhood_mem_nhdsWithin (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces]
-    (A : Set E) {x : E} (hx : x ∈ A) : (regularNeighborhood K A).space ∈ 𝓝[K.space] x := by
-  rw [← (secondDerived_isSubdivision K).space_eq]
-  exact regularNeighborhoodIn_mem_nhdsWithin (secondDerived K) A hx
 
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_RegularNeighborhood
@@ -2088,21 +1976,9 @@ theorem closedCell_mono {σ σ' : ι → SignType} (h : SignLE σ σ') :
     closedCell l σ ⊆ closedCell l σ' :=
   fun _ hy => SignLE.trans hy h
 
-theorem closedCell_signVec_subset {σ : ι → SignType} {y : E} (hy : y ∈ closedCell l σ) :
-    closedCell l (signVec l y) ⊆ closedCell l σ :=
-  closedCell_mono l hy
-
-theorem openCell_signVec_subset {σ : ι → SignType} {y : E} (hy : y ∈ closedCell l σ) :
-    openCell l (signVec l y) ⊆ closedCell l σ :=
-  (openCell_subset_closedCell l _).trans (closedCell_signVec_subset l hy)
-
 theorem openCell_disjoint {σ σ' : ι → SignType} (h : σ ≠ σ') :
     Disjoint (openCell l σ) (openCell l σ') :=
   Set.disjoint_left.mpr fun _ hy hy' => h (hy.symm.trans hy')
-
-theorem signLE_of_openCell_subset_closedCell {σ σ' : ι → SignType} {x : E} (hx : x ∈ openCell l σ)
-    (h : openCell l σ ⊆ closedCell l σ') : SignLE σ σ' :=
-  hx ▸ h hx
 
 theorem mem_closedCell_iff_forall {σ : ι → SignType} {y : E} :
     y ∈ closedCell l σ ↔
@@ -2146,23 +2022,6 @@ theorem convex_closedCell (σ : ι → SignType) : Convex ℝ (closedCell l σ) 
     ring
   · nlinarith [h1 h, h1' h]
   · nlinarith [h2 h, h2' h]
-
-theorem exists_ne_zero_eq_zero_of_notMem_openCell {σ : ι → SignType} {y : E}
-    (hy : y ∈ closedCell l σ) (hyo : y ∉ openCell l σ) : ∃ k, σ k ≠ 0 ∧ l k y = 0 := by
-  by_contra h
-  push Not at h
-  apply hyo
-  funext k
-  rcases hy k with h1 | h1
-  · exact h1
-  · by_cases hσ : σ k = 0
-    · rw [hσ]
-      exact h1
-    · exact absurd (sign_eq_zero_iff.mp h1) (h k hσ)
-
-theorem closedCell_subset_hyperplane {σ : ι → SignType} {k : ι} (hk : σ k = 0) :
-    closedCell l σ ⊆ {y | l k y = 0} :=
-  fun _ hy => eq_zero_of_mem_closedCell l hy hk
 
 theorem mem_openCell_of_lt {σ : ι → SignType} {p x : E} (hp : p ∈ openCell l σ) {T T' : ℝ}
     (hT : 0 < T) (hlt : T < T') (hy' : p + T' • (x - p) ∈ closedCell l σ) :
@@ -2368,16 +2227,9 @@ theorem cellPt_spec {σ : ι → SignType} (hσ : σ ∈ cellsOf l P) :
   rw [cellPt, dif_pos h]
   exact Classical.choose_spec h
 
-theorem cellPt_mem {σ : ι → SignType} (hσ : σ ∈ cellsOf l P) : cellPt l P σ ∈ P :=
-  (cellPt_spec l P hσ).1
-
 theorem cellPt_mem_openCell {σ : ι → SignType} (hσ : σ ∈ cellsOf l P) :
     cellPt l P σ ∈ openCell l σ :=
   (cellPt_spec l P hσ).2
-
-theorem cellPt_mem_closedCell {σ τ : ι → SignType} (hσ : σ ∈ cellsOf l P) (h : SignLE σ τ) :
-    cellPt l P σ ∈ closedCell l τ :=
-  closedCell_mono l h (openCell_subset_closedCell l σ (cellPt_mem_openCell l P hσ))
 
 theorem cellPt_injOn : Set.InjOn (cellPt l P) (cellsOf l P) := by
   intro σ hσ τ hτ h
@@ -2479,9 +2331,6 @@ noncomputable def canonicalCellCenters : CellCenters l P where
 namespace CellCenters
 
 variable {l P} (c : CellCenters l P)
-
-theorem mem {σ : ι → SignType} (hσ : σ ∈ cellsOf l P) : c.point σ ∈ P :=
-  (c.point_mem σ hσ).1
 
 theorem mem_openCell {σ : ι → SignType} (hσ : σ ∈ cellsOf l P) :
     c.point σ ∈ openCell l σ :=
@@ -2799,11 +2648,6 @@ noncomputable def derived : Geometry.SimplicialComplex ℝ E where
   indep hf := derivedFaces_indep l P c hf
   inter_subset_convexHull hf hg := derivedFaces_inter l P c hf hg
 
-theorem mem_derived_faces_iff {f : Finset E} :
-    f ∈ (derived l P c).faces ↔
-      ∃ d : Finset (ι → SignType), IsCellFlag l P d ∧ d.Nonempty ∧ f = d.image c.point :=
-  Iff.rfl
-
 theorem finite_derived_faces : (derived l P c).faces.Finite := by
   classical
   cases nonempty_fintype ι
@@ -2942,19 +2786,9 @@ end FiniteIota
 
 end CellCenters
 
-theorem convexHull_image_cellPt_subset_closedCell [DecidableEq E] {d : Finset (ι → SignType)}
-    (hd : IsCellFlag l P d) {u : ι → SignType} (htop : ∀ σ ∈ d, SignLE σ u) :
-    convexHull ℝ ((d.image (cellPt l P) : Finset E) : Set E) ⊆ closedCell l u :=
-  CellCenters.convexHull_image_subset_closedCell l P (canonicalCellCenters l P) hd htop
-
 section FiniteIota
 
 variable [Finite ι]
-
-theorem eq_zero_of_sum_smul_cellPt_eq_zero {d : Finset (ι → SignType)} (hd : IsCellFlag l P d)
-    {m : (ι → SignType) → ℝ} (hm₀ : ∑ σ ∈ d, m σ = 0)
-    (hmx : ∑ σ ∈ d, m σ • cellPt l P σ = 0) : ∀ σ ∈ d, m σ = 0 :=
-  CellCenters.eq_zero_of_sum_smul_eq_zero l P (canonicalCellCenters l P) hd hm₀ hmx
 
 variable [DecidableEq E]
 
@@ -2981,23 +2815,6 @@ theorem top_coeff_eq {d d' : Finset (ι → SignType)} (hd : IsCellFlag l P d)
   CellCenters.top_coeff_eq l P (canonicalCellCenters l P)
     hd hd' hu htop hu' htop' hw₀ hw₁ hw'₀ hw'₁ heq
 
-theorem eq_of_mem_openSimplex_image_cellPt_aux :
-    ∀ (n : ℕ) {d d' : Finset (ι → SignType)}, d.card ≤ n → IsCellFlag l P d →
-      IsCellFlag l P d' → d.Nonempty → d'.Nonempty → ∀ {x : E},
-        x ∈ openSimplex (d.image (cellPt l P)) → x ∈ openSimplex (d'.image (cellPt l P)) →
-          d = d' :=
-  CellCenters.eq_of_mem_openSimplex_image_aux l P (canonicalCellCenters l P)
-
-theorem eq_of_mem_openSimplex_image_cellPt {d d' : Finset (ι → SignType)}
-    (hd : IsCellFlag l P d) (hd' : IsCellFlag l P d') (hne : d.Nonempty) (hne' : d'.Nonempty)
-    {x : E} (hx : x ∈ openSimplex (d.image (cellPt l P)))
-    (hx' : x ∈ openSimplex (d'.image (cellPt l P))) : d = d' :=
-  CellCenters.eq_of_mem_openSimplex_image l P (canonicalCellCenters l P) hd hd' hne hne' hx hx'
-
-theorem affineIndependent_image_cellPt {d : Finset (ι → SignType)} (hd : IsCellFlag l P d) :
-    AffineIndependent ℝ ((↑) : ((d.image (cellPt l P) : Finset E) : Set E) → E) :=
-  CellCenters.affineIndependent_image l P (canonicalCellCenters l P) hd
-
 def cellDerivedFaces : Set (Finset E) :=
   {f | ∃ d : Finset (ι → SignType), IsCellFlag l P d ∧ d.Nonempty ∧ f = d.image (cellPt l P)}
 
@@ -3020,11 +2837,6 @@ noncomputable def cellDerived : Geometry.SimplicialComplex ℝ E where
   isRelLowerSet_faces := cellDerivedFaces_isRelLowerSet l P
   indep hf := cellDerivedFaces_indep l P hf
   inter_subset_convexHull hf hg := cellDerivedFaces_inter l P hf hg
-
-theorem mem_cellDerived_faces_iff {f : Finset E} :
-    f ∈ (cellDerived l P).faces ↔
-      ∃ d : Finset (ι → SignType), IsCellFlag l P d ∧ d.Nonempty ∧ f = d.image (cellPt l P) :=
-  Iff.rfl
 
 theorem finite_cellDerived_faces : (cellDerived l P).faces.Finite :=
   CellCenters.finite_derived_faces l P (canonicalCellCenters l P)
@@ -3187,18 +2999,6 @@ theorem exists_isSubdivision_subcomplexes (K : Geometry.SimplicialComplex ℝ E)
       ⟨hs, hsC.trans ((subset_iUnion (C j) i).trans (hQeq j).symm.subset)⟩ hxs
   · exact iUnion₂_subset fun s hs => hs.2
 
-theorem exists_common_subdivision (K₁ K₂ : Geometry.SimplicialComplex ℝ E) [Finite K₁.faces]
-    [Finite K₂.faces] (h : K₁.space = K₂.space) :
-    ∃ K : Geometry.SimplicialComplex ℝ E, IsSubdivision K K₁ ∧ IsSubdivision K K₂ ∧
-      K.faces.Finite := by
-  classical
-  obtain ⟨K, hK₁, hfin, hunion⟩ := exists_isSubdivision_subcomplexes K₁
-    (fun t : K₂.faces => convexHull ℝ ((t : Finset E) : Set E))
-    (fun t => isPolyhedron_convexHull_of_affineIndependent _ (K₂.indep t.2))
-    (fun t => h ▸ K₂.convexHull_subset_space t.2)
-  refine ⟨K, hK₁, isSubdivision_of_forall_convexHull_eq_biUnion K K₂ (hK₁.space_eq.trans h)
-    fun t ht => hunion ⟨t, ht⟩, hfin⟩
-
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_Triangulation
 
@@ -3240,48 +3040,6 @@ theorem IsPiecewiseAffineOn.exists_isSubdivision_affineOn_faces
   have hss' : s ⊆ s' := face_subset_of_mem_openSimplex_of_mem_convexHull K' hs hs' hx₀ hx₀s'
   refine ⟨A x i, fun y hy => (hCA x hxK i).2.2 ?_⟩
   exact hs'Q (convexHull_mono (Finset.coe_subset.mpr hss') hy)
-
-open Classical in
-theorem exists_isSubdivision_affineOn_faces_finset
-    {ι : Type*} (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces]
-    (I : Finset ι) (f : ι → E → F)
-    (hf : ∀ i ∈ I, IsPiecewiseAffineOn (f i) K.space) :
-    ∃ K' : Geometry.SimplicialComplex ℝ E, IsSubdivision K' K ∧ K'.faces.Finite ∧
-      ∀ i ∈ I, ∀ s ∈ K'.faces,
-        ∃ A : E →ᵃ[ℝ] F, EqOn (f i) A (convexHull ℝ (s : Set E)) := by
-  induction I using Finset.induction_on with
-  | empty =>
-      refine ⟨K, IsSubdivision.refl K, Set.toFinite K.faces, ?_⟩
-      simp
-  | @insert i I hi ih =>
-      have hfI : ∀ j ∈ I, IsPiecewiseAffineOn (f j) K.space :=
-        fun j hj => hf j (Finset.mem_insert_of_mem hj)
-      obtain ⟨K₁, hK₁, hfin₁, hface₁⟩ := ih hfI
-      let _ : Finite K₁.faces := hfin₁.to_subtype
-      have hfi : IsPiecewiseAffineOn (f i) K₁.space := by
-        rw [hK₁.space_eq]
-        exact hf i (Finset.mem_insert_self i I)
-      obtain ⟨K₂, hK₂, hfin₂, hface₂⟩ :=
-        hfi.exists_isSubdivision_affineOn_faces K₁
-      refine ⟨K₂, hK₂.trans hK₁, hfin₂, ?_⟩
-      intro j hj s hs
-      rcases Finset.mem_insert.mp hj with rfl | hj
-      · exact hface₂ s hs
-      · obtain ⟨t, ht, hst⟩ := hK₂.exists_face_subset hs
-        obtain ⟨A, hA⟩ := hface₁ j hj t ht
-        exact ⟨A, hA.mono hst⟩
-
-open Classical in
-theorem exists_isSubdivision_affineOn_faces_finite
-    {ι : Type*} [Finite ι] (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces]
-    (f : ι → E → F) (hf : ∀ i, IsPiecewiseAffineOn (f i) K.space) :
-    ∃ K' : Geometry.SimplicialComplex ℝ E, IsSubdivision K' K ∧ K'.faces.Finite ∧
-      ∀ i, ∀ s ∈ K'.faces,
-        ∃ A : E →ᵃ[ℝ] F, EqOn (f i) A (convexHull ℝ (s : Set E)) := by
-  let _ := Fintype.ofFinite ι
-  obtain ⟨K', hK', hfin, hface⟩ :=
-    exists_isSubdivision_affineOn_faces_finset K Finset.univ f (fun i _ => hf i)
-  exact ⟨K', hK', hfin, fun i => hface i (Finset.mem_univ i)⟩
 
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_PiecewiseAffineSimplicial
@@ -3334,7 +3092,6 @@ namespace DifferentialGeometry.Topology.SimplicialComplex
 
 variable {ι : Type*}
 
-
 def link [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) (s : Finset ι) :
     PreAbstractSimplicialComplex ι where
   faces := {t | t.Nonempty ∧ Disjoint s t ∧ s ∪ t ∈ K}
@@ -3378,7 +3135,6 @@ noncomputable section
 
 variable (K : PreAbstractSimplicialComplex ι) [Finite K.faces]
 
-
 def facesOfCard (n : ℕ) : Finset (Finset ι) :=
   (Set.toFinite K.faces).toFinset.filter (fun s => s.card = n)
 
@@ -3397,7 +3153,6 @@ theorem facesOfCard_zero : facesOfCard K 0 = ∅ := by
   intro s hs
   obtain ⟨hs, hcard⟩ := (mem_facesOfCard K).mp hs
   exact (K.isRelLowerSet_faces hs).1.ne_empty (card_eq_zero.mp hcard)
-
 
 def cofaces [DecidableEq ι] (s : Finset ι) (n : ℕ) : Finset (Finset ι) :=
   (facesOfCard K n).filter (s ⊆ ·)
@@ -3438,46 +3193,6 @@ theorem linkFaceEquiv_symm_apply [DecidableEq ι] (s : Finset ι) (n : ℕ) (hn 
     (u : {u // u ∈ cofaces K s (s.card + n)}) :
     ((linkFaceEquiv K s n hn).symm u).1 = u.1 \ s := rfl
 
-
-theorem card_facesOfCard_link [DecidableEq ι] (s : Finset ι) (n : ℕ) (hn : 0 < n) :
-    (facesOfCard (link K s) n).card = (cofaces K s (s.card + n)).card := by
-  simpa only [Fintype.card_coe] using Fintype.card_congr (linkFaceEquiv K s n hn)
-
-theorem sum_card_cofaces [DecidableEq ι] (k n : ℕ) (hk : 0 < k) :
-    ∑ s ∈ facesOfCard K k, (cofaces K s n).card =
-      n.choose k * (facesOfCard K n).card := by
-  classical
-  have hcount (t : Finset ι) (ht : t ∈ facesOfCard K n) :
-      ((facesOfCard K k).filter (· ⊆ t)) = t.powersetCard k := by
-    ext s
-    simp only [mem_filter, mem_facesOfCard, mem_powersetCard]
-    constructor
-    · rintro ⟨⟨_, hs⟩, hst⟩
-      exact ⟨hst, hs⟩
-    · rintro ⟨hst, hs⟩
-      exact ⟨⟨(K.isRelLowerSet_faces ((mem_facesOfCard K).mp ht).1).2 hst
-        (card_pos.mp (hs ▸ hk)), hs⟩, hst⟩
-  calc
-    _ = ∑ t ∈ facesOfCard K n, ((facesOfCard K k).filter (· ⊆ t)).card := by
-      exact Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
-        (fun s t : Finset ι => s ⊆ t)
-    _ = ∑ t ∈ facesOfCard K n, n.choose k := by
-      apply sum_congr rfl
-      intro t ht
-      rw [hcount t ht, card_powersetCard, ((mem_facesOfCard K).mp ht).2]
-    _ = _ := by simp [Nat.mul_comm]
-
-
-theorem sum_card_facesOfCard_link [DecidableEq ι] (k n : ℕ) (hk : 0 < k) (hn : 0 < n) :
-    ∑ s ∈ facesOfCard K k, (facesOfCard (link K s) n).card =
-      (k + n).choose k * (facesOfCard K (k + n)).card := by
-  calc
-    _ = ∑ s ∈ facesOfCard K k, (cofaces K s (k + n)).card := by
-      apply sum_congr rfl
-      intro s hs
-      rw [card_facesOfCard_link K s n hn, ((mem_facesOfCard K).mp hs).2]
-    _ = _ := sum_card_cofaces K k (k + n) hk
-
 end
 
 end DifferentialGeometry.Topology.SimplicialComplex
@@ -3490,7 +3205,6 @@ namespace DifferentialGeometry.Topology.SimplicialComplex
 
 variable {ι : Type*} (K : PreAbstractSimplicialComplex ι) (s : Finset ι)
 
-
 def faceCostar : PreAbstractSimplicialComplex ι where
   faces := {t | t ∈ K ∧ ¬s ⊆ t}
   isRelLowerSet_faces := by
@@ -3498,46 +3212,12 @@ def faceCostar : PreAbstractSimplicialComplex ι where
     exact ⟨(K.isRelLowerSet_faces ht.1).1, fun u hut hu ↦
       ⟨(K.isRelLowerSet_faces ht.1).2 hut hu, fun hsu ↦ ht.2 (hsu.trans hut)⟩⟩
 
-
 @[simp]
 theorem mem_faceCostar (t : Finset ι) : t ∈ faceCostar K s ↔ t ∈ K ∧ ¬s ⊆ t := Iff.rfl
-
-
-theorem faceCostar_le : faceCostar K s ≤ K := fun _ h ↦ h.1
-
-
-theorem notMem_faceCostar_self : s ∉ faceCostar K s := fun h ↦ h.2 (Finset.Subset.refl _)
-
-theorem faceCostar_faces_eq_diff_singleton (hs : s ∈ K) (hmax : IsMax (⟨s, hs⟩ : K.faces)) :
-    (faceCostar K s).faces = K.faces \ {s} := by
-  ext t
-  constructor
-  · rintro ⟨ht, hst⟩
-    exact ⟨ht, fun he ↦ hst (by rw [Set.mem_singleton_iff.mp he])⟩
-  · rintro ⟨ht, hts⟩
-    refine ⟨ht, fun hst ↦ hts ?_⟩
-    have hts' : t ⊆ s := hmax (show (⟨s, hs⟩ : K.faces) ≤ ⟨t, ht⟩ from hst)
-    exact Finset.Subset.antisymm hts' hst
-
 
 instance finite_faceCostar_faces [Finite K.faces] : Finite (faceCostar K s).faces :=
   Finite.of_injective (fun t : (faceCostar K s).faces ↦ (⟨t.val, t.prop.1⟩ : K.faces))
     (fun _ _ h ↦ Subtype.ext (congrArg (fun t : K.faces ↦ t.val) h))
-
-
-theorem card_faceCostar_lt [Finite K.faces] (hs : s ∈ K) :
-    Nat.card (faceCostar K s).faces < Nat.card K.faces := by
-  let := Fintype.ofFinite K.faces
-  let := Fintype.ofFinite (faceCostar K s).faces
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  apply Fintype.card_lt_of_injective_not_surjective
-    (fun t : (faceCostar K s).faces ↦ (⟨t.val, t.prop.1⟩ : K.faces))
-    (fun _ _ h ↦ Subtype.ext (congrArg (fun t : K.faces ↦ t.val) h))
-  intro h
-  obtain ⟨t, ht⟩ := h ⟨s, hs⟩
-  have he : t.val = s := congrArg Subtype.val ht
-  apply t.prop.2
-  rw [he]
 
 section Geometry
 
@@ -3549,32 +3229,13 @@ def geometricFaceCostar : Geometry.SimplicialComplex 𝕜 E where
   indep ht := K.indep ht.1
   inter_subset_convexHull ht hu := K.inter_subset_convexHull ht.1 hu.1
 
-
 @[simp]
 theorem geometricFaceCostar_toPreAbstractSimplicialComplex :
     (geometricFaceCostar K s).toPreAbstractSimplicialComplex =
       faceCostar K.toPreAbstractSimplicialComplex s := rfl
 
-
-theorem geometricFaceCostar_le : geometricFaceCostar K s ≤ K := fun _ h ↦ h.1
-
-
 instance finite_geometricFaceCostar_faces [Finite K.faces] : Finite (geometricFaceCostar K s).faces :=
   finite_faceCostar_faces K.toPreAbstractSimplicialComplex s
-
-theorem space_geometricFaceCostar_union (hs : s ∈ K.facets) :
-    K.space = (geometricFaceCostar K s).space ∪ convexHull 𝕜 (s : Set E) := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨t, ht, hxt⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hx
-    by_cases hst : s ⊆ t
-    · exact Or.inr ((hs.2 ht hst) ▸ hxt)
-    · exact Or.inl (Geometry.SimplicialComplex.mem_space_iff.mpr ⟨t, ⟨ht, hst⟩, hxt⟩)
-  · rintro (hx | hx)
-    · obtain ⟨t, ht, hxt⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hx
-      exact Geometry.SimplicialComplex.mem_space_iff.mpr ⟨t, ht.1, hxt⟩
-    · exact Geometry.SimplicialComplex.convexHull_subset_space hs.1 hx
 
 end Geometry
 
@@ -3590,7 +3251,6 @@ namespace DifferentialGeometry.Topology.SimplicialComplex
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   [DecidableEq E] (K : Geometry.SimplicialComplex 𝕜 E) (s : Finset E)
 
-
 def geometricLink : Geometry.SimplicialComplex 𝕜 E where
   toPreAbstractSimplicialComplex := link K.toPreAbstractSimplicialComplex s
   indep ht := K.indep (link_le K.toPreAbstractSimplicialComplex s ht)
@@ -3598,39 +3258,12 @@ def geometricLink : Geometry.SimplicialComplex 𝕜 E where
     (link_le K.toPreAbstractSimplicialComplex s ht)
     (link_le K.toPreAbstractSimplicialComplex s hu)
 
-
 @[simp]
 theorem geometricLink_toPreAbstractSimplicialComplex :
     (geometricLink K s).toPreAbstractSimplicialComplex = link K.toPreAbstractSimplicialComplex s := rfl
 
-
-theorem geometricLink_le : geometricLink K s ≤ K := link_le K.toPreAbstractSimplicialComplex s
-
-
 instance finite_geometricLink_faces [Finite K.faces] : Finite (geometricLink K s).faces :=
   inferInstanceAs (Finite (link K.toPreAbstractSimplicialComplex s).faces)
-
-
-theorem mem_geometricLink_singleton (p : E) (t : Finset E) :
-    t ∈ (geometricLink K {p}).faces ↔ t.Nonempty ∧ p ∉ t ∧ insert p t ∈ K.faces := by
-  change (t.Nonempty ∧ Disjoint {p} t ∧ {p} ∪ t ∈ K.faces) ↔ _
-  simp only [Finset.disjoint_singleton_left, Finset.singleton_union]
-
-
-theorem geometricLink_singleton_le_costar (p : E) :
-    geometricLink K {p} ≤ geometricFaceCostar K {p} := by
-  intro t ht
-  refine ⟨geometricLink_le K {p} ht, ?_⟩
-  have hp := (mem_geometricLink_singleton K p t).mp ht |>.2.1
-  simpa only [Finset.singleton_subset_iff] using hp
-
-
-theorem geometricLink_singleton_space_subset_costar (p : E) :
-    (geometricLink K {p}).space ⊆ (geometricFaceCostar K {p}).space := by
-  intro x hx
-  obtain ⟨t, ht, hx⟩ := Geometry.SimplicialComplex.mem_space_iff.mp hx
-  exact Geometry.SimplicialComplex.mem_space_iff.mpr
-    ⟨t, geometricLink_singleton_le_costar K p ht, hx⟩
 
 end DifferentialGeometry.Topology.SimplicialComplex
 end
@@ -3664,12 +3297,6 @@ theorem isHPolytope_stdSimplex (ι : Type) [Fintype ι] : IsHPolytope (stdSimple
   · rintro ⟨h0, h1, h2⟩
     exact ⟨fun i => by linarith [h0 i], le_antisymm h2 h1⟩
 
-theorem isPLHomeomorphOn_id_of_isHPolytope {P : Set E} (hP : IsHPolytope P) :
-    IsPLHomeomorphOn (id : E → E) P P :=
-  ⟨bijOn_id P, isPiecewiseAffineOn_of_affine_of_isHPolytope (AffineMap.id ℝ E) hP,
-    (isPiecewiseAffineOn_of_affine_of_isHPolytope (AffineMap.id ℝ E) hP).congr
-      fun _ hy => (bijOn_id P).invOn_invFunOn.1 hy⟩
-
 def stdSimplexBoundary (n : ℕ) : Set (Fin (n + 1) → ℝ) :=
   {x | x ∈ stdSimplex ℝ (Fin (n + 1)) ∧ ∃ i, x i = 0}
 
@@ -3688,27 +3315,6 @@ theorem IsPLSphere.nonempty {n : ℕ} {P : Set E} (hP : IsPLSphere n P) : P.None
   refine ⟨f (Pi.single (0 : Fin (n + 2)) 1), hf.1.mapsTo ⟨single_mem_stdSimplex ℝ _, 1, ?_⟩⟩
   simp
 
-theorem isPLBall_stdSimplex (n : ℕ) : IsPLBall n (stdSimplex ℝ (Fin (n + 1))) :=
-  ⟨id, isPLHomeomorphOn_id_of_isHPolytope (isHPolytope_stdSimplex _)⟩
-
-open Classical in
-def IsCombinatorialManifold : ℕ → Geometry.SimplicialComplex ℝ E → Prop
-  | 0, K => ∀ v, {v} ∈ K.faces → (SimplicialComplex.geometricLink K {v}).faces = ∅
-  | n + 1, K => ∀ v, {v} ∈ K.faces → IsPLSphere n (SimplicialComplex.geometricLink K {v}).space
-
-
-open Classical in
-def CombinatorialManifoldPLStructure (n : ℕ) : Prop :=
-  ∀ (N : ℕ) (K : Geometry.SimplicialComplex ℝ (EuclideanSpace ℝ (Fin N))), Finite K.faces →
-    IsCombinatorialManifold n K →
-    ∃ C : ChartedSpace (EuclideanSpace ℝ (Fin n)) K.space,
-      letI := C
-      HasGroupoid K.space (plGroupoid n) ∧
-      ∀ e ∈ atlas (EuclideanSpace ℝ (Fin n)) K.space,
-        IsPiecewiseAffineOn (fun p => if h : p ∈ K.space then e ⟨p, h⟩ else 0)
-          (Subtype.val '' e.source) ∧
-        IsPiecewiseAffineOn (fun y => ((e.symm y : K.space) : EuclideanSpace ℝ (Fin N))) e.target
-
 structure PLTriangulation (n : ℕ) (X : Type u) [TopologicalSpace X]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) X] where
   ambientDim : ℕ
@@ -3721,13 +3327,6 @@ structure PLTriangulation (n : ℕ) (X : Type u) [TopologicalSpace X]
     IsPiecewiseAffineOn (e ∘ map) (complex.space ∩ map ⁻¹' e.source)
   isPiecewiseAffineOn_chart_symm : ∀ e ∈ atlas (EuclideanSpace ℝ (Fin n)) X,
     IsPiecewiseAffineOn (Function.invFunOn map complex.space ∘ e.symm) e.target
-
-def PLManifoldTriangulation (n : ℕ) : Prop :=
-  ∀ {X : Type u} [TopologicalSpace X] [T2Space X] [SecondCountableTopology X] [CompactSpace X]
-    [Nonempty X] (C : ChartedSpace (EuclideanSpace ℝ (Fin n)) X),
-    (letI := C; HasGroupoid X (plGroupoid n)) →
-    letI := C
-    ∃ T : PLTriangulation n X, IsCombinatorialManifold n T.complex
 
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_Polyhedron
@@ -4059,17 +3658,6 @@ namespace DifferentialGeometry.Topology.PiecewiseLinear
 variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-theorem isPiecewiseAffineOn_of_forall_isHPolytope {ι : Type*} [Finite ι] (C : ι → Set E)
-    (hC : ∀ i, IsHPolytope (C i)) {f : E → F}
-    (hf : ∀ i, ∃ A : E →ᵃ[ℝ] F, EqOn f A (C i)) : IsPiecewiseAffineOn f (⋃ i, C i) := by
-  intro x _
-  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ι
-  choose A hA using hf
-  refine ⟨Fin n, inferInstance, fun j => C (e.symm j), fun j => A (e.symm j),
-    fun j => ⟨hC _, subset_iUnion C _, hA _⟩, ?_⟩
-  rw [e.symm.surjective.iUnion_comp C]
-  exact self_mem_nhdsWithin
-
 theorem IsPiecewiseAffineWithinAt.mono_of_isPolyhedron {f : E → F} {u v : Set E} {x : E}
     (hf : IsPiecewiseAffineWithinAt f u x) (hv : IsPolyhedron v) (hvu : v ⊆ u) :
     IsPiecewiseAffineWithinAt f v x := by
@@ -4090,15 +3678,6 @@ theorem IsPiecewiseAffineWithinAt.mono_of_isPolyhedron {f : E → F} {u v : Set 
 theorem IsPiecewiseAffineOn.mono_of_isPolyhedron {f : E → F} {u v : Set E}
     (hf : IsPiecewiseAffineOn f u) (hv : IsPolyhedron v) (hvu : v ⊆ u) :
     IsPiecewiseAffineOn f v := fun x hx => (hf x (hvu hx)).mono_of_isPolyhedron hv hvu
-
-theorem IsPolyhedron.isPLHomeomorphOn_id {P : Set E} (hP : IsPolyhedron P) :
-    IsPLHomeomorphOn (id : E → E) P P := by
-  have hpl : IsPiecewiseAffineOn (id : E → E) P := by
-    obtain ⟨ι, hι, C, hC, rfl⟩ := hP
-    let _ : Finite ι := hι
-    exact isPiecewiseAffineOn_of_forall_isHPolytope C hC
-      (fun _ => ⟨AffineMap.id ℝ E, fun _ _ => rfl⟩)
-  exact ⟨bijOn_id P, hpl, hpl.congr fun _ hx => (bijOn_id P).invOn_invFunOn.1 hx⟩
 
 namespace IsPLHomeomorphOn
 
@@ -4151,18 +3730,6 @@ theorem trans [FiniteDimensional ℝ E] [FiniteDimensional ℝ G]
     rw [h2, h6, h4]
 
 end IsPLHomeomorphOn
-
-theorem IsPLBall.of_isPLHomeomorphOn [FiniteDimensional ℝ F] {n : ℕ}
-    {P : Set E} (hP : IsPLBall n P) {f : E → F} {Q : Set F} (hf : IsPLHomeomorphOn f P Q) :
-    IsPLBall n Q := by
-  obtain ⟨g, hg⟩ := hP
-  exact ⟨f ∘ g, hg.trans hf⟩
-
-theorem IsPLSphere.of_isPLHomeomorphOn [FiniteDimensional ℝ F] {n : ℕ}
-    {P : Set E} (hP : IsPLSphere n P) {f : E → F} {Q : Set F} (hf : IsPLHomeomorphOn f P Q) :
-    IsPLSphere n Q := by
-  obtain ⟨g, hg⟩ := hP
-  exact ⟨f ∘ g, hg.trans hf⟩
 
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_PLHomeomorph
@@ -4307,11 +3874,6 @@ theorem IsPLHomeomorphOn.congr {f g : E → F} {P : Set E} {Q : Set F} (h : IsPL
   have h4 : f (Function.invFunOn f P y) = y := h.bijOn.invOn_invFunOn.2 hy
   exact h.bijOn.injOn h1 h3 (by rw [← hfg h1, h2, h4])
 
-theorem IsPLHomeomorphOn.homeomorph_symm {e : E ≃ₜ F} {P : Set E} {Q : Set F}
-    (h : IsPLHomeomorphOn e P Q) : IsPLHomeomorphOn e.symm Q P := by
-  refine h.symm.congr fun y hy => ?_
-  exact e.injective ((e.apply_symm_apply y).trans (h.bijOn.invOn_invFunOn.2 hy).symm)
-
 theorem simplicialMap_eq_of_forall_affineOn (K : Geometry.SimplicialComplex ℝ E) (f : E → F)
     (hf : ∀ s ∈ K.faces, ∃ A : E →ᵃ[ℝ] F, EqOn f A (convexHull ℝ (s : Set E))) :
     EqOn (simplicialMap K f) f K.space := by
@@ -4398,23 +3960,6 @@ theorem IsPLHomeomorphOn.restrict {f : E → F} {P : Set E} {Q : Set F} (h : IsP
   have h4 : f (Function.invFunOn f P y) = y := h.bijOn.invOn_invFunOn.2 (himgQ hy)
   exact h.bijOn.injOn (hsub h1) h3 (h2.trans h4.symm)
 
-theorem IsPLHomeomorphOn.isPolyhedron_preimage {f : E → F} {P : Set E} {Q : Set F}
-    (h : IsPLHomeomorphOn f P Q) {R : Set F} (hR : IsPolyhedron R) (hRQ : R ⊆ Q) :
-    IsPolyhedron (P ∩ f ⁻¹' R) := by
-  have hsymm := h.symm
-  have heq : P ∩ f ⁻¹' R = Function.invFunOn f P '' R := by
-    ext x
-    constructor
-    · rintro ⟨hxP, hxR⟩
-      exact ⟨f x, hxR, h.bijOn.invOn_invFunOn.1 hxP⟩
-    · rintro ⟨y, hyR, rfl⟩
-      refine ⟨h.bijOn.surjOn.mapsTo_invFunOn (hRQ hyR), ?_⟩
-      rw [mem_preimage, h.bijOn.invOn_invFunOn.2 (hRQ hyR)]
-      exact hyR
-  rw [heq]
-  exact hR.image_of_isPiecewiseAffineOn
-    (hsymm.isPiecewiseAffineOn.mono_of_isPolyhedron hR hRQ) (hsymm.bijOn.injOn.mono hRQ)
-
 theorem isPLHomeomorphOn_of_isPiecewiseAffineOn_of_bijOn {f : E → F} {P : Set E}
     {Q : Set F} (hP : IsPolyhedron P) (hf : IsPiecewiseAffineOn f P) (hbij : BijOn f P Q) :
     IsPLHomeomorphOn f P Q := by
@@ -4448,9 +3993,6 @@ def restrict : Geometry.SimplicialComplex ℝ E where
   indep hs := K.indep hs.1
   inter_subset_convexHull hs ht := K.inter_subset_convexHull hs.1 ht.1
 
-theorem mem_restrict_faces_iff {s : Finset E} :
-    s ∈ (restrict K Q).faces ↔ s ∈ K.faces ∧ convexHull ℝ (s : Set E) ⊆ Q := Iff.rfl
-
 theorem restrict_faces_subset : (restrict K Q).faces ⊆ K.faces := fun _ hs => hs.1
 
 theorem restrict_faces_finite [Finite K.faces] : (restrict K Q).faces.Finite :=
@@ -4466,31 +4008,7 @@ theorem restrict_space_of_eq_biUnion
     (restrict K Q).space = Q :=
   h.symm
 
-theorem restrict_restrict (R : Set E) : restrict (restrict K Q) R = restrict K (Q ∩ R) := by
-  ext s
-  change ((s ∈ K.faces ∧ convexHull ℝ (s : Set E) ⊆ Q) ∧
-    convexHull ℝ (s : Set E) ⊆ R) ↔ s ∈ K.faces ∧ convexHull ℝ (s : Set E) ⊆ Q ∩ R
-  rw [subset_inter_iff]
-  tauto
-
 variable {K Q}
-
-theorem restrict_space_mono {R : Set E} (hQR : Q ⊆ R) :
-    (restrict K Q).space ⊆ (restrict K R).space := by
-  intro x hx
-  obtain ⟨s, hs, hxs⟩ := (restrict K Q).mem_space_iff.mp hx
-  exact (restrict K R).convexHull_subset_space ⟨hs.1, hs.2.trans hQR⟩ hxs
-
-theorem restrict_convexHull_space {s : Finset E} (hs : s ∈ K.faces) :
-    (restrict K (convexHull ℝ (s : Set E))).space = convexHull ℝ (s : Set E) :=
-  Subset.antisymm (restrict_space_subset _ _)
-    ((restrict K _).convexHull_subset_space ⟨hs, subset_rfl⟩)
-
-theorem restrict_union_space {P : Set E} (hP : (restrict K P).space = P)
-    (hQ : (restrict K Q).space = Q) : (restrict K (P ∪ Q)).space = P ∪ Q := by
-  refine Subset.antisymm (restrict_space_subset _ _) (union_subset ?_ ?_)
-  · exact hP.symm.subset.trans (restrict_space_mono subset_union_left)
-  · exact hQ.symm.subset.trans (restrict_space_mono subset_union_right)
 
 theorem restrict_isSubdivision (L : Geometry.SimplicialComplex ℝ E)
     (hL : ∀ t ∈ L.faces, convexHull ℝ (t : Set E) =
@@ -4537,27 +4055,6 @@ theorem IsSubdivision.restrict {R : Geometry.SimplicialComplex ℝ E}
     (hR : IsSubdivision R K) (L : Geometry.SimplicialComplex ℝ E) (hLK : L.faces ⊆ K.faces) :
     IsSubdivision (restrict R L.space) L :=
   restrict_isSubdivision L fun _ ht => hR.convexHull_eq_biUnion (hLK ht)
-
-theorem exists_isSubdivision_subcomplexes_closedStars_subset_cover [FiniteDimensional ℝ E]
-    (K : Geometry.SimplicialComplex ℝ E) [Finite K.faces]
-    {J : Type*} [Finite J] (Q : J → Set E) (hQ : ∀ j, IsPolyhedron (Q j))
-    (hQK : ∀ j, Q j ⊆ K.space) {ι : Type*} (U : ι → Set E)
-    (hU : ∀ i, IsOpen (((↑) : K.space → E) ⁻¹' U i)) (hcover : K.space ⊆ ⋃ i, U i) :
-    ∃ R : Geometry.SimplicialComplex ℝ E, IsSubdivision R K ∧ R.faces.Finite ∧
-      (∀ j, (restrict R (Q j)).space = Q j) ∧
-      ∀ s ∈ R.faces, ∃ i, (⋃ v ∈ s, closedStar R v) ⊆ U i := by
-  obtain ⟨K₀, hK₀, hfinite₀, hQ₀⟩ := exists_isSubdivision_subcomplexes K Q hQ hQK
-  have : Finite K₀.faces := hfinite₀.to_subtype
-  have hU₀ : ∀ i, IsOpen (((↑) : K₀.space → E) ⁻¹' U i) := by
-    rw [hK₀.space_eq]
-    exact hU
-  have hcover₀ : K₀.space ⊆ ⋃ i, U i := by rwa [hK₀.space_eq]
-  obtain ⟨R, hR, hfinite, hstars⟩ :=
-    exists_isSubdivision_closedStars_subset_cover K₀ U hU₀ hcover₀
-  refine ⟨R, hR.trans hK₀, hfinite, fun j => ?_, hstars⟩
-  have hsub := hR.restrict (restrict K₀ (Q j)) (restrict_faces_subset K₀ (Q j))
-  rw [restrict_space_of_eq_biUnion K₀ (Q j) (hQ₀ j)] at hsub
-  exact hsub.space_eq.trans (restrict_space_of_eq_biUnion K₀ (Q j) (hQ₀ j))
 
 end Restrict
 
@@ -4643,70 +4140,6 @@ theorem IsPLHomeomorphOn.union [FiniteDimensional ℝ E] [FiniteDimensional ℝ 
     (hf.isPiecewiseAffineOn.union_of_isClosed hg.isPiecewiseAffineOn hP.isClosed hQ.isClosed)
     (hf.bijOn.union hg.bijOn hinj)
 
-open Classical in
-theorem IsPLHomeomorphOn.piecewise [FiniteDimensional ℝ E] [FiniteDimensional ℝ F]
-    {f g : E → F} {P Q : Set E} {R S : Set F}
-    (hf : IsPLHomeomorphOn f P R) (hg : IsPLHomeomorphOn g Q S)
-    (hP : IsPolyhedron P) (hQ : IsPolyhedron Q) (hfg : EqOn f g (P ∩ Q))
-    (hmeet : f '' (P ∩ Q) = R ∩ S) :
-    IsPLHomeomorphOn (P.piecewise f g) (P ∪ Q) (R ∪ S) := by
-  have hleft : EqOn (P.piecewise f g) f P := P.piecewise_eqOn f g
-  have hright : EqOn (P.piecewise f g) g Q := by
-    intro x hx
-    by_cases hxP : x ∈ P
-    · rw [P.piecewise_eq_of_mem f g hxP, hfg ⟨hxP, hx⟩]
-    · exact P.piecewise_eq_of_notMem f g hxP
-  exact (hf.congr hleft).union (hg.congr hright) hP hQ
-    (((hleft.mono inter_subset_left).image_eq).trans hmeet)
-
-theorem IsPiecewiseAffineWithinAt.inter_preimage_of_isHPolytope [FiniteDimensional ℝ E]
-    {f : E → F} {s : Set E} {x : E} (hf : IsPiecewiseAffineWithinAt f s x) {C : Set F}
-    (hC : IsHPolytope C) : IsPiecewiseAffineWithinAt f (s ∩ f ⁻¹' C) x := by
-  obtain ⟨ι, hι, Cs, A, hCA, hnhds⟩ := hf
-  have := hι
-  refine ⟨ι, inferInstance, fun i => Cs i ∩ A i ⁻¹' C, A, fun i =>
-    ⟨(hCA i).1.inter_preimage hC _, ?_, (hCA i).2.2.mono inter_subset_left⟩, ?_⟩
-  · rintro y ⟨hy, hyA⟩
-    refine ⟨(hCA i).2.1 hy, ?_⟩
-    rw [mem_preimage, (hCA i).2.2 hy]
-    exact hyA
-  · have heq : (⋃ i, Cs i ∩ A i ⁻¹' C) = (⋃ i, Cs i) ∩ f ⁻¹' C := by
-      ext y
-      simp only [mem_iUnion, mem_inter_iff, mem_preimage]
-      constructor
-      · rintro ⟨i, hy, hyA⟩
-        refine ⟨⟨i, hy⟩, ?_⟩
-        rw [(hCA i).2.2 hy]
-        exact hyA
-      · rintro ⟨⟨i, hy⟩, hyf⟩
-        refine ⟨i, hy, ?_⟩
-        rw [← (hCA i).2.2 hy]
-        exact hyf
-    rw [heq]
-    exact Filter.inter_mem (nhdsWithin_mono x inter_subset_left hnhds)
-      (Filter.mem_of_superset self_mem_nhdsWithin inter_subset_right)
-
-theorem IsPiecewiseAffineOn.inter_preimage_of_isHPolytope [FiniteDimensional ℝ E] {f : E → F}
-    {s : Set E} (hf : IsPiecewiseAffineOn f s) {C : Set F} (hC : IsHPolytope C) :
-    IsPiecewiseAffineOn f (s ∩ f ⁻¹' C) :=
-  fun x hx => (hf x hx.1).inter_preimage_of_isHPolytope hC
-
-theorem IsPiecewiseAffineWithinAt.inter_of_isHPolytope {f : E → F}
-    {s : Set E} {x : E} (hf : IsPiecewiseAffineWithinAt f s x) {C : Set E} (hC : IsHPolytope C) :
-    IsPiecewiseAffineWithinAt f (s ∩ C) x := by
-  obtain ⟨ι, hι, Cs, A, hCA, hnhds⟩ := hf
-  have := hι
-  refine ⟨ι, inferInstance, fun i => Cs i ∩ C, A, fun i => ⟨(hCA i).1.inter hC,
-    inter_subset_inter_left _ (hCA i).2.1, (hCA i).2.2.mono inter_subset_left⟩, ?_⟩
-  rw [← iUnion_inter]
-  exact Filter.inter_mem (nhdsWithin_mono x inter_subset_left hnhds)
-    (Filter.mem_of_superset self_mem_nhdsWithin inter_subset_right)
-
-theorem IsPiecewiseAffineOn.inter_of_isHPolytope {f : E → F} {s : Set E}
-    (hf : IsPiecewiseAffineOn f s) {C : Set E} (hC : IsHPolytope C) :
-    IsPiecewiseAffineOn f (s ∩ C) :=
-  fun x hx => (hf x hx.1).inter_of_isHPolytope hC
-
 theorem isPolyhedron_inter_preimage_of_isCompact [FiniteDimensional ℝ E] {f : E → F} {S : Set E}
     (hf : IsPiecewiseAffineOn f S) {C : Set F} (hC : IsHPolytope C)
     (hcomp : IsCompact (S ∩ f ⁻¹' C)) : IsPolyhedron (S ∩ f ⁻¹' C) := by
@@ -4733,7 +4166,6 @@ theorem isPolyhedron_inter_preimage_of_isCompact [FiniteDimensional ℝ E] {f : 
   exact IsPolyhedron.iUnion fun p =>
     ((hCA p.1 (ht p.1 p.1.2).1 p.2).1.inter_preimage hC _).isPolyhedron
 
-
 structure PLPieceIn (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (n : ℕ) (X : Type u)
     [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin n)) X] (Y : Set X) where
   complex : Geometry.SimplicialComplex ℝ E
@@ -4753,18 +4185,6 @@ structure PLPiece (n : ℕ) (X : Type u) [TopologicalSpace X]
   piece : PLPieceIn (EuclideanSpace ℝ (Fin ambientDim)) n X Y
 
 variable {n : ℕ} {X : Type u} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin n)) X]
-
-def PLPiece.toPLTriangulation (T : PLPiece n X univ) : PLTriangulation n X where
-  ambientDim := T.ambientDim
-  complex := T.piece.complex
-  finite_faces := T.piece.finite_faces.to_subtype
-  map := T.piece.map
-  bijOn := T.piece.bijOn
-  continuousOn := T.piece.continuousOn
-  isPiecewiseAffineOn_chart := T.piece.isPiecewiseAffineOn_chart
-  isPiecewiseAffineOn_chart_symm := fun e he => by
-    have := T.piece.isPiecewiseAffineOn_chart_symm e he
-    rwa [preimage_univ, inter_univ] at this
 
 def PLPieceIn.subdivide {Y : Set X} (T : PLPieceIn E n X Y)
     (K' : Geometry.SimplicialComplex ℝ E) (h : IsSubdivision K' T.complex)
@@ -5561,9 +4981,7 @@ theorem IsRelFace.exists_sub {τ : Finset E} {d : Finset (Finset E)} (h : IsRelF
       · exact Or.inl ⟨hw, hwτ⟩
       · obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hwd
         exact Or.inr ⟨s, ⟨hs, hw⟩, rfl⟩
-    · rintro (⟨hw, -⟩ | ⟨s, ⟨-, hw⟩, rfl⟩)
-      · exact hw
-      · exact hw
+    · rintro (⟨hw, -⟩ | ⟨s, ⟨-, hw⟩, rfl⟩) <;> exact hw
 
 omit hL in
 theorem exists_relFace_of_mem_openSimplex_aux :
@@ -5890,19 +5308,11 @@ noncomputable def embedComplex [DecidableEq G] : Geometry.SimplicialComplex ℝ 
 
 variable [DecidableEq G]
 
-theorem mem_embedComplex_faces_iff {t : Finset G} :
-    t ∈ (embedComplex K Θ π hπΘ).faces ↔ ∃ s ∈ K.faces, t = s.image Θ := Iff.rfl
-
 theorem embedComplex_space : (embedComplex K Θ π hπΘ).space = simplicialMap K Θ '' K.space :=
   simplicialImage_space K Θ _ _
 
 theorem embedComplex_faces_finite [Finite K.faces] : (embedComplex K Θ π hπΘ).faces.Finite :=
   simplicialImage_faces_finite K Θ _ _
-
-theorem isPLHomeomorphOn_embedComplex [FiniteDimensional ℝ E] [FiniteDimensional ℝ G]
-    [Finite K.faces] :
-    IsPLHomeomorphOn (simplicialMap K Θ) K.space (embedComplex K Θ π hπΘ).space :=
-  isPLHomeomorphOn_simplicialImage K Θ _ _
 
 theorem mapsTo_embedComplex : MapsTo π (embedComplex K Θ π hπΘ).space K.space := by
   rw [embedComplex_space]
@@ -5915,11 +5325,6 @@ theorem simplicialMap_apply_of_mem_embedComplex_space {z : G}
   rw [embedComplex_space] at hz
   obtain ⟨x, hx, rfl⟩ := hz
   rw [apply_simplicialMap_of_leftInverse K Θ π hπΘ hx]
-
-theorem injOn_embedComplex : InjOn π (embedComplex K Θ π hπΘ).space := by
-  intro z hz z' hz' h
-  rw [← simplicialMap_apply_of_mem_embedComplex_space K Θ π hπΘ hz,
-    ← simplicialMap_apply_of_mem_embedComplex_space K Θ π hπΘ hz', h]
 
 theorem simplicialMap_mem_embedComplex_space {x : E} (hx : x ∈ K.space) :
     simplicialMap K Θ x ∈ (embedComplex K Θ π hπΘ).space := by
@@ -5972,14 +5377,6 @@ theorem continuous_glueFst : Continuous (glueFst E F) := continuous_fst
 
 theorem continuous_glueSnd : Continuous (glueSnd E F) := continuous_fst.comp continuous_snd
 
-theorem glueFst_glueEmbed₁ (v : E) : glueFst E F (glueEmbed₁ A₁ ψ v) = v := rfl
-
-theorem glueSnd_glueEmbed₁ (v : E) : glueSnd E F (glueEmbed₁ A₁ ψ v) = ψ v := rfl
-
-theorem glueSnd_glueEmbed₂ (w : F) : glueSnd E F (glueEmbed₂ A₂ ψ' w) = w := rfl
-
-theorem glueFst_glueEmbed₂ (w : F) : glueFst E F (glueEmbed₂ A₂ ψ' w) = ψ' w := rfl
-
 theorem glueHeight_glueEmbed₁_nonneg (v : E) : 0 ≤ glueHeight E F (glueEmbed₁ A₁ ψ v) := by
   change (0 : ℝ) ≤ (glueEmbed₁ A₁ ψ v).2.2
   rw [glueEmbed₁]
@@ -5996,19 +5393,9 @@ theorem glueHeight_glueEmbed₂_nonpos (w : F) : glueHeight E F (glueEmbed₂ A�
   rw [glueEmbed₂]
   split_ifs <;> norm_num
 
-theorem glueHeight_glueEmbed₂_eq_zero_iff (w : F) :
-    glueHeight E F (glueEmbed₂ A₂ ψ' w) = 0 ↔ {w} ∈ A₂.faces := by
-  change (glueEmbed₂ A₂ ψ' w).2.2 = 0 ↔ _
-  rw [glueEmbed₂]
-  split_ifs with h <;> simp [h]
-
 omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
 theorem glueEmbed₁_injective : Function.Injective (glueEmbed₁ A₁ ψ) :=
   fun _ _ h => congrArg Prod.fst h
-
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-theorem glueEmbed₂_injective : Function.Injective (glueEmbed₂ A₂ ψ') :=
-  fun _ _ h => congrArg (fun z : E × F × ℝ => z.2.1) h
 
 variable [DecidableEq E] [DecidableEq F]
 
@@ -6017,20 +5404,6 @@ noncomputable def glued₁ : Geometry.SimplicialComplex ℝ (E × F × ℝ) :=
 
 noncomputable def glued₂ : Geometry.SimplicialComplex ℝ (E × F × ℝ) :=
   embedComplex K₂ (glueEmbed₂ A₂ ψ') (glueSnd E F) fun _ _ _ _ => rfl
-
-theorem mem_glued₁_faces_iff {t : Finset (E × F × ℝ)} :
-    t ∈ (glued₁ K₁ A₁ ψ).faces ↔ ∃ s ∈ K₁.faces, t = s.image (glueEmbed₁ A₁ ψ) := Iff.rfl
-
-theorem mem_glued₂_faces_iff {t : Finset (E × F × ℝ)} :
-    t ∈ (glued₂ K₂ A₂ ψ').faces ↔ ∃ s ∈ K₂.faces, t = s.image (glueEmbed₂ A₂ ψ') := Iff.rfl
-
-theorem glued₁_space :
-    (glued₁ K₁ A₁ ψ).space = simplicialMap K₁ (glueEmbed₁ A₁ ψ) '' K₁.space :=
-  embedComplex_space K₁ _ _ _
-
-theorem glued₂_space :
-    (glued₂ K₂ A₂ ψ').space = simplicialMap K₂ (glueEmbed₂ A₂ ψ') '' K₂.space :=
-  embedComplex_space K₂ _ _ _
 
 theorem glued₁_faces_finite [Finite K₁.faces] : (glued₁ K₁ A₁ ψ).faces.Finite :=
   embedComplex_faces_finite K₁ _ _ _
@@ -6117,17 +5490,6 @@ theorem IsGlueIso.singleton_mem (h : IsGlueIso A₁ A₂ ψ ψ') {v : E} (hv : {
   have := h.image₁ _ hv
   rwa [Finset.image_singleton] at this
 
-theorem IsGlueIso.image_image_left (h : IsGlueIso A₁ A₂ ψ ψ') {s : Finset E}
-    (hs : s ∈ A₁.faces) : (s.image ψ).image ψ' = s := by
-  rw [Finset.image_image]
-  calc
-    s.image (ψ' ∘ ψ) = s.image id := Finset.image_congr fun v hv => h.left s hs v hv
-    _ = s := Finset.image_id
-
-theorem IsGlueIso.image_image_right (h : IsGlueIso A₁ A₂ ψ ψ') {t : Finset F}
-    (ht : t ∈ A₂.faces) : (t.image ψ').image ψ = t :=
-  h.symm.image_image_left ht
-
 theorem image_glueEmbed₁_eq (h : IsGlueIso A₁ A₂ ψ ψ') {s : Finset E} (hs : s ∈ A₁.faces) :
     s.image (glueEmbed₁ A₁ ψ) = (s.image ψ).image (glueEmbed₂ A₂ ψ') := by
   rw [Finset.image_image]
@@ -6136,15 +5498,6 @@ theorem image_glueEmbed₁_eq (h : IsGlueIso A₁ A₂ ψ ψ') {s : Finset E} (h
     A₁.down_closed hs (Finset.singleton_subset_iff.mpr hv) (Finset.singleton_nonempty v)
   change glueEmbed₁ A₁ ψ v = glueEmbed₂ A₂ ψ' (ψ v)
   rw [glueEmbed₁, glueEmbed₂, if_pos hv₁, if_pos (h.singleton_mem hv₁), h.left s hs v hv]
-
-theorem image_glueEmbed₂_eq (h : IsGlueIso A₁ A₂ ψ ψ') {t : Finset F} (ht : t ∈ A₂.faces) :
-    t.image (glueEmbed₂ A₂ ψ') = (t.image ψ').image (glueEmbed₁ A₁ ψ) := by
-  rw [Finset.image_image]
-  refine Finset.image_congr fun w hw => ?_
-  have hw₂ : {w} ∈ A₂.faces :=
-    A₂.down_closed ht (Finset.singleton_subset_iff.mpr hw) (Finset.singleton_nonempty w)
-  change glueEmbed₂ A₂ ψ' w = glueEmbed₁ A₁ ψ (ψ' w)
-  rw [glueEmbed₁, glueEmbed₂, if_pos hw₂, if_pos (h.symm.singleton_mem hw₂), h.right t ht w hw]
 
 theorem exists_face_filter_glued₁
     (hfull₁ : ∀ s ∈ K₁.faces, (∀ v ∈ s, {v} ∈ A₁.faces) → s ∈ A₁.faces)
@@ -6217,12 +5570,6 @@ noncomputable def gluedComplex (h : IsGlueIso A₁ A₂ ψ ψ') (hA₂ : A₂.fa
       rwa [inter_comm] at this
     · exact (glued₂ K₂ A₂ ψ').inter_subset_convexHull ht₁ ht₂
 
-theorem mem_gluedComplex_faces_iff (h : IsGlueIso A₁ A₂ ψ ψ') (hA₂ : A₂.faces ⊆ K₂.faces)
-    (hfull₁ : ∀ s ∈ K₁.faces, (∀ v ∈ s, {v} ∈ A₁.faces) → s ∈ A₁.faces)
-    {t : Finset (E × F × ℝ)} :
-    t ∈ (gluedComplex K₁ K₂ h hA₂ hfull₁).faces ↔
-      t ∈ (glued₁ K₁ A₁ ψ).faces ∨ t ∈ (glued₂ K₂ A₂ ψ').faces := Iff.rfl
-
 theorem gluedComplex_space (h : IsGlueIso A₁ A₂ ψ ψ') (hA₂ : A₂.faces ⊆ K₂.faces)
     (hfull₁ : ∀ s ∈ K₁.faces, (∀ v ∈ s, {v} ∈ A₁.faces) → s ∈ A₁.faces) :
     (gluedComplex K₁ K₂ h hA₂ hfull₁).space =
@@ -6272,7 +5619,6 @@ theorem glueSnd_simplicialMap_of_mem (hA₁ : A₁.faces ⊆ K₁.faces) {x : E}
 end GlueData
 
 section GlueMap
-
 
 variable {n : ℕ} {X : Type u} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin n)) X]
   [DecidableEq E] [DecidableEq F]
@@ -6577,17 +5923,6 @@ theorem PLPieceIn.exists_glue_of_full [FiniteDimensional ℝ E] [FiniteDimension
     gluedComplex_faces_finite T₁.complex T₂.complex h hA₂ hfull₁,
     gluedMap T₁.complex A₁ ψ T₁.map T₂.map, hbij, hcont, hchart, hsymm⟩, rfl, rfl⟩
 
-theorem PLPieceIn.glue_of_full [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [T2Space X]
-    {Y₁ Y₂ : Set X} (T₁ : PLPieceIn E n X Y₁) (T₂ : PLPieceIn F n X Y₂)
-    {A₂ : Geometry.SimplicialComplex ℝ F} {ψ' : F → E} (h : IsGlueIso A₁ A₂ ψ ψ')
-    (hA₁ : A₁.faces ⊆ T₁.complex.faces) (hA₂ : A₂.faces ⊆ T₂.complex.faces)
-    (hfull₁ : ∀ s ∈ T₁.complex.faces, (∀ v ∈ s, {v} ∈ A₁.faces) → s ∈ A₁.faces)
-    (hcompat : ∀ x ∈ A₁.space, T₂.map (simplicialMap A₁ ψ x) = T₁.map x)
-    (hoverlap : Y₁ ∩ Y₂ = T₁.map '' A₁.space) :
-    Nonempty (PLPieceIn (E × F × ℝ) n X (Y₁ ∪ Y₂)) := by
-  obtain ⟨T, -, -⟩ := T₁.exists_glue_of_full T₂ h hA₁ hA₂ hfull₁ hcompat hoverlap
-  exact ⟨T⟩
-
 end GlueMap
 
 theorem mem_faces_of_mem_relDerived_of_forall_singleton_mem {K L L' : Geometry.SimplicialComplex ℝ
@@ -6612,26 +5947,6 @@ theorem mem_faces_of_mem_relDerived_of_forall_singleton_mem {K L L' : Geometry.S
     · exact absurd h0 hne.ne_empty
     · exact absurd hne Finset.not_nonempty_empty
   · exact h0
-
-theorem PLPieceIn.glue {n : ℕ} {X : Type*} [TopologicalSpace X]
-    [ChartedSpace (EuclideanSpace ℝ (Fin n)) X] [DecidableEq E] [DecidableEq F]
-    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [T2Space X]
-    {Y₁ Y₂ : Set X} (T₁ : PLPieceIn E n X Y₁) (T₂ : PLPieceIn F n X Y₂)
-    {A₁ : Geometry.SimplicialComplex ℝ E} {A₂ : Geometry.SimplicialComplex ℝ F}
-    {ψ : E → F} {ψ' : F → E} (h : IsGlueIso A₁ A₂ ψ ψ')
-    (hA₁ : A₁.faces ⊆ T₁.complex.faces) (hA₂ : A₂.faces ⊆ T₂.complex.faces)
-    (hcompat : ∀ x ∈ A₁.space, T₂.map (simplicialMap A₁ ψ x) = T₁.map x)
-    (hoverlap : Y₁ ∩ Y₂ = T₁.map '' A₁.space) :
-    Nonempty (PLPieceIn (E × F × ℝ) n X (Y₁ ∪ Y₂)) := by
-  have hfin₁ := T₁.finite_faces.to_subtype
-  have hfinA₁ := (T₁.finite_faces.subset hA₁).to_subtype
-  have hc := centroid_mem_openSimplex_of_mem_faces T₁.complex
-  let T₁' := T₁.subdivide (relDerived hA₁ (IsSubdivision.refl A₁) hc)
-    (relDerived_isSubdivision hA₁ (IsSubdivision.refl A₁) hc)
-    (relDerived_faces_finite hA₁ (IsSubdivision.refl A₁) hc)
-  exact T₁'.glue_of_full T₂ h (faces_subset_relDerived hA₁ (IsSubdivision.refl A₁) hc) hA₂
-    (fun s hs hv => mem_faces_of_mem_relDerived_of_forall_singleton_mem hA₁
-      (IsSubdivision.refl A₁) hc hs hv) hcompat hoverlap
 
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_Gluing
@@ -6823,19 +6138,10 @@ theorem IsGlueIso.mapsTo_right (h : IsGlueIso A B φ φ') :
     MapsTo (simplicialMap B φ') B.space A.space :=
   simplicialMap_mapsTo B A φ' h.image₂
 
-theorem IsGlueIso.bijOn_left (h : IsGlueIso A B φ φ') :
-    BijOn (simplicialMap A φ) A.space B.space :=
-  InvOn.bijOn ⟨fun _ hx => h.simplicialMap_simplicialMap_left hx,
-    fun _ hy => h.simplicialMap_simplicialMap_right hy⟩ h.mapsTo_left h.mapsTo_right
-
 theorem IsGlueIso.bijOn_right (h : IsGlueIso A B φ φ') :
     BijOn (simplicialMap B φ') B.space A.space :=
   InvOn.bijOn ⟨fun _ hy => h.simplicialMap_simplicialMap_right hy,
     fun _ hx => h.simplicialMap_simplicialMap_left hx⟩ h.mapsTo_right h.mapsTo_left
-
-theorem IsGlueIso.image_left (h : IsGlueIso A B φ φ') :
-    simplicialMap A φ '' A.space = B.space :=
-  h.bijOn_left.image_eq
 
 theorem IsGlueIso.image_right (h : IsGlueIso A B φ φ') :
     simplicialMap B φ' '' B.space = A.space :=
@@ -6861,89 +6167,6 @@ theorem IsGlueIso.trans {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [
   · intro s hs v hv
     simp only [Function.comp_apply]
     rw [h.right _ (h'.image₂ s hs) (ψ' v) (Finset.mem_image_of_mem ψ' hv), h'.right s hs v hv]
-
-theorem IsGlueIso.simplicialMap_comp {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
-    (h : IsGlueIso A B φ φ') (ψ : F → G) {x : E} (hx : x ∈ A.space) :
-    simplicialMap B ψ (simplicialMap A φ x) = simplicialMap A (ψ ∘ φ) x := by
-  obtain ⟨s, hs, hxs⟩ := A.mem_space_iff.mp hx
-  have hinj : ∀ v ∈ s, ∀ w ∈ s, φ v = φ w → v = w := by
-    intro v hv w hw hvw
-    rw [← h.left s hs v hv, ← h.left s hs w hw, hvw]
-  let μ : F → ℝ := weights s x ∘ φ'
-  have hμ (v : E) (hv : v ∈ s) : μ (φ v) = weights s x v :=
-    congrArg (weights s x) (h.left s hs v hv)
-  have hsum : ∑ v ∈ s.image φ, μ v = 1 := by
-    rw [Finset.sum_image hinj]
-    exact (Finset.sum_congr rfl fun v hv => hμ v hv).trans (sum_weights hxs)
-  have hvec : ∑ v ∈ s.image φ, μ v • v = simplicialMap A φ x := by
-    rw [Finset.sum_image hinj, simplicialMap_eq_of_mem A φ hs hxs]
-    exact Finset.sum_congr rfl fun v hv => by rw [hμ v hv]
-  have hmem := simplicialMap_mem_convexHull_image A φ hs hxs
-  rw [simplicialMap_eq_of_mem B ψ (h.image₁ s hs) hmem,
-    simplicialMap_eq_of_mem A (ψ ∘ φ) hs hxs, Finset.sum_image hinj]
-  exact Finset.sum_congr rfl fun v hv => by
-    rw [weights_eq (B.indep (h.image₁ s hs)) hmem hsum hvec _ (Finset.mem_image_of_mem φ hv), hμ v
-        hv]
-    rfl
-
-theorem IsGlueIso.faces_eq_simplicialImageFaces (h : IsGlueIso A B φ φ') :
-    B.faces = simplicialImageFaces A φ := by
-  ext t
-  constructor
-  · intro ht
-    refine ⟨t.image φ', h.image₂ t ht, ?_⟩
-    rw [Finset.image_image]
-    have heq : t.image (φ ∘ φ') = t.image id :=
-      Finset.image_congr fun v hv => h.right t ht v hv
-    rw [heq, Finset.image_id]
-  · rintro ⟨s, hs, rfl⟩
-    exact h.image₁ s hs
-
-theorem IsGlueIso.exists_subcomplex (h : IsGlueIso A B φ φ')
-    (C : Geometry.SimplicialComplex ℝ E) (hC : C.faces ⊆ A.faces) :
-    ∃ D : Geometry.SimplicialComplex ℝ F, D.faces ⊆ B.faces ∧ IsGlueIso C D φ φ' := by
-  have hCB : simplicialImageFaces C φ ⊆ B.faces := by
-    rintro t ⟨s, hs, rfl⟩
-    exact h.image₁ s (hC hs)
-  let D : Geometry.SimplicialComplex ℝ F :=
-    { faces := simplicialImageFaces C φ
-      isRelLowerSet_faces := simplicialImageFaces_isRelLowerSet C φ
-      indep := fun hs => B.indep (hCB hs)
-      inter_subset_convexHull := fun hs ht => B.inter_subset_convexHull (hCB hs) (hCB ht) }
-  refine ⟨D, hCB, fun s hs => ⟨s, hs, rfl⟩, ?_,
-    fun s hs v hv => h.left s (hC hs) v hv, fun s hs v hv => h.right s (hCB hs) v hv⟩
-  rintro t ⟨s, hs, rfl⟩
-  rw [Finset.image_image]
-  have heq : s.image (φ' ∘ φ) = s.image id :=
-    Finset.image_congr fun v hv => h.left s (hC hs) v hv
-  rwa [heq, Finset.image_id]
-
-theorem IsGlueIso.image_regularNeighborhoodIn (h : IsGlueIso A B φ φ') {C : Set E}
-    (hCA : C ⊆ A.space) :
-    simplicialMap A φ '' (regularNeighborhoodIn A C).space =
-      (regularNeighborhoodIn B (simplicialMap A φ '' C)).space := by
-  apply Subset.antisymm
-  · rintro z ⟨x, hx, rfl⟩
-    obtain ⟨s, ⟨_, t, ht, hst, y, hyt, hyC⟩, hxs⟩ := (regularNeighborhoodIn A C).mem_space_iff.mp hx
-    have hxt := convexHull_mono (Finset.coe_subset.mpr hst) hxs
-    exact (regularNeighborhoodIn B (simplicialMap A φ '' C)).convexHull_subset_space
-      ⟨h.image₁ t ht, t.image φ, h.image₁ t ht, Finset.Subset.refl _,
-        simplicialMap A φ y, simplicialMap_mem_convexHull_image A φ ht hyt, y, hyC, rfl⟩
-      (simplicialMap_mem_convexHull_image A φ ht hxt)
-  · intro z hz
-    obtain ⟨s, ⟨_, t, ht, hst, y, hyt, hyC⟩, hzs⟩ :=
-      (regularNeighborhoodIn B (simplicialMap A φ '' C)).mem_space_iff.mp hz
-    have hzt := convexHull_mono (Finset.coe_subset.mpr hst) hzs
-    obtain ⟨u, hu, rfl⟩ := h.faces_eq_simplicialImageFaces.subset ht
-    have himage := image_convexHull_simplicialMap A φ hu
-      (injOn_of_injOn_simplicialMap A φ h.bijOn_left.injOn hu)
-    obtain ⟨x, hxu, hfx⟩ := himage.symm.subset hzt
-    obtain ⟨w, hwu, hfw⟩ := himage.symm.subset hyt
-    obtain ⟨a, ha, hfa⟩ := hyC
-    have haw : a = w := h.bijOn_left.injOn (hCA ha) (A.convexHull_subset_space hu hwu)
-      (hfa.trans hfw.symm)
-    exact ⟨x, (regularNeighborhoodIn A C).convexHull_subset_space
-      ⟨hu, u, hu, Finset.Subset.refl u, w, hwu, haw ▸ ha⟩ hxu, hfx⟩
 
 theorem IsGlueIso.exists_isSubdivision [FiniteDimensional ℝ F] (h : IsGlueIso A B φ φ')
     (B₂ : Geometry.SimplicialComplex ℝ F) (hB₂ : IsSubdivision B₂ B) [Finite B₂.faces] :
@@ -7122,26 +6345,6 @@ theorem PLPieceIn.exists_glue_with_regularNeighborhood {n : ℕ} {X : Type*} [To
     rw [hTmap]
     exact (gluedMap_of_mem R A₁ ψ T₁.map T₂.map hbound.1).symm
 
-theorem PLPieceIn.exists_glue_preserving_subcomplex {n : ℕ} {X : Type*} [TopologicalSpace X]
-    [ChartedSpace (EuclideanSpace ℝ (Fin n)) X] [DecidableEq E] [DecidableEq F]
-    [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [T2Space X]
-    {Y₁ Y₂ : Set X} (T₁ : PLPieceIn E n X Y₁) (T₂ : PLPieceIn F n X Y₂)
-    {A₁ : Geometry.SimplicialComplex ℝ E} {A₂ : Geometry.SimplicialComplex ℝ F}
-    {ψ : E → F} {ψ' : F → E} (h : IsGlueIso A₁ A₂ ψ ψ')
-    (hA₁ : A₁.faces ⊆ T₁.complex.faces) (hA₂ : A₂.faces ⊆ T₂.complex.faces)
-    (hcompat : ∀ x ∈ A₁.space, T₂.map (simplicialMap A₁ ψ x) = T₁.map x)
-    (hoverlap : Y₁ ∩ Y₂ = T₁.map '' A₁.space)
-    (B : Geometry.SimplicialComplex ℝ E) (hB : B.faces ⊆ T₁.complex.faces)
-    (hdis : Disjoint B.space A₁.space) :
-    ∃ T : PLPieceIn (E × F × ℝ) n X (Y₁ ∪ Y₂),
-      ∃ B' : Geometry.SimplicialComplex ℝ (E × F × ℝ),
-        ∃ φ : E → E × F × ℝ, ∃ φ' : E × F × ℝ → E,
-          B'.faces ⊆ T.complex.faces ∧ IsGlueIso B B' φ φ' ∧
-            ∀ x ∈ B.space, T.map (simplicialMap B φ x) = T₁.map x := by
-  obtain ⟨T, B', φ, φ', hB', hiso, hmap, -⟩ :=
-    T₁.exists_glue_with_regularNeighborhood T₂ h hA₁ hA₂ hcompat hoverlap B hB hdis
-  exact ⟨T, B', φ, φ', hB', hiso, hmap⟩
-
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_RelativeGluing
 
@@ -7211,7 +6414,6 @@ theorem IsPiecewiseAffineOn.inter_preimage_of_isPolyhedron [FiniteDimensional �
     (hP : IsPolyhedron P) : IsPiecewiseAffineOn f (s ∩ f ⁻¹' P) :=
   fun x hx => (hf x hx.1).inter_preimage_of_isPolyhedron hP
 
-
 variable {n : ℕ} {X : Type u} [TopologicalSpace X]
   [ChartedSpace (EuclideanSpace ℝ (Fin n)) X] [FiniteDimensional ℝ E]
 
@@ -7259,14 +6461,6 @@ def PLPieceIn.restrict {Y : Set X} (T : PLPieceIn E n X Y)
     exact T.bijOn.injOn (hsub hmem) (T.bijOn.surjOn.mapsTo_invFunOn hY)
       ((hbij.invOn_invFunOn.2 hy.2).trans (T.bijOn.invOn_invFunOn.2 hY).symm)
 
-theorem PLPieceIn.restrict_complex {Y : Set X} (T : PLPieceIn E n X Y)
-    (L : Geometry.SimplicialComplex ℝ E) (hL : L.faces ⊆ T.complex.faces) :
-    (T.restrict L hL).complex = L := rfl
-
-theorem PLPieceIn.restrict_map {Y : Set X} (T : PLPieceIn E n X Y)
-    (L : Geometry.SimplicialComplex ℝ E) (hL : L.faces ⊆ T.complex.faces) :
-    (T.restrict L hL).map = T.map := rfl
-
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_PieceRestrict
 
@@ -7275,7 +6469,6 @@ open Set Topology
 open scoped Manifold
 
 namespace DifferentialGeometry.Topology.PiecewiseLinear
-
 
 variable {n : ℕ} {X : Type u} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin n)) X]
 
@@ -7386,10 +6579,6 @@ noncomputable def chartPiece [HasGroupoid X (plGroupoid n)]
     rw [chartComplex_space]
     exact isPiecewiseAffineOn_chart_chart_symm e he hC hCe e' he'
 
-theorem chartPiece_map [HasGroupoid X (plGroupoid n)] (he : e ∈ atlas (EuclideanSpace ℝ (Fin n)) X)
-    {C : Set (EuclideanSpace ℝ (Fin n))} (hC : IsHPolytope C) (hCe : C ⊆ e.target) :
-    (chartPiece e he hC hCe).map = e.symm := rfl
-
 theorem chartPiece_space [HasGroupoid X (plGroupoid n)]
     (he : e ∈ atlas (EuclideanSpace ℝ (Fin n)) X) {C : Set (EuclideanSpace ℝ (Fin n))}
     (hC : IsHPolytope C) (hCe : C ⊆ e.target) : (chartPiece e he hC hCe).complex.space = C :=
@@ -7416,7 +6605,6 @@ open Set Topology
 open scoped Manifold
 
 namespace DifferentialGeometry.Topology.PiecewiseLinear
-
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ} {X : Type u}
   [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin n)) X]
@@ -7618,7 +6806,6 @@ open scoped Manifold
 
 namespace DifferentialGeometry.Topology.PiecewiseLinear
 
-
 variable {n : ℕ} {X : Type u} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin n)) X]
 
 theorem PLPiece.exists_union_chart [T2Space X] [HasGroupoid X (plGroupoid n)] {Y : Set X}
@@ -7661,11 +6848,6 @@ theorem exists_pLPiece_univ [CompactSpace X] [T2Space X] [Nonempty X]
   rw [huniv] at T
   exact ⟨T⟩
 
-theorem exists_pLTriangulation [CompactSpace X] [T2Space X] [Nonempty X]
-    [HasGroupoid X (plGroupoid n)] : Nonempty (PLTriangulation n X) := by
-  obtain ⟨T⟩ := exists_pLPiece_univ (n := n) (X := X)
-  exact ⟨T.toPLTriangulation⟩
-
 end DifferentialGeometry.Topology.PiecewiseLinear
 end Mod_TriangulationExistence
 
@@ -7706,19 +6888,6 @@ theorem starComplex_space (hv : {v} ∈ K.faces) : (starComplex K v).space = clo
     refine (starComplex K v).convexHull_subset_space ⟨hs, ?_⟩ hxs
     rw [Finset.insert_eq_of_mem hvs']
     exact hs
-
-theorem geometricLink_starComplex :
-    SimplicialComplex.geometricLink (starComplex K v) {v} = SimplicialComplex.geometricLink K {v} :=
-        by
-  ext t
-  rw [SimplicialComplex.mem_geometricLink_singleton, SimplicialComplex.mem_geometricLink_singleton,
-    mem_starComplex_faces_iff, Finset.insert_idem]
-  tauto
-
-theorem singleton_mem_starComplex (hv : {v} ∈ K.faces) : {v} ∈ (starComplex K v).faces := by
-  refine ⟨hv, ?_⟩
-  rw [Finset.insert_eq_of_mem (Finset.mem_singleton_self v)]
-  exact hv
 
 end Star
 end DifferentialGeometry.Topology.PiecewiseLinear

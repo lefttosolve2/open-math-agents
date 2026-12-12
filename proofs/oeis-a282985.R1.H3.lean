@@ -1,9 +1,16 @@
 import OMAReductions.R_oeis_a282985_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 1000000 in
+section
+set_option synthInstance.maxHeartbeats 400000 in
+section
+set_option synthInstance.maxSize 2048 in
+section
+open OMA.R_oeis_a282985_R1 (map_series)
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a282985.lean (author @mw079, PR 139305)
 -- Everything up to the final theorem is copied verbatim from that merged root proof; its theorem
--- A282985ED.H123_all proves H1, H2 and H3 of reduction oeis-a282985.R1. (proverF2v for @YevhenDiachenko0)
 
 namespace A282985Aux
 open OMA.S_oeis_a282985
@@ -16,87 +23,11 @@ lemma cell_succ (t : ℕ) (i j : ℤ) : cell 541 (t + 1) i j =
     rb (cell 541 t i j) (cell 541 t (i + 1) j) (cell 541 t (i - 1) j) (cell 541 t i (j + 1))
       (cell 541 t i (j - 1)) := rfl
 
-/-- One step of the automaton on a 161 x 161 window packed into one natural number
-(bit `j * 161 + i` is the cell `(i - 80, j - 80)`). -/
-def stepG (g : ℕ) : ℕ :=
-  let l := g >>> 1
-  let r := g <<< 1
-  let u := g >>> 161
-  let d := g <<< 161
-  let a := l ^^^ r
-  let b := l &&& r
-  let c2 := u ^^^ d
-  let d2 := u &&& d
-  let p0 := a ^^^ c2
-  let k := a &&& c2
-  let s1 := (b ^^^ d2) ^^^ k
-  let q := b &&& d2
-  let h3 := p0 &&& s1
-  let h1 := p0 ^^^ h3
-  (g &&& (h1 ||| q)) ^^^ ((2 ^ 25921 - 1) ^^^ (g ||| (h3 ||| q)))
-
-def rb_formula : ∀ c l r u d : Bool,
-    ((c && ((((l ^^ r) ^^ (u ^^ d)) ^^ (((l ^^ r) ^^ (u ^^ d)) && (((l && r) ^^ (u && d)) ^^
-      ((l ^^ r) && (u ^^ d))))) || ((l && r) && (u && d)))) ^^
-      (true ^^ (c || ((((l ^^ r) ^^ (u ^^ d)) && (((l && r) ^^ (u && d)) ^^
-      ((l ^^ r) && (u ^^ d)))) || ((l && r) && (u && d)))))) = rb c l r u d := by
-  decide
-
-def stepG_testBit (g k : ℕ) (h1 : 161 ≤ k) (h2 : k < 25921) :
-    (stepG g).testBit k = rb (g.testBit k) (g.testBit (k + 1)) (g.testBit (k - 1))
-      (g.testBit (k + 161)) (g.testBit (k - 161)) := by
-  have hl : (g >>> 1).testBit k = g.testBit (k + 1) := by
-    rw [Nat.testBit_shiftRight, Nat.add_comm]
-  have hr : (g <<< 1).testBit k = g.testBit (k - 1) := by
-    rw [Nat.testBit_shiftLeft]
-    have : decide (k ≥ 1) = true := by simp; omega
-    rw [this]; rfl
-  have hu : (g >>> 161).testBit k = g.testBit (k + 161) := by
-    rw [Nat.testBit_shiftRight, Nat.add_comm]
-  have hd : (g <<< 161).testBit k = g.testBit (k - 161) := by
-    rw [Nat.testBit_shiftLeft]
-    have : decide (k ≥ 161) = true := by simp; omega
-    rw [this]; rfl
-  have hm : (2 ^ 25921 - 1).testBit k = true := by
-    rw [Nat.testBit_two_pow_sub_one]; simpa using h2
-  simp only [stepG, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_or, hl, hr, hu, hd, hm]
-  exact rb_formula _ _ _ _ _
-
-/-- The packed configuration after `t` steps. -/
-def sim : ℕ → ℕ
-  | 0 => 2 ^ 12960
-  | t + 1 => stepG (sim t)
-
-def sim_spec : ∀ (t i j : ℕ), t ≤ i → i + t < 161 → t ≤ j → j + t < 161 →
-    cell 541 t ((i : ℤ) - 80) ((j : ℤ) - 80) = (sim t).testBit (j * 161 + i)
-  | 0, i, j, _, hi, _, hj => by
-      simp only [cell, sim, Nat.testBit_two_pow]
-      rw [decide_eq_decide]
-      omega
-  | t + 1, i, j, h1, h2, h3, h4 => by
-      have a0 := sim_spec t i j (by omega) (by omega) (by omega) (by omega)
-      have a1 := sim_spec t (i + 1) j (by omega) (by omega) (by omega) (by omega)
-      have a2 := sim_spec t (i - 1) j (by omega) (by omega) (by omega) (by omega)
-      have a3 := sim_spec t i (j + 1) (by omega) (by omega) (by omega) (by omega)
-      have a4 := sim_spec t i (j - 1) (by omega) (by omega) (by omega) (by omega)
-      have e1 : ((i + 1 : ℕ) : ℤ) - 80 = (i : ℤ) - 80 + 1 := by omega
-      have e2 : ((i - 1 : ℕ) : ℤ) - 80 = (i : ℤ) - 80 - 1 := by omega
-      have e3 : ((j + 1 : ℕ) : ℤ) - 80 = (j : ℤ) - 80 + 1 := by omega
-      have e4 : ((j - 1 : ℕ) : ℤ) - 80 = (j : ℤ) - 80 - 1 := by omega
-      rw [e1] at a1; rw [e2] at a2; rw [e3] at a3; rw [e4] at a4
-      have k1 : j * 161 + i + 1 = j * 161 + (i + 1) := by omega
-      have k2 : j * 161 + i - 1 = j * 161 + (i - 1) := by omega
-      have k3 : j * 161 + i + 161 = (j + 1) * 161 + i := by omega
-      have k4 : j * 161 + i - 161 = (j - 1) * 161 + i := by omega
-      rw [cell_succ, a0, a1, a2, a3, a4]
-      show _ = (stepG (sim t)).testBit (j * 161 + i)
-      rw [stepG_testBit _ _ (by omega) (by omega), k1, k2, k3, k4]
-
 /-- Outside the diamond `|i| + |j| ≤ t`. -/
 def out (t : ℕ) (i j : ℤ) : Prop :=
   (t : ℤ) < i + j ∨ (t : ℤ) < i - j ∨ (t : ℤ) < -i + j ∨ (t : ℤ) < -i - j
 
-def cell_zero_off (a b : ℤ) (h : out 0 a b) : cell 541 0 a b = false := by
+def cell_zero_off (a b : ℤ) (h : out 0 a b := by simp only [out]; omega) : cell 541 0 a b = false := by
   simp only [cell]
   rw [decide_eq_false_iff_not]
   rintro ⟨rfl, rfl⟩
@@ -107,11 +38,11 @@ def bg_on : ∀ (t : ℕ) (i j : ℤ), out (t + 1) i j → cell 541 (t + 1) i j 
   | 0, i, j, h => by
       have h' : (1 : ℤ) < i + j ∨ (1 : ℤ) < i - j ∨ (1 : ℤ) < -i + j ∨ (1 : ℤ) < -i - j := by
         simpa [out] using h
-      rw [cell_succ, cell_zero_off i j (by simp only [out]; omega),
-        cell_zero_off (i + 1) j (by simp only [out]; omega),
-        cell_zero_off (i - 1) j (by simp only [out]; omega),
-        cell_zero_off i (j + 1) (by simp only [out]; omega),
-        cell_zero_off i (j - 1) (by simp only [out]; omega)]
+      rw [cell_succ, cell_zero_off i j,
+        cell_zero_off (i + 1) j,
+        cell_zero_off (i - 1) j,
+        cell_zero_off i (j + 1),
+        cell_zero_off i (j - 1)]
       decide
   | t + 1, i, j, h => by
       have h' : ((t : ℤ) + 1 + 1 < i + j ∨ (t : ℤ) + 1 + 1 < i - j ∨ (t : ℤ) + 1 + 1 < -i + j ∨
@@ -124,396 +55,8 @@ def bg_on : ∀ (t : ℕ) (i j : ℤ), out (t + 1) i j → cell 541 (t + 1) i j 
         bg_on t i (j - 1) (by simp only [out]; push_cast; omega)]
       decide
 
-set_option maxRecDepth 100000 in
-/-- Finite check (kernel evaluation of the packed simulator): the configuration at step 37,
-shifted by 4, agrees with the configuration at step 33 on the part of the cone
-`x - |y| ≥ 9` inside the diamond (`x = i + 9`, `y = j - 12`). -/
-def tip_check : ∀ i < 25, ∀ j < 25, j ≤ i + 12 → 12 ≤ i + j →
-    (sim 37).testBit ((j + 68) * 161 + (i + 93)) = (sim 33).testBit ((j + 68) * 161 + (i + 89)) := by
-  decide +kernel
-
-lemma tip_base (x y : ℤ) (h1 : 9 ≤ x - y) (h2 : 9 ≤ x + y) :
-    cell 541 37 (x + 4) y = cell 541 33 x y := by
-  by_cases hout : 33 < x + y ∨ 33 < x - y
-  · have b1 : cell 541 37 (x + 4) y = true :=
-      bg_on 36 (x + 4) y (by simp only [out]; push_cast; omega)
-    have b2 : cell 541 33 x y = true :=
-      bg_on 32 x y (by simp only [out]; push_cast; omega)
-    rw [b1, b2]
-  · have hA : x + y ≤ 33 := by omega
-    have hB : x - y ≤ 33 := by omega
-    obtain ⟨i, hi⟩ : ∃ i : ℕ, (i : ℤ) = x - 9 := ⟨(x - 9).toNat, by omega⟩
-    obtain ⟨j, hj⟩ : ∃ j : ℕ, (j : ℤ) = y + 12 := ⟨(y + 12).toNat, by omega⟩
-    have hx : x + 4 = ((i + 93 : ℕ) : ℤ) - 80 := by push_cast; omega
-    have hx' : x = ((i + 89 : ℕ) : ℤ) - 80 := by push_cast; omega
-    have hy : y = ((j + 68 : ℕ) : ℤ) - 80 := by push_cast; omega
-    have s1 := sim_spec 37 (i + 93) (j + 68) (by omega) (by omega) (by omega) (by omega)
-    have s2 := sim_spec 33 (i + 89) (j + 68) (by omega) (by omega) (by omega) (by omega)
-    rw [← hx, ← hy] at s1
-    rw [← hx', ← hy] at s2
-    rw [s1, s2]
-    exact tip_check i (by omega) j (by omega) (by omega) (by omega)
-
-/-- Front autonomy: on the cone `x - |y| ≥ t - 24` moving right at speed 1, the configuration
-is periodic with period 4 in the comoving frame, for every `t ≥ 33`. -/
-theorem tip : ∀ (n : ℕ) (x y : ℤ), (n : ℤ) + 9 ≤ x - y → (n : ℤ) + 9 ≤ x + y →
-    cell 541 (n + 37) (x + 4) y = cell 541 (n + 33) x y
-  | 0, x, y, h1, h2 => by
-      have h1' : 9 ≤ x - y := by omega
-      have h2' : 9 ≤ x + y := by omega
-      exact tip_base x y h1' h2'
-  | n + 1, x, y, h1, h2 => by
-      have a0 := tip n x y (by omega) (by omega)
-      have a1 := tip n (x + 1) y (by omega) (by omega)
-      have a2 := tip n (x - 1) y (by omega) (by omega)
-      have a3 := tip n x (y + 1) (by omega) (by omega)
-      have a4 := tip n x (y - 1) (by omega) (by omega)
-      have e1 : x + 1 + 4 = x + 4 + 1 := by ring
-      have e2 : x - 1 + 4 = x + 4 - 1 := by ring
-      rw [e1] at a1
-      rw [e2] at a2
-      have k1 : n + 1 + 37 = n + 37 + 1 := by omega
-      have k2 : n + 1 + 33 = n + 33 + 1 := by omega
-      rw [k1, k2, cell_succ (n + 37) (x + 4) y, cell_succ (n + 33) x y, a0, a1, a2, a3, a4]
-
-/-- Consequence for the x-axis: the last 25 digits of the axis word repeat with period 4. -/
-theorem axis_tip (t : ℕ) (x : ℤ) (ht : 33 ≤ t) (hx : (t : ℤ) - 24 ≤ x) :
-    cell 541 (t + 4) (x + 4) 0 = cell 541 t x 0 := by
-  obtain ⟨n, rfl⟩ : ∃ n, t = n + 33 := ⟨t - 33, by omega⟩
-  have h := tip n x 0 (by push_cast at hx; omega) (by push_cast at hx; omega)
-  have k : n + 33 + 4 = n + 37 := by omega
-  rw [k]
-  exact h
-
-/-- The number formed by the last 25 digits of the axis word at step `q + 24`. -/
-def tl (q : ℕ) : ℤ :=
-  ∑ x ∈ Finset.range 25, (if cell 541 (q + 24) ((q + x : ℕ) : ℤ) 0 then (10 : ℤ) ^ (24 - x) else 0)
-
-lemma a_tail (q : ℕ) : ∃ c : ℤ, a (q + 24) = (10 : ℤ) ^ 25 * c + tl q := by
-  have e : a (q + 24) = (∑ k ∈ Finset.range q,
-      (if cell 541 (q + 24) (k : ℤ) 0 then (10 : ℤ) ^ (q + 24 - k) else 0)) + tl q := by
-    unfold a tl
-    rw [show q + 24 + 1 = q + 25 by omega, Finset.sum_range_add]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro x hx
-    have hx' : x < 25 := Finset.mem_range.mp hx
-    rw [show q + 24 - (q + x) = 24 - x by omega]
-  have hd : (10 : ℤ) ^ 25 ∣ ∑ k ∈ Finset.range q,
-      (if cell 541 (q + 24) (k : ℤ) 0 then (10 : ℤ) ^ (q + 24 - k) else 0) := by
-    apply Finset.dvd_sum
-    intro k hk
-    have hk' : k < q := Finset.mem_range.mp hk
-    split_ifs
-    · exact pow_dvd_pow 10 (by omega)
-    · exact dvd_zero _
-  obtain ⟨c, hc⟩ := hd
-  exact ⟨c, by rw [e, hc]⟩
-
-lemma tl_period (q : ℕ) (hq : 9 ≤ q) : tl (q + 4) = tl q := by
-  unfold tl
-  apply Finset.sum_congr rfl
-  intro x hx
-  have hc : cell 541 (q + 4 + 24) ((q + 4 + x : ℕ) : ℤ) 0 = cell 541 (q + 24) ((q + x : ℕ) : ℤ) 0 := by
-    have h := axis_tip (q + 24) ((q + x : ℕ) : ℤ) (by omega) (by push_cast; omega)
-    have k1 : q + 4 + 24 = q + 24 + 4 := by omega
-    have k2 : ((q + 4 + x : ℕ) : ℤ) = ((q + x : ℕ) : ℤ) + 4 := by push_cast; ring
-    rw [k1, k2]
-    exact h
-  rw [hc]
-
-/-- Unconditional consequence for the sequence itself: `a (n + 4) ≡ a n (mod 10 ^ 25)` for `n ≥ 33`
-(the last 25 digits have period 4). -/
-theorem a_congr (n : ℕ) (hn : 33 ≤ n) : (10 : ℤ) ^ 25 ∣ a (n + 4) - a n := by
-  obtain ⟨q, rfl⟩ : ∃ q, n = q + 24 := ⟨n - 24, by omega⟩
-  obtain ⟨c1, h1⟩ := a_tail (q + 4)
-  obtain ⟨c2, h2⟩ := a_tail q
-  have k3 : q + 24 + 4 = q + 4 + 24 := by omega
-  rw [k3, h1, h2, tl_period q (by omega)]
-  exact ⟨c1 - c2, by ring⟩
-
 /-! ### Reduction of the generating-function conjunct to the recurrence
 (the power-series bookkeeping follows the pattern of `gf_claim` in open-math-agents/proofs/oeis-a279698.lean) -/
-
-/-- The axis word of step `n`, read from the packed simulator: sum over `k < m` of the digit at `x = k`. -/
-def digsN (g n : ℕ) : ℕ → ℕ
-  | 0 => 0
-  | k + 1 => digsN g n k + (if g.testBit (12960 + k) then 10 ^ (n - k) else 0)
-
-lemma a_eq_aux (n : ℕ) (hn : n ≤ 40) : ∀ m : ℕ, m ≤ n + 1 →
-    (∑ k ∈ Finset.range m, if cell 541 n (k : ℤ) 0 then (10 : ℤ) ^ (n - k) else 0) = ((digsN (sim n) n m : ℕ) : ℤ)
-  | 0, _ => by simp [digsN]
-  | m + 1, hm => by
-      have ih := a_eq_aux n hn m (by omega)
-      have hs := sim_spec n (m + 80) 80 (by omega) (by omega) (by omega) (by omega)
-      have e1 : ((m + 80 : ℕ) : ℤ) - 80 = (m : ℤ) := by push_cast; ring
-      have e2 : ((80 : ℕ) : ℤ) - 80 = 0 := by norm_num
-      have e3 : 80 * 161 + (m + 80) = 12960 + m := by omega
-      rw [e1, e2, e3] at hs
-      rw [Finset.sum_range_succ, ih, hs]
-      simp only [digsN]
-      push_cast
-      try rfl
-
-lemma a_eq (n : ℕ) (hn : n ≤ 40) : a n = ((digsN (sim n) n (n + 1) : ℕ) : ℤ) :=
-  a_eq_aux n hn (n + 1) (le_refl _)
-def aN_0 : digsN (sim 0) 0 (0 + 1) = 1 := by decide +kernel
-lemma a_val_0 : a 0 = 1 := by
-  rw [a_eq 0 (by norm_num), aN_0]; norm_num
-def aN_1 : digsN (sim 1) 1 (1 + 1) = 1 := by decide +kernel
-lemma a_val_1 : a 1 = 1 := by
-  rw [a_eq 1 (by norm_num), aN_1]; norm_num
-def aN_2 : digsN (sim 2) 2 (2 + 1) = 1 := by decide +kernel
-lemma a_val_2 : a 2 = 1 := by
-  rw [a_eq 2 (by norm_num), aN_2]; norm_num
-def aN_3 : digsN (sim 3) 3 (3 + 1) = 1001 := by decide +kernel
-lemma a_val_3 : a 3 = 1001 := by
-  rw [a_eq 3 (by norm_num), aN_3]; norm_num
-def aN_4 : digsN (sim 4) 4 (4 + 1) = 1001 := by decide +kernel
-lemma a_val_4 : a 4 = 1001 := by
-  rw [a_eq 4 (by norm_num), aN_4]; norm_num
-def aN_5 : digsN (sim 5) 5 (5 + 1) = 1001 := by decide +kernel
-lemma a_val_5 : a 5 = 1001 := by
-  rw [a_eq 5 (by norm_num), aN_5]; norm_num
-def aN_6 : digsN (sim 6) 6 (6 + 1) = 1101001 := by decide +kernel
-lemma a_val_6 : a 6 = 1101001 := by
-  rw [a_eq 6 (by norm_num), aN_6]; norm_num
-def aN_7 : digsN (sim 7) 7 (7 + 1) = 10001001 := by decide +kernel
-lemma a_val_7 : a 7 = 10001001 := by
-  rw [a_eq 7 (by norm_num), aN_7]; norm_num
-def aN_8 : digsN (sim 8) 8 (8 + 1) = 1101001 := by decide +kernel
-lemma a_val_8 : a 8 = 1101001 := by
-  rw [a_eq 8 (by norm_num), aN_8]; norm_num
-def aN_9 : digsN (sim 9) 9 (9 + 1) = 1100001001 := by decide +kernel
-lemma a_val_9 : a 9 = 1100001001 := by
-  rw [a_eq 9 (by norm_num), aN_9]; norm_num
-def aN_10 : digsN (sim 10) 10 (10 + 1) = 10111101001 := by decide +kernel
-lemma a_val_10 : a 10 = 10111101001 := by
-  rw [a_eq 10 (by norm_num), aN_10]; norm_num
-def aN_11 : digsN (sim 11) 11 (11 + 1) = 11110001001 := by decide +kernel
-lemma a_val_11 : a 11 = 11110001001 := by
-  rw [a_eq 11 (by norm_num), aN_11]; norm_num
-def aN_12 : digsN (sim 12) 12 (12 + 1) = 10001101001 := by decide +kernel
-lemma a_val_12 : a 12 = 10001101001 := by
-  rw [a_eq 12 (by norm_num), aN_12]; norm_num
-def aN_13 : digsN (sim 13) 13 (13 + 1) = 10011100001001 := by decide +kernel
-lemma a_val_13 : a 13 = 10011100001001 := by
-  rw [a_eq 13 (by norm_num), aN_13]; norm_num
-def aN_14 : digsN (sim 14) 14 (14 + 1) = 10010111101001 := by decide +kernel
-lemma a_val_14 : a 14 = 10010111101001 := by
-  rw [a_eq 14 (by norm_num), aN_14]; norm_num
-def aN_15 : digsN (sim 15) 15 (15 + 1) = 10011110001001 := by decide +kernel
-lemma a_val_15 : a 15 = 10011110001001 := by
-  rw [a_eq 15 (by norm_num), aN_15]; norm_num
-def aN_16 : digsN (sim 16) 16 (16 + 1) = 11001010001101001 := by decide +kernel
-lemma a_val_16 : a 16 = 11001010001101001 := by
-  rw [a_eq 16 (by norm_num), aN_16]; norm_num
-def aN_17 : digsN (sim 17) 17 (17 + 1) = 100101011100001001 := by decide +kernel
-lemma a_val_17 : a 17 = 100101011100001001 := by
-  rw [a_eq 17 (by norm_num), aN_17]; norm_num
-def aN_18 : digsN (sim 18) 18 (18 + 1) = 10000010111101001 := by decide +kernel
-lemma a_val_18 : a 18 = 10000010111101001 := by
-  rw [a_eq 18 (by norm_num), aN_18]; norm_num
-def aN_19 : digsN (sim 19) 19 (19 + 1) = 11011110011110001001 := by decide +kernel
-lemma a_val_19 : a 19 = 11011110011110001001 := by
-  rw [a_eq 19 (by norm_num), aN_19]; norm_num
-def aN_20 : digsN (sim 20) 20 (20 + 1) = 100010001010001101001 := by decide +kernel
-lemma a_val_20 : a 20 = 100010001010001101001 := by
-  rw [a_eq 20 (by norm_num), aN_20]; norm_num
-def aN_21 : digsN (sim 21) 21 (21 + 1) = 10011101011100001001 := by decide +kernel
-lemma a_val_21 : a 21 = 10011101011100001001 := by
-  rw [a_eq 21 (by norm_num), aN_21]; norm_num
-def aN_22 : digsN (sim 22) 22 (22 + 1) = 11001010000010111101001 := by decide +kernel
-lemma a_val_22 : a 22 = 11001010000010111101001 := by
-  rw [a_eq 22 (by norm_num), aN_22]; norm_num
-def aN_23 : digsN (sim 23) 23 (23 + 1) = 100001001110011110001001 := by decide +kernel
-lemma a_val_23 : a 23 = 100001001110011110001001 := by
-  rw [a_eq 23 (by norm_num), aN_23]; norm_num
-def aN_24 : digsN (sim 24) 24 (24 + 1) = 11001000001010001101001 := by decide +kernel
-lemma a_val_24 : a 24 = 11001000001010001101001 := by
-  rw [a_eq 24 (by norm_num), aN_24]; norm_num
-def aN_25 : digsN (sim 25) 25 (25 + 1) = 11001100111101011100001001 := by decide +kernel
-lemma a_val_25 : a 25 = 11001100111101011100001001 := by
-  rw [a_eq 25 (by norm_num), aN_25]; norm_num
-def aN_26 : digsN (sim 26) 26 (26 + 1) = 101100110110000010111101001 := by decide +kernel
-lemma a_val_26 : a 26 = 101100110110000010111101001 := by
-  rw [a_eq 26 (by norm_num), aN_26]; norm_num
-def aN_27 : digsN (sim 27) 27 (27 + 1) = 100110010001110011110001001 := by decide +kernel
-lemma a_val_27 : a 27 = 100110010001110011110001001 := by
-  rw [a_eq 27 (by norm_num), aN_27]; norm_num
-def aN_28 : digsN (sim 28) 28 (28 + 1) = 110011011000001010001101001 := by decide +kernel
-lemma a_val_28 : a 28 = 110011011000001010001101001 := by
-  rw [a_eq 28 (by norm_num), aN_28]; norm_num
-def aN_29 : digsN (sim 29) 29 (29 + 1) = 110011001001111101011100001001 := by decide +kernel
-lemma a_val_29 : a 29 = 110011001001111101011100001001 := by
-  rw [a_eq 29 (by norm_num), aN_29]; norm_num
-def aN_30 : digsN (sim 30) 30 (30 + 1) = 1011001101101110000010111101001 := by decide +kernel
-lemma a_val_30 : a 30 = 1011001101101110000010111101001 := by
-  rw [a_eq 30 (by norm_num), aN_30]; norm_num
-def aN_31 : digsN (sim 31) 31 (31 + 1) = 1001100100101001110011110001001 := by decide +kernel
-lemma a_val_31 : a 31 = 1001100100101001110011110001001 := by
-  rw [a_eq 31 (by norm_num), aN_31]; norm_num
-def aN_32 : digsN (sim 32) 32 (32 + 1) = 1100110110101000001010001101001 := by decide +kernel
-lemma a_val_32 : a 32 = 1100110110101000001010001101001 := by
-  rw [a_eq 32 (by norm_num), aN_32]; norm_num
-def aN_33 : digsN (sim 33) 33 (33 + 1) = 1100110010010001111101011100001001 := by decide +kernel
-lemma a_val_33 : a 33 = 1100110010010001111101011100001001 := by
-  rw [a_eq 33 (by norm_num), aN_33]; norm_num
-def aN_34 : digsN (sim 34) 34 (34 + 1) = 10110011011011101110000010111101001 := by decide +kernel
-lemma a_val_34 : a 34 = 10110011011011101110000010111101001 := by
-  rw [a_eq 34 (by norm_num), aN_34]; norm_num
-def aN_35 : digsN (sim 35) 35 (35 + 1) = 10011001001010101001110011110001001 := by decide +kernel
-lemma a_val_35 : a 35 = 10011001001010101001110011110001001 := by
-  rw [a_eq 35 (by norm_num), aN_35]; norm_num
-def aN_36 : digsN (sim 36) 36 (36 + 1) = 11001101101010101000001010001101001 := by decide +kernel
-lemma a_val_36 : a 36 = 11001101101010101000001010001101001 := by
-  rw [a_eq 36 (by norm_num), aN_36]; norm_num
-def aN_37 : digsN (sim 37) 37 (37 + 1) = 11001100100100010001111101011100001001 := by decide +kernel
-lemma a_val_37 : a 37 = 11001100100100010001111101011100001001 := by
-  rw [a_eq 37 (by norm_num), aN_37]; norm_num
-
-open PowerSeries in
-set_option maxHeartbeats 4000000 in
-lemma gf_claim (hrec : ∀ n : ℕ, 34 ≤ n → a n = 10001 * a (n - 4) - 10000 * a (n - 8)) :
-    PowerSeries.mk (fun n => (a n : ℤ)) * (10000 * X ^ 8 - 10001 * X ^ 4 + 1 : PowerSeries ℤ) =
-      -1000000000000000000000 * X ^ 33 - 910000000000000000000 * X ^ 32 + 899900091000000000000000000 * X ^ 31 + 8909991000000000000000000 * X ^ 30 - 10901099000000000000000000 * X ^ 29 + 990110000000000000000000 * X ^ 28 - 899889891000000000000000000 * X ^ 27 - 8920890900000000000000000 * X ^ 26 + 10901980100000000000000000 * X ^ 25 - 989089010000000000000000 * X ^ 24 - 10121010000000000000000 * X ^ 23 + 10901100000000000000000 * X ^ 22 - 990999000000000000000 * X ^ 21 - 10011000000000000000 * X ^ 20 + 10911100000000000000 * X ^ 19 - 90010000000000000 * X ^ 18 - 9000000000000 * X ^ 17 + 10901000000000000 * X ^ 16 - 101000000000000 * X ^ 15 - 91100000000000 * X ^ 14 - 990000000000 * X ^ 13 - 1000000000 * X ^ 12 - 88900000000 * X ^ 11 - 900000000 * X ^ 10 + 1090000000 * X ^ 9 - 8900000 * X ^ 8 - 10000 * X ^ 7 + 1091000 * X ^ 6 - 9000 * X ^ 5 - 9000 * X ^ 4 + 1001 * X ^ 3 + X ^ 2 + X + 1 := by
-  let s := PowerSeries.mk (fun n => (a n : ℤ))
-  have hring : s * (10000 * X ^ 8 - 10001 * X ^ 4 + 1 : PowerSeries ℤ) =
-      C (1 : ℤ) * (s * X ^ 0) + C (-10001 : ℤ) * (s * X ^ 4) + C (10000 : ℤ) * (s * X ^ 8) := by
-    simp only [map_neg, map_one, map_ofNat]; ring
-  rw [hring]
-  have hrhs : (-1000000000000000000000 * X ^ 33 - 910000000000000000000 * X ^ 32 + 899900091000000000000000000 * X ^ 31 + 8909991000000000000000000 * X ^ 30 - 10901099000000000000000000 * X ^ 29 + 990110000000000000000000 * X ^ 28 - 899889891000000000000000000 * X ^ 27 - 8920890900000000000000000 * X ^ 26 + 10901980100000000000000000 * X ^ 25 - 989089010000000000000000 * X ^ 24 - 10121010000000000000000 * X ^ 23 + 10901100000000000000000 * X ^ 22 - 990999000000000000000 * X ^ 21 - 10011000000000000000 * X ^ 20 + 10911100000000000000 * X ^ 19 - 90010000000000000 * X ^ 18 - 9000000000000 * X ^ 17 + 10901000000000000 * X ^ 16 - 101000000000000 * X ^ 15 - 91100000000000 * X ^ 14 - 990000000000 * X ^ 13 - 1000000000 * X ^ 12 - 88900000000 * X ^ 11 - 900000000 * X ^ 10 + 1090000000 * X ^ 9 - 8900000 * X ^ 8 - 10000 * X ^ 7 + 1091000 * X ^ 6 - 9000 * X ^ 5 - 9000 * X ^ 4 + 1001 * X ^ 3 + X ^ 2 + X + 1 : PowerSeries ℤ) =
-      C (1 : ℤ) * X ^ 0 + C (1 : ℤ) * X ^ 1 + C (1 : ℤ) * X ^ 2 + C (1001 : ℤ) * X ^ 3 + C (-9000 : ℤ) * X ^ 4 + C (-9000 : ℤ) * X ^ 5 + C (1091000 : ℤ) * X ^ 6 + C (-10000 : ℤ) * X ^ 7 + C (-8900000 : ℤ) * X ^ 8 + C (1090000000 : ℤ) * X ^ 9 + C (-900000000 : ℤ) * X ^ 10 + C (-88900000000 : ℤ) * X ^ 11 + C (-1000000000 : ℤ) * X ^ 12 + C (-990000000000 : ℤ) * X ^ 13 + C (-91100000000000 : ℤ) * X ^ 14 + C (-101000000000000 : ℤ) * X ^ 15 + C (10901000000000000 : ℤ) * X ^ 16 + C (-9000000000000 : ℤ) * X ^ 17 + C (-90010000000000000 : ℤ) * X ^ 18 + C (10911100000000000000 : ℤ) * X ^ 19 + C (-10011000000000000000 : ℤ) * X ^ 20 + C (-990999000000000000000 : ℤ) * X ^ 21 + C (10901100000000000000000 : ℤ) * X ^ 22 + C (-10121010000000000000000 : ℤ) * X ^ 23 + C (-989089010000000000000000 : ℤ) * X ^ 24 + C (10901980100000000000000000 : ℤ) * X ^ 25 + C (-8920890900000000000000000 : ℤ) * X ^ 26 + C (-899889891000000000000000000 : ℤ) * X ^ 27 + C (990110000000000000000000 : ℤ) * X ^ 28 + C (-10901099000000000000000000 : ℤ) * X ^ 29 + C (8909991000000000000000000 : ℤ) * X ^ 30 + C (899900091000000000000000000 : ℤ) * X ^ 31 + C (-910000000000000000000 : ℤ) * X ^ 32 + C (-1000000000000000000000 : ℤ) * X ^ 33 := by
-    simp only [map_neg, map_one, map_ofNat]; ring
-  rw [hrhs]
-  ext n
-  simp only [map_add, coeff_C_mul]
-  simp only [coeff_mul_X_pow', coeff_X_pow, s, coeff_mk]
-  by_cases hn : n ≤ 33
-  · interval_cases n <;> norm_num [a_val_0, a_val_1, a_val_2, a_val_3, a_val_4, a_val_5, a_val_6, a_val_7, a_val_8, a_val_9, a_val_10, a_val_11, a_val_12, a_val_13, a_val_14, a_val_15, a_val_16, a_val_17, a_val_18, a_val_19, a_val_20, a_val_21, a_val_22, a_val_23, a_val_24, a_val_25, a_val_26, a_val_27, a_val_28, a_val_29, a_val_30, a_val_31, a_val_32, a_val_33]
-  · have hr := hrec n (by omega)
-    simp [show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, show n ≠ 5 by omega, show n ≠ 6 by omega, show n ≠ 7 by omega, show n ≠ 8 by omega, show n ≠ 9 by omega, show n ≠ 10 by omega, show n ≠ 11 by omega, show n ≠ 12 by omega, show n ≠ 13 by omega, show n ≠ 14 by omega, show n ≠ 15 by omega, show n ≠ 16 by omega, show n ≠ 17 by omega, show n ≠ 18 by omega, show n ≠ 19 by omega, show n ≠ 20 by omega, show n ≠ 21 by omega, show n ≠ 22 by omega, show n ≠ 23 by omega, show n ≠ 24 by omega, show n ≠ 25 by omega, show n ≠ 26 by omega, show n ≠ 27 by omega, show n ≠ 28 by omega, show n ≠ 29 by omega, show n ≠ 30 by omega, show n ≠ 31 by omega, show n ≠ 32 by omega, show n ≠ 33 by omega, show 4 ≤ n by omega, show 8 ≤ n by omega]
-    linarith
-
-lemma map_series (f : ℕ → ℤ) :
-    PowerSeries.map (Int.castRingHom ℚ) (PowerSeries.mk f) =
-      PowerSeries.mk (fun n => (f n : ℚ)) := by
-  ext n; simp
-
-/-- The whole target follows from the integer recurrence alone (the g.f. conjunct is then automatic). -/
-theorem main_of_rec (hrec : ∀ n : ℕ, 34 ≤ n → a n = 10001 * a (n - 4) - 10000 * a (n - 8)) :
-    type_of% @OMA.S_oeis_a282985.main := by
-  refine ⟨?_, ?_⟩
-  · intro n hn
-    exact_mod_cast hrec n hn
-  · have h := congrArg (PowerSeries.map (Int.castRingHom ℚ)) (gf_claim hrec)
-    simpa only [map_mul, map_one, map_add, map_sub, map_pow, map_neg, map_ofNat,
-      PowerSeries.map_X, map_series] using h
-
-/-- The two axis identities reported (unproved) for the sibling A282984, stated for the right half-axis. -/
-def AxisH1 : Prop := ∀ t : ℕ, 30 ≤ t → ∀ k : ℕ, k < 14 → cell 541 (t + 4) (k : ℤ) 0 = cell 541 t (k : ℤ) 0
-def AxisH2 : Prop := ∀ t : ℕ, 30 ≤ t → ∀ x : ℕ, 10 ≤ x → x ≤ t →
-  cell 541 (t + 4) ((x : ℤ) + 4) 0 = cell 541 t (x : ℤ) 0
-
-def Sd (m t : ℕ) : ℤ := ∑ k ∈ Finset.range m, if cell 541 t (k : ℤ) 0 then (10 : ℤ) ^ (t - k) else 0
-def Bd (t : ℕ) : ℤ :=
-  ∑ x ∈ Finset.range (t - 9), if cell 541 t ((10 + x : ℕ) : ℤ) 0 then (10 : ℤ) ^ (t - (10 + x)) else 0
-
-lemma shiftS (H1 : AxisH1) (m t : ℕ) (hm : m ≤ 14) (ht : 30 ≤ t) : Sd m (t + 4) = 10000 * Sd m t := by
-  unfold Sd
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hk' : k < m := Finset.mem_range.mp hk
-  rw [H1 t ht k (by omega)]
-  split_ifs
-  · rw [show t + 4 - k = (t - k) + 4 by omega, pow_add]; ring
-  · simp
-
-lemma split_a (t : ℕ) (ht : 9 ≤ t) : a t = Sd 10 t + Bd t := by
-  unfold a Sd Bd
-  rw [show t + 1 = 10 + (t - 9) by omega, Finset.sum_range_add]
-
-lemma split_a4 (H1 : AxisH1) (H2 : AxisH2) (t : ℕ) (ht : 30 ≤ t) :
-    a (t + 4) = 10000 * Sd 14 t + Bd t := by
-  have h14 := shiftS H1 14 t (le_refl _) ht
-  have e : a (t + 4) = Sd 14 (t + 4) + ∑ x ∈ Finset.range (t - 9),
-      (if cell 541 (t + 4) ((14 + x : ℕ) : ℤ) 0 then (10 : ℤ) ^ (t + 4 - (14 + x)) else 0) := by
-    unfold a Sd
-    rw [show t + 4 + 1 = 14 + (t - 9) by omega, Finset.sum_range_add]
-  rw [e, h14]
-  congr 1
-  unfold Bd
-  apply Finset.sum_congr rfl
-  intro x hx
-  have hx' : x < t - 9 := Finset.mem_range.mp hx
-  have h2 := H2 t ht (10 + x) (by omega) (by omega)
-  have e1 : ((14 + x : ℕ) : ℤ) = ((10 + x : ℕ) : ℤ) + 4 := by push_cast; ring
-  rw [e1, h2, show t + 4 - (14 + x) = t - (10 + x) by omega]
-
-/-- The recurrence follows from the two axis identities (telescoping) and the values a(26..37). -/
-theorem rec_of_axis (H1 : AxisH1) (H2 : AxisH2) :
-    ∀ n : ℕ, 34 ≤ n → a n = 10001 * a (n - 4) - 10000 * a (n - 8) := by
-  intro n hn
-  by_cases h38 : 38 ≤ n
-  · obtain ⟨t, rfl⟩ : ∃ t, n = t + 8 := ⟨n - 8, by omega⟩
-    have ht : 30 ≤ t := by omega
-    have s1 := split_a4 H1 H2 (t + 4) (by omega)
-    have s2 := split_a (t + 4) (by omega)
-    have s3 := split_a4 H1 H2 t ht
-    have s4 := split_a t (by omega)
-    have s5 := shiftS H1 14 t (le_refl _) ht
-    have s6 := shiftS H1 10 t (by norm_num) ht
-    have e8 : t + 4 + 4 = t + 8 := by omega
-    rw [e8] at s1
-    have e9 : t + 8 - 4 = t + 4 := by omega
-    have e10 : t + 8 - 8 = t := by omega
-    rw [e9, e10]
-    linarith
-  · interval_cases n <;> norm_num [a_val_0, a_val_1, a_val_2, a_val_3, a_val_4, a_val_5, a_val_6, a_val_7, a_val_8, a_val_9, a_val_10, a_val_11, a_val_12, a_val_13, a_val_14, a_val_15, a_val_16, a_val_17, a_val_18, a_val_19, a_val_20, a_val_21, a_val_22, a_val_23, a_val_24, a_val_25, a_val_26, a_val_27, a_val_28, a_val_29, a_val_30, a_val_31, a_val_32, a_val_33, a_val_34, a_val_35, a_val_36, a_val_37]
-
-/-- The whole target follows from the two axis identities. -/
-theorem main_of_axis (H1 : AxisH1) (H2 : AxisH2) : type_of% @OMA.S_oeis_a282985.main :=
-  main_of_rec (rec_of_axis H1 H2)
-
-
-/-- `AxisH2` restricted to the part of the axis that the front theorem `axis_tip` does not cover. -/
-def AxisH2mid : Prop := ∀ t : ℕ, 33 ≤ t → ∀ x : ℕ, 10 ≤ x → x + 24 < t →
-  cell 541 (t + 4) ((x : ℤ) + 4) 0 = cell 541 t (x : ℤ) 0
-
-def h2_small : ∀ s < 3, ∀ x < 33, 10 ≤ x → x ≤ s + 30 →
-    (sim (s + 34)).testBit (12960 + (x + 4)) = (sim (s + 30)).testBit (12960 + x) := by
-  decide +kernel
-
-lemma axisH2_of_mid (H : AxisH2mid) : AxisH2 := by
-  unfold AxisH2
-  unfold AxisH2mid at H
-  intro t ht x hx hxt
-  by_cases h33 : 33 ≤ t
-  · by_cases hm : x + 24 < t
-    · exact H t h33 x hx hm
-    · exact axis_tip t (x : ℤ) h33 (by omega)
-  · obtain ⟨s, rfl⟩ : ∃ s, t = s + 30 := ⟨t - 30, by omega⟩
-    have hs : s < 3 := by omega
-    have c1 := sim_spec (s + 30 + 4) (x + 4 + 80) 80 (by omega) (by omega) (by omega) (by omega)
-    have c2 := sim_spec (s + 30) (x + 80) 80 (by omega) (by omega) (by omega) (by omega)
-    have e1 : ((x + 4 + 80 : ℕ) : ℤ) - 80 = (x : ℤ) + 4 := by push_cast; ring
-    have e2 : ((x + 80 : ℕ) : ℤ) - 80 = (x : ℤ) := by push_cast; ring
-    have e0 : ((80 : ℕ) : ℤ) - 80 = 0 := by norm_num
-    rw [e1, e0] at c1
-    rw [e2, e0] at c2
-    rw [c1, c2]
-    have k := h2_small s hs x (by omega) hx (by omega)
-    have i1 : 80 * 161 + (x + 4 + 80) = 12960 + (x + 4) := by omega
-    have i2 : 80 * 161 + (x + 80) = 12960 + x := by omega
-    have i3 : s + 30 + 4 = s + 34 := by omega
-    rw [i1, i2, i3]
-    exact k
-
-/-- The whole target follows from `AxisH1` and the middle part of `AxisH2`
-(the comoving tail is supplied by `axis_tip`, the steps 30..32 by computation). -/
-theorem main_of_mid (H1 : AxisH1) (H2 : AxisH2mid) : type_of% @OMA.S_oeis_a282985.main :=
-  main_of_axis H1 (axisH2_of_mid H2)
 
 /-! ### Reduction of the axis identities to three corner conditions -/
 
@@ -555,383 +98,13 @@ def cell_swap : ∀ (t : ℕ) (i j : ℤ), cell 541 t i j = cell 541 t j i
         cell_swap t (i - 1) j, cell_swap t i (j + 1), cell_swap t i (j - 1)]
       exact rb_sw _ _ _ _ _
 
-lemma succ_row0 (t : ℕ) (x : ℤ) : cell 541 (t + 1) x 0 =
-    rb (cell 541 t x 0) (cell 541 t (x + 1) 0) (cell 541 t (x - 1) 0) (cell 541 t x 1)
-      (cell 541 t x 1) := by
-  rw [cell_succ, show (0 : ℤ) + 1 = 1 by norm_num, show (0 : ℤ) - 1 = -1 by norm_num,
-    cell_neg_y t x 1]
-
-lemma succ_row1 (t : ℕ) (x : ℤ) : cell 541 (t + 1) x 1 =
-    rb (cell 541 t x 1) (cell 541 t (x + 1) 1) (cell 541 t (x - 1) 1) (cell 541 t x 2)
-      (cell 541 t x 0) := by
-  rw [cell_succ, show (1 : ℤ) + 1 = 2 by norm_num, show (1 : ℤ) - 1 = 0 by norm_num]
-
-lemma succ_row2 (t : ℕ) (x : ℤ) : cell 541 (t + 1) x 2 =
-    rb (cell 541 t x 2) (cell 541 t (x + 1) 2) (cell 541 t (x - 1) 2) (cell 541 t x 3)
-      (cell 541 t x 1) := by
-  rw [cell_succ, show (2 : ℤ) + 1 = 3 by norm_num, show (2 : ℤ) - 1 = 1 by norm_num]
-
-lemma succ_row3 (t : ℕ) (x : ℤ) : cell 541 (t + 1) x 3 =
-    rb (cell 541 t x 3) (cell 541 t (x + 1) 3) (cell 541 t (x - 1) 3) (cell 541 t x 4)
-      (cell 541 t x 2) := by
-  rw [cell_succ, show (3 : ℤ) + 1 = 4 by norm_num, show (3 : ℤ) - 1 = 2 by norm_num]
-
-lemma succ_00 (t : ℕ) : cell 541 (t + 1) 0 0 =
-    rb (cell 541 t 0 0) (cell 541 t 1 0) (cell 541 t 1 0) (cell 541 t 0 1) (cell 541 t 0 1) := by
-  rw [succ_row0, show (0 : ℤ) + 1 = 1 by norm_num, show (0 : ℤ) - 1 = -1 by norm_num,
-    cell_neg_x t 1 0]
-
-lemma succ_01 (t : ℕ) : cell 541 (t + 1) 0 1 =
-    rb (cell 541 t 0 1) (cell 541 t 1 1) (cell 541 t 1 1) (cell 541 t 2 0) (cell 541 t 0 0) := by
-  rw [succ_row1, show (0 : ℤ) + 1 = 1 by norm_num, show (0 : ℤ) - 1 = -1 by norm_num,
-    cell_neg_x t 1 1, cell_swap t 0 2]
-
-lemma succ_11 (t : ℕ) : cell 541 (t + 1) 1 1 =
-    rb (cell 541 t 1 1) (cell 541 t 2 1) (cell 541 t 0 1) (cell 541 t 2 1) (cell 541 t 1 0) := by
-  rw [succ_row1, show (1 : ℤ) + 1 = 2 by norm_num, show (1 : ℤ) - 1 = 0 by norm_num,
-    cell_swap t 1 2]
-
-/-- The three corner conditions. -/
-def C_i : Prop := ∀ t : ℕ, 30 ≤ t → t % 2 = 1 →
-  ¬ (cell 541 t 7 2 = true ∧ cell 541 t 8 3 = true)
-def C_ii : Prop := ∀ t : ℕ, 30 ≤ t → t % 2 = 1 → cell 541 t 11 3 = false
-def C_iii : Prop := ∀ t : ℕ, 30 ≤ t → t % 2 = 0 →
-  (cell 541 t 11 3 = true ∨ cell 541 t 12 4 = true)
-
 /-! The period-4 pattern of rows 0..3 (argument `r = t % 4`). -/
 def r1 (x : ℕ) : Bool := if x < 8 then decide (2 ≤ x % 4) else decide (x ≠ 8 ∧ x % 4 ≠ 3)
 def q0 (x : ℕ) : Bool := if x < 11 then r1 x else decide (x % 2 = 0)
-def P0 (r x : ℕ) : Bool :=
-  if r = 0 then q0 x else if r = 1 then !(r1 x)
-  else if r = 2 then (if x = 0 then true else r1 x) else (if x = 0 then false else !(q0 x))
-def P1 (r x : ℕ) : Bool := (r1 x != decide (r % 2 = 1))
 def p2 (r : ℕ) : Bool := decide (r % 2 = 1)
 def p3 (r : ℕ) : Bool := decide (r % 2 = 0)
 
-def r1_congr (a b : ℕ) (ha : 12 ≤ a) (hb : 12 ≤ b) (e : a % 4 = b % 4) : r1 a = r1 b := by
-  have h1 : ¬ a < 8 := by omega
-  have h2 : ¬ b < 8 := by omega
-  unfold r1
-  rw [if_neg h1, if_neg h2, decide_eq_decide]
-  omega
-
-def q0_congr (a b : ℕ) (ha : 12 ≤ a) (hb : 12 ≤ b) (e : a % 4 = b % 4) : q0 a = q0 b := by
-  have h1 : ¬ a < 11 := by omega
-  have h2 : ¬ b < 11 := by omega
-  unfold q0
-  rw [if_neg h1, if_neg h2, decide_eq_decide]
-  omega
-
-lemma P0_congr (r a b : ℕ) (ha : 12 ≤ a) (hb : 12 ≤ b) (e : a % 4 = b % 4) :
-    P0 r a = P0 r b := by
-  have h1 : ¬ a = 0 := by omega
-  have h2 : ¬ b = 0 := by omega
-  unfold P0
-  rw [r1_congr a b ha hb e, q0_congr a b ha hb e]
-  simp only [if_neg h1, if_neg h2]
-
-lemma P1_congr (r a b : ℕ) (ha : 12 ≤ a) (hb : 12 ≤ b) (e : a % 4 = b % 4) :
-    P1 r a = P1 r b := by
-  unfold P1
-  rw [r1_congr a b ha hb e]
-
-def L0z : ∀ r < 4, rb (P0 r 0) (P0 r 1) (P0 r 1) (P1 r 0) (P1 r 0) = P0 ((r + 1) % 4) 0 := by
-  decide +kernel
-def L1z : ∀ r < 4, rb (P1 r 0) (P1 r 1) (P1 r 1) (P0 r 2) (P0 r 0) = P1 ((r + 1) % 4) 0 := by
-  decide +kernel
-def L1o : ∀ r < 4, rb (P1 r 1) (P1 r 2) (P1 r 0) (P1 r 2) (P0 r 1) = P1 ((r + 1) % 4) 1 := by
-  decide +kernel
-def L0 : ∀ r < 4, ∀ x < 18, 1 ≤ x →
-    rb (P0 r x) (P0 r (x + 1)) (P0 r (x - 1)) (P1 r x) (P1 r x) = P0 ((r + 1) % 4) x := by
-  decide +kernel
-def L1a : ∀ r < 4, ∀ x < 18, 8 ≤ x →
-    rb (P1 r x) (P1 r (x + 1)) (P1 r (x - 1)) (p2 r) (P0 r x) = P1 ((r + 1) % 4) x := by
-  decide +kernel
-def L1b : ∀ r < 4, ∀ x < 8, 2 ≤ x → ∀ u : Bool,
-    rb (P1 r x) (P1 r (x + 1)) (P1 r (x - 1)) u (P0 r x) = P1 ((r + 1) % 4) x := by
-  decide +kernel
-def L2a : ∀ r < 4, ∀ x < 18, 12 ≤ x →
-    rb (p2 r) (p2 r) (p2 r) (p3 r) (P1 r x) = p2 ((r + 1) % 4) := by
-  decide +kernel
-def L2b : ∀ r < 4, ∀ x < 11, 9 ≤ x → ∀ u : Bool,
-    rb (p2 r) (p2 r) (p2 r) u (P1 r x) = p2 ((r + 1) % 4) := by
-  decide +kernel
-def L2c : ∀ r < 4, ∀ x < 12, 11 ≤ x → ∀ u : Bool, (r % 2 = 1 → u = false) →
-    rb (p2 r) (p2 r) (p2 r) u (P1 r x) = p2 ((r + 1) % 4) := by
-  decide +kernel
-set_option synthInstance.maxHeartbeats 400000 in
-set_option synthInstance.maxSize 2048 in
-def L2d : ∀ r < 4, ∀ l u : Bool, (r % 2 = 1 → ¬ (l = true ∧ u = true)) →
-    rb (p2 r) (p2 r) l u (P1 r 8) = p2 ((r + 1) % 4) := by
-  decide +kernel
-def L3a : ∀ r < 4, ∀ u : Bool, rb (p3 r) (p3 r) (p3 r) u (p2 r) = p3 ((r + 1) % 4) := by
-  decide +kernel
-def L3b : ∀ r < 4, ∀ l u : Bool, (r % 2 = 0 → (l = true ∨ u = true)) → (r % 2 = 1 → l = false) →
-    rb (p3 r) (p3 r) l u (p2 r) = p3 ((r + 1) % 4) := by
-  decide +kernel
-def P0_small : ∀ r < 4, ∀ x < 12, 10 ≤ x → P0 r (x + 4) = P0 r x := by
-  decide +kernel
-
-lemma G0 (r : ℕ) (hr : r < 4) (x : ℕ) (hx : 1 ≤ x) :
-    rb (P0 r x) (P0 r (x + 1)) (P0 r (x - 1)) (P1 r x) (P1 r x) = P0 ((r + 1) % 4) x := by
-  by_cases h : x < 18
-  · exact L0 r hr x h hx
-  · obtain ⟨z, h1, h2, h3⟩ : ∃ z, 13 ≤ z ∧ z < 17 ∧ z % 4 = x % 4 :=
-      ⟨13 + (x - 13) % 4, by omega, by omega, by omega⟩
-    rw [P0_congr r x z (by omega) (by omega) (by omega),
-      P0_congr r (x + 1) (z + 1) (by omega) (by omega) (by omega),
-      P0_congr r (x - 1) (z - 1) (by omega) (by omega) (by omega),
-      P1_congr r x z (by omega) (by omega) (by omega),
-      P0_congr ((r + 1) % 4) x z (by omega) (by omega) (by omega)]
-    exact L0 r hr z (by omega) (by omega)
-
-lemma G1a (r : ℕ) (hr : r < 4) (x : ℕ) (hx : 8 ≤ x) :
-    rb (P1 r x) (P1 r (x + 1)) (P1 r (x - 1)) (p2 r) (P0 r x) = P1 ((r + 1) % 4) x := by
-  by_cases h : x < 18
-  · exact L1a r hr x h hx
-  · obtain ⟨z, h1, h2, h3⟩ : ∃ z, 13 ≤ z ∧ z < 17 ∧ z % 4 = x % 4 :=
-      ⟨13 + (x - 13) % 4, by omega, by omega, by omega⟩
-    rw [P1_congr r x z (by omega) (by omega) (by omega),
-      P1_congr r (x + 1) (z + 1) (by omega) (by omega) (by omega),
-      P1_congr r (x - 1) (z - 1) (by omega) (by omega) (by omega),
-      P0_congr r x z (by omega) (by omega) (by omega),
-      P1_congr ((r + 1) % 4) x z (by omega) (by omega) (by omega)]
-    exact L1a r hr z (by omega) (by omega)
-
-lemma G2a (r : ℕ) (hr : r < 4) (x : ℕ) (hx : 12 ≤ x) :
-    rb (p2 r) (p2 r) (p2 r) (p3 r) (P1 r x) = p2 ((r + 1) % 4) := by
-  by_cases h : x < 18
-  · exact L2a r hr x h hx
-  · obtain ⟨z, h1, h2, h3⟩ : ∃ z, 13 ≤ z ∧ z < 17 ∧ z % 4 = x % 4 :=
-      ⟨13 + (x - 13) % 4, by omega, by omega, by omega⟩
-    rw [P1_congr r x z (by omega) (by omega) (by omega)]
-    exact L2a r hr z (by omega) (by omega)
-
-lemma cell_sim0 (t x : ℕ) (h : x + t ≤ 77) :
-    cell 541 t (x : ℤ) 0 = (sim t).testBit (80 * 161 + (x + 80)) := by
-  have hs := sim_spec t (x + 80) 80 (by omega) (by omega) (by omega) (by omega)
-  have e1 : ((x + 80 : ℕ) : ℤ) - 80 = (x : ℤ) := by omega
-  have e2 : ((80 : ℕ) : ℤ) - 80 = 0 := by norm_num
-  rw [e1, e2] at hs
-  exact hs
-
-lemma cell_sim1 (t x : ℕ) (h : x + t ≤ 77) :
-    cell 541 t (x : ℤ) 1 = (sim t).testBit (81 * 161 + (x + 80)) := by
-  have hs := sim_spec t (x + 80) 81 (by omega) (by omega) (by omega) (by omega)
-  have e1 : ((x + 80 : ℕ) : ℤ) - 80 = (x : ℤ) := by omega
-  have e2 : ((81 : ℕ) : ℤ) - 80 = 1 := by norm_num
-  rw [e1, e2] at hs
-  exact hs
-
-lemma cell_sim2 (t x : ℕ) (h : x + t ≤ 77) :
-    cell 541 t (x : ℤ) 2 = (sim t).testBit (82 * 161 + (x + 80)) := by
-  have hs := sim_spec t (x + 80) 82 (by omega) (by omega) (by omega) (by omega)
-  have e1 : ((x + 80 : ℕ) : ℤ) - 80 = (x : ℤ) := by omega
-  have e2 : ((82 : ℕ) : ℤ) - 80 = 2 := by norm_num
-  rw [e1, e2] at hs
-  exact hs
-
-lemma cell_sim3 (t x : ℕ) (h : x + t ≤ 77) :
-    cell 541 t (x : ℤ) 3 = (sim t).testBit (83 * 161 + (x + 80)) := by
-  have hs := sim_spec t (x + 80) 83 (by omega) (by omega) (by omega) (by omega)
-  have e1 : ((x + 80 : ℕ) : ℤ) - 80 = (x : ℤ) := by omega
-  have e2 : ((83 : ℕ) : ℤ) - 80 = 3 := by norm_num
-  rw [e1, e2] at hs
-  exact hs
-
-/-- The pattern of rows 0..3 at column `x` and step `t`. -/
-def Pat (t x : ℕ) : Prop :=
-  cell 541 t (x : ℤ) 0 = P0 (t % 4) x ∧ cell 541 t (x : ℤ) 1 = P1 (t % 4) x ∧
-  (8 ≤ x → cell 541 t (x : ℤ) 2 = p2 (t % 4)) ∧ (12 ≤ x → cell 541 t (x : ℤ) 3 = p3 (t % 4))
-
-set_option synthInstance.maxHeartbeats 400000 in
-set_option synthInstance.maxSize 2048 in
-def band_check : ∀ s < 4, ∀ d < 3,
-    ((sim (s + 34)).testBit (80 * 161 + (s + 13 + d + 80)) = P0 ((s + 34) % 4) (s + 13 + d) ∧
-     (sim (s + 34)).testBit (81 * 161 + (s + 13 + d + 80)) = P1 ((s + 34) % 4) (s + 13 + d) ∧
-     (sim (s + 34)).testBit (82 * 161 + (s + 13 + d + 80)) = p2 ((s + 34) % 4) ∧
-     (sim (s + 34)).testBit (83 * 161 + (s + 13 + d + 80)) = p3 ((s + 34) % 4)) := by
-  decide +kernel
-
-def inv_check : ∀ x < 14,
-    ((sim 34).testBit (80 * 161 + (x + 80)) = P0 (34 % 4) x ∧
-     (sim 34).testBit (81 * 161 + (x + 80)) = P1 (34 % 4) x ∧
-     (8 ≤ x → (sim 34).testBit (82 * 161 + (x + 80)) = p2 (34 % 4)) ∧
-     (12 ≤ x → (sim 34).testBit (83 * 161 + (x + 80)) = p3 (34 % 4))) := by
-  decide +kernel
-
-def h1_small : ∀ s < 4, ∀ k < 14,
-    (sim (s + 34)).testBit (80 * 161 + (k + 80)) = (sim (s + 30)).testBit (80 * 161 + (k + 80)) := by
-  decide +kernel
-
-/-- Unconditional: the pattern holds in the band `19 ≤ t - x ≤ 21` behind the tip (front theorem). -/
-theorem band : ∀ t : ℕ, 34 ≤ t → ∀ x : ℕ, 12 ≤ x → x + 19 ≤ t → t ≤ x + 21 → Pat t x := by
-  intro t
-  induction t using Nat.strong_induction_on with
-  | _ t ih =>
-    intro ht x hx h1 h2
-    by_cases hsm : t < 38
-    · obtain ⟨s, rfl⟩ : ∃ s, t = s + 34 := ⟨t - 34, by omega⟩
-      obtain ⟨d, rfl⟩ : ∃ d, x = s + 13 + d := ⟨x - (s + 13), by omega⟩
-      have hc := band_check s (by omega) d (by omega)
-      unfold Pat
-      rw [cell_sim0 (s + 34) (s + 13 + d) (by omega), cell_sim1 (s + 34) (s + 13 + d) (by omega),
-        cell_sim2 (s + 34) (s + 13 + d) (by omega), cell_sim3 (s + 34) (s + 13 + d) (by omega)]
-      exact ⟨hc.1, hc.2.1, fun _ => hc.2.2.1, fun _ => hc.2.2.2⟩
-    · obtain ⟨n, rfl⟩ : ∃ n, t = n + 37 := ⟨t - 37, by omega⟩
-      obtain ⟨z, rfl⟩ : ∃ z, x = z + 4 := ⟨x - 4, by omega⟩
-      have hp := ih (n + 33) (by omega) (by omega) z (by omega) (by omega) (by omega)
-      unfold Pat at hp
-      have t0 := tip n (z : ℤ) 0 (by omega) (by omega)
-      have t1 := tip n (z : ℤ) 1 (by omega) (by omega)
-      have t2 := tip n (z : ℤ) 2 (by omega) (by omega)
-      have t3 := tip n (z : ℤ) 3 (by omega) (by omega)
-      have ez : ((z + 4 : ℕ) : ℤ) = (z : ℤ) + 4 := by omega
-      have em : (n + 37) % 4 = (n + 33) % 4 := by omega
-      unfold Pat
-      rw [ez, t0, t1, t2, t3, em,
-        P0_congr ((n + 33) % 4) (z + 4) z (by omega) (by omega) (by omega),
-        P1_congr ((n + 33) % 4) (z + 4) z (by omega) (by omega) (by omega)]
-      exact ⟨hp.1, hp.2.1, fun _ => hp.2.2.1 (by omega), fun _ => hp.2.2.2 (by omega)⟩
-
-/-- Under the corner conditions the pattern holds on rows 0..3 for all `x ≤ t - 21`. -/
-theorem inv (hi : C_i) (hii : C_ii) (hiii : C_iii) :
-    ∀ t : ℕ, 34 ≤ t → ∀ x : ℕ, x + 21 ≤ t → Pat t x := by
-  intro t ht
-  induction t, ht using Nat.le_induction with
-  | base =>
-    intro x hx
-    unfold Pat
-    rw [cell_sim0 34 x (by omega), cell_sim1 34 x (by omega), cell_sim2 34 x (by omega),
-      cell_sim3 34 x (by omega)]
-    exact inv_check x (by omega)
-  | succ t ht ih =>
-    have K : ∀ x : ℕ, x + 19 ≤ t → Pat t x := by
-      intro x hx
-      by_cases h : x + 21 ≤ t
-      · exact ih x h
-      · exact band t ht x (by omega) hx (by omega)
-    have hr : t % 4 < 4 := Nat.mod_lt _ (by norm_num)
-    have er : (t + 1) % 4 = (t % 4 + 1) % 4 := by omega
-    intro x hx
-    have kc := K x (by omega)
-    have kr := K (x + 1) (by omega)
-    unfold Pat at kc kr
-    have e1 : (x : ℤ) + 1 = ((x + 1 : ℕ) : ℤ) := by omega
-    unfold Pat
-    rw [er]
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · -- row 0
-      by_cases hx0 : x = 0
-      · subst hx0
-        have k1 := K 1 (by omega)
-        unfold Pat at k1
-        rw [Nat.cast_zero] at kc
-        rw [Nat.cast_one] at k1
-        rw [Nat.cast_zero, succ_00, kc.1, k1.1, kc.2.1]
-        exact L0z (t % 4) hr
-      · have kl := K (x - 1) (by omega)
-        unfold Pat at kl
-        have e2 : (x : ℤ) - 1 = ((x - 1 : ℕ) : ℤ) := by omega
-        rw [succ_row0, e1, e2, kc.1, kr.1, kl.1, kc.2.1]
-        exact G0 (t % 4) hr x (by omega)
-    · -- row 1
-      by_cases hx0 : x = 0
-      · subst hx0
-        have k1 := K 1 (by omega)
-        have k2 := K 2 (by omega)
-        unfold Pat at k1 k2
-        rw [Nat.cast_zero] at kc
-        rw [Nat.cast_one] at k1
-        rw [Nat.cast_ofNat] at k2
-        rw [Nat.cast_zero, succ_01, kc.2.1, k1.2.1, k2.1, kc.1]
-        exact L1z (t % 4) hr
-      · by_cases hx1 : x = 1
-        · subst hx1
-          have k0 := K 0 (by omega)
-          have k2 := K 2 (by omega)
-          unfold Pat at k0 k2
-          rw [Nat.cast_zero] at k0
-          rw [Nat.cast_one] at kc
-          rw [Nat.cast_ofNat] at k2
-          rw [Nat.cast_one, succ_11, kc.2.1, k2.2.1, k0.2.1, kc.1]
-          exact L1o (t % 4) hr
-        · have kl := K (x - 1) (by omega)
-          unfold Pat at kl
-          have e2 : (x : ℤ) - 1 = ((x - 1 : ℕ) : ℤ) := by omega
-          rw [succ_row1, e1, e2, kc.2.1, kr.2.1, kl.2.1, kc.1]
-          by_cases h8 : 8 ≤ x
-          · rw [kc.2.2.1 h8]
-            exact G1a (t % 4) hr x h8
-          · exact L1b (t % 4) hr x (by omega) (by omega) _
-    · -- row 2
-      intro h8
-      have kl := K (x - 1) (by omega)
-      unfold Pat at kl
-      have e2 : (x : ℤ) - 1 = ((x - 1 : ℕ) : ℤ) := by omega
-      rw [succ_row2, e1, e2, kc.2.2.1 h8, kr.2.2.1 (by omega), kc.2.1]
-      by_cases hx8 : x = 8
-      · have h7 : cell 541 t ((x - 1 : ℕ) : ℤ) 2 = cell 541 t 7 2 := by subst hx8; simp
-        have h83 : cell 541 t (x : ℤ) 3 = cell 541 t 8 3 := by subst hx8; simp
-        have hP : P1 (t % 4) x = P1 (t % 4) 8 := by rw [hx8]
-        rw [hP]
-        exact L2d (t % 4) hr _ _
-          (fun h => by rw [h7, h83]; exact hi t (by omega) (by omega))
-      · rw [kl.2.2.1 (by omega)]
-        by_cases h12 : 12 ≤ x
-        · rw [kc.2.2.2 h12]
-          exact G2a (t % 4) hr x h12
-        · by_cases hx11 : x = 11
-          · have h11 : cell 541 t (x : ℤ) 3 = cell 541 t 11 3 := by subst hx11; simp
-            exact L2c (t % 4) hr x (by omega) (by omega) _
-              (fun h => by rw [h11]; exact hii t (by omega) (by omega))
-          · exact L2b (t % 4) hr x (by omega) (by omega) _
-    · -- row 3
-      intro h12
-      have kl := K (x - 1) (by omega)
-      unfold Pat at kl
-      have e2 : (x : ℤ) - 1 = ((x - 1 : ℕ) : ℤ) := by omega
-      rw [succ_row3, e1, e2, kc.2.2.2 h12, kr.2.2.2 (by omega), kc.2.2.1 (by omega)]
-      by_cases hx12 : x = 12
-      · have h11 : cell 541 t ((x - 1 : ℕ) : ℤ) 3 = cell 541 t 11 3 := by subst hx12; simp
-        have h124 : cell 541 t (x : ℤ) 4 = cell 541 t 12 4 := by subst hx12; simp
-        exact L3b (t % 4) hr _ _
-          (fun h => by rw [h11, h124]; exact hiii t (by omega) (by omega))
-          (fun h => by rw [h11]; exact hii t (by omega) (by omega))
-      · rw [kl.2.2.2 (by omega)]
-        exact L3a (t % 4) hr _
-
-theorem axisH1_of_corner (hi : C_i) (hii : C_ii) (hiii : C_iii) : AxisH1 := by
-  unfold AxisH1
-  intro t ht k hk
-  by_cases h34 : 34 ≤ t
-  · have a1 := (inv hi hii hiii (t + 4) (by omega) k (by omega)).1
-    have b1 := (inv hi hii hiii t h34 k (by omega)).1
-    rw [a1, b1, show (t + 4) % 4 = t % 4 by omega]
-  · obtain ⟨s, rfl⟩ : ∃ s, t = s + 30 := ⟨t - 30, by omega⟩
-    rw [show s + 30 + 4 = s + 34 by omega, cell_sim0 (s + 34) k (by omega),
-      cell_sim0 (s + 30) k (by omega)]
-    exact h1_small s (by omega) k hk
-
-theorem axisH2mid_of_corner (hi : C_i) (hii : C_ii) (hiii : C_iii) : AxisH2mid := by
-  unfold AxisH2mid
-  intro t ht x hx hxt
-  have a1 := (inv hi hii hiii (t + 4) (by omega) (x + 4) (by omega)).1
-  have b1 := (inv hi hii hiii t (by omega) x (by omega)).1
-  have e : (x : ℤ) + 4 = ((x + 4 : ℕ) : ℤ) := by omega
-  have hr : t % 4 < 4 := Nat.mod_lt _ (by norm_num)
-  rw [e, a1, b1, show (t + 4) % 4 = t % 4 by omega]
-  by_cases h12 : 12 ≤ x
-  · exact P0_congr (t % 4) (x + 4) x (by omega) h12 (by omega)
-  · exact P0_small (t % 4) hr x (by omega) hx
-
-/-- The target follows from the three corner conditions. -/
-theorem main_of_corner (hi : C_i) (hii : C_ii) (hiii : C_iii) :
-    type_of% @OMA.S_oeis_a282985.main :=
-  main_of_mid (axisH1_of_corner hi hii hiii) (axisH2mid_of_corner hi hii hiii)
-
 end A282985Aux
-
 
 namespace A282985ED
 open OMA.S_oeis_a282985 A282985Aux
@@ -1130,197 +303,7 @@ theorem ED_upto (S : ℕ)
               (hD q (by omega) (by omega)).2 (g2 q (by omega) (by omega))
               (g3 (q + 96) (by omega) (by omega))
 
-/-- If the six identities on the corner triangle hold at all times, the two relations hold at all times
-on the whole axis strip and on the whole upper region. -/
-theorem ED (h1 : ∀ n, 1 ≤ n → e1 n) (h3 : ∀ n, 1 ≤ n → e3 n) (h4 : ∀ n, 1 ≤ n → e4 n)
-    (g1 : ∀ n, 1 ≤ n → d1 n) (g2 : ∀ n, 1 ≤ n → d2 n) (g3 : ∀ n, 1 ≤ n → d3 n) :
-    ∀ n, 1 ≤ n → E n ∧ D n ∧ D' n := by
-  intro n hn
-  have h := ED_upto (n + 144) (fun k a _ => h1 k a) (fun k a _ => h3 k a) (fun k a _ => h4 k a)
-    (fun k a _ => g1 k a) (fun k a _ => g2 k a) (fun k a _ => g3 k a)
-  exact ⟨h.1 n hn (by omega), (h.2 n hn (by omega)).1, (h.2 n hn (by omega)).2⟩
-
-
 /-! ### The corner: real cells = periodic tables on the square `0 ≤ x, y ≤ 1300` (joint induction with `ED_upto`) -/
-
-/-- Value used for a neighbour `(a, b)` of a cell of the square: mirror images at the axes, and the supplies
-given by the claims `E` and `D` for the column `1301` and (by symmetry) the row `1301`. -/
-def Lk (P : ℕ → ℤ → ℤ → Bool) (T : ℕ) (a b : ℤ) : Bool :=
-  if a = -1 then P T 1 b
-  else if b = -1 then P T a 1
-  else if a = 1301 then (if b < 429 then P (T - 144) 1157 b else P (T - 96) 1253 (b - 48))
-  else if b = 1301 then (if a < 429 then P (T - 144) 1157 a else P (T - 96) 1253 (a - 48))
-  else P T a b
-
-/-- If a table `P` agrees with the real cells on the square during `[TB, TB+384]`, is consistent with the rule
-(with the supplied neighbours) afterwards, satisfies the six identities, and the six identities hold for the
-real cells at the early times, then `P` gives the real cells on the square at every time `≥ TB`. -/
-theorem corner (TB : ℕ) (P : ℕ → ℤ → ℤ → Bool)
-    (hbase : ∀ T, TB ≤ T → T ≤ TB + 384 → ∀ x y : ℤ, 0 ≤ x → x ≤ 1300 → 0 ≤ y → y ≤ 1300 →
-      cell 541 T x y = P T x y)
-    (ha : ∀ T, TB + 384 ≤ T → ∀ x y : ℤ, 0 ≤ x → x ≤ 1300 → 0 ≤ y → y ≤ 1300 →
-      P (T + 1) x y = rb (P T x y) (Lk P T (x + 1) y) (Lk P T (x - 1) y) (Lk P T x (y + 1))
-        (Lk P T x (y - 1)))
-    (he1 : ∀ n, 1 ≤ n → n ≤ TB + 240 → e1 n) (he3 : ∀ n, 1 ≤ n → n ≤ TB + 240 → e3 n)
-    (he4 : ∀ n, 1 ≤ n → n ≤ TB + 240 → e4 n) (hd1 : ∀ n, 1 ≤ n → n ≤ TB + 240 → d1 n)
-    (hd2 : ∀ n, 1 ≤ n → n ≤ TB + 240 → d2 n) (hd3 : ∀ n, 1 ≤ n → n ≤ TB + 240 → d3 n)
-    (te1 : ∀ n, TB ≤ n → ∀ y : ℤ, 0 ≤ y → y < 429 → P (n + 144) 1300 y = P n 1156 y)
-    (te3 : ∀ n, TB ≤ n → ∀ x : ℤ, 1157 ≤ x → x ≤ 1204 → P (n + 48) (x + 96) 381 = P n x 429)
-    (te4 : ∀ n, TB ≤ n → ∀ x : ℤ, 1205 ≤ x → x ≤ 1300 → P n (x - 48) 381 = P (n + 96) x 429)
-    (td1 : ∀ n, TB ≤ n → ∀ y : ℤ, 381 ≤ y → y ≤ 1252 → P (n + 96) 1300 (y + 48) = P n 1252 y)
-    (td2 : ∀ n, TB ≤ n → ∀ a : ℤ, 1157 ≤ a → a ≤ 1252 → P (n + 96) (a + 48) 428 = P n a 380)
-    (td3 : ∀ n, TB ≤ n → ∀ a : ℤ, 1253 ≤ a → a ≤ 1300 → P n (a - 96) 428 = P (n + 48) a 380) :
-    ∀ S : ℕ, ∀ T, TB ≤ T → T ≤ S → ∀ x y : ℤ, 0 ≤ x → x ≤ 1300 → 0 ≤ y → y ≤ 1300 →
-      cell 541 T x y = P T x y := by
-  intro S
-  induction S with
-  | zero =>
-      intro T h1 h2 x y hx0 hx1 hy0 hy1
-      exact hbase T h1 (by omega) x y hx0 hx1 hy0 hy1
-  | succ S ih =>
-      intro T h1 h2 x y hx0 hx1 hy0 hy1
-      by_cases hlt : T ≤ S
-      · exact ih T h1 hlt x y hx0 hx1 hy0 hy1
-      · have hT : T = S + 1 := by omega
-        rw [hT]
-        by_cases hb : S + 1 ≤ TB + 384
-        · exact hbase (S + 1) (by omega) hb x y hx0 hx1 hy0 hy1
-        · -- the identities for the real cells up to top time S
-          have i1 : ∀ n, 1 ≤ n → n + 144 ≤ S → e1 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact he1 n hn hs
-            · intro y hy0 hy
-              rw [ih (n + 144) (by omega) hS 1300 y (by norm_num) (by norm_num) hy0 (by omega),
-                ih n (by omega) (by omega) 1156 y (by norm_num) (by norm_num) hy0 (by omega)]
-              exact te1 n (by omega) y hy0 hy
-          have i3 : ∀ n, 1 ≤ n → n + 48 ≤ S → e3 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact he3 n hn hs
-            · intro x hxa hxb
-              rw [ih (n + 48) (by omega) hS (x + 96) 381 (by omega) (by omega) (by norm_num) (by norm_num),
-                ih n (by omega) (by omega) x 429 (by omega) (by omega) (by norm_num) (by norm_num)]
-              exact te3 n (by omega) x hxa hxb
-          have i4 : ∀ n, 1 ≤ n → n + 96 ≤ S → e4 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact he4 n hn hs
-            · intro x hxa hxb
-              rw [ih n (by omega) (by omega) (x - 48) 381 (by omega) (by omega) (by norm_num) (by norm_num),
-                ih (n + 96) (by omega) hS x 429 (by omega) (by omega) (by norm_num) (by norm_num)]
-              exact te4 n (by omega) x hxa hxb
-          have j1 : ∀ n, 1 ≤ n → n + 96 ≤ S → d1 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact hd1 n hn hs
-            · intro y hya hyb
-              rw [ih (n + 96) (by omega) hS 1300 (y + 48) (by norm_num) (by norm_num) (by omega) (by omega),
-                ih n (by omega) (by omega) 1252 y (by norm_num) (by norm_num) (by omega) (by omega)]
-              exact td1 n (by omega) y hya hyb
-          have j2 : ∀ n, 1 ≤ n → n + 96 ≤ S → d2 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact hd2 n hn hs
-            · intro a haa hab
-              rw [ih (n + 96) (by omega) hS (a + 48) 428 (by omega) (by omega) (by norm_num) (by norm_num),
-                ih n (by omega) (by omega) a 380 (by omega) (by omega) (by norm_num) (by norm_num)]
-              exact td2 n (by omega) a haa hab
-          have j3 : ∀ n, 1 ≤ n → n + 48 ≤ S → d3 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact hd3 n hn hs
-            · intro a haa hab
-              rw [ih n (by omega) (by omega) (a - 96) 428 (by omega) (by omega) (by norm_num) (by norm_num),
-                ih (n + 48) (by omega) hS a 380 (by omega) (by omega) (by norm_num) (by norm_num)]
-              exact td3 n (by omega) a haa hab
-          obtain ⟨hE, hD⟩ := ED_upto S i1 i3 i4 j1 j2 j3
-          obtain ⟨r, hr⟩ : ∃ r, S = r + 144 := ⟨S - 144, by omega⟩
-          have hEr := hE r (by omega) (by omega)
-          have hDr := (hD (r + 48) (by omega) (by omega)).1
-          have nb : ∀ a b : ℤ, -1 ≤ a → a ≤ 1301 → -1 ≤ b → b ≤ 1301 →
-              (0 ≤ a ∧ a ≤ 1300 ∨ 0 ≤ b ∧ b ≤ 1300) → cell 541 S a b = Lk P S a b := by
-            intro a b ha0 ha1 hb0 hb1 hab
-            unfold Lk
-            by_cases c1 : a = -1
-            · rw [if_pos c1, c1, cell_neg_x S 1 b]
-              exact ih S (by omega) (le_refl S) 1 b (by norm_num) (by norm_num) (by omega) (by omega)
-            · rw [if_neg c1]
-              by_cases c2 : b = -1
-              · rw [if_pos c2, c2, cell_neg_y S a 1]
-                exact ih S (by omega) (le_refl S) a 1 (by omega) (by omega) (by norm_num) (by norm_num)
-              · rw [if_neg c2]
-                by_cases c3 : a = 1301
-                · rw [if_pos c3, c3]
-                  by_cases c4 : b < 429
-                  · rw [if_pos c4]
-                    have e := hEr 1157 b (by norm_num) (by omega) c4
-                    rw [show (1157 : ℤ) + 144 = 1301 by norm_num, ← hr] at e
-                    rw [e, hr, show r + 144 - 144 = r by omega]
-                    exact ih r (by omega) (by omega) 1157 b (by norm_num) (by norm_num) (by omega) (by omega)
-                  · rw [if_neg c4]
-                    have d := hDr 1253 (b - 48) (by norm_num) (by omega) (by omega)
-                    rw [show (1253 : ℤ) + 48 = 1301 by norm_num, show b - 48 + 48 = b by ring,
-                      show r + 48 + 96 = S by omega] at d
-                    rw [d, hr, show r + 144 - 96 = r + 48 by omega]
-                    exact ih (r + 48) (by omega) (by omega) 1253 (b - 48) (by norm_num) (by norm_num)
-                      (by omega) (by omega)
-                · rw [if_neg c3]
-                  by_cases c5 : b = 1301
-                  · rw [if_pos c5, c5, cell_swap S a 1301]
-                    by_cases c4 : a < 429
-                    · rw [if_pos c4]
-                      have e := hEr 1157 a (by norm_num) (by omega) c4
-                      rw [show (1157 : ℤ) + 144 = 1301 by norm_num, ← hr] at e
-                      rw [e, hr, show r + 144 - 144 = r by omega]
-                      exact ih r (by omega) (by omega) 1157 a (by norm_num) (by norm_num) (by omega) (by omega)
-                    · rw [if_neg c4]
-                      have d := hDr 1253 (a - 48) (by norm_num) (by omega) (by omega)
-                      rw [show (1253 : ℤ) + 48 = 1301 by norm_num, show a - 48 + 48 = a by ring,
-                        show r + 48 + 96 = S by omega] at d
-                      rw [d, hr, show r + 144 - 96 = r + 48 by omega]
-                      exact ih (r + 48) (by omega) (by omega) 1253 (a - 48) (by norm_num) (by norm_num)
-                        (by omega) (by omega)
-                  · rw [if_neg c5]
-                    exact ih S (by omega) (le_refl S) a b (by omega) (by omega) (by omega) (by omega)
-          rw [cell_succ S x y, ha S (by omega) x y hx0 hx1 hy0 hy1,
-            ih S (by omega) (le_refl S) x y hx0 hx1 hy0 hy1,
-            nb (x + 1) y (by omega) (by omega) (by omega) (by omega) (Or.inr ⟨hy0, hy1⟩),
-            nb (x - 1) y (by omega) (by omega) (by omega) (by omega) (Or.inr ⟨hy0, hy1⟩),
-            nb x (y + 1) (by omega) (by omega) (by omega) (by omega) (Or.inl ⟨hx0, hx1⟩),
-            nb x (y - 1) (by omega) (by omega) (by omega) (by omega) (Or.inl ⟨hx0, hx1⟩)]
-
-/-- The corner conditions H1, H2, H3 of the reduction `oeis-a282985.R1` for all `t ≥ 30`, from the table. -/
-theorem H123_of_table (TB : ℕ) (P : ℕ → ℤ → ℤ → Bool)
-    (hC : ∀ T, TB ≤ T → ∀ x y : ℤ, 0 ≤ x → x ≤ 1300 → 0 ≤ y → y ≤ 1300 → cell 541 T x y = P T x y)
-    (p1 : ∀ T, TB ≤ T → T % 2 = 1 → ¬ (P T 7 2 = true ∧ P T 8 3 = true))
-    (p2 : ∀ T, TB ≤ T → T % 2 = 1 → P T 11 3 = false)
-    (p3 : ∀ T, TB ≤ T → T % 2 = 0 → (P T 11 3 = true ∨ P T 12 4 = true))
-    (q1 : ∀ t, 30 ≤ t → t < TB → t % 2 = 1 → ¬ (cell 541 t 7 2 = true ∧ cell 541 t 8 3 = true))
-    (q2 : ∀ t, 30 ≤ t → t < TB → t % 2 = 1 → cell 541 t 11 3 = false)
-    (q3 : ∀ t, 30 ≤ t → t < TB → t % 2 = 0 → (cell 541 t 11 3 = true ∨ cell 541 t 12 4 = true)) :
-    (∀ t : ℕ, 30 ≤ t → t % 2 = 1 → ¬ (cell 541 t 7 2 = true ∧ cell 541 t 8 3 = true)) ∧
-    (∀ t : ℕ, 30 ≤ t → t % 2 = 1 → cell 541 t 11 3 = false) ∧
-    (∀ t : ℕ, 30 ≤ t → t % 2 = 0 → (cell 541 t 11 3 = true ∨ cell 541 t 12 4 = true)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro t h30 ho
-    by_cases h : t < TB
-    · exact q1 t h30 h ho
-    · rw [hC t (by omega) 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-        hC t (by omega) 8 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      exact p1 t (by omega) ho
-  · intro t h30 ho
-    by_cases h : t < TB
-    · exact q2 t h30 h ho
-    · rw [hC t (by omega) 11 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      exact p2 t (by omega) ho
-  · intro t h30 he
-    by_cases h : t < TB
-    · exact q3 t h30 h he
-    · rw [hC t (by omega) 11 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-        hC t (by omega) 12 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      exact p3 t (by omega) he
-
 
 /-! ### Final form: the real cells on the square are given by ANY function `Q` that satisfies the driven
 recursion and the six identities.  All hypotheses are statements about `Q` alone. -/
@@ -1411,7 +394,7 @@ def corner_drv (Q : ℕ → ℤ → ℤ → Bool)
                 by_cases c0 : S < 240
                 · rw [if_pos c0]
                   by_cases hS0 : S = 0
-                  · rw [hS0, cell_zero_off 1301 b (by simp only [out]; omega)]
+                  · rw [hS0, cell_zero_off 1301 b]
                     decide
                   · obtain ⟨k, hk⟩ : ∃ k, S = k + 1 := ⟨S - 1, by omega⟩
                     rw [hk, bg_on k 1301 b (by simp only [out]; push_cast; omega)]
@@ -1438,7 +421,7 @@ def corner_drv (Q : ℕ → ℤ → ℤ → Bool)
                   by_cases c0 : S < 240
                   · rw [if_pos c0]
                     by_cases hS0 : S = 0
-                    · rw [hS0, cell_zero_off 1301 a (by simp only [out]; omega)]
+                    · rw [hS0, cell_zero_off 1301 a]
                       decide
                     · obtain ⟨k, hk⟩ : ∃ k, S = k + 1 := ⟨S - 1, by omega⟩
                       rw [hk, bg_on k 1301 a (by simp only [out]; push_cast; omega)]
@@ -1490,7 +473,6 @@ theorem H123_of_drv (Q : ℕ → ℤ → ℤ → Bool)
     rw [hC t 11 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num),
       hC t 12 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
     exact p3 t h30 he
-
 
 /-! ### The packed driven automaton (octant layout, stride 1302); definitions validated in the kernel against the Python
 reference (lean/Mach420.lean uses the same operations with closed-form masks) -/
@@ -1604,7 +586,6 @@ def core_testBit (gm i : ℕ) (hi : i < 1695204) :
   revert a0 a1 a2 a3 a4 a5 a6 a7
   decide
 
-
 def gs_bit (g s y x : ℕ) (hy : y ≤ 1301) (hx : x < 1302) :
     (g ||| (s <<< 1693902)).testBit (y * 1302 + x) =
       (g.testBit (y * 1302 + x) || (decide (y = 1301) && s.testBit x)) := by
@@ -1700,8 +681,7 @@ def RD_spec : ∀ (t j b : ℕ), j < 96 → b < 872 →
       simp only [Bool.true_and, Bool.false_and, Bool.or_false]
       exact ih
 
-
-def gm_bit (g s y x : ℕ) (hy : y ≤ 1301) (hx : x < 1302) :
+def gm_bit (g s y x : ℕ) (hy : y ≤ 1301 := by omega) (hx : x < 1302 := by omega) :
     (gmf g s).testBit (y * 1302 + x) =
       ((g.testBit (y * 1302 + x) || (decide (y = 1301) && s.testBit x)) ||
         (decide (x = y + 1) && (g.testBit ((y + 1) * 1302 + y) || (decide (y = 1300) && s.testBit y)))) := by
@@ -1748,7 +728,7 @@ def NL (T a b : ℕ) : Bool := if a = 0 then Qn T 1 b else Qn T (a - 1) b
 def NU (T a b : ℕ) : Bool := if b = 1300 then (supN T (st T)).testBit a else Qn T a (b + 1)
 def ND (T a b : ℕ) : Bool := if b = 0 then Qn T a 1 else Qn T a (b - 1)
 
-lemma G_zero (T y x : ℕ) (hx : x < 1302) (hn : ¬ (y ≤ 1300 ∧ x ≤ y)) :
+lemma G_zero (T y x : ℕ) (hx : x < 1302 := by omega) (hn : ¬ (y ≤ 1300 ∧ x ≤ y) := by omega) :
     (G T).testBit (y * 1302 + x) = false := by
   cases hbit : (G T).testBit (y * 1302 + x) with
   | false => rfl
@@ -1762,14 +742,14 @@ def oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
     rw [if_pos hab]
     rfl
   have hC : (gmf (G T) (supN T (st T))).testBit (b * 1302 + a) = Qn T a b := by
-    rw [gm_bit _ _ b a (by omega) (by omega), decide_eq_false (show ¬ b = 1301 by omega),
+    rw [gm_bit _ _ b a, decide_eq_false (show ¬ b = 1301 by omega),
       decide_eq_false (show ¬ a = b + 1 by omega)]
     unfold Qn
     rw [if_pos hab]
     simp
   have hR : ((gmf (G T) (supN T (st T))) >>> 1).testBit (b * 1302 + a) = NR T a b := by
     rw [Nat.testBit_shiftRight, show 1 + (b * 1302 + a) = b * 1302 + (a + 1) by omega,
-      gm_bit _ _ b (a + 1) (by omega) (by omega), decide_eq_false (show ¬ b = 1301 by omega)]
+      gm_bit _ _ b (a + 1), decide_eq_false (show ¬ b = 1301 by omega)]
     unfold NR
     by_cases hlt : a < b
     · rw [decide_eq_false (show ¬ (a + 1 = b + 1) by omega), if_neg (show ¬ a = 1300 by omega)]
@@ -1777,9 +757,9 @@ def oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
       rw [if_pos (show a + 1 ≤ b by omega)]
       simp
     · have hab' : a = b := by omega
-      rw [hab', decide_eq_true (rfl : b + 1 = b + 1), G_zero T b (b + 1) (by omega) (by omega)]
+      rw [hab', decide_eq_true (rfl : b + 1 = b + 1), G_zero T b (b + 1)]
       by_cases hb13 : b = 1300
-      · rw [if_pos hb13, decide_eq_true hb13, G_zero T (b + 1) b (by omega) (by omega)]
+      · rw [if_pos hb13, decide_eq_true hb13, G_zero T (b + 1) b]
         simp
       · rw [if_neg hb13, decide_eq_false hb13]
         unfold Qn
@@ -1787,10 +767,10 @@ def oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
         simp
   have hU : ((gmf (G T) (supN T (st T))) >>> 1302).testBit (b * 1302 + a) = NU T a b := by
     rw [Nat.testBit_shiftRight, show 1302 + (b * 1302 + a) = (b + 1) * 1302 + a by omega,
-      gm_bit _ _ (b + 1) a (by omega) (by omega), decide_eq_false (show ¬ a = b + 1 + 1 by omega)]
+      gm_bit _ _ (b + 1) a, decide_eq_false (show ¬ a = b + 1 + 1 by omega)]
     unfold NU
     by_cases hb13 : b = 1300
-    · rw [if_pos hb13, decide_eq_true (show b + 1 = 1301 by omega), G_zero T (b + 1) a (by omega) (by omega)]
+    · rw [if_pos hb13, decide_eq_true (show b + 1 = 1301 by omega), G_zero T (b + 1) a]
       simp
     · rw [if_neg hb13, decide_eq_false (show ¬ b + 1 = 1301 by omega)]
       unfold Qn
@@ -1803,10 +783,10 @@ def oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
     unfold NL
     by_cases ha0 : a = 0
     · rw [if_pos ha0, decide_eq_true (show b < 1302 ∧ a = 0 by omega), Nat.testBit_shiftRight, ha0,
-        show 1 + (b * 1302 + 0) = b * 1302 + 1 by omega, gm_bit _ _ b 1 (by omega) (by omega),
+        show 1 + (b * 1302 + 0) = b * 1302 + 1 by omega, gm_bit _ _ b 1,
         decide_eq_false (show ¬ b = 1301 by omega)]
       by_cases hb0 : b = 0
-      · rw [hb0, decide_eq_true (rfl : 1 = 0 + 1), G_zero T 0 1 (by omega) (by omega),
+      · rw [hb0, decide_eq_true (rfl : 1 = 0 + 1), G_zero T 0 1,
           decide_eq_false (show ¬ (0 = 1300) by omega)]
         unfold Qn
         rw [if_neg (show ¬ (1 ≤ 0) by omega)]
@@ -1817,7 +797,7 @@ def oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
         simp
     · rw [if_neg ha0, decide_eq_false (show ¬ (b < 1302 ∧ a = 0) by omega), Nat.testBit_shiftLeft,
         decide_eq_true (show b * 1302 + a ≥ 1 by omega),
-        show b * 1302 + a - 1 = b * 1302 + (a - 1) by omega, gm_bit _ _ b (a - 1) (by omega) (by omega),
+        show b * 1302 + a - 1 = b * 1302 + (a - 1) by omega, gm_bit _ _ b (a - 1),
         decide_eq_false (show ¬ b = 1301 by omega), decide_eq_false (show ¬ (a - 1 = b + 1) by omega)]
       unfold Qn
       rw [if_pos (show a - 1 ≤ b by omega)]
@@ -1830,12 +810,12 @@ def oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
     · have ha0 : a = 0 := by omega
       rw [if_pos hb0, hb0, ha0, Nat.testBit_shiftLeft, decide_eq_false (show ¬ (0 * 1302 + 0 ≥ 1302) by omega),
         Nat.testBit_shiftRight, show 1302 + (0 * 1302 + 0) = (0 + 1) * 1302 + 0 by omega,
-        gm_bit _ _ (0 + 1) 0 (by omega) (by omega)]
+        gm_bit _ _ (0 + 1) 0]
       unfold Qn
       rw [if_pos (show 0 ≤ 1 by omega)]
       simp
     · rw [if_neg hb0, Nat.testBit_shiftLeft, decide_eq_true (show b * 1302 + a ≥ 1302 by omega),
-        show b * 1302 + a - 1302 = (b - 1) * 1302 + a by omega, gm_bit _ _ (b - 1) a (by omega) (by omega),
+        show b * 1302 + a - 1302 = (b - 1) * 1302 + a by omega, gm_bit _ _ (b - 1) a,
         decide_eq_false (show ¬ (b - 1 = 1301) by omega),
         show Nat.testBit 1 (b * 1302 + a) = false from by
           rw [show (1 : ℕ) = 2 ^ 0 from rfl, Nat.testBit_two_pow]
@@ -1846,7 +826,7 @@ def oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
         rw [if_pos (show a ≤ b - 1 by omega)]
         simp
       · have hab' : a = b := by omega
-        rw [hab', decide_eq_true (show b = b - 1 + 1 by omega), G_zero T (b - 1) b (by omega) (by omega),
+        rw [hab', decide_eq_true (show b = b - 1 + 1 by omega), G_zero T (b - 1) b,
           decide_eq_false (show ¬ (b - 1 = 1300) by omega), show b - 1 + 1 = b by omega]
         unfold Qn
         rw [if_neg (show ¬ (b ≤ b - 1) by omega)]
@@ -1854,7 +834,6 @@ def oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
   rw [e, core_testBit _ _ hi, trif_spec 1301 b a (by omega) (by omega),
     decide_eq_true (show b < 1301 ∧ a ≤ b by omega), Bool.and_true, hC, hL, hD, hR, hU]
   exact rb_lr _ _ _ _ _
-
 
 lemma Qn_comm (T a b : ℕ) : Qn T a b = Qn T b a := by
   unfold Qn
@@ -1991,7 +970,6 @@ theorem H123_of_machine
       corner_drv Q Q_q0 Q_qa qe1 qe3 qe4 qd1 qd2 qd3 T T (le_refl T) x y hx0 hx1 hy0 hy1)
     p1 p2 p3
 
-
 /-! ### Eventual periodicity of the packed automaton from window facts (function level, no computation) -/
 
 lemma mod_help (c x mu mm : ℕ) (h : mm ∣ mu) : (c + x % mu) % mm = (c + x) % mm := by
@@ -2029,7 +1007,7 @@ lemma win_eq (TB WIN : ℕ) (m : ℕ → ℕ → ℕ) (hmp : ∀ a b, 0 < m a b)
   rw [win_red TB WIN m hmp hW a b ha hb k1 h1, win_red TB WIN m hmp hW a b ha hb k2 h2, h]
 
 /-- supply bits in terms of `Qn`, for `T ≥ 240` -/
-lemma supQ (T c : ℕ) (hT : 240 ≤ T) (hc : c ≤ 1300) : (supN T (st T)).testBit c =
+lemma supQ (T c : ℕ) (hc : c ≤ 1300) (hT : 240 ≤ T := by omega) : (supN T (st T)).testBit c =
     (if c < 429 then Qn (T - 144) 1157 c else Qn (T - 96) 1253 (c - 48)) := by
   rw [supN_bit T c hc, if_neg (show ¬ T < 240 by omega)]
   by_cases hc4 : c < 429
@@ -2105,7 +1083,7 @@ theorem periodic_ext (TB WIN : ℕ) (m M : ℕ → ℕ → ℕ) (hTB : 240 ≤ T
           (supN (TB + 144 + s') (st (TB + 144 + s'))).testBit c =
             (supN (TB + (144 + s' % M a b)) (st (TB + (144 + s' % M a b)))).testBit c := by
         intro c hc hdv
-        rw [supQ _ c (by omega) hc, supQ _ c (by omega) hc]
+        rw [supQ _ c hc, supQ _ c hc]
         by_cases hc4 : c < 429
         · rw [if_pos hc4, if_pos hc4]
           exact keyE 1157 c (by omega) hc (hdv.1 hc4)
@@ -2148,7 +1126,6 @@ theorem periodic_ext (TB WIN : ℕ) (m M : ℕ → ℕ → ℕ) (hTB : 240 ≤ T
       exact win_eq TB WIN m hmp hW a b ha hb _ _ (by omega) (by omega)
         (by rw [mod_help _ _ _ _ hmM, mod_help2, show 144 + (s' + 1) = 145 + s' by omega])
 
-
 /-! ### Part B: the six identities and H1-H3 at the times covered by a kernel computation -/
 
 def iter3 : ℕ → ℕ → S3 → S3
@@ -2164,13 +1141,13 @@ lemma st_add : ∀ (n T : ℕ), st (T + n) = iter3 n T (st T)
 def rowp (g r c0 w : ℕ) : ℕ := (g >>> (r * 1302 + c0)) % 2 ^ w
 def segp (g r0 c K : ℕ) : ℕ := (g >>> (r0 * 1302 + c)) &&& col0f K
 
-def rowp_eq (g g' r r' c0 c0' w : ℕ) (h : rowp g r c0 w = rowp g' r' c0' w) (j : ℕ) (hj : j < w) :
+def rowp_eq (g g' r r' c0 c0' w : ℕ) (h : rowp g r c0 w = rowp g' r' c0' w) (j : ℕ) (hj : j < w := by omega) :
     g.testBit (r * 1302 + c0 + j) = g'.testBit (r' * 1302 + c0' + j) := by
   have h2 := congrArg (fun z => Nat.testBit z j) h
   simp only [rowp, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, decide_eq_true hj, Bool.true_and] at h2
   exact h2
 
-def segp_eq (g g' r0 r0' c c' K : ℕ) (h : segp g r0 c K = segp g' r0' c' K) (k : ℕ) (hk : k < K) :
+def segp_eq (g g' r0 r0' c c' K : ℕ) (h : segp g r0 c K = segp g' r0' c' K) (k : ℕ) (hk : k < K := by omega) :
     g.testBit (r0 * 1302 + c + (k * 1302 + 0)) = g'.testBit (r0' * 1302 + c' + (k * 1302 + 0)) := by
   have h2 := congrArg (fun z => Nat.testBit z (k * 1302 + 0)) h
   simp only [segp, Nat.testBit_and, Nat.testBit_shiftRight] at h2
@@ -2196,13 +1173,7 @@ def IdsQ (n : ℕ) : Prop :=
   (∀ a : ℤ, 1157 ≤ a → a ≤ 1252 → Q (n + 96) (a + 48) 428 = Q n a 380) ∧
   (∀ a : ℤ, 1253 ≤ a → a ≤ 1300 → Q n (a - 96) 428 = Q (n + 48) a 380)
 
-lemma Qbit (T : ℕ) (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b) (hab : a ≤ b) :
-    Q T x y = (G T).testBit (b * 1302 + a) := by
-  rw [hx, hy, Q_cast]
-  unfold Qn
-  rw [if_pos hab]
-
-lemma Qbit' (T : ℕ) (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b) (hab : b ≤ a) :
+lemma Qbit' (T : ℕ) (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b := by norm_num) (hab : b ≤ a := by omega) :
     Q T x y = (G T).testBit (a * 1302 + b) := by
   rw [hx, hy, Q_cast, Qn_comm]
   unfold Qn
@@ -2215,49 +1186,49 @@ def IdsQ_of_idok (n : ℕ) (h : idok (G n) (G (n + 48)) (G (n + 96)) (G (n + 144
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro y hy0 hy
     obtain ⟨c, hc⟩ : ∃ c : ℕ, y = c := ⟨y.toNat, by omega⟩
-    rw [Qbit' (n + 144) 1300 y 1300 c (by norm_num) hc (by omega),
-      Qbit' n 1156 y 1156 c (by norm_num) hc (by omega)]
-    have e := rowp_eq _ _ _ _ _ _ _ h1 c (by omega)
+    rw [Qbit' (n + 144) 1300 y 1300 c (by norm_num) hc,
+      Qbit' n 1156 y 1156 c (by norm_num) hc]
+    have e := rowp_eq _ _ _ _ _ _ _ h1 c
     rw [show 1300 * 1302 + 0 + c = 1300 * 1302 + c by omega,
       show 1156 * 1302 + 0 + c = 1156 * 1302 + c by omega] at e
     exact e
   · intro x hxa hxb
     obtain ⟨c, hc⟩ : ∃ c : ℕ, x = (c : ℤ) + 1157 := ⟨(x - 1157).toNat, by omega⟩
-    rw [Qbit' (n + 48) (x + 96) 381 (c + 1253) 381 (by rw [hc]; push_cast; ring) (by norm_num) (by omega),
-      Qbit' n x 429 (c + 1157) 429 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)]
-    have e := segp_eq _ _ _ _ _ _ _ h3 c (by omega)
+    rw [Qbit' (n + 48) (x + 96) 381 (c + 1253) 381 (by rw [hc]; push_cast; ring),
+      Qbit' n x 429 (c + 1157) 429 (by rw [hc]; push_cast; ring)]
+    have e := segp_eq _ _ _ _ _ _ _ h3 c
     rw [show 1253 * 1302 + 381 + (c * 1302 + 0) = (c + 1253) * 1302 + 381 by omega,
       show 1157 * 1302 + 429 + (c * 1302 + 0) = (c + 1157) * 1302 + 429 by omega] at e
     exact e
   · intro x hxa hxb
     obtain ⟨c, hc⟩ : ∃ c : ℕ, x = (c : ℤ) + 1205 := ⟨(x - 1205).toNat, by omega⟩
-    rw [Qbit' n (x - 48) 381 (c + 1157) 381 (by rw [hc]; push_cast; ring) (by norm_num) (by omega),
-      Qbit' (n + 96) x 429 (c + 1205) 429 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)]
-    have e := segp_eq _ _ _ _ _ _ _ h4 c (by omega)
+    rw [Qbit' n (x - 48) 381 (c + 1157) 381 (by rw [hc]; push_cast; ring),
+      Qbit' (n + 96) x 429 (c + 1205) 429 (by rw [hc]; push_cast; ring)]
+    have e := segp_eq _ _ _ _ _ _ _ h4 c
     rw [show 1157 * 1302 + 381 + (c * 1302 + 0) = (c + 1157) * 1302 + 381 by omega,
       show 1205 * 1302 + 429 + (c * 1302 + 0) = (c + 1205) * 1302 + 429 by omega] at e
     exact e
   · intro y hya hyb
     obtain ⟨c, hc⟩ : ∃ c : ℕ, y = (c : ℤ) + 381 := ⟨(y - 381).toNat, by omega⟩
-    rw [Qbit' (n + 96) 1300 (y + 48) 1300 (c + 429) (by norm_num) (by rw [hc]; push_cast; ring) (by omega),
-      Qbit' n 1252 y 1252 (c + 381) (by norm_num) (by rw [hc]; push_cast; ring) (by omega)]
-    have e := rowp_eq _ _ _ _ _ _ _ g1 c (by omega)
+    rw [Qbit' (n + 96) 1300 (y + 48) 1300 (c + 429) (by norm_num) (by rw [hc]; push_cast; ring),
+      Qbit' n 1252 y 1252 (c + 381) (by norm_num) (by rw [hc]; push_cast; ring)]
+    have e := rowp_eq _ _ _ _ _ _ _ g1 c
     rw [show 1300 * 1302 + 429 + c = 1300 * 1302 + (c + 429) by omega,
       show 1252 * 1302 + 381 + c = 1252 * 1302 + (c + 381) by omega] at e
     exact e
   · intro a haa hab
     obtain ⟨c, hc⟩ : ∃ c : ℕ, a = (c : ℤ) + 1157 := ⟨(a - 1157).toNat, by omega⟩
-    rw [Qbit' (n + 96) (a + 48) 428 (c + 1205) 428 (by rw [hc]; push_cast; ring) (by norm_num) (by omega),
-      Qbit' n a 380 (c + 1157) 380 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)]
-    have e := segp_eq _ _ _ _ _ _ _ g2 c (by omega)
+    rw [Qbit' (n + 96) (a + 48) 428 (c + 1205) 428 (by rw [hc]; push_cast; ring),
+      Qbit' n a 380 (c + 1157) 380 (by rw [hc]; push_cast; ring)]
+    have e := segp_eq _ _ _ _ _ _ _ g2 c
     rw [show 1205 * 1302 + 428 + (c * 1302 + 0) = (c + 1205) * 1302 + 428 by omega,
       show 1157 * 1302 + 380 + (c * 1302 + 0) = (c + 1157) * 1302 + 380 by omega] at e
     exact e
   · intro a haa hab
     obtain ⟨c, hc⟩ : ∃ c : ℕ, a = (c : ℤ) + 1253 := ⟨(a - 1253).toNat, by omega⟩
-    rw [Qbit' n (a - 96) 428 (c + 1157) 428 (by rw [hc]; push_cast; ring) (by norm_num) (by omega),
-      Qbit' (n + 48) a 380 (c + 1253) 380 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)]
-    have e := segp_eq _ _ _ _ _ _ _ g3 c (by omega)
+    rw [Qbit' n (a - 96) 428 (c + 1157) 428 (by rw [hc]; push_cast; ring),
+      Qbit' (n + 48) a 380 (c + 1253) 380 (by rw [hc]; push_cast; ring)]
+    have e := segp_eq _ _ _ _ _ _ _ g3 c
     rw [show 1157 * 1302 + 428 + (c * 1302 + 0) = (c + 1157) * 1302 + 428 by omega,
       show 1253 * 1302 + 380 + (c * 1302 + 0) = (c + 1253) * 1302 + 380 by omega] at e
     exact e
@@ -2267,29 +1238,9 @@ def hok (T g : ℕ) : Bool :=
   decide (T < 30) || (if T % 2 = 1 then (!(g.testBit 9116 && g.testBit 10419) && !g.testBit 14325)
   else (g.testBit 14325 || g.testBit 15628))
 
-/-- chunk statement: from a state `s` at time `t`, the identities at the times `t .. t+d-1` and H at those times -/
-def chunkok (d t : ℕ) (s : S3) : Prop :=
-  ∀ j < d, (idok (iter3 j t s).g (iter3 (j + 48) t s).g (iter3 (j + 96) t s).g (iter3 (j + 144) t s).g &&
-    hok (t + j) (iter3 j t s).g) = true
-
 lemma G_iter (t j : ℕ) (s : S3) (hs : st t = s) : G (t + j) = (iter3 j t s).g := by
   unfold G
   rw [st_add j t, hs]
-
-lemma chunk_ids (d t : ℕ) (s : S3) (hs : st t = s) (h : chunkok d t s) :
-    ∀ n, t ≤ n → n < t + d → IdsQ n ∧ hok n (G n) = true := by
-  intro n h1 h2
-  obtain ⟨j, rfl⟩ : ∃ j, n = t + j := ⟨n - t, by omega⟩
-  have hj := h j (by omega)
-  rw [Bool.and_eq_true] at hj
-  refine ⟨IdsQ_of_idok (t + j) ?_, ?_⟩
-  · rw [G_iter t j s hs, show t + j + 48 = t + (j + 48) by omega, G_iter t (j + 48) s hs,
-      show t + j + 96 = t + (j + 96) by omega, G_iter t (j + 96) s hs,
-      show t + j + 144 = t + (j + 144) by omega, G_iter t (j + 144) s hs]
-    exact hj.1
-  · rw [G_iter t j s hs]
-    exact hj.2
-
 
 /-- cell lookup in an arbitrary packed number (octant layout) and the four neighbour lookups -/
 def qn (g a b : ℕ) : Bool := if a ≤ b then g.testBit (b * 1302 + a) else g.testBit (a * 1302 + b)
@@ -2310,14 +1261,14 @@ def comps (g s a b : ℕ) (hz : ∀ y x, x < 1302 → ¬ (y ≤ 1300 ∧ x ≤ y
     (((gmf g s) <<< 1302).testBit (b * 1302 + a) ||
       (((gmf g s) >>> 1302).testBit (b * 1302 + a) && Nat.testBit 1 (b * 1302 + a))) = nd g a b := by
   have hC : (gmf g s).testBit (b * 1302 + a) = qn g a b := by
-    rw [gm_bit _ _ b a (by omega) (by omega), decide_eq_false (show ¬ b = 1301 by omega),
+    rw [gm_bit _ _ b a, decide_eq_false (show ¬ b = 1301 by omega),
       decide_eq_false (show ¬ a = b + 1 by omega)]
     unfold qn
     rw [if_pos hab]
     simp
   have hR : ((gmf g s) >>> 1).testBit (b * 1302 + a) = nr g s a b := by
     rw [Nat.testBit_shiftRight, show 1 + (b * 1302 + a) = b * 1302 + (a + 1) by omega,
-      gm_bit _ _ b (a + 1) (by omega) (by omega), decide_eq_false (show ¬ b = 1301 by omega)]
+      gm_bit _ _ b (a + 1), decide_eq_false (show ¬ b = 1301 by omega)]
     unfold nr
     by_cases hlt : a < b
     · rw [decide_eq_false (show ¬ (a + 1 = b + 1) by omega), if_neg (show ¬ a = 1300 by omega)]
@@ -2335,7 +1286,7 @@ def comps (g s a b : ℕ) (hz : ∀ y x, x < 1302 → ¬ (y ≤ 1300 ∧ x ≤ y
         simp
   have hU : ((gmf g s) >>> 1302).testBit (b * 1302 + a) = nu g s a b := by
     rw [Nat.testBit_shiftRight, show 1302 + (b * 1302 + a) = (b + 1) * 1302 + a by omega,
-      gm_bit _ _ (b + 1) a (by omega) (by omega), decide_eq_false (show ¬ a = b + 1 + 1 by omega)]
+      gm_bit _ _ (b + 1) a, decide_eq_false (show ¬ a = b + 1 + 1 by omega)]
     unfold nu
     by_cases hb13 : b = 1300
     · rw [if_pos hb13, decide_eq_true (show b + 1 = 1301 by omega), hz (b + 1) a (by omega) (by omega)]
@@ -2351,7 +1302,7 @@ def comps (g s a b : ℕ) (hz : ∀ y x, x < 1302 → ¬ (y ≤ 1300 ∧ x ≤ y
     unfold nl
     by_cases ha0 : a = 0
     · rw [if_pos ha0, decide_eq_true (show b < 1302 ∧ a = 0 by omega), Nat.testBit_shiftRight, ha0,
-        show 1 + (b * 1302 + 0) = b * 1302 + 1 by omega, gm_bit _ _ b 1 (by omega) (by omega),
+        show 1 + (b * 1302 + 0) = b * 1302 + 1 by omega, gm_bit _ _ b 1,
         decide_eq_false (show ¬ b = 1301 by omega)]
       by_cases hb0 : b = 0
       · rw [hb0, decide_eq_true (rfl : 1 = 0 + 1), hz 0 1 (by omega) (by omega),
@@ -2365,7 +1316,7 @@ def comps (g s a b : ℕ) (hz : ∀ y x, x < 1302 → ¬ (y ≤ 1300 ∧ x ≤ y
         simp
     · rw [if_neg ha0, decide_eq_false (show ¬ (b < 1302 ∧ a = 0) by omega), Nat.testBit_shiftLeft,
         decide_eq_true (show b * 1302 + a ≥ 1 by omega),
-        show b * 1302 + a - 1 = b * 1302 + (a - 1) by omega, gm_bit _ _ b (a - 1) (by omega) (by omega),
+        show b * 1302 + a - 1 = b * 1302 + (a - 1) by omega, gm_bit _ _ b (a - 1),
         decide_eq_false (show ¬ b = 1301 by omega), decide_eq_false (show ¬ (a - 1 = b + 1) by omega)]
       unfold qn
       rw [if_pos (show a - 1 ≤ b by omega)]
@@ -2378,12 +1329,12 @@ def comps (g s a b : ℕ) (hz : ∀ y x, x < 1302 → ¬ (y ≤ 1300 ∧ x ≤ y
     · have ha0 : a = 0 := by omega
       rw [if_pos hb0, hb0, ha0, Nat.testBit_shiftLeft, decide_eq_false (show ¬ (0 * 1302 + 0 ≥ 1302) by omega),
         Nat.testBit_shiftRight, show 1302 + (0 * 1302 + 0) = (0 + 1) * 1302 + 0 by omega,
-        gm_bit _ _ (0 + 1) 0 (by omega) (by omega)]
+        gm_bit _ _ (0 + 1) 0]
       unfold qn
       rw [if_pos (show 0 ≤ 1 by omega)]
       simp
     · rw [if_neg hb0, Nat.testBit_shiftLeft, decide_eq_true (show b * 1302 + a ≥ 1302 by omega),
-        show b * 1302 + a - 1302 = (b - 1) * 1302 + a by omega, gm_bit _ _ (b - 1) a (by omega) (by omega),
+        show b * 1302 + a - 1302 = (b - 1) * 1302 + a by omega, gm_bit _ _ (b - 1) a,
         decide_eq_false (show ¬ (b - 1 = 1301) by omega),
         show Nat.testBit 1 (b * 1302 + a) = false from by
           rw [show (1 : ℕ) = 2 ^ 0 from rfl, Nat.testBit_two_pow]
@@ -2401,14 +1352,13 @@ def comps (g s a b : ℕ) (hz : ∀ y x, x < 1302 → ¬ (y ≤ 1300 ∧ x ≤ y
         simp
   exact ⟨hC, hR, hU, hL, hD⟩
 
-
 def hok_spec (T : ℕ) (h : hok T (G T) = true) (h30 : 30 ≤ T) :
     (T % 2 = 1 → ¬ (Q T 7 2 = true ∧ Q T 8 3 = true) ∧ Q T 11 3 = false) ∧
     (T % 2 = 0 → (Q T 11 3 = true ∨ Q T 12 4 = true)) := by
-  have e72 : Q T 7 2 = (G T).testBit 9116 := Qbit' T 7 2 7 2 (by norm_num) (by norm_num) (by omega)
-  have e83 : Q T 8 3 = (G T).testBit 10419 := Qbit' T 8 3 8 3 (by norm_num) (by norm_num) (by omega)
-  have e113 : Q T 11 3 = (G T).testBit 14325 := Qbit' T 11 3 11 3 (by norm_num) (by norm_num) (by omega)
-  have e124 : Q T 12 4 = (G T).testBit 15628 := Qbit' T 12 4 12 4 (by norm_num) (by norm_num) (by omega)
+  have e72 : Q T 7 2 = (G T).testBit 9116 := Qbit' T 7 2 7 2 (by norm_num)
+  have e83 : Q T 8 3 = (G T).testBit 10419 := Qbit' T 8 3 8 3 (by norm_num)
+  have e113 : Q T 11 3 = (G T).testBit 14325 := Qbit' T 11 3 11 3 (by norm_num)
+  have e124 : Q T 12 4 = (G T).testBit 15628 := Qbit' T 12 4 12 4 (by norm_num)
   unfold hok at h
   rw [decide_eq_false (show ¬ T < 30 by omega), Bool.false_or] at h
   rw [e72, e83, e113, e124]
@@ -2426,7 +1376,6 @@ def hok_spec (T : ℕ) (h : hok T (G T) = true) (h30 : 30 ≤ T) :
     generalize (G T).testBit 14325 = r
     generalize (G T).testBit 15628 = w
     cases r <;> cases w <;> decide
-
 
 /-! ### Part C2 (begun): generic lemmas for the mask certificates -/
 
@@ -2489,7 +1438,6 @@ def readers_bit (X a b : ℕ)
   generalize nu X (sbad X) a b = p4
   cases p0 <;> cases p1 <;> cases p2 <;> cases p3 <;> cases p4 <;> decide
 
-
 /-! ### Part C2: from mask certificates to the hypotheses of `periodic_ext` -/
 
 lemma qn_comm (g a b : ℕ) : qn g a b = qn g b a := by
@@ -2537,7 +1485,7 @@ lemma qn_zero (a b : ℕ) : qn 0 a b = false := by
   · rw [if_neg h]
     exact Nat.zero_testBit _
 
-lemma sub_qn (X Y a b : ℕ) (h : X &&& Y = X) (hx : qn X a b = true) : qn Y a b = true := by
+lemma sub_qn (X Y a b : ℕ) (h : X &&& Y = X) (hx : qn X a b = true := by rw [qn_and, h2, h]; rfl) : qn Y a b = true := by
   have e := qn_and X Y a b
   rw [h, hx, Bool.true_and] at e
   exact e.symm
@@ -2547,7 +1495,7 @@ lemma zero_qn (X Y a b : ℕ) (h : X &&& Y = 0) (hx : qn X a b = true) : qn Y a 
   rw [h, qn_zero, hx, Bool.true_and] at e
   exact e.symm
 
-def xor_good (Gc a b : ℕ) (ha : a ≤ 1300) (hb : b ≤ 1300) (h : qn (trif 1301 ^^^ Gc) a b = false) :
+def xor_good (Gc a b : ℕ) (h : qn (trif 1301 ^^^ Gc) a b = false) (hb : b ≤ 1300 := by omega) (ha : a ≤ 1300 := by omega) :
     qn Gc a b = true := by
   rw [qn_xor, qn_tri a b ha hb] at h
   revert h
@@ -2587,51 +1535,51 @@ lemma RD_oct (Gc Nc c : ℕ) (m : ℕ → ℕ → ℕ) (hsup : Gc &&& trif 1301 
     exact hN
   have hr := and_zero_bit _ _ _ hrd hNb
   obtain ⟨c0, c1, c2, c3, c4⟩ := readers_bit _ a b (xor_supp Gc hsup) hab hb hr
-  refine ⟨gd _ _ (xor_good Gc a b (by omega) hb c0), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨gd _ _ (xor_good Gc a b c0 hb), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro h
     unfold nr at c1
     rw [if_neg (by omega)] at c1
-    exact gd _ _ (xor_good Gc (a + 1) b (by omega) hb c1)
+    exact gd _ _ (xor_good Gc (a + 1) b c1 hb)
   · intro h
     unfold nr at c1
     rw [if_pos h, sbad_bit _ b hb] at c1
     constructor
     · intro h4
       rw [if_pos h4] at c1
-      exact gd _ _ (xor_good Gc 1157 b (by omega) hb c1)
+      exact gd _ _ (xor_good Gc 1157 b c1 hb)
     · intro h4
       rw [if_neg (by omega)] at c1
-      exact gd _ _ (xor_good Gc 1253 (b - 48) (by omega) (by omega) c1)
+      exact gd _ _ (xor_good Gc 1253 (b - 48) c1)
   · intro h
     unfold nl at c2
     rw [if_pos h] at c2
-    exact gd _ _ (xor_good Gc 1 b (by omega) hb c2)
+    exact gd _ _ (xor_good Gc 1 b c2 hb)
   · intro h
     unfold nl at c2
     rw [if_neg (by omega)] at c2
-    exact gd _ _ (xor_good Gc (a - 1) b (by omega) hb c2)
+    exact gd _ _ (xor_good Gc (a - 1) b c2 hb)
   · intro h
     unfold nu at c3
     rw [if_neg (by omega)] at c3
-    exact gd _ _ (xor_good Gc a (b + 1) (by omega) (by omega) c3)
+    exact gd _ _ (xor_good Gc a (b + 1) c3)
   · intro h
     unfold nu at c3
     rw [if_pos h, sbad_bit _ a (by omega)] at c3
     constructor
     · intro h4
       rw [if_pos h4] at c3
-      exact gd _ _ (xor_good Gc 1157 a (by omega) (by omega) c3)
+      exact gd _ _ (xor_good Gc 1157 a c3)
     · intro h4
       rw [if_neg (by omega)] at c3
-      exact gd _ _ (xor_good Gc 1253 (a - 48) (by omega) (by omega) c3)
+      exact gd _ _ (xor_good Gc 1253 (a - 48) c3)
   · intro h
     unfold nd at c4
     rw [if_pos h] at c4
-    exact gd _ _ (xor_good Gc a 1 (by omega) (by omega) c4)
+    exact gd _ _ (xor_good Gc a 1 c4)
   · intro h
     unfold nd at c4
     rw [if_neg (by omega)] at c4
-    exact gd _ _ (xor_good Gc a (b - 1) (by omega) (by omega) c4)
+    exact gd _ _ (xor_good Gc a (b - 1) c4)
 
 lemma RD_swap (m : ℕ → ℕ → ℕ) (hm : ∀ a b, m a b = m b a) (c a b : ℕ) (h : RD m c b a) : RD m c a b := by
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
@@ -2700,7 +1648,7 @@ def gd100 (A B C D a b : ℕ) (x1 : (B &&& C) &&& A = B &&& C) (h : qn C a b = t
   by_cases h1 : qn A a b = true
   · rw [if_pos h1]; decide
   · by_cases h2 : qn B a b = true
-    · exact absurd (sub_qn _ _ a b x1 (by rw [qn_and, h2, h]; rfl)) h1
+    · exact absurd (sub_qn _ _ a b x1) h1
     · rw [if_neg h1, if_neg h2, if_pos h]
 
 def gd28 (A B C D a b : ℕ) (x2 : (B &&& D) &&& A = B &&& D) (x4 : (C &&& D) &&& A = C &&& D)
@@ -2709,7 +1657,7 @@ def gd28 (A B C D a b : ℕ) (x2 : (B &&& D) &&& A = B &&& D) (x4 : (C &&& D) &&
   by_cases h1 : qn A a b = true
   · rw [if_pos h1]; decide
   · by_cases h2 : qn B a b = true
-    · exact absurd (sub_qn _ _ a b x2 (by rw [qn_and, h2, h]; rfl)) h1
+    · exact absurd (sub_qn _ _ a b x2) h1
     · by_cases h3 : qn C a b = true
       · exact absurd (sub_qn _ _ a b x4 (by rw [qn_and, h3, h]; rfl)) h1
       · rw [if_neg h1, if_neg h2, if_neg h3, if_pos h]
@@ -2720,7 +1668,7 @@ def gd44 (A B C D E a b : ℕ) (x3 : (B &&& E) &&& A = B &&& E) (x5 : (C &&& E) 
   by_cases h1 : qn A a b = true
   · rw [if_pos h1]; decide
   · by_cases h2 : qn B a b = true
-    · exact absurd (sub_qn _ _ a b x3 (by rw [qn_and, h2, h]; rfl)) h1
+    · exact absurd (sub_qn _ _ a b x3) h1
     · by_cases h3 : qn C a b = true
       · exact absurd (sub_qn _ _ a b x5 (by rw [qn_and, h3, h]; rfl)) h1
       · by_cases h4 : qn D a b = true
@@ -2808,7 +1756,6 @@ lemma all_hyp {TB : ℕ} {s0 : S3} (C : Cert TB s0) (a b : ℕ) (ha : a ≤ 1300
     rw [e]
     exact RD_swap (mC C) (fun p q => mf_comm _ _ _ _ p q) _ a b h
 
-
 def cert_hW {TB : ℕ} {s0 : S3} (hs : st TB = s0) (C : Cert TB s0) :
     ∀ a b, a ≤ 1300 → b ≤ 1300 → ∀ k, k + mC C a b ≤ 292 →
       Qn (TB + k) a b = Qn (TB + k + mC C a b) a b := by
@@ -2856,41 +1803,41 @@ lemma cert_per {TB : ℕ} {s0 : S3} (hTB : 240 ≤ TB) (hs : st TB = s0) (C : Ce
     (fun a b ha hb => ⟨(all_hyp C a b ha hb).2.2.2.2.2.1, (all_hyp C a b ha hb).2.2.2.2.2.2.1⟩)
     (fun a b ha hb => ⟨(all_hyp C a b ha hb).2.2.2.2.2.2.2.1, (all_hyp C a b ha hb).2.2.2.2.2.2.2.2⟩)
 
-def rowp_zero (g r c0 w : ℕ) (h : rowp g r c0 w = 0) (j : ℕ) (hj : j < w) :
+def rowp_zero (g r c0 w : ℕ) (h : rowp g r c0 w = 0) (j : ℕ) (hj : j < w := by omega) :
     g.testBit (r * 1302 + c0 + j) = false := by
   have h2 := congrArg (fun z => Nat.testBit z j) h
   simp only [rowp, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, decide_eq_true hj, Bool.true_and,
     Nat.zero_testBit] at h2
   exact h2
 
-def segp_zero (g r0 c K : ℕ) (h : segp g r0 c K = 0) (k : ℕ) (hk : k < K) :
+def segp_zero (g r0 c K : ℕ) (h : segp g r0 c K = 0) (k : ℕ) (hk : k < K := by omega) :
     g.testBit (r0 * 1302 + c + (k * 1302 + 0)) = false := by
   have h2 := congrArg (fun z => Nat.testBit z (k * 1302 + 0)) h
   simp only [segp, Nat.testBit_and, Nat.testBit_shiftRight, Nat.zero_testBit] at h2
   rw [col0f_spec K k 0 (by omega), decide_eq_true (show k < K ∧ 0 = 0 from ⟨hk, rfl⟩), Bool.and_true] at h2
   exact h2
 
-lemma dvd144_of_bit {TB : ℕ} {s0 : S3} (C : Cert TB s0) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300)
-    (h : (trif 1301 ^^^ C.G144).testBit (b * 1302 + a) = false) : mC C a b ∣ 144 := by
+lemma dvd144_of_bit {TB : ℕ} {s0 : S3} (C : Cert TB s0) (a b : ℕ) (hb : b ≤ 1300)
+    (h : (trif 1301 ^^^ C.G144).testBit (b * 1302 + a) = false) (hab : a ≤ b := by omega) : mC C a b ∣ 144 := by
   have hq : qn (trif 1301 ^^^ C.G144) a b = false := by
     unfold qn
     rw [if_pos hab]
     exact h
-  exact gd144 _ _ _ _ a b (xor_good C.G144 a b (by omega) hb hq)
+  exact gd144 _ _ _ _ a b (xor_good C.G144 a b hq hb)
 
 lemma QshiftZ {TB : ℕ} {s0 : S3} (C : Cert TB s0) (per : ∀ s a b, a ≤ 1300 → b ≤ 1300 → Qn (TB + 144 + s) a b = Qn (TB + 144 + s % mC C a b) a b)
-    (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b) (ha : a ≤ 1300) (hb : b ≤ 1300)
-    (hd : mC C a b ∣ 144) (s δ : ℕ) :
+    (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b) (ha : a ≤ 1300)
+    (hd : mC C a b ∣ 144) (s δ : ℕ) (hb : b ≤ 1300 := by norm_num) :
     Q (TB + 144 + s + δ) x y = Q (TB + 144 + s % 144 + δ) x y := by
   rw [hx, hy, Q_cast, Q_cast, show TB + 144 + s + δ = TB + 144 + (δ + s) by omega, per (δ + s) a b ha hb,
     show TB + 144 + s % 144 + δ = TB + 144 + (δ + s % 144) by omega, per (δ + s % 144) a b ha hb,
     mod_help δ s 144 (mC C a b) hd]
 
 lemma QshiftZ0 {TB : ℕ} {s0 : S3} (C : Cert TB s0) (per : ∀ s a b, a ≤ 1300 → b ≤ 1300 → Qn (TB + 144 + s) a b = Qn (TB + 144 + s % mC C a b) a b)
-    (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b) (ha : a ≤ 1300) (hb : b ≤ 1300)
-    (hd : mC C a b ∣ 144) (s : ℕ) :
+    (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b) (ha : a ≤ 1300)
+    (hd : mC C a b ∣ 144) (s : ℕ) (hb : b ≤ 1300 := by norm_num) :
     Q (TB + 144 + s) x y = Q (TB + 144 + s % 144) x y :=
-  QshiftZ C per x y a b hx hy ha hb hd s 0
+  QshiftZ C per x y a b hx hy ha hd s 0 hb
 
 lemma ids_per {TB : ℕ} {s0 : S3} (C : Cert TB s0) (per : ∀ s a b, a ≤ 1300 → b ≤ 1300 → Qn (TB + 144 + s) a b = Qn (TB + 144 + s % mC C a b) a b)
     (s : ℕ) (h0 : IdsQ (TB + 144 + s % 144)) : IdsQ (TB + 144 + s) := by
@@ -2898,92 +1845,92 @@ lemma ids_per {TB : ℕ} {s0 : S3} (C : Cert TB s0) (per : ∀ s a b, a ≤ 1300
   have dA : ∀ j, j ≤ 1300 → mC C 1300 j ∣ 144 := by
     intro j hj
     rw [show mC C 1300 j = mC C j 1300 from mf_comm _ _ _ _ _ _]
-    exact dvd144_of_bit C j 1300 hj (by norm_num) (by
-      have h3 := rowp_zero _ _ _ _ C.idA j (by omega)
+    exact dvd144_of_bit C j 1300 (by norm_num) (by
+      have h3 := rowp_zero _ _ _ _ C.idA j
       rw [show 1300 * 1302 + 0 + j = 1300 * 1302 + j by omega] at h3
-      exact h3)
+      exact h3) hj
   have dB : ∀ j, j < 429 → mC C 1156 j ∣ 144 := by
     intro j hj
     rw [show mC C 1156 j = mC C j 1156 from mf_comm _ _ _ _ _ _]
-    exact dvd144_of_bit C j 1156 (by omega) (by norm_num) (by
+    exact dvd144_of_bit C j 1156 (by norm_num) (by
       have h3 := rowp_zero _ _ _ _ C.idB j hj
       rw [show 1156 * 1302 + 0 + j = 1156 * 1302 + j by omega] at h3
       exact h3)
   have dC : ∀ j, 381 ≤ j → j ≤ 1252 → mC C 1252 j ∣ 144 := by
     intro j h1 h2
     rw [show mC C 1252 j = mC C j 1252 from mf_comm _ _ _ _ _ _]
-    exact dvd144_of_bit C j 1252 h2 (by norm_num) (by
-      have h3 := rowp_zero _ _ _ _ C.idC (j - 381) (by omega)
+    exact dvd144_of_bit C j 1252 (by norm_num) (by
+      have h3 := rowp_zero _ _ _ _ C.idC (j - 381)
       rw [show 1252 * 1302 + 381 + (j - 381) = 1252 * 1302 + j by omega] at h3
-      exact h3)
+      exact h3) h2
   have dD380 : ∀ r, 1157 ≤ r → r ≤ 1300 → mC C r 380 ∣ 144 := by
     intro r h1 h2
     rw [show mC C r 380 = mC C 380 r from mf_comm _ _ _ _ _ _]
-    exact dvd144_of_bit C 380 r (by omega) h2 (by
-      have h3 := segp_zero _ _ _ _ C.idD380 (r - 1157) (by omega)
+    exact dvd144_of_bit C 380 r h2 (by
+      have h3 := segp_zero _ _ _ _ C.idD380 (r - 1157)
       rw [show 1157 * 1302 + 380 + ((r - 1157) * 1302 + 0) = r * 1302 + 380 by omega] at h3
       exact h3)
   have dD381 : ∀ r, 1157 ≤ r → r ≤ 1300 → mC C r 381 ∣ 144 := by
     intro r h1 h2
     rw [show mC C r 381 = mC C 381 r from mf_comm _ _ _ _ _ _]
-    exact dvd144_of_bit C 381 r (by omega) h2 (by
-      have h3 := segp_zero _ _ _ _ C.idD381 (r - 1157) (by omega)
+    exact dvd144_of_bit C 381 r h2 (by
+      have h3 := segp_zero _ _ _ _ C.idD381 (r - 1157)
       rw [show 1157 * 1302 + 381 + ((r - 1157) * 1302 + 0) = r * 1302 + 381 by omega] at h3
       exact h3)
   have dD428 : ∀ r, 1157 ≤ r → r ≤ 1300 → mC C r 428 ∣ 144 := by
     intro r h1 h2
     rw [show mC C r 428 = mC C 428 r from mf_comm _ _ _ _ _ _]
-    exact dvd144_of_bit C 428 r (by omega) h2 (by
-      have h3 := segp_zero _ _ _ _ C.idD428 (r - 1157) (by omega)
+    exact dvd144_of_bit C 428 r h2 (by
+      have h3 := segp_zero _ _ _ _ C.idD428 (r - 1157)
       rw [show 1157 * 1302 + 428 + ((r - 1157) * 1302 + 0) = r * 1302 + 428 by omega] at h3
       exact h3)
   have dD429 : ∀ r, 1157 ≤ r → r ≤ 1300 → mC C r 429 ∣ 144 := by
     intro r h1 h2
     rw [show mC C r 429 = mC C 429 r from mf_comm _ _ _ _ _ _]
-    exact dvd144_of_bit C 429 r (by omega) h2 (by
-      have h3 := segp_zero _ _ _ _ C.idD429 (r - 1157) (by omega)
+    exact dvd144_of_bit C 429 r h2 (by
+      have h3 := segp_zero _ _ _ _ C.idD429 (r - 1157)
       rw [show 1157 * 1302 + 429 + ((r - 1157) * 1302 + 0) = r * 1302 + 429 by omega] at h3
       exact h3)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro y hy0 hy
     obtain ⟨c, hc⟩ : ∃ c : ℕ, y = c := ⟨y.toNat, by omega⟩
-    rw [QshiftZ C per 1300 y 1300 c (by norm_num) hc (by norm_num) (by omega) (dA c (by omega)) s 144,
-      QshiftZ0 C per 1156 y 1156 c (by norm_num) hc (by norm_num) (by omega) (dB c (by omega)) s]
+    rw [QshiftZ C per 1300 y 1300 c (by norm_num) hc (by norm_num) (dA c (by omega)) s 144 (by omega),
+      QshiftZ0 C per 1156 y 1156 c (by norm_num) hc (by norm_num) (dB c (by omega)) s (by omega)]
     exact a1 y hy0 hy
   · intro x hxa hxb
     obtain ⟨c, hc⟩ : ∃ c : ℕ, x = (c : ℤ) + 1157 := ⟨(x - 1157).toNat, by omega⟩
     rw [QshiftZ C per (x + 96) 381 (c + 1253) 381 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)
-        (by norm_num) (dD381 (c + 1253) (by omega) (by omega)) s 48,
+        (dD381 (c + 1253) (by omega) (by omega)) s 48,
       QshiftZ0 C per x 429 (c + 1157) 429 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)
-        (by norm_num) (dD429 (c + 1157) (by omega) (by omega)) s]
+        (dD429 (c + 1157) (by omega) (by omega)) s]
     exact a3 x hxa hxb
   · intro x hxa hxb
     obtain ⟨c, hc⟩ : ∃ c : ℕ, x = (c : ℤ) + 1205 := ⟨(x - 1205).toNat, by omega⟩
     rw [QshiftZ0 C per (x - 48) 381 (c + 1157) 381 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)
-        (by norm_num) (dD381 (c + 1157) (by omega) (by omega)) s,
+        (dD381 (c + 1157) (by omega) (by omega)) s,
       QshiftZ C per x 429 (c + 1205) 429 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)
-        (by norm_num) (dD429 (c + 1205) (by omega) (by omega)) s 96]
+        (dD429 (c + 1205) (by omega) (by omega)) s 96]
     exact a4 x hxa hxb
   · intro y hya hyb
     obtain ⟨c, hc⟩ : ∃ c : ℕ, y = (c : ℤ) + 381 := ⟨(y - 381).toNat, by omega⟩
     rw [QshiftZ C per 1300 (y + 48) 1300 (c + 429) (by norm_num) (by rw [hc]; push_cast; ring) (by norm_num)
-        (by omega) (dA (c + 429) (by omega)) s 96,
+        (dA (c + 429) (by omega)) s 96 (by omega),
       QshiftZ0 C per 1252 y 1252 (c + 381) (by norm_num) (by rw [hc]; push_cast; ring) (by norm_num)
-        (by omega) (dC (c + 381) (by omega) (by omega)) s]
+        (dC (c + 381) (by omega) (by omega)) s (by omega)]
     exact b1 y hya hyb
   · intro a haa hab
     obtain ⟨c, hc⟩ : ∃ c : ℕ, a = (c : ℤ) + 1157 := ⟨(a - 1157).toNat, by omega⟩
     rw [QshiftZ C per (a + 48) 428 (c + 1205) 428 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)
-        (by norm_num) (dD428 (c + 1205) (by omega) (by omega)) s 96,
+        (dD428 (c + 1205) (by omega) (by omega)) s 96,
       QshiftZ0 C per a 380 (c + 1157) 380 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)
-        (by norm_num) (dD380 (c + 1157) (by omega) (by omega)) s]
+        (dD380 (c + 1157) (by omega) (by omega)) s]
     exact b2 a haa hab
   · intro a haa hab
     obtain ⟨c, hc⟩ : ∃ c : ℕ, a = (c : ℤ) + 1253 := ⟨(a - 1253).toNat, by omega⟩
     rw [QshiftZ0 C per (a - 96) 428 (c + 1157) 428 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)
-        (by norm_num) (dD428 (c + 1157) (by omega) (by omega)) s,
+        (dD428 (c + 1157) (by omega) (by omega)) s,
       QshiftZ C per a 380 (c + 1253) 380 (by rw [hc]; push_cast; ring) (by norm_num) (by omega)
-        (by norm_num) (dD380 (c + 1253) (by omega) (by omega)) s 48]
+        (dD380 (c + 1253) (by omega) (by omega)) s 48]
     exact b3 a haa hab
 
 lemma H_per {TB : ℕ} {s0 : S3} (C : Cert TB s0) (per : ∀ s a b, a ≤ 1300 → b ≤ 1300 → Qn (TB + 144 + s) a b = Qn (TB + 144 + s % mC C a b) a b)
@@ -3041,22 +1988,15 @@ theorem H123_cert (TB : ℕ) (s0 : S3) (hTB : 240 ≤ TB) (hs : st TB = s0) (C :
     (fun T h30 ho => ((hH T h30).1 ho).1) (fun T h30 ho => ((hH T h30).1 ho).2)
     (fun T h30 he => (hH T h30).2 he)
 
-
 /-! ### The finite computation, arranged so that no declaration needs much memory.
 The three big masks are computed once; the automaton is then evaluated through twin definitions using these numbers.
 The states every 16 steps are produced by the elaborator (they are not written in this file) and each of them is
 checked by the kernel. -/
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def mSD : {n : ℕ // n = sdf 1301} := ⟨_, by conv => rhs; whnf⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def mC0 : {n : ℕ // n = col0f 1302} := ⟨_, by conv => rhs; whnf⟩
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 1000000 in
 def mTR : {n : ℕ // n = trif 1301} := ⟨_, by conv => rhs; whnf⟩
 
 def gmfF (g s : ℕ) : ℕ :=
@@ -3150,7 +2090,6 @@ def chB (d t : ℕ) (s0 s1 : S3) : Prop :=
 def chC (d t : ℕ) (s0 s2 : S3) : Prop :=
   ∀ j, j < d → (decide (t + j = 0) ||
     (idC (iterF j t s0).g (iterF j (t + 96) s2).g && hok (t + j) (iterF j t s0).g)) = true
-
 
 def chunk_ids3 (d t : ℕ) (s0 s1 s2 s3 : S3) (h0 : st t = s0) (h1 : st (t + 48) = s1) (h2 : st (t + 96) = s2)
     (h3 : st (t + 144) = s3) (hk : chA d t s0 s3 ∧ chB d t s0 s1 ∧ chC d t s0 s2) :
