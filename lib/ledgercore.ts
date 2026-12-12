@@ -11,7 +11,7 @@
  */
 import type { Kind } from "@/lib/catalog";
 import type { Event, Leader2, Profile, Solved, Stats } from "@/lib/db";
-import { points as pointsOf } from "@/lib/points";
+import { PHYSICS_POINTS_FROM, physicsPoints, points as pointsOf } from "@/lib/points";
 import { REDUCTION_FILE_RE, STEP_RE } from "@/lib/steps";
 
 export type LedgerKind = "proof" | "reduction" | "statement" | "shorter";
@@ -130,10 +130,13 @@ export type Lookup = (id: string) => { difficulty: number; kind: Kind; fame?: nu
  *    max(1, sum of the steps' points / 10), the step solvers as contributors;
  *  - reductions/<target>.R<n>.lean: 2 to 4 hypotheses, at most 3 reductions per target (oma_register_reduction), each
  *    step worth max(1, the target's points / n), the database's figure when it has the step;
- *  - statements/<id>.lean and shorter proofs: no points, shown in the person's history.
+ *  - statements/<id>.lean and shorter proofs: no points, shown in the person's history;
+ *  - physics: the credits of physicsCredits (content/physics/results.json), after the mathematics ones and apart from
+ *    them (ids physics:<id>, never a catalogue or step id): they change no mathematics credit.
  */
 export function computeWorld(
   entries: LedgerEntry[], problem: Lookup, dbSteps: Map<string, { points: number; reduction: string }>, repo: string, escrowFrom = ESCROW_FROM,
+  physics: Credit[] = [],
 ): World {
   const sorted = [...entries].sort((a, b) => (a.merged_at < b.merged_at ? -1 : a.merged_at > b.merged_at ? 1 : a.pr - b.pr));
   const url = (n: number) => `https://github.com/${repo}/pull/${n}`;
@@ -275,11 +278,117 @@ export function computeWorld(
       c.points = 0;
     }
   }
+  for (const c of physics) {
+    if (!c.problem_id.startsWith(PHYSICS_PREFIX) || (c.first && firsts.has(c.problem_id))) continue;
+    const own = { ...c };
+    credit(own);
+    if (own.first) firsts.set(own.problem_id, own);
+    event(c.handle, "accepted", c.problem_id, c.pr_url, c.created_at, c.pr_url);
+  }
   const escrowTable = (): EscrowRow[] =>
     [...reductions.values()].map((r) => [r.id, r.steps.length, isReleased(r.id) ? 1 : 0, r.handle.toLowerCase()]);
   const people = new Set<string>();
   for (const e of entries) people.add(e.handle.toLowerCase());
+  for (const c of physics) people.add(c.handle.toLowerCase());
   return { credits, firsts, byHandle, events, ids, handles: people.size, entries: entries.length, held, escrowTable };
+}
+
+/** Ids of physics credits: physics:<problem id>. A colon is in no catalogue, step or reduction id (lib/params.ts
+ * ID_RE), so a physics credit never settles a lease, never marks a mathematics problem solved and never meets a row of
+ * the database (which has no physics solutions): it always reaches the pages as a ledger credit. */
+export const PHYSICS_PREFIX = "physics:";
+
+/** A record of content/physics/results.json (lib/physics-core.ts PhysicsResult), as untrusted JSON. */
+export type PhysicsRecord = Record<string, unknown>;
+/** The best known rigorous enclosure of a certified problem (content/physics/baselines.json); null: unbounded side. */
+export type PhysicsBaseline = { lo?: string | null; hi?: string | null };
+
+type Rat = [bigint, bigint]; // numerator, positive denominator (BigInt() calls: the target is ES2017, no 0n literals)
+const B0 = BigInt(0), B1 = BigInt(1), B10 = BigInt(10);
+const EXACT_RE = /^-?(?:\d{1,200}(?:\.\d{0,200})?|\.\d{1,200})(?:[eE][+-]?\d{1,4})?$|^-?\d{1,200}\/\d{1,200}$/;
+/** An exact rational from "p/q" or a decimal string (as tools/physics_claim.py exact), or null. */
+export function exactRat(x: unknown): Rat | null {
+  if (typeof x !== "string") return null;
+  const s = x.trim();
+  if (!EXACT_RE.test(s)) return null;
+  if (s.includes("/")) {
+    const [p, q] = s.split("/");
+    const d = BigInt(q);
+    return d === B0 ? null : [BigInt(p), d];
+  }
+  const m = /^(-?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(s)!;
+  const exp = Number(m[4] ?? 0) - (m[3] ?? "").length;
+  if (Math.abs(exp) > 1000) return null;
+  let n = BigInt((m[2] || "0") + (m[3] ?? ""));
+  if (m[1]) n = -n;
+  return exp >= 0 ? [n * B10 ** BigInt(exp), B1] : [n, B10 ** BigInt(-exp)];
+}
+const cmpRat = (a: Rat, b: Rat) => {
+  const l = a[0] * b[1], r = b[0] * a[1];
+  return l < r ? -1 : l > r ? 1 : 0;
+};
+
+/**
+ * Whether a certified result is progress over its problem's baseline: [lo, hi] exact with lo < hi, meeting the
+ * baseline, and strictly tighter at one end. No baseline: never (a maintainer sets one first).
+ */
+export function beyondBaseline(interval: unknown, base: PhysicsBaseline | undefined): boolean {
+  if (!base || !Array.isArray(interval) || interval.length !== 2) return false;
+  const lo = exactRat(interval[0]), hi = exactRat(interval[1]);
+  if (!lo || !hi || cmpRat(lo, hi) >= 0) return false;
+  const bl = base.lo == null ? null : exactRat(base.lo), bh = base.hi == null ? null : exactRat(base.hi);
+  if ((base.lo != null && !bl) || (base.hi != null && !bh) || (!bl && !bh)) return false;
+  if ((bl && cmpRat(hi, bl) < 0) || (bh && cmpRat(lo, bh) > 0)) return false; // does not meet the known enclosure
+  return (!!bl && cmpRat(lo, bl) > 0) || (!!bh && cmpRat(hi, bh) < 0);
+}
+
+/**
+ * Credits of physics results, from content/physics/results.json (written only on main: by tools/physics_merge.py
+ * after an automatic check, or by a maintainer with tools/physics_record.py), in record order, as a mathematics proof
+ * is credited: the first VALID result of a problem earns physicsPoints() and is its first solve (physics:<id>); every
+ * later result earns 0 and is shown in the person's history. A record counts from PHYSICS_POINTS_FROM, with its
+ * contract (reproducible: "reproduced"; certified: "certified"), a pull request and the author's login. Valid: signed
+ * off by a reviewer (a maintainer or reviewer agent, tools/physics_record.py --signed-off), and reproduced, or certified
+ * and beyondBaseline. A record without sign-off (an automatic one) earns 0 points and is shown in the history. No double credit: one credit per pull request, none for a program
+ * already credited on the problem (same key: a copy, up to comments and names, tools/physics_merge.py code_key), one
+ * reproduction per person and problem. Points go to the first author listed (the pull request's author).
+ */
+export function physicsCredits(
+  records: PhysicsRecord[], baselines: Record<string, PhysicsBaseline>, repo: string, from = PHYSICS_POINTS_FROM, points = physicsPoints(),
+): Credit[] {
+  const out: Credit[] = [];
+  const prs = new Set<number>();
+  const keys = new Set<string>();
+  const repro = new Set<string>();
+  const won = new Set<string>();
+  for (const r of Array.isArray(records) ? records : []) {
+    if (!r || typeof r !== "object") continue;
+    const pid = typeof r.problem === "string" && /^[a-z0-9][a-z0-9-]{4,70}$/.test(r.problem) ? r.problem : null;
+    const pr = Number(r.pr);
+    const by = Array.isArray(r.by) ? r.by.filter((b): b is string => typeof b === "string" && HANDLE_RE.test(b)) : [];
+    const date = typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : null;
+    const kind = r.verify === "reproducible" && r.outcome === "reproduced" ? "reproduced"
+      : r.verify === "certified" && r.outcome === "certified" ? "certified" : null;
+    if (!pid || !kind || !Number.isInteger(pr) || pr <= 0 || !by.length || !date || date < from || prs.has(pr)) continue;
+    const key = typeof r.key === "string" && /^[0-9a-f]{64}$/.test(r.key) ? `${pid} ${r.key}` : null;
+    if (key && keys.has(key)) continue; // a copy of a credited program
+    const who = `${pid} ${by[0].toLowerCase()}`;
+    if (kind === "reproduced" && repro.has(who)) continue; // one reproduction per person and problem
+    prs.add(pr);
+    if (key) keys.add(key);
+    if (kind === "reproduced") repro.add(who);
+    // Points only for a reviewer's record (tools/physics_record.py --signed-off): an automatic check shows that a program
+    // prints what its own claim.json says (print(42) with {"result": 42} passes), not that it computes the quantity.
+    const valid = r.signed_off === true && (kind === "reproduced" || beyondBaseline(r.interval, baselines?.[pid]));
+    const first = valid && !won.has(pid);
+    if (first) won.add(pid);
+    out.push({
+      problem_id: PHYSICS_PREFIX + pid, handle: by[0], agent: "physics", model: null, polarity: "proof",
+      pr_url: `https://github.com/${repo}/pull/${pr}`, points: first ? points : 0, contributors: by.length > 1 ? by.slice(1) : null,
+      created_at: `${date}T00:00:00.000Z`, first,
+    });
+  }
+  return out;
 }
 
 /** `held` of a world from its escrowTable alone: the same answer for any solution (the escrow looks only at the step's
@@ -340,15 +449,18 @@ function escrowWith<T extends { problem_id: string; polarity: string; created_at
 }
 
 /** Every solved problem: the database's list plus the ledger's first solves it lacks, newest first. */
-export function mergeSolved(dbSolved: Solved[], extra: Credit[], world?: World): Solved[] {
+export function mergeSolved(dbSolved: Solved[], extra0: Credit[], world?: World): Solved[] {
   const db = escrowSolved(world, dbSolved);
+  // the solved list (/solved, /api/solved) is the catalogue's Lean proofs: physics credits are on the board and profiles
+  const extra = extra0.filter((c) => !c.problem_id.startsWith(PHYSICS_PREFIX));
   if (!extra.length) return db;
   return [...db, ...extra.map(strip)].sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0));
 }
 
 export function mergeStats(stats: Stats, extra: Credit[], world: World, now = Date.now()): Stats {
   const have = new Set(stats.solved.map((s) => s.problem_id));
-  const add = extra.filter((c) => !have.has(c.problem_id));
+  // physics credits are points, not catalogue problems solved by Lean proofs (the counts of the home page and the desk)
+  const add = extra.filter((c) => !have.has(c.problem_id) && !c.problem_id.startsWith(PHYSICS_PREFIX));
   if (!add.length && stats.contributors >= world.handles) return stats;
   const day = now - 86400_000;
   return {

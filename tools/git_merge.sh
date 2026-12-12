@@ -164,7 +164,7 @@ merge_alone() {
       flock -u 8; sleep 10; continue
     fi
     if printf '%s' "$OUT" | grep -qiE "$RACE"; then
-      ! declare -F push_refused_clean >/dev/null || ! push_refused_clean "$OUT" || writer_clock_restore || :
+      ! declare -F push_refused_clean >/dev/null || { ! push_refused_clean "$OUT" && ! { declare -F push_refused_lock_race >/dev/null && push_refused_lock_race "$OUT"; }; } || writer_clock_restore || :
       flock -u 8; sleep 1; continue
     fi
     echo "two-parent push refused: ${OUT:0:200}" >&2
@@ -176,6 +176,7 @@ merge_alone() {
       echo "$C"; exit 0
     fi
     printf '%s' "$OUT" | grep -qiE "fetch first|non-fast-forward" && { flock -u 8; sleep 1; continue; }
+    declare -F push_refused_lock_race >/dev/null && push_refused_lock_race "$OUT" && { writer_clock_restore || :; flock -u 8; sleep 1; continue; }
     fail "push refused: ${OUT:0:200}"
   done
   fail "main kept moving"
@@ -1079,11 +1080,17 @@ lead() {
           push_clean=1
         else
           shared_rc=$?
+          # GitHub refused at the ref update because another writer moved main
+          # (tools/merger_spacing.sh push_refused_lock_race): main did not move
+          # for this push, as with git's own refusal. It fell to DEFER below
+          # (whole group, >= 280 s lockout) until 12 Dec.
+          ! declare -F push_refused_lock_race >/dev/null || ! push_refused_lock_race "$OUT" || shared_rc=race
           case "$shared_rc:$OUT" in
-            *"[rejected]"*"(non-fast-forward)"*|*"[rejected]"*"(fetch first)"*)
-              # Nothing was sent: give the window back and rebuild on the new
-              # main now, instead of a >= 280 s lockout that expires the
-              # older members (DEFER). Bounded; then the usual requeue.
+            *"[rejected]"*"(non-fast-forward)"*|*"[rejected]"*"(fetch first)"*|race:*)
+              # Main moved under the push, nothing of ours landed: give the
+              # window back and rebuild on the new main now, instead of a >= 280 s
+              # lockout that expires the older members (DEFER). Bounded; then
+              # the usual requeue.
               if (( race_retries < ${MERGER_RACE_RETRIES:-3} && TRY < 10 )) && writer_clock_restore; then
                 race_retries=$((race_retries + 1)); refreshed=1; paced=1; recheck=1
                 log_race_retry "$race_retries"
