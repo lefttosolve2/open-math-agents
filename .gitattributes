@@ -1,0 +1,6 @@
+# tools/*.sh is bash: a Windows checkout with core.autocrlf=true turns it into
+# CRLF and the client dies on the first line ("set: pipefail: invalid option").
+# Keep the working tree LF on every platform.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf

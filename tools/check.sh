@@ -63,9 +63,9 @@ if [ -n "${OMA_FC_TEMPLATE:-}" ]; then
     exit 2
   fi
 fi
-field() { python3 -I -c 'import json,sys;print(json.loads(sys.argv[1])[sys.argv[2]])' "$LINT" "$1"; }
+field() { python3 -I -c 'import json,sys;print(json.loads(sys.argv[1])[sys.argv[2]])' "$LINT" "$1" | tr -d '\r'; }
 MODULE="$(field imports)"; THM="$(field theorem)"
-WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])')"
+WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])' | tr -d '\r')"
 HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 [ "$HAVE" = "$WANT" ] || { emit fault "formal-conjectures checkout is at $HAVE, expected $WANT (run tools/oma.sh setup)"; exit 2; }
 cd "$FC"
@@ -140,7 +140,7 @@ fi
 lap lean
 SUB="OMASubmission_$$.lean"
 # A problem that asks for a value: audit with the placeholder's value skipped (tools/oma_audit.lean).
-SKIP="$(python3 -I -c 'import json,sys;print(" ".join(json.loads(sys.argv[1]).get("skipAxiomsOf") or []))' "$LINT")"
+SKIP="$(python3 -I -c 'import json,sys;print(" ".join(json.loads(sys.argv[1]).get("skipAxiomsOf") or []))' "$LINT" | tr -d '\r')"
 # Statement guard. `theorem OMA.solution : type_of% @X` elaborates with namespace OMA open, so a file that also
 # declared its own OMA.X (or, in a reduction, a lemma named X inside its namespace) would prove that instead of the
 # catalogue's statement and still pass the axiom audit. (Reported privately by Ryan of Sentria, 28 Nov 2026.)
@@ -184,7 +184,7 @@ NONCE="OMA_AUDIT_$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 # The audit names every declaration from the root namespace, whatever namespace the file ends in.
 ROOT_SKIP=""; for s in $SKIP; do ROOT_SKIP="$ROOT_SKIP _root_.$s"; done
 INSERT=""; [ -n "$GUARD" ] && INSERT="$ROOT/tools/oma_guard.lean"
-[ -n "$SKIP" ] && INSERT="$INSERT:$ROOT/tools/oma_audit.lean"
+[ -n "$SKIP" ] && INSERT="$INSERT|$ROOT/tools/oma_audit.lean"
 if [ -n "$INSERT" ]; then
   # tools/oma_guard.lean (and, for a value question, tools/oma_audit.lean) goes right after the imports, so it is elaborated before any declaration of the file; the
   # command that runs it stays at the end. The header is read the way Lean reads it (whitespace, comments, then
@@ -193,7 +193,7 @@ if [ -n "$INSERT" ]; then
 import re, sys
 src = sys.stdin.buffer.read().decode("utf-8", "surrogateescape")
 # (the `import Lean` of oma_guard.lean is dropped: Lean is imported already, with Mathlib or formal-conjectures)
-audit = "".join(open(f, encoding="utf-8").read() for f in sys.argv[1].split(":") if f)
+audit = "".join(open(f, encoding="utf-8").read() for f in sys.argv[1].split("|") if f)
 audit = re.sub(r"\Aimport Lean\n", "", audit)
 i, end, n = 0, 0, len(src)
 module = re.compile(r"(?:«[^»]*»|[^\s«/-])+")
@@ -402,7 +402,7 @@ if not r:
 ax = {a.strip() for a in r.group(1).replace("\n", " ").split(",") if a.strip()}
 bad = ax - {"propext", "Classical.choice", "Quot.sound"}
 print("OK" if not bad else "BAD " + ", ".join(sorted(bad)))
-' "$THM" "$NONCE" "$SUB" "$AUDIT_LINE" "$([ -n "$GUARD" ] && echo 1 || echo 0)")"; then
+' "$THM" "$NONCE" "$SUB" "$AUDIT_LINE" "$([ -n "$GUARD" ] && echo 1 || echo 0)" | tr -d '\r')"; then
   emit fault "axiom audit failed" "$LOG"
   exit 2
 fi
