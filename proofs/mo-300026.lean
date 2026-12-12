@@ -22,16 +22,13 @@ private theorem lift_iff {V : Type*} [DecidableEq V] (A : V → V → Prop)
         obtain ⟨hw,hp,hs⟩ := (ih _ _).1 ⟨_,h₂⟩
         refine ⟨LabelWalk.cons ha hw,List.pairwise_cons.mpr ⟨?_,hp⟩,?_⟩
         · intro f hf eq
-          have H := hs f hf
-          rw [he] at H
-          apply H
+          apply hs f hf
+          rw [he]
           simp [← eq]
         · intro f hf
           rcases List.mem_cons.mp hf with rfl | hf
           · exact hn
-          · have H := hs f hf
-            rw [he] at H
-            exact fun hh => H (Finset.mem_insert_of_mem hh)
+          · exact fun hh => hs f hf (by rw [he]; exact Finset.mem_insert_of_mem hh)
     · rintro ⟨hw,hp,hs⟩
       cases hw with
       | cons ha hw =>
@@ -53,11 +50,8 @@ private theorem spec {V : Type*} [Fintype V] [DecidableEq V] (A : V → V → Pr
     cases l with
     | nil => by_cases h : x = t <;> simp [search,Walk,h]
     | cons y ys =>
-      have he : (y::ys) ∈ search A t (n+1) x s ↔ A x y ∧ y ∉ s ∧ ys ∈ search A t n y (insert y s) := by
-        by_cases h : x = t <;> simp [search,h, and_assoc]
-      rw [he,ih]
-      simp [Walk,List.nodup_cons, Finset.mem_insert]
-      grind
+      by_cases h : x = t <;>
+        simp [search,h,ih,Walk,List.nodup_cons,Finset.mem_insert, and_assoc] <;> grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_300026.main := by
   intro V _ _ A _ sym w ws
@@ -84,8 +78,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_300026.main := by
       rw [spec,List.nodup_cons]
       simp only [Finset.mem_singleton]
       constructor
-      · rintro ⟨hw,_,hn,h⟩; exact ⟨hw,fun hx => h x hx rfl,hn⟩
-      · rintro ⟨hw,hx,hn⟩; exact ⟨hw,hn.length_le_card,hn,by rintro z hz rfl; exact hx hz⟩
+      · aesop
+      · rintro ⟨hw,hx,hn⟩; exact ⟨hw,hn.length_le_card,hn,by aesop⟩
     refine ⟨H,?_⟩
     rintro ⟨l,hl⟩
     obtain ⟨p,hp,hm⟩ := Finset.exists_min_image _ (cost w x) ⟨l,(H l).2 hl⟩
