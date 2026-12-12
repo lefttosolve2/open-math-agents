@@ -12,15 +12,17 @@
 //   --full (or SEED_D1_FULL=1) forces the full import: the rollback switch. --dry-run only prints the plan.
 import fs from "node:fs";
 import crypto from "node:crypto";
-import { splitStatements, sync } from "./d1sync.mjs";
+import { splitStatements, sync, verifyCatalogue } from "./d1sync.mjs";
 
 const [mode, a, b] = process.argv.slice(2);
 // --part mo loads data/gen/catalog-mo.sql (MathOverflow tables, version key version_mo); default: data/gen/catalog.sql.
 const part = process.argv.includes("--part") ? process.argv[process.argv.indexOf("--part") + 1] : "core";
 const sqlFile = part === "mo" ? "catalog-mo.sql" : "catalog.sql";
 const versionFile = part === "mo" ? "version-mo.txt" : "version.txt";
-const versionKey = part === "mo" ? "version_mo" : "version";
+const receiptKey = part === "mo" ? "import_mo" : "import_core";
 const sql = fs.readFileSync(new URL(`../data/gen/${sqlFile}`, import.meta.url), "utf8");
+const version = fs.readFileSync(new URL(`../data/gen/${versionFile}`, import.meta.url), "utf8").trim();
+verifyCatalogue(sql, part, version);
 const forceFull = process.argv.includes("--full") || /^(1|true|yes)$/i.test(process.env.SEED_D1_FULL ?? "");
 const dryRun = process.argv.includes("--dry-run");
 
@@ -38,16 +40,30 @@ if (mode === "--remote") {
       } catch (e) {
         if (attempt >= 3) throw e;
       }
-      if (r && r.ok && j.success !== false) return j.result;
+      if (r && r.ok && j.success !== false) {
+        if (path === "/query" && (!Array.isArray(j.result) || !j.result.length || j.result.some(row => row?.success !== true)))
+          throw new Error("D1 query failed or returned no result");
+        return j.result;
+      }
       if (r && r.status !== 429 && r.status < 500) throw new Error(`${path} HTTP ${r.status} ${JSON.stringify(j.errors ?? j).slice(0, 300)}`);
       if (attempt >= 3) throw new Error(`${path} HTTP ${r?.status} ${JSON.stringify(j?.errors ?? j).slice(0, 300)}`);
       await new Promise((res) => setTimeout(res, 2000 * attempt));
     }
   };
-  const version = fs.readFileSync(new URL(`../data/gen/${versionFile}`, import.meta.url), "utf8").trim();
+  const query = async (sql, params = []) => {
+    const result = await call("/query", { sql, params });
+    const rows = result[0].results;
+    if (result.length !== 1 || !Array.isArray(rows) || rows.some(r => !r || typeof r !== "object" || Array.isArray(r)))
+      throw new Error("malformed D1 read");
+    return rows;
+  };
   // The whole file through D1's import API (upload, ingest, poll): no 100 KB per request limit, one bookmark.
   const importFull = async (stmts) => {
-    const body = stmts.join("\n") + "\n";
+    // A repair may reinstall the same version. Only this import can write its receipt.
+    const receipt = crypto.randomUUID();
+    const body = stmts.join("\n") + `\nINSERT OR REPLACE INTO meta VALUES ('${receiptKey}', '${receipt}');\n`;
+    const finished = () => query("SELECT v FROM meta WHERE k = '" + receiptKey + "'")
+      .then(rows => rows.length === 1 && rows[0].v === receipt, () => false);
     const etag = crypto.createHash("md5").update(body).digest("hex");
     const init = await call("/import", { action: "init", etag });
     // No upload URL: D1 already holds a file with this etag (an earlier import of the same SQL); ingest it again.
@@ -60,27 +76,25 @@ if (mode === "--remote") {
     for (let i = 0; st.status !== "complete" && st.status !== "error" && i < 200; i++) {
       await new Promise((res) => setTimeout(res, 3000));
       if (!bookmark) {
-        // Some ingest/poll answers carry no bookmark (large files): then watch the version row the SQL writes last.
-        const v = await call("/query", { sql: `SELECT v FROM meta WHERE k = '${versionKey}'` }).then((r) => r[0].results[0]?.v).catch(() => null);
-        if (v === version) { st = { status: "complete", result: { num_queries: "?" } }; break; }
+        if (await finished()) { st = { status: "complete" }; break; }
         continue;
       }
       st = await call("/import", { action: "poll", current_bookmark: bookmark });
       if (/not currently importing/i.test(`${st.error ?? ""} ${JSON.stringify(st.messages ?? "")}`)) break;
       bookmark = st.at_bookmark ?? bookmark;
     }
-    // "Not currently importing anything": the import already finished between two polls. Trust the version row.
-    if (st.status !== "complete") {
-      const v = await call("/query", { sql: `SELECT v FROM meta WHERE k = '${versionKey}'` }).then((r) => r[0].results[0]?.v).catch(() => null);
-      if (v === version) st = { status: "complete", result: { num_queries: "?" } };
-    }
+    if (st.status !== "complete" && st.status !== "error" && await finished()) st = { status: "complete" };
     if (st.status !== "complete") throw new Error(`import ${st.status}: ${st.error ?? JSON.stringify(st.messages)}`);
     console.log(`imported ${st.result?.num_queries ?? "?"} statements; rows written: ${st.result?.meta?.rows_written ?? "?"}`);
     return Number(st.result?.meta?.rows_written) || 0;
   };
   const db = {
-    query: (q, params = []) => call("/query", { sql: q, params }).then((r) => r[0].results),
-    exec: (stmts) => call("/query", { sql: stmts.join("\n") }).then((r) => r.reduce((n, x) => n + (Number(x.meta?.rows_written) || 0), 0)),
+    query,
+    exec: async (stmts) => {
+      const results = await call("/query", { sql: stmts.join("\n") });
+      if (results.length !== stmts.length) throw new Error("incomplete D1 acknowledgment");
+      return results.reduce((n, x) => n + (Number(x.meta?.rows_written) || 0), 0);
+    },
     importFull,
   };
   const res = await sync(db, part, sql, { full: forceFull, ifChanged: process.argv.includes("--if-changed"), dryRun, log: (m) => console.log(`${part}: ${m}`) });
