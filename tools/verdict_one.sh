@@ -1079,8 +1079,10 @@ case "$VERDICT" in
     # A fault is ours (a download that failed, a runner problem): re-run the same check, up to 3 attempts.
     if [ "${RUN_ATTEMPT:-1}" -lt 3 ] && gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun" >/dev/null; then
       touch rerun.flag
-      comment "**FAULT** (our side, not your proof): $REASON. Re-running the check automatically (attempt $((RUN_ATTEMPT + 1)) of 3). [Run]($RUN_URL)"
+      RETRY_NOTE="We requested a rerun. Check the run for progress."
     else
-      comment "**FAULT** (our side, not your proof): $REASON. Three attempts failed; a maintainer has been notified. Pushing any new commit also re-runs the check. [Run]($RUN_URL)"
-    fi ;;
+      # This also covers a failed API call and batch results with a synthetic attempt number.
+      RETRY_NOTE="No automatic retry confirmed. If there is no separate result for this commit, ask a maintainer to check its status."
+    fi
+    comment "**FAULT** on $HEAD_SHA. This fault alone establishes no mathematical verdict. $RETRY_NOTE Keep this revision while checking its status. [Run]($RUN_URL)" ;;
 esac
