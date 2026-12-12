@@ -1,465 +1,284 @@
 import OMAReductions.R_oeis_a216217_R1
+import Mathlib.NumberTheory.LucasPrimality
 
-/-!
-Proof of `oeis-a216217.R1.H1`: for `2 ≤ n ≤ 40`, `(¬ ∃ k ≥ 1, IsTwinPair n k) ↔ n = 5`.
-For `n ∈ [2..40] \ {5}`, explicit witnesses `k` yield `M = (2^n - 2k) * 3^n` with `M - 1`
-certified prime by single-prime (`3^n`) Morrison `N + 1` and `M + 1` certified prime by
-single-prime (`3^n`) Pocklington `N - 1`. For `n = 5`, all `1 ≤ k ≤ 15` have explicit small factors.
--/
+-- Repeated squaring keeps each multiplication in the finite ring ZMod p.
+private def powerFast {M : Type*} [Monoid M] : ℕ → M → ℕ → M
+  | 0, x, e => x ^ e
+  | fuel + 1, x, e =>
+    if e = 0 then 1 else
+      let y := powerFast fuel (x * x) (e / 2)
+      if e % 2 = 0 then y else y * x
 
-private lemma pow3_dvd_of_not_dvd_div3 {d M n : ℕ} (hdM : d ∣ M) (h3M : 3 ^ n ∣ M)
-    (hnd : ¬ d ∣ M / 3) : 3 ^ n ∣ d := by
-  obtain ⟨t, ht⟩ := hdM
-  have h3t : ¬ 3 ∣ t := by
-    intro ⟨s, hs⟩
-    apply hnd
-    refine ⟨s, ?_⟩
-    have hM : M = 3 * (d * s) := by rw [ht, hs]; ring
-    rw [hM, Nat.mul_div_right _ (by decide)]
-  have hcop : Nat.Coprime (3 ^ n) t :=
-    (Nat.prime_three.coprime_iff_not_dvd.mpr h3t).pow_left n
-  rw [ht] at h3M
-  exact hcop.dvd_of_dvd_mul_right h3M
+private theorem powerFast_eq {M : Type*} [Monoid M] (fuel : ℕ) (x : M) (e : ℕ) :
+    powerFast fuel x e = x ^ e := by
+  induction fuel generalizing x e with
+  | zero => rfl
+  | succ fuel ih =>
+    simp only [powerFast]
+    split
+    · subst e; simp
+    · rw [ih, ← pow_two, ← pow_mul]
+      split
+      · congr 1 <;> omega
+      · rw [← pow_succ]; congr 1 <;> omega
 
-private structure QExt (q : ℕ) (D : ZMod q) where
-  re : ZMod q
-  im : ZMod q
+private structure Certificate where
+  p : ℕ
+  base : ℕ
+  factors : List ℕ
 
-private lemma QExt.mk_eq {q : ℕ} {D : ZMod q} {x y : QExt q D}
-    (h1 : x.re = y.re) (h2 : x.im = y.im) : x = y := by
-  cases x; cases y; congr
+private def entryOK (known : List ℕ) (c : Certificate) : Bool :=
+  decide (c.factors.prod = c.p - 1 ∧
+    (∀ q ∈ c.factors.eraseDups, (q ≤ 31 ∧ q.Prime) ∨ q ∈ known) ∧
+    powerFast 96 (c.base : ZMod c.p) (c.p - 1) = 1 ∧
+    ∀ q ∈ c.factors.eraseDups, powerFast 96 (c.base : ZMod c.p) ((c.p - 1) / q) ≠ 1)
 
-private instance {q : ℕ} {D : ZMod q} : Zero (QExt q D) := ⟨⟨0, 0⟩⟩
-private instance {q : ℕ} {D : ZMod q} : One (QExt q D) := ⟨⟨1, 0⟩⟩
-private instance {q : ℕ} {D : ZMod q} : Add (QExt q D) := ⟨fun x y => ⟨x.re + y.re, x.im + y.im⟩⟩
-private instance {q : ℕ} {D : ZMod q} : Neg (QExt q D) := ⟨fun x => ⟨-x.re, -x.im⟩⟩
-private instance {q : ℕ} {D : ZMod q} : Sub (QExt q D) := ⟨fun x y => ⟨x.re - y.re, x.im - y.im⟩⟩
-private instance {q : ℕ} {D : ZMod q} : Mul (QExt q D) :=
-  ⟨fun x y => ⟨x.re * y.re + D * x.im * y.im, x.re * y.im + x.im * y.re⟩⟩
-private instance {q : ℕ} {D : ZMod q} : NatCast (QExt q D) := ⟨fun n => ⟨(n : ZMod q), 0⟩⟩
-private instance {q : ℕ} {D : ZMod q} : IntCast (QExt q D) := ⟨fun n => ⟨(n : ZMod q), 0⟩⟩
+private theorem factor_mem {q : ℕ} (hq : q.Prime) (fs : List ℕ)
+    (allPrime : ∀ x ∈ fs, x.Prime) (hd : q ∣ fs.prod) : q ∈ fs := by
+  induction fs with
+  | nil => exact (hq.not_dvd_one (by simpa using hd)).elim
+  | cons x xs ih =>
+    rw [List.prod_cons, hq.dvd_mul] at hd
+    rcases hd with hx | ht
+    · exact List.mem_cons.mpr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq (allPrime x (by simp))).mp hx))
+    · exact List.mem_cons.mpr (Or.inr (ih (fun z hz => allPrime z (List.mem_cons_of_mem _ hz)) ht))
 
-@[simp] private lemma QExt.zero_re {q : ℕ} {D : ZMod q} : (0 : QExt q D).re = 0 := rfl
-@[simp] private lemma QExt.zero_im {q : ℕ} {D : ZMod q} : (0 : QExt q D).im = 0 := rfl
-@[simp] private lemma QExt.one_re {q : ℕ} {D : ZMod q} : (1 : QExt q D).re = 1 := rfl
-@[simp] private lemma QExt.one_im {q : ℕ} {D : ZMod q} : (1 : QExt q D).im = 0 := rfl
-@[simp] private lemma QExt.add_re {q : ℕ} {D : ZMod q} (x y : QExt q D) : (x + y).re = x.re + y.re := rfl
-@[simp] private lemma QExt.add_im {q : ℕ} {D : ZMod q} (x y : QExt q D) : (x + y).im = x.im + y.im := rfl
-@[simp] private lemma QExt.neg_re {q : ℕ} {D : ZMod q} (x : QExt q D) : (-x).re = -x.re := rfl
-@[simp] private lemma QExt.neg_im {q : ℕ} {D : ZMod q} (x : QExt q D) : (-x).im = -x.im := rfl
-@[simp] private lemma QExt.sub_re {q : ℕ} {D : ZMod q} (x y : QExt q D) : (x - y).re = x.re - y.re := rfl
-@[simp] private lemma QExt.sub_im {q : ℕ} {D : ZMod q} (x y : QExt q D) : (x - y).im = x.im - y.im := rfl
-@[simp] private lemma QExt.mul_re {q : ℕ} {D : ZMod q} (x y : QExt q D) :
-    (x * y).re = x.re * y.re + D * x.im * y.im := rfl
-@[simp] private lemma QExt.mul_im {q : ℕ} {D : ZMod q} (x y : QExt q D) :
-    (x * y).im = x.re * y.im + x.im * y.re := rfl
-@[simp] private lemma QExt.natCast_re {q : ℕ} {D : ZMod q} (n : ℕ) : ((n : QExt q D)).re = (n : ZMod q) := rfl
-@[simp] private lemma QExt.natCast_im {q : ℕ} {D : ZMod q} (n : ℕ) : ((n : QExt q D)).im = 0 := rfl
-@[simp] private lemma QExt.intCast_re {q : ℕ} {D : ZMod q} (n : ℤ) : ((n : QExt q D)).re = (n : ZMod q) := rfl
-@[simp] private lemma QExt.intCast_im {q : ℕ} {D : ZMod q} (n : ℤ) : ((n : QExt q D)).im = 0 := rfl
+private theorem entry_sound (known : List ℕ) (hknown : ∀ x ∈ known, x.Prime)
+    (c : Certificate) (h : entryOK known c = true) : c.p.Prime := by
+  simp only [entryOK, decide_eq_true_eq] at h
+  obtain ⟨prod_eq, facts, pw, tests⟩ := h
+  have fsPrime : ∀ q ∈ c.factors, q.Prime := by
+    intro q hq
+    exact (facts q (List.mem_eraseDups.mpr hq)).elim And.right (hknown q)
+  apply lucas_primality c.p (c.base : ZMod c.p)
+  · simpa only [powerFast_eq] using pw
+  · intro q hq hd
+    have hm := factor_mem hq c.factors fsPrime (prod_eq.symm ▸ hd)
+    simpa only [powerFast_eq] using tests q (List.mem_eraseDups.mpr hm)
 
-private instance {q : ℕ} {D : ZMod q} : CommRing (QExt q D) where
-  nsmul := nsmulRec
-  zsmul := zsmulRec
-  add_assoc := fun ⟨_, _⟩ ⟨_, _⟩ ⟨_, _⟩ => QExt.mk_eq (by simp; ring) (by simp; ring)
-  zero_add := fun ⟨_, _⟩ => QExt.mk_eq (by simp) (by simp)
-  add_zero := fun ⟨_, _⟩ => QExt.mk_eq (by simp) (by simp)
-  add_comm := fun ⟨_, _⟩ ⟨_, _⟩ => QExt.mk_eq (by simp; ring) (by simp; ring)
-  neg_add_cancel := fun ⟨_, _⟩ => QExt.mk_eq (by simp) (by simp)
-  sub_eq_add_neg := fun ⟨_, _⟩ ⟨_, _⟩ => QExt.mk_eq (by simp; ring) (by simp; ring)
-  left_distrib := fun ⟨_, _⟩ ⟨_, _⟩ ⟨_, _⟩ => QExt.mk_eq (by simp; ring) (by simp; ring)
-  right_distrib := fun ⟨_, _⟩ ⟨_, _⟩ ⟨_, _⟩ => QExt.mk_eq (by simp; ring) (by simp; ring)
-  zero_mul := fun ⟨_, _⟩ => QExt.mk_eq (by simp) (by simp)
-  mul_zero := fun ⟨_, _⟩ => QExt.mk_eq (by simp) (by simp)
-  mul_assoc := fun ⟨_, _⟩ ⟨_, _⟩ ⟨_, _⟩ => QExt.mk_eq (by simp; ring) (by simp; ring)
-  one_mul := fun ⟨_, _⟩ => QExt.mk_eq (by simp) (by simp)
-  mul_one := fun ⟨_, _⟩ => QExt.mk_eq (by simp) (by simp)
-  mul_comm := fun ⟨_, _⟩ ⟨_, _⟩ => QExt.mk_eq (by simp; ring) (by simp; ring)
-  natCast_zero := QExt.mk_eq (by simp) (by simp)
-  natCast_succ := fun _ => QExt.mk_eq (by simp) (by simp)
-  intCast_ofNat := fun _ => QExt.mk_eq (by simp) (by simp)
-  intCast_negSucc := fun _ => QExt.mk_eq (by simp) (by simp)
+private def chain (known : List ℕ) : List Certificate → Bool
+  | [] => true
+  | c :: rest => entryOK known c && chain (c.p :: known) rest
 
-private instance {q : ℕ} {D : ZMod q} : CharP (QExt q D) q where
-  cast_eq_zero_iff n := by
-    constructor
-    · intro h
-      have hre : (n : ZMod q) = 0 := by simpa using congrArg QExt.re h
-      exact (ZMod.natCast_eq_zero_iff n q).mp hre
-    · intro h
-      exact QExt.mk_eq (by simp [(ZMod.natCast_eq_zero_iff n q).mpr h]) (by simp)
+private theorem chain_sound (rows : List Certificate) (known : List ℕ)
+    (hknown : ∀ q ∈ known, q.Prime) (h : chain known rows = true) :
+    ∀ c ∈ rows, c.p.Prime := by
+  induction rows generalizing known with
+  | nil => simp
+  | cons c rows ih =>
+    simp only [chain, Bool.and_eq_true] at h
+    have hc := entry_sound known hknown c h.1
+    intro e he
+    rcases List.mem_cons.mp he with rfl | he
+    · exact hc
+    · apply ih (c.p :: known) ?_ h.2 e he
+      intro q hq
+      exact (List.mem_cons.mp hq).elim (fun eq => eq ▸ hc) (hknown q)
 
-private lemma qext_re_pow {q : ℕ} {D : ZMod q} (x : ZMod q) :
-    ∀ n : ℕ, (⟨x, 0⟩ : QExt q D) ^ n = ⟨x ^ n, 0⟩
-  | 0 => QExt.mk_eq (by simp) (by simp)
-  | n + 1 => by
-    rw [pow_succ, qext_re_pow x n, pow_succ]
-    exact QExt.mk_eq (by simp) (by simp)
+-- Each row records a prime, a Lucas witness and the prime factorization of p-1.
+-- Large prime factors occur in earlier rows.
+private def certificates : List Certificate :=
+  [⟨17, 3, [2, 2, 2, 2]⟩,
+   ⟨19, 2, [2, 3, 3]⟩,
+   ⟨37, 2, [2, 2, 3, 3]⟩,
+   ⟨41, 6, [2, 2, 2, 5]⟩,
+   ⟨43, 3, [2, 3, 7]⟩,
+   ⟨47, 5, [2, 23]⟩,
+   ⟨53, 2, [2, 2, 13]⟩,
+   ⟨61, 2, [2, 2, 3, 5]⟩,
+   ⟨67, 2, [2, 3, 11]⟩,
+   ⟨73, 5, [2, 2, 2, 3, 3]⟩,
+   ⟨83, 2, [2, 41]⟩,
+   ⟨89, 3, [2, 2, 2, 11]⟩,
+   ⟨97, 5, [2, 2, 2, 2, 2, 3]⟩,
+   ⟨101, 2, [2, 2, 5, 5]⟩,
+   ⟨103, 5, [2, 3, 17]⟩,
+   ⟨107, 2, [2, 53]⟩,
+   ⟨109, 6, [2, 2, 3, 3, 3]⟩,
+   ⟨113, 3, [2, 2, 2, 2, 7]⟩,
+   ⟨131, 2, [2, 5, 13]⟩,
+   ⟨149, 2, [2, 2, 37]⟩,
+   ⟨151, 6, [2, 3, 5, 5]⟩,
+   ⟨167, 5, [2, 83]⟩,
+   ⟨173, 2, [2, 2, 43]⟩,
+   ⟨179, 2, [2, 89]⟩,
+   ⟨191, 19, [2, 5, 19]⟩,
+   ⟨193, 5, [2, 2, 2, 2, 2, 2, 3]⟩,
+   ⟨211, 2, [2, 3, 5, 7]⟩,
+   ⟨233, 3, [2, 2, 2, 29]⟩,
+   ⟨239, 7, [2, 7, 17]⟩,
+   ⟨241, 7, [2, 2, 2, 2, 3, 5]⟩,
+   ⟨277, 5, [2, 2, 3, 23]⟩,
+   ⟨281, 3, [2, 2, 2, 5, 7]⟩,
+   ⟨307, 5, [2, 3, 3, 17]⟩,
+   ⟨313, 10, [2, 2, 2, 3, 13]⟩,
+   ⟨347, 2, [2, 173]⟩,
+   ⟨457, 13, [2, 2, 2, 3, 19]⟩,
+   ⟨467, 2, [2, 233]⟩,
+   ⟨487, 3, [2, 3, 3, 3, 3, 3]⟩,
+   ⟨541, 2, [2, 2, 3, 3, 3, 5]⟩,
+   ⟨571, 3, [2, 3, 5, 19]⟩,
+   ⟨647, 5, [2, 17, 19]⟩,
+   ⟨743, 5, [2, 7, 53]⟩,
+   ⟨809, 3, [2, 2, 2, 101]⟩,
+   ⟨811, 3, [2, 3, 3, 3, 3, 5]⟩,
+   ⟨929, 3, [2, 2, 2, 2, 2, 29]⟩,
+   ⟨977, 3, [2, 2, 2, 2, 61]⟩,
+   ⟨1009, 11, [2, 2, 2, 2, 3, 3, 7]⟩,
+   ⟨1031, 14, [2, 5, 103]⟩,
+   ⟨1049, 3, [2, 2, 2, 131]⟩,
+   ⟨1091, 2, [2, 5, 109]⟩,
+   ⟨1193, 3, [2, 2, 2, 149]⟩,
+   ⟨1201, 11, [2, 2, 2, 2, 3, 5, 5]⟩,
+   ⟨1291, 2, [2, 3, 5, 43]⟩,
+   ⟨1481, 3, [2, 2, 2, 5, 37]⟩,
+   ⟨1487, 5, [2, 743]⟩,
+   ⟨1489, 14, [2, 2, 2, 2, 3, 31]⟩,
+   ⟨1663, 3, [2, 3, 277]⟩,
+   ⟨1879, 6, [2, 3, 313]⟩,
+   ⟨2179, 7, [2, 3, 3, 11, 11]⟩,
+   ⟨2281, 7, [2, 2, 2, 3, 5, 19]⟩,
+   ⟨2381, 3, [2, 2, 5, 7, 17]⟩,
+   ⟨2473, 5, [2, 2, 2, 3, 103]⟩,
+   ⟨2539, 2, [2, 3, 3, 3, 47]⟩,
+   ⟨2543, 5, [2, 31, 41]⟩,
+   ⟨2963, 2, [2, 1481]⟩,
+   ⟨3061, 6, [2, 2, 3, 3, 5, 17]⟩,
+   ⟨3761, 3, [2, 2, 2, 2, 5, 47]⟩,
+   ⟨4871, 11, [2, 5, 487]⟩,
+   ⟨5087, 5, [2, 2543]⟩,
+   ⟨5171, 2, [2, 5, 11, 47]⟩,
+   ⟨5711, 19, [2, 5, 571]⟩,
+   ⟨5923, 2, [2, 3, 3, 7, 47]⟩,
+   ⟨7433, 3, [2, 2, 2, 929]⟩,
+   ⟨7517, 2, [2, 2, 1879]⟩,
+   ⟨7867, 3, [2, 3, 3, 19, 23]⟩,
+   ⟨8363, 2, [2, 37, 113]⟩,
+   ⟨8779, 11, [2, 3, 7, 11, 19]⟩,
+   ⟨9341, 2, [2, 2, 5, 467]⟩,
+   ⟨10343, 5, [2, 5171]⟩,
+   ⟨12373, 2, [2, 2, 3, 1031]⟩,
+   ⟨15269, 2, [2, 2, 11, 347]⟩,
+   ⟨18367, 3, [2, 3, 3061]⟩,
+   ⟨25033, 5, [2, 2, 2, 3, 7, 149]⟩,
+   ⟨25943, 5, [2, 7, 17, 109]⟩,
+   ⟨29017, 5, [2, 2, 2, 3, 3, 13, 31]⟩,
+   ⟨30539, 2, [2, 15269]⟩,
+   ⟨39863, 5, [2, 19, 1049]⟩,
+   ⟨42281, 11, [2, 2, 2, 5, 7, 151]⟩,
+   ⟨42283, 2, [2, 3, 3, 3, 3, 3, 3, 29]⟩,
+   ⟨67481, 3, [2, 2, 2, 5, 7, 241]⟩,
+   ⟨82171, 2, [2, 3, 3, 5, 11, 83]⟩,
+   ⟨95803, 3, [2, 3, 7, 2281]⟩,
+   ⟨103867, 2, [2, 3, 7, 2473]⟩,
+   ⟨116411, 2, [2, 5, 7, 1663]⟩,
+   ⟨139967, 5, [2, 47, 1489]⟩,
+   ⟨139969, 13, [2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3]⟩,
+   ⟨183707, 2, [2, 31, 2963]⟩,
+   ⟨183709, 2, [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 7]⟩,
+   ⟨300007, 3, [2, 3, 3, 7, 2381]⟩,
+   ⟨381761, 3, [2, 2, 2, 2, 2, 2, 5, 1193]⟩,
+   ⟨433777, 10, [2, 2, 2, 2, 3, 7, 1291]⟩,
+   ⟨442061, 2, [2, 2, 5, 23, 31, 31]⟩,
+   ⟨472391, 17, [2, 5, 97, 487]⟩,
+   ⟨472393, 5, [2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]⟩,
+   ⟨1037347, 2, [2, 3, 23, 7517]⟩,
+   ⟨1413959, 7, [2, 7, 13, 17, 457]⟩,
+   ⟨1729517, 2, [2, 2, 73, 5923]⟩,
+   ⟨1735109, 2, [2, 2, 433777]⟩,
+   ⟨3587671, 3, [2, 3, 3, 5, 39863]⟩,
+   ⟨3872059, 2, [2, 3, 113, 5711]⟩,
+   ⟨27303401, 3, [2, 2, 2, 5, 5, 211, 647]⟩,
+   ⟨30819161, 6, [2, 2, 2, 5, 149, 5171]⟩,
+   ⟨36496133, 2, [2, 2, 1091, 8363]⟩,
+   ⟨37200869, 2, [2, 2, 31, 300007]⟩,
+   ⟨37200871, 7, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 7]⟩,
+   ⟨57395627, 2, [2, 23, 43, 29017]⟩,
+   ⟨57395629, 10, [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]⟩,
+   ⟨89403649, 7, [2, 2, 2, 2, 2, 2, 2, 2, 3, 116411]⟩,
+   ⟨163820407, 3, [2, 3, 27303401]⟩,
+   ⟨211683299, 2, [2, 61, 1735109]⟩,
+   ⟨263468357, 2, [2, 2, 149, 442061]⟩,
+   ⟨816951853, 2, [2, 2, 3, 3, 3, 1487, 5087]⟩,
+   ⟨2400569597, 2, [2, 2, 347, 1729517]⟩,
+   ⟨3357644237, 2, [2, 2, 23, 36496133]⟩,
+   ⟨3357644239, 6, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13]⟩,
+   ⟨10847773691, 2, [2, 5, 13, 13, 67, 95803]⟩,
+   ⟨10847773693, 2, [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 7]⟩,
+   ⟨23245229339, 2, [2, 107, 8779, 12373]⟩,
+   ⟨23245229341, 6, [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5]⟩,
+   ⟨313810596089, 3, [2, 2, 2, 11, 9341, 381761]⟩,
+   ⟨313810596091, 3, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5]⟩,
+   ⟨1920035415097, 10, [2, 2, 2, 3, 3, 7433, 3587671]⟩,
+   ⟨6513531185093, 2, [2, 2, 193, 2179, 3872059]⟩,
+   ⟨8836477859863, 3, [2, 3, 3, 17, 17, 19, 89403649]⟩,
+   ⟨59310202661009, 3, [2, 2, 2, 2, 13, 89, 307, 1009, 10343]⟩,
+   ⟨59310202661011, 2, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 7]⟩,
+   ⟨63639077192891, 2, [2, 5, 179, 239, 4871, 30539]⟩,
+   ⟨127278154385783, 5, [2, 63639077192891]⟩,
+   ⟨208432997922977, 3, [2, 2, 2, 2, 2, 6513531185093]⟩,
+   ⟨208432997922979, 2, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 41]⟩,
+   ⟨920061508302997, 2, [2, 2, 3, 19, 41, 41, 2400569597]⟩,
+   ⟨3172248553754591, 11, [2, 5, 19, 107, 191, 816951853]⟩,
+   ⟨3172248553754593, 5, [2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 13]⟩,
+   ⟨11182330796142829, 2, [2, 2, 3, 7, 3761, 25033, 1413959]⟩,
+   ⟨14000596982436131, 2, [2, 5, 11, 127278154385783]⟩,
+   ⟨14000596982436133, 5, [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 17]⟩,
+   ⟨324794948511539081, 3, [2, 2, 2, 5, 30819161, 263468357]⟩,
+   ⟨574436258544070709, 2, [2, 2, 37, 47, 53, 281, 67481, 82171]⟩,
+   ⟨574436258544070711, 3, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 31]⟩,
+   ⟨649589897023078163, 2, [2, 324794948511539081]⟩,
+   ⟨2256978590021542337, 3, [2, 2, 2, 2, 2, 2, 18367, 1920035415097]⟩,
+   ⟨2256978590021542339, 2, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 7, 29]⟩,
+   ⟨17978001872240561381, 2, [2, 2, 5, 977, 920061508302997]⟩,
+   ⟨17978001872240561383, 5, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 7, 7, 11]⟩,
+   ⟨58236718495235658947, 2, [2, 541, 2539, 7867, 25943, 103867]⟩,
+   ⟨58236718495235658949, 10, [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 97]⟩,
+   ⟨79249967436815535887, 5, [2, 61, 649589897023078163]⟩,
+   ⟨79249967436815535889, 23, [2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 11]⟩,
+   ⟨256661826357868496909, 3, [2, 2, 7, 1037347, 8836477859863]⟩,
+   ⟨256661826357868496911, 11, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 19]⟩,
+   ⟨1353553421108338073177, 3, [2, 2, 2, 7, 17, 41, 163820407, 211683299]⟩,
+   ⟨1353553421108338073179, 2, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 167]⟩,
+   ⟨2309956437220816472189, 2, [2, 2, 43, 1201, 11182330796142829]⟩,
+   ⟨2309956437220816472191, 11, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 19]⟩]
 
-private lemma qext_im_pow_two_mul {q : ℕ} {D : ZMod q} :
-    ∀ k : ℕ, (⟨0, 1⟩ : QExt q D) ^ (2 * k) = ⟨D ^ k, 0⟩
-  | 0 => QExt.mk_eq (by simp) (by simp)
-  | k + 1 => by
-    have hsq : (⟨0, 1⟩ : QExt q D) ^ 2 = ⟨D, 0⟩ := by
-      rw [sq]; exact QExt.mk_eq (by simp) (by simp)
-    rw [Nat.mul_succ, pow_add, qext_im_pow_two_mul k, hsq, pow_succ]
-    exact QExt.mk_eq (by simp) (by simp)
+set_option maxRecDepth 8000 in
+private theorem certified : chain [] certificates = true := by decide +kernel
 
-private def qMulMod (D N : ℕ) (x y : ℕ × ℕ) : ℕ × ℕ :=
-  ((x.1 * y.1 + D * x.2 * y.2) % N, (x.1 * y.2 + x.2 * y.1) % N)
+open OMA.S_oeis_a216217
 
-private def qPowBits (a D N e : ℕ) : ℕ × ℕ :=
-  e.bits.foldr
-    (fun b r =>
-      let r2 := qMulMod D N r r
-      if b then qMulMod D N r2 (a, 1) else r2)
-    (1 % N, 0)
+-- The entry for n is k. It can be close to 2^(n-1), leaving a smaller
+-- multiple of 3^n between the two primes.
+private def witnesses : List ℕ := [0, 0, 1, 2, 3, 0, 3, 32, 114, 244, 508, 919, 2013, 4078, 8186, 16382, 32729, 65523, 131058, 262134, 524243, 1048561, 2097147, 4193989, 8388503, 16777181, 33554391, 67108656, 134217422, 268435354, 536870878, 1073741359, 2147483493, 4294967093, 8589934053, 17179868602, 34359738174, 68719476648, 137438953377, 274877906777, 549755813793]
+private def hit (n : ℕ) : ℕ := witnesses.getD n 0
+private def center (n : ℕ) : ℕ := 6^n - 2 * hit n * 3^n
 
-private def toQExt {q : ℕ} (D : ZMod q) (x : ℕ × ℕ) : QExt q D :=
-  ⟨(x.1 : ZMod q), (x.2 : ZMod q)⟩
+set_option maxRecDepth 8000 in
+private theorem hits_ok : ∀ n : Fin 41, 2 ≤ n.val → n.val ≠ 5 →
+    1 ≤ hit n ∧ center n - 1 ∈ certificates.map Certificate.p ∧
+      center n + 1 ∈ certificates.map Certificate.p := by decide +kernel
 
-private lemma zmod_cast_mod {q N z : ℕ} (hqN : q ∣ N) : ((z % N : ℕ) : ZMod q) = (z : ZMod q) :=
-  (ZMod.natCast_eq_natCast_iff (z % N) z q).mpr ((Nat.mod_modEq z N).of_dvd hqN)
+private theorem certifiedPrime {p : ℕ} (h : p ∈ certificates.map Certificate.p) : p.Prime := by
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp h
+  exact chain_sound certificates [] (by simp) certified c hc
 
-private lemma toQExt_qMulMod {q D N : ℕ} (hqN : q ∣ N) (x y : ℕ × ℕ) :
-    toQExt (D : ZMod q) (qMulMod D N x y) = toQExt (D : ZMod q) x * toQExt (D : ZMod q) y := by
-  apply QExt.mk_eq
-  · dsimp only [toQExt, qMulMod]; rw [zmod_cast_mod hqN]; push_cast; rfl
-  · dsimp only [toQExt, qMulMod]; rw [zmod_cast_mod hqN]; push_cast; rfl
-
-private lemma qPowBits_spec {q a D N : ℕ} (hqN : q ∣ N) (e : ℕ) :
-    toQExt (D : ZMod q) (qPowBits a D N e) = (⟨(a : ZMod q), 1⟩ : QExt q (D : ZMod q)) ^ e := by
-  unfold qPowBits
-  induction e using Nat.binaryRec' with
-  | zero =>
-    have h0 : Nat.bits 0 = [] := by simp
-    rw [h0, List.foldr_nil, pow_zero]
-    apply QExt.mk_eq
-    · simp [toQExt, zmod_cast_mod hqN]
-    · simp [toQExt]
-  | bit b n h ih =>
-    rw [Nat.bits_append_bit n b h, List.foldr_cons]
-    cases b
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      rw [toQExt_qMulMod hqN, ih]
-      simp only [Nat.bit_false, two_mul, pow_add]
-    · simp only [↓reduceIte]
-      rw [toQExt_qMulMod hqN, toQExt_qMulMod hqN, ih]
-      have hbase : toQExt (D : ZMod q) (a, 1) = ⟨(a : ZMod q), 1⟩ := by
-        apply QExt.mk_eq <;> simp [toQExt]
-      rw [hbase]
-      simp only [Nat.bit_true, two_mul, pow_succ, pow_add]
-
-private def checkMorrison3 (N n a : ℕ) : Bool :=
-  let D := a * a - 1
-  let F := 3 ^ n
-  3 ≤ N && N % 2 == 1 && 2 ≤ a &&
-  Nat.gcd D N == 1 &&
-  (N + 1) % F == 0 &&
-  N < F * F &&
-  (let p1 := qPowBits a D N (N + 1); p1.1 == 1 && p1.2 == 0) &&
-  (let pr := qPowBits a D N ((N + 1) / 3);
-    Nat.gcd (pr.1 + N - 1) N == 1 || Nat.gcd pr.2 N == 1)
-
-private lemma prime_of_checkMorrison3 {N n a : ℕ}
-    (hc : checkMorrison3 N n a = true) : N.Prime := by
-  simp only [checkMorrison3, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.or_eq_true] at hc
-  rcases hc with ⟨⟨⟨⟨⟨⟨⟨hN3, hNodd⟩, ha2⟩, hgcdD⟩, hFdiv⟩, hNF⟩, ⟨hp1_1, hp1_2⟩⟩, hsub⟩
-  set D := a * a - 1
-  set q := N.minFac
-  have hqPrime : q.Prime := Nat.minFac_prime (by omega)
-  have hqN : q ∣ N := Nat.minFac_dvd N
-  have hqOdd : q % 2 = 1 := by
-    have hne2 : q ≠ 2 := by
-      intro h2; rw [h2] at hqN; have : N % 2 = 0 := Nat.mod_eq_zero_of_dvd hqN; omega
-    have := hqPrime.eq_two_or_odd; omega
-  have : Fact q.Prime := ⟨hqPrime⟩
-  have hD_cast : (D : ZMod q) = (a : ZMod q) ^ 2 - 1 := by
-    have h1 : D + 1 = a * a := by
-      dsimp only [D]; have : 1 ≤ a * a := by nlinarith
-      omega
-    have h2 : ((D + 1 : ℕ) : ZMod q) = ((a * a : ℕ) : ZMod q) := by rw [h1]
-    push_cast at h2; linear_combination h2
-  have hD_ne0 : (D : ZMod q) ≠ 0 := by
-    intro h0
-    have hqD : q ∣ D := (ZMod.natCast_eq_zero_iff D q).mp h0
-    have hqg : q ∣ Nat.gcd D N := Nat.dvd_gcd hqD hqN
-    rw [hgcdD] at hqg; exact hqPrime.not_dvd_one hqg
-  set α : QExt q (D : ZMod q) := ⟨(a : ZMod q), 1⟩
-  set β : QExt q (D : ZMod q) := ⟨(a : ZMod q), -1⟩
-  have hαβ : α * β = 1 := by
-    apply QExt.mk_eq
-    · change (a : ZMod q) * (a : ZMod q) + (D : ZMod q) * 1 * (-1) = 1
-      rw [hD_cast]; ring
-    · change (a : ZMod q) * (-1) + 1 * (a : ZMod q) = 0; ring
-  let u : (QExt q (D : ZMod q))ˣ := ⟨α, β, hαβ, by rw [mul_comm]; exact hαβ⟩
-  have hα_frob : α ^ q = ⟨(a : ZMod q), (D : ZMod q) ^ ((q - 1) / 2)⟩ := by
-    have hsplit : α = ⟨(a : ZMod q), 0⟩ + ⟨0, 1⟩ :=
-      QExt.mk_eq (by change (a : ZMod q) = (a : ZMod q) + 0; ring) (by change (1 : ZMod q) = 0 + 1; ring)
-    rw [hsplit, add_pow_char, qext_re_pow, ZMod.pow_card]
-    have hqeq : q = 2 * ((q - 1) / 2) + 1 := by omega
-    have hpowi : (⟨0, 1⟩ : QExt q (D : ZMod q)) ^ q = ⟨0, (D : ZMod q) ^ ((q - 1) / 2)⟩ := by
-      rw [show (⟨0, 1⟩ : QExt q (D : ZMod q)) ^ q = (⟨0, 1⟩ : QExt q (D : ZMod q)) ^ (2 * ((q - 1) / 2) + 1) from congrArg (HPow.hPow _) hqeq]
-      rw [pow_succ, qext_im_pow_two_mul]
-      exact QExt.mk_eq
-        (by change (D : ZMod q) ^ ((q - 1) / 2) * 0 + (D : ZMod q) * 0 * 1 = 0; ring)
-        (by change (D : ZMod q) ^ ((q - 1) / 2) * 1 + 0 * 0 = (D : ZMod q) ^ ((q - 1) / 2); ring)
-    rw [hpowi]
-    exact QExt.mk_eq
-      (by change (a : ZMod q) + 0 = (a : ZMod q); ring)
-      (by change 0 + (D : ZMod q) ^ ((q - 1) / 2) = (D : ZMod q) ^ ((q - 1) / 2); ring)
-  have hD_sq : ((D : ZMod q) ^ ((q - 1) / 2)) ^ 2 = 1 := by
-    rw [← pow_mul]
-    have h2 : (q - 1) / 2 * 2 = q - 1 := by omega
-    rw [h2]; exact ZMod.pow_card_sub_one_eq_one hD_ne0
-  have hu_pow_pm : u ^ (q - 1) = 1 ∨ u ^ (q + 1) = 1 := by
-    rcases sq_eq_one_iff.mp hD_sq with hpos | hneg
-    · left
-      have hαq : α ^ q = α := by rw [hα_frob, hpos]
-      have h1 : α ^ (q - 1) * α = α := by rw [← pow_succ, Nat.sub_add_cancel hqPrime.one_le, hαq]
-      have h2 : α ^ (q - 1) = 1 := by
-        calc α ^ (q - 1) = α ^ (q - 1) * (α * β) := by rw [hαβ, mul_one]
-          _ = (α ^ (q - 1) * α) * β := by ring
-          _ = α * β := by rw [h1]
-          _ = 1 := hαβ
-      exact Units.ext (by simpa [u] using h2)
-    · right
-      have hαq : α ^ q = β := by rw [hα_frob, hneg]
-      have h2 : α ^ (q + 1) = 1 := by rw [pow_succ, hαq, mul_comm, hαβ]
-      exact Units.ext (by simpa [u] using h2)
-  have hu_Np1 : u ^ (N + 1) = 1 := by
-    apply Units.ext
-    change α ^ (N + 1) = 1
-    rw [← qPowBits_spec hqN (N + 1)]
-    apply QExt.mk_eq
-    · change ((qPowBits a D N (N + 1)).1 : ZMod q) = 1; rw [hp1_1]; simp
-    · change ((qPowBits a D N (N + 1)).2 : ZMod q) = 0; rw [hp1_2]; simp
-  set d := orderOf u
-  have hd_dvd : d ∣ N + 1 := orderOf_dvd_of_pow_eq_one hu_Np1
-  have hnd : ¬ d ∣ (N + 1) / 3 := by
-    intro hdiv
-    have hu_sub : u ^ ((N + 1) / 3) = 1 := orderOf_dvd_iff_pow_eq_one.mp hdiv
-    have hα_sub : toQExt (D : ZMod q) (qPowBits a D N ((N + 1) / 3)) = 1 := by
-      rw [qPowBits_spec hqN]; simpa [u] using congrArg Units.val hu_sub
-    have hre1 : ((qPowBits a D N ((N + 1) / 3)).1 : ZMod q) = 1 := congrArg QExt.re hα_sub
-    have him0 : ((qPowBits a D N ((N + 1) / 3)).2 : ZMod q) = 0 := congrArg QExt.im hα_sub
-    have hq_dvd_re : q ∣ (qPowBits a D N ((N + 1) / 3)).1 + N - 1 := by
-      rw [← ZMod.natCast_eq_zero_iff]
-      have hge1 : 1 ≤ (qPowBits a D N ((N + 1) / 3)).1 + N := by omega
-      rw [Nat.cast_sub hge1, Nat.cast_add, hre1, (ZMod.natCast_eq_zero_iff N q).mpr hqN]; ring
-    have hq_dvd_im : q ∣ (qPowBits a D N ((N + 1) / 3)).2 := (ZMod.natCast_eq_zero_iff _ _).mp him0
-    rcases hsub with hg1 | hg2
-    · have hqg : q ∣ Nat.gcd ((qPowBits a D N ((N + 1) / 3)).1 + N - 1) N := Nat.dvd_gcd hq_dvd_re hqN
-      rw [hg1] at hqg; exact hqPrime.not_dvd_one hqg
-    · have hqg : q ∣ Nat.gcd (qPowBits a D N ((N + 1) / 3)).2 N := Nat.dvd_gcd hq_dvd_im hqN
-      rw [hg2] at hqg; exact hqPrime.not_dvd_one hqg
-  have h3d : 3 ^ n ∣ d := pow3_dvd_of_not_dvd_div3 hd_dvd (Nat.dvd_of_mod_eq_zero hFdiv) hnd
-  have hd_pos : 0 < d := orderOf_pos_iff.mpr (isOfFinOrder_iff_pow_eq_one.mpr ⟨N + 1, by omega, hu_Np1⟩)
-  have h3_le_d : 3 ^ n ≤ d := Nat.le_of_dvd hd_pos h3d
-  have hd_le : d ≤ q + 1 := by
-    rcases hu_pow_pm with h1 | h2
-    · have hle := Nat.le_of_dvd (by have := hqPrime.two_le; omega) (orderOf_dvd_of_pow_eq_one h1); omega
-    · exact Nat.le_of_dvd (by omega) (orderOf_dvd_of_pow_eq_one h2)
-  have h3odd : 3 ^ n % 2 = 1 := by
-    have : Odd (3 ^ n) := Odd.pow (by decide)
-    exact Nat.odd_iff.mp this
-  have hq_ge : 3 ^ n ≤ q := by omega
-  by_contra hcomp
-  have hsq : q * q ≤ N := by
-    have h1 := Nat.minFac_sq_le_self (by omega) hcomp
-    simpa [sq] using h1
-  have : 3 ^ n * 3 ^ n ≤ q * q := Nat.mul_le_mul hq_ge hq_ge
-  omega
-
-private def powModBits (a m e : ℕ) : ℕ :=
-  e.bits.foldr (fun b r => if b then (r * r * a) % m else (r * r) % m) (1 % m)
-
-private lemma powModBits_eq (a m e : ℕ) : powModBits a m e = a ^ e % m := by
-  unfold powModBits
-  induction e using Nat.binaryRec' with
-  | zero => simp
-  | bit b e h ih =>
-    rw [Nat.bits_append_bit e b h, List.foldr_cons, ih]
-    cases b <;> simp [Nat.bit, two_mul, pow_add, pow_succ, Nat.mul_mod]
-
-private def checkPocklington3 (N n g : ℕ) : Bool :=
-  let F := 3 ^ n
-  3 ≤ N &&
-  (N - 1) % F == 0 &&
-  N < F * F &&
-  powModBits g N (N - 1) == 1 &&
-  Nat.gcd (powModBits g N ((N - 1) / 3) + N - 1) N == 1
-
-private lemma prime_of_checkPocklington3 {N n g : ℕ}
-    (hc : checkPocklington3 N n g = true) : N.Prime := by
-  simp only [checkPocklington3, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
-  rcases hc with ⟨⟨⟨⟨hN3, hFdiv⟩, hNF⟩, hpow1⟩, hgcd⟩
-  set q := N.minFac
-  have hqPrime : q.Prime := Nat.minFac_prime (by omega)
-  have hqN : q ∣ N := Nat.minFac_dvd N
-  have : Fact q.Prime := ⟨hqPrime⟩
-  have hpowN : g ^ (N - 1) % N = 1 := (powModBits_eq _ _ _).symm.trans hpow1
-  have hgq_pow : (g : ZMod q) ^ (N - 1) = 1 := by
-    have hmodN : g ^ (N - 1) ≡ 1 [MOD N] := by
-      change g ^ (N - 1) % N = 1 % N
-      rw [hpowN, Nat.mod_eq_of_lt (by omega)]
-    have hmodq : g ^ (N - 1) ≡ 1 [MOD q] := hmodN.of_dvd hqN
-    simpa using (ZMod.natCast_eq_natCast_iff _ _ _).mpr hmodq
-  have hg_ne0 : (g : ZMod q) ≠ 0 := by
-    intro h0
-    have h1 : ((0 : ZMod q) ^ (N - 1)) = 1 := by rwa [h0] at hgq_pow
-    rw [zero_pow (by omega)] at h1
-    exact zero_ne_one h1
-  set d := orderOf (g : ZMod q)
-  have hd_dvd : d ∣ N - 1 := orderOf_dvd_of_pow_eq_one hgq_pow
-  have hnd : ¬ d ∣ (N - 1) / 3 := by
-    intro hdiv
-    have hsub : (g : ZMod q) ^ ((N - 1) / 3) = 1 := orderOf_dvd_iff_pow_eq_one.mp hdiv
-    have hcast : ((powModBits g N ((N - 1) / 3) : ℕ) : ZMod q) = 1 := by
-      rw [powModBits_eq, zmod_cast_mod hqN]; push_cast; exact hsub
-    have hq_dvd_sub : q ∣ powModBits g N ((N - 1) / 3) + N - 1 := by
-      rw [← ZMod.natCast_eq_zero_iff]
-      have hge1 : 1 ≤ powModBits g N ((N - 1) / 3) + N := by omega
-      rw [Nat.cast_sub hge1, Nat.cast_add, hcast, (ZMod.natCast_eq_zero_iff N q).mpr hqN]; ring
-    have hqg : q ∣ Nat.gcd (powModBits g N ((N - 1) / 3) + N - 1) N := Nat.dvd_gcd hq_dvd_sub hqN
-    rw [hgcd] at hqg; exact hqPrime.not_dvd_one hqg
-  have h3d : 3 ^ n ∣ d := pow3_dvd_of_not_dvd_div3 hd_dvd (Nat.dvd_of_mod_eq_zero hFdiv) hnd
-  have hd_pos : 0 < d := orderOf_pos_iff.mpr (isOfFinOrder_iff_pow_eq_one.mpr ⟨N - 1, by omega, hgq_pow⟩)
-  have h3_le_d : 3 ^ n ≤ d := Nat.le_of_dvd hd_pos h3d
-  have hd_le : d ≤ q - 1 :=
-    Nat.le_of_dvd (by have := hqPrime.two_le; omega)
-      (orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one hg_ne0))
-  have hq_ge : 3 ^ n ≤ q := by omega
-  by_contra hcomp
-  have hsq : q * q ≤ N := by
-    have h1 := Nat.minFac_sq_le_self (by omega) hcomp
-    simpa [sq] using h1
-  have : 3 ^ n * 3 ^ n ≤ q * q := Nat.mul_le_mul hq_ge hq_ge
-  omega
-
-private def checkRow (t : ℕ × ℕ × ℕ × ℕ) : Bool :=
-  let n := t.1; let k := t.2.1; let a := t.2.2.1; let g := t.2.2.2
-  1 ≤ k &&
-  checkMorrison3 (6 ^ n - 2 * k * 3 ^ n - 1) n a &&
-  checkPocklington3 (6 ^ n - 2 * k * 3 ^ n + 1) n g
-
-private def blk0 : List (ℕ × ℕ × ℕ × ℕ) := [
-  (2, 1, 2, 2),
-  (3, 2, 3, 3),
-  (4, 3, 2, 3),
-  (6, 3, 4, 2),
-  (7, 11, 2, 3),
-  (8, 33, 2, 2),
-  (9, 9, 2, 2),
-  (10, 26, 3, 5)
-]
-private lemma blk0_ok : blk0.all checkRow = true := by decide +kernel
-
-private def blk1 : List (ℕ × ℕ × ℕ × ℕ) := [
-  (11, 6, 3, 7),
-  (12, 34, 3, 3),
-  (13, 138, 4, 3),
-  (14, 51, 2, 2),
-  (15, 19, 3, 2),
-  (16, 33, 3, 2),
-  (17, 246, 3, 2),
-  (18, 66, 3, 2)
-]
-private lemma blk1_ok : blk1.all checkRow = true := by decide +kernel
-
-private def blk2 : List (ℕ × ℕ × ℕ × ℕ) := [
-  (19, 31, 2, 2),
-  (20, 167, 2, 2),
-  (21, 73, 2, 2),
-  (22, 13, 2, 2),
-  (23, 716, 12, 3),
-  (24, 138, 5, 2),
-  (25, 148, 11, 3),
-  (26, 138, 3, 2)
-]
-private lemma blk2_ok : blk2.all checkRow = true := by decide +kernel
-
-private def blk3 : List (ℕ × ℕ × ℕ × ℕ) := [
-  (27, 339, 3, 2),
-  (28, 447, 2, 2),
-  (29, 41, 2, 5),
-  (30, 131, 2, 2),
-  (31, 41, 4, 3),
-  (32, 9, 3, 2),
-  (33, 178, 3, 2),
-  (34, 778, 5, 2)
-]
-private lemma blk3_ok : blk3.all checkRow = true := by decide +kernel
-
-private def blk4 : List (ℕ × ℕ × ℕ × ℕ) := [
-  (35, 337, 2, 2),
-  (36, 543, 2, 3),
-  (37, 2154, 3, 2),
-  (38, 213, 2, 2),
-  (39, 1216, 6, 2),
-  (40, 454, 3, 5)
-]
-private lemma blk4_ok : blk4.all checkRow = true := by decide +kernel
-
-
-private def allRows : List (ℕ × ℕ × ℕ × ℕ) := blk0 ++ blk1 ++ blk2 ++ blk3 ++ blk4
-
-private lemma allRows_ok : allRows.all checkRow = true := by
-  simp only [allRows, List.all_append, blk0_ok, blk1_ok, blk2_ok, blk3_ok, blk4_ok, Bool.and_self]
-
-private lemma cover_rows : ∀ n : ℕ, 2 ≤ n → n ≤ 40 → n ≠ 5 →
-    ∃ t ∈ allRows, t.1 = n := by
-  have hcov : (List.range 39).all (fun i =>
-      let n := i + 2
-      (n == 5) || allRows.any (fun t => t.1 == n)) = true := by decide +kernel
-  intro n h1 h2 hne5
-  simp only [List.all_eq_true, List.any_eq_true, Bool.or_eq_true, beq_iff_eq] at hcov
-  have h := hcov (n - 2) (List.mem_range.mpr (by omega))
-  have hne : n - 2 + 2 ≠ 5 := by omega
-  rcases h with h5 | ⟨t, ht, htn⟩
-  · exact absurd h5 hne
-  · exact ⟨t, ht, by omega⟩
-
-private def n5Certs : List (ℕ × Bool × ℕ) := [(1, false, 37), (2, true, 5), (3, true, 71), (4, false, 7), (5, false, 5), (6, false, 43), (7, true, 5), (8, false, 13), (9, false, 19), (10, false, 5), (11, false, 7), (12, false, 29), (13, false, 31), (14, true, 7), (15, false, 5)]
-
-private def checkN5Cert (c : ℕ × Bool × ℕ) : Bool :=
-  let k := c.1; let isR := c.2.1; let d := c.2.2
-  let v := if isR then 6 ^ 5 - 2 * k * 3 ^ 5 + 1 else 6 ^ 5 - 2 * k * 3 ^ 5 - 1
-  2 ≤ d && d < v && v % d == 0
-
-private lemma n5_no_twin : ¬ ∃ k : ℕ, 1 ≤ k ∧ OMA.S_oeis_a216217.IsTwinPair 5 k := by
-  have hc : n5Certs.all checkN5Cert = true := by decide +kernel
-  have hcov : (List.range 15).all (fun i => n5Certs.any (fun c => c.1 == i + 1)) = true := by decide +kernel
-  rintro ⟨k, hk1, hp1, hp2⟩
-  by_cases hk15 : k ≤ 15
-  · simp only [List.all_eq_true, List.any_eq_true, beq_iff_eq] at hcov
-    obtain ⟨c, hcmem, hck⟩ := hcov (k - 1) (List.mem_range.mpr (by omega))
-    have hck' : c.1 = k := by omega
-    have hcc := List.all_eq_true.mp hc c hcmem
-    simp only [checkN5Cert, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hcc
-    rcases hcc with ⟨⟨hd2, hdlt⟩, hdmod⟩
-    rw [hck'] at hdlt hdmod
-    cases hR : c.2.1
-    · rw [hR] at hdlt hdmod
-      simp only [Bool.false_eq_true, ↓reduceIte] at hdlt hdmod
-      rcases hp1.eq_one_or_self_of_dvd c.2.2 (Nat.dvd_of_mod_eq_zero hdmod) with h1 | h2 <;> omega
-    · rw [hR] at hdlt hdmod
-      simp only [↓reduceIte] at hdlt hdmod
-      rcases hp2.eq_one_or_self_of_dvd c.2.2 (Nat.dvd_of_mod_eq_zero hdmod) with h1 | h2 <;> omega
-  · have hzero : 6 ^ 5 - 2 * k * 3 ^ 5 - 1 = 0 := by omega
-    rw [hzero] at hp1
-    exact Nat.not_prime_zero hp1
+private theorem noFive : ¬ ∃ k, 1 ≤ k ∧ IsTwinPair 5 k := by
+  rintro ⟨k, hk, pair⟩
+  have bound : k ≤ 15 := by
+    by_contra! big
+    have z : 6^5 - 2*k*3^5 = 0 := by norm_num; omega
+    have first := pair.1
+    change (6^5 - 2*k*3^5 - 1).Prime at first
+    rw [z] at first
+    norm_num at first
+  interval_cases k <;> norm_num [IsTwinPair] at pair
 
 theorem OMA.solution : OMA.R_oeis_a216217_R1.H1 := by
-  intro n h1 h2
-  by_cases h5 : n = 5
-  · subst h5
-    exact ⟨fun _ => rfl, fun _ => n5_no_twin⟩
-  · obtain ⟨t, ht, htn⟩ := cover_rows n h1 h2 h5
-    have hok := List.all_eq_true.mp allRows_ok t ht
-    simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq] at hok
-    rcases hok with ⟨⟨hk1, hm⟩, hp⟩
-    rw [htn] at hm hp
-    have hex : ∃ k : ℕ, 1 ≤ k ∧ OMA.S_oeis_a216217.IsTwinPair n k :=
-      ⟨t.2.1, hk1, prime_of_checkMorrison3 hm, prime_of_checkPocklington3 hp⟩
-    exact ⟨fun hnot => absurd hex hnot, fun heq => absurd heq h5⟩
+  intro n lo hi
+  by_cases h : n = 5
+  · subst n
+    exact iff_of_true noFive rfl
+  · obtain ⟨hk, hleft, hright⟩ := hits_ok ⟨n, by omega⟩ lo h
+    have pair : IsTwinPair n (hit n) := ⟨certifiedPrime hleft, certifiedPrime hright⟩
+    exact iff_of_false (fun none => none ⟨hit n, hk, pair⟩) h
