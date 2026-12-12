@@ -42,15 +42,18 @@ private lemma laplace_neg_im (f : ℝ → ℝ) (b u : ℝ) :
   congr 2
   simp [map_mul, map_add, map_neg, Complex.conj_ofReal, Complex.conj_I]
 
-private lemma laplace_re_even (f : ℝ → ℝ) (b u : ℝ) :
-    (laplace f ((b : ℂ) + ((-u : ℝ) : ℂ) * I)).re =
-      (laplace f ((b : ℂ) + (u : ℂ) * I)).re := by
-  rw [laplace_neg_im, Complex.conj_re]
-
-private lemma laplace_im_odd (f : ℝ → ℝ) (b u : ℝ) :
-    (laplace f ((b : ℂ) + ((-u : ℝ) : ℂ) * I)).im =
-      -(laplace f ((b : ℂ) + (u : ℂ) * I)).im := by
-  rw [laplace_neg_im, Complex.conj_im]
+private lemma integrable_exp_neg_abs {c : ℝ} (hc : 0 < c) :
+    Integrable (fun x : ℝ => ((Real.exp (-c * |x|) : ℝ) : ℂ)) volume := by
+  have hIoi : IntegrableOn (fun x : ℝ => Real.exp (-c * |x|)) (Set.Ioi 0) volume :=
+    (integrableOn_exp_mul_Ioi (a := -c) (by linarith) 0).congr_fun
+      (fun x hx => by rw [abs_of_nonneg (le_of_lt hx)]) measurableSet_Ioi
+  have hIic : IntegrableOn (fun x : ℝ => Real.exp (-c * |x|)) (Set.Iic 0) volume :=
+    (integrableOn_exp_mul_Iic hc 0).congr_fun
+      (fun x hx => by rw [abs_of_nonpos hx, mul_neg, neg_mul, neg_neg]) measurableSet_Iic
+  have hR : Integrable (fun x : ℝ => Real.exp (-c * |x|)) volume := by
+    rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ))]
+    exact hIic.union hIoi
+  exact Complex.ofRealCLM.integrable_comp hR
 
 private lemma fourier_causal_eq_laplace {f : ℝ → ℝ} (hf_causal : ∀ x < 0, f x = 0)
     (b : ℝ) (hint : Integrable (fun τ : ℝ => Real.exp (-b * τ) * f τ) volume) (ξ : ℝ) :
@@ -169,12 +172,12 @@ private lemma bromwich_real_split {f : ℝ → ℝ} (hf_causal : ∀ x < 0, f x 
       (laplace f ((b : ℂ) + ((-u : ℝ) : ℂ) * I)).re * Real.cos ((-u) * x) =
         (laplace f ((b : ℂ) + (u : ℂ) * I)).re * Real.cos (u * x) := by
     intro u
-    rw [laplace_re_even, neg_mul, Real.cos_neg]
+    rw [laplace_neg_im, Complex.conj_re, neg_mul, Real.cos_neg]
   have hsin_even : ∀ u : ℝ,
       (laplace f ((b : ℂ) + ((-u : ℝ) : ℂ) * I)).im * Real.sin ((-u) * x) =
         (laplace f ((b : ℂ) + (u : ℂ) * I)).im * Real.sin (u * x) := by
     intro u
-    rw [laplace_im_odd, neg_mul u x, Real.sin_neg, neg_mul, mul_neg, neg_neg]
+    rw [laplace_neg_im, Complex.conj_im, neg_mul u x, Real.sin_neg, neg_mul, mul_neg, neg_neg]
   rw [integral_even_eq_two_mul_Ioi hint_cos hcos_even,
     integral_even_eq_two_mul_Ioi hint_sin hsin_even] at hre
   rw [hre]
@@ -288,58 +291,38 @@ private lemma fourier_two_sided_exp {c : ℝ} (hc : 0 < c) (ξ : ℝ) :
     𝓕 (fun x : ℝ => ((Real.exp (-c * |x|) : ℝ) : ℂ)) ξ =
       (((2 * c / (c ^ 2 + (2 * Real.pi * ξ) ^ 2) : ℝ) : ℂ)) := by
   rw [Real.fourier_eq']
-  have hker_Ioi : IntegrableOn (fun x : ℝ =>
-      Complex.exp (((-2 * Real.pi * ⟪x, ξ⟫ : ℝ) : ℂ) * I) •
-        ((Real.exp (-c * |x|) : ℝ) : ℂ)) (Set.Ioi 0) volume := by
-    have h1 := integrableOn_exp_mul_complex_Ioi
-      (a := -((c : ℂ) + ((2 * Real.pi * ξ : ℝ) : ℂ) * I)) (by simp [hc]) 0
-    refine h1.congr_fun (fun x hx => ?_) measurableSet_Ioi
-    dsimp only
-    have hx0 : 0 ≤ x := le_of_lt hx
-    rw [abs_of_nonneg hx0, smul_eq_mul, Complex.ofReal_exp, ← Complex.exp_add]
-    congr 1
-    simp only [inner_real, Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_ofNat]
-    ring
-  have hker_Iic : IntegrableOn (fun x : ℝ =>
-      Complex.exp (((-2 * Real.pi * ⟪x, ξ⟫ : ℝ) : ℂ) * I) •
-        ((Real.exp (-c * |x|) : ℝ) : ℂ)) (Set.Iic 0) volume := by
-    have h1 := integrableOn_exp_mul_complex_Iic
-      (a := (c : ℂ) - ((2 * Real.pi * ξ : ℝ) : ℂ) * I) (by simp [hc]) 0
-    refine h1.congr_fun (fun x hx => ?_) measurableSet_Iic
-    dsimp only
-    have hx0 : x ≤ 0 := hx
-    rw [abs_of_nonpos hx0, smul_eq_mul, Complex.ofReal_exp, ← Complex.exp_add]
-    congr 1
-    simp only [inner_real, Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_ofNat]
-    ring
+  simp only [smul_eq_mul]
+  let F : ℝ → ℂ := fun x =>
+    Complex.exp (((-2 * Real.pi * ⟪x, ξ⟫ : ℝ) : ℂ) * I) * ((Real.exp (-c * |x|) : ℝ) : ℂ)
+  have hF : Integrable F volume := by
+    dsimp only [F]
+    refine (integrable_exp_neg_abs hc).bdd_mul (c := 1) ?_ (ae_of_all _ fun x => ?_)
+    · fun_prop
+    · rw [Complex.norm_exp_ofReal_mul_I]
+  have hker_Ioi : IntegrableOn F (Set.Ioi 0) volume := hF.integrableOn
+  have hker_Iic : IntegrableOn F (Set.Iic 0) volume := hF.integrableOn
   rw [integral_eq_Iic_add_Ioi hker_Iic hker_Ioi]
-  have hIoi : (∫ x in Set.Ioi (0 : ℝ),
-        Complex.exp (((-2 * Real.pi * ⟪x, ξ⟫ : ℝ) : ℂ) * I) •
-          ((Real.exp (-c * |x|) : ℝ) : ℂ)) =
+  have hIoi : (∫ x in Set.Ioi (0 : ℝ), F x) =
       1 / ((c : ℂ) + ((2 * Real.pi * ξ : ℝ) : ℂ) * I) := by
-    have hcongr : (∫ x in Set.Ioi (0 : ℝ),
-        Complex.exp (((-2 * Real.pi * ⟪x, ξ⟫ : ℝ) : ℂ) * I) •
-          ((Real.exp (-c * |x|) : ℝ) : ℂ)) =
+    have hcongr : (∫ x in Set.Ioi (0 : ℝ), F x) =
         ∫ x in Set.Ioi (0 : ℝ),
           Complex.exp ((-((c : ℂ) + ((2 * Real.pi * ξ : ℝ) : ℂ) * I)) * (x : ℂ)) := by
       refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
-      rw [abs_of_nonneg (le_of_lt hx), smul_eq_mul, Complex.ofReal_exp, ← Complex.exp_add]
+      dsimp only [F]
+      rw [abs_of_nonneg (le_of_lt hx), Complex.ofReal_exp, ← Complex.exp_add]
       congr 1
       simp only [inner_real, Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_ofNat]
       ring
     rw [hcongr, integral_exp_mul_complex_Ioi (by simp [hc]) 0]
     simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, neg_div_neg_eq]
-  have hIic : (∫ x in Set.Iic (0 : ℝ),
-        Complex.exp (((-2 * Real.pi * ⟪x, ξ⟫ : ℝ) : ℂ) * I) •
-          ((Real.exp (-c * |x|) : ℝ) : ℂ)) =
+  have hIic : (∫ x in Set.Iic (0 : ℝ), F x) =
       1 / ((c : ℂ) - ((2 * Real.pi * ξ : ℝ) : ℂ) * I) := by
-    have hcongr : (∫ x in Set.Iic (0 : ℝ),
-        Complex.exp (((-2 * Real.pi * ⟪x, ξ⟫ : ℝ) : ℂ) * I) •
-          ((Real.exp (-c * |x|) : ℝ) : ℂ)) =
+    have hcongr : (∫ x in Set.Iic (0 : ℝ), F x) =
         ∫ x in Set.Iic (0 : ℝ),
           Complex.exp (((c : ℂ) - ((2 * Real.pi * ξ : ℝ) : ℂ) * I) * (x : ℂ)) := by
       refine setIntegral_congr_fun measurableSet_Iic fun x hx => ?_
-      rw [abs_of_nonpos hx, smul_eq_mul, Complex.ofReal_exp, ← Complex.exp_add]
+      dsimp only [F]
+      rw [abs_of_nonpos hx, Complex.ofReal_exp, ← Complex.exp_add]
       congr 1
       simp only [inner_real, Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_ofNat]
       ring
@@ -367,7 +350,6 @@ private lemma fourier_two_sided_exp {c : ℝ} (hc : 0 < c) (ξ : ℝ) :
   congr 1
   push_cast
   ring
-
 private lemma cosine_lorentzian_integral {c t : ℝ} (hc : 0 < c) (ht : 0 < t) :
     (2 / Real.pi) * ∫ u in Set.Ioi (0 : ℝ), (c / (c ^ 2 + u ^ 2)) * Real.cos (u * t) =
       Real.exp (-c * t) := by
@@ -375,16 +357,8 @@ private lemma cosine_lorentzian_integral {c t : ℝ} (hc : 0 < c) (ht : 0 < t) :
   have hh_cont : Continuous h :=
     Complex.continuous_ofReal.comp (Real.continuous_exp.comp (continuous_const.mul continuous_abs))
   have hh_int : Integrable h volume := by
-    have hIoi : IntegrableOn (fun x : ℝ => Real.exp (-c * |x|)) (Set.Ioi 0) volume :=
-      (integrableOn_exp_mul_Ioi (a := -c) (by linarith) 0).congr_fun
-        (fun x hx => by rw [abs_of_nonneg (le_of_lt hx)]) measurableSet_Ioi
-    have hIic : IntegrableOn (fun x : ℝ => Real.exp (-c * |x|)) (Set.Iic 0) volume :=
-      (integrableOn_exp_mul_Iic hc 0).congr_fun
-        (fun x hx => by rw [abs_of_nonpos hx, mul_neg, neg_mul, neg_neg]) measurableSet_Iic
-    have hR : Integrable (fun x : ℝ => Real.exp (-c * |x|)) volume := by
-      rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ))]
-      exact hIic.union hIoi
-    exact Complex.ofRealCLM.integrable_comp hR
+    dsimp only [h]
+    exact integrable_exp_neg_abs hc
   have hFh_eq : 𝓕 h = fun ξ => (((2 * c / (c ^ 2 + (2 * Real.pi * ξ) ^ 2) : ℝ) : ℂ)) := by
     ext ξ
     exact fourier_two_sided_exp hc ξ
@@ -396,24 +370,23 @@ private lemma cosine_lorentzian_integral {c t : ℝ} (hc : 0 < c) (ht : 0 < t) :
   have hFh_int : Integrable (𝓕 h) volume := by
     rw [hFh_eq]
     exact Complex.ofRealCLM.integrable_comp (hint_lor.comp_mul_left' Real.two_pi_pos.ne')
+  let K : ℝ → ℂ := fun u =>
+    Complex.exp (((u * t : ℝ) : ℂ) * I) * (((2 * c / (c ^ 2 + u ^ 2) : ℝ) : ℂ))
   have hinv := hh_cont.fourierInv_fourier_eq hh_int hFh_int
   have hpt := congrFun hinv t
   rw [Real.fourierInv_eq', hFh_eq] at hpt
   have hstep :
       (∫ ξ : ℝ, Complex.exp (((2 * Real.pi * ⟪ξ, t⟫ : ℝ) : ℂ) * I) •
           (((2 * c / (c ^ 2 + (2 * Real.pi * ξ) ^ 2) : ℝ) : ℂ))) =
-      ∫ ξ : ℝ, (fun u : ℝ => Complex.exp (((u * t : ℝ) : ℂ) * I) *
-          (((2 * c / (c ^ 2 + u ^ 2) : ℝ) : ℂ))) (2 * Real.pi * ξ) := by
+      ∫ ξ : ℝ, K (2 * Real.pi * ξ) := by
     congr 1; ext ξ
     rw [smul_eq_mul]
     congr 2
     simp only [inner_real, Complex.ofReal_mul]
     ring
-  rw [hstep, integral_scale_two_pi (F := fun u : ℝ =>
-    Complex.exp (((u * t : ℝ) : ℂ) * I) * (((2 * c / (c ^ 2 + u ^ 2) : ℝ) : ℂ))),
-    Complex.real_smul] at hpt
-  have hint_prod : Integrable (fun u : ℝ =>
-      Complex.exp (((u * t : ℝ) : ℂ) * I) * (((2 * c / (c ^ 2 + u ^ 2) : ℝ) : ℂ))) volume := by
+  rw [hstep, integral_scale_two_pi (F := K), Complex.real_smul] at hpt
+  have hint_prod : Integrable K volume := by
+    dsimp only [K]
     refine (Complex.ofRealCLM.integrable_comp hint_lor).bdd_mul (c := 1) ?_
       (ae_of_all _ fun u => by rw [Complex.norm_exp_ofReal_mul_I])
     exact (Complex.continuous_exp.comp
@@ -421,13 +394,12 @@ private lemma cosine_lorentzian_integral {c t : ℝ} (hc : 0 < c) (ht : 0 < t) :
         continuous_const)).aestronglyMeasurable
   have hre := congrArg Complex.re hpt
   simp only [h, abs_of_pos ht, Complex.ofReal_re, Complex.re_ofReal_mul] at hre
-  have hre_int : (∫ u : ℝ, Complex.exp (((u * t : ℝ) : ℂ) * I) *
-        (((2 * c / (c ^ 2 + u ^ 2) : ℝ) : ℂ))).re =
+  have hre_int : (∫ u : ℝ, K u).re =
       ∫ u : ℝ, (2 * c / (c ^ 2 + u ^ 2)) * Real.cos (u * t) := by
-    change RCLike.re (∫ u : ℝ, Complex.exp (((u * t : ℝ) : ℂ) * I) *
-        (((2 * c / (c ^ 2 + u ^ 2) : ℝ) : ℂ))) = _
+    change RCLike.re (∫ u : ℝ, K u) = _
     rw [← integral_re hint_prod]
     congr 1; ext u
+    dsimp only [K]
     simp only [RCLike.re_to_complex, Complex.mul_re, Complex.exp_ofReal_mul_I_re,
       Complex.exp_ofReal_mul_I_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
     ring
