@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_21875
 import Mathlib
 
+-- Refines @bigdegenenergy's proof (PR #242027).
 open OMA.S_mo_21875
 
 namespace OMA.P_mo_21875
@@ -164,35 +165,19 @@ def h4 (v : Fin 4 → ZMod 5) : Fin 4 → ZMod 5 := ![2*v 0, 0, 0, -2*v 3]
 def e4 (v : Fin 4 → ZMod 5) : Fin 4 → ZMod 5 := ![v 1 + v 2, v 3, v 3, 0]
 def f4 (v : Fin 4 → ZMod 5) : Fin 4 → ZMod 5 := ![0, v 0, v 0, v 1 + v 2]
 
-abbrev rep1 : Sl2Rep fk where
-  V := kv 2
-  H := h1
-  E := e1
-  F := f1
-  H_add := by intros; funext j; fin_cases j <;> simp [h1]; all_goals ring
-  H_smul := by intros; funext j; fin_cases j <;> simp [h1]; all_goals ring
-  E_add := by intros; funext j; fin_cases j <;> simp [e1]; all_goals ring
-  E_smul := by intros; funext j; fin_cases j <;> simp [e1]; all_goals ring
-  F_add := by intros; funext j; fin_cases j <;> simp [f1]; all_goals ring
-  F_smul := by intros; funext j; fin_cases j <;> simp [f1]; all_goals ring
-  comm_HE := by intros; funext j; fin_cases j <;> simp [h1,e1]; all_goals ring
-  comm_HF := by intros; funext j; fin_cases j <;> simp [h1,f1]; all_goals ring
-  comm_EF := by intros; funext j; fin_cases j <;> simp [h1,e1,f1]; all_goals ring
+abbrev rep1 : Sl2Rep fk := by
+  refine ⟨kv 2, h1, e1, f1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    intros
+    funext j
+    fin_cases j <;> simp [h1, e1, f1] <;> ring
 
-abbrev rep4 : Sl2Rep fk where
-  V := kv 4
-  H := h4
-  E := e4
-  F := f4
-  H_add := by intros; funext j; fin_cases j <;> simp [h4]; all_goals ring
-  H_smul := by intros; funext j; fin_cases j <;> simp [h4]; all_goals ring
-  E_add := by intros; funext j; fin_cases j <;> simp [e4]; all_goals ring
-  E_smul := by intros; funext j; fin_cases j <;> simp [e4]; all_goals ring
-  F_add := by intros; funext j; fin_cases j <;> simp [f4]; all_goals ring
-  F_smul := by intros; funext j; fin_cases j <;> simp [f4]; all_goals ring
-  comm_HE := by intros; funext j; fin_cases j <;> simp [h4,e4]; all_goals ring
-  comm_HF := by intros; funext j; fin_cases j <;> simp [h4,f4]; all_goals ring
-  comm_EF := by intros; funext j; fin_cases j <;> simp [h4,e4,f4]; all_goals ring
+abbrev rep4 : Sl2Rep fk := by
+  refine ⟨kv 4, h4, e4, f4, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    intros
+    funext j
+    fin_cases j <;> simp [h4, e4, f4] <;> ring
 
 def ten (u v : Fin 2 → ZMod 5) : Fin 4 → ZMod 5 :=
   ![u 0*v 0, u 0*v 1, u 1*v 0, u 1*v 1]

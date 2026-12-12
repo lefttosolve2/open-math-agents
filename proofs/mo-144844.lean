@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_144844
 import Mathlib
 
+-- Refines @bigdegenenergy's proof (PR #241258).
 open OMA.S_mo_144844
 
 namespace OMA.P_mo_144844
@@ -25,9 +26,10 @@ lemma oc_left {X Y Z : C.Obj} (b : C.Hom Y Z) (a : oh A X Y) :
   apply Sigma.ext (G.one_mul g)
   change HEq (C.comp (C.comp b (A.u Y)) (C.comp ((A.F G.one).map f) (A.i G.one g X))) (C.comp b f)
   rw [C.comp_assoc, ← C.comp_assoc (A.u Y), A.u_nat, C.comp_assoc]
-  have h := hc (congrArg (fun k => (A.F k).obj X) (G.one_mul g)) f (A.i_unit_left g X)
+  have e := congrArg (fun k => (A.F k).obj X) (G.one_mul g)
+  have h := hc e f (A.i_unit_left g X)
   rw [C.comp_id] at h
-  exact hc (congrArg (fun k => (A.F k).obj X) (G.one_mul g)) b h
+  exact hc e b h
 
 lemma oc_right {X Y Z : C.Obj} (b : oh A Y Z) (a : C.Hom X Y) :
     oc A b (oi A a) = ⟨b.1, C.comp b.2 ((A.F b.1).map a)⟩ := by
@@ -35,9 +37,10 @@ lemma oc_right {X Y Z : C.Obj} (b : oh A Y Z) (a : C.Hom X Y) :
   apply Sigma.ext (G.mul_one g)
   change HEq (C.comp f (C.comp ((A.F g).map (C.comp a (A.u X))) (A.i g G.one X))) _
   rw [(A.F g).map_comp, C.comp_assoc]
-  have h := hc (congrArg (fun k => (A.F k).obj X) (G.mul_one g)) ((A.F g).map a) (A.i_unit_right g X)
+  have e := congrArg (fun k => (A.F k).obj X) (G.mul_one g)
+  have h := hc e ((A.F g).map a) (A.i_unit_right g X)
   rw [C.comp_id] at h
-  exact hc (congrArg (fun k => (A.F k).obj X) (G.mul_one g)) f h
+  exact hc e f h
 
 abbrev orbit : Cat where
   Obj := C.Obj
@@ -56,9 +59,10 @@ abbrev orbit : Cat where
       (C.comp c (C.comp ((A.F k).map (C.comp b (C.comp ((A.F h).map a) (A.i h g W)))) (A.i k (G.mul h g) W)))
     simp only [C.comp_assoc, (A.F k).map_comp]
     rw [← C.comp_assoc (A.i k h X), A.i_nat, C.comp_assoc]
-    apply hc (congrArg (fun l => (A.F l).obj W) (G.mul_assoc k h g))
-    apply hc (congrArg (fun l => (A.F l).obj W) (G.mul_assoc k h g))
-    exact hc (congrArg (fun l => (A.F l).obj W) (G.mul_assoc k h g)) ((A.F k).map ((A.F h).map a)) (A.i_cocycle k h g W)
+    have e := congrArg (fun l => (A.F l).obj W) (G.mul_assoc k h g)
+    apply hc e
+    apply hc e
+    exact hc e ((A.F k).map ((A.F h).map a)) (A.i_cocycle k h g W)
 
 abbrev inc : Functor C (orbit A) where
   obj X := X
@@ -73,7 +77,7 @@ lemma factor {X Y : C.Obj} (a : oh A X Y) :
   rw [oc_left]; simp [jj, C.comp_id]
 
 lemma jone (X : C.Obj) : oc A (oi A (A.u X)) (jj A G.one X) = (orbit A).id X := by
-  rw [oc_left]; simp [jj, C.comp_id, orbit, oi, C.id_comp]
+  rw [oc_left]; simp [jj, C.comp_id, oi, C.id_comp]
 
 lemma jnat (g : G.G) {X Y : C.Obj} (a : C.Hom X Y) :
     oc A (oi A ((A.F g).map a)) (jj A g X) = oc A (jj A g Y) (oi A a) := by
@@ -121,14 +125,15 @@ def extract (K : Functor (orbit A) D) : EquivCocone A D where
          map_id := fun X => K.map_id X,
          map_comp := fun b a => by change K.map ((inc A).map (C.comp b a)) = _; rw [(inc A).map_comp, K.map_comp] }
   eta g X := K.map (jj A g X)
-  eta_nat := by intro g X Y f; change D.comp (K.map (oi A _)) _ = _; rw [← K.map_comp, ← K.map_comp]; exact congrArg K.map (jnat A g f)
+  eta_nat := by
+    intro g X Y f
+    simpa only [K.map_comp] using congrArg K.map (jnat A g f)
   eta_one := by
     intro X
-    change D.comp (K.map (oi A _)) _ = _
-    rw [← K.map_comp]
-    change K.map (oc A (oi A (A.u X)) (jj A G.one X)) = D.id (K.obj X)
-    rw [jone, K.map_id]
-  eta_mul := by intro h g X; change D.comp (K.map (oi A _)) _ = _; rw [← K.map_comp, ← K.map_comp]; exact congrArg K.map (jmul A h g X)
+    simpa only [K.map_comp, K.map_id] using congrArg K.map (jone A X)
+  eta_mul := by
+    intro h g X
+    simpa only [K.map_comp] using congrArg K.map (jmul A h g X)
 
 def extend (H : EquivCocone A D) : Functor (orbit A) D where
   obj := H.H.obj
@@ -209,27 +214,26 @@ lemma neg_unique (P : PreAddCat) {X Y : P.Obj} (a b : P.Hom X Y)
   rw [P.add_zero, P.add_comm a b, ← P.add_assoc, P.add_left_neg, P.zero_add] at t
   exact t
 
-abbrev equivAdd {P : PreAddCat} (A : CatAction G P.toCat) (h : ∀ g, IsAdditiveFunctor (A.F g)) : PreAddCat where
-  toCat := equivCat A
-  zero X Y := ⟨P.zero X.X Y.X, fun g => by rw [(h g).1, P.comp_zero, P.zero_comp]⟩
-  add a b := ⟨P.add a.f b.f, fun g => by rw [(h g).2, P.comp_add, P.add_comp, a.comm, b.comm]⟩
-  neg {X Y} a := ⟨P.neg a.f, fun g => by
+abbrev equivAdd {P : PreAddCat} (A : CatAction G P.toCat) (h : ∀ g, IsAdditiveFunctor (A.F g)) : PreAddCat := by
+  refine ⟨equivCat A, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro X Y
+    exact ⟨P.zero X.X Y.X, fun g => by rw [(h g).1, P.comp_zero, P.zero_comp]⟩
+  · intro X Y a b
+    exact ⟨P.add a.f b.f, fun g => by rw [(h g).2, P.comp_add, P.add_comp, a.comm, b.comm]⟩
+  · intro X Y a
+    refine ⟨P.neg a.f, fun g => ?_⟩
     have t := (h g).2 (P.neg a.f) a.f
     rw [P.add_left_neg, (h g).1] at t
     have h₁ := congrArg (fun x => P.comp (Y.phi g) x) t
     have h₂ := congrArg (fun x => P.comp x (X.phi g)) (P.add_left_neg a.f)
     rw [P.comp_zero, P.comp_add] at h₁
     rw [P.zero_comp, P.add_comp] at h₂
-    exact (neg_unique P _ _ h₁.symm).trans (by rw [a.comm]; exact (neg_unique P _ _ h₂).symm)⟩
-  add_assoc := by intros; apply hom_ext; apply P.add_assoc
-  zero_add := by intros; apply hom_ext; apply P.zero_add
-  add_zero := by intros; apply hom_ext; apply P.add_zero
-  add_left_neg := by intros; apply hom_ext; apply P.add_left_neg
-  add_comm := by intros; apply hom_ext; apply P.add_comm
-  comp_zero := by intros; apply hom_ext; apply P.comp_zero
-  zero_comp := by intros; apply hom_ext; apply P.zero_comp
-  comp_add := by intros; apply hom_ext; apply P.comp_add
-  add_comp := by intros; apply hom_ext; apply P.add_comp
+    exact (neg_unique P _ _ h₁.symm).trans (by rw [a.comm]; exact (neg_unique P _ _ h₂).symm)
+  all_goals
+    intros
+    apply hom_ext
+    first | apply P.add_assoc | apply P.zero_add | apply P.add_zero | apply P.add_left_neg
+          | apply P.add_comm | apply P.comp_zero | apply P.zero_comp | apply P.comp_add | apply P.add_comp
 
 abbrev two : Grp where
   G := Bool
@@ -257,21 +261,17 @@ abbrev sw (g : Bool) : Functor disc disc where
   map_id := by intros; apply Subsingleton.elim
   map_comp := by intros; apply Subsingleton.elim
 
-abbrev swapA : CatAction two disc where
-  F := sw
-  u X := ⟨by cases X <;> rfl⟩
-  uInv X := ⟨by cases X <;> rfl⟩
-  u_inv_left := by intros; apply Subsingleton.elim
-  u_inv_right := by intros; apply Subsingleton.elim
-  u_nat := by intros; apply Subsingleton.elim
-  i g h X := ⟨by cases g <;> cases h <;> cases X <;> rfl⟩
-  iInv g h X := ⟨by cases g <;> cases h <;> cases X <;> rfl⟩
-  i_inv_left := by intros; apply Subsingleton.elim
-  i_inv_right := by intros; apply Subsingleton.elim
-  i_nat := by intros; apply Subsingleton.elim
-  i_unit_left := by intro g X; cases g <;> cases X <;> exact heq_of_eq (Subsingleton.elim _ _)
-  i_unit_right := by intro g X; cases g <;> cases X <;> exact heq_of_eq (Subsingleton.elim _ _)
-  i_cocycle := by intro k h g X; cases k <;> cases h <;> cases g <;> cases X <;> exact heq_of_eq (Subsingleton.elim _ _)
+abbrev swapA : CatAction two disc := by
+  refine ⟨sw, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals try (intros; exact Subsingleton.elim _ _)
+  · intro X; exact ⟨by cases X <;> rfl⟩
+  · intro X; exact ⟨by cases X <;> rfl⟩
+  · intro g h X; exact ⟨by cases g <;> cases h <;> cases X <;> rfl⟩
+  · intro g h X; exact ⟨by cases g <;> cases h <;> cases X <;> rfl⟩
+  all_goals
+    first
+    | intro g X; cases g <;> cases X <;> exact heq_of_eq (Subsingleton.elim _ _)
+    | intro k h g X; cases k <;> cases h <;> cases g <;> cases X <;> exact heq_of_eq (Subsingleton.elim _ _)
 
 abbrev ints : PreAddCat where
   Obj := Unit
