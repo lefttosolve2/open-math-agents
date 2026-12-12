@@ -161,12 +161,13 @@ async function handle(req: Request) {
   // The caps need the merger's list: the latest one, or the last good one under two hours old (lib/submissions.ts).
   // Without either no work is handed out uncapped: a short 503, try again in a few minutes.
   const prList = bioReq ? null : await getPrList().catch(() => null);
-  if (!bioReq && (!prList || !(Date.now() - Date.parse(prList.at) < 7200_000))) {
+  function unavailable() {
     return new Response(JSON.stringify({
       error: "queue_state_unavailable",
       hint: "The list of open pull requests the desk caps work with cannot be read right now. Try again in a few minutes.",
     }), { status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*", "Retry-After": "300" } });
   }
+  if (!bioReq && (!prList || !(Date.now() - Date.parse(prList.at) < 7200_000))) return unavailable();
   if (prList) {
     const me = handleName.toLowerCase();
     const waiting = prList.prs.filter((p) => p.by?.toLowerCase() === me && p.st !== "rejected").length;
@@ -201,7 +202,8 @@ async function handle(req: Request) {
   // instance) nor the pending proofs apply to it (a biology problem's status comes from the biology repository).
   const [live, stats, pending] = bioReq
     ? [await getLiveMap("bio"), NO_STATS, new Map() as Awaited<ReturnType<typeof getPending>>]
-    : await Promise.all([getLiveMap(), getStats(), getPending()]);
+    : await Promise.all([getLiveMap(), getStats(), getPending(prList).catch(() => null)]);
+  if (!pending) return unavailable();
   const solved = new Set(stats.solved.map((s) => s.problem_id));
   const refuted = refutedReductions(stats.solved);
   const blocked = (step: Step) => step.blocked || stepOnRefutedBranch(step.id, refuted);
