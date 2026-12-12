@@ -408,22 +408,6 @@ theorem Completion.clean_balance {a c C : ℕ} {S : Finset ℕ} {Q : ℕ}
   rw [h.root_prod hQodd hQgt hQdvd hclean] at hw
   exact ⟨W,hw⟩
 
-theorem Completion.leaf_mersenne {a c C : ℕ} {S : Finset ℕ} {Q q : ℕ}
-    (h : Completion a c C S) (hclean : Clean S c Q) (hq : q ∈ block S Q)
-    (hleaf : ∀ r ∈ block S Q, ¬ r ∣ q+1) :
-    ∃ k : ℕ, q+1 = 2^k := by
-  let k := (q+1).factorization 2
-  refine ⟨k, Nat.eq_of_factorization_eq (Nat.succ_ne_zero q) (pow_ne_zero _ (by decide)) ?_⟩
-  intro r
-  by_cases hr2 : r = 2
-  · subst r
-    exact (Nat.factorization_pow_self Nat.prime_two).symm
-  rw [pow_two_val_zero hr2]
-  by_cases hr : r.Prime
-  · apply Nat.factorization_eq_zero_of_not_dvd
-    intro hd
-    exact hleaf r (h.clean_shift_closed hclean hq hr hr2 hd) hd
-  · exact Nat.factorization_eq_zero_of_not_prime _ hr
 
 
 section Families
@@ -644,13 +628,6 @@ theorem Completion.abundance_lt_two {a c C : ℕ} {S T : Finset ℕ}
   exact (Finset.prod_le_prod_of_subset_of_one_le hT (fun q hq => by linarith [hfac q (hT hq)])
     (fun q hq _ => hfac q hq)).trans_lt hbig
 
-theorem Completion.blocks_abundance_lt_two {ι : Type*} [DecidableEq ι]
-    {a c C : ℕ} {S : Finset ℕ} (h : Completion a c C S) (I : Finset ι) (Q : ι → ℕ)
-    (hdiv : (∏ i ∈ I,Q i) ∣ 2^a+1) :
-    (∏ i ∈ I, abundance (block S (Q i))) < 2 := by
-  unfold abundance
-  rw [← Finset.prod_biUnion (h.blocks_pairwise I Q hdiv)]
-  exact h.abundance_lt_two (block_union_subset S I Q)
 
 end E1052CoreForest
 
@@ -760,78 +737,7 @@ theorem layer_product_dvd {m : ℕ} (hm : Odd m) (s p e : ℕ) (hp : Odd p)
   rw [one_pow, ← pow_mul, mul_assoc] at h
   exact hbase.trans h
 
-theorem first_layer_coprime (s : ℕ) {p q : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpo : Odd p) (hqo : Odd q) (hne : p ≠ q) :
-    Nat.Coprime (layer s p 0) (layer s q 0) := by
-  apply Nat.coprime_of_dvd'
-  intro r hr hrd hrd'
-  let _ : Fact r.Prime := ⟨hr⟩
-  let z : ZMod r := (2 : ZMod r) ^ (2 ^ s)
-  have pow_one {v : ℕ} (hvo : Odd v) (hv : r ∣ layer s v 0) : (-z) ^ v = 1 := by
-    have hb : r ∣ 2 ^ (v * (2 ^ s)) + 1 := by
-      have h := layer_eq s v 0 hvo
-      simp only [pow_zero, mul_one] at h
-      rw [h]
-      exact dvd_mul_of_dvd_right hv _
-    have hzero := (ZMod.natCast_eq_zero_iff _ r).mpr hb
-    push_cast at hzero
-    rw [hvo.neg_pow]
-    dsimp [z]
-    rw [← pow_mul, mul_comm (2 ^ s) v]
-    linear_combination -hzero
-  have horder : orderOf (-z) = 1 :=
-    Nat.eq_one_of_dvd_coprimes ((Nat.coprime_primes hp hq).mpr hne)
-      (orderOf_dvd_of_pow_eq_one (pow_one hpo hrd))
-      (orderOf_dvd_of_pow_eq_one (pow_one hqo hrd'))
-  have hz : z + 1 = 0 := by
-    have h := orderOf_eq_one_iff.mp horder
-    linear_combination -h
-  have hd : r ∣ 2 ^ (2 ^ s) + 1 := by
-    apply (ZMod.natCast_eq_zero_iff _ r).mp
-    push_cast
-    exact hz
-  have hdiv {v : ℕ} (hvo : Odd v) (hv : r ∣ layer s v 0) : r ∣ v := by
-    have hcon := layer_congr s v 0 hvo
-    simp only [pow_zero, mul_one] at hcon
-    have hh : layer s v 0 % r = v % r := Nat.ModEq.of_dvd hd hcon
-    exact Nat.dvd_of_mod_eq_zero (hh.symm.trans (Nat.mod_eq_zero_of_dvd hv))
-  have hrp := (Nat.prime_dvd_prime_iff_eq hr hp).mp (hdiv hpo hrd)
-  have hrq := (Nat.prime_dvd_prime_iff_eq hr hq).mp (hdiv hqo hrd')
-  exact False.elim (hne (hrp.symm.trans hrq))
 
-theorem prod_dvd_of_pairwise {I : Finset ℕ} {Q : ℕ → ℕ} {F : ℕ}
-    (hpair : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → Nat.Coprime (Q i) (Q j))
-    (hd : ∀ i ∈ I, Q i ∣ F) : (∏ i ∈ I, Q i) ∣ F := by
-  classical
-  induction I using Finset.induction_on with
-  | empty => simp
-  | @insert i I hi ih =>
-    rw [Finset.prod_insert hi]
-    have hcp : Nat.Coprime (Q i) (∏ j ∈ I, Q j) := by
-      apply Nat.coprime_prod_right_iff.mpr
-      intro j hj
-      exact hpair i (Finset.mem_insert_self ..) j (Finset.mem_insert_of_mem hj)
-        (ne_of_mem_of_not_mem hj hi).symm
-    apply hcp.mul_dvd_of_dvd_of_dvd (hd i (Finset.mem_insert_self ..))
-    apply ih
-    · intro j hj k hk hne
-      exact hpair j (Finset.mem_insert_of_mem hj) k (Finset.mem_insert_of_mem hk) hne
-    · intro j hj
-      exact hd j (Finset.mem_insert_of_mem hj)
-
-theorem first_layer_product_dvd {m : ℕ} (hm : Odd m) (s : ℕ) :
-    (∏ p ∈ m.primeFactors, layer s p 0) ∣ 2 ^ (2 ^ s * m) + 1 := by
-  apply prod_dvd_of_pairwise
-  · intro p hp q hq hne
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    have hqp := Nat.prime_of_mem_primeFactors hq
-    have hpo : Odd p := hm.of_dvd_nat (Nat.dvd_of_mem_primeFactors hp)
-    have hqo : Odd q := hm.of_dvd_nat (Nat.dvd_of_mem_primeFactors hq)
-    exact first_layer_coprime s hpp hqp hpo hqo hne
-  · intro p hp
-    have hpo : Odd p := hm.of_dvd_nat (Nat.dvd_of_mem_primeFactors hp)
-    simpa using layer_product_dvd hm s p 1 hpo
-      (by simpa using Nat.dvd_of_mem_primeFactors hp)
 
 end E1052FixedLayers
 
@@ -1397,31 +1303,6 @@ namespace E1052FixedCore
 
 open scoped BigOperators
 
-/-- For the shallow first-layer exponents, the normalized abundance has a
-uniform gap above one. -/
-theorem small_abundance_gap (x : ℚ) (p : ℕ) (hxlo : 1/16 ≤ x) (hxhi : x ≤ 1/2)
-    (hp : 3 ≤ p) : 1+1/24 ≤ (1+x)/(1+x^p) := by
-  have hx0 : 0 ≤ x := by linarith
-  have hx1 : x ≤ 1 := by linarith
-  have hp3 : x^p ≤ x^3 := pow_le_pow_of_le_one hx0 hx1 hp
-  have hxx : x^2 ≤ (1/2:ℚ)^2 := pow_le_pow_left₀ hx0 hxhi 2
-  have hx3 : x^3 ≤ x/4 := by
-    nlinarith only [mul_le_mul_of_nonneg_right hxx hx0]
-  have hxp : x^p ≤ x/4 := hp3.trans hx3
-  have hpos : 0 < 1+x^p := by linarith only [pow_nonneg hx0 p]
-  apply (le_div_iff₀ hpos).mpr
-  linarith only [hxp, hxlo]
-
-/-- A product below two cannot contain 24 factors with this uniform gap. -/
-theorem small_abundance_card {ι : Type*} (I : Finset ι) (A : ι → ℚ)
-    (hA : ∀ i ∈ I, (1+1/24:ℚ) ≤ A i) (hprod : (∏ i ∈ I, A i) < 2) :
-    I.card < 24 := by
-  have hp : (1+1/24:ℚ)^I.card ≤ ∏ i ∈ I, A i := by
-    rw [← Finset.prod_const]
-    exact Finset.prod_le_prod (fun _ _ => by norm_num) hA
-  have hb := one_add_mul_le_pow (show (-2:ℚ) ≤ 1/24 by norm_num) I.card
-  have hc : (I.card:ℚ) < 24 := by linarith only [hp, hb, hprod]
-  exact_mod_cast hc
 
 end E1052FixedCore
 
@@ -1459,17 +1340,6 @@ theorem layer_exponent_bound (B e : ℕ) (charged : Finset ℕ)
   have hI : I.card = B+1 := Finset.card_range _
   omega
 
-/-- Multiply the exponent bounds over the distinct prime factors. -/
-theorem odd_divisor_bound {m B : ℕ} (hm : m ≠ 0)
-    (h_count : m.primeFactors.card ≤ B+24)
-    (h_exp : ∀ p ∈ m.primeFactors, m.factorization p ≤ 4*B+7) :
-    m.divisors.card ≤ (4*B+8)^(B+24) := by
-  rw [Nat.card_divisors hm]
-  calc
-    (∏ p ∈ m.primeFactors, (m.factorization p + 1)) ≤ ∏ _p ∈ m.primeFactors, (4*B+8) :=
-      Finset.prod_le_prod' (fun p hp => Nat.succ_le_succ (h_exp p hp))
-    _ = (4*B+8)^m.primeFactors.card := Finset.prod_const _
-    _ ≤ (4*B+8)^(B+24) := Nat.pow_le_pow_right (by omega) h_count
 
 end OMA.E1052OddDivisor
 
