@@ -1,6 +1,10 @@
 import FormalConjectures.ErdosProblems.«1088»
 
-/-! Proof of Erdos1088.f_isLeast via 4-uniform Ramsey and orthogonal vectors. -/
+/-!
+Proof of Erdos1088.f_isLeast via 4-uniform Ramsey and orthogonal vectors.
+The original proof is credited to @steveDOTdigital.
+This version uses Mathlib's direct order embedding and orients each unordered pair once.
+-/
 
 open Finset
 open scoped RealInnerProductSpace EuclideanGeometry
@@ -86,21 +90,15 @@ private lemma no_pattern {d : ℕ} {z : Fin (8 * d + 16) → ℝ^d} (hz : Functi
       apply congrArg (fun x : ℝ => x ^ 2)
       simpa [pos, hab.not_gt, hab.ne', dist_eq_norm] using hdist _ (mono i j)
     have mixed : D 0 0 + D 1 1 = D 0 1 + D 1 0 := by
-      by_cases hb : b = c ∨ b = g
-      · have hc : c ≠ a := by omega
-        have hg : g ≠ a := by omega
-        simp only [D, pos, if_neg hc, if_neg hg]
-        apply add_comm
-      · push Not at hb
-        simp only [D, pos, if_neg (Ne.symm hb.1), if_neg (Ne.symm hb.2)]
+      rcases (show c ≠ a ∧ g ≠ a ∨ c ≠ b ∧ g ≠ b by omega) with ⟨hc, hg⟩ | ⟨hc, hg⟩ <;>
+        simp only [D, pos, if_neg hc, if_neg hg] <;> exact add_comm _ _
     simp only [← edge, norm_sub_sq_real] at mixed
     simp only [w, inner_sub_left, inner_sub_right]
     linarith
 
 theorem OMA.solution : type_of% @Erdos1088.f_isLeast := by
   intro d n
-  suffices hne : (Erdos1088.cardSet d n).Nonempty from
-    ⟨Nat.sInf_mem hne, fun _ => Nat.sInf_le⟩
+  apply isLeast_csInf
   classical
   let : LinearOrder (ℝ^d) := linearOrderOfSTO WellOrderingRel
   obtain ⟨N, hN⟩ := ramsey (α := ℝ^d) (C := Fin 4 × Fin 4 × Fin 4 × Fin 4 → Bool) 4 (max n (8 * d + 16))
@@ -109,31 +107,33 @@ theorem OMA.solution : type_of% @Erdos1088.f_isLeast := by
     (fun v q => decide (dist (v q.1) (v q.2.1) = dist (v q.2.2.1) (v q.2.2.2)))
   obtain ⟨u, hut, huc⟩ := exists_subset_card_eq (show n ≤ t.card by omega)
   refine ⟨u, hut.trans hts, huc, ?_⟩
-  rw [Erdos1088.PairwiseDistancesDistinct, distinctDistances, ← Sym2.card_image_offDiag,
-    show distanceSet u = (u.offDiag.image (Function.uncurry Sym2.mk)).image (Sym2.lift ⟨dist, dist_comm⟩)
-      by rw [distanceSet, image_image]; rfl,
-    card_image_of_injOn]
-  intro p₁ hp₁ p₂ hp₂ hdeq
-  simp only [mem_coe, mem_image, mem_offDiag, Prod.exists, Function.uncurry] at hp₁ hp₂
-  rcases hp₁ with ⟨a, b, ⟨ha, hb, hab⟩, rfl⟩
-  rcases hp₂ with ⟨c, g, ⟨hc, hg, hcg⟩, rfl⟩
+  let pairs := u.offDiag.image Sym2.mk.uncurry
+  suffices #(pairs.image (Sym2.lift ⟨dist, dist_comm⟩)) = #pairs by
+    simpa only [pairs, image_image, Sym2.card_image_offDiag] using! this
+  apply card_image_of_injOn
+  have orient {p} (hp : p ∈ pairs) :
+      ∃ a b, a ∈ u ∧ b ∈ u ∧ a < b ∧ Sym2.mk a b = p := by
+    simp only [pairs, mem_image, mem_offDiag, Prod.exists, Function.uncurry] at hp
+    obtain ⟨a, b, ⟨ha, hb, hab⟩, rfl⟩ := hp
+    rcases lt_or_gt_of_ne hab with h | h
+    · exact ⟨a, b, ha, hb, h, rfl⟩
+    · exact ⟨b, a, hb, ha, h, Sym2.eq_swap⟩
+  intro _ hp₁ _ hp₂ hdeq
+  obtain ⟨a, b, ha, hb, h1, rfl⟩ := orient hp₁
+  obtain ⟨c, g, hc, hg, h2, rfl⟩ := orient hp₂
   dsimp only [Sym2.lift_mk] at hdeq
-  wlog h1 : a < b generalizing a b
-  · exact Sym2.eq_swap.trans (this b a hb ha hab.symm (by rwa [dist_comm]) (lt_of_le_of_ne (not_lt.mp h1) hab.symm))
-  wlog h2 : c < g generalizing c g
-  · exact (this g c hg hc hcg.symm (by rwa [dist_comm g]) (lt_of_le_of_ne (not_lt.mp h2) hcg.symm)).trans Sym2.eq_swap
   by_contra hne
   let v := univ.image ![a, b, c, g]
   have hvt : v ⊆ t := image_subset_iff.mpr fun i _ => by fin_cases i <;> exact hut ‹_›
   obtain ⟨e, hve, het, he⟩ := exists_subsuperset_card_eq (n := 4) hvt (card_image_le.trans (by simp)) (by omega)
   let φ := e.orderIsoOfFin he
   have hm (k : Fin 4) : ![a, b, c, g] k ∈ e := hve (mem_image_of_mem _ (mem_univ k))
-  obtain ⟨t', ht', ht'c⟩ := exists_subset_card_eq (show 8 * d + 16 ≤ t.card by omega)
-  let ψ := t'.orderEmbOfFin ht'c
+  have hd : 8 * d + 16 ≤ t.card := by omega
+  let ψ := t.orderEmbOfCardLe hd
   exact no_pattern ψ.injective (φ.symm.lt_iff_lt.mpr h1) (φ.symm.lt_iff_lt.mpr h2)
     (fun hbg hac => hne (by simp [Subtype.ext_iff] at hbg hac; rw [hac, hbg])) fun ρ hρ =>
     of_decide_eq_true ((congrFun ((hcol (ψ ∘ ρ) (ψ.strictMono.comp hρ)
-      (fun _ => ht' (t'.orderEmbOfFin_mem ht'c _))).trans
+      (fun i => t.orderEmbOfCardLe_mem hd (ρ i))).trans
       (hcol (fun i => (φ i : ℝ^d)) (fun _ _ h => φ.strictMono h) (fun i => het (φ i).2)).symm)
       (φ.symm ⟨a, hm 0⟩, φ.symm ⟨b, hm 1⟩, φ.symm ⟨c, hm 2⟩, φ.symm ⟨g, hm 3⟩)).trans
       (decide_eq_true (by simpa using hdeq)))
