@@ -14,9 +14,7 @@ theorem OMA.normSq_ne {a b : ℝ × ℝ} (h : a ≠ b) : normSq (b - a) ≠ 0 :=
   unfold normSq at h0
   simp only [Prod.fst_sub, Prod.snd_sub] at h0
   apply h
-  have h1 : (b.1 - a.1) = 0 := by nlinarith [sq_nonneg (b.1 - a.1), sq_nonneg (b.2 - a.2)]
-  have h2 : (b.2 - a.2) = 0 := by nlinarith [sq_nonneg (b.1 - a.1), sq_nonneg (b.2 - a.2)]
-  exact Prod.ext (by linarith) (by linarith)
+  apply Prod.ext <;> nlinarith [sq_nonneg (b.1 - a.1), sq_nonneg (b.2 - a.2)]
 
 theorem OMA.main_aux :
     ∀ (V : Type) [Fintype V] [DecidableEq V]
