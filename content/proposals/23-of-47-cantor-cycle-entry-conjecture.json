@@ -1,0 +1,18 @@
+{
+  "id": "23-of-47-cantor-cycle-entry-conjecture",
+  "title": "23-of-47 Cantor Cycle-Entry Conjecture",
+  "statement": "For each positive integer $n=23q+r$ with $0\\le r<23$, set $T(n)=a_rq+b_r$ using $a=(1, 26, 18, 14, 15, 21, 15, 2, 14, 4, 12, 18, 12, 18, 7, 10, 10, 4, 18, 14, 8, 2, 2)$, $b=(0, 24, 16, 14, 39, 10, 10, 17, 25, 17, 24, 24, 42, 37, 17, 8, 3, 19, 26, 23, 9, 8, 12)$, and zero-based indices. Does every positive starting value have a finite iterate in the cycle $1\\to 24\\to 50\\to 69\\to 3\\to 14\\to 17\\to 19\\to 23\\to 1$?",
+  "why_open": "The designated cycle has least period 9. Exact Codespaces enumeration rules out positive cycles of least period at most 5, and all 1,000,000 tested starts entered the designated cycle. Longer cycles and unbounded trajectories remain open.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/23-of-47-cantor-cycle-entry"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
