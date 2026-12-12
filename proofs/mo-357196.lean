@@ -114,8 +114,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_357196.main := by
     rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, endCoord, Nat.cast_zero, map_zero]
   have ha0 : endpoint A 0 ≫ a = 𝟙 A := by
     apply AffineSpace.hom_ext
-    · change (endpoint A 0 ≫ a) ≫ p = (𝟙 A) ≫ p
-      rw [Category.assoc, hap, ← Category.assoc, hq0]
+    · grind
     · intro i
       change (endpoint A 0 ≫ a).appTop (AffineSpace.coord X i) = _
       rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, ac, map_mul, map_sub, map_one]
@@ -123,24 +122,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_357196.main := by
       rw [sub_zero, mul_one, ← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, hq0]
   have ha1 : endpoint A 1 ≫ a = c := by
     apply AffineSpace.hom_ext
-    · change (endpoint A 1 ≫ a) ≫ p = c ≫ p
-      rw [Category.assoc, hap, ← Category.assoc, hq1, hcp, Category.id_comp]
+    · grind
     · intro i
       rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, ac, map_mul, map_sub, map_one, cc]
       rw [show (endpoint A 1).appTop (AffineSpace.coord A i) = 1 by rw [endCoord, Nat.cast_one]]
-      simp only [sub_self, mul_zero, map_zero]
+      simp
   have hb0 : endpoint A 0 ≫ b = c := by
     apply AffineSpace.hom_ext
-    · change (endpoint A 0 ≫ b) ≫ p = c ≫ p
-      rw [Category.assoc, hbp, ← Category.assoc, hq0, hcp, Category.id_comp]
+    · grind
     · intro i
       rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, bc, map_mul, cc]
       rw [show (endpoint A 0).appTop (AffineSpace.coord A i) = 0 by rw [endCoord, Nat.cast_zero]]
-      simp only [mul_zero, map_zero]
+      simp
   have hb1 : endpoint A 1 ≫ b = 𝟙 A := by
     apply AffineSpace.hom_ext
-    · change (endpoint A 1 ≫ b) ≫ p = (𝟙 A) ≫ p
-      rw [Category.assoc, hbp, ← Category.assoc, hq1]
+    · grind
     · intro i
       rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, bc, map_mul]
       rw [show (endpoint A 1).appTop (AffineSpace.coord A i) = 1 by rw [endCoord, Nat.cast_one], mul_one,

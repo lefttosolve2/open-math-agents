@@ -42,17 +42,15 @@ private theorem low_area_impossible : ¬ attainable 3 82 := by
       fun i => (cells_card (tiles i)).symm]
     rw [← Finset.card_biUnion hdis, hcover]
     decide
-  have ha : ∑ s ∈ used, surface s = 82 := by
-    rw [Finset.sum_image (fun i _ j _ h => hinj h)]
-    exact hsurface.symm
+  have ha : ∑ s ∈ used, surface s = 82 := by aesop
   have checked : ∀ S : shapes.powersetCard 5,
       (∑ s ∈ (S : Finset Triple), volume s) = 27 →
       (∑ s ∈ (S : Finset Triple), surface s) ≠ 82 := by decide
-  exact checked ⟨used, hused⟩ hvol ha
+  simp_all
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a393104.main) := by
   intro h
-  have he : a 3 = 82 := by simpa [spiral] using h 3 (by decide)
+  have he : a 3 = 82 := by tauto
   have hn : {v | attainable 3 v}.Nonempty := by
     by_contra hne
     have hempty : {v | attainable 3 v} = ∅ := Set.not_nonempty_iff_eq_empty.mp hne

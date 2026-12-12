@@ -13,5 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_361098.main := by
     σ.naturality (T₁.η.app Y)
   rw [e1, e2, Functor.map_comp, Functor.map_comp]
   simp only [Category.assoc]
-  rw [reassoc_of% n1, ← reassoc_of% hf, reassoc_of% n2]
-
+  grind

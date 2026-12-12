@@ -22,17 +22,8 @@ private theorem valid_sum {V W : Type} [Fintype V] [Fintype W]
   classical
   unfold valid
   constructor
-  · intro h
-    refine ⟨⟨fun v => h.1 _, ?_⟩, ⟨fun w => h.1 _, ?_⟩⟩ <;>
-      intro x hx <;> simpa [Fintype.sum_sum_type] using h.2 _ hx
-  · rintro ⟨hG, hH⟩
-    refine ⟨?_, ?_⟩
-    · rintro (v | w)
-      · exact hG.1 v
-      · exact hH.1 w
-    · rintro (v | w) h
-      · simpa [Fintype.sum_sum_type] using hG.2 v h
-      · simpa [Fintype.sum_sum_type] using hH.2 w h
+  · simp_all
+  · simp_all
 
 private theorem minimum_sum {V W : Type} [Fintype V] [Fintype W]
     (G : SimpleGraph V) (H : SimpleGraph W) (k : ℕ) :

@@ -19,7 +19,7 @@ inductive Gen : Set (List Bool) → Prop
 
 theorem Gen.inter {S T : Set (List Bool)} (hS : Gen S) (hT : Gen T) : Gen (S ∩ T) := by
   have h := (hS.compl.sup hT.compl).compl
-  rwa [Set.compl_union, compl_compl, compl_compl] at h
+  simp_all
 
 theorem Gen.diff {S T : Set (List Bool)} (hS : Gen S) (hT : Gen T) : Gen (S \ T) := by
   rw [Set.sdiff_eq]
@@ -27,7 +27,7 @@ theorem Gen.diff {S T : Set (List Bool)} (hS : Gen S) (hT : Gen T) : Gen (S \ T)
 
 theorem Gen.empty : Gen (∅ : Set (List Bool)) := by
   have h := Gen.e.inter Gen.e.compl
-  rwa [Set.inter_compl_self] at h
+  simp_all
 
 /-- parity class of a node -/
 def P (s : List Bool) : Set (List Bool) := {t | t.length % 2 = s.length % 2}
@@ -55,18 +55,7 @@ theorem children (s : List Bool) :
     rcases w with _ | ⟨b, _ | ⟨b', w'⟩⟩
     · simp at hpar
     · exact ⟨b, rfl⟩
-    · exfalso
-      apply hno
-      refine ⟨(b :: b' :: w' ++ s).drop w'.length, ⟨⟨?_, ?_⟩, ?_⟩, List.drop_suffix _ _⟩
-      · apply List.suffix_of_suffix_length_le (List.suffix_append _ _) (List.drop_suffix _ _)
-        simp
-        omega
-      · intro h
-        have := congrArg List.length h
-        simp at this
-        omega
-      · simp
-        omega
+    · grind
   · rintro ⟨b, rfl⟩
     refine ⟨⟨List.suffix_cons b s, ?_⟩, ?_⟩
     · simp
@@ -84,12 +73,7 @@ theorem Gen.singleton : ∀ s : List Bool, Gen {s}
       ext t
       simp only [Set.mem_singleton_iff, Set.mem_sdiff, E, upc, Set.mem_ofPred_eq, Set.mem_compl_iff]
       constructor
-      · rintro rfl
-        refine ⟨rfl, ?_⟩
-        rintro ⟨s, hs, hst⟩
-        have := hst.length_le
-        simp at this
-        simp [this] at hs
+      · grind
       · rintro ⟨h1, h2⟩
         by_contra hne
         apply h2
@@ -109,23 +93,16 @@ theorem Gen.singleton : ∀ s : List Bool, Gen {s}
         ext t
         simp only [Set.mem_singleton_iff, Set.mem_inter_iff, Set.mem_ofPred_eq, A]
         constructor
-        · rintro rfl
-          exact ⟨⟨false, rfl⟩, ⟨s, rfl⟩⟩
-        · rintro ⟨⟨b, rfl⟩, ⟨u, hu⟩⟩
-          simp at hu
-          rw [hu.1]
+        · grind
+        · grind
       rw [h]
       exact hch.inter Gen.a
     · have h : ({true :: s} : Set (List Bool)) = {t | ∃ b, t = b :: s} \ A := by
         ext t
         simp only [Set.mem_singleton_iff, Set.mem_sdiff, Set.mem_ofPred_eq, A]
         constructor
-        · rintro rfl
-          exact ⟨⟨true, rfl⟩, by simp⟩
-        · rintro ⟨⟨b, rfl⟩, hu⟩
-          cases b
-          · exact absurd ⟨s, rfl⟩ hu
-          · rfl
+        · grind
+        · aesop
       rw [h]
       exact hch.diff Gen.a
 
@@ -196,8 +173,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_359476.main := by
     constructor
     · rintro ⟨s, hs, _⟩
       exact hs
-    · intro h
-      exact absurd h (Set.notMem_empty t)
+    · simp
   · intro x t ht
     exact ⟨t, ht, List.suffix_refl t⟩
   · intro x
@@ -233,7 +209,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_359476.main := by
       intro Z Z' h
       apply key
       intro n
-      exact ⟨n, le_of_eq (congrFun h n).symm⟩
+      aesop
     have h1 : (Set.univ : Set (Set ℕ)).Countable :=
       Set.MapsTo.countable_of_injOn (f := F) (fun Z _ => Set.mem_range_self Z)
         hinj.injOn hcount
