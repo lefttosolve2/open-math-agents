@@ -1,0 +1,18 @@
+{
+  "id": "mse4913931-directional-order",
+  "title": "Bounded radial vanishing orders do not imply the proposed joint lower bound",
+  "statement": "Let \\(f\\) be nonnegative and real analytic on a neighborhood of the origin in \\(\\mathbb R^2\\), with its only zero there at the origin. For each \\(\\theta\\), consider the first nonzero derivative at \\(r=0\\) of \\(f(r\\cos\\theta,r\\sin\\theta)\\). The source conjectures that if these orders are at most \\(M\\), then\n\\[\n\\lim_{(x,y)\\to(0,0)}\\frac{f(x,y)}{(x^2+y^2)^{(M+1)/2}}=+\\infty.\n\\]\nDisprove this for \\(M=4\\) by giving a nonnegative polynomial with a unique zero at the origin and the specified radial derivative bound.",
+  "why_open": "The source asks for a proof or counterexample to the exact joint limit and has no posted answer. A curved cancellation locus gives a counterexample with isolated zero and uniformly bounded radial orders.",
+  "references": [
+    "https://math.stackexchange.com/questions/4913931"
+  ],
+  "fields": [
+    "Analysis",
+    "Real Functions"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Doofenshmert"
+  ],
+  "year": 2024
+}
