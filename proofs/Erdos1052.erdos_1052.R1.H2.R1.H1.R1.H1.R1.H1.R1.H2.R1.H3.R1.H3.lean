@@ -4583,6 +4583,27 @@ theorem mem_foldr_insFst (y : ℕ × ℕ) :
 
 end SharpLeafSound
 
+namespace FePrimeScreen
+
+/-- The small prime product is supplemented with divisors of composite candidates.
+A proper gcd witnesses compositeness. Candidates dividing the product use all
+four Fermat tests, including the small primes that divide it. -/
+def wheel : Nat := 0x818cf334378d50a03f2333cd64bace386152df07f541fd10ddb79db6b2f7c6c022c2f104b83f5e7ef0c9e7378d946864a90147f9737ca6085ba987fe
+
+def test (r : Nat) (quick full : Bool) : Bool :=
+  let d := Nat.gcd r wheel
+  cond (Nat.beq d 1) quick (cond (Nat.beq d r) full false)
+
+theorem prime {r : Nat} (hr : r.Prime) : test r true true = true := by
+  obtain h | h := hr.eq_one_or_self_of_dvd (Nat.gcd r wheel) (Nat.gcd_dvd_left r wheel)
+  · simp [test, h]
+  · unfold test
+    dsimp only
+    rw [h]
+    cases Nat.beq r 1 <;> simp
+
+end FePrimeScreen
+
 namespace FeCheck
 
 open TernaryCheck (Cand fermat jump)
@@ -4591,7 +4612,7 @@ def excl : List Nat := [23, 137, 547]
 
 def keep (r : Nat) : Bool :=
   Nat.blt 3 r && (Nat.blt 547 r || !excl.contains r) &&
-    fermat 2 r && fermat 3 r && fermat 5 r && fermat 7 r
+    FePrimeScreen.test r (fermat 2 r) (fermat 2 r && fermat 3 r && fermat 5 r && fermat 7 r)
 
 def emitW (D N : Nat) (g : List Nat) (e : Nat) : Nat → Nat → List Cand → List Cand
   | 0, _, acc => acc
@@ -4666,10 +4687,9 @@ theorem keep_of_prime {r : ℕ} (hr : r.Prime) (h3 : 3 < r)
     · rw [blt_iff.mpr hb]; rfl
     · obtain ⟨a1, a2, a3⟩ := hx
       simp [excl, a1, a2, a3]
-  unfold keep
-  rw [blt_iff.mpr h3, hex, fermat_ok Nat.prime_two hr, fermat_ok Nat.prime_three hr,
-    fermat_ok Nat.prime_five hr, fermat_ok (by norm_num : Nat.Prime 7) hr]
-  rfl
+  simp only [keep, blt_iff.mpr h3, hex, fermat_ok Nat.prime_two hr,
+    fermat_ok Nat.prime_three hr, fermat_ok Nat.prime_five hr,
+    fermat_ok (by norm_num : Nat.Prime 7) hr, Bool.true_and, FePrimeScreen.prime hr]
 
 theorem pm_le {X : Finset ℕ} (c : TernaryPaths.Support X) (hkeep : ∀ y ∈ X, keep y = true)
     (bits : ℕ) {q : ℕ} (hq : 1 ≤ q) :
@@ -5732,7 +5752,7 @@ def notExcl (r : Nat) : Bool :=
 def keepF (r : Nat) : Bool :=
   sel (Nat.blt 3 r)
     (sel (sel (Nat.blt 547 r) true (notExcl r))
-      (sel (fermatF 2 r) (sel (fermatF 3 r) (sel (fermatF 5 r) (fermatF 7 r) false) false) false)
+      (FePrimeScreen.test r (fermatF 2 r) (fermatF 2 r && fermatF 3 r && fermatF 5 r && fermatF 7 r))
       false)
     false
 
@@ -5990,9 +6010,7 @@ theorem notExcl_eq (r : ℕ) : notExcl r = !FeCheck.excl.contains r := by
 theorem keepF_eq (r : ℕ) : keepF r = FeCheck.keep r := by
   unfold keepF FeCheck.keep
   simp only [fermatF_eq, notExcl_eq]
-  cases Nat.blt 3 r <;> cases Nat.blt 547 r <;> cases FeCheck.excl.contains r <;>
-    cases TernaryCheck.fermat 2 r <;> cases TernaryCheck.fermat 3 r <;>
-    cases TernaryCheck.fermat 5 r <;> cases TernaryCheck.fermat 7 r <;> rfl
+  cases Nat.blt 3 r <;> cases Nat.blt 547 r <;> cases FeCheck.excl.contains r <;> rfl
 
 theorem keepLit_eq (r : ℕ) : keepLit r = FeCheck.keep r := by
   cases r with
