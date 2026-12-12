@@ -10,16 +10,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_491969.main := by
   · rintro ⟨f, hf, hk, hr⟩
     refine ⟨?_, ?_, ?_⟩
     · intro s
-      have he : g ⁻¹' s = Subtype.val ⁻¹' (f ⁻¹' s) := by
-        ext y
-        exact Iff.of_eq (congrArg (fun v => v ∈ s) (hr y).symm)
+      have he : g ⁻¹' s = Subtype.val ⁻¹' (f ⁻¹' s) := by grind
       rw [he]
       exact (hf s).preimage continuous_subtype_val
     · apply hk.of_isClosed_subset isClosed_closure
       apply closure_minimal _ (isClosed_tsupport f)
       rintro _ ⟨y, hy, rfl⟩
       apply subset_tsupport f
-      simpa only [Function.mem_support, hr] using hy
+      simp_all
     · intro x _
       obtain ⟨U, ho, hx, hc⟩ := hf.exists_open x
       exact ⟨U, ho, hx, f x, fun y hy => (hr y).symm.trans (hc y hy)⟩
@@ -32,7 +30,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_491969.main := by
         refine ⟨Subtype.val '' V, hΩ.isOpenMap_subtype_val V ho, ⟨⟨x, hx⟩, hv, rfl⟩,
           g ⟨x, hx⟩, ?_⟩
         rintro y ⟨z, hz, he⟩
-        exact hc y ((Subtype.ext he : z = y) ▸ hz)
+        grind
       · exact hb x hx
     choose U hUo hUx hc using h
     choose f hf using hc

@@ -39,13 +39,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_85267.main := by
         | _ Q =>
           intro h
           exact Quot.sound ((hf P Q).mp h)
-    · intro z
-      obtain ⟨P, rfl⟩ := hs z
-      exact ⟨Quot.mk relation P, rfl⟩
+    · aesop
   refine ⟨he, hs, hf, ⟨Equiv.ofBijective f hb, fun P => rfl⟩, ?_⟩
-  have h0 : curve.toAffine.Equation 0 0 := by
-    rw [Affine.equation_iff]
-    norm_num [curve]
+  have h0 : curve.toAffine.Equation 0 0 := by aesop
   have hn : curve.toAffine.Nonsingular 0 0 := Affine.equation_iff_nonsingular.mp h0
   let T : Point := .some 0 0 hn
   have ht : T ≠ 0 := Affine.Point.some_ne_zero hn
@@ -59,4 +55,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_85267.main := by
   · intro P h
     have h' : P.1 + T = P.1 + 0 := by
       simpa [diagonal] using congrArg Prod.fst h
-    exact ht (add_left_cancel h')
+    simp_all

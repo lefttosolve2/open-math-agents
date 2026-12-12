@@ -30,9 +30,8 @@ theorem d_eq (n : ℕ) : d n = (2 * Real.sqrt (1 - Real.cos 1)) * Real.cos ((n :
   rw [e3, e1, e2]
   simp only [Real.cos_add, Real.sin_add, Real.cos_sub, Real.sin_sub, Real.cos_pi_div_four,
     Real.sin_pi_div_four]
-  have : Real.sqrt 2 * (Real.sqrt 2 / 2) = 1 := by
-    rw [← mul_div_assoc, Real.mul_self_sqrt (by norm_num)]; norm_num
-  linear_combination (-(2 * Real.sin (1 / 2) * (Real.cos x - Real.sin x))) * this
+  have : Real.sqrt 2 * (Real.sqrt 2 / 2) = 1 := by grind
+  grind
 
 theorem ne_two_pi (n : ℕ) (K : ℤ) : (n : ℝ) + (1 / 2 + Real.pi / 4) ≠ 2 * Real.pi * K := by
   intro h
@@ -77,9 +76,7 @@ theorem near (η : ℝ) (hη : 0 < η) (N : ℕ) :
       push_cast
       rw [mul_one_div, div_lt_iff₀ (by positivity)]
       nlinarith
-    calc 2 * Real.pi * |(k : ℝ) * (1 / (2 * Real.pi)) - r|
-        ≤ 2 * Real.pi * (1 / (((M + 1 : ℕ) : ℝ) + 1)) := by gcongr
-      _ < η := h2
+    nlinarith
   have hδ0 : δ ≠ 0 := by
     intro h0
     have hk' : (k : ℝ) = 2 * Real.pi * r := by linarith
@@ -111,9 +108,7 @@ theorem near (η : ℝ) (hη : 0 < η) (N : ℕ) :
       rw [sub_mul, hxδ, hδ]
       ring
     rw [e, abs_mul, abs_of_nonneg (by linarith : (0 : ℝ) ≤ t - x)]
-    calc ((t : ℝ) - x) * |δ| ≤ 1 * |δ| := by
-          apply mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
-      _ < η := by linarith
+    nlinarith
 
 theorem L_pos : 0 < 2 * Real.sqrt (1 - Real.cos 1) := by
   have : Real.cos 1 < 1 := by
@@ -123,7 +118,7 @@ theorem L_pos : 0 < 2 * Real.sqrt (1 - Real.cos 1) := by
     obtain ⟨m, hm⟩ := h
     have h1 : (m : ℝ) * (2 * Real.pi) = 1 := hm
     apply irrational_pi.ne_rat ((1 : ℚ) / (2 * m))
-    have hm0 : (m : ℝ) ≠ 0 := by rintro h0; rw [h0] at h1; simp at h1
+    have hm0 : (m : ℝ) ≠ 0 := by grind
     push_cast
     field_simp
     linarith
@@ -158,7 +153,7 @@ theorem d_near (ε : ℝ) (hε : 0 < ε) (N : ℕ) :
   have h3 : |y| < 1 := lt_of_lt_of_le h2 (min_le_left _ _)
   have h4 : |y| < ε / L := lt_of_lt_of_le h2 (min_le_right _ _)
   have h5 : y ^ 2 < ε / L := by
-    have : y ^ 2 = |y| * |y| := by rw [abs_mul_abs_self]; ring
+    have : y ^ 2 = |y| * |y| := by grind
     rw [this]; nlinarith [abs_nonneg y]
   have h6 : y ^ 2 * L < ε := by rwa [lt_div_iff₀ hL] at h5
   rw [hc]
@@ -193,10 +188,7 @@ theorem a_max (n : ℕ) : ∀ k, k ≤ a n → d k ≤ d (a n) := by
     intro k hk
     obtain ⟨h1, h2, h3⟩ := a_step n
     rcases Nat.lt_or_ge (a n) k with h | h
-    · rcases Nat.lt_or_ge k (a (n + 1)) with h' | h'
-      · exact le_trans (h3 k h h') h2.le
-      · have : k = a (n + 1) := le_antisymm hk h'
-        rw [this]
+    · grind
     · exact le_trans (ih k h) h2.le
 
 theorem fin :

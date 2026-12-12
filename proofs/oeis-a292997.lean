@@ -71,20 +71,8 @@ private theorem mem_used {i m : ℕ} : m ∈ used i ↔
   | succ i ih =>
     rw [used_succ, mem_insert, mem_insert, ih]
     constructor
-    · rintro (hr|hs|hz|⟨j,hj,he⟩|⟨j,hj,he⟩)
-      · exact Or.inr (Or.inl ⟨i+1, le_rfl, hr.symm⟩)
-      · exact Or.inr (Or.inr ⟨i, by omega, hs.symm⟩)
-      · exact Or.inl hz
-      · exact Or.inr (Or.inl ⟨j, by omega, he⟩)
-      · exact Or.inr (Or.inr ⟨j, by omega, he⟩)
-    · rintro (hz|⟨j,hj,he⟩|⟨j,hj,he⟩)
-      · exact Or.inr (Or.inr (Or.inl hz))
-      · rcases Nat.lt_or_eq_of_le hj with h|rfl
-        · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨j, by omega, he⟩)))
-        · exact Or.inl he.symm
-      · rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with h|rfl
-        · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨j, h, he⟩)))
-        · exact Or.inr (Or.inl he.symm)
+    · grind
+    · grind
 
 theorem r_ne_s (i j : ℕ) : R i ≠ S j := by
   by_cases h : i ≤ j
@@ -221,22 +209,13 @@ theorem prefix_correct {i cap : ℕ} (hcap : 2*i+2 ≤ cap) :
     obtain ⟨hr,hs,hm⟩ := ih (by omega)
     let r := (runPrefix cap i).r + (runPrefix cap i).s
     let mask := if r ≤ cap then (runPrefix cap i).mask ||| (1 <<< r) else (runPrefix cap i).mask
-    have he : r = R (i+1) := by dsimp [r]; rw [hr, hs, r_succ]
+    have he : r = R (i+1) := by aesop
     have hmask (x : ℕ) (hx : x ≤ cap) : mask.testBit x = true ↔ ∃ j ≤ i+1, R j = x := by
-      have hex : (∃ j ≤ i+1, R j = x) ↔ (∃ j ≤ i, R j = x) ∨ R (i+1) = x := by
-        constructor
-        · rintro ⟨j,hj,h⟩
-          rcases Nat.lt_or_eq_of_le hj with hh|rfl
-          · exact Or.inl ⟨j, by omega,h⟩
-          · exact Or.inr h
-        · rintro (⟨j,hj,he'⟩|he')
-          · exact ⟨j,by omega,he'⟩
-          · exact ⟨i+1,le_rfl,he'⟩
+      have hex : (∃ j ≤ i+1, R j = x) ↔ (∃ j ≤ i, R j = x) ∨ R (i+1) = x := by grind
       dsimp only [mask]
       split_ifs with h
       · simp [Nat.testBit_or, Nat.shiftLeft_eq, Nat.testBit_two_pow, hm x hx, he, hex]
-      · have hn : R (i+1) ≠ x := by rw [← he]; omega
-        simp [hm x hx, hex, hn]
+      · grind
     refine ⟨he,?_,hmask⟩
     change (if mask.testBit ((runPrefix cap i).s+1) then (runPrefix cap i).s+2 else (runPrefix cap i).s+1) = S (i+1)
     rw [hs, s_step i]
@@ -279,8 +258,7 @@ private theorem rows_spec (b m : ℕ) (l : List ℕ) :
     simp only [rows, Nat.testBit_or, Bool.or_eq_true]
     rintro (h | h)
     · exact ⟨x, List.mem_cons_self, h⟩
-    · obtain ⟨y, hy, hm⟩ := ih h
-      exact ⟨y, List.mem_cons_of_mem _ hy, hm⟩
+    · grind
 
 private def checkRange (l : List ℕ) (n : ℕ) : Bool :=
   let b := bits l
@@ -294,8 +272,7 @@ private theorem certified {l : List ℕ} {n : ℕ} (hp : ∀ x ∈ l, 0 < x)
   obtain ⟨hpos, hle⟩ := Finset.mem_Icc.mp hm
   simp only [checkRange, beq_iff_eq] at hc
   have hh := congrArg (fun v : ℕ => v.testBit m) hc
-  have hbit : (2^(n+1)-1 : ℕ).testBit m = true := by
-    simp [Nat.testBit_two_pow_sub_one, show m < n+1 by omega]
+  have hbit : (2^(n+1)-1 : ℕ).testBit m = true := by grind
   have hone : (1 : ℕ).testBit m = false := by
     simpa [Nat.testBit_two_pow, show 0 ≠ m by omega] using (Nat.testBit_two_pow (n := 0) (m := m))
   change ((_ &&& _ : ℕ).testBit m) = _ at hh
@@ -309,10 +286,7 @@ private theorem certified {l : List ℕ} {n : ℕ} (hp : ∀ x ∈ l, 0 < x)
     Bool.and_eq_true, decide_eq_true_eq] at hr
   rcases hr with ⟨hle', hval⟩ | hval
   · have hb := (bits_spec l x).mpr hx
-    have hd : x ≠ m-x := by
-      rintro he
-      rw [← he, Nat.testBit_xor, Nat.testBit_two_pow_self, hb] at hval
-      contradiction
+    have hd : x ≠ m-x := by grind
     rw [Nat.testBit_xor, Nat.testBit_two_pow] at hval
     simp [hd] at hval
     exact Or.inr (Or.inl ⟨x, hx, m-x, (bits_spec l _).mp hval, hd, by omega⟩)

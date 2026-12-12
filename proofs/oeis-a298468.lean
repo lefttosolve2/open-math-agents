@@ -62,9 +62,7 @@ theorem a298_odd (t : ℕ) (hQ : a298_Q t) : (step (2 * t + 1)).1 = (5 * t + 4, 
       · omega
       · omega
       · have := a298_Bb j; omega
-    · intro y hy1 hy2
-      simp only [Finset.mem_insert, hm]
-      omega
+    · grind
   rw [hc']
   refine ⟨by ring_nf, ?_⟩
   intro x
@@ -72,21 +70,8 @@ theorem a298_odd (t : ℕ) (hQ : a298_Q t) : (step (2 * t + 1)).1 = (5 * t + 4, 
   have hB : a298_B (2 * t + 1) = 10 * t + 7 := by
     unfold a298_B; rw [a298_Eodd]; omega
   constructor
-  · rintro (h | h | h | h | ⟨j, hj1, hj2, hj⟩)
-    · left; omega
-    · right; exact ⟨2 * t + 1, by omega, le_refl _, by omega⟩
-    · left; omega
-    · left; omega
-    · right; exact ⟨j, hj1, by omega, hj⟩
-  · rintro (h | ⟨j, hj1, hj2, hj⟩)
-    · by_cases h1 : x = 5 * t + 5
-      · left; exact h1
-      · by_cases h2 : x = 5 * t + 4
-        · right; right; left; exact h2
-        · right; right; right; left; omega
-    · by_cases hj3 : j = 2 * t + 1
-      · subst hj3; right; left; omega
-      · right; right; right; right; exact ⟨j, hj1, by omega, hj⟩
+  · grind
+  · grind
 
 theorem a298_even (t : ℕ) (hc : (step (2 * t + 1)).1.2.2 = 5 * t + 5)
     (hm : ∀ x, x ∈ (step (2 * t + 1)).2 ↔
@@ -112,10 +97,7 @@ theorem a298_even (t : ℕ) (hc : (step (2 * t + 1)).1.2.2 = 5 * t + 5)
         by_cases hj3 : j = t + 1
         · subst hj3; omega
         · omega
-    · intro y hy1 hy2; rw [hm]
-      by_cases hy : y ≤ 5 * t + 5
-      · left; omega
-      · right; exact ⟨t + 1, by omega, by omega, by omega⟩
+    · grind
   rw [ha]
   have hc' : leastNew (insert (5 * t + 6 + a298_E (t + 1) + (5 * t + 5))
       (insert (5 * t + 6 + a298_E (t + 1)) S)) = 5 * t + 8 := by
@@ -129,37 +111,14 @@ theorem a298_even (t : ℕ) (hc : (step (2 * t + 1)).1.2.2 = 5 * t + 5)
         by_cases hj3 : j = t + 1
         · subst hj3; omega
         · omega
-    · intro y hy1 hy2
-      simp only [Finset.mem_insert, hm]
-      by_cases hy : y ≤ 5 * t + 5
-      · right; right; left; omega
-      · by_cases hy' : y = 5 * t + 6 + a298_E (t + 1)
-        · right; left; exact hy'
-        · right; right; right; exact ⟨t + 1, by omega, by omega, by omega⟩
+    · grind
   rw [hc']
   refine ⟨by ring, by ring, ?_⟩
   intro x
   simp only [Finset.mem_insert, hm]
   constructor
-  · rintro (h | h | h | h | ⟨j, hj1, hj2, hj⟩)
-    · left; omega
-    · right; exact ⟨2 * t + 1 + 1, by omega, by omega, by omega⟩
-    · left; omega
-    · left; omega
-    · by_cases hj3 : j = t + 1
-      · subst hj3; left; omega
-      · right; exact ⟨j, by omega, by omega, hj⟩
-  · rintro (h | ⟨j, hj1, hj2, hj⟩)
-    · by_cases h1 : x = 5 * t + 8
-      · left; omega
-      · by_cases h2 : x ≤ 5 * t + 5
-        · right; right; right; left; omega
-        · by_cases h3 : x = 5 * t + 6 + a298_E (t + 1)
-          · right; right; left; exact h3
-          · right; right; right; right; exact ⟨t + 1, by omega, by omega, by omega⟩
-    · by_cases hj3 : j = 2 * t + 1 + 1
-      · subst hj3; right; left; omega
-      · right; right; right; right; exact ⟨j, by omega, by omega, hj⟩
+  · grind
+  · grind
 
 theorem a298_all (t : ℕ) : a298_Q t := by
   induction t with

@@ -17,7 +17,7 @@ private lemma partition_choosable_reverse (y : List ℕ) : Choosable y ↔ Choos
     congr 1
     simp [revIndex, Fin.rev]
     omega
-  exact ⟨forward y, fun h => by simpa using forward y.reverse h⟩
+  grind
 
 private lemma partition_reverse_sorted (n : ℕ) (p : Nat.Partition n) :
     (parts n p).reverse.SortedLE := by
@@ -32,7 +32,7 @@ private lemma oma_choosable_iff_superdiagonal (y : List ℕ) (hy : y.SortedLE) :
     let withinPrefix (j : Fin (i.val+1)) : Fin y.length := ⟨j.val, by omega⟩
     let f (j : Fin (i.val+1)) : Fin (y.get i) :=
       ⟨z (withinPrefix j) - 1, by
-        have hj : withinPrefix j ≤ i := by change j.val ≤ i.val; omega
+        have hj : withinPrefix j ≤ i := by grind
         have lower := (hz (withinPrefix j)).1
         have upper := (hz (withinPrefix j)).2.trans (hy.monotone_get hj)
         omega⟩
@@ -43,7 +43,7 @@ private lemma oma_choosable_iff_superdiagonal (y : List ℕ) (hy : y.SortedLE) :
       have ha := (hz (withinPrefix a)).1
       have hb := (hz (withinPrefix b)).1
       have hzab : z (withinPrefix a) = z (withinPrefix b) := by omega
-      exact Fin.ext (congrArg (fun u : Fin y.length => u.val) (hinj hzab))
+      grind
     simpa using Fintype.card_le_of_injective f hf
   · intro h
     refine ⟨fun i => i.val + 1, ?_, fun i => ⟨Nat.succ_pos i.val, h i⟩⟩

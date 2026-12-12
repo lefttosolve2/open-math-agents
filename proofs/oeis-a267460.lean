@@ -77,39 +77,21 @@ lemma aQ (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = (2 * (n : ℚ) - (-1 : ℚ) ^ 
     linarith
 
 open OMA.S_oeis_a267460 in
-lemma e0 : (a 0 : ℚ) = 0 := by
-  have h : a 0 = 0 := by decide
-  rw [h]; norm_num
+lemma e0 : (a 0 : ℚ) = 0 := by rfl
 
 open OMA.S_oeis_a267460 in
-lemma e1 : (a 1 : ℚ) = 2 := by
-  have h : a 1 = 2 := by decide
-  rw [h]; norm_num
+lemma e1 : (a 1 : ℚ) = 2 := by rfl
 
 open OMA.S_oeis_a267460 in
-lemma e2 : (a 2 : ℚ) = 4 := by
-  have h := aQ 2 (by norm_num)
-  norm_num at h
-  exact h
+lemma e2 : (a 2 : ℚ) = 4 := by rfl
 
 open OMA.S_oeis_a267460 in
-lemma e3 : (a 3 : ℚ) = 6 := by
-  have h := aQ 3 (by norm_num)
-  norm_num at h
-  exact h
+lemma e3 : (a 3 : ℚ) = 6 := by rfl
 
 open OMA.S_oeis_a267460 in
-lemma e4 : (a 4 : ℚ) = 6 := by
-  have h := aQ 4 (by norm_num)
-  norm_num at h
-  exact h
+lemma e4 : (a 4 : ℚ) = 6 := by rfl
 
 open OMA.S_oeis_a267460 in
-lemma e5 : (a 5 : ℚ) = 8 := by
-  have h := aQ 5 (by norm_num)
-  norm_num at h
-  exact h
-
 open PowerSeries in
 lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
     coeff n (mk f * (C c * X ^ k)) = if k ≤ n then c * f (n - k) else 0 := by

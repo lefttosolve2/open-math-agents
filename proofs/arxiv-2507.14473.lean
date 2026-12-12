@@ -38,15 +38,10 @@ theorem two_mul_card_induce {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleG
     intro v
     rw [← SimpleGraph.card_neighborSet_eq_degree, Fintype.card_subtype]
     apply Finset.card_bij (fun x _ => x.1)
-    · intro a ha
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, SimpleGraph.mem_neighborSet,
-        SimpleGraph.comap_adj, Function.Embedding.coe_subtype] at ha ⊢
-      exact ⟨a.2, ha⟩
+    · simp
     · intro a _ b _ h
       exact Subtype.ext h
-    · intro b hb
-      simp only [Finset.mem_filter] at hb
-      exact ⟨⟨b, hb.1⟩, by simpa using hb.2, rfl⟩
+    · simp_all
   rw [Finset.sum_congr rfl (fun v _ => hdeg v), Finset.card_filter, Finset.sum_product]
   simp only [← Finset.card_filter]
   exact Finset.sum_coe_sort s (fun x => (s.filter fun y => G.Adj x y).card)
@@ -78,16 +73,7 @@ theorem core {B : Type*} [AddCommGroup B] [DecidableEq B] (T : Finset B) (h0 : (
     constructor <;> abel
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) hf
   rw [Fintype.card_coe, h10] at hmod
-  have hfx : ∀ q : {p // p ∈ P}, f q = q → q.1.2 = -q.1.1 ∧ q.1.1 + q.1.1 + q.1.1 = 0 := by
-    rintro ⟨⟨x, y⟩, hp⟩ h
-    have h1 := congrArg (fun r : {p // p ∈ P} => r.1.1) h
-    have h2 := congrArg (fun r : {p // p ∈ P} => r.1.2) h
-    simp only [f] at h1 h2
-    refine ⟨h2.symm, ?_⟩
-    rw [← h2] at h1
-    have : x + x + x = x - (-x - x) := by abel
-    show x + x + x = 0
-    rw [this, h1, sub_self]
+  have hfx : ∀ q : {p // p ∈ P}, f q = q → q.1.2 = -q.1.1 ∧ q.1.1 + q.1.1 + q.1.1 = 0 := by grind
   have hfix : Fintype.card (Function.fixedPoints f) = Z.card := by
     rw [← Fintype.card_coe Z]
     refine Fintype.card_congr
@@ -97,12 +83,12 @@ theorem core {B : Type*} [AddCommGroup B] [DecidableEq B] (T : Finset B) (h0 : (
         right_inv := ?_ }
     · obtain ⟨hx, h3⟩ := memZ.1 x.2
       refine memP.2 ⟨hx, hneg _ hx, ?_⟩
-      have : -x.1 - x.1 = x.1 := by linear_combination (norm := module) -h3
+      have : -x.1 - x.1 = x.1 := by grind
       rw [this]; exact hx
     · obtain ⟨hx, h3⟩ := memZ.1 x.2
       apply Subtype.ext
       simp only [f, Prod.mk.injEq, and_true]
-      linear_combination (norm := module) -h3
+      grind
     · rintro ⟨q, hq⟩
       have := (hfx q hq).1
       apply Subtype.ext; apply Subtype.ext
@@ -150,7 +136,7 @@ theorem core {B : Type*} [AddCommGroup B] [DecidableEq B] (T : Finset B) (h0 : (
       intro hm
       apply heZ
       obtain ⟨_, h3⟩ := memZ.1 hm
-      exact memZ.2 ⟨heT, by linear_combination (norm := module) -h3⟩
+      grind
     have hcase : ∀ a ∈ T, a ∈ Z ∨ a = e := by
       intro a ha
       by_cases h : a ∈ Z
@@ -169,8 +155,7 @@ theorem core {B : Type*} [AddCommGroup B] [DecidableEq B] (T : Finset B) (h0 : (
         · rcases hcase _ hyx with hd | hd
           · apply heZ
             exact memZ.2 ⟨heT, by linear_combination (norm := module) h3of hyZ - h3of hd⟩
-          · apply hT0 y hy
-            linear_combination (norm := module) hd - hee
+          · grind
         · subst hye
           exact hT0 _ hyx (sub_self _)
       have hyZ : y ∈ Z := by
@@ -266,9 +251,7 @@ theorem no_cayley {B : Type} [AddCommGroup B] [Finite B] (S : Set B) (h0 : (0 : 
       refine ⟨fun hxy => h0 ?_, Or.inl (by rwa [neg_add_eq_sub])⟩
       rw [hxy, sub_self] at hm
       exact hm
-  have hN : (SimpleGraph.addCayley S).neighborSet 0 = (S.toFinset : Set B) := by
-    ext v
-    simp [SimpleGraph.mem_neighborSet, hadj]
+  have hN : (SimpleGraph.addCayley S).neighborSet 0 = (S.toFinset : Set B) := by aesop
   rw [hN] at h1 h2
   have h5 : S.toFinset.card = 5 := by simpa using h1
   have hc := two_mul_card_induce (SimpleGraph.addCayley S) S.toFinset

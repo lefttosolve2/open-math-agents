@@ -143,17 +143,11 @@ theorem term_mod (n j : ℕ) (hj1 : 1 ≤ j) (hjQ : j ≤ 3 ^ n) :
       Nat.Coprime.pow_left n ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega))
     have hmul : 3 ^ n * (3 ^ n - 1).choose (j - 1) = (3 ^ n).choose j * j := by
       have h := Nat.add_one_mul_choose_eq (3 ^ n - 1) (j - 1)
-      rwa [Nat.sub_add_cancel hQpos, Nat.sub_add_cancel hj1] at h
+      grind
     have hdvd : 3 ^ n ∣ (3 ^ n).choose j := hcop.dvd_of_dvd_mul_right ⟨_, hmul.symm⟩
     obtain ⟨t, ht⟩ := hdvd
-    have hdiv : (3 ^ n).choose j / 3 ^ n = t := by
-      rw [ht]
-      exact Nat.mul_div_cancel_left t hQpos
-    have htj : t * j = (3 ^ n - 1).choose (j - 1) := by
-      have h : 3 ^ n * (t * j) = 3 ^ n * (3 ^ n - 1).choose (j - 1) := by
-        rw [hmul, ht]
-        ring
-      exact Nat.eq_of_mul_eq_mul_left hQpos h
+    have hdiv : (3 ^ n).choose j / 3 ^ n = t := by simp_all
+    have htj : t * j = (3 ^ n - 1).choose (j - 1) := by nlinarith
     have hmod := choose_pred_mod n (j - 1) (by omega)
     rw [← htj] at hmod
     push_cast at hmod
@@ -230,10 +224,7 @@ open OMA.Helpers OMA.S_oeis_a320625 Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a320625.main := by
   intro n hn
   have h12 := pow3_mod12 n
-  have hmod : 3 ^ n % 12 = 3 ∨ 3 ^ n % 12 = 9 := by
-    rcases Nat.even_or_odd n with he | ho
-    · exact Or.inr (h12.2 he hn)
-    · exact Or.inl (h12.1 ho)
+  have hmod : 3 ^ n % 12 = 3 ∨ 3 ^ n % 12 = 9 := by grind
   obtain ⟨M, hM⟩ : ∃ M, 3 ^ n + 1 = 2 * M := ⟨(3 ^ n + 1) / 2, by omega⟩
   have hM1 : (3 ^ n - 1) / 2 + 1 = M := by omega
   have hM3 : M % 3 = 2 := by omega
@@ -272,15 +263,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a320625.main := by
   generalize (∑ e ∈ range M,
     chi (M + e) * (((3 ^ n).choose (M + e) / 3 ^ n : ℕ) : ℤ)) = B at hterm3 han
   constructor
-  · intro ho
-    have h3 := h12.1 ho
-    have hM6 : M % 6 = 2 := by omega
-    simp only [h2M, hM6] at hterm3
-    norm_num at hterm3
-    omega
-  · intro he
-    have h3 := h12.2 he hn
-    have hM6 : M % 6 = 5 := by omega
-    simp only [h2M, hM6] at hterm3
-    norm_num at hterm3
-    omega
+  · grind
+  · grind
