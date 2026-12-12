@@ -5765,6 +5765,8 @@ end SunSieve
 
 open SunSieve
 namespace SunSieveLiteral
+
+def gone {α : Sort _} {P : Prop} (hP : P) (hn : ¬ P := by decide) : α := False.elim (hn hP)
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 100000000 in
 theorem b000 : visit (leafTest table) rest 480 1 ⟨1,1,1⟩ = true := by decide +kernel
@@ -6303,11 +6305,11 @@ theorem b00 : visit (leafTest table) (5::rest) 480 1 ⟨1,1,1⟩ = true := by
   · exact b002
   · exact b003
   · exact b004
-  · exact False.elim ((by decide : ¬ (up 5 5 * 1 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 1 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 1 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 1 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 1 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b01 : visit (leafTest table) (5::rest) 480 1 ⟨3,2,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6317,11 +6319,11 @@ theorem b01 : visit (leafTest table) (5::rest) 480 1 ⟨3,2,2⟩ = true := by
   · exact b012
   · exact b013
   · exact b014
-  · exact False.elim ((by decide : ¬ (up 5 5 * 1 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 1 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 1 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 1 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 1 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b02 : visit (leafTest table) (5::rest) 480 3 ⟨9,6,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6331,11 +6333,11 @@ theorem b02 : visit (leafTest table) (5::rest) 480 3 ⟨9,6,2⟩ = true := by
   · exact b022
   · exact b023
   · exact b024
-  · exact False.elim ((by decide : ¬ (up 5 5 * 3 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 3 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 3 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 3 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 3 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b03 : visit (leafTest table) (5::rest) 480 9 ⟨27,18,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6344,12 +6346,12 @@ theorem b03 : visit (leafTest table) (5::rest) 480 9 ⟨27,18,2⟩ = true := by
   · exact b031
   · exact b032
   · exact b033
-  · exact False.elim ((by decide : ¬ (up 5 4 * 9 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 9 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 9 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 9 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 9 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 9 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b04 : visit (leafTest table) (5::rest) 480 27 ⟨81,54,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6357,13 +6359,13 @@ theorem b04 : visit (leafTest table) (5::rest) 480 27 ⟨81,54,2⟩ = true := by
   · exact b040
   · exact b041
   · exact b042
-  · exact False.elim ((by decide : ¬ (up 5 3 * 27 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 27 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 27 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 27 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 27 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 27 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 27 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b05 : visit (leafTest table) (5::rest) 480 81 ⟨243,162,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6371,27 +6373,27 @@ theorem b05 : visit (leafTest table) (5::rest) 480 81 ⟨243,162,2⟩ = true := 
   · exact b050
   · exact b051
   · exact b052
-  · exact False.elim ((by decide : ¬ (up 5 3 * 81 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 81 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 81 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 81 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 81 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 81 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 81 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b06 : visit (leafTest table) (5::rest) 480 243 ⟨729,486,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b060
   · exact b061
-  · exact False.elim ((by decide : ¬ (up 5 2 * 243 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 243 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 243 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 243 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 243 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 243 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 243 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 243 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b10 : visit (leafTest table) (5::rest) 480 1 ⟨2,1,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6401,11 +6403,11 @@ theorem b10 : visit (leafTest table) (5::rest) 480 1 ⟨2,1,2⟩ = true := by
   · exact b102
   · exact b103
   · exact b104
-  · exact False.elim ((by decide : ¬ (up 5 5 * 1 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 1 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 1 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 1 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 1 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b11 : visit (leafTest table) (5::rest) 480 1 ⟨6,2,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6415,11 +6417,11 @@ theorem b11 : visit (leafTest table) (5::rest) 480 1 ⟨6,2,4⟩ = true := by
   · exact b112
   · exact b113
   · exact b114
-  · exact False.elim ((by decide : ¬ (up 5 5 * 1 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 1 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 1 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 1 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 1 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b12 : visit (leafTest table) (5::rest) 480 3 ⟨18,6,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6429,11 +6431,11 @@ theorem b12 : visit (leafTest table) (5::rest) 480 3 ⟨18,6,4⟩ = true := by
   · exact b122
   · exact b123
   · exact b124
-  · exact False.elim ((by decide : ¬ (up 5 5 * 3 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 3 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 3 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 3 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 3 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b13 : visit (leafTest table) (5::rest) 480 9 ⟨54,18,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6442,12 +6444,12 @@ theorem b13 : visit (leafTest table) (5::rest) 480 9 ⟨54,18,4⟩ = true := by
   · exact b131
   · exact b132
   · exact b133
-  · exact False.elim ((by decide : ¬ (up 5 4 * 9 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 9 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 9 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 9 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 9 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 9 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b14 : visit (leafTest table) (5::rest) 480 27 ⟨162,54,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6455,13 +6457,13 @@ theorem b14 : visit (leafTest table) (5::rest) 480 27 ⟨162,54,4⟩ = true := b
   · exact b140
   · exact b141
   · exact b142
-  · exact False.elim ((by decide : ¬ (up 5 3 * 27 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 27 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 27 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 27 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 27 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 27 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 27 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b15 : visit (leafTest table) (5::rest) 480 81 ⟨486,162,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6469,27 +6471,27 @@ theorem b15 : visit (leafTest table) (5::rest) 480 81 ⟨486,162,4⟩ = true := 
   · exact b150
   · exact b151
   · exact b152
-  · exact False.elim ((by decide : ¬ (up 5 3 * 81 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 81 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 81 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 81 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 81 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 81 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 81 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b16 : visit (leafTest table) (5::rest) 480 243 ⟨1458,486,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b160
   · exact b161
-  · exact False.elim ((by decide : ¬ (up 5 2 * 243 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 243 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 243 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 243 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 243 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 243 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 243 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 243 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b20 : visit (leafTest table) (5::rest) 480 2 ⟨4,2,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6499,11 +6501,11 @@ theorem b20 : visit (leafTest table) (5::rest) 480 2 ⟨4,2,2⟩ = true := by
   · exact b202
   · exact b203
   · exact b204
-  · exact False.elim ((by decide : ¬ (up 5 5 * 2 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 2 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 2 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 2 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 2 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b21 : visit (leafTest table) (5::rest) 480 2 ⟨12,4,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6513,11 +6515,11 @@ theorem b21 : visit (leafTest table) (5::rest) 480 2 ⟨12,4,4⟩ = true := by
   · exact b212
   · exact b213
   · exact b214
-  · exact False.elim ((by decide : ¬ (up 5 5 * 2 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 2 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 2 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 2 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 2 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b22 : visit (leafTest table) (5::rest) 480 6 ⟨36,12,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6526,12 +6528,12 @@ theorem b22 : visit (leafTest table) (5::rest) 480 6 ⟨36,12,4⟩ = true := by
   · exact b221
   · exact b222
   · exact b223
-  · exact False.elim ((by decide : ¬ (up 5 4 * 6 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 6 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 6 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 6 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 6 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 6 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b23 : visit (leafTest table) (5::rest) 480 18 ⟨108,36,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6540,12 +6542,12 @@ theorem b23 : visit (leafTest table) (5::rest) 480 18 ⟨108,36,4⟩ = true := b
   · exact b231
   · exact b232
   · exact b233
-  · exact False.elim ((by decide : ¬ (up 5 4 * 18 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 18 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 18 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 18 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 18 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 18 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b24 : visit (leafTest table) (5::rest) 480 54 ⟨324,108,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6553,27 +6555,27 @@ theorem b24 : visit (leafTest table) (5::rest) 480 54 ⟨324,108,4⟩ = true := 
   · exact b240
   · exact b241
   · exact b242
-  · exact False.elim ((by decide : ¬ (up 5 3 * 54 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 54 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 54 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 54 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 54 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 54 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 54 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b25 : visit (leafTest table) (5::rest) 480 162 ⟨972,324,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b250
   · exact b251
-  · exact False.elim ((by decide : ¬ (up 5 2 * 162 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 162 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 162 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 162 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 162 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 162 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 162 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 162 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b30 : visit (leafTest table) (5::rest) 480 4 ⟨8,4,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6582,12 +6584,12 @@ theorem b30 : visit (leafTest table) (5::rest) 480 4 ⟨8,4,2⟩ = true := by
   · exact b301
   · exact b302
   · exact b303
-  · exact False.elim ((by decide : ¬ (up 5 4 * 4 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 4 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 4 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 4 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 4 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 4 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b31 : visit (leafTest table) (5::rest) 480 4 ⟨24,8,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6596,12 +6598,12 @@ theorem b31 : visit (leafTest table) (5::rest) 480 4 ⟨24,8,4⟩ = true := by
   · exact b311
   · exact b312
   · exact b313
-  · exact False.elim ((by decide : ¬ (up 5 4 * 4 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 4 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 4 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 4 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 4 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 4 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b32 : visit (leafTest table) (5::rest) 480 12 ⟨72,24,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6610,12 +6612,12 @@ theorem b32 : visit (leafTest table) (5::rest) 480 12 ⟨72,24,4⟩ = true := by
   · exact b321
   · exact b322
   · exact b323
-  · exact False.elim ((by decide : ¬ (up 5 4 * 12 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 12 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 12 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 12 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 12 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 12 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b33 : visit (leafTest table) (5::rest) 480 36 ⟨216,72,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6623,41 +6625,41 @@ theorem b33 : visit (leafTest table) (5::rest) 480 36 ⟨216,72,4⟩ = true := b
   · exact b330
   · exact b331
   · exact b332
-  · exact False.elim ((by decide : ¬ (up 5 3 * 36 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 36 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 36 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 36 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 36 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 36 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 36 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b34 : visit (leafTest table) (5::rest) 480 108 ⟨648,216,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b340
   · exact b341
-  · exact False.elim ((by decide : ¬ (up 5 2 * 108 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 108 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 108 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 108 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 108 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 108 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 108 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 108 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b35 : visit (leafTest table) (5::rest) 480 324 ⟨1944,648,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b350
   · exact b351
-  · exact False.elim ((by decide : ¬ (up 5 2 * 324 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 324 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 324 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 324 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 324 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 324 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 324 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 324 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b40 : visit (leafTest table) (5::rest) 480 8 ⟨16,8,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6666,12 +6668,12 @@ theorem b40 : visit (leafTest table) (5::rest) 480 8 ⟨16,8,2⟩ = true := by
   · exact b401
   · exact b402
   · exact b403
-  · exact False.elim ((by decide : ¬ (up 5 4 * 8 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 8 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 8 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 8 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 8 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 8 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b41 : visit (leafTest table) (5::rest) 480 8 ⟨48,16,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6680,12 +6682,12 @@ theorem b41 : visit (leafTest table) (5::rest) 480 8 ⟨48,16,4⟩ = true := by
   · exact b411
   · exact b412
   · exact b413
-  · exact False.elim ((by decide : ¬ (up 5 4 * 8 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 8 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 8 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 8 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 8 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 8 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b42 : visit (leafTest table) (5::rest) 480 24 ⟨144,48,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6693,13 +6695,13 @@ theorem b42 : visit (leafTest table) (5::rest) 480 24 ⟨144,48,4⟩ = true := b
   · exact b420
   · exact b421
   · exact b422
-  · exact False.elim ((by decide : ¬ (up 5 3 * 24 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 24 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 24 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 24 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 24 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 24 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 24 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b43 : visit (leafTest table) (5::rest) 480 72 ⟨432,144,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6707,27 +6709,27 @@ theorem b43 : visit (leafTest table) (5::rest) 480 72 ⟨432,144,4⟩ = true := 
   · exact b430
   · exact b431
   · exact b432
-  · exact False.elim ((by decide : ¬ (up 5 3 * 72 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 72 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 72 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 72 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 72 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 72 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 72 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b44 : visit (leafTest table) (5::rest) 480 216 ⟨1296,432,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b440
   · exact b441
-  · exact False.elim ((by decide : ¬ (up 5 2 * 216 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 216 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 216 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 216 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 216 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 216 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 216 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 216 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b50 : visit (leafTest table) (5::rest) 480 16 ⟨32,16,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6736,12 +6738,12 @@ theorem b50 : visit (leafTest table) (5::rest) 480 16 ⟨32,16,2⟩ = true := by
   · exact b501
   · exact b502
   · exact b503
-  · exact False.elim ((by decide : ¬ (up 5 4 * 16 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 16 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 16 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 16 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 16 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 16 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b51 : visit (leafTest table) (5::rest) 480 16 ⟨96,32,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6750,12 +6752,12 @@ theorem b51 : visit (leafTest table) (5::rest) 480 16 ⟨96,32,4⟩ = true := by
   · exact b511
   · exact b512
   · exact b513
-  · exact False.elim ((by decide : ¬ (up 5 4 * 16 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 16 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 16 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 16 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 16 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 16 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b52 : visit (leafTest table) (5::rest) 480 48 ⟨288,96,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6763,41 +6765,41 @@ theorem b52 : visit (leafTest table) (5::rest) 480 48 ⟨288,96,4⟩ = true := b
   · exact b520
   · exact b521
   · exact b522
-  · exact False.elim ((by decide : ¬ (up 5 3 * 48 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 48 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 48 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 48 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 48 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 48 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 48 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b53 : visit (leafTest table) (5::rest) 480 144 ⟨864,288,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b530
   · exact b531
-  · exact False.elim ((by decide : ¬ (up 5 2 * 144 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 144 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 144 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 144 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 144 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 144 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 144 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 144 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b54 : visit (leafTest table) (5::rest) 480 432 ⟨2592,864,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b540
   · exact b541
-  · exact False.elim ((by decide : ¬ (up 5 2 * 432 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 432 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 432 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 432 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 432 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 432 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 432 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 432 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b60 : visit (leafTest table) (5::rest) 480 32 ⟨64,32,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6805,13 +6807,13 @@ theorem b60 : visit (leafTest table) (5::rest) 480 32 ⟨64,32,2⟩ = true := by
   · exact b600
   · exact b601
   · exact b602
-  · exact False.elim ((by decide : ¬ (up 5 3 * 32 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 32 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 32 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 32 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 32 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 32 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 32 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b61 : visit (leafTest table) (5::rest) 480 32 ⟨192,64,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6819,41 +6821,41 @@ theorem b61 : visit (leafTest table) (5::rest) 480 32 ⟨192,64,4⟩ = true := b
   · exact b610
   · exact b611
   · exact b612
-  · exact False.elim ((by decide : ¬ (up 5 3 * 32 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 32 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 32 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 32 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 32 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 32 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 32 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b62 : visit (leafTest table) (5::rest) 480 96 ⟨576,192,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b620
   · exact b621
-  · exact False.elim ((by decide : ¬ (up 5 2 * 96 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 96 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 96 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 96 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 96 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 96 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 96 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 96 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b63 : visit (leafTest table) (5::rest) 480 288 ⟨1728,576,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b630
   · exact b631
-  · exact False.elim ((by decide : ¬ (up 5 2 * 288 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 288 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 288 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 288 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 288 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 288 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 288 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 288 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b70 : visit (leafTest table) (5::rest) 480 64 ⟨128,64,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6861,13 +6863,13 @@ theorem b70 : visit (leafTest table) (5::rest) 480 64 ⟨128,64,2⟩ = true := b
   · exact b700
   · exact b701
   · exact b702
-  · exact False.elim ((by decide : ¬ (up 5 3 * 64 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 64 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 64 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 64 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 64 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 64 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 64 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b71 : visit (leafTest table) (5::rest) 480 64 ⟨384,128,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
@@ -6875,97 +6877,97 @@ theorem b71 : visit (leafTest table) (5::rest) 480 64 ⟨384,128,4⟩ = true := 
   · exact b710
   · exact b711
   · exact b712
-  · exact False.elim ((by decide : ¬ (up 5 3 * 64 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 64 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 64 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 64 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 64 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 64 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 64 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b72 : visit (leafTest table) (5::rest) 480 192 ⟨1152,384,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b720
   · exact b721
-  · exact False.elim ((by decide : ¬ (up 5 2 * 192 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 192 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 192 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 192 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 192 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 192 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 192 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 192 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b80 : visit (leafTest table) (5::rest) 480 128 ⟨256,128,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b800
   · exact b801
-  · exact False.elim ((by decide : ¬ (up 5 2 * 128 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 128 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 128 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 128 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 128 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 128 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 128 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 128 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b81 : visit (leafTest table) (5::rest) 480 128 ⟨768,256,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b810
   · exact b811
-  · exact False.elim ((by decide : ¬ (up 5 2 * 128 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 128 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 128 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 128 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 128 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 128 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 128 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 128 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b82 : visit (leafTest table) (5::rest) 480 384 ⟨2304,768,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b820
   · exact b821
-  · exact False.elim ((by decide : ¬ (up 5 2 * 384 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 384 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 384 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 384 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 384 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 384 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 384 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 384 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b90 : visit (leafTest table) (5::rest) 480 256 ⟨512,256,2⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b900
   · exact b901
-  · exact False.elim ((by decide : ¬ (up 5 2 * 256 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 256 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 256 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 256 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 256 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 256 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 256 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 256 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b91 : visit (leafTest table) (5::rest) 480 256 ⟨1536,512,4⟩ = true := by
   apply visit_small 5 (by decide)
   intro i hi
   fin_cases i
   · exact b910
   · exact b911
-  · exact False.elim ((by decide : ¬ (up 5 2 * 256 < 480 * down 5 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 3 * 256 < 480 * down 5 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 4 * 256 < 480 * down 5 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 5 * 256 < 480 * down 5 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 6 * 256 < 480 * down 5 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 7 * 256 < 480 * down 5 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 8 * 256 < 480 * down 5 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 5 9 * 256 < 480 * down 5 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b0 : visit (leafTest table) (3::5::rest) 480 1 ⟨1,1,1⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -6977,9 +6979,9 @@ theorem b0 : visit (leafTest table) (3::5::rest) 480 1 ⟨1,1,1⟩ = true := by
   · exact b04
   · exact b05
   · exact b06
-  · exact False.elim ((by decide : ¬ (up 3 7 * 1 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 1 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 1 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b1 : visit (leafTest table) (3::5::rest) 480 1 ⟨2,1,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -6991,9 +6993,9 @@ theorem b1 : visit (leafTest table) (3::5::rest) 480 1 ⟨2,1,2⟩ = true := by
   · exact b14
   · exact b15
   · exact b16
-  · exact False.elim ((by decide : ¬ (up 3 7 * 1 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 1 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 1 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b2 : visit (leafTest table) (3::5::rest) 480 2 ⟨4,2,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -7004,10 +7006,10 @@ theorem b2 : visit (leafTest table) (3::5::rest) 480 2 ⟨4,2,2⟩ = true := by
   · exact b23
   · exact b24
   · exact b25
-  · exact False.elim ((by decide : ¬ (up 3 6 * 2 < 480 * down 3 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 7 * 2 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 2 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 2 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b3 : visit (leafTest table) (3::5::rest) 480 4 ⟨8,4,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -7018,10 +7020,10 @@ theorem b3 : visit (leafTest table) (3::5::rest) 480 4 ⟨8,4,2⟩ = true := by
   · exact b33
   · exact b34
   · exact b35
-  · exact False.elim ((by decide : ¬ (up 3 6 * 4 < 480 * down 3 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 7 * 4 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 4 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 4 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b4 : visit (leafTest table) (3::5::rest) 480 8 ⟨16,8,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -7031,11 +7033,11 @@ theorem b4 : visit (leafTest table) (3::5::rest) 480 8 ⟨16,8,2⟩ = true := by
   · exact b42
   · exact b43
   · exact b44
-  · exact False.elim ((by decide : ¬ (up 3 5 * 8 < 480 * down 3 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 6 * 8 < 480 * down 3 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 7 * 8 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 8 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 8 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b5 : visit (leafTest table) (3::5::rest) 480 16 ⟨32,16,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -7045,11 +7047,11 @@ theorem b5 : visit (leafTest table) (3::5::rest) 480 16 ⟨32,16,2⟩ = true := 
   · exact b52
   · exact b53
   · exact b54
-  · exact False.elim ((by decide : ¬ (up 3 5 * 16 < 480 * down 3 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 6 * 16 < 480 * down 3 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 7 * 16 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 16 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 16 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b6 : visit (leafTest table) (3::5::rest) 480 32 ⟨64,32,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -7058,12 +7060,12 @@ theorem b6 : visit (leafTest table) (3::5::rest) 480 32 ⟨64,32,2⟩ = true := 
   · exact b61
   · exact b62
   · exact b63
-  · exact False.elim ((by decide : ¬ (up 3 4 * 32 < 480 * down 3 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 5 * 32 < 480 * down 3 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 6 * 32 < 480 * down 3 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 7 * 32 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 32 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 32 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b7 : visit (leafTest table) (3::5::rest) 480 64 ⟨128,64,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -7071,13 +7073,13 @@ theorem b7 : visit (leafTest table) (3::5::rest) 480 64 ⟨128,64,2⟩ = true :=
   · exact b70
   · exact b71
   · exact b72
-  · exact False.elim ((by decide : ¬ (up 3 3 * 64 < 480 * down 3 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 4 * 64 < 480 * down 3 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 5 * 64 < 480 * down 3 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 6 * 64 < 480 * down 3 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 7 * 64 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 64 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 64 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b8 : visit (leafTest table) (3::5::rest) 480 128 ⟨256,128,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
@@ -7085,27 +7087,27 @@ theorem b8 : visit (leafTest table) (3::5::rest) 480 128 ⟨256,128,2⟩ = true 
   · exact b80
   · exact b81
   · exact b82
-  · exact False.elim ((by decide : ¬ (up 3 3 * 128 < 480 * down 3 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 4 * 128 < 480 * down 3 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 5 * 128 < 480 * down 3 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 6 * 128 < 480 * down 3 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 7 * 128 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 128 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 128 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b9 : visit (leafTest table) (3::5::rest) 480 256 ⟨512,256,2⟩ = true := by
   apply visit_small 3 (by decide)
   intro i hi
   fin_cases i
   · exact b90
   · exact b91
-  · exact False.elim ((by decide : ¬ (up 3 2 * 256 < 480 * down 3 2)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 3 * 256 < 480 * down 3 3)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 4 * 256 < 480 * down 3 4)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 5 * 256 < 480 * down 3 5)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 6 * 256 < 480 * down 3 6)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 7 * 256 < 480 * down 3 7)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 8 * 256 < 480 * down 3 8)) hi)
-  · exact False.elim ((by decide : ¬ (up 3 9 * 256 < 480 * down 3 9)) hi)
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
+  · exact gone hi
 theorem b : visit (leafTest table) (2::3::5::rest) 480 1 ⟨1,1,1⟩ = true := by
   apply visit_small 2 (by decide)
   intro i hi
