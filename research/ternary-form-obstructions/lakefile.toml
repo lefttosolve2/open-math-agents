@@ -1,0 +1,11 @@
+name = "ternary_form_obstructions"
+defaultTargets = ["TernaryFormObstructions"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "TernaryFormObstructions"
+roots = ["ActualSemiprimeMinimum", "BoundedCoordinateDensity", "CompanionSieve", "CompressedSieve", "DyadicObstructionSieve", "DyadicPowerInversion", "InertPrimeReciprocals", "LogCoordinateGaps", "LowerPrimeWindow", "NamedExceptions", "ObstructionInversion", "ObstructionPrimes", "PrefixSieve", "PrescribedTernaryMinimum", "PrimeCoordinate165", "PrimeCoordinateGaps", "PrimeCovers", "PrimeReciprocalWindow", "PrimeSquareShifts", "PrimeUnitObstructions", "QuadraticObstruction", "ResidualObstructions", "ResidualPrimeCount", "ResidualPrimePool", "ResidualValuationLayers", "SemiprimeFloorGap", "SemiprimeInversion", "SemiprimeObstructionSieve", "SmallCoordinateCount", "SmoothTrialDensity", "SparseCoordinateCover", "TernaryObstructionCount", "TernarySharpCovers", "TernarySingleCover", "TranslatedSieveBlocks", "UniqueTernaryCoordinate", "TernaryFormObstructions"]
