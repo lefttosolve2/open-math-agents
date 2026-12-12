@@ -1,6 +1,6 @@
-# Use cases 401–500
+# Use cases 401-500
 
-Branch `cursor/use-cases-401-500-lts`. Each row is a problem id and the URLs cited in its entry. Every URL returned HTTP 200 when fetched with redirects followed.
+Entries added on branch cursor/use-cases-401-500-lts after merging upstream main. Each cited URL returned HTTP 200. No chosen id has a Lean file in proofs/ or a solved or claimed status. The previous 394 entries were not edited.
 
 | # | Problem | Sources |
 | --- | --- | --- |
