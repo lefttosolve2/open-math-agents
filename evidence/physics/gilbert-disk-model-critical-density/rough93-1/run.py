@@ -627,7 +627,7 @@ def lower_result():
     verify_pi()
     audit_shells()
     base_density=Q(83,100)
-    rho=verify(base_density,640,192,1024,40,128,[0,6,12,21,34,52,77,108],iterations=11)
+    rho=verify(base_density,720,192,1024,45,128,[0,6,12,21,34,52,77,108],iterations=11)
     lower=Q((base_density*10**6/rho).__floor__()-1,10**6)
     assert base_density<=lower and rho*lower<base_density
     print("certified contraction at claimed intensity",rho*lower/base_density)
