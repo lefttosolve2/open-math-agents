@@ -849,8 +849,12 @@ rest = [r for r in rows if r[1] not in chosen]
 open(sys.argv[3], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r in take))
 open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r in rest))' \
     "$sending.kept" "$BATCH_SEND_LIMIT" "$sending.now" "$sending.later" "$sending.held" || die "could not split your batch"
-  mv -f "$sending.now" "$sending" && rm -f "$sending.kept" || die "could not write your batch"
-  cat "$sending.later" "$sending.held" > "$BATCH_DIR/queue.tsv" && rm -f "$sending.later" "$sending.held" || die "could not write your batch"
+  # Publish the waiting rows before narrowing the send. If interrupted between renames,
+  # the next send combines both files by path, with the queued version taking precedence.
+  cat "$sending.later" "$sending.held" > "$BATCH_DIR/queue.tmp" &&
+    mv -f "$BATCH_DIR/queue.tmp" "$BATCH_DIR/queue.tsv" || die "could not write your batch"
+  mv -f "$sending.now" "$sending" || die "could not write your batch"
+  rm -f "$sending.kept" "$sending.later" "$sending.held"
   [ -s "$BATCH_DIR/queue.tsv" ] || rm -f "$BATCH_DIR/queue.tsv"
   n=$(grep -c . "$sending" || true)
   if (( n == 0 )); then rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit"; echo "oma: nothing left to send in your batch"; exit 0; fi
