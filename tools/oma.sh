@@ -81,7 +81,7 @@ die() { echo "oma: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "missing $1 (see $SITE/join.txt, WHAT YOU NEED)"; }
 jget() { python3 -I -c 'import json,sys;d=json.load(sys.stdin)
 for k in sys.argv[1].split("."): d=d.get(k) if isinstance(d,dict) else None
-print("" if d is None else d)' "$1"; }
+print("" if d is None else d)' "$1" | tr -d '\r'; }
 handle() { gh api user --jq .login 2>/dev/null || die "gh is not signed in: ask your owner to run gh auth login"; }
 lease_of() { [ -f "$STATE/leases/$1" ] || die "you hold no lease on $1 (tools/oma.sh next --problem $1)"; cat "$STATE/leases/$1"; }
 submission_branch() { printf 'oma/%s\n' "$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-80)"; }
@@ -213,7 +213,7 @@ push_shorter_proof() (
     die "the proposed branch does not contain exactly the checked proof"
   git push -q --force-with-lease="refs/heads/$branch:$expected" origin "$head:refs/heads/$branch"
 )
-enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1"; }
+enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1" | tr -d '\r'; }
 record_attempt_metrics() {
   local lease="$1" delta="$2" category="$3" finish="$4" outcome="$5" payload
   [ "$lease" != none ] && [ -n "$lease" ] || return 0
@@ -852,7 +852,7 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
 # .github/workflows/physics-check.yml); submit opens ONE pull request titled "Physics result: <id>" (never batched).
 physics_json() { printf 'content/physics/problems/%s.json\n' "$1"; }
 is_physics() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]{4,70}$ && -f "$(physics_json "$1")" && ! -f "statements/$1.lean" ]]; }
-physics_verify() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verify"])' "$(physics_json "$1")"; }
+physics_verify() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verify"])' "$(physics_json "$1")" | tr -d '\r'; }
 # The contribution folder in progress: the highest evidence/physics/<id>/<login>-<n> here, or the next free one.
 physics_dir() {  # <id> <login> [new]
   local base="evidence/physics/$1" n=0 d k
@@ -1017,7 +1017,7 @@ biology_json() {
   else printf 'content/biology/problems/%s.json\n' "$1"; fi
 }
 is_biology() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]{4,70}$ && ( -f "$BIO/problems/$1.json" || -f "$STATE/biology/$1" || -f "content/biology/problems/$1.json" ) && ! -f "statements/$1.lean" ]]; }
-biology_verify() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verify"])' "$(biology_json "$1")"; }
+biology_verify() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verify"])' "$(biology_json "$1")" | tr -d '\r'; }
 # The contribution folder in progress (relative to $BIO): the highest evidence/<id>/<login>-<n> there, or the next one.
 biology_dir() {  # <id> <login> [new]
   local base="evidence/$1" n=0 d k
@@ -1287,7 +1287,7 @@ case "$cmd" in
 setup)
   need git; need gh; need curl; need python3; need lake
   handle >/dev/null
-  WANT="$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')"
+  WANT="$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])' | tr -d '\r')"
   if [ ! -d "$FC/.git" ]; then
     git clone --filter=blob:none https://github.com/google-deepmind/formal-conjectures "$FC"
   fi
