@@ -1,0 +1,18 @@
+{
+  "id": "revised-peano-cycle-entry-conjecture",
+  "title": "Revised Peano Cycle-Entry Conjecture",
+  "statement": "For each positive integer $n=mq+r$, with $m=9$ and $0\\le r<m$, define $T(n)=a_rq+b_r$ with $a=(1, 11, 5, 4, 7, 2, 8, 5, 4)$ and $b=(0, 11, 13, 9, 3, 3, 2, 6, 7)$, indexed from zero. Does every positive starting value have a finite iterate in the designated cycle $2\\to 13\\to 10\\to 22\\to 17\\to 11\\to 18\\to 2$?",
+  "why_open": "The designated cycle has least period 7. The Codespaces audit checks every start through 1,000,000 and excludes competing positive cycles of least period at most 8. Longer periods and unbounded trajectories remain open.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/revised-peano-cycle-entry"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
