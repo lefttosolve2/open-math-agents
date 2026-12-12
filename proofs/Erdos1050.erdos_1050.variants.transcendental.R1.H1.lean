@@ -34,7 +34,7 @@ namespace D7Lambert
 
 open Polynomial Finset
 
-lemma integral_split (N Q : ℤ[X]) (hQ : Q.coeff 0 = 1) (r : ℕ) :
+lemma q56 (N Q : ℤ[X]) (hQ : Q.coeff 0 = 1) (r : ℕ) :
     ∃ L U : ℤ[X], L.degree < r ∧ N = L * Q + X ^ r * U := by
   have hd : (X : ℤ[X]) ∣ Q - 1 := by
     apply X_dvd_iff.mpr
@@ -52,10 +52,10 @@ lemma integral_split (N Q : ℤ[X]) (hQ : Q.coeff 0 = 1) (r : ℕ) :
     dsimp [L, U]
     linear_combination -N * hAB - Q * he
 
-lemma integral_split_degree (N Q : ℤ[X]) (hQ : Q.coeff 0 = 1)
+lemma q25 (N Q : ℤ[X]) (hQ : Q.coeff 0 = 1)
     (r : ℕ) (hr : 0 < r) (hN : N.natDegree ≤ r) (hdeg : Q.natDegree ≤ r+1) :
     ∃ L U : ℤ[X], L.degree < r ∧ U.natDegree ≤ r ∧ N = L * Q + X ^ r * U := by
-  obtain ⟨L,U,hL,h⟩ := integral_split N Q hQ r
+  obtain ⟨L,U,hL,h⟩ := q56 N Q hQ r
   refine ⟨L,U,hL,?_,h⟩
   by_cases hU : U = 0
   · simp [hU]
@@ -72,19 +72,19 @@ lemma integral_split_degree (N Q : ℤ[X]) (hQ : Q.coeff 0 = 1)
   rw [natDegree_mul (pow_ne_zero _ X_ne_zero) hU, natDegree_X_pow] at hh
   omega
 
-noncomputable def denPoly (n : ℕ) : ℤ[X] :=
+noncomputable def q5 (n : ℕ) : ℤ[X] :=
   ∏ k ∈ range n, (1 + C (2^k) * X)
 
-noncomputable def numPoly (t : ℤ) (n : ℕ) : ℤ[X] :=
+noncomputable def q8 (t : ℤ) (n : ℕ) : ℤ[X] :=
   ∏ i ∈ Icc 1 (n-1), (C t * X - C (2^i))
 
-lemma denPoly_zero (n : ℕ) : (denPoly n).coeff 0 = 1 := by
+lemma q62 (n : ℕ) : (q5 n).coeff 0 = 1 := by
   rw [coeff_zero_eq_eval_zero]
-  simp only [denPoly, eval_prod, eval_add, eval_one, eval_mul, eval_C, eval_X,
+  simp only [q5, eval_prod, eval_add, eval_one, eval_mul, eval_C, eval_X,
     mul_zero, add_zero, prod_const_one]
 
-lemma denPoly_degree (n : ℕ) : (denPoly n).natDegree ≤ n := by
-  unfold denPoly
+lemma q58 (n : ℕ) : (q5 n).natDegree ≤ n := by
+  unfold q5
   apply (natDegree_prod_le _ _).trans
   calc
     (∑ k ∈ range n, (1 + C (2^k) * X : ℤ[X]).natDegree) ≤ ∑ k ∈ range n, 1 := by
@@ -93,8 +93,8 @@ lemma denPoly_degree (n : ℕ) : (denPoly n).natDegree ≤ n := by
       exact (natDegree_add_le ..).trans (by simp)
     _ = n := by simp
 
-lemma numPoly_degree (t : ℤ) (n : ℕ) : (numPoly t n).natDegree ≤ n-1 := by
-  unfold numPoly
+lemma q55 (t : ℤ) (n : ℕ) : (q8 t n).natDegree ≤ n-1 := by
+  unfold q8
   apply (natDegree_prod_le _ _).trans
   calc
     (∑ i ∈ Icc 1 (n-1), (C t * X - C (2^i) : ℤ[X]).natDegree) ≤
@@ -106,17 +106,17 @@ lemma numPoly_degree (t : ℤ) (n : ℕ) : (numPoly t n).natDegree ≤ n-1 := by
       exact (natDegree_mul_le ..).trans (by simp)
     _ = n-1 := by simp
 
-lemma integer_remainders (t : ℤ) (n : ℕ) (hn : 2 ≤ n) :
+lemma q42 (t : ℤ) (n : ℕ) (hn : 2 ≤ n) :
     ∃ L U : ℤ[X], L.degree < (n-1 : ℕ) ∧ U.natDegree < n ∧
-      numPoly t n = L * denPoly n + X^(n-1) * U := by
-  obtain ⟨L,U,hL,hU,he⟩ := integral_split_degree (numPoly t n) (denPoly n)
-    (denPoly_zero n) (n-1) (by omega) (numPoly_degree t n)
-    (by simpa [Nat.sub_add_cancel (by omega : 1 ≤ n)] using denPoly_degree n)
+      q8 t n = L * q5 n + X^(n-1) * U := by
+  obtain ⟨L,U,hL,hU,he⟩ := q25 (q8 t n) (q5 n)
+    (q62 n) (n-1) (by omega) (q55 t n)
+    (by simpa [Nat.sub_add_cancel (by omega : 1 ≤ n)] using q58 n)
   exact ⟨L,U,hL,by omega,he⟩
 
-noncomputable def node (k : ℕ) : ℚ := -((2:ℚ)^k)⁻¹
+noncomputable def q49 (k : ℕ) : ℚ := -((2:ℚ)^k)⁻¹
 
-lemma linear_partial_fractions {ι : Type*} [DecidableEq ι]
+lemma q20 {ι : Type*} [DecidableEq ι]
     (s : Finset ι) (a : ι → ℚ) (ha : ∀ i ∈ s, a i ≠ 0)
     (hi : Set.InjOn a s) (hs : s.Nonempty)
     (U : ℚ[X]) (hU : U.natDegree < s.card) :
@@ -177,57 +177,51 @@ lemma linear_partial_fractions {ι : Type*} [DecidableEq ι]
       rw [hz, mul_zero]
     · exact fun h => (h his).elim
 
-lemma node_ne_zero (k : ℕ) : node k ≠ 0 := by
-  simp [node]
+lemma q61 (k : ℕ) : q49 k ≠ 0 := by
+  simp [q49]
 
-lemma node_injective : Function.Injective node := by
-  intro i j he
-  have hp : (2:ℚ)^i = 2^j := by simpa [node] using he
-  exact (pow_right_inj₀ (by norm_num : (0:ℚ) < 2)
-    (by norm_num : (2:ℚ) ≠ 1)).mp hp
-
-lemma denPoly_node (n k : ℕ) (hk : k < n) :
-    (denPoly n).eval₂ (Int.castRingHom ℚ) (node k) = 0 := by
-  simp only [denPoly, eval₂_finsetProd, eval₂_add, eval₂_one, eval₂_mul,
+lemma q63 (n k : ℕ) (hk : k < n) :
+    (q5 n).eval₂ (Int.castRingHom ℚ) (q49 k) = 0 := by
+  simp only [q5, eval₂_finsetProd, eval₂_add, eval₂_one, eval₂_mul,
     eval₂_C, eval₂_X]
   apply prod_eq_zero (mem_range.mpr hk)
-  simp [node]
+  simp [q49]
 
-lemma numPoly_node (t : ℤ) (n k : ℕ) :
-    (numPoly t n).eval₂ (Int.castRingHom ℚ) (node k) =
-      node k ^ (n-1) * ∏ i ∈ Icc 1 (n-1), ((t:ℚ) + 2^(i+k)) := by
-  simp only [numPoly, eval₂_finsetProd, eval₂_sub, eval₂_mul, eval₂_C, eval₂_X,
+lemma q60 (t : ℤ) (n k : ℕ) :
+    (q8 t n).eval₂ (Int.castRingHom ℚ) (q49 k) =
+      q49 k ^ (n-1) * ∏ i ∈ Icc 1 (n-1), ((t:ℚ) + 2^(i+k)) := by
+  simp only [q8, eval₂_finsetProd, eval₂_sub, eval₂_mul, eval₂_C, eval₂_X,
     map_pow, map_ofNat, eval₂_pow, eval₂_ofNat]
-  have he (i : ℕ) : (t:ℚ)*node k - 2^i = node k*((t:ℚ)+2^(i+k)) := by
-    dsimp [node]
+  have he (i : ℕ) : (t:ℚ)*q49 k - 2^i = q49 k*((t:ℚ)+2^(i+k)) := by
+    dsimp [q49]
     rw [pow_add]
     field_simp <;> ring
-  change (∏ i ∈ Icc 1 (n-1), ((t:ℚ)*node k - (2:ℚ)^i)) = _
+  change (∏ i ∈ Icc 1 (n-1), ((t:ℚ)*q49 k - (2:ℚ)^i)) = _
   simp_rw [he]
   rw [prod_mul_distrib, prod_const]
   simp
 
-lemma quotient_at_node {t : ℤ} {n : ℕ} {L U : ℤ[X]}
-    (he : numPoly t n = L * denPoly n + X^(n-1) * U)
+lemma q48 {t : ℤ} {n : ℕ} {L U : ℤ[X]}
+    (he : q8 t n = L * q5 n + X^(n-1) * U)
     {k : ℕ} (hk : k < n) :
-    U.eval₂ (Int.castRingHom ℚ) (node k) =
+    U.eval₂ (Int.castRingHom ℚ) (q49 k) =
       ∏ i ∈ Icc 1 (n-1), ((t:ℚ) + 2^(i+k)) := by
-  have hh := congrArg (eval₂RingHom (Int.castRingHom ℚ) (node k)) he
+  have hh := congrArg (eval₂RingHom (Int.castRingHom ℚ) (q49 k)) he
   simp only [coe_eval₂RingHom, eval₂_add, eval₂_mul, eval₂_pow, eval₂_X] at hh
-  rw [denPoly_node n k hk, mul_zero, zero_add, numPoly_node] at hh
-  exact mul_left_cancel₀ (pow_ne_zero _ (node_ne_zero k)) hh.symm
+  rw [q63 n k hk, mul_zero, zero_add, q60] at hh
+  exact mul_left_cancel₀ (pow_ne_zero _ (q61 k)) hh.symm
 
-noncomputable def partialCoeff (t : ℤ) (n k : ℕ) : ℚ :=
+noncomputable def q3 (t : ℤ) (n k : ℕ) : ℚ :=
   (∏ i ∈ Icc 1 (n-1), ((t:ℚ) + 2^(i+k))) /
     ∏ j ∈ (range n).erase k, (1 - (2:ℚ)^j / 2^k)
 
-lemma quotient_partial_fractions {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
+lemma q15 {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
     (hU : U.natDegree < n)
-    (he : numPoly t n = L * denPoly n + X^(n-1) * U) :
+    (he : q8 t n = L * q5 n + X^(n-1) * U) :
     U.map (Int.castRingHom ℚ) =
-      ∑ k ∈ range n, C (partialCoeff t n k) *
+      ∑ k ∈ range n, C (q3 t n k) *
         ∏ j ∈ (range n).erase k, (1 + C ((2:ℚ)^j) * X) := by
-  have hc := linear_partial_fractions (range n) (fun k => (2:ℚ)^k)
+  have hc := q20 (range n) (fun k => (2:ℚ)^k)
     (fun k _ => by positivity)
     (by
       intro i hi j hj he
@@ -241,33 +235,33 @@ lemma quotient_partial_fractions {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X
   intro k hk
   congr 2
   simp only [eval_map]
-  rw [show -((2:ℚ)^k)⁻¹ = node k from rfl, quotient_at_node he (mem_range.mp hk)]
+  rw [show -((2:ℚ)^k)⁻¹ = q49 k from rfl, q48 he (mem_range.mp hk)]
   rfl
 
-def mersenneProd (r : ℕ) : ℕ := ∏ j ∈ range r, (2^(j+1)-1)
+def q1 (r : ℕ) : ℕ := ∏ j ∈ range r, (2^(j+1)-1)
 
-lemma mersenneProd_pos (r : ℕ) : 0 < mersenneProd r := by
+lemma q21 (r : ℕ) : 0 < q1 r := by
   apply prod_pos
   intro j hj
   have hh : 1 < (2:ℕ)^(j+1) := one_lt_pow₀ (by norm_num) (by omega)
   omega
 
-lemma mersenneProd_dvd {r s : ℕ} (h : r ≤ s) : mersenneProd r ∣ mersenneProd s := by
+lemma q10 {r s : ℕ} (h : r ≤ s) : q1 r ∣ q1 s := by
   exact prod_dvd_prod_of_subset (range r) (range s) _ (range_mono h)
 
-lemma paired_denominator_dvd {r k : ℕ} (hk : k ≤ r) :
-    mersenneProd k * mersenneProd (r-k) ∣ mersenneProd r * mersenneProd (r/2) := by
+lemma q22 {r k : ℕ} (hk : k ≤ r) :
+    q1 k * q1 (r-k) ∣ q1 r * q1 (r/2) := by
   by_cases h : k ≤ r/2
-  · have h1 := mersenneProd_dvd h
-    have h2 := mersenneProd_dvd (show r-k ≤ r by omega)
+  · have h1 := q10 h
+    have h2 := q10 (show r-k ≤ r by omega)
     simpa [mul_comm] using mul_dvd_mul h1 h2
-  · have h1 := mersenneProd_dvd hk
-    have h2 := mersenneProd_dvd (show r-k ≤ r/2 by omega)
+  · have h1 := q10 hk
+    have h2 := q10 (show r-k ≤ r/2 by omega)
     exact mul_dvd_mul h1 h2
 
-lemma range_dist_product (n k : ℕ) (hk : k < n) :
+lemma q41 (n k : ℕ) (hk : k < n) :
     (∏ j ∈ (range n).erase k, (2^(Nat.dist j k)-1)) =
-      mersenneProd k * mersenneProd (n-k-1) := by
+      q1 k * q1 (n-k-1) := by
   have hs : (range n).erase k = range k ∪ Ico (k+1) n := by
     ext j
     simp only [mem_erase, mem_range, mem_union, mem_Ico]
@@ -291,14 +285,14 @@ lemma range_dist_product (n k : ℕ) (hk : k < n) :
   · rw [prod_Ico_eq_prod_range]
     have he : n-(k+1) = n-k-1 := by omega
     rw [he]
-    unfold mersenneProd
+    unfold q1
     apply prod_congr rfl
     intro j hj
     congr 2
     rw [Nat.dist_eq_sub_of_le_right (by omega : k ≤ k+1+j)]
     omega
 
-lemma dyadic_factor_ne_zero {j k : ℕ} (hjk : j ≠ k) :
+lemma q26 {j k : ℕ} (hjk : j ≠ k) :
     1 - (2:ℚ)^j / 2^k ≠ 0 := by
   intro he
   have hh : (2:ℚ)^j = 2^k :=
@@ -306,10 +300,10 @@ lemma dyadic_factor_ne_zero {j k : ℕ} (hjk : j ≠ k) :
   exact hjk ((pow_right_inj₀ (by norm_num : (0:ℚ)<2)
     (by norm_num : (2:ℚ) ≠ 1)).mp hh)
 
-lemma cleared_dyadic_factor {j k : ℕ} (hjk : j ≠ k) :
+lemma q27 {j k : ℕ} (hjk : j ≠ k) :
     ((2^(Nat.dist j k)-1 : ℕ):ℚ) * (1 - (2:ℚ)^j / 2^k)⁻¹ ∈
       (Int.castRingHom ℚ).range := by
-  have hd := dyadic_factor_ne_zero hjk
+  have hd := q26 hjk
   rcases lt_or_gt_of_ne hjk with h | h
   · refine ⟨(2:ℤ)^(k-j), ?_⟩
     change (((2:ℤ)^(k-j):ℤ):ℚ) = _
@@ -332,24 +326,24 @@ lemma cleared_dyadic_factor {j k : ℕ} (hjk : j ≠ k) :
     rw [hp]
     field_simp <;> ring
 
-lemma cleared_coeff_mem (t : ℤ) {n k : ℕ} (hk : k < n) :
-    ((mersenneProd (n-1) * mersenneProd ((n-1)/2):ℕ):ℚ) * partialCoeff t n k ∈
+lemma q45 (t : ℤ) {n k : ℕ} (hk : k < n) :
+    ((q1 (n-1) * q1 ((n-1)/2):ℕ):ℚ) * q3 t n k ∈
       (Int.castRingHom ℚ).range := by
   let J := (range n).erase k
   let D := ∏ j ∈ J, (2^(Nat.dist j k)-1)
-  have hD : D ∣ mersenneProd (n-1) * mersenneProd ((n-1)/2) := by
+  have hD : D ∣ q1 (n-1) * q1 ((n-1)/2) := by
     dsimp [D,J]
-    rw [range_dist_product n k hk]
+    rw [q41 n k hk]
     have he : n-k-1 = (n-1)-k := by omega
     rw [he]
-    exact paired_denominator_dvd (by omega)
+    exact q22 (by omega)
   obtain ⟨d,hd⟩ := hD
   have hp : (∏ j ∈ J,
       ((2^(Nat.dist j k)-1:ℕ):ℚ) * (1-(2:ℚ)^j/2^k)⁻¹) ∈
       (Int.castRingHom ℚ).range := by
     apply Subring.prod_mem
     intro j hj
-    exact cleared_dyadic_factor (mem_erase.mp hj).1
+    exact q27 (mem_erase.mp hj).1
   have hnum : (∏ i ∈ Icc 1 (n-1), ((t:ℚ)+2^(i+k))) ∈
       (Int.castRingHom ℚ).range := by
     apply Subring.prod_mem
@@ -358,26 +352,26 @@ lemma cleared_coeff_mem (t : ℤ) {n k : ℕ} (hk : k < n) :
   have hdin : (d:ℚ) ∈ (Int.castRingHom ℚ).range := ⟨(d:ℤ), by simp⟩
   convert (Int.castRingHom ℚ).range.mul_mem hdin
     ((Int.castRingHom ℚ).range.mul_mem hnum hp) using 1
-  simp only [partialCoeff, div_eq_mul_inv, ← prod_inv_distrib, prod_mul_distrib] 
-  have he : ((mersenneProd (n-1)*mersenneProd ((n-1)/2):ℕ):ℚ) = (D:ℚ)*d := by
+  simp only [q3, div_eq_mul_inv, ← prod_inv_distrib, prod_mul_distrib] 
+  have he : ((q1 (n-1)*q1 ((n-1)/2):ℕ):ℚ) = (D:ℚ)*d := by
     exact_mod_cast hd
   rw [he]
   simp only [D, Nat.cast_prod]
   dsimp [J]
   ring
 
-lemma real_den_eval (n : ℕ) (x : ℝ) :
-    (denPoly n).eval₂ (Int.castRingHom ℝ) x = ∏ j ∈ range n, (1+(2:ℝ)^j*x) := by
-  simp [denPoly, eval₂_finsetProd, eval₂_pow]
+lemma q19 (n : ℕ) (x : ℝ) :
+    (q5 n).eval₂ (Int.castRingHom ℝ) x = ∏ j ∈ range n, (1+(2:ℝ)^j*x) := by
+  simp [q5, eval₂_finsetProd, eval₂_pow]
 
-lemma real_quotient_eval {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
+lemma q39 {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
     (hU : U.natDegree < n)
-    (he : numPoly t n = L * denPoly n + X^(n-1) * U) (x : ℝ) :
+    (he : q8 t n = L * q5 n + X^(n-1) * U) (x : ℝ) :
     U.eval₂ (Int.castRingHom ℝ) x =
-      ∑ k ∈ range n, (partialCoeff t n k : ℝ) *
+      ∑ k ∈ range n, (q3 t n k : ℝ) *
         ∏ j ∈ (range n).erase k, (1+(2:ℝ)^j*x) := by
   have hh := congrArg (eval₂RingHom (Rat.castHom ℝ) x)
-    (quotient_partial_fractions hn hU he)
+    (q15 hn hU he)
   have hc : (Rat.castHom ℝ).comp (Int.castRingHom ℚ) = Int.castRingHom ℝ := by
     ext z
     simp
@@ -385,26 +379,26 @@ lemma real_quotient_eval {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
     eval₂_mul, eval₂_C, eval₂_finsetProd, eval₂_add, eval₂_one, eval₂_X,
     map_pow, map_ofNat, eval₂_pow, eval₂_ofNat, Rat.coe_castHom] using hh
 
-lemma point_decomposition {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
+lemma q36 {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
     (hU : U.natDegree < n)
-    (he : numPoly t n = L * denPoly n + X^(n-1) * U)
+    (he : q8 t n = L * q5 n + X^(n-1) * U)
     (x : ℝ) (hx : x ≠ 0) (hd : ∀ k < n, 1+(2:ℝ)^k*x ≠ 0) :
-    (numPoly t n).eval₂ (Int.castRingHom ℝ) x /
-        (x^(n-1) * (denPoly n).eval₂ (Int.castRingHom ℝ) x) =
-      (∑ k ∈ range n, (partialCoeff t n k : ℝ)/(1+(2:ℝ)^k*x)) +
+    (q8 t n).eval₂ (Int.castRingHom ℝ) x /
+        (x^(n-1) * (q5 n).eval₂ (Int.castRingHom ℝ) x) =
+      (∑ k ∈ range n, (q3 t n k : ℝ)/(1+(2:ℝ)^k*x)) +
         L.eval₂ (Int.castRingHom ℝ) x / x^(n-1) := by
-  have hQ : (denPoly n).eval₂ (Int.castRingHom ℝ) x ≠ 0 := by
-    rw [real_den_eval]
+  have hQ : (q5 n).eval₂ (Int.castRingHom ℝ) x ≠ 0 := by
+    rw [q19]
     exact prod_ne_zero_iff.mpr (fun k hk => hd k (mem_range.mp hk))
   have hsplit := congrArg (eval₂RingHom (Int.castRingHom ℝ) x) he
   simp only [coe_eval₂RingHom, eval₂_add, eval₂_mul, eval₂_pow, eval₂_X] at hsplit
   have hu : U.eval₂ (Int.castRingHom ℝ) x /
-      (denPoly n).eval₂ (Int.castRingHom ℝ) x =
-        ∑ k ∈ range n, (partialCoeff t n k : ℝ)/(1+(2:ℝ)^k*x) := by
-    rw [real_quotient_eval hn hU he, Finset.sum_div]
+      (q5 n).eval₂ (Int.castRingHom ℝ) x =
+        ∑ k ∈ range n, (q3 t n k : ℝ)/(1+(2:ℝ)^k*x) := by
+    rw [q39 hn hU he, Finset.sum_div]
     apply sum_congr rfl
     intro k hk
-    rw [real_den_eval, ← mul_prod_erase (range n) _ hk]
+    rw [q19, ← mul_prod_erase (range n) _ hk]
     have hr : (∏ j ∈ (range n).erase k, (1+(2:ℝ)^j*x)) ≠ 0 :=
       prod_ne_zero_iff.mpr (fun j hj => hd j (mem_range.mp (mem_of_mem_erase hj)))
     exact mul_div_mul_right _ _ hr
@@ -413,76 +407,76 @@ lemma point_decomposition {t : ℤ} {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
   <;> ring
 
 
-def shiftProd (t : ℤ) (n : ℕ) : ℤ := ∏ h ∈ Icc 1 (n-1), (t+2^h)
+def q7 (t : ℤ) (n : ℕ) : ℤ := ∏ h ∈ Icc 1 (n-1), (t+2^h)
 
-def commonDen (n : ℕ) : ℕ := mersenneProd (n-1)*mersenneProd ((n-1)/2)
+def q4 (n : ℕ) : ℕ := q1 (n-1)*q1 ((n-1)/2)
 
-noncomputable def rationalForm (t : ℤ) (n : ℕ) (L : ℤ[X]) (S : ℚ) : ℚ :=
-  (∑ k ∈ range n, partialCoeff t n k * t *
+noncomputable def q12 (t : ℤ) (n : ℕ) (L : ℤ[X]) (S : ℚ) : ℚ :=
+  (∑ k ∈ range n, q3 t n k * t *
     (S-∑ h ∈ range k, 1/((2:ℚ)^(h+1)+t))) +
   ∑ i ∈ range (n-1), (L.coeff i:ℚ)*(t:ℚ)^(n-1-i)/((2:ℚ)^(n-1-i)-1)
 
-lemma rat_div_mem {a b : ℤ} (h : b ∣ a) :
+lemma q51 {a b : ℤ} (h : b ∣ a) :
     (a:ℚ)/b ∈ (Int.castRingHom ℚ).range := by
   exact ⟨a/b, Rat.intCast_div a b h⟩
 
-lemma shift_prefix_mem (t : ℤ) {n k : ℕ} (hk : k < n) :
-    (shiftProd t n:ℚ)*(∑ h ∈ range k, 1/((2:ℚ)^(h+1)+t)) ∈
+lemma q47 (t : ℤ) {n k : ℕ} (hk : k < n) :
+    (q7 t n:ℚ)*(∑ h ∈ range k, 1/((2:ℚ)^(h+1)+t)) ∈
       (Int.castRingHom ℚ).range := by
   rw [mul_sum]
   apply Subring.sum_mem
   intro h hh
   have hm : h+1 ∈ Icc 1 (n-1) := mem_Icc.mpr ⟨by omega, by have := mem_range.mp hh; omega⟩
-  have hd : t+2^(h+1) ∣ shiftProd t n := dvd_prod_of_mem _ hm
-  convert rat_div_mem hd using 1 <;> push_cast <;> ring
+  have hd : t+2^(h+1) ∣ q7 t n := dvd_prod_of_mem _ hm
+  convert q51 hd using 1 <;> push_cast <;> ring
 
-lemma commonDen_geo_mem {n j : ℕ} (hj : 0 < j) (hjn : j < n) :
-    (commonDen n:ℚ)/((2:ℚ)^j-1) ∈ (Int.castRingHom ℚ).range := by
+lemma q44 {n j : ℕ} (hj : 0 < j) (hjn : j < n) :
+    (q4 n:ℚ)/((2:ℚ)^j-1) ∈ (Int.castRingHom ℚ).range := by
   have hm : j-1 ∈ range (n-1) := mem_range.mpr (by omega)
-  have hd : 2^j-1 ∣ mersenneProd (n-1) := by
+  have hd : 2^j-1 ∣ q1 (n-1) := by
     have hh := dvd_prod_of_mem (fun r => (2^(r+1)-1:ℕ)) hm
     obtain ⟨d,hd⟩ := hh
     refine ⟨d,?_⟩
-    simpa only [Nat.sub_add_cancel hj,mersenneProd] using hd
-  have hd' : (2:ℤ)^j-1 ∣ (commonDen n:ℤ) := by
-    have hh : 2^j-1 ∣ commonDen n := hd.trans (dvd_mul_right _ _)
+    simpa only [Nat.sub_add_cancel hj,q1] using hd
+  have hd' : (2:ℤ)^j-1 ∣ (q4 n:ℤ) := by
+    have hh : 2^j-1 ∣ q4 n := hd.trans (dvd_mul_right _ _)
     have hp : 1 ≤ (2:ℕ)^j := one_le_pow₀ (by norm_num)
-    have hc : ((2^j-1:ℕ):ℤ) ∣ (commonDen n:ℤ) := Int.ofNat_dvd.mpr hh
+    have hc : ((2^j-1:ℕ):ℤ) ∣ (q4 n:ℤ) := Int.ofNat_dvd.mpr hh
     simpa only [Nat.cast_sub hp,Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one] using hc
-  convert rat_div_mem hd' using 1 <;> push_cast <;> rfl
+  convert q51 hd' using 1 <;> push_cast <;> rfl
 
-lemma rationalForm_integral (t : ℤ) {n : ℕ} (hn : 2 ≤ n) (L : ℤ[X])
+lemma q24 (t : ℤ) {n : ℕ} (hn : 2 ≤ n) (L : ℤ[X])
     (S : ℚ) (B : ℕ) (hS : (B:ℚ)*S ∈ (Int.castRingHom ℚ).range) :
-    (B:ℚ)*(commonDen n:ℚ)*(shiftProd t n:ℚ)*rationalForm t n L S ∈
+    (B:ℚ)*(q4 n:ℚ)*(q7 t n:ℚ)*q12 t n L S ∈
       (Int.castRingHom ℚ).range := by
   let R := (Int.castRingHom ℚ).range
   have hb : (B:ℚ) ∈ R := ⟨(B:ℤ), by simp⟩
-  have he : (shiftProd t n:ℚ) ∈ R := ⟨shiftProd t n, rfl⟩
+  have he : (q7 t n:ℚ) ∈ R := ⟨q7 t n, rfl⟩
   have ht : (t:ℚ) ∈ R := ⟨t,rfl⟩
-  unfold rationalForm
+  unfold q12
   rw [mul_add, mul_sum, mul_sum]
   apply R.add_mem
   · apply R.sum_mem
     intro k hk
-    have ha : (commonDen n:ℚ)*partialCoeff t n k ∈ R :=
-      cleared_coeff_mem t (mem_range.mp hk)
-    have hp : (shiftProd t n:ℚ)*(∑ h ∈ range k, 1/((2:ℚ)^(h+1)+t)) ∈ R :=
-      shift_prefix_mem t (mem_range.mp hk)
+    have ha : (q4 n:ℚ)*q3 t n k ∈ R :=
+      q45 t (mem_range.mp hk)
+    have hp : (q7 t n:ℚ)*(∑ h ∈ range k, 1/((2:ℚ)^(h+1)+t)) ∈ R :=
+      q47 t (mem_range.mp hk)
     convert R.mul_mem ht (R.mul_mem ha (R.sub_mem (R.mul_mem he hS) (R.mul_mem hb hp))) using 1 <;> ring
   · apply R.sum_mem
     intro i hi
     have hij : 0 < n-1-i := by have := mem_range.mp hi; omega
     have hc : (L.coeff i:ℚ) ∈ R := ⟨L.coeff i,rfl⟩
     have hp : (t:ℚ)^(n-1-i) ∈ R := R.pow_mem ht _
-    have hg : (commonDen n:ℚ)/((2:ℚ)^(n-1-i)-1) ∈ R := commonDen_geo_mem hij (by omega)
+    have hg : (q4 n:ℚ)/((2:ℚ)^(n-1-i)-1) ∈ R := q44 hij (by omega)
     convert R.mul_mem hb (R.mul_mem he (R.mul_mem hc (R.mul_mem hp hg))) using 1 <;> ring
 
 
 open Finset
 
-noncomputable def lambert (t : ℤ) : ℝ := ∑' m : ℕ, 1/((2:ℝ)^(m+1)+t)
+noncomputable def q18 (t : ℤ) : ℝ := ∑' m : ℕ, 1/((2:ℝ)^(m+1)+t)
 
-lemma lambert_summable (t : ℤ) : Summable (fun m : ℕ => 1/((2:ℝ)^(m+1)+t)) := by
+lemma q50 (t : ℤ) : Summable (fun m : ℕ => 1/((2:ℝ)^(m+1)+t)) := by
   let L := t.natAbs
   have ht : |(t:ℝ)| ≤ (2:ℝ)^L := by
     have hh : t.natAbs ≤ 2^t.natAbs := (Nat.lt_two_pow_self).le
@@ -502,7 +496,7 @@ lemma lambert_summable (t : ℤ) : Summable (fun m : ℕ => 1/((2:ℝ)^(m+1)+t))
   apply (summable_nat_add_iff L).mp
   exact hg.summable.of_norm_bounded (fun m => by simpa [Real.norm_eq_abs] using hb m)
 
-lemma shifted_denominator (t : ℤ) (ht : t ≠ 0) (k m : ℕ) :
+lemma q34 (t : ℤ) (ht : t ≠ 0) (k m : ℕ) :
     1/(1+(2:ℝ)^k*((2:ℝ)^(m+1)/t)) =
       (t:ℝ)*(1/((2:ℝ)^(m+k+1)+t)) := by
   have ht' : (t:ℝ) ≠ 0 := by exact_mod_cast ht
@@ -513,21 +507,21 @@ lemma shifted_denominator (t : ℤ) (ht : t ≠ 0) (k m : ℕ) :
   rw [he, one_div, inv_div]
   ring
 
-lemma hasSum_shifted (t : ℤ) (ht : t ≠ 0) (k : ℕ) :
+lemma q57 (t : ℤ) (ht : t ≠ 0) (k : ℕ) :
     HasSum (fun m : ℕ => 1/(1+(2:ℝ)^k*((2:ℝ)^(m+1)/t)))
-      ((t:ℝ)*(lambert t - ∑ h ∈ range k, 1/((2:ℝ)^(h+1)+t))) := by
-  have hs := lambert_summable t
+      ((t:ℝ)*(q18 t - ∑ h ∈ range k, 1/((2:ℝ)^(h+1)+t))) := by
+  have hs := q50 t
   have htail := (summable_nat_add_iff k).mpr hs
   have he := hs.sum_add_tsum_nat_add k
   have hv : (∑' m : ℕ, 1/((2:ℝ)^(m+k+1)+t)) =
-      lambert t - ∑ h ∈ range k, 1/((2:ℝ)^(h+1)+t) := by
-    dsimp [lambert]
+      q18 t - ∑ h ∈ range k, 1/((2:ℝ)^(h+1)+t) := by
+    dsimp [q18]
     linarith only [he]
   have hh := htail.hasSum.mul_left (t:ℝ)
   rw [hv] at hh
-  exact hh.congr_fun (fun m => shifted_denominator t ht k m)
+  exact hh.congr_fun (fun m => q34 t ht k m)
 
-lemma hasSum_negative_dyadic (j : ℕ) (hj : 0 < j) :
+lemma q23 (j : ℕ) (hj : 0 < j) :
     HasSum (fun m : ℕ => (1/(2:ℝ)^j)^(m+1)) (1/((2:ℝ)^j-1)) := by
   have hp : 1 < (2:ℝ)^j := one_lt_pow₀ (by norm_num) hj.ne'
   have hg := (hasSum_geometric_of_lt_one (r := 1/(2:ℝ)^j)
@@ -549,52 +543,52 @@ lemma hasSum_negative_dyadic (j : ℕ) (hj : 0 < j) :
 
 open Finset
 
-def triangle (n : ℕ) : ℕ := ∑ k ∈ range n, k
+def q2 (n : ℕ) : ℕ := ∑ k ∈ range n, k
 
-lemma triangle_succ (n : ℕ) : triangle (n+1) = triangle n+n := by
-  simp [triangle, sum_range_succ]
+lemma q37 (n : ℕ) : q2 (n+1) = q2 n+n := by
+  simp [q2, sum_range_succ]
 
-lemma triangle_bound (n : ℕ) : 2*triangle n ≤ n*n := by
+lemma q28 (n : ℕ) : 2*q2 n ≤ n*n := by
   induction n with
-  | zero => simp [triangle]
-  | succ n ih => rw [triangle_succ]; nlinarith
+  | zero => simp [q2]
+  | succ n ih => rw [q37]; nlinarith
 
-lemma triangle_mono : Monotone triangle := by
+lemma q59 : Monotone q2 := by
   intro n m h
   exact sum_le_sum_of_subset (range_mono h)
 
-noncomputable def tailKernel (t : ℤ) (n r : ℕ) : ℝ :=
+noncomputable def q6 (t : ℤ) (n r : ℕ) : ℝ :=
   (∏ i ∈ Icc 1 (n-1), (1-(2:ℝ)^i/2^(n+r))) /
     ∏ k ∈ range n, ((2:ℝ)^(n+r+k)+t)
 
-lemma tail_den_lower (t : ℤ) {n r k : ℕ}
+lemma q29 (t : ℤ) {n r k : ℕ}
     (ht : 2*|(t:ℝ)| ≤ (2:ℝ)^n) :
     (2:ℝ)^(n+r+k)/2 ≤ (2:ℝ)^(n+r+k)+t := by
   have hp : (2:ℝ)^n ≤ 2^(n+r+k) := pow_le_pow_right₀ (by norm_num) (by omega)
   linarith [neg_abs_le (t:ℝ)]
 
-lemma tail_num_factor_pos {n r i : ℕ} (hi : i ∈ Icc 1 (n-1)) :
+lemma q13 {n r i : ℕ} (hi : i ∈ Icc 1 (n-1)) :
     0 < 1-(2:ℝ)^i/2^(n+r) := by
   have him : i < n+r := by have := mem_Icc.mp hi; omega
   have hp : (2:ℝ)^i < 2^(n+r) := pow_lt_pow_right₀ (by norm_num) him
   have hq : (2:ℝ)^i/2^(n+r) < 1 := (div_lt_one (by positivity)).mpr hp
   linarith
 
-lemma tailKernel_pos (t : ℤ) {n r : ℕ}
-    (ht : 2*|(t:ℝ)| ≤ (2:ℝ)^n) : 0 < tailKernel t n r := by
+lemma q14 (t : ℤ) {n r : ℕ}
+    (ht : 2*|(t:ℝ)| ≤ (2:ℝ)^n) : 0 < q6 t n r := by
   apply div_pos
-  · exact prod_pos (fun i hi => tail_num_factor_pos hi)
+  · exact prod_pos (fun i hi => q13 hi)
   · apply prod_pos
     intro k hk
-    exact lt_of_lt_of_le (by positivity) (tail_den_lower t ht)
+    exact lt_of_lt_of_le (by positivity) (q29 t ht)
 
-lemma tailKernel_bound (t : ℤ) {n r : ℕ}
+lemma q46 (t : ℤ) {n r : ℕ}
     (ht : 2*|(t:ℝ)| ≤ (2:ℝ)^n) :
-    tailKernel t n r ≤ (2:ℝ)^n/2^(n*n+triangle n) * (1/(2:ℝ)^n)^r := by
+    q6 t n r ≤ (2:ℝ)^n/2^(n*n+q2 n) * (1/(2:ℝ)^n)^r := by
   have hnum : (∏ i ∈ Icc 1 (n-1), (1-(2:ℝ)^i/2^(n+r))) ≤ 1 := by
     apply prod_le_one
     · intro i hi
-      exact (tail_num_factor_pos hi).le
+      exact (q13 hi).le
     · intro i hi
       have hh : 0 ≤ (2:ℝ)^i/2^(n+r) := by positivity
       linarith
@@ -604,38 +598,38 @@ lemma tailKernel_bound (t : ℤ) {n r : ℕ}
     · intro k hk
       positivity
     · intro k hk
-      exact tail_den_lower t ht
+      exact q29 t ht
   have hdpos : 0 < ∏ k ∈ range n, ((2:ℝ)^(n+r+k)/2) := prod_pos (fun k hk => by positivity)
   calc
-    tailKernel t n r ≤ 1/(∏ k ∈ range n, ((2:ℝ)^(n+r+k)+t)) :=
+    q6 t n r ≤ 1/(∏ k ∈ range n, ((2:ℝ)^(n+r+k)+t)) :=
       div_le_div_of_nonneg_right hnum (lt_of_lt_of_le hdpos hd).le
     _ ≤ 1/(∏ k ∈ range n, ((2:ℝ)^(n+r+k)/2)) := one_div_le_one_div_of_le hdpos hd
     _ = _ := by
       rw [prod_div_distrib, prod_const, card_range, prod_pow_eq_pow_sum]
-      have hs : (∑ k ∈ range n, (n+r+k)) = n*(n+r)+triangle n := by
+      have hs : (∑ k ∈ range n, (n+r+k)) = n*(n+r)+q2 n := by
         rw [sum_add_distrib]
-        simp [triangle, mul_comm]
-      rw [hs, show n*(n+r)+triangle n = (n*n+triangle n)+n*r by ring,
+        simp [q2, mul_comm]
+      rw [hs, show n*(n+r)+q2 n = (n*n+q2 n)+n*r by ring,
         pow_add, pow_mul]
       simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
 
 
-lemma tailKernel_sum (t : ℤ) {n : ℕ} (hn : 0 < n)
+lemma q30 (t : ℤ) {n : ℕ} (hn : 0 < n)
     (ht : 2*|(t:ℝ)| ≤ (2:ℝ)^n) :
-    Summable (tailKernel t n) ∧ 0 < ∑' r, tailKernel t n r ∧
-      (∑' r, tailKernel t n r) ≤ (2:ℝ)^(n+1)/2^(n*n+triangle n) := by
-  let C : ℝ := (2:ℝ)^n/2^(n*n+triangle n)
+    Summable (q6 t n) ∧ 0 < ∑' r, q6 t n r ∧
+      (∑' r, q6 t n r) ≤ (2:ℝ)^(n+1)/2^(n*n+q2 n) := by
+  let C : ℝ := (2:ℝ)^n/2^(n*n+q2 n)
   have hpow : (2:ℝ) ≤ 2^n := by
     simpa using (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) hn)
   have hratio : 1/(2:ℝ)^n < 1 := (div_lt_one (by positivity)).mpr (lt_of_lt_of_le (by norm_num) hpow)
   have hg := (hasSum_geometric_of_lt_one (r := 1/(2:ℝ)^n)
     (by positivity) hratio).mul_left C
-  have hbound (r : ℕ) : ‖tailKernel t n r‖ ≤ C*(1/(2:ℝ)^n)^r := by
-    rw [Real.norm_of_nonneg (tailKernel_pos t ht).le]
-    exact tailKernel_bound t ht
-  have hs : Summable (tailKernel t n) := hg.summable.of_norm_bounded hbound
-  have hpos : 0 < ∑' r, tailKernel t n r :=
-    (tailKernel_pos t (r := 0) ht).trans_le (hs.le_tsum 0 (fun r _ => (tailKernel_pos t ht).le))
+  have hbound (r : ℕ) : ‖q6 t n r‖ ≤ C*(1/(2:ℝ)^n)^r := by
+    rw [Real.norm_of_nonneg (q14 t ht).le]
+    exact q46 t ht
+  have hs : Summable (q6 t n) := hg.summable.of_norm_bounded hbound
+  have hpos : 0 < ∑' r, q6 t n r :=
+    (q14 t (r := 0) ht).trans_le (hs.le_tsum 0 (fun r _ => (q14 t ht).le))
   refine ⟨hs,hpos,?_⟩
   have hb := hs.hasSum.norm_le_of_bounded hg hbound
   rw [Real.norm_of_nonneg hpos.le] at hb
@@ -646,7 +640,7 @@ lemma tailKernel_sum (t : ℤ) {n : ℕ} (hn : 0 < n)
       _ ≤ 1/(1/2:ℝ) := one_div_le_one_div_of_le (by norm_num) (by linarith)
       _ = 2 := by norm_num
   have hm := mul_le_mul_of_nonneg_left hi (show 0 ≤ C by dsimp [C]; positivity)
-  have he : C*2 = (2:ℝ)^(n+1)/2^(n*n+triangle n) := by
+  have he : C*2 = (2:ℝ)^(n+1)/2^(n*n+q2 n) := by
     dsimp [C]
     rw [pow_succ]
     ring
@@ -654,7 +648,7 @@ lemma tailKernel_sum (t : ℤ) {n : ℕ} (hn : 0 < n)
 
 
 
-lemma explicit_error_bound (B C m : ℕ) (hC : 1 ≤ C) (hm : 4*C+B+5 ≤ m) :
+lemma q33 (B C m : ℕ) (hC : 1 ≤ C) (hm : 4*C+B+5 ≤ m) :
     (B:ℝ)*(C:ℝ)^(12*m)*(2:ℝ)^(10*m*m+4*m+1) < (2:ℝ)^(16*m*m) := by
   have hB : (B:ℝ) ≤ (2:ℝ)^B := by exact_mod_cast (Nat.lt_two_pow_self (n := B)).le
   have hC' : (C:ℝ) ≤ (2:ℝ)^C := by exact_mod_cast (Nat.lt_two_pow_self (n := C)).le
@@ -677,24 +671,24 @@ lemma explicit_error_bound (B C m : ℕ) (hC : 1 ≤ C) (hm : 4*C+B+5 ≤ m) :
     _ < _ := pow_lt_pow_right₀ (by norm_num) hexp
 
 
-noncomputable def approximation (t : ℤ) (n m : ℕ) : ℝ :=
+noncomputable def q9 (t : ℤ) (n m : ℕ) : ℝ :=
   let x := (2:ℝ)^(m+1)/t
-  (numPoly t n).eval₂ (Int.castRingHom ℝ) x /
-    (x^(n-1)*(denPoly n).eval₂ (Int.castRingHom ℝ) x)
+  (q8 t n).eval₂ (Int.castRingHom ℝ) x /
+    (x^(n-1)*(q5 n).eval₂ (Int.castRingHom ℝ) x)
 
-noncomputable def realForm (t : ℤ) (n : ℕ) (L : ℤ[X]) : ℝ :=
-  (∑ k ∈ range n, (partialCoeff t n k:ℝ)*(t:ℝ)*
-    (lambert t-∑ h ∈ range k, 1/((2:ℝ)^(h+1)+t))) +
+noncomputable def q11 (t : ℤ) (n : ℕ) (L : ℤ[X]) : ℝ :=
+  (∑ k ∈ range n, (q3 t n k:ℝ)*(t:ℝ)*
+    (q18 t-∑ h ∈ range k, 1/((2:ℝ)^(h+1)+t))) +
   ∑ i ∈ range (n-1), (L.coeff i:ℝ)*(t:ℝ)^(n-1-i)/((2:ℝ)^(n-1-i)-1)
 
-lemma approximation_tail (t : ℤ) (ht : t ≠ 0) {n r : ℕ} (hn : 0 < n) :
-    approximation t n (n-1+r) = (t:ℝ)^(2*n-1)*tailKernel t n r := by
+lemma q43 (t : ℤ) (ht : t ≠ 0) {n r : ℕ} (hn : 0 < n) :
+    q9 t n (n-1+r) = (t:ℝ)^(2*n-1)*q6 t n r := by
   let A : ℝ := 2^(n+r)
   have hA : A ≠ 0 := by dsimp [A]; positivity
   have ht' : (t:ℝ) ≠ 0 := by exact_mod_cast ht
-  have hN : (numPoly t n).eval₂ (Int.castRingHom ℝ) (A/t) =
+  have hN : (q8 t n).eval₂ (Int.castRingHom ℝ) (A/t) =
       A^(n-1)*(∏ i ∈ Icc 1 (n-1), (1-(2:ℝ)^i/A)) := by
-    simp only [numPoly, eval₂_finsetProd, eval₂_sub, eval₂_mul, eval₂_C,
+    simp only [q8, eval₂_finsetProd, eval₂_sub, eval₂_mul, eval₂_C,
       eval₂_X, eval₂_pow, eval₂_ofNat, Int.coe_castRingHom, Int.cast_pow, Int.cast_ofNat]
     have he (i : ℕ) : (t:ℝ)*(A/t)-(2:ℝ)^i = A*(1-(2:ℝ)^i/A) := by
       field_simp
@@ -702,9 +696,9 @@ lemma approximation_tail (t : ℤ) (ht : t ≠ 0) {n r : ℕ} (hn : 0 < n) :
     simp_rw [he]
     rw [prod_mul_distrib, prod_const]
     simp
-  have hQ : (denPoly n).eval₂ (Int.castRingHom ℝ) (A/t) =
+  have hQ : (q5 n).eval₂ (Int.castRingHom ℝ) (A/t) =
       (∏ k ∈ range n, ((2:ℝ)^(n+r+k)+t))/(t:ℝ)^n := by
-    rw [real_den_eval]
+    rw [q19]
     have he (k : ℕ) : 1+(2:ℝ)^k*(A/t) = ((2:ℝ)^(n+r+k)+t)/t := by
       dsimp [A]
       rw [pow_add]
@@ -712,12 +706,12 @@ lemma approximation_tail (t : ℤ) (ht : t ≠ 0) {n r : ℕ} (hn : 0 < n) :
       <;> ring
     simp_rw [he]
     rw [prod_div_distrib, prod_const, card_range]
-  unfold approximation
+  unfold q9
   have he : n-1+r+1 = n+r := by omega
   rw [he]
-  change (numPoly t n).eval₂ (Int.castRingHom ℝ) (A/t) / _ = _
+  change (q8 t n).eval₂ (Int.castRingHom ℝ) (A/t) / _ = _
   rw [hN,hQ]
-  unfold tailKernel
+  unfold q6
   change A^(n-1)*(∏ i ∈ Icc 1 (n-1), (1-(2:ℝ)^i/A)) /
       ((A/t)^(n-1)*((∏ k ∈ range n, ((2:ℝ)^(n+r+k)+t))/(t:ℝ)^n)) =
     (t:ℝ)^(2*n-1)*((∏ i ∈ Icc 1 (n-1), (1-(2:ℝ)^i/A)) /
@@ -732,42 +726,42 @@ lemma approximation_tail (t : ℤ) (ht : t ≠ 0) {n r : ℕ} (hn : 0 < n) :
   · field_simp
     <;> ring
 
-lemma approximation_initial_zero (t : ℤ) (ht : t ≠ 0) {n m : ℕ} (hm : m+1 < n) :
-    approximation t n m = 0 := by
+lemma q17 (t : ℤ) (ht : t ≠ 0) {n m : ℕ} (hm : m+1 < n) :
+    q9 t n m = 0 := by
   have ht' : (t:ℝ) ≠ 0 := by exact_mod_cast ht
-  have hN : (numPoly t n).eval₂ (Int.castRingHom ℝ) ((2:ℝ)^(m+1)/t) = 0 := by
-    simp only [numPoly, eval₂_finsetProd, eval₂_sub, eval₂_mul, eval₂_C,
+  have hN : (q8 t n).eval₂ (Int.castRingHom ℝ) ((2:ℝ)^(m+1)/t) = 0 := by
+    simp only [q8, eval₂_finsetProd, eval₂_sub, eval₂_mul, eval₂_C,
       eval₂_X, eval₂_pow, eval₂_ofNat, Int.coe_castRingHom, Int.cast_pow, Int.cast_ofNat]
     apply prod_eq_zero (show m+1 ∈ Icc 1 (n-1) from mem_Icc.mpr ⟨by omega,by omega⟩)
     field_simp <;> ring
-  simp [approximation,hN]
+  simp [q9,hN]
 
-lemma shifted_factor (t : ℤ) (ht : t ≠ 0) (k m : ℕ) :
+lemma q53 (t : ℤ) (ht : t ≠ 0) (k m : ℕ) :
     1+(2:ℝ)^k*((2:ℝ)^(m+1)/t) = ((2:ℝ)^(m+k+1)+t)/t := by
   have ht' : (t:ℝ) ≠ 0 := by exact_mod_cast ht
   rw [show m+k+1 = k+(m+1) by omega, pow_add]
   field_simp
   <;> ring
 
-lemma hasSum_approximation (t : ℤ) (ht : t ≠ 0)
+lemma q32 (t : ℤ) (ht : t ≠ 0)
     (htp : ∀ h : ℕ, 1 ≤ h → t ≠ -(2:ℤ)^h)
     {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
     (hL : L.degree < (n-1:ℕ)) (hU : U.natDegree < n)
-    (he : numPoly t n = L * denPoly n + X^(n-1) * U) :
-    HasSum (approximation t n) (realForm t n L) := by
+    (he : q8 t n = L * q5 n + X^(n-1) * U) :
+    HasSum (q9 t n) (q11 t n L) := by
   have ht' : (t:ℝ) ≠ 0 := by exact_mod_cast ht
   have hLn : L.natDegree < n-1 := by
     by_cases hL0 : L = 0
     · simp [hL0]; omega
     exact (natDegree_lt_iff_degree_lt hL0).mpr hL
   have hfirst : HasSum (fun m : ℕ => ∑ k ∈ range n,
-      (partialCoeff t n k:ℝ)/(1+(2:ℝ)^k*((2:ℝ)^(m+1)/t)))
-      (∑ k ∈ range n, (partialCoeff t n k:ℝ)*(t:ℝ)*
-        (lambert t-∑ h ∈ range k, 1/((2:ℝ)^(h+1)+t))) := by
+      (q3 t n k:ℝ)/(1+(2:ℝ)^k*((2:ℝ)^(m+1)/t)))
+      (∑ k ∈ range n, (q3 t n k:ℝ)*(t:ℝ)*
+        (q18 t-∑ h ∈ range k, 1/((2:ℝ)^(h+1)+t))) := by
     apply hasSum_sum
     intro k hk
     simpa [div_eq_mul_inv,mul_assoc] using
-      (hasSum_shifted t ht k).mul_left (partialCoeff t n k:ℝ)
+      (q57 t ht k).mul_left (q3 t n k:ℝ)
   have hlast : HasSum (fun m : ℕ => ∑ i ∈ range (n-1),
       (L.coeff i:ℝ)*(t:ℝ)^(n-1-i)*(1/(2:ℝ)^(n-1-i))^(m+1))
       (∑ i ∈ range (n-1), (L.coeff i:ℝ)*(t:ℝ)^(n-1-i)/((2:ℝ)^(n-1-i)-1)) := by
@@ -775,18 +769,18 @@ lemma hasSum_approximation (t : ℤ) (ht : t ≠ 0)
     intro i hi
     have hij : 0 < n-1-i := by have := mem_range.mp hi; omega
     simpa [div_eq_mul_inv,mul_assoc] using
-      (hasSum_negative_dyadic (n-1-i) hij).mul_left ((L.coeff i:ℝ)*(t:ℝ)^(n-1-i))
+      (q23 (n-1-i) hij).mul_left ((L.coeff i:ℝ)*(t:ℝ)^(n-1-i))
   apply (hfirst.add hlast).congr_fun
   intro m
   have hx : (2:ℝ)^(m+1)/t ≠ 0 := div_ne_zero (by positivity) ht'
   have hd (k : ℕ) (hk : k < n) : 1+(2:ℝ)^k*((2:ℝ)^(m+1)/t) ≠ 0 := by
-    rw [shifted_factor t ht k m]
+    rw [q53 t ht k m]
     apply div_ne_zero _ ht'
     have hh : (2:ℤ)^(m+k+1)+t ≠ 0 := by
       intro hh
       exact htp (m+k+1) (by omega) (by omega)
     exact_mod_cast hh
-  rw [show approximation t n m = _ from point_decomposition hn hU he _ hx hd]
+  rw [show q9 t n m = _ from q36 hn hU he _ hx hd]
   congr 1
   rw [eval₂_eq_sum_range' (Int.castRingHom ℝ) hLn, sum_div]
   apply sum_congr rfl
@@ -801,68 +795,68 @@ lemma hasSum_approximation (t : ℤ) (ht : t ≠ 0)
   rw [hepow,mul_div_mul_right _ _ hxpow,div_pow,div_div_eq_mul_div,one_div_pow]
   simp only [← pow_mul,Nat.mul_comm (m+1) (n-1-i),Int.coe_castRingHom,div_eq_mul_inv,one_mul]
 
-lemma realForm_tail (t : ℤ) (ht : t ≠ 0)
+lemma q38 (t : ℤ) (ht : t ≠ 0)
     (htp : ∀ h : ℕ, 1 ≤ h → t ≠ -(2:ℤ)^h)
     {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
     (hL : L.degree < (n-1:ℕ)) (hU : U.natDegree < n)
-    (he : numPoly t n = L * denPoly n + X^(n-1) * U) :
-    realForm t n L = (t:ℝ)^(2*n-1)*(∑' r,tailKernel t n r) := by
-  have hs := hasSum_approximation t ht htp hn hL hU he
-  have hp : (∑ m ∈ range (n-1), approximation t n m) = 0 := by
+    (he : q8 t n = L * q5 n + X^(n-1) * U) :
+    q11 t n L = (t:ℝ)^(2*n-1)*(∑' r,q6 t n r) := by
+  have hs := q32 t ht htp hn hL hU he
+  have hp : (∑ m ∈ range (n-1), q9 t n m) = 0 := by
     apply sum_eq_zero
     intro m hm
-    exact approximation_initial_zero t ht (by have := mem_range.mp hm; omega)
+    exact q17 t ht (by have := mem_range.mp hm; omega)
   have hh := hs.summable.sum_add_tsum_nat_add (n-1)
   rw [hp,zero_add,hs.tsum_eq] at hh
   rw [← hh]
-  have hefun : (fun r => approximation t n (r+(n-1))) =
-      (fun r => (t:ℝ)^(2*n-1)*tailKernel t n r) := by
+  have hefun : (fun r => q9 t n (r+(n-1))) =
+      (fun r => (t:ℝ)^(2*n-1)*q6 t n r) := by
     funext r
-    rw [Nat.add_comm,approximation_tail t ht (by omega)]
+    rw [Nat.add_comm,q43 t ht (by omega)]
   rw [hefun,tsum_mul_left]
 
-lemma realForm_of_rational {t : ℤ} {n : ℕ} (L : ℤ[X]) {S : ℚ}
-    (hS : lambert t = (S:ℝ)) : realForm t n L = (rationalForm t n L S:ℝ) := by
-  simp [realForm,rationalForm,hS]
+lemma q31 {t : ℤ} {n : ℕ} (L : ℤ[X]) {S : ℚ}
+    (hS : q18 t = (S:ℝ)) : q11 t n L = (q12 t n L S:ℝ) := by
+  simp [q11,q12,hS]
 
-lemma mersenneProd_bound (r : ℕ) : mersenneProd r ≤ 2^(triangle (r+1)) := by
+lemma q16 (r : ℕ) : q1 r ≤ 2^(q2 (r+1)) := by
   calc
-    mersenneProd r ≤ ∏ j ∈ range r, (2^(j+1):ℕ) := prod_le_prod' (fun j _ => Nat.sub_le _ _)
+    q1 r ≤ ∏ j ∈ range r, (2^(j+1):ℕ) := prod_le_prod' (fun j _ => Nat.sub_le _ _)
     _ = 2^(∑ j ∈ range r, (j+1)) := prod_pow_eq_pow_sum _ _ _
-    _ = 2^(triangle (r+1)) := by
+    _ = 2^(q2 (r+1)) := by
       congr 1
-      rw [sum_add_distrib,triangle_succ]
-      simp [triangle]
+      rw [sum_add_distrib,q37]
+      simp [q2]
 
-lemma commonDen_bound (m : ℕ) (hm : 0 < m) : commonDen (4*m) ≤ 2^(10*m*m) := by
+lemma q52 (m : ℕ) (hm : 0 < m) : q4 (4*m) ≤ 2^(10*m*m) := by
   have hn : 1 ≤ 4*m := by omega
-  have h1 : triangle (4*m) ≤ 8*m*m := by have hh := triangle_bound (4*m); nlinarith
-  have h2 : triangle ((4*m-1)/2+1) ≤ 2*m*m := by
-    have hh := triangle_mono (show (4*m-1)/2+1 ≤ 2*m by omega)
-    have hb := triangle_bound (2*m)
+  have h1 : q2 (4*m) ≤ 8*m*m := by have hh := q28 (4*m); nlinarith
+  have h2 : q2 ((4*m-1)/2+1) ≤ 2*m*m := by
+    have hh := q59 (show (4*m-1)/2+1 ≤ 2*m by omega)
+    have hb := q28 (2*m)
     nlinarith
-  unfold commonDen
+  unfold q4
   calc
-    mersenneProd (4*m-1)*mersenneProd ((4*m-1)/2) ≤
-        2^(triangle (4*m))*2^(triangle ((4*m-1)/2+1)) :=
-      Nat.mul_le_mul (by simpa only [Nat.sub_add_cancel hn] using mersenneProd_bound (4*m-1))
-        (mersenneProd_bound _)
-    _ = 2^(triangle (4*m)+triangle ((4*m-1)/2+1)) := by rw [pow_add]
+    q1 (4*m-1)*q1 ((4*m-1)/2) ≤
+        2^(q2 (4*m))*2^(q2 ((4*m-1)/2+1)) :=
+      Nat.mul_le_mul (by simpa only [Nat.sub_add_cancel hn] using q16 (4*m-1))
+        (q16 _)
+    _ = 2^(q2 (4*m)+q2 ((4*m-1)/2+1)) := by rw [pow_add]
     _ ≤ 2^(10*m*m) := pow_le_pow_right₀ (by decide : (1:ℕ) ≤ 2) (by nlinarith)
 
-lemma shiftProd_abs_bound (t : ℤ) {n : ℕ} (hn : 0 < n) {C : ℝ}
-    (hC : 1+|(t:ℝ)| ≤ C) : |(shiftProd t n:ℝ)| ≤ C^n*(2:ℝ)^(triangle n) := by
+lemma q35 (t : ℤ) {n : ℕ} (hn : 0 < n) {C : ℝ}
+    (hC : 1+|(t:ℝ)| ≤ C) : |(q7 t n:ℝ)| ≤ C^n*(2:ℝ)^(q2 n) := by
   have hC1 : 1 ≤ C := by linarith [abs_nonneg (t:ℝ)]
-  have he : (shiftProd t n:ℝ) = ∏ h ∈ Icc 1 (n-1), ((t:ℝ)+(2:ℝ)^h) := by
-    simp [shiftProd]
-  have hs : (∑ h ∈ Icc 1 (n-1), h) = triangle n := by
+  have he : (q7 t n:ℝ) = ∏ h ∈ Icc 1 (n-1), ((t:ℝ)+(2:ℝ)^h) := by
+    simp [q7]
+  have hs : (∑ h ∈ Icc 1 (n-1), h) = q2 n := by
     have he : Icc 1 (n-1) = (range n).erase 0 := by
       ext j
       simp only [mem_Icc,mem_erase,mem_range]
       omega
     rw [he]
     have hh := sum_erase_add (range n) (fun h : ℕ => h) (mem_range.mpr hn)
-    simpa only [add_zero,triangle] using hh
+    simpa only [add_zero,q2] using hh
   rw [he,abs_prod]
   calc
     (∏ h ∈ Icc 1 (n-1), |(t:ℝ)+(2:ℝ)^h|) ≤ ∏ h ∈ Icc 1 (n-1), C*(2:ℝ)^h := by
@@ -876,33 +870,33 @@ lemma shiftProd_abs_bound (t : ℤ) {n : ℕ} (hn : 0 < n) {C : ℝ}
         have hb := mul_le_mul_of_nonneg_left hp (abs_nonneg (t:ℝ))
         have hc := mul_le_mul_of_nonneg_right hC (by positivity : (0:ℝ) ≤ 2^h)
         nlinarith
-    _ = C^(n-1)*(2:ℝ)^(triangle n) := by
+    _ = C^(n-1)*(2:ℝ)^(q2 n) := by
       rw [prod_mul_distrib,prod_const,prod_pow_eq_pow_sum,hs]
       simp
-    _ ≤ C^n*(2:ℝ)^(triangle n) := mul_le_mul_of_nonneg_right
+    _ ≤ C^n*(2:ℝ)^(q2 n) := mul_le_mul_of_nonneg_right
       (pow_le_pow_right₀ hC1 (by omega)) (by positivity)
 
-lemma realForm_abs_bound (t : ℤ) (ht : t ≠ 0)
+lemma q40 (t : ℤ) (ht : t ≠ 0)
     (htp : ∀ h : ℕ, 1 ≤ h → t ≠ -(2:ℤ)^h)
     {n : ℕ} (hn : 2 ≤ n) {L U : ℤ[X]}
     (hL : L.degree < (n-1:ℕ)) (hU : U.natDegree < n)
-    (he : numPoly t n = L * denPoly n + X^(n-1) * U)
+    (he : q8 t n = L * q5 n + X^(n-1) * U)
     (htn : 2*|(t:ℝ)| ≤ (2:ℝ)^n) {C : ℝ} (hC : 1+|(t:ℝ)| ≤ C) :
-    |realForm t n L| ≤ C^(2*n)*((2:ℝ)^(n+1)/2^(n*n+triangle n)) := by
-  obtain ⟨hs,hpos,hbound⟩ := tailKernel_sum t (by omega : 0<n) htn
+    |q11 t n L| ≤ C^(2*n)*((2:ℝ)^(n+1)/2^(n*n+q2 n)) := by
+  obtain ⟨hs,hpos,hbound⟩ := q30 t (by omega : 0<n) htn
   have hC1 : 1 ≤ C := by linarith [abs_nonneg (t:ℝ)]
   have hpow : |(t:ℝ)|^(2*n-1) ≤ C^(2*n) :=
     (pow_le_pow_left₀ (abs_nonneg _) (by linarith : |(t:ℝ)| ≤ C) _).trans
       (pow_le_pow_right₀ hC1 (by omega))
-  rw [realForm_tail t ht htp hn hL hU he,abs_mul,abs_pow,abs_of_pos hpos]
+  rw [q38 t ht htp hn hL hU he,abs_mul,abs_pow,abs_of_pos hpos]
   exact mul_le_mul hpow hbound hpos.le (by positivity)
 
-lemma realForm_small (t : ℤ) (ht : t ≠ 0)
+lemma q54 (t : ℤ) (ht : t ≠ 0)
     (htp : ∀ h : ℕ, 1 ≤ h → t ≠ -(2:ℤ)^h)
     (B m : ℕ) (hm : 4*(t.natAbs+1)+B+5 ≤ m) {L U : ℤ[X]}
     (hL : L.degree < (4*m-1:ℕ)) (hU : U.natDegree < 4*m)
-    (he : numPoly t (4*m) = L * denPoly (4*m) + X^(4*m-1) * U) :
-    (B:ℝ)*(commonDen (4*m):ℝ)*|(shiftProd t (4*m):ℝ)| *|realForm t (4*m) L| < 1 := by
+    (he : q8 t (4*m) = L * q5 (4*m) + X^(4*m-1) * U) :
+    (B:ℝ)*(q4 (4*m):ℝ)*|(q7 t (4*m):ℝ)| *|q11 t (4*m) L| < 1 := by
   let C : ℕ := t.natAbs+1
   have hmpos : 0 < m := by omega
   have hn : 2 ≤ 4*m := by omega
@@ -913,14 +907,14 @@ lemma realForm_small (t : ℤ) (ht : t ≠ 0)
     have hnat : 2*t.natAbs ≤ 4*m := by omega
     have hlo : 2*|(t:ℝ)| ≤ (4*m:ℝ) := by rw [← hta]; exact_mod_cast hnat
     exact hlo.trans (by exact_mod_cast (Nat.lt_two_pow_self (n := 4*m)).le)
-  have hD : (commonDen (4*m):ℝ) ≤ (2:ℝ)^(10*m*m) := by
-    exact_mod_cast commonDen_bound m hmpos
-  have hE := shiftProd_abs_bound t (by omega : 0<4*m) (le_of_eq hC.symm)
-  have hF := realForm_abs_bound t ht htp hn hL hU he htn (le_of_eq hC.symm)
+  have hD : (q4 (4*m):ℝ) ≤ (2:ℝ)^(10*m*m) := by
+    exact_mod_cast q52 m hmpos
+  have hE := q35 t (by omega : 0<4*m) (le_of_eq hC.symm)
+  have hF := q40 t ht htp hn hL hU he htn (le_of_eq hC.symm)
   calc
-    (B:ℝ)*(commonDen (4*m):ℝ)*|(shiftProd t (4*m):ℝ)| *|realForm t (4*m) L| ≤
-        (B:ℝ)*(2:ℝ)^(10*m*m)*((C:ℝ)^(4*m)*2^(triangle (4*m)))*
-          ((C:ℝ)^(2*(4*m))*(2^(4*m+1)/2^((4*m)*(4*m)+triangle (4*m)))) := by
+    (B:ℝ)*(q4 (4*m):ℝ)*|(q7 t (4*m):ℝ)| *|q11 t (4*m) L| ≤
+        (B:ℝ)*(2:ℝ)^(10*m*m)*((C:ℝ)^(4*m)*2^(q2 (4*m)))*
+          ((C:ℝ)^(2*(4*m))*(2^(4*m+1)/2^((4*m)*(4*m)+q2 (4*m)))) := by
       gcongr
     _ = ((B:ℝ)*(C:ℝ)^(12*m)*(2:ℝ)^(10*m*m+4*m+1))/(2:ℝ)^(16*m*m) := by
       have hp : (C:ℝ)^(4*m)*(C:ℝ)^(2*(4*m)) = (C:ℝ)^(12*m) := by
@@ -928,63 +922,63 @@ lemma realForm_small (t : ℤ) (ht : t ≠ 0)
         congr 1
         ring
       have hn' : (4*m)*(4*m) = 16*m*m := by ring
-      rw [pow_add (2:ℝ) ((4*m)*(4*m)) (triangle (4*m))]
-      have hnz : (2:ℝ)^(triangle (4*m)) ≠ 0 := by positivity
+      rw [pow_add (2:ℝ) ((4*m)*(4*m)) (q2 (4*m))]
+      have hnz : (2:ℝ)^(q2 (4*m)) ≠ 0 := by positivity
       have hbase : (2:ℝ)^(16*m*m) ≠ 0 := by positivity
       rw [hn']
       field_simp
       rw [show (2:ℝ)^(10*m*m+4*m+1) = (2:ℝ)^(10*m*m)*(2:ℝ)^(4*m+1) by
         rw [← pow_add]; congr 1]
       linear_combination (B:ℝ)*(2:ℝ)^(10*m*m)*(2:ℝ)^(4*m+1)*hp
-    _ < 1 := (div_lt_one (by positivity)).mpr (explicit_error_bound B C m (by dsimp [C]; omega) hm)
+    _ < 1 := (div_lt_one (by positivity)).mpr (q33 B C m (by dsimp [C]; omega) hm)
 
 lemma lambert_irrational (t : ℤ) (ht : t ≠ 0)
-    (htp : ∀ h : ℕ, 1 ≤ h → t ≠ -(2:ℤ)^h) : Irrational (lambert t) := by
+    (htp : ∀ h : ℕ, 1 ≤ h → t ≠ -(2:ℤ)^h) : Irrational (q18 t) := by
   intro hrat
   obtain ⟨S,hS0⟩ := hrat
-  have hS : lambert t = (S:ℝ) := hS0.symm
+  have hS : q18 t = (S:ℝ) := hS0.symm
   let B := S.den
   let m := 4*(t.natAbs+1)+B+5
   have hmpos : 0 < m := by dsimp [m]; omega
   have hn : 2 ≤ 4*m := by omega
-  obtain ⟨L,U,hL,hU,he⟩ := integer_remainders t (4*m) hn
+  obtain ⟨L,U,hL,hU,he⟩ := q42 t (4*m) hn
   have hBS : (B:ℚ)*S ∈ (Int.castRingHom ℚ).range := by
     refine ⟨S.num,?_⟩
     have hd : (S.den:ℚ) ≠ 0 := by exact_mod_cast S.den_ne_zero
     have hh := (div_eq_iff hd).mp S.num_div_den
     simpa [B,mul_comm] using hh
-  obtain ⟨z,hz⟩ := rationalForm_integral t hn L S B hBS
-  change (z:ℚ) = (B:ℚ)*(commonDen (4*m):ℚ)*(shiftProd t (4*m):ℚ)*rationalForm t (4*m) L S at hz
-  have hreal : (z:ℝ) = (B:ℝ)*(commonDen (4*m):ℝ)*(shiftProd t (4*m):ℝ)*realForm t (4*m) L := by
+  obtain ⟨z,hz⟩ := q24 t hn L S B hBS
+  change (z:ℚ) = (B:ℚ)*(q4 (4*m):ℚ)*(q7 t (4*m):ℚ)*q12 t (4*m) L S at hz
+  have hreal : (z:ℝ) = (B:ℝ)*(q4 (4*m):ℝ)*(q7 t (4*m):ℝ)*q11 t (4*m) L := by
     have hh := congrArg (fun q : ℚ => (q:ℝ)) hz
     push_cast at hh
-    rw [← realForm_of_rational L hS] at hh
+    rw [← q31 L hS] at hh
     exact hh
   have hta : (t.natAbs:ℝ) = |(t:ℝ)| := by simp only [Nat.cast_natAbs,Int.cast_abs]
   have htn : 2*|(t:ℝ)| ≤ (2:ℝ)^(4*m) := by
     have hnat : 2*t.natAbs ≤ 4*m := by dsimp [m]; omega
     have hlo : 2*|(t:ℝ)| ≤ (4*m:ℝ) := by rw [← hta]; exact_mod_cast hnat
     exact hlo.trans (by exact_mod_cast (Nat.lt_two_pow_self (n := 4*m)).le)
-  have hFne : realForm t (4*m) L ≠ 0 := by
-    rw [realForm_tail t ht htp hn hL hU he]
+  have hFne : q11 t (4*m) L ≠ 0 := by
+    rw [q38 t ht htp hn hL hU he]
     exact mul_ne_zero (pow_ne_zero _ (by exact_mod_cast ht))
-      (tailKernel_sum t (by omega : 0<4*m) htn).2.1.ne'
-  have hEne : shiftProd t (4*m) ≠ 0 := by
+      (q30 t (by omega : 0<4*m) htn).2.1.ne'
+  have hEne : q7 t (4*m) ≠ 0 := by
     apply prod_ne_zero_iff.mpr
     intro h hh
     have hhi := mem_Icc.mp hh
     exact fun hz => htp h hhi.1 (by omega)
-  have hDpos : 0 < commonDen (4*m) := Nat.mul_pos (mersenneProd_pos _) (mersenneProd_pos _)
+  have hDpos : 0 < q4 (4*m) := Nat.mul_pos (q21 _) (q21 _)
   have hz' : z ≠ 0 := by
-    have hp : (B:ℝ)*(commonDen (4*m):ℝ)*(shiftProd t (4*m):ℝ)*realForm t (4*m) L ≠ 0 := by
+    have hp : (B:ℝ)*(q4 (4*m):ℝ)*(q7 t (4*m):ℝ)*q11 t (4*m) L ≠ 0 := by
       exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by exact_mod_cast S.den_ne_zero)
         (by exact_mod_cast hDpos.ne')) (by exact_mod_cast hEne)) hFne
     intro hz0
     exact hp (by rw [← hreal,hz0]; simp)
   have hsmall : |(z:ℝ)| < 1 := by
     rw [hreal,abs_mul,abs_mul,abs_mul,abs_of_nonneg (by positivity : (0:ℝ) ≤ B),
-      abs_of_nonneg (by exact_mod_cast hDpos.le : (0:ℝ) ≤ commonDen (4*m))]
-    exact realForm_small t ht htp B m (by dsimp [m]; omega) hL hU he
+      abs_of_nonneg (by exact_mod_cast hDpos.le : (0:ℝ) ≤ q4 (4*m))]
+    exact q54 t ht htp B m (by dsimp [m]; omega) hL hU he
   have hlarge : (1:ℝ) ≤ |(z:ℝ)| := by exact_mod_cast (Int.one_le_abs hz')
   linarith
 
