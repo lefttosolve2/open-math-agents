@@ -16140,5 +16140,5451 @@
         ]
       }
     ]
+  },
+  "AlgebraicGeometry.resolution_of_singularities": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "dim ≥ 4",
+      "caption": [
+        "Hironaka proved resolution of singularities in characteristic zero in 1964. The Wikipedia article says the problem stays open for varieties of dimension at least 4 in characteristic p, and records a claim, dated 6 December 2026, sent to Bhatt and Kollár. ",
+        {
+          "link": "Resolution of singularities",
+          "href": "https://en.wikipedia.org/wiki/Resolution_of_singularities"
+        }
+      ],
+      "headline": "A proof would give a smooth model in characteristic p.",
+      "sentence": "Characteristic zero is settled. This page is the positive-characteristic range the article still marks open in dimension at least 4."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "char p",
+        "title": "Smooth model",
+        "sentence": "Every variety of dimension at least 4 over a field of characteristic p would have a nonsingular variety mapping properly and birationally onto it.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Resolution_of_singularities"
+      },
+      {
+        "icon": "proof",
+        "figure": "1964",
+        "title": "What is settled",
+        "sentence": "Hironaka’s theorem already supplies that model in characteristic zero. The 6 December 2026 claim on the same page is not a published theorem.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Resolution_of_singularities"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A resolution in characteristic p, in dimension at least 4: a nonsingular variety with a proper birational map onto the given one."
+          ],
+          [
+            "Characteristic zero, settled by Hironaka in 1964, would stay settled."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Resolution of singularities”: open for dimension at least 4 in characteristic p; a claim dated 6 December 2026 is recorded there. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Resolution_of_singularities"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wpc-sausage-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "n ≥ 42",
+      "caption": [
+        "Fejes Tóth’s sausage conjecture says that in dimension 5 and higher, the least-volume convex hull of finitely many non-overlapping unit balls is the arrangement with centres on a line. Betke and Henk proved this for dimensions 42 and above. The article says the conjecture remains open below that. ",
+        {
+          "link": "Finite sphere packing",
+          "href": "https://en.wikipedia.org/wiki/Finite_sphere_packing"
+        }
+      ],
+      "headline": "A proof would fix the least-volume arrangement in dimensions 5 through 41.",
+      "sentence": "Dimension 42 and above is a theorem. This page is the remaining range."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "5–41",
+        "title": "Open range",
+        "sentence": "In each dimension from 5 through 41, the straight “sausage” would be the least-volume convex hull of any number of non-overlapping unit balls.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Finite_sphere_packing"
+      },
+      {
+        "icon": "proof",
+        "figure": "≥ 42",
+        "title": "Proved range",
+        "sentence": "Betke and Henk proved the same statement for every dimension 42 and higher.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Finite_sphere_packing"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The sausage as the volume-minimizer in every dimension from 5 through 41."
+          ],
+          [
+            "The theorem for dimensions 42 and above would remain in place."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Finite sphere packing”, sausage-conjecture section: the conjecture is for dimension 5 upward, proved by Betke and Henk for dimensions 42 and above, and otherwise open. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Finite_sphere_packing"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-no-three-in-line-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "2n",
+      "caption": [
+        "At most 2n points of the n×n grid can have no three collinear, because 2n+1 points force three in one row. The Wikipedia article says a placement of 2n points is known for every n up to 70, and that fewer than 2n is conjectured for all large n. ",
+        {
+          "link": "No-three-in-line problem",
+          "href": "https://en.wikipedia.org/wiki/No-three-in-line_problem"
+        }
+      ],
+      "headline": "A solution would pin down the largest no-three-in-line subset of the grid.",
+      "sentence": "The pigeonhole cap is 2n. The conjecture is that large grids fall short of that cap."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "n ≤ 70",
+        "title": "Known grids",
+        "sentence": "A 2n-point placement with no three collinear is known for every n up to 70.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/No-three-in-line_problem"
+      },
+      {
+        "icon": "dimension",
+        "figure": "2n",
+        "title": "The cap",
+        "sentence": "No placement can exceed 2n. The conjecture is that the maximum is strictly smaller for every sufficiently large n.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/No-three-in-line_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The maximum, for every n, of a subset of the n×n grid with no three points on a line."
+          ],
+          [
+            "The 2n upper bound, which is elementary, would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “No-three-in-line problem”: at most 2n points; 2n is achieved for every n up to 70; fewer than 2n is conjectured for large n. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/No-three-in-line_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-tammes-problem-for-numbers-of-nodes-greater-than-14-except-24": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "n > 14",
+      "caption": [
+        "The Tammes problem asks for the largest minimal distance among n points on a sphere. The Wikipedia article says proved solutions are known only for 3 through 14 points, and for 24. ",
+        {
+          "link": "Tammes problem",
+          "href": "https://en.wikipedia.org/wiki/Tammes_problem"
+        }
+      ],
+      "headline": "A solution would give the optimal spacing for every remaining n.",
+      "sentence": "The cases 3 through 14, and 24, are already proved."
+    },
+    "cards": [
+      {
+        "icon": "atom",
+        "figure": "3–14, 24",
+        "title": "Settled counts",
+        "sentence": "The optimal spherical codes are proved for every number of points from 3 through 14, and for 24.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Tammes_problem"
+      },
+      {
+        "icon": "dimension",
+        "figure": "other n",
+        "title": "The rest",
+        "sentence": "For every other number of points the maximal minimal angle, or distance, would be known.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Tammes_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The maximal minimal distance for every n not in {3,…,14, 24}."
+          ],
+          [
+            "The proved configurations in that list would remain the optima."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Tammes problem”: solutions proved only for 3 through 14, and 24. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Tammes_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-tate-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "1963",
+      "caption": [
+        "Tate’s 1963 conjecture would describe the algebraic cycles on a smooth projective variety in terms of the Galois representation on étale cohomology. The Wikipedia article calls it a central problem on algebraic cycles and an arithmetic analogue of the Hodge conjecture. ",
+        {
+          "link": "Tate conjecture",
+          "href": "https://en.wikipedia.org/wiki/Tate_conjecture"
+        }
+      ],
+      "headline": "A proof would read algebraic cycles off Galois representations.",
+      "sentence": "The Hodge conjecture is a different page. This one is the arithmetic form."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "cycles",
+        "title": "Algebraic cycles",
+        "sentence": "Cycle classes fixed by Galois would be algebraic, in the range the conjecture states, so the cycle group would be recovered from étale cohomology.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Tate_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The identification of Galois-invariant classes with algebraic cycles, as Tate formulated it."
+          ],
+          [
+            "The Hodge conjecture, the complex-geometric analogue, would remain its own problem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Tate conjecture”: Tate, 1963; algebraic cycles via the Galois representation on étale cohomology; an arithmetic analogue of the Hodge conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Tate_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-section-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "genus ≥ 2",
+      "caption": [
+        "Grothendieck’s section conjecture describes the splittings of π₁(X) → Gal(k) for a smooth complete curve X of genus at least 2 over a field finitely generated over ℚ, in terms of the decomposition groups of the rational points. He stated it in a 1983 letter to Faltings. ",
+        {
+          "link": "Section conjecture",
+          "href": "https://en.wikipedia.org/wiki/Section_conjecture"
+        }
+      ],
+      "headline": "A proof would recover the rational points from sections of the fundamental-group extension.",
+      "sentence": "The curve has genus at least 2. Rational points would match conjugacy classes of sections."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "π₁",
+        "title": "Sections",
+        "sentence": "Each rational point would produce a section, and every section would arise from a rational point, up to conjugacy, for these curves.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Section_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A dictionary between rational points and conjugacy classes of sections, for curves of genus at least 2 over fields finitely generated over ℚ."
+          ],
+          [
+            "Faltings’s theorem on finiteness of rational points would remain a finiteness theorem, not this dictionary."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Section conjecture”: genus at least 2, field finitely generated over ℚ, stated by Grothendieck in a 1983 letter to Faltings. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Section_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-selberg-s-1-4-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "1/4",
+      "caption": [
+        "Selberg’s eigenvalue conjecture says that Laplace eigenvalues on Maass forms for congruence subgroups are at least 1/4. Selberg proved 3/16. The best bound on the Wikipedia page is 975/4096, about 0.238, due to Kim and Sarnak (2003). ",
+        {
+          "link": "Selberg's 1/4 conjecture",
+          "href": "https://en.wikipedia.org/wiki/Selberg%27s_1/4_conjecture"
+        }
+      ],
+      "headline": "A proof would raise the eigenvalue floor from 975/4096 to 1/4.",
+      "sentence": "The generalized Ramanujan conjecture for GL(2) implies this bound. The numerical floor is the part this page asks for."
+    },
+    "cards": [
+      {
+        "icon": "gap",
+        "figure": "1/4",
+        "title": "The conjectured floor",
+        "sentence": "Every Laplace eigenvalue on these Maass forms would be at least 1/4.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Selberg%27s_1/4_conjecture"
+      },
+      {
+        "icon": "strength",
+        "figure": "975/4096",
+        "title": "The proved floor",
+        "sentence": "Kim and Sarnak (2003) reach 975/4096, about 0.238. Selberg’s original floor was 3/16.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Selberg%27s_1/4_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The bound λ ≥ 1/4 for congruence Maass forms."
+          ],
+          [
+            "The Kim–Sarnak bound would remain a theorem, short of 1/4 until the conjecture is proved."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Selberg's 1/4 conjecture”: conjectured floor 1/4; Selberg’s 3/16; Kim and Sarnak, 975/4096 ≈ 0.238 (2003). ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Selberg%27s_1/4_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-abundance-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "semi-ample",
+      "caption": [
+        "The abundance conjecture says that if a projective variety has Kawamata log terminal singularities and its canonical class is nef, then that class is semi-ample: some positive multiple is base-point free. The Wikipedia article records that important cases were proved by Birkar. ",
+        {
+          "link": "Abundance conjecture",
+          "href": "https://en.wikipedia.org/wiki/Abundance_conjecture"
+        }
+      ],
+      "headline": "A proof would make a nef canonical class define a map.",
+      "sentence": "Semi-ample means some multiple has no base points, so the variety maps to the Proj of its canonical ring."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "nef",
+        "title": "Canonical class",
+        "sentence": "A nef canonical class on a klt projective variety would be semi-ample, and the model X → Proj of the canonical ring would exist.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Abundance_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Semi-ampleness of a nef canonical class in the klt setting, and the induced map to Proj."
+          ],
+          [
+            "The cases Birkar has already proved would remain theorems."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Abundance conjecture”: nef canonical class implies semi-ample for projective klt varieties; important cases due to Birkar. Kollár–Mori, Conjecture 3.12. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Abundance_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-zeeman-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "K × I",
+      "caption": [
+        "Zeeman’s collapsibility conjecture asks whether K × [0,1] is collapsible whenever K is a finite contractible 2-dimensional CW complex. The Wikipedia article says the conjecture implies the Poincaré conjecture and the Andrews–Curtis conjecture. ",
+        {
+          "link": "Zeeman conjecture",
+          "href": "https://en.wikipedia.org/wiki/Zeeman_conjecture"
+        }
+      ],
+      "headline": "A proof would give collapsibility after crossing with an interval.",
+      "sentence": "Poincaré is already a theorem. Zeeman is a stronger collapsibility statement, and it is still the claim on this page."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "2-complex",
+        "title": "Collapsible product",
+        "sentence": "For every finite contractible 2-complex K, the product with an interval would collapse to a point.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Zeeman_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Collapsibility of K × [0,1] for finite contractible 2-complexes."
+          ],
+          [
+            "The Poincaré conjecture, which Zeeman implies, is already settled and would stay settled."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Zeeman conjecture”: K × [0,1] collapsible for finite contractible 2-complexes; implies Poincaré and Andrews–Curtis. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Zeeman_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-oberwolfach-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "large n",
+      "caption": [
+        "The Oberwolfach problem asks whether the complete graph on an odd number of vertices can be decomposed into copies of a prescribed 2-regular graph, the seating pattern of circular tables. Ringel posed it in 1967. The Wikipedia article says it is known for all sufficiently large complete graphs. ",
+        {
+          "link": "Oberwolfach problem",
+          "href": "https://en.wikipedia.org/wiki/Oberwolfach_problem"
+        }
+      ],
+      "headline": "A solution would settle every remaining seating pattern.",
+      "sentence": "All sufficiently large instances are theorems. This page is every order."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "1967",
+        "title": "Every table plan",
+        "sentence": "Every 2-factor of an odd complete graph would appear as a decomposition of the edges, including the finitely many orders not covered by the large-graph theorem.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Oberwolfach_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The decomposition for every odd order and every prescribed 2-regular graph."
+          ],
+          [
+            "The theorem for all sufficiently large orders would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Oberwolfach problem”: posed by Ringel in 1967; known for all sufficiently large complete graphs. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Oberwolfach_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-weaire-phelan-structure": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "least area",
+      "caption": [
+        "Kelvin’s problem asks for a foam of equal-volume cells with least surface area. Weaire and Phelan (1993) beat Kelvin’s truncated octahedron. The Wikipedia article says the general problem remains unproved, and records a 2026 theorem of Hales and Song only for the narrower class of parallelohedra. ",
+        {
+          "link": "Weaire–Phelan structure",
+          "href": "https://en.wikipedia.org/wiki/Weaire%E2%80%93Phelan_structure"
+        }
+      ],
+      "headline": "A solution would name the least-area equal-volume foam.",
+      "sentence": "The parallelohedron case, one flat-faced cell type, is a 2026 theorem. Curved faces are this page."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "1993",
+        "title": "Best known foam",
+        "sentence": "The Weaire–Phelan foam uses less area than Kelvin’s candidate. The article says that improvement does not prove it is the minimum.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Weaire%E2%80%93Phelan_structure"
+      },
+      {
+        "icon": "proof",
+        "figure": "2026",
+        "title": "A narrower theorem",
+        "sentence": "Hales and Song proved the truncated octahedron is the unique least-area parallelohedron. The article calls that an easier version, with curved faces disallowed.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Weaire%E2%80%93Phelan_structure"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The least surface area of a partition of space into equal-volume cells."
+          ],
+          [
+            "The Hales–Song theorem for parallelohedra would remain the flat-faced case."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Weaire–Phelan structure”: Weaire–Phelan (1993) improves on Kelvin; the general foam problem remains unproved; Hales and Song (2026) settle the parallelohedron restriction. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Weaire%E2%80%93Phelan_structure"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-virasoro-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "genus 0",
+      "caption": [
+        "The Virasoro conjecture says a generating function of Gromov–Witten invariants is fixed by half of the Virasoro algebra. Eguchi, Hori, and Xiong proposed it in 1997. Liu and Tian proved the genus-0 case for every smooth projective variety in 1998. ",
+        {
+          "link": "Virasoro conjecture",
+          "href": "https://en.wikipedia.org/wiki/Virasoro_conjecture"
+        }
+      ],
+      "headline": "A proof would extend the genus-0 identity to every genus.",
+      "sentence": "Genus 0 is a theorem. Higher genus is this page."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "1998",
+        "title": "Genus 0",
+        "sentence": "Liu and Tian proved the genus-0 Virasoro constraint for every smooth projective variety.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Virasoro_conjecture"
+      },
+      {
+        "icon": "energy",
+        "figure": "g ≥ 1",
+        "title": "Higher genus",
+        "sentence": "The same constraint at genus 1 and above would hold for the Gromov–Witten generating function.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Virasoro_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The Virasoro constraints in every genus."
+          ],
+          [
+            "The genus-0 theorem of Liu and Tian would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Virasoro conjecture”: Eguchi–Hori–Xiong (1997); genus 0 proved by Liu and Tian (1998) for all smooth projective varieties. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Virasoro_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-danzer-set": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "bounded density",
+      "caption": [
+        "A Danzer set meets every convex body of volume 1. Danzer asked whether such a set can have bounded density. The Wikipedia article says several versions of the question are unsolved. ",
+        {
+          "link": "Danzer set",
+          "href": "https://en.wikipedia.org/wiki/Danzer_set"
+        }
+      ],
+      "headline": "A solution would decide whether bounded density is possible.",
+      "sentence": "The whole space is a Danzer set. The question is a discrete set whose density stays bounded."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "volume 1",
+        "title": "Every convex body",
+        "sentence": "Either a Danzer set of bounded density would be constructed, or every Danzer set would be shown to have unbounded density.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Danzer_set"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence or non-existence of a Danzer set of bounded density."
+          ],
+          [
+            "Weaker variants the article lists separately would stay separate."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Danzer set”: Danzer asked whether a set meeting every convex body of volume 1 can have bounded density. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Danzer_set"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "WilsonPrime.infinitely_many_wilson_primes": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "5, 13, 563",
+      "caption": [
+        "A Wilson prime p satisfies p² divides (p−1)! + 1. Wilson’s theorem says every prime divides that number once. The Wikipedia article says the only known Wilson primes are 5, 13, and 563. ",
+        {
+          "link": "Wilson prime",
+          "href": "https://en.wikipedia.org/wiki/Wilson_prime"
+        }
+      ],
+      "headline": "A solution would decide whether any further Wilson prime exists.",
+      "sentence": "This page asks for infinitely many. The three known examples are all the article lists."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "3 known",
+        "title": "The list",
+        "sentence": "5, 13, and 563 are the only Wilson primes the article records.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Wilson_prime"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Infinitely many primes p with (p−1)! ≡ −1 mod p², or a proof that the list is finite."
+          ],
+          [
+            "Wilson’s theorem, the congruence modulo p, would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Wilson prime”: the only known examples are 5, 13, and 563. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Wilson_prime"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-do-any-odd-weird-numbers-exist": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "odd",
+      "caption": [
+        "A weird number is abundant but not semiperfect. The Wikipedia article says infinitely many weird numbers exist — for instance 70p for every prime p ≥ 149 — and that the set has positive density. It lists the existence of an odd weird number as open. ",
+        {
+          "link": "Weird number",
+          "href": "https://en.wikipedia.org/wiki/Weird_number"
+        }
+      ],
+      "headline": "A solution would decide whether an odd weird number exists.",
+      "sentence": "Infinitely many even weird numbers are already known. Parity is the open point."
+    },
+    "cards": [
+      {
+        "icon": "congruent",
+        "figure": "70",
+        "title": "Even examples",
+        "sentence": "70 is the smallest weird number. 70p is weird for every prime p ≥ 149, so there are infinitely many even examples.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Weird_number"
+      },
+      {
+        "icon": "factor",
+        "figure": "odd",
+        "title": "The missing parity",
+        "sentence": "An odd weird number would be an odd abundant number with no subset of proper divisors summing to itself. None is known.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Weird_number"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence or non-existence of an odd weird number."
+          ],
+          [
+            "The positive-density supply of even weird numbers would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Weird number”: infinitely many weird numbers, including 70p for primes p ≥ 149; positive density; existence of an odd weird number is the listed open question. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Weird_number"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-unfriendly-partition-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "countable",
+      "caption": [
+        "An unfriendly partition splits the vertices so each vertex has at least as many neighbors outside its part as inside. Every finite graph has one, because a maximum cut is unfriendly. The Wikipedia article says the conjecture asks this for every countable graph, in two parts. ",
+        {
+          "link": "Unfriendly partition",
+          "href": "https://en.wikipedia.org/wiki/Unfriendly_partition"
+        }
+      ],
+      "headline": "A proof would give a majority cut for every countable graph.",
+      "sentence": "Finite graphs are settled by the maximum cut. Countable graphs are this page."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "2 parts",
+        "title": "Countable graphs",
+        "sentence": "Every countable graph would have a partition into two sets in which each vertex has at least half its neighbors outside its own set.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Unfriendly_partition"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A 2-color unfriendly partition of every countable graph."
+          ],
+          [
+            "The finite case, which follows from a maximum cut, would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Unfriendly partition”: the conjecture asks whether every countable graph has an unfriendly partition into two subsets. Finite graphs have one via a maximum cut. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Unfriendly_partition"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-albertson-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "cr(Kₙ)",
+      "caption": [
+        "Albertson’s conjecture (2007) says that among all graphs that need n colors, the complete graph Kₙ has the smallest crossing number. Equivalently, a graph drawn with fewer crossings than Kₙ would be (n−1)-colorable. ",
+        {
+          "link": "Albertson conjecture",
+          "href": "https://en.wikipedia.org/wiki/Albertson_conjecture"
+        }
+      ],
+      "headline": "A proof would turn a crossing bound into a color bound.",
+      "sentence": "Fewer crossings than Kₙ would force the chromatic number below n."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "2007",
+        "title": "Crossings and colors",
+        "sentence": "Every n-chromatic graph would have crossing number at least that of Kₙ.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Albertson_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The inequality cr(G) ≥ cr(Kₙ) whenever χ(G) = n."
+          ],
+          [
+            "The four color theorem, which is the planar case of coloring, would remain a separate theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Albertson conjecture”: among n-chromatic graphs, Kₙ has the smallest crossing number; stated by Albertson in 2007. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Albertson_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-values-of-the-hermite-constants-for-dimensions-other-than-1-8-and-24": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "γₙ",
+      "caption": [
+        "The Hermite constant γₙ is the greatest length of a shortest nonzero vector among unit-covolume lattices in dimension n. The Wikipedia article says the constant is known in dimensions 1–8 and 24. ",
+        {
+          "link": "Hermite constant",
+          "href": "https://en.wikipedia.org/wiki/Hermite_constant"
+        }
+      ],
+      "headline": "A solution would give γₙ in every other dimension.",
+      "sentence": "Dimensions 1 through 8, and 24, are known. This page is the rest."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "1–8, 24",
+        "title": "Known values",
+        "sentence": "γₙ is known for n from 1 through 8, and for n = 24.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hermite_constant"
+      },
+      {
+        "icon": "rank",
+        "figure": "other n",
+        "title": "The rest",
+        "sentence": "In every other dimension the maximal shortest-vector length of a unit-covolume lattice would be known.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Hermite_constant"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The exact Hermite constant in every dimension outside {1,…,8, 24}."
+          ],
+          [
+            "The known values in those dimensions would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Hermite constant”: known in dimensions 1–8 and 24. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Hermite_constant"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-lenstra-pomerance-wagstaff-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "eᵞ",
+      "caption": [
+        "The Lenstra–Pomerance–Wagstaff conjecture says there are infinitely many Mersenne primes, and that the number of them below x is asymptotic to eᵞ · log₂ log₂ x, with γ the Euler–Mascheroni constant. ",
+        {
+          "link": "Mersenne conjectures",
+          "href": "https://en.wikipedia.org/wiki/Mersenne_conjectures"
+        }
+      ],
+      "headline": "A proof would fix the count of Mersenne primes, not only their infinitude.",
+      "sentence": "The asymptotic gives the expected number with exponent below y as about eᵞ log₂ y."
+    },
+    "cards": [
+      {
+        "icon": "zeros",
+        "figure": "eᵞ log₂ log₂ x",
+        "title": "The count",
+        "sentence": "The number of Mersenne primes less than x would be asymptotic to eᵞ · log₂ log₂ x.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Mersenne_conjectures"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The asymptotic count of Mersenne primes."
+          ],
+          [
+            "A bare infinitude statement, without the asymptotic, is a weaker consequence."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Mersenne conjectures”, Lenstra–Pomerance–Wagstaff section: the number of Mersenne primes below x is asymptotically eᵞ · log₂ log₂ x. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Mersenne_conjectures"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "LittlewoodConjecture.padic_littlewood_conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "inf = 0",
+      "caption": [
+        "In 2004 de Mathan and Teulié proposed the p-adic Littlewood conjecture: for a prime p and every real α, the infimum of n · |n|_p · ‖nα‖ over n ≥ 1 is 0. They proved it for quadratic irrationals. The page says the general case is open. ",
+        {
+          "link": "Littlewood conjecture",
+          "href": "https://en.wikipedia.org/wiki/Littlewood_conjecture"
+        }
+      ],
+      "headline": "A proof would extend the quadratic case to every real α.",
+      "sentence": "The infimum uses the p-adic absolute value |n|_p = p^{−v_p(n)} and the distance from nα to the integers."
+    },
+    "cards": [
+      {
+        "icon": "modulus",
+        "figure": "p-adic",
+        "title": "Every real",
+        "sentence": "For every prime p and every real α, n |n|_p ‖nα‖ would come arbitrarily close to 0.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Littlewood_conjecture"
+      },
+      {
+        "icon": "proof",
+        "figure": "quadratic",
+        "title": "The settled case",
+        "sentence": "de Mathan and Teulié proved the statement when α is a quadratic irrational.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Littlewood_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The infimum statement for every real α and every prime p."
+          ],
+          [
+            "The quadratic case would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Littlewood conjecture”, section “The p-adic Littlewood conjecture”: de Mathan and Teulié (2004); proved for quadratic irrationals; open in general. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Littlewood_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-triangular-billiards-does-every-triangle-have-a-periodic-billiards-path": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "every triangle",
+      "caption": [
+        "The Wikipedia article on triangular billiards states the open question: does every triangle have a periodic billiard path? ",
+        {
+          "link": "Triangular billiards",
+          "href": "https://en.wikipedia.org/wiki/Triangular_billiards"
+        }
+      ],
+      "headline": "A solution would decide periodic orbits in every triangle.",
+      "sentence": "A periodic path is a closed bouncing trajectory. The question is existence in every triangular table."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "periodic",
+        "title": "Every shape",
+        "sentence": "Every triangle would contain a closed billiard trajectory, or a triangle with none would be known.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Triangular_billiards"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence of a periodic billiard orbit in every triangle."
+          ],
+          [
+            "Acute or rational triangles, where periodic orbits are already known, would remain special cases."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Triangular billiards”: the listed unsolved question is whether every triangle has a periodic billiard path. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Triangular_billiards"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-birch-tate-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "|K₂|",
+      "caption": [
+        "The Birch–Tate conjecture relates the order of the tame kernel K₂ of the ring of integers of a totally real number field to a value of its Dedekind zeta function. ",
+        {
+          "link": "Birch–Tate conjecture",
+          "href": "https://en.wikipedia.org/wiki/Birch%E2%80%93Tate_conjecture"
+        }
+      ],
+      "headline": "A proof would compute |K₂| from a zeta value.",
+      "sentence": "K₂ is the tame kernel. The conjecture ties its order to ζ_F."
+    },
+    "cards": [
+      {
+        "icon": "rank",
+        "figure": "ζ_F",
+        "title": "Tame kernel",
+        "sentence": "For a totally real number field, the order of K₂ of the integers would be given by the value of the Dedekind zeta function in the relation Birch and Tate proposed.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Birch%E2%80%93Tate_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The Birch–Tate formula for |K₂| of a totally real field."
+          ],
+          [
+            "The definition of K₂ as the center of the Steinberg group would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Birch–Tate conjecture”: |K₂| of a totally real number field is related to a value of its Dedekind zeta function. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Birch%E2%80%93Tate_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-bass-quillen-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "A[t]",
+      "caption": [
+        "The Bass–Quillen conjecture says that for a regular Noetherian ring A, extending scalars to the polynomial ring A[t₁,…,tₙ] is a bijection on isomorphism classes of finitely generated projective modules of each rank. ",
+        {
+          "link": "Bass–Quillen conjecture",
+          "href": "https://en.wikipedia.org/wiki/Bass%E2%80%93Quillen_conjecture"
+        }
+      ],
+      "headline": "A proof would say polynomial rings add no new vector bundles.",
+      "sentence": "Projective modules are the vector bundles in this statement. The base ring is regular and Noetherian."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "Vect",
+        "title": "No new bundles",
+        "sentence": "Every finitely generated projective module over A[t₁,…,tₙ] would be extended from a projective module over A, uniquely up to isomorphism.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Bass%E2%80%93Quillen_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The bijection Vect_r(A) → Vect_r(A[t₁,…,tₙ]) for regular Noetherian A."
+          ],
+          [
+            "Quillen–Suslin, the case A a field, would remain the settled special case."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Bass–Quillen conjecture”: for regular Noetherian A, extension of scalars to A[t₁,…,tₙ] bijects projective modules of each rank. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Bass%E2%80%93Quillen_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-spectral-gap-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "probability 1",
+      "caption": [
+        "The Lubotzky–Phillips–Sarnak spectral gap conjecture says that for any integer n > 2, n isometries of the 2-sphere chosen uniformly at random in SU(2) give an operator with a nontrivial spectral gap, with probability 1. ",
+        {
+          "link": "Spectral gap conjecture",
+          "href": "https://en.wikipedia.org/wiki/Spectral_gap_conjecture"
+        }
+      ],
+      "headline": "A proof would give a gap for a random set of rotations.",
+      "sentence": "The operator is the sum of the n rotations and their inverses on L²."
+    },
+    "cards": [
+      {
+        "icon": "gap",
+        "figure": "n > 2",
+        "title": "Random rotations",
+        "sentence": "For every n > 2, a uniform random n-tuple in SU(2) would produce a spectral gap with probability 1.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Spectral_gap_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A nontrivial spectral gap with probability 1, for every n > 2."
+          ],
+          [
+            "Cases already proved, including the Bourgain–Gamburd work the page records, would remain partial results."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Spectral gap conjecture”: Lubotzky–Phillips–Sarnak; for n > 2, random isometries in SU(2) yield a nontrivial spectral gap with probability 1. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Spectral_gap_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-bass-conjecture-on-the-finite-generation-of-certain-algebraic-k-groups": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Kₙ finite type",
+      "caption": [
+        "Bass’s conjecture says that for any finitely generated ℤ-algebra A, the algebraic K-groups K′ₙ(A) are finitely generated for every n ≥ 0. ",
+        {
+          "link": "Bass conjecture",
+          "href": "https://en.wikipedia.org/wiki/Bass_conjecture"
+        }
+      ],
+      "headline": "A proof would make those K-groups finitely generated.",
+      "sentence": "The groups are the K-theory of finitely generated modules, also called G-theory."
+    },
+    "cards": [
+      {
+        "icon": "rank",
+        "figure": "n ≥ 0",
+        "title": "Finite generation",
+        "sentence": "K′ₙ(A) would be a finitely generated abelian group for every n ≥ 0 and every finitely generated ℤ-algebra A.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Bass_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Finite generation of K′ₙ(A) in the sense of the Bass conjecture."
+          ],
+          [
+            "Quillen's definition of these groups would remain the definition."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Bass conjecture”: for a finitely generated ℤ-algebra A, K′ₙ(A) is finitely generated for all n ≥ 0. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Bass_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-can-every-integer-be-written-as-a-sum-of-four-perfect-cubes": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "four cubes",
+      "caption": [
+        "The page asks whether every integer is a sum of four cubes of integers, negative cubes allowed. It calls the affirmative answer a conjecture, neither proved nor disproved in the accounts it cites from 1982 and 2004, and says no integer is known to be impossible. Sierpiński and Schinzel (1959) proved it for most integers. ",
+        {
+          "link": "Sum of four cubes problem",
+          "href": "https://en.wikipedia.org/wiki/Sum_of_four_cubes_problem"
+        }
+      ],
+      "headline": "A proof would put every integer on the list.",
+      "sentence": "Most integers are already settled. The conjecture is the remaining integers, with no known obstruction."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "every integer",
+        "title": "Four cubes",
+        "sentence": "Every integer would be a³+b³+c³+d³ for some integers a, b, c, d, which may be negative.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Sum_of_four_cubes_problem"
+      },
+      {
+        "icon": "proof",
+        "figure": "1959",
+        "title": "Most integers",
+        "sentence": "Sierpiński and Schinzel proved the representation for most integers. The page says no integer has been shown impossible.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Sum_of_four_cubes_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The representation of every integer as four integer cubes."
+          ],
+          [
+            "The 1959 theorem for most integers would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Sum of four cubes problem”: every integer is conjectured to be a sum of four integer cubes; no integer is known to be impossible; most integers were settled by Sierpiński and Schinzel in 1959. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Sum_of_four_cubes_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-dirac-motzkin-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "⌊n/2⌋",
+      "caption": [
+        "An ordinary line passes through exactly two of a finite non-collinear set. Dirac (1951) conjectured that n non-collinear points determine at least ⌊n/2⌋ ordinary lines. Kelly and Moser proved at least 3n/7. ",
+        {
+          "link": "Sylvester–Gallai theorem",
+          "href": "https://en.wikipedia.org/wiki/Sylvester%E2%80%93Gallai_theorem"
+        }
+      ],
+      "headline": "A proof would raise the ordinary-line floor from 3n/7 to ⌊n/2⌋.",
+      "sentence": "Sylvester–Gallai already gives at least one ordinary line. Dirac’s conjecture is the count."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "⌊n/2⌋",
+        "title": "Dirac’s count",
+        "sentence": "Every set of n non-collinear points would determine at least ⌊n/2⌋ ordinary lines.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Sylvester%E2%80%93Gallai_theorem"
+      },
+      {
+        "icon": "strength",
+        "figure": "3n/7",
+        "title": "The proved floor",
+        "sentence": "Kelly and Moser proved at least 3n/7 ordinary lines.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Sylvester%E2%80%93Gallai_theorem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The bound ⌊n/2⌋ on the number of ordinary lines."
+          ],
+          [
+            "The Kelly–Moser bound 3n/7 would remain the previous theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Sylvester–Gallai theorem”: Dirac (1951) conjectured at least ⌊n/2⌋ ordinary lines; Kelly and Moser proved 3n/7. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Sylvester%E2%80%93Gallai_theorem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-improving-lower-and-upper-bounds-for-the-heilbronn-triangle-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the rate",
+      "caption": [
+        "Heilbronn asked how large a smallest triangle one can guarantee with n points in a square. He conjectured an inverse-square upper bound. Komlós, Pintz, and Szemerédi disproved that in 1982. The Wikipedia article says the asymptotic growth rate of the area is still unknown. ",
+        {
+          "link": "Heilbronn triangle problem",
+          "href": "https://en.wikipedia.org/wiki/Heilbronn_triangle_problem"
+        }
+      ],
+      "headline": "A solution would name the asymptotic area.",
+      "sentence": "Heilbronn’s inverse-square guess is false. The growth rate is the open question."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "1982",
+        "title": "A disproved guess",
+        "sentence": "Komlós, Pintz, and Szemerédi produced placements whose smallest triangle is larger than Heilbronn’s conjectured order, by a logarithmic factor.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Heilbronn_triangle_problem"
+      },
+      {
+        "icon": "error",
+        "figure": "unknown",
+        "title": "The rate",
+        "sentence": "The asymptotic growth of that minimal area, as n grows, would be determined.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Heilbronn_triangle_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The asymptotic order of the largest achievable minimal triangle area."
+          ],
+          [
+            "The 1982 disproof of the inverse-square conjecture would remain a disproof."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Heilbronn triangle problem”: the inverse-square conjecture was disproved in 1982; the asymptotic growth rate remains unknown. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Heilbronn_triangle_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-opaque-forest-problem-on-finding-opaque-sets-for-various-planar-shapes": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "≈ 2.639",
+      "caption": [
+        "An opaque set blocks every line of sight across a shape. For the unit square, the boundary has length 4, and a shorter forest has length about 2.639. The Wikipedia article says it is unproved that this forest is shortest, and that the shortest opaque set is at least half the perimeter. ",
+        {
+          "link": "Opaque set",
+          "href": "https://en.wikipedia.org/wiki/Opaque_set"
+        }
+      ],
+      "headline": "A solution would give the shortest barrier for the square.",
+      "sentence": "Half the perimeter is a lower bound for any convex body. The square’s best published forest is about 2.639."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "≈ 2.639",
+        "title": "Best published square",
+        "sentence": "A known opaque forest for the unit square has length about 2.639. The article says it is unproved that nothing shorter exists.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Opaque_set"
+      },
+      {
+        "icon": "strength",
+        "figure": "½ perimeter",
+        "title": "The floor",
+        "sentence": "Every opaque set of a bounded convex body is at least half the perimeter, and at most the perimeter.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Opaque_set"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The minimal length of an opaque set for the unit square, and the analogous minima for the other shapes the problem asks about."
+          ],
+          [
+            "The half-perimeter lower bound would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Opaque set”: a unit-square forest of length about 2.639; shortest length unproved; any convex body has opaque length between half the perimeter and the perimeter. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Opaque_set"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-orchard-planting-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "3-point lines",
+      "caption": [
+        "The orchard-planting problem asks for the maximum number of 3-point lines determined by n points in the plane. The Wikipedia article gives the nine-point arrangement with ten such lines as an illustration. ",
+        {
+          "link": "Orchard-planting problem",
+          "href": "https://en.wikipedia.org/wiki/Orchard-planting_problem"
+        }
+      ],
+      "headline": "A solution would give that maximum for every n.",
+      "sentence": "The count is the greatest number of lines that each contain at least three of the points."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "t₃(n)",
+        "title": "Lines of three",
+        "sentence": "The maximum number of 3-point lines among n planar points would be known for every n.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Orchard-planting_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The exact maximum for every n."
+          ],
+          [
+            "Particular arrangements, such as the nine-point ten-line figure, would remain lower bounds until they match the maximum."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Orchard-planting problem”: the maximum number of 3-point lines from n points in the plane. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Orchard-planting_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-arnold-givental-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Betti",
+      "caption": [
+        "The Arnold–Givental conjecture gives a lower bound, in terms of Betti numbers, on the number of intersections of a compact Lagrangian with a transverse Hamiltonian isotope, in the presence of an anti-symplectic involution. ",
+        {
+          "link": "Arnold–Givental conjecture",
+          "href": "https://en.wikipedia.org/wiki/Arnold%E2%80%93Givental_conjecture"
+        }
+      ],
+      "headline": "A proof would turn topology of the Lagrangian into an intersection count.",
+      "sentence": "The bound is the sum of Betti numbers. The intersection is assumed transverse."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "Betti",
+        "title": "Intersections",
+        "sentence": "A transverse Hamiltonian isotope of the Lagrangian, compatible with the anti-symplectic involution in the conjecture, would meet it in at least as many points as the Betti-number bound.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Arnold%E2%80%93Givental_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The Arnold–Givental intersection lower bound."
+          ],
+          [
+            "The Arnold conjecture without the involution is a different statement."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Arnold–Givental conjecture”: a lower bound on Lagrangian intersections given by Betti numbers, for a transverse Hamiltonian isotope fixed by an anti-symplectic involution. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Arnold%E2%80%93Givental_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-1-factorization-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "k ≥ n",
+      "caption": [
+        "Let G be k-regular on 2n vertices. The 1-factorization conjecture says: if n is odd and k ≥ n, or n is even and k ≥ n−1, then G decomposes into perfect matchings. Chetwynd and Hilton proved the case k ≥ 12n/7. Csaba, Kühn, Lo, Osthus, and Treglown confirmed the conjecture for all sufficiently large n. ",
+        {
+          "link": "Graph factorization",
+          "href": "https://en.wikipedia.org/wiki/Graph_factorization"
+        }
+      ],
+      "headline": "A proof would cover every order, not only large n.",
+      "sentence": "The large-order case is a theorem. This page is every n."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "k ≥ n",
+        "title": "The degree cut",
+        "sentence": "A k-regular graph on 2n vertices would be 1-factorable once k ≥ n for odd n, and once k ≥ n−1 for even n.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Graph_factorization"
+      },
+      {
+        "icon": "proof",
+        "figure": "12n/7",
+        "title": "What is proved",
+        "sentence": "Chetwynd and Hilton give 1-factorizations for k ≥ 12n/7. The full conjecture is known for all sufficiently large n.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Graph_factorization"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The degree thresholds for every n."
+          ],
+          [
+            "The large-n theorem and the 12n/7 bound would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Graph factorization”: the 1-factorization conjecture with the stated thresholds in n and k; Chetwynd–Hilton for k ≥ 12n/7; the large-n confirmation of Csaba, Kühn, Lo, Osthus, and Treglown. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Graph_factorization"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-perfect-1-factorization-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "K₂ₙ",
+      "caption": [
+        "A perfect 1-factorization is a decomposition into perfect matchings such that any two matchings form a Hamilton cycle. Kotzig conjectured in 1964 that every complete graph K₂ₙ with n ≥ 2 has one. The graph-factorization page states that conjecture. ",
+        {
+          "link": "Graph factorization",
+          "href": "https://en.wikipedia.org/wiki/Graph_factorization"
+        }
+      ],
+      "headline": "A proof would give that Hamilton-cycle pairing on every even complete graph.",
+      "sentence": "An ordinary 1-factorization of K₂ₙ is classical. The perfect form asks for every pair of factors."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "1964",
+        "title": "Every pair",
+        "sentence": "In a perfect 1-factorization of K₂ₙ, the union of any two 1-factors is a Hamilton cycle. Kotzig conjectured one exists for every n ≥ 2.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Graph_factorization"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A perfect 1-factorization of every K₂ₙ, n ≥ 2."
+          ],
+          [
+            "Ordinary 1-factorizations of complete graphs would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Graph factorization”, section “Perfect 1-factorization”: Kotzig (1964) conjectured that K₂ₙ has a perfect 1-factorization for every n ≥ 2. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Graph_factorization"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-berry-tabor-conjecture-in-quantum-chaos": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Poisson",
+      "caption": [
+        "The quantum-chaos page says Berry and Tabor gave strong arguments that the nearest-neighbor spacing of energy levels follows a Poisson distribution when the classical motion is regular, as opposed to the Wigner–Dyson law expected for chaotic motion. ",
+        {
+          "link": "Quantum chaos",
+          "href": "https://en.wikipedia.org/wiki/Quantum_chaos"
+        }
+      ],
+      "headline": "A proof would make the Poisson law a theorem for regular systems.",
+      "sentence": "The page reports that many integrable systems match Poisson statistics and many chaotic ones match Wigner–Dyson, and it records exceptions."
+    },
+    "cards": [
+      {
+        "icon": "zeros",
+        "figure": "Poisson",
+        "title": "Regular motion",
+        "sentence": "A generic quantum system whose classical limit is regular would have Poisson nearest-neighbor spacings, the law Berry and Tabor argued for.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Quantum_chaos"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Poisson spacing for regular classical limits, in the sense Berry and Tabor proposed."
+          ],
+          [
+            "The Wigner–Dyson prediction for chaotic systems would remain a separate statement."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Quantum chaos”: Berry and Tabor argued for a Poisson nearest-neighbor law in the case of regular motion. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Quantum_chaos"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-birkhoff": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "an ellipse",
+      "caption": [
+        "The unsolved-problems list states Birkhoff’s conjecture: if a billiard in a strictly convex table is integrable, the boundary is an ellipse. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would force an integrable convex billiard to be an ellipse.",
+      "sentence": "Strict convexity is assumed. Integrability of the billiard map is the hypothesis."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "ellipse",
+        "title": "Integrable tables",
+        "sentence": "A strictly convex planar billiard with an integrable billiard map would have an elliptical boundary.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The ellipse conclusion for strictly convex integrable billiards."
+          ],
+          [
+            "Elliptical tables, which are integrable, would remain examples."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: if a billiard table is strictly convex and integrable, its boundary is an ellipse. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "PudlakFiniteDomain.tfnp_no_complete_problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "no complete",
+      "caption": [
+        "TFNP is the class of total search problems in NP. Megiddo and Papadimitriou observed that a complete problem for TFNP would collapse complexity classes in a way they conjectured does not happen. Pudlák’s formulation says no total NP search problem is complete for TFNP under polynomial many-one reductions. ",
+        {
+          "link": "arXiv:1601.01487",
+          "href": "https://arxiv.org/abs/1601.01487"
+        }
+      ],
+      "headline": "A proof would say TFNP has no complete problem.",
+      "sentence": "Factoring, Nash equilibrium, and local search sit in TFNP. Completeness is the question."
+    },
+    "cards": [
+      {
+        "icon": "key",
+        "figure": "TFNP",
+        "title": "No complete problem",
+        "sentence": "No total NP search problem would be complete for TFNP under polynomial-time many-one reductions of search problems.",
+        "sourceLabel": "Pudlák, arXiv:1601.01487 ↗",
+        "sourceHref": "https://arxiv.org/abs/1601.01487"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The non-existence of a TFNP-complete problem under those reductions."
+          ],
+          [
+            "Membership of concrete problems such as Nash equilibrium in TFNP would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Pudlák, “Incompleteness in the finite domain”, arXiv:1601.01487. Megiddo and Papadimitriou conjectured that TFNP has no complete problem. ",
+            {
+              "link": "source",
+              "href": "https://arxiv.org/abs/1601.01487"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-cherlin-zilber-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "finite Morley",
+      "caption": [
+        "The Cherlin–Zilber conjecture, in the section of that name on the stable-group page, says that an infinite simple group of finite Morley rank is an algebraic group over an algebraically closed field. ",
+        {
+          "link": "Stable group",
+          "href": "https://en.wikipedia.org/wiki/Stable_group"
+        }
+      ],
+      "headline": "A proof would classify simple groups of finite Morley rank.",
+      "sentence": "Finite Morley rank is the model-theoretic hypothesis. The conclusion is an algebraic group."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "simple",
+        "title": "Algebraic groups",
+        "sentence": "Every infinite simple group of finite Morley rank would be an algebraic group over an algebraically closed field.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Stable_group"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The classification stated by Cherlin and Zilber."
+          ],
+          [
+            "The classification of finite simple groups would remain a separate theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Stable group”, section “The Cherlin–Zilber conjecture”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Stable_group"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-chern-s-conjecture-affine-geometry": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "χ = 0",
+      "caption": [
+        "Chern’s conjecture for affinely flat manifolds, stated in 1955, says that the Euler characteristic of a compact affine manifold is zero. The page notes that odd dimensions follow from Poincaré duality, and that a compatible metric would give the same conclusion from Chern–Gauss–Bonnet, which is not available for every flat torsion-free connection. ",
+        {
+          "link": "Chern's conjecture (affine geometry)",
+          "href": "https://en.wikipedia.org/wiki/Chern%27s_conjecture_(affine_geometry)"
+        }
+      ],
+      "headline": "A proof would force the Euler characteristic to vanish.",
+      "sentence": "The page says the conjecture was still unsolved as of 2025, with several special cases known, including dimension 2."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "χ(M) = 0",
+        "title": "Affine manifolds",
+        "sentence": "Every compact affine manifold would have Euler characteristic zero, including even dimensions with no compatible metric.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Chern%27s_conjecture_(affine_geometry)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Vanishing of the Euler characteristic for every compact affine manifold."
+          ],
+          [
+            "Odd-dimensional cases, which follow from Poincaré duality, would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Chern's conjecture (affine geometry)”: the Euler characteristic of a compact affine manifold vanishes. Stated by Chern in 1955; recorded as unsolved as of 2025. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Chern%27s_conjecture_(affine_geometry)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-yau-s-conjecture-on-the-first-eigenvalue": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "λ₁ = n",
+      "caption": [
+        "Yau’s 1982 conjecture asks whether the first Laplace–Beltrami eigenvalue of an embedded closed minimal hypersurface in the unit sphere S^{n+1} equals n. The page says it was still unsolved as of 2026. If true, the Yang–Yau inequality would bound the area of a closed embedded minimal surface of genus γ in S³ by 4π(1+γ). ",
+        {
+          "link": "Yau's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Yau%27s_conjecture_on_the_first_eigenvalue"
+        }
+      ],
+      "headline": "A proof would pin the first eigenvalue at n.",
+      "sentence": "Choi–Wang already gives λ₁ ≥ n/2 in the surface case the page cites as λ₁ ≥ 1 when n = 2. The conjecture is equality with n."
+    },
+    "cards": [
+      {
+        "icon": "gap",
+        "figure": "n",
+        "title": "The eigenvalue",
+        "sentence": "Every embedded closed minimal hypersurface of the unit sphere S^{n+1} would have first positive Laplace eigenvalue equal to n.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Yau%27s_conjecture_on_the_first_eigenvalue"
+      },
+      {
+        "icon": "dimension",
+        "figure": "4π(1+γ)",
+        "title": "A surface bound",
+        "sentence": "The page notes that the conjecture plus the Yang–Yau inequality would limit the area of a closed embedded minimal surface of genus γ in S³ by 4π(1+γ).",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Yau%27s_conjecture_on_the_first_eigenvalue"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The identity λ₁ = n for these minimal hypersurfaces."
+          ],
+          [
+            "The area consequence for minimal surfaces in S³ would follow from that identity together with Yang–Yau."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Yau's conjecture on the first eigenvalue”: λ₁ = n on an embedded closed minimal hypersurface of S^{n+1}. Unsolved as of 2026. The area bound 4π(1+γ) is the consequence the page records. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Yau%27s_conjecture_on_the_first_eigenvalue"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-uniqueness-conjecture-for-markov-numbers": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "one triple",
+      "caption": [
+        "The uniqueness conjecture says each Markov number is the largest entry of exactly one normalized solution of x² + y² + z² = 3xyz. The Markov-number page says proofs have been claimed and that none seems to be correct. Weaker variants were proved in 2020 and 2023. ",
+        {
+          "link": "Markov number",
+          "href": "https://en.wikipedia.org/wiki/Markov_number"
+        }
+      ],
+      "headline": "A proof would give one normalized triple per Markov number.",
+      "sentence": "The page treats the claimed proofs as incorrect, so the uniqueness statement is still the open claim."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "one",
+        "title": "Normalized triples",
+        "sentence": "Each Markov number would be the largest number in exactly one normalized solution of the Markov equation.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Markov_number"
+      },
+      {
+        "icon": "proof",
+        "figure": "2020, 2023",
+        "title": "Weaker forms",
+        "sentence": "Aigner’s fixed-numerator variant was proved by Rabideau and Schiffler in 2020. The fixed-denominator and fixed-sum variants were proved in 2023.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Markov_number"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Uniqueness of the normalized triple with a given largest entry."
+          ],
+          [
+            "The weaker variants proved in 2020 and 2023 would remain theorems."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Markov number”: the uniqueness conjecture, claimed proofs that the page says do not seem correct, and the weaker variants proved in 2020 and 2023. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Markov_number"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-selberg-s-orthogonality-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "orthogonal",
+      "caption": [
+        "The Selberg class is Selberg’s axiomatic family of L-functions. The Wikipedia article says the first two of Selberg’s conjectures are together called the Selberg orthogonality conjecture. ",
+        {
+          "link": "Selberg class",
+          "href": "https://en.wikipedia.org/wiki/Selberg_class"
+        }
+      ],
+      "headline": "A proof would give the orthogonality of primitive L-functions in the class.",
+      "sentence": "Orthogonality is a statement about sums of coefficients of distinct primitive elements."
+    },
+    "cards": [
+      {
+        "icon": "zeros",
+        "figure": "primitive",
+        "title": "Distinct L-functions",
+        "sentence": "Primitive elements of the Selberg class would be orthogonal in the sense of Selberg’s first two conjectures.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Selberg_class"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Selberg orthogonality for the Selberg class."
+          ],
+          [
+            "The axioms that define the class would remain the definition."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Selberg class”: the first two Selberg conjectures are called the Selberg orthogonality conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Selberg_class"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-which-transcendental-numbers-are-exponential-periods": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "periods",
+      "caption": [
+        "Kontsevich and Zagier described periods as integrals of algebraic functions over algebraic domains, and exponential periods as the larger class closed under the same operations with an exponential weight. The Wikipedia page on periods records both classes. ",
+        {
+          "link": "Period (algebraic geometry)",
+          "href": "https://en.wikipedia.org/wiki/Period_(algebraic_geometry)"
+        }
+      ],
+      "headline": "A solution would decide which classical constants are exponential periods.",
+      "sentence": "Algebraic numbers and π are periods. The exponential class is larger, and membership of a given transcendental is the question on this page."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "ℰ𝒫",
+        "title": "Membership",
+        "sentence": "For the classical constants this page asks about, one would know whether they lie in the ring of exponential periods.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Period_(algebraic_geometry)"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A decision, for each constant named on the page, of membership in the exponential periods."
+          ],
+          [
+            "The inclusion of ordinary periods in the exponential periods would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Period (algebraic geometry)”: periods and exponential periods, following Kontsevich and Zagier. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Period_(algebraic_geometry)"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-odd-incongruent-covering-systems": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "odd moduli",
+      "caption": [
+        "A covering system is a finite set of residue classes whose union is all of ℤ. Erdős asked whether the moduli can all be odd and greater than 1. The covering-system article has a section on systems of odd moduli. ",
+        {
+          "link": "Covering system",
+          "href": "https://en.wikipedia.org/wiki/Covering_system"
+        }
+      ],
+      "headline": "A solution would decide whether an odd covering system exists.",
+      "sentence": "The moduli have to be distinct and odd, and none of them is 1, or the problem is trivial."
+    },
+    "cards": [
+      {
+        "icon": "modulus",
+        "figure": "all odd",
+        "title": "A covering",
+        "sentence": "Either a finite incongruent covering of the integers by residue classes of odd moduli greater than 1 would be known, or no such covering would exist.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Covering_system"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence or non-existence of an incongruent covering system with all moduli odd and greater than 1."
+          ],
+          [
+            "Coverings that use the modulus 2 would remain examples of a different kind."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Covering system”, section “Systems of odd moduli”: Erdős’s question on a covering with all moduli odd. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Covering_system"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-dade-s-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "blocks",
+      "caption": [
+        "Dade’s conjecture relates the number of characters in a block of a finite group to the numbers of characters in blocks of its local subgroups. Dade introduced it in a series of papers beginning in 1992. ",
+        {
+          "link": "Dade's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Dade%27s_conjecture"
+        }
+      ],
+      "headline": "A proof would count block characters from local data.",
+      "sentence": "The local subgroups are the normalizers of nontrivial p-subgroups. The count is of irreducible characters."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "1992",
+        "title": "Character counts",
+        "sentence": "The number of characters of a given defect in a block would equal the alternating count of characters of blocks of local subgroups, as Dade formulated it.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Dade%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Dade’s numerical relation between global and local block characters."
+          ],
+          [
+            "The case of cyclic defect, already a theorem in many formulations, would remain a special case."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Dade's conjecture”: a relation between character counts in blocks and in blocks of local subgroups, introduced by Dade (1992). ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Dade%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-chvatal-s-toughness-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "some t",
+      "caption": [
+        "Chvátal observed that every Hamiltonian graph is 1-tough, and conjectured a toughness threshold that forces a Hamilton cycle. His original guess t = 2 was disproved by Bauer, Broersma, and Veldman (2000). The page says the existence of some larger threshold is still open. ",
+        {
+          "link": "Graph toughness",
+          "href": "https://en.wikipedia.org/wiki/Graph_toughness"
+        }
+      ],
+      "headline": "A proof would give some finite toughness level that forces a Hamilton cycle.",
+      "sentence": "Being 1-tough is necessary. The number 2 is not sufficient for every graph."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "t = 2",
+        "title": "A disproved guess",
+        "sentence": "Bauer, Broersma, and Veldman showed that toughness 2 does not force a Hamilton cycle.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Graph_toughness"
+      },
+      {
+        "icon": "strength",
+        "figure": "some t",
+        "title": "The remaining question",
+        "sentence": "Some finite t would still have the property that every t-tough graph is Hamiltonian, or no such t would exist.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Graph_toughness"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence or non-existence of a finite toughness threshold for Hamilton cycles."
+          ],
+          [
+            "The disproof of the threshold t = 2 would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Graph toughness”: Chvátal conjectured a toughness threshold for Hamiltonicity; t = 2 was disproved in 2000; existence of some threshold remains open. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Graph_toughness"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-uniform-boundedness-conjecture-for-rational-points": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "uniform",
+      "caption": [
+        "The uniform boundedness conjecture for rational points says that the number of rational points on a curve of fixed genus over a number field is bounded by a constant that depends only on the genus and the field, not on the curve. ",
+        {
+          "link": "Uniform boundedness",
+          "href": "https://en.wikipedia.org/wiki/Uniform_boundedness_conjecture_for_rational_points"
+        }
+      ],
+      "headline": "A proof would bound rational points uniformly in the genus.",
+      "sentence": "Faltings’s theorem gives finiteness for each curve. Uniformity across all curves of that genus is this conjecture."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "genus g",
+        "title": "One bound",
+        "sentence": "For each number field and each genus g ≥ 2, a single integer would bound the number of rational points of every curve of that genus.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Uniform_boundedness_conjecture_for_rational_points"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A uniform bound on rational points for curves of genus g over a fixed number field."
+          ],
+          [
+            "Faltings’s finiteness theorem would remain the non-uniform statement."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Uniform boundedness conjecture for rational points”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Uniform_boundedness_conjecture_for_rational_points"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-parshin-s-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Kᵢ ⊗ ℚ = 0",
+      "caption": [
+        "Parshin’s conjecture, also called the Beilinson–Parshin conjecture, says that for a smooth projective variety X over a finite field, the higher K-groups vanish up to torsion: Kᵢ(X) ⊗ ℚ = 0 for i > 0. The page records the case of dimension 0 by Quillen and dimension 1 by Harder. ",
+        {
+          "link": "Parshin's conjecture",
+          "href": "https://en.wikipedia.org/wiki/Parshin%27s_conjecture"
+        }
+      ],
+      "headline": "A proof would make those higher K-groups torsion.",
+      "sentence": "Dimension 0 and dimension 1 are already theorems on the page. Higher dimension is this statement."
+    },
+    "cards": [
+      {
+        "icon": "rank",
+        "figure": "i > 0",
+        "title": "Torsion K-groups",
+        "sentence": "For a smooth projective variety over a finite field, Kᵢ(X) would be a torsion group for every i > 0.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Parshin%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Vanishing of Kᵢ(X) ⊗ ℚ for i > 0, over finite fields."
+          ],
+          [
+            "The settled cases of dimension 0 and 1 would remain theorems."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Parshin's conjecture”: Kᵢ(X) ⊗ ℚ = 0 for i > 0, for smooth projective X over a finite field. Dimension 0 is Quillen; dimension 1 is Harder. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Parshin%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-piltz-divisor-problem-on-bounding-delta-k-x-d-k-x-xp-k-log-x": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Δₖ(x)",
+      "caption": [
+        "The Piltz divisor problem, on the divisor-summatory-function page, asks for the true order of the error Δₖ(x) in the count of k-fold divisors up to x. Dirichlet’s divisor problem is the case k = 2. ",
+        {
+          "link": "Divisor summatory function",
+          "href": "https://en.wikipedia.org/wiki/Divisor_summatory_function"
+        }
+      ],
+      "headline": "A solution would name the error in the k-divisor count.",
+      "sentence": "The main term is a polynomial in log x. Δₖ is the remainder."
+    },
+    "cards": [
+      {
+        "icon": "error",
+        "figure": "Δₖ",
+        "title": "The remainder",
+        "sentence": "The smallest θ such that Δₖ(x) ≪ x^θ would be known, for each k the problem asks about.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Divisor_summatory_function"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The true order of magnitude of the Piltz remainder Δₖ(x)."
+          ],
+          [
+            "Dirichlet’s divisor problem, the case k = 2, would remain the classical special case."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Divisor summatory function”, section “Piltz divisor problem”. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Divisor_summatory_function"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "Fuglede.FugledeConjecture.variants.dim_1": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the line",
+      "caption": [
+        "Fuglede’s conjecture asks whether a domain is spectral if and only if it tiles by translation. Tao refuted this in most dimensions in 2004. The unsolved-problems list still asks the question for nonconvex sets in the line and in the plane. This page is the line. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would settle tiling versus spectrum on the line.",
+      "sentence": "Higher-dimensional counterexamples are already known. The one-dimensional case is this page."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "ℝ¹",
+        "title": "The line",
+        "sentence": "A bounded positive-measure subset of the line would be spectral if and only if it tiles the line by translation.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      },
+      {
+        "icon": "proof",
+        "figure": "2004",
+        "title": "Most dimensions",
+        "sentence": "The Fuglede page records that Tao refuted the equivalence in most dimensions in 2004.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Fuglede%27s_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The spectral-versus-tiling equivalence for subsets of the line."
+          ],
+          [
+            "Tao’s higher-dimensional counterexamples would remain counterexamples."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: Fuglede’s conjecture for nonconvex sets in ℝ and ℝ². ",
+            {
+              "link": "list",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ],
+          [
+            "Wikipedia, “Fuglede's conjecture”: Tao (2004) resolved the conjecture in the negative for most dimensions. ",
+            {
+              "link": "Fuglede",
+              "href": "https://en.wikipedia.org/wiki/Fuglede%27s_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-stable-field-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "separably closed",
+      "caption": [
+        "The unsolved-problems list states the stable field conjecture: every infinite field with a stable first-order theory is separably closed. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would force stable fields to be separably closed.",
+      "sentence": "Stability is a model-theoretic restriction. Separable closure is the algebraic conclusion."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "stable",
+        "title": "Infinite fields",
+        "sentence": "Every infinite field whose first-order theory is stable would be separably closed.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The stable-field conclusion."
+          ],
+          [
+            "Algebraically closed fields, which are separably closed, would remain examples."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: every infinite field with a stable first-order theory is separably closed. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-voronoi-diagram": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Voronoi",
+      "caption": [
+        "The unsolved-problems list asks whether every higher-dimensional tiling by translations of a convex polytope has an affine transformation taking it to a Voronoi diagram. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would make translational tilers into Voronoi cells, after an affine map.",
+      "sentence": "The tile is a convex polytope. The tiling is by translations."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "affine",
+        "title": "Translational tiles",
+        "sentence": "Any convex polytope that tiles some Euclidean space by translations would be affinely equivalent to a Voronoi cell for a lattice.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The affine equivalence with a Voronoi cell, in every dimension the question covers."
+          ],
+          [
+            "Known low-dimensional cases would remain theorems."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: does every higher-dimensional tiling by translations of convex polytopes have an affine image that is a Voronoi diagram? ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-turans-problem-for-hypergraphs": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "r > 2",
+      "caption": [
+        "The Turán number T(n, k, r) is the least number of r-edges on n vertices that forces an edge in every k-set. Turán determined it for r = 2 in 1941. He posed the problem for general r in 1961. ",
+        {
+          "link": "Turán number",
+          "href": "https://en.wikipedia.org/wiki/Tur%C3%A1n_number"
+        }
+      ],
+      "headline": "A solution would give the Turán numbers for hypergraphs.",
+      "sentence": "Graphs, the case r = 2, are settled. Uniform hypergraphs are this page."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "1941",
+        "title": "Graphs",
+        "sentence": "Turán’s theorem gives T(n, k, 2).",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Tur%C3%A1n_number"
+      },
+      {
+        "icon": "list",
+        "figure": "r ≥ 3",
+        "title": "Hypergraphs",
+        "sentence": "The same minimum, for r-uniform hypergraphs with r > 2, would be known.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/Tur%C3%A1n_number"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The Turán numbers for r-uniform hypergraphs."
+          ],
+          [
+            "Turán’s graph theorem would remain the case r = 2."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “Turán number”: determined for r = 2 by Turán (1941); posed for general r by Turán (1961). ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/Tur%C3%A1n_number"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-the-borodin-kostochka-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Δ ≥ 9",
+      "caption": [
+        "The Borodin–Kostochka conjecture, as posted on the Open Problem Garden, says that a graph with maximum degree Δ ≥ 9 and clique number ω < Δ has chromatic number at most Δ − 1. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/the_borodin_kostochka_conjecture"
+        }
+      ],
+      "headline": "A proof would color those graphs with Δ − 1 colors.",
+      "sentence": "Brooks’s theorem allows Δ colors. The conjecture saves one color when there is no clique of size Δ and the degree is at least 9."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "Δ − 1",
+        "title": "Borodin–Kostochka",
+        "sentence": "If Δ ≥ 9 and ω < Δ, then χ ≤ Δ − 1.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/the_borodin_kostochka_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The color bound χ ≤ max(Δ − 1, ω) in the range Δ ≥ 9."
+          ],
+          [
+            "Brooks’s theorem would remain the Δ-color bound."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Borodin–Kostochka”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/the_borodin_kostochka_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-strong-edge-colouring-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "5Δ²/4",
+      "caption": [
+        "A strong edge-coloring is a coloring in which each color class is an induced matching. The Erdős–Nešetřil conjecture on the Open Problem Garden bounds the strong chromatic index by 5Δ²/4 when Δ is even, and by (5Δ² − 2Δ + 1)/4 when Δ is odd. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/strong_edge_colouring_conjecture"
+        }
+      ],
+      "headline": "A proof would cap the strong chromatic index at about 5Δ²/4.",
+      "sentence": "The garden says those bounds would be sharp, by a blow-up of a 5-cycle."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "5Δ²/4",
+        "title": "Strong edges",
+        "sentence": "The strong chromatic index would be at most 5Δ²/4 for even Δ, and at most (5Δ² − 2Δ + 1)/4 for odd Δ.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/strong_edge_colouring_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Those two bounds."
+          ],
+          [
+            "The garden’s 5-cycle blow-up would remain a matching lower bound."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Strong edges”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/strong_edge_colouring_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-sets-with-distinct-subset-sums": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "$500",
+      "caption": [
+        "Erdős asked for a constant c such that any subset of {1, …, n} with distinct subset sums has size at most log₂ n + c. The Open Problem Garden posts this with the Erdős–Graham prize of $500. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/sets_with_distinct_subset_sums"
+        }
+      ],
+      "headline": "A proof would cap those sets at log₂ n plus a constant.",
+      "sentence": "Distinct subset sums means different subsets have different sums. Powers of 2 show the logarithm is the right order."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "log₂ n + c",
+        "title": "Subset sums",
+        "sentence": "Some absolute c would bound every distinct-subset-sum subset of {1, …, n} by log₂ n + c.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/sets_with_distinct_subset_sums"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "An absolute additive constant over the binary logarithm."
+          ],
+          [
+            "The powers-of-two construction would remain a lower bound of about log₂ n."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Subset sums”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/sets_with_distinct_subset_sums"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-uniquely-hamiltonian-graphs": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "r > 2",
+      "caption": [
+        "Sheehan’s conjecture, on the Open Problem Garden, says a finite r-regular graph with r > 2 is not uniquely Hamiltonian: it does not have exactly one Hamilton cycle. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/uniquely_hamiltonian_graphs"
+        }
+      ],
+      "headline": "A proof would rule out a unique Hamilton cycle in every such regular graph.",
+      "sentence": "The cycle itself is 2-regular and uniquely Hamiltonian. The conjecture starts at degree 3."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "r > 2",
+        "title": "Sheehan",
+        "sentence": "No finite r-regular graph with r > 2 would have exactly one Hamilton cycle.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/uniquely_hamiltonian_graphs"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Non-existence of a uniquely Hamiltonian finite r-regular graph for every r > 2."
+          ],
+          [
+            "The 2-regular case, a single cycle, would remain uniquely Hamiltonian."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Sheehan”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/uniquely_hamiltonian_graphs"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-bouchets-6-flow-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "6-flow",
+      "caption": [
+        "Bouchet’s conjecture on the Open Problem Garden says that a bidirected graph with some nowhere-zero integer flow has a nowhere-zero 6-flow. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/bouchets_6_flow_conjecture"
+        }
+      ],
+      "headline": "A proof would reduce every finite bidirected flow to a 6-flow.",
+      "sentence": "Nowhere-zero means every edge gets a nonzero group value. The conclusion is the bound 6."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "6",
+        "title": "Bidirected flows",
+        "sentence": "Any bidirected graph that admits a nowhere-zero k-flow for some k would admit a nowhere-zero 6-flow.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/bouchets_6_flow_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The uniform 6-flow bound."
+          ],
+          [
+            "Graphs that already have a nowhere-zero 6-flow would remain examples."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Bidirected flows”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/bouchets_6_flow_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-cube-simplex-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a face",
+      "caption": [
+        "Kalai’s cube-simplex conjecture on the Open Problem Garden says that for every positive integer k there is a dimension d such that every polytope of dimension at least d has a k-dimensional face that is a simplex or a cube. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/cube_simplex_conjecture"
+        }
+      ],
+      "headline": "A proof would force a simplex or cube face in high dimension.",
+      "sentence": "The face dimension k is chosen first. The ambient dimension then grows."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "k-face",
+        "title": "Kalai",
+        "sentence": "For each k, all sufficiently high-dimensional polytopes would have a k-face that is a simplex or a cube.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/cube_simplex_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "That forced face, for every k."
+          ],
+          [
+            "Simplices and cubes themselves would remain the model faces."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Kalai”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/cube_simplex_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-the-additive-basis-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "c(p)",
+      "caption": [
+        "The Jaeger–Linial–Payan–Tarsi additive-basis conjecture on the Open Problem Garden says that for every prime p there is a constant c(p) such that the union of any c(p) bases of (ℤ/pℤ)ⁿ contains an additive basis of the space. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/the_additive_basis_conjecture"
+        }
+      ],
+      "headline": "A proof would bound how many bases are needed to guarantee an additive basis.",
+      "sentence": "The constant may depend on p and not on the dimension n."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "one c(p)",
+        "title": "Additive bases",
+        "sentence": "For each prime p, some c(p) would make every union of c(p) bases of (ℤ/pℤ)ⁿ contain an additive basis.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/the_additive_basis_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A dimension-free constant c(p) for each prime."
+          ],
+          [
+            "A single basis, which need not be an additive basis of the whole space in the strong sense of the conjecture, would remain a weaker object."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Additive bases”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/the_additive_basis_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-even-vs-odd-latin-squares": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "even n",
+      "caption": [
+        "A Latin square is even or odd according to the product of the signs of its row and column permutations. The Alon–Tarsi conjecture on the Open Problem Garden compares the numbers ELS(n) and OLS(n) for even n. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/even_vs_odd_latin_squares"
+        }
+      ],
+      "headline": "A proof would separate the even and odd Latin squares of even order.",
+      "sentence": "Even and odd refer to the signs of the row and column permutations. The garden states the comparison for even order."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "ELS(n)",
+        "title": "Alon–Tarsi",
+        "sentence": "For every even positive integer n, the comparison of ELS(n) and OLS(n) posted on the garden would be settled.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/even_vs_odd_latin_squares"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The relation between ELS(n) and OLS(n) for even n, as the garden states it."
+          ],
+          [
+            "Odd orders, where a different counting holds, would stay outside this statement."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Alon–Tarsi”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/even_vs_odd_latin_squares"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-unconditional-derandomization-of-mathcal-am": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "AM = NP",
+      "caption": [
+        "The Open Problem Garden asks for an unconditional derandomization of Arthur–Merlin games. The relation it posts is AM = NP. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/unconditional_derandomization_of_mathcal_am"
+        }
+      ],
+      "headline": "A proof would collapse Arthur–Merlin games to NP.",
+      "sentence": "AM sits between NP and the second level of the polynomial hierarchy. Equality with NP is the derandomization."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "AM",
+        "title": "Arthur–Merlin",
+        "sentence": "Every language in AM would be in NP.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/unconditional_derandomization_of_mathcal_am"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The equality AM = NP."
+          ],
+          [
+            "The inclusions NP ⊆ AM ⊆ Π₂ that are already theorems would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Arthur–Merlin”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/unconditional_derandomization_of_mathcal_am"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wpc-new-digraph-reconstruction-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "digraphs",
+      "caption": [
+        "The unsolved-problems list names the new digraph reconstruction conjecture together with the classical reconstruction conjecture: whether the isomorphism type is determined by the vertex-deleted subgraphs. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would reconstruct a digraph from its vertex-deleted pieces.",
+      "sentence": "The undirected reconstruction conjecture is a different page. This one is the digraph form the list names."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "delete one",
+        "title": "Vertex deletions",
+        "sentence": "The deck of vertex-deleted subdigraphs would determine the digraph up to isomorphism.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Reconstruction of digraphs from the vertex-deleted deck, in the sense of the new digraph reconstruction conjecture."
+          ],
+          [
+            "The undirected reconstruction conjecture would remain its own page."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: the new digraph reconstruction conjecture, listed with the classical reconstruction conjecture. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-kusner-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "2d",
+      "caption": [
+        "The unsolved-problems list states the Kusner conjecture: at most 2d equidistant points can be placed in d-dimensional L¹ space. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would cap equidistant L¹ sets at 2d points.",
+      "sentence": "Equidistant means one common distance. The norm is the L¹ norm, not the Euclidean norm."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "2d",
+        "title": "L¹ space",
+        "sentence": "No set of 2d + 1 points in d-dimensional L¹ space would be equidistant.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The upper bound of 2d equidistant points."
+          ],
+          [
+            "Any construction of 2d equidistant points would remain sharp."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: the Kusner conjecture, at most 2d equidistant points in L¹. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-do-the-ulam-numbers-have-a-positive-density": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "density",
+      "caption": [
+        "The unsolved-problems list asks whether the Ulam numbers have positive asymptotic density. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would decide the density of the Ulam numbers.",
+      "sentence": "Ulam numbers are the increasing sequence in which each term after the second is a unique sum of two earlier terms."
+    },
+    "cards": [
+      {
+        "icon": "digits",
+        "figure": "> 0",
+        "title": "Density",
+        "sentence": "The proportion of Ulam numbers up to x would tend to a positive limit, or to zero.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Whether the asymptotic density is positive."
+          ],
+          [
+            "The definition of the sequence would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: do the Ulam numbers have positive density? ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-spherical-bernstein-s-problem-a-generalization-of-bernstein-s-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "the sphere",
+      "caption": [
+        "The unsolved-problems list names the spherical Bernstein problem as a generalization of Bernstein’s problem on minimal graphs. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would settle the spherical form of Bernstein’s problem.",
+      "sentence": "Bernstein’s theorem says an entire minimal graph in R³ is a plane. The spherical problem is the generalization the list leaves open."
+    },
+    "cards": [
+      {
+        "icon": "curve",
+        "figure": "minimal",
+        "title": "Spherical Bernstein",
+        "sentence": "The spherical Bernstein problem, as named on the unsolved-problems list, would be settled.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A resolution of the spherical Bernstein problem."
+          ],
+          [
+            "Bernstein’s theorem for entire minimal graphs in R³ would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: the spherical Bernstein problem, a generalization of Bernstein’s problem. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-connellys-blooming-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "a net",
+      "caption": [
+        "The unsolved-problems list states Connelly’s blooming conjecture: every net of a convex polyhedron has a blooming, an unfolding that opens continuously without overlap. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A proof would let every convex net bloom.",
+      "sentence": "Dürer’s question, whether every convex polyhedron has some net, is a different page. Blooming asks that a given net can open."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "bloom",
+        "title": "Convex nets",
+        "sentence": "Every net of a convex polyhedron would have a continuous non-overlapping opening.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A blooming for every net of a convex polyhedron."
+          ],
+          [
+            "The existence of some net, Dürer’s question, would remain a separate problem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: Connelly’s blooming conjecture, that every net of a convex polyhedron has a blooming. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-are-the-nim-sequences-of-all-finite-octal-games-eventually-periodic": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "periodic",
+      "caption": [
+        "The unsolved-problems list asks whether the nim-sequence of every finite octal game is eventually periodic. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would decide periodicity for every finite octal game.",
+      "sentence": "An octal game is an impartial heap game given by a finite octal code. The nim-sequence records the Grundy values."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "octal",
+        "title": "Grundy values",
+        "sentence": "Every finite octal game would have an eventually periodic sequence of nimbers, or a counterexample would be known.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Eventual periodicity for every finite octal code, or a finite octal game whose nim-sequence is not eventually periodic."
+          ],
+          [
+            "Games already proved periodic would remain periodic."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: are the nim-sequences of all finite octal games eventually periodic? ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-isomorphism-problem-of-coxeter-groups": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Coxeter",
+      "caption": [
+        "The unsolved-problems list names the isomorphism problem for Coxeter groups: deciding, from two Coxeter diagrams, whether the groups are isomorphic. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would decide isomorphism of Coxeter groups from their diagrams.",
+      "sentence": "A Coxeter group is presented by a diagram of generators and braid relations. The problem is algorithmic isomorphism."
+    },
+    "cards": [
+      {
+        "icon": "fields",
+        "figure": "diagrams",
+        "title": "Isomorphism",
+        "sentence": "There would be a procedure that, given two finite Coxeter diagrams, decides whether the groups they present are isomorphic.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A decision procedure for isomorphism of Coxeter groups."
+          ],
+          [
+            "The classification of finite Coxeter groups would remain a classification of the finite case."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: the isomorphism problem of Coxeter groups. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "LeinsterGroup.infinitely_many_leinster_groups": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "infinitely many",
+      "caption": [
+        "The unsolved-problems list asks whether there are infinitely many Leinster groups. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would decide whether infinitely many Leinster groups exist.",
+      "sentence": "A Leinster group is a finite group whose order equals the sum of the orders of its proper normal subgroups."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "∞",
+        "title": "How many",
+        "sentence": "Either infinitely many Leinster groups would be known, or only finitely many would exist.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Infinitude or finiteness of the set of Leinster groups."
+          ],
+          [
+            "The finite list of known examples would remain examples."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: are there infinitely many Leinster groups? ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-finding-matching-upper-and-lower-bounds-for-k-sets-and-halving-lines": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "k-sets",
+      "caption": [
+        "The unsolved-problems list asks for matching upper and lower bounds on the number of k-sets and of halving lines determined by a finite point set. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would match the upper and lower bounds.",
+      "sentence": "A k-set is a subset of k points separable by a line. A halving line splits the set as evenly as possible."
+    },
+    "cards": [
+      {
+        "icon": "list",
+        "figure": "matching",
+        "title": "Bounds",
+        "sentence": "The best upper and lower bounds on the number of k-sets, and on the number of halving lines, would agree in order of growth.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Matching bounds for k-sets and for halving lines."
+          ],
+          [
+            "Any bound already proved would remain a bound until it is matched."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: matching upper and lower bounds for k-sets and halving lines. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "wp-dissection-into-orthoschemes-is-it-possible-for-simplices-of-every-dimension": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "every dimension",
+      "caption": [
+        "The unsolved-problems list asks whether a simplex in every dimension can be dissected into orthoschemes, simplices whose edges realize a path of orthogonalities. ",
+        {
+          "link": "Unsolved problems in mathematics",
+          "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+        }
+      ],
+      "headline": "A solution would decide orthoscheme dissections in every dimension.",
+      "sentence": "Low dimensions are the known cases. The question is every dimension."
+    },
+    "cards": [
+      {
+        "icon": "dimension",
+        "figure": "orthoschemes",
+        "title": "Simplices",
+        "sentence": "Either every simplex, in every dimension, would dissect into orthoschemes, or some dimension would be a counterexample.",
+        "sourceLabel": "Wikipedia ↗",
+        "sourceHref": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "A yes or no answer in every dimension."
+          ],
+          [
+            "Dissections already known in low dimensions would remain."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Wikipedia, “List of unsolved problems in mathematics”: dissection of simplices into orthoschemes, in every dimension. ",
+            {
+              "link": "source",
+              "href": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-growth-of-finitely-presented-groups": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "intermediate",
+      "caption": [
+        "The Open Problem Garden asks whether a finitely presented group of intermediate growth exists. Intermediate growth is faster than polynomial and slower than exponential. Grigorchuk’s group has intermediate growth and is finitely generated, not finitely presented. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/growth_of_finitely_presented_groups"
+        }
+      ],
+      "headline": "A solution would decide intermediate growth under a finite presentation.",
+      "sentence": "Finite presentation is the extra demand. Finite generation is not enough for this question."
+    },
+    "cards": [
+      {
+        "icon": "cluster",
+        "figure": "f.p.",
+        "title": "Intermediate growth",
+        "sentence": "Either a finitely presented group of intermediate growth would be known, or every finitely presented group would have polynomial or exponential growth.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/growth_of_finitely_presented_groups"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "Existence or non-existence of a finitely presented group of intermediate growth."
+          ],
+          [
+            "Grigorchuk’s finitely generated example would remain an example of intermediate growth without a finite presentation."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden, “Intermediate growth”. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/growth_of_finitely_presented_groups"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-4-connected-graphs-are-not-uniquely-hamiltonian": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "4-connected",
+      "caption": [
+        "The Open Problem Garden conjectures that no 4-connected graph is uniquely Hamiltonian. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/4_connected_graphs_are_not_uniquely_hamiltonian"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "4-connected",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden conjectures that no 4-connected graph is uniquely Hamiltonian.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/4_connected_graphs_are_not_uniquely_hamiltonian"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/4_connected_graphs_are_not_uniquely_hamiltonian"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-does-the-symmetric-chromatic-function-distinguish-trees": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "trees",
+      "caption": [
+        "The Open Problem Garden asks whether the chromatic symmetric function distinguishes non-isomorphic trees. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/does_the_symmetric_chromatic_function_distinguish_trees"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "trees",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks whether the chromatic symmetric function distinguishes non-isomorphic trees.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/does_the_symmetric_chromatic_function_distinguish_trees"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/does_the_symmetric_chromatic_function_distinguish_trees"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-jones-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Jones",
+      "caption": [
+        "The Open Problem Garden states Jones’s conjecture relating crossing number and another parameter of the graph. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/jones_conjecture"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "Jones",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden states Jones’s conjecture on the crossing number.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/jones_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/jones_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-lovasz-path-removal-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "paths",
+      "caption": [
+        "The Open Problem Garden states the Lovász path-removal conjecture on what remains after deleting a path. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/lovasz_path_removal_conjecture"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "paths",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden states the Lovász path-removal conjecture.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/lovasz_path_removal_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/lovasz_path_removal_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-star-chromatic-index-of-cubic-graphs": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "cubic",
+      "caption": [
+        "The Open Problem Garden asks for the star chromatic index of cubic graphs. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/star_chromatic_index_of_cubic_graphs"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "cubic",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks for the star chromatic index of cubic graphs.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/star_chromatic_index_of_cubic_graphs"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/star_chromatic_index_of_cubic_graphs"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-unions-of-triangle-free-graphs": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "union",
+      "caption": [
+        "The Open Problem Garden asks for the largest chromatic number of a union of two triangle-free graphs. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/unions_of_triangle_free_graphs"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "union",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks for the largest chromatic number of a union of two triangle-free graphs.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/unions_of_triangle_free_graphs"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/unions_of_triangle_free_graphs"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-every-4-connected-toroidal-graph-has-a-hamilton-cycle": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "torus",
+      "caption": [
+        "The Open Problem Garden asks whether every 4-connected toroidal graph has a Hamilton cycle. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/every_4_connected_toroidal_graph_has_a_hamilton_cycle"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "torus",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks whether every 4-connected toroidal graph has a Hamilton cycle.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/every_4_connected_toroidal_graph_has_a_hamilton_cycle"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/every_4_connected_toroidal_graph_has_a_hamilton_cycle"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-the-large-sets-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "large",
+      "caption": [
+        "The large-sets conjecture on the Open Problem Garden says that every 2-large set of positive integers is large. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/the_large_sets_conjecture"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "large",
+        "title": "The statement",
+        "sentence": "The large-sets conjecture on the Open Problem Garden says that every 2-large set of positive integers is large.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/the_large_sets_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/the_large_sets_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-is-there-an-algorithm-to-determine-if-a-triangulated-4-manifold-is-combinatorial": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "S⁴",
+      "caption": [
+        "The Open Problem Garden asks whether there is an algorithm that decides if a triangulated 4-manifold is combinatorially equivalent to the 4-sphere. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/is_there_an_algorithm_to_determine_if_a_triangulated_4_manifold_is_combinatorially_equivalent_to_the_4_sphere"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "Combinatorial equivalence is the piecewise-linear question the garden poses. The 3-sphere case is a different, settled recognition problem."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "S⁴",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks whether there is an algorithm that decides if a triangulated 4-manifold is combinatorially equivalent to the 4-sphere.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/is_there_an_algorithm_to_determine_if_a_triangulated_4_manifold_is_combinatorially_equivalent_to_the_4_sphere"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "An algorithm, or a proof that none exists, for recognizing the 4-sphere among triangulated 4-manifolds."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/is_there_an_algorithm_to_determine_if_a_triangulated_4_manifold_is_combinatorially_equivalent_to_the_4_sphere"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-which-compact-boundaryless-3-manifolds-embed-smoothly-in-the-4-sphere": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "S⁴",
+      "caption": [
+        "The Open Problem Garden asks which closed 3-manifolds embed smoothly in the 4-sphere. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/which_compact_boundaryless_3_manifolds_embed_smoothly_in_the_4_sphere"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "S⁴",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks which closed 3-manifolds embed smoothly in the 4-sphere.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/which_compact_boundaryless_3_manifolds_embed_smoothly_in_the_4_sphere"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/which_compact_boundaryless_3_manifolds_embed_smoothly_in_the_4_sphere"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-unsolvability-of-word-problem-for-2-knot-complements": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "2-knots",
+      "caption": [
+        "The Open Problem Garden asks about the solvability of the word problem for fundamental groups of complements of 2-knots. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/unsolvability_of_word_problem_for_2_knot_complements"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "2-knots",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks about the solvability of the word problem for fundamental groups of complements of 2-knots.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/unsolvability_of_word_problem_for_2_knot_complements"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/unsolvability_of_word_problem_for_2_knot_complements"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-high-connectivity-no-k-n": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "minors",
+      "caption": [
+        "The Open Problem Garden asks whether, for each n, sufficiently high connectivity forces a Kₙ minor. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/high_connectivity_no_k_n"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "minors",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks whether high connectivity forces a large complete minor.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/high_connectivity_no_k_n"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/high_connectivity_no_k_n"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-hamiltonicity-of-cayley-graphs": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Cayley",
+      "caption": [
+        "The Open Problem Garden asks whether finite connected Cayley graphs have Hamilton cycles. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/hamiltonicity_of_cayley_graphs"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "Cayley",
+        "title": "The statement",
+        "sentence": "A solution would decide Hamilton cycles in finite connected Cayley graphs, as the garden asks.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/hamiltonicity_of_cayley_graphs"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/hamiltonicity_of_cayley_graphs"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-refuting-random-3sat-instances-on-o-n-clauses-weak-form": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "3-SAT",
+      "caption": [
+        "The Open Problem Garden asks for an algorithm refuting random 3-SAT on O(n) clauses, in the weak form stated there. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/refuting_random_3sat_instances_on_o_n_clauses_weak_form"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "3-SAT",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks for an algorithm refuting random 3-SAT on O(n) clauses, in the weak form stated there.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/refuting_random_3sat_instances_on_o_n_clauses_weak_form"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/refuting_random_3sat_instances_on_o_n_clauses_weak_form"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-strong-5-cycle-double-cover-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "5 cycles",
+      "caption": [
+        "The Open Problem Garden states the strong 5-cycle double cover conjecture. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/strong_5_cycle_double_cover_conjecture"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "5 cycles",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden states the strong 5-cycle double cover conjecture.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/strong_5_cycle_double_cover_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/strong_5_cycle_double_cover_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-jorgensens-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "K₆",
+      "caption": [
+        "The Open Problem Garden states Jørgensen’s conjecture on graphs with no K₆ minor. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/jorgensens_conjecture"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "K₆",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden states Jørgensen’s conjecture on graphs with no K₆ minor.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/jorgensens_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/jorgensens_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-a-nowhere-zero-point-in-a-linear-mapping": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "nonzero",
+      "caption": [
+        "The Open Problem Garden asks whether a linear map that is nonzero on certain lines must hit a nowhere-zero vector. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/a_nowhere_zero_point_in_a_linear_mapping"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "nonzero",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks whether certain linear images contain a nowhere-zero point.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/a_nowhere_zero_point_in_a_linear_mapping"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/a_nowhere_zero_point_in_a_linear_mapping"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-are-different-notions-of-the-crossing-number-the-same": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "cr",
+      "caption": [
+        "The Open Problem Garden asks whether the standard crossing number equals the other crossing numbers it names. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/are_different_notions_of_the_crossing_number_the_same"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "cr",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden asks whether the standard crossing number equals the other crossing numbers it names.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/are_different_notions_of_the_crossing_number_the_same"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/are_different_notions_of_the_crossing_number_the_same"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-the-circular-embedding-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "circular",
+      "caption": [
+        "The Open Problem Garden states the circular embedding conjecture. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/the_circular_embedding_conjecture"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "circular",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden states the circular embedding conjecture for 2-edge-connected graphs.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/the_circular_embedding_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/the_circular_embedding_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-chords-of-longest-cycles": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "chords",
+      "caption": [
+        "The Open Problem Garden asks whether longest cycles have chords, in the graphs the page specifies. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/chords_of_longest_cycles"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "chords",
+        "title": "The statement",
+        "sentence": "A solution would decide the chord question for longest cycles, as the garden poses it.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/chords_of_longest_cycles"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The chord question on that page."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/chords_of_longest_cycles"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-adams-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "Ádám",
+      "caption": [
+        "The Open Problem Garden states Ádám’s conjecture on when two circulant digraphs are isomorphic. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/adams_conjecture"
+        }
+      ],
+      "headline": "A solution would settle the conjecture as the garden states it.",
+      "sentence": "The stake is the statement on that page. Partial results the page may list would remain partial."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "Ádám",
+        "title": "The statement",
+        "sentence": "The Open Problem Garden states Ádám’s conjecture on isomorphic circulant digraphs.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/adams_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement posted there."
+          ],
+          [
+            "Any special case the page already records as a theorem would remain a theorem."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden page for this problem. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/adams_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-faithful-cycle-covers": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "covers",
+      "caption": [
+        "The Open Problem Garden asks whether bridgeless graphs have faithful cycle covers for the admissible weightings it defines. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/faithful_cycle_covers"
+        }
+      ],
+      "headline": "A solution would settle the question the garden posts.",
+      "sentence": "The claim is the one on that page. Cases the page already lists as theorems would stay theorems."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "covers",
+        "title": "The question",
+        "sentence": "The Open Problem Garden asks whether bridgeless graphs have faithful cycle covers for the admissible weightings it defines.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/faithful_cycle_covers"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement on that page."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/faithful_cycle_covers"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-fat-4-polytopes": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "fatness",
+      "caption": [
+        "The Open Problem Garden asks whether the fatness of 4-polytopes is bounded. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/fat_4_polytopes"
+        }
+      ],
+      "headline": "A solution would settle the question the garden posts.",
+      "sentence": "The claim is the one on that page. Cases the page already lists as theorems would stay theorems."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "fatness",
+        "title": "The question",
+        "sentence": "The Open Problem Garden asks whether the fatness of 4-polytopes is bounded.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/fat_4_polytopes"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement on that page."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/fat_4_polytopes"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-black-and-white-cycle-conjecture": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "2 colors",
+      "caption": [
+        "The Open Problem Garden states the black-and-white cycle conjecture for 2-edge-colored cubic graphs. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/black_and_white_cycle_conjecture"
+        }
+      ],
+      "headline": "A solution would settle the question the garden posts.",
+      "sentence": "The claim is the one on that page. Cases the page already lists as theorems would stay theorems."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "2 colors",
+        "title": "The question",
+        "sentence": "The Open Problem Garden states the black-and-white cycle conjecture for 2-edge-colored cubic graphs.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/black_and_white_cycle_conjecture"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement on that page."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/black_and_white_cycle_conjecture"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-bases-of-many-weights": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "weights",
+      "caption": [
+        "The Open Problem Garden asks whether the bases of a matroid can take many different weights under a linear weight function. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/bases_of_many_weights"
+        }
+      ],
+      "headline": "A solution would settle the question the garden posts.",
+      "sentence": "The claim is the one on that page. Cases the page already lists as theorems would stay theorems."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "weights",
+        "title": "The question",
+        "sentence": "The Open Problem Garden asks whether the bases of a matroid can take many different weights under a linear weight function.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/bases_of_many_weights"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement on that page."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/bases_of_many_weights"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-pentagon-problem": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "C₅",
+      "caption": [
+        "The Open Problem Garden asks for the maximum number of 5-cycles in an n-vertex triangle-free graph. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/pentagon_problem"
+        }
+      ],
+      "headline": "A solution would settle the question the garden posts.",
+      "sentence": "The claim is the one on that page. Cases the page already lists as theorems would stay theorems."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "C₅",
+        "title": "The question",
+        "sentence": "The Open Problem Garden asks for the maximum number of 5-cycles in an n-vertex triangle-free graph.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/pentagon_problem"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement on that page."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/pentagon_problem"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-linial-berge-path-partition-duality": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "paths",
+      "caption": [
+        "The Open Problem Garden states the Linial–Berge path-partition duality conjecture. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/linial_berge_path_partition_duality"
+        }
+      ],
+      "headline": "A solution would settle the question the garden posts.",
+      "sentence": "The claim is the one on that page. Cases the page already lists as theorems would stay theorems."
+    },
+    "cards": [
+      {
+        "icon": "proof",
+        "figure": "paths",
+        "title": "The question",
+        "sentence": "The Open Problem Garden states the Linial–Berge path-partition duality conjecture.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/linial_berge_path_partition_duality"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the statement on that page."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/linial_berge_path_partition_duality"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "opg-mapping-planar-graphs-to-odd-cycles": {
+    "overline": "Use cases if solved",
+    "hero": {
+      "figure": "planar",
+      "caption": [
+        "The Open Problem Garden asks which planar graphs admit a homomorphism to an odd cycle, in the form posted on that page. ",
+        {
+          "link": "Open Problem Garden",
+          "href": "https://www.openproblemgarden.org/op/mapping_planar_graphs_to_odd_cycles"
+        }
+      ],
+      "headline": "A solution would settle that homomorphism question for planar graphs.",
+      "sentence": "A homomorphism to an odd cycle is a mapping of vertices that sends edges to edges of the cycle."
+    },
+    "cards": [
+      {
+        "icon": "route",
+        "figure": "odd cycle",
+        "title": "Planar graphs",
+        "sentence": "The Open Problem Garden asks which planar graphs admit a homomorphism to an odd cycle, in the form posted on that page.",
+        "sourceLabel": "Open Problem Garden ↗",
+        "sourceHref": "https://www.openproblemgarden.org/op/mapping_planar_graphs_to_odd_cycles"
+      }
+    ],
+    "detailsSummary": "Details and sources",
+    "blocks": [
+      {
+        "title": "What a solution would give",
+        "items": [
+          [
+            "The resolution of the homomorphism question posted there."
+          ]
+        ]
+      },
+      {
+        "title": "Sources",
+        "wide": true,
+        "sources": true,
+        "items": [
+          [
+            "Open Problem Garden. ",
+            {
+              "link": "source",
+              "href": "https://www.openproblemgarden.org/op/mapping_planar_graphs_to_odd_cycles"
+            }
+          ]
+        ]
+      }
+    ]
   }
 }
