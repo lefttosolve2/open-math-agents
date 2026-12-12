@@ -82,7 +82,6 @@ theorem adjusted_fiber {u : ℕ} (hu : 3 ≤ u) (hm : u%3 ≠ 0) (Q : Finset ℕ
   obtain ⟨m,k,hk,eq⟩ := data q hq
   exact ⟨m,shifted (prime q hq) m hk eq⟩
 
-
 lemma euler_bound {S : Finset ℕ} (adm : ∀ z ∈ S, S.card+3 ≤ z)
     (hX : (∏ z ∈ S, ((z:ℚ)+1)/(z-2-(S.card:ℚ))) ≤ 2101/2097) :
     (∏ z ∈ S, (z:ℚ)/(z-1)) - 1 ≤ 4/(2097*((S.card:ℚ)+3)) := by
@@ -538,126 +537,37 @@ theorem node_adjusted {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Pri
   · rw [b8191]; norm_num
   · rw [b3, b7, b31, b127, b8191]; norm_num
 
-
 end Low607
 
 namespace Low607
-set_option maxRecDepth 12000 in
-theorem prime_of_cert (p a : ℕ) (L : List ℕ) :
-    let power := Nat.binaryRec (motive := fun _ => ℕ) (1 % p)
-      (fun b _ t => (if b then a * (t * t) else t * t) % p)
-    (decide (1 < p) && (p - 1 == L.prod) && (power (p - 1) == 1) &&
-      L.all (fun q => power ((p - 1) / q) != 1)) = true →
-    (∀ q ∈ L, q.Prime) → p.Prime := by
-  intro power hc hL
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
-    bne_iff_ne, ne_eq] at hc
-  obtain ⟨⟨⟨hp, hprod⟩, hfull⟩, hall⟩ := hc
-  have cast_power (n : ℕ) : (power n : ZMod p) = (a : ZMod p) ^ n := by
-    induction n using Nat.binaryRec with
-    | zero => simp [power, Nat.binaryRec_zero, ZMod.natCast_mod]
-    | bit b n ih =>
-      unfold power
-      rw [Nat.binaryRec_eq b n (Or.inl (by
-        change ((1 % p) * (1 % p)) % p = 1 % p
-        simpa only [one_mul] using (Nat.mul_mod 1 1 p).symm))]
-      change (((if b then a * (power n * power n) else power n * power n) % p : ℕ) : ZMod p) =
-        (a : ZMod p) ^ (n.bit b)
-      rw [ZMod.natCast_mod]
-      cases b
-      · simp [Nat.bit, two_mul, pow_add, ih]
-      · simp [Nat.bit, pow_add, ih, mul_comm, pow_mul, pow_two]
-  have power_lt (n : ℕ) : power n < p := by
-    induction n using Nat.binaryRec with
-    | zero => exact Nat.mod_lt _ (by omega)
-    | bit b n _ =>
-      unfold power
-      rw [Nat.binaryRec_eq b n (Or.inl (by
-        change ((1 % p) * (1 % p)) % p = 1 % p
-        simpa only [one_mul] using (Nat.mul_mod 1 1 p).symm))]
-      exact Nat.mod_lt _ (by omega)
-  apply lucas_primality p (a : ZMod p)
-  · simpa only [hfull, Nat.cast_one] using (cast_power (p - 1)).symm
-  · intro q hq hqd h
-    rw [hprod] at hqd
-    obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hqd
-    have hqx' : q = x := (Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx
-    subst hqx'
-    have hcast : (power ((p - 1) / q) : ZMod p) = ((1 : ℕ) : ZMod p) := by
-      rw [cast_power, h, Nat.cast_one]
-    have hmod := (ZMod.natCast_eq_natCast_iff' _ _ _).mp hcast
-    exact hall q hx (by simpa only [Nat.mod_eq_of_lt (power_lt _), Nat.mod_eq_of_lt hp] using hmod)
-
 set_option maxRecDepth 16000 in
-theorem cert317371 : Nat.Prime 317371 := by
-  apply prime_of_cert 317371 12 [2, 3, 5, 71, 149] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h <;> subst q <;> first | norm_num
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
+theorem c1 : Nat.Prime 317371 := lc 12 [2, 3, 5, 71, 149]
 set_option maxRecDepth 16000 in
-theorem cert33641327 : Nat.Prime 33641327 := by
-  apply prime_of_cert 33641327 5 [2, 53, 317371] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h <;> subst q <;> first | exact cert317371 | norm_num
-
+theorem c2 : Nat.Prime 33641327 := lc 5 [2, 53, 317371] (by simp [c1] <;> norm_num)
 set_option maxRecDepth 16000 in
-theorem cert572765416193 : Nat.Prime 572765416193 := by
-  apply prime_of_cert 572765416193 3 [2, 2, 2, 2, 2, 2, 2, 2, 34061, 65687] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h | h | h | h <;> subst q <;> first | norm_num
-
+theorem c3 : Nat.Prime 572765416193 := lc 3 [2, 2, 2, 2, 2, 2, 2, 2, 34061, 65687]
 set_option maxRecDepth 16000 in
-theorem cert37802517468739 : Nat.Prime 37802517468739 := by
-  apply prime_of_cert 37802517468739 2 [2, 3, 11, 572765416193] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h <;> subst q <;> first | exact cert572765416193 | norm_num
-
+theorem c4 : Nat.Prime 37802517468739 := lc 2 [2, 3, 11, 572765416193] (by simp [c3] <;> norm_num)
 set_option maxRecDepth 16000 in
-theorem cert335631827046798245410603730138717057 : Nat.Prime 335631827046798245410603730138717057 := by
-  apply prime_of_cert 335631827046798245410603730138717057 3 [2, 2, 2, 2, 2, 2, 2, 17, 569, 1949, 109367, 33641327, 37802517468739] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst q <;> first | exact cert33641327 | exact cert37802517468739 | norm_num
-
+theorem c5 : Nat.Prime 335631827046798245410603730138717057 := lc 3 [2, 2, 2, 2, 2, 2, 2, 17, 569, 1949, 109367, 33641327, 37802517468739] (by simp [c2, c4] <;> norm_num)
 set_option maxRecDepth 16000 in
-theorem cert608633 : Nat.Prime 608633 := by
-  apply prime_of_cert 608633 3 [2, 2, 2, 76079] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h <;> subst q <;> first | norm_num
-
+theorem c6 : Nat.Prime 608633 := lc 3 [2, 2, 2, 76079]
 set_option maxRecDepth 16000 in
-theorem cert5105341 : Nat.Prime 5105341 := by
-  apply prime_of_cert 5105341 2 [2, 2, 3, 3, 5, 113, 251] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h <;> subst q <;> first | norm_num
-
+theorem c7 : Nat.Prime 5105341 := lc 2 [2, 2, 3, 3, 5, 113, 251]
 set_option maxRecDepth 16000 in
-theorem cert20528439005046674987321 : Nat.Prime 20528439005046674987321 := by
-  apply prime_of_cert 20528439005046674987321 3 [2, 2, 2, 5, 7, 353, 66841, 608633, 5105341] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h | h | h <;> subst q <;> first | exact cert608633 | exact cert5105341 | norm_num
-
+theorem c8 : Nat.Prime 20528439005046674987321 := lc 3 [2, 2, 2, 5, 7, 353, 66841, 608633, 5105341] (by simp [c7, c6] <;> norm_num)
 set_option maxRecDepth 16000 in
-theorem cert347464358599420020835395247 : Nat.Prime 347464358599420020835395247 := by
-  apply prime_of_cert 347464358599420020835395247 5 [2, 3, 7, 13, 31, 20528439005046674987321] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h <;> subst q <;> first | exact cert20528439005046674987321 | norm_num
-
+theorem c9 : Nat.Prime 347464358599420020835395247 := lc 5 [2, 3, 7, 13, 31, 20528439005046674987321] (by simp [c8] <;> norm_num)
 set_option maxRecDepth 16000 in
-theorem cert63406006407727721042109834220642811713 : Nat.Prime 63406006407727721042109834220642811713 := by
-  apply prime_of_cert 63406006407727721042109834220642811713 7 [2, 2, 2, 2, 2, 2, 3, 11, 17, 251, 20249, 347464358599420020835395247] (by decide)
-  intro q hq
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hq
-  rcases hq with h | h | h | h | h | h | h | h | h | h | h | h <;> subst q <;> first | exact cert347464358599420020835395247 | norm_num
-
+theorem c10 : Nat.Prime 63406006407727721042109834220642811713 := lc 7 [2, 2, 2, 2, 2, 2, 3, 11, 17, 251, 20249, 347464358599420020835395247] (by simp [c9] <;> norm_num)
 end Low607
 
 namespace Low607
@@ -666,7 +576,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1 hiding H1 H2 H3 main
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H3_R1.Erdos1052C7
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H3_R1_H2_R2.Erdos1052H3R1H2
-
 
 theorem kernel_lower_bound {S : Finset ℕ}
     (hadm1 : ∀ z ∈ S, 128 ≤ z ∧ S.card + 3 ≤ z)
@@ -693,8 +602,6 @@ theorem kernel_lower_bound {S : Finset ℕ}
   have hmul := (div_le_iff₀ (by linarith : (0 : ℚ) < (z : ℚ) - 2 - (S.card : ℚ))).mp hle
   have hlin : 2101 * (S.card : ℚ) + 6299 ≤ 4 * (z : ℚ) := by linarith
   exact_mod_cast hlin
-
-
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1400000 in
@@ -743,13 +650,13 @@ theorem impossible_17 {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect
     exact d
   have mA : 335631827046798245410603730138717057 ∈ S := by
     by_contra absent
-    have simple := seed _ cert335631827046798245410603730138717057 (by decide) absent
+    have simple := seed _ c5 (by decide) absent
       ((by decide : 335631827046798245410603730138717057 ∣ 2^272+1).trans oddBlock)
     have bad := T3 _ simple (by decide)
     norm_num at bad
   have mB : 63406006407727721042109834220642811713 ∈ S := by
     by_contra absent
-    have simple := seed _ cert63406006407727721042109834220642811713 (by decide) absent
+    have simple := seed _ c10 (by decide) absent
       ((by decide : 63406006407727721042109834220642811713 ∣ 2^272+1).trans oddBlock)
     have q := parent 839 (by norm_num) (by decide) (big_notMem hNb (by decide)) _ simple (by decide)
     have bad := small 839 (by norm_num) ((hmem 839).mp q).2.2.1 (by decide)

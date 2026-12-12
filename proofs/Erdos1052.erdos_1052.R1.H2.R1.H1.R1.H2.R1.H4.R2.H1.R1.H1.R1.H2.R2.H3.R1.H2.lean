@@ -131,191 +131,22 @@ end OMA.Weight257Companion607
 
 namespace OMA.Weight257Companion607
 
-namespace Pratt
-
-private theorem fold_sound (p g : ℕ) (bits : List Bool) (e v : ℕ)
-    (hv : (v : ZMod p)=(g : ZMod p)^e) :
-    ((bits.foldl (fun z b => z*z*(if b then g else 1)%p) v : ℕ) : ZMod p) =
-      (g : ZMod p)^(bits.foldl (fun n b => 2*n+(if b then 1 else 0)) e) := by
-  induction bits generalizing e v with
-  | nil => exact hv
-  | cons b bs ih =>
-    simp only [List.foldl_cons]
-    apply ih
-    rw [ZMod.natCast_mod]
-    cases b <;> simp [hv,Nat.mul_comm 2 e,pow_add,pow_mul,pow_two]
-
-theorem checked_pow {p g e r : ℕ} (bits : List Bool)
-    (he : bits.foldl (fun n b => 2*n+(if b then 1 else 0)) 0 = e)
-    (hr : bits.foldl (fun z b => z*z*(if b then g else 1)%p) 1 = r) :
-    (g : ZMod p)^e = r := by
-  have h := fold_sound p g bits 0 1 (by simp)
-  rw [he,hr] at h
-  exact h.symm
-
-theorem binary_pow {p g e r : ℕ} (width : ℕ)
-    (he : ((List.range width).reverse.map (fun i => e.testBit i)).foldl
-      (fun n b => 2*n+(if b then 1 else 0)) 0 = e)
-    (hr : ((List.range width).reverse.map (fun i => e.testBit i)).foldl
-      (fun z b => z*z*(if b then g else 1)%p) 1 = r) : (g : ZMod p)^e = r :=
-  checked_pow _ he hr
-
-theorem certify {p g : ℕ} (fs : List ℕ) (hf : fs.prod=p-1)
-    (one : (g : ZMod p)^(p-1)=1)
-    (steps : ∀ r∈fs, r.Prime ∧ (g : ZMod p)^((p-1)/r)≠1) : p.Prime := by
-  apply lucas_primality p (g : ZMod p) one
-  intro q hq hdiv
-  obtain ⟨r,hr,hd⟩ := (Nat.prime_iff.mp hq).dvd_prod_iff.mp (hf ▸ hdiv)
-  have eq := (Nat.prime_dvd_prime_iff_eq hq (steps r hr).1).mp hd
-  exact eq ▸ (steps r hr).2
-
-end Pratt
-
 namespace SeedPrime
-private theorem p2 : Nat.Prime 2 := by decide +kernel
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-private theorem p3 : Nat.Prime 3 := by decide +kernel
-
-private theorem p23 : Nat.Prime 23 := by decide +kernel
-
-theorem p1130497 : Nat.Prime 1130497 := by
-  let fs : List ℕ := [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 23]
-  refine Pratt.certify (p:=1130497) (g:=5) fs (by decide +kernel) ?_ ?_
-  · exact Pratt.binary_pow (p:=1130497) (g:=5) (r:=1) 21 (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have cases : ∀q∈fs, q=2 ∨ q=3 ∨ q=23 := by decide +kernel
-    rcases cases q hq with rfl|rfl|rfl
-    · refine ⟨p2,?_⟩
-      rw [Pratt.binary_pow (p:=1130497) (g:=5) (r:=1130496) 20 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p3,?_⟩
-      rw [Pratt.binary_pow (p:=1130497) (g:=5) (r:=153649) 19 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p23,?_⟩
-      rw [Pratt.binary_pow (p:=1130497) (g:=5) (r:=28724) 16 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-
-private theorem p13 : Nat.Prime 13 := by decide +kernel
-
-theorem p79873 : Nat.Prime 79873 := by
-  let fs : List ℕ := [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 13]
-  refine Pratt.certify (p:=79873) (g:=7) fs (by decide +kernel) ?_ ?_
-  · exact Pratt.binary_pow (p:=79873) (g:=7) (r:=1) 17 (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have cases : ∀q∈fs, q=2 ∨ q=3 ∨ q=13 := by decide +kernel
-    rcases cases q hq with rfl|rfl|rfl
-    · refine ⟨p2,?_⟩
-      rw [Pratt.binary_pow (p:=79873) (g:=7) (r:=79872) 16 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p3,?_⟩
-      rw [Pratt.binary_pow (p:=79873) (g:=7) (r:=66111) 15 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p13,?_⟩
-      rw [Pratt.binary_pow (p:=79873) (g:=7) (r:=6104) 13 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-
-theorem p39937 : Nat.Prime 39937 := by
-  let fs : List ℕ := [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 13]
-  refine Pratt.certify (p:=39937) (g:=5) fs (by decide +kernel) ?_ ?_
-  · exact Pratt.binary_pow (p:=39937) (g:=5) (r:=1) 16 (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have cases : ∀q∈fs, q=2 ∨ q=3 ∨ q=13 := by decide +kernel
-    rcases cases q hq with rfl|rfl|rfl
-    · refine ⟨p2,?_⟩
-      rw [Pratt.binary_pow (p:=39937) (g:=5) (r:=39936) 15 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p3,?_⟩
-      rw [Pratt.binary_pow (p:=39937) (g:=5) (r:=4517) 14 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p13,?_⟩
-      rw [Pratt.binary_pow (p:=39937) (g:=5) (r:=28906) 12 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-
-private theorem p19 : Nat.Prime 19 := by decide +kernel
-
-theorem p2101249 : Nat.Prime 2101249 := by
-  let fs : List ℕ := [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 19]
-  refine Pratt.certify (p:=2101249) (g:=7) fs (by decide +kernel) ?_ ?_
-  · exact Pratt.binary_pow (p:=2101249) (g:=7) (r:=1) 22 (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have cases : ∀q∈fs, q=2 ∨ q=3 ∨ q=19 := by decide +kernel
-    rcases cases q hq with rfl|rfl|rfl
-    · refine ⟨p2,?_⟩
-      rw [Pratt.binary_pow (p:=2101249) (g:=7) (r:=2101248) 21 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p3,?_⟩
-      rw [Pratt.binary_pow (p:=2101249) (g:=7) (r:=631757) 20 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p19,?_⟩
-      rw [Pratt.binary_pow (p:=2101249) (g:=7) (r:=1591741) 17 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-
-private theorem p5 : Nat.Prime 5 := by decide +kernel
-
-private theorem p29 : Nat.Prime 29 := by decide +kernel
-
-private theorem p1907 : Nat.Prime 1907 := by decide +kernel
-
-theorem p3397816321 : Nat.Prime 3397816321 := by
-  let fs : List ℕ := [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 29, 1907]
-  refine Pratt.certify (p:=3397816321) (g:=31) fs (by decide +kernel) ?_ ?_
-  · exact Pratt.binary_pow (p:=3397816321) (g:=31) (r:=1) 32 (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have cases : ∀q∈fs, q=2 ∨ q=3 ∨ q=5 ∨ q=29 ∨ q=1907 := by decide +kernel
-    rcases cases q hq with rfl|rfl|rfl|rfl|rfl
-    · refine ⟨p2,?_⟩
-      rw [Pratt.binary_pow (p:=3397816321) (g:=31) (r:=3397816320) 31 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p3,?_⟩
-      rw [Pratt.binary_pow (p:=3397816321) (g:=31) (r:=1871809148) 31 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p5,?_⟩
-      rw [Pratt.binary_pow (p:=3397816321) (g:=31) (r:=2773160004) 30 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p29,?_⟩
-      rw [Pratt.binary_pow (p:=3397816321) (g:=31) (r:=610745130) 27 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p1907,?_⟩
-      rw [Pratt.binary_pow (p:=3397816321) (g:=31) (r:=2375115783) 21 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-
-private theorem p7 : Nat.Prime 7 := by decide +kernel
-
-private theorem p17 : Nat.Prime 17 := by decide +kernel
-
-theorem p5117953 : Nat.Prime 5117953 := by
-  let fs : List ℕ := [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 7, 7, 17]
-  refine Pratt.certify (p:=5117953) (g:=5) fs (by decide +kernel) ?_ ?_
-  · exact Pratt.binary_pow (p:=5117953) (g:=5) (r:=1) 23 (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have cases : ∀q∈fs, q=2 ∨ q=3 ∨ q=7 ∨ q=17 := by decide +kernel
-    rcases cases q hq with rfl|rfl|rfl|rfl
-    · refine ⟨p2,?_⟩
-      rw [Pratt.binary_pow (p:=5117953) (g:=5) (r:=5117952) 22 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p3,?_⟩
-      rw [Pratt.binary_pow (p:=5117953) (g:=5) (r:=2966896) 21 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p7,?_⟩
-      rw [Pratt.binary_pow (p:=5117953) (g:=5) (r:=2074142) 20 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p17,?_⟩
-      rw [Pratt.binary_pow (p:=5117953) (g:=5) (r:=4109717) 19 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-
-theorem p2717908993 : Nat.Prime 2717908993 := by
-  let fs : List ℕ := [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3]
-  refine Pratt.certify (p:=2717908993) (g:=5) fs (by decide +kernel) ?_ ?_
-  · exact Pratt.binary_pow (p:=2717908993) (g:=5) (r:=1) 32 (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have cases : ∀q∈fs, q=2 ∨ q=3 := by decide +kernel
-    rcases cases q hq with rfl|rfl
-    · refine ⟨p2,?_⟩
-      rw [Pratt.binary_pow (p:=2717908993) (g:=5) (r:=2717908992) 31 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
-    · refine ⟨p3,?_⟩
-      rw [Pratt.binary_pow (p:=2717908993) (g:=5) (r:=863931983) 30 (by decide +kernel) (by decide +kernel)]
-      decide +kernel
+theorem p1130497 : Nat.Prime 1130497 := by norm_num
+theorem p79873 : Nat.Prime 79873 := by norm_num
+theorem p39937 : Nat.Prime 39937 := by norm_num
+theorem p2101249 : Nat.Prime 2101249 := by norm_num
+theorem p5117953 : Nat.Prime 5117953 := by norm_num
+theorem p3397816321 : Nat.Prime 3397816321 := lc 31 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 29, 1907]
+theorem p2717908993 : Nat.Prime 2717908993 := lc 5 [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3]
 
 end SeedPrime
 end OMA.Weight257Companion607

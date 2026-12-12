@@ -12,24 +12,25 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
-private theorem prime_85962563 : Nat.Prime 85962563 :=
-  lcert 2 [2, 7, 7, 877169] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+private theorem c1 : Nat.Prime 85962563 :=
+  lc 2 [2, 7, 7, 877169]
 
-private theorem prime_3094652269 : Nat.Prime 3094652269 :=
-  lcert 2 [2, 2, 3, 3, 85962563] (by norm_num) (by reduce_mod_char) (by simp [prime_85962563] <;> norm_num) (by simp; reduce_mod_char; decide)
+private theorem c2 : Nat.Prime 3094652269 :=
+  lc 2 [2, 2, 3, 3, 85962563] (by simp [c1] <;> norm_num)
 
-private theorem prime_86650263533 : Nat.Prime 86650263533 :=
-  lcert 2 [2, 2, 7, 3094652269] (by norm_num) (by reduce_mod_char) (by simp [prime_3094652269] <;> norm_num) (by simp; reduce_mod_char; decide)
+private theorem c3 : Nat.Prime 86650263533 :=
+  lc 2 [2, 2, 7, 3094652269] (by simp [c2] <;> norm_num)
 
-private theorem prime_1271332666556177 : Nat.Prime 1271332666556177 :=
-  lcert 3 [2, 2, 2, 2, 7, 131, 86650263533] (by norm_num) (by reduce_mod_char) (by simp [prime_86650263533] <;> norm_num) (by simp; reduce_mod_char; decide)
+private theorem c4 : Nat.Prime 1271332666556177 :=
+  lc 3 [2, 2, 2, 2, 7, 131, 86650263533] (by simp [c3] <;> norm_num)
 
 private theorem k_d524 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)
@@ -43,7 +44,7 @@ private theorem k_d524 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
     push_cast
     reduce_mod_char
   have gp : 1271332666556177 ∈ P :=
-    S2 1271332666556177 prime_1271332666556177 (by norm_num) (hnz (by norm_num)) (hdiv.trans hd)
+    S2 1271332666556177 c4 (by norm_num) (hnz (by norm_num)) (hdiv.trans hd)
   have g499 : 499 ∈ P :=
     S1 499 (by norm_num) (by norm_num) (hnz (by norm_num)) 1271332666556177 gp (by norm_num)
   exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 499 g499 (by norm_num)

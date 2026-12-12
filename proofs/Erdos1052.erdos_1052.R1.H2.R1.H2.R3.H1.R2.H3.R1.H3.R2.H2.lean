@@ -53,22 +53,16 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
       F2 5 (by norm_num) (by norm_num) (hsmall 5 (by norm_num)) p hp hp2 hpS hd
     have h := huniq3 5 h5n (by norm_num) (hsmall 5 (by norm_num)) (by norm_num)
     omega
-  have par13 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 13 ∣ p + 1 → 103 ≤ p := by
-    intro p hp hp2 hpS hd
+  have gen : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → p.Prime ∧ ¬ 3 ∣ p + 1 ∧ ¬ 5 ∣ p + 1 ∨ p = w :=
+    fun p hp hp2 hpS => (em (3 ∣ p + 1)).elim (fun h => .inr (huniq3 p hp hp2 hpS h))
+      fun h => .inl ⟨Nat.prime_of_mem_primeFactors hp, h, no5 p hp hp2 hpS⟩
+  have par13 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 13 ∣ p + 1 → 103 ≤ p := fun p hp hp2 hpS ⟨k, hk⟩ => by
     by_contra hlt
-    have hd' := hd
-    obtain ⟨k, hk⟩ := hd
-    have hkb : k ≤ 7 := by omega
-    obtain rfl : p = 13 * k - 1 := by omega
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    by_cases h3p : 3 ∣ 13 * k - 1 + 1
-    · have h := huniq3 _ hp hp2 hpS h3p
-      omega
-    · by_cases h5p : 5 ∣ 13 * k - 1 + 1
-      · exact no5 _ hp hp2 hpS h5p
-      · interval_cases k <;> first
-          | omega
-          | exact absurd hpp (by norm_num)
+    rcases gen p hp hp2 hpS with ⟨hpp, h3, h5⟩ | rfl
+    · have hkb : k ≤ 7 := by omega
+      obtain rfl : p = 13 * k - 1 := by omega
+      interval_cases k <;> first | omega | exact absurd hpp (by norm_num)
+    · omega
   have par7 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 7 ∣ p + 1 → p = 13 ∨ 223 ≤ p := by
     intro p hp hp2 hpS hd
     by_contra hlt
@@ -93,22 +87,13 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
         · interval_cases k <;> first
             | omega
             | exact absurd hpp (by norm_num)
-  have par61 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 61 ∣ p + 1 → 487 ≤ p := by
-    intro p hp hp2 hpS hd
+  have par61 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 61 ∣ p + 1 → 487 ≤ p := fun p hp hp2 hpS ⟨k, hk⟩ => by
     by_contra hlt
-    have hd' := hd
-    obtain ⟨k, hk⟩ := hd
-    have hkb : k ≤ 7 := by omega
-    obtain rfl : p = 61 * k - 1 := by omega
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    by_cases h3p : 3 ∣ 61 * k - 1 + 1
-    · have h := huniq3 _ hp hp2 hpS h3p
-      omega
-    · by_cases h5p : 5 ∣ 61 * k - 1 + 1
-      · exact no5 _ hp hp2 hpS h5p
-      · interval_cases k <;> first
-          | omega
-          | exact absurd hpp (by norm_num)
+    rcases gen p hp hp2 hpS with ⟨hpp, h3, h5⟩ | rfl
+    · have hkb : k ≤ 7 := by omega
+      obtain rfl : p = 61 * k - 1 := by omega
+      interval_cases k <;> first | omega | exact absurd hpp (by norm_num)
+    · omega
   have par31 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 31 ∣ p + 1 → p = 61 ∨ 433 ≤ p := by
     intro p hp hp2 hpS hd
     by_contra hlt
@@ -125,38 +110,20 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
       · interval_cases k <;> first
           | omega
           | exact absurd hpp (by norm_num)
-  have par127 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 127 ∣ p + 1 → 1777 ≤ p := by
-    intro p hp hp2 hpS hd
+  have par127 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 127 ∣ p + 1 → 1777 ≤ p := fun p hp hp2 hpS ⟨k, hk⟩ => by
     by_contra hlt
-    have hd' := hd
-    obtain ⟨k, hk⟩ := hd
-    have hkb : k ≤ 13 := by omega
-    obtain rfl : p = 127 * k - 1 := by omega
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    by_cases h3p : 3 ∣ 127 * k - 1 + 1
-    · have h := huniq3 _ hp hp2 hpS h3p
-      omega
-    · by_cases h5p : 5 ∣ 127 * k - 1 + 1
-      · exact no5 _ hp hp2 hpS h5p
-      · interval_cases k <;> first
-          | omega
-          | exact absurd hpp (by norm_num)
-  have par43 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 43 ∣ p + 1 → 601 ≤ p := by
-    intro p hp hp2 hpS hd
+    rcases gen p hp hp2 hpS with ⟨hpp, h3, h5⟩ | rfl
+    · have hkb : k ≤ 13 := by omega
+      obtain rfl : p = 127 * k - 1 := by omega
+      interval_cases k <;> first | omega | exact absurd hpp (by norm_num)
+    · omega
+  have par43 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 43 ∣ p + 1 → 601 ≤ p := fun p hp hp2 hpS ⟨k, hk⟩ => by
     by_contra hlt
-    have hd' := hd
-    obtain ⟨k, hk⟩ := hd
-    have hkb : k ≤ 13 := by omega
-    obtain rfl : p = 43 * k - 1 := by omega
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    by_cases h3p : 3 ∣ 43 * k - 1 + 1
-    · have h := huniq3 _ hp hp2 hpS h3p
-      omega
-    · by_cases h5p : 5 ∣ 43 * k - 1 + 1
-      · exact no5 _ hp hp2 hpS h5p
-      · interval_cases k <;> first
-          | omega
-          | exact absurd hpp (by norm_num)
+    rcases gen p hp hp2 hpS with ⟨hpp, h3, h5⟩ | rfl
+    · have hkb : k ≤ 13 := by omega
+      obtain rfl : p = 43 * k - 1 := by omega
+      interval_cases k <;> first | omega | exact absurd hpp (by norm_num)
+    · omega
   have par11 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 11 ∣ p + 1 → p = 43 ∨ 307 ≤ p := by
     intro p hp hp2 hpS hd
     by_contra hlt
@@ -176,22 +143,13 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
         · interval_cases k <;> first
             | omega
             | exact absurd hpp (by norm_num)
-  have par23 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 23 ∣ p + 1 → 367 ≤ p := by
-    intro p hp hp2 hpS hd
+  have par23 : ∀ p ∈ n.primeFactors, p ≠ 2 → p ∉ S → 23 ∣ p + 1 → 367 ≤ p := fun p hp hp2 hpS ⟨k, hk⟩ => by
     by_contra hlt
-    have hd' := hd
-    obtain ⟨k, hk⟩ := hd
-    have hkb : k ≤ 15 := by omega
-    obtain rfl : p = 23 * k - 1 := by omega
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    by_cases h3p : 3 ∣ 23 * k - 1 + 1
-    · have h := huniq3 _ hp hp2 hpS h3p
-      omega
-    · by_cases h5p : 5 ∣ 23 * k - 1 + 1
-      · exact no5 _ hp hp2 hpS h5p
-      · interval_cases k <;> first
-          | omega
-          | exact absurd hpp (by norm_num)
+    rcases gen p hp hp2 hpS with ⟨hpp, h3, h5⟩ | rfl
+    · have hkb : k ≤ 15 := by omega
+      obtain rfl : p = 23 * k - 1 := by omega
+      interval_cases k <;> first | omega | exact absurd hpp (by norm_num)
+    · omega
   obtain ⟨b3, hb3⟩ : ∃ b3 : ℚ, b3 = if w = 11 then 112 / 75 else 256 / 183 := ⟨_, rfl⟩
   have hb3lo : 4 / 3 ≤ b3 := by
     rw [hb3]
@@ -228,10 +186,8 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
   have bv127 : β 127 = 112 / 111 := by
     rw [hβ]
     norm_num
-  have bgen : ∀ p : ℕ, p ≠ 3 → p ≠ 7 → p ≠ 11 → p ≠ 13 → p ≠ 23 → p ≠ 31 → p ≠ 43 → p ≠ 61 → p ≠ 127 →
-      β p = ((p : ℚ) + 1) / ((p : ℚ) - 1) :=
-    fun p h3 h7 h11 h13 h23 h31 h43 h61 h127 => by
-      rw [hβ, if_neg h3, if_neg h7, if_neg h11, if_neg h13, if_neg h23, if_neg h31, if_neg h43, if_neg h61, if_neg h127]
+  have bgen : ∀ p : ℕ, p ∉ ({3, 7, 11, 13, 23, 31, 43, 61, 127} : Finset ℕ) →
+      β p = ((p : ℚ) + 1) / ((p : ℚ) - 1) := fun p h => by simp at h; simp [hβ, h]
   have key := pressure_bound hn hS hbig hm β
     (fun p hp _ _ => by
       by_cases hsp : p = 3 ∨ p = 7 ∨ p = 11 ∨ p = 13 ∨ p = 23 ∨ p = 31 ∨ p = 43 ∨ p = 61 ∨ p = 127
@@ -254,7 +210,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
           constructor <;> norm_num
         · rw [bv127]
           constructor <;> norm_num
-      · rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)]
+      · rw [bgen p (by simp; omega)]
         exact ⟨one_add_le_B (Nat.prime_of_mem_primeFactors hp).two_le, le_rfl⟩)
     (fun p hp hp2 hpS c hc _ _ hcp hne => by
       by_cases hsc : c = 3 ∨ c = 7 ∨ c = 11 ∨ c = 13 ∨ c = 23 ∨ c = 31 ∨ c = 43 ∨ c = 61 ∨ c = 127
@@ -269,7 +225,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
           · rw [bv13, bv7]
             norm_num
           · have hB := B_anti (a := 223) (b := p) (by norm_num) hge
-            rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega), bv7]
+            rw [bgen p (by simp; omega), bv7]
             have hB' : ((p : ℚ) + 1) / ((p : ℚ) - 1) ≤ 112 / 111 := by
               refine hB.trans ?_
               norm_num
@@ -281,7 +237,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
           · rw [bv43, bv11]
             norm_num
           · have hB := B_anti (a := 307) (b := p) (by norm_num) hge
-            rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega), bv11]
+            rw [bgen p (by simp; omega), bv11]
             have hB' : ((p : ℚ) + 1) / ((p : ℚ) - 1) ≤ 154 / 153 := by
               refine hB.trans ?_
               norm_num
@@ -291,7 +247,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
             linarith
         · have hge := par13 p hp hp2 hpS hcp
           have hB := B_anti (a := 103) (b := p) (by norm_num) hge
-          rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega), bv13]
+          rw [bgen p (by simp; omega), bv13]
           have hB' : ((p : ℚ) + 1) / ((p : ℚ) - 1) ≤ 52 / 51 := by
             refine hB.trans ?_
             norm_num
@@ -301,7 +257,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
           linarith
         · have hge := par23 p hp hp2 hpS hcp
           have hB := B_anti (a := 367) (b := p) (by norm_num) hge
-          rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega), bv23]
+          rw [bgen p (by simp; omega), bv23]
           have hB' : ((p : ℚ) + 1) / ((p : ℚ) - 1) ≤ 184 / 183 := by
             refine hB.trans ?_
             norm_num
@@ -313,7 +269,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
           · rw [bv61, bv31]
             norm_num
           · have hB := B_anti (a := 433) (b := p) (by norm_num) hge
-            rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega), bv31]
+            rw [bgen p (by simp; omega), bv31]
             have hB' : ((p : ℚ) + 1) / ((p : ℚ) - 1) ≤ 217 / 216 := by
               refine hB.trans ?_
               norm_num
@@ -323,7 +279,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
             linarith
         · have hge := par43 p hp hp2 hpS hcp
           have hB := B_anti (a := 601) (b := p) (by norm_num) hge
-          rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega), bv43]
+          rw [bgen p (by simp; omega), bv43]
           have hB' : ((p : ℚ) + 1) / ((p : ℚ) - 1) ≤ 301 / 300 := by
             refine hB.trans ?_
             norm_num
@@ -333,7 +289,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
           linarith
         · have hge := par61 p hp hp2 hpS hcp
           have hB := B_anti (a := 487) (b := p) (by norm_num) hge
-          rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega), bv61]
+          rw [bgen p (by simp; omega), bv61]
           have hB' : ((p : ℚ) + 1) / ((p : ℚ) - 1) ≤ 244 / 243 := by
             refine hB.trans ?_
             norm_num
@@ -343,7 +299,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
           linarith
         · have hge := par127 p hp hp2 hpS hcp
           have hB := B_anti (a := 1777) (b := p) (by norm_num) hge
-          rw [bgen p (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega), bv127]
+          rw [bgen p (by simp; omega), bv127]
           have hB' : ((p : ℚ) + 1) / ((p : ℚ) - 1) ≤ 889 / 888 := by
             refine hB.trans ?_
             norm_num
@@ -351,7 +307,7 @@ theorem supplier_small {n w : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPer
           have e : (1 + 1 / ((127 : ℕ) : ℚ)) = 128 / 127 := by norm_num
           rw [e]
           linarith
-      · exact absurd (bgen c (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)) hne)
+      · exact absurd (bgen c (by simp; omega)) hne)
     (by
       rw [bv3, bv7, bv31, bv127]
       refine ⟨by linarith, by norm_num, by norm_num, by norm_num⟩)

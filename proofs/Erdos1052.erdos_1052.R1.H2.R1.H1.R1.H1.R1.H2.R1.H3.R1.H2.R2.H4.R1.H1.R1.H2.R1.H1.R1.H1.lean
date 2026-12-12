@@ -29,36 +29,23 @@ private theorem lucas_list (n a : ℕ) (l : List ℕ)
   apply prime_mem_of_dvd_prod q l hq hl
   rwa [he]
 
-theorem prime_813402229 : Nat.Prime 813402229 := by
-  apply lucas_list 813402229 6 [2, 2, 3, 37, 1831987]
-  · intro q hq
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl <;> norm_num
-  · norm_num
-  · reduce_mod_char
-  · intro q hq
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-theorem prime_2523228945996153559 : Nat.Prime 2523228945996153559 := by
-  apply lucas_list 2523228945996153559 3 [2, 3, 43, 383, 31393, 813402229]
-  · intro q hq
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals first | exact prime_813402229 | norm_num
-  · norm_num
-  · reduce_mod_char
-  · intro q hq
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> (reduce_mod_char; decide)
-
+theorem c1 : Nat.Prime 813402229 := lc 6 [2, 2, 3, 37, 1831987]
+theorem c2 : Nat.Prime 2523228945996153559 := lc 3 [2, 3, 43, 383, 31393, 813402229] (by simp [c1] <;> norm_num)
 theorem prime_4126631533969610752526181761 : Nat.Prime 4126631533969610752526181761 := by
   apply lucas_list 4126631533969610752526181761 3
     [2, 2, 2, 2, 2, 2, 2, 5, 101, 25301, 2523228945996153559]
   · intro q hq
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals first | exact prime_2523228945996153559 | norm_num
+    all_goals first | exact c2 | norm_num
   · norm_num
   · reduce_mod_char
   · intro q hq

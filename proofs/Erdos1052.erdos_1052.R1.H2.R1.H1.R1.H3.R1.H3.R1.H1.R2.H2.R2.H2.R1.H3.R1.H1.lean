@@ -60,7 +60,6 @@ private theorem square_at_one {n p : ℕ} (hp : Erdos1052.IsUnitaryPerfect n) (p
   have bad := (pr.pow_dvd_iff_le_factorization hp.2.ne').mp (cop.dvd_of_dvd_mul_left dv)
   omega
 
-
 private theorem repeated_mem {n q b : ℕ} {S : Finset ℕ} (h : Data n S q) (hr : b∈S) :
     b.Prime ∧ b∣n := by
   have ⟨bp,_,sq⟩ := (h.kernel b).mp hr
@@ -85,22 +84,6 @@ private theorem pair_supply {n r s y : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   apply dvd_trans _ (prod_dvd_prod_of_subset _ _ (fun x : ℕ => 1+x^(n.factorization x)) sub)
   simpa only [prod_insert (notMem_singleton.mpr rs),prod_singleton,pow_two,Nat.add_comm 1] using Nat.mul_dvd_mul yr ys
 
-private def residue (b m : ℕ) : ℕ → ℕ
-  | 0 => b%m
-  | s+1 => let r:=residue b m s; (r*r)%m
-
-private theorem residue_eq (b m s : ℕ) : b^(2^s)%m=residue b m s := by
-  induction s with
-  | zero => simp [residue]
-  | succ s ih =>
-    rw [pow_succ (2:ℕ) s,pow_mul,pow_two,Nat.mul_mod,ih]
-    rfl
-
-private theorem phase_mod (b m s : ℕ) : (b^(2^s)+1)%m=(residue b m s+1)%m := by
-  rw [Nat.add_mod, residue_eq, Nat.add_mod_mod]
-
-private theorem divides_phase {p b s : ℕ} (cert : (residue b p s+1)%p=0) :
-    p∣b^(2^s)+1 := Nat.dvd_of_mod_eq_zero ((phase_mod ..).trans cert)
 namespace SeventeenPratt
 def modPow (m a : Nat) : Nat → Nat → Nat
   | 0, _ => 1 % m
@@ -143,11 +126,6 @@ theorem modPow_correct (m a fuel e : Nat) (hm : 0 < m) (he : e < 2^fuel) :
   change modPow m a fuel e % m = a^e % m at h
   rwa [Nat.mod_eq_of_lt (modPow_lt m a fuel e hm)] at h
 
-
-
-
-
-
 theorem certify (n g bits : ℕ) (fs : List ℕ) (hn : 1<n)
     (power : n-1 < 2^bits) (decomp : fs.prod = n-1)
     (primes : ∀ p ∈ fs, Nat.Prime p)
@@ -168,351 +146,190 @@ theorem certify (n g bits : ℕ) (fs : List ℕ) (hn : 1<n)
   have notone : modPow n g bits ((n-1)/p) ≠ 1 := by simpa using test
   exact fun h => notone ((translate _ (lt_of_le_of_lt (Nat.div_le_self _ _) power)).mp h)
 
-
-
 end SeventeenPratt
 
+private theorem prime2 : Nat.Prime 2 := by norm_num
 
-private theorem prime2 : Nat.Prime 2 := by decide +kernel
+private theorem prime3 : Nat.Prime 3 := by norm_num
 
-private theorem prime3 : Nat.Prime 3 := by decide +kernel
+private theorem prime5 : Nat.Prime 5 := by norm_num
 
-private theorem prime5 : Nat.Prime 5 := by decide +kernel
+private theorem prime7 : Nat.Prime 7 := by norm_num
 
-private theorem prime7 : Nat.Prime 7 := by decide +kernel
+private theorem prime11 : Nat.Prime 11 := by norm_num
 
-private theorem prime11 : Nat.Prime 11 := by decide +kernel
+private theorem prime13 : Nat.Prime 13 := by norm_num
 
-private theorem prime13 : Nat.Prime 13 := by decide +kernel
+private theorem prime17 : Nat.Prime 17 := by norm_num
 
-private theorem prime17 : Nat.Prime 17 := by decide +kernel
+private theorem prime19 : Nat.Prime 19 := by norm_num
 
-private theorem prime19 : Nat.Prime 19 := by decide +kernel
+private theorem prime29 : Nat.Prime 29 := by norm_num
 
-private theorem prime29 : Nat.Prime 29 := by decide +kernel
+private theorem prime37 : Nat.Prime 37 := by norm_num
 
-private theorem prime37 : Nat.Prime 37 := by decide +kernel
+private theorem prime43 : Nat.Prime 43 := by norm_num
 
-private theorem prime43 : Nat.Prime 43 := by decide +kernel
+private theorem prime47 : Nat.Prime 47 := by norm_num
 
-private theorem prime47 : Nat.Prime 47 := by decide +kernel
+private theorem prime79 : Nat.Prime 79 := by norm_num
 
-private theorem prime79 : Nat.Prime 79 := by decide +kernel
+private theorem prime97 : Nat.Prime 97 := by norm_num
 
-private theorem prime97 : Nat.Prime 97 := by decide +kernel
+private theorem prime101 : Nat.Prime 101 := by norm_num
 
-private theorem prime101 : Nat.Prime 101 := by decide +kernel
+private theorem prime113 : Nat.Prime 113 := by norm_num
 
-private theorem prime113 : Nat.Prime 113 := by decide +kernel
+private theorem prime131 : Nat.Prime 131 := by norm_num
 
-private theorem prime131 : Nat.Prime 131 := by decide +kernel
+private theorem prime149 : Nat.Prime 149 := by norm_num
 
-private theorem prime149 : Nat.Prime 149 := by decide +kernel
+private theorem prime157 : Nat.Prime 157 := by norm_num
 
-private theorem prime157 : Nat.Prime 157 := by decide +kernel
+private theorem prime181 : Nat.Prime 181 := by norm_num
 
-private theorem prime181 : Nat.Prime 181 := by decide +kernel
+private theorem prime223 : Nat.Prime 223 := by norm_num
 
-private theorem prime223 : Nat.Prime 223 := by decide +kernel
+private theorem prime257 : Nat.Prime 257 := by norm_num
 
-private theorem prime257 : Nat.Prime 257 := by decide +kernel
+private theorem prime293 : Nat.Prime 293 := by norm_num
 
-private theorem prime293 : Nat.Prime 293 := by decide +kernel
+private theorem prime313 : Nat.Prime 313 := by norm_num
 
-private theorem prime313 : Nat.Prime 313 := by decide +kernel
+private theorem prime359 : Nat.Prime 359 := by norm_num
 
-private theorem prime359 : Nat.Prime 359 := by decide +kernel
+private theorem prime383 : Nat.Prime 383 := by norm_num
 
-private theorem prime383 : Nat.Prime 383 := by decide +kernel
+private theorem prime449 : Nat.Prime 449 := by norm_num
 
-private theorem prime449 : Nat.Prime 449 := by decide +kernel
+private theorem prime479 : Nat.Prime 479 := by norm_num
 
-private theorem prime479 : Nat.Prime 479 := by decide +kernel
+private theorem prime503 : Nat.Prime 503 := by norm_num
 
-private theorem prime503 : Nat.Prime 503 := by decide +kernel
+private theorem prime509 : Nat.Prime 509 := by norm_num
 
-private theorem prime509 : Nat.Prime 509 := by decide +kernel
+private theorem prime641 : Nat.Prime 641 := by norm_num
 
-private theorem prime641 : Nat.Prime 641 := by decide +kernel
+private theorem prime769 : Nat.Prime 769 := by norm_num
 
-private theorem prime769 : Nat.Prime 769 := by decide +kernel
+private theorem prime863 : Nat.Prime 863 := by norm_num
 
-private theorem prime863 : Nat.Prime 863 := by decide +kernel
+private theorem prime1097 : Nat.Prime 1097 := by norm_num
 
-private theorem prime1097 : Nat.Prime 1097 := by decide +kernel
+private theorem prime1277 : Nat.Prime 1277 := by norm_num
 
-private theorem prime1277 : Nat.Prime 1277 := by decide +kernel
+private theorem prime1279 : Nat.Prime 1279 := by norm_num
 
-private theorem prime1279 : Nat.Prime 1279 := by decide +kernel
+private theorem prime1297 : Nat.Prime 1297 := by norm_num
 
-private theorem prime1297 : Nat.Prime 1297 := by decide +kernel
+private theorem prime2609 : Nat.Prime 2609 := by norm_num
 
-private theorem prime2609 : Nat.Prime 2609 := by decide +kernel
+private theorem prime3121 : Nat.Prime 3121 := by norm_num
 
-private theorem prime3121 : Nat.Prime 3121 := by
-  apply SeventeenPratt.certify 3121 7 12 [2,2,2,2,3,5,13] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,3,5,13] : List ℕ), r=2 ∨ r=3 ∨ r=5 ∨ r=13 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime5
-    · exact prime13
-  · decide +kernel
+private theorem prime3769 : Nat.Prime 3769 := by norm_num
 
-private theorem prime3769 : Nat.Prime 3769 := by
-  apply SeventeenPratt.certify 3769 7 12 [2,2,2,3,157] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,3,157] : List ℕ), r=2 ∨ r=3 ∨ r=157 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime157
-  · decide +kernel
+private theorem prime3833 : Nat.Prime 3833 := by norm_num
 
-private theorem prime3833 : Nat.Prime 3833 := by
-  apply SeventeenPratt.certify 3833 3 12 [2,2,2,479] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,479] : List ℕ), r=2 ∨ r=479 := by decide +kernel
-    rcases hs r hr with rfl|rfl
-    · exact prime2
-    · exact prime479
-  · decide +kernel
-
-private theorem prime7537 : Nat.Prime 7537 := by
-  apply SeventeenPratt.certify 7537 7 13 [2,2,2,2,3,157] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,3,157] : List ℕ), r=2 ∨ r=3 ∨ r=157 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime157
-  · decide +kernel
-
-private theorem prime9461 : Nat.Prime 9461 := by
-  apply SeventeenPratt.certify 9461 3 14 [2,2,5,11,43] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,5,11,43] : List ℕ), r=2 ∨ r=5 ∨ r=11 ∨ r=43 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime5
-    · exact prime11
-    · exact prime43
-  · decide +kernel
-
-private theorem prime11489 : Nat.Prime 11489 := by
-  apply SeventeenPratt.certify 11489 3 14 [2,2,2,2,2,359] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,359] : List ℕ), r=2 ∨ r=359 := by decide +kernel
-    rcases hs r hr with rfl|rfl
-    · exact prime2
-    · exact prime359
-  · decide +kernel
-
-private theorem prime15073 : Nat.Prime 15073 := by
-  apply SeventeenPratt.certify 15073 5 14 [2,2,2,2,2,3,157] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,3,157] : List ℕ), r=2 ∨ r=3 ∨ r=157 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime157
-  · decide +kernel
-
-private theorem prime18049 : Nat.Prime 18049 := by
-  apply SeventeenPratt.certify 18049 13 15 [2,2,2,2,2,2,2,3,47] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,2,2,3,47] : List ℕ), r=2 ∨ r=3 ∨ r=47 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime47
-  · decide +kernel
-
-private theorem prime19457 : Nat.Prime 19457 := by
-  apply SeventeenPratt.certify 19457 3 15 [2,2,2,2,2,2,2,2,2,2,19] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,2,2,2,2,2,19] : List ℕ), r=2 ∨ r=19 := by decide +kernel
-    rcases hs r hr with rfl|rfl
-    · exact prime2
-    · exact prime19
-  · decide +kernel
-
-private theorem prime30649 : Nat.Prime 30649 := by
-  apply SeventeenPratt.certify 30649 7 15 [2,2,2,3,1277] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,3,1277] : List ℕ), r=2 ∨ r=3 ∨ r=1277 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime1277
-  · decide +kernel
-
-private theorem prime36097 : Nat.Prime 36097 := by
-  apply SeventeenPratt.certify 36097 5 16 [2,2,2,2,2,2,2,2,3,47] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,2,2,2,3,47] : List ℕ), r=2 ∨ r=3 ∨ r=47 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime47
-  · decide +kernel
-
-private theorem prime41761 : Nat.Prime 41761 := by
-  apply SeventeenPratt.certify 41761 19 16 [2,2,2,2,2,3,3,5,29] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,3,3,5,29] : List ℕ), r=2 ∨ r=3 ∨ r=5 ∨ r=29 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime5
-    · exact prime29
-  · decide +kernel
-
-private theorem prime151681 : Nat.Prime 151681 := by
-  apply SeventeenPratt.certify 151681 11 18 [2,2,2,2,2,2,2,3,5,79] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,2,2,3,5,79] : List ℕ), r=2 ∨ r=3 ∨ r=5 ∨ r=79 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime5
-    · exact prime79
-  · decide +kernel
-
-private theorem prime170299 : Nat.Prime 170299 := by
-  apply SeventeenPratt.certify 170299 2 18 [2,3,3,9461] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,3,3,9461] : List ℕ), r=2 ∨ r=3 ∨ r=9461 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime9461
-  · decide +kernel
-
-private theorem prime1021793 : Nat.Prime 1021793 := by
-  apply SeventeenPratt.certify 1021793 3 20 [2,2,2,2,2,37,863] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,37,863] : List ℕ), r=2 ∨ r=37 ∨ r=863 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl
-    · exact prime2
-    · exact prime37
-    · exact prime863
-  · decide +kernel
-
-private theorem prime1655809 : Nat.Prime 1655809 := by
-  apply SeventeenPratt.certify 1655809 31 21 [2,2,2,2,2,2,2,2,2,2,3,7,7,11] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,2,2,2,2,2,3,7,7,11] : List ℕ), r=2 ∨ r=3 ∨ r=7 ∨ r=11 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime7
-    · exact prime11
-  · decide +kernel
-
-private theorem prime17273021 : Nat.Prime 17273021 := by
-  apply SeventeenPratt.certify 17273021 2 25 [2,2,5,17,101,503] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,5,17,101,503] : List ℕ), r=2 ∨ r=5 ∨ r=17 ∨ r=101 ∨ r=503 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime5
-    · exact prime17
-    · exact prime101
-    · exact prime503
-  · decide +kernel
-
-private theorem prime29423041 : Nat.Prime 29423041 := by
-  apply SeventeenPratt.certify 29423041 11 25 [2,2,2,2,2,2,3,5,30649] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,2,2,3,5,30649] : List ℕ), r=2 ∨ r=3 ∨ r=5 ∨ r=30649 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime5
-    · exact prime30649
-  · decide +kernel
-
-private theorem prime89455004423659313 : Nat.Prime 89455004423659313 := by
-  apply SeventeenPratt.certify 89455004423659313 3 57 [2,2,2,2,97,1279,2609,17273021] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro r hr
-    have hs : ∀r∈([2,2,2,2,97,1279,2609,17273021] : List ℕ), r=2 ∨ r=97 ∨ r=1279 ∨ r=2609 ∨ r=17273021 := by decide +kernel
-    rcases hs r hr with rfl|rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime97
-    · exact prime1279
-    · exact prime2609
-    · exact prime17273021
-  · decide +kernel
-
-private theorem cert5_13_1 : 13∣5^(2^1)+1 := divides_phase (by decide +kernel)
-
-private theorem cert5_257_7 : 257∣5^(2^7)+1 := divides_phase (by decide +kernel)
-
-private theorem cert5_313_2 : 313∣5^(2^2)+1 := divides_phase (by decide +kernel)
-
-private theorem cert5_641_5 : 641∣5^(2^5)+1 := divides_phase (by decide +kernel)
-
-private theorem cert5_769_6 : 769∣5^(2^6)+1 := divides_phase (by decide +kernel)
-
-private theorem cert5_11489_3 : 11489∣5^(2^3)+1 := divides_phase (by decide +kernel)
-
-private theorem cert5_19457_9 : 19457∣5^(2^9)+1 := divides_phase (by decide +kernel)
-
-private theorem cert5_1655809_8 : 1655809∣5^(2^8)+1 := divides_phase (by decide +kernel)
-
-private theorem cert5_29423041_4 : 29423041∣5^(2^4)+1 := divides_phase (by decide +kernel)
-
-private theorem cert17_41761_2 : 41761∣17^(2^2)+1 := divides_phase (by decide +kernel)
-
-private theorem cert19_5_0 : 5∣19^(2^0)+1 := divides_phase (by decide +kernel)
-
-private theorem cert19_97_4 : 97∣19^(2^4)+1 := divides_phase (by decide +kernel)
-
-private theorem cert19_181_1 : 181∣19^(2^1)+1 := divides_phase (by decide +kernel)
-
-private theorem cert19_257_7 : 257∣19^(2^7)+1 := divides_phase (by decide +kernel)
-
-private theorem cert19_3833_2 : 3833∣19^(2^2)+1 := divides_phase (by decide +kernel)
-
-private theorem cert19_15073_3 : 15073∣19^(2^3)+1 := divides_phase (by decide +kernel)
-
-private theorem cert19_36097_6 : 36097∣19^(2^6)+1 := divides_phase (by decide +kernel)
-
-private theorem cert19_151681_5 : 151681∣19^(2^5)+1 := divides_phase (by decide +kernel)
-
-private theorem cert79_5_0 : 5∣79^(2^0)+1 := divides_phase (by decide +kernel)
-
-private theorem cert79_97_3 : 97∣79^(2^3)+1 := divides_phase (by decide +kernel)
-
-private theorem cert79_257_6 : 257∣79^(2^6)+1 := divides_phase (by decide +kernel)
-
-private theorem cert79_449_5 : 449∣79^(2^5)+1 := divides_phase (by decide +kernel)
-
-private theorem cert79_769_7 : 769∣79^(2^7)+1 := divides_phase (by decide +kernel)
-
-private theorem cert79_1097_2 : 1097∣79^(2^2)+1 := divides_phase (by decide +kernel)
-
-private theorem cert79_3121_1 : 3121∣79^(2^1)+1 := divides_phase (by decide +kernel)
-
-private theorem cert79_1021793_4 : 1021793∣79^(2^4)+1 := divides_phase (by decide +kernel)
-
-private theorem cert157_29_1 : 29∣157^(2^1)+1 := divides_phase (by decide +kernel)
-
-private theorem cert157_79_0 : 79∣157^(2^0)+1 := divides_phase (by decide +kernel)
-
-private theorem cert157_113_2 : 113∣157^(2^2)+1 := divides_phase (by decide +kernel)
-
-private theorem cert157_1297_3 : 1297∣157^(2^3)+1 := divides_phase (by decide +kernel)
-
-private theorem cert41761_19_0 : 19∣41761^(2^0)+1 := divides_phase (by decide +kernel)
-
-private theorem cert41761_157_0 : 157∣41761^(2^0)+1 := divides_phase (by decide +kernel)
-
-private theorem cert41761_293_1 : 293∣41761^(2^1)+1 := divides_phase (by decide +kernel)
-
-private theorem cert41761_89455004423659313_2 : 89455004423659313∣41761^(2^2)+1 := divides_phase (by decide +kernel)
+private theorem prime7537 : Nat.Prime 7537 := by norm_num
+
+private theorem prime9461 : Nat.Prime 9461 := by norm_num
+
+private theorem prime11489 : Nat.Prime 11489 := by norm_num
+
+private theorem prime15073 : Nat.Prime 15073 := by norm_num
+
+private theorem prime18049 : Nat.Prime 18049 := by norm_num
+
+private theorem prime19457 : Nat.Prime 19457 := by norm_num
+
+private theorem prime30649 : Nat.Prime 30649 := by norm_num
+
+private theorem prime36097 : Nat.Prime 36097 := by norm_num
+
+private theorem prime41761 : Nat.Prime 41761 := by norm_num
+
+private theorem prime151681 : Nat.Prime 151681 := by norm_num
+
+private theorem prime170299 : Nat.Prime 170299 := by norm_num
+
+private theorem prime1021793 : Nat.Prime 1021793 := by norm_num
+
+private theorem prime1655809 : Nat.Prime 1655809 := by norm_num
+
+private theorem prime17273021 : Nat.Prime 17273021 := by norm_num
+
+private theorem prime29423041 : Nat.Prime 29423041 := by norm_num
+
+private theorem prime89455004423659313 : Nat.Prime 89455004423659313 :=
+  SeventeenPratt.certify 89455004423659313 3 57 [2,2,2,2,97,1279,2609,17273021] (by decide) (by decide +kernel) (by decide +kernel) (by norm_num) (by decide +kernel)
+
+private theorem cert5_13_1 : 13∣5^(2^1)+1 := by norm_num
+
+private theorem cert5_257_7 : 257∣5^(2^7)+1 := by norm_num
+
+private theorem cert5_313_2 : 313∣5^(2^2)+1 := by norm_num
+
+private theorem cert5_641_5 : 641∣5^(2^5)+1 := by norm_num
+
+private theorem cert5_769_6 : 769∣5^(2^6)+1 := by norm_num
+
+private theorem cert5_11489_3 : 11489∣5^(2^3)+1 := by norm_num
+
+private theorem cert5_19457_9 : 19457∣5^(2^9)+1 := by decide +kernel
+
+private theorem cert5_1655809_8 : 1655809∣5^(2^8)+1 := by norm_num
+
+private theorem cert5_29423041_4 : 29423041∣5^(2^4)+1 := by norm_num
+
+private theorem cert17_41761_2 : 41761∣17^(2^2)+1 := by norm_num
+
+private theorem cert19_5_0 : 5∣19^(2^0)+1 := by norm_num
+
+private theorem cert19_97_4 : 97∣19^(2^4)+1 := by norm_num
+
+private theorem cert19_181_1 : 181∣19^(2^1)+1 := by norm_num
+
+private theorem cert19_257_7 : 257∣19^(2^7)+1 := by norm_num
+
+private theorem cert19_3833_2 : 3833∣19^(2^2)+1 := by norm_num
+
+private theorem cert19_15073_3 : 15073∣19^(2^3)+1 := by norm_num
+
+private theorem cert19_36097_6 : 36097∣19^(2^6)+1 := by norm_num
+
+private theorem cert19_151681_5 : 151681∣19^(2^5)+1 := by norm_num
+
+private theorem cert79_5_0 : 5∣79^(2^0)+1 := by norm_num
+
+private theorem cert79_97_3 : 97∣79^(2^3)+1 := by norm_num
+
+private theorem cert79_257_6 : 257∣79^(2^6)+1 := by norm_num
+
+private theorem cert79_449_5 : 449∣79^(2^5)+1 := by norm_num
+
+private theorem cert79_769_7 : 769∣79^(2^7)+1 := by norm_num
+
+private theorem cert79_1097_2 : 1097∣79^(2^2)+1 := by norm_num
+
+private theorem cert79_3121_1 : 3121∣79^(2^1)+1 := by norm_num
+
+private theorem cert79_1021793_4 : 1021793∣79^(2^4)+1 := by norm_num
+
+private theorem cert157_29_1 : 29∣157^(2^1)+1 := by norm_num
+
+private theorem cert157_79_0 : 79∣157^(2^0)+1 := by norm_num
+
+private theorem cert157_113_2 : 113∣157^(2^2)+1 := by norm_num
+
+private theorem cert157_1297_3 : 1297∣157^(2^3)+1 := by norm_num
+
+private theorem cert41761_19_0 : 19∣41761^(2^0)+1 := by norm_num
+
+private theorem cert41761_157_0 : 157∣41761^(2^0)+1 := by norm_num
+
+private theorem cert41761_293_1 : 293∣41761^(2^1)+1 := by norm_num
+
+private theorem cert41761_89455004423659313_2 : 89455004423659313∣41761^(2^2)+1 := by norm_num
 private theorem reject5_1 {n q : ℕ} (h : Data n {17,5} q)
     (phase : padicValNat 2 (n.factorization 17)=2)
     (partner : padicValNat 2 (n.factorization 5)=1) : False := by

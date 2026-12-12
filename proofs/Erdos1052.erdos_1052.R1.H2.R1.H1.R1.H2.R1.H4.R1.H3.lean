@@ -29,10 +29,6 @@ private theorem hK_singleton {z e : ℕ} (hz : z.Prime) :
   exact (Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hcd)
 
 
-private theorem pe {q x e : ℕ} (hq : q.Prime) (h : q ∣ x ^ e)
-    (hx : x.Prime := by norm_num) : q = x :=
-  (Nat.prime_dvd_prime_iff_eq hq hx).mp (hq.dvd_of_dvd_pow h)
-
 private theorem p_53699 : Nat.Prime 53699 := by norm_num
 
 private theorem p_71917 : Nat.Prime 71917 := by norm_num
@@ -47,291 +43,65 @@ private theorem p_696617 : Nat.Prime 696617 := by norm_num
 
 private theorem p_1935371 : Nat.Prime 1935371 := by norm_num
 
-private theorem p_11384189 : Nat.Prime 11384189 := by
-  refine lucas_primality 11384189 (2 : ZMod 11384189) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 11384189 - 1 = [2 ^ 2, 53 ^ 1, 53699 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl <;>
-  · rw [pe hq hqx (hx := by first | exact p_53699 | norm_num)]
-    reduce_mod_char
-    decide
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-private theorem p_16718809 : Nat.Prime 16718809 := by
-  refine lucas_primality 16718809 (22 : ZMod 16718809) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 16718809 - 1 = [2 ^ 3, 3 ^ 1, 696617 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl <;>
-  · rw [pe hq hqx (hx := by first | exact p_696617 | norm_num)]
-    reduce_mod_char
-    decide
+private theorem p_11384189 : Nat.Prime 11384189 := lc 2 [2, 2, 53, 53699] (by norm_num [p_53699])
 
-private theorem p_61931873 : Nat.Prime 61931873 := by
-  refine lucas_primality 61931873 (3 : ZMod 61931873) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 61931873 - 1 = [2 ^ 5, 1935371 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl <;>
-  · rw [pe hq hqx (hx := by first | exact p_1935371 | norm_num)]
-    reduce_mod_char
-    decide
+private theorem p_16718809 : Nat.Prime 16718809 := lc 22 [2, 2, 2, 3, 696617] (by norm_num [p_696617])
 
-private theorem p_126667477 : Nat.Prime 126667477 := by
-  refine lucas_primality 126667477 (2 : ZMod 126667477) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 126667477 - 1 = [2 ^ 2, 3 ^ 4, 13 ^ 1, 17 ^ 1, 29 ^ 1, 61 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_61931873 : Nat.Prime 61931873 := lc 3 [2, 2, 2, 2, 2, 1935371] (by norm_num [p_1935371])
 
-private theorem p_220899323 : Nat.Prime 220899323 := by
-  refine lucas_primality 220899323 (2 : ZMod 220899323) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 220899323 - 1 = [2 ^ 1, 7 ^ 1, 29 ^ 1, 101 ^ 1, 5387 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_126667477 : Nat.Prime 126667477 := lc 2 [2, 2, 3, 3, 3, 3, 13, 17, 29, 61]
 
-private theorem p_432599183 : Nat.Prime 432599183 := by
-  refine lucas_primality 432599183 (5 : ZMod 432599183) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 432599183 - 1 = [2 ^ 1, 19 ^ 1, 11384189 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl <;>
-  · rw [pe hq hqx (hx := by first | exact p_11384189 | norm_num)]
-    reduce_mod_char
-    decide
+private theorem p_220899323 : Nat.Prime 220899323 := lc 2 [2, 7, 29, 101, 5387]
 
-private theorem p_506669909 : Nat.Prime 506669909 := by
-  refine lucas_primality 506669909 (2 : ZMod 506669909) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 506669909 - 1 = [2 ^ 2, 126667477 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl <;>
-  · rw [pe hq hqx (hx := by first | exact p_126667477 | norm_num)]
-    reduce_mod_char
-    decide
+private theorem p_432599183 : Nat.Prime 432599183 := lc 5 [2, 19, 11384189] (by norm_num [p_11384189])
 
-private theorem p_727426751 : Nat.Prime 727426751 := by
-  refine lucas_primality 727426751 (7 : ZMod 727426751) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 727426751 - 1 = [2 ^ 1, 5 ^ 3, 23 ^ 1, 73 ^ 1, 1733 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_506669909 : Nat.Prime 506669909 := lc 2 [2, 2, 126667477] (by norm_num [p_126667477])
 
-private theorem p_3534389167 : Nat.Prime 3534389167 := by
-  refine lucas_primality 3534389167 (6 : ZMod 3534389167) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 3534389167 - 1 = [2 ^ 1, 3 ^ 1, 7 ^ 1, 11 ^ 1, 61 ^ 1, 83 ^ 1, 1511 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_727426751 : Nat.Prime 727426751 := lc 7 [2, 5, 5, 5, 23, 73, 1733]
 
-private theorem p_3852708091 : Nat.Prime 3852708091 := by
-  refine lucas_primality 3852708091 (7 : ZMod 3852708091) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 3852708091 - 1 = [2 ^ 1, 3 ^ 1, 5 ^ 1, 7 ^ 1, 11 ^ 1, 19 ^ 1, 41 ^ 1, 2141 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_3534389167 : Nat.Prime 3534389167 := lc 6 [2, 3, 7, 11, 61, 83, 1511]
 
-private theorem p_6921586927 : Nat.Prime 6921586927 := by
-  refine lucas_primality 6921586927 (5 : ZMod 6921586927) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 6921586927 - 1 = [2 ^ 1, 3 ^ 2, 23 ^ 1, 16718809 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx (hx := by first | exact p_16718809 | norm_num)]
-    reduce_mod_char
-    decide
+private theorem p_3852708091 : Nat.Prime 3852708091 := lc 7 [2, 3, 5, 7, 11, 19, 41, 2141]
 
-private theorem p_7705416181 : Nat.Prime 7705416181 := by
-  refine lucas_primality 7705416181 (24 : ZMod 7705416181) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 7705416181 - 1 = [2 ^ 2, 3 ^ 1, 5 ^ 1, 7 ^ 1, 11 ^ 1, 19 ^ 1, 41 ^ 1, 2141 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_6921586927 : Nat.Prime 6921586927 := lc 5 [2, 3, 3, 23, 16718809] (by norm_num [p_16718809])
 
-private theorem p_11488517041 : Nat.Prime 11488517041 := by
-  refine lucas_primality 11488517041 (38 : ZMod 11488517041) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 11488517041 - 1 = [2 ^ 4, 3 ^ 1, 5 ^ 1, 7 ^ 1, 11 ^ 1, 13 ^ 1, 17 ^ 1, 29 ^ 1, 97 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_7705416181 : Nat.Prime 7705416181 := lc 24 [2, 2, 3, 5, 7, 11, 19, 41, 2141]
 
-private theorem p_13843173853 : Nat.Prime 13843173853 := by
-  refine lucas_primality 13843173853 (2 : ZMod 13843173853) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 13843173853 - 1 = [2 ^ 2, 3 ^ 2, 23 ^ 1, 16718809 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx (hx := by first | exact p_16718809 | norm_num)]
-    reduce_mod_char
-    decide
+private theorem p_11488517041 : Nat.Prime 11488517041 := lc 38 [2, 2, 2, 2, 3, 5, 7, 11, 13, 17, 29, 97]
 
-private theorem p_15410832361 : Nat.Prime 15410832361 := by
-  refine lucas_primality 15410832361 (13 : ZMod 15410832361) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 15410832361 - 1 = [2 ^ 3, 3 ^ 1, 5 ^ 1, 7 ^ 1, 11 ^ 1, 19 ^ 1, 41 ^ 1, 2141 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_13843173853 : Nat.Prime 13843173853 := lc 2 [2, 2, 3, 3, 23, 16718809] (by norm_num [p_16718809])
 
-private theorem p_16003388521 : Nat.Prime 16003388521 := by
-  refine lucas_primality 16003388521 (11 : ZMod 16003388521) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 16003388521 - 1 = [2 ^ 3, 3 ^ 2, 5 ^ 1, 7 ^ 1, 251 ^ 1, 25301 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_15410832361 : Nat.Prime 15410832361 := lc 13 [2, 2, 2, 3, 5, 7, 11, 19, 41, 2141]
 
-private theorem p_16969333201 : Nat.Prime 16969333201 := by
-  refine lucas_primality 16969333201 (13 : ZMod 16969333201) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 16969333201 - 1 = [2 ^ 4, 3 ^ 1, 5 ^ 2, 19 ^ 1, 101 ^ 1, 7369 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_16003388521 : Nat.Prime 16003388521 := lc 11 [2, 2, 2, 3, 3, 5, 7, 251, 25301]
 
-private theorem p_22977034081 : Nat.Prime 22977034081 := by
-  refine lucas_primality 22977034081 (31 : ZMod 22977034081) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 22977034081 - 1 = [2 ^ 5, 3 ^ 1, 5 ^ 1, 7 ^ 1, 11 ^ 1, 13 ^ 1, 17 ^ 1, 29 ^ 1, 97 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_16969333201 : Nat.Prime 16969333201 := lc 13 [2, 2, 2, 2, 3, 5, 5, 19, 101, 7369]
 
-private theorem p_32006777041 : Nat.Prime 32006777041 := by
-  refine lucas_primality 32006777041 (11 : ZMod 32006777041) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 32006777041 - 1 = [2 ^ 4, 3 ^ 2, 5 ^ 1, 7 ^ 1, 251 ^ 1, 25301 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_22977034081 : Nat.Prime 22977034081 := lc 31 [2, 2, 2, 2, 2, 3, 5, 7, 11, 13, 17, 29, 97]
 
-private theorem p_33938666401 : Nat.Prime 33938666401 := by
-  refine lucas_primality 33938666401 (29 : ZMod 33938666401) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 33938666401 - 1 = [2 ^ 5, 3 ^ 1, 5 ^ 2, 19 ^ 1, 101 ^ 1, 7369 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_32006777041 : Nat.Prime 32006777041 := lc 11 [2, 2, 2, 2, 3, 3, 5, 7, 251, 25301]
 
-private theorem p_38506913083 : Nat.Prime 38506913083 := by
-  refine lucas_primality 38506913083 (2 : ZMod 38506913083) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 38506913083 - 1 = [2 ^ 1, 3 ^ 3, 11 ^ 1, 41 ^ 1, 67 ^ 1, 23599 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_33938666401 : Nat.Prime 33938666401 := lc 29 [2, 2, 2, 2, 2, 3, 5, 5, 19, 101, 7369]
 
-private theorem p_67877332801 : Nat.Prime 67877332801 := by
-  refine lucas_primality 67877332801 (14 : ZMod 67877332801) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 67877332801 - 1 = [2 ^ 6, 3 ^ 1, 5 ^ 2, 19 ^ 1, 101 ^ 1, 7369 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_38506913083 : Nat.Prime 38506913083 := lc 2 [2, 3, 3, 3, 11, 41, 67, 23599]
 
-private theorem p_110745390823 : Nat.Prime 110745390823 := by
-  refine lucas_primality 110745390823 (3 : ZMod 110745390823) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 110745390823 - 1 = [2 ^ 1, 3 ^ 1, 11 ^ 1, 31 ^ 1, 1291 ^ 1, 41927 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_67877332801 : Nat.Prime 67877332801 := lc 14 [2, 2, 2, 2, 2, 2, 3, 5, 5, 19, 101, 7369]
 
-private theorem p_303957468361 : Nat.Prime 303957468361 := by
-  refine lucas_primality 303957468361 (11 : ZMod 303957468361) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 303957468361 - 1 = [2 ^ 3, 3 ^ 2, 5 ^ 1, 7 ^ 2, 13 ^ 1, 17 ^ 1, 77969 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx (hx := by first | exact p_77969 | norm_num)]
-    reduce_mod_char
-    decide
+private theorem p_110745390823 : Nat.Prime 110745390823 := lc 3 [2, 3, 11, 31, 1291, 41927]
 
-private theorem p_539096783161 : Nat.Prime 539096783161 := by
-  refine lucas_primality 539096783161 (7 : ZMod 539096783161) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 539096783161 - 1 = [2 ^ 3, 3 ^ 1, 5 ^ 1, 13 ^ 1, 17 ^ 1, 509 ^ 1, 39937 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_303957468361 : Nat.Prime 303957468361 := lc 11 [2, 2, 2, 3, 3, 5, 7, 7, 13, 17, 77969] (by norm_num [p_77969])
 
-private theorem p_1550435471521 : Nat.Prime 1550435471521 := by
-  refine lucas_primality 1550435471521 (11 : ZMod 1550435471521) (by reduce_mod_char) (fun q hq hd => ?_)
-  have e : 1550435471521 - 1 = [2 ^ 5, 3 ^ 1, 5 ^ 1, 13 ^ 1, 17 ^ 1, 83 ^ 1, 293 ^ 1, 601 ^ 1].prod := by norm_num
-  rw [e] at hd
-  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  · rw [pe hq hqx]
-    reduce_mod_char
-    decide
+private theorem p_539096783161 : Nat.Prime 539096783161 := lc 7 [2, 2, 2, 3, 5, 13, 17, 509, 39937]
+
+private theorem p_1550435471521 : Nat.Prime 1550435471521 := lc 11 [2, 2, 2, 2, 2, 3, 5, 13, 17, 83, 293, 601]
 
 private theorem kill_419 {m e : ℕ} {P : Finset ℕ}
     (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)

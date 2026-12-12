@@ -1,7 +1,6 @@
 import OMAStatements.S_oeis_a395103
 import Mathlib
 
-
 namespace A395103Proof
 
 def appendList (a : ℕ) (ps : List ℕ) : ℕ :=
@@ -76,105 +75,34 @@ end A395103Proof
 
 namespace A395103Proof
 
-/-- Certify the residue of a power without constructing its unreduced value. -/
-private theorem wordPowBits (m a n : ℕ) :
-    ((n.bits.foldr (fun b r => (if b then r*r*a else r*r) % m) 1 : ℕ) : ZMod m)
-      = (a : ZMod m)^n := by
-  induction n using Nat.binaryRec' with
-  | zero => simp
-  | bit b n hb ih =>
-    rw [Nat.bits_append_bit n b hb, List.foldr_cons, ZMod.natCast_mod]
-    cases b <;> simp [Nat.bit_val, Nat.cast_mul, ih, two_mul, pow_add]
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
+  refine lucas_primality p a h1 fun q hq hd => ?_
+  obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
+  rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
+  exact h2 x hx
 
-private theorem wordLucas (p a : ℕ) (qs : List ℕ)
-    (hf : qs.prod = p-1) (hq : ∀ q ∈ qs, q.Prime)
-    (hw : let v (n : ℕ) := n.bits.foldr (fun b r => (if b then r*r*a else r*r) % p) 1
-          v (p-1) = 1 ∧ qs.all (fun q => decide ((v ((p-1)/q) : ZMod p) ≠ 1)) = true) :
-    p.Prime := by
-  let v (n : ℕ) := n.bits.foldr (fun b r => (if b then r*r*a else r*r) % p) 1
-  change v (p-1) = 1 ∧ qs.all (fun q => decide ((v ((p-1)/q) : ZMod p) ≠ 1)) = true at hw
-  have hpow (n : ℕ) : (v n : ZMod p) = (a : ZMod p)^n := wordPowBits p a n
-  apply lucas_primality p (a : ZMod p)
-  · rw [← hpow, hw.1, Nat.cast_one]
-  · intro q hp hd
-    have hm : q ∈ qs := mem_list_primes_of_dvd_prod (Nat.prime_iff.mp hp)
-      (fun r hr => Nat.prime_iff.mp (hq r hr)) (hf.symm ▸ hd)
-    have h := of_decide_eq_true (List.all_eq_true.mp hw.2 q hm)
-    rwa [hpow] at h
-
-private theorem wordPrime237257 : Nat.Prime 237257 := by
-  apply wordLucas 237257 3 [2, 2, 2, 47, 631]
-  · decide
-  · decide +kernel
-  · decide +kernel
-
-private theorem wordPrime3573373 : Nat.Prime 3573373 := by
-  apply wordLucas 3573373 5 [2, 2, 3, 11, 11, 23, 107]
-  · decide
-  · decide +kernel
-  · decide +kernel
-
-private theorem wordPrime40854029 : Nat.Prime 40854029 := by
-  apply wordLucas 40854029 2 [2, 2, 19, 281, 1913]
-  · decide
-  · decide +kernel
-  · decide +kernel
-
-private theorem wordPrime241321501 : Nat.Prime 241321501 := by
-  apply wordLucas 241321501 10 [2, 2, 3, 3, 5, 5, 5, 7, 47, 163]
-  · decide
-  · decide +kernel
-  · decide +kernel
-
-private theorem wordPrime581172091 : Nat.Prime 581172091 := by
-  apply wordLucas 581172091 11 [2, 3, 5, 43, 257, 1753]
-  · decide
-  · decide +kernel
-  · decide +kernel
-
-private theorem wordPrime53573373223 : Nat.Prime 53573373223 := by
-  apply wordLucas 53573373223 3 [2, 3, 37, 241321501]
-  · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl <;> first | exact wordPrime241321501 | norm_num
-  · decide +kernel
-
-private theorem wordPrime57337322372573 : Nat.Prime 57337322372573 := by
-  apply wordLucas 57337322372573 2 [2, 2, 11, 167, 191, 40854029]
-  · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> first | exact wordPrime40854029 | norm_num
-  · decide +kernel
-
-private theorem wordPrime446444776864381 : Nat.Prime 446444776864381 := by
-  apply wordLucas 446444776864381 6 [2, 2, 3, 5, 7, 31, 59, 581172091]
-  · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> first | exact wordPrime581172091 | norm_num
-  · decide +kernel
-
-private theorem wordPrime5357337322372573 : Nat.Prime 5357337322372573 := by
-  apply wordLucas 5357337322372573 2 [2, 2, 3, 446444776864381]
-  · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl <;> first | exact wordPrime446444776864381 | norm_num
-  · decide +kernel
-
+private theorem c1 : Nat.Prime 237257 := lc 3 [2, 2, 2, 47, 631]
+private theorem c2 : Nat.Prime 3573373 := lc 5 [2, 2, 3, 11, 11, 23, 107]
+private theorem c3 : Nat.Prime 40854029 := lc 2 [2, 2, 19, 281, 1913]
+private theorem c4 : Nat.Prime 241321501 := lc 10 [2, 2, 3, 3, 5, 5, 5, 7, 47, 163]
+private theorem c5 : Nat.Prime 581172091 := lc 11 [2, 3, 5, 43, 257, 1753]
+private theorem c6 : Nat.Prime 53573373223 := lc 3 [2, 3, 37, 241321501] (by simp [c4] <;> norm_num)
+private theorem c7 : Nat.Prime 57337322372573 := lc 2 [2, 2, 11, 167, 191, 40854029] (by simp [c3] <;> norm_num)
+private theorem c8 : Nat.Prime 446444776864381 := lc 6 [2, 2, 3, 5, 7, 31, 59, 581172091] (by simp [c5] <;> norm_num)
+private theorem c9 : Nat.Prime 5357337322372573 := lc 2 [2, 2, 3, 446444776864381] (by simp [c8] <;> norm_num)
 private def wordPrimes : List ℕ := [2, 3, 5, 7, 23, 37, 53, 73, 223, 257, 373, 2237, 237257, 3573373, 53573373223, 57337322372573, 5357337322372573]
 
 private theorem wordPrimes_prime : ∀ p ∈ wordPrimes, Nat.Prime p := by
   intro p h
   simp only [wordPrimes, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> first
-    | exact wordPrime237257
-    | exact wordPrime3573373
-    | exact wordPrime53573373223
-    | exact wordPrime57337322372573
-    | exact wordPrime5357337322372573
+    | exact c1
+    | exact c2
+    | exact c6
+    | exact c7
+    | exact c9
     | norm_num
 
 private theorem wordAffine (a : ℕ) (ps : List ℕ) :

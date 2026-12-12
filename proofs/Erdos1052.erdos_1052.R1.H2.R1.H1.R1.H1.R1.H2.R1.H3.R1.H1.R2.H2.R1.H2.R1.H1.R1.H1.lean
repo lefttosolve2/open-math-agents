@@ -13,18 +13,19 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
-theorem prime_1807447391779 : Nat.Prime 1807447391779 :=
-  lcert 15 [2, 3, 7, 71, 313, 431, 4493] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c1 : Nat.Prime 1807447391779 :=
+  lc 15 [2, 3, 7, 71, 313, 431, 4493]
 
-theorem prime_37452571239931 : Nat.Prime 37452571239931 :=
-  lcert 3 [2, 3, 5, 7, 7, 11, 211, 431, 25469] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c2 : Nat.Prime 37452571239931 :=
+  lc 3 [2, 3, 5, 7, 7, 11, 211, 431, 25469]
 
 /-- `a` is not an odd multiple of `431` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d431 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -37,9 +38,9 @@ theorem k_d431 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   rw [show (2 : ℕ) ^ 431 = (2 ^ 200) ^ 2 * 2 ^ 31 by rw [← pow_mul, ← pow_add]] at hd
   have R : ∀ x : ℕ, x ∣ (2 ^ 200) ^ 2 * 2 ^ 31 + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g1807447391779 : 1807447391779 ∈ P :=
-    S2 1807447391779 prime_1807447391779 (by norm_num) (hnz (by norm_num)) (R 1807447391779 (by norm_num))
+    S2 1807447391779 c1 (by norm_num) (hnz (by norm_num)) (R 1807447391779 (by norm_num))
   have g37452571239931 : 37452571239931 ∈ P :=
-    S2 37452571239931 prime_37452571239931 (by norm_num) (hnz (by norm_num)) (R 37452571239931 (by norm_num))
+    S2 37452571239931 c2 (by norm_num) (hnz (by norm_num)) (R 37452571239931 (by norm_num))
   have g859 : 859 ∈ P :=
     S1 859 (by norm_num) (by norm_num) (hnz (by norm_num)) 37452571239931 g37452571239931 (by norm_num)
   exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 1807447391779 g1807447391779 859 g859 (by norm_num)
