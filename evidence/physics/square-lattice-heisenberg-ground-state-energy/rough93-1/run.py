@@ -805,6 +805,9 @@ def verify_moment_lower():
     LIMB_BITS = 31
     LIMB_MASK = (1 << LIMB_BITS) - 1
 
+    factor = {'M': 9999995567730, 'K': 9999998727979}
+    stationarity_scale = 9999996681691
+    fit_denominator = 10000000000000
     acc_a = defaultdict(int)
     acc_b = defaultdict(int)
     const_a = 0
@@ -940,6 +943,8 @@ def verify_moment_lower():
                     vb = int(Ubi_lo[u, v]) + (int(Ubi_hi[u, v]) << LIMB_BITS)
                 if va == 0 and vb == 0:
                     continue
+                va *= factor[tag]
+                vb *= factor[tag]
                 ck = canon_cached(prod)
                 if ck is None:
                     continue
@@ -981,7 +986,7 @@ def verify_moment_lower():
                         rp = -cr
                     else:
                         rp = ci
-                    val = sgn * li * rp
+                    val = int(sgn * li * rp) * stationarity_scale
                     if val == 0:
                         continue
                     ck = canon_cached(prod)
@@ -996,7 +1001,7 @@ def verify_moment_lower():
     # Objective: epsilon_0 = (3/2) * <sigma_{(0,0)}^x sigma_{(1,0)}^x>, scaled by 2*S^2 -> 3*S^2
     nn_ckey = canon_pstr_fast((((0 << 4) | 0, 1), ((1 << 4) | 0, 1)), L, d4_tab, sub_tab)
     assert nn_ckey == canon_pstr_fast((((0 << 4) | 0, 1), ((0 << 4) | 1, 1)), L, d4_tab, sub_tab)
-    obj_nn = 3 * scale_S * scale_S
+    obj_nn = 3 * scale_S * scale_S * fit_denominator
 
     # Rigorous integer enclosure of sqrt(D): p_lo / q < sqrt(D) < p_hi / q
     q = 10 ** 30
@@ -1006,7 +1011,7 @@ def verify_moment_lower():
 
     all_keys = set(acc_a.keys()) | set(acc_b.keys()) | {nn_ckey}
     const_hi = q * const_a + const_b * (p_hi if const_b >= 0 else p_lo)
-    denom = 2 * scale_S * scale_S * q
+    denom = 2 * scale_S * scale_S * q * fit_denominator
 
     def residual_bound(scale):
         num, den = scale.numerator, scale.denominator

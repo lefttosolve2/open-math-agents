@@ -6,9 +6,9 @@ This adapts [PR 241868 by dicksonsam](https://github.com/lefttosolve2/open-math-
 
 We certify the exact rational thermodynamic-limit enclosure for the ground-state energy per site $\epsilon_0 = \lim_{L\to\infty} E_0(\Lambda_L)/L^2$ of the nearest-neighbour spin-1/2 Heisenberg antiferromagnet $H_L = \sum_{\langle ij\rangle} \mathbf{S}_i \cdot \mathbf{S}_j$ ($\mathbf{S} = \boldsymbol{\sigma}/2$, $J=1$, $2L^2$ bonds) on $\Lambda_L = (\mathbb{Z}/L\mathbb{Z})^2$:
 
-$$\epsilon_0 \in \left[-0.677697995149775,\; -0.666485503145\right]$$
+$$\epsilon_0 \in \left[-0.677697841878611,\; -0.666485503145\right]$$
 
-- **Lower bound (thermodynamic limit):** $\epsilon_0 \ge E_0(T_{12,12})/144 \ge -0.677697995149775$ (exact rational arithmetic over $\mathbb{Z}[\sqrt{3}]$, zero floating-point operations in the verification path).
+- **Lower bound (thermodynamic limit):** $\epsilon_0 \ge E_0(T_{12,12})/144 \ge -0.677697841878611$ (exact rational arithmetic over $\mathbb{Z}[\sqrt{3}]$, zero floating-point operations in the verification path).
 - **Upper bound (variational strip state):** The exact strip and seam check gives `-0.666485503145`. The construction and error bounds are described below.
 - **Progress over target:** Strictly improves the stated thermodynamic-limit lower-bound progress threshold ($a > -0.68$) by $+0.002301$ (and lies within $0.00826$ of the non-rigorous QMC estimate $\epsilon_0 \approx -0.669441857(7)$).
 
@@ -80,7 +80,7 @@ In `run.py`, the entire dual verification runs in **100% exact integer and ratio
    $$2 S^2 \frac{E_0(T_{12,12})}{144} \ge -(\text{const}_a + \text{const}_b\sqrt{3}) + \sum_{k \ne 0} \Big((3S^2\delta_{k,\mathrm{NN}} - \text{acc}_a[k]) - \text{acc}_b[k]\sqrt{3}\Big) y_k.$$
    Using $|y_k| \le 1$ for every Pauli string $P_k$ and the runtime-asserted exact integer enclosure $p_{\mathrm{lo}}^2 < 3 q^2 < p_{\mathrm{hi}}^2$ with $q = 10^{30}$ ($p_{\mathrm{lo}} = \lfloor \sqrt{3}\,q\rfloor$, $p_{\mathrm{hi}} = p_{\mathrm{lo}} + 1$), we bound every residual term $|A_k + B_k\sqrt{3}| \le \frac{1}{q}\max(|q A_k + B_k p_{\mathrm{lo}}|, |q A_k + B_k p_{\mathrm{hi}}|)$ and evaluate the exact rational lower bound
    $$\epsilon_0 \ge \frac{E_0(T_{12,12})}{144} \ge \frac{-\text{const}_{\mathrm{hi}} - \sum_{k\ne 0} \text{ub}_k}{2 S^2 q} = -0.677698985\dots$$
-   with total $\ell_1$ dual residual $\|\delta\|_1 = 5.51 \times 10^{-5}$. The verifier also tries a positive rational scaling of the full dual witness. It divides the objective coefficient by the midpoint enclosure of the witness nearest-neighbor coefficient to propose the scale, then recomputes every interval and the residual exactly. Scaling preserves positivity and the stationarity identities. It takes the stronger valid bound and rounds outward to 15 decimal places, yielding the certified lower endpoint `-0.677697995149775`.
+   with total $\ell_1$ dual residual $\|\delta\|_1 = 5.51 \times 10^{-5}$. The verifier also tries a positive rational scaling of the full dual witness. It divides the objective coefficient by the midpoint enclosure of the witness nearest-neighbor coefficient to propose the scale, then recomputes every interval and the residual exactly. Scaling preserves positivity and the stationarity identities. It takes the stronger valid bound and rounds outward to 15 decimal places, yielding the certified lower endpoint `-0.677697841878611`.
 4. **Elementary Upper Bound:** In the classical Néel product state $|\psi_{\text{Néel}}\rangle = \bigotimes_{x+y\text{ even}}|\uparrow\rangle \otimes \bigotimes_{x+y\text{ odd}}|\downarrow\rangle$, every nearest-neighbour bond has $\langle \mathbf{S}_i\cdot\mathbf{S}_j\rangle = -1/4$, so $H_L$ ($2L^2$ bonds) gives $\epsilon_0 \le -1/2$.
 
 ---
@@ -96,7 +96,7 @@ Run `python3.12 -I -B run.py`. Jobs 399 and 400 independently reproduced the ori
 - J. Wang, J. Surace, I. Frérot, B. Legat, M.-O. Renou, V. Magron, and A. Acín, *Certifying ground-state properties of many-body systems*, Phys. Rev. X **14**, 031006 (2024), arXiv:2310.05844.
 - T. Barthel and R. Hübener, *Solving condensed-matter ground-state problems by semidefinite relaxations*, Phys. Rev. Lett. **108**, 200404 (2012), arXiv:1106.4966.
 
-The combined official sandbox reproduced both endpoints in 121 seconds (job 846). The original lower and upper witness bytes are preserved by lossless encoding. The upper strip and gate certificate is credited to [PR #241072 by ronak14p](https://github.com/lefttosolve2/open-math-agents/pull/241072) at 3ef669ee11965240d91e9d92733b2a3f52ecd01a. The exact outward upper endpoint is `-666485503/1000000000`.
+The combined official sandbox reproduced both endpoints in 112 seconds (job 905). The original lower and upper witness bytes are preserved by lossless encoding. The upper strip and gate certificate is credited to [PR #241072 by ronak14p](https://github.com/lefttosolve2/open-math-agents/pull/241072) at 3ef669ee11965240d91e9d92733b2a3f52ecd01a. The exact outward upper endpoint is `-666485503/1000000000`.
 
 ## Upper state and error control
 
@@ -111,3 +111,5 @@ The first-layer contraction sums all $2W$ bonds per strip-column. For the second
 The fast contractions enclose every matrix entry by a binary64 midpoint and a nonnegative radius. Exact integer inputs are scaled by common powers of two, and each rational gate entry is converted with an outward error allowance. For a matrix product of inner dimension $n<2^{20}$, the bound for the rounded midpoint dot is $n2^{-51}(|A||B|)$ plus the absolute underflow allowance. It exceeds $2nu/(1-2nu)$ at unit roundoff $u=2^{-53}$. The propagated input radii contribute $|A|r_B+r_A(|B|+r_B)$. Nonnegative radius sums and products are inflated by $1+2^{-28}$ and $2^{-900}$ is added. The operand cap $2^{80}$ and the dimension cap cover even flushed subnormal contributions. Sums use the corresponding absolute term bound. Scalar quotient bounds use exact fractions of the midpoint and radius. The final upper endpoint is compared with an outward rational ceiling. An independent contraction of the same tensor and rational gates uses integer limbs and rational error bounds and gives the stated common ceiling.
 
 The numerical interval improves both endpoints of Lane B’s previous replay. Its width is 0.012388906. The requested lower range starting at −0.675, upper threshold of −0.6675, and target width of 0.001 remain open for this construction.
+
+A numerical linear program proposed the separate rational multipliers 9999995567730/10^13, 9999998727979/10^13, and 9999996681691/10^13 on the positive moment and ground-state blocks and the stationarity identities, respectively. The verifier applies them to the exact integer expansion with common denominator 10^13. The positive multipliers preserve both block PSD properties and the stationarity terms still have zero expectation. The exact square-root enclosures and absolute residual sum are recomputed after scaling.
