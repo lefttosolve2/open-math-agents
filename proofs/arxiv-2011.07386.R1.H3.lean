@@ -1,4 +1,5 @@
 import OMAReductions.R_arxiv_2011_07386_R1
+open Polynomial
 
 open OMA.S_arxiv_2011_07386
 
@@ -16,22 +17,22 @@ private theorem finite_norm_fiber (u : ℤ√2) (a b : ℤ) :
   by_cases hu : u = 0
   · simp [hu]
   let p : Polynomial (ℤ√2) :=
-    Polynomial.C (star u) * Polynomial.X ^ 2 -
-    Polynomial.C ((b : ℤ√2) - a - u.norm) * Polynomial.X + Polynomial.C ((a : ℤ√2) * u)
+    C (star u) * X ^ 2 -
+    C ((b : ℤ√2) - a - u.norm) * X + C ((a : ℤ√2) * u)
   have hp : p ≠ 0 := by
     intro hz
     have hc := congrArg (fun f : Polynomial (ℤ√2) => f.coeff 2) hz
     have hs : star u = 0 := by
-      simpa only [p, Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_C_mul_X_pow,
-        Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_C, Polynomial.coeff_zero,
+      simpa only [p, coeff_add, coeff_sub, coeff_C_mul_X_pow,
+        coeff_C_mul, coeff_X_pow, coeff_X, coeff_C, coeff_zero,
         if_pos rfl, if_true, if_neg (by decide : (2:ℕ) ≠ 1), if_neg (by decide : (2:ℕ) ≠ 0),
         if_neg (by decide : (1:ℕ) ≠ 2), mul_one, mul_zero, sub_zero, add_zero] using hc
     exact hu (star_eq_zero.mp hs)
-  apply (Polynomial.finite_setOfPred_isRoot hp).subset
+  apply (finite_setOfPred_isRoot hp).subset
   rintro z ⟨_, rfl, rfl⟩
   change p.eval z = 0
-  simp only [p, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X, Zsqrtd.norm_eq_mul_conj, star_add]
+  simp only [p, eval_add, eval_sub, eval_mul,
+    eval_C, eval_pow, eval_X, Zsqrtd.norm_eq_mul_conj, star_add]
   ring
 
 theorem finite_bounded_norm_neighbors (H M : ℕ) :
