@@ -7,7 +7,7 @@ Mikhail Kurkov recorded the rational triangle at https://oeis.org/A386393.
 For its connection to https://oeis.org/A305562, see Max Alekseyev's proof at
 https://mathoverflow.net/a/498031.
 
-The binomial theorem applied to the shift `f i ↦ f (i + 1) / 2` gives a
+Pascal’s identity expands each column in terms of column zero and gives a
 recurrence for the diagonal. Clearing powers of two recovers the recurrence
 for `a`. Since every `a n` is odd, the corresponding fraction is in lowest terms.
 -/
@@ -18,48 +18,26 @@ namespace A305562Proof
 
 def b (n : ℕ) : ℚ := row n 0
 
-def halfShift : Module.End ℚ (ℕ → ℚ) where
-  toFun f i := f (i + 1) / 2
-  map_add' f g := by
-    funext i
-    exact add_div (f (i + 1)) (g (i + 1)) 2
-  map_smul' r f := by
-    funext i
-    change (r * f (i + 1)) / 2 = r * (f (i + 1) / 2)
-    ring
-
-lemma halfShift_pow (k : ℕ) (f : ℕ → ℚ) (s : ℕ) :
-    (halfShift ^ k) f s = (1 / 2 : ℚ) ^ k * f (s + k) := by
-  induction k generalizing s with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply]
-    change (halfShift ^ k) f (s + 1) / 2 = _
-    rw [ih, pow_succ]
-    rw [show s + 1 + k = s + (k + 1) by omega]
-    ring
-
-/-- Applying the row recurrence `k` times expresses column `k` in terms of column zero. -/
+/-- The two summands in the row recurrence are the two branches of Pascal's identity. -/
 lemma row_binomial (k s : ℕ) :
-    row (s + k) k = ((halfShift + 1) ^ k) b s := by
+    row (s + k) k = ∑ j ∈ Finset.range (k + 1),
+      (k.choose j : ℚ) * ((1 / 2 : ℚ) ^ j * b (s + j)) := by
   induction k generalizing s with
   | zero => simp [b]
   | succ k ih =>
-    rw [show s + (k + 1) = (s + k) + 1 by omega, row, pow_succ', Module.End.mul_apply]
-    change row (s + k + 1) k / 2 + row (s + k) k =
-      ((halfShift + 1) ^ k) b (s + 1) / 2 + ((halfShift + 1) ^ k) b s
-    rw [show s + k + 1 = (s + 1) + k by omega, ih, ih]
+    rw [show s + (k+1) = (s+k)+1 by omega, row,
+      Finset.sum_choose_succ_mul (fun j _ => (1 / 2 : ℚ)^j * b (s+j)) k,
+      show s+k+1 = (s+1)+k by omega, ih, ih, add_comm, add_right_inj,
+      Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [pow_succ, show s+1+j = s+(j+1) by omega]
+    ring
 
 lemma diag_rec (n : ℕ) : b (n + 1) =
     ∑ j : Fin (n + 1), (n.choose j.val : ℚ) * (1 / 2 : ℚ) ^ j.val * b j.val := by
-  have hdiag : b (n + 1) = row (0 + n) n := by simp [b, row]
-  rw [hdiag, row_binomial, (Commute.one_right halfShift).add_pow,
-    Fin.sum_univ_eq_sum_range
-      (fun j => (n.choose j : ℚ) * (1 / 2 : ℚ) ^ j * b j) (n + 1)]
-  simp [halfShift_pow]
-  apply Finset.sum_congr rfl
-  intro i hi
-  ring
+  rw [Fin.sum_univ_eq_sum_range (fun j => (n.choose j : ℚ) * (1/2 : ℚ)^j * b j)]
+  simpa [b, row, mul_assoc] using row_binomial n 0
 
 lemma tri_mono : Monotone tri := by
   apply monotone_nat_of_le_succ
