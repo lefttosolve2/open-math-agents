@@ -20,7 +20,8 @@
 import crypto from "node:crypto";
 
 /** Bump when the way rows are keyed, hashed or written changes: the next deploy then makes a full import. */
-export const IMPORTER = "d1sync-1";
+// v1 may have cleared an interruption marker while leaving mixed rows. Rebuild once.
+export const IMPORTER = "d1sync-2";
 
 /**
  * Tables the incremental import knows: its key columns, its columns when an INSERT names none, whether it is FTS5,
@@ -251,7 +252,7 @@ export function fullPlan(part, cls, stmts) {
     vals.push(v); size += v.length + 2;
   }
   flush();
-  out.push(...cls.trailer); // the version row stays last: seed_d1.mjs watches it to see the import finish
+  out.push(...cls.trailer); // version ends the catalogue plan. The remote wrapper appends its own completion receipt.
   const after = [...[...srcs].flatMap((n) => SOURCES[n].triggers), `INSERT OR REPLACE INTO meta VALUES (${sqlq(`sync_${part}`)}, ${sqlq(cls.schema)});`];
   return { stmts: out, after, writes: writes + cls.rows.size + cls.trailer.length + after.length };
 }
@@ -283,7 +284,7 @@ export function manifestCounts(prev) {
  * importFull(stmts) -> rows written (the whole file). Options: full (skip the incremental path), dryRun (plan only),
  * log. Returns { mode, reason, writes, estimate, add, change, remove }.
  */
-export async function sync(db, part, sql, { full = false, dryRun = false, log = () => {} } = {}) {
+export async function sync(db, part, sql, { full = false, ifChanged = false, dryRun = false, log = () => {} } = {}) {
   const stmts = splitStatements(sql);
   const syncKey = `sync_${part}`;
   const fullRaw = async (reason, list) => {
@@ -307,6 +308,21 @@ export async function sync(db, part, sql, { full = false, dryRun = false, log = 
   const cur = await db.query("SELECT v FROM meta WHERE k = ?", [syncKey]).then((r) => r[0]?.v ?? null, () => null);
   if (cur === null) return doFull("no manifest yet");
   if (cur !== cls.schema) return doFull("schema or importer changed");
+  // The data write can precede its manifest update. Replaying a different
+  // target may then skip that row entirely. Older timestamps also need repair.
+  const interrupted = await db.query("SELECT v FROM meta WHERE k = ?", [syncKey + "_running"]);
+  const stopped = interrupted.length > 0;
+  if (stopped && interrupted[0].v !== sha(sql)) return doFull("interrupted import of a different catalogue");
+  if (ifChanged && cls.trailer.length === 1) {
+    const key = part === "mo" ? "version_mo" : "version";
+    const [k, v] = parseInsert(cls.trailer[0]).vals;
+    const current = await db.query("SELECT v FROM meta WHERE k = ?", [key]);
+    if (k === sqlq(key) && current.length && v === sqlq(current[0].v)) {
+      // A partial update followed by rollback can have the old version but mixed rows.
+      if (stopped) return doFull("interrupted import with matching version");
+      return { mode: "unchanged", writes: 0, estimate: 0 };
+    }
+  }
   const prev = new Map(), rowids = new Map();
   for (let after = "";;) {
     const page = await db.query("SELECT k, h, r FROM sync_manifest WHERE part = ? AND k > ? ORDER BY k LIMIT 10000", [part, after]);
@@ -318,7 +334,6 @@ export async function sync(db, part, sql, { full = false, dryRun = false, log = 
   // Unless the last incremental import stopped halfway (it left its mark in meta): then the counts may differ, and
   // replaying the diff, which every statement allows, is what puts the tables and the manifest back in step.
   const expect = manifestCounts(prev);
-  const stopped = await db.query("SELECT v FROM meta WHERE k = ?", [`${syncKey}_running`]).then((r) => r.length > 0);
   const countable = [...new Set([...Object.keys(expect), ...[...cls.rows.values()].map((r) => r.table)])];
   const counts = await db.query(countable.map((t) => `SELECT '${t}' AS t, count(*) AS n FROM ${target(t).table}`).join(" UNION ALL ")).catch(() => null);
   if (!counts) return doFull("catalogue tables missing");
@@ -337,7 +352,7 @@ export async function sync(db, part, sql, { full = false, dryRun = false, log = 
   if (plan.writes > fp.writes * 0.8) return doFull(`most rows changed`);
   if (dryRun) return { mode: "incremental", reason: "dry run", writes: 0, estimate: plan.writes, ...stats };
   let writes = 0;
-  const mark = `INSERT OR REPLACE INTO meta VALUES (${sqlq(`${syncKey}_running`)}, ${sqlq(new Date().toISOString())});`;
+  const mark = `INSERT OR REPLACE INTO meta VALUES (${sqlq(`${syncKey}_running`)}, ${sqlq(sha(sql))});`;
   const reqs = packRequests([[mark], ...plan.groups, [...plan.tail, `DELETE FROM meta WHERE k = ${sqlq(`${syncKey}_running`)};`]]);
   for (let i = 0; i < reqs.length; i++) {
     writes += await db.exec(reqs[i]);

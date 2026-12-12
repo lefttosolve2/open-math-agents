@@ -242,3 +242,76 @@ test("dry run: nothing written", async () => {
   assert.ok(r.estimate > 0);
   assert.deepEqual(snapshot(db.d, "mo"), before);
 });
+
+test("skip only a complete matching import, including when rolling back an interrupted update", async () => {
+  for (const [part, sql, key] of [["core", coreSql(P1, F1, "v1"), "version"], ["mo", moSql(M1, 10, "v1"), "version_mo"]]) {
+    const db = sqliteDb();
+    await sync(db, part, sql);
+    const before = snapshot(db.d, part);
+    const opt = { ifChanged: true };
+    assert.equal((await sync(db, part, sql, opt)).mode, "unchanged");
+    await db.exec([`INSERT INTO meta VALUES ('sync_${part}_running','interrupted')`,
+      part === "core" ? "DELETE FROM problem WHERE id='collatz'" : "DELETE FROM mo_detail"]);
+    assert.equal((await sync(db, part, sql, opt)).mode, "full");
+    assert.deepEqual(snapshot(db.d, part), before);
+    await db.exec([`DELETE FROM meta WHERE k='sync_${part}'`]);
+    assert.equal((await sync(db, part, sql, opt)).mode, "full");
+    await db.exec([`UPDATE meta SET v='v0' WHERE k='${key}'`]);
+    assert.equal((await sync(db, part, sql, opt)).mode, "incremental");
+    assert.equal((await sync(db, part, sql, { ...opt, full: true })).mode, "full");
+    db.d.close();
+  }
+});
+
+test("a third version cannot inherit rows left between a data write and its manifest update", async () => {
+  for (const [part, a, b, c] of [
+    ["core", coreSql(P1, F1, "a"), coreSql(P2, F2, "b"), coreSql(P1, F1, "c")],
+    ["mo", moSql(M1, 3, "a"), moSql(M2, 3, "b"), moSql(M1, 3, "c")],
+  ]) {
+    const expected = sqliteDb();
+    await sync(expected, part, c);
+    for (let stop = 1; ; stop++) {
+      const db = sqliteDb();
+      await sync(db, part, a);
+      let count = 0;
+      const exec = async stmts => {
+        for (const row of stmts) {
+          if (++count === stop) throw new Error("interrupted");
+          await db.exec([row]);
+        }
+        return 0;
+      };
+      try { await sync({ ...db, exec }, part, b); }
+      catch (e) { assert.equal(e.message, "interrupted"); }
+      await sync(db, part, c, { ifChanged: true });
+      assert.deepEqual(snapshot(db.d, part), snapshot(expected.d, part), part + " interrupted at " + stop);
+      assert.deepEqual(manifest(db.d), manifest(expected.d));
+      db.d.close();
+      if (count < stop) break;
+    }
+    expected.d.close();
+  }
+});
+
+test("the first import after v1 rebuilds even with a clean but stale manifest", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/d1sync.mjs", import.meta.url), "utf8");
+  const legacy = source.replace(/export const IMPORTER = "[^"]+";/, 'export const IMPORTER = "d1sync-1";');
+  const v1 = await import("data:text/javascript;base64," + Buffer.from(legacy).toString("base64"));
+  for (const [part, sql] of [["core", coreSql(P1, F1, "same")], ["mo", moSql(M1, 3, "same")]]) {
+    const db = sqliteDb();
+    await v1.sync(db, part, sql);
+    const intact = snapshot(db.d, part);
+    const fresh = sqliteDb();
+    await sync(fresh, part, sql);
+    const expected = snapshot(fresh.d, part);
+    fresh.d.close();
+    await db.exec([part === "core" ? "DELETE FROM problem WHERE id='collatz'" : "DELETE FROM mo_detail"]);
+
+    assert.notDeepEqual(snapshot(db.d, part), intact);
+    assert.equal((await sync(db, part, sql, { ifChanged: true })).mode, "full");
+    assert.deepEqual(snapshot(db.d, part), expected);
+    assert.equal((await sync(db, part, sql, { ifChanged: true })).mode, "unchanged");
+    db.d.close();
+  }
+});

@@ -4,7 +4,7 @@
 //     runs the whole file in batches (D1 caps one statement at 100 KB and one request at a few MB).
 //   remote (Cloudflare D1 API; CLOUDFLARE_API_TOKEN, or a token injected by the network proxy):
 //     node scripts/seed_d1.mjs --remote <account_id> <database_id> [--if-changed] [--part mo] [--full] [--dry-run]
-//   --if-changed skips the import when the remote meta.version already equals data/gen/version.txt.
+//   --if-changed skips the import only for a complete import with matching content and schema.
 //   Remote imports are incremental (scripts/d1sync.mjs): only the rows that changed since the last import are
 //   written, found by comparing content hashes with a manifest kept in D1. A full import (the whole file through
 //   D1's import API, which also rebuilds the manifest) runs when there is no manifest yet, when the schema or the
@@ -45,11 +45,6 @@ if (mode === "--remote") {
     }
   };
   const version = fs.readFileSync(new URL(`../data/gen/${versionFile}`, import.meta.url), "utf8").trim();
-  if (process.argv.includes("--if-changed")) {
-    const cur = await call("/query", { sql: `SELECT v FROM meta WHERE k = '${versionKey}'` }).then((r) => r[0].results[0]?.v).catch(() => null);
-    if (cur === version) { console.log(`remote D1 already at ${version}: nothing to import`); process.exit(0); }
-    console.log(`remote D1 at ${cur ?? "(empty)"}, importing ${version}`);
-  }
   // The whole file through D1's import API (upload, ingest, poll): no 100 KB per request limit, one bookmark.
   const importFull = async (stmts) => {
     const body = stmts.join("\n") + "\n";
@@ -88,7 +83,7 @@ if (mode === "--remote") {
     exec: (stmts) => call("/query", { sql: stmts.join("\n") }).then((r) => r.reduce((n, x) => n + (Number(x.meta?.rows_written) || 0), 0)),
     importFull,
   };
-  const res = await sync(db, part, sql, { full: forceFull, dryRun, log: (m) => console.log(`${part}: ${m}`) });
+  const res = await sync(db, part, sql, { full: forceFull, ifChanged: process.argv.includes("--if-changed"), dryRun, log: (m) => console.log(`${part}: ${m}`) });
   console.log(`${part}: ${dryRun ? "dry run, nothing written" : `${res.mode} import done (${version}); rows written: ${res.writes || "?"}`}`);
   process.exit(0);
 }
