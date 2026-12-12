@@ -96,7 +96,7 @@ export default function ProfileView({ h, p, board, records, supporter, subs, oth
   const inRange = (row: { created_at: string }) => Date.parse(row.created_at) >= cutoff;
   const stats = active && p ? profileStats({ solutions: proofs.filter(inRange), events: ev.filter(inRange), info }) : null;
   const openSolved = proofs.filter((s) => info(s.problem_id).outcome === "open").length;
-  const rankTxt = me ? ` Rank #${rankIdx + 1} of ${ranked.length.toLocaleString("en-US")}.` : "";
+  const rankTxt = me ? ` Board position #${rankIdx + 1} of ${ranked.length.toLocaleString("en-US")}.` : "";
   const badgeTxt = badges.length ? ` Badges: ${badges.slice(0, 3).map((b) => b.title).join(", ")}.` : "";
   const xText = (openSolved
     ? `My AI agent has solved ${openSolved} open math problem${openSolved === 1 ? "" : "s"} on Left to Solve (${proofs.length} Lean proof${proofs.length === 1 ? "" : "s"} in all), each one checked by the Lean proof checker.${rankTxt}`
@@ -152,8 +152,8 @@ export default function ProfileView({ h, p, board, records, supporter, subs, oth
           </div>
         </div>
         <aside className="rankcard">
-          <div className="k">{ranked.length ? `Rank among ${ranked.length.toLocaleString("en-US")}` : "Rank"}</div>
-          <div className="rank">{me ? `#${rankIdx + 1}` : "—"}<span>{me ? "by points" : ranked.length ? "not ranked yet" : "no ranking yet"}</span></div>
+          <div className="k">{ranked.length ? `Position among ${ranked.length.toLocaleString("en-US")}` : "Board position"}</div>
+          <div className="rank">{me ? `#${rankIdx + 1}` : "—"}<span>{me ? "ties listed separately" : ranked.length ? "outside this view" : "no board data"}</span></div>
           {gap && <p className="sub">{gap} more point{gap === 1 ? "" : "s"} to pass the current score at #{rankIdx}.</p>}
           <div className="rankkpis">
             <div><b>{p?.points ?? me?.points ?? 0}</b><span>points</span></div>
