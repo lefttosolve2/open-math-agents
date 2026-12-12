@@ -99,15 +99,6 @@ lemma sum_mem_of_right (a i : ℤ[X]) (hi : i ∈ I p) :
   apply Ideal.mul_mem_left
   exact Ideal.pow_mem_of_mem _ hi _ (by omega)
 
-lemma sum_mem_of_left (i b : ℤ[X]) (hi : i ∈ I p) :
-    ∑ j ∈ Finset.Ioo 0 p, ((p.choose j / p : ℕ) : ℤ[X]) * i ^ j * b ^ (p - j) ∈ I p := by
-  apply Ideal.sum_mem
-  intro j hj
-  rw [Finset.mem_Ioo] at hj
-  apply Ideal.mul_mem_right
-  apply Ideal.mul_mem_left
-  exact Ideal.pow_mem_of_mem _ hi _ hj.1
-
 lemma dA_Xpow (k : ℕ) (hk : 1 ≤ k) : dA p (X ^ (k + 1)) ∈ I p := by
   rw [pow_succ, dA_mul, dA_X]
   refine Ideal.add_mem _ (Ideal.add_mem _ ?_ ?_) ?_
@@ -185,10 +176,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_365830.main := by
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective r
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective s
     rw [← map_mul, MO365830.dR_mk, MO365830.dR_mk, MO365830.dR_mk, MO365830.dA_mul]
-    simp only [map_add, map_mul, map_pow, map_natCast]
+    rfl
   · intro r s
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective r
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective s
     rw [← map_add, MO365830.dR_mk, MO365830.dR_mk, MO365830.dR_mk, MO365830.dA_add]
-    simp only [map_add, map_mul, map_pow, map_natCast, map_sub, map_sum]
+    simp
   · rw [MO365830.dR_mk, MO365830.dA_X]

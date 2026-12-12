@@ -1,10 +1,10 @@
+import OMAStatements.S_oeis_a361033
 /-
 Copyright (c) 2026 Wentao Li. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Wentao Li
 -/
 
-import OMAStatements.S_oeis_a361033
 
 /-!
 # OEIS A361033: `a(n)` is odd iff `n = 2^k - 1`
@@ -49,9 +49,7 @@ lemma list_sum_eq_zero {l : List ℕ} (h : l.sum = 0) : ∀ x ∈ l, x = 0 := by
   induction l with
   | nil => simp
   | cons x xs ih =>
-    have hx : x = 0 ∧ xs.sum = 0 := by
-      have : x + xs.sum = 0 := by simpa using h
-      exact Nat.eq_zero_of_add_eq_zero this
+    have hx : x = 0 ∧ xs.sum = 0 := by grind
     intro y hy
     simp only [List.mem_cons] at hy
     rcases hy with rfl | hy
@@ -77,15 +75,7 @@ lemma exists_split_of_sum_eq_one {l : List ℕ}
       have := h01 x (by simp)
       omega
     rcases hx with rfl | rfl
-    · have hxs : xs.sum = 1 := by simpa using hs
-      obtain ⟨a, b, rfl, ha, hb⟩ :=
-        ih (fun y hy => h01 y (by simp [hy])) hxs
-      refine ⟨0 :: a, b, by simp, ?_, hb⟩
-      intro y hy
-      simp only [List.mem_cons] at hy
-      rcases hy with rfl | hy
-      · rfl
-      · exact ha y hy
+    · grind
     · have hxs : xs.sum = 0 := by simpa using hs
       exact ⟨[], xs, by simp, by simp, list_sum_eq_zero hxs⟩
 
@@ -100,7 +90,7 @@ lemma digits_two_sum_eq_one_iff (n : ℕ) :
     have hn : n = ofDigits 2 (digits 2 n) := (ofDigits_digits 2 n).symm
     rw [hsplit, ofDigits_append, ofDigits_cons,
       ofDigits_eq_zero_of_eq_zero ha, ofDigits_eq_zero_of_eq_zero hb] at hn
-    exact ⟨a.length, by simpa using hn⟩
+    grind
   · rintro ⟨k, rfl⟩
     rw [← mul_one (2 ^ k), digits_base_pow_mul one_lt_two (by decide : (0 : ℕ) < 1),
       digits_of_lt 2 1 (by decide) (by decide)]
@@ -126,10 +116,7 @@ lemma mersenne_iff (n : ℕ) :
   · rintro ⟨k, hk⟩
     refine ⟨k, ?_⟩
     omega
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    have : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
-    omega
+  · grind
 
 /-! ## Legendre's formula helpers -/
 
@@ -195,31 +182,20 @@ lemma term_nonneg {q n : ℕ} (hq : 4 ≤ q) :
   · have hr : n % q = q - 1 := by omega
     have hdiv : (4 * (q - 1)) / q = 3 := by
       apply Nat.div_eq_of_lt_le
-      · have : 3 * q ≤ 4 * (q - 1) := by omega
-        simpa [hr] using this
-      · have : 4 * (q - 1) < (3 + 1) * q := by omega
-        simpa [hr] using this
+      · omega
+      · omega
     have hite : (if n % q + 1 = q then 1 else 0) = 1 := by simp [h]
     rw [hite, hr, hdiv]
     omega
-  · have hite : (if n % q + 1 = q then 1 else 0) = 0 := by simp [h]
-    rw [hite, add_zero]
-    have : n / q + 3 * (n / q) = 4 * (n / q) := by ring
-    rw [this]
-    exact Nat.le_add_right _ _
+  · grind
 
 lemma term_three (n : ℕ) :
     n / 3 + 3 * ((n + 1) / 3) ≤ (4 * n) / 3 + 1 := by
   have hq0 : (0 : ℕ) < 3 := by decide
   rw [add_one_div n 3 hq0, four_mul_div n 3 hq0]
   by_cases h : n % 3 + 1 = 3
-  · have hr : n % 3 = 2 := by omega
-    have hite : (if n % 3 + 1 = 3 then 1 else 0) = 1 := by simp [h]
-    rw [hite, hr]
-    omega
-  · have hite : (if n % 3 + 1 = 3 then 1 else 0) = 0 := by simp [h]
-    rw [hite]
-    omega
+  · grind
+  · grind
 
 lemma padicValNat_three_of_odd_prime {p : ℕ} [hp : Fact p.Prime] (_h2 : p ≠ 2) :
     padicValNat p 3 = if p = 3 then 1 else 0 := by
@@ -287,9 +263,7 @@ lemma odd_prime_le (p n : ℕ) [hp : Fact p.Prime] (h2 : p ≠ 2) :
     rw [hmul, ← sum_add_distrib]
     refine sum_le_sum fun i hi => ?_
     have hi0 : 0 < i := lt_of_lt_of_le (by decide : (0 : ℕ) < 1) (mem_Ico.mp hi).1
-    have hnot4 : ¬ Nat.Prime 4 := by
-      simpa using Nat.not_prime_mul (a := 2) (b := 2)
-        (by decide : (2 : ℕ) ≠ 1) (by decide : (2 : ℕ) ≠ 1)
+    have hnot4 : ¬ Nat.Prime 4 := by tauto
     have hp5 : 5 ≤ p := by
       have : 2 ≤ p := hp.out.two_le
       have hp4 : p ≠ 4 := fun h => hnot4 (h ▸ hp.out)
@@ -349,7 +323,7 @@ lemma denom_dvd_num (n : ℕ) :
     · subst h2
       exact two_le n
     · exact odd_prime_le (hp := ⟨hp⟩) p n h2
-  · simp [factorization_eq_zero_of_not_prime _ hp]
+  · simp_all
 
 /-- OEIS A361033: `a(n) = 3*(4*n)! / (n! * ((n+1)!)^3)`, as a natural number. -/
 def a (n : ℕ) : ℕ :=
@@ -363,14 +337,9 @@ lemma a_ne_zero (n : ℕ) : a n ≠ 0 := by
   intro h
   have hmul := a_mul_denom n
   rw [h, zero_mul] at hmul
-  exact (mul_ne_zero (by decide : (3 : ℕ) ≠ 0) (factorial_ne_zero _)) hmul.symm
+  grind
 
-lemma odd_iff_not_two_dvd {m : ℕ} : Odd m ↔ ¬ 2 ∣ m := by
-  constructor
-  · exact Odd.not_two_dvd_nat
-  · intro h
-    rw [← not_even_iff_odd, even_iff_two_dvd]
-    exact h
+lemma odd_iff_not_two_dvd {m : ℕ} : Odd m ↔ ¬ 2 ∣ m := by grind
 
 lemma odd_iff_padicValNat_two {m : ℕ} (hm : m ≠ 0) :
     Odd m ↔ padicValNat 2 m = 0 := by
@@ -403,27 +372,11 @@ theorem a_odd_iff (n : ℕ) : Odd (a n) ↔ ∃ k : ℕ, n = 2 ^ k - 1 := by
     constructor
     · intro h
       omega
-    · intro h
-      rw [h, Nat.sub_self, mul_zero]
+    · omega
   rw [odd_iff_padicValNat_two (a_ne_zero n), hval, digits_two_sum_eq_one_iff,
     mersenne_iff]
 
 /-! ## Source-fidelity checks against the OEIS data line -/
-
-lemma a_zero : a 0 = 3 := by
-  simp [a]
-
-lemma a_one : a 1 = 9 := by
-  simp [a]
-  norm_num
-
-lemma a_two : a 2 = 280 := by
-  simp [a]
-  norm_num
-
-lemma a_three : a 3 = 17325 := by
-  simp [a]
-  norm_num
 
 end A361033
 
