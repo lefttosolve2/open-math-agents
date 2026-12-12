@@ -1,98 +1,39 @@
 import OMAStatements.S_oeis_a296508
 
+/-!
+# Ordered charges for A296508
+
+Credit: @SML1988. The source problem is https://oeis.org/A296508.
+
+At a diagonal cut, the layer width is the signed count of retained legs up to
+the cut. A rising step pushes an odd label. At the first return to the old
+depth, the stack has exactly the previous labels below that push, so the
+return identifies the numerical partner. The cells in between form an
+interval. Its reflected wings contribute first at the corresponding peaks,
+with a single central cell when the interval reaches zero.
+-/
+
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/cbca7557de8ea4239ee3de83b0393f888fadec57/proofs/oeis-a351824.lean (via LTS Wiki)
--- The following results on the width, layer intervals, and matching stack
--- are specialized to the identical definitions in this problem.
+-- The width and layer interval arguments are adapted to the definitions here.
+-- The floor-difference argument originally used the A249351 formalization
+-- (PR 64042). The version below applies Nat.succ_div directly.
 namespace OMA.S_oeis_a296508
 
 def cut (n q : ℕ) := Nat.findGreatest (fun j => q<side n j) n
 
--- Floor-difference proof adapted from the A249351 formalization, PR 64042.
-lemma side_mono (n k : ℕ) (hk : 1 ≤ k) : side n (k + 1) ≤ side n k := by
-  dsimp [side,tri]
-  rw [show k + 1 + 1 = k + 2 by ring]
-  split_ifs with h1 h2
-  · apply Nat.add_le_add_left
-    have hkpos : 0 < k := by omega
-    have htri : k * (k + 1) / 2 ≤ (k + 1) * (k + 2) / 2 := by
-      apply Nat.div_le_div_right
-      exact Nat.mul_le_mul (Nat.le_succ k) (Nat.le_succ (k + 1))
-    calc
-      (n - (k + 1) * (k + 2) / 2) / (k + 1)
-          ≤ (n - (k + 1) * (k + 2) / 2) / k := Nat.div_le_div_left (Nat.le_succ k) hkpos
-      _ ≤ (n - k * (k + 1) / 2) / k := Nat.div_le_div_right (Nat.sub_le_sub_left htri n)
-  · exfalso
-    have htri : k * (k + 1) / 2 ≤ (k + 1) * (k + 2) / 2 := by
-      apply Nat.div_le_div_right
-      exact Nat.mul_le_mul (Nat.le_succ k) (Nat.le_succ (k + 1))
-    omega
-  · exact Nat.zero_le _
-  · exact le_rfl
-
-private lemma div_sub_pred_div (m j : ℕ) (hm : 1 ≤ m) (hj : 1 ≤ j) :
-    ((m / j : ℕ) : ℤ) - (((m - 1) / j : ℕ) : ℤ) = if j ∣ m then 1 else 0 := by
-  by_cases hd : j ∣ m
-  · rw [if_pos hd]
-    obtain ⟨q, rfl⟩ := hd
-    have hq : 1 ≤ q := by
-      by_contra hq0
-      have : q = 0 := by omega
-      subst this
-      omega
-    have h1 : j * q / j = q := Nat.mul_div_cancel_left q hj
-    have hsub : j * q - 1 = j * (q - 1) + (j - 1) := by
-      calc
-        j * q - 1 = j * (q - 1 + 1) - 1 := by congr 2; omega
-        _ = j * (q - 1) + j - 1 := by rw [Nat.mul_add, Nat.mul_one]
-        _ = j * (q - 1) + (j - 1) := by omega
-    have h2 : (j * q - 1) / j = q - 1 := by
-      rw [hsub, Nat.mul_add_div hj, Nat.div_eq_of_lt (by omega : j - 1 < j), add_zero]
-    rw [h1, h2]
-    omega
-  · rw [if_neg hd]
-    have hrem : 0 < m % j := by
-      by_contra h0
-      have hm0 : m % j = 0 := by omega
-      exact hd (Nat.dvd_of_mod_eq_zero hm0)
-    have hdiv_eq : m = j * (m / j) + m % j := (Nat.div_add_mod m j).symm
-    have hmod_lt : m % j < j := Nat.mod_lt m hj
-    have hsub : m - 1 = j * (m / j) + (m % j - 1) := by omega
-    have h2 : (m - 1) / j = m / j := by
-      rw [hsub, Nat.mul_add_div hj, Nat.div_eq_of_lt (by omega : m % j - 1 < j), add_zero]
-    rw [h2, sub_self]
-
-lemma side_delta (n j : ℕ) (hn : 1 ≤ n) (hj : 1 ≤ j) :
+/-- Advancing the row index by one creates a cell precisely on a retained leg.
+The successor-division identity handles both possible remainders. -/
+lemma side_delta (n j : ℕ) (hn : 1 ≤ n) :
     (side n j : ℤ) - (side (n - 1) j : ℤ) = ((if retained n j then 1 else 0 : ℕ) : ℤ) := by
-  dsimp [side,retained,tri]
-  set t := j * (j + 1) / 2
-  by_cases hle : t ≤ n
-  · by_cases hlt : t < n
-    · have hle_prev : t ≤ n - 1 := by omega
-      rw [if_pos hle, if_pos hle_prev]
-      have hm : 1 ≤ n - t := by omega
-      have hsub : n - 1 - t = (n - t) - 1 := by omega
-      have hdiv := div_sub_pred_div (n - t) j hm hj
-      by_cases hd : j ∣ n - t
-      · rw [if_pos ⟨hle, hd⟩]
-        rw [if_pos hd] at hdiv
-        rw [Nat.cast_add, Nat.cast_add, Nat.cast_one, hsub]
-        linarith
-      · rw [if_neg (fun h => hd h.2)]
-        rw [if_neg hd] at hdiv
-        rw [Nat.cast_add, Nat.cast_add, Nat.cast_one, Nat.cast_zero, hsub]
-        linarith
-    · have heq : n = t := by omega
-      have hnot_prev : ¬ (t ≤ n - 1) := by omega
-      rw [if_pos hle, if_neg hnot_prev, heq, Nat.sub_self, Nat.zero_div]
-      rw [if_pos ⟨le_rfl, dvd_zero j⟩]
-      norm_num
-  · have hnot_prev : ¬ (t ≤ n - 1) := by omega
-    rw [if_neg hle, if_neg hnot_prev, if_neg (fun h => hle h.1)]
-    norm_num
-
-
-end OMA.S_oeis_a296508
-namespace OMA.S_oeis_a296508
+  unfold side retained
+  set t := j*(j+1)/2
+  rcases lt_trichotomy t n with h | rfl | h
+  · rw [if_pos h.le, if_pos (show t ≤ n-1 by omega)]
+    simp only [h.le, true_and,
+      show n-t = n-1-t+1 by omega, Nat.succ_div]
+    split <;> omega
+  · simp [show ¬ t ≤ t-1 by omega]
+  · simp [h.not_ge, show ¬ t ≤ n-1 by omega]
 
 def eps (i : ℕ) : ℤ := if i%2=0 then 1 else -1
 def extent (n j q : ℕ) : ℤ := (side n j-q : ℕ)
@@ -113,10 +54,6 @@ theorem path_eq (n M q : ℕ) :
 
 theorem tri_next (j : ℕ) : tri (j+1)=tri j+j+1 := by
   unfold tri
-  have even : 2∣j*(j+1) := by
-    rcases Nat.even_or_odd j with ⟨k,h⟩|⟨k,h⟩
-    · exact ⟨k*(j+1),by rw [h]; ring⟩
-    · exact ⟨j*(k+1),by rw [h]; ring⟩
   have e : (j+1)*(j+1+1)=j*(j+1)+2*(j+1) := by ring
   rw [e]; omega
 
@@ -137,7 +74,7 @@ theorem coord (n q : ℕ) (hn : 1 ≤ n) :
     ite_self,sub_zero,←Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  have hd := side_delta n (i+1) hn (by omega)
+  have hd := side_delta n (i+1) hn
   by_cases h : retained n (i+1)
   · rw [if_pos h] at hd
     by_cases hh : q<side n (i+1)
@@ -154,7 +91,7 @@ theorem side_strict {n j : ℕ} (hj : 0<j) (ht : tri j ≤ n) : side n (j+1)<sid
   · simp [side,ht,h]
     let v := (n-tri (j+1))/(j+1)
     have bound : (j+1)*v ≤ n-tri (j+1) := Nat.mul_div_le _ _
-    have lo : v+1  ≤  (n-tri j)/j := by
+    have lo : v+1 ≤ (n-tri j)/j := by
       apply (Nat.le_div_iff_mul_le hj).2
       rw [tri_next] at bound h
       nlinarith [Nat.sub_add_cancel h,Nat.sub_add_cancel ht]
@@ -165,10 +102,11 @@ theorem side_strict {n j : ℕ} (hj : 0<j) (ht : tri j ≤ n) : side n (j+1)<sid
 theorem side_compare {j k n : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) : side n k ≤ side n j := by
   induction k, hjk using Nat.le_induction with
   | base => rfl
-  | succ k h ih => exact (side_mono n k (by omega)).trans ih
-
-end OMA.S_oeis_a296508
-namespace OMA.S_oeis_a296508
+  | succ k h ih =>
+    by_cases ht : tri k ≤ n
+    · exact (side_strict (hj.trans h) ht).le.trans ih
+    · rw [show side n (k+1) = 0 from if_neg (show ¬ tri (k+1) ≤ n by rw [tri_next]; omega)]
+      exact Nat.zero_le _
 
 def increment (n j : ℕ) : ℤ := if retained n j then eps (j-1) else 0
 def depth (n t : ℕ) : ℤ := ∑ i ∈ Finset.range t, increment n (i+1)
@@ -211,26 +149,20 @@ theorem cut_outer {n j : ℕ} (hj : 1 ≤ j) (ht : tri j ≤ n) : cut n (side n 
     omega
   · omega
 
-theorem cut_inner {n j : ℕ} (hj : 1 ≤ j) (ht : tri j ≤ n) :
-    cut n (side n j-1)=j := by
-  have hi := tri_ge j
-  have hs := side_strict hj ht
-  have low := (in_cut hj (by omega : j ≤ n)).2 (by omega : side n j-1<side n j)
-  by_contra! bad
-  have bound := cut_le n (side n j-1)
-  have e := (in_cut (by omega : 1 ≤ j+1) (by omega)).1 (by omega : j+1 ≤ cut n (side n j-1))
-  omega
+/-- Each column in leg j has the same cut index, from the inner column to the last occupied one. -/
+theorem cut_at {n j q : ℕ} (hj : 1 ≤ j) (lo : side n (j+1) ≤ q) (hi : q < side n j)
+    (hn : j ≤ n) : cut n q = j := by
+  have le := (in_cut hj hn).2 hi
+  by_contra! ne
+  have bound := cut_le n q
+  exact (not_lt_of_ge lo) ((in_cut (n:=n) (j:=j+1) (q:=q) (by omega) (by omega)).1 (by omega))
 
 theorem depth_next (n j : ℕ) : depth n (j+1)=depth n j+increment n (j+1) :=
   Finset.sum_range_succ _ j
 
-end OMA.S_oeis_a296508
-namespace OMA.S_oeis_a296508
-
 def hit (n j : ℕ) : ℤ := if j∣n then 1 else 0
-def event (n j : ℕ) : ℤ := if retained n j then eps (j-1) else 0
 
-theorem odd_ret (n k : ℕ) (h : tri (2*k+1)  ≤  n) : retained n (2*k+1) ↔ (2*k+1)∣n := by
+theorem odd_ret (n k : ℕ) (h : tri (2*k+1) ≤ n) : retained n (2*k+1) ↔ (2*k+1)∣n := by
   have t : tri (2*k+1)=(2*k+1)*(k+1) := by
     unfold tri
     have eq : (2*k+1)*(2*k+1+1)=2*((2*k+1)*(k+1)) := by ring
@@ -238,7 +170,7 @@ theorem odd_ret (n k : ℕ) (h : tri (2*k+1)  ≤  n) : retained n (2*k+1) ↔ (
   change (_ ∧ (2*k+1)∣n-tri (2*k+1)) ↔ _
   rw [and_iff_right h, Nat.dvd_sub_iff_left h (t ▸ dvd_mul_right (2*k+1) (k+1))]
 
-theorem even_ret (n k : ℕ) (hk : 0<k) (h : tri (2*k)  ≤  n) :
+theorem even_ret (n k : ℕ) (hk : 0<k) (h : tri (2*k) ≤ n) :
     retained n (2*k) ↔ k∣n ∧ ¬2*k∣n := by
   have t : tri (2*k)=k*(2*k+1) := by
     unfold tri; rw [show 2*k*(2*k+1)=2*(k*(2*k+1)) by ring]; omega
@@ -246,7 +178,7 @@ theorem even_ret (n k : ℕ) (hk : 0<k) (h : tri (2*k)  ≤  n) :
   rw [and_iff_right h,t]
   by_cases hd : k∣n
   · obtain ⟨m,rfl⟩ := hd
-    have le : 2*k+1  ≤  m := (Nat.le_of_mul_le_mul_left (t ▸ h) hk)
+    have le : 2*k+1 ≤ m := (Nat.le_of_mul_le_mul_left (t ▸ h) hk)
     rw [←Nat.mul_sub,show 2*k=k*2 by ring]
     simp only [Nat.mul_dvd_mul_iff_left hk,dvd_mul_right]
     change (2 ∣ m-(k*2+1)) ↔ (True ∧ ¬2 ∣ m)
@@ -259,32 +191,29 @@ theorem even_ret (n k : ℕ) (hk : 0<k) (h : tri (2*k)  ≤  n) :
     have ee := dvd_trans (dvd_mul_left k 2) e
     exact hd ((Nat.dvd_sub_iff_left (t ▸ h) (dvd_mul_right k (2*k+1))).mp ee)
 
-theorem event_repr (n j : ℕ) (hj : 1  ≤  j) (ht : tri j  ≤  n) :
-    event n j=hit n j-(if j%2=0 then hit n (j/2) else 0) := by
+theorem increment_repr (n j : ℕ) (hj : 1 ≤ j) (ht : tri j ≤ n) :
+    increment n j=hit n j-(if j%2=0 then hit n (j/2) else 0) := by
   rcases Nat.even_or_odd j with ⟨k,rfl⟩ | ⟨k,rfl⟩
   · rw [show k+k=2*k by omega] at *
-    rw [event,if_congr (even_ret n k (by omega) ht) rfl rfl]
+    rw [increment,if_congr (even_ret n k (by omega) ht) rfl rfl]
     simp only [eps,show (2*k-1)%2=1 by omega,show (2*k)%2=0 by omega,
       show 2*k/2=k by omega,hit]
     have imp : 2*k∣n → k∣n := dvd_trans (dvd_mul_left k 2)
     split_ifs <;> first | omega | tauto
-  · rw [event,if_congr (odd_ret n k ht) rfl rfl]
+  · rw [increment,if_congr (odd_ret n k ht) rfl rfl]
     simp [eps,hit,show (2*k+1)%2=1 by omega]
-
-end OMA.S_oeis_a296508
-namespace OMA.S_oeis_a296508
 
 def divcount (n t : ℕ) : ℤ := ∑ i ∈ Finset.range t, hit n (i+1)
 theorem divstep (n t : ℕ) : divcount n (t+1)=divcount n t+hit n (t+1) := Finset.sum_range_succ _ _
 
+/-- The signed count up to t counts exactly the divisors in (t/2, t]. -/
 theorem depthFormula {n t : ℕ} (h : tri t ≤ n) : depth n t=divcount n t-divcount n (t/2) := by
   induction t with
   | zero => simp [depth,divcount]
   | succ t ih =>
     have ih' := ih (by rw [tri_next] at h; omega)
     rw [depth_next,divstep,ih']
-    change _ + event n (t+1) = _
-    rw [event_repr _ _ (by omega) h]
+    rw [increment_repr _ _ (by omega) h]
     by_cases e : (t+1)%2=0
     · rw [if_pos e,show (t+1)/2=t/2+1 by omega,divstep]; ring
     · rw [if_neg e,show (t+1)/2=t/2 by omega]; ring
@@ -304,9 +233,6 @@ theorem depthNN (n t : ℕ) : 0 ≤ depth n t := by
       exact sub_nonneg.2 (divmono n (by omega))
     · have bad : ¬retained n (t+1) := fun h' => h h'.1
       simpa [depth_next,increment,bad] using ih
-
-end OMA.S_oeis_a296508
-namespace OMA.S_oeis_a296508
 
 /-- The next index at which the birth level has disappeared, with n+1
 for a layer passing through the center. -/
@@ -333,8 +259,9 @@ theorem cutOuterWidth {n j : ℕ} (h : 1 ≤ j) (ht : tri j ≤ n) :
 
 theorem cutInnerWidth {n j : ℕ} (h : 1 ≤ j) (ht : tri j ≤ n) :
     width n (side n j-1)=depth n j := by
-  have hi := tri_ge j
-  rw [width_cut _ _ (by omega),cut_inner h ht]
+  have le := (tri_ge j).trans ht
+  have hs := side_strict h ht
+  rw [width_cut _ _ (by omega), cut_at h (by omega) (by omega) le]
 
 theorem oddDepth {n j : ℕ} (hj : 1 ≤ j) (odd : j%2=1) (h : retained n j) :
     depth n j=depth n (j-1)+1 := by
@@ -342,21 +269,9 @@ theorem oddDepth {n j : ℕ} (hj : 1 ≤ j) (odd : j%2=1) (h : retained n j) :
   rw [Nat.sub_add_cancel hj] at eq
   simpa only [increment,if_pos h,eps,if_pos (show (j-1)%2=0 by omega)] using eq
 
-theorem deadRun {n j : ℕ} (hj : 1 ≤ j) (ht : tri j ≤ n) (inactive : ¬retained n j) :
-    runCells n j=∅ := by
-  apply Finset.eq_empty_iff_forall_notMem.2
-  intro q h
-  obtain ⟨hq,cond⟩ := Finset.mem_filter.1 h
-  rw [Finset.mem_range] at hq
-  have e := cond (side n j-1) (Finset.mem_Ico.2 ⟨by omega,by omega⟩)
-  rw [cutOuterWidth hj ht,cutInnerWidth hj ht] at e
-  have eq := depth_next n (j-1)
-  rw [Nat.sub_add_cancel hj] at eq
-  simp [increment,inactive] at eq
-  omega
-
 theorem stopDrops {n j : ℕ} (hj : 1 ≤ j) (hn : j ≤ n) (ho : j%2=1) (act : retained n j)
-    (hreal : stop n j ≤ n) : retained n (stop n j) ∧ stop n j%2=0 := by
+    (hreal : stop n j ≤ n) : retained n (stop n j) ∧ stop n j%2=0 ∧
+    depth n (stop n j-1) = depth n j := by
   obtain ⟨lo,_,e|drop⟩ := stopSpec hn
   · omega
   have hp : depth n (j-1)< depth n (stop n j-1) := by
@@ -367,6 +282,7 @@ theorem stopDrops {n j : ℕ} (hj : 1 ≤ j) (hn : j ≤ n) (ho : j%2=1) (act : 
   rw [Nat.sub_add_cancel (by omega)] at hh
   by_cases live : retained n (stop n j)
   · refine ⟨live,?_⟩
+    rw [oddDepth hj ho act]
     simp only [increment,if_pos live,eps] at hh
     split at hh <;> omega
   · simp [increment,live] at hh; omega
@@ -411,204 +327,87 @@ theorem run_eq {n j : ℕ} (hj : 1 ≤ j) (odd : j%2=1) (act : retained n j) :
     · rw [←e,oddDepth hj odd act]; omega
     · exact beforeStop e lt
 
-end OMA.S_oeis_a296508
-
-namespace StairStack
-
-/-- The list is ordered from the top down. A rise pushes the time of the rise. -/
-def stack (h : ℕ → ℤ) : ℕ → List ℕ
-  | 0 => []
-  | t+1 =>
-    if h t < h (t+1) then (t+1) :: stack h t
-    else if h (t+1) < h t then (stack h t).tail else stack h t
-
-def UnitSteps (h : ℕ → ℤ) : Prop :=
-  ∀ t, -1 ≤ h (t+1) - h t ∧ h (t+1) - h t ≤ 1
-
-theorem length_eq {h : ℕ → ℤ} (hz : h 0 = 0) (hn : ∀ t, 0 ≤ h t)
-    (hs : UnitSteps h) (t : ℕ) : ((stack h t).length : ℤ) = h t := by
+/-- Each live odd label contributes one unit to the current layer depth. -/
+theorem open_length (n t : ℕ) : ((openLabels n t).length : ℤ) = depth n t := by
   induction t with
-  | zero => simp [stack, hz]
+  | zero => simp [openLabels,depth]
   | succ t ih =>
-    obtain ⟨lo, hi⟩ := hs t
-    have pos := hn (t+1)
-    rw [stack]
-    split
-    · simp only [List.length_cons, Nat.cast_add, Nat.cast_one]; omega
-    · split
-      · rw [List.length_tail]; omega
-      · omega
+    have pos := depthNN n (t+1)
+    rw [depth_next] at pos ⊢
+    rw [openLabels]
+    simp only [increment,eps,Nat.add_sub_cancel] at pos ⊢
+    split_ifs at pos ⊢ <;> (try simp only [List.length_cons,List.length_tail]) <;> omega
 
-/-- Throughout a positive excursion the original push remains in the same
-place above the older labels. The existential list records newer labels. -/
-theorem active {h : ℕ → ℤ} (hz : h 0 = 0) (hn : ∀ t, 0 ≤ h t)
-    (hs : UnitSteps h) {j t : ℕ} (jt : j < t)
-    (above : ∀ k, j < k → k ≤ t → h j < h k) :
-    ∃ newer, stack h t = newer ++ (j+1) :: stack h j := by
+theorem time_bound {n t x : ℕ} (hx : x ∈ openLabels n t) : x ≤ t := by
   induction t with
-  | zero => omega
+  | zero => simp [openLabels] at hx
   | succ t ih =>
-    rcases Nat.eq_or_lt_of_le (by omega : j ≤ t) with eq | lt
-    · subst t
-      exact ⟨[], by simp [stack, above (j+1) (by omega) (by omega)]⟩
-    · obtain ⟨xs, hx⟩ := ih lt (fun k h₁ h₂ => above k h₁ (by omega))
-      rw [stack, hx]
-      split
-      · exact ⟨(t+1)::xs, rfl⟩
-      · split
-        · cases xs with
-          | nil =>
-            have before := length_eq hz hn hs t
-            have start := length_eq hz hn hs j
-            rw [hx] at before
-            simp only [List.nil_append, List.length_cons, Nat.cast_add, Nat.cast_one] at before
-            have after := above (t+1) (by omega) (by omega)
-            omega
-          | cons x rest => exact ⟨rest, rfl⟩
-        · exact ⟨xs, rfl⟩
+    rw [openLabels] at hx
+    split_ifs at hx
+    · rcases List.mem_cons.mp hx with rfl | old
+      · exact le_rfl
+      · exact Nat.le_succ_of_le (ih old)
+    · exact Nat.le_succ_of_le (ih (List.mem_of_mem_tail hx))
+    · exact Nat.le_succ_of_le (ih hx)
 
-/-- At the first return, the label of the original rise is the top of the stack
-immediately before the pop. After that pop, the entire original stack is restored. -/
-theorem first_return {h : ℕ → ℤ} (hz : h 0 = 0) (hn : ∀ t, 0 ≤ h t)
-    (hs : UnitSteps h) {j t : ℕ} (jt : j < t)
-    (above : ∀ k, j < k → k ≤ t → h j < h k) (back : h (t+1) = h j) :
-    stack h t = (j+1) :: stack h j ∧ stack h (t+1) = stack h j := by
-  obtain ⟨xs, hx⟩ := active hz hn hs jt above
-  have here := above t jt (by omega)
-  have step := (hs t).1
-  have before := length_eq hz hn hs t
-  have start := length_eq hz hn hs j
-  rw [hx] at before
-  simp only [List.length_append, List.length_cons, Nat.cast_add, Nat.cast_one] at before
-  have nil : xs = [] := List.length_eq_zero_iff.mp (by omega)
-  subst xs
-  simp only [List.nil_append] at hx
-  exact ⟨hx, by simp [stack, hx, back, not_lt_of_ge (le_of_lt here), here]⟩
+/-- Before the first return, j and all older labels remain a suffix of the stack. -/
+theorem live_suffix {n j t : ℕ} (hj : 1 ≤ j) (ho : j%2=1) (a : retained n j)
+    (jt : j ≤ t) (before : t < stop n j) :
+    ∃ xs, openLabels n t = xs ++ j :: openLabels n (j-1) := by
+  induction t, jt using Nat.le_induction with
+  | base =>
+    have push := openLabels.eq_2 n (j-1)
+    rw [Nat.succ_eq_add_one, Nat.sub_add_cancel hj] at push
+    rw [if_pos a, if_pos (show (j-1)%2=0 by omega)] at push
+    exact ⟨[], push⟩
+  | succ t le ih =>
+    obtain ⟨xs,hx⟩ := ih (by omega)
+    rw [openLabels,hx]
+    split_ifs with live odd
+    · exact ⟨(t+1)::xs,rfl⟩
+    · cases xs with
+      | cons x ys => exact ⟨ys,rfl⟩
+      | nil =>
+        have len := open_length n t
+        rw [hx, List.nil_append, List.length_cons, Nat.cast_add,
+          open_length] at len
+        have high := beforeStop (Nat.lt_succ_of_le le) before
+        rw [depth_next] at high
+        rw [increment,if_pos live,Nat.add_sub_cancel,eps,if_neg odd] at high
+        omega
+    · exact ⟨xs,rfl⟩
 
-theorem time_bound {h : ℕ → ℤ} {t x : ℕ} (hx : x ∈ stack h t) : x ≤ t := by
-  induction t with
-  | zero => simp [stack] at hx
-  | succ t ih =>
-    rw [stack] at hx
-    split at hx
-    · rcases List.mem_cons.mp hx with eq | old
-      · omega
-      · exact (ih old).trans (by omega)
-    · split at hx
-      · have old : x ∈ stack h t := by
-          cases hv : stack h t with
-          | nil => simp [hv] at hx
-          | cons y ys => rw [hv] at hx; exact hv ▸ List.mem_cons_of_mem y hx
-        exact (ih old).trans (by omega)
-      · exact (ih hx).trans (by omega)
-
-private theorem prior_mem {h : ℕ → ℤ} {j t : ℕ} (lt : j < t+1)
-    (hm : j ∈ stack h (t+1)) : j ∈ stack h t := by
-  rw [stack] at hm
-  split at hm
-  · rcases List.mem_cons.mp hm with eq | old
-    · omega
-    · exact old
-  · split at hm
-    · cases hv : stack h t with
-      | nil => simp [hv] at hm
-      | cons y ys => rw [hv] at hm; exact List.mem_cons_of_mem y hm
-    · exact hm
-
-theorem mem_iff {h : ℕ → ℤ} (hz : h 0 = 0) (hn : ∀ t, 0 ≤ h t)
-    (hs : UnitSteps h) {j t : ℕ} (hj : 0 < j) (jt : j ≤ t) (push : h (j-1) < h j) :
-    j ∈ stack h t ↔ ∀ k, j ≤ k → k ≤ t → h (j-1) < h k := by
-  constructor
-  · intro hm
-    induction t with
-    | zero => omega
-    | succ t ih =>
-      by_cases eq : j = t+1
-      · subst j
-        intro k lo hi
-        simpa [show k = t+1 by omega] using push
-      · have jt' : j ≤ t := by omega
-        have earlier := ih jt' (prior_mem (by omega) hm)
-        intro k lo hi
-        by_cases kt : k ≤ t
-        · exact earlier k lo kt
-        · have ke : k = t+1 := by omega
-          subst k
-          by_contra! low
-          have high := earlier t jt' le_rfl
-          have step := (hs t).1
-          have eqh : h (t+1) = h (j-1) := by omega
-          have ret := first_return hz hn hs (j:=j-1) (t:=t) (by omega)
-            (fun l jl tl => earlier l (by omega) tl) eqh
-          rw [ret.2] at hm
-          have := time_bound hm
-          omega
-  · intro high
-    obtain ⟨xs, eq⟩ := active hz hn hs (j:=j-1) (t:=t) (by omega)
-      (fun l jl tl => high l (by omega) tl)
-    rw [eq, show j-1+1=j by omega]
-    simp
-
-end StairStack
-namespace OMA.S_oeis_a296508
-
-theorem unit (n : ℕ) : StairStack.UnitSteps (depth n) := by
-  intro t
-  rw [depth_next]
-  simp only [increment,eps,Nat.add_sub_cancel]
-  split_ifs <;> first | rfl | omega
-
-theorem open_eq (n t : ℕ) : openLabels n t=StairStack.stack (depth n) t := by
-  induction t with
-  | zero => rfl
-  | succ t ih =>
-    rw [openLabels,StairStack.stack,←ih,depth_next]
-    simp only [increment,Nat.add_sub_cancel,eps]
-    split_ifs <;> first | rfl | omega
-
-theorem member {n j t : ℕ} (hj : 1 ≤ j) (ht : j ≤ t) (ho : j%2=1) (a : retained n j) :
-    j∈openLabels n t ↔ ∀ k, j ≤ k → k ≤ t → depth n (j-1)< depth n k := by
-  rw [open_eq]
-  exact StairStack.mem_iff (by simp [depth]) (depthNN n) (unit n) hj ht
-    (by rw [oddDepth hj ho a]; omega)
-
-theorem member_iff_before {n j t : ℕ} (hj : 1 ≤ j) (ht : j ≤ t) (tn : t ≤ n)
-    (ho : j%2=1) (a : retained n j) :
-    j∈openLabels n t ↔ t< stop n j := by
-  rw [member hj ht ho a]
-  constructor
-  · intro ok
-    by_contra! small
-    obtain ⟨lo,_,hd|hd⟩ := stopSpec (ht.trans tn)
-    · omega
-    · have bad := ok _ lo.le small; omega
-  · intro bound k jk kt
-    rcases eq_or_lt_of_le jk with rfl|h
-    · rw [oddDepth hj ho a];omega
-    · exact beforeStop h (by omega)
-
+/-- At a real return the suffix fills the whole stack. The next pop therefore
+removes precisely j, which identifies the numerical partner with the geometric stop. -/
 theorem partner_eq {n j : ℕ} (hj : 1 ≤ j) (ho : j%2=1) (a : retained n j) :
     partner n j=stop n j := by
-  have jn : j ≤ n := le_trans (tri_ge _) a.1
-  obtain ⟨lo,hi,drop⟩ := stopSpec jn
+  have jn := (tri_ge j).trans a.1
+  obtain ⟨lo,hi,_⟩ := stopSpec jn
   let S : Set ℕ := {e : ℕ | j<e ∧ (e=n+1 ∨ j∉openLabels n e)}
   have ends : stop n j∈S := by
     refine ⟨lo,?_⟩
     rcases eq_or_lt_of_le hi with e|r
     · exact Or.inl e
-    · exact Or.inr (by rw [member_iff_before hj lo.le (by omega) ho a]; omega)
+    right
+    obtain ⟨act,even,height⟩ := stopDrops hj jn ho a (by omega)
+    obtain ⟨xs,hx⟩ := live_suffix hj ho a
+      (show j ≤ stop n j-1 by omega) (by omega)
+    have len := open_length n (stop n j-1)
+    rw [hx,List.length_append,List.length_cons,Nat.cast_add,Nat.cast_add,
+      open_length,height,oddDepth hj ho a] at len
+    have emp : xs = [] := List.length_eq_zero_iff.mp (by omega)
+    have pop := openLabels.eq_2 n (stop n j-1)
+    rw [Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega),if_pos act,
+      if_neg (show (stop n j-1)%2 ≠ 0 by omega),hx,emp] at pop
+    rw [pop]
+    exact fun h => (show ¬ j ≤ j-1 by omega) (time_bound (n:=n) (t:=j-1) h)
   have pe : partner n j∈S := Nat.sInf_mem (⟨_,ends⟩ : S.Nonempty)
   have upper : partner n j ≤ stop n j := Nat.sInf_le ends
   by_contra! e
+  obtain ⟨xs,hx⟩ := live_suffix hj ho a pe.1.le (by omega)
   rcases pe.2 with h|h
   · omega
-  · have bad := (member_iff_before hj pe.1.le (by omega) ho a).2 (by omega)
-    exact h bad
-
-end OMA.S_oeis_a296508
-
-
-namespace OMA.S_oeis_a296508
+  · simp [hx] at h
 
 def leftPeak (n j : ℕ) : ℤ := -(side n (j+1) : ℤ)
 def rightPeak (n j : ℕ) : ℤ := (side n j : ℤ)
@@ -664,24 +463,30 @@ theorem peak_cases {n : ℕ} {z : ℤ} :
       (∃ j ∈ evenLegs n, rightPeak n j = z) := by
   simp [peaks_eq]
 
+theorem left_strict {n i j : ℕ} (ij : i<j) (hj : j ∈ oddLegs n) :
+    leftPeak n i < leftPeak n j := by
+  obtain ⟨⟨jp,jt⟩,_⟩ := mem_oddLegs.mp hj
+  have h := side_strict jp jt
+  have h' := side_compare (n:=n) (j:=i+1) (k:=j) (by omega) (by omega)
+  unfold leftPeak
+  omega
+
+theorem right_strict {n i j : ℕ} (ij : i<j) (hi : i ∈ evenLegs n) :
+    rightPeak n j < rightPeak n i := by
+  obtain ⟨⟨ip,it⟩,_⟩ := mem_evenLegs.mp hi
+  have h := side_strict ip it
+  have h' := side_compare (n:=n) (j:=i+1) (k:=j) (by omega) (by omega)
+  unfold rightPeak
+  omega
+
 theorem peak_order (n : ℕ) : (peaks n).Pairwise (· < ·) := by
   rw [peaks_eq,List.pairwise_append]
   have pw : (legList n).Pairwise (· < ·) := List.pairwise_lt_range' 1 (by decide)
   refine ⟨List.pairwise_map.mpr ?_, List.pairwise_reverse.mpr (List.pairwise_map.mpr ?_), ?_⟩
   · apply (pw.filter (fun j => decide (j%2=1))).imp_of_mem
-    intro i j hi hj ij
-    obtain ⟨⟨jp,jt⟩,_⟩ := mem_oddLegs.mp hj
-    have h := side_strict jp jt
-    have h' := side_compare (n:=n) (j:=i+1) (k:=j) (by omega) (by omega)
-    unfold leftPeak
-    omega
+    exact fun _ hj ij => left_strict ij hj
   · apply (pw.filter (fun j => decide (j%2=0))).imp_of_mem
-    intro i j hi hj ij
-    obtain ⟨⟨ip,it⟩,_⟩ := mem_evenLegs.mp hi
-    have h := side_strict ip it
-    have h' := side_compare (n:=n) (j:=i+1) (k:=j) (by omega) (by omega)
-    unfold rightPeak
-    omega
+    exact fun hi _ ij => right_strict ij hi
   · intro x hx y hy
     obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hx
     obtain ⟨j,hj,rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hy)
@@ -713,22 +518,9 @@ theorem before_leftPeak {n j : ℕ} {w : ℤ} (_hj : j ∈ oddLegs n)
 
 theorem leftPeak_width {n j : ℕ} (hj : 1 ≤ j) (ht : tri j ≤ n) :
     width n (side n (j+1)) = depth n j := by
-  have jn := (tri_ge j).trans ht
-  have h := side_strict hj ht
-  have lo := (in_cut (q:=side n (j+1)) hj jn).mpr h
-  have up := cut_le n (side n (j+1))
-  have eq : cut n (side n (j+1)) = j := by
-    by_contra! ne
-    have bad := (in_cut (n:=n) (j:=j+1) (q:=side n (j+1)) (by omega)
-      (by omega)).mp (by omega)
-    omega
-  rw [width_cut n _ (by omega),eq]
+  have le := (tri_ge j).trans ht
+  rw [width_cut _ _ (by omega), cut_at hj le_rfl (side_strict hj ht) le]
 
-end OMA.S_oeis_a296508
-
-
-
-namespace OMA.S_oeis_a296508
 open Finset
 
 theorem births_eq_labels (n : ℕ) : geometricBirths n = labels n := by
@@ -790,21 +582,6 @@ theorem left_first {n j : ℕ} {s : Finset ℤ} {z : ℤ} (hj : j ∈ oddLegs n)
   · simpa only [leftPeak,Int.natAbs_neg,Int.natAbs_natCast] using
       (cutInnerWidth jp ht).trans (leftPeak_width jp ht).symm
 
-theorem stop_height {n j : ℕ} (hj : 1 ≤ j) (ho : j%2=1) (act : retained n j)
-    (real : stop n j ≤ n) : depth n (stop n j-1) = depth n j := by
-  have jn := (tri_ge j).trans act.1
-  obtain ⟨lo,hi,ending⟩ := stopSpec (n:=n) jn
-  have drop : depth n (stop n j) ≤ depth n (j-1) := ending.resolve_left (by omega)
-  have above : depth n (j-1) < depth n (stop n j-1) := by
-    rcases eq_or_lt_of_le (show j ≤ stop n j-1 by omega) with same | lt
-    · rw [←same,oddDepth hj ho act]
-      omega
-    · exact beforeStop lt (by omega)
-  have step := unit n (stop n j-1)
-  rw [Nat.sub_add_cancel (by omega)] at step
-  rw [oddDepth hj ho act]
-  omega
-
 theorem card_leftWing (s : Finset ℕ) : (leftWing s).card = s.card := by
   apply Finset.card_image_of_injective
   intro x y eq
@@ -841,7 +618,7 @@ theorem right_first {n j : ℕ} {z : ℤ} (hj : 1 ≤ j) (ho : j%2=1) (act : ret
       if z=rightPeak n (stop n j) then (runCells n j).card else 0 := by
   have jn := (tri_ge j).trans act.1
   have lo := (stopSpec (n:=n) (j:=j) jn).1
-  obtain ⟨ea,eo⟩ := stopDrops hj jn ho act real
+  obtain ⟨ea,eo,height_eq⟩ := stopDrops hj jn ho act real
   have peak : stop n j ∈ evenLegs n := mem_evenLegs.mpr ⟨⟨by omega,ea.1⟩,eo⟩
   have wl : side n (stop n j) < side n j :=
     (side_compare (n:=n) (j:=j+1) (by omega) (by omega)).trans_lt (side_strict hj act.1)
@@ -853,7 +630,7 @@ theorem right_first {n j : ℕ} {z : ℤ} (hj : 1 ≤ j) (ho : j%2=1) (act : ret
   have height : width n (side n j-1) = width n (rightPeak n (stop n j)).natAbs := by
     rw [cutInnerWidth hj act.1]
     simpa only [rightPeak,Int.natAbs_natCast] using
-      (stop_height hj ho act real).symm.trans (cutOuterWidth (by omega) ea.1).symm
+      height_eq.symm.trans (cutOuterWidth (by omega) ea.1).symm
   rw [←card_rightWing (runCells n j)]
   apply first_contribution hz (rightPeak_mem peak) (touch_of_width mem height)
   intro w hw lt touch
@@ -863,6 +640,8 @@ theorem right_first {n j : ℕ} {z : ℤ} (hj : 1 ≤ j) (ho : j%2=1) (act : ret
   unfold rightPeak at lt
   omega
 
+/-- Split the contribution of one birth between its first adjacent peaks.
+A layer reaching the center contributes only to the peak on the left. -/
 theorem label_charge {n j : ℕ} {z : ℤ} (lab : j ∈ labels n) (hz : z ∈ peaks n) :
     pieceCharge n (peaks n) z j =
       (if z=leftPeak n j then
@@ -889,7 +668,7 @@ theorem label_charge {n j : ℕ} {z : ℤ} (lab : j ∈ labels n) (hz : z ∈ pe
   rw [partner_eq jp ho act]
   unfold pieceCharge
   by_cases real : stop n j ≤ n
-  · obtain ⟨ea,eo⟩ := stopDrops jp jn ho act real
+  · obtain ⟨ea,_,_⟩ := stopDrops jp jn ho act real
     have ep := side_strict (n:=n) (j:=stop n j) (by omega) ea.1
     have nz : 0 ∉ runCells n j := by rw [run_eq jp ho act,mem_Ico]; omega
     have card : (runCells n j).card = pairValue n j (stop n j) := by
@@ -917,13 +696,6 @@ theorem label_charge {n j : ℕ} {z : ℤ} (lab : j ∈ labels n) (hz : z ∈ pe
     simp [real,stairs]
     rw [if_pos act]
 
-end OMA.S_oeis_a296508
-
-
-
-namespace OMA.S_oeis_a296508
-open Finset
-
 theorem label_iff {n i : ℕ} : i ∈ labels n ↔ i ∈ oddLegs n ∧ retained n i := by
   simp only [labels,mem_filter,mem_Icc,mem_oddLegs]
   have le := tri_ge i
@@ -940,24 +712,8 @@ theorem partner_even {n j : ℕ} (hj : j ∈ labels n) (real : partner n j ≤ n
   rw [partner_eq jp jo ja] at real ⊢
   have jn := (tri_ge j).trans jt
   have hpos := (stopSpec (n:=n) (j:=j) jn).1
-  obtain ⟨ha,ho⟩ := stopDrops jp jn jo ja real
+  obtain ⟨ha,ho,_⟩ := stopDrops jp jn jo ja real
   exact mem_evenLegs.mpr ⟨⟨by omega,ha.1⟩,ho⟩
-
-theorem left_strict {n i j : ℕ} (ij : i<j) (hj : j ∈ oddLegs n) :
-    leftPeak n i < leftPeak n j := by
-  obtain ⟨⟨jp,jt⟩,_⟩ := mem_oddLegs.mp hj
-  have h := side_strict jp jt
-  have h' := side_compare (n:=n) (j:=i+1) (k:=j) (by omega) (by omega)
-  unfold leftPeak
-  omega
-
-theorem right_strict {n i j : ℕ} (ij : i<j) (hi : i ∈ evenLegs n) :
-    rightPeak n j < rightPeak n i := by
-  obtain ⟨⟨ip,it⟩,_⟩ := mem_evenLegs.mp hi
-  have h := side_strict ip it
-  have h' := side_compare (n:=n) (j:=i+1) (k:=j) (by omega) (by omega)
-  unfold rightPeak
-  omega
 
 theorem left_eq_iff {n i j : ℕ} (hi : i ∈ oddLegs n) (hj : j ∈ oddLegs n) :
     leftPeak n i = leftPeak n j ↔ i=j := by
@@ -1009,7 +765,10 @@ theorem even_has_mate {n e : ℕ} (he : e ∈ evenLegs n) (ha : retained n e) :
     have hk : k ≤ i := Nat.le_findGreatest ke h
     omega
   have rise := above (i+1) (by omega) (by omega)
-  obtain ⟨slo,shi⟩ := unit n i
+  have shi : depth n (i+1) ≤ depth n i + 1 := by
+    rw [depth_next]
+    unfold increment eps
+    split_ifs <;> omega
   have eq : depth n i = depth n e := by omega
   have step := depth_next n i
   have ia : retained n (i+1) := by
