@@ -85,449 +85,449 @@ theorem cells (p : Cell) : p = c00 ∨ p = c10 ∨ p = c11 ∨ p = c20 ∨ p = c
 
 theorem span {n : ℕ} (f : Cell → Fin (n + 1)) (hf : Good f) (p q : Cell) :
     (f p : ℤ) ≤ f q + 5 := by
-  have e : ∀ a b : Cell, Adj a.1 b.1 → (f a : ℤ) - f b ≤ 1 :=
-    fun a b h => (abs_le.mp (hf a b h)).2
+  have e (a b : Cell) (h : Adj a.1 b.1 := by decide) : (f a : ℤ) - f b ≤ 1 :=
+    (abs_le.mp (hf a b h)).2
   rcases cells p with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rcases cells q with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · omega
-  · have := e c00 c10 (by decide); omega
-  · have := e c00 c11 (by decide); omega
-  · have := e c00 c10 (by decide); have := e c10 c20 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c21 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); omega
-  · have := e c00 c10 (by decide); have := e c10 c20 (by decide); have := e c20 c30 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c21 (by decide); have := e c21 c31 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c32 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c33 (by decide); omega
-  · have := e c00 c10 (by decide); have := e c10 c20 (by decide); have := e c20 c30 (by decide); have := e c30 c40 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c21 (by decide); have := e c21 c31 (by decide); have := e c31 c41 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c32 (by decide); have := e c32 c42 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c43 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c44 (by decide); omega
-  · have := e c00 c10 (by decide); have := e c10 c20 (by decide); have := e c20 c30 (by decide); have := e c30 c40 (by decide); have := e c40 c50 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c21 (by decide); have := e c21 c31 (by decide); have := e c31 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c32 (by decide); have := e c32 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c43 (by decide); have := e c43 c53 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c44 (by decide); have := e c44 c54 (by decide); omega
-  · have := e c00 c11 (by decide); have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c44 (by decide); have := e c44 c55 (by decide); omega
-  · have := e c10 c00 (by decide); omega
+  · have := e c00 c10; omega
+  · have := e c00 c11; omega
+  · have := e c00 c10; have := e c10 c20; omega
+  · have := e c00 c11; have := e c11 c21; omega
+  · have := e c00 c11; have := e c11 c22; omega
+  · have := e c00 c10; have := e c10 c20; have := e c20 c30; omega
+  · have := e c00 c11; have := e c11 c21; have := e c21 c31; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c32; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c33; omega
+  · have := e c00 c10; have := e c10 c20; have := e c20 c30; have := e c30 c40; omega
+  · have := e c00 c11; have := e c11 c21; have := e c21 c31; have := e c31 c41; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c32; have := e c32 c42; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c33; have := e c33 c43; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c33; have := e c33 c44; omega
+  · have := e c00 c10; have := e c10 c20; have := e c20 c30; have := e c30 c40; have := e c40 c50; omega
+  · have := e c00 c11; have := e c11 c21; have := e c21 c31; have := e c31 c41; have := e c41 c51; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c32; have := e c32 c42; have := e c42 c52; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c33; have := e c33 c43; have := e c43 c53; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c33; have := e c33 c44; have := e c44 c54; omega
+  · have := e c00 c11; have := e c11 c22; have := e c22 c33; have := e c33 c44; have := e c44 c55; omega
+  · have := e c10 c00; omega
   · omega
-  · have := e c10 c11 (by decide); omega
-  · have := e c10 c20 (by decide); omega
-  · have := e c10 c21 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c22 (by decide); omega
-  · have := e c10 c20 (by decide); have := e c20 c30 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c31 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); have := e c32 c33 (by decide); omega
-  · have := e c10 c20 (by decide); have := e c20 c30 (by decide); have := e c30 c40 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c31 (by decide); have := e c31 c41 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); have := e c32 c42 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); have := e c32 c43 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); have := e c32 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c10 c20 (by decide); have := e c20 c30 (by decide); have := e c30 c40 (by decide); have := e c40 c50 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c31 (by decide); have := e c31 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); have := e c32 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); have := e c32 c43 (by decide); have := e c43 c53 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); have := e c32 c43 (by decide); have := e c43 c54 (by decide); omega
-  · have := e c10 c21 (by decide); have := e c21 c32 (by decide); have := e c32 c43 (by decide); have := e c43 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c11 c00 (by decide); omega
-  · have := e c11 c10 (by decide); omega
+  · have := e c10 c11; omega
+  · have := e c10 c20; omega
+  · have := e c10 c21; omega
+  · have := e c10 c21; have := e c21 c22; omega
+  · have := e c10 c20; have := e c20 c30; omega
+  · have := e c10 c21; have := e c21 c31; omega
+  · have := e c10 c21; have := e c21 c32; omega
+  · have := e c10 c21; have := e c21 c32; have := e c32 c33; omega
+  · have := e c10 c20; have := e c20 c30; have := e c30 c40; omega
+  · have := e c10 c21; have := e c21 c31; have := e c31 c41; omega
+  · have := e c10 c21; have := e c21 c32; have := e c32 c42; omega
+  · have := e c10 c21; have := e c21 c32; have := e c32 c43; omega
+  · have := e c10 c21; have := e c21 c32; have := e c32 c43; have := e c43 c44; omega
+  · have := e c10 c20; have := e c20 c30; have := e c30 c40; have := e c40 c50; omega
+  · have := e c10 c21; have := e c21 c31; have := e c31 c41; have := e c41 c51; omega
+  · have := e c10 c21; have := e c21 c32; have := e c32 c42; have := e c42 c52; omega
+  · have := e c10 c21; have := e c21 c32; have := e c32 c43; have := e c43 c53; omega
+  · have := e c10 c21; have := e c21 c32; have := e c32 c43; have := e c43 c54; omega
+  · have := e c10 c21; have := e c21 c32; have := e c32 c43; have := e c43 c54; have := e c54 c55; omega
+  · have := e c11 c00; omega
+  · have := e c11 c10; omega
   · omega
-  · have := e c11 c20 (by decide); omega
-  · have := e c11 c21 (by decide); omega
-  · have := e c11 c22 (by decide); omega
-  · have := e c11 c20 (by decide); have := e c20 c30 (by decide); omega
-  · have := e c11 c21 (by decide); have := e c21 c31 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c32 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c33 (by decide); omega
-  · have := e c11 c20 (by decide); have := e c20 c30 (by decide); have := e c30 c40 (by decide); omega
-  · have := e c11 c21 (by decide); have := e c21 c31 (by decide); have := e c31 c41 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c32 (by decide); have := e c32 c42 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c43 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c44 (by decide); omega
-  · have := e c11 c20 (by decide); have := e c20 c30 (by decide); have := e c30 c40 (by decide); have := e c40 c50 (by decide); omega
-  · have := e c11 c21 (by decide); have := e c21 c31 (by decide); have := e c31 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c32 (by decide); have := e c32 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c43 (by decide); have := e c43 c53 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c44 (by decide); have := e c44 c54 (by decide); omega
-  · have := e c11 c22 (by decide); have := e c22 c33 (by decide); have := e c33 c44 (by decide); have := e c44 c55 (by decide); omega
-  · have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c20 c10 (by decide); omega
-  · have := e c20 c11 (by decide); omega
+  · have := e c11 c20; omega
+  · have := e c11 c21; omega
+  · have := e c11 c22; omega
+  · have := e c11 c20; have := e c20 c30; omega
+  · have := e c11 c21; have := e c21 c31; omega
+  · have := e c11 c22; have := e c22 c32; omega
+  · have := e c11 c22; have := e c22 c33; omega
+  · have := e c11 c20; have := e c20 c30; have := e c30 c40; omega
+  · have := e c11 c21; have := e c21 c31; have := e c31 c41; omega
+  · have := e c11 c22; have := e c22 c32; have := e c32 c42; omega
+  · have := e c11 c22; have := e c22 c33; have := e c33 c43; omega
+  · have := e c11 c22; have := e c22 c33; have := e c33 c44; omega
+  · have := e c11 c20; have := e c20 c30; have := e c30 c40; have := e c40 c50; omega
+  · have := e c11 c21; have := e c21 c31; have := e c31 c41; have := e c41 c51; omega
+  · have := e c11 c22; have := e c22 c32; have := e c32 c42; have := e c42 c52; omega
+  · have := e c11 c22; have := e c22 c33; have := e c33 c43; have := e c43 c53; omega
+  · have := e c11 c22; have := e c22 c33; have := e c33 c44; have := e c44 c54; omega
+  · have := e c11 c22; have := e c22 c33; have := e c33 c44; have := e c44 c55; omega
+  · have := e c20 c10; have := e c10 c00; omega
+  · have := e c20 c10; omega
+  · have := e c20 c11; omega
   · omega
-  · have := e c20 c21 (by decide); omega
-  · have := e c20 c21 (by decide); have := e c21 c22 (by decide); omega
-  · have := e c20 c30 (by decide); omega
-  · have := e c20 c31 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c32 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c32 (by decide); have := e c32 c33 (by decide); omega
-  · have := e c20 c30 (by decide); have := e c30 c40 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c41 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c42 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c42 (by decide); have := e c42 c43 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c42 (by decide); have := e c42 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c20 c30 (by decide); have := e c30 c40 (by decide); have := e c40 c50 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c42 (by decide); have := e c42 c53 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c42 (by decide); have := e c42 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c20 c31 (by decide); have := e c31 c42 (by decide); have := e c42 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c21 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c21 c10 (by decide); omega
-  · have := e c21 c11 (by decide); omega
-  · have := e c21 c20 (by decide); omega
+  · have := e c20 c21; omega
+  · have := e c20 c21; have := e c21 c22; omega
+  · have := e c20 c30; omega
+  · have := e c20 c31; omega
+  · have := e c20 c31; have := e c31 c32; omega
+  · have := e c20 c31; have := e c31 c32; have := e c32 c33; omega
+  · have := e c20 c30; have := e c30 c40; omega
+  · have := e c20 c31; have := e c31 c41; omega
+  · have := e c20 c31; have := e c31 c42; omega
+  · have := e c20 c31; have := e c31 c42; have := e c42 c43; omega
+  · have := e c20 c31; have := e c31 c42; have := e c42 c43; have := e c43 c44; omega
+  · have := e c20 c30; have := e c30 c40; have := e c40 c50; omega
+  · have := e c20 c31; have := e c31 c41; have := e c41 c51; omega
+  · have := e c20 c31; have := e c31 c42; have := e c42 c52; omega
+  · have := e c20 c31; have := e c31 c42; have := e c42 c53; omega
+  · have := e c20 c31; have := e c31 c42; have := e c42 c53; have := e c53 c54; omega
+  · have := e c20 c31; have := e c31 c42; have := e c42 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c21 c10; have := e c10 c00; omega
+  · have := e c21 c10; omega
+  · have := e c21 c11; omega
+  · have := e c21 c20; omega
   · omega
-  · have := e c21 c22 (by decide); omega
-  · have := e c21 c30 (by decide); omega
-  · have := e c21 c31 (by decide); omega
-  · have := e c21 c32 (by decide); omega
-  · have := e c21 c32 (by decide); have := e c32 c33 (by decide); omega
-  · have := e c21 c30 (by decide); have := e c30 c40 (by decide); omega
-  · have := e c21 c31 (by decide); have := e c31 c41 (by decide); omega
-  · have := e c21 c32 (by decide); have := e c32 c42 (by decide); omega
-  · have := e c21 c32 (by decide); have := e c32 c43 (by decide); omega
-  · have := e c21 c32 (by decide); have := e c32 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c21 c30 (by decide); have := e c30 c40 (by decide); have := e c40 c50 (by decide); omega
-  · have := e c21 c31 (by decide); have := e c31 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c21 c32 (by decide); have := e c32 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c21 c32 (by decide); have := e c32 c43 (by decide); have := e c43 c53 (by decide); omega
-  · have := e c21 c32 (by decide); have := e c32 c43 (by decide); have := e c43 c54 (by decide); omega
-  · have := e c21 c32 (by decide); have := e c32 c43 (by decide); have := e c43 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c22 c11 (by decide); have := e c11 c00 (by decide); omega
-  · have := e c22 c11 (by decide); have := e c11 c10 (by decide); omega
-  · have := e c22 c11 (by decide); omega
-  · have := e c22 c21 (by decide); have := e c21 c20 (by decide); omega
-  · have := e c22 c21 (by decide); omega
+  · have := e c21 c22; omega
+  · have := e c21 c30; omega
+  · have := e c21 c31; omega
+  · have := e c21 c32; omega
+  · have := e c21 c32; have := e c32 c33; omega
+  · have := e c21 c30; have := e c30 c40; omega
+  · have := e c21 c31; have := e c31 c41; omega
+  · have := e c21 c32; have := e c32 c42; omega
+  · have := e c21 c32; have := e c32 c43; omega
+  · have := e c21 c32; have := e c32 c43; have := e c43 c44; omega
+  · have := e c21 c30; have := e c30 c40; have := e c40 c50; omega
+  · have := e c21 c31; have := e c31 c41; have := e c41 c51; omega
+  · have := e c21 c32; have := e c32 c42; have := e c42 c52; omega
+  · have := e c21 c32; have := e c32 c43; have := e c43 c53; omega
+  · have := e c21 c32; have := e c32 c43; have := e c43 c54; omega
+  · have := e c21 c32; have := e c32 c43; have := e c43 c54; have := e c54 c55; omega
+  · have := e c22 c11; have := e c11 c00; omega
+  · have := e c22 c11; have := e c11 c10; omega
+  · have := e c22 c11; omega
+  · have := e c22 c21; have := e c21 c20; omega
+  · have := e c22 c21; omega
   · omega
-  · have := e c22 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c22 c31 (by decide); omega
-  · have := e c22 c32 (by decide); omega
-  · have := e c22 c33 (by decide); omega
-  · have := e c22 c31 (by decide); have := e c31 c40 (by decide); omega
-  · have := e c22 c31 (by decide); have := e c31 c41 (by decide); omega
-  · have := e c22 c32 (by decide); have := e c32 c42 (by decide); omega
-  · have := e c22 c33 (by decide); have := e c33 c43 (by decide); omega
-  · have := e c22 c33 (by decide); have := e c33 c44 (by decide); omega
-  · have := e c22 c31 (by decide); have := e c31 c40 (by decide); have := e c40 c50 (by decide); omega
-  · have := e c22 c31 (by decide); have := e c31 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c22 c32 (by decide); have := e c32 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c22 c33 (by decide); have := e c33 c43 (by decide); have := e c43 c53 (by decide); omega
-  · have := e c22 c33 (by decide); have := e c33 c44 (by decide); have := e c44 c54 (by decide); omega
-  · have := e c22 c33 (by decide); have := e c33 c44 (by decide); have := e c44 c55 (by decide); omega
-  · have := e c30 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c30 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c30 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c30 c20 (by decide); omega
-  · have := e c30 c21 (by decide); omega
-  · have := e c30 c21 (by decide); have := e c21 c22 (by decide); omega
+  · have := e c22 c31; have := e c31 c30; omega
+  · have := e c22 c31; omega
+  · have := e c22 c32; omega
+  · have := e c22 c33; omega
+  · have := e c22 c31; have := e c31 c40; omega
+  · have := e c22 c31; have := e c31 c41; omega
+  · have := e c22 c32; have := e c32 c42; omega
+  · have := e c22 c33; have := e c33 c43; omega
+  · have := e c22 c33; have := e c33 c44; omega
+  · have := e c22 c31; have := e c31 c40; have := e c40 c50; omega
+  · have := e c22 c31; have := e c31 c41; have := e c41 c51; omega
+  · have := e c22 c32; have := e c32 c42; have := e c42 c52; omega
+  · have := e c22 c33; have := e c33 c43; have := e c43 c53; omega
+  · have := e c22 c33; have := e c33 c44; have := e c44 c54; omega
+  · have := e c22 c33; have := e c33 c44; have := e c44 c55; omega
+  · have := e c30 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c30 c20; have := e c20 c10; omega
+  · have := e c30 c21; have := e c21 c11; omega
+  · have := e c30 c20; omega
+  · have := e c30 c21; omega
+  · have := e c30 c21; have := e c21 c22; omega
   · omega
-  · have := e c30 c31 (by decide); omega
-  · have := e c30 c31 (by decide); have := e c31 c32 (by decide); omega
-  · have := e c30 c31 (by decide); have := e c31 c32 (by decide); have := e c32 c33 (by decide); omega
-  · have := e c30 c40 (by decide); omega
-  · have := e c30 c41 (by decide); omega
-  · have := e c30 c41 (by decide); have := e c41 c42 (by decide); omega
-  · have := e c30 c41 (by decide); have := e c41 c42 (by decide); have := e c42 c43 (by decide); omega
-  · have := e c30 c41 (by decide); have := e c41 c42 (by decide); have := e c42 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c30 c40 (by decide); have := e c40 c50 (by decide); omega
-  · have := e c30 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c30 c41 (by decide); have := e c41 c52 (by decide); omega
-  · have := e c30 c41 (by decide); have := e c41 c52 (by decide); have := e c52 c53 (by decide); omega
-  · have := e c30 c41 (by decide); have := e c41 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c30 c41 (by decide); have := e c41 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c31 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c31 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c31 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c31 c20 (by decide); omega
-  · have := e c31 c21 (by decide); omega
-  · have := e c31 c22 (by decide); omega
-  · have := e c31 c30 (by decide); omega
+  · have := e c30 c31; omega
+  · have := e c30 c31; have := e c31 c32; omega
+  · have := e c30 c31; have := e c31 c32; have := e c32 c33; omega
+  · have := e c30 c40; omega
+  · have := e c30 c41; omega
+  · have := e c30 c41; have := e c41 c42; omega
+  · have := e c30 c41; have := e c41 c42; have := e c42 c43; omega
+  · have := e c30 c41; have := e c41 c42; have := e c42 c43; have := e c43 c44; omega
+  · have := e c30 c40; have := e c40 c50; omega
+  · have := e c30 c41; have := e c41 c51; omega
+  · have := e c30 c41; have := e c41 c52; omega
+  · have := e c30 c41; have := e c41 c52; have := e c52 c53; omega
+  · have := e c30 c41; have := e c41 c52; have := e c52 c53; have := e c53 c54; omega
+  · have := e c30 c41; have := e c41 c52; have := e c52 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c31 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c31 c20; have := e c20 c10; omega
+  · have := e c31 c21; have := e c21 c11; omega
+  · have := e c31 c20; omega
+  · have := e c31 c21; omega
+  · have := e c31 c22; omega
+  · have := e c31 c30; omega
   · omega
-  · have := e c31 c32 (by decide); omega
-  · have := e c31 c32 (by decide); have := e c32 c33 (by decide); omega
-  · have := e c31 c40 (by decide); omega
-  · have := e c31 c41 (by decide); omega
-  · have := e c31 c42 (by decide); omega
-  · have := e c31 c42 (by decide); have := e c42 c43 (by decide); omega
-  · have := e c31 c42 (by decide); have := e c42 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c31 c40 (by decide); have := e c40 c50 (by decide); omega
-  · have := e c31 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c31 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c31 c42 (by decide); have := e c42 c53 (by decide); omega
-  · have := e c31 c42 (by decide); have := e c42 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c31 c42 (by decide); have := e c42 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c32 c21 (by decide); have := e c21 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c32 c21 (by decide); have := e c21 c10 (by decide); omega
-  · have := e c32 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c32 c21 (by decide); have := e c21 c20 (by decide); omega
-  · have := e c32 c21 (by decide); omega
-  · have := e c32 c22 (by decide); omega
-  · have := e c32 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c32 c31 (by decide); omega
+  · have := e c31 c32; omega
+  · have := e c31 c32; have := e c32 c33; omega
+  · have := e c31 c40; omega
+  · have := e c31 c41; omega
+  · have := e c31 c42; omega
+  · have := e c31 c42; have := e c42 c43; omega
+  · have := e c31 c42; have := e c42 c43; have := e c43 c44; omega
+  · have := e c31 c40; have := e c40 c50; omega
+  · have := e c31 c41; have := e c41 c51; omega
+  · have := e c31 c42; have := e c42 c52; omega
+  · have := e c31 c42; have := e c42 c53; omega
+  · have := e c31 c42; have := e c42 c53; have := e c53 c54; omega
+  · have := e c31 c42; have := e c42 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c32 c21; have := e c21 c10; have := e c10 c00; omega
+  · have := e c32 c21; have := e c21 c10; omega
+  · have := e c32 c21; have := e c21 c11; omega
+  · have := e c32 c21; have := e c21 c20; omega
+  · have := e c32 c21; omega
+  · have := e c32 c22; omega
+  · have := e c32 c31; have := e c31 c30; omega
+  · have := e c32 c31; omega
   · omega
-  · have := e c32 c33 (by decide); omega
-  · have := e c32 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c32 c41 (by decide); omega
-  · have := e c32 c42 (by decide); omega
-  · have := e c32 c43 (by decide); omega
-  · have := e c32 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c32 c41 (by decide); have := e c41 c50 (by decide); omega
-  · have := e c32 c41 (by decide); have := e c41 c51 (by decide); omega
-  · have := e c32 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c32 c43 (by decide); have := e c43 c53 (by decide); omega
-  · have := e c32 c43 (by decide); have := e c43 c54 (by decide); omega
-  · have := e c32 c43 (by decide); have := e c43 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c33 c22 (by decide); have := e c22 c11 (by decide); have := e c11 c00 (by decide); omega
-  · have := e c33 c22 (by decide); have := e c22 c11 (by decide); have := e c11 c10 (by decide); omega
-  · have := e c33 c22 (by decide); have := e c22 c11 (by decide); omega
-  · have := e c33 c22 (by decide); have := e c22 c21 (by decide); have := e c21 c20 (by decide); omega
-  · have := e c33 c22 (by decide); have := e c22 c21 (by decide); omega
-  · have := e c33 c22 (by decide); omega
-  · have := e c33 c32 (by decide); have := e c32 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c33 c32 (by decide); have := e c32 c31 (by decide); omega
-  · have := e c33 c32 (by decide); omega
+  · have := e c32 c33; omega
+  · have := e c32 c41; have := e c41 c40; omega
+  · have := e c32 c41; omega
+  · have := e c32 c42; omega
+  · have := e c32 c43; omega
+  · have := e c32 c43; have := e c43 c44; omega
+  · have := e c32 c41; have := e c41 c50; omega
+  · have := e c32 c41; have := e c41 c51; omega
+  · have := e c32 c42; have := e c42 c52; omega
+  · have := e c32 c43; have := e c43 c53; omega
+  · have := e c32 c43; have := e c43 c54; omega
+  · have := e c32 c43; have := e c43 c54; have := e c54 c55; omega
+  · have := e c33 c22; have := e c22 c11; have := e c11 c00; omega
+  · have := e c33 c22; have := e c22 c11; have := e c11 c10; omega
+  · have := e c33 c22; have := e c22 c11; omega
+  · have := e c33 c22; have := e c22 c21; have := e c21 c20; omega
+  · have := e c33 c22; have := e c22 c21; omega
+  · have := e c33 c22; omega
+  · have := e c33 c32; have := e c32 c31; have := e c31 c30; omega
+  · have := e c33 c32; have := e c32 c31; omega
+  · have := e c33 c32; omega
   · omega
-  · have := e c33 c42 (by decide); have := e c42 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c33 c42 (by decide); have := e c42 c41 (by decide); omega
-  · have := e c33 c42 (by decide); omega
-  · have := e c33 c43 (by decide); omega
-  · have := e c33 c44 (by decide); omega
-  · have := e c33 c42 (by decide); have := e c42 c51 (by decide); have := e c51 c50 (by decide); omega
-  · have := e c33 c42 (by decide); have := e c42 c51 (by decide); omega
-  · have := e c33 c42 (by decide); have := e c42 c52 (by decide); omega
-  · have := e c33 c43 (by decide); have := e c43 c53 (by decide); omega
-  · have := e c33 c44 (by decide); have := e c44 c54 (by decide); omega
-  · have := e c33 c44 (by decide); have := e c44 c55 (by decide); omega
-  · have := e c40 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c40 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c40 c31 (by decide); have := e c31 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c40 c30 (by decide); have := e c30 c20 (by decide); omega
-  · have := e c40 c31 (by decide); have := e c31 c21 (by decide); omega
-  · have := e c40 c31 (by decide); have := e c31 c22 (by decide); omega
-  · have := e c40 c30 (by decide); omega
-  · have := e c40 c31 (by decide); omega
-  · have := e c40 c31 (by decide); have := e c31 c32 (by decide); omega
-  · have := e c40 c31 (by decide); have := e c31 c32 (by decide); have := e c32 c33 (by decide); omega
+  · have := e c33 c42; have := e c42 c41; have := e c41 c40; omega
+  · have := e c33 c42; have := e c42 c41; omega
+  · have := e c33 c42; omega
+  · have := e c33 c43; omega
+  · have := e c33 c44; omega
+  · have := e c33 c42; have := e c42 c51; have := e c51 c50; omega
+  · have := e c33 c42; have := e c42 c51; omega
+  · have := e c33 c42; have := e c42 c52; omega
+  · have := e c33 c43; have := e c43 c53; omega
+  · have := e c33 c44; have := e c44 c54; omega
+  · have := e c33 c44; have := e c44 c55; omega
+  · have := e c40 c30; have := e c30 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c40 c30; have := e c30 c20; have := e c20 c10; omega
+  · have := e c40 c31; have := e c31 c21; have := e c21 c11; omega
+  · have := e c40 c30; have := e c30 c20; omega
+  · have := e c40 c31; have := e c31 c21; omega
+  · have := e c40 c31; have := e c31 c22; omega
+  · have := e c40 c30; omega
+  · have := e c40 c31; omega
+  · have := e c40 c31; have := e c31 c32; omega
+  · have := e c40 c31; have := e c31 c32; have := e c32 c33; omega
   · omega
-  · have := e c40 c41 (by decide); omega
-  · have := e c40 c41 (by decide); have := e c41 c42 (by decide); omega
-  · have := e c40 c41 (by decide); have := e c41 c42 (by decide); have := e c42 c43 (by decide); omega
-  · have := e c40 c41 (by decide); have := e c41 c42 (by decide); have := e c42 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c40 c50 (by decide); omega
-  · have := e c40 c51 (by decide); omega
-  · have := e c40 c51 (by decide); have := e c51 c52 (by decide); omega
-  · have := e c40 c51 (by decide); have := e c51 c52 (by decide); have := e c52 c53 (by decide); omega
-  · have := e c40 c51 (by decide); have := e c51 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c40 c51 (by decide); have := e c51 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c41 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c41 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c41 c31 (by decide); have := e c31 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c41 c30 (by decide); have := e c30 c20 (by decide); omega
-  · have := e c41 c31 (by decide); have := e c31 c21 (by decide); omega
-  · have := e c41 c32 (by decide); have := e c32 c22 (by decide); omega
-  · have := e c41 c30 (by decide); omega
-  · have := e c41 c31 (by decide); omega
-  · have := e c41 c32 (by decide); omega
-  · have := e c41 c32 (by decide); have := e c32 c33 (by decide); omega
-  · have := e c41 c40 (by decide); omega
+  · have := e c40 c41; omega
+  · have := e c40 c41; have := e c41 c42; omega
+  · have := e c40 c41; have := e c41 c42; have := e c42 c43; omega
+  · have := e c40 c41; have := e c41 c42; have := e c42 c43; have := e c43 c44; omega
+  · have := e c40 c50; omega
+  · have := e c40 c51; omega
+  · have := e c40 c51; have := e c51 c52; omega
+  · have := e c40 c51; have := e c51 c52; have := e c52 c53; omega
+  · have := e c40 c51; have := e c51 c52; have := e c52 c53; have := e c53 c54; omega
+  · have := e c40 c51; have := e c51 c52; have := e c52 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c41 c30; have := e c30 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c41 c30; have := e c30 c20; have := e c20 c10; omega
+  · have := e c41 c31; have := e c31 c21; have := e c21 c11; omega
+  · have := e c41 c30; have := e c30 c20; omega
+  · have := e c41 c31; have := e c31 c21; omega
+  · have := e c41 c32; have := e c32 c22; omega
+  · have := e c41 c30; omega
+  · have := e c41 c31; omega
+  · have := e c41 c32; omega
+  · have := e c41 c32; have := e c32 c33; omega
+  · have := e c41 c40; omega
   · omega
-  · have := e c41 c42 (by decide); omega
-  · have := e c41 c42 (by decide); have := e c42 c43 (by decide); omega
-  · have := e c41 c42 (by decide); have := e c42 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c41 c50 (by decide); omega
-  · have := e c41 c51 (by decide); omega
-  · have := e c41 c52 (by decide); omega
-  · have := e c41 c52 (by decide); have := e c52 c53 (by decide); omega
-  · have := e c41 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c41 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c42 c31 (by decide); have := e c31 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c42 c31 (by decide); have := e c31 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c42 c31 (by decide); have := e c31 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c42 c31 (by decide); have := e c31 c20 (by decide); omega
-  · have := e c42 c31 (by decide); have := e c31 c21 (by decide); omega
-  · have := e c42 c32 (by decide); have := e c32 c22 (by decide); omega
-  · have := e c42 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c42 c31 (by decide); omega
-  · have := e c42 c32 (by decide); omega
-  · have := e c42 c33 (by decide); omega
-  · have := e c42 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c42 c41 (by decide); omega
+  · have := e c41 c42; omega
+  · have := e c41 c42; have := e c42 c43; omega
+  · have := e c41 c42; have := e c42 c43; have := e c43 c44; omega
+  · have := e c41 c50; omega
+  · have := e c41 c51; omega
+  · have := e c41 c52; omega
+  · have := e c41 c52; have := e c52 c53; omega
+  · have := e c41 c52; have := e c52 c53; have := e c53 c54; omega
+  · have := e c41 c52; have := e c52 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c42 c31; have := e c31 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c42 c31; have := e c31 c20; have := e c20 c10; omega
+  · have := e c42 c31; have := e c31 c21; have := e c21 c11; omega
+  · have := e c42 c31; have := e c31 c20; omega
+  · have := e c42 c31; have := e c31 c21; omega
+  · have := e c42 c32; have := e c32 c22; omega
+  · have := e c42 c31; have := e c31 c30; omega
+  · have := e c42 c31; omega
+  · have := e c42 c32; omega
+  · have := e c42 c33; omega
+  · have := e c42 c41; have := e c41 c40; omega
+  · have := e c42 c41; omega
   · omega
-  · have := e c42 c43 (by decide); omega
-  · have := e c42 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c42 c51 (by decide); have := e c51 c50 (by decide); omega
-  · have := e c42 c51 (by decide); omega
-  · have := e c42 c52 (by decide); omega
-  · have := e c42 c53 (by decide); omega
-  · have := e c42 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c42 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c43 c32 (by decide); have := e c32 c21 (by decide); have := e c21 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c43 c32 (by decide); have := e c32 c21 (by decide); have := e c21 c10 (by decide); omega
-  · have := e c43 c32 (by decide); have := e c32 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c43 c32 (by decide); have := e c32 c21 (by decide); have := e c21 c20 (by decide); omega
-  · have := e c43 c32 (by decide); have := e c32 c21 (by decide); omega
-  · have := e c43 c32 (by decide); have := e c32 c22 (by decide); omega
-  · have := e c43 c32 (by decide); have := e c32 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c43 c32 (by decide); have := e c32 c31 (by decide); omega
-  · have := e c43 c32 (by decide); omega
-  · have := e c43 c33 (by decide); omega
-  · have := e c43 c42 (by decide); have := e c42 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c43 c42 (by decide); have := e c42 c41 (by decide); omega
-  · have := e c43 c42 (by decide); omega
+  · have := e c42 c43; omega
+  · have := e c42 c43; have := e c43 c44; omega
+  · have := e c42 c51; have := e c51 c50; omega
+  · have := e c42 c51; omega
+  · have := e c42 c52; omega
+  · have := e c42 c53; omega
+  · have := e c42 c53; have := e c53 c54; omega
+  · have := e c42 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c43 c32; have := e c32 c21; have := e c21 c10; have := e c10 c00; omega
+  · have := e c43 c32; have := e c32 c21; have := e c21 c10; omega
+  · have := e c43 c32; have := e c32 c21; have := e c21 c11; omega
+  · have := e c43 c32; have := e c32 c21; have := e c21 c20; omega
+  · have := e c43 c32; have := e c32 c21; omega
+  · have := e c43 c32; have := e c32 c22; omega
+  · have := e c43 c32; have := e c32 c31; have := e c31 c30; omega
+  · have := e c43 c32; have := e c32 c31; omega
+  · have := e c43 c32; omega
+  · have := e c43 c33; omega
+  · have := e c43 c42; have := e c42 c41; have := e c41 c40; omega
+  · have := e c43 c42; have := e c42 c41; omega
+  · have := e c43 c42; omega
   · omega
-  · have := e c43 c44 (by decide); omega
-  · have := e c43 c52 (by decide); have := e c52 c51 (by decide); have := e c51 c50 (by decide); omega
-  · have := e c43 c52 (by decide); have := e c52 c51 (by decide); omega
-  · have := e c43 c52 (by decide); omega
-  · have := e c43 c53 (by decide); omega
-  · have := e c43 c54 (by decide); omega
-  · have := e c43 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c11 (by decide); have := e c11 c00 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c11 (by decide); have := e c11 c10 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c11 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c21 (by decide); have := e c21 c20 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c21 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c22 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c32 (by decide); have := e c32 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c32 (by decide); have := e c32 c31 (by decide); omega
-  · have := e c44 c33 (by decide); have := e c33 c32 (by decide); omega
-  · have := e c44 c33 (by decide); omega
-  · have := e c44 c43 (by decide); have := e c43 c42 (by decide); have := e c42 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c44 c43 (by decide); have := e c43 c42 (by decide); have := e c42 c41 (by decide); omega
-  · have := e c44 c43 (by decide); have := e c43 c42 (by decide); omega
-  · have := e c44 c43 (by decide); omega
+  · have := e c43 c44; omega
+  · have := e c43 c52; have := e c52 c51; have := e c51 c50; omega
+  · have := e c43 c52; have := e c52 c51; omega
+  · have := e c43 c52; omega
+  · have := e c43 c53; omega
+  · have := e c43 c54; omega
+  · have := e c43 c54; have := e c54 c55; omega
+  · have := e c44 c33; have := e c33 c22; have := e c22 c11; have := e c11 c00; omega
+  · have := e c44 c33; have := e c33 c22; have := e c22 c11; have := e c11 c10; omega
+  · have := e c44 c33; have := e c33 c22; have := e c22 c11; omega
+  · have := e c44 c33; have := e c33 c22; have := e c22 c21; have := e c21 c20; omega
+  · have := e c44 c33; have := e c33 c22; have := e c22 c21; omega
+  · have := e c44 c33; have := e c33 c22; omega
+  · have := e c44 c33; have := e c33 c32; have := e c32 c31; have := e c31 c30; omega
+  · have := e c44 c33; have := e c33 c32; have := e c32 c31; omega
+  · have := e c44 c33; have := e c33 c32; omega
+  · have := e c44 c33; omega
+  · have := e c44 c43; have := e c43 c42; have := e c42 c41; have := e c41 c40; omega
+  · have := e c44 c43; have := e c43 c42; have := e c42 c41; omega
+  · have := e c44 c43; have := e c43 c42; omega
+  · have := e c44 c43; omega
   · omega
-  · have := e c44 c53 (by decide); have := e c53 c52 (by decide); have := e c52 c51 (by decide); have := e c51 c50 (by decide); omega
-  · have := e c44 c53 (by decide); have := e c53 c52 (by decide); have := e c52 c51 (by decide); omega
-  · have := e c44 c53 (by decide); have := e c53 c52 (by decide); omega
-  · have := e c44 c53 (by decide); omega
-  · have := e c44 c54 (by decide); omega
-  · have := e c44 c55 (by decide); omega
-  · have := e c50 c40 (by decide); have := e c40 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c50 c40 (by decide); have := e c40 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c31 (by decide); have := e c31 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c50 c40 (by decide); have := e c40 c30 (by decide); have := e c30 c20 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c31 (by decide); have := e c31 c21 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c32 (by decide); have := e c32 c22 (by decide); omega
-  · have := e c50 c40 (by decide); have := e c40 c30 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c31 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c32 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c32 (by decide); have := e c32 c33 (by decide); omega
-  · have := e c50 c40 (by decide); omega
-  · have := e c50 c41 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c42 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c42 (by decide); have := e c42 c43 (by decide); omega
-  · have := e c50 c41 (by decide); have := e c41 c42 (by decide); have := e c42 c43 (by decide); have := e c43 c44 (by decide); omega
+  · have := e c44 c53; have := e c53 c52; have := e c52 c51; have := e c51 c50; omega
+  · have := e c44 c53; have := e c53 c52; have := e c52 c51; omega
+  · have := e c44 c53; have := e c53 c52; omega
+  · have := e c44 c53; omega
+  · have := e c44 c54; omega
+  · have := e c44 c55; omega
+  · have := e c50 c40; have := e c40 c30; have := e c30 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c50 c40; have := e c40 c30; have := e c30 c20; have := e c20 c10; omega
+  · have := e c50 c41; have := e c41 c31; have := e c31 c21; have := e c21 c11; omega
+  · have := e c50 c40; have := e c40 c30; have := e c30 c20; omega
+  · have := e c50 c41; have := e c41 c31; have := e c31 c21; omega
+  · have := e c50 c41; have := e c41 c32; have := e c32 c22; omega
+  · have := e c50 c40; have := e c40 c30; omega
+  · have := e c50 c41; have := e c41 c31; omega
+  · have := e c50 c41; have := e c41 c32; omega
+  · have := e c50 c41; have := e c41 c32; have := e c32 c33; omega
+  · have := e c50 c40; omega
+  · have := e c50 c41; omega
+  · have := e c50 c41; have := e c41 c42; omega
+  · have := e c50 c41; have := e c41 c42; have := e c42 c43; omega
+  · have := e c50 c41; have := e c41 c42; have := e c42 c43; have := e c43 c44; omega
   · omega
-  · have := e c50 c51 (by decide); omega
-  · have := e c50 c51 (by decide); have := e c51 c52 (by decide); omega
-  · have := e c50 c51 (by decide); have := e c51 c52 (by decide); have := e c52 c53 (by decide); omega
-  · have := e c50 c51 (by decide); have := e c51 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c50 c51 (by decide); have := e c51 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c51 c40 (by decide); have := e c40 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c51 c40 (by decide); have := e c40 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c51 c41 (by decide); have := e c41 c31 (by decide); have := e c31 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c51 c40 (by decide); have := e c40 c30 (by decide); have := e c30 c20 (by decide); omega
-  · have := e c51 c41 (by decide); have := e c41 c31 (by decide); have := e c31 c21 (by decide); omega
-  · have := e c51 c42 (by decide); have := e c42 c32 (by decide); have := e c32 c22 (by decide); omega
-  · have := e c51 c40 (by decide); have := e c40 c30 (by decide); omega
-  · have := e c51 c41 (by decide); have := e c41 c31 (by decide); omega
-  · have := e c51 c42 (by decide); have := e c42 c32 (by decide); omega
-  · have := e c51 c42 (by decide); have := e c42 c33 (by decide); omega
-  · have := e c51 c40 (by decide); omega
-  · have := e c51 c41 (by decide); omega
-  · have := e c51 c42 (by decide); omega
-  · have := e c51 c42 (by decide); have := e c42 c43 (by decide); omega
-  · have := e c51 c42 (by decide); have := e c42 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c51 c50 (by decide); omega
+  · have := e c50 c51; omega
+  · have := e c50 c51; have := e c51 c52; omega
+  · have := e c50 c51; have := e c51 c52; have := e c52 c53; omega
+  · have := e c50 c51; have := e c51 c52; have := e c52 c53; have := e c53 c54; omega
+  · have := e c50 c51; have := e c51 c52; have := e c52 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c51 c40; have := e c40 c30; have := e c30 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c51 c40; have := e c40 c30; have := e c30 c20; have := e c20 c10; omega
+  · have := e c51 c41; have := e c41 c31; have := e c31 c21; have := e c21 c11; omega
+  · have := e c51 c40; have := e c40 c30; have := e c30 c20; omega
+  · have := e c51 c41; have := e c41 c31; have := e c31 c21; omega
+  · have := e c51 c42; have := e c42 c32; have := e c32 c22; omega
+  · have := e c51 c40; have := e c40 c30; omega
+  · have := e c51 c41; have := e c41 c31; omega
+  · have := e c51 c42; have := e c42 c32; omega
+  · have := e c51 c42; have := e c42 c33; omega
+  · have := e c51 c40; omega
+  · have := e c51 c41; omega
+  · have := e c51 c42; omega
+  · have := e c51 c42; have := e c42 c43; omega
+  · have := e c51 c42; have := e c42 c43; have := e c43 c44; omega
+  · have := e c51 c50; omega
   · omega
-  · have := e c51 c52 (by decide); omega
-  · have := e c51 c52 (by decide); have := e c52 c53 (by decide); omega
-  · have := e c51 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c51 c52 (by decide); have := e c52 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c52 c41 (by decide); have := e c41 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c52 c41 (by decide); have := e c41 c30 (by decide); have := e c30 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c52 c41 (by decide); have := e c41 c31 (by decide); have := e c31 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c52 c41 (by decide); have := e c41 c30 (by decide); have := e c30 c20 (by decide); omega
-  · have := e c52 c41 (by decide); have := e c41 c31 (by decide); have := e c31 c21 (by decide); omega
-  · have := e c52 c42 (by decide); have := e c42 c32 (by decide); have := e c32 c22 (by decide); omega
-  · have := e c52 c41 (by decide); have := e c41 c30 (by decide); omega
-  · have := e c52 c41 (by decide); have := e c41 c31 (by decide); omega
-  · have := e c52 c42 (by decide); have := e c42 c32 (by decide); omega
-  · have := e c52 c43 (by decide); have := e c43 c33 (by decide); omega
-  · have := e c52 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c52 c41 (by decide); omega
-  · have := e c52 c42 (by decide); omega
-  · have := e c52 c43 (by decide); omega
-  · have := e c52 c43 (by decide); have := e c43 c44 (by decide); omega
-  · have := e c52 c51 (by decide); have := e c51 c50 (by decide); omega
-  · have := e c52 c51 (by decide); omega
+  · have := e c51 c52; omega
+  · have := e c51 c52; have := e c52 c53; omega
+  · have := e c51 c52; have := e c52 c53; have := e c53 c54; omega
+  · have := e c51 c52; have := e c52 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c52 c41; have := e c41 c30; have := e c30 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c52 c41; have := e c41 c30; have := e c30 c20; have := e c20 c10; omega
+  · have := e c52 c41; have := e c41 c31; have := e c31 c21; have := e c21 c11; omega
+  · have := e c52 c41; have := e c41 c30; have := e c30 c20; omega
+  · have := e c52 c41; have := e c41 c31; have := e c31 c21; omega
+  · have := e c52 c42; have := e c42 c32; have := e c32 c22; omega
+  · have := e c52 c41; have := e c41 c30; omega
+  · have := e c52 c41; have := e c41 c31; omega
+  · have := e c52 c42; have := e c42 c32; omega
+  · have := e c52 c43; have := e c43 c33; omega
+  · have := e c52 c41; have := e c41 c40; omega
+  · have := e c52 c41; omega
+  · have := e c52 c42; omega
+  · have := e c52 c43; omega
+  · have := e c52 c43; have := e c43 c44; omega
+  · have := e c52 c51; have := e c51 c50; omega
+  · have := e c52 c51; omega
   · omega
-  · have := e c52 c53 (by decide); omega
-  · have := e c52 c53 (by decide); have := e c53 c54 (by decide); omega
-  · have := e c52 c53 (by decide); have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c31 (by decide); have := e c31 c20 (by decide); have := e c20 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c31 (by decide); have := e c31 c20 (by decide); have := e c20 c10 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c31 (by decide); have := e c31 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c31 (by decide); have := e c31 c20 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c31 (by decide); have := e c31 c21 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c32 (by decide); have := e c32 c22 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c31 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c32 (by decide); omega
-  · have := e c53 c43 (by decide); have := e c43 c33 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c53 c42 (by decide); have := e c42 c41 (by decide); omega
-  · have := e c53 c42 (by decide); omega
-  · have := e c53 c43 (by decide); omega
-  · have := e c53 c44 (by decide); omega
-  · have := e c53 c52 (by decide); have := e c52 c51 (by decide); have := e c51 c50 (by decide); omega
-  · have := e c53 c52 (by decide); have := e c52 c51 (by decide); omega
-  · have := e c53 c52 (by decide); omega
+  · have := e c52 c53; omega
+  · have := e c52 c53; have := e c53 c54; omega
+  · have := e c52 c53; have := e c53 c54; have := e c54 c55; omega
+  · have := e c53 c42; have := e c42 c31; have := e c31 c20; have := e c20 c10; have := e c10 c00; omega
+  · have := e c53 c42; have := e c42 c31; have := e c31 c20; have := e c20 c10; omega
+  · have := e c53 c42; have := e c42 c31; have := e c31 c21; have := e c21 c11; omega
+  · have := e c53 c42; have := e c42 c31; have := e c31 c20; omega
+  · have := e c53 c42; have := e c42 c31; have := e c31 c21; omega
+  · have := e c53 c42; have := e c42 c32; have := e c32 c22; omega
+  · have := e c53 c42; have := e c42 c31; have := e c31 c30; omega
+  · have := e c53 c42; have := e c42 c31; omega
+  · have := e c53 c42; have := e c42 c32; omega
+  · have := e c53 c43; have := e c43 c33; omega
+  · have := e c53 c42; have := e c42 c41; have := e c41 c40; omega
+  · have := e c53 c42; have := e c42 c41; omega
+  · have := e c53 c42; omega
+  · have := e c53 c43; omega
+  · have := e c53 c44; omega
+  · have := e c53 c52; have := e c52 c51; have := e c51 c50; omega
+  · have := e c53 c52; have := e c52 c51; omega
+  · have := e c53 c52; omega
   · omega
-  · have := e c53 c54 (by decide); omega
-  · have := e c53 c54 (by decide); have := e c54 c55 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); have := e c32 c21 (by decide); have := e c21 c10 (by decide); have := e c10 c00 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); have := e c32 c21 (by decide); have := e c21 c10 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); have := e c32 c21 (by decide); have := e c21 c11 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); have := e c32 c21 (by decide); have := e c21 c20 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); have := e c32 c21 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); have := e c32 c22 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); have := e c32 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); have := e c32 c31 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c32 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c33 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c42 (by decide); have := e c42 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c42 (by decide); have := e c42 c41 (by decide); omega
-  · have := e c54 c43 (by decide); have := e c43 c42 (by decide); omega
-  · have := e c54 c43 (by decide); omega
-  · have := e c54 c44 (by decide); omega
-  · have := e c54 c53 (by decide); have := e c53 c52 (by decide); have := e c52 c51 (by decide); have := e c51 c50 (by decide); omega
-  · have := e c54 c53 (by decide); have := e c53 c52 (by decide); have := e c52 c51 (by decide); omega
-  · have := e c54 c53 (by decide); have := e c53 c52 (by decide); omega
-  · have := e c54 c53 (by decide); omega
+  · have := e c53 c54; omega
+  · have := e c53 c54; have := e c54 c55; omega
+  · have := e c54 c43; have := e c43 c32; have := e c32 c21; have := e c21 c10; have := e c10 c00; omega
+  · have := e c54 c43; have := e c43 c32; have := e c32 c21; have := e c21 c10; omega
+  · have := e c54 c43; have := e c43 c32; have := e c32 c21; have := e c21 c11; omega
+  · have := e c54 c43; have := e c43 c32; have := e c32 c21; have := e c21 c20; omega
+  · have := e c54 c43; have := e c43 c32; have := e c32 c21; omega
+  · have := e c54 c43; have := e c43 c32; have := e c32 c22; omega
+  · have := e c54 c43; have := e c43 c32; have := e c32 c31; have := e c31 c30; omega
+  · have := e c54 c43; have := e c43 c32; have := e c32 c31; omega
+  · have := e c54 c43; have := e c43 c32; omega
+  · have := e c54 c43; have := e c43 c33; omega
+  · have := e c54 c43; have := e c43 c42; have := e c42 c41; have := e c41 c40; omega
+  · have := e c54 c43; have := e c43 c42; have := e c42 c41; omega
+  · have := e c54 c43; have := e c43 c42; omega
+  · have := e c54 c43; omega
+  · have := e c54 c44; omega
+  · have := e c54 c53; have := e c53 c52; have := e c52 c51; have := e c51 c50; omega
+  · have := e c54 c53; have := e c53 c52; have := e c52 c51; omega
+  · have := e c54 c53; have := e c53 c52; omega
+  · have := e c54 c53; omega
   · omega
-  · have := e c54 c55 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c11 (by decide); have := e c11 c00 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c11 (by decide); have := e c11 c10 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c11 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c21 (by decide); have := e c21 c20 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c22 (by decide); have := e c22 c21 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c22 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c32 (by decide); have := e c32 c31 (by decide); have := e c31 c30 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c32 (by decide); have := e c32 c31 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); have := e c33 c32 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c33 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c43 (by decide); have := e c43 c42 (by decide); have := e c42 c41 (by decide); have := e c41 c40 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c43 (by decide); have := e c43 c42 (by decide); have := e c42 c41 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c43 (by decide); have := e c43 c42 (by decide); omega
-  · have := e c55 c44 (by decide); have := e c44 c43 (by decide); omega
-  · have := e c55 c44 (by decide); omega
-  · have := e c55 c54 (by decide); have := e c54 c53 (by decide); have := e c53 c52 (by decide); have := e c52 c51 (by decide); have := e c51 c50 (by decide); omega
-  · have := e c55 c54 (by decide); have := e c54 c53 (by decide); have := e c53 c52 (by decide); have := e c52 c51 (by decide); omega
-  · have := e c55 c54 (by decide); have := e c54 c53 (by decide); have := e c53 c52 (by decide); omega
-  · have := e c55 c54 (by decide); have := e c54 c53 (by decide); omega
-  · have := e c55 c54 (by decide); omega
+  · have := e c54 c55; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c22; have := e c22 c11; have := e c11 c00; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c22; have := e c22 c11; have := e c11 c10; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c22; have := e c22 c11; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c22; have := e c22 c21; have := e c21 c20; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c22; have := e c22 c21; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c22; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c32; have := e c32 c31; have := e c31 c30; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c32; have := e c32 c31; omega
+  · have := e c55 c44; have := e c44 c33; have := e c33 c32; omega
+  · have := e c55 c44; have := e c44 c33; omega
+  · have := e c55 c44; have := e c44 c43; have := e c43 c42; have := e c42 c41; have := e c41 c40; omega
+  · have := e c55 c44; have := e c44 c43; have := e c43 c42; have := e c42 c41; omega
+  · have := e c55 c44; have := e c44 c43; have := e c43 c42; omega
+  · have := e c55 c44; have := e c44 c43; omega
+  · have := e c55 c44; omega
+  · have := e c55 c54; have := e c54 c53; have := e c53 c52; have := e c52 c51; have := e c51 c50; omega
+  · have := e c55 c54; have := e c54 c53; have := e c53 c52; have := e c52 c51; omega
+  · have := e c55 c54; have := e c54 c53; have := e c53 c52; omega
+  · have := e c55 c54; have := e c54 c53; omega
+  · have := e c55 c54; omega
   · omega
 
 open Classical in
