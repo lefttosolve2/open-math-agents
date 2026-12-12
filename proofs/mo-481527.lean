@@ -25,12 +25,8 @@ theorem comp_nat {C : Type*} [Category* C] (F G : C ⥤ C) (a : 𝟭 C ⟶ F) (b
   have e1 : f ≫ a.app Y = a.app X ≫ F.map f := a.naturality f
   have e2 : F.map f ≫ b.app (F.obj Y) = b.app (F.obj X) ≫ G.map (F.map f) :=
     b.naturality (F.map f)
-  calc f ≫ (a.app Y ≫ b.app (F.obj Y)) = (f ≫ a.app Y) ≫ b.app (F.obj Y) :=
-        (Category.assoc _ _ _).symm
-    _ = (a.app X ≫ F.map f) ≫ b.app (F.obj Y) := by rw [e1]
-    _ = a.app X ≫ (F.map f ≫ b.app (F.obj Y)) := Category.assoc _ _ _
-    _ = a.app X ≫ (b.app (F.obj X) ≫ G.map (F.map f)) := by rw [e2]
-    _ = (a.app X ≫ b.app (F.obj X)) ≫ (F ⋙ G).map f := (Category.assoc _ _ _).symm
+  rw [← Category.assoc, e1, Category.assoc, e2]
+  simp only [Category.assoc, Functor.comp_map]
 
 /-- The unit is a local equivalence for the local objects. -/
 theorem unit_local {C D : Type*} [Category* C] [Category* D] (W : MorphismProperty C)
@@ -74,8 +70,8 @@ theorem iso_of_univ {C : Type*} [Category* C] (P : C → Prop) (F G : C ⥤ C)
     Nonempty (F ≅ G) := by
   choose φ hφ using fun X => (ha X (G.obj X) (hG X)).2 (b X)
   choose ψ hψ using fun X => (hb X (F.obj X) (hF X)).2 (a X)
-  have hφ' : ∀ X, a X ≫ φ X = b X := hφ
-  have hψ' : ∀ X, b X ≫ ψ X = a X := hψ
+  have hφ' (X) : a X ≫ φ X = b X := hφ X
+  have hψ' (X) : b X ≫ ψ X = a X := hψ X
   refine ⟨NatIso.ofComponents (fun X => ⟨φ X, ψ X, ?_, ?_⟩) ?_⟩
   · apply (ha X (F.obj X) (hF X)).1
     show a X ≫ φ X ≫ ψ X = a X ≫ 𝟙 _
@@ -87,12 +83,7 @@ theorem iso_of_univ {C : Type*} [Category* C] (P : C → Prop) (F G : C ⥤ C)
     show F.map f ≫ φ Y = φ X ≫ G.map f
     apply (ha X (G.obj Y) (hG Y)).1
     show a X ≫ F.map f ≫ φ Y = a X ≫ φ X ≫ G.map f
-    calc a X ≫ F.map f ≫ φ Y = (a X ≫ F.map f) ≫ φ Y := (Category.assoc _ _ _).symm
-      _ = (f ≫ a Y) ≫ φ Y := by rw [na f]
-      _ = f ≫ b Y := by rw [Category.assoc, hφ' Y]
-      _ = b X ≫ G.map f := nb f
-      _ = (a X ≫ φ X) ≫ G.map f := by rw [hφ' X]
-      _ = a X ≫ φ X ≫ G.map f := Category.assoc _ _ _
+    rw [← Category.assoc, ← na f, Category.assoc, hφ', nb f, ← hφ' X, Category.assoc]
 
 end OMA.P_mo_481527
 
