@@ -59,8 +59,10 @@ const unlistedShards = (meta: LedgerMeta | null) => {
 };
 const PROBE_MS = 600_000;
 const PROBED = new Map<string, number>();
-type Ledger = { at: number; list: LedgerEntry[]; version: string; meta: LedgerMeta | null };
+type Ledger = { incomplete?: boolean; at: number; list: LedgerEntry[]; version: string; meta: LedgerMeta | null };
 let LEDGER: Ledger | null = null;
+/** Avoid regressing to an older personal slice when this isolate already read newer merges. */
+export function cachedLedger() { return LEDGER; }
 // The read in progress, shared through joinFlight (lib/edgecache.ts): a read whose request has ended cannot settle for
 // another request, and a plain shared promise then failed every later read of the isolate (see lib/db.ts BASE_FLIGHT).
 const READING = new Map<string, Flight>();
@@ -134,7 +136,7 @@ async function eachLimited<T>(items: T[], limit: number, fn: (x: T) => Promise<v
 
 /** One family's shards: a listed one is fetched again only when its meta lists a new version, the others only when
  * looked for (unlistedShards). */
-async function readFamily(store: KV, metaKey: string, key: (k: number) => string): Promise<{ list: LedgerEntry[]; version: string; meta: LedgerMeta | null }> {
+async function readFamily(store: KV, metaKey: string, key: (k: number) => string): Promise<Omit<Ledger, "at">> {
   const meta = (await store.get(metaKey, { type: "json", cacheTtl: 60 })) as LedgerMeta | null;
   const listed = listedShards(meta);
   const unlisted = unlistedShards(meta);
@@ -153,6 +155,11 @@ async function readFamily(store: KV, metaKey: string, key: (k: number) => string
   if (probe) PROBED.set(metaKey, now);
   const keys = [...listed, ...unlisted.filter((k) => SHARDS.has(key(k)))].sort((a, b) => a - b);
   return {
+    // A readable prefix cannot rule out a merge in a missing or stale shard.
+    incomplete: (!meta && metaKey === LEDGER_META) || listed.some(k => {
+      const have = SHARDS.get(key(k)), want = meta?.shards?.[k];
+      return !have || !want || have.v !== want.v || have.list.length !== want.n;
+    }) || !!meta && listed.reduce((n,k) => n + meta.shards[k]!.n, 0) !== meta.count,
     list: keys.flatMap((k) => SHARDS.get(key(k))?.list ?? []),
     version: keys.map((k) => `${k}:${SHARDS.get(key(k))?.v ?? "-"}`).join(","),
     meta,
@@ -174,10 +181,10 @@ export function readLedger(): Promise<Ledger> {
       const byPr = new Map<number, LedgerEntry>();
       for (const e of bf.list) byPr.set(e.pr, e);
       for (const e of live.list) byPr.set(e.pr, upsertEntry(byPr.get(e.pr), e));
-      return (LEDGER = { at: Date.now(), list: [...byPr.values()], version: `b${bf.version}|s${live.version}`, meta: live.meta });
+      return (LEDGER = { at: Date.now(), list: [...byPr.values()], incomplete: bf.incomplete || live.incomplete, version: `b${bf.version}|s${live.version}`, meta: live.meta });
     } catch (e) {
       console.error("ledger read", e);
-      if (LEDGER) return (LEDGER = { ...LEDGER, at: Date.now() - TTL / 2 });
+      if (LEDGER) return (LEDGER = { ...LEDGER, incomplete: true, at: Date.now() - TTL / 2 });
       return { at: 0, list: [], version: "none", meta: null };
     } finally {
       if (READING.get("ledger")?.p === run) READING.delete("ledger");

@@ -20,11 +20,11 @@ gh() {
       elif [[ ${FLAKY_PAGE:-0} == 1 && ! -e "$ROOT/retried" ]]; then
         touch "$ROOT/retried"; echo 'HTTP 503' >&2; return 1
       else tail -n +101 "$ROOT/open"; fi > "$ROOT/page"
-      jq -s --argjson first "$first" --argjson remaining "${GRAPH_BUDGET:-1000}" '{
+      jq -s --argjson reopened "${REOPENED:-0}" --argjson first "$first" --argjson remaining "${GRAPH_BUDGET:-1000}" '{
         data:{rateLimit:{remaining:$remaining}, repository:{pullRequests:{
           pageInfo:{hasNextPage:($first == 1),endCursor:"p100"},
-          nodes:map({number,title,headRefOid:.head,createdAt:.created_at,author:{login:.by,__typename:"User"},
-            labels:{nodes:[],pageInfo:{hasNextPage:.review}}})
+          nodes:map({number,title,baseRefName:"main",headRefOid:.head,createdAt:.created_at,author:{login:.by,__typename:"User"},
+            labels:{nodes:(if .number==$reopened then [{name:"filed-early-reopened"}] else [] end),pageInfo:{hasNextPage:.review}}})
         }}}}' "$ROOT/page" ;;
     */issues/103/labels*) printf 'false\ntrue\n' ;;   # two pages of labels; never pulls/<n> (it computes mergeability)
     *'status=queued'*) echo 123 ;;
@@ -131,3 +131,32 @@ printf 'exit 1\n' > "$ROOT/base/tools/taken_batches.sh"
 publish_pending
 jq -e '(has("batchesAt")|not) and ([.items[] | select(.pr == 200)] == [])' "$ROOT/posted" >/dev/null
 echo 'Complete paginated reports, status precedence, large rejection sets and failed reads passed.'
+
+rm -f "$ROOT/budget_low"
+now=$(date -u +%s)
+for i in {1..10}; do echo "$now $i"; done > "$ROOT/verdicts.log"
+publish_pending
+jq -e '.queue.perHour == null and (.prs[0]|has("kind")|not)' "$ROOT/posted" >/dev/null
+for i in {1..6} 6; do echo "$now $i.$sha"; done > "$ROOT/profile-verdicts.log"
+echo "$now 22.a" >> "$ROOT/profile-verdicts.log"
+echo "$now 23.$sha extra" >> "$ROOT/profile-verdicts.log"
+echo "$((now+60)) 20.$sha" >> "$ROOT/profile-verdicts.log"
+echo "$((now-3601)) 21.$sha" >> "$ROOT/profile-verdicts.log"
+PROFILE_SINCE=$((now-120))
+publish_pending
+jq -e '.queue.perHour == null' "$ROOT/posted" >/dev/null
+PROFILE_SINCE=$((now-3601))
+publish_pending
+jq -e '.queue.perHour == 6 and .queue.verdictsOnly == true' "$ROOT/posted" >/dev/null
+# A previous rejection can survive reopening on the very same head.
+# The shared st remains unchanged, the profile receives uncertainty.
+touch "$ROOT/done/pr.3.$third"
+jq -cn --arg h "$third" '{pr:3,head:$h,reason:"historical refusal"}' >> "$ROOT/reasons.jsonl"
+REOPENED=3
+publish_pending
+jq -e '.prs[2].st == "rejected" and .prs[2].uncertain and .prs[2].reason == "historical refusal" and
+       (.items|map(.pr)|index(3)) == null' "$ROOT/posted" >/dev/null
+
+echo '2 # held' > "$ROOT/base/tools/merger_hold.txt"
+publish_pending
+jq -e '.prs[1].uncertain and .prs[1].st == "verdict"' "$ROOT/posted" >/dev/null

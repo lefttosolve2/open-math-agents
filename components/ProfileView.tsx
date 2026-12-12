@@ -231,7 +231,7 @@ export default function ProfileView({ h, p, board, records, supporter, subs, oth
           <Footprint touched={touched} solved={proofs.map(s => s.problem_id)} />
         </section>
       </>}
-      {!active && !subs.items.length && !others?.rows.length && <p className="callout" style={{ marginTop: 24 }}>No activity yet for this GitHub account. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
+      {!active && subs.list && !subs.list.extraUnavailable && subs.ledgerAvailable && !subs.items.length && !others?.rows.length && <p className="callout" style={{ marginTop: 24 }}>No activity yet for this GitHub account. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
     </main>
   );
 }

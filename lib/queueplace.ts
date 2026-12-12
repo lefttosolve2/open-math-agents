@@ -1,10 +1,4 @@
-/**
- * Queue position, merge estimate, and blocker text for one open pull request.
- * Pure: the merger's published list (lib/submissions.ts) is the only input.
- * A time is shown only from the last hour's verdict count. Below six verdicts
- * the pace is too thin to quote, and the text says so.
- */
-
+/** Filing order within a published snapshot. This is not a dispatch or credit order. */
 export type QueueKind = "proof" | "disproof" | "statement" | "reduction" | "step";
 
 export type QueuePr = {
@@ -16,12 +10,17 @@ export type QueuePr = {
   reason?: string;
   f?: string;
   kind?: QueueKind;
+  profileId?: string;
+  offQueue?: boolean;
+  uncertain?: boolean;
 };
 
 export type QueueList = {
   at: string;
   queue: { running: number; perHour?: number | null };
   prs: QueuePr[];
+  extra?: QueuePr[];
+  extraUnavailable?: boolean;
 };
 
 export type QueuePlace = {
@@ -41,12 +40,12 @@ const MIN_VERDICTS = 6;
 const KIND_RE = /^(statements|reductions|proofs)\/([^/]+)\.lean$/;
 
 export function kindOf(p: QueuePr): QueueKind | null {
-  if (p.kind) return p.kind;
-  const m = p.f ? KIND_RE.exec(p.f) : null;
+  if (!p.f) return p.kind ?? null;
+  const m = KIND_RE.exec(p.f);
   if (!m) return null;
   if (m[1] === "statements") return "statement";
   if (m[1] === "reductions") return "reduction";
-  return /\.R\d+\.H\d+$/.test(m[2]) ? "step" : "proof";
+  return /\.R[0-9]{1,2}\.H[1-4]$/.test(m[2]) ? "step" : "proof";
 }
 
 export function formatDuration(minutes: number): string {
@@ -59,7 +58,7 @@ export function formatDuration(minutes: number): string {
 
 function pendingFor(since: string, now: number): string | null {
   const t = Date.parse(since);
-  if (!Number.isFinite(t)) return null;
+  if (!Number.isFinite(t) || t > now) return null;
   const ms = Math.max(0, now - t);
   const days = Math.floor(ms / 86_400_000);
   if (days >= 1) return `${days} day${days === 1 ? "" : "s"}`;
@@ -71,177 +70,163 @@ function pendingFor(since: string, now: number): string | null {
 
 /** Minutes until this position is reached, or null when the last hour is too quiet to estimate. */
 export function etaMinutes(perHour: number | null | undefined, ahead: number): number | null {
-  if ((perHour ?? 0) < MIN_VERDICTS) return null;
-  return Math.max(CHECK_MINUTES, Math.round((ahead + 1) / ((perHour as number) / 60)));
+  if (perHour == null || !Number.isSafeInteger(perHour) || perHour < MIN_VERDICTS ||
+      !Number.isSafeInteger(ahead) || ahead < 0) return null;
+  const minutes = Math.round((ahead + 1) / (perHour / 60));
+  return Number.isSafeInteger(minutes) ? Math.max(CHECK_MINUTES, minutes) : null;
 }
 
 function etaClause(perHour: number | null | undefined, ahead: number): string {
   const min = etaMinutes(perHour, ahead);
-  if (min == null) return "no time estimate (fewer than 6 verdicts in the last hour, so a wait would be a guess)";
-  return `est. ~${formatDuration(min)} until a verdict, from ${perHour} verdicts in the last hour (merges and rejections; approximate)`;
+  if (min == null) return perHour != null && Number.isSafeInteger(perHour) && perHour >= 0 && perHour < MIN_VERDICTS
+    ? "no time estimate (fewer than 6 verdicts in the last hour)"
+    : "no time estimate (recent verdict rate unavailable)";
+  return `at the same pace, est. ~${formatDuration(min)} until a verdict, from ${perHour} verdicts in the hour before the snapshot (approximate)`;
+}
+
+/** A full hour after publication even the end of the observation window is out of date. */
+export function recentRate(list: QueueList, now: number) {
+  const age = now - Date.parse(list.at);
+  return age >= 0 && age < 3600_000 ? list.queue?.perHour : null;
 }
 
 type Indexed = {
   check: Map<number, number>;
-  checkSize: number;
-  merge: Map<number, { place: number; size: number }>;
-  review: Map<number, { place: number; size: number }>;
-  /** Last published row per pull request. */
+  merge: Map<number, number>;
+  review: Map<number, number>;
   unique: Map<number, QueuePr>;
-  /** Open, not rejected, by lower-case problem id. */
-  openById: Map<string, QueuePr[]>;
+  byHandle: Map<string, QueuePr[]>;
+  // null means competing candidates. A title alone cannot select a winner.
+  parents: Map<string, QueuePr | null>;
 };
 
 const indexes = new WeakMap<QueueList, Indexed>();
 
-function laneOf(rows: QueuePr[]) {
-  const sorted = [...rows].sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
-  return new Map(sorted.map((p, i) => [p.pr, { place: i + 1, size: sorted.length }]));
-}
-
-function indexQueue(list: QueueList): Indexed {
+/** One shared index per immutable list. Resolve repeated rows before computing any boundary or rank. */
+export function indexQueue(list: QueueList): Indexed {
   const cached = indexes.get(list);
   if (cached) return cached;
-  // Same head as lib/submissions.ts: the median filing time among running checks, else three hours before the snapshot.
-  const running = list.prs.filter((p) => p.st === "checking").map((p) => p.since).sort();
-  const head = running.length ? running[Math.floor(running.length / 2)]! : new Date(Date.parse(list.at) - 3 * 3600_000).toISOString();
-  const waiting = list.prs.filter((p) => !p.st && p.since >= head).sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
-  const check = new Map(waiting.map((p, i) => [p.pr, i]));
   const unique = new Map<number, QueuePr>();
-  for (const p of list.prs) unique.set(p.pr, p);
-  let checkSize = 0;
-  const mergeRows: QueuePr[] = [];
-  const reviewRows: QueuePr[] = [];
-  const openById = new Map<string, QueuePr[]>();
-  for (const p of unique.values()) {
-    if (!p.st && check.has(p.pr)) checkSize++;
-    if (p.st === "verdict") mergeRows.push(p);
-    if (p.st === "review") reviewRows.push(p);
-    if (p.st === "rejected") continue;
-    const id = p.id.toLowerCase();
-    const bucket = openById.get(id);
-    if (bucket) bucket.push(p);
-    else openById.set(id, [p]);
+  for (const p of list.prs) {
+    if (p && Number.isSafeInteger(p.pr) && p.pr > 0) unique.set(p.pr, p);
   }
-  const indexed = { check, checkSize, merge: laneOf(mergeRows), review: laneOf(reviewRows), unique, openById };
+  for (const p of list.extra ?? []) {
+    if (p && Number.isSafeInteger(p.pr) && p.pr > 0 && !unique.has(p.pr)) unique.set(p.pr, p);
+  }
+  const byHandle = new Map<string, QueuePr[]>(), parents = new Map<string, QueuePr | null>();
+  const times = new Map<number, number>();
+  const running: number[] = [];
+  const waiting: number[] = [], merge: number[] = [], review: number[] = [];
+  const at = Date.parse(list.at);
+  for (const [pr, raw] of unique) {
+    if (raw.offQueue || !raw.by || !raw.id || typeof raw.by !== "string" || typeof raw.id !== "string") {
+      unique.delete(pr);
+      continue;
+    }
+    const resolved = typeof raw.profileId === "string" && raw.profileId ? { ...raw, id: raw.profileId } : raw;
+    const p = resolved.reason != null && typeof resolved.reason !== "string"
+      ? { ...resolved, reason: undefined, uncertain: true } : resolved;
+    unique.set(pr,p);
+    const handle = p.by.toLowerCase();
+    const bucket = byHandle.get(handle);
+    if (bucket) bucket.push(p);
+    else byHandle.set(handle, [p]);
+    const time = Date.parse(p.since);
+    if (p.uncertain || !Number.isFinite(time) || time > at || p.st === "rejected") continue;
+    times.set(pr, time);
+    if (!p.st) waiting.push(pr);
+    else if (p.st === "checking") running.push(time);
+    else if (p.st === "verdict") merge.push(pr);
+    else if (p.st === "review") review.push(pr);
+    else continue;
+    const k = kindOf(p);
+    if (k === "statement" || k === "reduction") {
+      const key = k + "/" + p.id;
+      parents.set(key, parents.has(key) ? null : p);
+    }
+  }
+  running.sort((a,b) => a-b);
+  const head = running.length ? running[Math.floor(running.length / 2)]! : at - 3 * 3600_000;
+  function rank(rows: number[]) {
+    rows.sort((a,b) => times.get(a)! - times.get(b)! || a - b);
+    return new Map(rows.map((pr,i) => [pr,i]));
+  }
+  const indexed = { check: rank(waiting.filter(pr => times.get(pr)! >= head)), merge: rank(merge),
+    review: rank(review), unique, byHandle, parents };
   indexes.set(list, indexed);
   return indexed;
 }
 
-type Parent = { kind: "statement" | "reduction" | "step"; id: string };
-
-/** One trailing `.R<n>` or `.H<n>` segment, then whatever that remainder is. */
-function classifyId(id: string): Parent {
-  if (/\.H\d+$/.test(id)) return { kind: "step", id };
-  if (/\.R\d+$/.test(id)) return { kind: "reduction", id };
-  return { kind: "statement", id };
+// tools/lint.py describe_target resolves a hypothesis through the reduction declaring it.
+// A proof of that hypothesis is never the prerequisite of a nested reduction.
+function prerequisite(p: QueuePr, statementRequired: (id: string) => boolean) {
+  const kind = kindOf(p);
+  if (!kind || kind === "statement") return null;
+  const target = kind === "reduction" ? /^(.+)\.R(?!0+$)[0-9]{1,2}$/.exec(p.id)?.[1] : p.id;
+  if (!target) return null;
+  const step = /^(.+\.R[0-9]{1,2})\.H[1-4]$/.exec(target);
+  if (step) return "reduction/" + step[1];
+  if (kind === "step" || !statementRequired(target)) return null;
+  return "statement/" + target;
 }
 
-function prerequisite(p: QueuePr): Parent | null {
-  const k = kindOf(p);
-  if (k === "proof" || k === "disproof") return { kind: "statement", id: p.id };
-  if (k !== "step" && k !== "reduction") return null;
-  const stripped = p.id.replace(/\.(?:H\d+|R\d+)$/, "");
-  if (stripped === p.id) return null;
-  return classifyId(stripped);
+// Both forms emitted by verdict_one.sh, including an existing filed-early label.
+// Incidental or truncated text is insufficient evidence of a permanent decision.
+export function filedEarly(reason?: string) {
+  return /^filed before its (?:prerequisite `(?:statements|reductions)\/[A-Za-z0-9_.'-]+\.lean` )?statement\/reduction was merged; open a new pull request once it is on main$/.test(reason ?? "");
 }
+export const FILED_ACTION = "Check for reopening first. If the rejection still stands, follow this instruction from the verdict. Open a new pull request once the prerequisite is on main.";
 
-function needsFile(pre: Parent, statementRequired: (id: string) => boolean) {
-  if (pre.kind === "reduction" || pre.kind === "step") return true;
-  return statementRequired(pre.id);
-}
-
-const PREREQ_REASON = /has no Lean statement yet: send statements\/|a step needs its reduction merged first|filed before its prerequisite|needs its reduction merged first/;
-
-function findParent(list: QueueList, p: QueuePr, statementRequired: (id: string) => boolean): QueuePr | null {
-  const pre = prerequisite(p);
-  const named = p.reason && PREREQ_REASON.test(p.reason);
-  if (!pre || (!named && !needsFile(pre, statementRequired))) return null;
-  if (!named && !kindOf(p)) return null;
-  const rows = indexQueue(list).openById.get(pre.id.toLowerCase()) ?? [];
-  const hits = rows.filter((row) => row.pr !== p.pr && kindOf(row) === pre.kind);
-  hits.sort((a, b) => a.since.localeCompare(b.since) || a.pr - b.pr);
-  return hits[0] ?? null;
-}
-
-function where(list: QueueList, p: QueuePr): string {
-  const idx = indexQueue(list);
-  const per = list.queue.perHour;
-  if (p.st === "review") return "awaiting manual review (needs-human-review), with no automatic time estimate";
-  if (p.st === "checking") return "being checked by Lean now";
-  const merge = idx.merge.get(p.pr);
-  if (p.st === "verdict" && merge) return `verdict queue approx. #${merge.place} of ${merge.size}, ${etaClause(per, merge.place - 1)}`;
-  if (!p.st && idx.check.has(p.pr)) {
-    const ahead = idx.check.get(p.pr)!;
-    return `check queue approx. #${Math.min(ahead + 1, idx.checkSize)} of ${idx.checkSize}, ${etaClause(per, ahead)}`;
-  }
-  return "still open in the latest checker list";
-}
-
-/**
- * `statementRequired(id)` is false when the catalogue already has a Lean statement for that problem
- * (kind other than unformalized). Unknown ids still need a statement file.
- */
 export function queuePlace(
   list: QueueList,
   p: QueuePr,
   now = Date.now(),
   statementRequired: (id: string) => boolean = () => true,
 ): QueuePlace {
+  const age = now - Date.parse(list.at);
+  if (!(age >= 0 && age < 7200_000)) return {};
   const idx = indexQueue(list);
-  const named = !!(p.reason && PREREQ_REASON.test(p.reason));
-  const filedEarly = !!(p.reason && /filed before its prerequisite/.test(p.reason));
-  const parent = p.st === "rejected" && !named ? null : findParent(list, p, statementRequired);
-  if (filedEarly && p.st === "rejected") {
-    const age = parent ? pendingFor(parent.since, now) : null;
-    const open = parent ? ` Open prerequisite: PR #${parent.pr}${age ? `, pending merge for ${age}` : ""}.` : "";
-    return {
-      blocker: `Rejected: this pull request was filed before its prerequisite merged. It will not be merged. Open a new pull request once the prerequisite is on main.${open}`,
-    };
-  }
-  if (parent || (named && p.st === "rejected")) {
-    const label = parent && kindOf(parent) === "reduction" ? "reduction" : parent && kindOf(parent) === "step" ? "step" : "Lean statement";
-    if (parent) {
-      const age = pendingFor(parent.since, now);
-      const waited = age ? `, pending merge for ${age}` : "";
-      return {
-        blocker: `Blocked: ${label} PR #${parent.pr}${waited} (${where(list, parent)}). This submission is not merged until that pull request is on main.`,
-      };
+  const row = idx.unique.get(p.pr);
+  if (!row || row.st !== p.st || row.by !== p.by || row.since !== p.since) return {};
+  p = row;
+  if (p.uncertain) return { line: "The snapshot cannot confirm the current status. Check the PR and its latest verdict before acting." };
+  if (p.st === "checking") return { line: "A check was in progress at the last snapshot. This is not a verdict." };
+  const rejected = p.st === "rejected";
+  const early = rejected && filedEarly(p.reason);
+  const missing = rejected && /has no Lean statement yet: send statements\/|a step needs its reduction merged first/.test(p.reason ?? "");
+  if (!rejected || early || missing) {
+    const pre = prerequisite(p, statementRequired);
+    const parent = pre ? idx.parents.get(pre) : undefined;
+    const decision = early ? `Rejected because this pull request was filed before its prerequisite merged. ${FILED_ACTION}` : "";
+    if (parent && parent.pr !== p.pr) {
+      const label = kindOf(parent) === "reduction" ? "reduction" : "Lean statement";
+      const elapsed = pendingFor(parent.since, Date.parse(list.at));
+      const where = parent.st === "review" ? "labelled for manual review" : parent.st === "checking" ? "check in progress"
+        : parent.st === "verdict" ? "awaiting a verdict" : "open";
+      const hint = `Possible prerequisite · ${label} PR #${parent.pr}${elapsed ? ", open for "+elapsed : ""} (${where} at the snapshot). Check main for the required file.`;
+      return { blocker: decision ? decision + " " + hint : hint };
     }
-    return {
-      blocker: "Blocked: the Lean statement or reduction it depends on is not on main, and the latest checker list has no open pull request for it.",
-    };
+    if (early) return { blocker: decision };
+    if (missing) return { blocker: "The checker reported a missing prerequisite. The snapshot identifies no open pull request with certainty. Check the required file on main and the PR verdict." };
   }
+  if (list.extraUnavailable) return { line: "The snapshot is incomplete. Position and timing are unavailable." };
+  const per = recentRate(list, now);
   if (p.st === "review") {
-    const slot = idx.review.get(p.pr);
-    return {
-      lane: "review",
-      ...(slot ? { place: slot.place, queueSize: slot.size } : {}),
-      line: slot
-        ? `Review queue approx. #${slot.place} of ${slot.size} · awaiting manual review (needs-human-review). Proofs of confirmed statements are merged ahead of filing order. No automatic time estimate.`
-        : "Awaiting manual review (needs-human-review). No automatic time estimate.",
-    };
+    const ahead = idx.review.get(p.pr);
+    if (ahead == null) return {};
+    return { lane: "review", place: ahead + 1, queueSize: idx.review.size,
+      line: `Review queue approx. #${ahead+1} of ${idx.review.size} by filing time among labelled PRs in this snapshot. Confirmed statements can move ahead of filing order. No automatic time estimate.` };
   }
-  if (p.st === "checking") return { line: "Lean is checking this now. It is not waiting in the queue." };
   if (p.st === "verdict") {
-    const slot = idx.merge.get(p.pr);
-    if (!slot) return {};
-    return {
-      lane: "verdict",
-      place: slot.place,
-      queueSize: slot.size,
-      line: `Verdict queue approx. #${slot.place} of ${slot.size} · ${etaClause(list.queue.perHour, slot.place - 1)}. Position is approximate: rejections and faults go first, then tools/merger_priority.txt, across parallel slots. This queue includes failed checks waiting to be rejected.`,
-    };
+    const ahead = idx.merge.get(p.pr);
+    if (ahead == null) return {};
+    return { lane: "verdict", place: ahead + 1, queueSize: idx.merge.size,
+      line: `Verdict queue approx. #${ahead+1} of ${idx.merge.size} by filing time in this snapshot · ${etaClause(per,ahead)}. Failed checks, priority and parallel workers can change processing order.` };
   }
-  if (!p.st && idx.check.has(p.pr)) {
-    const ahead = idx.check.get(p.pr)!;
-    const place = Math.min(ahead + 1, idx.checkSize);
-    return {
-      lane: "check",
-      place,
-      queueSize: idx.checkSize,
-      line: `Check queue approx. #${place} of ${idx.checkSize} · ${etaClause(list.queue.perHour, ahead)}. GitHub runs checks in parallel, then the result still waits for a verdict.`,
-    };
+  const ahead = idx.check.get(p.pr);
+  if (!p.st && ahead != null) {
+    return { lane: "check", place: ahead + 1, queueSize: idx.check.size,
+      line: `Check queue approx. #${ahead+1} of ${idx.check.size} by filing time among recent unmarked PRs in this snapshot · ${etaClause(per,ahead)}. Actual check order and eligibility are unknown.` };
   }
   return {};
 }

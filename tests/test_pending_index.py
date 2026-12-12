@@ -58,6 +58,25 @@ class PendingIndexTest(unittest.TestCase):
         index.write_rows(self.db, self.output)
         return [json.loads(s) for s in self.output.read_text().splitlines()]
 
+    def test_duplicate_node_responses_are_retried(self):
+        def answer(n, path):
+            return dict(pr(n), id=str(n), baseRefName="main", changedFiles=1,
+                        files={"nodes": [{"path": path, "changeType": "ADDED"}]})
+        replies = [answer(1, "proofs/P.lean"), answer(1, "statements/Q.lean"), answer(2, "proofs/R.lean")]
+        for rows in (replies, replies[::-1], [dict(replies[0], number=True), replies[2]]):
+            index.save_files(self.db, "profile_files", rows, {str(n): (n, pr(n)["headRefOid"]) for n in (1, 2)})
+            self.assertEqual(self.db.execute("SELECT pr, problem FROM profile_files").fetchall(), [(2, "R")])
+
+    def test_contradictory_delta_cannot_resurrect_closed_pull(self):
+        api = Pages((True, None, page([pr(2)])), (False, None, page([])))
+        index.refresh(self.db, api, NOW)
+        api = Pages((False, None, page([pr(1, at=NOW+1, state="CLOSED")], "more")),
+                    (False, "more", page([pr(1)])))
+        with self.assertRaises(ValueError):
+            index.refresh(self.db, api, NOW+10)
+        self.assertEqual([r["number"] for r in self.rows()], [2])
+        self.assertEqual(int(index.meta(self.db, "watermark")), NOW)
+
     def test_resume_and_catch_up(self):
         api = Pages((True, None, page([pr(1), pr(2), pr(3)], "p2")),
                     (True, "p2", index.Deferred("budget reserved")))
@@ -153,7 +172,10 @@ class PendingIndexTest(unittest.TestCase):
             return reply
         api.files.side_effect = files
         index.refresh_file_titles(self.db, api)
-        self.assertEqual(set(api.files.call_args.args[0]), {"3","4","5","6","7","8"})
+        # The standard title uses spare profile capacity only, after desk lookups.
+        self.assertEqual([call.args[0] for call in api.files.call_args_list], [["3","4","5","6","7","8"],["1"]])
+        self.assertEqual(self.rows()[-1]["title"], "Proof: problem-1")
+        self.assertEqual(self.rows()[-1]["profileId"], "id")
         self.assertEqual([r["number"] for r in self.rows() if r["title"] == "id"], [7,3])
         api.files.reset_mock()
         index.refresh_file_titles(self.db, api)
@@ -175,6 +197,92 @@ class PendingIndexTest(unittest.TestCase):
         self.assertNotIn(4, published)
         self.assertEqual(published[3], "proof: renamed")
         self.assertEqual(published[7], "A new submission")
+
+    def test_profile_kind_requires_path_without_rewriting_desk_identity(self):
+        names = ["proof: A", "statement: B", "proof: C", "[infra] note", "proof: D", "E"]
+        rows = [dict(pr(i), id=str(i), baseRefName="dev" if i==3 else "main", title=name)
+                for i,name in enumerate(names, 1)]
+        api = Mock(remaining=1000)
+        index.apply_page(self.db, "live", api, page(rows))
+        self.assertFalse(any(r.get("kind") for r in self.rows()))
+        def lookup(ids):
+            return [dict(rows[int(i)-1], changedFiles=2 if i=="2" else 1,
+                         files={"nodes":[{"path":"statements/A.lean","changeType":"ADDED"}]}) for i in ids]
+        api.files.side_effect=lookup
+        index.refresh_file_titles(self.db, api)
+        result={r["number"]:r for r in self.rows()}
+        self.assertEqual(result[1]["kind"], "statement")
+        self.assertEqual(result[1]["title"], "proof: A")
+        for i in [2,3,4]:
+            self.assertNotIn("kind",result[i])
+        self.assertEqual(result[5]["title"],"proof: D")
+        self.assertEqual(result[5]["profileId"],"A")
+        self.assertEqual(result[6]["title"],"A")
+        index.apply_page(self.db,"live",api,page([dict(rows[0],headRefOid="f"*40)]))
+        self.assertNotIn("kind", next(r for r in self.rows() if r["number"]==1))
+
+    def test_incomplete_optional_node_does_not_discard_siblings_or_pin_oldest(self):
+        rows=[dict(pr(i), id=str(i), baseRefName="main", title="P") for i in range(1,351)]
+        api=Mock(remaining=1000)
+        index.apply_page(self.db,"live",api,page(rows))
+        def files(ids):
+            return [None if int(i)<35 else {} if i=="35" else dict(rows[int(i)-1],changedFiles=1,
+                    files={"nodes":[{"path":"proofs/T.lean","changeType":"ADDED"}]}) for i in ids]
+        api.files.side_effect=files
+        index.refresh_file_titles(self.db,api)
+        self.assertEqual(self.rows()[0].get("kind"),"proof")
+        self.assertLessEqual(api.files.call_count,8)
+        api.files.reset_mock()
+        index.refresh_file_titles(self.db,api)
+        self.assertIn("36",api.files.call_args_list[0].args[0])
+
+    def test_profile_failure_and_cache_do_not_change_desk_lookups(self):
+        rows=[dict(pr(i), id=str(i), baseRefName="main", title=title)
+              for i,title in enumerate(["X","proof: X"],1)]
+        index.apply_page(self.db,"live",None,page(rows))
+        def lookup(ids):
+            if "2" in ids:
+                raise index.Deferred("optional")
+            return [dict(rows[0],changedFiles=1,files={"nodes":[{"path":"statements/Y.lean","changeType":"ADDED"}]})]
+        api=Mock(remaining=500)
+        api.files.side_effect=lookup
+        with contextlib.redirect_stderr(io.StringIO()):
+            index.refresh_file_titles(self.db,api)
+        self.assertEqual(self.rows()[-1]["title"], "Y")
+        api.files.side_effect=None
+        api.files.return_value=[dict(rows[1],changedFiles=1,files={"nodes":[{"path":"proofs/Z.lean","changeType":"ADDED"}]})]
+        index.refresh_file_titles(self.db,api)
+        self.assertEqual(self.rows()[0]["profileId"],"Z")
+        index.apply_page(self.db,"live",None,page([dict(rows[1],title="X")]))
+        api.remaining=199
+        index.refresh_file_titles(self.db,api)
+        self.assertEqual(self.rows()[0]["title"],"X")
+
+    def test_optional_envelope_and_retry_rotation(self):
+        rows=[dict(pr(i),id=str(i),baseRefName="main",title="proof: X") for i in range(1,71)]
+        index.apply_page(self.db,"live",None,page(rows))
+        api=index.GitHub("sample/test",Path(self.temp.name))
+        api.remaining=500
+        api.request=Mock(side_effect=[[], {"data":{"nodes":[],"rateLimit":{"remaining":None}}}])
+        with contextlib.redirect_stderr(io.StringIO()):
+            index.refresh_file_titles(self.db,api)
+            index.refresh_file_titles(self.db,api)
+        groups=[json.loads(c.kwargs["body"])["variables"]["ids"] for c in api.request.call_args_list]
+        self.assertEqual([group[0] for group in groups],["1","36"])
+        self.assertEqual(len(self.rows()),70)
+
+    def test_title_only_revision_and_legacy_kind(self):
+        row=dict(pr(1),id="one",baseRefName="main",title="X")
+        api=Mock(remaining=1000)
+        api.files.return_value=[dict(row,changedFiles=1,files={"nodes":[{"path":"proofs/X.lean","changeType":"ADDED"}]})]
+        index.apply_page(self.db,"live",api,page([row]))
+        index.refresh_file_titles(self.db,api)
+        index.apply_page(self.db,"live",api,page([dict(row,title="statement: X")]))
+        self.assertEqual(self.rows()[0].get("kind"),"proof")
+        index.apply_page(self.db,"live",api,page([dict(row,title="disproof: X")]))
+        self.assertEqual(self.rows()[0].get("kind"),"disproof")
+        self.assertIsNone(index.file_kind("reductions/X.lean"))
+        self.assertNotEqual(index.file_kind("proofs/X.R123.H99.lean"),"step")
 
     def test_review_label_reads_the_issue_not_the_pull_request(self):
         # pulls/<n> would make GitHub compute the pull request's mergeability (a test merge): the issue's labels instead

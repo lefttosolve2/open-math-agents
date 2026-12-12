@@ -745,7 +745,7 @@ list_pending_pulls() {
   query='query($owner:String!, $repo:String!, $after:String) {
     repository(owner:$owner,name:$repo) {
       pullRequests(first:100,states:OPEN,orderBy:{field:CREATED_AT,direction:DESC},after:$after) {
-        nodes {number title headRefOid createdAt author{login __typename} labels(first:100){nodes{name} pageInfo{hasNextPage}}}
+        nodes {number title baseRefName headRefOid createdAt author{login __typename} labels(first:100){nodes{name} pageInfo{hasNextPage}}}
         pageInfo {hasNextPage endCursor}
       }
     }
@@ -766,8 +766,10 @@ list_pending_pulls() {
       (.data.repository.pullRequests | (.nodes | type) == "array" and
        (.pageInfo.hasNextPage | type) == "boolean")' open_page.json >/dev/null || return 1
     jq -c '.data.repository.pullRequests.nodes[] |
-      {number, title, head: .headRefOid, created_at: .createdAt, by: (if .author.__typename == "Bot" and
+      {number, title, offQueue: (.baseRefName != "main" or (.title | test("^[\\s\\p{Cc}]*\\[(infra|batch|site)\\]"; "i"))), head: .headRefOid, created_at: .createdAt, by: (if .author.__typename == "Bot" and
        (.author.login | endswith("[bot]") | not) then (.author.login + "[bot]") else .author.login end),
+       filedEarly: any(.labels.nodes[]; .name == "filed-early"),
+       reopened: any(.labels.nodes[]; .name == "filed-early-reopened"),
        review: any(.labels.nodes[]; .name == "needs-human-review"),
        moreLabels: .labels.pageInfo.hasNextPage}' open_page.json > open_page.jsonl || return 1
     # A heavily labelled PR is rare. Resolve its complete label list via REST: the issue's labels, never pulls/<n>,
@@ -836,32 +838,44 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   fi
   python3 -I "$ROOT/base/tools/pending_items.py" open_all.jsonl "$CUT" open_batches > open_prs.json || return 1
   local QUEUED RUNNING PERHOUR
-  jq -c --slurpfile rej st_rejected.json --slurpfile chk st_checking.json --slurpfile ver st_verdict.json --slurpfile why st_reasons.json "$PID"'
-    def kind:
-      if (.kind | type) == "string" and ((.kind == "proof") or (.kind == "disproof") or (.kind == "statement") or (.kind == "reduction") or (.kind == "step")) then .kind
-      else
-        (.title | ascii_downcase) as $t
-        | if ($t | test("^(statement|formalize)[[:space:]]*:")) then "statement"
-          elif ($t | test("^(reduction|reduce)[[:space:]]*:")) then "reduction"
-          elif ($t | test("^step[[:space:]]*:")) then "step"
-          elif ($t | test("^disproof[[:space:]]*:")) then "disproof"
-          elif ($t | test("^proof[[:space:]]*:")) then "proof"
-          else null end
-      end;
+  # Read the same explicit holds as verdict(), without disclosing their reason.
+  echo '{}' > st_held.json
+  if [[ -s "$ROOT/base/tools/merger_hold.txt" ]]; then
+    sed 's/#.*//; s/[^0-9]//g; /^$/d' "$ROOT/base/tools/merger_hold.txt" |
+      jq -Rn 'reduce inputs as $n ({}; .[$n] = true)' > st_held.json || return 1
+  fi
+  jq -c --slurpfile held st_held.json --slurpfile rej st_rejected.json --slurpfile chk st_checking.json --slurpfile ver st_verdict.json --slurpfile why st_reasons.json "$PID"'
+    # Do not infer a kind from a title when the file lookup is unavailable.
     (.number|tostring) as $key | {pr: .number, id: pid, by: .by, since: .created_at} +
-    (if kind == null then {} else {kind: kind} end) +
+    (if .offQueue then {offQueue:true} else {} end) +
+    (if .profileId then {profileId} else {} end) +
+    # Keep the operational status and open-number contract. A prior refusal
+    # can survive reopening on the same head or overlap an old queue file.
+    # Older SQLite records lack base and reopening evidence until refreshed.
+    (if (.offQueue == null or .head == null or .moreLabels or $held[0][$key] or
+          ($chk[0][$key] and $ver[0][$key]) or (.filedEarly and (.reopened | not) and ($rej[0][$key] | not)) or
+          ($rej[0][$key] and (.reopened or $chk[0][$key] or $ver[0][$key] or
+          ($why[0][$key].reasonHead | not)))) then {uncertain:true} else {} end) +
+    (if .kind then {kind} else {} end) +
     (if $chk[0][$key] then {st: "checking"} elif $ver[0][$key] then {st: "verdict"}
      elif $rej[0][$key] then {st: "rejected"} + ($why[0][$key] // {})
      elif .review then {st: "review"} else {} end)' open_all.jsonl | jq -s '.' > open_states.json || return 1
   QUEUED=$(gh api "repos/$REPO/actions/workflows/check-proof.yml/runs?status=queued&per_page=1" --jq '.total_count' 2>/dev/null)
   [[ "$QUEUED" =~ ^[0-9]+$ ]] || QUEUED=null
   RUNNING=$(awk 'END { print NR }' "$ROOT/prev_inprog.tsv" 2>/dev/null); [[ "$RUNNING" =~ ^[0-9]+$ ]] || RUNNING=0
-  # verdicts given in the last hour (one done/pr.<n>.<head> per verdict): the pace that the site's wait estimates use
-  PERHOUR=$(awk -v t=$(( $(date -u +%s) - 3600 )) '$1 >= t' "$ROOT/verdicts.log" 2>/dev/null | wc -l); [[ "$PERHOUR" =~ ^[0-9]+$ ]] || PERHOUR=0
+  # Operational completions include skips and restored work. Count only
+  # recorded decisions, once per revision. No journal means unknown pace.
+  PERHOUR=null
+  local sampled; sampled=$(date -u +%s)
+  if [[ ${PROFILE_SINCE:-} =~ ^[0-9]+$ ]] && (( sampled - PROFILE_SINCE >= 3600 )); then
+    PERHOUR=$(awk -v now="$sampled" '
+    NF == 2 && $1 ~ /^[0-9]+$/ && $1 > now-3600 && $1 <= now && $2 ~ /^[1-9][0-9]*[.][0-9a-f]+$/ && length($2)-index($2,".") == 40 && !seen[$2]++ { n++ }
+    END { print n+0 }' "$ROOT/profile-verdicts.log" 2>/dev/null) || PERHOUR=null
+  fi
   [[ $BATCHES_AT =~ ^[1-9][0-9]{8,10}$ ]] || BATCHES_AT=""
   jq -n --slurpfile items open_prs.json --slurpfile prs open_states.json --arg oidc "$OIDC" --argjson running "$RUNNING" --argjson queued "$QUEUED" --argjson perhour "$PERHOUR" \
     --arg bat "$BATCHES_AT" \
-    '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), queue: {running: $running, queued: $queued, perHour: $perhour}} +
+    '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), queue: {running: $running, queued: $queued, perHour: $perhour, verdictsOnly: true}} +
      (if $bat == "" then {} else {batchesAt: ($bat | tonumber | todate)} end)' > pending_post.json || return 1
   reply=$(curl -fsS -m 60 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
     -H 'Content-Type: application/json' --data-binary @pending_post.json) || return 1
@@ -1086,7 +1100,12 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
     echo "$(date -u +%H:%M:%S) #$PR run $ID.$ATT: worker failed before a decision, retained for retry" >> "$ROOT/vlog.txt"
   elif [[ ! -e "$W/remerge.flag" && ! -e "$W/rerun.flag" ]]; then
     touch "$ROOT/done/pr.$PR.$SHA" || { ORDER_RETRY=1; return 1; }
-    echo "$(date -u +%s) $PR" >> "$ROOT/verdicts.log"
+    local finished
+    finished=$(date -u +%s)
+    echo "$finished $PR" >> "$ROOT/verdicts.log"
+    if [[ -s "$W/reason.txt" || -e "$W/profile-merged.flag" ]]; then
+      echo "$finished $PR.$SHA" >> "$ROOT/profile-verdicts.log" || true
+    fi
   fi
   git -C "$B" clean -fdq -- proofs reductions statements 2>/dev/null || true
 }
@@ -1429,6 +1448,8 @@ pending_poll() {
     if publish_pending; then sleep 900; else sleep 180; fi
   done
 }
+# A cold or restored poller has no complete rate window yet.
+PROFILE_SINCE=$(date -u +%s)
 pending_poll & PNPID=$!
 fast_poll & FPID=$!
 slow_poll & SPPID=$!

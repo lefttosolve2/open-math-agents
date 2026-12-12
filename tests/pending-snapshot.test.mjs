@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readSnapshot, snapshotPages, writeSnapshot } from "../lib/pending-snapshot.ts";
+import { validPendingPacket, readSnapshot, snapshotPages, writeSnapshot } from "../lib/pending-snapshot.ts";
+import { takenRows } from "../lib/taken-core.ts";
 
 function memoryKv() {
   const values = new Map();
@@ -18,6 +19,40 @@ function memoryKv() {
 }
 
 const at = new Date().toISOString();
+
+test("one batch status can back several desk files alongside passed and older single rows", async () => {
+  const states = new Set(["checking", "rejected"]);
+  const batch = { pr: 200, id: "[batch] 2 files", by: "author", since: at };
+  const a = { ...batch, id: "x", f: "proofs/x.lean" };
+  const b = { ...a, f: "statements/x.lean" };
+  const single = { pr: 201, id: "Physics result : flow", since: at, by: "other" };
+  const items = [a, b, { ...single, id: "flow", ok: true }];
+  assert.ok(validPendingPacket(items, [batch, single], states));
+  assert.ok(validPendingPacket([batch], [batch], states));
+  assert.ok(validPendingPacket([a, b], undefined, states));
+  const kv = memoryKv();
+  await writeSnapshot(kv, "desk", "items", { at, batchesAt: at }, takenRows(items));
+  const desk = await kv.get("desk");
+  assert.equal(desk.batchesAt, at);
+  assert.deepEqual(desk.items.map(r => [r.src, r.by, r.f, r.ok]), [
+    ["batch", "author", a.f, undefined], ["batch", "author", b.f, undefined],
+    ["pr", "other", undefined, true],
+  ]);
+});
+
+test("a second desk file needs its own path and a matching open batch", () => {
+  const batch = { pr: 200, id: "[batch] 2 files", since: at };
+  const a = { ...batch, id: "x", f: "proofs/x.lean" };
+  const single = { ...batch, id: "x" };
+  const states = new Set(["checking", "rejected"]);
+  for (const [items, rows] of [
+    [[a, a], [batch]], [[a, batch], [batch]], [[batch, a], [batch]], [[a], [batch, batch]],
+    [[a], []], [[a], [single]], [[a], [{ ...batch, st: "rejected" }]],
+    [[a], [{ ...batch, since: "2001-01-01" }]], [[{ ...a, id: "y" }], [batch]],
+    [[single], [{ ...single, id: "z" }]], [[single, single], [single]],
+    [[single], [{ ...single, st: "unknown" }]], [[single], null],
+  ]) assert.equal(validPendingPacket(items, rows, states), false, JSON.stringify([items, rows]));
+});
 
 test("existing snapshots retain their original JSON and can be read directly", async () => {
   const kv = memoryKv();
@@ -114,4 +149,35 @@ test("a cold publisher reads immutable pages and can detect incomplete recovery"
   await assert.rejects(async () => {
     for await (const page of snapshotPages(kv, "status", "prs")) assert.ok(page.length);
   }, /Missing pending page/);
+});
+
+test("profile supplements share one root for display and recovery but never join filing order", async () => {
+  const kv = memoryKv();
+  const extra = Array.from({length: 4001}, (_,i) => ({pr:i+2}));
+  const main = [{pr:1}];
+  await writeSnapshot(kv, "feed", "prs", {at,extra}, main);
+  const list = await readSnapshot(kv, "feed", "prs");
+  assert.deepEqual(list.prs, main);
+  assert.deepEqual(list.extra, extra);
+  async function recover() {
+    const rows = [];
+    for await (const page of snapshotPages(kv,"feed","prs")) rows.push(...page);
+    return rows;
+  }
+  assert.deepEqual(await recover(), [...main,...extra]);
+  kv.values.delete("feed:"+list.extraOverflow.generation+":0");
+  const damaged = await readSnapshot(kv, "feed", "prs");
+  assert.deepEqual(damaged.prs, main);
+  assert.ok(damaged.extraUnavailable && !damaged.extra);
+  await assert.rejects(recover(), /Missing pending page/);
+  const put = kv.put;
+  kv.put = (k,...args) => {
+    if (k !== "feed") throw Error("supplement unavailable");
+    return put(k,...args);
+  };
+  await writeSnapshot(kv, "feed", "prs", {at,extra}, [{pr:5010}]);
+  const degraded = await readSnapshot(kv,"feed","prs");
+  assert.deepEqual(degraded.prs,[{pr:5010}]);
+  assert.ok(degraded.extraUnavailable && !degraded.extra);
+  await assert.rejects(recover(), /Missing profile supplement/);
 });

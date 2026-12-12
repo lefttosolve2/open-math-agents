@@ -1,4 +1,4 @@
-import { snapshotPages, writeSnapshot, type PendingKv } from "@/lib/pending-snapshot";
+import { validPendingPacket, snapshotPages, writeSnapshot, type PendingKv } from "@/lib/pending-snapshot";
 import { verifyWorkflowToken } from "@/lib/ghoidc";
 import { json } from "@/lib/desk";
 import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
@@ -58,7 +58,7 @@ function recoveredReasons(kv: PendingKv): Response {
  * Only a request proved by the workflow's GitHub OIDC token is accepted.
  */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; others?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown }; listedFrom?: unknown; batchesAt?: unknown } | null;
+  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; others?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown; verdictsOnly?: unknown }; listedFrom?: unknown; batchesAt?: unknown } | null;
   if (!b || typeof b.oidc !== "string" || (b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
   if (!(await verifyWorkflowToken(b.oidc))) return json({ error: "unauthorized" }, 401);
   const kv = pendingKv();
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     // Never infer a reason's revision from an older snapshot that only recorded the PR number.
     return recoveredReasons(kv);
   }
-  if (!Array.isArray(b.items)) return json({ error: "bad_request" }, 400);
+  if (!Array.isArray(b.items) || !validPendingPacket(b.items, b.prs, STATES)) return json({ error: "bad_request" }, 400);
   // by, f, ok (tools/pending_items.py, 12 Dec): the author, the file of a "[batch]" row, and "its check passed"; an older
   // merger sends none of them, and the rows are read as before
   const items = takenRows(b.items);
@@ -82,9 +82,9 @@ export async function POST(req: Request) {
   let prs = 0;
   let listed = new Set<number>();
   if (Array.isArray(b.prs)) {
-    const list: PublishedPr[] = b.prs
-      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown; kind?: unknown })
-      .filter((x) => Number.isInteger(x.pr) && typeof x.id === "string" && ID_RE.test(x.id) && typeof x.by === "string" && HANDLE_RE.test(x.by.replace(/\[bot\]$/, "")))
+    const rows: PublishedPr[] = b.prs
+      .map((x) => x as { pr?: unknown; id?: unknown; by?: unknown; since?: unknown; st?: unknown; reason?: unknown; reasonHead?: unknown; f?: unknown; kind?: unknown; profileId?: unknown; offQueue?: unknown; uncertain?: unknown })
+      .filter((x) => Number.isInteger(x.pr) && typeof x.id === "string" && (ID_RE.test(x.id) || (typeof x.profileId === "string" && ID_RE.test(x.profileId))) && typeof x.by === "string" && HANDLE_RE.test(x.by.replace(/\[bot\]$/, "")))
       .map((x) => ({
         pr: x.pr as number, id: x.id as string, by: x.by as string, since: typeof x.since === "string" ? x.since.slice(0, 25) : "",
         ...(typeof x.st === "string" && STATES.has(x.st) ? { st: x.st } : {}),
@@ -93,19 +93,33 @@ export async function POST(req: Request) {
         ...(typeof x.reason === "string" && x.reason ? { reason: x.reason.replace(/\s+/g, " ").slice(0, 300) } : {}),
         // the submitted file, when the merger sends it: view=earliest matches by it instead of the title
         ...(typeof x.f === "string" && SUBMISSION_PATH_RE.test(x.f) ? { f: x.f } : {}),
+        ...(x.uncertain === true ? { uncertain: true } : {}),
+        ...(x.offQueue === true ? { offQueue: true } : {}),
+        ...(typeof x.profileId === "string" && ID_RE.test(x.profileId) ? { profileId: x.profileId } : {}),
         ...(typeof x.kind === "string" && KINDS.has(x.kind) ? { kind: x.kind as "proof" | "disproof" | "statement" | "reduction" | "step" } : {}),
       }));
-    const n = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : null);
-    const queue = { running: n(b.queue?.running) ?? 0, queued: n(b.queue?.queued), perHour: n(b.queue?.perHour) };
+    // A verified path can identify a PR even when its original title
+    // fails the desk's ID grammar. Keep it outside the shared prs array
+    // (also read by older clients), paged under the same root.
+    // Remaining non-ID titles stay in the existing "others" feed.
+    const list = rows.filter(p => ID_RE.test(p.id));
+    const extra = rows.filter(p => !ID_RE.test(p.id) && !p.offQueue)
+      .map(p => ({ ...p, id: p.profileId! }));
+    const n = (v: unknown) => (Number.isSafeInteger(v) && (v as number) >= 0 ? (v as number) : null);
+    const queue = { running: n(b.queue?.running) ?? 0, queued: n(b.queue?.queued), perHour: b.queue?.verdictsOnly === true ? n(b.queue?.perHour) : null, verdictsOnly: b.queue?.verdictsOnly === true };
     // when the merger's listing began, if it says (filing order: every pull request opened before then is listed)
     const listedFrom = typeof b.listedFrom === "string" && !Number.isNaN(Date.parse(b.listedFrom)) && Date.parse(b.listedFrom) <= Date.parse(at)
       ? new Date(b.listedFrom).toISOString() : undefined;
     // open: every open pull request's number, before the problem-id filter above ([batch] titles fail it), less the
     // rejected ones (as view=earliest): the queue's filing-order hold (app/api/queue/route.ts)
     const open = openPrNumbers(b.prs);
-    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, open, ...(listedFrom ? { listedFrom } : {}) }, list);
+    // Deleted authors have no handle to display. Retain the affected target
+    // names so that a filing-order query cannot silently skip their PR.
+    const unattributed = (b.prs as PublishedPr[]).filter(p => p.st !== "rejected" && ID_RE.test(p.id) &&
+      (typeof p.by !== "string" || !HANDLE_RE.test(p.by.replace(/\[bot\]$/, "")))).map(p => p.id.toLowerCase());
+    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, open, ...(unattributed.length ? { unattributed } : {}), ...(extra.length ? { extra } : {}), ...(listedFrom ? { listedFrom } : {}) }, list);
     prs = list.length;
-    listed = new Set(list.map((p) => p.pr));
+    listed = new Set([...list, ...extra].filter(p => !p.offQueue).map(p => p.pr));
   }
   // Display only, after the lists above: a failure here never fails the post (the merger would retry it all).
   let others: number | null | undefined;
@@ -144,9 +158,13 @@ export async function GET(req: Request) {
       const id = x.slice(x.indexOf("/") + 1, -5).toLowerCase();
       byId.set(id, [...(byId.get(id) ?? []), x]);
     }
+    if (list.unattributed?.some(id => byId.has(id))) return json({ error: "submission_list_unavailable" }, 503);
     const earliest: Record<string, { pr: number; by: string; since: string }> = {};
     for (const p of list.prs) {
-      if (p.st === "rejected" || (p.by ?? "").toLowerCase() === by) continue;
+      // A damaged record could be the prior filer. Do not silently skip it.
+      if (!p || typeof p.by !== "string" || !Number.isSafeInteger(p.pr) || p.pr < 1 || typeof p.id !== "string")
+        return json({ error: "submission_list_unavailable" }, 503);
+      if (p.st === "rejected" || p.by.toLowerCase() === by) continue;
       const hits = typeof p.f === "string" ? (byPath.has(p.f) ? [p.f] : []) : (byId.get(String(p.id).toLowerCase()) ?? []);
       for (const x of hits) {
         const e = earliest[x];
@@ -166,20 +184,23 @@ export async function GET(req: Request) {
     }
     const list = await getPrList();
     if (!list) return json({ error: "submission_list_unavailable" }, 503);
-    const { total, items, nextBefore } = openRejections(list, handle, cursor === null ? Infinity : Number(cursor));
+    if (list.extraUnavailable) return json({ error: "submission_list_unavailable" }, 503);
+    const page = await openRejections(list, handle, cursor === null ? Infinity : Number(cursor));
+    if (!page) return json({ error: "merge_ledger_unavailable" }, 503);
+    const { total, items, nextBefore } = page;
     const next = nextBefore === null ? null : `${openRejectionsUrl}&before=${nextBefore}`;
     return NextResponse.json({
       handle, asOf: list.at, total, next,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),
     }, { headers: { "Cache-Control": "public, s-maxage=60", "Access-Control-Allow-Origin": "*" } });
   }
-  const { list, items, now } = await submissionsOf(handle, await getProfile(handle));
+  const { list, items, now, ledgerAvailable } = await submissionsOf(handle, await getProfile(handle));
   return NextResponse.json(
     {
       handle,
-      asOf: list?.at ?? null,
+      asOf: list?.at ?? null, ledgerAvailable, partial: !list || !ledgerAvailable || !!list.extraUnavailable,
       openRejections: openRejectionsUrl,
-      queue: list ? { ...list.queue, note: "Checks start roughly in the order the pull requests were opened. expectedMinutes is an estimate from the last hour's verdicts, and null when that hour had fewer than 6 (too few to quote)." } : null,
+      queue: list ? { ...list.queue, note: "Places rank listed PRs by filing time within each snapshot group. Check membership is inferred. sentNow counts the published list before personal merge corrections. Dispatch and credit can differ. expectedMinutes extrapolates observed merger decisions at a constant pace and is null when the rate is unavailable, old or below six." } : null,
       sentNow: now ? { waitingBefore: now.waiting, expectedMinutes: now.minutes } : null,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),
     },
