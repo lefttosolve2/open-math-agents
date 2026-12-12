@@ -1,49 +1,147 @@
 import OMAStatements.S_mo_292826
-import Mathlib
-open OMA.S_mo_292826 Filter Topology
-namespace Counter
-noncomputable section
-private def a (p : P) := p.2 * Real.sin p.1 - p.2^2/2 * Real.cos p.1
-private def t (p : P) := p.2 * Real.cos p.1 + p.2^2/2 * Real.sin p.1
-private def s (p : P) := Real.cos p.1 + p.2 * Real.sin p.1
-private def r (p : P) := Real.sin p.1 - p.2 * Real.cos p.1
-private def F (p : P) : V := ![a p, t p + p.1*a p, -p.1^2/2, p.1]
-private def U : Set P := {p | s p ≠ 0}
-private lemma op : IsOpen U := isOpen_ne.preimage (f := s) (by unfold s; fun_prop)
-private lemma xx (p : P) : fx F p = ![t p,p.1*t p,-p.1,1] := by
-  ext i; fin_cases i <;> simp (disch := fun_prop) [fx,X,F,a,t,deriv_fun_add,deriv_fun_sub,deriv_fun_mul,deriv_fun_pow] <;> ring
-private lemma yy (p : P) : fy F p = ![r p,s p+p.1*r p,0,0] := by
-  ext i; fin_cases i <;> simp (disch := fun_prop) [fy,Y,F,a,t,r,s,deriv_fun_add,deriv_fun_sub,deriv_fun_mul,deriv_fun_pow] <;> ring_nf <;> simp
-private lemma mm : m F = s := by
-  funext p; simp [m,xx,yy,pair]
-private lemma hh (p : P) (hp : p ∈ U) : H F p = ![1,p.1,0,0] := by
-  have hn : s p ≠ 0 := hp
-  unfold s at hn
-  have hn' : Real.sin p.1 * p.2 + Real.cos p.1 ≠ 0 := by simpa [add_comm,mul_comm] using hn
+
+namespace OMA.Mo292826Example
+
+open OMA.S_mo_292826
+open Filter
+open scoped Topology
+
+noncomputable def f (p : P) : V :=
+  ![Real.exp p.1 * p.2 - Real.exp (-p.1) * (p.2 ^ 2 * (1 / 2)),
+    p.1 * (Real.exp p.1 * p.2 - Real.exp (-p.1) * (p.2 ^ 2 * (1 / 2))) -
+      (Real.exp p.1 * p.2 + Real.exp (-p.1) * (p.2 ^ 2 * (1 / 2))),
+    p.1 ^ 2 * (1 / 2), -p.1]
+
+noncomputable def s (p : P) : ℝ :=
+  Real.exp p.1 * p.2 + Real.exp (-p.1) * (p.2 ^ 2 * (1 / 2))
+
+noncomputable def g (p : P) : ℝ := Real.exp p.1 + Real.exp (-p.1) * p.2
+
+noncomputable def b (p : P) : ℝ := Real.exp p.1 - Real.exp (-p.1) * p.2
+
+@[local simp] private theorem exp_neg_deriv (x : ℝ) :
+    deriv (fun t : ℝ => Real.exp (-t)) x = -Real.exp (-x) := by
+  convert ((hasDerivAt_id x).neg.exp).deriv using 1 <;> simp
+
+@[local simp] private theorem dAdd {a b : ℝ → ℝ} {x : ℝ}
+    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
+    deriv (fun t => a t + b t) x = deriv a x + deriv b x :=
+  deriv_add ha hb
+
+@[local simp] private theorem dSub {a b : ℝ → ℝ} {x : ℝ}
+    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
+    deriv (fun t => a t - b t) x = deriv a x - deriv b x :=
+  deriv_sub ha hb
+
+@[local simp] private theorem dMul {a b : ℝ → ℝ} {x : ℝ}
+    (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) :
+    deriv (fun t => a t * b t) x = deriv a x * b x + a x * deriv b x :=
+  deriv_mul ha hb
+
+@[local simp] private theorem dPow {a : ℝ → ℝ} {x : ℝ}
+    (ha : DifferentiableAt ℝ a x) (n : ℕ) :
+    deriv (fun t => a t ^ n) x = (n : ℝ) * a x ^ (n - 1) * deriv a x :=
+  deriv_pow ha n
+
+@[local simp] private theorem dExp (x : ℝ) :
+    deriv Real.exp x = Real.exp x := congrFun Real.deriv_exp x
+
+@[local simp] private theorem dNeg (x : ℝ) :
+    deriv (fun t : ℝ => -t) x = -1 := deriv_neg'' x
+
+@[local simp] private theorem dId (x : ℝ) :
+    deriv (fun t : ℝ => t) x = 1 := deriv_id x
+
+theorem f_smooth : ContDiff ℝ ⊤ f := by
+  apply contDiff_pi.mpr
+  intro i
+  fin_cases i <;> simp [f] <;> fun_prop
+
+theorem fx_eq (p : P) : fx f p = ![s p, p.1 * s p, p.1, -1] := by
   ext i
-  change X (fun q => fy F q i) p / m F p = _
-  simp only [yy,mm]; fin_cases i <;> simp (disch := fun_prop) [X,r,s,deriv_fun_add,deriv_fun_sub,deriv_fun_mul,hn] <;> ring_nf <;> field_simp [hn',hn] <;> ring
-private lemma harm (p : P) (hp : p ∈ U) (i : Fin 4) : X (Y (fun q => H F q i)) p = 0 := by
-  have hy (q : P) (hq : q ∈ U) : Y (fun z => H F z i) q = 0 := by
-    have he : (fun y : ℝ => H F (q.1,y) i) =ᶠ[nhds q.2] (fun _ => (![1,q.1,0,0] : V) i) := by
-      have hc : Continuous (fun y : ℝ => (q.1,y)) := by fun_prop
-      filter_upwards [hc.continuousAt.preimage_mem_nhds (op.mem_nhds hq)] with y hy using congrFun (hh (q.1,y) hy) i
-    exact he.deriv_eq.trans (deriv_const ..)
-  have he : (fun x : ℝ => Y (fun q => H F q i) (x,p.2)) =ᶠ[nhds p.1] (fun _ => 0) := by
-    have hc : Continuous (fun x : ℝ => (x,p.2)) := by fun_prop
-    filter_upwards [hc.continuousAt.preimage_mem_nhds (op.mem_nhds hp)] with x hx using hy (x,p.2) hx
-  exact he.deriv_eq.trans (deriv_const ..)
-end
-end Counter
-open Counter
+  fin_cases i <;> simp [fx, X, f, s] <;> (try simp (disch := fun_prop); try ring_nf)
+  field_simp
+
+theorem fy_eq (p : P) : fy f p = ![b p, p.1 * b p - g p, 0, 0] := by
+  ext i
+  fin_cases i <;> simp [fy, Y, f, b, g] <;> (try simp (disch := fun_prop); try ring_nf)
+
+theorem m_eq : m f = g := by
+  funext p
+  simp [m, fx_eq, fy_eq, pair]
+
+theorem X_fy (p : P) (i : Fin 4) :
+    X (fun q => fy f q i) p = (![g p, p.1 * g p, 0, 0] : V) i := by
+  fin_cases i <;> simp [fy_eq, X, b, g] <;> (try simp (disch := fun_prop); try ring_nf)
+
+def u : Set P := {p | 0 < p.2}
+
+theorem g_pos {p : P} (hp : p ∈ u) : 0 < g p := by
+  change 0 < p.2 at hp
+  exact add_pos (Real.exp_pos _) (mul_pos (Real.exp_pos _) hp)
+
+theorem H_eq {p : P} (hp : p ∈ u) : H f p = ![1, p.1, 0, 0] := by
+  have hn := (g_pos hp).ne'
+  ext i
+  change X (fun q => fy f q i) p / m f p = _
+  rw [X_fy, m_eq]
+  fin_cases i <;> simp [hn]
+
+theorem H_y {p : P} (hp : p ∈ u) (i : Fin 4) :
+    Y (fun q => H f q i) p = 0 := by
+  unfold Y
+  have he : (fun y : ℝ => H f (p.1, y) i) =ᶠ[nhds p.2]
+      (fun _ : ℝ => (![1, p.1, 0, 0] : V) i) := by
+    filter_upwards [Ioi_mem_nhds (show 0 < p.2 from hp)] with y hy
+    rw [H_eq (show (p.1, y) ∈ u from hy)]
+  rw [he.deriv_eq]
+  simp
+
+theorem biharmonic (p : P) (hp : p ∈ u) (i : Fin 4) :
+    X (Y (fun q => H f q i)) p = 0 := by
+  unfold X
+  have he : (fun x : ℝ => Y (fun q => H f q i) (x, p.2)) = (fun _ : ℝ => 0) :=
+    funext fun x => H_y (show (x, p.2) ∈ u from hp) i
+  rw [he]
+  simp
+
+theorem Y_g : Y g = fun p => Real.exp (-p.1) := by
+  funext p
+  unfold Y g
+  (try simp (disch := fun_prop); try ring_nf)
+
+theorem X_g_one : X g (0, 1) = 0 := by
+  unfold X g
+  (try simp (disch := fun_prop); try ring_nf)
+
+theorem XY_g_one : X (Y g) (0, 1) = -1 := by
+  rw [Y_g]
+  unfold X
+  (try simp (disch := fun_prop); try ring_nf)
+
+end OMA.Mo292826Example
+
+open OMA.S_mo_292826 OMA.Mo292826Example in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_292826.main) := by
   intro h
-  have hc : ContDiff ℝ ⊤ F := by
-    apply contDiff_pi.mpr; intro i; fin_cases i <;> simp [F,a,t] <;> fun_prop
-  have h0 : ((0,0) : P) ∈ U := by simp [U,s]
-  have bad := h U F op hc.contDiffOn (by intro p hp; rw [xx,yy,mm]; refine ⟨?_,?_,hp⟩ <;> simp [pair] <;> ring) (by
-    intro p hp; rw [hh p hp]; constructor
-    · intro he; have := congrFun he 0; simpa using this
-    · simp [pair]) harm (0,0) h0
-  rw [mm] at bad
-  simp (disch := fun_prop) [X,Y,s,deriv_fun_add,deriv_fun_mul] at bad
+  have hu : IsOpen u := isOpen_lt continuous_const continuous_snd
+  have hn : ∀ p ∈ u,
+      pair (fx f p) (fx f p) = 0 ∧ pair (fy f p) (fy f p) = 0 ∧ m f p ≠ 0 := by
+    intro p hp
+    refine ⟨?_, ?_, ?_⟩
+    · simp [fx_eq, pair]
+      ring
+    · simp [fy_eq, pair]
+    · rw [m_eq]
+      exact (g_pos hp).ne'
+  have hh : ∀ p ∈ u, H f p ≠ 0 ∧ pair (H f p) (H f p) = 0 := by
+    intro p hp
+    rw [H_eq hp]
+    refine ⟨?_, by simp [pair]⟩
+    intro he
+    have hz := congrFun he 0
+    simp at hz
+  have hc := h u f hu f_smooth.contDiffOn hn hh biharmonic (0, 1)
+    (by change (0 : ℝ) < 1; norm_num)
+  rw [m_eq, X_g_one, XY_g_one, Y_g] at hc
+  norm_num [g] at hc
