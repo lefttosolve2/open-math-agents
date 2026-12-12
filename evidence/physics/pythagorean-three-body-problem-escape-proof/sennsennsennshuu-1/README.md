@@ -13,6 +13,18 @@ Write $u=q_1-q_3$, $v=q_2-q_3$, $w=u-v$ and $R=u-4v/9$. The proof covers **every
 
 The code checks these conclusions together on one trajectory tube. The finite part uses physical time throughout. Short steps scale with the local free-fall and crossing times. Working with the second-order equation lets the proof use $h^2$ times the force derivative, even at periapsis.
 
+### Reproduction targets
+
+The native run used 4,925 steps. The values below are outward-rounded output, in the problem's units. No row is an input to the integrator.
+
+| Quantity | Lower endpoint | Upper endpoint |
+| --- | ---: | ---: |
+| Time of the global minimum | 15.829920271580902646 | 15.829920271580902647 |
+| Distance between masses 4 and 5 there | 0.000413824836258701 | 0.000413824836258702 |
+| Limiting speed of body 1 relative to the binary centre of mass | 2.16635975 | 2.16756206 |
+
+As a local cross-check, replacing the candidate step by $\lfloor11hS/12\rfloor/S$ before the end-time cap gave 5,373 steps and intersecting intervals for all three quantities. Reconstructing the three bodies in their centre-of-mass frame at every endpoint of this second run enclosed $-769/60$ in the total energy and zero in the angular momentum. The proof uses the residual estimates below and needs no conservation-based correction.
+
 ## Relative equations and units
 
 Set $F(x)=x/|x|^3$. Subtract the acceleration of body 3 from those of bodies 1 and 2. The exact equations for $X=(u,v)$ are
