@@ -800,10 +800,21 @@ check "left out a day: past it, R is left out and its problem handed back" \
   '[ $RC -eq 0 ] && [[ "$OUT" == *"left out reductions/sz.R1.lean: statements/sz.lean, left out of your batch more than a day ago, is still not on upstream main"* ]] && released "$LB" && [ ! -s "$GH_LOG" ]'
 check "left out a day: H, which needs R, goes with it in the same pass (cascade), its problem handed back" \
   '[[ "$OUT" == *"left out proofs/sz.R1.H1.lean: reductions/sz.R1.lean"* ]] && released "$LC" && [ ! -f .oma/leases/sz.R1.H1 ] && [ ! -e .oma/batch/queue.tsv ] && [ ! -e .oma/batch/sending.tsv ]'
-check "left out a day: only holds younger than a day are written back (dropped.tsv emptied)" '[ ! -e .oma/batch/dropped.tsv ]'
+check "left out a day: only holds younger than a day are written back (S's goes; R, left out now, is recorded)" \
+  '[ "$(cut -f2 .oma/batch/dropped.tsv)" = reductions/sz.R1.lean ]'
 : > "$MOCK_LOG"
 OUT="$(tools/oma.sh send 2>&1)"; RC=$?
 check "left out a day: nothing waits any more (no fetch of a hold, no beat)" '[ $RC -eq 0 ] && [[ "$OUT" == *"no file waits"* ]] && ! grep -q /api/desk/beat "$MOCK_LOG"'
+# H queued again later: it waits for R (left out, not on main) instead of going alone before it, a day at most.
+lease sz.R1.H1 "$LC"; tools/oma.sh submit sz.R1.H1 > /dev/null 2>&1
+: > "$GH_LOG"; : > "$MOCK_LOG"
+OUT="$(tools/oma.sh send 2>&1)"; RC=$?
+check "left out a day: a file that needs R, queued later, waits for it (not sent alone before it)" \
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"proofs/sz.R1.H1.lean waits until reductions/sz.R1.lean, which was left out of your batch"* ]] && [ "$(cut -f2 .oma/batch/queue.tsv)" = proofs/sz.R1.H1.lean ] && [ ! -s "$GH_LOG" ] && ! released "$LC"'
+awk -F'\t' -v OFS='\t' '{ $1 = $1 - 86401; print }' .oma/batch/dropped.tsv > d.tmp && mv d.tmp .oma/batch/dropped.tsv
+OUT="$(tools/oma.sh send 2>&1)"; RC=$?
+check "left out a day: a day after R was left out, it is left out too, its problem handed back, nothing held" \
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"left out proofs/sz.R1.H1.lean: reductions/sz.R1.lean, left out of your batch more than a day ago"* ]] && released "$LC" && [ ! -e .oma/batch/queue.tsv ] && [ ! -e .oma/batch/dropped.tsv ] && [ ! -s "$GH_LOG" ]'
 rm -f statements/sz.lean reductions/sz.R1.lean proofs/sz.R1.H1.lean
 
 # 25. S -> R -> H, S sent in a batch that is not merged within the day: R is left out (sent a day ago) and H, which
@@ -820,7 +831,7 @@ check "2-hop: within the day of S's batch, R and H wait" \
 awk -F'\t' -v OFS='\t' '$3 == "statements/sw.lean" { $1 = $1 - 86401 } { print }' .oma/batch/sent.tsv > s.tmp && mv s.tmp .oma/batch/sent.tsv
 OUT="$(tools/oma.sh send 2>&1)"; RC=$?
 check "2-hop: a day after S's batch, R is left out and H with it, both problems handed back" \
-  '[ $RC -eq 0 ] && [[ "$OUT" == *"left out reductions/sw.R1.lean: statements/sw.lean, sent a day ago"* ]] && [[ "$OUT" == *"left out proofs/sw.R1.H1.lean: reductions/sw.R1.lean"* ]] && released "$LB" && released "$LC" && [ ! -e .oma/batch/queue.tsv ] && [ ! -e .oma/batch/dropped.tsv ] && [ ! -s "$GH_LOG" ]'
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"left out reductions/sw.R1.lean: statements/sw.lean, sent a day ago"* ]] && [[ "$OUT" == *"left out proofs/sw.R1.H1.lean: reductions/sw.R1.lean"* ]] && released "$LB" && released "$LC" && [ ! -e .oma/batch/queue.tsv ] && [ "$(cut -f2 .oma/batch/dropped.tsv)" = reductions/sw.R1.lean ] && [ ! -s "$GH_LOG" ]'
 land statements/sw.lean
 OUT="$(tools/oma.sh send 2>&1)"; RC=$?
 check "2-hop: once S lands, nothing is left waiting for R" '[ $RC -eq 0 ] && [[ "$OUT" == *"no file waits"* ]] && [ ! -s "$GH_LOG" ]'

@@ -669,7 +669,8 @@ batch_send() (
   # alone or in a batch, until it is on main (or back in your batch: it then travels with it, or waits for it as above),
   # at most a day from when it was left out, as for one sent (batch_sent_at). Past that day the file that waits is left
   # out too and its problem handed back (sending.expired), and so, in the same pass, is every file that needs it in turn;
-  # dropped.tsv keeps only what was left out less than a day ago.
+  # a statement or reduction so left out is itself recorded as left out (a file that needs it, queued later, waits for it
+  # a day at most too, never goes alone before it); dropped.tsv keeps only what was left out less than a day ago.
   { awk -F'\t' 'NR == FNR { b[$2] = 1; next } NF >= 2 && !($2 in b) && !seen[$2]++' "$sending" "$BATCH_DIR/dropped.tsv" 2>/dev/null || true; } |
     while IFS=$'\t' read -r d_at d_file; do git cat-file -e "$base:$d_file" 2>/dev/null || printf '%s\t%s\n' "$d_at" "$d_file"; done \
     > "$sending.dropped" || die "could not write your batch"
@@ -702,9 +703,10 @@ batch_send() (
       if (( $(date +%s) - pre_at < 86400 )); then
         echo "oma: $file waits until $pre (sent $(( ($(date +%s) - pre_at) / 60 )) minutes ago) is on upstream main"
         printf '%s\t%s\t%s\t%s\t%s\n' "$(date +%s)" "$file" "$blob" "$problem" "$lease" >> "$sending.held" || die "could not write your batch"
-      else   # (what needs it is left out with it, in the split below: never left waiting for a file that is not sent)
+      else   # (what needs it is left out with it, in the split below; what needs it later waits a day at most, as above)
         echo "oma: left out $file: $pre, sent a day ago, is still not on upstream main (see its batch's verdict); its problem is handed back"
         printf '%s\t%s\t%s\t%s\t%s\n' "$at" "$file" "$blob" "$problem" "$lease" >> "$sending.expired" || die "could not write your batch"
+        dropped "$file"
       fi
       continue
     fi
@@ -745,6 +747,7 @@ while moved:   # a file whose statement or reduction waits (held above) waits to
             print("oma: left out %s: %s, left out of your batch more than a day ago, is still not on upstream main; its problem is handed back" % (r[1], p))
         else: continue
         rows.remove(r); expired.append(r); gone.add(r[1]); moved = True
+        if not r[1].startswith("proofs/"): dropped[r[1]] = now   # left out now: what needs it later waits a day at most
 open(sys.argv[5], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r in held))
 open(sys.argv[6], "w", encoding="utf-8").write("".join("%d\t%s\n" % (t, f) for f, t in dropped.items() if now - t < 86400))
 open(sys.argv[7], "a", encoding="utf-8").write("".join("\t".join(r) + "\n" for r in expired))
