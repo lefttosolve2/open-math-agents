@@ -1,46 +1,46 @@
 import OMAStatements.S_oeis_a119347
-import Mathlib
+open Finset
 
 open OMA.S_oeis_a119347
 
 theorem OMA.a_image_subset (n : ℕ) :
     ((n.divisors.powerset.filter (fun s => s.Nonempty)).image (fun s => ∑ d ∈ s, d))
-      ⊆ Finset.Icc 1 (sigma n) := by
+      ⊆ Icc 1 (sigma n) := by
   intro j hj
-  rw [Finset.mem_image] at hj
+  rw [mem_image] at hj
   obtain ⟨s, hs, rfl⟩ := hj
-  rw [Finset.mem_filter, Finset.mem_powerset] at hs
+  rw [mem_filter, mem_powerset] at hs
   obtain ⟨hsub, d, hd⟩ := hs
-  rw [Finset.mem_Icc]
+  rw [mem_Icc]
   constructor
   · have hdpos : 1 ≤ d := Nat.pos_of_mem_divisors (hsub hd)
     have hle : d ≤ ∑ x ∈ s, x :=
-      Finset.single_le_sum (f := fun x => x) (fun _ _ => Nat.zero_le _) hd
+      single_le_sum (f := fun x => x) (fun _ _ => Nat.zero_le _) hd
     omega
-  · exact Finset.sum_le_sum_of_subset hsub
+  · exact sum_le_sum_of_subset hsub
 
 theorem OMA.a_le_sigma (n : ℕ) : a n ≤ sigma n := by
-  have h := Finset.card_le_card (OMA.a_image_subset n)
+  have h := card_le_card (OMA.a_image_subset n)
   rw [Nat.card_Icc] at h
   exact (show a n ≤ sigma n + 1 - 1 from h).trans (by omega)
 
 theorem OMA.a_eq_sigma {n : ℕ} (hp : Practical n) : a n = sigma n := by
   have hsub := OMA.a_image_subset n
   have heq : ((n.divisors.powerset.filter (fun s => s.Nonempty)).image (fun s => ∑ d ∈ s, d))
-      = Finset.Icc 1 (sigma n) := by
-    apply Finset.Subset.antisymm hsub
+      = Icc 1 (sigma n) := by
+    apply Subset.antisymm hsub
     intro j hj
-    rw [Finset.mem_Icc] at hj
+    rw [mem_Icc] at hj
     obtain ⟨s, hs, hsum⟩ := hp.2 j hj.2
-    rw [Finset.mem_image]
+    rw [mem_image]
     refine ⟨s, ?_, hsum⟩
-    rw [Finset.mem_filter, Finset.mem_powerset]
+    rw [mem_filter, mem_powerset]
     refine ⟨hs, ?_⟩
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [nonempty_iff_ne_empty]
     intro hempty
-    rw [hempty, Finset.sum_empty] at hsum
+    rw [hempty, sum_empty] at hsum
     omega
-  have hc : a n = (Finset.Icc 1 (sigma n)).card := congrArg Finset.card heq
+  have hc : a n = (Icc 1 (sigma n)).card := congrArg card heq
   rw [Nat.card_Icc] at hc
   omega
 
@@ -71,38 +71,38 @@ theorem OMA.exists_ha (n : ℕ) (hn : 2 ≤ n) :
         · rw [heq]
 
 theorem OMA.small_vals :
-    ∀ n ∈ Finset.range 13,
-      ((1 ≤ n ∧ ∀ m ∈ Finset.Icc 1 (n - 1), a m < a n) ↔
-        ((1 ≤ n ∧ ∀ m ∈ Finset.Icc 1 (n - 1), sigma m < sigma n) ∧ n ≠ 3 ∧ n ≠ 10)) := by
+    ∀ n ∈ range 13,
+      ((1 ≤ n ∧ ∀ m ∈ Icc 1 (n - 1), a m < a n) ↔
+        ((1 ≤ n ∧ ∀ m ∈ Icc 1 (n - 1), sigma m < sigma n) ∧ n ≠ 3 ∧ n ≠ 10)) := by
   decide +kernel
 
-theorem OMA.sigma_small : ∀ h ∈ Finset.Icc 1 10, sigma h < sigma 12 := by
+theorem OMA.sigma_small : ∀ h ∈ Icc 1 10, sigma h < sigma 12 := by
   decide +kernel
 
 theorem OMA.small_case (n : ℕ) (hn : n ≤ 12) :
     IsRecord n ↔ (HighlyAbundant n ∧ n ≠ 3 ∧ n ≠ 10) := by
-  have key := OMA.small_vals n (Finset.mem_range.mpr (by omega))
-  have e1 : IsRecord n ↔ (1 ≤ n ∧ ∀ m ∈ Finset.Icc 1 (n - 1), a m < a n) := by
+  have key := OMA.small_vals n (mem_range.mpr (by omega))
+  have e1 : IsRecord n ↔ (1 ≤ n ∧ ∀ m ∈ Icc 1 (n - 1), a m < a n) := by
     unfold IsRecord
     constructor
     · rintro ⟨h1, h2⟩
       refine ⟨h1, fun m hm => ?_⟩
-      rw [Finset.mem_Icc] at hm
+      rw [mem_Icc] at hm
       exact h2 m hm.1 (by omega)
     · rintro ⟨h1, h2⟩
       refine ⟨h1, fun m hm1 hm2 => h2 m ?_⟩
-      rw [Finset.mem_Icc]
+      rw [mem_Icc]
       omega
-  have e2 : HighlyAbundant n ↔ (1 ≤ n ∧ ∀ m ∈ Finset.Icc 1 (n - 1), sigma m < sigma n) := by
+  have e2 : HighlyAbundant n ↔ (1 ≤ n ∧ ∀ m ∈ Icc 1 (n - 1), sigma m < sigma n) := by
     unfold HighlyAbundant
     constructor
     · rintro ⟨h1, h2⟩
       refine ⟨h1, fun m hm => ?_⟩
-      rw [Finset.mem_Icc] at hm
+      rw [mem_Icc] at hm
       exact h2 m hm.1 (by omega)
     · rintro ⟨h1, h2⟩
       refine ⟨h1, fun m hm1 hm2 => h2 m ?_⟩
-      rw [Finset.mem_Icc]
+      rw [mem_Icc]
       omega
   rw [e1, e2]
   exact key
@@ -119,7 +119,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a119347.main := by
       have hgt : 10 < h := by
         by_contra hle
         push_neg at hle
-        have := OMA.sigma_small h (Finset.mem_Icc.mpr ⟨h1, hle⟩)
+        have := OMA.sigma_small h (mem_Icc.mpr ⟨h1, hle⟩)
         omega
       have hprac := hyp h hHA hgt
       have haeq := OMA.a_eq_sigma hprac
