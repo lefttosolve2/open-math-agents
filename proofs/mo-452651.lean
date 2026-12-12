@@ -19,222 +19,24 @@ theorem OMA.solution : type_of% @OMA.S_mo_452651.main := by
     intro i
     refine gen (P i) (a (c i)) ?_ (hc i)
     fin_cases i <;> simp [hP, dotProduct, Fin.sum_univ_three] <;> norm_num
-  have e0_1 : (c 0).val ≠ (c 1).val := by
-    intro h
-    have h1 := key 0
-    have h2 := key 1
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 0)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((0 : ℝ) * a (c 0) 0 + (0 : ℝ) * a (c 0) 1 + (1 : ℝ) * a (c 0) 2)]
-  have e0_2 : (c 0).val ≠ (c 2).val := by
-    intro h
-    have h1 := key 0
-    have h2 := key 2
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 0)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((0 : ℝ) * a (c 0) 0 + (-1 : ℝ) * a (c 0) 1 + (0 : ℝ) * a (c 0) 2)]
-  have e0_3 : (c 0).val ≠ (c 3).val := by
-    intro h
-    have h1 := key 0
-    have h2 := key 3
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 0)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((0 : ℝ) * a (c 0) 0 + (-1 : ℝ) * a (c 0) 1 + (1 : ℝ) * a (c 0) 2)]
-  have e0_4 : (c 0).val ≠ (c 4).val := by
-    intro h
-    have h1 := key 0
-    have h2 := key 4
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 0)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((0 : ℝ) * a (c 0) 0 + (-1 : ℝ) * a (c 0) 1 + (-1 : ℝ) * a (c 0) 2)]
-  have e1_2 : (c 1).val ≠ (c 2).val := by
-    intro h
-    have h1 := key 1
-    have h2 := key 2
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 1)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 1) 0 + (0 : ℝ) * a (c 1) 1 + (0 : ℝ) * a (c 1) 2)]
-  have e1_5 : (c 1).val ≠ (c 5).val := by
-    intro h
-    have h1 := key 1
-    have h2 := key 5
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 1)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 1) 0 + (0 : ℝ) * a (c 1) 1 + (-1 : ℝ) * a (c 1) 2)]
-  have e1_6 : (c 1).val ≠ (c 6).val := by
-    intro h
-    have h1 := key 1
-    have h2 := key 6
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 1)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 1) 0 + (0 : ℝ) * a (c 1) 1 + (1 : ℝ) * a (c 1) 2)]
-  have e2_7 : (c 2).val ≠ (c 7).val := by
-    intro h
-    have h1 := key 2
-    have h2 := key 7
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 2)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((-1 : ℝ) * a (c 2) 0 + (1 : ℝ) * a (c 2) 1 + (0 : ℝ) * a (c 2) 2)]
-  have e2_8 : (c 2).val ≠ (c 8).val := by
-    intro h
-    have h1 := key 2
-    have h2 := key 8
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 2)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((-1 : ℝ) * a (c 2) 0 + (-1 : ℝ) * a (c 2) 1 + (0 : ℝ) * a (c 2) 2)]
-  have e3_4 : (c 3).val ≠ (c 4).val := by
-    intro h
-    have h1 := key 3
-    have h2 := key 4
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 3)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((2 : ℝ) * a (c 3) 0 + (0 : ℝ) * a (c 3) 1 + (0 : ℝ) * a (c 3) 2)]
-  have e3_10 : (c 3).val ≠ (c 10).val := by
-    intro h
-    have h1 := key 3
-    have h2 := key 10
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 3)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((2 : ℝ) * a (c 3) 0 + (1 : ℝ) * a (c 3) 1 + (-1 : ℝ) * a (c 3) 2)]
-  have e3_12 : (c 3).val ≠ (c 12).val := by
-    intro h
-    have h1 := key 3
-    have h2 := key 12
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 3)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((2 : ℝ) * a (c 3) 0 + (-1 : ℝ) * a (c 3) 1 + (1 : ℝ) * a (c 3) 2)]
-  have e4_9 : (c 4).val ≠ (c 9).val := by
-    intro h
-    have h1 := key 4
-    have h2 := key 9
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 4)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((-2 : ℝ) * a (c 4) 0 + (1 : ℝ) * a (c 4) 1 + (1 : ℝ) * a (c 4) 2)]
-  have e4_11 : (c 4).val ≠ (c 11).val := by
-    intro h
-    have h1 := key 4
-    have h2 := key 11
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 4)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((-2 : ℝ) * a (c 4) 0 + (-1 : ℝ) * a (c 4) 1 + (-1 : ℝ) * a (c 4) 2)]
-  have e5_6 : (c 5).val ≠ (c 6).val := by
-    intro h
-    have h1 := key 5
-    have h2 := key 6
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 5)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((0 : ℝ) * a (c 5) 0 + (-2 : ℝ) * a (c 5) 1 + (0 : ℝ) * a (c 5) 2)]
-  have e5_11 : (c 5).val ≠ (c 11).val := by
-    intro h
-    have h1 := key 5
-    have h2 := key 11
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 5)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((-1 : ℝ) * a (c 5) 0 + (-2 : ℝ) * a (c 5) 1 + (1 : ℝ) * a (c 5) 2)]
-  have e5_12 : (c 5).val ≠ (c 12).val := by
-    intro h
-    have h1 := key 5
-    have h2 := key 12
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 5)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 5) 0 + (-2 : ℝ) * a (c 5) 1 + (-1 : ℝ) * a (c 5) 2)]
-  have e6_9 : (c 6).val ≠ (c 9).val := by
-    intro h
-    have h1 := key 6
-    have h2 := key 9
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 6)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((-1 : ℝ) * a (c 6) 0 + (2 : ℝ) * a (c 6) 1 + (-1 : ℝ) * a (c 6) 2)]
-  have e6_10 : (c 6).val ≠ (c 10).val := by
-    intro h
-    have h1 := key 6
-    have h2 := key 10
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 6)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 6) 0 + (2 : ℝ) * a (c 6) 1 + (1 : ℝ) * a (c 6) 2)]
-  have e7_8 : (c 7).val ≠ (c 8).val := by
-    intro h
-    have h1 := key 7
-    have h2 := key 8
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 7)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((0 : ℝ) * a (c 7) 0 + (0 : ℝ) * a (c 7) 1 + (2 : ℝ) * a (c 7) 2)]
-  have e7_10 : (c 7).val ≠ (c 10).val := by
-    intro h
-    have h1 := key 7
-    have h2 := key 10
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 7)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 7) 0 + (-1 : ℝ) * a (c 7) 1 + (-2 : ℝ) * a (c 7) 2)]
-  have e7_11 : (c 7).val ≠ (c 11).val := by
-    intro h
-    have h1 := key 7
-    have h2 := key 11
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 7)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 7) 0 + (-1 : ℝ) * a (c 7) 1 + (2 : ℝ) * a (c 7) 2)]
-  have e8_9 : (c 8).val ≠ (c 9).val := by
-    intro h
-    have h1 := key 8
-    have h2 := key 9
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 8)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 8) 0 + (1 : ℝ) * a (c 8) 1 + (-2 : ℝ) * a (c 8) 2)]
-  have e8_12 : (c 8).val ≠ (c 12).val := by
-    intro h
-    have h1 := key 8
-    have h2 := key 12
-    rw [← Fin.ext h] at h2
-    have hu := ha (c 8)
-    simp only [hP, dotProduct, Fin.sum_univ_three, Matrix.cons_val, Matrix.cons_val_zero,
-      Matrix.cons_val_one] at h1 h2 hu
-    nlinarith [sq_nonneg ((1 : ℝ) * a (c 8) 0 + (1 : ℝ) * a (c 8) 1 + (2 : ℝ) * a (c 8) 2)]
+  -- Two orthogonal points never share a cap: `P i`, `P j` and `w = P i × P j` are pairwise orthogonal,
+  -- so the unit vector `a` has `(P i ⬝ a)²/|P i|² + (P j ⬝ a)²/|P j|² ≤ 1`, while each term exceeds `1/2`.
+  have pair (i j : Fin 13) (h : (c i).val = (c j).val) :
+      P i ⬝ᵥ P i < 2 * (P i ⬝ᵥ a (c i)) ^ 2 ∧ P j ⬝ᵥ P j < 2 * (P j ⬝ᵥ a (c i)) ^ 2 ∧
+        0 ≤ (crossProduct (P i) (P j) ⬝ᵥ a (c i)) ^ 2 ∧ a (c i) ⬝ᵥ a (c i) = 1 :=
+    ⟨key i, Fin.ext h ▸ key j, sq_nonneg _, ha _⟩
+  have hall : ∀ p ∈ ([(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 5), (1, 6), (2, 7), (2, 8), (3, 4),
+      (3, 10), (3, 12), (4, 9), (4, 11), (5, 6), (5, 11), (5, 12), (6, 9), (6, 10), (7, 8), (7, 10),
+      (7, 11), (8, 9), (8, 12)] : List (Fin 13 × Fin 13)), (c p.1).val ≠ (c p.2).val := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
+    and_intros
+    all_goals
+      intro h
+      obtain ⟨h1, h2, hw, hu⟩ := pair _ _ h
+      simp only [hP, dotProduct, Fin.sum_univ_three, cross_apply, Matrix.cons_val, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at h1 h2 hw hu
+      nlinarith
+  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq] at hall
   have b : ∀ i, (c i).val < 3 := fun i => (c i).isLt
   have := b 0; have := b 1; have := b 2; have := b 3; have := b 4; have := b 5; have := b 6
   have := b 7; have := b 8; have := b 9; have := b 10; have := b 11; have := b 12
