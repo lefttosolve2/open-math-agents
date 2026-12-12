@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R3_H1_R2
-import Mathlib
+open Finset
 
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R3.H1.R2.H3: for a unitary perfect n whose odd part is not
 -- squarefree, split the odd primes of n into P (exponent 1) and Q (exponent at least 2).
@@ -47,58 +47,58 @@ theorem h3 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R3_H1_R2.H3 := by
     rw [← Nat.support_factorization, Finsupp.mem_support_iff]; omega
   have hodd_part : n.primeFactors.erase 2 = Q ∪ P := by
     ext p
-    simp only [P, Q, Finset.mem_erase, Finset.mem_union, Finset.mem_filter]
+    simp only [P, Q, mem_erase, mem_union, mem_filter]
     tauto
-  have hdisj : Disjoint Q P := Finset.disjoint_left.mpr fun p hpQ hpP =>
-    (Finset.mem_filter.mp hpQ).2.2 (Finset.mem_filter.mp hpP).2.2
+  have hdisj : Disjoint Q P := disjoint_left.mpr fun p hpQ hpP =>
+    (mem_filter.mp hpQ).2.2 (mem_filter.mp hpP).2.2
   refine ⟨?_, ?_⟩
   · have hv := congrArg (fun m : ℕ => m.factorization 2) (prod_eq_two_mul hn)
     rw [Nat.factorization_prod (fun _ _ => by positivity), Finsupp.finsetSum_apply,
       Nat.factorization_mul (by norm_num) hn0, Finsupp.add_apply,
-      Nat.prime_two.factorization_self, ← Finset.add_sum_erase _ _ h2mem] at hv
+      Nat.prime_two.factorization_self, ← add_sum_erase _ _ h2mem] at hv
     have hodd2 : (1 + 2 ^ n.factorization 2).factorization 2 = 0 := by
       apply Nat.factorization_eq_zero_of_not_dvd
       have h2p : 2 ∣ 2 ^ n.factorization 2 := dvd_pow_self 2 (by omega)
       intro hd; have : 2 ∣ 1 := (Nat.dvd_add_left h2p).mp hd; omega
-    rw [hodd2, zero_add, hodd_part, Finset.sum_union hdisj] at hv
+    rw [hodd2, zero_add, hodd_part, sum_union hdisj] at hv
     have hP_eq : ∑ p ∈ P, (1 + p ^ n.factorization p).factorization 2 =
         ∑ p ∈ P, (p + 1).factorization 2 :=
-      Finset.sum_congr rfl fun p hp => by rw [(Finset.mem_filter.mp hp).2.2, pow_one, add_comm]
+      sum_congr rfl fun p hp => by rw [(mem_filter.mp hp).2.2, pow_one, add_comm]
     rw [hP_eq] at hv
     have hPb : (P.filter (fun p => p % 8 = 7)).card + (P.filter (fun p => p % 4 = 3)).card +
         P.card ≤ ∑ p ∈ P, (p + 1).factorization 2 := by
-      rw [Finset.card_filter, Finset.card_filter, Finset.card_eq_sum_ones,
-        ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-      apply Finset.sum_le_sum
+      rw [card_filter, card_filter, card_eq_sum_ones,
+        ← sum_add_distrib, ← sum_add_distrib]
+      apply sum_le_sum
       intro p hp
-      obtain ⟨hpf, hp2, _⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hpf, hp2, _⟩ := mem_filter.mp hp
       have := v2_lower (Nat.prime_of_mem_primeFactors hpf) hp2
       omega
     have hQb : Q.card ≤ ∑ q ∈ Q, (1 + q ^ n.factorization q).factorization 2 := by
-      rw [Finset.card_eq_sum_ones]
-      apply Finset.sum_le_sum
+      rw [card_eq_sum_ones]
+      apply sum_le_sum
       intro q hq
-      obtain ⟨hpf, hq2, _⟩ := Finset.mem_filter.mp hq
+      obtain ⟨hpf, hq2, _⟩ := mem_filter.mp hq
       obtain ⟨k, hk⟩ := ((Nat.prime_of_mem_primeFactors hpf).odd_of_ne_two hq2).pow
         (n := n.factorization q)
       exact (Nat.prime_two.dvd_iff_one_le_factorization (by positivity)).mp ⟨k + 1, by omega⟩
     omega
   · have hprod := prod_eq_two_mul hn
     have hself := prod_primeFactors_pow_self hn0
-    rw [← Finset.mul_prod_erase _ _ h2mem, hodd_part, Finset.prod_union hdisj] at hprod
-    rw [← Finset.mul_prod_erase _ _ h2mem, hodd_part, Finset.prod_union hdisj] at hself
+    rw [← mul_prod_erase _ _ h2mem, hodd_part, prod_union hdisj] at hprod
+    rw [← mul_prod_erase _ _ h2mem, hodd_part, prod_union hdisj] at hself
     have hP1 : ∏ p ∈ P, (1 + p ^ n.factorization p) = ∏ p ∈ P, (p + 1) :=
-      Finset.prod_congr rfl fun p hp => by rw [(Finset.mem_filter.mp hp).2.2, pow_one, add_comm]
+      prod_congr rfl fun p hp => by rw [(mem_filter.mp hp).2.2, pow_one, add_comm]
     have hP2 : ∏ p ∈ P, p ^ n.factorization p = ∏ p ∈ P, p :=
-      Finset.prod_congr rfl fun p hp => by rw [(Finset.mem_filter.mp hp).2.2, pow_one]
+      prod_congr rfl fun p hp => by rw [(mem_filter.mp hp).2.2, pow_one]
     rw [hP1] at hprod
     rw [hP2] at hself
     have hQle : ∏ q ∈ Q, q ^ n.factorization q ≤ ∏ q ∈ Q, (1 + q ^ n.factorization q) :=
-      Finset.prod_le_prod' fun q _ => by omega
-    have hBpos : 0 < ∏ p ∈ P, p := Finset.prod_pos fun p hp =>
-      (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1).pos
-    have hYpos : 0 < ∏ q ∈ Q, q ^ n.factorization q := Finset.prod_pos fun q hq =>
-      pow_pos (Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hq).1).pos _
+      prod_le_prod' fun q _ => by omega
+    have hBpos : 0 < ∏ p ∈ P, p := prod_pos fun p hp =>
+      (Nat.prime_of_mem_primeFactors (mem_filter.mp hp).1).pos
+    have hYpos : 0 < ∏ q ∈ Q, q ^ n.factorization q := prod_pos fun q hq =>
+      pow_pos (Nat.prime_of_mem_primeFactors (mem_filter.mp hq).1).pos _
     set A := ∏ p ∈ P, (p + 1)
     set B := ∏ p ∈ P, p
     set X := ∏ q ∈ Q, (1 + q ^ n.factorization q)
