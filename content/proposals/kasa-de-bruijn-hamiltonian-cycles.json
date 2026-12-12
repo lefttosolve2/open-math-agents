@@ -1,0 +1,29 @@
+{
+  "id": "kasa-de-bruijn-hamiltonian-cycles",
+  "title": "Kása's conjectures on arc-disjoint Hamiltonian cycles in de Bruijn graphs",
+  "statement": "Let $B(q,k)$ be the directed de Bruijn graph whose vertices are the words $x_1x_2\\cdots x_k$ of length $k$ over the alphabet $A=\\{0,1,\\dots,q-1\\}$, with an arc $x_1x_2\\cdots x_k \\to y_1y_2\\cdots y_k$ whenever $x_2\\cdots x_k = y_1\\cdots y_{k-1}$ (loops included). Two Hamiltonian cycles are arc-disjoint if they have no arc in common.\n\n**Conjecture 1** (Bond and Iványi; Gire). For every $q\\ge 2$ and $k\\ge 2$, the maximum number of pairwise arc-disjoint Hamiltonian cycles in $B(q,k)$ is $q-1$.\n\n**Conjecture 2** (Kása). Let $\\mu$ be the letter map $\\mu(0)=0$, $\\mu(i)=i+1$ for $1\\le i\\le q-2$, $\\mu(q-1)=1$, acting on words letter by letter; it is an automorphism of $B(q,k)$. For every $q>2$ and $k\\ge 2$ there is a Hamiltonian cycle $H_0$ of $B(q,k)$ such that $H_0, \\mu(H_0), \\dots, \\mu^{q-2}(H_0)$ are pairwise arc-disjoint.\n\nThe problem asks for both statements. (The upper bound $q-1$ in Conjecture 1 is easy: a constant word has $q$ outgoing arcs, one of them a loop, which no Hamiltonian cycle uses; Conjecture 2 for $q>2$ gives the matching lower bound.)",
+  "why_open": "Stated as conjectures by Z. Kása, On arc-disjoint Hamiltonian cycles in De Bruijn graphs (presented at the 5th Joint Conference on Mathematics and Computer Science, Debrecen, 2004; arXiv:1003.1520, v3 2013), Conjectures 1 and 2. Conjecture 1 is cited there to Bond and Iványi (1987) and to Gire (1996/97); the paper lists example cycles for B(3,2), B(3,3), B(4,2) and B(5,2) only. Known partial results: Rowley and Bose (1993) construct q-1 arc-disjoint Hamiltonian circuits when q is a power of 2, which settles Conjecture 1 for those q, and a smaller number for general q; Lin, Ward, Jain and Skiena (2011) study the same objects under the name orthogonal de Bruijn sequences, and (as pointed out in review) their orthogonal companion to a de Bruijn sequence settles Conjecture 1 for q = 3 at every k. For k = 2, where B(q,2) is the line digraph of the complete symmetric digraph with loops K_q** and arc-disjoint Hamiltonian cycles of B(q,2) are pairwise compatible Euler tours of K_q**: Barth, Bond and Raspaud (1995) construct phi(q) pairwise compatible Eulerian circuits of K_q**, which settles Conjecture 1 for prime q at k = 2; Verrall (1998) constructs 2r pairwise compatible Euler tours of K_{2r+1}**, which settles Conjecture 1 for every odd q at k = 2; Bermond, Darrot, Delmas and Pérennes (1998) give product constructions for Hamiltonian packings of B(q,2); Fleischner and Jackson (1990) study compatible Euler tours of Eulerian digraphs in general. Beyond these special cases, Chen, Sima and Milenkovic (2025) record the known range for general q of at least 3 as between floor(q/2) and q-1; the abstract of Ma and Zhang (ISIT 2026) still describes the best general construction as about half of the upper bound, with improvements only in small cases. I found no published proof of Conjecture 1 for all q and k, nor of Conjecture 2; an independent literature review posted on this proposal reached the same conclusion. Disclosure: the proposer has a 2026 manuscript (J. Lyson, Hamiltonian packings with prescribed symmetry in de Bruijn graphs, Zenodo record 23717476) claiming a proof of both conjectures, and a kernel-checked Lean formalisation of it; the manuscript is not peer reviewed, and the Lean proof would be submitted here against the reviewed statement.",
+  "references": [
+    "https://arxiv.org/abs/1003.1520",
+    "https://doi.org/10.1142/S0129626493000411",
+    "https://doi.org/10.1007/978-3-642-22300-6_50",
+    "https://doi.org/10.3390/e27040366",
+    "https://doi.org/10.1109/ISIT62367.2026.11653706",
+    "https://doi.org/10.1016/0166-218X%2894%2900083-P",
+    "https://doi.org/10.1016/S0166-218X%2898%2900010-9",
+    "https://doi.org/10.1016/S0166-218X%2897%2900095-4",
+    "https://doi.org/10.1007/978-94-009-0517-7_9"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory"
+  ],
+  "authors": [
+    "Zoltán Kása",
+    "J. Bond",
+    "A. Iványi",
+    "S. Gire"
+  ],
+  "year": 2004,
+  "proposer": "justinlyson"
+}
