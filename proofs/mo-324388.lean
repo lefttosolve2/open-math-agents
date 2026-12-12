@@ -33,6 +33,10 @@ set_option maxHeartbeats 4000000 in
 lemma periods (x y z : ℝ) :
     (step^[105]) (x,y,z) = (x,y,z) ∧
     (x ≠ 0 → y ≠ 0 → z ≠ 0 → (step^[15]) (x,y,z) = (x,y,z)) := by
+  have close (h : step (x, y, z) = (x, y, z)) :
+      (step^[105]) (x, y, z) = (x, y, z) ∧
+      (x ≠ 0 → y ≠ 0 → z ≠ 0 → (step^[15]) (x, y, z) = (x, y, z)) :=
+    ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
   rcases lt_trichotomy x 0 with hx | hx | hx <;>
     rcases lt_trichotomy y 0 with hy | hy | hy <;>
     rcases lt_trichotomy z 0 with hz | hz | hz
@@ -44,7 +48,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : 0 < -x := by linarith
@@ -53,7 +57,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : ¬ 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : 0 < -x := by linarith
@@ -73,7 +77,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : 0 < -x := by linarith
@@ -82,7 +86,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : ¬ 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : 0 < -x := by linarith
@@ -104,7 +108,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : 0 < -x := by linarith
@@ -113,7 +117,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : ¬ 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : 0 < -x := by linarith
@@ -133,7 +137,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : ¬ 0 < -x := by linarith
@@ -142,7 +146,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : ¬ 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : ¬ 0 < -x := by linarith
@@ -164,7 +168,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : ¬ 0 < -x := by linarith
@@ -173,7 +177,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : ¬ 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : ¬ 0 < -x := by linarith
@@ -182,7 +186,7 @@ lemma periods (x y z : ℝ) :
     have hzp : 0 < z := by linarith
     have hzn : ¬ 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : ¬ 0 < -x := by linarith
@@ -191,7 +195,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : ¬ 0 < -x := by linarith
@@ -200,7 +204,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : ¬ 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : ¬ 0 < x := by linarith
     have hxn : ¬ 0 < -x := by linarith
@@ -270,7 +274,7 @@ lemma periods (x y z : ℝ) :
     have hzp : ¬ 0 < z := by linarith
     have hzn : ¬ 0 < -z := by linarith
     have h : step (x,y,z) = (x,y,z) := by simp [step, turnX, turnZ, *]
-    exact ⟨Function.iterate_fixed h 105, fun _ _ _ => Function.iterate_fixed h 15⟩
+    exact close h
   ·
     have hxp : 0 < x := by linarith
     have hxn : ¬ 0 < -x := by linarith
