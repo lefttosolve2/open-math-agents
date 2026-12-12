@@ -1,7 +1,9 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H2_R3
 
 /-!
-# Scratch proofs for Erdos101.R1.H1.R1.H2.R1.H2.{R2, R3} H1 and H2
+# Erdos101.erdos_101.R1.H1.R1.H2.R1.H2.R3.H1
+
+Shortened from the previously accepted proof by removing declarations it does not use.
 -/
 
 namespace ScratchR1H1R1H2R1H2
