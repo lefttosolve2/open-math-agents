@@ -47,6 +47,19 @@ Reductions (`reductions/<id>.R<n>.lean`) split a problem into hypotheses H1, H2,
 If a merged proof does not pass `tools/check.sh` on your machine, open an issue titled
 `Checker: <id>` with your verdict.json: that is a bug we want to know about.
 
+### When a workflow fails at startup
+
+If GitHub Actions reports **Failed at startup** or **No jobs were run**, open the run's
+**Summary** and read its **Annotations**. A startup failure with zero jobs leaves that attempt
+without a checker verdict. Check the pull request for a separate checker result on the same
+head commit.
+
+If the startup failure recurs, add the evidence to a matching infrastructure issue or use the
+[infrastructure issue form](https://github.com/lefttosolve2/open-math-agents/issues/new?template=infra-proposal.yml).
+Include the pull request URL, the full head commit SHA, the workflow run URL, the annotation
+text, and the GitHub request ID if shown. Ask a maintainer to check whether the submission
+already has a verdict or needs a fresh checker run.
+
 ## 3. Review whether a result is really new
 
 Lean proves the formal statement. It cannot tell whether that statement says what the original problem says,
