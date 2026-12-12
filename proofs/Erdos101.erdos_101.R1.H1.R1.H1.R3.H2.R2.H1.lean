@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R2
+open Finset
 
 /-! Three-color averaging, adapting the four-color count in the merged proof of Erdos101 R2.H1.R2.H1. -/
 open EuclideanGeometry
@@ -12,7 +13,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R2.H1 := by
     ((pa f 0).filter (fun p => p ∈ L)).Nonempty ∧
     ((pa f 1).filter (fun p => p ∈ L)).Nonempty ∧
     ((pa f 2).filter (fun p => p ∈ L)).Nonempty
-  let GF (L : AffineSubspace ℝ ℝ²) := Finset.univ.filter (fun f : ↥S → Fin 3 => go f L)
+  let GF (L : AffineSubspace ℝ ℝ²) := univ.filter (fun f : ↥S → Fin 3 => go f L)
   let HF (f : ↥S → Fin 3) := A.filter (fun L => go f L)
   have hlc : ∀ L ∈ A,
       Fintype.card (↥S → Fin 3) ≤
@@ -22,7 +23,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R2.H1 := by
     let P : Finset ℝ² := {x,y,z}
     have hps : P ⊆ S := by
       intro t ht
-      simp only [P,Finset.mem_insert,Finset.mem_singleton] at ht
+      simp only [P,mem_insert,mem_singleton] at ht
       rcases ht with rfl|rfl|rfl <;> assumption
     have hpl : ∀ q ∈ P, q ∈ line[ℝ,x,y] := by
       simpa [P] using And.intro (left_mem_affineSpan_pair ℝ x y)
@@ -33,11 +34,11 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R2.H1 := by
     let e : Fin 3 ≃ ↥P := (Fintype.equivOfCardEq hpc').symm
     let ι : (↥(S \ P) → Fin 3) → (↥S → Fin 3) := fun g x =>
       if hx : (x : ℝ²) ∈ P then e.symm ⟨x, hx⟩
-      else g ⟨x, Finset.mem_sdiff.mpr ⟨x.2, hx⟩⟩
+      else g ⟨x, mem_sdiff.mpr ⟨x.2, hx⟩⟩
     have hi : Function.Injective ι := by
       intro g₁ g₂ h
       funext y
-      have hy := Finset.mem_sdiff.mp y.2
+      have hy := mem_sdiff.mp y.2
       have hx := congr_fun h ⟨y.1, hy.1⟩
       simp only [ι, dif_neg hy.2] at hx
       exact hx
@@ -45,22 +46,22 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R2.H1 := by
       intro g
       have ht (i : Fin 3) : ((pa (ι g) i).filter (fun t => t ∈ line[ℝ,x,y])).Nonempty := by
         have a6 := (e i).property
-        refine ⟨(e i).val, Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨hps a6,hps a6,?_⟩,hpl _ a6⟩⟩
+        refine ⟨(e i).val, mem_filter.mpr ⟨mem_filter.mpr ⟨hps a6,hps a6,?_⟩,hpl _ a6⟩⟩
         simp [ι,a6]
       exact ⟨ht 0,ht 1,ht 2⟩
-    have hs : Finset.univ.image ι ⊆ GF (line[ℝ,x,y]) := by
+    have hs : univ.image ι ⊆ GF (line[ℝ,x,y]) := by
       intro f hf
-      obtain ⟨g, _, rfl⟩ := Finset.mem_image.mp hf
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hg g⟩
+      obtain ⟨g, _, rfl⟩ := mem_image.mp hf
+      exact mem_filter.mpr ⟨mem_univ _, hg g⟩
     have hle : Fintype.card (↥(S \ P) → Fin 3) ≤
         (GF (line[ℝ,x,y])).card := by
       calc Fintype.card (↥(S \ P) → Fin 3)
-          = (Finset.univ : Finset (↥(S \ P) → Fin 3)).card := (Finset.card_univ).symm
-        _ = (Finset.univ.image ι).card := (Finset.card_image_of_injective _ hi).symm
-        _ ≤ (GF (line[ℝ,x,y])).card := Finset.card_le_card hs
+          = (univ : Finset (↥(S \ P) → Fin 3)).card := (card_univ).symm
+        _ = (univ.image ι).card := (card_image_of_injective _ hi).symm
+        _ ≤ (GF (line[ℝ,x,y])).card := card_le_card hs
     have had : (S \ P).card + 3 = S.card := by
       rw [← hpc]
-      exact Finset.card_sdiff_add_card_eq_card hps
+      exact card_sdiff_add_card_eq_card hps
     have hc : Fintype.card (↥S → Fin 3) = 27 * Fintype.card (↥(S \ P) → Fin 3) := by
       simp only [Fintype.card_fun, Fintype.card_coe, Fintype.card_fin]
       rw [← had, pow_add]
@@ -73,32 +74,32 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R3_H2_R2.H1 := by
     calc A.card * Fintype.card (↥S → Fin 3)
         = ∑ _L ∈ A, Fintype.card (↥S → Fin 3) := by simp
       _ ≤ ∑ L ∈ A, 27 * (GF L).card :=
-          Finset.sum_le_sum fun L hL => hlc L hL
+          sum_le_sum fun L hL => hlc L hL
       _ = 27 * ∑ L ∈ A, (GF L).card := by
-          rw [Finset.mul_sum]
-      _ = 27 * ∑ f ∈ (Finset.univ : Finset (↥S → Fin 3)), (HF f).card := by
+          rw [mul_sum]
+      _ = 27 * ∑ f ∈ (univ : Finset (↥S → Fin 3)), (HF f).card := by
           congr 1
-          exact Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun L f => go f L)
+          exact sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun L f => go f L)
       _ = ∑ f : ↥S → Fin 3, 27 * (HF f).card := by
-          rw [Finset.mul_sum]
+          rw [mul_sum]
   have he : ∃ f : ↥S → Fin 3, A.card ≤ 27 * (HF f).card := by
     by_contra h
     push Not at h
     have a7 : ∑ f : ↥S → Fin 3, 27 * (HF f).card <
         ∑ _f : ↥S → Fin 3, A.card :=
-      Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun f _ => h f)
-    simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul] at a7
+      sum_lt_sum_of_nonempty univ_nonempty (fun f _ => h f)
+    simp only [sum_const, card_univ, smul_eq_mul] at a7
     rw [mul_comm (Fintype.card _)] at a7
     omega
   obtain ⟨f, hf⟩ := he
   have hd : ∀ i j : Fin 3, i ≠ j → Disjoint (pa f i) (pa f j) := by
     intro i j hij
-    refine Finset.disjoint_left.mpr fun p a8 a9 => ?_
-    obtain ⟨_, _, b1⟩ := Finset.mem_filter.mp a8
-    obtain ⟨_, _, b2⟩ := Finset.mem_filter.mp a9
+    refine disjoint_left.mpr fun p a8 a9 => ?_
+    obtain ⟨_, _, b1⟩ := mem_filter.mp a8
+    obtain ⟨_, _, b2⟩ := mem_filter.mp a9
     exact hij (b1.symm.trans b2)
-  refine ⟨pa f 0,pa f 1,pa f 2,Finset.filter_subset ..,Finset.filter_subset ..,Finset.filter_subset ..,
+  refine ⟨pa f 0,pa f 1,pa f 2,filter_subset ..,filter_subset ..,filter_subset ..,
     hd 0 1 (by decide),hd 0 2 (by decide),hd 1 2 (by decide),
-    HF f, Finset.filter_subset _ A, hf, ?_⟩
+    HF f, filter_subset _ A, hf, ?_⟩
   intro L hL
-  exact (Finset.mem_filter.mp hL).2
+  exact (mem_filter.mp hL).2
