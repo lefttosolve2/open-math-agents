@@ -1,21 +1,27 @@
 import OMAStatements.S_mo_427152
-import Mathlib
 
+/-!
+Original integral proof: @AndrewG179. Constant -1 witness: @caa1982, PR #151049.
+Rolle's theorem gives a stronger obstruction: every smooth periodic function,
+with any positive period, has a zero second derivative. Consequently neither
+strictly positive nor strictly negative forcing can be a periodic second derivative.
+Structural replacement: OpenAI Codex and @follperson. Source: Elio Li, MO 427152.
+-/
 open OMA.S_mo_427152
+
+lemma second_deriv_zero {L : ℝ} (hL : 0 < L) {v : ℝ → ℝ} (hv : CircleSmooth L v) :
+    ∃ x, deriv (deriv v) x = 0 := by
+  obtain ⟨x, _, hx⟩ := exists_deriv_eq_zero hL
+    (hv.1.continuous_deriv (by simp)).continuousOn
+    (by simpa only [deriv_comp_add_const, zero_add] using
+      (congrArg (fun f : ℝ → ℝ => deriv f 0) (funext hv.2)).symm)
+  exact ⟨x, hx⟩
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_427152.main) := by
   intro h
-  let L : ℝ := 2 * Real.pi
-  have hL : 0 < L := by dsimp [L]; positivity
-  have hc (c : ℝ) : CircleSmooth L (fun _ => c) := ⟨contDiff_const, fun _ => rfl⟩
-  have he := h L hL (fun _ => 0) (fun _ => -1) (fun _ => 1) (hc _) (hc _) (hc _) (fun _ => by norm_num)
-  obtain ⟨v, ⟨hv, hp⟩, hvEq⟩ := he.mp ⟨fun _ => -1, hc _, by intro x; simp⟩
-  have hshift : (fun x => v (x + L)) = v := funext hp
-  have hdper : Function.Periodic (deriv v) L := by
-    intro x
-    rw [← deriv_comp_add_const, hshift]
-  have hdiff := (contDiff_infty_iff_deriv.mp (contDiff_infty_iff_deriv.mp hv).2).1
-  have hi := intervalIntegral.integral_deriv_eq_sub' (a := 0) (b := L) (deriv v) (funext hvEq) (fun x _ => hdiff x) continuous_const.continuousOn
-  rw [hdper.eq, sub_self] at hi
-  simp at hi
-  linarith
+  have smooth (c : ℝ) : CircleSmooth 1 (fun _ => c) := ⟨contDiff_const, fun _ => rfl⟩
+  obtain ⟨v, hv, hd⟩ := (h 1 (by norm_num) (fun _ => 0) (fun _ => -1) (fun _ => 1)
+    (smooth 0) (smooth (-1)) (smooth 1) (by intro x; norm_num)).mp
+      ⟨fun _ => -1, smooth (-1), by intro x; simp⟩
+  obtain ⟨x, hx⟩ := second_deriv_zero (by norm_num) hv
+  simp only [hd x, one_ne_zero] at hx
