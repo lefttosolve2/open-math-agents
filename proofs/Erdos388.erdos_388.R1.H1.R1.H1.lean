@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos388_erdos_388_R1_H1_R1
+open Finset
 
 -- Step Erdos388.erdos_388.R1.H1.R1.H1: hypothesis H1 of reduction Erdos388.erdos_388.R1.H1.R1
 -- Credit: @luciuscarr
@@ -10,13 +11,13 @@ theorem OMA.solution : OMA.R_Erdos388_erdos_388_R1_H1_R1.H1 := by
   ext ⟨a, b⟩
   simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
   intro hab heq
-  have hlt : ∏ i ∈ Finset.Icc 1 k₁, (a + i) < ∏ j ∈ Finset.Icc 1 k₁, (b + j) := by
-    apply Finset.prod_lt_prod_of_nonempty
-    · intro i hi; simp only [Finset.mem_Icc] at hi; omega
-    · intro i hi; simp only [Finset.mem_Icc] at hi; omega
+  have hlt : ∏ i ∈ Icc 1 k₁, (a + i) < ∏ j ∈ Icc 1 k₁, (b + j) := by
+    apply prod_lt_prod_of_nonempty
+    · intro i hi; simp only [mem_Icc] at hi; omega
+    · intro i hi; simp only [mem_Icc] at hi; omega
     · exact ⟨1, by simp; omega⟩
-  have hle : ∏ j ∈ Finset.Icc 1 k₁, (b + j) ≤ ∏ j ∈ Finset.Icc 1 k₂, (b + j) := by
-    apply Finset.prod_le_prod_of_subset_of_one_le'
-    · exact Finset.Icc_subset_Icc le_rfl h12
+  have hle : ∏ j ∈ Icc 1 k₁, (b + j) ≤ ∏ j ∈ Icc 1 k₂, (b + j) := by
+    apply prod_le_prod_of_subset_of_one_le'
+    · exact Icc_subset_Icc le_rfl h12
     · intro i _ _; omega
   omega
