@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_309159
 
+-- Skew-symmetric operator and spectral argument from @bigdegenenergy, PR #237017.
 open OMA.S_mo_309159
 open Matrix
 
@@ -96,31 +97,19 @@ lemma act_matrix (Y : Matrix (Fin k) (Fin k) ℝ) (hY : Yᵀ = Y) :
   change (Y * lift (Pi.single ⟨(j,b),hjb⟩ 1) + lift (Pi.single ⟨(j,b),hjb⟩ 1) * Y) i a =
     M k Y ⟨(i,a),hia⟩ ⟨(j,b),hjb⟩
   rw [lift_single, Matrix.mul_sub, Matrix.sub_mul]
-  simp only [Matrix.add_apply, Matrix.sub_apply, M, lowerBlock]
-  by_cases hij : i = j
-  · subst j
-    by_cases hab : a = b
-    · subst b; simp [ne_of_gt hia, ne_of_lt hia, hs]
-    · simp [hab, ne_of_gt hia, ne_of_lt hjb, ne_of_lt hia, hs, add_comm]
-  · by_cases hji : j < i
-    · have haj : a ≠ j := by omega
-      by_cases hbi : b < i
-      · have hab : a ≠ b := by omega
-        have hib : i ≠ b := by omega
-        simp [hij, hji, hbi, hab, haj, hib]
-      · by_cases hbi' : b = i
-        · subst b
-          simp [hij, hji, haj, ne_of_gt hia, hs]
-        · by_cases hab : a = b <;> simp [hij, hji, hbi, hbi', hab, haj, Ne.symm hbi', hs, ne_of_gt hjb, ne_of_lt hjb]
-    · have hij' : i < j := by omega
-      have hib : i ≠ b := by omega
-      by_cases haj : a < j
-      · have hab : a ≠ b := by omega
-        simp [hij, hji, haj, hib, hab, ne_of_lt haj]
-      · by_cases haj' : a = j
-        · subst a
-          simp [hij, hji, hib, ne_of_lt hjb, hs]
-        · by_cases hab : a = b <;> simp [hij, hji, haj, haj', hib, hab, eq_comm, hs, ne_of_gt hjb, ne_of_lt hjb, not_lt_of_ge hjb.le]
+  have mul_unit (u v : Fin k) :
+      (Y * Matrix.single u v (1 : ℝ)) i a = if a = v then Y i u else 0 := by
+    split_ifs with h
+    · subst v; simp
+    · exact Matrix.mul_single_apply_of_ne 1 u v i a h Y
+  have unit_mul (u v : Fin k) :
+      (Matrix.single u v (1 : ℝ) * Y) i a = if i = u then Y v a else 0 := by
+    split_ifs with h
+    · subst u; simp
+    · exact Matrix.single_mul_apply_of_ne 1 u v i a h Y
+  simp only [Matrix.add_apply, Matrix.sub_apply, mul_unit, unit_mul, M, lowerBlock]
+  clear mul_unit unit_mul
+  split_ifs <;> first | omega | (subst_vars; simp [hs, add_comm])
 
 lemma diag_matrix (d : Fin k → ℝ) :
     LinearMap.toMatrix' (act (diagonal d)) = diagonal (fun x : Pairs k => d x.1.1 + d x.1.2) := by
