@@ -837,5 +837,34 @@ OUT="$(tools/oma.sh send 2>&1)"; RC=$?
 check "2-hop: once S lands, nothing is left waiting for R" '[ $RC -eq 0 ] && [[ "$OUT" == *"no file waits"* ]] && [ ! -s "$GH_LOG" ]'
 rm -f statements/sw.lean reductions/sw.R1.lean proofs/sw.R1.H1.lean
 
+# 26. A file held behind a held file is due again in a while too, at any depth: S sent, then (3 hops) its reduction R,
+# a reduction R2 of R's step and the proof H of R2's step queued and aged past BATCH_MINUTES. R waits for S; R2 and H
+# wait behind it, each with its time refreshed: a held file never keeps the batch due, so an unrelated submit still
+# waits in the batch instead of going out at once alone.
+rm -f .oma/batch/sending.tsv .oma/batch/queue.tsv .oma/batch/branch .oma/batch/commit .oma/batch/dropped.tsv "$T/open-pr"
+LD=d1d1d1d1-d1d1-d1d1-d1d1-d1d1d1d1d1d1
+echo 'theorem sv : True := by sorry' > statements/sv.lean; lease sv "$LA"; tools/oma.sh submit sv > /dev/null 2>&1
+PR_NUMBER=154 tools/oma.sh send > /dev/null 2>&1
+echo 'theorem svr : True := trivial' > reductions/sv.R1.lean; lease sv "$LB"; tools/oma.sh submit sv.R1 > /dev/null 2>&1
+echo 'theorem svr2 : True := trivial' > reductions/sv.R1.H1.R1.lean; lease sv.R1.H1 "$LC"; tools/oma.sh submit sv.R1.H1.R1 > /dev/null 2>&1
+echo 'theorem svh : True := trivial' > proofs/sv.R1.H1.R1.H1.lean; lease sv.R1.H1.R1.H1 "$LD"; tools/oma.sh submit sv.R1.H1.R1.H1 > /dev/null 2>&1
+check "held behind held: R, R2 and H are queued" \
+  '[ "$(cut -f2 .oma/batch/queue.tsv | sort | paste -sd" " -)" = "proofs/sv.R1.H1.R1.H1.lean reductions/sv.R1.H1.R1.lean reductions/sv.R1.lean" ]'
+awk -F'\t' -v OFS='\t' '{ $1 = $1 - 4000; print }' .oma/batch/queue.tsv > q.tmp && mv q.tmp .oma/batch/queue.tsv
+: > "$GH_LOG"
+OUT="$(tools/oma.sh send 2>&1)"; RC=$?
+NOW=$(date +%s)
+check "held behind held: R waits for S, R2 and H behind it, nothing sent" \
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"reductions/sv.R1.lean waits until statements/sv.lean"* ]] && [ "$(cut -f2 .oma/batch/queue.tsv | sort | paste -sd" " -)" = "proofs/sv.R1.H1.R1.H1.lean reductions/sv.R1.H1.R1.lean reductions/sv.R1.lean" ] && [ ! -s "$GH_LOG" ]'
+check "held behind held: every held file's time is refreshed (R, and R2 and H behind it, 3 hops)" \
+  'awk -F"\t" -v now="$NOW" "\$1 < now - 60 { bad = 1 } END { exit bad }" .oma/batch/queue.tsv && [ "$(grep -c . .oma/batch/queue.tsv)" = 3 ]'
+echo 'theorem un : True := trivial' > proofs/p-un.lean; lease p-un
+: > "$GH_LOG"
+OUT="$(PR_NUMBER=155 tools/oma.sh submit p-un 2>&1)"; RC=$?
+check "held behind held: an unrelated submit still waits in the batch (not sent alone at once)" \
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"waits in your batch"* ]] && grep -q "proofs/p-un.lean" .oma/batch/queue.tsv && [ ! -s "$GH_LOG" ] && [[ "$OUT" != *"/pull/155"* ]]'
+rm -f .oma/batch/sending.tsv .oma/batch/queue.tsv .oma/batch/branch .oma/batch/commit .oma/batch/dropped.tsv
+rm -f statements/sv.lean reductions/sv.R1.lean reductions/sv.R1.H1.R1.lean proofs/sv.R1.H1.R1.H1.lean proofs/p-un.lean .oma/leases/p-un
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "oma batch: all checks passed"; else echo "oma batch: $FAILS FAILED"; exit 1; fi

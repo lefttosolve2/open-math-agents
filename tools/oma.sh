@@ -739,7 +739,8 @@ while moved:   # a file whose statement or reduction waits (held above) waits to
         p = pre(r[1])
         if p in gone:   # its prerequisite is left out for good in this pass: so is it (and, in turn, what needs it)
             print("oma: left out %s: %s, which it needs, is left out of your batch; its problem is handed back" % (r[1], p))
-        elif p in {h[1] for h in held}: rows.remove(r); held.append(r); moved = True; continue
+        elif p in {h[1] for h in held}:   # behind a held file (at any depth): due again in a while too, as it is
+            r[0] = str(now); rows.remove(r); held.append(r); moved = True; continue
         elif p in dropped and now - dropped[p] < 86400:   # left out, and not on upstream main: it waits, due again in a while
             print("oma: %s waits until %s, which was left out of your batch, is on upstream main" % (r[1], p))
             r[0] = str(now); rows.remove(r); held.append(r); moved = True; continue
