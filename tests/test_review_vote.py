@@ -331,6 +331,15 @@ class DecidableFirst(Base):
         self.assertIn("/git/trees", writes[0][1])
         self.assertIn(("POST", f"repos/{rv.REPO}/actions/workflows/deploy-cloudflare.yml/dispatches"), gh.calls)
 
+    def test_the_deploy_dispatch_is_counted_as_a_write(self):
+        """Review 12 Dec: the dispatch bypassed the write counter (and WRITE_GAP)."""
+        gh = GitHub(self.waiting + [self.ready], {88: ["alice", "bob"]})
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "MAX_WRITES", 3 * rv.COMMIT_ATTEMPTS + 2):
+            rv.main()
+        writes = [c for c in gh.calls if c[0] in ("POST", "PATCH", "PUT")]
+        self.assertIn(("POST", f"repos/{rv.REPO}/actions/workflows/deploy-cloudflare.yml/dispatches"), writes)
+        self.assertEqual(rv._writes["n"], len(writes))  # tree, commit, main, comment, close and the dispatch
+
     def test_eligible_report_is_recorded_when_the_time_budget_cuts_the_round_robin(self):
         clock = {"t": 0.0}
 

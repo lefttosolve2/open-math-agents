@@ -706,8 +706,8 @@ def main():
     save_state(state)
     print(f"{done} reports read, {wrote} recorded, {_writes['n']} writes, {time.monotonic() - start:.0f} s")
     if wrote and not DRY:
-        try:
-            api(f"repos/{REPO}/actions/workflows/deploy-cloudflare.yml/dispatches", "POST", {"ref": "main"})
+        try:  # counted and spaced like every write (reserved: the findings are on main, the deploy must follow)
+            write(f"repos/{REPO}/actions/workflows/deploy-cloudflare.yml/dispatches", "POST", {"ref": "main"}, reserved=True)
         except RuntimeError as e:
             print(f"deploy dispatch failed: {e}")
 

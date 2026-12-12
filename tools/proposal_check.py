@@ -42,36 +42,84 @@ def norm_title(t):
     return re.sub(r"[^a-z0-9]+", "", t)
 
 
+def _load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+class Catalogue:
+    """What is already listed (core, extra sources, MathOverflow, accepted proposals), read once. Reading the data
+    files takes about 1.3 s; tools/proposal_vote.py used to read them again for every open proposal, so a pass under
+    its 300 s limit reached only the ~100 oldest of ~650 (Dec 2026). known(skip_file) gives the same answer as reading
+    the files again, as long as they did not change in between."""
+
+    def __init__(self):
+        ids, titles = set(), set()
+
+        def add(i, t):
+            ids.add(i)
+            n = norm_title(t or "")
+            if len(n) >= 8:
+                titles.add(n)
+
+        D = lambda f: _load(os.path.join(ROOT, "data", f))
+        for p in D("catalog.json")["problems"]:
+            add(p["id"], p.get("title"))
+        for p in D("extra.json")["problems"]:
+            add(p["id"], p.get("title"))
+        for r in D("extra2.json")["rows"]:
+            add(r[0], r[1])
+        with gzip.open(os.path.join(ROOT, "data", "extra3.json.gz"), "rt", encoding="utf-8") as f:
+            for r in json.load(f)["rows"]:
+                add(f"mo-{r[0]}", r[1])
+        self.base_ids, self.base_titles = frozenset(ids), frozenset(titles)
+        self.proposals = []  # (file name, id, normalized title or None, merged this pass) per content/proposals/*.json
+        pdir = os.path.join(ROOT, "content", "proposals")
+        if os.path.isdir(pdir):
+            for f in os.listdir(pdir):
+                if f.endswith(".json"):
+                    try:
+                        p = _load(os.path.join(pdir, f))
+                        self.proposals.append(self._entry(f, p.get("id", f[:-5]), p.get("title")))
+                    except Exception:
+                        pass
+        self._rebuild()
+
+    @staticmethod
+    def _entry(f, i, t, merged=False):
+        hash(i)  # an unusable id skips the file, as before (it failed in set.add)
+        try:
+            n = norm_title(t or "")
+        except Exception:  # a title that is not text: the id still counts, as before (added before the title)
+            n = ""
+        return (f, i, n if len(n) >= 8 else None, merged)
+
+    def _union(self, entries):
+        return (self.base_ids | {e[1] for e in entries},
+                self.base_titles | {e[2] for e in entries if e[2] is not None})
+
+    def _rebuild(self):
+        self._all = tuple(frozenset(s) for s in self._union(self.proposals))
+
+    def add(self, filename, pid, title):
+        """A proposal accepted since the files were read (merged during this pass), as content/proposals/<filename>.
+        It is never left out by known(skip_file): another pull request adding the same file is a duplicate."""
+        self.proposals.append(self._entry(filename, pid, title, merged=True))
+        self._rebuild()
+
+    def known(self, skip_file=None):
+        """(ids, titles), leaving out content/proposals/<skip_file> as read from the checkout (the proposal being
+        checked), but not a proposal merged during this pass (add()). Read-only sets."""
+        keep = [e for e in self.proposals if e[0] != skip_file or e[3]]
+        if len(keep) == len(self.proposals):
+            return self._all
+        return self._union(keep)
+
+
 def known_catalogue(skip_file=None):
     """Ids and normalized titles already listed (core, extra sources, MathOverflow, accepted proposals)."""
-    ids, titles = set(), set()
-
-    def add(i, t):
-        ids.add(i)
-        n = norm_title(t or "")
-        if len(n) >= 8:
-            titles.add(n)
-
-    D = lambda f: json.load(open(os.path.join(ROOT, "data", f), encoding="utf-8"))
-    for p in D("catalog.json")["problems"]:
-        add(p["id"], p.get("title"))
-    for p in D("extra.json")["problems"]:
-        add(p["id"], p.get("title"))
-    for r in D("extra2.json")["rows"]:
-        add(r[0], r[1])
-    with gzip.open(os.path.join(ROOT, "data", "extra3.json.gz"), "rt", encoding="utf-8") as f:
-        for r in json.load(f)["rows"]:
-            add(f"mo-{r[0]}", r[1])
-    pdir = os.path.join(ROOT, "content", "proposals")
-    if os.path.isdir(pdir):
-        for f in os.listdir(pdir):
-            if f.endswith(".json") and f != skip_file:
-                try:
-                    p = json.load(open(os.path.join(pdir, f), encoding="utf-8"))
-                    add(p.get("id", f[:-5]), p.get("title"))
-                except Exception:
-                    pass
-    return ids, titles
+    ids, titles = Catalogue().known(skip_file)
+    return set(ids), set(titles)
 
 
 def check(obj, filename, author=None, known=None):
