@@ -217,11 +217,13 @@ class Throttle(Base):
         self.assertFalse([c for c in api.call_args_list if c.args[1:2] == ("POST",)])
 
 
-def report(n, *, created, updated=None, comments=1, finding="The formal statement does not say what the problem says"):
+def report(n, *, created, updated=None, comments=1, finding="The formal statement does not say what the problem says",
+           evidence=None):
     """A labeled report made with the form, as the Issues list API returns it."""
     i = issue(n, created=created, updated=updated or created)
     i["comments"] = comments
-    i["body"] = f"### Problem or step id\n\np-{n}\n\n### Finding\n\n{finding}\n\n### Evidence\n\nhttps://example.org/{n}\n"
+    evidence = evidence if evidence is not None else f"https://example.org/{n}"
+    i["body"] = f"### Problem or step id\n\np-{n}\n\n### Finding\n\n{finding}\n\n### Evidence\n\n{evidence}\n"
     return i
 
 
@@ -532,6 +534,43 @@ class GroupedCommits(Base):
         self.assertEqual(len(gh.commits), 1)
         self.assertEqual(len(gh.closed()), len(gh.files[rv.CR_PATH]["flagged"]))
         self.assertLess(len(gh.closed()), 20, "the pass stopped early to keep time for the commit")
+
+
+class EvidenceFormat(Base):
+    def test_recorded_evidence_preserves_math_and_removes_sentence_punctuation_from_links(self):
+        evidence = ("For 0 < n > 5, fun x => x. See https://oeis.org/A101312. "
+                    "Again https://oeis.org/A101312, [literal](https://example.org/colon:), <https://example.org/dot.>.")
+        old = NOW - dt.timedelta(hours=30)
+        first = report(11, created=old, comments=3, evidence=evidence)
+        settled = report(12, created=old, comments=3, evidence=evidence, finding="The problem was already settled elsewhere")
+        gh = GitHub([first, settled], {n: ["alice", "bob"] for n in (11, 12)})
+        proof_lookup = "proof_on_main" if hasattr(rv, "proof_on_main") else "exists_on_main"
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, proof_lookup, return_value=False), \
+                mock.patch.object(rv.pv, "qualifies", return_value=(True, "ok")), \
+                mock.patch.object(rv.proposal_check, "known_catalogue", return_value=({"p-11", "p-12"}, None)):
+            rv.main()
+        entry = gh.files[rv.CR_PATH]["flagged"]["p-11"]
+        self.assertIn("0 < n > 5, fun x => x", entry["reason"])
+        self.assertEqual(entry["evidence"], ["https://oeis.org/A101312", "https://example.org/colon:", "https://example.org/dot.",
+                                              f"https://github.com/{rv.REPO}/issues/11"])
+        self.assertEqual(gh.files[rv.SE_PATH]["entries"]["p-12"]["source"], "https://oeis.org/A101312")
+        # Other readers of plain text still use the original cleaner.
+        self.assertEqual(rv.clean("0 < n > 5", 100), "0 n 5")
+
+    def test_limit_applies_to_distinct_cleaned_links(self):
+        urls = [f"https://example.org/{i}" for i in range(7)]
+        text = f"{urls[0]}: {urls[0]}; " + ", ".join(urls)
+        self.assertEqual(rv.evidence_links(text), urls[:6])
+
+    def test_review_form_options_are_plain_strings(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML is unavailable")
+        form = yaml.safe_load((TOOLS.parent / ".github/ISSUE_TEMPLATE/review-report.yml").read_text())
+        options = next(item for item in form["body"] if item.get("id") == "kind")["attributes"]["options"]
+        self.assertTrue(all(isinstance(value, str) for value in options), options)
+        self.assertIn("The result is genuinely new: I checked it (confirmation)", options)
 
 
 class ObjectionsKeepTheLightRule(GroupedCommits):
