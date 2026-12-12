@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos358_erdos_358_variants_prime_set_R1
+open Finset
 
 -- Credit: @Oceanswave
 /-! Odd-prime prefix-sum interval bijection, representation finiteness, and `ℕ∞` `limsup`
@@ -10,7 +11,7 @@ open scoped Classical
 theorem OMA.solution : OMA.R_Erdos358_erdos_358_variants_prime_set_R1.H1 := by
   intro h2
   let p : ℕ → ℕ := Nat.nth Nat.Prime
-  let P : ℕ → ℕ := fun m => ∑ i ∈ Finset.Icc 1 m, p i
+  let P : ℕ → ℕ := fun m => ∑ i ∈ Icc 1 m, p i
   have hp_prime : ∀ i, (p i).Prime := fun i =>
     Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime i
   have hp_two : ∀ i, 2 ≤ p i := fun i => (hp_prime i).two_le
@@ -19,25 +20,25 @@ theorem OMA.solution : OMA.R_Erdos358_erdos_358_variants_prime_set_R1.H1 := by
   have hP_strict : StrictMono P := by
     refine strictMono_nat_of_lt_succ fun m => ?_
     dsimp only [P]
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
+    rw [sum_Icc_succ_top (by omega : 1 ≤ m + 1)]
     have := hp_two (m + 1)
     omega
   have hfin : ∀ n : ℕ, 1 ≤ n → (Erdos358.intervalRepresentations p n).Finite := by
     intro n hn
-    refine ((Finset.Icc 1 n ×ˢ Finset.Icc 1 n : Finset (ℕ × ℕ)).finite_toSet).subset ?_
+    refine ((Icc 1 n ×ˢ Icc 1 n : Finset (ℕ × ℕ)).finite_toSet).subset ?_
     rintro ⟨u, v⟩ ⟨hu, hv, hsum⟩
     have huv : u ≤ v := by
       by_contra hlt
-      rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty] at hsum
+      rw [Icc_eq_empty (by omega), sum_empty] at hsum
       omega
     have hv_le : v ≤ n := by
-      have hv_mem : v ∈ Finset.Icc u v := Finset.mem_Icc.mpr ⟨huv, le_rfl⟩
-      have h1 : p v ≤ ∑ i ∈ Finset.Icc u v, p i :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) hv_mem
+      have hv_mem : v ∈ Icc u v := mem_Icc.mpr ⟨huv, le_rfl⟩
+      have h1 : p v ≤ ∑ i ∈ Icc u v, p i :=
+        single_le_sum (fun _ _ => Nat.zero_le _) hv_mem
       have h2 := hp_ge_id v
       omega
-    exact Finset.mem_coe.mpr (Finset.mem_product.mpr
-      ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, Finset.mem_Icc.mpr ⟨by omega, hv_le⟩⟩)
+    exact mem_coe.mpr (mem_product.mpr
+      ⟨mem_Icc.mpr ⟨by omega, by omega⟩, mem_Icc.mpr ⟨by omega, hv_le⟩⟩)
   have hunbounded : ∀ k : ℕ, ∃ n : ℕ, k ≤ Erdos358.f p n := by
     intro k
     obtain ⟨n, hn, s, hscard, hs⟩ := h2 k
@@ -48,18 +49,18 @@ theorem OMA.solution : OMA.R_Erdos358_erdos_358_variants_prime_set_R1.H1 := by
       ⟨(a.1 + 1, b a), by
         have hlt : a.1 < b a := hP_strict.lt_iff_lt.mp (by have := hb a; omega)
         refine ⟨by omega, by omega, ?_⟩
-        have hunion : Finset.Icc 1 (b a) = Finset.Icc 1 a.1 ∪ Finset.Icc (a.1 + 1) (b a) := by
+        have hunion : Icc 1 (b a) = Icc 1 a.1 ∪ Icc (a.1 + 1) (b a) := by
           ext i
-          simp only [Finset.mem_Icc, Finset.mem_union]
+          simp only [mem_Icc, mem_union]
           omega
-        have hdisj : Disjoint (Finset.Icc 1 a.1) (Finset.Icc (a.1 + 1) (b a)) := by
-          rw [Finset.disjoint_left]
+        have hdisj : Disjoint (Icc 1 a.1) (Icc (a.1 + 1) (b a)) := by
+          rw [disjoint_left]
           intro i hi1 hi2
-          simp only [Finset.mem_Icc] at hi1 hi2
+          simp only [mem_Icc] at hi1 hi2
           omega
-        have hPeq : P (b a) = P a.1 + ∑ i ∈ Finset.Icc (a.1 + 1) (b a), p i := by
+        have hPeq : P (b a) = P a.1 + ∑ i ∈ Icc (a.1 + 1) (b a), p i := by
           dsimp only [P]
-          rw [hunion, Finset.sum_union hdisj]
+          rw [hunion, sum_union hdisj]
         have := hb a
         omega⟩
     have hφ_inj : Function.Injective φ := by
@@ -75,12 +76,12 @@ theorem OMA.solution : OMA.R_Erdos358_erdos_358_variants_prime_set_R1.H1 := by
     refine Filter.le_limsup_of_frequently_le ?_
     rw [Filter.frequently_atTop]
     intro N
-    let B := (Finset.range N).sup (Erdos358.f p)
+    let B := (range N).sup (Erdos358.f p)
     obtain ⟨n, hn⟩ := hunbounded (max M (B + 1))
     have hNn : N ≤ n := by
       by_contra hlt
-      have hleB : Erdos358.f p n ≤ B := Finset.le_sup (f := Erdos358.f p)
-        (Finset.mem_range.mpr (by omega))
+      have hleB : Erdos358.f p n ≤ B := le_sup (f := Erdos358.f p)
+        (mem_range.mpr (by omega))
       have : B + 1 ≤ Erdos358.f p n := (le_max_right M (B + 1)).trans hn
       omega
     refine ⟨n, hNn, ?_⟩
