@@ -5,11 +5,13 @@ import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 32768 in
+section
 section
 
 namespace A340230.AnchorClasses
-
-def Rough (p n : ℕ) : Prop := ∀ q : ℕ, q.Prime → q ∣ n → p ≤ q
 
 def Adjacent (p s : ℕ) : Prop := p < s ∧ ∀ t : Fin s, p < t.val → ¬t.val.Prime
 instance (p s : ℕ) : Decidable (Adjacent p s) := inferInstanceAs
@@ -26,112 +28,7 @@ def check (good : ℕ → Bool) (budget tau p : ℕ) : List ℕ → Bool
  | s::ss => good tau && (List.range (Nat.log p budget)).all fun j =>
       check good (budget / p^(j+1)) (tau*(j+2)) s ss
 
-private theorem card_prime_pow (p e : ℕ) (hp : p.Prime) :
-    (p^e).divisors.card = e + 1 := by simp [Nat.divisors_prime_pow hp]
-
-theorem check_sound {good : ℕ → Bool} {ps : List ℕ} {p budget tau n : ℕ}
-    (hp : 1 < p) (hc : chain p ps = true) (hq : Rough p n)
-    (hn : n ≠ 0) (hnB : n ≤ budget) (h : check good budget tau p ps = true) :
-    good (tau*n.divisors.card) = true := by
-  induction ps generalizing p budget tau n with
-  | nil =>
-    simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-    by_cases hone : n = 1
-    · simpa [hone] using h.2
-    · have hsmall := hq _ (Nat.minFac_prime hone) (Nat.minFac_dvd n)
-      have hlarge := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (Nat.minFac_dvd n)
-      omega
-  | cons s ss ih =>
-    simp only [chain, Bool.and_eq_true, decide_eq_true_eq] at hc
-    simp only [check, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
-    by_cases hone : n = 1
-    · simpa [hone] using h.1
-    let a := n.minFac
-    let e := padicValNat a n
-    let r := n.divMaxPow a
-    have ha : a.Prime := Nat.minFac_prime hone
-    have hpa := hq _ ha (Nat.minFac_dvd n)
-    have hre : a^e*r = n := Nat.pow_padicValNat_mul_divMaxPow _ _
-    have hnr : r ≠ 0 := by intro z; simp [z] at hre; exact hn hre.symm
-    have hnot : ¬ a ∣ r := Nat.not_dvd_divMaxPow ha.one_lt hn
-    have hcop := (ha.coprime_iff_not_dvd.mpr hnot).pow_left e
-    have ht : n.divisors.card = (e+1)*r.divisors.card := by
-      rw [← hre, hcop.card_divisors_mul, card_prime_pow _ _ ha]
-    have he : 1 ≤ e := (Nat.pow_dvd_iff_le_padicValNat ha.ne_one hn).mp (by simpa [a] using Nat.minFac_dvd n)
-    have hpow : p^e ≤ a^e := Nat.pow_le_pow_left hpa _
-    have hbudget : p^e*r ≤ budget := (Nat.mul_le_mul_right r hpow).trans (hre.le.trans hnB)
-    have hpr : p^e ≤ budget :=
-      (Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hnr)).trans hbudget
-    have her := Nat.le_log_of_pow_le hp hpr
-    have hrough : Rough s r := by
-      intro q hqpr hqd
-      have hdn : q ∣ n := hre ▸ dvd_mul_of_dvd_right hqd _
-      have ha_q : a ≤ q := Nat.minFac_le_of_dvd hqpr.two_le hdn
-      have hne : a ≠ q := by rintro rfl; exact hnot hqd
-      by_contra! hh
-      exact hc.1.2 ⟨q,hh⟩ (lt_of_le_of_lt hpa (lt_of_le_of_ne ha_q hne)) hqpr
-    obtain ⟨j,hj⟩ := Nat.exists_eq_add_of_le he
-    have hje : j+1 = e := by omega
-    have hje2 : j+2 = e+1 := by omega
-    rw [ht, ← Nat.mul_assoc, ← hje2]
-    apply ih (budget := budget / p^e) (lt_trans hp hc.1.1) hc.2 hrough hnr
-    · apply (Nat.le_div_iff_mul_le (pow_pos (Nat.zero_lt_of_lt hp) e)).mpr
-      simpa [hje, Nat.mul_comm] using hbudget
-    · simpa only [hje] using h.2 j (by omega)
-
-def oddPrimes : List ℕ := [5,7,11,13,17,19,23,29,31,37,41,43]
 def B : ℕ := 213536830507
-
-def oddCandidate (tau : ℕ) : Bool := decide (
-    (128 ∣ tau → tau/64 ∈ [2,4,6,8,10,12,14,16,18,20,24]) ∧
-    (192 ∣ tau → tau/32 ∈ [6,12,18,24,30,36,42,48]) ∧
-    (192 ∣ tau → tau/64 % 2 = 1 → tau/64 ∈ [3,9,15,21]) ∧
-    (96 ∣ tau → tau/32 % 2 = 1 → tau/32 ∈ [3,9,15,21,27,45]))
-
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 5000000 in
-theorem odd_anchor {n : ℕ} (hn : n ≠ 0) (hodd : ¬ 2 ∣ n) (hB : n ≤ B) :
-    oddCandidate n.divisors.card = true := by
-  have hR : Rough 3 n := by
-    intro q hp hd
-    have h2 := hp.two_le
-    by_contra! hh
-    have : q = 2 := by omega
-    exact hodd (this ▸ hd)
-  simpa using (@check_sound oddCandidate oddPrimes 3 B 1 n (by decide) (by decide)
-    hR hn hB (by decide))
-
-/-- Cases for a nonsquare odd start, using its odd last term. -/
-theorem even_tau_odd_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 64*K) (hk : 2 ∣ K) :
-    K ∈ [2,4,6,8,10,12,14,16,18,20,24] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.1 (by omega)
-
-/-- Cases for a nonsquare even start. The offset five is odd and 3 divides K. -/
-theorem even_tau_even_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 32*K) (hk : 6 ∣ K) :
-    K ∈ [6,12,18,24,30,36,42,48] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.1 (by omega)
-
-/-- Cases for odd divisor counts divisible by 3 at an odd start. -/
-theorem odd_tau_odd_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 64*K) (hk : 3 ∣ K) (hk' : K%2 = 1) :
-    K ∈ [3,9,15,21] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.2.1 (by omega) (by simpa using hk')
-
-/-- Cases for odd divisor counts divisible by 3 at an even start. -/
-theorem odd_tau_even_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 32*K) (hk : 3 ∣ K) (hk' : K%2 = 1) :
-    K ∈ [3,9,15,21,27,45] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.2.2 (by omega) (by simpa using hk')
 
 end A340230.AnchorClasses
 
@@ -160,62 +57,6 @@ theorem three_dvd_tau_start {m K : ℕ} (hm : m%8 ≠ 5)
   exact (Nat.prime_three.dvd_mul.mp hd).resolve_left (fun hh =>
     (by decide : ¬3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow hh))
 
-theorem square_of_odd_tau {n : ℕ} (hn : n ≠ 0) (hodd : n.divisors.card % 2 = 1) :
-    ∃ r : ℕ, n = r*r := by
-  have he (p : ℕ) (hp : p ∈ n.primeFactors) :
-      n.factorization p / 2 + n.factorization p / 2 = n.factorization p := by
-    have hd := Finset.dvd_prod_of_mem (fun q => n.factorization q + 1) hp
-    rw [← Nat.card_divisors hn] at hd
-    by_contra! h
-    have h2 : 2 ∣ n.factorization p + 1 := by omega
-    have := dvd_trans h2 hd
-    omega
-  refine ⟨∏ p ∈ n.primeFactors, p ^ (n.factorization p / 2), ?_⟩
-  rw [← Finset.prod_mul_distrib]
-  have hf := Nat.prod_factorization_pow_eq_self hn
-  simp only [Finsupp.prod, Nat.support_factorization] at hf
-  refine hf.symm.trans ?_
-  apply Finset.prod_congr rfl
-  intro p hp
-  rw [← pow_add, he p hp]
-
-theorem square_ne_five_mod_eight (r : ℕ) : (r*r)%8 ≠ 5 := by
-  rw [Nat.mul_mod]
-  have h : r%8 < 8 := Nat.mod_lt _ (by decide)
-  interval_cases (r % 8) <;> decide
-
-/-- The divisor count at the start of a seven-term run belongs to this
-specific finite list. -/
-theorem classes_of_run {m K : ℕ} (hm : 0 < m) (hB : m+6 ≤ B)
-    (h : ∀ i < 7, (m+i).divisors.card = 2^i * K) :
-    K ∈ [2,3,4,6,8,9,10,12,14,15,16,18,20,21,24,27,30,36,42,45,48] := by
-  have hK (hk : K%2 = 1) : m%8 ≠ 5 := by
-    have ht : m.divisors.card = K := by simpa using h 0 (by decide)
-    obtain ⟨r, hr⟩ := square_of_odd_tau (by omega : m ≠ 0) (ht ▸ hk)
-    rw [hr]
-    exact square_ne_five_mod_eight r
-  by_cases hodd : m%2 = 1
-  · have ho : ¬2 ∣ m+6 := by omega
-    have ht : (m+6).divisors.card = 64*K := by simpa using h 6 (by decide)
-    by_cases hk : 2 ∣ K
-    · have := even_tau_odd_start (by omega) ho hB ht hk
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-    · have hk' : K%2 = 1 := by omega
-      have := odd_tau_odd_start (by omega) ho hB ht (three_dvd_tau_start (hK hk') h) hk'
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-  · have ho : ¬2 ∣ m+5 := by omega
-    have ht : (m+5).divisors.card = 32*K := by simpa using h 5 (by decide)
-    have hd := three_dvd_tau_start (by omega : m%8 ≠ 5) h
-    by_cases hk : 2 ∣ K
-    · have := even_tau_even_start (by omega) ho (by omega) ht (by omega)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-    · have := odd_tau_even_start (by omega) ho (by omega) ht hd (by omega)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-
 end A340230.AnchorClasses
 end
 
@@ -228,9 +69,6 @@ finite search for OEIS A340230(7).
 -/
 
 namespace A340230.PrimeStart
-
-def Run (m : ℕ) : Prop :=
-  ∀ i < 7, (m+i).divisors.card = 2^i*m.divisors.card
 
 theorem prime_of_two {n : ℕ} (h : n.divisors.card = 2) : n.Prime := by
   have hn : 1 < n := by
@@ -250,160 +88,7 @@ theorem prime_of_two {n : ℕ} (h : n.divisors.card = 2) : n.Prime := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at mem
   omega
 
-private theorem one_of_one {n : ℕ} (h : n.divisors.card = 1) : n = 1 := by
-  have hn : n ≠ 0 := by intro f; simp_all
-  by_contra f
-  have subset : ({1,n} : Finset ℕ) ⊆ n.divisors := by
-    intro d hd
-    rcases Finset.mem_insert.mp hd with rfl | hd
-    · simp [hn]
-    · obtain rfl := Finset.mem_singleton.mp hd
-      simp [hn]
-  have := Finset.card_le_card subset
-  simp [h, Ne.symm f] at this
-
-private theorem tau_pow_mul {p e u : ℕ} (hp : Nat.Prime p) (hu : ¬p ∣ u) :
-    (p^e*u).divisors.card = (e+1)*u.divisors.card := by
-  rw [((hp.coprime_iff_not_dvd.mpr hu).pow_left e).card_divisors_mul,
-      Nat.divisors_prime_pow hp]
-  simp
-
-private theorem three_dvd_tau_four {n : ℕ} (h : n % 8 = 4) :
-    3 ∣ n.divisors.card := by
-  have eq : n = 2^2*(n/4) := by omega
-  have odd : ¬2 ∣ n / 4 := by omega
-  calc
-    3 ∣ (2^2*(n/4)).divisors.card := by rw [tau_pow_mul Nat.prime_two odd]; simp
-    _ = n.divisors.card := by rw [←eq]
-
-/-- A factor with exact 2-adic valuation two would contribute three to its divisor count. -/
-theorem mod_eight {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) : m % 8 = 5 := by
-  have ex (i : ℕ) (hi : i < 7) : (m+i)%8 ≠ 4 := by
-    intro hv
-    have ht := three_dvd_tau_four hv
-    rw [hr i hi, h] at ht
-    interval_cases i <;> norm_num at ht
-  have h0 := ex 0 (by decide)
-  have h1 := ex 1 (by decide)
-  have h2 := ex 2 (by decide)
-  have h3 := ex 3 (by decide)
-  have h4 := ex 4 (by decide)
-  have h5 := ex 5 (by decide)
-  have h6 := ex 6 (by decide)
-  omega
-
-/-- The first two required divisor counts give two simultaneous primes. -/
-theorem two_primes {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m.Prime ∧ ((m+1)/2).Prime := by
-  refine ⟨prime_of_two h, prime_of_two ?_⟩
-  have hm := mod_eight hr h
-  have odd : ¬2 ∣ (m+1)/2 := by omega
-  have h₁ : (m+1).divisors.card = 4 := by simpa [h] using hr 1 (by decide)
-  have eq : 2 ^ 1 * ((m+1)/2) = m+1 := by omega
-  have hτ := tau_pow_mul (e:=1) Nat.prime_two odd
-  rw [eq, h₁] at hτ
-  omega
-
-private theorem not_five (hr : Run 5) : False := by
-  have t := hr 2 (by decide)
-  exact (by decide : ¬((5+2).divisors.card = 2^2*(5:ℕ).divisors.card)) t
-
-/-- The two primes omit two residue classes modulo three. -/
-theorem mod_twenty_four {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 24 = 13 := by
-  have hm := mod_eight hr h
-  obtain ⟨p,q⟩ := two_primes hr h
-  have p3 : ¬ 3 ∣ m := by
-    intro hh
-    have := (Nat.dvd_prime_two_le p (by decide : 2 ≤ 3)).mp hh
-    omega
-  have q3 : ¬ 3 ∣ (m+1)/2 := by
-    intro hh
-    have eq := (Nat.dvd_prime_two_le q (by decide : 2 ≤ 3)).mp hh
-    have f : m=5 := by omega
-    exact not_five (f ▸ hr)
-  omega
-
-/-- The surviving 2-adic exponents of the fourth entry are three and seven. -/
-theorem branch_mod_two {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 48 = 37 ∨ m % 768 = 637 := by
-  have hm := mod_twenty_four hr h
-  obtain ⟨e,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n:=m+3) (by omega) 2 (by decide)
-  have H := tau_pow_mul (e:=e) Nat.prime_two hu
-  have ht : (m+3).divisors.card = 16 := by simpa [h] using hr 3 (by decide)
-  rw [←he, ht] at H
-  have divides : e+1 ∣ 16 := ⟨u.divisors.card,H⟩
-  have bound := Nat.le_of_dvd (by decide : 0 < 16) divides
-  have p := (two_primes hr h).1
-  have he' : e=0 ∨ e=1 ∨ e=3 ∨ e=7 ∨ e=15 := by
-    have : e ≤ 15 := by omega
-    interval_cases e <;> first | decide | norm_num at divides
-  rcases he' with h0 | h1 | h3 | h7 | h15
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e
-    have uu : u.divisors.card=1 := by omega
-    rw [one_of_one uu] at he
-    have mm : m=32765 := by norm_num at he; omega
-    exact False.elim ((by norm_num : ¬Nat.Prime 32765) (mm ▸ p))
-
-/-- The surviving 3-adic exponents of the third entry are one and three. -/
-theorem branch_mod_three {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 9 = 1 ∨ m % 9 = 4 ∨ m % 81 = 25 ∨ m % 81 = 52 := by
-  have hm := mod_twenty_four hr h
-  obtain ⟨e,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n:=m+2) (by omega) 3 (by decide)
-  have H := tau_pow_mul (e:=e) Nat.prime_three hu
-  have ht : (m+2).divisors.card = 8 := by simpa [h] using hr 2 (by decide)
-  rw [←he, ht] at H
-  have divides : e+1 ∣ 8 := ⟨u.divisors.card,H⟩
-  have bound := Nat.le_of_dvd (by decide : 0 < 8) divides
-  have he' : e=0 ∨ e=1 ∨ e=3 ∨ e=7 := by
-    have : e ≤ 7 := by omega
-    interval_cases e <;> first | decide | norm_num at divides
-  rcases he' with h0 | h1 | h3 | h7
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e
-    have uu : u.divisors.card=1 := by omega
-    rw [one_of_one uu] at he
-    have mm : m=2185 := by norm_num at he; omega
-    exact False.elim ((by norm_num : ¬Nat.Prime 2185) (mm ▸ (two_primes hr h).1))
-
-/-- A prime square dividing one of the seven entries must divide it to at least the third power. -/
-theorem square_implies_cube {m p i : ℕ} (hr : Run m) (h : m.divisors.card = 2)
-    (hp : p.Prime) (hi : i < 7) (hs : p^2 ∣ m+i) : p^3 ∣ m+i := by
-  obtain ⟨u, he⟩ := hs
-  by_contra hcube
-  have hu : ¬p ∣ u := by
-    rintro ⟨a, rfl⟩
-    exact hcube ⟨a, by rw [he]; ring⟩
-  have ht := tau_pow_mul (e:=2) hp hu
-  rw [←he, hr i hi, h] at ht
-  have bad : 3 ∣ 2^i*2 := ⟨_,ht⟩
-  interval_cases i <;> norm_num at bad
-
-/-- The largest odd entry has neither 3 nor 5 as a prime factor. -/
-theorem last_coprime_thirty {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    (m+6).Coprime 30 := by
-  have hm := mod_twenty_four hr h
-  have hq := (two_primes hr h).2
-  have n5 : ¬5 ∣ m+6 := by
-    intro h5
-    have hh : 5 ∣ (m+1)/2 := by omega
-    have := (Nat.dvd_prime_two_le hq (by decide : 2 ≤ 5)).mp hh
-    omega
-  have n3 : ¬3 ∣ m+6 := by omega
-  have n2 : ¬2 ∣ m+6 := by omega
-  have h2 := Nat.prime_two.coprime_iff_not_dvd.mpr n2
-  have h3 := Nat.prime_three.coprime_iff_not_dvd.mpr n3
-  have h5 := (by decide : Nat.Prime 5).coprime_iff_not_dvd.mpr n5
-  exact (h2.mul_left (h3.mul_left h5)).symm
-
 end A340230.PrimeStart
-
 
 end
 
@@ -451,46 +136,6 @@ theorem first_two {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
   rw [heq, h 1 (by decide), show (2:ℕ).divisors.card = 2 by decide] at hmul
   exact ⟨h8, by simpa using h 0 (by decide), by omega⟩
 
-/-- About three quarters of the admissible anchors in this class are multiples
-of 15. Both complementary factors in the first two entries must then be prime. -/
-theorem anchor_fifteen {m : ℕ} (h15 : 15 ∣ m+6)
-    (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
-    m%120 = 69 ∧ (m/3).Prime ∧ ((m+1)/10).Prime := by
-  obtain ⟨h8,h0,h1⟩ := first_two h
-  have hm : m % 120 = 69 := by omega
-  have h3 := four_at_prime Nat.prime_three (by omega : m≠0) (by omega) h0
-  have h5 := four_at_prime (by decide : Nat.Prime 5) (by omega : (m+1)/2≠0) (by omega) h1
-  have h5q : ((m+1)/2)/5=(m+1)/10 := by omega
-  rw [h5q] at h5
-  norm_num at h3 h5
-  exact ⟨hm, h3.resolve_left (by omega), h5.resolve_left (by omega)⟩
-
-/-- A test with a finite product of small primes. If a divisor of the product
-occurs in n, test whether its complementary prime could avoid the product. -/
-def semiprimeTrial (cut mask n : ℕ) : Bool :=
-  let g := n.gcd mask
-  if g == 1 then true else
-    let p := g.minFac
-    n == p^3 || n/p ≤ cut || (n/p).gcd mask == 1
-
-theorem semiprimeTrial_sound {cut mask n : ℕ} (hn : n ≠ 0) (ht : n.divisors.card = 4)
-    (hmask : ∀ a, Nat.Prime a → a ∣ mask → a ≤ cut) : semiprimeTrial cut mask n = true := by
-  let g := n.gcd mask
-  by_cases hg : g = 1
-  · simp [semiprimeTrial, ← show g = n.gcd mask from rfl, hg]
-  have hp : g.minFac.Prime := Nat.minFac_prime hg
-  have hd : g.minFac ∣ n := (Nat.minFac_dvd g).trans (Nat.gcd_dvd_left _ _)
-  change (if g == 1 then true else n == g.minFac^3 || n/g.minFac ≤ cut ||
-      (n/g.minFac).gcd mask == 1) = true
-  simp only [beq_iff_eq, if_neg hg, Bool.or_eq_true, decide_eq_true_eq]
-  rcases four_at_prime hp hn hd ht with hc | hpr
-  · exact Or.inl (Or.inl hc)
-  ·
-    by_cases small : n/g.minFac ≤ cut
-    · exact Or.inl (Or.inr small)
-    · right
-      exact hpr.coprime_iff_not_dvd.mpr fun hdiv => small (hmask _ hpr hdiv)
-
 end A340230.FourStart
 end
 
@@ -520,59 +165,6 @@ theorem stripPow_eq (p k n : ℕ) (hp : 1 < p) (hn : n ≠ 0) :
       rw [stripPow,if_pos hd,ih _ nz]
       exact (eq ▸ Nat.maxPowDvdDiv_base_mul hp nz).symm
     · rw [stripPow,if_neg hd,Nat.maxPowDvdDiv_of_not_dvd (fun dv => hd (Nat.mod_eq_zero_of_dvd dv))]
-
-/-- At each prime, the divisor-count factor must divide the advertised count. -/
-def stripList : List ℕ → ℕ → ℕ → Option (ℕ × ℕ)
-  | [], n, t => some (n,t)
-  | p::ps, n, t =>
-    let er := stripPow p 48 n
-    if t % (er.1+1) = 0 then stripList ps er.2 (t/(er.1+1)) else none
-
-def strip (n t : ℕ) : Option (ℕ × ℕ) := stripList [2,3,5,7] n t
-
-theorem stripList_sound (ps : List ℕ) (n t : ℕ)
-    (primes : ∀ p ∈ ps, Nat.Prime p) (hn : n ≠ 0) (ht : n.divisors.card=t) :
-    ∃ r t', stripList ps n t = some (r,t') ∧ 0<r ∧ r.divisors.card=t' ∧
-      r∣n ∧ ∀ p∈ps, ¬p∣r := by
-  induction ps generalizing n t with
-  | nil => exact ⟨n,t,rfl,Nat.pos_of_ne_zero hn,ht,dvd_rfl,by simp⟩
-  | cons p ps ih =>
-    have hp := primes p (by simp)
-    let e := padicValNat p n
-    let u := n.divMaxPow p
-    have hprod : p^e*u = n := Nat.pow_padicValNat_mul_divMaxPow p n
-    have ud : u∣n := hprod ▸ dvd_mul_left u _
-    have un : u ≠ 0 := fun h => hn (by simpa [h] using hprod.symm)
-    have pu : ¬p∣u := Nat.not_dvd_divMaxPow hp.one_lt hn
-    have hfactor : (e+1)*u.divisors.card=t := by
-      rw [←ht,←hprod,((hp.coprime_iff_not_dvd.mpr pu).pow_left e).card_divisors_mul,
-        Nat.divisors_prime_pow hp]
-      simp
-    have hmod : t % (e+1) = 0 := Nat.mod_eq_zero_of_dvd ⟨_,hfactor.symm⟩
-    have hcard : u.divisors.card=t/(e+1) := by
-      rw [←hfactor,Nat.mul_div_cancel_left _ (by omega)]
-    obtain ⟨r,t',ok,rpos,rt,ru,exclude⟩ := ih u (t/(e+1)) (fun q h => primes q (by simp [h])) un hcard
-    refine ⟨r,t',?_,rpos,rt,ru.trans ud,?_⟩
-    · simp only [stripList,stripPow_eq p 48 n hp.one_lt hn]
-      change (if t%(e+1)=0 then stripList ps u (t/(e+1)) else none)=_
-      rwa [if_pos hmod]
-    · intro q hq hd
-      rcases List.mem_cons.mp hq with rfl | hmem
-      · exact pu (hd.trans ru)
-      · exact exclude q hmem hd
-
-/-- An exact initial divisor count always survives peeling, and the remaining
-integer has no prime divisor below eleven. -/
-theorem strip_sound {n t : ℕ} (hn : n≠0) (ht : n.divisors.card=t) :
-    ∃ r t', strip n t=some (r,t') ∧ 0<r ∧ r.divisors.card=t' ∧
-      (∀ p : ℕ, p.Prime → p∣r → 11≤p) := by
-  have primes : ∀ p∈([2,3,5,7] : List ℕ), Nat.Prime p := by decide
-  obtain ⟨r,t',h,hr,hc,_,excluded⟩ := stripList_sound _ n t primes hn ht
-  refine ⟨r,t',h,hr,hc,?_⟩
-  intro p hp hd
-  by_contra! small
-  have cases : ∀ q : Fin 11, q.val.Prime → q.val ∈ ([2,3,5,7] : List ℕ) := by decide
-  exact excluded p (cases ⟨p,small⟩ hp) hd
 
 end A340230.StripCounts
 end
@@ -646,18 +238,6 @@ theorem DivisorChain.rough_power {lo t n h : ℕ} (c : DivisorChain lo t n) (pos
       omega
   exact (Nat.pow_le_pow_right positive hle).trans hn
 
-/-- A prime divisor of the divisor count forces a prime power in the integer. -/
-theorem DivisorChain.forced_power {ℓ lo t n : ℕ} (hℓ : ℓ.Prime) (chain : DivisorChain lo t n)
-    (hd : ℓ ∣ t) : ∃ p, p.Prime ∧ p^(ℓ-1) ∣ n := by
-  induction chain with
-  | one => exact False.elim (hℓ.not_dvd_one hd)
-  | @step lo p e t r hp hlo he tail ih =>
-    rcases hℓ.dvd_mul.mp hd with h | h
-    · have lb := Nat.le_of_dvd (by omega : 0 < e+1) h
-      exact ⟨p, hp, dvd_mul_of_dvd_left (pow_dvd_pow p (by omega : ℓ-1 ≤ e)) r⟩
-    · obtain ⟨p, hp, hw⟩ := ih h
-      exact ⟨p, hp, dvd_mul_of_dvd_right hw _⟩
-
 end A340230
 end
 
@@ -672,109 +252,11 @@ inductive Chain : ℕ → ℕ → ℕ → Prop
       (tail : Chain (p+1) k u) :
       Chain lo (v+k) (p ^ (2^v-1) * u)
 
-private theorem eq_one_of_card_one {n : ℕ} (hn : n ≠ 0) (h : n.divisors.card = 1) : n = 1 := by
-  by_contra hh
-  have hs : ({1,n} : Finset ℕ) ⊆ n.divisors := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl <;> simp [Nat.mem_divisors, hn]
-  have bound := Finset.card_le_card hs
-  simp [Ne.symm hh, h] at bound
-
-/-- Every integer in the specified divisor-count class is represented. -/
-theorem chain_of_tau (k n lo : ℕ) (hn : n ≠ 0) (ht : n.divisors.card = 2^k)
-    (rough : ∀ p : ℕ, p.Prime → p ∣ n → lo ≤ p) : Chain lo k n := by
-  induction k using Nat.strong_induction_on generalizing n lo with
-  | h k ih =>
-    by_cases hk : k = 0
-    · subst k
-      have h1 := eq_one_of_card_one hn (by simpa using ht)
-      subst n
-      exact .one lo
-    have hn1 : n ≠ 1 := by
-      rintro rfl
-      simp at ht
-      exact hk (Nat.pow_right_injective (by decide : 2 ≤ 2) (by simpa using ht.symm : 2^k = 2^0))
-    let p := n.minFac
-    let e := n.factorization p
-    let u := n / p^e
-    have hp : p.Prime := Nat.minFac_prime hn1
-    have hpn : p ∣ n := Nat.minFac_dvd n
-    have he : 0 < e := hp.factorization_pos_of_dvd hn hpn
-    have hu : 0 < u := Nat.ordCompl_pos p hn
-    have hnot : ¬ p ∣ u := Nat.not_dvd_ordCompl hp hn
-    have hm : p ^ e * u = n := Nat.ordProj_mul_ordCompl_eq_self n p
-    have htau : n.divisors.card = (e+1)*u.divisors.card := by
-      conv_lhs => rw [← hm]
-      rw [((Nat.coprime_ordCompl hp hn).pow_left e).card_divisors_mul, Nat.divisors_prime_pow hp]
-      simp [u,e]
-    have hd : e+1 ∣ 2^k := ⟨u.divisors.card, ht.symm.trans htau⟩
-    obtain ⟨v,hvk,hv⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-    have hvpos : 0 < v := by
-      by_contra! h
-      have : v = 0 := by omega
-      simp [this] at hv
-      omega
-    have hchild : u.divisors.card = 2^(k-v) := by
-      rw [← Nat.pow_div hvk (by decide : 0 < 2), ← ht, htau, hv,
-        Nat.mul_div_cancel_left _ (by positivity)]
-    have hrough (q : ℕ) (hq : q.Prime) (hqu : q ∣ u) : p+1 ≤ q := by
-      have hl : p ≤ q := Nat.minFac_le_of_dvd hq.two_le (hqu.trans (Nat.ordCompl_dvd n p))
-      have hne : q ≠ p := by rintro rfl; exact hnot hqu
-      omega
-    have tail := ih (k-v) (by omega) u (p+1) hu.ne' hchild hrough
-    have chain := Chain.step hp (rough p hp hpn) hvpos tail
-    have hk' : v + (k-v) = k := by omega
-    have he' : 2^v-1 = e := by omega
-    rwa [hk', he', hm] at chain
-
-/-- The exponent sum gives a cheap safe stop in every prime loop. -/
-theorem Chain.pow_le {lo k n : ℕ} (c : Chain lo k n) : lo^k ≤ n := by
-  induction c with
-  | one => simp
-  | @step lo p k v u hp hlo hv tail ih =>
-    have he : v ≤ 2^v-1 := by have := Nat.lt_two_pow_self (n:=v); omega
-    calc
-      lo^(v+k) = lo^v * lo^k := by rw [pow_add]
-      _ ≤ p^(2^v-1) * (p+1)^k := Nat.mul_le_mul
-        ((Nat.pow_le_pow_left hlo _).trans (Nat.pow_le_pow_right hp.pos he))
-        (Nat.pow_le_pow_left (by omega) _)
-      _ ≤ _ := Nat.mul_le_mul_left _ ih
-
 theorem Chain.zero {lo n : ℕ} (c : Chain lo 0 n) : n = 1 := by
   generalize hk : 0 = k at c
   cases c with
   | one => rfl
   | step hp hlo hv tail => omega
-
-private theorem odd_power_unit {p v : ℕ} (hp : p.Prime) (hlo : 7 ≤ p) (hv : 0 < v) :
-    p^(2^v-1) ≡ p [MOD 24] := by
-  have hh (q : ℕ) (hq : 2 ≤ q) (hq' : q < p) : p % q ≠ 0 := by
-    intro h
-    have := (Nat.dvd_prime_two_le hp hq).mp (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have tab : ∀ s : Fin 24, s.val%2 ≠ 0 → s.val%3 ≠ 0 → s.val^2 % 24 = 1 := by decide +kernel
-  have a := tab ⟨p%24, Nat.mod_lt p (by decide)⟩
-  have h2 : (p%24)%2 ≠ 0 := by rw [Nat.mod_mod_of_dvd _ (by decide : 2 ∣ 24)]; exact hh 2 (by decide) (by omega)
-  have h3 : (p%24)%3 ≠ 0 := by rw [Nat.mod_mod_of_dvd _ (by decide : 3 ∣ 24)]; exact hh 3 (by decide) (by omega)
-  have hs : p^2 ≡ 1 [MOD 24] := by
-    change p^2 % 24 = 1
-    rw [Nat.pow_mod]
-    exact a h2 h3
-  obtain ⟨v,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hv)
-  have hpos : 0 < 2^v := by positivity
-  have e : 2^(v+1)-1 = 2*(2^v-1)+1 := by rw [pow_succ]; omega
-  rw [e, pow_succ, pow_mul]
-  simpa using (hs.pow (2^v-1)).mul (Nat.ModEq.refl p)
-
-/-- With an odd-prime terminal power, the target residue determines its prime residue. -/
-theorem terminal_residue {base p v : ℕ} (hp : p.Prime) (hlo : 7 ≤ p) (hv : 0 < v)
-    (hm : (base*p^(2^v-1)) % 24 = 19) : p % 24 = (19*(base%24))%24 := by
-  have he := (Nat.ModEq.refl base).mul (odd_power_unit hp hlo hv)
-  have h : (base*p)%24 = 19 := Eq.trans (show (base*p)%24 = _ from he.symm) hm
-  have tab : ∀ a r : Fin 24, (a.val*r.val)%24 = 19 → r.val = (19*a.val)%24 := by decide +kernel
-  apply tab ⟨base%24,Nat.mod_lt _ (by decide)⟩ ⟨p%24,Nat.mod_lt _ (by decide)⟩
-  simpa only [← Nat.mul_mod] using h
 
 /-- Walk an arithmetic progression, stopping as soon as its power exceeds the cap. -/
 def scan (visit : ℕ → Bool) (cap exp step : ℕ) : ℕ → ℕ → Bool
@@ -796,112 +278,6 @@ theorem scan_mem (visit : ℕ → Bool) (cap exp step fuel start j : ℕ)
       have eq : start+(j+1)*step = (start+step)+j*step := by ring
       rw [eq] at hu ⊢
       exact ih _ j hh.2 (by omega) hu
-
-/-- Check one possible contribution v to the binary logarithm of the divisor count. -/
-def inspect (bound : ℕ) (primeOK reject : ℕ → Bool) (recur : ℕ → ℕ → ℕ → Bool)
-    (k lo base v : ℕ) : Bool :=
-  let ex := 2^v-1
-  let remaining := k-v
-  let cap := bound/base
-  if remaining = 0 then
-    let strt := (lo/24)*24 + (19*(base%24))%24
-    scan (fun p => decide (p < lo) || !primeOK p || reject (base*p^ex)) cap ex 24 (bound+1) strt
-  else
-    scan (fun p => !primeOK p || recur remaining (p+1) (base*p^ex))
-      cap (ex+remaining) 1 (bound+1) lo
-
-/-- The initial depth is k. Each recursive factor consumes at least one unit. -/
-def verify (bound : ℕ) (primeOK reject : ℕ → Bool) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, _, _, base => reject base
-  | depth+1, k, lo, base =>
-    if k = 0 then reject base
-    else (List.range k).all fun j => inspect bound primeOK reject
-      (verify bound primeOK reject depth) k lo base (j+1)
-
-theorem verify_sound (bound : ℕ) (primeOK reject : ℕ → Bool)
-    (prime_ok : ∀ p : ℕ, p.Prime → primeOK p = true) (depth k lo base n : ℕ)
-    (hd : k ≤ depth) (hlo : 7 ≤ lo) (hb : 0 < base) (c : Chain lo k n)
-    (hbound : base*n ≤ bound) (hmod : (base*n)%24 = 19)
-    (checked : verify bound primeOK reject depth k lo base = true) : reject (base*n) = true := by
-  induction depth generalizing k lo base n with
-  | zero =>
-    have hk : k = 0 := by omega
-    subst k
-    simpa [c.zero,verify] using checked
-  | succ depth ih =>
-    cases c with
-    | one => simpa [verify] using checked
-    | @step lo p k v u hp hlp hv tail =>
-      have ht : v+k ≠ 0 := by omega
-      simp only [verify,if_neg ht,List.all_eq_true,List.mem_range] at checked
-      have jlt : v-1 < v+k := by omega
-      have hi := checked (v-1) jlt
-      rw [show v-1+1 = v by omega] at hi
-      let e := 2^v-1
-      have he : 0 < e := by
-        change 0 < 2^v-1
-        have := Nat.lt_two_pow_self (n:=v)
-        omega
-      have hlower : p^k ≤ u :=
-        (Nat.pow_le_pow_left (by omega : p ≤ p+1) k).trans tail.pow_le
-      have hcap : p^(e+k) ≤ bound/base := by
-        apply (Nat.le_div_iff_mul_le hb).mpr
-        rw [pow_add, Nat.mul_comm _ base]
-        exact (Nat.mul_le_mul_left base (Nat.mul_le_mul_left _ hlower)).trans hbound
-      have pbound : p ≤ bound := (Nat.le_self_pow (by omega : e+k ≠ 0) p).trans
-        (hcap.trans (Nat.div_le_self _ _))
-      have hrem : v+k-v = k := by omega
-      by_cases hk : k=0
-      · subst k
-        have hu := tail.zero
-        subst u
-        simp only [Nat.mul_one] at hmod hbound ⊢
-        have hr := terminal_residue hp (hlo.trans hlp) hv hmod
-        let start := lo/24*24+(19*(base%24))%24
-        let j := p/24-lo/24
-        have hidx : start+j*24 = p := by
-          dsimp [start,j]
-          omega
-        have hj : j < bound+1 := by dsimp [j]; omega
-        simp only [inspect,hrem,ite_true] at hi
-        have hh := scan_mem _ _ _ _ _ start j hi hj
-          (by simpa only [hidx,Nat.add_zero] using hcap)
-        rw [hidx] at hh
-        simpa [not_lt.mpr hlp,prime_ok p hp,e] using hh
-      · simp only [inspect,hrem,if_neg hk] at hi
-        have hidx : lo+(p-lo)*1=p := by omega
-        have hh := scan_mem _ _ _ _ _ lo (p-lo) hi (by omega)
-          (by simpa only [hidx] using hcap)
-        rw [hidx] at hh
-        simp only [prime_ok p hp,Bool.not_true,Bool.false_or] at hh
-        have hnext :=  ih k (p+1) (base*p^e) u (by omega) (by omega) (Nat.mul_pos hb (pow_pos hp.pos _)) tail
-          (by simpa only [Nat.mul_assoc] using hbound) (by simpa only [Nat.mul_assoc] using hmod) hh
-        simpa only [Nat.mul_assoc] using hnext
-
-/-- Reduce the prime-start branch to one reflected enumeration and a rejection rule. -/
-theorem prime_start_bound (primeOK reject : ℕ → Bool)
-    (prime_ok : ∀ p : ℕ, p.Prime → primeOK p = true)
-    (checked : verify 213536830506 primeOK reject 7 7 7 1 = true)
-    (reject_sound : ∀ m : ℕ, m < 213536830501 → m.Prime → m % 24 = 13 → ((m+1)/2).Prime →
-      (m+6).Coprime 30 → (∀ i : ℕ, i < 7 →
-        (m+i).divisors.card = 2^i*m.divisors.card) → reject (m+6) = false)
-    (m : ℕ) (hp : m.Prime) (hres : m%24=13) (hh : ((m+1)/2).Prime)
-    (hc : (m+6).Coprime 30)
-    (hrun : ∀ i : ℕ, i < 7 → (m+i).divisors.card = 2^i*m.divisors.card) :
-    213536830501 ≤ m := by
-  by_contra! small
-  have ht : m.divisors.card = 2 := by simp [hp.divisors, ne_of_lt hp.one_lt]
-  have htq : (m+6).divisors.card = 2^7 := by
-    simpa [ht] using hrun 6 (by decide)
-  have rough (p : ℕ) (hprime : p.Prime) (hd : p ∣ m+6) : 7 ≤ p := by
-    by_contra! h
-    have hh30 : p ∣ 30 := by
-      interval_cases p <;> first | decide | norm_num at hprime
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hprime,hd,hh30⟩) hc
-  have rep := chain_of_tau 7 (m+6) 7 (by omega) htq rough
-  have yes := verify_sound 213536830506 primeOK reject prime_ok 7 7 7 1 (m+6)
-    (by decide) (by decide) (by decide) rep (by omega) (by omega) checked
-  simp [reject_sound m small hp hres hh hc hrun] at yes
 
 end A340230.PrimePower
 end
@@ -938,105 +314,6 @@ private theorem count_pos {lo t n : ℕ} (c : DivisorChain lo t n) : 0 < t := by
   induction c with
   | one => decide
   | step hp hlo he tail ih => exact Nat.mul_pos (by omega) ih
-
-private theorem one_tail {lo t n : ℕ} (c : DivisorChain lo t n) (ht : t=1) : n=1 := by
-  cases c with
-  | one => rfl
-  | @step lo p e t u hp hl he tail =>
-    have h := Nat.mul_le_mul_left (e+1) (count_pos tail)
-    have : e+1 ≤ (e+1)*t := by simpa using h
-    omega
-
-/-- The caller can supply an over-approximation of divisor choices and terminal
-prime residue classes. Their completeness is a hypothesis of the soundness theorem. -/
-def inspect (bound modulus : ℕ) (primes reject : ℕ → Bool)
-    (residues : ℕ → ℕ → List ℕ) (recur : ℕ → ℕ → ℕ → Bool)
-    (t lo base d : ℕ) : Bool :=
-  let e := d-1
-  let rest := t/d
-  if rest=1 then
-    (residues base e).all fun r =>
-      scan (fun p => decide (p<lo) || !primes p || reject (base*p^e))
-        (bound/base) e modulus (bound+1) (lo/modulus*modulus+r)
-  else
-    scan (fun p => !primes p || recur rest (p+1) (base*p^e))
-      (bound/base) (e+needed rest) 1 (bound+1) lo
-
-def verify (bound modulus : ℕ) (primes reject : ℕ → Bool) (choices : ℕ → List ℕ)
-    (residues : ℕ → ℕ → List ℕ) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, t, _, base => decide (t=1) && reject base
-  | depth+1, t, lo, base =>
-    if t=1 then reject base else (choices t).all fun d =>
-      inspect bound modulus primes reject residues
-        (verify bound modulus primes reject choices residues depth) t lo base d
-
-theorem verify_sound (bound modulus minPrime : ℕ) (primes reject : ℕ → Bool)
-    (choices : ℕ → List ℕ) (residues : ℕ → ℕ → List ℕ) (allowed : ℕ → Prop)
-    (choice_ok : ∀ d u : ℕ, 2≤d → 0<u → d ∈ choices (d*u))
-    (residue_ok : ∀ base p e : ℕ, minPrime≤p → p.Prime → 0<e →
-      allowed (base*p^e) → p%modulus ∈ residues base e)
-    (depth lo t n base : ℕ) (hb : 0<base) (hlo : minPrime≤lo)
-    (prime_ok : ∀ p : ℕ, p.Prime → p ∣ n → primes p=true)
-    (c : DivisorChain lo t n) (hbound : base*n≤bound) (hallow : allowed (base*n))
-    (checked : verify bound modulus primes reject choices residues depth t lo base=true) :
-    reject (base*n)=true := by
-  induction depth generalizing lo t n base with
-  | zero =>
-    simp only [verify,Bool.and_eq_true,decide_eq_true_eq] at checked
-    simpa [one_tail c checked.1] using checked.2
-  | succ depth ih =>
-    cases c with
-    | one => simpa [verify] using checked
-    | @step lo p e t u hp hlp he tail =>
-      have pd : p ∣ p^e*u := dvd_mul_of_dvd_left (dvd_pow_self p he.ne') _
-      have pok := prime_ok p hp pd
-      have qok (q : ℕ) (hq : q.Prime) (hd : q ∣ u) : primes q=true :=
-        prime_ok q hq (dvd_mul_of_dvd_right hd _)
-      have hpos := count_pos tail
-      have hne : (e+1)*t ≠ 1 := by
-        have h := Nat.mul_le_mul_left (e+1) hpos
-        simp only [Nat.mul_one] at h
-        omega
-      simp only [verify,if_neg hne,List.all_eq_true] at checked
-      have choice := checked (e+1) (choice_ok (e+1) t (by omega) hpos)
-      have rest : ((e+1)*t)/(e+1)=t := Nat.mul_div_cancel_left _ (by omega)
-      have pover : p^(needed t) ≤ u := (Nat.pow_le_pow_left (by omega : p≤p+1) _).trans
-        (tail.rough_power (by omega) (needed_bound t))
-      have cap : p^(e+needed t) ≤ bound/base := by
-        apply (Nat.le_div_iff_mul_le hb).mpr
-        rw [pow_add,Nat.mul_comm _ base]
-        exact (Nat.mul_le_mul_left base (Nat.mul_le_mul_left _ pover)).trans hbound
-      have pb : p ≤ bound := (Nat.le_self_pow (by omega : e+needed t ≠ 0) p).trans
-        (cap.trans (Nat.div_le_self _ _))
-      by_cases ht : t=1
-      · have hu := one_tail tail ht
-        subst u
-        simp only [Nat.mul_one] at hallow hbound ⊢
-        simp only [inspect,rest,Nat.add_sub_cancel] at choice
-        rw [if_pos ht, List.all_eq_true] at choice
-        have hrow := choice (p%modulus) (residue_ok base p e (hlo.trans hlp) hp he hallow)
-        let j := p/modulus-lo/modulus
-        let s := lo/modulus*modulus+p%modulus
-        have hd : lo/modulus ≤ p/modulus := Nat.div_le_div_right hlp
-        have hsum : lo/modulus + j = p/modulus := by dsimp [j]; omega
-        have idx : s+j*modulus=p := by
-          calc
-            _ = p%modulus+(lo/modulus+j)*modulus := by dsimp [s]; ring
-            _ = p := by rw [hsum,Nat.mul_comm (p/modulus),Nat.mod_add_div]
-        have jbound : j < bound+1 := Nat.lt_succ_of_le
-          (((Nat.sub_le (p/modulus) (lo/modulus)).trans (Nat.div_le_self p modulus)).trans pb)
-        have hpbound : p^e ≤ bound/base := (Nat.le_div_iff_mul_le hb).mpr (by simpa [Nat.mul_comm] using hbound)
-        have hh := scan_mem _ _ _ _ _ s j hrow jbound (by rwa [idx])
-        rw [idx] at hh
-        simpa [not_lt.mpr hlp,pok] using hh
-      · simp only [inspect,rest,if_neg ht,Nat.add_sub_cancel] at choice
-        have idx : lo+(p-lo)*1=p := by omega
-        have hh := scan_mem _ _ _ _ _ lo (p-lo) choice (by omega) (by rwa [idx])
-        rw [idx] at hh
-        simp only [pok,Bool.not_true,Bool.false_or] at hh
-        have next := ih (p+1) t u (base*p^e) (Nat.mul_pos hb (pow_pos hp.pos _)) (by omega)
-          qok tail (by simpa [Nat.mul_assoc] using hbound) (by simpa [Nat.mul_assoc] using hallow) hh
-        simpa [Nat.mul_assoc] using next
 
 end A340230.ExactEnumeration
 end
@@ -1197,13 +474,6 @@ theorem center {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
     have h691 : Nat.Prime 691 := by norm_num
     norm_num [h5.divisors,h691.divisors] at bad
 
-/-- When 5 also divides the anchor, there are three simultaneous prime tests. -/
-theorem triple {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
-    (h15 : 15 ∣ m+6) (h9 : ¬9 ∣ m+6) :
-    (m+6)%216=3 ∧ (m/3).Prime ∧ ((m+1)/10).Prime ∧ ((m+3)/216).Prime := by
-  obtain ⟨res,hp,hr,_⟩ := center h (by omega) h9
-  exact ⟨res,hp,(FourStart.anchor_fifteen h15 h).2.2,hr⟩
-
 /-- A two-residue wheel for the whole class with exactly one factor of 3. -/
 theorem residues {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
     (h3 : 3 ∣ m+6) (h9 : ¬9 ∣ m+6) :
@@ -1293,17 +563,6 @@ theorem wheel_accepts {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
       simp only [Bool.or_eq_true,beq_iff_eq]
       exact residues h (by omega) (by omega)
 
-/-- The sole numerical candidate from the three final divisor counts has
-at least three factors already visible at its first entry. -/
-theorem late_collision : (144152345541 : ℕ).divisors.card ≠ 4 := by
-  intro h
-  have hp := FourStart.four_at_prime Nat.prime_three
-    (by decide : 144152345541 ≠ 0) (by decide : 3 ∣ 144152345541) h
-  have hh := hp.resolve_left (by decide)
-  have hd : 2521 ∣ (144152345541/3 : ℕ) := ⟨19060207, by decide⟩
-  have bad := hh.eq_one_or_self_of_dvd 2521 hd
-  rcases bad with h | h <;> norm_num at h
-
 end A340230.FourTriple
 end
 
@@ -1392,59 +651,6 @@ section
 
 namespace A340230.PrimePower
 
-theorem scan_mono (f g : ℕ → Bool) (hfg : ∀ p, f p=true → g p=true)
-    (cap exp step fuel start : ℕ) (h : scan f cap exp step fuel start=true) :
-    scan g cap exp step fuel start=true := by
-  induction fuel generalizing start with
-  | zero => rfl
-  | succ fuel ih =>
-    by_cases hs : start^exp ≤ cap
-    · simp only [scan,if_pos hs,Bool.and_eq_true] at h ⊢
-      exact ⟨hfg start h.1,ih _ h.2⟩
-    · simp [scan,hs]
-
-private theorem inspect_mono (bound : ℕ) (primeOK reject : ℕ → Bool)
-    (f g : ℕ → ℕ → ℕ → Bool) (hfg : ∀ k l b, f k l b=true → g k l b=true)
-    (k lo base v : ℕ) (h : inspect bound primeOK reject f k lo base v = true) :
-    inspect bound primeOK reject g k lo base v = true := by
-  by_cases hz : k-v=0
-  · simpa only [inspect,if_pos hz] using h
-  · simp only [inspect,if_neg hz] at h ⊢
-    apply scan_mono _ _ _ _ _ _ _ _ h
-    intro p hp
-    simp only [Bool.or_eq_true] at hp ⊢
-    exact hp.imp_right (hfg _ _ _)
-
-def checkedTree (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool) :
-    ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, k, lo, base => known 0 k lo base || reject base
-  | depth+1, k, lo, base =>
-    known (depth+1) k lo base ||
-      (if k=0 then reject base else (List.range k).all fun j =>
-        inspect bound primeOK reject (checkedTree bound primeOK reject known depth) k lo base (j+1))
-
-theorem checkedTree_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool)
-    (hk : ∀ d k l b, known d k l b=true → verify bound primeOK reject d k l b=true)
-    (depth k lo base : ℕ) (h : checkedTree bound primeOK reject known depth k lo base=true) :
-    verify bound primeOK reject depth k lo base=true := by
-  induction depth generalizing k lo base with
-  | zero =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    exact h.elim (hk _ _ _ _) id
-  | succ depth ih =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact hk _ _ _ _ h
-    by_cases hz : k=0
-    · simpa only [verify,if_pos hz] using (show reject base=true by simpa [hz] using h)
-    · simp only [verify,if_neg hz,List.all_eq_true] at h ⊢
-      intro j hj
-      exact inspect_mono _ _ _ _ _ ih _ _ _ _ (h j hj)
-
-/-- One packed row represents a depth, remaining weight, prime lower bound and product. -/
-def rowCheck (bound : ℕ) (primeOK reject : ℕ → Bool) (row : ℕ) : Bool :=
-  verify bound primeOK reject (row%8) (row/8%8) (row/64%32768) (row/2097152)
-
 def RowSpan (ok : ℕ → Bool) (start stop : ℕ) : Prop :=
   ∀ i, start ≤ i → i < stop → ok i=true
 
@@ -1474,21 +680,6 @@ theorem rowBlock_sound (ok : ℕ → Bool) (len start : ℕ) (hh : rowBlock ok l
     · simpa [hi] using hh.1
     · exact ih _ hh.2 i (by omega) (by omega)
 
-def recognizedBy (rowAt indexOf : ℕ → ℕ) (size depth k lo base : ℕ) : Bool :=
-  let i := indexOf base
-  let row := rowAt i
-  decide (i<size) && row%8 == depth && row/8%8 == k &&
-    row/64%32768 == lo && row/2097152 == base
-
-theorem recognizedBy_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (rowAt indexOf : ℕ → ℕ)
-    (size : ℕ) (hRows : RowSpan (fun i => rowCheck bound primeOK reject (rowAt i)) 0 size)
-    (d k l b : ℕ) (hit : recognizedBy rowAt indexOf size d k l b=true) :
-    verify bound primeOK reject d k l b=true := by
-  simp only [recognizedBy,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at hit
-  obtain ⟨⟨⟨⟨hi,hd⟩,hk⟩,hl⟩,hb⟩ := hit
-  have h := hRows (indexOf b) (by omega) hi
-  simpa only [rowCheck,hd,hk,hl,hb] using h
-
 end A340230.PrimePower
 end
 
@@ -1504,54 +695,12 @@ def powLoop (modulus : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ
       powLoop modulus fuel (if e%2=1 then (acc*a)%modulus else acc)
         ((a*a)%modulus) (e/2)
 
-theorem powLoop_eq (n fuel acc a e : ℕ) (limit : e < 2^fuel) :
-    powLoop n fuel acc a e = (acc*a^e)%n := by
-  induction fuel generalizing acc a e with
-  | zero =>
-    have he : e = 0 := by simpa using limit
-    simp [powLoop,he]
-  | succ fuel ih =>
-    by_cases hz : e=0
-    · simp [powLoop,hz]
-    rw [powLoop,if_neg hz]
-    have hl : e/2 < 2^fuel := by rw [pow_succ] at limit; omega
-    rw [ih _ _ _ hl]
-    have hsq : ((a*a)%n)^(e/2) ≡ (a*a)^(e/2) [MOD n] := (Nat.mod_modEq _ _).pow _
-    by_cases he : e%2=1
-    · rw [if_pos he]
-      have hmod := (Nat.mod_modEq (acc*a) n).mul hsq
-      have eq : (acc*a)*(a*a)^(e/2) = acc*a^e := by
-        calc
-          _ = acc*(a^(2*(e/2))*a) := by rw [pow_mul,pow_two]; ring
-          _ = _ := by rw [←pow_succ, show 2*(e/2)+1=e by omega]
-      rw [eq] at hmod
-      exact hmod
-    · rw [if_neg he]
-      have hmod := (Nat.ModEq.refl acc).mul hsq
-      have eq : acc*(a*a)^(e/2) = acc*a^e := by
-        rw [←pow_two, ←pow_mul, show 2*(e/2)=e by omega]
-      rw [eq] at hmod
-      exact hmod
-
 /-- A one-sided Fermat test. Its rejection proves compositeness. -/
 def fermatTwo (n : ℕ) : Bool := powLoop n 38 1 2 (n-1) == 1
-
-theorem fermatTwo_prime {p : ℕ} (hp : p.Prime) (h₂ : 2 < p) (hhi : p ≤ 2^38) :
-    fermatTwo p = true := by
-  have hf : ¬p ∣ 2 := fun h => (not_le_of_gt h₂) (Nat.le_of_dvd (by decide) h)
-  have h := Nat.ModEq.pow_totient (hp.coprime_iff_not_dvd.mpr hf).symm
-  rw [Nat.totient_prime hp] at h
-  change (2^(p-1))%p = 1%p at h
-  rw [Nat.mod_eq_of_lt hp.one_lt] at h
-  simp [fermatTwo, powLoop_eq p 38 1 2 (p-1) (by omega),h]
-
 
 /-- Product of the primes through 997. The sole mathematical fact used about
 the stored integer is its verified divisibility into 997 factorial. -/
 def smallMask : ℕ := 0xbe0f0c31d0243c3e18b15e7eb8fd4a97f3ae4a5a61753efe596658ed204dbc89152cce4f6d45ff31e75e47af0d9ee0769cc2359ed51b3d07670fa3841bfb1ab25c81a32286bc76a00d1099cda6579441ac501c02fc26f0af5f8cc3be08a0bf94463ca1907448cce8674a9e295c0ae0e69e87c82733ac3152cbb92ef1bcbd031323b19855bf71377f659746fb77fab5061f6f26bf8cac3eb81bfac313af73f48414820594f2bbfa1772ed42696
-
-set_option maxRecDepth 4096 in
-private theorem smallMask_dvd : smallMask ∣ (997 : ℕ).factorial := by decide +kernel
 
 /-- The trial mask covers the small divisors needed for the factor enumeration.
 For a large input, the test may pass composites. This is safe for enumeration. -/
@@ -1578,27 +727,10 @@ def viable (m : ℕ) : Bool :=
   (decide (m ≤ 1994) || (m*half).gcd smallMask == 1) &&
   fermatTwo m && fermatTwo half
 
-theorem viable_of {m : ℕ} (hm : m.Prime) (hh : ((m+1)/2).Prime) (hu : m ≤ 2^38)
-    (h₂ : m%48=37 ∨ m%768=637)
-    (h₃ : m%9=1 ∨ m%9=4 ∨ m%81=25 ∨ m%81=52) : viable m = true := by
-  have bound : (m+1)/2 ≤ 2^38 := by omega
-  have hc : m ≤ 1994 ∨ (m*((m+1)/2)).gcd smallMask=1 := by
-    by_cases h : m ≤ 1994
-    · exact Or.inl h
-    · have cop (p : ℕ) (hp : p.Prime) (big : 997<p) : p.Coprime smallMask :=
-        hp.coprime_iff_not_dvd.mpr fun d =>
-          (not_le_of_gt big) (hp.dvd_factorial.mp (d.trans smallMask_dvd))
-      exact Or.inr (Nat.coprime_mul_iff_left.mpr
-        ⟨cop m hm (by omega), cop _ hh (by omega)⟩)
-  simp only [viable,Bool.and_eq_true,Bool.or_eq_true,beq_iff_eq,decide_eq_true_eq]
-  exact ⟨⟨⟨⟨h₂,by tauto⟩,hc⟩,fermatTwo_prime hm (by omega) hu⟩,
-    fermatTwo_prime hh (by omega) bound⟩
-
 end A340230.PrimeFilter
 end
 
 section
-
 
 namespace A340230.PrimeGaps
 
@@ -1610,8 +742,6 @@ def gap (n : ℕ) : ℕ :=
 private def linked (n : ℕ) : Bool :=
   gap n == 0 || (!PrimeFilter.possiblePrime n && gap n == gap (n+1)+1)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem table : RowSpan linked 0 1536 :=
   rowBlock_sound _ 1536 0 (by decide +kernel)
 
@@ -1909,27 +1039,6 @@ theorem reject_false {m : ℕ} (hm : 0 < m) (h8 : m%8=5)
 
 abbrev bound := 213536830506
 
-def subtree (known : ℕ → ℕ → ℕ → ℕ → Bool) := PrimeScan.tree bound admitted reject known
-
-def search : Bool := subtree PrimeScan.empty 9 256 3 1
-
-theorem exclude (checked : search=true) {m : ℕ} (hm : 0 < m) (small : m<213536830501)
-    (h8 : m%8=5) (h : ∀ i<7,(m+i).divisors.card=2^i*4) : False := by
-  have h6 : (m+6).divisors.card=256 := by simpa using h 6 (by decide)
-  have rough (p : ℕ) (hp : p.Prime) (hd : p∣m+6) : 3≤p := by
-    have low := hp.two_le
-    by_contra! hlt
-    have he : p=2 := by omega
-    subst p
-    omega
-  have c := divisorChain_of_pos (m+6) 3 (by omega) rough
-  rw [h6] at c
-  have allowed : admitted (1*(m+6))=true := by
-    simp [admitted,FourTriple.wheel_accepts h,show (m+6)%8=3 by omega]
-  have r := PrimeScan.tree_sound bound admitted reject 9 256 3 (m+6) 1 (by decide) c
-    (by change 1*(m+6)≤213536830506; omega) allowed checked
-  simp [reject_false hm h8 h] at r
-
 end A340230.FourTree
 end
 
@@ -2022,8 +1131,6 @@ theorem lower {n t : ℕ} (hn : 0 < n) (count : n.divisors.card=t)
   rw [eq,←decomp]
   exact Nat.mul_le_mul_left g lo
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem oddBound : ∀ x : Fin 385, x.val%2=1 → x.val%3≠0 →
     x.val.divisors.card ∣ 64 → 213536830506 < x.val*281^(needed (64/x.val.divisors.card)) := by
   decide +kernel
@@ -2074,7 +1181,6 @@ def reject (q : ℕ) : Bool :=
   (!FourCompactGate.possible ((q-1)/2) ||
   (!FourCompactGate.possible (q-2) || FourTree.reject q)))
 
-set_option maxRecDepth 4096 in
 private theorem small : PrimeFilter.smallMask ∣ (997:ℕ).factorial := by decide +kernel
 
 private theorem trial : PrimeFilter.trialMask ∣ (167:ℕ).factorial := by decide +kernel
@@ -2127,7 +1233,6 @@ def ranks (r : ℕ) : ℕ := (if r<9 then (if r<5 then (if r<3 then 0x4f69ed3da7
 def seqs (r : ℕ) : ℕ := (if r<9 then (if r<5 then (if r<3 then 0x2ffa37f51bf90dfb86fd637e81bf18df7c6fb837d71be88df286f7237b31bd48de806f3c379d1bcd0de606f1e37891bc30de146f0437771bbb0ddc46ee037681bb38dd786eb237581baa8dd346e9437441ba00dcec6e6e37321b988dcbc6e5037161b8a0dc4c6e1c370d1b838dc106dec36f51b778dbb06dce36e41b6d8db686dae36d21b660db246d8c36bf1b5d0dad06d5a36ab1b540da946d48369f1b4f0da6c6d1e368d1b460da046cfc36781b3a0d9c46cdc366c1b2c8d9586ca836501b250d91c6c82363f1b1c0d8d86c64362d1b160d8986c42361a1b0b8d8486c1e360b1afd0d7e46bda35e51af10d76c6ba635cf1ae20d70c6b7c35bd1add8d6e86b6835af1ad70d6a46b4a35a21ace0d65c6b2235901ac70d62c6b0e35841abe0d5e46aea35701ab78d5a86ad235661ab00d56c6aa835511aa78d5146a80353d1a9c8d4d86a5c352a1a940d4946a4435161a8a8d43c6a1835091a830d4046a0034f81a790d39869b434d71a6a0d34c699a34c81a628d304697e34be1a5d8d2c0695834a01a4f0d26c690634801a3e8d1e868f234741a398d1a868ce34651a2f8d148689834491a220d0f86864342e1a158d0a0684c34191a0a0d044681a34021a008cfec67f033f619f78cfa867d233e319f00cf6067aa33d419e48cf08678033bd19de0ced8676233a819d20ce7c6732339519c98ce186706338119c00cdf866f4337519b88cdbc66d6336219ae0cd5866a6334819a38cd14667c333b199c8cce06660332f19950cc9066343318198b8cc3866183309197e0cbe465ee32f319780cbb465d632e519720cb7065b232d6196a8cb40659e32ca19638cb00657a32b819588cab0654a32a0194b0ca4c651c328a19408c9d864e4327019338c99064ba325a192c0c94864963249191b8c8d06462322d19138c884643c321c190d8c84863fa31f518f70c7a463c031dc18ed0c74c63a231ce18e40c71c637e31be18dc8c6e0636631b218d50c6a4633c318b18c40c618630a318218be8c5e462ee317318b88c5a862ca316418af8c56c62a0314c18a38c51862803138189a8c4ac6252312618910c474622e310e18868c42c62103104187b0c3d461d830e718718c37461b030d218688c324619030b618538c290614430a118480c2306102307d183d0c1d460dc306918330c19460c63060182f8c16860943042181f0c0e46064302718100c0606022300f18070c0306016300618028c0005ffe2ffc17fb8bf905fc22fd517e98bf405f8c2fc417e08bf005f762faf17d28be885f2e2f9617ca0be4c5f222f8d17c50be205f0e2f8217bf8bdec5ef22f7817ba8bdcc5ed82f6617ae8bd6c5eaa2f5217a10bcfc5e7a2f3c179a0bcac5e542f2817920bc7c5e382f1217878bc285e0e2f00177f0bbdc5dde2eee17760bba05dc42edf176a0bb445d8a2ec217608baf05d762eb8175b0bacc5d602ea717508ba685d2a2e9417470ba145d062e80173f8b9e45cee2e7617340b9885cc22e5217238b90c5c802e3e171e8b8d45c622e2e17160b8745c382e17170b0b84c5c202e0717010b7fc5be42df016f78b7b45bd42de916f30b7905bb42dc616e28b70c5b722db316d88b69c5b4a2d9f16cc8b6605b2a2d8a16c48b6045afa2d7b16bd0b5c85ae22d6e16b30b58c5ab82d5916a98b5385a962d4816a08b4ec5a642d2f16930b4845a362d18168b8b4505a182d0816818b40859fe2cfd167b0b3c059dc2ce516710b37c59b82cd8166a8b34c599a2cc916638b31859882cbd165b8b28c59402c9416488b22859102c81163f0b1f058e62c6f16350b1a458c82c60162f0b16858aa2c5416278b124588c2c40161e8b0dc58622c3016120b08858422c1e160e0b06058202c0f16048b00c58022bfe15fd0afdc57d62be315f10af7457ae2bd615ea0af38579a2bc415dd8aee4576c2bb315d78aeb057542ba615d20ae7457342b9515c60ae0856fa2b7c15bc8adb856d62b5b15a80ad30567c2b3815988aca0564a2b20158f8ac5056262b1115870ac2c560a2b04157c0abb455ce2ae6156e8ab6855b02acf15670ab18557e2abc155b8aac455602aa815538aa7055362a9315460a9f454f62a6f15360a9a454cc2a65152e0a95854a22a4e15268a908547e2a3e151a8a8cc54642a3015168a8a454462a1415088a83c540c2a0215000a7f053f229f614f50a7a053ca29df14eb0a74c53a029cf14e60a704538029bb14dd0a6d4535829ab14d48a698533e299914ca0a64c5316298814c28a61052f6297514b68a5b052d4296314ad8a56052a4294e14a00a4c45260292a14938a4905244291f148e0a460522c291514860a410520628fe147b8a3ac51d228e814728a38051b228d7146a0a340519628c8145f0a2e4516428af14568a2b05148289d144c0a2545122288914430a2145104287a143b8a1b450c82862142f0a15450a4284f14248a11850882841141d8a0d45068283214178a0ac5050282614118a04c501c2804140109fd84fe627ef13f489f9c4fcc27e413f009f204f8627bf13dd09edc4f6027aa13d289e844f36279913c809e284f0c277e13bc09ddc4ee8277213b789d884eba275a13ac89d384e962744139e09ce04e6c2732139389c844e3c271d138a89c484e122705137f89bd84de226e8136e09b6c4dac26d3136509b244d8626be135a09ac44d5c26ac135489a704d2e2690134709a344d1626871340899f04cf22678133a899cc4cda266613320998c4cc0265a132b899484ca2264f1326099084c80263c131b898d04c4a262413110987c4c3c26191300897e84be225e312f10977c4bb825d412e9897344b8a25bf12dd896c04b5425a112d0096744b36259212c7896304afa257a12bb095c04ad6256712ad895544a9a254912a3895184a882541129c094d04a5625281293094704a3425171288894284a0e24f9127c093b449d824ea12748937849b624d8126a89350499e24ce126309308498024bf1259892ac495024a4124f0922849062480123f091ec48ee24751235891a048c02456122a0914c48a2244a1222890fc487c242f12148909848242411120589024480c2403120108ffc47f223f411f708fa847d023e411f088f7047b223d211e788f34478e23c111e008ef8477a23b811db88ec8476223ae11d288e8c4734239911ca08e40471c238711c208e0846fe237611b808db446cc236311b088d6846b0235711aa88d50469e234e11a488d204680233f119e08ce84668232d118d88c64462c2312118688c24460e2300117e88be045ea22f4117888bb045d622e0116d08b5c45ac22ce116408b10456622af115008a6845242291114608a20450c2285114188a0844fa227c11340897844b6225811298894044942244111d888d4445c2229111188888443e221c110d088504416220a11028880443fc21f910fa887c043d821ea10f38878043bc21d710ea08748439c21c810de886e4436821b310d588694434421a110cd88660432a219310c688630430e217e10ba085b842b8215910aa085444296214a10a388508427221381096884b0424e2124109188474423421181087884304216210910828840841fa20fa1079883b441d620e710710836041a420d0106788324418c20c4106188304417c20b51058882bc415820a810530828c4144209710470821c410a20841041081f840ec20751037881a840c82061102e8816040aa205110270813040962048101f880f4407420371018080a84050202510120807040362019100b080544020200f10060801c400c20011 else 0x17ff3bfd9dfe0efe677ec3bf21df8cefae77d23be79df38ef9677c63be01def0ef7477b93bd69dea8ef4a77a13bcf1de60ef18778a3bc21de0cef00777d3bbd9ddbceedc776c3bb59dda4eec0775f3bad1dd5ceea677513ba69dd08ee7e773e3b9c1dcccee5477263b919dc84ee4077173b8a9dc50ee2277063b829dbe4ede276ee3b741db9cedc876df3b6a9db4ced9e76c63b621db00ed7a76b83b5a9dab8ed5876a33b511da74ed2676903b471da14ed0876813b3d9d9e4ecec76723b351d96ceca876513b271d930ec9276403b1f9d8e8ec7276343b199d8acec5476223b0d9d860ec2476103b039d80cec0275fd3afd1d7d4ebe875f23af59d780ebb275d73aeb1d744eb8e75c23ae09d6cceb6475af3ad61d690eb40759e3ace9d66ceb22758f3ac61d624eb0a757f3abe9d5f0eae075683ab11d57ceabc755c3aac9d560eaa0754d3aa49d510ea7c75343a979d498ea4675203a8e9d470ea2c75133a889d438ea1475083a839d410e9f274f53a751d39ce9c874e13a6d9d368e9ae74d53a631d308e97e74bd3a599d2b4e95674a83a509d27ce92a748f3a469d230e91474863a409d1f8e8f674783a3a1d180e8be745d3a2b1d150e8a274503a239d104e878743b3a1b1d0c8e84c74243a119d074e83474183a091d03ce81274083a029d00ce7e073ed39ed9cf64e7b073d339e49cf10e77c73bd39dd9cee8e75e73ae39d01ce7ce722739039c71ce2ce70e738439c11cdf8e6f8737539b51cd98e6c8736339b09cd6ce6aa735239a61cd20e686733d399e1ccdce66c733339971cca0e63c731b398b1cc54e60072fb397d1cbe0e5e272ec39759cb98e5c472dd396b9cb50e5a072ca39629cb04e57c72b239569ca9ce54c729e394e9ca60e52e729439471ca0ce4fe727d393d1c9d8e4e6727139329c940e482723d391b9c8d0e464722f39159c894e43e7219390b9c850e420720d39059c820e3fc71fb38fb1c7cce3de71ea38f49c79ce3b071d538e71c730e39671c938e11c700e37871b638d89c69ce34471a138ca9c64ce324718a38c31c604e2e2716f38b61c5ace2c6716038ae1c564e2ac715438a69c510e284713e389c1c4cce242711d388d9c468e230711738871c430e2127108387d1c3dce1e670f038729c364e1ac70d538691c334e19470c338601c2ece17070b138541c28ce1407099384b1c24ce120708b38439c210e104707c383b1c1d4e0d2706738321c178e0b07057382a1c148e096704638229c0f0e074703638169c0a0e0447021380c9c04ce024700c38051c01ce006700037f79bfacdfd26fe637f01bf7cdfba6fc737e21befcdf7c6fbc37dc9bec8df486fa137cd1be2cdf0c6f8037be9bddcdeec6f7437b69bd94deb06f5637a81bd30de946f4637a09bd00de6e6f2b37949bc8cde446f1937871bc34de146f04377e1bbecddf26ef6377a9bba8ddce6ee6376f1bb3cdd986ec8375d1bad8dd686eab37529ba90dd306e9637499ba40dd126e83373b9b9d4dcde6e6e37341b998dcca6e5a372c9b934dc8e6e4537211b8f8dc786e38371b1b8c8dc5e6e2d37121b880dc306e1437079b838dc0a6e0036ff9b7f0dbf46df736f99b7c4dbdc6de836ea9b748db9a6dc936df1b6dcdb686db236d61b6acdb446d9d36cb9b650db266d8736c11b5ecdaf06d7536b61b590dac06d5b36a91b544da9c6d4936a41b518da866d3d369c9b4d0da5c6d2b36951b4a0da3c6d1c36881b428da066d01367d9b3b8d9d26cdd366c9b358d9946cc436611b2f0d9766cb6365a9b2c0d9586ca936539b298d93c6c9536471b22cd9126c8536401b1dcd8ec6c6b36351b188d8c26c5c36269b11cd8866c3e361e9b0e0d8626c2e36159b0a4d84a6c20360e1b05cd8266c1036069b02cd8026bff35ff1afe4d7e66bef35f49af78d7b66bcf35e41af0cd7846bc035da1aeb8d7546ba535cf9ae64d7306b9635c81ae24d7026b7d35b91adc4d6dc6b6b35b41ad98d6c66b5a35ab9ad38d6886b41359f1acecd6726b3035969acb0d64c6b2135901ac74d6366b1735829abe8d5e86af335789abb8d5c46ae1356f9ab70d5aa6ac935631aaf4d56e6ab235541aa68d5326a9435489aa20d4fc6a7935391a9a4d4ce6a60352f1a974d4b46a55352a1a93cd4986a4935231a908d46e6a2b35141a890d4446a21350f1a870d4306a1535079a80cd3f669fa34fb9a7d4d3e869f234f89a7acd3ca69e334f11a770d39c69ca34e11a6e4d36c69af34d61a684d32a699234c71a630d310697d34be1a5e4d2e8697334b69a5acd2bc694c34a31a504d2766937349a1a4bcd258692834901a47cd226691134881a41cd20a690434811a3ecd1f068f534791a3b4d1ce68e6346e9a348d19e68ce34659a314d17468b934589a2acd15468a2344e1a26cd12c689234479a234d112688434401a1ecd0de686c34359a198d0ba685a342b1a138d090684234209a0d4d066682934121a08cd0366815340a1a044d004680033fe19fd8cfe867f333f899fb4cfce67e433eb19f54cfa667d033e519f24cf8e67bd33dd99ea4cf44679f33cd19e64cf2e678d33c419e14cefe677b33b819db0cece676633b199d80ce7e6739339819cb8ce56672a339219c70ce306716338999c30ce0c6703337f19bf4cdf466f8337a99bbccddc66e9337199b80cdb866d9336b99b2ccd9066c7335c99ac8cd5466a9334f19a74cd36669a334c19a50cd0c66803338999c0ccdc6667332f99978ccb26655332519924cc886640331d998d0cc506625330c99844cc0e66053301197f8cbf665f632f99979ccbc265dd32ed19744cb9865c332df996e8cb5a65aa32d09967ccb3c659b32c819634cb14658732c0195f4cae4657132b7995a0cac6656232af99558ca96654532a0994fcca7065363299194b0ca526527329219484ca3c651d328d19448ca1c6509328419414ca0064f6327599394c9b664d832699933cc99264c73261992f8c97664b43258992b0c94464a0324e9925cc92c64903240991f0c8f06472323699190c8c66461323019178c8b46455322899120c88a6442321c990ccc85c642d32141909cc84a642432111907cc8326413320519010c7fa63ec31f318f8cc7c463df31eb98f50c7a663d031e298f10c77c63bc31da98ec8c76063af31d318e84c740639b31cc18e48c71c638531c198dfcc6f4637031b718d94c6c4635c31a998d34c68c6341319e98ce8c6706337319798cacc64c631c318b98c50c620630a318118bf0c5f662f8317698bb0c5d462e9317198b80c5ba62db316a18b38c59662c9316118afcc57462b3315898ab8c55062a7315098a7cc53c629c314c18a48c52062813140189f8c4f66277313a989b0c4d66268313298964c4ae6254312898910c47e623e311c188d8c46a62333118188a8c44e622631101886cc42e6211310718830c40c620330ff987f4c3dc61e130ed98758c3aa61d230e798728c38e61c330e0986e0c36e61b230d7986b8c35261a230d018668c332619330c598610c302617f30bd985d8c2e6617230b6985b0c2d2616330b098560c2a8614e30a1984fcc2786139309a184acc24e6125309118470c2306116308798428c21261073080183f4c1f660fa307a983d0c1d860df306e98368c1a260d030671832cc19060c7305e182e4c16460b03057982a4c14c60a1304f18268c1286092304618220c10a60833041181f4c0f860773038981b4c0d46068303298188c0be605b302c98140c0946049302318110c07660373018980b8c056602930141808cc044601f300e98068c026600e30069802cc0146008300298010c00260003) else (if r<7 then 0xbfd2dfcd6fe2b7eb5bf22df896fc2b7df5be4adf1d6f8cb7c15bdc2deb96f46b79f5bccade516f20b78d5bc12dded6ef2b7785bb9addbd6edab7675bb22dd796ebab7585ba7add396e98b74b5ba2adcf56e6eb72e5b96adc9d6e48b71f5b8f2dc656e30b70d5b832dc0d6e02b6fa5b7aadbbd6dd8b6e55b71adb816db8b6d75b69adb296d88b6b95b582daa56d4eb6a15b4eada696d2ab68c5b3ead9cd6ce0b66b5b352d9a16ccab65e5b2dad9656cacb6505b27ad91d6c8cb6405b1bad8c96c62b62c5b12ad88d6c3ab61a5b0b2d8516c20b6055b012d8056bf8b5fb5afc2d7cd6be4b5ec5af32d7916bc6b5d85aea2d7496b9cb5cb5ae4ad7196b7eb5ba5ad8ad6b56b54b5a55accad6616b18b5835ac02d5f96af4b5745ab7ad5a56ac4b5605aafad5756aa2b54d5aa5ad5216a7cb53c5a9aad4cd6a54b5295a932d4816a3cb51b5a8bad4556a28b5115a85ad4196a06b4f95a7a2d3c569dcb4ed5a752d39d69b6b4d85a6aad34d699eb4c75a632d3116970b4a95a542d28d6944b49d5a4e2d2696920b48e5a46ad21568ecb4705a37ad1b168d4b4665a30ad16d68a8b4515a24ad1216886b4425a1fad0e56868b42b5a13ad089683eb41c5a0aad01d680cb40359faacfc967dcb3e659f2acf7167b4b3d759eb2cf4567a0b3cb59e3acf096782b3bc59dcaced96764b3af59ceace6d6722b38959c32cdfd66fab37c59b9acdc166dcb36859b12cd7d66bcb35c59a82cd356692b34359a02ccbd6656b32659912cc816638b3195988acc1165feb2fe5979acbc165deb2ec59752cb9165c0b2dd596dacb5d65aab2d259672cb256584b2bd595cacacd6550b29e594daca356514b28159402c9f964f0b27459392c9c564c4b260592fac95964a8b25159282c92d648eb244591b2c8b5644eb223590eac869642eb2125907ac8256410b20558fd2c7dd63e0b1e158ef2c76d63acb1d358e92c73d6398b1ca58deac6e96370b1b558d8ac6b96358b1a958d2ac6896334b19758c9ac641631cb18b58b82c5bd62d4b16958b22c58562aab15458a92c53d6298b14658a1ac4f56278b139589b2c4b96254b12558912c4796226b10f58862c40561f6b0fa587bac3b161ccb0df586e2c36961a6b0cd585fac2f96172b0b558592c2a9614eb09d584dac25d611eb0895841ac20160f4b079583b2c1c560ceb06558322c17d60b0b05258282c1316088b03e581aac0d1605eb02e580fac0696016b00a5802ac0055ff0aff657f7abfa55fceafe057ef2bf615faaafcc57e5abf255f8cafbc57dbabec15f44af9957c92be195f06af8057bd2bdd55edeaf6857b1abd815eb2af5357a6abd215e8eaf4557a22bd095e60af26578eabc695e2eaf155788abc315e06aefc577cabbd15ddaaeea57722bb7d5dbcaedc576cabb595daaaecf575eabae15d5eaeae57562baa15d4aaea3574caba4d5d22ae8e57452ba1d5cf8ae7557382b9b55cd8ae695733ab9855cbcae5a572c2b95d5ca8ae525727ab92d5c8aae3c571bab89d5c3cae1b5709ab8495c1aae0957022b80d5c00adfd56fdab7e15beaadef56efab7715ba6add156e72b7355b96adc856e3ab6e15b6aadb256d7ab6a95b42ada056cdab6695b2ead9456c92b63d5b18ad8556c12b5e55ae8ad7156b52b5a15acaad5f56adab5595aa6ad4f56a62b5295a92ad4156a02b4e95a70ad37569aab4c95a62ad265691ab4755a32ad0d56842b40559f8acfb567b2b3d559deacea56732b38559bcacd25668ab339597aacb65659ab2c1595cacab5653ab2955944ac9b56482b2355912ac7d563d2b1dd58d0ac665632ab18d58b8ac59562bab129588aac3b561cab0e1586cac325616ab0815828ac115605ab0195800abfd55f72afad57ceabe255f0aaf7957b2abd355e6aaf115768abab55d32ae955744ab9755c8aae355714ab8855c3aae1556feab7e55bcaadd556e6ab7055b52ad7556b6ab4e55a5aad25568cab43559e2ace95668ab21558faac79562cab105583aac055600aafd557baabbd55dcaaec55702ab7d55baaada556b2ab5155a0aaca55622ab05557eaabc55582aab15552aaa65551aaa855530aa8e5545aaa155500aa79553b2a9d154e2aa6d5535aa98954b8aa585529aa9355498aa4755202a8f9547aaa3a551aaa8b15452aa1c550d2a85d5426aa1055072a82d540ea9ff54ff2a7e553e0a9ef54f4aa76953aea9d554e8aa7195386a9bc54dcaa6d15366a9a754d2aa689533ca99954cc2a63d5302a98054bd2a5c952e2a96e54b32a58d52aea95354a82a52d5294a94854a22a4f95276a939549aaa4b55258a9275490aa4615228a90c5484aa4215204a8fd547b2a3d151e2a8e754712a38551bea8dc546daa3615198a8bd54592a2bd5156a8a85451aa27d5132a89454452a221510ea87c543c2a1cd50dea86c54352a19d50baa85a5424aa1195084a840541eaa0d95066a82d5415aa0a15048a8225410aa041501ea80a5404aa0195002a7fb53f8a9f954fc6a7e053eea9f5d4fa8a7ce53e6a9ed54f66a7af53d529e994f42a7a053cea9e494f1ca78953c429e0d4f04a77d53be29dcd4ee0a76b53b429d954ebea75e53ada9d494e82a73e539c29cbd4e52a725539129c7d4e32a711538829c394e14a707537fa9bed4df0a6f65374a9b9d4dc8a6e1536d29b494d9ea6c65362a9b0d4d80a6b9535ba9ac14d4ea69e534e29a6d4d2ca68c5342299f94cf0a6745337a99b14cd6a669532e299694c90a6475320a98fd4c78a6305316a98a94c52a626530da98554c1ea6085303297f54bf8a5f952fb297cd4bd4a5e852f3a97914bb2a5d652eaa97414b8ea5c052dea96c94b5ca5a952d42967d4b2ea59452c6a962d4b0aa58152bf295f14af6a57052b6a959d4ac2a55852a6295154a86a53f529ca94d14a62a52e5295294914a42a51f5289a94494a1aa5045281a93e949f0a4f75279293ad49d2a4e85271a938149b2a4d65268293154982a4be525da92e1496ca4b25256a92b14948a49e524da92554928a48e5242a91e948e6a4705237291b548c8a462522fa915548a0a44a5223291114876a43a5219290b14856a4285212a9081482ca4135208a90114804a3f651f628f9947c0a3db51ec28f5d4796a3c851e328f0d477ea3ba51da28eb9475aa3aa51d0a8e794732a39251c6a8e31470ca38351c028df546eea37451b1a8d8146baa35651a528d154688a333519928c9d4646a321518ea8c51461ca309518428c1545fea2fa517ba8bd145e0a2ea517428b8945b8a2db516b28b0d4574a2b5515628a99454aa2a2514ea8a5d452ca2905146a8a1d44f8a279513aa89cd44dea26d51332898d44c2a2605127a89314496a2485120288f54478a239511a288cd445ca2285113a8889443ea21e510da88654430a21351062881943f6a1fa50fc287dd43d8a1e950f12877d43b8a1da50eca875d43a6a1cb50e5287154388a1bc50db286d54364a1b050d6a868d4340a19b50ca28645431ea18e50c4286154306a17f50bea85e942f2a16e50b5a859d42caa16450b12858542b8a15b50ab2854942a0a14d50a3a8511427aa1345095a847d4238a11a508a284454220a10a50842840941f6a0f95079283b541d2a0e75071a837941baa0d8506aa83394196a0c95061282fd416ca0b15057282ad4150a0a7504fa8261412aa093504928241411ea08a5040a820140f6a075503a281b140d0a0665032a817540b2a0565028a8135408aa0445021280fd407ca0355019a80c1405ea02c5015280a5404ca01a500c2805d4024a0115007280314016a00950032800d4004a0005 else 0xbf4bdfa1efcaf7e37beebdf65efacf7d47be73df2def8ef7c57be13df05ef7ef7b87bdb3decdef5af7a47bd1bde75ef1cf7807bbe3dde9eeeef76d7bb53dd89eea4f74f7ba4bdd0dee80f73d7b9d3dce1ee6af7317b973dcadee4cf7207b8e3dc69ee2ef70e7b843dc1dedf8f6f37b793dbb5edc2f6e07b6dbdb69edaef6d27b68bdb31ed90f6c67b61bdadded62f6aa7b53bda79ed32f6987b4abda25ed0cf67d7b393d98decc4f65f7b2e3d951ec9cf64a7b223d905ec7ef63e7b1e3d8c1ec58f6237b10bd881ec3cf61d7b0a3d849ec1ef6097b043d815ec00f5fd7afd3d7e5ebecf5eb7af53d791ebbef5db7aeabd74deba0f5cd7ae4bd6ddeb6af5b47ad93d6b9eb4af5a37accbd659eb20f57c7abdbd5e5eaf0f5767ab6bd5b1ead4f5677ab23d581eabaf5557aa7bd539ea96f53a7a983d4b5ea56f5247a8fbd465ea26f5127a87bd429ea12f4fe7a7abd3d1e9def4ec7a743d399e9c0f4dc7a69bd339e994f4be7a5dbd2e1e96af4af7a54bd291e942f49b7a4d3d249e922f48e7a3e3d1cde8e0f46b7a343d179e8b8f45b7a283d11de88cf43e7a1ebd0d1e864f4297a143d095e846f4227a0b3d04de820f4077a02bd005e7f6f3f879f93cfc1e7d2f3e779f1bcf55e7a8f3c979e43cee5e75af3ab79d2bce85e732f39879cb3ce4de724f38c79c53ce11e706f37e79bdbcdd1e6d8f36679b13cd81e6baf35779a9bcd41e69af34b79a23cd09e67ef33e799e3ccbde652f3267991bcc79e62af3127985bcc09e5faf2f9797bbcbc5e5dcf2ed79753cba1e5cef2e479713cb6de5b0f2cf7963bcb11e570f2b579573cab1e556f2a87951bca71e52ef29479483ca35e502f27f793dbc9c1e4def26d79353c999e4bcf25d792a3c931e492f2487921bc901e474f2347919bc8b9e448f222790fbc86de42af20d7903bc80de402f1fa78fc3c7d1e3d0f1e578ed3c75de3acf1ca78e3bc705e37cf1bc78db3c6cde364f19e78cd3c645e318f18278bfbc5d9e2e6f16e78b3bc585e2bcf15978aabc549e2a0f14a78a03c4ede26af1327898bc4ade24cf12378913c465e22cf1147888bc435e214f108787fbc3e5e1eaf0f378783c3a9e1cef0e47870bc381e1b4f0d27865bc321e18cf0bf785ebc2c1e15af0ab784fbc279e136f096784abc231e114f08178403c1f9e0f6f077783a3c1b1e0caf060782fbc159e0a8f04e7819bc0c9e046f021780c3c049e016f00978003bff1dff4eff077f6bbfaddfcaefe277edbbf65dfacefd277e53bf25df86efbb77da3bec5df5cefa977d03be5ddf26ef8e77c6bbe2ddf0eef8477c13bdf9def2ef7877b53bda5deccef6377b03bd6ddeaaef5477a8bbd31de80ef3d779bbbcd9de54ef277792bbc89de3cef1b7789bbc41de1eef0777833bc11de02eef277743bb99ddbeeedd7769bbb41dd9ceecd775dbbac1dd58eea777503ba79dd3aee987748bba0ddd00ee7d773b3b9d1dce2ee6b7732bb959dcaaee5377283b931dc88ee41771bbb8d5dc64ee287712bb87ddc32ee177706bb82ddc10ee027700bb7f1dbf6edf876fb3b7cddbdaedea76f4bb79ddbbceddb76ed3b761dbaaedd176e63b72ddb84edbf76de3b6d9db62edae76d3bb67ddb38ed9876cabb635db0ced8376bd3b5d5dae4ed6c76b43b571dab2ed5776ab3b54dda9ced42769cbb4e1da58ed2a76923b485da3aed1a768c3b45dda2aed1176873b3fdd9eeecf376783b3b9d9daeceb76753b391d9beecde766cbb359d9aaecca765ebb2e1d962ecaf7651bb281d932ec937648bb239d916ec8576413b205d8f8ec76763abb1c1d8d2ec64762ebb169d8aeec547627bb12dd890ec457621bb0f1d874ec36761a3b0c5d860ec2a7613bb079d832ec1376093b035d808ec0375fc3afb9d7d6ebe275f03af59d7a2ebcb75e3baf05d77eebb975dabaec9d742eba075cf3ae6dd734eb9475c7bae31d716eb8675c13ae01d6e8eb6d75b43ad95d6c8eb5e75ac3ad59d69eeb4c75a3bad19d682eb38759bbacc9d658eb2b758bbac41d610eb04757dbabd5d5e4eaea75733ab79d5baeacf75673ab15d586eac2755ebaae9d560eaa575523aa85d530ea9375483aa35d518ea897541ba9f5d4eaea6f75373a97dd4b4ea59752bba915d484ea3e751e3a8edd472ea387517ba8b5d448ea20750dba861d416ea0574fe3a7ddd3e6e9e874f23a789d3c2e9de74ecba749d39ae9c974e33a6edd374e9b774d93a6c5d35ee9ac74d5ba695d33ae99c74cb3a651d322e98a74c43a5fdd2f6e97874b9ba5a9d2c0e95b74aaba549d2a2e94e74a4ba519d27ee93d749e3a4e9d272e92e7496ba4a1d24ae924748b3a449d206e90174803a3edd1dee8ee74763a3a5d1bee8da7469ba329d188e8c27460ba2fdd16ae8b07456ba2b1d14ee89574493a219d106e87f743e3a1ddd0e8e8717436ba1add0d4e8687430ba16dd0b0e84f7423ba111d07ce83d741d3a0d5d058e820740e3a069d01ce80d7403ba011cff0e7ef73f539f99cfc8e7db73ebb9f3dcf8ce7c373e039ef1cf6ee7b373d8b9e95cf44e79f73cdb9e59cf2ae79073c7b9e25cf0ee78073bd39dadceb4e75973abb9d41ce9ce74b73a539cf9ce6ae72d739639c9dce4ce721739039c61ce18e7087382b9c09cdfee6fd7378b9b9dcdc2e6df736db9b49cd98e6c97363b9b19cd70e6b5735939ab9cd50e6a67351b9a81cd3ee699734a39a45cd1ae6887342b9a05cce6e6727334b9991ccc0e6557327b9931cc8ce642731bb98d9cc62e62d731139885cc38e618730ab980dcbfce5f772fab97d1cbe4e5eb72f2b9789cbc0e5dd72ee39759cba8e5d172e6b9729cb90e5c772e2396e5cb70e5b672d3b9699cb42e59572c8b9631cb12e58272bbb95d1cae0e56e72b0b9579cab6e55972ab39549caa0e54f72a1b94e1ca68e52c7294b9489ca3ee51a728cb9451ca22e5107285b941dca08e4fb727c393d9c9e0e4ed72733938dc9c2e4dd726939339c98ce4c57260392fdc96ee4b0725439295c93ce4997249b923dc912e4847240391e1c8e2e46c72313917dc8b8e4577226b9105c87ce43c721ab90cdc864e4307214b9081c83ce41b720bb903dc816e408720338fd9c7e6e3ee71f6b8fa1c7cee3e571ecb8f4dc79ee3cc71e538f25c782e3bd71ddb8ee9c756e3a871d338e89c734e38d71c5b8e29c70ae38471bfb8dc1c6dee36371b038d79c6b6e35771a8b8d25c68ae343719b38cd1c660e32b719538c9dc642e31f718e38c59c624e30d718638c19c606e2fe717ab8bc9c5dce2eb7174b8b95c5c6e2e0716e38b41c596e2c87163b8b15c582e2be715cb8ac9c552e29d714d38a61c528e28f7144b8a19c500e27a713bb89cdc4e2e262712fb8965c4a4e2507127b8935c48ce241711d388c9c45ee22b711438899c43ae21c710cb8839c40ee2047101387f9c3f2e1f670f7b87b1c3c2e1e070eeb876dc3b4e1d870e5b8709c37ee1bd70dd386d1c366e1ad70d5386a1c342e19c70ccb8635c318e18a70c3b8619c306e18070bbb85c9c2dee16970b03857dc2bae15970ab3854dc2a2e14e70a5b84e1c26ce1357099b84c9c260e12970923848dc23ce11d708d38451c224e10e7084383e9c1ece0f47078b83c1c1d6e0e87072b8389c1c2e0de706e3836dc1b0e0cf70663831dc180e0bb705ab82d1c15ce0a9705338295c13ee09c704bb8241c104e07f703ab81cdc0e4e06f703238185c0c0e05e702d3815dc0aae0527028b8131c084e040701eb80f1c072e037701a380cdc05ce02d70143809dc04ae01f700f3806dc02ce013700838031c014e009700338011c002e0007)) else (if r<13 then (if r<11 then 0x5ffe6ff337f09bf7cdfb66fd537e79bf34df8e6fb137d49be94df466f8b37c09bdecdee66f6737ae9bd5cde966f3737959bc94de426f1937899bc3cde1a6f0937819bbf4dde26ee9376b9bb44dd8e6ebf37549ba54dd226e8b37429ba0cdcf26e7337389b954dca66e4f37249b91cdc7a6e37370e9b814dbfe6dfb36fc9b7d4dbda6de736ed9b75cdb7a6db336d59b69cdb4a6d9f36c99b624db0e6d7736ba9b5acdad26d5f36ab9b544da966d4136999b4a4da366d1136849b3fcd9fa6cf136769b39cd9a66ccd36619b2dcd9626caf36529b274d90e6c7f363d9b1e4d8e66c5b362a9b124d87e6c2d360c9b054d81a6c0135fe9afecd7de6be535ef9af74d7a66bcb35e39aeecd76a6bad35d49ae74d72e6b8f35c19adfcd6ee6b7135b69ad94d6b66b5335a69acacd6226b0d357f9abd4d5e66ae935719ab54d5966ab735589aa94d5366a8735409a9dcd4d26a59351a9a88cd43a6a1735079a7acd3ce69e534f09a724d38269b534d79a68cd332698b34c39a5bcd2d2696734b19a574d2b6695534a29a4f4d266692b34939a454d226690f34789a3bcd1c668dd346b9a34cd1a268cd34629a2fcd17668b934549a29cd13a6891343f9a1e4d0da6865342c9a154d086683b341b9a0a4d04a681d34099a02cd00267f333f699fa4cfc667bf33dc99e84cf32679333c799e34cf0e677533b899dbcced2676533a999d34ce966747339c99cb4ce46671b338b99be4cdee66f3337899b94cdbe66d9336799b24cd7a66b5335899aaccd1666853340999ecccde666d333399974ccb6665733199989ccc4a661b330999834cc0665fd32f7997a4cbb265cd32e39968ccb36658932be995dccae6656d32b59957ccaa6653b329b994d4ca226507327c993d4c9de64e7326a99344c99664c93261992e4c96e64b332509927cc91e648d3240991f4c8f66463322f99164c8a2644b3223990ecc83a6415320798ffcc7f263f131f598f9cc7c263db31ec98f4cc752639f31ce98e5cc6f2637531aa98d3cc686633d319998cc4c64e6319318a98bd4c5ae62cd316598b14c57e62bb315a98abcc54e62a3315098a5cc52262893138989acc4ce6261312f98954c4a6624d3123988f4c45e6225310c98834c40e61fb30f7987b4c3c661dd30ed98744c39261b130ca9863cc31a618930c1985ecc2ea617130b798574c2ae61393099984bcc2366111307f983dcc1e660ed30729836cc1b260c73061982f4c17660a930519827cc1266091304398214c102607f3039981a4c0ce604f302598114c07e60393018980acc01e60092ffd97fd4bfd25fdd2fe697f04bf725fb52fd997e8cbf425f8f2fc597e14befa5f5b2fa997cf4be6e5f352f8f97c64be165ef92f7797bb4bdc25ed12f6797b0cbd7e5eb92f5997ac4bd4a5e952f4997a04bcd65e632f2f9795cbc9a5e412f0e9786cbc2a5e0f2efe97764bb925dc32ee0976ecbb5e5dab2ece97664bb2e5d8d2ec2975fcbaf65d672eb09755cbaa25d432e9e974dcba5a5d152e8797434ba065d012e7e973c4b9d25cdd2e6397314b9825ca32e4e97254b9125c832e3c971b4b8ce5c652e2d97164b89e5c432e18970bcb8565c252e0f9705cb7e65bed2df096f2cb78a5bc32dde96ec4b75a5ba72dcf96e54b7265b892dc396ddcb6d65b5d2dac96d2cb68a5b412d9a96cbcb64e5b1d2d8296b84b5b65ad52d6396adcb5565aa92d5296a7cb5225a8d2d45969ecb4f25a6d2d2e96954b4a25a4f2d25968ccb45a5a2b2d0996834b3ea59f12cf796794b3c659d92ce9966ecb35259a12cce9666cb322598b2cc1965f4b2ee59732cb596594b2c2595b2cac96534b28e59412c9d964c4b25e59292c919647cb20e59052c7f9639cb1c658d72c6a9632cb14258992c499621cb0fa587b2c3496144b05e58292c1196084b03658052c0195fdcafe257e72bef95f6cafaa57cf2be095eacaf4657972bc995dfcaef2576d2bb195d84ae9e57452b9f95ce4ae6657312b9395c7cae0e57032b7a95b94ad9656c72b6295b04ad7256b32b5795ab4ad12567f2b309597cacaa564d2b24958dcac6a562f2b1195874ac1a56072afa957ccabc255dd2aeb9572cab9255bf2ade956acab3e559b2aca9561cab0255772ab89558caaba55592aa59551caa7655272a8a95414a9f254f72a7595394a9b254d32a64952f4a97654b52a529525ca91a548b2a3a951bca8d254612a2a95144a89e54452a1e95094a83654192a099503ca80e53f129ef94f5ca76a539d29cd94e24a6fe536b299494c94a63e5319298b94c14a60252fb297994ba4a5ce52d5295f94af4a56e52b1295394a84a51e528d2940949c4a4c652572929948fca4765239291994874a42e51ff28fc947dca3e651ed28f59473ca39a51bb28d794694a33a519328c89461ca2f6517528b494584a29e514928a1944dca24e51212881943d4a1d650dd28699431ca18250bf285a94284a12a507d283b941b4a0ca505f282494104a062502b2811940649ffe4ff927f793f9c9fc64fd727e793f149f7a4fab27d393e949f424f8d27c493e0c9efa4f7527b193d7c9e9a4f4b279d93ce49e5a4f27278d93c3c9e164eff277e93bdc9dd64ecd275d93adc9d624e9d274b93a449d0e4e79272d9390c9c724e2d27159387c9c1e4e072701937f49bde4ddf26ee937449b8a4db326d3936549b164d8526c1935c49ad64d6726ac935349a624d2926929344c9a1a4d0b26839340499de4ce3266b93344998a4cb726539327c99324c8926439320498fa4c7b262e9310498724c2f261393084983a4c1b260792fcc97c24bdb25e692f24978e4bb725da92ebc97464b9f25cc92e44970e4b8525c092de496de4b6925b192d54968a4b3d259992cc4963e4b15257a92bc495a24ac7255d92ae4956a4aaf255392a74952a4a892541929f494ee4a73252c9290c94824a372518928bc94524a192502927ec93ea49e924f19278493ba49cf24e1926fc937249ab24d29264c931e497d24bd925ac92d2495124a3924b49246491724879242c920648f324789239c91ca48df246c92354919e48c72460922ec9152489f244c9222c910a4881243f921d490da48672428921149086483f241592084903e481523fe91fbc8fd647d923eb91f148f8247b923d791e8c8f22478523bb91dc48ed6476723aa91d3c8e5e4725238c91c4c8df246f5237491b748dae46cb235991a848d32468d2341919dc8cde465f232e919648ca6464b2322919048c6a463323139188c8c424617230a9183c8c16460522ff917948bc245cf22e39170c8b6a45b122d4916748b1a458b22c3916048afe457522b9915b48aae4551229e914b48a364509227b9138c89b244cd226591314897e44bb22519126c891e44852241911fc88f2446b223291184888e4441221e910ac88524417220891034880a43f321f490f9c87a243c921df90ecc876243ad21d390e84873e439921c990e0c8702437b21b590d6486ae435121a690cd48666432f219490c6c862e4309217e90be485ee42e1216f90b6c85aa42cd216390b0c858242a9215290a4c8516427f213d909b484d24263212b9093c848a422d21159089c8432420f21069081c83fa41fb20f59079483be41d720e590704837241af20d69065c8322417d20bb905cc82e2416520ad9055482a6414920a3904ec826a41312095904a4823e411d20869042c820a40f920779038481b640d7206790324817240b3205290284812a408d20449020c81024077203a901ac80ca405f20269012c808e4041201c900cc804e4023200e900448016400920029 else 0x5ffeeff977f4bbf6ddfa2efcb77dfbbef5df56efa577d0bbe6ddf1eef8d77bebbd75dea2ef4777a0bbcfdde76ef337794bbc9dde2eef157784bbbadddceeee5776cbbb25dd8eeebd775dbba95dd3eee9d774bbba45dd1aee737736bb98ddcaeee4b7722bb90ddc6eee31770dbb855dc26ee0f7700bb78ddbaeedd376e5bb715db5eed9d76cbbb645db1eed8976bfbb5e5dae6ed6776b2bb555da9aed4376a0bb4adda4aed19768bbb42dda0eed05767cbb36dd9a2eccf7665bb315d95aec9f764cbb24dd91aec897641bb1edd8e2ec6b7631bb135d87eec337610bb02dd812ebff75fcbafcdd7daebe575f0baf6dd78eebc375e0baeedd74aeba375c8bae2dd70eeb7f75bdbadd5d6c2eb5d75aabad2dd692eb43759cbacb5d656eb277577bab7dd5aeead37568bab2dd57eeaad7551baa55d522ea85753eba9cdd4e2ea67752dba955d48eea41751dba88dd43eea137500ba7fdd3eae9e774ebba745d39ee9c374dfba6e5d342e99f74c9ba625d2eae96f74b5ba5a5d2bee94d74a2ba4edd25ee9297491ba42dd212e9057475ba365d1aae8cf7466ba2d5d162e8a57451ba275d10ee87f743cba1bdd0d2e861742dba15dd0a2e8497415ba095d03ee81b7400b9ff5cff6e7f173f2b9f65cfa6e7d173ddb9ecdcf42e79d73cbb9e3dcf06e77173b6b9d95cec2e75b73a6b9d0dce7ae73b7397b9c75ce1ae6ff7379b9ba5cdc2e6db736ab9b2dcd8ae6b37352b9a4dcceee65d732cb992dcc82e6397317b989dcc3ae6177304b9815cbe6e5eb72f2b977dcb9ae5c372e0b96f5cb6ee59972c6b95bdcadae56772adb952dca7ee52b7293b9465ca2ae5137286b9405c9eee4f17275b935dc9a2e4c77262b92edc972e4a97253b9255c922e48b7244b920dc8fee47d723cb91adc8c2e4557227b911dc87ae43b7212b904dc822e40b7202b8fd5c7d2e3e171eab8f25c78ae3c371dfb8eddc74ee39b71ccb8e4dc70ee38371abb8d35c68ee3397199b8cb5c646e321718db8c5dc606e2f17176b8b9dc5bee2db716ab8b25c57ae2b1714eb8a5dc516e281713db89d5c4dae267712eb88fdc47ae2317112b8885c41ae20770f7b87adc3d2e1e370efb8765c3a2e1c570dcb86cdc346e18b70c4b85ddc2e6e17170b5b853dc29ae149709db84c5c256e1257091b8475c222e0ff707db83e5c1eae0e1706eb8345c16ee0b37056b8265c11ee0837040b81edc0eee06f7032b814dc08ee03f701ab80b5c052e027700ab8015c006dff16ff5b7f9dbfcadfd36fe7b7f25bf7adfaf6fd2b7e7dbf3adf936fbfb7d8dbeaedf556fa7b7d2dbe62df276f92b7c65be2adf0f6f80b7bf5bdeededd6f6cb7b4dbd9adecb6f60b7afdbd76dead6f50b7a6dbd22de896f42b79fdbce2de6b6f30b796dbca6de4d6f23b790dbc5ede296f11b7865bc2ede0d6f02b77edbbe6dded6ef1b7755bb9eddbf6edbb76c5bb5addab6ec7b7625bb06dd816ebab75adbabadd596eabb74bdba52dd276e90b7475ba36dd096e81b73fdb9e6dced6e6cb7355b986dcb16e54b7275b90edc856e40b71fdb8cedc576e2ab712db88adc396e1bb703db7eadbeb6df4b6f95b796dbc76de0b6efdb772dbb56dd9b6e3db6fadb796db6b6d9db6b6db536da7b6d05b67adb316d91b6c7db60adaff6d7db6be5b5dedaed6d70b6b3db57edab96d58b6aadb542da956d44b6a1db4fada6f6d34b6995b4beda516d23b6915b45ada236d0ab6845b412d9f36cf3b6785b3aad9d36ce7b6705b36ed9ab6cc9b6645b30ad9676cabb652db292d93d6c9cb64b5b236d90d6c7bb63bdb1c6d8dd6c6cb62fdb176d8b36c56b628db13ad8976c47b61e5b09ed8496c1db60c5b05ed82b6c12b605db026d8076c00b5fcdafded7ed6bf0b5f6dafa2d7cb6bdeb5eddaf66d7b16bd6b5e9daf2ad7876bbdb5dadaed2d7596ba2b5ce5ae4ed7236b8eb5c15adfad6f96b6db5b4dad86d6b76b5ab5aa5ad22d68d6b45b5a05acf2d6736b28b593dac96d6376b15b587dac32d60f6b04b580dabeed5f56af8b5795aba6d5d16ae6b5715ab76d5b96aceb5655ab22d58b6ac1b55fdaaeed5736ab5b5585aab6d5556aa6b551daa7ad5376a98b548daa3ed5076a82b5405a9fed4f56a76b535da9aad4c96a5fb52e5a962d4ab6a53b5295a932d4936a43b51eda8ded4656a2eb515da8a6d4516a26b50fda86ad4236a10b506da82ad40b69feb4f9da7bed3c769e0b4ef5a76ad3ab69cbb4e15a6f2d35d69a8b4d25a686d33f699cb4ccda64ed31f6986b4c1da602d2fd6975b4b95a5bed2d96963b4acda552d28f6944b499da4c2d25f692cb4955a49ad23b691bb48bda426d2116903b47d5a3d2d1dd68edb4755a372d1b368d5b4685a32ad18f68c3b4605a2f6d17768acb452da282d13f689db44cda246d121688eb443da206d0f9687bb43b5a1d6d0e56870b433da17ad0bb6857b42a5a122d087683cb418da0c2d04f681bb40cda04ed01b680cb4055a012d00167f5b3fa59fbecfdd67ebb3f4d9f9acfc567dfb3ee59f4ecfa367cdb3e459f06cf7d67b9b3dc59ececf6567a9b3d259e86cf356794b3c959e3ecf116782b3ba59dc6cedb6768b3afd9d7aceb76758b3ab59d4ece9f674ab3a4d9d1ece8d6741b39d59cd6ce65672cb394d9c8ece3f671db38e59c2ece1566fcb37dd9be6cddf66e7b371d9b76cdaf66d2b36759b32cd9366c5b36159af6cd4f66a4b35159a6ecd2d6690b34359a12cd07667ab33ad99baccd36668b332d998eccbf6654b32859936cc956642b31f598becc5b6629b3125988ecc316615b30a59846cc176606b2ffd97decbe765ebb2f45978acbc365deb2ead9742cb8965c0b2df596d2cb6565afb2d5d9696cb47659db2cbd9652cb23658ab2c3d9616cb056570b2b4d959acac96560b2aad954acaa3654eb2a35950eca7f653db29d594d2ca5d652db295d94aaca496521b28e59442ca1f6501b27ed93eec9ef64efb274d93a2c9c564e0b26fd9366c9ad64d1b26259306c97964bbb259d92c2c95b64a6b24d5924ac9136486b242d9202c8ff647cb23a591a2c8cf645bb2295913ec89b644ab2225910ec881643eb21c590b2c84b641cb20d5905ec82d6413b2085903ac81b6402b200d8ffac7f163f3b1f858fb6c7b763dab1ebd8f46c78d63c5b1de58ee6c76f63b1b1d758e96c74963a2b1cfd8e7ac7376399b1cc58e5ac72b6384b1c058deac6e3636bb1b458d9ac6c76359b1abd8d4ec6976348b1a0d8cfac6796336b19ad8ccac6596327b19358c76c629630fb18658c16c60762fdb17d58bd2c5e162eeb172d8b4ec59b62ccb15f58adec56962afb15758aaec55162a6b14d58a66c51b628bb142d8a06c4f36276b136589a6c4cf6264b131d8982c4b56254b127d8932c4976249b12358902c46d6230b116d8892c4456221b10fd8856c41f620ab100d87fac3f761f7b0fa587c6c3d961ebb0f158782c3bb61d7b0ea58746c39161c4b0e1586dac36761afb0d55869ec34d619db0cd58656c323618eb0c4d860ec2f96179b0bbd85bac2db6161b0add8566c2ad6152b0a858532c28d6143b0a0d84fac2776138b09bd848ac23f611ab08cd8442c2176107b081583fec1f760f6b07ad83c2c1db60e9b07358392c1c760ddb06d58362c1a560cfb0675832ec18b60c0b05fd82f2c17360b7b058d82aac15160a7b04f58266c12d6092b046d8232c113607eb03ed81eec0f16074b037d81aec0cb6062b02fd8176c0b9605ab028d8142c09d6048b020d80fec0796038b01ad80cec065602ab01358092c0476020b00f5806ec02f6015b00a58046c01f6008b0035800ec0056000b) else (if r<15 then 0x2ffbb7fbdbfd6dfcb6fc5b7dfdbed6df676fa9b7d0dbe6edf2b6f8bb7bbdbdaedebf6f5bb7acdbd3ede876f3db794dbc96de3b6f19b780dbbeedde76ee1b76adbb3edd8b6ec3b75bdbac6dd5b6eabb753dba26dd076e7db737db996dcbb6e47b719db8b6dc536e21b70bdb846dc176e05b6f9db796dbbf6dd9b6dddb6dedb636d9fb6c2db5e6dadf6d63b6b0db56edaaf6d45b69fdb4c6da4b6d1fb68ddb456da276d0db684db41eda076d01b67adb3aed9af6ccdb663db29ed93b6c95b647db22ed8db6c67b627db10ed8836c23b603daffed7eb6be7b5eddaf2ed77f6bb7b5d9dae66d72b6b8fb5c6dae06d6fb6b77b5b8dad8ed6bb6b41b59adaca6d63b6b15b585dac0ed5f36aedb573dab96d5936ac7b55ddaabed53f6a9db548daa36d5176a81b53fda9ced4df6a69b531da956d48b6a3db51cda8ded4636a2db50fda81ed40369f5b4f5da7a6d3bb69d3b4e5da716d38369bbb4dcda676d3376991b4c2da60ed2b76955b4a6da50ed25f692bb48fda446d21768fbb479da39ed1a368bdb45bda2ced16368adb44fda256d1276877b437da1aed0c76847b41ada0ced05f6827b410da06ed01767fdb3fcd9fdecfdb67e1b3edd9f3ecf9b67c7b3e0d9eeecf6367a5b3d1d9e66cf176781b3bad9db6cecf6763b3aed9d5eceab6745b39bd9caece4b6721b38cd9c4ece1f6703b378d9ba6cdbf66d7b35fd9ae6cd5f66a9b351d9a46cd176685b341d99e6ccef6667b32cd9956cc7b663bb315d98a6cc3b660db300d97e6cbdb65ddb2e7d96e6cb6765abb2d2d9686cb07657db2bbd95d6cad3655fb2acd9536ca8b653bb297d946eca176509b282d93fec9ef64edb270d9356c9a764cfb260d92d6c96364afb251d925ec927648db242d91eec8e76469b230d915ec8ab6451b224d90e6c85b642bb212d900ec7fb63fbb1f8d8fbec7cb63ddb1ecd8f4ec79763c7b1ddd8ed6c75363a1b1cbd8e2ec707637fb1b2d8d86c6936347b1a1d8cf6c66b6331b18fd8c76c6276311b186d8c1ec60362ffb17ad8bbec5c762e1b16dd8b56c59f62cbb159d8a96c5376287b13dd89dec4eb6263b12ed892ec483623fb11ad88b6c42f6209b102d880ec3c361dfb0edd8726c38761c1b0dbd8696c3336191b0c3d85e6c2df616db0aad8516c2576127b090d8466c22b6113b087d83bec1d760e3b06bd8346c19b60b9b059d829ec13b6097b04ad8246c117607db03cd81b6c0bf6055b027d811ec07b603bb01bd80a6c04b601fb009d8046c0176005aff9d7fa6bfc75fe1afebd7f26bf875fadafd3d7e86bf335f8dafc1d7dbebed75f69afb2d7d76beaf5f53afa6d7d06be7f5f39af99d7cb6be475f1baf88d7c16bdef5ef3af72d7b6ebdab5ec1af58d7a76bd2f5e81af2ed795ebc875e3faf1ed78c6bc4f5e1baf0ad7826bc075df5aef4d777ebba35da7aecdd7656bb175d89aebfd75f6bae75d55aea7d7536ba935d25ae8ed745eba0f5cfbae7cd739eb9c35cd7ae6ad7346b9875cadae50d7266b91b5c77ae37d71a6b8bf5c59ae29d711eb88b5c3fae1ad70b6b80b5c03adf5d6f9eb7b35bd3ade7d6f36b7935bc7added6ebeb7535b97adc9d6e06b6ff5b79adbad6d8eb6af5b51ada7d6d2eb6875b2dad8cd6c56b6135b07ad7bd6bd6b5d35addad6bd6b4eb5975ac5ad50d6a6eb5235a7fad3ed697eb4a75a41ad1bd68beb4575a25ad0cd685eb41b5a07acfcd67ceb3df59edacf4d6776b3b759cface4d66feb34f5989acc1d6606b2f7595dacacd654eb2a35933ac97d649eb23b591bac88d640eb1ff58f7ac72d6386b1b758d9ac6ad62deb147589fac49d6216b0eb5873ac31d615eb09f584bac24d60e6b06f5831ac07d6036aff757f5abf8d5faeafd357d1abe5d5ee6af6757afabd1d5e86af175783abbed5dceaedb5767abb2d5d7eaeb7574faba0d5ceeae6b5731ab91d5c66ae2f5705ab7cd5bb6adc756e1ab6ed5afead7b56b1ab52d5a86ad375693ab43d5a06acfb566fab34d5996acc7565fab2bd5936ac8b563bab14d588eac3b5611ab07d57feabdb55ebaaefd574eab9355b5aad5d5676ab2f5593aabfd55eeaae75569aab0d5546aa975549aa9fd54aeaa3f550faa86d540ea9fb54e9aa72d538ea9b354cbaa63d5306a97754b3aa56d5276a92f5495aa44d520ea8ff545baa27d5126a87b5435aa18d50bea83f5417aa09d5006a7df53eda9ebd4f16a77b53ada9d3d4e96a73f5393a9c4d4df6a6f75377a9b8d4d8ea6a75339a99ad4cbea64f5321a98dd4be6a5d752e1a96fd4b4ea58f52b7a95ad4aaea54b528da93dd499ea4ab5251a927d48f6a46f5233a913d487ea427520da900d47d6a3e351e5a8f1d475ea3a351b5a8d0d466ea32b518ba8c1d45fea2d75161a8acd4536a2535125a88fd4476a20f50fba871d433ea19350bfa85cd42c6a15b50aba850d4266a0fb507ba835d41a6a0cb505fa82bd4136a067502fa811d4086a02f5015a808d400e9ffb4ff9a7f8d3fb69fcf4fd5a7e9d3f3e9f7b4fb7a7dad3ec69f534fa3a7ced3dfe9ec74f5da7a7d3d169e734f2ba78dd3c569e1b4f07a77ad3bae9dcb4ee3a763d3b169d674ea9a753d3a6e9d234e8ba742d39de9ce34e67a730d397e9cb34e35a715d38769c234dffa6fcd37ce9bdf4de9a6f3d37869baf4db9a6d5d36869b3f4d8fa6bbd35969aa34d47a690d34769a2f4d0ba684d341699f34cf7a66cd333e99934cc3a65ad32c6995f4ca9a648d322e98df4c6da631d318698b74c55a628d310e98734c33a612d3066982b4c13a5fbd2fae97bf4bc5a5e0d2efe97774bb5a5d6d2e9e973b4b9ba5cbd2e3e97134b83a5bfd2d9e96bf4b53a5a4d2d06967b4b37a595d2ca6962f4b11a586d2c2e960b4b01a577d2bb695d34ad5a568d2b2e95934abfa55ed2a9e95434a9fa549d2a3695034a6ba531d294e949b4a21a50ed280e93ff49eda4f2d2766938f49c3a4ded26c6933f4999a4c8d26169303497ba4bad25b692c3495da4a7d252e9287492da493d24869233490da483d240e91fb48fba477d23ae91d348d3a468d232e918f48b5a457d225e912b487da43bd21c690b74853a427d20de902f480da405d1ffe8ff747f9a3fad1fbe8fcf47e1a3ebd1f0e8f6747a5a3d0d1e6e8f034775a3b2d1d7e8eb3474da39dd1ce68e5f4729a393d1c8e8e37470fa378d1bae8db346d5a366d1b268d7746b7a358d1abe8d4b46a3a349d1a368cff4675a32ed19568ca3464ba321d18f68c5b462ba312d187e8c1f4601a2fed17ee8bdf45e9a2ecd174e8b8b45c1a2d9d16a68b474595a2bfd15e68aef4571a2b6d159e8ab74559a2a9d15368a87453da295d14768a2f450ba283d140689e744eda274d136e89ab44b9a25bd12ce896344a7a24dd1266891f4489a243d11ee88eb445da22bd114e8877442fa210d1076881f4409a202d100e87e743e1a1efd0f6e87ab43cda1e4d0f1e875f43aba1c8d0e1e870b4373a1aad0d3e86934345a19fd0cf6863f4315a189d0c3e86134303a178d0bae85bb42d7a166d0b1e857342afa153d0a5e85234289a13ed09ce84db426ba132d098684bf4259a127d090e84834231a112d087e84274207a0ffd07d683d341e1a0eed073e839741c3a0dfd06e6836f41b1a0d3d06968327418da0bdd05c682d74165a0aed055e828f413fa09ad04a68247411ba08bd0456821740fda07cd03ce81e340eda06fd036681ab40d3a064d031e818340b5a055d027e81334097a049d022e810b407fa03ad01b680cf4063a02dd015e80a34045a021d00fe80734031a015d009e80434015a009d0036800f4003a000d else 0xbfffdfe7efebf7effbf57df9fefc9f7dafbe97df23ef87f7c2fbde7dedfef69f7b0fbd77deafef51f7a4fbd0fde6fef33f792fbc87de37ef15f77dfbba7ddb3eecbf762fbad7dd53ee9df745fba27dd0bee7ff736fb9afdc9fee3bf715fb8a7dc3fee1df70bfb847dc1bedfff6f9fb7bfdbdbede3f6f0fb75fdbabeda7f6d2fb66fdb27ed89f6c0fb5efdaebed63f6affb55fdaa7ed4bf69ffb4efda73ed27f691fb487da3bed1bf688fb3f7d9f3ecebf673fb397d9abecd3f663fb2f7d96feca3f64bfb21fd90bec81f633fb18fd8bbec5bf624fb0cfd863ec2df60cfb04fd81fec09f600fafd7d7dfebebf5eefaf4fd79bebbff5ddfaed7d753eba1f5c8fae0fd6ffeb7df5bcfad7fd6b7eb43f5a0facc7d65feb1df589fac07d5d3ead7f567fab27d58beac3f556faaafd54fea8df544faa1fd507ea75f538fa97fd4bbea57f517fa8a7d443ea1bf507fa82fd3fbe9f1f4effa767d37be9b7f4cffa667d31be98bf4c2fa5ffd2f3e961f4aefa55fd293e945f49efa4e7d263e92bf490fa47fd237e915f489fa427d203e8f7f474fa367d1afe8c1f45dfa2e7d15be8a3f44efa23fd113e873f436fa187d0a7e84ff426fa10fd06be831f412fa08fd027e80df402f9fffcfebe7e7f3eef9f47cf87e7bdf3dcf9edfcf4be79bf3caf9e3fcf03e77bf3bbf9dc7cecbe763f3a9f9d47ce8fe733f396f9ca7ce4fe71df387f9c2fce07e6f9f370f9b67cd8fe6b5f357f9a97cd3fe69df34bf99bfccdbe663f330f9957cca3e643f316f987fcc33e615f309f983fcc03e5f5f2f8f97a7cbbbe5d3f2e2f96efcb73e5adf2cdf965fcb23e585f2c1f95afcacfe565f2aff956fcaabe549f2a0f94d7ca5fe52bf292f947fca33e517f283f93efc9e7e4e7f26ef9347c99fe4cbf259f92c7c933e489f23df91dfc8dfe463f228f9117c86be433f213f9087c837e417f20af902fc7ffe3f9f1f6f8f7fc79be3a9f1cff8e67c70fe381f1bdf8dd7c6dbe361f1aef8d5fc6abe34bf1a4f8d0fc65be32bf193f8c97c633e30ff181f8bf7c5f7e2eff174f8b97c5afe2d3f165f8affc573e2aff156f8aa7c537e295f147f8a0fc4fbe279f12cf894fc49fe249f123f88efc46fe201f0fff879fc3a3e1cff0e1f86ffc34fe1a1f0cff864fc313e183f0bbf85afc2cbe15ff0a8f8537c283e12ff08df8457c217e105f07ef83dfc1d7e0e7f070f8357c1a7e0c3f058f82bfc14be099f04bf81e7c0e7e06ff034f816fc0afe051f01ff80dfc067e025f006f801fc007e001effef7fc7bfdfdfe5eff1f7f4fbfa3dfcbefe2f7ecfbf5bdfa1efc4f7dc7bedbdf67efb2f7d87beb7df47ef95f7ca7be3fdf1def89f7c37bdffdef9ef79f7ba7bdc3dedbef67f7ae7bd67de9bef4af7a3fbcebde71ef35f79a7bcbfde5def2bf792fbc83de35ef17f785fbc23de09ef02f780fbbfbddf3eef5f7797bbb7ddc9eee0f7697bb47dd99eecbf7637bb0fdd7beeb6f759fbab7dd4feea5f7517ba7bdd31ee95f7487ba2bdd09ee80f73efb9dfdce5ee71f7377b9a3dccdee63f72e7b94fdc95ee48f7227b8ffdc73ee35f717fb8abdc3dee1bf70bfb853dc1fee09f7047b7f7dbf5edf1f6f27b773dbb7edd6f6eafb743db9bedccf6e4fb71bdb87edbaf6dc7b6a7db4deda5f6d1fb683db3fed99f6cb7b653db21ed8bf6c47b60bdae7ed6af6b07b57bdabbed55f6a8fb517da85ed40f695fb49fda43ed1ff68f7b44bda1fed09f6837b413da03ecfef67afb3a3d9c5ecd9f669fb347d99becc4f65ffb2e7d961eca9f653fb277d937ec9af64c7b257d925ec91f6477b233d911ec83f63ffb1f3d8efec64f62f7b167d8adec55f6267b11bd883ec3ef61dfb0dfd869ec2ff6167b0a7d851ec23f6117b07fd835ec0ef603fb00bd7f9ebfbf5fafafcfd7d9ebe9f5f3faf9bd7bdebd8f5eafaf53d79febcbf5e47af1bd779ebb4f5d8faeafd755eba7f5d2fae7bd725eb8af5c07adfbd6ddeb69f5b37ad97d6c5eb5ff5aefad6bd6adeb53f5a8fad43d697eb42f59e7accfd65feb23f590fac6fd62feb11f5867ac2fd607eafcf57cfabdfd5e9eaeaf5747ab93d5bfead5f569fab2bd58feac4f55d7aabbd557ea9df54cfaa5fd511ea85f540fa9efd4edea70f537fa9b7d4d9ea5df527fa93bd481ea3ff51d7a8e7d463ea2af512fa88bd425ea10f506fa81fd409ea03f500fa7f7d3f5e9f8f4f97a7afd3d1e9e6f4f2fa767d397e9caf4e3fa717d385e9bcf4dcfa6dbd365e9aff4d67a69fd349e9a0f4cdfa66bd323e98cf4c5fa61bd305e977f4bb7a5c3d2dde968f4b17a587d2b9e959f4ac7a557d2a5e949f4a27a50fd27de931f495fa48bd229e90df4857a413d1ffe8fef47cfa3cfd1dfe8ecf4757a39fd1c3e8ddf46afa327d191e8c6f45ffa2ebd14be8a4f44ffa27bd139e89bf4467a207d0f1e877f4397a1c7d0dde86cf431fa18bd0c1e85ff42b7a153d09de84af4227a0ffd071e836f419fa0b7d059e826f4127a08fd043e81df40d7a05fd02be812f407fa023d007e800f3fe79febcfdbe7e8f3f179f6fcfb3e7d8f3e9f9efbcf75e7b5f3da79ea7cf4be7a0f3cff9e73cf35e793f3c5f9dfbcef9e775f3b6f9da7cecde763f3b079d57cea3e743f39ef9ce7ce6fe72ef39479c9fce45e71ef38af9c3fce19e704f380f9c03cdf7e6faf37c79bcbcde3e6ebf374f9b73cdafe6d4f369f9b43cd95e6c8f362f9affcd7de6bbf35cf9ad7cd61e69df34a79a4bcd1fe68ef344f9a0fccfbe676f339f99c7ccbfe658f32af994fcca5e649f322798fbcc6fe635f31a798cbcc5fe629f312f987fcc2de610f306f982fcc0be602f2fe797abcbd3e5d4f2e5f971bcb85e5c0f2d8f96c3cb5de5a7f2d179687cb3fe599f2c7f9637cb0de580f2bf795ebcaebe571f2b7f95a3cacbe563f2b179583caade554f2a6f9523ca8be53ff29f794e7ca71e52ff290f9477ca31e50ef284f940fc9ffe4fcf27d793cfc9d5e4e5f27279373c9a5e4d0f263f9303c97be4bbf258f92bbc951e4a0f24ef9247c91de47bf23b791cbc8e1e46df2367919fc8bde45af22c7915fc897e448f2237910fc879e43af21a790c7c861e422f210f907bc837e413f206f900fc7f7e3f5f1f7f8fbbc7d7e3e2f1f078f73c7b5e3d6f1e9f8f47c79be3cbf1e278f07c77fe3b9f1daf8e87c73de39bf1cd78e4bc71fe38cf1c478e1bc70be37df1bbf8dd3c6e7e36af1b478d93c6bde35bf1ac78d5bc69fe34af1a078cdfc66be332f19678ca7c64de31ff18cf8c5fc61de30df185f8bf3c5ede2e7f17378b8fc5c3e2ddf168f8b3fc59de2ccf164f8b0bc581e2b6f15a78acfc54be2a4f15178a6fc531e296f149f8a37c513e283f140f89fbc4f5e277f13af89bbc4d3e268f1337898fc4c1e25cf12cf8953c49be24af123f8917c47de23bf11c788cbc453e227f11278883c435e215f10a7883fc41de205f0fff87ebc3e1e1eef0f478793c3c5e1d9f0e9f8713c37de1bbf0dbf86d3c365e1aff0d67868fc345e19cf0c6f8623c30fe17ff0bdf85e7c2e1e16cf0b5785a7c2cde164f0b078563c2afe155f0a8f8527c28de142f09ff84f7c275e139f09a784b7c257e12af09478497c243e11ef08b78457c215e103f080f8403c1fde0f7f07a783bbc1d1e0e2f06ff8353c1a7e0d1f06878317c185e0bcf05b782cfc159e0a9f053f829bc143e09ef04c78257c129e092f0477822fc113e085f041f8203c0f9e079f03a781c7c0dbe067f03178187c0b9e05bf02cf8163c0a5e04ff0267811fc089e043f020780f7c071e035f017780b3c04be01df00e7806bc02fe016f0087803bc01be00bf003f8013c005e001f)))
 def ix (r x : ℕ) := ranks r >>> (11*((x+15-r)/16)) % 2048
 
-
 def idx (r j : ℕ) := (ranks r >>> (11*j)) % 2048
 
 def linked (r j : ℕ) : Bool :=
@@ -2137,388 +1242,196 @@ def linked (r j : ℕ) : Bool :=
   decide (i ≤ i') && (!PrimeFilter.possiblePrime p ||
     (decide (i < i') && ((seqs r >>> (17*i))%131072 == p)))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_0 : RowSpan (linked 1) 0 512 :=
   rowBlock_sound _ 512 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_1 : RowSpan (linked 1) 512 1024 :=
   rowBlock_sound _ 512 512 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_2 : RowSpan (linked 1) 1024 1536 :=
   rowBlock_sound _ 512 1024 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_3 : RowSpan (linked 1) 1536 2048 :=
   rowBlock_sound _ 512 1536 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_4 : RowSpan (linked 1) 2048 2560 :=
   rowBlock_sound _ 512 2048 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_5 : RowSpan (linked 1) 2560 3072 :=
   rowBlock_sound _ 512 2560 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_6 : RowSpan (linked 1) 3072 3584 :=
   rowBlock_sound _ 512 3072 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_7 : RowSpan (linked 1) 3584 4096 :=
   rowBlock_sound _ 512 3584 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_8 : RowSpan (linked 1) 4096 4608 :=
   rowBlock_sound _ 512 4096 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_9 : RowSpan (linked 1) 4608 5120 :=
   rowBlock_sound _ 512 4608 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_10 : RowSpan (linked 1) 5120 5632 :=
   rowBlock_sound _ 512 5120 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b1_11 : RowSpan (linked 1) 5632 6144 :=
   rowBlock_sound _ 512 5632 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_0 : RowSpan (linked 3) 0 512 :=
   rowBlock_sound _ 512 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_1 : RowSpan (linked 3) 512 1024 :=
   rowBlock_sound _ 512 512 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_2 : RowSpan (linked 3) 1024 1536 :=
   rowBlock_sound _ 512 1024 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_3 : RowSpan (linked 3) 1536 2048 :=
   rowBlock_sound _ 512 1536 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_4 : RowSpan (linked 3) 2048 2560 :=
   rowBlock_sound _ 512 2048 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_5 : RowSpan (linked 3) 2560 3072 :=
   rowBlock_sound _ 512 2560 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_6 : RowSpan (linked 3) 3072 3584 :=
   rowBlock_sound _ 512 3072 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_7 : RowSpan (linked 3) 3584 4096 :=
   rowBlock_sound _ 512 3584 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_8 : RowSpan (linked 3) 4096 4608 :=
   rowBlock_sound _ 512 4096 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_9 : RowSpan (linked 3) 4608 5120 :=
   rowBlock_sound _ 512 4608 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_10 : RowSpan (linked 3) 5120 5632 :=
   rowBlock_sound _ 512 5120 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b3_11 : RowSpan (linked 3) 5632 6144 :=
   rowBlock_sound _ 512 5632 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_0 : RowSpan (linked 5) 0 512 :=
   rowBlock_sound _ 512 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_1 : RowSpan (linked 5) 512 1024 :=
   rowBlock_sound _ 512 512 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_2 : RowSpan (linked 5) 1024 1536 :=
   rowBlock_sound _ 512 1024 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_3 : RowSpan (linked 5) 1536 2048 :=
   rowBlock_sound _ 512 1536 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_4 : RowSpan (linked 5) 2048 2560 :=
   rowBlock_sound _ 512 2048 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_5 : RowSpan (linked 5) 2560 3072 :=
   rowBlock_sound _ 512 2560 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_6 : RowSpan (linked 5) 3072 3584 :=
   rowBlock_sound _ 512 3072 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_7 : RowSpan (linked 5) 3584 4096 :=
   rowBlock_sound _ 512 3584 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_8 : RowSpan (linked 5) 4096 4608 :=
   rowBlock_sound _ 512 4096 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_9 : RowSpan (linked 5) 4608 5120 :=
   rowBlock_sound _ 512 4608 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_10 : RowSpan (linked 5) 5120 5632 :=
   rowBlock_sound _ 512 5120 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b5_11 : RowSpan (linked 5) 5632 6144 :=
   rowBlock_sound _ 512 5632 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_0 : RowSpan (linked 7) 0 512 :=
   rowBlock_sound _ 512 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_1 : RowSpan (linked 7) 512 1024 :=
   rowBlock_sound _ 512 512 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_2 : RowSpan (linked 7) 1024 1536 :=
   rowBlock_sound _ 512 1024 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_3 : RowSpan (linked 7) 1536 2048 :=
   rowBlock_sound _ 512 1536 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_4 : RowSpan (linked 7) 2048 2560 :=
   rowBlock_sound _ 512 2048 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_5 : RowSpan (linked 7) 2560 3072 :=
   rowBlock_sound _ 512 2560 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_6 : RowSpan (linked 7) 3072 3584 :=
   rowBlock_sound _ 512 3072 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_7 : RowSpan (linked 7) 3584 4096 :=
   rowBlock_sound _ 512 3584 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_8 : RowSpan (linked 7) 4096 4608 :=
   rowBlock_sound _ 512 4096 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_9 : RowSpan (linked 7) 4608 5120 :=
   rowBlock_sound _ 512 4608 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_10 : RowSpan (linked 7) 5120 5632 :=
   rowBlock_sound _ 512 5120 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b7_11 : RowSpan (linked 7) 5632 6144 :=
   rowBlock_sound _ 512 5632 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_0 : RowSpan (linked 9) 0 512 :=
   rowBlock_sound _ 512 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_1 : RowSpan (linked 9) 512 1024 :=
   rowBlock_sound _ 512 512 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_2 : RowSpan (linked 9) 1024 1536 :=
   rowBlock_sound _ 512 1024 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_3 : RowSpan (linked 9) 1536 2048 :=
   rowBlock_sound _ 512 1536 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_4 : RowSpan (linked 9) 2048 2560 :=
   rowBlock_sound _ 512 2048 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_5 : RowSpan (linked 9) 2560 3072 :=
   rowBlock_sound _ 512 2560 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_6 : RowSpan (linked 9) 3072 3584 :=
   rowBlock_sound _ 512 3072 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_7 : RowSpan (linked 9) 3584 4096 :=
   rowBlock_sound _ 512 3584 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_8 : RowSpan (linked 9) 4096 4608 :=
   rowBlock_sound _ 512 4096 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_9 : RowSpan (linked 9) 4608 5120 :=
   rowBlock_sound _ 512 4608 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_10 : RowSpan (linked 9) 5120 5632 :=
   rowBlock_sound _ 512 5120 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b9_11 : RowSpan (linked 9) 5632 6144 :=
   rowBlock_sound _ 512 5632 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_0 : RowSpan (linked 11) 0 512 :=
   rowBlock_sound _ 512 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_1 : RowSpan (linked 11) 512 1024 :=
   rowBlock_sound _ 512 512 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_2 : RowSpan (linked 11) 1024 1536 :=
   rowBlock_sound _ 512 1024 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_3 : RowSpan (linked 11) 1536 2048 :=
   rowBlock_sound _ 512 1536 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_4 : RowSpan (linked 11) 2048 2560 :=
   rowBlock_sound _ 512 2048 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_5 : RowSpan (linked 11) 2560 3072 :=
   rowBlock_sound _ 512 2560 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_6 : RowSpan (linked 11) 3072 3584 :=
   rowBlock_sound _ 512 3072 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_7 : RowSpan (linked 11) 3584 4096 :=
   rowBlock_sound _ 512 3584 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_8 : RowSpan (linked 11) 4096 4608 :=
   rowBlock_sound _ 512 4096 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_9 : RowSpan (linked 11) 4608 5120 :=
   rowBlock_sound _ 512 4608 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_10 : RowSpan (linked 11) 5120 5632 :=
   rowBlock_sound _ 512 5120 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b11_11 : RowSpan (linked 11) 5632 6144 :=
   rowBlock_sound _ 512 5632 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_0 : RowSpan (linked 13) 0 512 :=
   rowBlock_sound _ 512 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_1 : RowSpan (linked 13) 512 1024 :=
   rowBlock_sound _ 512 512 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_2 : RowSpan (linked 13) 1024 1536 :=
   rowBlock_sound _ 512 1024 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_3 : RowSpan (linked 13) 1536 2048 :=
   rowBlock_sound _ 512 1536 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_4 : RowSpan (linked 13) 2048 2560 :=
   rowBlock_sound _ 512 2048 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_5 : RowSpan (linked 13) 2560 3072 :=
   rowBlock_sound _ 512 2560 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_6 : RowSpan (linked 13) 3072 3584 :=
   rowBlock_sound _ 512 3072 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_7 : RowSpan (linked 13) 3584 4096 :=
   rowBlock_sound _ 512 3584 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_8 : RowSpan (linked 13) 4096 4608 :=
   rowBlock_sound _ 512 4096 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_9 : RowSpan (linked 13) 4608 5120 :=
   rowBlock_sound _ 512 4608 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_10 : RowSpan (linked 13) 5120 5632 :=
   rowBlock_sound _ 512 5120 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b13_11 : RowSpan (linked 13) 5632 6144 :=
   rowBlock_sound _ 512 5632 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_0 : RowSpan (linked 15) 0 512 :=
   rowBlock_sound _ 512 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_1 : RowSpan (linked 15) 512 1024 :=
   rowBlock_sound _ 512 512 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_2 : RowSpan (linked 15) 1024 1536 :=
   rowBlock_sound _ 512 1024 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_3 : RowSpan (linked 15) 1536 2048 :=
   rowBlock_sound _ 512 1536 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_4 : RowSpan (linked 15) 2048 2560 :=
   rowBlock_sound _ 512 2048 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_5 : RowSpan (linked 15) 2560 3072 :=
   rowBlock_sound _ 512 2560 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_6 : RowSpan (linked 15) 3072 3584 :=
   rowBlock_sound _ 512 3072 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_7 : RowSpan (linked 15) 3584 4096 :=
   rowBlock_sound _ 512 3584 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_8 : RowSpan (linked 15) 4096 4608 :=
   rowBlock_sound _ 512 4096 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_9 : RowSpan (linked 15) 4608 5120 :=
   rowBlock_sound _ 512 4608 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_10 : RowSpan (linked 15) 5120 5632 :=
   rowBlock_sound _ 512 5120 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem b15_11 : RowSpan (linked 15) 5632 6144 :=
   rowBlock_sound _ 512 5632 (by decide +kernel)
 private theorem verified (r : ℕ) (hr : r<16) (ho : r%2=1) :
@@ -2540,7 +1453,6 @@ private theorem verified (r : ℕ) (hr : r<16) (ho : r%2=1) :
   · exact (RowSpan.join (RowSpan.join (RowSpan.join b13_0 (RowSpan.join b13_1 b13_2)) (RowSpan.join b13_3 (RowSpan.join b13_4 b13_5))) (RowSpan.join (RowSpan.join b13_6 (RowSpan.join b13_7 b13_8)) (RowSpan.join b13_9 (RowSpan.join b13_10 b13_11))))
   · norm_num at ho
   · exact (RowSpan.join (RowSpan.join (RowSpan.join b15_0 (RowSpan.join b15_1 b15_2)) (RowSpan.join b15_3 (RowSpan.join b15_4 b15_5))) (RowSpan.join (RowSpan.join b15_6 (RowSpan.join b15_7 b15_8)) (RowSpan.join b15_9 (RowSpan.join b15_10 b15_11))))
-
 
 private theorem mono (r k j : ℕ) (hr : r<16) (odd : r%2=1) (hk : k≤j) (hj : j≤6144) :
     idx r k ≤ idx r j := by
@@ -2686,7 +1598,6 @@ theorem last_mem (b cap e lo p : ℕ) (hp : p.Prime) (hl : lo≤p)
 
 end A340230.LastFour
 
-
 namespace A340230.FourFast
 
 open ExactEnumeration
@@ -2807,7 +1718,6 @@ theorem expand (known : ℕ → ℕ → ℕ → ℕ → Bool)
       · simp only [branch,if_neg hu] at hh ⊢
         exact walk_mono _ _ (fun p => ih _ _ _) _ _ _ _ hh
 
-
 end A340230.FourFast
 end
 
@@ -2865,270 +1775,138 @@ open PrimePower
 def atRow (i : ℕ) : ℕ := (if i<32 then (if i<16 then (if i<8 then (if i<4 then (if i<2 then (if i<1 then 0x880740220085 else 0xba05402a0085) else (if i<3 then 0xd002c00c0086 else 0xd404c0160085)) else (if i<6 then (if i<5 then 0xe600401f0085 else 0xea0240240086) else (if i<7 then 0x21a05c01b0044 else 0x43605c0130044))) else (if i<12 then (if i<10 then (if i<9 then 0x47e01401f0044 else 0x6440c400c0086) else (if i<11 then 0x64a01c01f0044 else 0x6940bc0090086)) else (if i<14 then (if i<13 then 0x6ae0b40370044 else 0x70e0540340044) else (if i<15 then 0x73e0240150045 else 0x90801c0240044)))) else (if i<24 then (if i<20 then (if i<18 then (if i<17 then 0xb160840340044 else 0xc3201c0640044) else (if i<19 then 0xd1a09c0340044 else 0xe5806c0570044)) else (if i<22 then (if i<21 then 0xe8803c0460044 else 0xeaa0740220045) else (if i<23 then 0x108c0540400044 else 0x11220cc0340044))) else (if i<28 then (if i<26 then (if i<25 then 0x130e0240360044 else 0x15200ac0400044) else (if i<27 then 0x163c04404f0045 else 0x190409404f0044)) else (if i<30 then (if i<29 then 0x191e08c04c0044 else 0x1f7208c01f0023) else (if i<31 then 0x24ae03c0130024 else 0x3f380c40240023))))) else (if i<48 then (if i<40 then (if i<36 then (if i<34 then (if i<33 then 0x5b640040250023 else 0x5f460b40360023) else (if i<35 then 0x67380240450023 else 0x7fb40440370024)) else (if i<38 then (if i<37 then 0x89cc0040460024 else 0x9f6209405a0023) else (if i<39 then 0xdf360bc0d90023 else 0xdf7e07407e0023))) else (if i<44 then (if i<42 then (if i<41 then 0xdfc602c0600024 else 0xdfde01408d0023) else (if i<43 then 0x11f220cc1170023 else 0x13f180d41360023)) else (if i<46 then (if i<45 then 0x13f780740c90023 else 0x13fa80440b40023) else (if i<47 then 0x150620c40fa0023 else 0x17fc40240d80023)))) else (if i<56 then (if i<52 then (if i<50 then (if i<49 then 0x181a20bc0c30024 else 0x19f120d41050023) else (if i<51 then 0x19fd20140ea0023 else 0x1bfe00040fc0023)) else (if i<54 then (if i<53 then 0x1df2e0b40cd0024 else 0x1e6c00840f60024) else (if i<55 then 0x1ebfc0341470023 else 0x232ba0d41350023))) else (if i<60 then (if i<58 then (if i<57 then 0x23f4009c0f60024 else 0x23fd000c22f0023) else (if i<59 then 0x24bde04c1290024 else 0x2ae5e03c1c80023)) else (if i<62 then (if i<61 then 0x2bf7805c1ba0023 else 0x2fa5808c1810024) else (if i<63 then 0x331820941470023 else (if i<64 then 0x51d8e00400c0024 else 0x11d4f60140130025)))))))
 def index (b : ℕ) : ℕ := (if b<23957505 then (if b<2906145 then (if b<1177605 then (if b<235521 then (if b<213003 then (if b<190485 then 0 else 1) else (if b<217107 then 2 else 3)) else (if b<550935 then (if b<239625 then 4 else 5) else (if b<1103895 then 6 else 7))) else (if b<1751085 then (if b<1648647 then (if b<1642545 then 8 else 9) else (if b<1724463 then 10 else 11)) else (if b<1898505 then (if b<1849365 then 12 else 13) else (if b<2367495 then 14 else 15)))) else (if b<4995081 then (if b<3809295 then (if b<3434535 then (if b<3196935 then 16 else 17) else (if b<3760155 then 18 else 19)) else (if b<4337685 then (if b<3844125 then 20 else 21) else (if b<4491315 then 22 else 23))) else (if b<6584355 then (if b<5828625 then (if b<5537835 then 24 else 25) else (if b<6557733 then 26 else 27)) else (if b<9615375 then (if b<8243235 then 28 else 29) else (if b<16572465 then 30 else 31))))) else (if b<101091375 then (if b<58660875 then (if b<36122625 then (if b<27058185 then (if b<24975405 then 32 else 33) else (if b<33476625 then 34 else 35)) else (if b<58513455 then (if b<41781285 then 36 else 37) else (if b<58587165 then 38 else 39))) else (if b<83746845 then (if b<75270195 then (if b<58685445 then 40 else 41) else (if b<83648565 then 42 else 43)) else (if b<88180785 then (if b<83795985 then 44 else 45) else (if b<100601865 then 46 else 47)))) else (if b<150798375 then (if b<125614125 then (if b<109004805 then (if b<108808245 then 48 else 49) else (if b<117407745 then 50 else 51)) else (if b<128970765 then (if b<127598625 then 52 else 53) else (if b<147515445 then 54 else 55))) else (if b<184410135 then (if b<154105875 then (if b<150945795 then 56 else 57) else (if b<179927055 then 58 else 59)) else (if b<214304805 then (if b<199843875 then 60 else 61) else (if b<343291905 then 62 else (if b<1196677125 then 63 else 64)))))))
 def rowOK (i : ℕ) := FourFront.packedCheck (atRow i)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk0 : RowSpan rowOK 0 1 :=
   rowBlock_sound _ 1 0 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk1 : RowSpan rowOK 1 2 :=
   rowBlock_sound _ 1 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk2 : RowSpan rowOK 2 3 :=
   rowBlock_sound _ 1 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk3 : RowSpan rowOK 3 4 :=
   rowBlock_sound _ 1 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk4 : RowSpan rowOK 4 5 :=
   rowBlock_sound _ 1 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk5 : RowSpan rowOK 5 6 :=
   rowBlock_sound _ 1 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk6 : RowSpan rowOK 6 7 :=
   rowBlock_sound _ 1 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk7 : RowSpan rowOK 7 8 :=
   rowBlock_sound _ 1 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk8 : RowSpan rowOK 8 9 :=
   rowBlock_sound _ 1 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk9 : RowSpan rowOK 9 10 :=
   rowBlock_sound _ 1 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk10 : RowSpan rowOK 10 11 :=
   rowBlock_sound _ 1 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk11 : RowSpan rowOK 11 12 :=
   rowBlock_sound _ 1 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk12 : RowSpan rowOK 12 13 :=
   rowBlock_sound _ 1 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk13 : RowSpan rowOK 13 14 :=
   rowBlock_sound _ 1 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk14 : RowSpan rowOK 14 15 :=
   rowBlock_sound _ 1 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk15 : RowSpan rowOK 15 16 :=
   rowBlock_sound _ 1 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk16 : RowSpan rowOK 16 17 :=
   rowBlock_sound _ 1 16 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk17 : RowSpan rowOK 17 18 :=
   rowBlock_sound _ 1 17 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk18 : RowSpan rowOK 18 19 :=
   rowBlock_sound _ 1 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk19 : RowSpan rowOK 19 20 :=
   rowBlock_sound _ 1 19 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk20 : RowSpan rowOK 20 21 :=
   rowBlock_sound _ 1 20 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk21 : RowSpan rowOK 21 22 :=
   rowBlock_sound _ 1 21 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk22 : RowSpan rowOK 22 23 :=
   rowBlock_sound _ 1 22 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk23 : RowSpan rowOK 23 24 :=
   rowBlock_sound _ 1 23 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk24 : RowSpan rowOK 24 25 :=
   rowBlock_sound _ 1 24 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk25 : RowSpan rowOK 25 26 :=
   rowBlock_sound _ 1 25 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk26 : RowSpan rowOK 26 27 :=
   rowBlock_sound _ 1 26 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk27 : RowSpan rowOK 27 28 :=
   rowBlock_sound _ 1 27 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk28 : RowSpan rowOK 28 29 :=
   rowBlock_sound _ 1 28 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk29 : RowSpan rowOK 29 30 :=
   rowBlock_sound _ 1 29 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk30 : RowSpan rowOK 30 31 :=
   rowBlock_sound _ 1 30 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk31 : RowSpan rowOK 31 32 :=
   rowBlock_sound _ 1 31 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk32 : RowSpan rowOK 32 33 :=
   rowBlock_sound _ 1 32 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk33 : RowSpan rowOK 33 34 :=
   rowBlock_sound _ 1 33 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk34 : RowSpan rowOK 34 35 :=
   rowBlock_sound _ 1 34 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk35 : RowSpan rowOK 35 36 :=
   rowBlock_sound _ 1 35 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk36 : RowSpan rowOK 36 37 :=
   rowBlock_sound _ 1 36 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk37 : RowSpan rowOK 37 38 :=
   rowBlock_sound _ 1 37 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk38 : RowSpan rowOK 38 39 :=
   rowBlock_sound _ 1 38 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk39 : RowSpan rowOK 39 40 :=
   rowBlock_sound _ 1 39 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk40 : RowSpan rowOK 40 41 :=
   rowBlock_sound _ 1 40 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk41 : RowSpan rowOK 41 42 :=
   rowBlock_sound _ 1 41 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk42 : RowSpan rowOK 42 43 :=
   rowBlock_sound _ 1 42 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk43 : RowSpan rowOK 43 44 :=
   rowBlock_sound _ 1 43 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk44 : RowSpan rowOK 44 45 :=
   rowBlock_sound _ 1 44 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk45 : RowSpan rowOK 45 46 :=
   rowBlock_sound _ 1 45 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk46 : RowSpan rowOK 46 47 :=
   rowBlock_sound _ 1 46 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk47 : RowSpan rowOK 47 48 :=
   rowBlock_sound _ 1 47 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk48 : RowSpan rowOK 48 49 :=
   rowBlock_sound _ 1 48 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk49 : RowSpan rowOK 49 50 :=
   rowBlock_sound _ 1 49 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk50 : RowSpan rowOK 50 51 :=
   rowBlock_sound _ 1 50 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk51 : RowSpan rowOK 51 52 :=
   rowBlock_sound _ 1 51 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk52 : RowSpan rowOK 52 53 :=
   rowBlock_sound _ 1 52 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk53 : RowSpan rowOK 53 54 :=
   rowBlock_sound _ 1 53 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk54 : RowSpan rowOK 54 55 :=
   rowBlock_sound _ 1 54 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk55 : RowSpan rowOK 55 56 :=
   rowBlock_sound _ 1 55 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk56 : RowSpan rowOK 56 57 :=
   rowBlock_sound _ 1 56 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk57 : RowSpan rowOK 57 58 :=
   rowBlock_sound _ 1 57 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk58 : RowSpan rowOK 58 59 :=
   rowBlock_sound _ 1 58 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk59 : RowSpan rowOK 59 60 :=
   rowBlock_sound _ 1 59 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk60 : RowSpan rowOK 60 61 :=
   rowBlock_sound _ 1 60 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk61 : RowSpan rowOK 61 62 :=
   rowBlock_sound _ 1 61 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk62 : RowSpan rowOK 62 63 :=
   rowBlock_sound _ 1 62 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk63 : RowSpan rowOK 63 64 :=
   rowBlock_sound _ 1 63 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem chunk64 : RowSpan rowOK 64 65 :=
   rowBlock_sound _ 1 64 (by decide +kernel)
 
 def prefixKnown := FourFront.hit atRow index 65
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 theorem prefix_sound : ∀ d t l b, prefixKnown d t l b=true → FourFast.tree FourFast.empty d t l b=true :=
   FourFront.hit_sound atRow index 65 (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join chunk0 chunk1) (RowSpan.join chunk2 chunk3)) (RowSpan.join (RowSpan.join chunk4 chunk5) (RowSpan.join chunk6 chunk7))) (RowSpan.join (RowSpan.join (RowSpan.join chunk8 chunk9) (RowSpan.join chunk10 chunk11)) (RowSpan.join (RowSpan.join chunk12 chunk13) (RowSpan.join chunk14 chunk15)))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join chunk16 chunk17) (RowSpan.join chunk18 chunk19)) (RowSpan.join (RowSpan.join chunk20 chunk21) (RowSpan.join chunk22 chunk23))) (RowSpan.join (RowSpan.join (RowSpan.join chunk24 chunk25) (RowSpan.join chunk26 chunk27)) (RowSpan.join (RowSpan.join chunk28 chunk29) (RowSpan.join chunk30 chunk31))))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join chunk32 chunk33) (RowSpan.join chunk34 chunk35)) (RowSpan.join (RowSpan.join chunk36 chunk37) (RowSpan.join chunk38 chunk39))) (RowSpan.join (RowSpan.join (RowSpan.join chunk40 chunk41) (RowSpan.join chunk42 chunk43)) (RowSpan.join (RowSpan.join chunk44 chunk45) (RowSpan.join chunk46 chunk47)))) (RowSpan.join (RowSpan.join (RowSpan.join (RowSpan.join chunk48 chunk49) (RowSpan.join chunk50 chunk51)) (RowSpan.join (RowSpan.join chunk52 chunk53) (RowSpan.join chunk54 chunk55))) (RowSpan.join (RowSpan.join (RowSpan.join chunk56 chunk57) (RowSpan.join chunk58 chunk59)) (RowSpan.join (RowSpan.join chunk60 chunk61) (RowSpan.join chunk62 (RowSpan.join chunk63 chunk64)))))))
 end A340230.FourCertificate
@@ -3251,28 +2029,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB000 : RowCertificate rowsOK 0 6 :=
   FourFront.compactCert rowsAt 0 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB001 : RowCertificate rowsOK 6 7 :=
   FourFront.compactCert rowsAt 6 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB002 : RowCertificate rowsOK 7 29 :=
   FourFront.compactCert rowsAt 7 22 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB003 : RowCertificate rowsOK 29 38 :=
   FourFront.compactCert rowsAt 29 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB004 : RowCertificate rowsOK 38 40 :=
   FourFront.compactCert rowsAt 38 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB005 : RowCertificate rowsOK 40 41 :=
   FourFront.compactCert rowsAt 40 1 (by decide +kernel)
 theorem rowsSpan000 : RowSpan rowsOK 0 41 := (RowSpan.join (RowSpan.join rowsB000.checked (RowSpan.join rowsB001.checked rowsB002.checked)) (RowSpan.join rowsB003.checked (RowSpan.join rowsB004.checked rowsB005.checked)))
@@ -3286,28 +2052,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB006 : RowCertificate rowsOK 41 47 :=
   FourFront.compactCert rowsAt 41 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB007 : RowCertificate rowsOK 47 55 :=
   FourFront.compactCert rowsAt 47 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB008 : RowCertificate rowsOK 55 61 :=
   FourFront.compactCert rowsAt 55 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB009 : RowCertificate rowsOK 61 65 :=
   FourFront.compactCert rowsAt 61 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB010 : RowCertificate rowsOK 65 66 :=
   FourFront.compactCert rowsAt 65 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB011 : RowCertificate rowsOK 66 77 :=
   FourFront.compactCert rowsAt 66 11 (by decide +kernel)
 theorem rowsSpan001 : RowSpan rowsOK 41 77 := (RowSpan.join (RowSpan.join rowsB006.checked (RowSpan.join rowsB007.checked rowsB008.checked)) (RowSpan.join rowsB009.checked (RowSpan.join rowsB010.checked rowsB011.checked)))
@@ -3321,28 +2075,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB012 : RowCertificate rowsOK 77 93 :=
   FourFront.compactCert rowsAt 77 16 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB013 : RowCertificate rowsOK 93 101 :=
   FourFront.compactCert rowsAt 93 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB014 : RowCertificate rowsOK 101 112 :=
   FourFront.compactCert rowsAt 101 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB015 : RowCertificate rowsOK 112 119 :=
   FourFront.compactCert rowsAt 112 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB016 : RowCertificate rowsOK 119 120 :=
   FourFront.compactCert rowsAt 119 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB017 : RowCertificate rowsOK 120 124 :=
   FourFront.compactCert rowsAt 120 4 (by decide +kernel)
 theorem rowsSpan002 : RowSpan rowsOK 77 124 := (RowSpan.join (RowSpan.join rowsB012.checked (RowSpan.join rowsB013.checked rowsB014.checked)) (RowSpan.join rowsB015.checked (RowSpan.join rowsB016.checked rowsB017.checked)))
@@ -3356,28 +2098,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB018 : RowCertificate rowsOK 124 133 :=
   FourFront.compactCert rowsAt 124 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB019 : RowCertificate rowsOK 133 143 :=
   FourFront.compactCert rowsAt 133 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB020 : RowCertificate rowsOK 143 148 :=
   FourFront.compactCert rowsAt 143 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB021 : RowCertificate rowsOK 148 150 :=
   FourFront.compactCert rowsAt 148 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB022 : RowCertificate rowsOK 150 151 :=
   FourFront.compactCert rowsAt 150 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB023 : RowCertificate rowsOK 151 157 :=
   FourFront.compactCert rowsAt 151 6 (by decide +kernel)
 theorem rowsSpan003 : RowSpan rowsOK 124 157 := (RowSpan.join (RowSpan.join rowsB018.checked (RowSpan.join rowsB019.checked rowsB020.checked)) (RowSpan.join rowsB021.checked (RowSpan.join rowsB022.checked rowsB023.checked)))
@@ -3391,28 +2121,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB024 : RowCertificate rowsOK 157 162 :=
   FourFront.compactCert rowsAt 157 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB025 : RowCertificate rowsOK 162 188 :=
   FourFront.compactCert rowsAt 162 26 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB026 : RowCertificate rowsOK 188 196 :=
   FourFront.compactCert rowsAt 188 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB027 : RowCertificate rowsOK 196 197 :=
   FourFront.compactCert rowsAt 196 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB028 : RowCertificate rowsOK 197 206 :=
   FourFront.compactCert rowsAt 197 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB029 : RowCertificate rowsOK 206 207 :=
   FourFront.compactCert rowsAt 206 1 (by decide +kernel)
 theorem rowsSpan004 : RowSpan rowsOK 157 207 := (RowSpan.join (RowSpan.join rowsB024.checked (RowSpan.join rowsB025.checked rowsB026.checked)) (RowSpan.join rowsB027.checked (RowSpan.join rowsB028.checked rowsB029.checked)))
@@ -3426,28 +2144,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB030 : RowCertificate rowsOK 207 213 :=
   FourFront.compactCert rowsAt 207 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB031 : RowCertificate rowsOK 213 214 :=
   FourFront.compactCert rowsAt 213 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB032 : RowCertificate rowsOK 214 235 :=
   FourFront.compactCert rowsAt 214 21 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB033 : RowCertificate rowsOK 235 255 :=
   FourFront.compactCert rowsAt 235 20 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB034 : RowCertificate rowsOK 255 256 :=
   FourFront.compactCert rowsAt 255 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB035 : RowCertificate rowsOK 256 263 :=
   FourFront.compactCert rowsAt 256 7 (by decide +kernel)
 theorem rowsSpan005 : RowSpan rowsOK 207 263 := (RowSpan.join (RowSpan.join rowsB030.checked (RowSpan.join rowsB031.checked rowsB032.checked)) (RowSpan.join rowsB033.checked (RowSpan.join rowsB034.checked rowsB035.checked)))
@@ -3461,28 +2167,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB036 : RowCertificate rowsOK 263 266 :=
   FourFront.compactCert rowsAt 263 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB037 : RowCertificate rowsOK 266 272 :=
   FourFront.compactCert rowsAt 266 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB038 : RowCertificate rowsOK 272 281 :=
   FourFront.compactCert rowsAt 272 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB039 : RowCertificate rowsOK 281 287 :=
   FourFront.compactCert rowsAt 281 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB040 : RowCertificate rowsOK 287 308 :=
   FourFront.compactCert rowsAt 287 21 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB041 : RowCertificate rowsOK 308 322 :=
   FourFront.compactCert rowsAt 308 14 (by decide +kernel)
 theorem rowsSpan006 : RowSpan rowsOK 263 322 := (RowSpan.join (RowSpan.join rowsB036.checked (RowSpan.join rowsB037.checked rowsB038.checked)) (RowSpan.join rowsB039.checked (RowSpan.join rowsB040.checked rowsB041.checked)))
@@ -3496,28 +2190,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB042 : RowCertificate rowsOK 322 340 :=
   FourFront.compactCert rowsAt 322 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB043 : RowCertificate rowsOK 340 346 :=
   FourFront.compactCert rowsAt 340 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB044 : RowCertificate rowsOK 346 364 :=
   FourFront.compactCert rowsAt 346 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB045 : RowCertificate rowsOK 364 367 :=
   FourFront.compactCert rowsAt 364 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB046 : RowCertificate rowsOK 367 370 :=
   FourFront.compactCert rowsAt 367 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB047 : RowCertificate rowsOK 370 385 :=
   FourFront.compactCert rowsAt 370 15 (by decide +kernel)
 theorem rowsSpan007 : RowSpan rowsOK 322 385 := (RowSpan.join (RowSpan.join rowsB042.checked (RowSpan.join rowsB043.checked rowsB044.checked)) (RowSpan.join rowsB045.checked (RowSpan.join rowsB046.checked rowsB047.checked)))
@@ -3531,28 +2213,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB048 : RowCertificate rowsOK 385 388 :=
   FourFront.compactCert rowsAt 385 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB049 : RowCertificate rowsOK 388 396 :=
   FourFront.compactCert rowsAt 388 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB050 : RowCertificate rowsOK 396 398 :=
   FourFront.compactCert rowsAt 396 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB051 : RowCertificate rowsOK 398 399 :=
   FourFront.compactCert rowsAt 398 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB052 : RowCertificate rowsOK 399 418 :=
   FourFront.compactCert rowsAt 399 19 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB053 : RowCertificate rowsOK 418 435 :=
   FourFront.compactCert rowsAt 418 17 (by decide +kernel)
 theorem rowsSpan008 : RowSpan rowsOK 385 435 := (RowSpan.join (RowSpan.join rowsB048.checked (RowSpan.join rowsB049.checked rowsB050.checked)) (RowSpan.join rowsB051.checked (RowSpan.join rowsB052.checked rowsB053.checked)))
@@ -3566,28 +2236,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB054 : RowCertificate rowsOK 435 443 :=
   FourFront.compactCert rowsAt 435 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB055 : RowCertificate rowsOK 443 450 :=
   FourFront.compactCert rowsAt 443 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB056 : RowCertificate rowsOK 450 456 :=
   FourFront.compactCert rowsAt 450 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB057 : RowCertificate rowsOK 456 457 :=
   FourFront.compactCert rowsAt 456 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB058 : RowCertificate rowsOK 457 463 :=
   FourFront.compactCert rowsAt 457 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB059 : RowCertificate rowsOK 463 468 :=
   FourFront.compactCert rowsAt 463 5 (by decide +kernel)
 theorem rowsSpan009 : RowSpan rowsOK 435 468 := (RowSpan.join (RowSpan.join rowsB054.checked (RowSpan.join rowsB055.checked rowsB056.checked)) (RowSpan.join rowsB057.checked (RowSpan.join rowsB058.checked rowsB059.checked)))
@@ -3601,28 +2259,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB060 : RowCertificate rowsOK 468 479 :=
   FourFront.compactCert rowsAt 468 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB061 : RowCertificate rowsOK 479 480 :=
   FourFront.compactCert rowsAt 479 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB062 : RowCertificate rowsOK 480 494 :=
   FourFront.compactCert rowsAt 480 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB063 : RowCertificate rowsOK 494 503 :=
   FourFront.compactCert rowsAt 494 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB064 : RowCertificate rowsOK 503 511 :=
   FourFront.compactCert rowsAt 503 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB065 : RowCertificate rowsOK 511 512 :=
   FourFront.compactCert rowsAt 511 1 (by decide +kernel)
 theorem rowsSpan010 : RowSpan rowsOK 468 512 := (RowSpan.join (RowSpan.join rowsB060.checked (RowSpan.join rowsB061.checked rowsB062.checked)) (RowSpan.join rowsB063.checked (RowSpan.join rowsB064.checked rowsB065.checked)))
@@ -3636,28 +2282,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB066 : RowCertificate rowsOK 512 516 :=
   FourFront.compactCert rowsAt 512 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB067 : RowCertificate rowsOK 516 517 :=
   FourFront.compactCert rowsAt 516 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB068 : RowCertificate rowsOK 517 537 :=
   FourFront.compactCert rowsAt 517 20 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB069 : RowCertificate rowsOK 537 547 :=
   FourFront.compactCert rowsAt 537 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB070 : RowCertificate rowsOK 547 558 :=
   FourFront.compactCert rowsAt 547 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB071 : RowCertificate rowsOK 558 559 :=
   FourFront.compactCert rowsAt 558 1 (by decide +kernel)
 theorem rowsSpan011 : RowSpan rowsOK 512 559 := (RowSpan.join (RowSpan.join rowsB066.checked (RowSpan.join rowsB067.checked rowsB068.checked)) (RowSpan.join rowsB069.checked (RowSpan.join rowsB070.checked rowsB071.checked)))
@@ -3671,28 +2305,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB072 : RowCertificate rowsOK 559 563 :=
   FourFront.compactCert rowsAt 559 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB073 : RowCertificate rowsOK 563 570 :=
   FourFront.compactCert rowsAt 563 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB074 : RowCertificate rowsOK 570 585 :=
   FourFront.compactCert rowsAt 570 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB075 : RowCertificate rowsOK 585 591 :=
   FourFront.compactCert rowsAt 585 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB076 : RowCertificate rowsOK 591 597 :=
   FourFront.compactCert rowsAt 591 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB077 : RowCertificate rowsOK 597 598 :=
   FourFront.compactCert rowsAt 597 1 (by decide +kernel)
 theorem rowsSpan012 : RowSpan rowsOK 559 598 := (RowSpan.join (RowSpan.join rowsB072.checked (RowSpan.join rowsB073.checked rowsB074.checked)) (RowSpan.join rowsB075.checked (RowSpan.join rowsB076.checked rowsB077.checked)))
@@ -3706,28 +2328,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB078 : RowCertificate rowsOK 598 624 :=
   FourFront.compactCert rowsAt 598 26 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB079 : RowCertificate rowsOK 624 638 :=
   FourFront.compactCert rowsAt 624 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB080 : RowCertificate rowsOK 638 647 :=
   FourFront.compactCert rowsAt 638 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB081 : RowCertificate rowsOK 647 658 :=
   FourFront.compactCert rowsAt 647 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB082 : RowCertificate rowsOK 658 666 :=
   FourFront.compactCert rowsAt 658 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB083 : RowCertificate rowsOK 666 676 :=
   FourFront.compactCert rowsAt 666 10 (by decide +kernel)
 theorem rowsSpan013 : RowSpan rowsOK 598 676 := (RowSpan.join (RowSpan.join rowsB078.checked (RowSpan.join rowsB079.checked rowsB080.checked)) (RowSpan.join rowsB081.checked (RowSpan.join rowsB082.checked rowsB083.checked)))
@@ -3741,28 +2351,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB084 : RowCertificate rowsOK 676 695 :=
   FourFront.compactCert rowsAt 676 19 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB085 : RowCertificate rowsOK 695 725 :=
   FourFront.compactCert rowsAt 695 30 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB086 : RowCertificate rowsOK 725 733 :=
   FourFront.compactCert rowsAt 725 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB087 : RowCertificate rowsOK 733 740 :=
   FourFront.compactCert rowsAt 733 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB088 : RowCertificate rowsOK 740 750 :=
   FourFront.compactCert rowsAt 740 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB089 : RowCertificate rowsOK 750 751 :=
   FourFront.compactCert rowsAt 750 1 (by decide +kernel)
 theorem rowsSpan014 : RowSpan rowsOK 676 751 := (RowSpan.join (RowSpan.join rowsB084.checked (RowSpan.join rowsB085.checked rowsB086.checked)) (RowSpan.join rowsB087.checked (RowSpan.join rowsB088.checked rowsB089.checked)))
@@ -3776,28 +2374,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB090 : RowCertificate rowsOK 751 759 :=
   FourFront.compactCert rowsAt 751 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB091 : RowCertificate rowsOK 759 777 :=
   FourFront.compactCert rowsAt 759 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB092 : RowCertificate rowsOK 777 779 :=
   FourFront.compactCert rowsAt 777 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB093 : RowCertificate rowsOK 779 782 :=
   FourFront.compactCert rowsAt 779 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB094 : RowCertificate rowsOK 782 792 :=
   FourFront.compactCert rowsAt 782 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB095 : RowCertificate rowsOK 792 793 :=
   FourFront.compactCert rowsAt 792 1 (by decide +kernel)
 theorem rowsSpan015 : RowSpan rowsOK 751 793 := (RowSpan.join (RowSpan.join rowsB090.checked (RowSpan.join rowsB091.checked rowsB092.checked)) (RowSpan.join rowsB093.checked (RowSpan.join rowsB094.checked rowsB095.checked)))
@@ -3811,28 +2397,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB096 : RowCertificate rowsOK 793 816 :=
   FourFront.compactCert rowsAt 793 23 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB097 : RowCertificate rowsOK 816 826 :=
   FourFront.compactCert rowsAt 816 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB098 : RowCertificate rowsOK 826 828 :=
   FourFront.compactCert rowsAt 826 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB099 : RowCertificate rowsOK 828 834 :=
   FourFront.compactCert rowsAt 828 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB100 : RowCertificate rowsOK 834 842 :=
   FourFront.compactCert rowsAt 834 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB101 : RowCertificate rowsOK 842 843 :=
   FourFront.compactCert rowsAt 842 1 (by decide +kernel)
 theorem rowsSpan016 : RowSpan rowsOK 793 843 := (RowSpan.join (RowSpan.join rowsB096.checked (RowSpan.join rowsB097.checked rowsB098.checked)) (RowSpan.join rowsB099.checked (RowSpan.join rowsB100.checked rowsB101.checked)))
@@ -3846,28 +2420,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB102 : RowCertificate rowsOK 843 845 :=
   FourFront.compactCert rowsAt 843 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB103 : RowCertificate rowsOK 845 846 :=
   FourFront.compactCert rowsAt 845 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB104 : RowCertificate rowsOK 846 850 :=
   FourFront.compactCert rowsAt 846 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB105 : RowCertificate rowsOK 850 851 :=
   FourFront.compactCert rowsAt 850 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB106 : RowCertificate rowsOK 851 860 :=
   FourFront.compactCert rowsAt 851 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB107 : RowCertificate rowsOK 860 872 :=
   FourFront.compactCert rowsAt 860 12 (by decide +kernel)
 theorem rowsSpan017 : RowSpan rowsOK 843 872 := (RowSpan.join (RowSpan.join rowsB102.checked (RowSpan.join rowsB103.checked rowsB104.checked)) (RowSpan.join rowsB105.checked (RowSpan.join rowsB106.checked rowsB107.checked)))
@@ -3881,28 +2443,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB108 : RowCertificate rowsOK 872 888 :=
   FourFront.compactCert rowsAt 872 16 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB109 : RowCertificate rowsOK 888 891 :=
   FourFront.compactCert rowsAt 888 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB110 : RowCertificate rowsOK 891 893 :=
   FourFront.compactCert rowsAt 891 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB111 : RowCertificate rowsOK 893 897 :=
   FourFront.compactCert rowsAt 893 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB112 : RowCertificate rowsOK 897 906 :=
   FourFront.compactCert rowsAt 897 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB113 : RowCertificate rowsOK 906 912 :=
   FourFront.compactCert rowsAt 906 6 (by decide +kernel)
 theorem rowsSpan018 : RowSpan rowsOK 872 912 := (RowSpan.join (RowSpan.join rowsB108.checked (RowSpan.join rowsB109.checked rowsB110.checked)) (RowSpan.join rowsB111.checked (RowSpan.join rowsB112.checked rowsB113.checked)))
@@ -3916,28 +2466,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB114 : RowCertificate rowsOK 912 931 :=
   FourFront.compactCert rowsAt 912 19 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB115 : RowCertificate rowsOK 931 941 :=
   FourFront.compactCert rowsAt 931 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB116 : RowCertificate rowsOK 941 948 :=
   FourFront.compactCert rowsAt 941 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB117 : RowCertificate rowsOK 948 952 :=
   FourFront.compactCert rowsAt 948 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB118 : RowCertificate rowsOK 952 970 :=
   FourFront.compactCert rowsAt 952 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB119 : RowCertificate rowsOK 970 978 :=
   FourFront.compactCert rowsAt 970 8 (by decide +kernel)
 theorem rowsSpan019 : RowSpan rowsOK 912 978 := (RowSpan.join (RowSpan.join rowsB114.checked (RowSpan.join rowsB115.checked rowsB116.checked)) (RowSpan.join rowsB117.checked (RowSpan.join rowsB118.checked rowsB119.checked)))
@@ -3951,28 +2489,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB120 : RowCertificate rowsOK 978 987 :=
   FourFront.compactCert rowsAt 978 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB121 : RowCertificate rowsOK 987 1003 :=
   FourFront.compactCert rowsAt 987 16 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB122 : RowCertificate rowsOK 1003 1016 :=
   FourFront.compactCert rowsAt 1003 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB123 : RowCertificate rowsOK 1016 1034 :=
   FourFront.compactCert rowsAt 1016 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB124 : RowCertificate rowsOK 1034 1037 :=
   FourFront.compactCert rowsAt 1034 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB125 : RowCertificate rowsOK 1037 1038 :=
   FourFront.compactCert rowsAt 1037 1 (by decide +kernel)
 theorem rowsSpan020 : RowSpan rowsOK 978 1038 := (RowSpan.join (RowSpan.join rowsB120.checked (RowSpan.join rowsB121.checked rowsB122.checked)) (RowSpan.join rowsB123.checked (RowSpan.join rowsB124.checked rowsB125.checked)))
@@ -3986,28 +2512,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB126 : RowCertificate rowsOK 1038 1048 :=
   FourFront.compactCert rowsAt 1038 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB127 : RowCertificate rowsOK 1048 1049 :=
   FourFront.compactCert rowsAt 1048 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB128 : RowCertificate rowsOK 1049 1061 :=
   FourFront.compactCert rowsAt 1049 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB129 : RowCertificate rowsOK 1061 1066 :=
   FourFront.compactCert rowsAt 1061 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB130 : RowCertificate rowsOK 1066 1072 :=
   FourFront.compactCert rowsAt 1066 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB131 : RowCertificate rowsOK 1072 1078 :=
   FourFront.compactCert rowsAt 1072 6 (by decide +kernel)
 theorem rowsSpan021 : RowSpan rowsOK 1038 1078 := (RowSpan.join (RowSpan.join rowsB126.checked (RowSpan.join rowsB127.checked rowsB128.checked)) (RowSpan.join rowsB129.checked (RowSpan.join rowsB130.checked rowsB131.checked)))
@@ -4021,28 +2535,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB132 : RowCertificate rowsOK 1078 1095 :=
   FourFront.compactCert rowsAt 1078 17 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB133 : RowCertificate rowsOK 1095 1096 :=
   FourFront.compactCert rowsAt 1095 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB134 : RowCertificate rowsOK 1096 1097 :=
   FourFront.compactCert rowsAt 1096 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB135 : RowCertificate rowsOK 1097 1111 :=
   FourFront.compactCert rowsAt 1097 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB136 : RowCertificate rowsOK 1111 1114 :=
   FourFront.compactCert rowsAt 1111 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB137 : RowCertificate rowsOK 1114 1115 :=
   FourFront.compactCert rowsAt 1114 1 (by decide +kernel)
 theorem rowsSpan022 : RowSpan rowsOK 1078 1115 := (RowSpan.join (RowSpan.join rowsB132.checked (RowSpan.join rowsB133.checked rowsB134.checked)) (RowSpan.join rowsB135.checked (RowSpan.join rowsB136.checked rowsB137.checked)))
@@ -4056,28 +2558,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB138 : RowCertificate rowsOK 1115 1125 :=
   FourFront.compactCert rowsAt 1115 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB139 : RowCertificate rowsOK 1125 1137 :=
   FourFront.compactCert rowsAt 1125 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB140 : RowCertificate rowsOK 1137 1146 :=
   FourFront.compactCert rowsAt 1137 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB141 : RowCertificate rowsOK 1146 1153 :=
   FourFront.compactCert rowsAt 1146 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB142 : RowCertificate rowsOK 1153 1165 :=
   FourFront.compactCert rowsAt 1153 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB143 : RowCertificate rowsOK 1165 1167 :=
   FourFront.compactCert rowsAt 1165 2 (by decide +kernel)
 theorem rowsSpan023 : RowSpan rowsOK 1115 1167 := (RowSpan.join (RowSpan.join rowsB138.checked (RowSpan.join rowsB139.checked rowsB140.checked)) (RowSpan.join rowsB141.checked (RowSpan.join rowsB142.checked rowsB143.checked)))
@@ -4091,28 +2581,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB144 : RowCertificate rowsOK 1167 1179 :=
   FourFront.compactCert rowsAt 1167 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB145 : RowCertificate rowsOK 1179 1187 :=
   FourFront.compactCert rowsAt 1179 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB146 : RowCertificate rowsOK 1187 1188 :=
   FourFront.compactCert rowsAt 1187 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB147 : RowCertificate rowsOK 1188 1201 :=
   FourFront.compactCert rowsAt 1188 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB148 : RowCertificate rowsOK 1201 1212 :=
   FourFront.compactCert rowsAt 1201 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB149 : RowCertificate rowsOK 1212 1214 :=
   FourFront.compactCert rowsAt 1212 2 (by decide +kernel)
 theorem rowsSpan024 : RowSpan rowsOK 1167 1214 := (RowSpan.join (RowSpan.join rowsB144.checked (RowSpan.join rowsB145.checked rowsB146.checked)) (RowSpan.join rowsB147.checked (RowSpan.join rowsB148.checked rowsB149.checked)))
@@ -4126,28 +2604,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB150 : RowCertificate rowsOK 1214 1215 :=
   FourFront.compactCert rowsAt 1214 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB151 : RowCertificate rowsOK 1215 1222 :=
   FourFront.compactCert rowsAt 1215 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB152 : RowCertificate rowsOK 1222 1226 :=
   FourFront.compactCert rowsAt 1222 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB153 : RowCertificate rowsOK 1226 1234 :=
   FourFront.compactCert rowsAt 1226 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB154 : RowCertificate rowsOK 1234 1235 :=
   FourFront.compactCert rowsAt 1234 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB155 : RowCertificate rowsOK 1235 1236 :=
   FourFront.compactCert rowsAt 1235 1 (by decide +kernel)
 theorem rowsSpan025 : RowSpan rowsOK 1214 1236 := (RowSpan.join (RowSpan.join rowsB150.checked (RowSpan.join rowsB151.checked rowsB152.checked)) (RowSpan.join rowsB153.checked (RowSpan.join rowsB154.checked rowsB155.checked)))
@@ -4161,28 +2627,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB156 : RowCertificate rowsOK 1236 1262 :=
   FourFront.compactCert rowsAt 1236 26 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB157 : RowCertificate rowsOK 1262 1263 :=
   FourFront.compactCert rowsAt 1262 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB158 : RowCertificate rowsOK 1263 1264 :=
   FourFront.compactCert rowsAt 1263 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB159 : RowCertificate rowsOK 1264 1273 :=
   FourFront.compactCert rowsAt 1264 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB160 : RowCertificate rowsOK 1273 1274 :=
   FourFront.compactCert rowsAt 1273 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB161 : RowCertificate rowsOK 1274 1281 :=
   FourFront.compactCert rowsAt 1274 7 (by decide +kernel)
 theorem rowsSpan026 : RowSpan rowsOK 1236 1281 := (RowSpan.join (RowSpan.join rowsB156.checked (RowSpan.join rowsB157.checked rowsB158.checked)) (RowSpan.join rowsB159.checked (RowSpan.join rowsB160.checked rowsB161.checked)))
@@ -4196,28 +2650,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB162 : RowCertificate rowsOK 1281 1288 :=
   FourFront.compactCert rowsAt 1281 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB163 : RowCertificate rowsOK 1288 1300 :=
   FourFront.compactCert rowsAt 1288 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB164 : RowCertificate rowsOK 1300 1304 :=
   FourFront.compactCert rowsAt 1300 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB165 : RowCertificate rowsOK 1304 1308 :=
   FourFront.compactCert rowsAt 1304 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB166 : RowCertificate rowsOK 1308 1309 :=
   FourFront.compactCert rowsAt 1308 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB167 : RowCertificate rowsOK 1309 1319 :=
   FourFront.compactCert rowsAt 1309 10 (by decide +kernel)
 theorem rowsSpan027 : RowSpan rowsOK 1281 1319 := (RowSpan.join (RowSpan.join rowsB162.checked (RowSpan.join rowsB163.checked rowsB164.checked)) (RowSpan.join rowsB165.checked (RowSpan.join rowsB166.checked rowsB167.checked)))
@@ -4231,28 +2673,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB168 : RowCertificate rowsOK 1319 1329 :=
   FourFront.compactCert rowsAt 1319 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB169 : RowCertificate rowsOK 1329 1333 :=
   FourFront.compactCert rowsAt 1329 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB170 : RowCertificate rowsOK 1333 1337 :=
   FourFront.compactCert rowsAt 1333 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB171 : RowCertificate rowsOK 1337 1338 :=
   FourFront.compactCert rowsAt 1337 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB172 : RowCertificate rowsOK 1338 1349 :=
   FourFront.compactCert rowsAt 1338 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB173 : RowCertificate rowsOK 1349 1350 :=
   FourFront.compactCert rowsAt 1349 1 (by decide +kernel)
 theorem rowsSpan028 : RowSpan rowsOK 1319 1350 := (RowSpan.join (RowSpan.join rowsB168.checked (RowSpan.join rowsB169.checked rowsB170.checked)) (RowSpan.join rowsB171.checked (RowSpan.join rowsB172.checked rowsB173.checked)))
@@ -4266,28 +2696,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB174 : RowCertificate rowsOK 1350 1358 :=
   FourFront.compactCert rowsAt 1350 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB175 : RowCertificate rowsOK 1358 1386 :=
   FourFront.compactCert rowsAt 1358 28 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB176 : RowCertificate rowsOK 1386 1395 :=
   FourFront.compactCert rowsAt 1386 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB177 : RowCertificate rowsOK 1395 1410 :=
   FourFront.compactCert rowsAt 1395 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB178 : RowCertificate rowsOK 1410 1416 :=
   FourFront.compactCert rowsAt 1410 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB179 : RowCertificate rowsOK 1416 1419 :=
   FourFront.compactCert rowsAt 1416 3 (by decide +kernel)
 theorem rowsSpan029 : RowSpan rowsOK 1350 1419 := (RowSpan.join (RowSpan.join rowsB174.checked (RowSpan.join rowsB175.checked rowsB176.checked)) (RowSpan.join rowsB177.checked (RowSpan.join rowsB178.checked rowsB179.checked)))
@@ -4301,28 +2719,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB180 : RowCertificate rowsOK 1419 1432 :=
   FourFront.compactCert rowsAt 1419 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB181 : RowCertificate rowsOK 1432 1433 :=
   FourFront.compactCert rowsAt 1432 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB182 : RowCertificate rowsOK 1433 1447 :=
   FourFront.compactCert rowsAt 1433 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB183 : RowCertificate rowsOK 1447 1458 :=
   FourFront.compactCert rowsAt 1447 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB184 : RowCertificate rowsOK 1458 1482 :=
   FourFront.compactCert rowsAt 1458 24 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB185 : RowCertificate rowsOK 1482 1491 :=
   FourFront.compactCert rowsAt 1482 9 (by decide +kernel)
 theorem rowsSpan030 : RowSpan rowsOK 1419 1491 := (RowSpan.join (RowSpan.join rowsB180.checked (RowSpan.join rowsB181.checked rowsB182.checked)) (RowSpan.join rowsB183.checked (RowSpan.join rowsB184.checked rowsB185.checked)))
@@ -4336,28 +2742,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB186 : RowCertificate rowsOK 1491 1498 :=
   FourFront.compactCert rowsAt 1491 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB187 : RowCertificate rowsOK 1498 1499 :=
   FourFront.compactCert rowsAt 1498 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB188 : RowCertificate rowsOK 1499 1500 :=
   FourFront.compactCert rowsAt 1499 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB189 : RowCertificate rowsOK 1500 1505 :=
   FourFront.compactCert rowsAt 1500 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB190 : RowCertificate rowsOK 1505 1506 :=
   FourFront.compactCert rowsAt 1505 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB191 : RowCertificate rowsOK 1506 1530 :=
   FourFront.compactCert rowsAt 1506 24 (by decide +kernel)
 theorem rowsSpan031 : RowSpan rowsOK 1491 1530 := (RowSpan.join (RowSpan.join rowsB186.checked (RowSpan.join rowsB187.checked rowsB188.checked)) (RowSpan.join rowsB189.checked (RowSpan.join rowsB190.checked rowsB191.checked)))
@@ -4371,28 +2765,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB192 : RowCertificate rowsOK 1530 1533 :=
   FourFront.compactCert rowsAt 1530 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB193 : RowCertificate rowsOK 1533 1534 :=
   FourFront.compactCert rowsAt 1533 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB194 : RowCertificate rowsOK 1534 1548 :=
   FourFront.compactCert rowsAt 1534 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB195 : RowCertificate rowsOK 1548 1557 :=
   FourFront.compactCert rowsAt 1548 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB196 : RowCertificate rowsOK 1557 1561 :=
   FourFront.compactCert rowsAt 1557 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB197 : RowCertificate rowsOK 1561 1572 :=
   FourFront.compactCert rowsAt 1561 11 (by decide +kernel)
 theorem rowsSpan032 : RowSpan rowsOK 1530 1572 := (RowSpan.join (RowSpan.join rowsB192.checked (RowSpan.join rowsB193.checked rowsB194.checked)) (RowSpan.join rowsB195.checked (RowSpan.join rowsB196.checked rowsB197.checked)))
@@ -4406,28 +2788,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB198 : RowCertificate rowsOK 1572 1590 :=
   FourFront.compactCert rowsAt 1572 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB199 : RowCertificate rowsOK 1590 1596 :=
   FourFront.compactCert rowsAt 1590 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB200 : RowCertificate rowsOK 1596 1597 :=
   FourFront.compactCert rowsAt 1596 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB201 : RowCertificate rowsOK 1597 1612 :=
   FourFront.compactCert rowsAt 1597 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB202 : RowCertificate rowsOK 1612 1624 :=
   FourFront.compactCert rowsAt 1612 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB203 : RowCertificate rowsOK 1624 1627 :=
   FourFront.compactCert rowsAt 1624 3 (by decide +kernel)
 theorem rowsSpan033 : RowSpan rowsOK 1572 1627 := (RowSpan.join (RowSpan.join rowsB198.checked (RowSpan.join rowsB199.checked rowsB200.checked)) (RowSpan.join rowsB201.checked (RowSpan.join rowsB202.checked rowsB203.checked)))
@@ -4441,28 +2811,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB204 : RowCertificate rowsOK 1627 1629 :=
   FourFront.compactCert rowsAt 1627 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB205 : RowCertificate rowsOK 1629 1630 :=
   FourFront.compactCert rowsAt 1629 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB206 : RowCertificate rowsOK 1630 1645 :=
   FourFront.compactCert rowsAt 1630 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB207 : RowCertificate rowsOK 1645 1653 :=
   FourFront.compactCert rowsAt 1645 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB208 : RowCertificate rowsOK 1653 1654 :=
   FourFront.compactCert rowsAt 1653 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB209 : RowCertificate rowsOK 1654 1682 :=
   FourFront.compactCert rowsAt 1654 28 (by decide +kernel)
 theorem rowsSpan034 : RowSpan rowsOK 1627 1682 := (RowSpan.join (RowSpan.join rowsB204.checked (RowSpan.join rowsB205.checked rowsB206.checked)) (RowSpan.join rowsB207.checked (RowSpan.join rowsB208.checked rowsB209.checked)))
@@ -4476,28 +2834,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB210 : RowCertificate rowsOK 1682 1692 :=
   FourFront.compactCert rowsAt 1682 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB211 : RowCertificate rowsOK 1692 1695 :=
   FourFront.compactCert rowsAt 1692 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB212 : RowCertificate rowsOK 1695 1707 :=
   FourFront.compactCert rowsAt 1695 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB213 : RowCertificate rowsOK 1707 1712 :=
   FourFront.compactCert rowsAt 1707 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB214 : RowCertificate rowsOK 1712 1725 :=
   FourFront.compactCert rowsAt 1712 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB215 : RowCertificate rowsOK 1725 1730 :=
   FourFront.compactCert rowsAt 1725 5 (by decide +kernel)
 theorem rowsSpan035 : RowSpan rowsOK 1682 1730 := (RowSpan.join (RowSpan.join rowsB210.checked (RowSpan.join rowsB211.checked rowsB212.checked)) (RowSpan.join rowsB213.checked (RowSpan.join rowsB214.checked rowsB215.checked)))
@@ -4511,28 +2857,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB216 : RowCertificate rowsOK 1730 1738 :=
   FourFront.compactCert rowsAt 1730 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB217 : RowCertificate rowsOK 1738 1750 :=
   FourFront.compactCert rowsAt 1738 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB218 : RowCertificate rowsOK 1750 1751 :=
   FourFront.compactCert rowsAt 1750 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB219 : RowCertificate rowsOK 1751 1769 :=
   FourFront.compactCert rowsAt 1751 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB220 : RowCertificate rowsOK 1769 1776 :=
   FourFront.compactCert rowsAt 1769 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB221 : RowCertificate rowsOK 1776 1782 :=
   FourFront.compactCert rowsAt 1776 6 (by decide +kernel)
 theorem rowsSpan036 : RowSpan rowsOK 1730 1782 := (RowSpan.join (RowSpan.join rowsB216.checked (RowSpan.join rowsB217.checked rowsB218.checked)) (RowSpan.join rowsB219.checked (RowSpan.join rowsB220.checked rowsB221.checked)))
@@ -4546,28 +2880,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB222 : RowCertificate rowsOK 1782 1787 :=
   FourFront.compactCert rowsAt 1782 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB223 : RowCertificate rowsOK 1787 1788 :=
   FourFront.compactCert rowsAt 1787 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB224 : RowCertificate rowsOK 1788 1793 :=
   FourFront.compactCert rowsAt 1788 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB225 : RowCertificate rowsOK 1793 1794 :=
   FourFront.compactCert rowsAt 1793 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB226 : RowCertificate rowsOK 1794 1820 :=
   FourFront.compactCert rowsAt 1794 26 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB227 : RowCertificate rowsOK 1820 1827 :=
   FourFront.compactCert rowsAt 1820 7 (by decide +kernel)
 theorem rowsSpan037 : RowSpan rowsOK 1782 1827 := (RowSpan.join (RowSpan.join rowsB222.checked (RowSpan.join rowsB223.checked rowsB224.checked)) (RowSpan.join rowsB225.checked (RowSpan.join rowsB226.checked rowsB227.checked)))
@@ -4581,28 +2903,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB228 : RowCertificate rowsOK 1827 1828 :=
   FourFront.compactCert rowsAt 1827 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB229 : RowCertificate rowsOK 1828 1845 :=
   FourFront.compactCert rowsAt 1828 17 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB230 : RowCertificate rowsOK 1845 1846 :=
   FourFront.compactCert rowsAt 1845 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB231 : RowCertificate rowsOK 1846 1857 :=
   FourFront.compactCert rowsAt 1846 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB232 : RowCertificate rowsOK 1857 1858 :=
   FourFront.compactCert rowsAt 1857 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB233 : RowCertificate rowsOK 1858 1863 :=
   FourFront.compactCert rowsAt 1858 5 (by decide +kernel)
 theorem rowsSpan038 : RowSpan rowsOK 1827 1863 := (RowSpan.join (RowSpan.join rowsB228.checked (RowSpan.join rowsB229.checked rowsB230.checked)) (RowSpan.join rowsB231.checked (RowSpan.join rowsB232.checked rowsB233.checked)))
@@ -4616,28 +2926,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB234 : RowCertificate rowsOK 1863 1864 :=
   FourFront.compactCert rowsAt 1863 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB235 : RowCertificate rowsOK 1864 1865 :=
   FourFront.compactCert rowsAt 1864 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB236 : RowCertificate rowsOK 1865 1872 :=
   FourFront.compactCert rowsAt 1865 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB237 : RowCertificate rowsOK 1872 1873 :=
   FourFront.compactCert rowsAt 1872 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB238 : RowCertificate rowsOK 1873 1884 :=
   FourFront.compactCert rowsAt 1873 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB239 : RowCertificate rowsOK 1884 1894 :=
   FourFront.compactCert rowsAt 1884 10 (by decide +kernel)
 theorem rowsSpan039 : RowSpan rowsOK 1863 1894 := (RowSpan.join (RowSpan.join rowsB234.checked (RowSpan.join rowsB235.checked rowsB236.checked)) (RowSpan.join rowsB237.checked (RowSpan.join rowsB238.checked rowsB239.checked)))
@@ -4651,28 +2949,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB240 : RowCertificate rowsOK 1894 1902 :=
   FourFront.compactCert rowsAt 1894 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB241 : RowCertificate rowsOK 1902 1905 :=
   FourFront.compactCert rowsAt 1902 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB242 : RowCertificate rowsOK 1905 1906 :=
   FourFront.compactCert rowsAt 1905 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB243 : RowCertificate rowsOK 1906 1934 :=
   FourFront.compactCert rowsAt 1906 28 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB244 : RowCertificate rowsOK 1934 1939 :=
   FourFront.compactCert rowsAt 1934 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB245 : RowCertificate rowsOK 1939 1944 :=
   FourFront.compactCert rowsAt 1939 5 (by decide +kernel)
 theorem rowsSpan040 : RowSpan rowsOK 1894 1944 := (RowSpan.join (RowSpan.join rowsB240.checked (RowSpan.join rowsB241.checked rowsB242.checked)) (RowSpan.join rowsB243.checked (RowSpan.join rowsB244.checked rowsB245.checked)))
@@ -4686,28 +2972,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB246 : RowCertificate rowsOK 1944 1952 :=
   FourFront.compactCert rowsAt 1944 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB247 : RowCertificate rowsOK 1952 1953 :=
   FourFront.compactCert rowsAt 1952 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB248 : RowCertificate rowsOK 1953 1969 :=
   FourFront.compactCert rowsAt 1953 16 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB249 : RowCertificate rowsOK 1969 1971 :=
   FourFront.compactCert rowsAt 1969 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB250 : RowCertificate rowsOK 1971 1987 :=
   FourFront.compactCert rowsAt 1971 16 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB251 : RowCertificate rowsOK 1987 1988 :=
   FourFront.compactCert rowsAt 1987 1 (by decide +kernel)
 theorem rowsSpan041 : RowSpan rowsOK 1944 1988 := (RowSpan.join (RowSpan.join rowsB246.checked (RowSpan.join rowsB247.checked rowsB248.checked)) (RowSpan.join rowsB249.checked (RowSpan.join rowsB250.checked rowsB251.checked)))
@@ -4721,28 +2995,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB252 : RowCertificate rowsOK 1988 1996 :=
   FourFront.compactCert rowsAt 1988 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB253 : RowCertificate rowsOK 1996 1997 :=
   FourFront.compactCert rowsAt 1996 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB254 : RowCertificate rowsOK 1997 2002 :=
   FourFront.compactCert rowsAt 1997 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB255 : RowCertificate rowsOK 2002 2003 :=
   FourFront.compactCert rowsAt 2002 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB256 : RowCertificate rowsOK 2003 2018 :=
   FourFront.compactCert rowsAt 2003 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB257 : RowCertificate rowsOK 2018 2027 :=
   FourFront.compactCert rowsAt 2018 9 (by decide +kernel)
 theorem rowsSpan042 : RowSpan rowsOK 1988 2027 := (RowSpan.join (RowSpan.join rowsB252.checked (RowSpan.join rowsB253.checked rowsB254.checked)) (RowSpan.join rowsB255.checked (RowSpan.join rowsB256.checked rowsB257.checked)))
@@ -4756,28 +3018,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB258 : RowCertificate rowsOK 2027 2028 :=
   FourFront.compactCert rowsAt 2027 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB259 : RowCertificate rowsOK 2028 2041 :=
   FourFront.compactCert rowsAt 2028 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB260 : RowCertificate rowsOK 2041 2042 :=
   FourFront.compactCert rowsAt 2041 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB261 : RowCertificate rowsOK 2042 2047 :=
   FourFront.compactCert rowsAt 2042 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB262 : RowCertificate rowsOK 2047 2048 :=
   FourFront.compactCert rowsAt 2047 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB263 : RowCertificate rowsOK 2048 2052 :=
   FourFront.compactCert rowsAt 2048 4 (by decide +kernel)
 theorem rowsSpan043 : RowSpan rowsOK 2027 2052 := (RowSpan.join (RowSpan.join rowsB258.checked (RowSpan.join rowsB259.checked rowsB260.checked)) (RowSpan.join rowsB261.checked (RowSpan.join rowsB262.checked rowsB263.checked)))
@@ -4791,28 +3041,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB264 : RowCertificate rowsOK 2052 2053 :=
   FourFront.compactCert rowsAt 2052 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB265 : RowCertificate rowsOK 2053 2072 :=
   FourFront.compactCert rowsAt 2053 19 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB266 : RowCertificate rowsOK 2072 2076 :=
   FourFront.compactCert rowsAt 2072 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB267 : RowCertificate rowsOK 2076 2077 :=
   FourFront.compactCert rowsAt 2076 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB268 : RowCertificate rowsOK 2077 2083 :=
   FourFront.compactCert rowsAt 2077 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB269 : RowCertificate rowsOK 2083 2091 :=
   FourFront.compactCert rowsAt 2083 8 (by decide +kernel)
 theorem rowsSpan044 : RowSpan rowsOK 2052 2091 := (RowSpan.join (RowSpan.join rowsB264.checked (RowSpan.join rowsB265.checked rowsB266.checked)) (RowSpan.join rowsB267.checked (RowSpan.join rowsB268.checked rowsB269.checked)))
@@ -4826,28 +3064,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB270 : RowCertificate rowsOK 2091 2099 :=
   FourFront.compactCert rowsAt 2091 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB271 : RowCertificate rowsOK 2099 2101 :=
   FourFront.compactCert rowsAt 2099 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB272 : RowCertificate rowsOK 2101 2107 :=
   FourFront.compactCert rowsAt 2101 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB273 : RowCertificate rowsOK 2107 2116 :=
   FourFront.compactCert rowsAt 2107 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB274 : RowCertificate rowsOK 2116 2138 :=
   FourFront.compactCert rowsAt 2116 22 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB275 : RowCertificate rowsOK 2138 2139 :=
   FourFront.compactCert rowsAt 2138 1 (by decide +kernel)
 theorem rowsSpan045 : RowSpan rowsOK 2091 2139 := (RowSpan.join (RowSpan.join rowsB270.checked (RowSpan.join rowsB271.checked rowsB272.checked)) (RowSpan.join rowsB273.checked (RowSpan.join rowsB274.checked rowsB275.checked)))
@@ -4861,28 +3087,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB276 : RowCertificate rowsOK 2139 2140 :=
   FourFront.compactCert rowsAt 2139 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB277 : RowCertificate rowsOK 2140 2161 :=
   FourFront.compactCert rowsAt 2140 21 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB278 : RowCertificate rowsOK 2161 2162 :=
   FourFront.compactCert rowsAt 2161 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB279 : RowCertificate rowsOK 2162 2168 :=
   FourFront.compactCert rowsAt 2162 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB280 : RowCertificate rowsOK 2168 2169 :=
   FourFront.compactCert rowsAt 2168 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB281 : RowCertificate rowsOK 2169 2185 :=
   FourFront.compactCert rowsAt 2169 16 (by decide +kernel)
 theorem rowsSpan046 : RowSpan rowsOK 2139 2185 := (RowSpan.join (RowSpan.join rowsB276.checked (RowSpan.join rowsB277.checked rowsB278.checked)) (RowSpan.join rowsB279.checked (RowSpan.join rowsB280.checked rowsB281.checked)))
@@ -4896,28 +3110,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB282 : RowCertificate rowsOK 2185 2200 :=
   FourFront.compactCert rowsAt 2185 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB283 : RowCertificate rowsOK 2200 2219 :=
   FourFront.compactCert rowsAt 2200 19 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB284 : RowCertificate rowsOK 2219 2223 :=
   FourFront.compactCert rowsAt 2219 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB285 : RowCertificate rowsOK 2223 2237 :=
   FourFront.compactCert rowsAt 2223 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB286 : RowCertificate rowsOK 2237 2240 :=
   FourFront.compactCert rowsAt 2237 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB287 : RowCertificate rowsOK 2240 2254 :=
   FourFront.compactCert rowsAt 2240 14 (by decide +kernel)
 theorem rowsSpan047 : RowSpan rowsOK 2185 2254 := (RowSpan.join (RowSpan.join rowsB282.checked (RowSpan.join rowsB283.checked rowsB284.checked)) (RowSpan.join rowsB285.checked (RowSpan.join rowsB286.checked rowsB287.checked)))
@@ -4931,28 +3133,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB288 : RowCertificate rowsOK 2254 2256 :=
   FourFront.compactCert rowsAt 2254 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB289 : RowCertificate rowsOK 2256 2265 :=
   FourFront.compactCert rowsAt 2256 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB290 : RowCertificate rowsOK 2265 2270 :=
   FourFront.compactCert rowsAt 2265 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB291 : RowCertificate rowsOK 2270 2273 :=
   FourFront.compactCert rowsAt 2270 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB292 : RowCertificate rowsOK 2273 2274 :=
   FourFront.compactCert rowsAt 2273 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB293 : RowCertificate rowsOK 2274 2290 :=
   FourFront.compactCert rowsAt 2274 16 (by decide +kernel)
 theorem rowsSpan048 : RowSpan rowsOK 2254 2290 := (RowSpan.join (RowSpan.join rowsB288.checked (RowSpan.join rowsB289.checked rowsB290.checked)) (RowSpan.join rowsB291.checked (RowSpan.join rowsB292.checked rowsB293.checked)))
@@ -4966,28 +3156,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB294 : RowCertificate rowsOK 2290 2301 :=
   FourFront.compactCert rowsAt 2290 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB295 : RowCertificate rowsOK 2301 2313 :=
   FourFront.compactCert rowsAt 2301 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB296 : RowCertificate rowsOK 2313 2317 :=
   FourFront.compactCert rowsAt 2313 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB297 : RowCertificate rowsOK 2317 2318 :=
   FourFront.compactCert rowsAt 2317 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB298 : RowCertificate rowsOK 2318 2336 :=
   FourFront.compactCert rowsAt 2318 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB299 : RowCertificate rowsOK 2336 2338 :=
   FourFront.compactCert rowsAt 2336 2 (by decide +kernel)
 theorem rowsSpan049 : RowSpan rowsOK 2290 2338 := (RowSpan.join (RowSpan.join rowsB294.checked (RowSpan.join rowsB295.checked rowsB296.checked)) (RowSpan.join rowsB297.checked (RowSpan.join rowsB298.checked rowsB299.checked)))
@@ -5001,28 +3179,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB300 : RowCertificate rowsOK 2338 2339 :=
   FourFront.compactCert rowsAt 2338 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB301 : RowCertificate rowsOK 2339 2342 :=
   FourFront.compactCert rowsAt 2339 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB302 : RowCertificate rowsOK 2342 2343 :=
   FourFront.compactCert rowsAt 2342 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB303 : RowCertificate rowsOK 2343 2354 :=
   FourFront.compactCert rowsAt 2343 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB304 : RowCertificate rowsOK 2354 2361 :=
   FourFront.compactCert rowsAt 2354 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB305 : RowCertificate rowsOK 2361 2362 :=
   FourFront.compactCert rowsAt 2361 1 (by decide +kernel)
 theorem rowsSpan050 : RowSpan rowsOK 2338 2362 := (RowSpan.join (RowSpan.join rowsB300.checked (RowSpan.join rowsB301.checked rowsB302.checked)) (RowSpan.join rowsB303.checked (RowSpan.join rowsB304.checked rowsB305.checked)))
@@ -5036,28 +3202,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB306 : RowCertificate rowsOK 2362 2371 :=
   FourFront.compactCert rowsAt 2362 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB307 : RowCertificate rowsOK 2371 2381 :=
   FourFront.compactCert rowsAt 2371 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB308 : RowCertificate rowsOK 2381 2393 :=
   FourFront.compactCert rowsAt 2381 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB309 : RowCertificate rowsOK 2393 2394 :=
   FourFront.compactCert rowsAt 2393 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB310 : RowCertificate rowsOK 2394 2401 :=
   FourFront.compactCert rowsAt 2394 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB311 : RowCertificate rowsOK 2401 2414 :=
   FourFront.compactCert rowsAt 2401 13 (by decide +kernel)
 theorem rowsSpan051 : RowSpan rowsOK 2362 2414 := (RowSpan.join (RowSpan.join rowsB306.checked (RowSpan.join rowsB307.checked rowsB308.checked)) (RowSpan.join rowsB309.checked (RowSpan.join rowsB310.checked rowsB311.checked)))
@@ -5071,28 +3225,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB312 : RowCertificate rowsOK 2414 2421 :=
   FourFront.compactCert rowsAt 2414 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB313 : RowCertificate rowsOK 2421 2427 :=
   FourFront.compactCert rowsAt 2421 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB314 : RowCertificate rowsOK 2427 2430 :=
   FourFront.compactCert rowsAt 2427 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB315 : RowCertificate rowsOK 2430 2441 :=
   FourFront.compactCert rowsAt 2430 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB316 : RowCertificate rowsOK 2441 2444 :=
   FourFront.compactCert rowsAt 2441 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB317 : RowCertificate rowsOK 2444 2445 :=
   FourFront.compactCert rowsAt 2444 1 (by decide +kernel)
 theorem rowsSpan052 : RowSpan rowsOK 2414 2445 := (RowSpan.join (RowSpan.join rowsB312.checked (RowSpan.join rowsB313.checked rowsB314.checked)) (RowSpan.join rowsB315.checked (RowSpan.join rowsB316.checked rowsB317.checked)))
@@ -5106,28 +3248,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB318 : RowCertificate rowsOK 2445 2453 :=
   FourFront.compactCert rowsAt 2445 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB319 : RowCertificate rowsOK 2453 2456 :=
   FourFront.compactCert rowsAt 2453 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB320 : RowCertificate rowsOK 2456 2469 :=
   FourFront.compactCert rowsAt 2456 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB321 : RowCertificate rowsOK 2469 2470 :=
   FourFront.compactCert rowsAt 2469 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB322 : RowCertificate rowsOK 2470 2478 :=
   FourFront.compactCert rowsAt 2470 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB323 : RowCertificate rowsOK 2478 2479 :=
   FourFront.compactCert rowsAt 2478 1 (by decide +kernel)
 theorem rowsSpan053 : RowSpan rowsOK 2445 2479 := (RowSpan.join (RowSpan.join rowsB318.checked (RowSpan.join rowsB319.checked rowsB320.checked)) (RowSpan.join rowsB321.checked (RowSpan.join rowsB322.checked rowsB323.checked)))
@@ -5141,28 +3271,16 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB324 : RowCertificate rowsOK 2479 2493 :=
   FourFront.compactCert rowsAt 2479 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB325 : RowCertificate rowsOK 2493 2500 :=
   FourFront.compactCert rowsAt 2493 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB326 : RowCertificate rowsOK 2500 2501 :=
   FourFront.compactCert rowsAt 2500 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB327 : RowCertificate rowsOK 2501 2522 :=
   FourFront.compactCert rowsAt 2501 21 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB328 : RowCertificate rowsOK 2522 2532 :=
   FourFront.compactCert rowsAt 2522 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB329 : RowCertificate rowsOK 2532 2549 :=
   FourFront.compactCert rowsAt 2532 17 (by decide +kernel)
 theorem rowsSpan054 : RowSpan rowsOK 2479 2549 := (RowSpan.join (RowSpan.join rowsB324.checked (RowSpan.join rowsB325.checked rowsB326.checked)) (RowSpan.join rowsB327.checked (RowSpan.join rowsB328.checked rowsB329.checked)))
@@ -5176,20 +3294,12 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB330 : RowCertificate rowsOK 2549 2564 :=
   FourFront.compactCert rowsAt 2549 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB331 : RowCertificate rowsOK 2564 2579 :=
   FourFront.compactCert rowsAt 2564 15 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB332 : RowCertificate rowsOK 2579 2584 :=
   FourFront.compactCert rowsAt 2579 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB333 : RowCertificate rowsOK 2584 2592 :=
   FourFront.compactCert rowsAt 2584 8 (by decide +kernel)
 theorem rowsSpan055 : RowSpan rowsOK 2549 2592 := (RowSpan.join (RowSpan.join rowsB330.checked rowsB331.checked) (RowSpan.join rowsB332.checked rowsB333.checked))
@@ -5237,20 +3347,12 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB000 : RowCertificate midOK 0 1 :=
   ⟨rowBlock_sound midOK 1 0 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB001 : RowCertificate midOK 1 2 :=
   ⟨rowBlock_sound midOK 1 1 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB002 : RowCertificate midOK 2 3 :=
   ⟨rowBlock_sound midOK 1 2 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB003 : RowCertificate midOK 3 4 :=
   ⟨rowBlock_sound midOK 1 3 (by decide +kernel)⟩
 theorem midSpan000 : RowSpan midOK 0 4 := (RowSpan.join (RowSpan.join midB000.checked midB001.checked) (RowSpan.join midB002.checked midB003.checked))
@@ -5264,20 +3366,12 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB004 : RowCertificate midOK 4 5 :=
   ⟨rowBlock_sound midOK 1 4 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB005 : RowCertificate midOK 5 6 :=
   ⟨rowBlock_sound midOK 1 5 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB006 : RowCertificate midOK 6 7 :=
   ⟨rowBlock_sound midOK 1 6 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB007 : RowCertificate midOK 7 8 :=
   ⟨rowBlock_sound midOK 1 7 (by decide +kernel)⟩
 theorem midSpan001 : RowSpan midOK 4 8 := (RowSpan.join (RowSpan.join midB004.checked midB005.checked) (RowSpan.join midB006.checked midB007.checked))
@@ -5291,20 +3385,12 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB008 : RowCertificate midOK 8 9 :=
   ⟨rowBlock_sound midOK 1 8 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB009 : RowCertificate midOK 9 10 :=
   ⟨rowBlock_sound midOK 1 9 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB010 : RowCertificate midOK 10 11 :=
   ⟨rowBlock_sound midOK 1 10 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB011 : RowCertificate midOK 11 12 :=
   ⟨rowBlock_sound midOK 1 11 (by decide +kernel)⟩
 theorem midSpan002 : RowSpan midOK 8 12 := (RowSpan.join (RowSpan.join midB008.checked midB009.checked) (RowSpan.join midB010.checked midB011.checked))
@@ -5318,20 +3404,12 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB012 : RowCertificate midOK 12 13 :=
   ⟨rowBlock_sound midOK 1 12 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB013 : RowCertificate midOK 13 14 :=
   ⟨rowBlock_sound midOK 1 13 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB014 : RowCertificate midOK 14 15 :=
   ⟨rowBlock_sound midOK 1 14 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB015 : RowCertificate midOK 15 16 :=
   ⟨rowBlock_sound midOK 1 15 (by decide +kernel)⟩
 theorem midSpan003 : RowSpan midOK 12 16 := (RowSpan.join (RowSpan.join midB012.checked midB013.checked) (RowSpan.join midB014.checked midB015.checked))
@@ -5345,20 +3423,12 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB016 : RowCertificate midOK 16 17 :=
   ⟨rowBlock_sound midOK 1 16 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB017 : RowCertificate midOK 17 18 :=
   ⟨rowBlock_sound midOK 1 17 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB018 : RowCertificate midOK 18 19 :=
   ⟨rowBlock_sound midOK 1 18 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB019 : RowCertificate midOK 19 20 :=
   ⟨rowBlock_sound midOK 1 19 (by decide +kernel)⟩
 theorem midSpan004 : RowSpan midOK 16 20 := (RowSpan.join (RowSpan.join midB016.checked midB017.checked) (RowSpan.join midB018.checked midB019.checked))
@@ -5372,20 +3442,12 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB020 : RowCertificate midOK 20 21 :=
   ⟨rowBlock_sound midOK 1 20 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB021 : RowCertificate midOK 21 22 :=
   ⟨rowBlock_sound midOK 1 21 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB022 : RowCertificate midOK 22 23 :=
   ⟨rowBlock_sound midOK 1 22 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB023 : RowCertificate midOK 23 24 :=
   ⟨rowBlock_sound midOK 1 23 (by decide +kernel)⟩
 theorem midSpan005 : RowSpan midOK 20 24 := (RowSpan.join (RowSpan.join midB020.checked midB021.checked) (RowSpan.join midB022.checked midB023.checked))
@@ -5399,20 +3461,12 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB024 : RowCertificate midOK 24 25 :=
   ⟨rowBlock_sound midOK 1 24 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB025 : RowCertificate midOK 25 26 :=
   ⟨rowBlock_sound midOK 1 25 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB026 : RowCertificate midOK 26 27 :=
   ⟨rowBlock_sound midOK 1 26 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB027 : RowCertificate midOK 27 28 :=
   ⟨rowBlock_sound midOK 1 27 (by decide +kernel)⟩
 theorem midSpan006 : RowSpan midOK 24 28 := (RowSpan.join (RowSpan.join midB024.checked midB025.checked) (RowSpan.join midB026.checked midB027.checked))
@@ -5426,16 +3480,10 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB028 : RowCertificate midOK 28 29 :=
   ⟨rowBlock_sound midOK 1 28 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB029 : RowCertificate midOK 29 30 :=
   ⟨rowBlock_sound midOK 1 29 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB030 : RowCertificate midOK 30 31 :=
   ⟨rowBlock_sound midOK 1 30 (by decide +kernel)⟩
 theorem midSpan007 : RowSpan midOK 28 31 := (RowSpan.join midB028.checked (RowSpan.join midB029.checked midB030.checked))
@@ -5482,16 +3530,10 @@ namespace A340230.FourCertificate.C2
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def headB000 : RowCertificate headOK 0 1 :=
   ⟨rowBlock_sound headOK 1 0 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def headB001 : RowCertificate headOK 1 2 :=
   ⟨rowBlock_sound headOK 1 1 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def headB002 : RowCertificate headOK 2 3 :=
   ⟨rowBlock_sound headOK 1 2 (by decide +kernel)⟩
 theorem headSpan000 : RowSpan headOK 0 3 := (RowSpan.join headB000.checked (RowSpan.join headB001.checked headB002.checked))
@@ -5517,7 +3559,6 @@ theorem head14348907 : FourFast.tree FourFast.empty 8 16 4 14348907=true :=
 
 end A340230.FourCertificate.C2
 end
-
 
 namespace A340230.FourPackaging
 
@@ -5602,11 +3643,6 @@ private theorem peel {m e t : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
     exact dvd_mul_of_dvd_left (dvd_pow_self 3 ep) _
   simp [fail hd] at no
 
-theorem three_once {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
-    (k : m.divisors.card = 4) (g : Good 7 m) (he : (m+6).factorization 3 = 1)
-    (ch : FourFast.tree FourFast.empty 8 128 4 3 = true) : False :=
-  peel (t := 128) small r k g he (by decide) (by decide) (by simpa using ch)
-
 theorem three_high {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
     (k : m.divisors.card = 4) (g : Good 7 m)
     (he : (m+6).factorization 3 ∈ [3,7,15])
@@ -5621,8 +3657,6 @@ theorem three_high {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
 
 end A340230.FourPackaging
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 theorem OMA.solution : OMA.R_oeis_a340230_R1_H2_R1_H3_R1_H1_R1.H3 := by
   intro m he hm r k g
   by_contra! small
