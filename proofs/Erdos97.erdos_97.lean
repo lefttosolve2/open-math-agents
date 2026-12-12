@@ -17,74 +17,74 @@ open scoped Topology
 
 namespace OMA.Erdos97Seed
 
-noncomputable def lowerHeight (x t : ℝ) : ℝ := x ^ 2 + t / 2
+noncomputable def q1 (x t : ℝ) : ℝ := x ^ 2 + t / 2
 
-noncomputable def upperHeight (x t : ℝ) : ℝ := -(x ^ 2) + t / 2
+noncomputable def q2 (x t : ℝ) : ℝ := -(x ^ 2) + t / 2
 
-def complexPoint (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * Complex.I
-
-@[simp]
-lemma complexPoint_re (x y : ℝ) : (complexPoint x y).re = x := by
-  simp [complexPoint, Complex.mul_re]
+def q3 (x y : ℝ) : ℂ := (x : ℂ) + (y : ℂ) * Complex.I
 
 @[simp]
-lemma complexPoint_im (x y : ℝ) : (complexPoint x y).im = y := by
-  simp [complexPoint, Complex.mul_im]
+lemma q4 (x y : ℝ) : (q3 x y).re = x := by
+  simp [q3, Complex.mul_re]
 
-noncomputable def lowerPoint (x t e : ℝ) : ℂ :=
-  complexPoint (e * x) (-(1 / 2) + e ^ 2 * lowerHeight x t)
+@[simp]
+lemma q5 (x y : ℝ) : (q3 x y).im = y := by
+  simp [q3, Complex.mul_im]
 
-noncomputable def upperPoint (x t e : ℝ) : ℂ :=
-  complexPoint (-(e * x)) (1 / 2 + e ^ 2 * upperHeight x t)
+noncomputable def q6 (x t e : ℝ) : ℂ :=
+  q3 (e * x) (-(1 / 2) + e ^ 2 * q1 x t)
 
-lemma continuous_lowerPoint (x t : ℝ) : Continuous (lowerPoint x t) := by
-  unfold lowerPoint complexPoint
+noncomputable def q7 (x t e : ℝ) : ℂ :=
+  q3 (-(e * x)) (1 / 2 + e ^ 2 * q2 x t)
+
+lemma q8 (x t : ℝ) : Continuous (q6 x t) := by
+  unfold q6 q3
   fun_prop
 
-lemma continuous_upperPoint (x t : ℝ) : Continuous (upperPoint x t) := by
-  unfold upperPoint complexPoint
+lemma q9 (x t : ℝ) : Continuous (q7 x t) := by
+  unfold q7 q3
   fun_prop
 
-lemma lowerPoint_zero (x t : ℝ) : lowerPoint x t 0 = -(Complex.I / 2) := by
-  apply Complex.ext <;> simp [lowerPoint, div_eq_mul_inv, Complex.mul_re, Complex.mul_im]
+lemma q10 (x t : ℝ) : q6 x t 0 = -(Complex.I / 2) := by
+  apply Complex.ext <;> simp [q6, div_eq_mul_inv, Complex.mul_re, Complex.mul_im]
 
-lemma upperPoint_zero (x t : ℝ) : upperPoint x t 0 = Complex.I / 2 := by
-  apply Complex.ext <;> simp [upperPoint, div_eq_mul_inv, Complex.mul_re, Complex.mul_im]
+lemma q11 (x t : ℝ) : q7 x t 0 = Complex.I / 2 := by
+  apply Complex.ext <;> simp [q7, div_eq_mul_inv, Complex.mul_re, Complex.mul_im]
 
-def radial (a b : ℂ) : ℝ := (star a * b).re - Complex.normSq a
+def q12 (a b : ℂ) : ℝ := (star a * b).re - Complex.normSq a
 
-lemma radial_coords (a b : ℂ) :
-    radial a b = a.re * (b.re - a.re) + a.im * (b.im - a.im) := by
-  simp [radial, Complex.mul_re, Complex.normSq_apply]
+lemma q13 (a b : ℂ) :
+    q12 a b = a.re * (b.re - a.re) + a.im * (b.im - a.im) := by
+  simp [q12, Complex.mul_re, Complex.normSq_apply]
   ring
 
-lemma lower_radial (x t y u e : ℝ) :
-    radial (lowerPoint x t e) (lowerPoint y u e) = e ^ 2 *
+lemma q14 (x t y u e : ℝ) :
+    q12 (q6 x t e) (q6 y u e) = e ^ 2 *
       (-(y - x) ^ 2 / 2 - (u - t) / 4 +
-        e ^ 2 * (lowerHeight x t * (lowerHeight y u - lowerHeight x t))) := by
-  rw [radial_coords]
-  simp [lowerPoint, lowerHeight]
+        e ^ 2 * (q1 x t * (q1 y u - q1 x t))) := by
+  rw [q13]
+  simp [q6, q1]
   ring
 
-lemma upper_radial (x t y u e : ℝ) :
-    radial (upperPoint x t e) (upperPoint y u e) = e ^ 2 *
+lemma q15 (x t y u e : ℝ) :
+    q12 (q7 x t e) (q7 y u e) = e ^ 2 *
       (-(y - x) ^ 2 / 2 + (u - t) / 4 +
-        e ^ 2 * (upperHeight x t * (upperHeight y u - upperHeight x t))) := by
-  rw [radial_coords]
-  simp [upperPoint, upperHeight]
+        e ^ 2 * (q2 x t * (q2 y u - q2 x t))) := by
+  rw [q13]
+  simp [q7, q2]
   ring
 
-lemma eventually_radial_small {p q : ℝ → ℂ} (hp : ContinuousAt p 0) (hq : ContinuousAt q 0)
-    (hgap : radial (p 0) (q 0) < 0) :
-    ∀ᶠ e : ℝ in 𝓝 0, radial (p e) (q e) ≤ -(e ^ 2) := by
-  have hRad : ContinuousAt (fun e ↦ radial (p e) (q e)) 0 := by
-    simp only [radial_coords]
+lemma q16 {p q : ℝ → ℂ} (hp : ContinuousAt p 0) (hq : ContinuousAt q 0)
+    (hgap : q12 (p 0) (q 0) < 0) :
+    ∀ᶠ e : ℝ in 𝓝 0, q12 (p e) (q e) ≤ -(e ^ 2) := by
+  have hRad : ContinuousAt (fun e ↦ q12 (p e) (q e)) 0 := by
+    simp only [q13]
     fun_prop
   have hs : ContinuousAt (fun (e : ℝ) ↦ -(e ^ 2)) 0 := by fun_prop
   apply (hRad.eventually_lt hs (by simpa using hgap)).mono
   exact fun _ h ↦ h.le
 
-lemma eventually_factor_small {a b : ℝ} (ha : a < 0) :
+lemma q17 {a b : ℝ} (ha : a < 0) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ e : ℝ in 𝓝 0, e ^ 2 * (a + e ^ 2 * b) ≤ -(c * e ^ 2) := by
   refine ⟨-a / 2, by linarith, ?_⟩
   have hpoly : ContinuousAt (fun (e : ℝ) ↦ a + e ^ 2 * b) 0 := by fun_prop
@@ -94,92 +94,92 @@ lemma eventually_factor_small {a b : ℝ} (ha : a < 0) :
       mul_le_mul_of_nonneg_left he.le (sq_nonneg e)
     _ = -(-a / 2 * e ^ 2) := by ring
 
-noncomputable def seedPoint {L R : Type*} (X T : L ⊕ R → ℝ) (e : ℝ) : L ⊕ R → ℂ
-  | .inl i => lowerPoint (X (.inl i)) (T (.inl i)) e
-  | .inr i => upperPoint (X (.inr i)) (T (.inr i)) e
+noncomputable def q18 {L R : Type*} (X T : L ⊕ R → ℝ) (e : ℝ) : L ⊕ R → ℂ
+  | .inl i => q6 (X (.inl i)) (T (.inl i)) e
+  | .inr i => q7 (X (.inr i)) (T (.inr i)) e
 
-lemma seed_norm {L R : Type*} (X T : L ⊕ R → ℝ) (i : L ⊕ R) :
-    ∀ᶠ e : ℝ in 𝓝 0, seedPoint X T e i ≠ 0 ∧ ‖seedPoint X T e i‖ ≤ 1 := by
-  have hcont : Continuous (fun e ↦ seedPoint X T e i) := by
+lemma q19 {L R : Type*} (X T : L ⊕ R → ℝ) (i : L ⊕ R) :
+    ∀ᶠ e : ℝ in 𝓝 0, q18 X T e i ≠ 0 ∧ ‖q18 X T e i‖ ≤ 1 := by
+  have hcont : Continuous (fun e ↦ q18 X T e i) := by
     cases i
-    · exact continuous_lowerPoint _ _
-    · exact continuous_upperPoint _ _
-  have hhalf : ‖seedPoint X T 0 i‖ = 1 / 2 := by
-    cases i <;> simp [seedPoint, lowerPoint_zero, upperPoint_zero]
-  have hnorm : ∀ᶠ e : ℝ in 𝓝 0, (0 : ℝ) < ‖seedPoint X T e i‖ :=
+    · exact q8 _ _
+    · exact q9 _ _
+  have hhalf : ‖q18 X T 0 i‖ = 1 / 2 := by
+    cases i <;> simp [q18, q10, q11]
+  have hnorm : ∀ᶠ e : ℝ in 𝓝 0, (0 : ℝ) < ‖q18 X T e i‖ :=
     continuousAt_const.eventually_lt hcont.norm.continuousAt (by rw [hhalf]; norm_num)
-  have hbound : ∀ᶠ e : ℝ in 𝓝 0, ‖seedPoint X T e i‖ < 1 :=
+  have hbound : ∀ᶠ e : ℝ in 𝓝 0, ‖q18 X T e i‖ < 1 :=
     hcont.norm.continuousAt.eventually_lt continuousAt_const (by rw [hhalf]; norm_num)
   filter_upwards [hnorm, hbound] with e h₁ h₂
   exact ⟨norm_pos_iff.mp h₁, h₂.le⟩
 
-lemma seed_pair {L R : Type*} (X T : L ⊕ R → ℝ) (i j : L ⊕ R)
+lemma q20 {L R : Type*} (X T : L ⊕ R → ℝ) (i j : L ⊕ R)
     (hspread : |T j - T i| < 2 * (X j - X i) ^ 2) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ e : ℝ in 𝓝 0,
-      radial (seedPoint X T e i) (seedPoint X T e j) ≤ -(c * e ^ 2) := by
+      q12 (q18 X T e i) (q18 X T e j) ≤ -(c * e ^ 2) := by
   cases i <;> cases j
-  · simp only [seedPoint, lower_radial]
+  · simp only [q18, q14]
     have h := (abs_lt.mp hspread).1
-    exact eventually_factor_small (by linarith)
+    exact q17 (by linarith)
   · refine ⟨1, zero_lt_one, ?_⟩
-    simp only [one_mul, seedPoint]
-    apply eventually_radial_small (continuous_lowerPoint _ _).continuousAt
-      (continuous_upperPoint _ _).continuousAt
-    rw [lowerPoint_zero, upperPoint_zero, radial_coords]
+    simp only [one_mul, q18]
+    apply q16 (q8 _ _).continuousAt
+      (q9 _ _).continuousAt
+    rw [q10, q11, q13]
     norm_num [div_eq_mul_inv, Complex.mul_re, Complex.mul_im]
   · refine ⟨1, zero_lt_one, ?_⟩
-    simp only [one_mul, seedPoint]
-    apply eventually_radial_small (continuous_upperPoint _ _).continuousAt
-      (continuous_lowerPoint _ _).continuousAt
-    rw [upperPoint_zero, lowerPoint_zero, radial_coords]
+    simp only [one_mul, q18]
+    apply q16 (q9 _ _).continuousAt
+      (q8 _ _).continuousAt
+    rw [q11, q10, q13]
     norm_num [div_eq_mul_inv, Complex.mul_re, Complex.mul_im]
-  · simp only [seedPoint, upper_radial]
+  · simp only [q18, q15]
     have h := (abs_lt.mp hspread).2
-    exact eventually_factor_small (by linarith)
+    exact q17 (by linarith)
 
 
-lemma sqrt_sq_eq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a ^ 2 = b ^ 2) :
+lemma q21 {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : a ^ 2 = b ^ 2) :
     a = b := by
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp h with h | h
   · exact h
   · linarith
 
-lemma normSq_sub_conj (a b : ℂ) :
+lemma q22 (a b : ℂ) :
     Complex.normSq (a - b) = Complex.normSq a + Complex.normSq b - 2 * (star a * b).re := by
   simp [Complex.normSq_apply, Complex.mul_re]
   ring
 
-lemma lower_upper_distSq (x t y u e : ℝ) (hedge : u - t = (y - x) ^ 2) :
-    Complex.normSq (lowerPoint x t e - upperPoint y u e) =
-      1 + e ^ 4 * (upperHeight y u - lowerHeight x t) ^ 2 := by
-  have hzero : (x + y) ^ 2 + 2 * (upperHeight y u - lowerHeight x t) = 0 := by
-    unfold upperHeight lowerHeight
+lemma q23 (x t y u e : ℝ) (hedge : u - t = (y - x) ^ 2) :
+    Complex.normSq (q6 x t e - q7 y u e) =
+      1 + e ^ 4 * (q2 y u - q1 x t) ^ 2 := by
+  have hzero : (x + y) ^ 2 + 2 * (q2 y u - q1 x t) = 0 := by
+    unfold q2 q1
     linarith only [hedge]
-  simp [Complex.normSq_apply, lowerPoint, upperPoint]
+  simp [Complex.normSq_apply, q6, q7]
   linear_combination e ^ 2 * hzero
 
-lemma eventually_correct (x t y u : ℝ) (hxy : x < y) (hedge : u - t = (y - x) ^ 2)
+lemma q24 (x t y u : ℝ) (hxy : x < y) (hedge : u - t = (y - x) ^ 2)
     (θ : ℝ) (hθ : 0 < θ) :
     ∀ᶠ e : ℝ in 𝓝 0, ∃ w : ℂ, ‖w‖ = 1 ∧
-      ‖lowerPoint x t e - upperPoint y u e * w‖ = 1 ∧ ‖w - 1‖ ≤ θ * e ^ 2 := by
-  let C := lowerHeight x t
-  let D := upperHeight y u
+      ‖q6 x t e - q7 y u e * w‖ = 1 ∧ ‖w - 1‖ ≤ θ * e ^ 2 := by
+  let C := q1 x t
+  let D := q2 y u
   let M := D - C
-  let Z (e : ℝ) := star (lowerPoint x t e) * upperPoint y u e
+  let Z (e : ℝ) := star (q6 x t e) * q7 y u e
   let τ (e : ℝ) := (x - y) / 2 + e ^ 2 * (x * D + y * C)
   -- Shift the real part of Z to fix the squared distance and retain its squared norm.
   let G (e : ℝ) := -(M ^ 2 * (Z e).re) - e ^ 4 * M ^ 4 / 4
   let F (e : ℝ) := τ e ^ 2 + e ^ 2 * G e
-  let U (e : ℝ) := complexPoint ((Z e).re + e ^ 4 * M ^ 2 / 2) (-(e * √(F e)))
+  let U (e : ℝ) := q3 ((Z e).re + e ^ 4 * M ^ 2 / 2) (-(e * √(F e)))
   -- Rationalizing the imaginary correction shows that U - Z is divisible by e ^ 3.
-  let B (e : ℝ) := complexPoint (e * M ^ 2 / 2) (-(G e / (√(F e) - τ e)))
+  let B (e : ℝ) := q3 (e * M ^ 2 / 2) (-(G e / (√(F e) - τ e)))
   have hZ : Continuous Z :=
-    (continuous_lowerPoint x t).star.mul (continuous_upperPoint y u)
+    (q8 x t).star.mul (q9 y u)
   have hτ : Continuous τ := by dsimp only [τ]; fun_prop
   have hG : Continuous G := by dsimp only [G]; fun_prop
   have hF : Continuous F := by dsimp only [F]; fun_prop
   have hZzero : Z 0 = -(1 / 4 : ℂ) := by
-    simp only [Z, lowerPoint_zero, upperPoint_zero]
+    simp only [Z, q10, q11]
     apply Complex.ext <;> norm_num [div_eq_mul_inv, Complex.mul_re, Complex.mul_im]
   have hZne := hZ.continuousAt.eventually_ne (y := 0) (by rw [hZzero]; norm_num)
   have hFzero : 0 < F 0 := by
@@ -198,7 +198,7 @@ lemma eventually_correct (x t y u : ℝ) (hxy : x < y) (hedge : u - t = (y - x) 
       linarith [Real.sqrt_nonneg (F 0)]
     have hquot : ContinuousAt (fun e ↦ G e / (√(F e) - τ e)) 0 :=
       hG.continuousAt.div ((hF.continuousAt.sqrt).sub hτ.continuousAt) hden
-    dsimp only [B, complexPoint]
+    dsimp only [B, q3]
     fun_prop
   have hratio : ContinuousAt (fun e : ℝ ↦ |e| * ‖B e‖ / ‖Z e‖) 0 := by
     have hz : ‖Z 0‖ ≠ 0 := norm_ne_zero_iff.mpr (by rw [hZzero]; norm_num)
@@ -208,10 +208,10 @@ lemma eventually_correct (x t y u : ℝ) (hxy : x < y) (hedge : u - t = (y - x) 
     simpa using hθ
   filter_upwards [hZne, hFpos, hτneg, hsmall] with e hZne' hFpos' hτneg' hsmall'
   have hZim : (Z e).im = e * τ e := by
-    simp [Z, τ, lowerPoint, upperPoint, C, D, Complex.mul_im]
+    simp [Z, τ, q6, q7, C, D, Complex.mul_im]
     ring
-  have hUre : (U e).re = (Z e).re + e ^ 4 * M ^ 2 / 2 := complexPoint_re _ _
-  have hUim : (U e).im = -(e * √(F e)) := complexPoint_im _ _
+  have hUre : (U e).re = (Z e).re + e ^ 4 * M ^ 2 / 2 := q4 _ _
+  have hUim : (U e).im = -(e * √(F e)) := q5 _ _
   have hSqrt : √(F e) ^ 2 = F e := Real.sq_sqrt hFpos'.le
   have hFform : √(F e) ^ 2 = τ e ^ 2 + e ^ 2 * G e := hSqrt
   have hUsq : Complex.normSq (U e) = Complex.normSq (Z e) := by
@@ -228,26 +228,26 @@ lemma eventually_correct (x t y u : ℝ) (hxy : x < y) (hedge : u - t = (y - x) 
       linarith only [hFform]
     apply Complex.ext
     · simp only [Complex.sub_re, hUre, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        B, complexPoint_re, complexPoint_im]
+        B, q4, q5]
       ring
     · simp only [Complex.sub_im, hUim, hZim, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-        B, complexPoint_re, complexPoint_im]
+        B, q4, q5]
       calc
         -(e * √(F e)) - e * τ e = -(e * (√(F e) + τ e)) := by ring
         _ = _ := by rw [hrational]; ring
-  refine ⟨w, sqrt_sq_eq (norm_nonneg _) zero_le_one (by simpa [Complex.sq_norm] using hwSq),
+  refine ⟨w, q21 (norm_nonneg _) zero_le_one (by simpa [Complex.sq_norm] using hwSq),
     ?_, ?_⟩
-  · apply sqrt_sq_eq (norm_nonneg _) zero_le_one
+  · apply q21 (norm_nonneg _) zero_le_one
     rw [Complex.sq_norm]
-    have hOld := lower_upper_distSq x t y u e hedge
-    change Complex.normSq (lowerPoint x t e - upperPoint y u e) =
+    have hOld := q23 x t y u e hedge
+    change Complex.normSq (q6 x t e - q7 y u e) =
       1 + e ^ 4 * M ^ 2 at hOld
-    rw [normSq_sub_conj, Complex.normSq_mul, hwSq, mul_one, ← mul_assoc]
-    change Complex.normSq (lowerPoint x t e) + Complex.normSq (upperPoint y u e) -
+    rw [q22, Complex.normSq_mul, hwSq, mul_one, ← mul_assoc]
+    change Complex.normSq (q6 x t e) + Complex.normSq (q7 y u e) -
       2 * (Z e * w).re = _
     rw [hwr, hUre]
-    rw [normSq_sub_conj] at hOld
-    change Complex.normSq (lowerPoint x t e) + Complex.normSq (upperPoint y u e) -
+    rw [q22] at hOld
+    change Complex.normSq (q6 x t e) + Complex.normSq (q7 y u e) -
       2 * (Z e).re = _ at hOld
     linarith only [hOld]
   · have hwSub : w - 1 = (U e - Z e) / Z e := by
@@ -261,7 +261,7 @@ lemma eventually_correct (x t y u : ℝ) (hxy : x < y) (hedge : u - t = (y - x) 
 
 
 /-- Construct seed points and small edge rotations with a common strict support margin. -/
-theorem exists_seeds {L R E : Type*} [Finite L] [Finite R] [Finite E]
+theorem q25 {L R E : Type*} [Finite L] [Finite R] [Finite E]
     (left : E → L) (right : E → R) (X T : L ⊕ R → ℝ)
     (hspread : ∀ i j, i ≠ j → |T j - T i| < 2 * (X j - X i) ^ 2)
     (hedge : ∀ e, X (.inl (left e)) < X (.inr (right e)) ∧
@@ -275,8 +275,8 @@ theorem exists_seeds {L R E : Type*} [Finite L] [Finite R] [Finite E]
   classical
   let P := { p : (L ⊕ R) × (L ⊕ R) // p.1 ≠ p.2 }
   have hPairs (p : P) : ∃ c : ℝ, 0 < c ∧ ∀ᶠ e : ℝ in 𝓝 0,
-      radial (seedPoint X T e p.1.1) (seedPoint X T e p.1.2) ≤ -(c * e ^ 2) :=
-    seed_pair X T p.1.1 p.1.2 (hspread _ _ p.2)
+      q12 (q18 X T e p.1.1) (q18 X T e p.1.2) ≤ -(c * e ^ 2) :=
+    q20 X T p.1.1 p.1.2 (hspread _ _ p.2)
   choose margins hPos hMargin using hPairs
   let : Fintype P := Fintype.ofFinite P
   let s : Finset ℝ := insert 1 (Finset.univ.image margins)
@@ -292,35 +292,35 @@ theorem exists_seeds {L R E : Type*} [Finite L] [Finite R] [Finite E]
     · exact hPos p
   have hCommon (p : P) : c ≤ margins p := by
     exact Finset.inf'_le id (by simp [s] : margins p ∈ s)
-  have hN := eventually_all.mpr (seed_norm X T)
+  have hN := eventually_all.mpr (q19 X T)
   have hM := eventually_all.mpr hMargin
   let θ : ℝ := c / (4 * ((C : ℝ) + 1))
   have hθ : 0 < θ := by dsimp [θ]; positivity
   have hE : ∀ᶠ a : ℝ in 𝓝 0, ∀ e : E, ∃ z : ℂ, ‖z‖ = 1 ∧
-      ‖seedPoint X T a (.inl (left e)) - seedPoint X T a (.inr (right e)) * z‖ = 1 ∧
+      ‖q18 X T a (.inl (left e)) - q18 X T a (.inr (right e)) * z‖ = 1 ∧
       ‖z - 1‖ ≤ θ * a ^ 2 := by
     apply eventually_all.mpr
     intro e
-    exact eventually_correct _ _ _ _ (hedge e).1 (hedge e).2 θ hθ
+    exact q24 _ _ _ _ (hedge e).1 (hedge e).2 θ hθ
   have hAll : ∀ᶠ e : ℝ in 𝓝[>] (0 : ℝ),
       0 < e ∧
-      (∀ i, seedPoint X T e i ≠ 0 ∧ ‖seedPoint X T e i‖ ≤ 1) ∧
-      (∀ p : P, radial (seedPoint X T e p.1.1) (seedPoint X T e p.1.2) ≤
+      (∀ i, q18 X T e i ≠ 0 ∧ ‖q18 X T e i‖ ≤ 1) ∧
+      (∀ p : P, q12 (q18 X T e p.1.1) (q18 X T e p.1.2) ≤
         -(margins p * e ^ 2)) ∧
       ∀ f : E, ∃ z : ℂ, ‖z‖ = 1 ∧
-        ‖seedPoint X T e (.inl (left f)) - seedPoint X T e (.inr (right f)) * z‖ = 1 ∧
+        ‖q18 X T e (.inl (left f)) - q18 X T e (.inr (right f)) * z‖ = 1 ∧
         ‖z - 1‖ ≤ θ * e ^ 2 := by
     filter_upwards [self_mem_nhdsWithin, (hN.and (hM.and hE)).filter_mono nhdsWithin_le_nhds]
       with e he hn
     exact ⟨he, hn⟩
   obtain ⟨ε, hε, hNε, hMε, hEε⟩ := hAll.exists
   choose w hW hUnit hClose using hEε
-  refine ⟨seedPoint X T ε, w, c * ε ^ 2, by positivity, hNε, ?_, ?_⟩
+  refine ⟨q18 X T ε, w, c * ε ^ 2, by positivity, hNε, ?_, ?_⟩
   · intro i j hij
     let p : P := ⟨(i, j), hij⟩
     have h := (hMε p).trans (neg_le_neg (mul_le_mul_of_nonneg_right (hCommon p) (sq_nonneg ε)))
-    change radial (seedPoint X T ε i) (seedPoint X T ε j) ≤ -(c * ε ^ 2) at h
-    unfold radial at h
+    change q12 (q18 X T ε i) (q18 X T ε j) ≤ -(c * ε ^ 2) at h
+    unfold q12 at h
     linarith only [h]
   · intro f
     refine ⟨hW f, hUnit f, ?_⟩
@@ -344,18 +344,18 @@ namespace OMA97
 
 open Finset
 
-abbrev MiddleLeft (n k : ℕ) := {s : Finset (Fin n) // s.card = k}
-abbrev MiddleRight (n k : ℕ) := {s : Finset (Fin n) // s.card = k + 1}
-abbrev MiddleEdge (n k : ℕ) := (s : MiddleLeft n k) × {i : Fin n // i ∉ s.val}
+abbrev q26 (n k : ℕ) := {s : Finset (Fin n) // s.card = k}
+abbrev q27 (n k : ℕ) := {s : Finset (Fin n) // s.card = k + 1}
+abbrev q28 (n k : ℕ) := (s : q26 n k) × {i : Fin n // i ∉ s.val}
 
-def middleLeft {n k : ℕ} (e : MiddleEdge n k) : MiddleLeft n k :=
+def q29 {n k : ℕ} (e : q28 n k) : q26 n k :=
   e.1
 
-def middleRight {n k : ℕ} (e : MiddleEdge n k) : MiddleRight n k :=
+def q30 {n k : ℕ} (e : q28 n k) : q27 n k :=
   ⟨insert e.2.val e.1.val, by rw [Finset.card_insert_of_notMem e.2.prop, e.1.prop]⟩
 
-lemma middleEndpoints_injective (n k : ℕ) :
-    Function.Injective (fun e : MiddleEdge n k ↦ (middleLeft e, middleRight e)) := by
+lemma q31 (n k : ℕ) :
+    Function.Injective (fun e : q28 n k ↦ (q29 e, q30 e)) := by
   rintro ⟨A, i⟩ ⟨B, j⟩ heq
   have hA : A = B := congrArg Prod.fst heq
   subst B
@@ -367,9 +367,9 @@ lemma middleEndpoints_injective (n k : ℕ) :
   subst j
   rfl
 
-lemma card_middle_level (n k : ℕ) :
-    Fintype.card (MiddleLeft n k) = Nat.choose n k := by
-  unfold MiddleLeft
+lemma q32 (n k : ℕ) :
+    Fintype.card (q26 n k) = Nat.choose n k := by
+  unfold q26
   rw [Fintype.card_subtype]
   have h : (univ.filter fun s : Finset (Fin n) ↦ s.card = k) =
       (univ : Finset (Fin n)).powersetCard k := by
@@ -378,30 +378,30 @@ lemma card_middle_level (n k : ℕ) :
   rw [h, card_powersetCard]
   simp
 
-lemma card_middle_extensions {n k : ℕ} (A : MiddleLeft n k) :
+lemma q33 {n k : ℕ} (A : q26 n k) :
     Fintype.card {i : Fin n // i ∉ A.val} = n - k := by
   rw [Fintype.card_subtype_compl]
   have h : Fintype.card {i : Fin n // i ∈ A.val} = k := by
     simpa using A.prop
   rw [h, Fintype.card_fin]
 
-lemma middle_density (k : ℕ) :
-    (k + 1) * (Fintype.card (MiddleLeft (2 * k + 1) k) +
-      Fintype.card (MiddleRight (2 * k + 1) k)) =
-      2 * Fintype.card (MiddleEdge (2 * k + 1) k) := by
+lemma q34 (k : ℕ) :
+    (k + 1) * (Fintype.card (q26 (2 * k + 1) k) +
+      Fintype.card (q27 (2 * k + 1) k)) =
+      2 * Fintype.card (q28 (2 * k + 1) k) := by
   have hn : 2 * k + 1 - k = k + 1 := by omega
   have h :
-      Fintype.card (MiddleLeft (2 * k + 1) k) = Fintype.card (MiddleRight (2 * k + 1) k) := by
-    change _ = Fintype.card (MiddleLeft _ (k + 1))
-    rw [card_middle_level, card_middle_level, ← hn, Nat.choose_symm (by omega)]
+      Fintype.card (q26 (2 * k + 1) k) = Fintype.card (q27 (2 * k + 1) k) := by
+    change _ = Fintype.card (q26 _ (k + 1))
+    rw [q32, q32, ← hn, Nat.choose_symm (by omega)]
   rw [Fintype.card_sigma]
-  simp only [card_middle_extensions, Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul, hn]
+  simp only [q33, Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul, hn]
   rw [← h]
   ring
 
-lemma middle_nonempty {n k : ℕ} (hkn : k ≤ n) : Nonempty (MiddleLeft n k ⊕ MiddleRight n k) := by
-  have h : 0 < Fintype.card (MiddleLeft n k) := by
-    rw [card_middle_level]
+lemma q35 {n k : ℕ} (hkn : k ≤ n) : Nonempty (q26 n k ⊕ q27 n k) := by
+  have h : 0 < Fintype.card (q26 n k) := by
+    rw [q32]
     exact Nat.choose_pos hkn
   exact Fintype.card_pos_iff.mp (by rw [Fintype.card_sum]; omega)
 
@@ -411,7 +411,7 @@ namespace OMA97
 
 open Finset
 
-lemma digit_difference_bounds {n : ℕ} (x : ℝ) (hx : 0 ≤ x) {S T : Finset (Fin n)}
+lemma q36 {n : ℕ} (x : ℝ) (hx : 0 ≤ x) {S T : Finset (Fin n)}
     {j : Fin n} (hj : j ∈ (S \ T) ∪ (T \ S))
     (hmax : ∀ i ∈ (S \ T) ∪ (T \ S), i ≤ j) :
     let difference := (∑ i ∈ S, x ^ i.val) - ∑ i ∈ T, x ^ i.val
@@ -464,18 +464,18 @@ lemma digit_difference_bounds {n : ℕ} (x : ℝ) (hx : 0 ≤ x) {S T : Finset (
     rw [hAbs j] at hTriangle
     linarith
 
-def digitX {n : ℕ} (S : Finset (Fin n)) : ℝ :=
+def q37 {n : ℕ} (S : Finset (Fin n)) : ℝ :=
   ∑ i ∈ S, (5 : ℝ) ^ i.val
 
-def digitT {n : ℕ} (S : Finset (Fin n)) : ℝ :=
+def q38 {n : ℕ} (S : Finset (Fin n)) : ℝ :=
   1 + ∑ i ∈ S, (25 : ℝ) ^ i.val
 
-lemma digitT_pos {n : ℕ} (S : Finset (Fin n)) : 0 < digitT S := by
-  unfold digitT
+lemma q39 {n : ℕ} (S : Finset (Fin n)) : 0 < q38 S := by
+  unfold q38
   positivity
 
-lemma digit_spread {n : ℕ} {S T : Finset (Fin n)} (hne : S ≠ T) :
-    |digitT T - digitT S| < 2 * (digitX T - digitX S)^2 := by
+lemma q40 {n : ℕ} {S T : Finset (Fin n)} (hne : S ≠ T) :
+    |q38 T - q38 S| < 2 * (q37 T - q37 S)^2 := by
   let D := (T \ S) ∪ (S \ T)
   have hD : D.Nonempty := by
     by_contra hd
@@ -488,36 +488,36 @@ lemma digit_spread {n : ℕ} {S T : Finset (Fin n)} (hne : S ≠ T) :
   let j := D.max' hD
   have hj : j ∈ (T \ S) ∪ (S \ T) := D.max'_mem hD
   have hmax (i : Fin n) (hi : i ∈ (T \ S) ∪ (S \ T)) : i ≤ j := D.le_max' i hi
-  have hX := (digit_difference_bounds 5 (by norm_num) hj hmax).1
-  have hT := (digit_difference_bounds 25 (by norm_num) hj hmax).2
+  have hX := (q36 5 (by norm_num) hj hmax).1
+  have hT := (q36 25 (by norm_num) hj hmax).2
   rw [geom_sum_eq (by norm_num : (5 : ℝ) ≠ 1)] at hX
   rw [geom_sum_eq (by norm_num : (25 : ℝ) ≠ 1)] at hT
-  have hX' : 3 / 4 * (5 : ℝ) ^ j.val ≤ |digitX T - digitX S| := by
-    unfold digitX
+  have hX' : 3 / 4 * (5 : ℝ) ^ j.val ≤ |q37 T - q37 S| := by
+    unfold q37
     norm_num at hX
     linarith
   have hBase : (25 : ℝ) ^ j.val = ((5 : ℝ) ^ j.val)^2 := by
     rw [show (25 : ℝ) = 5 ^ (2 : ℕ) by norm_num, ← pow_mul, ← pow_mul, Nat.mul_comm]
-  have hT' : |digitT T - digitT S| ≤ 25 / 24 * (((5 : ℝ) ^ j.val)^2) := by
-    unfold digitT
+  have hT' : |q38 T - q38 S| ≤ 25 / 24 * (((5 : ℝ) ^ j.val)^2) := by
+    unfold q38
     rw [show (1 + ∑ i ∈ T, (25 : ℝ)^i.val) - (1 + ∑ i ∈ S, (25 : ℝ)^i.val) =
       (∑ i ∈ T, (25 : ℝ)^i.val) - ∑ i ∈ S, (25 : ℝ)^i.val by ring]
     norm_num at hT
     rw [hBase] at hT
     linarith
   have hP : 0 < (5 : ℝ) ^ j.val := by positivity
-  have hSq : (3 / 4 * (5 : ℝ) ^ j.val)^2 ≤ (digitX T - digitX S)^2 := by
-    rw [← sq_abs (digitX T - digitX S)]
+  have hSq : (3 / 4 * (5 : ℝ) ^ j.val)^2 ≤ (q37 T - q37 S)^2 := by
+    rw [← sq_abs (q37 T - q37 S)]
     gcongr
   have hStrict : 25 / 24 * (((5 : ℝ) ^ j.val)^2) <
       2 * (3 / 4 * (5 : ℝ) ^ j.val)^2 := by
     nlinarith [sq_pos_of_pos hP]
   exact hT'.trans_lt (hStrict.trans_le (mul_le_mul_of_nonneg_left hSq (by norm_num)))
 
-lemma digit_edge {n : ℕ} {S : Finset (Fin n)} {i : Fin n} (hi : i ∉ S) :
-    digitX S < digitX (insert i S) ∧
-      digitT (insert i S) - digitT S = (digitX (insert i S) - digitX S)^2 := by
-  unfold digitX digitT
+lemma q41 {n : ℕ} {S : Finset (Fin n)} {i : Fin n} (hi : i ∉ S) :
+    q37 S < q37 (insert i S) ∧
+      q38 (insert i S) - q38 S = (q37 (insert i S) - q37 S)^2 := by
+  unfold q37 q38
   simp only [sum_insert hi]
   constructor
   · have hp : 0 < (5 : ℝ) ^ i.val := by positivity
@@ -531,12 +531,12 @@ lemma digit_edge {n : ℕ} {S : Finset (Fin n)} {i : Fin n} (hi : i ∉ S) :
 end OMA97
 namespace OMA97
 
-def middleLabels {n k : ℕ} : MiddleLeft n k ⊕ MiddleRight n k → Finset (Fin n)
+def q42 {n k : ℕ} : q26 n k ⊕ q27 n k → Finset (Fin n)
   | .inl s => s.val
   | .inr s => s.val
 
-lemma middleLabels_injective (n k : ℕ) :
-    Function.Injective (@middleLabels n k) := by
+lemma q43 (n k : ℕ) :
+    Function.Injective (@q42 n k) := by
   intro i j hij
   cases i with
   | inl i =>
@@ -556,28 +556,28 @@ lemma middleLabels_injective (n k : ℕ) :
       omega
     | inr j => exact congrArg Sum.inr (Subtype.ext hij)
 
-lemma middle_spread {n k : ℕ} (i j : MiddleLeft n k ⊕ MiddleRight n k) (hij : i ≠ j) :
-    |digitT (middleLabels j) - digitT (middleLabels i)| <
-      2 * (digitX (middleLabels j) - digitX (middleLabels i)) ^ 2 :=
-  digit_spread fun h ↦ hij (middleLabels_injective n k h)
+lemma q44 {n k : ℕ} (i j : q26 n k ⊕ q27 n k) (hij : i ≠ j) :
+    |q38 (q42 j) - q38 (q42 i)| <
+      2 * (q37 (q42 j) - q37 (q42 i)) ^ 2 :=
+  q40 fun h ↦ hij (q43 n k h)
 
-lemma middle_coordinate_edge {n k : ℕ} (e : MiddleEdge n k) :
-    digitX (middleLabels (.inl (middleLeft e))) <
-        digitX (middleLabels (.inr (middleRight e))) ∧
-      digitT (middleLabels (.inr (middleRight e))) -
-        digitT (middleLabels (.inl (middleLeft e))) =
-        (digitX (middleLabels (.inr (middleRight e))) -
-          digitX (middleLabels (.inl (middleLeft e)))) ^ 2 :=
-  digit_edge e.2.prop
+lemma q45 {n k : ℕ} (e : q28 n k) :
+    q37 (q42 (.inl (q29 e))) <
+        q37 (q42 (.inr (q30 e))) ∧
+      q38 (q42 (.inr (q30 e))) -
+        q38 (q42 (.inl (q29 e))) =
+        (q37 (q42 (.inr (q30 e))) -
+          q37 (q42 (.inl (q29 e)))) ^ 2 :=
+  q41 e.2.prop
 
-lemma middle_density_seven {k : ℕ} (hk : 13 ≤ k) :
-    7 * (Fintype.card (MiddleLeft (2 * k + 1) k) +
-      Fintype.card (MiddleRight (2 * k + 1) k)) ≤ Fintype.card (MiddleEdge (2 * k + 1) k) := by
+lemma q46 {k : ℕ} (hk : 13 ≤ k) :
+    7 * (Fintype.card (q26 (2 * k + 1) k) +
+      Fintype.card (q27 (2 * k + 1) k)) ≤ Fintype.card (q28 (2 * k + 1) k) := by
   have h₀ : 14 ≤ k + 1 := by omega
   have h := Nat.mul_le_mul_right
-    (Fintype.card (MiddleLeft (2 * k + 1) k) +
-      Fintype.card (MiddleRight (2 * k + 1) k)) h₀
-  rw [middle_density] at h
+    (Fintype.card (q26 (2 * k + 1) k) +
+      Fintype.card (q27 (2 * k + 1) k)) h₀
+  rw [q34] at h
   omega
 
 end OMA97
@@ -595,41 +595,41 @@ open Finset Filter
 
 namespace Erdos97Lift
 
-noncomputable def rotationBox {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) :
+noncomputable def q47 {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) :
     Finset ℂ := by
   classical
   exact (univ : Finset (E → Fin (n + 1))).image (fun a ↦ ∏ e, w e ^ (a e).val)
 
-lemma mem_rotationBox {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) (z : ℂ) :
-    z ∈ rotationBox w n ↔ ∃ a : E → Fin (n + 1), (∏ e, w e ^ (a e).val) = z := by
+lemma q48 {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) (z : ℂ) :
+    z ∈ q47 w n ↔ ∃ a : E → Fin (n + 1), (∏ e, w e ^ (a e).val) = z := by
   classical
-  simp [rotationBox]
+  simp [q47]
 
-lemma rotationBox_nonempty {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) :
-    (rotationBox w n).Nonempty := by
+lemma q49 {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) :
+    (q47 w n).Nonempty := by
   use 1
-  exact (mem_rotationBox w n 1).2 ⟨fun _ ↦ 0, by simp⟩
+  exact (q48 w n 1).2 ⟨fun _ ↦ 0, by simp⟩
 
-lemma rotationBox_card {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) :
-    (rotationBox w n).card ≤ (n + 1) ^ Fintype.card E := by
+lemma q50 {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) :
+    (q47 w n).card ≤ (n + 1) ^ Fintype.card E := by
   classical
-  unfold rotationBox
+  unfold q47
   exact (Finset.card_image_le).trans_eq (by simp)
 
-lemma rotationBox_subset {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) :
-    rotationBox w n ⊆ rotationBox w (n + 1) := by
+lemma q51 {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ) :
+    q47 w n ⊆ q47 w (n + 1) := by
   intro z hz
-  obtain ⟨a, rfl⟩ := (mem_rotationBox w n z).1 hz
-  exact (mem_rotationBox w (n + 1) _).2 ⟨fun e ↦ ⟨(a e).val, by omega⟩, rfl⟩
+  obtain ⟨a, rfl⟩ := (q48 w n z).1 hz
+  exact (q48 w (n + 1) _).2 ⟨fun e ↦ ⟨(a e).val, by omega⟩, rfl⟩
 
-lemma rotationBox_mul_mem {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ)
-    (e : E) {z : ℂ} (hz : z ∈ rotationBox w n) :
-    w e * z ∈ rotationBox w (n + 1) := by
+lemma q52 {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ)
+    (e : E) {z : ℂ} (hz : z ∈ q47 w n) :
+    w e * z ∈ q47 w (n + 1) := by
   classical
-  obtain ⟨a, rfl⟩ := (mem_rotationBox w n z).1 hz
+  obtain ⟨a, rfl⟩ := (q48 w n z).1 hz
   let a' (j : E) : Fin (n + 1 + 1) :=
     if h : j = e then ⟨(a j).val + 1, by omega⟩ else ⟨(a j).val, by omega⟩
-  apply (mem_rotationBox w (n + 1) _).2
+  apply (q48 w (n + 1) _).2
   refine ⟨a', ?_⟩
   rw [← prod_erase_mul _ _ (mem_univ e), ← prod_erase_mul _ (fun j : E ↦ w j ^ (a j).val)
     (mem_univ e)]
@@ -641,7 +641,7 @@ lemma rotationBox_mul_mem {E : Type*} [Fintype E] (w : E → ℂ) (n : ℕ)
   rw [hprod]
   simp [a', pow_succ, mul_comm, mul_assoc]
 
-lemma exists_growth_cutoff (m : ℕ) : ∃ N : ℕ, (N + 1 : ℝ) ^ m < (3 / 2 : ℝ) ^ N := by
+lemma q53 (m : ℕ) : ∃ N : ℕ, (N + 1 : ℝ) ^ m < (3 / 2 : ℝ) ^ N := by
   have hsmall := isLittleO_pow_const_const_pow_of_one_lt (R := ℝ) m
     (by norm_num : 1 < (3 / 2 : ℝ))
   have hn := (Asymptotics.isLittleO_iff.1 hsmall)
@@ -664,29 +664,29 @@ lemma exists_growth_cutoff (m : ℕ) : ∃ N : ℕ, (N + 1 : ℝ) ^ m < (3 / 2 :
       field_simp
     _ < (3 / 2 : ℝ) ^ n := by linarith
 
-lemma rotationBox_growth {E : Type*} [Fintype E] (w : E → ℂ) {N : ℕ}
+lemma q54 {E : Type*} [Fintype E] (w : E → ℂ) {N : ℕ}
     (hN : (N + 1 : ℝ) ^ Fintype.card E < (3 / 2 : ℝ) ^ N) :
-    ∃ n < N, 2 * (rotationBox w (n + 1)).card ≤ 3 * (rotationBox w n).card := by
+    ∃ n < N, 2 * (q47 w (n + 1)).card ≤ 3 * (q47 w n).card := by
   by_contra! h
-  have hlarge (n : ℕ) (hn : n ≤ N) : (3 / 2 : ℝ) ^ n ≤ (rotationBox w n).card := by
+  have hlarge (n : ℕ) (hn : n ≤ N) : (3 / 2 : ℝ) ^ n ≤ (q47 w n).card := by
     induction n with
     | zero =>
       simp only [pow_zero]
-      exact_mod_cast (rotationBox_nonempty w 0).card_pos
+      exact_mod_cast (q49 w 0).card_pos
     | succ n ih =>
-      have hs : 3 * (rotationBox w n).card < 2 * (rotationBox w (n + 1)).card :=
+      have hs : 3 * (q47 w n).card < 2 * (q47 w (n + 1)).card :=
         h n (by omega)
-      have hstep : (3 / 2 : ℝ) * (rotationBox w n).card ≤ (rotationBox w (n + 1)).card := by
-        have hs' : (3 : ℝ) * (rotationBox w n).card < 2 * (rotationBox w (n + 1)).card := by
+      have hstep : (3 / 2 : ℝ) * (q47 w n).card ≤ (q47 w (n + 1)).card := by
+        have hs' : (3 : ℝ) * (q47 w n).card < 2 * (q47 w (n + 1)).card := by
           exact_mod_cast hs
         linarith
       simpa [pow_succ, mul_comm] using
         (mul_le_mul_of_nonneg_left (ih (by omega)) (by norm_num : (0 : ℝ) ≤ 3 / 2)).trans hstep
-  have hupper : ((rotationBox w N).card : ℝ) ≤ (N + 1 : ℝ) ^ Fintype.card E := by
-    exact_mod_cast rotationBox_card w N
+  have hupper : ((q47 w N).card : ℝ) ≤ (N + 1 : ℝ) ^ Fintype.card E := by
+    exact_mod_cast q50 w N
   exact (not_lt_of_ge ((hlarge N le_rfl).trans hupper)) hN
 
-lemma norm_pow_sub_one_le {z : ℂ} (hz : ‖z‖ = 1) (n : ℕ) :
+lemma q55 {z : ℂ} (hz : ‖z‖ = 1) (n : ℕ) :
     ‖z ^ n - 1‖ ≤ n * ‖z - 1‖ := by
   induction n with
   | zero => simp
@@ -701,7 +701,7 @@ lemma norm_pow_sub_one_le {z : ℂ} (hz : ‖z‖ = 1) (n : ℕ) :
       _ ≤ n * ‖z - 1‖ + ‖z - 1‖ := add_le_add_left ih _
       _ = (n.succ : ℝ) * ‖z - 1‖ := by push_cast; ring
 
-lemma norm_prod_sub_one_le {E : Type*} (s : Finset E) (u : E → ℂ)
+lemma q56 {E : Type*} (s : Finset E) (u : E → ℂ)
     (hu : ∀ e, ‖u e‖ = 1) :
     ‖(∏ e ∈ s, u e) - 1‖ ≤ ∑ e ∈ s, ‖u e - 1‖ := by
   classical
@@ -716,36 +716,36 @@ lemma norm_prod_sub_one_le {E : Type*} (s : Finset E) (u : E → ℂ)
     rw [Complex.norm_mul, hu, one_mul, add_comm]
     exact add_le_add_right ih _
 
-lemma rotationBox_norm {E : Type*} [Fintype E] {w : E → ℂ}
-    (hw : ∀ e, ‖w e‖ = 1) {n : ℕ} {z : ℂ} (hz : z ∈ rotationBox w n) : ‖z‖ = 1 := by
-  obtain ⟨a, rfl⟩ := (mem_rotationBox w n z).1 hz
+lemma q57 {E : Type*} [Fintype E] {w : E → ℂ}
+    (hw : ∀ e, ‖w e‖ = 1) {n : ℕ} {z : ℂ} (hz : z ∈ q47 w n) : ‖z‖ = 1 := by
+  obtain ⟨a, rfl⟩ := (q48 w n z).1 hz
   simp [norm_prod, norm_pow, hw]
 
-lemma rotationBox_small {E : Type*} [Fintype E] {w : E → ℂ}
+lemma q58 {E : Type*} [Fintype E] {w : E → ℂ}
     (hw : ∀ e, ‖w e‖ = 1) {D : ℝ} (hD : ∀ e, ‖w e - 1‖ ≤ D)
-    {n : ℕ} {z : ℂ} (hz : z ∈ rotationBox w n) :
+    {n : ℕ} {z : ℂ} (hz : z ∈ q47 w n) :
     ‖z - 1‖ ≤ Fintype.card E * n * D := by
   classical
-  obtain ⟨a, rfl⟩ := (mem_rotationBox w n z).1 hz
-  refine (norm_prod_sub_one_le univ _ (fun e ↦ by simp [norm_pow, hw])).trans ?_
+  obtain ⟨a, rfl⟩ := (q48 w n z).1 hz
+  refine (q56 univ _ (fun e ↦ by simp [norm_pow, hw])).trans ?_
   calc
     (∑ e : E, ‖w e ^ (a e).val - 1‖) ≤ ∑ e : E, n * D := by
       apply sum_le_sum
       intro e _
-      refine (norm_pow_sub_one_le (hw e) _).trans ?_
+      refine (q55 (hw e) _).trans ?_
       gcongr
       exact_mod_cast Nat.le_of_lt_succ (a e).isLt
       exact hD e
     _ = _ := by simp [mul_assoc]
 
-lemma rotationBox_overlap {E : Type*} [Fintype E] {w : E → ℂ}
+lemma q59 {E : Type*} [Fintype E] {w : E → ℂ}
     (hw : ∀ e, ‖w e‖ = 1) {n : ℕ}
-    (hG : 2 * (rotationBox w (n + 1)).card ≤ 3 * (rotationBox w n).card)
+    (hG : 2 * (q47 w (n + 1)).card ≤ 3 * (q47 w n).card)
     (e : E) :
-    (rotationBox w n).card ≤
-      2 * ((rotationBox w n).filter fun z ↦ w e * z ∈ rotationBox w n).card := by
+    (q47 w n).card ≤
+      2 * ((q47 w n).filter fun z ↦ w e * z ∈ q47 w n).card := by
   classical
-  let K := rotationBox w n
+  let K := q47 w n
   let f (z : ℂ) := w e * z
   let T := K.image f
   have hne : w e ≠ 0 := by
@@ -755,13 +755,13 @@ lemma rotationBox_overlap {E : Type*} [Fintype E] {w : E → ℂ}
     intro x y h
     exact mul_left_cancel₀ hne h
   have hcardT : T.card = K.card := card_image_of_injective _ hInj
-  have hUnion : K ∪ T ⊆ rotationBox w (n + 1) := by
+  have hUnion : K ∪ T ⊆ q47 w (n + 1) := by
     intro z hz
     rcases mem_union.mp hz with hz | hz
-    · exact rotationBox_subset w n hz
+    · exact q51 w n hz
     · obtain ⟨y, hy, hEq⟩ := mem_image.mp hz
       rw [← hEq]
-      exact rotationBox_mul_mem w n e hy
+      exact q52 w n e hy
   have hImage : (K.filter fun z ↦ f z ∈ K).image f = K ∩ T := by
     ext x
     constructor
@@ -777,18 +777,18 @@ lemma rotationBox_overlap {E : Type*} [Fintype E] {w : E → ℂ}
     rw [← hImage, card_image_of_injective _ hInj]
   have hSum := card_inter_add_card_union K T
   have hU := card_le_card hUnion
-  change 2 * (rotationBox w (n + 1)).card ≤ 3 * K.card at hG
+  change 2 * (q47 w (n + 1)).card ≤ 3 * K.card at hG
   rw [hcardInter, hcardT] at hSum
   change K.card ≤ 2 * (K.filter fun z ↦ f z ∈ K).card
   omega
 
-lemma card_neighbors_erase {X : Type*} [DecidableEq X] (r : X → X → Prop)
+lemma q60 {X : Type*} [DecidableEq X] (r : X → X → Prop)
     [DecidableRel r] (P : Finset X) {p : X} (hp : p ∈ P) (x : X) :
     (P.filter (r x)).card = ((P.erase p).filter (r x)).card + if r x p then 1 else 0 := by
   simp only [Finset.card_filter]
   exact (P.sum_erase_add (fun y ↦ if r x y then 1 else 0) hp).symm
 
-lemma sum_neighbors_erase {X : Type*} [DecidableEq X] (r : X → X → Prop)
+lemma q61 {X : Type*} [DecidableEq X] (r : X → X → Prop)
     [DecidableRel r] (hsymm : ∀ {x y}, r x y → r y x) (hirr : ∀ x, ¬ r x x)
     (P : Finset X) {p : X} (hp : p ∈ P) :
     ∑ x ∈ P, (P.filter (r x)).card =
@@ -800,17 +800,17 @@ lemma sum_neighbors_erase {X : Type*} [DecidableEq X] (r : X → X → Prop)
       apply sum_congr rfl
       intro x _
       simp only [show r x p ↔ r p x from ⟨hsymm, hsymm⟩]
-    rw [hCom, card_neighbors_erase r P hp p]
+    rw [hCom, q60 r P hp p]
     simp [hirr]
   have hDistribute : ∑ x ∈ P.erase p, (P.filter (r x)).card =
       (∑ x ∈ P.erase p, ((P.erase p).filter (r x)).card) +
         (∑ x ∈ P.erase p, (if r x p then 1 else 0 : ℕ)) := by
     rw [← sum_add_distrib]
-    exact sum_congr rfl (fun x _ ↦ card_neighbors_erase r P hp x)
+    exact sum_congr rfl (fun x _ ↦ q60 r P hp x)
   rw [hDistribute, hOne]
   omega
 
-lemma dense_core {X : Type*} [DecidableEq X] (r : X → X → Prop)
+lemma q62 {X : Type*} [DecidableEq X] (r : X → X → Prop)
     [DecidableRel r] (hsymm : ∀ {x y}, r x y → r y x) (hirr : ∀ x, ¬ r x x)
     (d : ℕ) (P : Finset X) (hP : 2 * d * P.card < ∑ x ∈ P, (P.filter (r x)).card) :
     ∃ Q ⊆ P, Q.Nonempty ∧ ∀ x ∈ Q, d + 1 ≤ (Q.filter (r x)).card := by
@@ -824,7 +824,7 @@ lemma dense_core {X : Type*} [DecidableEq X] (r : X → X → Prop)
     exact ⟨P, subset_rfl, hne, h⟩
   · push Not at h
     obtain ⟨p, hp, hSmall⟩ := h
-    have hDelete := sum_neighbors_erase r hsymm hirr P hp
+    have hDelete := q61 r hsymm hirr P hp
     have hCard := card_erase_add_one hp
     have hDensity : 2 * d * (P.erase p).card <
         ∑ x ∈ P.erase p, ((P.erase p).filter (r x)).card := by
@@ -833,19 +833,19 @@ lemma dense_core {X : Type*} [DecidableEq X] (r : X → X → Prop)
     obtain ⟨Q, hQ, hne, hMin⟩ := ih (P.erase p) (erase_ssubset hp) hDensity
     exact ⟨Q, hQ.trans (erase_subset _ _), hne, hMin⟩
 
-lemma cardinal_ordered_edges {X : Type*} (P : Finset X) (r : X → X → Prop)
+lemma q63 {X : Type*} (P : Finset X) (r : X → X → Prop)
     [DecidableRel r] :
     ((P ×ˢ P).filter (fun q ↦ r q.1 q.2)).card = ∑ x ∈ P, (P.filter (r x)).card := by
   simp only [Finset.card_filter, Finset.sum_product]
 
-lemma strict_support_of_equal_norm {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+lemma q64 {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     {a b : X} (hne : a ≠ b) (hNorm : ‖a‖ = ‖b‖) : inner ℝ a b < inner ℝ a a := by
   rw [real_inner_eq_norm_mul_self_add_norm_mul_self_sub_norm_sub_mul_self_div_two a b,
     real_inner_self_eq_norm_mul_norm, hNorm]
   have hpos := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
   nlinarith
 
-lemma rotated_support {V : Type*} (b : V → ℂ) {σ : ℝ} (hσ : 0 < σ)
+lemma q65 {V : Type*} (b : V → ℂ) {σ : ℝ} (hσ : 0 < σ)
     (hUnit : ∀ i, ‖b i‖ ≤ 1)
     (hSeed : ∀ i j, i ≠ j → (star (b i) * b j).re + σ ≤ Complex.normSq (b i))
     {i j : V} (hij : i ≠ j) {s t : ℂ}
@@ -879,7 +879,7 @@ lemma rotated_support {V : Type*} (b : V → ℂ) {σ : ℝ} (hσ : 0 < σ)
   rw [inner_sub_right] at h2
   linarith
 
-theorem exists_complex_core {L R E : Type*} [Fintype L] [Fintype R] [Fintype E]
+theorem q66 {L R E : Type*} [Fintype L] [Fintype R] [Fintype E]
     [Nonempty (L ⊕ R)] (left : E → L) (right : E → R)
     (hSimple : Function.Injective (fun e ↦ (left e, right e))) (d : ℕ)
     (hDense : (2 * d + 1) * (Fintype.card L + Fintype.card R) ≤ Fintype.card E)
@@ -892,20 +892,20 @@ theorem exists_complex_core {L R E : Type*} [Fintype L] [Fintype R] [Fintype E]
       (∀ a ∈ Q, ∀ b ∈ Q, a ≠ b → inner ℝ a b < inner ℝ a a) ∧
       ∀ a ∈ Q, d + 1 ≤ (Q.filter fun b ↦ dist a b = 1).card := by
   classical
-  obtain ⟨N, hN⟩ := exists_growth_cutoff (Fintype.card E)
+  obtain ⟨N, hN⟩ := q53 (Fintype.card E)
   let C := Fintype.card E * N + 1
   obtain ⟨b, w, σ, hσ, hb, hSupport, hw⟩ := hSeeds C
   have hW : ∀ e, ‖w e‖ = 1 := fun e ↦ (hw e).1
-  obtain ⟨n, hnN, hGrowth⟩ := rotationBox_growth w hN
-  let K := rotationBox w n
-  have hKPos : 0 < K.card := (rotationBox_nonempty w n).card_pos
+  obtain ⟨n, hnN, hGrowth⟩ := q54 w hN
+  let K := q47 w n
+  have hKPos : 0 < K.card := (q49 w n).card_pos
   have hCP : (0 : ℝ) < C := by
     exact_mod_cast (Nat.succ_pos (Fintype.card E * N))
   have hWK : ∀ e, ‖w e - 1‖ ≤ σ / 4 / C := by
     intro e
     exact (le_div_iff₀ hCP).2 (by simpa [mul_comm] using (hw e).2.2)
   have hKSmall (z : ℂ) (hz : z ∈ K) : ‖z - 1‖ ≤ σ / 4 := by
-    have hh := rotationBox_small hW hWK hz
+    have hh := q58 hW hWK hz
     have hcoef : (Fintype.card E : ℝ) * n ≤ C := by
       exact_mod_cast (show Fintype.card E * n ≤ C by
         exact (Nat.mul_le_mul_left _ hnN.le).trans (Nat.le_succ _))
@@ -918,10 +918,10 @@ theorem exists_complex_core {L R E : Type*} [Fintype L] [Fintype R] [Fintype E]
       inner ℝ (p x) (p y) < inner ℝ (p x) (p x) := by
     have hxK := (hI x).1 hx
     have hyK := (hI y).1 hy
-    have hxNorm := rotationBox_norm hW hxK
-    have hyNorm := rotationBox_norm hW hyK
+    have hxNorm := q57 hW hxK
+    have hyNorm := q57 hW hyK
     by_cases he : x.1 = y.1
-    · apply strict_support_of_equal_norm
+    · apply q64
       · intro hEq
         apply hxy
         refine Prod.ext he ?_
@@ -929,7 +929,7 @@ theorem exists_complex_core {L R E : Type*} [Fintype L] [Fintype R] [Fintype E]
         rw [← he] at hEq
         exact mul_left_cancel₀ (hb x.1).1 hEq
       · simp [p, hxNorm, hyNorm, he]
-    · exact rotated_support b hσ (fun i ↦ (hb i).2) hSupport he hxNorm hyNorm
+    · exact q65 b hσ (fun i ↦ (hb i).2) hSupport he hxNorm hyNorm
         (hKSmall x.2 hxK) (hKSmall y.2 hyK)
   have hPointInj : Set.InjOn p (I : Set ((L ⊕ R) × ℂ)) := by
     intro x hx y hy hxy
@@ -958,7 +958,7 @@ theorem exists_complex_core {L R E : Type*} [Fintype L] [Fintype R] [Fintype E]
     calc
       Fintype.card E * K.card = ∑ e : E, K.card := by simp
       _ ≤ ∑ e : E, 2 * (s e).card :=
-        sum_le_sum fun e _ ↦ rotationBox_overlap hW hGrowth e
+        sum_le_sum fun e _ ↦ q59 hW hGrowth e
       _ = 2 * D.card := by simp [D, card_sigma, mul_sum]
   let a (x : Σ _ : E, ℂ) : (L ⊕ R) × ℂ := (.inl (left x.1), x.2)
   let c (x : Σ _ : E, ℂ) : (L ⊕ R) × ℂ := (.inr (right x.1), w x.1 * x.2)
@@ -997,7 +997,7 @@ theorem exists_complex_core {L R E : Type*} [Fintype L] [Fintype R] [Fintype E]
     rw [show b (.inl (left x.1)) * x.2 -
       b (.inr (right x.1)) * (w x.1 * x.2) =
       (b (.inl (left x.1)) - b (.inr (right x.1)) * w x.1) * x.2 by ring]
-    rw [Complex.norm_mul, (hw x.1).2.1, rotationBox_norm hW (hChoice x hx).1, one_mul]
+    rw [Complex.norm_mul, (hw x.1).2.1, q57 hW (hChoice x hx).1, one_mul]
   have hUnion : F ∪ T ⊆ (P ×ˢ P).filter (fun q ↦ dist q.1 q.2 = 1) := by
     intro z hz
     rcases mem_union.mp hz with hzF | hzT
@@ -1015,11 +1015,11 @@ theorem exists_complex_core {L R E : Type*} [Fintype L] [Fintype R] [Fintype E]
       _ = (F ∪ T).card := by
         rw [card_union_of_disjoint hDis, hTCard, hFCard, two_mul]
       _ ≤ ((P ×ˢ P).filter (fun q ↦ dist q.1 q.2 = 1)).card := card_le_card hUnion
-      _ = _ := cardinal_ordered_edges P (fun x y : ℂ ↦ dist x y = 1)
+      _ = _ := q63 P (fun x y : ℂ ↦ dist x y = 1)
   have hDenseP : 2 * d * P.card < ∑ z ∈ P, (P.filter fun y ↦ dist z y = 1).card := by
     rw [add_mul, one_mul] at hSum
     omega
-  obtain ⟨Q, hQP, hQ, hDegrees⟩ := dense_core (fun x y : ℂ ↦ dist x y = 1)
+  obtain ⟨Q, hQP, hQ, hDegrees⟩ := q62 (fun x y : ℂ ↦ dist x y = 1)
     (fun {_ _} h ↦ (dist_comm ..).trans h) (by simp) d P hDenseP
   exact ⟨Q, hQ, fun x hx y hy ↦ hPStrict x (hQP hx) y (hQP hy), hDegrees⟩
 
@@ -1033,7 +1033,7 @@ open scoped InnerProductSpace
 
 namespace OMA.Erdos97Seed
 
-lemma convex_independent_of_inner {P : Finset ℝ²}
+lemma q67 {P : Finset ℝ²}
     (h : ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ⟪x, y⟫_ℝ < ⟪x, x⟫_ℝ) : ConvexIndep P := by
   intro x hx hh
   let f := (innerSL ℝ x).toLinearMap
@@ -1045,7 +1045,7 @@ lemma convex_independent_of_inner {P : Finset ℝ²}
   change f x < f x at hfx
   exact (lt_irrefl (f x)) hfx
 
-lemma plane_of_complex (k : ℕ)
+lemma q68 (k : ℕ)
     (hex : ∃ Q : Finset ℂ, Q.Nonempty ∧
       (∀ x ∈ Q, ∀ y ∈ Q, x ≠ y → ⟪x, y⟫_ℝ < ⟪x, x⟫_ℝ) ∧
       ∀ x ∈ Q, k ≤ (Q.filter fun y ↦ dist x y = 1).card) :
@@ -1054,7 +1054,7 @@ lemma plane_of_complex (k : ℕ)
   rcases hex with ⟨Q, hQ, hSupport, hDegree⟩
   let e := Complex.orthonormalBasisOneI.repr
   let P := Q.image e
-  refine ⟨P, hQ.image _, convex_independent_of_inner ?_, ?_⟩
+  refine ⟨P, hQ.image _, q67 ?_, ?_⟩
   · rintro _ hx _ hy hxy
     obtain ⟨x, hxQ, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨y, hyQ, rfl⟩ := Finset.mem_image.mp hy
@@ -1080,32 +1080,32 @@ lemma plane_of_complex (k : ℕ)
 end OMA.Erdos97Seed
 namespace OMA97
 
-lemma unit_degree_core (d : ℕ) :
+lemma q69 (d : ℕ) :
     ∃ Q : Finset ℂ, Q.Nonempty ∧
       (∀ a ∈ Q, ∀ b ∈ Q, a ≠ b → inner ℝ a b < inner ℝ a a) ∧
       ∀ a ∈ Q, d + 1 ≤ (Q.filter fun b ↦ dist a b = 1).card := by
   let k := 4 * d + 1
   let n := 2 * k + 1
-  let : Nonempty (MiddleLeft n k ⊕ MiddleRight n k) := middle_nonempty (by dsimp [n]; omega)
+  let : Nonempty (q26 n k ⊕ q27 n k) := q35 (by dsimp [n]; omega)
   have hDensity :
-      (2 * d + 1) * (Fintype.card (MiddleLeft n k) + Fintype.card (MiddleRight n k)) ≤
-        Fintype.card (MiddleEdge n k) := by
+      (2 * d + 1) * (Fintype.card (q26 n k) + Fintype.card (q27 n k)) ≤
+        Fintype.card (q28 n k) := by
     have h :
-        (k + 1) * (Fintype.card (MiddleLeft n k) + Fintype.card (MiddleRight n k)) =
-          2 * Fintype.card (MiddleEdge n k) := middle_density k
+        (k + 1) * (Fintype.card (q26 n k) + Fintype.card (q27 n k)) =
+          2 * Fintype.card (q28 n k) := q34 k
     have hk : k + 1 = 2 * (2 * d + 1) := by dsimp [k]; omega
     have hMul := congrArg (fun j : ℕ ↦ j *
-      (Fintype.card (MiddleLeft n k) + Fintype.card (MiddleRight n k))) hk
+      (Fintype.card (q26 n k) + Fintype.card (q27 n k))) hk
     have h' := hMul.symm.trans h
     rw [mul_assoc] at h'
     omega
-  exact Erdos97Lift.exists_complex_core (@middleLeft n k) (@middleRight n k)
-    (middleEndpoints_injective n k) d hDensity
-    (OMA.Erdos97Seed.exists_seeds middleLeft middleRight
-      (fun i ↦ digitX (middleLabels i)) (fun i ↦ digitT (middleLabels i))
-      middle_spread middle_coordinate_edge)
+  exact Erdos97Lift.q66 (@q29 n k) (@q30 n k)
+    (q31 n k) d hDensity
+    (OMA.Erdos97Seed.q25 q29 q30
+      (fun i ↦ q37 (q42 i)) (fun i ↦ q38 (q42 i))
+      q44 q45)
 
 end OMA97
 theorem OMA.disproof : ¬ (type_of% @Erdos97.erdos_97) := by
-  obtain ⟨P, hP, hConvex, hNear⟩ := OMA.Erdos97Seed.plane_of_complex 4 (OMA97.unit_degree_core 3)
+  obtain ⟨P, hP, hConvex, hNear⟩ := OMA.Erdos97Seed.q68 4 (OMA97.q69 3)
   exact fun h ↦ h P hP hConvex hNear
