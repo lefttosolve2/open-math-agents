@@ -42,22 +42,10 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R4_H1
           (mem_inter.mp (heq.symm ▸ hx)).1
         have hbad := hfree (B : Set ℕ) hsub (last_block_is_progression m)
         norm_num at hbad
-      have hunion : T ∪ U = S := by
-        ext x
-        simp only [T, U, B, mem_union, mem_inter, mem_Icc]
-        constructor
-        · rintro (h | h) <;> exact h.1
-        · intro hx
-          have hb := mem_Icc.mp (hS hx)
-          by_cases hxm : x ≤ m
-          · exact Or.inl ⟨hx, hb.1, hxm⟩
-          · exact Or.inr ⟨hx, by omega, by omega⟩
-      have hdisjoint : Disjoint T U := by
-        refine disjoint_left.mpr ?_
-        intro x hx hy
-        have hx' := (mem_Icc.mp (mem_inter.mp hx).2).2
-        have hy' : m + 1 ≤ x := (mem_Icc.mp (mem_inter.mp hy).2).1
+      have cover : S ⊆ T ∪ U := by
+        intro x hx
+        obtain ⟨lo, hi⟩ := mem_Icc.mp (hS hx)
+        simp only [T, U, B, mem_union, mem_inter, mem_Icc, hx, true_and]
         omega
-      have hsplit : S.card = T.card + U.card := by
-        rw [← hunion, card_union_of_disjoint hdisjoint]
+      have := (card_le_card cover).trans (card_union_le T U)
       omega
