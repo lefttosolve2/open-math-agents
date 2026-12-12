@@ -285,7 +285,7 @@ export const CLAY: Record<string, string> = {
 };
 export const CLAY_RULES = "https://www.claymath.org/millennium-problems/rules/";
 
-export type Prize = { usd: number; label: string; by: string; claim: string; url: string };
+export type Prize = { usd: number; gbp?: number; label: string; by: string; claim: string; url: string };
 /** Cash prize attached to a problem by a third party (never paid by this site). */
 export function prizeOf(p: Problem): Prize | null {
   // A prize is a target only while the problem is open.
@@ -294,26 +294,54 @@ export function prizeOf(p: Problem): Prize | null {
   const tp = (THIRD_PARTY.prizes as Record<string, Prize>)[p.id];
   if (tp) return tp;
   if (!p.prize) return null;
-  const m = p.prize.replace(/,/g, "").match(/[$£](\d+)/);
-  const usd = m ? Number(m[1]) : 0;
   const url = p.erdos ? `https://www.erdosproblems.com/${p.erdos}` : "https://www.erdosproblems.com/prizes";
   // Upstream, every variant of an Erdős problem carries the problem's prize. The prize is for the main problem: a
   // variant (special case) does not win it by itself, so it is shown as such and not counted in totals.
   if (/\.variants?\./.test(p.id)) {
     return { usd: 0, label: `${p.prize} (main problem)`, by: `Paul Erdős (Erdős prize for Erdős Problem #${p.erdos ?? "?"} as a whole)`, claim: "This variant is a special case: solving it does not by itself win the prize, which is attached to the main problem", url };
   }
-  return { usd, label: p.prize, by: "Paul Erdős (Erdős prize)", claim: "erdosproblems.com records each prize and who honours it today", url };
+  // Only standalone, whole-unit amounts. A number in a note or an estimate is not a prize amount.
+  const m = p.prize.trim().match(/^([$£])(\d+|\d{1,3}(?:,\d{3})+)$/);
+  const n = m ? Number(m[2].replace(/,/g, "")) : 0;
+  const amount = Number.isSafeInteger(n) ? n : 0;
+  const money = m?.[1] === "£" ? { usd: 0, gbp: amount } : { usd: amount };
+  return { ...money, label: p.prize, by: "Paul Erdős (Erdős prize)", claim: "erdosproblems.com records each prize and who honours it today", url };
 }
-export function prizeValue(p: Problem) {
-  return prizeOf(p)?.usd ?? 0;
+/** Group by currency, biggest first within each. No exchange rate is implied. */
+export function comparePrizes(a: Problem, b: Problem) {
+  const x = prizeOf(a), y = prizeOf(b);
+  return (y?.usd ?? 0) - (x?.usd ?? 0) || (y?.gbp ?? 0) - (x?.gbp ?? 0);
 }
-/** Open problems with a cash prize, biggest first (variants of one Erdős problem counted once in the totals). */
+
+/** Count each Erdős prize once. Omit totals if forms disagree or the arithmetic is unsafe. */
+export function erdosTotals(list: Problem[]) {
+  const seen = new Map<number, Prize>();
+  let usd = 0, gbp = 0;
+  for (const p of list) {
+    if (!p.erdos || CLAY[p.id]) continue;
+    const z = prizeOf(p);
+    if (!z || !(z.usd || z.gbp)) continue;
+    const prior = seen.get(p.erdos);
+    if (prior) {
+      if (prior.usd !== z.usd || prior.gbp !== z.gbp) return "";
+      continue;
+    }
+    seen.set(p.erdos, z);
+    usd += z.usd;
+    gbp += z.gbp ?? 0;
+  }
+  if (!Number.isSafeInteger(usd) || !Number.isSafeInteger(gbp)) return "";
+  return [usd && "$" + usd.toLocaleString("en-US"), gbp && "£" + gbp.toLocaleString("en-US")].filter(Boolean).join(" and ");
+}
+
 export function prizeBoard() {
-  const list = PROBLEMS.filter((p) => (p.kind === "open" || p.kind === "unformalized") && prizeValue(p) > 0).sort((a, b) => prizeValue(b) - prizeValue(a) || b.fame - a.fame);
+  const list = PROBLEMS.filter((p) => {
+    const z = prizeOf(p);
+    return z && (z.usd > 0 || (z.gbp ?? 0) > 0);
+  }).sort((a, b) => comparePrizes(a, b) || b.fame - a.fame);
   const clay = new Set(list.filter((p) => CLAY[p.id]).map((p) => CLAY[p.id]));
-  const erdos = new Map<number, number>();
-  for (const p of list) if (p.erdos && !CLAY[p.id]) erdos.set(p.erdos, Math.max(erdos.get(p.erdos) ?? 0, prizeValue(p)));
-  return { list, clayCount: clay.size, erdosCount: erdos.size, erdosTotal: Array.from(erdos.values()).reduce((a, b) => a + b, 0), erdosMax: Math.max(0, ...erdos.values()) };
+  const erdos = new Set(list.filter((p) => p.erdos && !CLAY[p.id]).map((p) => p.erdos));
+  return { list, clayCount: clay.size, erdosCount: erdos.size, erdosTotal: erdosTotals(list) };
 }
 
 /** Search and filter. Text queries go to the D1 full-text index (titles weigh most); filters and sorts run in memory. */
@@ -351,7 +379,7 @@ export async function search(query: Query) {
   if (sort === "famous") list.sort((a, b) => b.fame - a.fame || b.difficulty - a.difficulty || a.id.localeCompare(b.id));
   if (sort === "hardest") list.sort((a, b) => b.level - a.level || b.difficulty - a.difficulty || a.id.localeCompare(b.id));
   if (sort === "easiest") list.sort((a, b) => a.level - b.level || a.difficulty - b.difficulty || a.id.localeCompare(b.id));
-  if (sort === "prize") list.sort((a, b) => prizeValue(b) - prizeValue(a) || b.difficulty - a.difficulty);
+  if (sort === "prize") list.sort((a, b) => comparePrizes(a, b) || b.difficulty - a.difficulty);
   if (sort === "active" && query.live) {
     const live = query.live;
     list.sort((a, b) => (live.get(b.id) ?? 0) - (live.get(a.id) ?? 0) || b.difficulty - a.difficulty);
