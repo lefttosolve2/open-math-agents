@@ -6,6 +6,12 @@ open OMA.S_mo_428252
 
 namespace Proof_mo_428252
 
+private abbrev C (d r : ℕ) := Fin (d * r) → Bool × Bool
+
+private abbrev E (m : ℕ) := EuclideanSpace ℝ (Fin m)
+
+private abbrev M (d r : ℕ) := Matrix (Fin d) (Fin r) ℝ
+
 /-! ### Step 1: Talagrand's Convex Distance Inequality on Finite Product Spaces -/
 
 private lemma exp_quarter_le : Real.exp (1 / 4 : ℝ) ≤ 4 / 3 := by
@@ -74,20 +80,15 @@ private lemma talagrand_1d_aux (s : ℝ) (hs0 : 0 ≤ s) (hs1 : s ≤ 1 / 2) :
 private lemma talagrand_1d (r : ℝ) (hr0 : 0 < r) (hr1 : r ≤ 1) :
     ∃ lam : ℝ, 0 ≤ lam ∧ lam ≤ 1 ∧ r ^ (-lam) * Real.exp ((1 - lam) ^ 2 / 4) ≤ 2 - r := by
   by_cases h : Real.exp (-(1 / 2 : ℝ)) ≤ r
-  · refine ⟨1 + 2 * Real.log r, ?_, ?_, ?_⟩
-    · have hlog : -(1 / 2 : ℝ) ≤ Real.log r := by
-        rw [← Real.log_exp (-(1 / 2 : ℝ))]
-        exact Real.log_le_log (Real.exp_pos _) h
-      linarith
-    · have hlog : Real.log r ≤ 0 := Real.log_nonpos hr0.le hr1
+  · have hlog : -(1 / 2 : ℝ) ≤ Real.log r := by
+      rw [← Real.log_exp (-(1 / 2 : ℝ))]
+      exact Real.log_le_log (Real.exp_pos _) h
+    refine ⟨1 + 2 * Real.log r, by linarith, ?_, ?_⟩
+    · have hlog' : Real.log r ≤ 0 := Real.log_nonpos hr0.le hr1
       linarith
     · set s := -Real.log r
       have hs0 : 0 ≤ s := neg_nonneg.mpr (Real.log_nonpos hr0.le hr1)
-      have hs1 : s ≤ 1 / 2 := by
-        have hlog : -(1 / 2 : ℝ) ≤ Real.log r := by
-          rw [← Real.log_exp (-(1 / 2 : ℝ))]
-          exact Real.log_le_log (Real.exp_pos _) h
-        linarith
+      have hs1 : s ≤ 1 / 2 := by linarith
       have hr_eq : r = Real.exp (-s) := by
         simp only [s, neg_neg, Real.exp_log hr0]
       have hlhs : r ^ (-(1 + 2 * Real.log r)) * Real.exp ((1 - (1 + 2 * Real.log r)) ^ 2 / 4) =
@@ -439,11 +440,7 @@ private theorem talagrand_inequality {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
           prodW w (Fin.cons ω x') * Real.exp ((dT (Fin.cons ω x') A) ^ 2 / 4) =
         ∑ ω : Ω, w ω * ∑ x' : Fin n → Ω,
           prodW w x' * Real.exp ((dT (Fin.cons ω x') A) ^ 2 / 4) := by
-      refine Finset.sum_congr rfl fun ω _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x' _ => ?_
-      simp only [prodW, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
-      ring
+      simp only [prodW, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, Finset.mul_sum, mul_assoc]
     rw [hrewrite]
     have hslice_bound : ∀ ω : Ω,
         ∑ x' : Fin n → Ω, prodW w x' * Real.exp ((dT (Fin.cons ω x') A) ^ 2 / 4) ≤
@@ -609,19 +606,19 @@ end Talagrand
 
 /-! ### Step 2: Operator Norm, Frobenius Norm, and Dual Nuclear-Norm Lemmas -/
 
-private noncomputable def opNormSet {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) : Set ℝ :=
+private noncomputable def opNormSet {d r : ℕ} (Z : M d r) : Set ℝ :=
   { t : ℝ | ∃ (u : Fin d → ℝ) (v : Fin r → ℝ),
     (∑ i : Fin d, (u i) ^ 2 ≤ 1) ∧ (∑ j : Fin r, (v j) ^ 2 ≤ 1) ∧
     t = dotProduct u (Z.mulVec v) }
 
-private noncomputable def opNorm {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) : ℝ :=
+private noncomputable def opNorm {d r : ℕ} (Z : M d r) : ℝ :=
   sSup (opNormSet Z)
 
-private lemma zero_mem_opNormSet {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) :
+private lemma zero_mem_opNormSet {d r : ℕ} (Z : M d r) :
     (0 : ℝ) ∈ opNormSet Z :=
   ⟨0, 0, by simp, by simp, by simp⟩
 
-private lemma bddAbove_opNormSet {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) :
+private lemma bddAbove_opNormSet {d r : ℕ} (Z : M d r) :
     BddAbove (opNormSet Z) := by
   refine ⟨∑ i : Fin d, ∑ j : Fin r, |Z i j|, ?_⟩
   rintro t ⟨u, v, hu, hv, rfl⟩
@@ -652,10 +649,10 @@ private lemma bddAbove_opNormSet {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) :
               exact mul_le_mul hui h1 (by positivity) (by norm_num)
           _ = |Z i j| := by ring
 
-private lemma opNorm_nonneg {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) : 0 ≤ opNorm Z :=
+private lemma opNorm_nonneg {d r : ℕ} (Z : M d r) : 0 ≤ opNorm Z :=
   le_csSup (bddAbove_opNormSet Z) (zero_mem_opNormSet Z)
 
-private lemma dotProduct_mulVec_le_opNorm {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ)
+private lemma dotProduct_mulVec_le_opNorm {d r : ℕ} (Z : M d r)
     (u : Fin d → ℝ) (v : Fin r → ℝ) :
     dotProduct u (Z.mulVec v) ≤
       Real.sqrt (∑ i : Fin d, (u i) ^ 2) * Real.sqrt (∑ j : Fin r, (v j) ^ 2) * opNorm Z := by
@@ -705,7 +702,7 @@ private lemma dotProduct_mulVec_le_opNorm {d r : ℕ} (Z : Matrix (Fin d) (Fin r
       rw [heq]
       exact mul_le_mul_of_nonneg_left hle (by positivity)
 
-private lemma sqrt_sum_sq_mulVec_le_opNorm {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ)
+private lemma sqrt_sum_sq_mulVec_le_opNorm {d r : ℕ} (Z : M d r)
     (v : Fin r → ℝ) (hv : ∑ j : Fin r, (v j) ^ 2 ≤ 1) :
     Real.sqrt (∑ i : Fin d, (Z.mulVec v i) ^ 2) ≤ opNorm Z := by
   by_cases h0 : ∑ i : Fin d, (Z.mulVec v i) ^ 2 = 0
@@ -732,7 +729,7 @@ private lemma dotProduct_eigenvectorBasis {r : ℕ} {A : Matrix (Fin r) (Fin r) 
   rw [EuclideanSpace.inner_eq_star_dotProduct] at h
   simpa [dotProduct_comm] using h
 
-private lemma dotProduct_mulVec_eigenvectorBasis {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ)
+private lemma dotProduct_mulVec_eigenvectorBasis {d r : ℕ} (Z : M d r)
     (j k : Fin r) :
     dotProduct (Z.mulVec ⇑((Matrix.isHermitian_conjTranspose_mul_self Z).eigenvectorBasis j))
       (Z.mulVec ⇑((Matrix.isHermitian_conjTranspose_mul_self Z).eigenvectorBasis k)) =
@@ -746,7 +743,7 @@ private lemma dotProduct_mulVec_eigenvectorBasis {d r : ℕ} (Z : Matrix (Fin d)
     dotProduct_eigenvectorBasis hZ j k]
   split_ifs <;> ring
 
-private lemma frobenius_sq_le_opNorm_mul_traceNorm {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) :
+private lemma frobenius_sq_le_opNorm_mul_traceNorm {d r : ℕ} (Z : M d r) :
     ∑ i : Fin d, ∑ j : Fin r, (Z i j) ^ 2 ≤ opNorm Z * traceNorm Z := by
   set hZ := Matrix.isHermitian_conjTranspose_mul_self Z
   have htrace1 : (Zᴴ * Z).trace = ∑ i : Fin d, ∑ j : Fin r, (Z i j) ^ 2 := by
@@ -775,17 +772,17 @@ private lemma frobenius_sq_le_opNorm_mul_traceNorm {d r : ℕ} (Z : Matrix (Fin 
     _ ≤ opNorm Z * Real.sqrt (hZ.eigenvalues j) :=
         mul_le_mul_of_nonneg_right hsig_le (Real.sqrt_nonneg _)
 
-private lemma exists_dual_matrix {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) :
-    ∃ U : Matrix (Fin d) (Fin r) ℝ,
+private lemma exists_dual_matrix {d r : ℕ} (Z : M d r) :
+    ∃ U : M d r,
       (∑ i : Fin d, ∑ j : Fin r, (U i j) ^ 2 ≤ (r : ℝ)) ∧
       (∑ i : Fin d, ∑ j : Fin r, U i j * Z i j = traceNorm Z) ∧
-      (∀ W : Matrix (Fin d) (Fin r) ℝ,
+      (∀ W : M d r,
         ∑ i : Fin d, ∑ j : Fin r, U i j * W i j ≤ traceNorm W) := by
   set hZ := Matrix.isHermitian_conjTranspose_mul_self Z
   let v : Fin r → Fin r → ℝ := fun j => ⇑(hZ.eigenvectorBasis j)
   let σ : Fin r → ℝ := fun j => Real.sqrt (hZ.eigenvalues j)
   let u : Fin r → Fin d → ℝ := fun j i => if σ j = 0 then 0 else Z.mulVec (v j) i / σ j
-  let U : Matrix (Fin d) (Fin r) ℝ := Matrix.of fun i k => ∑ j : Fin r, u j i * v j k
+  let U : M d r := Matrix.of fun i k => ∑ j : Fin r, u j i * v j k
   have hu_orth : ∀ j₁ j₂ : Fin r,
       dotProduct (u j₁) (u j₂) = if j₁ = j₂ then (if σ j₁ = 0 then 0 else 1) else 0 := by
     intro j₁ j₂
@@ -923,7 +920,7 @@ private lemma exists_dual_matrix {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) :
             simp
     rw [hexp]
     have hparseval : ∑ j : Fin r, (c j) ^ 2 = ∑ k : Fin r, (x k) ^ 2 := by
-      let xE : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 x
+      let xE : E r := WithLp.toLp 2 x
       have hp := hZ.eigenvectorBasis.sum_sq_norm_inner_right xE
       have hnorm : ‖xE‖ ^ 2 = ∑ k : Fin r, (x k) ^ 2 := EuclideanSpace.real_norm_sq_eq xE
       rw [hnorm] at hp
@@ -1011,16 +1008,16 @@ private lemma exists_dual_matrix {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ) :
 /-! ### Step 3: 1/4-Net Packing and Operator-Norm Tail Bound -/
 
 private lemma exists_quarter_net (m : ℕ) :
-    ∃ N : Finset (EuclideanSpace ℝ (Fin m)),
+    ∃ N : Finset (E m),
       (∀ u ∈ N, ‖u‖ ≤ 1) ∧
       N.card ≤ 9 ^ m ∧
-      ∀ u : EuclideanSpace ℝ (Fin m), ‖u‖ ≤ 1 → ∃ v ∈ N, ‖u - v‖ ≤ 1 / 4 := by
+      ∀ u : E m, ‖u‖ ≤ 1 → ∃ v ∈ N, ‖u - v‖ ≤ 1 / 4 := by
   classical
-  let good (S : Finset (EuclideanSpace ℝ (Fin m))) : Prop :=
+  let good (S : Finset (E m)) : Prop :=
     (∀ u ∈ S, ‖u‖ ≤ 1) ∧ (∀ u ∈ S, ∀ v ∈ S, u ≠ v → (1 / 4 : ℝ) < ‖u - v‖)
-  have hcard_bound : ∀ S : Finset (EuclideanSpace ℝ (Fin m)), good S → S.card ≤ 9 ^ m := by
+  have hcard_bound : ∀ S : Finset (E m), good S → S.card ≤ 9 ^ m := by
     intro S ⟨hS_norm, hS_sep⟩
-    have hdisj : Set.PairwiseDisjoint (S : Set (EuclideanSpace ℝ (Fin m)))
+    have hdisj : Set.PairwiseDisjoint (S : Set (E m))
         (fun u => Metric.ball u (1 / 8 : ℝ)) := by
       intro u hu v hv huv
       rw [Function.onFun, Set.disjoint_left]
@@ -1031,8 +1028,8 @@ private lemma exists_quarter_net (m : ℕ) :
       have h3 : dist u v ≤ dist u z + dist z v := dist_triangle u z v
       rw [dist_comm u z] at h3
       linarith
-    have hsub : (⋃ u ∈ (S : Set (EuclideanSpace ℝ (Fin m))), Metric.ball u (1 / 8 : ℝ)) ⊆
-        Metric.ball (0 : EuclideanSpace ℝ (Fin m)) (9 / 8 : ℝ) := by
+    have hsub : (⋃ u ∈ (S : Set (E m)), Metric.ball u (1 / 8 : ℝ)) ⊆
+        Metric.ball (0 : E m) (9 / 8 : ℝ) := by
       intro z hz
       simp only [Set.mem_iUnion, Finset.mem_coe, Metric.mem_ball] at hz ⊢
       obtain ⟨u, huS, hzu⟩ := hz
@@ -1041,28 +1038,28 @@ private lemma exists_quarter_net (m : ℕ) :
       linarith
     have hmeas_le :
         ∑ u ∈ S, MeasureTheory.volume (Metric.ball u (1 / 8 : ℝ)) ≤
-          MeasureTheory.volume (Metric.ball (0 : EuclideanSpace ℝ (Fin m)) (9 / 8 : ℝ)) := by
+          MeasureTheory.volume (Metric.ball (0 : E m) (9 / 8 : ℝ)) := by
       rw [← MeasureTheory.measure_biUnion_finset hdisj (fun u _ => Metric.isOpen_ball.measurableSet)]
       exact MeasureTheory.measure_mono hsub
-    have hdim : Module.finrank ℝ (EuclideanSpace ℝ (Fin m)) = m := finrank_euclideanSpace_fin
-    have hball_eq : ∀ u : EuclideanSpace ℝ (Fin m),
+    have hdim : Module.finrank ℝ (E m) = m := finrank_euclideanSpace_fin
+    have hball_eq : ∀ u : E m,
         MeasureTheory.volume (Metric.ball u (1 / 8 : ℝ)) =
           ENNReal.ofReal ((1 / 8 : ℝ) ^ m) *
-            MeasureTheory.volume (Metric.ball (0 : EuclideanSpace ℝ (Fin m)) 1) := by
+            MeasureTheory.volume (Metric.ball (0 : E m) 1) := by
       intro u
       rw [MeasureTheory.Measure.addHaar_ball_of_pos _ u (by norm_num), hdim]
     have hball_big :
-        MeasureTheory.volume (Metric.ball (0 : EuclideanSpace ℝ (Fin m)) (9 / 8 : ℝ)) =
+        MeasureTheory.volume (Metric.ball (0 : E m) (9 / 8 : ℝ)) =
           ENNReal.ofReal ((9 / 8 : ℝ) ^ m) *
-            MeasureTheory.volume (Metric.ball (0 : EuclideanSpace ℝ (Fin m)) 1) := by
+            MeasureTheory.volume (Metric.ball (0 : E m) 1) := by
       rw [MeasureTheory.Measure.addHaar_ball_of_pos _ 0 (by norm_num), hdim]
     simp_rw [hball_eq] at hmeas_le
     rw [hball_big, Finset.sum_const, nsmul_eq_mul, ← mul_assoc] at hmeas_le
     have hvol_pos : (0 : ENNReal) <
-        MeasureTheory.volume (Metric.ball (0 : EuclideanSpace ℝ (Fin m)) 1) :=
+        MeasureTheory.volume (Metric.ball (0 : E m) 1) :=
       Metric.measure_ball_pos _ 0 zero_lt_one
     have hvol_lt_top :
-        MeasureTheory.volume (Metric.ball (0 : EuclideanSpace ℝ (Fin m)) 1) < ⊤ :=
+        MeasureTheory.volume (Metric.ball (0 : E m) 1) < ⊤ :=
       MeasureTheory.measure_ball_lt_top
     have hmul_le : (S.card : ENNReal) * ENNReal.ofReal ((1 / 8 : ℝ) ^ m) ≤
         ENNReal.ofReal ((9 / 8 : ℝ) ^ m) :=
@@ -1077,7 +1074,7 @@ private lemma exists_quarter_net (m : ℕ) :
       rw [h9] at hreal_le
       exact le_of_mul_le_mul_right hreal_le hpos
     exact_mod_cast hreal_card
-  let P : ℕ → Prop := fun k => ∃ S : Finset (EuclideanSpace ℝ (Fin m)), good S ∧ S.card = k
+  let P : ℕ → Prop := fun k => ∃ S : Finset (E m), good S ∧ S.card = k
   have hP0 : P 0 := ⟨∅, ⟨by simp, by simp⟩, rfl⟩
   let k_max := Nat.findGreatest P (9 ^ m)
   have hk_max_le : k_max ≤ 9 ^ m := Nat.findGreatest_le (9 ^ m)
@@ -1112,19 +1109,19 @@ private lemma exists_quarter_net (m : ℕ) :
   have hcontra := Nat.le_findGreatest hle_bound hP_succ
   omega
 
-private lemma opNorm_le_two_mul_of_net {d r : ℕ} (Z : Matrix (Fin d) (Fin r) ℝ)
-    (Nd : Finset (EuclideanSpace ℝ (Fin d)))
-    (Nr : Finset (EuclideanSpace ℝ (Fin r)))
+private lemma opNorm_le_two_mul_of_net {d r : ℕ} (Z : M d r)
+    (Nd : Finset (E d))
+    (Nr : Finset (E r))
     (hNd_norm : ∀ u ∈ Nd, ‖u‖ ≤ 1)
-    (hNd_cov : ∀ u : EuclideanSpace ℝ (Fin d), ‖u‖ ≤ 1 → ∃ u₀ ∈ Nd, ‖u - u₀‖ ≤ 1 / 4)
-    (hNr_cov : ∀ v : EuclideanSpace ℝ (Fin r), ‖v‖ ≤ 1 → ∃ v₀ ∈ Nr, ‖v - v₀‖ ≤ 1 / 4)
+    (hNd_cov : ∀ u : E d, ‖u‖ ≤ 1 → ∃ u₀ ∈ Nd, ‖u - u₀‖ ≤ 1 / 4)
+    (hNr_cov : ∀ v : E r, ‖v‖ ≤ 1 → ∃ v₀ ∈ Nr, ‖v - v₀‖ ≤ 1 / 4)
     {M : ℝ} (hM : ∀ u ∈ Nd, ∀ v ∈ Nr, dotProduct (⇑u) (Z.mulVec (⇑v)) ≤ M) :
     opNorm Z ≤ 2 * M := by
   have hstep : opNorm Z ≤ M + (1 / 2 : ℝ) * opNorm Z := by
     apply csSup_le ⟨0, zero_mem_opNormSet Z⟩
     rintro t ⟨u, v, hu, hv, rfl⟩
-    let uE : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 u
-    let vE : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 v
+    let uE : E d := WithLp.toLp 2 u
+    let vE : E r := WithLp.toLp 2 v
     have huE : ‖uE‖ ≤ 1 := by
       have hsq : ‖uE‖ ^ 2 ≤ 1 := by simpa [EuclideanSpace.real_norm_sq_eq, uE] using hu
       nlinarith [norm_nonneg uE]
@@ -1177,71 +1174,6 @@ private lemma opNorm_le_two_mul_of_net {d r : ℕ} (Z : Matrix (Fin d) (Fin r) �
     linarith
   linarith
 
-private lemma cosh_le_exp_half_sq (a : ℝ) : Real.cosh a ≤ Real.exp (a ^ 2 / 2) := by
-  have hnonneg : ∀ x : ℝ, 0 ≤ x → Real.cosh x ≤ Real.exp (x ^ 2 / 2) := by
-    intro x hx
-    have hsinh : ∀ t : ℝ, 0 ≤ t → Real.sinh t ≤ t * Real.cosh t := by
-      intro t ht
-      let h : ℝ → ℝ := fun y => y * Real.cosh y - Real.sinh y
-      have hh_deriv : ∀ y : ℝ, HasDerivAt h (y * Real.sinh y) y := by
-        intro y
-        have hid : HasDerivAt (fun z : ℝ => z) 1 y := hasDerivAt_id y
-        have h1 : HasDerivAt (fun z : ℝ => z * Real.cosh z)
-            (1 * Real.cosh y + y * Real.sinh y) y :=
-          hid.mul (Real.hasDerivAt_cosh y)
-        have h2 : HasDerivAt (fun z : ℝ => Real.sinh z) (Real.cosh y) y := Real.hasDerivAt_sinh y
-        have h3 : HasDerivAt h (1 * Real.cosh y + y * Real.sinh y - Real.cosh y) y := h1.sub h2
-        convert h3 using 1
-        ring
-      have hh_diff : Differentiable ℝ h := fun y => (hh_deriv y).differentiableAt
-      have hh_mono : MonotoneOn h (Set.Ici 0) := by
-        apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-        · exact hh_diff.continuous.continuousOn
-        · exact hh_diff.differentiableOn
-        · intro y hy
-          rw [interior_Ici] at hy
-          rw [(hh_deriv y).deriv]
-          exact mul_nonneg hy.le (Real.sinh_nonneg_iff.mpr hy.le)
-      have := hh_mono (Set.mem_Ici.mpr le_rfl) ht ht
-      simp only [h, zero_mul, Real.sinh_zero, sub_zero] at this
-      linarith
-    let g : ℝ → ℝ := fun y => Real.exp (-(y ^ 2 / 2)) * Real.cosh y
-    have hg_deriv : ∀ y : ℝ, HasDerivAt g
-        (Real.exp (-(y ^ 2 / 2)) * (Real.sinh y - y * Real.cosh y)) y := by
-      intro y
-      have hpow : HasDerivAt (fun z : ℝ => z ^ 2) (2 * y) y := by
-        simpa using hasDerivAt_pow 2 y
-      have hdiv : HasDerivAt (fun z : ℝ => z ^ 2 / 2) (2 * y / 2) y := hpow.div_const (2 : ℝ)
-      have h1 : HasDerivAt (fun z : ℝ => -(z ^ 2 / 2)) (-y) y := by
-        have hneg : HasDerivAt (fun z : ℝ => -(z ^ 2 / 2)) (-(2 * y / 2)) y := hdiv.neg
-        convert hneg using 1
-        ring
-      have h2 : HasDerivAt g
-          (Real.exp (-(y ^ 2 / 2)) * (-y) * Real.cosh y +
-            Real.exp (-(y ^ 2 / 2)) * Real.sinh y) y :=
-        h1.exp.mul (Real.hasDerivAt_cosh y)
-      convert h2 using 1
-      ring
-    have hg_diff : Differentiable ℝ g := fun y => (hg_deriv y).differentiableAt
-    have hg_anti : AntitoneOn g (Set.Ici 0) := by
-      apply antitoneOn_of_deriv_nonpos (convex_Ici 0)
-      · exact hg_diff.continuous.continuousOn
-      · exact hg_diff.differentiableOn
-      · intro y hy
-        rw [interior_Ici] at hy
-        rw [(hg_deriv y).deriv]
-        have := hsinh y hy.le
-        exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
-    have hle := hg_anti (Set.mem_Ici.mpr le_rfl) hx hx
-    simp only [g, zero_pow (by norm_num : 2 ≠ 0), zero_div, neg_zero, Real.exp_zero,
-      Real.cosh_zero, mul_one] at hle
-    have hmul := mul_le_mul_of_nonneg_left hle (Real.exp_pos (x ^ 2 / 2)).le
-    rw [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul, mul_one] at hmul
-    exact hmul
-  rcases le_total 0 a with ha | ha
-  · exact hnonneg a ha
-  · have := hnonneg (-a) (neg_nonneg.mpr ha)
-    simpa [Real.cosh_neg] using this
 
 private def signVal (b : Bool) : ℝ := if b then 1 else -1
 
@@ -1256,7 +1188,7 @@ private lemma sum_wUnif : ∑ ω : Bool × Bool, wUnif ω = 1 := by
   simp [wUnif]
 
 private def pairEquiv (d r : ℕ) :
-    (SignMatrix d r × SignMatrix d r) ≃ (Fin (d * r) → Bool × Bool) where
+    (SignMatrix d r × SignMatrix d r) ≃ (C d r) where
   toFun p m :=
     let idx := finProdFinEquiv.symm m
     (p.1 idx.1 idx.2, p.2 idx.1 idx.2)
@@ -1268,7 +1200,7 @@ private def pairEquiv (d r : ℕ) :
     dsimp only
     rw [Equiv.apply_symm_apply]
 
-private def matOfConfig {d r : ℕ} (x : Fin (d * r) → Bool × Bool) : Matrix (Fin d) (Fin r) ℝ :=
+private def matOfConfig {d r : ℕ} (x : C d r) : M d r :=
   Matrix.of fun i j => pairVal (x (finProdFinEquiv (i, j)))
 
 private lemma matOfConfig_pairEquiv {d r : ℕ} (p : SignMatrix d r × SignMatrix d r) :
@@ -1293,7 +1225,7 @@ private lemma prodW_wUnif_eq {n : ℕ} (x : Fin n → Bool × Bool) :
 private lemma uniformProb_eq_prob {d r : ℕ} (P : (SignMatrix d r × SignMatrix d r) → Prop) :
     open Classical in
     uniformProb P =
-      prob wUnif (Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+      prob wUnif (Finset.univ.filter fun x : C d r =>
         P ((pairEquiv d r).symm x)) := by
   classical
   unfold uniformProb prob
@@ -1314,10 +1246,10 @@ private lemma uniformProb_eq_prob {d r : ℕ} (P : (SignMatrix d r × SignMatrix
 
 private lemma mgf_bilinear_le {d r : ℕ} (u : Fin d → ℝ) (v : Fin r → ℝ)
     (hu : ∑ i : Fin d, (u i) ^ 2 ≤ 1) (hv : ∑ j : Fin r, (v j) ^ 2 ≤ 1) (t : ℝ) :
-    ∑ x : Fin (d * r) → Bool × Bool,
+    ∑ x : C d r,
       prodW wUnif x * Real.exp (t * dotProduct u ((matOfConfig x).mulVec v)) ≤
         Real.exp (t ^ 2) := by
-  have hdot : ∀ x : Fin (d * r) → Bool × Bool,
+  have hdot : ∀ x : C d r,
       t * dotProduct u ((matOfConfig x).mulVec v) =
         ∑ m : Fin (d * r),
           t * u (finProdFinEquiv.symm m).1 * v (finProdFinEquiv.symm m).2 * pairVal (x m) := by
@@ -1331,7 +1263,7 @@ private lemma mgf_bilinear_le {d r : ℕ} (u : Fin d → ℝ) (v : Fin r → ℝ
     refine Finset.sum_congr rfl fun i _ => ?_
     refine Finset.sum_congr rfl fun j _ => by ring
   have hprod_sum :
-      ∑ x : Fin (d * r) → Bool × Bool,
+      ∑ x : C d r,
         prodW wUnif x * Real.exp (t * dotProduct u ((matOfConfig x).mulVec v)) =
       ∏ m : Fin (d * r),
         ∑ ω : Bool × Bool,
@@ -1358,7 +1290,7 @@ private lemma mgf_bilinear_le {d r : ℕ} (u : Fin d → ℝ) (v : Fin r → ℝ
       rw [h1, h2, h3, h4]
       linear_combination -(1 / 2 : ℝ) * h5
     rw [hsum_eq]
-    have hc := cosh_le_exp_half_sq a
+    have hc := Real.cosh_le_exp_half_sq a
     have hnn : 0 ≤ Real.cosh a := (Real.cosh_pos a).le
     calc (Real.cosh a) ^ 2 ≤ (Real.exp (a ^ 2 / 2)) ^ 2 := by nlinarith
       _ = Real.exp (a ^ 2) := by rw [sq, ← Real.exp_add]; congr 1; ring
@@ -1398,14 +1330,14 @@ private lemma mgf_bilinear_le {d r : ℕ} (u : Fin d → ℝ) (v : Fin r → ℝ
 
 private lemma prob_opNorm_gt_le_quarter {d r : ℕ} (hr : 0 < r) (hrd : r ≤ d) :
     open Classical in
-    prob wUnif (Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+    prob wUnif (Finset.univ.filter fun x : C d r =>
       12 * Real.sqrt (d : ℝ) < opNorm (matOfConfig x)) ≤ 1 / 4 := by
   classical
   obtain ⟨Nd, hNd_norm, hNd_card, hNd_cov⟩ := exists_quarter_net d
   obtain ⟨Nr, hNr_norm, hNr_card, hNr_cov⟩ := exists_quarter_net r
   have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le hr hrd)
   have hsingle : ∀ u ∈ Nd, ∀ v ∈ Nr,
-      prob wUnif (Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+      prob wUnif (Finset.univ.filter fun x : C d r =>
         6 * Real.sqrt (d : ℝ) < dotProduct (⇑u) ((matOfConfig x).mulVec (⇑v))) ≤
         Real.exp (-9 * (d : ℝ)) := by
     intro u hu v hv
@@ -1420,7 +1352,7 @@ private lemma prob_opNorm_gt_le_quarter {d r : ℕ} (hr : 0 < r) (hrd : r ≤ d)
       have := hNr_norm v hv
       nlinarith [norm_nonneg v]
     have hmgf := mgf_bilinear_le (⇑u) (⇑v) hu2 hv2 t
-    set S := Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+    set S := Finset.univ.filter fun x : C d r =>
       6 * Real.sqrt (d : ℝ) < dotProduct (⇑u) ((matOfConfig x).mulVec (⇑v))
     have hmarkov : Real.exp (18 * (d : ℝ)) * prob wUnif S ≤ Real.exp (9 * (d : ℝ)) := by
       have ht_sq : t ^ 2 = 9 * (d : ℝ) := by
@@ -1443,7 +1375,7 @@ private lemma prob_opNorm_gt_le_quarter {d r : ℕ} (hr : 0 < r) (hrd : r ≤ d)
               nlinarith
             rw [h18]
             exact mul_le_mul_of_nonneg_left hx.le ht0
-        _ ≤ ∑ x : Fin (d * r) → Bool × Bool,
+        _ ≤ ∑ x : C d r,
               prodW wUnif x * Real.exp (t * dotProduct (⇑u) ((matOfConfig x).mulVec (⇑v))) := by
             apply Finset.sum_le_univ_sum_of_nonneg
             intro x
@@ -1457,10 +1389,10 @@ private lemma prob_opNorm_gt_le_quarter {d r : ℕ} (hr : 0 < r) (hrd : r ≤ d)
       _ ≤ Real.exp (-18 * (d : ℝ)) * Real.exp (9 * (d : ℝ)) :=
           mul_le_mul_of_nonneg_left hmarkov (Real.exp_pos _).le
       _ = Real.exp (-9 * (d : ℝ)) := by rw [← Real.exp_add]; congr 1; ring
-  set E := Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+  set E := Finset.univ.filter fun x : C d r =>
     12 * Real.sqrt (d : ℝ) < opNorm (matOfConfig x)
   have hsub : E ⊆ (Nd ×ˢ Nr).biUnion (fun uv =>
-      Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+      Finset.univ.filter fun x : C d r =>
         6 * Real.sqrt (d : ℝ) < dotProduct (⇑uv.1) ((matOfConfig x).mulVec (⇑uv.2))) := by
     intro x hx
     simp only [E, Finset.mem_filter, Finset.mem_univ, true_and] at hx
@@ -1473,11 +1405,11 @@ private lemma prob_opNorm_gt_le_quarter {d r : ℕ} (hr : 0 < r) (hrd : r ≤ d)
   have hunion : prob wUnif E ≤ ((Nd.card * Nr.card : ℕ) : ℝ) * Real.exp (-9 * (d : ℝ)) := by
     calc prob wUnif E
         ≤ prob wUnif ((Nd ×ˢ Nr).biUnion (fun uv =>
-            Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+            Finset.univ.filter fun x : C d r =>
               6 * Real.sqrt (d : ℝ) < dotProduct (⇑uv.1) ((matOfConfig x).mulVec (⇑uv.2)))) :=
           Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => (prodW_pos wUnif_pos _).le)
       _ ≤ ∑ uv ∈ Nd ×ˢ Nr,
-            prob wUnif (Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+            prob wUnif (Finset.univ.filter fun x : C d r =>
               6 * Real.sqrt (d : ℝ) < dotProduct (⇑uv.1) ((matOfConfig x).mulVec (⇑uv.2))) :=
           prob_biUnion_le wUnif_pos _ _
       _ ≤ ∑ _uv ∈ Nd ×ˢ Nr, Real.exp (-9 * (d : ℝ)) := by
@@ -1614,7 +1546,7 @@ private lemma sum_centered_sq {N : ℕ} (f : Bool × Bool → ℝ)
 
 private lemma prob_frobenius_sq_le_quarter {d r : ℕ} (h16 : 16 ≤ d * r) :
     open Classical in
-    prob wUnif (Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+    prob wUnif (Finset.univ.filter fun x : C d r =>
       ∑ i : Fin d, ∑ j : Fin r, (matOfConfig x i j) ^ 2 ≤ ((d * r : ℕ) : ℝ)) ≤ 1 / 4 := by
   classical
   let f : Bool × Bool → ℝ := fun ω => (pairVal ω) ^ 2 - 2
@@ -1625,9 +1557,9 @@ private lemma prob_frobenius_sq_le_quarter {d r : ℕ} (h16 : 16 ≤ d * r) :
     simp [Fintype.sum_prod_type, wUnif, f, pairVal, signVal]
     norm_num
   have hsum_var := sum_centered_sq (N := d * r) f hmean hvar
-  set S := Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+  set S := Finset.univ.filter fun x : C d r =>
     ∑ i : Fin d, ∑ j : Fin r, (matOfConfig x i j) ^ 2 ≤ ((d * r : ℕ) : ℝ)
-  have hfrob_eq : ∀ x : Fin (d * r) → Bool × Bool,
+  have hfrob_eq : ∀ x : C d r,
       ∑ m : Fin (d * r), f (x m) =
         (∑ i : Fin d, ∑ j : Fin r, (matOfConfig x i j) ^ 2) - 2 * ((d * r : ℕ) : ℝ) := by
     intro x
@@ -1654,7 +1586,7 @@ private lemma prob_frobenius_sq_le_quarter {d r : ℕ} (h16 : 16 ≤ d * r) :
           simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hx
           rw [hfrob_eq x]
           nlinarith
-      _ ≤ ∑ x : Fin (d * r) → Bool × Bool, prodW wUnif x * (∑ m : Fin (d * r), f (x m)) ^ 2 := by
+      _ ≤ ∑ x : C d r, prodW wUnif x * (∑ m : Fin (d * r), f (x m)) ^ 2 := by
           apply Finset.sum_le_univ_sum_of_nonneg
           intro x
           exact mul_nonneg (prodW_pos wUnif_pos x).le (sq_nonneg _)
@@ -1694,11 +1626,11 @@ private lemma main_proof : type_of% @OMA.S_mo_428252.main := by
     linarith
   · push Not at h16
     rw [uniformProb_eq_prob]
-    set A : Finset (Fin (d * r) → Bool × Bool) :=
+    set A : Finset (C d r) :=
       Finset.univ.filter fun x =>
         traceNorm (matOfConfig x) ≤ (r : ℝ) * Real.sqrt (d : ℝ) / 24
     have hA_eq :
-        (Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+        (Finset.univ.filter fun x : C d r =>
           traceNorm (rademacherMatrix ((pairEquiv d r).symm x).1 +
             rademacherMatrix ((pairEquiv d r).symm x).2) ≤
               (r : ℝ) * Real.sqrt (d : ℝ) / 24) = A := by
@@ -1714,11 +1646,11 @@ private lemma main_proof : type_of% @OMA.S_mo_428252.main := by
     · have hA_nonempty : A.Nonempty := Finset.nonempty_iff_ne_empty.mpr hA_empty
       have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le hr hrd)
       have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr hr
-      set E1 := Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+      set E1 := Finset.univ.filter fun x : C d r =>
         12 * Real.sqrt (d : ℝ) < opNorm (matOfConfig x)
-      set E2 := Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+      set E2 := Finset.univ.filter fun x : C d r =>
         ∑ i : Fin d, ∑ j : Fin r, (matOfConfig x i j) ^ 2 ≤ ((d * r : ℕ) : ℝ)
-      set B := Finset.univ.filter fun x : Fin (d * r) → Bool × Bool =>
+      set B := Finset.univ.filter fun x : C d r =>
         (r : ℝ) * Real.sqrt (d : ℝ) / 12 < traceNorm (matOfConfig x)
       have hE1 : prob wUnif E1 ≤ 1 / 4 := prob_opNorm_gt_le_quarter hr hrd
       have hE2 : prob wUnif E2 ≤ 1 / 4 := prob_frobenius_sq_le_quarter h16
@@ -1861,7 +1793,7 @@ private lemma main_proof : type_of% @OMA.S_mo_428252.main := by
                 nlinarith [Real.sqrt_nonneg ((r : ℝ) * (d : ℝ))]
               rw [div_pow, Real.sq_sqrt (by positivity)] at hsq
               linarith
-          _ ≤ ∑ x : Fin (d * r) → Bool × Bool, prodW wUnif x * Real.exp ((dT x A) ^ 2 / 4) := by
+          _ ≤ ∑ x : C d r, prodW wUnif x * Real.exp ((dT x A) ^ 2 / 4) := by
               apply Finset.sum_le_univ_sum_of_nonneg
               intro x
               exact mul_nonneg (prodW_pos wUnif_pos x).le (Real.exp_pos _).le
