@@ -1,33 +1,33 @@
 import OMAStatements.S_oeis_a375853
-import Mathlib
+open Finset
 
 namespace OMA.S_oeis_a375853
 
-def EE (m : ℕ) : ℕ := ∑ k ∈ Finset.range (m + 1), m.choose (2 * k)
-def OO (m : ℕ) : ℕ := ∑ k ∈ Finset.range (m + 1), m.choose (2 * k + 1)
+def EE (m : ℕ) : ℕ := ∑ k ∈ range (m + 1), m.choose (2 * k)
+def OO (m : ℕ) : ℕ := ∑ k ∈ range (m + 1), m.choose (2 * k + 1)
 
 lemma EE_succ (m : ℕ) : EE (m + 1) = EE m + OO m := by
   unfold EE OO
-  rw [Finset.sum_range_succ', Finset.sum_range_succ' (fun k => m.choose (2 * k))]
-  have h1 : ∑ k ∈ Finset.range (m + 1), (m + 1).choose (2 * (k + 1))
-      = ∑ k ∈ Finset.range (m + 1), (m.choose (2 * k + 1) + m.choose (2 * k + 2)) := by
-    apply Finset.sum_congr rfl
+  rw [sum_range_succ', sum_range_succ' (fun k => m.choose (2 * k))]
+  have h1 : ∑ k ∈ range (m + 1), (m + 1).choose (2 * (k + 1))
+      = ∑ k ∈ range (m + 1), (m.choose (2 * k + 1) + m.choose (2 * k + 2)) := by
+    apply sum_congr rfl
     intro k _
     rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring, Nat.choose_succ_succ]
-  rw [h1, Finset.sum_add_distrib, Finset.sum_range_succ (fun k => m.choose (2 * k + 2))]
+  rw [h1, sum_add_distrib, sum_range_succ (fun k => m.choose (2 * k + 2))]
   have : m.choose (2 * m + 2) = 0 := Nat.choose_eq_zero_of_lt (by omega)
   simp [this]
   ring
 
 lemma OO_succ (m : ℕ) : OO (m + 1) = EE m + OO m := by
   unfold EE OO
-  rw [Finset.sum_range_succ]
-  have h1 : ∑ k ∈ Finset.range (m + 1), (m + 1).choose (2 * k + 1)
-      = ∑ k ∈ Finset.range (m + 1), (m.choose (2 * k) + m.choose (2 * k + 1)) := by
-    apply Finset.sum_congr rfl
+  rw [sum_range_succ]
+  have h1 : ∑ k ∈ range (m + 1), (m + 1).choose (2 * k + 1)
+      = ∑ k ∈ range (m + 1), (m.choose (2 * k) + m.choose (2 * k + 1)) := by
+    apply sum_congr rfl
     intro k _
     rw [Nat.choose_succ_succ]
-  rw [h1, Finset.sum_add_distrib]
+  rw [h1, sum_add_distrib]
   have : (m + 1).choose (2 * (m + 1) + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
   simp [this]
 
@@ -35,7 +35,7 @@ lemma EO (m : ℕ) : EE (m + 1) = OO (m + 1) := by rw [EE_succ, OO_succ]
 
 lemma EE_eq (m : ℕ) : EE (m + 1) = 2 ^ m := by
   induction m with
-  | zero => simp [EE, Finset.sum_range_succ]
+  | zero => simp [EE, sum_range_succ]
   | succ m ih =>
     have h2 : EE (m + 2) = EE (m + 1) + OO (m + 1) := EE_succ (m + 1)
     rw [h2, ← EO, ih]; ring
@@ -67,38 +67,38 @@ lemma term (n k : ℕ) (hk : k ≤ n) :
   calc 4 * ((k : ℚ) * (n - k)) * B = B * (2 * k + 1) * (2 * n + 1 - 2 * k) - (2 * n + 1) * B := by ring
     _ = _ := by rw [← e2q']; ring
 
-lemma EE_restrict (n : ℕ) : EE (2 * n) = ∑ k ∈ Finset.range (n + 1), (2 * n).choose (2 * k) := by
+lemma EE_restrict (n : ℕ) : EE (2 * n) = ∑ k ∈ range (n + 1), (2 * n).choose (2 * k) := by
   unfold EE
   symm
-  apply Finset.sum_subset
+  apply sum_subset
   · intro k hk; simp at hk ⊢; omega
   · intro k _ hk
     simp at hk
     exact Nat.choose_eq_zero_of_lt (by omega)
 
-lemma OO_restrict (n : ℕ) : OO (2 * n + 2) = ∑ k ∈ Finset.range (n + 1), (2 * n + 2).choose (2 * k + 1) := by
+lemma OO_restrict (n : ℕ) : OO (2 * n + 2) = ∑ k ∈ range (n + 1), (2 * n + 2).choose (2 * k + 1) := by
   unfold OO
   symm
-  apply Finset.sum_subset
+  apply sum_subset
   · intro k hk; simp at hk ⊢; omega
   · intro k _ hk
     simp at hk
     exact Nat.choose_eq_zero_of_lt (by omega)
 
-lemma key (n : ℕ) : ∑ k ∈ Finset.range (n + 1), 4 * ((k : ℚ) * (n - k)) * ((2 * n + 2).choose (2 * k + 1) : ℚ)
+lemma key (n : ℕ) : ∑ k ∈ range (n + 1), 4 * ((k : ℚ) * (n - k)) * ((2 * n + 2).choose (2 * k + 1) : ℚ)
     = (2 * n + 2) * (2 * n + 1) * (EE (2 * n) : ℚ) - (2 * n + 1) * (OO (2 * n + 2) : ℚ) := by
-  rw [Finset.sum_congr rfl (fun k hk => term n k (by simpa [Nat.lt_succ_iff] using hk)), Finset.sum_sub_distrib,
-    ← Finset.mul_sum, ← Finset.mul_sum, EE_restrict, OO_restrict]
+  rw [sum_congr rfl (fun k hk => term n k (by simpa [Nat.lt_succ_iff] using hk)), sum_sub_distrib,
+    ← mul_sum, ← mul_sum, EE_restrict, OO_restrict]
   push_cast
   rfl
 
-theorem sumT (n : ℕ) (hn : 1 ≤ n) : ∑ k ∈ Finset.Ico 1 n, T n k
-    = (∑ k ∈ Finset.range (n + 1), 4 * ((k : ℚ) * (n - k)) * ((2 * n + 2).choose (2 * k + 1) : ℚ)) / (4 * (4 * n + 2)) := by
-  rw [Finset.sum_range_eq_add_Ico _ (by omega), Finset.sum_Ico_succ_top hn]
+theorem sumT (n : ℕ) (hn : 1 ≤ n) : ∑ k ∈ Ico 1 n, T n k
+    = (∑ k ∈ range (n + 1), 4 * ((k : ℚ) * (n - k)) * ((2 * n + 2).choose (2 * k + 1) : ℚ)) / (4 * (4 * n + 2)) := by
+  rw [sum_range_eq_add_Ico _ (by omega), sum_Ico_succ_top hn]
   simp only [T]
   simp only [Nat.cast_zero, zero_mul, mul_zero, sub_self, zero_add, add_zero]
-  rw [Finset.sum_div]
-  apply Finset.sum_congr rfl
+  rw [sum_div]
+  apply sum_congr rfl
   intro k _
   field_simp
 
