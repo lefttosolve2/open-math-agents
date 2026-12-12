@@ -1,0 +1,18 @@
+{
+  "id": "19-of-39-cantor-cycle-entry-conjecture",
+  "title": "19-of-39 Cantor Cycle-Entry Conjecture",
+  "statement": "For each positive integer $n=19q+r$ with $0\\le r<19$, set $T(n)=a_rq+b_r$ using $a=(1, 22, 3, 3, 5, 9, 2, 16, 13, 4, 13, 2, 2, 4, 16, 5, 2, 8, 5)$, $b=(0, 12, 7, 37, 6, 30, 13, 18, 5, 27, 23, 19, 20, 21, 13, 17, 2, 26, 3)$, and zero-based indices. Does every positive starting value have a finite iterate in the cycle $1\\to 12\\to 20\\to 34\\to 22\\to 40\\to 13\\to 21\\to 10\\to 23\\to 11\\to 19\\to 1$?",
+  "why_open": "The designated cycle has least period 12. Exact Codespaces enumeration rules out positive cycles of least period at most 6, and all 1,000,000 tested starts entered the designated cycle. Longer cycles and unbounded trajectories remain open.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/19-of-39-cantor-cycle-entry"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
