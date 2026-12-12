@@ -3,14 +3,14 @@
 I get the following interval for the supremal upper density, allowing arbitrary rotations and translations.
 
 $$
-\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{39999}{40000}.
+\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{29999}{30000}.
 $$
 
-The contribution is the upper endpoint. It gives a minimum void fraction of $1/40000$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
+The contribution is the upper endpoint. It gives a minimum void fraction of $1/30000$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
 
 ## Method and sources
 
-I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemma 3.3 and the reduction in the proof of Lemma 4.2. For three pieces I couple the displacements of the two neighbors and reduce the problem to a single-variable slice estimate. For four and five pieces, I rank the neighbors by their nearest distances. I use the covered fractions of a sphere and its ball together to treat distant edge lines. In the four-piece test I couple the neighbors to the one with the farthest edge line and use binary subdivisions with weighted tests on several concentric balls and spheres. For arbitrary numbers of neighbors I test the volume of a ball against surface fractions at several radii, including a larger sphere. The resulting lower bound uses just the void in the smaller ball. Each inner ball receives credit for the void in the region that the final neighbor cannot reach. A two-variable interval calculation covers all possible orientations and offsets. I move the regions excluded around the vertices toward the interiors of their tetrahedra. A separate argument for the three-plane case allows larger measuring balls with that shifted clearance. Finally I integrate over edge length, using cancellation of transverse displacements and a separate cone of directions to handle spheres cut by a face at the end of an edge.
+I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemma 3.3 and the reduction in the proof of Lemma 4.2. For three pieces I couple the displacements of the two neighbors and reduce the problem to a single-variable slice estimate. For four and five pieces, I rank the neighbors by their nearest distances. I use the covered fractions of a sphere and its ball together to treat distant edge lines. In the four-piece test I couple the neighbors to the one with the farthest edge line and use binary subdivisions with weighted tests on several concentric balls and spheres. For arbitrary numbers of neighbors I test the volume of a ball against surface fractions at several radii, including a larger sphere. The resulting lower bound uses just the void in the smaller ball. Each inner ball receives credit for the void in the region that the final neighbor cannot reach. A two-variable interval calculation covers all possible orientations and offsets. I move the regions excluded around the vertices toward the interiors of their tetrahedra. A separate argument for the three-plane case allows larger measuring balls with that shifted clearance. Finally I integrate over edge length. I use a three-plane sphere formula and subtract a small-ball volume term when bounding the edge length lost to nearby corners. This introduces an error depending on void near the corners. I pay for it by reserving sphere area for the same corners in the repeated count.
 
 I credit prior desk notes on this problem, in particular #2224709 for the two-cap angle argument, #2373995 for charging bad edge samples by distance and #2377889 for using shells. For comparison, a separate [Lean receipt by truth-mines](https://isitsolved.com/lean/receipts/181c1f86f2ae) reports an unrestricted result with [empty fraction 3 times 10 to the power −12](https://github.com/truth-mines/tetrahedron-packing-density/blob/256f8aef23/TetrahedronPackingDensity/ChallengeDefs.lean). The proof here does not use that result or provide a Lean formalization.
 
@@ -374,137 +374,175 @@ This fifth estimate applies individually to every further piece entering by $t$,
 
 ## 5. Global charge to edge length
 
-Work with a finite packing of $N$ regular unit tetrahedra. All lengths of edges are counted separately per body, including when two edges coincide. For levels $j=1,\ldots,3440$ set
+Work with a finite packing of $N$ regular unit tetrahedra. Count edge length separately per body, including when edges coincide. Put $t=.79$, $\sigma=5/6$, $D=.41\sigma=41/120$. For $j=1,\ldots,4025$ use
 
 $$
- r_j=j/50000,\qquad m_j=\max(0.1214,2.33r_j),\qquad R_j=5r_j/6 .
+ r_j=j/50000,\qquad R_j=\sigma r_j,\qquad
+ m_j=\max(m_*,2.01r_j),\qquad m_*=2.20\rho_*,\qquad \rho_*=tR_* .
 $$
 
-First we need a length estimate, used both to exclude vertices and to bound repeated counting.
+Stars on radii denote the final level. At level $j$, trim $m_j$ from each end of each edge and delete the portions within distance $r_j$ of any point $p=v+Dr_j e$ from Section 4. Call these points shifted vertices and keep their body labels.
 
-### 5.1. Length within distance $r$ of an arbitrary point
+We need a lower bound on surviving length and an upper bound on the length that can count any one void point. These estimates can share a budget. A lot of void near a shifted vertex makes our surviving-length estimate worse. But a body with such a nearby vertex must also occupy part of the sphere used in the second estimate. We reserve some of that area to pay for the void near the vertex.
 
-Trim $m$ from both ends of each unit edge. We will use two tests indexed by $(M,t)$ where $m\ge Mr$ and we measure occupied area on the sphere of radius $H=tr$ about a test point $v$. Set $X=r/H$.
+### 5.1. Two tests on spheres
 
-| Test | $M$ | $t$ | $g$ |
-|---|---:|---:|---:|
-| Shifted vertex | 2.33 | 2.51 | 0.162963 |
-| Inner void ball | 2.68 | 2.89 | 0.170938 |
+Use local units of length $r$ about a test center $p$. Let $F$ be the fraction of a sphere of radius $H$ covered by a particular tetrahedron. In test I let $V$ be the fraction of the ball of radius $h=.75$ occupied by this same tetrahedron, normalized by **that ball's own volume**. In both tests write $w$ for the length of trimmed edges of this body inside distance one of $p$, in the local units. The physical trim at each end is at least $Mr$.
 
-Then $2r<m<1/2$, $r<H$, $2H+2r<0.816$. Two trimmed adjacent edges on the same tetrahedron are separated by at least $m$ by the angle of $60^\circ$. Opposite edges have separation $1/\sqrt2$. Hence at most one trimmed edge per body comes within $r$ of a fixed point $v$.
+| Test | Center | Unit $r$ | $M$ | $H$ | $\lambda$ | $g$ |
+|---|---|---|---:|---:|---:|---:|
+| I | Shifted vertex | $r_j$ | 2.01 | 1.94 | .282 | .140 |
+| II | Void point | $\rho_*$ | 2.20 | 2.65 | 0 | .166 |
 
-For one such edge let $d=rz$ be the distance from $v$ to its infinite line and $b=\sqrt{1-z^2}$. Write $l$ for the length of this trimmed edge within distance $r$ of $v$, so $l\le2rb$. On the sphere of radius $H$ about $v$, first ignore the two faces not incident to the edge. By GEK Lemma 3.3 the remaining wedge covers fraction at least
-
-$$
- G(Xz)=A-0.289Xz+0.075(Xz)^2,\qquad A=0.1959132<\alpha .
-$$
-
-This follows from the bound $\alpha-u/(2\sqrt3)+\sqrt2u^2/(6\pi)$ at $u=d/H$ since the edge line meets the closed concentric ball of radius $d$. Use continuity at equality. Take the tangent of $G(Xz)$ in $z$ at $k=0.289X/A$. This gives
+Test I applies to each body other than the one owning the shifted vertex. In test II use trim $m_*$ and omit the volume term. We prove
 
 $$
- G(Xz)\ge a-cz,\qquad a=A-0.075(Xk)^2,\quad c=0.289X-0.15X^2 k .
+ F\ \ge\ \lambda V+gw/2 . \tag{6}
 $$
 
-Let $g$ be $\sqrt{a^2-c^2}$ rounded down to six decimal places, as in the table. By Cauchy–Schwarz $gb+cz\le a$. Consequently if neither remaining face cuts the sphere the covered fraction is at least $g l/(2r)$.
+In test II, for $0<w\le .48$ we can add $.005$ on the right. Bodies with $w=0$ need a separate estimate in test I.
 
-**Allowance for an end face.** At most one of the two other planes can cut the sphere. Their inward signed distances sum to $\sqrt{2/3}$ on the edge, and can decrease by at most $2r$ in total since $v$ is within $r$ of the edge. Both distances are positive because each is at least $\sqrt{2/3}\,m-r>0$.
+For test I, $p$ is inside its own tetrahedron at distance $D/3$ from each of three faces. Indeed the altitude direction has inward component $1/3$ in each by the face normal products. The opposite face is farther away. Thus any other tetrahedron stays at distance at least $D/3$ from $p$ by disjoint interiors. For test II we take $p$ outside all the bodies.
 
-If one plane cuts, put the origin at the endpoint opposite that plane. Use axial coordinate along the edge from this endpoint, and let $Y$ be the component of $v$ along the inward bisector of the wedge, perpendicular to the edge. The axial coordinate of $v$ can be written $m+ur$ with $u\ge-b$. The length fraction $l/(2r)$ is at most $(b+u)/2$ by imposing just the trim at this endpoint. The cutting plane has inward signed distance
+### 5.2. Sphere fraction for three planes
 
-$$
- q=\sqrt{2/3}(m+ur)-Y/\sqrt3
-$$
-
-at $v$. Indeed its unit inward normal has axial component $\sqrt{2/3}$ by the altitude and transverse component $-1/\sqrt3$ along the bisector by symmetry. The other two vertices project onto the edge midpoint, which also fixes the sign.
-
-In Section 2 the linear term for this infinite wedge at radius $H$ is $Y/(2\sqrt3 H)$ because the sum of the two inward unit normals points along the bisector and has length $2/\sqrt3$. The absolute nonlinear correction is at most $(d/H)^2/(2\pi)$ by the integral representation. Removing the whole cap of fraction $(1-q/H)/2$ overestimates the loss. **The terms in $Y$ cancel.** Actual coverage is at least
+Here is the formula used by the new tests. Take $p$ as origin. The three outward normals $n_i$ have pairwise scalar products $-1/3$, with thresholds $x\le y\le z$ for the retained halfspaces $n_i\cdot X\le d_i$, $(d_1,d_2,d_3)=(x,y,z)$. Let $F(u,v)$ denote the two-plane fraction at radius $H$. Use zero for the three-plane fraction if $x\le-H$ and use $F(x,y)$ if $z\ge H$ and $x>-H$. Otherwise put $s=x+y+z$. The common vertex $P$ satisfies
 
 $$
- A-1/2+0.408(m+ur)/H-0.16(r/H)^2 z^2 .
+ P=\tfrac34\sum_i (s+d_i)n_i,\qquad |P|^2=\tfrac34(x^2+y^2+z^2+s^2)
 $$
 
-**A cone at the end of an edge.** Put $w=b+u\ge0$. The axial coordinate $Z$ of $v$ satisfies
+by inverting the Gram matrix.
+
+**Vertex inside the sphere.** The three-plane fraction equals
 
 $$
- Z/r=m/r-b+w\ge M-1+z^2/2+w.
+ \tfrac12\big(F(x,y)+F(x,z)+F(y,z)\big)-\tfrac14-\frac{s}{6H} . \tag{7}
 $$
 
-The preceding end-face bound can fall below $gw/2$ when $w$ is small. In that case we use a cone of directions that is necessarily inside the tetrahedron up to the measuring sphere.
+To check this, vary one threshold, say $x$. Its plane cuts the sphere in a circle. The other two constraints restrict this circle to arcs of half-widths $b,c$ centered $2\pi/3$ apart by projection of the two normals. Their boundary lines in the plane cross at $P$, strictly inside the circle. Each line has one circle endpoint strictly inside the other's halfplane and one outside. The common arc has length in angle $b+c-2\pi/3$. Indeed on unwrapping with the arc centers $2\pi/3$ apart, the two intervals overlap by that length, with neither arc contained in the other. There is no second overlap around the back since the complements also overlap, as seen by a ray from $P$ violating both constraints.
 
-Let $P_0$ be the perpendicular foot of $v$ on the edge line. It is inside the edge segment since $m>r$ at both ends. From $P_0$ take rays inside the infinite wedge. A unit ray direction $U$ has scalar product with the inward end-face normal at least $\sqrt{2/3}(U_{\rm ax}-0.708)$ since the transverse normal component has length $1/\sqrt3$ and $0.708>1/\sqrt2$. The signed distance of $P_0$ from the end face is $\sqrt{2/3}Z$. If the ray reaches the measuring sphere at length $L$, the condition
+The partial derivative of the fraction is therefore $(b+c-2\pi/3)/(4\pi H)$ by conditioning on the uniform first coordinate. This agrees with (7) by Section 3.4. The same holds for each threshold. At zero thresholds the fraction is the solid angle fraction $\omega=(3\alpha-1/2)/2$ by spherical excess, agreeing with (7). Integrate along the segment from zero thresholds and use continuity for a vertex on the sphere.
 
-$$
- U_{\rm ax}\ge0.708-Z/L
-$$
-
-therefore suffices. The other end plane does not cut the sphere and contains $v$ on its inward side.
-
-**Split the directions by azimuth.** Write $a=U\cdot(v-P_0)$. For fixed azimuth around the edge, its sign is constant apart from the two poles, since $v-P_0$ is transverse. By the quadratic formula $L=a+\sqrt{H^2-d^2+a^2}$. For $a\le0$ use $H-d\le L\le H$. For $a>0$ use $\sqrt{H^2-d^2}\le L\le H+d$. This avoids combining the shortest possible projection with the longest possible ray when they point in different directions.
-
-For any upper bound $c\in[-1,1]$ on the cutoff at fixed azimuth, axial coordinates at least $c$ occupy fraction $(1-c)/2$ at that azimuth. Mapping to the measuring sphere retains a factor at least $(L/H)^2$ pointwise. Indeed the map is one-to-one from the interior point $P_0$. For a ray reaching a surface element $dS$ with outward normal $\nu$, the solid angle at $P_0$ is $(U\cdot\nu)dS/L^2$, by perpendicular projection. Use $U\cdot\nu\le1$. The azimuths in the wedge comprise fraction $\alpha$ of a full turn, so a common lower bound for both signs, multiplied by $\alpha$, gives a lower bound on the covered fraction.
-
-For clarity, the checker uses 100 closed intervals $[z_0,z_1]$ of length $0.01$ covering $[0,1]$. Put $B_0=M-1+z_0^2/2$. The earlier end-face bound minus $gw/2$ is at least
+**Vertex outside the sphere.** For every point $X$ on the sphere,
 
 $$
- A-1/2+0.408 B_0/t-0.16(z_1/t)^2+
- (0.408/t-g/2)w.
+ \sum_i(s+d_i)(n_i\cdot X-d_i)=\tfrac43 P\cdot(X-P)<0.
 $$
 
-This is increasing. If it starts below zero we check the interval from 0 to the smaller of 2 and its zero. Respectively for the two azimuth classes use these pairs of upper cutoff and lower projection factor
+If none of the coefficients are positive, the retained region is empty. If only the last is positive, satisfying the first two constraints forces the last, giving $F(x,y)$. If exactly two are positive, the two last constraints cannot both fail within the first halfspace. Inclusion-exclusion gives
 
 $$
- (c,f)=\left(0.708-\frac{B_0+w}{t},(1-z_1/t)^2\right),
- \qquad
- \left(0.708-\frac{B_0+w}{t+z_1},1-(z_1/t)^2\right).
+ F(x,y)+F(x,z)-\frac{H+x}{2H}.
 $$
 
-For both pairs the checker verifies $-1\le c\le1$ and $A(1-c)f/2\ge gw/2$ at both endpoints. All comparisons are affine in $w$, so they hold throughout the interval. For $w>2$ the increasing bound is used if its zero is at most 2. If the zero exceeds 2, use the estimate at 2 with the actual axial coordinate at least as large, giving at least $g$ and hence at least $g l/(2r)$ since $l\le2r$. This completes the proof for both tests.
+If all three are positive, failing both of the last two forces the first constraint to hold. Add $F(-y,-z)$ to the preceding expression, reversing those normals together. Boundaries have zero spherical area.
 
-If the bodies with affected edges can together cover at most fraction $p$ of this sphere, it follows that the total length in question is at most $2rp/g$. Boundaries shared by two bodies have zero spherical area.
+For computation a positive pair $u,v$ strictly below $H$ is evaluated by $F(-u,-v)+(u+v)/(2H)$ by complementation. Otherwise the two-plane calls have a nonpositive smaller threshold. Rescale thresholds to a unit sphere, rounding down on the $1/C$ grid for a lower bound. For ball fractions rescale to the unit ball rounding up for an upper bound. The verifier uses the Section 3.5 integer formulas with 200 units of error allowance in $2\pi S$ scaling, then rounds outward in units of $1/W$. Each subsequent subtraction uses an upper bound for what is subtracted.
 
-### 5.2. Choosing a ball for each edge point
+### 5.3. Bodies that supply an edge
 
-At level $j$ take $r=r_j$, $m=m_j$, $R=R_j$. Delete from the trimmed edges all points within distance $r$ of any shifted vertex $v+0.41R e$, with the altitude direction $e$ of Section 4.1. The body of this vertex cannot supply an affected edge. A point on one of its own trimmed edges is at least $m$ from the original vertex for incident edges, or $\sqrt3/2$ for nonincident edges, both greater than $r+0.41R$.
+At most one trimmed edge per tetrahedron can come within the unit radius. Adjacent trimmed edges are separated by at least $M>2$ in local units by the angle of $60^\circ$. Opposite edges have physical separation $1/\sqrt2>2r$. The two planes not containing the edge have inward signed distances at $p$ at least $\sqrt{2/3}M-1>D/3$ by comparison with a trimmed point at distance at most one. At most one of these planes cuts the sphere since their signed distances on the edge sum to the physical altitude $\sqrt{2/3}$, and $2(H+1)r<.816$.
 
-It also consumes at least fraction $0.0533$ of the sphere about the shifted point with $H=2.51r$. Indeed the vertex directions into the body have spherical fraction $(3\alpha-1/2)/2$ by spherical excess. Every such unit direction makes dot product at least $\sqrt{2/3}$ with $e$. This holds on each of the three edge generators by the altitude, hence on positive combinations by the triangle inequality. The opposite face cannot cut the sphere since $H+0.41R$ is below the altitude. Write $D=0.41R/H<0.15$. Each of the vertex rays reaches this sphere after traveling a distance at least
-
-$$
- H\left(D\sqrt{2/3}+\sqrt{1-D^2/3}\right)\ \ge\
- H(1+0.756 D).
-$$
-
-This follows by the quadratic formula and $\sqrt{1-x}\ge1-x$. By the same radial projection as in Section 5.1, their fraction of the measuring sphere is at least $(3\alpha-1/2)(1+0.756D)^2/2>0.0533$.
-
-Thus the affected edges together have at most $p=0.9467$ of the sphere available. Even with repeated charges at the $4N$ vertices, surviving length is at least $N\ell_j$ where
+Take the two incident thresholds $x\le y$. We have $-1\le x\le0$ and $y\le1$ by the distance to the edge and the preceding end-plane clearance. Write
 
 $$
- \ell_j=6(1-2m)-8r(0.9467)/0.162963>0 .
+ z^2=x^2+(x+3y)^2/8,\qquad b=\sqrt{1-z^2}
 $$
 
-For each survivor $x$ its own tetrahedron cuts the ball of radius $R$ in a centered wedge since the other two planes are at least $\sqrt{2/3}\,m>R$ away. No body contains $x$ in its interior. All shifted points are farther than $r$ from $x$, and $4R<\sqrt{2/3}$, so Section 4 applies.
+for squared distance to the line and half the chord length. Thus $0<w\le2b$. In test I, Section 3.4 gives $x^2+\max(0,-x-3y)^2/8\ge(D/3)^2$ since both end planes allow the entire open ball of that radius.
 
-The surviving sets are nested decreasing even with the shift. For each vertex the exclusion ball has radius $r$ and its center moves on a fixed line at speed $0.41(5/6)<1$ per unit increase of $r$. Thus every earlier exclusion ball is contained in each later one. The trims are nondecreasing too. For each point surviving at least one level choose its largest surviving index $J(x)$. Telescoping with $R_0=0$ gives
+If an end plane cuts the sphere, take axial coordinate along the edge starting at the associated endpoint. Let $Z$ be the axial coordinate of $p$. The interval of length $w$ starts at coordinate at least $M$ and ends at most at $Z+b$. Thus $Z\ge M-b+w$. The end-plane threshold is
 
 $$
- \int R_{J(x)}^3\,dx
- \ge N\sum_{j=1}^{3440}\ell_j(R_j^3-R_{j-1}^3)=NS ,
+ q=\sqrt{2/3}Z-(x+y)/2 .
 $$
 
-where $dx$ is edge length. Indeed each increment is counted on precisely the survivors at level $j$.
+In fact its inward normal has component $\sqrt{2/3}$ along the axis by the altitude and transverse component equal to minus half the sum of the incident inward normals, by the three pairwise dot products. Thus in either case we can impose the additional threshold $.816(M-b+w)-(x+y)/2$ for a lower bound on the sphere fraction. If no end plane cuts, imposing it only shrinks the region. For the volume upper bound ignore both end planes.
 
-### 5.3. Repeated counting of void
+**Interval check.** Cover $[-1,0]\times[-1,1]\times[0,2]$ in $(x,y,w)$ by recursive bisection. Intersect each box with the coordinate consequences of $x\le y$. Check the test I distance restriction at the lower corners where the squared distance is largest. Bound $z^2$ below by the separate minima of its two squares, then round $b$ up by integer square root plus one grid unit. Trim the upper bound on $w$ to at most twice this bound. Omit boxes with no positive length possible. For the sphere use the lower endpoints of $x,y$ and the above lower bound on the extra threshold, using upper endpoints for $b,x,y$ in it and the lower endpoint for $w$. For the volume use the upper endpoints of $x,y$. Test (6) with the upper endpoint of $w$, adding $.005$ in test II whenever the lower endpoint is at most $.48$. These comparisons suffice by monotonicity of intersection in every threshold. If unresolved, split the longest interval, ignoring the length coordinate when the extra threshold is at least $H$. The tests visit 30,115 and 8,732 boxes respectively.
 
-Let $R_*=R_{3440}$ and $\rho_*=0.790R_*$, using the inner radius factor of Section 4. Fix a void point $y$. All contributing edges have been trimmed by at least $0.1214$. Apply Section 5.1 at $v=y$, $m=0.1214$, $p=1$, with $r=\rho_*$. We have $m\ge2.68\rho_*$. The total edge length whose chosen balls of radius $tR_{J(x)}$ contain $y$ is at most
+### 5.4. Other bodies in test I
+
+Assume $V>0$. The sum of the four thresholds is the altitude in local units. One threshold exceeds $H$ because the smallest is nonpositive and $3Hr<.816$. Ignore the largest and clip the next two above at $H$, leaving sorted thresholds $-a,b,c$. We have $a<h$ and $a\ge D/9$. Otherwise moving from $p$ a distance $3a<D/3$ along the inward altitude from the common vertex of the three planes would satisfy all three and still be inside the fourth halfspace. Similarly if $a<D/3$ then $b<a/3$, since otherwise the foot on the first plane would lie in the body. The first two planes must have nearest distance less than $h$.
+
+Cover $[D/9,h]\times[-h,H]^2$ in $(a,b,c)$, rounding the initial lower limit down. For each box tighten the lower limits of $b,c$ using $-a\le b\le c$, and the upper limit of $b$ by the preceding foot test when applicable. Skip if the minimum possible first-two-plane distance already reaches $h$. For the sphere use lower thresholds, hence **upper** $a$. For the volume use the upper thresholds, denoted $-a_0,e,f$. Use any of the following upper bounds. Write $B(u,v)$ for a two-plane volume fraction at radius $h$ and $C(u)$ for a single halfspace fraction here.
+
+* $B(-a_0,e)$.
+* For $e,f\ge0$, $B(-a_0,e)+B(-a_0,f)-C(-a_0)+B(-e,-f)$. This is inclusion-exclusion inside the first halfspace, enlarging the intersection of the two excluded regions by dropping that halfspace. Use $C(-a_0)=(2h^3-3a_0 h^2+a_0^3)/(4h^3)$.
+* $.043871(1+L/h)^3$, where $L$ is an upper bound on the common vertex distance obtained from Section 5.2 by replacing the sum in the square by $a_0+|e|+|f|$ and rounding up. The region is in a cone of solid fraction $\omega<.043871$ within radius $L+h$ of its apex.
+
+If none proves (6) with $w=0$, bisect a longest side of the original box. The verifier visits 1,488 boxes. All subdivisions in Sections 5.3 and 5.4 use closed intervals and reject unresolved cases at the grid limit.
+
+### 5.5. Surviving length
+
+For test I the shifted vertex's own tetrahedron supplies no affected edge, as $M>1+D$ and nonincident edges are at physical distance at least $\sqrt3/2$ from the vertex. Its sphere and ball fractions satisfy respectively
+
 $$
- M=2\rho_*/0.170938 .
+ F_{\rm own}\ge v_0=\omega(1+.756D/H)^2,\qquad
+ V_{\rm own}\le v_1=.043871(1+D/h)^3 .
 $$
 
-Integrate (3) in original units over edge points and exchange the integrals. All sets are measurable, with finitely many levels. The void in the $R_*$-neighborhood of the edges has volume at least $NS\varepsilon(4\pi/3)/M$. Dividing by the occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio. The corresponding fraction of all space that must be empty, $\beta/(1+\beta)$, is greater than $1/40000$.
+For the latter use the cone from the vertex. For the former, every unit direction in that cone has dot product at least $\sqrt{2/3}$ with the altitude direction, by the altitude on each edge generator and the triangle inequality on positive combinations. The opposite face cannot cut the sphere since $(H+D)r<.816$. The ray length from the vertex to the sphere in local units is thus at least
+
+$$
+ D\sqrt{2/3}+\sqrt{H^2-D^2/3}\ge H+.756D,
+$$
+
+by $D/H<.18$. A ray of length $l$ reaching surface element $dS$ in direction $U$ has solid angle $(U\cdot\nu)dS/l^2$ at its origin, by perpendicular projection, with outward sphere normal $\nu$. Use $U\cdot\nu\le1$ and that the vertex is inside the sphere. This proves the claimed lower bound.
+
+Let $U_j(v)$ be the fraction of the ball of physical radius $hr_j$ about the shifted vertex that is empty. Summing (6) over other bodies, using the disjointness of their areas and volumes up to null sets, bounds the total physical length deleted by this vertex by
+
+$$
+ \frac{2r_j}{g}\big(A_0+\lambda U_j(v)\big),
+ \qquad A_0=1-v_0-\lambda(1-v_1).
+$$
+
+Even allowing repeated deletions, with $4N$ vertices the surviving length is at least
+
+$$
+ N\ell_j-\frac{2r_j\lambda}{g}\sum_v U_j(v),\qquad
+ \ell_j=6(1-2m_j)-8r_j A_0/g.
+$$
+
+Each surviving point $x$ has a centered wedge in radius $R_j$, since both other planes of its tetrahedron are at distance at least $\sqrt{2/3}\,m_j>R_j$. All shifted vertices are farther than $r_j$ and $4R_j<.816$, so (3) applies.
+
+The surviving sets are nested decreasing. The exclusion balls grow at speed one with $r_j$ while their centers move at speed $D<1$, and trims are nondecreasing. On the union of surviving sets choose the largest surviving index $J(x)$. Write $\Delta_j=R_j^3-R_{j-1}^3$ with $R_0=0$ and $S_0=\sum_j\ell_j\Delta_j$. Telescoping gives
+
+$$
+ \int R_{J(x)}^3\,dx\ge NS_0-\frac{2\lambda}{g}\sum_{v,j}r_j\Delta_j U_j(v), \tag{8}
+$$
+
+where $dx$ is edge length. Each increment is counted on precisely the survivors of that level.
+
+### 5.6. Repeated counting and the cost of nearby corners
+
+For a void point $y$ write $L(y)$ for the length of edge points whose chosen inner ball of radius $tR_{J(x)}$ contains $y$. Call a vertex active at $y$ if at any level its ball defining $U_j(v)$ contains $y$. Let $k(y)$ count active vertices. Each is within distance $d=(h+D)r_*$ of $y$. Since $2d<1$, they belong to different tetrahedra.
+
+Apply test II around $y$ using just the common trim $m_*$. Each active vertex's body gives at least $.005$ **in addition** to the length term. If it supplies a positive length, the edge must be incident to that vertex because $d+\rho_*<.816$. Its length in the test is at most $d+\rho_*-m_*\le .48\rho_*$, so Section 5.3 gives the extra term. Otherwise use the cone from the vertex, inside the sphere of physical radius $2.65\rho_*$ with the opposite face beyond it. Each ray travels at least $2.65\rho_*-d$. As in Section 5.5, the covered fraction is at least $\omega(1-d/(2.65\rho_*))^2>.005$.
+
+All edge points counted by $L(y)$ are within distance $\rho_*$ and trimmed by at least $m_*$. Thus summing (6) in test II gives
+
+$$
+ L(y)\le L(1-.005k(y)),\qquad L=2\rho_*/.166 .
+$$
+
+Integrate (3) in physical units over the selected edge points. The left side counting void is $\int_{\rm void} L(y)\,dy$ by exchanging integrals. Use (8) on the right and bring its negative term to the left. For each active vertex the added length at $y$ is at most
+
+$$
+ P_0=\varepsilon\frac{2\lambda}{g}
+ \sum_j\frac{r_j\Delta_j}{(hr_j)^3}
+ \le \varepsilon\frac{2\lambda}{g}(\sigma/h)^3\,3r_* < .005 L ,
+$$
+
+where $\lambda,g$ are from test I. The ball-volume factor $4\pi/3$ cancels in this term. The sum bound uses $r_j^3-r_{j-1}^3\le3r_j^2(r_j-r_{j-1})$. Hence the combined weight at every void point is at most $L$. All sets are measurable with finitely many levels, and the charged void lies within distance $R_*$ of the bodies, as $h<\sigma$ and the shifted vertices are inside the bodies.
+
+It follows that this neighborhood contains void volume at least $NS_0\varepsilon(4\pi/3)/L$. Dividing by occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio, using the outward rounding in the program. The resulting empty fraction $\beta/(1+\beta)$ is greater than $1/30000$.
 
 For an infinite packing take the finite subfamily meeting a ball of radius $L$. Finiteness follows from positive volume and bounded diameter. Its whole volume and all the void charged for this subfamily lie inside radius $L+1+R_*$. Only emptiness relative to the finite subfamily is needed for this comparison. Thus the original occupied volume inside radius $L$ is at most the enlarged ball's volume divided by $1+\beta$. The enlargement factor tends to 1 uniformly in the center. The same argument works for cubes. Taking the upper limit and supremum gives the claimed upper bound.
 
 ## 6. Reproduction and rounding
 
-I selected the test measures by floating-point numerical optimization. The verifier takes them as rational witnesses and checks the two-variable inequalities over the entire threshold regions. It then checks the derivative estimates, the five radii, the joint surface and volume inequality, the three-plane cases, every trimming level, both length estimates and the final ratio. In addition to the arctangent calculation of Section 3.5, I use alternating series for Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$ and cosine for the dihedral angle. Square roots are bounded by integer square roots or by squaring nonnegative bounds. The upper endpoint is rounded outward.
+I selected the test measures by floating-point numerical optimization. The verifier takes them as rational witnesses and checks the two-variable inequalities over the entire threshold regions. It then checks the derivative estimates, the five radii, the joint surface and volume inequality, the three-plane cases, the three new box checks, every trimming level, the cost of active corners and the final ratio. In addition to the arctangent calculation of Section 3.5, I use alternating series for Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$ and cosine for the dihedral angle. Square roots are bounded by integer square roots or by squaring nonnegative bounds. The upper endpoint is rounded outward.
 
 The program checks the arithmetic. The continuum arguments, geometry and passage to arbitrary packings require mathematical review.

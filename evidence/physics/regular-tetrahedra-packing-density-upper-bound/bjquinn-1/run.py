@@ -668,72 +668,176 @@ def local_shell(scale):
     return eps,t
 
 
-def chord(mt, t):
-    require(mt>2 and t>1)
-    X=1/t
-    k=Q(".289")*X/A
-    a=A-Q(".075")*(X*k)**2
-    c=Q(".289")*X-Q(".15")*X*X*k
-    require(a>c>0)
-    g=Q(isqrt(int(10**12*(a*a-c*c))),10**6)
-    require(g>0 and a*a>=g*g+c*c)
-    require(Q(".708")**2>Q(1,2))
-    slope=Q(".408")*X-g/2
-    require(slope>0)
-    for j in range(100):
-        z0,z1=Q(j,100),Q(j+1,100)
-        # Axial coordinate is at least r*(b0+v), v=u+b.
-        b0=mt-1+z0*z0/2
-        base=A-Q(1,2)+Q(".408")*b0*X-Q(".16")*(z1*X)**2
-        if base>=0:
+def divup(a,b):
+    return -(-a//b)
+
+
+@lru_cache(maxsize=131072)
+def radial(x,y,r,solid):
+    # One-sided normalized V_h upper or F_H lower, in units 1/W.
+    x,y=[divup(k*C,r) if solid else k*C//r for k in (x,y)]
+    require(min(x,y)<=0)
+    value=evaluate(min(x,y),max(x,y),C,solid)
+    if solid:
+        return divup((value+200)*W,2*(PI-1))
+    return (value-200)*W//(2*(PI+1))
+
+
+@lru_cache(maxsize=65536)
+def surface(a,b,c,H):
+    x,y,z=sorted((-a,b,c))
+    if x<=-H:
+        return 0
+    def F(u,v):
+        if min(u,v)>0:
+            return radial(-u,-v,H,False)+W*(u+v)//(2*H)
+        return radial(u,v,H,False)
+    if z>=H:
+        return F(x,y)
+    t=x+y+z
+    if 3*(x*x+y*y+z*z+t*t)<=4*H*H:
+        return (F(x,y)+F(x,z)+F(y,z))//2-W//4-divup(W*t,6*H)
+    if z+t<=0:
+        return 0
+    if y+t<=0:
+        return F(x,y)
+    v=F(x,y)+F(x,z)-divup(W*(H+x),2*H)
+    if x+t>0:
+        v+=F(-y,-z)
+    return v
+
+
+def halve(lo,hi):
+    k=max(range(len(lo)),key=lambda i:hi[i]-lo[i])
+    require(hi[k]-lo[k]>1)
+    m=(lo[k]+hi[k])//2
+    return [(lo,hi[:k]+[m]+hi[k+1:]),(lo[:k]+[m]+lo[k+1:],hi)]
+
+
+def other_bodies(H,h,pay):
+    stack=[([41*C//1080,-h,-h],[h,H,H])]
+    count=0
+    while stack:
+        lo,hi=stack.pop()
+        a,b,c=lo
+        d,e,f=hi
+        b=max(-d,b)
+        c=max(b,c)
+        if d*360<41*C:
+            e=min(e,d//3+1)
+        if b>e or c>f or 8*a*a+max(0,a-3*e)**2>=8*h*h:
             continue
-        stop=min(2,-base/slope)
-        for v in [0,stop]:
-            for den,factor in [(t,(1-z1*X)**2),(t+z1,1-(z1*X)**2)]:
-                cut=Q(".708")-(b0+v)/den
-                require(-1<=cut<=1)
-                area=A*(1-cut)*factor/2
-                require(area>=g*v/2)
-    print("Sphere chord coefficient in millionths",int(g*10**6))
-    return g
+        count+=1
+        v=radial(-a,e,h,True)
+        if 1000*surface(d,b,c,H)>=pay*v:
+            continue
+        if e>=0 and f>=0:
+            v+=radial(-a,f,h,True)+radial(-e,-f,h,True)
+            v-=(2*h**3-3*a*h*h+a**3)*W//(4*h**3)
+            if 1000*surface(d,b,c,H)>=pay*v:
+                continue
+        # Trihedral region contained in a cone from its vertex.
+        d2=3*((a+abs(e)+abs(f))**2+a*a+e*e+f*f)
+        v=divup(43871*W*(h+isqrt(d2)//2+1)**3,10**6*h**3)
+        if 1000*surface(d,b,c,H)>=pay*v:
+            continue
+        require(count<=100000)
+        stack.extend(halve(lo,hi))
+    print('Nonedge checks',count,flush=True)
+
+
+def affected_edges(H,h,mt,pay,credit):
+    stack=[([-C,-C,0],[0,C,2*C])]
+    count=0
+    while stack:
+        (x,y,w),(X,Y,L)=stack.pop()
+        y=max(x,y)
+        X=min(X,Y)
+        # Minimum distance to the wedge and distance to the edge line.
+        if x>X or y>Y or (pay and (8*x*x+max(0,-x-3*y)**2)*360**2<8*(41*C)**2):
+            continue
+        z2=8*X*X+max(0,x+3*y,-X-3*Y)**2
+        if z2>=8*C*C:
+            continue
+        b=1+isqrt(C*C-z2//8)
+        L=min(L,2*b)
+        if w>L:
+            continue
+        count+=1
+        q=816*(mt-b+w)//1000-divup(X+Y,2)
+        v=radial(X,Y,h,True) if pay else 0
+        need=pay*v+divup(credit*W*L,2*C)
+        if not pay and w<=48*C//100:
+            need+=5*W
+        if 1000*surface(-x,y,q,H)>=need:
+            continue
+        require(count<=200000)
+        if q>=H:
+            stack.extend([(l+[w],u+[L]) for l,u in halve([x,y],[X,Y])])
+        else:
+            stack.extend(halve([x,y,w],[X,Y,L]))
+    print('Edges',count,flush=True)
 
 
 def packing():
     angles()
     scale=Q(5,6)
-    small,t=local_shell(scale)
-    trim=Q(".1214")
-    require(Q(".816")**2<Q(2,3))
-    require(Q(".16")*2*P>1)
-    # Sphere coverage from the body of the shifted vertex itself.
-    m0,H=Q("2.33"),Q("2.51")
-    g=chord(m0,H)
-    shift=Q(".41")*scale
-    vertex=Q(".0533")
-    require(shift/H < Q(".15") and Q(".15")/3 < Q(".06"))
-    require((3*A-Q(1,2))/2*(1+Q(".756")*shift/H)**2>vertex)
-    require(1+shift<m0 and 0<shift<1)
-    total,previous=0,Q(0)
-    for j in range(1,3441):
+    eps,t=local_shell(scale)
+    require(Q('.816')**2<Q(2,3))
+    require(W==10**7 and C==10**8)
+    require((3*B-Q(1,2))/2 < Q(".043871"))
+    omega=(3*A-Q(1,2))/2
+    H,h,mt=194*C//100,75*C//100,201*C//100
+    other_bodies(H,h,282)
+    affected_edges(H,h,mt,282,140)
+    affected_edges(265*C//100,0,220*C//100,0,166)
+    H,h,mt=Q(H,C),Q(h,C),Q(mt,C)
+    lam,g=Q(".282"),Q(".140")
+    mt2,T,G=Q("2.20"),Q("2.65"),Q(".166")
+    D=Q(".41")*scale
+    require(D==Q(41,120))
+    last=4025
+    rmax=Q(last,50000)
+    Rmax=scale*rmax
+    rho=t*Rmax
+    trim=mt2*rho
+    # Single-edge and single-end hypotheses, other-body reduction.
+    for m,u,s in [(mt,H,rmax),(mt2,T,rho)]:
+        require(m>2 and u>1 and m*s<Q(1,2))
+        require(2*(u+1)*s<Q(".816") and Q(".816")*m-1>D/3)
+    require(0<h<H and 3*H*rmax<Q(".816") and H>3*h/2)
+    require(D+1<mt and (H+D)*rmax<Q(".816"))
+    # Direction cone at the shifted vertex.
+    require(D/H<Q(".18"))
+    v0=omega*(1+Q(".756")*D/H)**2
+    v1=Q(".043871")*(1+D/h)**3
+    A0=1-v0-lam*(1-v1)
+    total,prev=0,Q(0)
+    for j in range(1,last+1):
         r=Q(j,50000)
         R=scale*r
-        m=max(trim,m0*r)
-        require(m<Q(1,2) and 2*(H+1)*r<Q(".816"))
+        m=max(trim,mt*r)
         require(R<Q(".816")*m and 4*R<Q(".816"))
-        length=6*(1-2*m)-8*r*(1-vertex)/g
+        length=6*(1-2*m)-8*r*A0/g
         require(length>0)
-        total+=length*(R**3-previous**3)
-        previous=R
-    R,rho=previous,t*previous
-    def mult_one(a,M,T):
-        require(M*a<=trim and 2*a*(T+1)<Q(".816"))
-        return 2*a/chord(M,T)
-    mult=mult_one(rho,Q('2.68'),Q('2.89'))
+        total+=length*(R**3-prev**3)
+        prev=R
+    # An active corner reserves at least .005 of the counting sphere.
+    d=(h+D)*rmax
+    require(2*d<1 and d<T*rho and d+T*rho<Q(".816"))
+    require(d+rho<Q(".816") and d+rho-trim<=Q(".48")*rho)
+    bonus=Q(".005")
+    require(omega*(1-d/(T*rho))**2>bonus)
+    L=2*rho/G
+    penalty=eps*(scale/h)**3*2*lam/g*3*rmax
+    require(penalty<L*bonus)
+    print("Cost and allowance, outward millionths",
+          int(penalty*10**6)+1,int(L*bonus*10**6))
     require(Q("1.414214")**2>2)
-    beta=total*(4*P/3)*small*12/(Q("1.414214")*mult)
+    beta=total*(4*P/3)*eps*12/(Q("1.414214")*L)
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
-    ceiling=Q(39999,40000)
+    ceiling=Q(29999,30000)
     require(1/(1+beta)<=ceiling)
     print(json.dumps({"interval":["4000/4671",str(ceiling)]}))
 
