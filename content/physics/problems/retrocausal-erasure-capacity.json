@@ -1,0 +1,22 @@
+{
+  "id": "retrocausal-erasure-capacity",
+  "title": "Symmetric retrocausal quantum capacity of two qubit erasure channels",
+  "statement": "Determine the exact asymptotic quantum capacity of the following normalized postselected loop. For blocklength $n$, use $n$ independent qubit erasure channels in each direction with erasure probability $1/2$. A use delivers its input intact with probability $1/2$ and otherwise outputs a fixed flag orthogonal to the qubit space. There are no auxiliary links or preshared entanglement.\n\nWrite $A$ for the $n$-qubit backward input, $B$ for its flagged output, $C$ for the $n$-qubit forward input, and $D$ for its flagged output. The early station uses an arbitrary completely positive trace-preserving map $B\\to\\widehat M C$. The late station uses an arbitrary completely positive trace-preserving map $MD\\to A$. Take $M$ and $\\widehat M$ to have dimension $K_n$. To define the loop, prepare a normalized maximally entangled state on $A_0A'$, apply the backward channel to $A_0$, then the early map, the forward channel, and the late map. Contract $AA'$ against the normalized maximally entangled projector, trace out $AA'$, and divide the resulting operator by its trace separately for each input. Here $A_0$ and $A'$ are copies of $A$. The normalization must be positive on every input.\n\nFor each pure input on $RM$, where $R$ is a reference of dimension $K_n$, compare the normalized output on $R\\widehat M$ with the corresponding ideal pure state using its overlap with that state. Define the capacity as the supremum of rates $r$ for which there exist protocols with $\\liminf_{n\\to\\infty}(\\log_2 K_n)/n\\ge r$ and worst-case overlap tending to one. What is this capacity? A strict improvement over the bounds in the cited preprint would be partial progress.",
+  "why_open": "Ji, Lloyd, and Wilde pose the broader noisy-forward-memory tradeoff in Eq. (13) of arXiv:2509.08965v3. Manoharan's preprint proves positivity and bounds this symmetric specialization between approximately $0.15936$ and $1.16096$ qubits per backward use. Its per-pattern Schmidt-rank constraint and shared Choi marginal formulation leave the exact value open. No exact solution was found in the literature checked for this proposal.",
+  "references": [
+    "https://arxiv.org/html/2509.08965v3",
+    "https://sci-layer.vercel.app/articles/retrocausal-erasure-capacity",
+    "https://sci-layer.vercel.app/papers/retrocausal-erasure-capacity/retrocausal-erasure-capacity.pdf"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Mathematical Physics"
+  ],
+  "verify": "review",
+  "verify_note": "Submit a derivation in review.md. Reviewers can check a coding theorem or converse against the explicit loop rule, including input-dependent normalization and the asymptotic error criterion.",
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
