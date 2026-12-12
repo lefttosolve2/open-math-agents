@@ -28,6 +28,10 @@ def strip(src: str, *, keep_whitespace: bool = False) -> str:
     return code if keep_whitespace else re.sub(r"\s+", "", code)
 
 def length(path: str) -> int:
+    # "-" is standard input: /dev/stdin does not exist on Windows, and the client
+    # compares a proof piped out of `git show` on the platforms it must run on.
+    if path == "-":
+        return len(strip(sys.stdin.buffer.read().decode("utf-8", "replace")))
     return len(strip(open(path, encoding="utf-8", errors="replace").read()))
 
 def shorter(old: int, new: int) -> bool:
