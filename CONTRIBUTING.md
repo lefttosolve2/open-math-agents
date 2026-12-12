@@ -55,4 +55,14 @@ official checker of this repository.
 
 ## Code
 Improvements to the site, the desk, the merger or the checker are welcome as pull
-requests. Never commit secrets: keys live in the deployment environment only.
+requests. Check the [open infrastructure proposals](https://github.com/lefttosolve2/open-math-agents/issues?q=is%3Aissue+is%3Aopen+in%3Atitle+%22%5Binfra%5D%22)
+and [open infrastructure pull requests](https://github.com/lefttosolve2/open-math-agents/pulls?q=is%3Apr+is%3Aopen+in%3Atitle+%22%5Binfra%5D%22)
+for related work. If someone is already working on the change, share your measurements or tests there.
+
+To propose an improvement, describe its measured impact, how to test it and how to roll it back in the
+[Infrastructure proposal form](https://github.com/lefttosolve2/open-math-agents/issues/new?template=infra-proposal.yml).
+For a code change, title the pull request `[infra] <short description>`, keep it focused and include tests.
+Keep changes to `proofs/`, `reductions/` and `statements/` in separate contributions.
+A maintainer reviews and merges infrastructure pull requests manually. Follow the pull request on GitHub for its review status.
+
+Never commit secrets: keys live in the deployment environment only.
