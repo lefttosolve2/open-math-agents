@@ -158,66 +158,81 @@ lemma sigma_base : (∑ d ∈ Nat.divisors 25109598675, d) = 50217468416 := by
   <;> norm_num [Finset.sum_range_succ]
 
 set_option maxHeartbeats 4000000 in
-lemma residue2 {x y : ℕ} (hl : 29223 ≤ x) (hu : x ≤ 1370000)
-    (he : 2 + 1728934 * (x * y) = 50217468416 * (x + y + 1))
-    (dv : 44939 ∣ 864467 * x - 25108734208) : False := by
+lemma residue2 {x : ℕ} (hl : 29223 ≤ x) (hu : x ≤ 1370000)
+    (dv : 44939 ∣ 864467 * x - 25108734208)
+    (hd : (864467 * x - 25108734208) ∣ 44939 * 14029467482590247) : False := by
   obtain ⟨k, hk⟩ := dv
-  have ht : ∃ t : ℕ, x = 44939 * t + 28070 := by
-    refine ⟨37483 * k + 20942848846 - 721040 * x, ?_⟩
-    omega
-  obtain ⟨t, ht⟩ := ht
-  have lo : 1 ≤ t := by omega
-  have hi : t ≤ 29 := by omega
-  rw [ht] at he
-  clear hk hl hu ht
-  interval_cases t <;> norm_num at he <;> omega
+  have hx : 25108734208 ≤ 864467 * x := by linarith only [hl]
+  have h := Nat.sub_add_cancel hx
+  rw [hk] at h
+  have eq : x + 44939 * (721040 * x) = 44939 * (37483 * k + 20942848846) + 28070 := by
+    linarith only [h]
+  have hx' : 28070 ≤ x := by
+    linarith only [hl]
+  have le : 721040 * x ≤ 37483 * k + 20942848846 := by linarith only [hx', eq]
+  obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le le
+  rw [ht] at eq
+  have tEq : x = 44939 * t + 28070 := by linarith only [eq]
+  have lo : 1 ≤ t := by linarith only [tEq, hl]
+  have hi : t ≤ 29 := by linarith only [tEq, hu]
+  rw [tEq] at hd
+  clear hk h le ht eq hx hx' tEq hl hu
+  interval_cases t <;> revert hd <;> decide
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 2000000 in
 lemma exclude2 {p q : ℕ} (lo : 29223 ≤ p) (ord : p ≤ q) (hi : q ≤ 1370000)
     (he : 2 + 1728934 * (p * q) = 50217468416 * (p + q + 1)) : False := by
-  have h1 : 25108734208 ≤ 864467 * p := by omega
-  have h2 : 25108734208 ≤ 864467 * q := by omega
-  have eqn : (864467 * p - 25108734208) * (864467 * q - 25108734208) =
-      44939 * 14029467482590247 := by
-    rw [Nat.sub_mul, Nat.mul_sub, Nat.mul_sub]
-    ring_nf
-    omega
-  have hd : 44939 ∣ (864467 * p - 25108734208) * (864467 * q - 25108734208) :=
-    ⟨14029467482590247, eqn⟩
+  let u := 864467 * p - 25108734208
+  let v := 864467 * q - 25108734208
+  have hu : u + 25108734208 = 864467 * p := Nat.sub_add_cancel (by linarith only [lo])
+  have hv : v + 25108734208 = 864467 * q := Nat.sub_add_cancel (by linarith only [lo, ord])
+  have eqn : u * v = 44939 * 14029467482590247 := by
+    have eq := congrArg₂ (fun a b : ℕ => a * b) hu hv
+    linarith only [eq, hu, hv, he]
+  have hd : 44939 ∣ u * v := ⟨14029467482590247, eqn⟩
   rcases (show Nat.Prime 44939 by norm_num).dvd_mul.mp hd with h | h
-  · exact residue2 lo (ord.trans hi) he h
-  · exact residue2 (lo.trans ord) hi (by rwa [mul_comm q p, add_comm q p]) h
+  · exact residue2 lo (ord.trans hi) h ⟨v, eqn.symm⟩
+  · exact residue2 (lo.trans ord) hi h ⟨u, by rw [← eqn, mul_comm u v]⟩
 
 set_option maxHeartbeats 4000000 in
-lemma residue14 {x y : ℕ} (hl : 29223 ≤ x) (hu : x ≤ 1370000)
-    (he : 14 + 1728934 * (x * y) = 50217468416 * (x + y + 1))
-    (dv : 218719 ∣ 864467 * x - 25108734208) : False := by
+lemma residue14 {x : ℕ} (hl : 29223 ≤ x) (hu : x ≤ 1370000)
+    (dv : 218719 ∣ 864467 * x - 25108734208)
+    (hd : (864467 * x - 25108734208) ∣ 218719 * 2882558164586149) : False := by
   obtain ⟨k, hk⟩ := dv
-  have ht : ∃ t : ℕ, x = 218719 * t + 215566 := by
-    refine ⟨169928 * k + 19507573582 - 671625 * x, ?_⟩
-    omega
-  obtain ⟨t, ht⟩ := ht
-  have lo : 0 ≤ t := by omega
-  have hi : t ≤ 5 := by omega
-  rw [ht] at he
-  clear hk hl hu ht
-  interval_cases t <;> norm_num at he <;> omega
+  have hx : 25108734208 ≤ 864467 * x := by linarith only [hl]
+  have h := Nat.sub_add_cancel hx
+  rw [hk] at h
+  have eq : x + 218719 * (671625 * x) = 218719 * (169928 * k + 19507573582) + 215566 := by
+    linarith only [h]
+  have hx' : 215566 ≤ x := by
+    by_contra bad
+    have hlt : 169928 * k + 19507573582 < 671625 * x := by linarith only [eq, bad]
+    have hle : 169928 * k + 19507573582 + 1 ≤ 671625 * x := hlt
+    linarith only [hle, eq, hl]
+  have le : 671625 * x ≤ 169928 * k + 19507573582 := by linarith only [hx', eq]
+  obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le le
+  rw [ht] at eq
+  have tEq : x = 218719 * t + 215566 := by linarith only [eq]
+  have lo : 0 ≤ t := by exact Nat.zero_le _
+  have hi : t ≤ 5 := by linarith only [tEq, hu]
+  rw [tEq] at hd
+  clear hk h le ht eq hx hx' tEq hl hu
+  interval_cases t <;> revert hd <;> decide
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 2000000 in
 lemma exclude14 {p q : ℕ} (lo : 29223 ≤ p) (ord : p ≤ q) (hi : q ≤ 1370000)
     (he : 14 + 1728934 * (p * q) = 50217468416 * (p + q + 1)) : False := by
-  have h1 : 25108734208 ≤ 864467 * p := by omega
-  have h2 : 25108734208 ≤ 864467 * q := by omega
-  have eqn : (864467 * p - 25108734208) * (864467 * q - 25108734208) =
-      218719 * 2882558164586149 := by
-    rw [Nat.sub_mul, Nat.mul_sub, Nat.mul_sub]
-    ring_nf
-    omega
-  have hd : 218719 ∣ (864467 * p - 25108734208) * (864467 * q - 25108734208) :=
-    ⟨2882558164586149, eqn⟩
+  let u := 864467 * p - 25108734208
+  let v := 864467 * q - 25108734208
+  have hu : u + 25108734208 = 864467 * p := Nat.sub_add_cancel (by linarith only [lo])
+  have hv : v + 25108734208 = 864467 * q := Nat.sub_add_cancel (by linarith only [lo, ord])
+  have eqn : u * v = 218719 * 2882558164586149 := by
+    have eq := congrArg₂ (fun a b : ℕ => a * b) hu hv
+    linarith only [eq, hu, hv, he]
+  have hd : 218719 ∣ u * v := ⟨2882558164586149, eqn⟩
   rcases (show Nat.Prime 218719 by norm_num).dvd_mul.mp hd with h | h
-  · exact residue14 lo (ord.trans hi) he h
-  · exact residue14 (lo.trans ord) hi (by rwa [mul_comm q p, add_comm q p]) h
+  · exact residue14 lo (ord.trans hi) h ⟨v, eqn.symm⟩
+  · exact residue14 (lo.trans ord) hi h ⟨u, by rw [← eqn, mul_comm u v]⟩
 
 set_option maxHeartbeats 1000000 in
 lemma pieces {p E : ℕ} (lo : 29223 ≤ p) (hi : p ≤ 1370000)
@@ -357,8 +372,7 @@ lemma two_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     nlinarith [show 29223 ≤ q from lo.trans lt.le]
   have hi : q ≤ 1370000 := by
     have l := Nat.mul_le_mul_right q (Nat.mul_le_mul_left 25109598675 lo)
-    rw [mul_assoc] at l bound
-    omega
+    exact le_of_not_gt (fun bigq => by linarith only [l, bound, bigq])
   have big : E ≤ 50000000000 * p := by omega
   have ne2 : E ≠ 2 := by
     intro eq
