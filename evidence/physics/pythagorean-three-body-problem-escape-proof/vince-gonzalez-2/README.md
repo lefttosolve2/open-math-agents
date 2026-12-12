@@ -73,9 +73,9 @@ exact dyadic length h does the following.
    A′ = D Q, where D = diag(1 (six times), 2^e (six times)) scales the velocity rows by a power
    of two near the fastest local frequency √((m_i + m_j)/|q_i − q_j|³), and Q is an
    approximately orthogonal dyadic matrix from a QR factorisation of mid(D⁻¹ J A) (columns
-   sorted by size times width of r, Lohner's method). Without the scaling, positions and
-   velocities differ by four orders of magnitude during the close approach near t ≈ 15.83 and
-   the box r wraps badly. The new box is r′ = A′⁻¹(J A) r + A′⁻¹(Y − x_c′) in interval
+   sorted by size times width of r, Lohner's method). Without the scaling, the velocity rows
+   are about 10⁵ times larger than the position rows during the close approach near t ≈ 15.83,
+   and the box r wraps badly. The new box is r′ = A′⁻¹(J A) r + A′⁻¹(Y − x_c′) in interval
    arithmetic, with A′⁻¹ = Q⁻¹ D⁻¹ (D⁻¹ is an exact power-of-two shift, rounded outward) and
    Q⁻¹ replaced by an interval matrix that contains it: E = I − QᵀQ is computed exactly in integers, ε = ‖E‖_∞ is
    checked to be below 1/2, QᵀQ = I − E gives Q⁻¹ = Σ_{k≥0} Eᵏ Qᵀ, so every entry of
