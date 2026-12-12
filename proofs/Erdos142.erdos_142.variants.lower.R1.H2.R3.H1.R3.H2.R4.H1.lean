@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R3_H2_R4
-import Mathlib
+open Finset
 
 /-!
 # A popular nonzero difference in ZMod p
@@ -21,25 +21,25 @@ namespace OMAPopDiff
 theorem total (p : ℕ) [Fact p.Prime] (A B : Finset (ZMod p)) :
     ∑ h : ZMod p, (B.filter (fun x => x + h ∈ A)).card = B.card * A.card := by
   have hfib : ∀ x : ZMod p,
-      (Finset.univ.filter (fun d : ZMod p => x + d ∈ A)).card = A.card := by
+      (univ.filter (fun d : ZMod p => x + d ∈ A)).card = A.card := by
     intro x
-    apply Finset.card_bij (fun d _ => x + d)
+    apply card_bij (fun d _ => x + d)
     · intro d hd
-      exact (Finset.mem_filter.mp hd).2
+      exact (mem_filter.mp hd).2
     · intro d _ d' _ h
       exact add_left_cancel h
     · intro a ha
-      refine ⟨a - x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, by ring⟩
+      refine ⟨a - x, mem_filter.mpr ⟨mem_univ _, ?_⟩, by ring⟩
       have e : x + (a - x) = a := by ring
       rw [e]
       exact ha
-  simp only [Finset.card_filter]
-  rw [Finset.sum_comm]
+  simp only [card_filter]
+  rw [sum_comm]
   have h1 : ∀ x ∈ B, ∑ d : ZMod p, (if x + d ∈ A then 1 else 0) = A.card := by
     intro x _
-    rw [← Finset.card_filter]
+    rw [← card_filter]
     exact hfib x
-  rw [Finset.sum_congr rfl h1, Finset.sum_const, smul_eq_mul]
+  rw [sum_congr rfl h1, sum_const, smul_eq_mul]
 
 /-- A nonzero difference d₁ that is at least as popular as the average, with its
 second-moment consequence. -/
@@ -63,26 +63,26 @@ theorem pop (p : ℕ) [Fact p.Prime] (A : Finset (ZMod p)) (hA : 2 ≤ A.card) :
       congr 1
       ext x
       simp
-    have hsplit := Finset.add_sum_erase Finset.univ
-      (fun d : ZMod p => (A.filter (fun x => x + d ∈ A)).card) (Finset.mem_univ (0 : ZMod p))
-    have hS : A.card + ∑ d ∈ Finset.univ.erase (0 : ZMod p),
+    have hsplit := add_sum_erase univ
+      (fun d : ZMod p => (A.filter (fun x => x + d ∈ A)).card) (mem_univ (0 : ZMod p))
+    have hS : A.card + ∑ d ∈ univ.erase (0 : ZMod p),
         (A.filter (fun x => x + d ∈ A)).card = A.card * A.card := by
       rw [← htot]
       rw [h0] at hsplit
       exact hsplit
-    have hUcard : (Finset.univ.erase (0 : ZMod p)).card = p - 1 := by
-      rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card]
-    have hUne : (Finset.univ.erase (0 : ZMod p)).Nonempty := by
-      apply Finset.card_pos.mp
+    have hUcard : (univ.erase (0 : ZMod p)).card = p - 1 := by
+      rw [card_erase_of_mem (mem_univ _), card_univ, ZMod.card]
+    have hUne : (univ.erase (0 : ZMod p)).Nonempty := by
+      apply card_pos.mp
       rw [hUcard]
       omega
-    have hlt : ∑ d ∈ Finset.univ.erase (0 : ZMod p),
+    have hlt : ∑ d ∈ univ.erase (0 : ZMod p),
         p * (A.filter (fun x => x + d ∈ A)).card
-        < ∑ _d ∈ Finset.univ.erase (0 : ZMod p), A.card * (A.card - 1) :=
-      Finset.sum_lt_sum_of_nonempty hUne
-        (fun d hd => hcon d (Finset.ne_of_mem_erase hd))
-    rw [← Finset.mul_sum, Finset.sum_const, hUcard, smul_eq_mul] at hlt
-    have hSq : ∑ d ∈ Finset.univ.erase (0 : ZMod p),
+        < ∑ _d ∈ univ.erase (0 : ZMod p), A.card * (A.card - 1) :=
+      sum_lt_sum_of_nonempty hUne
+        (fun d hd => hcon d (ne_of_mem_erase hd))
+    rw [← mul_sum, sum_const, hUcard, smul_eq_mul] at hlt
+    have hSq : ∑ d ∈ univ.erase (0 : ZMod p),
         (A.filter (fun x => x + d ∈ A)).card = A.card * (A.card - 1) := by omega
     rw [hSq] at hlt
     have hle : (p - 1) * (A.card * (A.card - 1)) ≤ p * (A.card * (A.card - 1)) :=
@@ -92,8 +92,8 @@ theorem pop (p : ℕ) [Fact p.Prime] (A : Finset (ZMod p)) (hA : 2 ≤ A.card) :
   refine ⟨d₁, hd₁, hi, ?_⟩
   have e : ∀ h : ZMod p, A.filter (fun x => x + d₁ ∈ A ∧ x + h ∈ A)
       = (A.filter (fun x => x + d₁ ∈ A)).filter (fun x => x + h ∈ A) :=
-    fun h => (Finset.filter_filter _ _ _).symm
-  rw [Finset.sum_congr rfl (fun h _ => congrArg Finset.card (e h)),
+    fun h => (filter_filter _ _ _).symm
+  rw [sum_congr rfl (fun h _ => congrArg card (e h)),
     total p A (A.filter (fun x => x + d₁ ∈ A))]
   have hqm : A.card * (A.card - 1) ≤ A.card * A.card :=
     Nat.mul_le_mul_left _ (Nat.sub_le _ _)
