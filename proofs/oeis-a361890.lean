@@ -1,5 +1,18 @@
 import OMAStatements.S_oeis_a361890
 
+-- Credit: @Zamirk, assisted by OpenAI Codex (GPT-6).
+-- Shorter proof of oeis-a361890. Original solution by @tchayen, statement by @azmiozgen.
+-- SPDX-License-Identifier: Apache-2.0
+
+/-!
+The cyclotomic factorization and specialization are adapted from @tchayen's proof.
+https://github.com/lefttosolve2/open-math-agents/blob/7b55b2c2b5b274c299c86dd1d67f404f76a90029/proofs/oeis-a361891.lean
+
+Each block is palindromic up to a tail of zeros. We can prove this without
+computing the block's scale factor. Subtracting a telescoping difference leaves
+an antisymmetric expression that vanishes on the axes for every odd exponent.
+-/
+
 namespace OMA.P_oeis_a361890
 
 open Polynomial Finset OMA.S_oeis_a361890
@@ -113,186 +126,148 @@ private lemma qBinom_eq_prod_cyclotomic (n m : ℕ) (hm : m ≤ n) :
   exact mul_left_cancel₀ (mul_ne_zero (qFact_ne_zero m) (qFact_ne_zero (n - m)))
     ((qFact_mul_qBinom n m hm).trans h1.symm)
 
-private lemma eval_qBinom_eq_zero_of_lt {ζ : ℂ} {d j : ℕ} (hd : 2 ≤ d)
-    (hζ : IsPrimitiveRoot ζ d) (hj1 : 1 ≤ j) (hjd : j < d) :
-    (qBinom d j).eval₂ (Int.castRingHom ℂ) ζ = 0 := by
-  obtain ⟨Q, hQ⟩ : cyclotomic d ℤ ∣ qBinom d j := by
-    rw [qBinom_eq_prod_cyclotomic d j (by omega)]
-    exact Finset.dvd_prod_of_mem _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨hd, le_rfl⟩, by
-      rw [Nat.mod_self, Nat.mod_eq_of_lt hjd]; omega⟩)
-  have hroot : (cyclotomic d ℤ).eval₂ (Int.castRingHom ℂ) ζ = 0 := by
-    rw [← eval_map, map_cyclotomic_int]; exact hζ.isRoot_cyclotomic (by omega)
-  rw [hQ, eval₂_mul, hroot, zero_mul]
+private def row (ζ : ℂ) (n k : ℕ) := (qBinom n k).eval₂ (Int.castRingHom ℂ) ζ
 
-private lemma qLucas {ζ : ℂ} {d : ℕ} (hd : 2 ≤ d) (hζ : IsPrimitiveRoot ζ d) :
-    ∀ n k : ℕ,
-      (qBinom n k).eval₂ (Int.castRingHom ℂ) ζ =
-        ((n / d).choose (k / d) : ℂ) * (qBinom (n % d) (k % d)).eval₂ (Int.castRingHom ℂ) ζ
-  | 0, 0 => by simp [qBinom]
-  | 0, k + 1 => by
-      simp only [qBinom, eval₂_zero, Nat.zero_div, Nat.zero_mod]
-      by_cases h : (k + 1) / d = 0
-      · have hlt : k + 1 < d := (Nat.div_eq_zero_iff.mp h).resolve_left (by omega)
-        rw [Nat.mod_eq_of_lt hlt]; simp [qBinom]
-      · rw [Nat.choose_eq_zero_of_lt (Nat.pos_of_ne_zero h)]; simp
-  | n + 1, 0 => by simp [qBinom]
-  | n + 1, k + 1 => by
-      have hd0 : 0 < d := by omega
-      have hζpow : ∀ a b : ℕ, ζ ^ (d * a + b) = ζ ^ b := fun a b => by
-        rw [pow_add, pow_mul, hζ.pow_eq_one, one_pow, one_mul]
-      have hdm : ∀ x q r : ℕ, d * q + r = x → r < d →
-          (r + 1 < d → (x + 1) / d = q ∧ (x + 1) % d = r + 1) ∧
-          (r + 1 = d → (x + 1) / d = q + 1 ∧ (x + 1) % d = 0) := fun x q r hx _ => by
-        refine ⟨fun h => ?_, fun h => ?_⟩
-        · rw [show x + 1 = d * q + (r + 1) by omega, Nat.mul_add_div hd0, Nat.mul_add_mod,
-            Nat.div_eq_of_lt h, Nat.mod_eq_of_lt h]
-          exact ⟨rfl, rfl⟩
-        · rw [show x + 1 = d * (q + 1) + 0 by nlinarith, Nat.mul_add_div hd0, Nat.mul_add_mod]
-          simp
-      simp only [qBinom, eval₂_add, eval₂_mul, eval₂_pow, eval₂_X,
-        qLucas hd hζ n (k + 1), qLucas hd hζ n k]
-      set q := n / d; set r := n % d; set s := k / d; set t := k % d
-      have hr : r < d := Nat.mod_lt n hd0
-      have ht : t < d := Nat.mod_lt k hd0
-      have hn : d * q + r = n := Nat.div_add_mod n d
-      have hk : d * s + t = k := Nat.div_add_mod k d
-      rcases lt_or_eq_of_le (show r + 1 ≤ d by omega) with hr1 | hr1 <;>
-      rcases lt_or_eq_of_le (show t + 1 ≤ d by omega) with ht1 | ht1
-      · obtain ⟨hn1, hn2⟩ := (hdm n q r hn hr).1 hr1
-        obtain ⟨hk1, hk2⟩ := (hdm k s t hk ht).1 ht1
-        rw [hn1, hn2, hk1, hk2]
-        by_cases hqs : q < s
-        · simp [Nat.choose_eq_zero_of_lt hqs]
-        · by_cases hrt : r < t
-          · simp [qBinom_eq_zero_of_lt hrt, qBinom_eq_zero_of_lt (by omega : r < t + 1),
-              qBinom_eq_zero_of_lt (by omega : r + 1 < t + 1)]
-          · have hsub : n - k = d * (q - s) + (r - t) := by
-              have : d * (q - s) = d * q - d * s := Nat.mul_sub_left_distrib d q s
-              have : d * s ≤ d * q := Nat.mul_le_mul_left d (by omega)
-              omega
-            rw [hsub, hζpow, qBinom]; simp only [eval₂_add, eval₂_mul, eval₂_pow, eval₂_X]; ring
-      · obtain ⟨hn1, hn2⟩ := (hdm n q r hn hr).1 hr1
-        obtain ⟨hk1, hk2⟩ := (hdm k s t hk ht).2 ht1
-        rw [hn1, hn2, hk1, hk2, qBinom_eq_zero_of_lt (by omega : r < t)]
-        simp [qBinom]
-      · obtain ⟨hn1, hn2⟩ := (hdm n q r hn hr).2 hr1
-        obtain ⟨hk1, hk2⟩ := (hdm k s t hk ht).1 ht1
-        rw [hn1, hn2, hk1, hk2]
-        by_cases hqs : q < s
-        · simp [qBinom, Nat.choose_eq_zero_of_lt hqs]
-        · have hsub : n - k = d * (q - s) + (r - t) := by
-            have : d * (q - s) = d * q - d * s := Nat.mul_sub_left_distrib d q s
-            have : d * s ≤ d * q := Nat.mul_le_mul_left d (by omega)
+private lemma vanish {ζ : ℂ} {d n k : ℕ} (hd : 2 ≤ d) (hζ : IsPrimitiveRoot ζ d)
+    (h : n % d < k % d) : row ζ n k = 0 := by
+  unfold row
+  rcases le_or_gt k n with hk | hk
+  · have hn : d ≤ n := by
+      by_contra! hlt
+      rw [Nat.mod_eq_of_lt hlt, Nat.mod_eq_of_lt (hk.trans_lt hlt)] at h
+      omega
+    obtain ⟨Q, hQ⟩ : cyclotomic d ℤ ∣ qBinom n k := by
+      rw [qBinom_eq_prod_cyclotomic n k hk]
+      exact dvd_prod_of_mem _ (mem_filter.mpr ⟨mem_Icc.mpr ⟨hd, hn⟩, h⟩)
+    rw [hQ, eval₂_mul, ← eval_map, map_cyclotomic_int]
+    exact mul_eq_zero_of_left (hζ.isRoot_cyclotomic (by omega)) _
+  · rw [qBinom_eq_zero_of_lt hk, eval₂_zero]
+
+/-- At a primitive root the first s + 1 entries of each block are a scalar
+multiple of row s. The remaining entries vanish. Pascal's rule advances
+through just s rows, and the zero at the end of the preceding block
+keeps the first entry fixed. -/
+private lemma block {ζ : ℂ} {d : ℕ} (hd : 2 ≤ d) (hζ : IsPrimitiveRoot ζ d)
+    (q j s : ℕ) (hs : s < d) (i : ℕ) (hi : i < d) :
+    row ζ (d * q + s) (d * j + i) = row ζ (d * q) (d * j) * row ζ s i := by
+  by_cases hj : q < j
+  · have h := Nat.mul_le_mul_left d hj
+    rw [Nat.mul_succ] at h
+    simp [row, qBinom_eq_zero_of_lt (show d * q + s < d * j + i by omega),
+      qBinom_eq_zero_of_lt (show d * q < d * j by omega)]
+  induction s generalizing i with
+  | zero =>
+    cases i with
+    | zero => simp [row, qBinom]
+    | succ i =>
+      rw [vanish hd hζ (by rw [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt hi]; simp)]
+      simp [row, qBinom]
+  | succ s ih =>
+    cases i with
+    | zero =>
+      change row ζ (d * q + s + 1) (d * j) = _
+      have h : row ζ (d * q + s + 1) (d * j) = row ζ (d * q + s) (d * j) := by
+        cases j with
+        | zero => simp [row, qBinom]
+        | succ j =>
+          have hv : row ζ (d * q + s) (d * j + (d - 1)) = 0 := by
+            apply vanish hd hζ
+            rw [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega : s < d),
+              Nat.mod_eq_of_lt (by omega : d - 1 < d)]
             omega
-          have hz : (qBinom (r + 1) (t + 1)).eval₂ (Int.castRingHom ℂ) ζ = 0 := by
-            rw [hr1]; exact eval_qBinom_eq_zero_of_lt hd hζ (by omega) ht1
-          simp only [qBinom, eval₂_add, eval₂_mul, eval₂_pow, eval₂_X] at hz
-          rw [hsub, hζpow]
-          simp only [qBinom, eval₂_zero, mul_zero]
-          linear_combination (q.choose s : ℂ) * hz
-      · obtain ⟨hn1, hn2⟩ := (hdm n q r hn hr).2 hr1
-        obtain ⟨hk1, hk2⟩ := (hdm k s t hk ht).2 ht1
-        rw [hn1, hn2, hk1, hk2, show t = r by omega, qBinom_self r]
-        by_cases hqs : q < s
-        · simp [qBinom, Nat.choose_eq_zero_of_lt hqs,
-            Nat.choose_eq_zero_of_lt (by omega : q < s + 1),
-            Nat.choose_eq_zero_of_lt (by omega : q + 1 < s + 1)]
-        · have hsub : n - k = d * (q - s) + 0 := by
-            have : d * (q - s) = d * q - d * s := Nat.mul_sub_left_distrib d q s
-            have : d * s ≤ d * q := Nat.mul_le_mul_left d (by omega)
-            omega
-          rw [hsub, hζpow, pow_zero]
-          simp [qBinom, Nat.choose_succ_succ, add_comm]
+          rw [show d * (j + 1) = d * j + (d - 1) + 1 by rw [Nat.mul_succ]; omega]
+          simp only [row, qBinom, eval₂_add, eval₂_mul] at hv ⊢
+          rw [hv, mul_zero, add_zero]
+      rw [h]
+      simpa [row, qBinom] using ih (by omega) 0 (by omega)
+    | succ i =>
+      by_cases h : s < i
+      · rw [vanish hd hζ (by rw [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt hs,
+          Nat.mod_eq_of_lt hi]; omega)]
+        simp [row, qBinom_eq_zero_of_lt (by omega : s + 1 < i + 1)]
+      have he : d * q + s - (d * j + i) = d * (q - j) + (s - i) := by
+        rw [Nat.mul_sub_left_distrib]
+        have := Nat.mul_le_mul_left d (show j ≤ q by omega)
+        omega
+      have step (n k : ℕ) :
+          row ζ (n + 1) (k + 1) = row ζ n (k + 1) + ζ ^ (n - k) * row ζ n k := by
+        simp only [row, qBinom, eval₂_add, eval₂_mul, eval₂_X_pow]
+      change row ζ (d * q + s + 1) (d * j + i + 1) = _
+      rw [step, step s i, Nat.add_assoc (d * j) i 1,
+        ih (by omega) _ hi, ih (by omega) i (by omega), he, pow_add, pow_mul,
+        hζ.pow_eq_one, one_pow, one_mul]
+      ring
 
-private def qAntiSum (n m a b : ℕ) : ℤ[X] :=
-  ∑ k ∈ range m, (qBinom n (k + 1) ^ a * qBinom n k ^ b - qBinom n (k + 1) ^ b * qBinom n k ^ a)
+private def ballot (n m p : ℕ) : ℤ[X] :=
+  (∑ k ∈ range m, (qBinom n (k + 1) - qBinom n k) ^ p) + 1
 
-private lemma eval_qAntiSum_eq_zero {ζ : ℂ} {d n m a b : ℕ} (hd : 2 ≤ d)
-    (hζ : IsPrimitiveRoot ζ d) (hmod : n % d < m % d) (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    (qAntiSum n m a b).eval₂ (Int.castRingHom ℂ) ζ = 0 := by
+private lemma ballot_zero {ζ : ℂ} {d n m p : ℕ} (hd : 2 ≤ d) (hζ : IsPrimitiveRoot ζ d)
+    (hmod : n % d < m % d) (hp : Odd p) :
+    (ballot n m p).eval₂ (Int.castRingHom ℂ) ζ = 0 := by
+  have hp0 : p ≠ 0 := by obtain ⟨k, hk⟩ := hp; omega
   have hd0 : 0 < d := by omega
-  have hnd1 : n % d + 1 < d := by have := Nat.mod_lt m hd0; omega
-  let c : ℕ → ℂ := fun k => (qBinom n k).eval₂ (Int.castRingHom ℂ) ζ
-  let bb : ℕ → ℂ := fun r => (qBinom (n % d) r).eval₂ (Int.castRingHom ℂ) ζ
-  let g : ℂ → ℂ → ℂ := fun x y => x ^ a * y ^ b - x ^ b * y ^ a
-  have hEval : (qAntiSum n m a b).eval₂ (Int.castRingHom ℂ) ζ =
-      ∑ k ∈ range m, g (c (k + 1)) (c k) := by
-    simp only [qAntiSum, eval₂_finsetSum, eval₂_sub, eval₂_mul, eval₂_pow, c, g]
-  rw [hEval]
-  have hpal : ∑ r ∈ range (n % d), g (bb (r + 1)) (bb r) = 0 := by
-    set s := n % d
-    set T := ∑ r ∈ range s, g (bb (r + 1)) (bb r)
-    have hrefl := Finset.sum_range_reflect (fun r => g (bb (r + 1)) (bb r)) s
-    have hneg : T = -T := by
-      change ∑ r ∈ range s, g (bb (r + 1)) (bb r) = -∑ r ∈ range s, g (bb (r + 1)) (bb r)
-      conv_lhs => rw [← hrefl]
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun r hr => ?_
-      have hrs : r < s := mem_range.mp hr
-      have h1 : bb (s - 1 - r + 1) = bb r := by
-        rw [show s - 1 - r + 1 = n % d - r by omega]
-        simp only [bb, qBinom_symm (n % d) r (by omega)]
-      have h2 : bb (s - 1 - r) = bb (r + 1) := by
-        rw [show s - 1 - r = n % d - (r + 1) by omega]
-        simp only [bb, qBinom_symm (n % d) (r + 1) (by omega)]
-      rw [h1, h2]; simp only [g]; ring
-    have : (2 : ℂ) * T = 0 := by linear_combination hneg
-    exact (mul_eq_zero.mp this).resolve_left (by norm_num)
-  have hblock : ∀ j L : ℕ, n % d ≤ L → L ≤ d →
-      ∑ r ∈ range L, g (c (d * j + r + 1)) (c (d * j + r)) = 0 := by
-    intro j L hL1 hL2
-    rw [show L = n % d + (L - n % d) by omega, sum_range_add]
-    have hhead : ∑ r ∈ range (n % d), g (c (d * j + r + 1)) (c (d * j + r)) = 0 := by
-      have hterm : ∀ r ∈ range (n % d),
-          g (c (d * j + r + 1)) (c (d * j + r)) =
-            ((n / d).choose j : ℂ) ^ (a + b) * g (bb (r + 1)) (bb r) := fun r hr => by
-        have hrlt : r < n % d := mem_range.mp hr
-        have h1 : c (d * j + r + 1) = ((n / d).choose j : ℂ) * bb (r + 1) := by
-          rw [show d * j + r + 1 = d * j + (r + 1) by omega]
-          simpa [c, bb, Nat.mul_add_div hd0, Nat.mul_add_mod,
-            Nat.div_eq_of_lt (by omega : r + 1 < d), Nat.mod_eq_of_lt (by omega : r + 1 < d)]
-            using qLucas hd hζ n (d * j + (r + 1))
-        have h2 : c (d * j + r) = ((n / d).choose j : ℂ) * bb r := by
-          simpa [c, bb, Nat.mul_add_div hd0, Nat.mul_add_mod,
-            Nat.div_eq_of_lt (by omega : r < d), Nat.mod_eq_of_lt (by omega : r < d)]
-            using qLucas hd hζ n (d * j + r)
-        rw [h1, h2]; simp only [g, mul_pow, pow_add]; ring
-      rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, hpal, mul_zero]
-    have htail : ∑ x ∈ range (L - n % d),
-        g (c (d * j + (n % d + x) + 1)) (c (d * j + (n % d + x))) = 0 := by
-      refine Finset.sum_eq_zero fun x hx => ?_
-      have hxlt : x < L - n % d := mem_range.mp hx
-      rcases x with _ | x
-      · have hc1 : c (d * j + (n % d + 0) + 1) = 0 := by
-          rw [show d * j + (n % d + 0) + 1 = d * j + (n % d + 1) by omega,
-            show c _ = _ from qLucas hd hζ n _, Nat.mul_add_mod, Nat.mod_eq_of_lt hnd1,
-            qBinom_eq_zero_of_lt (Nat.lt_succ_self _), eval₂_zero, mul_zero]
-        rw [hc1]; simp [g, zero_pow (by omega : a ≠ 0), zero_pow (by omega : b ≠ 0)]
-      · have hc0 : c (d * j + (n % d + (x + 1))) = 0 := by
-          rw [show c _ = _ from qLucas hd hζ n _, Nat.mul_add_mod,
-            Nat.mod_eq_of_lt (by omega : n % d + (x + 1) < d),
-            qBinom_eq_zero_of_lt (by omega : n % d < n % d + (x + 1)), eval₂_zero, mul_zero]
-        rw [hc0]; simp [g, zero_pow (by omega : a ≠ 0), zero_pow (by omega : b ≠ 0)]
-    rw [hhead, htail, add_zero]
-  have hfull : ∀ q : ℕ, ∑ k ∈ range (d * q), g (c (k + 1)) (c k) = 0 := by
-    intro q
+  let c := row ζ n
+  let s := n % d
+  have hs : s + 1 < d := by have := Nat.mod_lt m hd0; unfold s; omega
+  -- Subtract the telescoping part so that crossing a zero costs nothing.
+  let g (x y : ℂ) := (x - y) ^ p - (x ^ p - y ^ p)
+  have antisymm (x y : ℂ) : -g x y = g y x := by
+    unfold g
+    rw [show y - x = -(x - y) by ring, hp.neg_pow]
+    ring
+  have pal (j r : ℕ) (hr : r ≤ s) : c (d * j + (s - r)) = c (d * j + r) := by
+    have hc (i : ℕ) (hi : i < d) :
+        c (d * j + i) = row ζ (d * (n / d)) (d * j) * row ζ s i := by
+      simpa only [s, c, Nat.div_add_mod] using block hd hζ (n / d) j s (by omega) i hi
+    rw [hc _ (by omega), hc _ (by omega)]
+    simp only [row, qBinom_symm s r hr]
+  have zero (j i : ℕ) (hi : s < i) (hi' : i < d) : c (d * j + i) = 0 :=
+    vanish hd hζ (by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hi']; exact hi)
+  let f (k : ℕ) := g (c (k + 1)) (c k)
+  -- The zero tail contributes nothing. Reflection cancels the other pairs.
+  have cancel (j L : ℕ) (hL : s ≤ L) (hLd : L ≤ d) :
+      ∑ i ∈ range L, f (d * j + i) = 0 := by
+    have tail (i : ℕ) (hi : i ∈ range L) (hi' : i ∉ range s) : f (d * j + i) = 0 := by
+      simp only [mem_range] at hi hi'
+      unfold f
+      rcases eq_or_lt_of_le (show s ≤ i by omega) with he | he
+      · rw [Nat.add_assoc, zero j (i + 1) (by omega) (by omega)]
+        simp [g, hp.neg_pow, zero_pow hp0]
+      · simp [g, zero j i he (by omega), zero_pow hp0]
+    rw [← sum_subset (range_mono hL) tail]
+    apply neg_eq_self.mp
+    rw [← sum_neg_distrib]
+    conv_rhs => rw [← sum_range_reflect]
+    refine sum_congr rfl fun i hi => ?_
+    have hi' := mem_range.mp hi
+    unfold f
+    rw [antisymm, Nat.add_assoc, Nat.add_assoc (d * j) (s - 1 - i),
+      show s - 1 - i + 1 = s - i by omega, show s - 1 - i = s - (i + 1) by omega,
+      pal j i (by omega), pal j (i + 1) (by omega)]
+  -- The last, possibly incomplete, block already includes all s pairs.
+  have full (q : ℕ) : ∑ k ∈ range (d * q), f k = 0 := by
     induction q with
     | zero => simp
-    | succ q ih =>
-      rw [mul_add, mul_one, sum_range_add, ih, zero_add]
-      simpa [add_assoc] using hblock q d (by omega) le_rfl
-  rw [← Nat.div_add_mod m d, sum_range_add, hfull (m / d), zero_add]
-  simpa [add_assoc] using hblock (m / d) (m % d) (by omega) (Nat.mod_lt m hd0).le
+    | succ q ih => rw [Nat.mul_succ, sum_range_add, ih, zero_add, cancel q d (by omega) le_rfl]
+  have hf : ∑ k ∈ range m, f k = 0 := by
+    rw [← Nat.div_add_mod m d, sum_range_add, full, zero_add]
+    exact cancel _ _ hmod.le (Nat.mod_lt _ hd0).le
+  -- The remaining telescope runs from 1 down to the zero at index m.
+  have ht := sum_range_sub (fun k => c k ^ p) m
+  have hc : c 0 = 1 := by simp [c, row, qBinom]
+  rw [show c m = 0 from vanish hd hζ hmod, zero_pow hp0, hc, one_pow, zero_sub] at ht
+  unfold f g at hf
+  rw [sum_sub_distrib, ht, sub_neg_eq_add] at hf
+  simpa only [ballot, eval₂_add, eval₂_finsetSum, eval₂_pow, eval₂_sub, eval₂_one, c, row] using hf
 
-private lemma choose_dvd_antiSum (n m a b : ℕ) (hm : m ≤ n) (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    (n.choose m : ℤ) ∣
-      ∑ k ∈ range m,
-        ((n.choose (k + 1) : ℤ) ^ a * (n.choose k : ℤ) ^ b -
-          (n.choose (k + 1) : ℤ) ^ b * (n.choose k : ℤ) ^ a) := by
+/-- Every odd power works, and the sum can end at any m ≤ n. -/
+theorem odd_ballot (n m p : ℕ) (hm : m ≤ n) (hp : Odd p) :
+    (n.choose m : ℤ) ∣ ∑ k ∈ range (m + 1),
+      ((n.choose k : ℤ) - if k = 0 then 0 else (n.choose (k - 1) : ℤ)) ^ p := by
   have hmon : (qBinom n m).Monic := by
     rw [qBinom_eq_prod_cyclotomic n m hm]
     exact monic_prod_of_monic _ _ fun d _ => cyclotomic.monic d ℤ
-  have hrat : (qBinom n m).map (Int.castRingHom ℚ) ∣ (qAntiSum n m a b).map (Int.castRingHom ℚ) := by
+  have hrat : (qBinom n m).map (Int.castRingHom ℚ) ∣ (ballot n m p).map (Int.castRingHom ℚ) := by
     rw [qBinom_eq_prod_cyclotomic n m hm, Polynomial.map_prod]
     simp_rw [map_cyclotomic_int]
     refine Finset.prod_dvd_of_coprime (fun _ _ _ _ hne => cyclotomic.isCoprime_rat hne) fun d hd => ?_
@@ -302,8 +277,9 @@ private lemma choose_dvd_antiSum (n m a b : ℕ) (hm : m ≤ n) (ha : 1 ≤ a) (
     apply minpoly.dvd ℚ
     rw [aeval_def, eval₂_map,
       show (algebraMap ℚ ℂ).comp (Int.castRingHom ℚ) = Int.castRingHom ℂ by ext; simp]
-    exact eval_qAntiSum_eq_zero hd.1.1 hζ hd.2 ha hb
-  have hpoly : qBinom n m ∣ qAntiSum n m a b := by
+    exact ballot_zero hd.1.1 hζ hd.2 hp
+  -- Divide over the integers using the monic divisor, then evaluate at 1.
+  have hpoly : qBinom n m ∣ ballot n m p := by
     rw [← modByMonic_eq_zero_iff_dvd hmon]
     apply Polynomial.map_injective (Int.castRingHom ℚ) Int.cast_injective
     rw [Polynomial.map_zero, Polynomial.map_modByMonic _ hmon,
@@ -312,50 +288,19 @@ private lemma choose_dvd_antiSum (n m a b : ℕ) (hm : m ≤ n) (ha : 1 ≤ a) (
   obtain ⟨Q, hQ⟩ := hpoly
   refine ⟨Q.eval 1, ?_⟩
   have hev := congr_arg (Polynomial.eval 1) hQ
-  simpa only [qAntiSum, eval_mul, eval_finsetSum, eval_sub, eval_pow, eval_one_qBinom] using hev
+  rw [sum_range_succ']
+  simpa [ballot, eval_finsetSum, eval_one_qBinom] using hev
 
-private lemma main_proof : ∀ n : ℕ, S 1 n ∣ S 7 n := by
-  intro n
-  set m := n / 2
-  have hm : m ≤ n := Nat.div_le_self n 2
-  let f : ℕ → ℤ := fun k => (n.choose k : ℤ)
-  let g : ℕ → ℤ := fun k => if k = 0 then 0 else (n.choose (k - 1) : ℤ)
-  have htel : ∀ r : ℕ, 1 ≤ r →
-      (∑ k ∈ range (m + 1), (f k ^ r - g k ^ r)) = (n.choose m : ℤ) ^ r := fun r hr => by
-    induction m with
-    | zero => simp [f, g, zero_pow (by omega : r ≠ 0)]
-    | succ k ih => rw [sum_range_succ, ih]; simp [f, g]
-  have hS1 : S 1 n = (n.choose m : ℤ) := by
-    simpa [S, f, g] using htel 1 le_rfl
-  rw [hS1]
-  have hS7 : S 7 n =
-      (∑ k ∈ range (m + 1), (f k ^ 7 - g k ^ 7)) -
-        7 * (∑ k ∈ range (m + 1), (f k ^ 6 * g k - f k * g k ^ 6)) +
-        21 * (∑ k ∈ range (m + 1), (f k ^ 5 * g k ^ 2 - f k ^ 2 * g k ^ 5)) -
-        35 * (∑ k ∈ range (m + 1), (f k ^ 4 * g k ^ 3 - f k ^ 3 * g k ^ 4)) := by
-    change ∑ k ∈ range (m + 1), (f k - g k) ^ 7 = _
-    have hexp : ∀ k, (f k - g k) ^ 7 = (f k ^ 7 - g k ^ 7) -
-        7 * (f k ^ 6 * g k - f k * g k ^ 6) +
-        21 * (f k ^ 5 * g k ^ 2 - f k ^ 2 * g k ^ 5) -
-        35 * (f k ^ 4 * g k ^ 3 - f k ^ 3 * g k ^ 4) := fun k => by ring
-    simp_rw [hexp]; simp only [sum_add_distrib, sum_sub_distrib, ← Finset.mul_sum]
-  have hanti : ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
-      (n.choose m : ℤ) ∣ ∑ k ∈ range (m + 1), (f k ^ a * g k ^ b - f k ^ b * g k ^ a) := by
-    intro a b ha hb
-    rw [Finset.sum_range_succ']
-    simpa [f, g, zero_pow (by omega : a ≠ 0), zero_pow (by omega : b ≠ 0)] using
-      choose_dvd_antiSum n m a b hm ha hb
-  rw [hS7, htel 7 (by omega)]
-  exact dvd_sub
-    (dvd_add
-      (dvd_sub (dvd_pow_self _ (by omega))
-        (dvd_mul_of_dvd_right (by simpa only [pow_one] using hanti 6 1 (by omega) le_rfl) 7))
-      (dvd_mul_of_dvd_right (hanti 5 2 (by omega) (by omega)) 21))
-    (dvd_mul_of_dvd_right (hanti 4 3 (by omega) (by omega)) 35)
+theorem odd_power (p : ℕ) (hp : Odd p) (n : ℕ) : S 1 n ∣ S p n := by
+  have h : S 1 n = (n.choose (n / 2) : ℤ) := by
+    rw [S, sum_range_succ']
+    simpa using congrArg (fun z : ℤ => z + 1)
+      (sum_range_sub (fun k => (n.choose k : ℤ)) (n / 2))
+  rw [h]
+  exact odd_ballot n (n / 2) p (Nat.div_le_self n 2) hp
 
 end
-
 end OMA.P_oeis_a361890
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a361890.main :=
-  OMA.P_oeis_a361890.main_proof
+  OMA.P_oeis_a361890.odd_power 7 ⟨3, rfl⟩
