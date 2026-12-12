@@ -30,7 +30,6 @@ noncomputable def zp : Sec 2 →ₗ[L] Sec 1 where
     funext j; fin_cases j; simp; ring
 
 lemma zi0 (a : Sec 1) : zi a 0 = LaurentPolynomial.T 1 * a 0 := rfl
-lemma zi1 (a : Sec 1) : zi a 1 = a 0 := rfl
 lemma zp0 (b : Sec 2) : zp b 0 = b 0 - LaurentPolynomial.T 1 * b 1 := rfl
 
 lemma reg_easy {r : ℕ} (d : Fin r → ℤ) (m : ℤ) (h : ∀ j, -1 ≤ d j + (m - 1)) : reg d m := by
@@ -38,11 +37,11 @@ lemma reg_easy {r : ℕ} (d : Fin r → ℤ) (m : ℤ) (h : ∀ j, -1 ≤ d j + 
   refine ⟨fun j => AddMonoidAlgebra.ofCoeff ((a j).coeff.filter (fun k => 0 ≤ k)),
     fun j => AddMonoidAlgebra.ofCoeff ((a j).coeff.filter (fun k => ¬ 0 ≤ k)), ?_, ?_, ?_⟩
   · intro j k hk
-    simp only [Bool.false_eq_true, if_false] at hk
+    simp at hk
     show Finsupp.filter _ _ k = 0
     rw [Finsupp.filter_apply_neg]; omega
   · intro j k hk
-    simp only [if_true] at hk
+    simp at hk
     show Finsupp.filter _ _ k = 0
     have := h j
     rw [Finsupp.filter_apply_neg]; omega
@@ -70,26 +69,17 @@ lemma ses : SES ![(-2 : ℤ)] ![(-1 : ℤ), -1] ![(0 : ℤ)] zi zp := by
     fin_cases j
     · show (zi a 0).coeff k = 0
       rw [zi0, cT]
-      cases v
-      · simp at hk; exact ha 0 (k - 1) (by simp; omega)
-      · simp at hk; exact ha 0 (k - 1) (by simp; omega)
-    · show (zi a 1).coeff k = 0
-      rw [zi1]
-      cases v
-      · simp at hk; exact ha 0 k (by simp; omega)
-      · simp at hk; exact ha 0 k (by simp; omega)
+      cases v <;> simp at hk <;> exact ha 0 (k - 1) (by simp; omega)
+    · show (a 0).coeff k = 0
+      cases v <;> simp at hk <;> exact ha 0 k (by simp; omega)
   · intro b hb j k hk
     fin_cases j
     show (zp b 0).coeff k = 0
     rw [zp0, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, cT]
-    cases v
-    · simp at hk
-      rw [hb 0 k (by simp; omega), hb 1 (k - 1) (by simp; omega), sub_zero]
-    · simp at hk
+    cases v <;> simp at hk <;>
       rw [hb 0 k (by simp; omega), hb 1 (k - 1) (by simp; omega), sub_zero]
   · intro a a' h
     have := congrFun h 1
-    rw [zi1, zi1] at this
     funext j; fin_cases j; exact this
   · intro b hb
     constructor
@@ -114,7 +104,8 @@ lemma ses : SES ![(-2 : ℤ)] ![(-1 : ℤ), -1] ![(0 : ℤ)] zi zp := by
     · rintro ⟨a, _, rfl⟩
       funext j; fin_cases j
       show zp (zi a) 0 = 0
-      rw [zp0, zi0, zi1, sub_self]
+      rw [zp0, zi0]
+      exact sub_self _
   · intro c hc
     cases v
     · refine ⟨![c 0, 0], ?_, ?_⟩
@@ -132,9 +123,9 @@ lemma ses : SES ![(-2 : ℤ)] ![(-1 : ℤ), -1] ![(0 : ℤ)] zi zp := by
         · simp at hk
           show (c 0 - AddMonoidAlgebra.single t ((c 0).coeff t)).coeff k = 0
           rw [AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, cS]
-          by_cases hkt : t = k
+          split_ifs with hkt
           · subst hkt; simp
-          · rw [if_neg hkt, hc 0 k (by simp; omega), sub_zero]
+          · rw [hc 0 k (by simp; omega), sub_zero]
         · simp at hk
           show (-AddMonoidAlgebra.single (t - 1) ((c 0).coeff t) : L).coeff k = 0
           rw [AddMonoidAlgebra.coeff_neg, Finsupp.neg_apply, cS, if_neg (by omega), neg_zero]
@@ -151,5 +142,5 @@ open OMA.S_mo_149734 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_149734.main) := by
   intro h
   exact not_reg (@h 1 2 1 ![-2] ![-1, -1] ![0] zi zp 1 ses
-    (reg_easy _ _ (fun j => by fin_cases j; simp))
+    (reg_easy _ _ (fun j => by fin_cases j <;> simp))
     (reg_easy _ _ (fun j => by fin_cases j <;> simp)))
