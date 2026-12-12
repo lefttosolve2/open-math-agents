@@ -21,7 +21,7 @@ forbids any four collinear points on the curve. Choosing `t_k = tan(k * π / m)`
 
 namespace Erdos588Proof
 
-open Erdos588 EuclideanGeometry Filter Asymptotics
+open Erdos588 EuclideanGeometry Filter Asymptotics Finset PiLp
 open scoped EuclideanGeometry
 
 private noncomputable def mkPt (x y : ℝ) : ℝ² :=
@@ -50,7 +50,7 @@ private lemma mem_affineSpan_pair_iff {a b x : ℝ²} (hab : a ≠ b) :
     ext k
     have hx' := congr_arg (fun p : ℝ² => p k) hrx
     have hb' := congr_arg (fun p : ℝ² => p k) hrb
-    simp only [vadd_eq_add, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at hx' hb' ⊢
+    simp only [vadd_eq_add, add_apply, smul_apply, smul_eq_mul] at hx' hb' ⊢
     field_simp
     linear_combination rb * hx' - rx * hb'
   · rintro ⟨t, rfl⟩
@@ -76,14 +76,14 @@ private lemma affineSpan_pair_eq_of_mem {a b p q : ℝ²} (hab : a ≠ b) (hpq :
       rw [mem_affineSpan_pair_iff hpq]
       refine ⟨-t1 / (t2 - t1), ?_⟩
       ext k
-      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+      simp only [add_apply, smul_apply, smul_eq_mul]
       field_simp
       ring
     have hb_mem : b ∈ affineSpan ℝ ({(1 - t1) • a + t1 • b, (1 - t2) • a + t2 • b} : Set ℝ²) := by
       rw [mem_affineSpan_pair_iff hpq]
       refine ⟨(1 - t1) / (t2 - t1), ?_⟩
       ext k
-      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+      simp only [add_apply, smul_apply, smul_eq_mul]
       field_simp
       ring
     rw [affineSpan_le]
@@ -92,12 +92,12 @@ private lemma affineSpan_pair_eq_of_mem {a b p q : ℝ²} (hab : a ≠ b) (hpq :
     · exact ha_mem
     · exact hb_mem
 
-private lemma mem_affineSpan_pair_iff_det3 {a b c : ℝ²} (hab : a ≠ b) :
+private lemma mspid {a b c : ℝ²} (hab : a ≠ b) :
     c ∈ affineSpan ℝ ({a, b} : Set ℝ²) ↔ det3 a b c = 0 := by
   rw [mem_affineSpan_pair_iff hab]
   constructor
   · rintro ⟨t, rfl⟩
-    simp only [det3, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    simp only [det3, add_apply, smul_apply, smul_eq_mul]
     ring
   · intro hdet
     have hne : 0 < (b 0 - a 0) ^ 2 + (b 1 - a 1) ^ 2 := by
@@ -115,13 +115,13 @@ private lemma mem_affineSpan_pair_iff_det3 {a b c : ℝ²} (hab : a ≠ b) :
       div_mul_cancel₀ _ hne.ne'
     ext k
     fin_cases k
-    · simp only [Fin.zero_eta, Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    · simp only [Fin.zero_eta, Fin.isValue, add_apply, smul_apply, smul_eq_mul]
       have hmul : ((1 - t) * a 0 + t * b 0) * ((b 0 - a 0) ^ 2 + (b 1 - a 1) ^ 2) =
           c 0 * ((b 0 - a 0) ^ 2 + (b 1 - a 1) ^ 2) := by
         dsimp only [det3] at hdet
         linear_combination (b 0 - a 0) * ht_mul + (b 1 - a 1) * hdet
       exact (mul_right_cancel₀ hne.ne' hmul).symm
-    · simp only [Fin.mk_one, Fin.isValue, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    · simp only [Fin.mk_one, Fin.isValue, add_apply, smul_apply, smul_eq_mul]
       have hmul : ((1 - t) * a 1 + t * b 1) * ((b 0 - a 0) ^ 2 + (b 1 - a 1) ^ 2) =
           c 1 * ((b 0 - a 0) ^ 2 + (b 1 - a 1) ^ 2) := by
         dsimp only [det3] at hdet
@@ -130,7 +130,7 @@ private lemma mem_affineSpan_pair_iff_det3 {a b c : ℝ²} (hab : a ≠ b) :
 
 private lemma collinear_triple_iff_det3 {a b c : ℝ²} (hab : a ≠ b) :
     Collinear ℝ ({a, b, c} : Set ℝ²) ↔ det3 a b c = 0 := by
-  rw [← mem_affineSpan_pair_iff_det3 hab]
+  rw [← mspid hab]
   constructor
   · intro hcol
     rcases (collinear_iff_of_mem (show a ∈ ({a, b, c} : Set ℝ²) by simp)).mp hcol with ⟨v, hv⟩
@@ -145,7 +145,7 @@ private lemma collinear_triple_iff_det3 {a b c : ℝ²} (hab : a ≠ b) :
     ext k
     have hb' := congr_arg (fun p : ℝ² => p k) hrb
     have hc' := congr_arg (fun p : ℝ² => p k) hrc
-    simp only [vadd_eq_add, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at hb' hc' ⊢
+    simp only [vadd_eq_add, add_apply, smul_apply, smul_eq_mul] at hb' hc' ⊢
     field_simp
     linear_combination rb * hc' - rc * hb'
   · intro hc
@@ -166,10 +166,10 @@ private lemma linesWithPointsFor_three_upper {S : Set ℝ²} (hS : S.Finite) :
     Sf.offDiag.image (fun pq => affineSpan ℝ ({pq.1, pq.2} : Set ℝ²))
   have hsub_det : linesWithPointsFor 3 S ⊆ (detLines : Set (AffineSubspace ℝ ℝ²)) := by
     rintro L ⟨⟨p, hp, q, hq, hpq, rfl⟩, _⟩
-    rw [Finset.mem_coe, Finset.mem_image]
-    refine ⟨(p, q), Finset.mem_offDiag.mpr ⟨?_, ?_, hpq⟩, rfl⟩
-    · rwa [← Finset.mem_coe, hSf_coe]
-    · rwa [← Finset.mem_coe, hSf_coe]
+    rw [mem_coe, mem_image]
+    refine ⟨(p, q), mem_offDiag.mpr ⟨?_, ?_, hpq⟩, rfl⟩
+    · rwa [← mem_coe, hSf_coe]
+    · rwa [← mem_coe, hSf_coe]
   have hL_fin : (linesWithPointsFor 3 S).Finite := detLines.finite_toSet.subset hsub_det
   refine ⟨hL_fin, ?_⟩
   let Lf : Finset (AffineSubspace ℝ ℝ²) := hL_fin.toFinset
@@ -183,21 +183,21 @@ private lemma linesWithPointsFor_three_upper {S : Set ℝ²} (hS : S.Finite) :
     have hncard : ((L : Set ℝ²) ∩ S).ncard = 3 := hL_mem.2
     have hfilt_coe : ((Sf.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
       ext p
-      simp only [Finset.mem_coe, Finset.mem_filter, Set.mem_inter_iff, Sf, Set.Finite.mem_toFinset]
+      simp only [mem_coe, mem_filter, Set.mem_inter_iff, Sf, Set.Finite.mem_toFinset]
       exact ⟨fun h => ⟨h.2, h.1⟩, fun h => ⟨h.2, h.1⟩⟩
     have hcard3 : (Sf.filter (fun p => p ∈ L)).card = 3 := by
       rw [← Set.ncard_coe_finset, hfilt_coe, hncard]
-    simp [pairs, Finset.offDiag_card, hcard3]
+    simp [pairs, offDiag_card, hcard3]
   have hpairs_disj : (Lf : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint pairs := by
     intro L1 hL1 L2 hL2 hne
-    refine Finset.disjoint_left.mpr ?_
+    refine disjoint_left.mpr ?_
     intro pq hpq1 hpq2
-    rcases Finset.mem_offDiag.mp hpq1 with ⟨hp1, hq1, hpq_ne⟩
-    rcases Finset.mem_offDiag.mp hpq2 with ⟨hp2, hq2, _⟩
-    have hpL1 : pq.1 ∈ L1 := (Finset.mem_filter.mp hp1).2
-    have hqL1 : pq.2 ∈ L1 := (Finset.mem_filter.mp hq1).2
-    have hpL2 : pq.1 ∈ L2 := (Finset.mem_filter.mp hp2).2
-    have hqL2 : pq.2 ∈ L2 := (Finset.mem_filter.mp hq2).2
+    rcases mem_offDiag.mp hpq1 with ⟨hp1, hq1, hpq_ne⟩
+    rcases mem_offDiag.mp hpq2 with ⟨hp2, hq2, _⟩
+    have hpL1 : pq.1 ∈ L1 := (mem_filter.mp hp1).2
+    have hqL1 : pq.2 ∈ L1 := (mem_filter.mp hq1).2
+    have hpL2 : pq.1 ∈ L2 := (mem_filter.mp hp2).2
+    have hqL2 : pq.2 ∈ L2 := (mem_filter.mp hq2).2
     rcases (hL_fin.mem_toFinset.mp hL1).1 with ⟨a1, _, b1, _, hab1, rfl⟩
     rcases (hL_fin.mem_toFinset.mp hL2).1 with ⟨a2, _, b2, _, hab2, rfl⟩
     have h1 := affineSpan_pair_eq_of_mem hab1 hpq_ne hpL1 hqL1
@@ -205,16 +205,16 @@ private lemma linesWithPointsFor_three_upper {S : Set ℝ²} (hS : S.Finite) :
     exact hne (h1.symm.trans h2)
   have hpairs_sub : Lf.biUnion pairs ⊆ Sf.offDiag := by
     intro pq hpq
-    rcases Finset.mem_biUnion.mp hpq with ⟨L, _, hmem⟩
-    rcases Finset.mem_offDiag.mp hmem with ⟨hp, hq, hne⟩
-    exact Finset.mem_offDiag.mpr ⟨(Finset.mem_filter.mp hp).1, (Finset.mem_filter.mp hq).1, hne⟩
+    rcases mem_biUnion.mp hpq with ⟨L, _, hmem⟩
+    rcases mem_offDiag.mp hmem with ⟨hp, hq, hne⟩
+    exact mem_offDiag.mpr ⟨(mem_filter.mp hp).1, (mem_filter.mp hq).1, hne⟩
   have hcount : Lf.card * 6 ≤ Sf.offDiag.card := by
     calc
       Lf.card * 6 = ∑ _L ∈ Lf, 6 := by simp
-      _ = ∑ L ∈ Lf, (pairs L).card := (Finset.sum_congr rfl hpairs_card).symm
-      _ = (Lf.biUnion pairs).card := (Finset.card_biUnion hpairs_disj).symm
-      _ ≤ Sf.offDiag.card := Finset.card_le_card hpairs_sub
-  rw [Finset.offDiag_card, hSf_card, hLf_card] at hcount
+      _ = ∑ L ∈ Lf, (pairs L).card := (sum_congr rfl hpairs_card).symm
+      _ = (Lf.biUnion pairs).card := (card_biUnion hpairs_disj).symm
+      _ ≤ Sf.offDiag.card := card_le_card hpairs_sub
+  rw [offDiag_card, hSf_card, hLf_card] at hcount
   have hmul_sub : S.ncard * S.ncard - S.ncard = S.ncard * (S.ncard - 1) := by
     rcases Nat.eq_zero_or_pos S.ncard with h0 | hpos
     · simp [h0]
@@ -242,14 +242,14 @@ private lemma numLinesWithPointsMax_three_upper (n : ℕ) :
       exact Nat.zero_le _
   exact le_trans (Nat.mul_le_mul_right 6 hle) (Nat.div_mul_le_self _ 6)
 
-private noncomputable def curvePt (t : ℝ) : ℝ² :=
+private noncomputable def cp (t : ℝ) : ℝ² :=
   mkPt (t / (t ^ 2 + 1)) (t ^ 3 / (t ^ 2 + 1))
 
-private lemma curvePt_injective : Function.Injective curvePt := by
+private lemma curvePt_injective : Function.Injective cp := by
   intro s t hst
   have h0 := congr_arg (fun p : ℝ² => p 0) hst
   have h1 := congr_arg (fun p : ℝ² => p 1) hst
-  simp only [curvePt, mkPt_zero, mkPt_one] at h0 h1
+  simp only [cp, mkPt_zero, mkPt_one] at h0 h1
   have hs_pos : 0 < s ^ 2 + 1 := by positivity
   have ht_pos : 0 < t ^ 2 + 1 := by positivity
   by_cases hs : s = 0
@@ -271,18 +271,18 @@ private lemma curvePt_injective : Function.Injective curvePt := by
     exact (div_left_inj' ht_pos.ne').mp h0
 
 private lemma det3_curvePt (t1 t2 t3 : ℝ) :
-    (t1 ^ 2 + 1) * (t2 ^ 2 + 1) * (t3 ^ 2 + 1) * det3 (curvePt t1) (curvePt t2) (curvePt t3) =
+    (t1 ^ 2 + 1) * (t2 ^ 2 + 1) * (t3 ^ 2 + 1) * det3 (cp t1) (cp t2) (cp t3) =
       (t2 - t1) * (t3 - t1) * (t3 - t2) * (t1 + t2 + t3 - t1 * t2 * t3) := by
-  simp only [det3, curvePt, mkPt_zero, mkPt_one]
+  simp only [det3, cp, mkPt_zero, mkPt_one]
   have h1 : t1 ^ 2 + 1 ≠ 0 := by positivity
   have h2 : t2 ^ 2 + 1 ≠ 0 := by positivity
   have h3 : t3 ^ 2 + 1 ≠ 0 := by positivity
   field_simp
   ring
 
-private lemma collinear_curvePt_iff {t1 t2 t3 : ℝ} (h12 : t1 ≠ t2) (h13 : t1 ≠ t3) (h23 : t2 ≠ t3) :
-    Collinear ℝ ({curvePt t1, curvePt t2, curvePt t3} : Set ℝ²) ↔ t1 + t2 + t3 = t1 * t2 * t3 := by
-  have hp12 : curvePt t1 ≠ curvePt t2 := fun h => h12 (curvePt_injective h)
+private lemma cti {t1 t2 t3 : ℝ} (h12 : t1 ≠ t2) (h13 : t1 ≠ t3) (h23 : t2 ≠ t3) :
+    Collinear ℝ ({cp t1, cp t2, cp t3} : Set ℝ²) ↔ t1 + t2 + t3 = t1 * t2 * t3 := by
+  have hp12 : cp t1 ≠ cp t2 := fun h => h12 (curvePt_injective h)
   rw [collinear_triple_iff_det3 hp12]
   have hpos : (t1 ^ 2 + 1) * (t2 ^ 2 + 1) * (t3 ^ 2 + 1) ≠ 0 := by positivity
   have hdiff : (t2 - t1) * (t3 - t1) * (t3 - t2) ≠ 0 :=
@@ -299,17 +299,17 @@ private lemma collinear_curvePt_iff {t1 t2 t3 : ℝ} (h12 : t1 ≠ t2) (h13 : t1
     rw [hzero, mul_zero] at hid
     exact (mul_eq_zero.mp hid).resolve_left hpos
 
-private lemma nonCollinearFor_four_curvePt {S : Set ℝ²} (hS : S ⊆ Set.range curvePt) :
+private lemma nonCollinearFor_four_curvePt {S : Set ℝ²} (hS : S ⊆ Set.range cp) :
     NonCollinearFor 4 S := by
   intro A hAS hAfin hAcard hcol
   classical
   have hAf_card : hAfin.toFinset.card = 4 := by
     rw [← Set.ncard_coe_finset, hAfin.coe_toFinset, hAcard]
-  rcases Finset.card_eq_succ.mp hAf_card with ⟨p1, A1, hp1, hA_eq, h1⟩
-  rcases Finset.card_eq_succ.mp h1 with ⟨p2, A2, hp2, rfl, h2⟩
-  rcases Finset.card_eq_succ.mp h2 with ⟨p3, A3, hp3, rfl, h3⟩
-  rcases Finset.card_eq_one.mp h3 with ⟨p4, rfl⟩
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hp1 hp2 hp3
+  rcases card_eq_succ.mp hAf_card with ⟨p1, A1, hp1, hA_eq, h1⟩
+  rcases card_eq_succ.mp h1 with ⟨p2, A2, hp2, rfl, h2⟩
+  rcases card_eq_succ.mp h2 with ⟨p3, A3, hp3, rfl, h3⟩
+  rcases card_eq_one.mp h3 with ⟨p4, rfl⟩
+  simp only [mem_insert, mem_singleton, not_or] at hp1 hp2 hp3
   have hmem : ∀ p ∈ ({p1, p2, p3, p4} : Set ℝ²), p ∈ A := by
     intro p hp
     rw [← hAfin.coe_toFinset, ← hA_eq]
@@ -325,13 +325,13 @@ private lemma nonCollinearFor_four_curvePt {S : Set ℝ²} (hS : S ⊆ Set.range
   have ht24 : t2 ≠ t4 := fun h => hp2.2 (by rw [h])
   have ht34 : t3 ≠ t4 := fun h => hp3 (by rw [h])
   have hc123 : t1 + t2 + t3 = t1 * t2 * t3 :=
-    (collinear_curvePt_iff ht12 ht13 ht23).mp (hcol.subset fun x hx =>
+    (cti ht12 ht13 ht23).mp (hcol.subset fun x hx =>
       hmem x (by simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢; tauto))
   have hc124 : t1 + t2 + t4 = t1 * t2 * t4 :=
-    (collinear_curvePt_iff ht12 ht14 ht24).mp (hcol.subset fun x hx =>
+    (cti ht12 ht14 ht24).mp (hcol.subset fun x hx =>
       hmem x (by simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢; tauto))
   have hc134 : t1 + t3 + t4 = t1 * t3 * t4 :=
-    (collinear_curvePt_iff ht13 ht14 ht34).mp (hcol.subset fun x hx =>
+    (cti ht13 ht14 ht34).mp (hcol.subset fun x hx =>
       hmem x (by simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢; tauto))
   have h12 : t1 * t2 = 1 := by
     have : (t3 - t4) * (1 - t1 * t2) = 0 := by linarith
@@ -427,12 +427,12 @@ private lemma tan_triple_sum_eq_mul {m : ℕ} (hm : Odd m) {i j k : ℕ} (hdvd :
   linarith
 
 private lemma card_zeroSum_triples_ge (m : ℕ) (hm : 3 ≤ m) :
-    m ^ 2 ≤ 6 * ((Finset.powersetCard 3 (Finset.univ : Finset (Fin m))).filter
+    m ^ 2 ≤ 6 * ((powersetCard 3 (univ : Finset (Fin m))).filter
       (fun T => m ∣ ∑ x ∈ T, x.val)).card + 3 * m := by
   classical
   have hm0 : 0 < m := by omega
   let Triples : Finset (Finset (Fin m)) :=
-    (Finset.powersetCard 3 (Finset.univ : Finset (Fin m))).filter (fun T => m ∣ ∑ x ∈ T, x.val)
+    (powersetCard 3 (univ : Finset (Fin m))).filter (fun T => m ∣ ∑ x ∈ T, x.val)
   let third : Fin m × Fin m → Fin m := fun p =>
     ⟨(2 * m - p.1.val - p.2.val) % m, Nat.mod_lt _ hm0⟩
   have hthird_dvd : ∀ p : Fin m × Fin m, m ∣ p.1.val + p.2.val + (third p).val := by
@@ -447,21 +447,21 @@ private lemma card_zeroSum_triples_ge (m : ℕ) (hm : 3 ≤ m) :
               Nat.ModEq.add_left _ (Nat.mod_modEq _ m)
         _ = 2 * m := hadd
     exact Nat.modEq_zero_iff_dvd.mp (hmod.trans (Nat.modEq_zero_iff_dvd.mpr ⟨2, by ring⟩))
-  let bad1 : Finset (Fin m × Fin m) := Finset.univ.filter (fun p => p.1 = p.2)
-  let bad2 : Finset (Fin m × Fin m) := Finset.univ.filter (fun p => p.1 = third p)
-  let bad3 : Finset (Fin m × Fin m) := Finset.univ.filter (fun p => p.2 = third p)
+  let bad1 : Finset (Fin m × Fin m) := univ.filter (fun p => p.1 = p.2)
+  let bad2 : Finset (Fin m × Fin m) := univ.filter (fun p => p.1 = third p)
+  let bad3 : Finset (Fin m × Fin m) := univ.filter (fun p => p.2 = third p)
   have hbad1_card : bad1.card ≤ m := by
-    have hsub : bad1 ⊆ Finset.univ.image (fun i : Fin m => (i, i)) := by
+    have hsub : bad1 ⊆ univ.image (fun i : Fin m => (i, i)) := by
       intro p hp
-      have heq : p.1 = p.2 := (Finset.mem_filter.mp hp).2
-      exact Finset.mem_image.mpr ⟨p.1, Finset.mem_univ _, Prod.ext rfl heq⟩
-    exact le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by simp))
+      have heq : p.1 = p.2 := (mem_filter.mp hp).2
+      exact mem_image.mpr ⟨p.1, mem_univ _, Prod.ext rfl heq⟩
+    exact le_trans (card_le_card hsub) (le_trans card_image_le (by simp))
   have hbad2_card : bad2.card ≤ m := by
     let f2 : Fin m → Fin m × Fin m := fun i => (i, ⟨(2 * m - 2 * i.val) % m, Nat.mod_lt _ hm0⟩)
-    have hsub : bad2 ⊆ Finset.univ.image f2 := by
+    have hsub : bad2 ⊆ univ.image f2 := by
       intro p hp
-      have heq : p.1 = third p := (Finset.mem_filter.mp hp).2
-      refine Finset.mem_image.mpr ⟨p.1, Finset.mem_univ _, Prod.ext rfl ?_⟩
+      have heq : p.1 = third p := (mem_filter.mp hp).2
+      refine mem_image.mpr ⟨p.1, mem_univ _, Prod.ext rfl ?_⟩
       apply Fin.ext
       have hdvd := hthird_dvd p
       rw [← heq] at hdvd
@@ -480,13 +480,13 @@ private lemma card_zeroSum_triples_ge (m : ℕ) (hm : 3 ≤ m) :
       have hlt1 : (2 * m - 2 * p.1.val) % m < m := Nat.mod_lt _ hm0
       have hlt2 : p.2.val < m := p.2.isLt
       rwa [Nat.ModEq, Nat.mod_eq_of_lt hlt1, Nat.mod_eq_of_lt hlt2] at hsame
-    exact le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by simp))
+    exact le_trans (card_le_card hsub) (le_trans card_image_le (by simp))
   have hbad3_card : bad3.card ≤ m := by
     let f3 : Fin m → Fin m × Fin m := fun j => (⟨(2 * m - 2 * j.val) % m, Nat.mod_lt _ hm0⟩, j)
-    have hsub : bad3 ⊆ Finset.univ.image f3 := by
+    have hsub : bad3 ⊆ univ.image f3 := by
       intro p hp
-      have heq : p.2 = third p := (Finset.mem_filter.mp hp).2
-      refine Finset.mem_image.mpr ⟨p.2, Finset.mem_univ _, Prod.ext ?_ rfl⟩
+      have heq : p.2 = third p := (mem_filter.mp hp).2
+      refine mem_image.mpr ⟨p.2, mem_univ _, Prod.ext ?_ rfl⟩
       apply Fin.ext
       have hdvd := hthird_dvd p
       rw [← heq] at hdvd
@@ -505,56 +505,56 @@ private lemma card_zeroSum_triples_ge (m : ℕ) (hm : 3 ≤ m) :
       have hlt1 : (2 * m - 2 * p.2.val) % m < m := Nat.mod_lt _ hm0
       have hlt2 : p.1.val < m := p.1.isLt
       rwa [Nat.ModEq, Nat.mod_eq_of_lt hlt1, Nat.mod_eq_of_lt hlt2] at hsame
-    exact le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by simp))
+    exact le_trans (card_le_card hsub) (le_trans card_image_le (by simp))
   let Good : Finset (Fin m × Fin m) :=
-    Finset.univ.filter (fun p => p.1 ≠ p.2 ∧ p.1 ≠ third p ∧ p.2 ≠ third p)
-  have hcover : (Finset.univ : Finset (Fin m × Fin m)) ⊆ Good ∪ bad1 ∪ bad2 ∪ bad3 := by
+    univ.filter (fun p => p.1 ≠ p.2 ∧ p.1 ≠ third p ∧ p.2 ≠ third p)
+  have hcover : (univ : Finset (Fin m × Fin m)) ⊆ Good ∪ bad1 ∪ bad2 ∪ bad3 := by
     intro p _
     by_cases h1 : p.1 = p.2
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ p, h1⟩)))
+    · exact mem_union_left _ (mem_union_left _ (mem_union_right _
+        (mem_filter.mpr ⟨mem_univ p, h1⟩)))
     by_cases h2 : p.1 = third p
-    · exact Finset.mem_union_left _ (Finset.mem_union_right _
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ p, h2⟩))
+    · exact mem_union_left _ (mem_union_right _
+        (mem_filter.mpr ⟨mem_univ p, h2⟩))
     by_cases h3 : p.2 = third p
-    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ p, h3⟩)
-    exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
-      (Finset.mem_filter.mpr ⟨Finset.mem_univ p, h1, h2, h3⟩)))
+    · exact mem_union_right _ (mem_filter.mpr ⟨mem_univ p, h3⟩)
+    exact mem_union_left _ (mem_union_left _ (mem_union_left _
+      (mem_filter.mpr ⟨mem_univ p, h1, h2, h3⟩)))
   have hGood_card : m ^ 2 ≤ Good.card + 3 * m := by
-    have huniv : m ^ 2 = (Finset.univ : Finset (Fin m × Fin m)).card := by simp [sq]
-    have hle := Finset.card_le_card hcover
-    have hu1 := Finset.card_union_le (Good ∪ bad1 ∪ bad2) bad3
-    have hu2 := Finset.card_union_le (Good ∪ bad1) bad2
-    have hu3 := Finset.card_union_le Good bad1
+    have huniv : m ^ 2 = (univ : Finset (Fin m × Fin m)).card := by simp [sq]
+    have hle := card_le_card hcover
+    have hu1 := card_union_le (Good ∪ bad1 ∪ bad2) bad3
+    have hu2 := card_union_le (Good ∪ bad1) bad2
+    have hu3 := card_union_le Good bad1
     omega
   let toTriple : Fin m × Fin m → Finset (Fin m) := fun p => {p.1, p.2, third p}
   have hmaps : ∀ p ∈ Good, toTriple p ∈ Triples := by
     intro p hp
-    rcases (Finset.mem_filter.mp hp).2 with ⟨h12, h13, h23⟩
-    refine Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ?_⟩, ?_⟩
+    rcases (mem_filter.mp hp).2 with ⟨h12, h13, h23⟩
+    refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨subset_univ _, ?_⟩, ?_⟩
     · simp [toTriple, h12, h13, h23]
     · simp only [toTriple]
-      rw [Finset.sum_insert (by simp [h12, h13]), Finset.sum_insert (by simp [h23]),
-        Finset.sum_singleton, ← add_assoc]
+      rw [sum_insert (by simp [h12, h13]), sum_insert (by simp [h23]),
+        sum_singleton, ← add_assoc]
       exact hthird_dvd p
   have hfiber : ∀ T ∈ Triples, (Good.filter (fun p => toTriple p = T)).card ≤ 6 := by
     intro T hT
-    have hT3 : T.card = 3 := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hT).1).2
+    have hT3 : T.card = 3 := (mem_powersetCard.mp (mem_filter.mp hT).1).2
     have hsub : Good.filter (fun p => toTriple p = T) ⊆ T.offDiag := by
       intro p hp
-      rcases Finset.mem_filter.mp hp with ⟨hpG, hEq⟩
-      have h12 : p.1 ≠ p.2 := (Finset.mem_filter.mp hpG).2.1
+      rcases mem_filter.mp hp with ⟨hpG, hEq⟩
+      have h12 : p.1 ≠ p.2 := (mem_filter.mp hpG).2.1
       have hp1 : p.1 ∈ T := hEq ▸ by simp [toTriple]
       have hp2 : p.2 ∈ T := hEq ▸ by simp [toTriple]
-      exact Finset.mem_offDiag.mpr ⟨hp1, hp2, h12⟩
+      exact mem_offDiag.mpr ⟨hp1, hp2, h12⟩
     calc
-      (Good.filter (fun p => toTriple p = T)).card ≤ T.offDiag.card := Finset.card_le_card hsub
-      _ = 6 := by simp [Finset.offDiag_card, hT3]
+      (Good.filter (fun p => toTriple p = T)).card ≤ T.offDiag.card := card_le_card hsub
+      _ = 6 := by simp [offDiag_card, hT3]
   have hGood_le : Good.card ≤ 6 * Triples.card := by
-    have hfib := Finset.card_eq_sum_card_fiberwise hmaps
+    have hfib := card_eq_sum_card_fiberwise hmaps
     calc
       Good.card = ∑ T ∈ Triples, (Good.filter (fun p => toTriple p = T)).card := hfib
-      _ ≤ ∑ _T ∈ Triples, 6 := Finset.sum_le_sum hfiber
+      _ ≤ ∑ _T ∈ Triples, 6 := sum_le_sum hfiber
       _ = 6 * Triples.card := by simp [mul_comm]
   dsimp only [Triples] at hGood_le
   omega
@@ -572,79 +572,79 @@ private lemma numLinesWithPointsMax_three_lower_nat {n : ℕ} (hn : 4 ≤ n) :
   have hm_ge3 : 3 ≤ m := by
     by_cases hodd : Odd n <;> simp only [m, hodd, ↓reduceIte] <;> omega
   let tval : Fin m → ℝ := fun k => Real.tan ((k.val : ℝ) * Real.pi / (m : ℝ))
-  let pt : Fin m → ℝ² := fun k => curvePt (tval k)
+  let pt : Fin m → ℝ² := fun k => cp (tval k)
   have hpt_inj : Function.Injective pt :=
     curvePt_injective.comp (tan_nat_mul_pi_div_odd_inj hm_odd)
-  let S0 : Finset ℝ² := Finset.univ.image pt
+  let S0 : Finset ℝ² := univ.image pt
   have hS0_card : S0.card = m := by
-    rw [Finset.card_image_of_injective _ hpt_inj, Finset.card_fin]
+    rw [card_image_of_injective _ hpt_inj, card_fin]
   have hex_S : ∃ S : Finset ℝ², S.card = n ∧ (S0 : Set ℝ²) ⊆ (S : Set ℝ²) ∧
-      (S : Set ℝ²) ⊆ Set.range curvePt := by
+      (S : Set ℝ²) ⊆ Set.range cp := by
     by_cases hodd : Odd n
     · have hmn : m = n := by simp [m, hodd]
       refine ⟨S0, by rw [hS0_card, hmn], Set.Subset.rfl, ?_⟩
       rintro _ h
-      rcases Finset.mem_image.mp (Finset.mem_coe.mp h) with ⟨k, _, rfl⟩
+      rcases mem_image.mp (mem_coe.mp h) with ⟨k, _, rfl⟩
       exact ⟨tval k, rfl⟩
     · have hmn : m + 1 = n := by simp only [m, if_neg hodd]; omega
-      have hne : (Finset.univ : Finset (Fin m)).Nonempty := ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
-      let tstar : ℝ := (Finset.univ.image tval).max' (hne.image tval) + 1
-      have hnot_mem : curvePt tstar ∉ S0 := by
+      have hne : (univ : Finset (Fin m)).Nonempty := ⟨⟨0, by omega⟩, mem_univ _⟩
+      let tstar : ℝ := (univ.image tval).max' (hne.image tval) + 1
+      have hnot_mem : cp tstar ∉ S0 := by
         intro hmem
-        rcases Finset.mem_image.mp hmem with ⟨k, _, hk⟩
+        rcases mem_image.mp hmem with ⟨k, _, hk⟩
         have ht : tval k = tstar := curvePt_injective hk
-        have hle : tval k ≤ (Finset.univ.image tval).max' (hne.image tval) :=
-          Finset.le_max' _ _ (Finset.mem_image_of_mem tval (Finset.mem_univ k))
+        have hle : tval k ≤ (univ.image tval).max' (hne.image tval) :=
+          le_max' _ _ (mem_image_of_mem tval (mem_univ k))
         linarith
-      refine ⟨insert (curvePt tstar) S0, ?_, ?_, ?_⟩
-      · rw [Finset.card_insert_of_notMem hnot_mem, hS0_card, hmn]
-      · exact Finset.coe_subset.mpr (Finset.subset_insert _ _)
+      refine ⟨insert (cp tstar) S0, ?_, ?_, ?_⟩
+      · rw [card_insert_of_notMem hnot_mem, hS0_card, hmn]
+      · exact coe_subset.mpr (subset_insert _ _)
       · intro p hp
-        rcases Finset.mem_insert.mp (Finset.mem_coe.mp hp) with rfl | h0
+        rcases mem_insert.mp (mem_coe.mp hp) with rfl | h0
         · exact ⟨tstar, rfl⟩
-        · rcases Finset.mem_image.mp h0 with ⟨k, _, rfl⟩
+        · rcases mem_image.mp h0 with ⟨k, _, rfl⟩
           exact ⟨tval k, rfl⟩
   rcases hex_S with ⟨S, hS_card, hS0_sub, hS_range⟩
   have hS_nc : NonCollinearFor 4 (S : Set ℝ²) := nonCollinearFor_four_curvePt hS_range
   let Triples : Finset (Finset (Fin m)) :=
-    (Finset.powersetCard 3 (Finset.univ : Finset (Fin m))).filter (fun T => m ∣ ∑ x ∈ T, x.val)
+    (powersetCard 3 (univ : Finset (Fin m))).filter (fun T => m ∣ ∑ x ∈ T, x.val)
   have hline_of_triple : ∀ T ∈ Triples,
       ∃ L ∈ linesWithPointsFor 3 (S : Set ℝ²), (L : Set ℝ²) ∩ (S : Set ℝ²) = (T.image pt : Set ℝ²) := by
     intro T hT
-    rcases Finset.mem_filter.mp hT with ⟨hTpow, hTdvd⟩
-    have hT3 : T.card = 3 := (Finset.mem_powersetCard.mp hTpow).2
-    rcases Finset.card_eq_succ.mp hT3 with ⟨i, T1, hi1, rfl, h1⟩
-    rcases Finset.card_eq_succ.mp h1 with ⟨j, T2, hj2, rfl, h2⟩
-    rcases Finset.card_eq_one.mp h2 with ⟨k, rfl⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi1 hj2
+    rcases mem_filter.mp hT with ⟨hTpow, hTdvd⟩
+    have hT3 : T.card = 3 := (mem_powersetCard.mp hTpow).2
+    rcases card_eq_succ.mp hT3 with ⟨i, T1, hi1, rfl, h1⟩
+    rcases card_eq_succ.mp h1 with ⟨j, T2, hj2, rfl, h2⟩
+    rcases card_eq_one.mp h2 with ⟨k, rfl⟩
+    simp only [mem_insert, mem_singleton, not_or] at hi1 hj2
     have hij : i ≠ j := hi1.1
     have hik : i ≠ k := hi1.2
     have hjk : j ≠ k := hj2
-    rw [Finset.sum_insert (by simp [hij, hik]), Finset.sum_insert (by simp [hjk]),
-      Finset.sum_singleton, ← add_assoc] at hTdvd
+    rw [sum_insert (by simp [hij, hik]), sum_insert (by simp [hjk]),
+      sum_singleton, ← add_assoc] at hTdvd
     have htan_eq : tval i + tval j + tval k = tval i * tval j * tval k :=
       tan_triple_sum_eq_mul hm_odd hTdvd
     have hti_ne_tj : tval i ≠ tval j := fun h => hij (tan_nat_mul_pi_div_odd_inj hm_odd h)
     have hti_ne_tk : tval i ≠ tval k := fun h => hik (tan_nat_mul_pi_div_odd_inj hm_odd h)
     have htj_ne_tk : tval j ≠ tval k := fun h => hjk (tan_nat_mul_pi_div_odd_inj hm_odd h)
     have hcol : Collinear ℝ ({pt i, pt j, pt k} : Set ℝ²) :=
-      (collinear_curvePt_iff hti_ne_tj hti_ne_tk htj_ne_tk).mpr htan_eq
+      (cti hti_ne_tj hti_ne_tk htj_ne_tk).mpr htan_eq
     have hpi_ne_pj : pt i ≠ pt j := fun h => hij (hpt_inj h)
     let L : AffineSubspace ℝ ℝ² := affineSpan ℝ ({pt i, pt j} : Set ℝ²)
     have hpi_L : pt i ∈ L := subset_affineSpan ℝ _ (by simp)
     have hpj_L : pt j ∈ L := subset_affineSpan ℝ _ (by simp)
     have hpk_L : pt k ∈ L :=
-      (mem_affineSpan_pair_iff_det3 hpi_ne_pj).mpr ((collinear_triple_iff_det3 hpi_ne_pj).mp hcol)
-    have hpi_S : pt i ∈ (S : Set ℝ²) := hS0_sub (Finset.mem_coe.mpr (Finset.mem_image_of_mem pt (Finset.mem_univ i)))
-    have hpj_S : pt j ∈ (S : Set ℝ²) := hS0_sub (Finset.mem_coe.mpr (Finset.mem_image_of_mem pt (Finset.mem_univ j)))
-    have hpk_S : pt k ∈ (S : Set ℝ²) := hS0_sub (Finset.mem_coe.mpr (Finset.mem_image_of_mem pt (Finset.mem_univ k)))
+      (mspid hpi_ne_pj).mpr ((collinear_triple_iff_det3 hpi_ne_pj).mp hcol)
+    have hpi_S : pt i ∈ (S : Set ℝ²) := hS0_sub (mem_coe.mpr (mem_image_of_mem pt (mem_univ i)))
+    have hpj_S : pt j ∈ (S : Set ℝ²) := hS0_sub (mem_coe.mpr (mem_image_of_mem pt (mem_univ j)))
+    have hpk_S : pt k ∈ (S : Set ℝ²) := hS0_sub (mem_coe.mpr (mem_image_of_mem pt (mem_univ k)))
     have hinter_eq : (L : Set ℝ²) ∩ (S : Set ℝ²) = ((({i, j, k} : Finset (Fin m)).image pt) : Set ℝ²) := by
       ext p
       constructor
       · rintro ⟨hpL, hpS⟩
         by_contra hnot
         have hnot3 : p ≠ pt i ∧ p ≠ pt j ∧ p ≠ pt k := by
-          simp only [Finset.coe_image, Finset.coe_insert, Finset.coe_singleton, Set.image_insert_eq,
+          simp only [coe_image, coe_insert, coe_singleton, Set.image_insert_eq,
             Set.image_singleton, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hnot
           exact ⟨hnot.1, hnot.2.1, hnot.2.2⟩
         let A : Finset ℝ² := {p, pt i, pt j, pt k}
@@ -655,7 +655,7 @@ private lemma numLinesWithPointsMax_three_lower_nat {n : ℕ} (hn : 4 ≤ n) :
           simp [A, hnot3.1, hnot3.2.1, hnot3.2.2, hpi_ne_pj, hpi_ne_pk, hpj_ne_pk]
         have hA_sub_S : (A : Set ℝ²) ⊆ (S : Set ℝ²) := by
           intro x hx
-          simp only [A, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+          simp only [A, coe_insert, coe_singleton, Set.mem_insert_iff,
             Set.mem_singleton_iff] at hx
           rcases hx with rfl | rfl | rfl | rfl
           · exact hpS
@@ -665,7 +665,7 @@ private lemma numLinesWithPointsMax_three_lower_nat {n : ℕ} (hn : 4 ≤ n) :
         have hA_col : Collinear ℝ (A : Set ℝ²) := by
           have hA_sub_L : (A : Set ℝ²) ⊆ (L : Set ℝ²) := by
             intro x hx
-            simp only [A, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+            simp only [A, coe_insert, coe_singleton, Set.mem_insert_iff,
               Set.mem_singleton_iff] at hx
             rcases hx with rfl | rfl | rfl | rfl
             · exact hpL
@@ -678,19 +678,19 @@ private lemma numLinesWithPointsMax_three_lower_nat {n : ℕ} (hn : 4 ≤ n) :
             rcases (mem_affineSpan_pair_iff hpi_ne_pj).mp hx with ⟨t, rfl⟩
             refine ⟨t, ?_⟩
             ext r
-            simp only [vadd_eq_add, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+            simp only [vadd_eq_add, add_apply, sub_apply, smul_apply, smul_eq_mul]
             ring
           exact hcol_L.subset hA_sub_L
         exact hS_nc (A : Set ℝ²) hA_sub_S A.finite_toSet hA_card hA_col
       · intro hp
-        simp only [Finset.coe_image, Finset.coe_insert, Finset.coe_singleton, Set.image_insert_eq,
+        simp only [coe_image, coe_insert, coe_singleton, Set.image_insert_eq,
           Set.image_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at hp
         rcases hp with rfl | rfl | rfl
         · exact ⟨hpi_L, hpi_S⟩
         · exact ⟨hpj_L, hpj_S⟩
         · exact ⟨hpk_L, hpk_S⟩
     refine ⟨L, ⟨⟨pt i, hpi_S, pt j, hpj_S, hpi_ne_pj, rfl⟩, ?_⟩, hinter_eq⟩
-    rw [hinter_eq, Set.ncard_coe_finset, Finset.card_image_of_injective _ hpt_inj]
+    rw [hinter_eq, Set.ncard_coe_finset, card_image_of_injective _ hpt_inj]
     simp [hij, hik, hjk]
   choose fL hfL_mem hfL_inter using hline_of_triple
   have hTriples_le : Triples.card ≤ (linesWithPointsFor 3 (S : Set ℝ²)).ncard := by
@@ -705,19 +705,19 @@ private lemma numLinesWithPointsMax_three_lower_nat {n : ℕ} (hn : 4 ≤ n) :
       exact hfL_mem T hT
     have hinj : Set.InjOn g (Triples : Set (Finset (Fin m))) := by
       intro T1 hT1 T2 hT2 hEq
-      have hT1' : T1 ∈ Triples := Finset.mem_coe.mp hT1
-      have hT2' : T2 ∈ Triples := Finset.mem_coe.mp hT2
+      have hT1' : T1 ∈ Triples := mem_coe.mp hT1
+      have hT2' : T2 ∈ Triples := mem_coe.mp hT2
       simp only [g, dif_pos hT1', dif_pos hT2'] at hEq
       have himg : (T1.image pt : Set ℝ²) = (T2.image pt : Set ℝ²) := by
         rw [← hfL_inter T1 hT1', hEq, hfL_inter T2 hT2']
-      have himg_fin : T1.image pt = T2.image pt := Finset.coe_injective himg
+      have himg_fin : T1.image pt = T2.image pt := coe_injective himg
       ext x
       have hx : pt x ∈ T1.image pt ↔ pt x ∈ T2.image pt := by rw [himg_fin]
-      simpa [Finset.mem_image, hpt_inj.eq_iff] using hx
+      simpa [mem_image, hpt_inj.eq_iff] using hx
     calc
-      Triples.card = (Triples.image g).card := (Finset.card_image_of_injOn hinj).symm
-      _ ≤ hL_fin.toFinset.card := Finset.card_le_card fun L hL => by
-            rcases Finset.mem_image.mp hL with ⟨T, hT, rfl⟩
+      Triples.card = (Triples.image g).card := (card_image_of_injOn hinj).symm
+      _ ≤ hL_fin.toFinset.card := card_le_card fun L hL => by
+            rcases mem_image.mp hL with ⟨T, hT, rfl⟩
             exact hmaps T hT
       _ = (linesWithPointsFor 3 (S : Set ℝ²)).ncard := by
             rw [← Set.ncard_coe_finset, hL_fin.coe_toFinset]
