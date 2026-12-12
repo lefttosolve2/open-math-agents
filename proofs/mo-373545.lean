@@ -1,7 +1,8 @@
 import OMAStatements.S_mo_373545
 import Mathlib
+open OMA.S_mo_373545
 
-namespace OMA.S_mo_373545.Proof
+namespace Proof
 
 open MeasureTheory Metric Set
 
@@ -292,27 +293,27 @@ private lemma weak_pde {n : ℕ} (hn : 3 ≤ n)
     integral_const_mul]
   ring
 
-end OMA.S_mo_373545.Proof
+end Proof
 
 theorem OMA.solution : type_of% @OMA.S_mo_373545.main := by
   intro n hn
   dsimp only
   let U : Set (EuclideanSpace ℝ (Fin n)) := Metric.ball 0 1
   let N : ℝ := (2 * (n : ℝ)) / ((n : ℝ) - 2)
-  refine ⟨OMA.S_mo_373545.Proof.potR n, OMA.S_mo_373545.Proof.phi0 n, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact OMA.S_mo_373545.Proof.integrableOn_potR hn
+  refine ⟨Proof.potR n, Proof.phi0 n, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact Proof.integrableOn_potR hn
   · intro x hx
-    linarith [OMA.S_mo_373545.Proof.potR_nonneg_of_mem_ball hn hx]
-  · exact OMA.S_mo_373545.Proof.contDiff_phi0 n
+    linarith [Proof.potR_nonneg_of_mem_ball hn hx]
+  · exact Proof.contDiff_phi0 n
   · intro x hx
     have hle : ‖x‖ ≤ 1 := by simpa [Metric.mem_closedBall] using hx
     refine ⟨sq_nonneg ‖x‖, ?_⟩
-    simpa [OMA.S_mo_373545.Proof.phi0] using (by nlinarith [norm_nonneg x] : ‖x‖ ^ 2 ≤ 1)
+    simpa [Proof.phi0] using (by nlinarith [norm_nonneg x] : ‖x‖ ^ 2 ≤ 1)
   · intro x hx
     have heq : ‖x‖ = 1 := by simpa [Metric.mem_sphere] using hx
-    simp [OMA.S_mo_373545.Proof.phi0, heq]
+    simp [Proof.phi0, heq]
   · intro ψ hψ hcomp hsupp
-    exact OMA.S_mo_373545.Proof.weak_pde hn hψ hcomp hsupp
+    exact Proof.weak_pde hn hψ hcomp hsupp
   · intro ψ hψ hcomp hsupp
     have hnR : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
     have hNgt1 : 1 < N := by
@@ -322,14 +323,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_373545.main := by
     have hNinv : ((n : ℝ) - 2) / (2 * (n : ℝ)) = 1 / N := by
       dsimp only [N]
       field_simp [show (n : ℝ) ≠ 0 by linarith, show (n : ℝ) - 2 ≠ 0 by linarith]
-    have hR_int : MeasureTheory.IntegrableOn (OMA.S_mo_373545.Proof.potR n) U MeasureTheory.volume :=
-      OMA.S_mo_373545.Proof.integrableOn_potR hn
-    have hcont_phi0 : Continuous (OMA.S_mo_373545.Proof.phi0 n) :=
-      (OMA.S_mo_373545.Proof.contDiff_phi0 n).continuous
+    have hR_int : MeasureTheory.IntegrableOn (Proof.potR n) U MeasureTheory.volume :=
+      Proof.integrableOn_potR hn
+    have hcont_phi0 : Continuous (Proof.phi0 n) :=
+      (Proof.contDiff_phi0 n).continuous
     have hcont_ψ : Continuous ψ := hψ.continuous
-    have hcont_g0 : Continuous (gradient (OMA.S_mo_373545.Proof.phi0 n)) := by
-      have : gradient (OMA.S_mo_373545.Proof.phi0 n) = fun x => (2 : ℝ) • x :=
-        funext (OMA.S_mo_373545.Proof.gradient_phi0 n)
+    have hcont_g0 : Continuous (gradient (Proof.phi0 n)) := by
+      have : gradient (Proof.phi0 n) = fun x => (2 : ℝ) • x :=
+        funext (Proof.gradient_phi0 n)
       rw [this]
       exact (continuous_const (y := (2 : ℝ))).smul continuous_id
     have hcont_gψ : Continuous (gradient ψ) := by
@@ -338,10 +339,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_373545.main := by
       rw [h1]
       exact (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).symm.continuous.comp
         (hψ.continuous_fderiv (by simp))
-    have hgrad_add : ∀ x, gradient (OMA.S_mo_373545.Proof.phi0 n + ψ) x =
-        gradient (OMA.S_mo_373545.Proof.phi0 n) x + gradient ψ x := by
+    have hgrad_add : ∀ x, gradient (Proof.phi0 n + ψ) x =
+        gradient (Proof.phi0 n) x + gradient ψ x := by
       intro x
-      have h1 := ((OMA.S_mo_373545.Proof.contDiff_phi0 n).differentiable (by simp) x).hasFDerivAt
+      have h1 := ((Proof.contDiff_phi0 n).differentiable (by simp) x).hasFDerivAt
       have h2 := (hψ.differentiable (by simp) x).hasFDerivAt
       rw [gradient, (h1.add h2).fderiv, map_add, gradient, gradient]
     have hcont_intOn : ∀ {f : EuclideanSpace ℝ (Fin n) → ℝ}, Continuous f →
@@ -350,96 +351,96 @@ theorem OMA.solution : type_of% @OMA.S_mo_373545.main := by
       exact (hf.continuousOn.integrableOn_compact (isCompact_closedBall 0 1)).mono_set
         Metric.ball_subset_closedBall
     have hRmul_int : ∀ {f : EuclideanSpace ℝ (Fin n) → ℝ}, Continuous f →
-        MeasureTheory.IntegrableOn (fun x => OMA.S_mo_373545.Proof.potR n x * f x) U MeasureTheory.volume := by
+        MeasureTheory.IntegrableOn (fun x => Proof.potR n x * f x) U MeasureTheory.volume := by
       intro f hf
       obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin n)) 1).exists_bound_of_continuousOn
         hf.continuousOn
       have hC0 : 0 ≤ C := le_trans (norm_nonneg (f 0)) (hC 0 (Metric.mem_closedBall_self zero_le_one))
       refine MeasureTheory.Integrable.mono' (hR_int.norm.const_mul C)
-        ((OMA.S_mo_373545.Proof.measurable_potR n).aestronglyMeasurable.mul hf.aestronglyMeasurable) ?_
+        ((Proof.measurable_potR n).aestronglyMeasurable.mul hf.aestronglyMeasurable) ?_
       filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_ball] with x hx
       rw [norm_mul, mul_comm]
       exact mul_le_mul_of_nonneg_right (hC x (Metric.ball_subset_closedBall hx)) (norm_nonneg _)
     have hint_phi0 : MeasureTheory.IntegrableOn
-        (fun x => (1 / 2 : ℝ) * (‖gradient (OMA.S_mo_373545.Proof.phi0 n) x‖ ^ 2 +
-          OMA.S_mo_373545.Proof.potR n x * (OMA.S_mo_373545.Proof.phi0 n x) ^ 2) +
-          ((n : ℝ) - 2) / (2 * (n : ℝ)) * |OMA.S_mo_373545.Proof.phi0 n x| ^ N)
+        (fun x => (1 / 2 : ℝ) * (‖gradient (Proof.phi0 n) x‖ ^ 2 +
+          Proof.potR n x * (Proof.phi0 n x) ^ 2) +
+          ((n : ℝ) - 2) / (2 * (n : ℝ)) * |Proof.phi0 n x| ^ N)
         U MeasureTheory.volume := by
       have h1 : MeasureTheory.IntegrableOn
-          (fun x => ‖gradient (OMA.S_mo_373545.Proof.phi0 n) x‖ ^ 2) U MeasureTheory.volume :=
+          (fun x => ‖gradient (Proof.phi0 n) x‖ ^ 2) U MeasureTheory.volume :=
         hcont_intOn (hcont_g0.norm.pow 2)
       have h2 : MeasureTheory.IntegrableOn
-          (fun x => OMA.S_mo_373545.Proof.potR n x * (OMA.S_mo_373545.Proof.phi0 n x) ^ 2)
+          (fun x => Proof.potR n x * (Proof.phi0 n x) ^ 2)
           U MeasureTheory.volume :=
         hRmul_int (hcont_phi0.pow 2)
       have h3 : MeasureTheory.IntegrableOn
-          (fun x => ((n : ℝ) - 2) / (2 * (n : ℝ)) * |OMA.S_mo_373545.Proof.phi0 n x| ^ N)
+          (fun x => ((n : ℝ) - 2) / (2 * (n : ℝ)) * |Proof.phi0 n x| ^ N)
           U MeasureTheory.volume :=
         hcont_intOn (continuous_const.mul (hcont_phi0.abs.rpow_const (fun _ => Or.inr (by linarith [hNgt1]))))
       exact ((h1.add h2).const_mul (1 / 2)).add h3
     have hint_add : MeasureTheory.IntegrableOn
-        (fun x => (1 / 2 : ℝ) * (‖gradient (OMA.S_mo_373545.Proof.phi0 n + ψ) x‖ ^ 2 +
-          OMA.S_mo_373545.Proof.potR n x * ((OMA.S_mo_373545.Proof.phi0 n + ψ) x) ^ 2) +
-          ((n : ℝ) - 2) / (2 * (n : ℝ)) * |(OMA.S_mo_373545.Proof.phi0 n + ψ) x| ^ N)
+        (fun x => (1 / 2 : ℝ) * (‖gradient (Proof.phi0 n + ψ) x‖ ^ 2 +
+          Proof.potR n x * ((Proof.phi0 n + ψ) x) ^ 2) +
+          ((n : ℝ) - 2) / (2 * (n : ℝ)) * |(Proof.phi0 n + ψ) x| ^ N)
         U MeasureTheory.volume := by
       have h1 : MeasureTheory.IntegrableOn
-          (fun x => ‖gradient (OMA.S_mo_373545.Proof.phi0 n + ψ) x‖ ^ 2) U MeasureTheory.volume := by
-        have hcont : Continuous (fun x => ‖gradient (OMA.S_mo_373545.Proof.phi0 n + ψ) x‖ ^ 2) := by
+          (fun x => ‖gradient (Proof.phi0 n + ψ) x‖ ^ 2) U MeasureTheory.volume := by
+        have hcont : Continuous (fun x => ‖gradient (Proof.phi0 n + ψ) x‖ ^ 2) := by
           simp_rw [hgrad_add]
           exact (hcont_g0.add hcont_gψ).norm.pow 2
         exact hcont_intOn hcont
       have h2 : MeasureTheory.IntegrableOn
-          (fun x => OMA.S_mo_373545.Proof.potR n x * ((OMA.S_mo_373545.Proof.phi0 n + ψ) x) ^ 2)
+          (fun x => Proof.potR n x * ((Proof.phi0 n + ψ) x) ^ 2)
           U MeasureTheory.volume :=
         hRmul_int ((hcont_phi0.add hcont_ψ).pow 2)
       have h3 : MeasureTheory.IntegrableOn
-          (fun x => ((n : ℝ) - 2) / (2 * (n : ℝ)) * |(OMA.S_mo_373545.Proof.phi0 n + ψ) x| ^ N)
+          (fun x => ((n : ℝ) - 2) / (2 * (n : ℝ)) * |(Proof.phi0 n + ψ) x| ^ N)
           U MeasureTheory.volume :=
         hcont_intOn (continuous_const.mul
           ((hcont_phi0.add hcont_ψ).abs.rpow_const (fun _ => Or.inr (by linarith [hNgt1]))))
       exact ((h1.add h2).const_mul (1 / 2)).add h3
     have hint_pde : MeasureTheory.IntegrableOn
-        (fun x => inner ℝ (gradient (OMA.S_mo_373545.Proof.phi0 n) x) (gradient ψ x) +
-          OMA.S_mo_373545.Proof.potR n x * OMA.S_mo_373545.Proof.phi0 n x * ψ x +
-          (OMA.S_mo_373545.Proof.phi0 n x) ^ (N - 1) * ψ x)
+        (fun x => inner ℝ (gradient (Proof.phi0 n) x) (gradient ψ x) +
+          Proof.potR n x * Proof.phi0 n x * ψ x +
+          (Proof.phi0 n x) ^ (N - 1) * ψ x)
         U MeasureTheory.volume := by
       have h1 := hcont_intOn (hcont_g0.inner hcont_gψ)
       have h2 : MeasureTheory.IntegrableOn
-          (fun x => OMA.S_mo_373545.Proof.potR n x * (OMA.S_mo_373545.Proof.phi0 n x * ψ x))
+          (fun x => Proof.potR n x * (Proof.phi0 n x * ψ x))
           U MeasureTheory.volume :=
         hRmul_int (hcont_phi0.mul hcont_ψ)
       have h2' : MeasureTheory.IntegrableOn
-          (fun x => OMA.S_mo_373545.Proof.potR n x * OMA.S_mo_373545.Proof.phi0 n x * ψ x)
+          (fun x => Proof.potR n x * Proof.phi0 n x * ψ x)
           U MeasureTheory.volume := by
         simpa [mul_assoc] using h2
       have h3 := hcont_intOn ((hcont_phi0.rpow_const (p := N - 1) (fun _ => Or.inr (by linarith [hNgt1]))).mul hcont_ψ)
       exact (h1.add h2').add h3
     have hpt : ∀ x ∈ U,
-        (inner ℝ (gradient (OMA.S_mo_373545.Proof.phi0 n) x) (gradient ψ x) +
-          OMA.S_mo_373545.Proof.potR n x * OMA.S_mo_373545.Proof.phi0 n x * ψ x +
-          (OMA.S_mo_373545.Proof.phi0 n x) ^ (N - 1) * ψ x) ≤
-        ((1 / 2 : ℝ) * (‖gradient (OMA.S_mo_373545.Proof.phi0 n + ψ) x‖ ^ 2 +
-          OMA.S_mo_373545.Proof.potR n x * ((OMA.S_mo_373545.Proof.phi0 n + ψ) x) ^ 2) +
-          ((n : ℝ) - 2) / (2 * (n : ℝ)) * |(OMA.S_mo_373545.Proof.phi0 n + ψ) x| ^ N) -
-        ((1 / 2 : ℝ) * (‖gradient (OMA.S_mo_373545.Proof.phi0 n) x‖ ^ 2 +
-          OMA.S_mo_373545.Proof.potR n x * (OMA.S_mo_373545.Proof.phi0 n x) ^ 2) +
-          ((n : ℝ) - 2) / (2 * (n : ℝ)) * |OMA.S_mo_373545.Proof.phi0 n x| ^ N) := by
+        (inner ℝ (gradient (Proof.phi0 n) x) (gradient ψ x) +
+          Proof.potR n x * Proof.phi0 n x * ψ x +
+          (Proof.phi0 n x) ^ (N - 1) * ψ x) ≤
+        ((1 / 2 : ℝ) * (‖gradient (Proof.phi0 n + ψ) x‖ ^ 2 +
+          Proof.potR n x * ((Proof.phi0 n + ψ) x) ^ 2) +
+          ((n : ℝ) - 2) / (2 * (n : ℝ)) * |(Proof.phi0 n + ψ) x| ^ N) -
+        ((1 / 2 : ℝ) * (‖gradient (Proof.phi0 n) x‖ ^ 2 +
+          Proof.potR n x * (Proof.phi0 n x) ^ 2) +
+          ((n : ℝ) - 2) / (2 * (n : ℝ)) * |Proof.phi0 n x| ^ N) := by
       intro x hx
       rw [hgrad_add x, norm_add_sq_real, hNinv]
-      have hRnn : 0 ≤ OMA.S_mo_373545.Proof.potR n x :=
-        OMA.S_mo_373545.Proof.potR_nonneg_of_mem_ball hn hx
-      have hφnn : 0 ≤ OMA.S_mo_373545.Proof.phi0 n x := sq_nonneg ‖x‖
-      have hy := OMA.S_mo_373545.Proof.young_convex_rpow (b := ψ x) hφnn hNgt1
+      have hRnn : 0 ≤ Proof.potR n x :=
+        Proof.potR_nonneg_of_mem_ball hn hx
+      have hφnn : 0 ≤ Proof.phi0 n x := sq_nonneg ‖x‖
+      have hy := Proof.young_convex_rpow (b := ψ x) hφnn hNgt1
       have hsq1 : 0 ≤ ‖gradient ψ x‖ ^ 2 := sq_nonneg _
-      have hsq2 : 0 ≤ OMA.S_mo_373545.Proof.potR n x * (ψ x) ^ 2 := mul_nonneg hRnn (sq_nonneg _)
+      have hsq2 : 0 ≤ Proof.potR n x * (ψ x) ^ 2 := mul_nonneg hRnn (sq_nonneg _)
       simp only [Pi.add_apply]
       linarith
     have hmono := MeasureTheory.setIntegral_mono_on hint_pde (hint_add.sub hint_phi0)
       measurableSet_ball hpt
     simp only [Pi.sub_apply] at hmono
-    rw [OMA.S_mo_373545.Proof.weak_pde hn hψ hcomp hsupp,
+    rw [Proof.weak_pde hn hψ hcomp hsupp,
       MeasureTheory.integral_sub hint_add hint_phi0] at hmono
-    unfold OMA.S_mo_373545.energy
+    unfold energy
     linarith
   · rintro ⟨c, hc, hce⟩
     set r : ℝ := min 1 (Real.sqrt (c / 2))
@@ -448,17 +449,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_373545.main := by
     have hball_sub : Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r ⊆ U :=
       Metric.ball_subset_ball hrle1
     have hball_lt : ∀ x ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r,
-        OMA.S_mo_373545.Proof.phi0 n x < c := by
+        Proof.phi0 n x < c := by
       intro x hx
       have hxn : ‖x‖ < r := by simpa [Metric.mem_ball] using hx
       have hxsq : ‖x‖ < Real.sqrt (c / 2) := lt_of_lt_of_le hxn (min_le_right _ _)
       have hsq : ‖x‖ ^ 2 < c / 2 := by
         have := sq_lt_sq' (by linarith [norm_nonneg x, Real.sqrt_nonneg (c / 2)]) hxsq
         rwa [Real.sq_sqrt (by linarith)] at this
-      dsimp only [OMA.S_mo_373545.Proof.phi0]
+      dsimp only [Proof.phi0]
       linarith
     have hae_ball : ∀ᵐ x ∂(MeasureTheory.volume.restrict (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r)),
-        c ≤ OMA.S_mo_373545.Proof.phi0 n x :=
+        c ≤ Proof.phi0 n x :=
       MeasureTheory.ae_mono (MeasureTheory.Measure.restrict_mono hball_sub le_rfl) hce
     have hae_false : ∀ᵐ x ∂(MeasureTheory.volume.restrict (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) r)),
         False := by
