@@ -1,14 +1,5 @@
 import OMAStatements.S_mo_383561
 
-/-!
-# A measure losing Fourier decay on a curved graph
-
-Formalization prepared by FelixGraeber with Codex, for Jacob Denson's question
-https://mathoverflow.net/questions/383561. The proof uses the law of `(x,y,xy)`
-for two independent uniforms. The elementary bilinear oscillatory integral
-bound proves decay in the parameter domain. The graph has constant height
-on the support and nonvanishing Hessian determinant on the cube.
--/
 
 section
 
@@ -27,35 +18,35 @@ noncomputable section
 
 def base : Measure ℝ := volume.restrict (Icc (-1) 1)
 def osc (r : ℝ) : ℂ := Complex.exp ((r:ℂ)*Complex.I)
-def doublePhase (q a b c : ℝ) : ℂ :=
+def q0 (q a b c : ℝ) : ℂ :=
   ∫ p : ℝ×ℝ, osc (q+a*p.1+b*p.2+c*p.1*p.2) ∂base.prod base
 
-theorem base_univ : base univ=2 := by
+theorem qq : base univ=2 := by
   simp [base, Real.volume_Icc];norm_num
-instance base_finite : IsFiniteMeasure base := ⟨by rw [base_univ];norm_num⟩
-theorem base_real : base.real univ=2 := by rw [Measure.real,base_univ];norm_num
+instance base_finite : IsFiniteMeasure base := ⟨by rw [qq];norm_num⟩
+theorem qj : base.real univ=2 := by rw [Measure.real,qq];norm_num
 
-theorem osc_cont : Continuous osc := by unfold osc;fun_prop
-theorem osc_norm (r:ℝ) : ‖osc r‖=1 := by simp [osc,Complex.norm_exp]
-theorem osc_add (a b:ℝ) : osc (a+b)=osc a*osc b := by simp [osc,add_mul,Complex.exp_add]
-theorem osc_int {X:Type*} [MeasurableSpace X] {μ:Measure X} [IsFiniteMeasure μ]
+theorem qE : Continuous osc := by unfold osc;fun_prop
+theorem qm (r:ℝ) : ‖osc r‖=1 := by simp [osc,Complex.norm_exp]
+theorem qF (a b:ℝ) : osc (a+b)=osc a*osc b := by simp [osc,add_mul,Complex.exp_add]
+theorem qD {X:Type*} [MeasurableSpace X] {μ:Measure X} [IsFiniteMeasure μ]
     (g:X→ℝ) (hg:Measurable g) : Integrable (fun x=>osc (g x)) μ := by
   apply (integrable_const (1:ℝ)).mono'
-  · exact (osc_cont.measurable.comp hg).aestronglyMeasurable
-  · filter_upwards with x;simp only [osc_norm,le_refl]
+  · exact (qE.measurable.comp hg).aestronglyMeasurable
+  · filter_upwards with x;simp only [qm,le_refl]
 
-def innerPhase (a b:ℝ) := ∫ v, osc (a+b*v) ∂base
+def q1 (a b:ℝ) := ∫ v, osc (a+b*v) ∂base
 
-theorem inner_le_two (u v:ℝ) : ‖innerPhase u v‖ ≤ 2 := by
+theorem qg (u v:ℝ) : ‖q1 u v‖ ≤ 2 := by
   calc
-    _ ≤ ∫ _x:ℝ, (1:ℝ) ∂base := by simpa [innerPhase,osc_norm] using
+    _ ≤ ∫ _x:ℝ, (1:ℝ) ∂base := by simpa [q1,qm] using
        norm_integral_le_integral_norm (μ:=base) (fun x:ℝ => osc (u+v*x))
-    _ = _ := by simp [base_real]
+    _ = _ := by simp [qj]
 
-theorem inner_denom (u v:ℝ) (hv:v≠0) : ‖innerPhase u v‖ ≤ 2/|v| := by
-  have eq : innerPhase u v = osc u * (v⁻¹ • (2*(Real.sin v):ℂ)) := by
-    unfold innerPhase
-    simp_rw [osc_add]
+theorem qk (u v:ℝ) (hv:v≠0) : ‖q1 u v‖ ≤ 2/|v| := by
+  have eq : q1 u v = osc u * (v⁻¹ • (2*(Real.sin v):ℂ)) := by
+    unfold q1
+    simp_rw [qF]
     rw [integral_const_mul]
     congr 1
     change (∫ x in Icc (-1:ℝ) 1, osc (v*x))=_
@@ -64,28 +55,28 @@ theorem inner_denom (u v:ℝ) (hv:v≠0) : ‖innerPhase u v‖ ≤ 2/|v| := by
     simp only [mul_one,mul_neg,osc]
     congr 1
     exact integral_exp_mul_I_eq_sin v
-  rw [eq,norm_mul,osc_norm,one_mul,norm_smul,Real.norm_eq_abs,abs_inv,norm_mul]
+  rw [eq,norm_mul,qm,one_mul,norm_smul,Real.norm_eq_abs,abs_inv,norm_mul]
   simp only [Complex.norm_ofNat,Complex.norm_real,Real.norm_eq_abs]
   have h := mul_le_mul_of_nonneg_left (Real.abs_sin_le_one v) (show 0 ≤ |v|⁻¹*2 by positivity)
   linarith [show (2:ℝ)/|v| = |v|⁻¹*2 by ring]
 
-theorem double_rows (q a b c:ℝ) : doublePhase q a b c = ∫ u, innerPhase (q+a*u) (b+c*u) ∂base := by
-  unfold doublePhase
-  rw [integral_prod _ (osc_int _ (by fun_prop))]
+theorem ql (q a b c:ℝ) : q0 q a b c = ∫ u, q1 (q+a*u) (b+c*u) ∂base := by
+  unfold q0
+  rw [integral_prod _ (qD _ (by fun_prop))]
   apply integral_congr_ae;filter_upwards with u
-  unfold innerPhase
+  unfold q1
   apply integral_congr_ae;filter_upwards with v
   congr 1;ring
 
-theorem double_swap (q a b c:ℝ) : doublePhase q a b c=doublePhase q b a c := by
-  unfold doublePhase
+theorem qA (q a b c:ℝ) : q0 q a b c=q0 q b a c := by
+  unfold q0
   rw [←integral_prod_swap (μ:=base) (ν:=base) (fun p:ℝ×ℝ=>osc (q+a*p.1+b*p.2+c*p.1*p.2))]
   apply integral_congr_ae;filter_upwards with p
   rcases p with ⟨u,v⟩; change osc (q+a*v+b*u+c*v*u)=osc (q+b*u+a*v+c*u*v);congr 1;ring
 
-theorem inner_meas (q a b c:ℝ) : AEStronglyMeasurable (fun u=> innerPhase (q+a*u) (b+c*u)) base := by
+theorem qB (q a b c:ℝ) : AEStronglyMeasurable (fun u=> q1 (q+a*u) (b+c*u)) base := by
   let g (p:ℝ×ℝ) := osc ((q+a*p.1)+(b+c*p.1)*p.2)
-  have h:Integrable g (base.prod base) := osc_int _ (by fun_prop)
+  have h:Integrable g (base.prod base) := qD _ (by fun_prop)
   exact h.integral_prod_left.aestronglyMeasurable
 
 end
@@ -99,14 +90,14 @@ open MeasureTheory Set
 open scoped ENNReal
 noncomputable section
 
-private theorem rows_int (q a b c:ℝ) : Integrable (fun u=>‖innerPhase (q+a*u) (b+c*u)‖) base := by
-  apply (integrable_const (2:ℝ)).mono' (inner_meas q a b c).norm
-  filter_upwards with u;simp only [Real.norm_of_nonneg (norm_nonneg _)];exact inner_le_two _ _
+private theorem qx (q a b c:ℝ) : Integrable (fun u=>‖q1 (q+a*u) (b+c*u)‖) base := by
+  apply (integrable_const (2:ℝ)).mono' (qB q a b c).norm
+  filter_upwards with u;simp only [Real.norm_of_nonneg (norm_nonneg _)];exact qg _ _
 
-private theorem linear_decay (q a b c R:ℝ) (hr:1≤R) (h:R/32 ≤ |b|-|c|) :
-    ‖doublePhase q a b c‖ ≤ 200/Real.sqrt R := by
+private theorem qf (q a b c R:ℝ) (hr:1≤R) (h:R/32 ≤ |b|-|c|) :
+    ‖q0 q a b c‖ ≤ 200/Real.sqrt R := by
   have hR:0<R := by linarith
-  have hcomp : ∀ᵐ u ∂base, ‖innerPhase (q+a*u) (b+c*u)‖ ≤ 64/R := by
+  have hcomp : ∀ᵐ u ∂base, ‖q1 (q+a*u) (b+c*u)‖ ≤ 64/R := by
     filter_upwards [ae_restrict_mem (μ:=volume) (measurableSet_Icc (a:=(-1:ℝ)) (b:=1))] with u hu
     have hu' : |u|≤1 := abs_le.mpr hu
     have ha := abs_sub_abs_le_abs_sub b (-(c*u))
@@ -115,12 +106,12 @@ private theorem linear_decay (q a b c R:ℝ) (hr:1≤R) (h:R/32 ≤ |b|-|c|) :
       rw [add_neg_cancel_right,abs_neg,abs_mul] at htri
       nlinarith [mul_le_mul_of_nonneg_left hu' (abs_nonneg c)]
     have hp : 0 < |b+c*u| := by linarith
-    exact (inner_denom _ _ (abs_pos.mp hp)).trans ((div_le_div_iff₀ hp hR).mpr (by linarith))
-  rw [double_rows]
+    exact (qk _ _ (abs_pos.mp hp)).trans ((div_le_div_iff₀ hp hR).mpr (by linarith))
+  rw [ql]
   calc
     _ ≤ _ := norm_integral_le_integral_norm _
-    _ ≤ ∫ _u:ℝ,64/R ∂base := integral_mono_ae (rows_int _ _ _ _) (integrable_const _) hcomp
-    _ = 2*(64/R) := by simp [base_real]
+    _ ≤ ∫ _u:ℝ,64/R ∂base := integral_mono_ae (qx _ _ _ _) (integrable_const _) hcomp
+    _ = 2*(64/R) := by simp [qj]
     _ ≤ _ := by
       have hs := Real.one_le_sqrt.mpr hr
       have hs' := Real.sq_sqrt hR.le
@@ -128,8 +119,8 @@ private theorem linear_decay (q a b c R:ℝ) (hr:1≤R) (h:R/32 ≤ |b|-|c|) :
       rw [mul_div_assoc',div_le_div_iff₀ hR pp]
       nlinarith [mul_nonneg pp.le (sub_nonneg.mpr hs)]
 
-private theorem band_decay (q a b c R:ℝ) (hr:1≤R) (h:R/32 ≤ |c|) :
-    ‖doublePhase q a b c‖ ≤ 200/Real.sqrt R := by
+private theorem qC (q a b c R:ℝ) (hr:1≤R) (h:R/32 ≤ |c|) :
+    ‖q0 q a b c‖ ≤ 200/Real.sqrt R := by
   let s := Real.sqrt R
   have hR : 0<R := by linarith
   have hs : 0<s := Real.sqrt_pos.mpr hR
@@ -151,18 +142,18 @@ private theorem band_decay (q a b c R:ℝ) (hr:1≤R) (h:R/32 ≤ |c|) :
     have dist : |u-v|≤ m := (le_div_iff₀ hc).mpr (by linarith)
     rw [abs_le] at dist
     exact ⟨by linarith [dist.1],by linarith [dist.2]⟩
-  have hpt (u:ℝ) : ‖innerPhase (q+a*u) (b+c*u)‖ ≤ 2/s+W.indicator (fun _ => (2:ℝ)) u := by
+  have hpt (u:ℝ) : ‖q1 (q+a*u) (b+c*u)‖ ≤ 2/s+W.indicator (fun _ => (2:ℝ)) u := by
     by_cases hu:u∈W
-    · rw [indicator_of_mem hu];linarith [inner_le_two (q+a*u) (b+c*u),div_pos (by norm_num:0<(2:ℝ)) hs]
+    · rw [indicator_of_mem hu];linarith [qg (q+a*u) (b+c*u),div_pos (by norm_num:0<(2:ℝ)) hs]
     · rw [indicator_of_notMem hu,add_zero]
       have hu' : s < |b+c*u| := lt_of_not_ge (fun H => hu (member H))
-      exact (inner_denom _ _ (abs_pos.mp (lt_trans hs hu'))).trans ((div_le_div_iff₀ (lt_trans hs hu') hs).mpr (by linarith))
-  rw [double_rows]
+      exact (qk _ _ (abs_pos.mp (lt_trans hs hu'))).trans ((div_le_div_iff₀ (lt_trans hs hu') hs).mpr (by linarith))
+  rw [ql]
   have hI := (integrable_const (μ:=base) (2:ℝ)).indicator hW
   calc
     _ ≤ _ := norm_integral_le_integral_norm _
-    _ ≤ ∫ u, 2/s+W.indicator (fun _ => (2:ℝ)) u ∂base := integral_mono (rows_int _ _ _ _) ((integrable_const _).add hI) hpt
-    _ = 2*(2/s)+ base.real W *2 := by rw [integral_add (integrable_const _) hI,integral_indicator_const _ hW,integral_const,base_real];rfl
+    _ ≤ ∫ u, 2/s+W.indicator (fun _ => (2:ℝ)) u ∂base := integral_mono (qx _ _ _ _) ((integrable_const _).add hI) hpt
+    _ = 2*(2/s)+ base.real W *2 := by rw [integral_add (integrable_const _) hI,integral_indicator_const _ hW,integral_const,qj];rfl
     _ ≤ 2*(2/s)+4*m := by linarith
     _ ≤ _ := by
       change _ ≤ 200/s
@@ -172,13 +163,13 @@ private theorem band_decay (q a b c R:ℝ) (hr:1≤R) (h:R/32 ≤ |c|) :
         nlinarith
       linarith [show 2*(2/s)+4*(32/s)≤200/s by field_simp;norm_num]
 
-theorem phase_decay (q a b c R:ℝ) (hr:1≤R)
+theorem qy (q a b c R:ℝ) (hr:1≤R)
     (hc:R/32≤|c| ∨ (R/32≤|a|-|c| ∨ R/32≤|b|-|c|)) :
-    ‖doublePhase q a b c‖ ≤ 200/Real.sqrt R := by
+    ‖q0 q a b c‖ ≤ 200/Real.sqrt R := by
   rcases hc with h|h|h
-  · exact band_decay q a b c R hr h
-  · rw [double_swap];exact linear_decay q b a c R hr h
-  · exact linear_decay q a b c R hr h
+  · exact qC q a b c R hr h
+  · rw [qA];exact qf q b a c R hr h
+  · exact qf q a b c R hr h
 
 end
 end FelixPush
@@ -188,46 +179,46 @@ section
 namespace FelixPush
 noncomputable section
 private def level (x : Space) := 2 + x 2 - x 0*x 1
-private def direction (x v : Space) := v 2 - v 0*x 1 - x 0*v 1
+private def q5 (x v : Space) := v 2 - v 0*x 1 - x 0*v 1
 
-theorem height_smooth : ContDiff ℝ ⊤ height := by
+theorem qd : ContDiff ℝ ⊤ height := by
   unfold height
   fun_prop
 
-private theorem coordinate_line (x v : Space) (k : Fin 3) :
+private theorem q4 (x v : Space) (k : Fin 3) :
     HasDerivAt (fun t : ℝ => (x + t • v) k) (v k) 0 := by
   simpa [Pi.smul_apply,smul_eq_mul] using (((hasDerivAt_id (0:ℝ)).mul_const (v k)).const_add (x k))
 
-private theorem level_line (x v : Space) :
-    HasDerivAt (fun t : ℝ => level (x+t • v)) (direction x v) 0 := by
-  have h := ((coordinate_line x v 2).const_add 2).sub ((coordinate_line x v 0).mul (coordinate_line x v 1))
-  convert! h using 1; simp [direction]; ring
+private theorem qn (x v : Space) :
+    HasDerivAt (fun t : ℝ => level (x+t • v)) (q5 x v) 0 := by
+  have h := ((q4 x v 2).const_add 2).sub ((q4 x v 0).mul (q4 x v 1))
+  convert! h using 1; simp [q5]; ring
 
-private theorem first_height (x v : Space) :
-    fderiv ℝ height x v = 2 * level x * direction x v := by
-  rw [← (height_smooth.differentiable (by simp) x).lineDeriv_eq_fderiv]
+private theorem qu (x v : Space) :
+    fderiv ℝ height x v = 2 * level x * q5 x v := by
+  rw [← (qd.differentiable (by simp) x).lineDeriv_eq_fderiv]
   change deriv (fun t : ℝ => level (x+t • v)^2) 0 = _
-  simpa [Pi.pow_def] using ((level_line x v).pow 2).deriv
+  simpa [Pi.pow_def] using ((qn x v).pow 2).deriv
 
-private theorem second_height (x u v : Space) :
+private theorem qo (x u v : Space) :
     fderiv ℝ (fun y => fderiv ℝ height y u) x v =
-      2 * direction x v * direction x u + 2 * level x * (-(u 0 * v 1) - v 0 * u 1) := by
-  simp_rw [first_height]
-  have hd : DifferentiableAt ℝ (fun y => 2 * level y * direction y u) x := by
-    unfold direction level
+      2 * q5 x v * q5 x u + 2 * level x * (-(u 0 * v 1) - v 0 * u 1) := by
+  simp_rw [qu]
+  have hd : DifferentiableAt ℝ (fun y => 2 * level y * q5 y u) x := by
+    unfold q5 level
     fun_prop
   rw [← hd.lineDeriv_eq_fderiv]
-  have hlin := (((hasDerivAt_const (0:ℝ) (u 2)).sub ((coordinate_line x v 1).const_mul (u 0))).sub
-    ((coordinate_line x v 0).mul_const (u 1)))
-  have h := ((level_line x v).const_mul 2).mul hlin
-  change deriv (fun t : ℝ => 2 * level (x+t • v) * direction (x+t • v) u) 0 = _
-  simpa [Pi.mul_def,Pi.sub_def,direction] using h.deriv
+  have hlin := (((hasDerivAt_const (0:ℝ) (u 2)).sub ((q4 x v 1).const_mul (u 0))).sub
+    ((q4 x v 0).mul_const (u 1)))
+  have h := ((qn x v).const_mul 2).mul hlin
+  change deriv (fun t : ℝ => 2 * level (x+t • v) * q5 (x+t • v) u) 0 = _
+  simpa [Pi.mul_def,Pi.sub_def,q5] using h.deriv
 
-theorem height_curved (x : Space) (hx : ∀ i, 0 ≤ x i ∧ x i ≤ 1) :
+theorem qp (x : Space) (hx : ∀ i, 0 ≤ x i ∧ x i ≤ 1) :
     (OMA.S_mo_383561.hess height x).det ≠ 0 := by
   have he : (OMA.S_mo_383561.hess height x).det = -8 * level x ^ 2 := by
     rw [Matrix.det_fin_three]
-    simp only [OMA.S_mo_383561.hess, second_height, direction]
+    simp only [OMA.S_mo_383561.hess, qo, q5]
     have h02 : (0:Fin 3) ≠ 2 := by decide
     have h12 : (1:Fin 3) ≠ 2 := by decide
     have h01 : (0:Fin 3) ≠ 1 := by decide
@@ -249,39 +240,39 @@ open scoped ENNReal
 namespace FelixPush
 noncomputable section
 
-def rawBase : Measure ℝ := volume.restrict (Icc (-1:ℝ) 1)
+def q7 : Measure ℝ := volume.restrict (Icc (-1:ℝ) 1)
 def coord (u : ℝ) := (2+u)/4
-def cubeParam (p : ℝ×ℝ) : Space := ![coord p.1, coord p.2, coord p.1 * coord p.2]
-def μ : Measure Space := (4:ℝ≥0∞)⁻¹ • (rawBase.prod rawBase).map cubeParam
+def q6 (p : ℝ×ℝ) : Space := ![coord p.1, coord p.2, coord p.1 * coord p.2]
+def μ : Measure Space := (4:ℝ≥0∞)⁻¹ • (q7.prod q7).map q6
 
-theorem cubeParam_cont : Continuous cubeParam := by
+theorem q8 : Continuous q6 := by
   apply continuous_pi
   intro i
-  fin_cases i <;> simp [cubeParam,coord] <;> fun_prop
+  fin_cases i <;> simp [q6,coord] <;> fun_prop
 
-theorem base_mass : rawBase univ = 2 := by
-  simp only [rawBase,Measure.restrict_apply_univ,Real.volume_Icc]
+theorem qr : q7 univ = 2 := by
+  simp only [q7,Measure.restrict_apply_univ,Real.volume_Icc]
   norm_num
 
-instance rawBase_finite : IsFiniteMeasure rawBase := ⟨by rw [base_mass]; norm_num⟩
+instance rawBase_finite : IsFiniteMeasure q7 := ⟨by rw [qr]; norm_num⟩
 
-theorem prod_mass : (rawBase.prod rawBase) univ = 4 := by
-  rw [← Set.univ_prod_univ, Measure.prod_prod,base_mass]
+theorem qi : (q7.prod q7) univ = 4 := by
+  rw [← Set.univ_prod_univ, Measure.prod_prod,qr]
   norm_num
 
 theorem μ_probability : IsProbabilityMeasure μ := by
   constructor
-  rw [μ,Measure.smul_apply, Measure.map_apply cubeParam_cont.measurable .univ,preimage_univ,
-    prod_mass, smul_eq_mul]
+  rw [μ,Measure.smul_apply, Measure.map_apply q8.measurable .univ,preimage_univ,
+    qi, smul_eq_mul]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 
-def window : Set (ℝ×ℝ) := Icc (-1:ℝ) 1 ×ˢ Icc (-1:ℝ) 1
-def carrier : Set Space := cubeParam '' window
+def qs : Set (ℝ×ℝ) := Icc (-1:ℝ) 1 ×ˢ Icc (-1:ℝ) 1
+def qh : Set Space := q6 '' qs
 
-theorem carrier_compact : IsCompact carrier :=
-  (isCompact_Icc.prod isCompact_Icc).image cubeParam_cont
+theorem qc : IsCompact qh :=
+  (isCompact_Icc.prod isCompact_Icc).image q8
 
-theorem carrier_cube (x : Space) (hx : x ∈ carrier) : ∀ i, 0 < x i ∧ x i < 1 := by
+theorem qw (x : Space) (hx : x ∈ qh) : ∀ i, 0 < x i ∧ x i < 1 := by
   obtain ⟨p,hp,rfl⟩ := hx
   obtain ⟨⟨h1,h2⟩,⟨h3,h4⟩⟩ := hp
   have ha : 0 < coord p.1 ∧ coord p.1 < 1 := by unfold coord; constructor <;> linarith
@@ -292,24 +283,24 @@ theorem carrier_cube (x : Space) (hx : x ∈ carrier) : ∀ i, 0 < x i ∧ x i <
   · exact hb
   · exact ⟨mul_pos ha.1 hb.1, mul_lt_one_of_nonneg_of_lt_one_right ha.2.le hb.1.le hb.2⟩
 
-theorem carrier_full : μ carrierᶜ = 0 := by
-  have hμ : (rawBase.prod rawBase) windowᶜ = 0 := by
-    have hw : MeasurableSet window := measurableSet_Icc.prod measurableSet_Icc
+theorem qv : μ qhᶜ = 0 := by
+  have hμ : (q7.prod q7) qsᶜ = 0 := by
+    have hw : MeasurableSet qs := measurableSet_Icc.prod measurableSet_Icc
     rw [measure_compl hw (measure_ne_top _ _)]
-    change (rawBase.prod rawBase) univ - (rawBase.prod rawBase) (_ ×ˢ _) = 0
-    rw [prod_mass,Measure.prod_prod]
-    simp [rawBase,Real.volume_Icc]
+    change (q7.prod q7) univ - (q7.prod q7) (_ ×ˢ _) = 0
+    rw [qi,Measure.prod_prod]
+    simp [q7,Real.volume_Icc]
     norm_num
-  rw [μ,Measure.smul_apply,Measure.map_apply cubeParam_cont.measurable carrier_compact.measurableSet.compl]
-  have hs : cubeParam ⁻¹' carrierᶜ ⊆ windowᶜ := fun x hh hx => hh ⟨x,hx,rfl⟩
+  rw [μ,Measure.smul_apply,Measure.map_apply q8.measurable qc.measurableSet.compl]
+  have hs : q6 ⁻¹' qhᶜ ⊆ qsᶜ := fun x hh hx => hh ⟨x,hx,rfl⟩
   rw [measure_mono_null hs hμ]
   simp
 
-theorem height_param (p : ℝ × ℝ) : height (cubeParam p) = 4 := by
-  simp [cubeParam,height]
+theorem qt (p : ℝ × ℝ) : height (q6 p) = 4 := by
+  simp [q6,height]
   ring
 
-theorem graph_measurable : Measurable (OMA.S_mo_383561.graph height) := by
+theorem qa : Measurable (OMA.S_mo_383561.graph height) := by
   apply measurable_pi_lambda
   intro j
   refine Fin.lastCases ?_ (fun i => ?_) j
@@ -319,7 +310,7 @@ theorem graph_measurable : Measurable (OMA.S_mo_383561.graph height) := by
   · simp only [OMA.S_mo_383561.graph, Fin.snoc_castSucc]
     exact measurable_pi_apply i
 
-theorem transform_kernel_meas {d : ℕ} (ξ : OMA.S_mo_383561.Space d) :
+theorem q9 {d : ℕ} (ξ : OMA.S_mo_383561.Space d) :
     Measurable (fun x : OMA.S_mo_383561.Space d =>
       Complex.exp ((-2*Real.pi*(∑ i, ξ i*x i):ℝ)*Complex.I)) := by fun_prop
 
@@ -327,23 +318,23 @@ theorem vertical (t : ℝ) :
     ‖OMA.S_mo_383561.transform (μ.map (OMA.S_mo_383561.graph height)) (Pi.single (3 : Fin 4) t)‖ = 1 := by
   let φ (x : OMA.S_mo_383561.Space 4) :=
     Complex.exp ((-2*Real.pi*(∑ i, ((Pi.single (3:Fin 4) t : OMA.S_mo_383561.Space 4) i)*x i):ℝ)*Complex.I)
-  have hm : Measurable φ := transform_kernel_meas _
-  have he (p : ℝ × ℝ) : φ (OMA.S_mo_383561.graph height (cubeParam p)) =
+  have hm : Measurable φ := q9 _
+  have he (p : ℝ × ℝ) : φ (OMA.S_mo_383561.graph height (q6 p)) =
       Complex.exp ((-2*Real.pi*(t*4):ℝ)*Complex.I) := by
     unfold φ
     rw [Finset.sum_eq_single (3:Fin 4)]
     · simp only [Pi.single_eq_same]
-      have hlast : OMA.S_mo_383561.graph height (cubeParam p) (3:Fin 4) = 4 :=
-        (Fin.snoc_last (n:=3) ..).trans (height_param p)
+      have hlast : OMA.S_mo_383561.graph height (q6 p) (3:Fin 4) = 4 :=
+        (Fin.snoc_last (n:=3) ..).trans (qt p)
       rw [hlast]
     · intro b _ hb
       simp [Pi.single_eq_of_ne hb]
     · simp
   change ‖∫ x, φ x ∂μ.map (OMA.S_mo_383561.graph height)‖ = 1
-  rw [integral_map graph_measurable.aemeasurable hm.aestronglyMeasurable,μ,integral_smul_measure]
-  have hm2 : Measurable (fun x => φ (OMA.S_mo_383561.graph height x)) := hm.comp graph_measurable
-  rw [integral_map cubeParam_cont.measurable.aemeasurable hm2.aestronglyMeasurable]
-  simp only [he,integral_const, Measure.real,prod_mass,ENNReal.toReal_inv,
+  rw [integral_map qa.aemeasurable hm.aestronglyMeasurable,μ,integral_smul_measure]
+  have hm2 : Measurable (fun x => φ (OMA.S_mo_383561.graph height x)) := hm.comp qa
+  rw [integral_map q8.measurable.aemeasurable hm2.aestronglyMeasurable]
+  simp only [he,integral_const, Measure.real,qi,ENNReal.toReal_inv,
     ENNReal.toReal_ofNat, smul_smul]
   rw [show (4:ℝ)⁻¹ *4 = 1 by norm_num,one_smul]
   exact Complex.norm_exp_ofReal_mul_I _
@@ -359,29 +350,29 @@ open MeasureTheory Set
 open scoped ENNReal
 noncomputable section
 
-def constantPart (ξ : Space) : ℝ := -2*Real.pi*(ξ 0/2+ξ 1/2+ξ 2/4)
-def linearPart (ξ : Space) (j : Fin 3) : ℝ := -2*Real.pi*(ξ j/4 + ξ 2/8)
-def mixedPart (ξ : Space) : ℝ := -2*Real.pi*ξ 2/16
+def qb (ξ : Space) : ℝ := -2*Real.pi*(ξ 0/2+ξ 1/2+ξ 2/4)
+def q2 (ξ : Space) (j : Fin 3) : ℝ := -2*Real.pi*(ξ j/4 + ξ 2/8)
+def q3 (ξ : Space) : ℝ := -2*Real.pi*ξ 2/16
 
-theorem input_phase (ξ : Space) :
+theorem qz (ξ : Space) :
     ‖OMA.S_mo_383561.transform μ ξ‖ =
-      (4:ℝ)⁻¹ * ‖doublePhase (constantPart ξ) (linearPart ξ 0) (linearPart ξ 1) (mixedPart ξ)‖ := by
-  have hm := transform_kernel_meas ξ
+      (4:ℝ)⁻¹ * ‖q0 (qb ξ) (q2 ξ 0) (q2 ξ 1) (q3 ξ)‖ := by
+  have hm := q9 ξ
   unfold OMA.S_mo_383561.transform μ
-  rw [integral_smul_measure, integral_map cubeParam_cont.measurable.aemeasurable hm.aestronglyMeasurable,
+  rw [integral_smul_measure, integral_map q8.measurable.aemeasurable hm.aestronglyMeasurable,
     norm_smul,ENNReal.toReal_inv,ENNReal.toReal_ofNat, Real.norm_eq_abs,abs_of_nonneg (by norm_num : 0 ≤ (4:ℝ)⁻¹)]
   congr 2
-  unfold doublePhase osc
+  unfold q0 osc
   apply integral_congr_ae
   filter_upwards with p
   congr 3
-  simp [Fin.sum_univ_succ, cubeParam,coord,constantPart,linearPart,mixedPart]
+  simp [Fin.sum_univ_succ, q6,coord,qb,q2,q3]
   ring
 
-theorem phase_alternative (ξ : Space) (hr : 1 ≤ ‖ξ‖) :
-    ‖ξ‖ /32 ≤ |mixedPart ξ| ∨
-    ‖ξ‖ /32 ≤ |linearPart ξ 0|-|mixedPart ξ| ∨
-    ‖ξ‖ /32 ≤ |linearPart ξ 1|-|mixedPart ξ| := by
+theorem qe (ξ : Space) (hr : 1 ≤ ‖ξ‖) :
+    ‖ξ‖ /32 ≤ |q3 ξ| ∨
+    ‖ξ‖ /32 ≤ |q2 ξ 0|-|q3 ξ| ∨
+    ‖ξ‖ /32 ≤ |q2 ξ 1|-|q3 ξ| := by
   by_contra! h
   obtain ⟨hc,ha,hb⟩ := h
   apply (lt_irrefl ‖ξ‖)
@@ -390,9 +381,9 @@ theorem phase_alternative (ξ : Space) (hr : 1 ≤ ‖ξ‖) :
   have scale (x : ℝ) : |x| ≤ |(2*Real.pi)*x| := by
     rw [abs_mul,abs_of_nonneg (by positivity : 0 ≤ 2*Real.pi)]
     exact le_mul_of_one_le_left (abs_nonneg _) hpi
-  have lin (j : Fin 3) (hj : |linearPart ξ j| - |mixedPart ξ| < ‖ξ‖/32) : |ξ j| < ‖ξ‖ := by
-    have he : (2*Real.pi)*ξ j = (-4)*linearPart ξ j + 8*mixedPart ξ := by
-      unfold linearPart mixedPart; ring
+  have lin (j : Fin 3) (hj : |q2 ξ j| - |q3 ξ| < ‖ξ‖/32) : |ξ j| < ‖ξ‖ := by
+    have he : (2*Real.pi)*ξ j = (-4)*q2 ξ j + 8*q3 ξ := by
+      unfold q2 q3; ring
     apply (scale _).trans_lt
     rw [he]
     apply (abs_add_le ..).trans_lt
@@ -406,17 +397,17 @@ theorem phase_alternative (ξ : Space) (hr : 1 ≤ ‖ξ‖) :
   · exact lin 1 hb
   · change |ξ 2| < ‖ξ‖
     apply (scale _).trans_lt
-    rw [show 2*Real.pi*ξ 2 = -16*mixedPart ξ by unfold mixedPart; ring, abs_mul]
+    rw [show 2*Real.pi*ξ 2 = -16*q3 ξ by unfold q3; ring, abs_mul]
     norm_num
     linarith
 
 theorem input_decay
     (H : ∀ q a b c R : ℝ, 1 ≤ R →
       (R/32 ≤ |c| ∨ R/32 ≤ |a|-|c| ∨ R/32 ≤ |b|-|c|) →
-      ‖doublePhase q a b c‖ ≤ 200/Real.sqrt R)
+      ‖q0 q a b c‖ ≤ 200/Real.sqrt R)
     (ξ : Space) (hr : 1 ≤ ‖ξ‖) : ‖OMA.S_mo_383561.transform μ ξ‖ ≤ 50/Real.sqrt ‖ξ‖ := by
-  rw [input_phase]
-  have h := H (constantPart ξ) (linearPart ξ 0) (linearPart ξ 1) (mixedPart ξ) ‖ξ‖ hr (phase_alternative ξ hr)
+  rw [qz]
+  have h := H (qb ξ) (q2 ξ 0) (q2 ξ 1) (q3 ξ) ‖ξ‖ hr (qe ξ hr)
   calc
     _ ≤ (4:ℝ)⁻¹*(200 / Real.sqrt ‖ξ‖) := mul_le_mul_of_nonneg_left h (by norm_num)
     _ = _ := by ring
@@ -429,6 +420,6 @@ section
 
 open FelixPush in
 theorem OMA.solution : type_of% @OMA.S_mo_383561.main := by
-  exact ⟨μ, height, μ_probability, ⟨carrier, carrier_compact, carrier_cube, carrier_full⟩,
-    height_smooth, height_curved, ⟨50, by norm_num, input_decay phase_decay⟩, vertical⟩
+  exact ⟨μ, height, μ_probability, ⟨qh, qc, qw, qv⟩,
+    qd, qp, ⟨50, by norm_num, input_decay qy⟩, vertical⟩
 end
