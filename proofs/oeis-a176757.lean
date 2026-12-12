@@ -1,6 +1,7 @@
 import OMAStatements.S_oeis_a176757
-import Mathlib
 
+/-! Adapt the list coefficient lemmas on main. Separate out the initial term and represent the constant correction by a geometric series. This gives the quadratic equation after a single multiplication by 1-X.
+Based on the earlier proof in the Left to Solve repository. -/
 open PowerSeries
 
 namespace OMA.QuadraticConvolution
@@ -44,43 +45,16 @@ private theorem convolution (n : ℕ) :
   rw [list_coeff _ _ (by omega), list_coeff _ _ (by omega)]
   rfl
 
+private def A : ℤ⟦X⟧ := mk a
+private def T : ℤ⟦X⟧ := mk fun _ => -2
 
-private def A : ℤ⟦X⟧ := PowerSeries.mk a
-private def E : ℤ⟦X⟧ := PowerSeries.mk fun n => if n = 0 then 1 else 0 * (n : ℤ) + (-2)
-private def ones : ℤ⟦X⟧ := PowerSeries.mk fun _ => 1
-
-private theorem forcingSeries : (1-X)^1 * E = 1 - 3*X := by
-  have hs : (1-X)*E = 1 + C (-3)*X + C (0)*(X^2*ones) := by
-    ext n
-    rcases n with _ | (_ | n)
-    · norm_num [E, ones, sub_mul, coeff_zero_eq_constantCoeff_apply]
-    · simp only [sub_mul, one_mul, map_sub, map_add, coeff_C_mul, coeff_X, coeff_succ_X_mul,
-        coeff_X_pow_mul', E, coeff_mk, coeff_one]
-      norm_num
-    · simp only [sub_mul, one_mul, map_sub, map_add, coeff_C_mul, coeff_X, coeff_succ_X_mul,
-        coeff_X_pow_mul', E, coeff_mk, coeff_one, ones]
-      have h1 : n + 2 ≠ 1 := by omega
-      simp only [if_neg h1, Nat.succ_ne_zero, if_pos (by omega : 2 ≤ n+2), Nat.cast_succ, mul_zero, add_zero]
-      simp <;> ring
-  rw [show C (-3) = (-3 : ℤ⟦X⟧) by simp, show C (0) = (0 : ℤ⟦X⟧) by simp] at hs
-  linear_combination hs
-
-private theorem series_eq : A = (6 : ℤ⟦X⟧)*X + X*A^2 + E := by
-  ext n
-  rcases n with _ | (_ | n)
-  · have ha : a 0 = 1 := by decide
-    norm_num [A, E, ha, coeff_zero_eq_constantCoeff_apply]
-  · have ha : a 1 = 5 := by decide
-    have h0 : a 0 = 1 := by decide
-    rw [show (6 : ℤ⟦X⟧) = C (6) by simp]
-    simp only [map_add, coeff_C_mul, coeff_X, coeff_succ_X_mul, A, E, coeff_mk, ha]
-    norm_num [coeff_zero_eq_constantCoeff_apply, h0]
-  · have hno : n + 2 ≠ 1 := by omega
-    simp only [map_add, A, E, coeff_mk]
-    rw [show (6 : ℤ⟦X⟧) = C (6) by simp, coeff_C_mul, coeff_X, if_neg hno, mul_zero, zero_add,
-      coeff_succ_X_mul, pow_two, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    simp only [coeff_mk, if_neg (by omega : n + 2 ≠ 0), Nat.cast_succ]
-    convert convolution n using 1 <;> ring
+private theorem series_eq :
+    A = 1 + 4*X + X*(A*A) + X^2*T ∧ T = -2 + X*T := by
+  have h : a 0 = 1 := by decide
+  have h' : a 1 = 5 := by decide
+  constructor <;> ext (_|_|n) <;>
+    simp [← map_ofNat C, -eq_intCast, A, T, h, h', convolution,
+      coeff_X_pow_mul', coeff_mul _ (mk a), Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] <;> ring
 
 private theorem differential :
     (1 - 6*X - 7*X^2 + 36*X^3 - 24*X^4) * (d⁄dX ℤ (X*A)) +
@@ -92,7 +66,8 @@ private theorem differential :
   let F : ℤ⟦X⟧ := d⁄dX ℤ (X*A)
   have hAE : P*A = (1 - 3*X)+(6 : ℤ⟦X⟧)*X*P+X*P*A^2 := by
     dsimp [P]
-    linear_combination (1-X)^1*series_eq + forcingSeries
+    obtain ⟨q,t⟩ := series_eq
+    linear_combination (1-X)*q + X^2*t
   have hD : P*B^2 = D := by
     calc
       P*B^2 = P - 4*X*(P*A) + 4*X^2*P*A^2 := by dsimp [B]; ring
@@ -134,6 +109,7 @@ private theorem differential :
 end OMA.QuadraticConvolution
 
 open OMA.S_oeis_a176757 OMA.QuadraticConvolution in
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a176757.main := by
   intro n hn
   have h₀ : n ≠ 0 := by omega
