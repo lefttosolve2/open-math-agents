@@ -73,15 +73,8 @@ private theorem block_shift (h d s i : ℕ) :
   unfold shift block
   split_ifs with hn
   · rw [← sum_subset (range_mono (show n-h+1 ≤ n+1 by omega))]
-    · apply sum_congr rfl
-      intro m hm
-      by_cases hval : 5*m+h ≤ n
-      · rw [if_pos hval, if_pos (show 5*m+0 ≤ n-h by omega)]
-        rw [show n-(5*m+h) = n-h-(5*m+0) by omega]
-      · rw [if_neg hval, if_neg (show ¬ 5*m+0 ≤ n-h by omega)]
-    · intro m hm hmn
-      simp only [mem_range, not_lt] at hmn
-      rw [if_neg (by omega)]
+    · grind
+    · grind
   · apply sum_eq_zero
     intro m hm
     rw [if_neg (by omega)]
@@ -98,24 +91,12 @@ private theorem block_split (d s i : ℕ) :
   by_cases hn : 5 ≤ n
   · rw [if_pos hn]
     rw [← sum_subset (range_mono (show n-5+1 ≤ n by omega))]
-    · rw [add_comm]
-      congr 1
-      apply sum_congr rfl
-      intro m hm
-      simp only [Nat.mul_succ, add_zero]
-      rw [show s*m+s+i = s*m+(i+s) by omega]
-      by_cases hval : 5*m+5 ≤ n
-      · rw [if_pos hval, if_pos (show 5*m ≤ n-5 by omega)]
-        rw [show n-(5*m+5) = n-5-5*m by omega]
-      · rw [if_neg hval, if_neg (show ¬ 5*m ≤ n-5 by omega)]
-    · intro m hm hmn
-      simp only [mem_range, not_lt] at hmn
-      rw [if_neg (by rw [Nat.mul_succ]; omega)]
+    · grind
+    · grind
   · rw [if_neg hn, add_zero]
     rw [sum_eq_zero]
     · simp
-    · intro m hm
-      rw [if_neg (by rw [Nat.mul_succ]; omega)]
+    · grind
 
 private theorem shifts (d t : ℕ) (f : ℕ → ℚ) (n : ℕ) :
     shift d (shift t f) n = shift t (shift d f) n := by
@@ -145,17 +126,9 @@ private theorem block_diff (d s i : ℕ) (hd : d = 1 ∨ d = 2) :
     · unfold block
       simp only [add_zero]
       rw [← sum_subset (range_mono (show n-d+1 ≤ n+1 by omega))]
-      · apply sum_congr rfl
-        intro m hm
-        simp [weight]
-      · intro m hmn hm
-        simp only [mem_range, not_lt] at hm
-        have hz : ¬ 5*m ≤ n-d := by omega
-        simp [hz]
-    · symm
-      apply sum_eq_zero
-      intro m _
-      simp [shift,h]
+      · rfl
+      · grind
+    · simp
   rw [er, er', er, ← sum_sub_distrib]
   apply sum_congr rfl
   intro m _
@@ -194,15 +167,12 @@ private noncomputable abbrev E : S := 1-x^2
 private noncomputable abbrev P : S := D^2-x^5
 private noncomputable abbrev Q : S := E-x^5
 
-private theorem delta_one : mk (fun n => if n < 1 then (1 : ℚ) else 0) = (1 : S) := by
-  ext n
-  simp only [coeff_mk, coeff_one]
-  by_cases h : n = 0 <;> simp [h, show n < 1 ↔ n = 0 by omega]
+private theorem delta_one : mk (fun n => if n < 1 then (1 : ℚ) else 0) = (1 : S) := by aesop
 
 private theorem delta_two : mk (fun n => if n < 2 then (1 : ℚ) else 0) = (1 : S)+x := by
   ext n
   simp only [coeff_mk, map_add, coeff_one, coeff_X]
-  split_ifs <;> norm_num <;> omega
+  grind
 
 private theorem D_ne : D ≠ 0 := by
   intro h
@@ -267,14 +237,8 @@ private theorem base_eq : D * base = x := by
   ext n
   simp only [map_sub, coeff_mk, coeff_X_pow_mul', coeff_X]
   by_cases h1 : 1 ≤ n
-  · rw [if_pos h1]
-    by_cases h2 : n = 1
-    · subst n
-      norm_num
-    · simp [h2, show n ≠ 0 by omega, show n-1 ≠ 0 by omega]
-  · have : n = 0 := by omega
-    subst n
-    norm_num
+  · grind
+  · grind
 
 private noncomputable abbrev b₁ : S := PowerSeries.mk (block 1 1 2 0)
 private noncomputable abbrev b₂ : S := PowerSeries.mk (block 1 2 1 0)

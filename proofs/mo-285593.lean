@@ -14,5 +14,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_285593.main := by
   have naturality :
       H n ≫ (e b).app (X (n + 1)) = (e b).app (I.obj (S.obj (X n))) ≫ I.map (H n) :=
     (e b).naturality (H n)
-  rw [← Category.assoc, hswap, ← Category.assoc, hdiag, Category.assoc,
-    ← naturality, ← Category.assoc, hH]
+  grind

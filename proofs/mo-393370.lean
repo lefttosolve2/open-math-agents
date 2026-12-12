@@ -12,6 +12,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_393370.main := by
   · intro Y h g A
     unfold invDiff cubic
     noncomm_ring [h, g]
-    have gx (B : Mat k n) : Y * (X * B) = B := by rw [← mul_assoc, g, one_mul]
-    have hx (B : Mat k n) : X * (Y * B) = B := by rw [← mul_assoc, h, one_mul]
+    have gx (B : Mat k n) : Y * (X * B) = B := by grind
+    have hx (B : Mat k n) : X * (Y * B) = B := by grind
     simp [gx,hx]

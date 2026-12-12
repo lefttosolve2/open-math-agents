@@ -21,12 +21,12 @@ theorem R (n : ℕ) : 0 < n → (∃ k, n = 2 ^ k) ∧ b n % 4 = 2 ∨ (¬∃ k,
   obtain ⟨m, rfl | rfl⟩ := n.even_or_odd'
   · simp [term] at this
     rw [this, show (∃ k, 2 * m = 2 ^ k) ↔ ∃ k, m = 2 ^ k from ⟨fun ⟨k, h⟩ => ⟨k - 1, by cases k <;> simp [pow_succ] at h ⊢; omega⟩, fun ⟨k, h⟩ => ⟨k + 1, by rw [pow_succ]; omega⟩⟩]
-    exact ih m (by omega) (by omega)
+    grind
   · simp [term, show (2 * m + 1) / 2 = m by omega] at this
     rcases m.eq_zero_or_pos with rfl | hm
     · exact .inl ⟨⟨0, rfl⟩, by simpa [b.eq_1] using this⟩
     · refine .inr ⟨fun ⟨k, h⟩ => by cases k <;> simp [pow_succ] at h <;> omega, ?_⟩
-      obtain ⟨c, hc⟩ : 2 ∣ b m := by rcases ih m (by omega) hm with ⟨-, h⟩ | ⟨-, h⟩ <;> omega
+      obtain ⟨c, hc⟩ : 2 ∣ b m := by grind
       rw [this, hc]; ring_nf; omega
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a389536.main := by

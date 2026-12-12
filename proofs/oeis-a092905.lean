@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a092905
--- Credit: @LordMike. Shortened from the proof by @Mapika.
 import Mathlib
+-- Credit: @LordMike. Shortened from the proof by @Mapika.
 open Finset Multiset
 
 
@@ -35,11 +35,11 @@ def g (μ : Multiset ℕ) : Multiset ℕ := (μ.map (fun x => x - 1)).filter (fu
 
 lemma g_cons_pos (a : ℕ) (s : Multiset ℕ) (h : 1 < a) : g (a ::ₘ s) = (a - 1) ::ₘ g s := by
   unfold g
-  rw [Multiset.map_cons, filter_cons_of_pos _ (by omega)]
+  simp_all
 
 lemma g_cons_one (s : Multiset ℕ) : g (1 ::ₘ s) = g s := by
   unfold g
-  rw [Multiset.map_cons, Multiset.filter_cons_of_neg _ (by omega)]
+  simp
 
 lemma card_g_le (μ : Multiset ℕ) : card (g μ) ≤ card μ := by
   unfold g
@@ -58,18 +58,10 @@ lemma g_spec (μ : Multiset ℕ) (hμ : ∀ x ∈ μ, 1 ≤ x) :
     rcases Nat.lt_or_ge 1 a with h | h
     · rw [g_cons_pos a s h]
       refine ⟨?_, ?_, ?_⟩
-      · rw [Multiset.map_cons, Multiset.card_cons, Multiset.card_cons,
-          show card s + 1 - (card (g s) + 1) =
-            card s - card (g s) by omega, cons_add, ih1]
-        congr 1
-        omega
+      · simp_all
       · rw [Multiset.sum_cons, Multiset.sum_cons, Multiset.card_cons, ih2]
         omega
-      · intro x hx
-        rw [Multiset.mem_cons] at hx
-        rcases hx with rfl | hx
-        · omega
-        · exact ih3 x hx
+      · grind
     · have ha1 : a = 1 := by omega
       subst ha1
       rw [g_cons_one]
@@ -112,13 +104,10 @@ lemma card_B_succ (N k : ℕ) (hN : k + 1 ≤ N) :
     · intro x hx
       rw [mem_add] at hx
       rcases hx with hx | hx
-      · obtain ⟨y, _, rfl⟩ := mem_map.mp hx
-        omega
+      · aesop
       · rw [eq_of_mem_replicate hx]
     · rw [sum_add, sum_replicate, smul_eq_mul, mul_one]
-      have : (ν.map (· + 1)).sum = ν.sum + card ν := by
-        rw [sum_map_add, map_const', sum_replicate, smul_eq_mul,
-          mul_one, map_id']
+      have : (ν.map (· + 1)).sum = ν.sum + card ν := by simp
       rw [this]
       omega
   · intro μ hμ
@@ -128,7 +117,7 @@ lemma card_B_succ (N k : ℕ) (hN : k + 1 ≤ N) :
     have hle := card_g_le μ
     simp only [Finset.coe_sigma, Set.mem_sigma_iff, Finset.coe_range, Set.mem_Iio,
       Finset.mem_coe, mem_B]
-    refine ⟨by omega, by simp, h3, by omega⟩
+    grind
   · rintro ⟨j, ν⟩ hx
     simp only [Finset.coe_sigma, Set.mem_sigma_iff, Finset.coe_range, Set.mem_Iio,
       Finset.mem_coe, mem_B] at hx
@@ -149,8 +138,7 @@ lemma card_B_zero (N : ℕ) : (B N 0).card = 1 := by
   ext μ
   rw [mem_B, Finset.mem_singleton]
   constructor
-  · rintro ⟨hc, _, _⟩
-    exact card_eq_zero.mp hc
+  · simp_all
   · rintro rfl
     simp
 
@@ -167,7 +155,7 @@ lemma card_B_eq_T : ∀ N k : ℕ, (B N k).card = T N k := by
       · rw [dif_pos h, card_B_succ N k h]
         apply sum_congr rfl
         intro j _
-        exact ih (N - (k + 1)) (by omega) j
+        grind
       · rw [dif_neg h, Finset.card_eq_zero, eq_empty_iff_forall_notMem]
         intro μ hμ
         rw [mem_B] at hμ

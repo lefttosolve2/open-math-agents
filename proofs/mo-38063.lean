@@ -28,7 +28,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_38063.main := by
   constructor
   · rintro ⟨b, hb⟩
     refine ⟨1, fun i => if b i then -1 else 1, fun i => if b i then 1 else 0, by norm_num, ?_, Or.inl one_ne_zero, ?_⟩
-    · intro i; rcases Bool.eq_false_or_eq_true (b i) with hb2 | hb2 <;> simp [hb2]
+    · grind
     · rw [← hb]
       have key : ∑ i : Fin n, (-((5:ℤ)^i.val) - (if b i then a i else 0) * 5^n
           + (if b i then -1 else 1) * (5:ℤ)^i.val
@@ -49,17 +49,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_38063.main := by
         refine Finset.sum_congr rfl ?_; intro i _
         have := hc i; have := hxy i
         have hy : y i = 0 ∨ y i = -1 := by omega
-        rcases hy with hy | hy <;> simp [hy]
+        grind
       rw [Finset.sum_neg_distrib] at e
       linarith
-    · exfalso
-      rcases hnz with h | ⟨i, hi⟩
-      · exact h rfl
-      · have := hc i; have := hxy i; omega
+    · grind
     · refine ⟨fun i => decide (y i = 1), ?_⟩
       have e : ∑ i, y i * a i = ∑ i, (if decide (y i = 1) then a i else 0) := by
         refine Finset.sum_congr rfl ?_; intro i _
         have := hc i; have := hxy i
         have hy : y i = 0 ∨ y i = 1 := by omega
-        rcases hy with hy | hy <;> simp [hy]
+        grind
       linarith

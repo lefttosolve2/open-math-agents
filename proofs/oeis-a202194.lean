@@ -106,19 +106,7 @@ theorem fer_iff {r s : ℕ} (N : Fin r → Fin s → Fin 2) :
 theorem fer1 {k : ℕ} {t : Fin k → Fin 2} (h : AntiW t) : FerM (fun _ : Fin 1 => t) :=
   (fer_iff (fun _ : Fin 1 => t)).mpr ⟨fun _ => h, fun j => mono_fin1 (fun _ => t j)⟩
 
-theorem fer0 (s : ℕ) : (ferS 0 s).card = 1 := by
-  rw [Finset.card_eq_one]
-  refine ⟨fun i => Fin.elim0 i, ?_⟩
-  ext N
-  rw [Finset.mem_singleton, memFer]
-  constructor
-  · intro _
-    funext i
-    exact Fin.elim0 i
-  · intro _
-    unfold FerM
-    intro i
-    exact Fin.elim0 i
+theorem fer0 (s : ℕ) : (ferS 0 s).card = 1 := by rfl
 
 theorem ferB0 (r : ℕ) : (ferS r 0).card = 1 := by
   rw [Finset.card_eq_one]
@@ -195,22 +183,17 @@ theorem ferSplit2 (r s : ℕ) :
       by_cases hj' : (j' : ℕ) < s
       · have hjb : (j : ℕ) < s := lt_of_le_of_lt (Fin.le_iff_val_le_val.mp hj) hj'
         rw [dif_pos hj', dif_pos hjb]
-        exact hF i i' ⟨(j : ℕ), hjb⟩ ⟨(j' : ℕ), hj'⟩ hi
-          (Fin.mk_le_mk.mpr (Fin.le_iff_val_le_val.mp hj))
+        tauto
       · rw [dif_neg hj']
         exact f2ge0 _
-    · have hl : ¬ ((Fin.last s : Fin (s + 1)) : ℕ) < s := lt_irrefl s
-      show ¬ ((if h : ((Fin.last s : Fin (s + 1)) : ℕ) < s then N'' 0 ⟨_, h⟩
-        else (0 : Fin 2)) = 1)
-      rw [dif_neg hl]
-      decide
+    · simp
   · intro N hN
     obtain ⟨hs, h1⟩ := Finset.mem_filter.mp hN
     have hF := (memFer N).mp hs
     funext i j
     show (if h : (j : ℕ) < s then N i (Fin.castSucc ⟨(j : ℕ), h⟩) else (0 : Fin 2)) = N i j
     by_cases hj : (j : ℕ) < s
-    · exact (dif_pos hj).trans (congrArg (N i) (Fin.ext rfl))
+    · simp_all
     · rw [dif_neg hj]
       have hjl : j = Fin.last s := Fin.ext (by
         rw [Fin.val_last]
@@ -221,9 +204,7 @@ theorem ferSplit2 (r s : ℕ) :
       have hle := hF 0 i (Fin.last s) (Fin.last s) (Fin.zero_le i) le_rfl
       rw [h00] at hle
       exact (f2le0 _ hle).symm
-  · intro N'' _
-    funext i j
-    exact (dif_pos (show ((Fin.castSucc j : Fin (s + 1)) : ℕ) < s from j.isLt)).trans rfl
+  · simp
 
 theorem ferSplit (r s : ℕ) :
     (ferS (r + 1) (s + 1)).card = (ferS r (s + 1)).card + (ferS (r + 1) s).card := by

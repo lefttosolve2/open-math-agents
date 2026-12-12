@@ -21,11 +21,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_323797.main := by
     have h := hm.integral_comp emb (fun b => f b ^ 2)
     change (∫ b, f (e b) ^ 2 ∂μ) = ∫ b, f b ^ 2 ∂μ at h
     simp only [hc, mul_pow, integral_const_mul, hn, mul_one] at h
-    rw [← ex, hc, mul_pow, h, one_mul]
+    grind
   intro x
   have h : f x ^ 2 = 1 := by
     calc
       _ = ∫ _ : X, f x ^ 2 ∂μ := by simp
       _ = ∫ b, f b ^ 2 ∂μ := integral_congr_ae (Filter.Eventually.of_forall fun b => (same x b).symm)
       _ = 1 := hn
-  exact abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+  aesop

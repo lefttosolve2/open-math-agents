@@ -44,14 +44,14 @@ def start (d a t : ℕ) : ℕ := (d+t+2)^2-a
 
 theorem start_add (d a t : ℕ) (ha : a≤d) : start d a t + a = (d+t+2)^2 := by
   apply Nat.sub_add_cancel
-  exact (show a≤d+t+2 by omega).trans (Nat.le_self_pow (by decide) _)
+  grind
 
 theorem start_mono (d a : ℕ) (ha : a≤d) : StrictMono (start d a) := by
   apply strictMono_nat_of_lt_succ
   intro t
   have h0 := start_add d a t ha
   have h1 := start_add d a (t+1) ha
-  nlinarith only [h0,h1,Nat.zero_le d,Nat.zero_le t]
+  grind
 
 theorem mark_start (d a t b : ℕ) (ha : a≤d) (hb : b≤d) :
     mark (start d a t+b) = if b=a then 1 else 0 := by
@@ -60,13 +60,7 @@ theorem mark_start (d a t b : ℕ) (ha : a≤d) (hb : b≤d) :
     rw [isSquare_iff_exists_sq]
     constructor
     · rintro ⟨z,hz⟩
-      have heq : z=d+t+2 := by
-        rcases lt_trichotomy z (d+t+2) with h|h|h
-        · have hle := Nat.pow_le_pow_left (show z≤d+t+1 by omega) 2
-          nlinarith only [hs,hz,hle,ha,hb,Nat.zero_le b,Nat.zero_le t]
-        · exact h
-        · have hle := Nat.pow_le_pow_left (show d+t+3 ≤ z by omega) 2
-          nlinarith only [hs,hz,hle,ha,hb,Nat.zero_le a,Nat.zero_le t]
+      have heq : z=d+t+2 := by nlinarith
       rw [heq] at hz
       omega
     · rintro rfl

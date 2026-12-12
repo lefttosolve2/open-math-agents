@@ -115,8 +115,7 @@ lemma chain : ∀ (t : ℕ) (x : Fin (t + 2) → Row),
   | zero =>
     intro x
     constructor
-    · rintro ⟨h, _⟩
-      exact ⟨h 0 (by omega), trivial⟩
+    · tauto
     · rintro ⟨h, _⟩
       refine ⟨fun i hi => ?_, fun i hi => absurd hi (by omega)⟩
       obtain rfl : i = 0 := by omega
@@ -127,7 +126,7 @@ lemma chain : ∀ (t : ℕ) (x : Fin (t + 2) → Row),
     constructor
     · rintro ⟨h1, h2⟩
       have h3 := e.mp ⟨fun i hi => h1 (i + 1) (by omega), fun i hi => h2 (i + 1) (by omega)⟩
-      exact ⟨h1 0 (by omega), ⟨h2 0 (by omega), h3.1⟩, h3.2⟩
+      tauto
     · rintro ⟨a, ⟨b, c⟩, d⟩
       obtain ⟨h1, h2⟩ := e.mpr ⟨c, d⟩
       refine ⟨fun i hi => ?_, fun i hi => ?_⟩
@@ -148,27 +147,16 @@ lemma fib {m : ℕ} (R : Row → (Fin m → Row) → Prop) [∀ c y, Decidable (
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [Finset.filter_filter]
   refine Finset.card_bij' (fun y _ => Fin.tail y) (fun y _ => Fin.cons c y) ?_ ?_ ?_ ?_
-  · intro y hy
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy ⊢
-    rw [← hy.2]; exact hy.1
-  · intro y hy
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy ⊢
-    simp only [Fin.cons_zero, Fin.tail_cons, and_true]
-    exact hy
-  · intro y hy
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy
-    rw [← hy.2]
-    exact Fin.cons_self_tail y
+  · grind
+  · simp
+  · aesop
   · intro y _
     exact Fin.tail_cons _ _
 
 /-- The number of ways to add t rows after the rows p, q. -/
 def CC (t : ℕ) (p q : Row) : ℕ := ((univ : Finset (Fin t → Row)).filter (fun y => OK t p q y)).card
 
-lemma CC_zero (p q : Row) : CC 0 p q = 1 := by
-  unfold CC
-  rw [Finset.card_filter, Fintype.sum_unique]
-  rfl
+lemma CC_zero (p q : Row) : CC 0 p q = 1 := by rfl
 
 lemma CC_succ (t : ℕ) (p q : Row) :
     CC (t + 1) p q = ∑ r : Row, if Vt p q r ∧ Hr q r then CC t q r else 0 := by
@@ -178,9 +166,7 @@ lemma CC_succ (t : ℕ) (p q : Row) :
   split_ifs with h
   · congr 1
     ext z; simp [h]
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    rintro z _ ⟨h1, _⟩
-    exact h h1
+  · simp_all
 
 /-- The number of valid arrays of t + 2 rows starting with the rows p, q. -/
 def K (t : ℕ) (p q : Row) : ℕ := if Hr p q then CC t p q else 0
@@ -194,7 +180,7 @@ lemma K_succ (t : ℕ) (p q : Row) :
   split_ifs with h
   · rw [CC_succ]
     refine Finset.sum_congr rfl fun r _ => ?_
-    by_cases h1 : Vt p q r <;> by_cases h2 : Hr q r <;> simp [h1, h2]
+    grind
   · rfl
 
 lemma a_eq (t : ℕ) : a (t + 1) = ∑ p : Row, ∑ q : Row, K t p q := by
@@ -212,9 +198,7 @@ lemma a_eq (t : ℕ) : a (t + 1) = ∑ p : Row, ∑ q : Row, K t p q := by
   split_ifs with h
   · congr 1
     ext z; simp [h]
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    rintro z _ ⟨h1, _⟩
-    exact h h1
+  · simp_all
 
 /-! ### Codes -/
 
@@ -222,8 +206,6 @@ lemma a_eq (t : ℕ) : a (t + 1) = ∑ p : Row, ∑ q : Row, K t p q := by
 def dec (c : ℕ) : Row := fun j => ⟨c / 3 ^ j.val % 3, Nat.mod_lt _ (by norm_num)⟩
 
 def code (r : Row) : ℕ := (r 0).val + 3 * (r 1).val + 9 * (r 2).val + 27 * (r 3).val
-
-lemma code_dec : ∀ c < 81, code (dec c) = c := by decide +kernel
 
 lemma dec_code (r : Row) : dec (code r) = r := by
   funext j
@@ -245,13 +227,10 @@ lemma sum_row (f : Row → ℕ) : ∑ r : Row, f r = ∑ c ∈ range 81, f (dec 
     omega
   · intro c _; exact Finset.mem_univ _
   · intro r _; exact dec_code r
-  · intro c hc; exact code_dec c (Finset.mem_range.mp hc)
+  · decide
   · intro r _; rw [dec_code]
 
-lemma sum_range_list (n : ℕ) (f : ℕ → ℕ) : ∑ c ∈ range n, f c = ((List.range n).map f).sum := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [Finset.sum_range_succ, List.range_succ, List.map_append, List.sum_append, ih]; simp
+lemma sum_range_list (n : ℕ) (f : ℕ → ℕ) : ∑ c ∈ range n, f c = ((List.range n).map f).sum := by rfl
 
 def dg (c j : ℕ) : ℕ := c / 3 ^ j % 3
 
@@ -425,10 +404,7 @@ lemma closed_of (f : ℕ → ℚ) (v5 : f 5 = 13528) (v6 : f 6 = 29370) (v7 : f 
     induction m using Nat.strong_induction_on with
     | _ m ih =>
       rcases Nat.lt_or_ge m 3 with h | h
-      · interval_cases m
-        · rw [v5]; norm_num
-        · rw [v6]; norm_num
-        · rw [v7]; norm_num
+      · grind
       · obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
         have e := r k
         have e0 := ih k (by omega)
