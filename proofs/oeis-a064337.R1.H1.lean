@@ -184,14 +184,6 @@ theorem RI_add {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y
     intervalIntegral.integral_add hf.2.2.1 hg.2.2.1, intervalIntegral.integral_add hf.2.2.2 hg.2.2.2]
   ring
 
-theorem RI_sub {f g : ℂ → ℂ} {x0 x1 y0 y1 : ℝ} (hf : RIable f x0 x1 y0 y1)
-    (hg : RIable g x0 x1 y0 y1) :
-    RI (fun z => f z - g z) x0 x1 y0 y1 = RI f x0 x1 y0 y1 - RI g x0 x1 y0 y1 := by
-  unfold RI
-  rw [intervalIntegral.integral_sub hf.1 hg.1, intervalIntegral.integral_sub hf.2.1 hg.2.1,
-    intervalIntegral.integral_sub hf.2.2.1 hg.2.2.1, intervalIntegral.integral_sub hf.2.2.2 hg.2.2.2]
-  ring
-
 theorem RI_const_mul (k : ℂ) (f : ℂ → ℂ) (x0 x1 y0 y1 : ℝ) :
     RI (fun z => k * f z) x0 x1 y0 y1 = k * RI f x0 x1 y0 y1 := by
   unfold RI
@@ -1159,30 +1151,12 @@ theorem tendsto_theta_div : Tendsto (fun x => Chebyshev.theta x / x) atTop (𝓝
   refine this.congr fun x => ?_
   ring
 
-
 end pnt
 end OMAPNT
 end kitPNT
 
-
 open Filter
 open scoped Topology
-lemma dyadic_pnt_of_theta_limit
-    (h : Tendsto (fun x : ℝ => Chebyshev.theta x / x) atTop (𝓝 1)) :
-    Tendsto (fun N : ℕ => (Chebyshev.theta (2 * (N : ℝ)) - Chebyshev.theta (N : ℝ)) / (N : ℝ))
-      atTop (𝓝 1) := by
-  have hn : Tendsto (fun N : ℕ => (N : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  have htwo : Tendsto (fun N : ℕ => 2 * (N : ℝ)) atTop atTop :=
-    (tendsto_const_mul_atTop_of_pos (by norm_num : (0 : ℝ) < 2)).mpr hn
-  have ht := ((h.comp htwo).const_mul 2).sub (h.comp hn)
-  norm_num at ht
-  apply ht.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
-  have hn0 : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hN)
-  field_simp
-  <;> ring
-
-theorem dyadic_pnt_verified : Tendsto (fun N : ℕ => (Chebyshev.theta (2 * (N : ℝ)) - Chebyshev.theta (N : ℝ)) / (N : ℝ)) atTop (𝓝 1) := dyadic_pnt_of_theta_limit OMAPNT.tendsto_theta_div
 end PNTBundle
 
 open Filter Topology MeasureTheory
@@ -1217,73 +1191,6 @@ of the interface, the lemmas just below also prove that this `θ`-form is EQUIVA
 `ψ`-form `ψ x / x → 1` (Mathlib: `ψ - θ = O(√x log x) = o(x)`), so the ported statement is the
 standard PNT and either form would do. -/
 
-/-- `log x / √x → 0`. -/
-private lemma log_div_sqrt_tendsto_zero :
-    Tendsto (fun x : ℝ => Real.log x / Real.sqrt x) atTop (nhds 0) := by
-  have hlog_id : Tendsto (fun u : ℝ => Real.log u / u) atTop (nhds 0) :=
-    Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
-  have hcomp : Tendsto (fun x : ℝ => Real.log (Real.sqrt x) / Real.sqrt x) atTop (nhds 0) :=
-    hlog_id.comp Real.tendsto_sqrt_atTop
-  have hdouble : Tendsto (fun x : ℝ => 2 * (Real.log (Real.sqrt x) / Real.sqrt x))
-      atTop (nhds 0) := by simpa using hcomp.const_mul 2
-  refine hdouble.congr' ?_
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-  rw [Real.log_sqrt hx.le]
-  field_simp
-
-/-- `(ψ x - θ x) / x → 0`. -/
-private lemma psi_sub_theta_div_tendsto_zero :
-    Tendsto (fun x : ℝ => (Chebyshev.psi x - Chebyshev.theta x) / x) atTop (nhds 0) := by
-  have habs : Tendsto (fun x : ℝ => |(Chebyshev.psi x - Chebyshev.theta x) / x|)
-      atTop (nhds 0) := by
-    refine squeeze_zero' (g := fun x : ℝ => 2 * (Real.log x / Real.sqrt x)) ?_ ?_ ?_
-    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-      positivity
-    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
-      have hx0 : (0 : ℝ) < x := by linarith
-      rw [abs_div, abs_of_pos hx0, div_le_iff₀ hx0]
-      calc |Chebyshev.psi x - Chebyshev.theta x| ≤ 2 * Real.sqrt x * Real.log x :=
-            Chebyshev.abs_psi_sub_theta_le_sqrt_mul_log hx
-        _ = (2 * (Real.log x / Real.sqrt x)) * x := by
-            have hs : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr hx0).ne'
-            field_simp
-            rw [Real.sq_sqrt hx0.le]
-            ring
-    · simpa using log_div_sqrt_tendsto_zero.const_mul 2
-  have hnorm : Tendsto (fun x : ℝ => ‖(Chebyshev.psi x - Chebyshev.theta x) / x‖)
-      atTop (nhds 0) := by
-    simpa [Real.norm_eq_abs, abs_div] using habs
-  exact tendsto_zero_iff_norm_tendsto_zero.mpr hnorm
-
-/-- The `θ`- and `ψ`-forms of PNT are equivalent because `ψ - θ = O(√x log x) = o(x)`
-(`Chebyshev.abs_psi_sub_theta_le_sqrt_mul_log`). -/
-theorem theta_asymptotic_iff_psi :
-    Tendsto (fun x : ℝ => Chebyshev.theta x / x) atTop (nhds 1) ↔
-      Tendsto (fun x : ℝ => Chebyshev.psi x / x) atTop (nhds 1) := by
-  have hdiff := psi_sub_theta_div_tendsto_zero
-  constructor
-  · intro h
-    have hadd : Tendsto (fun x : ℝ => (Chebyshev.theta x / x)
-        + (Chebyshev.psi x - Chebyshev.theta x) / x) atTop (nhds 1) := by
-      simpa using h.add hdiff
-    refine hadd.congr' ?_
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-    have hx0 : x ≠ 0 := hx.ne'
-    field_simp
-    ring
-  · intro h
-    have hsub : Tendsto (fun x : ℝ => (Chebyshev.psi x / x)
-        - (Chebyshev.psi x - Chebyshev.theta x) / x) atTop (nhds 1) := by
-      simpa using h.sub hdiff
-    refine hsub.congr' ?_
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-    have hx0 : x ≠ 0 := hx.ne'
-    field_simp
-    ring
-
-
-/-- L2 = PNT: `θ x = ∑_{p ≤ x} log p` satisfies `θ x ~ x`.
-Not in Mathlib (only explicit Chebyshev bounds are); this supplies the PNT input used below. -/
 private lemma theta_asymptotic :
     Tendsto (fun x : ℝ => Chebyshev.theta x / x) atTop (nhds 1) :=
   OMAPNT.tendsto_theta_div
@@ -1327,67 +1234,7 @@ private lemma pi_asymptotic_of_theta
   field_simp
   ring
 
-
 /-! ### L4: Abel summation, `∑_{p ≤ x} p = x π x - ∫_0^x π` -/
-
-/-- L4 (Abel summation, `c = 1_Primes`, `f = id`):
-`∑_{p ≤ x} p = x π x - ∫_0^x π t dt`. -/
-private theorem w4_filter_Ioc_eq_Icc (N : ℕ) :
-    (Finset.Ioc 0 N).filter Nat.Prime = (Finset.Icc 0 N).filter Nat.Prime := by
-  ext k
-  simp only [Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Icc]
-  constructor
-  · rintro ⟨⟨-, h2⟩, hp⟩
-    exact ⟨⟨Nat.zero_le k, h2⟩, hp⟩
-  · rintro ⟨⟨-, h2⟩, hp⟩
-    exact ⟨⟨by have := hp.two_le; omega, h2⟩, hp⟩
-
-/-- The Abel sum of the indicator of the primes is the number of primes up to `N`. -/
-private theorem w4_sum_c_eq_primeCounting (N : ℕ) :
-    (∑ k ∈ Finset.Icc 0 N, (if k.Prime then (1 : ℝ) else 0)) = (Nat.primeCounting N : ℝ) := by
-  have h1 : (∑ k ∈ Finset.Icc 0 N, (if k.Prime then (1 : ℝ) else 0))
-      = ((Finset.Icc 0 N).filter Nat.Prime).card := by
-    simp [Finset.sum_boole]
-  rw [h1, ← Nat.primesLE_card_eq_primeCounting N, ← w4_filter_Ioc_eq_Icc N,
-    Nat.primesLE_eq_filter_Ioc_zero]
-
-/-- The weighted Abel sum over the primes is the sum of the primes themselves. -/
-private theorem w4_sum_mul_c (N : ℕ) (g : ℕ → ℝ) :
-    (∑ k ∈ Finset.Icc 0 N, g k * (if k.Prime then (1 : ℝ) else 0))
-      = ∑ p ∈ (Finset.Ioc 0 N).filter Nat.Prime, g p := by
-  rw [w4_filter_Ioc_eq_Icc, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  by_cases hp : k.Prime <;> simp [hp]
-
-private lemma sum_primes_eq (x : ℝ) (hx : 0 ≤ x) :
-    (∑ p ∈ (Finset.Ioc 0 ⌊x⌋₊).filter Nat.Prime, (p : ℝ))
-      = x * (Nat.primeCounting ⌊x⌋₊ : ℝ) - ∫ t in Set.Ioc 0 x, (Nat.primeCounting ⌊t⌋₊ : ℝ) := by
-  have hdiff : ∀ t ∈ Set.Icc (0 : ℝ) x, DifferentiableAt ℝ (fun t : ℝ => t) t :=
-    fun t _ => differentiableAt_id
-  have hint : IntegrableOn (deriv (fun t : ℝ => t)) (Set.Icc (0 : ℝ) x) := by
-    rw [deriv_id'']
-    exact integrableOn_const measure_Icc_lt_top.ne
-  have hmain := sum_mul_eq_sub_integral_mul (c := fun k : ℕ => if k.Prime then (1 : ℝ) else 0)
-    (f := fun t : ℝ => t) hx hdiff hint
-  have hLHS : (∑ k ∈ Finset.Icc 0 ⌊x⌋₊,
-        (fun t : ℝ => t) k * (if k.Prime then (1 : ℝ) else 0))
-      = ∑ p ∈ (Finset.Ioc 0 ⌊x⌋₊).filter Nat.Prime, (p : ℝ) := by
-    simpa only using w4_sum_mul_c ⌊x⌋₊ (fun k => (k : ℝ))
-  have hsum : (∑ k ∈ Finset.Icc 0 ⌊x⌋₊, (if k.Prime then (1 : ℝ) else 0))
-      = (Nat.primeCounting ⌊x⌋₊ : ℝ) := w4_sum_c_eq_primeCounting ⌊x⌋₊
-  have hInt : (∫ t in Set.Ioc 0 x,
-        deriv (fun t : ℝ => t) t
-          * (∑ k ∈ Finset.Icc 0 ⌊t⌋₊, (if k.Prime then (1 : ℝ) else 0)))
-      = ∫ t in Set.Ioc 0 x, (Nat.primeCounting ⌊t⌋₊ : ℝ) := by
-    apply integral_congr_ae
-    filter_upwards with t
-    rw [deriv_id'', w4_sum_c_eq_primeCounting]
-    simp
-  rw [hLHS, hsum, hInt] at hmain
-  simpa using hmain
-
-
-/-! ### L5: `∑_{p ≤ x} p ~ x^2 / (2 log x)` from `π x ~ x/log x` and L4 -/
 
 namespace l5
 
@@ -1901,7 +1748,6 @@ private lemma sum_primes_asymptotic_of_pi
     rw [l5.l5_ratio hx3]
     linarith
 
-
 /-! ### L6: the `n`-th prime is `n log n (1 + o(1))` -/
 
 /-- The `n`-th prime, as a real number. -/
@@ -2121,7 +1967,6 @@ theorem nth_prime_asymptotic_of_pi
     have hL0 : Real.log (p n) ≠ 0 := ne_of_gt (Real.log_pos (one_lt_p n))
     field_simp
   simpa [p] using hgoal
-
 
 /-! ### L7: assemble the step -/
 

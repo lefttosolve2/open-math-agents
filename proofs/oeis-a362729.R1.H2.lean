@@ -128,7 +128,6 @@ theorem choose_sub_id (p M : ℕ) (hM : 0 < M) (hp : 0 < p) : ∀ k : ℕ,
 
 end OMA.SisterSeed
 
-
 namespace OMA.SisterSeed
 
 open Finset
@@ -310,7 +309,6 @@ theorem seed_modE (p M E : ℕ) (hp : p.Prime) (hM : 0 < M) (hE : p ^ E ∣ p * 
 
 end OMA.SisterSeed
 
-
 namespace OMA.SisterSeed
 
 open Finset
@@ -464,7 +462,6 @@ theorem blk (p E w B c : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (hwE : w ≤ E) (hB 
 
 end OMA.SisterSeed
 
-
 namespace OMA.SisterSeed
 
 open Finset
@@ -604,7 +601,6 @@ theorem core_gen (p E u w c : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (X : ℤ) (hX :
 
 end OMA.SisterSeed
 
-
 namespace OMA.SisterSeed
 
 open Finset
@@ -730,7 +726,6 @@ theorem partA (p s M k : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (hs : 1 ≤ s) (hM :
 
 end OMA.SisterSeed
 
-
 namespace OMA.SisterSeed
 
 open Finset
@@ -806,7 +801,6 @@ theorem K_rec (p M' t x : ℕ) (hp : p.Prime) (hM : 0 < M') (ht : p ^ t ∣ p * 
 
 end OMA.SisterSeed
 
-
 namespace OMA.SisterSeed
 
 open Finset
@@ -880,7 +874,6 @@ theorem telescope (p s m : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (K : ℕ → ℕ �
 
 end OMA.SisterSeed
 
-
 namespace OMA.SisterSeed
 
 open Finset
@@ -948,7 +941,6 @@ theorem X_zero (p s m : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (hs : 1 ≤ s) (hm : 
   ring
 
 end OMA.SisterSeed
-
 
 namespace OMA.SisterSeed
 
@@ -1050,7 +1042,6 @@ theorem seed_full : ∀ p : ℕ, p.Prime → ∀ m s : ℕ, 0 < m → 0 < s →
     exact_mod_cast this
 
 end OMA.SisterSeed
-
 
 namespace OMA.SisterRank1
 
@@ -1287,7 +1278,6 @@ open A727Res
 /- moment.Interior -/
 section
 
-
 open Finset
 namespace A362728.Deform
 namespace FilePrivate_moment_Interior
@@ -1392,24 +1382,12 @@ theorem recurrence (x t : R) (u : ℕ → R) (N : ℕ)
   simp only [lhs,sum_sub_distrib,←mul_sum] at hrec
   linear_combination hrec
 
-/-- The summand at the top of the first prime block vanishes for every
-interior row, including the row immediately before the upper endpoint. -/
-theorem last_zero {p n : ℕ} [CharP R p] (hn : 0<n) (hlt : n<p) (t : R) (u : ℕ → R) :
-    term (n:R) t u (p-1) = 0 := by
-  have hx : up (n:R) (p-1) = 0 := by
-    unfold up
-    apply prod_eq_zero (i:=p-1-n) (mem_range.mpr (by omega))
-    rw [← Nat.cast_one (R:=R),← Nat.cast_add,← Nat.cast_add,
-      show n+(p-1-n)+1=p by omega,CharP.cast_eq_zero]
-  rw [term,hx,mul_zero]
-
 end A362728.Deform
 
 end
 
 /- finitefield.MidRec -/
 section
-
 
 open Finset
 
@@ -1511,30 +1489,12 @@ theorem apery_recurrence (n : ℕ) :
     (11*((n:ℚ)+1)^2+11*(n+1)+3)*(aperyZetaTwo (n+1):ℚ) +
     ((n:ℚ)+1)^2*(aperyZetaTwo n:ℚ) by linarith only [hz])
 
-/-- At the center of the first residue block the three-term recurrence
-has all three coefficients equal after multiplication by four. -/
-theorem midpoint {p h : ℕ} (hh : 0 < h) (hp : 2*h+1=p) :
-    (aperyZetaTwo (h+1):ZMod p) = (aperyZetaTwo h:ZMod p) + (aperyZetaTwo (h-1):ZMod p) := by
-  have eq0 : 2*(h:ZMod p)+1=0 := by
-    simpa only [Nat.cast_add, Nat.cast_one,Nat.cast_mul,Nat.cast_ofNat,ZMod.natCast_self] using
-      congrArg (fun t : ℕ => (t : ZMod p)) hp
-  have e1 : 4*((h:ZMod p)+1)^2=1 := by linear_combination (2*(h:ZMod p)+3)*eq0
-  have e2 : 4*(11*(h:ZMod p)^2+11*h+3)=1 := by linear_combination 11*(2*(h:ZMod p)+1)*eq0
-  have e3 : 4*(h:ZMod p)^2=1 := by linear_combination (2*(h:ZMod p)-1)*eq0
-  have he := congrArg (fun t : ℕ => (t : ZMod p)) (apery_recurrence (h-1))
-  rw [show h-1+2=h+1 by omega, show h-1+1=h by omega] at he
-  push_cast at he
-  linear_combination 4*he - (aperyZetaTwo (h+1):ZMod p)*e1 +
-    (aperyZetaTwo h:ZMod p)*e2 + (aperyZetaTwo (h-1):ZMod p)*e3
-
 end A362728.MidRec
 
 end
 
-
 /- heighttwo.structural.Terminating -/
 section
-
 
 open Finset
 
@@ -1793,7 +1753,6 @@ theorem nilpotent_identity (N : ℕ) (hN : 3 ≤ N) (ho : Odd N) (u d : ℕ → 
 
 end A362728.HeightTwo.Terminating
 
-
 namespace A362728.HeightTwo.Terminating
 
 def primeWeight (e p i : ℕ) : ZMod (p^e) :=
@@ -1824,7 +1783,6 @@ theorem signed_six {p : ℕ} (hp : p.Prime) (h7 : 7 ≤ p) :
     rw [←mul_pow,ZMod.mul_inv_of_unit _ (uk k hk hkp),one_pow]
 
 end A362728.HeightTwo.Terminating
-
 
 namespace A362728.HeightTwo.Terminating
 namespace FilePrivate_heighttwo_structural_Terminating
@@ -1870,7 +1828,6 @@ theorem signed_residue {p : ℕ} (hp : p.Prime) (h7 : 7 ≤ p) (z : ZMod (p^6))
   rw [inv]
 
 end A362728.HeightTwo.Terminating
-
 
 namespace A362728.HeightTwo.Terminating
 
@@ -2082,8 +2039,6 @@ theorem residue (p : ℕ) (hp : p.Prime) (hp7 : 7 ≤ p) :
 
 end A727Res
 
-
-
 namespace SisterSteps.AltA208675
 
 open Finset
@@ -2118,101 +2073,6 @@ theorem alt_pascal (N : ℕ) (f : ℕ → ℤ) :
   rw [sum_congr rfl hE, sum_add_distrib]
   ring
 
-/-- The finite-difference identity behind the alternating sum. -/
-theorem fd (M n N : ℕ) :
-    ∑ i ∈ range (N + 1), (-1 : ℤ) ^ i * (N.choose i : ℤ) * ((M + (N - i)).choose (n + N) : ℤ) =
-      (M.choose n : ℤ) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [alt_pascal N (fun i => ((M + (N + 1 - i)).choose (n + (N + 1)) : ℤ)), ← ih]
-    apply sum_congr rfl
-    intro i hi
-    have hi' : i ≤ N := Nat.lt_succ_iff.mp (mem_range.mp hi)
-    have e1 : M + (N + 1 - i) = (M + (N - i)) + 1 := by omega
-    have e2 : M + (N + 1 - (i + 1)) = M + (N - i) := by omega
-    have e3 : n + (N + 1) = (n + N) + 1 := by omega
-    rw [e1, e2, e3, Nat.choose_succ_succ', Nat.cast_add]
-    ring
-
-/-- Two ways to pick two disjoint subsets. -/
-theorem choose_swap (n i a : ℕ) :
-    n.choose i * (n - i).choose a = n.choose a * (n - a).choose i := by
-  by_cases h : i + a ≤ n
-  · have h1 := Nat.choose_mul (n := n) (k := i + a) (s := i) (by omega)
-    have h2 := Nat.choose_mul (n := n) (k := i + a) (s := a) (by omega)
-    rw [show i + a - i = a by omega] at h1
-    rw [show i + a - a = i by omega] at h2
-    rw [← h1, ← h2, Nat.choose_symm_add]
-  · rw [not_le] at h
-    have hl : n.choose i * (n - i).choose a = 0 := by
-      rcases le_or_gt i n with hi | hi
-      · rw [Nat.choose_eq_zero_of_lt (show n - i < a by omega), mul_zero]
-      · rw [Nat.choose_eq_zero_of_lt hi, zero_mul]
-    have hr : n.choose a * (n - a).choose i = 0 := by
-      rcases le_or_gt a n with ha | ha
-      · rw [Nat.choose_eq_zero_of_lt (show n - a < i by omega), mul_zero]
-      · rw [Nat.choose_eq_zero_of_lt ha, zero_mul]
-    rw [hl, hr]
-
-/-- Steps 1-3: Vandermonde on one factor, swap, and the finite difference. -/
-theorem alt_eq_mid (n : ℕ) :
-    ∑ i ∈ range (n + 1), (-1 : ℤ) ^ i * ((n + 1 - 1).choose i : ℤ) *
-        ((2 * (n + 1) - i - 1).choose (n + 1 - i) : ℤ) ^ 2 =
-      ∑ a ∈ range (n + 1), (n.choose a : ℤ) * ((n + 1).choose (a + 1) : ℤ) *
-        ((n + a + 1).choose a : ℤ) := by
-  have hsq : ∀ i ∈ range (n + 1), (-1 : ℤ) ^ i * ((n + 1 - 1).choose i : ℤ) *
-      ((2 * (n + 1) - i - 1).choose (n + 1 - i) : ℤ) ^ 2 =
-      ∑ a ∈ range (n + 1), (n.choose a : ℤ) * ((n + 1).choose (a + 1) : ℤ) *
-        ((-1 : ℤ) ^ i * ((n - a).choose i : ℤ) * ((2 * n + 1 - i).choose n : ℤ)) := by
-    intro i hi
-    have hi' : i ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hi)
-    have e1 : (2 * (n + 1) - i - 1).choose (n + 1 - i) = (2 * n + 1 - i).choose n := by
-      rw [show 2 * (n + 1) - i - 1 = 2 * n + 1 - i by omega]
-      exact Nat.choose_symm_of_eq_add (by omega)
-    have e2 : ((2 * n + 1 - i).choose n : ℤ) =
-        ∑ a ∈ range (n + 1), ((n - i).choose a : ℤ) * ((n + 1).choose (n - a) : ℤ) := by
-      rw [show 2 * n + 1 - i = (n - i) + (n + 1) by omega, Nat.add_choose_eq,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-          (fun x y => (n - i).choose x * (n + 1).choose y)]
-      push_cast
-      rfl
-    have hX : (-1 : ℤ) ^ i * ((n.choose i : ℕ) : ℤ) * (((2 * n + 1 - i).choose n : ℕ) : ℤ) ^ 2 =
-        ∑ a ∈ range (n + 1), (-1 : ℤ) ^ i * (n.choose i : ℤ) * ((2 * n + 1 - i).choose n : ℤ) *
-          (((n - i).choose a : ℤ) * ((n + 1).choose (n - a) : ℤ)) := by
-      rw [← mul_sum, ← e2]; ring
-    rw [Nat.add_sub_cancel, e1, hX]
-    apply sum_congr rfl
-    intro a ha
-    have ha' : a ≤ n := Nat.lt_succ_iff.mp (mem_range.mp ha)
-    have hs : (n + 1).choose (n - a) = (n + 1).choose (a + 1) :=
-      Nat.choose_symm_of_eq_add (by omega)
-    have hw : ((n.choose i : ℕ) : ℤ) * ((n - i).choose a : ℤ) =
-        (n.choose a : ℤ) * ((n - a).choose i : ℤ) := by
-      exact_mod_cast choose_swap n i a
-    rw [hs]
-    linear_combination ((-1 : ℤ) ^ i * ((2 * n + 1 - i).choose n : ℤ) *
-      ((n + 1).choose (a + 1) : ℤ)) * hw
-  rw [sum_congr rfl hsq, sum_comm]
-  apply sum_congr rfl
-  intro a ha
-  have ha' : a ≤ n := Nat.lt_succ_iff.mp (mem_range.mp ha)
-  rw [← mul_sum]
-  congr 1
-  have hsub : range (n - a + 1) ⊆ range (n + 1) := by
-    intro x hx
-    simp only [mem_range] at hx ⊢
-    omega
-  rw [← sum_subset hsub (fun i _ hi => by
-    have : n - a < i := by simpa using hi
-    rw [Nat.choose_eq_zero_of_lt this]; simp)]
-  rw [← fd (n + a + 1) a (n - a)]
-  apply sum_congr rfl
-  intro i hi
-  have hi' : i ≤ n - a := Nat.lt_succ_iff.mp (mem_range.mp hi)
-  rw [show n + a + 1 + (n - a - i) = 2 * n + 1 - i by omega, show a + (n - a) = n by omega]
-
-/-- The key ratio identity used in the telescoping step. -/
 theorem key (n b : ℕ) :
     (n.choose (b + 1) : ℤ) * ((n + b + 1).choose b : ℤ) =
       (n.choose b : ℤ) * (((n + b + 1).choose (b + 1) : ℤ) - ((n + b + 1).choose b : ℤ)) := by
@@ -2232,53 +2092,6 @@ theorem key (n b : ℕ) :
     linear_combination ((n + b + 1).choose b : ℤ) * h1 - (n.choose b : ℤ) * h2
   · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (show n < b + 1 by omega)]
     simp
-
-/-- Step 4: the telescoping partial sums. -/
-theorem tele (n m : ℕ) :
-    ∑ a ∈ range (m + 1), ((n.choose a : ℤ) * ((n + 1).choose (a + 1) : ℤ) *
-        ((n + a + 1).choose a : ℤ) -
-      ((n + 1).choose a : ℤ) * (n.choose a : ℤ) * ((n + a).choose a : ℤ)) =
-      (n.choose (m + 1) : ℤ) * (n.choose m : ℤ) * ((n + m + 1).choose m : ℤ) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [sum_range_succ, ih]
-    have hk := key n m
-    have p1 : ((n + 1).choose (m + 1 + 1) : ℤ) = (n.choose (m + 1) : ℤ) + (n.choose (m + 2) : ℤ) := by
-      rw [Nat.choose_succ_succ', Nat.cast_add]
-    have p2 : ((n + 1).choose (m + 1) : ℤ) = (n.choose m : ℤ) + (n.choose (m + 1) : ℤ) := by
-      rw [Nat.choose_succ_succ', Nat.cast_add]
-    have p3 : ((n + m + 1 + 1).choose (m + 1) : ℤ) =
-        ((n + m + 1).choose m : ℤ) + ((n + m + 1).choose (m + 1) : ℤ) := by
-      rw [Nat.choose_succ_succ', Nat.cast_add]
-    have e4 : n + (m + 1) + 1 = n + m + 1 + 1 := by ring
-    have e5 : n + (m + 1) = n + m + 1 := by ring
-    rw [e4, e5, p1, p2, p3]
-    linear_combination (n.choose (m + 1) : ℤ) * hk
-
-/-- The alternating form equals the triple-binomial form (index shifted by one). -/
-theorem alt_eq_succ (n : ℕ) :
-    ∑ i ∈ range (n + 1), (-1 : ℤ) ^ i * ((n + 1 - 1).choose i : ℤ) *
-        ((2 * (n + 1) - i - 1).choose (n + 1 - i) : ℤ) ^ 2 =
-      ((∑ j ∈ range (n + 1 + 1), (n + 1).choose j * (n + 1 - 1).choose j *
-        (n + 1 + j - 1).choose j : ℕ) : ℤ) := by
-  rw [alt_eq_mid]
-  have ht := tele n n
-  rw [Nat.choose_succ_self, Nat.cast_zero, zero_mul, zero_mul, sum_sub_distrib, sub_eq_zero] at ht
-  rw [ht, Nat.add_sub_cancel]
-  push_cast
-  conv_rhs => rw [sum_range_succ]
-  simp only [Nat.choose_succ_self, Nat.cast_zero, mul_zero, zero_mul, add_zero]
-  apply sum_congr rfl
-  intro j _
-  rw [show n + 1 + j - 1 = n + j by omega]
-
-/-- The alternating binomial sum of A362727 equals A208675 for every k at least 1. -/
-theorem alt_eq_A208675 (k : ℕ) (hk : 0 < k) :
-    ∑ i ∈ range k, (-1 : ℤ) ^ i * ((k - 1).choose i : ℤ) * ((2 * k - i - 1).choose (k - i) : ℤ) ^ 2 =
-      ((∑ j ∈ range (k + 1), k.choose j * (k - 1).choose j * (k + j - 1).choose j : ℕ) : ℤ) := by
-  obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
-  exact alt_eq_succ n
 
 end SisterSteps.AltA208675
 

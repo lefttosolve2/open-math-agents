@@ -1782,56 +1782,6 @@ theorem linear_term {b q : ℝ} (h : ∀ t : ℝ, 0 < t → 0 ≤ t*b+t^2*q) : 0
   · have := h 1 zero_lt_one
     nlinarith
 
-/-- At a positive equality case, perturbing either argument of the ordinary
-Alexandrov–Fenchel inequality forces the polarized defect to vanish. -/
-theorem perturb_balance {ll c wk wl ww : ℝ} (hll : 0 < ll) (hc : 0 < c)
-    (hK : ∀ t : ℝ, 0 < t →
-      (c^2*ll+2*t*wk+t^2*ww)*ll ≤ (c*ll+t*wl)^2)
-    (hL : ∀ t : ℝ, 0 < t →
-      c^2*ll*(ll+2*t*wl+t^2*ww) ≤ (c*ll+t*wk)^2) : wk = c*wl := by
-  have first : 0 ≤ (2*ll)*(c*wl-wk) := by
-    apply linear_term (q:=wl^2-ww*ll)
-    intro t ht
-    nlinarith only [hK t ht]
-  have second : 0 ≤ (2*c*ll)*(wk-c*wl) := by
-    apply linear_term (q:=wk^2-c^2*ll*ww)
-    intro t ht
-    nlinarith only [hL t ht]
-  have h1 := nonneg_of_mul_nonneg_right first (show 0 < 2*ll by positivity)
-  have h2 := nonneg_of_mul_nonneg_right second (show 0 < 2*c*ll by positivity)
-  linarith
-
-/-- The facet positivity criterion either forces all mixed volumes to be
-zero or gives positivity after testing against the sum of the two faces. -/
-theorem facet_sign {c kk kl ll : ℝ} (hc : 0 < c)
-    (haf : kk*ll ≤ kl^2) (hpolar : kl = c*ll)
-    (hdim : kk=0 ∧ kl=0 ∧ ll=0 ∨ 0 < kl+ll) : kk ≤ c^2*ll := by
-  rcases hdim with ⟨rfl,rfl,rfl⟩ | hsum
-  · simp
-  · have hp : 0 < (c+1)*ll := by nlinarith
-    have hll : 0 < ll := pos_of_mul_pos_right hp (by linarith)
-    apply (mul_le_mul_iff_of_pos_right hll).mp
-    rw [hpolar] at haf
-    nlinarith only [haf]
-
-/-- A facet of positive support weight inherits equality. -/
-theorem inherit_equality {ι : Type*} [Fintype ι] {c : ℝ} {w kk kl ll : ι → ℝ}
-    (hc : 0 < c) (hw : ∀ i, 0 ≤ w i)
-    (haf : ∀ i, kk i*ll i ≤ (kl i)^2)
-    (hpolar : ∀ i, kl i = c*ll i)
-    (hdim : ∀ i, kk i=0 ∧ kl i=0 ∧ ll i=0 ∨ 0 < kl i+ll i)
-    (hsum : ∑ i, w i*(c^2*ll i-kk i) = 0) {i : ι} (hi : 0 < w i) :
-    kk i = c^2*ll i ∧ kl i = c*ll i := by
-  have hs (j : ι) := facet_sign hc (haf j) (hpolar j) (hdim j)
-  have hn (j : ι) : 0 ≤ w j*(c^2*ll j-kk j) :=
-    mul_nonneg (hw j) (sub_nonneg.mpr (hs j))
-  have bound := Finset.single_le_sum (fun j (_ : j ∈ (univ : Finset ι)) => hn j)
-    (mem_univ i)
-  rw [hsum] at bound
-  have eq : w i*(c^2*ll i-kk i)=0 := le_antisymm bound (hn i)
-  have hlast := (mul_eq_zero.mp eq).resolve_left hi.ne'
-  exact ⟨by linarith, hpolar i⟩
-
 end A261602P.Facets
 
 namespace A261602P.Tensor
@@ -2303,152 +2253,13 @@ end A261602P
 namespace A261602P
 open OMA.S_oeis_a261602
 
-theorem count_symmetry {n k : ℕ} (hk : k ≤ n*n) : count n k = count n (n*n-k) := by
-  let reflect (p : Fin (n*n) ≃ Fin n × Fin n) : Fin (n*n) ≃ Fin n × Fin n :=
-    ((Fin.revPerm.trans p).trans (Equiv.prodComm _ _)).trans
-      (Fin.revPerm.prodCongr Fin.revPerm)
-  have reflect_twice (p : Fin (n*n) ≃ Fin n × Fin n) : reflect (reflect p) = p := by
-    ext i <;> simp [reflect, Fin.revPerm]
-  have reflect_ok {j : ℕ} (hj : j ≤ n*n) {p : Fin (n*n) ≃ Fin n × Fin n}
-      (hp : admissible j p) : admissible (n*n-j) (reflect p) := by
-    constructor
-    · intro i j hij hj
-      change (p i.rev).2.rev ≤ (p j.rev).2.rev
-      apply Fin.rev_le_rev.mpr
-      apply hp.2 j.rev i.rev (Fin.rev_lt_rev.mpr hij)
-      simp only [Fin.val_rev]
-      omega
-    · intro i j hij hi
-      change (p i.rev).1.rev ≤ (p j.rev).1.rev
-      apply Fin.rev_le_rev.mpr
-      apply hp.1 j.rev i.rev (Fin.rev_lt_rev.mpr hij)
-      simp only [Fin.val_rev]
-      omega
-  apply Set.ncard_congr'
-  exact
-    { toFun := fun p => ⟨reflect p.val, reflect_ok hk p.property⟩
-      invFun := fun p => ⟨reflect p.val, by
-        have h := reflect_ok (Nat.sub_le (n*n) k) p.property
-        change admissible k (reflect p.val)
-        simpa only [Nat.sub_sub_self hk] using h⟩
-      left_inv := fun p => Subtype.ext (reflect_twice p.val)
-      right_inv := fun p => Subtype.ext (reflect_twice p.val) }
-
-theorem count_positive {n k : ℕ} (hk : k ≤ n*n) : 0 < count n k := by
-  classical
-  let M := n*n
-  have bound : k ≤ M := hk
-  let e : Fin k ⊕ Fin (M-k) ≃ Fin M :=
-    { toFun
-        | .inl i => ⟨i.val, by omega⟩
-        | .inr i => ⟨k+i.val, by omega⟩
-      invFun i := if h : i.val < k then .inl ⟨i.val,h⟩ else .inr ⟨i.val-k,by omega⟩
-      left_inv := by
-        intro v
-        cases v with
-        | inl i => simp [i.isLt]
-        | inr i => simp
-      right_inv := by
-        intro i
-        by_cases hi : i.val < k
-        · simp [hi]
-        · simp [hi, Nat.add_sub_of_le (Nat.le_of_not_gt hi)] }
-  let base : Fin (n*n) ≃ Fin n × Fin n := finProdFinEquiv.symm
-  let row (i : Fin k) := (base (e (.inl i))).1
-  let col (i : Fin (n*n-k)) := (base (e (.inr i))).2
-  let σ := Equiv.sumCongr (Tuple.sort row) (Tuple.sort col)
-  let p : Fin (n*n) ≃ Fin n × Fin n := ((e.symm.trans σ).trans e).trans base
-  unfold count
-  apply (Set.ncard_pos (Set.toFinite _)).mpr
-  refine ⟨p, ?_, ?_⟩
-  · intro i j hij hj
-    have hi : i.val < k := lt_trans hij hj
-    let ii : Fin k := ⟨i.val,hi⟩
-    let jj : Fin k := ⟨j.val,hj⟩
-    have ei : i = e (.inl ii) := rfl
-    have ej : j = e (.inl jj) := rfl
-    rw [ei, ej]
-    simpa [p, σ, row, Function.comp_def] using
-      (Tuple.monotone_sort row (show ii ≤ jj from hij.le))
-  · intro i j hij hi
-    have hj : k ≤ j.val := hi.trans hij.le
-    let ii : Fin (n*n-k) := ⟨i.val-k,by omega⟩
-    let jj : Fin (n*n-k) := ⟨j.val-k,by omega⟩
-    have ei : i = e (.inr ii) := Fin.ext (by change i.val = k + (i.val-k); omega)
-    have ej : j = e (.inr jj) := Fin.ext (by change j.val = k + (j.val-k); omega)
-    rw [ei, ej]
-    have idx : ii ≤ jj := Nat.sub_le_sub_right hij.le k
-    simpa [p, σ, col, Function.comp_def] using (Tuple.monotone_sort col idx)
-
-/-- If a positive log-concave sequence ever decreases weakly, it continues to do so. -/
-private theorem propagate {A : ℕ → ℕ} {k m : ℕ} (hk : 0 < k) (hkm : k ≤ m)
-    (hp : ∀ j, k ≤ j → j ≤ m → 0 < A j)
-    (hl : ∀ j, k ≤ j → j < m → A (j-1) * A (j+1) ≤ A j ^ 2)
-    (hf : A k ≤ A (k-1)) : A m ≤ A (m-1) := by
-  suffices ∀ j, k ≤ j → j ≤ m → A j ≤ A (j-1) from this m hkm le_rfl
-  intro j
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    intro hkj hjm
-    rcases eq_or_lt_of_le hkj with eq | gt
-    · simpa only [← eq] using hf
-    · have kj : k ≤ j := by omega
-      have jm : j < m := by omega
-      have drop := ih kj jm.le
-      have chain := (Nat.mul_le_mul_right (A (j+1)) drop).trans (hl j kj jm)
-      rw [pow_two] at chain
-      simpa using (Nat.le_of_mul_le_mul_left chain (hp j kj jm.le))
-
-def H1 : Prop := ∀ n j : ℕ, 0 < j → j < n*n →
-  count n (j-1) * count n (j+1) ≤ count n j ^ 2
-
 def H2 : Prop := ∀ n : ℕ, 2 ≤ n → let m := n*n/2
   count n (m-1) * count n (m+1) < count n m ^ 2
-
-theorem reduction (hl : H1) (hc : H2) : type_of% @OMA.S_oeis_a261602.main := by
-  intro n k hn hk hkm
-  have n2 : 2 ≤ n := by
-    by_contra! e
-    have : n = 1 := by omega
-    subst n
-    simp only [Nat.one_mul] at hkm
-    omega
-  let N := n*n
-  let m := N/2
-  have km : k ≤ m := by dsimp [m,N]; omega
-  have mpos : 0 < m := by omega
-  have mm : m < N := by dsimp [m] at *; omega
-  have strict : count n (m-1) * count n (m+1) < count n m ^ 2 := hc n n2
-  have center : count n (m-1) < count n m := by
-    have sym := count_symmetry (n:=n) (k:=m+1) (show m+1 ≤ N by omega)
-    have cases : N-(m+1) = m-1 ∨ N-(m+1) = m := by dsimp [m] at *; omega
-    change count n (m+1) = count n (N-(m+1)) at sym
-    rcases cases with h | h <;> rw [h] at sym <;> rw [sym,pow_two] at strict
-    · by_contra! bad
-      exact (not_lt_of_ge (Nat.mul_le_mul bad bad)) strict
-    · by_contra! bad
-      exact (not_lt_of_ge (Nat.mul_le_mul_right _ bad)) strict
-  by_contra! drop
-  exact center.not_ge (propagate hk km
-    (fun j _ hj => count_positive (hj.trans mm.le))
-    (fun j hj hm => hl n j (hk.trans_le hj) (hm.trans mm))
-    drop)
 
 end A261602P
 
 namespace A261602P
 open Finset A261602P.Row A261602P.Deletion OMA.S_oeis_a261602
-
-theorem original_log_concave : H1 := by
-  intro n j hj bound
-  obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj.ne'
-  have hm : m+1≤(univ : Finset (Fin n × Fin n)).card := by simpa using bound.le
-  have minor := coefficient_minor Prod.fst Prod.snd (univ : Finset (Fin n × Fin n)) m hm
-  rw [←board_count (n:=n) (k:=m+2) (by omega),←board_count (n:=n) (k:=m) (by omega),
-    ←board_count (n:=n) (k:=m+1) (by omega)] at minor
-  rw [mul_comm] at minor
-  simpa only [Nat.succ_sub_one] using (show count n m*count n (m+2)≤ count n (m+1)^2 by exact_mod_cast minor)
 
 theorem original_strict_upper {n k : ℕ} (hn : 2≤ n) (lo : n≤ k) (hi : k< n*n) :
     count n (k-1)*count n (k+1)< count n k^2 := by
@@ -2475,12 +2286,6 @@ theorem original_middle : H2 := by
 
 end A261602P
 
-theorem OMA.reusedParent : type_of% @OMA.S_oeis_a261602.main :=
-  A261602P.reduction A261602P.original_log_concave A261602P.original_middle
-
--- Step oeis-a261602.R1.H2 (reduction by @JinhyeokYun): the parent proof above proves this hypothesis, in terms of
--- the statement's count, as A261602.original_middle (renamed A261602P here to avoid clashing with the reduction's
--- own copies of the A261602/OrderedPairs lemmas); the reduction's count_formula converts it.
 theorem OMA.solution : OMA.R_oeis_a261602_R1.H2 := by
   intro n hn
   have h := A261602P.original_middle n hn

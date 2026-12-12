@@ -20,7 +20,6 @@ def admissibleAt (q : WithTop ℕ∞) (s : Set Space) : Set ℝ := {C | 0 ≤ C 
   ∀ u : Space → ℝ, ContDiff ℝ q u → HasCompactSupport u →
     (∫ x in s, (u x)^4) ≤ C * den (∫ x in s, (u x)^2) (∫ x in s, ‖fderiv ℝ u x‖^2)}
 
-
 private theorem pow_integrable (f : Space → ℝ) (cont : Continuous f) (cpt : HasCompactSupport f)
     (n : ℕ) (hn : n≠0) : Integrable (fun x => (f x)^n) := by
   have support : HasCompactSupport ((fun z : ℝ => z^n) ∘ f) :=

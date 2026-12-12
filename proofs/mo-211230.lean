@@ -38,7 +38,6 @@ universe u v w r
 
 namespace OMA.FatProof
 
-
 open OMA.S_mo_211230
 
 abbrev simplex (n : SemiSimplexCategory) := SemiSimplexCategory.toSimplexCategory.obj n
@@ -327,7 +326,6 @@ lemma map_supportWeights {n : SemiSimplexCategory}
     rw [supportFace_range] at hj
     exact (le_antisymm (le_of_not_gt ((mem_support w j).not.mp hj)) (stdSimplex.zero_le w j)).symm
 
-
 noncomputable def normalize {X : SimplicialSpace.{u}} (p : Cells X) : Cells X :=
   ⟨supportDim p.2.2, X.map (face (supportFace p.2.2)).op p.2.1, supportWeights p.2.2⟩
 
@@ -394,7 +392,6 @@ lemma mk_eq_iff_normalize_eq {X : SimplicialSpace.{u}} {p q : Cells X} :
   · exact congrArg (normalPoint X)
   · intro h
     rw [← normal_represents p, ← normal_represents q, h]
-
 
 noncomputable def cumulative {n : ℕ} (w : stdSimplex ℝ (Fin n)) (t : ℕ) : ℝ :=
   ∑ i : Fin n with i.val < t, w i
@@ -672,59 +669,6 @@ lemma kContinuous_prod_lift_right {X : Type v} {X' : Type w} {Y : Type r}
       (ContinuousMapGeneratedBy compactTest.{u} Y Z) := ⟨G, hG.continuousGeneratedBy⟩
   exact (ContinuousMapGeneratedBy.curryEquiv.symm G').prop
 
-lemma kContinuous_prod_lift_left {X : Type v} {X' : Type w} {Y : Type r}
-    {Z : Type*} [TopologicalSpace X] [TopologicalSpace X'] [TopologicalSpace Y]
-    [TopologicalSpace Z] [UCompactlyGeneratedSpace.{u} X']
-    {q : X' → X} (hq : IsQuotientMap q) {g : X × Y → Z}
-    (h : ContinuousGeneratedBy compactTest.{u} (fun p : X' × Y => g (q p.1, p.2))) :
-    ContinuousGeneratedBy compactTest.{u} g := by
-  have hs : ContinuousGeneratedBy compactTest.{u}
-      (fun p : Y × X' => (g ∘ Prod.swap) (p.1, q p.2)) :=
-    h.comp continuous_swap.continuousGeneratedBy
-  exact (kContinuous_prod_lift_right hq hs).comp continuous_swap.continuousGeneratedBy
-
-lemma kContinuous_prod_lift {X X' Y Y' Z : Type v}
-    [TopologicalSpace X] [TopologicalSpace X'] [TopologicalSpace Y] [TopologicalSpace Y']
-    [TopologicalSpace Z] [UCompactlyGeneratedSpace.{u} X'] [UCompactlyGeneratedSpace.{u} Y']
-    {q : X' → X} {q' : Y' → Y} (hq : IsQuotientMap q) (hq' : IsQuotientMap q')
-    {g : X × Y → Z}
-    (h : ContinuousGeneratedBy compactTest.{u} (fun p : X' × Y' => g (q p.1, q' p.2))) :
-    ContinuousGeneratedBy compactTest.{u} g := by
-  apply kContinuous_prod_lift_left hq
-  exact kContinuous_prod_lift_right (g := fun p : X' × Y => g (q p.1, p.2)) hq' h
-
-set_option maxHeartbeats 1000000 in
-lemma eq_common_face {X : SimplicialSpace.{u}} {n m : SemiSimplexCategory}
-    (x : X.obj (op (simplex n))) (y : X.obj (op (simplex m)))
-    (w : stdSimplex ℝ (Fin (n.len + 1))) (v : stdSimplex ℝ (Fin (m.len + 1))) :
-    Quot.mk (FaceRel X) ⟨n, x, w⟩ = Quot.mk (FaceRel X) ⟨m, y, v⟩ ↔
-      ∃ (k : SemiSimplexCategory) (f : k ⟶ n) (g : k ⟶ m)
-        (a : stdSimplex ℝ (Fin (k.len + 1))),
-        w = stdSimplex.map (vertexMap f) a ∧ v = stdSimplex.map (vertexMap g) a ∧
-          X.map (face f).op x = X.map (face g).op y := by
-  constructor
-  · intro h
-    have aux (p q : Cells X) (f : p.1 ⟶ n) (g : q.1 ⟶ m)
-        (hp : w = stdSimplex.map (vertexMap f) p.2.2)
-        (hq : v = stdSimplex.map (vertexMap g) q.2.2)
-        (hpx : p.2.1 = X.map (face f).op x) (hqy : q.2.1 = X.map (face g).op y)
-        (e : p = q) :
-        ∃ (k : SemiSimplexCategory) (f : k ⟶ n) (g : k ⟶ m)
-          (a : stdSimplex ℝ (Fin (k.len + 1))),
-          w = stdSimplex.map (vertexMap f) a ∧ v = stdSimplex.map (vertexMap g) a ∧
-            X.map (face f).op x = X.map (face g).op y := by
-      subst q
-      exact ⟨p.1, f, g, p.2.2, hp, hq, hpx.symm.trans hqy⟩
-    exact aux (normalize ⟨n, x, w⟩) (normalize ⟨m, y, v⟩) (supportFace w) (supportFace v) (map_supportWeights w).symm
-      (map_supportWeights v).symm rfl rfl (mk_eq_iff_normalize_eq.mp h)
-  · rintro ⟨k, f, g, a, rfl, rfl, h⟩
-    calc
-      _ = Quot.mk (FaceRel X) ⟨k, X.map (face f).op x, a⟩ :=
-        (Quot.sound (FaceRel.slide f x a)).symm
-      _ = Quot.mk (FaceRel X) ⟨k, X.map (face g).op y, a⟩ :=
-        congrArg (fun z => Quot.mk (FaceRel X) ⟨k, z, a⟩) h
-      _ = _ := Quot.sound (FaceRel.slide g y a)
-
 def mapCells {X Y : SimplicialSpace.{u}} (f : X ⟶ Y) : Cells X → Cells Y :=
   fun p => ⟨p.1, f.app _ p.2.1, p.2.2⟩
 
@@ -752,14 +696,6 @@ lemma continuous_mapModel {X Y : SimplicialSpace.{u}} (f : X ⟶ Y) :
     Continuous (mapModel f) :=
   continuous_quot_lift _ (continuous_quot_mk.comp (continuous_mapCells f))
 
-lemma normalize_mapCells {X Y : SimplicialSpace.{u}} (f : X ⟶ Y) (p : Cells X) :
-    normalize (mapCells f p) = mapCells f (normalize p) := by
-  obtain ⟨n, x, w⟩ := p
-  have e := ConcreteCategory.congr_hom (f.naturality (face (supportFace w)).op) x
-  change f.app _ (X.map (face (supportFace w)).op x) =
-    Y.map (face (supportFace w)).op (f.app _ x) at e
-  dsimp [mapCells, normalize]
-  rw [e]
 lemma face_dim_le {k n : SemiSimplexCategory} (f : k ⟶ n) : k.len ≤ n.len := by
   have h := Fintype.card_le_of_injective _ (SemiSimplexCategory.homEquiv f).injective
   simpa using h
@@ -767,46 +703,6 @@ lemma face_dim_le {k n : SemiSimplexCategory} (f : k ⟶ n) : k.len ≤ n.len :=
 lemma finite_faces (k n : SemiSimplexCategory) : Finite (k ⟶ n) :=
   Finite.of_injective (fun f : k ⟶ n => vertexMap f)
     (fun _ _ e => SemiSimplexCategory.homEquiv.injective (DFunLike.coe_injective e))
-
-lemma isClosed_cellEquality (X : SimplicialSpace.{u})
-    [∀ k : SimplexCategoryᵒᵖ, T2Space (X.obj k)] (n m : SemiSimplexCategory) :
-    IsClosed {p : Cell X n × Cell X m |
-      Quot.mk (FaceRel X) ⟨n, p.1⟩ = Quot.mk (FaceRel X) ⟨m, p.2⟩} := by
-  let weights (k : SemiSimplexCategory) (f : k ⟶ n) (g : k ⟶ m) :=
-    fun a : stdSimplex ℝ (Fin (k.len + 1)) => (stdSimplex.map (vertexMap f) a,
-      stdSimplex.map (vertexMap g) a)
-  let cellSet (k : SemiSimplexCategory) (f : k ⟶ n) (g : k ⟶ m) :
-      Set (Cell X n × Cell X m) :=
-    {p | (p.1.2, p.2.2) ∈ Set.range (weights k f g)} ∩
-      {p | X.map (face f).op p.1.1 = X.map (face g).op p.2.1}
-  have eq :
-      {p : Cell X n × Cell X m |
-        Quot.mk (FaceRel X) ⟨n, p.1⟩ = Quot.mk (FaceRel X) ⟨m, p.2⟩} =
-      ⋃ (i : Fin (n.len + 1)) (f : SemiSimplexCategory.mk i.val ⟶ n)
-        (g : SemiSimplexCategory.mk i.val ⟶ m), cellSet _ f g := by
-    ext p
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
-    constructor
-    · intro h
-      obtain ⟨k, f, g, a, h₁, h₂, h₃⟩ := (eq_common_face ..).mp h
-      obtain ⟨d⟩ := k
-      exact ⟨⟨d, Nat.lt_succ_of_le (face_dim_le f)⟩, f, g,
-        ⟨⟨a, Prod.ext h₁.symm h₂.symm⟩, h₃⟩⟩
-    · rintro ⟨i, f, g, ⟨a, e⟩, h⟩
-      exact (eq_common_face ..).mpr ⟨_, f, g, a,
-        (congrArg Prod.fst e).symm, (congrArg Prod.snd e).symm, h⟩
-  rw [eq]
-  refine isClosed_iUnion_of_finite fun i => ?_
-  let := finite_faces (SemiSimplexCategory.mk i.val) n
-  let := finite_faces (SemiSimplexCategory.mk i.val) m
-  refine isClosed_iUnion_of_finite fun f => isClosed_iUnion_of_finite fun g => ?_
-  have hc : Continuous (weights (SemiSimplexCategory.mk i.val) f g) :=
-    (stdSimplex.continuous_map _).prodMk (stdSimplex.continuous_map _)
-  exact ((isCompact_range hc).isClosed.preimage (continuous_fst.snd.prodMk
-    continuous_snd.snd)).inter (isClosed_eq
-      ((X.map (face f).op).hom.continuous.comp continuous_fst.fst)
-      ((X.map (face g).op).hom.continuous.comp continuous_snd.fst))
-
 
 lemma splitCuts_before {n : ℕ} (w : stdSimplex ℝ (Fin n)) (i : Fin n) (s : ℝ)
     (j : Fin (n + 2)) (h : j.val ≤ i.val) :
@@ -1367,15 +1263,6 @@ lemma prependPoint_one (p : Model terminalSimplicial.{u}) :
     exact (Quot.sound (FaceRel.slide (X := terminalSimplicial.{u})
       (firstVertex (SemiSimplexCategory.mk (n.len + 1))) PUnit.unit (stdSimplex.vertex 0))).symm
 
-noncomputable def terminalContraction :
-    ContinuousMap.Homotopy (ContinuousMap.id (Model terminalSimplicial.{u}))
-      (.const _ terminalBase.{u}) where
-  toFun p := prependPoint p.1 p.2
-  continuous_toFun := continuous_prependPoint
-  map_zero_left := prependPoint_zero
-  map_one_left := prependPoint_one
-
-
 noncomputable def modelCuts {X : SimplicialSpace.{u}} : Model X → Finset ℝ :=
   Quot.lift (fun p : Cells X => cuts p.2.2) (fun _ _ h => by
     cases h with
@@ -1447,7 +1334,6 @@ lemma mapModel_insertCut {X Y : SimplicialSpace.{u}} (f : X ⟶ Y) (s : unitInte
       Y.map (SimplexCategory.σ i).op (f.app _ x) at e
     exact congrArg (fun y => Quot.mk (FaceRel Y) ⟨SemiSimplexCategory.mk (n.len + 1), y,
       splitWeight w i s hi.1 hi.2⟩) e
-
 
 lemma cumulative_strict_of_pos {n : ℕ} {w : stdSimplex ℝ (Fin n)}
     (hw : ∀ i, 0 < w i) : StrictMono (cutVector w) := by
@@ -1594,8 +1480,6 @@ lemma Refines.eq_of_cuts {X : SimplicialSpace.{u}} {n : SemiSimplexCategory}
   subst z
   have e : f = g := SimplexCategory.Hom.ext _ _ (DFunLike.coe_injective (intervalRefines_unique hf hg hv))
   rw [e]
-
-
 
 noncomputable def refineList {X : SimplicialSpace.{u}} (l : List unitInterval) (p : Model X) :
     Model X := l.foldr insertCut p
@@ -1750,12 +1634,6 @@ lemma modelCuts_refineFamily_one {J : Type u} [Fintype J] {X : J → SimplicialS
   intro c hc
   exact Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, hc⟩
 
-
-
-lemma mapModel_id (X : SimplicialSpace.{u}) (p : Model X) : mapModel (𝟙 X) p = p := by
-  induction p using Quot.ind
-  rfl
-
 lemma mapModel_comp {X Y Z : SimplicialSpace.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (p : Model X) :
     mapModel (f ≫ g) p = mapModel g (mapModel f p) := by
   induction p using Quot.ind
@@ -1825,21 +1703,6 @@ lemma exists_label_of_cuts_eq {X : SimplicialSpace.{u}} {n : SemiSimplexCategory
   subst m
   rw [eq_weights_of_cuts hv hw h]
   exact ⟨x, rfl⟩
-
-def terminalProjection (X : SimplicialSpace.{u}) : X ⟶ terminalSimplicial.{u} where
-  app _ := TopCat.ofHom ⟨fun _ => PUnit.unit, continuous_const⟩
-  naturality _ _ _ := by ext; rfl
-
-lemma modelCuts_eq_iff_terminal {X Y : SimplicialSpace.{u}} (p : Model X) (q : Model Y) :
-    modelCuts p = modelCuts q ↔
-      mapModel (terminalProjection X) p = mapModel (terminalProjection Y) q := by
-  constructor
-  · intro h
-    obtain ⟨n, x, w, hw, rfl⟩ := point_has_positive_cell X p
-    obtain ⟨y, rfl⟩ := exists_label_of_cuts_eq hw h.symm
-    rfl
-  · intro h
-    simpa using congrArg modelCuts h
 
 section Diagram
 
@@ -1952,7 +1815,6 @@ lemma assemble_eq [Nonempty J] (q : SyncedFamily D) (p : Model (LimitSpace D))
 
 end Diagram
 
-
 lemma compactlyGenerated_prod_compact {A : Type u} {B : Type v}
     [TopologicalSpace A] [TopologicalSpace B] [UCompactlyGeneratedSpace.{max u v} A]
     [CompactSpace B] [T2Space B] : UCompactlyGeneratedSpace.{max u v} (A × B) := by
@@ -1981,12 +1843,6 @@ lemma cells_compactlyGenerated (X : SimplicialSpace.{u})
   let instCell (n : SemiSimplexCategory) : UCompactlyGeneratedSpace.{u} (Cell X n) :=
     compactlyGenerated_prod_compact
   infer_instance
-
-lemma model_compactlyGenerated (X : SimplicialSpace.{u})
-    [∀ n : SimplexCategoryᵒᵖ, CompactlyGeneratedSpace (X.obj n)] :
-    UCompactlyGeneratedSpace.{u} (Model X) := by
-  let := cells_compactlyGenerated X
-  exact uCompactlyGeneratedSpace_of_coinduced continuous_quot_mk rfl
 
 lemma kContinuous_pi_lift_aux (I : Type u) [Finite I] :
     ∀ {A B : I → Type u} [∀ i, TopologicalSpace (A i)] [∀ i, TopologicalSpace (B i)]
@@ -2078,7 +1934,6 @@ lemma kContinuous_pi_lift {I : Type u} [Finite I]
   have H := kContinuous_pi_lift_aux I hq (Y := PUnit.{u + 1}) (g := g ∘ Prod.snd)
     (h.comp continuous_snd.continuousGeneratedBy)
   exact H.comp (continuous_const (y := PUnit.unit) |>.prodMk continuous_id).continuousGeneratedBy
-
 
 lemma continuous_to_k {A : Type v} {B : Type w}
     [TopologicalSpace A] [TopologicalSpace B] (f : A → B) (hf : Continuous f) :
@@ -2220,21 +2075,6 @@ lemma isClosed_piChart {I : Type u} [Finite I] {K : I → Type v}
   apply isOpen_iUnion
   intro k
   exact (isOpenEmbedding_piChart (A := A) k).isOpenMap _ (h k).isOpen_compl
-
-lemma continuous_restrict_piChart {I : Type u} [Finite I] {K : I → Type v}
-    {A : (i : I) → K i → Type w} [∀ i j, TopologicalSpace (A i j)]
-    {s : Set (∀ i, Sigma (A i))} {Z : Type*} [TopologicalSpace Z]
-    {g : s → Z}
-    (h : ∀ k, Continuous (g ∘ s.restrictPreimage (piChart (A := A) k))) :
-    Continuous g := by
-  rw [continuous_iff_continuousAt]
-  intro p
-  let k (i : I) := (p.val i).1
-  let q : (piChart (A := A) k) ⁻¹' s := ⟨fun i => (p.val i).2, p.prop⟩
-  have he := (isOpenEmbedding_piChart (A := A) k).restrictPreimage s
-  exact (he.continuousAt_iff (x := q)).mp (h k |>.continuousAt)
-
-
 
 lemma exists_face_of_positive_cuts {m n : SemiSimplexCategory}
     {w : stdSimplex ℝ (Fin (m.len + 1))} {v : stdSimplex ℝ (Fin (n.len + 1))}
@@ -2457,7 +2297,6 @@ lemma kContinuous_assembleChart [Nonempty J] [Finite J]
 
 end Diagram
 
-
 section Moving
 
 variable {J : Type u} [SmallCategory J] [Fintype J] (D : J ⥤ SimplicialSpace.{u})
@@ -2567,7 +2406,6 @@ lemma kContinuous_synchronize
 
 end Moving
 
-
 lemma kContinuous_restrict_piChart {I : Type u} [Finite I] {K : I → Type v}
     {A : (i : I) → K i → Type u} [∀ i j, TopologicalSpace (A i j)]
     {s : Set (∀ i, Sigma (A i))} {Z : Type u} [TopologicalSpace Z] {g : s → Z}
@@ -2662,8 +2500,6 @@ lemma kContinuous_quotient_restrict {A B Z : Type u} [tA : TopologicalSpace A]
     exact hf₀.subtype_mk _
   exact hG.comp hF
 
-
-
 section Diagram
 
 variable {J : Type u} [SmallCategory J] (D : J ⥤ SimplicialSpace.{u})
@@ -2738,7 +2574,6 @@ lemma compareFamily_identifies (p : kSpace (fatRealization.obj (LimitSpace D))) 
     (rawTargetHomeo_apply D (comparison D p) j).symm
 
 end Diagram
-
 
 lemma continuous_k_of_generated {A B : Type u} [tA : TopologicalSpace A] [tB : TopologicalSpace B]
     {f : A → B} (hf : ContinuousGeneratedBy compactTest.{u} f) :
