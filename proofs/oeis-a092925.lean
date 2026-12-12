@@ -295,792 +295,6 @@ def Block (j : ℕ) : Prop :=
 
 end A092925Certificate
 
-namespace A092925Certificate
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_000 : Block 0 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_001 : Block 1 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_002 : Block 2 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_003 : Block 3 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_004 : Block 4 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_005 : Block 5 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_006 : Block 6 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_007 : Block 7 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_008 : Block 8 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_009 : Block 9 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_010 : Block 10 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_011 : Block 11 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_012 : Block 12 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_013 : Block 13 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_014 : Block 14 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_015 : Block 15 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_016 : Block 16 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_017 : Block 17 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_018 : Block 18 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_019 : Block 19 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_020 : Block 20 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_021 : Block 21 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_022 : Block 22 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_023 : Block 23 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_024 : Block 24 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_025 : Block 25 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_026 : Block 26 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_027 : Block 27 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_028 : Block 28 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_029 : Block 29 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_030 : Block 30 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_031 : Block 31 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_032 : Block 32 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_033 : Block 33 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_034 : Block 34 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_035 : Block 35 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_036 : Block 36 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_037 : Block 37 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_038 : Block 38 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_039 : Block 39 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_040 : Block 40 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_041 : Block 41 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_042 : Block 42 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_043 : Block 43 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_044 : Block 44 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_045 : Block 45 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_046 : Block 46 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_047 : Block 47 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_048 : Block 48 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_049 : Block 49 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_050 : Block 50 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_051 : Block 51 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_052 : Block 52 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_053 : Block 53 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_054 : Block 54 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_055 : Block 55 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_056 : Block 56 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_057 : Block 57 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_058 : Block 58 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_059 : Block 59 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_060 : Block 60 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_061 : Block 61 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_062 : Block 62 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_063 : Block 63 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_064 : Block 64 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_065 : Block 65 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_066 : Block 66 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_067 : Block 67 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_068 : Block 68 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_069 : Block 69 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_070 : Block 70 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_071 : Block 71 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_072 : Block 72 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_073 : Block 73 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_074 : Block 74 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_075 : Block 75 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_076 : Block 76 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_077 : Block 77 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_078 : Block 78 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_079 : Block 79 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_080 : Block 80 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_081 : Block 81 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_082 : Block 82 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_083 : Block 83 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_084 : Block 84 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_085 : Block 85 := by
-  iterate 20
-    constructor
-    · decide +kernel
-  trivial
-
-
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-lemma block_086 : Block 86 := by
-  iterate 7
-    constructor
-    · decide +kernel
-  trivial
-
-
-end A092925Certificate
 
 open scoped BigOperators
 
@@ -1109,99 +323,116 @@ lemma block_sound (j k : ℕ) (h : Block j)
   exact checkDesc_at_offset (localCheck 17000) (localCheck_sound 17000)
     1728 (20 * j) 20 certificates hcheck k hstart hcount hlen
 
+
+lemma blockAt (j : ℕ)
+    (h : Block j := by
+      iterate 20
+        constructor
+        · decide +kernel
+      trivial) : Block j := h
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+lemma blockLast
+    (h : Block 86 := by
+      iterate 7
+        constructor
+        · decide +kernel
+      trivial) : Block 86 := h
+
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 lemma all_not_prime : ∀ k < 1727, ¬ (Nat.descFactorial 1728 (k + 1) - 1).Prime := by
   intro k hk
   have hdiv : k / 20 < 87 := by omega
   interval_cases hj : k / 20
-  · exact block_sound 0 k block_000 (by omega) (by omega) hk
-  · exact block_sound 1 k block_001 (by omega) (by omega) hk
-  · exact block_sound 2 k block_002 (by omega) (by omega) hk
-  · exact block_sound 3 k block_003 (by omega) (by omega) hk
-  · exact block_sound 4 k block_004 (by omega) (by omega) hk
-  · exact block_sound 5 k block_005 (by omega) (by omega) hk
-  · exact block_sound 6 k block_006 (by omega) (by omega) hk
-  · exact block_sound 7 k block_007 (by omega) (by omega) hk
-  · exact block_sound 8 k block_008 (by omega) (by omega) hk
-  · exact block_sound 9 k block_009 (by omega) (by omega) hk
-  · exact block_sound 10 k block_010 (by omega) (by omega) hk
-  · exact block_sound 11 k block_011 (by omega) (by omega) hk
-  · exact block_sound 12 k block_012 (by omega) (by omega) hk
-  · exact block_sound 13 k block_013 (by omega) (by omega) hk
-  · exact block_sound 14 k block_014 (by omega) (by omega) hk
-  · exact block_sound 15 k block_015 (by omega) (by omega) hk
-  · exact block_sound 16 k block_016 (by omega) (by omega) hk
-  · exact block_sound 17 k block_017 (by omega) (by omega) hk
-  · exact block_sound 18 k block_018 (by omega) (by omega) hk
-  · exact block_sound 19 k block_019 (by omega) (by omega) hk
-  · exact block_sound 20 k block_020 (by omega) (by omega) hk
-  · exact block_sound 21 k block_021 (by omega) (by omega) hk
-  · exact block_sound 22 k block_022 (by omega) (by omega) hk
-  · exact block_sound 23 k block_023 (by omega) (by omega) hk
-  · exact block_sound 24 k block_024 (by omega) (by omega) hk
-  · exact block_sound 25 k block_025 (by omega) (by omega) hk
-  · exact block_sound 26 k block_026 (by omega) (by omega) hk
-  · exact block_sound 27 k block_027 (by omega) (by omega) hk
-  · exact block_sound 28 k block_028 (by omega) (by omega) hk
-  · exact block_sound 29 k block_029 (by omega) (by omega) hk
-  · exact block_sound 30 k block_030 (by omega) (by omega) hk
-  · exact block_sound 31 k block_031 (by omega) (by omega) hk
-  · exact block_sound 32 k block_032 (by omega) (by omega) hk
-  · exact block_sound 33 k block_033 (by omega) (by omega) hk
-  · exact block_sound 34 k block_034 (by omega) (by omega) hk
-  · exact block_sound 35 k block_035 (by omega) (by omega) hk
-  · exact block_sound 36 k block_036 (by omega) (by omega) hk
-  · exact block_sound 37 k block_037 (by omega) (by omega) hk
-  · exact block_sound 38 k block_038 (by omega) (by omega) hk
-  · exact block_sound 39 k block_039 (by omega) (by omega) hk
-  · exact block_sound 40 k block_040 (by omega) (by omega) hk
-  · exact block_sound 41 k block_041 (by omega) (by omega) hk
-  · exact block_sound 42 k block_042 (by omega) (by omega) hk
-  · exact block_sound 43 k block_043 (by omega) (by omega) hk
-  · exact block_sound 44 k block_044 (by omega) (by omega) hk
-  · exact block_sound 45 k block_045 (by omega) (by omega) hk
-  · exact block_sound 46 k block_046 (by omega) (by omega) hk
-  · exact block_sound 47 k block_047 (by omega) (by omega) hk
-  · exact block_sound 48 k block_048 (by omega) (by omega) hk
-  · exact block_sound 49 k block_049 (by omega) (by omega) hk
-  · exact block_sound 50 k block_050 (by omega) (by omega) hk
-  · exact block_sound 51 k block_051 (by omega) (by omega) hk
-  · exact block_sound 52 k block_052 (by omega) (by omega) hk
-  · exact block_sound 53 k block_053 (by omega) (by omega) hk
-  · exact block_sound 54 k block_054 (by omega) (by omega) hk
-  · exact block_sound 55 k block_055 (by omega) (by omega) hk
-  · exact block_sound 56 k block_056 (by omega) (by omega) hk
-  · exact block_sound 57 k block_057 (by omega) (by omega) hk
-  · exact block_sound 58 k block_058 (by omega) (by omega) hk
-  · exact block_sound 59 k block_059 (by omega) (by omega) hk
-  · exact block_sound 60 k block_060 (by omega) (by omega) hk
-  · exact block_sound 61 k block_061 (by omega) (by omega) hk
-  · exact block_sound 62 k block_062 (by omega) (by omega) hk
-  · exact block_sound 63 k block_063 (by omega) (by omega) hk
-  · exact block_sound 64 k block_064 (by omega) (by omega) hk
-  · exact block_sound 65 k block_065 (by omega) (by omega) hk
-  · exact block_sound 66 k block_066 (by omega) (by omega) hk
-  · exact block_sound 67 k block_067 (by omega) (by omega) hk
-  · exact block_sound 68 k block_068 (by omega) (by omega) hk
-  · exact block_sound 69 k block_069 (by omega) (by omega) hk
-  · exact block_sound 70 k block_070 (by omega) (by omega) hk
-  · exact block_sound 71 k block_071 (by omega) (by omega) hk
-  · exact block_sound 72 k block_072 (by omega) (by omega) hk
-  · exact block_sound 73 k block_073 (by omega) (by omega) hk
-  · exact block_sound 74 k block_074 (by omega) (by omega) hk
-  · exact block_sound 75 k block_075 (by omega) (by omega) hk
-  · exact block_sound 76 k block_076 (by omega) (by omega) hk
-  · exact block_sound 77 k block_077 (by omega) (by omega) hk
-  · exact block_sound 78 k block_078 (by omega) (by omega) hk
-  · exact block_sound 79 k block_079 (by omega) (by omega) hk
-  · exact block_sound 80 k block_080 (by omega) (by omega) hk
-  · exact block_sound 81 k block_081 (by omega) (by omega) hk
-  · exact block_sound 82 k block_082 (by omega) (by omega) hk
-  · exact block_sound 83 k block_083 (by omega) (by omega) hk
-  · exact block_sound 84 k block_084 (by omega) (by omega) hk
-  · exact block_sound 85 k block_085 (by omega) (by omega) hk
-  · exact block_sound 86 k block_086 (by omega) (by omega) hk
+  · exact block_sound 0 k (blockAt 0) (by omega) (by omega) hk
+  · exact block_sound 1 k (blockAt 1) (by omega) (by omega) hk
+  · exact block_sound 2 k (blockAt 2) (by omega) (by omega) hk
+  · exact block_sound 3 k (blockAt 3) (by omega) (by omega) hk
+  · exact block_sound 4 k (blockAt 4) (by omega) (by omega) hk
+  · exact block_sound 5 k (blockAt 5) (by omega) (by omega) hk
+  · exact block_sound 6 k (blockAt 6) (by omega) (by omega) hk
+  · exact block_sound 7 k (blockAt 7) (by omega) (by omega) hk
+  · exact block_sound 8 k (blockAt 8) (by omega) (by omega) hk
+  · exact block_sound 9 k (blockAt 9) (by omega) (by omega) hk
+  · exact block_sound 10 k (blockAt 10) (by omega) (by omega) hk
+  · exact block_sound 11 k (blockAt 11) (by omega) (by omega) hk
+  · exact block_sound 12 k (blockAt 12) (by omega) (by omega) hk
+  · exact block_sound 13 k (blockAt 13) (by omega) (by omega) hk
+  · exact block_sound 14 k (blockAt 14) (by omega) (by omega) hk
+  · exact block_sound 15 k (blockAt 15) (by omega) (by omega) hk
+  · exact block_sound 16 k (blockAt 16) (by omega) (by omega) hk
+  · exact block_sound 17 k (blockAt 17) (by omega) (by omega) hk
+  · exact block_sound 18 k (blockAt 18) (by omega) (by omega) hk
+  · exact block_sound 19 k (blockAt 19) (by omega) (by omega) hk
+  · exact block_sound 20 k (blockAt 20) (by omega) (by omega) hk
+  · exact block_sound 21 k (blockAt 21) (by omega) (by omega) hk
+  · exact block_sound 22 k (blockAt 22) (by omega) (by omega) hk
+  · exact block_sound 23 k (blockAt 23) (by omega) (by omega) hk
+  · exact block_sound 24 k (blockAt 24) (by omega) (by omega) hk
+  · exact block_sound 25 k (blockAt 25) (by omega) (by omega) hk
+  · exact block_sound 26 k (blockAt 26) (by omega) (by omega) hk
+  · exact block_sound 27 k (blockAt 27) (by omega) (by omega) hk
+  · exact block_sound 28 k (blockAt 28) (by omega) (by omega) hk
+  · exact block_sound 29 k (blockAt 29) (by omega) (by omega) hk
+  · exact block_sound 30 k (blockAt 30) (by omega) (by omega) hk
+  · exact block_sound 31 k (blockAt 31) (by omega) (by omega) hk
+  · exact block_sound 32 k (blockAt 32) (by omega) (by omega) hk
+  · exact block_sound 33 k (blockAt 33) (by omega) (by omega) hk
+  · exact block_sound 34 k (blockAt 34) (by omega) (by omega) hk
+  · exact block_sound 35 k (blockAt 35) (by omega) (by omega) hk
+  · exact block_sound 36 k (blockAt 36) (by omega) (by omega) hk
+  · exact block_sound 37 k (blockAt 37) (by omega) (by omega) hk
+  · exact block_sound 38 k (blockAt 38) (by omega) (by omega) hk
+  · exact block_sound 39 k (blockAt 39) (by omega) (by omega) hk
+  · exact block_sound 40 k (blockAt 40) (by omega) (by omega) hk
+  · exact block_sound 41 k (blockAt 41) (by omega) (by omega) hk
+  · exact block_sound 42 k (blockAt 42) (by omega) (by omega) hk
+  · exact block_sound 43 k (blockAt 43) (by omega) (by omega) hk
+  · exact block_sound 44 k (blockAt 44) (by omega) (by omega) hk
+  · exact block_sound 45 k (blockAt 45) (by omega) (by omega) hk
+  · exact block_sound 46 k (blockAt 46) (by omega) (by omega) hk
+  · exact block_sound 47 k (blockAt 47) (by omega) (by omega) hk
+  · exact block_sound 48 k (blockAt 48) (by omega) (by omega) hk
+  · exact block_sound 49 k (blockAt 49) (by omega) (by omega) hk
+  · exact block_sound 50 k (blockAt 50) (by omega) (by omega) hk
+  · exact block_sound 51 k (blockAt 51) (by omega) (by omega) hk
+  · exact block_sound 52 k (blockAt 52) (by omega) (by omega) hk
+  · exact block_sound 53 k (blockAt 53) (by omega) (by omega) hk
+  · exact block_sound 54 k (blockAt 54) (by omega) (by omega) hk
+  · exact block_sound 55 k (blockAt 55) (by omega) (by omega) hk
+  · exact block_sound 56 k (blockAt 56) (by omega) (by omega) hk
+  · exact block_sound 57 k (blockAt 57) (by omega) (by omega) hk
+  · exact block_sound 58 k (blockAt 58) (by omega) (by omega) hk
+  · exact block_sound 59 k (blockAt 59) (by omega) (by omega) hk
+  · exact block_sound 60 k (blockAt 60) (by omega) (by omega) hk
+  · exact block_sound 61 k (blockAt 61) (by omega) (by omega) hk
+  · exact block_sound 62 k (blockAt 62) (by omega) (by omega) hk
+  · exact block_sound 63 k (blockAt 63) (by omega) (by omega) hk
+  · exact block_sound 64 k (blockAt 64) (by omega) (by omega) hk
+  · exact block_sound 65 k (blockAt 65) (by omega) (by omega) hk
+  · exact block_sound 66 k (blockAt 66) (by omega) (by omega) hk
+  · exact block_sound 67 k (blockAt 67) (by omega) (by omega) hk
+  · exact block_sound 68 k (blockAt 68) (by omega) (by omega) hk
+  · exact block_sound 69 k (blockAt 69) (by omega) (by omega) hk
+  · exact block_sound 70 k (blockAt 70) (by omega) (by omega) hk
+  · exact block_sound 71 k (blockAt 71) (by omega) (by omega) hk
+  · exact block_sound 72 k (blockAt 72) (by omega) (by omega) hk
+  · exact block_sound 73 k (blockAt 73) (by omega) (by omega) hk
+  · exact block_sound 74 k (blockAt 74) (by omega) (by omega) hk
+  · exact block_sound 75 k (blockAt 75) (by omega) (by omega) hk
+  · exact block_sound 76 k (blockAt 76) (by omega) (by omega) hk
+  · exact block_sound 77 k (blockAt 77) (by omega) (by omega) hk
+  · exact block_sound 78 k (blockAt 78) (by omega) (by omega) hk
+  · exact block_sound 79 k (blockAt 79) (by omega) (by omega) hk
+  · exact block_sound 80 k (blockAt 80) (by omega) (by omega) hk
+  · exact block_sound 81 k (blockAt 81) (by omega) (by omega) hk
+  · exact block_sound 82 k (blockAt 82) (by omega) (by omega) hk
+  · exact block_sound 83 k (blockAt 83) (by omega) (by omega) hk
+  · exact block_sound 84 k (blockAt 84) (by omega) (by omega) hk
+  · exact block_sound 85 k (blockAt 85) (by omega) (by omega) hk
+  · exact block_sound 86 k blockLast (by omega) (by omega) hk
 
 lemma zero_value :
     sInf {p : ℕ | p.Prime ∧ ∃ k ∈ Finset.range (1728 - 1),
