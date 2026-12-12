@@ -572,7 +572,7 @@ batch_auto_send() {  # on submit and next: a batch that is due goes out, in its 
   if "$0" send; then rm -f "$BATCH_DIR/failed-at"
   else
     date +%s > "$BATCH_DIR/failed-at"
-    echo "oma: batch delivery unconfirmed. Some files may already have reached the site or a pull request. Check receipts and your fork before retrying."
+    echo "oma: batch delivery unconfirmed. Some files may already have reached the site or a pull request. Check your PRs, site receipts and fork before retrying."
     echo "     Automatic attempts pause for 10 minutes. A later submit or next can retry a due batch. tools/oma.sh send bypasses the pause."
   fi
 }
@@ -1703,9 +1703,10 @@ submit)
     batch_auto_send
     if batch_has "$FILE"; then
       echo "     Still in the local batch. A later submit or next can try sending at $BATCH_MAX files or after $BATCH_MINUTES minutes."
-      echo "     Before stopping, resolve any errors above, run tools/oma.sh send and confirm your file in the PR or site receipt."
+      echo "     Before stopping, resolve errors and run tools/oma.sh send for pending files."
+      echo "     Confirm your file in the PR or a live site receipt. Shadow receipts still need a PR."
     fi
-    echo "oma: take the next problem now: tools/oma.sh next"
+    echo "oma: when ready for another problem, run tools/oma.sh next"
     exit 0
   fi
   # "-- uses note #N" lines (kept from tools/oma.sh bundle) name the teammates' lemmas this proof uses: credited to them
