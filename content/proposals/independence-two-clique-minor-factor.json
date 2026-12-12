@@ -1,0 +1,14 @@
+{
+  "id": "independence-two-clique-minor-factor",
+  "title": "A constant improvement for clique minors in graphs of independence number two",
+  "statement": "For a finite simple graph $G$, let $h(G)$ be the largest integer $t$ for which $K_t$ is a minor of $G$. A clique minor of order $t$ consists of $t$ pairwise disjoint nonempty connected vertex sets with at least one edge between every pair of sets. Does there exist an absolute $\\varepsilon>0$ and an integer $n_0$ such that every $n$-vertex graph with independence number at most two and $n\\ge n_0$ satisfies $h(G)\\ge (1/3+\\varepsilon)n$?",
+  "why_open": "The Duchet–Meyniel bound gives $h(G)\\ge n/3$ for independence number two. The introduction of Independence number and odd dominating models (November 2026) records that no constant-factor improvement of this bound is known. The counterexamples to the stronger $n/2$ prediction discussed there still leave the smaller constant improvement open.",
+  "references": [
+    "https://arxiv.org/abs/2611.11205"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "proposer": "Nick-Maro"
+}

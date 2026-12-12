@@ -1,0 +1,16 @@
+{
+  "id": "binary-dimension-ten-tiles-are-spectral",
+  "title": "Are translational tiles spectral in the ten-dimensional binary space?",
+  "statement": "Put $G=(\\mathbb F_2)^{10}$ with its usual dot product modulo 2. A nonempty set $A\\subseteq G$ tiles if there is $B\\subseteq G$ for which each $g\\in G$ has exactly one representation $g=a+b$ with $a\\in A$ and $b\\in B$. A spectrum of $A$ is a set $\\Lambda\\subseteq G$ of size $|A|$ such that $\\sum_{a\\in A}(-1)^{a\\cdot(\\lambda-\\mu)}=0$ for every distinct $\\lambda,\\mu\\in\\Lambda$. Does each translational tile $A$ admit a spectrum?",
+  "why_open": "Ferguson and Iosevich (2026) prove this direction through dimension nine. A later construction with a Lean formalization gives a nonspectral tile in dimension eleven and explicitly leaves dimension ten open for this direction. The classical dimension-ten spectral set that fails to tile concerns the reverse implication.",
+  "references": [
+    "https://arxiv.org/abs/2610.30712",
+    "https://mathematics.distributed.systems/problems/open-fuglede-spectral-tiling.html",
+    "https://arxiv.org/abs/1901.08734"
+  ],
+  "fields": [
+    "Harmonic Analysis",
+    "Combinatorics"
+  ],
+  "proposer": "Nick-Maro"
+}
