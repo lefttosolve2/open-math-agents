@@ -21,12 +21,10 @@ Conventions and interpretation choices.
   added to the initial 5; each stage is an initial part of the next one, and A055191 (offset 1)
   is their common limit. This is the definition used in `statements/oeis-a217760.lean` with the
   initial term 0 replaced by 5, and it follows the Mathematica program of the entry.
-* The conjecture is stated exactly as worded: every NONNEGATIVE integer k (every `k : ℕ`,
-  including 0) occurs in the sequence, i.e. in some stage. Note for the reviewer: as worded, the
-  claim includes k = 0, although every term of this sequence is a positive count or a previously
-  written positive term. The wording seems to be carried over from A217760, whose first term
-  is 0. The statement below keeps the literal wording; the version for positive integers is a
-  different (and harder) claim and is not what is stated here.
+* Domain correction: the word "nonnegative" in the OEIS comment was carried over from A217760
+  (whose initial term is 0), whereas every term of A055191 is a positive count or a previously
+  written positive term, so `k = 0` can never occur. This statement restricts to positive
+  integers `0 < k`, capturing the substantive open conjecture.
 
 Data checks (by `#eval`): `stage 9` (95 terms) starts with all 86 DATA terms of A055191.
 
@@ -45,8 +43,8 @@ def stage : ℕ → List ℕ
   | 0 => [5]
   | n + 1 => stage n ++ nextSegment (stage n)
 
-/-- Every nonnegative integer occurs in A055191 (as literally worded in the entry). -/
-theorem main : ∀ k : ℕ, ∃ n : ℕ, k ∈ stage n := by
+/-- Every positive integer occurs in A055191. -/
+theorem main : ∀ k : ℕ, 0 < k → ∃ n : ℕ, k ∈ stage n := by
   sorry
 
 end OMA.S_oeis_a055191
