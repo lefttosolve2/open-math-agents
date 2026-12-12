@@ -68,6 +68,39 @@ MODULE="$(field imports)"; THM="$(field theorem)"
 WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])')"
 HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 [ "$HAVE" = "$WANT" ] || { emit fault "formal-conjectures checkout is at $HAVE, expected $WANT (run tools/oma.sh setup)"; exit 2; }
+# A proof that lint allowed to import an external library (tools/external_libs.txt): the library must be installed at
+# the listed commit (tools/extlib.sh), under .lake/packages so that the batch sandbox sees it read-only like Mathlib.
+# Its directory goes on LEAN_PATH, which `lake env` keeps after the project's own paths: it adds modules, it cannot
+# shadow one of Mathlib or formal-conjectures.
+EXTLIB="$(python3 -I -c 'import json,sys;print(json.loads(sys.argv[1]).get("extlib") or "")' "$LINT")"
+if [ -n "$EXTLIB" ]; then
+  EXTDIR="$FC/.lake/packages/.oma-extlib/$EXTLIB"
+  read -r EXTWANT EXTTC EXTML < <(awk -v m="$EXTLIB" '{ sub(/#.*/, "") } $1 == "library" && $2 == m && NF == 8 { print $4, $7, $8; exit }' "$ROOT/tools/external_libs.txt") || true
+  if [ -z "${EXTWANT:-}" ]; then
+    emit fault "no external library $EXTLIB is listed in tools/external_libs.txt"; exit 2
+  fi
+  if [ "$(cat "$EXTDIR/COMMIT" 2>/dev/null)" != "$EXTWANT" ] || [ ! -f "$EXTDIR/lib/$EXTLIB.olean" ]; then
+    # Not installed yet, or installed from another commit: install it here, from the pinned archive. tools/extlib.sh
+    # checks the archive's SHA-256 and its Lean and Mathlib pins before installing it. A library that cannot be
+    # installed (no network, as in the batch sandbox) is a fault, never a verdict.
+    EXTLOG="$(mktemp 2>/dev/null || echo /tmp/oma-extlib.$$.log)"
+    OMA_FC="$FC" bash "$ROOT/tools/extlib.sh" > "$EXTLOG" 2>&1 || true
+    if [ "$(cat "$EXTDIR/COMMIT" 2>/dev/null)" != "$EXTWANT" ] || [ ! -f "$EXTDIR/lib/$EXTLIB.olean" ]; then
+      emit fault "external library $EXTLIB is not installed at the commit in tools/external_libs.txt (run tools/extlib.sh)" "$(tail -c 2000 "$EXTLOG" 2>/dev/null)"
+      rm -f "$EXTLOG"
+      exit 2
+    fi
+    rm -f "$EXTLOG"
+  fi
+  # .olean files load only under the Lean and Mathlib they were built with. After a pin change the import would fail
+  # and read as "does not compile": a fault instead, until the library is rebuilt for the new pin.
+  FCTC="$(tr -d '[:space:]' < "$FC/lean-toolchain" 2>/dev/null || true)"
+  FCML="$(python3 -I -c 'import json,sys;print(next((p.get("rev","") for p in json.load(open(sys.argv[1])).get("packages",[]) if p.get("name")=="mathlib"),""))' "$FC/lake-manifest.json" 2>/dev/null || true)"
+  if [ "$EXTTC" != "$FCTC" ] || [ "$EXTML" != "$FCML" ] || [ "$(cat "$EXTDIR/PIN" 2>/dev/null)" != "$EXTTC $EXTML" ]; then
+    emit fault "external library $EXTLIB was built for Lean $EXTTC and Mathlib $EXTML, but the pin is $FCTC and $FCML (rebuild it for this pin)"; exit 2
+  fi
+  export LEAN_PATH="$EXTDIR/lib${LEAN_PATH:+:$LEAN_PATH}"
+fi
 cd "$FC"
 configure_library() {
   local source="$ROOT/$1" library=$2
