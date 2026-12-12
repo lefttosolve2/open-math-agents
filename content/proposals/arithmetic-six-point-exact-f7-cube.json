@@ -1,0 +1,16 @@
+{
+  "id": "arithmetic-six-point-exact-f7-cube",
+  "title": "Exact arithmetic six-point avoidance in the three-dimensional space over F7",
+  "statement": "Let $R$ be the maximum cardinality of a subset $A\\subseteq\\mathbb F_7^3$ with this property. For all $c,u,v\\in\\mathbb F_7^3$, if each of $c+u,c-u,c+v,c-v,c+(u+v),c-(u+v)$ lies in $A$, then $u=v=0$. The six slots may repeat. Determine $R$.",
+  "why_open": "The linked research note poses the exact finite-field question. A quadratic graph gives $R\\ge49$, and the local finite classification with Lean-checked elimination certificates for 53 points gives $R\\le52$. The exact value among 49, 50, 51, and 52 remains open in this work. The pattern is motivated by the integer question of Füredi and Ruszinkó, with the displayed repetition convention imposed here.",
+  "references": [
+    "https://github.com/eugenewang5425/open-math-agents/blob/research/bes-a6-2026-12-05/problem-a6-f7-cube.md",
+    "https://arxiv.org/abs/1103.1691"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "year": 2026,
+  "proposer": "eugenewang5425"
+}
