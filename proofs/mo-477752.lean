@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_477752
-
 open CategoryTheory CategoryTheory.Limits Set Topology
 open OMA.S_mo_477752
 
@@ -13,10 +12,10 @@ private def mkObj (A : Type u) [AddCommGroup A] [TopologicalSpace A] [IsTopologi
 
 private def fn {A B : LCAb.{u}} (f : A ⟶ B) : A →ₜ+ B := f
 
-private lemma hom_ext {A B : LCAb.{u}} {f g : A ⟶ B} (h : ∀ a : A, fn f a = fn g a) : f = g :=
+private lemma q0 {A B : LCAb.{u}} {f g : A ⟶ B} (h : ∀ a : A, fn f a = fn g a) : f = g :=
   DFunLike.ext (fn f) (fn g) h
 
-private def isoHomeomorph {A B : LCAb.{u}} (e : A ≅ B) : A ≃ₜ B where
+private def q1 {A B : LCAb.{u}} (e : A ≅ B) : A ≃ₜ B where
   toFun := fn e.hom
   invFun := fn e.inv
   left_inv a := congrArg (fun k => fn k a) e.hom_inv_id
@@ -26,7 +25,7 @@ private def isoHomeomorph {A B : LCAb.{u}} (e : A ≅ B) : A ≃ₜ B where
 
 section Terminal
 
-private def terminalObj : LCAb.{u} :=
+private def q2 : LCAb.{u} :=
   letI : TopologicalSpace PUnit.{u + 1} := ⊥
   haveI : DiscreteTopology PUnit.{u + 1} := ⟨rfl⟩
   haveI : IsTopologicalAddGroup PUnit.{u + 1} :=
@@ -34,23 +33,23 @@ private def terminalObj : LCAb.{u} :=
       continuous_neg := continuous_of_discreteTopology }
   mkObj PUnit.{u + 1}
 
-private def isTerminalObj : IsTerminal terminalObj.{u} :=
+private def q3 : IsTerminal q2.{u} :=
   IsTerminal.ofUniqueHom
     (fun _ =>
       { toFun := fun _ => PUnit.unit
         map_zero' := rfl
         map_add' := fun _ _ => rfl
         continuous_toFun := continuous_const })
-    (fun _ m => hom_ext fun a => Subsingleton.elim (α := PUnit.{u + 1}) (fn m a) PUnit.unit)
+    (fun _ m => q0 fun a => Subsingleton.elim (α := PUnit.{u + 1}) (fn m a) PUnit.unit)
 
-private lemma hasTerminalLCAb : HasTerminal LCAb.{u} :=
-  isTerminalObj.hasTerminal
+private lemma q4 : HasTerminal LCAb.{u} :=
+  q3.hasTerminal
 
 end Terminal
 
 section Pullbacks
 
-private def pullbackSubgroup {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
+private def q5 {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
     AddSubgroup (X × Y) where
   carrier := { p : X × Y | fn f p.1 = fn g p.2 }
   zero_mem' := by simp
@@ -61,40 +60,40 @@ private def pullbackSubgroup {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
     change fn f (-p.1) = fn g (-p.2)
     rw [map_neg, map_neg, hp]
 
-private lemma isClosed_pullbackSubgroup {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
-    IsClosed (pullbackSubgroup f g : Set (X × Y)) := by
+private lemma q6 {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
+    IsClosed (q5 f g : Set (X × Y)) := by
   change IsClosed { p : X × Y | fn f p.1 = fn g p.2 }
   exact isClosed_eq ((fn f).continuous.comp continuous_fst) ((fn g).continuous.comp continuous_snd)
 
-private def pullbackObj {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) : LCAb.{u} :=
-  letI : LocallyCompactSpace (pullbackSubgroup f g) :=
-    (isClosed_pullbackSubgroup f g).isClosedEmbedding_subtypeVal.locallyCompactSpace
-  mkObj (pullbackSubgroup f g)
+private def q7 {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) : LCAb.{u} :=
+  letI : LocallyCompactSpace (q5 f g) :=
+    (q6 f g).isClosedEmbedding_subtypeVal.locallyCompactSpace
+  mkObj (q5 f g)
 
-private def pullbackFst {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
-    pullbackObj f g ⟶ X where
+private def q8 {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
+    q7 f g ⟶ X where
   toFun := fun p => p.1.1
   map_zero' := rfl
   map_add' := fun _ _ => rfl
   continuous_toFun := continuous_fst.comp continuous_subtype_val
 
-private def pullbackSnd {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
-    pullbackObj f g ⟶ Y where
+private def q9 {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
+    q7 f g ⟶ Y where
   toFun := fun p => p.1.2
   map_zero' := rfl
   map_add' := fun _ _ => rfl
   continuous_toFun := continuous_snd.comp continuous_subtype_val
 
-private lemma pullback_condition {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
-    pullbackFst f g ≫ f = pullbackSnd f g ≫ g :=
-  hom_ext fun p => p.2
+private lemma qa {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
+    q8 f g ≫ f = q9 f g ≫ g :=
+  q0 fun p => p.2
 
-private def pullbackCone {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) : PullbackCone f g :=
-  PullbackCone.mk (pullbackFst f g) (pullbackSnd f g) (pullback_condition f g)
+private def qb {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) : PullbackCone f g :=
+  PullbackCone.mk (q8 f g) (q9 f g) (qa f g)
 
-private def pullbackConeIsLimit {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
-    IsLimit (pullbackCone f g) :=
-  PullbackCone.IsLimit.mk (pullback_condition f g)
+private def qc {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
+    IsLimit (qb f g) :=
+  PullbackCone.IsLimit.mk (qa f g)
     (fun s =>
       { toFun := fun w => ⟨(fn s.fst w, fn s.snd w), by
           have h := congrArg (fun k => fn k w) s.condition
@@ -104,59 +103,59 @@ private def pullbackConeIsLimit {X Y S : LCAb.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
           Subtype.ext (Prod.ext (map_add (fn s.fst) a b) (map_add (fn s.snd) a b))
         continuous_toFun := Continuous.subtype_mk
           ((fn s.fst).continuous.prodMk (fn s.snd).continuous) _ })
-    (fun _ => hom_ext fun _ => rfl)
-    (fun _ => hom_ext fun _ => rfl)
-    (fun s m hm₁ hm₂ => hom_ext fun w => Subtype.ext (Prod.ext
+    (fun _ => q0 fun _ => rfl)
+    (fun _ => q0 fun _ => rfl)
+    (fun s m hm₁ hm₂ => q0 fun w => Subtype.ext (Prod.ext
       (congrArg (fun k => fn k w) hm₁)
       (congrArg (fun k => fn k w) hm₂)))
 
-private lemma hasPullbacksLCAb : HasPullbacks LCAb.{u} :=
+private lemma qd : HasPullbacks LCAb.{u} :=
   @hasPullbacks_of_hasLimit_cospan LCAb.{u} _ fun {_ _ _} f g =>
-    ⟨⟨pullbackCone f g, pullbackConeIsLimit f g⟩⟩
+    ⟨⟨qb f g, qc f g⟩⟩
 
-private lemma hasFiniteLimitsLCAb : HasFiniteLimits LCAb.{u} := by
-  have : HasTerminal LCAb.{u} := hasTerminalLCAb
-  have : HasPullbacks LCAb.{u} := hasPullbacksLCAb
+private lemma qe : HasFiniteLimits LCAb.{u} := by
+  have : HasTerminal LCAb.{u} := q4
+  have : HasPullbacks LCAb.{u} := qd
   exact hasFiniteLimits_of_hasTerminal_and_pullbacks
 
 end Pullbacks
 
 section Coequalizers
 
-private def coeqSubgroup {R A : LCAb.{u}} (f g : R ⟶ A) : AddSubgroup A :=
+private def qf {R A : LCAb.{u}} (f g : R ⟶ A) : AddSubgroup A :=
   (AddMonoidHom.range ((fn f).toAddMonoidHom - (fn g).toAddMonoidHom)).topologicalClosure
 
-private lemma isClosed_coeqSubgroup {R A : LCAb.{u}} (f g : R ⟶ A) :
-    IsClosed (coeqSubgroup f g : Set A) :=
+private lemma qg {R A : LCAb.{u}} (f g : R ⟶ A) :
+    IsClosed (qf f g : Set A) :=
   AddSubgroup.isClosed_topologicalClosure _
 
-private def coeqObj {R A : LCAb.{u}} (f g : R ⟶ A) : LCAb.{u} :=
-  haveI : IsClosed (coeqSubgroup f g : Set A) := isClosed_coeqSubgroup f g
-  haveI : T3Space (A ⧸ coeqSubgroup f g) := QuotientAddGroup.instT3Space (coeqSubgroup f g)
-  mkObj (A ⧸ coeqSubgroup f g)
+private def qh {R A : LCAb.{u}} (f g : R ⟶ A) : LCAb.{u} :=
+  haveI : IsClosed (qf f g : Set A) := qg f g
+  haveI : T3Space (A ⧸ qf f g) := QuotientAddGroup.instT3Space (qf f g)
+  mkObj (A ⧸ qf f g)
 
-private def coeqPi {R A : LCAb.{u}} (f g : R ⟶ A) : A ⟶ coeqObj f g where
-  toFun := QuotientAddGroup.mk' (coeqSubgroup f g)
+private def qi {R A : LCAb.{u}} (f g : R ⟶ A) : A ⟶ qh f g where
+  toFun := QuotientAddGroup.mk' (qf f g)
   map_zero' := map_zero _
   map_add' := map_add _
   continuous_toFun := QuotientAddGroup.continuous_mk
 
-private lemma coeq_condition {R A : LCAb.{u}} (f g : R ⟶ A) :
-    f ≫ coeqPi f g = g ≫ coeqPi f g := by
-  refine hom_ext fun r => ?_
+private lemma qj {R A : LCAb.{u}} (f g : R ⟶ A) :
+    f ≫ qi f g = g ≫ qi f g := by
+  refine q0 fun r => ?_
   change QuotientAddGroup.mk (fn f r) = QuotientAddGroup.mk (fn g r)
   rw [QuotientAddGroup.eq]
-  have hmem : fn f r - fn g r ∈ coeqSubgroup f g :=
+  have hmem : fn f r - fn g r ∈ qf f g :=
     AddSubgroup.le_topologicalClosure _ ⟨r, rfl⟩
   have hneg : -(fn f r) + fn g r = -(fn f r - fn g r) := by abel
   rw [hneg]
-  exact (coeqSubgroup f g).neg_mem hmem
+  exact (qf f g).neg_mem hmem
 
-private def coeqCofork {R A : LCAb.{u}} (f g : R ⟶ A) : Cofork f g :=
-  Cofork.ofπ (coeqPi f g) (coeq_condition f g)
+private def qk {R A : LCAb.{u}} (f g : R ⟶ A) : Cofork f g :=
+  Cofork.ofπ (qi f g) (qj f g)
 
-private def coeqCoforkIsColimit {R A : LCAb.{u}} (f g : R ⟶ A) :
-    IsColimit (coeqCofork f g) :=
+private def ql {R A : LCAb.{u}} (f g : R ⟶ A) :
+    IsColimit (qk f g) :=
   Cofork.IsColimit.mk _
     (fun s =>
       have hker_closed : IsClosed ((fn s.π).toAddMonoidHom.ker : Set A) :=
@@ -168,46 +167,46 @@ private def coeqCoforkIsColimit {R A : LCAb.{u}} (f g : R ⟶ A) :
         rw [map_sub]
         have h := congrArg (fun k => fn k r) s.condition
         exact sub_eq_zero.mpr h
-      have hle : coeqSubgroup f g ≤ (fn s.π).toAddMonoidHom.ker :=
+      have hle : qf f g ≤ (fn s.π).toAddMonoidHom.ker :=
         AddSubgroup.topologicalClosure_minimal _ hrange_le hker_closed
-      let hom : (A ⧸ coeqSubgroup f g) →+ s.pt :=
-        QuotientAddGroup.lift (coeqSubgroup f g) (fn s.π).toAddMonoidHom fun a ha => hle ha
+      let hom : (A ⧸ qf f g) →+ s.pt :=
+        QuotientAddGroup.lift (qf f g) (fn s.π).toAddMonoidHom fun a ha => hle ha
       { toAddMonoidHom := hom
         continuous_toFun := by
-          change Continuous (hom : (A ⧸ coeqSubgroup f g) → s.pt)
-          rw [(QuotientAddGroup.isQuotientMap_mk (coeqSubgroup f g)).continuous_iff]
+          change Continuous (hom : (A ⧸ qf f g) → s.pt)
+          rw [(QuotientAddGroup.isQuotientMap_mk (qf f g)).continuous_iff]
           exact (fn s.π).continuous })
-    (fun _ => hom_ext fun _ => rfl)
-    (fun s m hm => hom_ext fun q => by
+    (fun _ => q0 fun _ => rfl)
+    (fun s m hm => q0 fun q => by
       induction q using QuotientAddGroup.induction_on with
       | H a =>
         exact congrArg (fun k => fn k a) hm)
 
-private lemma hasCoequalizersLCAb : HasCoequalizers LCAb.{u} :=
+private lemma qm : HasCoequalizers LCAb.{u} :=
   @hasCoequalizers_of_hasColimit_parallelPair LCAb.{u} _ fun {_ _} f g =>
-    ⟨⟨coeqCofork f g, coeqCoforkIsColimit f g⟩⟩
+    ⟨⟨qk f g, ql f g⟩⟩
 
 end Coequalizers
 
 section RegularEpis
 
-private lemma isOpenMap_and_surjective_of_isRegularEpi {A B : LCAb.{u}} (e : A ⟶ B)
+private lemma qn {A B : LCAb.{u}} (e : A ⟶ B)
     (he : IsRegularEpi e) : IsOpenMap (fn e) ∧ Function.Surjective (fn e) := by
   obtain ⟨re⟩ := he.regularEpi
-  let iso : coeqObj re.left re.right ≅ B :=
-    IsColimit.coconePointUniqueUpToIso (coeqCoforkIsColimit re.left re.right) re.isColimit
-  have hcomp : coeqPi re.left re.right ≫ iso.hom = e :=
+  let iso : qh re.left re.right ≅ B :=
+    IsColimit.coconePointUniqueUpToIso (ql re.left re.right) re.isColimit
+  have hcomp : qi re.left re.right ≫ iso.hom = e :=
     IsColimit.comp_coconePointUniqueUpToIso_hom
-      (coeqCoforkIsColimit re.left re.right) re.isColimit WalkingParallelPair.one
-  have hfun : (fn e : A → B) = (isoHomeomorph iso : coeqObj re.left re.right → B) ∘
-      (QuotientAddGroup.mk : A → A ⧸ coeqSubgroup re.left re.right) := by
+      (ql re.left re.right) re.isColimit WalkingParallelPair.one
+  have hfun : (fn e : A → B) = (q1 iso : qh re.left re.right → B) ∘
+      (QuotientAddGroup.mk : A → A ⧸ qf re.left re.right) := by
     funext a
     exact (congrArg (fun k => fn k a) hcomp).symm
   rw [hfun]
-  exact ⟨(isoHomeomorph iso).isOpenMap.comp QuotientAddGroup.isOpenMap_coe,
-    (isoHomeomorph iso).surjective.comp QuotientAddGroup.mk_surjective⟩
+  exact ⟨(q1 iso).isOpenMap.comp QuotientAddGroup.isOpenMap_coe,
+    (q1 iso).surjective.comp QuotientAddGroup.mk_surjective⟩
 
-private lemma isRegularEpi_of_isOpenMap_surjective {A B : LCAb.{u}} (e : A ⟶ B)
+private lemma qo {A B : LCAb.{u}} (e : A ⟶ B)
     (he_open : IsOpenMap (fn e)) (he_surj : Function.Surjective (fn e)) : IsRegularEpi e := by
   let K : AddSubgroup A := (fn e).toAddMonoidHom.ker
   have hK_closed : IsClosed (K : Set A) := isClosed_singleton.preimage (fn e).continuous
@@ -224,7 +223,7 @@ private lemma isRegularEpi_of_isOpenMap_surjective {A B : LCAb.{u}} (e : A ⟶ B
       map_add' := fun _ _ => (add_zero 0).symm
       continuous_toFun := continuous_const }
   have hw : ι ≫ e = z ≫ e := by
-    refine hom_ext fun k => ?_
+    refine q0 fun k => ?_
     change fn e k.1 = fn e 0
     rw [map_zero]
     exact k.2
@@ -260,8 +259,8 @@ private lemma isRegularEpi_of_isOpenMap_surjective {A B : LCAb.{u}} (e : A ⟶ B
     right := z
     w := hw
     isColimit := Cofork.IsColimit.mk _ desc
-      (fun s => hom_ext fun a => hdesc_apply s a)
-      (fun s m hm => hom_ext fun b => by
+      (fun s => q0 fun a => hdesc_apply s a)
+      (fun s m hm => q0 fun b => by
         obtain ⟨a, rfl⟩ := he_surj b
         have h1 := congrArg (fun k => fn k a) hm
         change fn m (fn e a) = fn s.π a at h1
@@ -269,15 +268,15 @@ private lemma isRegularEpi_of_isOpenMap_surjective {A B : LCAb.{u}} (e : A ⟶ B
         exact (hdesc_apply s a).symm)
   }⟩⟩
 
-private lemma pullbackSnd_isOpenMap_and_surjective {X Y S : LCAb.{u}}
+private lemma qp {X Y S : LCAb.{u}}
     (f : X ⟶ S) (g : Y ⟶ S) (hg_open : IsOpenMap (fn g))
     (hg_surj : Function.Surjective (fn g)) :
-    IsOpenMap (fn (pullbackSnd g f)) ∧ Function.Surjective (fn (pullbackSnd g f)) := by
+    IsOpenMap (fn (q9 g f)) ∧ Function.Surjective (fn (q9 g f)) := by
   constructor
   · intro W hW
     obtain ⟨O, hO_open, rfl⟩ :=
       isOpen_induced_iff.mp
-        (hW : @IsOpen (pullbackSubgroup g f) (TopologicalSpace.induced Subtype.val inferInstance) W)
+        (hW : @IsOpen (q5 g f) (TopologicalSpace.induced Subtype.val inferInstance) W)
     rw [isOpen_iff_forall_mem_open]
     rintro _ ⟨⟨⟨y₀, x₀⟩, hp₀⟩, hO₀, rfl⟩
     obtain ⟨U, V, hU_open, hV_open, hy₀U, hx₀V, hUV_sub⟩ :=
@@ -291,35 +290,35 @@ private lemma pullbackSnd_isOpenMap_and_surjective {X Y S : LCAb.{u}}
     obtain ⟨y, hy⟩ := hg_surj (fn f x)
     exact ⟨⟨(y, x), hy⟩, rfl⟩
 
-private lemma regularEpi_isStableUnderBaseChange :
+private lemma qq :
     MorphismProperty.IsStableUnderBaseChange (MorphismProperty.regularEpi LCAb.{u}) where
   of_isPullback {X Y Y' S} f g f' g' sq hg := by
     rw [MorphismProperty.regularEpi_iff] at hg ⊢
-    obtain ⟨hg_open, hg_surj⟩ := isOpenMap_and_surjective_of_isRegularEpi g hg
-    obtain ⟨hπ₂_open, hπ₂_surj⟩ := pullbackSnd_isOpenMap_and_surjective f g hg_open hg_surj
-    let iso : Y' ≅ pullbackObj g f :=
-      IsLimit.conePointUniqueUpToIso sq.isLimit (pullbackConeIsLimit g f)
-    have hcomp : iso.hom ≫ pullbackSnd g f = g' :=
-      IsLimit.conePointUniqueUpToIso_hom_comp sq.isLimit (pullbackConeIsLimit g f)
+    obtain ⟨hg_open, hg_surj⟩ := qn g hg
+    obtain ⟨hπ₂_open, hπ₂_surj⟩ := qp f g hg_open hg_surj
+    let iso : Y' ≅ q7 g f :=
+      IsLimit.conePointUniqueUpToIso sq.isLimit (qc g f)
+    have hcomp : iso.hom ≫ q9 g f = g' :=
+      IsLimit.conePointUniqueUpToIso_hom_comp sq.isLimit (qc g f)
         WalkingCospan.right
-    have hfun : (fn g' : Y' → X) = (fn (pullbackSnd g f) : pullbackObj g f → X) ∘
-        (isoHomeomorph iso : Y' → pullbackObj g f) := by
+    have hfun : (fn g' : Y' → X) = (fn (q9 g f) : q7 g f → X) ∘
+        (q1 iso : Y' → q7 g f) := by
       funext w
       exact (congrArg (fun k => fn k w) hcomp).symm
-    refine isRegularEpi_of_isOpenMap_surjective g' ?_ ?_
+    refine qo g' ?_ ?_
     · rw [hfun]
-      exact hπ₂_open.comp (isoHomeomorph iso).isOpenMap
+      exact hπ₂_open.comp (q1 iso).isOpenMap
     · rw [hfun]
-      exact hπ₂_surj.comp (isoHomeomorph iso).surjective
+      exact hπ₂_surj.comp (q1 iso).surjective
 
 end RegularEpis
 
 private theorem regularLCAb : CategoryTheory.Regular LCAb.{u} where
-  out := hasFiniteLimitsLCAb.out
+  out := qe.out
   hasCoequalizer_of_isKernelPair _ := by
-    have : HasCoequalizers LCAb.{u} := hasCoequalizersLCAb
+    have : HasCoequalizers LCAb.{u} := qm
     infer_instance
-  regularEpiIsStableUnderBaseChange := regularEpi_isStableUnderBaseChange
+  regularEpiIsStableUnderBaseChange := qq
 
 end OMA.S_mo_477752_Proof
 
