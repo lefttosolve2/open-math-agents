@@ -11,10 +11,10 @@ namespace OMA.P_mo_478508
 
 open OMA.S_mo_478508
 
-lemma z11 : (1 : ZMod 3) + 1 = 2 := by decide
-lemma z12 : (1 : ZMod 3) + 2 = 0 := by decide
-lemma z21 : (2 : ZMod 3) + 1 = 0 := by decide
-lemma z22 : (2 : ZMod 3) + 2 = 1 := by decide
+@[simp] lemma z11 : (1 : ZMod 3) + 1 = 2 := by decide
+@[simp] lemma z12 : (1 : ZMod 3) + 2 = 0 := by decide
+@[simp] lemma z21 : (2 : ZMod 3) + 1 = 0 := by decide
+@[simp] lemma z22 : (2 : ZMod 3) + 2 = 1 := by decide
 
 lemma cob_cob {G : Type*} [AddSemigroup G] (g : G → G → ℝ) (a b c d : G) :
     cob2 g b c d - cob2 g (a + b) c d + cob2 g a (b + c) d - cob2 g a b (c + d) + cob2 g a b c
@@ -123,23 +123,23 @@ noncomputable def nu (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : ZMod 3 → ZM
     ![(-1 : ℝ) * θ 1 0 0 + (-1 : ℝ) * θ 1 0 1 + (-1 : ℝ) * θ 1 0 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 2 0, (-1 : ℝ) * θ 1 1 0 + (-1 : ℝ) * θ 1 1 1 + (-1 : ℝ) * θ 1 1 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 / 3 : ℝ) * θ 2 1 0 + (2 / 3 : ℝ) * θ 2 1 1 + (2 / 3 : ℝ) * θ 2 1 2 + (-2 / 3 : ℝ) * θ 2 2 0 + (4 / 3 : ℝ) * θ 2 2 1 + (-2 / 3 : ℝ) * θ 2 2 2, (-1 : ℝ) * θ 1 2 0 + (-1 : ℝ) * θ 1 2 1 + (-1 : ℝ) * θ 1 2 2 + (2 / 3 : ℝ) * θ 2 1 0 + (2 / 3 : ℝ) * θ 2 1 1 + (2 / 3 : ℝ) * θ 2 1 2 + (2 : ℝ) * θ 2 2 2],
     ![(-1 / 3 : ℝ) * θ 2 0 0 + (-1 / 3 : ℝ) * θ 2 0 1 + (-1 / 3 : ℝ) * θ 2 0 2, (-1 / 3 : ℝ) * θ 2 1 0 + (-1 / 3 : ℝ) * θ 2 1 1 + (-1 / 3 : ℝ) * θ 2 1 2, (-1 / 3 : ℝ) * θ 2 2 0 + (-1 / 3 : ℝ) * θ 2 2 1 + (-1 / 3 : ℝ) * θ 2 2 2]] : Fin 3 → Fin 3 → ℝ) x y
 
-lemma nu00 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 0 0 = (-1 : ℝ) * θ 0 0 0 + (-1 : ℝ) * θ 0 0 1 + (-1 : ℝ) * θ 0 0 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 1 0 + (2 : ℝ) * θ 2 2 0 := rfl
+@[simp] lemma nu00 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 0 0 = (-1 : ℝ) * θ 0 0 0 + (-1 : ℝ) * θ 0 0 1 + (-1 : ℝ) * θ 0 0 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 1 0 + (2 : ℝ) * θ 2 2 0 := rfl
 
-lemma nu01 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 0 1 = (-1 : ℝ) * θ 0 1 0 + (-1 : ℝ) * θ 0 1 1 + (-1 : ℝ) * θ 0 1 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 1 1 + (2 : ℝ) * θ 2 2 1 := rfl
+@[simp] lemma nu01 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 0 1 = (-1 : ℝ) * θ 0 1 0 + (-1 : ℝ) * θ 0 1 1 + (-1 : ℝ) * θ 0 1 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 1 1 + (2 : ℝ) * θ 2 2 1 := rfl
 
-lemma nu02 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 0 2 = (-1 : ℝ) * θ 0 2 0 + (-1 : ℝ) * θ 0 2 1 + (-1 : ℝ) * θ 0 2 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 1 2 + (2 : ℝ) * θ 2 2 2 := rfl
+@[simp] lemma nu02 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 0 2 = (-1 : ℝ) * θ 0 2 0 + (-1 : ℝ) * θ 0 2 1 + (-1 : ℝ) * θ 0 2 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 1 2 + (2 : ℝ) * θ 2 2 2 := rfl
 
-lemma nu10 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 1 0 = (-1 : ℝ) * θ 1 0 0 + (-1 : ℝ) * θ 1 0 1 + (-1 : ℝ) * θ 1 0 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 2 0 := rfl
+@[simp] lemma nu10 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 1 0 = (-1 : ℝ) * θ 1 0 0 + (-1 : ℝ) * θ 1 0 1 + (-1 : ℝ) * θ 1 0 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 : ℝ) * θ 2 2 0 := rfl
 
-lemma nu11 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 1 1 = (-1 : ℝ) * θ 1 1 0 + (-1 : ℝ) * θ 1 1 1 + (-1 : ℝ) * θ 1 1 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 / 3 : ℝ) * θ 2 1 0 + (2 / 3 : ℝ) * θ 2 1 1 + (2 / 3 : ℝ) * θ 2 1 2 + (-2 / 3 : ℝ) * θ 2 2 0 + (4 / 3 : ℝ) * θ 2 2 1 + (-2 / 3 : ℝ) * θ 2 2 2 := rfl
+@[simp] lemma nu11 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 1 1 = (-1 : ℝ) * θ 1 1 0 + (-1 : ℝ) * θ 1 1 1 + (-1 : ℝ) * θ 1 1 2 + (2 / 3 : ℝ) * θ 2 0 0 + (2 / 3 : ℝ) * θ 2 0 1 + (2 / 3 : ℝ) * θ 2 0 2 + (2 / 3 : ℝ) * θ 2 1 0 + (2 / 3 : ℝ) * θ 2 1 1 + (2 / 3 : ℝ) * θ 2 1 2 + (-2 / 3 : ℝ) * θ 2 2 0 + (4 / 3 : ℝ) * θ 2 2 1 + (-2 / 3 : ℝ) * θ 2 2 2 := rfl
 
-lemma nu12 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 1 2 = (-1 : ℝ) * θ 1 2 0 + (-1 : ℝ) * θ 1 2 1 + (-1 : ℝ) * θ 1 2 2 + (2 / 3 : ℝ) * θ 2 1 0 + (2 / 3 : ℝ) * θ 2 1 1 + (2 / 3 : ℝ) * θ 2 1 2 + (2 : ℝ) * θ 2 2 2 := rfl
+@[simp] lemma nu12 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 1 2 = (-1 : ℝ) * θ 1 2 0 + (-1 : ℝ) * θ 1 2 1 + (-1 : ℝ) * θ 1 2 2 + (2 / 3 : ℝ) * θ 2 1 0 + (2 / 3 : ℝ) * θ 2 1 1 + (2 / 3 : ℝ) * θ 2 1 2 + (2 : ℝ) * θ 2 2 2 := rfl
 
-lemma nu20 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 2 0 = (-1 / 3 : ℝ) * θ 2 0 0 + (-1 / 3 : ℝ) * θ 2 0 1 + (-1 / 3 : ℝ) * θ 2 0 2 := rfl
+@[simp] lemma nu20 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 2 0 = (-1 / 3 : ℝ) * θ 2 0 0 + (-1 / 3 : ℝ) * θ 2 0 1 + (-1 / 3 : ℝ) * θ 2 0 2 := rfl
 
-lemma nu21 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 2 1 = (-1 / 3 : ℝ) * θ 2 1 0 + (-1 / 3 : ℝ) * θ 2 1 1 + (-1 / 3 : ℝ) * θ 2 1 2 := rfl
+@[simp] lemma nu21 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 2 1 = (-1 / 3 : ℝ) * θ 2 1 0 + (-1 / 3 : ℝ) * θ 2 1 1 + (-1 / 3 : ℝ) * θ 2 1 2 := rfl
 
-lemma nu22 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 2 2 = (-1 / 3 : ℝ) * θ 2 2 0 + (-1 / 3 : ℝ) * θ 2 2 1 + (-1 / 3 : ℝ) * θ 2 2 2 := rfl
+@[simp] lemma nu22 (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) : nu θ 2 2 = (-1 / 3 : ℝ) * θ 2 2 0 + (-1 / 3 : ℝ) * θ 2 2 1 + (-1 / 3 : ℝ) * θ 2 2 2 := rfl
 
 
 lemma core (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) (z : ZMod 3 → ZMod 3 → ZMod 3 → ZMod 3 → ℤ)
@@ -200,112 +200,85 @@ lemma core (θ : ZMod 3 → ZMod 3 → ZMod 3 → ℝ) (z : ZMod 3 → ZMod 3 �
   rcases e3 a with rfl | rfl | rfl <;> rcases e3 b with rfl | rfl | rfl <;>
     rcases e3 c with rfl | rfl | rfl
   · refine ⟨(1) * z 2 0 0 0, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2000
   · refine ⟨(-1) * z 1 2 1 0 + (1) * z 2 1 0 0 + (1) * z 2 1 0 2 + (-1) * z 2 1 1 1 + (-1) * z 2 1 1 2 + (1) * z 2 2 0 2 + (-1) * z 2 2 1 2 + (1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (-1 : ℝ) * k1210 + (1 : ℝ) * k2100 + (1 : ℝ) * k2102 + (-1 : ℝ) * k2111 + (-1 : ℝ) * k2112 + (1 : ℝ) * k2202 + (-1 : ℝ) * k2212 + (1 : ℝ) * hn
   · refine ⟨(1) * z 0 2 2 1 + (1) * z 1 2 0 0 + (1) * z 2 0 2 0 + (1) * z 2 1 0 1 + (1) * z 2 1 1 1 + (-1) * z 2 1 2 0 + (-1) * z 2 1 2 1 + (1) * z 2 2 0 1 + (-1) * z 2 2 2 1 + (-1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k0221 + (1 : ℝ) * k1200 + (1 : ℝ) * k2020 + (1 : ℝ) * k2101 + (1 : ℝ) * k2111 + (-1 : ℝ) * k2120 + (-1 : ℝ) * k2121 + (1 : ℝ) * k2201 + (-1 : ℝ) * k2221 + (-1 : ℝ) * hn
   · refine ⟨(1) * z 2 0 1 0, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2010
   · refine ⟨(1) * z 0 1 1 1 + (1) * z 0 1 1 2 + (1) * z 2 0 2 0 + (2) * z 2 1 1 1 + (-2) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k0111 + (1 : ℝ) * k0112 + (1 : ℝ) * k2020 + (2 : ℝ) * k2111 + (-2 : ℝ) * hn
   · refine ⟨(1) * z 0 1 2 1 + (-1) * z 1 2 0 0 + (1) * z 2 0 0 2 + (1) * z 2 1 1 1 + (1) * z 2 1 1 2 + (1) * z 2 2 1 2 + (-1) * z 2 2 2 0 + (-1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k0121 + (-1 : ℝ) * k1200 + (1 : ℝ) * k2002 + (1 : ℝ) * k2111 + (1 : ℝ) * k2112 + (1 : ℝ) * k2212 + (-1 : ℝ) * k2220 + (-1 : ℝ) * hn
   · refine ⟨(1) * z 2 0 2 0, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2020
   · refine ⟨(-1) * z 0 0 2 1 + (2) * z 0 2 1 2 + (-1) * z 0 2 2 1 + (-1) * z 2 1 0 1 + (-1) * z 2 1 1 1 + (1) * z 2 1 2 1 + (-1) * z 2 2 0 1 + (1) * z 2 2 2 1 + (1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (-1 : ℝ) * k0021 + (2 : ℝ) * k0212 + (-1 : ℝ) * k0221 + (-1 : ℝ) * k2101 + (-1 : ℝ) * k2111 + (1 : ℝ) * k2121 + (-1 : ℝ) * k2201 + (1 : ℝ) * k2221 + (1 : ℝ) * hn
   · refine ⟨(-1) * z 0 1 1 1 + (-1) * z 0 1 1 2 + (1) * z 0 2 2 1 + (-2) * z 2 1 1 1 + (2) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (-1 : ℝ) * k0111 + (-1 : ℝ) * k0112 + (1 : ℝ) * k0221 + (-2 : ℝ) * k2111 + (2 : ℝ) * hn
   · refine ⟨(1) * z 1 0 0 2 + (-1) * z 2 1 0 0 + (-1) * z 2 1 0 1, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1002 + (-1 : ℝ) * k2100 + (-1 : ℝ) * k2101
   · refine ⟨(-1) * z 1 2 1 0 + (-1) * z 2 1 1 1 + (-1) * z 2 1 1 2 + (1) * z 2 2 0 2 + (-1) * z 2 2 1 2 + (1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (-1 : ℝ) * k1210 + (-1 : ℝ) * k2111 + (-1 : ℝ) * k2112 + (1 : ℝ) * k2202 + (-1 : ℝ) * k2212 + (1 : ℝ) * hn
   · refine ⟨(1) * z 1 0 2 1 + (1) * z 1 0 2 2 + (-1) * z 1 1 2 2 + (1) * z 2 0 2 0 + (1) * z 2 2 0 2 + (-1) * z 2 2 1 2 + (-1) * z 2 2 2 2 + (-1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1021 + (1 : ℝ) * k1022 + (-1 : ℝ) * k1122 + (1 : ℝ) * k2020 + (1 : ℝ) * k2202 + (-1 : ℝ) * k2212 + (-1 : ℝ) * k2222 + (-1 : ℝ) * hn
   · refine ⟨(1) * z 1 1 0 1 + (-1) * z 2 2 0 0 + (-1) * z 2 2 0 2, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1101 + (-1 : ℝ) * k2200 + (-1 : ℝ) * k2202
   · refine ⟨(-1) * z 2 2 2 0 + (-1) * z 2 2 2 1 + (-1) * z 2 2 2 2 + (1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (-1 : ℝ) * k2220 + (-1 : ℝ) * k2221 + (-1 : ℝ) * k2222 + (1 : ℝ) * hn
   · refine ⟨(1) * z 1 1 2 0 + (1) * z 1 1 2 1 + (-1) * z 2 2 0 2 + (1) * z 2 2 1 2 + (-1) * z 2 2 2 2 + (-1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1120 + (1 : ℝ) * k1121 + (-1 : ℝ) * k2202 + (1 : ℝ) * k2212 + (-1 : ℝ) * k2222 + (-1 : ℝ) * hn
   · refine ⟨(1) * z 1 2 0 0 + (1) * z 1 2 0 1 + (1) * z 2 1 0 2 + (1) * z 2 2 0 2 + (1) * z 2 2 2 0, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1200 + (1 : ℝ) * k1201 + (1 : ℝ) * k2102 + (1 : ℝ) * k2202 + (1 : ℝ) * k2220
   · refine ⟨(1) * z 1 2 1 0 + (1) * z 1 2 1 1 + (1) * z 1 2 1 2 + (2) * z 2 2 2 1, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1210 + (1 : ℝ) * k1211 + (1 : ℝ) * k1212 + (2 : ℝ) * k2221
   · refine ⟨(1) * z 1 2 2 0 + (1) * z 1 2 2 1 + (1) * z 1 2 2 2 + (2) * z 2 2 2 2, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1220 + (1 : ℝ) * k1221 + (1 : ℝ) * k1222 + (2 : ℝ) * k2222
   · refine ⟨(1) * z 1 1 2 0 + (-1) * z 1 2 0 2 + (-1) * z 2 1 0 0 + (-1) * z 2 1 0 1 + (-1) * z 2 2 0 1, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1120 + (-1 : ℝ) * k1202 + (-1 : ℝ) * k2100 + (-1 : ℝ) * k2101 + (-1 : ℝ) * k2201
   · refine ⟨(-1) * z 2 1 1 0 + (-1) * z 2 1 1 1 + (-1) * z 2 1 1 2 + (-1) * z 2 2 1 0 + (-1) * z 2 2 1 2 + (1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (-1 : ℝ) * k2110 + (-1 : ℝ) * k2111 + (-1 : ℝ) * k2112 + (-1 : ℝ) * k2210 + (-1 : ℝ) * k2212 + (1 : ℝ) * hn
   · refine ⟨(1) * z 1 1 1 0 + (1) * z 1 1 1 2 + (-1) * z 1 2 2 2 + (-1) * z 2 1 2 0 + (-1) * z 2 1 2 1 + (-1) * n, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k1110 + (1 : ℝ) * k1112 + (-1 : ℝ) * k1222 + (-1 : ℝ) * k2120 + (-1 : ℝ) * k2121 + (-1 : ℝ) * hn
   · refine ⟨(1) * z 2 1 0 0 + (1) * z 2 1 0 1 + (1) * z 2 1 0 2, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2100 + (1 : ℝ) * k2101 + (1 : ℝ) * k2102
   · refine ⟨(1) * z 2 1 1 0 + (1) * z 2 1 1 1 + (1) * z 2 1 1 2, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2110 + (1 : ℝ) * k2111 + (1 : ℝ) * k2112
   · refine ⟨(1) * z 2 1 2 0 + (1) * z 2 1 2 1 + (1) * z 2 1 2 2, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2120 + (1 : ℝ) * k2121 + (1 : ℝ) * k2122
   · refine ⟨(1) * z 2 2 0 0 + (1) * z 2 2 0 1 + (1) * z 2 2 0 2, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2200 + (1 : ℝ) * k2201 + (1 : ℝ) * k2202
   · refine ⟨(1) * z 2 2 1 0 + (1) * z 2 2 1 1 + (1) * z 2 2 1 2, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2210 + (1 : ℝ) * k2211 + (1 : ℝ) * k2212
   · refine ⟨(1) * z 2 2 2 0 + (1) * z 2 2 2 1 + (1) * z 2 2 2 2, ?_⟩
-    simp only [cob2, z11, z12, z21, z22, zero_add, add_zero, nu00, nu01, nu02, nu10, nu11, nu12, nu20, nu21, nu22]
-    push_cast
+    simp [cob2]
     linear_combination (1 : ℝ) * k2220 + (1 : ℝ) * k2221 + (1 : ℝ) * k2222
 
 lemma upper : Determines ({(1, 1, 1), (2, 2, 2)} : Finset (ZMod 3 × ZMod 3 × ZMod 3)) := by

@@ -23,214 +23,169 @@ def F : Fin 4 → Mat 6 := ![
   !![0, 0, 0, 0, 0, 1; 0, 0, 0, 1, 0, 0; 0, 0, 0, 0, 0, 0;
      0, -1, 0, 0, 0, 0; 0, 0, 0, 0, 0, 0; -1, 0, 0, 0, 0, 0]]
 
+lemma entry {A : Mat 6} {B : Mat 4}
+    (h : ∀ i, A.transpose * F i + F i * A = mix B F i) (i : Fin 4) (r c : Fin 6) :
+    (A.transpose * F i + F i * A) r c - (mix B F i) r c = 0 := by
+  have h' := congrFun (congrFun (h i) r) c
+  linear_combination h'
+
 set_option maxHeartbeats 2000000 in
 theorem lie (A : Mat 6) (B : Mat 4)
     (h : ∀ i, A.transpose * F i + F i * A = mix B F i) :
     ∃ a b : ℂ, A = a • (1 : Mat 6) ∧ B = b • (1 : Mat 4) := by
-  have e001 : A 0 0 + A 1 1 - B 0 0 - B 0 1 = 0 := by
-    have h' := congrFun (congrFun (h 0) 0) 1
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+  have e001 : A 0 0 + A 1 1 - (B 0 0 + B 0 1) = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 0 1
   have e002 : A 1 2 = 0 := by
-    have h' := congrFun (congrFun (h 0) 0) 2
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 0 2
   have e003 : A 1 3 - B 0 2 = 0 := by
-    have h' := congrFun (congrFun (h 0) 0) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e004 : A 1 4 - A 5 0 = 0 := by
-    have h' := congrFun (congrFun (h 0) 0) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e005 : A 1 5 + A 4 0 - B 0 3 = 0 := by
-    have h' := congrFun (congrFun (h 0) 0) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 0 3
+  have e004 : -A 5 0 + A 1 4 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 0 4
+  have e005 : A 4 0 + A 1 5 - B 0 3 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 0 5
   have e012 : -A 0 2 - B 0 1 = 0 := by
-    have h' := congrFun (congrFun (h 0) 1) 2
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 1 2
   have e013 : -A 0 3 - B 0 3 = 0 := by
-    have h' := congrFun (congrFun (h 0) 1) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e014 : -A 0 4 - A 5 1 = 0 := by
-    have h' := congrFun (congrFun (h 0) 1) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e015 : -A 0 5 + A 4 1 - B 0 2 = 0 := by
-    have h' := congrFun (congrFun (h 0) 1) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 1 3
+  have e014 : -A 5 1 + -A 0 4 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 1 4
+  have e015 : A 4 1 + -A 0 5 - B 0 2 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 1 5
   have e024 : -A 5 2 - B 0 2 = 0 := by
-    have h' := congrFun (congrFun (h 0) 2) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 2 4
   have e025 : A 4 2 = 0 := by
-    have h' := congrFun (congrFun (h 0) 2) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 2 5
   have e034 : -A 5 3 = 0 := by
-    have h' := congrFun (congrFun (h 0) 3) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 3 4
   have e035 : A 4 3 = 0 := by
-    have h' := congrFun (congrFun (h 0) 3) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 3 5
   have e045 : A 4 4 + A 5 5 - B 0 0 = 0 := by
-    have h' := congrFun (congrFun (h 0) 4) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e101 : A 0 0 + A 1 1 - A 2 0 - B 1 0 - B 1 1 = 0 := by
-    have h' := congrFun (congrFun (h 1) 0) 1
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 0 4 5
+  have e101 : A 0 0 + -A 2 0 + A 1 1 - (B 1 0 + B 1 1) = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 0 1
   have e102 : A 1 0 + A 1 2 = 0 := by
-    have h' := congrFun (congrFun (h 1) 0) 2
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 0 2
   have e103 : A 1 3 - B 1 2 = 0 := by
-    have h' := congrFun (congrFun (h 1) 0) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 0 3
   have e104 : A 1 4 = 0 := by
-    have h' := congrFun (congrFun (h 1) 0) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 0 4
   have e105 : A 1 5 - B 1 3 = 0 := by
-    have h' := congrFun (congrFun (h 1) 0) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e112 : -A 0 2 + A 1 1 + A 2 2 - B 1 1 = 0 := by
-    have h' := congrFun (congrFun (h 1) 1) 2
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 0 5
+  have e112 : A 1 1 + (-A 0 2 + A 2 2) - B 1 1 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 1 2
   have e113 : -A 0 3 + A 2 3 - B 1 3 = 0 := by
-    have h' := congrFun (congrFun (h 1) 1) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 1 3
   have e114 : -A 0 4 + A 2 4 = 0 := by
-    have h' := congrFun (congrFun (h 1) 1) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 1 4
   have e115 : -A 0 5 + A 2 5 - B 1 2 = 0 := by
-    have h' := congrFun (congrFun (h 1) 1) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 1 5
   have e123 : -A 1 3 = 0 := by
-    have h' := congrFun (congrFun (h 1) 2) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 2 3
   have e125 : -A 1 5 = 0 := by
-    have h' := congrFun (congrFun (h 1) 2) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 2 5
   have e145 : -B 1 0 = 0 := by
-    have h' := congrFun (congrFun (h 1) 4) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e201 : A 3 1 - A 5 0 - B 2 0 - B 2 1 = 0 := by
-    have h' := congrFun (congrFun (h 2) 0) 1
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e202 : A 3 2 - A 4 0 = 0 := by
-    have h' := congrFun (congrFun (h 2) 0) 2
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 1 4 5
+  have e201 : -A 5 0 + A 3 1 - (B 2 0 + B 2 1) = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 0 1
+  have e202 : -A 4 0 + A 3 2 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 0 2
   have e203 : A 0 0 + A 3 3 - B 2 2 = 0 := by
-    have h' := congrFun (congrFun (h 2) 0) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 0 3
   have e204 : A 2 0 + A 3 4 = 0 := by
-    have h' := congrFun (congrFun (h 2) 0) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 0 4
   have e205 : A 1 0 + A 3 5 - B 2 3 = 0 := by
-    have h' := congrFun (congrFun (h 2) 0) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 0 5
   have e212 : -A 4 1 + A 5 2 - B 2 1 = 0 := by
-    have h' := congrFun (congrFun (h 2) 1) 2
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 1 2
   have e213 : A 0 1 + A 5 3 - B 2 3 = 0 := by
-    have h' := congrFun (congrFun (h 2) 1) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 1 3
   have e214 : A 2 1 + A 5 4 = 0 := by
-    have h' := congrFun (congrFun (h 2) 1) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 1 4
   have e215 : A 1 1 + A 5 5 - B 2 2 = 0 := by
-    have h' := congrFun (congrFun (h 2) 1) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 1 5
   have e223 : A 0 2 + A 4 3 = 0 := by
-    have h' := congrFun (congrFun (h 2) 2) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 2 3
   have e224 : A 2 2 + A 4 4 - B 2 2 = 0 := by
-    have h' := congrFun (congrFun (h 2) 2) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 2 4
   have e225 : A 1 2 + A 4 5 = 0 := by
-    have h' := congrFun (congrFun (h 2) 2) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e234 : -A 0 4 + A 2 3 = 0 := by
-    have h' := congrFun (congrFun (h 2) 3) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e235 : -A 0 5 + A 1 3 = 0 := by
-    have h' := congrFun (congrFun (h 2) 3) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e245 : A 1 4 - A 2 5 - B 2 0 = 0 := by
-    have h' := congrFun (congrFun (h 2) 4) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e301 : -A 3 0 + A 5 1 - B 3 0 - B 3 1 = 0 := by
-    have h' := congrFun (congrFun (h 3) 0) 1
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 2 5
+  have e234 : A 2 3 + -A 0 4 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 3 4
+  have e235 : A 1 3 + -A 0 5 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 3 5
+  have e245 : A 1 4 + -A 2 5 - B 2 0 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 2 4 5
+  have e301 : -A 3 0 + A 5 1 - (B 3 0 + B 3 1) = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 0 1
   have e303 : A 1 0 + A 5 3 - B 3 2 = 0 := by
-    have h' := congrFun (congrFun (h 3) 0) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 0 3
   have e304 : A 5 4 = 0 := by
-    have h' := congrFun (congrFun (h 3) 0) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 0 4
   have e305 : A 0 0 + A 5 5 - B 3 3 = 0 := by
-    have h' := congrFun (congrFun (h 3) 0) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 0 5
   have e312 : A 3 2 - B 3 1 = 0 := by
-    have h' := congrFun (congrFun (h 3) 1) 2
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 1 2
   have e313 : A 1 1 + A 3 3 - B 3 3 = 0 := by
-    have h' := congrFun (congrFun (h 3) 1) 3
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 1 3
   have e314 : A 3 4 = 0 := by
-    have h' := congrFun (congrFun (h 3) 1) 4
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 1 4
   have e315 : A 0 1 + A 3 5 - B 3 2 = 0 := by
-    have h' := congrFun (congrFun (h 3) 1) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
-  have e335 : A 0 3 - A 1 5 = 0 := by
-    have h' := congrFun (congrFun (h 3) 3) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 1 5
+  have e335 : A 0 3 + -A 1 5 = 0 := by
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 3 5
   have e345 : A 0 4 - B 3 0 = 0 := by
-    have h' := congrFun (congrFun (h 3) 4) 5
-    simp [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at h'
-    first | linear_combination h' | linear_combination -h'
+    simpa [F, mix, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_succ] using
+      entry h 3 4 5
   have hA01 : A 0 1 = 0 := by linear_combination (-1) * e002 + e102 + (-1/2) * e205 + (1/2) * e213 + (-1/2) * e303 + (1/2) * e315
   have hA02 : A 0 2 = 0 := by linear_combination (-1) * e035 + e223
   have hA03 : A 0 3 = 0 := by linear_combination (-1) * e125 + e335
