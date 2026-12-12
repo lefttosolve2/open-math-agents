@@ -1,0 +1,25 @@
+{
+  "id": "no-three-in-line-in-three-dimensional-grid",
+  "title": "Maximum no-three-collinear subset of the $n \\times n \\times n$ grid (OEIS A399138)",
+  "statement": "For a positive integer $n$, consider the three-dimensional integer grid $G_n = \\{0, 1, \\dots, n-1\\}^3 \\subset \\mathbb{R}^3$. Let $a(n)$ be the maximum cardinality of a subset $S \\subseteq G_n$ such that no three distinct points of $S$ lie on a common straight line in $\\mathbb{R}^3$ (OEIS A399138).\n\nDetermine the exact values of $a(n)$ for $n \\ge 7$ and the asymptotic constant $\\lim_{n\\to\\infty} a(n)/n^2$ (if it exists).",
+  "why_open": "Pór and Wood (Algorithmica 47, 2007) studied the 3D no-three-in-line problem and proved $a(n) = \\Theta(n^2)$ with elementary upper bound $a(n)\\le2n^2$. Their $x^2+y^2$ construction gives $a(p)\\ge p^2$ for primes $p\\equiv3\\pmod4$. OEIS A399138 records the variant for every odd prime using $x^2-dy^2$ with $d$ a nonsquare in $\\mathbb F_p$. Aleksei Kudriashov added OEIS A399138 in August 2026 and certified exact values only for $1 \\le n \\le 6$: $1, 8, 16, 28, 40, 64$ (Zenodo, 2026). As of November 2026 (OEIS revision 43), the next values remain open: $73 \\le a(7) \\le 90$, $a(8) \\ge 94$, $a(9) \\ge 116$, and the asymptotic density $\\lim_{n\\to\\infty} a(n)/n^2 \\in [1, 2]$ is unknown. Left to Solve lists the 2D planar no-three-in-line problem (`Green72.green_72`, `wp-no-three-in-line-problem`), not the 3D cubic grid problem.",
+  "references": [
+    "https://oeis.org/A399138",
+    "https://doi.org/10.1007/s00453-006-0158-9",
+    "https://doi.org/10.5281/zenodo.22019279",
+    "https://github.com/iwasborninbali/oeis-A399138",
+    "https://github.com/rpinho/solved-one/blob/main/problems/oeis-a399138-n7/PROBLEM.md",
+    "https://doi.org/10.5281/zenodo.22271375"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Attila Pór",
+    "David R. Wood",
+    "Aleksei Kudriashov"
+  ],
+  "year": 2007,
+  "proposer": "rpinho"
+}
