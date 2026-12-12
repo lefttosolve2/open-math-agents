@@ -2,16 +2,14 @@ import OMAStatements.S_opg_strict_inequalities_for_products_of_filters
 
 import Mathlib.Order.Filter.Curry
 
+-- Based on @dreadloop’s original proof (PR #266284).
+
 open Filter Set
 open scoped Topology
 open OMA.S_opg_strict_inequalities_for_products_of_filters
 
 namespace StrictFilterWitness
 
- abbrev positiveGerm := nhdsWithin (0 : ℝ) (Ioi 0)
- abbrev IsPositive {α : Type*} (F : Filter α) (s : Set α) := Meshes F s
- abbrev CoversProduct {α β : Type*} (F : Filter α) (G : Filter β) (r : Set (α × β)) :=
-  MeetsRectangles F G r
  abbrev secondProduct {α β : Type*} (F : Filter α) (G : Filter β) :=
   Filter.generate {r | MeetsRectangles F G r}
  abbrev leftOblique {α β : Type*} (F : Filter α) (G : Filter β) :=
@@ -25,13 +23,13 @@ namespace StrictFilterWitness
   rfl
 
 
- abbrev P := positiveGerm
+ abbrev P := nhdsWithin (0 : ℝ) (Ioi 0)
 
- lemma smallPoint {S : Set ℝ} (h : IsPositive P S) {t : ℝ} (ht : 0 < t) :
+ lemma smallPoint {S : Set ℝ} (h : Meshes P S) {t : ℝ} (ht : 0 < t) :
     ∃ x ∈ S, 0 < x ∧ x < t :=
   h (Ioo 0 t) (Ioo_mem_nhdsGT ht)
 
- lemma ofMember {S : Set ℝ} (h : S ∈ P) : IsPositive P S := by
+ lemma ofMember {S : Set ℝ} (h : S ∈ P) : Meshes P S := by
   intro T ht
   have hp : (P : Filter ℝ).NeBot := inferInstance
   exact Filter.nonempty_of_mem (inter_mem h ht)
@@ -57,20 +55,15 @@ namespace StrictFilterWitness
   intro p h
   exact ((lt_asymm (show p.1 < p.2 from h.1)) (show p.2 < p.1 from h.2)).elim
 
- lemma largeColumn {S : Set ℝ} {R : Set (ℝ × ℝ)}
-    (hR : CoversProduct P (Filter.principal S) R) {y : ℝ} (hy : y ∈ S) :
+ lemma column {S : Set ℝ} {R : Set (ℝ × ℝ)}
+    (hR : MeetsRectangles P (Filter.principal S) R) {y : ℝ} (hy : y ∈ S) :
     {x | (x,y) ∈ R} ∈ P := by
   by_contra hn
   let X : Set ℝ := {x | (x,y) ∉ R}
-  have hx : IsPositive P X := by
-    intro T ht
-    by_contra h
-    apply hn
-    apply mem_of_superset ht
-    intro x hxt
-    by_contra hxy
-    exact h ⟨x, hxy, hxt⟩
-  have hy' : IsPositive (Filter.principal S) {y} := by
+  have hx : Meshes P X := fun T ht => by
+    obtain ⟨x, hT, hX⟩ := frequently_iff.mp (not_eventually.mp hn) ht
+    exact ⟨x, hX, hT⟩
+  have hy' : Meshes (Filter.principal S) {y} := by
     intro T ht
     exact ⟨y, rfl, ht hy⟩
   obtain ⟨⟨a,b⟩, ⟨ha,hb⟩, hab⟩ := hR X {y} hx hy'
@@ -84,15 +77,11 @@ namespace StrictFilterWitness
     apply le_generate_iff.mpr
     rintro R ⟨S, hS, hR⟩
     change {y | {x | (x,y) ∈ R} ∈ P} ∈ P
-    exact mem_of_superset hS (fun y hy => largeColumn hR hy)
-  intro eq
-  have hem : (∅ : Set (ℝ × ℝ)) ∈ iter := le (eq ▸ Filter.empty_mem_iff_bot.mpr rfl)
-  change {y : ℝ | {x : ℝ | (x,y) ∈ (∅ : Set (ℝ × ℝ))} ∈ P} ∈ P at hem
-  have hp : (P : Filter ℝ).NeBot := inferInstance
-  obtain ⟨y, h⟩ := Filter.nonempty_of_mem hem
-  change {x : ℝ | (x,y) ∈ (∅ : Set (ℝ × ℝ))} ∈ P at h
-  obtain ⟨_, h'⟩ := Filter.nonempty_of_mem h
-  exact h'
+    exact mem_of_superset hS (fun y hy => column hR hy)
+  have hp : P.NeBot := inferInstance
+  have h : NeBot (P.curry P) :=
+    (frequently_true_iff_neBot _).mp ((frequently_curry_iff _).mpr (by simp [hp]))
+  exact ((map_neBot_iff Prod.swap).mpr h |>.mono le).ne
 
  lemma left_le_prod : leftOblique P P ≤ P ×ˢ P := by
   intro R hR
