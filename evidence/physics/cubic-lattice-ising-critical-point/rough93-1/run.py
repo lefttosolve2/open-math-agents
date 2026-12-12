@@ -603,13 +603,13 @@ def panel_cost(E, N, q, sample, j, refined):
     numerator = 2*UNIT*step*(3*midpoint*total - (N[j]-midpoint)*(right-left))
     return max(old, numerator//(3*total*total))
 
-def prism_table():
+def prism_table(panels=PANELS):
     orbit = prism_orbits()
     reps = sorted(set(orbit.values()))
     require(len(reps)==123,"prism symmetry count")
-    q = 2*PANELS*U0.denominator
-    u = 2*PANELS*U0.numerator
-    sample = [i*U0.numerator for i in range(2*PANELS+1)]
+    q = 2*panels*U0.denominator
+    u = 2*panels*U0.numerator
+    sample = [i*U0.numerator for i in range(2*panels+1)]
     half = half_transforms(q,u,sample)
     tables = {}
     enriched = {}
@@ -1123,6 +1123,9 @@ def decimal_floor(value,places):
 
 def verify_local():
     baseline, strengthened = prism_table()
+    _, finer = prism_table(panels=2*PANELS)
+    require(finer.keys()==strengthened.keys(), "finer panel mask coverage")
+    strengthened = {k:max(v,finer[k]) for k,v in strengthened.items()}
     require(len(baseline) == len(strengthened) == 1024, "incomplete mask table")
     audit_integrals(baseline)
     allocation(baseline)

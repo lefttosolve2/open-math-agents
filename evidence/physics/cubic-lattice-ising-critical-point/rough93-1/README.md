@@ -1,6 +1,6 @@
 # Certified enclosure for the simple cubic Ising critical point
 
-The critical coupling lies in **[0.216713842123, 0.229122]**. This improves the pending lower endpoint 0.2167130280 from [PR 247567 by rgoldman73-dev](https://github.com/lefttosolve2/open-math-agents/pull/247567), commit b096eccec4aac030d27f831cb8a695b2184b64f6 (Apache-2.0). We use twelve disjoint four-rung ladders, the verified integer transfer cap, and the first nine terms of the exponential series in the lower endpoint formula. The local graph has 124 sites. The upper certificate is the existing upper side of PR 243473. The earlier cubic approximation passed in compute-01 sandbox job 383.
+The critical coupling lies in **[0.21671397491, 0.229122]**. This improves the pending lower endpoint 0.2167130280 from [PR 247567 by rgoldman73-dev](https://github.com/lefttosolve2/open-math-agents/pull/247567), commit b096eccec4aac030d27f831cb8a695b2184b64f6 (Apache-2.0). We use twelve disjoint four-rung ladders, the verified integer transfer cap, and the first nine terms of the exponential series in the lower endpoint formula. The local graph has 124 sites. The upper certificate is the existing upper side of PR 243473. The earlier cubic approximation passed in compute-01 sandbox job 383.
 
 ## Sources and what changes
 
@@ -140,7 +140,7 @@ product is still a lower bound, since the true numerator is nonnegative.
 Thus the argument does not require a separate positivity assumption on
 that tangent.
 
-Use 64 equal panels and floor each lower bound to units of 10^-12. For
+Use 64 equal panels for the baseline and either 64 or 128 panels for the enriched prism. For each mask use the larger of the two exact enriched lower bounds. Floor each panel lower bound to units of 10^-12. For
 each panel retain the larger of this new bound and the original 28-site
 bound \(hN_{old}(m)/D_{old}(b)\). The inherited half-spin transforms use
 Python integer object arrays; their fixed-sized histograms are exact.
@@ -310,7 +310,7 @@ h→0 gives m⁺(K)=0. Monotonicity in K and the right neighbourhood yield
 Kc>atanh(u').
 
 Finally the first twelve positive terms of the atanh series are a rational
-lower bound for atanh(u'). Flooring their sum at 10^-12 gives 0.216713842123.
+lower bound for atanh(u'). Flooring their sum at 10^-12 gives 0.21671397491.
 The code checks that it strictly exceeds 0.2167123387 before output.
 
 The classical analytic inputs are GKS correlation monotonicity, GHS
@@ -387,4 +387,6 @@ References are [Qiu, arXiv:2611.31872](https://arxiv.org/abs/2611.31872) for the
 The adaptation was prepared with Codex (gpt-6.2-sol). Verification uses Python, NumPy and mpmath in the project's isolated checker.
 
 
-The official sandbox reproduced this enclosure in 375 seconds on compute-01, job 831.
+The official sandbox reproduced this enclosure in 425 seconds on compute-01, job 904.
+
+The 128-panel computation leaves the original 64-panel baseline allocation in place and yields an exact uniform lower gain of 98880449 units of 10^-12.
