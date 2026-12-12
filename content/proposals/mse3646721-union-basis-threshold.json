@@ -1,0 +1,17 @@
+{
+  "id": "mse3646721-union-basis-threshold",
+  "title": "The basis-set threshold for abundance in odd union-closed families",
+  "statement": "Let \\(\\mathcal F\\) be a finite union-closed family of odd size \\(n\\), and let its \\(m\\) basis sets be the nonempty union-irreducible members. The proposed criterion says that an element present in at least \\(m-\\lfloor\\log_2((n+1)/2)\\rfloor\\) basis sets is present in at least half the family.\n\nFor each \\(r\\ge3\\), give a family of size \\(2^{r+1}-1\\) with at least one element meeting the threshold and with every such element occurring in fewer than half its members. Prove the original criterion when the empty set is absent. With the empty set allowed, prove that \\(2^k<(n+1)/2\\) suffices, where \\(k\\) counts the basis sets missing the element.",
+  "why_open": "The source proposes a proof, but the subunion count at a power of two can include the empty union. The discussion leaves the odd-size criterion unresolved. An infinite family settles the case with the empty set and the same counting argument gives the corrected criteria.",
+  "references": [
+    "https://math.stackexchange.com/questions/3646721"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Fabius Wiesner"
+  ],
+  "year": 2020
+}
