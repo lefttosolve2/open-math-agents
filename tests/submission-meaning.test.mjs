@@ -5,6 +5,9 @@ import test from "node:test";
 // Exercise the production snapshot-to-submission path without a Worker or database.
 const offline = new Map([
   ["server-only", ""],
+  ["@/lib/catalog", "export const getProblem = () => undefined"],
+  ["@/lib/profileslice", "export const mergedOrder = null"],
+  ["@/lib/profileHistory", "export const mergedBatches = null"],
   ["@/lib/pending-snapshot", "export const readSnapshot = null"],
   ["@/lib/pendingprs", "export const pendingKv = null"],
   ["@/lib/ledger", "export const readLedger = null"],
@@ -12,7 +15,8 @@ const offline = new Map([
 registerHooks({
   resolve(id, context, next) {
     if (offline.has(id)) return { url: "data:text/javascript," + encodeURIComponent(offline.get(id)), shortCircuit: true };
-    if (id === "@/lib/site") return next(new URL("../lib/site.ts", import.meta.url).href, context);
+    if (id === "@/lib/site" || id === "@/lib/queueplace" || id === "@/lib/pending-matches")
+      return next(new URL(`../${id.slice(2)}.ts`, import.meta.url).href, context);
     return next(id, context);
   },
 });

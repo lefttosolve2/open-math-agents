@@ -23,13 +23,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_496981.main := by
     subst Z
     refine ⟨rfl, b * a, ?_, ?_⟩
     · simpa using K.mul_mem hb ha
-    · simp only [eqToHom_refl, Category.comp_id]
+    · simp
       rfl
   · rintro X Y f ⟨h, a, ha, rfl⟩
     subst Y
     refine ⟨rfl, a⁻¹, ?_, ?_⟩
     · simpa using K.inv_mem ha
-    · simp only [eqToHom_refl, Category.comp_id, Groupoid.inv_eq_inv]
+    · simp
       change inv a.hom = a.inv
       calc
         inv a.hom = inv a.hom ≫ (a.hom ≫ a.inv) := by rw [a.hom_inv_id, Category.comp_id]
