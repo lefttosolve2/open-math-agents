@@ -131,6 +131,8 @@ jobs:
         run: node --experimental-strip-types --no-warnings --test tests/submit.test.mjs tests/prereqhold.test.mjs
       - name: The site's index of main (lib/mainindex.ts, tools/main_sync.py, the main_sync queue action)
         run: node --experimental-strip-types --no-warnings --test tests/mainindex.test.mjs && bash tests/test_main_sync.sh
+      - name: Review confirmation shortlist
+        run: node --experimental-strip-types --no-warnings --test tests/review-confirmations.test.mjs
       - name: Team board helpers (snippet rules, PLAN parsing, credit matching, suggestions)
         id: team
         run: node --experimental-strip-types --no-warnings --test tests/team.test.mjs

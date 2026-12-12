@@ -4,6 +4,7 @@ import { json } from "@/lib/desk";
 import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
 import { PRS_KEY, getPrList, openRejections, submissionsOf, submissionMeaning, type PublishedPr } from "@/lib/submissions";
 import { getProfile } from "@/lib/db";
+import { writeReviewConfirmations } from "@/lib/review-confirmations";
 import { HANDLE_RE } from "@/lib/params";
 import { openPrNumbers } from "@/lib/submitcore";
 import { normalizeOthers, othersRows } from "@/lib/otherprs-core";
@@ -54,14 +55,28 @@ function recoveredReasons(kv: PendingKv): Response {
  * `others` (optional, [{ pr, title, by, since }]): the open pull requests whose title is no problem id (proposals,
  * research notes, [batch] pull requests), for the "Proposals and notes" section of /a/<handle> (lib/otherprs.ts).
  * Without it they come from the `prs` rows the problem-id filter leaves out, so an older merger's post still fills it.
+ * A separate request can publish the vote bot's shortlist of review reports.
  * Only a request proved by the workflow's GitHub OIDC token is accepted.
  */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; others?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown }; listedFrom?: unknown } | null;
-  if (!b || typeof b.oidc !== "string" || (b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
+  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; reviewConfirmations?: unknown; items?: unknown[]; prs?: unknown[]; others?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown }; listedFrom?: unknown } | null;
+  if (!b || typeof b.oidc !== "string" ||
+      (b.reviewConfirmations === undefined && b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
   if (!(await verifyWorkflowToken(b.oidc))) return json({ error: "unauthorized" }, 401);
   const kv = pendingKv();
   if (!kv) return json({ error: "kv_unavailable" }, 503);
+  if (b.reviewConfirmations !== undefined) {
+    if (Object.keys(b).some((key) => key !== "oidc" && key !== "reviewConfirmations")) {
+      return json({ error: "bad_request" }, 400);
+    }
+    try {
+      return await writeReviewConfirmations(kv, b.reviewConfirmations)
+        ? json({ ok: true })
+        : json({ error: "invalid_review_confirmations" }, 400);
+    } catch {
+      return json({ error: "kv_unavailable" }, 503);
+    }
+  }
   if (b.recoverReasons === true) {
     // A new publisher reads this once before replacing its predecessor's list.
     // Never infer a reason's revision from an older snapshot that only recorded the PR number.
