@@ -1,10 +1,6 @@
 import OMAReductions.R_erdos_132_R1_H2_R2
 import Mathlib
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/erdos-132.R1.H2.lean (author @factory-ahmet-demirbas)
--- The proof below is that merged proof of the parent step R1.H2, unchanged except that its final theorem is
--- renamed; this step R1.H2.R2.H2 has the same conclusion under an extra hypothesis, which is not needed.
-
 /-!
 Erdős 132, asymptotic rare distances.
 The common-centre and block argument builds on Rohan Gupta,
@@ -7754,10 +7750,13 @@ theorem second_question_R1_H2 : growthR1 :=
 end OMA.S_erdos_132
 end
 
-theorem E132Parent.solution : OMA.R_erdos_132_R1.H2 := by
+theorem oma_aux_c0bc61d4e9 : OMA.R_erdos_132_R1.H2 := by
   exact OMA.S_erdos_132.second_question_R1_H2
 
 theorem OMA.solution : OMA.R_erdos_132_R1_H2_R2.H2 := by
-  intro k
-  obtain ⟨N, hN⟩ := E132Parent.solution k
-  exact ⟨N, fun A hA hd _ => hN A hA hd⟩
+  dsimp only [OMA.R_erdos_132_R1_H2_R2.H2]
+  intros
+  have aux2 := oma_aux_c0bc61d4e9
+  dsimp only [OMA.R_erdos_132_R1.H2] at aux2
+  apply aux2
+  all_goals assumption
