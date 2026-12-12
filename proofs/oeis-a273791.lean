@@ -3,30 +3,34 @@ import OMAStatements.S_oeis_a273791
 set_option maxHeartbeats 0 in
 open OMA.S_oeis_a273791 Finset PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a273791.main := by
-  have U : ∀ r t f, stateOf r t = f → stateOf r (t + 1) = fun p => ruleOf r (f p) ((nbrs p).countP f) := fun r t f h => by subst h; rfl
-  have sp : ∀ x : ℤ, x < -2 ∨ x = -2 ∨ x = -1 ∨ x = 0 ∨ x = 1 ∨ x = 2 ∨ 2 < x := by omega
+  let seed (p : ℤ × ℤ) := decide (p = (0, 0))
+  let crossOff (p : ℤ × ℤ) :=
+    decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1))
+  let originOff (p : ℤ × ℤ) := decide ¬(p.1 = 0 ∧ p.2 = 0)
+  let ringOff (p : ℤ × ℤ) :=
+    decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0))
+  let advance (r : ℕ) (f : ℤ × ℤ → Bool) := fun p => ruleOf r (f p) ((nbrs p).countP f)
+  have U : ∀ r t f, stateOf r t = f → stateOf r (t + 1) = advance r f :=
+    fun r t f h => by subst h; rfl
   obtain ⟨a1, a2, d1, d2, b1, b2, b3⟩ :
-      (fun p => ruleOf 931 (decide (p = (0, 0))) ((nbrs p).countP fun q => decide (q = (0, 0)))) =
-        (fun p : ℤ × ℤ => decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1))) ∧
-      (fun p => ruleOf 931 (decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1))) ((nbrs p).countP fun p => decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1)))) = (fun _ => true) ∧
-      (fun p => ruleOf 901 (decide (p = (0, 0))) ((nbrs p).countP fun q => decide (q = (0, 0)))) =
-        (fun p : ℤ × ℤ => decide ¬(p.1 = 0 ∧ p.2 = 0)) ∧
-      (fun p => ruleOf 901 (decide ¬(p.1 = 0 ∧ p.2 = 0)) ((nbrs p).countP fun p => decide ¬(p.1 = 0 ∧ p.2 = 0))) = (fun _ => true) ∧
-      (fun p => ruleOf 643 (decide (p = (0, 0))) ((nbrs p).countP fun q => decide (q = (0, 0)))) =
-        (fun p : ℤ × ℤ => decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1))) ∧
-      (fun p => ruleOf 643 (decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1)))
-        ((nbrs p).countP fun p => decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1)))) =
-        (fun p : ℤ × ℤ => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0))) ∧
-      (fun p => ruleOf 643 (decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)))
-        ((nbrs p).countP fun p => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)))) =
-        (fun p : ℤ × ℤ => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0))) := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> funext ⟨x, y⟩ <;> rcases sp x with h|h|h|h|h|h|h <;> rcases sp y with g|g|g|g|g|g|g <;>
-      simp (disch := omega) only [nbrs, List.countP_cons, List.countP_nil, Prod.mk.injEq, decide_eq_true, decide_eq_false] <;> decide
-  have T : ∀ t, stateOf 931 (t + 2) = (fun _ => true) ∧ stateOf 901 (t + 2) = (fun _ => true) ∧ stateOf 643 (t + 2) = fun p => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)) := by
-    intro t; induction t with
-    | zero => exact ⟨(U _ _ _ ((U _ _ _ rfl).trans a1)).trans a2, (U _ _ _ ((U _ _ _ rfl).trans d1)).trans d2, (U _ _ _ ((U _ _ _ rfl).trans b1)).trans b2⟩
-    | succ t ih => exact ⟨(U _ _ _ ih.1).trans (funext fun _ => by simp [ruleOf, nbrs]; decide),
-        (U _ _ _ ih.2.1).trans (funext fun _ => by simp [ruleOf, nbrs]; decide), (U _ _ _ ih.2.2).trans b3⟩
+      advance 931 seed = crossOff ∧ advance 931 crossOff = (fun _ => true) ∧
+      advance 901 seed = originOff ∧ advance 901 originOff = (fun _ => true) ∧
+      advance 643 seed = crossOff ∧ advance 643 crossOff = ringOff ∧ advance 643 ringOff = ringOff := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> funext ⟨x, y⟩
+    all_goals
+      by_cases h : -2 ≤ x ∧ x ≤ 2 ∧ -2 ≤ y ∧ y ≤ 2
+      · obtain ⟨hx, hx', hy, hy'⟩ := h
+        interval_cases x <;> interval_cases y <;> decide
+      · simp (disch := omega) only [advance, seed, crossOff, originOff, ringOff, nbrs, List.countP_cons,
+          List.countP_nil, Prod.mk.injEq, decide_eq_true, decide_eq_false] <;> decide
+  have T : ∀ t, stateOf 931 (t + 2) = (fun _ => true) ∧ stateOf 901 (t + 2) = (fun _ => true) ∧
+      stateOf 643 (t + 2) = ringOff := by
+    intro t
+    induction t with
+    | zero => exact ⟨(U _ _ _ ((U _ _ _ rfl).trans a1)).trans a2,
+        (U _ _ _ ((U _ _ _ rfl).trans d1)).trans d2, (U _ _ _ ((U _ _ _ rfl).trans b1)).trans b2⟩
+    | succ t ih => exact ⟨(U _ _ _ ih.1).trans (funext fun _ => by simp [advance, ruleOf, nbrs]; decide),
+        (U _ _ _ ih.2.1).trans (funext fun _ => by simp [advance, ruleOf, nbrs]; decide), (U _ _ _ ih.2.2).trans b3⟩
   have E : ∀ t, state t = stateOf 931 t := fun t => by
     induction t with
     | zero => rfl
@@ -40,7 +44,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273791.main := by
     calc _ = ∑ x ∈ range (2 * (s + 2) + 1), ∑ y ∈ range (2 * (s + 2) + 1), (1 - ((if x = s + 1 then 1 else 0) + (if x = s + 2 then 1 else 0) +
           (if x = s + 3 then 1 else 0)) * ((if y = s + 1 then 1 else 0) + (if y = s + 2 then 1 else 0) + (if y = s + 3 then 1 else 0)) +
           (if x = s + 2 then 1 else 0) * (if y = s + 2 then 1 else 0) : ℤ) :=
-        sum_congr rfl fun x _ => sum_congr rfl fun y _ => by simp only [decide_eq_true_eq]; split_ifs <;> omega
+        sum_congr rfl fun x _ => sum_congr rfl fun y _ => by simp only [ringOff, decide_eq_true_eq]; split_ifs <;> omega
       _ = _ := by
         simp [sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_mul, sum_ite_eq', show s + 1 < 2 * (s + 2) + 1 by omega,
           show s + 2 < 2 * (s + 2) + 1 by omega, show s + 3 < 2 * (s + 2) + 1 by omega]
