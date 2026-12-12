@@ -275,6 +275,8 @@ class GitHub:
             self.commits.append((self._message, sorted(self._staged)))
             self.head += 1
             return {}
+        if path == "graphql":
+            return {"data": {"repository": {"main": {"target": {"__typename": "Commit"}}, "proof": {"__typename": "Blob"}}}}
         if path.startswith("search/issues"):
             return {"items": []}
         if path.startswith(f"repos/{rv.REPO}/issues?"):
@@ -297,6 +299,41 @@ class GitHub:
 
     def closed(self):
         return [p for m, p in self.calls if m == "PATCH" and re.search(r"/issues/\d+$", p)]
+
+
+class ProofLookup(Base):
+    def test_unavailable_proof_lookup_retries_without_changing_either_report(self):
+        ready = [report(11, created=NOW - dt.timedelta(days=3), comments=2, finding=rv.KIND_CONFIRM),
+                 report(12, created=NOW - dt.timedelta(days=3), comments=2, finding=rv.KIND_SETTLED)]
+        gh = GitHub(ready, {11: ["alice", "bob"], 12: ["alice", "bob"]})
+
+        def unavailable(path, method="GET", fields=None, paginate=False):
+            if path == "graphql":
+                raise RuntimeError("GitHub returned HTTP 502")
+            return gh(path, method, fields, paginate)
+
+        with mock.patch.object(rv, "api", unavailable), \
+                mock.patch.object(rv.proposal_check, "known_catalogue", return_value=({"p-11", "p-12"}, None)), \
+                mock.patch.object(rv.pv, "qualifies", return_value=(True, "contributor")):
+            rv.main()
+        self.assertEqual(self.saved(), {})
+        self.assertEqual(gh.commits, [])
+        self.assertEqual([path for method, path in gh.calls if method != "GET"], [])
+
+    def test_distinguishes_a_present_proof_from_an_absent_proof(self):
+        for obj, expected in (({"__typename": "Blob"}, True), (None, False)):
+            response = {"data": {"repository": {"main": {"target": {"__typename": "Commit"}}, "proof": obj}}}
+            with self.subTest(proof=obj), mock.patch.object(rv, "api", return_value=response) as read:
+                self.assertIs(rv.proof_on_main("p-11"), expected)
+                self.assertEqual(read.call_args.args[2]["variables"]["path"], "refs/heads/main:proofs/p-11.lean")
+
+    def test_missing_proof_requires_a_resolved_main_and_complete_response(self):
+        for response in ({"data": {"repository": {"main": None, "proof": None}}},
+                         {"data": {"repository": {"main": {"target": {"__typename": "Commit"}}, "proof": None}},
+                          "errors": [{"message": "temporary failure"}]}):
+            with self.subTest(response=response), mock.patch.object(rv, "api", return_value=response):
+                with self.assertRaises(RuntimeError):
+                    rv.proof_on_main("p-11")
 
 
 class DecidableFirst(Base):
@@ -388,6 +425,45 @@ class DecidableFirst(Base):
                                                                    "t": iso(NOW - dt.timedelta(hours=2))}})
         self.assertEqual([i["number"] for i in found], [88, 50, 3, 1, 2])
         self.assertEqual((skipped, n_now), (0, 1))
+
+
+class EligibilityLookup(Base):
+    def test_failed_confirmation_lookup_keeps_the_tally(self):
+        for error in ("GET users/alice: HTTP 503", "GET search/issues: HTTP 504"):
+            with self.subTest(error=error):
+                review = report(11, created=NOW - dt.timedelta(hours=40), finding=rv.KIND_CONFIRM)
+                gh = GitHub([review], {11: ["alice"]})
+                with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "comment") as tally, \
+                     mock.patch.object(rv.pv, "qualifies", return_value=(False, f"lookup failed ({error})")):
+                    self.assertEqual(rv.process(review, {"p-11"}, {}), "retry")
+                tally.assert_not_called()
+                self.assertNotIn("_votes", review)
+
+                with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "comment") as tally, \
+                     mock.patch.object(rv.pv, "qualifies", return_value=(True, "contributor")):
+                    self.assertIsNone(rv.process(review, {"p-11"}, {}))
+                self.assertIn("Confirmations: 1/2 (@alice)", tally.call_args.args[1])
+
+    def test_failed_objection_lookup_holds_a_report_with_two_confirmations(self):
+        review = report(11, created=NOW - dt.timedelta(hours=40), finding=rv.KIND_CONFIRM)
+        gh = GitHub([review], {11: ["alice", "bob", "objector"]})
+
+        def api(path, *args, **kwargs):
+            result = gh(path, *args, **kwargs)
+            if path.startswith(f"repos/{rv.REPO}/issues/11/comments?"):
+                result[-1]["body"] = "/object the source says otherwise"
+            return result
+
+        with mock.patch.object(rv, "api", api), mock.patch.object(rv, "comment") as tally, \
+             mock.patch.object(rv.pv, "qualifies", side_effect=[
+                 (True, "contributor"), (True, "contributor"),
+                 (False, "lookup failed (GET users/objector: HTTP 503)"),
+             ]) as qualifies:
+            self.assertEqual(rv.process(review, {"p-11"}, {}), "retry")
+        qualifies.assert_any_call("objector", strict=False)
+        tally.assert_not_called()
+        self.assertNotIn("_votes", review)
+        self.assertEqual(rv.PENDING, [])
 
 
 class GroupedCommits(Base):
@@ -506,9 +582,9 @@ class GroupedCommits(Base):
 
         class NoProof(GitHub):
             def __call__(s, path, method="GET", fields=None, paginate=False):
-                if "/contents/proofs" in path:
+                if path == "graphql":
                     s.calls.append((method, path))
-                    raise RuntimeError("404 Not Found")
+                    return {"data": {"repository": {"main": {"target": {"__typename": "Commit"}}, "proof": None}}}
                 return super().__call__(path, method, fields, paginate)
         gh = NoProof(self.ready + [settled], votes)
         with mock.patch.object(rv, "api", gh):
