@@ -326,7 +326,10 @@ case "${1:-}" in
     git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { echo "cannot fetch main" >&2; exit 1; }
     markers=$(timeout 60 git -C "$WS" ls-remote origin 'refs/tags/batch-credit/*') || { echo "cannot read the credit markers" >&2; exit 1; }
     now=$(date +%s)
-    git -C "$WS" log --first-parent --since="$(( HOLD_HOURS + 168 )) hours ago" --format='%ct %s' refs/batch/main |
+    # every parent, not --first-parent: a merge of main into another line (c0e7c344, 2 Dec) leaves earlier batch
+    # merges reachable from main only through second parents; --grep keeps the walk to batch commits
+    git -C "$WS" log --grep='^\[batch\] [0-9]* files from @' --since="$(( HOLD_HOURS + 168 )) hours ago" \
+        --format='%ct %s' refs/batch/main |
       while read -r ct subject; do
         n=$(sed -nE 's/^\[batch\] [0-9]+ files from @[^ ]+ \(#([0-9]+)\)$/\1/p' <<< "$subject")
         [[ $n =~ ^[1-9][0-9]*$ ]] || continue
@@ -782,8 +785,9 @@ credit_file() {  # $1 index, $2 merge commit; sets CREDIT[$1] to ok or the site'
   CREDIT[$i]=$(grep -oE '"error":"[a-z_]+"' "$d/out.txt" | head -1 | cut -d'"' -f4); CREDIT[$i]=${CREDIT[$i]:-no answer}
 }
 if (( CREDIT_ONLY )); then
-  # The batch's own commit on main: its subject ends with (#PR), its second parent is the head.
-  MERGED=$("${G[@]}" log --first-parent --format='%H %P %s' refs/batch/main |
+  # The batch's own commit on main: its subject ends with (#PR), its second parent is the head (on main, though not
+  # always on its first-parent line, see --sweep)
+  MERGED=$("${G[@]}" log --format='%H %P %s' refs/batch/main |
            awk -v h="$HEAD_SHA" -v pr="(#$PR)" '$3 == h && $4 == "[batch]" && $NF == pr {print $1; exit}')
   [[ -n $MERGED ]] || die "no batch commit of #$PR on main" 3
   LANDED=()
