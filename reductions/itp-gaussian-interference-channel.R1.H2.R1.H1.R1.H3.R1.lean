@@ -165,13 +165,134 @@ theorem orthogonal {t x y : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1)
     simp [log2,Fin.sum_univ_two] at u v ⊢
     repeat' first | constructor | linarith
 
-/-- Single-user bounds and strong-link sum bounds for the mixed/weak sector. -/
+open Real MeasureTheory
+open scoped Classical
+
+lemma count_lb (n : ℕ) (R : ℝ) : 1 ≤ ((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R)))) : ℝ) := by
+  exact_mod_cast (le_max_left 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R))))
+
+lemma rate_floor (n : ℕ) (R : ℝ) :
+    n * R * log 2 - log 2 ≤ log ((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R))))) := by
+  have h : (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R)) : ℝ) ≤ (Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R)))) := by
+    exact_mod_cast (le_max_right 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R))))
+  have h' : (2 : ℝ) ^ ((n : ℝ) * R) ≤ 2 * (Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R)))) := by
+    linarith [count_lb n R, Nat.lt_floor_add_one ((2 : ℝ) ^ ((n : ℝ) * R))]
+  have pos : 0 < ((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * R)))) : ℝ) := by linarith [count_lb n R]
+  have k := log_le_log (by positivity) h'
+  rw [log_rpow (by norm_num), log_mul (by norm_num) pos.ne'] at k
+  linarith
+
+theorem asymptotic (R C L : ℝ) (hr : 0 ≤ R)
+    (bound : ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      (1-ε) * ((n:ℝ)*R*log 2-L) ≤ n*C+1) :
+    R ≤ C / log 2 := by
+  have l : 0 < log 2 := log_pos (by norm_num)
+  rw [le_div_iff₀ l]
+  by_contra! h
+  let d := R * log 2 - C
+  have hd : 0 < d := sub_pos.mpr h
+  let A := R * log 2
+  have ha : 0 ≤ A := mul_nonneg hr l.le
+  let ε := min (1/2 : ℝ) (d / (2*(A+1)))
+  have he : 0 < ε := by unfold ε; positivity
+  have he' : ε < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
+  have heA : ε * (2*(A+1)) ≤ d := (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
+  have gap : 0 < (1-ε)*A-C := by unfold d at *; unfold A at *; linarith
+  obtain ⟨N,hN⟩ := bound ε he he'
+  obtain ⟨m,hm⟩ := exists_nat_gt ((1+(1-ε)*L)/((1-ε)*A-C))
+  have big := (div_lt_iff₀ gap).mp (hm.trans_le (Nat.cast_le.mpr (le_max_right N m)))
+  have small := hN (max N m) (le_max_left _ _)
+  unfold A at big
+  linarith
+
+theorem pair_rate (r s P : ℝ) (hr : 0 ≤ r) (hs : 0 ≤ s)
+    (bound : ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      (1-ε) * log (((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * r)))) : ℝ) * (Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * s))))) ≤ (n:ℝ)*(log (1+P)/2)+1) :
+    r+s ≤ (1/2:ℝ) * (log (1+P) / log 2) := by
+  rw [show (1/2:ℝ) * (log (1+P) / log 2) = (log (1+P)/2)/log 2 by ring]
+  apply asymptotic _ _ (2*log 2) (add_nonneg hr hs)
+  intro ε he he'
+  obtain ⟨N,h⟩ := bound ε he he'
+  refine ⟨N, fun n hn => le_trans ?_ (h n hn)⟩
+  apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr he'.le)
+  rw [log_mul (by linarith [count_lb n r]) (by linarith [count_lb n s])]
+  linarith [rate_floor n r, rate_floor n s]
+
+
+
+theorem single_rate (r P : ℝ) (hr : 0 ≤ r)
+    (bound : ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      (1-ε) * log ((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * r))))) ≤ (n:ℝ)*(log (1+P)/2)+1) :
+    r ≤ (1/2:ℝ) * (log (1+P) / log 2) := by
+  rw [show (1/2:ℝ) * (log (1+P) / log 2) = (log (1+P)/2)/log 2 by ring]
+  apply asymptotic _ _ (log 2) hr
+  intro ε he he'
+  obtain ⟨N,h⟩ := bound ε he he'
+  exact ⟨N, fun n hn => (mul_le_mul_of_nonneg_left (rate_floor n r)
+    (sub_nonneg.mpr he'.le)).trans (h n hn)⟩
+
+
+/-- A one-block converse, with no asymptotic quantifiers. The joint decoder
+    on a strong link is allowed twice the original average error. -/
 def H1 : Prop :=
+  ∀ (a b P₁ P₂ : ℝ), 0 ≤ a → 0 ≤ b → 0 < P₁ → 0 < P₂ →
+    ¬ ((a = 0 ∨ 1 ≤ a) ∧ (b = 0 ∨ 1 ≤ b)) →
+    ∀ (ε : ℝ), 0 < ε → ε < 1 → ∀ (n M₁ M₂ : ℕ), 0 < n → 0 < M₁ → 0 < M₂ →
+    (∃ (enc₁ : Fin M₁ → Fin n → ℝ) (enc₂ : Fin M₂ → Fin n → ℝ)
+      (dec₁ : (Fin n → ℝ) → Fin M₁) (dec₂ : (Fin n → ℝ) → Fin M₂),
+      Measurable dec₁ ∧ Measurable dec₂ ∧
+      (∀ m₁, (∑ i : Fin n, (enc₁ m₁ i) ^ 2) ≤ (n : ℝ) * P₁) ∧
+      (∀ m₂, (∑ i : Fin n, (enc₂ m₂ i) ^ 2) ≤ (n : ℝ) * P₂) ∧
+      let errProb (m₁ : Fin M₁) (m₂ : Fin M₂) : ℝ :=
+        (∫⁻ z₁ : Fin n → ℝ, ∫⁻ z₂ : Fin n → ℝ,
+          let g₁ := ∏ i : Fin n, gaussianPdf1D 1 (z₁ i)
+          let g₂ := ∏ i : Fin n, gaussianPdf1D 1 (z₂ i)
+          let y₁ := fun i => enc₁ m₁ i + a * enc₂ m₂ i + z₁ i
+          let y₂ := fun i => b * enc₁ m₁ i + enc₂ m₂ i + z₂ i
+          if dec₁ y₁ ≠ m₁ ∨ dec₂ y₂ ≠ m₂ then ENNReal.ofReal (g₁ * g₂) else 0).toReal
+      ((1 : ℝ) / ((M₁ * M₂ : ℕ) : ℝ)) * ∑ m₁ : Fin M₁, ∑ m₂ : Fin M₂, errProb m₁ m₂ ≤ ε / 2) →
+    (1-ε) * log M₁ ≤ (n:ℝ)*(log (1+P₁)/2)+1 ∧
+    (1-ε) * log M₂ ≤ (n:ℝ)*(log (1+P₂)/2)+1 ∧
+    (1 ≤ a → (1-ε) * log ((M₁:ℝ)*M₂) ≤ (n:ℝ)*(log (1+(P₁+a^2*P₂))/2)+1) ∧
+    (1 ≤ b → (1-ε) * log ((M₁:ℝ)*M₂) ≤ (n:ℝ)*(log (1+(P₂+b^2*P₁))/2)+1)
+
+theorem operational (bounds : H1) :
   ∀ (a b X Y r s : ℝ), 0 ≤ a → 0 ≤ b → 0 < X → 0 < Y →
     ¬ ((a = 0 ∨ 1 ≤ a) ∧ (b = 0 ∨ 1 ≤ b)) →
     InGaussianICAchievable a b X Y r s →
     r ≤ ((1 / 2 : ℝ) * log2 (1 + X)) ∧ s ≤ ((1 / 2 : ℝ) * log2 (1 + Y)) ∧ (1 ≤ a → r+s ≤ ((1 / 2 : ℝ) * log2 (1 + (X + a^2*Y)))) ∧
-      (1 ≤ b → r+s ≤ ((1 / 2 : ℝ) * log2 (1 + (Y + b^2*X))))
+      (1 ≤ b → r+s ≤ ((1 / 2 : ℝ) * log2 (1 + (Y + b^2*X)))) := by
+  intro a b X Y r s ha hb hx hy sector hz
+  have blocks (ε : ℝ) (he : 0 < ε) (he' : ε < 1) :
+      ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+    (1-ε) * log (Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * r)))) ≤ (n:ℝ)*(log (1+X)/2)+1 ∧
+    (1-ε) * log (Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * s)))) ≤ (n:ℝ)*(log (1+Y)/2)+1 ∧
+    (1 ≤ a → (1-ε) * log (((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * r)))):ℝ)*(Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * s))))) ≤ (n:ℝ)*(log (1+(X+a^2*Y))/2)+1) ∧
+    (1 ≤ b → (1-ε) * log (((Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * r)))):ℝ)*(Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * s))))) ≤ (n:ℝ)*(log (1+(Y+b^2*X))/2)+1) := by
+    obtain ⟨N,hN⟩ := hz.2.2 (ε/2) (by positivity)
+    exact ⟨max N 1, fun (n : ℕ) (hn : max N 1 ≤ n) =>
+      bounds a b X Y ha hb hx hy sector ε he he' n (Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * r)))) (Nat.max 1 (Nat.floor ((2 : ℝ) ^ ((n : ℝ) * s))))
+        (lt_of_lt_of_le Nat.zero_lt_one (le_trans (le_max_right _ _) hn))
+        (lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _))
+        (lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _))
+        (hN n (le_trans (le_max_left _ _) hn))⟩
+  refine ⟨single_rate r X hz.1 ?_, single_rate s Y hz.2.1 ?_, ?_, ?_⟩
+  · intro ε he he'
+    obtain ⟨N,hN⟩ := blocks ε he he'
+    exact ⟨N, fun n hn => (hN n hn).1⟩
+  · intro ε he he'
+    obtain ⟨N,hN⟩ := blocks ε he he'
+    exact ⟨N, fun n hn => (hN n hn).2.1⟩
+  · intro h
+    apply pair_rate r s (X+a^2*Y) hz.1 hz.2.1
+    intro ε he he'
+    obtain ⟨N,hN⟩ := blocks ε he he'
+    exact ⟨N, fun n hn => (hN n hn).2.2.1 h⟩
+  · intro h
+    apply pair_rate r s (Y+b^2*X) hz.1 hz.2.1
+    intro ε he he'
+    obtain ⟨N,hN⟩ := blocks ε he he'
+    exact ⟨N, fun n hn => (hN n hn).2.2.2 h⟩
 
 /-- The remaining region requires a double violation at one weak receiver,
     even after excluding all orthogonal allocations and power backoffs. -/
@@ -193,7 +314,7 @@ theorem main : H1 → H2 → OMA.R_itp_gaussian_interference_channel_R1_H2_R1_H1
   intro bounds residual a b X Y ha hb hx hy sector z hz
   rcases z with ⟨r,s⟩
   change InGaussianICAchievable a b X Y r s at hz
-  obtain ⟨u,v,sa,sb⟩ := bounds a b X Y r s ha hb hx hy sector hz
+  obtain ⟨u,v,sa,sb⟩ := operational bounds a b X Y r s ha hb hx hy sector hz
   by_cases inside : InGaussianHKRegion a b X Y r s
   · exact subset_closure inside
   refine residual a b X Y r s ha hb hx hy hz u v
