@@ -1,6 +1,5 @@
 import OMAStatements.S_oeis_a130058
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.ReduceModChar
+import Mathlib
 
 /-!
 The witness is the square of 3842760169, listed in OEIS A376896.

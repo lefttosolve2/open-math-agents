@@ -1,8 +1,5 @@
 import OMAReductions.R_Hilbert5_hilbert_fifth_problem_R1_H1_R1_H2_R1_H2_R1
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Geometry.Manifold.ContMDiff.Defs
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib
 
 /-!
 # A surjective `C¹` homomorphism of Lie groups of the same dimension is locally injective

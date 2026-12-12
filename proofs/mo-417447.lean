@@ -1,8 +1,5 @@
 import OMAStatements.S_mo_417447
-import Mathlib.GroupTheory.SpecificGroups.Dihedral
-import Mathlib.GroupTheory.Abelianization.Defs
-import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib
 
 open DihedralGroup
 

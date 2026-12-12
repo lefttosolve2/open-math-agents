@@ -1,11 +1,5 @@
 import OMAStatements.S_mo_491958
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Ring.ULift
-import Mathlib.Algebra.TrivSqZeroExt.Basic
-import Mathlib.RingTheory.DiscreteValuationRing.TFAE
-import Mathlib.RingTheory.Finiteness.Prod
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.RingTheory.Spectrum.Prime.RingHom
+import Mathlib
 
 noncomputable section
 

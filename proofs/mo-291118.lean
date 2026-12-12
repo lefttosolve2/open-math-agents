@@ -1,12 +1,5 @@
 import OMAStatements.S_mo_291118
-import Mathlib.NumberTheory.Padics.RingHoms
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.LinearAlgebra.TensorProduct.Prod
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.LinearAlgebra.Basis.Prod
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+import Mathlib
 
 open scoped TensorProduct
 

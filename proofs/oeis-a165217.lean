@@ -1,11 +1,5 @@
 import OMAStatements.S_oeis_a165217
-import Mathlib.NumberTheory.Cyclotomic.Gal
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Ring
+import Mathlib
 
 namespace A165217Proof
 

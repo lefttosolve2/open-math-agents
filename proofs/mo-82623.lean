@@ -1,7 +1,5 @@
 import OMAStatements.S_mo_82623
-import Mathlib.Topology.Algebra.Module.Cardinality
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Order
+import Mathlib
 
 namespace OMA.P_mo_82623
 

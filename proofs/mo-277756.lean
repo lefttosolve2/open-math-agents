@@ -1,11 +1,5 @@
 import OMAStatements.S_mo_277756
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Basic
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.LinearAlgebra.JordanChevalley
-import Mathlib.FieldTheory.Separable
-import Mathlib.Topology.Separation.Hausdorff
-import Mathlib.Tactic.FinCases
+import Mathlib
 
 /-!
 The semisimple-part map is not even continuous. This formalizes the

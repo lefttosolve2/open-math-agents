@@ -1,8 +1,5 @@
 import OMAStatements.S_mo_131975
-import Mathlib.Algebra.Polynomial.Degree.Lemmas
-import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import Mathlib
 
 /-!
 # Disproof of mo-131975: vanishing divided differences on equally spaced grids

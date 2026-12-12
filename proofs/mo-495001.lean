@@ -1,9 +1,5 @@
 import OMAStatements.S_mo_495001
-import Mathlib.Algebra.TrivSqZeroExt.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.Tactic
+import Mathlib
 
 /-! A negative answer to MathOverflow 495001, as stated for matrices with all
 entries units (not the stronger and classical hypothesis of invertible A).

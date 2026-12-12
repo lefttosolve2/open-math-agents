@@ -1,10 +1,5 @@
 import OMAStatements.S_oeis_a289916
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Order.Round
-import Mathlib.Data.Rat.Floor
+import Mathlib
 
 /-!
 # Strict growth of OEIS A289916

@@ -1,8 +1,5 @@
 import OMAStatements.S_mo_450305
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Tactic
+import Mathlib
 
 open Polynomial Set OMA.S_mo_450305
 
