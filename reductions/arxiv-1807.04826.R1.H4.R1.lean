@@ -41,8 +41,9 @@ theorem main : H1 → H2 → H3 → OMA.R_arxiv_1807_04826_R1.H4 := by
   have bounds : ∀ e ∈ E, e.Nonempty ∧ e.card ≤ r := by
     intro e he
     obtain ⟨p, d, hd, rfl⟩ := seg e he
-    refine ⟨OMA.R_arxiv_1807_04826_R1.segment_nonempty r (by omega) p d, ?_⟩
-    exact le_trans Finset.card_image_le (by simp)
+    constructor
+    · exact ⟨p, Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), by simp⟩⟩
+    · exact le_trans Finset.card_image_le (by simp)
   obtain ⟨F, sub, few, bound⟩ := peel r 1 E (by omega) bounds
   have small := sharp r F (by omega) (fun e he => seg e (sub he)) few
   have hrle : r ≤ r * nu E := by
