@@ -1,17 +1,5 @@
 import OMAStatements.S_oeis_a245871
 
-/-!
-# OEIS A245871
-
-Source: https://oeis.org/A245871 (OEIS Foundation, CC BY-SA 4.0).
-The generating function and parity formulas are conjectures of Colin Barker
-(November 4, 2018). The registered statement is credited to @clementtrecourt.
-Proof: @grp06.
-
-The two middle letters determine the set of admissible endpoint pairs.
-The generating function follows by multiplying by its proposed denominator
-and comparing coefficients.
--/
 
 open Finset PowerSeries
 open scoped BigOperators
@@ -20,13 +8,13 @@ namespace A245871Proof
 
 open OMA.S_oeis_a245871 (a good)
 
-private abbrev Letter (n : ℕ) := Fin (n + 1)
+private abbrev q1 (n : ℕ) := Fin (n + 1)
 
-private def complement {n : ℕ} (b : Letter n) : Letter n :=
+private def q0 {n : ℕ} (b : q1 n) : q1 n :=
   ⟨n - b.val, by omega⟩
 
-private theorem complement_spec {n : ℕ} (u b : Letter n) :
-    u.val + b.val = n ↔ u = complement b := by
+private theorem q3 {n : ℕ} (u b : q1 n) :
+    u.val + b.val = n ↔ u = q0 b := by
   have hb := b.isLt
   constructor
   · intro h
@@ -37,8 +25,8 @@ private theorem complement_spec {n : ℕ} (u b : Letter n) :
     change n - b.val + b.val = n
     omega
 
-private theorem complement_injective (n : ℕ) :
-    Function.Injective (complement (n := n)) := by
+private theorem q5 (n : ℕ) :
+    Function.Injective (q0 (n := n)) := by
   intro b c h
   have hv : n - b.val = n - c.val := congrArg Fin.val h
   have hb := b.isLt
@@ -46,37 +34,37 @@ private theorem complement_injective (n : ℕ) :
   apply Fin.ext
   omega
 
-private def options {n : ℕ} (b c : Letter n) : Finset (Letter n) :=
-  {complement b, complement c}
+private def q4 {n : ℕ} (b c : q1 n) : Finset (q1 n) :=
+  {q0 b, q0 c}
 
-private def validEnds {n : ℕ} (b c : Letter n) (p : Letter n × Letter n) : Prop :=
-  c = complement b ∨ (p.1 ∈ options b c ∧ p.2 ∈ options b c)
+private def q2 {n : ℕ} (b c : q1 n) (p : q1 n × q1 n) : Prop :=
+  c = q0 b ∨ (p.1 ∈ q4 b c ∧ p.2 ∈ q4 b c)
 
-private instance {n : ℕ} (b c : Letter n) : DecidablePred (validEnds b c) :=
-  fun p => by unfold validEnds; infer_instance
+private instance {n : ℕ} (b c : q1 n) : DecidablePred (q2 b c) :=
+  fun p => by unfold q2; infer_instance
 
-private theorem get_fin {n : ℕ} (x : Fin 4 → Letter n) (i : Fin 4) :
+private theorem q9 {n : ℕ} (x : Fin 4 → q1 n) (i : Fin 4) :
     OMA.S_oeis_a245871.get x i.val = (x i).val := by
   simp [OMA.S_oeis_a245871.get, i.isLt]
 
-private theorem good_iff {n : ℕ} (x : Fin 4 → Letter n) :
-    good x = true ↔ validEnds (x 1) (x 2) (x 0, x 3) := by
+private theorem qi {n : ℕ} (x : Fin 4 → q1 n) :
+    good x = true ↔ q2 (x 1) (x 2) (x 0, x 3) := by
   let g := OMA.S_oeis_a245871.get x
   simp only [good, decide_eq_true_eq]
   change (∀ i < 2, ∃ s < 3, ∃ t < 3, s < t ∧ g (i + s) + g (i + t) = n) ↔ _
   simp only [Nat.forall_lt_succ_right, Nat.not_lt_zero, IsEmpty.forall_iff, implies_true, true_and, Nat.exists_lt_succ_right, Nat.lt_irrefl, false_and, exists_false, false_or, or_false, zero_add, Nat.reduceAdd, Nat.reduceLT, Nat.zero_lt_one, Nat.one_lt_ofNat]
-  have h0 : g 0 = (x 0).val := get_fin x 0
-  have h1 : g 1 = (x 1).val := get_fin x 1
-  have h2 : g 2 = (x 2).val := get_fin x 2
-  have h3 : g 3 = (x 3).val := get_fin x 3
+  have h0 : g 0 = (x 0).val := q9 x 0
+  have h1 : g 1 = (x 1).val := q9 x 1
+  have h2 : g 2 = (x 2).val := q9 x 2
+  have h3 : g 3 = (x 3).val := q9 x 3
   rw [h0, h1, h2, h3]
   rw [add_comm (x 1).val (x 2).val, add_comm (x 1).val (x 3).val,
     add_comm (x 2).val (x 3).val]
-  simp only [complement_spec, validEnds, options, Finset.mem_insert, Finset.mem_singleton]
+  simp only [q3, q2, q4, Finset.mem_insert, Finset.mem_singleton]
   tauto
 
-private def coordinates (n : ℕ) :
-    (Fin 4 → Letter n) ≃ (Letter n × Letter n) × (Letter n × Letter n) where
+private def qc (n : ℕ) :
+    (Fin 4 → q1 n) ≃ (q1 n × q1 n) × (q1 n × q1 n) where
   toFun x := ((x 1, x 2), (x 0, x 3))
   invFun p := ![p.2.1, p.1.1, p.1.2, p.2.2]
   left_inv x := by
@@ -86,93 +74,93 @@ private def coordinates (n : ℕ) :
     rintro ⟨⟨b, c⟩, u, v⟩
     rfl
 
-private theorem sum_indicator {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
+private theorem q6 {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
     (∑ x, if p x then (1 : ℤ) else 0) = ((Finset.univ.filter p).card : ℤ) := by
   rw [← Finset.sum_filter p (fun _ => (1 : ℤ))]
   simp
 
-private def fiber {n : ℕ} (b c : Letter n) : ℤ :=
-  ((Finset.univ.filter (validEnds b c)).card : ℤ)
+private def fiber {n : ℕ} (b c : q1 n) : ℤ :=
+  ((Finset.univ.filter (q2 b c)).card : ℤ)
 
-private theorem count_sum (n : ℕ) :
-    a n = ∑ b : Letter n, ∑ c : Letter n, fiber b c := by
+private theorem qg (n : ℕ) :
+    a n = ∑ b : q1 n, ∑ c : q1 n, fiber b c := by
   unfold a
-  rw [← sum_indicator (fun x : Fin 4 → Letter n => good x = true)]
+  rw [← q6 (fun x : Fin 4 → q1 n => good x = true)]
   calc
-    _ = ∑ p : (Letter n × Letter n) × (Letter n × Letter n),
-          if validEnds p.1.1 p.1.2 p.2 then (1 : ℤ) else 0 := by
-        refine Fintype.sum_equiv (coordinates n) _ _ ?_
+    _ = ∑ p : (q1 n × q1 n) × (q1 n × q1 n),
+          if q2 p.1.1 p.1.2 p.2 then (1 : ℤ) else 0 := by
+        refine Fintype.sum_equiv (qc n) _ _ ?_
         intro x
-        exact if_congr (good_iff x) rfl rfl
-    _ = ∑ bc : Letter n × Letter n, fiber bc.1 bc.2 := by
+        exact if_congr (qi x) rfl rfl
+    _ = ∑ bc : q1 n × q1 n, fiber bc.1 bc.2 := by
         rw [Fintype.sum_prod_type]
         apply Finset.sum_congr rfl
         intro bc _
-        exact sum_indicator _
+        exact q6 _
     _ = _ := Fintype.sum_prod_type _
 
-private theorem options_card {n : ℕ} (b c : Letter n) :
-    (options b c).card = if c = b then 1 else 2 := by
+private theorem qb {n : ℕ} (b c : q1 n) :
+    (q4 b c).card = if c = b then 1 else 2 := by
   by_cases h : c = b
   · subst c
-    simp [options]
-  · have hn : complement b ∉ ({complement c} : Finset (Letter n)) := by
+    simp [q4]
+  · have hn : q0 b ∉ ({q0 c} : Finset (q1 n)) := by
       intro hm
       have he := Finset.mem_singleton.mp hm
-      exact h ((complement_injective n he).symm)
-    rw [if_neg h, options, Finset.card_insert_of_notMem hn, Finset.card_singleton]
+      exact h ((q5 n he).symm)
+    rw [if_neg h, q4, Finset.card_insert_of_notMem hn, Finset.card_singleton]
 
-private theorem fiber_card {n : ℕ} (b c : Letter n) :
-    fiber b c = if c = complement b then ((n : ℤ) + 1)^2 else if c = b then 1 else 4 := by
-  by_cases h : c = complement b
-  · have hf : Finset.univ.filter (validEnds b c) = Finset.univ := by
+private theorem qd {n : ℕ} (b c : q1 n) :
+    fiber b c = if c = q0 b then ((n : ℤ) + 1)^2 else if c = b then 1 else 4 := by
+  by_cases h : c = q0 b
+  · have hf : Finset.univ.filter (q2 b c) = Finset.univ := by
       ext p
-      simp [validEnds, h]
+      simp [q2, h]
     rw [fiber, hf, if_pos h]
     simp [Fintype.card_prod, pow_two]
-  · have hf : Finset.univ.filter (validEnds b c) = options b c ×ˢ options b c := by
+  · have hf : Finset.univ.filter (q2 b c) = q4 b c ×ˢ q4 b c := by
       ext p
-      simp [validEnds, h, Finset.mem_product]
-    rw [fiber, hf, Finset.card_product, options_card, if_neg h]
+      simp [q2, h, Finset.mem_product]
+    rw [fiber, hf, Finset.card_product, qb, if_neg h]
     by_cases he : c = b <;> simp [he]
 
-private theorem fiber_expanded {n : ℕ} (b c : Letter n) :
-    fiber b c = 4 + (if c = complement b then ((n : ℤ) + 1)^2 - 4 else 0)
+private theorem qa {n : ℕ} (b c : q1 n) :
+    fiber b c = 4 + (if c = q0 b then ((n : ℤ) + 1)^2 - 4 else 0)
       - (if c = b then 3 else 0)
-      + (if c = b then (if complement b = b then 3 else 0) else 0) := by
-  rw [fiber_card]
+      + (if c = b then (if q0 b = b then 3 else 0) else 0) := by
+  rw [qd]
   by_cases he : c = b
   · subst c
-    by_cases hf : complement b = b
+    by_cases hf : q0 b = b
     · simp [hf]
-    · have hc : b ≠ complement b := fun h => hf h.symm
+    · have hc : b ≠ q0 b := fun h => hf h.symm
       simp [hf, hc]
-  · by_cases hc : c = complement b
-    · have hf : complement b ≠ b := fun h => he (hc.trans h)
+  · by_cases hc : c = q0 b
+    · have hf : q0 b ≠ b := fun h => he (hc.trans h)
       simp [hc, hf]
     · simp [he, hc]
 
-private theorem sum_fiber {n : ℕ} (b : Letter n) :
-    (∑ c : Letter n, fiber b c) =
+private theorem qf {n : ℕ} (b : q1 n) :
+    (∑ c : q1 n, fiber b c) =
       ((n : ℤ) + 1) * 4 + (((n : ℤ) + 1)^2 - 4) - 3
-        + (if complement b = b then 3 else 0) := by
+        + (if q0 b = b then 3 else 0) := by
   have hsplit :
-      (∑ c : Letter n, (4 + if c = complement b then ((n : ℤ) + 1)^2 - 4 else 0)) =
-        (∑ _ : Letter n, (4 : ℤ)) +
-          (∑ c : Letter n, if c = complement b then ((n : ℤ) + 1)^2 - 4 else 0) :=
+      (∑ c : q1 n, (4 + if c = q0 b then ((n : ℤ) + 1)^2 - 4 else 0)) =
+        (∑ _ : q1 n, (4 : ℤ)) +
+          (∑ c : q1 n, if c = q0 b then ((n : ℤ) + 1)^2 - 4 else 0) :=
     Finset.sum_add_distrib
-  simp_rw [fiber_expanded, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  simp_rw [qa, Finset.sum_add_distrib, Finset.sum_sub_distrib]
   simp [hsplit]
 
-private theorem sum_fixed (n : ℕ) :
-    (∑ b : Letter n, if complement b = b then (3 : ℤ) else 0) =
+private theorem qe (n : ℕ) :
+    (∑ b : q1 n, if q0 b = b then (3 : ℤ) else 0) =
       if Even n then 3 else 0 := by
   by_cases h : Even n
   · have hm := Nat.even_iff.mp h
-    let m : Letter n := ⟨n / 2, by omega⟩
-    have hpoint (b : Letter n) : complement b = b ↔ b = m := by
-      rw [show (complement b = b) ↔ (b = complement b) from eq_comm,
-        ← complement_spec b b]
+    let m : q1 n := ⟨n / 2, by omega⟩
+    have hpoint (b : q1 n) : q0 b = b ↔ b = m := by
+      rw [show (q0 b = b) ↔ (b = q0 b) from eq_comm,
+        ← q3 b b]
       constructor
       · intro hb
         apply Fin.ext
@@ -182,33 +170,33 @@ private theorem sum_fixed (n : ℕ) :
         change n / 2 + n / 2 = n
         omega
     simp [h, hpoint]
-  · have hnone (b : Letter n) : complement b ≠ b := by
+  · have hnone (b : q1 n) : q0 b ≠ b := by
       intro hb
-      have hs := (complement_spec b b).2 hb.symm
+      have hs := (q3 b b).2 hb.symm
       exact h ⟨b.val, hs.symm⟩
     simp [h, hnone]
 
-private theorem count_int (n : ℕ) :
+private theorem qh (n : ℕ) :
     a n = (n : ℤ)^3 + 7 * (n : ℤ)^2 + 4 * (n : ℤ) - 2 +
       (if Even n then 3 else 0) := by
-  rw [count_sum]
-  simp_rw [sum_fiber]
-  rw [Finset.sum_add_distrib, sum_fixed]
+  rw [qg]
+  simp_rw [qf]
+  rw [Finset.sum_add_distrib, qe]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_add, Nat.cast_one]
   ring
 
-private theorem count_rat (n : ℕ) :
+private theorem q7 (n : ℕ) :
     (a n : ℚ) = (n : ℚ)^3 + 7 * (n : ℚ)^2 + 4 * (n : ℚ) - 2 +
       (if Even n then 3 else 0) := by
-  rw [count_int]
+  rw [qh]
   by_cases h : Even n <;> simp only [h, if_true, if_false] <;> push_cast <;> norm_num
 
 private def term (n : ℕ) : ℚ :=
   if n < 1 then 0 else
     (n : ℚ)^3 + 7 * (n : ℚ)^2 + 4 * (n : ℚ) - 2 + (if Even n then 3 else 0)
 
-private theorem series_identity :
+private theorem q8 :
     PowerSeries.mk term * ((1 - X)^4 * (1 + X) : PowerSeries ℚ) =
       X * (10 + 15 * X - 15 * X^2 + 3 * X^3 - X^4) := by
   let P : PowerSeries ℚ := PowerSeries.mk term
@@ -259,12 +247,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a245871.main := by
   · have h : (fun n => if n < 1 then 0 else (OMA.S_oeis_a245871.a n : ℚ)) =
         A245871Proof.term := by
       funext n
-      simp only [A245871Proof.term, A245871Proof.count_rat]
+      simp only [A245871Proof.term, A245871Proof.q7]
     rw [h]
-    exact A245871Proof.series_identity
+    exact A245871Proof.q8
   · intro n _ hn
-    rw [A245871Proof.count_rat, if_pos hn]
+    rw [A245871Proof.q7, if_pos hn]
     ring
   · intro n _ hn
-    rw [A245871Proof.count_rat, if_neg (Nat.not_even_iff_odd.mpr hn)]
+    rw [A245871Proof.q7, if_neg (Nat.not_even_iff_odd.mpr hn)]
     ring
