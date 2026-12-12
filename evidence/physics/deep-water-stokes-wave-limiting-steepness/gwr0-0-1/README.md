@@ -2,10 +2,10 @@
 
 **STATUS (2026-12-13): every proof-level input is closed.**
 
-`run.py` (self-contained, ~3 min on one core; ~5 min in the site's Docker sandbox) prints
+`run.py` (self-contained, ~1 min on one core; ~2.7 min in the site's Docker sandbox) prints
 
     d          = 2.94e-10        (residual at the 319 interior nodes)
-    max_cell   = 3.66775292474875867e-06   (37 056 rigorous T-evaluations)
+    max_cell   = 3.66775292474875867e-06   (13 813 rigorous T-evaluations)
     {"interval": ["0.141045728261057", "0.141081537894218"]}      width 3.581e-5
 
 and the literature value `0.14106348398` lies inside, 1.78e-5 from the lower and 1.79e-5
@@ -93,14 +93,16 @@ measured roundoff):
    N = 320: `[0.14106352148406657, 0.14106374467120916]` (width 2.2e-7).
    The endpoints are printed **rounded outward** (`_fmt15`, exact integer arithmetic).
 
-**Parameters / runtime.** N = 320; 37 056 rigorous evaluations of `T` at ~5-8 ms each, **~3 min at
-one core** (~5 min in the site's Docker sandbox, which caps a submission at 10 min), ~0.2 GB.  The
-sweep is two-pass in the **last cell only**: that cell sits at `s = 0.9999`, where the
-`cosh^2(vmax)` factor of the `T''` pair identity gives `sup|T''| <= ~5e7`, so the generic `1e-7`
-interpolation target would force `K = 8192` by the sampling bound alone; its own sampled residual
-is `3.98e-9`, so the second pass chooses the smallest `K` that keeps its cell bound
-(`3.612e-6`) below the maximum over the other cells (`3.66775292474875867e-6`, set by cell 0) --
-the global maximum, and therefore the printed interval, is bit-for-bit unchanged.  The auxiliary computations (the candidate solve, `s_ext(theta_c)`, the
+**Parameters / runtime.** N = 320; 13 813 rigorous evaluations of `T` at ~5-8 ms each, **~1 min at
+one core** (~2.7 min in the site's Docker sandbox, which caps a submission at 10 min), ~0.2 GB.  The
+per-cell sampling is budgeted by the interpolation bound itself: cell 0 -- whose bound *is* the
+global maximum `3.66775292474875867e-06` -- keeps the generic `1e-7` schedule, while every other
+cell takes the smallest `K` with `(h/K)^2/8 sup|T''| <= worst/2` (the rest of the room covers its
+sampled residual) and doubles `K` only if its measured bound would reach `worst`.  The last cell,
+`s = 0.9999`, where the `cosh^2(vmax)` factor of the `T''` pair identity gives
+`sup|T''| <= ~5e7`, first measures its own (tiny, `~4e-9`) residual and stops at `K = 4096`.  The
+bound formula holds for any `K`, so this is rigorous, and the global maximum -- hence the printed
+interval -- is bit-for-bit unchanged.  The auxiliary computations (the candidate solve, `s_ext(theta_c)`, the
 771 point bounds, the transition constant `corner_transition.py`, the allowance
 `cover_bound.py`, the 517 mid point bounds `midgrid.py`, `Lip`, the global `sup|W''|`) are in
 the project's scratch tree (`.oma/scratch/stokes/`) and are cited in the code comments;

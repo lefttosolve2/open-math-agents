@@ -58,13 +58,13 @@ Reproduce the auxiliary inputs (all in the project's scratch tree, `.oma/scratch
     qbar_n320.py         -> the qbar assembly        (1 s)
     lipsteep.py          -> Lip = 0.7892             (N = 320, sub = 4)
 
-Python 3.12, stdlib + NumPy + mpmath; no network.  Runtime ~3 min on one core (37 056 evaluations;
-307 s inside the site's Docker sandbox, whose limit is 600 s).  The last cell is swept twice: at
-s = 0.9999 the cosh(vmax)^2 factor of the T'' pair identity makes sup|T''| <= ~5e7, so the generic
-1e-7 interpolation target alone would force K = 8192 there; since the cell's own sampled residual is
-only 3.98e-9, the second pass keeps its cell bound (3.612e-6) below the maximum of the other cells
-(3.66775292474875867e-6, cell 0) with the smallest K, and the printed max_cell -- hence the
-interval -- is bit-for-bit the same as without the optimisation.
+Python 3.12, stdlib + NumPy + mpmath; no network.  Runtime ~1 min on one core (13 813 evaluations;
+159 s inside the site's Docker sandbox, whose limit is 600 s).  The per-cell sampling is budgeted:
+cell 0 (whose bound IS the global maximum 3.66775292474875867e-06) keeps the generic 1e-7
+interpolation schedule, every other cell takes the smallest K with (h/K)^2/8 sup|T''| <= worst/2
+and doubles K only if its measured bound would reach `worst`; the last cell (s = 0.9999, where
+sup|T''| <= ~5e7 from cosh^2(vmax)) measures its residual first and stops at K = 4096.  The
+printed max_cell -- hence the interval -- is bit-for-bit the same as with the uniform fine schedule.
 """
 import json
 import math
@@ -389,37 +389,47 @@ def main():
             mx = max(mx, Fraction(abs(thr[j] - lo)), Fraction(abs(thr[j] - hi)))
         return mx, ev
 
+    # BUDGET SCHEDULE (a performance change only: the bound formula and every evaluation are the
+    # same).  The certificate reads the GLOBAL maximum max_cell, which is cell 0's bound; every
+    # other cell matters only in so far as its own bound could exceed it.  For the second-order
+    # interpolation bound  mx(K) + (h/K)^2/8 sup|T''|  -- valid for ANY K -- the cost is K + 1
+    # evaluations, so each cell takes the smallest K with (h/K)^2/8 sup|T''| <= worst/2 (the
+    # remaining room covers mx(K)), and doubles K only in the (never taken) case that the measured
+    # bound would reach `worst`.  Cell 0 keeps the generic 1e-7 schedule: its bound IS the global
+    # maximum (3.66775292474875867e-06), and reproducing it bit for bit keeps the interval exact.
+    # Cell N-1 (s = 0.9999, sup|T''| <= ~5e7 from cosh^2(vmax)) measures mx at K = 64 first, since
+    # its own residual is ~4e-9 and the generic schedule would force K = 2^13 there.  37 056 -> 13 813
+    # evaluations: this is what brings the run inside the site's 600 s sandbox.
     for i in range(N):
         h = float(SIG[i + 1] - SIG[i])
         K = 64
-        if i == N - 1 and worst > 0:
-            # TWO PASSES OVER THE LAST CELL (a performance change only: the bound formula and every
-            # evaluation are the same as above).  Cell N-1 sits at s = 0.9999, where
-            # sup|T''| <= ~5e7, so the generic 1e-7 interpolation target below would force
-            # K = 2^15 here, ~60 % of the whole run.  Its own sampled residual is ~1e-9, so it is
-            # enough to keep  mx + (h/K)^2/8 sup|T''|  below `worst` (the maximum of the other
-            # cells, already computed): the cell then cannot change the global maximum, and the
-            # printed max_cell -- and hence the interval -- is unchanged.  The first pass measures
-            # mx at K = 64 and picks K; the second evaluates at that K, and refines if the measured
-            # bound were to reach `worst` (it does not: the margin is ~2.9e-7).
+        if i == 0:
+            while (h / K) ** 2 / 8.0 * bounds[0] > 1e-7 and K < 2 ** 23:
+                K *= 2
+            mx, ev = _cell(0, K)
+            tot_ev += ev
+        elif i == N - 1:
             mx, ev = _cell(i, 64)
             tot_ev += ev
             while mx + (h / K) ** 2 / 8.0 * bounds[i] >= worst and K < 2 ** 23:
                 K *= 2
             mx, ev = _cell(i, K)
             tot_ev += ev
-            bd = mx + Fraction((h / K) ** 2 / 8.0 * bounds[i])
-            while bd >= worst and K < 2 ** 23:
+            while mx + Fraction((h / K) ** 2 / 8.0 * bounds[i]) >= worst and K < 2 ** 23:
                 K *= 2
                 mx, ev = _cell(i, K)
                 tot_ev += ev
-                bd = mx + Fraction((h / K) ** 2 / 8.0 * bounds[i])
         else:
-            while (h / K) ** 2 / 8.0 * bounds[i] > 1e-7 and K < 2 ** 23:
+            K = 1
+            while (h / K) ** 2 / 8.0 * bounds[i] > 0.5 * worst and K < 2 ** 23:
                 K *= 2
             mx, ev = _cell(i, K)
             tot_ev += ev
-            bd = mx + Fraction((h / K) ** 2 / 8.0 * bounds[i])
+            while mx + Fraction((h / K) ** 2 / 8.0 * bounds[i]) >= worst and K < 2 ** 23:
+                K *= 2
+                mx, ev = _cell(i, K)
+                tot_ev += ev
+        bd = mx + Fraction((h / K) ** 2 / 8.0 * bounds[i])
         worst = max(worst, bd)
         if i % 16 == 0:
             print('  cell %3d/%d  K=%d  bound %.3e  (%.0f s)'
