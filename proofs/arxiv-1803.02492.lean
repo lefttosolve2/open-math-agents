@@ -1,5 +1,5 @@
 import OMAStatements.S_arxiv_1803_02492
-import Mathlib
+open Finset
 
 open OMA.S_arxiv_1803_02492
 
@@ -24,83 +24,83 @@ private lemma card_halfDisk_erase (n : ℕ) (i : ZMod (2 * n + 2)) :
     ((halfDisk n i).erase i).card = n + 1 := by
   have hi : i ∈ halfDisk n i := by
     simp [halfDisk]
-  rw [Finset.card_erase_of_mem hi]
+  rw [card_erase_of_mem hi]
   have hcard : (halfDisk n i).card = n + 2 := by
-    have hbij : (halfDisk n i).card = (Finset.range (n + 2)).card := by
-      refine Finset.card_bij (fun x _ => (x - i).val) ?_ ?_ ?_
+    have hbij : (halfDisk n i).card = (range (n + 2)).card := by
+      refine card_bij (fun x _ => (x - i).val) ?_ ?_ ?_
       · intro x hx
-        simp only [halfDisk, Finset.mem_filter, Finset.mem_univ, true_and] at hx
-        exact Finset.mem_range.mpr (by omega)
+        simp only [halfDisk, mem_filter, mem_univ, true_and] at hx
+        exact mem_range.mpr (by omega)
       · intro x₁ _ x₂ _ h
         have : x₁ - i = x₂ - i := ZMod.val_injective _ h
         exact sub_left_inj.mp this
       · intro k hk
-        rw [Finset.mem_range] at hk
+        rw [mem_range] at hk
         refine ⟨i + (k : ZMod (2 * n + 2)), ?_, ?_⟩
-        · simp only [halfDisk, Finset.mem_filter, Finset.mem_univ, true_and, add_sub_cancel_left]
+        · simp only [halfDisk, mem_filter, mem_univ, true_and, add_sub_cancel_left]
           rw [ZMod.val_natCast_of_lt (by omega)]
           omega
         · simp only [add_sub_cancel_left]
           exact ZMod.val_natCast_of_lt (by omega)
-    rw [hbij, Finset.card_range]
+    rw [hbij, card_range]
   omega
 
 private lemma card_Q₁ (n : ℕ) :
     (Q₁ n).card = (2 * n + 2) * (n + 1).choose 3 := by
   let F : ZMod (2 * n + 2) → Finset (Finset (ZMod (2 * n + 2))) :=
     fun i => (((halfDisk n i).erase i).powersetCard 3).image (insert i)
-  have hQeq : Q₁ n = Finset.univ.biUnion F := by
+  have hQeq : Q₁ n = univ.biUnion F := by
     ext S
-    simp only [Q₁, Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and,
-               Finset.mem_biUnion, Finset.mem_univ, F, Finset.mem_image]
+    simp only [Q₁, mem_filter, mem_powersetCard, subset_univ, true_and,
+               mem_biUnion, mem_univ, F, mem_image]
     constructor
     · rintro ⟨hScard, k, hSk⟩
-      have hSne : S.Nonempty := Finset.card_pos.mp (by omega)
-      obtain ⟨i, hiS, himin⟩ := Finset.exists_min_image S (fun x => (x - k).val) hSne
-      refine ⟨i, S.erase i, ⟨?_, ?_⟩, Finset.insert_erase hiS⟩
+      have hSne : S.Nonempty := card_pos.mp (by omega)
+      obtain ⟨i, hiS, himin⟩ := exists_min_image S (fun x => (x - k).val) hSne
+      refine ⟨i, S.erase i, ⟨?_, ?_⟩, insert_erase hiS⟩
       · intro x hx
-        rw [Finset.mem_erase] at hx ⊢
+        rw [mem_erase] at hx ⊢
         refine ⟨hx.1, ?_⟩
-        have hxk : (x - k).val ≤ n + 1 := (Finset.mem_filter.mp (hSk hx.2)).2
+        have hxk : (x - k).val ≤ n + 1 := (mem_filter.mp (hSk hx.2)).2
         have hle : (i - k).val ≤ (x - k).val := himin x hx.2
         have hxi : x - i = (x - k) - (i - k) := by ring
-        simp only [halfDisk, Finset.mem_filter, Finset.mem_univ, true_and]
+        simp only [halfDisk, mem_filter, mem_univ, true_and]
         rw [hxi, zmod_val_sub_of_le hle]
         omega
-      · rw [Finset.card_erase_of_mem hiS, hScard]
+      · rw [card_erase_of_mem hiS, hScard]
     · rintro ⟨i, T, ⟨hTsub, hTcard⟩, rfl⟩
-      have hiT : i ∉ T := fun hi => (Finset.mem_erase.mp (hTsub hi)).1 rfl
+      have hiT : i ∉ T := fun hi => (mem_erase.mp (hTsub hi)).1 rfl
       refine ⟨?_, i, ?_⟩
-      · rw [Finset.card_insert_of_notMem hiT, hTcard]
+      · rw [card_insert_of_notMem hiT, hTcard]
       · intro x hx
-        rcases Finset.mem_insert.mp hx with rfl | hxT
+        rcases mem_insert.mp hx with rfl | hxT
         · simp [halfDisk]
-        · exact (Finset.mem_erase.mp (hTsub hxT)).2
-  have hdisj : Set.PairwiseDisjoint (Finset.univ : Finset (ZMod (2 * n + 2))) F := by
+        · exact (mem_erase.mp (hTsub hxT)).2
+  have hdisj : Set.PairwiseDisjoint (univ : Finset (ZMod (2 * n + 2))) F := by
     intro i _ j _ hij
     change Disjoint (F i) (F j)
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro S hSi hSj
-    simp only [F, Finset.mem_image, Finset.mem_powersetCard] at hSi hSj
+    simp only [F, mem_image, mem_powersetCard] at hSi hSj
     obtain ⟨T₁, ⟨hT₁sub, hT₁card⟩, rfl⟩ := hSi
     obtain ⟨T₂, ⟨hT₂sub, hT₂card⟩, hSeq⟩ := hSj
-    have hiT₁ : i ∉ T₁ := fun h => (Finset.mem_erase.mp (hT₁sub h)).1 rfl
-    have hScard : (insert i T₁).card = 4 := by rw [Finset.card_insert_of_notMem hiT₁, hT₁card]
+    have hiT₁ : i ∉ T₁ := fun h => (mem_erase.mp (hT₁sub h)).1 rfl
+    have hScard : (insert i T₁).card = 4 := by rw [card_insert_of_notMem hiT₁, hT₁card]
     have hSi_sub : insert i T₁ ⊆ halfDisk n i := by
       intro x hx
-      rcases Finset.mem_insert.mp hx with rfl | hxT
+      rcases mem_insert.mp hx with rfl | hxT
       · simp [halfDisk]
-      · exact (Finset.mem_erase.mp (hT₁sub hxT)).2
+      · exact (mem_erase.mp (hT₁sub hxT)).2
     have hSj_sub : insert i T₁ ⊆ halfDisk n j := by
       rw [← hSeq]
       intro x hx
-      rcases Finset.mem_insert.mp hx with rfl | hxT
+      rcases mem_insert.mp hx with rfl | hxT
       · simp [halfDisk]
-      · exact (Finset.mem_erase.mp (hT₂sub hxT)).2
-    have hjS : j ∈ insert i T₁ := by rw [← hSeq]; exact Finset.mem_insert_self j T₂
-    have hiS : i ∈ insert i T₁ := Finset.mem_insert_self i T₁
-    have hji_le : (j - i).val ≤ n + 1 := (Finset.mem_filter.mp (hSi_sub hjS)).2
-    have hij_le : (i - j).val ≤ n + 1 := (Finset.mem_filter.mp (hSj_sub hiS)).2
+      · exact (mem_erase.mp (hT₂sub hxT)).2
+    have hjS : j ∈ insert i T₁ := by rw [← hSeq]; exact mem_insert_self j T₂
+    have hiS : i ∈ insert i T₁ := mem_insert_self i T₁
+    have hji_le : (j - i).val ≤ n + 1 := (mem_filter.mp (hSi_sub hjS)).2
+    have hij_le : (i - j).val ≤ n + 1 := (mem_filter.mp (hSj_sub hiS)).2
     have hji_ne : j - i ≠ 0 := sub_ne_zero.mpr hij.symm
     have hsum_val : (j - i).val + (i - j).val = 2 * n + 2 := by
       have := zmod_val_add_neg hji_ne
@@ -108,8 +108,8 @@ private lemma card_Q₁ (n : ℕ) :
     have hji_eq : (j - i).val = n + 1 := by omega
     have hsub2 : insert i T₁ ⊆ ({i, j} : Finset (ZMod (2 * n + 2))) := by
       intro x hx
-      have hxi_le : (x - i).val ≤ n + 1 := (Finset.mem_filter.mp (hSi_sub hx)).2
-      have hxj_le : (x - j).val ≤ n + 1 := (Finset.mem_filter.mp (hSj_sub hx)).2
+      have hxi_le : (x - i).val ≤ n + 1 := (mem_filter.mp (hSi_sub hx)).2
+      have hxj_le : (x - j).val ≤ n + 1 := (mem_filter.mp (hSj_sub hx)).2
       by_cases h0 : (x - i).val = 0
       · have : x - i = 0 := (ZMod.val_eq_zero _).mp h0
         simp [sub_eq_zero.mp this]
@@ -125,21 +125,21 @@ private lemma card_Q₁ (n : ℕ) :
             rw [hxj_eq, ZMod.val_natCast_of_lt (by omega)]
           omega
     have hle2 : (insert i T₁).card ≤ ({i, j} : Finset (ZMod (2 * n + 2))).card :=
-      Finset.card_le_card hsub2
-    have h2 : ({i, j} : Finset (ZMod (2 * n + 2))).card ≤ 2 := Finset.card_le_two
+      card_le_card hsub2
+    have h2 : ({i, j} : Finset (ZMod (2 * n + 2))).card ≤ 2 := card_le_two
     omega
-  rw [hQeq, Finset.card_biUnion hdisj]
+  rw [hQeq, card_biUnion hdisj]
   have hFcard : ∀ i : ZMod (2 * n + 2), (F i).card = (n + 1).choose 3 := by
     intro i
     dsimp only [F]
-    rw [Finset.card_image_of_injOn]
-    · rw [Finset.card_powersetCard, card_halfDisk_erase]
+    rw [card_image_of_injOn]
+    · rw [card_powersetCard, card_halfDisk_erase]
     · intro T₁ hT₁ T₂ hT₂ heq
-      rw [Finset.mem_coe, Finset.mem_powersetCard] at hT₁ hT₂
-      have hi1 : i ∉ T₁ := fun h => (Finset.mem_erase.mp (hT₁.1 h)).1 rfl
-      have hi2 : i ∉ T₂ := fun h => (Finset.mem_erase.mp (hT₂.1 h)).1 rfl
+      rw [mem_coe, mem_powersetCard] at hT₁ hT₂
+      have hi1 : i ∉ T₁ := fun h => (mem_erase.mp (hT₁.1 h)).1 rfl
+      have hi2 : i ∉ T₂ := fun h => (mem_erase.mp (hT₂.1 h)).1 rfl
       have := congrArg (fun s => s.erase i) heq
-      simpa [Finset.erase_insert hi1, Finset.erase_insert hi2] using this
+      simpa [erase_insert hi1, erase_insert hi2] using this
   simp [hFcard, ZMod.card]
 
 private lemma choose_poly_id (n : ℕ) :
