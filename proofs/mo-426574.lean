@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_426574
-import Mathlib
+open Finset
 
 open OMA.S_mo_426574
 
@@ -8,7 +8,7 @@ namespace OMA.S_mo_426574
 private theorem exists_absent (s : Finset ℕ) : ∃ n, n ∉ s := by
   refine ⟨s.sup id + 1, ?_⟩
   intro hm
-  have h := Finset.le_sup (f := id) hm
+  have h := le_sup (f := id) hm
   change s.sup id + 1 ≤ s.sup id at h
   omega
 
@@ -31,15 +31,15 @@ private theorem firstAbsent_lt_up (s : Finset ℕ) : firstAbsent s < firstAbsent
   by_contra h
   have hl : firstAbsent (up s) ≤ firstAbsent s := by omega
   rcases lt_or_eq_of_le hl with hlt | heq
-  · exact absent (up s) (Finset.mem_insert_of_mem (present hlt))
+  · exact absent (up s) (mem_insert_of_mem (present hlt))
   · apply absent (up s)
     rw [heq]
-    exact Finset.mem_insert_self _ _
+    exact mem_insert_self _ _
 
 private theorem reached (n : ℕ) :
-    ∀ s : Finset ℕ, n ∉ s → ∃ i : ℕ, (up^[i]) s = s ∪ Finset.range n := by
+    ∀ s : Finset ℕ, n ∉ s → ∃ i : ℕ, (up^[i]) s = s ∪ range n := by
   suffices h : ∀ d, ∀ s : Finset ℕ, n - firstAbsent s = d →
-      n ∉ s → ∃ i : ℕ, (up^[i]) s = s ∪ Finset.range n by
+      n ∉ s → ∃ i : ℕ, (up^[i]) s = s ∪ range n by
     intro s hn
     exact h _ s rfl hn
   intro d
@@ -56,7 +56,7 @@ private theorem reached (n : ℕ) :
       refine ⟨i + 1, ?_⟩
       rw [Function.iterate_succ_apply, hi]
       ext k
-      simp only [up, Finset.mem_union, Finset.mem_insert, Finset.mem_range]
+      simp only [up, mem_union, mem_insert, mem_range]
       constructor
       · rintro ((rfl | hk) | hk)
         · exact Or.inr hs
@@ -66,17 +66,17 @@ private theorem reached (n : ℕ) :
         · exact Or.inl (Or.inr hk)
         · exact Or.inr hk
     · refine ⟨0, ?_⟩
-      change s = s ∪ Finset.range n
-      apply (Finset.union_eq_left.mpr ?_).symm
+      change s = s ∪ range n
+      apply (union_eq_left.mpr ?_).symm
       intro k hk
-      exact present (by simpa [hs] using Finset.mem_range.mp hk)
+      exact present (by simpa [hs] using mem_range.mp hk)
 
 private theorem iter_subset (s : Finset ℕ) (i : ℕ) : s ⊆ (up^[i]) s := by
   induction i with
-  | zero => exact Finset.Subset.rfl
+  | zero => exact Subset.rfl
   | succ i ih =>
     rw [Function.iterate_succ_apply']
-    exact fun _ hk => Finset.mem_insert_of_mem (ih hk)
+    exact fun _ hk => mem_insert_of_mem (ih hk)
 
 private theorem iter_height (s : Finset ℕ) (i : ℕ) :
     firstAbsent s + i ≤ firstAbsent ((up^[i]) s) := by
@@ -88,16 +88,16 @@ private theorem iter_height (s : Finset ℕ) (i : ℕ) :
     omega
 
 private def branches (s : Finset ℕ) (m : ℕ) (i : Fin (m + 1)) : Finset ℕ :=
-  s \ Finset.Ico (m - i.val) m
+  s \ Ico (m - i.val) m
 
 private theorem branch_height {s : Finset ℕ} {a b : ℕ}
     (ha : a < b) (hb : b ≤ firstAbsent s) :
-    firstAbsent (s \ Finset.Ico a b) = a := by
+    firstAbsent (s \ Ico a b) = a := by
   apply firstAbsent_eq
   · intro hm
-    exact (Finset.mem_sdiff.mp hm).2 (Finset.mem_Ico.mpr ⟨le_rfl, ha⟩)
+    exact (mem_sdiff.mp hm).2 (mem_Ico.mpr ⟨le_rfl, ha⟩)
   · intro n hn
-    exact Finset.mem_sdiff.mpr ⟨present (by omega), by simp [not_le_of_gt hn]⟩
+    exact mem_sdiff.mpr ⟨present (by omega), by simp [not_le_of_gt hn]⟩
 
 private theorem branch_path {s : Finset ℕ} {m : ℕ} (hm : m ≤ firstAbsent s) :
     DownPath up s (branches s m) := by
@@ -107,11 +107,11 @@ private theorem branch_path {s : Finset ℕ} {m : ℕ} (hm : m ≤ firstAbsent s
     let a := m - (i.val + 1)
     have ha : a < m := by have := i.isLt; omega
     have ha' : a + 1 = m - i.val := by have := i.isLt; omega
-    change up (s \ Finset.Ico a m) = s \ Finset.Ico (m - i.val) m
+    change up (s \ Ico a m) = s \ Ico (m - i.val) m
     rw [up, branch_height ha hm, ← ha']
     have hmem : a ∈ s := present (lt_of_lt_of_le ha hm)
     ext k
-    simp only [Finset.mem_insert, Finset.mem_sdiff, Finset.mem_Ico]
+    simp only [mem_insert, mem_sdiff, mem_Ico]
     by_cases hka : k = a
     · subst k
       exact iff_of_true (Or.inl rfl) ⟨hmem, by omega⟩
@@ -125,14 +125,14 @@ private theorem separated (s : Finset ℕ) (n : ℕ) :
   constructor
   · rintro ⟨h, hn⟩
     obtain ⟨i, hi⟩ := reached n s hn
-    have hu : firstAbsent (s ∪ Finset.range n) = n := by
+    have hu : firstAbsent (s ∪ range n) = n := by
       apply firstAbsent_eq (by simp [hn])
-      exact fun k hk => Finset.mem_union_right _ (Finset.mem_range.mpr hk)
+      exact fun k hk => mem_union_right _ (mem_range.mpr hk)
     refine ⟨i, ?_, hi ▸ hu⟩
     by_contra hip
     have hz : i = 0 := by omega
     subst i
-    change s = s ∪ Finset.range n at hi
+    change s = s ∪ range n at hi
     rw [← hi] at hu
     omega
   · rintro ⟨i, hi, h⟩
@@ -160,17 +160,17 @@ theorem OMA.solution : type_of% @OMA.S_mo_426574.main := by
       exact not_iff_not.mp hmem
   · intro s t
     let n := max (s.sup id) (t.sup id) + 1
-    have hs : s ⊆ Finset.range n := by
+    have hs : s ⊆ range n := by
       intro k hk
-      have h := Finset.le_sup (f := id) hk
-      exact Finset.mem_range.mpr (by change k ≤ s.sup id at h; dsimp [n]; omega)
-    have ht : t ⊆ Finset.range n := by
+      have h := le_sup (f := id) hk
+      exact mem_range.mpr (by change k ≤ s.sup id at h; dsimp [n]; omega)
+    have ht : t ⊆ range n := by
       intro k hk
-      have h := Finset.le_sup (f := id) hk
-      exact Finset.mem_range.mpr (by change k ≤ t.sup id at h; dsimp [n]; omega)
+      have h := le_sup (f := id) hk
+      exact mem_range.mpr (by change k ≤ t.sup id at h; dsimp [n]; omega)
     obtain ⟨i, hi⟩ := reached n s (fun hn => by simpa using hs hn)
     obtain ⟨j, hj⟩ := reached n t (fun hn => by simpa using ht hn)
-    exact ⟨i, j, by rw [hi, hj, Finset.union_eq_right.mpr hs, Finset.union_eq_right.mpr ht]⟩
+    exact ⟨i, j, by rw [hi, hj, union_eq_right.mpr hs, union_eq_right.mpr ht]⟩
   · intro s i hi heq
     have h := iter_height s i
     rw [heq] at h
@@ -206,26 +206,26 @@ theorem OMA.solution : type_of% @OMA.S_mo_426574.main := by
     · intro heq
       have hjBound := j.isLt
       have hn : n.val - 1 ∈ branches s m.val i := by
-        apply Finset.mem_sdiff.mpr
+        apply mem_sdiff.mpr
         exact ⟨present (by have := n.isLt; omega), fun h₁ => by
-          have := (Finset.mem_Ico.mp h₁).2
+          have := (mem_Ico.mp h₁).2
           omega⟩
       change branches s m.val i = branches s n.val j at heq
       rw [heq] at hn
-      exact (Finset.mem_sdiff.mp hn).2 (Finset.mem_Ico.mpr ⟨by omega, by omega⟩)
+      exact (mem_sdiff.mp hn).2 (mem_Ico.mpr ⟨by omega, by omega⟩)
     · intro heq
       have hiBound := i.isLt
       have hm : m.val - 1 ∈ branches s n.val j := by
-        apply Finset.mem_sdiff.mpr
+        apply mem_sdiff.mpr
         exact ⟨present (by have := m.isLt; omega), fun h₁ => by
-          have := (Finset.mem_Ico.mp h₁).2
+          have := (mem_Ico.mp h₁).2
           omega⟩
       change branches s m.val i = branches s n.val j at heq
       rw [← heq] at hm
-      exact (Finset.mem_sdiff.mp hm).2 (Finset.mem_Ico.mpr ⟨by omega, by omega⟩)
+      exact (mem_sdiff.mp hm).2 (mem_Ico.mpr ⟨by omega, by omega⟩)
   · intro n
-    exact ⟨Finset.range n, firstAbsent_eq (by simp) (fun k hk => Finset.mem_range.mpr hk)⟩
+    exact ⟨range n, firstAbsent_eq (by simp) (fun k hk => mem_range.mpr hk)⟩
   · intro s
     change (ZFSet.powerset^[(up s).card]) ∅ = ((ZFSet.powerset^[s.card]) ∅).powerset
-    rw [up, Finset.card_insert_of_notMem (absent s), Function.iterate_succ_apply']
+    rw [up, card_insert_of_notMem (absent s), Function.iterate_succ_apply']
   · exact separated
