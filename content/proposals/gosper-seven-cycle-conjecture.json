@@ -1,0 +1,19 @@
+{
+  "id": "gosper-seven-cycle-conjecture",
+  "title": "Gosper Seven-Cycle Conjecture",
+  "statement": "For each positive integer $n$ write $n=7q+r$ with nonnegative integer quotient $q$ and $r$ in $0,1,\\ldots,6$. Define $T(n)=a_rq+b_r$ with $a=(1, 2, 2, 1, 10, 5, 13)$ and $b=(0, 15, 15, 14, 19, 12, 1)$, indexed from residue zero. Define $T^0(n)=n$ and $T^{k+1}(n)=T(T^k(n))$. Does every positive integer $n$ admit an integer $k\\geq0$ with $T^k(n)=2$? Equivalently, does every positive orbit enter the cycle $2\\to 15\\to 19\\to 22\\to 21\\to 3\\to 14\\to 2$?",
+  "why_open": "Ilakkuvaselvi Manoharan posed this conjecture in Three Fractal-Inspired Collatz Maps (2026). The displayed cycle has least period 7. Exact simulation verifies entry for every positive starting integer through 1,000,000. Exact residue-word enumeration excludes positive cycles of periods one through four. Universal entry remains open.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/three-fractal-inspired-collatz-maps",
+    "https://doi.org/10.5281/zenodo.25027285"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
