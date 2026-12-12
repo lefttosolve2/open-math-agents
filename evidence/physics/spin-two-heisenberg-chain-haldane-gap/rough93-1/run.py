@@ -1143,6 +1143,15 @@ def certify_w7_su2_z2_blocks(pathsW, swap_float, eps_ent, alpha_q, a_q):
                 except RuntimeError:
                     threshold = fallback
                     err_used = check_threshold(threshold, shift)
+                fine_shift = max(shift * 0.001, 2.0 * e_tot)
+                fine = min(Fraction(-1, 10**8),
+                           Fraction(math.floor((eig - 1.1 * fine_shift) * 10**12), 10**12))
+                if fine > threshold:
+                    try:
+                        err_used = check_threshold(fine, fine_shift)
+                        threshold = fine
+                    except RuntimeError:
+                        pass
                 accepted.append(threshold)
                 if err_used > max_err_here:
                     max_err_here = err_used
@@ -1184,7 +1193,7 @@ def main():
     delta_exact_q = Fraction(-4, 3) * e_lo_q / Sz_lb_q
 
     # Outward-round UP to exact rational with denominator 10000 (reduced via Fraction)!
-    q_round = 10**10
+    q_round = 10**15
     num_up = (delta_exact_q.numerator * q_round + delta_exact_q.denominator - 1) // delta_exact_q.denominator
     delta_out = Fraction(num_up, q_round)
     if not (delta_exact_q <= delta_out):
