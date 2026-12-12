@@ -1740,10 +1740,12 @@ private theorem viaRows (n : ℕ) (row : ℕ → ℕ) (hlen : n < 1023) (h : Row
   · exact lower i j h
 
 
+
+private def rowAt (n : ℕ) (row : ℕ → ℕ) (l r : ℕ) (h : RowRange n row l r := by exact viaCheck (by decide +kernel)) : PLift (RowRange n row l r) := ⟨h⟩
 set_option maxRecDepth 16000 in
 /- Each row interval is checked as a data declaration. Projecting its proof below
 keeps the kernel checks in order when elaborating a large family of intervals. -/
-private def c2_0 : PLift (RowRange 2 hadRow2 0 2) := ⟨viaCheck (by decide +kernel)⟩
+private def c2_0 := rowAt 2 hadRow2 0 2
 
 private theorem g2 : gramWitness 2 := viaRows _ _ (by decide) c2_0.down
 
@@ -1792,40 +1794,40 @@ private theorem g84 : gramWitness 84 := fromColumns (PaleyHadamard.typeI 83 ((is
 private theorem g88 : gramWitness 88 := gram_product (by decide) (by decide) g2 g44
 
 set_option maxRecDepth 16000 in
-private def c92_0 : PLift (RowRange 92 hadRow92 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_0 := rowAt 92 hadRow92 0 8
 
 set_option maxRecDepth 16000 in
-private def c92_8 : PLift (RowRange 92 hadRow92 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_8 := rowAt 92 hadRow92 8 16
 
 set_option maxRecDepth 16000 in
-private def c92_16 : PLift (RowRange 92 hadRow92 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_16 := rowAt 92 hadRow92 16 24
 
 set_option maxRecDepth 16000 in
-private def c92_24 : PLift (RowRange 92 hadRow92 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_24 := rowAt 92 hadRow92 24 32
 
 set_option maxRecDepth 16000 in
-private def c92_32 : PLift (RowRange 92 hadRow92 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_32 := rowAt 92 hadRow92 32 40
 
 set_option maxRecDepth 16000 in
-private def c92_40 : PLift (RowRange 92 hadRow92 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_40 := rowAt 92 hadRow92 40 48
 
 set_option maxRecDepth 16000 in
-private def c92_48 : PLift (RowRange 92 hadRow92 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_48 := rowAt 92 hadRow92 48 56
 
 set_option maxRecDepth 16000 in
-private def c92_56 : PLift (RowRange 92 hadRow92 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_56 := rowAt 92 hadRow92 56 64
 
 set_option maxRecDepth 16000 in
-private def c92_64 : PLift (RowRange 92 hadRow92 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_64 := rowAt 92 hadRow92 64 72
 
 set_option maxRecDepth 16000 in
-private def c92_72 : PLift (RowRange 92 hadRow92 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_72 := rowAt 92 hadRow92 72 80
 
 set_option maxRecDepth 16000 in
-private def c92_80 : PLift (RowRange 92 hadRow92 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_80 := rowAt 92 hadRow92 80 88
 
 set_option maxRecDepth 16000 in
-private def c92_88 : PLift (RowRange 92 hadRow92 88 92) := ⟨viaCheck (by decide +kernel)⟩
+private def c92_88 := rowAt 92 hadRow92 88 92
 
 private theorem g92 : gramWitness 92 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit c92_0.down c92_8.down) (viaSplit c92_16.down c92_24.down)) (viaSplit (viaSplit c92_32.down c92_40.down) (viaSplit c92_48.down c92_56.down))) (viaSplit (viaSplit c92_64.down c92_72.down) (viaSplit c92_80.down c92_88.down)))
 
@@ -1840,49 +1842,49 @@ private theorem g108 : gramWitness 108 := fromColumns (PaleyHadamard.typeI 107 (
 private theorem g112 : gramWitness 112 := gram_product (by decide) (by decide) g2 g56
 
 set_option maxRecDepth 16000 in
-private def c116_0 : PLift (RowRange 116 hadRow116 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_0 := rowAt 116 hadRow116 0 8
 
 set_option maxRecDepth 16000 in
-private def c116_8 : PLift (RowRange 116 hadRow116 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_8 := rowAt 116 hadRow116 8 16
 
 set_option maxRecDepth 16000 in
-private def c116_16 : PLift (RowRange 116 hadRow116 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_16 := rowAt 116 hadRow116 16 24
 
 set_option maxRecDepth 16000 in
-private def c116_24 : PLift (RowRange 116 hadRow116 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_24 := rowAt 116 hadRow116 24 32
 
 set_option maxRecDepth 16000 in
-private def c116_32 : PLift (RowRange 116 hadRow116 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_32 := rowAt 116 hadRow116 32 40
 
 set_option maxRecDepth 16000 in
-private def c116_40 : PLift (RowRange 116 hadRow116 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_40 := rowAt 116 hadRow116 40 48
 
 set_option maxRecDepth 16000 in
-private def c116_48 : PLift (RowRange 116 hadRow116 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_48 := rowAt 116 hadRow116 48 56
 
 set_option maxRecDepth 16000 in
-private def c116_56 : PLift (RowRange 116 hadRow116 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_56 := rowAt 116 hadRow116 56 64
 
 set_option maxRecDepth 16000 in
-private def c116_64 : PLift (RowRange 116 hadRow116 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_64 := rowAt 116 hadRow116 64 72
 
 set_option maxRecDepth 16000 in
-private def c116_72 : PLift (RowRange 116 hadRow116 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_72 := rowAt 116 hadRow116 72 80
 
 set_option maxRecDepth 16000 in
-private def c116_80 : PLift (RowRange 116 hadRow116 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_80 := rowAt 116 hadRow116 80 88
 
 set_option maxRecDepth 16000 in
-private def c116_88 : PLift (RowRange 116 hadRow116 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_88 := rowAt 116 hadRow116 88 96
 
 set_option maxRecDepth 16000 in
-private def c116_96 : PLift (RowRange 116 hadRow116 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_96 := rowAt 116 hadRow116 96 104
 
 set_option maxRecDepth 16000 in
-private def c116_104 : PLift (RowRange 116 hadRow116 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_104 := rowAt 116 hadRow116 104 112
 
 set_option maxRecDepth 16000 in
-private def c116_112 : PLift (RowRange 116 hadRow116 112 116) := ⟨viaCheck (by decide +kernel)⟩
+private def c116_112 := rowAt 116 hadRow116 112 116
 
 private theorem g116 : gramWitness 116 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit c116_0.down c116_8.down) (viaSplit c116_16.down c116_24.down)) (viaSplit (viaSplit c116_32.down c116_40.down) (viaSplit c116_48.down c116_56.down))) (viaSplit (viaSplit (viaSplit c116_64.down c116_72.down) (viaSplit c116_80.down c116_88.down)) (viaSplit (viaSplit c116_96.down c116_104.down) c116_112.down)))
 
@@ -1905,64 +1907,64 @@ private theorem g148 : gramWitness 148 := fromColumns (PaleyHadamard.typeII 73 (
 private theorem g152 : gramWitness 152 := gram_product (by decide) (by decide) g2 g76
 
 set_option maxRecDepth 16000 in
-private def c156_0 : PLift (RowRange 156 hadRow156 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_0 := rowAt 156 hadRow156 0 8
 
 set_option maxRecDepth 16000 in
-private def c156_8 : PLift (RowRange 156 hadRow156 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_8 := rowAt 156 hadRow156 8 16
 
 set_option maxRecDepth 16000 in
-private def c156_16 : PLift (RowRange 156 hadRow156 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_16 := rowAt 156 hadRow156 16 24
 
 set_option maxRecDepth 16000 in
-private def c156_24 : PLift (RowRange 156 hadRow156 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_24 := rowAt 156 hadRow156 24 32
 
 set_option maxRecDepth 16000 in
-private def c156_32 : PLift (RowRange 156 hadRow156 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_32 := rowAt 156 hadRow156 32 40
 
 set_option maxRecDepth 16000 in
-private def c156_40 : PLift (RowRange 156 hadRow156 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_40 := rowAt 156 hadRow156 40 48
 
 set_option maxRecDepth 16000 in
-private def c156_48 : PLift (RowRange 156 hadRow156 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_48 := rowAt 156 hadRow156 48 56
 
 set_option maxRecDepth 16000 in
-private def c156_56 : PLift (RowRange 156 hadRow156 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_56 := rowAt 156 hadRow156 56 64
 
 set_option maxRecDepth 16000 in
-private def c156_64 : PLift (RowRange 156 hadRow156 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_64 := rowAt 156 hadRow156 64 72
 
 set_option maxRecDepth 16000 in
-private def c156_72 : PLift (RowRange 156 hadRow156 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_72 := rowAt 156 hadRow156 72 80
 
 set_option maxRecDepth 16000 in
-private def c156_80 : PLift (RowRange 156 hadRow156 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_80 := rowAt 156 hadRow156 80 88
 
 set_option maxRecDepth 16000 in
-private def c156_88 : PLift (RowRange 156 hadRow156 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_88 := rowAt 156 hadRow156 88 96
 
 set_option maxRecDepth 16000 in
-private def c156_96 : PLift (RowRange 156 hadRow156 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_96 := rowAt 156 hadRow156 96 104
 
 set_option maxRecDepth 16000 in
-private def c156_104 : PLift (RowRange 156 hadRow156 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_104 := rowAt 156 hadRow156 104 112
 
 set_option maxRecDepth 16000 in
-private def c156_112 : PLift (RowRange 156 hadRow156 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_112 := rowAt 156 hadRow156 112 120
 
 set_option maxRecDepth 16000 in
-private def c156_120 : PLift (RowRange 156 hadRow156 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_120 := rowAt 156 hadRow156 120 128
 
 set_option maxRecDepth 16000 in
-private def c156_128 : PLift (RowRange 156 hadRow156 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_128 := rowAt 156 hadRow156 128 136
 
 set_option maxRecDepth 16000 in
-private def c156_136 : PLift (RowRange 156 hadRow156 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_136 := rowAt 156 hadRow156 136 144
 
 set_option maxRecDepth 16000 in
-private def c156_144 : PLift (RowRange 156 hadRow156 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_144 := rowAt 156 hadRow156 144 152
 
 set_option maxRecDepth 16000 in
-private def c156_152 : PLift (RowRange 156 hadRow156 152 156) := ⟨viaCheck (by decide +kernel)⟩
+private def c156_152 := rowAt 156 hadRow156 152 156
 
 private theorem g156 : gramWitness 156 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c156_0.down c156_8.down) (viaSplit c156_16.down c156_24.down)) (viaSplit (viaSplit c156_32.down c156_40.down) (viaSplit c156_48.down c156_56.down))) (viaSplit (viaSplit (viaSplit c156_64.down c156_72.down) (viaSplit c156_80.down c156_88.down)) (viaSplit (viaSplit c156_96.down c156_104.down) (viaSplit c156_112.down c156_120.down)))) (viaSplit (viaSplit c156_128.down c156_136.down) (viaSplit c156_144.down c156_152.down)))
 
@@ -1973,70 +1975,70 @@ private theorem g164 : gramWitness 164 := fromColumns (PaleyHadamard.typeI 163 (
 private theorem g168 : gramWitness 168 := gram_product (by decide) (by decide) g2 g84
 
 set_option maxRecDepth 16000 in
-private def c172_0 : PLift (RowRange 172 hadRow172 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_0 := rowAt 172 hadRow172 0 8
 
 set_option maxRecDepth 16000 in
-private def c172_8 : PLift (RowRange 172 hadRow172 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_8 := rowAt 172 hadRow172 8 16
 
 set_option maxRecDepth 16000 in
-private def c172_16 : PLift (RowRange 172 hadRow172 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_16 := rowAt 172 hadRow172 16 24
 
 set_option maxRecDepth 16000 in
-private def c172_24 : PLift (RowRange 172 hadRow172 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_24 := rowAt 172 hadRow172 24 32
 
 set_option maxRecDepth 16000 in
-private def c172_32 : PLift (RowRange 172 hadRow172 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_32 := rowAt 172 hadRow172 32 40
 
 set_option maxRecDepth 16000 in
-private def c172_40 : PLift (RowRange 172 hadRow172 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_40 := rowAt 172 hadRow172 40 48
 
 set_option maxRecDepth 16000 in
-private def c172_48 : PLift (RowRange 172 hadRow172 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_48 := rowAt 172 hadRow172 48 56
 
 set_option maxRecDepth 16000 in
-private def c172_56 : PLift (RowRange 172 hadRow172 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_56 := rowAt 172 hadRow172 56 64
 
 set_option maxRecDepth 16000 in
-private def c172_64 : PLift (RowRange 172 hadRow172 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_64 := rowAt 172 hadRow172 64 72
 
 set_option maxRecDepth 16000 in
-private def c172_72 : PLift (RowRange 172 hadRow172 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_72 := rowAt 172 hadRow172 72 80
 
 set_option maxRecDepth 16000 in
-private def c172_80 : PLift (RowRange 172 hadRow172 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_80 := rowAt 172 hadRow172 80 88
 
 set_option maxRecDepth 16000 in
-private def c172_88 : PLift (RowRange 172 hadRow172 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_88 := rowAt 172 hadRow172 88 96
 
 set_option maxRecDepth 16000 in
-private def c172_96 : PLift (RowRange 172 hadRow172 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_96 := rowAt 172 hadRow172 96 104
 
 set_option maxRecDepth 16000 in
-private def c172_104 : PLift (RowRange 172 hadRow172 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_104 := rowAt 172 hadRow172 104 112
 
 set_option maxRecDepth 16000 in
-private def c172_112 : PLift (RowRange 172 hadRow172 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_112 := rowAt 172 hadRow172 112 120
 
 set_option maxRecDepth 16000 in
-private def c172_120 : PLift (RowRange 172 hadRow172 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_120 := rowAt 172 hadRow172 120 128
 
 set_option maxRecDepth 16000 in
-private def c172_128 : PLift (RowRange 172 hadRow172 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_128 := rowAt 172 hadRow172 128 136
 
 set_option maxRecDepth 16000 in
-private def c172_136 : PLift (RowRange 172 hadRow172 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_136 := rowAt 172 hadRow172 136 144
 
 set_option maxRecDepth 16000 in
-private def c172_144 : PLift (RowRange 172 hadRow172 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_144 := rowAt 172 hadRow172 144 152
 
 set_option maxRecDepth 16000 in
-private def c172_152 : PLift (RowRange 172 hadRow172 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_152 := rowAt 172 hadRow172 152 160
 
 set_option maxRecDepth 16000 in
-private def c172_160 : PLift (RowRange 172 hadRow172 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_160 := rowAt 172 hadRow172 160 168
 
 set_option maxRecDepth 16000 in
-private def c172_168 : PLift (RowRange 172 hadRow172 168 172) := ⟨viaCheck (by decide +kernel)⟩
+private def c172_168 := rowAt 172 hadRow172 168 172
 
 private theorem g172 : gramWitness 172 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c172_0.down c172_8.down) (viaSplit c172_16.down c172_24.down)) (viaSplit (viaSplit c172_32.down c172_40.down) (viaSplit c172_48.down c172_56.down))) (viaSplit (viaSplit (viaSplit c172_64.down c172_72.down) (viaSplit c172_80.down c172_88.down)) (viaSplit (viaSplit c172_96.down c172_104.down) (viaSplit c172_112.down c172_120.down)))) (viaSplit (viaSplit (viaSplit c172_128.down c172_136.down) (viaSplit c172_144.down c172_152.down)) (viaSplit c172_160.down c172_168.down)))
 
@@ -2047,76 +2049,76 @@ private theorem g180 : gramWitness 180 := fromColumns (PaleyHadamard.typeI 179 (
 private theorem g184 : gramWitness 184 := gram_product (by decide) (by decide) g2 g92
 
 set_option maxRecDepth 16000 in
-private def c188_0 : PLift (RowRange 188 hadRow188 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_0 := rowAt 188 hadRow188 0 8
 
 set_option maxRecDepth 16000 in
-private def c188_8 : PLift (RowRange 188 hadRow188 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_8 := rowAt 188 hadRow188 8 16
 
 set_option maxRecDepth 16000 in
-private def c188_16 : PLift (RowRange 188 hadRow188 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_16 := rowAt 188 hadRow188 16 24
 
 set_option maxRecDepth 16000 in
-private def c188_24 : PLift (RowRange 188 hadRow188 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_24 := rowAt 188 hadRow188 24 32
 
 set_option maxRecDepth 16000 in
-private def c188_32 : PLift (RowRange 188 hadRow188 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_32 := rowAt 188 hadRow188 32 40
 
 set_option maxRecDepth 16000 in
-private def c188_40 : PLift (RowRange 188 hadRow188 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_40 := rowAt 188 hadRow188 40 48
 
 set_option maxRecDepth 16000 in
-private def c188_48 : PLift (RowRange 188 hadRow188 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_48 := rowAt 188 hadRow188 48 56
 
 set_option maxRecDepth 16000 in
-private def c188_56 : PLift (RowRange 188 hadRow188 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_56 := rowAt 188 hadRow188 56 64
 
 set_option maxRecDepth 16000 in
-private def c188_64 : PLift (RowRange 188 hadRow188 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_64 := rowAt 188 hadRow188 64 72
 
 set_option maxRecDepth 16000 in
-private def c188_72 : PLift (RowRange 188 hadRow188 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_72 := rowAt 188 hadRow188 72 80
 
 set_option maxRecDepth 16000 in
-private def c188_80 : PLift (RowRange 188 hadRow188 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_80 := rowAt 188 hadRow188 80 88
 
 set_option maxRecDepth 16000 in
-private def c188_88 : PLift (RowRange 188 hadRow188 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_88 := rowAt 188 hadRow188 88 96
 
 set_option maxRecDepth 16000 in
-private def c188_96 : PLift (RowRange 188 hadRow188 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_96 := rowAt 188 hadRow188 96 104
 
 set_option maxRecDepth 16000 in
-private def c188_104 : PLift (RowRange 188 hadRow188 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_104 := rowAt 188 hadRow188 104 112
 
 set_option maxRecDepth 16000 in
-private def c188_112 : PLift (RowRange 188 hadRow188 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_112 := rowAt 188 hadRow188 112 120
 
 set_option maxRecDepth 16000 in
-private def c188_120 : PLift (RowRange 188 hadRow188 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_120 := rowAt 188 hadRow188 120 128
 
 set_option maxRecDepth 16000 in
-private def c188_128 : PLift (RowRange 188 hadRow188 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_128 := rowAt 188 hadRow188 128 136
 
 set_option maxRecDepth 16000 in
-private def c188_136 : PLift (RowRange 188 hadRow188 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_136 := rowAt 188 hadRow188 136 144
 
 set_option maxRecDepth 16000 in
-private def c188_144 : PLift (RowRange 188 hadRow188 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_144 := rowAt 188 hadRow188 144 152
 
 set_option maxRecDepth 16000 in
-private def c188_152 : PLift (RowRange 188 hadRow188 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_152 := rowAt 188 hadRow188 152 160
 
 set_option maxRecDepth 16000 in
-private def c188_160 : PLift (RowRange 188 hadRow188 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_160 := rowAt 188 hadRow188 160 168
 
 set_option maxRecDepth 16000 in
-private def c188_168 : PLift (RowRange 188 hadRow188 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_168 := rowAt 188 hadRow188 168 176
 
 set_option maxRecDepth 16000 in
-private def c188_176 : PLift (RowRange 188 hadRow188 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_176 := rowAt 188 hadRow188 176 184
 
 set_option maxRecDepth 16000 in
-private def c188_184 : PLift (RowRange 188 hadRow188 184 188) := ⟨viaCheck (by decide +kernel)⟩
+private def c188_184 := rowAt 188 hadRow188 184 188
 
 private theorem g188 : gramWitness 188 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c188_0.down c188_8.down) (viaSplit c188_16.down c188_24.down)) (viaSplit (viaSplit c188_32.down c188_40.down) (viaSplit c188_48.down c188_56.down))) (viaSplit (viaSplit (viaSplit c188_64.down c188_72.down) (viaSplit c188_80.down c188_88.down)) (viaSplit (viaSplit c188_96.down c188_104.down) (viaSplit c188_112.down c188_120.down)))) (viaSplit (viaSplit (viaSplit c188_128.down c188_136.down) (viaSplit c188_144.down c188_152.down)) (viaSplit (viaSplit c188_160.down c188_168.down) (viaSplit c188_176.down c188_184.down))))
 
@@ -2143,94 +2145,94 @@ private theorem g228 : gramWitness 228 := fromColumns (PaleyHadamard.typeI 227 (
 private theorem g232 : gramWitness 232 := gram_product (by decide) (by decide) g2 g116
 
 set_option maxRecDepth 16000 in
-private def c236_0 : PLift (RowRange 236 hadRow236 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_0 := rowAt 236 hadRow236 0 8
 
 set_option maxRecDepth 16000 in
-private def c236_8 : PLift (RowRange 236 hadRow236 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_8 := rowAt 236 hadRow236 8 16
 
 set_option maxRecDepth 16000 in
-private def c236_16 : PLift (RowRange 236 hadRow236 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_16 := rowAt 236 hadRow236 16 24
 
 set_option maxRecDepth 16000 in
-private def c236_24 : PLift (RowRange 236 hadRow236 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_24 := rowAt 236 hadRow236 24 32
 
 set_option maxRecDepth 16000 in
-private def c236_32 : PLift (RowRange 236 hadRow236 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_32 := rowAt 236 hadRow236 32 40
 
 set_option maxRecDepth 16000 in
-private def c236_40 : PLift (RowRange 236 hadRow236 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_40 := rowAt 236 hadRow236 40 48
 
 set_option maxRecDepth 16000 in
-private def c236_48 : PLift (RowRange 236 hadRow236 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_48 := rowAt 236 hadRow236 48 56
 
 set_option maxRecDepth 16000 in
-private def c236_56 : PLift (RowRange 236 hadRow236 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_56 := rowAt 236 hadRow236 56 64
 
 set_option maxRecDepth 16000 in
-private def c236_64 : PLift (RowRange 236 hadRow236 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_64 := rowAt 236 hadRow236 64 72
 
 set_option maxRecDepth 16000 in
-private def c236_72 : PLift (RowRange 236 hadRow236 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_72 := rowAt 236 hadRow236 72 80
 
 set_option maxRecDepth 16000 in
-private def c236_80 : PLift (RowRange 236 hadRow236 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_80 := rowAt 236 hadRow236 80 88
 
 set_option maxRecDepth 16000 in
-private def c236_88 : PLift (RowRange 236 hadRow236 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_88 := rowAt 236 hadRow236 88 96
 
 set_option maxRecDepth 16000 in
-private def c236_96 : PLift (RowRange 236 hadRow236 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_96 := rowAt 236 hadRow236 96 104
 
 set_option maxRecDepth 16000 in
-private def c236_104 : PLift (RowRange 236 hadRow236 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_104 := rowAt 236 hadRow236 104 112
 
 set_option maxRecDepth 16000 in
-private def c236_112 : PLift (RowRange 236 hadRow236 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_112 := rowAt 236 hadRow236 112 120
 
 set_option maxRecDepth 16000 in
-private def c236_120 : PLift (RowRange 236 hadRow236 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_120 := rowAt 236 hadRow236 120 128
 
 set_option maxRecDepth 16000 in
-private def c236_128 : PLift (RowRange 236 hadRow236 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_128 := rowAt 236 hadRow236 128 136
 
 set_option maxRecDepth 16000 in
-private def c236_136 : PLift (RowRange 236 hadRow236 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_136 := rowAt 236 hadRow236 136 144
 
 set_option maxRecDepth 16000 in
-private def c236_144 : PLift (RowRange 236 hadRow236 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_144 := rowAt 236 hadRow236 144 152
 
 set_option maxRecDepth 16000 in
-private def c236_152 : PLift (RowRange 236 hadRow236 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_152 := rowAt 236 hadRow236 152 160
 
 set_option maxRecDepth 16000 in
-private def c236_160 : PLift (RowRange 236 hadRow236 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_160 := rowAt 236 hadRow236 160 168
 
 set_option maxRecDepth 16000 in
-private def c236_168 : PLift (RowRange 236 hadRow236 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_168 := rowAt 236 hadRow236 168 176
 
 set_option maxRecDepth 16000 in
-private def c236_176 : PLift (RowRange 236 hadRow236 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_176 := rowAt 236 hadRow236 176 184
 
 set_option maxRecDepth 16000 in
-private def c236_184 : PLift (RowRange 236 hadRow236 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_184 := rowAt 236 hadRow236 184 192
 
 set_option maxRecDepth 16000 in
-private def c236_192 : PLift (RowRange 236 hadRow236 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_192 := rowAt 236 hadRow236 192 200
 
 set_option maxRecDepth 16000 in
-private def c236_200 : PLift (RowRange 236 hadRow236 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_200 := rowAt 236 hadRow236 200 208
 
 set_option maxRecDepth 16000 in
-private def c236_208 : PLift (RowRange 236 hadRow236 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_208 := rowAt 236 hadRow236 208 216
 
 set_option maxRecDepth 16000 in
-private def c236_216 : PLift (RowRange 236 hadRow236 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_216 := rowAt 236 hadRow236 216 224
 
 set_option maxRecDepth 16000 in
-private def c236_224 : PLift (RowRange 236 hadRow236 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_224 := rowAt 236 hadRow236 224 232
 
 set_option maxRecDepth 16000 in
-private def c236_232 : PLift (RowRange 236 hadRow236 232 236) := ⟨viaCheck (by decide +kernel)⟩
+private def c236_232 := rowAt 236 hadRow236 232 236
 
 private theorem g236 : gramWitness 236 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c236_0.down c236_8.down) (viaSplit c236_16.down c236_24.down)) (viaSplit (viaSplit c236_32.down c236_40.down) (viaSplit c236_48.down c236_56.down))) (viaSplit (viaSplit (viaSplit c236_64.down c236_72.down) (viaSplit c236_80.down c236_88.down)) (viaSplit (viaSplit c236_96.down c236_104.down) (viaSplit c236_112.down c236_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c236_128.down c236_136.down) (viaSplit c236_144.down c236_152.down)) (viaSplit (viaSplit c236_160.down c236_168.down) (viaSplit c236_176.down c236_184.down))) (viaSplit (viaSplit (viaSplit c236_192.down c236_200.down) (viaSplit c236_208.down c236_216.down)) (viaSplit c236_224.down c236_232.down))))
 
@@ -2245,209 +2247,209 @@ private theorem g252 : gramWitness 252 := fromColumns (PaleyHadamard.typeI 251 (
 private theorem g256 : gramWitness 256 := gram_product (by decide) (by decide) g2 g128
 
 set_option maxRecDepth 16000 in
-private def c260_0 : PLift (RowRange 260 hadRow260 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_0 := rowAt 260 hadRow260 0 8
 
 set_option maxRecDepth 16000 in
-private def c260_8 : PLift (RowRange 260 hadRow260 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_8 := rowAt 260 hadRow260 8 16
 
 set_option maxRecDepth 16000 in
-private def c260_16 : PLift (RowRange 260 hadRow260 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_16 := rowAt 260 hadRow260 16 24
 
 set_option maxRecDepth 16000 in
-private def c260_24 : PLift (RowRange 260 hadRow260 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_24 := rowAt 260 hadRow260 24 32
 
 set_option maxRecDepth 16000 in
-private def c260_32 : PLift (RowRange 260 hadRow260 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_32 := rowAt 260 hadRow260 32 40
 
 set_option maxRecDepth 16000 in
-private def c260_40 : PLift (RowRange 260 hadRow260 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_40 := rowAt 260 hadRow260 40 48
 
 set_option maxRecDepth 16000 in
-private def c260_48 : PLift (RowRange 260 hadRow260 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_48 := rowAt 260 hadRow260 48 56
 
 set_option maxRecDepth 16000 in
-private def c260_56 : PLift (RowRange 260 hadRow260 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_56 := rowAt 260 hadRow260 56 64
 
 set_option maxRecDepth 16000 in
-private def c260_64 : PLift (RowRange 260 hadRow260 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_64 := rowAt 260 hadRow260 64 72
 
 set_option maxRecDepth 16000 in
-private def c260_72 : PLift (RowRange 260 hadRow260 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_72 := rowAt 260 hadRow260 72 80
 
 set_option maxRecDepth 16000 in
-private def c260_80 : PLift (RowRange 260 hadRow260 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_80 := rowAt 260 hadRow260 80 88
 
 set_option maxRecDepth 16000 in
-private def c260_88 : PLift (RowRange 260 hadRow260 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_88 := rowAt 260 hadRow260 88 96
 
 set_option maxRecDepth 16000 in
-private def c260_96 : PLift (RowRange 260 hadRow260 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_96 := rowAt 260 hadRow260 96 104
 
 set_option maxRecDepth 16000 in
-private def c260_104 : PLift (RowRange 260 hadRow260 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_104 := rowAt 260 hadRow260 104 112
 
 set_option maxRecDepth 16000 in
-private def c260_112 : PLift (RowRange 260 hadRow260 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_112 := rowAt 260 hadRow260 112 120
 
 set_option maxRecDepth 16000 in
-private def c260_120 : PLift (RowRange 260 hadRow260 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_120 := rowAt 260 hadRow260 120 128
 
 set_option maxRecDepth 16000 in
-private def c260_128 : PLift (RowRange 260 hadRow260 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_128 := rowAt 260 hadRow260 128 136
 
 set_option maxRecDepth 16000 in
-private def c260_136 : PLift (RowRange 260 hadRow260 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_136 := rowAt 260 hadRow260 136 144
 
 set_option maxRecDepth 16000 in
-private def c260_144 : PLift (RowRange 260 hadRow260 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_144 := rowAt 260 hadRow260 144 152
 
 set_option maxRecDepth 16000 in
-private def c260_152 : PLift (RowRange 260 hadRow260 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_152 := rowAt 260 hadRow260 152 160
 
 set_option maxRecDepth 16000 in
-private def c260_160 : PLift (RowRange 260 hadRow260 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_160 := rowAt 260 hadRow260 160 168
 
 set_option maxRecDepth 16000 in
-private def c260_168 : PLift (RowRange 260 hadRow260 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_168 := rowAt 260 hadRow260 168 176
 
 set_option maxRecDepth 16000 in
-private def c260_176 : PLift (RowRange 260 hadRow260 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_176 := rowAt 260 hadRow260 176 184
 
 set_option maxRecDepth 16000 in
-private def c260_184 : PLift (RowRange 260 hadRow260 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_184 := rowAt 260 hadRow260 184 192
 
 set_option maxRecDepth 16000 in
-private def c260_192 : PLift (RowRange 260 hadRow260 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_192 := rowAt 260 hadRow260 192 200
 
 set_option maxRecDepth 16000 in
-private def c260_200 : PLift (RowRange 260 hadRow260 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_200 := rowAt 260 hadRow260 200 208
 
 set_option maxRecDepth 16000 in
-private def c260_208 : PLift (RowRange 260 hadRow260 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_208 := rowAt 260 hadRow260 208 216
 
 set_option maxRecDepth 16000 in
-private def c260_216 : PLift (RowRange 260 hadRow260 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_216 := rowAt 260 hadRow260 216 224
 
 set_option maxRecDepth 16000 in
-private def c260_224 : PLift (RowRange 260 hadRow260 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_224 := rowAt 260 hadRow260 224 232
 
 set_option maxRecDepth 16000 in
-private def c260_232 : PLift (RowRange 260 hadRow260 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_232 := rowAt 260 hadRow260 232 240
 
 set_option maxRecDepth 16000 in
-private def c260_240 : PLift (RowRange 260 hadRow260 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_240 := rowAt 260 hadRow260 240 248
 
 set_option maxRecDepth 16000 in
-private def c260_248 : PLift (RowRange 260 hadRow260 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_248 := rowAt 260 hadRow260 248 256
 
 set_option maxRecDepth 16000 in
-private def c260_256 : PLift (RowRange 260 hadRow260 256 260) := ⟨viaCheck (by decide +kernel)⟩
+private def c260_256 := rowAt 260 hadRow260 256 260
 
 private theorem g260 : gramWitness 260 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c260_0.down c260_8.down) (viaSplit c260_16.down c260_24.down)) (viaSplit (viaSplit c260_32.down c260_40.down) (viaSplit c260_48.down c260_56.down))) (viaSplit (viaSplit (viaSplit c260_64.down c260_72.down) (viaSplit c260_80.down c260_88.down)) (viaSplit (viaSplit c260_96.down c260_104.down) (viaSplit c260_112.down c260_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c260_128.down c260_136.down) (viaSplit c260_144.down c260_152.down)) (viaSplit (viaSplit c260_160.down c260_168.down) (viaSplit c260_176.down c260_184.down))) (viaSplit (viaSplit (viaSplit c260_192.down c260_200.down) (viaSplit c260_208.down c260_216.down)) (viaSplit (viaSplit c260_224.down c260_232.down) (viaSplit c260_240.down c260_248.down))))) c260_256.down)
 
 private theorem g264 : gramWitness 264 := gram_product (by decide) (by decide) g2 g132
 
 set_option maxRecDepth 16000 in
-private def c268_0 : PLift (RowRange 268 hadRow268 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_0 := rowAt 268 hadRow268 0 8
 
 set_option maxRecDepth 16000 in
-private def c268_8 : PLift (RowRange 268 hadRow268 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_8 := rowAt 268 hadRow268 8 16
 
 set_option maxRecDepth 16000 in
-private def c268_16 : PLift (RowRange 268 hadRow268 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_16 := rowAt 268 hadRow268 16 24
 
 set_option maxRecDepth 16000 in
-private def c268_24 : PLift (RowRange 268 hadRow268 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_24 := rowAt 268 hadRow268 24 32
 
 set_option maxRecDepth 16000 in
-private def c268_32 : PLift (RowRange 268 hadRow268 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_32 := rowAt 268 hadRow268 32 40
 
 set_option maxRecDepth 16000 in
-private def c268_40 : PLift (RowRange 268 hadRow268 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_40 := rowAt 268 hadRow268 40 48
 
 set_option maxRecDepth 16000 in
-private def c268_48 : PLift (RowRange 268 hadRow268 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_48 := rowAt 268 hadRow268 48 56
 
 set_option maxRecDepth 16000 in
-private def c268_56 : PLift (RowRange 268 hadRow268 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_56 := rowAt 268 hadRow268 56 64
 
 set_option maxRecDepth 16000 in
-private def c268_64 : PLift (RowRange 268 hadRow268 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_64 := rowAt 268 hadRow268 64 72
 
 set_option maxRecDepth 16000 in
-private def c268_72 : PLift (RowRange 268 hadRow268 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_72 := rowAt 268 hadRow268 72 80
 
 set_option maxRecDepth 16000 in
-private def c268_80 : PLift (RowRange 268 hadRow268 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_80 := rowAt 268 hadRow268 80 88
 
 set_option maxRecDepth 16000 in
-private def c268_88 : PLift (RowRange 268 hadRow268 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_88 := rowAt 268 hadRow268 88 96
 
 set_option maxRecDepth 16000 in
-private def c268_96 : PLift (RowRange 268 hadRow268 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_96 := rowAt 268 hadRow268 96 104
 
 set_option maxRecDepth 16000 in
-private def c268_104 : PLift (RowRange 268 hadRow268 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_104 := rowAt 268 hadRow268 104 112
 
 set_option maxRecDepth 16000 in
-private def c268_112 : PLift (RowRange 268 hadRow268 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_112 := rowAt 268 hadRow268 112 120
 
 set_option maxRecDepth 16000 in
-private def c268_120 : PLift (RowRange 268 hadRow268 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_120 := rowAt 268 hadRow268 120 128
 
 set_option maxRecDepth 16000 in
-private def c268_128 : PLift (RowRange 268 hadRow268 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_128 := rowAt 268 hadRow268 128 136
 
 set_option maxRecDepth 16000 in
-private def c268_136 : PLift (RowRange 268 hadRow268 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_136 := rowAt 268 hadRow268 136 144
 
 set_option maxRecDepth 16000 in
-private def c268_144 : PLift (RowRange 268 hadRow268 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_144 := rowAt 268 hadRow268 144 152
 
 set_option maxRecDepth 16000 in
-private def c268_152 : PLift (RowRange 268 hadRow268 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_152 := rowAt 268 hadRow268 152 160
 
 set_option maxRecDepth 16000 in
-private def c268_160 : PLift (RowRange 268 hadRow268 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_160 := rowAt 268 hadRow268 160 168
 
 set_option maxRecDepth 16000 in
-private def c268_168 : PLift (RowRange 268 hadRow268 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_168 := rowAt 268 hadRow268 168 176
 
 set_option maxRecDepth 16000 in
-private def c268_176 : PLift (RowRange 268 hadRow268 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_176 := rowAt 268 hadRow268 176 184
 
 set_option maxRecDepth 16000 in
-private def c268_184 : PLift (RowRange 268 hadRow268 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_184 := rowAt 268 hadRow268 184 192
 
 set_option maxRecDepth 16000 in
-private def c268_192 : PLift (RowRange 268 hadRow268 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_192 := rowAt 268 hadRow268 192 200
 
 set_option maxRecDepth 16000 in
-private def c268_200 : PLift (RowRange 268 hadRow268 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_200 := rowAt 268 hadRow268 200 208
 
 set_option maxRecDepth 16000 in
-private def c268_208 : PLift (RowRange 268 hadRow268 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_208 := rowAt 268 hadRow268 208 216
 
 set_option maxRecDepth 16000 in
-private def c268_216 : PLift (RowRange 268 hadRow268 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_216 := rowAt 268 hadRow268 216 224
 
 set_option maxRecDepth 16000 in
-private def c268_224 : PLift (RowRange 268 hadRow268 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_224 := rowAt 268 hadRow268 224 232
 
 set_option maxRecDepth 16000 in
-private def c268_232 : PLift (RowRange 268 hadRow268 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_232 := rowAt 268 hadRow268 232 240
 
 set_option maxRecDepth 16000 in
-private def c268_240 : PLift (RowRange 268 hadRow268 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_240 := rowAt 268 hadRow268 240 248
 
 set_option maxRecDepth 16000 in
-private def c268_248 : PLift (RowRange 268 hadRow268 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_248 := rowAt 268 hadRow268 248 256
 
 set_option maxRecDepth 16000 in
-private def c268_256 : PLift (RowRange 268 hadRow268 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_256 := rowAt 268 hadRow268 256 264
 
 set_option maxRecDepth 16000 in
-private def c268_264 : PLift (RowRange 268 hadRow268 264 268) := ⟨viaCheck (by decide +kernel)⟩
+private def c268_264 := rowAt 268 hadRow268 264 268
 
 private theorem g268 : gramWitness 268 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c268_0.down c268_8.down) (viaSplit c268_16.down c268_24.down)) (viaSplit (viaSplit c268_32.down c268_40.down) (viaSplit c268_48.down c268_56.down))) (viaSplit (viaSplit (viaSplit c268_64.down c268_72.down) (viaSplit c268_80.down c268_88.down)) (viaSplit (viaSplit c268_96.down c268_104.down) (viaSplit c268_112.down c268_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c268_128.down c268_136.down) (viaSplit c268_144.down c268_152.down)) (viaSplit (viaSplit c268_160.down c268_168.down) (viaSplit c268_176.down c268_184.down))) (viaSplit (viaSplit (viaSplit c268_192.down c268_200.down) (viaSplit c268_208.down c268_216.down)) (viaSplit (viaSplit c268_224.down c268_232.down) (viaSplit c268_240.down c268_248.down))))) (viaSplit c268_256.down c268_264.down))
 
@@ -2462,115 +2464,115 @@ private theorem g284 : gramWitness 284 := fromColumns (PaleyHadamard.typeI 283 (
 private theorem g288 : gramWitness 288 := gram_product (by decide) (by decide) g2 g144
 
 set_option maxRecDepth 16000 in
-private def c292_0 : PLift (RowRange 292 hadRow292 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_0 := rowAt 292 hadRow292 0 8
 
 set_option maxRecDepth 16000 in
-private def c292_8 : PLift (RowRange 292 hadRow292 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_8 := rowAt 292 hadRow292 8 16
 
 set_option maxRecDepth 16000 in
-private def c292_16 : PLift (RowRange 292 hadRow292 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_16 := rowAt 292 hadRow292 16 24
 
 set_option maxRecDepth 16000 in
-private def c292_24 : PLift (RowRange 292 hadRow292 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_24 := rowAt 292 hadRow292 24 32
 
 set_option maxRecDepth 16000 in
-private def c292_32 : PLift (RowRange 292 hadRow292 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_32 := rowAt 292 hadRow292 32 40
 
 set_option maxRecDepth 16000 in
-private def c292_40 : PLift (RowRange 292 hadRow292 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_40 := rowAt 292 hadRow292 40 48
 
 set_option maxRecDepth 16000 in
-private def c292_48 : PLift (RowRange 292 hadRow292 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_48 := rowAt 292 hadRow292 48 56
 
 set_option maxRecDepth 16000 in
-private def c292_56 : PLift (RowRange 292 hadRow292 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_56 := rowAt 292 hadRow292 56 64
 
 set_option maxRecDepth 16000 in
-private def c292_64 : PLift (RowRange 292 hadRow292 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_64 := rowAt 292 hadRow292 64 72
 
 set_option maxRecDepth 16000 in
-private def c292_72 : PLift (RowRange 292 hadRow292 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_72 := rowAt 292 hadRow292 72 80
 
 set_option maxRecDepth 16000 in
-private def c292_80 : PLift (RowRange 292 hadRow292 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_80 := rowAt 292 hadRow292 80 88
 
 set_option maxRecDepth 16000 in
-private def c292_88 : PLift (RowRange 292 hadRow292 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_88 := rowAt 292 hadRow292 88 96
 
 set_option maxRecDepth 16000 in
-private def c292_96 : PLift (RowRange 292 hadRow292 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_96 := rowAt 292 hadRow292 96 104
 
 set_option maxRecDepth 16000 in
-private def c292_104 : PLift (RowRange 292 hadRow292 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_104 := rowAt 292 hadRow292 104 112
 
 set_option maxRecDepth 16000 in
-private def c292_112 : PLift (RowRange 292 hadRow292 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_112 := rowAt 292 hadRow292 112 120
 
 set_option maxRecDepth 16000 in
-private def c292_120 : PLift (RowRange 292 hadRow292 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_120 := rowAt 292 hadRow292 120 128
 
 set_option maxRecDepth 16000 in
-private def c292_128 : PLift (RowRange 292 hadRow292 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_128 := rowAt 292 hadRow292 128 136
 
 set_option maxRecDepth 16000 in
-private def c292_136 : PLift (RowRange 292 hadRow292 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_136 := rowAt 292 hadRow292 136 144
 
 set_option maxRecDepth 16000 in
-private def c292_144 : PLift (RowRange 292 hadRow292 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_144 := rowAt 292 hadRow292 144 152
 
 set_option maxRecDepth 16000 in
-private def c292_152 : PLift (RowRange 292 hadRow292 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_152 := rowAt 292 hadRow292 152 160
 
 set_option maxRecDepth 16000 in
-private def c292_160 : PLift (RowRange 292 hadRow292 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_160 := rowAt 292 hadRow292 160 168
 
 set_option maxRecDepth 16000 in
-private def c292_168 : PLift (RowRange 292 hadRow292 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_168 := rowAt 292 hadRow292 168 176
 
 set_option maxRecDepth 16000 in
-private def c292_176 : PLift (RowRange 292 hadRow292 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_176 := rowAt 292 hadRow292 176 184
 
 set_option maxRecDepth 16000 in
-private def c292_184 : PLift (RowRange 292 hadRow292 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_184 := rowAt 292 hadRow292 184 192
 
 set_option maxRecDepth 16000 in
-private def c292_192 : PLift (RowRange 292 hadRow292 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_192 := rowAt 292 hadRow292 192 200
 
 set_option maxRecDepth 16000 in
-private def c292_200 : PLift (RowRange 292 hadRow292 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_200 := rowAt 292 hadRow292 200 208
 
 set_option maxRecDepth 16000 in
-private def c292_208 : PLift (RowRange 292 hadRow292 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_208 := rowAt 292 hadRow292 208 216
 
 set_option maxRecDepth 16000 in
-private def c292_216 : PLift (RowRange 292 hadRow292 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_216 := rowAt 292 hadRow292 216 224
 
 set_option maxRecDepth 16000 in
-private def c292_224 : PLift (RowRange 292 hadRow292 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_224 := rowAt 292 hadRow292 224 232
 
 set_option maxRecDepth 16000 in
-private def c292_232 : PLift (RowRange 292 hadRow292 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_232 := rowAt 292 hadRow292 232 240
 
 set_option maxRecDepth 16000 in
-private def c292_240 : PLift (RowRange 292 hadRow292 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_240 := rowAt 292 hadRow292 240 248
 
 set_option maxRecDepth 16000 in
-private def c292_248 : PLift (RowRange 292 hadRow292 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_248 := rowAt 292 hadRow292 248 256
 
 set_option maxRecDepth 16000 in
-private def c292_256 : PLift (RowRange 292 hadRow292 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_256 := rowAt 292 hadRow292 256 264
 
 set_option maxRecDepth 16000 in
-private def c292_264 : PLift (RowRange 292 hadRow292 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_264 := rowAt 292 hadRow292 264 272
 
 set_option maxRecDepth 16000 in
-private def c292_272 : PLift (RowRange 292 hadRow292 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_272 := rowAt 292 hadRow292 272 280
 
 set_option maxRecDepth 16000 in
-private def c292_280 : PLift (RowRange 292 hadRow292 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_280 := rowAt 292 hadRow292 280 288
 
 set_option maxRecDepth 16000 in
-private def c292_288 : PLift (RowRange 292 hadRow292 288 292) := ⟨viaCheck (by decide +kernel)⟩
+private def c292_288 := rowAt 292 hadRow292 288 292
 
 private theorem g292 : gramWitness 292 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c292_0.down c292_8.down) (viaSplit c292_16.down c292_24.down)) (viaSplit (viaSplit c292_32.down c292_40.down) (viaSplit c292_48.down c292_56.down))) (viaSplit (viaSplit (viaSplit c292_64.down c292_72.down) (viaSplit c292_80.down c292_88.down)) (viaSplit (viaSplit c292_96.down c292_104.down) (viaSplit c292_112.down c292_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c292_128.down c292_136.down) (viaSplit c292_144.down c292_152.down)) (viaSplit (viaSplit c292_160.down c292_168.down) (viaSplit c292_176.down c292_184.down))) (viaSplit (viaSplit (viaSplit c292_192.down c292_200.down) (viaSplit c292_208.down c292_216.down)) (viaSplit (viaSplit c292_224.down c292_232.down) (viaSplit c292_240.down c292_248.down))))) (viaSplit (viaSplit (viaSplit c292_256.down c292_264.down) (viaSplit c292_272.down c292_280.down)) c292_288.down))
 
@@ -2589,127 +2591,127 @@ private theorem g316 : gramWitness 316 := fromColumns (PaleyHadamard.typeII 157 
 private theorem g320 : gramWitness 320 := gram_product (by decide) (by decide) g2 g160
 
 set_option maxRecDepth 16000 in
-private def c324_0 : PLift (RowRange 324 hadRow324 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_0 := rowAt 324 hadRow324 0 8
 
 set_option maxRecDepth 16000 in
-private def c324_8 : PLift (RowRange 324 hadRow324 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_8 := rowAt 324 hadRow324 8 16
 
 set_option maxRecDepth 16000 in
-private def c324_16 : PLift (RowRange 324 hadRow324 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_16 := rowAt 324 hadRow324 16 24
 
 set_option maxRecDepth 16000 in
-private def c324_24 : PLift (RowRange 324 hadRow324 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_24 := rowAt 324 hadRow324 24 32
 
 set_option maxRecDepth 16000 in
-private def c324_32 : PLift (RowRange 324 hadRow324 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_32 := rowAt 324 hadRow324 32 40
 
 set_option maxRecDepth 16000 in
-private def c324_40 : PLift (RowRange 324 hadRow324 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_40 := rowAt 324 hadRow324 40 48
 
 set_option maxRecDepth 16000 in
-private def c324_48 : PLift (RowRange 324 hadRow324 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_48 := rowAt 324 hadRow324 48 56
 
 set_option maxRecDepth 16000 in
-private def c324_56 : PLift (RowRange 324 hadRow324 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_56 := rowAt 324 hadRow324 56 64
 
 set_option maxRecDepth 16000 in
-private def c324_64 : PLift (RowRange 324 hadRow324 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_64 := rowAt 324 hadRow324 64 72
 
 set_option maxRecDepth 16000 in
-private def c324_72 : PLift (RowRange 324 hadRow324 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_72 := rowAt 324 hadRow324 72 80
 
 set_option maxRecDepth 16000 in
-private def c324_80 : PLift (RowRange 324 hadRow324 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_80 := rowAt 324 hadRow324 80 88
 
 set_option maxRecDepth 16000 in
-private def c324_88 : PLift (RowRange 324 hadRow324 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_88 := rowAt 324 hadRow324 88 96
 
 set_option maxRecDepth 16000 in
-private def c324_96 : PLift (RowRange 324 hadRow324 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_96 := rowAt 324 hadRow324 96 104
 
 set_option maxRecDepth 16000 in
-private def c324_104 : PLift (RowRange 324 hadRow324 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_104 := rowAt 324 hadRow324 104 112
 
 set_option maxRecDepth 16000 in
-private def c324_112 : PLift (RowRange 324 hadRow324 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_112 := rowAt 324 hadRow324 112 120
 
 set_option maxRecDepth 16000 in
-private def c324_120 : PLift (RowRange 324 hadRow324 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_120 := rowAt 324 hadRow324 120 128
 
 set_option maxRecDepth 16000 in
-private def c324_128 : PLift (RowRange 324 hadRow324 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_128 := rowAt 324 hadRow324 128 136
 
 set_option maxRecDepth 16000 in
-private def c324_136 : PLift (RowRange 324 hadRow324 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_136 := rowAt 324 hadRow324 136 144
 
 set_option maxRecDepth 16000 in
-private def c324_144 : PLift (RowRange 324 hadRow324 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_144 := rowAt 324 hadRow324 144 152
 
 set_option maxRecDepth 16000 in
-private def c324_152 : PLift (RowRange 324 hadRow324 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_152 := rowAt 324 hadRow324 152 160
 
 set_option maxRecDepth 16000 in
-private def c324_160 : PLift (RowRange 324 hadRow324 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_160 := rowAt 324 hadRow324 160 168
 
 set_option maxRecDepth 16000 in
-private def c324_168 : PLift (RowRange 324 hadRow324 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_168 := rowAt 324 hadRow324 168 176
 
 set_option maxRecDepth 16000 in
-private def c324_176 : PLift (RowRange 324 hadRow324 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_176 := rowAt 324 hadRow324 176 184
 
 set_option maxRecDepth 16000 in
-private def c324_184 : PLift (RowRange 324 hadRow324 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_184 := rowAt 324 hadRow324 184 192
 
 set_option maxRecDepth 16000 in
-private def c324_192 : PLift (RowRange 324 hadRow324 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_192 := rowAt 324 hadRow324 192 200
 
 set_option maxRecDepth 16000 in
-private def c324_200 : PLift (RowRange 324 hadRow324 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_200 := rowAt 324 hadRow324 200 208
 
 set_option maxRecDepth 16000 in
-private def c324_208 : PLift (RowRange 324 hadRow324 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_208 := rowAt 324 hadRow324 208 216
 
 set_option maxRecDepth 16000 in
-private def c324_216 : PLift (RowRange 324 hadRow324 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_216 := rowAt 324 hadRow324 216 224
 
 set_option maxRecDepth 16000 in
-private def c324_224 : PLift (RowRange 324 hadRow324 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_224 := rowAt 324 hadRow324 224 232
 
 set_option maxRecDepth 16000 in
-private def c324_232 : PLift (RowRange 324 hadRow324 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_232 := rowAt 324 hadRow324 232 240
 
 set_option maxRecDepth 16000 in
-private def c324_240 : PLift (RowRange 324 hadRow324 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_240 := rowAt 324 hadRow324 240 248
 
 set_option maxRecDepth 16000 in
-private def c324_248 : PLift (RowRange 324 hadRow324 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_248 := rowAt 324 hadRow324 248 256
 
 set_option maxRecDepth 16000 in
-private def c324_256 : PLift (RowRange 324 hadRow324 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_256 := rowAt 324 hadRow324 256 264
 
 set_option maxRecDepth 16000 in
-private def c324_264 : PLift (RowRange 324 hadRow324 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_264 := rowAt 324 hadRow324 264 272
 
 set_option maxRecDepth 16000 in
-private def c324_272 : PLift (RowRange 324 hadRow324 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_272 := rowAt 324 hadRow324 272 280
 
 set_option maxRecDepth 16000 in
-private def c324_280 : PLift (RowRange 324 hadRow324 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_280 := rowAt 324 hadRow324 280 288
 
 set_option maxRecDepth 16000 in
-private def c324_288 : PLift (RowRange 324 hadRow324 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_288 := rowAt 324 hadRow324 288 296
 
 set_option maxRecDepth 16000 in
-private def c324_296 : PLift (RowRange 324 hadRow324 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_296 := rowAt 324 hadRow324 296 304
 
 set_option maxRecDepth 16000 in
-private def c324_304 : PLift (RowRange 324 hadRow324 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_304 := rowAt 324 hadRow324 304 312
 
 set_option maxRecDepth 16000 in
-private def c324_312 : PLift (RowRange 324 hadRow324 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_312 := rowAt 324 hadRow324 312 320
 
 set_option maxRecDepth 16000 in
-private def c324_320 : PLift (RowRange 324 hadRow324 320 324) := ⟨viaCheck (by decide +kernel)⟩
+private def c324_320 := rowAt 324 hadRow324 320 324
 
 private theorem g324 : gramWitness 324 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c324_0.down c324_8.down) (viaSplit c324_16.down c324_24.down)) (viaSplit (viaSplit c324_32.down c324_40.down) (viaSplit c324_48.down c324_56.down))) (viaSplit (viaSplit (viaSplit c324_64.down c324_72.down) (viaSplit c324_80.down c324_88.down)) (viaSplit (viaSplit c324_96.down c324_104.down) (viaSplit c324_112.down c324_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c324_128.down c324_136.down) (viaSplit c324_144.down c324_152.down)) (viaSplit (viaSplit c324_160.down c324_168.down) (viaSplit c324_176.down c324_184.down))) (viaSplit (viaSplit (viaSplit c324_192.down c324_200.down) (viaSplit c324_208.down c324_216.down)) (viaSplit (viaSplit c324_224.down c324_232.down) (viaSplit c324_240.down c324_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit c324_256.down c324_264.down) (viaSplit c324_272.down c324_280.down)) (viaSplit (viaSplit c324_288.down c324_296.down) (viaSplit c324_304.down c324_312.down))) c324_320.down))
 
@@ -2728,139 +2730,139 @@ private theorem g348 : gramWitness 348 := fromColumns (PaleyHadamard.typeI 347 (
 private theorem g352 : gramWitness 352 := gram_product (by decide) (by decide) g2 g176
 
 set_option maxRecDepth 16000 in
-private def c356_0 : PLift (RowRange 356 hadRow356 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_0 := rowAt 356 hadRow356 0 8
 
 set_option maxRecDepth 16000 in
-private def c356_8 : PLift (RowRange 356 hadRow356 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_8 := rowAt 356 hadRow356 8 16
 
 set_option maxRecDepth 16000 in
-private def c356_16 : PLift (RowRange 356 hadRow356 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_16 := rowAt 356 hadRow356 16 24
 
 set_option maxRecDepth 16000 in
-private def c356_24 : PLift (RowRange 356 hadRow356 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_24 := rowAt 356 hadRow356 24 32
 
 set_option maxRecDepth 16000 in
-private def c356_32 : PLift (RowRange 356 hadRow356 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_32 := rowAt 356 hadRow356 32 40
 
 set_option maxRecDepth 16000 in
-private def c356_40 : PLift (RowRange 356 hadRow356 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_40 := rowAt 356 hadRow356 40 48
 
 set_option maxRecDepth 16000 in
-private def c356_48 : PLift (RowRange 356 hadRow356 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_48 := rowAt 356 hadRow356 48 56
 
 set_option maxRecDepth 16000 in
-private def c356_56 : PLift (RowRange 356 hadRow356 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_56 := rowAt 356 hadRow356 56 64
 
 set_option maxRecDepth 16000 in
-private def c356_64 : PLift (RowRange 356 hadRow356 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_64 := rowAt 356 hadRow356 64 72
 
 set_option maxRecDepth 16000 in
-private def c356_72 : PLift (RowRange 356 hadRow356 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_72 := rowAt 356 hadRow356 72 80
 
 set_option maxRecDepth 16000 in
-private def c356_80 : PLift (RowRange 356 hadRow356 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_80 := rowAt 356 hadRow356 80 88
 
 set_option maxRecDepth 16000 in
-private def c356_88 : PLift (RowRange 356 hadRow356 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_88 := rowAt 356 hadRow356 88 96
 
 set_option maxRecDepth 16000 in
-private def c356_96 : PLift (RowRange 356 hadRow356 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_96 := rowAt 356 hadRow356 96 104
 
 set_option maxRecDepth 16000 in
-private def c356_104 : PLift (RowRange 356 hadRow356 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_104 := rowAt 356 hadRow356 104 112
 
 set_option maxRecDepth 16000 in
-private def c356_112 : PLift (RowRange 356 hadRow356 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_112 := rowAt 356 hadRow356 112 120
 
 set_option maxRecDepth 16000 in
-private def c356_120 : PLift (RowRange 356 hadRow356 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_120 := rowAt 356 hadRow356 120 128
 
 set_option maxRecDepth 16000 in
-private def c356_128 : PLift (RowRange 356 hadRow356 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_128 := rowAt 356 hadRow356 128 136
 
 set_option maxRecDepth 16000 in
-private def c356_136 : PLift (RowRange 356 hadRow356 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_136 := rowAt 356 hadRow356 136 144
 
 set_option maxRecDepth 16000 in
-private def c356_144 : PLift (RowRange 356 hadRow356 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_144 := rowAt 356 hadRow356 144 152
 
 set_option maxRecDepth 16000 in
-private def c356_152 : PLift (RowRange 356 hadRow356 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_152 := rowAt 356 hadRow356 152 160
 
 set_option maxRecDepth 16000 in
-private def c356_160 : PLift (RowRange 356 hadRow356 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_160 := rowAt 356 hadRow356 160 168
 
 set_option maxRecDepth 16000 in
-private def c356_168 : PLift (RowRange 356 hadRow356 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_168 := rowAt 356 hadRow356 168 176
 
 set_option maxRecDepth 16000 in
-private def c356_176 : PLift (RowRange 356 hadRow356 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_176 := rowAt 356 hadRow356 176 184
 
 set_option maxRecDepth 16000 in
-private def c356_184 : PLift (RowRange 356 hadRow356 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_184 := rowAt 356 hadRow356 184 192
 
 set_option maxRecDepth 16000 in
-private def c356_192 : PLift (RowRange 356 hadRow356 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_192 := rowAt 356 hadRow356 192 200
 
 set_option maxRecDepth 16000 in
-private def c356_200 : PLift (RowRange 356 hadRow356 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_200 := rowAt 356 hadRow356 200 208
 
 set_option maxRecDepth 16000 in
-private def c356_208 : PLift (RowRange 356 hadRow356 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_208 := rowAt 356 hadRow356 208 216
 
 set_option maxRecDepth 16000 in
-private def c356_216 : PLift (RowRange 356 hadRow356 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_216 := rowAt 356 hadRow356 216 224
 
 set_option maxRecDepth 16000 in
-private def c356_224 : PLift (RowRange 356 hadRow356 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_224 := rowAt 356 hadRow356 224 232
 
 set_option maxRecDepth 16000 in
-private def c356_232 : PLift (RowRange 356 hadRow356 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_232 := rowAt 356 hadRow356 232 240
 
 set_option maxRecDepth 16000 in
-private def c356_240 : PLift (RowRange 356 hadRow356 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_240 := rowAt 356 hadRow356 240 248
 
 set_option maxRecDepth 16000 in
-private def c356_248 : PLift (RowRange 356 hadRow356 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_248 := rowAt 356 hadRow356 248 256
 
 set_option maxRecDepth 16000 in
-private def c356_256 : PLift (RowRange 356 hadRow356 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_256 := rowAt 356 hadRow356 256 264
 
 set_option maxRecDepth 16000 in
-private def c356_264 : PLift (RowRange 356 hadRow356 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_264 := rowAt 356 hadRow356 264 272
 
 set_option maxRecDepth 16000 in
-private def c356_272 : PLift (RowRange 356 hadRow356 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_272 := rowAt 356 hadRow356 272 280
 
 set_option maxRecDepth 16000 in
-private def c356_280 : PLift (RowRange 356 hadRow356 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_280 := rowAt 356 hadRow356 280 288
 
 set_option maxRecDepth 16000 in
-private def c356_288 : PLift (RowRange 356 hadRow356 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_288 := rowAt 356 hadRow356 288 296
 
 set_option maxRecDepth 16000 in
-private def c356_296 : PLift (RowRange 356 hadRow356 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_296 := rowAt 356 hadRow356 296 304
 
 set_option maxRecDepth 16000 in
-private def c356_304 : PLift (RowRange 356 hadRow356 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_304 := rowAt 356 hadRow356 304 312
 
 set_option maxRecDepth 16000 in
-private def c356_312 : PLift (RowRange 356 hadRow356 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_312 := rowAt 356 hadRow356 312 320
 
 set_option maxRecDepth 16000 in
-private def c356_320 : PLift (RowRange 356 hadRow356 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_320 := rowAt 356 hadRow356 320 328
 
 set_option maxRecDepth 16000 in
-private def c356_328 : PLift (RowRange 356 hadRow356 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_328 := rowAt 356 hadRow356 328 336
 
 set_option maxRecDepth 16000 in
-private def c356_336 : PLift (RowRange 356 hadRow356 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_336 := rowAt 356 hadRow356 336 344
 
 set_option maxRecDepth 16000 in
-private def c356_344 : PLift (RowRange 356 hadRow356 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_344 := rowAt 356 hadRow356 344 352
 
 set_option maxRecDepth 16000 in
-private def c356_352 : PLift (RowRange 356 hadRow356 352 356) := ⟨viaCheck (by decide +kernel)⟩
+private def c356_352 := rowAt 356 hadRow356 352 356
 
 private theorem g356 : gramWitness 356 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c356_0.down c356_8.down) (viaSplit c356_16.down c356_24.down)) (viaSplit (viaSplit c356_32.down c356_40.down) (viaSplit c356_48.down c356_56.down))) (viaSplit (viaSplit (viaSplit c356_64.down c356_72.down) (viaSplit c356_80.down c356_88.down)) (viaSplit (viaSplit c356_96.down c356_104.down) (viaSplit c356_112.down c356_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c356_128.down c356_136.down) (viaSplit c356_144.down c356_152.down)) (viaSplit (viaSplit c356_160.down c356_168.down) (viaSplit c356_176.down c356_184.down))) (viaSplit (viaSplit (viaSplit c356_192.down c356_200.down) (viaSplit c356_208.down c356_216.down)) (viaSplit (viaSplit c356_224.down c356_232.down) (viaSplit c356_240.down c356_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit c356_256.down c356_264.down) (viaSplit c356_272.down c356_280.down)) (viaSplit (viaSplit c356_288.down c356_296.down) (viaSplit c356_304.down c356_312.down))) (viaSplit (viaSplit (viaSplit c356_320.down c356_328.down) (viaSplit c356_336.down c356_344.down)) c356_352.down)))
 
@@ -2871,145 +2873,145 @@ private theorem g364 : gramWitness 364 := fromColumns (PaleyHadamard.typeII 181 
 private theorem g368 : gramWitness 368 := gram_product (by decide) (by decide) g2 g184
 
 set_option maxRecDepth 16000 in
-private def c372_0 : PLift (RowRange 372 hadRow372 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_0 := rowAt 372 hadRow372 0 8
 
 set_option maxRecDepth 16000 in
-private def c372_8 : PLift (RowRange 372 hadRow372 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_8 := rowAt 372 hadRow372 8 16
 
 set_option maxRecDepth 16000 in
-private def c372_16 : PLift (RowRange 372 hadRow372 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_16 := rowAt 372 hadRow372 16 24
 
 set_option maxRecDepth 16000 in
-private def c372_24 : PLift (RowRange 372 hadRow372 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_24 := rowAt 372 hadRow372 24 32
 
 set_option maxRecDepth 16000 in
-private def c372_32 : PLift (RowRange 372 hadRow372 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_32 := rowAt 372 hadRow372 32 40
 
 set_option maxRecDepth 16000 in
-private def c372_40 : PLift (RowRange 372 hadRow372 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_40 := rowAt 372 hadRow372 40 48
 
 set_option maxRecDepth 16000 in
-private def c372_48 : PLift (RowRange 372 hadRow372 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_48 := rowAt 372 hadRow372 48 56
 
 set_option maxRecDepth 16000 in
-private def c372_56 : PLift (RowRange 372 hadRow372 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_56 := rowAt 372 hadRow372 56 64
 
 set_option maxRecDepth 16000 in
-private def c372_64 : PLift (RowRange 372 hadRow372 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_64 := rowAt 372 hadRow372 64 72
 
 set_option maxRecDepth 16000 in
-private def c372_72 : PLift (RowRange 372 hadRow372 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_72 := rowAt 372 hadRow372 72 80
 
 set_option maxRecDepth 16000 in
-private def c372_80 : PLift (RowRange 372 hadRow372 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_80 := rowAt 372 hadRow372 80 88
 
 set_option maxRecDepth 16000 in
-private def c372_88 : PLift (RowRange 372 hadRow372 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_88 := rowAt 372 hadRow372 88 96
 
 set_option maxRecDepth 16000 in
-private def c372_96 : PLift (RowRange 372 hadRow372 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_96 := rowAt 372 hadRow372 96 104
 
 set_option maxRecDepth 16000 in
-private def c372_104 : PLift (RowRange 372 hadRow372 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_104 := rowAt 372 hadRow372 104 112
 
 set_option maxRecDepth 16000 in
-private def c372_112 : PLift (RowRange 372 hadRow372 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_112 := rowAt 372 hadRow372 112 120
 
 set_option maxRecDepth 16000 in
-private def c372_120 : PLift (RowRange 372 hadRow372 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_120 := rowAt 372 hadRow372 120 128
 
 set_option maxRecDepth 16000 in
-private def c372_128 : PLift (RowRange 372 hadRow372 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_128 := rowAt 372 hadRow372 128 136
 
 set_option maxRecDepth 16000 in
-private def c372_136 : PLift (RowRange 372 hadRow372 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_136 := rowAt 372 hadRow372 136 144
 
 set_option maxRecDepth 16000 in
-private def c372_144 : PLift (RowRange 372 hadRow372 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_144 := rowAt 372 hadRow372 144 152
 
 set_option maxRecDepth 16000 in
-private def c372_152 : PLift (RowRange 372 hadRow372 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_152 := rowAt 372 hadRow372 152 160
 
 set_option maxRecDepth 16000 in
-private def c372_160 : PLift (RowRange 372 hadRow372 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_160 := rowAt 372 hadRow372 160 168
 
 set_option maxRecDepth 16000 in
-private def c372_168 : PLift (RowRange 372 hadRow372 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_168 := rowAt 372 hadRow372 168 176
 
 set_option maxRecDepth 16000 in
-private def c372_176 : PLift (RowRange 372 hadRow372 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_176 := rowAt 372 hadRow372 176 184
 
 set_option maxRecDepth 16000 in
-private def c372_184 : PLift (RowRange 372 hadRow372 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_184 := rowAt 372 hadRow372 184 192
 
 set_option maxRecDepth 16000 in
-private def c372_192 : PLift (RowRange 372 hadRow372 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_192 := rowAt 372 hadRow372 192 200
 
 set_option maxRecDepth 16000 in
-private def c372_200 : PLift (RowRange 372 hadRow372 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_200 := rowAt 372 hadRow372 200 208
 
 set_option maxRecDepth 16000 in
-private def c372_208 : PLift (RowRange 372 hadRow372 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_208 := rowAt 372 hadRow372 208 216
 
 set_option maxRecDepth 16000 in
-private def c372_216 : PLift (RowRange 372 hadRow372 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_216 := rowAt 372 hadRow372 216 224
 
 set_option maxRecDepth 16000 in
-private def c372_224 : PLift (RowRange 372 hadRow372 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_224 := rowAt 372 hadRow372 224 232
 
 set_option maxRecDepth 16000 in
-private def c372_232 : PLift (RowRange 372 hadRow372 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_232 := rowAt 372 hadRow372 232 240
 
 set_option maxRecDepth 16000 in
-private def c372_240 : PLift (RowRange 372 hadRow372 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_240 := rowAt 372 hadRow372 240 248
 
 set_option maxRecDepth 16000 in
-private def c372_248 : PLift (RowRange 372 hadRow372 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_248 := rowAt 372 hadRow372 248 256
 
 set_option maxRecDepth 16000 in
-private def c372_256 : PLift (RowRange 372 hadRow372 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_256 := rowAt 372 hadRow372 256 264
 
 set_option maxRecDepth 16000 in
-private def c372_264 : PLift (RowRange 372 hadRow372 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_264 := rowAt 372 hadRow372 264 272
 
 set_option maxRecDepth 16000 in
-private def c372_272 : PLift (RowRange 372 hadRow372 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_272 := rowAt 372 hadRow372 272 280
 
 set_option maxRecDepth 16000 in
-private def c372_280 : PLift (RowRange 372 hadRow372 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_280 := rowAt 372 hadRow372 280 288
 
 set_option maxRecDepth 16000 in
-private def c372_288 : PLift (RowRange 372 hadRow372 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_288 := rowAt 372 hadRow372 288 296
 
 set_option maxRecDepth 16000 in
-private def c372_296 : PLift (RowRange 372 hadRow372 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_296 := rowAt 372 hadRow372 296 304
 
 set_option maxRecDepth 16000 in
-private def c372_304 : PLift (RowRange 372 hadRow372 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_304 := rowAt 372 hadRow372 304 312
 
 set_option maxRecDepth 16000 in
-private def c372_312 : PLift (RowRange 372 hadRow372 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_312 := rowAt 372 hadRow372 312 320
 
 set_option maxRecDepth 16000 in
-private def c372_320 : PLift (RowRange 372 hadRow372 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_320 := rowAt 372 hadRow372 320 328
 
 set_option maxRecDepth 16000 in
-private def c372_328 : PLift (RowRange 372 hadRow372 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_328 := rowAt 372 hadRow372 328 336
 
 set_option maxRecDepth 16000 in
-private def c372_336 : PLift (RowRange 372 hadRow372 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_336 := rowAt 372 hadRow372 336 344
 
 set_option maxRecDepth 16000 in
-private def c372_344 : PLift (RowRange 372 hadRow372 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_344 := rowAt 372 hadRow372 344 352
 
 set_option maxRecDepth 16000 in
-private def c372_352 : PLift (RowRange 372 hadRow372 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_352 := rowAt 372 hadRow372 352 360
 
 set_option maxRecDepth 16000 in
-private def c372_360 : PLift (RowRange 372 hadRow372 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_360 := rowAt 372 hadRow372 360 368
 
 set_option maxRecDepth 16000 in
-private def c372_368 : PLift (RowRange 372 hadRow372 368 372) := ⟨viaCheck (by decide +kernel)⟩
+private def c372_368 := rowAt 372 hadRow372 368 372
 
 private theorem g372 : gramWitness 372 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c372_0.down c372_8.down) (viaSplit c372_16.down c372_24.down)) (viaSplit (viaSplit c372_32.down c372_40.down) (viaSplit c372_48.down c372_56.down))) (viaSplit (viaSplit (viaSplit c372_64.down c372_72.down) (viaSplit c372_80.down c372_88.down)) (viaSplit (viaSplit c372_96.down c372_104.down) (viaSplit c372_112.down c372_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c372_128.down c372_136.down) (viaSplit c372_144.down c372_152.down)) (viaSplit (viaSplit c372_160.down c372_168.down) (viaSplit c372_176.down c372_184.down))) (viaSplit (viaSplit (viaSplit c372_192.down c372_200.down) (viaSplit c372_208.down c372_216.down)) (viaSplit (viaSplit c372_224.down c372_232.down) (viaSplit c372_240.down c372_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit c372_256.down c372_264.down) (viaSplit c372_272.down c372_280.down)) (viaSplit (viaSplit c372_288.down c372_296.down) (viaSplit c372_304.down c372_312.down))) (viaSplit (viaSplit (viaSplit c372_320.down c372_328.down) (viaSplit c372_336.down c372_344.down)) (viaSplit (viaSplit c372_352.down c372_360.down) c372_368.down))))
 
@@ -3028,317 +3030,317 @@ private theorem g396 : gramWitness 396 := fromColumns (PaleyHadamard.typeII 197 
 private theorem g400 : gramWitness 400 := gram_product (by decide) (by decide) g2 g200
 
 set_option maxRecDepth 16000 in
-private def c404_0 : PLift (RowRange 404 hadRow404 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_0 := rowAt 404 hadRow404 0 8
 
 set_option maxRecDepth 16000 in
-private def c404_8 : PLift (RowRange 404 hadRow404 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_8 := rowAt 404 hadRow404 8 16
 
 set_option maxRecDepth 16000 in
-private def c404_16 : PLift (RowRange 404 hadRow404 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_16 := rowAt 404 hadRow404 16 24
 
 set_option maxRecDepth 16000 in
-private def c404_24 : PLift (RowRange 404 hadRow404 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_24 := rowAt 404 hadRow404 24 32
 
 set_option maxRecDepth 16000 in
-private def c404_32 : PLift (RowRange 404 hadRow404 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_32 := rowAt 404 hadRow404 32 40
 
 set_option maxRecDepth 16000 in
-private def c404_40 : PLift (RowRange 404 hadRow404 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_40 := rowAt 404 hadRow404 40 48
 
 set_option maxRecDepth 16000 in
-private def c404_48 : PLift (RowRange 404 hadRow404 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_48 := rowAt 404 hadRow404 48 56
 
 set_option maxRecDepth 16000 in
-private def c404_56 : PLift (RowRange 404 hadRow404 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_56 := rowAt 404 hadRow404 56 64
 
 set_option maxRecDepth 16000 in
-private def c404_64 : PLift (RowRange 404 hadRow404 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_64 := rowAt 404 hadRow404 64 72
 
 set_option maxRecDepth 16000 in
-private def c404_72 : PLift (RowRange 404 hadRow404 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_72 := rowAt 404 hadRow404 72 80
 
 set_option maxRecDepth 16000 in
-private def c404_80 : PLift (RowRange 404 hadRow404 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_80 := rowAt 404 hadRow404 80 88
 
 set_option maxRecDepth 16000 in
-private def c404_88 : PLift (RowRange 404 hadRow404 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_88 := rowAt 404 hadRow404 88 96
 
 set_option maxRecDepth 16000 in
-private def c404_96 : PLift (RowRange 404 hadRow404 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_96 := rowAt 404 hadRow404 96 104
 
 set_option maxRecDepth 16000 in
-private def c404_104 : PLift (RowRange 404 hadRow404 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_104 := rowAt 404 hadRow404 104 112
 
 set_option maxRecDepth 16000 in
-private def c404_112 : PLift (RowRange 404 hadRow404 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_112 := rowAt 404 hadRow404 112 120
 
 set_option maxRecDepth 16000 in
-private def c404_120 : PLift (RowRange 404 hadRow404 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_120 := rowAt 404 hadRow404 120 128
 
 set_option maxRecDepth 16000 in
-private def c404_128 : PLift (RowRange 404 hadRow404 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_128 := rowAt 404 hadRow404 128 136
 
 set_option maxRecDepth 16000 in
-private def c404_136 : PLift (RowRange 404 hadRow404 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_136 := rowAt 404 hadRow404 136 144
 
 set_option maxRecDepth 16000 in
-private def c404_144 : PLift (RowRange 404 hadRow404 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_144 := rowAt 404 hadRow404 144 152
 
 set_option maxRecDepth 16000 in
-private def c404_152 : PLift (RowRange 404 hadRow404 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_152 := rowAt 404 hadRow404 152 160
 
 set_option maxRecDepth 16000 in
-private def c404_160 : PLift (RowRange 404 hadRow404 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_160 := rowAt 404 hadRow404 160 168
 
 set_option maxRecDepth 16000 in
-private def c404_168 : PLift (RowRange 404 hadRow404 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_168 := rowAt 404 hadRow404 168 176
 
 set_option maxRecDepth 16000 in
-private def c404_176 : PLift (RowRange 404 hadRow404 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_176 := rowAt 404 hadRow404 176 184
 
 set_option maxRecDepth 16000 in
-private def c404_184 : PLift (RowRange 404 hadRow404 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_184 := rowAt 404 hadRow404 184 192
 
 set_option maxRecDepth 16000 in
-private def c404_192 : PLift (RowRange 404 hadRow404 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_192 := rowAt 404 hadRow404 192 200
 
 set_option maxRecDepth 16000 in
-private def c404_200 : PLift (RowRange 404 hadRow404 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_200 := rowAt 404 hadRow404 200 208
 
 set_option maxRecDepth 16000 in
-private def c404_208 : PLift (RowRange 404 hadRow404 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_208 := rowAt 404 hadRow404 208 216
 
 set_option maxRecDepth 16000 in
-private def c404_216 : PLift (RowRange 404 hadRow404 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_216 := rowAt 404 hadRow404 216 224
 
 set_option maxRecDepth 16000 in
-private def c404_224 : PLift (RowRange 404 hadRow404 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_224 := rowAt 404 hadRow404 224 232
 
 set_option maxRecDepth 16000 in
-private def c404_232 : PLift (RowRange 404 hadRow404 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_232 := rowAt 404 hadRow404 232 240
 
 set_option maxRecDepth 16000 in
-private def c404_240 : PLift (RowRange 404 hadRow404 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_240 := rowAt 404 hadRow404 240 248
 
 set_option maxRecDepth 16000 in
-private def c404_248 : PLift (RowRange 404 hadRow404 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_248 := rowAt 404 hadRow404 248 256
 
 set_option maxRecDepth 16000 in
-private def c404_256 : PLift (RowRange 404 hadRow404 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_256 := rowAt 404 hadRow404 256 264
 
 set_option maxRecDepth 16000 in
-private def c404_264 : PLift (RowRange 404 hadRow404 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_264 := rowAt 404 hadRow404 264 272
 
 set_option maxRecDepth 16000 in
-private def c404_272 : PLift (RowRange 404 hadRow404 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_272 := rowAt 404 hadRow404 272 280
 
 set_option maxRecDepth 16000 in
-private def c404_280 : PLift (RowRange 404 hadRow404 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_280 := rowAt 404 hadRow404 280 288
 
 set_option maxRecDepth 16000 in
-private def c404_288 : PLift (RowRange 404 hadRow404 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_288 := rowAt 404 hadRow404 288 296
 
 set_option maxRecDepth 16000 in
-private def c404_296 : PLift (RowRange 404 hadRow404 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_296 := rowAt 404 hadRow404 296 304
 
 set_option maxRecDepth 16000 in
-private def c404_304 : PLift (RowRange 404 hadRow404 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_304 := rowAt 404 hadRow404 304 312
 
 set_option maxRecDepth 16000 in
-private def c404_312 : PLift (RowRange 404 hadRow404 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_312 := rowAt 404 hadRow404 312 320
 
 set_option maxRecDepth 16000 in
-private def c404_320 : PLift (RowRange 404 hadRow404 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_320 := rowAt 404 hadRow404 320 328
 
 set_option maxRecDepth 16000 in
-private def c404_328 : PLift (RowRange 404 hadRow404 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_328 := rowAt 404 hadRow404 328 336
 
 set_option maxRecDepth 16000 in
-private def c404_336 : PLift (RowRange 404 hadRow404 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_336 := rowAt 404 hadRow404 336 344
 
 set_option maxRecDepth 16000 in
-private def c404_344 : PLift (RowRange 404 hadRow404 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_344 := rowAt 404 hadRow404 344 352
 
 set_option maxRecDepth 16000 in
-private def c404_352 : PLift (RowRange 404 hadRow404 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_352 := rowAt 404 hadRow404 352 360
 
 set_option maxRecDepth 16000 in
-private def c404_360 : PLift (RowRange 404 hadRow404 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_360 := rowAt 404 hadRow404 360 368
 
 set_option maxRecDepth 16000 in
-private def c404_368 : PLift (RowRange 404 hadRow404 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_368 := rowAt 404 hadRow404 368 376
 
 set_option maxRecDepth 16000 in
-private def c404_376 : PLift (RowRange 404 hadRow404 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_376 := rowAt 404 hadRow404 376 384
 
 set_option maxRecDepth 16000 in
-private def c404_384 : PLift (RowRange 404 hadRow404 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_384 := rowAt 404 hadRow404 384 392
 
 set_option maxRecDepth 16000 in
-private def c404_392 : PLift (RowRange 404 hadRow404 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_392 := rowAt 404 hadRow404 392 400
 
 set_option maxRecDepth 16000 in
-private def c404_400 : PLift (RowRange 404 hadRow404 400 404) := ⟨viaCheck (by decide +kernel)⟩
+private def c404_400 := rowAt 404 hadRow404 400 404
 
 private theorem g404 : gramWitness 404 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c404_0.down c404_8.down) (viaSplit c404_16.down c404_24.down)) (viaSplit (viaSplit c404_32.down c404_40.down) (viaSplit c404_48.down c404_56.down))) (viaSplit (viaSplit (viaSplit c404_64.down c404_72.down) (viaSplit c404_80.down c404_88.down)) (viaSplit (viaSplit c404_96.down c404_104.down) (viaSplit c404_112.down c404_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c404_128.down c404_136.down) (viaSplit c404_144.down c404_152.down)) (viaSplit (viaSplit c404_160.down c404_168.down) (viaSplit c404_176.down c404_184.down))) (viaSplit (viaSplit (viaSplit c404_192.down c404_200.down) (viaSplit c404_208.down c404_216.down)) (viaSplit (viaSplit c404_224.down c404_232.down) (viaSplit c404_240.down c404_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c404_256.down c404_264.down) (viaSplit c404_272.down c404_280.down)) (viaSplit (viaSplit c404_288.down c404_296.down) (viaSplit c404_304.down c404_312.down))) (viaSplit (viaSplit (viaSplit c404_320.down c404_328.down) (viaSplit c404_336.down c404_344.down)) (viaSplit (viaSplit c404_352.down c404_360.down) (viaSplit c404_368.down c404_376.down)))) (viaSplit (viaSplit c404_384.down c404_392.down) c404_400.down)))
 
 private theorem g408 : gramWitness 408 := gram_product (by decide) (by decide) g2 g204
 
 set_option maxRecDepth 16000 in
-private def c412_0 : PLift (RowRange 412 hadRow412 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_0 := rowAt 412 hadRow412 0 8
 
 set_option maxRecDepth 16000 in
-private def c412_8 : PLift (RowRange 412 hadRow412 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_8 := rowAt 412 hadRow412 8 16
 
 set_option maxRecDepth 16000 in
-private def c412_16 : PLift (RowRange 412 hadRow412 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_16 := rowAt 412 hadRow412 16 24
 
 set_option maxRecDepth 16000 in
-private def c412_24 : PLift (RowRange 412 hadRow412 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_24 := rowAt 412 hadRow412 24 32
 
 set_option maxRecDepth 16000 in
-private def c412_32 : PLift (RowRange 412 hadRow412 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_32 := rowAt 412 hadRow412 32 40
 
 set_option maxRecDepth 16000 in
-private def c412_40 : PLift (RowRange 412 hadRow412 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_40 := rowAt 412 hadRow412 40 48
 
 set_option maxRecDepth 16000 in
-private def c412_48 : PLift (RowRange 412 hadRow412 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_48 := rowAt 412 hadRow412 48 56
 
 set_option maxRecDepth 16000 in
-private def c412_56 : PLift (RowRange 412 hadRow412 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_56 := rowAt 412 hadRow412 56 64
 
 set_option maxRecDepth 16000 in
-private def c412_64 : PLift (RowRange 412 hadRow412 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_64 := rowAt 412 hadRow412 64 72
 
 set_option maxRecDepth 16000 in
-private def c412_72 : PLift (RowRange 412 hadRow412 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_72 := rowAt 412 hadRow412 72 80
 
 set_option maxRecDepth 16000 in
-private def c412_80 : PLift (RowRange 412 hadRow412 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_80 := rowAt 412 hadRow412 80 88
 
 set_option maxRecDepth 16000 in
-private def c412_88 : PLift (RowRange 412 hadRow412 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_88 := rowAt 412 hadRow412 88 96
 
 set_option maxRecDepth 16000 in
-private def c412_96 : PLift (RowRange 412 hadRow412 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_96 := rowAt 412 hadRow412 96 104
 
 set_option maxRecDepth 16000 in
-private def c412_104 : PLift (RowRange 412 hadRow412 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_104 := rowAt 412 hadRow412 104 112
 
 set_option maxRecDepth 16000 in
-private def c412_112 : PLift (RowRange 412 hadRow412 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_112 := rowAt 412 hadRow412 112 120
 
 set_option maxRecDepth 16000 in
-private def c412_120 : PLift (RowRange 412 hadRow412 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_120 := rowAt 412 hadRow412 120 128
 
 set_option maxRecDepth 16000 in
-private def c412_128 : PLift (RowRange 412 hadRow412 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_128 := rowAt 412 hadRow412 128 136
 
 set_option maxRecDepth 16000 in
-private def c412_136 : PLift (RowRange 412 hadRow412 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_136 := rowAt 412 hadRow412 136 144
 
 set_option maxRecDepth 16000 in
-private def c412_144 : PLift (RowRange 412 hadRow412 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_144 := rowAt 412 hadRow412 144 152
 
 set_option maxRecDepth 16000 in
-private def c412_152 : PLift (RowRange 412 hadRow412 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_152 := rowAt 412 hadRow412 152 160
 
 set_option maxRecDepth 16000 in
-private def c412_160 : PLift (RowRange 412 hadRow412 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_160 := rowAt 412 hadRow412 160 168
 
 set_option maxRecDepth 16000 in
-private def c412_168 : PLift (RowRange 412 hadRow412 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_168 := rowAt 412 hadRow412 168 176
 
 set_option maxRecDepth 16000 in
-private def c412_176 : PLift (RowRange 412 hadRow412 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_176 := rowAt 412 hadRow412 176 184
 
 set_option maxRecDepth 16000 in
-private def c412_184 : PLift (RowRange 412 hadRow412 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_184 := rowAt 412 hadRow412 184 192
 
 set_option maxRecDepth 16000 in
-private def c412_192 : PLift (RowRange 412 hadRow412 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_192 := rowAt 412 hadRow412 192 200
 
 set_option maxRecDepth 16000 in
-private def c412_200 : PLift (RowRange 412 hadRow412 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_200 := rowAt 412 hadRow412 200 208
 
 set_option maxRecDepth 16000 in
-private def c412_208 : PLift (RowRange 412 hadRow412 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_208 := rowAt 412 hadRow412 208 216
 
 set_option maxRecDepth 16000 in
-private def c412_216 : PLift (RowRange 412 hadRow412 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_216 := rowAt 412 hadRow412 216 224
 
 set_option maxRecDepth 16000 in
-private def c412_224 : PLift (RowRange 412 hadRow412 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_224 := rowAt 412 hadRow412 224 232
 
 set_option maxRecDepth 16000 in
-private def c412_232 : PLift (RowRange 412 hadRow412 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_232 := rowAt 412 hadRow412 232 240
 
 set_option maxRecDepth 16000 in
-private def c412_240 : PLift (RowRange 412 hadRow412 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_240 := rowAt 412 hadRow412 240 248
 
 set_option maxRecDepth 16000 in
-private def c412_248 : PLift (RowRange 412 hadRow412 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_248 := rowAt 412 hadRow412 248 256
 
 set_option maxRecDepth 16000 in
-private def c412_256 : PLift (RowRange 412 hadRow412 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_256 := rowAt 412 hadRow412 256 264
 
 set_option maxRecDepth 16000 in
-private def c412_264 : PLift (RowRange 412 hadRow412 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_264 := rowAt 412 hadRow412 264 272
 
 set_option maxRecDepth 16000 in
-private def c412_272 : PLift (RowRange 412 hadRow412 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_272 := rowAt 412 hadRow412 272 280
 
 set_option maxRecDepth 16000 in
-private def c412_280 : PLift (RowRange 412 hadRow412 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_280 := rowAt 412 hadRow412 280 288
 
 set_option maxRecDepth 16000 in
-private def c412_288 : PLift (RowRange 412 hadRow412 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_288 := rowAt 412 hadRow412 288 296
 
 set_option maxRecDepth 16000 in
-private def c412_296 : PLift (RowRange 412 hadRow412 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_296 := rowAt 412 hadRow412 296 304
 
 set_option maxRecDepth 16000 in
-private def c412_304 : PLift (RowRange 412 hadRow412 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_304 := rowAt 412 hadRow412 304 312
 
 set_option maxRecDepth 16000 in
-private def c412_312 : PLift (RowRange 412 hadRow412 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_312 := rowAt 412 hadRow412 312 320
 
 set_option maxRecDepth 16000 in
-private def c412_320 : PLift (RowRange 412 hadRow412 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_320 := rowAt 412 hadRow412 320 328
 
 set_option maxRecDepth 16000 in
-private def c412_328 : PLift (RowRange 412 hadRow412 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_328 := rowAt 412 hadRow412 328 336
 
 set_option maxRecDepth 16000 in
-private def c412_336 : PLift (RowRange 412 hadRow412 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_336 := rowAt 412 hadRow412 336 344
 
 set_option maxRecDepth 16000 in
-private def c412_344 : PLift (RowRange 412 hadRow412 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_344 := rowAt 412 hadRow412 344 352
 
 set_option maxRecDepth 16000 in
-private def c412_352 : PLift (RowRange 412 hadRow412 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_352 := rowAt 412 hadRow412 352 360
 
 set_option maxRecDepth 16000 in
-private def c412_360 : PLift (RowRange 412 hadRow412 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_360 := rowAt 412 hadRow412 360 368
 
 set_option maxRecDepth 16000 in
-private def c412_368 : PLift (RowRange 412 hadRow412 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_368 := rowAt 412 hadRow412 368 376
 
 set_option maxRecDepth 16000 in
-private def c412_376 : PLift (RowRange 412 hadRow412 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_376 := rowAt 412 hadRow412 376 384
 
 set_option maxRecDepth 16000 in
-private def c412_384 : PLift (RowRange 412 hadRow412 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_384 := rowAt 412 hadRow412 384 392
 
 set_option maxRecDepth 16000 in
-private def c412_392 : PLift (RowRange 412 hadRow412 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_392 := rowAt 412 hadRow412 392 400
 
 set_option maxRecDepth 16000 in
-private def c412_400 : PLift (RowRange 412 hadRow412 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_400 := rowAt 412 hadRow412 400 408
 
 set_option maxRecDepth 16000 in
-private def c412_408 : PLift (RowRange 412 hadRow412 408 412) := ⟨viaCheck (by decide +kernel)⟩
+private def c412_408 := rowAt 412 hadRow412 408 412
 
 private theorem g412 : gramWitness 412 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c412_0.down c412_8.down) (viaSplit c412_16.down c412_24.down)) (viaSplit (viaSplit c412_32.down c412_40.down) (viaSplit c412_48.down c412_56.down))) (viaSplit (viaSplit (viaSplit c412_64.down c412_72.down) (viaSplit c412_80.down c412_88.down)) (viaSplit (viaSplit c412_96.down c412_104.down) (viaSplit c412_112.down c412_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c412_128.down c412_136.down) (viaSplit c412_144.down c412_152.down)) (viaSplit (viaSplit c412_160.down c412_168.down) (viaSplit c412_176.down c412_184.down))) (viaSplit (viaSplit (viaSplit c412_192.down c412_200.down) (viaSplit c412_208.down c412_216.down)) (viaSplit (viaSplit c412_224.down c412_232.down) (viaSplit c412_240.down c412_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c412_256.down c412_264.down) (viaSplit c412_272.down c412_280.down)) (viaSplit (viaSplit c412_288.down c412_296.down) (viaSplit c412_304.down c412_312.down))) (viaSplit (viaSplit (viaSplit c412_320.down c412_328.down) (viaSplit c412_336.down c412_344.down)) (viaSplit (viaSplit c412_352.down c412_360.down) (viaSplit c412_368.down c412_376.down)))) (viaSplit (viaSplit c412_384.down c412_392.down) (viaSplit c412_400.down c412_408.down))))
 
@@ -3349,335 +3351,335 @@ private theorem g420 : gramWitness 420 := fromColumns (PaleyHadamard.typeI 419 (
 private theorem g424 : gramWitness 424 := gram_product (by decide) (by decide) g2 g212
 
 set_option maxRecDepth 16000 in
-private def c428_0 : PLift (RowRange 428 hadRow428 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_0 := rowAt 428 hadRow428 0 8
 
 set_option maxRecDepth 16000 in
-private def c428_8 : PLift (RowRange 428 hadRow428 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_8 := rowAt 428 hadRow428 8 16
 
 set_option maxRecDepth 16000 in
-private def c428_16 : PLift (RowRange 428 hadRow428 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_16 := rowAt 428 hadRow428 16 24
 
 set_option maxRecDepth 16000 in
-private def c428_24 : PLift (RowRange 428 hadRow428 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_24 := rowAt 428 hadRow428 24 32
 
 set_option maxRecDepth 16000 in
-private def c428_32 : PLift (RowRange 428 hadRow428 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_32 := rowAt 428 hadRow428 32 40
 
 set_option maxRecDepth 16000 in
-private def c428_40 : PLift (RowRange 428 hadRow428 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_40 := rowAt 428 hadRow428 40 48
 
 set_option maxRecDepth 16000 in
-private def c428_48 : PLift (RowRange 428 hadRow428 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_48 := rowAt 428 hadRow428 48 56
 
 set_option maxRecDepth 16000 in
-private def c428_56 : PLift (RowRange 428 hadRow428 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_56 := rowAt 428 hadRow428 56 64
 
 set_option maxRecDepth 16000 in
-private def c428_64 : PLift (RowRange 428 hadRow428 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_64 := rowAt 428 hadRow428 64 72
 
 set_option maxRecDepth 16000 in
-private def c428_72 : PLift (RowRange 428 hadRow428 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_72 := rowAt 428 hadRow428 72 80
 
 set_option maxRecDepth 16000 in
-private def c428_80 : PLift (RowRange 428 hadRow428 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_80 := rowAt 428 hadRow428 80 88
 
 set_option maxRecDepth 16000 in
-private def c428_88 : PLift (RowRange 428 hadRow428 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_88 := rowAt 428 hadRow428 88 96
 
 set_option maxRecDepth 16000 in
-private def c428_96 : PLift (RowRange 428 hadRow428 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_96 := rowAt 428 hadRow428 96 104
 
 set_option maxRecDepth 16000 in
-private def c428_104 : PLift (RowRange 428 hadRow428 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_104 := rowAt 428 hadRow428 104 112
 
 set_option maxRecDepth 16000 in
-private def c428_112 : PLift (RowRange 428 hadRow428 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_112 := rowAt 428 hadRow428 112 120
 
 set_option maxRecDepth 16000 in
-private def c428_120 : PLift (RowRange 428 hadRow428 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_120 := rowAt 428 hadRow428 120 128
 
 set_option maxRecDepth 16000 in
-private def c428_128 : PLift (RowRange 428 hadRow428 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_128 := rowAt 428 hadRow428 128 136
 
 set_option maxRecDepth 16000 in
-private def c428_136 : PLift (RowRange 428 hadRow428 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_136 := rowAt 428 hadRow428 136 144
 
 set_option maxRecDepth 16000 in
-private def c428_144 : PLift (RowRange 428 hadRow428 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_144 := rowAt 428 hadRow428 144 152
 
 set_option maxRecDepth 16000 in
-private def c428_152 : PLift (RowRange 428 hadRow428 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_152 := rowAt 428 hadRow428 152 160
 
 set_option maxRecDepth 16000 in
-private def c428_160 : PLift (RowRange 428 hadRow428 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_160 := rowAt 428 hadRow428 160 168
 
 set_option maxRecDepth 16000 in
-private def c428_168 : PLift (RowRange 428 hadRow428 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_168 := rowAt 428 hadRow428 168 176
 
 set_option maxRecDepth 16000 in
-private def c428_176 : PLift (RowRange 428 hadRow428 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_176 := rowAt 428 hadRow428 176 184
 
 set_option maxRecDepth 16000 in
-private def c428_184 : PLift (RowRange 428 hadRow428 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_184 := rowAt 428 hadRow428 184 192
 
 set_option maxRecDepth 16000 in
-private def c428_192 : PLift (RowRange 428 hadRow428 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_192 := rowAt 428 hadRow428 192 200
 
 set_option maxRecDepth 16000 in
-private def c428_200 : PLift (RowRange 428 hadRow428 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_200 := rowAt 428 hadRow428 200 208
 
 set_option maxRecDepth 16000 in
-private def c428_208 : PLift (RowRange 428 hadRow428 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_208 := rowAt 428 hadRow428 208 216
 
 set_option maxRecDepth 16000 in
-private def c428_216 : PLift (RowRange 428 hadRow428 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_216 := rowAt 428 hadRow428 216 224
 
 set_option maxRecDepth 16000 in
-private def c428_224 : PLift (RowRange 428 hadRow428 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_224 := rowAt 428 hadRow428 224 232
 
 set_option maxRecDepth 16000 in
-private def c428_232 : PLift (RowRange 428 hadRow428 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_232 := rowAt 428 hadRow428 232 240
 
 set_option maxRecDepth 16000 in
-private def c428_240 : PLift (RowRange 428 hadRow428 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_240 := rowAt 428 hadRow428 240 248
 
 set_option maxRecDepth 16000 in
-private def c428_248 : PLift (RowRange 428 hadRow428 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_248 := rowAt 428 hadRow428 248 256
 
 set_option maxRecDepth 16000 in
-private def c428_256 : PLift (RowRange 428 hadRow428 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_256 := rowAt 428 hadRow428 256 264
 
 set_option maxRecDepth 16000 in
-private def c428_264 : PLift (RowRange 428 hadRow428 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_264 := rowAt 428 hadRow428 264 272
 
 set_option maxRecDepth 16000 in
-private def c428_272 : PLift (RowRange 428 hadRow428 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_272 := rowAt 428 hadRow428 272 280
 
 set_option maxRecDepth 16000 in
-private def c428_280 : PLift (RowRange 428 hadRow428 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_280 := rowAt 428 hadRow428 280 288
 
 set_option maxRecDepth 16000 in
-private def c428_288 : PLift (RowRange 428 hadRow428 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_288 := rowAt 428 hadRow428 288 296
 
 set_option maxRecDepth 16000 in
-private def c428_296 : PLift (RowRange 428 hadRow428 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_296 := rowAt 428 hadRow428 296 304
 
 set_option maxRecDepth 16000 in
-private def c428_304 : PLift (RowRange 428 hadRow428 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_304 := rowAt 428 hadRow428 304 312
 
 set_option maxRecDepth 16000 in
-private def c428_312 : PLift (RowRange 428 hadRow428 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_312 := rowAt 428 hadRow428 312 320
 
 set_option maxRecDepth 16000 in
-private def c428_320 : PLift (RowRange 428 hadRow428 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_320 := rowAt 428 hadRow428 320 328
 
 set_option maxRecDepth 16000 in
-private def c428_328 : PLift (RowRange 428 hadRow428 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_328 := rowAt 428 hadRow428 328 336
 
 set_option maxRecDepth 16000 in
-private def c428_336 : PLift (RowRange 428 hadRow428 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_336 := rowAt 428 hadRow428 336 344
 
 set_option maxRecDepth 16000 in
-private def c428_344 : PLift (RowRange 428 hadRow428 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_344 := rowAt 428 hadRow428 344 352
 
 set_option maxRecDepth 16000 in
-private def c428_352 : PLift (RowRange 428 hadRow428 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_352 := rowAt 428 hadRow428 352 360
 
 set_option maxRecDepth 16000 in
-private def c428_360 : PLift (RowRange 428 hadRow428 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_360 := rowAt 428 hadRow428 360 368
 
 set_option maxRecDepth 16000 in
-private def c428_368 : PLift (RowRange 428 hadRow428 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_368 := rowAt 428 hadRow428 368 376
 
 set_option maxRecDepth 16000 in
-private def c428_376 : PLift (RowRange 428 hadRow428 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_376 := rowAt 428 hadRow428 376 384
 
 set_option maxRecDepth 16000 in
-private def c428_384 : PLift (RowRange 428 hadRow428 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_384 := rowAt 428 hadRow428 384 392
 
 set_option maxRecDepth 16000 in
-private def c428_392 : PLift (RowRange 428 hadRow428 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_392 := rowAt 428 hadRow428 392 400
 
 set_option maxRecDepth 16000 in
-private def c428_400 : PLift (RowRange 428 hadRow428 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_400 := rowAt 428 hadRow428 400 408
 
 set_option maxRecDepth 16000 in
-private def c428_408 : PLift (RowRange 428 hadRow428 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_408 := rowAt 428 hadRow428 408 416
 
 set_option maxRecDepth 16000 in
-private def c428_416 : PLift (RowRange 428 hadRow428 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_416 := rowAt 428 hadRow428 416 424
 
 set_option maxRecDepth 16000 in
-private def c428_424 : PLift (RowRange 428 hadRow428 424 428) := ⟨viaCheck (by decide +kernel)⟩
+private def c428_424 := rowAt 428 hadRow428 424 428
 
 private theorem g428 : gramWitness 428 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c428_0.down c428_8.down) (viaSplit c428_16.down c428_24.down)) (viaSplit (viaSplit c428_32.down c428_40.down) (viaSplit c428_48.down c428_56.down))) (viaSplit (viaSplit (viaSplit c428_64.down c428_72.down) (viaSplit c428_80.down c428_88.down)) (viaSplit (viaSplit c428_96.down c428_104.down) (viaSplit c428_112.down c428_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c428_128.down c428_136.down) (viaSplit c428_144.down c428_152.down)) (viaSplit (viaSplit c428_160.down c428_168.down) (viaSplit c428_176.down c428_184.down))) (viaSplit (viaSplit (viaSplit c428_192.down c428_200.down) (viaSplit c428_208.down c428_216.down)) (viaSplit (viaSplit c428_224.down c428_232.down) (viaSplit c428_240.down c428_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c428_256.down c428_264.down) (viaSplit c428_272.down c428_280.down)) (viaSplit (viaSplit c428_288.down c428_296.down) (viaSplit c428_304.down c428_312.down))) (viaSplit (viaSplit (viaSplit c428_320.down c428_328.down) (viaSplit c428_336.down c428_344.down)) (viaSplit (viaSplit c428_352.down c428_360.down) (viaSplit c428_368.down c428_376.down)))) (viaSplit (viaSplit (viaSplit c428_384.down c428_392.down) (viaSplit c428_400.down c428_408.down)) (viaSplit c428_416.down c428_424.down))))
 
 private theorem g432 : gramWitness 432 := gram_product (by decide) (by decide) g2 g216
 
 set_option maxRecDepth 16000 in
-private def c436_0 : PLift (RowRange 436 hadRow436 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_0 := rowAt 436 hadRow436 0 8
 
 set_option maxRecDepth 16000 in
-private def c436_8 : PLift (RowRange 436 hadRow436 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_8 := rowAt 436 hadRow436 8 16
 
 set_option maxRecDepth 16000 in
-private def c436_16 : PLift (RowRange 436 hadRow436 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_16 := rowAt 436 hadRow436 16 24
 
 set_option maxRecDepth 16000 in
-private def c436_24 : PLift (RowRange 436 hadRow436 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_24 := rowAt 436 hadRow436 24 32
 
 set_option maxRecDepth 16000 in
-private def c436_32 : PLift (RowRange 436 hadRow436 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_32 := rowAt 436 hadRow436 32 40
 
 set_option maxRecDepth 16000 in
-private def c436_40 : PLift (RowRange 436 hadRow436 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_40 := rowAt 436 hadRow436 40 48
 
 set_option maxRecDepth 16000 in
-private def c436_48 : PLift (RowRange 436 hadRow436 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_48 := rowAt 436 hadRow436 48 56
 
 set_option maxRecDepth 16000 in
-private def c436_56 : PLift (RowRange 436 hadRow436 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_56 := rowAt 436 hadRow436 56 64
 
 set_option maxRecDepth 16000 in
-private def c436_64 : PLift (RowRange 436 hadRow436 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_64 := rowAt 436 hadRow436 64 72
 
 set_option maxRecDepth 16000 in
-private def c436_72 : PLift (RowRange 436 hadRow436 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_72 := rowAt 436 hadRow436 72 80
 
 set_option maxRecDepth 16000 in
-private def c436_80 : PLift (RowRange 436 hadRow436 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_80 := rowAt 436 hadRow436 80 88
 
 set_option maxRecDepth 16000 in
-private def c436_88 : PLift (RowRange 436 hadRow436 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_88 := rowAt 436 hadRow436 88 96
 
 set_option maxRecDepth 16000 in
-private def c436_96 : PLift (RowRange 436 hadRow436 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_96 := rowAt 436 hadRow436 96 104
 
 set_option maxRecDepth 16000 in
-private def c436_104 : PLift (RowRange 436 hadRow436 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_104 := rowAt 436 hadRow436 104 112
 
 set_option maxRecDepth 16000 in
-private def c436_112 : PLift (RowRange 436 hadRow436 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_112 := rowAt 436 hadRow436 112 120
 
 set_option maxRecDepth 16000 in
-private def c436_120 : PLift (RowRange 436 hadRow436 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_120 := rowAt 436 hadRow436 120 128
 
 set_option maxRecDepth 16000 in
-private def c436_128 : PLift (RowRange 436 hadRow436 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_128 := rowAt 436 hadRow436 128 136
 
 set_option maxRecDepth 16000 in
-private def c436_136 : PLift (RowRange 436 hadRow436 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_136 := rowAt 436 hadRow436 136 144
 
 set_option maxRecDepth 16000 in
-private def c436_144 : PLift (RowRange 436 hadRow436 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_144 := rowAt 436 hadRow436 144 152
 
 set_option maxRecDepth 16000 in
-private def c436_152 : PLift (RowRange 436 hadRow436 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_152 := rowAt 436 hadRow436 152 160
 
 set_option maxRecDepth 16000 in
-private def c436_160 : PLift (RowRange 436 hadRow436 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_160 := rowAt 436 hadRow436 160 168
 
 set_option maxRecDepth 16000 in
-private def c436_168 : PLift (RowRange 436 hadRow436 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_168 := rowAt 436 hadRow436 168 176
 
 set_option maxRecDepth 16000 in
-private def c436_176 : PLift (RowRange 436 hadRow436 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_176 := rowAt 436 hadRow436 176 184
 
 set_option maxRecDepth 16000 in
-private def c436_184 : PLift (RowRange 436 hadRow436 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_184 := rowAt 436 hadRow436 184 192
 
 set_option maxRecDepth 16000 in
-private def c436_192 : PLift (RowRange 436 hadRow436 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_192 := rowAt 436 hadRow436 192 200
 
 set_option maxRecDepth 16000 in
-private def c436_200 : PLift (RowRange 436 hadRow436 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_200 := rowAt 436 hadRow436 200 208
 
 set_option maxRecDepth 16000 in
-private def c436_208 : PLift (RowRange 436 hadRow436 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_208 := rowAt 436 hadRow436 208 216
 
 set_option maxRecDepth 16000 in
-private def c436_216 : PLift (RowRange 436 hadRow436 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_216 := rowAt 436 hadRow436 216 224
 
 set_option maxRecDepth 16000 in
-private def c436_224 : PLift (RowRange 436 hadRow436 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_224 := rowAt 436 hadRow436 224 232
 
 set_option maxRecDepth 16000 in
-private def c436_232 : PLift (RowRange 436 hadRow436 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_232 := rowAt 436 hadRow436 232 240
 
 set_option maxRecDepth 16000 in
-private def c436_240 : PLift (RowRange 436 hadRow436 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_240 := rowAt 436 hadRow436 240 248
 
 set_option maxRecDepth 16000 in
-private def c436_248 : PLift (RowRange 436 hadRow436 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_248 := rowAt 436 hadRow436 248 256
 
 set_option maxRecDepth 16000 in
-private def c436_256 : PLift (RowRange 436 hadRow436 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_256 := rowAt 436 hadRow436 256 264
 
 set_option maxRecDepth 16000 in
-private def c436_264 : PLift (RowRange 436 hadRow436 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_264 := rowAt 436 hadRow436 264 272
 
 set_option maxRecDepth 16000 in
-private def c436_272 : PLift (RowRange 436 hadRow436 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_272 := rowAt 436 hadRow436 272 280
 
 set_option maxRecDepth 16000 in
-private def c436_280 : PLift (RowRange 436 hadRow436 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_280 := rowAt 436 hadRow436 280 288
 
 set_option maxRecDepth 16000 in
-private def c436_288 : PLift (RowRange 436 hadRow436 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_288 := rowAt 436 hadRow436 288 296
 
 set_option maxRecDepth 16000 in
-private def c436_296 : PLift (RowRange 436 hadRow436 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_296 := rowAt 436 hadRow436 296 304
 
 set_option maxRecDepth 16000 in
-private def c436_304 : PLift (RowRange 436 hadRow436 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_304 := rowAt 436 hadRow436 304 312
 
 set_option maxRecDepth 16000 in
-private def c436_312 : PLift (RowRange 436 hadRow436 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_312 := rowAt 436 hadRow436 312 320
 
 set_option maxRecDepth 16000 in
-private def c436_320 : PLift (RowRange 436 hadRow436 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_320 := rowAt 436 hadRow436 320 328
 
 set_option maxRecDepth 16000 in
-private def c436_328 : PLift (RowRange 436 hadRow436 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_328 := rowAt 436 hadRow436 328 336
 
 set_option maxRecDepth 16000 in
-private def c436_336 : PLift (RowRange 436 hadRow436 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_336 := rowAt 436 hadRow436 336 344
 
 set_option maxRecDepth 16000 in
-private def c436_344 : PLift (RowRange 436 hadRow436 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_344 := rowAt 436 hadRow436 344 352
 
 set_option maxRecDepth 16000 in
-private def c436_352 : PLift (RowRange 436 hadRow436 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_352 := rowAt 436 hadRow436 352 360
 
 set_option maxRecDepth 16000 in
-private def c436_360 : PLift (RowRange 436 hadRow436 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_360 := rowAt 436 hadRow436 360 368
 
 set_option maxRecDepth 16000 in
-private def c436_368 : PLift (RowRange 436 hadRow436 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_368 := rowAt 436 hadRow436 368 376
 
 set_option maxRecDepth 16000 in
-private def c436_376 : PLift (RowRange 436 hadRow436 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_376 := rowAt 436 hadRow436 376 384
 
 set_option maxRecDepth 16000 in
-private def c436_384 : PLift (RowRange 436 hadRow436 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_384 := rowAt 436 hadRow436 384 392
 
 set_option maxRecDepth 16000 in
-private def c436_392 : PLift (RowRange 436 hadRow436 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_392 := rowAt 436 hadRow436 392 400
 
 set_option maxRecDepth 16000 in
-private def c436_400 : PLift (RowRange 436 hadRow436 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_400 := rowAt 436 hadRow436 400 408
 
 set_option maxRecDepth 16000 in
-private def c436_408 : PLift (RowRange 436 hadRow436 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_408 := rowAt 436 hadRow436 408 416
 
 set_option maxRecDepth 16000 in
-private def c436_416 : PLift (RowRange 436 hadRow436 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_416 := rowAt 436 hadRow436 416 424
 
 set_option maxRecDepth 16000 in
-private def c436_424 : PLift (RowRange 436 hadRow436 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_424 := rowAt 436 hadRow436 424 432
 
 set_option maxRecDepth 16000 in
-private def c436_432 : PLift (RowRange 436 hadRow436 432 436) := ⟨viaCheck (by decide +kernel)⟩
+private def c436_432 := rowAt 436 hadRow436 432 436
 
 private theorem g436 : gramWitness 436 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c436_0.down c436_8.down) (viaSplit c436_16.down c436_24.down)) (viaSplit (viaSplit c436_32.down c436_40.down) (viaSplit c436_48.down c436_56.down))) (viaSplit (viaSplit (viaSplit c436_64.down c436_72.down) (viaSplit c436_80.down c436_88.down)) (viaSplit (viaSplit c436_96.down c436_104.down) (viaSplit c436_112.down c436_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c436_128.down c436_136.down) (viaSplit c436_144.down c436_152.down)) (viaSplit (viaSplit c436_160.down c436_168.down) (viaSplit c436_176.down c436_184.down))) (viaSplit (viaSplit (viaSplit c436_192.down c436_200.down) (viaSplit c436_208.down c436_216.down)) (viaSplit (viaSplit c436_224.down c436_232.down) (viaSplit c436_240.down c436_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c436_256.down c436_264.down) (viaSplit c436_272.down c436_280.down)) (viaSplit (viaSplit c436_288.down c436_296.down) (viaSplit c436_304.down c436_312.down))) (viaSplit (viaSplit (viaSplit c436_320.down c436_328.down) (viaSplit c436_336.down c436_344.down)) (viaSplit (viaSplit c436_352.down c436_360.down) (viaSplit c436_368.down c436_376.down)))) (viaSplit (viaSplit (viaSplit c436_384.down c436_392.down) (viaSplit c436_400.down c436_408.down)) (viaSplit (viaSplit c436_416.down c436_424.down) c436_432.down))))
 
@@ -3688,175 +3690,175 @@ private theorem g444 : gramWitness 444 := fromColumns (PaleyHadamard.typeI 443 (
 private theorem g448 : gramWitness 448 := gram_product (by decide) (by decide) g2 g224
 
 set_option maxRecDepth 16000 in
-private def c452_0 : PLift (RowRange 452 hadRow452 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_0 := rowAt 452 hadRow452 0 8
 
 set_option maxRecDepth 16000 in
-private def c452_8 : PLift (RowRange 452 hadRow452 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_8 := rowAt 452 hadRow452 8 16
 
 set_option maxRecDepth 16000 in
-private def c452_16 : PLift (RowRange 452 hadRow452 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_16 := rowAt 452 hadRow452 16 24
 
 set_option maxRecDepth 16000 in
-private def c452_24 : PLift (RowRange 452 hadRow452 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_24 := rowAt 452 hadRow452 24 32
 
 set_option maxRecDepth 16000 in
-private def c452_32 : PLift (RowRange 452 hadRow452 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_32 := rowAt 452 hadRow452 32 40
 
 set_option maxRecDepth 16000 in
-private def c452_40 : PLift (RowRange 452 hadRow452 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_40 := rowAt 452 hadRow452 40 48
 
 set_option maxRecDepth 16000 in
-private def c452_48 : PLift (RowRange 452 hadRow452 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_48 := rowAt 452 hadRow452 48 56
 
 set_option maxRecDepth 16000 in
-private def c452_56 : PLift (RowRange 452 hadRow452 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_56 := rowAt 452 hadRow452 56 64
 
 set_option maxRecDepth 16000 in
-private def c452_64 : PLift (RowRange 452 hadRow452 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_64 := rowAt 452 hadRow452 64 72
 
 set_option maxRecDepth 16000 in
-private def c452_72 : PLift (RowRange 452 hadRow452 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_72 := rowAt 452 hadRow452 72 80
 
 set_option maxRecDepth 16000 in
-private def c452_80 : PLift (RowRange 452 hadRow452 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_80 := rowAt 452 hadRow452 80 88
 
 set_option maxRecDepth 16000 in
-private def c452_88 : PLift (RowRange 452 hadRow452 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_88 := rowAt 452 hadRow452 88 96
 
 set_option maxRecDepth 16000 in
-private def c452_96 : PLift (RowRange 452 hadRow452 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_96 := rowAt 452 hadRow452 96 104
 
 set_option maxRecDepth 16000 in
-private def c452_104 : PLift (RowRange 452 hadRow452 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_104 := rowAt 452 hadRow452 104 112
 
 set_option maxRecDepth 16000 in
-private def c452_112 : PLift (RowRange 452 hadRow452 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_112 := rowAt 452 hadRow452 112 120
 
 set_option maxRecDepth 16000 in
-private def c452_120 : PLift (RowRange 452 hadRow452 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_120 := rowAt 452 hadRow452 120 128
 
 set_option maxRecDepth 16000 in
-private def c452_128 : PLift (RowRange 452 hadRow452 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_128 := rowAt 452 hadRow452 128 136
 
 set_option maxRecDepth 16000 in
-private def c452_136 : PLift (RowRange 452 hadRow452 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_136 := rowAt 452 hadRow452 136 144
 
 set_option maxRecDepth 16000 in
-private def c452_144 : PLift (RowRange 452 hadRow452 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_144 := rowAt 452 hadRow452 144 152
 
 set_option maxRecDepth 16000 in
-private def c452_152 : PLift (RowRange 452 hadRow452 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_152 := rowAt 452 hadRow452 152 160
 
 set_option maxRecDepth 16000 in
-private def c452_160 : PLift (RowRange 452 hadRow452 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_160 := rowAt 452 hadRow452 160 168
 
 set_option maxRecDepth 16000 in
-private def c452_168 : PLift (RowRange 452 hadRow452 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_168 := rowAt 452 hadRow452 168 176
 
 set_option maxRecDepth 16000 in
-private def c452_176 : PLift (RowRange 452 hadRow452 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_176 := rowAt 452 hadRow452 176 184
 
 set_option maxRecDepth 16000 in
-private def c452_184 : PLift (RowRange 452 hadRow452 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_184 := rowAt 452 hadRow452 184 192
 
 set_option maxRecDepth 16000 in
-private def c452_192 : PLift (RowRange 452 hadRow452 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_192 := rowAt 452 hadRow452 192 200
 
 set_option maxRecDepth 16000 in
-private def c452_200 : PLift (RowRange 452 hadRow452 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_200 := rowAt 452 hadRow452 200 208
 
 set_option maxRecDepth 16000 in
-private def c452_208 : PLift (RowRange 452 hadRow452 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_208 := rowAt 452 hadRow452 208 216
 
 set_option maxRecDepth 16000 in
-private def c452_216 : PLift (RowRange 452 hadRow452 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_216 := rowAt 452 hadRow452 216 224
 
 set_option maxRecDepth 16000 in
-private def c452_224 : PLift (RowRange 452 hadRow452 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_224 := rowAt 452 hadRow452 224 232
 
 set_option maxRecDepth 16000 in
-private def c452_232 : PLift (RowRange 452 hadRow452 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_232 := rowAt 452 hadRow452 232 240
 
 set_option maxRecDepth 16000 in
-private def c452_240 : PLift (RowRange 452 hadRow452 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_240 := rowAt 452 hadRow452 240 248
 
 set_option maxRecDepth 16000 in
-private def c452_248 : PLift (RowRange 452 hadRow452 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_248 := rowAt 452 hadRow452 248 256
 
 set_option maxRecDepth 16000 in
-private def c452_256 : PLift (RowRange 452 hadRow452 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_256 := rowAt 452 hadRow452 256 264
 
 set_option maxRecDepth 16000 in
-private def c452_264 : PLift (RowRange 452 hadRow452 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_264 := rowAt 452 hadRow452 264 272
 
 set_option maxRecDepth 16000 in
-private def c452_272 : PLift (RowRange 452 hadRow452 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_272 := rowAt 452 hadRow452 272 280
 
 set_option maxRecDepth 16000 in
-private def c452_280 : PLift (RowRange 452 hadRow452 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_280 := rowAt 452 hadRow452 280 288
 
 set_option maxRecDepth 16000 in
-private def c452_288 : PLift (RowRange 452 hadRow452 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_288 := rowAt 452 hadRow452 288 296
 
 set_option maxRecDepth 16000 in
-private def c452_296 : PLift (RowRange 452 hadRow452 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_296 := rowAt 452 hadRow452 296 304
 
 set_option maxRecDepth 16000 in
-private def c452_304 : PLift (RowRange 452 hadRow452 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_304 := rowAt 452 hadRow452 304 312
 
 set_option maxRecDepth 16000 in
-private def c452_312 : PLift (RowRange 452 hadRow452 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_312 := rowAt 452 hadRow452 312 320
 
 set_option maxRecDepth 16000 in
-private def c452_320 : PLift (RowRange 452 hadRow452 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_320 := rowAt 452 hadRow452 320 328
 
 set_option maxRecDepth 16000 in
-private def c452_328 : PLift (RowRange 452 hadRow452 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_328 := rowAt 452 hadRow452 328 336
 
 set_option maxRecDepth 16000 in
-private def c452_336 : PLift (RowRange 452 hadRow452 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_336 := rowAt 452 hadRow452 336 344
 
 set_option maxRecDepth 16000 in
-private def c452_344 : PLift (RowRange 452 hadRow452 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_344 := rowAt 452 hadRow452 344 352
 
 set_option maxRecDepth 16000 in
-private def c452_352 : PLift (RowRange 452 hadRow452 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_352 := rowAt 452 hadRow452 352 360
 
 set_option maxRecDepth 16000 in
-private def c452_360 : PLift (RowRange 452 hadRow452 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_360 := rowAt 452 hadRow452 360 368
 
 set_option maxRecDepth 16000 in
-private def c452_368 : PLift (RowRange 452 hadRow452 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_368 := rowAt 452 hadRow452 368 376
 
 set_option maxRecDepth 16000 in
-private def c452_376 : PLift (RowRange 452 hadRow452 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_376 := rowAt 452 hadRow452 376 384
 
 set_option maxRecDepth 16000 in
-private def c452_384 : PLift (RowRange 452 hadRow452 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_384 := rowAt 452 hadRow452 384 392
 
 set_option maxRecDepth 16000 in
-private def c452_392 : PLift (RowRange 452 hadRow452 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_392 := rowAt 452 hadRow452 392 400
 
 set_option maxRecDepth 16000 in
-private def c452_400 : PLift (RowRange 452 hadRow452 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_400 := rowAt 452 hadRow452 400 408
 
 set_option maxRecDepth 16000 in
-private def c452_408 : PLift (RowRange 452 hadRow452 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_408 := rowAt 452 hadRow452 408 416
 
 set_option maxRecDepth 16000 in
-private def c452_416 : PLift (RowRange 452 hadRow452 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_416 := rowAt 452 hadRow452 416 424
 
 set_option maxRecDepth 16000 in
-private def c452_424 : PLift (RowRange 452 hadRow452 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_424 := rowAt 452 hadRow452 424 432
 
 set_option maxRecDepth 16000 in
-private def c452_432 : PLift (RowRange 452 hadRow452 432 440) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_432 := rowAt 452 hadRow452 432 440
 
 set_option maxRecDepth 16000 in
-private def c452_440 : PLift (RowRange 452 hadRow452 440 448) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_440 := rowAt 452 hadRow452 440 448
 
 set_option maxRecDepth 16000 in
-private def c452_448 : PLift (RowRange 452 hadRow452 448 452) := ⟨viaCheck (by decide +kernel)⟩
+private def c452_448 := rowAt 452 hadRow452 448 452
 
 private theorem g452 : gramWitness 452 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c452_0.down c452_8.down) (viaSplit c452_16.down c452_24.down)) (viaSplit (viaSplit c452_32.down c452_40.down) (viaSplit c452_48.down c452_56.down))) (viaSplit (viaSplit (viaSplit c452_64.down c452_72.down) (viaSplit c452_80.down c452_88.down)) (viaSplit (viaSplit c452_96.down c452_104.down) (viaSplit c452_112.down c452_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c452_128.down c452_136.down) (viaSplit c452_144.down c452_152.down)) (viaSplit (viaSplit c452_160.down c452_168.down) (viaSplit c452_176.down c452_184.down))) (viaSplit (viaSplit (viaSplit c452_192.down c452_200.down) (viaSplit c452_208.down c452_216.down)) (viaSplit (viaSplit c452_224.down c452_232.down) (viaSplit c452_240.down c452_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c452_256.down c452_264.down) (viaSplit c452_272.down c452_280.down)) (viaSplit (viaSplit c452_288.down c452_296.down) (viaSplit c452_304.down c452_312.down))) (viaSplit (viaSplit (viaSplit c452_320.down c452_328.down) (viaSplit c452_336.down c452_344.down)) (viaSplit (viaSplit c452_352.down c452_360.down) (viaSplit c452_368.down c452_376.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c452_384.down c452_392.down) (viaSplit c452_400.down c452_408.down)) (viaSplit (viaSplit c452_416.down c452_424.down) (viaSplit c452_432.down c452_440.down))) c452_448.down)))
 
@@ -3871,184 +3873,184 @@ private theorem g468 : gramWitness 468 := fromColumns (PaleyHadamard.typeI 467 (
 private theorem g472 : gramWitness 472 := gram_product (by decide) (by decide) g2 g236
 
 set_option maxRecDepth 16000 in
-private def c476_0 : PLift (RowRange 476 hadRow476 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_0 := rowAt 476 hadRow476 0 8
 
 set_option maxRecDepth 16000 in
-private def c476_8 : PLift (RowRange 476 hadRow476 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_8 := rowAt 476 hadRow476 8 16
 
 set_option maxRecDepth 16000 in
-private def c476_16 : PLift (RowRange 476 hadRow476 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_16 := rowAt 476 hadRow476 16 24
 
 set_option maxRecDepth 16000 in
-private def c476_24 : PLift (RowRange 476 hadRow476 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_24 := rowAt 476 hadRow476 24 32
 
 set_option maxRecDepth 16000 in
-private def c476_32 : PLift (RowRange 476 hadRow476 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_32 := rowAt 476 hadRow476 32 40
 
 set_option maxRecDepth 16000 in
-private def c476_40 : PLift (RowRange 476 hadRow476 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_40 := rowAt 476 hadRow476 40 48
 
 set_option maxRecDepth 16000 in
-private def c476_48 : PLift (RowRange 476 hadRow476 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_48 := rowAt 476 hadRow476 48 56
 
 set_option maxRecDepth 16000 in
-private def c476_56 : PLift (RowRange 476 hadRow476 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_56 := rowAt 476 hadRow476 56 64
 
 set_option maxRecDepth 16000 in
-private def c476_64 : PLift (RowRange 476 hadRow476 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_64 := rowAt 476 hadRow476 64 72
 
 set_option maxRecDepth 16000 in
-private def c476_72 : PLift (RowRange 476 hadRow476 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_72 := rowAt 476 hadRow476 72 80
 
 set_option maxRecDepth 16000 in
-private def c476_80 : PLift (RowRange 476 hadRow476 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_80 := rowAt 476 hadRow476 80 88
 
 set_option maxRecDepth 16000 in
-private def c476_88 : PLift (RowRange 476 hadRow476 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_88 := rowAt 476 hadRow476 88 96
 
 set_option maxRecDepth 16000 in
-private def c476_96 : PLift (RowRange 476 hadRow476 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_96 := rowAt 476 hadRow476 96 104
 
 set_option maxRecDepth 16000 in
-private def c476_104 : PLift (RowRange 476 hadRow476 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_104 := rowAt 476 hadRow476 104 112
 
 set_option maxRecDepth 16000 in
-private def c476_112 : PLift (RowRange 476 hadRow476 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_112 := rowAt 476 hadRow476 112 120
 
 set_option maxRecDepth 16000 in
-private def c476_120 : PLift (RowRange 476 hadRow476 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_120 := rowAt 476 hadRow476 120 128
 
 set_option maxRecDepth 16000 in
-private def c476_128 : PLift (RowRange 476 hadRow476 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_128 := rowAt 476 hadRow476 128 136
 
 set_option maxRecDepth 16000 in
-private def c476_136 : PLift (RowRange 476 hadRow476 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_136 := rowAt 476 hadRow476 136 144
 
 set_option maxRecDepth 16000 in
-private def c476_144 : PLift (RowRange 476 hadRow476 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_144 := rowAt 476 hadRow476 144 152
 
 set_option maxRecDepth 16000 in
-private def c476_152 : PLift (RowRange 476 hadRow476 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_152 := rowAt 476 hadRow476 152 160
 
 set_option maxRecDepth 16000 in
-private def c476_160 : PLift (RowRange 476 hadRow476 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_160 := rowAt 476 hadRow476 160 168
 
 set_option maxRecDepth 16000 in
-private def c476_168 : PLift (RowRange 476 hadRow476 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_168 := rowAt 476 hadRow476 168 176
 
 set_option maxRecDepth 16000 in
-private def c476_176 : PLift (RowRange 476 hadRow476 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_176 := rowAt 476 hadRow476 176 184
 
 set_option maxRecDepth 16000 in
-private def c476_184 : PLift (RowRange 476 hadRow476 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_184 := rowAt 476 hadRow476 184 192
 
 set_option maxRecDepth 16000 in
-private def c476_192 : PLift (RowRange 476 hadRow476 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_192 := rowAt 476 hadRow476 192 200
 
 set_option maxRecDepth 16000 in
-private def c476_200 : PLift (RowRange 476 hadRow476 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_200 := rowAt 476 hadRow476 200 208
 
 set_option maxRecDepth 16000 in
-private def c476_208 : PLift (RowRange 476 hadRow476 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_208 := rowAt 476 hadRow476 208 216
 
 set_option maxRecDepth 16000 in
-private def c476_216 : PLift (RowRange 476 hadRow476 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_216 := rowAt 476 hadRow476 216 224
 
 set_option maxRecDepth 16000 in
-private def c476_224 : PLift (RowRange 476 hadRow476 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_224 := rowAt 476 hadRow476 224 232
 
 set_option maxRecDepth 16000 in
-private def c476_232 : PLift (RowRange 476 hadRow476 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_232 := rowAt 476 hadRow476 232 240
 
 set_option maxRecDepth 16000 in
-private def c476_240 : PLift (RowRange 476 hadRow476 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_240 := rowAt 476 hadRow476 240 248
 
 set_option maxRecDepth 16000 in
-private def c476_248 : PLift (RowRange 476 hadRow476 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_248 := rowAt 476 hadRow476 248 256
 
 set_option maxRecDepth 16000 in
-private def c476_256 : PLift (RowRange 476 hadRow476 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_256 := rowAt 476 hadRow476 256 264
 
 set_option maxRecDepth 16000 in
-private def c476_264 : PLift (RowRange 476 hadRow476 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_264 := rowAt 476 hadRow476 264 272
 
 set_option maxRecDepth 16000 in
-private def c476_272 : PLift (RowRange 476 hadRow476 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_272 := rowAt 476 hadRow476 272 280
 
 set_option maxRecDepth 16000 in
-private def c476_280 : PLift (RowRange 476 hadRow476 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_280 := rowAt 476 hadRow476 280 288
 
 set_option maxRecDepth 16000 in
-private def c476_288 : PLift (RowRange 476 hadRow476 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_288 := rowAt 476 hadRow476 288 296
 
 set_option maxRecDepth 16000 in
-private def c476_296 : PLift (RowRange 476 hadRow476 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_296 := rowAt 476 hadRow476 296 304
 
 set_option maxRecDepth 16000 in
-private def c476_304 : PLift (RowRange 476 hadRow476 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_304 := rowAt 476 hadRow476 304 312
 
 set_option maxRecDepth 16000 in
-private def c476_312 : PLift (RowRange 476 hadRow476 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_312 := rowAt 476 hadRow476 312 320
 
 set_option maxRecDepth 16000 in
-private def c476_320 : PLift (RowRange 476 hadRow476 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_320 := rowAt 476 hadRow476 320 328
 
 set_option maxRecDepth 16000 in
-private def c476_328 : PLift (RowRange 476 hadRow476 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_328 := rowAt 476 hadRow476 328 336
 
 set_option maxRecDepth 16000 in
-private def c476_336 : PLift (RowRange 476 hadRow476 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_336 := rowAt 476 hadRow476 336 344
 
 set_option maxRecDepth 16000 in
-private def c476_344 : PLift (RowRange 476 hadRow476 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_344 := rowAt 476 hadRow476 344 352
 
 set_option maxRecDepth 16000 in
-private def c476_352 : PLift (RowRange 476 hadRow476 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_352 := rowAt 476 hadRow476 352 360
 
 set_option maxRecDepth 16000 in
-private def c476_360 : PLift (RowRange 476 hadRow476 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_360 := rowAt 476 hadRow476 360 368
 
 set_option maxRecDepth 16000 in
-private def c476_368 : PLift (RowRange 476 hadRow476 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_368 := rowAt 476 hadRow476 368 376
 
 set_option maxRecDepth 16000 in
-private def c476_376 : PLift (RowRange 476 hadRow476 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_376 := rowAt 476 hadRow476 376 384
 
 set_option maxRecDepth 16000 in
-private def c476_384 : PLift (RowRange 476 hadRow476 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_384 := rowAt 476 hadRow476 384 392
 
 set_option maxRecDepth 16000 in
-private def c476_392 : PLift (RowRange 476 hadRow476 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_392 := rowAt 476 hadRow476 392 400
 
 set_option maxRecDepth 16000 in
-private def c476_400 : PLift (RowRange 476 hadRow476 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_400 := rowAt 476 hadRow476 400 408
 
 set_option maxRecDepth 16000 in
-private def c476_408 : PLift (RowRange 476 hadRow476 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_408 := rowAt 476 hadRow476 408 416
 
 set_option maxRecDepth 16000 in
-private def c476_416 : PLift (RowRange 476 hadRow476 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_416 := rowAt 476 hadRow476 416 424
 
 set_option maxRecDepth 16000 in
-private def c476_424 : PLift (RowRange 476 hadRow476 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_424 := rowAt 476 hadRow476 424 432
 
 set_option maxRecDepth 16000 in
-private def c476_432 : PLift (RowRange 476 hadRow476 432 440) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_432 := rowAt 476 hadRow476 432 440
 
 set_option maxRecDepth 16000 in
-private def c476_440 : PLift (RowRange 476 hadRow476 440 448) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_440 := rowAt 476 hadRow476 440 448
 
 set_option maxRecDepth 16000 in
-private def c476_448 : PLift (RowRange 476 hadRow476 448 456) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_448 := rowAt 476 hadRow476 448 456
 
 set_option maxRecDepth 16000 in
-private def c476_456 : PLift (RowRange 476 hadRow476 456 464) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_456 := rowAt 476 hadRow476 456 464
 
 set_option maxRecDepth 16000 in
-private def c476_464 : PLift (RowRange 476 hadRow476 464 472) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_464 := rowAt 476 hadRow476 464 472
 
 set_option maxRecDepth 16000 in
-private def c476_472 : PLift (RowRange 476 hadRow476 472 476) := ⟨viaCheck (by decide +kernel)⟩
+private def c476_472 := rowAt 476 hadRow476 472 476
 
 private theorem g476 : gramWitness 476 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c476_0.down c476_8.down) (viaSplit c476_16.down c476_24.down)) (viaSplit (viaSplit c476_32.down c476_40.down) (viaSplit c476_48.down c476_56.down))) (viaSplit (viaSplit (viaSplit c476_64.down c476_72.down) (viaSplit c476_80.down c476_88.down)) (viaSplit (viaSplit c476_96.down c476_104.down) (viaSplit c476_112.down c476_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c476_128.down c476_136.down) (viaSplit c476_144.down c476_152.down)) (viaSplit (viaSplit c476_160.down c476_168.down) (viaSplit c476_176.down c476_184.down))) (viaSplit (viaSplit (viaSplit c476_192.down c476_200.down) (viaSplit c476_208.down c476_216.down)) (viaSplit (viaSplit c476_224.down c476_232.down) (viaSplit c476_240.down c476_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c476_256.down c476_264.down) (viaSplit c476_272.down c476_280.down)) (viaSplit (viaSplit c476_288.down c476_296.down) (viaSplit c476_304.down c476_312.down))) (viaSplit (viaSplit (viaSplit c476_320.down c476_328.down) (viaSplit c476_336.down c476_344.down)) (viaSplit (viaSplit c476_352.down c476_360.down) (viaSplit c476_368.down c476_376.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c476_384.down c476_392.down) (viaSplit c476_400.down c476_408.down)) (viaSplit (viaSplit c476_416.down c476_424.down) (viaSplit c476_432.down c476_440.down))) (viaSplit (viaSplit c476_448.down c476_456.down) (viaSplit c476_464.down c476_472.down)))))
 
@@ -4067,196 +4069,196 @@ private theorem g500 : gramWitness 500 := fromColumns (PaleyHadamard.typeI 499 (
 private theorem g504 : gramWitness 504 := gram_product (by decide) (by decide) g2 g252
 
 set_option maxRecDepth 16000 in
-private def c508_0 : PLift (RowRange 508 hadRow508 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_0 := rowAt 508 hadRow508 0 8
 
 set_option maxRecDepth 16000 in
-private def c508_8 : PLift (RowRange 508 hadRow508 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_8 := rowAt 508 hadRow508 8 16
 
 set_option maxRecDepth 16000 in
-private def c508_16 : PLift (RowRange 508 hadRow508 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_16 := rowAt 508 hadRow508 16 24
 
 set_option maxRecDepth 16000 in
-private def c508_24 : PLift (RowRange 508 hadRow508 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_24 := rowAt 508 hadRow508 24 32
 
 set_option maxRecDepth 16000 in
-private def c508_32 : PLift (RowRange 508 hadRow508 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_32 := rowAt 508 hadRow508 32 40
 
 set_option maxRecDepth 16000 in
-private def c508_40 : PLift (RowRange 508 hadRow508 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_40 := rowAt 508 hadRow508 40 48
 
 set_option maxRecDepth 16000 in
-private def c508_48 : PLift (RowRange 508 hadRow508 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_48 := rowAt 508 hadRow508 48 56
 
 set_option maxRecDepth 16000 in
-private def c508_56 : PLift (RowRange 508 hadRow508 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_56 := rowAt 508 hadRow508 56 64
 
 set_option maxRecDepth 16000 in
-private def c508_64 : PLift (RowRange 508 hadRow508 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_64 := rowAt 508 hadRow508 64 72
 
 set_option maxRecDepth 16000 in
-private def c508_72 : PLift (RowRange 508 hadRow508 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_72 := rowAt 508 hadRow508 72 80
 
 set_option maxRecDepth 16000 in
-private def c508_80 : PLift (RowRange 508 hadRow508 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_80 := rowAt 508 hadRow508 80 88
 
 set_option maxRecDepth 16000 in
-private def c508_88 : PLift (RowRange 508 hadRow508 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_88 := rowAt 508 hadRow508 88 96
 
 set_option maxRecDepth 16000 in
-private def c508_96 : PLift (RowRange 508 hadRow508 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_96 := rowAt 508 hadRow508 96 104
 
 set_option maxRecDepth 16000 in
-private def c508_104 : PLift (RowRange 508 hadRow508 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_104 := rowAt 508 hadRow508 104 112
 
 set_option maxRecDepth 16000 in
-private def c508_112 : PLift (RowRange 508 hadRow508 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_112 := rowAt 508 hadRow508 112 120
 
 set_option maxRecDepth 16000 in
-private def c508_120 : PLift (RowRange 508 hadRow508 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_120 := rowAt 508 hadRow508 120 128
 
 set_option maxRecDepth 16000 in
-private def c508_128 : PLift (RowRange 508 hadRow508 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_128 := rowAt 508 hadRow508 128 136
 
 set_option maxRecDepth 16000 in
-private def c508_136 : PLift (RowRange 508 hadRow508 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_136 := rowAt 508 hadRow508 136 144
 
 set_option maxRecDepth 16000 in
-private def c508_144 : PLift (RowRange 508 hadRow508 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_144 := rowAt 508 hadRow508 144 152
 
 set_option maxRecDepth 16000 in
-private def c508_152 : PLift (RowRange 508 hadRow508 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_152 := rowAt 508 hadRow508 152 160
 
 set_option maxRecDepth 16000 in
-private def c508_160 : PLift (RowRange 508 hadRow508 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_160 := rowAt 508 hadRow508 160 168
 
 set_option maxRecDepth 16000 in
-private def c508_168 : PLift (RowRange 508 hadRow508 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_168 := rowAt 508 hadRow508 168 176
 
 set_option maxRecDepth 16000 in
-private def c508_176 : PLift (RowRange 508 hadRow508 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_176 := rowAt 508 hadRow508 176 184
 
 set_option maxRecDepth 16000 in
-private def c508_184 : PLift (RowRange 508 hadRow508 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_184 := rowAt 508 hadRow508 184 192
 
 set_option maxRecDepth 16000 in
-private def c508_192 : PLift (RowRange 508 hadRow508 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_192 := rowAt 508 hadRow508 192 200
 
 set_option maxRecDepth 16000 in
-private def c508_200 : PLift (RowRange 508 hadRow508 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_200 := rowAt 508 hadRow508 200 208
 
 set_option maxRecDepth 16000 in
-private def c508_208 : PLift (RowRange 508 hadRow508 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_208 := rowAt 508 hadRow508 208 216
 
 set_option maxRecDepth 16000 in
-private def c508_216 : PLift (RowRange 508 hadRow508 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_216 := rowAt 508 hadRow508 216 224
 
 set_option maxRecDepth 16000 in
-private def c508_224 : PLift (RowRange 508 hadRow508 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_224 := rowAt 508 hadRow508 224 232
 
 set_option maxRecDepth 16000 in
-private def c508_232 : PLift (RowRange 508 hadRow508 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_232 := rowAt 508 hadRow508 232 240
 
 set_option maxRecDepth 16000 in
-private def c508_240 : PLift (RowRange 508 hadRow508 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_240 := rowAt 508 hadRow508 240 248
 
 set_option maxRecDepth 16000 in
-private def c508_248 : PLift (RowRange 508 hadRow508 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_248 := rowAt 508 hadRow508 248 256
 
 set_option maxRecDepth 16000 in
-private def c508_256 : PLift (RowRange 508 hadRow508 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_256 := rowAt 508 hadRow508 256 264
 
 set_option maxRecDepth 16000 in
-private def c508_264 : PLift (RowRange 508 hadRow508 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_264 := rowAt 508 hadRow508 264 272
 
 set_option maxRecDepth 16000 in
-private def c508_272 : PLift (RowRange 508 hadRow508 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_272 := rowAt 508 hadRow508 272 280
 
 set_option maxRecDepth 16000 in
-private def c508_280 : PLift (RowRange 508 hadRow508 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_280 := rowAt 508 hadRow508 280 288
 
 set_option maxRecDepth 16000 in
-private def c508_288 : PLift (RowRange 508 hadRow508 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_288 := rowAt 508 hadRow508 288 296
 
 set_option maxRecDepth 16000 in
-private def c508_296 : PLift (RowRange 508 hadRow508 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_296 := rowAt 508 hadRow508 296 304
 
 set_option maxRecDepth 16000 in
-private def c508_304 : PLift (RowRange 508 hadRow508 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_304 := rowAt 508 hadRow508 304 312
 
 set_option maxRecDepth 16000 in
-private def c508_312 : PLift (RowRange 508 hadRow508 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_312 := rowAt 508 hadRow508 312 320
 
 set_option maxRecDepth 16000 in
-private def c508_320 : PLift (RowRange 508 hadRow508 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_320 := rowAt 508 hadRow508 320 328
 
 set_option maxRecDepth 16000 in
-private def c508_328 : PLift (RowRange 508 hadRow508 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_328 := rowAt 508 hadRow508 328 336
 
 set_option maxRecDepth 16000 in
-private def c508_336 : PLift (RowRange 508 hadRow508 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_336 := rowAt 508 hadRow508 336 344
 
 set_option maxRecDepth 16000 in
-private def c508_344 : PLift (RowRange 508 hadRow508 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_344 := rowAt 508 hadRow508 344 352
 
 set_option maxRecDepth 16000 in
-private def c508_352 : PLift (RowRange 508 hadRow508 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_352 := rowAt 508 hadRow508 352 360
 
 set_option maxRecDepth 16000 in
-private def c508_360 : PLift (RowRange 508 hadRow508 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_360 := rowAt 508 hadRow508 360 368
 
 set_option maxRecDepth 16000 in
-private def c508_368 : PLift (RowRange 508 hadRow508 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_368 := rowAt 508 hadRow508 368 376
 
 set_option maxRecDepth 16000 in
-private def c508_376 : PLift (RowRange 508 hadRow508 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_376 := rowAt 508 hadRow508 376 384
 
 set_option maxRecDepth 16000 in
-private def c508_384 : PLift (RowRange 508 hadRow508 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_384 := rowAt 508 hadRow508 384 392
 
 set_option maxRecDepth 16000 in
-private def c508_392 : PLift (RowRange 508 hadRow508 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_392 := rowAt 508 hadRow508 392 400
 
 set_option maxRecDepth 16000 in
-private def c508_400 : PLift (RowRange 508 hadRow508 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_400 := rowAt 508 hadRow508 400 408
 
 set_option maxRecDepth 16000 in
-private def c508_408 : PLift (RowRange 508 hadRow508 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_408 := rowAt 508 hadRow508 408 416
 
 set_option maxRecDepth 16000 in
-private def c508_416 : PLift (RowRange 508 hadRow508 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_416 := rowAt 508 hadRow508 416 424
 
 set_option maxRecDepth 16000 in
-private def c508_424 : PLift (RowRange 508 hadRow508 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_424 := rowAt 508 hadRow508 424 432
 
 set_option maxRecDepth 16000 in
-private def c508_432 : PLift (RowRange 508 hadRow508 432 440) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_432 := rowAt 508 hadRow508 432 440
 
 set_option maxRecDepth 16000 in
-private def c508_440 : PLift (RowRange 508 hadRow508 440 448) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_440 := rowAt 508 hadRow508 440 448
 
 set_option maxRecDepth 16000 in
-private def c508_448 : PLift (RowRange 508 hadRow508 448 456) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_448 := rowAt 508 hadRow508 448 456
 
 set_option maxRecDepth 16000 in
-private def c508_456 : PLift (RowRange 508 hadRow508 456 464) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_456 := rowAt 508 hadRow508 456 464
 
 set_option maxRecDepth 16000 in
-private def c508_464 : PLift (RowRange 508 hadRow508 464 472) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_464 := rowAt 508 hadRow508 464 472
 
 set_option maxRecDepth 16000 in
-private def c508_472 : PLift (RowRange 508 hadRow508 472 480) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_472 := rowAt 508 hadRow508 472 480
 
 set_option maxRecDepth 16000 in
-private def c508_480 : PLift (RowRange 508 hadRow508 480 488) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_480 := rowAt 508 hadRow508 480 488
 
 set_option maxRecDepth 16000 in
-private def c508_488 : PLift (RowRange 508 hadRow508 488 496) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_488 := rowAt 508 hadRow508 488 496
 
 set_option maxRecDepth 16000 in
-private def c508_496 : PLift (RowRange 508 hadRow508 496 504) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_496 := rowAt 508 hadRow508 496 504
 
 set_option maxRecDepth 16000 in
-private def c508_504 : PLift (RowRange 508 hadRow508 504 508) := ⟨viaCheck (by decide +kernel)⟩
+private def c508_504 := rowAt 508 hadRow508 504 508
 
 private theorem g508 : gramWitness 508 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c508_0.down c508_8.down) (viaSplit c508_16.down c508_24.down)) (viaSplit (viaSplit c508_32.down c508_40.down) (viaSplit c508_48.down c508_56.down))) (viaSplit (viaSplit (viaSplit c508_64.down c508_72.down) (viaSplit c508_80.down c508_88.down)) (viaSplit (viaSplit c508_96.down c508_104.down) (viaSplit c508_112.down c508_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c508_128.down c508_136.down) (viaSplit c508_144.down c508_152.down)) (viaSplit (viaSplit c508_160.down c508_168.down) (viaSplit c508_176.down c508_184.down))) (viaSplit (viaSplit (viaSplit c508_192.down c508_200.down) (viaSplit c508_208.down c508_216.down)) (viaSplit (viaSplit c508_224.down c508_232.down) (viaSplit c508_240.down c508_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c508_256.down c508_264.down) (viaSplit c508_272.down c508_280.down)) (viaSplit (viaSplit c508_288.down c508_296.down) (viaSplit c508_304.down c508_312.down))) (viaSplit (viaSplit (viaSplit c508_320.down c508_328.down) (viaSplit c508_336.down c508_344.down)) (viaSplit (viaSplit c508_352.down c508_360.down) (viaSplit c508_368.down c508_376.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c508_384.down c508_392.down) (viaSplit c508_400.down c508_408.down)) (viaSplit (viaSplit c508_416.down c508_424.down) (viaSplit c508_432.down c508_440.down))) (viaSplit (viaSplit (viaSplit c508_448.down c508_456.down) (viaSplit c508_464.down c508_472.down)) (viaSplit (viaSplit c508_480.down c508_488.down) (viaSplit c508_496.down c508_504.down))))))
 
@@ -4271,205 +4273,205 @@ private theorem g524 : gramWitness 524 := fromColumns (PaleyHadamard.typeI 523 (
 private theorem g528 : gramWitness 528 := gram_product (by decide) (by decide) g2 g264
 
 set_option maxRecDepth 16000 in
-private def c532_0 : PLift (RowRange 532 hadRow532 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_0 := rowAt 532 hadRow532 0 8
 
 set_option maxRecDepth 16000 in
-private def c532_8 : PLift (RowRange 532 hadRow532 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_8 := rowAt 532 hadRow532 8 16
 
 set_option maxRecDepth 16000 in
-private def c532_16 : PLift (RowRange 532 hadRow532 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_16 := rowAt 532 hadRow532 16 24
 
 set_option maxRecDepth 16000 in
-private def c532_24 : PLift (RowRange 532 hadRow532 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_24 := rowAt 532 hadRow532 24 32
 
 set_option maxRecDepth 16000 in
-private def c532_32 : PLift (RowRange 532 hadRow532 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_32 := rowAt 532 hadRow532 32 40
 
 set_option maxRecDepth 16000 in
-private def c532_40 : PLift (RowRange 532 hadRow532 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_40 := rowAt 532 hadRow532 40 48
 
 set_option maxRecDepth 16000 in
-private def c532_48 : PLift (RowRange 532 hadRow532 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_48 := rowAt 532 hadRow532 48 56
 
 set_option maxRecDepth 16000 in
-private def c532_56 : PLift (RowRange 532 hadRow532 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_56 := rowAt 532 hadRow532 56 64
 
 set_option maxRecDepth 16000 in
-private def c532_64 : PLift (RowRange 532 hadRow532 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_64 := rowAt 532 hadRow532 64 72
 
 set_option maxRecDepth 16000 in
-private def c532_72 : PLift (RowRange 532 hadRow532 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_72 := rowAt 532 hadRow532 72 80
 
 set_option maxRecDepth 16000 in
-private def c532_80 : PLift (RowRange 532 hadRow532 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_80 := rowAt 532 hadRow532 80 88
 
 set_option maxRecDepth 16000 in
-private def c532_88 : PLift (RowRange 532 hadRow532 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_88 := rowAt 532 hadRow532 88 96
 
 set_option maxRecDepth 16000 in
-private def c532_96 : PLift (RowRange 532 hadRow532 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_96 := rowAt 532 hadRow532 96 104
 
 set_option maxRecDepth 16000 in
-private def c532_104 : PLift (RowRange 532 hadRow532 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_104 := rowAt 532 hadRow532 104 112
 
 set_option maxRecDepth 16000 in
-private def c532_112 : PLift (RowRange 532 hadRow532 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_112 := rowAt 532 hadRow532 112 120
 
 set_option maxRecDepth 16000 in
-private def c532_120 : PLift (RowRange 532 hadRow532 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_120 := rowAt 532 hadRow532 120 128
 
 set_option maxRecDepth 16000 in
-private def c532_128 : PLift (RowRange 532 hadRow532 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_128 := rowAt 532 hadRow532 128 136
 
 set_option maxRecDepth 16000 in
-private def c532_136 : PLift (RowRange 532 hadRow532 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_136 := rowAt 532 hadRow532 136 144
 
 set_option maxRecDepth 16000 in
-private def c532_144 : PLift (RowRange 532 hadRow532 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_144 := rowAt 532 hadRow532 144 152
 
 set_option maxRecDepth 16000 in
-private def c532_152 : PLift (RowRange 532 hadRow532 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_152 := rowAt 532 hadRow532 152 160
 
 set_option maxRecDepth 16000 in
-private def c532_160 : PLift (RowRange 532 hadRow532 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_160 := rowAt 532 hadRow532 160 168
 
 set_option maxRecDepth 16000 in
-private def c532_168 : PLift (RowRange 532 hadRow532 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_168 := rowAt 532 hadRow532 168 176
 
 set_option maxRecDepth 16000 in
-private def c532_176 : PLift (RowRange 532 hadRow532 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_176 := rowAt 532 hadRow532 176 184
 
 set_option maxRecDepth 16000 in
-private def c532_184 : PLift (RowRange 532 hadRow532 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_184 := rowAt 532 hadRow532 184 192
 
 set_option maxRecDepth 16000 in
-private def c532_192 : PLift (RowRange 532 hadRow532 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_192 := rowAt 532 hadRow532 192 200
 
 set_option maxRecDepth 16000 in
-private def c532_200 : PLift (RowRange 532 hadRow532 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_200 := rowAt 532 hadRow532 200 208
 
 set_option maxRecDepth 16000 in
-private def c532_208 : PLift (RowRange 532 hadRow532 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_208 := rowAt 532 hadRow532 208 216
 
 set_option maxRecDepth 16000 in
-private def c532_216 : PLift (RowRange 532 hadRow532 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_216 := rowAt 532 hadRow532 216 224
 
 set_option maxRecDepth 16000 in
-private def c532_224 : PLift (RowRange 532 hadRow532 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_224 := rowAt 532 hadRow532 224 232
 
 set_option maxRecDepth 16000 in
-private def c532_232 : PLift (RowRange 532 hadRow532 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_232 := rowAt 532 hadRow532 232 240
 
 set_option maxRecDepth 16000 in
-private def c532_240 : PLift (RowRange 532 hadRow532 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_240 := rowAt 532 hadRow532 240 248
 
 set_option maxRecDepth 16000 in
-private def c532_248 : PLift (RowRange 532 hadRow532 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_248 := rowAt 532 hadRow532 248 256
 
 set_option maxRecDepth 16000 in
-private def c532_256 : PLift (RowRange 532 hadRow532 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_256 := rowAt 532 hadRow532 256 264
 
 set_option maxRecDepth 16000 in
-private def c532_264 : PLift (RowRange 532 hadRow532 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_264 := rowAt 532 hadRow532 264 272
 
 set_option maxRecDepth 16000 in
-private def c532_272 : PLift (RowRange 532 hadRow532 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_272 := rowAt 532 hadRow532 272 280
 
 set_option maxRecDepth 16000 in
-private def c532_280 : PLift (RowRange 532 hadRow532 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_280 := rowAt 532 hadRow532 280 288
 
 set_option maxRecDepth 16000 in
-private def c532_288 : PLift (RowRange 532 hadRow532 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_288 := rowAt 532 hadRow532 288 296
 
 set_option maxRecDepth 16000 in
-private def c532_296 : PLift (RowRange 532 hadRow532 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_296 := rowAt 532 hadRow532 296 304
 
 set_option maxRecDepth 16000 in
-private def c532_304 : PLift (RowRange 532 hadRow532 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_304 := rowAt 532 hadRow532 304 312
 
 set_option maxRecDepth 16000 in
-private def c532_312 : PLift (RowRange 532 hadRow532 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_312 := rowAt 532 hadRow532 312 320
 
 set_option maxRecDepth 16000 in
-private def c532_320 : PLift (RowRange 532 hadRow532 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_320 := rowAt 532 hadRow532 320 328
 
 set_option maxRecDepth 16000 in
-private def c532_328 : PLift (RowRange 532 hadRow532 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_328 := rowAt 532 hadRow532 328 336
 
 set_option maxRecDepth 16000 in
-private def c532_336 : PLift (RowRange 532 hadRow532 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_336 := rowAt 532 hadRow532 336 344
 
 set_option maxRecDepth 16000 in
-private def c532_344 : PLift (RowRange 532 hadRow532 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_344 := rowAt 532 hadRow532 344 352
 
 set_option maxRecDepth 16000 in
-private def c532_352 : PLift (RowRange 532 hadRow532 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_352 := rowAt 532 hadRow532 352 360
 
 set_option maxRecDepth 16000 in
-private def c532_360 : PLift (RowRange 532 hadRow532 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_360 := rowAt 532 hadRow532 360 368
 
 set_option maxRecDepth 16000 in
-private def c532_368 : PLift (RowRange 532 hadRow532 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_368 := rowAt 532 hadRow532 368 376
 
 set_option maxRecDepth 16000 in
-private def c532_376 : PLift (RowRange 532 hadRow532 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_376 := rowAt 532 hadRow532 376 384
 
 set_option maxRecDepth 16000 in
-private def c532_384 : PLift (RowRange 532 hadRow532 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_384 := rowAt 532 hadRow532 384 392
 
 set_option maxRecDepth 16000 in
-private def c532_392 : PLift (RowRange 532 hadRow532 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_392 := rowAt 532 hadRow532 392 400
 
 set_option maxRecDepth 16000 in
-private def c532_400 : PLift (RowRange 532 hadRow532 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_400 := rowAt 532 hadRow532 400 408
 
 set_option maxRecDepth 16000 in
-private def c532_408 : PLift (RowRange 532 hadRow532 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_408 := rowAt 532 hadRow532 408 416
 
 set_option maxRecDepth 16000 in
-private def c532_416 : PLift (RowRange 532 hadRow532 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_416 := rowAt 532 hadRow532 416 424
 
 set_option maxRecDepth 16000 in
-private def c532_424 : PLift (RowRange 532 hadRow532 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_424 := rowAt 532 hadRow532 424 432
 
 set_option maxRecDepth 16000 in
-private def c532_432 : PLift (RowRange 532 hadRow532 432 440) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_432 := rowAt 532 hadRow532 432 440
 
 set_option maxRecDepth 16000 in
-private def c532_440 : PLift (RowRange 532 hadRow532 440 448) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_440 := rowAt 532 hadRow532 440 448
 
 set_option maxRecDepth 16000 in
-private def c532_448 : PLift (RowRange 532 hadRow532 448 456) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_448 := rowAt 532 hadRow532 448 456
 
 set_option maxRecDepth 16000 in
-private def c532_456 : PLift (RowRange 532 hadRow532 456 464) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_456 := rowAt 532 hadRow532 456 464
 
 set_option maxRecDepth 16000 in
-private def c532_464 : PLift (RowRange 532 hadRow532 464 472) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_464 := rowAt 532 hadRow532 464 472
 
 set_option maxRecDepth 16000 in
-private def c532_472 : PLift (RowRange 532 hadRow532 472 480) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_472 := rowAt 532 hadRow532 472 480
 
 set_option maxRecDepth 16000 in
-private def c532_480 : PLift (RowRange 532 hadRow532 480 488) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_480 := rowAt 532 hadRow532 480 488
 
 set_option maxRecDepth 16000 in
-private def c532_488 : PLift (RowRange 532 hadRow532 488 496) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_488 := rowAt 532 hadRow532 488 496
 
 set_option maxRecDepth 16000 in
-private def c532_496 : PLift (RowRange 532 hadRow532 496 504) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_496 := rowAt 532 hadRow532 496 504
 
 set_option maxRecDepth 16000 in
-private def c532_504 : PLift (RowRange 532 hadRow532 504 512) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_504 := rowAt 532 hadRow532 504 512
 
 set_option maxRecDepth 16000 in
-private def c532_512 : PLift (RowRange 532 hadRow532 512 520) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_512 := rowAt 532 hadRow532 512 520
 
 set_option maxRecDepth 16000 in
-private def c532_520 : PLift (RowRange 532 hadRow532 520 528) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_520 := rowAt 532 hadRow532 520 528
 
 set_option maxRecDepth 16000 in
-private def c532_528 : PLift (RowRange 532 hadRow532 528 532) := ⟨viaCheck (by decide +kernel)⟩
+private def c532_528 := rowAt 532 hadRow532 528 532
 
 private theorem g532 : gramWitness 532 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c532_0.down c532_8.down) (viaSplit c532_16.down c532_24.down)) (viaSplit (viaSplit c532_32.down c532_40.down) (viaSplit c532_48.down c532_56.down))) (viaSplit (viaSplit (viaSplit c532_64.down c532_72.down) (viaSplit c532_80.down c532_88.down)) (viaSplit (viaSplit c532_96.down c532_104.down) (viaSplit c532_112.down c532_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c532_128.down c532_136.down) (viaSplit c532_144.down c532_152.down)) (viaSplit (viaSplit c532_160.down c532_168.down) (viaSplit c532_176.down c532_184.down))) (viaSplit (viaSplit (viaSplit c532_192.down c532_200.down) (viaSplit c532_208.down c532_216.down)) (viaSplit (viaSplit c532_224.down c532_232.down) (viaSplit c532_240.down c532_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c532_256.down c532_264.down) (viaSplit c532_272.down c532_280.down)) (viaSplit (viaSplit c532_288.down c532_296.down) (viaSplit c532_304.down c532_312.down))) (viaSplit (viaSplit (viaSplit c532_320.down c532_328.down) (viaSplit c532_336.down c532_344.down)) (viaSplit (viaSplit c532_352.down c532_360.down) (viaSplit c532_368.down c532_376.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c532_384.down c532_392.down) (viaSplit c532_400.down c532_408.down)) (viaSplit (viaSplit c532_416.down c532_424.down) (viaSplit c532_432.down c532_440.down))) (viaSplit (viaSplit (viaSplit c532_448.down c532_456.down) (viaSplit c532_464.down c532_472.down)) (viaSplit (viaSplit c532_480.down c532_488.down) (viaSplit c532_496.down c532_504.down)))))) (viaSplit (viaSplit c532_512.down c532_520.down) c532_528.down))
 
@@ -4504,696 +4506,696 @@ private theorem g588 : gramWitness 588 := fromColumns (PaleyHadamard.typeI 587 (
 private theorem g592 : gramWitness 592 := gram_product (by decide) (by decide) g2 g296
 
 set_option maxRecDepth 16000 in
-private def c596_0 : PLift (RowRange 596 hadRow596 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_0 := rowAt 596 hadRow596 0 8
 
 set_option maxRecDepth 16000 in
-private def c596_8 : PLift (RowRange 596 hadRow596 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_8 := rowAt 596 hadRow596 8 16
 
 set_option maxRecDepth 16000 in
-private def c596_16 : PLift (RowRange 596 hadRow596 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_16 := rowAt 596 hadRow596 16 24
 
 set_option maxRecDepth 16000 in
-private def c596_24 : PLift (RowRange 596 hadRow596 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_24 := rowAt 596 hadRow596 24 32
 
 set_option maxRecDepth 16000 in
-private def c596_32 : PLift (RowRange 596 hadRow596 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_32 := rowAt 596 hadRow596 32 40
 
 set_option maxRecDepth 16000 in
-private def c596_40 : PLift (RowRange 596 hadRow596 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_40 := rowAt 596 hadRow596 40 48
 
 set_option maxRecDepth 16000 in
-private def c596_48 : PLift (RowRange 596 hadRow596 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_48 := rowAt 596 hadRow596 48 56
 
 set_option maxRecDepth 16000 in
-private def c596_56 : PLift (RowRange 596 hadRow596 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_56 := rowAt 596 hadRow596 56 64
 
 set_option maxRecDepth 16000 in
-private def c596_64 : PLift (RowRange 596 hadRow596 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_64 := rowAt 596 hadRow596 64 72
 
 set_option maxRecDepth 16000 in
-private def c596_72 : PLift (RowRange 596 hadRow596 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_72 := rowAt 596 hadRow596 72 80
 
 set_option maxRecDepth 16000 in
-private def c596_80 : PLift (RowRange 596 hadRow596 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_80 := rowAt 596 hadRow596 80 88
 
 set_option maxRecDepth 16000 in
-private def c596_88 : PLift (RowRange 596 hadRow596 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_88 := rowAt 596 hadRow596 88 96
 
 set_option maxRecDepth 16000 in
-private def c596_96 : PLift (RowRange 596 hadRow596 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_96 := rowAt 596 hadRow596 96 104
 
 set_option maxRecDepth 16000 in
-private def c596_104 : PLift (RowRange 596 hadRow596 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_104 := rowAt 596 hadRow596 104 112
 
 set_option maxRecDepth 16000 in
-private def c596_112 : PLift (RowRange 596 hadRow596 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_112 := rowAt 596 hadRow596 112 120
 
 set_option maxRecDepth 16000 in
-private def c596_120 : PLift (RowRange 596 hadRow596 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_120 := rowAt 596 hadRow596 120 128
 
 set_option maxRecDepth 16000 in
-private def c596_128 : PLift (RowRange 596 hadRow596 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_128 := rowAt 596 hadRow596 128 136
 
 set_option maxRecDepth 16000 in
-private def c596_136 : PLift (RowRange 596 hadRow596 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_136 := rowAt 596 hadRow596 136 144
 
 set_option maxRecDepth 16000 in
-private def c596_144 : PLift (RowRange 596 hadRow596 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_144 := rowAt 596 hadRow596 144 152
 
 set_option maxRecDepth 16000 in
-private def c596_152 : PLift (RowRange 596 hadRow596 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_152 := rowAt 596 hadRow596 152 160
 
 set_option maxRecDepth 16000 in
-private def c596_160 : PLift (RowRange 596 hadRow596 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_160 := rowAt 596 hadRow596 160 168
 
 set_option maxRecDepth 16000 in
-private def c596_168 : PLift (RowRange 596 hadRow596 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_168 := rowAt 596 hadRow596 168 176
 
 set_option maxRecDepth 16000 in
-private def c596_176 : PLift (RowRange 596 hadRow596 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_176 := rowAt 596 hadRow596 176 184
 
 set_option maxRecDepth 16000 in
-private def c596_184 : PLift (RowRange 596 hadRow596 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_184 := rowAt 596 hadRow596 184 192
 
 set_option maxRecDepth 16000 in
-private def c596_192 : PLift (RowRange 596 hadRow596 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_192 := rowAt 596 hadRow596 192 200
 
 set_option maxRecDepth 16000 in
-private def c596_200 : PLift (RowRange 596 hadRow596 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_200 := rowAt 596 hadRow596 200 208
 
 set_option maxRecDepth 16000 in
-private def c596_208 : PLift (RowRange 596 hadRow596 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_208 := rowAt 596 hadRow596 208 216
 
 set_option maxRecDepth 16000 in
-private def c596_216 : PLift (RowRange 596 hadRow596 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_216 := rowAt 596 hadRow596 216 224
 
 set_option maxRecDepth 16000 in
-private def c596_224 : PLift (RowRange 596 hadRow596 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_224 := rowAt 596 hadRow596 224 232
 
 set_option maxRecDepth 16000 in
-private def c596_232 : PLift (RowRange 596 hadRow596 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_232 := rowAt 596 hadRow596 232 240
 
 set_option maxRecDepth 16000 in
-private def c596_240 : PLift (RowRange 596 hadRow596 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_240 := rowAt 596 hadRow596 240 248
 
 set_option maxRecDepth 16000 in
-private def c596_248 : PLift (RowRange 596 hadRow596 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_248 := rowAt 596 hadRow596 248 256
 
 set_option maxRecDepth 16000 in
-private def c596_256 : PLift (RowRange 596 hadRow596 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_256 := rowAt 596 hadRow596 256 264
 
 set_option maxRecDepth 16000 in
-private def c596_264 : PLift (RowRange 596 hadRow596 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_264 := rowAt 596 hadRow596 264 272
 
 set_option maxRecDepth 16000 in
-private def c596_272 : PLift (RowRange 596 hadRow596 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_272 := rowAt 596 hadRow596 272 280
 
 set_option maxRecDepth 16000 in
-private def c596_280 : PLift (RowRange 596 hadRow596 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_280 := rowAt 596 hadRow596 280 288
 
 set_option maxRecDepth 16000 in
-private def c596_288 : PLift (RowRange 596 hadRow596 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_288 := rowAt 596 hadRow596 288 296
 
 set_option maxRecDepth 16000 in
-private def c596_296 : PLift (RowRange 596 hadRow596 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_296 := rowAt 596 hadRow596 296 304
 
 set_option maxRecDepth 16000 in
-private def c596_304 : PLift (RowRange 596 hadRow596 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_304 := rowAt 596 hadRow596 304 312
 
 set_option maxRecDepth 16000 in
-private def c596_312 : PLift (RowRange 596 hadRow596 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_312 := rowAt 596 hadRow596 312 320
 
 set_option maxRecDepth 16000 in
-private def c596_320 : PLift (RowRange 596 hadRow596 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_320 := rowAt 596 hadRow596 320 328
 
 set_option maxRecDepth 16000 in
-private def c596_328 : PLift (RowRange 596 hadRow596 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_328 := rowAt 596 hadRow596 328 336
 
 set_option maxRecDepth 16000 in
-private def c596_336 : PLift (RowRange 596 hadRow596 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_336 := rowAt 596 hadRow596 336 344
 
 set_option maxRecDepth 16000 in
-private def c596_344 : PLift (RowRange 596 hadRow596 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_344 := rowAt 596 hadRow596 344 352
 
 set_option maxRecDepth 16000 in
-private def c596_352 : PLift (RowRange 596 hadRow596 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_352 := rowAt 596 hadRow596 352 360
 
 set_option maxRecDepth 16000 in
-private def c596_360 : PLift (RowRange 596 hadRow596 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_360 := rowAt 596 hadRow596 360 368
 
 set_option maxRecDepth 16000 in
-private def c596_368 : PLift (RowRange 596 hadRow596 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_368 := rowAt 596 hadRow596 368 376
 
 set_option maxRecDepth 16000 in
-private def c596_376 : PLift (RowRange 596 hadRow596 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_376 := rowAt 596 hadRow596 376 384
 
 set_option maxRecDepth 16000 in
-private def c596_384 : PLift (RowRange 596 hadRow596 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_384 := rowAt 596 hadRow596 384 392
 
 set_option maxRecDepth 16000 in
-private def c596_392 : PLift (RowRange 596 hadRow596 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_392 := rowAt 596 hadRow596 392 400
 
 set_option maxRecDepth 16000 in
-private def c596_400 : PLift (RowRange 596 hadRow596 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_400 := rowAt 596 hadRow596 400 408
 
 set_option maxRecDepth 16000 in
-private def c596_408 : PLift (RowRange 596 hadRow596 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_408 := rowAt 596 hadRow596 408 416
 
 set_option maxRecDepth 16000 in
-private def c596_416 : PLift (RowRange 596 hadRow596 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_416 := rowAt 596 hadRow596 416 424
 
 set_option maxRecDepth 16000 in
-private def c596_424 : PLift (RowRange 596 hadRow596 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_424 := rowAt 596 hadRow596 424 432
 
 set_option maxRecDepth 16000 in
-private def c596_432 : PLift (RowRange 596 hadRow596 432 440) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_432 := rowAt 596 hadRow596 432 440
 
 set_option maxRecDepth 16000 in
-private def c596_440 : PLift (RowRange 596 hadRow596 440 448) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_440 := rowAt 596 hadRow596 440 448
 
 set_option maxRecDepth 16000 in
-private def c596_448 : PLift (RowRange 596 hadRow596 448 456) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_448 := rowAt 596 hadRow596 448 456
 
 set_option maxRecDepth 16000 in
-private def c596_456 : PLift (RowRange 596 hadRow596 456 464) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_456 := rowAt 596 hadRow596 456 464
 
 set_option maxRecDepth 16000 in
-private def c596_464 : PLift (RowRange 596 hadRow596 464 472) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_464 := rowAt 596 hadRow596 464 472
 
 set_option maxRecDepth 16000 in
-private def c596_472 : PLift (RowRange 596 hadRow596 472 480) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_472 := rowAt 596 hadRow596 472 480
 
 set_option maxRecDepth 16000 in
-private def c596_480 : PLift (RowRange 596 hadRow596 480 488) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_480 := rowAt 596 hadRow596 480 488
 
 set_option maxRecDepth 16000 in
-private def c596_488 : PLift (RowRange 596 hadRow596 488 496) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_488 := rowAt 596 hadRow596 488 496
 
 set_option maxRecDepth 16000 in
-private def c596_496 : PLift (RowRange 596 hadRow596 496 504) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_496 := rowAt 596 hadRow596 496 504
 
 set_option maxRecDepth 16000 in
-private def c596_504 : PLift (RowRange 596 hadRow596 504 512) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_504 := rowAt 596 hadRow596 504 512
 
 set_option maxRecDepth 16000 in
-private def c596_512 : PLift (RowRange 596 hadRow596 512 520) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_512 := rowAt 596 hadRow596 512 520
 
 set_option maxRecDepth 16000 in
-private def c596_520 : PLift (RowRange 596 hadRow596 520 528) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_520 := rowAt 596 hadRow596 520 528
 
 set_option maxRecDepth 16000 in
-private def c596_528 : PLift (RowRange 596 hadRow596 528 536) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_528 := rowAt 596 hadRow596 528 536
 
 set_option maxRecDepth 16000 in
-private def c596_536 : PLift (RowRange 596 hadRow596 536 544) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_536 := rowAt 596 hadRow596 536 544
 
 set_option maxRecDepth 16000 in
-private def c596_544 : PLift (RowRange 596 hadRow596 544 552) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_544 := rowAt 596 hadRow596 544 552
 
 set_option maxRecDepth 16000 in
-private def c596_552 : PLift (RowRange 596 hadRow596 552 560) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_552 := rowAt 596 hadRow596 552 560
 
 set_option maxRecDepth 16000 in
-private def c596_560 : PLift (RowRange 596 hadRow596 560 568) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_560 := rowAt 596 hadRow596 560 568
 
 set_option maxRecDepth 16000 in
-private def c596_568 : PLift (RowRange 596 hadRow596 568 576) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_568 := rowAt 596 hadRow596 568 576
 
 set_option maxRecDepth 16000 in
-private def c596_576 : PLift (RowRange 596 hadRow596 576 584) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_576 := rowAt 596 hadRow596 576 584
 
 set_option maxRecDepth 16000 in
-private def c596_584 : PLift (RowRange 596 hadRow596 584 592) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_584 := rowAt 596 hadRow596 584 592
 
 set_option maxRecDepth 16000 in
-private def c596_592 : PLift (RowRange 596 hadRow596 592 596) := ⟨viaCheck (by decide +kernel)⟩
+private def c596_592 := rowAt 596 hadRow596 592 596
 
 private theorem g596 : gramWitness 596 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c596_0.down c596_8.down) (viaSplit c596_16.down c596_24.down)) (viaSplit (viaSplit c596_32.down c596_40.down) (viaSplit c596_48.down c596_56.down))) (viaSplit (viaSplit (viaSplit c596_64.down c596_72.down) (viaSplit c596_80.down c596_88.down)) (viaSplit (viaSplit c596_96.down c596_104.down) (viaSplit c596_112.down c596_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c596_128.down c596_136.down) (viaSplit c596_144.down c596_152.down)) (viaSplit (viaSplit c596_160.down c596_168.down) (viaSplit c596_176.down c596_184.down))) (viaSplit (viaSplit (viaSplit c596_192.down c596_200.down) (viaSplit c596_208.down c596_216.down)) (viaSplit (viaSplit c596_224.down c596_232.down) (viaSplit c596_240.down c596_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c596_256.down c596_264.down) (viaSplit c596_272.down c596_280.down)) (viaSplit (viaSplit c596_288.down c596_296.down) (viaSplit c596_304.down c596_312.down))) (viaSplit (viaSplit (viaSplit c596_320.down c596_328.down) (viaSplit c596_336.down c596_344.down)) (viaSplit (viaSplit c596_352.down c596_360.down) (viaSplit c596_368.down c596_376.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c596_384.down c596_392.down) (viaSplit c596_400.down c596_408.down)) (viaSplit (viaSplit c596_416.down c596_424.down) (viaSplit c596_432.down c596_440.down))) (viaSplit (viaSplit (viaSplit c596_448.down c596_456.down) (viaSplit c596_464.down c596_472.down)) (viaSplit (viaSplit c596_480.down c596_488.down) (viaSplit c596_496.down c596_504.down)))))) (viaSplit (viaSplit (viaSplit (viaSplit c596_512.down c596_520.down) (viaSplit c596_528.down c596_536.down)) (viaSplit (viaSplit c596_544.down c596_552.down) (viaSplit c596_560.down c596_568.down))) (viaSplit (viaSplit c596_576.down c596_584.down) c596_592.down)))
 
 private theorem g600 : gramWitness 600 := gram_product (by decide) (by decide) g2 g300
 
 set_option maxRecDepth 16000 in
-private def c604_0 : PLift (RowRange 604 hadRow604 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_0 := rowAt 604 hadRow604 0 8
 
 set_option maxRecDepth 16000 in
-private def c604_8 : PLift (RowRange 604 hadRow604 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_8 := rowAt 604 hadRow604 8 16
 
 set_option maxRecDepth 16000 in
-private def c604_16 : PLift (RowRange 604 hadRow604 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_16 := rowAt 604 hadRow604 16 24
 
 set_option maxRecDepth 16000 in
-private def c604_24 : PLift (RowRange 604 hadRow604 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_24 := rowAt 604 hadRow604 24 32
 
 set_option maxRecDepth 16000 in
-private def c604_32 : PLift (RowRange 604 hadRow604 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_32 := rowAt 604 hadRow604 32 40
 
 set_option maxRecDepth 16000 in
-private def c604_40 : PLift (RowRange 604 hadRow604 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_40 := rowAt 604 hadRow604 40 48
 
 set_option maxRecDepth 16000 in
-private def c604_48 : PLift (RowRange 604 hadRow604 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_48 := rowAt 604 hadRow604 48 56
 
 set_option maxRecDepth 16000 in
-private def c604_56 : PLift (RowRange 604 hadRow604 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_56 := rowAt 604 hadRow604 56 64
 
 set_option maxRecDepth 16000 in
-private def c604_64 : PLift (RowRange 604 hadRow604 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_64 := rowAt 604 hadRow604 64 72
 
 set_option maxRecDepth 16000 in
-private def c604_72 : PLift (RowRange 604 hadRow604 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_72 := rowAt 604 hadRow604 72 80
 
 set_option maxRecDepth 16000 in
-private def c604_80 : PLift (RowRange 604 hadRow604 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_80 := rowAt 604 hadRow604 80 88
 
 set_option maxRecDepth 16000 in
-private def c604_88 : PLift (RowRange 604 hadRow604 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_88 := rowAt 604 hadRow604 88 96
 
 set_option maxRecDepth 16000 in
-private def c604_96 : PLift (RowRange 604 hadRow604 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_96 := rowAt 604 hadRow604 96 104
 
 set_option maxRecDepth 16000 in
-private def c604_104 : PLift (RowRange 604 hadRow604 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_104 := rowAt 604 hadRow604 104 112
 
 set_option maxRecDepth 16000 in
-private def c604_112 : PLift (RowRange 604 hadRow604 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_112 := rowAt 604 hadRow604 112 120
 
 set_option maxRecDepth 16000 in
-private def c604_120 : PLift (RowRange 604 hadRow604 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_120 := rowAt 604 hadRow604 120 128
 
 set_option maxRecDepth 16000 in
-private def c604_128 : PLift (RowRange 604 hadRow604 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_128 := rowAt 604 hadRow604 128 136
 
 set_option maxRecDepth 16000 in
-private def c604_136 : PLift (RowRange 604 hadRow604 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_136 := rowAt 604 hadRow604 136 144
 
 set_option maxRecDepth 16000 in
-private def c604_144 : PLift (RowRange 604 hadRow604 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_144 := rowAt 604 hadRow604 144 152
 
 set_option maxRecDepth 16000 in
-private def c604_152 : PLift (RowRange 604 hadRow604 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_152 := rowAt 604 hadRow604 152 160
 
 set_option maxRecDepth 16000 in
-private def c604_160 : PLift (RowRange 604 hadRow604 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_160 := rowAt 604 hadRow604 160 168
 
 set_option maxRecDepth 16000 in
-private def c604_168 : PLift (RowRange 604 hadRow604 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_168 := rowAt 604 hadRow604 168 176
 
 set_option maxRecDepth 16000 in
-private def c604_176 : PLift (RowRange 604 hadRow604 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_176 := rowAt 604 hadRow604 176 184
 
 set_option maxRecDepth 16000 in
-private def c604_184 : PLift (RowRange 604 hadRow604 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_184 := rowAt 604 hadRow604 184 192
 
 set_option maxRecDepth 16000 in
-private def c604_192 : PLift (RowRange 604 hadRow604 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_192 := rowAt 604 hadRow604 192 200
 
 set_option maxRecDepth 16000 in
-private def c604_200 : PLift (RowRange 604 hadRow604 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_200 := rowAt 604 hadRow604 200 208
 
 set_option maxRecDepth 16000 in
-private def c604_208 : PLift (RowRange 604 hadRow604 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_208 := rowAt 604 hadRow604 208 216
 
 set_option maxRecDepth 16000 in
-private def c604_216 : PLift (RowRange 604 hadRow604 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_216 := rowAt 604 hadRow604 216 224
 
 set_option maxRecDepth 16000 in
-private def c604_224 : PLift (RowRange 604 hadRow604 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_224 := rowAt 604 hadRow604 224 232
 
 set_option maxRecDepth 16000 in
-private def c604_232 : PLift (RowRange 604 hadRow604 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_232 := rowAt 604 hadRow604 232 240
 
 set_option maxRecDepth 16000 in
-private def c604_240 : PLift (RowRange 604 hadRow604 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_240 := rowAt 604 hadRow604 240 248
 
 set_option maxRecDepth 16000 in
-private def c604_248 : PLift (RowRange 604 hadRow604 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_248 := rowAt 604 hadRow604 248 256
 
 set_option maxRecDepth 16000 in
-private def c604_256 : PLift (RowRange 604 hadRow604 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_256 := rowAt 604 hadRow604 256 264
 
 set_option maxRecDepth 16000 in
-private def c604_264 : PLift (RowRange 604 hadRow604 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_264 := rowAt 604 hadRow604 264 272
 
 set_option maxRecDepth 16000 in
-private def c604_272 : PLift (RowRange 604 hadRow604 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_272 := rowAt 604 hadRow604 272 280
 
 set_option maxRecDepth 16000 in
-private def c604_280 : PLift (RowRange 604 hadRow604 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_280 := rowAt 604 hadRow604 280 288
 
 set_option maxRecDepth 16000 in
-private def c604_288 : PLift (RowRange 604 hadRow604 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_288 := rowAt 604 hadRow604 288 296
 
 set_option maxRecDepth 16000 in
-private def c604_296 : PLift (RowRange 604 hadRow604 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_296 := rowAt 604 hadRow604 296 304
 
 set_option maxRecDepth 16000 in
-private def c604_304 : PLift (RowRange 604 hadRow604 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_304 := rowAt 604 hadRow604 304 312
 
 set_option maxRecDepth 16000 in
-private def c604_312 : PLift (RowRange 604 hadRow604 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_312 := rowAt 604 hadRow604 312 320
 
 set_option maxRecDepth 16000 in
-private def c604_320 : PLift (RowRange 604 hadRow604 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_320 := rowAt 604 hadRow604 320 328
 
 set_option maxRecDepth 16000 in
-private def c604_328 : PLift (RowRange 604 hadRow604 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_328 := rowAt 604 hadRow604 328 336
 
 set_option maxRecDepth 16000 in
-private def c604_336 : PLift (RowRange 604 hadRow604 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_336 := rowAt 604 hadRow604 336 344
 
 set_option maxRecDepth 16000 in
-private def c604_344 : PLift (RowRange 604 hadRow604 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_344 := rowAt 604 hadRow604 344 352
 
 set_option maxRecDepth 16000 in
-private def c604_352 : PLift (RowRange 604 hadRow604 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_352 := rowAt 604 hadRow604 352 360
 
 set_option maxRecDepth 16000 in
-private def c604_360 : PLift (RowRange 604 hadRow604 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_360 := rowAt 604 hadRow604 360 368
 
 set_option maxRecDepth 16000 in
-private def c604_368 : PLift (RowRange 604 hadRow604 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_368 := rowAt 604 hadRow604 368 376
 
 set_option maxRecDepth 16000 in
-private def c604_376 : PLift (RowRange 604 hadRow604 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_376 := rowAt 604 hadRow604 376 384
 
 set_option maxRecDepth 16000 in
-private def c604_384 : PLift (RowRange 604 hadRow604 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_384 := rowAt 604 hadRow604 384 392
 
 set_option maxRecDepth 16000 in
-private def c604_392 : PLift (RowRange 604 hadRow604 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_392 := rowAt 604 hadRow604 392 400
 
 set_option maxRecDepth 16000 in
-private def c604_400 : PLift (RowRange 604 hadRow604 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_400 := rowAt 604 hadRow604 400 408
 
 set_option maxRecDepth 16000 in
-private def c604_408 : PLift (RowRange 604 hadRow604 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_408 := rowAt 604 hadRow604 408 416
 
 set_option maxRecDepth 16000 in
-private def c604_416 : PLift (RowRange 604 hadRow604 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_416 := rowAt 604 hadRow604 416 424
 
 set_option maxRecDepth 16000 in
-private def c604_424 : PLift (RowRange 604 hadRow604 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_424 := rowAt 604 hadRow604 424 432
 
 set_option maxRecDepth 16000 in
-private def c604_432 : PLift (RowRange 604 hadRow604 432 440) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_432 := rowAt 604 hadRow604 432 440
 
 set_option maxRecDepth 16000 in
-private def c604_440 : PLift (RowRange 604 hadRow604 440 448) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_440 := rowAt 604 hadRow604 440 448
 
 set_option maxRecDepth 16000 in
-private def c604_448 : PLift (RowRange 604 hadRow604 448 456) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_448 := rowAt 604 hadRow604 448 456
 
 set_option maxRecDepth 16000 in
-private def c604_456 : PLift (RowRange 604 hadRow604 456 464) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_456 := rowAt 604 hadRow604 456 464
 
 set_option maxRecDepth 16000 in
-private def c604_464 : PLift (RowRange 604 hadRow604 464 472) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_464 := rowAt 604 hadRow604 464 472
 
 set_option maxRecDepth 16000 in
-private def c604_472 : PLift (RowRange 604 hadRow604 472 480) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_472 := rowAt 604 hadRow604 472 480
 
 set_option maxRecDepth 16000 in
-private def c604_480 : PLift (RowRange 604 hadRow604 480 488) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_480 := rowAt 604 hadRow604 480 488
 
 set_option maxRecDepth 16000 in
-private def c604_488 : PLift (RowRange 604 hadRow604 488 496) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_488 := rowAt 604 hadRow604 488 496
 
 set_option maxRecDepth 16000 in
-private def c604_496 : PLift (RowRange 604 hadRow604 496 504) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_496 := rowAt 604 hadRow604 496 504
 
 set_option maxRecDepth 16000 in
-private def c604_504 : PLift (RowRange 604 hadRow604 504 512) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_504 := rowAt 604 hadRow604 504 512
 
 set_option maxRecDepth 16000 in
-private def c604_512 : PLift (RowRange 604 hadRow604 512 520) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_512 := rowAt 604 hadRow604 512 520
 
 set_option maxRecDepth 16000 in
-private def c604_520 : PLift (RowRange 604 hadRow604 520 528) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_520 := rowAt 604 hadRow604 520 528
 
 set_option maxRecDepth 16000 in
-private def c604_528 : PLift (RowRange 604 hadRow604 528 536) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_528 := rowAt 604 hadRow604 528 536
 
 set_option maxRecDepth 16000 in
-private def c604_536 : PLift (RowRange 604 hadRow604 536 544) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_536 := rowAt 604 hadRow604 536 544
 
 set_option maxRecDepth 16000 in
-private def c604_544 : PLift (RowRange 604 hadRow604 544 552) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_544 := rowAt 604 hadRow604 544 552
 
 set_option maxRecDepth 16000 in
-private def c604_552 : PLift (RowRange 604 hadRow604 552 560) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_552 := rowAt 604 hadRow604 552 560
 
 set_option maxRecDepth 16000 in
-private def c604_560 : PLift (RowRange 604 hadRow604 560 568) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_560 := rowAt 604 hadRow604 560 568
 
 set_option maxRecDepth 16000 in
-private def c604_568 : PLift (RowRange 604 hadRow604 568 576) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_568 := rowAt 604 hadRow604 568 576
 
 set_option maxRecDepth 16000 in
-private def c604_576 : PLift (RowRange 604 hadRow604 576 584) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_576 := rowAt 604 hadRow604 576 584
 
 set_option maxRecDepth 16000 in
-private def c604_584 : PLift (RowRange 604 hadRow604 584 592) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_584 := rowAt 604 hadRow604 584 592
 
 set_option maxRecDepth 16000 in
-private def c604_592 : PLift (RowRange 604 hadRow604 592 600) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_592 := rowAt 604 hadRow604 592 600
 
 set_option maxRecDepth 16000 in
-private def c604_600 : PLift (RowRange 604 hadRow604 600 604) := ⟨viaCheck (by decide +kernel)⟩
+private def c604_600 := rowAt 604 hadRow604 600 604
 
 private theorem g604 : gramWitness 604 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c604_0.down c604_8.down) (viaSplit c604_16.down c604_24.down)) (viaSplit (viaSplit c604_32.down c604_40.down) (viaSplit c604_48.down c604_56.down))) (viaSplit (viaSplit (viaSplit c604_64.down c604_72.down) (viaSplit c604_80.down c604_88.down)) (viaSplit (viaSplit c604_96.down c604_104.down) (viaSplit c604_112.down c604_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c604_128.down c604_136.down) (viaSplit c604_144.down c604_152.down)) (viaSplit (viaSplit c604_160.down c604_168.down) (viaSplit c604_176.down c604_184.down))) (viaSplit (viaSplit (viaSplit c604_192.down c604_200.down) (viaSplit c604_208.down c604_216.down)) (viaSplit (viaSplit c604_224.down c604_232.down) (viaSplit c604_240.down c604_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c604_256.down c604_264.down) (viaSplit c604_272.down c604_280.down)) (viaSplit (viaSplit c604_288.down c604_296.down) (viaSplit c604_304.down c604_312.down))) (viaSplit (viaSplit (viaSplit c604_320.down c604_328.down) (viaSplit c604_336.down c604_344.down)) (viaSplit (viaSplit c604_352.down c604_360.down) (viaSplit c604_368.down c604_376.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c604_384.down c604_392.down) (viaSplit c604_400.down c604_408.down)) (viaSplit (viaSplit c604_416.down c604_424.down) (viaSplit c604_432.down c604_440.down))) (viaSplit (viaSplit (viaSplit c604_448.down c604_456.down) (viaSplit c604_464.down c604_472.down)) (viaSplit (viaSplit c604_480.down c604_488.down) (viaSplit c604_496.down c604_504.down)))))) (viaSplit (viaSplit (viaSplit (viaSplit c604_512.down c604_520.down) (viaSplit c604_528.down c604_536.down)) (viaSplit (viaSplit c604_544.down c604_552.down) (viaSplit c604_560.down c604_568.down))) (viaSplit (viaSplit c604_576.down c604_584.down) (viaSplit c604_592.down c604_600.down))))
 
 private theorem g608 : gramWitness 608 := gram_product (by decide) (by decide) g2 g304
 
 set_option maxRecDepth 16000 in
-private def c612_0 : PLift (RowRange 612 hadRow612 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_0 := rowAt 612 hadRow612 0 8
 
 set_option maxRecDepth 16000 in
-private def c612_8 : PLift (RowRange 612 hadRow612 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_8 := rowAt 612 hadRow612 8 16
 
 set_option maxRecDepth 16000 in
-private def c612_16 : PLift (RowRange 612 hadRow612 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_16 := rowAt 612 hadRow612 16 24
 
 set_option maxRecDepth 16000 in
-private def c612_24 : PLift (RowRange 612 hadRow612 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_24 := rowAt 612 hadRow612 24 32
 
 set_option maxRecDepth 16000 in
-private def c612_32 : PLift (RowRange 612 hadRow612 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_32 := rowAt 612 hadRow612 32 40
 
 set_option maxRecDepth 16000 in
-private def c612_40 : PLift (RowRange 612 hadRow612 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_40 := rowAt 612 hadRow612 40 48
 
 set_option maxRecDepth 16000 in
-private def c612_48 : PLift (RowRange 612 hadRow612 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_48 := rowAt 612 hadRow612 48 56
 
 set_option maxRecDepth 16000 in
-private def c612_56 : PLift (RowRange 612 hadRow612 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_56 := rowAt 612 hadRow612 56 64
 
 set_option maxRecDepth 16000 in
-private def c612_64 : PLift (RowRange 612 hadRow612 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_64 := rowAt 612 hadRow612 64 72
 
 set_option maxRecDepth 16000 in
-private def c612_72 : PLift (RowRange 612 hadRow612 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_72 := rowAt 612 hadRow612 72 80
 
 set_option maxRecDepth 16000 in
-private def c612_80 : PLift (RowRange 612 hadRow612 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_80 := rowAt 612 hadRow612 80 88
 
 set_option maxRecDepth 16000 in
-private def c612_88 : PLift (RowRange 612 hadRow612 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_88 := rowAt 612 hadRow612 88 96
 
 set_option maxRecDepth 16000 in
-private def c612_96 : PLift (RowRange 612 hadRow612 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_96 := rowAt 612 hadRow612 96 104
 
 set_option maxRecDepth 16000 in
-private def c612_104 : PLift (RowRange 612 hadRow612 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_104 := rowAt 612 hadRow612 104 112
 
 set_option maxRecDepth 16000 in
-private def c612_112 : PLift (RowRange 612 hadRow612 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_112 := rowAt 612 hadRow612 112 120
 
 set_option maxRecDepth 16000 in
-private def c612_120 : PLift (RowRange 612 hadRow612 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_120 := rowAt 612 hadRow612 120 128
 
 set_option maxRecDepth 16000 in
-private def c612_128 : PLift (RowRange 612 hadRow612 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_128 := rowAt 612 hadRow612 128 136
 
 set_option maxRecDepth 16000 in
-private def c612_136 : PLift (RowRange 612 hadRow612 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_136 := rowAt 612 hadRow612 136 144
 
 set_option maxRecDepth 16000 in
-private def c612_144 : PLift (RowRange 612 hadRow612 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_144 := rowAt 612 hadRow612 144 152
 
 set_option maxRecDepth 16000 in
-private def c612_152 : PLift (RowRange 612 hadRow612 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_152 := rowAt 612 hadRow612 152 160
 
 set_option maxRecDepth 16000 in
-private def c612_160 : PLift (RowRange 612 hadRow612 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_160 := rowAt 612 hadRow612 160 168
 
 set_option maxRecDepth 16000 in
-private def c612_168 : PLift (RowRange 612 hadRow612 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_168 := rowAt 612 hadRow612 168 176
 
 set_option maxRecDepth 16000 in
-private def c612_176 : PLift (RowRange 612 hadRow612 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_176 := rowAt 612 hadRow612 176 184
 
 set_option maxRecDepth 16000 in
-private def c612_184 : PLift (RowRange 612 hadRow612 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_184 := rowAt 612 hadRow612 184 192
 
 set_option maxRecDepth 16000 in
-private def c612_192 : PLift (RowRange 612 hadRow612 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_192 := rowAt 612 hadRow612 192 200
 
 set_option maxRecDepth 16000 in
-private def c612_200 : PLift (RowRange 612 hadRow612 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_200 := rowAt 612 hadRow612 200 208
 
 set_option maxRecDepth 16000 in
-private def c612_208 : PLift (RowRange 612 hadRow612 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_208 := rowAt 612 hadRow612 208 216
 
 set_option maxRecDepth 16000 in
-private def c612_216 : PLift (RowRange 612 hadRow612 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_216 := rowAt 612 hadRow612 216 224
 
 set_option maxRecDepth 16000 in
-private def c612_224 : PLift (RowRange 612 hadRow612 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_224 := rowAt 612 hadRow612 224 232
 
 set_option maxRecDepth 16000 in
-private def c612_232 : PLift (RowRange 612 hadRow612 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_232 := rowAt 612 hadRow612 232 240
 
 set_option maxRecDepth 16000 in
-private def c612_240 : PLift (RowRange 612 hadRow612 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_240 := rowAt 612 hadRow612 240 248
 
 set_option maxRecDepth 16000 in
-private def c612_248 : PLift (RowRange 612 hadRow612 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_248 := rowAt 612 hadRow612 248 256
 
 set_option maxRecDepth 16000 in
-private def c612_256 : PLift (RowRange 612 hadRow612 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_256 := rowAt 612 hadRow612 256 264
 
 set_option maxRecDepth 16000 in
-private def c612_264 : PLift (RowRange 612 hadRow612 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_264 := rowAt 612 hadRow612 264 272
 
 set_option maxRecDepth 16000 in
-private def c612_272 : PLift (RowRange 612 hadRow612 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_272 := rowAt 612 hadRow612 272 280
 
 set_option maxRecDepth 16000 in
-private def c612_280 : PLift (RowRange 612 hadRow612 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_280 := rowAt 612 hadRow612 280 288
 
 set_option maxRecDepth 16000 in
-private def c612_288 : PLift (RowRange 612 hadRow612 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_288 := rowAt 612 hadRow612 288 296
 
 set_option maxRecDepth 16000 in
-private def c612_296 : PLift (RowRange 612 hadRow612 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_296 := rowAt 612 hadRow612 296 304
 
 set_option maxRecDepth 16000 in
-private def c612_304 : PLift (RowRange 612 hadRow612 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_304 := rowAt 612 hadRow612 304 312
 
 set_option maxRecDepth 16000 in
-private def c612_312 : PLift (RowRange 612 hadRow612 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_312 := rowAt 612 hadRow612 312 320
 
 set_option maxRecDepth 16000 in
-private def c612_320 : PLift (RowRange 612 hadRow612 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_320 := rowAt 612 hadRow612 320 328
 
 set_option maxRecDepth 16000 in
-private def c612_328 : PLift (RowRange 612 hadRow612 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_328 := rowAt 612 hadRow612 328 336
 
 set_option maxRecDepth 16000 in
-private def c612_336 : PLift (RowRange 612 hadRow612 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_336 := rowAt 612 hadRow612 336 344
 
 set_option maxRecDepth 16000 in
-private def c612_344 : PLift (RowRange 612 hadRow612 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_344 := rowAt 612 hadRow612 344 352
 
 set_option maxRecDepth 16000 in
-private def c612_352 : PLift (RowRange 612 hadRow612 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_352 := rowAt 612 hadRow612 352 360
 
 set_option maxRecDepth 16000 in
-private def c612_360 : PLift (RowRange 612 hadRow612 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_360 := rowAt 612 hadRow612 360 368
 
 set_option maxRecDepth 16000 in
-private def c612_368 : PLift (RowRange 612 hadRow612 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_368 := rowAt 612 hadRow612 368 376
 
 set_option maxRecDepth 16000 in
-private def c612_376 : PLift (RowRange 612 hadRow612 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_376 := rowAt 612 hadRow612 376 384
 
 set_option maxRecDepth 16000 in
-private def c612_384 : PLift (RowRange 612 hadRow612 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_384 := rowAt 612 hadRow612 384 392
 
 set_option maxRecDepth 16000 in
-private def c612_392 : PLift (RowRange 612 hadRow612 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_392 := rowAt 612 hadRow612 392 400
 
 set_option maxRecDepth 16000 in
-private def c612_400 : PLift (RowRange 612 hadRow612 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_400 := rowAt 612 hadRow612 400 408
 
 set_option maxRecDepth 16000 in
-private def c612_408 : PLift (RowRange 612 hadRow612 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_408 := rowAt 612 hadRow612 408 416
 
 set_option maxRecDepth 16000 in
-private def c612_416 : PLift (RowRange 612 hadRow612 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_416 := rowAt 612 hadRow612 416 424
 
 set_option maxRecDepth 16000 in
-private def c612_424 : PLift (RowRange 612 hadRow612 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_424 := rowAt 612 hadRow612 424 432
 
 set_option maxRecDepth 16000 in
-private def c612_432 : PLift (RowRange 612 hadRow612 432 440) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_432 := rowAt 612 hadRow612 432 440
 
 set_option maxRecDepth 16000 in
-private def c612_440 : PLift (RowRange 612 hadRow612 440 448) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_440 := rowAt 612 hadRow612 440 448
 
 set_option maxRecDepth 16000 in
-private def c612_448 : PLift (RowRange 612 hadRow612 448 456) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_448 := rowAt 612 hadRow612 448 456
 
 set_option maxRecDepth 16000 in
-private def c612_456 : PLift (RowRange 612 hadRow612 456 464) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_456 := rowAt 612 hadRow612 456 464
 
 set_option maxRecDepth 16000 in
-private def c612_464 : PLift (RowRange 612 hadRow612 464 472) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_464 := rowAt 612 hadRow612 464 472
 
 set_option maxRecDepth 16000 in
-private def c612_472 : PLift (RowRange 612 hadRow612 472 480) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_472 := rowAt 612 hadRow612 472 480
 
 set_option maxRecDepth 16000 in
-private def c612_480 : PLift (RowRange 612 hadRow612 480 488) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_480 := rowAt 612 hadRow612 480 488
 
 set_option maxRecDepth 16000 in
-private def c612_488 : PLift (RowRange 612 hadRow612 488 496) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_488 := rowAt 612 hadRow612 488 496
 
 set_option maxRecDepth 16000 in
-private def c612_496 : PLift (RowRange 612 hadRow612 496 504) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_496 := rowAt 612 hadRow612 496 504
 
 set_option maxRecDepth 16000 in
-private def c612_504 : PLift (RowRange 612 hadRow612 504 512) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_504 := rowAt 612 hadRow612 504 512
 
 set_option maxRecDepth 16000 in
-private def c612_512 : PLift (RowRange 612 hadRow612 512 520) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_512 := rowAt 612 hadRow612 512 520
 
 set_option maxRecDepth 16000 in
-private def c612_520 : PLift (RowRange 612 hadRow612 520 528) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_520 := rowAt 612 hadRow612 520 528
 
 set_option maxRecDepth 16000 in
-private def c612_528 : PLift (RowRange 612 hadRow612 528 536) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_528 := rowAt 612 hadRow612 528 536
 
 set_option maxRecDepth 16000 in
-private def c612_536 : PLift (RowRange 612 hadRow612 536 544) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_536 := rowAt 612 hadRow612 536 544
 
 set_option maxRecDepth 16000 in
-private def c612_544 : PLift (RowRange 612 hadRow612 544 552) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_544 := rowAt 612 hadRow612 544 552
 
 set_option maxRecDepth 16000 in
-private def c612_552 : PLift (RowRange 612 hadRow612 552 560) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_552 := rowAt 612 hadRow612 552 560
 
 set_option maxRecDepth 16000 in
-private def c612_560 : PLift (RowRange 612 hadRow612 560 568) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_560 := rowAt 612 hadRow612 560 568
 
 set_option maxRecDepth 16000 in
-private def c612_568 : PLift (RowRange 612 hadRow612 568 576) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_568 := rowAt 612 hadRow612 568 576
 
 set_option maxRecDepth 16000 in
-private def c612_576 : PLift (RowRange 612 hadRow612 576 584) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_576 := rowAt 612 hadRow612 576 584
 
 set_option maxRecDepth 16000 in
-private def c612_584 : PLift (RowRange 612 hadRow612 584 592) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_584 := rowAt 612 hadRow612 584 592
 
 set_option maxRecDepth 16000 in
-private def c612_592 : PLift (RowRange 612 hadRow612 592 600) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_592 := rowAt 612 hadRow612 592 600
 
 set_option maxRecDepth 16000 in
-private def c612_600 : PLift (RowRange 612 hadRow612 600 608) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_600 := rowAt 612 hadRow612 600 608
 
 set_option maxRecDepth 16000 in
-private def c612_608 : PLift (RowRange 612 hadRow612 608 612) := ⟨viaCheck (by decide +kernel)⟩
+private def c612_608 := rowAt 612 hadRow612 608 612
 
 private theorem g612 : gramWitness 612 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c612_0.down c612_8.down) (viaSplit c612_16.down c612_24.down)) (viaSplit (viaSplit c612_32.down c612_40.down) (viaSplit c612_48.down c612_56.down))) (viaSplit (viaSplit (viaSplit c612_64.down c612_72.down) (viaSplit c612_80.down c612_88.down)) (viaSplit (viaSplit c612_96.down c612_104.down) (viaSplit c612_112.down c612_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c612_128.down c612_136.down) (viaSplit c612_144.down c612_152.down)) (viaSplit (viaSplit c612_160.down c612_168.down) (viaSplit c612_176.down c612_184.down))) (viaSplit (viaSplit (viaSplit c612_192.down c612_200.down) (viaSplit c612_208.down c612_216.down)) (viaSplit (viaSplit c612_224.down c612_232.down) (viaSplit c612_240.down c612_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c612_256.down c612_264.down) (viaSplit c612_272.down c612_280.down)) (viaSplit (viaSplit c612_288.down c612_296.down) (viaSplit c612_304.down c612_312.down))) (viaSplit (viaSplit (viaSplit c612_320.down c612_328.down) (viaSplit c612_336.down c612_344.down)) (viaSplit (viaSplit c612_352.down c612_360.down) (viaSplit c612_368.down c612_376.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c612_384.down c612_392.down) (viaSplit c612_400.down c612_408.down)) (viaSplit (viaSplit c612_416.down c612_424.down) (viaSplit c612_432.down c612_440.down))) (viaSplit (viaSplit (viaSplit c612_448.down c612_456.down) (viaSplit c612_464.down c612_472.down)) (viaSplit (viaSplit c612_480.down c612_488.down) (viaSplit c612_496.down c612_504.down)))))) (viaSplit (viaSplit (viaSplit (viaSplit c612_512.down c612_520.down) (viaSplit c612_528.down c612_536.down)) (viaSplit (viaSplit c612_544.down c612_552.down) (viaSplit c612_560.down c612_568.down))) (viaSplit (viaSplit (viaSplit c612_576.down c612_584.down) (viaSplit c612_592.down c612_600.down)) c612_608.down)))
 
@@ -5216,250 +5218,250 @@ private theorem g644 : gramWitness 644 := fromColumns (PaleyHadamard.typeI 643 (
 private theorem g648 : gramWitness 648 := gram_product (by decide) (by decide) g2 g324
 
 set_option maxRecDepth 16000 in
-private def c652_0 : PLift (RowRange 652 hadRow652 0 8) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_0 := rowAt 652 hadRow652 0 8
 
 set_option maxRecDepth 16000 in
-private def c652_8 : PLift (RowRange 652 hadRow652 8 16) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_8 := rowAt 652 hadRow652 8 16
 
 set_option maxRecDepth 16000 in
-private def c652_16 : PLift (RowRange 652 hadRow652 16 24) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_16 := rowAt 652 hadRow652 16 24
 
 set_option maxRecDepth 16000 in
-private def c652_24 : PLift (RowRange 652 hadRow652 24 32) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_24 := rowAt 652 hadRow652 24 32
 
 set_option maxRecDepth 16000 in
-private def c652_32 : PLift (RowRange 652 hadRow652 32 40) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_32 := rowAt 652 hadRow652 32 40
 
 set_option maxRecDepth 16000 in
-private def c652_40 : PLift (RowRange 652 hadRow652 40 48) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_40 := rowAt 652 hadRow652 40 48
 
 set_option maxRecDepth 16000 in
-private def c652_48 : PLift (RowRange 652 hadRow652 48 56) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_48 := rowAt 652 hadRow652 48 56
 
 set_option maxRecDepth 16000 in
-private def c652_56 : PLift (RowRange 652 hadRow652 56 64) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_56 := rowAt 652 hadRow652 56 64
 
 set_option maxRecDepth 16000 in
-private def c652_64 : PLift (RowRange 652 hadRow652 64 72) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_64 := rowAt 652 hadRow652 64 72
 
 set_option maxRecDepth 16000 in
-private def c652_72 : PLift (RowRange 652 hadRow652 72 80) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_72 := rowAt 652 hadRow652 72 80
 
 set_option maxRecDepth 16000 in
-private def c652_80 : PLift (RowRange 652 hadRow652 80 88) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_80 := rowAt 652 hadRow652 80 88
 
 set_option maxRecDepth 16000 in
-private def c652_88 : PLift (RowRange 652 hadRow652 88 96) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_88 := rowAt 652 hadRow652 88 96
 
 set_option maxRecDepth 16000 in
-private def c652_96 : PLift (RowRange 652 hadRow652 96 104) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_96 := rowAt 652 hadRow652 96 104
 
 set_option maxRecDepth 16000 in
-private def c652_104 : PLift (RowRange 652 hadRow652 104 112) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_104 := rowAt 652 hadRow652 104 112
 
 set_option maxRecDepth 16000 in
-private def c652_112 : PLift (RowRange 652 hadRow652 112 120) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_112 := rowAt 652 hadRow652 112 120
 
 set_option maxRecDepth 16000 in
-private def c652_120 : PLift (RowRange 652 hadRow652 120 128) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_120 := rowAt 652 hadRow652 120 128
 
 set_option maxRecDepth 16000 in
-private def c652_128 : PLift (RowRange 652 hadRow652 128 136) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_128 := rowAt 652 hadRow652 128 136
 
 set_option maxRecDepth 16000 in
-private def c652_136 : PLift (RowRange 652 hadRow652 136 144) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_136 := rowAt 652 hadRow652 136 144
 
 set_option maxRecDepth 16000 in
-private def c652_144 : PLift (RowRange 652 hadRow652 144 152) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_144 := rowAt 652 hadRow652 144 152
 
 set_option maxRecDepth 16000 in
-private def c652_152 : PLift (RowRange 652 hadRow652 152 160) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_152 := rowAt 652 hadRow652 152 160
 
 set_option maxRecDepth 16000 in
-private def c652_160 : PLift (RowRange 652 hadRow652 160 168) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_160 := rowAt 652 hadRow652 160 168
 
 set_option maxRecDepth 16000 in
-private def c652_168 : PLift (RowRange 652 hadRow652 168 176) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_168 := rowAt 652 hadRow652 168 176
 
 set_option maxRecDepth 16000 in
-private def c652_176 : PLift (RowRange 652 hadRow652 176 184) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_176 := rowAt 652 hadRow652 176 184
 
 set_option maxRecDepth 16000 in
-private def c652_184 : PLift (RowRange 652 hadRow652 184 192) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_184 := rowAt 652 hadRow652 184 192
 
 set_option maxRecDepth 16000 in
-private def c652_192 : PLift (RowRange 652 hadRow652 192 200) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_192 := rowAt 652 hadRow652 192 200
 
 set_option maxRecDepth 16000 in
-private def c652_200 : PLift (RowRange 652 hadRow652 200 208) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_200 := rowAt 652 hadRow652 200 208
 
 set_option maxRecDepth 16000 in
-private def c652_208 : PLift (RowRange 652 hadRow652 208 216) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_208 := rowAt 652 hadRow652 208 216
 
 set_option maxRecDepth 16000 in
-private def c652_216 : PLift (RowRange 652 hadRow652 216 224) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_216 := rowAt 652 hadRow652 216 224
 
 set_option maxRecDepth 16000 in
-private def c652_224 : PLift (RowRange 652 hadRow652 224 232) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_224 := rowAt 652 hadRow652 224 232
 
 set_option maxRecDepth 16000 in
-private def c652_232 : PLift (RowRange 652 hadRow652 232 240) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_232 := rowAt 652 hadRow652 232 240
 
 set_option maxRecDepth 16000 in
-private def c652_240 : PLift (RowRange 652 hadRow652 240 248) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_240 := rowAt 652 hadRow652 240 248
 
 set_option maxRecDepth 16000 in
-private def c652_248 : PLift (RowRange 652 hadRow652 248 256) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_248 := rowAt 652 hadRow652 248 256
 
 set_option maxRecDepth 16000 in
-private def c652_256 : PLift (RowRange 652 hadRow652 256 264) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_256 := rowAt 652 hadRow652 256 264
 
 set_option maxRecDepth 16000 in
-private def c652_264 : PLift (RowRange 652 hadRow652 264 272) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_264 := rowAt 652 hadRow652 264 272
 
 set_option maxRecDepth 16000 in
-private def c652_272 : PLift (RowRange 652 hadRow652 272 280) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_272 := rowAt 652 hadRow652 272 280
 
 set_option maxRecDepth 16000 in
-private def c652_280 : PLift (RowRange 652 hadRow652 280 288) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_280 := rowAt 652 hadRow652 280 288
 
 set_option maxRecDepth 16000 in
-private def c652_288 : PLift (RowRange 652 hadRow652 288 296) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_288 := rowAt 652 hadRow652 288 296
 
 set_option maxRecDepth 16000 in
-private def c652_296 : PLift (RowRange 652 hadRow652 296 304) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_296 := rowAt 652 hadRow652 296 304
 
 set_option maxRecDepth 16000 in
-private def c652_304 : PLift (RowRange 652 hadRow652 304 312) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_304 := rowAt 652 hadRow652 304 312
 
 set_option maxRecDepth 16000 in
-private def c652_312 : PLift (RowRange 652 hadRow652 312 320) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_312 := rowAt 652 hadRow652 312 320
 
 set_option maxRecDepth 16000 in
-private def c652_320 : PLift (RowRange 652 hadRow652 320 328) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_320 := rowAt 652 hadRow652 320 328
 
 set_option maxRecDepth 16000 in
-private def c652_328 : PLift (RowRange 652 hadRow652 328 336) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_328 := rowAt 652 hadRow652 328 336
 
 set_option maxRecDepth 16000 in
-private def c652_336 : PLift (RowRange 652 hadRow652 336 344) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_336 := rowAt 652 hadRow652 336 344
 
 set_option maxRecDepth 16000 in
-private def c652_344 : PLift (RowRange 652 hadRow652 344 352) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_344 := rowAt 652 hadRow652 344 352
 
 set_option maxRecDepth 16000 in
-private def c652_352 : PLift (RowRange 652 hadRow652 352 360) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_352 := rowAt 652 hadRow652 352 360
 
 set_option maxRecDepth 16000 in
-private def c652_360 : PLift (RowRange 652 hadRow652 360 368) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_360 := rowAt 652 hadRow652 360 368
 
 set_option maxRecDepth 16000 in
-private def c652_368 : PLift (RowRange 652 hadRow652 368 376) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_368 := rowAt 652 hadRow652 368 376
 
 set_option maxRecDepth 16000 in
-private def c652_376 : PLift (RowRange 652 hadRow652 376 384) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_376 := rowAt 652 hadRow652 376 384
 
 set_option maxRecDepth 16000 in
-private def c652_384 : PLift (RowRange 652 hadRow652 384 392) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_384 := rowAt 652 hadRow652 384 392
 
 set_option maxRecDepth 16000 in
-private def c652_392 : PLift (RowRange 652 hadRow652 392 400) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_392 := rowAt 652 hadRow652 392 400
 
 set_option maxRecDepth 16000 in
-private def c652_400 : PLift (RowRange 652 hadRow652 400 408) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_400 := rowAt 652 hadRow652 400 408
 
 set_option maxRecDepth 16000 in
-private def c652_408 : PLift (RowRange 652 hadRow652 408 416) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_408 := rowAt 652 hadRow652 408 416
 
 set_option maxRecDepth 16000 in
-private def c652_416 : PLift (RowRange 652 hadRow652 416 424) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_416 := rowAt 652 hadRow652 416 424
 
 set_option maxRecDepth 16000 in
-private def c652_424 : PLift (RowRange 652 hadRow652 424 432) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_424 := rowAt 652 hadRow652 424 432
 
 set_option maxRecDepth 16000 in
-private def c652_432 : PLift (RowRange 652 hadRow652 432 440) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_432 := rowAt 652 hadRow652 432 440
 
 set_option maxRecDepth 16000 in
-private def c652_440 : PLift (RowRange 652 hadRow652 440 448) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_440 := rowAt 652 hadRow652 440 448
 
 set_option maxRecDepth 16000 in
-private def c652_448 : PLift (RowRange 652 hadRow652 448 456) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_448 := rowAt 652 hadRow652 448 456
 
 set_option maxRecDepth 16000 in
-private def c652_456 : PLift (RowRange 652 hadRow652 456 464) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_456 := rowAt 652 hadRow652 456 464
 
 set_option maxRecDepth 16000 in
-private def c652_464 : PLift (RowRange 652 hadRow652 464 472) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_464 := rowAt 652 hadRow652 464 472
 
 set_option maxRecDepth 16000 in
-private def c652_472 : PLift (RowRange 652 hadRow652 472 480) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_472 := rowAt 652 hadRow652 472 480
 
 set_option maxRecDepth 16000 in
-private def c652_480 : PLift (RowRange 652 hadRow652 480 488) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_480 := rowAt 652 hadRow652 480 488
 
 set_option maxRecDepth 16000 in
-private def c652_488 : PLift (RowRange 652 hadRow652 488 496) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_488 := rowAt 652 hadRow652 488 496
 
 set_option maxRecDepth 16000 in
-private def c652_496 : PLift (RowRange 652 hadRow652 496 504) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_496 := rowAt 652 hadRow652 496 504
 
 set_option maxRecDepth 16000 in
-private def c652_504 : PLift (RowRange 652 hadRow652 504 512) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_504 := rowAt 652 hadRow652 504 512
 
 set_option maxRecDepth 16000 in
-private def c652_512 : PLift (RowRange 652 hadRow652 512 520) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_512 := rowAt 652 hadRow652 512 520
 
 set_option maxRecDepth 16000 in
-private def c652_520 : PLift (RowRange 652 hadRow652 520 528) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_520 := rowAt 652 hadRow652 520 528
 
 set_option maxRecDepth 16000 in
-private def c652_528 : PLift (RowRange 652 hadRow652 528 536) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_528 := rowAt 652 hadRow652 528 536
 
 set_option maxRecDepth 16000 in
-private def c652_536 : PLift (RowRange 652 hadRow652 536 544) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_536 := rowAt 652 hadRow652 536 544
 
 set_option maxRecDepth 16000 in
-private def c652_544 : PLift (RowRange 652 hadRow652 544 552) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_544 := rowAt 652 hadRow652 544 552
 
 set_option maxRecDepth 16000 in
-private def c652_552 : PLift (RowRange 652 hadRow652 552 560) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_552 := rowAt 652 hadRow652 552 560
 
 set_option maxRecDepth 16000 in
-private def c652_560 : PLift (RowRange 652 hadRow652 560 568) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_560 := rowAt 652 hadRow652 560 568
 
 set_option maxRecDepth 16000 in
-private def c652_568 : PLift (RowRange 652 hadRow652 568 576) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_568 := rowAt 652 hadRow652 568 576
 
 set_option maxRecDepth 16000 in
-private def c652_576 : PLift (RowRange 652 hadRow652 576 584) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_576 := rowAt 652 hadRow652 576 584
 
 set_option maxRecDepth 16000 in
-private def c652_584 : PLift (RowRange 652 hadRow652 584 592) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_584 := rowAt 652 hadRow652 584 592
 
 set_option maxRecDepth 16000 in
-private def c652_592 : PLift (RowRange 652 hadRow652 592 600) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_592 := rowAt 652 hadRow652 592 600
 
 set_option maxRecDepth 16000 in
-private def c652_600 : PLift (RowRange 652 hadRow652 600 608) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_600 := rowAt 652 hadRow652 600 608
 
 set_option maxRecDepth 16000 in
-private def c652_608 : PLift (RowRange 652 hadRow652 608 616) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_608 := rowAt 652 hadRow652 608 616
 
 set_option maxRecDepth 16000 in
-private def c652_616 : PLift (RowRange 652 hadRow652 616 624) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_616 := rowAt 652 hadRow652 616 624
 
 set_option maxRecDepth 16000 in
-private def c652_624 : PLift (RowRange 652 hadRow652 624 632) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_624 := rowAt 652 hadRow652 624 632
 
 set_option maxRecDepth 16000 in
-private def c652_632 : PLift (RowRange 652 hadRow652 632 640) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_632 := rowAt 652 hadRow652 632 640
 
 set_option maxRecDepth 16000 in
-private def c652_640 : PLift (RowRange 652 hadRow652 640 648) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_640 := rowAt 652 hadRow652 640 648
 
 set_option maxRecDepth 16000 in
-private def c652_648 : PLift (RowRange 652 hadRow652 648 652) := ⟨viaCheck (by decide +kernel)⟩
+private def c652_648 := rowAt 652 hadRow652 648 652
 
 private theorem g652 : gramWitness 652 := viaRows _ _ (by decide) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c652_0.down c652_8.down) (viaSplit c652_16.down c652_24.down)) (viaSplit (viaSplit c652_32.down c652_40.down) (viaSplit c652_48.down c652_56.down))) (viaSplit (viaSplit (viaSplit c652_64.down c652_72.down) (viaSplit c652_80.down c652_88.down)) (viaSplit (viaSplit c652_96.down c652_104.down) (viaSplit c652_112.down c652_120.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c652_128.down c652_136.down) (viaSplit c652_144.down c652_152.down)) (viaSplit (viaSplit c652_160.down c652_168.down) (viaSplit c652_176.down c652_184.down))) (viaSplit (viaSplit (viaSplit c652_192.down c652_200.down) (viaSplit c652_208.down c652_216.down)) (viaSplit (viaSplit c652_224.down c652_232.down) (viaSplit c652_240.down c652_248.down))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c652_256.down c652_264.down) (viaSplit c652_272.down c652_280.down)) (viaSplit (viaSplit c652_288.down c652_296.down) (viaSplit c652_304.down c652_312.down))) (viaSplit (viaSplit (viaSplit c652_320.down c652_328.down) (viaSplit c652_336.down c652_344.down)) (viaSplit (viaSplit c652_352.down c652_360.down) (viaSplit c652_368.down c652_376.down)))) (viaSplit (viaSplit (viaSplit (viaSplit c652_384.down c652_392.down) (viaSplit c652_400.down c652_408.down)) (viaSplit (viaSplit c652_416.down c652_424.down) (viaSplit c652_432.down c652_440.down))) (viaSplit (viaSplit (viaSplit c652_448.down c652_456.down) (viaSplit c652_464.down c652_472.down)) (viaSplit (viaSplit c652_480.down c652_488.down) (viaSplit c652_496.down c652_504.down)))))) (viaSplit (viaSplit (viaSplit (viaSplit (viaSplit c652_512.down c652_520.down) (viaSplit c652_528.down c652_536.down)) (viaSplit (viaSplit c652_544.down c652_552.down) (viaSplit c652_560.down c652_568.down))) (viaSplit (viaSplit (viaSplit c652_576.down c652_584.down) (viaSplit c652_592.down c652_600.down)) (viaSplit (viaSplit c652_608.down c652_616.down) (viaSplit c652_624.down c652_632.down)))) (viaSplit c652_640.down c652_648.down)))
 
