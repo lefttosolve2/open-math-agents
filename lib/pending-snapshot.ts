@@ -22,6 +22,12 @@ export function validPendingPacket(items: unknown[], prs: unknown, states: Reado
     return Number.isSafeInteger(r.pr) && r.pr > 0 && typeof r.id === "string" &&
       typeof r.since === "string" && r.since.length <= 25 && Number.isFinite(Date.parse(r.since));
   }
+  // The PR feed uses jq's title parser. The desk also strips "Physics result"
+  // and Python's whitespace set includes U+001C–001F and U+0085.
+  function deskId(title: string) {
+    return title.replace(/[\u001c-\u001f\u0085]/g, " ")
+      .replace(/^(?:proof|disproof|statement|reduction|reduce|step|formalize|Proof|Physics result)\s*:\s*/, "").trim();
+  }
   const members = new Map<number, Row>();
   if (prs !== undefined) {
     if (!Array.isArray(prs)) return false;
@@ -38,11 +44,11 @@ export function validPendingPacket(items: unknown[], prs: unknown, states: Reado
     const row = members.get(pr);
     if (prs !== undefined && (!row || row.st === "rejected" || since !== row.since)) return false;
     if (f === undefined) {
-      if (seen.has(pr) || (row && row.id !== id && row.id.replace(/^Physics result\s*:\s*/, "") !== id)) return false;
+      if (seen.has(pr) || (row && row.id !== id && deskId(row.id) !== id)) return false;
       seen.set(pr, null);
     } else {
       if (typeof f !== "string" || /^(?:proofs|reductions|statements)\/([A-Za-z0-9_.'-]{1,200})\.lean$/.exec(f)?.[1] !== id ||
-          (row && !/^\[batch\]/i.test(row.id))) return false;
+          (row && !/^[\s\u001c-\u001f\u0085]*\[batch\]/i.test(row.id))) return false;
       const paths = seen.get(pr);
       if (paths === null || paths?.has(f)) return false;
       if (paths) paths.add(f);

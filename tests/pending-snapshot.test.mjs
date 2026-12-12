@@ -28,6 +28,10 @@ test("one batch status can back several desk files alongside passed and older si
   const single = { pr: 201, id: "Physics result : flow", since: at, by: "other" };
   const items = [a, b, { ...single, id: "flow", ok: true }];
   assert.ok(validPendingPacket(items, [batch, single], states));
+  assert.ok(validPendingPacket([a, b], [{ ...batch, id: "\u001c[batch] 2 files" }], states));
+  for (const id of ["Physics result:\u0085flow", "\u001cflow", "proof\u001c: flow"]) {
+    assert.ok(validPendingPacket([items[2]], [{ ...single, id }], states));
+  }
   assert.ok(validPendingPacket([batch], [batch], states));
   assert.ok(validPendingPacket([a, b], undefined, states));
   const kv = memoryKv();
