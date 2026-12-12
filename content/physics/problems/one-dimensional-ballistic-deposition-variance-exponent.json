@@ -1,0 +1,17 @@
+{
+  "id": "one-dimensional-ballistic-deposition-variance-exponent",
+  "title": "Height variance exponent in one-dimensional ballistic deposition",
+  "statement": "Start with heights $h(0,x)=0$ for all $x\\in\\mathbb Z$. Give each site an independent rate-one Poisson clock. When the clock at $x$ rings at time $t$, replace its height by $\\max\\{h(t^-,x)+1,h(t^-,x-1),h(t^-,x+1)\\}$ and leave the other heights unchanged. For the infinite-lattice process, does the one-point variance satisfy $\\lim_{t\\to\\infty}\\log(\\operatorname{Var} h(t,0))/\\log t=2/3$?",
+  "why_open": "Sudijono (September 2026) records the KPZ prediction of variance on the $t^{2/3}$ scale for the standard process and proves a linear upper bound. Penrose's earlier lower bound grows logarithmically. Results on one-sided sticking or synchronous updates use different dynamics.",
+  "references": [
+    "https://arxiv.org/abs/2609.24056",
+    "https://arxiv.org/abs/2504.15837"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "proposer": "Nick-Maro",
+  "verify": "lean",
+  "verify_note": "Formalize the flat-initial-condition infinite-lattice Poisson process and its height variance. A proof must control both sides of the claimed logarithmic exponent, with the time limit taken on the infinite lattice."
+}

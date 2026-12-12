@@ -1,0 +1,115 @@
+diff --git a/problems/linear-recognition-of-strongly-orchard-networks.json b/problems/linear-recognition-of-strongly-orchard-networks.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3297ddd7b65f352770e4a30296985c073b8a524
+--- /dev/null
++++ b/problems/linear-recognition-of-strongly-orchard-networks.json
+@@ -0,0 +1,17 @@
++{
++  "id": "linear-recognition-of-strongly-orchard-networks",
++  "title": "Linear-time recognition of strongly orchard semi-directed networks",
++  "statement": "The input is a binary semi-directed phylogenetic network $N$ on labeled leaves, represented by adjacency lists with the directions of its existing arcs marked. Use the rootings of Section 4 in Characterizing (multi-)semi-directed phylogenetic networks: put a single root on an edge or arc, orient the undirected edges away from it subject to the binary acyclic network conditions, and retain the prescribed arc directions. A rooted network is orchard if successive cherry and reticulated-cherry reductions reduce it to one leaf. Call $N$ strongly orchard when every rooting is orchard. Is there a deterministic algorithm deciding this property in $O(|V(N)|+|E(N)|)$ time on promised valid inputs?",
++  "why_open": "Section 8 of Characterizing (multi-)semi-directed phylogenetic networks explicitly asks for a linear-time recognition procedure. Its discussion gives a quadratic approach by checking all rootings using rooted-network recognition. Its structural characterization provides an alternative starting point.",
++  "references": [
++    "https://arxiv.org/abs/2507.18772"
++  ],
++  "fields": [
++    "Phylogenetics",
++    "Bioinformatics Algorithms"
++  ],
++  "proposer": "Nick-Maro",
++  "verify": "lean",
++  "verify_note": "State the allowable rootings and cherry reductions as in the cited paper. Verify the decision algorithm against the all-rootings definition and give a worst-case bound in an adjacency-list RAM model. Formalize the correctness and operation count together.",
++  "plain_statement": "Can one decide in linear time whether every possible rooting of a semi-directed evolutionary network admits complete cherry reduction?"
++}
+diff --git a/problems/replacer-moran-intermediate-fitness-bound.json b/problems/replacer-moran-intermediate-fitness-bound.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e05538ba0b91f4a0a84ac480e433ff7aedfd0a7
+--- /dev/null
++++ b/problems/replacer-moran-intermediate-fitness-bound.json
+@@ -0,0 +1,17 @@
++{
++  "id": "replacer-moran-intermediate-fitness-bound",
++  "title": "Fixation below the isothermal baseline in the two-type replacer model",
++  "statement": "Let $G$ be a finite connected simple undirected graph on $N\\ge3$ vertices. Each vertex has type A or B. At each step select one vertex with probability proportional to weight $r$ for A and weight one for B. If it has any neighbors of the opposite type, choose one of those uniformly and change that vertex to the selected type. Otherwise the state is unchanged. Start with one uniformly random A vertex and every other vertex B. Write $\\rho_r(G)$ for the probability of absorption in all A. For every $G$ and $1\\lt r\\lt2$, is $\\rho_r(G)\\le (1-r^{-1})/(1-r^{-N})$?",
++  "why_open": "Pecho and coauthors (2026, Theorem 3 and Section 3) give a comparison at neutrality, extend the strict averaged bound to a graph-dependent neighborhood of neutrality, and prove a fixed-start bound for $r\\ge2$. The conclusion asks whether the isothermal comparison extends to arbitrary positive fitness ratios. The proposed interval isolates the unresolved advantageous intermediate regime.",
++  "references": [
++    "https://arxiv.org/abs/2608.06552"
++  ],
++  "fields": [
++    "Evolutionary Dynamics",
++    "Probability"
++  ],
++  "proposer": "Nick-Maro",
++  "verify": "lean",
++  "verify_note": "Formalize the finite absorbing Markov chain and the uniform singleton initial law. Prove the inequality for all graphs and intermediate ratios, or certify an explicit violating graph and ratio using its finite transition system.",
++  "plain_statement": "In an abstract graph model of two competing types, does the probability of fixation stay below the well-mixed reference value at intermediate relative fitness?"
++}
+diff --git a/problems/snow-phyllotaxis-periodic-orbits-rhombic.json b/problems/snow-phyllotaxis-periodic-orbits-rhombic.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ca8f2a6c2416583b0271ff406d92176ca40b8fe
+--- /dev/null
++++ b/problems/snow-phyllotaxis-periodic-orbits-rhombic.json
+@@ -0,0 +1,17 @@
++{
++  "id": "snow-phyllotaxis-periodic-orbits-rhombic",
++  "title": "Rhombic structure of periodic orbits in the Snow phyllotaxis map",
++  "statement": "Use the fixed-diameter Snow map $S$ of Atela and Golé (Definition 5.1) for successive nonoverlapping disk centers on a cylinder of circumference one. Its shape map $\\bar S$ acts on the relative coordinates of consecutive centers, quotienting out common angular and vertical translation as in Section 6.2. A shape is periodic if $\\bar S^k$ returns it to itself for some positive integer $k$. With the paper's domain and its definition of a fat rhombic tiling in Section 4.2, is every periodic shape a segment of such a tiling? Equivalently, test whether the extended periodic packing can have a tile that violates the fat rhombic description.",
++  "why_open": "This is Conjecture 2 of Atela and Golé. Proposition 6.4 identifies the multilattice structure of periodic points and analyzes the rhombic tiling case. Theorem 4 constructs local manifolds of attracting periodic rhombic tilings. These results leave the classification of every periodic point open.",
++  "references": [
++    "https://arxiv.org/abs/1701.01361"
++  ],
++  "fields": [
++    "Dynamical Systems",
++    "Combinatorics"
++  ],
++  "proposer": "Nick-Maro",
++  "verify": "lean",
++  "verify_note": "Formalize the finite matched configuration, its shape quotient and the extension of a periodic orbit to a cylindrical packing. Prove the stated fat rhombic classification or exhibit an exact periodic orbit outside it.",
++  "plain_statement": "Do all repeating patterns in this geometric model of plant organ growth trace out fat rhombic tilings?"
++}
+diff --git a/problems/snow-phyllotaxis-top-front-six-side-bound.json b/problems/snow-phyllotaxis-top-front-six-side-bound.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e98168b609f53ec7581b5dc7f1370fc11e027d3
+--- /dev/null
++++ b/problems/snow-phyllotaxis-top-front-six-side-bound.json
+@@ -0,0 +1,17 @@
++{
++  "id": "snow-phyllotaxis-top-front-six-side-bound",
++  "title": "At most six sides in a Snow-map phyllotaxis insertion tile",
++  "statement": "Use the hard-disk Snow map of Atela and Golé on the cylinder $(\\mathbb R/\\mathbb Z)\\times\\mathbb R$. At fixed diameter $D$, the new center is the lowest admissible center at or above the top height, with the paper's angular tie break, that avoids overlap with preceding disks. Restrict to configurations with a top front in the sense of Sections 4.1 and 6.1: an encircling chain of touching disks with the required top-front property. In the front update of Section 6.1, the new center makes a polygonal tile bounded by its two contacts and the segment of the previous front between them that the insertion replaces. Prove or disprove that every such tile has at most six sides.",
++  "why_open": "Atela and Golé state this as Conjecture 1 in Section 6.1 of Rhombic Tilings and Primordia Fronts of Phyllotaxis. Their front-update description identifies the tile size from the segments replaced by the two new contacts. Their reported experiments occasionally produce hexagons and do not establish the bound.",
++  "references": [
++    "https://arxiv.org/abs/1701.01361"
++  ],
++  "fields": [
++    "Dynamical Systems",
++    "Combinatorics"
++  ],
++  "proposer": "Nick-Maro",
++  "verify": "lean",
++  "verify_note": "Formalize the paper's cylinder metric, admissible configurations, top front and insertion rule, including the tie break. Prove the six-side bound for the insertion tile or provide an exact admissible front and insertion that violates it.",
++  "plain_statement": "In a hard-disk model of plant organ placement, can a new insertion ever create a tile with more than six sides?"
++}
+diff --git a/problems/tree-child-valid-arc-deletion-vs-leaf-addition.json b/problems/tree-child-valid-arc-deletion-vs-leaf-addition.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a75e66f52a79d84291ef71c9f21e681aaeff35f
+--- /dev/null
++++ b/problems/tree-child-valid-arc-deletion-vs-leaf-addition.json
+@@ -0,0 +1,17 @@
++{
++  "id": "tree-child-valid-arc-deletion-vs-leaf-addition",
++  "title": "Valid arc deletion versus leaf addition to reach tree-child networks",
++  "statement": "Let $N$ be a rooted binary phylogenetic network with a root of indegree zero and outdegree one, labeled leaves of indegree one, tree vertices of indegree one and outdegree two, and reticulations of indegree two and outdegree one. A network is tree-child if every nonleaf has a child that is a tree vertex or a leaf. Let $L(N)$ be the least number of times one must subdivide an arc and attach a fresh labeled leaf to the new vertex to obtain a tree-child network. Let $A^*(N)$ be the least number of sequential valid reticulation-arc deletions to obtain one, or infinity if impossible. A deletion is valid if deleting that arc and suppressing its two resulting indegree-one outdegree-one endpoints yields a binary network on the same leaves without parallel arcs. Is $A^*(N)\\le L(N)$ for every $N$?",
++  "why_open": "Proximity Measures for Classes of Phylogenetic Networks (2026, Conjecture 8.1) asks this comparison. Theorem 4.10 proves the bound when the deletion operation allows unrestricted cleanup. That operation may simplify vertices or arcs that valid deletion must preserve.",
++  "references": [
++    "https://arxiv.org/abs/2607.11325"
++  ],
++  "fields": [
++    "Phylogenetics",
++    "Combinatorics"
++  ],
++  "proposer": "Nick-Maro",
++  "verify": "lean",
++  "verify_note": "Formalize the rooted binary network conventions and the two operations from Section 3 of the source. Prove the comparison, or give a network and certify its two distances, allowing infinity for valid deletion.",
++  "plain_statement": "Can an evolutionary network always be made tree-child with at most as many valid link deletions as hypothetical added leaves?"
++}

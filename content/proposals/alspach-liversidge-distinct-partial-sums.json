@@ -1,0 +1,17 @@
+{
+  "id": "alspach-liversidge-distinct-partial-sums",
+  "title": "Distinct partial sums in finite abelian groups",
+  "statement": "Let $G$ be a finite abelian group written additively and let $S\\subseteq G\\setminus\\{0\\}$. Is there always a listing $(s_1,\\ldots,s_m)$ of the elements of $S$, each used exactly once, such that $s_1,\\ s_1+s_2,\\ \\ldots,\\ \\sum_{i=1}^{m}s_i$ are pairwise distinct in $G$? The initial empty sum is excluded from this test.",
+  "why_open": "Alspach and Liversidge asked the finite abelian question in 2020. Kuang and Wang restate it as Conjecture 1.3. Nguyen, Tran and Vu prove the result when the subset size exceeds a universal threshold independent of the ambient group (Theorem 1.5, October 2026). The remaining small-cardinality cases are the target.",
+  "references": [
+    "https://doi.org/10.26493/2590-9770.1291.c54",
+    "https://arxiv.org/abs/2610.34424",
+    "https://arxiv.org/abs/2610.40712"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Group Theory"
+  ],
+  "proposer": "Nick-Maro",
+  "year": 2020
+}

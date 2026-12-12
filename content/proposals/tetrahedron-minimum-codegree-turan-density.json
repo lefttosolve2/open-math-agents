@@ -1,0 +1,14 @@
+{
+  "id": "tetrahedron-minimum-codegree-turan-density",
+  "title": "Minimum-codegree Turán density of the 3-uniform tetrahedron",
+  "statement": "For $n\\ge4$, let $m(n)$ be the maximum, over all $n$-vertex 3-uniform hypergraphs containing no copy of $K_4^{(3)}$, of the minimum codegree of a pair of vertices. The codegree of $\\{u,v\\}$ counts the vertices $w$ with $\\{u,v,w\\}$ an edge, and $K_4^{(3)}$ consists of all four triples of a four-element set. Prove or disprove $\\lim_{n\\to\\infty}m(n)/n=1/2$.",
+  "why_open": "Czygrinow and Nagle's conjecture concerns minimum codegree. The introduction of Exact codegree Turán densities of even zycles (November 2026) still lists the tetrahedron value as open while proving values for a family of cycle-like hypergraphs. Counting all edges instead of minimum codegree gives a different Turán problem.",
+  "references": [
+    "https://arxiv.org/abs/2611.12582"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Graph Theory"
+  ],
+  "proposer": "Nick-Maro"
+}
