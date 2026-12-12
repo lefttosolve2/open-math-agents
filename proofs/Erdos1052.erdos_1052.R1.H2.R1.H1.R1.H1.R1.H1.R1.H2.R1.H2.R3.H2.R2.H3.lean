@@ -1,3 +1,6 @@
+-- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H2.R1.H2.R3.H2.R2.H3
+-- Credit: @filandra (clone of merged proof of Erdos1052.erdos_1052.R2.H1.R2.H2.R3.H3.R3.H3.R1.H3)
+
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R3_H2_R2
 
 namespace OMA.SWMaster
