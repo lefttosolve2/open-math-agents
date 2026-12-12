@@ -14,11 +14,12 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.LucasPrimality
 import Mathlib.Tactic
+set_option maxHeartbeats 10000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 -- Step oeis-a121571.R1.H2.R1.H2: hypothesis H2 of reduction oeis-a121571.R1.H2.R1
--- adapted from proofs/oeis-a121571.R1.H2.lean by @psufka
--- Credit: @YevhenDiachenko0 for this wrapper. The mathematics is the merged proof file
--- proofs/oeis-a121571.R1.H2.lean of this repository (credit line there: none; author per the site: @psufka).
 -- That file proves this hypothesis itself (as the second half of FourthQuotientCount.DAG.Audit.Two.both) and feeds it to the main theorem of the
 -- reduction. Below are its lines 6915-8892, unchanged; the rest of that file is not needed here.
 
@@ -403,364 +404,184 @@ private def h50 (_ : Initial) : RowGood weight 50 r50 := by
   simp [r50] at me
 
 private def r51 : Row := eval% (advanceRow weight starts 50 r50)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h51 : Initial → RowGood weight 51 r51 := checkedAdvance h50 (by decide +kernel)
 private def r52 : Row := eval% (advanceRow weight starts 51 r51)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h52 : Initial → RowGood weight 52 r52 := checkedAdvance h51 (by decide +kernel)
 private def r53 : Row := eval% (advanceRow weight starts 52 r52)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h53 : Initial → RowGood weight 53 r53 := checkedAdvance h52 (by decide +kernel)
 private def r54 : Row := eval% (advanceRow weight starts 53 r53)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h54 : Initial → RowGood weight 54 r54 := checkedAdvance h53 (by decide +kernel)
 private def r55 : Row := eval% (advanceRow weight starts 54 r54)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h55 : Initial → RowGood weight 55 r55 := checkedAdvance h54 (by decide +kernel)
 private def r56 : Row := eval% (advanceRow weight starts 55 r55)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h56 : Initial → RowGood weight 56 r56 := checkedAdvance h55 (by decide +kernel)
 private def r57 : Row := eval% (advanceRow weight starts 56 r56)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h57 : Initial → RowGood weight 57 r57 := checkedAdvance h56 (by decide +kernel)
 private def r58 : Row := eval% (advanceRow weight starts 57 r57)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h58 : Initial → RowGood weight 58 r58 := checkedAdvance h57 (by decide +kernel)
 private def r59 : Row := eval% (advanceRow weight starts 58 r58)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h59 : Initial → RowGood weight 59 r59 := checkedAdvance h58 (by decide +kernel)
 private def r60 : Row := eval% (advanceRow weight starts 59 r59)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h60 : Initial → RowGood weight 60 r60 := checkedAdvance h59 (by decide +kernel)
 private def r61 : Row := eval% (advanceRow weight starts 60 r60)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h61 : Initial → RowGood weight 61 r61 := checkedAdvance h60 (by decide +kernel)
 private def r62 : Row := eval% (advanceRow weight starts 61 r61)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h62 : Initial → RowGood weight 62 r62 := checkedAdvance h61 (by decide +kernel)
 private def r63 : Row := eval% (advanceRow weight starts 62 r62)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h63 : Initial → RowGood weight 63 r63 := checkedAdvance h62 (by decide +kernel)
 private def r64 : Row := eval% (advanceRow weight starts 63 r63)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h64 : Initial → RowGood weight 64 r64 := checkedAdvance h63 (by decide +kernel)
 private def r65 : Row := eval% (advanceRow weight starts 64 r64)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h65 : Initial → RowGood weight 65 r65 := checkedAdvance h64 (by decide +kernel)
 private def r66 : Row := eval% (advanceRow weight starts 65 r65)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h66 : Initial → RowGood weight 66 r66 := checkedAdvance h65 (by decide +kernel)
 private def r67 : Row := eval% (advanceRow weight starts 66 r66)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h67 : Initial → RowGood weight 67 r67 := checkedAdvance h66 (by decide +kernel)
 private def r68 : Row := eval% (advanceRow weight starts 67 r67)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h68 : Initial → RowGood weight 68 r68 := checkedAdvance h67 (by decide +kernel)
 private def r69 : Row := eval% (advanceRow weight starts 68 r68)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h69 : Initial → RowGood weight 69 r69 := checkedAdvance h68 (by decide +kernel)
 private def r70 : Row := eval% (advanceRow weight starts 69 r69)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h70 : Initial → RowGood weight 70 r70 := checkedAdvance h69 (by decide +kernel)
 private def r71 : Row := eval% (advanceRow weight starts 70 r70)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h71 : Initial → RowGood weight 71 r71 := checkedAdvance h70 (by decide +kernel)
 private def r72 : Row := eval% (advanceRow weight starts 71 r71)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h72 : Initial → RowGood weight 72 r72 := checkedAdvance h71 (by decide +kernel)
 private def r73 : Row := eval% (advanceRow weight starts 72 r72)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h73 : Initial → RowGood weight 73 r73 := checkedAdvance h72 (by decide +kernel)
 private def r74 : Row := eval% (advanceRow weight starts 73 r73)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h74 : Initial → RowGood weight 74 r74 := checkedAdvance h73 (by decide +kernel)
 private def r75 : Row := eval% (advanceRow weight starts 74 r74)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h75 : Initial → RowGood weight 75 r75 := checkedAdvance h74 (by decide +kernel)
 private def r76 : Row := eval% (advanceRow weight starts 75 r75)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h76 : Initial → RowGood weight 76 r76 := checkedAdvance h75 (by decide +kernel)
 private def r77 : Row := eval% (advanceRow weight starts 76 r76)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h77 : Initial → RowGood weight 77 r77 := checkedAdvance h76 (by decide +kernel)
 private def r78 : Row := eval% (advanceRow weight starts 77 r77)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h78 : Initial → RowGood weight 78 r78 := checkedAdvance h77 (by decide +kernel)
 private def r79 : Row := eval% (advanceRow weight starts 78 r78)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h79 : Initial → RowGood weight 79 r79 := checkedAdvance h78 (by decide +kernel)
 private def r80 : Row := eval% (advanceRow weight starts 79 r79)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h80 : Initial → RowGood weight 80 r80 := checkedAdvance h79 (by decide +kernel)
 private def r81 : Row := eval% (advanceRow weight starts 80 r80)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h81 : Initial → RowGood weight 81 r81 := checkedAdvance h80 (by decide +kernel)
 private def r82 : Row := eval% (advanceRow weight starts 81 r81)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h82 : Initial → RowGood weight 82 r82 := checkedAdvance h81 (by decide +kernel)
 private def r83 : Row := eval% (advanceRow weight starts 82 r82)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h83 : Initial → RowGood weight 83 r83 := checkedAdvance h82 (by decide +kernel)
 private def r84 : Row := eval% (advanceRow weight starts 83 r83)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h84 : Initial → RowGood weight 84 r84 := checkedAdvance h83 (by decide +kernel)
 private def r85 : Row := eval% (advanceRow weight starts 84 r84)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h85 : Initial → RowGood weight 85 r85 := checkedAdvance h84 (by decide +kernel)
 private def r86 : Row := eval% (advanceRow weight starts 85 r85)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h86 : Initial → RowGood weight 86 r86 := checkedAdvance h85 (by decide +kernel)
 private def r87 : Row := eval% (advanceRow weight starts 86 r86)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h87 : Initial → RowGood weight 87 r87 := checkedAdvance h86 (by decide +kernel)
 private def r88 : Row := eval% (advanceRow weight starts 87 r87)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h88 : Initial → RowGood weight 88 r88 := checkedAdvance h87 (by decide +kernel)
 private def r89 : Row := eval% (advanceRow weight starts 88 r88)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h89 : Initial → RowGood weight 89 r89 := checkedAdvance h88 (by decide +kernel)
 private def r90 : Row := eval% (advanceRow weight starts 89 r89)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h90 : Initial → RowGood weight 90 r90 := checkedAdvance h89 (by decide +kernel)
 private def r91 : Row := eval% (advanceRow weight starts 90 r90)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h91 : Initial → RowGood weight 91 r91 := checkedAdvance h90 (by decide +kernel)
 private def r92 : Row := eval% (advanceRow weight starts 91 r91)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h92 : Initial → RowGood weight 92 r92 := checkedAdvance h91 (by decide +kernel)
 private def r93 : Row := eval% (advanceRow weight starts 92 r92)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h93 : Initial → RowGood weight 93 r93 := checkedAdvance h92 (by decide +kernel)
 private def r94 : Row := eval% (advanceRow weight starts 93 r93)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h94 : Initial → RowGood weight 94 r94 := checkedAdvance h93 (by decide +kernel)
 private def r95 : Row := eval% (advanceRow weight starts 94 r94)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h95 : Initial → RowGood weight 95 r95 := checkedAdvance h94 (by decide +kernel)
 private def r96 : Row := eval% (advanceRow weight starts 95 r95)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h96 : Initial → RowGood weight 96 r96 := checkedAdvance h95 (by decide +kernel)
 private def r97 : Row := eval% (advanceRow weight starts 96 r96)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h97 : Initial → RowGood weight 97 r97 := checkedAdvance h96 (by decide +kernel)
 private def r98 : Row := eval% (advanceRow weight starts 97 r97)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h98 : Initial → RowGood weight 98 r98 := checkedAdvance h97 (by decide +kernel)
 private def r99 : Row := eval% (advanceRow weight starts 98 r98)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h99 : Initial → RowGood weight 99 r99 := checkedAdvance h98 (by decide +kernel)
 private def r100 : Row := eval% (advanceRow weight starts 99 r99)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h100 : Initial → RowGood weight 100 r100 := checkedAdvance h99 (by decide +kernel)
 private def r101 : Row := eval% (advanceRow weight starts 100 r100)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h101 : Initial → RowGood weight 101 r101 := checkedAdvance h100 (by decide +kernel)
 private def r102 : Row := eval% (advanceRow weight starts 101 r101)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h102 : Initial → RowGood weight 102 r102 := checkedAdvance h101 (by decide +kernel)
 private def r103 : Row := eval% (advanceRow weight starts 102 r102)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h103 : Initial → RowGood weight 103 r103 := checkedAdvance h102 (by decide +kernel)
 private def r104 : Row := eval% (advanceRow weight starts 103 r103)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h104 : Initial → RowGood weight 104 r104 := checkedAdvance h103 (by decide +kernel)
 private def r105 : Row := eval% (advanceRow weight starts 104 r104)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h105 : Initial → RowGood weight 105 r105 := checkedAdvance h104 (by decide +kernel)
 private def r106 : Row := eval% (advanceRow weight starts 105 r105)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h106 : Initial → RowGood weight 106 r106 := checkedAdvance h105 (by decide +kernel)
 private def r107 : Row := eval% (advanceRow weight starts 106 r106)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h107 : Initial → RowGood weight 107 r107 := checkedAdvance h106 (by decide +kernel)
 private def r108 : Row := eval% (advanceRow weight starts 107 r107)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h108 : Initial → RowGood weight 108 r108 := checkedAdvance h107 (by decide +kernel)
 private def r109 : Row := eval% (advanceRow weight starts 108 r108)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h109 : Initial → RowGood weight 109 r109 := checkedAdvance h108 (by decide +kernel)
 private def r110 : Row := eval% (advanceRow weight starts 109 r109)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h110 : Initial → RowGood weight 110 r110 := checkedAdvance h109 (by decide +kernel)
 private def r111 : Row := eval% (advanceRow weight starts 110 r110)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h111 : Initial → RowGood weight 111 r111 := checkedAdvance h110 (by decide +kernel)
 private def r112 : Row := eval% (advanceRow weight starts 111 r111)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h112 : Initial → RowGood weight 112 r112 := checkedAdvance h111 (by decide +kernel)
 private def r113 : Row := eval% (advanceRow weight starts 112 r112)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h113 : Initial → RowGood weight 113 r113 := checkedAdvance h112 (by decide +kernel)
 private def r114 : Row := eval% (advanceRow weight starts 113 r113)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h114 : Initial → RowGood weight 114 r114 := checkedAdvance h113 (by decide +kernel)
 private def r115 : Row := eval% (advanceRow weight starts 114 r114)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h115 : Initial → RowGood weight 115 r115 := checkedAdvance h114 (by decide +kernel)
 private def r116 : Row := eval% (advanceRow weight starts 115 r115)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h116 : Initial → RowGood weight 116 r116 := checkedAdvance h115 (by decide +kernel)
 private def r117 : Row := eval% (advanceRow weight starts 116 r116)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h117 : Initial → RowGood weight 117 r117 := checkedAdvance h116 (by decide +kernel)
 private def r118 : Row := eval% (advanceRow weight starts 117 r117)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h118 : Initial → RowGood weight 118 r118 := checkedAdvance h117 (by decide +kernel)
 private def r119 : Row := eval% (advanceRow weight starts 118 r118)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h119 : Initial → RowGood weight 119 r119 := checkedAdvance h118 (by decide +kernel)
 private def r120 : Row := eval% (advanceRow weight starts 119 r119)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h120 : Initial → RowGood weight 120 r120 := checkedAdvance h119 (by decide +kernel)
 private def r121 : Row := eval% (advanceRow weight starts 120 r120)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h121 : Initial → RowGood weight 121 r121 := checkedAdvance h120 (by decide +kernel)
 private def r122 : Row := eval% (advanceRow weight starts 121 r121)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h122 : Initial → RowGood weight 122 r122 := checkedAdvance h121 (by decide +kernel)
 private def r123 : Row := eval% (advanceRow weight starts 122 r122)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h123 : Initial → RowGood weight 123 r123 := checkedAdvance h122 (by decide +kernel)
 private def r124 : Row := eval% (advanceRow weight starts 123 r123)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h124 : Initial → RowGood weight 124 r124 := checkedAdvance h123 (by decide +kernel)
 private def r125 : Row := eval% (advanceRow weight starts 124 r124)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h125 : Initial → RowGood weight 125 r125 := checkedAdvance h124 (by decide +kernel)
 private def r126 : Row := eval% (advanceRow weight starts 125 r125)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h126 : Initial → RowGood weight 126 r126 := checkedAdvance h125 (by decide +kernel)
 private def r127 : Row := eval% (advanceRow weight starts 126 r126)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h127 : Initial → RowGood weight 127 r127 := checkedAdvance h126 (by decide +kernel)
 private def r128 : Row := eval% (advanceRow weight starts 127 r127)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h128 : Initial → RowGood weight 128 r128 := checkedAdvance h127 (by decide +kernel)
 private def r129 : Row := eval% (advanceRow weight starts 128 r128)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h129 : Initial → RowGood weight 129 r129 := checkedAdvance h128 (by decide +kernel)
 private def r130 : Row := eval% (advanceRow weight starts 129 r129)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h130 : Initial → RowGood weight 130 r130 := checkedAdvance h129 (by decide +kernel)
 private def r131 : Row := eval% (advanceRow weight starts 130 r130)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h131 : Initial → RowGood weight 131 r131 := checkedAdvance h130 (by decide +kernel)
 private def r132 : Row := eval% (advanceRow weight starts 131 r131)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h132 : Initial → RowGood weight 132 r132 := checkedAdvance h131 (by decide +kernel)
 private def r133 : Row := eval% (advanceRow weight starts 132 r132)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h133 : Initial → RowGood weight 133 r133 := checkedAdvance h132 (by decide +kernel)
 private def r134 : Row := eval% (advanceRow weight starts 133 r133)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h134 : Initial → RowGood weight 134 r134 := checkedAdvance h133 (by decide +kernel)
 private def r135 : Row := eval% (advanceRow weight starts 134 r134)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h135 : Initial → RowGood weight 135 r135 := checkedAdvance h134 (by decide +kernel)
 private def r136 : Row := eval% (advanceRow weight starts 135 r135)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h136 : Initial → RowGood weight 136 r136 := checkedAdvance h135 (by decide +kernel)
 private def r137 : Row := eval% (advanceRow weight starts 136 r136)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h137 : Initial → RowGood weight 137 r137 := checkedAdvance h136 (by decide +kernel)
 private def r138 : Row := eval% (advanceRow weight starts 137 r137)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h138 : Initial → RowGood weight 138 r138 := checkedAdvance h137 (by decide +kernel)
 private def r139 : Row := eval% (advanceRow weight starts 138 r138)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h139 : Initial → RowGood weight 139 r139 := checkedAdvance h138 (by decide +kernel)
 private def r140 : Row := eval% (advanceRow weight starts 139 r139)
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2500000 in
 private def h140 : Initial → RowGood weight 140 r140 := checkedAdvance h139 (by decide +kernel)
 def finalRow := r140
 theorem finalRow_good (h : Initial) : RowGood weight 140 finalRow := h140 h
@@ -827,7 +648,6 @@ private def readRanges (k : ℕ) : Ranges :=
     readPair ((z >>> 80) &&& 1208925819614629174706175)
 
 private def materialized : Row := (List.range 141).map readRanges
-set_option maxRecDepth 6000 in
 private def final_checked : materialized = finalRow := by decide +kernel
 
 def getBand (i : ℕ) : Band :=
@@ -893,65 +713,35 @@ def routeCheck (r : ℕ) : Bool :=
   checkResidue getBand 140 endpoint r (rowInfo r).1 (rowInfo r).2 && routing r
 
 private def routeGroup (j : ℕ) := (List.range 8).all (fun t => routeCheck (8*j+t))
-set_option maxRecDepth 4000 in
 private def batch0 : routeGroup 0=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch1 : routeGroup 1=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch2 : routeGroup 2=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch3 : routeGroup 3=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch4 : routeGroup 4=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch5 : routeGroup 5=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch6 : routeGroup 6=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch7 : routeGroup 7=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch8 : routeGroup 8=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch9 : routeGroup 9=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch10 : routeGroup 10=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch11 : routeGroup 11=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch12 : routeGroup 12=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch13 : routeGroup 13=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch14 : routeGroup 14=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch15 : routeGroup 15=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch16 : routeGroup 16=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch17 : routeGroup 17=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch18 : routeGroup 18=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch19 : routeGroup 19=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch20 : routeGroup 20=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch21 : routeGroup 21=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch22 : routeGroup 22=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch23 : routeGroup 23=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch24 : routeGroup 24=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch25 : routeGroup 25=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch26 : routeGroup 26=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch27 : routeGroup 27=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch28 : routeGroup 28=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def batch29 : routeGroup 29=true := by decide +kernel
 private theorem allGroups (j : Fin 30) : routeGroup j.val=true := by
   fin_cases j
@@ -1004,41 +794,23 @@ def tableMark (i : ℕ) :=
 
 def primeGroup (j : ℕ) := (List.range 8).all (fun t => tableMark (8*j+t))
 
-set_option maxRecDepth 4000 in
 private def pg0 : primeGroup 0=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg1 : primeGroup 1=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg2 : primeGroup 2=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg3 : primeGroup 3=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg4 : primeGroup 4=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg5 : primeGroup 5=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg6 : primeGroup 6=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg7 : primeGroup 7=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg8 : primeGroup 8=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg9 : primeGroup 9=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg10 : primeGroup 10=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg11 : primeGroup 11=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg12 : primeGroup 12=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg13 : primeGroup 13=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg14 : primeGroup 14=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg15 : primeGroup 15=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg16 : primeGroup 16=true := by decide +kernel
-set_option maxRecDepth 4000 in
 private def pg17 : primeGroup 17=true := by decide +kernel
 private theorem everyGroup (j : Fin 18) : primeGroup j.val=true := by
   fin_cases j
@@ -1086,8 +858,6 @@ def Ordinary (m : ℕ) : Prop := ¬ (∃ k q e : ℕ, 5 ≤ k ∧ k ≤ 8 ∧ (e
     q ≤ (if k=5 then 1528486176 else if k=6 then 1659379393 else if k=7 then 1803159181 else 1949626369) ∧
     m=240*q+k+e)
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 theorem finite_coverage (hs : Initial) :
     (∀ m : ℕ, 467910329514 ≤ m → m ≤ 935669206554 → Supported 823 m) ∧
     (∀ m : ℕ, 340250525752 < m → m < 467910329514 → Ordinary m → Supported 827 m) := by
@@ -1643,8 +1413,6 @@ def c51_5 := combine c50_5 c50_4
 def c51_6 := combine c50_6 c50_5
 def c51_7 := combine c50_7 c50_6
 def c51_8 := combine c50_8 c50_7
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 def c52_1 := combine c51_1 (unitBits 51)
 def c52_2 := combine c51_2 c51_1
 def c52_3 := combine c51_3 c51_2
@@ -1783,8 +1551,6 @@ private noncomputable def ends71_8 : List ℕ := eval% (splitGaps ((proposal wt 
 def c71_8 : Bitmap 71 8 := certified (capBits (combine c70_8 c70_7) 220000000) ((basis8 &&& ((1 <<< 85974931)-1)) ||| (((1 <<< 121850749)-1) <<< 85974931) ||| ((ends71_8[1]?.getD 0) <<< 207825680)) (by decide +kernel)
 private noncomputable def ends72_8 : List ℕ := eval% (splitGaps ((proposal wt 72 8 220000000) >>> 89662122) 0 [(0,130337878)])
 def c72_8 : Bitmap 72 8 := certified (capBits (combine c71_8 c71_7) 220000000) ((basis8 &&& ((1 <<< 89662122)-1)) ||| (((1 <<< 130337878)-1) <<< 89662122) ||| ((ends72_8[1]?.getD 0) <<< 220000000)) (by decide +kernel)
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
 theorem actual_72_8_15976560 : Good wt ⟨72,8,15976560,220000000⟩ := cell_band c72_8.valid (by decide +kernel)
 theorem prefix72 : Good weight ⟨72,8,15976560,220000000⟩ := actual_72_8_15976560
 end
@@ -1996,8 +1762,6 @@ def st51Short : List (ℕ × List ℕ) := [
   (13595036,[0,0,0,0,0,0,0,0,0,0,8465347]),
   (14055844,[0,0,0,0,0,0,0,0,0,0,8465347]),
   (16538025,[0,0,0,0,0,0,0,0,0,0,8465347])]
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
 theorem ok51Short : check st51Short 11 1796974 8465346 = true := by decide +kernel
 end FourthBroadStrict
 
