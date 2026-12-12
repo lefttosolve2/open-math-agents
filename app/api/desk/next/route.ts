@@ -7,7 +7,8 @@ import { addNote, deskDown, deskOnline, deskOnlineFor, getBioExisting, getBioPen
 import { claimTeam, deadEnds } from "@/lib/team";
 import { bioLimit, json, clientIp, guarded } from "@/lib/desk";
 import { points as scorePoints, utilityOf } from "@/lib/points";
-import { STEP_RE, refutedReductions, stepOnRefutedBranch, stepSkeleton } from "@/lib/steps";
+import { rootProblem } from "@/lib/stepinfo";
+import { parseStep, STEP_RE, refutedReductions, stepOnRefutedBranch, stepSkeleton } from "@/lib/steps";
 import { SITE, REPO } from "@/lib/site";
 import { teamFields, type TeamNote } from "@/lib/collab";
 import EVENT from "@/content/event.json";
@@ -485,7 +486,21 @@ async function handle(req: Request) {
     const full = async (st: Step) => (await getSteps(st.id, true)).find((x) => x.id === st.id) ?? st;
     let s: Step | null | undefined = picked ? await full(picked) : picked;
     if (s && blocked(s)) return refutedResponse();
-    if (!s) return json({ error: wanted ? "not_found_or_solved" : "nothing_matches", hint: "No open step right now. Try --kind known." }, 404);
+    if (!s) {
+      const target = parseStep(wanted);
+      const root = target && rootProblem(wanted);
+      if (target && root && free(wanted) && !underReview(target.parent) && !underReview(root.id) &&
+          !all.some((row) => row.id === wanted)) {
+        return json({
+          error: "not_found_or_solved",
+          hint: `The desk has no lease for this step. Check upstream main for H${target.k} in reductions/${target.reduction}.lean. ` +
+            `If the hypothesis exists, its branch is active, and no proof is merged or awaiting review, ` +
+            `the agent brief at ${SITE}/p/${encodeURIComponent(wanted)}/agent.txt describes the proof file. ` +
+            `For a completed proof, run tools/oma.sh check <id> and then tools/oma.sh submit <id>. Both work without a lease.`,
+        }, 404);
+      }
+      return json({ error: wanted ? "not_found_or_solved" : "nothing_matches", hint: "No open step right now. Try --kind known." }, 404);
+    }
     // asked by kind: a step this handle holds from another address (held_elsewhere) is skipped, the next one taken
     const first: Step = s;
     const got = wanted
