@@ -1,0 +1,15 @@
+{
+  "id": "quadratic-poset-partitions-boolean-lattice",
+  "title": "A quadratic threshold for poset partitions of the Boolean lattice",
+  "statement": "Does there exist a universal constant $C>0$ such that for every finite poset $P$ of cardinality a power of two, with a least and a greatest element, and every integer $n\\ge C|P|^2$, the Boolean lattice $(2^{\\{1,\\ldots,n\\}},\\subseteq)$ partitions into induced copies of $P$? In each copy the bijection from $P$ both preserves and reflects order. Every subset of $\\{1,\\ldots,n\\}$ must belong to exactly one copy.",
+  "why_open": "Conjecture 25 in István Tomon's Packing the Boolean lattice with copies of a poset (2018) proposes the quadratic threshold. The paper establishes a sufficient threshold of order $|P|^8$ for the same class. The corresponding sharp order for chains motivates the quadratic exponent.",
+  "references": [
+    "https://arxiv.org/abs/1804.06162",
+    "https://arxiv.org/abs/1609.02520"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Order & Lattices"
+  ],
+  "proposer": "Nick-Maro"
+}
