@@ -577,14 +577,14 @@ def local_bounds():
 
 def local_shell(scale):
     ds=local_bounds()
-    ranks=[108,149,232,398,790]
-    eps=Q('.000995')
+    ranks=[119,164,256,438,870]
+    eps=Q('.001330')
     u=[Q(x,1000) for x in ranks]
     require(len(ds)==len(u)==5 and u==sorted(u))
     require(all(d*t**3>=eps for d,t in zip(ds,u)))
     t=u[-1]
     require(Q(ds[-1])==Q('.00202'))
-    d=Q('.41')
+    d=Q('.375')
     k=1/scale
     require(t+d<=k)
     # Edge nearest point. Check the vertices of the triangle (p,w).
@@ -603,68 +603,81 @@ def local_shell(scale):
                 for c in [a/3,C0]:
                     require(sep(a,b,c)<k*k)
 
-    # Five implications for pieces coming within t.
-    exclude(0,Q('.24'),Q('.44'),1)
-    exclude(Q('.24'),u[3],Q('.55'),1)
-    exclude(u[3],t,Q('.5'),1)
-    exclude(u[3],t,Q('.75'),Q('.85'))
-    exclude(u[3],t,Q('.8'),Q('.8'))
-    # All are wedges or caps out to .55, even when a<=.24.
+    exclude(0,u[0],Q('.456'),1)
+    exclude(u[0],u[2],Q('.48'),1)
+    exclude(u[2],u[3],Q('.54'),1)
     exclude(0,t,Q('.55'),Q('.55'))
-    require(u[3]<Q('.44')<Q('.55')<t)
+    require(u[3]<Q('.456')<Q('.48')<Q('.54')<Q('.55')<t)
 
     def total(atoms,bounds,vol):
         K=vol-sum(Q(p,W)*(1 if r>0 else Q(-r,10000)**3) for r,p in atoms)
         return (1-(B if K>=0 else A))*K-Q(sum(bounds),W)
 
-    # An early three-plane piece gives a cap on a smaller ball.
+    # A designated cap in one of three possible distance ranges.
     tests=[
-        (440,240,[339,528,905],
-         [(10000,10467057),(-6250,5909652),(-6000,196375),(-5750,1055501),(-5500,57943)],
-         [-1076825,-368263,-336473,-79760]),
-        (550,398,[271,422,724],
-         [(10000,8954181),(-7000,3838185),(-6750,4357633)],
-         [-689575,-257047,-257047,-185943])]
-    for radius,end,slots,atoms,bounds in tests:
+        (456,0,[360,562],[(10000,11288500),(-5650,7277385)],
+         [-1297800,-463950,-473200]),
+        (480,2,[342,534,913],
+         [(10000,10000000),(-9150,252200),(-6400,5661233),(-6150,221843),
+          (-5900,1243890),(-5650,166498)],
+         [-1005200,-349000,-312500,-78200]),
+        (540,3,[221,304,475],
+         [(10000,10000000),(6500,30683),(6250,53618),(5750,21428),
+          (5500,36769),(5250,29930),(5000,41971),(4750,27741),
+          (4500,40204),(4250,27461),(4000,31725),(3750,22793),
+          (3500,25287),(3250,16937),(-6400,6110995),(-5900,243486)],
+         [-689500,-380500,-380500,-332000])]
+    for radius,index,slots,atoms,bounds in tests:
         r=Q(radius,1000)
-        require(len(slots)==3 and len(bounds)==4)
-        require(all(x*radius>=1000*y for x,y in zip(slots,ranks[1:4])))
-        cut=(1000*end+radius-1)//radius
+        expected={0:ranks[1:3],2:ranks[1:4],3:ranks[:3]}[index]
+        require(len(slots)==len(expected)==len(bounds)-1)
+        require(all(x*radius>=1000*y for x,y in zip(slots,expected)))
+        cut=(1000*ranks[index]+radius-1)//radius
         n=region(1000,0,0,cut,atoms,bounds[0],0,True)
         for i,s in enumerate(slots):
+            delta=80000 if index==0 and i==1 else 15900 if index==2 and i==2 else 0
             for cap in [False,True]:
-                n+=region(1000,0,0,s,atoms,bounds[i+1],15900 if i==2 else 0,cap,restrict=False)
+                n+=region(1000,0,0,s,atoms,bounds[i+1],delta,cap,restrict=False)
         for cap in [False,True]:
             n+=region(1000,0,0,900,atoms,0,0,cap,restrict=False)
         require(atoms[0][0]==10000 and Q(atoms[0][1],W)>=3*(1-Q('.9')**2))
         result=r**3*total(atoms,bounds,Q(1))
-        require(result>eps)
-        print('Shallow cap radius, rectangles and lower bound in billionths',
+        print('Cap radius, rectangles and lower bound in billionths',
               radius,n,int(result*10**9),flush=True)
+        require(result>eps)
 
-    # Only the last slot needs the credit for the smaller empty core.
-    atoms=[(10000,633595),(5750,125),(5500,1600),(5250,1451),(5000,1709),
-           (4750,1618),(4500,1841),(4250,1492),(4000,1534),(3750,1399),
-           (3500,1107),(3250,1153),(3000,811),(2750,776),
-           (-7750,8585502),(-7500,987279),(-6250,196585)]
-    bounds=[-34736,-34736,-33795,-30594,-21449]
+    atoms=[(10000,3180751),(5500,24997),(5250,456661),(4750,33245),
+           (4500,18165),(4250,16079),(4000,10152),(3750,7884),
+           (3500,6090),(3250,4693),(3000,3787),(2750,2798),
+           (2500,2282),(2250,1645),(-7850,5111474),(-5850,4390078)]
+    bounds=[-103666,-103666,-101923,-97519,-37483]
     T=C*ranks[-1]//1000
     require(T==t*C and atoms[0][0]==10000)
-    require(all(0<abs(r)<=10000*t for r,p in atoms[1:]))
+    require(all(0<r<=5500 or -10000*t<=r<0 for r,p in atoms[1:]))
+    require(sum(p for r,p in atoms if r<0)<=W)
     boxes=0
-    for i,(s,bnd) in enumerate(zip(ranks,bounds)):
-        for cap in [False,True]:
-            boxes+=region(1000,0,0,s,atoms,bnd,2020 if i==4 else 0,cap,T=T)
-    # Three planes, discard at most half of each clipped latitude.
-    require(u[3]>Q(1,3))
-    for low,third in [(500,850),(750,800)]:
-        loss=(atoms[0][1]*(1000-third)+3999)//4000
-        boxes+=region(1000,0,ranks[3],ranks[4],atoms,bounds[4]-loss,2020,
+    for s,bnd in zip(ranks[:4],bounds[:4]):
+        boxes+=region(540,0,0,s,atoms,bnd,0,T=T)
+    for cap in [False,True]:
+        boxes+=region(1000,0,0,870,atoms,bounds[4],2020,cap,T=T)
+    # The fifth piece may be cut by three planes.
+    exclude(u[3],t,Q('.55'),1)
+    low=550
+    for high,third in [(650,946),(700,907),(750,864),(780,837),(800,817),(808,808)]:
+        exclude(u[3],t,Q(high,1000),Q(third,1000))
+        # If b>=.808 the last row follows from c>=b as well.
+        require(low<=high and third>=550)
+        cut=radial(-438*C//1000,third*C//1000,C,False)
+        loss=divup(atoms[0][1]*(281*W//1000-cut),W)
+        require(loss>=0)
+        boxes+=region(1000,0,438,870,atoms,bounds[4]-loss,2020,
                       T=T,deep=low)
+        low=high
+    require(low==808)
     require(bounds[4]+ds[-1]*sum(p*Q(-r,10000)**3 for r,p in atoms if r<0)<0)
     result=total(atoms,bounds,t**3)
-    require(result>eps)
     print('Outer test rectangles and lower bound in billionths',boxes,int(10**9*result))
+    require(result>eps)
     return eps,t
 
 
@@ -715,7 +728,7 @@ def halve(lo,hi):
 
 
 def other_bodies(H,h,pay):
-    stack=[([41*C//1080,-h,-h],[h,H,H])]
+    stack=[([25*C//747,-h,-h],[h,H,H])]
     count=0
     while stack:
         lo,hi=stack.pop()
@@ -723,7 +736,7 @@ def other_bodies(H,h,pay):
         d,e,f=hi
         b=max(-d,b)
         c=max(b,c)
-        if d*360<41*C:
+        if d*249<25*C:
             e=min(e,d//3+1)
         if b>e or c>f or 8*a*a+max(0,a-3*e)**2>=8*h*h:
             continue
@@ -754,7 +767,7 @@ def affected_edges(H,h,mt,pay,credit):
         y=max(x,y)
         X=min(X,Y)
         # Minimum distance to the wedge and distance to the edge line.
-        if x>X or y>Y or (pay and (8*x*x+max(0,-x-3*y)**2)*360**2<8*(41*C)**2):
+        if x>X or y>Y or (pay and (8*x*x+max(0,-x-3*y)**2)*249**2<8*(25*C)**2):
             continue
         z2=8*X*X+max(0,x+3*y,-X-3*Y)**2
         if z2>=8*C*C:
@@ -781,22 +794,22 @@ def affected_edges(H,h,mt,pay,credit):
 
 def packing():
     angles()
-    scale=Q(5,6)
+    scale=Q(200,249)
     eps,t=local_shell(scale)
     require(Q('.816')**2<Q(2,3))
     require(W==10**7 and C==10**8)
     require((3*B-Q(1,2))/2 < Q(".043871"))
     omega=(3*A-Q(1,2))/2
-    H,h,mt=194*C//100,75*C//100,201*C//100
-    other_bodies(H,h,282)
-    affected_edges(H,h,mt,282,140)
-    affected_edges(265*C//100,0,220*C//100,0,166)
+    H,h,mt=1955*C//1000,75*C//100,204*C//100
+    other_bodies(H,h,277)
+    affected_edges(H,h,mt,277,141)
+    affected_edges(261*C//100,0,210*C//100,0,165)
     H,h,mt=Q(H,C),Q(h,C),Q(mt,C)
-    lam,g=Q(".282"),Q(".140")
-    mt2,T,G=Q("2.20"),Q("2.65"),Q(".166")
-    D=Q(".41")*scale
-    require(D==Q(41,120))
-    last=4025
+    lam,g=Q(".277"),Q(".141")
+    mt2,T,G=Q("2.10"),Q("2.61"),Q(".165")
+    D=Q(".375")*scale
+    require(D==Q(25,83))
+    last=4020
     rmax=Q(last,50000)
     Rmax=scale*rmax
     rho=t*Rmax
@@ -837,7 +850,7 @@ def packing():
     beta=total*(4*P/3)*eps*12/(Q("1.414214")*L)
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
-    ceiling=Q(29999,30000)
+    ceiling=Q(26999,27000)
     require(1/(1+beta)<=ceiling)
     print(json.dumps({"interval":["4000/4671",str(ceiling)]}))
 
