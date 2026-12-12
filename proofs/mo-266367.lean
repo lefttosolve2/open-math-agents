@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_266367
-import Mathlib
+open Finset
 
 -- Problem: Smallest set of couples in [n] stable by permutations (MathOverflow 266367)
 -- Credit: @yhay81
@@ -21,28 +21,28 @@ theorem pigeon (n : ℕ) (S : Finset (Fin n × Fin n)) (hS : ∀ x ∈ S, x.1 �
     intro x y h
     simp only [f, Prod.mk.injEq, EmbeddingLike.apply_eq_iff_eq] at h
     exact Prod.ext h.1 h.2
-  have hT : (S.image f).card = S.card := Finset.card_image_of_injective _ finj
+  have hT : (S.image f).card = S.card := card_image_of_injective _ finj
   have hdisj : S ∩ S.image f = ∅ := by
     ext x
-    simp only [Finset.mem_inter, Finset.mem_image, Finset.notMem_empty, iff_false, not_and,
+    simp only [mem_inter, mem_image, notMem_empty, iff_false, not_and,
       not_exists]
     intro hx y hy hxy
     have := hno y hy x hx
     simp only [f, Prod.ext_iff] at hxy
     exact this hxy.1 hxy.2
-  have hsub : S ∪ S.image f ⊆ (Finset.univ : Finset (Fin n)).offDiag := by
+  have hsub : S ∪ S.image f ⊆ (univ : Finset (Fin n)).offDiag := by
     intro x hx
-    rw [Finset.mem_offDiag]
-    refine ⟨Finset.mem_univ _, Finset.mem_univ _, ?_⟩
-    rcases Finset.mem_union.mp hx with hx | hx
+    rw [mem_offDiag]
+    refine ⟨mem_univ _, mem_univ _, ?_⟩
+    rcases mem_union.mp hx with hx | hx
     · exact hS x hx
-    · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
+    · obtain ⟨y, hy, rfl⟩ := mem_image.mp hx
       simp only [f, ne_eq, EmbeddingLike.apply_eq_iff_eq]
       exact hS y hy
-  have h1 := Finset.card_union_add_card_inter S (S.image f)
-  rw [hdisj, Finset.card_empty, add_zero, hT] at h1
-  have h2 := Finset.card_le_card hsub
-  rw [Finset.offDiag_card, Finset.card_univ, Fintype.card_fin] at h2
+  have h1 := card_union_add_card_inter S (S.image f)
+  rw [hdisj, card_empty, add_zero, hT] at h1
+  have h2 := card_le_card hsub
+  rw [offDiag_card, card_univ, Fintype.card_fin] at h2
   have h3 : n ^ 2 = n * n := sq n
   omega
 
