@@ -81,9 +81,31 @@ const formalized = (p) => {
   return st ? { ...p, kind: "open", category: "research open (formalized here)", decl: st.decl, module: st.module, lean: st.lean, file: st.file, formalizedHere: true } : p;
 };
 
+const files = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data", "fc_files.json.gz"))).toString("utf8"));
+// The proof catalogue skips declarations with a linked proof. The pinned files
+// still cover these numbers. Keep the source records for proposal deduplication
+// and join them with local statements only at build time.
+const retiredErdosFiles = {};
+const extras = [];
+for (const problem of extra.problems) {
+  let p = problem;
+  if (p.erdos && p.id === `erdos-${p.erdos}`) {
+    const file = `FormalConjectures/ErdosProblems/${p.erdos}.lean`;
+    if (Object.hasOwn(files, file)) {
+      if (!statements[p.id]) {
+        retiredErdosFiles[p.id] = file;
+        continue;
+      }
+      p = { ...p, source: "Erdős Problems" };
+    }
+  }
+  // Changing the display source must not change fame or the level tie-breaker.
+  extras.push(formalized({ ...p, fame: fameOf(problem) }));
+}
+
 const core = [
   ...catalog.problems.map(millenniumSource).map((p) => ({ ...settledUpstream(textbookIsKnown(p)), fame: fameOf(textbookIsKnown(p)) })),
-  ...extra.problems.map((p) => formalized({ ...p, fame: fameOf(p) })),
+  ...extras,
   ...e2.rows.map(([id, title, si, fields, statement, ref, authors, fame, difficulty, tags, area, posts]) => formalized({
     id, title, source: e2.sources[si], kind: "unformalized", category: "unformalized", fields, tags, statement, ref, authors, fame, difficulty,
     area, decl: "", lean: "", module: "", file: "", line: 0, prize: null, erdos: null, erdosState: null, forumPosts: posts, license: e2.licenses[e2.sources[si]],
@@ -229,7 +251,7 @@ const rows = all.map((p) => [
 ]);
 fs.mkdirSync(path.join(ROOT, "data", "gen"), { recursive: true });
 fs.writeFileSync(path.join(ROOT, "data", "gen", "cards.json"), JSON.stringify({
-  meta: { ...catalog.meta, extra: extra.meta, extra2: e2.meta, extra3: e3.meta, moBuckets: MO_BUCKETS }, sources, kinds: KINDS, rows,
+  meta: { ...catalog.meta, extra: extra.meta, extra2: e2.meta, extra3: e3.meta, moBuckets: MO_BUCKETS }, sources, kinds: KINDS, rows, retiredErdosFiles,
 }));
 
 // ---- variant_states.json ------------------------------------------------------------------------------
@@ -267,7 +289,6 @@ for (const p of core) {
   const extraText = [p.source, ...(p.fields ?? []), ...(p.tags ?? []), p.erdos ? `erdos ${p.erdos} erdős ${p.erdos}` : ""].join(" ");
   out.push(`INSERT INTO fts (id, title, statement, decl, extra) VALUES (${q(p.id)}, ${q(p.title)}, ${q((p.statement ?? "").replace(/[\\${}_^]/g, " ").slice(0, 12000))}, ${q((p.decl ?? "").replace(/[._]/g, " "))}, ${q(extraText)});`);
 }
-const files = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, "data", "fc_files.json.gz"))).toString("utf8"));
 for (const [p, content] of Object.entries(files)) parts(content).forEach((s, i) => out.push(`INSERT INTO upstream_file VALUES (${q(p)}, ${i}, ${q(s)});`));
 const version = `${catalog.meta.upstreamCommit.slice(0, 12)}-${core.length}-${Object.keys(statements).length}`;
 out.push(`INSERT OR REPLACE INTO meta VALUES ('version', ${q(version)});`);

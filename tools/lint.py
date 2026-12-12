@@ -680,6 +680,16 @@ def read_code(p):
     return code
 
 
+def upstream_erdos_file(pid):
+    # See scripts/build_data.mjs. Keep this lookup off the ordinary proof path.
+    m = re.fullmatch(r"erdos-([1-9][0-9]*)", pid)
+    if not m or pid not in EXTRA:
+        return None
+    path = f"FormalConjectures/ErdosProblems/{m[1]}.lean"
+    with gzip.open(_data_dir / "fc_files.json.gz", "rt", encoding="utf-8") as source:
+        return path if path in json.load(source) else None
+
+
 def describe_target(tid):
     """What a reduction or a step may target: a catalogue problem, or a step of a merged reduction."""
     if tid in PROBLEMS:
@@ -813,14 +823,18 @@ if ms:
     pid = ms.group(1)
     ftype = "statement"
     target = {"kind": "statement", "import": "Mathlib", "statement": "", "decl": None}
-    if not is_extra(pid):
+    if source := upstream_erdos_file(pid):
+        errors.append(f"{pid} is already formalized upstream in {source}")
+    elif not is_extra(pid):
         errors.append(f"{pid} is not a problem waiting for a statement")
 elif mp:
     pid = mp.group(1)
     target = describe_target(pid)
     ftype = "proof" if (pid in PROBLEMS or is_extra(pid)) else "step"
     if target is None:
-        if is_extra(pid):
+        if source := upstream_erdos_file(pid):
+            errors.append(f"{pid} has no merged local statement; its upstream statement is in {source}")
+        elif is_extra(pid):
             out["missingPrerequisite"] = f"statements/{pid}.lean"
             errors.append(f"{pid} has no Lean statement yet: send statements/{pid}.lean first (it must be reviewed and merged)")
         elif step := STEP_RE.fullmatch(pid):

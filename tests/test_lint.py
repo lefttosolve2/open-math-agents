@@ -260,6 +260,26 @@ for good in ("∀ n : ℕ, n ≤ n + 1", "∀ n : ℕ, (n ≤ n + 1) → 0 < n +
              "∀ n : ℕ, 0 < n + 1 ∧ ∀ m : ℕ, True", "(∀ n : ℕ, 0 < n + 1) ∧ (∀ n : ℕ, n < n + 1 → True)"):
     lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", good), True, name=f"reduction: not trivial {good}")
 
+# An upstream formalization closes new statement submissions. If a local
+# translation already merged, its existing proof and reduction targets still work.
+uid = next(p["id"] for p in EXTRA["problems"] if p.get("erdos"))
+source = f"FormalConjectures/ErdosProblems/{uid.removeprefix('erdos-')}.lean"
+snapshot = Path(tmp, "data", "fc_files.json.gz")
+with gzip.open(snapshot, "wt", encoding="utf-8") as f:
+    json.dump({}, f)
+uns = f"OMA.S_{SAN(uid)}"
+ufile = f"statements/{uid}.lean"
+ustmt = GOOD_ST.replace(SNS, uns)
+uproof = f"import OMAStatements.S_{SAN(uid)}\n\ntheorem OMA.solution : type_of% @{uns}.main := by\n  intro n\n  rfl\n"
+lint(ufile, ustmt, True, name="statement: number absent from pinned upstream files")
+with gzip.open(snapshot, "wt", encoding="utf-8") as f:
+    json.dump({source: "fixture"}, f)
+lint(ufile, ustmt, False, source, "statement: upstream Lean file already exists")
+missing = lint(f"proofs/{uid}.lean", uproof, False, source, "proof: no merged local translation")
+assert "missingPrerequisite" not in missing
+open(os.path.join(tmp, ufile), "w").write(ustmt)
+lint(f"proofs/{uid}.lean", uproof, True, name="proof: existing local translation remains accessible")
+
 # A cached long-tail ID can authorize a statement only while the current catalogue
 # contains that ID. Exercise both optional inputs, removal, and an unreadable cache.
 cache = Path(tmp, "lint-ids")
