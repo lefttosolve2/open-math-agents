@@ -53,176 +53,47 @@ private theorem prime_of_cert (p a : ℕ) (L : List ℕ) :
     have hmod := (ZMod.natCast_eq_natCast_iff' _ _ _).mp hcast
     exact hall q hx (by simpa only [Nat.mod_eq_of_lt (power_lt _), Nat.mod_eq_of_lt hp] using hmod)
 
-private theorem prime10272247 : Nat.Prime 10272247 := by
-  apply prime_of_cert 10272247 3 [2, 3, 83, 20627] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+private theorem q0 : Nat.Prime 10272247 :=
+  prime_of_cert _ 3 [2, 3, 83, 20627] (by decide +kernel) (by norm_num)
 
-private theorem prime41088989 : Nat.Prime 41088989 := by
-  apply prime_of_cert 41088989 2 [2, 2, 10272247] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · exact prime10272247
+private theorem q1 : Nat.Prime 41088989 :=
+  prime_of_cert _ 2 [2, 2, 10272247] (by decide +kernel) (by simp [q0] <;> norm_num)
 
-private theorem prime23913791599 : Nat.Prime 23913791599 := by
-  apply prime_of_cert 23913791599 3 [2, 3, 97, 41088989] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact prime41088989
+private theorem q2 : Nat.Prime 23913791599 :=
+  prime_of_cert _ 3 [2, 3, 97, 41088989] (by decide +kernel) (by simp [q1] <;> norm_num)
 
-private theorem prime30003977429 : Nat.Prime 30003977429 := by
-  apply prime_of_cert 30003977429 2 [2, 2, 107, 1051, 66701] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+private theorem q3 : Nat.Prime 30003977429 :=
+  prime_of_cert _ 2 [2, 2, 107, 1051, 66701] (by decide +kernel) (by norm_num)
 
-private theorem prime11795239 : Nat.Prime 11795239 := by
-  apply prime_of_cert 11795239 6 [2, 3, 3, 7, 13, 19, 379] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+private theorem q4 : Nat.Prime 11795239 :=
+  prime_of_cert _ 6 [2, 3, 3, 7, 13, 19, 379] (by decide +kernel) (by norm_num)
 
-private theorem prime39654649898881 : Nat.Prime 39654649898881 := by
-  apply prime_of_cert 39654649898881 11 [2, 2, 2, 2, 2, 2, 2, 3, 5, 17, 103, 11795239] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact prime11795239
+private theorem q5 : Nat.Prime 39654649898881 :=
+  prime_of_cert _ 11 [2, 2, 2, 2, 2, 2, 2, 3, 5, 17, 103, 11795239] (by decide +kernel) (by simp [q4] <;> norm_num)
 
-private theorem prime406910649418155548474076559 : Nat.Prime 406910649418155548474076559 := by
-  apply prime_of_cert 406910649418155548474076559 3 [2, 3, 3, 19, 30003977429, 39654649898881] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact prime30003977429
-  · exact prime39654649898881
+private theorem q6 : Nat.Prime 406910649418155548474076559 :=
+  prime_of_cert _ 3 [2, 3, 3, 19, 30003977429, 39654649898881] (by decide +kernel) (by simp [q3, q5] <;> norm_num)
 
-private theorem prime1035817877926014488587133818491976759389034764353 : Nat.Prime 1035817877926014488587133818491976759389034764353 := by
-  apply prime_of_cert 1035817877926014488587133818491976759389034764353 3 [2, 2, 2, 2, 2, 2, 23, 29, 61, 40879, 23913791599, 406910649418155548474076559] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact prime23913791599
-  · exact prime406910649418155548474076559
+private theorem q7 : Nat.Prime 1035817877926014488587133818491976759389034764353 :=
+  prime_of_cert _ 3 [2, 2, 2, 2, 2, 2, 23, 29, 61, 40879, 23913791599, 406910649418155548474076559] (by decide +kernel) (by simp [q2, q6] <;> norm_num)
 
-private theorem prime29039512946627 : Nat.Prime 29039512946627 := by
-  apply prime_of_cert 29039512946627 2 [2, 7, 13, 13, 7043, 1742677] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+private theorem q8 : Nat.Prime 29039512946627 :=
+  prime_of_cert _ 2 [2, 7, 13, 13, 7043, 1742677] (by decide +kernel) (by norm_num)
 
-private theorem prime132025508897 : Nat.Prime 132025508897 := by
-  apply prime_of_cert 132025508897 3 [2, 2, 2, 2, 2, 43, 1187, 80833] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
+private theorem q9 : Nat.Prime 132025508897 :=
+  prime_of_cert _ 3 [2, 2, 2, 2, 2, 43, 1187, 80833] (by decide +kernel) (by norm_num)
 
-private theorem prime34905874893880942231853 : Nat.Prime 34905874893880942231853 := by
-  apply prime_of_cert 34905874893880942231853 2 [2, 2, 11, 13, 22739, 20327, 132025508897] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact prime132025508897
+private theorem q10 : Nat.Prime 34905874893880942231853 :=
+  prime_of_cert _ 2 [2, 2, 11, 13, 22739, 20327, 132025508897] (by decide +kernel) (by simp [q9] <;> norm_num)
 
-private theorem prime981624360245576690649742817048370330199387 : Nat.Prime 981624360245576690649742817048370330199387 := by
-  apply prime_of_cert 981624360245576690649742817048370330199387 2 [2, 3, 103, 1567, 29039512946627, 34905874893880942231853] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact prime29039512946627
-  · exact prime34905874893880942231853
+private theorem q11 : Nat.Prime 981624360245576690649742817048370330199387 :=
+  prime_of_cert _ 2 [2, 3, 103, 1567, 29039512946627, 34905874893880942231853] (by decide +kernel) (by simp [q8, q10] <;> norm_num)
 
-private theorem prime151170151477818810360060393825449030850705599 : Nat.Prime 151170151477818810360060393825449030850705599 := by
-  apply prime_of_cert 151170151477818810360060393825449030850705599 11 [2, 7, 11, 981624360245576690649742817048370330199387] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · norm_num
-  · exact prime981624360245576690649742817048370330199387
+private theorem q12 : Nat.Prime 151170151477818810360060393825449030850705599 :=
+  prime_of_cert _ 11 [2, 7, 11, 981624360245576690649742817048370330199387] (by decide +kernel) (by simp [q11] <;> norm_num)
 
-private theorem prime172636312987669081431188969748662793231505794059 : Nat.Prime 172636312987669081431188969748662793231505794059 := by
-  apply prime_of_cert 172636312987669081431188969748662793231505794059 2 [2, 571, 151170151477818810360060393825449030850705599] (by decide +kernel)
-  intro q hq
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl
-  · norm_num
-  · norm_num
-  · exact prime151170151477818810360060393825449030850705599
+private theorem q13 : Nat.Prime 172636312987669081431188969748662793231505794059 :=
+  prime_of_cert _ 2 [2, 571, 151170151477818810360060393825449030850705599] (by decide +kernel) (by simp [q12] <;> norm_num)
 
 /-- A prime factor of the seed 2^488 + 1. -/
 abbrev seedPrime : ℕ := 1035817877926014488587133818491976759389034764353
@@ -236,8 +107,8 @@ theorem repeated_of_residue {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hr : padicValNat 2 n % 976 = 488) :
     ∃ p ∈ ({11, 43, 257, seedPrime, successorPrime} : Finset ℕ), p.Prime ∧ p^2 ∣ n := by
   let candidates : Finset ℕ := {11, 43, 257, seedPrime, successorPrime}
-  have hP : Nat.Prime seedPrime := prime1035817877926014488587133818491976759389034764353
-  have hQ : Nat.Prime successorPrime := prime172636312987669081431188969748662793231505794059
+  have hP : Nat.Prime seedPrime := q7
+  have hQ : Nat.Prime successorPrime := q13
   by_contra absent
   have simple {p : ℕ} (mem : p ∈ candidates) (hp : Nat.Prime p) (hd : p ∣ n) :
       n.factorization p = 1 := by

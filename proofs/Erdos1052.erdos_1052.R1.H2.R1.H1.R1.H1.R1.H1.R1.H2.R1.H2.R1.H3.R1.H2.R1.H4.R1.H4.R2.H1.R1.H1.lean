@@ -12,18 +12,19 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
-theorem prime_4055443429141441 : Nat.Prime 4055443429141441 :=
-  lcert 33 [2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 7, 73, 433, 2121367] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c1 : Nat.Prime 4055443429141441 :=
+  lc 33 [2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 7, 73, 433, 2121367]
 
 /-- `a` is not an odd multiple of `3464` when a power of `3` is the only repeated odd prime power. -/
-theorem k_d3464 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+theorem k {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)
     (hd : 2 ^ 3464 + 1 ∣ 2 ^ m + 1) : False := by
   have hK : ∀ c : ℕ, c.Prime → c ∣ 3 ^ e → c ∈ ({3} : Finset ℕ) :=
@@ -32,11 +33,11 @@ theorem k_d3464 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
   obtain ⟨S1, S2, S3, S4, S5, S6, S7, S8⟩ := facts hP hK E
   rw [show (2 : ℕ) ^ 3464 = (2 ^ 200) ^ 17 * 2 ^ 64 by rw [← pow_mul, ← pow_add]] at hd
   have R : ∀ x : ℕ, x ∣ (2 ^ 200) ^ 17 * 2 ^ 64 + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
-  have g4055443429141441 : 4055443429141441 ∈ P :=
-    S2 4055443429141441 prime_4055443429141441 (by norm_num) (hnz (by norm_num)) (R 4055443429141441 (by norm_num))
-  have g1013 : 1013 ∈ P :=
-    S1 1013 (by norm_num) (by norm_num) (hnz (by norm_num)) 4055443429141441 g4055443429141441 (by norm_num)
-  exact S6 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 1013 g1013 (by norm_num)
+  have g : 4055443429141441 ∈ P :=
+    S2 4055443429141441 c1 (by norm_num) (hnz (by norm_num)) (R 4055443429141441 (by norm_num))
+  have g1 : 1013 ∈ P :=
+    S1 1013 (by norm_num) (by norm_num) (hnz (by norm_num)) 4055443429141441 g (by norm_num)
+  exact S6 13 (by norm_num) (by norm_num) (hnz (by norm_num)) 1013 g1 (by norm_num)
 
 end OMA.Helpers
 
@@ -56,7 +57,4 @@ theorem OMA.solution :
   have h3pf : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
   have ha : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
   obtain ⟨hP, E⟩ := kernel_balance_one h h3pf (by norm_num) hsimple
-  have hD : n.factorization 2 % (2 * 3464) = 3464 := by
-    rw [ha]
-    exact hcls
-  exact OMA.Helpers.k_d3464 hP E (two_pow_add_one_dvd_of_odd_mul (d := 3464) hD)
+  exact OMA.Helpers.k hP E (two_pow_add_one_dvd_of_odd_mul (d := 3464) (by rw [ha]; exact hcls))

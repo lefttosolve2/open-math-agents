@@ -12,33 +12,34 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
-theorem prime_54788053 : Nat.Prime 54788053 :=
-  lcert 5 [2, 2, 3, 11, 415061] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c1 : Nat.Prime 54788053 :=
+  lc 5 [2, 2, 3, 11, 415061]
 
-theorem prime_328728319 : Nat.Prime 328728319 :=
-  lcert 3 [2, 3, 54788053] (by norm_num) (by reduce_mod_char) (by simp [prime_54788053] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c2 : Nat.Prime 328728319 :=
+  lc 3 [2, 3, 54788053] (by simp [c1] <;> norm_num)
 
-theorem prime_7889479657 : Nat.Prime 7889479657 :=
-  lcert 5 [2, 2, 2, 3, 328728319] (by norm_num) (by reduce_mod_char) (by simp [prime_328728319] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c3 : Nat.Prime 7889479657 :=
+  lc 5 [2, 2, 2, 3, 328728319] (by simp [c2] <;> norm_num)
 
-theorem prime_20481089189573 : Nat.Prime 20481089189573 :=
-  lcert 2 [2, 2, 11, 59, 7889479657] (by norm_num) (by reduce_mod_char) (by simp [prime_7889479657] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c4 : Nat.Prime 20481089189573 :=
+  lc 2 [2, 2, 11, 59, 7889479657] (by simp [c3] <;> norm_num)
 
-theorem prime_1869149729 : Nat.Prime 1869149729 :=
-  lcert 3 [2, 2, 2, 2, 2, 17, 53, 241, 269] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c5 : Nat.Prime 1869149729 :=
+  lc 3 [2, 2, 2, 2, 2, 17, 53, 241, 269]
 
-theorem prime_2692629810207157 : Nat.Prime 2692629810207157 :=
-  lcert 2 [2, 2, 3, 120047, 1869149729] (by norm_num) (by reduce_mod_char) (by simp [prime_1869149729] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c6 : Nat.Prime 2692629810207157 :=
+  lc 2 [2, 2, 3, 120047, 1869149729] (by simp [c5] <;> norm_num)
 
-theorem prime_314001128134468111824455232504871308929 : Nat.Prime 314001128134468111824455232504871308929 :=
-  lcert 3 [2, 2, 2, 2, 2, 2, 2, 53, 181, 4637, 20481089189573, 2692629810207157] (by norm_num) (by reduce_mod_char) (by simp [prime_20481089189573, prime_2692629810207157] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c7 : Nat.Prime 314001128134468111824455232504871308929 :=
+  lc 3 [2, 2, 2, 2, 2, 2, 2, 53, 181, 4637, 20481089189573, 2692629810207157] (by simp [c4, c6] <;> norm_num)
 
 /-- `a` is not an odd multiple of `1448` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d1448 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -51,7 +52,7 @@ theorem k_d1448 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
   rw [show (2 : ℕ) ^ 1448 = (2 ^ 200) ^ 7 * 2 ^ 48 by rw [← pow_mul, ← pow_add]] at hd
   have R : ∀ x : ℕ, x ∣ (2 ^ 200) ^ 7 * 2 ^ 48 + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g314001128134468111824455232504871308929 : 314001128134468111824455232504871308929 ∈ P :=
-    S2 314001128134468111824455232504871308929 prime_314001128134468111824455232504871308929 (by norm_num) (hnz (by norm_num)) (R 314001128134468111824455232504871308929 (by norm_num))
+    S2 314001128134468111824455232504871308929 c7 (by norm_num) (hnz (by norm_num)) (R 314001128134468111824455232504871308929 (by norm_num))
   have g2790019 : 2790019 ∈ P :=
     S1 2790019 (by norm_num) (by norm_num) (hnz (by norm_num)) 314001128134468111824455232504871308929 g314001128134468111824455232504871308929 (by norm_num)
   exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 314001128134468111824455232504871308929 g314001128134468111824455232504871308929 2790019 g2790019 (by norm_num)
