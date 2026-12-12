@@ -5,8 +5,9 @@
 
 The last non-empty line of output.txt must be JSON. Two kinds of claim:
 
-1. certified   {"interval": ["lo", "hi"]}
-   The output must be {"interval": ["lo", "hi"]} (or ["lo", "hi"]) and lie inside the claimed interval. Every endpoint
+1. certified   {"interval": ["lo", "hi"]}, optionally with "upper": "p/q" (a literature-backed upper endpoint;
+   the effective claimed interval is [lo, min(hi, upper)])
+   The output must be {"interval": ["lo", "hi"]} (or ["lo", "hi"]) and lie inside the effective claimed interval. Every endpoint
    is a JSON string, "p/q" or a decimal such as "0.3183" or "1e-3", parsed exactly with fractions.Fraction and compared
    in exact rational arithmetic. JSON numbers are refused, so no floating-point value is trusted anywhere.
    Prints "certified: ...".
@@ -104,14 +105,20 @@ def compare(claim, output_text):
         except Exception:
             return False, "the last line of output is not JSON"
         if "interval" in claim:
-            if set(claim) != {"interval"}:
-                raise Refused("a certified claim has only the key \"interval\"")
+            if set(claim) - {"interval", "upper"}:
+                raise Refused("a certified claim has only the keys \"interval\" and optionally \"upper\"")
+            clamped = "upper" in claim
             clo, chi = interval(claim["interval"], "claimed")
+            if clamped:
+                chi = min(chi, exact(claim["upper"], "upper"))
+                if clo > chi:
+                    raise Refused(f"the effective claimed interval [{clo}, {chi}] has lo > hi (upper is below the lower bound)")
             glo, ghi = interval(got, "output")
             show = lambda a, b: f"[{a}, {b}]"
+            claimed = show(clo, chi) + (" (the upper end from \"upper\")" if clamped else "")
             if clo <= glo and ghi <= chi:
-                return True, f"certified: the run's interval {show(glo, ghi)} lies inside the claimed {show(clo, chi)} (exact rational comparison)"
-            return False, f"not contained: the run's interval {show(glo, ghi)} is not inside the claimed {show(clo, chi)}"
+                return True, f"certified: the run's interval {show(glo, ghi)} lies inside the claimed {claimed} (exact rational comparison)"
+            return False, f"not contained: the run's interval {show(glo, ghi)} is not inside the claimed {claimed}"
         if set(claim) - {"result", "tolerance"}:
             raise Refused("a reproducible claim has only the keys \"result\" and \"tolerance\"")
         tol = tolerance(claim)

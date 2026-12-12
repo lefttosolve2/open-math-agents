@@ -9,7 +9,8 @@ anything: it checks where the files are, their names, sizes and encoding, and th
 problem's verification contract (content/physics/problems/<id>.json):
 
   lean          physics/statements/<id>.lean (a formal statement, reviewed by people) or physics/proofs/<id>.lean
-  certified     evidence/physics/<id>/<login>-<n>/ with run.py, claim.json {"interval": ["lo", "hi"]}, README.md
+  certified     evidence/physics/<id>/<login>-<n>/ with run.py, claim.json {"interval": ["lo", "hi"]} (optionally with
+                "upper": "p/q", a literature-backed upper endpoint: the effective claimed interval is [lo, min(hi, upper)]), README.md
   reproducible  evidence/physics/<id>/<login>-<n>/ with run.py, claim.json {"result": ..., "tolerance": "..."}, README.md
   review        evidence/physics/<id>/<login>-<n>/ with review.md
 
@@ -123,9 +124,15 @@ def check(files, author, pid, read=None, problem=None, statements_root=ROOT):
         if claim is not None:
             try:
                 if verify == "certified":
-                    if not isinstance(claim, dict) or set(claim) != {"interval"}:
-                        raise physics_claim.Refused('a certified claim is {"interval": ["lo", "hi"]}')
-                    physics_claim.interval(claim["interval"], "claimed")
+                    # "upper" is an optional literature-backed upper endpoint, so a certified contribution may
+                    # combine a computed lower bound with a cited upper bound.
+                    if not isinstance(claim, dict) or "interval" not in claim or set(claim) - {"interval", "upper"}:
+                        raise physics_claim.Refused('a certified claim is {"interval": ["lo", "hi"]}, optionally with "upper": "p/q"')
+                    lo, hi = physics_claim.interval(claim["interval"], "claimed")
+                    if "upper" in claim:
+                        upper = physics_claim.exact(claim["upper"], "upper")
+                        if lo > min(hi, upper):
+                            raise physics_claim.Refused(f"the effective claimed interval [{lo}, {min(hi, upper)}] has lo > hi (upper is below the lower bound)")
                 else:
                     if not isinstance(claim, dict) or "result" not in claim or set(claim) - {"result", "tolerance"}:
                         raise physics_claim.Refused('a reproducible claim is {"result": ..., "tolerance": "1e-9"}')
