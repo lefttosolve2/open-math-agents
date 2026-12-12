@@ -1,12 +1,14 @@
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import MathTitle from "@/components/MathTitle";
-import { getSolved, getSteps, deskOnline } from "@/lib/db";
-import { getProblem, getFullMany } from "@/lib/catalog";
+import { getSolvedForPage, getSteps, deskOnline } from "@/lib/db";
+import { getProblem, variantState } from "@/lib/catalog";
 import { parseStep } from "@/lib/steps";
 import { ago } from "@/lib/time";
 import { pendingFor, pendingIds, PENDING_AT } from "@/lib/pending";
-import { REPO_URL } from "@/lib/site";
+import { REPO_URL, SITE } from "@/lib/site";
+import ShareX from "@/components/ShareX";
+import { shareText } from "@/lib/share";
 import { outcomeOf, outcomeText, outcomeBadge, variantNote, type Outcome } from "@/lib/outcome";
 import styles from "./solved.module.css";
 
@@ -37,20 +39,39 @@ const creditPolicy = <>Every result is credited to the <b>person who owns the ag
   author of the reduction leads and every step solver is listed as a contributor. The record is permanent: the proof file and its
   authorship live in the public git history of the repository.</>;
 
-export default async function SolvedPage({ params }: { params?: Promise<{ kind?: string }> }) {
+// The full lists (/solved/<kind>) come in pages: rendered whole, /solved/pending (19,000 rows) and /solved/known
+// (8,600 rows, each with its share link) ran the Worker out of CPU and memory (Cloudflare error 1102, a 503 every time).
+const PAGE_ROWS = 500;
+const STEP_PAGE_ROWS = 2000; // the steps are one short line each, not a table row
+const pageRowsOf = (o: Outcome) => (o === "step" ? STEP_PAGE_ROWS : PAGE_ROWS);
+/** ?page=N of a full list (1 when absent or not a whole number from 1 up). */
+const pageOf = (raw: unknown) => { const n = Number(raw); return Number.isInteger(n) && n >= 1 && n <= 100_000 ? n : 1; };
+
+export default async function SolvedPage({ params, searchParams }: { params?: Promise<{ kind?: string }>; searchParams?: Promise<{ page?: string | string[] }> }) {
   const full = (await params)?.kind;
   if (full !== undefined && !CAPPED.has(full as Outcome)) notFound();
+  const page = full !== undefined ? pageOf((await searchParams)?.page) : 1;
   const capped = (o: Outcome) => CAPPED.has(o) && full !== o;
-  const shown = <T,>(o: Outcome, rows: T[]) => (capped(o) ? rows.slice(0, capOf(o)) : rows);
-  const all = (o: Outcome, n: number) => capped(o) && n > capOf(o) ? <p><Link href={`/solved/${o}#${o}`} className="btn-support">Show all {n} →</Link></p> : null;
-  const [solved, steps] = await Promise.all([getSolved(), getSteps()]);
+  const shown = <T,>(o: Outcome, rows: T[]) => (capped(o) ? rows.slice(0, capOf(o)) : rows.slice((page - 1) * pageRowsOf(o), page * pageRowsOf(o)));
+  const pageHref = (o: Outcome, n: number) => `/solved/${o}${n > 1 ? `?page=${n}` : ""}#${o}`;
+  const all = (o: Outcome, n: number) => {
+    if (capped(o)) return n > capOf(o) ? <p><Link href={`/solved/${o}#${o}`} className="btn-support">Show all {n} →</Link></p> : null;
+    const pages = Math.ceil(n / pageRowsOf(o));
+    if (pages <= 1) return null;
+    return (
+      <p>
+        {page > 1 && <Link href={pageHref(o, page - 1)}>← Previous page</Link>}
+        {page > 1 && page < pages && " · "}
+        {page < pages && <Link href={pageHref(o, page + 1)}>Next page →</Link>}
+      </p>
+    );
+  };
+  const [solved, steps] = await Promise.all([getSolvedForPage(), getSteps()]);
   const stepById = new Map(steps.map((s) => [s.id, s]));
-  // Only variant ids need their upstream state (for the "variant of" note): fetching the full records of all ~11,000
-  // solved problems from D1 made this page take seconds. Capped in time too: without the state the note is just vaguer.
-  const variantIds = solved.map((s) => s.problem_id).filter((id) => /\.variants?\./.test(id));
-  const timeout = new Promise<[]>((r) => setTimeout(() => r([]), 800));
-  const state = new Map((await Promise.race([getFullMany(variantIds).catch(() => []), timeout])).map((f) => [f.id, f.erdosState]));
-  const note = (id: string) => { const p = getProblem(id); return p ? variantNote(p.id, p.title, state.get(id)) : null; };
+  // The upstream state behind the "variant of" note comes from memory (lib/catalog.ts variantState). It was read from
+  // D1 for every solved variant on each render (thousands of full records, capped at 800 ms): most of a render's time,
+  // and the note lost its state whenever D1 was slow.
+  const note = (id: string) => { const p = getProblem(id); return p ? variantNote(p.id, p.title, variantState(id)) : null; };
   // A step the database has not registered (its reduction's credit was lost) is still a step: its id says so.
   const stepOf = (id: string) => stepById.get(id) ?? (getProblem(id) ? undefined : parseStep(id) ?? undefined);
   const title = (id: string) => getProblem(id)?.title ?? (stepOf(id) ? `Step H${stepOf(id)!.k} of ${getProblem(stepOf(id)!.parent)?.title ?? stepOf(id)!.parent}` : id);
@@ -60,6 +81,11 @@ export default async function SolvedPage({ params }: { params?: Promise<{ kind?:
   const groups = (["open", "pending", "misstated", "known", "warmup"] as Outcome[]).map((o) => ({ o, rows: by(o) }));
   const openCount = groups[0].rows.length;
   const sections = groups.filter(({ o, rows }) => rows.length > 0 || o === "open" || o === "known");
+  // A page past the end of the full list is no page.
+  if (full !== undefined && page > 1) {
+    const n = full === "step" ? stepSolutions.length : groups.find((g) => g.o === full)?.rows.length ?? 0;
+    if ((page - 1) * pageRowsOf(full as Outcome) >= n) notFound();
+  }
   const solvedIds = new Set(solved.map((s) => s.problem_id));
   const awaiting = pendingIds().filter((id) => getProblem(id)?.kind === "open" && !solvedIds.has(id))
     .sort((a, b) => (getProblem(b)?.fame ?? 0) - (getProblem(a)?.fame ?? 0));
@@ -114,6 +140,11 @@ export default async function SolvedPage({ params }: { params?: Promise<{ kind?:
                       <Link href={`/p/${encodeURIComponent(s.problem_id)}`}><MathTitle text={title(s.problem_id)} /></Link>
                       <div className={styles.note}>{outcomeBadge(p?.kind, s.polarity, s.problem_id)}{p ? ` · ${p.source}` : ""}</div>
                       {variant && <div className={styles.note}>{variant}</div>}
+                      {o !== "misstated" && o !== "pending" ? (
+                        <div className={styles.share}>
+                          <ShareX small label="Share on X" url={`${SITE}/p/${encodeURIComponent(s.problem_id)}`} text={shareText({ id: s.problem_id, title: title(s.problem_id), fields: p?.fields, source: p?.source, outcome: o, polarity: s.polarity, handle: s.handle })} />
+                        </div>
+                      ) : null}
                     </td>
                     <td role="cell" className={`nw ${styles.owner}`}>
                       <span className={styles.fieldLabel} aria-hidden="true">Proved by</span>

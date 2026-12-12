@@ -191,3 +191,16 @@
 162519  # proof of flagged mo-456764
 162794  # proof of flagged mo-456764
 162815  # proof of flagged mo-162476
+# 30 Nov 19:45 UTC: proofs of mo-94143, flagged trivial (#162214); the flag guard holds them once it is live
+120775  # proof of flagged mo-94143
+135088  # proof of flagged mo-94143
+124891  # proof of flagged mo-94143
+108063  # proof of flagged mo-94143
+163025  # proof of flagged mo-160530
+162978  # proof of flagged mo-141322
+162943  # proof of flagged mo-362193
+141292  # statement arxiv-2508.21603 states the paper's proved Lemma 4.35, not its open Conjecture 3.17 (#163585)
+# 1 Dec 00:15 UTC: step PRs of oeis-a185104 (bounded finite check, flagged); the flag guard matches exact ids only
+158408  # step of flagged oeis-a185104
+158433  # step of flagged oeis-a185104
+158770  # step of flagged oeis-a185104
