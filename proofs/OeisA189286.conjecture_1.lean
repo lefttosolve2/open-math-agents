@@ -86,60 +86,48 @@ private lemma fStep_spec {q r : ℕ} (hq : 0 < q) (hr : r < q) :
     fStep q r = if 6 * r < q then 0 else if 6 * r < 5 * q then 1 else 2 := by
   obtain ⟨half, third⟩ := sixth_quotients q r
   have bound : 6 * r / q < 6 := (Nat.div_lt_iff_lt_mul hq).2 (by omega)
-  have small := Nat.div_lt_iff_lt_mul (x := 6 * r) (y := 1) hq
-  have large := Nat.div_lt_iff_lt_mul (x := 6 * r) (y := 5) hq
+  have small : 6 * r / q < 1 ↔ 6 * r < q := by rw [Nat.div_lt_iff_lt_mul hq, one_mul]
   unfold fStep
-  rw [half, third]
-  generalize eq : 6 * r / q = j at *
-  have cases : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 := by omega
-  rcases cases with rfl | rfl | rfl | rfl | rfl | rfl <;>
-    (split <;> (try split) <;> omega)
+  simp only [half, third, ← small, ← Nat.div_lt_iff_lt_mul hq]
+  generalize 6 * r / q = j at bound ⊢
+  interval_cases j <;> decide
+
+private lemma fStep_eq_zero_iff {q r : ℕ} (hq : 0 < q) (hr : r < q) :
+    fStep q r = 0 ↔ 6 * r < q := by
+  rw [(fStep_spec hq hr).2]
+  split_ifs <;> simp_all
 
 private lemma gStep_spec {q r : ℕ} (hq : 0 < q) (hr : r < q) :
     2 * r / q ≤ 3 * r / q ∧
     gStep q r = if (2 * q ≤ 6 * r ∧ 6 * r < 3 * q) ∨ 4 * q ≤ 6 * r then 1 else 0 := by
   obtain ⟨half, third⟩ := sixth_quotients q r
   have bound : 6 * r / q < 6 := (Nat.div_lt_iff_lt_mul hq).2 (by omega)
-  have a := Nat.div_lt_iff_lt_mul (x := 6 * r) (y := 2) hq
-  have b := Nat.div_lt_iff_lt_mul (x := 6 * r) (y := 3) hq
-  have c := Nat.div_lt_iff_lt_mul (x := 6 * r) (y := 4) hq
   unfold gStep
-  rw [half, third]
-  generalize eq : 6 * r / q = j at *
-  have cases : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 := by omega
-  rcases cases with rfl | rfl | rfl | rfl | rfl | rfl <;>
-    (split <;> omega)
+  simp only [half, third, ← Nat.le_div_iff_mul_le hq, ← Nat.div_lt_iff_lt_mul hq]
+  generalize 6 * r / q = j at bound ⊢
+  interval_cases j <;> decide
+
+private lemma div_expand {q a : ℕ} (hq : 0 < q) (c : ℕ) :
+    c * a / q = c * (a / q) + c * (a % q) / q := by
+  have heq : c * a = c * (a % q) + q * (c * (a / q)) := by
+    calc c * a = c * (q * (a / q) + a % q) := by rw [Nat.div_add_mod]
+      _ = _ := by ring
+  rw [heq, Nat.add_mul_div_left _ _ hq, add_comm]
 
 private lemma div_six_eq {q a : ℕ} (hq : 0 < q) :
     6 * a / q = 3 * a / q + 2 * a / q + a / q + fStep q (a % q) := by
-  have hmul : ∀ c : ℕ, c * a / q = c * (a / q) + c * (a % q) / q := by
-    intro c
-    have hda : q * (a / q) + a % q = a := Nat.div_add_mod a q
-    have heq : c * a = c * (a % q) + q * (c * (a / q)) := by
-      calc c * a = c * (q * (a / q) + a % q) := by rw [hda]
-        _ = c * (a % q) + q * (c * (a / q)) := by ring
-    rw [heq, Nat.add_mul_div_left _ _ hq]
-    omega
   have hle := (fStep_spec hq (Nat.mod_lt a hq)).1
-  have h6 := hmul 6
-  have h3 := hmul 3
-  have h2 := hmul 2
+  have h6 := div_expand (a := a) hq 6
+  have h3 := div_expand (a := a) hq 3
+  have h2 := div_expand (a := a) hq 2
   unfold fStep
   omega
 
 private lemma div_three_eq {q a : ℕ} (hq : 0 < q) :
     3 * a / q = 2 * a / q + a / q + gStep q (a % q) := by
-  have hmul : ∀ c : ℕ, c * a / q = c * (a / q) + c * (a % q) / q := by
-    intro c
-    have hda : q * (a / q) + a % q = a := Nat.div_add_mod a q
-    have heq : c * a = c * (a % q) + q * (c * (a / q)) := by
-      calc c * a = c * (q * (a / q) + a % q) := by rw [hda]
-        _ = c * (a % q) + q * (c * (a / q)) := by ring
-    rw [heq, Nat.add_mul_div_left _ _ hq]
-    omega
   have hle := (gStep_spec hq (Nat.mod_lt a hq)).1
-  have h3 := hmul 3
-  have h2 := hmul 2
+  have h3 := div_expand (a := a) hq 3
+  have h2 := div_expand (a := a) hq 2
   unfold gStep
   omega
 
@@ -217,28 +205,16 @@ private lemma gStep_le_fStep_add {q k m : ℕ} (hq : 0 < q) :
 
 private lemma two_mul_mod_of_dvd {q n : ℕ} (hn : 0 < n) (hq : 2 ≤ q) (hdiv : q ∣ 2 * n - 1) :
     2 * (n % q) = q + 1 := by
-  rcases hdiv with ⟨c, hc⟩
-  have hr : n % q < q := Nat.mod_lt n (by omega)
-  have hdivmod : q * (n / q) + n % q = n := Nat.div_add_mod n q
-  have h2n : 2 * n = q * c + 1 := by omega
-  have heq : q * c + 1 = 2 * (q * (n / q)) + 2 * (n % q) := by linarith
-  have h1 : c < 2 * (n / q) + 2 := by nlinarith
-  have h2 : 2 * (n / q) ≤ c := by
-    by_contra hlt
-    have hle : c + 1 ≤ 2 * (n / q) := by omega
-    have hmul : q * c + q ≤ 2 * (q * (n / q)) := by
-      calc q * c + q = q * (c + 1) := by ring
-        _ ≤ q * (2 * (n / q)) := Nat.mul_le_mul_left q hle
-        _ = 2 * (q * (n / q)) := by ring
+  obtain ⟨c, hc⟩ := hdiv
+  have heq : 2 * n = 1 + q * c := by omega
+  have hm : (2 * (n % q)) % q = 1 := by
+    rw [Nat.mul_mod_mod, heq, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+  have hr := Nat.mod_lt n (by omega : 0 < q)
+  by_cases h : 2 * (n % q) < q
+  · rw [Nat.mod_eq_of_lt h] at hm
     omega
-  have hne : c ≠ 2 * (n / q) := by
-    intro h
-    rw [h] at heq
-    have : 2 * (n % q) = 1 := by linarith
+  · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at hm
     omega
-  have hc_eq : c = 2 * (n / q) + 1 := by omega
-  rw [hc_eq] at heq
-  linarith
 
 private lemma dvd_of_two_mul_mod {q n : ℕ} (hn : 0 < n) (hmod : 2 * (n % q) = q + 1) :
     q ∣ 2 * n - 1 := by
@@ -256,23 +232,9 @@ private lemma gStep_add_one_le_fStep_add {q k m : ℕ} (hq : 5 ≤ q) (hn : 0 < 
   have hg0 : gStep q ((k + m) % q) = 0 := by
     rw [hgn, if_neg (by omega)]
   rw [hg0, add_zero]
-  have hfk := (fStep_spec hqpos (Nat.mod_lt k hqpos)).2
-  have hfm := (fStep_spec hqpos (Nat.mod_lt m hqpos)).2
   by_contra hlt
-  have hfk0 : fStep q (k % q) = 0 := by omega
-  have hfm0 : fStep q (m % q) = 0 := by omega
-  have hksmall : 6 * (k % q) < q := by
-    by_contra h
-    rw [hfk, if_neg h] at hfk0
-    by_cases h5 : 6 * (k % q) < 5 * q
-    · rw [if_pos h5] at hfk0; omega
-    · rw [if_neg h5] at hfk0; omega
-  have hmsmall : 6 * (m % q) < q := by
-    by_contra h
-    rw [hfm, if_neg h] at hfm0
-    by_cases h5 : 6 * (m % q) < 5 * q
-    · rw [if_pos h5] at hfm0; omega
-    · rw [if_neg h5] at hfm0; omega
+  have hksmall := (fStep_eq_zero_iff hqpos (Nat.mod_lt k hqpos)).mp (by omega)
+  have hmsmall := (fStep_eq_zero_iff hqpos (Nat.mod_lt m hqpos)).mp (by omega)
   have hmod : (k + m) % q = k % q + m % q := by
     rw [Nat.add_mod, Nat.mod_eq_of_lt (by omega)]
   omega
@@ -340,14 +302,8 @@ private lemma exists_surplus_base3_aux {k m : ℕ} (hn : 0 < k + m)
           split_ifs <;> omega
         have hfk_eq0 : fStep (3 ^ (j + 1)) (k % 3 ^ (j + 1)) = 0 := by omega
         have hdk0 : (k / q) % 3 = 0 := by
-          have hfs := (fStep_spec h3q_pos (Nat.mod_lt k h3q_pos)).2
-          rw [h3q, hk_next] at hfs hfk_eq0
-          have hlt : 6 * (((k / q) % 3) * q) < 3 * q := by
-            by_contra hge
-            rw [hfs, if_neg hge] at hfk_eq0
-            by_cases h5 : 6 * (((k / q) % 3) * q) < 5 * (3 * q)
-            · rw [if_pos h5] at hfk_eq0; omega
-            · rw [if_neg h5] at hfk_eq0; omega
+          have hlt := (fStep_eq_zero_iff h3q_pos (Nat.mod_lt k h3q_pos)).mp hfk_eq0
+          rw [h3q, hk_next] at hlt
           by_contra hne
           have h1 : 1 ≤ (k / q) % 3 := by omega
           have hmul : 1 * q ≤ ((k / q) % 3) * q := Nat.mul_le_mul_right q h1
