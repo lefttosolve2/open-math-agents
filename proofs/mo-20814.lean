@@ -7,79 +7,48 @@ open Matrix
 
 abbrev SL2 := Matrix.SpecialLinearGroup (Fin 2) ℤ
 
-lemma det2 (X : SL2) : X 0 0 * X 1 1 - X 0 1 * X 1 0 = 1 := by
-  have h := X.2
-  rw [Matrix.det_fin_two] at h
-  exact h
+lemma det2 (X : SL2) : X 0 0 * X 1 1 - X 0 1 * X 1 0 = 1 :=
+  by simpa only [Matrix.det_fin_two] using X.2
 
-lemma mem_center_of (X : SL2) (h01 : X 0 1 = 0) (h10 : X 1 0 = 0) (h : X 0 0 = X 1 1)
-    (hs : X 0 0 ^ 2 = 1) : X ∈ Subgroup.center SL2 := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff]
-  refine ⟨X 0 0, by simpa using hs, ?_⟩
-  ext i j
-  rw [Matrix.scalar_apply, Matrix.diagonal_apply]
-  fin_cases i <;> fin_cases j <;> simp [h01, h10, h]
+lemma mem_center_of (X : SL2) (hb : X 0 1 = 0) (hc : X 1 0 = 0) :
+    X ∈ Subgroup.center SL2 := by
+  have hd := det2 X
+  simp only [hb, hc, mul_zero, sub_zero] at hd
+  obtain h | h := Int.eq_one_or_neg_one_of_mul_eq_one' hd
+  all_goals
+    rw [Matrix.SpecialLinearGroup.mem_center_iff]
+    refine ⟨X 0 0, by rw [h.1]; decide, ?_⟩
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply, Matrix.diagonal_apply, hb, hc, h.1, h.2]
 
-lemma center_scalar (Y : SL2) (h : Y ∈ Subgroup.center SL2) :
-    ∃ r : ℤ, Y 0 0 = r ∧ Y 1 1 = r ∧ Y 0 1 = 0 ∧ Y 1 0 = 0 := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at h
-  obtain ⟨r, _, hr⟩ := h
-  refine ⟨r, ?_, ?_, ?_, ?_⟩
-  · rw [← hr, Matrix.scalar_apply, Matrix.diagonal_apply]; simp
-  · rw [← hr, Matrix.scalar_apply, Matrix.diagonal_apply]; simp
-  · rw [← hr, Matrix.scalar_apply, Matrix.diagonal_apply]; simp
-  · rw [← hr, Matrix.scalar_apply, Matrix.diagonal_apply]; simp
+lemma offdiag (X : SL2) (h : X ∈ Subgroup.center SL2) :
+    X 0 1 = 0 ∧ X 1 0 = 0 := by
+  obtain ⟨r, _, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp h
+  constructor <;> rw [← hr, Matrix.scalar_apply, Matrix.diagonal_apply] <;> simp
 
 lemma trace_zero (X : SL2) (h1 : X ∉ Subgroup.center SL2) (h2 : X ^ 2 ∈ Subgroup.center SL2) :
     X 0 0 + X 1 1 = 0 := by
-  obtain ⟨r, e00, e11, e01, e10⟩ := center_scalar _ h2
-  have hd := det2 X
-  simp only [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul, pow_two, Matrix.mul_apply, Fin.sum_univ_two] at e00 e11 e01 e10
+  obtain ⟨hb, hc⟩ := offdiag _ h2
+  simp only [pow_two, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two] at hb hc
   by_contra ht
-  have b0 : X 0 1 = 0 := by
-    have : X 0 1 * (X 0 0 + X 1 1) = 0 := by linear_combination e01
-    rcases mul_eq_zero.mp this with h | h
-    · exact h
-    · exact absurd h ht
-  have c0 : X 1 0 = 0 := by
-    have : X 1 0 * (X 0 0 + X 1 1) = 0 := by linear_combination e10
-    rcases mul_eq_zero.mp this with h | h
-    · exact h
-    · exact absurd h ht
-  rw [b0, c0] at hd
-  have hu : X 0 0 * X 1 1 = 1 := by linarith
-  have hu' := Int.eq_one_or_neg_one_of_mul_eq_one hu
-  have hv := Int.eq_one_or_neg_one_of_mul_eq_one' hu
   apply h1
-  apply mem_center_of X b0 c0
-  · rcases hv with ⟨h, h'⟩ | ⟨h, h'⟩ <;> rw [h, h']
-  · rcases hu' with h | h <;> rw [h] <;> norm_num
+  apply mem_center_of
+  · exact (mul_eq_zero.mp (show X 0 1 * (X 0 0 + X 1 1) = 0 by linear_combination hb)).resolve_right ht
+  · exact (mul_eq_zero.mp (show X 1 0 * (X 0 0 + X 1 1) = 0 by linear_combination hc)).resolve_right ht
 
 lemma trace_sq (X : SL2) (h1 : X ∉ Subgroup.center SL2) (h3 : X ^ 3 ∈ Subgroup.center SL2) :
     (X 0 0 + X 1 1) ^ 2 = 1 := by
-  obtain ⟨r, e00, e11, e01, e10⟩ := center_scalar _ h3
+  obtain ⟨hb, hc⟩ := offdiag _ h3
   have hd := det2 X
-  simp only [pow_succ, pow_zero, one_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul, Matrix.mul_apply,
-    Fin.sum_univ_two] at e00 e11 e01 e10
+  simp only [pow_succ, pow_zero, one_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
+    Fin.sum_univ_two] at hb hc
   by_contra ht
-  have ht' : (X 0 0 + X 1 1) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr ht
-  have b0 : X 0 1 = 0 := by
-    have : X 0 1 * ((X 0 0 + X 1 1) ^ 2 - 1) = 0 := by linear_combination e01 + (X 0 1) * hd
-    rcases mul_eq_zero.mp this with h | h
-    · exact h
-    · exact absurd h ht'
-  have c0 : X 1 0 = 0 := by
-    have : X 1 0 * ((X 0 0 + X 1 1) ^ 2 - 1) = 0 := by linear_combination e10 + (X 1 0) * hd
-    rcases mul_eq_zero.mp this with h | h
-    · exact h
-    · exact absurd h ht'
-  rw [b0, c0] at hd e00 e11
-  have hu : X 0 0 * X 1 1 = 1 := by linarith
-  have hv := Int.eq_one_or_neg_one_of_mul_eq_one' hu
   apply h1
-  apply mem_center_of X b0 c0
-  · rcases hv with ⟨h, h'⟩ | ⟨h, h'⟩ <;> rw [h, h']
-  · rcases hv with ⟨h, h'⟩ | ⟨h, h'⟩ <;> rw [h] <;> norm_num
+  apply mem_center_of
+  · refine (mul_eq_zero.mp (show X 0 1 * ((X 0 0 + X 1 1) ^ 2 - 1) = 0 from ?_)).resolve_right (sub_ne_zero.mpr ht)
+    linear_combination hb + X 0 1 * hd
+  · refine (mul_eq_zero.mp (show X 1 0 * ((X 0 0 + X 1 1) ^ 2 - 1) = 0 from ?_)).resolve_right (sub_ne_zero.mpr ht)
+    linear_combination hc + X 1 0 * hd
 
 lemma final (A C : SL2) (hA : A 0 0 + A 1 1 = 0) (hAC : (A * C) 0 0 + (A * C) 1 1 = 0)
     (hC : (C 0 0 + C 1 1) ^ 2 = 1) : False := by
