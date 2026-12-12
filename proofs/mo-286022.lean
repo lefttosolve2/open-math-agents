@@ -7,31 +7,31 @@ namespace Mo286022Proof
 
 /-! ### Part 1: Explicit nontrivial continuous additive character `e2 : ℚ_[2] → ℂ` -/
 
-private lemma padic2_norm_two : ‖(2 : ℚ_[2])‖ = (2 : ℝ)⁻¹ := by
+private lemma q15 : ‖(2 : ℚ_[2])‖ = (2 : ℝ)⁻¹ := by
   simpa using (Padic.norm_p (p := 2))
 
-private lemma padic2_norm_zpow_two (k : ℤ) : ‖(2 : ℚ_[2]) ^ k‖ = (2 : ℝ) ^ (-k) := by
-  rw [norm_zpow, padic2_norm_two, inv_zpow, ← zpow_neg]
+private lemma q4 (k : ℤ) : ‖(2 : ℚ_[2]) ^ k‖ = (2 : ℝ) ^ (-k) := by
+  rw [norm_zpow, q15, inv_zpow, ← zpow_neg]
 
-private lemma padic2_norm_pow_two (n : ℕ) : ‖(2 : ℚ_[2]) ^ n‖ = (2 : ℝ) ^ (-(n : ℤ)) := by
-  simpa using padic2_norm_zpow_two n
+private lemma q12 (n : ℕ) : ‖(2 : ℚ_[2]) ^ n‖ = (2 : ℝ) ^ (-(n : ℤ)) := by
+  simpa using q4 n
 
-private lemma padic2_norm_sub_le_max (x y : ℚ_[2]) : ‖x - y‖ ≤ max ‖x‖ ‖y‖ := by
+private lemma q7 (x y : ℚ_[2]) : ‖x - y‖ ≤ max ‖x‖ ‖y‖ := by
   simpa [sub_eq_add_neg, norm_neg] using IsUltrametricDist.norm_add_le_max x (-y)
 
-private lemma padic2_norm_sub_eq_max {x y : ℚ_[2]} (h : ‖x‖ ≠ ‖y‖) :
+private lemma q27 {x y : ℚ_[2]} (h : ‖x‖ ≠ ‖y‖) :
     ‖x - y‖ = max ‖x‖ ‖y‖ := by
   have h' : ‖x‖ ≠ ‖-y‖ := by simpa [norm_neg] using h
   simpa [sub_eq_add_neg, norm_neg] using IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm h'
 
-private lemma padic2_norm_nat_le_one (n : ℕ) : ‖(n : ℚ_[2])‖ ≤ 1 := by
+private lemma q5 (n : ℕ) : ‖(n : ℚ_[2])‖ ≤ 1 := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [Nat.cast_succ]
     exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ih (by simp))
 
-private lemma padic2_norm_mul_pow_le_one (x : ℚ_[2]) :
+private lemma q21 (x : ℚ_[2]) :
     let n := if ‖x‖ ≤ 1 then 0 else (-x.valuation).toNat
     ‖(2 : ℚ_[2]) ^ n * x‖ ≤ 1 := by
   intro n
@@ -49,18 +49,18 @@ private lemma padic2_norm_mul_pow_le_one (x : ℚ_[2]) :
     have hn : (n : ℤ) = -x.valuation := by
       simp only [n, hx, ↓reduceIte]
       exact Int.toNat_of_nonneg (le_of_lt hval)
-    rw [norm_mul, padic2_norm_pow_two, hnorm, hn, ← zpow_add₀ (by norm_num)]
+    rw [norm_mul, q12, hnorm, hn, ← zpow_add₀ (by norm_num)]
     simp
 
-private noncomputable def e2_exp_arg (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ m * x‖ ≤ 1) : ℂ :=
+private noncomputable def q39 (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ m * x‖ ≤ 1) : ℂ :=
   Complex.exp
     (2 * Real.pi * Complex.I * ((PadicInt.appr (⟨(2 : ℚ_[2]) ^ m * x, hm⟩ : ℤ_[2]) m : ℕ) : ℂ) /
       ((2 : ℂ) ^ m))
 
 private noncomputable def e2 (x : ℚ_[2]) : ℂ :=
-  e2_exp_arg x (if ‖x‖ ≤ 1 then 0 else (-x.valuation).toNat) (padic2_norm_mul_pow_le_one x)
+  q39 x (if ‖x‖ ≤ 1 then 0 else (-x.valuation).toNat) (q21 x)
 
-private lemma exp_two_pi_I_div_eq_of_int_dvd (m : ℕ) (a b : ℕ)
+private lemma q23 (m : ℕ) (a b : ℕ)
     (hdvd : ((2 : ℤ) ^ m) ∣ ((a : ℤ) - (b : ℤ))) :
     Complex.exp (2 * Real.pi * Complex.I * (a : ℂ) / ((2 : ℂ) ^ m)) =
       Complex.exp (2 * Real.pi * Complex.I * (b : ℂ) / ((2 : ℂ) ^ m)) := by
@@ -75,7 +75,7 @@ private lemma exp_two_pi_I_div_eq_of_int_dvd (m : ℕ) (a b : ℕ)
     field_simp [hpow]
   rw [hdiff, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
-private lemma int_dvd_of_padicInt_dvd (m : ℕ) (a b : ℕ)
+private lemma q25 (m : ℕ) (a b : ℕ)
     (h : ((2 : ℤ_[2]) ^ m) ∣ ((a : ℤ_[2]) - (b : ℤ_[2]))) :
     ((2 : ℤ) ^ m) ∣ ((a : ℤ) - (b : ℤ)) := by
   have hker : PadicInt.toZModPow m ((a : ℤ_[2]) - (b : ℤ_[2])) = 0 := by
@@ -87,12 +87,12 @@ private lemma int_dvd_of_padicInt_dvd (m : ℕ) (a b : ℕ)
     exact sub_eq_zero.mpr hker
   rwa [ZMod.intCast_zmod_eq_zero_iff_dvd, Nat.cast_pow, Nat.cast_ofNat] at hker'
 
-private lemma padicInt2_appr_dvd (m : ℕ) (z : ℤ_[2]) :
+private lemma q17 (m : ℕ) (z : ℤ_[2]) :
     (2 : ℤ_[2]) ^ m ∣ z - (z.appr m : ℤ_[2]) :=
   Ideal.mem_span_singleton.mp (by simpa [Nat.cast_pow, Nat.cast_ofNat] using PadicInt.appr_spec m z)
 
-private lemma e2_eq_of_norm_le (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ m * x‖ ≤ 1) :
-    e2 x = e2_exp_arg x m hm := by
+private lemma q30 (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ m * x‖ ≤ 1) :
+    e2 x = q39 x m hm := by
   dsimp [e2]
   set n : ℕ := if ‖x‖ ≤ 1 then 0 else (-x.valuation).toNat
   have hnm : n ≤ m := by
@@ -101,7 +101,7 @@ private lemma e2_eq_of_norm_le (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ 
     · have hx0 : x ≠ 0 := by intro h; simp [h] at hx
       have hnorm : ‖x‖ = (2 : ℝ) ^ (-x.valuation) := by
         simpa using Padic.norm_eq_zpow_neg_valuation hx0
-      rw [norm_mul, padic2_norm_pow_two, hnorm, ← zpow_add₀ (by norm_num)] at hm
+      rw [norm_mul, q12, hnorm, ← zpow_add₀ (by norm_num)] at hm
       have hle : -(m : ℤ) + -x.valuation ≤ 0 := by
         by_contra hc
         push Not at hc
@@ -109,14 +109,14 @@ private lemma e2_eq_of_norm_le (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ 
         linarith
       simp only [n, hx, ↓reduceIte]
       omega
-  let z1 : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ n * x, padic2_norm_mul_pow_le_one x⟩
+  let z1 : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ n * x, q21 x⟩
   let z2 : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ m * x, hm⟩
   have hz : z2 = (2 : ℤ_[2]) ^ (m - n) * z1 := by
     apply Subtype.ext
     change (2 : ℚ_[2]) ^ m * x = (2 : ℚ_[2]) ^ (m - n) * ((2 : ℚ_[2]) ^ n * x)
     rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hnm]
-  have hd1 : (2 : ℤ_[2]) ^ n ∣ z1 - (z1.appr n : ℤ_[2]) := padicInt2_appr_dvd n z1
-  have hd2 : (2 : ℤ_[2]) ^ m ∣ z2 - (z2.appr m : ℤ_[2]) := padicInt2_appr_dvd m z2
+  have hd1 : (2 : ℤ_[2]) ^ n ∣ z1 - (z1.appr n : ℤ_[2]) := q17 n z1
+  have hd2 : (2 : ℤ_[2]) ^ m ∣ z2 - (z2.appr m : ℤ_[2]) := q17 m z2
   have hd3 : (2 : ℤ_[2]) ^ m ∣ z2 - ((2 ^ (m - n) * z1.appr n : ℕ) : ℤ_[2]) := by
     obtain ⟨c, hc⟩ := hd1
     refine ⟨c, ?_⟩
@@ -126,8 +126,8 @@ private lemma e2_eq_of_norm_le (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ 
     have := dvd_sub hd2 hd3
     convert this using 1
     ring
-  have hdZ := int_dvd_of_padicInt_dvd m (2 ^ (m - n) * z1.appr n) (z2.appr m) hd4
-  have heq := exp_two_pi_I_div_eq_of_int_dvd m (2 ^ (m - n) * z1.appr n) (z2.appr m) hdZ
+  have hdZ := q25 m (2 ^ (m - n) * z1.appr n) (z2.appr m) hd4
+  have heq := q23 m (2 ^ (m - n) * z1.appr n) (z2.appr m) hdZ
   change Complex.exp (2 * Real.pi * Complex.I * ((z1.appr n : ℕ) : ℂ) / ((2 : ℂ) ^ n)) =
     Complex.exp (2 * Real.pi * Complex.I * ((z2.appr m : ℕ) : ℂ) / ((2 : ℂ) ^ m))
   rw [← heq]
@@ -140,21 +140,21 @@ private lemma e2_eq_of_norm_le (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ 
   rw [h2m]
   field_simp [h2mn, h2n]
 
-private lemma e2_eq_one_of_norm_le_one {x : ℚ_[2]} (hx : ‖x‖ ≤ 1) : e2 x = 1 := by
+private lemma q9 {x : ℚ_[2]} (hx : ‖x‖ ≤ 1) : e2 x = 1 := by
   have hm : ‖(2 : ℚ_[2]) ^ 0 * x‖ ≤ 1 := by simpa using hx
-  rw [e2_eq_of_norm_le x 0 hm]
+  rw [q30 x 0 hm]
   let z : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ 0 * x, hm⟩
   change Complex.exp (2 * Real.pi * Complex.I * ((z.appr 0 : ℕ) : ℂ) / ((2 : ℂ) ^ 0)) = 1
   have hlt : z.appr 0 < 2 ^ 0 := PadicInt.appr_lt z 0
   have h0 : z.appr 0 = 0 := by omega
   simp [h0]
 
-private lemma e2_add (x y : ℚ_[2]) : e2 (x + y) = e2 x * e2 y := by
+private lemma q45 (x y : ℚ_[2]) : e2 (x + y) = e2 x * e2 y := by
   let nx := if ‖x‖ ≤ 1 then 0 else (-x.valuation).toNat
   let ny := if ‖y‖ ≤ 1 then 0 else (-y.valuation).toNat
   let m := max nx ny
   have hmx : ‖(2 : ℚ_[2]) ^ m * x‖ ≤ 1 := by
-    have h1 := padic2_norm_mul_pow_le_one x
+    have h1 := q21 x
     have hle : nx ≤ m := le_max_left _ _
     calc ‖(2 : ℚ_[2]) ^ m * x‖
       _ = ‖(2 : ℚ_[2]) ^ (m - nx) * ((2 : ℚ_[2]) ^ nx * x)‖ := by
@@ -162,11 +162,11 @@ private lemma e2_add (x y : ℚ_[2]) : e2 (x + y) = e2 x * e2 y := by
       _ = ‖(2 : ℚ_[2]) ^ (m - nx)‖ * ‖(2 : ℚ_[2]) ^ nx * x‖ := norm_mul _ _
       _ ≤ 1 * 1 := by
         refine mul_le_mul ?_ h1 (norm_nonneg _) zero_le_one
-        rw [padic2_norm_pow_two]
+        rw [q12]
         exact zpow_le_one_of_nonpos₀ (by norm_num) (by omega)
       _ = 1 := one_mul 1
   have hmy : ‖(2 : ℚ_[2]) ^ m * y‖ ≤ 1 := by
-    have h1 := padic2_norm_mul_pow_le_one y
+    have h1 := q21 y
     have hle : ny ≤ m := le_max_right _ _
     calc ‖(2 : ℚ_[2]) ^ m * y‖
       _ = ‖(2 : ℚ_[2]) ^ (m - ny) * ((2 : ℚ_[2]) ^ ny * y)‖ := by
@@ -174,13 +174,13 @@ private lemma e2_add (x y : ℚ_[2]) : e2 (x + y) = e2 x * e2 y := by
       _ = ‖(2 : ℚ_[2]) ^ (m - ny)‖ * ‖(2 : ℚ_[2]) ^ ny * y‖ := norm_mul _ _
       _ ≤ 1 * 1 := by
         refine mul_le_mul ?_ h1 (norm_nonneg _) zero_le_one
-        rw [padic2_norm_pow_two]
+        rw [q12]
         exact zpow_le_one_of_nonpos₀ (by norm_num) (by omega)
       _ = 1 := one_mul 1
   have hmxy : ‖(2 : ℚ_[2]) ^ m * (x + y)‖ ≤ 1 := by
     rw [mul_add]
     exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hmx hmy)
-  rw [e2_eq_of_norm_le (x + y) m hmxy, e2_eq_of_norm_le x m hmx, e2_eq_of_norm_le y m hmy]
+  rw [q30 (x + y) m hmxy, q30 x m hmx, q30 y m hmy]
   let zx : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ m * x, hmx⟩
   let zy : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ m * y, hmy⟩
   let zxy : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ m * (x + y), hmxy⟩
@@ -192,9 +192,9 @@ private lemma e2_add (x y : ℚ_[2]) : e2 (x + y) = e2 x * e2 y := by
     apply Subtype.ext
     change (2 : ℚ_[2]) ^ m * (x + y) = (2 : ℚ_[2]) ^ m * x + (2 : ℚ_[2]) ^ m * y
     ring
-  have hdxy : (2 : ℤ_[2]) ^ m ∣ zxy - (zxy.appr m : ℤ_[2]) := padicInt2_appr_dvd m zxy
-  have hdx : (2 : ℤ_[2]) ^ m ∣ zx - (zx.appr m : ℤ_[2]) := padicInt2_appr_dvd m zx
-  have hdy : (2 : ℤ_[2]) ^ m ∣ zy - (zy.appr m : ℤ_[2]) := padicInt2_appr_dvd m zy
+  have hdxy : (2 : ℤ_[2]) ^ m ∣ zxy - (zxy.appr m : ℤ_[2]) := q17 m zxy
+  have hdx : (2 : ℤ_[2]) ^ m ∣ zx - (zx.appr m : ℤ_[2]) := q17 m zx
+  have hdy : (2 : ℤ_[2]) ^ m ∣ zy - (zy.appr m : ℤ_[2]) := q17 m zy
   have hd : (2 : ℤ_[2]) ^ m ∣ ((zxy.appr m : ℕ) : ℤ_[2]) - ((zx.appr m + zy.appr m : ℕ) : ℤ_[2]) := by
     have hsub : ((zxy.appr m : ℕ) : ℤ_[2]) - ((zx.appr m + zy.appr m : ℕ) : ℤ_[2]) =
         (zx - (zx.appr m : ℤ_[2])) + (zy - (zy.appr m : ℤ_[2])) - (zxy - (zxy.appr m : ℤ_[2])) := by
@@ -203,21 +203,21 @@ private lemma e2_add (x y : ℚ_[2]) : e2 (x + y) = e2 x * e2 y := by
       linear_combination -h1
     rw [hsub]
     exact dvd_sub (dvd_add hdx hdy) hdxy
-  have hdZ := int_dvd_of_padicInt_dvd m (zxy.appr m) (zx.appr m + zy.appr m) hd
-  rw [exp_two_pi_I_div_eq_of_int_dvd m (zxy.appr m) (zx.appr m + zy.appr m) hdZ]
+  have hdZ := q25 m (zxy.appr m) (zx.appr m + zy.appr m) hd
+  rw [q23 m (zxy.appr m) (zx.appr m + zy.appr m) hdZ]
   congr 1
   push_cast
   ring
 
-private lemma e2_zero : e2 0 = 1 := e2_eq_one_of_norm_le_one (by simp)
+private lemma q66 : e2 0 = 1 := q9 (by simp)
 
-private lemma e2_neg (x : ℚ_[2]) : e2 (-x) = (e2 x)⁻¹ := by
-  have h := e2_add x (-x)
-  rw [add_neg_cancel, e2_zero] at h
+private lemma q70 (x : ℚ_[2]) : e2 (-x) = (e2 x)⁻¹ := by
+  have h := q45 x (-x)
+  rw [add_neg_cancel, q66] at h
   exact eq_inv_of_mul_eq_one_right h.symm
 
-private lemma e2_exp_arg_norm (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ m * x‖ ≤ 1) :
-    ‖e2_exp_arg x m hm‖ = 1 := by
+private lemma q54 (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ m * x‖ ≤ 1) :
+    ‖q39 x m hm‖ = 1 := by
   let z : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ m * x, hm⟩
   change ‖Complex.exp (2 * Real.pi * Complex.I * ((z.appr m : ℕ) : ℂ) / ((2 : ℂ) ^ m))‖ = 1
   have harg : 2 * Real.pi * Complex.I * ((z.appr m : ℕ) : ℂ) / ((2 : ℂ) ^ m) =
@@ -225,22 +225,22 @@ private lemma e2_exp_arg_norm (x : ℚ_[2]) (m : ℕ) (hm : ‖(2 : ℚ_[2]) ^ m
     push_cast; ring
   rw [harg, Complex.norm_exp_ofReal_mul_I]
 
-private lemma e2_norm (x : ℚ_[2]) : ‖e2 x‖ = 1 :=
-  e2_exp_arg_norm _ _ _
+private lemma q60 (x : ℚ_[2]) : ‖e2 x‖ = 1 :=
+  q54 _ _ _
 
-private lemma e2_continuous : Continuous e2 := by
+private lemma q58 : Continuous e2 := by
   rw [Metric.continuous_iff]
   intro x ε hε
   refine ⟨1, zero_lt_one, fun y hy => ?_⟩
   have hsub : ‖y - x‖ ≤ 1 := le_of_lt (by simpa [dist_eq_norm] using hy)
   have heq : e2 y = e2 x := by
     calc e2 y = e2 ((y - x) + x) := by rw [sub_add_cancel]
-      _ = e2 (y - x) * e2 x := e2_add _ _
-      _ = 1 * e2 x := by rw [e2_eq_one_of_norm_le_one hsub]
+      _ = e2 (y - x) * e2 x := q45 _ _
+      _ = 1 * e2 x := by rw [q9 hsub]
       _ = e2 x := one_mul _
   simp [heq, hε]
 
-private lemma e2_nat_mul_zpow (k n : ℕ) :
+private lemma q42 (k n : ℕ) :
     e2 ((k : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))) =
       Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / ((2 : ℂ) ^ n)) := by
   have hmul : (2 : ℚ_[2]) ^ n * ((k : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))) = (k : ℚ_[2]) := by
@@ -248,40 +248,40 @@ private lemma e2_nat_mul_zpow (k n : ℕ) :
     simp
   have hm : ‖(2 : ℚ_[2]) ^ n * ((k : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))‖ ≤ 1 := by
     rw [hmul]
-    exact padic2_norm_nat_le_one k
-  rw [e2_eq_of_norm_le _ n hm]
-  dsimp [e2_exp_arg]
+    exact q5 k
+  rw [q30 _ n hm]
+  dsimp [q39]
   let z : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ n * ((k : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))), hm⟩
   have hz : z = (k : ℤ_[2]) := by apply Subtype.ext; exact hmul
   have hd : (2 : ℤ_[2]) ^ n ∣ (z.appr n : ℤ_[2]) - (k : ℤ_[2]) := by
     rw [← hz]
-    simpa [neg_sub] using dvd_neg.mpr (padicInt2_appr_dvd n z)
-  exact exp_two_pi_I_div_eq_of_int_dvd n (z.appr n) k (int_dvd_of_padicInt_dvd n (z.appr n) k hd)
+    simpa [neg_sub] using dvd_neg.mpr (q17 n z)
+  exact q23 n (z.appr n) k (q25 n (z.appr n) k hd)
 
-private lemma e2_half : e2 ((2 : ℚ_[2]) ^ (-(1 : ℤ))) = -1 := by
-  have h := e2_nat_mul_zpow 1 1
+private lemma q69 : e2 ((2 : ℚ_[2]) ^ (-(1 : ℤ))) = -1 := by
+  have h := q42 1 1
   simp only [Nat.cast_one, one_mul, mul_one, pow_one] at h
   rw [h]
   have harg : 2 * Real.pi * Complex.I / 2 = Real.pi * Complex.I := by ring
   rw [harg, Complex.exp_pi_mul_I]
 
-private lemma e2_exists_ne_one : ∃ x : ℚ_[2], e2 x ≠ 1 :=
-  ⟨(2 : ℚ_[2]) ^ (-(1 : ℤ)), by rw [e2_half]; norm_num⟩
+private lemma q52 : ∃ x : ℚ_[2], e2 x ≠ 1 :=
+  ⟨(2 : ℚ_[2]) ^ (-(1 : ℤ)), by rw [q69]; norm_num⟩
 
 /-! ### Part 2: Coset representatives of `2^{-n} ℤ_2 / 2^m ℤ_2` -/
 
-private lemma exists_unique_coset_rep (n m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ ≤ (2 : ℝ) ^ n) :
+private lemma q19 (n m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ ≤ (2 : ℝ) ^ n) :
     ∃! k : Fin (2 ^ (n + m)),
       ‖x - (k : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))‖ ≤ (2 : ℝ) ^ (-(m : ℤ)) := by
   have hzx : ‖(2 : ℚ_[2]) ^ n * x‖ ≤ 1 := by
-    rw [norm_mul, padic2_norm_pow_two]
+    rw [norm_mul, q12]
     calc (2 : ℝ) ^ (-(n : ℤ)) * ‖x‖
       _ ≤ (2 : ℝ) ^ (-(n : ℤ)) * (2 : ℝ) ^ n := mul_le_mul_of_nonneg_left hx (by positivity)
       _ = 1 := by rw [← zpow_natCast, ← zpow_add₀ (by norm_num)]; simp
   let z : ℤ_[2] := ⟨(2 : ℚ_[2]) ^ n * x, hzx⟩
   let k0 : Fin (2 ^ (n + m)) := ⟨z.appr (n + m), PadicInt.appr_lt z (n + m)⟩
   have hk0 : ‖x - (k0.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))‖ ≤ (2 : ℝ) ^ (-(m : ℤ)) := by
-    have hd : (2 : ℤ_[2]) ^ (n + m) ∣ z - (k0.val : ℤ_[2]) := padicInt2_appr_dvd (n + m) z
+    have hd : (2 : ℤ_[2]) ^ (n + m) ∣ z - (k0.val : ℤ_[2]) := q17 (n + m) z
     obtain ⟨c, hc⟩ := hd
     have hq : (2 : ℚ_[2]) ^ n * x - (k0.val : ℚ_[2]) = (2 : ℚ_[2]) ^ (n + m) * (c : ℚ_[2]) := by
       have h := congrArg ((↑) : ℤ_[2] → ℚ_[2]) hc
@@ -300,7 +300,7 @@ private lemma exists_unique_coset_rep (n m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ �
         _ = (2 : ℚ_[2]) ^ n * x - (k0.val : ℚ_[2]) := by rw [h2z, mul_one]
         _ = (2 : ℚ_[2]) ^ (n + m) * (c : ℚ_[2]) := hq
         _ = (2 : ℚ_[2]) ^ n * ((2 : ℚ_[2]) ^ m * (c : ℚ_[2])) := by rw [pow_add, mul_assoc]
-    rw [hdiff, norm_mul, padic2_norm_pow_two]
+    rw [hdiff, norm_mul, q12]
     calc (2 : ℝ) ^ (-(m : ℤ)) * ‖(c : ℚ_[2])‖
       _ ≤ (2 : ℝ) ^ (-(m : ℤ)) * 1 := mul_le_mul_of_nonneg_left c.2 (by positivity)
       _ = (2 : ℝ) ^ (-(m : ℤ)) := mul_one _
@@ -312,8 +312,8 @@ private lemma exists_unique_coset_rep (n m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ �
           (x - (k0.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))) -
             (x - (k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))) := by ring
       rw [heq]
-      exact (padic2_norm_sub_le_max _ _).trans (max_le hk0 hk)
-    rw [norm_mul, padic2_norm_zpow_two, neg_neg, zpow_natCast] at hsub
+      exact (q7 _ _).trans (max_le hk0 hk)
+    rw [norm_mul, q4, neg_neg, zpow_natCast] at hsub
     have hknorm : ‖(k.val : ℚ_[2]) - (k0.val : ℚ_[2])‖ ≤ (2 : ℝ) ^ (-((n + m : ℕ) : ℤ)) := by
       have h2n : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
       have hmul : ‖(k.val : ℚ_[2]) - (k0.val : ℚ_[2])‖ * (2 : ℝ) ^ n ≤
@@ -329,7 +329,7 @@ private lemma exists_unique_coset_rep (n m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ �
       · simp [hkeq]
       · have hpadic : (2 : ℤ_[2]) ^ (n + m) ∣ ((k.val : ℤ_[2]) - (k0.val : ℤ_[2])) := by
           have hc : ‖((k.val : ℚ_[2]) - (k0.val : ℚ_[2])) * (2 : ℚ_[2]) ^ (-((n + m : ℕ) : ℤ))‖ ≤ 1 := by
-            rw [norm_mul, padic2_norm_zpow_two, neg_neg, zpow_natCast]
+            rw [norm_mul, q4, neg_neg, zpow_natCast]
             calc ‖(k.val : ℚ_[2]) - (k0.val : ℚ_[2])‖ * (2 : ℝ) ^ (n + m)
               _ ≤ (2 : ℝ) ^ (-((n + m : ℕ) : ℤ)) * (2 : ℝ) ^ (n + m) :=
                 mul_le_mul_of_nonneg_right hknorm (by positivity)
@@ -340,7 +340,7 @@ private lemma exists_unique_coset_rep (n m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ �
             (2 : ℚ_[2]) ^ (n + m) * (((k.val : ℚ_[2]) - (k0.val : ℚ_[2])) * (2 : ℚ_[2]) ^ (-((n + m : ℕ) : ℤ)))
           rw [mul_left_comm, ← zpow_natCast, ← zpow_add₀ (by norm_num)]
           simp
-        exact int_dvd_of_padicInt_dvd (n + m) k.val k0.val hpadic
+        exact q25 (n + m) k.val k0.val hpadic
     have hlt1 : (k.val : ℤ) < (2 : ℤ) ^ (n + m) := by exact_mod_cast k.isLt
     have hlt2 : (k0.val : ℤ) < (2 : ℤ) ^ (n + m) := by exact_mod_cast k0.isLt
     obtain ⟨t, ht⟩ := hdZ
@@ -354,9 +354,9 @@ private lemma exists_unique_coset_rep (n m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ �
     ext
     omega
 
-private lemma exists_unique_coset_rep_zero (m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ ≤ 1) :
+private lemma q16 (m : ℕ) (x : ℚ_[2]) (hx : ‖x‖ ≤ 1) :
     ∃! k : Fin (2 ^ m), ‖x - (k.val : ℚ_[2])‖ ≤ (2 : ℝ) ^ (-(m : ℤ)) := by
-  obtain ⟨k, hk, huniq⟩ := exists_unique_coset_rep 0 m x (by simpa using hx)
+  obtain ⟨k, hk, huniq⟩ := q19 0 m x (by simpa using hx)
   simp only [Nat.cast_zero, neg_zero, zpow_zero, mul_one] at hk huniq
   refine ⟨⟨k.val, by simpa using k.isLt⟩, hk, fun y hy => ?_⟩
   have h := huniq ⟨y.val, by simpa using y.isLt⟩ hy
@@ -366,26 +366,26 @@ private lemma exists_unique_coset_rep_zero (m : ℕ) (x : ℚ_[2]) (hx : ‖x‖
 
 private abbrev GL2 := Matrix.GeneralLinearGroup (Fin 2) ℚ_[2]
 
-private noncomputable def mobius (g : GL2) : Option ℚ_[2] → Option ℚ_[2]
+private noncomputable def q6 (g : GL2) : Option ℚ_[2] → Option ℚ_[2]
   | none =>
       if g.val 1 0 = 0 then none else some (g.val 0 0 / g.val 1 0)
   | some x =>
       if g.val 1 0 * x + g.val 1 1 = 0 then none
       else some ((g.val 0 0 * x + g.val 0 1) / (g.val 1 0 * x + g.val 1 1))
 
-private lemma gl2_det_ne_zero (g : GL2) : g.val 0 0 * g.val 1 1 - g.val 0 1 * g.val 1 0 ≠ 0 := by
+private lemma q35 (g : GL2) : g.val 0 0 * g.val 1 1 - g.val 0 1 * g.val 1 0 ≠ 0 := by
   have h := Matrix.GeneralLinearGroup.det_ne_zero g
   rwa [Matrix.det_fin_two] at h
 
-private lemma mobius_one (z : Option ℚ_[2]) : mobius 1 z = z := by
+private lemma q63 (z : Option ℚ_[2]) : q6 1 z = z := by
   cases z with
-  | none => simp [mobius]
-  | some x => simp [mobius]
+  | none => simp [q6]
+  | some x => simp [q6]
 
-private lemma mobius_mul (g h : GL2) (z : Option ℚ_[2]) :
-    mobius (g * h) z = mobius g (mobius h z) := by
-  have hdetg := gl2_det_ne_zero g
-  have hdeth := gl2_det_ne_zero h
+private lemma q22 (g h : GL2) (z : Option ℚ_[2]) :
+    q6 (g * h) z = q6 g (q6 h z) := by
+  have hdetg := q35 g
+  have hdeth := q35 h
   set a := g.val 0 0 with ha; set b := g.val 0 1 with hb; set c := g.val 1 0 with hc_def; set d := g.val 1 1 with hd_def
   set p := h.val 0 0 with hp_def; set q := h.val 0 1 with hq_def; set r := h.val 1 0 with hr_def; set s := h.val 1 1 with hs_def
   have hm00 : (g * h).val 0 0 = a * p + b * r := by simp [Matrix.mul_apply, Fin.sum_univ_two, a, b, p, r]
@@ -394,7 +394,7 @@ private lemma mobius_mul (g h : GL2) (z : Option ℚ_[2]) :
   have hm11 : (g * h).val 1 1 = c * q + d * s := by simp [Matrix.mul_apply, Fin.sum_univ_two, c, d, q, s]
   cases z with
   | none =>
-    simp only [mobius, hm00, hm10, ← ha, ← hb, ← hc_def, ← hd_def, ← hp_def, ← hq_def, ← hr_def, ← hs_def]
+    simp only [q6, hm00, hm10, ← ha, ← hb, ← hc_def, ← hd_def, ← hp_def, ← hq_def, ← hr_def, ← hs_def]
     by_cases hr : r = 0
     · have hp : p ≠ 0 := by intro hp0; apply hdeth; simp [hr, hp0]
       simp only [hr, ↓reduceIte, mul_zero, add_zero]
@@ -413,7 +413,7 @@ private lemma mobius_mul (g h : GL2) (z : Option ℚ_[2]) :
         simp only [hcpd, hdiv, ↓reduceIte]
         congr 1; field_simp [hr, hcpd]
   | some x =>
-    simp only [mobius, hm00, hm01, hm10, hm11, ← ha, ← hb, ← hc_def, ← hd_def, ← hp_def, ← hq_def, ← hr_def, ← hs_def]
+    simp only [q6, hm00, hm01, hm10, hm11, ← ha, ← hb, ← hc_def, ← hd_def, ← hp_def, ← hq_def, ← hr_def, ← hs_def]
     have hnum_id : (a * p + b * r) * x + (a * q + b * s) = a * (p * x + q) + b * (r * x + s) := by ring
     have hden_id : (c * p + d * r) * x + (c * q + d * s) = c * (p * x + q) + d * (r * x + s) := by ring
     rw [hnum_id, hden_id]
@@ -451,77 +451,77 @@ private lemma mobius_mul (g h : GL2) (z : Option ℚ_[2]) :
         simp only [hbig, hdiv, ↓reduceIte]
         congr 1; rw [div_div_div_cancel_right₀ hrs]
 
-private noncomputable def diagGL (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) : GL2 :=
+private noncomputable def q24 (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) : GL2 :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero !![a, 0; 0, d]
     (by rw [Matrix.det_fin_two]; simp [ha, hd])
 
-private noncomputable def swapGL : GL2 :=
+private noncomputable def q31 : GL2 :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero !![0, 1; 1, 0]
     (by rw [Matrix.det_fin_two]; norm_num)
 
-private noncomputable def lowerGL (v : ℚ_[2]) : GL2 :=
+private noncomputable def q20 (v : ℚ_[2]) : GL2 :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero !![1, 0; v, 1]
     (by rw [Matrix.det_fin_two]; norm_num)
 
-private lemma unipotent_inv (u : ℚ_[2]) : (unipotent 2 u)⁻¹ = unipotent 2 (-u) := by
+private lemma q14 (u : ℚ_[2]) : (unipotent 2 u)⁻¹ = unipotent 2 (-u) := by
   apply inv_eq_of_mul_eq_one_right
   ext i j
   fin_cases i <;> fin_cases j <;> simp [unipotent, Matrix.mul_apply, Fin.sum_univ_two]
 
-private lemma lowerGL_inv (v : ℚ_[2]) : (lowerGL v)⁻¹ = lowerGL (-v) := by
+private lemma q46 (v : ℚ_[2]) : (q20 v)⁻¹ = q20 (-v) := by
   apply inv_eq_of_mul_eq_one_right
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [lowerGL, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [q20, Matrix.mul_apply, Fin.sum_univ_two]
 
-private lemma swapGL_inv : swapGL⁻¹ = swapGL := by
+private lemma q38 : q31⁻¹ = q31 := by
   apply inv_eq_of_mul_eq_one_right
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [swapGL, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [q31, Matrix.mul_apply, Fin.sum_univ_two]
 
-private lemma diagGL_inv (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) :
-    (diagGL a d ha hd)⁻¹ = diagGL a⁻¹ d⁻¹ (inv_ne_zero ha) (inv_ne_zero hd) := by
+private lemma q32 (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) :
+    (q24 a d ha hd)⁻¹ = q24 a⁻¹ d⁻¹ (inv_ne_zero ha) (inv_ne_zero hd) := by
   apply inv_eq_of_mul_eq_one_right
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [diagGL, Matrix.mul_apply, Fin.sum_univ_two, ha, hd]
+  fin_cases i <;> fin_cases j <;> simp [q24, Matrix.mul_apply, Fin.sum_univ_two, ha, hd]
 
-private lemma mobius_unipotent_none (u : ℚ_[2]) : mobius (unipotent 2 u) none = none := by
-  simp [mobius, unipotent]
+private lemma q10 (u : ℚ_[2]) : q6 (unipotent 2 u) none = none := by
+  simp [q6, unipotent]
 
-private lemma mobius_unipotent_some (u x : ℚ_[2]) :
-    mobius (unipotent 2 u) (some x) = some (x + u) := by
-  simp [mobius, unipotent]
+private lemma q2 (u x : ℚ_[2]) :
+    q6 (unipotent 2 u) (some x) = some (x + u) := by
+  simp [q6, unipotent]
 
-private lemma mobius_diag_none (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) :
-    mobius (diagGL a d ha hd) none = none := by
-  simp [mobius, diagGL]
+private lemma q29 (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) :
+    q6 (q24 a d ha hd) none = none := by
+  simp [q6, q24]
 
-private lemma mobius_diag_some (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) (x : ℚ_[2]) :
-    mobius (diagGL a d ha hd) (some x) = some (a * x / d) := by
-  simp [mobius, diagGL, hd]
+private lemma q13 (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) (x : ℚ_[2]) :
+    q6 (q24 a d ha hd) (some x) = some (a * x / d) := by
+  simp [q6, q24, hd]
 
-private lemma mobius_swap_none : mobius swapGL none = some 0 := by
-  simp [mobius, swapGL]
+private lemma q33 : q6 q31 none = some 0 := by
+  simp [q6, q31]
 
-private lemma mobius_swap_some (x : ℚ_[2]) :
-    mobius swapGL (some x) = if x = 0 then none else some x⁻¹ := by
-  by_cases hx : x = 0 <;> simp [mobius, swapGL, hx]
+private lemma q18 (x : ℚ_[2]) :
+    q6 q31 (some x) = if x = 0 then none else some x⁻¹ := by
+  by_cases hx : x = 0 <;> simp [q6, q31, hx]
 
-private lemma mobius_lower_some_zero (v : ℚ_[2]) : mobius (lowerGL v) (some 0) = some 0 := by
-  simp [mobius, lowerGL]
+private lemma q40 (v : ℚ_[2]) : q6 (q20 v) (some 0) = some 0 := by
+  simp [q6, q20]
 
 private lemma mobius_lower_none (v : ℚ_[2]) :
-    mobius (lowerGL v) none = if v = 0 then none else some v⁻¹ := by
-  by_cases hv : v = 0 <;> simp [mobius, lowerGL, hv]
+    q6 (q20 v) none = if v = 0 then none else some v⁻¹ := by
+  by_cases hv : v = 0 <;> simp [q6, q20, hv]
 
-private lemma mobius_lower_some (v x : ℚ_[2]) :
-    mobius (lowerGL v) (some x) = if v * x + 1 = 0 then none else some (x / (v * x + 1)) := by
-  simp [mobius, lowerGL]
+private lemma q49 (v x : ℚ_[2]) :
+    q6 (q20 v) (some x) = if v * x + 1 = 0 then none else some (x / (v * x + 1)) := by
+  simp [q6, q20]
 
-private lemma gl2_bruhat (g : GL2) :
-    (∃ (a d b : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0), g = unipotent 2 b * diagGL a d ha hd) ∨
+private lemma q64 (g : GL2) :
+    (∃ (a d b : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0), g = unipotent 2 b * q24 a d ha hd) ∨
     (∃ (b1 b2 a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0),
-      g = unipotent 2 b1 * diagGL a d ha hd * swapGL * unipotent 2 b2) := by
-  have hdet := gl2_det_ne_zero g
+      g = unipotent 2 b1 * q24 a d ha hd * q31 * unipotent 2 b2) := by
+  have hdet := q35 g
   set a := g.val 0 0; set b := g.val 0 1; set c := g.val 1 0; set d := g.val 1 1
   by_cases hc : c = 0
   · have ha : a ≠ 0 := by intro h; apply hdet; simp [h, hc]
@@ -530,24 +530,24 @@ private lemma gl2_bruhat (g : GL2) :
     refine ⟨a, d, b / d, ha, hd, ?_⟩
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [unipotent, diagGL, Matrix.mul_apply, Fin.sum_univ_two, hc, div_mul_cancel₀ _ hd, a, b, c, d]
+      simp [unipotent, q24, Matrix.mul_apply, Fin.sum_univ_two, hc, div_mul_cancel₀ _ hd, a, b, c, d]
   · right
     have hdet' : -(a * d - b * c) / c ≠ 0 := div_ne_zero (neg_ne_zero.mpr hdet) hc
     refine ⟨a / c, d / c, -(a * d - b * c) / c, c, hdet', hc, ?_⟩
     have hc' : g.val 1 0 ≠ 0 := hc
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [unipotent, diagGL, swapGL, Matrix.mul_apply, Fin.sum_univ_two, a, b, c, d] <;>
+      simp [unipotent, q24, q31, Matrix.mul_apply, Fin.sum_univ_two, a, b, c, d] <;>
       field_simp [hc'] <;> ring
 
 /-! ### Part 4: Locally constant functions on `P¹(ℚ_2)` and the Steinberg representation `St` -/
 
-private def IsLocConstP1 (f : Option ℚ_[2] → ℂ) : Prop :=
+private def q26 (f : Option ℚ_[2] → ℂ) : Prop :=
   (∃ R : ℕ, ∀ x : ℚ_[2], (2 : ℝ) ^ R ≤ ‖x‖ → f (some x) = f none) ∧
   (∃ M : ℕ, ∀ x y : ℚ_[2], ‖x - y‖ ≤ (2 : ℝ) ^ (-(M : ℤ)) → f (some x) = f (some y))
 
-private def LocConstP1 : Submodule ℂ (Option ℚ_[2] → ℂ) where
-  carrier := {f | IsLocConstP1 f}
+private def q11 : Submodule ℂ (Option ℚ_[2] → ℂ) where
+  carrier := {f | q26 f}
   zero_mem' := ⟨⟨0, fun _ _ => rfl⟩, ⟨0, fun _ _ _ => rfl⟩⟩
   add_mem' := by
     rintro f g ⟨⟨Rf, hRf⟩, ⟨Mf, hMf⟩⟩ ⟨⟨Rg, hRg⟩, ⟨Mg, hMg⟩⟩
@@ -564,7 +564,7 @@ private def LocConstP1 : Submodule ℂ (Option ℚ_[2] → ℂ) where
     rintro c f ⟨⟨R, hR⟩, ⟨M, hM⟩⟩
     exact ⟨⟨R, fun x hx => by simp [hR x hx]⟩, ⟨M, fun x y hxy => by simp [hM x y hxy]⟩⟩
 
-private lemma locConstP1_sum_apply {ι : Type*} (s : Finset ι) (f : ι → LocConstP1)
+private lemma q8 {ι : Type*} (s : Finset ι) (f : ι → q11)
     (z : Option ℚ_[2]) :
     (∑ i ∈ s, f i).1 z = ∑ i ∈ s, (f i).1 z := by
   induction s using Finset.cons_induction with
@@ -573,25 +573,25 @@ private lemma locConstP1_sum_apply {ι : Type*} (s : Finset ι) (f : ι → LocC
     rw [Finset.sum_cons, Finset.sum_cons]
     exact congrArg (fun t => (f a).1 z + t) ih
 
-private lemma isLocConstP1_comp_unipotent {f : Option ℚ_[2] → ℂ} (hf : IsLocConstP1 f) (u : ℚ_[2]) :
-    IsLocConstP1 (fun z => f (mobius (unipotent 2 u) z)) := by
+private lemma q28 {f : Option ℚ_[2] → ℂ} (hf : q26 f) (u : ℚ_[2]) :
+    q26 (fun z => f (q6 (unipotent 2 u) z)) := by
   obtain ⟨⟨R, hR⟩, ⟨M, hM⟩⟩ := hf
   obtain ⟨K, hK⟩ : ∃ K : ℕ, ‖u‖ < (2 : ℝ) ^ K := by
     obtain ⟨K, hK⟩ := exists_nat_gt ‖u‖
     exact ⟨K, hK.trans (by exact_mod_cast Nat.lt_two_pow_self)⟩
   refine ⟨⟨max R K, fun x hx => ?_⟩, ⟨M, fun x y hxy => ?_⟩⟩
   · dsimp only
-    rw [mobius_unipotent_some, mobius_unipotent_none]
+    rw [q2, q10]
     have hKle : ‖u‖ < ‖x‖ := hK.trans_le ((pow_le_pow_right₀ (by norm_num) (le_max_right _ _)).trans hx)
     have hnx : ‖x + u‖ = ‖x‖ := IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (ne_of_gt hKle) |>.trans (max_eq_left hKle.le)
     exact hR (x + u) (hnx ▸ (pow_le_pow_right₀ (by norm_num) (le_max_left _ _)).trans hx)
   · dsimp only
-    rw [mobius_unipotent_some, mobius_unipotent_some]
+    rw [q2, q2]
     exact hM (x + u) (y + u) (by simpa [add_sub_add_right_eq_sub] using hxy)
 
-private lemma isLocConstP1_comp_diag {f : Option ℚ_[2] → ℂ} (hf : IsLocConstP1 f)
+private lemma q34 {f : Option ℚ_[2] → ℂ} (hf : q26 f)
     (a d : ℚ_[2]) (ha : a ≠ 0) (hd : d ≠ 0) :
-    IsLocConstP1 (fun z => f (mobius (diagGL a d ha hd) z)) := by
+    q26 (fun z => f (q6 (q24 a d ha hd) z)) := by
   obtain ⟨⟨R, hR⟩, ⟨M, hM⟩⟩ := hf
   have hc0 : a / d ≠ 0 := div_ne_zero ha hd
   have hc_norm : ‖a / d‖ = (2 : ℝ) ^ (-(a / d).valuation) := by
@@ -601,7 +601,7 @@ private lemma isLocConstP1_comp_diag {f : Option ℚ_[2] → ℂ} (hf : IsLocCon
   let M' : ℕ := (max (M : ℤ) ((M : ℤ) - v)).toNat
   refine ⟨⟨R', fun x hx => ?_⟩, ⟨M', fun x y hxy => ?_⟩⟩
   · dsimp only
-    rw [mobius_diag_some, mobius_diag_none, mul_div_right_comm]
+    rw [q13, q29, mul_div_right_comm]
     have h1 : ‖a / d * x‖ = (2 : ℝ) ^ (-v) * ‖x‖ := by rw [norm_mul, hc_norm]
     apply hR
     rw [h1]
@@ -612,7 +612,7 @@ private lemma isLocConstP1_comp_diag {f : Option ℚ_[2] → ℂ} (hf : IsLocCon
           gcongr; rw [← zpow_natCast]; exact zpow_le_zpow_right₀ (by norm_num) hR'
       _ ≤ (2 : ℝ) ^ (-v) * ‖x‖ := mul_le_mul_of_nonneg_left hx (by positivity)
   · dsimp only
-    rw [mobius_diag_some, mobius_diag_some]
+    rw [q13, q13]
     apply hM
     have heq : a * x / d - a * y / d = (a / d) * (x - y) := by ring
     rw [heq, norm_mul, hc_norm]
@@ -622,12 +622,12 @@ private lemma isLocConstP1_comp_diag {f : Option ℚ_[2] → ℂ} (hf : IsLocCon
       _ = (2 : ℝ) ^ (-v + -(M' : ℤ)) := (zpow_add₀ (by norm_num) _ _).symm
       _ ≤ (2 : ℝ) ^ (-(M : ℤ)) := zpow_le_zpow_right₀ (by norm_num) (by omega)
 
-private lemma isLocConstP1_comp_swap {f : Option ℚ_[2] → ℂ} (hf : IsLocConstP1 f) :
-    IsLocConstP1 (fun z => f (mobius swapGL z)) := by
+private lemma q41 {f : Option ℚ_[2] → ℂ} (hf : q26 f) :
+    q26 (fun z => f (q6 q31 z)) := by
   obtain ⟨⟨R, hR⟩, ⟨M, hM⟩⟩ := hf
   refine ⟨⟨M, fun x hx => ?_⟩, ⟨M + 2 * R + 1, fun x y hxy => ?_⟩⟩
   · dsimp only
-    rw [mobius_swap_none, mobius_swap_some]
+    rw [q33, q18]
     have hx0 : x ≠ 0 := by
       intro h; simp [h] at hx
       linarith [pow_pos (by norm_num : (0 : ℝ) < 2) M]
@@ -637,12 +637,12 @@ private lemma isLocConstP1_comp_swap {f : Option ℚ_[2] → ℂ} (hf : IsLocCon
     calc ‖x‖⁻¹ ≤ ((2 : ℝ) ^ M)⁻¹ := inv_anti₀ (by positivity) hx
       _ = (2 : ℝ) ^ (-(M : ℤ)) := by rw [zpow_neg, zpow_natCast]
   · dsimp only
-    rw [mobius_swap_some, mobius_swap_some]
+    rw [q18, q18]
     by_cases hx_small : ‖x‖ ≤ (2 : ℝ) ^ (-(R : ℤ))
     · have hy_small : ‖y‖ ≤ (2 : ℝ) ^ (-(R : ℤ)) := by
         have hy_eq : y = x - (x - y) := by ring
         rw [hy_eq]
-        refine (padic2_norm_sub_le_max _ _).trans (max_le hx_small ?_)
+        refine (q7 _ _).trans (max_le hx_small ?_)
         exact hxy.trans (zpow_le_zpow_right₀ (by norm_num) (by omega))
       have hfx : f (if x = 0 then none else some x⁻¹) = f none := by
         by_cases hx0 : x = 0
@@ -690,71 +690,71 @@ private lemma isLocConstP1_comp_swap {f : Option ℚ_[2] → ℂ} (hf : IsLocCon
         _ = (2 : ℝ) ^ (-((M + 2 * R + 1 : ℕ) : ℤ) - (-((2 * R : ℕ) : ℤ))) := (zpow_sub₀ (by norm_num) _ _).symm
         _ ≤ (2 : ℝ) ^ (-(M : ℤ)) := zpow_le_zpow_right₀ (by norm_num) (by omega)
 
-private lemma isLocConstP1_comp_gl2 {f : Option ℚ_[2] → ℂ} (hf : IsLocConstP1 f) (g : GL2) :
-    IsLocConstP1 (fun z => f (mobius g z)) := by
-  rcases gl2_bruhat g with ⟨a, d, b, ha, hd, rfl⟩ | ⟨b1, b2, a, d, ha, hd, rfl⟩
-  · have h1 := isLocConstP1_comp_unipotent hf b
-    have h2 := isLocConstP1_comp_diag h1 a d ha hd
-    simpa [mobius_mul] using h2
-  · have h1 := isLocConstP1_comp_unipotent hf b1
-    have h2 := isLocConstP1_comp_diag h1 a d ha hd
-    have h3 := isLocConstP1_comp_swap h2
-    have h4 := isLocConstP1_comp_unipotent h3 b2
-    simpa [mobius_mul] using h4
+private lemma q43 {f : Option ℚ_[2] → ℂ} (hf : q26 f) (g : GL2) :
+    q26 (fun z => f (q6 g z)) := by
+  rcases q64 g with ⟨a, d, b, ha, hd, rfl⟩ | ⟨b1, b2, a, d, ha, hd, rfl⟩
+  · have h1 := q28 hf b
+    have h2 := q34 h1 a d ha hd
+    simpa [q22] using h2
+  · have h1 := q28 hf b1
+    have h2 := q34 h1 a d ha hd
+    have h3 := q41 h2
+    have h4 := q28 h3 b2
+    simpa [q22] using h4
 
-private noncomputable def πLoc (g : GL2) : Module.End ℂ LocConstP1 where
-  toFun f := ⟨fun z => f.1 (mobius g⁻¹ z), isLocConstP1_comp_gl2 f.2 g⁻¹⟩
+private noncomputable def πLoc (g : GL2) : Module.End ℂ q11 where
+  toFun f := ⟨fun z => f.1 (q6 g⁻¹ z), q43 f.2 g⁻¹⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private lemma πLoc_one : πLoc 1 = 1 := by
+private lemma q67 : πLoc 1 = 1 := by
   ext f z
-  simp [πLoc, mobius_one]
+  simp [πLoc, q63]
 
-private lemma πLoc_mul (g h : GL2) : πLoc (g * h) = πLoc g * πLoc h := by
+private lemma q68 (g h : GL2) : πLoc (g * h) = πLoc g * πLoc h := by
   ext f z
-  simp [πLoc, mul_inv_rev, mobius_mul]
+  simp [πLoc, mul_inv_rev, q22]
 
-private def constFunc (c : ℂ) : LocConstP1 :=
+private def q50 (c : ℂ) : q11 :=
   ⟨fun _ => c, ⟨⟨0, fun _ _ => rfl⟩, ⟨0, fun _ _ _ => rfl⟩⟩⟩
 
-private def constSubmodule : Submodule ℂ LocConstP1 where
+private def q1 : Submodule ℂ q11 where
   carrier := {f | ∃ c : ℂ, ∀ z, f.1 z = c}
   zero_mem' := ⟨0, fun _ => rfl⟩
   add_mem' := by rintro f g ⟨cf, hcf⟩ ⟨cg, hcg⟩; exact ⟨cf + cg, fun z => by simp [hcf z, hcg z]⟩
   smul_mem' := by rintro a f ⟨cf, hcf⟩; exact ⟨a * cf, fun z => by simp [hcf z]⟩
 
-private abbrev St : Type := LocConstP1 ⧸ constSubmodule
+private abbrev St : Type := q11 ⧸ q1
 
-private lemma πLoc_maps_const (g : GL2) :
-    constSubmodule ≤ constSubmodule.comap (πLoc g) := by
+private lemma q53 (g : GL2) :
+    q1 ≤ q1.comap (πLoc g) := by
   rintro f ⟨c, hc⟩
-  exact ⟨c, fun z => hc (mobius g⁻¹ z)⟩
+  exact ⟨c, fun z => hc (q6 g⁻¹ z)⟩
 
 private noncomputable def πSt : GL2 →* Module.End ℂ St where
-  toFun g := Submodule.mapQ constSubmodule constSubmodule (πLoc g) (πLoc_maps_const g)
+  toFun g := Submodule.mapQ q1 q1 (πLoc g) (q53 g)
   map_one' := by
     apply LinearMap.ext
     intro v
     refine Quotient.inductionOn' v fun f => ?_
-    change Submodule.mkQ constSubmodule (πLoc 1 f) = Submodule.mkQ constSubmodule f
-    rw [πLoc_one]; rfl
+    change Submodule.mkQ q1 (πLoc 1 f) = Submodule.mkQ q1 f
+    rw [q67]; rfl
   map_mul' g h := by
     apply LinearMap.ext
     intro v
     refine Quotient.inductionOn' v fun f => ?_
-    change Submodule.mkQ constSubmodule (πLoc (g * h) f) =
-      Submodule.mkQ constSubmodule (πLoc g (πLoc h f))
-    rw [πLoc_mul]; rfl
+    change Submodule.mkQ q1 (πLoc (g * h) f) =
+      Submodule.mkQ q1 (πLoc g (πLoc h f))
+    rw [q68]; rfl
 
 /-! ### Part 5: Smoothness and admissibility of `πSt` -/
 
-private def K_open (k : ℕ) : Set GL2 :=
+private def q55 (k : ℕ) : Set GL2 :=
   {g : GL2 | ∀ i j : Fin 2,
     ‖g.val i j - (1 : Matrix (Fin 2) (Fin 2) ℚ_[2]) i j‖ < (2 : ℝ) ^ (-(k : ℤ)) ∧
     ‖g.inv i j - (1 : Matrix (Fin 2) (Fin 2) ℚ_[2]) i j‖ < (2 : ℝ) ^ (-(k : ℤ))}
 
-private lemma K_open_isOpen (k : ℕ) : IsOpen (K_open k) := by
+private lemma q59 (k : ℕ) : IsOpen (q55 k) := by
   have h1 : ∀ i j : Fin 2, IsOpen {g : GL2 | ‖g.val i j - (1 : Matrix (Fin 2) (Fin 2) ℚ_[2]) i j‖ < (2 : ℝ) ^ (-(k : ℤ))} := by
     intro i j
     have hcont : Continuous (fun g : GL2 => ‖g.val i j - (1 : Matrix (Fin 2) (Fin 2) ℚ_[2]) i j‖) := by
@@ -771,28 +771,28 @@ private lemma K_open_isOpen (k : ℕ) : IsOpen (K_open k) := by
         (continuous_apply j).comp ((continuous_apply i).comp hinv)
       exact (hentry.sub continuous_const).norm
     exact isOpen_lt hcont continuous_const
-  have heq : K_open k = ⋂ i : Fin 2, ⋂ j : Fin 2,
+  have heq : q55 k = ⋂ i : Fin 2, ⋂ j : Fin 2,
       ({g : GL2 | ‖g.val i j - (1 : Matrix (Fin 2) (Fin 2) ℚ_[2]) i j‖ < (2 : ℝ) ^ (-(k : ℤ))} ∩
        {g : GL2 | ‖g.inv i j - (1 : Matrix (Fin 2) (Fin 2) ℚ_[2]) i j‖ < (2 : ℝ) ^ (-(k : ℤ))}) := by
-    ext g; simp [K_open]
+    ext g; simp [q55]
   rw [heq]
   exact isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j => (h1 i j).inter (h2 i j)
 
-private lemma one_mem_K_open (k : ℕ) : (1 : GL2) ∈ K_open k := by
+private lemma q57 (k : ℕ) : (1 : GL2) ∈ q55 k := by
   intro i j
   simp only [Units.val_one, Units.inv_eq_val_inv, inv_one, sub_self, norm_zero]
   exact ⟨by positivity, by positivity⟩
 
-private lemma πSt_isSmooth : IsSmooth πSt := by
+private lemma q61 : IsSmooth πSt := by
   intro v
   refine Quotient.inductionOn' v fun f => ?_
   obtain ⟨⟨R, hR⟩, ⟨M, hM⟩⟩ := f.2
   let k : ℕ := max M 1 + 2 * R + 1
-  refine ⟨K_open k, K_open_isOpen k, one_mem_K_open k, fun g hg => ?_⟩
-  change Submodule.mkQ constSubmodule (πLoc g f) = Submodule.mkQ constSubmodule f
+  refine ⟨q55 k, q59 k, q57 k, fun g hg => ?_⟩
+  change Submodule.mkQ q1 (πLoc g f) = Submodule.mkQ q1 f
   congr 1
   ext z
-  change f.1 (mobius g⁻¹ z) = f.1 z
+  change f.1 (q6 g⁻¹ z) = f.1 z
   set a := g.inv 0 0; set b := g.inv 0 1; set c := g.inv 1 0; set d := g.inv 1 1
   have ha1 : ‖a - 1‖ < (2 : ℝ) ^ (-(k : ℤ)) := by simpa [a] using (hg 0 0).2
   have hb1 : ‖b‖ < (2 : ℝ) ^ (-(k : ℤ)) := by simpa [b] using (hg 0 1).2
@@ -812,7 +812,7 @@ private lemma πSt_isSmooth : IsSmooth πSt := by
   have h2R_le_2k : (2 : ℝ) ^ R ≤ (2 : ℝ) ^ k := pow_le_pow_right₀ (by norm_num) (by omega)
   cases z with
   | none =>
-    simp only [mobius, Units.val_inv_eq_inv_val]
+    simp only [q6, Units.val_inv_eq_inv_val]
     change f.1 (if c = 0 then none else some (a / c)) = f.1 none
     by_cases hc0 : c = 0
     · simp [hc0]
@@ -825,7 +825,7 @@ private lemma πSt_isSmooth : IsSmooth πSt := by
         _ ≤ ‖c‖⁻¹ := inv_anti₀ hpos hc1.le
         _ = 1 / ‖c‖ := (one_div _).symm
   | some x =>
-    simp only [mobius, Units.val_inv_eq_inv_val]
+    simp only [q6, Units.val_inv_eq_inv_val]
     change f.1 (if c * x + d = 0 then none else some ((a * x + b) / (c * x + d))) = f.1 (some x)
     by_cases hxR : (2 : ℝ) ^ R ≤ ‖x‖
     · rw [hR x hxR]
@@ -886,7 +886,7 @@ private lemma πSt_isSmooth : IsSmooth πSt := by
       have had : ‖a - d‖ < (2 : ℝ) ^ (-(k : ℤ)) := by
         have : a - d = (a - 1) - (d - 1) := by ring
         rw [this]
-        exact (padic2_norm_sub_le_max _ _).trans_lt (max_lt ha1 hd1)
+        exact (q7 _ _).trans_lt (max_lt ha1 hd1)
       have h1 : ‖(a - d) * x‖ ≤ (2 : ℝ) ^ (-(M : ℤ)) := by
         rw [norm_mul]
         calc ‖a - d‖ * ‖x‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) * (2 : ℝ) ^ R :=
@@ -904,45 +904,45 @@ private lemma πSt_isSmooth : IsSmooth πSt := by
           _ = (2 : ℝ) ^ (-(k : ℤ) + R + R) := by
               rw [← zpow_natCast, ← zpow_add₀ (by norm_num), ← zpow_add₀ (by norm_num)]
           _ ≤ (2 : ℝ) ^ (-(M : ℤ)) := zpow_le_zpow_right₀ (by norm_num) (by omega)
-      exact (padic2_norm_sub_le_max _ _).trans
+      exact (q7 _ _).trans
         (max_le ((IsUltrametricDist.norm_add_le_max _ _).trans (max_le h1 h2)) h3)
 
-private lemma continuous_unipotent2 : Continuous (fun u : ℚ_[2] => unipotent 2 u) := by
+private lemma q44 : Continuous (fun u : ℚ_[2] => unipotent 2 u) := by
   rw [Units.continuous_iff]
   constructor
   · refine continuous_pi fun i => continuous_pi fun j => ?_
     fin_cases i <;> fin_cases j <;> simp [unipotent] <;> fun_prop
   · have hinv : (fun u : ℚ_[2] => (unipotent 2 u)⁻¹.val) = fun u => (unipotent 2 (-u)).val := by
-      ext u i j; rw [unipotent_inv]
+      ext u i j; rw [q14]
     change Continuous (fun u : ℚ_[2] => ((unipotent 2 u)⁻¹ : GL2).val)
     rw [hinv]
     refine continuous_pi fun i => continuous_pi fun j => ?_
     fin_cases i <;> fin_cases j <;> simp [unipotent] <;> fun_prop
 
-private lemma continuous_lowerGL : Continuous lowerGL := by
+private lemma q47 : Continuous q20 := by
   rw [Units.continuous_iff]
   constructor
   · refine continuous_pi fun i => continuous_pi fun j => ?_
-    fin_cases i <;> fin_cases j <;> simp [lowerGL] <;> fun_prop
-  · have hinv : (fun v : ℚ_[2] => ((lowerGL v)⁻¹ : GL2).val) = fun v => (lowerGL (-v)).val := by
-      ext v i j; rw [lowerGL_inv]
-    change Continuous (fun v : ℚ_[2] => ((lowerGL v)⁻¹ : GL2).val)
+    fin_cases i <;> fin_cases j <;> simp [q20] <;> fun_prop
+  · have hinv : (fun v : ℚ_[2] => ((q20 v)⁻¹ : GL2).val) = fun v => (q20 (-v)).val := by
+      ext v i j; rw [q46]
+    change Continuous (fun v : ℚ_[2] => ((q20 v)⁻¹ : GL2).val)
     rw [hinv]
     refine continuous_pi fun i => continuous_pi fun j => ?_
-    fin_cases i <;> fin_cases j <;> simp [lowerGL] <;> fun_prop
+    fin_cases i <;> fin_cases j <;> simp [q20] <;> fun_prop
 
-private lemma πSt_isAdmissible : IsAdmissible πSt := by
-  refine ⟨πSt_isSmooth, fun K hK_open _ => ?_⟩
+private lemma q51 : IsAdmissible πSt := by
+  refine ⟨q61, fun K hK_open _ => ?_⟩
   have h1K : (1 : GL2) ∈ (K : Set GL2) := K.one_mem
   have hU_open : IsOpen ((fun u : ℚ_[2] => unipotent 2 u) ⁻¹' (K : Set GL2)) :=
-    hK_open.preimage continuous_unipotent2
-  have hL_open : IsOpen (lowerGL ⁻¹' (K : Set GL2)) :=
-    hK_open.preimage continuous_lowerGL
+    hK_open.preimage q44
+  have hL_open : IsOpen (q20 ⁻¹' (K : Set GL2)) :=
+    hK_open.preimage q47
   have h0U : (0 : ℚ_[2]) ∈ (fun u : ℚ_[2] => unipotent 2 u) ⁻¹' (K : Set GL2) := by
     have : unipotent 2 0 = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp [unipotent]
     simpa [this] using h1K
-  have h0L : (0 : ℚ_[2]) ∈ lowerGL ⁻¹' (K : Set GL2) := by
-    have : lowerGL 0 = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp [lowerGL]
+  have h0L : (0 : ℚ_[2]) ∈ q20 ⁻¹' (K : Set GL2) := by
+    have : q20 0 = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp [q20]
     simpa [this] using h1K
   obtain ⟨ε1, hε1_pos, hε1⟩ := Metric.isOpen_iff.mp hU_open 0 h0U
   obtain ⟨ε2, hε2_pos, hε2⟩ := Metric.isOpen_iff.mp hL_open 0 h0L
@@ -955,9 +955,9 @@ private lemma πSt_isAdmissible : IsAdmissible πSt := by
       _ < min ε1 ε2 := hn
   have hUK : ∀ u : ℚ_[2], ‖u‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) → unipotent 2 u ∈ K := fun u hu =>
     hε1 (by simpa [Metric.mem_ball, dist_zero_right] using hu.trans_lt (hk2.trans_le (min_le_left _ _)))
-  have hLK : ∀ v : ℚ_[2], ‖v‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) → lowerGL v ∈ K := fun v hv =>
+  have hLK : ∀ v : ℚ_[2], ‖v‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) → q20 v ∈ K := fun v hv =>
     hε2 (by simpa [Metric.mem_ball, dist_zero_right] using hv.trans_lt (hk2.trans_le (min_le_right _ _)))
-  let S : Submodule ℂ LocConstP1 := (fixedSubmodule πSt K).comap (Submodule.mkQ constSubmodule)
+  let S : Submodule ℂ q11 := (fixedSubmodule πSt K).comap (Submodule.mkQ q1)
   let ev : S →ₗ[ℂ] (Fin (2 ^ k) ⊕ Fin (2 ^ (k - 1)) → ℂ) :=
     { toFun := fun f idx => match idx with
         | Sum.inl a => f.1.1 (some (a.val : ℚ_[2]))
@@ -967,34 +967,34 @@ private lemma πSt_isAdmissible : IsAdmissible πSt := by
   have hev_inj : Function.Injective ev := by
     rw [injective_iff_map_eq_zero]
     intro f hf
-    have hU_inv : ∀ u : ℚ_[2], ‖u‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) → ∀ z, f.1.1 (mobius (unipotent 2 (-u)) z) = f.1.1 z := by
+    have hU_inv : ∀ u : ℚ_[2], ‖u‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) → ∀ z, f.1.1 (q6 (unipotent 2 (-u)) z) = f.1.1 z := by
       intro u hu
-      have hfix : πSt (unipotent 2 u) (Submodule.mkQ constSubmodule f.1) = Submodule.mkQ constSubmodule f.1 :=
+      have hfix : πSt (unipotent 2 u) (Submodule.mkQ q1 f.1) = Submodule.mkQ q1 f.1 :=
         f.2 (unipotent 2 u) (hUK u hu)
-      have hmem : πLoc (unipotent 2 u) f.1 - f.1 ∈ constSubmodule :=
-        (Submodule.Quotient.eq constSubmodule).mp hfix
+      have hmem : πLoc (unipotent 2 u) f.1 - f.1 ∈ q1 :=
+        (Submodule.Quotient.eq q1).mp hfix
       obtain ⟨c, hc⟩ := hmem
       have hc0 : c = 0 := by
         have hnone := hc none
-        simpa [πLoc, unipotent_inv, mobius_unipotent_none] using hnone.symm
+        simpa [πLoc, q14, q10] using hnone.symm
       intro z
       have hz := hc z
       rw [hc0] at hz
-      simpa [πLoc, unipotent_inv, sub_eq_zero] using hz
-    have hL_inv : ∀ v : ℚ_[2], ‖v‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) → ∀ z, f.1.1 (mobius (lowerGL (-v)) z) = f.1.1 z := by
+      simpa [πLoc, q14, sub_eq_zero] using hz
+    have hL_inv : ∀ v : ℚ_[2], ‖v‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) → ∀ z, f.1.1 (q6 (q20 (-v)) z) = f.1.1 z := by
       intro v hv
-      have hfix : πSt (lowerGL v) (Submodule.mkQ constSubmodule f.1) = Submodule.mkQ constSubmodule f.1 :=
-        f.2 (lowerGL v) (hLK v hv)
-      have hmem : πLoc (lowerGL v) f.1 - f.1 ∈ constSubmodule :=
-        (Submodule.Quotient.eq constSubmodule).mp hfix
+      have hfix : πSt (q20 v) (Submodule.mkQ q1 f.1) = Submodule.mkQ q1 f.1 :=
+        f.2 (q20 v) (hLK v hv)
+      have hmem : πLoc (q20 v) f.1 - f.1 ∈ q1 :=
+        (Submodule.Quotient.eq q1).mp hfix
       obtain ⟨c, hc⟩ := hmem
       have hc0 : c = 0 := by
         have hzero := hc (some 0)
-        simpa [πLoc, lowerGL_inv, mobius_lower_some_zero] using hzero.symm
+        simpa [πLoc, q46, q40] using hzero.symm
       intro z
       have hz := hc z
       rw [hc0] at hz
-      simpa [πLoc, lowerGL_inv, sub_eq_zero] using hz
+      simpa [πLoc, q46, sub_eq_zero] using hz
     ext z
     change f.1.1 z = 0
     have hnone0 : f.1.1 none = 0 := by
@@ -1004,9 +1004,9 @@ private lemma πSt_isAdmissible : IsAdmissible πSt := by
     | none => exact hnone0
     | some x =>
       by_cases hx1 : ‖x‖ ≤ 1
-      · obtain ⟨a, ha, -⟩ := exists_unique_coset_rep_zero k x hx1
+      · obtain ⟨a, ha, -⟩ := q16 k x hx1
         have hshift := hU_inv (x - (a.val : ℚ_[2])) ha (some x)
-        rw [mobius_unipotent_some] at hshift
+        rw [q2] at hshift
         have hxeq : x + -(x - (a.val : ℚ_[2])) = (a.val : ℚ_[2]) := by ring
         rw [hxeq] at hshift
         have ha0 : f.1.1 (some (a.val : ℚ_[2])) = 0 := by
@@ -1023,19 +1023,19 @@ private lemma πSt_isAdmissible : IsAdmissible πSt := by
             by_contra hc; push Not at hc
             have : (1 : ℝ) ≤ (2 : ℝ) ^ (-(x⁻¹).valuation) := one_le_zpow₀ (by norm_num) (by omega)
             linarith
-          rw [norm_div, hnorm, padic2_norm_two, div_inv_eq_mul, ← zpow_add_one₀ (by norm_num : (2 : ℝ) ≠ 0)]
+          rw [norm_div, hnorm, q15, div_inv_eq_mul, ← zpow_add_one₀ (by norm_num : (2 : ℝ) ≠ 0)]
           exact zpow_le_one_of_nonpos₀ (by norm_num) (by omega)
-        obtain ⟨b, hb, -⟩ := exists_unique_coset_rep_zero (k - 1) (x⁻¹ / 2) h2y_norm
+        obtain ⟨b, hb, -⟩ := q16 (k - 1) (x⁻¹ / 2) h2y_norm
         let v : ℚ_[2] := x⁻¹ - 2 * (b.val : ℚ_[2])
         have hv_norm : ‖v‖ ≤ (2 : ℝ) ^ (-(k : ℤ)) := by
           have hveq : v = 2 * (x⁻¹ / 2 - (b.val : ℚ_[2])) := by ring
-          rw [hveq, norm_mul, padic2_norm_two]
+          rw [hveq, norm_mul, q15]
           calc (2 : ℝ)⁻¹ * ‖x⁻¹ / 2 - (b.val : ℚ_[2])‖
             _ ≤ (2 : ℝ)⁻¹ * (2 : ℝ) ^ (-((k - 1 : ℕ) : ℤ)) := mul_le_mul_of_nonneg_left hb (by positivity)
             _ = (2 : ℝ) ^ (-(1 : ℤ) + -((k - 1 : ℕ) : ℤ)) := by rw [← zpow_neg_one, ← zpow_add₀ (by norm_num)]
             _ = (2 : ℝ) ^ (-(k : ℤ)) := by congr 1; omega
         have hshift := hL_inv v hv_norm (some x)
-        rw [mobius_lower_some] at hshift
+        rw [q49] at hshift
         have hden : (-v) * x + 1 = 2 * (b.val : ℚ_[2]) * x := by
           dsimp [v]; field_simp [hx0]; ring
         rw [hden] at hshift
@@ -1056,18 +1056,18 @@ private lemma πSt_isAdmissible : IsAdmissible πSt := by
           rw [← hshift, hfb0]
   have hS_fin : FiniteDimensional ℂ S := Module.Finite.of_injective ev hev_inj
   let qmap : S →ₗ[ℂ] fixedSubmodule πSt K :=
-    { toFun := fun f => ⟨Submodule.mkQ constSubmodule f.1, f.2⟩
+    { toFun := fun f => ⟨Submodule.mkQ q1 f.1, f.2⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have hq_surj : Function.Surjective qmap := by
     rintro ⟨v, hv⟩
-    obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective constSubmodule v
+    obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective q1 v
     exact ⟨⟨f, hv⟩, rfl⟩
   exact Module.Finite.of_surjective qmap hq_surj
 
 /-! ### Part 6: Ball indicator functions, infinite-dimensionality, and irreducibility of `πSt` -/
 
-private noncomputable def indBall (a : ℚ_[2]) (r : ℤ) : LocConstP1 :=
+private noncomputable def q3 (a : ℚ_[2]) (r : ℤ) : q11 :=
   ⟨fun z => match z with
       | none => 0
       | some x => if ‖x - a‖ ≤ (2 : ℝ) ^ (-r) then 1 else 0,
@@ -1078,7 +1078,7 @@ private noncomputable def indBall (a : ℚ_[2]) (r : ℤ) : LocConstP1 :=
      refine ⟨⟨K, fun x hx => ?_⟩, ⟨r.toNat, fun x y hxy => ?_⟩⟩
      · have hax : ‖a‖ < ‖x‖ := (le_max_left _ _).trans_lt (hK.trans_le hx)
        have hxa : ‖x - a‖ = ‖x‖ :=
-         (padic2_norm_sub_eq_max (ne_of_gt hax)).trans (max_eq_left hax.le)
+         (q27 (ne_of_gt hax)).trans (max_eq_left hax.le)
        have hgt : (2 : ℝ) ^ (-r) < ‖x - a‖ :=
          hxa ▸ (le_max_right _ _).trans_lt (hK.trans_le hx)
        exact if_neg (not_le.mpr hgt)
@@ -1090,36 +1090,36 @@ private noncomputable def indBall (a : ℚ_[2]) (r : ℤ) : LocConstP1 :=
          · intro h
            have : y - a = (x - a) - (x - y) := by ring
            rw [this]
-           exact (padic2_norm_sub_le_max _ _).trans (max_le h hxy')
+           exact (q7 _ _).trans (max_le h hxy')
          · intro h
            have : x - a = (x - y) + (y - a) := by ring
            rw [this]
            exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hxy' h)
        exact if_congr hiff rfl rfl⟩
 
-private lemma πSt_not_finiteDimensional : ¬ FiniteDimensional ℂ St := by
+private lemma q36 : ¬ FiniteDimensional ℂ St := by
   intro hfin
-  let seq : ℕ → St := fun n => Submodule.mkQ constSubmodule (indBall ((2 : ℚ_[2]) ^ (-((n + 1 : ℕ) : ℤ))) 0)
+  let seq : ℕ → St := fun n => Submodule.mkQ q1 (q3 ((2 : ℚ_[2]) ^ (-((n + 1 : ℕ) : ℤ))) 0)
   have hli : LinearIndependent ℂ seq := by
     rw [linearIndependent_iff']
     intro s g hg i hi
-    have hmem : (∑ j ∈ s, g j • indBall ((2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))) 0) ∈ constSubmodule := by
-      have hq0 : Submodule.mkQ constSubmodule
-          (∑ j ∈ s, g j • indBall ((2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))) 0) = 0 := by
+    have hmem : (∑ j ∈ s, g j • q3 ((2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))) 0) ∈ q1 := by
+      have hq0 : Submodule.mkQ q1
+          (∑ j ∈ s, g j • q3 ((2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))) 0) = 0 := by
         simpa [seq, map_sum, map_smul] using hg
-      exact (Submodule.Quotient.mk_eq_zero constSubmodule).mp hq0
+      exact (Submodule.Quotient.mk_eq_zero q1).mp hq0
     obtain ⟨c, hc⟩ := hmem
     have hc0 : c = 0 := by
       have hnone := hc none
-      rw [locConstP1_sum_apply] at hnone
-      have hz : ∀ j ∈ s, (g j • indBall ((2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))) 0).1 none = 0 :=
-        fun j _ => by simp [indBall]
+      rw [q8] at hnone
+      have hz : ∀ j ∈ s, (g j • q3 ((2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))) 0).1 none = 0 :=
+        fun j _ => by simp [q3]
       rw [Finset.sum_eq_zero hz] at hnone
       exact hnone.symm
     have hpt := hc (some ((2 : ℚ_[2]) ^ (-((i + 1 : ℕ) : ℤ))))
-    rw [hc0, locConstP1_sum_apply] at hpt
+    rw [hc0, q8] at hpt
     have hterm : ∀ j ∈ s,
-        (g j • indBall ((2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))) 0).1
+        (g j • q3 ((2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))) 0).1
           (some ((2 : ℚ_[2]) ^ (-((i + 1 : ℕ) : ℤ)))) =
         if j = i then g i else 0 := by
       intro j _
@@ -1129,12 +1129,12 @@ private lemma πSt_not_finiteDimensional : ¬ FiniteDimensional ℂ St := by
       · simp [hji]
       · simp only [hji, ↓reduceIte]
         have hne : ‖(2 : ℚ_[2]) ^ (-((i + 1 : ℕ) : ℤ))‖ ≠ ‖(2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))‖ := by
-          rw [padic2_norm_zpow_two, padic2_norm_zpow_two, neg_neg, neg_neg, zpow_natCast, zpow_natCast]
+          rw [q4, q4, neg_neg, neg_neg, zpow_natCast, zpow_natCast]
           intro heq
           have : i + 1 = j + 1 := (StrictMono.injective (pow_right_strictMono₀ (by norm_num : (1 : ℝ) < 2))) heq
           exact hji (by omega)
         have hgt : 1 < ‖(2 : ℚ_[2]) ^ (-((i + 1 : ℕ) : ℤ)) - (2 : ℚ_[2]) ^ (-((j + 1 : ℕ) : ℤ))‖ := by
-          rw [padic2_norm_sub_eq_max hne, padic2_norm_zpow_two, neg_neg, zpow_natCast]
+          rw [q27 hne, q4, neg_neg, zpow_natCast]
           have : (1 : ℝ) < (2 : ℝ) ^ (i + 1) := one_lt_pow₀ (by norm_num) (by omega)
           exact this.trans_le (le_max_left _ _)
         rw [if_neg (not_le.mpr hgt), mul_zero]
@@ -1145,25 +1145,25 @@ private lemma πSt_not_finiteDimensional : ¬ FiniteDimensional ℂ St := by
     simpa [Cardinal.mk_nat] using hli.cardinal_lift_le_rank
   exact not_lt_of_ge h2 h1
 
-private lemma πSt_nontrivial : Nontrivial St := by
-  refine ⟨⟨Submodule.mkQ constSubmodule (indBall 0 0), 0, ?_⟩⟩
+private lemma q56 : Nontrivial St := by
+  refine ⟨⟨Submodule.mkQ q1 (q3 0 0), 0, ?_⟩⟩
   intro h
-  have hmem : indBall 0 0 ∈ constSubmodule := (Submodule.Quotient.mk_eq_zero _).mp h
+  have hmem : q3 0 0 ∈ q1 := (Submodule.Quotient.mk_eq_zero _).mp h
   obtain ⟨c, hc⟩ := hmem
   have h1 := hc none
   have h2 := hc (some 0)
-  simp [indBall] at h1 h2
+  simp [q3] at h1 h2
   rw [← h1] at h2
   exact one_ne_zero h2
 
-private lemma sum_e2_orth (N : ℕ) (k : Fin (2 ^ N)) :
+private lemma q62 (N : ℕ) (k : Fin (2 ^ N)) :
     ∑ j : Fin (2 ^ N), e2 (-((j.val : ℚ_[2]) * (k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(N : ℤ)))) =
       if k.val = 0 then (2 ^ N : ℂ) else 0 := by
   let ζ : ℂ := Complex.exp (-(2 * Real.pi * Complex.I * (k.val : ℂ) / ((2 : ℂ) ^ N)))
   have hterm : ∀ j : Fin (2 ^ N),
       e2 (-((j.val : ℚ_[2]) * (k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(N : ℤ)))) = ζ ^ j.val := by
     intro j
-    rw [e2_neg, ← Nat.cast_mul, e2_nat_mul_zpow (j.val * k.val) N, ← Complex.exp_neg,
+    rw [q70, ← Nat.cast_mul, q42 (j.val * k.val) N, ← Complex.exp_neg,
       ← Complex.exp_nat_mul]
     congr 1
     push_cast
@@ -1207,30 +1207,30 @@ private lemma sum_e2_orth (N : ℕ) (k : Fin (2 ^ N)) :
     rw [hζpow, sub_self] at hgeom
     exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hζ1)
 
-private lemma πSt_isIrreducible : IsIrreducible πSt := by
-  refine ⟨πSt_nontrivial, fun W hW => ?_⟩
+private lemma q48 : IsIrreducible πSt := by
+  refine ⟨q56, fun W hW => ?_⟩
   by_cases hbot : W = ⊥
   · exact Or.inl hbot
   right
-  let Wt : Submodule ℂ LocConstP1 := W.comap (Submodule.mkQ constSubmodule)
-  have hconst_le : constSubmodule ≤ Wt := by
+  let Wt : Submodule ℂ q11 := W.comap (Submodule.mkQ q1)
+  have hconst_le : q1 ≤ Wt := by
     intro f hf
-    change Submodule.mkQ constSubmodule f ∈ W
-    rw [Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero constSubmodule).mpr hf]
+    change Submodule.mkQ q1 f ∈ W
+    rw [Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero q1).mpr hf]
     exact W.zero_mem
-  have hWt_inv : ∀ (g : GL2) (f : LocConstP1), f ∈ Wt → πLoc g f ∈ Wt := by
+  have hWt_inv : ∀ (g : GL2) (f : q11), f ∈ Wt → πLoc g f ∈ Wt := by
     intro g f hf
-    exact hW g (Submodule.mkQ constSubmodule f) hf
+    exact hW g (Submodule.mkQ q1 f) hf
   -- Step 1: Extract a nonconstant function `f0 ∈ Wt`, move two distinct values to `0` and `∞`,
   -- normalize so `f0 (some 0) = 1` and `f0 none = 0`.
-  have hex_nonconst : ∃ f ∈ Wt, f ∉ constSubmodule := by
+  have hex_nonconst : ∃ f ∈ Wt, f ∉ q1 := by
     by_contra h
     push Not at h
     apply hbot
     rw [eq_bot_iff]
     intro v hv
-    obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective constSubmodule v
-    exact (Submodule.Quotient.mk_eq_zero constSubmodule).mpr (h f hv)
+    obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective q1 v
+    exact (Submodule.Quotient.mk_eq_zero q1).mpr (h f hv)
   obtain ⟨f_raw, hf_raw_mem, hf_raw_nc⟩ := hex_nonconst
   have hex_diff : ∃ z1 z2 : Option ℚ_[2], f_raw.1 z1 ≠ f_raw.1 z2 := by
     by_contra h
@@ -1239,40 +1239,40 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
   obtain ⟨z1, z2, hne⟩ := hex_diff
   have hex_norm : ∃ f ∈ Wt, f.1 (some 0) = 1 ∧ f.1 none = 0 := by
     -- Find `g : GL2` mapping `some 0 ↦ z1` and `none ↦ z2` (so `πLoc g⁻¹ f_raw` evaluates `f_raw` at `g • ·`)
-    have hex_g : ∃ g : GL2, mobius g (some 0) = z1 ∧ mobius g none = z2 := by
+    have hex_g : ∃ g : GL2, q6 g (some 0) = z1 ∧ q6 g none = z2 := by
       cases z1 with
       | none =>
         cases z2 with
         | none => exact absurd rfl hne
         | some y =>
-          refine ⟨unipotent 2 y * swapGL, ?_, ?_⟩
-          · rw [mobius_mul, mobius_swap_some]; simp [mobius_unipotent_none]
-          · rw [mobius_mul, mobius_swap_none, mobius_unipotent_some]; simp
+          refine ⟨unipotent 2 y * q31, ?_, ?_⟩
+          · rw [q22, q18]; simp [q10]
+          · rw [q22, q33, q2]; simp
       | some x =>
         cases z2 with
         | none =>
           refine ⟨unipotent 2 x, ?_, ?_⟩
-          · simp [mobius_unipotent_some]
-          · exact mobius_unipotent_none x
+          · simp [q2]
+          · exact q10 x
         | some y =>
           have hxy : y - x ≠ 0 := by
             intro h; apply hne; rw [(sub_eq_zero.mp h).symm]
-          refine ⟨unipotent 2 y * diagGL (y - x) 1 hxy one_ne_zero * swapGL * unipotent 2 (-1), ?_, ?_⟩
-          · rw [mobius_mul, mobius_mul, mobius_mul, mobius_unipotent_some, zero_add,
-              mobius_swap_some, if_neg (by norm_num : (-1 : ℚ_[2]) ≠ 0), inv_neg, inv_one,
-              mobius_diag_some, div_one, mobius_unipotent_some]
+          refine ⟨unipotent 2 y * q24 (y - x) 1 hxy one_ne_zero * q31 * unipotent 2 (-1), ?_, ?_⟩
+          · rw [q22, q22, q22, q2, zero_add,
+              q18, if_neg (by norm_num : (-1 : ℚ_[2]) ≠ 0), inv_neg, inv_one,
+              q13, div_one, q2]
             congr 1; ring
-          · rw [mobius_mul, mobius_mul, mobius_mul, mobius_unipotent_none, mobius_swap_none,
-              mobius_diag_some, mobius_unipotent_some]
+          · rw [q22, q22, q22, q10, q33,
+              q13, q2]
             simp
     obtain ⟨g, hg1, hg2⟩ := hex_g
-    let f1 : LocConstP1 := πLoc g⁻¹ f_raw
+    let f1 : q11 := πLoc g⁻¹ f_raw
     have hf1_mem : f1 ∈ Wt := hWt_inv g⁻¹ f_raw hf_raw_mem
     have hf1_0 : f1.1 (some 0) = f_raw.1 z1 := by simp [f1, πLoc, hg1]
     have hf1_inf : f1.1 none = f_raw.1 z2 := by simp [f1, πLoc, hg2]
     let d : ℂ := f1.1 (some 0) - f1.1 none
     have hd : d ≠ 0 := sub_ne_zero.mpr (by rw [hf1_0, hf1_inf]; exact hne)
-    let f2 : LocConstP1 := d⁻¹ • (f1 - constFunc (f1.1 none))
+    let f2 : q11 := d⁻¹ • (f1 - q50 (f1.1 none))
     have hf2_mem : f2 ∈ Wt :=
       Wt.smul_mem d⁻¹ (Wt.sub_mem hf1_mem (hconst_le ⟨f1.1 none, fun _ => rfl⟩))
     refine ⟨f2, hf2_mem, ?_, ?_⟩
@@ -1305,7 +1305,7 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
           dsimp [ξ, u, N]
           rw [neg_add, zpow_add₀ (by norm_num)]
           ring
-        simpa only [harg] using sum_e2_orth N k
+        simpa only [harg] using q62 N k
       _ = (2 ^ N : ℂ) := by
         let k0 : Fin (2 ^ N) := ⟨0, by positivity⟩
         rw [Finset.sum_eq_single k0]
@@ -1321,30 +1321,30 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
     rw [hsum_c] at h0
     exact (pow_ne_zero N (by norm_num : (2 : ℂ) ≠ 0)) h0
   obtain ⟨j0, hj0⟩ := hex_j
-  let g_proj : LocConstP1 := ∑ k : Fin (2 ^ N), e2 (ξ j0 * u k) • πLoc (unipotent 2 (u k)) f0
+  let g_proj : q11 := ∑ k : Fin (2 ^ N), e2 (ξ j0 * u k) • πLoc (unipotent 2 (u k)) f0
   have hg_proj_mem : g_proj ∈ Wt :=
     Wt.sum_mem fun k _ => Wt.smul_mem _ (hWt_inv _ _ hf0_mem)
-  let h_char : LocConstP1 := (c j0)⁻¹ • g_proj
+  let h_char : q11 := (c j0)⁻¹ • g_proj
   have hh_char_mem : h_char ∈ Wt := Wt.smul_mem _ hg_proj_mem
   have hh_char_none : h_char.1 none = 0 := by
     change (c j0)⁻¹ * g_proj.1 none = 0
     dsimp [g_proj]
-    rw [locConstP1_sum_apply]
+    rw [q8]
     have hz : ∀ k : Fin (2 ^ N), (e2 (ξ j0 * u k) • πLoc (unipotent 2 (u k)) f0).1 none = 0 := fun k => by
-      change e2 (ξ j0 * u k) * f0.1 (mobius (unipotent 2 (u k))⁻¹ none) = 0
-      rw [unipotent_inv, mobius_unipotent_none, hf0_none, mul_zero]
+      change e2 (ξ j0 * u k) * f0.1 (q6 (unipotent 2 (u k))⁻¹ none) = 0
+      rw [q14, q10, hf0_none, mul_zero]
     rw [Finset.sum_eq_zero (fun k _ => hz k), mul_zero]
   have hh_char_some : ∀ x : ℚ_[2],
       h_char.1 (some x) = if ‖x‖ ≤ (2 : ℝ) ^ R then e2 (ξ j0 * x) else 0 := by
     intro x
     change (c j0)⁻¹ * g_proj.1 (some x) = _
     dsimp [g_proj]
-    rw [locConstP1_sum_apply]
+    rw [q8]
     have hgeval : ∀ k : Fin (2 ^ N),
         (e2 (ξ j0 * u k) • πLoc (unipotent 2 (u k)) f0).1 (some x) =
         e2 (ξ j0 * u k) * f0.1 (some (x + -(u k))) := fun k => by
-      change e2 (ξ j0 * u k) * f0.1 (mobius (unipotent 2 (u k))⁻¹ (some x)) = _
-      rw [unipotent_inv, mobius_unipotent_some]
+      change e2 (ξ j0 * u k) * f0.1 (q6 (unipotent 2 (u k))⁻¹ (some x)) = _
+      rw [q14, q2]
     simp_rw [hgeval]
     by_cases hxR : ‖x‖ ≤ (2 : ℝ) ^ R
     · simp only [hxR, ↓reduceIte]
@@ -1355,13 +1355,13 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
           intro k
           have huk : ‖u k‖ ≤ (2 : ℝ) ^ R := by
             dsimp [u]
-            rw [norm_mul, padic2_norm_zpow_two, neg_neg, zpow_natCast]
+            rw [norm_mul, q4, neg_neg, zpow_natCast]
             calc ‖(k.val : ℚ_[2])‖ * (2 : ℝ) ^ R ≤ 1 * (2 : ℝ) ^ R :=
-                  mul_le_mul_of_nonneg_right (padic2_norm_nat_le_one _) (by positivity)
+                  mul_le_mul_of_nonneg_right (q5 _) (by positivity)
               _ = (2 : ℝ) ^ R := one_mul _
           have hxu : ‖x + -(u k)‖ ≤ (2 : ℝ) ^ R :=
             (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hxR (by simpa using huk))
-          simpa [u, N] using exists_unique_coset_rep R M (x + -(u k)) hxu
+          simpa [u, N] using q19 R M (x + -(u k)) hxu
         let f : Fin (2 ^ N) → Fin (2 ^ N) := fun k => (hfun k).choose
         have hf_spec : ∀ k, ‖(x + -(u k)) - u (f k)‖ ≤ (2 : ℝ) ^ (-(M : ℤ)) := fun k => (hfun k).choose_spec.1
         have hf_inj : Function.Injective f := by
@@ -1372,15 +1372,15 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
           have hsub : ‖u k1 - u k2‖ ≤ (2 : ℝ) ^ (-(M : ℤ)) := by
             have : u k1 - u k2 = ((x + -(u k2)) - u (f k2)) - ((x + -(u k1)) - u (f k2)) := by ring
             rw [this]
-            exact (padic2_norm_sub_le_max _ _).trans (max_le h2 h1)
+            exact (q7 _ _).trans (max_le h2 h1)
           have h1' : ‖u k1 - u k1‖ ≤ (2 : ℝ) ^ (-(M : ℤ)) := by simp
           have hu1 : ‖u k1‖ ≤ (2 : ℝ) ^ R := by
             dsimp [u]
-            rw [norm_mul, padic2_norm_zpow_two, neg_neg, zpow_natCast]
+            rw [norm_mul, q4, neg_neg, zpow_natCast]
             calc ‖(k1.val : ℚ_[2])‖ * (2 : ℝ) ^ R ≤ 1 * (2 : ℝ) ^ R :=
-                  mul_le_mul_of_nonneg_right (padic2_norm_nat_le_one _) (by positivity)
+                  mul_le_mul_of_nonneg_right (q5 _) (by positivity)
               _ = (2 : ℝ) ^ R := one_mul _
-          obtain ⟨l, -, huniq⟩ := exists_unique_coset_rep R M (u k1) hu1
+          obtain ⟨l, -, huniq⟩ := q19 R M (u k1) hu1
           exact (huniq k1 h1').trans (huniq k2 hsub).symm
         exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf_inj), hf_spec⟩
       obtain ⟨e, he⟩ := hbij
@@ -1391,9 +1391,9 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
         have hfk : f0.1 (some (x + -(u k))) = f0.1 (some (u (e k))) := hM _ _ (he k)
         have hξ_norm : ‖ξ j0‖ ≤ (2 : ℝ) ^ M := by
           dsimp [ξ]
-          rw [norm_mul, padic2_norm_zpow_two, neg_neg, zpow_natCast]
+          rw [norm_mul, q4, neg_neg, zpow_natCast]
           calc ‖(j0.val : ℚ_[2])‖ * (2 : ℝ) ^ M ≤ 1 * (2 : ℝ) ^ M :=
-                mul_le_mul_of_nonneg_right (padic2_norm_nat_le_one _) (by positivity)
+                mul_le_mul_of_nonneg_right (q5 _) (by positivity)
             _ = (2 : ℝ) ^ M := one_mul _
         have he2_eq : e2 (ξ j0 * u k) = e2 (ξ j0 * x) * e2 (-(ξ j0 * u (e k))) := by
           have hdiff_le : ‖ξ j0 * ((x + -(u k)) - u (e k))‖ ≤ 1 := by
@@ -1402,13 +1402,13 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
               _ ≤ (2 : ℝ) ^ M * (2 : ℝ) ^ (-(M : ℤ)) :=
                 mul_le_mul hξ_norm (he k) (norm_nonneg _) (by positivity)
               _ = 1 := by rw [← zpow_natCast, ← zpow_add₀ (by norm_num)]; simp
-          have h1 := e2_eq_one_of_norm_le_one hdiff_le
+          have h1 := q9 hdiff_le
           have hsplit : ξ j0 * u k + ξ j0 * ((x + -(u k)) - u (e k)) = ξ j0 * x + -(ξ j0 * u (e k)) := by ring
           calc e2 (ξ j0 * u k)
             _ = e2 (ξ j0 * u k) * e2 (ξ j0 * ((x + -(u k)) - u (e k))) := by rw [h1, mul_one]
-            _ = e2 (ξ j0 * u k + ξ j0 * ((x + -(u k)) - u (e k))) := (e2_add _ _).symm
+            _ = e2 (ξ j0 * u k + ξ j0 * ((x + -(u k)) - u (e k))) := (q45 _ _).symm
             _ = e2 (ξ j0 * x + -(ξ j0 * u (e k))) := by rw [hsplit]
-            _ = e2 (ξ j0 * x) * e2 (-(ξ j0 * u (e k))) := e2_add _ _
+            _ = e2 (ξ j0 * x) * e2 (-(ξ j0 * u (e k))) := q45 _ _
         rw [hfk, he2_eq, mul_assoc]
       rw [Finset.sum_congr rfl (fun k _ => hterm k), ← Finset.mul_sum,
         Equiv.sum_comp e (fun l => e2 (-(ξ j0 * u l)) * f0.1 (some (u l)))]
@@ -1420,46 +1420,46 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
         apply hsupp
         have huk : ‖u k‖ ≤ (2 : ℝ) ^ R := by
           dsimp [u]
-          rw [norm_mul, padic2_norm_zpow_two, neg_neg, zpow_natCast]
+          rw [norm_mul, q4, neg_neg, zpow_natCast]
           calc ‖(k.val : ℚ_[2])‖ * (2 : ℝ) ^ R ≤ 1 * (2 : ℝ) ^ R :=
-                mul_le_mul_of_nonneg_right (padic2_norm_nat_le_one _) (by positivity)
+                mul_le_mul_of_nonneg_right (q5 _) (by positivity)
             _ = (2 : ℝ) ^ R := one_mul _
         have hlt : ‖-(u k)‖ < ‖x‖ := by rw [norm_neg]; exact huk.trans_lt (not_le.mp hxR)
         rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (ne_of_gt hlt), max_eq_left hlt.le]
         exact hxR
       simp [hzero]
-  -- Step 3: Deduce `indBall 0 0 ∈ Wt`!
-  have hind0 : indBall 0 0 ∈ Wt := by
+  -- Step 3: Deduce `q3 0 0 ∈ Wt`!
+  have hind0 : q3 0 0 ∈ Wt := by
     by_cases hξ_small : ‖ξ j0‖ ≤ (2 : ℝ) ^ (-(R : ℤ))
-    · -- Then `e2 (ξ j0 * x) = 1` for all `‖x‖ ≤ 2^R`, so `h_char = indBall 0 (-R)`!
-      have h_eq : h_char = indBall 0 (-(R : ℤ)) := by
+    · -- Then `e2 (ξ j0 * x) = 1` for all `‖x‖ ≤ 2^R`, so `h_char = q3 0 (-R)`!
+      have h_eq : h_char = q3 0 (-(R : ℤ)) := by
         ext z
         cases z with
         | none => exact hh_char_none
         | some x =>
           rw [hh_char_some]
-          simp only [indBall, sub_zero, neg_neg, zpow_natCast]
+          simp only [q3, sub_zero, neg_neg, zpow_natCast]
           by_cases hxR : ‖x‖ ≤ (2 : ℝ) ^ R
           · simp only [hxR, ↓reduceIte]
-            apply e2_eq_one_of_norm_le_one
+            apply q9
             rw [norm_mul]
             calc ‖ξ j0‖ * ‖x‖ ≤ (2 : ℝ) ^ (-(R : ℤ)) * (2 : ℝ) ^ R :=
                   mul_le_mul hξ_small hxR (norm_nonneg _) (by positivity)
               _ = 1 := by rw [← zpow_natCast, ← zpow_add₀ (by norm_num)]; simp
           · simp [hxR]
-      have hR_mem : indBall 0 (-(R : ℤ)) ∈ Wt := h_eq ▸ hh_char_mem
+      have hR_mem : q3 0 (-(R : ℤ)) ∈ Wt := h_eq ▸ hh_char_mem
       have h2R : (2 : ℚ_[2]) ^ R ≠ 0 := by norm_num
-      have hscale : πLoc (diagGL ((2 : ℚ_[2]) ^ R) 1 h2R one_ne_zero) (indBall 0 (-(R : ℤ))) = indBall 0 0 := by
+      have hscale : πLoc (q24 ((2 : ℚ_[2]) ^ R) 1 h2R one_ne_zero) (q3 0 (-(R : ℤ))) = q3 0 0 := by
         ext z
         cases z with
         | none =>
-          change (indBall 0 (-(R : ℤ))).1 (mobius (diagGL ((2 : ℚ_[2]) ^ R) 1 h2R one_ne_zero)⁻¹ none) = 0
-          rw [diagGL_inv, mobius_diag_none]; rfl
+          change (q3 0 (-(R : ℤ))).1 (q6 (q24 ((2 : ℚ_[2]) ^ R) 1 h2R one_ne_zero)⁻¹ none) = 0
+          rw [q32, q29]; rfl
         | some x =>
-          change (indBall 0 (-(R : ℤ))).1 (mobius (diagGL ((2 : ℚ_[2]) ^ R) 1 h2R one_ne_zero)⁻¹ (some x)) = _
-          rw [diagGL_inv, mobius_diag_some, inv_one, div_one]
-          simp only [indBall, sub_zero, neg_neg, zpow_natCast, neg_zero, zpow_zero]
-          rw [norm_mul, norm_inv, padic2_norm_pow_two, ← zpow_neg, neg_neg, zpow_natCast]
+          change (q3 0 (-(R : ℤ))).1 (q6 (q24 ((2 : ℚ_[2]) ^ R) 1 h2R one_ne_zero)⁻¹ (some x)) = _
+          rw [q32, q13, inv_one, div_one]
+          simp only [q3, sub_zero, neg_neg, zpow_natCast, neg_zero, zpow_zero]
+          rw [norm_mul, norm_inv, q12, ← zpow_neg, neg_neg, zpow_natCast]
           have hiff : (2 : ℝ) ^ R * ‖x‖ ≤ (2 : ℝ) ^ R ↔ ‖x‖ ≤ 1 := by
             have hpos : (0 : ℝ) < (2 : ℝ) ^ R := by positivity
             constructor
@@ -1470,8 +1470,8 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
     · push Not at hξ_small
       have hξ0 : ξ j0 ≠ 0 := by
         intro h; rw [h, norm_zero] at hξ_small; linarith [show (0 : ℝ) < (2 : ℝ) ^ (-(R : ℤ)) by positivity]
-      -- Scale `h_char` by `z ↦ (ξ j0)⁻¹ * z` via `πLoc (diagGL (ξ j0) 1 hξ0 one_ne_zero)`!
-      let h1 : LocConstP1 := πLoc (diagGL (ξ j0) 1 hξ0 one_ne_zero) h_char
+      -- Scale `h_char` by `z ↦ (ξ j0)⁻¹ * z` via `πLoc (q24 (ξ j0) 1 hξ0 one_ne_zero)`!
+      let h1 : q11 := πLoc (q24 (ξ j0) 1 hξ0 one_ne_zero) h_char
       have hh1_mem : h1 ∈ Wt := hWt_inv _ _ hh_char_mem
       have hξ_norm : ‖ξ j0‖ = (2 : ℝ) ^ (-(ξ j0).valuation) := by
         simpa using Padic.norm_eq_zpow_neg_valuation hξ0
@@ -1483,12 +1483,12 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
       have hL_eq : (L : ℤ) = (R : ℤ) - (ξ j0).valuation := Int.toNat_of_nonneg (by omega)
       have hL_ge1 : 1 ≤ L := by omega
       have hh1_none : h1.1 none = 0 := by
-        change h_char.1 (mobius (diagGL (ξ j0) 1 hξ0 one_ne_zero)⁻¹ none) = 0
-        rw [diagGL_inv, mobius_diag_none]; exact hh_char_none
+        change h_char.1 (q6 (q24 (ξ j0) 1 hξ0 one_ne_zero)⁻¹ none) = 0
+        rw [q32, q29]; exact hh_char_none
       have hh1_some : ∀ x : ℚ_[2], h1.1 (some x) = if ‖x‖ ≤ (2 : ℝ) ^ L then e2 x else 0 := by
         intro x
-        change h_char.1 (mobius (diagGL (ξ j0) 1 hξ0 one_ne_zero)⁻¹ (some x)) = _
-        rw [diagGL_inv, mobius_diag_some, inv_one, div_one, hh_char_some]
+        change h_char.1 (q6 (q24 (ξ j0) 1 hξ0 one_ne_zero)⁻¹ (some x)) = _
+        rw [q32, q13, inv_one, div_one, hh_char_some]
         have hmul : ξ j0 * ((ξ j0)⁻¹ * x) = x := by field_simp [hξ0]
         rw [hmul]
         have hiff : ‖(ξ j0)⁻¹ * x‖ ≤ (2 : ℝ) ^ R ↔ ‖x‖ ≤ (2 : ℝ) ^ L := by
@@ -1511,15 +1511,15 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
                   congr 1; omega
         exact if_congr hiff rfl rfl
       -- Invert `h1` and subtract `1`: `h2(z) = h1(1/z) - 1 ∈ Wt`!
-      let h2 : LocConstP1 := πLoc swapGL h1 - constFunc 1
+      let h2 : q11 := πLoc q31 h1 - q50 1
       have hh2_mem : h2 ∈ Wt := Wt.sub_mem (hWt_inv _ _ hh1_mem) (hconst_le ⟨1, fun _ => rfl⟩)
       have hh2_none : h2.1 none = 0 := by
-        change h1.1 (mobius swapGL⁻¹ none) - 1 = 0
-        rw [swapGL_inv, mobius_swap_none, hh1_some]
-        simp [e2_zero]
+        change h1.1 (q6 q31⁻¹ none) - 1 = 0
+        rw [q38, q33, hh1_some]
+        simp [q66]
       have hh2_some_zero : h2.1 (some 0) = -1 := by
-        change h1.1 (mobius swapGL⁻¹ (some 0)) - 1 = -1
-        rw [swapGL_inv, mobius_swap_some]
+        change h1.1 (q6 q31⁻¹ (some 0)) - 1 = -1
+        rw [q38, q18]
         simp [hh1_none]
       have hh2_supp : ∀ x : ℚ_[2], ¬ ‖x‖ ≤ (2 : ℝ)⁻¹ → h2.1 (some x) = 0 := by
         intro x hx
@@ -1535,24 +1535,24 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
             exact zpow_le_zpow_right₀ (by norm_num) (by omega)
           exact one_le_zpow₀ (by norm_num) (by omega)
         have hx0 : x ≠ 0 := norm_pos_iff.mp ((by norm_num : (0 : ℝ) < 1).trans_le hx1)
-        change h1.1 (mobius swapGL⁻¹ (some x)) - 1 = 0
-        rw [swapGL_inv, mobius_swap_some, if_neg hx0, hh1_some]
+        change h1.1 (q6 q31⁻¹ (some x)) - 1 = 0
+        rw [q38, q18, if_neg hx0, hh1_some]
         have hinv_le1 : ‖x⁻¹‖ ≤ 1 := by rw [norm_inv]; exact inv_le_one_of_one_le₀ hx1
         have hinv_leL : ‖x⁻¹‖ ≤ (2 : ℝ) ^ L := hinv_le1.trans (one_le_pow₀ (by norm_num))
-        rw [if_pos hinv_leL, e2_eq_one_of_norm_le_one hinv_le1, sub_self]
+        rw [if_pos hinv_leL, q9 hinv_le1, sub_self]
       have hh2_re_nonpos : ∀ x : ℚ_[2], (h2.1 (some x)).re ≤ 0 := by
         intro x
-        change (h1.1 (mobius swapGL⁻¹ (some x)) - 1).re ≤ 0
-        rw [swapGL_inv, mobius_swap_some]
+        change (h1.1 (q6 q31⁻¹ (some x)) - 1).re ≤ 0
+        rw [q38, q18]
         by_cases hx0 : x = 0
         · simp [hx0, hh1_none]
         · simp only [hx0, ↓reduceIte, hh1_some]
           split_ifs
           · rw [Complex.sub_re, Complex.one_re]
-            have := (Complex.re_le_norm (e2 x⁻¹)).trans_eq (e2_norm x⁻¹)
+            have := (Complex.re_le_norm (e2 x⁻¹)).trans_eq (q60 x⁻¹)
             linarith
           · simp
-      -- Since `h2 ∈ LocConstP1`, pick `M2 ≥ 1` such that `h2` is constant on balls of radius `2^{-M2}`!
+      -- Since `h2 ∈ q11`, pick `M2 ≥ 1` such that `h2` is constant on balls of radius `2^{-M2}`!
       obtain ⟨-, ⟨M2_raw, hM2_raw⟩⟩ := h2.2
       let M2 : ℕ := max M2_raw 1
       have hM2 : ∀ x y : ℚ_[2], ‖x - y‖ ≤ (2 : ℝ) ^ (-(M2 : ℤ)) → h2.1 (some x) = h2.1 (some y) :=
@@ -1560,7 +1560,7 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
       -- Average `h2` over cosets of `2^{M2} ℤ_2` inside `2 ℤ_2`:
       -- `v_k = 2 * k` for `k : Fin (2 ^ (M2 - 1))`!
       let v : Fin (2 ^ (M2 - 1)) → ℚ_[2] := fun k => 2 * (k.val : ℚ_[2])
-      let h3 : LocConstP1 := ∑ k : Fin (2 ^ (M2 - 1)), πLoc (unipotent 2 (v k)) h2
+      let h3 : q11 := ∑ k : Fin (2 ^ (M2 - 1)), πLoc (unipotent 2 (v k)) h2
       have hh3_mem : h3 ∈ Wt := Wt.sum_mem fun k _ => hWt_inv _ _ hh2_mem
       let C : ℂ := ∑ k : Fin (2 ^ (M2 - 1)), h2.1 (some (v k))
       have hC_ne : C ≠ 0 := by
@@ -1577,32 +1577,32 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
             Finset.sum_nonpos fun x _ => hh2_re_nonpos (v x)
           linarith
         linarith
-      have hh3_eq : (C⁻¹ • h3) = indBall 0 1 := by
+      have hh3_eq : (C⁻¹ • h3) = q3 0 1 := by
         ext z
         cases z with
         | none =>
           change C⁻¹ * h3.1 none = 0
           dsimp [h3]
-          rw [locConstP1_sum_apply]
+          rw [q8]
           have hz : ∀ k : Fin (2 ^ (M2 - 1)), (πLoc (unipotent 2 (v k)) h2).1 none = 0 := fun k => by
-            change h2.1 (mobius (unipotent 2 (v k))⁻¹ none) = 0
-            rw [unipotent_inv, mobius_unipotent_none, hh2_none]
+            change h2.1 (q6 (unipotent 2 (v k))⁻¹ none) = 0
+            rw [q14, q10, hh2_none]
           rw [Finset.sum_eq_zero (fun k _ => hz k), mul_zero]
         | some x =>
           change C⁻¹ * h3.1 (some x) =
             if ‖x - 0‖ ≤ (2 : ℝ) ^ (-(1 : ℤ)) then 1 else 0
           dsimp [h3]
-          rw [locConstP1_sum_apply]
+          rw [q8]
           have h3eval : ∀ k : Fin (2 ^ (M2 - 1)),
               (πLoc (unipotent 2 (v k)) h2).1 (some x) = h2.1 (some (x + -(v k))) := fun k => by
-            change h2.1 (mobius (unipotent 2 (v k))⁻¹ (some x)) = _
-            rw [unipotent_inv, mobius_unipotent_some]
+            change h2.1 (q6 (unipotent 2 (v k))⁻¹ (some x)) = _
+            rw [q14, q2]
           simp_rw [h3eval]
           simp only [sub_zero, zpow_neg_one]
           by_cases hx : ‖x‖ ≤ (2 : ℝ)⁻¹
           · simp only [hx, ↓reduceIte]
             have hx2 : ‖x / 2‖ ≤ 1 := by
-              rw [norm_div, padic2_norm_two, div_inv_eq_mul]
+              rw [norm_div, q15, div_inv_eq_mul]
               linarith
             have hbij : ∃ e : Fin (2 ^ (M2 - 1)) ≃ Fin (2 ^ (M2 - 1)),
                 ∀ k, ‖(x + -(v k)) - v (e k)‖ ≤ (2 : ℝ) ^ (-(M2 : ℤ)) := by
@@ -1612,12 +1612,12 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
                 have hxk : ‖(x + -(v k)) / 2‖ ≤ 1 := by
                   have : (x + -(v k)) / 2 = x / 2 - (k.val : ℚ_[2]) := by dsimp [v]; ring
                   rw [this]
-                  exact (padic2_norm_sub_le_max _ _).trans (max_le hx2 (padic2_norm_nat_le_one _))
-                obtain ⟨l, hl, huniq⟩ := exists_unique_coset_rep_zero (M2 - 1) ((x + -(v k)) / 2) hxk
+                  exact (q7 _ _).trans (max_le hx2 (q5 _))
+                obtain ⟨l, hl, huniq⟩ := q16 (M2 - 1) ((x + -(v k)) / 2) hxk
                 refine ⟨l, ?_, ?_⟩
                 · dsimp only
                   have : (x + -(v k)) - v l = 2 * ((x + -(v k)) / 2 - (l.val : ℚ_[2])) := by dsimp [v]; ring
-                  rw [this, norm_mul, padic2_norm_two]
+                  rw [this, norm_mul, q15]
                   calc (2 : ℝ)⁻¹ * ‖(x + -(v k)) / 2 - (l.val : ℚ_[2])‖
                     _ ≤ (2 : ℝ)⁻¹ * (2 : ℝ) ^ (-((M2 - 1 : ℕ) : ℤ)) := mul_le_mul_of_nonneg_left hl (by positivity)
                     _ = (2 : ℝ) ^ (-(M2 : ℤ)) := by
@@ -1625,7 +1625,7 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
                 · intro l' hl'
                   apply huniq
                   have : (x + -(v k)) / 2 - (l'.val : ℚ_[2]) = ((x + -(v k)) - v l') / 2 := by dsimp [v]; ring
-                  rw [this, norm_div, padic2_norm_two, div_inv_eq_mul]
+                  rw [this, norm_div, q15, div_inv_eq_mul]
                   calc ‖(x + -(v k)) - v l'‖ * 2
                     _ ≤ (2 : ℝ) ^ (-(M2 : ℤ)) * 2 := mul_le_mul_of_nonneg_right hl' (by norm_num)
                     _ = (2 : ℝ) ^ (-((M2 - 1 : ℕ) : ℤ)) := by
@@ -1641,14 +1641,14 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
                 have hsub : ‖v k1 - v k2‖ ≤ (2 : ℝ) ^ (-(M2 : ℤ)) := by
                   have : v k1 - v k2 = ((x + -(v k2)) - v (f k2)) - ((x + -(v k1)) - v (f k2)) := by ring
                   rw [this]
-                  exact (padic2_norm_sub_le_max _ _).trans (max_le h2 h1)
+                  exact (q7 _ _).trans (max_le h2 h1)
                 have hsub' : ‖(k1.val : ℚ_[2]) - (k2.val : ℚ_[2])‖ ≤ (2 : ℝ) ^ (-((M2 - 1 : ℕ) : ℤ)) := by
                   have : (k1.val : ℚ_[2]) - (k2.val : ℚ_[2]) = (v k1 - v k2) / 2 := by dsimp [v]; ring
-                  rw [this, norm_div, padic2_norm_two, div_inv_eq_mul]
+                  rw [this, norm_div, q15, div_inv_eq_mul]
                   calc ‖v k1 - v k2‖ * 2 ≤ (2 : ℝ) ^ (-(M2 : ℤ)) * 2 := mul_le_mul_of_nonneg_right hsub (by norm_num)
                     _ = (2 : ℝ) ^ (-((M2 - 1 : ℕ) : ℤ)) := by
                       rw [← zpow_add_one₀ (by norm_num : (2 : ℝ) ≠ 0)]; congr 1; omega
-                obtain ⟨l, -, huniq⟩ := exists_unique_coset_rep_zero (M2 - 1) (k1.val : ℚ_[2]) (padic2_norm_nat_le_one k1.val)
+                obtain ⟨l, -, huniq⟩ := q16 (M2 - 1) (k1.val : ℚ_[2]) (q5 k1.val)
                 exact (huniq k1 (by simp)).trans (huniq k2 hsub').symm
               exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf_inj), hf_spec⟩
             obtain ⟨e, he⟩ := hbij
@@ -1664,46 +1664,46 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
               apply hh2_supp
               have hvk : ‖-(v k)‖ ≤ (2 : ℝ)⁻¹ := by
                 dsimp [v]
-                rw [norm_neg, norm_mul, padic2_norm_two]
+                rw [norm_neg, norm_mul, q15]
                 calc (2 : ℝ)⁻¹ * ‖(k.val : ℚ_[2])‖ ≤ (2 : ℝ)⁻¹ * 1 :=
-                      mul_le_mul_of_nonneg_left (padic2_norm_nat_le_one _) (by positivity)
+                      mul_le_mul_of_nonneg_left (q5 _) (by positivity)
                   _ = (2 : ℝ)⁻¹ := mul_one _
               have hlt : ‖-(v k)‖ < ‖x‖ := hvk.trans_lt (not_le.mp hx)
               rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (ne_of_gt hlt), max_eq_left hlt.le]
               exact hx
             simp [hzero]
-      have hind1 : indBall 0 1 ∈ Wt := hh3_eq ▸ Wt.smul_mem C⁻¹ hh3_mem
-      have hscale : πLoc (diagGL (2 : ℚ_[2])⁻¹ 1 (by norm_num) one_ne_zero) (indBall 0 1) = indBall 0 0 := by
+      have hind1 : q3 0 1 ∈ Wt := hh3_eq ▸ Wt.smul_mem C⁻¹ hh3_mem
+      have hscale : πLoc (q24 (2 : ℚ_[2])⁻¹ 1 (by norm_num) one_ne_zero) (q3 0 1) = q3 0 0 := by
         ext z
         cases z with
         | none =>
-          change (indBall 0 1).1 (mobius (diagGL (2 : ℚ_[2])⁻¹ 1 (by norm_num) one_ne_zero)⁻¹ none) = 0
-          rw [diagGL_inv, mobius_diag_none]; rfl
+          change (q3 0 1).1 (q6 (q24 (2 : ℚ_[2])⁻¹ 1 (by norm_num) one_ne_zero)⁻¹ none) = 0
+          rw [q32, q29]; rfl
         | some x =>
-          change (indBall 0 1).1 (mobius (diagGL (2 : ℚ_[2])⁻¹ 1 (by norm_num) one_ne_zero)⁻¹ (some x)) = _
-          rw [diagGL_inv, mobius_diag_some, inv_inv, inv_one, div_one]
-          simp only [indBall, sub_zero, zpow_neg_one, neg_zero, zpow_zero]
-          rw [norm_mul, padic2_norm_two]
+          change (q3 0 1).1 (q6 (q24 (2 : ℚ_[2])⁻¹ 1 (by norm_num) one_ne_zero)⁻¹ (some x)) = _
+          rw [q32, q13, inv_inv, inv_one, div_one]
+          simp only [q3, sub_zero, zpow_neg_one, neg_zero, zpow_zero]
+          rw [norm_mul, q15]
           have hiff : (2 : ℝ)⁻¹ * ‖x‖ ≤ (2 : ℝ)⁻¹ ↔ ‖x‖ ≤ 1 := by
             constructor <;> intro h <;> linarith
           exact if_congr hiff rfl rfl
       exact hscale ▸ hWt_inv _ _ hind1
-  -- Step 4: Every ball indicator `indBall a r` lies in `Wt`, hence EVERY `f ∈ LocConstP1` lies in `Wt`!
-  have hind_any : ∀ (a : ℚ_[2]) (r : ℕ), indBall a (r : ℤ) ∈ Wt := by
+  -- Step 4: Every ball indicator `q3 a r` lies in `Wt`, hence EVERY `f ∈ q11` lies in `Wt`!
+  have hind_any : ∀ (a : ℚ_[2]) (r : ℕ), q3 a (r : ℤ) ∈ Wt := by
     intro a r
     have h2r : (2 : ℚ_[2]) ^ r ≠ 0 := by norm_num
-    have hact : πLoc (unipotent 2 a * diagGL ((2 : ℚ_[2]) ^ r) 1 h2r one_ne_zero) (indBall 0 0) = indBall a (r : ℤ) := by
+    have hact : πLoc (unipotent 2 a * q24 ((2 : ℚ_[2]) ^ r) 1 h2r one_ne_zero) (q3 0 0) = q3 a (r : ℤ) := by
       ext z
       cases z with
       | none =>
-        change (indBall 0 0).1 (mobius (unipotent 2 a * diagGL ((2 : ℚ_[2]) ^ r) 1 h2r one_ne_zero)⁻¹ none) = 0
-        rw [mul_inv_rev, mobius_mul, unipotent_inv, diagGL_inv, mobius_unipotent_none, mobius_diag_none]; rfl
+        change (q3 0 0).1 (q6 (unipotent 2 a * q24 ((2 : ℚ_[2]) ^ r) 1 h2r one_ne_zero)⁻¹ none) = 0
+        rw [mul_inv_rev, q22, q14, q32, q10, q29]; rfl
       | some x =>
-        change (indBall 0 0).1 (mobius (unipotent 2 a * diagGL ((2 : ℚ_[2]) ^ r) 1 h2r one_ne_zero)⁻¹ (some x)) = _
-        rw [mul_inv_rev, mobius_mul, unipotent_inv, diagGL_inv, mobius_unipotent_some, mobius_diag_some,
+        change (q3 0 0).1 (q6 (unipotent 2 a * q24 ((2 : ℚ_[2]) ^ r) 1 h2r one_ne_zero)⁻¹ (some x)) = _
+        rw [mul_inv_rev, q22, q14, q32, q2, q13,
           inv_one, div_one]
-        simp only [indBall, sub_zero, neg_zero, zpow_zero]
-        rw [norm_mul, norm_inv, padic2_norm_pow_two, ← zpow_neg, neg_neg, zpow_natCast]
+        simp only [q3, sub_zero, neg_zero, zpow_zero]
+        rw [norm_mul, norm_inv, q12, ← zpow_neg, neg_neg, zpow_natCast]
         have hsub : x + -a = x - a := by ring
         rw [hsub]
         have hiff : (2 : ℝ) ^ r * ‖x - a‖ ≤ 1 ↔ ‖x - a‖ ≤ (2 : ℝ) ^ (-(r : ℤ)) := by
@@ -1722,31 +1722,31 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
     exact hact ▸ hWt_inv _ _ hind0
   rw [eq_top_iff]
   intro v _
-  obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective constSubmodule v
+  obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective q1 v
   suffices hf_mem : f ∈ Wt from hf_mem
   obtain ⟨⟨Rf, hRf⟩, ⟨Mf, hMf⟩⟩ := f.2
   let uk : Fin (2 ^ (Rf + Mf)) → ℚ_[2] := fun k => (k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(Rf : ℤ))
-  have hf_eq : f = constFunc (f.1 none) +
-      ∑ k : Fin (2 ^ (Rf + Mf)), (f.1 (some (uk k)) - f.1 none) • indBall (uk k) (Mf : ℤ) := by
+  have hf_eq : f = q50 (f.1 none) +
+      ∑ k : Fin (2 ^ (Rf + Mf)), (f.1 (some (uk k)) - f.1 none) • q3 (uk k) (Mf : ℤ) := by
     ext z
     cases z with
     | none =>
-      change f.1 none = f.1 none + (∑ k : Fin (2 ^ (Rf + Mf)), (f.1 (some (uk k)) - f.1 none) • indBall (uk k) (Mf : ℤ)).1 none
-      rw [locConstP1_sum_apply]
-      have hz : ∀ k : Fin (2 ^ (Rf + Mf)), ((f.1 (some (uk k)) - f.1 none) • indBall (uk k) (Mf : ℤ)).1 none = 0 :=
-        fun k => by simp [indBall]
+      change f.1 none = f.1 none + (∑ k : Fin (2 ^ (Rf + Mf)), (f.1 (some (uk k)) - f.1 none) • q3 (uk k) (Mf : ℤ)).1 none
+      rw [q8]
+      have hz : ∀ k : Fin (2 ^ (Rf + Mf)), ((f.1 (some (uk k)) - f.1 none) • q3 (uk k) (Mf : ℤ)).1 none = 0 :=
+        fun k => by simp [q3]
       rw [Finset.sum_eq_zero (fun k _ => hz k), add_zero]
     | some x =>
       change f.1 (some x) = f.1 none +
-        (∑ k : Fin (2 ^ (Rf + Mf)), (f.1 (some (uk k)) - f.1 none) • indBall (uk k) (Mf : ℤ)).1 (some x)
-      rw [locConstP1_sum_apply]
+        (∑ k : Fin (2 ^ (Rf + Mf)), (f.1 (some (uk k)) - f.1 none) • q3 (uk k) (Mf : ℤ)).1 (some x)
+      rw [q8]
       have hfeval : ∀ k : Fin (2 ^ (Rf + Mf)),
-          ((f.1 (some (uk k)) - f.1 none) • indBall (uk k) (Mf : ℤ)).1 (some x) =
+          ((f.1 (some (uk k)) - f.1 none) • q3 (uk k) (Mf : ℤ)).1 (some x) =
           (f.1 (some (uk k)) - f.1 none) * (if ‖x - uk k‖ ≤ (2 : ℝ) ^ (-(Mf : ℤ)) then 1 else 0) :=
         fun _ => rfl
       simp_rw [hfeval]
       by_cases hxR : ‖x‖ ≤ (2 : ℝ) ^ Rf
-      · obtain ⟨k0, hk0, huniq⟩ := exists_unique_coset_rep Rf Mf x hxR
+      · obtain ⟨k0, hk0, huniq⟩ := q19 Rf Mf x hxR
         rw [Finset.sum_eq_single k0]
         · rw [if_pos hk0, mul_one, hMf x (uk k0) hk0]; ring
         · intro k _ hkne
@@ -1757,13 +1757,13 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
           intro k hk
           have huk : ‖uk k‖ ≤ (2 : ℝ) ^ Rf := by
             dsimp [uk]
-            rw [norm_mul, padic2_norm_zpow_two, neg_neg, zpow_natCast]
+            rw [norm_mul, q4, neg_neg, zpow_natCast]
             calc ‖(k.val : ℚ_[2])‖ * (2 : ℝ) ^ Rf ≤ 1 * (2 : ℝ) ^ Rf :=
-                  mul_le_mul_of_nonneg_right (padic2_norm_nat_le_one _) (by positivity)
+                  mul_le_mul_of_nonneg_right (q5 _) (by positivity)
               _ = (2 : ℝ) ^ Rf := one_mul _
           have hlt : ‖uk k‖ < ‖x‖ := huk.trans_lt (not_le.mp hxR)
           have hnorm_sub : ‖x - uk k‖ = ‖x‖ :=
-            (padic2_norm_sub_eq_max (ne_of_gt hlt)).trans (max_eq_left hlt.le)
+            (q27 (ne_of_gt hlt)).trans (max_eq_left hlt.le)
           rw [hnorm_sub] at hk
           have hle : (2 : ℝ) ^ (-(Mf : ℤ)) ≤ (2 : ℝ) ^ Rf := by
             rw [← zpow_natCast]; exact zpow_le_zpow_right₀ (by norm_num) (by omega)
@@ -1779,7 +1779,7 @@ private lemma πSt_isIrreducible : IsIrreducible πSt := by
 
 /-! ### Part 7: Explicit integral `I(n)` on `v = [𝟙_{ℤ_2}]` and disproof of `main` -/
 
-private noncomputable def Fn (n : ℕ) : LocConstP1 :=
+private noncomputable def Fn (n : ℕ) : q11 :=
   ⟨fun z => match z with
       | none => 0
       | some x => if ‖x‖ ≤ (2 : ℝ) ^ n then e2 (-x) else 0,
@@ -1795,60 +1795,60 @@ private noncomputable def Fn (n : ℕ) : LocConstP1 :=
         · intro hx
           have : y = x - (x - y) := by ring
           rw [this]
-          exact (padic2_norm_sub_le_max _ _).trans (max_le hx (hxy1.trans h1n))
+          exact (q7 _ _).trans (max_le hx (hxy1.trans h1n))
         · intro hy
           have : x = (x - y) + y := by ring
           rw [this]
           exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le (hxy1.trans h1n) hy)
       have he2 : e2 (-x) = e2 (-y) := by
         have : -x = -(x - y) + (-y) := by ring
-        rw [this, e2_add, e2_eq_one_of_norm_le_one (by rw [norm_neg]; exact hxy1), one_mul]
+        rw [this, q45, q9 (by rw [norm_neg]; exact hxy1), one_mul]
       simp [hiff, he2]⟩⟩⟩
 
-private lemma hasUnipotentIntegral_Fn (n : ℕ) :
-    HasUnipotentIntegral e2 πSt (Submodule.mkQ constSubmodule (indBall 0 0)) n
-      (Submodule.mkQ constSubmodule (Fn n)) := by
+private lemma q37 (n : ℕ) :
+    HasUnipotentIntegral e2 πSt (Submodule.mkQ q1 (q3 0 0)) n
+      (Submodule.mkQ q1 (Fn n)) := by
   refine ⟨0, fun m _ => ?_⟩
   simp only [Nat.cast_ofNat]
   have hrew : ((2 : ℂ) ^ m)⁻¹ •
       ∑ k : Fin (2 ^ (n + m)),
         e2 (-((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) •
           πSt (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))))
-            (Submodule.mkQ constSubmodule (indBall 0 0)) =
-      Submodule.mkQ constSubmodule
+            (Submodule.mkQ q1 (q3 0 0)) =
+      Submodule.mkQ q1
         (((2 : ℂ) ^ m)⁻¹ •
           ∑ k : Fin (2 ^ (n + m)),
             e2 (-((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) •
-              πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (indBall 0 0)) := by
+              πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (q3 0 0)) := by
     rw [map_smul, map_sum]
     congr 1
   rw [hrew]
   have heq : ((2 : ℂ) ^ m)⁻¹ •
       ∑ k : Fin (2 ^ (n + m)),
         e2 (-((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) •
-          πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (indBall 0 0) = Fn n := by
+          πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (q3 0 0) = Fn n := by
     ext z
     cases z with
     | none =>
       change ((2 : ℂ) ^ m)⁻¹ * (∑ k : Fin (2 ^ (n + m)),
           e2 (-((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) •
-            πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (indBall 0 0)).1 none = 0
-      rw [locConstP1_sum_apply]
-      simp [πLoc, unipotent_inv, mobius_unipotent_none, indBall]
+            πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (q3 0 0)).1 none = 0
+      rw [q8]
+      simp [πLoc, q14, q10, q3]
     | some x =>
       change ((2 : ℂ) ^ m)⁻¹ * (∑ k : Fin (2 ^ (n + m)),
           e2 (-((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) •
-            πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (indBall 0 0)).1 (some x) =
+            πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (q3 0 0)).1 (some x) =
         if ‖x‖ ≤ (2 : ℝ) ^ n then e2 (-x) else 0
-      rw [locConstP1_sum_apply]
+      rw [q8]
       have hsum_eval : ∀ k : Fin (2 ^ (n + m)),
           (e2 (-((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) •
-            πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (indBall 0 0)).1 (some x) =
+            πLoc (unipotent 2 ((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) (q3 0 0)).1 (some x) =
           e2 (-((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) *
             (if ‖x + -((k.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))‖ ≤ 1 then (1 : ℂ) else 0) := by
         intro k
-        change e2 _ * (indBall 0 0).1 (mobius (unipotent 2 _)⁻¹ (some x)) = _
-        simp [unipotent_inv, mobius_unipotent_some, indBall]
+        change e2 _ * (q3 0 0).1 (q6 (unipotent 2 _)⁻¹ (some x)) = _
+        simp [q14, q2, q3]
       simp_rw [hsum_eval]
       -- Reindex `k : Fin (2 ^ (n + m))` as `(q, r) : Fin (2 ^ n) × Fin (2 ^ m)` via `k = r * 2^n + q`!
       let e : Fin (2 ^ n) × Fin (2 ^ m) ≃ Fin (2 ^ (n + m)) :=
@@ -1881,10 +1881,10 @@ private lemma hasUnipotentIntegral_Fn (n : ℕ) :
           rw [add_mul, mul_assoc, ← zpow_natCast, ← zpow_add₀ (by norm_num)]
           simp
         rw [hsplit]
-        have hr1 : ‖(r.val : ℚ_[2])‖ ≤ 1 := padic2_norm_nat_le_one r.val
+        have hr1 : ‖(r.val : ℚ_[2])‖ ≤ 1 := q5 r.val
         have he2_eq : e2 (-((r.val : ℚ_[2]) + (q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) =
             e2 (-((q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) := by
-          rw [neg_add, e2_add, e2_eq_one_of_norm_le_one (by simpa using hr1), one_mul]
+          rw [neg_add, q45, q9 (by simpa using hr1), one_mul]
         have hiff : ‖x + -((r.val : ℚ_[2]) + (q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))‖ ≤ 1 ↔
             ‖x - (q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))‖ ≤ 1 := by
           have heq1 : x + -((r.val : ℚ_[2]) + (q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))) =
@@ -1897,7 +1897,7 @@ private lemma hasUnipotentIntegral_Fn (n : ℕ) :
             rw [this]
             exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le h hr1)
           · intro h
-            exact (padic2_norm_sub_le_max _ _).trans (max_le h hr1)
+            exact (q7 _ _).trans (max_le h hr1)
         rw [he2_eq, if_congr hiff rfl rfl]
       rw [Finset.sum_congr rfl (fun qr _ => hterm qr), Fintype.sum_prod_type]
       have hinner : ∀ q : Fin (2 ^ n),
@@ -1914,7 +1914,7 @@ private lemma hasUnipotentIntegral_Fn (n : ℕ) :
         inv_mul_cancel₀ (pow_ne_zero m (by norm_num : (2 : ℂ) ≠ 0)), one_mul]
       by_cases hxn : ‖x‖ ≤ (2 : ℝ) ^ n
       · simp only [hxn, ↓reduceIte]
-        obtain ⟨q0, hq0, huniq⟩ := exists_unique_coset_rep n 0 x hxn
+        obtain ⟨q0, hq0, huniq⟩ := q19 n 0 x hxn
         simp only [Nat.cast_zero, neg_zero, zpow_zero] at hq0 huniq
         let q0' : Fin (2 ^ n) := ⟨q0.val, by simpa using q0.isLt⟩
         rw [Finset.sum_eq_single q0']
@@ -1922,8 +1922,8 @@ private lemma hasUnipotentIntegral_Fn (n : ℕ) :
           have : -x = -(x - (q0'.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))) +
               -((q0'.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))) := by ring
           have he1 : e2 (-(x - (q0'.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ)))) = 1 :=
-            e2_eq_one_of_norm_le_one (by rw [norm_neg]; exact hq0)
-          rw [this, e2_add, he1, one_mul]
+            q9 (by rw [norm_neg]; exact hq0)
+          rw [this, q45, he1, one_mul]
         · intro q _ hqne
           have hnot : ¬ ‖x - (q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))‖ ≤ 1 := by
             intro h
@@ -1934,23 +1934,23 @@ private lemma hasUnipotentIntegral_Fn (n : ℕ) :
       · simp only [hxn, ↓reduceIte]
         refine Finset.sum_eq_zero fun q _ => ?_
         have hq_norm : ‖(q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))‖ ≤ (2 : ℝ) ^ n := by
-          rw [norm_mul, padic2_norm_zpow_two, neg_neg, zpow_natCast]
+          rw [norm_mul, q4, neg_neg, zpow_natCast]
           calc ‖(q.val : ℚ_[2])‖ * (2 : ℝ) ^ n ≤ 1 * (2 : ℝ) ^ n :=
-                mul_le_mul_of_nonneg_right (padic2_norm_nat_le_one _) (by positivity)
+                mul_le_mul_of_nonneg_right (q5 _) (by positivity)
             _ = (2 : ℝ) ^ n := one_mul _
         have hlt : ‖(q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))‖ < ‖x‖ :=
           hq_norm.trans_lt (not_le.mp hxn)
         have hgt1 : 1 < ‖x - (q.val : ℚ_[2]) * (2 : ℚ_[2]) ^ (-(n : ℤ))‖ := by
-          rw [padic2_norm_sub_eq_max (ne_of_gt hlt), max_eq_left hlt.le]
+          rw [q27 (ne_of_gt hlt), max_eq_left hlt.le]
           exact (one_le_pow₀ (by norm_num)).trans_lt (not_le.mp hxn)
         rw [if_neg (not_le.mpr hgt1), mul_zero]
-  exact congrArg (Submodule.mkQ constSubmodule) heq
+  exact congrArg (Submodule.mkQ q1) heq
 
-private lemma Fn_ne_succ (n : ℕ) :
-    Submodule.mkQ constSubmodule (Fn n) ≠ Submodule.mkQ constSubmodule (Fn (n + 1)) := by
+private lemma q65 (n : ℕ) :
+    Submodule.mkQ q1 (Fn n) ≠ Submodule.mkQ q1 (Fn (n + 1)) := by
   intro heq
-  have hmem : Fn (n + 1) - Fn n ∈ constSubmodule :=
-    (Submodule.Quotient.eq constSubmodule).mp heq.symm
+  have hmem : Fn (n + 1) - Fn n ∈ q1 :=
+    (Submodule.Quotient.eq q1).mp heq.symm
   obtain ⟨c, hc⟩ := hmem
   have hc0 : c = 0 := by
     have hnone := hc none
@@ -1958,13 +1958,13 @@ private lemma Fn_ne_succ (n : ℕ) :
   let x0 : ℚ_[2] := (2 : ℚ_[2]) ^ (-((n + 1 : ℕ) : ℤ))
   have hx0_norm : ‖x0‖ = (2 : ℝ) ^ (n + 1) := by
     dsimp [x0]
-    rw [padic2_norm_zpow_two, neg_neg, ← Nat.cast_succ, zpow_natCast]
+    rw [q4, neg_neg, ← Nat.cast_succ, zpow_natCast]
   have hpt := hc (some x0)
   rw [hc0] at hpt
   change (Fn (n + 1)).1 (some x0) - (Fn n).1 (some x0) = 0 at hpt
   have hlt : (2 : ℝ) ^ n < (2 : ℝ) ^ (n + 1) := pow_lt_pow_right₀ (by norm_num) (Nat.lt_succ_self n)
   simp only [Fn, hx0_norm, le_refl, ↓reduceIte, not_le.mpr hlt, sub_zero] at hpt
-  have hnorm1 : ‖e2 (-x0)‖ = 1 := e2_norm (-x0)
+  have hnorm1 : ‖e2 (-x0)‖ = 1 := q60 (-x0)
   rw [hpt, norm_zero] at hnorm1
   exact zero_ne_one hnorm1
 
@@ -1974,17 +1974,17 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_286022.main) := by
   intro hmain
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   specialize hmain 2 Mo286022Proof.e2
-    Mo286022Proof.e2_continuous
-    Mo286022Proof.e2_add
-    Mo286022Proof.e2_norm
-    Mo286022Proof.e2_exists_ne_one
+    Mo286022Proof.q58
+    Mo286022Proof.q45
+    Mo286022Proof.q60
+    Mo286022Proof.q52
     Mo286022Proof.St
     Mo286022Proof.πSt
-    Mo286022Proof.πSt_isAdmissible
-    Mo286022Proof.πSt_isIrreducible
-    Mo286022Proof.πSt_not_finiteDimensional
-    (Submodule.mkQ Mo286022Proof.constSubmodule (Mo286022Proof.indBall 0 0))
-    (fun n => Submodule.mkQ Mo286022Proof.constSubmodule (Mo286022Proof.Fn n))
-    (fun n _ => Mo286022Proof.hasUnipotentIntegral_Fn n)
+    Mo286022Proof.q51
+    Mo286022Proof.q48
+    Mo286022Proof.q36
+    (Submodule.mkQ Mo286022Proof.q1 (Mo286022Proof.q3 0 0))
+    (fun n => Submodule.mkQ Mo286022Proof.q1 (Mo286022Proof.Fn n))
+    (fun n _ => Mo286022Proof.q37 n)
   obtain ⟨N, -, hstab⟩ := hmain
-  exact Mo286022Proof.Fn_ne_succ (N + 1) (hstab (N + 1) (Nat.lt_succ_self N))
+  exact Mo286022Proof.q65 (N + 1) (hstab (N + 1) (Nat.lt_succ_self N))
