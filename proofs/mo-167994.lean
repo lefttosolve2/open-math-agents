@@ -15,30 +15,34 @@ open scoped BigOperators RealInnerProductSpace
 namespace OMA
 namespace S_mo_167994
 
+noncomputable section
+
 universe u v w
 
 variable {G : Type u} [Group G]
 
-private abbrev cayley (S : Finset G) := SimpleGraph.mulCayley (S : Set G)
-private abbrev Aut (S : Finset G) := graphAutomorphisms (cayley S)
+abbrev Gen (S : Finset G) : Prop := Subgroup.closure (S : Set G) = ⊤
 
-private abbrev act {S : Finset G} (a : Aut S) (x : G) : G := a.val x
+abbrev cayley (S : Finset G) := SimpleGraph.mulCayley (S : Set G)
+abbrev Aut (S : Finset G) := graphAutomorphisms (cayley S)
+
+abbrev act {S : Finset G} (a : Aut S) (x : G) : G := a.val x
 
 @[simp] private theorem act_one {S : Finset G} (x : G) : act (1 : Aut S) x = x := rfl
 @[simp] private theorem act_mul {S : Finset G} (a b : Aut S) (x : G) :
     act (a * b) x = act a (act b x) := rfl
 
-private theorem act_adj {S : Finset G} (a : Aut S) (x y : G) :
+theorem act_adj {S : Finset G} (a : Aut S) (x y : G) :
     (cayley S).Adj (act a x) (act a y) ↔ (cayley S).Adj x y :=
   a.property x y
 
-private theorem act_inv_act {S : Finset G} (a : Aut S) (x : G) :
+theorem act_inv_act {S : Finset G} (a : Aut S) (x : G) :
     act a⁻¹ (act a x) = x := by rw [← act_mul, inv_mul_cancel, act_one]
 
-private theorem act_act_inv {S : Finset G} (a : Aut S) (x : G) :
+theorem act_act_inv {S : Finset G} (a : Aut S) (x : G) :
     act a (act a⁻¹ x) = x := by rw [← act_mul, mul_inv_cancel, act_one]
 
-private def root (S : Finset G) : Subgroup (Aut S) where
+def root (S : Finset G) : Subgroup (Aut S) where
   carrier := {a | act a 1 = 1}
   one_mem' := rfl
   mul_mem' := by
@@ -53,14 +57,14 @@ private def root (S : Finset G) : Subgroup (Aut S) where
     change act a⁻¹ 1 = 1
     exact ((congrArg (act a⁻¹) ha).symm.trans (act_inv_act a 1))
 
-private abbrev eval {S : Finset G} (k : root S) (x : G) := act k.val x
+abbrev eval {S : Finset G} (k : root S) (x : G) := act k.val x
 
 @[simp] private theorem eval_root {S : Finset G} (k : root S) : eval k 1 = 1 := k.property
 @[simp] private theorem eval_one {S : Finset G} (x : G) : eval (1 : root S) x = x := rfl
 @[simp] private theorem eval_mul {S : Finset G} (k l : root S) (x : G) :
     eval (k * l) x = eval k (eval l x) := rfl
 
-private def left (S : Finset G) : G →* Aut S where
+def left (S : Finset G) : G →* Aut S where
   toFun g := ⟨Equiv.mulLeft g, fun _ _ => SimpleGraph.mulCayley_adj_mul_iff_right⟩
   map_one' := Subtype.ext (Equiv.ext fun x => one_mul x)
   map_mul' g h := Subtype.ext (Equiv.ext fun x => mul_assoc g h x)
@@ -68,7 +72,7 @@ private def left (S : Finset G) : G →* Aut S where
 @[simp] private theorem act_left {S : Finset G} (g x : G) :
     act (left S g) x = g * x := rfl
 
-private theorem finite_neighbors (S : Finset G) (x : G) :
+theorem finite_neighbors (S : Finset G) (x : G) :
     (insert x ((cayley S).neighborSet x)).Finite := by
   classical
   refine Set.Finite.insert _ (((S.finite_toSet.image (fun s => x * s)).union
@@ -78,7 +82,7 @@ private theorem finite_neighbors (S : Finset G) (x : G) :
   · exact Or.inl ⟨s, hs, h⟩
   · exact Or.inr ⟨s, hs, by change x * s⁻¹ = y; rw [h, mul_assoc, mul_inv_cancel, mul_one]⟩
 
-private theorem orbit_finite {S : Finset G} (hS : Subgroup.closure (S : Set G) = ⊤)
+theorem orbit_finite {S : Finset G} (hS : Gen S)
     (x : G) : (Set.range fun k : root S => eval k x).Finite := by
   classical
   have hx : x ∈ Subgroup.closure (S : Set G) := hS.symm ▸ Subgroup.mem_top x
@@ -101,76 +105,76 @@ private theorem orbit_finite {S : Finset G} (hS : Subgroup.closure (S : Set G) =
     · exact Or.inr ((act_adj k.val _ _).mpr
         ((SimpleGraph.mulCayley_adj' _ _ _).mpr ⟨h, y, hy, Or.inr (by simp [mul_assoc])⟩))
 
-private def Agree {S : Finset G} (s : Finset G) (k l : root S) : Prop :=
+def Agree {S : Finset G} (s : Finset G) (k l : root S) : Prop :=
   ∀ x ∈ s, eval k x = eval l x
 
-private def restrictionSetoid (S s : Finset G) : Setoid (root S) where
+def restrictionSetoid (S s : Finset G) : Setoid (root S) where
   r := Agree s
   iseqv := ⟨fun _ _ _ => rfl, fun h x hx => (h x hx).symm,
     fun h j x hx => (h x hx).trans (j x hx)⟩
 
-private abbrev Restriction (S s : Finset G) := Quotient (restrictionSetoid S s)
+abbrev Res (S s : Finset G) := Quotient (restrictionSetoid S s)
 
-private def restriction {S : Finset G} (s : Finset G) (k : root S) : Restriction S s :=
+def restriction {S : Finset G} (s : Finset G) (k : root S) : Res S s :=
   Quotient.mk _ k
 
-private theorem restriction_eq {S s : Finset G} {k l : root S} :
+theorem restriction_eq {S s : Finset G} {k l : root S} :
     restriction s k = restriction s l ↔ Agree s k l :=
   ⟨Quotient.exact, Quotient.sound (s := restrictionSetoid S s)⟩
 
-private theorem restriction_surjective (S s : Finset G) :
+theorem rsurj (S s : Finset G) :
     Function.Surjective (restriction (S := S) s) := Quotient.mk_surjective
 
-private theorem restriction_finite {S : Finset G}
-    (hS : Subgroup.closure (S : Set G) = ⊤) (s : Finset G) : Finite (Restriction S s) := by
+theorem restriction_finite {S : Finset G}
+    (hS : Gen S) (s : Finset G) : Finite (Res S s) := by
   classical
   let O (x : s) := Set.range fun k : root S => eval k x.val
   letI (x : s) : Finite (O x) := (orbit_finite hS x.val).to_subtype
-  let f : Restriction S s → ∀ x : s, O x := Quotient.lift
+  let f : Res S s → ∀ x : s, O x := Quotient.lift
     (fun k x => ⟨eval k x.val, ⟨k, rfl⟩⟩)
     (fun _ _ h => funext fun x => Subtype.ext (h x.val x.property))
   exact Finite.of_injective f (by
     intro a b hab
-    obtain ⟨k, rfl⟩ := restriction_surjective S s a
-    obtain ⟨l, rfl⟩ := restriction_surjective S s b
+    obtain ⟨k, rfl⟩ := rsurj S s a
+    obtain ⟨l, rfl⟩ := rsurj S s b
     exact restriction_eq.mpr fun x hx =>
       congrArg Subtype.val (congrFun hab ⟨x, hx⟩))
 
-private noncomputable def restrictionFintype {S : Finset G}
-    (hS : Subgroup.closure (S : Set G) = ⊤) (s : Finset G) : Fintype (Restriction S s) :=
-  @Fintype.ofFinite (Restriction S s) (restriction_finite hS s)
+def rfint {S : Finset G}
+    (hS : Gen S) (s : Finset G) : Fintype (Res S s) :=
+  @Fintype.ofFinite (Res S s) (restriction_finite hS s)
 
-private def restrictTo {S s t : Finset G} (hst : s ⊆ t) :
-    Restriction S t → Restriction S s :=
+def restrictTo {S s t : Finset G} (hst : s ⊆ t) :
+    Res S t → Res S s :=
   Quotient.lift (restriction s) (fun _ _ h =>
     restriction_eq.mpr fun x hx => h x (hst hx))
 
-private def postcompose {S : Finset G} (s : Finset G) (a : root S) :
-    Restriction S s → Restriction S s :=
+def postcompose {S : Finset G} (s : Finset G) (a : root S) :
+    Res S s → Res S s :=
   Quotient.lift (fun k => restriction s (a * k)) (fun _ _ h =>
     restriction_eq.mpr fun x hx => congrArg (eval a) (h x hx))
 
-private theorem postcompose_mul {S s : Finset G} (a b : root S) (z : Restriction S s) :
+theorem postcompose_mul {S s : Finset G} (a b : root S) (z : Res S s) :
     postcompose s (a * b) z = postcompose s a (postcompose s b z) := by
-  obtain ⟨k, rfl⟩ := restriction_surjective S s z
+  obtain ⟨k, rfl⟩ := rsurj S s z
   change restriction s ((a * b) * k) = restriction s (a * (b * k))
   rw [mul_assoc]
 
-private theorem postcompose_one {S s : Finset G} (z : Restriction S s) :
+theorem postcompose_one {S s : Finset G} (z : Res S s) :
     postcompose s 1 z = z := by
-  obtain ⟨k, rfl⟩ := restriction_surjective S s z
+  obtain ⟨k, rfl⟩ := rsurj S s z
   change restriction s (1 * k) = restriction s k
   rw [one_mul]
 
-private theorem restrict_postcompose {S s t : Finset G} (hst : s ⊆ t) (a : root S)
-    (z : Restriction S t) :
+theorem restrict_postcompose {S s t : Finset G} (hst : s ⊆ t) (a : root S)
+    (z : Res S t) :
     restrictTo hst (postcompose t a z) = postcompose s a (restrictTo hst z) := by
-  obtain ⟨k, rfl⟩ := restriction_surjective S t z
+  obtain ⟨k, rfl⟩ := rsurj S t z
   rfl
 
-private noncomputable def restrictionFiberEquiv {S s t : Finset G} (hst : s ⊆ t) (x y : Restriction S s) :
-    {z : Restriction S t // restrictTo hst z = x} ≃
-    {z : Restriction S t // restrictTo hst z = y} := by
+def restrictionFiberEquiv {S s t : Finset G} (hst : s ⊆ t) (x y : Res S s) :
+    {z : Res S t // restrictTo hst z = x} ≃
+    {z : Res S t // restrictTo hst z = y} := by
   let k := Quotient.out x
   let l := Quotient.out y
   have hk : restriction s k = x := Quotient.out_eq x
@@ -195,16 +199,16 @@ private noncomputable def restrictionFiberEquiv {S s t : Finset G} (hst : s ⊆ 
         rw [← postcompose_mul, mul_inv_cancel, postcompose_one]) }
 
 
-private noncomputable def average {I : Type*} [Fintype I] (f : I → ℝ) : ℝ :=
+def average {I : Type*} [Fintype I] (f : I → ℝ) : ℝ :=
   (∑ i, f i) / (Fintype.card I : ℝ)
 
-private theorem average_equiv {I J : Type*} [Fintype I] [Fintype J]
+theorem average_equiv {I J : Type*} [Fintype I] [Fintype J]
     (e : I ≃ J) (f : J → ℝ) :
     average (fun i => f (e i)) = average f := by
   unfold average
   rw [Fintype.card_congr e, Fintype.sum_equiv e _ _ (fun _ => rfl)]
 
-private theorem average_fibers {I J : Type*} [Fintype I] [Fintype J]
+theorem average_fibers {I J : Type*} [Fintype I] [Fintype J]
     [Nonempty I] [Nonempty J] (r : I → J)
     (he : ∀ a b : J, Nonempty ({i // r i = a} ≃ {i // r i = b})) (f : J → ℝ) :
     average (fun i => f (r i)) = average f := by
@@ -233,15 +237,15 @@ private theorem average_fibers {I J : Type*} [Fintype I] [Fintype J]
   simp only [hsum, ← Finset.mul_sum, Fintype.card_congr e, hcard, Nat.cast_mul]
   field_simp [hJ, hnpos] <;> ring
 
-private def Depends {S : Finset G} {E : Type*} (s : Finset G)
+def Depends {S : Finset G} {E : Type*} (s : Finset G)
     (f : root S → E) : Prop :=
   ∀ k l, Agree s k l → f k = f l
 
-private theorem depends_mono {S s t : Finset G} {E : Type*} {f : root S → E}
+theorem depends_mono {S s t : Finset G} {E : Type*} {f : root S → E}
     (hst : s ⊆ t) (hf : Depends s f) : Depends t f :=
   fun k l h => hf k l fun x hx => h x (hst hx)
 
-private def localSpace (S : Finset G) (E : Type*) [AddCommGroup E] [Module ℝ E] :
+def localSpace (S : Finset G) (E : Type*) [AddCommGroup E] [Module ℝ E] :
     Submodule ℝ (root S → E) where
   carrier := {f | ∃ s, Depends s f}
   zero_mem' := ⟨∅, fun _ _ _ => rfl⟩
@@ -255,40 +259,40 @@ private def localSpace (S : Finset G) (E : Type*) [AddCommGroup E] [Module ℝ E
     rintro c f ⟨s, hs⟩
     exact ⟨s, fun k l h => congrArg (c • ·) (hs k l h)⟩
 
-private abbrev Local (S : Finset G) (E : Type*) [AddCommGroup E] [Module ℝ E] :=
+abbrev Local (S : Finset G) (E : Type*) [AddCommGroup E] [Module ℝ E] :=
   ↥(localSpace S E)
 
-private noncomputable def atRestriction {S s : Finset G} {E : Type*}
-    (f : root S → E) (hf : Depends s f) : Restriction S s → E :=
+def atRes {S s : Finset G} {E : Type*}
+    (f : root S → E) (hf : Depends s f) : Res S s → E :=
   Quotient.lift f (fun _ _ h => hf _ _ h)
 
-private noncomputable def avgOn {S s : Finset G}
-    (hS : Subgroup.closure (S : Set G) = ⊤) (f : root S → ℝ) (hf : Depends s f) : ℝ :=
-  letI := restrictionFintype hS s
-  average (atRestriction f hf)
+def avgOn {S s : Finset G}
+    (hS : Gen S) (f : root S → ℝ) (hf : Depends s f) : ℝ :=
+  letI := rfint hS s
+  average (atRes f hf)
 
-private theorem avgOn_mono {S s t : Finset G}
-    (hS : Subgroup.closure (S : Set G) = ⊤) {f : root S → ℝ}
+theorem avgOn_mono {S s t : Finset G}
+    (hS : Gen S) {f : root S → ℝ}
     (hst : s ⊆ t) (hf : Depends s f) :
     avgOn hS f (depends_mono hst hf) = avgOn hS f hf := by
   classical
-  letI := restrictionFintype hS s
-  letI := restrictionFintype hS t
-  letI : Nonempty (Restriction S s) := ⟨restriction s 1⟩
-  letI : Nonempty (Restriction S t) := ⟨restriction t 1⟩
+  letI := rfint hS s
+  letI := rfint hS t
+  letI : Nonempty (Res S s) := ⟨restriction s 1⟩
+  letI : Nonempty (Res S t) := ⟨restriction t 1⟩
   unfold avgOn
   convert average_fibers (restrictTo (S := S) hst)
-    (fun a b => ⟨restrictionFiberEquiv hst a b⟩) (atRestriction f hf) using 1
+    (fun a b => ⟨restrictionFiberEquiv hst a b⟩) (atRes f hf) using 1
   congr 1
   funext a
-  obtain ⟨k, rfl⟩ := restriction_surjective S t a
+  obtain ⟨k, rfl⟩ := rsurj S t a
   rfl
 
-private noncomputable def mean {S : Finset G}
-    (hS : Subgroup.closure (S : Set G) = ⊤) (f : Local S ℝ) : ℝ :=
+def mean {S : Finset G}
+    (hS : Gen S) (f : Local S ℝ) : ℝ :=
   avgOn hS f.val (Classical.choose_spec f.property)
 
-private theorem mean_eq {S s : Finset G} (hS : Subgroup.closure (S : Set G) = ⊤)
+theorem mean_eq {S s : Finset G} (hS : Gen S)
     (f : Local S ℝ) (hf : Depends s f.val) : mean hS f = avgOn hS f.val hf := by
   classical
   unfold mean
@@ -296,7 +300,7 @@ private theorem mean_eq {S s : Finset G} (hS : Subgroup.closure (S : Set G) = �
     (Classical.choose_spec f.property)]
   exact avgOn_mono hS Finset.subset_union_left hf
 
-private theorem mean_add {S : Finset G} (hS : Subgroup.closure (S : Set G) = ⊤)
+theorem mean_add {S : Finset G} (hS : Gen S)
     (f g : Local S ℝ) : mean hS (f + g) = mean hS f + mean hS g := by
   classical
   obtain ⟨s, hs⟩ := f.property
@@ -308,67 +312,67 @@ private theorem mean_add {S : Finset G} (hS : Subgroup.closure (S : Set G) = ⊤
     fun k l h => congrArg₂ (· + ·) (hfb k l h) (hgb k l h)
   rw [mean_eq hS _ hab, mean_eq hS _ hfb, mean_eq hS _ hgb]
   unfold avgOn average
-  have h (j : Restriction S b) : atRestriction (f + g).val hab j =
-      atRestriction f.val hfb j + atRestriction g.val hgb j := by
-    obtain ⟨k, rfl⟩ := restriction_surjective S b j
+  have h (j : Res S b) : atRes (f + g).val hab j =
+      atRes f.val hfb j + atRes g.val hgb j := by
+    obtain ⟨k, rfl⟩ := rsurj S b j
     rfl
   simp_rw [h, Finset.sum_add_distrib, add_div]
 
-private theorem mean_smul {S : Finset G} (hS : Subgroup.closure (S : Set G) = ⊤)
+theorem mean_smul {S : Finset G} (hS : Gen S)
     (c : ℝ) (f : Local S ℝ) : mean hS (c • f) = c * mean hS f := by
   obtain ⟨s, hs⟩ := f.property
   have hcs : Depends s (c • f).val := fun k l h => congrArg (c * ·) (hs k l h)
   rw [mean_eq hS _ hcs, mean_eq hS _ hs]
   unfold avgOn average
-  have h (j : Restriction S s) : atRestriction (c • f).val hcs j =
-      c * atRestriction f.val hs j := by
-    obtain ⟨k, rfl⟩ := restriction_surjective S s j
+  have h (j : Res S s) : atRes (c • f).val hcs j =
+      c * atRes f.val hs j := by
+    obtain ⟨k, rfl⟩ := rsurj S s j
     rfl
   simp_rw [h, ← Finset.mul_sum, mul_div_assoc]
 
-private theorem mean_lower {S s : Finset G}
-    (hS : Subgroup.closure (S : Set G) = ⊤) (f : Local S ℝ) (hf : Depends s f.val)
+theorem mean_lower {S s : Finset G}
+    (hS : Gen S) (f : Local S ℝ) (hf : Depends s f.val)
     {c : ℝ} (hc : ∀ k, c ≤ f.val k) : c ≤ mean hS f := by
   classical
-  letI := restrictionFintype hS s
-  letI : Nonempty (Restriction S s) := ⟨restriction s 1⟩
+  letI := rfint hS s
+  letI : Nonempty (Res S s) := ⟨restriction s 1⟩
   rw [mean_eq hS _ hf]
-  change c ≤ (∑ i, atRestriction f.val hf i) / (Fintype.card (Restriction S s) : ℝ)
-  have hpos : 0 < (Fintype.card (Restriction S s) : ℝ) := by
-    exact_mod_cast (Fintype.card_pos (α := Restriction S s))
+  change c ≤ (∑ i, atRes f.val hf i) / (Fintype.card (Res S s) : ℝ)
+  have hpos : 0 < (Fintype.card (Res S s) : ℝ) := by
+    exact_mod_cast (Fintype.card_pos (α := Res S s))
   apply (le_div_iff₀ hpos).mpr
   calc
-    c * (Fintype.card (Restriction S s) : ℝ) = ∑ _ : Restriction S s, c := by
+    c * (Fintype.card (Res S s) : ℝ) = ∑ _ : Res S s, c := by
       simp [nsmul_eq_mul, mul_comm]
     _ ≤ _ := ?_
   apply Finset.sum_le_sum
   intro j _
-  obtain ⟨k, rfl⟩ := restriction_surjective S s j
+  obtain ⟨k, rfl⟩ := rsurj S s j
   exact hc k
 
-private theorem eval_le_card_mul_mean {S s : Finset G}
-    (hS : Subgroup.closure (S : Set G) = ⊤) (f : Local S ℝ) (hf : Depends s f.val)
+theorem eval_le_card_mul_mean {S s : Finset G}
+    (hS : Gen S) (f : Local S ℝ) (hf : Depends s f.val)
     (hn : ∀ k, 0 ≤ f.val k) (k : root S) :
-    f.val k ≤ (Nat.card (Restriction S s) : ℝ) * mean hS f := by
+    f.val k ≤ (Nat.card (Res S s) : ℝ) * mean hS f := by
   classical
-  letI := restrictionFintype hS s
-  letI : Nonempty (Restriction S s) := ⟨restriction s 1⟩
-  have hc : (Fintype.card (Restriction S s) : ℝ) ≠ 0 := by
-    exact_mod_cast (Fintype.card_ne_zero : Fintype.card (Restriction S s) ≠ 0)
+  letI := rfint hS s
+  letI : Nonempty (Res S s) := ⟨restriction s 1⟩
+  have hc : (Fintype.card (Res S s) : ℝ) ≠ 0 := by
+    exact_mod_cast (Fintype.card_ne_zero : Fintype.card (Res S s) ≠ 0)
   rw [mean_eq hS _ hf, Nat.card_eq_fintype_card]
-  change atRestriction f.val hf (restriction s k) ≤
-    (Fintype.card (Restriction S s) : ℝ) *
-      ((∑ i, atRestriction f.val hf i) / (Fintype.card (Restriction S s) : ℝ))
-  rw [← mul_div_assoc, mul_comm (Fintype.card (Restriction S s) : ℝ)]; simp only [mul_div_cancel_right₀ _ hc]
+  change atRes f.val hf (restriction s k) ≤
+    (Fintype.card (Res S s) : ℝ) *
+      ((∑ i, atRes f.val hf i) / (Fintype.card (Res S s) : ℝ))
+  rw [← mul_div_assoc, mul_comm (Fintype.card (Res S s) : ℝ)]; simp only [mul_div_cancel_right₀ _ hc]
   refine Finset.single_le_sum (fun j _ => ?_) (Finset.mem_univ (restriction s k))
-  obtain ⟨l, rfl⟩ := restriction_surjective S s j
+  obtain ⟨l, rfl⟩ := rsurj S s j
   exact hn l
 
 
-private def coefficient {S : Finset G} (a : Aut S) (k : root S) : G :=
+def coefficient {S : Finset G} (a : Aut S) (k : root S) : G :=
   eval k (act a 1)
 
-private def twist {S : Finset G} (a : Aut S) (k : root S) : root S :=
+def twist {S : Finset G} (a : Aut S) (k : root S) : root S :=
   ⟨left S (coefficient a k)⁻¹ * (k.val * a), by
     change act (left S (coefficient a k)⁻¹ * (k.val * a)) 1 = 1
     simp only [act_mul, act_left, coefficient, inv_mul_cancel]⟩
@@ -387,11 +391,11 @@ private def twist {S : Finset G} (a : Aut S) (k : root S) : root S :=
   change eval (twist 1 k) x = eval k x
   simp only [eval_twist, coefficient_one, inv_one, act_one, one_mul]
 
-private theorem coefficient_mul {S : Finset G} (a b : Aut S) (k : root S) :
+theorem coefficient_mul {S : Finset G} (a b : Aut S) (k : root S) :
     coefficient (a * b) k = coefficient a k * coefficient b (twist a k) := by
   simp [coefficient, mul_assoc]
 
-private theorem twist_mul {S : Finset G} (a b : Aut S) (k : root S) :
+theorem twist_mul {S : Finset G} (a b : Aut S) (k : root S) :
     twist (a * b) k = twist b (twist a k) := by
   apply Subtype.ext
   apply Subtype.ext
@@ -400,7 +404,7 @@ private theorem twist_mul {S : Finset G} (a b : Aut S) (k : root S) :
   change eval (twist (a * b) k) x = eval (twist b (twist a k)) x
   simp only [eval_twist, coefficient_mul, mul_inv_rev, act_mul, mul_assoc]
 
-private theorem twist_bijective {S : Finset G} (a : Aut S) :
+theorem twist_bijective {S : Finset G} (a : Aut S) :
     Function.Bijective (twist a) := by
   have hl : Function.LeftInverse (twist a⁻¹) (twist a) := fun k => by
     rw [← twist_mul, mul_inv_cancel, twist_one]
@@ -408,7 +412,7 @@ private theorem twist_bijective {S : Finset G} (a : Aut S) :
     rw [← twist_mul, inv_mul_cancel, twist_one]
   exact ⟨hl.injective, hr.surjective⟩
 
-private theorem agree_twist {S s : Finset G} [DecidableEq G]
+theorem agree_twist {S s : Finset G} [DecidableEq G]
     (a : Aut S) (h₁ : 1 ∈ s) (hi : act a⁻¹ 1 ∈ s) (k l : root S) :
     Agree s (twist a k) (twist a l) ↔ Agree (s.image (act a)) k l := by
   constructor
@@ -424,27 +428,27 @@ private theorem agree_twist {S s : Finset G} [DecidableEq G]
       h _ (Finset.mem_image_of_mem _ h₁)
     rw [eval_twist, eval_twist, hc, h _ (Finset.mem_image_of_mem _ hx)]
 
-private def restrictionTwist {S s : Finset G} [DecidableEq G]
+def restrictionTwist {S s : Finset G} [DecidableEq G]
     (a : Aut S) (h₁ : 1 ∈ s) (hi : act a⁻¹ 1 ∈ s) :
-    Restriction S (s.image (act a)) → Restriction S s :=
+    Res S (s.image (act a)) → Res S s :=
   Quotient.lift (fun k => restriction s (twist a k))
     (fun k l h => restriction_eq.mpr ((agree_twist a h₁ hi k l).mpr h))
 
-private theorem restrictionTwist_bijective {S s : Finset G} [DecidableEq G]
+theorem restrictionTwist_bijective {S s : Finset G} [DecidableEq G]
     (a : Aut S) (h₁ : 1 ∈ s) (hi : act a⁻¹ 1 ∈ s) :
     Function.Bijective (restrictionTwist a h₁ hi) := by
   constructor
   · intro x y e
-    obtain ⟨k, rfl⟩ := restriction_surjective S _ x
-    obtain ⟨l, rfl⟩ := restriction_surjective S _ y
+    obtain ⟨k, rfl⟩ := rsurj S _ x
+    obtain ⟨l, rfl⟩ := rsurj S _ y
     change restriction s (twist a k) = restriction s (twist a l) at e
     exact restriction_eq.mpr ((agree_twist a h₁ hi k l).mp (restriction_eq.mp e))
   · intro x
-    obtain ⟨k, rfl⟩ := restriction_surjective S s x
+    obtain ⟨k, rfl⟩ := rsurj S s x
     obtain ⟨l, rfl⟩ := (twist_bijective a).surjective k
     exact ⟨restriction _ l, rfl⟩
 
-private theorem local_lift {S : Finset G} {E B : Type*} [AddCommGroup E] [Module ℝ E]
+theorem local_lift {S : Finset G} {E B : Type*} [AddCommGroup E] [Module ℝ E]
     (a : Aut S) (F : Local S E) (f : G → E → B) :
     ∃ t, Depends t (fun k => f (coefficient a k) (F.val (twist a k))) := by
   classical
@@ -457,7 +461,7 @@ private theorem local_lift {S : Finset G} {E B : Type*} [AddCommGroup E] [Module
   · apply hs
     exact fun x hx => (agree_twist a h₁ hi k l).mpr h x (by simp [t, hx])
 
-private theorem mean_twist {S : Finset G} (hS : Subgroup.closure (S : Set G) = ⊤)
+theorem mean_twist {S : Finset G} (hS : Gen S)
     (a : Aut S) (f g : Local S ℝ) (he : ∀ k, g.val k = f.val (twist a k)) :
     mean hS g = mean hS f := by
   classical
@@ -469,27 +473,27 @@ private theorem mean_twist {S : Finset G} (hS : Subgroup.closure (S : Set G) = �
   have hgt : Depends (t.image (act a)) g.val :=
     fun k l h => by rw [he, he, hft _ _ ((agree_twist a h₁ hi k l).mpr h)]
   rw [mean_eq hS _ hft, mean_eq hS _ hgt]
-  letI := restrictionFintype hS t
-  letI := restrictionFintype hS (t.image (act a))
+  letI := rfint hS t
+  letI := rfint hS (t.image (act a))
   let e := Equiv.ofBijective _ (restrictionTwist_bijective a h₁ hi)
-  change average (atRestriction g.val hgt) = average (atRestriction f.val hft)
-  rw [← average_equiv e (atRestriction f.val hft)]
+  change average (atRes g.val hgt) = average (atRes f.val hft)
+  rw [← average_equiv e (atRes f.val hft)]
   congr 1
   funext x
-  obtain ⟨k, rfl⟩ := restriction_surjective S (t.image (act a)) x
+  obtain ⟨k, rfl⟩ := rsurj S (t.image (act a)) x
   exact he k
 
 section Lift
 
 variable {S : Finset G} {E : Type w} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private theorem depends_inner {s t : Finset G} {F H : root S → E}
+theorem depends_inner {s t : Finset G} {F H : root S → E}
     (hs : Depends s F) (ht : Depends t H) [DecidableEq G] :
     Depends (s ∪ t) (fun k => ⟪F k, H k⟫) :=
   fun k l h => congrArg₂ (inner ℝ) (depends_mono Finset.subset_union_left hs k l h)
     (depends_mono Finset.subset_union_right ht k l h)
 
-private def pointInner (F H : Local S E) : Local S ℝ :=
+def pointInner (F H : Local S E) : Local S ℝ :=
   ⟨fun k => ⟪F.val k, H.val k⟫, by
     classical
     obtain ⟨s, hs⟩ := F.property
@@ -499,7 +503,7 @@ private def pointInner (F H : Local S E) : Local S ℝ :=
 @[simp] private theorem pointInner_apply (F H : Local S E) (k : root S) :
     (pointInner F H).val k = ⟪F.val k, H.val k⟫ := rfl
 
-private noncomputable def localCore (hS : Subgroup.closure (S : Set G) = ⊤) :
+def localCore (hS : Gen S) :
     InnerProductSpace.Core ℝ (Local S E) where
   inner F H := mean hS (pointInner F H)
   conj_inner_symm F H := by
@@ -537,32 +541,32 @@ private noncomputable def localCore (hS : Subgroup.closure (S : Set G) = ⊤) :
     apply norm_eq_zero.mp
     nlinarith [norm_nonneg (F.val k)]
 
-variable [h : Fact (Subgroup.closure (S : Set G) = ⊤)]
+variable [h : Fact (Gen S)]
 
-noncomputable scoped instance : NormedAddCommGroup (Local S E) :=
+scoped instance : NormedAddCommGroup (Local S E) :=
   (localCore (E := E) h.out).toNormedAddCommGroup
 
-noncomputable scoped instance : InnerProductSpace ℝ (Local S E) :=
+scoped instance : InnerProductSpace ℝ (Local S E) :=
   InnerProductSpace.ofCore (localCore (E := E) h.out).toCore
 
-private theorem local_norm_sq (F : Local S E) :
+theorem local_norm_sq (F : Local S E) :
     ‖F‖ ^ 2 = mean h.out (pointInner F F) :=
   (real_inner_self_eq_norm_sq F).symm
 
-private def constant (p : E) : Local S E := ⟨fun _ => p, ∅, fun _ _ _ => rfl⟩
+def constant (p : E) : Local S E := ⟨fun _ => p, ∅, fun _ _ _ => rfl⟩
 
-private theorem constant_norm (p : E) : ‖constant (S := S) p‖ = ‖p‖ := by
+theorem constant_norm (p : E) : ‖constant (S := S) p‖ = ‖p‖ := by
   classical
   have hs : Depends ∅ (pointInner (constant (S := S) p) (constant p)).val :=
     fun _ _ _ => rfl
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), local_norm_sq, mean_eq h.out _ hs]
-  letI := restrictionFintype (S := S) h.out ∅
-  letI : Nonempty (Restriction S ∅) := ⟨restriction ∅ 1⟩
-  have hc : (Fintype.card (Restriction S ∅) : ℝ) ≠ 0 := by
-    exact_mod_cast (Fintype.card_ne_zero : Fintype.card (Restriction S ∅) ≠ 0)
-  change (∑ i, atRestriction _ hs i) / (Fintype.card (Restriction S ∅) : ℝ) = _
-  have hf (j : Restriction S ∅) : atRestriction _ hs j = ‖p‖ ^ 2 := by
-    obtain ⟨k, rfl⟩ := restriction_surjective S ∅ j
+  letI := rfint (S := S) h.out ∅
+  letI : Nonempty (Res S ∅) := ⟨restriction ∅ 1⟩
+  have hc : (Fintype.card (Res S ∅) : ℝ) ≠ 0 := by
+    exact_mod_cast (Fintype.card_ne_zero : Fintype.card (Res S ∅) ≠ 0)
+  change (∑ i, atRes _ hs i) / (Fintype.card (Res S ∅) : ℝ) = _
+  have hf (j : Res S ∅) : atRes _ hs j = ‖p‖ ^ 2 := by
+    obtain ⟨k, rfl⟩ := rsurj S ∅ j
     exact real_inner_self_eq_norm_sq p
   simp only [hf, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   field_simp
@@ -570,7 +574,7 @@ private theorem constant_norm (p : E) : ‖constant (S := S) p‖ = ‖p‖ := b
 
 variable (ρ : G →* (E ≃ᵃⁱ[ℝ] E))
 
-private noncomputable def liftLinear (a : Aut S) : Local S E →ₗ[ℝ] Local S E where
+def liftLinear (a : Aut S) : Local S E →ₗ[ℝ] Local S E where
   toFun F :=
     ⟨fun k => (ρ (coefficient a k)).linearIsometryEquiv (F.val (twist a k)),
       local_lift a F fun g p => (ρ g).linearIsometryEquiv p⟩
@@ -583,7 +587,7 @@ private noncomputable def liftLinear (a : Aut S) : Local S E →ₗ[ℝ] Local S
     funext k
     exact map_smul _ _ _
 
-private noncomputable def liftAffine (a : Aut S) : Local S E →ᵃ[ℝ] Local S E where
+def liftAffine (a : Aut S) : Local S E →ᵃ[ℝ] Local S E where
   toFun F :=
     ⟨fun k => ρ (coefficient a k) (F.val (twist a k)), local_lift a F fun g p => ρ g p⟩
   linear := liftLinear ρ a
@@ -595,26 +599,26 @@ private noncomputable def liftAffine (a : Aut S) : Local S E →ᵃ[ℝ] Local S
 @[simp] private theorem liftAffine_apply (a : Aut S) (F : Local S E) (k : root S) :
     (liftAffine ρ a F).val k = ρ (coefficient a k) (F.val (twist a k)) := rfl
 
-private theorem liftAffine_one (F : Local S E) : liftAffine ρ (1 : Aut S) F = F := by
+theorem liftAffine_one (F : Local S E) : liftAffine ρ (1 : Aut S) F = F := by
   apply Subtype.ext
   funext k
   simp
 
-private theorem liftAffine_mul (a b : Aut S) (F : Local S E) :
+theorem liftAffine_mul (a b : Aut S) (F : Local S E) :
     liftAffine ρ (a * b) F = liftAffine ρ a (liftAffine ρ b F) := by
   apply Subtype.ext
   funext k
   simp only [liftAffine_apply, coefficient_mul, twist_mul, map_mul,
     AffineIsometryEquiv.coe_mul, Function.comp_apply]
 
-private theorem liftAffine_bijective (a : Aut S) : Function.Bijective (liftAffine ρ a) := by
+theorem liftAffine_bijective (a : Aut S) : Function.Bijective (liftAffine ρ a) := by
   have hl : Function.LeftInverse (liftAffine ρ a⁻¹) (liftAffine ρ a) := fun F => by
     rw [← liftAffine_mul, inv_mul_cancel, liftAffine_one]
   have hr : Function.RightInverse (liftAffine ρ a⁻¹) (liftAffine ρ a) := fun F => by
     rw [← liftAffine_mul, mul_inv_cancel, liftAffine_one]
   exact ⟨hl.injective, hr.surjective⟩
 
-private theorem liftLinear_norm (a : Aut S) (F : Local S E) : ‖liftLinear ρ a F‖ = ‖F‖ := by
+theorem liftLinear_norm (a : Aut S) (F : Local S E) : ‖liftLinear ρ a F‖ = ‖F‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), local_norm_sq, local_norm_sq]
   apply mean_twist h.out a
   intro k
@@ -623,7 +627,7 @@ private theorem liftLinear_norm (a : Aut S) (F : Local S E) : ‖liftLinear ρ a
     ‖F.val (twist a k)‖ ^ 2
   rw [LinearIsometryEquiv.norm_map]
 
-private noncomputable def induced : Aut S →* (Local S E ≃ᵃⁱ[ℝ] Local S E) where
+def induced : Aut S →* (Local S E ≃ᵃⁱ[ℝ] Local S E) where
   toFun a := ⟨AffineEquiv.ofBijective (liftAffine_bijective ρ a), liftLinear_norm ρ a⟩
   map_one' := by
     apply AffineIsometryEquiv.ext
@@ -637,19 +641,19 @@ private noncomputable def induced : Aut S →* (Local S E ≃ᵃⁱ[ℝ] Local S
 @[simp] private theorem induced_apply (a : Aut S) (F : Local S E) (k : root S) :
     ((induced ρ a) F).val k = ρ (coefficient a k) (F.val (twist a k)) := rfl
 
-private noncomputable def orbit (p : E) (x : G) : Local S E :=
+def orbit (p : E) (x : G) : Local S E :=
   induced ρ (left S x) (constant p)
 
 @[simp] private theorem orbit_apply (p : E) (x : G) (k : root S) :
     (orbit (S := S) ρ p x).val k = ρ (eval k x) p := by
   simp [orbit, coefficient, constant]
 
-private theorem orbit_root (p : E) : orbit (S := S) ρ p 1 = constant p := by
+theorem orbit_root (p : E) : orbit (S := S) ρ p 1 = constant p := by
   apply Subtype.ext
   funext k
   simp [constant]
 
-private theorem orbit_equivariant (p : E) (a : Aut S) (x : G) :
+theorem orbit_equivariant (p : E) (a : Aut S) (x : G) :
     orbit ρ p (act a x) = induced ρ a (orbit ρ p x) := by
   apply Subtype.ext
   funext k
@@ -661,7 +665,7 @@ private theorem orbit_equivariant (p : E) (a : Aut S) (x : G) :
     _ = ρ (coefficient a k * ((coefficient a k)⁻¹ * eval k (act a x))) p := by simp
     _ = _ := by simp
 
-private theorem dist_orbit_lower (p : E) (x : G) {L : ℝ}
+theorem dist_orbit_lower (p : E) (x : G) {L : ℝ}
     (hL : ∀ k : root S, L ≤ dist p (ρ (eval k x) p) ^ 2) :
     L ≤ dist (constant (S := S) p) (orbit ρ p x) ^ 2 := by
   rw [dist_eq_norm, local_norm_sq]
@@ -672,7 +676,7 @@ private theorem dist_orbit_lower (p : E) (x : G) {L : ℝ}
   rw [pointInner_apply, real_inner_self_eq_norm_sq]
   simpa only [dist_eq_norm, orbit_apply, constant, Submodule.coe_sub, Pi.sub_apply] using hL k
 
-private theorem orbit_proper (p : E) (hp : ∀ R, {x : G | dist p (ρ x p) ≤ R}.Finite)
+theorem orbit_proper (p : E) (hp : ∀ R, {x : G | dist p (ρ x p) ≤ R}.Finite)
     (R : ℝ) : {x | dist (constant (S := S) p) (orbit ρ p x) ≤ R}.Finite := by
   classical
   refine ((hp (max R 0 + 1)).biUnion (fun x _ => orbit_finite h.out x)).subset ?_
@@ -693,7 +697,7 @@ private theorem orbit_proper (p : E) (hp : ∀ R, {x : G | dist p (ρ x p) ≤ R
   exact Set.mem_iUnion₂.mpr ⟨eval k x, hk, k⁻¹, act_inv_act k.val x⟩
 
 
-private theorem midpoint_sq (x y z : E) :
+theorem midpoint_sq (x y z : E) :
     dist (midpoint ℝ x y) z ^ 2 =
       (dist x z ^ 2 + dist y z ^ 2) / 2 - dist x y ^ 2 / 4 := by
   have ha : midpoint ℝ x y - z = (1 / 2 : ℝ) • ((x - z) + (y - z)) := by
@@ -705,7 +709,7 @@ private theorem midpoint_sq (x y z : E) :
   simp only [dist_eq_norm, ha, norm_smul, Real.norm_of_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ))]
   nlinarith
 
-private theorem approximately_fixed {Γ : Type*} [Group Γ]
+theorem approximately_fixed {Γ : Type*} [Group Γ]
     (σ : Γ →* (E ≃ᵃⁱ[ℝ] E)) (p : E) {C : ℝ}
     (hC : ∀ g, dist p (σ g p) ≤ C) {δ : ℝ} (hδ : 0 < δ) :
     ∃ F : E, dist F p ≤ C + 1 ∧ ∀ g, dist F (σ g F) ≤ δ := by
@@ -755,7 +759,7 @@ private theorem approximately_fixed {Γ : Type*} [Group Γ]
   apply (sq_le_sq₀ dist_nonneg hδ.le).mp
   nlinarith
 
-private theorem induced_root (k : root S) (F : Local S E) (l : root S) :
+theorem induced_root (k : root S) (F : Local S E) (l : root S) :
     ((induced ρ k.val) F).val l = F.val (l * k) := by
   have hc : coefficient k.val l = 1 := by simp [coefficient]
   have ht : twist k.val l = l * k := by
@@ -764,7 +768,7 @@ private theorem induced_root (k : root S) (F : Local S E) (l : root S) :
     simp [hc]
   simp [hc, ht]
 
-private theorem induced_root_linear (k : root S) (F : Local S E) :
+theorem induced_root_linear (k : root S) (F : Local S E) :
     induced ρ k.val F = liftLinear ρ k.val F := by
   apply Subtype.ext
   funext l
@@ -775,11 +779,11 @@ private theorem induced_root_linear (k : root S) (F : Local S E) :
   rw [hc, map_one]
   rfl
 
-private theorem shifts_finite (F : Local S E) :
+theorem shifts_finite (F : Local S E) :
     (Set.range fun k : root S => induced ρ k.val F).Finite := by
   obtain ⟨s, hs⟩ := F.property
   letI := restriction_finite h.out s
-  let f : Restriction S s → Local S E := Quotient.lift
+  let f : Res S s → Local S E := Quotient.lift
     (fun k => induced ρ k.val F) (fun k l he => by
       apply Subtype.ext
       funext j
@@ -787,7 +791,7 @@ private theorem shifts_finite (F : Local S E) :
       exact hs _ _ (fun x hx => congrArg (eval j) (he x hx)))
   exact (Set.finite_range f).subset (by rintro _ ⟨k, rfl⟩; exact ⟨restriction s k, rfl⟩)
 
-private theorem average_shifts (F : Local S E) {δ : ℝ} (hδ : 0 ≤ δ)
+theorem average_shifts (F : Local S E) {δ : ℝ} (hδ : 0 ≤ δ)
     (hF : ∀ a : Aut S, dist F (induced ρ a F) ≤ δ) :
     ∃ y : E, dist F (constant (S := S) y) ≤ δ := by
   classical
@@ -846,7 +850,7 @@ private theorem average_shifts (F : Local S E) {δ : ℝ} (hδ : 0 ≤ δ)
     simpa only [induced_root, one_mul] using he.symm
   exact ⟨y, hy ▸ hdist⟩
 
-private theorem constant_dist (p q : E) :
+theorem constant_dist (p q : E) :
     dist (constant (S := S) p) (constant q) = dist p q := by
   simp only [dist_eq_norm]
   have hq : constant (S := S) p - constant q = constant (p - q) := by
@@ -854,7 +858,7 @@ private theorem constant_dist (p q : E) :
     rfl
   rw [hq, constant_norm]
 
-private theorem orbit_reflects_bounded (p : E) {C : ℝ}
+theorem orbit_reflects_bounded (p : E) {C : ℝ}
     (hC : ∀ x, dist (constant (S := S) p) (orbit ρ p x) ≤ C) :
     ∃ D : ℝ, ∀ g, dist p (ρ g p) ≤ D := by
   classical
@@ -862,7 +866,7 @@ private theorem orbit_reflects_bounded (p : E) {C : ℝ}
     rw [← orbit_root ρ p, ← orbit_equivariant, orbit_root]
     exact hC _
   refine ⟨2 * (C + 2) + 1, fun g => ?_⟩
-  let n : ℝ := Nat.card (Restriction S ({g} : Finset G))
+  let n : ℝ := Nat.card (Res S ({g} : Finset G))
   let A := max 1 n
   have hA : 1 ≤ A := le_max_left ..
   have hn : n ≤ A := le_max_right ..
@@ -914,6 +918,7 @@ private theorem orbit_reflects_bounded (p : E) {C : ℝ}
     _ ≤ _ := by rw [AffineIsometryEquiv.dist_map, dist_comm y p]; linarith
 
 end Lift
+end
 end S_mo_167994
 end OMA
 
@@ -921,7 +926,7 @@ open OMA.S_mo_167994 in
 open scoped OMA.S_mo_167994 in
 theorem OMA.solution : type_of% @OMA.S_mo_167994.main := by
   intro G _ S hS
-  letI : Fact (Subgroup.closure (S : Set G) = ⊤) := ⟨hS⟩
+  letI : Fact (Gen S) := ⟨hS⟩
   constructor
   · constructor
     · intro ht E _ _ f hf
