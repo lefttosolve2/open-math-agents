@@ -2,10 +2,11 @@
 // no Cloudflare. An incremental import must leave the database exactly as a full import of the same file would, as
 // far as the site's queries can tell (lib/d1.ts: rows by key, FTS5 MATCH ordered by bm25).
 // Run: node --no-warnings --test tests/d1sync.test.mjs   (Node 22.13+, for node:sqlite)
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { splitStatements, parseInsert, classify, diff, sync, packRequests } from "../scripts/d1sync.mjs";
+import { verifyCatalogue, splitStatements, parseInsert, classify, diff, sync, packRequests } from "../scripts/d1sync.mjs";
 
 // ---- fixtures: the same statements as scripts/build_data.mjs writes, for a handful of rows --------------------
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
@@ -217,13 +218,10 @@ test("fallbacks: forced, schema change, manifest out of step, unreadable file", 
   // a row written behind the importer's back
   db.d.exec("INSERT INTO problem VALUES ('stray', 0, '{}');");
   assert.match((await sync(db, "core", noPrefix)).reason, /out of step with problem/);
-  // a statement the importer does not know: the old full import, and no manifest is trusted afterwards
+  // A file outside the supported grammar cannot authorize a rebuild.
   const odd = coreSql(P2, F2, "v4").replace("INSERT OR REPLACE INTO meta", "INSERT INTO problem SELECT 'x', 0, '{}';\nINSERT OR REPLACE INTO meta");
-  const r = await sync(db, "core", odd);
-  assert.equal(r.mode, "full");
-  assert.match(r.reason, /unreadable/);
-  assert.equal(db.d.prepare("SELECT count(*) AS n FROM meta WHERE k = 'sync_core'").get().n, 0);
-  assert.equal((await sync(db, "core", coreSql(P2, F2, "v5"))).reason, "no manifest yet");
+  await assert.rejects(sync(db, "core", odd), /unrecognised/);
+  assert.equal((await sync(db, "core", noPrefix)).mode, "incremental");
 });
 
 test("most rows replaced: full import instead", async () => {
@@ -260,6 +258,48 @@ test("skip only a complete matching import, including when rolling back an inter
     assert.equal((await sync(db, part, sql, opt)).mode, "incremental");
     assert.equal((await sync(db, part, sql, { ...opt, full: true })).mode, "full");
     db.d.close();
+  }
+});
+
+test("full repair cannot reuse a stale version when completion is ambiguous", async (t) => {
+  const fs = await import("node:fs");
+  const { spawnSync } = await import("node:child_process");
+  const d = fs.mkdtempSync((await import("node:os")).tmpdir() + "/oma-import-");
+  t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  fs.mkdirSync(d + "/scripts");
+  fs.mkdirSync(d + "/data/gen", { recursive: true });
+  for (const file of ["seed_d1.mjs", "d1sync.mjs"])
+    fs.copyFileSync(new URL("../scripts/" + file, import.meta.url), d + "/scripts/" + file);
+  const version = stamp(coreSql(P1, F1, "old"), "core");
+  fs.writeFileSync(d + "/data/gen/version.txt", version);
+  fs.writeFileSync(d + "/data/gen/catalog.sql", coreSql(P1, F1, version));
+  fs.writeFileSync(d + "/fake.mjs", `
+    globalThis.setTimeout = cb => cb();
+    let receipt, checks = 0;
+    globalThis.fetch = async (url, opts) => {
+      const ok = result => ({ ok: true, json: async () => ({ success: true, result }) });
+      if (opts.method === "PUT") {
+        receipt = opts.body.match(/'import_core', '([a-f0-9-]+)'/)?.[1];
+        return ok({});
+      }
+      const { action, sql } = JSON.parse(opts.body);
+      if (action === "init") return ok({ upload_url: "mock", filename: "fixture" });
+      if (action === "ingest") return ok({ status: process.env.CASE === "failed" ? "error" : "pending" });
+      if (sql?.startsWith("SELECT")) {
+        const ready = ["finished", "bad_read", "bad_write", "unconfirmed"].includes(process.env.CASE) && ++checks >= 2;
+        return ok([{ success: process.env.CASE !== "bad_read", results: [{ v: ready && receipt ? receipt : "old" }] }]);
+      }
+      if (checks < 2) throw Error("premature post-import work");
+      if (process.env.CASE === "unconfirmed") return ok([{}]);
+      return ok([{ success: process.env.CASE !== "bad_write", meta: { rows_written: 1 } }]);
+    };
+  `);
+  for (const mode of ["failed", "pending", "bad_read", "bad_write", "unconfirmed", "finished"]) {
+    const r = spawnSync(process.execPath, ["--import", "./fake.mjs", "scripts/seed_d1.mjs", "--remote", "dummy", "dummy", "--full"],
+      { cwd: d, env: { CASE: mode }, encoding: "utf8", timeout: 5000 });
+    assert.ifError(r.error);
+    if (mode === "finished") assert.equal(r.status, 0, r.stderr);
+    else { assert.notEqual(r.status, 0); assert.match(r.stderr, ["bad_write", "unconfirmed"].includes(mode) ? /D1 query failed/ : /import (error|pending)/); }
   }
 });
 
@@ -313,5 +353,144 @@ test("the first import after v1 rebuilds even with a clean but stale manifest", 
     assert.deepEqual(snapshot(db.d, part), expected);
     assert.equal((await sync(db, part, sql, { ifChanged: true })).mode, "unchanged");
     db.d.close();
+  }
+});
+
+function stamp(sql, part) {
+  const body = sql.slice(0, sql.lastIndexOf("INSERT OR REPLACE INTO meta"));
+  return (part === "core" ? "abcdef012345-1-2-" : "mo-1-2-3-") + createHash("sha256").update(body).digest("hex");
+}
+
+test("missing trailer, changed content and failed reads cannot initiate a write", async () => {
+  for (const [part, make] of [["core", v => coreSql(P1,F1,v)], ["mo", v => moSql(M1,3,v)]]) {
+    const v = stamp(make("before"), part), sql = make(v);
+    verifyCatalogue(sql, part, v);
+    const cut = sql.slice(0, sql.lastIndexOf("INSERT OR REPLACE INTO meta"));
+    assert.throws(() => verifyCatalogue(cut, part, v));
+    assert.throws(() => verifyCatalogue(sql.replace("CREATE","CReATE"), part, v), /hash/);
+    assert.throws(() => verifyCatalogue(sql, part, v + "1"));
+    const no = async () => assert.fail("unexpected write");
+    const db = {query: async () => { throw Error("offline"); }, exec:no, importFull:no};
+    await assert.rejects(sync(db, part, sql.replace("CREATE","CReATE"), {full:true}), /hash/);
+    await assert.rejects(sync(db, part, cut, {full:true}), /trailer/);
+    await assert.rejects(sync(db, part, sql), /offline/);
+  }
+});
+
+test("an invalid bootstrap observation never warrants a full import", async () => {
+  for (const result of [{}, [null], [{ name: "unrelated" }], [{ name: "meta" }, { name: "meta" }]]) {
+    const db = { query: async () => result, importFull: async () => assert.fail("unexpected write") };
+    await assert.rejects(sync(db, "core", coreSql(P1, F1, "v1")), /invalid table lookup/);
+  }
+});
+
+test("reject malformed FTS high-water readings before the first write", async () => {
+  const db = sqliteDb();
+  await sync(db, "core", coreSql(P1, F1, "v1"));
+  const before = snapshot(db.d, "core");
+  const sql = coreSql(P2, F2, "v2");
+  const query = db.query;
+  for (const bad of [[], [{}], [{ r: 1 }], [{ r: 0 }], [{ r: 1.5 }], [{ r: "45" }],
+    [{ r: 45 }, { r: 46 }], [{ r: Number.MAX_SAFE_INTEGER }]]) {
+    db.query = (s, p) => s.startsWith("SELECT rowid AS r") ? bad : query(s, p);
+    await assert.rejects(sync(db, "core", sql), /FTS rowid/);
+    assert.deepEqual(snapshot(db.d, "core"), before);
+  }
+  db.query = query;
+  assert.equal((await sync(db, "core", sql)).mode, "incremental");
+});
+
+test("do not send or split an indivisible group over the SQL byte budget", () => {
+  assert.deepEqual(packRequests([["π", "x"]], 4), [["π", "x"]]);
+  assert.throws(() => packRequests([["π", "x"]], 3), /byte budget/);
+  assert.throws(() => packRequests([["ok"], ["a".repeat(90001)]]), /byte budget/);
+});
+
+test("refuse missing or repeated FTS manifest associations before writing", async () => {
+  for (const r of [null, 1]) {
+    const db = sqliteDb();
+    await sync(db, "core", coreSql(P1, F1, "v1"));
+    db.d.prepare("UPDATE sync_manifest SET r = ? WHERE r = 2").run(r);
+    const before = snapshot(db.d, "core");
+    await assert.rejects(sync(db, "core", coreSql(P2, F2, "v2")), /FTS rowid/);
+    assert.deepEqual(snapshot(db.d, "core"), before);
+  }
+});
+
+test("verify the FTS key before an update, including interrupted replay", async () => {
+  for (const replay of [false, true]) {
+    const db = sqliteDb();
+    await sync(db, "core", coreSql(P1, F1, "v1"));
+    const sql = coreSql(P2, F2, "v2");
+    if (replay) db.d.prepare("INSERT INTO meta VALUES ('sync_core_running', ?)").run(createHash("sha256").update(sql).digest("base64url").slice(0, 22));
+    const query = db.query;
+    db.query = async (s, p) => {
+      const rows = await query(s, p);
+      if (s.startsWith("SELECT k, h, r FROM sync_manifest")) {
+        const a = rows.find(x => x.r === 43), b = rows.find(x => x.r === 42);
+        [a.r, b.r] = [b.r, a.r];
+      }
+      return rows;
+    };
+    const before = snapshot(db.d, "core");
+    await assert.rejects(sync(db, "core", sql), /FTS rowid/);
+    assert.deepEqual(snapshot(db.d, "core"), before);
+  }
+});
+
+test("incremental plans reserve replay bytes before a dry run or a write", async () => {
+  const db = sqliteDb();
+  await sync(db, "core", coreSql(P1, F1, "v1"));
+  const before = snapshot(db.d, "core");
+  const sql = coreSql([...P1, { id: "new", title: "x".repeat(89720), statement: "ok" }], F1, "v2");
+  for (const dryRun of [true, false]) {
+    await assert.rejects(sync(db, "core", sql, {dryRun}), /byte budget/);
+    assert.deepEqual(snapshot(db.d, "core"), before);
+  }
+});
+
+test("a missing search rowid on replay does not prove that the key was removed", async () => {
+  const db = sqliteDb();
+  await sync(db, "core", coreSql(P1, F1, "v1"));
+  const sql = coreSql(P1.slice(0, -1), F1, "v2");
+  db.d.prepare("INSERT INTO meta VALUES ('sync_core_running', ?)").run(createHash("sha256").update(sql).digest("base64url").slice(0, 22));
+  const query = db.query;
+  db.query = async (s, p) => {
+    const rows = await query(s, p);
+    if (s.startsWith("SELECT k, h, r FROM sync_manifest")) rows.find(x => x.r === 45).r = 46;
+    return rows;
+  };
+  const before = snapshot(db.d, "core");
+  await assert.rejects(sync(db, "core", sql), /FTS rowid/);
+  assert.deepEqual(snapshot(db.d, "core"), before);
+});
+
+test("an omitted lookup result cannot authorize a rebuild or skip interrupted recovery", async () => {
+  for (const key of ["table", "sync_core", "sync_core_running", "version"]) {
+    const db = sqliteDb();
+    const sql = coreSql(P1, F1, "v1");
+    await sync(db, "core", sql);
+    db.d.prepare("INSERT INTO meta VALUES ('sync_core_running', ?)").run(createHash("sha256").update(sql).digest("base64url").slice(0, 22));
+    const query = db.query;
+    db.query = (s, p) => (key === "table" ? s.includes("sqlite_master") : p?.[0] === key) ? [] : query(s, p);
+    db.exec = db.importFull = async () => assert.fail("unexpected write");
+    await assert.rejects(sync(db, "core", sql, { ifChanged: true }), /invalid (table lookup|metadata response)/);
+  }
+});
+
+test("reject a short manifest page or missing count even during an interrupted removal", async () => {
+  for (const missing of ["page", "count"]) {
+    const db = sqliteDb();
+    await sync(db, "core", coreSql(P1, F1, "v1"));
+    const sql = coreSql(P1.slice(0, -1), F1, "v2");
+    db.d.prepare("INSERT INTO meta VALUES ('sync_core_running', ?)").run(createHash("sha256").update(sql).digest("base64url").slice(0, 22));
+    const query = db.query;
+    db.query = async (s, p) => {
+      const rows = await query(s, p);
+      if (s.includes("FROM sync_manifest") && (s.startsWith("SELECT k,") === (missing === "page"))) rows.pop();
+      return rows;
+    };
+    db.exec = db.importFull = async () => assert.fail("unexpected write");
+    await assert.rejects(sync(db, "core", sql), /incomplete manifest/);
   }
 });
