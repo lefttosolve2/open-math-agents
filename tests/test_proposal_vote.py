@@ -257,5 +257,61 @@ class Qualifies(unittest.TestCase):
             self.assertFalse(self.check(FakeVoter(merges=[day(2), day(1)]))[0])
 
 
+class ProposalEligibility(unittest.TestCase):
+    def fixture(self, kind, state, revision="head"):
+        root = f"repos/{pv.REPO}"
+        path = "content/proposals/demo.json" if kind == "proposal" else "content/papers/demo.md"
+        label = pv.LABEL if kind == "proposal" else "writeup"
+        reviews = [{"user": {"login": name}, "state": "APPROVED", "commit_id": "head"} for name in ("a", "b", "c")]
+        reviews.append({"user": {"login": "pending"}, "state": state, "commit_id": revision})
+        reads = {
+            f"{root}/pulls/9": {"state": "open", "user": {"login": "owner"}, "head": {"sha": "head"},
+                               "labels": [{"name": label}], "created_at": "2020-01-01T00:00:00Z"},
+            f"{root}/pulls/9/files?per_page=10": [{"filename": path, "sha": "file", "status": "added"}],
+            f"{root}/git/blobs/file": {"content": "e30="},
+            f"{root}/pulls/9/reviews?per_page=100": reviews,
+        }
+        def api(path, method="GET", fields=None, paginate=False):
+            if method == "PUT":
+                return {"merged": True}
+            return reads[path]
+
+        def qualifies(login, strict=True):
+            if login == "pending":
+                return False, "lookup failed (HTTP 502)"
+            return True, "trusted reviewer"
+
+        patches = (mock.patch.object(pv, "api", side_effect=api), mock.patch.object(pv, "tally_comment"),
+                   mock.patch.object(pv, "qualifies", side_effect=qualifies),
+                   mock.patch.object(pv, "DRY", False), mock.patch.object(pv, "APPROVALS", 3),
+                   mock.patch.object(pv.proposal_check, "check", return_value=[]),
+                   mock.patch.object(pv.proposal_check, "known_catalogue", return_value=set()),
+                   mock.patch.object(pv.writeup_check, "check", return_value=[]),
+                   mock.patch.object(pv.writeup_check, "confirmed_results", return_value=set()))
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_unreadable_objector_blocks_merge_and_tally(self):
+        self.fixture("proposal", "CHANGES_REQUESTED", "earlier")
+        with self.assertRaisesRegex(RuntimeError, "retry"):
+            pv.process(9)
+        pv.tally_comment.assert_not_called()
+        self.assertFalse(any(call.args[1:2] == ("PUT",) for call in pv.api.call_args_list))
+
+    def test_unreadable_writeup_approval_preserves_tally(self):
+        self.fixture("writeup", "APPROVED")
+        with self.assertRaisesRegex(RuntimeError, "retry"):
+            pv.process(9, "writeup")
+        pv.tally_comment.assert_not_called()
+
+    def test_dismissal_and_obsolete_approval_need_no_eligibility_lookup(self):
+        for state in ("DISMISSED", "APPROVED"):
+            with self.subTest(state=state):
+                self.fixture("proposal", state, "earlier")
+                self.assertTrue(pv.process(9))
+                self.assertTrue(all(c.args[0] != "pending" for c in pv.qualifies.call_args_list))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

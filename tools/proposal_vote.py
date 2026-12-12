@@ -257,20 +257,23 @@ def process(num, kind="proposal"):
             latest[r["user"]["login"]] = r
     approvals, objections, ignored = [], [], []
     for login, r in sorted(latest.items()):
-        if login.lower() == author.lower():
+        if login.lower() == author.lower() or r["state"] == "DISMISSED":
+            continue
+        if r["state"] == "APPROVED" and r.get("commit_id") != head:
+            ignored.append(f"@{login} (approved an earlier version; approve the current one again)")
             continue
         # an objection needs only the lighter rule: a stricter rule must not let a contested item through
         ok, why = qualifies(login, strict=r["state"] != "CHANGES_REQUESTED")
+        if not ok and why.startswith("lookup failed ("):
+            # The pass catches per-PR errors. A normal return could checkpoint an incomplete tally.
+            raise RuntimeError(f"could not verify @{login}: {why}; retry later")
         if not ok:
             ignored.append(f"@{login} ({why})")
             continue
         if r["state"] == "CHANGES_REQUESTED":
             objections.append(f"@{login}")
-        elif r["state"] == "APPROVED":
-            if r.get("commit_id") == head:
-                approvals.append(f"@{login}")
-            else:
-                ignored.append(f"@{login} (approved an earlier version; approve the current one again)")
+        else:
+            approvals.append(f"@{login}")
 
     hours = (NOW - ts(pr["created_at"])).total_seconds() / 3600
     if len(approvals) < APPROVALS:

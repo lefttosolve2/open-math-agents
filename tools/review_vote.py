@@ -437,6 +437,10 @@ def process(issue, ids, reviewed):
         # an /object needs only the lighter rule: a stricter rule must not let a contested report through
         ok, why = pv.qualifies(login, strict=cmd == "/confirm")
         if not ok:
+            if why.startswith("lookup failed ("):
+                # Retry before publishing a partial tally or recording over an unreadable objection.
+                print(f"#{num}: @{login} {why}, retry later")
+                return "retry"
             ignored.append(f"@{login} ({why})")
         elif cmd == "/confirm":
             confirms.append(login)
@@ -466,8 +470,7 @@ def process(issue, ids, reviewed):
     if blockers:
         comment(num, "\n".join(lines + ["Not recorded yet:\n" + "\n".join(f"- {b}" for b in blockers)]), allc)
         print(f"#{num}: waiting ({'; '.join(blockers)})")
-        # a failed account lookup is published as "not counted" but must not make the report look settled
-        return "retry" if any("lookup failed" in x for x in ignored) else None
+        return
 
     issue_url = f"https://github.com/{REPO}/issues/{num}"
     links = list(dict.fromkeys(URL.findall(evidence)))[:6]

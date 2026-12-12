@@ -390,6 +390,45 @@ class DecidableFirst(Base):
         self.assertEqual((skipped, n_now), (0, 1))
 
 
+class EligibilityLookup(Base):
+    def test_failed_confirmation_lookup_keeps_the_tally(self):
+        for error in ("GET users/alice: HTTP 503", "GET search/issues: HTTP 504"):
+            with self.subTest(error=error):
+                review = report(11, created=NOW - dt.timedelta(hours=40), finding=rv.KIND_CONFIRM)
+                gh = GitHub([review], {11: ["alice"]})
+                with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "comment") as tally, \
+                     mock.patch.object(rv.pv, "qualifies", return_value=(False, f"lookup failed ({error})")):
+                    self.assertEqual(rv.process(review, {"p-11"}, {}), "retry")
+                tally.assert_not_called()
+                self.assertNotIn("_votes", review)
+
+                with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "comment") as tally, \
+                     mock.patch.object(rv.pv, "qualifies", return_value=(True, "contributor")):
+                    self.assertIsNone(rv.process(review, {"p-11"}, {}))
+                self.assertIn("Confirmations: 1/2 (@alice)", tally.call_args.args[1])
+
+    def test_failed_objection_lookup_holds_a_report_with_two_confirmations(self):
+        review = report(11, created=NOW - dt.timedelta(hours=40), finding=rv.KIND_CONFIRM)
+        gh = GitHub([review], {11: ["alice", "bob", "objector"]})
+
+        def api(path, *args, **kwargs):
+            result = gh(path, *args, **kwargs)
+            if path.startswith(f"repos/{rv.REPO}/issues/11/comments?"):
+                result[-1]["body"] = "/object the source says otherwise"
+            return result
+
+        with mock.patch.object(rv, "api", api), mock.patch.object(rv, "comment") as tally, \
+             mock.patch.object(rv.pv, "qualifies", side_effect=[
+                 (True, "contributor"), (True, "contributor"),
+                 (False, "lookup failed (GET users/objector: HTTP 503)"),
+             ]) as qualifies:
+            self.assertEqual(rv.process(review, {"p-11"}, {}), "retry")
+        qualifies.assert_any_call("objector", strict=False)
+        tally.assert_not_called()
+        self.assertNotIn("_votes", review)
+        self.assertEqual(rv.PENDING, [])
+
+
 class GroupedCommits(Base):
     """1 Dec: one commit per finding made ~90 pushes an hour to main. The findings of a pass go into one commit."""
 
