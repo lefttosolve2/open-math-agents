@@ -13,15 +13,11 @@ lemma pisot_iff (a b : ℤ) : IsPisot2 a b ↔ (1 + a + b < 0 ∧ 0 < 1 - a + b)
     have hx2 : x₂ = ((-a - x₁ : ℝ) : ℂ) := by
       push_cast
       linear_combination (1 / 2 : ℂ) * (e1 - em)
-    set y : ℝ := -a - x₁ with hy_def
-    have hy : |y| < 1 := by
-      rw [hx2, Complex.norm_real, Real.norm_eq_abs] at h2
-      exact h2
+    rw [hx2, Complex.norm_real, Real.norm_eq_abs, abs_lt] at h2
     rw [hx2] at e1 em
     have e1' := congrArg Complex.re e1
     have em' := congrArg Complex.re em
     simp at e1' em'
-    have hy1 := abs_lt.1 hy
     constructor
     · have : (1 : ℝ) + a + b < 0 := by nlinarith
       exact_mod_cast this
@@ -32,16 +28,16 @@ lemma pisot_iff (a b : ℤ) : IsPisot2 a b ↔ (1 + a + b < 0 ∧ 0 < 1 - a + b)
     have h2' : (0 : ℝ) < 1 - a + b := by exact_mod_cast h2
     have hD1 : (2 + (a : ℝ)) ^ 2 < (a : ℝ) ^ 2 - 4 * b := by nlinarith
     have hD2 : (a : ℝ) ^ 2 - 4 * b < (2 - (a : ℝ)) ^ 2 := by nlinarith
-    have hDpos : 0 < (a : ℝ) ^ 2 - 4 * b := lt_of_le_of_lt (sq_nonneg _) hD1
-    set s := Real.sqrt ((a : ℝ) ^ 2 - 4 * b) with hs_def
-    have hs : s ^ 2 = (a : ℝ) ^ 2 - 4 * b := Real.sq_sqrt hDpos.le
+    let s := Real.sqrt ((a : ℝ) ^ 2 - 4 * b)
+    have hs := Real.sq_sqrt ((sq_nonneg _).trans hD1.le)
+    change s ^ 2 = _ at hs
     have hs0 : 0 ≤ s := Real.sqrt_nonneg _
     have ha2 : 2 + (a : ℝ) < s := by nlinarith
     have ha3 : -(2 + (a : ℝ)) < s := by nlinarith
     have ha4 : s < 2 - (a : ℝ) := by nlinarith
     refine ⟨(-a + s) / 2, (((-a - s) / 2 : ℝ) : ℂ), by linarith, ?_, ?_⟩
     · rw [Complex.norm_real, Real.norm_eq_abs, abs_lt]
-      constructor <;> linarith
+      exact ⟨by linarith, by linarith⟩
     · intro z
       have hsC : ((s : ℂ)) ^ 2 = (a : ℂ) ^ 2 - 4 * b := by exact_mod_cast hs
       push_cast
@@ -73,7 +69,7 @@ lemma card_T (M : ℕ) : (T M).card = (M - 1) ^ 2 := by
     simp only [Finset.mem_image] at hp hq
     obtain ⟨b, -, rfl⟩ := hp
     obtain ⟨c, -, hc⟩ := hq
-    have := (Prod.ext_iff.1 hc).1
+    have := congrArg Prod.fst hc
     simp only at this
     omega
 
@@ -97,9 +93,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_482736.main := by
       (Set.ncard {p : ℤ × ℤ | |p.1| < (M : ℤ) ∧ |p.2| < (M : ℤ) ∧ IsPisot2 p.1 p.2} : ℝ) =
         ((M - 1 : ℕ) : ℝ) ^ 2 := by
     intro M
-    rw [set_eq, Set.ncard_coe_finset, card_T]
-    push_cast
-    ring
+    simp [set_eq, card_T]
   have h : Tendsto (fun M : ℕ => (M : ℝ)⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
   have key : Tendsto (fun M : ℕ => (1 - (M : ℝ)⁻¹) ^ 2 / (2 - (M : ℝ)⁻¹) ^ 2) atTop
@@ -111,7 +105,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_482736.main := by
   rw [hcount]
   have hM' : (1 : ℝ) ≤ M := by exact_mod_cast hM
   have h0 : (M : ℝ) ≠ 0 := by positivity
-  have h1 : 2 * (M : ℝ) - 1 ≠ 0 := by linarith
   rw [Nat.cast_sub hM]
   push_cast
   field_simp
