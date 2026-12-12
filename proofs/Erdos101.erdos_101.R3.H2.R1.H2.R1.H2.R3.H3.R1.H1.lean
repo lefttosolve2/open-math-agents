@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R1_H2_R1_H2_R3_H3_R1
-import Mathlib
+open Finset
 -- Step Erdos101.erdos_101.R3.H2.R1.H2.R1.H2.R3.H3.R1.H1: hypothesis H1 of reduction Erdos101.erdos_101.R3.H2.R1.H2.R1.H2.R3.H3.R1
 -- Credit: @weed1231
 -- The helper lemmas four_points, line_through, pencil_bound and pair_bound below are the merged
@@ -35,28 +35,28 @@ lemma pencil_bound {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
   let others := fun L : AffineSubspace ℝ ℝ² => (S.filter (fun q => q ∈ L)).erase p
   have hdisj : (pencil : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint others := by
     intro L hL M hM hne
-    obtain ⟨hLA, hpL⟩ := Finset.mem_filter.mp hL
-    obtain ⟨hMA, hpM⟩ := Finset.mem_filter.mp hM
-    apply Finset.disjoint_left.mpr
+    obtain ⟨hLA, hpL⟩ := mem_filter.mp hL
+    obtain ⟨hMA, hpM⟩ := mem_filter.mp hM
+    apply disjoint_left.mpr
     intro q hqL hqM
-    obtain ⟨hqp, hqL'⟩ := Finset.mem_erase.mp hqL
-    have hqM' := (Finset.mem_erase.mp hqM).2
-    exact hne ((line_through (hA L hLA) hpL (Finset.mem_filter.mp hqL').2 hqp.symm).symm.trans
-      (line_through (hA M hMA) hpM (Finset.mem_filter.mp hqM').2 hqp.symm))
+    obtain ⟨hqp, hqL'⟩ := mem_erase.mp hqL
+    have hqM' := (mem_erase.mp hqM).2
+    exact hne ((line_through (hA L hLA) hpL (mem_filter.mp hqL').2 hqp.symm).symm.trans
+      (line_through (hA M hMA) hpM (mem_filter.mp hqM').2 hqp.symm))
   have hcard (L) (hL : L ∈ pencil) : (others L).card = 3 := by
-    obtain ⟨hLA, hpL⟩ := Finset.mem_filter.mp hL
-    rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hp, hpL⟩), four_points (hA L hLA)]
+    obtain ⟨hLA, hpL⟩ := mem_filter.mp hL
+    rw [card_erase_of_mem (mem_filter.mpr ⟨hp, hpL⟩), four_points (hA L hLA)]
   have hsub : pencil.biUnion others ⊆ S.erase p := by
     intro q hq
-    obtain ⟨L, _, hq⟩ := Finset.mem_biUnion.mp hq
-    obtain ⟨hne, hmem⟩ := Finset.mem_erase.mp hq
-    exact Finset.mem_erase.mpr ⟨hne, (Finset.mem_filter.mp hmem).1⟩
+    obtain ⟨L, _, hq⟩ := mem_biUnion.mp hq
+    obtain ⟨hne, hmem⟩ := mem_erase.mp hq
+    exact mem_erase.mpr ⟨hne, (mem_filter.mp hmem).1⟩
   calc
     3 * pencil.card = ∑ L ∈ pencil, (others L).card := by
-      simp [Finset.sum_congr rfl hcard, mul_comm]
-    _ = (pencil.biUnion others).card := (Finset.card_biUnion hdisj).symm
-    _ ≤ (S.erase p).card := Finset.card_le_card hsub
-    _ = S.card - 1 := Finset.card_erase_of_mem hp
+      simp [sum_congr rfl hcard, mul_comm]
+    _ = (pencil.biUnion others).card := (card_biUnion hdisj).symm
+    _ ≤ (S.erase p).card := card_le_card hsub
+    _ = S.card - 1 := card_erase_of_mem hp
 
 lemma pair_bound {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
     (hA : ∀ L ∈ A, L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
@@ -64,14 +64,14 @@ lemma pair_bound {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
   classical
   have hcount : (∑ L ∈ A, (S.filter (fun p => p ∈ L)).card) =
       ∑ p ∈ S, (A.filter (fun L => p ∈ L)).card :=
-    Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun L p => p ∈ L)
+    sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun L p => p ∈ L)
   have hs : (∑ L ∈ A, (S.filter (fun p => p ∈ L)).card) = A.card * 4 := by
-    simp [Finset.sum_congr rfl (fun L hL => four_points (hA L hL))]
+    simp [sum_congr rfl (fun L hL => four_points (hA L hL))]
   calc
     12 * A.card = 3 * (A.card * 4) := by omega
     _ = 3 * ∑ p ∈ S, (A.filter (fun L => p ∈ L)).card := by rw [← hcount, hs]
-    _ = ∑ p ∈ S, 3 * (A.filter (fun L => p ∈ L)).card := Finset.mul_sum ..
-    _ ≤ ∑ _p ∈ S, (S.card - 1) := Finset.sum_le_sum fun p hp => pencil_bound hA hp
+    _ = ∑ p ∈ S, 3 * (A.filter (fun L => p ∈ L)).card := mul_sum ..
+    _ ≤ ∑ _p ∈ S, (S.card - 1) := sum_le_sum fun p hp => pencil_bound hA hp
     _ = S.card * (S.card - 1) := by simp
 
 end OMA.WeedPairCount
