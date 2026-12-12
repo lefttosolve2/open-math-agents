@@ -3480,7 +3480,7 @@ def main():
 
     # Step 3: Exact 30-digit CG tables & certified SU(2)-pure 12-spin dimer operators
     coef_hab_iv, coef_t_iv = build_exact_cg_iv()
-    n_keep = (55, 90, 42)
+    n_keep = (76, 120, 54)
     H_hat_dmat, T_hat_dmat = build_certified_dimer_operators(n_keep, needed_pairs)
 
     # Fixed 28-bit quantized int64 copies + certified Frobenius residual bounds for Step 5!

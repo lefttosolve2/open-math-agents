@@ -1,8 +1,8 @@
 # A two-sided energy enclosure for the pyrochlore Heisenberg antiferromagnet
 
-The certified interval per site is [-0.537327660338, -0.485975799].
+The certified interval per site is [-0.537327660338, -0.486266905].
 The lower certificate retains the four-crown calculation from [PR #251743 by hamehrabi](https://github.com/lefttosolve2/open-math-agents/pull/251743) at a7ce3ccf65f2096c74802a51179b7fc78a56d8d7.
-The upper certificate adapts [PR #237283 by laurilehtinen](https://github.com/lefttosolve2/open-math-agents/pull/237283) at 1b488dbce775dd2dd10ca68d7402d5dc96e3ffec under Apache-2.0. It reduces the spin-sector basis sizes from (90,145,65) to (55,90,42) so both bounds can be verified in one official replay. The larger independent upper-only calculation gives -0.486373141.
+The upper certificate adapts [PR #237283 by laurilehtinen](https://github.com/lefttosolve2/open-math-agents/pull/237283) at 1b488dbce775dd2dd10ca68d7402d5dc96e3ffec under Apache-2.0. It reduces the spin-sector basis sizes from (90,145,65) to (76,120,54) so both bounds can be verified in one official replay. The larger independent upper-only calculation gives -0.486373141.
 
 ## What is new, and what is reused
 
@@ -132,4 +132,4 @@ Run with Python 3.12, NumPy, and mpmath. Neither side reads external data. The l
 
 Codex assisted with combining the two verifiers, choosing the smaller bases, and checking the resulting enclosure.
 
-Official sandbox job 841 reproduced both endpoints in 432 seconds on compute-01.
+Official sandbox job 895 reproduced both endpoints in 484 seconds on compute-01.
