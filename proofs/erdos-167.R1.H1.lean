@@ -3,7 +3,7 @@ import OMAReductions.R_erdos_167_R1
 /-!
 The packing-number-at-most-one case of Tuza's conjecture (Tuza, 1981).
 Source: https://www.erdosproblems.com/167
-Credit: @grp06. The problem's formal statement is credited to @Ciphore.
+Credit: @grp06 (PR #26608), with the intersection-cardinality simplification by LocalSymmetry. The problem's formal statement is credited to @Ciphore.
 -/
 
 open OMA.S_erdos_167 (IsEdgeDisjointTrianglePacking)
@@ -37,32 +37,11 @@ private theorem containsThird {V : Type} [DecidableEq V] {A : Finset V} {a b c :
     (hmiss : ¬ (a ∈ A ∧ b ∈ A))
     (hlarge : 2 ≤ (A ∩ {a, b, c}).card) : c ∈ A := by
   by_contra hc
-  have hsmall : ∀ x ∈ A ∩ {a, b, c}, x = a ∨ x = b := by
-    intro x hx
-    obtain ⟨hxA, hxabc⟩ := Finset.mem_inter.mp hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hxabc
-    rcases hxabc with hxa | hxb | hxc
-    · exact Or.inl hxa
-    · exact Or.inr hxb
-    · exact False.elim (hc (hxc ▸ hxA))
-  by_cases ha : a ∈ A
-  · have hb : b ∉ A := fun h => hmiss ⟨ha, h⟩
-    have hsub : A ∩ {a, b, c} ⊆ ({a} : Finset V) := by
-      intro x hx
-      rcases hsmall x hx with hxa | rfl
-      · exact Finset.mem_singleton.mpr hxa
-      · exact False.elim (hb (Finset.mem_inter.mp hx).1)
-    have h := Finset.card_le_card hsub
-    rw [Finset.card_singleton] at h
-    omega
-  · have hsub : A ∩ {a, b, c} ⊆ ({b} : Finset V) := by
-      intro x hx
-      rcases hsmall x hx with rfl | hxb
-      · exact False.elim (ha (Finset.mem_inter.mp hx).1)
-      · exact Finset.mem_singleton.mpr hxb
-    have h := Finset.card_le_card hsub
-    rw [Finset.card_singleton] at h
-    omega
+  have hle : (A ∩ {a, b, c}).card ≤ 1 := Finset.card_le_one.mpr (by
+    intro x hx y hy
+    simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton] at hx hy
+    grind)
+  omega
 
 end OMA
 

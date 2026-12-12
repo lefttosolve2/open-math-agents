@@ -1,17 +1,12 @@
 import OMAReductions.R_arxiv_2606_03627_R1
 import Mathlib
 
--- Step arxiv-2606.03627.R1.H3: the lower bound flatExponent theta - e < worstExponent p theta.
--- Proof (the Knapp example on an isotropic line, as the reduction comment indicates):
--- pick a, b with a^2 + b^2 = -1, the isotropic vector v = (1, a, b, 0) and y0 = (0, 0, 0, 1).
--- The line y0 + t v lies on the sphere of radius 1; for f its indicator and x orthogonal to v,
--- the extension has modulus p / |S_1|. Taking E inside the hyperplane orthogonal to v with
--- min (floor (p ^ theta), p ^ 3) points, and |S_1| <= 2 p ^ 3, any admissible exponent l
--- satisfies 4 p ^ (2 l + 2) >= p ^ min (theta, 3), so l >= flatExponent theta - e / 2 once
--- p ^ e >= 4. The exponent l = 4 is always admissible, so the infimum is attained from below.
-
+-- Credit: @YevhenDiachenko0, original H3 proof (PR #204832).
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/afdd6628780f76d77ed2537ad6fed3ab9c8b7a49/proofs/arxiv-2606.03627.R1.H3.lean (via LTS Wiki)
+-- LocalSymmetry replaces two analytic bounds by normalized Cauchy-Schwarz.
+noncomputable section
+open scoped BigOperators
 namespace OMA.P_Arxiv260603627R1H3
-
 open OMA.S_arxiv_2606_03627
 
 lemma norm_character {p : ℕ} (t : ZMod p) : ‖character t‖ = 1 := by
@@ -157,35 +152,30 @@ lemma knapp {p : ℕ} [NeZero p] [Fact p.Prime] (N : ℕ) (hN : N ≤ p ^ 3) :
     rw [Finset.sum_congr rfl this, Finset.sum_ite_mem, Finset.inter_eq_right.mpr hTS]
     simp [hTcard]
 
-
-lemma norm_extension_sq_le {p : ℕ} [NeZero p] [Fact p.Prime] (f : VectorSpace p → ℂ)
-    (x : VectorSpace p) :
-    ‖extension (1 : ZMod p) f x‖ ^ 2 ≤ ∑ y ∈ sphere (1 : ZMod p), ‖f y‖ ^ 2 := by
-  have hs1 := one_le_card_sphere (p := p)
-  set s : ℝ := ((sphere (1 : ZMod p)).card : ℝ) with hs
-  set Q : ℝ := ∑ y ∈ sphere (1 : ZMod p), ‖f y‖ ^ 2 with hQ
-  have hQ0 : 0 ≤ Q := Finset.sum_nonneg (fun y _ => sq_nonneg _)
-  have h1 : ‖∑ y ∈ sphere (1 : ZMod p), f y * character (∑ i, x i * y i)‖ ≤
-      ∑ y ∈ sphere (1 : ZMod p), ‖f y‖ :=
-    (norm_sum_le _ _).trans (Finset.sum_le_sum (fun y _ => by
-      rw [norm_mul, norm_character, mul_one]))
-  have h2 : ∀ y ∈ sphere (1 : ZMod p), ‖f y‖ ≤ Real.sqrt Q := by
-    intro y hy
-    have := Real.abs_le_sqrt (Finset.single_le_sum (f := fun y => ‖f y‖ ^ 2)
-      (fun i _ => sq_nonneg _) hy)
-    rwa [abs_of_nonneg (norm_nonneg _)] at this
-  have h3 : ∑ y ∈ sphere (1 : ZMod p), ‖f y‖ ≤ s * Real.sqrt Q := by
-    calc ∑ y ∈ sphere (1 : ZMod p), ‖f y‖ ≤ ∑ y ∈ sphere (1 : ZMod p), Real.sqrt Q :=
-          Finset.sum_le_sum h2
-      _ = s * Real.sqrt Q := by rw [Finset.sum_const, nsmul_eq_mul]
-  have h4 : ‖extension (1 : ZMod p) f x‖ ≤ Real.sqrt Q := by
+lemma restriction_of_card {p : ℕ} [NeZero p] (j : ZMod p) (E : Finset (VectorSpace p))
+    (f : VectorSpace p → ℂ) (B : ℝ) (hB : 0 ≤ B) (hE : (E.card : ℝ) ≤ B ^ 2) :
+    Real.sqrt (∑ x ∈ E, ‖extension j f x‖ ^ 2) ≤
+      B * Real.sqrt ((∑ y ∈ sphere j, ‖f y‖ ^ 2) / (sphere j).card) := by
+  classical
+  by_cases empty : sphere j = ∅
+  · simp [extension, empty]
+  have hs : 0 < ((sphere j).card : ℝ) := by
+    exact_mod_cast Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr empty)
+  let Q := ∑ y ∈ sphere j, ‖f y‖ ^ 2
+  have hQ : 0 ≤ Q := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have point (x : VectorSpace p) : ‖extension j f x‖ ^ 2 ≤ Q / (sphere j).card := by
     unfold extension
-    rw [norm_div, Complex.norm_natCast]
-    rw [div_le_iff₀ (by linarith)]
-    linarith [h1.trans h3, mul_comm s (Real.sqrt Q)]
-  calc ‖extension (1 : ZMod p) f x‖ ^ 2 ≤ Real.sqrt Q ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) h4 2
-    _ = Q := Real.sq_sqrt hQ0
+    rw [norm_div, Complex.norm_natCast, div_pow, sq ((sphere j).card : ℝ), ← div_div]
+    apply div_le_div_of_nonneg_right _ hs.le
+    apply (div_le_iff₀ hs).mpr
+    have tri := norm_sum_le (sphere j) (fun y => f y * character (∑ i, x i * y i))
+    simp only [norm_mul, norm_character, mul_one] at tri
+    apply (pow_le_pow_left₀ (norm_nonneg _) tri 2).trans
+    simpa [Q] using (Finset.sum_mul_sq_le_sq_mul_sq (sphere j) (fun y => ‖f y‖) (fun _ => (1 : ℝ)))
+  rw [← Real.sqrt_sq hB, ← Real.sqrt_mul (sq_nonneg B)]
+  apply Real.sqrt_le_sqrt
+  exact (Finset.sum_le_sum (fun x _ => point x)).trans (by
+    simpa [Q, nsmul_eq_mul] using mul_le_mul_of_nonneg_right hE (div_nonneg hQ hs.le))
 
 lemma valid_four {p : ℕ} [NeZero p] [Fact p.Prime] (theta : ℝ) (ht : theta ≤ 4) :
     (4 : ℝ) ∈ {l : ℝ | 0 ≤ l ∧ ∀ E : Finset (VectorSpace p),
@@ -195,36 +185,11 @@ lemma valid_four {p : ℕ} [NeZero p] [Fact p.Prime] (theta : ℝ) (ht : theta �
           (p : ℝ) ^ l * Real.sqrt ((∑ y ∈ sphere (1 : ZMod p), ‖f y‖ ^ 2) /
             ((sphere (1 : ZMod p)).card : ℝ))} := by
   refine ⟨by norm_num, fun E _ hE f => ?_⟩
-  have hs1 := one_le_card_sphere (p := p)
-  have hpp : p.Prime := Fact.out
-  have hP1 : (1 : ℝ) ≤ p := by exact_mod_cast hpp.one_lt.le
-  set s : ℝ := ((sphere (1 : ZMod p)).card : ℝ) with hs
-  set Q : ℝ := ∑ y ∈ sphere (1 : ZMod p), ‖f y‖ ^ 2 with hQ
-  have hQ0 : 0 ≤ Q := Finset.sum_nonneg (fun y _ => sq_nonneg _)
-  have hsp : s ≤ (p : ℝ) ^ 4 := by
-    have : (sphere (1 : ZMod p)).card ≤ p ^ 4 := by
-      calc (sphere (1 : ZMod p)).card ≤ (Finset.univ : Finset (VectorSpace p)).card :=
-            Finset.card_le_univ _
-        _ = p ^ 4 := by simp [Finset.card_univ, ZMod.card]
-    rw [hs]
-    exact_mod_cast this
-  have hE4 : (E.card : ℝ) ≤ (p : ℝ) ^ 4 := by
-    refine hE.trans ?_
-    rw [show ((p : ℝ) ^ 4) = (p : ℝ) ^ ((4 : ℕ) : ℝ) by rw [Real.rpow_natCast]]
-    exact Real.rpow_le_rpow_of_exponent_le hP1 (by norm_num; linarith)
-  have hsum : ∑ x ∈ E, ‖extension (1 : ZMod p) f x‖ ^ 2 ≤ (p : ℝ) ^ 4 * Q := by
-    calc ∑ x ∈ E, ‖extension (1 : ZMod p) f x‖ ^ 2 ≤ ∑ x ∈ E, Q :=
-          Finset.sum_le_sum (fun x _ => norm_extension_sq_le f x)
-      _ = E.card * Q := by rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ (p : ℝ) ^ 4 * Q := mul_le_mul_of_nonneg_right hE4 hQ0
-  have hp4 : (0 : ℝ) ≤ (p : ℝ) ^ 4 := by positivity
-  rw [show (p : ℝ) ^ (4 : ℝ) = (p : ℝ) ^ ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  rw [show (p : ℝ) ^ 4 * Real.sqrt (Q / s) = Real.sqrt (((p : ℝ) ^ 4) ^ 2 * (Q / s)) by
-    rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hp4]]
-  apply Real.sqrt_le_sqrt
-  refine hsum.trans ?_
-  rw [mul_div_assoc', le_div_iff₀ (by linarith)]
-  nlinarith [mul_nonneg (mul_nonneg hp4 hQ0) (sub_nonneg.mpr hsp)]
+  have h1 : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_lt.le
+  apply restriction_of_card _ _ _ _ (by positivity)
+  rw [sq, ← Real.rpow_add (by linarith : (0 : ℝ) < p)]
+  exact hE.trans (Real.rpow_le_rpow_of_exponent_le h1 (by linarith))
+
 
 theorem h3 : OMA.R_arxiv_2606_03627_R1.H3 := by
   intro e he
