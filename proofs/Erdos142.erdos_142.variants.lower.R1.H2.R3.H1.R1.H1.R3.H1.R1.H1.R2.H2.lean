@@ -279,19 +279,19 @@ lemma zmod_nat_ne_zero {q : ℕ} [Fact q.Prime] {m : ℕ} (hm0 : 0 < m) (hmq : m
   rw [ZMod.val_natCast_of_lt hmq, ZMod.val_zero] at hval
   omega
 
-/-- Unconditional Generalized von Neumann `U^3` 4-AP counting bound on `ZMod q` (`q ≥ 5` prime). -/
-lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Finset (ZMod q))
+/-- Generalized von Neumann `U^3` non-uniformity of 4-AP-free subsets of `ZMod q` (`q ≥ 5` prime). -/
+lemma u3_gen_von_neumann_4ap_free (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Finset (ZMod q))
     (hfree : ¬ ∃ a d : ZMod q, d ≠ 0 ∧ ∀ i : ℕ, i < 4 → a + (i : ZMod q) * d ∈ E) :
     let α : ℝ := (E.card : ℝ) / (q : ℝ)
     let f : ZMod q → ℝ := fun x => (if x ∈ E then (1 : ℝ) else 0) - α
-    ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 ≤
-      (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 *
-        ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-          f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-          f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-  have : NeZero q := ⟨(Fact.out : q.Prime).ne_zero⟩
+    2 ≤ α ^ 3 * (q : ℝ) →
+    (q : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8 ≤
+      ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
+        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
+        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
+  haveI : NeZero q := ⟨(Fact.out : q.Prime).ne_zero⟩
   have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Fact.out : q.Prime).pos
-  intro α f
+  intro α f hthresh
   let ind : ZMod q → ℝ := fun x => if x ∈ E then (1 : ℝ) else 0
   have hind : ∀ x, |ind x| ≤ 1 := fun x => by
     dsimp only [ind]; by_cases hx : x ∈ E <;> simp [hx]
@@ -368,120 +368,84 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
   let U3 : ℝ := ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
     f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
     f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)
-  have h1ne : (1 : ZMod q) ≠ 0 := by
-    have h := zmod_nat_ne_zero (q := q) (m := 1) (by omega) (by omega)
-    simpa using h
-  have h2ne : (2 : ZMod q) ≠ 0 := by
-    have h := zmod_nat_ne_zero (q := q) (m := 2) (by omega) (by omega)
-    simpa using h
-  have h3ne : (3 : ZMod q) ≠ 0 := by
-    have h := zmod_nat_ne_zero (q := q) (m := 3) (by omega) (by omega)
-    simpa using h
+  have h1ne : (1 : ZMod q) ≠ 0 := by simpa using zmod_nat_ne_zero (q := q) (m := 1) (by omega) (by omega)
+  have h2ne : (2 : ZMod q) ≠ 0 := by simpa using zmod_nat_ne_zero (q := q) (m := 2) (by omega) (by omega)
+  have h3ne : (3 : ZMod q) ≠ 0 := by simpa using zmod_nat_ne_zero (q := q) (m := 3) (by omega) (by omega)
   have hA0 : A0 ^ 8 ≤ (q : ℝ) ^ 12 * U3 :=
     gvN_4 q 1 2 3 0
-      (by simp [h1ne]) (by simp [h2ne]) (by simp [h3ne])
+      (by simpa [neg_ne_zero] using h1ne)
+      (by simpa [neg_ne_zero] using h2ne)
+      (by simpa [neg_ne_zero] using h3ne)
       ind ind ind f hind hind hind
   have hA1 : A1 ^ 8 ≤ (q : ℝ) ^ 12 * U3 :=
     gvN_4 q 0 2 3 1
-      (by simp [h1ne])
+      (by simpa using h1ne)
       (by rw [show (1 : ZMod q) - 2 = -(1 : ZMod q) by ring]; exact neg_ne_zero.mpr h1ne)
       (by rw [show (1 : ZMod q) - 3 = -(2 : ZMod q) by ring]; exact neg_ne_zero.mpr h2ne)
       (fun _ => 1) ind ind f (fun _ => by norm_num) hind hind
   have hA2 : A2 ^ 8 ≤ (q : ℝ) ^ 12 * U3 :=
     gvN_4 q 0 1 3 2
-      (by simp [h2ne])
+      (by simpa using h2ne)
       (by rw [show (2 : ZMod q) - 1 = (1 : ZMod q) by ring]; exact h1ne)
       (by rw [show (2 : ZMod q) - 3 = -(1 : ZMod q) by ring]; exact neg_ne_zero.mpr h1ne)
       (fun _ => 1) (fun _ => 1) ind f (fun _ => by norm_num) (fun _ => by norm_num) hind
-  have habs_le : |(E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2| ≤ |A0| + |A1| + |A2| := by
-    rw [htele]
-    have h1 : |A0 + α * A1 + α ^ 2 * A2| ≤ |A0 + α * A1| + |α ^ 2 * A2| := abs_add_le _ _
-    have h2 : |A0 + α * A1| ≤ |A0| + |α * A1| := abs_add_le _ _
-    have ha1 : |α * A1| ≤ |A1| := by
-      rw [abs_mul, abs_of_nonneg hα0]
-      calc α * |A1| ≤ 1 * |A1| := mul_le_mul_of_nonneg_right hα1 (abs_nonneg _)
-        _ = |A1| := one_mul _
-    have ha2 : |α ^ 2 * A2| ≤ |A2| := by
-      rw [abs_mul, abs_of_nonneg (sq_nonneg α)]
-      have hα2 : α ^ 2 ≤ 1 := by nlinarith
-      calc α ^ 2 * |A2| ≤ 1 * |A2| := mul_le_mul_of_nonneg_right hα2 (abs_nonneg _)
-        _ = |A2| := one_mul _
-    linarith
+  have hdiff : α ^ 4 * (q : ℝ) ^ 2 / 2 ≤ |A0| + |A1| + |A2| := by
+    have hE_eq : (E.card : ℝ) = α * (q : ℝ) := by dsimp [α]; field_simp [hqpos.ne']
+    have hhalf : α * (q : ℝ) ≤ α ^ 4 * (q : ℝ) ^ 2 / 2 := by
+      have hm : 2 * (α * (q : ℝ)) ≤ (α ^ 3 * (q : ℝ)) * (α * (q : ℝ)) :=
+        mul_le_mul_of_nonneg_right hthresh (mul_nonneg hα0 hqpos.le)
+      linarith
+    have hle1 : α ^ 4 * (q : ℝ) ^ 2 / 2 ≤ -( (E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2 ) := by
+      rw [hE_eq]; linarith
+    have hle2 : -(A0 + α * A1 + α ^ 2 * A2) ≤ |A0| + |A1| + |A2| := by
+      have ha1 : -A0 ≤ |A0| := neg_le_abs A0
+      have ha2 : -(α * A1) ≤ |A1| := by
+        calc -(α * A1) = α * (-A1) := by ring
+          _ ≤ α * |A1| := mul_le_mul_of_nonneg_left (neg_le_abs A1) hα0
+          _ ≤ 1 * |A1| := mul_le_mul_of_nonneg_right hα1 (abs_nonneg _)
+          _ = |A1| := one_mul _
+      have ha3 : -(α ^ 2 * A2) ≤ |A2| := by
+        have hα2 : α ^ 2 ≤ 1 := by nlinarith
+        calc -(α ^ 2 * A2) = α ^ 2 * (-A2) := by ring
+          _ ≤ α ^ 2 * |A2| := mul_le_mul_of_nonneg_left (neg_le_abs A2) (sq_nonneg _)
+          _ ≤ 1 * |A2| := mul_le_mul_of_nonneg_right hα2 (abs_nonneg _)
+          _ = |A2| := one_mul _
+      linarith
+    linarith [htele, hle1, hle2]
   let M : ℝ := max |A0| (max |A1| |A2|)
+  have hM0 : 0 ≤ M := le_trans (abs_nonneg A0) (le_max_left _ _)
   have hsum_le : |A0| + |A1| + |A2| ≤ 3 * M := by
     have m0 : |A0| ≤ M := le_max_left _ _
     have m1 : |A1| ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
     have m2 : |A2| ≤ M := le_trans (le_max_right _ _) (le_max_right _ _)
     linarith
   have hM8 : M ^ 8 ≤ (q : ℝ) ^ 12 * U3 := by
-    have hpow : ∀ x : ℝ, |x| ^ 8 = x ^ 8 := fun x => by
-      rw [show |x| ^ 8 = (|x| ^ 2) ^ 4 by ring, sq_abs]; ring
     rcases le_total |A1| |A2| with h12 | h21
     · have hmax2 : max |A1| |A2| = |A2| := max_eq_right h12
       rcases le_total |A0| |A2| with h02 | h20
       · have hM_eq : M = |A2| := by dsimp [M]; rw [hmax2, max_eq_right h02]
-        rw [hM_eq, hpow]; exact hA2
+        rw [hM_eq, show |A2| ^ 8 = (|A2| ^ 2) ^ 4 by ring, sq_abs, show (A2 ^ 2) ^ 4 = A2 ^ 8 by ring]
+        exact hA2
       · have hM_eq : M = |A0| := by dsimp [M]; rw [hmax2, max_eq_left h20]
-        rw [hM_eq, hpow]; exact hA0
+        rw [hM_eq, show |A0| ^ 8 = (|A0| ^ 2) ^ 4 by ring, sq_abs, show (A0 ^ 2) ^ 4 = A0 ^ 8 by ring]
+        exact hA0
     · have hmax2 : max |A1| |A2| = |A1| := max_eq_left h21
       rcases le_total |A0| |A1| with h01 | h10
       · have hM_eq : M = |A1| := by dsimp [M]; rw [hmax2, max_eq_right h01]
-        rw [hM_eq, hpow]; exact hA1
+        rw [hM_eq, show |A1| ^ 8 = (|A1| ^ 2) ^ 4 by ring, sq_abs, show (A1 ^ 2) ^ 4 = A1 ^ 8 by ring]
+        exact hA1
       · have hM_eq : M = |A0| := by dsimp [M]; rw [hmax2, max_eq_left h10]
-        rw [hM_eq, hpow]; exact hA0
-  have h8 : ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 ≤ (3 * M) ^ 8 := by
-    have hle : |(E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2| ≤ 3 * M := le_trans habs_le hsum_le
-    have hp := pow_le_pow_left₀ (abs_nonneg _) hle 8
-    rwa [show |(E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2| ^ 8 =
-        (|(E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2| ^ 2) ^ 4 by ring, sq_abs,
-      show (((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 2) ^ 4 =
-        ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 by ring] at hp
-  calc ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8
-      ≤ (3 * M) ^ 8 := h8
-    _ = (3 : ℝ) ^ 8 * M ^ 8 := by ring
-    _ ≤ (3 : ℝ) ^ 8 * ((q : ℝ) ^ 12 * U3) := mul_le_mul_of_nonneg_left hM8 (by positivity)
-    _ = (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 * U3 := by ring
-
-/-- Generalized von Neumann `U^3` non-uniformity of 4-AP-free subsets of `ZMod q` (`q ≥ 5` prime). -/
-lemma u3_gen_von_neumann_4ap_free (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Finset (ZMod q))
-    (hfree : ¬ ∃ a d : ZMod q, d ≠ 0 ∧ ∀ i : ℕ, i < 4 → a + (i : ZMod q) * d ∈ E) :
-    let α : ℝ := (E.card : ℝ) / (q : ℝ)
-    let f : ZMod q → ℝ := fun x => (if x ∈ E then (1 : ℝ) else 0) - α
-    2 ≤ α ^ 3 * (q : ℝ) →
-    (q : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8 ≤
-      ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-  have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Fact.out : q.Prime).pos
-  intro α f hthresh
-  have hα0 : 0 ≤ α := div_nonneg (Nat.cast_nonneg _) hqpos.le
-  have hpoly := u3_gen_von_neumann_poly q hq5 E hfree
-  have hE_eq : (E.card : ℝ) = α * (q : ℝ) := by dsimp [α]; field_simp [hqpos.ne']
-  have hhalf : α * (q : ℝ) ≤ α ^ 4 * (q : ℝ) ^ 2 / 2 := by
-    have hm : 2 * (α * (q : ℝ)) ≤ (α ^ 3 * (q : ℝ)) * (α * (q : ℝ)) :=
-      mul_le_mul_of_nonneg_right hthresh (mul_nonneg hα0 hqpos.le)
-    linarith
-  have hdiff : α ^ 4 * (q : ℝ) ^ 2 / 2 ≤ -((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) := by
-    rw [hE_eq]; linarith
-  have hα4q2 : 0 ≤ α ^ 4 * (q : ℝ) ^ 2 := mul_nonneg (pow_nonneg hα0 4) (sq_nonneg _)
-  have h8 : (α ^ 4 * (q : ℝ) ^ 2 / 2) ^ 8 ≤ ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 := by
-    have hp := pow_le_pow_left₀ (by linarith) hdiff 8
-    have hneg : (-((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2)) ^ 8 = ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 := by ring
-    rwa [hneg] at hp
-  have hmul : (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 * ((q : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8) ≤
-      (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 *
-        ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-          f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-          f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-    calc (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 * ((q : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8)
-        = (3 / 8 : ℝ) ^ 8 * (α ^ 4 * (q : ℝ) ^ 2) ^ 8 := by ring
-      _ ≤ (1 / 2 : ℝ) ^ 8 * (α ^ 4 * (q : ℝ) ^ 2) ^ 8 := by
-          refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg hα4q2 8)
-          norm_num
-      _ = (α ^ 4 * (q : ℝ) ^ 2 / 2) ^ 8 := by ring
-      _ ≤ ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 := h8
-      _ ≤ _ := hpoly
-  exact le_of_mul_le_mul_left hmul (mul_pos (by norm_num) (pow_pos hqpos 12))
+        rw [hM_eq, show |A0| ^ 8 = (|A0| ^ 2) ^ 4 by ring, sq_abs, show (A0 ^ 2) ^ 4 = A0 ^ 8 by ring]
+        exact hA0
+  have h8 : (α ^ 4 * (q : ℝ) ^ 2 / 8) ^ 8 ≤ M ^ 8 := by
+    have hle : α ^ 4 * (q : ℝ) ^ 2 / 8 ≤ M := by linarith [hdiff, hsum_le, show 0 ≤ α ^ 4 * (q : ℝ) ^ 2 by positivity]
+    exact pow_le_pow_left₀ (by positivity) hle 8
+  have hmul : (q : ℝ) ^ 12 * ((q : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8) ≤ (q : ℝ) ^ 12 * U3 := by
+    calc (q : ℝ) ^ 12 * ((q : ℝ) ^ 4 * (α ^ 4 / 8) ^ 8)
+        = (α ^ 4 * (q : ℝ) ^ 2 / 8) ^ 8 := by ring
+      _ ≤ M ^ 8 := h8
+      _ ≤ (q : ℝ) ^ 12 * U3 := hM8
+  exact le_of_mul_le_mul_left hmul (pow_pos hqpos 12)
 
 end GenVN
 
