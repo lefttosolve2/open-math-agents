@@ -9,8 +9,6 @@ lemma trace_ctm_nonneg {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
   simp only [Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]
   nlinarith [mul_self_nonneg (M j i).re, mul_self_nonneg (M j i).im]
 
-lemma sq_as_mul {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) : M ^ 2 = M * M := pow_two M
-
 lemma trace_young {n : ℕ} (X Y : Matrix (Fin n) (Fin n) ℂ) (hX : X.IsHermitian)
     (hY : Y.IsHermitian) :
     (X * Y).trace.re ≤ (1 / 2) * (X ^ 2).trace.re + (1 / 2) * (Y ^ 2).trace.re := by
@@ -19,26 +17,22 @@ lemma trace_young {n : ℕ} (X Y : Matrix (Fin n) (Fin n) ℂ) (hX : X.IsHermiti
     Matrix.mul_sub] at h
   simp only [Matrix.trace_sub, Complex.sub_re] at h
   rw [Matrix.trace_mul_comm Y X] at h
-  rw [sq_as_mul X, sq_as_mul Y]
+  rw [pow_two X, pow_two Y]
   linarith
 
 theorem OMA.solution : type_of% @OMA.S_mo_292309.main := by
   intro n A B hA hB
   refine ⟨trace_young A B hA hB, ?_⟩
-  have h1 : (B * A * (A * B)).trace = (A * A * (B * B)).trace := by
-    rw [Matrix.mul_assoc B, Matrix.trace_mul_comm]
-    simp only [Matrix.mul_assoc]
-  have h2 : (A * B * (B * A)).trace = (A * A * (B * B)).trace := by
-    rw [Matrix.trace_mul_comm, h1]
-  have h3 : (B * A * (B * A)).trace = (A * B * (A * B)).trace := by
-    rw [Matrix.mul_assoc B, Matrix.trace_mul_comm]
+  have rot (W X Y Z : Matrix (Fin n) (Fin n) ℂ) :
+      (W * X * (Y * Z)).trace = (X * Y * (Z * W)).trace := by
+    rw [Matrix.mul_assoc W, Matrix.trace_mul_comm]
     simp only [Matrix.mul_assoc]
   have h := trace_ctm_nonneg (A * B - B * A)
   rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hA.eq,
     hB.eq, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub] at h
-  simp only [Matrix.trace_sub, Complex.sub_re] at h
-  rw [h1, h2, h3] at h
+  simp only [Matrix.trace_sub, Complex.sub_re, Matrix.trace_mul_comm (A * B) (B * A),
+    rot B A A B, rot B A B A] at h
   have h4 := trace_young (A ^ 2) (B ^ 2) (hA.pow 2) (hB.pow 2)
-  rw [← pow_mul, ← pow_mul, show 2 * 2 = 4 from rfl, sq_as_mul A, sq_as_mul B] at h4
-  rw [sq_as_mul (A * B)]
+  rw [← pow_mul, ← pow_mul, show 2 * 2 = 4 from rfl, pow_two A, pow_two B] at h4
+  rw [pow_two (A * B)]
   linarith

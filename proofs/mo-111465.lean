@@ -6,10 +6,7 @@ abbrev A : Type := MonoidAlgebra ℚ (Multiplicative (ZMod 3))
 theorem OMA.x3 (g : Multiplicative (ZMod 3)) :
     (MonoidAlgebra.of ℚ _ g : A) ^ 3 = 1 := by
   rw [← map_pow]
-  have : g ^ 3 = 1 := by
-    have h : ∀ h : Multiplicative (ZMod 3), h ^ 3 = 1 := by decide
-    exact h g
-  rw [this, map_one]
+  rw [(by decide : ∀ h : Multiplicative (ZMod 3), h ^ 3 = 1) g, map_one]
 
 theorem OMA.Dzero (a : A) : KaehlerDifferential.D ℚ A a = 0 := by
   induction a using MonoidAlgebra.induction_on with
@@ -19,12 +16,8 @@ theorem OMA.Dzero (a : A) : KaehlerDifferential.D ℚ A a = 0 := by
     rw [← Nat.cast_smul_eq_nsmul ℚ, smul_eq_zero] at h3
     rcases h3 with h3 | h3
     · norm_num at h3
-    · have : KaehlerDifferential.D ℚ A (MonoidAlgebra.of ℚ _ g) =
-          (MonoidAlgebra.of ℚ _ g : A) •
-            ((MonoidAlgebra.of ℚ _ g : A) ^ (3 - 1) •
-            KaehlerDifferential.D ℚ A (MonoidAlgebra.of ℚ _ g)) := by
-        rw [smul_smul, ← pow_succ', OMA.x3, one_smul]
-      rw [this, h3, smul_zero]
+    · have h := congrArg ((MonoidAlgebra.of ℚ _ g : A) • ·) h3
+      simpa only [smul_smul, ← pow_succ', Nat.reduceSub, Nat.reduceAdd, OMA.x3, one_smul, smul_zero] using h
   | add f g hf hg => rw [map_add, hf, hg, add_zero]
   | smul r f hf => rw [(KaehlerDifferential.D ℚ A).map_smul r f, hf, smul_zero]
 
@@ -34,11 +27,9 @@ theorem OMA.unram : Algebra.FormallyUnramified ℚ A := by
     rw [← KaehlerDifferential.span_range_derivation, Submodule.span_eq_bot]
     rintro _ ⟨a, rfl⟩
     exact OMA.Dzero a
-  exact ⟨fun a b => by
-    have ha : a ∈ (⊥ : Submodule A Ω[A⁄ℚ]) := htop ▸ Submodule.mem_top
-    have hb : b ∈ (⊥ : Submodule A Ω[A⁄ℚ]) := htop ▸ Submodule.mem_top
-    rw [Submodule.mem_bot] at ha hb
-    rw [ha, hb]⟩
+  have hz (a : Ω[A⁄ℚ]) : a ∈ (⊥ : Submodule A Ω[A⁄ℚ]) := htop ▸ Submodule.mem_top
+  have he (a : Ω[A⁄ℚ]) : a = 0 := by simpa using hz a
+  exact ⟨fun a b => (he a).trans (he b).symm⟩
 
 theorem OMA.et : Algebra.Etale ℚ A := by
   haveI := OMA.unram
