@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_159968
-import Mathlib
+open Finset
 
 open OMA.S_mo_159968
 
@@ -63,20 +63,20 @@ theorem OMA.single_lt (A B C D : Cluster 5) (i j : Fin 5) (hi : i ∈ A) (hj : j
     (h : ∀ k ∈ C, ∀ l ∈ D, OMA.R i j < OMA.R k l) (hC : C.Nonempty) (hD : D.Nonempty) :
     link 0 OMA.P A B < link 0 OMA.P C D := by
   have hAB : (distances OMA.P A B).Nonempty :=
-    ⟨_, Finset.mem_image_of_mem _ (Finset.mk_mem_product hi hj)⟩
+    ⟨_, mem_image_of_mem _ (mk_mem_product hi hj)⟩
   obtain ⟨k, hk⟩ := hC
   obtain ⟨l, hl⟩ := hD
   have hCD : (distances OMA.P C D).Nonempty :=
-    ⟨_, Finset.mem_image_of_mem _ (Finset.mk_mem_product hk hl)⟩
+    ⟨_, mem_image_of_mem _ (mk_mem_product hk hl)⟩
   simp only [link, Matrix.cons_val, dif_pos hAB, dif_pos hCD]
   calc (distances OMA.P A B).min' hAB ≤ euclid (OMA.P i) (OMA.P j) :=
-        Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mk_mem_product hi hj))
+        min'_le _ _ (mem_image_of_mem _ (mk_mem_product hi hj))
     _ < (distances OMA.P C D).min' hCD := by
-        rw [Finset.lt_min'_iff]
+        rw [lt_min'_iff]
         intro y hy
-        obtain ⟨⟨k', l'⟩, hkl, rfl⟩ := Finset.mem_image.mp hy
+        obtain ⟨⟨k', l'⟩, hkl, rfl⟩ := mem_image.mp hy
         have hkl' : (k', l') ∈ C ×ˢ D := hkl
-        rw [Finset.mem_product] at hkl'
+        rw [mem_product] at hkl'
         rw [OMA.e_val, OMA.e_val]
         exact h k' hkl'.1 l' hkl'.2
 
@@ -86,20 +86,20 @@ theorem OMA.complete_lt (A B C D : Cluster 5) (k l : Fin 5) (hk : k ∈ C) (hl :
   obtain ⟨i, hi⟩ := hA
   obtain ⟨j, hj⟩ := hB
   have hAB : (distances OMA.P A B).Nonempty :=
-    ⟨_, Finset.mem_image_of_mem _ (Finset.mk_mem_product hi hj)⟩
+    ⟨_, mem_image_of_mem _ (mk_mem_product hi hj)⟩
   have hCD : (distances OMA.P C D).Nonempty :=
-    ⟨_, Finset.mem_image_of_mem _ (Finset.mk_mem_product hk hl)⟩
+    ⟨_, mem_image_of_mem _ (mk_mem_product hk hl)⟩
   simp only [link, Matrix.cons_val, dif_pos hAB, dif_pos hCD]
   calc (distances OMA.P A B).max' hAB < euclid (OMA.P k) (OMA.P l) := by
-        rw [Finset.max'_lt_iff]
+        rw [max'_lt_iff]
         intro y hy
-        obtain ⟨⟨i', j'⟩, hij, rfl⟩ := Finset.mem_image.mp hy
+        obtain ⟨⟨i', j'⟩, hij, rfl⟩ := mem_image.mp hy
         have hij' : (i', j') ∈ A ×ˢ B := hij
-        rw [Finset.mem_product] at hij'
+        rw [mem_product] at hij'
         rw [OMA.e_val, OMA.e_val]
         exact h i' hij'.1 j' hij'.2
     _ ≤ (distances OMA.P C D).max' hCD :=
-        Finset.le_max' (distances OMA.P C D) _ (Finset.mem_image_of_mem _ (Finset.mk_mem_product hk hl))
+        le_max' (distances OMA.P C D) _ (mem_image_of_mem _ (mk_mem_product hk hl))
 
 theorem OMA.mean_eq (A B : Cluster 5) :
     meanDist OMA.P A B = (∑ i ∈ A, ∑ j ∈ B, OMA.R i j) / ((A.card : ℝ) * B.card) := by
@@ -122,10 +122,10 @@ def OMA.allTrees {n : ℕ} : ℕ → Family n → Finset (Family n)
 theorem OMA.merge_card {n : ℕ} {active : Family n} {A B : Cluster n} (hA : A ∈ active) (hB : B ∈ active)
     (hAB : A ≠ B) : (merge active A B).card + 1 ≤ active.card := by
   unfold merge
-  have h1 : (active.erase A).card + 1 = active.card := Finset.card_erase_add_one hA
-  have hB' : B ∈ active.erase A := Finset.mem_erase.mpr ⟨fun h => hAB h.symm, hB⟩
-  have h2 : ((active.erase A).erase B).card + 1 = (active.erase A).card := Finset.card_erase_add_one hB'
-  have h3 := Finset.card_insert_le (A ∪ B) ((active.erase A).erase B)
+  have h1 : (active.erase A).card + 1 = active.card := card_erase_add_one hA
+  have hB' : B ∈ active.erase A := mem_erase.mpr ⟨fun h => hAB h.symm, hB⟩
+  have h2 : ((active.erase A).erase B).card + 1 = (active.erase A).card := card_erase_add_one hB'
+  have h3 := card_insert_le (A ∪ B) ((active.erase A).erase B)
   omega
 
 theorem OMA.mem_allTrees {n : ℕ} {score : Cluster n → Cluster n → ℝ} {active nodes : Family n}
@@ -140,16 +140,16 @@ theorem OMA.mem_allTrees {n : ℕ} {score : Cluster n → Cluster n → ℝ} {ac
     intro k hk
     obtain ⟨hA, hB, hAB, -⟩ := hw
     have hm := OMA.merge_card hA hB hAB
-    have h2 : 1 < active.card := Finset.one_lt_card.mpr ⟨A, hA, B, hB, hAB⟩
+    have h2 : 1 < active.card := one_lt_card.mpr ⟨A, hA, B, hB, hAB⟩
     cases k with
     | zero => omega
     | succ k =>
       simp only [OMA.allTrees]
       rw [if_neg (by omega)]
-      apply Finset.mem_biUnion.mpr
+      apply mem_biUnion.mpr
       refine ⟨(A, B), ?_, ?_⟩
       · simp [hA, hB, hAB]
-      · exact Finset.mem_image_of_mem _ (ih k (by omega))
+      · exact mem_image_of_mem _ (ih k (by omega))
 
 theorem OMA.b0 : Builds (link 0 OMA.P) (merge (initial 5) {2} {3}) (OMA.T 0) := by
   show Builds _ _ (insert ({2, 3} ∪ {0}) (insert ({4} ∪ {0, 2, 3}) (insert ({1} ∪ {0, 2, 3, 4}) ∅)))
@@ -161,44 +161,44 @@ theorem OMA.b0 : Builds (link 0 OMA.P) (merge (initial 5) {2} {3}) (OMA.T 0) := 
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e0] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
     · exact absurd rfl hne
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd rfl hne
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 3 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e1] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl
     · exact absurd rfl hne
-    · exact OMA.single_lt _ _ _ _ 4 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 4 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.single_lt _ _ _ _ 4 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 4 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 4 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 4 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · exact OMA.single_lt _ _ _ _ 4 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.single_lt _ _ _ _ 4 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e2] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl <;> rcases hD with rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
@@ -215,44 +215,44 @@ theorem OMA.b1 : Builds (link 1 OMA.P) (merge (initial 5) {2} {3}) (OMA.T 1) := 
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e0] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl | rfl
     · exact absurd rfl hne
-    · exact OMA.complete_lt _ _ _ _ 2 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.complete_lt _ _ _ _ 3 1 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.complete_lt _ _ _ _ 2 4 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.complete_lt _ _ _ _ 0 2 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 2 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 3 1 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 2 4 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 0 2 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd rfl hne
-    · exact OMA.complete_lt _ _ _ _ 0 1 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 0 1 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · exact OMA.complete_lt _ _ _ _ 1 3 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.complete_lt _ _ _ _ 1 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 1 3 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 1 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd rfl hne
-    · exact OMA.complete_lt _ _ _ _ 1 4 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.complete_lt _ _ _ _ 4 2 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 1 4 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 4 2 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
-    · exact OMA.complete_lt _ _ _ _ 4 1 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 4 1 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e1] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · exact OMA.complete_lt _ _ _ _ 2 4 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 2 4 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
     · exact absurd rfl hne
-    · exact OMA.complete_lt _ _ _ _ 1 0 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.complete_lt _ _ _ _ 4 2 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
-    · exact OMA.complete_lt _ _ _ _ 0 1 (by decide) (by decide) (by simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 1 0 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 4 2 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
+    · exact OMA.complete_lt _ _ _ _ 0 1 (by decide) (by decide) (by simp only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]; norm_num) (by decide) (by decide)
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e2] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl <;> rcases hD with rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
@@ -269,44 +269,44 @@ theorem OMA.b2 : Builds (link 2 OMA.P) (merge (initial 5) {2} {3}) (OMA.T 2) := 
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e0] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl | rfl
     · exact absurd rfl hne
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e1] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl
     · exact absurd rfl hne
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e2] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl <;> rcases hD with rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
@@ -323,44 +323,44 @@ theorem OMA.b3 : Builds (link 3 OMA.P) (merge (initial 5) {2} {3}) (OMA.T 3) := 
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e0] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl | rfl
     · exact absurd rfl hne
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e1] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl
     · exact absurd rfl hne
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
-    · apply OMA.cent_lt; simp (disch := decide) only [center, Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · apply OMA.cent_lt; simp (disch := decide) only [center, sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e2] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl <;> rcases hD with rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
@@ -377,44 +377,44 @@ theorem OMA.b4 : Builds (link 4 OMA.P) (merge (initial 5) {2} {3}) (OMA.T 4) := 
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e0] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
     · exact absurd rfl hne
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e1] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl | rfl <;> rcases hD with rfl | rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd (Or.inr ⟨rfl, rfl⟩) hsp
     · exact absurd rfl hne
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
-    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [Finset.sum_insert, Finset.sum_singleton, Finset.card_insert_of_notMem, Finset.card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
+    · simp only [link, Matrix.cons_val, OMA.mean_eq]; simp (disch := decide) only [sum_insert, sum_singleton, card_insert_of_notMem, card_singleton]; norm_num
     · exact absurd rfl hne
   · unfold Wins
     refine ⟨by decide, by decide, by decide, ?_⟩
     intro C hC D hD hne hsp
     rw [e2] at hC hD
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hC hD
+    simp only [mem_insert, mem_singleton] at hC hD
     rcases hC with rfl | rfl <;> rcases hD with rfl | rfl
     · exact absurd rfl hne
     · exact absurd (Or.inl ⟨rfl, rfl⟩) hsp
@@ -448,8 +448,8 @@ theorem OMA.small (n : ℕ) (hn : n < 5) (p : Fin n → Point) : ¬ Separates p 
   have hmem : ∀ j, trees j ∈ OMA.allTrees 3 (merge (initial n) {a} {b}) := fun j =>
     OMA.mem_allTrees (hb j) 3 (by omega)
   have hinj' : Function.Injective trees := fun x y h => hinj (by simp only [h])
-  have hc := Finset.card_le_card_of_injOn trees (s := Finset.univ) (fun j _ => hmem j) hinj'.injOn
-  simp only [Finset.card_univ, Fintype.card_fin] at hc
+  have hc := card_le_card_of_injOn trees (s := univ) (fun j _ => hmem j) hinj'.injOn
+  simp only [card_univ, Fintype.card_fin] at hc
   omega
 
 theorem OMA.solution : type_of% @OMA.S_mo_159968.main := by
