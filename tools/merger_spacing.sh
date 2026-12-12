@@ -109,6 +109,15 @@ push_refused_clean() {
   [[ $1 == *"[rejected]"*"(non-fast-forward)"* || $1 == *"[rejected]"*"(fetch first)"* ]]
 }
 
+# GitHub's refusal at the ref update itself: the pack went up, but main was no
+# longer at the old value the push named, because another writer (a [site] or
+# [batch] push) moved it meanwhile: "[remote rejected] main -> main (cannot lock
+# ref 'refs/heads/main': is at X but expected Y)" or "(incorrect old value
+# provided)". Main did not move for this push either (12 Dec: site-land 04:27Z).
+push_refused_lock_race() {
+  [[ $1 == *"[remote rejected]"* && ( $1 == *"cannot lock ref"*"but expected"* || $1 == *"incorrect old value"* ) ]]
+}
+
 writer_api_merge() (
   if [[ ${OMA_WRITER_SPACING:-} != 1 ]]; then gh "$@"; return; fi
   # No other transport can start while an API merge is outstanding.

@@ -101,7 +101,11 @@ function reductionList(target: string, steps: Step[], results: Map<string, Solve
 }
 
 export default async function ProblemPage({ params }: Props) {
-  const id = idParam((await params).id);
+  const raw = (await params).id;
+  // A physics credit (lib/ledgercore.ts PHYSICS_PREFIX, linked as /p/physics:<id> by the solved and profile lists).
+  const phys = /^physics(?::|%3A)([a-z0-9][a-z0-9-]{4,70})$/i.exec(raw);
+  if (phys && PHYSICS_ENABLED && physicsProblem(phys[1])) redirect(`/physics/p/${encodeURIComponent(phys[1])}`);
+  const id = idParam(raw);
   if (!id) notFound();
   const p = await getFull(id);
   const isStep = !p && STEP_RE.test(id);

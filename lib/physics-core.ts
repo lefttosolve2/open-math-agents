@@ -207,6 +207,10 @@ export type PhysicsResult = {
   summary: string;
   /** a maintainer signed off (lean: the statement is faithful; others: the evidence was read) */
   signed_off?: boolean;
+  /** certified: the enclosure [lo, hi], exact rationals as strings, lo < hi (tools/physics_record.py --interval) */
+  interval?: [string, string];
+  /** the program's normalised hash (tools/physics_merge.py code_key): a copy is never credited twice */
+  key?: string;
 };
 
 /** A community review finding about a listed problem (content/physics/reviews.json). */
