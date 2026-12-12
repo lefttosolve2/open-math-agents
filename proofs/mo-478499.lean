@@ -217,249 +217,251 @@ theorem vd : ∀ (a : Fin 81), vcode (dig a) = a := by
 
 theorem dig_inj : Function.Injective dig := fun a b e => by simpa only [vd] using congrArg vcode e
 
+private def vvAt (n : Fin 81) (h : allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv n y) i = dig n i + dig y i))) = true := by decide +kernel) : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv n y) i = dig n i + dig y i))) = true) := ⟨h⟩
+
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice0 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 0 y) i = dig 0 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice0 := vvAt 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice1 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 1 y) i = dig 1 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice1 := vvAt 1
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice2 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 2 y) i = dig 2 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice2 := vvAt 2
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice3 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 3 y) i = dig 3 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice3 := vvAt 3
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice4 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 4 y) i = dig 4 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice4 := vvAt 4
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice5 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 5 y) i = dig 5 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice5 := vvAt 5
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice6 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 6 y) i = dig 6 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice6 := vvAt 6
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice7 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 7 y) i = dig 7 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice7 := vvAt 7
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice8 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 8 y) i = dig 8 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice8 := vvAt 8
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice9 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 9 y) i = dig 9 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice9 := vvAt 9
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice10 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 10 y) i = dig 10 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice10 := vvAt 10
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice11 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 11 y) i = dig 11 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice11 := vvAt 11
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice12 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 12 y) i = dig 12 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice12 := vvAt 12
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice13 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 13 y) i = dig 13 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice13 := vvAt 13
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice14 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 14 y) i = dig 14 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice14 := vvAt 14
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice15 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 15 y) i = dig 15 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice15 := vvAt 15
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice16 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 16 y) i = dig 16 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice16 := vvAt 16
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice17 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 17 y) i = dig 17 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice17 := vvAt 17
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice18 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 18 y) i = dig 18 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice18 := vvAt 18
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice19 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 19 y) i = dig 19 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice19 := vvAt 19
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice20 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 20 y) i = dig 20 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice20 := vvAt 20
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice21 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 21 y) i = dig 21 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice21 := vvAt 21
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice22 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 22 y) i = dig 22 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice22 := vvAt 22
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice23 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 23 y) i = dig 23 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice23 := vvAt 23
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice24 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 24 y) i = dig 24 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice24 := vvAt 24
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice25 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 25 y) i = dig 25 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice25 := vvAt 25
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice26 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 26 y) i = dig 26 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice26 := vvAt 26
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice27 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 27 y) i = dig 27 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice27 := vvAt 27
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice28 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 28 y) i = dig 28 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice28 := vvAt 28
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice29 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 29 y) i = dig 29 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice29 := vvAt 29
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice30 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 30 y) i = dig 30 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice30 := vvAt 30
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice31 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 31 y) i = dig 31 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice31 := vvAt 31
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice32 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 32 y) i = dig 32 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice32 := vvAt 32
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice33 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 33 y) i = dig 33 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice33 := vvAt 33
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice34 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 34 y) i = dig 34 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice34 := vvAt 34
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice35 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 35 y) i = dig 35 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice35 := vvAt 35
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice36 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 36 y) i = dig 36 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice36 := vvAt 36
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice37 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 37 y) i = dig 37 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice37 := vvAt 37
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice38 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 38 y) i = dig 38 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice38 := vvAt 38
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice39 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 39 y) i = dig 39 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice39 := vvAt 39
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice40 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 40 y) i = dig 40 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice40 := vvAt 40
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice41 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 41 y) i = dig 41 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice41 := vvAt 41
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice42 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 42 y) i = dig 42 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice42 := vvAt 42
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice43 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 43 y) i = dig 43 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice43 := vvAt 43
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice44 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 44 y) i = dig 44 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice44 := vvAt 44
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice45 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 45 y) i = dig 45 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice45 := vvAt 45
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice46 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 46 y) i = dig 46 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice46 := vvAt 46
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice47 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 47 y) i = dig 47 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice47 := vvAt 47
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice48 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 48 y) i = dig 48 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice48 := vvAt 48
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice49 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 49 y) i = dig 49 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice49 := vvAt 49
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice50 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 50 y) i = dig 50 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice50 := vvAt 50
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice51 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 51 y) i = dig 51 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice51 := vvAt 51
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice52 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 52 y) i = dig 52 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice52 := vvAt 52
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice53 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 53 y) i = dig 53 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice53 := vvAt 53
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice54 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 54 y) i = dig 54 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice54 := vvAt 54
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice55 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 55 y) i = dig 55 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice55 := vvAt 55
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice56 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 56 y) i = dig 56 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice56 := vvAt 56
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice57 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 57 y) i = dig 57 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice57 := vvAt 57
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice58 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 58 y) i = dig 58 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice58 := vvAt 58
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice59 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 59 y) i = dig 59 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice59 := vvAt 59
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice60 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 60 y) i = dig 60 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice60 := vvAt 60
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice61 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 61 y) i = dig 61 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice61 := vvAt 61
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice62 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 62 y) i = dig 62 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice62 := vvAt 62
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice63 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 63 y) i = dig 63 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice63 := vvAt 63
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice64 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 64 y) i = dig 64 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice64 := vvAt 64
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice65 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 65 y) i = dig 65 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice65 := vvAt 65
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice66 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 66 y) i = dig 66 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice66 := vvAt 66
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice67 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 67 y) i = dig 67 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice67 := vvAt 67
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice68 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 68 y) i = dig 68 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice68 := vvAt 68
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice69 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 69 y) i = dig 69 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice69 := vvAt 69
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice70 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 70 y) i = dig 70 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice70 := vvAt 70
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice71 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 71 y) i = dig 71 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice71 := vvAt 71
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice72 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 72 y) i = dig 72 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice72 := vvAt 72
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice73 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 73 y) i = dig 73 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice73 := vvAt 73
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice74 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 74 y) i = dig 74 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice74 := vvAt 74
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice75 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 75 y) i = dig 75 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice75 := vvAt 75
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice76 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 76 y) i = dig 76 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice76 := vvAt 76
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice77 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 77 y) i = dig 77 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice77 := vvAt 77
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice78 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 78 y) i = dig 78 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice78 := vvAt 78
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice79 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 79 y) i = dig 79 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice79 := vvAt 79
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_vvSlice80 : PLift (allFin (fun y : Fin 81 => allFin (fun i : Fin 4 => decide (dig (vv 80 y) i = dig 80 i + dig y i))) = true) := ⟨by decide +kernel⟩
+private def dig_vvSlice80 := vvAt 80
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
 theorem dig_vv : ∀ (x : Fin 81) (y : Fin 81) (i : Fin 4), dig (vv x y) i = dig x i + dig y i := by
@@ -550,150 +552,152 @@ theorem dig_vv : ∀ (x : Fin 81) (y : Fin 81) (i : Fin 4), dig (vv x y) i = dig
     · exact dig_vvSlice80.down
   simpa only [allFin_iff, decide_eq_true_eq] using chk
 
+private def hvAt (n : Fin 48) (h : allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv n x) i = mat n i 0 * dig x 0 + mat n i 1 * dig x 1 + mat n i 2 * dig x 2 + mat n i 3 * dig x 3))) = true := by decide +kernel) : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv n x) i = mat n i 0 * dig x 0 + mat n i 1 * dig x 1 + mat n i 2 * dig x 2 + mat n i 3 * dig x 3))) = true) := ⟨h⟩
+
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice0 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 0 x) i = mat 0 i 0 * dig x 0 + mat 0 i 1 * dig x 1 + mat 0 i 2 * dig x 2 + mat 0 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice0 := hvAt 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice1 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 1 x) i = mat 1 i 0 * dig x 0 + mat 1 i 1 * dig x 1 + mat 1 i 2 * dig x 2 + mat 1 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice1 := hvAt 1
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice2 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 2 x) i = mat 2 i 0 * dig x 0 + mat 2 i 1 * dig x 1 + mat 2 i 2 * dig x 2 + mat 2 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice2 := hvAt 2
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice3 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 3 x) i = mat 3 i 0 * dig x 0 + mat 3 i 1 * dig x 1 + mat 3 i 2 * dig x 2 + mat 3 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice3 := hvAt 3
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice4 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 4 x) i = mat 4 i 0 * dig x 0 + mat 4 i 1 * dig x 1 + mat 4 i 2 * dig x 2 + mat 4 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice4 := hvAt 4
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice5 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 5 x) i = mat 5 i 0 * dig x 0 + mat 5 i 1 * dig x 1 + mat 5 i 2 * dig x 2 + mat 5 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice5 := hvAt 5
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice6 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 6 x) i = mat 6 i 0 * dig x 0 + mat 6 i 1 * dig x 1 + mat 6 i 2 * dig x 2 + mat 6 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice6 := hvAt 6
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice7 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 7 x) i = mat 7 i 0 * dig x 0 + mat 7 i 1 * dig x 1 + mat 7 i 2 * dig x 2 + mat 7 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice7 := hvAt 7
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice8 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 8 x) i = mat 8 i 0 * dig x 0 + mat 8 i 1 * dig x 1 + mat 8 i 2 * dig x 2 + mat 8 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice8 := hvAt 8
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice9 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 9 x) i = mat 9 i 0 * dig x 0 + mat 9 i 1 * dig x 1 + mat 9 i 2 * dig x 2 + mat 9 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice9 := hvAt 9
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice10 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 10 x) i = mat 10 i 0 * dig x 0 + mat 10 i 1 * dig x 1 + mat 10 i 2 * dig x 2 + mat 10 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice10 := hvAt 10
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice11 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 11 x) i = mat 11 i 0 * dig x 0 + mat 11 i 1 * dig x 1 + mat 11 i 2 * dig x 2 + mat 11 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice11 := hvAt 11
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice12 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 12 x) i = mat 12 i 0 * dig x 0 + mat 12 i 1 * dig x 1 + mat 12 i 2 * dig x 2 + mat 12 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice12 := hvAt 12
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice13 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 13 x) i = mat 13 i 0 * dig x 0 + mat 13 i 1 * dig x 1 + mat 13 i 2 * dig x 2 + mat 13 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice13 := hvAt 13
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice14 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 14 x) i = mat 14 i 0 * dig x 0 + mat 14 i 1 * dig x 1 + mat 14 i 2 * dig x 2 + mat 14 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice14 := hvAt 14
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice15 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 15 x) i = mat 15 i 0 * dig x 0 + mat 15 i 1 * dig x 1 + mat 15 i 2 * dig x 2 + mat 15 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice15 := hvAt 15
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice16 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 16 x) i = mat 16 i 0 * dig x 0 + mat 16 i 1 * dig x 1 + mat 16 i 2 * dig x 2 + mat 16 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice16 := hvAt 16
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice17 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 17 x) i = mat 17 i 0 * dig x 0 + mat 17 i 1 * dig x 1 + mat 17 i 2 * dig x 2 + mat 17 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice17 := hvAt 17
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice18 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 18 x) i = mat 18 i 0 * dig x 0 + mat 18 i 1 * dig x 1 + mat 18 i 2 * dig x 2 + mat 18 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice18 := hvAt 18
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice19 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 19 x) i = mat 19 i 0 * dig x 0 + mat 19 i 1 * dig x 1 + mat 19 i 2 * dig x 2 + mat 19 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice19 := hvAt 19
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice20 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 20 x) i = mat 20 i 0 * dig x 0 + mat 20 i 1 * dig x 1 + mat 20 i 2 * dig x 2 + mat 20 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice20 := hvAt 20
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice21 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 21 x) i = mat 21 i 0 * dig x 0 + mat 21 i 1 * dig x 1 + mat 21 i 2 * dig x 2 + mat 21 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice21 := hvAt 21
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice22 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 22 x) i = mat 22 i 0 * dig x 0 + mat 22 i 1 * dig x 1 + mat 22 i 2 * dig x 2 + mat 22 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice22 := hvAt 22
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice23 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 23 x) i = mat 23 i 0 * dig x 0 + mat 23 i 1 * dig x 1 + mat 23 i 2 * dig x 2 + mat 23 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice23 := hvAt 23
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice24 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 24 x) i = mat 24 i 0 * dig x 0 + mat 24 i 1 * dig x 1 + mat 24 i 2 * dig x 2 + mat 24 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice24 := hvAt 24
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice25 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 25 x) i = mat 25 i 0 * dig x 0 + mat 25 i 1 * dig x 1 + mat 25 i 2 * dig x 2 + mat 25 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice25 := hvAt 25
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice26 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 26 x) i = mat 26 i 0 * dig x 0 + mat 26 i 1 * dig x 1 + mat 26 i 2 * dig x 2 + mat 26 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice26 := hvAt 26
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice27 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 27 x) i = mat 27 i 0 * dig x 0 + mat 27 i 1 * dig x 1 + mat 27 i 2 * dig x 2 + mat 27 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice27 := hvAt 27
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice28 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 28 x) i = mat 28 i 0 * dig x 0 + mat 28 i 1 * dig x 1 + mat 28 i 2 * dig x 2 + mat 28 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice28 := hvAt 28
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice29 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 29 x) i = mat 29 i 0 * dig x 0 + mat 29 i 1 * dig x 1 + mat 29 i 2 * dig x 2 + mat 29 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice29 := hvAt 29
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice30 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 30 x) i = mat 30 i 0 * dig x 0 + mat 30 i 1 * dig x 1 + mat 30 i 2 * dig x 2 + mat 30 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice30 := hvAt 30
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice31 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 31 x) i = mat 31 i 0 * dig x 0 + mat 31 i 1 * dig x 1 + mat 31 i 2 * dig x 2 + mat 31 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice31 := hvAt 31
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice32 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 32 x) i = mat 32 i 0 * dig x 0 + mat 32 i 1 * dig x 1 + mat 32 i 2 * dig x 2 + mat 32 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice32 := hvAt 32
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice33 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 33 x) i = mat 33 i 0 * dig x 0 + mat 33 i 1 * dig x 1 + mat 33 i 2 * dig x 2 + mat 33 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice33 := hvAt 33
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice34 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 34 x) i = mat 34 i 0 * dig x 0 + mat 34 i 1 * dig x 1 + mat 34 i 2 * dig x 2 + mat 34 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice34 := hvAt 34
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice35 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 35 x) i = mat 35 i 0 * dig x 0 + mat 35 i 1 * dig x 1 + mat 35 i 2 * dig x 2 + mat 35 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice35 := hvAt 35
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice36 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 36 x) i = mat 36 i 0 * dig x 0 + mat 36 i 1 * dig x 1 + mat 36 i 2 * dig x 2 + mat 36 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice36 := hvAt 36
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice37 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 37 x) i = mat 37 i 0 * dig x 0 + mat 37 i 1 * dig x 1 + mat 37 i 2 * dig x 2 + mat 37 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice37 := hvAt 37
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice38 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 38 x) i = mat 38 i 0 * dig x 0 + mat 38 i 1 * dig x 1 + mat 38 i 2 * dig x 2 + mat 38 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice38 := hvAt 38
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice39 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 39 x) i = mat 39 i 0 * dig x 0 + mat 39 i 1 * dig x 1 + mat 39 i 2 * dig x 2 + mat 39 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice39 := hvAt 39
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice40 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 40 x) i = mat 40 i 0 * dig x 0 + mat 40 i 1 * dig x 1 + mat 40 i 2 * dig x 2 + mat 40 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice40 := hvAt 40
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice41 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 41 x) i = mat 41 i 0 * dig x 0 + mat 41 i 1 * dig x 1 + mat 41 i 2 * dig x 2 + mat 41 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice41 := hvAt 41
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice42 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 42 x) i = mat 42 i 0 * dig x 0 + mat 42 i 1 * dig x 1 + mat 42 i 2 * dig x 2 + mat 42 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice42 := hvAt 42
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice43 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 43 x) i = mat 43 i 0 * dig x 0 + mat 43 i 1 * dig x 1 + mat 43 i 2 * dig x 2 + mat 43 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice43 := hvAt 43
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice44 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 44 x) i = mat 44 i 0 * dig x 0 + mat 44 i 1 * dig x 1 + mat 44 i 2 * dig x 2 + mat 44 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice44 := hvAt 44
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice45 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 45 x) i = mat 45 i 0 * dig x 0 + mat 45 i 1 * dig x 1 + mat 45 i 2 * dig x 2 + mat 45 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice45 := hvAt 45
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice46 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 46 x) i = mat 46 i 0 * dig x 0 + mat 46 i 1 * dig x 1 + mat 46 i 2 * dig x 2 + mat 46 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice46 := hvAt 46
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def dig_hvSlice47 : PLift (allFin (fun x : Fin 81 => allFin (fun i : Fin 4 => decide (dig (hv 47 x) i = mat 47 i 0 * dig x 0 + mat 47 i 1 * dig x 1 + mat 47 i 2 * dig x 2 + mat 47 i 3 * dig x 3))) = true) := ⟨by decide +kernel⟩
+private def dig_hvSlice47 := hvAt 47
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
 theorem dig_hv : ∀ (a : Fin 48) (x : Fin 81) (i : Fin 4), dig (hv a x) i = mat a i 0 * dig x 0 + mat a i 1 * dig x 1 + mat a i 2 * dig x 2 + mat a i 3 * dig x 3 := by
@@ -751,249 +755,251 @@ theorem dig_hv : ∀ (a : Fin 48) (x : Fin 81) (i : Fin 4), dig (hv a x) i = mat
     · exact dig_hvSlice47.down
   simpa only [allFin_iff, decide_eq_true_eq] using chk
 
+private def frmAt (n : Fin 81) (h : allFin (fun y : Fin 81 => decide (frm n y = dig n 0*dig y 1 - dig n 1*dig y 0 + dig n 2*dig y 3 - dig n 3*dig y 2)) = true := by decide +kernel) : PLift (allFin (fun y : Fin 81 => decide (frm n y = dig n 0*dig y 1 - dig n 1*dig y 0 + dig n 2*dig y 3 - dig n 3*dig y 2)) = true) := ⟨h⟩
+
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice0 : PLift (allFin (fun y : Fin 81 => decide (frm 0 y = dig 0 0*dig y 1 - dig 0 1*dig y 0 + dig 0 2*dig y 3 - dig 0 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice0 := frmAt 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice1 : PLift (allFin (fun y : Fin 81 => decide (frm 1 y = dig 1 0*dig y 1 - dig 1 1*dig y 0 + dig 1 2*dig y 3 - dig 1 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice1 := frmAt 1
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice2 : PLift (allFin (fun y : Fin 81 => decide (frm 2 y = dig 2 0*dig y 1 - dig 2 1*dig y 0 + dig 2 2*dig y 3 - dig 2 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice2 := frmAt 2
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice3 : PLift (allFin (fun y : Fin 81 => decide (frm 3 y = dig 3 0*dig y 1 - dig 3 1*dig y 0 + dig 3 2*dig y 3 - dig 3 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice3 := frmAt 3
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice4 : PLift (allFin (fun y : Fin 81 => decide (frm 4 y = dig 4 0*dig y 1 - dig 4 1*dig y 0 + dig 4 2*dig y 3 - dig 4 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice4 := frmAt 4
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice5 : PLift (allFin (fun y : Fin 81 => decide (frm 5 y = dig 5 0*dig y 1 - dig 5 1*dig y 0 + dig 5 2*dig y 3 - dig 5 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice5 := frmAt 5
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice6 : PLift (allFin (fun y : Fin 81 => decide (frm 6 y = dig 6 0*dig y 1 - dig 6 1*dig y 0 + dig 6 2*dig y 3 - dig 6 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice6 := frmAt 6
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice7 : PLift (allFin (fun y : Fin 81 => decide (frm 7 y = dig 7 0*dig y 1 - dig 7 1*dig y 0 + dig 7 2*dig y 3 - dig 7 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice7 := frmAt 7
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice8 : PLift (allFin (fun y : Fin 81 => decide (frm 8 y = dig 8 0*dig y 1 - dig 8 1*dig y 0 + dig 8 2*dig y 3 - dig 8 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice8 := frmAt 8
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice9 : PLift (allFin (fun y : Fin 81 => decide (frm 9 y = dig 9 0*dig y 1 - dig 9 1*dig y 0 + dig 9 2*dig y 3 - dig 9 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice9 := frmAt 9
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice10 : PLift (allFin (fun y : Fin 81 => decide (frm 10 y = dig 10 0*dig y 1 - dig 10 1*dig y 0 + dig 10 2*dig y 3 - dig 10 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice10 := frmAt 10
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice11 : PLift (allFin (fun y : Fin 81 => decide (frm 11 y = dig 11 0*dig y 1 - dig 11 1*dig y 0 + dig 11 2*dig y 3 - dig 11 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice11 := frmAt 11
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice12 : PLift (allFin (fun y : Fin 81 => decide (frm 12 y = dig 12 0*dig y 1 - dig 12 1*dig y 0 + dig 12 2*dig y 3 - dig 12 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice12 := frmAt 12
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice13 : PLift (allFin (fun y : Fin 81 => decide (frm 13 y = dig 13 0*dig y 1 - dig 13 1*dig y 0 + dig 13 2*dig y 3 - dig 13 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice13 := frmAt 13
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice14 : PLift (allFin (fun y : Fin 81 => decide (frm 14 y = dig 14 0*dig y 1 - dig 14 1*dig y 0 + dig 14 2*dig y 3 - dig 14 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice14 := frmAt 14
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice15 : PLift (allFin (fun y : Fin 81 => decide (frm 15 y = dig 15 0*dig y 1 - dig 15 1*dig y 0 + dig 15 2*dig y 3 - dig 15 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice15 := frmAt 15
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice16 : PLift (allFin (fun y : Fin 81 => decide (frm 16 y = dig 16 0*dig y 1 - dig 16 1*dig y 0 + dig 16 2*dig y 3 - dig 16 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice16 := frmAt 16
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice17 : PLift (allFin (fun y : Fin 81 => decide (frm 17 y = dig 17 0*dig y 1 - dig 17 1*dig y 0 + dig 17 2*dig y 3 - dig 17 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice17 := frmAt 17
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice18 : PLift (allFin (fun y : Fin 81 => decide (frm 18 y = dig 18 0*dig y 1 - dig 18 1*dig y 0 + dig 18 2*dig y 3 - dig 18 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice18 := frmAt 18
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice19 : PLift (allFin (fun y : Fin 81 => decide (frm 19 y = dig 19 0*dig y 1 - dig 19 1*dig y 0 + dig 19 2*dig y 3 - dig 19 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice19 := frmAt 19
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice20 : PLift (allFin (fun y : Fin 81 => decide (frm 20 y = dig 20 0*dig y 1 - dig 20 1*dig y 0 + dig 20 2*dig y 3 - dig 20 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice20 := frmAt 20
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice21 : PLift (allFin (fun y : Fin 81 => decide (frm 21 y = dig 21 0*dig y 1 - dig 21 1*dig y 0 + dig 21 2*dig y 3 - dig 21 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice21 := frmAt 21
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice22 : PLift (allFin (fun y : Fin 81 => decide (frm 22 y = dig 22 0*dig y 1 - dig 22 1*dig y 0 + dig 22 2*dig y 3 - dig 22 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice22 := frmAt 22
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice23 : PLift (allFin (fun y : Fin 81 => decide (frm 23 y = dig 23 0*dig y 1 - dig 23 1*dig y 0 + dig 23 2*dig y 3 - dig 23 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice23 := frmAt 23
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice24 : PLift (allFin (fun y : Fin 81 => decide (frm 24 y = dig 24 0*dig y 1 - dig 24 1*dig y 0 + dig 24 2*dig y 3 - dig 24 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice24 := frmAt 24
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice25 : PLift (allFin (fun y : Fin 81 => decide (frm 25 y = dig 25 0*dig y 1 - dig 25 1*dig y 0 + dig 25 2*dig y 3 - dig 25 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice25 := frmAt 25
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice26 : PLift (allFin (fun y : Fin 81 => decide (frm 26 y = dig 26 0*dig y 1 - dig 26 1*dig y 0 + dig 26 2*dig y 3 - dig 26 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice26 := frmAt 26
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice27 : PLift (allFin (fun y : Fin 81 => decide (frm 27 y = dig 27 0*dig y 1 - dig 27 1*dig y 0 + dig 27 2*dig y 3 - dig 27 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice27 := frmAt 27
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice28 : PLift (allFin (fun y : Fin 81 => decide (frm 28 y = dig 28 0*dig y 1 - dig 28 1*dig y 0 + dig 28 2*dig y 3 - dig 28 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice28 := frmAt 28
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice29 : PLift (allFin (fun y : Fin 81 => decide (frm 29 y = dig 29 0*dig y 1 - dig 29 1*dig y 0 + dig 29 2*dig y 3 - dig 29 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice29 := frmAt 29
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice30 : PLift (allFin (fun y : Fin 81 => decide (frm 30 y = dig 30 0*dig y 1 - dig 30 1*dig y 0 + dig 30 2*dig y 3 - dig 30 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice30 := frmAt 30
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice31 : PLift (allFin (fun y : Fin 81 => decide (frm 31 y = dig 31 0*dig y 1 - dig 31 1*dig y 0 + dig 31 2*dig y 3 - dig 31 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice31 := frmAt 31
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice32 : PLift (allFin (fun y : Fin 81 => decide (frm 32 y = dig 32 0*dig y 1 - dig 32 1*dig y 0 + dig 32 2*dig y 3 - dig 32 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice32 := frmAt 32
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice33 : PLift (allFin (fun y : Fin 81 => decide (frm 33 y = dig 33 0*dig y 1 - dig 33 1*dig y 0 + dig 33 2*dig y 3 - dig 33 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice33 := frmAt 33
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice34 : PLift (allFin (fun y : Fin 81 => decide (frm 34 y = dig 34 0*dig y 1 - dig 34 1*dig y 0 + dig 34 2*dig y 3 - dig 34 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice34 := frmAt 34
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice35 : PLift (allFin (fun y : Fin 81 => decide (frm 35 y = dig 35 0*dig y 1 - dig 35 1*dig y 0 + dig 35 2*dig y 3 - dig 35 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice35 := frmAt 35
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice36 : PLift (allFin (fun y : Fin 81 => decide (frm 36 y = dig 36 0*dig y 1 - dig 36 1*dig y 0 + dig 36 2*dig y 3 - dig 36 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice36 := frmAt 36
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice37 : PLift (allFin (fun y : Fin 81 => decide (frm 37 y = dig 37 0*dig y 1 - dig 37 1*dig y 0 + dig 37 2*dig y 3 - dig 37 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice37 := frmAt 37
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice38 : PLift (allFin (fun y : Fin 81 => decide (frm 38 y = dig 38 0*dig y 1 - dig 38 1*dig y 0 + dig 38 2*dig y 3 - dig 38 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice38 := frmAt 38
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice39 : PLift (allFin (fun y : Fin 81 => decide (frm 39 y = dig 39 0*dig y 1 - dig 39 1*dig y 0 + dig 39 2*dig y 3 - dig 39 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice39 := frmAt 39
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice40 : PLift (allFin (fun y : Fin 81 => decide (frm 40 y = dig 40 0*dig y 1 - dig 40 1*dig y 0 + dig 40 2*dig y 3 - dig 40 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice40 := frmAt 40
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice41 : PLift (allFin (fun y : Fin 81 => decide (frm 41 y = dig 41 0*dig y 1 - dig 41 1*dig y 0 + dig 41 2*dig y 3 - dig 41 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice41 := frmAt 41
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice42 : PLift (allFin (fun y : Fin 81 => decide (frm 42 y = dig 42 0*dig y 1 - dig 42 1*dig y 0 + dig 42 2*dig y 3 - dig 42 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice42 := frmAt 42
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice43 : PLift (allFin (fun y : Fin 81 => decide (frm 43 y = dig 43 0*dig y 1 - dig 43 1*dig y 0 + dig 43 2*dig y 3 - dig 43 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice43 := frmAt 43
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice44 : PLift (allFin (fun y : Fin 81 => decide (frm 44 y = dig 44 0*dig y 1 - dig 44 1*dig y 0 + dig 44 2*dig y 3 - dig 44 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice44 := frmAt 44
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice45 : PLift (allFin (fun y : Fin 81 => decide (frm 45 y = dig 45 0*dig y 1 - dig 45 1*dig y 0 + dig 45 2*dig y 3 - dig 45 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice45 := frmAt 45
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice46 : PLift (allFin (fun y : Fin 81 => decide (frm 46 y = dig 46 0*dig y 1 - dig 46 1*dig y 0 + dig 46 2*dig y 3 - dig 46 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice46 := frmAt 46
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice47 : PLift (allFin (fun y : Fin 81 => decide (frm 47 y = dig 47 0*dig y 1 - dig 47 1*dig y 0 + dig 47 2*dig y 3 - dig 47 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice47 := frmAt 47
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice48 : PLift (allFin (fun y : Fin 81 => decide (frm 48 y = dig 48 0*dig y 1 - dig 48 1*dig y 0 + dig 48 2*dig y 3 - dig 48 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice48 := frmAt 48
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice49 : PLift (allFin (fun y : Fin 81 => decide (frm 49 y = dig 49 0*dig y 1 - dig 49 1*dig y 0 + dig 49 2*dig y 3 - dig 49 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice49 := frmAt 49
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice50 : PLift (allFin (fun y : Fin 81 => decide (frm 50 y = dig 50 0*dig y 1 - dig 50 1*dig y 0 + dig 50 2*dig y 3 - dig 50 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice50 := frmAt 50
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice51 : PLift (allFin (fun y : Fin 81 => decide (frm 51 y = dig 51 0*dig y 1 - dig 51 1*dig y 0 + dig 51 2*dig y 3 - dig 51 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice51 := frmAt 51
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice52 : PLift (allFin (fun y : Fin 81 => decide (frm 52 y = dig 52 0*dig y 1 - dig 52 1*dig y 0 + dig 52 2*dig y 3 - dig 52 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice52 := frmAt 52
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice53 : PLift (allFin (fun y : Fin 81 => decide (frm 53 y = dig 53 0*dig y 1 - dig 53 1*dig y 0 + dig 53 2*dig y 3 - dig 53 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice53 := frmAt 53
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice54 : PLift (allFin (fun y : Fin 81 => decide (frm 54 y = dig 54 0*dig y 1 - dig 54 1*dig y 0 + dig 54 2*dig y 3 - dig 54 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice54 := frmAt 54
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice55 : PLift (allFin (fun y : Fin 81 => decide (frm 55 y = dig 55 0*dig y 1 - dig 55 1*dig y 0 + dig 55 2*dig y 3 - dig 55 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice55 := frmAt 55
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice56 : PLift (allFin (fun y : Fin 81 => decide (frm 56 y = dig 56 0*dig y 1 - dig 56 1*dig y 0 + dig 56 2*dig y 3 - dig 56 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice56 := frmAt 56
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice57 : PLift (allFin (fun y : Fin 81 => decide (frm 57 y = dig 57 0*dig y 1 - dig 57 1*dig y 0 + dig 57 2*dig y 3 - dig 57 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice57 := frmAt 57
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice58 : PLift (allFin (fun y : Fin 81 => decide (frm 58 y = dig 58 0*dig y 1 - dig 58 1*dig y 0 + dig 58 2*dig y 3 - dig 58 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice58 := frmAt 58
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice59 : PLift (allFin (fun y : Fin 81 => decide (frm 59 y = dig 59 0*dig y 1 - dig 59 1*dig y 0 + dig 59 2*dig y 3 - dig 59 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice59 := frmAt 59
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice60 : PLift (allFin (fun y : Fin 81 => decide (frm 60 y = dig 60 0*dig y 1 - dig 60 1*dig y 0 + dig 60 2*dig y 3 - dig 60 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice60 := frmAt 60
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice61 : PLift (allFin (fun y : Fin 81 => decide (frm 61 y = dig 61 0*dig y 1 - dig 61 1*dig y 0 + dig 61 2*dig y 3 - dig 61 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice61 := frmAt 61
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice62 : PLift (allFin (fun y : Fin 81 => decide (frm 62 y = dig 62 0*dig y 1 - dig 62 1*dig y 0 + dig 62 2*dig y 3 - dig 62 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice62 := frmAt 62
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice63 : PLift (allFin (fun y : Fin 81 => decide (frm 63 y = dig 63 0*dig y 1 - dig 63 1*dig y 0 + dig 63 2*dig y 3 - dig 63 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice63 := frmAt 63
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice64 : PLift (allFin (fun y : Fin 81 => decide (frm 64 y = dig 64 0*dig y 1 - dig 64 1*dig y 0 + dig 64 2*dig y 3 - dig 64 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice64 := frmAt 64
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice65 : PLift (allFin (fun y : Fin 81 => decide (frm 65 y = dig 65 0*dig y 1 - dig 65 1*dig y 0 + dig 65 2*dig y 3 - dig 65 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice65 := frmAt 65
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice66 : PLift (allFin (fun y : Fin 81 => decide (frm 66 y = dig 66 0*dig y 1 - dig 66 1*dig y 0 + dig 66 2*dig y 3 - dig 66 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice66 := frmAt 66
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice67 : PLift (allFin (fun y : Fin 81 => decide (frm 67 y = dig 67 0*dig y 1 - dig 67 1*dig y 0 + dig 67 2*dig y 3 - dig 67 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice67 := frmAt 67
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice68 : PLift (allFin (fun y : Fin 81 => decide (frm 68 y = dig 68 0*dig y 1 - dig 68 1*dig y 0 + dig 68 2*dig y 3 - dig 68 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice68 := frmAt 68
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice69 : PLift (allFin (fun y : Fin 81 => decide (frm 69 y = dig 69 0*dig y 1 - dig 69 1*dig y 0 + dig 69 2*dig y 3 - dig 69 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice69 := frmAt 69
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice70 : PLift (allFin (fun y : Fin 81 => decide (frm 70 y = dig 70 0*dig y 1 - dig 70 1*dig y 0 + dig 70 2*dig y 3 - dig 70 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice70 := frmAt 70
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice71 : PLift (allFin (fun y : Fin 81 => decide (frm 71 y = dig 71 0*dig y 1 - dig 71 1*dig y 0 + dig 71 2*dig y 3 - dig 71 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice71 := frmAt 71
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice72 : PLift (allFin (fun y : Fin 81 => decide (frm 72 y = dig 72 0*dig y 1 - dig 72 1*dig y 0 + dig 72 2*dig y 3 - dig 72 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice72 := frmAt 72
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice73 : PLift (allFin (fun y : Fin 81 => decide (frm 73 y = dig 73 0*dig y 1 - dig 73 1*dig y 0 + dig 73 2*dig y 3 - dig 73 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice73 := frmAt 73
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice74 : PLift (allFin (fun y : Fin 81 => decide (frm 74 y = dig 74 0*dig y 1 - dig 74 1*dig y 0 + dig 74 2*dig y 3 - dig 74 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice74 := frmAt 74
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice75 : PLift (allFin (fun y : Fin 81 => decide (frm 75 y = dig 75 0*dig y 1 - dig 75 1*dig y 0 + dig 75 2*dig y 3 - dig 75 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice75 := frmAt 75
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice76 : PLift (allFin (fun y : Fin 81 => decide (frm 76 y = dig 76 0*dig y 1 - dig 76 1*dig y 0 + dig 76 2*dig y 3 - dig 76 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice76 := frmAt 76
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice77 : PLift (allFin (fun y : Fin 81 => decide (frm 77 y = dig 77 0*dig y 1 - dig 77 1*dig y 0 + dig 77 2*dig y 3 - dig 77 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice77 := frmAt 77
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice78 : PLift (allFin (fun y : Fin 81 => decide (frm 78 y = dig 78 0*dig y 1 - dig 78 1*dig y 0 + dig 78 2*dig y 3 - dig 78 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice78 := frmAt 78
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice79 : PLift (allFin (fun y : Fin 81 => decide (frm 79 y = dig 79 0*dig y 1 - dig 79 1*dig y 0 + dig 79 2*dig y 3 - dig 79 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice79 := frmAt 79
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def frm_coordSlice80 : PLift (allFin (fun y : Fin 81 => decide (frm 80 y = dig 80 0*dig y 1 - dig 80 1*dig y 0 + dig 80 2*dig y 3 - dig 80 3*dig y 2)) = true) := ⟨by decide +kernel⟩
+private def frm_coordSlice80 := frmAt 80
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
 theorem frm_coord : ∀ (x : Fin 81) (y : Fin 81), frm x y = dig x 0*dig y 1 - dig x 1*dig y 0 + dig x 2*dig y 3 - dig x 3*dig y 2 := by
@@ -1624,150 +1630,152 @@ theorem expCheck (x : Elt) : pow36 x = 1 := by
 end RobinsonGroup
 
 namespace RobinsonGroup
+private def routeAt (n : Fin 48) (h : rowAll routeTest n = true := by decide +kernel) : PLift (rowAll routeTest n = true) := ⟨h⟩
+
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice0 : PLift (rowAll routeTest 0 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice0 := routeAt 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice1 : PLift (rowAll routeTest 1 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice1 := routeAt 1
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice2 : PLift (rowAll routeTest 2 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice2 := routeAt 2
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice3 : PLift (rowAll routeTest 3 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice3 := routeAt 3
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice4 : PLift (rowAll routeTest 4 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice4 := routeAt 4
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice5 : PLift (rowAll routeTest 5 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice5 := routeAt 5
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice6 : PLift (rowAll routeTest 6 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice6 := routeAt 6
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice7 : PLift (rowAll routeTest 7 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice7 := routeAt 7
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice8 : PLift (rowAll routeTest 8 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice8 := routeAt 8
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice9 : PLift (rowAll routeTest 9 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice9 := routeAt 9
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice10 : PLift (rowAll routeTest 10 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice10 := routeAt 10
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice11 : PLift (rowAll routeTest 11 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice11 := routeAt 11
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice12 : PLift (rowAll routeTest 12 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice12 := routeAt 12
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice13 : PLift (rowAll routeTest 13 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice13 := routeAt 13
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice14 : PLift (rowAll routeTest 14 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice14 := routeAt 14
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice15 : PLift (rowAll routeTest 15 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice15 := routeAt 15
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice16 : PLift (rowAll routeTest 16 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice16 := routeAt 16
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice17 : PLift (rowAll routeTest 17 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice17 := routeAt 17
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice18 : PLift (rowAll routeTest 18 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice18 := routeAt 18
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice19 : PLift (rowAll routeTest 19 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice19 := routeAt 19
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice20 : PLift (rowAll routeTest 20 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice20 := routeAt 20
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice21 : PLift (rowAll routeTest 21 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice21 := routeAt 21
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice22 : PLift (rowAll routeTest 22 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice22 := routeAt 22
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice23 : PLift (rowAll routeTest 23 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice23 := routeAt 23
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice24 : PLift (rowAll routeTest 24 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice24 := routeAt 24
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice25 : PLift (rowAll routeTest 25 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice25 := routeAt 25
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice26 : PLift (rowAll routeTest 26 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice26 := routeAt 26
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice27 : PLift (rowAll routeTest 27 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice27 := routeAt 27
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice28 : PLift (rowAll routeTest 28 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice28 := routeAt 28
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice29 : PLift (rowAll routeTest 29 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice29 := routeAt 29
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice30 : PLift (rowAll routeTest 30 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice30 := routeAt 30
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice31 : PLift (rowAll routeTest 31 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice31 := routeAt 31
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice32 : PLift (rowAll routeTest 32 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice32 := routeAt 32
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice33 : PLift (rowAll routeTest 33 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice33 := routeAt 33
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice34 : PLift (rowAll routeTest 34 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice34 := routeAt 34
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice35 : PLift (rowAll routeTest 35 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice35 := routeAt 35
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice36 : PLift (rowAll routeTest 36 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice36 := routeAt 36
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice37 : PLift (rowAll routeTest 37 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice37 := routeAt 37
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice38 : PLift (rowAll routeTest 38 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice38 := routeAt 38
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice39 : PLift (rowAll routeTest 39 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice39 := routeAt 39
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice40 : PLift (rowAll routeTest 40 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice40 := routeAt 40
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice41 : PLift (rowAll routeTest 41 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice41 := routeAt 41
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice42 : PLift (rowAll routeTest 42 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice42 := routeAt 42
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice43 : PLift (rowAll routeTest 43 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice43 := routeAt 43
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice44 : PLift (rowAll routeTest 44 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice44 := routeAt 44
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice45 : PLift (rowAll routeTest 45 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice45 := routeAt 45
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice46 : PLift (rowAll routeTest 46 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice46 := routeAt 46
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def routeCheckSlice47 : PLift (rowAll routeTest 47 = true) := ⟨by decide +kernel⟩
+private def routeCheckSlice47 := routeAt 47
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
 theorem routeCheck (x : Elt) : x = rep (label x) ∨ depth (step x) < depth x := by
@@ -1827,24 +1835,26 @@ end RobinsonGroup
 
 namespace RobinsonGroup
 def invFlags (k : Fin 6) := allFin fun h : Fin 48 => allFin fun v : Fin 81 => invFibre k h v
+private def invAt (n : Fin 6) (h : invFlags n = true := by decide +kernel) : PLift (invFlags n = true) := ⟨h⟩
+
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sInv0 : PLift (invFlags 0 = true) := ⟨by decide +kernel⟩
+private def sInv0 := invAt 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sInv1 : PLift (invFlags 1 = true) := ⟨by decide +kernel⟩
+private def sInv1 := invAt 1
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sInv2 : PLift (invFlags 2 = true) := ⟨by decide +kernel⟩
+private def sInv2 := invAt 2
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sInv3 : PLift (invFlags 3 = true) := ⟨by decide +kernel⟩
+private def sInv3 := invAt 3
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sInv4 : PLift (invFlags 4 = true) := ⟨by decide +kernel⟩
+private def sInv4 := invAt 4
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sInv5 : PLift (invFlags 5 = true) := ⟨by decide +kernel⟩
+private def sInv5 := invAt 5
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
 theorem invProof (k : Fin 6) : invFlags k = true := by
@@ -1860,99 +1870,101 @@ set_option maxHeartbeats 2000000 in
 theorem invCheck (k : Fin 6) (x : Elt) : weight (conjE (gen k) x) = weight x := by
   exact invFibre_spec k x.h x.v ((allFin_iff _).1 ((allFin_iff _).1 (invProof k) x.h) x.v) x.z
 def cvFlag (i : Fin 31) := decide (packedConv (rep i) = 648 * weight (rep i))
+private def convAt (n : Fin 31) (h : cvFlag n = true := by decide +kernel) : PLift (cvFlag n = true) := ⟨h⟩
+
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv0 : PLift (cvFlag 0 = true) := ⟨by decide +kernel⟩
+private def sConv0 := convAt 0
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv1 : PLift (cvFlag 1 = true) := ⟨by decide +kernel⟩
+private def sConv1 := convAt 1
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv2 : PLift (cvFlag 2 = true) := ⟨by decide +kernel⟩
+private def sConv2 := convAt 2
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv3 : PLift (cvFlag 3 = true) := ⟨by decide +kernel⟩
+private def sConv3 := convAt 3
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv4 : PLift (cvFlag 4 = true) := ⟨by decide +kernel⟩
+private def sConv4 := convAt 4
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv5 : PLift (cvFlag 5 = true) := ⟨by decide +kernel⟩
+private def sConv5 := convAt 5
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv6 : PLift (cvFlag 6 = true) := ⟨by decide +kernel⟩
+private def sConv6 := convAt 6
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv7 : PLift (cvFlag 7 = true) := ⟨by decide +kernel⟩
+private def sConv7 := convAt 7
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv8 : PLift (cvFlag 8 = true) := ⟨by decide +kernel⟩
+private def sConv8 := convAt 8
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv9 : PLift (cvFlag 9 = true) := ⟨by decide +kernel⟩
+private def sConv9 := convAt 9
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv10 : PLift (cvFlag 10 = true) := ⟨by decide +kernel⟩
+private def sConv10 := convAt 10
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv11 : PLift (cvFlag 11 = true) := ⟨by decide +kernel⟩
+private def sConv11 := convAt 11
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv12 : PLift (cvFlag 12 = true) := ⟨by decide +kernel⟩
+private def sConv12 := convAt 12
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv13 : PLift (cvFlag 13 = true) := ⟨by decide +kernel⟩
+private def sConv13 := convAt 13
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv14 : PLift (cvFlag 14 = true) := ⟨by decide +kernel⟩
+private def sConv14 := convAt 14
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv15 : PLift (cvFlag 15 = true) := ⟨by decide +kernel⟩
+private def sConv15 := convAt 15
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv16 : PLift (cvFlag 16 = true) := ⟨by decide +kernel⟩
+private def sConv16 := convAt 16
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv17 : PLift (cvFlag 17 = true) := ⟨by decide +kernel⟩
+private def sConv17 := convAt 17
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv18 : PLift (cvFlag 18 = true) := ⟨by decide +kernel⟩
+private def sConv18 := convAt 18
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv19 : PLift (cvFlag 19 = true) := ⟨by decide +kernel⟩
+private def sConv19 := convAt 19
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv20 : PLift (cvFlag 20 = true) := ⟨by decide +kernel⟩
+private def sConv20 := convAt 20
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv21 : PLift (cvFlag 21 = true) := ⟨by decide +kernel⟩
+private def sConv21 := convAt 21
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv22 : PLift (cvFlag 22 = true) := ⟨by decide +kernel⟩
+private def sConv22 := convAt 22
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv23 : PLift (cvFlag 23 = true) := ⟨by decide +kernel⟩
+private def sConv23 := convAt 23
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv24 : PLift (cvFlag 24 = true) := ⟨by decide +kernel⟩
+private def sConv24 := convAt 24
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv25 : PLift (cvFlag 25 = true) := ⟨by decide +kernel⟩
+private def sConv25 := convAt 25
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv26 : PLift (cvFlag 26 = true) := ⟨by decide +kernel⟩
+private def sConv26 := convAt 26
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv27 : PLift (cvFlag 27 = true) := ⟨by decide +kernel⟩
+private def sConv27 := convAt 27
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv28 : PLift (cvFlag 28 = true) := ⟨by decide +kernel⟩
+private def sConv28 := convAt 28
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv29 : PLift (cvFlag 29 = true) := ⟨by decide +kernel⟩
+private def sConv29 := convAt 29
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
-private def sConv30 : PLift (cvFlag 30 = true) := ⟨by decide +kernel⟩
+private def sConv30 := convAt 30
 set_option maxRecDepth 30000 in
 set_option maxHeartbeats 2000000 in
 theorem convProof (j : Fin 31) : cvFlag j = true := by
