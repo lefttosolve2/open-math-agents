@@ -1,4 +1,8 @@
 import OMAReductions.R_arxiv_2302_11668_R1_H1_R1_H1_R1
+set_option maxHeartbeats 12000000 in
+section
+set_option maxRecDepth 4096 in
+section
 
 -- ===== Layer0.lean =====
 /-!
@@ -86,112 +90,6 @@ def IsFDomColOn (G : SimpleGraph V) (C : Finset V) (f : V → ℝ) (r : ℝ) (w 
 def HasFDomColOn (G : SimpleGraph V) (C : Finset V) (f : V → ℝ) (r : ℝ) : Prop :=
   ∃ w, IsFDomColOn G C f r w
 
-/-- **Bridge.** A dominating r-colouring of the whole graph (demand 1 everywhere) gives
-`1 / r ≤ fdn G`. With `r = 2/5` this is `5/2 ≤ fdn G`. -/
-theorem le_fdn_of_col [Nonempty V] (G : SimpleGraph V) (r : ℝ) (hr : 0 < r)
-    (h : HasFDomColOn G Finset.univ (fun _ => 1) r) : 1 / r ≤ fdn G := by
-  obtain ⟨w, hw0, -, htot, hload, hdom⟩ := h
-  -- all weight sits on dominating sets
-  have hzero : ∀ S, ¬ IsDominating G S → w S = 0 := by
-    intro S hS
-    simp only [IsDominating, not_forall] at hS
-    obtain ⟨v, hv⟩ := hS
-    have h1 := hdom v (Finset.mem_univ v)
-    have hsplit : ∑ S : Finset V, w S = domProb G w v +
-        ∑ S : Finset V, (if Dominates G S v then 0 else w S) := by
-      unfold domProb; rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl; intro S _; split_ifs <;> simp
-    have hrest : ∑ S : Finset V, (if Dominates G S v then 0 else w S) = 0 := by
-      have hnn : 0 ≤ ∑ S : Finset V, (if Dominates G S v then 0 else w S) :=
-        Finset.sum_nonneg fun S _ => by split_ifs <;> simp [hw0 S]
-      linarith
-    have := (Finset.sum_eq_zero_iff_of_nonneg (fun S _ => by
-      split_ifs <;> simp [hw0 S])).1 hrest S (Finset.mem_univ S)
-    rwa [if_neg (show ¬ Dominates G S v from hv)] at this
-  have hbdd : BddAbove {t : ℝ | ∃ w : Finset V → ℝ, (∀ S, 0 ≤ w S) ∧
-      (∀ S, ¬ IsDominating G S → w S = 0) ∧
-      (∀ v, ∑ S : Finset V, (if v ∈ S then w S else 0) ≤ 1) ∧ t = ∑ S : Finset V, w S} := by
-    refine ⟨Fintype.card V, ?_⟩
-    rintro t ⟨p, hp0, hpd, hpc, rfl⟩
-    obtain ⟨v₀⟩ := ‹Nonempty V›
-    have key : ∀ S : Finset V, p S ≤ ∑ x : V, (if x ∈ S then p S else 0) := by
-      intro S
-      by_cases hS : IsDominating G S
-      · obtain ⟨x, hx⟩ : S.Nonempty := by
-          rcases hS v₀ with h | ⟨u, hu, -⟩
-          · exact ⟨v₀, h⟩
-          · exact ⟨u, hu⟩
-        calc p S = (if x ∈ S then p S else 0) := by simp [hx]
-          _ ≤ ∑ y : V, (if y ∈ S then p S else 0) :=
-            Finset.single_le_sum (f := fun y => if y ∈ S then p S else 0)
-              (fun y _ => by split_ifs <;> simp [hp0 S]) (Finset.mem_univ x)
-      · rw [hpd S hS]; exact Finset.sum_nonneg fun y _ => by split_ifs <;> simp
-    calc ∑ S, p S ≤ ∑ S : Finset V, ∑ x : V, (if x ∈ S then p S else 0) :=
-          Finset.sum_le_sum fun S _ => key S
-      _ = ∑ x : V, ∑ S : Finset V, (if x ∈ S then p S else 0) := Finset.sum_comm
-      _ ≤ ∑ x : V, (1 : ℝ) := Finset.sum_le_sum fun x _ => hpc x
-      _ = Fintype.card V := by simp
-  apply le_csSup hbdd
-  refine ⟨fun S => w S / r, fun S => div_nonneg (hw0 S) hr.le,
-    fun S hS => by show w S / r = 0; rw [hzero S hS, zero_div], fun v => ?_, ?_⟩
-  · have := hload v (Finset.mem_univ v)
-    unfold load at this
-    have e : ∑ S : Finset V, (if v ∈ S then w S / r else 0) =
-        (∑ S : Finset V, if v ∈ S then w S else 0) / r := by
-      rw [Finset.sum_div]; apply Finset.sum_congr rfl; intro S _; split_ifs <;> simp
-    rw [e, this, div_self hr.ne']
-  · rw [← Finset.sum_div, htot]
-
-/-- **Mixture** of two colourings of the same `G[C]`. -/
-theorem IsFDomColOn.mix {G : SimpleGraph V} {C : Finset V} {f g : V → ℝ} {r s : ℝ}
-    {w₁ w₂ : Finset V → ℝ} (h₁ : IsFDomColOn G C f r w₁) (h₂ : IsFDomColOn G C g s w₂)
-    (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) :
-    IsFDomColOn G C (fun v => α * f v + (1 - α) * g v) (α * r + (1 - α) * s)
-      (fun S => α * w₁ S + (1 - α) * w₂ S) := by
-  obtain ⟨a0, a1, a2, a3, a4⟩ := h₁
-  obtain ⟨b0, b1, b2, b3, b4⟩ := h₂
-  have lin : ∀ (P : Finset V → Prop) [DecidablePred P], ∑ S : Finset V,
-      (if P S then α * w₁ S + (1 - α) * w₂ S else 0) =
-      α * (∑ S : Finset V, if P S then w₁ S else 0) +
-        (1 - α) * (∑ S : Finset V, if P S then w₂ S else 0) := by
-    intro P _
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl; intro S _; split_ifs <;> simp
-  refine ⟨fun S => add_nonneg (mul_nonneg h0 (a0 S)) (mul_nonneg (by linarith) (b0 S)),
-    fun S hS => ?_, ?_, fun v hv => ?_, fun v hv => ?_⟩
-  · by_cases h : w₁ S = 0
-    · have : w₂ S ≠ 0 := fun h' => hS (by simp [h, h'])
-      exact b1 S this
-    · exact a1 S h
-  · have := lin (fun _ => True); simp only [if_true] at this
-    rw [this, a2, b2]; ring
-  · unfold load; rw [lin (fun S => v ∈ S)]
-    have e1 := a3 v hv; have e2 := b3 v hv; unfold load at e1 e2; rw [e1, e2]
-  · unfold domProb; rw [lin (fun S => Dominates G S v)]
-    have e1 := a4 v hv; have e2 := b4 v hv; unfold domProb at e1 e2
-    have : 0 ≤ 1 - α := by linarith
-    nlinarith [mul_le_mul_of_nonneg_left e1 h0, mul_le_mul_of_nonneg_left e2 this]
-
-/-- **Weaker demand.** -/
-theorem IsFDomColOn.mono_demand {G : SimpleGraph V} {C : Finset V} {f g : V → ℝ} {r : ℝ}
-    {w : Finset V → ℝ} (h : IsFDomColOn G C g r w) (hfg : ∀ v ∈ C, f v ≤ g v) :
-    IsFDomColOn G C f r w := by
-  obtain ⟨a0, a1, a2, a3, a4⟩ := h
-  exact ⟨a0, a1, a2, a3, fun v hv => (hfg v hv).trans (a4 v hv)⟩
-
-/-- **More edges.** A colouring of `G[C]` is one of `G'[C]` when `G ≤ G'`. -/
-theorem IsFDomColOn.mono_graph {G G' : SimpleGraph V} (hGG : G ≤ G') {C : Finset V}
-    {f : V → ℝ} {r : ℝ} {w : Finset V → ℝ} (h : IsFDomColOn G C f r w) :
-    IsFDomColOn G' C f r w := by
-  obtain ⟨a0, a1, a2, a3, a4⟩ := h
-  refine ⟨a0, a1, a2, a3, fun v hv => (a4 v hv).trans ?_⟩
-  unfold domProb
-  apply sum_ite_mono w a0
-  intro S _ h
-  rcases h with h | ⟨u, hu, huv⟩
-  · exact Or.inl h
-  · exact Or.inr ⟨u, hu, hGG huv⟩
-
 /-- **Relabelling** along an embedding `e : W ↪ V` that maps edges of `H` to edges of `G`: a
 colouring of `H` (on all of `W`) pushes forward to one of `G[e(W)]`, with any demand `f'`
 bounded by `f ∘ e` on the image. -/
@@ -225,46 +123,6 @@ theorem HasFDomColOn.map {W : Type} [Fintype W] [DecidableEq W] {H : SimpleGraph
     rcases h with h | ⟨u, hu, hua⟩
     · exact Or.inl (Finset.mem_map_of_mem e h)
     · exact Or.inr ⟨e u, Finset.mem_map_of_mem e hu, he u a hua⟩
-
-/-- **Restriction (marginal)** to `U ⊆ C`: `wU T = ∑ {w S | S ∩ U = T}`. Loads on `U` are kept;
-the demand is kept at every `v ∈ U` whose neighbours in `C` all lie in `U`, and dropped
-(set to `0`) elsewhere. -/
-noncomputable def marginal (U : Finset V) (w : Finset V → ℝ) (T : Finset V) : ℝ :=
-  ∑ S : Finset V, if S ∩ U = T then w S else 0
-
-theorem IsFDomColOn.restrict {G : SimpleGraph V} {C U : Finset V} (hU : U ⊆ C) {f : V → ℝ}
-    {r : ℝ} {w : Finset V → ℝ} (h : IsFDomColOn G C f r w) :
-    IsFDomColOn G U (fun v => if ∀ u ∈ C, G.Adj u v → u ∈ U then f v else 0) r
-      (marginal U w) := by
-  obtain ⟨a0, a1, a2, a3, a4⟩ := h
-  have hm : marginal U w = push (fun S => S ∩ U) w := rfl
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro T; rw [hm]; exact push_nonneg _ w a0 T
-  · intro T hT; rw [hm] at hT
-    obtain ⟨S, rfl, -⟩ := push_ne_zero _ w T hT
-    exact Finset.inter_subset_right
-  · have := sum_push (fun S => S ∩ U) w (fun _ => True)
-    simp only [if_true] at this; rw [hm, this, a2]
-  · intro v hv
-    unfold load; rw [hm, sum_push (fun S => S ∩ U) w (fun T => v ∈ T)]
-    have := a3 v (hU hv); unfold load at this; rw [← this]
-    apply Finset.sum_congr rfl; intro S _
-    simp [Finset.mem_inter, hv]
-  · intro v hv
-    show (if ∀ u ∈ C, G.Adj u v → u ∈ U then f v else 0) ≤ domProb G (marginal U w) v
-    split_ifs with hN
-    · refine (a4 v (hU hv)).trans ?_
-      unfold domProb; rw [hm, sum_push (fun S => S ∩ U) w (fun T => Dominates G T v)]
-      apply sum_ite_mono w a0
-      intro S hS h
-      rcases h with h | ⟨u, hu, huv⟩
-      · exact Or.inl (Finset.mem_inter.2 ⟨h, hv⟩)
-      · exact Or.inr ⟨u, Finset.mem_inter.2 ⟨hu, hN u (a1 S hS hu) huv⟩, huv⟩
-    · unfold domProb
-      exact Finset.sum_nonneg fun T _ => by
-        by_cases h : Dominates G T v
-        · rw [if_pos h, hm]; exact push_nonneg _ w a0 T
-        · rw [if_neg h]
 
 end OMA.FDN1
 
@@ -929,24 +787,6 @@ theorem good_of_cert (n m : Nat) (L : List (Nat × Nat))
   rw [hEq] at h
   exact h
 
-def quasiNums (n d : Nat) (v : Fin n) : List Nat :=
-  List.ofFn fun a : Fin n => if a = v then d else 5
-
-theorem quasi_of_cert (n m d : Nat) (v : Fin n) (L : List (Nat × Nat))
-    (h : certCol n m 2 5 (quasiNums n d v) 5 5 L = true) :
-    HasFDomColOn (maskGraph n m) Finset.univ (fun a => if a = v then (d : ℝ)/5 else 1) (2/5) := by
-  have hc := hasCol_of_cert n m 2 5 (quasiNums n d v) 5 5 L h
-  have hEq : (fun a : Fin n => ((quasiNums n d v).getD a.val 0 : ℝ) / 5) =
-      (fun a : Fin n => if a = v then (d : ℝ)/5 else 1) := by
-    funext a
-    have ha : a.val < (quasiNums n d v).length := by simpa [quasiNums] using a.isLt
-    rw [List.getD_eq_getElem (quasiNums n d v) 0 ha]
-    by_cases hv : a = v <;> norm_num [quasiNums, hv]
-  change HasFDomColOn (maskGraph n m) Finset.univ
-    (fun a => ((quasiNums n d v).getD a.val 0 : ℝ) / 5) (2/5) at hc
-  rw [hEq] at hc
-  exact hc
-
 def tableOk (n : Nat) (L : List (Nat × List (Nat × Nat))) : Bool :=
   L.all fun (m,w) => certCol n m 2 5 (leafNums n m) 5 5 w
 
@@ -963,19 +803,14 @@ end OMA.FDN1.Small
 -- ===== ClassifyUpTo6.lean =====
 namespace OMA.FDN1.Small
 
-
 def bad2 : List Nat := []
 
 def certs2 : List (Nat × List (Nat × Nat)) :=
   [(1, [(0, 1), (1, 2), (2, 2)])]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem certs2_ok : tableOk 2 certs2 = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem slots2 : UniqueSlots 2 := by
   unfold UniqueSlots
   decide +kernel
@@ -984,13 +819,9 @@ theorem roots2 : RootSlots 1 := by
   unfold RootSlots
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree2d1 : Tree 2 :=
   .take 1 0
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree2d1_ok :
     check (certs2.map Prod.fst) bad2 1 tree2d1 (starYes 1) (starNo 1 1) = true := by
   decide +kernel
@@ -1011,13 +842,9 @@ def certs3 : List (Nat × List (Nat × Nat)) :=
   [(3, [(1, 2), (2, 1), (4, 1), (6, 1)]),
    (7, [(1, 2), (2, 1), (4, 1), (6, 1)])]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem certs3_ok : tableOk 3 certs3 = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem slots3 : UniqueSlots 3 := by
   unfold UniqueSlots
   decide +kernel
@@ -1026,28 +853,20 @@ theorem roots3 : RootSlots 2 := by
   unfold RootSlots
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree3d1 : Tree 3 :=
   .split 1 2
     (.aboveDegree 1)
     (.cut 3)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree3d1_ok :
     check (certs3.map Prod.fst) bad3 1 tree3d1 (starYes 1) (starNo 2 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree3d2 : Tree 3 :=
   .split 1 2
     (.take 7 0)
     (.take 3 0)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree3d2_ok :
     check (certs3.map Prod.fst) bad3 2 tree3d2 (starYes 2) (starNo 2 2) = true := by
   decide +kernel
@@ -1071,13 +890,9 @@ def certs4 : List (Nat × List (Nat × Nat)) :=
    (52, [(3, 1), (4, 1), (7, 1), (8, 2)]),
    (60, [(2, 1), (3, 1), (5, 1), (8, 1), (12, 1)])]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem certs4_ok : tableOk 4 certs4 = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem slots4 : UniqueSlots 4 := by
   unfold UniqueSlots
   decide +kernel
@@ -1086,8 +901,6 @@ theorem roots4 : RootSlots 3 := by
   unfold RootSlots
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree4d1 : Tree 4 :=
   .split 2 3
     (.split 1 2
@@ -1099,14 +912,10 @@ def tree4d1 : Tree 4 :=
       (.aboveDegree 1)
       (.cut 11))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree4d1_ok :
     check (certs4.map Prod.fst) bad4 1 tree4d1 (starYes 1) (starNo 3 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree4d2 : Tree 4 :=
   .split 1 3
     (.split 2 3
@@ -1122,14 +931,10 @@ def tree4d2 : Tree 4 :=
         (.outOfOrder 1 2))
       (.cut 7))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree4d2_ok :
     check (certs4.map Prod.fst) bad4 2 tree4d2 (starYes 2) (starNo 3 2) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree4d3 : Tree 4 :=
   .split 1 2
     (.split 1 3
@@ -1145,8 +950,6 @@ def tree4d3 : Tree 4 :=
         (.outOfOrder 1 2)
         (.take 52 33816)))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree4d3_ok :
     check (certs4.map Prod.fst) bad4 3 tree4d3 (starYes 3) (starNo 3 3) = true := by
   decide +kernel
@@ -1176,13 +979,9 @@ def certs5 : List (Nat × List (Nat × Nat)) :=
    (969, [(7, 1), (9, 1), (10, 1), (16, 1), (20, 1)]),
    (1004, [(7, 1), (10, 1), (13, 1), (16, 2)])]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem certs5_ok : tableOk 5 certs5 = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem slots5 : UniqueSlots 5 := by
   unfold UniqueSlots
   decide +kernel
@@ -1191,8 +990,6 @@ theorem roots5 : RootSlots 4 := by
   unfold RootSlots
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree5d1 : Tree 5 :=
   .split 2 3
     (.split 2 4
@@ -1220,14 +1017,10 @@ def tree5d1 : Tree 5 :=
           (.aboveDegree 1)
           (.cut 27))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree5d1_ok :
     check (certs5.map Prod.fst) bad5 1 tree5d1 (starYes 1) (starNo 4 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree5d2 : Tree 5 :=
   .split 3 4
     (.split 1 3
@@ -1285,14 +1078,10 @@ def tree5d2 : Tree 5 :=
             (.outOfOrder 1 2)
             (.cut 23)))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree5d2_ok :
     check (certs5.map Prod.fst) bad5 2 tree5d2 (starYes 2) (starNo 4 2) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree5d3 : Tree 5 :=
   .split 1 4
     (.split 2 4
@@ -1346,14 +1135,10 @@ def tree5d3 : Tree 5 :=
               (.outOfOrder 1 3)
               (.cut 15))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree5d3_ok :
     check (certs5.map Prod.fst) bad5 3 tree5d3 (starYes 3) (starNo 4 3) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree5d4 : Tree 5 :=
   .split 1 2
     (.split 3 4
@@ -1393,8 +1178,6 @@ def tree5d4 : Tree 5 :=
               (.outOfOrder 1 3)
               (.take 840 2164256))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree5d4_ok :
     check (certs5.map Prod.fst) bad5 4 tree5d4 (starYes 4) (starNo 4 4) = true := by
   decide +kernel
@@ -1437,13 +1220,9 @@ def certs6 : List (Nat × List (Nat × Nat)) :=
    (28711, [(10, 1), (13, 1), (18, 1), (33, 1), (52, 1)]),
    (30992, [(11, 1), (15, 1), (20, 1), (32, 1), (48, 1)])]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem certs6_ok : tableOk 6 certs6 = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 theorem slots6 : UniqueSlots 6 := by
   unfold UniqueSlots
   decide +kernel
@@ -1452,8 +1231,6 @@ theorem roots6 : RootSlots 5 := by
   unfold RootSlots
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree6d1 : Tree 6 :=
   .split 2 3
     (.split 4 5
@@ -1555,14 +1332,10 @@ def tree6d1 : Tree 6 :=
                 (.aboveDegree 1)
                 (.cut 59)))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree6d1_ok :
     check (certs6.map Prod.fst) bad6 1 tree6d1 (starYes 1) (starNo 5 1) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree6d2 : Tree 6 :=
   .split 3 4
     (.split 3 5
@@ -1866,14 +1639,10 @@ def tree6d2 : Tree 6 :=
                   (.outOfOrder 1 2)
                   (.cut 55))))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree6d2_ok :
     check (certs6.map Prod.fst) bad6 2 tree6d2 (starYes 2) (starNo 5 2) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree6d3 : Tree 6 :=
   .split 4 5
     (.split 1 4
@@ -2169,14 +1938,10 @@ def tree6d3 : Tree 6 :=
                     (.outOfOrder 1 3)
                     (.cut 47)))))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree6d3_ok :
     check (certs6.map Prod.fst) bad6 3 tree6d3 (starYes 3) (starNo 5 3) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree6d4 : Tree 6 :=
   .split 1 5
     (.split 2 5
@@ -2388,14 +2153,10 @@ def tree6d4 : Tree 6 :=
                       (.outOfOrder 1 4)
                       (.cut 31))))))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree6d4_ok :
     check (certs6.map Prod.fst) bad6 4 tree6d4 (starYes 4) (starNo 5 4) = true := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 def tree6d5 : Tree 6 :=
   .split 1 2
     (.split 3 4
@@ -2547,8 +2308,6 @@ def tree6d5 : Tree 6 :=
                       (.outOfOrder 1 4)
                       (.take 26896 138512424))))))))))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
 theorem tree6d5_ok :
     check (certs6.map Prod.fst) bad6 5 tree6d5 (starYes 5) (starNo 5 5) = true := by
   decide +kernel
@@ -2581,7 +2340,6 @@ theorem classifyUpTo6 (n : Nat) (h2 : 2 ≤ n) (h6 : n ≤ 6) :
   · exact classify6 G hc
 
 end OMA.FDN1.Small
-
 
 namespace OMA.FDN1.Small
 
