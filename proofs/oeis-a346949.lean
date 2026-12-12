@@ -1,10 +1,10 @@
 import OMAStatements.S_oeis_a346949
 import Mathlib
+open Finset
 
 /-!
 # OEIS A346949: the derangement sum of prod (1 - zeta^(j - f(j)))^(-1) over a primitive 2n-th root of unity equals ((2n-1)!!/2^n)^2
 
-Credit: @Squee451. The proof was found with Claude (claude-fable-5-2) and Codex; the Lean text was
 written by Codex.
 
 Outline. Put m = 2n, x_j = zeta^j, and let B be the matrix with B_jk = 1/(x_j - x_k) off the diagonal and 0
@@ -29,15 +29,15 @@ lemma derangementSum_eq_permanent (n : ℕ) (ζ : ℂ) :
       (Matrix.of fun j k : Fin (2 * n) => (1 - ζ ^ ((k.val : ℤ) - (j.val : ℤ)))⁻¹) := by
   classical
   unfold derangementSum Matrix.permanent
-  rw [Finset.sum_filter]
-  apply Finset.sum_congr rfl
+  rw [sum_filter]
+  apply sum_congr rfl
   intro f hf
   split_ifs with h
   · rfl
   · obtain ⟨j, hj⟩ := not_forall.mp h
     have hj' : f j = j := not_not.mp hj
     symm
-    apply Finset.prod_eq_zero (Finset.mem_univ j)
+    apply prod_eq_zero (mem_univ j)
     simp [hj']
 
 lemma entry_eq_div {ζ : ℂ} (hζ : ζ ≠ 0) (j k : ℕ) :
@@ -59,31 +59,17 @@ lemma root_coordinates_injective {m : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 
   apply Fin.ext
   exact hζ.pow_inj j.isLt k.isLt hjk
 
-lemma insertion_ratio (u v z : ℂ) (hu : u ≠ z) (hv : v ≠ z) :
-    (u - v) / ((u - z) * (z - v)) = (u - z)⁻¹ - (v - z)⁻¹ := by
-  have huv : u - z ≠ 0 := sub_ne_zero.mpr hu
-  have hvz : v - z ≠ 0 := sub_ne_zero.mpr hv
-  have hzv : z - v ≠ 0 := sub_ne_zero.mpr hv.symm
-  field_simp
-  ring
-
-lemma insertion_sum_zero {α : Type*} [Fintype α] (x : α → ℂ)
-    (σ : Equiv.Perm α) (z : ℂ) :
-    ∑ i, ((x i - z)⁻¹ - (x (σ i) - z)⁻¹) = 0 := by
-  rw [Finset.sum_sub_distrib, Equiv.sum_comp σ (fun i => (x i - z)⁻¹)]
-  exact sub_self _
-
 lemma odd_product (n : ℕ) :
-    (2 * n - 1).doubleFactorial = ∏ k ∈ Finset.range n, (2 * k + 1) := by
+    (2 * n - 1).doubleFactorial = ∏ k ∈ range n, (2 * k + 1) := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [show 2 * (n + 1) - 1 = 2 * n + 1 by omega,
-      Nat.doubleFactorial_add_one, Finset.prod_range_succ, ih]
+      Nat.doubleFactorial_add_one, prod_range_succ, ih]
     exact mul_comm _ _
 
 lemma half_odd_product (n : ℕ) :
-    (∏ k ∈ Finset.range n, ((k : ℂ) + 1 / 2)) =
+    (∏ k ∈ range n, ((k : ℂ) + 1 / 2)) =
       ((2 * n - 1).doubleFactorial : ℂ) / 2 ^ n := by
   rw [odd_product, Nat.cast_prod]
   have h : ∀ k : ℕ, (k : ℂ) + 1 / 2 = (↑(2 * k + 1) : ℂ) / 2 := by
@@ -91,33 +77,33 @@ lemma half_odd_product (n : ℕ) :
     push_cast
     ring
   simp_rw [h]
-  rw [Finset.prod_div_distrib]
+  rw [prod_div_distrib]
   simp
 
 lemma eigenvalue_product (n : ℕ) :
     (∏ r : Fin (2 * n), ((((2 * n : ℕ) : ℂ) - 1) / 2 - (r.val : ℂ))) =
       (-1 : ℂ) ^ n * (((2 * n - 1).doubleFactorial : ℂ) / 2 ^ n) ^ 2 := by
-  rw [← Finset.prod_range (fun r : ℕ => (((2 * n : ℕ) : ℂ) - 1) / 2 - (r : ℂ))]
-  rw [show 2 * n = n + n by omega, Finset.prod_range_add]
-  have hp : (∏ r ∈ Finset.range n, ((((n + n : ℕ) : ℂ) - 1) / 2 - (r : ℂ))) =
-      ∏ r ∈ Finset.range n, ((r : ℂ) + 1 / 2) := by
-    rw [← Finset.prod_range_reflect (fun r => (r : ℂ) + 1 / 2) n]
-    apply Finset.prod_congr rfl
+  rw [← prod_range (fun r : ℕ => (((2 * n : ℕ) : ℂ) - 1) / 2 - (r : ℂ))]
+  rw [show 2 * n = n + n by omega, prod_range_add]
+  have hp : (∏ r ∈ range n, ((((n + n : ℕ) : ℂ) - 1) / 2 - (r : ℂ))) =
+      ∏ r ∈ range n, ((r : ℂ) + 1 / 2) := by
+    rw [← prod_range_reflect (fun r => (r : ℂ) + 1 / 2) n]
+    apply prod_congr rfl
     intro r hr
-    have hrn : r < n := Finset.mem_range.mp hr
+    have hrn : r < n := mem_range.mp hr
     rw [Nat.cast_sub (by omega : r ≤ n - 1), Nat.cast_sub (by omega : 1 ≤ n)]
     push_cast
     ring
   rw [hp]
-  have hn : (∏ r ∈ Finset.range n, ((((n + n : ℕ) : ℂ) - 1) / 2 - ((n + r : ℕ) : ℂ))) =
-      (-1 : ℂ) ^ n * ∏ r ∈ Finset.range n, ((r : ℂ) + 1 / 2) := by
+  have hn : (∏ r ∈ range n, ((((n + n : ℕ) : ℂ) - 1) / 2 - ((n + r : ℕ) : ℂ))) =
+      (-1 : ℂ) ^ n * ∏ r ∈ range n, ((r : ℂ) + 1 / 2) := by
     have he : ∀ r : ℕ, (((n + n : ℕ) : ℂ) - 1) / 2 - ((n + r : ℕ) : ℂ) =
         (-1 : ℂ) * ((r : ℂ) + 1 / 2) := by
       intro r
       push_cast
       ring
     simp_rw [he]
-    rw [Finset.prod_mul_distrib]
+    rw [prod_mul_distrib]
     simp
   rw [hn, half_odd_product]
   ring
@@ -127,13 +113,13 @@ lemma root_pow_sum {m r : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m)
   have hne : ζ ^ r ≠ 1 := hζ.pow_ne_one_of_pos_of_lt (by omega) hrm
   have hp : (ζ ^ r) ^ m = 1 := by
     rw [← pow_mul, Nat.mul_comm r m, pow_mul, hζ.pow_eq_one, one_pow]
-  have hgeom : ∑ k ∈ Finset.range m, (ζ ^ r) ^ k = 0 := by
+  have hgeom : ∑ k ∈ range m, (ζ ^ r) ^ k = 0 := by
     apply (mul_eq_zero.mp ?_).resolve_right (sub_ne_zero.mpr hne)
     rw [geom_sum_mul, hp, sub_self]
   change (∑ k : Fin m, (fun j : ℕ => (ζ ^ j) ^ r) k.val) = 0
-  rw [← Finset.sum_range (fun j : ℕ => (ζ ^ j) ^ r)]
+  rw [← sum_range (fun j : ℕ => (ζ ^ j) ^ r)]
   convert hgeom using 1
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro k hk
   rw [← pow_mul, ← pow_mul, Nat.mul_comm]
 
@@ -148,7 +134,7 @@ lemma row_sum_constant {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ
       ∑ k : Fin m, ζ ^ k.val / (ζ ^ k.val - 1) := by
   rw [← Equiv.sum_comp (Equiv.addRight i)
     (fun k : Fin m => ζ ^ k.val / (ζ ^ k.val - ζ ^ i.val))]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro k hk
   change ζ ^ (k + i).val / (ζ ^ (k + i).val - ζ ^ i.val) = _
   rw [root_add hζ]
@@ -186,13 +172,13 @@ lemma root_row_sum {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m)
       _ = ∑ j : Fin m, ∑ k : Fin m,
           (ζ ^ k.val / (ζ ^ k.val - ζ ^ j.val) +
             ζ ^ j.val / (ζ ^ j.val - ζ ^ k.val)) := by
-        simp_rw [Finset.sum_add_distrib]
+        simp_rw [sum_add_distrib]
         congr 1
-        exact Finset.sum_comm
+        exact sum_comm
       _ = ∑ j : Fin m, ∑ k : Fin m, (if j = k then (0 : ℂ) else 1) := by
         congr 1
         ext j
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro k hk
         exact cauchy_pair _ (root_coordinates_injective hζ) j k
       _ = (m : ℂ) * ((m : ℂ) - 1) := by
@@ -200,10 +186,10 @@ lemma root_row_sum {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m)
             (m : ℂ) - 1 := by
           calc
             _ = ∑ k : Fin m, (1 - if j = k then (1 : ℂ) else 0) := by
-              apply Finset.sum_congr rfl
+              apply sum_congr rfl
               intro k hk
               split_ifs <;> norm_num
-            _ = _ := by simp [Finset.sum_sub_distrib]
+            _ = _ := by simp [sum_sub_distrib]
         simp_rw [he]
         simp
         ring
@@ -235,15 +221,15 @@ lemma root_eigenvector {m : ℕ} [NeZero m] {ζ : ℂ} (hζ : IsPrimitiveRoot ζ
         ring
     have hsum : (∑ k : Fin m, if k = i then 0 else (ζ ^ k.val) ^ (r + 1)) =
         -(ζ ^ i.val) ^ (r + 1) := by
-      have hall := Finset.sum_erase_add (Finset.univ : Finset (Fin m))
-        (fun k => (ζ ^ k.val) ^ (r + 1)) (Finset.mem_univ i)
+      have hall := sum_erase_add (univ : Finset (Fin m))
+        (fun k => (ζ ^ k.val) ^ (r + 1)) (mem_univ i)
       rw [hp] at hall
-      rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
+      rw [← sum_erase_add _ _ (mem_univ i)]
       simp only [ite_true, add_zero]
-      rw [Finset.sum_congr rfl (fun k hk => if_neg (Finset.ne_of_mem_erase hk))]
+      rw [sum_congr rfl (fun k hk => if_neg (ne_of_mem_erase hk))]
       exact eq_neg_of_add_eq_zero_left hall
     simp_rw [he]
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, hi, hsum, pow_succ]
+    rw [sum_add_distrib, ← mul_sum, hi, hsum, pow_succ]
     push_cast
     ring
 
@@ -283,15 +269,15 @@ lemma insert_product {α : Type*} [Fintype α] [DecidableEq α]
     (w : Option α → Option α → ℂ) (σ : Equiv.Perm α) (i : α) :
     (∏ j : Option α, w j ((σ.optionCongr * Equiv.swap none (some i)) j)) =
       w none (some (σ i)) * w (some i) none *
-        ∏ j ∈ (Finset.univ : Finset α).erase i, w (some j) (some (σ j)) := by
-  rw [Fintype.prod_option, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
+        ∏ j ∈ (univ : Finset α).erase i, w (some j) (some (σ j)) := by
+  rw [Fintype.prod_option, ← mul_prod_erase _ _ (mem_univ i)]
   simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
     Equiv.optionCongr_apply, Option.map_some, Option.map_none]
   rw [mul_assoc]
   congr 2
-  apply Finset.prod_congr rfl
+  apply prod_congr rfl
   intro j hj
-  have hji := Finset.ne_of_mem_erase hj
+  have hji := ne_of_mem_erase hj
   simp [Equiv.swap_apply_of_ne_of_ne, hji]
 
 lemma option_swap_commute {α : Type*} [DecidableEq α]
@@ -313,8 +299,8 @@ lemma sum_perm_option {α : Type*} [Fintype α] [DecidableEq α]
     (∑ τ, F τ) = ∑ σ : Equiv.Perm α,
       (F σ.optionCongr + ∑ i, F (σ.optionCongr * Equiv.swap none (some i))) := by
   rw [← Equiv.sum_comp Equiv.Perm.decomposeOption.symm F,
-    Fintype.sum_prod_type, Finset.sum_comm]
-  apply Finset.sum_congr rfl
+    Fintype.sum_prod_type, sum_comm]
+  apply sum_congr rfl
   intro σ hσ
   rw [Fintype.sum_option]
   simp only [Equiv.Perm.decomposeOption_symm_apply, Equiv.swap_self]
@@ -326,21 +312,21 @@ lemma weight_update {α : Type*} [Fintype α] [DecidableEq α]
     (x d : α → ℂ) (c t : ℂ) (σ : Equiv.Perm α) (i : α) :
     weight x (Function.update d i t) c σ =
       (if i = σ i then t else edge x d c i (σ i)) *
-        ∏ j ∈ (Finset.univ : Finset α).erase i, edge x d c j (σ j) := by
+        ∏ j ∈ (univ : Finset α).erase i, edge x d c j (σ j) := by
   unfold weight
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
+  rw [← mul_prod_erase _ _ (mem_univ i)]
   congr 1
   · by_cases hi : i = σ i
     · simp only [edge, if_pos hi, Function.update_self]
     · simp only [edge, if_neg hi]
-  · apply Finset.prod_congr rfl
+  · apply prod_congr rfl
     intro j hj
-    simp [edge, Function.update_of_ne (Finset.ne_of_mem_erase hj)]
+    simp [edge, Function.update_of_ne (ne_of_mem_erase hj)]
 
 lemma weight_update_difference {α : Type*} [Fintype α] [DecidableEq α]
     (x d : α → ℂ) (c : ℂ) (σ : Equiv.Perm α) (i : α) :
     weight x (Function.update d i 1) c σ - weight x (Function.update d i 0) c σ =
-      if i = σ i then ∏ j ∈ (Finset.univ : Finset α).erase i, edge x d c j (σ j)
+      if i = σ i then ∏ j ∈ (univ : Finset α).erase i, edge x d c j (σ j)
       else 0 := by
   rw [weight_update, weight_update]
   split_ifs <;> ring
@@ -356,16 +342,16 @@ lemma insertion_weight {α : Type*} [Fintype α] [DecidableEq α]
           weight (x ∘ some) (Function.update (d ∘ some) i 0) c σ) := by
   rw [weight_update_difference]
   unfold weight
-  rw [insert_product, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-  have hprod : (∏ j ∈ (Finset.univ : Finset α).erase i,
+  rw [insert_product, ← mul_prod_erase _ _ (mem_univ i)]
+  have hprod : (∏ j ∈ (univ : Finset α).erase i,
       edge x d c (some j) (some (σ j))) =
-      ∏ j ∈ (Finset.univ : Finset α).erase i,
+      ∏ j ∈ (univ : Finset α).erase i,
         edge (x ∘ some) (d ∘ some) c j (σ j) := by
-    apply Finset.prod_congr rfl
+    apply prod_congr rfl
     intro j hj
     simp [edge]
   rw [hprod]
-  generalize (∏ j ∈ (Finset.univ : Finset α).erase i,
+  generalize (∏ j ∈ (univ : Finset α).erase i,
     edge (x ∘ some) (d ∘ some) c j (σ j)) = p
   have hi0 : x (some i) - x none ≠ 0 := sub_ne_zero.mpr (hx.ne (by simp))
   have h0i : x none - x (some i) ≠ 0 := sub_ne_zero.mpr (hx.ne (by simp))
@@ -409,12 +395,12 @@ lemma insertion_weight_sum {α : Type*} [Fintype α] [DecidableEq α]
         (weight (x ∘ some) (Function.update (d ∘ some) i 1) c σ -
           weight (x ∘ some) (Function.update (d ∘ some) i 0) c σ) := by
   simp_rw [insertion_weight x d hx]
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+  rw [sum_add_distrib, ← mul_sum]
   have htel : (∑ i, ((x (some i) - x none)⁻¹ - (x (some (σ i)) - x none)⁻¹)) = 0 := by
-    rw [Finset.sum_sub_distrib, Equiv.sum_comp σ (fun i => (x (some i) - x none)⁻¹)]
+    rw [sum_sub_distrib, Equiv.sum_comp σ (fun i => (x (some i) - x none)⁻¹)]
     exact sub_self _
   rw [htel, mul_zero, zero_add]
-  simp only [Finset.mul_sum, mul_assoc]
+  simp only [mul_sum, mul_assoc]
 
 lemma total_option {α : Type*} [Fintype α] [DecidableEq α]
     (x d : Option α → ℂ) (hx : Function.Injective x) (c : ℂ) (q : ℕ) :
@@ -426,19 +412,19 @@ lemma total_option {α : Type*} [Fintype α] [DecidableEq α]
   unfold total
   rw [sum_perm_option]
   simp only [Equiv.optionCongr_sign, weight_option, sign_insert_pow]
-  simp_rw [← Finset.mul_sum, insertion_weight_sum x d hx]
-  simp_rw [Finset.sum_add_distrib]
+  simp_rw [← mul_sum, insertion_weight_sum x d hx]
+  simp_rw [sum_add_distrib]
   congr 1
-  · rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
+  · rw [mul_sum]
+    apply sum_congr rfl
     intro σ hσ
     ring
-  · simp only [Finset.mul_sum, mul_sub, Finset.sum_sub_distrib]
+  · simp only [mul_sum, mul_sub, sum_sub_distrib]
     congr 1 <;>
-      (rw [Finset.sum_comm]
-       apply Finset.sum_congr rfl
+      (rw [sum_comm]
+       apply sum_congr rfl
        intro i hi
-       apply Finset.sum_congr rfl
+       apply sum_congr rfl
        intro σ hσ
        ring)
 
@@ -448,13 +434,13 @@ lemma total_equiv {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [De
   unfold total
   rw [← Equiv.sum_comp (Equiv.permCongr e)
     (fun σ => (Equiv.Perm.sign σ : ℂ) ^ q * weight x d c σ)]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro σ hσ
   rw [Equiv.Perm.sign_permCongr]
   congr 1
   unfold weight
   rw [← Equiv.prod_comp e (fun i => edge x d c i ((Equiv.permCongr e σ) i))]
-  apply Finset.prod_congr rfl
+  apply prod_congr rfl
   intro i hi
   simp [edge, Equiv.permCongr_apply]
 
@@ -485,7 +471,7 @@ lemma total_normalized {α : Type u} [Fintype α] [hα : DecidableEq α]
       simp only [pow_zero, one_pow, mul_one, hc, one_mul]
       rw [ih (x ∘ some) (d ∘ some) hxs c q hc]
       congr 1
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro i hi
       rw [ih (x ∘ some) (Function.update (d ∘ some) i 1) hxs c q hc,
         ih (x ∘ some) (Function.update (d ∘ some) i 0) hxs c q hc]
@@ -524,7 +510,7 @@ lemma cauchy_permanent_det (n : ℕ) (x : Fin (2 * n) → ℂ)
 lemma permanent_mul_columns {α : Type*} [Fintype α] [DecidableEq α]
     (M : Matrix α α ℂ) (v : α → ℂ) :
     (Matrix.of fun i j => v j * M i j).permanent = (∏ j, v j) * M.permanent := by
-  simp [Matrix.permanent, Finset.prod_mul_distrib, Finset.mul_sum]
+  simp [Matrix.permanent, prod_mul_distrib, mul_sum]
 
 lemma scaled_cauchy_permanent_det (n : ℕ) (x : Fin (2 * n) → ℂ)
     (hx : Function.Injective x) :

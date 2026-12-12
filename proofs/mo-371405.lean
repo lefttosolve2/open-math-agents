@@ -16,7 +16,6 @@ The degree bound forces one imaginary coefficient to vanish identically.
 This proves f² + 2 irreducible. The rescaled Chebyshev polynomial of the
 second kind supplies f for the trace of the original palindromic polynomial.
 
-Credit: @connoranderson
 -/
 
 section
@@ -59,7 +58,7 @@ lemma Q4 {R : Type*} [CommRing R] (y u : R)
     Q3 y u hu (Q0 g) = g.eval₂ (Int.castRingHom R) u := by
   change (Q3 y u hu |>.comp Q0) g = (eval₂RingHom _ u) g
   apply RingHom.congr_fun _ g
-  apply Polynomial.ringHom_ext
+  apply ringHom_ext
   · intro a
     simp [Q0,Q3]
   · simp [Q0,Q3]
@@ -194,7 +193,6 @@ lemma Q7 {q : ℤ[X]} {n : ℕ} (hn : 0 < n) (hq : Irreducible q)
   apply Q17 _ hq (Q10 htrace) htrace
   simp [coeff_zero_eq_eval_zero,geometric,palindromic,hn.ne']
 
-
 end OMA.S_mo_371405
 end
 
@@ -218,7 +216,7 @@ lemma Q34 (a d : ℤ) (hd : 0 < d) :
     4 * (a - d * round (a / (d : ℚ))) ^ 2 ≤ d ^ 2 := by
   let q : ℚ := a / (d : ℚ)
   have hr := abs_sub_round q
-  have hd' : (0 : ℚ) < d := by exact_mod_cast hd
+  have hd' : (0 : ℚ) < d := mod_cast hd
   have h : |(a : ℚ) - d * round q| ≤ (d : ℚ)/2 := by
     have he : (a : ℚ) - d * round q = (q - round q) * d := by
       dsimp [q]
@@ -283,7 +281,6 @@ noncomputable abbrev euclidean : EuclideanDomain S :=
       simpa [Function.comp_apply, Zsqrtd.norm_mul, Int.natAbs_mul] using
         not_lt_of_ge (Nat.le_mul_of_pos_right a.norm.natAbs hh) }
 
-
 abbrev rad : S := Zsqrtd.sqrtd
 
 noncomputable def pack (A B : ℤ[X]) : S[X] :=
@@ -346,10 +343,6 @@ lemma Q21 {p : S[X]} (hp : p.Monic) : (Q11 p).natDegree = p.natDegree := by
     rw [hp.coeff_natDegree, re_one]
     decide
 
-lemma Q45 {p : S[X]} (hp : p.Monic) : (Q11 p).Monic := by
-  change (p.coeff (Q11 p).natDegree).re = 1
-  rw [Q21 hp, hp.coeff_natDegree, re_one]
-
 lemma Q32 (a : ℤ[X]) : pack a 0 = a.map (Int.castRingHom S) := by
   simp [pack]
 
@@ -363,7 +356,6 @@ lemma Q30 {f g : ℤ[X]} (h : pack f 1 ∣ pack g 0) :
   obtain ⟨hre, him⟩ := Q19 ht
   refine ⟨-Q9 t, ?_⟩
   linear_combination hre - f * him
-
 
 lemma Q24 (f : ℤ[X]) (hf : f.Monic) (hpos : 0 < f.natDegree)
     (hvan : ∀ a b c d : ℤ[X], (b*d).natDegree < f.natDegree →
@@ -546,7 +538,7 @@ open Polynomial
 
 lemma Q8 {p q : ℤ[X]} (hq : 0 < q.natDegree)
     (h : Irreducible (p.comp q)) : Irreducible p := by
-  let φ := Polynomial.eval₂RingHom C q
+  let φ := eval₂RingHom C q
   have reflect (f : ℤ[X]) (hf : IsUnit (f.comp q)) : IsUnit f := by
     have hdeg := natDegree_eq_zero_of_isUnit hf
     rw [natDegree_comp] at hdeg
@@ -610,28 +602,6 @@ lemma Q41 (n : ℕ) : (Q n).comp (X^2-2)=(F n)^2+2 := by
       linear_combination -2*hc
   simp [Q,hb]
 
-lemma Q42 (n : ℕ) : (Q n).natDegree=n ∧ (0<n → (Q n).Monic) := by
-  have hm := (Q12 n).1
-  have hd := (Q12 n).2
-  cases n with
-  | zero => norm_num [Q,Q2]
-  | succ n =>
-    have hq := Q41 (n+1)
-    have hm' : ((F (n+1))^2+2).Monic := (hm.pow 2).add_of_left (by
-      have hh : (2:ℤ[X]).natDegree<((F (n+1))^2).natDegree := by rw [natDegree_pow,hd]; simp
-      exact degree_lt_degree hh)
-    have harg : ((X:ℤ[X])^2-2).Monic := (monic_X.pow 2).sub_of_left (degree_lt_degree (by norm_num))
-    have hargd : ((X:ℤ[X])^2-2).natDegree=2 := by
-      rw [natDegree_sub_eq_left_of_natDegree_lt (by norm_num)]; norm_num
-    have hdeg := congrArg natDegree hq
-    simp only [natDegree_comp,hargd] at hdeg
-    have hsmall : (2:ℤ[X]).natDegree<((F (n+1))^2).natDegree := by rw [natDegree_pow,hd]; simp
-    rw [natDegree_add_eq_left_of_natDegree_lt hsmall,natDegree_pow,hd] at hdeg
-    refine ⟨by omega,fun _ => ?_⟩
-    have hh := congrArg leadingCoeff hq
-    rw [leadingCoeff_comp (by omega : (X^2-2:ℤ[X]).natDegree≠0),harg.leadingCoeff,one_pow,mul_one,hm'.leadingCoeff] at hh
-    exact hh
-
 private def gs {A : Type*} [CommRing A] (x : A) (n : ℕ) := ∑ k ∈ range (n+1),x^k
 
 lemma Q39 {A : Type*} [CommRing A] (x : A) (n : ℕ) :
@@ -668,7 +638,7 @@ lemma Q16 (n : ℕ) : Q0 (palindromic n) =
   have hf : (Q2 n).eval₂ (Int.castRingHom Q1) y = algebraMap ℤ[X] Q1 (Q2 n) := by
     let h1 := eval₂RingHom (Int.castRingHom Q1) y
     have e : h1=algebraMap ℤ[X] Q1 := by
-      apply Polynomial.ringHom_ext
+      apply ringHom_ext
       · intro a; simp [h1]
       · simp [h1,y]
     exact DFunLike.congr_fun e _
@@ -686,7 +656,7 @@ lemma Q27 (n : ℕ) : Function.Injective (Q22 n) := by
   intro i j h
   apply Fin.ext
   apply (range n).nodup_map_iff_injOn.mp (Chebyshev.roots_U_real_nodup n)
-    (Finset.mem_range.mpr i.isLt) (Finset.mem_range.mpr j.isLt)
+    (mem_range.mpr i.isLt) (mem_range.mpr j.isLt)
   unfold Q22 at h
   linarith
 
