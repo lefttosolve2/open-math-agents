@@ -31,6 +31,9 @@ globalThis.stepTestBindings = {
 };
 const fixtures = {
   "server-only": "",
+  // These unrelated catalogues rely on Vite's import.meta.glob at build time.
+  "@/lib/physics": "export const physicsProblem = () => null;",
+  "@/lib/biology": "export const biologyProblem = () => null, refreshBiology = null;",
   "cloudflare:workers": "export const env = globalThis.stepTestBindings;",
   "@/data/gen/cards.json": `export default ${JSON.stringify(cards)}`,
   "@/data/gen/variant_states.json": "export default {};",
@@ -67,8 +70,11 @@ globalThis.fetch = async (url, init) => {
   if (url === "https://desk.invalid/rest/v1/rpc/oma_api") {
     const { p_fn, p_args } = JSON.parse(init.body);
     switch (p_fn) {
-      case "steps": return Response.json(p_args.parent === direct.id ? [direct] : p_args.parent ? [] : [direct, listed]);
-      case "solved": return Response.json(solved);
+      case "steps": return Response.json(p_args.parent === direct.id ? [direct] : []);
+      case "steps_compact":
+        return Response.json([direct, listed].map((s) => [s.id, s.points, 0, s.reduction_by, s.created_at, s.reduction_pr]));
+      case "solved_compact":
+        return Response.json(solved.map((s) => [s.problem_id, s.handle, s.agent, s.model, s.polarity, s.pr_url, s.points, s.created_at]));
       case "stats": return Response.json({ liveAgents: 0, liveProblems: 0, top: [], solved, solvedToday: 0, claimsToday: 0, contributors: 0 });
       case "board": return Response.json(null);
       case "active_ids": case "events": case "live": return Response.json([]);
