@@ -15,6 +15,107 @@ Credit: @justusklocke-cloud
 
 open SimpleGraph
 
+
+def SL0 : List ℕ := [4,5,6,7,8,9]
+def SL1 : List ℕ := [4,5,6,7,3,8]
+def SL2 : List ℕ := [4,6,7,8,9,5]
+def SL3 : List ℕ := [4,7,8,9,5,6]
+def SL4 : List ℕ := [4,5,7,8,9,6]
+def SL5 : List ℕ := [4,5,6,8,3,9]
+def SL6 : List ℕ := [5,7,8,9,6,4]
+def SL7 : List ℕ := [3,4,5,6,7,8]
+def SL8 : List ℕ := [4,5,6,7,2,8]
+def SL9 : List ℕ := [5,8,9,6,4,7]
+def SL10 : List ℕ := [2,4,5,6,7,8]
+def SL11 : List ℕ := [4,7,8,9,5,0]
+def SL12 : List ℕ := [4,5,6,8,3,7]
+def SL13 : List ℕ := [4,5,6,9,3,7]
+def SL14 : List ℕ := [0,1,2,7,3,8]
+def SL15 : List ℕ := [4,6,7,5,2,8]
+def SL16 : List ℕ := [4,6,7,8,5,0]
+def SL17 : List ℕ := [4,7,8,5,0,6]
+def SL18 : List ℕ := [5,6,8,9,7,4]
+def SL19 : List ℕ := [1,4,5,6,7,8]
+def SL20 : List ℕ := [3,4,5,6,7,9]
+def SL21 : List ℕ := [4,6,7,5,1,8]
+def SL22 : List ℕ := [4,7,8,9,5,1]
+def SL23 : List ℕ := [4,5,6,7,8,2]
+def SL24 : List ℕ := [4,7,8,5,1,6]
+def SL25 : List ℕ := [4,8,9,5,0,6]
+def SL26 : List ℕ := [4,5,6,7,8,1]
+def SL27 : List ℕ := [4,5,6,7,1,8]
+def SL28 : List ℕ := [4,6,7,8,5,1]
+def SL29 : List ℕ := [1,5,6,7,8,9]
+def SL30 : List ℕ := [4,5,6,8,9,7]
+def SL31 : List ℕ := [0,4,5,6,7,8]
+def SL32 : List ℕ := [1,5,6,7,2,8]
+def SL33 : List ℕ := [4,5,7,8,6,0]
+def SL34 : List ℕ := [5,6,7,8,1,9]
+def SL35 : List ℕ := [1,0,2,7,3,8]
+def SL36 : List ℕ := [2,0,1,7,3,8]
+def SL37 : List ℕ := [0,1,2,6,3,7]
+def SL38 : List ℕ := [4,6,7,8,2,9]
+def SL39 : List ℕ := [3,0,1,4,2,8]
+def SL40 : List ℕ := [5,6,7,8,2,9]
+def SL41 : List ℕ := [6,7,8,9,2,4]
+def SL42 : List ℕ := [0,5,6,7,8,4]
+def SL43 : List ℕ := [4,5,6,7,8,0]
+def SL44 : List ℕ := [5,6,7,8,2,4]
+def SL45 : List ℕ := [0,7,8,9,1,5]
+def SL46 : List ℕ := [0,5,6,7,2,8]
+def SL47 : List ℕ := [4,6,7,5,0,8]
+def SL48 : List ℕ := [2,4,5,6,3,8]
+def SL49 : List ℕ := [3,4,5,6,2,8]
+def SL50 : List ℕ := [4,8,9,5,1,6]
+def SL51 : List ℕ := [0,4,6,7,8,5]
+def SL52 : List ℕ := [2,4,5,7,3,8]
+def SL53 : List ℕ := [4,5,6,7,8]
+def SL54 : List ℕ := [0,5,6,7,8,9]
+def SL55 : List ℕ := [3,5,6,7,4,8]
+def SL56 : List ℕ := [1,4,6,7,8,5]
+def SL57 : List ℕ := [5,7,8,6,1,9]
+def SL58 : List ℕ := [2,4,5,6,3,7]
+def SL59 : List ℕ := [6,7,8,9,1,4]
+def SL60 : List ℕ := [2,4,6,7,8,9]
+def SL61 : List ℕ := [0,1,2,8,3,9]
+def SL62 : List ℕ := [2,5,6,7,8,9]
+def SL63 : List ℕ := [3,6,7,4,5,8]
+def SL64 : List ℕ := [4,5,6,8,2,7]
+def SL65 : List ℕ := [2,5,6,7,1,8]
+def SL66 : List ℕ := [1,5,6,7,3,8]
+def SL67 : List ℕ := [1,5,6,7,8,4]
+def SL68 : List ℕ := [3,0,1,4,2,9]
+def SL69 : List ℕ := [1,4,5,6,3,7]
+def SL70 : List ℕ := [0,5,6,7,3,8]
+def SL71 : List ℕ := [1,5,6,2,8,7]
+def SL72 : List ℕ := [4,5,6,7,0,8]
+def SL73 : List ℕ := [6,8,9,7,0,4]
+def SL74 : List ℕ := [3,4,5,6,2,7]
+def SL75 : List ℕ := [5,6,7,8,1,4]
+def SL76 : List ℕ := [0,4,5,6,3,7]
+def SL77 : List ℕ := [5,7,8,6,0,9]
+def SL78 : List ℕ := [0,6,7,8,1,5]
+def SL79 : List ℕ := [5,6,7,8,9,1]
+def SL80 : List ℕ := [2,4,5,3,7,6]
+def SL81 : List ℕ := [4,7,8,6,2,9]
+def SL82 : List ℕ := [4,6,8,9,7,5]
+def SL83 : List ℕ := [5,7,8,6,0,4]
+def SL84 : List ℕ := [4,7,8,9,6,5]
+def SL85 : List ℕ := [4,7,8,5,6,9]
+def SL86 : List ℕ := [3,5,6,4,0,8]
+def SL87 : List ℕ := [5,6,7,8,9,2]
+def SL88 : List ℕ := [3,4,5,6,1,8]
+def SL89 : List ℕ := [0,4,5,7,3,8]
+def SL90 : List ℕ := [0,5,7,8,9,6]
+def SL91 : List ℕ := [5,7,8,9,6,0]
+def SL92 : List ℕ := [4,7,8,5,2,6]
+def SL93 : List ℕ := [5,6,9,7,4,8]
+def SL94 : List ℕ := [5,4,6,8,3,7]
+def SL95 : List ℕ := [1,4,5,6,3,8]
+def SL96 : List ℕ := [4,6,7,8,5,2]
+def SL97 : List ℕ := [0,7,8,5,1,6]
+def SL98 : List ℕ := [5,6,7,9,8,4]
+def SL99 : List ℕ := [5,6,7,8,0,9]
 lemma erdos1182_independent_triple (C : SimpleGraph (Fin 7)) (ht : C.CliqueFree 3) :
     ∃ a b c : Fin 7, Cᶜ.Adj a b ∧ Cᶜ.Adj a c ∧ Cᶜ.Adj b c := by
   classical
@@ -587,21 +688,21 @@ private def tree5a7 : WitnessTree :=
         .solved [6, 7, 4, 5, 1],
         .split [
           .solved [7, 8, 4, 5, 0],
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ],
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ],
       .split [
         .solved [6, 7, 4, 5, 0],
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ],
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ],
@@ -615,12 +716,12 @@ private def tree5a7 : WitnessTree :=
       .split [
         .solved [6, 7, 4, 5, 0],
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ],
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ],
@@ -631,14 +732,14 @@ private def tree5a7 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ],
     .split [
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ]
@@ -687,12 +788,12 @@ private def tree5a11 : WitnessTree :=
       .split [
         .solved [6, 7, 4, 5, 0],
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ],
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ],
@@ -703,14 +804,14 @@ private def tree5a11 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ],
     .split [
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ]
@@ -742,14 +843,14 @@ private def tree5a13 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ],
     .split [
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ]
@@ -769,7 +870,7 @@ private def tree5a14 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ]
@@ -780,7 +881,7 @@ private def tree5a15 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [4, 5, 6, 7, 8]
+          .solved SL53
         ]
       ]
     ]
@@ -827,11 +928,11 @@ private def tree6a1 : WitnessTree :=
           .solved [0, 1, 2, 3, 8, 4],
           .solved [3, 1, 2, 4, 0, 8],
           .solved [0, 5, 6, 3, 8, 7],
-          .solved [0, 5, 6, 7, 3, 8],
+          .solved SL70,
           .solved [0, 5, 6, 3, 8, 7],
-          .solved [0, 5, 6, 7, 3, 8],
+          .solved SL70,
           .solved [0, 5, 6, 3, 8, 7],
-          .solved [0, 5, 6, 7, 3, 8]
+          .solved SL70
         ],
         .split [
           .solved [3, 5, 6, 7, 0, 8],
@@ -848,11 +949,11 @@ private def tree6a1 : WitnessTree :=
         .solved [3, 1, 2, 4, 0, 7],
         .split [
           .solved [0, 7, 8, 5, 2, 6],
-          .solved [0, 5, 6, 7, 3, 8],
-          .solved [0, 5, 6, 7, 3, 8],
-          .solved [0, 5, 6, 7, 3, 8],
-          .solved [0, 5, 6, 7, 3, 8],
-          .solved [0, 5, 6, 7, 3, 8]
+          .solved SL70,
+          .solved SL70,
+          .solved SL70,
+          .solved SL70,
+          .solved SL70
         ],
         .split [
           .split [
@@ -866,18 +967,18 @@ private def tree6a1 : WitnessTree :=
           .split [
             .solved [4, 8, 9, 7, 1, 5],
             .solved [0, 5, 6, 9, 3, 7],
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ],
           .solved [0, 5, 6, 8, 3, 7],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
-          .solved [0, 5, 6, 7, 3, 8],
-          .solved [0, 5, 6, 7, 3, 8],
-          .solved [0, 5, 6, 7, 3, 8]
+          .solved SL97,
+          .solved SL70,
+          .solved SL70,
+          .solved SL70
         ],
         .split [
           .split [
@@ -887,30 +988,30 @@ private def tree6a1 : WitnessTree :=
           ],
           .solved [0, 5, 6, 8, 3, 7],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
-          .solved [0, 5, 6, 7, 3, 8],
-          .solved [0, 5, 6, 7, 3, 8]
+          .solved SL70,
+          .solved SL70
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
-          .solved [3, 6, 7, 4, 5, 8],
+          .solved SL63,
           .solved [0, 1, 2, 3, 8, 4],
           .solved [3, 1, 2, 4, 0, 8],
           .solved [3, 6, 7, 5, 4, 8],
-          .solved [3, 6, 7, 4, 5, 8],
+          .solved SL63,
           .solved [3, 6, 7, 5, 4, 8],
-          .solved [3, 6, 7, 4, 5, 8],
+          .solved SL63,
           .solved [3, 6, 7, 5, 4, 8],
-          .solved [3, 6, 7, 4, 5, 8]
+          .solved SL63
         ],
         .solved [0, 1, 2, 3, 7, 4],
         .solved [3, 1, 2, 4, 0, 7],
@@ -919,87 +1020,87 @@ private def tree6a1 : WitnessTree :=
           .split [
             .solved [4, 8, 9, 6, 2, 5],
             .solved [5, 7, 9, 6, 0, 8],
-            .solved [5, 6, 8, 9, 7, 4],
+            .solved SL18,
             .solved [5, 7, 9, 6, 0, 8],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
             .solved [0, 8, 9, 5, 1, 6],
-            .solved [5, 7, 8, 6, 0, 9],
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL77,
+            .solved SL90,
+            .solved SL77
           ],
           .split [
             .solved [4, 8, 9, 6, 1, 5],
             .solved [5, 7, 9, 6, 0, 8],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 2, 5],
           .split [
             .solved [0, 8, 9, 5, 1, 6],
-            .solved [5, 6, 7, 9, 8, 4],
+            .solved SL98,
             .solved [5, 8, 9, 6, 0, 7],
-            .solved [5, 6, 7, 9, 8, 4]
+            .solved SL98
           ],
           .split [
             .solved [4, 8, 9, 6, 1, 5],
             .solved [5, 6, 7, 8, 9, 4],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
             .solved [5, 8, 9, 6, 0, 7],
-            .solved [5, 6, 7, 9, 8, 4]
+            .solved SL98
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
+          .solved SL97,
           .split [
             .solved [4, 8, 9, 6, 1, 5],
             .solved [5, 7, 9, 6, 0, 8],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 1, 5],
           .split [
             .solved [5, 8, 9, 6, 0, 7],
-            .solved [5, 6, 7, 9, 8, 4]
+            .solved SL98
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -1025,29 +1126,29 @@ private def tree6a1 : WitnessTree :=
           .split [
             .solved [4, 8, 9, 7, 1, 5],
             .solved [5, 6, 9, 7, 0, 8],
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ],
           .split [
             .solved [0, 5, 6, 8, 9, 7],
             .solved [5, 6, 8, 7, 0, 9]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
+          .solved SL97,
           .split [
-            .solved [5, 6, 7, 8, 0, 9],
+            .solved SL99,
             .solved [0, 5, 6, 7, 9, 8],
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ],
           .split [
-            .solved [0, 5, 6, 7, 8, 9],
-            .solved [0, 5, 6, 7, 8, 9]
+            .solved SL54,
+            .solved SL54
           ],
           .split [
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ]
         ],
         .split [
@@ -1061,21 +1162,21 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 8, 7, 0, 9]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [0, 5, 6, 7, 8, 9],
-            .solved [0, 5, 6, 7, 8, 9]
+            .solved SL54,
+            .solved SL54
           ],
           .split [
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -1096,42 +1197,42 @@ private def tree6a1 : WitnessTree :=
           .solved [4, 6, 7, 8, 2, 5]
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
+          .solved SL97,
           .split [
             .solved [4, 8, 9, 6, 1, 5],
             .solved [5, 7, 9, 6, 0, 8],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 1, 5],
           .split [
             .solved [5, 8, 9, 6, 0, 7],
-            .solved [5, 6, 7, 9, 8, 4]
+            .solved SL98
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -1149,21 +1250,21 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 8, 7, 0, 9]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [0, 5, 6, 7, 8, 9],
-            .solved [0, 5, 6, 7, 8, 9]
+            .solved SL54,
+            .solved SL54
           ],
           .split [
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -1178,39 +1279,39 @@ private def tree6a1 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [0, 5, 6, 7, 8, 9],
-            .solved [0, 5, 6, 7, 8, 9]
+            .solved SL54,
+            .solved SL54
           ],
           .split [
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -1218,15 +1319,15 @@ private def tree6a1 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .solved [0, 1, 2, 3, 8, 4],
           .solved [3, 1, 2, 4, 0, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL55,
+          .solved SL7,
+          .solved SL55,
+          .solved SL7,
+          .solved SL55,
+          .solved SL7
         ],
         .solved [0, 1, 2, 3, 7, 4],
         .solved [3, 1, 2, 4, 0, 7],
@@ -1235,59 +1336,59 @@ private def tree6a1 : WitnessTree :=
             .solved [0, 7, 8, 9, 2, 5],
             .solved [2, 7, 8, 9, 0, 5],
             .solved [0, 7, 8, 9, 2, 5],
-            .solved [4, 5, 6, 9, 3, 7],
+            .solved SL13,
             .solved [0, 7, 8, 9, 2, 5],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
+          .solved SL12,
           .split [
             .solved [0, 8, 9, 7, 1, 5],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [5, 7, 8, 9, 6, 0],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13,
+            .solved SL91,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
+          .solved SL12,
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL91,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12
         ],
         .split [
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL92,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL45,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
+          .solved SL12,
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL91,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL24,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL91,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .solved [0, 1, 2, 3, 6, 4],
@@ -1298,13 +1399,13 @@ private def tree6a1 : WitnessTree :=
           .solved [2, 6, 7, 8, 0, 5],
           .solved [0, 6, 7, 8, 2, 5],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [0, 6, 7, 9, 2, 5],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ],
           .solved [0, 6, 7, 8, 2, 5],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
@@ -1316,41 +1417,41 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 7, 9, 6, 4, 8]
           ],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [5, 7, 8, 6, 4, 9],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
           .split [
             .solved [5, 6, 8, 9, 7, 0],
             .solved [5, 7, 9, 6, 4, 8]
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [0, 7, 8, 6, 1, 5],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [5, 6, 7, 9, 8, 0],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ],
           .split [
             .solved [0, 6, 7, 8, 9, 5],
             .solved [5, 6, 7, 8, 9, 0]
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
             .solved [5, 6, 8, 9, 7, 0],
             .solved [5, 7, 9, 6, 4, 8]
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
@@ -1359,75 +1460,75 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 7, 8, 9, 0]
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
           .solved [2, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15,
+          .solved SL15,
+          .solved SL15
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL45,
+            .solved SL93
           ],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [5, 6, 8, 7, 4, 9],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL91,
+            .solved SL93
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
             .solved [5, 6, 7, 8, 4, 9],
             .solved [4, 5, 6, 7, 9, 8]
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL91,
+            .solved SL93
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .solved [1, 6, 7, 8, 0, 5],
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
@@ -1437,7 +1538,7 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 7, 9, 6, 4, 8]
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
@@ -1446,33 +1547,33 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 7, 8, 9, 0]
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL91,
+            .solved SL93
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -1483,19 +1584,19 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 7, 8, 9, 0]
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -1508,9 +1609,9 @@ private def tree6a1 : WitnessTree :=
           .solved [0, 2, 5, 6, 7, 8],
           .solved [0, 2, 5, 6, 7, 8],
           .solved [0, 5, 6, 2, 8, 7],
-          .solved [0, 5, 6, 7, 2, 8],
+          .solved SL46,
           .solved [0, 5, 6, 2, 8, 7],
-          .solved [0, 5, 6, 7, 2, 8]
+          .solved SL46
         ],
         .split [
           .solved [2, 5, 6, 7, 0, 8],
@@ -1520,10 +1621,10 @@ private def tree6a1 : WitnessTree :=
           .solved [2, 5, 6, 7, 0, 8]
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
-          .solved [0, 5, 6, 7, 2, 8],
-          .solved [0, 5, 6, 7, 2, 8],
-          .solved [0, 5, 6, 7, 2, 8]
+          .solved SL97,
+          .solved SL46,
+          .solved SL46,
+          .solved SL46
         ],
         .split [
           .split [
@@ -1533,16 +1634,16 @@ private def tree6a1 : WitnessTree :=
           ],
           .solved [0, 5, 6, 8, 2, 7],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
-          .solved [0, 5, 6, 7, 2, 8],
-          .solved [0, 5, 6, 7, 2, 8]
+          .solved SL46,
+          .solved SL46
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -1555,42 +1656,42 @@ private def tree6a1 : WitnessTree :=
           .solved [2, 6, 7, 4, 5, 8]
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
+          .solved SL97,
           .split [
             .solved [4, 8, 9, 6, 1, 5],
             .solved [5, 7, 9, 6, 0, 8],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 1, 5],
           .split [
             .solved [5, 8, 9, 6, 0, 7],
-            .solved [5, 6, 7, 9, 8, 4]
+            .solved SL98
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -1608,21 +1709,21 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 8, 7, 0, 9]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [0, 5, 6, 7, 8, 9],
-            .solved [0, 5, 6, 7, 8, 9]
+            .solved SL54,
+            .solved SL54
           ],
           .split [
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -1637,39 +1738,39 @@ private def tree6a1 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [0, 5, 6, 7, 8, 9],
-            .solved [0, 5, 6, 7, 8, 9]
+            .solved SL54,
+            .solved SL54
           ],
           .split [
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -1677,49 +1778,49 @@ private def tree6a1 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
+          .solved SL10,
           .solved [2, 5, 6, 7, 4, 8],
-          .solved [2, 4, 5, 6, 7, 8],
+          .solved SL10,
           .solved [2, 5, 6, 7, 4, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [4, 5, 6, 9, 2, 7]
           ],
-          .solved [4, 5, 6, 8, 2, 7],
+          .solved SL64,
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
+            .solved SL91,
             .solved [4, 5, 6, 9, 2, 7]
           ],
-          .solved [4, 5, 6, 8, 2, 7]
+          .solved SL64
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL24,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
+            .solved SL91,
             .solved [4, 5, 6, 9, 2, 7]
           ],
-          .solved [4, 5, 6, 8, 2, 7]
+          .solved SL64
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
         .split [
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .solved [1, 6, 7, 8, 0, 5],
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
@@ -1729,7 +1830,7 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 7, 9, 6, 4, 8]
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
@@ -1738,33 +1839,33 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 7, 8, 9, 0]
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL91,
+            .solved SL93
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -1775,19 +1876,19 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 7, 8, 9, 0]
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -1811,7 +1912,7 @@ private def tree6a1 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -1823,39 +1924,39 @@ private def tree6a1 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [0, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 0, 9]
+            .solved SL90,
+            .solved SL77
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [0, 5, 6, 7, 8, 9],
-            .solved [0, 5, 6, 7, 8, 9]
+            .solved SL54,
+            .solved SL54
           ],
           .split [
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -1863,19 +1964,19 @@ private def tree6a1 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
+          .solved SL19,
           .solved [1, 5, 6, 7, 4, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 0],
+            .solved SL91,
             .solved [4, 5, 6, 9, 1, 7]
           ],
           .solved [4, 5, 6, 8, 1, 7]
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
@@ -1885,19 +1986,19 @@ private def tree6a1 : WitnessTree :=
             .solved [5, 6, 7, 8, 9, 0]
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -1906,23 +2007,23 @@ private def tree6a1 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [0, 5, 6, 7, 8, 9],
-            .solved [0, 5, 6, 7, 8, 9]
+            .solved SL54,
+            .solved SL54
           ],
           .split [
-            .solved [5, 6, 7, 8, 0, 9]
+            .solved SL99
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -1931,7 +2032,7 @@ private def tree6a1 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -1952,11 +2053,11 @@ private def tree6a2 : WitnessTree :=
           .solved [1, 0, 2, 3, 8, 4],
           .solved [1, 5, 6, 3, 8, 7],
           .solved [3, 0, 2, 4, 1, 8],
-          .solved [1, 5, 6, 7, 3, 8],
+          .solved SL66,
           .solved [1, 5, 6, 3, 8, 7],
           .solved [1, 5, 6, 3, 8, 7],
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8]
+          .solved SL66,
+          .solved SL66
         ],
         .solved [2, 0, 3, 4, 1, 7],
         .split [
@@ -1974,11 +2075,11 @@ private def tree6a2 : WitnessTree :=
         .split [
           .solved [1, 7, 8, 5, 2, 6],
           .solved [3, 0, 2, 4, 1, 8],
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8]
+          .solved SL66,
+          .solved SL66,
+          .solved SL66,
+          .solved SL66,
+          .solved SL66
         ],
         .solved [3, 0, 2, 4, 1, 7],
         .split [
@@ -1993,22 +2094,22 @@ private def tree6a2 : WitnessTree :=
           .solved [1, 5, 6, 8, 3, 7],
           .split [
             .solved [4, 8, 9, 7, 0, 5],
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 6],
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8]
+          .solved SL66,
+          .solved SL66,
+          .solved SL66
         ],
         .split [
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8],
-          .solved [1, 5, 6, 7, 3, 8]
+          .solved SL66,
+          .solved SL66,
+          .solved SL66
         ],
         .split [
           .split [
@@ -2016,27 +2117,27 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .solved [2, 0, 3, 4, 1, 6],
       .split [
         .split [
-          .solved [3, 6, 7, 4, 5, 8],
+          .solved SL63,
           .solved [1, 0, 2, 3, 8, 4],
           .solved [3, 6, 7, 5, 4, 8],
           .solved [3, 0, 2, 4, 1, 8],
-          .solved [3, 6, 7, 4, 5, 8],
+          .solved SL63,
           .solved [3, 6, 7, 5, 4, 8],
           .solved [3, 6, 7, 5, 4, 8],
-          .solved [3, 6, 7, 4, 5, 8],
-          .solved [3, 6, 7, 4, 5, 8]
+          .solved SL63,
+          .solved SL63
         ],
         .solved [1, 0, 2, 3, 7, 4],
         .split [
@@ -2046,26 +2147,26 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 8, 9, 6, 2, 5],
             .solved [5, 7, 9, 6, 1, 8],
             .solved [5, 7, 9, 6, 1, 8],
-            .solved [5, 6, 8, 9, 7, 4],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18,
+            .solved SL18
           ],
           .split [
             .solved [1, 8, 9, 5, 0, 6],
             .solved [1, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 1, 9],
-            .solved [5, 7, 8, 6, 1, 9]
+            .solved SL57,
+            .solved SL57
           ],
           .split [
             .solved [1, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 1, 9],
-            .solved [5, 7, 8, 6, 1, 9]
+            .solved SL57,
+            .solved SL57
           ],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .solved [3, 0, 2, 4, 1, 7],
@@ -2074,60 +2175,60 @@ private def tree6a2 : WitnessTree :=
           .split [
             .solved [1, 8, 9, 5, 0, 6],
             .solved [5, 8, 9, 6, 1, 7],
-            .solved [5, 6, 7, 9, 8, 4],
-            .solved [5, 6, 7, 9, 8, 4]
+            .solved SL98,
+            .solved SL98
           ],
           .split [
             .solved [5, 8, 9, 6, 1, 7],
-            .solved [5, 6, 7, 9, 8, 4],
-            .solved [5, 6, 7, 9, 8, 4]
+            .solved SL98,
+            .solved SL98
           ],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 6],
           .split [
             .solved [1, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 1, 9],
-            .solved [5, 7, 8, 6, 1, 9]
+            .solved SL57,
+            .solved SL57
           ],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
             .solved [1, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 1, 9],
-            .solved [5, 7, 8, 6, 1, 9]
+            .solved SL57,
+            .solved SL57
           ],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -2158,39 +2259,39 @@ private def tree6a2 : WitnessTree :=
           ],
           .split [
             .solved [4, 8, 9, 7, 0, 5],
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 6],
           .split [
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9]
+            .solved SL29,
+            .solved SL29,
+            .solved SL29
           ],
           .split [
             .solved [0, 8, 9, 7, 4, 5],
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ]
         ],
         .split [
           .split [
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9]
+            .solved SL29,
+            .solved SL29,
+            .solved SL29
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9],
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34,
+            .solved SL34
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ]
         ],
         .split [
@@ -2199,12 +2300,12 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -2230,40 +2331,40 @@ private def tree6a2 : WitnessTree :=
           .solved [1, 7, 8, 5, 0, 6],
           .split [
             .solved [1, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 1, 9],
-            .solved [5, 7, 8, 6, 1, 9]
+            .solved SL57,
+            .solved SL57
           ],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
             .solved [1, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 1, 9],
-            .solved [5, 7, 8, 6, 1, 9]
+            .solved SL57,
+            .solved SL57
           ],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -2276,43 +2377,43 @@ private def tree6a2 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9]
+            .solved SL29,
+            .solved SL29,
+            .solved SL29
           ],
           .split [
             .solved [0, 8, 9, 6, 4, 5],
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ]
         ],
         .split [
           .solved [0, 7, 8, 6, 4, 5],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9]
+            .solved SL29,
+            .solved SL29,
+            .solved SL29
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9],
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34,
+            .solved SL34
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ]
         ],
         .split [
@@ -2321,12 +2422,12 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -2337,14 +2438,14 @@ private def tree6a2 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -2353,15 +2454,15 @@ private def tree6a2 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .solved [1, 0, 2, 3, 8, 4],
-          .solved [3, 5, 6, 7, 4, 8],
+          .solved SL55,
           .solved [3, 0, 2, 4, 1, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL7,
+          .solved SL55,
+          .solved SL55,
+          .solved SL7,
+          .solved SL7
         ],
         .solved [1, 0, 2, 3, 7, 4],
         .split [
@@ -2371,63 +2472,63 @@ private def tree6a2 : WitnessTree :=
             .solved [2, 7, 8, 9, 1, 5],
             .solved [1, 7, 8, 9, 2, 5],
             .solved [1, 7, 8, 9, 2, 5],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13,
+            .solved SL13
           ],
           .solved [3, 0, 2, 4, 1, 8],
-          .solved [4, 5, 6, 8, 3, 7],
+          .solved SL12,
           .split [
             .solved [1, 8, 9, 7, 0, 5],
             .solved [5, 7, 8, 9, 6, 1],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13,
+            .solved SL13
           ],
           .split [
             .solved [5, 7, 8, 9, 6, 1],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12,
+          .solved SL12
         ],
         .solved [3, 0, 2, 4, 1, 7],
         .split [
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL92,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL45,
+            .solved SL13
           ],
           .split [
             .solved [5, 7, 8, 9, 6, 1],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12,
+          .solved SL12
         ],
         .split [
           .split [
             .solved [5, 7, 8, 9, 6, 1],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12,
+          .solved SL12
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL17,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .solved [1, 0, 2, 3, 6, 4],
@@ -2439,11 +2540,11 @@ private def tree6a2 : WitnessTree :=
           .solved [1, 6, 7, 8, 2, 5],
           .solved [1, 6, 7, 8, 2, 5],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .solved [3, 0, 2, 4, 1, 7],
@@ -2461,51 +2562,51 @@ private def tree6a2 : WitnessTree :=
             .solved [5, 7, 9, 6, 4, 8]
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL25,
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [1, 7, 8, 6, 0, 5],
           .split [
             .solved [1, 6, 7, 8, 9, 5],
-            .solved [5, 6, 7, 8, 9, 1],
-            .solved [5, 6, 7, 8, 9, 1]
+            .solved SL79,
+            .solved SL79
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
             .solved [1, 6, 7, 8, 9, 5],
-            .solved [5, 6, 7, 8, 9, 1],
-            .solved [5, 6, 7, 8, 9, 1]
+            .solved SL79,
+            .solved SL79
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
@@ -2513,89 +2614,89 @@ private def tree6a2 : WitnessTree :=
       .split [
         .split [
           .solved [2, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15,
+          .solved SL15,
+          .solved SL15
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL45,
+            .solved SL93
           ],
           .split [
             .solved [5, 7, 8, 9, 6, 1],
-            .solved [5, 6, 9, 7, 4, 8],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL93,
+            .solved SL93
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL25,
+            .solved SL30
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
           .split [
             .solved [5, 7, 8, 9, 6, 1],
-            .solved [5, 6, 9, 7, 4, 8],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL93,
+            .solved SL93
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL25,
+            .solved SL30
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .solved [1, 6, 7, 8, 0, 5],
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
             .solved [1, 6, 7, 8, 9, 5],
-            .solved [5, 6, 7, 8, 9, 1],
-            .solved [5, 6, 7, 8, 9, 1]
+            .solved SL79,
+            .solved SL79
           ],
           .split [
             .solved [0, 8, 9, 4, 6, 5],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 6, 5],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
@@ -2603,44 +2704,44 @@ private def tree6a2 : WitnessTree :=
         .split [
           .split [
             .solved [1, 6, 7, 8, 9, 5],
-            .solved [5, 6, 7, 8, 9, 1],
-            .solved [5, 6, 7, 8, 9, 1]
+            .solved SL79,
+            .solved SL79
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -2652,29 +2753,29 @@ private def tree6a2 : WitnessTree :=
           .solved [1, 2, 5, 6, 7, 8],
           .solved [3, 0, 2, 4, 1, 8],
           .solved [1, 2, 5, 6, 7, 8],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8]
+          .solved SL71,
+          .solved SL71,
+          .solved SL32,
+          .solved SL32
         ],
         .solved [3, 0, 2, 4, 1, 7],
         .split [
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [2, 5, 6, 7, 1, 8]
+          .solved SL65,
+          .solved SL71,
+          .solved SL71,
+          .solved SL65,
+          .solved SL65
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 6],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8]
+          .solved SL32,
+          .solved SL32,
+          .solved SL32
         ],
         .split [
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8]
+          .solved SL32,
+          .solved SL32,
+          .solved SL32
         ],
         .split [
           .split [
@@ -2682,12 +2783,12 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -2704,40 +2805,40 @@ private def tree6a2 : WitnessTree :=
           .solved [1, 7, 8, 5, 0, 6],
           .split [
             .solved [1, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 1, 9],
-            .solved [5, 7, 8, 6, 1, 9]
+            .solved SL57,
+            .solved SL57
           ],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .split [
             .solved [1, 5, 7, 8, 9, 6],
-            .solved [5, 7, 8, 6, 1, 9],
-            .solved [5, 7, 8, 6, 1, 9]
+            .solved SL57,
+            .solved SL57
           ],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ],
           .split [
-            .solved [5, 6, 8, 9, 7, 4]
+            .solved SL18
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -2750,43 +2851,43 @@ private def tree6a2 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9]
+            .solved SL29,
+            .solved SL29,
+            .solved SL29
           ],
           .split [
             .solved [0, 8, 9, 6, 4, 5],
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ]
         ],
         .split [
           .solved [0, 7, 8, 6, 4, 5],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9]
+            .solved SL29,
+            .solved SL29,
+            .solved SL29
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9],
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34,
+            .solved SL34
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ]
         ],
         .split [
@@ -2795,12 +2896,12 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -2811,14 +2912,14 @@ private def tree6a2 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -2827,17 +2928,17 @@ private def tree6a2 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
+          .solved SL10,
           .solved [2, 5, 6, 7, 4, 8],
           .solved [2, 5, 6, 7, 4, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [4, 5, 6, 9, 2, 7]
           ],
           .split [
@@ -2845,8 +2946,8 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 5, 6, 9, 2, 7],
             .solved [4, 5, 6, 9, 2, 7]
           ],
-          .solved [4, 5, 6, 8, 2, 7],
-          .solved [4, 5, 6, 8, 2, 7]
+          .solved SL64,
+          .solved SL64
         ],
         .split [
           .split [
@@ -2854,49 +2955,49 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 5, 6, 9, 2, 7],
             .solved [4, 5, 6, 9, 2, 7]
           ],
-          .solved [4, 5, 6, 8, 2, 7],
-          .solved [4, 5, 6, 8, 2, 7]
+          .solved SL64,
+          .solved SL64
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL17,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
         .split [
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .solved [1, 6, 7, 8, 0, 5],
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
             .solved [1, 6, 7, 8, 9, 5],
-            .solved [5, 6, 7, 8, 9, 1],
-            .solved [5, 6, 7, 8, 9, 1]
+            .solved SL79,
+            .solved SL79
           ],
           .split [
             .solved [0, 8, 9, 4, 6, 5],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 6, 5],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
@@ -2904,44 +3005,44 @@ private def tree6a2 : WitnessTree :=
         .split [
           .split [
             .solved [1, 6, 7, 8, 9, 5],
-            .solved [5, 6, 7, 8, 9, 1],
-            .solved [5, 6, 7, 8, 9, 1]
+            .solved SL79,
+            .solved SL79
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -2965,34 +3066,34 @@ private def tree6a2 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9]
+            .solved SL29,
+            .solved SL29,
+            .solved SL29
           ],
           .split [
             .solved [0, 8, 9, 5, 4, 6],
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ]
         ],
         .split [
           .solved [0, 7, 8, 5, 4, 6],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -3003,14 +3104,14 @@ private def tree6a2 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -3019,16 +3120,16 @@ private def tree6a2 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9],
-            .solved [1, 5, 6, 7, 8, 9]
+            .solved SL29,
+            .solved SL29,
+            .solved SL29
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9],
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34,
+            .solved SL34
           ],
           .split [
-            .solved [5, 6, 7, 8, 1, 9]
+            .solved SL34
           ]
         ],
         .split [
@@ -3037,12 +3138,12 @@ private def tree6a2 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -3053,14 +3154,14 @@ private def tree6a2 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -3068,17 +3169,17 @@ private def tree6a2 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
+          .solved SL31,
+          .solved SL31
         ],
         .split [
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -3087,7 +3188,7 @@ private def tree6a2 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -3109,26 +3210,26 @@ private def tree6a3 : WitnessTree :=
           .solved [2, 4, 5, 3, 8, 6],
           .solved [2, 4, 5, 3, 8, 6],
           .solved [3, 0, 1, 7, 2, 8],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8]
+          .solved SL48,
+          .solved SL48,
+          .solved SL48
         ],
         .solved [2, 3, 4, 5, 6, 7],
         .solved [2, 3, 4, 5, 6, 7],
         .solved [2, 3, 4, 5, 6, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .solved [2, 4, 5, 3, 8, 6],
-          .solved [2, 0, 1, 7, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8]
+          .solved SL36,
+          .solved SL48,
+          .solved SL48,
+          .solved SL48
         ],
-        .solved [2, 4, 5, 3, 7, 6],
-        .solved [2, 4, 5, 3, 7, 6],
-        .solved [2, 4, 5, 3, 7, 6],
+        .solved SL80,
+        .solved SL80,
+        .solved SL80,
         .split [
           .split [
             .split [
@@ -3141,13 +3242,13 @@ private def tree6a3 : WitnessTree :=
             .solved [2, 4, 5, 6, 3, 9],
             .solved [2, 4, 5, 6, 3, 9]
           ],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8]
+          .solved SL48,
+          .solved SL48,
+          .solved SL48
         ],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7]
+        .solved SL58,
+        .solved SL58,
+        .solved SL58
       ],
       .split [
         .solved [0, 1, 3, 6, 2, 7],
@@ -3167,75 +3268,75 @@ private def tree6a3 : WitnessTree :=
         .solved [2, 0, 1, 3, 7, 6],
         .split [
           .solved [2, 7, 8, 4, 1, 5],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8],
+          .solved SL52,
+          .solved SL52,
           .solved [3, 0, 1, 6, 2, 8],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8]
+          .solved SL52,
+          .solved SL52,
+          .solved SL52
         ],
         .split [
           .solved [2, 7, 8, 4, 0, 5],
-          .solved [2, 4, 5, 7, 3, 8],
+          .solved SL52,
           .solved [3, 0, 1, 6, 2, 8],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8]
+          .solved SL52,
+          .solved SL52,
+          .solved SL52
         ],
         .split [
-          .solved [2, 4, 5, 7, 3, 8],
+          .solved SL52,
           .solved [3, 0, 1, 6, 2, 8],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8]
+          .solved SL52,
+          .solved SL52,
+          .solved SL52
         ],
         .solved [3, 0, 1, 6, 2, 7],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [6, 7, 8, 9, 1, 4],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL22,
+            .solved SL59,
+            .solved SL59
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
       .split [
         .solved [3, 6, 7, 4, 1, 5],
-        .solved [3, 4, 5, 6, 2, 7],
-        .solved [3, 4, 5, 6, 2, 7],
+        .solved SL74,
+        .solved SL74,
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .solved [2, 4, 5, 3, 8, 6],
-          .solved [2, 0, 1, 7, 3, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8]
+          .solved SL36,
+          .solved SL49,
+          .solved SL49,
+          .solved SL49
         ],
-        .solved [2, 4, 5, 3, 7, 6],
-        .solved [2, 4, 5, 3, 7, 6],
-        .solved [2, 4, 5, 3, 7, 6],
+        .solved SL80,
+        .solved SL80,
+        .solved SL80,
         .split [
           .split [
             .solved [0, 1, 7, 8, 9, 6],
@@ -3243,30 +3344,30 @@ private def tree6a3 : WitnessTree :=
             .solved [0, 7, 8, 1, 9, 6],
             .solved [1, 7, 8, 6, 0, 9]
           ],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8]
+          .solved SL49,
+          .solved SL49,
+          .solved SL49
         ],
-        .solved [3, 4, 5, 6, 2, 7],
-        .solved [3, 4, 5, 6, 2, 7],
-        .solved [3, 4, 5, 6, 2, 7]
+        .solved SL74,
+        .solved SL74,
+        .solved SL74
       ],
       .split [
         .solved [3, 6, 7, 4, 0, 5],
-        .solved [3, 4, 5, 6, 2, 7],
+        .solved SL74,
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .solved [2, 4, 5, 3, 8, 6],
-          .solved [2, 0, 1, 7, 3, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8]
+          .solved SL36,
+          .solved SL49,
+          .solved SL49,
+          .solved SL49
         ],
-        .solved [2, 4, 5, 3, 7, 6],
-        .solved [2, 4, 5, 3, 7, 6],
-        .solved [2, 4, 5, 3, 7, 6],
+        .solved SL80,
+        .solved SL80,
+        .solved SL80,
         .split [
           .split [
             .solved [0, 7, 8, 1, 6, 9],
@@ -3274,29 +3375,29 @@ private def tree6a3 : WitnessTree :=
             .solved [0, 7, 8, 6, 1, 9],
             .solved [0, 7, 8, 6, 1, 9]
           ],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8]
+          .solved SL49,
+          .solved SL49,
+          .solved SL49
         ],
-        .solved [3, 4, 5, 6, 2, 7],
-        .solved [3, 4, 5, 6, 2, 7],
-        .solved [3, 4, 5, 6, 2, 7]
+        .solved SL74,
+        .solved SL74,
+        .solved SL74
       ],
       .split [
-        .solved [3, 4, 5, 6, 2, 7],
+        .solved SL74,
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .solved [2, 4, 5, 3, 8, 6],
-          .solved [2, 0, 1, 7, 3, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8]
+          .solved SL36,
+          .solved SL49,
+          .solved SL49,
+          .solved SL49
         ],
-        .solved [2, 4, 5, 3, 7, 6],
-        .solved [2, 4, 5, 3, 7, 6],
-        .solved [2, 4, 5, 3, 7, 6],
+        .solved SL80,
+        .solved SL80,
+        .solved SL80,
         .split [
           .split [
             .solved [0, 7, 8, 9, 1, 6],
@@ -3304,59 +3405,59 @@ private def tree6a3 : WitnessTree :=
             .solved [0, 7, 8, 9, 1, 6],
             .solved [3, 4, 5, 6, 2, 9]
           ],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8],
-          .solved [3, 4, 5, 6, 2, 8]
+          .solved SL49,
+          .solved SL49,
+          .solved SL49
         ],
-        .solved [3, 4, 5, 6, 2, 7],
-        .solved [3, 4, 5, 6, 2, 7],
-        .solved [3, 4, 5, 6, 2, 7]
+        .solved SL74,
+        .solved SL74,
+        .solved SL74
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
-          .solved [2, 4, 5, 7, 3, 8],
+          .solved SL52,
           .solved [2, 0, 1, 6, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8],
-          .solved [2, 4, 5, 7, 3, 8]
+          .solved SL52,
+          .solved SL52,
+          .solved SL52
         ],
         .solved [2, 0, 1, 6, 3, 7],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [6, 7, 8, 9, 1, 4],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL22,
+            .solved SL59,
+            .solved SL59
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
       .split [
         .solved [2, 6, 7, 4, 1, 5],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7],
+        .solved SL58,
+        .solved SL58,
         .split [
           .split [
             .solved [0, 1, 7, 8, 9, 6],
@@ -3364,17 +3465,17 @@ private def tree6a3 : WitnessTree :=
             .solved [0, 7, 8, 1, 9, 6],
             .solved [1, 7, 8, 6, 0, 9]
           ],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8]
+          .solved SL48,
+          .solved SL48,
+          .solved SL48
         ],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7]
+        .solved SL58,
+        .solved SL58,
+        .solved SL58
       ],
       .split [
         .solved [2, 6, 7, 4, 0, 5],
-        .solved [2, 4, 5, 6, 3, 7],
+        .solved SL58,
         .split [
           .split [
             .solved [0, 7, 8, 1, 6, 9],
@@ -3382,16 +3483,16 @@ private def tree6a3 : WitnessTree :=
             .solved [0, 7, 8, 6, 1, 9],
             .solved [0, 7, 8, 6, 1, 9]
           ],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8]
+          .solved SL48,
+          .solved SL48,
+          .solved SL48
         ],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7]
+        .solved SL58,
+        .solved SL58,
+        .solved SL58
       ],
       .split [
-        .solved [2, 4, 5, 6, 3, 7],
+        .solved SL58,
         .split [
           .split [
             .solved [0, 7, 8, 9, 1, 6],
@@ -3399,13 +3500,13 @@ private def tree6a3 : WitnessTree :=
             .solved [0, 7, 8, 9, 1, 6],
             .solved [2, 4, 5, 6, 3, 9]
           ],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8],
-          .solved [2, 4, 5, 6, 3, 8]
+          .solved SL48,
+          .solved SL48,
+          .solved SL48
         ],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7],
-        .solved [2, 4, 5, 6, 3, 7]
+        .solved SL58,
+        .solved SL58,
+        .solved SL58
       ],
       .split [
         .split [
@@ -3432,76 +3533,76 @@ private def tree6a3 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [6, 7, 8, 9, 1, 4],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL22,
+            .solved SL59,
+            .solved SL59
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -3512,15 +3613,15 @@ private def tree6a3 : WitnessTree :=
       .solved [1, 0, 3, 5, 2, 6],
       .split [
         .split [
-          .solved [3, 6, 7, 4, 5, 8],
+          .solved SL63,
           .solved [2, 0, 1, 3, 8, 5],
-          .solved [3, 6, 7, 4, 5, 8],
-          .solved [3, 6, 7, 4, 5, 8],
-          .solved [3, 6, 7, 4, 5, 8],
+          .solved SL63,
+          .solved SL63,
+          .solved SL63,
           .solved [3, 0, 1, 5, 2, 8],
-          .solved [3, 6, 7, 4, 5, 8],
-          .solved [3, 6, 7, 4, 5, 8],
-          .solved [3, 6, 7, 4, 5, 8]
+          .solved SL63,
+          .solved SL63,
+          .solved SL63
         ],
         .solved [2, 0, 1, 3, 7, 5],
         .split [
@@ -3529,29 +3630,29 @@ private def tree6a3 : WitnessTree :=
             .solved [2, 8, 9, 4, 0, 6],
             .solved [2, 4, 7, 8, 9, 6],
             .solved [3, 0, 1, 5, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9]
+            .solved SL81,
+            .solved SL81,
+            .solved SL81
           ],
           .split [
             .solved [2, 4, 7, 8, 9, 6],
             .solved [3, 0, 1, 5, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9]
+            .solved SL81,
+            .solved SL81,
+            .solved SL81
           ],
           .solved [3, 0, 1, 5, 2, 8],
           .split [
             .solved [5, 8, 9, 6, 1, 4],
-            .solved [4, 6, 8, 9, 7, 5],
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82,
+            .solved SL82
           ],
           .split [
             .solved [5, 8, 9, 6, 0, 4],
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82
           ],
           .split [
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82
           ]
         ],
         .split [
@@ -3559,44 +3660,44 @@ private def tree6a3 : WitnessTree :=
           .split [
             .solved [2, 4, 7, 8, 9, 6],
             .solved [3, 0, 1, 5, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9]
+            .solved SL81,
+            .solved SL81,
+            .solved SL81
           ],
           .solved [3, 0, 1, 5, 2, 8],
           .split [
             .solved [5, 8, 9, 6, 1, 4],
-            .solved [4, 6, 8, 9, 7, 5],
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82,
+            .solved SL82
           ],
           .split [
             .solved [5, 8, 9, 6, 0, 4],
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82
           ],
           .split [
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82
           ]
         ],
         .split [
           .split [
             .solved [2, 4, 7, 8, 9, 6],
             .solved [3, 0, 1, 5, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9],
-            .solved [4, 7, 8, 6, 2, 9]
+            .solved SL81,
+            .solved SL81,
+            .solved SL81
           ],
           .solved [3, 0, 1, 5, 2, 8],
           .split [
             .solved [5, 8, 9, 6, 1, 4],
-            .solved [4, 6, 8, 9, 7, 5],
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82,
+            .solved SL82
           ],
           .split [
             .solved [5, 8, 9, 6, 0, 4],
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82
           ],
           .split [
-            .solved [4, 6, 8, 9, 7, 5]
+            .solved SL82
           ]
         ],
         .solved [3, 0, 1, 5, 2, 7],
@@ -3604,21 +3705,21 @@ private def tree6a3 : WitnessTree :=
           .solved [5, 7, 8, 6, 1, 4],
           .split [
             .solved [5, 8, 9, 6, 0, 4],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -3636,46 +3737,46 @@ private def tree6a3 : WitnessTree :=
         .split [
           .solved [2, 7, 8, 4, 0, 6],
           .split [
-            .solved [2, 4, 6, 7, 8, 9],
+            .solved SL60,
             .solved [3, 0, 1, 5, 2, 9],
-            .solved [2, 4, 6, 7, 8, 9],
-            .solved [2, 4, 6, 7, 8, 9],
-            .solved [2, 4, 6, 7, 8, 9]
+            .solved SL60,
+            .solved SL60,
+            .solved SL60
           ],
           .solved [3, 0, 1, 5, 2, 8],
           .split [
             .solved [1, 8, 9, 6, 5, 4],
-            .solved [4, 6, 7, 8, 2, 9],
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38,
+            .solved SL38
           ],
           .split [
             .solved [0, 8, 9, 7, 5, 4],
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38
           ],
           .split [
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38
           ]
         ],
         .split [
           .split [
-            .solved [2, 4, 6, 7, 8, 9],
+            .solved SL60,
             .solved [3, 0, 1, 5, 2, 9],
-            .solved [2, 4, 6, 7, 8, 9],
-            .solved [2, 4, 6, 7, 8, 9],
-            .solved [2, 4, 6, 7, 8, 9]
+            .solved SL60,
+            .solved SL60,
+            .solved SL60
           ],
           .solved [3, 0, 1, 5, 2, 8],
           .split [
             .solved [1, 8, 9, 6, 5, 4],
-            .solved [4, 6, 7, 8, 2, 9],
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38,
+            .solved SL38
           ],
           .split [
-            .solved [4, 6, 7, 8, 2, 9],
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38,
+            .solved SL38
           ],
           .split [
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38
           ]
         ],
         .solved [3, 0, 1, 5, 2, 7],
@@ -3683,10 +3784,10 @@ private def tree6a3 : WitnessTree :=
           .solved [1, 7, 8, 6, 5, 4],
           .split [
             .solved [5, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ],
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ],
         .split [
@@ -3695,12 +3796,12 @@ private def tree6a3 : WitnessTree :=
             .solved [5, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ]
       ],
@@ -3715,24 +3816,24 @@ private def tree6a3 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [2, 4, 6, 7, 8, 9],
+            .solved SL60,
             .solved [3, 0, 1, 5, 2, 9],
-            .solved [2, 4, 6, 7, 8, 9],
-            .solved [2, 4, 6, 7, 8, 9],
-            .solved [2, 4, 6, 7, 8, 9]
+            .solved SL60,
+            .solved SL60,
+            .solved SL60
           ],
           .solved [3, 0, 1, 5, 2, 8],
           .split [
-            .solved [4, 6, 7, 8, 2, 9],
-            .solved [4, 6, 7, 8, 2, 9],
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38,
+            .solved SL38,
+            .solved SL38
           ],
           .split [
             .solved [0, 8, 9, 6, 5, 4],
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38
           ],
           .split [
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38
           ]
         ],
         .solved [3, 0, 1, 5, 2, 7],
@@ -3744,45 +3845,45 @@ private def tree6a3 : WitnessTree :=
           ],
           .split [
             .solved [0, 8, 9, 6, 5, 4],
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ],
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ],
         .split [
           .solved [0, 7, 8, 6, 5, 4],
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [2, 4, 6, 7, 8, 9],
+            .solved SL60,
             .solved [3, 0, 1, 5, 2, 9],
-            .solved [2, 4, 6, 7, 8, 9],
-            .solved [2, 4, 6, 7, 8, 9],
-            .solved [2, 4, 6, 7, 8, 9]
+            .solved SL60,
+            .solved SL60,
+            .solved SL60
           ],
           .solved [3, 0, 1, 5, 2, 8],
           .split [
-            .solved [4, 6, 7, 8, 2, 9],
-            .solved [4, 6, 7, 8, 2, 9],
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38,
+            .solved SL38,
+            .solved SL38
           ],
           .split [
-            .solved [4, 6, 7, 8, 2, 9],
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38,
+            .solved SL38
           ],
           .split [
-            .solved [4, 6, 7, 8, 2, 9]
+            .solved SL38
           ]
         ],
         .solved [3, 0, 1, 5, 2, 7],
@@ -3794,10 +3895,10 @@ private def tree6a3 : WitnessTree :=
           ],
           .split [
             .solved [5, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ],
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ],
         .split [
@@ -3806,12 +3907,12 @@ private def tree6a3 : WitnessTree :=
             .solved [5, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 6, 5]
+            .solved SL84
           ]
         ]
       ],
@@ -3819,18 +3920,18 @@ private def tree6a3 : WitnessTree :=
       .split [
         .split [
           .solved [1, 6, 7, 8, 5, 4],
-          .solved [5, 6, 7, 8, 1, 4],
-          .solved [5, 6, 7, 8, 1, 4]
+          .solved SL75,
+          .solved SL75
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -3841,14 +3942,14 @@ private def tree6a3 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -3859,11 +3960,11 @@ private def tree6a3 : WitnessTree :=
         .solved [3, 5, 6, 4, 1, 7],
         .solved [3, 5, 6, 4, 1, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .solved [3, 5, 6, 4, 1, 8],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .solved [1, 5, 6, 3, 8, 4],
           .solved [3, 5, 6, 4, 1, 8],
           .solved [3, 5, 6, 4, 1, 8]
@@ -3893,48 +3994,48 @@ private def tree6a3 : WitnessTree :=
       .split [
         .solved [3, 6, 7, 4, 0, 5],
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .split [
-            .solved [0, 1, 2, 8, 3, 9],
-            .solved [0, 1, 2, 8, 3, 9],
+            .solved SL61,
+            .solved SL61,
             .solved [1, 0, 2, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
+            .solved SL20,
             .solved [2, 0, 1, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9]
+            .solved SL20,
+            .solved SL20,
+            .solved SL20
           ],
           .solved [3, 4, 5, 7, 6, 8],
           .solved [3, 4, 6, 7, 5, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL7,
+          .solved SL55,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .split [
             .solved [4, 8, 9, 5, 2, 6],
             .solved [2, 0, 1, 7, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .split [
             .solved [4, 5, 8, 9, 6, 1],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5
           ],
           .split [
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5
           ]
         ],
         .split [
@@ -3972,90 +4073,90 @@ private def tree6a3 : WitnessTree :=
             .solved [4, 6, 9, 7, 5, 0],
             .solved [8, 6, 7, 9, 0, 4]
           ],
-          .solved [5, 4, 6, 8, 3, 7],
+          .solved SL94,
           .solved [4, 6, 8, 7, 5, 0],
-          .solved [5, 4, 6, 8, 3, 7]
+          .solved SL94
         ],
         .split [
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL92,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .solved [0, 7, 8, 1, 6, 5],
           .solved [6, 5, 8, 7, 4, 1],
           .solved [5, 6, 8, 7, 4, 0],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12
         ],
         .split [
           .solved [4, 5, 7, 8, 6, 1],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL16,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .split [
-            .solved [0, 1, 2, 8, 3, 9],
-            .solved [0, 1, 2, 8, 3, 9],
+            .solved SL61,
+            .solved SL61,
             .solved [1, 0, 2, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
+            .solved SL20,
             .solved [2, 0, 1, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9]
+            .solved SL20,
+            .solved SL20,
+            .solved SL20
           ],
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .solved [3, 4, 6, 7, 5, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL7,
+          .solved SL55,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .split [
             .solved [4, 8, 9, 5, 2, 6],
             .solved [2, 0, 1, 7, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .split [
             .solved [4, 5, 8, 9, 6, 1],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5
           ]
         ],
         .split [
           .solved [1, 7, 8, 2, 5, 4],
           .solved [6, 4, 7, 8, 5, 2],
-          .solved [4, 7, 8, 5, 2, 6],
+          .solved SL92,
           .solved [6, 5, 7, 8, 4, 1],
           .solved [4, 5, 7, 8, 6, 1],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .solved [2, 7, 8, 4, 0, 6],
@@ -4066,79 +4167,79 @@ private def tree6a3 : WitnessTree :=
             .solved [6, 7, 9, 8, 4, 0],
             .solved [5, 4, 6, 9, 3, 7]
           ],
-          .solved [5, 4, 6, 8, 3, 7],
-          .solved [5, 4, 6, 8, 3, 7],
-          .solved [5, 4, 6, 8, 3, 7]
+          .solved SL94,
+          .solved SL94,
+          .solved SL94
         ],
         .split [
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL92,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 6],
           .solved [6, 5, 8, 7, 4, 1],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12,
+          .solved SL12
         ],
         .split [
           .solved [4, 5, 7, 8, 6, 1],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .solved [2, 7, 8, 4, 6, 5],
           .solved [2, 0, 1, 6, 3, 8],
           .split [
             .solved [1, 8, 9, 5, 6, 4],
-            .solved [4, 7, 8, 9, 5, 6],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3,
+            .solved SL3
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
         .split [
           .solved [1, 7, 8, 5, 6, 4],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -4161,8 +4262,8 @@ private def tree6a3 : WitnessTree :=
           .solved [2, 4, 6, 7, 8, 5],
           .solved [7, 5, 6, 8, 4, 1],
           .solved [4, 5, 6, 8, 7, 1],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 6],
@@ -4171,22 +4272,22 @@ private def tree6a3 : WitnessTree :=
           .solved [7, 5, 6, 8, 1, 4]
         ],
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -4230,65 +4331,65 @@ private def tree6a3 : WitnessTree :=
           .solved [4, 7, 8, 5, 6, 1],
           .split [
             .solved [4, 8, 9, 6, 5, 0],
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ],
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 5, 0],
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ]
       ],
       .split [
         .split [
           .solved [2, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15,
+          .solved SL15,
+          .solved SL15
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 6],
           .solved [6, 5, 8, 7, 4, 1],
           .split [
             .solved [5, 8, 9, 7, 4, 0],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
           .solved [4, 5, 7, 8, 6, 1],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -4307,53 +4408,53 @@ private def tree6a3 : WitnessTree :=
         .split [
           .solved [5, 7, 8, 6, 4, 0],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -4363,14 +4464,14 @@ private def tree6a3 : WitnessTree :=
         .solved [0, 3, 5, 6, 7, 4],
         .solved [3, 5, 6, 4, 0, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
-          .solved [3, 5, 6, 4, 0, 8],
-          .solved [2, 0, 1, 7, 3, 8],
-          .solved [3, 5, 6, 4, 0, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
+          .solved SL86,
+          .solved SL36,
+          .solved SL86,
           .solved [0, 5, 6, 3, 8, 4],
-          .solved [3, 5, 6, 4, 0, 8]
+          .solved SL86
         ],
         .split [
           .split [
@@ -4383,11 +4484,11 @@ private def tree6a3 : WitnessTree :=
             .solved [3, 5, 6, 4, 0, 9]
           ],
           .solved [0, 5, 6, 3, 8, 4],
-          .solved [3, 5, 6, 4, 0, 8],
+          .solved SL86,
           .solved [0, 5, 6, 3, 8, 4],
-          .solved [3, 5, 6, 4, 0, 8],
+          .solved SL86,
           .solved [0, 5, 6, 3, 8, 4],
-          .solved [3, 5, 6, 4, 0, 8]
+          .solved SL86
         ],
         .solved [0, 5, 6, 3, 7, 4],
         .solved [3, 5, 6, 4, 0, 7],
@@ -4398,48 +4499,48 @@ private def tree6a3 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .split [
-            .solved [0, 1, 2, 8, 3, 9],
-            .solved [0, 1, 2, 8, 3, 9],
+            .solved SL61,
+            .solved SL61,
             .solved [1, 0, 2, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
+            .solved SL20,
             .solved [2, 0, 1, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9]
+            .solved SL20,
+            .solved SL20,
+            .solved SL20
           ],
           .solved [3, 4, 6, 7, 5, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL7,
+          .solved SL7,
+          .solved SL55,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .split [
             .solved [4, 8, 9, 5, 2, 6],
             .solved [2, 0, 1, 7, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5
           ]
         ],
         .split [
@@ -4452,88 +4553,88 @@ private def tree6a3 : WitnessTree :=
             .solved [6, 5, 9, 8, 4, 0],
             .solved [5, 4, 6, 9, 3, 7]
           ],
-          .solved [5, 4, 6, 8, 3, 7],
-          .solved [5, 4, 6, 8, 3, 7],
-          .solved [5, 4, 6, 8, 3, 7]
+          .solved SL94,
+          .solved SL94,
+          .solved SL94
         ],
         .split [
           .solved [0, 7, 8, 2, 5, 4],
-          .solved [4, 7, 8, 5, 2, 6],
+          .solved SL92,
           .solved [6, 5, 7, 8, 4, 0],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL33,
+          .solved SL1
         ],
         .split [
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL92,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 8, 3, 7],
+          .solved SL97,
+          .solved SL12,
           .solved [6, 5, 8, 7, 4, 0],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL33,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .solved [2, 7, 8, 4, 6, 5],
           .solved [2, 0, 1, 6, 3, 8],
           .split [
             .solved [6, 8, 9, 7, 1, 4],
-            .solved [4, 7, 8, 9, 5, 6],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3,
+            .solved SL3
           ],
           .split [
             .solved [0, 8, 9, 5, 6, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [6, 7, 8, 9, 1, 4],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL22,
+            .solved SL59,
+            .solved SL59
           ],
           .split [
             .solved [0, 8, 9, 5, 6, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .solved [0, 7, 8, 5, 6, 4],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -4591,21 +4692,21 @@ private def tree6a3 : WitnessTree :=
           .solved [4, 7, 8, 6, 5, 1],
           .split [
             .solved [4, 8, 9, 5, 6, 0],
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ],
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ],
         .split [
           .solved [4, 7, 8, 5, 6, 0],
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ]
       ],
@@ -4614,80 +4715,80 @@ private def tree6a3 : WitnessTree :=
         .split [
           .solved [2, 4, 6, 7, 8, 5],
           .solved [7, 5, 6, 8, 4, 0],
-          .solved [4, 6, 7, 5, 2, 8],
+          .solved SL15,
           .solved [4, 5, 6, 8, 7, 0],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
+          .solved SL97,
           .solved [7, 5, 6, 8, 0, 4],
           .solved [0, 5, 6, 8, 7, 4],
           .solved [7, 5, 6, 8, 0, 4]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [4, 5, 6, 9, 7, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .solved [4, 5, 6, 8, 7, 0],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .solved [2, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15,
+          .solved SL15,
+          .solved SL15
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
+          .solved SL97,
           .split [
             .solved [5, 8, 9, 7, 4, 1],
             .solved [6, 5, 9, 7, 4, 0],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ],
           .solved [6, 5, 8, 7, 4, 0],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -4702,7 +4803,7 @@ private def tree6a3 : WitnessTree :=
           .solved [5, 7, 8, 6, 4, 1],
           .solved [6, 5, 8, 7, 0, 4],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
@@ -4711,48 +4812,48 @@ private def tree6a3 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -4760,145 +4861,145 @@ private def tree6a3 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .split [
-            .solved [0, 1, 2, 8, 3, 9],
-            .solved [0, 1, 2, 8, 3, 9],
+            .solved SL61,
+            .solved SL61,
             .solved [1, 0, 2, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
+            .solved SL20,
             .solved [2, 0, 1, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9]
+            .solved SL20,
+            .solved SL20,
+            .solved SL20
           ],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL55,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .split [
             .solved [4, 8, 9, 5, 2, 6],
             .solved [2, 0, 1, 7, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
-          ],
-          .split [
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5
+          ],
+          .split [
+            .solved SL5
           ]
         ],
         .split [
           .solved [2, 7, 8, 4, 1, 5],
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL92,
+          .solved SL92,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .solved [2, 7, 8, 4, 0, 5],
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL92,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL92,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL45,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12,
+          .solved SL12,
+          .solved SL12
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .solved [2, 7, 8, 4, 6, 5],
           .solved [2, 0, 1, 6, 3, 8],
           .split [
             .solved [6, 8, 9, 7, 1, 4],
-            .solved [4, 7, 8, 9, 5, 6],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3,
+            .solved SL3
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [6, 7, 8, 9, 1, 4],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL22,
+            .solved SL59,
+            .solved SL59
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -4907,51 +5008,51 @@ private def tree6a3 : WitnessTree :=
         .split [
           .solved [2, 7, 8, 4, 0, 5],
           .solved [2, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15,
+          .solved SL15,
+          .solved SL15
         ],
         .split [
           .solved [2, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15,
+          .solved SL15,
+          .solved SL15
         ],
         .split [
           .solved [1, 7, 8, 6, 0, 5],
           .solved [5, 6, 8, 7, 4, 1],
           .split [
             .solved [5, 8, 9, 7, 4, 0],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ],
-        .split [
-          .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
-          ],
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
+          ],
+          .split [
+            .solved SL0
+          ]
+        ],
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ],
@@ -4959,180 +5060,180 @@ private def tree6a3 : WitnessTree :=
         .solved [2, 6, 7, 4, 0, 5],
         .split [
           .solved [2, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15,
+          .solved SL15,
+          .solved SL15
         ],
         .split [
           .solved [0, 7, 8, 6, 1, 5],
           .split [
             .solved [5, 8, 9, 7, 4, 1],
             .solved [5, 6, 9, 7, 4, 0],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ],
           .solved [5, 6, 8, 7, 4, 0],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .solved [2, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8],
-          .solved [4, 6, 7, 5, 2, 8]
+          .solved SL15,
+          .solved SL15,
+          .solved SL15,
+          .solved SL15
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
-            .solved [5, 6, 9, 7, 4, 8]
+            .solved SL45,
+            .solved SL93
           ],
           .split [
             .solved [5, 8, 9, 7, 4, 1],
-            .solved [4, 5, 6, 8, 9, 7],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30,
+            .solved SL30
           ],
           .split [
             .solved [5, 8, 9, 7, 4, 0],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .solved [1, 6, 7, 8, 0, 5],
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .solved [5, 7, 8, 6, 4, 1],
           .split [
             .solved [5, 8, 9, 6, 4, 0],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [5, 7, 8, 6, 4, 0],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -5154,21 +5255,21 @@ private def tree6a3 : WitnessTree :=
           .solved [5, 7, 8, 6, 1, 4],
           .split [
             .solved [5, 8, 9, 6, 0, 4],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -5176,18 +5277,18 @@ private def tree6a3 : WitnessTree :=
       .split [
         .split [
           .solved [1, 6, 7, 8, 5, 4],
-          .solved [5, 6, 7, 8, 1, 4],
-          .solved [5, 6, 7, 8, 1, 4]
+          .solved SL75,
+          .solved SL75
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -5198,14 +5299,14 @@ private def tree6a3 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -5223,56 +5324,56 @@ private def tree6a3 : WitnessTree :=
       .split [
         .solved [2, 6, 7, 4, 0, 5],
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
+          .solved SL10,
           .solved [2, 5, 6, 7, 4, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .split [
           .solved [0, 7, 8, 1, 6, 5],
           .solved [6, 5, 8, 7, 4, 1],
           .solved [5, 6, 8, 7, 4, 0],
-          .solved [4, 5, 6, 8, 2, 7]
+          .solved SL64
         ],
         .split [
           .solved [4, 5, 7, 8, 6, 1],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL16,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
+          .solved SL10,
           .solved [2, 5, 6, 7, 4, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 6],
           .solved [6, 5, 8, 7, 4, 1],
-          .solved [4, 5, 6, 8, 2, 7],
-          .solved [4, 5, 6, 8, 2, 7]
+          .solved SL64,
+          .solved SL64
         ],
         .split [
           .solved [4, 5, 7, 8, 6, 1],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
@@ -5290,53 +5391,53 @@ private def tree6a3 : WitnessTree :=
         .split [
           .solved [5, 7, 8, 6, 4, 0],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -5352,29 +5453,29 @@ private def tree6a3 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
+          .solved SL10,
           .solved [2, 5, 6, 7, 4, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .split [
-          .solved [0, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 8, 2, 7],
+          .solved SL97,
+          .solved SL64,
           .solved [6, 5, 8, 7, 4, 0],
-          .solved [4, 5, 6, 8, 2, 7]
+          .solved SL64
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL33,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
@@ -5388,7 +5489,7 @@ private def tree6a3 : WitnessTree :=
           .solved [5, 7, 8, 6, 4, 1],
           .solved [6, 5, 8, 7, 0, 4],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
@@ -5397,48 +5498,48 @@ private def tree6a3 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -5446,110 +5547,110 @@ private def tree6a3 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
+          .solved SL10,
           .solved [2, 5, 6, 7, 4, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .split [
           .split [
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [1, 7, 8, 9, 0, 5],
-            .solved [0, 7, 8, 9, 1, 5],
+            .solved SL45,
             .solved [4, 5, 6, 9, 2, 7]
           ],
-          .solved [4, 5, 6, 8, 2, 7],
-          .solved [4, 5, 6, 8, 2, 7],
-          .solved [4, 5, 6, 8, 2, 7]
+          .solved SL64,
+          .solved SL64,
+          .solved SL64
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
         .split [
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .solved [1, 6, 7, 8, 0, 5],
-          .solved [0, 6, 7, 8, 1, 5],
+          .solved SL78,
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .solved [5, 7, 8, 6, 4, 1],
           .split [
             .solved [5, 8, 9, 6, 4, 0],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [5, 7, 8, 6, 4, 0],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -5573,25 +5674,25 @@ private def tree6a3 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .solved [1, 6, 7, 8, 5, 4],
-          .solved [5, 6, 7, 8, 1, 4],
-          .solved [5, 6, 7, 8, 1, 4]
+          .solved SL75,
+          .solved SL75
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -5602,14 +5703,14 @@ private def tree6a3 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -5617,42 +5718,42 @@ private def tree6a3 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -5660,19 +5761,19 @@ private def tree6a3 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -5681,7 +5782,7 @@ private def tree6a3 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -5696,15 +5797,15 @@ private def tree6a4 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .solved [2, 0, 1, 3, 8, 4],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 0, 1, 4, 2, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL55,
+          .solved SL55,
+          .solved SL55,
+          .solved SL39,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .solved [2, 0, 1, 3, 7, 4],
         .split [
@@ -5712,77 +5813,77 @@ private def tree6a4 : WitnessTree :=
             .solved [1, 7, 8, 9, 2, 5],
             .solved [2, 7, 8, 9, 1, 5],
             .solved [2, 7, 8, 9, 1, 5],
-            .solved [3, 0, 1, 4, 2, 9],
+            .solved SL68,
             .solved [1, 7, 8, 9, 2, 5],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13,
+            .solved SL13
           ],
           .split [
             .solved [2, 8, 9, 7, 0, 5],
             .solved [5, 7, 8, 9, 6, 2],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL68,
+            .solved SL13,
+            .solved SL13,
+            .solved SL13
           ],
           .split [
             .solved [5, 7, 8, 9, 6, 2],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL68,
+            .solved SL13,
+            .solved SL13,
+            .solved SL13
           ],
-          .solved [3, 0, 1, 4, 2, 8],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL39,
+          .solved SL12,
+          .solved SL12,
+          .solved SL12
         ],
         .split [
           .split [
             .solved [0, 7, 8, 9, 2, 5],
             .solved [2, 7, 8, 9, 0, 5],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [4, 5, 6, 9, 3, 7],
+            .solved SL68,
+            .solved SL13,
             .solved [0, 7, 8, 9, 2, 5],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13
           ],
           .split [
             .solved [5, 7, 8, 9, 6, 2],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL68,
+            .solved SL13,
+            .solved SL13,
+            .solved SL13
           ],
-          .solved [3, 0, 1, 4, 2, 8],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL39,
+          .solved SL12,
+          .solved SL12,
+          .solved SL12
         ],
         .split [
           .split [
             .solved [5, 7, 8, 9, 6, 2],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL68,
+            .solved SL13,
+            .solved SL13,
+            .solved SL13
           ],
-          .solved [3, 0, 1, 4, 2, 8],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL39,
+          .solved SL12,
+          .solved SL12,
+          .solved SL12
         ],
         .solved [3, 0, 1, 4, 2, 7],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL24,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL17,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .solved [2, 0, 1, 3, 6, 4],
@@ -5791,81 +5892,81 @@ private def tree6a4 : WitnessTree :=
           .solved [1, 6, 7, 8, 2, 5],
           .solved [2, 6, 7, 8, 1, 5],
           .solved [2, 6, 7, 8, 1, 5],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .solved [1, 6, 7, 8, 2, 5],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .solved [2, 7, 8, 6, 0, 5],
           .split [
             .solved [2, 6, 7, 8, 9, 5],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [5, 6, 7, 8, 9, 2],
-            .solved [5, 6, 7, 8, 9, 2],
-            .solved [5, 6, 7, 8, 9, 2]
+            .solved SL68,
+            .solved SL87,
+            .solved SL87,
+            .solved SL87
           ],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
             .solved [1, 8, 9, 4, 6, 5],
-            .solved [5, 8, 9, 6, 4, 7],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9,
+            .solved SL9
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
             .solved [2, 6, 7, 8, 9, 5],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [5, 6, 7, 8, 9, 2],
-            .solved [5, 6, 7, 8, 9, 2],
-            .solved [5, 6, 7, 8, 9, 2]
+            .solved SL68,
+            .solved SL87,
+            .solved SL87,
+            .solved SL87
           ],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
             .solved [1, 8, 9, 4, 6, 5],
-            .solved [5, 8, 9, 6, 4, 7],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9,
+            .solved SL9
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .solved [3, 0, 1, 4, 2, 7],
         .split [
           .solved [1, 7, 8, 4, 6, 5],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL25,
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
@@ -5873,59 +5974,59 @@ private def tree6a4 : WitnessTree :=
         .split [
           .solved [0, 6, 7, 8, 2, 5],
           .solved [2, 6, 7, 8, 0, 5],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [0, 6, 7, 9, 2, 5],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ],
           .solved [0, 6, 7, 8, 2, 5],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .split [
             .solved [2, 6, 7, 8, 9, 5],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [5, 6, 7, 8, 9, 2],
-            .solved [5, 6, 7, 8, 9, 2],
-            .solved [5, 6, 7, 8, 9, 2]
+            .solved SL68,
+            .solved SL87,
+            .solved SL87,
+            .solved SL87
           ],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
-            .solved [5, 8, 9, 6, 4, 7],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL50,
+            .solved SL9,
+            .solved SL9
           ],
           .split [
             .solved [0, 8, 9, 4, 6, 5],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .solved [3, 0, 1, 4, 2, 7],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
             .solved [0, 8, 9, 4, 6, 5],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 6, 5],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
@@ -5933,82 +6034,82 @@ private def tree6a4 : WitnessTree :=
         .split [
           .split [
             .solved [2, 6, 7, 8, 9, 5],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [5, 6, 7, 8, 9, 2],
-            .solved [5, 6, 7, 8, 9, 2],
-            .solved [5, 6, 7, 8, 9, 2]
+            .solved SL68,
+            .solved SL87,
+            .solved SL87,
+            .solved SL87
           ],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
-            .solved [5, 8, 9, 6, 4, 7],
-            .solved [5, 8, 9, 6, 4, 7]
-          ],
-          .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL50,
+            .solved SL9,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
+          ],
+          .split [
+            .solved SL9
           ]
         ],
         .solved [3, 0, 1, 4, 2, 7],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL25,
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .solved [3, 0, 1, 4, 2, 6],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ],
-      .split [
-        .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
-        ],
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
+          .solved SL51,
+          .solved SL47
+        ],
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ],
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -6020,31 +6121,31 @@ private def tree6a4 : WitnessTree :=
           .solved [1, 2, 5, 6, 7, 8],
           .solved [1, 2, 5, 6, 7, 8],
           .solved [1, 2, 5, 6, 7, 8],
-          .solved [3, 0, 1, 4, 2, 8],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8]
+          .solved SL39,
+          .solved SL71,
+          .solved SL32,
+          .solved SL32
         ],
         .split [
           .solved [2, 7, 8, 5, 0, 6],
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [3, 0, 1, 4, 2, 8],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [2, 5, 6, 7, 1, 8]
+          .solved SL65,
+          .solved SL39,
+          .solved SL71,
+          .solved SL65,
+          .solved SL65
         ],
         .split [
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [3, 0, 1, 4, 2, 8],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [2, 5, 6, 7, 1, 8]
+          .solved SL65,
+          .solved SL39,
+          .solved SL71,
+          .solved SL65,
+          .solved SL65
         ],
         .solved [3, 0, 1, 4, 2, 7],
         .split [
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8]
+          .solved SL32,
+          .solved SL32,
+          .solved SL32
         ],
         .split [
           .split [
@@ -6052,12 +6153,12 @@ private def tree6a4 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -6065,31 +6166,31 @@ private def tree6a4 : WitnessTree :=
         .split [
           .solved [0, 2, 6, 7, 8, 5],
           .solved [2, 6, 7, 5, 0, 8],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .solved [2, 6, 7, 5, 0, 8],
           .solved [0, 6, 7, 2, 8, 5],
           .solved [2, 6, 7, 5, 0, 8]
         ],
         .split [
           .split [
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [2, 5, 6, 7, 8, 9]
+            .solved SL62,
+            .solved SL68,
+            .solved SL62,
+            .solved SL62,
+            .solved SL62
           ],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
             .solved [1, 8, 9, 5, 4, 6],
-            .solved [5, 6, 7, 8, 2, 9],
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40,
+            .solved SL40
           ],
           .split [
             .solved [0, 8, 9, 6, 4, 5],
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40
           ],
           .split [
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40
           ]
         ],
         .solved [3, 0, 1, 4, 2, 7],
@@ -6097,45 +6198,45 @@ private def tree6a4 : WitnessTree :=
           .solved [1, 7, 8, 5, 4, 6],
           .split [
             .solved [0, 8, 9, 6, 4, 5],
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .solved [0, 7, 8, 6, 4, 5],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [2, 5, 6, 7, 8, 9]
+            .solved SL62,
+            .solved SL68,
+            .solved SL62,
+            .solved SL62,
+            .solved SL62
           ],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
             .solved [1, 8, 9, 5, 4, 6],
-            .solved [5, 6, 7, 8, 2, 9],
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40,
+            .solved SL40
           ],
           .split [
-            .solved [5, 6, 7, 8, 2, 9],
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40,
+            .solved SL40
           ],
           .split [
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40
           ]
         ],
         .solved [3, 0, 1, 4, 2, 7],
@@ -6143,10 +6244,10 @@ private def tree6a4 : WitnessTree :=
           .solved [1, 7, 8, 5, 4, 6],
           .split [
             .solved [4, 8, 9, 7, 0, 5],
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
@@ -6155,12 +6256,12 @@ private def tree6a4 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -6174,12 +6275,12 @@ private def tree6a4 : WitnessTree :=
         .split [
           .solved [4, 7, 8, 6, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -6190,14 +6291,14 @@ private def tree6a4 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -6207,14 +6308,14 @@ private def tree6a4 : WitnessTree :=
         .split [
           .solved [0, 2, 5, 6, 7, 8],
           .solved [0, 2, 5, 6, 7, 8],
-          .solved [3, 0, 1, 4, 2, 8],
-          .solved [0, 5, 6, 7, 2, 8],
+          .solved SL39,
+          .solved SL46,
           .solved [0, 5, 6, 2, 8, 7],
-          .solved [0, 5, 6, 7, 2, 8]
+          .solved SL46
         ],
         .split [
           .solved [2, 5, 6, 7, 0, 8],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .solved [2, 5, 6, 7, 0, 8],
           .solved [0, 5, 6, 2, 8, 7],
           .solved [2, 5, 6, 7, 0, 8]
@@ -6228,40 +6329,40 @@ private def tree6a4 : WitnessTree :=
           ],
           .solved [0, 5, 6, 8, 2, 7],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
-          .solved [0, 5, 6, 7, 2, 8],
-          .solved [0, 5, 6, 7, 2, 8]
+          .solved SL46,
+          .solved SL46
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [2, 5, 6, 7, 8, 9]
+            .solved SL62,
+            .solved SL68,
+            .solved SL62,
+            .solved SL62,
+            .solved SL62
           ],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
-            .solved [5, 6, 7, 8, 2, 9],
-            .solved [5, 6, 7, 8, 2, 9],
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40,
+            .solved SL40,
+            .solved SL40
           ],
           .split [
             .solved [0, 8, 9, 5, 4, 6],
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40
           ],
           .split [
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40
           ]
         ],
         .solved [3, 0, 1, 4, 2, 7],
@@ -6273,21 +6374,21 @@ private def tree6a4 : WitnessTree :=
           ],
           .split [
             .solved [0, 8, 9, 5, 4, 6],
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .solved [0, 7, 8, 5, 4, 6],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -6301,12 +6402,12 @@ private def tree6a4 : WitnessTree :=
         .split [
           .solved [0, 7, 8, 4, 5, 6],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -6317,14 +6418,14 @@ private def tree6a4 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -6333,24 +6434,24 @@ private def tree6a4 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [3, 0, 1, 4, 2, 9],
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [2, 5, 6, 7, 8, 9],
-            .solved [2, 5, 6, 7, 8, 9]
+            .solved SL62,
+            .solved SL68,
+            .solved SL62,
+            .solved SL62,
+            .solved SL62
           ],
-          .solved [3, 0, 1, 4, 2, 8],
+          .solved SL39,
           .split [
-            .solved [5, 6, 7, 8, 2, 9],
-            .solved [5, 6, 7, 8, 2, 9],
-            .solved [5, 6, 7, 8, 2, 9]
-          ],
-          .split [
-            .solved [5, 6, 7, 8, 2, 9],
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40,
+            .solved SL40,
+            .solved SL40
           ],
           .split [
-            .solved [5, 6, 7, 8, 2, 9]
+            .solved SL40,
+            .solved SL40
+          ],
+          .split [
+            .solved SL40
           ]
         ],
         .solved [3, 0, 1, 4, 2, 7],
@@ -6362,10 +6463,10 @@ private def tree6a4 : WitnessTree :=
           ],
           .split [
             .solved [4, 8, 9, 7, 0, 5],
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
@@ -6374,12 +6475,12 @@ private def tree6a4 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -6393,12 +6494,12 @@ private def tree6a4 : WitnessTree :=
         .split [
           .solved [4, 7, 8, 6, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -6409,14 +6510,14 @@ private def tree6a4 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -6425,51 +6526,33 @@ private def tree6a4 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL17,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ]
-    ],
-    .split [
-      .split [
-        .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
-        ],
-        .split [
-          .solved [4, 5, 6, 7, 0, 8]
-        ]
-      ],
-      .split [
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -6477,8 +6560,26 @@ private def tree6a4 : WitnessTree :=
     .split [
       .split [
         .split [
+          .solved SL31,
+          .solved SL31
+        ],
+        .split [
+          .solved SL72
+        ]
+      ],
+      .split [
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ]
+    ],
+    .split [
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -6493,14 +6594,14 @@ private def tree6a5 : WitnessTree :=
         .solved [1, 3, 4, 5, 6, 7],
         .solved [1, 3, 4, 5, 6, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
-          .solved [1, 4, 5, 6, 3, 8],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
+          .solved SL95,
+          .solved SL36,
           .solved [1, 4, 5, 3, 8, 6],
-          .solved [1, 4, 5, 6, 3, 8],
-          .solved [1, 4, 5, 6, 3, 8]
+          .solved SL95,
+          .solved SL95
         ],
         .solved [1, 4, 5, 3, 7, 6],
         .split [
@@ -6519,30 +6620,30 @@ private def tree6a5 : WitnessTree :=
             .solved [1, 4, 5, 6, 3, 9],
             .solved [1, 4, 5, 6, 3, 9]
           ],
-          .solved [1, 4, 5, 6, 3, 8],
+          .solved SL95,
           .solved [1, 4, 5, 3, 8, 6],
           .solved [1, 4, 5, 3, 8, 6],
-          .solved [1, 4, 5, 6, 3, 8],
-          .solved [1, 4, 5, 6, 3, 8]
+          .solved SL95,
+          .solved SL95
         ],
-        .solved [1, 4, 5, 6, 3, 7],
+        .solved SL69,
         .solved [1, 4, 5, 3, 7, 6],
         .solved [1, 4, 5, 3, 7, 6],
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7]
+        .solved SL69,
+        .solved SL69
       ],
       .split [
         .solved [3, 6, 7, 4, 0, 5],
         .solved [3, 4, 5, 6, 1, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
-          .solved [3, 4, 5, 6, 1, 8],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
+          .solved SL88,
+          .solved SL36,
           .solved [1, 4, 5, 3, 8, 6],
-          .solved [3, 4, 5, 6, 1, 8],
-          .solved [3, 4, 5, 6, 1, 8]
+          .solved SL88,
+          .solved SL88
         ],
         .solved [1, 4, 5, 3, 7, 6],
         .split [
@@ -6554,11 +6655,11 @@ private def tree6a5 : WitnessTree :=
             .solved [0, 7, 8, 6, 2, 9],
             .solved [0, 7, 8, 6, 2, 9]
           ],
-          .solved [3, 4, 5, 6, 1, 8],
+          .solved SL88,
           .solved [1, 4, 5, 3, 8, 6],
           .solved [1, 4, 5, 3, 8, 6],
-          .solved [3, 4, 5, 6, 1, 8],
-          .solved [3, 4, 5, 6, 1, 8]
+          .solved SL88,
+          .solved SL88
         ],
         .solved [3, 4, 5, 6, 1, 7],
         .solved [1, 4, 5, 3, 7, 6],
@@ -6569,14 +6670,14 @@ private def tree6a5 : WitnessTree :=
       .split [
         .solved [3, 4, 5, 6, 1, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
-          .solved [3, 4, 5, 6, 1, 8],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
+          .solved SL88,
+          .solved SL36,
           .solved [1, 4, 5, 3, 8, 6],
-          .solved [3, 4, 5, 6, 1, 8],
-          .solved [3, 4, 5, 6, 1, 8]
+          .solved SL88,
+          .solved SL88
         ],
         .solved [1, 4, 5, 3, 7, 6],
         .split [
@@ -6588,11 +6689,11 @@ private def tree6a5 : WitnessTree :=
             .solved [0, 7, 8, 9, 2, 6],
             .solved [3, 4, 5, 6, 1, 9]
           ],
-          .solved [3, 4, 5, 6, 1, 8],
+          .solved SL88,
           .solved [1, 4, 5, 3, 8, 6],
           .solved [1, 4, 5, 3, 8, 6],
-          .solved [3, 4, 5, 6, 1, 8],
-          .solved [3, 4, 5, 6, 1, 8]
+          .solved SL88,
+          .solved SL88
         ],
         .solved [3, 4, 5, 6, 1, 7],
         .solved [1, 4, 5, 3, 7, 6],
@@ -6601,25 +6702,25 @@ private def tree6a5 : WitnessTree :=
         .solved [3, 4, 5, 6, 1, 7]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .split [
             .solved [4, 7, 8, 9, 5, 2],
             .solved [2, 0, 1, 6, 3, 9],
             .solved [1, 4, 5, 9, 3, 7],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4]
+            .solved SL41,
+            .solved SL41
           ],
           .solved [2, 0, 1, 6, 3, 8],
           .solved [1, 4, 5, 8, 3, 7],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
@@ -6630,16 +6731,16 @@ private def tree6a5 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -6654,17 +6755,17 @@ private def tree6a5 : WitnessTree :=
             .solved [0, 7, 8, 2, 9, 6],
             .solved [2, 7, 8, 6, 0, 9]
           ],
-          .solved [1, 4, 5, 6, 3, 8],
-          .solved [1, 4, 5, 6, 3, 8],
-          .solved [1, 4, 5, 6, 3, 8],
-          .solved [1, 4, 5, 6, 3, 8],
-          .solved [1, 4, 5, 6, 3, 8]
+          .solved SL95,
+          .solved SL95,
+          .solved SL95,
+          .solved SL95,
+          .solved SL95
         ],
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7]
+        .solved SL69,
+        .solved SL69,
+        .solved SL69,
+        .solved SL69,
+        .solved SL69
       ],
       .split [
         .split [
@@ -6709,17 +6810,17 @@ private def tree6a5 : WitnessTree :=
             .solved [4, 7, 8, 9, 5, 2],
             .solved [1, 4, 5, 9, 3, 7],
             .solved [1, 4, 5, 9, 3, 7],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4]
+            .solved SL41,
+            .solved SL41
           ],
           .solved [1, 4, 5, 8, 3, 7],
           .solved [1, 4, 5, 8, 3, 7],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
@@ -6735,77 +6836,77 @@ private def tree6a5 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .solved [1, 4, 5, 8, 3, 6],
           .solved [1, 4, 5, 8, 3, 6],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .solved [1, 4, 5, 7, 3, 6],
         .solved [1, 4, 5, 7, 3, 6],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [1, 6, 7, 4, 0, 5],
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7]
+        .solved SL69,
+        .solved SL69,
+        .solved SL69
       ],
       .split [
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7],
-        .solved [1, 4, 5, 6, 3, 7]
+        .solved SL69,
+        .solved SL69,
+        .solved SL69
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -6815,14 +6916,14 @@ private def tree6a5 : WitnessTree :=
         .solved [0, 3, 5, 6, 7, 4],
         .solved [3, 5, 6, 4, 0, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
-          .solved [3, 5, 6, 4, 0, 8],
-          .solved [2, 0, 1, 7, 3, 8],
-          .solved [3, 5, 6, 4, 0, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
+          .solved SL86,
+          .solved SL36,
+          .solved SL86,
           .solved [0, 5, 6, 3, 8, 4],
-          .solved [3, 5, 6, 4, 0, 8]
+          .solved SL86
         ],
         .split [
           .split [
@@ -6835,11 +6936,11 @@ private def tree6a5 : WitnessTree :=
             .solved [3, 5, 6, 4, 0, 9]
           ],
           .solved [0, 5, 6, 3, 8, 4],
-          .solved [3, 5, 6, 4, 0, 8],
+          .solved SL86,
           .solved [0, 5, 6, 3, 8, 4],
-          .solved [3, 5, 6, 4, 0, 8],
+          .solved SL86,
           .solved [0, 5, 6, 3, 8, 4],
-          .solved [3, 5, 6, 4, 0, 8]
+          .solved SL86
         ],
         .solved [0, 5, 6, 3, 7, 4],
         .solved [3, 5, 6, 4, 0, 7],
@@ -6850,48 +6951,48 @@ private def tree6a5 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .split [
-            .solved [0, 1, 2, 8, 3, 9],
-            .solved [0, 1, 2, 8, 3, 9],
+            .solved SL61,
+            .solved SL61,
             .solved [1, 0, 2, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
+            .solved SL20,
             .solved [2, 0, 1, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9]
+            .solved SL20,
+            .solved SL20,
+            .solved SL20
           ],
           .solved [3, 4, 6, 7, 5, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL55,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
+            .solved SL5,
             .solved [2, 0, 1, 7, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL50,
+            .solved SL5,
+            .solved SL5
           ],
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5
           ]
         ],
         .split [
@@ -6904,70 +7005,70 @@ private def tree6a5 : WitnessTree :=
             .solved [6, 5, 9, 8, 4, 0],
             .solved [5, 4, 6, 9, 3, 7]
           ],
-          .solved [5, 4, 6, 8, 3, 7],
+          .solved SL94,
           .solved [6, 4, 8, 7, 5, 1],
           .solved [6, 4, 8, 7, 5, 1],
-          .solved [5, 4, 6, 8, 3, 7],
-          .solved [5, 4, 6, 8, 3, 7]
+          .solved SL94,
+          .solved SL94
         ],
         .split [
           .solved [0, 7, 8, 5, 2, 6],
-          .solved [4, 5, 6, 8, 3, 7],
+          .solved SL12,
           .solved [6, 5, 8, 7, 4, 0],
-          .solved [4, 5, 6, 8, 3, 7],
+          .solved SL12,
           .solved [6, 5, 8, 7, 4, 0],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .solved [0, 7, 8, 1, 5, 4],
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL24,
+          .solved SL33,
+          .solved SL1
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL24,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL33,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .split [
             .solved [4, 7, 8, 9, 5, 2],
             .solved [2, 0, 1, 6, 3, 9],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4]
+            .solved SL41,
+            .solved SL41,
+            .solved SL41
           ],
           .solved [2, 0, 1, 6, 3, 8],
           .split [
             .solved [1, 8, 9, 4, 6, 5],
-            .solved [4, 7, 8, 9, 5, 6],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3,
+            .solved SL3
           ],
           .split [
             .solved [0, 8, 9, 5, 6, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
@@ -6975,21 +7076,21 @@ private def tree6a5 : WitnessTree :=
           .solved [1, 7, 8, 4, 6, 5],
           .split [
             .solved [0, 8, 9, 5, 6, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .solved [0, 7, 8, 5, 6, 4],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -7037,10 +7138,10 @@ private def tree6a5 : WitnessTree :=
           .solved [6, 4, 8, 7, 1, 5],
           .split [
             .solved [4, 8, 9, 5, 6, 0],
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ],
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ],
         .split [
@@ -7057,12 +7158,12 @@ private def tree6a5 : WitnessTree :=
         .split [
           .solved [4, 7, 8, 5, 6, 0],
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 5, 6, 9]
+            .solved SL85
           ]
         ]
       ],
@@ -7079,13 +7180,13 @@ private def tree6a5 : WitnessTree :=
           .solved [5, 7, 8, 6, 4, 2],
           .solved [6, 5, 8, 7, 0, 4],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [6, 5, 9, 7, 0, 4],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
           .solved [6, 5, 8, 7, 0, 4],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
@@ -7095,10 +7196,10 @@ private def tree6a5 : WitnessTree :=
           .solved [6, 5, 7, 8, 0, 4]
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .solved [6, 5, 8, 7, 0, 4],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
@@ -7107,112 +7208,112 @@ private def tree6a5 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .split [
             .solved [0, 8, 9, 1, 5, 4],
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL50,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [0, 7, 8, 1, 5, 4],
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL24,
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [0, 6, 7, 1, 5, 4],
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
+          .solved SL56,
           .solved [4, 5, 6, 8, 7, 0],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL21
         ],
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ],
-      .split [
-        .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
-        ],
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
+          .solved SL42,
+          .solved SL43
+        ],
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ],
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -7220,149 +7321,149 @@ private def tree6a5 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .split [
-            .solved [0, 1, 2, 8, 3, 9],
-            .solved [0, 1, 2, 8, 3, 9],
+            .solved SL61,
+            .solved SL61,
             .solved [1, 0, 2, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
+            .solved SL20,
             .solved [2, 0, 1, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9]
+            .solved SL20,
+            .solved SL20,
+            .solved SL20
           ],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL7,
+          .solved SL55,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
+            .solved SL5,
             .solved [2, 0, 1, 7, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
-          ],
-          .split [
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL50,
+            .solved SL5,
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5
+          ],
+          .split [
+            .solved SL5
           ]
         ],
         .split [
           .solved [1, 7, 8, 4, 2, 5],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL24,
+          .solved SL24,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .split [
             .solved [0, 7, 8, 9, 2, 5],
             .solved [2, 7, 8, 9, 0, 5],
             .solved [0, 7, 8, 9, 2, 5],
-            .solved [4, 5, 6, 9, 3, 7],
+            .solved SL13,
             .solved [0, 7, 8, 9, 2, 5],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12,
+          .solved SL12,
+          .solved SL12,
+          .solved SL12,
+          .solved SL12
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .solved [1, 7, 8, 4, 0, 5],
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL24,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL24,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .split [
             .solved [4, 7, 8, 9, 5, 2],
             .solved [2, 0, 1, 6, 3, 9],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4]
+            .solved SL41,
+            .solved SL41,
+            .solved SL41
           ],
           .solved [2, 0, 1, 6, 3, 8],
           .split [
             .solved [1, 8, 9, 4, 6, 5],
-            .solved [4, 7, 8, 9, 5, 6],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3,
+            .solved SL3
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
         .split [
           .solved [1, 7, 8, 4, 6, 5],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -7375,47 +7476,47 @@ private def tree6a5 : WitnessTree :=
           .solved [4, 6, 8, 5, 1, 7],
           .split [
             .solved [5, 8, 9, 7, 4, 0],
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ],
           .split [
-            .solved [4, 5, 6, 8, 9, 7]
+            .solved SL30
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .solved [4, 6, 8, 5, 1, 7],
           .solved [4, 6, 8, 5, 1, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [1, 7, 8, 4, 0, 5],
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -7425,181 +7526,181 @@ private def tree6a5 : WitnessTree :=
           .solved [2, 6, 7, 8, 0, 5],
           .solved [0, 6, 7, 8, 2, 5],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [0, 6, 7, 9, 2, 5],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ],
           .solved [0, 6, 7, 8, 2, 5],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .solved [5, 7, 8, 6, 4, 2],
           .split [
             .solved [1, 8, 9, 4, 0, 5],
-            .solved [4, 8, 9, 5, 1, 6],
+            .solved SL50,
             .solved [5, 8, 9, 6, 4, 0],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
-            .solved [4, 5, 7, 8, 9, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL50,
+            .solved SL4,
+            .solved SL4
           ],
           .split [
             .solved [5, 8, 9, 6, 4, 0],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [1, 7, 8, 4, 0, 5],
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .solved [5, 7, 8, 6, 4, 0],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
             .solved [5, 8, 9, 6, 4, 0],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [5, 7, 8, 6, 4, 0],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .split [
             .solved [1, 8, 9, 4, 0, 5],
-            .solved [4, 8, 9, 5, 1, 6],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL50,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 8, 9, 5, 1, 6],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL50,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [1, 7, 8, 4, 0, 5],
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ],
-        .split [
-          .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
-          ],
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
+          ],
+          .split [
+            .solved SL0
+          ]
+        ],
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [1, 6, 7, 4, 0, 5],
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -7612,30 +7713,30 @@ private def tree6a5 : WitnessTree :=
         .split [
           .solved [2, 6, 7, 8, 5, 4],
           .solved [2, 0, 1, 5, 3, 8],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4]
+          .solved SL44,
+          .solved SL44,
+          .solved SL44
         ],
         .solved [2, 0, 1, 5, 3, 7],
         .split [
           .solved [1, 7, 8, 4, 5, 6],
           .split [
             .solved [5, 8, 9, 6, 0, 4],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -7647,14 +7748,14 @@ private def tree6a5 : WitnessTree :=
           .solved [1, 6, 7, 4, 5, 8]
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -7665,14 +7766,14 @@ private def tree6a5 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -7717,12 +7818,12 @@ private def tree6a5 : WitnessTree :=
         .split [
           .solved [5, 7, 8, 6, 4, 0],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
@@ -7731,8 +7832,8 @@ private def tree6a5 : WitnessTree :=
           .solved [2, 5, 6, 7, 8, 4],
           .solved [4, 5, 8, 6, 1, 7],
           .solved [4, 5, 8, 6, 1, 7],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2]
+          .solved SL23,
+          .solved SL23
         ],
         .split [
           .solved [1, 7, 8, 4, 0, 5],
@@ -7747,65 +7848,65 @@ private def tree6a5 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [1, 6, 7, 4, 0, 5],
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL16,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -7816,9 +7917,9 @@ private def tree6a5 : WitnessTree :=
           .solved [0, 2, 5, 6, 7, 8],
           .solved [0, 2, 5, 6, 7, 8],
           .solved [0, 5, 6, 2, 8, 7],
-          .solved [0, 5, 6, 7, 2, 8],
+          .solved SL46,
           .solved [0, 5, 6, 2, 8, 7],
-          .solved [0, 5, 6, 7, 2, 8]
+          .solved SL46
         ],
         .split [
           .solved [2, 5, 6, 7, 0, 8],
@@ -7829,9 +7930,9 @@ private def tree6a5 : WitnessTree :=
         ],
         .split [
           .solved [0, 7, 8, 1, 5, 4],
-          .solved [0, 5, 6, 7, 2, 8],
-          .solved [0, 5, 6, 7, 2, 8],
-          .solved [0, 5, 6, 7, 2, 8]
+          .solved SL46,
+          .solved SL46,
+          .solved SL46
         ],
         .split [
           .split [
@@ -7841,54 +7942,54 @@ private def tree6a5 : WitnessTree :=
           ],
           .solved [0, 5, 6, 8, 2, 7],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
-          .solved [0, 5, 6, 7, 2, 8],
-          .solved [0, 5, 6, 7, 2, 8]
+          .solved SL46,
+          .solved SL46
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
       .split [
         .split [
           .solved [2, 6, 7, 8, 5, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4]
+          .solved SL44,
+          .solved SL44,
+          .solved SL44,
+          .solved SL44
         ],
         .split [
           .solved [0, 7, 8, 1, 5, 4],
           .solved [4, 7, 8, 6, 1, 5],
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 1, 5],
           .split [
             .solved [5, 8, 9, 6, 0, 4],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -7905,7 +8006,7 @@ private def tree6a5 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -7916,14 +8017,14 @@ private def tree6a5 : WitnessTree :=
           .solved [4, 6, 7, 8, 1, 5]
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -7934,14 +8035,14 @@ private def tree6a5 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -7950,104 +8051,104 @@ private def tree6a5 : WitnessTree :=
       .split [
         .split [
           .solved [2, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2]
+          .solved SL23,
+          .solved SL23,
+          .solved SL23,
+          .solved SL23
         ],
         .split [
           .solved [1, 7, 8, 4, 0, 5],
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
+          .solved SL24,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ],
-        .split [
-          .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
-          ],
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
+          ],
+          .split [
+            .solved SL0
+          ]
+        ],
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [1, 6, 7, 4, 0, 5],
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -8061,33 +8162,33 @@ private def tree6a5 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL33,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -8095,35 +8196,35 @@ private def tree6a5 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -8131,19 +8232,19 @@ private def tree6a5 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -8152,7 +8253,7 @@ private def tree6a5 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -8166,11 +8267,11 @@ private def tree6a6 : WitnessTree :=
         .solved [0, 3, 4, 5, 6, 7],
         .solved [0, 3, 4, 5, 6, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .solved [0, 4, 5, 6, 3, 8],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .solved [0, 4, 5, 6, 3, 8],
           .solved [0, 4, 5, 3, 8, 6],
           .solved [0, 4, 5, 6, 3, 8]
@@ -8201,20 +8302,20 @@ private def tree6a6 : WitnessTree :=
           .solved [0, 4, 5, 6, 3, 8]
         ],
         .solved [0, 4, 5, 3, 7, 6],
-        .solved [0, 4, 5, 6, 3, 7],
+        .solved SL76,
         .solved [0, 4, 5, 3, 7, 6],
-        .solved [0, 4, 5, 6, 3, 7],
+        .solved SL76,
         .solved [0, 4, 5, 3, 7, 6],
-        .solved [0, 4, 5, 6, 3, 7]
+        .solved SL76
       ],
       .split [
         .solved [3, 4, 5, 6, 0, 7],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .solved [3, 4, 5, 6, 0, 8],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .solved [3, 4, 5, 6, 0, 8],
           .solved [0, 4, 5, 3, 8, 6],
           .solved [3, 4, 5, 6, 0, 8]
@@ -8244,47 +8345,47 @@ private def tree6a6 : WitnessTree :=
         .solved [3, 4, 5, 6, 0, 7]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .split [
             .solved [4, 7, 8, 9, 5, 2],
             .solved [2, 0, 1, 6, 3, 9],
-            .solved [6, 7, 8, 9, 2, 4],
+            .solved SL41,
             .solved [0, 4, 5, 9, 3, 7],
-            .solved [6, 7, 8, 9, 2, 4]
+            .solved SL41
           ],
           .solved [2, 0, 1, 6, 3, 8],
           .split [
             .solved [6, 8, 9, 7, 1, 4],
             .solved [0, 4, 5, 9, 3, 7],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ],
           .solved [0, 4, 5, 8, 3, 7],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [0, 4, 5, 9, 3, 7],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL59
           ],
           .solved [0, 4, 5, 8, 3, 7],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
-          .solved [0, 4, 5, 7, 3, 8],
-          .solved [0, 4, 5, 7, 3, 8]
+          .solved SL89,
+          .solved SL89
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -8337,128 +8438,128 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .solved [0, 7, 8, 4, 2, 5],
-          .solved [0, 4, 5, 7, 3, 8],
-          .solved [0, 4, 5, 7, 3, 8],
-          .solved [0, 4, 5, 7, 3, 8],
-          .solved [0, 4, 5, 7, 3, 8],
-          .solved [0, 4, 5, 7, 3, 8]
+          .solved SL89,
+          .solved SL89,
+          .solved SL89,
+          .solved SL89,
+          .solved SL89
         ],
         .split [
           .split [
             .solved [4, 7, 8, 9, 5, 2],
             .solved [0, 4, 5, 9, 3, 7],
-            .solved [6, 7, 8, 9, 2, 4],
+            .solved SL41,
             .solved [0, 4, 5, 9, 3, 7],
-            .solved [6, 7, 8, 9, 2, 4]
+            .solved SL41
           ],
           .solved [0, 4, 5, 8, 3, 7],
           .split [
             .solved [6, 8, 9, 7, 1, 4],
             .solved [0, 4, 5, 9, 3, 7],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ],
           .solved [0, 4, 5, 8, 3, 7],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 1, 5],
-          .solved [0, 4, 5, 7, 3, 8],
-          .solved [0, 4, 5, 7, 3, 8],
-          .solved [0, 4, 5, 7, 3, 8]
+          .solved SL89,
+          .solved SL89,
+          .solved SL89
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [0, 4, 5, 9, 3, 7],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL59
           ],
           .solved [0, 4, 5, 8, 3, 7],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
-          .solved [0, 4, 5, 7, 3, 8],
-          .solved [0, 4, 5, 7, 3, 8]
+          .solved SL89,
+          .solved SL89
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
       .split [
         .solved [0, 6, 7, 4, 2, 5],
-        .solved [0, 4, 5, 6, 3, 7],
-        .solved [0, 4, 5, 6, 3, 7],
-        .solved [0, 4, 5, 6, 3, 7],
-        .solved [0, 4, 5, 6, 3, 7],
-        .solved [0, 4, 5, 6, 3, 7]
+        .solved SL76,
+        .solved SL76,
+        .solved SL76,
+        .solved SL76,
+        .solved SL76
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .solved [0, 4, 5, 8, 3, 6],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
+            .solved SL0,
             .solved [0, 4, 5, 9, 3, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .solved [0, 4, 5, 8, 3, 6],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .solved [0, 4, 5, 7, 3, 6],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [0, 4, 5, 9, 3, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .solved [0, 4, 5, 8, 3, 6],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .solved [0, 4, 5, 7, 3, 6],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [0, 6, 7, 4, 1, 5],
-        .solved [0, 4, 5, 6, 3, 7],
-        .solved [0, 4, 5, 6, 3, 7],
-        .solved [0, 4, 5, 6, 3, 7]
+        .solved SL76,
+        .solved SL76,
+        .solved SL76
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .solved [0, 4, 5, 8, 3, 6],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .solved [0, 4, 5, 7, 3, 6],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
-        .solved [0, 4, 5, 6, 3, 7],
-        .solved [0, 4, 5, 6, 3, 7]
+        .solved SL76,
+        .solved SL76
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -8466,48 +8567,48 @@ private def tree6a6 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .split [
-            .solved [0, 1, 2, 8, 3, 9],
-            .solved [0, 1, 2, 8, 3, 9],
+            .solved SL61,
+            .solved SL61,
             .solved [1, 0, 2, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
+            .solved SL20,
             .solved [2, 0, 1, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9]
+            .solved SL20,
+            .solved SL20,
+            .solved SL20
           ],
-          .solved [3, 5, 6, 7, 4, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL55,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
+            .solved SL5,
             .solved [2, 0, 1, 7, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
-          ],
-          .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL25,
+            .solved SL5
+          ],
+          .split [
+            .solved SL5
           ]
         ],
         .split [
@@ -8517,100 +8618,100 @@ private def tree6a6 : WitnessTree :=
             .solved [2, 7, 8, 9, 1, 5],
             .solved [1, 7, 8, 9, 2, 5],
             .solved [1, 7, 8, 9, 2, 5],
-            .solved [4, 5, 6, 9, 3, 7],
-            .solved [4, 5, 6, 9, 3, 7]
+            .solved SL13,
+            .solved SL13
           ],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7],
-          .solved [4, 5, 6, 8, 3, 7]
+          .solved SL12,
+          .solved SL12,
+          .solved SL12,
+          .solved SL12,
+          .solved SL12,
+          .solved SL12
         ],
         .split [
           .solved [0, 7, 8, 4, 2, 5],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL17,
+          .solved SL1,
+          .solved SL17,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
           .solved [0, 7, 8, 4, 1, 5],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL17,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL17,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .split [
             .solved [4, 7, 8, 9, 5, 2],
             .solved [2, 0, 1, 6, 3, 9],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4]
+            .solved SL41,
+            .solved SL41,
+            .solved SL41
           ],
           .solved [2, 0, 1, 6, 3, 8],
           .split [
             .solved [6, 8, 9, 7, 1, 4],
-            .solved [4, 7, 8, 9, 5, 6],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3,
+            .solved SL3
           ],
           .split [
             .solved [0, 8, 9, 4, 6, 5],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [6, 7, 8, 9, 1, 4],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL22,
+            .solved SL59,
+            .solved SL59
           ],
           .split [
             .solved [0, 8, 9, 4, 6, 5],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 6, 5],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -8622,25 +8723,25 @@ private def tree6a6 : WitnessTree :=
           .solved [1, 6, 7, 8, 2, 5],
           .solved [1, 6, 7, 8, 2, 5],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL25,
+            .solved SL9
           ],
           .split [
-            .solved [5, 8, 9, 6, 4, 7]
+            .solved SL9
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 2, 5],
           .solved [5, 7, 8, 6, 4, 2],
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
             .solved [5, 8, 9, 6, 4, 1],
             .solved [4, 7, 9, 5, 0, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ],
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
@@ -8648,211 +8749,211 @@ private def tree6a6 : WitnessTree :=
           .split [
             .solved [0, 8, 9, 4, 1, 5],
             .solved [5, 8, 9, 6, 4, 1],
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL25,
+            .solved SL4
           ],
           .split [
             .solved [5, 8, 9, 6, 4, 1],
-            .solved [4, 5, 7, 8, 9, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4,
+            .solved SL4
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL25,
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 1, 5],
           .solved [5, 7, 8, 6, 4, 1],
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .solved [5, 7, 8, 6, 4, 1],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL25,
+            .solved SL4
           ],
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 7, 8, 9, 6]
+            .solved SL4
           ]
         ]
       ],
       .split [
         .solved [0, 6, 7, 4, 2, 5],
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .solved [4, 6, 8, 5, 0, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
+            .solved SL0,
             .solved [4, 6, 9, 5, 0, 7],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .solved [4, 6, 8, 5, 0, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 1, 5],
-          .solved [4, 6, 7, 5, 0, 8],
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL47,
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [4, 6, 9, 5, 0, 7],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .solved [4, 6, 8, 5, 0, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .split [
             .solved [0, 8, 9, 4, 1, 5],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL25,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL25,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 1, 5],
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [4, 7, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL25,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [0, 6, 7, 4, 1, 5],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .solved [4, 6, 8, 5, 0, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL25,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -8865,30 +8966,30 @@ private def tree6a6 : WitnessTree :=
         .split [
           .solved [2, 6, 7, 8, 5, 4],
           .solved [2, 0, 1, 5, 3, 8],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4]
+          .solved SL44,
+          .solved SL44,
+          .solved SL44
         ],
         .solved [2, 0, 1, 5, 3, 7],
         .split [
           .solved [5, 7, 8, 6, 1, 4],
           .split [
             .solved [0, 8, 9, 4, 5, 6],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .solved [0, 7, 8, 4, 5, 6],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -8896,18 +8997,18 @@ private def tree6a6 : WitnessTree :=
       .split [
         .split [
           .solved [1, 6, 7, 8, 5, 4],
-          .solved [5, 6, 7, 8, 1, 4],
-          .solved [5, 6, 7, 8, 1, 4]
+          .solved SL75,
+          .solved SL75
         ],
         .split [
           .solved [0, 7, 8, 4, 5, 6],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -8918,14 +9019,14 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -8936,36 +9037,36 @@ private def tree6a6 : WitnessTree :=
           .solved [1, 2, 5, 6, 7, 8],
           .solved [1, 2, 5, 6, 7, 8],
           .solved [1, 2, 5, 6, 7, 8],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8]
+          .solved SL71,
+          .solved SL71,
+          .solved SL32,
+          .solved SL32
         ],
         .split [
           .solved [0, 7, 8, 2, 4, 5],
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [2, 5, 6, 7, 1, 8]
+          .solved SL65,
+          .solved SL71,
+          .solved SL71,
+          .solved SL65,
+          .solved SL65
         ],
         .split [
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [1, 5, 6, 2, 8, 7],
-          .solved [2, 5, 6, 7, 1, 8],
-          .solved [2, 5, 6, 7, 1, 8]
+          .solved SL65,
+          .solved SL71,
+          .solved SL71,
+          .solved SL65,
+          .solved SL65
         ],
         .split [
           .solved [0, 7, 8, 1, 4, 5],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8]
+          .solved SL32,
+          .solved SL32,
+          .solved SL32
         ],
         .split [
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8],
-          .solved [1, 5, 6, 7, 2, 8]
+          .solved SL32,
+          .solved SL32,
+          .solved SL32
         ],
         .split [
           .split [
@@ -8973,12 +9074,12 @@ private def tree6a6 : WitnessTree :=
             .solved [4, 7, 8, 9, 0, 5]
           ],
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ],
         .split [
           .split [
-            .solved [5, 7, 8, 9, 6, 4]
+            .solved SL6
           ]
         ]
       ],
@@ -8987,9 +9088,9 @@ private def tree6a6 : WitnessTree :=
         .split [
           .solved [2, 6, 7, 8, 5, 4],
           .solved [4, 6, 8, 7, 0, 5],
-          .solved [5, 6, 7, 8, 2, 4],
+          .solved SL44,
           .solved [4, 6, 8, 7, 0, 5],
-          .solved [5, 6, 7, 8, 2, 4]
+          .solved SL44
         ],
         .split [
           .solved [0, 7, 8, 1, 4, 5],
@@ -9001,7 +9102,7 @@ private def tree6a6 : WitnessTree :=
           .solved [5, 7, 8, 6, 1, 4],
           .solved [4, 6, 8, 7, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
@@ -9010,45 +9111,45 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .solved [2, 6, 7, 8, 5, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4]
+          .solved SL44,
+          .solved SL44,
+          .solved SL44,
+          .solved SL44
         ],
         .split [
           .solved [0, 7, 8, 1, 4, 5],
           .solved [5, 7, 8, 6, 1, 4],
           .solved [4, 7, 8, 6, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .solved [5, 7, 8, 6, 1, 4],
           .split [
             .solved [4, 8, 9, 6, 0, 5],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .solved [4, 7, 8, 6, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -9057,7 +9158,7 @@ private def tree6a6 : WitnessTree :=
         .split [
           .solved [1, 6, 7, 8, 5, 4],
           .solved [4, 6, 8, 7, 0, 5],
-          .solved [5, 6, 7, 8, 1, 4]
+          .solved SL75
         ],
         .split [
           .solved [0, 6, 7, 8, 4, 5],
@@ -9065,25 +9166,25 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .solved [1, 6, 7, 8, 5, 4],
-          .solved [5, 6, 7, 8, 1, 4],
-          .solved [5, 6, 7, 8, 1, 4]
+          .solved SL75,
+          .solved SL75
         ],
         .split [
           .solved [4, 7, 8, 6, 0, 5],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -9094,14 +9195,14 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -9119,9 +9220,9 @@ private def tree6a6 : WitnessTree :=
         .split [
           .solved [2, 5, 6, 7, 8, 4],
           .solved [4, 5, 8, 6, 0, 7],
-          .solved [4, 5, 6, 7, 8, 2],
+          .solved SL23,
           .solved [4, 5, 8, 6, 0, 7],
-          .solved [4, 5, 6, 7, 8, 2]
+          .solved SL23
         ],
         .split [
           .solved [0, 7, 8, 4, 1, 5],
@@ -9131,13 +9232,13 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [4, 5, 9, 6, 0, 7],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .solved [4, 5, 8, 6, 0, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
@@ -9146,31 +9247,31 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [0, 6, 7, 4, 1, 5],
         .split [
-          .solved [4, 5, 6, 7, 0, 8],
+          .solved SL72,
           .solved [0, 4, 5, 6, 8, 7],
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ],
         .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
+          .solved SL31,
+          .solved SL31
         ],
         .split [
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .solved [4, 5, 8, 6, 0, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
@@ -9179,23 +9280,23 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
+          .solved SL31,
+          .solved SL31
         ],
         .split [
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -9204,106 +9305,106 @@ private def tree6a6 : WitnessTree :=
       .split [
         .split [
           .solved [2, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2]
+          .solved SL23,
+          .solved SL23,
+          .solved SL23,
+          .solved SL23
         ],
         .split [
           .solved [0, 7, 8, 4, 1, 5],
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [4, 7, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL25,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [0, 6, 7, 4, 1, 5],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .solved [4, 6, 8, 5, 0, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL25,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -9317,9 +9418,9 @@ private def tree6a6 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
+          .solved SL67,
           .solved [4, 5, 8, 6, 0, 7],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL26
         ],
         .split [
           .solved [0, 4, 5, 7, 8, 6],
@@ -9327,23 +9428,23 @@ private def tree6a6 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
+          .solved SL31,
+          .solved SL31
         ],
         .split [
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -9351,37 +9452,37 @@ private def tree6a6 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ],
-      .split [
-        .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
-        ],
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
+          .solved SL51,
+          .solved SL47
+        ],
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ],
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -9389,17 +9490,17 @@ private def tree6a6 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
+          .solved SL31,
+          .solved SL31
         ],
         .split [
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -9408,7 +9509,7 @@ private def tree6a6 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -9420,146 +9521,146 @@ private def tree6a7 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [3, 4, 5, 6, 7, 8],
+          .solved SL7,
           .split [
-            .solved [0, 1, 2, 8, 3, 9],
-            .solved [0, 1, 2, 8, 3, 9],
+            .solved SL61,
+            .solved SL61,
             .solved [1, 0, 2, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
+            .solved SL20,
             .solved [2, 0, 1, 8, 3, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9],
-            .solved [3, 4, 5, 6, 7, 9]
+            .solved SL20,
+            .solved SL20,
+            .solved SL20
           ],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8],
-          .solved [3, 4, 5, 6, 7, 8]
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7,
+          .solved SL7
         ],
         .split [
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [0, 1, 2, 7, 3, 8],
-          .solved [1, 0, 2, 7, 3, 8],
+          .solved SL14,
+          .solved SL14,
+          .solved SL35,
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
+            .solved SL5,
             .solved [2, 0, 1, 7, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
-          .solved [2, 0, 1, 7, 3, 8],
+          .solved SL36,
           .split [
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
-          ],
-          .split [
-            .solved [4, 5, 6, 8, 3, 9],
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5,
+            .solved SL5
           ],
           .split [
-            .solved [4, 5, 6, 8, 3, 9]
+            .solved SL5,
+            .solved SL5
+          ],
+          .split [
+            .solved SL5
           ]
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8],
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1,
+          .solved SL1
         ],
         .split [
-          .solved [4, 5, 6, 7, 3, 8]
+          .solved SL1
         ]
       ],
       .split [
-        .solved [0, 1, 2, 6, 3, 7],
-        .solved [0, 1, 2, 6, 3, 7],
+        .solved SL37,
+        .solved SL37,
         .solved [1, 0, 2, 6, 3, 7],
         .split [
           .split [
             .solved [4, 7, 8, 9, 5, 2],
             .solved [2, 0, 1, 6, 3, 9],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4],
-            .solved [6, 7, 8, 9, 2, 4]
+            .solved SL41,
+            .solved SL41,
+            .solved SL41
           ],
           .solved [2, 0, 1, 6, 3, 8],
           .split [
             .solved [6, 8, 9, 7, 1, 4],
-            .solved [4, 7, 8, 9, 5, 6],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3,
+            .solved SL3
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .solved [2, 0, 1, 6, 3, 7],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [6, 7, 8, 9, 1, 4],
-            .solved [6, 7, 8, 9, 1, 4]
+            .solved SL22,
+            .solved SL59,
+            .solved SL59
           ],
           .split [
-            .solved [6, 8, 9, 7, 0, 4],
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL73,
+            .solved SL3
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
+            .solved SL11,
             .solved [6, 7, 8, 9, 0, 4]
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 6]
+            .solved SL3
           ]
         ]
       ],
@@ -9571,89 +9672,89 @@ private def tree6a7 : WitnessTree :=
           .solved [1, 6, 7, 8, 2, 4],
           .solved [1, 6, 7, 8, 2, 4],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [2, 7, 8, 6, 0, 4],
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .split [
             .solved [1, 8, 9, 6, 0, 4],
             .solved [4, 6, 8, 9, 5, 1],
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
             .solved [4, 6, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .split [
             .solved [1, 8, 9, 6, 0, 4],
             .solved [4, 6, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
             .solved [4, 6, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [1, 7, 8, 6, 0, 4],
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ],
-        .split [
-          .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
-          ],
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
+          ],
+          .split [
+            .solved SL0
+          ]
+        ],
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ],
@@ -9663,94 +9764,94 @@ private def tree6a7 : WitnessTree :=
           .solved [2, 6, 7, 8, 0, 4],
           .solved [0, 6, 7, 8, 2, 4],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
+            .solved SL0,
             .solved [0, 6, 7, 9, 2, 4],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .solved [0, 6, 7, 8, 2, 4],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .split [
             .solved [0, 8, 9, 6, 1, 4],
-            .solved [4, 5, 6, 7, 8, 9],
+            .solved SL0,
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [0, 7, 8, 6, 1, 4],
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [4, 6, 7, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 2],
+          .solved SL96,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
@@ -9758,47 +9859,47 @@ private def tree6a7 : WitnessTree :=
             .solved [0, 7, 8, 9, 1, 4],
             .solved [1, 7, 8, 9, 0, 4],
             .solved [0, 7, 8, 9, 1, 4],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -9808,74 +9909,74 @@ private def tree6a7 : WitnessTree :=
           .solved [1, 6, 7, 8, 0, 4],
           .solved [0, 6, 7, 8, 1, 4],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -9888,30 +9989,30 @@ private def tree6a7 : WitnessTree :=
         .split [
           .solved [2, 6, 7, 8, 5, 4],
           .solved [2, 0, 1, 5, 3, 8],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4],
-          .solved [5, 6, 7, 8, 2, 4]
+          .solved SL44,
+          .solved SL44,
+          .solved SL44
         ],
         .solved [2, 0, 1, 5, 3, 7],
         .split [
           .solved [5, 7, 8, 6, 1, 4],
           .split [
             .solved [5, 8, 9, 6, 0, 4],
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ],
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -9919,18 +10020,18 @@ private def tree6a7 : WitnessTree :=
       .split [
         .split [
           .solved [1, 6, 7, 8, 5, 4],
-          .solved [5, 6, 7, 8, 1, 4],
-          .solved [5, 6, 7, 8, 1, 4]
+          .solved SL75,
+          .solved SL75
         ],
         .split [
-          .solved [5, 7, 8, 6, 0, 4],
+          .solved SL83,
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
@@ -9941,14 +10042,14 @@ private def tree6a7 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 6, 7, 8, 9, 5]
+            .solved SL2
           ]
         ]
       ]
@@ -9962,16 +10063,16 @@ private def tree6a7 : WitnessTree :=
         .solved [1, 5, 6, 7, 2, 4],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -9979,142 +10080,142 @@ private def tree6a7 : WitnessTree :=
         .solved [2, 6, 7, 5, 0, 4],
         .split [
           .solved [2, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2]
+          .solved SL23,
+          .solved SL23,
+          .solved SL23,
+          .solved SL23
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 4],
           .solved [4, 5, 7, 8, 6, 1],
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [4, 5, 7, 8, 6, 1],
           .split [
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .solved [2, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2]
+          .solved SL23,
+          .solved SL23,
+          .solved SL23,
+          .solved SL23
         ],
         .split [
           .solved [1, 7, 8, 5, 0, 4],
           .solved [4, 5, 7, 8, 6, 1],
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .solved [4, 5, 7, 8, 6, 1],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [1, 6, 7, 5, 0, 4],
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10126,125 +10227,125 @@ private def tree6a7 : WitnessTree :=
         .solved [0, 5, 6, 7, 2, 4],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [0, 5, 6, 9, 2, 4],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .solved [0, 5, 6, 8, 2, 4],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .solved [0, 5, 6, 7, 2, 4],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .solved [2, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2]
+          .solved SL23,
+          .solved SL23,
+          .solved SL23,
+          .solved SL23
         ],
         .split [
           .solved [0, 7, 8, 5, 1, 4],
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
+            .solved SL22,
             .solved [4, 5, 7, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .solved [0, 6, 7, 5, 1, 4],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .solved [4, 5, 6, 8, 7, 0],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
             .solved [4, 5, 8, 9, 6, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10253,57 +10354,57 @@ private def tree6a7 : WitnessTree :=
       .split [
         .split [
           .solved [2, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2],
-          .solved [4, 5, 6, 7, 8, 2]
+          .solved SL23,
+          .solved SL23,
+          .solved SL23,
+          .solved SL23
         ],
         .split [
           .split [
             .solved [0, 7, 8, 9, 1, 4],
             .solved [1, 7, 8, 9, 0, 4],
             .solved [0, 7, 8, 9, 1, 4],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 1],
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL22,
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -10313,74 +10414,74 @@ private def tree6a7 : WitnessTree :=
           .solved [1, 6, 7, 8, 0, 4],
           .solved [0, 6, 7, 8, 1, 4],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10392,43 +10493,43 @@ private def tree6a7 : WitnessTree :=
         .solved [0, 5, 6, 7, 1, 4],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ],
-      .split [
-        .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
-        ],
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
+          .solved SL42,
+          .solved SL43
+        ],
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ],
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -10436,42 +10537,42 @@ private def tree6a7 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10479,19 +10580,19 @@ private def tree6a7 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10500,7 +10601,7 @@ private def tree6a7 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10515,60 +10616,60 @@ private def tree6a8 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
+          .solved SL10,
           .solved [2, 0, 1, 4, 3, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .solved [2, 0, 1, 4, 3, 7],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL24,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL17,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .solved [2, 0, 1, 4, 3, 6],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ],
-      .split [
-        .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
-        ],
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
+          .solved SL51,
+          .solved SL47
+        ],
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ],
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -10577,51 +10678,33 @@ private def tree6a8 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL17,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ]
-    ],
-    .split [
-      .split [
-        .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
-        ],
-        .split [
-          .solved [4, 5, 6, 7, 0, 8]
-        ]
-      ],
-      .split [
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10629,8 +10712,26 @@ private def tree6a8 : WitnessTree :=
     .split [
       .split [
         .split [
+          .solved SL31,
+          .solved SL31
+        ],
+        .split [
+          .solved SL72
+        ]
+      ],
+      .split [
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ]
+    ],
+    .split [
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -10677,21 +10778,21 @@ private def tree6a9 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10707,81 +10808,81 @@ private def tree6a9 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .split [
           .solved [0, 7, 8, 1, 5, 4],
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL24,
+          .solved SL33,
+          .solved SL8
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL24,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL33,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
         .solved [0, 6, 7, 1, 5, 4],
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
+          .solved SL56,
           .solved [4, 5, 6, 8, 7, 0],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL21
         ],
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ],
-      .split [
-        .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
-        ],
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
+          .solved SL42,
+          .solved SL43
+        ],
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ],
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -10789,88 +10890,88 @@ private def tree6a9 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .split [
           .solved [1, 7, 8, 4, 0, 5],
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL24,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 7, 8, 5, 1, 6],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL24,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
         .solved [1, 6, 7, 4, 0, 5],
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 1, 8],
-          .solved [4, 6, 7, 5, 1, 8]
+          .solved SL56,
+          .solved SL21,
+          .solved SL21
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10884,33 +10985,33 @@ private def tree6a9 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL33,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10918,35 +11019,35 @@ private def tree6a9 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10954,19 +11055,19 @@ private def tree6a9 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -10975,7 +11076,7 @@ private def tree6a9 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11008,16 +11109,16 @@ private def tree6a10 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .solved [0, 4, 5, 8, 2, 6],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .solved [0, 4, 5, 7, 2, 6],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
@@ -11028,7 +11129,7 @@ private def tree6a10 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11036,88 +11137,88 @@ private def tree6a10 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .split [
           .solved [0, 7, 8, 4, 1, 5],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL17,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL17,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
         .solved [0, 6, 7, 4, 1, 5],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .solved [4, 6, 8, 5, 0, 7],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 8, 9, 5, 0, 6],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL25,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11131,9 +11232,9 @@ private def tree6a10 : WitnessTree :=
       ],
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
+          .solved SL67,
           .solved [4, 5, 8, 6, 0, 7],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL26
         ],
         .split [
           .solved [0, 4, 5, 7, 8, 6],
@@ -11141,23 +11242,23 @@ private def tree6a10 : WitnessTree :=
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
+          .solved SL31,
+          .solved SL31
         ],
         .split [
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11165,37 +11266,37 @@ private def tree6a10 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
+          .solved SL17,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ],
-      .split [
-        .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
-        ],
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
+          .solved SL51,
+          .solved SL47
+        ],
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ],
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -11203,17 +11304,17 @@ private def tree6a10 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
+          .solved SL31,
+          .solved SL31
         ],
         .split [
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11222,7 +11323,7 @@ private def tree6a10 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11234,29 +11335,29 @@ private def tree6a11 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8],
-          .solved [2, 4, 5, 6, 7, 8]
+          .solved SL10,
+          .solved SL10,
+          .solved SL10,
+          .solved SL10,
+          .solved SL10
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8],
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8,
+          .solved SL8
         ],
         .split [
-          .solved [4, 5, 6, 7, 2, 8]
+          .solved SL8
         ]
       ],
       .split [
@@ -11265,74 +11366,74 @@ private def tree6a11 : WitnessTree :=
           .solved [1, 6, 7, 8, 0, 4],
           .solved [0, 6, 7, 8, 1, 4],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
             .solved [4, 6, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 1],
+          .solved SL28,
           .split [
-            .solved [4, 5, 6, 7, 8, 9],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11344,43 +11445,43 @@ private def tree6a11 : WitnessTree :=
         .solved [0, 5, 6, 7, 1, 4],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
-          .solved [4, 5, 7, 8, 6, 0],
+          .solved SL33,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ],
-      .split [
-        .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
-        ],
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
+          .solved SL42,
+          .solved SL43
+        ],
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ],
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -11388,42 +11489,42 @@ private def tree6a11 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 1],
-          .solved [4, 5, 6, 7, 8, 1]
+          .solved SL67,
+          .solved SL26,
+          .solved SL26
         ],
         .split [
           .split [
-            .solved [4, 7, 8, 9, 5, 0],
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL11,
+            .solved SL0
           ],
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11431,19 +11532,19 @@ private def tree6a11 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11452,7 +11553,7 @@ private def tree6a11 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11480,7 +11581,7 @@ private def tree6a12 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11488,51 +11589,33 @@ private def tree6a12 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 7, 8, 5, 0, 6],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL17,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [0, 4, 6, 7, 8, 5],
-          .solved [4, 6, 7, 5, 0, 8]
+          .solved SL51,
+          .solved SL47
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
-          ]
-        ]
-      ]
-    ],
-    .split [
-      .split [
-        .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
-        ],
-        .split [
-          .solved [4, 5, 6, 7, 0, 8]
-        ]
-      ],
-      .split [
-        .split [
-          .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11540,8 +11623,26 @@ private def tree6a12 : WitnessTree :=
     .split [
       .split [
         .split [
+          .solved SL31,
+          .solved SL31
+        ],
+        .split [
+          .solved SL72
+        ]
+      ],
+      .split [
+        .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
+          ]
+        ]
+      ]
+    ],
+    .split [
+      .split [
+        .split [
+          .split [
+            .solved SL0
           ]
         ]
       ]
@@ -11553,35 +11654,35 @@ private def tree6a13 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8],
-          .solved [1, 4, 5, 6, 7, 8]
+          .solved SL19,
+          .solved SL19,
+          .solved SL19
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8],
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27,
+          .solved SL27
         ],
         .split [
-          .solved [4, 5, 6, 7, 1, 8]
+          .solved SL27
         ]
       ],
       .split [
         .split [
-          .solved [4, 6, 7, 8, 5, 0],
+          .solved SL16,
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11589,19 +11690,19 @@ private def tree6a13 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 5, 6, 7, 8, 4],
-          .solved [4, 5, 6, 7, 8, 0]
+          .solved SL42,
+          .solved SL43
         ],
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11610,7 +11711,7 @@ private def tree6a13 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11622,17 +11723,17 @@ private def tree6a14 : WitnessTree :=
     .split [
       .split [
         .split [
-          .solved [0, 4, 5, 6, 7, 8],
-          .solved [0, 4, 5, 6, 7, 8]
+          .solved SL31,
+          .solved SL31
         ],
         .split [
-          .solved [4, 5, 6, 7, 0, 8]
+          .solved SL72
         ]
       ],
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11641,7 +11742,7 @@ private def tree6a14 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
@@ -11654,7 +11755,7 @@ private def tree6a15 : WitnessTree :=
       .split [
         .split [
           .split [
-            .solved [4, 5, 6, 7, 8, 9]
+            .solved SL0
           ]
         ]
       ]
