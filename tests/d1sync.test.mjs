@@ -275,31 +275,92 @@ test("full repair cannot reuse a stale version when completion is ambiguous", as
   fs.writeFileSync(d + "/data/gen/catalog.sql", coreSql(P1, F1, version));
   fs.writeFileSync(d + "/fake.mjs", `
     globalThis.setTimeout = cb => cb();
-    let receipt, checks = 0;
+    let receipt, checks = 0, polls = 0;
+    const mode = process.env.CASE;
     globalThis.fetch = async (url, opts) => {
+      if (opts.redirect !== "error") throw Error("unsafe redirect policy");
       const ok = result => ({ ok: true, json: async () => ({ success: true, result }) });
       if (opts.method === "PUT") {
+        if (mode === "lost_upload") { console.log("mutation"); throw Error("private-upload-detail"); }
         receipt = opts.body.match(/'import_core', '([a-f0-9-]+)'/)?.[1];
         return ok({});
       }
       const { action, sql } = JSON.parse(opts.body);
       if (action === "init") return ok({ upload_url: "mock", filename: "fixture" });
-      if (action === "ingest") return ok({ status: process.env.CASE === "failed" ? "error" : "pending" });
+      if (action === "ingest") {
+        if (mode === "bad_envelope") return ok({ status: "complete", success: "false" });
+        if (mode === "bad_result") return ok({ status: "complete", result: { success: null } });
+        if (mode === "active_missing") return ok({ status: "active" });
+        if (mode === "active_empty") return ok({ status: "active", at_bookmark: "" });
+        if (mode.startsWith("active")) return ok({ status: "active", at_bookmark: "one", success: true });
+        if (mode === "missing") return ok({});
+        if (mode === "unknown") return ok({ status: "unknown" });
+        if (mode === "contradiction") return ok({ status: "complete", error: "failed" });
+        if (mode === "pending_poll" || mode === "failed_poll") return ok({ status: "pending", at_bookmark: "test" });
+        if (mode === "complete" || mode === "stale" || mode === "receipt_error") return ok({ status: "complete" });
+        if (mode === "stale_poll") return ok({ status: "pending", at_bookmark: "fixture" });
+        if (mode === "lost_ingest") {
+          console.log("mutation");
+          throw Error("lost response");
+        }
+        return ok({ status: mode === "failed" ? "error" : "pending" });
+      }
+      if (action === "poll") {
+        if (mode.startsWith("active")) {
+          if (JSON.parse(opts.body).current_bookmark !== "one") throw Error("wrong poll");
+          if (mode === "active_changed") return ok({ status: "complete", at_bookmark: "other" });
+          if (mode === "active_exhausted" || ++polls === 1) return ok({ status: "active", at_bookmark: "one" });
+          return ok({ status: "complete", success: true });
+        }
+        if (mode === "pending_poll") return ok({ status: "pending" });
+        if (mode === "failed_poll") return ok({ status: "complete", success: false });
+        return ok({ status: "complete" });
+      }
       if (sql?.startsWith("SELECT")) {
-        const ready = ["finished", "bad_read", "bad_write", "unconfirmed"].includes(process.env.CASE) && ++checks >= 2;
+        checks++;
+        if (mode === "receipt_error") return ok([{ success: true, error: "failed", results: [{ v: receipt }] }]);
+        if (mode === "read_retry" && checks === 1) throw Error("transient read failure");
+        const ready = (mode.startsWith("active") || mode === "bad_envelope" || mode === "bad_result") ? mode !== "active_stale" : ["missing", "unknown", "contradiction", "pending_poll", "failed_poll", "complete"].includes(mode) || (!["failed", "pending", "stale", "stale_poll"].includes(mode) && checks >= 2);
         return ok([{ success: process.env.CASE !== "bad_read", results: [{ v: ready && receipt ? receipt : "old" }] }]);
       }
-      if (checks < 2) throw Error("premature post-import work");
-      if (process.env.CASE === "unconfirmed") return ok([{}]);
+      console.log("post-import");
+      if (checks < (mode === "complete" || mode === "active" ? 1 : 2) || (mode === "active" && polls !== 2)) throw Error("premature post-import work");
+      if (mode === "unconfirmed") return ok([{}]);
+      if (mode === "write_errors") return ok([{ success: true, errors: ["failed"] }]);
+      if (mode.startsWith("lost_write")) {
+        console.log("mutation");
+        if (mode === "lost_write") throw Error("lost response");
+        return { ok: false, status: Number(mode.slice(-3)), json: async () => ({}) };
+      }
       return ok([{ success: process.env.CASE !== "bad_write", meta: { rows_written: 1 } }]);
     };
   `);
-  for (const mode of ["failed", "pending", "bad_read", "bad_write", "unconfirmed", "finished"]) {
+  const invalid = ["bad_result", "bad_envelope", "active_empty", "active_missing", "active_changed", "active_exhausted", "missing", "unknown", "contradiction", "pending_poll", "failed_poll"];
+  const ambiguous = ["lost_ingest", "lost_write", "lost_write_503", "lost_write_429"];
+  for (const mode of ["active", "active_stale", "lost_upload", ...invalid, "receipt_error", "write_errors", "failed", "pending", "bad_read", "bad_write", "unconfirmed", "finished", "read_retry", "stale", "stale_poll", "complete", ...ambiguous]) {
     const r = spawnSync(process.execPath, ["--import", "./fake.mjs", "scripts/seed_d1.mjs", "--remote", "dummy", "dummy", "--full"],
       { cwd: d, env: { CASE: mode }, encoding: "utf8", timeout: 5000 });
     assert.ifError(r.error);
-    if (mode === "finished") assert.equal(r.status, 0, r.stderr);
-    else { assert.notEqual(r.status, 0); assert.match(r.stderr, ["bad_write", "unconfirmed"].includes(mode) ? /D1 query failed/ : /import (error|pending)/); }
+    if (mode === "lost_upload") {
+      assert.notEqual(r.status, 0);
+      assert.equal(r.stdout.match(/mutation/g)?.length, 1);
+      assert.doesNotMatch(r.stdout, /post-import/);
+      assert.doesNotMatch(r.stderr, /private-upload-detail/);
+      assert.match(r.stderr, /unconfirmed upload/);
+    } else if (invalid.includes(mode)) {
+      assert.notEqual(r.status, 0, mode);
+      assert.doesNotMatch(r.stdout, /post-import/, mode);
+      assert.match(r.stderr, /import (error|pending)/, mode);
+    } else if (mode === "active_stale" || mode === "receipt_error" || mode === "stale" || mode === "stale_poll") {
+      assert.notEqual(r.status, 0);
+      assert.doesNotMatch(r.stdout, /post-import/);
+      assert.match(r.stderr, /missing import receipt/);
+    } else if (ambiguous.includes(mode)) {
+      assert.notEqual(r.status, 0);
+      assert.equal(r.stdout.match(/^mutation$/gm)?.length, 1, mode);
+      assert.match(r.stderr, /unconfirmed D1 request/);
+    } else if (mode === "active" || mode === "finished" || mode === "read_retry" || mode === "complete") assert.equal(r.status, 0, r.stderr);
+    else { assert.notEqual(r.status, 0); assert.match(r.stderr, ["bad_write", "unconfirmed", "write_errors"].includes(mode) ? /D1 query failed/ : /import (error|pending)/); }
   }
 });
 

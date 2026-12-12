@@ -30,28 +30,32 @@ const token = process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_API_TOK
 
 if (mode === "--remote") {
   const api = `https://api.cloudflare.com/client/v4/accounts/${a}/d1/database/${b}`;
-  // Retries network errors and 429/5xx answers: every statement the importer sends can be replayed.
-  const call = async (path, body) => {
+  // A missing reply can follow a commit. Never resend a mutation, even after a 429 or 5xx.
+  // Once the writer has settled, a new invocation must read the manifest and replan.
+  const failed = value => (value?.success !== undefined && value.success !== true) || value?.error ||
+    (value?.errors != null && (!Array.isArray(value.errors) || value.errors.length > 0));
+  const call = async (path, body, { readOnly = false } = {}) => {
+    const attempts = readOnly ? 3 : 1;
     for (let attempt = 1; ; attempt++) {
       let r, j;
       try {
-        r = await fetch(api + path, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        j = await r.json().catch(() => ({}));
-      } catch (e) {
-        if (attempt >= 3) throw e;
+        r = await fetch(api + path, { redirect: "error", method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        j = await r.json();
+      } catch {
+        // A transport failure and an unreadable response are both inconclusive.
       }
-      if (r && r.ok && j.success !== false) {
-        if (path === "/query" && (!Array.isArray(j.result) || !j.result.length || j.result.some(row => row?.success !== true)))
+      if (r?.ok && j?.success === true && !failed(j)) {
+        if (path === "/query" && (!Array.isArray(j.result) || !j.result.length || j.result.some(row => row?.success !== true || failed(row))))
           throw new Error("D1 query failed or returned no result");
         return j.result;
       }
-      if (r && r.status !== 429 && r.status < 500) throw new Error(`${path} HTTP ${r.status} ${JSON.stringify(j.errors ?? j).slice(0, 300)}`);
-      if (attempt >= 3) throw new Error(`${path} HTTP ${r?.status} ${JSON.stringify(j?.errors ?? j).slice(0, 300)}`);
+      if (attempt >= attempts || (r && r.status !== 429 && r.status < 500))
+        throw new Error(`unconfirmed D1 request ${path} (HTTP ${r?.status ?? "unknown"})`);
       await new Promise((res) => setTimeout(res, 2000 * attempt));
     }
   };
   const query = async (sql, params = []) => {
-    const result = await call("/query", { sql, params });
+    const result = await call("/query", { sql, params }, { readOnly: true });
     const rows = result[0].results;
     if (result.length !== 1 || !Array.isArray(rows) || rows.some(r => !r || typeof r !== "object" || Array.isArray(r)))
       throw new Error("malformed D1 read");
@@ -68,23 +72,41 @@ if (mode === "--remote") {
     const init = await call("/import", { action: "init", etag });
     // No upload URL: D1 already holds a file with this etag (an earlier import of the same SQL); ingest it again.
     if (init.upload_url) {
-      const up = await fetch(init.upload_url, { method: "PUT", body });
+      let up;
+      try {
+        up = await fetch(init.upload_url, { redirect: "error", method: "PUT", body });
+      } catch {
+        throw new Error("unconfirmed upload");
+      }
       if (!up.ok) throw new Error(`upload HTTP ${up.status}`);
     }
     let st = await call("/import", { action: "ingest", etag, filename: init.filename });
-    let bookmark = st.at_bookmark;
-    for (let i = 0; st.status !== "complete" && st.status !== "error" && i < 200; i++) {
-      await new Promise((res) => setTimeout(res, 3000));
-      if (!bookmark) {
-        if (await finished()) { st = { status: "complete" }; break; }
-        continue;
+    let bookmark;
+    for (let polls = 0; ; polls++) {
+      // A receipt cannot override an error or the absence of a recognized status.
+      if (failed(st) || failed(st?.result) || !["active", "pending", "complete"].includes(st?.status))
+        throw new Error("import error");
+      // D1 reports a running import as active. Its polling bookmark is stable.
+      // Never let another import's status authorize setup, even with a visible receipt.
+      if (st.at_bookmark != null) {
+        if (typeof st.at_bookmark !== "string" || !st.at_bookmark.trim() ||
+            (bookmark && bookmark !== st.at_bookmark)) throw new Error("import error");
+        bookmark = st.at_bookmark;
       }
-      st = await call("/import", { action: "poll", current_bookmark: bookmark });
-      if (/not currently importing/i.test(`${st.error ?? ""} ${JSON.stringify(st.messages ?? "")}`)) break;
-      bookmark = st.at_bookmark ?? bookmark;
+      if (st.status === "active" && !bookmark) throw new Error("import error");
+      if (st.status === "complete") {
+        if (!await finished()) throw new Error("missing import receipt");
+        break;
+      }
+      if (polls >= 200) throw new Error("import pending");
+      await new Promise((res) => setTimeout(res, 3000));
+      if (bookmark) {
+        st = await call("/import", { action: "poll", current_bookmark: bookmark }, { readOnly: true });
+      } else if (await finished()) {
+        // Only a pending import without a bookmark uses the receipt as its completion signal.
+        break;
+      }
     }
-    if (st.status !== "complete" && st.status !== "error" && await finished()) st = { status: "complete" };
-    if (st.status !== "complete") throw new Error(`import ${st.status}: ${st.error ?? JSON.stringify(st.messages)}`);
     console.log(`imported ${st.result?.num_queries ?? "?"} statements; rows written: ${st.result?.meta?.rows_written ?? "?"}`);
     return Number(st.result?.meta?.rows_written) || 0;
   };
