@@ -19,6 +19,8 @@ Hardy–Littlewood's Conjectures B and D imply the generalized Riemann hypothesi
   informal displayed products.
 * In the linear family `a m' - b m = k`, the divisibility selector in the question's exponential
   sum is written directly as `if a ∣ b * n + k then … else 0`.
+* The mean-value asymptotics are universally quantified over positive `h` and over the triples
+  `(a,b,k)` satisfying the hypotheses stated for Conjecture D.
 * The generalized Riemann hypothesis is formulated for all Dirichlet characters of positive
   modulus: every zero in the open critical strip has real part `1/2`.
 -/
