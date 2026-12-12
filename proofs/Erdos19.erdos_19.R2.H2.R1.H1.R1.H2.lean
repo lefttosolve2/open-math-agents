@@ -1,9 +1,6 @@
 import OMAReductions.R_Erdos19_erdos_19_R2_H2_R1_H1_R1
 import Mathlib.Logic.Relation
 
--- LTS wiki reuse of proofs/Erdos19.erdos_19.R1.H1.R1.H2.lean at 9ebf30eb.
--- Adapted to the equivalent assigned branch by @Deldor14.
-
 /-
 Direct proof of Erdos19.erdos_19.R1.H1.R1.H2 (d=2; near-block + Konig edge coloring +
 small-n catalog by @zarnab222-dev; credits @sanchan's R1 decomposition).
