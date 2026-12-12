@@ -3,7 +3,7 @@ import Mathlib
 
 open OMA.S_oeis_a282986 Finset
 
-private def rows : ℕ → Array ℕ
+private def q0 : ℕ → Array ℕ
   | 0 => #[1]
   | 1 => #[2, 1]
   | 2 => #[4, 2, 1]
@@ -44,168 +44,168 @@ private def rows : ℕ → Array ℕ
   | 37 => #[155608189235, 71940213043, 38117834564, 18253611192, 9178186123, 4586470923, 2291728324, 1146919256, 573448663, 286724196, 143362148, 71681255, 35840740, 17920356, 8960100, 4480231, 2240036, 1120036, 560036, 280039, 140023, 69895, 34983, 17479, 8758, 4375, 2182, 1095, 551, 275, 140, 70, 32, 16, 9, 4, 2, 1]
   | _ => #[]
 
-private def grid (t i j : ℕ) : Bool :=
-  if i+j ≤ t then ((rows t)[i]!).testBit j else decide (0 < t)
+private def q1 (t i j : ℕ) : Bool :=
+  if i+j ≤ t then ((q0 t)[i]!).testBit j else decide (0 < t)
 
-private def prev (n : ℕ) : ℕ := if n = 0 then 1 else n-1
+private def q2 (n : ℕ) : ℕ := if n = 0 then 1 else n-1
 
-private def gridNext (t i j : ℕ) : Bool :=
-  (541 : ℕ).testBit ((grid t i j).toNat + 2 * ((grid t (i+1) j).toNat +
-    (grid t (prev i) j).toNat + (grid t i (j+1)).toNat + (grid t i (prev j)).toNat))
+private def q3 (t i j : ℕ) : Bool :=
+  (541 : ℕ).testBit ((q1 t i j).toNat + 2 * ((q1 t (i+1) j).toNat +
+    (q1 t (q2 i) j).toNat + (q1 t i (j+1)).toNat + (q1 t i (q2 j)).toNat))
 
-private theorem rowStep0 : ∀ i j : Fin 2, i.val+j.val ≤ 1 →
-    grid 1 i.val j.val = gridNext 0 i.val j.val := by decide +kernel
+private theorem q4 : ∀ i j : Fin 2, i.val+j.val ≤ 1 →
+    q1 1 i.val j.val = q3 0 i.val j.val := by decide +kernel
 
-private theorem rowStep1 : ∀ i j : Fin 3, i.val+j.val ≤ 2 →
-    grid 2 i.val j.val = gridNext 1 i.val j.val := by decide +kernel
+private theorem q5 : ∀ i j : Fin 3, i.val+j.val ≤ 2 →
+    q1 2 i.val j.val = q3 1 i.val j.val := by decide +kernel
 
-private theorem rowStep2 : ∀ i j : Fin 4, i.val+j.val ≤ 3 →
-    grid 3 i.val j.val = gridNext 2 i.val j.val := by decide +kernel
+private theorem q6 : ∀ i j : Fin 4, i.val+j.val ≤ 3 →
+    q1 3 i.val j.val = q3 2 i.val j.val := by decide +kernel
 
-private theorem rowStep3 : ∀ i j : Fin 5, i.val+j.val ≤ 4 →
-    grid 4 i.val j.val = gridNext 3 i.val j.val := by decide +kernel
+private theorem q7 : ∀ i j : Fin 5, i.val+j.val ≤ 4 →
+    q1 4 i.val j.val = q3 3 i.val j.val := by decide +kernel
 
-private theorem rowStep4 : ∀ i j : Fin 6, i.val+j.val ≤ 5 →
-    grid 5 i.val j.val = gridNext 4 i.val j.val := by decide +kernel
+private theorem q8 : ∀ i j : Fin 6, i.val+j.val ≤ 5 →
+    q1 5 i.val j.val = q3 4 i.val j.val := by decide +kernel
 
-private theorem rowStep5 : ∀ i j : Fin 7, i.val+j.val ≤ 6 →
-    grid 6 i.val j.val = gridNext 5 i.val j.val := by decide +kernel
+private theorem q9 : ∀ i j : Fin 7, i.val+j.val ≤ 6 →
+    q1 6 i.val j.val = q3 5 i.val j.val := by decide +kernel
 
-private theorem rowStep6 : ∀ i j : Fin 8, i.val+j.val ≤ 7 →
-    grid 7 i.val j.val = gridNext 6 i.val j.val := by decide +kernel
+private theorem q10 : ∀ i j : Fin 8, i.val+j.val ≤ 7 →
+    q1 7 i.val j.val = q3 6 i.val j.val := by decide +kernel
 
-private theorem rowStep7 : ∀ i j : Fin 9, i.val+j.val ≤ 8 →
-    grid 8 i.val j.val = gridNext 7 i.val j.val := by decide +kernel
+private theorem q11 : ∀ i j : Fin 9, i.val+j.val ≤ 8 →
+    q1 8 i.val j.val = q3 7 i.val j.val := by decide +kernel
 
-private theorem rowStep8 : ∀ i j : Fin 10, i.val+j.val ≤ 9 →
-    grid 9 i.val j.val = gridNext 8 i.val j.val := by decide +kernel
+private theorem q12 : ∀ i j : Fin 10, i.val+j.val ≤ 9 →
+    q1 9 i.val j.val = q3 8 i.val j.val := by decide +kernel
 
-private theorem rowStep9 : ∀ i j : Fin 11, i.val+j.val ≤ 10 →
-    grid 10 i.val j.val = gridNext 9 i.val j.val := by decide +kernel
+private theorem q13 : ∀ i j : Fin 11, i.val+j.val ≤ 10 →
+    q1 10 i.val j.val = q3 9 i.val j.val := by decide +kernel
 
-private theorem rowStep10 : ∀ i j : Fin 12, i.val+j.val ≤ 11 →
-    grid 11 i.val j.val = gridNext 10 i.val j.val := by decide +kernel
+private theorem q14 : ∀ i j : Fin 12, i.val+j.val ≤ 11 →
+    q1 11 i.val j.val = q3 10 i.val j.val := by decide +kernel
 
-private theorem rowStep11 : ∀ i j : Fin 13, i.val+j.val ≤ 12 →
-    grid 12 i.val j.val = gridNext 11 i.val j.val := by decide +kernel
+private theorem q15 : ∀ i j : Fin 13, i.val+j.val ≤ 12 →
+    q1 12 i.val j.val = q3 11 i.val j.val := by decide +kernel
 
-private theorem rowStep12 : ∀ i j : Fin 14, i.val+j.val ≤ 13 →
-    grid 13 i.val j.val = gridNext 12 i.val j.val := by decide +kernel
+private theorem q16 : ∀ i j : Fin 14, i.val+j.val ≤ 13 →
+    q1 13 i.val j.val = q3 12 i.val j.val := by decide +kernel
 
-private theorem rowStep13 : ∀ i j : Fin 15, i.val+j.val ≤ 14 →
-    grid 14 i.val j.val = gridNext 13 i.val j.val := by decide +kernel
+private theorem q17 : ∀ i j : Fin 15, i.val+j.val ≤ 14 →
+    q1 14 i.val j.val = q3 13 i.val j.val := by decide +kernel
 
-private theorem rowStep14 : ∀ i j : Fin 16, i.val+j.val ≤ 15 →
-    grid 15 i.val j.val = gridNext 14 i.val j.val := by decide +kernel
+private theorem q18 : ∀ i j : Fin 16, i.val+j.val ≤ 15 →
+    q1 15 i.val j.val = q3 14 i.val j.val := by decide +kernel
 
-private theorem rowStep15 : ∀ i j : Fin 17, i.val+j.val ≤ 16 →
-    grid 16 i.val j.val = gridNext 15 i.val j.val := by decide +kernel
+private theorem q19 : ∀ i j : Fin 17, i.val+j.val ≤ 16 →
+    q1 16 i.val j.val = q3 15 i.val j.val := by decide +kernel
 
-private theorem rowStep16 : ∀ i j : Fin 18, i.val+j.val ≤ 17 →
-    grid 17 i.val j.val = gridNext 16 i.val j.val := by decide +kernel
+private theorem q20 : ∀ i j : Fin 18, i.val+j.val ≤ 17 →
+    q1 17 i.val j.val = q3 16 i.val j.val := by decide +kernel
 
-private theorem rowStep17 : ∀ i j : Fin 19, i.val+j.val ≤ 18 →
-    grid 18 i.val j.val = gridNext 17 i.val j.val := by decide +kernel
+private theorem q21 : ∀ i j : Fin 19, i.val+j.val ≤ 18 →
+    q1 18 i.val j.val = q3 17 i.val j.val := by decide +kernel
 
-private theorem rowStep18 : ∀ i j : Fin 20, i.val+j.val ≤ 19 →
-    grid 19 i.val j.val = gridNext 18 i.val j.val := by decide +kernel
+private theorem q22 : ∀ i j : Fin 20, i.val+j.val ≤ 19 →
+    q1 19 i.val j.val = q3 18 i.val j.val := by decide +kernel
 
-private theorem rowStep19 : ∀ i j : Fin 21, i.val+j.val ≤ 20 →
-    grid 20 i.val j.val = gridNext 19 i.val j.val := by decide +kernel
+private theorem q23 : ∀ i j : Fin 21, i.val+j.val ≤ 20 →
+    q1 20 i.val j.val = q3 19 i.val j.val := by decide +kernel
 
-private theorem rowStep20 : ∀ i j : Fin 22, i.val+j.val ≤ 21 →
-    grid 21 i.val j.val = gridNext 20 i.val j.val := by decide +kernel
+private theorem q24 : ∀ i j : Fin 22, i.val+j.val ≤ 21 →
+    q1 21 i.val j.val = q3 20 i.val j.val := by decide +kernel
 
-private theorem rowStep21 : ∀ i j : Fin 23, i.val+j.val ≤ 22 →
-    grid 22 i.val j.val = gridNext 21 i.val j.val := by decide +kernel
+private theorem q25 : ∀ i j : Fin 23, i.val+j.val ≤ 22 →
+    q1 22 i.val j.val = q3 21 i.val j.val := by decide +kernel
 
-private theorem rowStep22 : ∀ i j : Fin 24, i.val+j.val ≤ 23 →
-    grid 23 i.val j.val = gridNext 22 i.val j.val := by decide +kernel
+private theorem q26 : ∀ i j : Fin 24, i.val+j.val ≤ 23 →
+    q1 23 i.val j.val = q3 22 i.val j.val := by decide +kernel
 
-private theorem rowStep23 : ∀ i j : Fin 25, i.val+j.val ≤ 24 →
-    grid 24 i.val j.val = gridNext 23 i.val j.val := by decide +kernel
+private theorem q27 : ∀ i j : Fin 25, i.val+j.val ≤ 24 →
+    q1 24 i.val j.val = q3 23 i.val j.val := by decide +kernel
 
-private theorem rowStep24 : ∀ i j : Fin 26, i.val+j.val ≤ 25 →
-    grid 25 i.val j.val = gridNext 24 i.val j.val := by decide +kernel
+private theorem q28 : ∀ i j : Fin 26, i.val+j.val ≤ 25 →
+    q1 25 i.val j.val = q3 24 i.val j.val := by decide +kernel
 
-private theorem rowStep25 : ∀ i j : Fin 27, i.val+j.val ≤ 26 →
-    grid 26 i.val j.val = gridNext 25 i.val j.val := by decide +kernel
+private theorem q29 : ∀ i j : Fin 27, i.val+j.val ≤ 26 →
+    q1 26 i.val j.val = q3 25 i.val j.val := by decide +kernel
 
-private theorem rowStep26 : ∀ i j : Fin 28, i.val+j.val ≤ 27 →
-    grid 27 i.val j.val = gridNext 26 i.val j.val := by decide +kernel
+private theorem q30 : ∀ i j : Fin 28, i.val+j.val ≤ 27 →
+    q1 27 i.val j.val = q3 26 i.val j.val := by decide +kernel
 
-private theorem rowStep27 : ∀ i j : Fin 29, i.val+j.val ≤ 28 →
-    grid 28 i.val j.val = gridNext 27 i.val j.val := by decide +kernel
+private theorem q31 : ∀ i j : Fin 29, i.val+j.val ≤ 28 →
+    q1 28 i.val j.val = q3 27 i.val j.val := by decide +kernel
 
-private theorem rowStep28 : ∀ i j : Fin 30, i.val+j.val ≤ 29 →
-    grid 29 i.val j.val = gridNext 28 i.val j.val := by decide +kernel
+private theorem q32 : ∀ i j : Fin 30, i.val+j.val ≤ 29 →
+    q1 29 i.val j.val = q3 28 i.val j.val := by decide +kernel
 
-private theorem rowStep29 : ∀ i j : Fin 31, i.val+j.val ≤ 30 →
-    grid 30 i.val j.val = gridNext 29 i.val j.val := by decide +kernel
+private theorem q33 : ∀ i j : Fin 31, i.val+j.val ≤ 30 →
+    q1 30 i.val j.val = q3 29 i.val j.val := by decide +kernel
 
-private theorem rowStep30 : ∀ i j : Fin 32, i.val+j.val ≤ 31 →
-    grid 31 i.val j.val = gridNext 30 i.val j.val := by decide +kernel
+private theorem q34 : ∀ i j : Fin 32, i.val+j.val ≤ 31 →
+    q1 31 i.val j.val = q3 30 i.val j.val := by decide +kernel
 
-private theorem rowStep31 : ∀ i j : Fin 33, i.val+j.val ≤ 32 →
-    grid 32 i.val j.val = gridNext 31 i.val j.val := by decide +kernel
+private theorem q35 : ∀ i j : Fin 33, i.val+j.val ≤ 32 →
+    q1 32 i.val j.val = q3 31 i.val j.val := by decide +kernel
 
-private theorem rowStep32 : ∀ i j : Fin 34, i.val+j.val ≤ 33 →
-    grid 33 i.val j.val = gridNext 32 i.val j.val := by decide +kernel
+private theorem q36 : ∀ i j : Fin 34, i.val+j.val ≤ 33 →
+    q1 33 i.val j.val = q3 32 i.val j.val := by decide +kernel
 
-private theorem rowStep33 : ∀ i j : Fin 35, i.val+j.val ≤ 34 →
-    grid 34 i.val j.val = gridNext 33 i.val j.val := by decide +kernel
+private theorem q37 : ∀ i j : Fin 35, i.val+j.val ≤ 34 →
+    q1 34 i.val j.val = q3 33 i.val j.val := by decide +kernel
 
-private theorem rowStep34 : ∀ i j : Fin 36, i.val+j.val ≤ 35 →
-    grid 35 i.val j.val = gridNext 34 i.val j.val := by decide +kernel
+private theorem q38 : ∀ i j : Fin 36, i.val+j.val ≤ 35 →
+    q1 35 i.val j.val = q3 34 i.val j.val := by decide +kernel
 
-private theorem rowStep35 : ∀ i j : Fin 37, i.val+j.val ≤ 36 →
-    grid 36 i.val j.val = gridNext 35 i.val j.val := by decide +kernel
+private theorem q39 : ∀ i j : Fin 37, i.val+j.val ≤ 36 →
+    q1 36 i.val j.val = q3 35 i.val j.val := by decide +kernel
 
-private theorem rowStep36 : ∀ i j : Fin 38, i.val+j.val ≤ 37 →
-    grid 37 i.val j.val = gridNext 36 i.val j.val := by decide +kernel
+private theorem q40 : ∀ i j : Fin 38, i.val+j.val ≤ 37 →
+    q1 37 i.val j.val = q3 36 i.val j.val := by decide +kernel
 
-private theorem grid_step (t i j : ℕ) (ht : t < 37) (h : i+j ≤ t+1) :
-    grid (t+1) i j = gridNext t i j := by
+private theorem q41 (t i j : ℕ) (ht : t < 37) (h : i+j ≤ t+1) :
+    q1 (t+1) i j = q3 t i j := by
   interval_cases t
-  · exact rowStep0 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep1 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep2 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep3 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep4 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep5 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep6 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep7 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep8 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep9 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep10 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep11 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep12 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep13 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep14 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep15 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep16 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep17 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep18 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep19 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep20 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep21 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep22 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep23 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep24 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep25 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep26 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep27 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep28 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep29 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep30 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep31 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep32 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep33 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep34 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep35 ⟨i,by omega⟩ ⟨j,by omega⟩ h
-  · exact rowStep36 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q4 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q5 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q6 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q7 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q8 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q9 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q10 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q11 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q12 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q13 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q14 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q15 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q16 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q17 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q18 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q19 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q20 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q21 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q22 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q23 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q24 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q25 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q26 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q27 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q28 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q29 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q30 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q31 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q32 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q33 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q34 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q35 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q36 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q37 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q38 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q39 ⟨i,by omega⟩ ⟨j,by omega⟩ h
+  · exact q40 ⟨i,by omega⟩ ⟨j,by omega⟩ h
 
-private theorem reflect_first (t : ℕ) (i j : ℤ) : cell 541 t (-i) j = cell 541 t i j := by
+private theorem q42 (t : ℕ) (i j : ℤ) : cell 541 t (-i) j = cell 541 t i j := by
   induction t generalizing i j with
   | zero => simp [cell]
   | succ t ih =>
@@ -214,7 +214,7 @@ private theorem reflect_first (t : ℕ) (i j : ℤ) : cell 541 t (-i) j = cell 5
     congr 1
     omega
 
-private theorem reflect_second (t : ℕ) (i j : ℤ) : cell 541 t i (-j) = cell 541 t i j := by
+private theorem q43 (t : ℕ) (i j : ℤ) : cell 541 t i (-j) = cell 541 t i j := by
   induction t generalizing i j with
   | zero => simp [cell]
   | succ t ih =>
@@ -223,18 +223,18 @@ private theorem reflect_second (t : ℕ) (i j : ℤ) : cell 541 t i (-j) = cell 
     congr 1
     omega
 
-private theorem reflected (t : ℕ) (i j : ℤ) :
+private theorem q44 (t : ℕ) (i j : ℤ) :
     cell 541 t i j = cell 541 t i.natAbs j.natAbs := by
   rcases Int.natAbs_eq i with hi | hi <;> rcases Int.natAbs_eq j with hj | hj
   · conv_lhs => rw [hi, hj]
   · conv_lhs => rw [hi, hj]
-    exact reflect_second _ _ _
+    exact q43 _ _ _
   · conv_lhs => rw [hi, hj]
-    exact reflect_first _ _ _
+    exact q42 _ _ _
   · conv_lhs => rw [hi, hj]
-    rw [reflect_first, reflect_second]
+    rw [q42, q43]
 
-private theorem cell_out (t : ℕ) (i j : ℤ) (h : t < i.natAbs+j.natAbs) :
+private theorem q45 (t : ℕ) (i j : ℤ) (h : t < i.natAbs+j.natAbs) :
     cell 541 t i j = decide (0 < t) := by
   induction t generalizing i j with
   | zero =>
@@ -247,12 +247,12 @@ private theorem cell_out (t : ℕ) (i j : ℤ) (h : t < i.natAbs+j.natAbs) :
       ih i (j+1) (by omega), ih i (j-1) (by omega)]
     cases t <;> simp only [Nat.zero_lt_succ, decide_true] <;> decide
 
-private theorem prev_eq (i : ℕ) : ((i : ℤ) - 1).natAbs = prev i := by
-  unfold prev
+private theorem q46 (i : ℕ) : ((i : ℤ) - 1).natAbs = q2 i := by
+  unfold q2
   split <;> omega
 
-private theorem grid_correct (t : ℕ) (ht : t < 38) (i j : ℕ) :
-    cell 541 t i j = grid t i j := by
+private theorem q47 (t : ℕ) (ht : t < 38) (i j : ℕ) :
+    cell 541 t i j = q1 t i j := by
   induction t generalizing i j with
   | zero =>
     by_cases h : i+j ≤ 0
@@ -261,32 +261,32 @@ private theorem grid_correct (t : ℕ) (ht : t < 38) (i j : ℕ) :
       subst i
       subst j
       decide
-    · simp [cell, grid, h]
+    · simp [cell, q1, h]
       omega
   | succ t ih =>
     by_cases h : i+j ≤ t+1
-    · rw [grid_step t i j (by omega) h, cell]
+    · rw [q41 t i j (by omega) h, cell]
       dsimp only
       rw [show (i:ℤ)+1 = ((i+1:ℕ):ℤ) by simp, show (j:ℤ)+1 = ((j+1:ℕ):ℤ) by simp]
-      rw [reflected t ((i:ℤ)-1) j, reflected t i ((j:ℤ)-1)]
-      simp only [Int.natAbs_natCast, prev_eq]
-      simp only [ih (by omega), gridNext]
-    · rw [cell_out (t+1) (i:ℤ) (j:ℤ) (by simpa using (not_le.mp h)), grid, if_neg h]
+      rw [q44 t ((i:ℤ)-1) j, q44 t i ((j:ℤ)-1)]
+      simp only [Int.natAbs_natCast, q46]
+      simp only [ih (by omega), q3]
+    · rw [q45 (t+1) (i:ℤ) (j:ℤ) (by simpa using (not_le.mp h)), q1, if_neg h]
 
-private def score (n : ℕ) : ℤ :=
-  ∑ k ∈ range (n+1), if grid n (n-k) 0 then (2:ℤ)^(n-k) else 0
+private def q48 (n : ℕ) : ℤ :=
+  ∑ k ∈ range (n+1), if q1 n (n-k) 0 then (2:ℤ)^(n-k) else 0
 
-private theorem scores : ∀ n : Fin 38,
-    score n.val = ([1, 2, 4, 9, 18, 36, 75, 145, 300, 579, 1213, 2334, 4804, 9273, 19410, 37348, 76883, 148393, 310532, 597627, 1230097, 2374372, 4968531, 9561889, 19681356, 37990195, 79496909, 152990002, 314902220, 607844659, 1271953101, 2447845682, 5038429900, 9725511987, 20351252173, 39165536562, 80614872780, 155608189235] : List ℤ).getD n.val 0 := by decide +kernel
+private theorem q49 : ∀ n : Fin 38,
+    q48 n.val = ([1, 2, 4, 9, 18, 36, 75, 145, 300, 579, 1213, 2334, 4804, 9273, 19410, 37348, 76883, 148393, 310532, 597627, 1230097, 2374372, 4968531, 9561889, 19681356, 37990195, 79496909, 152990002, 314902220, 607844659, 1271953101, 2447845682, 5038429900, 9725511987, 20351252173, 39165536562, 80614872780, 155608189235] : List ℤ).getD n.val 0 := by decide +kernel
 
 theorem OMA.solution : OMA.R_oeis_a282986_R1.H2 := by
   intro n hn
-  have he : a n = score n := by
-    unfold a score
+  have he : a n = q48 n := by
+    unfold a q48
     apply sum_congr rfl
     intro k hk
     have hkn := Nat.le_of_lt_succ (mem_range.mp hk)
     have h : ((k:ℤ)-(n:ℤ)).natAbs = n-k := by omega
-    rw [reflected, h, Int.natAbs_zero, grid_correct _ hn]
+    rw [q44, h, Int.natAbs_zero, q47 _ hn]
   rw [he]
-  exact scores ⟨n,hn⟩
+  exact q49 ⟨n,hn⟩
