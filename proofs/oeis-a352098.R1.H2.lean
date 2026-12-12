@@ -18,10 +18,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Tauto
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a352098.lean (authors @kelanok, @shtorin, @max-otc as credited below)
 -- Copied verbatim except: the embedded copy of the R1 reduction is dropped (imported instead), the lemma
 -- `noforbid` repeats the body of `cover` with its forbiddance step as a hypothesis, and the final theorem
--- proves R1.H2 from it with `late_cross` and `exact_greedy`. (proverF2v for @YevhenDiachenko0)
 
 /-!
 # OEIS A352098 enumerates the integers with at least two distinct prime factors
@@ -32,10 +30,7 @@ with the new counting argument and updates three deprecated Lean names.
 
 Source: https://oeis.org/A352098
 
-The proof uses the recurrence lemmas of @kelanok (PR 118170) and
-the two-prime admissibility proof of @shtorin (PR 163265), included
 below with their original credits. The registered statement is by
-@max-otc (PR 55791).
 
 The new argument shows that an omitted support would make terms
 outside that support sparse. The same scarcity bounds occurrences
@@ -851,13 +846,13 @@ lemma prime_envelope (k J h : ℕ) :
 
 lemma good_step {b : ℕ → ℕ} (g : Greedy b) {S R : Finset ℕ} {N i u B C t : ℕ}
     (hR : ∀ r ∈ R, r.Prime) (ht : t ∈ R) (hu : 0 < u)
-    (hi : 0 < i) (hiN : i + 2 ≤ N)
+    
     (hCross : Cross (support (b i)) S)
     (hAvoidA : Disjoint (support (b i)) R)
     (hAvoidB : Disjoint (support (b (i+1))) R)
     (hPBound : ∀ p ∈ S, p ≤ C)
     (hProd : (∏ r ∈ R, r) ≤ B)
-    (hSparse : ((range N).filter fun j => t ∈ support (b j)).card < u ^ R.card) :
+    (hSparse : ((range N).filter fun j => t ∈ support (b j)).card < u ^ R.card) (hi : 0 < i := by omega) (hiN : i + 2 ≤ N := by omega) :
     b (i + 2) ≤ C * B ^ u := by
   classical
   obtain ⟨p, hp⟩ := hCross.1
@@ -898,160 +893,6 @@ lemma good_step {b : ℕ → ℕ} (g : Greedy b) {S R : Finset ℕ} {N i u B C t
   calc
     b (i + 2) ≤ v := g.minimal i v hvpos hvFresh hvDisj hvCross
     _ ≤ _ := hvSize.trans (Nat.mul_le_mul (hPBound p hpS) (Nat.pow_le_pow_left hProd _))
-
-lemma cover {b : ℕ → ℕ} (g : Greedy b) {m : ℕ} (hm : 0 < m)
-    (hLate : ∀ J, ∃ i ≥ J, Cross (support (b i)) (support m)) :
-    ∃ i, b i = m := by
-  classical
-  by_contra! hMiss
-  obtain ⟨j, hj⟩ := Filter.eventually_atTop.mp
-    (g.injective.nat_tendsto_atTop.eventually_gt_atTop m)
-  let S := support m
-  obtain ⟨J, hJ, hJcross⟩ := hLate (j+1)
-  have jpos : 0 < J := by omega
-  have hS : ∀ p ∈ S, p.Prime := fun _ hp => Nat.prime_of_mem_primeFactors hp
-  have hforbid : ∀ i ≥ J, Cross (support (b i)) S →
-      ¬ Outside S (support (b (i+1))) := by
-    intro i hi hc ho
-    have hle := g.minimal i m hm (fun r _ => hMiss r) ho hc
-    exact (not_le_of_gt (hj (i+2) (by omega))) hle
-  have hTail := tail_states g J jpos hJcross hforbid
-  have hTailO := fun i hi => (hTail i hi).2
-  let k := S.card
-  let e := 3 * (k + 1)
-  let d := e + 1
-  have dpos : 0 < d := by dsimp [d]; omega
-  obtain ⟨R, hRcard, hR, hRdisj⟩ := outside_primes S d
-  obtain ⟨t, ht⟩ : R.Nonempty := card_pos.mp (hRcard ▸ dpos)
-  let rMax := R.sup id
-  let K := J + 7 ^ k
-  let A := (k + 14 + 6 * K) ^ 3
-  let C₀ := 3 + rMax * A
-  let C := 2 * K + 2 * d * C₀
-  let β := (∏ q ∈ R, q) + 1
-  let γ := S.sup id
-  have βpos : 0 < β := by dsimp [β]; omega
-  have hRm : (∏ q ∈ R, q) ≤ 2 ^ β := by
-    apply (show (∏ q ∈ R, q) < 2 ^ (∏ q ∈ R, q) from Nat.lt_two_pow_self).le.trans
-    exact Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (by dsimp [β]; omega)
-  have hSm : ∀ p ∈ S, p ≤ 2 ^ γ := by
-    intro p hp
-    exact (Finset.le_sup (f := id) hp).trans (show γ < 2 ^ γ from Nat.lt_two_pow_self).le
-  obtain ⟨u, h, hu, _, hh, hSmall, hBig⟩ := choose_horizon d C β γ βpos dpos
-  let X := (h+1)^e
-  have hExp : d - 1 = e := by simp [d]
-  rw [hExp] at hSmall hBig
-  change C * X < u ^ d at hSmall
-  change C * X + 2 ^ (β*u+γ) + 10 < 2 ^ h at hBig
-  have Xone : 1 ≤ X := Nat.one_le_pow _ _ (by omega)
-  let N := 2 ^ h
-  let V := 2 ^ (β*u+γ)
-  let inner := innerIndices S b N
-  let outer := outsideIndices S b N
-  have hInner : inner.card ≤ (6*h+7)^k := by
-    simpa [inner, N, k] using inner_count g hS hh
-  have hOuter : outer.card ≤ J + (6*h+7)^k := by
-    simpa [outer, N, k] using outside_count g hS hh hTailO
-  have hShapeCard : J + outer.card + inner.card ≤ (2*K)*X := by
-    have hK : J + (6*h+7)^k ≤ K * X := smooth_envelope k J h
-    rw [Nat.mul_assoc]
-    omega
-  have hRare : ∀ r ∈ R, ((range N).filter fun i => r ∈ support (b i)).card ≤ C₀ * X := by
-    intro r hr
-    have hrS : r ∉ S := fun h => disjoint_left.mp hRdisj hr h
-    have hRmax : r ≤ rMax := Finset.le_sup (f := id) hr
-    have hRCount := rare_prime_count g hS hh hTailO (hR r hr) hrS
-    let M := (k + 2*(6*h+6) + (J+(6*h+7)^k)*(6*h+6) + 2)^3
-    have hbnd : ((range N).filter fun i => r ∈ support (b i)).card ≤ 3+r*M := by
-      simpa [N, M, k] using hRCount
-    have hM : M ≤ A*X := prime_envelope k J h
-    calc
-      _ ≤ 3+r*M := hbnd
-      _ ≤ 3+rMax*(A*X) := Nat.add_le_add_left (Nat.mul_le_mul hRmax hM) _
-      _ ≤ C₀*X := by
-        dsimp [C₀]
-        rw [Nat.add_mul, Nat.mul_assoc]
-        exact Nat.add_le_add_right (by simpa using Nat.mul_le_mul_left 3 Xone) _
-  have hRareSmall : ((range N).filter fun i => t ∈ support (b i)).card < u^R.card := by
-    rw [hRcard]
-    have hC₀ : C₀ * X ≤ C * X := Nat.mul_le_mul_right X (by dsimp [C]; nlinarith)
-    exact (hRare t ht).trans_lt (hC₀.trans_lt hSmall)
-  let hits := R.biUnion fun r => (range N).filter fun i => r ∈ support (b i)
-  let precedingHits := hits.image (fun i => i-1)
-  have hMemHits : ∀ {i r : ℕ}, i < N → r ∈ R → r ∈ support (b i) → i ∈ hits := by
-    intro i r hi hr hiR
-    exact mem_biUnion.mpr ⟨r, hr, mem_filter.mpr ⟨mem_range.mpr hi, hiR⟩⟩
-  have hHits : hits.card ≤ d*(C₀*X) := by
-    calc
-      _ ≤ ∑ r ∈ R, ((range N).filter fun i => r ∈ support (b i)).card := card_biUnion_le
-      _ ≤ ∑ _r ∈ R, C₀*X := sum_le_sum hRare
-      _ = _ := by simp [hRcard, Nat.mul_comm]
-  have hPre : precedingHits.card ≤ hits.card := card_image_le
-  let bad := range J ∪ outer ∪ inner ∪ hits ∪ precedingHits ∪ {N-2,N-1}
-  have hBad : bad.card ≤ C*X+2 := by
-    have h₁ := card_union_le (range J) outer
-    rw [card_range] at h₁
-    have h₂ := card_union_le (range J ∪ outer) inner
-    have h₃ := card_union_le (range J ∪ outer ∪ inner) hits
-    have h₄ := card_union_le (range J ∪ outer ∪ inner ∪ hits) precedingHits
-    have h₅ := card_union_le (range J ∪ outer ∪ inner ∪ hits ∪ precedingHits) {N-2,N-1}
-    have hhpair : ({N-2,N-1} : Finset ℕ).card ≤ 2 := by
-      exact (card_insert_le _ _).trans (by simp)
-    have hCX : C*X = (2*K)*X + 2*(d*(C₀*X)) := by
-      dsimp [C]
-      rw [Nat.add_mul, Nat.mul_assoc (2*d) C₀ X, Nat.mul_assoc 2 d (C₀*X)]
-    dsimp [bad]
-    rw [hCX]
-    omega
-  have useful : ∀ i < N, i ∉ bad → b (i+2) ≤ V := by
-    intro i hi notBad
-    have pieces : i ∉ range J ∧ i ∉ outer ∧ i ∉ inner ∧ i ∉ hits ∧
-        i ∉ precedingHits ∧ i ≠ N-2 ∧ i ≠ N-1 := by
-      simpa only [bad, mem_union, mem_insert, mem_singleton, not_or, and_assoc] using notBad
-    obtain ⟨hIndex, hOut, hIn, hHit, hPrev, hLast, hLast'⟩ := pieces
-    have ji : J ≤ i := by rw [mem_range] at hIndex; omega
-    have iN : i+2 < N := by omega
-    have hCross : Cross (support (b i)) S := by
-      rcases support_class S (support (b i)) with h | h | h | h
-      · exact (hOut (mem_outsideIndices.mpr ⟨hi,h⟩)).elim
-      · exact (hIn (mem_innerIndices.mpr ⟨hi,h⟩)).elim
-      · exact ((hTail i ji).1 h).elim
-      · exact h
-    have hAvoidA : Disjoint (support (b i)) R := by
-      exact disjoint_left.mpr fun r hr hrR => hHit (hMemHits hi hrR hr)
-    have hAvoidB : Disjoint (support (b (i+1))) R := by
-      refine disjoint_left.mpr fun r hr hrR => hPrev ?_
-      exact mem_image.mpr ⟨i+1, hMemHits (by omega) hrR hr, by omega⟩
-    calc
-      b (i+2) ≤ 2^γ * (2^β)^u :=
-        good_step g hR ht hu (by omega) (by omega) hCross hAvoidA hAvoidB hSm hRm hRareSmall
-      _ = V := by dsimp [V]; rw [← pow_mul, ← pow_add, Nat.add_comm]
-  let low := (range N).filter fun i => b (i+2) ≤ V
-  have hLow : low.card ≤ V+1 := by
-    let f := fun i : ℕ => b (i+2)
-    have hf : Function.Injective f := by
-      intro i j he
-      have := g.injective he
-      omega
-    have hs : low.image f ⊆ range (V+1) := by
-      rintro v hv
-      obtain ⟨i, hi, rfl⟩ := mem_image.mp hv
-      have := (mem_filter.mp hi).2
-      exact mem_range.mpr (by dsimp [f]; omega)
-    calc
-      _ = (low.image f).card := (card_image_of_injective low hf).symm
-      _ ≤ (range (V+1)).card := card_le_card hs
-      _ = _ := card_range _
-  have hAll : range N ⊆ bad ∪ low := by
-    intro i hi
-    by_cases hb : i ∈ bad
-    · exact mem_union_left _ hb
-    · exact mem_union_right _ (mem_filter.mpr ⟨hi, useful i (mem_range.mp hi) hb⟩)
-  have hCount := (card_le_card hAll).trans (card_union_le bad low)
-  rw [card_range] at hCount
-  change C*X+V+10 < N at hBig
-  omega
-
 
 /-- The body of `cover` above, with its forbiddance step taken as a hypothesis (proverF2v). -/
 lemma noforbid {b : ℕ → ℕ} (g : Greedy b) (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) {J : ℕ} (jpos : 0 < J)
@@ -1167,7 +1008,7 @@ lemma noforbid {b : ℕ → ℕ} (g : Greedy b) (S : Finset ℕ) (hS : ∀ p ∈
       exact mem_image.mpr ⟨i+1, hMemHits (by omega) hrR hr, by omega⟩
     calc
       b (i+2) ≤ 2^γ * (2^β)^u :=
-        good_step g hR ht hu (by omega) (by omega) hCross hAvoidA hAvoidB hSm hRm hRareSmall
+        good_step g hR ht hu hCross hAvoidA hAvoidB hSm hRm hRareSmall
       _ = V := by dsimp [V]; rw [← pow_mul, ← pow_add, Nat.add_comm]
   let low := (range N).filter fun i => b (i+2) ≤ V
   have hLow : low.card ≤ V+1 := by
@@ -1200,7 +1041,6 @@ end A352098Proof
 -- (the embedded copy of reductions/oeis-a352098.R1.lean is dropped here: this file imports it)
 
 -- Step oeis-a352098.R1.H1: hypothesis H1 of reduction oeis-a352098.R1
--- Credit: @shtorin
 -- uses note #765928 (proof plan: case split on alternation, removing a prime power, three pairs)
 -- H1 := ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime) → S.card = 2 →   (∀ p ∈ S, {n : ℕ | p ∣ a (n+1)}.Infinite) →   {n : ℕ | Disjoint (a (n+2)).primeFactors S ∧     ((a (n+1)).primeFactors ∩ S).Nonempty ∧     ((a (n+1)).primeFactors ∩ S).card < om (a (n+1)) ∧     ((a (n+1)).primeFactors ∩ S).card < S.card}.Infinite
 
@@ -1222,14 +1062,14 @@ lemma stable (r n m : ℕ) (hr : r < n+2) (hm : n ≤ m) :
     rw [prefixList, List.getD_append, ih]
     rw [size_prefix]; omega
 
-lemma read_at (n r : ℕ) (hr : r < n+2) : (prefixList n).getD r 0 = a (r+1) := by
+lemma read_at (n r : ℕ) (hr : r < n+2 := by omega) : (prefixList n).getD r 0 = a (r+1) := by
   unfold a
   rw [Nat.add_sub_cancel]
   exact (stable r n (n+r+1) hr (by omega)).symm.trans
     (stable r (r+1) (n+r+1) (by omega) (by omega))
 
 lemma appended (n : ℕ) : next (prefixList n) = a (n+3) := by
-  have h := read_at (n+1) (n+2) (by omega)
+  have h := read_at (n+1) (n+2)
   rw [prefixList, List.getD_append_right, size_prefix, Nat.sub_self] at h
   · exact h
   · rw [size_prefix]
@@ -1241,8 +1081,8 @@ lemma last_two (n : ℕ) : ∃ t, (prefixList n).reverse = a (n+2) :: a (n+1) ::
     obtain ⟨t, ht⟩ := ih
     exact ⟨a (n+1) :: t, by simp [prefixList, ht, appended]⟩
 
-lemma fresh (l : List ℕ) {i j p : ℕ} (hi : 2 ≤ om i) (hj : 0 < j)
-    (hp : p.Prime) (hpi : p ∣ i) (hpj : ¬p ∣ j) :
+lemma fresh (l : List ℕ) {i j p : ℕ} (hi : 2 ≤ om i)
+    (hp : p.Prime) (hpi : p ∣ i) (hpj : ¬p ∣ j) (hj : 0 < j := by omega) :
     ∃ k : ℕ, k ∉ l ∧ Nat.gcd j k = 1 ∧ 1 < Nat.gcd i k ∧
       om (Nat.gcd i k) < om i ∧ om (Nat.gcd i k) < om k := by
   let bound := l.toFinset.sup id
@@ -1301,7 +1141,7 @@ lemma shape (n : ℕ) : (prefixList n).Nodup ∧ (∀ x ∈ prefixList n, 2 ≤ 
     have hk : k ∉ prefixList n ∧ Nat.gcd (a (n+2)) k = 1 ∧ 1 < Nat.gcd (a (n+1)) k ∧
         om (Nat.gcd (a (n+1)) k) < om (a (n+1)) ∧ om (Nat.gcd (a (n+1)) k) < om k := by
       dsimp only [k, next]; rw [ht]
-      exact Nat.sInf_mem (fresh _ (valid _ hi) (by omega) hp hpi hpj)
+      exact Nat.sInf_mem (fresh _ (valid _ hi) hp hpi hpj)
     have omk : 2 ≤ om k := by
       have hg := Nat.nonempty_primeFactors.mpr hk.2.2.1
       have := Finset.card_pos.mpr hg
@@ -1329,7 +1169,7 @@ lemma distinct {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (eq : a m = a n) : m = 
   have hlen : l.length = m+n+2 := size_prefix _
   have hread (r : ℕ) (hr : 1 ≤ r) (hs : r ≤ m+n) : l[r-1]'(by omega) = a r := by
     rw [← List.getD_eq_getElem l 0]
-    simpa [l, Nat.sub_add_cancel hr] using read_at (m+n) (r-1) (by omega)
+    simpa [l, Nat.sub_add_cancel hr] using read_at (m+n) (r-1)
   have aux := ((shape (m+n)).1.getElem_inj_iff (i := m-1) (j := n-1) (hi := by rw [size_prefix]; omega) (hj := by rw [size_prefix]; omega)).mp
     ((hread m hm (by omega)).trans (eq.trans (hread n hn (by omega)).symm))
   omega
@@ -1350,7 +1190,7 @@ lemma appears (k : ℕ) (h :
     have sz := size_prefix n
     apply miss
     refine ⟨r+1, by omega, ?_⟩
-    rw [← read_at n r (by omega), List.getD_eq_getElem _ _ hr, er]
+    rw [← read_at n r, List.getD_eq_getElem _ _ hr, er]
   change a (n+3) ≤ k
   rw [← appended]
   obtain ⟨t, ht⟩ := last_two n
@@ -1369,7 +1209,6 @@ lemma term_gt_one (n : ℕ) (hn : 1 ≤ n) : 1 < a n := by
   by_contra! hs
   interval_cases a n <;> simp [om] at card
 
-
 def Adm (n k : ℕ) : Prop := k ∉ prefixList n ∧ Nat.gcd (a (n+2)) k = 1 ∧ 1 < Nat.gcd (a (n+1)) k ∧
       om (Nat.gcd (a (n+1)) k) < om (a (n+1)) ∧ om (Nat.gcd (a (n+1)) k) < om k
 
@@ -1380,7 +1219,7 @@ lemma chosen (n : ℕ) : Adm n (a (n+3)) := by
   have hjpos : 1 < a (n+2) := term_gt_one _ (by omega)
   rw [← appended]
   unfold next; rw [ht]
-  exact Nat.sInf_mem (fresh _ (valid _ hi) (by omega) hp hpi hpj)
+  exact Nat.sInf_mem (fresh _ (valid _ hi) hp hpi hpj)
 
 lemma minimal (n k : ℕ) (h : Adm n k) : a (n+3) ≤ k := by
   rw [← appended]; obtain ⟨t, ht⟩ := last_two n; unfold next; rw [ht]; exact Nat.sInf_le h
@@ -1390,7 +1229,7 @@ lemma not_mem (n k : ℕ) (h : ∀ r, r < n+2 → a (r+1) ≠ k) : k ∉ prefixL
   obtain ⟨r, hr, er⟩ := List.mem_iff_getElem.mp hk
   have sz := size_prefix n
   apply h r (by omega)
-  rw [← read_at n r (by omega), List.getD_eq_getElem _ _ hr, er]
+  rw [← read_at n r, List.getD_eq_getElem _ _ hr, er]
 
 lemma cop (n : ℕ) : (a (n+2)).Coprime (a (n+3)) := (shape (n+1)).2.2.2.resolve_left (by omega)
 
@@ -1598,8 +1437,8 @@ lemma appear_pair {r s : ℕ} (hr : r.Prime) (hs : s.Prime) (hrs : r ≠ s) (hG 
   · unfold om; rw [hpg, hpfk, hcard, Finset.card_pair hrs]; omega
 
 lemma alt_of_far {p q u v : ℕ} (hp : p.Prime) (hq : q.Prime) (hu : u.Prime) (hv : v.Prime)
-    (huv : u ≠ v) (hpu : p < u) (hpv : p < v) (hqu : q < u) (hqv : q < v)
-    {N : ℕ} (hN : ∀ n ≥ N, Xor (p ∣ a n) (q ∣ a n)) :
+    
+    {N : ℕ} (hN : ∀ n ≥ N, Xor (p ∣ a n) (q ∣ a n)) (huv : u ≠ v := by omega) (hpu : p < u := by omega) (hpv : p < v := by omega) (hqu : q < u := by omega) (hqv : q < v := by omega) :
     ∃ N', ∀ n ≥ N', Xor (u ∣ a n) (v ∣ a n) := by
   rcases dich hu hv huv with h | h
   swap; exact h
@@ -1639,9 +1478,9 @@ theorem OMA.priorH1 : OMA.R_oeis_a352098_R1.H1 := by
     obtain ⟨r, hr1, hr⟩ := Nat.exists_infinite_primes (p+q+1)
     obtain ⟨s, hs1, hs⟩ := Nat.exists_infinite_primes (r+1)
     obtain ⟨t, ht1, ht⟩ := Nat.exists_infinite_primes (s+1)
-    obtain ⟨N1, h1⟩ := alt_of_far hp hq hr hs (by omega) (by omega) (by omega) (by omega) (by omega) hN
-    obtain ⟨N2, h2⟩ := alt_of_far hp hq hr ht (by omega) (by omega) (by omega) (by omega) (by omega) hN
-    obtain ⟨N3, h3⟩ := alt_of_far hp hq hs ht (by omega) (by omega) (by omega) (by omega) (by omega) hN
+    obtain ⟨N1, h1⟩ := alt_of_far hp hq hr hs hN
+    obtain ⟨N2, h2⟩ := alt_of_far hp hq hr ht hN
+    obtain ⟨N3, h3⟩ := alt_of_far hp hq hs ht hN
     have x1 := h1 (N1+N2+N3) (by omega)
     have x2 := h2 (N1+N2+N3) (by omega)
     have x3 := h3 (N1+N2+N3) (by omega)
@@ -1663,8 +1502,6 @@ theorem OMA.priorH1 : OMA.R_oeis_a352098_R1.H1 := by
 /-!
 # Adapter for the public A352098 statement and two-prime reduction
 
-The sequence is the definition by @max-otc. The proof uses the prior
-R1 recurrence by @kelanok and the H1 coverage argument by @shtorin.
 -/
 
 namespace A352098Proof

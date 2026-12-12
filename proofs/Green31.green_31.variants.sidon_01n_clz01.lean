@@ -27,15 +27,9 @@ lemma mem_f2Supp {a : 𝔽₂ n} {i : Fin n} : i ∈ f2Supp a ↔ a i ≠ 0 := b
 lemma zmod2_cases (u : ZMod 2) : u = 0 ∨ u = 1 := by
   fin_cases u <;> [exact Or.inl rfl; exact Or.inr rfl]
 
-lemma zmod2_add_self (u : ZMod 2) : u + u = 0 := by
-  rcases zmod2_cases u with rfl | rfl <;> decide
+lemma zmod2_add_self (u : ZMod 2) : u + u = 0 := by grind
 
-lemma zmod2_eq_of_add_eq_zero {u v : ZMod 2} (h : u + v = 0) : u = v := by
-  rcases zmod2_cases u with rfl | rfl <;> rcases zmod2_cases v with rfl | rfl <;>
-    simp_all
-
-lemma zmod2_add_one_val (u : ZMod 2) : (u + 1).val = 1 - u.val := by
-  rcases zmod2_cases u with rfl | rfl <;> decide
+lemma zmod2_eq_of_add_eq_zero {u v : ZMod 2} (h : u + v = 0) : u = v := by grind
 
 lemma f2_add_cancel_right (a b x : 𝔽₂ n) : (a + x) + (b + x) = a + b := by
   ext i
@@ -64,31 +58,6 @@ lemma f2Supp_add (a b : 𝔽₂ n) : f2Supp (a + b) = symmDiff (f2Supp a) (f2Sup
   simp only [mem_f2Supp, Pi.add_apply, Finset.mem_symmDiff, ne_eq]
   rcases zmod2_cases (a i) with ha | ha <;> rcases zmod2_cases (b i) with hb | hb <;>
     (simp [ha, hb]; try decide)
-
-lemma isBinarySidon_translate {S : Finset (𝔽₂ n)}
-    (hS : Green31.IsBinarySidon (S : Set (𝔽₂ n))) (x : 𝔽₂ n) :
-    Green31.IsBinarySidon ((S.image (· + x) : Finset (𝔽₂ n)) : Set (𝔽₂ n)) := by
-  intro a' b' c' d' ha' hb' hc' hd' hsum
-  simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe] at ha' hb' hc' hd'
-  obtain ⟨a, ha, rfl⟩ := ha'
-  obtain ⟨b, hb, rfl⟩ := hb'
-  obtain ⟨c, hc, rfl⟩ := hc'
-  obtain ⟨d, hd, rfl⟩ := hd'
-  have hsum' : (fun i => (a i).val + (b i).val) = (fun i => (c i).val + (d i).val) := by
-    ext i
-    have hi := congr_fun hsum i
-    simp only [Pi.add_apply] at hi
-    rcases zmod2_cases (x i) with hx | hx
-    · simpa [hx] using hi
-    · rw [hx, zmod2_add_one_val, zmod2_add_one_val, zmod2_add_one_val, zmod2_add_one_val] at hi
-      have ha1 : (a i).val ≤ 1 := Nat.lt_succ_iff.mp (ZMod.val_lt (a i))
-      have hb1 : (b i).val ≤ 1 := Nat.lt_succ_iff.mp (ZMod.val_lt (b i))
-      have hc1 : (c i).val ≤ 1 := Nat.lt_succ_iff.mp (ZMod.val_lt (c i))
-      have hd1 : (d i).val ≤ 1 := Nat.lt_succ_iff.mp (ZMod.val_lt (d i))
-      omega
-  rcases hS ha hb hc hd hsum' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact Or.inl ⟨rfl, rfl⟩
-  · exact Or.inr ⟨rfl, rfl⟩
 
 /-- For any nonzero `Δ : 𝔽₂ n`, the number of ordered pairs `(a, b) ∈ S ×ˢ S` with `a + b = Δ`
 is at most `2 ^ (f2Supp Δ).card`. -/
@@ -143,10 +112,8 @@ lemma sidon_dist_count_le (S : Finset (𝔽₂ n))
     simp only [Ds, Finset.mem_filter, Finset.mem_product, Finset.mem_biUnion, Finset.mem_univ,
       true_and]
     constructor
-    · rintro ⟨hab, hd'⟩
-      exact ⟨a + b, hd', hab, rfl⟩
-    · rintro ⟨Δ, hΔ, hab, rfl⟩
-      exact ⟨hab, hΔ⟩
+    · grind
+    · grind
   rw [hsub, Finset.card_biUnion]
   · calc ∑ Δ ∈ Ds, ((S ×ˢ S).filter fun p => p.1 + p.2 = Δ).card
         ≤ ∑ Δ ∈ Ds, 2 ^ d := by
@@ -230,8 +197,7 @@ lemma sum_card_sliceW (S : Finset (𝔽₂ n)) (w : ℕ) :
         rw [he_apply]
     rw [hsum, ← Finset.card_filter]
     have hfilt : (Finset.univ.filter fun A : Finset (Fin n) => A.card = w) =
-        Finset.powersetCard w (Finset.univ : Finset (Fin n)) := by
-      ext A; simp [Finset.mem_powersetCard]
+        Finset.powersetCard w (Finset.univ : Finset (Fin n)) := by grind
     rw [hfilt, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
   calc ∑ a ∈ S, ∑ x : 𝔽₂ n, (if (f2Supp (a + x)).card = w then 1 else 0)
       = ∑ _a ∈ S, Nat.choose n w := Finset.sum_congr rfl hinner
@@ -289,10 +255,7 @@ lemma count_x_both_weight (a b : 𝔽₂ n) {w j : ℕ}
           _ = y i := by rw [zmod2_add_self, add_zero]
       refine ⟨y + a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ?_⟩
       · refine ⟨by rw [hya, hy]; exact hY.1, ?_⟩
-        have hbx : b + (y + a) = (a + b) + y := by
-          ext i
-          simp only [Pi.add_apply]
-          ring
+        have hbx : b + (y + a) = (a + b) + y := by grind
         rw [hbx, f2Supp_add, hy]
         exact hY.2
       · rw [hya, hy]
@@ -315,8 +278,7 @@ lemma count_x_both_weight (a b : 𝔽₂ n) {w j : ℕ}
         rw [Finset.disjoint_left]
         intro i hi1 hi2
         exact (Finset.mem_sdiff.mp (Finset.mem_inter.mp hi2).2).2 (Finset.mem_sdiff.mp hi1).1
-      have hD_split : (D \ Y).card + (Y ∩ D).card = 2 * j := by
-        rw [← hD_card, ← Finset.card_sdiff_add_card_inter D Y, Finset.inter_comm]
+      have hD_split : (D \ Y).card + (Y ∩ D).card = 2 * j := by grind
       have h1 : (Y ∩ D).card = j := by omega
       have h2 : (Y ∩ Dc).card = w - j := by omega
       simp only [Finset.mem_product, Finset.mem_powersetCard]
@@ -347,27 +309,12 @@ lemma count_x_both_weight (a b : 𝔽₂ n) {w j : ℕ}
           have hiV : i ∈ V → i ∉ D := fun h => (Finset.mem_sdiff.mp (hVDc h)).2
           tauto
         rw [hsd, Finset.card_union_of_disjoint]
-        · rw [Finset.card_sdiff_of_subset hUD, hD_card, hUcard, hVcard]
-          omega
+        · grind
         · exact Finset.disjoint_of_subset_left Finset.sdiff_subset
             (Finset.disjoint_of_subset_right hVDc hdisj)
       · ext1
-        · ext i
-          simp only [Finset.mem_inter, Finset.mem_union]
-          constructor
-          · rintro ⟨hiU | hiV, hiD⟩
-            · exact hiU
-            · exact False.elim ((Finset.mem_sdiff.mp (hVDc hiV)).2 hiD)
-          · intro hiU
-            exact ⟨Or.inl hiU, hUD hiU⟩
-        · ext i
-          simp only [Finset.mem_inter, Finset.mem_union]
-          constructor
-          · rintro ⟨hiU | hiV, hiDc⟩
-            · exact False.elim ((Finset.mem_sdiff.mp hiDc).2 (hUD hiU))
-            · exact hiV
-          · intro hiV
-            exact ⟨Or.inr hiV, hVDc hiV⟩
+        · grind
+        · grind
   rw [hbij, Finset.card_product, Finset.card_powersetCard, Finset.card_powersetCard,
     hD_card, hDc_card]
 
@@ -409,9 +356,7 @@ lemma pair_both_weight_sum (S : Finset (𝔽₂ n))
         by rw [hfa]; exact A.2, by rw [hfb]; exact B.2, ?_⟩, ?_⟩
       · rw [← f2_add_cancel_right a b x, f2Supp_add, hfa, hfb]
         exact hdiff
-      · ext1
-        · ext1; exact hfa
-        · ext1; exact hfb
+      · grind
   simp_rw [← h1, Finset.card_filter]
   rw [Finset.sum_comm]
   have hswap : ∀ p ∈ S ×ˢ S,
@@ -474,8 +419,7 @@ lemma choose_johnson_identity {n w j : ℕ} (hj : j ≤ w) (hw : w + j ≤ n) :
     _ = (Nat.choose n w * Nat.factorial w * Nat.factorial (n - w)) *
           (Nat.choose w j * Nat.factorial j * Nat.factorial (w - j)) *
           (Nat.choose (n - w) j * Nat.factorial j * Nat.factorial (n - w - j)) *
-          (Nat.factorial (2 * j) * Nat.factorial (n - 2 * j)) := by
-        rw [h4, h5, h6]; ring
+          (Nat.factorial (2 * j) * Nat.factorial (n - 2 * j)) := by grind
     _ = Nat.choose n w * (Nat.choose w j * Nat.choose (n - w) j) *
           (Nat.factorial (2 * j) * Nat.factorial (n - 2 * j) *
             (Nat.factorial j * Nat.factorial j) *
@@ -524,8 +468,7 @@ lemma jDist_add_le {n w : ℕ} (A B : WSub n w) : w + jDist A B ≤ n := by
     simpa [Finset.card_univ, Fintype.card_fin] using Finset.card_le_card hsub
   have hu : (A.1 ∪ B.1).card = w + jDist A B := by
     have hdisj : Disjoint A.1 (B.1 \ A.1) := disjoint_sdiff_self_right
-    have heq : A.1 ∪ B.1 = A.1 ∪ (B.1 \ A.1) := by
-      ext i; simp only [Finset.mem_union, Finset.mem_sdiff]; tauto
+    have heq : A.1 ∪ B.1 = A.1 ∪ (B.1 \ A.1) := by grind
     have hsym := jDist_symm A B
     rw [heq, Finset.card_union_of_disjoint hdisj, A.2]
     dsimp [jDist] at hsym ⊢
@@ -585,12 +528,6 @@ lemma opToMatrix_mul {α : Type*} [Fintype α] [DecidableEq α]
   ext A B
   simp only [opToMatrix, ContinuousLinearMap.comp_apply, Matrix.mul_apply]
   exact (opToMatrix_mulVec S (T (EuclideanSpace.basisFun α ℝ B)) A).symm
-
-lemma opToMatrix_id {α : Type*} [Fintype α] [DecidableEq α] :
-    opToMatrix (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ α)) = 1 := by
-  ext A B
-  simp [opToMatrix, ContinuousLinearMap.id_apply, EuclideanSpace.basisFun_apply,
-    Matrix.one_apply, PiLp.single_apply]
 
 lemma opToMatrix_starProjection_symm {α : Type*} [Fintype α] [DecidableEq α]
     (K : Submodule ℝ (EuclideanSpace ℝ α)) (A B : α) :
@@ -726,11 +663,7 @@ lemma HSub_step {n w k : ℕ} (hk : k + 1 ≤ w) : HSub n w k ≤ HSub n w (k + 
     rw [eucl_sum_apply]
     simp only [PiLp.smul_apply, smul_eq_mul, indVec, PiLp.toLp_apply]
     by_cases hUA : U ⊆ A.1
-    · have hfilter : (Finset.univ \ U).filter (fun i => insert i U ⊆ A.1) = A.1 \ U := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_univ, true_and,
-          Finset.insert_subset_iff, hUA, and_true]
-        tauto
+    · have hfilter : (Finset.univ \ U).filter (fun i => insert i U ⊆ A.1) = A.1 \ U := by grind
       rw [if_pos hUA, mul_one]
       have hconst : ∀ i ∈ (Finset.univ \ U).filter (fun i => insert i U ⊆ A.1),
           (if insert i U ⊆ A.1 then (1 : ℝ) else 0) = 1 := fun i hi =>
@@ -744,8 +677,7 @@ lemma HSub_step {n w k : ℕ} (hk : k + 1 ≤ w) : HSub n w k ≤ HSub n w (k + 
         _ = ∑ _ ∈ A.1 \ U, (1 : ℝ) := by
             rw [Finset.sum_congr rfl hconst, hfilter]
         _ = ((A.1 \ U).card : ℝ) := by simp
-        _ = ((w - k : ℕ) : ℝ) := by
-            rw [Finset.card_sdiff_of_subset hUA, A.2, hU]
+        _ = ((w - k : ℕ) : ℝ) := by grind
     · rw [if_neg hUA, mul_zero]
       refine Finset.sum_eq_zero fun i _ => ?_
       rw [if_neg]
@@ -773,25 +705,6 @@ lemma HSub_mono {n w k l : ℕ} (hkl : k ≤ l) (hl : l ≤ w) :
     rcases Nat.eq_or_lt_of_le hkl with rfl | hlt
     · exact le_rfl
     · exact le_trans (ih (by omega) (by omega)) (HSub_step hl)
-
-lemma HSub_top (n w : ℕ) : HSub n w w = ⊤ := by
-  rw [eq_top_iff]
-  intro v _
-  have hv : v = ∑ A : WSub n w, v A • EuclideanSpace.basisFun (WSub n w) ℝ A := by
-    have h := (EuclideanSpace.basisFun (WSub n w) ℝ).sum_repr v
-    simpa [EuclideanSpace.basisFun_repr] using h.symm
-  rw [hv]
-  refine Submodule.sum_mem _ fun A _ => Submodule.smul_mem _ _ ?_
-  have heq : EuclideanSpace.basisFun (WSub n w) ℝ A = indVec n w A.1 := by
-    ext B
-    simp only [EuclideanSpace.basisFun_apply, PiLp.single_apply, indVec, PiLp.toLp_apply]
-    by_cases hAB : A = B
-    · subst hAB; simp
-    · rw [if_neg (Ne.symm hAB), if_neg]
-      intro hsub
-      exact hAB (Subtype.ext (Finset.eq_of_subset_of_card_le hsub (by rw [A.2, B.2])))
-  rw [heq]
-  exact indVec_mem_HSub A.2
 
 lemma VSub_le_HSub (n w k : ℕ) : VSub n w k ≤ HSub n w k := by
   cases k with
@@ -835,63 +748,6 @@ lemma projMat_mul_self (n w k : ℕ) : projMat n w k * projMat n w k = projMat n
   congr 1
   exact (VSub n w k).isIdempotentElem_starProjection
 
-lemma sum_projMat_eq_one (n w : ℕ) :
-    ∑ k ∈ Finset.range (w + 1), projMat n w k = 1 := by
-  have hsum : ∀ m ≤ w, ∀ x : EuclideanSpace ℝ (WSub n w), x ∈ HSub n w m →
-      ∑ k ∈ Finset.range (m + 1), (VSub n w k).starProjection x = x := by
-    intro m
-    induction m with
-    | zero =>
-      intro _ x hx
-      simpa [VSub] using (HSub n w 0).starProjection_eq_self_iff.mpr hx
-    | succ m ih =>
-      intro hm x hx
-      have hdecomp : x = (HSub n w m).starProjection x +
-          (x - (HSub n w m).starProjection x) := by abel
-      have h1 : (HSub n w m).starProjection x ∈ HSub n w m := Submodule.starProjection_apply_mem _ _
-      have h2 : x - (HSub n w m).starProjection x ∈ VSub n w (m + 1) := by
-        refine ⟨sub_mem hx (HSub_step hm h1), ?_⟩
-        exact (HSub n w m).sub_starProjection_mem_orthogonal x
-      have hsum1 : ∑ k ∈ Finset.range (m + 1), (VSub n w k).starProjection x =
-          (HSub n w m).starProjection x := by
-        have hp : ∀ k ≤ m, (VSub n w k).starProjection x =
-            (VSub n w k).starProjection ((HSub n w m).starProjection x) := by
-          intro k hk
-          have hVk : VSub n w k ≤ HSub n w m :=
-            le_trans (VSub_le_HSub n w k) (HSub_mono hk (by omega))
-          have hsub : x - (HSub n w m).starProjection x ∈ (HSub n w m)ᗮ :=
-            (HSub n w m).sub_starProjection_mem_orthogonal x
-          have hsubVk : x - (HSub n w m).starProjection x ∈ (VSub n w k)ᗮ :=
-            Submodule.orthogonal_le hVk hsub
-          have hz : (VSub n w k).starProjection (x - (HSub n w m).starProjection x) = 0 :=
-            (Submodule.starProjection_apply_eq_zero_iff (VSub n w k)).mpr hsubVk
-          rw [map_sub, sub_eq_zero] at hz
-          exact hz
-        calc ∑ k ∈ Finset.range (m + 1), (VSub n w k).starProjection x
-            = ∑ k ∈ Finset.range (m + 1),
-                (VSub n w k).starProjection ((HSub n w m).starProjection x) := by
-              refine Finset.sum_congr rfl fun k hk => hp k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
-          _ = (HSub n w m).starProjection x := ih (by omega) _ h1
-      have hlast : (VSub n w (m + 1)).starProjection x = x - (HSub n w m).starProjection x := by
-        nth_rw 1 [hdecomp]
-        rw [map_add, (VSub n w (m + 1)).starProjection_eq_self_iff.mpr h2]
-        have hz : (VSub n w (m + 1)).starProjection ((HSub n w m).starProjection x) = 0 := by
-          rw [Submodule.starProjection_apply_eq_zero_iff]
-          intro y hy
-          rw [real_inner_comm]
-          exact (Submodule.mem_orthogonal _ _).mp (Submodule.mem_inf.mp hy).2 _ h1
-        rw [hz, zero_add]
-      rw [Finset.sum_range_succ, hsum1, hlast]
-      abel
-  ext A B
-  rw [← opToMatrix_id, Matrix.sum_apply]
-  have hB : EuclideanSpace.basisFun (WSub n w) ℝ B ∈ HSub n w w := by
-    rw [HSub_top]; trivial
-  have heq := hsum w le_rfl (EuclideanSpace.basisFun (WSub n w) ℝ B) hB
-  simp only [projMat, opToMatrix, ContinuousLinearMap.id_apply]
-  rw [← eucl_sum_apply]
-  exact congr_arg (fun v => v A) heq
-
 /-- Up incidence operator `U_r : (WSub n r → ℝ) → (WSub n (r + 1) → ℝ)`. -/
 def upOp (n r : ℕ) (c : WSub n r → ℝ) : WSub n (r + 1) → ℝ :=
   fun V => ∑ U : WSub n r, if U.1 ⊆ V.1 then c U else 0
@@ -924,9 +780,7 @@ lemma downOp_upOp_identity {n m : ℕ} (hm : m + 1 ≤ n) (c : WSub n (m + 1) �
           (if U.1 ⊆ W.1 then ∑ V : WSub n (m + 1), if V.1 ⊆ W.1 then c V else 0 else 0) =
           ∑ V : WSub n (m + 1), if U.1 ⊆ W.1 ∧ V.1 ⊆ W.1 then c V else 0 := by
         intro W
-        by_cases hU : U.1 ⊆ W.1
-        · simp [hU]
-        · simp [hU]
+        by_cases hU : U.1 ⊆ W.1 <;> simp [hU]
       simp_rw [hpull]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun V _ => ?_
@@ -948,11 +802,7 @@ lemma downOp_upOp_identity {n m : ℕ} (hm : m + 1 ≤ n) (c : WSub n (m + 1) �
         have hbij : (Finset.univ.filter fun W : WSub n (m + 2) => U.1 ⊆ W.1 ∧ U.1 ⊆ W.1).card =
             (Finset.powersetCard 1 (Finset.univ \ U.1)).card := by
           refine Finset.card_bij (fun W _ => W.1 \ U.1) ?_ ?_ ?_
-          · intro W hW
-            have hUW : U.1 ⊆ W.1 := (Finset.mem_filter.mp hW).2.1
-            refine Finset.mem_powersetCard.mpr ⟨fun x hx => ?_, ?_⟩
-            · exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, (Finset.mem_sdiff.mp hx).2⟩
-            · rw [Finset.card_sdiff_of_subset hUW, W.2, U.2]; omega
+          · grind
           · intro W₁ hW₁ W₂ hW₂ heq
             have h1 : U.1 ⊆ W₁.1 := (Finset.mem_filter.mp hW₁).2.1
             have h2 : U.1 ⊆ W₂.1 := (Finset.mem_filter.mp hW₂).2.1
@@ -973,10 +823,7 @@ lemma downOp_upOp_identity {n m : ℕ} (hm : m + 1 ≤ n) (c : WSub n (m + 1) �
           Finset.card_univ, Fintype.card_fin, U.2, Nat.choose_one_right]
       · by_cases hinter : (U.1 ∩ V.1).card = m
         · rw [if_neg hVU, if_pos hinter, zero_add]
-          have hcardUV : (U.1 ∪ V.1).card = m + 2 := by
-            have h := Finset.card_union_add_card_inter U.1 V.1
-            rw [U.2, V.2, hinter] at h
-            omega
+          have hcardUV : (U.1 ∪ V.1).card = m + 2 := by grind
           have hfilt : (Finset.univ.filter fun W : WSub n (m + 2) => U.1 ⊆ W.1 ∧ V.1 ⊆ W.1) =
               {⟨U.1 ∪ V.1, hcardUV⟩} := by
             ext W
@@ -985,8 +832,7 @@ lemma downOp_upOp_identity {n m : ℕ} (hm : m + 1 ≤ n) (c : WSub n (m + 1) �
             · rintro ⟨hUW, hVW⟩
               exact Subtype.ext (Finset.eq_of_subset_of_card_le (Finset.union_subset hUW hVW)
                 (by rw [W.2, hcardUV])).symm
-            · rintro rfl
-              exact ⟨Finset.subset_union_left, Finset.subset_union_right⟩
+            · grind
           rw [hfilt, Finset.card_singleton]
           simp
         · rw [if_neg hVU, if_neg hinter, zero_add]
@@ -1027,9 +873,7 @@ lemma downOp_upOp_identity {n m : ℕ} (hm : m + 1 ≤ n) (c : WSub n (m + 1) �
           (if T.1 ⊆ U.1 then ∑ V : WSub n (m + 1), if T.1 ⊆ V.1 then c V else 0 else 0) =
           ∑ V : WSub n (m + 1), if T.1 ⊆ U.1 ∧ T.1 ⊆ V.1 then c V else 0 := by
         intro T
-        by_cases hU : T.1 ⊆ U.1
-        · simp [hU]
-        · simp [hU]
+        by_cases hU : T.1 ⊆ U.1 <;> simp [hU]
       simp_rw [hpull]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun V _ => ?_
@@ -1051,10 +895,8 @@ lemma downOp_upOp_identity {n m : ℕ} (hm : m + 1 ≤ n) (c : WSub n (m + 1) �
         have hbij : (Finset.univ.filter fun T : WSub n m => T.1 ⊆ U.1 ∧ T.1 ⊆ U.1).card =
             (Finset.powersetCard m U.1).card := by
           refine Finset.card_bij (fun T _ => T.1) ?_ ?_ ?_
-          · intro T hT
-            exact Finset.mem_powersetCard.mpr ⟨(Finset.mem_filter.mp hT).2.1, T.2⟩
-          · intro T₁ _ T₂ _ heq
-            exact Subtype.ext heq
+          · grind
+          · grind
           · intro T hT
             rcases Finset.mem_powersetCard.mp hT with ⟨hTU, hTcard⟩
             exact ⟨⟨T, hTcard⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hTU, hTU⟩, rfl⟩
@@ -1069,8 +911,7 @@ lemma downOp_upOp_identity {n m : ℕ} (hm : m + 1 ≤ n) (c : WSub n (m + 1) �
             · rintro ⟨hTU, hTV⟩
               exact Subtype.ext (Finset.eq_of_subset_of_card_le (Finset.subset_inter hTU hTV)
                 (by rw [hinter, T.2]))
-            · rintro rfl
-              exact ⟨Finset.inter_subset_left, Finset.inter_subset_right⟩
+            · grind
           rw [hfilt, Finset.card_singleton]
           simp
         · rw [if_neg hVU, if_neg hinter, zero_add]
@@ -1121,14 +962,13 @@ lemma upOp_injective {n r : ℕ} (hr : 2 * r < n) :
       simp only [upOp, Pi.zero_apply] at h0
       have hsum : (∑ T : WSub n 0, if T.1 ⊆ {i} then c T else 0) = c U := by
         rw [Finset.sum_eq_single U]
-        · rw [if_pos (by rw [hU]; exact Finset.empty_subset _)]
+        · grind
         · intro T _ hTU
           exfalso
           apply hTU
           ext1
           rw [hU, Finset.card_eq_zero.mp T.2]
-        · intro h
-          exact False.elim (h (Finset.mem_univ U))
+        · grind
       rw [hsum] at h0
       exact h0
     | succ m =>
@@ -1148,19 +988,16 @@ lemma upOp_injective {n r : ℕ} (hr : 2 * r < n) :
         conv_lhs at hadj => rw [hc]
         simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero] at hadj
         calc ∑ U : WSub n (m + 1), c U * downOp n (m + 1) (upOp n (m + 1) c) U
-            = ∑ U : WSub n (m + 1), downOp n (m + 1) (upOp n (m + 1) c) U * c U := by
-              refine Finset.sum_congr rfl fun U _ => mul_comm _ _
+            = ∑ U : WSub n (m + 1), downOp n (m + 1) (upOp n (m + 1) c) U * c U := by grind
           _ = 0 := hadj.symm
       have hnonneg : 0 ≤ ∑ U : WSub n (m + 1), c U * upOp n m (downOp n m c) U := by
         have hadj := upOp_adjoint_downOp n m (downOp n m c) c
         calc (0 : ℝ) ≤ ∑ T : WSub n m, (downOp n m c T) ^ 2 :=
               Finset.sum_nonneg fun T _ => sq_nonneg _
-          _ = ∑ T : WSub n m, downOp n m c T * downOp n m c T := by
-              refine Finset.sum_congr rfl fun T _ => sq _
+          _ = ∑ T : WSub n m, downOp n m c T * downOp n m c T := by grind
           _ = ∑ U : WSub n (m + 1), c U * upOp n m (downOp n m c) U := hadj.symm
       simp_rw [mul_sub, Finset.sum_sub_distrib, h0_left, zero_sub] at hsum1
-      have hle : ((n : ℝ) - 2 * ((m + 1 : ℕ) : ℝ)) * ∑ U : WSub n (m + 1), (c U) ^ 2 ≤ 0 := by
-        linarith
+      have hle : ((n : ℝ) - 2 * ((m + 1 : ℕ) : ℝ)) * ∑ U : WSub n (m + 1), (c U) ^ 2 ≤ 0 := by grind
       have hpos : 0 < (n : ℝ) - 2 * ((m + 1 : ℕ) : ℝ) := by
         have hlt_nat : 2 * (m + 1) < n := hr
         have hlt_real : ((2 * (m + 1) : ℕ) : ℝ) < (n : ℝ) := Nat.cast_lt.mpr hlt_nat
@@ -1210,17 +1047,12 @@ lemma iterUp_eq {n k d : ℕ} (c : WSub n k → ℝ) (V : WSub n (k + d)) :
       intro hsub
       apply hUV
       exact Subtype.ext (Finset.eq_of_subset_of_card_le hsub (by rw [U.2, V'.2]))
-    · intro h
-      exact False.elim (h (Finset.mem_univ V'))
+    · grind
   | succ d ih =>
     simp only [iterUp, upOp]
     have h1 : (∑ T : WSub n (k + d), if T.1 ⊆ V.1 then iterUp n k d c T else 0) =
         ∑ T : WSub n (k + d), if T.1 ⊆ V.1 then
-          (Nat.factorial d : ℝ) * ∑ U : WSub n k, if U.1 ⊆ T.1 then c U else 0 else 0 := by
-      refine Finset.sum_congr rfl fun T _ => ?_
-      split_ifs with hT
-      · exact ih T
-      · rfl
+          (Nat.factorial d : ℝ) * ∑ U : WSub n k, if U.1 ⊆ T.1 then c U else 0 else 0 := by grind
     rw [h1]
     have hswap : (∑ T : WSub n (k + d), if T.1 ⊆ V.1 then
           (Nat.factorial d : ℝ) * ∑ U : WSub n k, if U.1 ⊆ T.1 then c U else 0 else 0) =
@@ -1233,9 +1065,7 @@ lemma iterUp_eq {n k d : ℕ} (c : WSub n k → ℝ) (V : WSub n (k + d)) :
           (Nat.factorial d : ℝ) * ∑ U : WSub n k,
             if U.1 ⊆ T.1 ∧ T.1 ⊆ V.1 then c U else 0 := by
         intro T
-        by_cases hT : T.1 ⊆ V.1
-        · simp [hT]
-        · simp [hT]
+        by_cases hT : T.1 ⊆ V.1 <;> simp [hT]
       simp_rw [hpull, ← Finset.mul_sum]
       congr 1
       rw [Finset.sum_comm]
@@ -1255,21 +1085,13 @@ lemma iterUp_eq {n k d : ℕ} (c : WSub n k → ℝ) (V : WSub n (k + d)) :
         have hbij : (Finset.univ.filter fun T : WSub n (k + d) => U.1 ⊆ T.1 ∧ T.1 ⊆ V.1).card =
             (Finset.powersetCard 1 (V.1 \ U.1)).card := by
           refine Finset.card_bij (fun T _ => V.1 \ T.1) ?_ ?_ ?_
-          · intro T hT
-            have hTV : T.1 ⊆ V.1 := (Finset.mem_filter.mp hT).2.2
-            have hUT : U.1 ⊆ T.1 := (Finset.mem_filter.mp hT).2.1
-            refine Finset.mem_powersetCard.mpr ⟨fun x hx => ?_, ?_⟩
-            · exact Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hx).1,
-                fun hxU => (Finset.mem_sdiff.mp hx).2 (hUT hxU)⟩
-            · rw [Finset.card_sdiff_of_subset hTV, V.2, T.2]; omega
+          · grind
           · intro T₁ hT₁ T₂ hT₂ heq
             have h1 : T₁.1 ⊆ V.1 := (Finset.mem_filter.mp hT₁).2.2
             have h2 : T₂.1 ⊆ V.1 := (Finset.mem_filter.mp hT₂).2.2
             ext1
-            have hs1 : V.1 \ (V.1 \ T₁.1) = T₁.1 := by
-              ext x; simp only [Finset.mem_sdiff]; exact ⟨fun ⟨hxV, h⟩ => by_contra fun hx1 => h ⟨hxV, hx1⟩, fun hx1 => ⟨h1 hx1, fun ⟨_, h⟩ => h hx1⟩⟩
-            have hs2 : V.1 \ (V.1 \ T₂.1) = T₂.1 := by
-              ext x; simp only [Finset.mem_sdiff]; exact ⟨fun ⟨hxV, h⟩ => by_contra fun hx2 => h ⟨hxV, hx2⟩, fun hx2 => ⟨h2 hx2, fun ⟨_, h⟩ => h hx2⟩⟩
+            have hs1 : V.1 \ (V.1 \ T₁.1) = T₁.1 := by grind
+            have hs2 : V.1 \ (V.1 \ T₂.1) = T₂.1 := by grind
             rw [← hs1, ← hs2, heq]
           · intro D hD
             rcases Finset.mem_powersetCard.mp hD with ⟨hDsub, hDcard⟩
@@ -1278,8 +1100,7 @@ lemma iterUp_eq {n k d : ℕ} (c : WSub n k → ℝ) (V : WSub n (k + d)) :
               rw [Finset.disjoint_left]
               intro x hxD hxU
               exact (Finset.mem_sdiff.mp (hDsub hxD)).2 hxU
-            have hTcard : (V.1 \ D).card = k + d := by
-              rw [Finset.card_sdiff_of_subset hDV, V.2, hDcard]; omega
+            have hTcard : (V.1 \ D).card = k + d := by grind
             refine ⟨⟨V.1 \ D, hTcard⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _,
               ⟨fun x hxU => Finset.mem_sdiff.mpr ⟨hUV hxU, fun hxD => Finset.disjoint_left.mp hdisj hxD hxU⟩,
                Finset.sdiff_subset⟩⟩, ?_⟩
@@ -1288,10 +1109,7 @@ lemma iterUp_eq {n k d : ℕ} (c : WSub n k → ℝ) (V : WSub n (k + d)) :
           Nat.choose_one_right]
         omega
       · rw [if_neg hUV]
-        have hfilt : (Finset.univ.filter fun T : WSub n (k + d) => U.1 ⊆ T.1 ∧ T.1 ⊆ V.1) = ∅ := by
-          rw [Finset.filter_eq_empty_iff]
-          intro T _ ⟨hUT, hTV⟩
-          exact hUV (Finset.Subset.trans hUT hTV)
+        have hfilt : (Finset.univ.filter fun T : WSub n (k + d) => U.1 ⊆ T.1 ∧ T.1 ⊆ V.1) = ∅ := by grind
         rw [hfilt]
         simp
     simp_rw [hcount]
@@ -1722,7 +1540,7 @@ lemma jAdjMatrix_mulVec_VSub {n w k : ℕ} (hk : k ≤ w) (hw : w ≤ n)
       (Submodule.mem_orthogonal _ _).mp horth _ hmem
     exact sub_eq_zero.mp (inner_self_eq_zero.mp hinner0)
 
-lemma jAdjMatrix_mul_projMat {n w k : ℕ} (hk : k ≤ w) (hw : w ≤ n) :
+lemma jAdjMatrix_mul_projMat {n w k : ℕ} (hk : k ≤ w := by omega) (hw : w ≤ n := by omega) :
     jAdjMatrix n w * projMat n w k = jTheta n w k • projMat n w k := by
   ext A B
   simp only [Matrix.mul_apply, projMat, opToMatrix, Matrix.smul_apply, smul_eq_mul]
@@ -2179,7 +1997,7 @@ lemma invariant_eq_sum_distMat (n w : ℕ) (M : Matrix (WSub n w) (WSub n w) ℝ
     rw [if_neg (fun h => hne (Fin.ext h.symm)), mul_zero]
   · intro h; exact False.elim (h (Finset.mem_univ r₀))
 
-lemma choose_pred_lt {n k : ℕ} (hk1 : 1 ≤ k) (hkn : 2 * k ≤ n) :
+lemma choose_pred_lt {n k : ℕ} (hk1 : 1 ≤ k := by omega) (hkn : 2 * k ≤ n := by omega) :
     Nat.choose n (k - 1) < Nat.choose n k := by
   have h1 := Nat.choose_mul_factorial_mul_factorial (show k ≤ n by omega)
   have h2 := Nat.choose_mul_factorial_mul_factorial (show k - 1 ≤ n by omega)
@@ -2208,7 +2026,7 @@ lemma choose_pred_lt {n k : ℕ} (hk1 : 1 ≤ k) (hkn : 2 * k ≤ n) :
   have hlt : k < n - (k - 1) := by omega
   nlinarith
 
-lemma eVal_zero_pos {n w k : ℕ} (hk : k ≤ w) (hwn : 2 * w ≤ n) :
+lemma eVal_zero_pos {n w k : ℕ} (hwn : 2 * w ≤ n) (hk : k ≤ w := by omega) :
     0 < eVal n w k 0 := by
   rw [eVal_zero hk hwn]
   apply div_pos
@@ -2218,7 +2036,7 @@ lemma eVal_zero_pos {n w k : ℕ} (hk : k ≤ w) (hwn : 2 * w ≤ n) :
       | succ m =>
         simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
           Nat.add_sub_cancel]
-        have hlt := choose_pred_lt (n := n) (k := m + 1) (by omega) (by omega)
+        have hlt := choose_pred_lt (n := n) (k := m + 1)
         simp only [Nat.add_sub_cancel] at hlt
         omega
   · exact_mod_cast Nat.choose_pos (by omega : w ≤ n)
@@ -2229,7 +2047,7 @@ lemma projMat_ne_zero {n w k : ℕ} (hk : k ≤ w) (hwn : 2 * w ≤ n) :
   let A := canonA n w (by omega)
   have hA : projMat n w k A A = 0 := by rw [h0]; rfl
   rw [projMat_eq_eVal A A, jDist_eq_zero_iff.mpr rfl] at hA
-  exact ne_of_gt (eVal_zero_pos hk hwn) hA
+  exact ne_of_gt (eVal_zero_pos hwn hk) hA
 
 lemma projMat_linearIndependent {n w : ℕ} (hwn : 2 * w ≤ n) :
     LinearIndependent ℝ (fun k : Fin (w + 1) => projMat n w k.1) := by
@@ -2327,11 +2145,7 @@ lemma diagCoordMat_mulVec_HSub {n w m : ℕ} (i : Fin n) (hm : m + 1 ≤ w)
       ext A
       simp only [Matrix.mulVec, dotProduct, diagCoordMat, indVec, PiLp.toLp_apply]
       rw [Finset.sum_eq_single A]
-      · by_cases hiA : i ∈ A.1 <;> by_cases hUA : U ⊆ A.1
-        · simp [hiA, hUA, Finset.insert_subset_iff]
-        · simp [hiA, hUA, Finset.insert_subset_iff]
-        · simp [hiA, hUA, Finset.insert_subset_iff]
-        · simp [hiA, hUA, Finset.insert_subset_iff]
+      · by_cases hiA : i ∈ A.1 <;> by_cases hUA : U ⊆ A.1 <;> simp [hiA, hUA, Finset.insert_subset_iff]
       · intro B _ hBA
         rw [if_neg (fun h => hBA h.1.symm), zero_mul]
       · intro h; exact False.elim (h (Finset.mem_univ A))
@@ -2405,7 +2219,7 @@ lemma projMat_mul_diag_mul_projMat_eq_zero {n w k m : ℕ} (i : Fin n)
       rw [hEm, hEk, hDi]
     rw [← htr, hsym, Matrix.transpose_zero]
 
-lemma jDist_mul_projMat_three_terms {n w k : ℕ} (hk : k ≤ w) (hwn : 2 * w ≤ n) :
+lemma jDist_mul_projMat_three_terms {n w k : ℕ} (hwn : 2 * w ≤ n) (hk : k ≤ w := by omega) :
     ∃ c : Fin (w + 1) → ℝ,
       (fun A B : WSub n w => (jDist A B : ℝ) * projMat n w k A B) =
         ∑ m : Fin (w + 1), c m • projMat n w m.1 ∧
@@ -2450,7 +2264,7 @@ noncomputable def jC (n w k : ℕ) : ℝ :=
     ((k : ℝ) * ((w - k + 1 : ℕ) : ℝ) * ((n - w - k + 1 : ℕ) : ℝ)) /
       (((n - 2 * k + 2 : ℕ) : ℝ) * ((n - 2 * k + 1 : ℕ) : ℝ))
 
-lemma jA_mul_eVal_zero {n w k : ℕ} (hk : k + 1 ≤ w) (hwn : 2 * w ≤ n) :
+lemma jA_mul_eVal_zero {n w k : ℕ} (hwn : 2 * w ≤ n) (hk : k + 1 ≤ w := by omega) :
     jA n w k * eVal n w k 0 = jC n w (k + 1) * eVal n w (k + 1) 0 := by
   rw [eVal_zero (by omega) hwn, eVal_zero hk hwn]
   have hk_mul : ((n - k + 1 : ℕ) : ℝ) *
@@ -2461,7 +2275,7 @@ lemma jA_mul_eVal_zero {n w k : ℕ} (hk : k + 1 ≤ w) (hwn : 2 * w ≤ n) :
     | succ m =>
       simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
         Nat.add_sub_cancel]
-      have hlt := choose_pred_lt (n := n) (k := m + 1) (by omega) (by omega)
+      have hlt := choose_pred_lt (n := n) (k := m + 1)
       simp only [Nat.add_sub_cancel] at hlt
       have h1 := Nat.choose_mul_factorial_mul_factorial (show m + 1 ≤ n by omega)
       have h2 := Nat.choose_mul_factorial_mul_factorial (show m ≤ n by omega)
@@ -2499,7 +2313,7 @@ lemma jA_mul_eVal_zero {n w k : ℕ} (hk : k + 1 ≤ w) (hwn : 2 * w ≤ n) :
   have hk1_mul : ((k + 1 : ℕ) : ℝ) *
       ((Nat.choose n (k + 1) - Nat.choose n k : ℕ) : ℝ) =
       ((n - 2 * k - 1 : ℕ) : ℝ) * (Nat.choose n k : ℝ) := by
-    have hlt := choose_pred_lt (n := n) (k := k + 1) (by omega) (by omega)
+    have hlt := choose_pred_lt (n := n) (k := k + 1)
     simp only [Nat.add_sub_cancel] at hlt
     have h1 := Nat.choose_mul_factorial_mul_factorial (show k + 1 ≤ n by omega)
     have h2 := Nat.choose_mul_factorial_mul_factorial (show k ≤ n by omega)
@@ -2558,7 +2372,7 @@ lemma jA_mul_eVal_zero {n w k : ℕ} (hk : k + 1 ≤ w) (hwn : 2 * w ≤ n) :
   push_cast
   field_simp [hd1, hd2, hd_sub, hcw, hne1, hne2]
 
-lemma jAdjMatrix_sq_apply {n w : ℕ} (hw1 : 1 ≤ w) (hw : w + 1 ≤ n) (A B : WSub n w) :
+lemma jAdjMatrix_sq_apply {n w : ℕ} (A B : WSub n w) (hw1 : 1 ≤ w := by omega) (hw : w + 1 ≤ n := by omega) :
     (jAdjMatrix n w * jAdjMatrix n w) A B =
       if jDist A B = 0 then (w : ℝ) * ((n : ℝ) - w)
       else if jDist A B = 1 then (n : ℝ) - 2
@@ -3049,104 +2863,6 @@ lemma jAdjMatrix_sq_apply {n w : ℕ} (hw1 : 1 ≤ w) (hw : w + 1 ≤ n) (A B : 
           omega
         rw [hfilt, Finset.card_empty, Nat.cast_zero]
 
-lemma jDist_mul_projMat_formula_zero {n w : ℕ} (hw1 : 1 ≤ w) (hwn : 2 * w ≤ n) :
-    (fun A B : WSub n w => (jDist A B : ℝ) * projMat n w 0 A B) =
-      jA n w 0 • projMat n w 0 - jC n w 1 • projMat n w 1 := by
-  obtain ⟨c, hc, hzero⟩ := jDist_mul_projMat_three_terms (n := n) (w := w) (k := 0) (by omega) hwn
-  let M : Matrix (WSub n w) (WSub n w) ℝ := fun A B => (jDist A B : ℝ) * projMat n w 0 A B
-  have hc_sum : M = c ⟨0, by omega⟩ • projMat n w 0 + c ⟨1, by omega⟩ • projMat n w 1 := by
-    change M = ∑ m : Fin (w + 1), c m • projMat n w m.1 at hc
-    rw [hc]
-    have hsplit : ∑ m : Fin (w + 1), c m • projMat n w m.1 =
-        c ⟨0, by omega⟩ • projMat n w 0 + c ⟨1, by omega⟩ • projMat n w 1 := by
-      have h01 : (⟨0, by omega⟩ : Fin (w + 1)) ≠ ⟨1, by omega⟩ := by simp
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨0, by omega⟩ : Fin (w + 1)))]
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨h01.symm, Finset.mem_univ _⟩)]
-      have hrest : ∑ m ∈ (Finset.univ.erase (⟨0, by omega⟩ : Fin (w + 1))).erase ⟨1, by omega⟩,
-          c m • projMat n w m.1 = 0 := by
-        refine Finset.sum_eq_zero fun m hm => ?_
-        have hne1 : m.1 ≠ 1 := fun h => (Finset.mem_erase.mp hm).1 (Fin.ext h)
-        have hne0 : m.1 ≠ 0 := fun h =>
-          (Finset.mem_erase.mp (Finset.mem_erase.mp hm).2).1 (Fin.ext h)
-        have hm2 : 2 ≤ m.1 := by omega
-        rw [hzero m (Or.inl hm2), zero_smul]
-      rw [hrest, add_zero]
-    exact hsplit
-  let A₀ := canonA n w (by omega)
-  have heq0 : c ⟨0, by omega⟩ * eVal n w 0 0 + c ⟨1, by omega⟩ * eVal n w 1 0 = 0 := by
-    have hAA := congr_fun (congr_fun hc_sum A₀) A₀
-    have hM0 : M A₀ A₀ = 0 := by simp [M, jDist_eq_zero_iff.mpr rfl]
-    have hE0 : projMat n w 0 A₀ A₀ = eVal n w 0 0 := by rw [projMat_eq_eVal A₀ A₀, jDist_eq_zero_iff.mpr rfl]
-    have hE1 : projMat n w 1 A₀ A₀ = eVal n w 1 0 := by rw [projMat_eq_eVal A₀ A₀, jDist_eq_zero_iff.mpr rfl]
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hM0, hE0, hE1] at hAA
-    exact hAA.symm
-  have heq1 : c ⟨0, by omega⟩ * jTheta n w 0 * eVal n w 0 0 +
-      c ⟨1, by omega⟩ * jTheta n w 1 * eVal n w 1 0 = jTheta n w 0 * eVal n w 0 0 := by
-    have hmul : jAdjMatrix n w * M =
-        (c ⟨0, by omega⟩ * jTheta n w 0) • projMat n w 0 +
-        (c ⟨1, by omega⟩ * jTheta n w 1) • projMat n w 1 := by
-      conv_lhs => rw [hc_sum]
-      rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
-        jAdjMatrix_mul_projMat (by omega) (by omega),
-        jAdjMatrix_mul_projMat (by omega) (by omega), smul_smul, smul_smul]
-    have hlhs : (jAdjMatrix n w * M) A₀ A₀ = jTheta n w 0 * eVal n w 0 0 := by
-      have he : (jAdjMatrix n w * M) A₀ A₀ = (jAdjMatrix n w * projMat n w 0) A₀ A₀ := by
-        simp only [Matrix.mul_apply]
-        refine Finset.sum_congr rfl fun B _ => ?_
-        dsimp [jAdjMatrix, M]
-        by_cases h1 : jDist A₀ B = 1
-        · have hsym : jDist B A₀ = 1 := by rw [jDist_symm]; exact h1
-          simp [h1, hsym]
-        · simp [h1]
-      rw [he, jAdjMatrix_mul_projMat (by omega) (by omega), Matrix.smul_apply, smul_eq_mul,
-        projMat_eq_eVal A₀ A₀, jDist_eq_zero_iff.mpr rfl]
-    have hAA := congr_fun (congr_fun hmul A₀) A₀
-    have hE0 : projMat n w 0 A₀ A₀ = eVal n w 0 0 := by rw [projMat_eq_eVal A₀ A₀, jDist_eq_zero_iff.mpr rfl]
-    have hE1 : projMat n w 1 A₀ A₀ = eVal n w 1 0 := by rw [projMat_eq_eVal A₀ A₀, jDist_eq_zero_iff.mpr rfl]
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hE0, hE1] at hAA
-    rw [hlhs] at hAA
-    exact hAA.symm
-  have hrel := jA_mul_eVal_zero (n := n) (w := w) (k := 0) (by omega) hwn
-  rw [zero_add] at hrel
-  have hdiff : jTheta n w 0 - jTheta n w 1 = (n : ℝ) := by
-    simp only [jTheta, Nat.cast_zero, sub_zero, Nat.cast_one]
-    ring
-  have h_eq0 : jA n w 0 * eVal n w 0 0 + (-jC n w 1) * eVal n w 1 0 = 0 := by
-    linear_combination hrel
-  have h_eq1 : jA n w 0 * jTheta n w 0 * eVal n w 0 0 +
-      (-jC n w 1) * jTheta n w 1 * eVal n w 1 0 = jTheta n w 0 * eVal n w 0 0 := by
-    have hjA0 : jA n w 0 = (w : ℝ) * ((n : ℝ) - w) / (n : ℝ) := by
-      simp only [jA, Nat.sub_zero, Nat.cast_add, Nat.cast_one, mul_zero]
-      have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-      have hn1 : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-      rw [Nat.cast_sub (by omega : w ≤ n)]
-      field_simp [hn0, hn1]
-    have hth0 : jTheta n w 0 = (w : ℝ) * ((n : ℝ) - w) := by
-      simp [jTheta]
-    have h_th_eq : jA n w 0 * (jTheta n w 0 - jTheta n w 1) = jTheta n w 0 := by
-      rw [hdiff, hjA0, hth0]
-      have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-      field_simp [hn0]
-    linear_combination h_th_eq * eVal n w 0 0 + jTheta n w 1 * hrel
-  have he0_pos : 0 < eVal n w 0 0 := eVal_zero_pos (by omega) hwn
-  have he1_pos : 0 < eVal n w 1 0 := eVal_zero_pos (by omega) hwn
-  have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hc1 : c ⟨1, by omega⟩ = -jC n w 1 := by
-    have hd : (c ⟨1, by omega⟩ - (-jC n w 1)) * (eVal n w 1 0 * (jTheta n w 1 - jTheta n w 0)) = 0 := by
-      linear_combination heq1 - h_eq1 - jTheta n w 0 * (heq0 - h_eq0)
-    have hne : eVal n w 1 0 * (jTheta n w 1 - jTheta n w 0) ≠ 0 := by
-      rw [show jTheta n w 1 - jTheta n w 0 = -(n : ℝ) by linarith]
-      exact mul_ne_zero (ne_of_gt he1_pos) (neg_ne_zero.mpr (ne_of_gt hn_pos))
-    have hsub0 : c ⟨1, by omega⟩ - (-jC n w 1) = 0 := (mul_eq_zero.mp hd).resolve_right hne
-    linarith
-  have hc0 : c ⟨0, by omega⟩ = jA n w 0 := by
-    have hsub0 : (c ⟨0, by omega⟩ - jA n w 0) * eVal n w 0 0 = 0 := by
-      rw [hc1] at heq0
-      linarith
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hsub0).resolve_right (ne_of_gt he0_pos))
-  rw [hc0, hc1, neg_smul, ← sub_eq_add_neg] at hc_sum
-  exact hc_sum
-
 lemma vandermonde_3x3 {a b c x y z : ℝ} (hab : b < a) (hbc : c < b)
     (h0 : x + y + z = 0) (h1 : a * x + b * y + c * z = 0)
     (h2 : a ^ 2 * x + b ^ 2 * y + c ^ 2 * z = 0) :
@@ -3168,7 +2884,7 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
       (-jA n w (k - 1)) • projMat n w (k - 1) +
         (jA n w k + jC n w k) • projMat n w k -
         jC n w (k + 1) • projMat n w (k + 1) := by
-  obtain ⟨c, hc, hzero⟩ := jDist_mul_projMat_three_terms (n := n) (w := w) (k := k) (by omega) hwn
+  obtain ⟨c, hc, hzero⟩ := jDist_mul_projMat_three_terms (n := n) (w := w) (k := k) hwn
   let M : Matrix (WSub n w) (WSub n w) ℝ := fun A B => (jDist A B : ℝ) * projMat n w k A B
   let fm : Fin (w + 1) := ⟨k - 1, by omega⟩
   let f0 : Fin (w + 1) := ⟨k, by omega⟩
@@ -3220,7 +2936,7 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
       · have hsym : jDist B A₀ = 1 := by rw [jDist_symm]; exact h1
         simp [h1, hsym]
       · simp [h1]
-    rw [he, jAdjMatrix_mul_projMat (by omega) (by omega), Matrix.smul_apply, smul_eq_mul, hE_0]
+    rw [he, jAdjMatrix_mul_projMat, Matrix.smul_apply, smul_eq_mul, hE_0]
   have heq1 : c fm * jTheta n w (k - 1) * eVal n w (k - 1) 0 +
       c f0 * jTheta n w k * eVal n w k 0 +
       c fp * jTheta n w (k + 1) * eVal n w (k + 1) 0 = jTheta n w k * eVal n w k 0 := by
@@ -3230,9 +2946,9 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
         (c fp * jTheta n w (k + 1)) • projMat n w (k + 1) := by
       conv_lhs => rw [hc_sum]
       rw [Matrix.mul_add, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
-        jAdjMatrix_mul_projMat (by omega) (by omega),
-        jAdjMatrix_mul_projMat (by omega) (by omega),
-        jAdjMatrix_mul_projMat (by omega) (by omega), smul_smul, smul_smul, smul_smul]
+        jAdjMatrix_mul_projMat,
+        jAdjMatrix_mul_projMat,
+        jAdjMatrix_mul_projMat, smul_smul, smul_smul, smul_smul]
     have hAA := congr_fun (congr_fun hmul A₀) A₀
     simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hE_m, hE_0, hE_p] at hAA
     rw [hAM_eq] at hAA
@@ -3242,8 +2958,8 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
         eVal n w k 0 := by
     have hA2_E : (jAdjMatrix n w * (jAdjMatrix n w * projMat n w k)) A₀ A₀ =
         (jTheta n w k) ^ 2 * eVal n w k 0 := by
-      rw [jAdjMatrix_mul_projMat (by omega) (by omega), Matrix.mul_smul,
-        jAdjMatrix_mul_projMat (by omega) (by omega), smul_smul, Matrix.smul_apply, smul_eq_mul,
+      rw [jAdjMatrix_mul_projMat, Matrix.mul_smul,
+        jAdjMatrix_mul_projMat, smul_smul, Matrix.smul_apply, smul_eq_mul,
         hE_0, sq]
     have hA2_E_expand : (jAdjMatrix n w * (jAdjMatrix n w * projMat n w k)) A₀ A₀ =
         (w : ℝ) * ((n : ℝ) - w) * eVal n w k 0 +
@@ -3257,7 +2973,7 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
           (if jDist A₀ B = 1 then ((n : ℝ) - 2) * projMat n w k B A₀ else 0) +
           (if jDist A₀ B = 2 then 4 * projMat n w k B A₀ else 0) := by
         intro B
-        rw [jAdjMatrix_sq_apply (by omega) (by omega) A₀ B]
+        rw [jAdjMatrix_sq_apply A₀ B]
         by_cases h0 : jDist A₀ B = 0
         · rw [if_pos h0, if_pos h0, if_neg (by omega), if_neg (by omega)]; ring
         · by_cases h1 : jDist A₀ B = 1
@@ -3291,7 +3007,7 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
         rw [Finset.sum_filter]
         refine Finset.sum_congr rfl fun B _ => ?_
         split_ifs <;> simp
-      rw [← h1, jAdjMatrix_mul_projMat (by omega) (by omega), Matrix.smul_apply, smul_eq_mul, hE_0]
+      rw [← h1, jAdjMatrix_mul_projMat, Matrix.smul_apply, smul_eq_mul, hE_0]
     have hA2_M_expand : (jAdjMatrix n w * (jAdjMatrix n w * M)) A₀ A₀ =
         ((n : ℝ) - 2) * (∑ B ∈ Finset.univ.filter (fun B : WSub n w => jDist A₀ B = 1),
             projMat n w k B A₀) +
@@ -3302,7 +3018,7 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
           (if jDist A₀ B = 1 then ((n : ℝ) - 2) * projMat n w k B A₀ else 0) +
           (if jDist A₀ B = 2 then 8 * projMat n w k B A₀ else 0) := by
         intro B
-        rw [jAdjMatrix_sq_apply (by omega) (by omega) A₀ B]
+        rw [jAdjMatrix_sq_apply A₀ B]
         dsimp [M]
         rw [jDist_symm B A₀]
         by_cases h0 : jDist A₀ B = 0
@@ -3336,19 +3052,19 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
         (c fp * (jTheta n w (k + 1)) ^ 2) • projMat n w (k + 1) := by
       conv_lhs => rw [hc_sum]
       simp only [Matrix.mul_add, Matrix.mul_smul,
-        jAdjMatrix_mul_projMat (n := n) (w := w) (k := k - 1) (by omega) (by omega),
-        jAdjMatrix_mul_projMat (n := n) (w := w) (k := k) (by omega) (by omega),
-        jAdjMatrix_mul_projMat (n := n) (w := w) (k := k + 1) (by omega) (by omega),
+        jAdjMatrix_mul_projMat (n := n) (w := w) (k := k - 1),
+        jAdjMatrix_mul_projMat (n := n) (w := w) (k := k),
+        jAdjMatrix_mul_projMat (n := n) (w := w) (k := k + 1),
         smul_smul, sq]
       simp only [mul_assoc]
     have hAA := congr_fun (congr_fun hmul A₀) A₀
     simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hE_m, hE_0, hE_p] at hAA
     rw [hA2M_eq] at hAA
     exact hAA.symm
-  have hrel1 := jA_mul_eVal_zero (n := n) (w := w) (k := k - 1) (by omega) hwn
+  have hrel1 := jA_mul_eVal_zero (n := n) (w := w) (k := k - 1) hwn
   have hrel1' : jA n w (k - 1) * eVal n w (k - 1) 0 = jC n w k * eVal n w k 0 := by
     simpa [Nat.sub_add_cancel hk1] using hrel1
-  have hrel2 := jA_mul_eVal_zero (n := n) (w := w) (k := k) (by omega) hwn
+  have hrel2 := jA_mul_eVal_zero (n := n) (w := w) (k := k) hwn
   have hne1 : ((n : ℝ) - 2 * k + 2) ≠ 0 := by
     have : (2 * k : ℝ) ≤ n := by exact_mod_cast (by omega : 2 * k ≤ n)
     linarith
@@ -3478,9 +3194,9 @@ lemma jDist_mul_projMat_formula {n w k : ℕ} (hk1 : 1 ≤ k) (hkw : k + 1 ≤ w
     have : (2 * k + 2 : ℝ) ≤ n := by exact_mod_cast (by omega : 2 * k + 2 ≤ n)
     linarith
   obtain ⟨hdX0, hdY0, hdZ0⟩ := vandermonde_3x3 hgt1 hgt2 hd0 hd1 hd2
-  have hem_pos : 0 < eVal n w (k - 1) 0 := eVal_zero_pos (by omega) hwn
-  have he0_pos : 0 < eVal n w k 0 := eVal_zero_pos (by omega) hwn
-  have hep_pos : 0 < eVal n w (k + 1) 0 := eVal_zero_pos (by omega) hwn
+  have hem_pos : 0 < eVal n w (k - 1) 0 := eVal_zero_pos hwn
+  have he0_pos : 0 < eVal n w k 0 := eVal_zero_pos hwn
+  have hep_pos : 0 < eVal n w (k + 1) 0 := eVal_zero_pos hwn
   have hcm : c fm = -jA n w (k - 1) := by
     have : c fm - (-jA n w (k - 1)) = 0 := (mul_eq_zero.mp hdX0).resolve_right (ne_of_gt hem_pos)
     linarith
@@ -4209,9 +3925,9 @@ lemma hadamard_sidon_bound {n : ℕ} (hn : 10 ^ 7 ≤ n)
   let E_sum : ℝ := ∑ k ∈ Finset.Icc (t - 100) t, (testVec n k) ^ 2 * eVal n w k 0
   have hE_sum_pos : 0 < E_sum := by
     refine Finset.sum_pos' (fun k hk => mul_nonneg (sq_nonneg _)
-      (le_of_lt (eVal_zero_pos (by rw [Finset.mem_Icc] at hk; omega) hwn)))
+      (le_of_lt (eVal_zero_pos hwn (by rw [Finset.mem_Icc] at hk; omega))))
       ⟨t, Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩,
-        mul_pos (sq_pos_of_pos (testVec_pos (by omega) le_rfl)) (eVal_zero_pos (by omega) hwn)⟩
+        mul_pos (sq_pos_of_pos (testVec_pos (by omega) le_rfl)) (eVal_zero_pos hwn)⟩
   have hmu0_lb : ((1 : ℝ) / 10000) * n * E_sum ≤ mu0 := by
     have hmu0_sub : ∑ k ∈ Finset.Icc (t - 100) t, testVec n k * clzLam n k * eVal n w k 0 ≤ mu0 := by
       refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
@@ -4219,7 +3935,7 @@ lemma hadamard_sidon_bound {n : ℕ} (hn : 10 ^ 7 ≤ n)
       · intro k hk _
         rw [Finset.mem_range] at hk
         exact mul_nonneg (mul_nonneg (testVec_nonneg _ _) (clzLam_nonneg hn))
-          (le_of_lt (eVal_zero_pos (by omega) hwn))
+          (le_of_lt (eVal_zero_pos hwn))
     have hsum_le : ((1 : ℝ) / 10000) * n * E_sum ≤
         ∑ k ∈ Finset.Icc (t - 100) t, testVec n k * clzLam n k * eVal n w k 0 := by
       simp only [E_sum, Finset.mul_sum]
@@ -4227,7 +3943,7 @@ lemma hadamard_sidon_bound {n : ℕ} (hn : 10 ^ 7 ≤ n)
       rw [Finset.mem_Icc] at hk
       have hlam := clzLam_lower hn hk.1 hk.2
       have htv := testVec_nonneg n k
-      have hev := le_of_lt (eVal_zero_pos (by omega : k ≤ w) hwn)
+      have hev := le_of_lt (eVal_zero_pos hwn (by omega : k ≤ w))
       have h1 : testVec n k * (((1 : ℝ) / 10000) * n * testVec n k) * eVal n w k 0 ≤
           testVec n k * clzLam n k * eVal n w k 0 := by
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hlam htv) hev
@@ -4289,12 +4005,12 @@ lemma hadamard_sidon_bound {n : ℕ} (hn : 10 ^ 7 ≤ n)
           (testVec n k * Real.sqrt (eVal n w k 0)) * Real.sqrt (eVal n w k 0)) = Q_val 0 := by
       refine Finset.sum_congr rfl fun k hk => ?_
       rw [Finset.mem_Icc] at hk
-      have hev := le_of_lt (eVal_zero_pos (by omega : k ≤ w) hwn)
+      have hev := le_of_lt (eVal_zero_pos hwn (by omega : k ≤ w))
       rw [mul_assoc, Real.mul_self_sqrt hev]
     have hR1 : (∑ k ∈ Finset.Icc (t - 100) t, (testVec n k * Real.sqrt (eVal n w k 0)) ^ 2) = E_sum := by
       refine Finset.sum_congr rfl fun k hk => ?_
       rw [Finset.mem_Icc] at hk
-      have hev := le_of_lt (eVal_zero_pos (by omega : k ≤ w) hwn)
+      have hev := le_of_lt (eVal_zero_pos hwn (by omega : k ≤ w))
       rw [mul_pow, Real.sq_sqrt hev]
     have hR2 : (∑ k ∈ Finset.Icc (t - 100) t, (Real.sqrt (eVal n w k 0)) ^ 2) ≤
         101 * (Nat.choose n t : ℝ) / (Nat.choose n w : ℝ) := by
@@ -4302,7 +4018,7 @@ lemma hadamard_sidon_bound {n : ℕ} (hn : 10 ^ 7 ≤ n)
           (Real.sqrt (eVal n w k 0)) ^ 2 ≤ (Nat.choose n t : ℝ) / (Nat.choose n w : ℝ) := by
         intro k hk
         rw [Finset.mem_Icc] at hk
-        have hev := le_of_lt (eVal_zero_pos (by omega : k ≤ w) hwn)
+        have hev := le_of_lt (eVal_zero_pos hwn (by omega : k ≤ w))
         rw [Real.sq_sqrt hev, eVal_zero (by omega : k ≤ w) hwn]
         refine div_le_div_of_nonneg_right ?_ (le_of_lt hcw_pos)
         have hnat : Nat.choose n k - (if k = 0 then 0 else Nat.choose n (k - 1)) ≤ Nat.choose n t :=

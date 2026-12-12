@@ -91,7 +91,6 @@ lemma twice_prime (p : ℕ) (hp : p.Prime) : f (2 * p) = 2 * (p + 2) := by
   have h := f_of_factorization [2, p] (by simp [hp, Nat.prime_two])
   simpa [add_comm] using h
 
-
 /-- Above 72 the only possible upward jump starts at twice a prime. -/
 theorem growth (n : ℕ) : f n ≤ max 72 n ∨ ∃ p, p.Prime ∧ n = 2*p := by
   by_cases hn : n < 256
@@ -124,18 +123,6 @@ theorem large_iff (b : ℕ) (hb : 72 ≤ b) :
     by_contra! h
     obtain ⟨m,hm⟩ := hp.odd_of_ne_two (by omega)
     exact hc ((show p = 2*((b-2)/4)+1 by omega) ▸ hp)
-
-/-- Classification of all finite forward-invariant initial intervals. -/
-theorem invariant_iff (b : ℕ) : ClosedAt b ↔
-    b ≤ 3 ∨ (55 ≤ b ∧ b ≤ 57) ∨ (72 ≤ b ∧ ¬ (2*((b-2)/4)+1).Prime) := by
-  by_cases hb : 72 ≤ b
-  · rw [large_iff b hb]
-    simp [hb, show ¬ b ≤ 3 by omega, show ¬ b ≤ 57 by omega]
-  have small : ∀ u : Fin 72, (∀ v : Fin 72, v.val ≤ u.val → f v ≤ u.val) ↔
-      u.val ≤ 3 ∨ (55 ≤ u.val ∧ u.val ≤ 57) := by decide +kernel
-  have convert : ClosedAt b ↔ ∀ v : Fin 72, v.val ≤ b → f v ≤ b :=
-    ⟨fun h v => h v.val, fun h n hn => h ⟨n,by omega⟩ hn⟩
-  simpa only [hb, false_and, or_false, convert] using small ⟨b,by omega⟩
 
 theorem closed_interval (k : ℕ) (hk : 6 ≤ k) : ClosedAt (12*k+6) := by
   apply (large_iff _ (by omega)).mpr
