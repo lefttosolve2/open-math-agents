@@ -23,8 +23,9 @@ theorem OMA.sdiv_spec (n m : ℕ) (h1 : lpnd n < m) (h2 : m ∣ n) :
   have hmem : sdiv n ∈ {d : ℕ | lpnd n < d ∧ d ∣ n} := Nat.sInf_mem ⟨m, h1, h2⟩
   exact ⟨hmem.1, hmem.2, Nat.sInf_le ⟨h1, h2⟩⟩
 
-theorem OMA.L1 (n p m : ℕ) (hp : lpnd n = p) (h1 : p < m) (h2 : m ≤ p + 5) (h3 : 6 ≤ p)
-    (hm : m ∣ n) : a n ≠ 6 := by
+theorem OMA.L1 (n p m : ℕ) (hp : lpnd n = p) (hm : m ∣ n)
+    (h1 : p < m := by norm_num) (h2 : m ≤ p + 5 := by norm_num) (h3 : 6 ≤ p := by norm_num) :
+    a n ≠ 6 := by
   obtain ⟨s1, s2, s3⟩ := OMA.sdiv_spec n m (by rw [hp]; exact h1) hm
   rw [hp] at s1
   unfold a
@@ -41,119 +42,119 @@ theorem OMA.small (n p : ℕ) (hp : lpnd n = p) (hpr : p.Prime) (h7 : 7 ≤ p) (
   have hcases : p = 7 ∨ p = 11 ∨ p = 13 ∨ p = 17 ∨ p = 19 ∨ p = 23 ∨ p = 29 ∨ p = 31 ∨ p = 37 ∨ p = 41 ∨ p = 43 ∨ p = 47 ∨ p = 53 ∨ p = 59 ∨ p = 61 ∨ p = 67 ∨ p = 71 ∨ p = 73 ∨ p = 79 ∨ p = 83 ∨ p = 89 ∨ p = 97 ∨ p = 101 ∨ p = 103 ∨ p = 107 ∨ p = 109 ∨ p = 113 ∨ p = 127 ∨ p = 131 ∨ p = 137 ∨ p = 139 ∨ p = 149 ∨ p = 151 ∨ p = 157 ∨ p = 163 ∨ p = 167 ∨ p = 173 ∨ p = 179 ∨ p = 181 ∨ p = 191 ∨ p = 193 ∨ p = 197 ∨ p = 199 ∨ p = 211 ∨ p = 223 ∨ p = 227 ∨ p = 229 ∨ p = 233 := by
     interval_cases p <;> first | omega | exact absurd hpr (by norm_num)
   rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact OMA.L1 n 7 (2 * 5) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 7 (2 * 5) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 5 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 11 (2 * 7) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 11 (2 * 7) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 7 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 13 (2 * 7) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 13 (2 * 7) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 7 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 17 (3 * 7) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 17 (3 * 7) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 7 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 19 (3 * 7) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 19 (3 * 7) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 7 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 23 (2 * 13) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 23 (2 * 13) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 13 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 29 (2 * 3 * 5) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 29 (2 * 3 * 5) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 3 (by norm_num) (by norm_num))) (hmin 5 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 31 (3 * 11) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 31 (3 * 11) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 11 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 37 (2 * 19) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 37 (2 * 19) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 19 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 41 (2 * 3 * 7) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 41 (2 * 3 * 7) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 3 (by norm_num) (by norm_num))) (hmin 7 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 43 (2 * 23) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 43 (2 * 23) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 23 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 47 (3 * 17) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 47 (3 * 17) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 17 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 53 (5 * 11) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 53 (5 * 11) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 5 (by norm_num) (by norm_num)) (hmin 11 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 59 (2 * 31) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 59 (2 * 31) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 31 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 61 (2 * 31) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 61 (2 * 31) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 31 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 67 (3 * 23) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 67 (3 * 23) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 23 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 71 (2 * 37) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 71 (2 * 37) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 37 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 73 (2 * 37) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 73 (2 * 37) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 37 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 79 (2 * 41) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 79 (2 * 41) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 41 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 83 (5 * 17) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 83 (5 * 17) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 5 (by norm_num) (by norm_num)) (hmin 17 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 89 (7 * 13) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 89 (7 * 13) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 7 (by norm_num) (by norm_num)) (hmin 13 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 97 (2 * 3 * 17) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 97 (2 * 3 * 17) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 3 (by norm_num) (by norm_num))) (hmin 17 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 101 (2 * 3 * 17) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 101 (2 * 3 * 17) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 3 (by norm_num) (by norm_num))) (hmin 17 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 103 (3 * 5 * 7) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 103 (3 * 5 * 7) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 5 (by norm_num) (by norm_num))) (hmin 7 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 107 (2 * 5 * 11) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 107 (2 * 5 * 11) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 5 (by norm_num) (by norm_num))) (hmin 11 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 109 (2 * 5 * 11) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 109 (2 * 5 * 11) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 5 (by norm_num) (by norm_num))) (hmin 11 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 113 (2 * 3 * 19) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 113 (2 * 3 * 19) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 3 (by norm_num) (by norm_num))) (hmin 19 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 127 (3 * 43) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 127 (3 * 43) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 43 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 131 (7 * 19) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 131 (7 * 19) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 7 (by norm_num) (by norm_num)) (hmin 19 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 137 (2 * 3 * 23) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 137 (2 * 3 * 23) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 3 (by norm_num) (by norm_num))) (hmin 23 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 139 (3 * 47) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 139 (3 * 47) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 47 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 149 (2 * 7 * 11) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 149 (2 * 7 * 11) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 7 (by norm_num) (by norm_num))) (hmin 11 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 151 (2 * 7 * 11) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 151 (2 * 7 * 11) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 7 (by norm_num) (by norm_num))) (hmin 11 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 157 (2 * 79) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 157 (2 * 79) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 79 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 163 (3 * 5 * 11) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 163 (3 * 5 * 11) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 5 (by norm_num) (by norm_num))) (hmin 11 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 167 (2 * 5 * 17) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 167 (2 * 5 * 17) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 5 (by norm_num) (by norm_num))) (hmin 17 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 173 (2 * 3 * 29) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 173 (2 * 3 * 29) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 3 (by norm_num) (by norm_num))) (hmin 29 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 179 (2 * 7 * 13) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 179 (2 * 7 * 13) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 7 (by norm_num) (by norm_num))) (hmin 13 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 181 (2 * 7 * 13) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 181 (2 * 7 * 13) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 7 (by norm_num) (by norm_num))) (hmin 13 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 191 (2 * 97) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 191 (2 * 97) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 97 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 193 (2 * 97) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 193 (2 * 97) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 97 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 197 (3 * 67) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 197 (3 * 67) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 67 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 199 (3 * 67) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 199 (3 * 67) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 67 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 211 (3 * 71) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 211 (3 * 71) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 3 (by norm_num) (by norm_num)) (hmin 71 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 223 (2 * 113) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 223 (2 * 113) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 113 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 227 (2 * 5 * 23) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 227 (2 * 5 * 23) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 5 (by norm_num) (by norm_num))) (hmin 23 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 229 (2 * 5 * 23) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 229 (2 * 5 * 23) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num)
         (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 2 (by norm_num) (by norm_num)) (hmin 5 (by norm_num) (by norm_num))) (hmin 23 (by norm_num) (by norm_num)))
-  · exact OMA.L1 n 233 (5 * 47) hp (by norm_num) (by norm_num) (by norm_num)
+  · exact OMA.L1 n 233 (5 * 47) hp
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) (hmin 5 (by norm_num) (by norm_num)) (hmin 47 (by norm_num) (by norm_num)))
 
 theorem OMA.prim_dvd (n p : ℕ) (h : 239 ≤ p) (hmin : ∀ q, q.Prime → q < p → q ∣ n) :

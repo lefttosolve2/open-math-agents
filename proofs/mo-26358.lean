@@ -1559,427 +1559,429 @@ private lemma checkedThrough0 : ∀ w < 0, searchFor3 w = false := by
   exact (Nat.not_lt_zero w h).elim
 
 -- Separate kernel checks keep the finite proof's working set bounded.
-private lemma checked0 : searchFor3 0 = false := by decide +kernel
+private lemma sf (n : ℕ) (h : searchFor3 n = false := by decide +kernel) : searchFor3 n = false := h
 
-private lemma checked1 : searchFor3 1 = false := by decide +kernel
+private def checked0 := sf 0
 
-private lemma checked2 : searchFor3 2 = false := by decide +kernel
+private def checked1 := sf 1
 
-private lemma checked3 : searchFor3 3 = false := by decide +kernel
+private def checked2 := sf 2
 
-private lemma checked4 : searchFor3 4 = false := by decide +kernel
+private def checked3 := sf 3
 
-private lemma checked5 : searchFor3 5 = false := by decide +kernel
+private def checked4 := sf 4
 
-private lemma checked6 : searchFor3 6 = false := by decide +kernel
+private def checked5 := sf 5
 
-private lemma checked7 : searchFor3 7 = false := by decide +kernel
+private def checked6 := sf 6
 
-private lemma checked8 : searchFor3 8 = false := by decide +kernel
+private def checked7 := sf 7
 
-private lemma checked9 : searchFor3 9 = false := by decide +kernel
+private def checked8 := sf 8
 
-private lemma checked10 : searchFor3 10 = false := by decide +kernel
+private def checked9 := sf 9
 
-private lemma checked11 : searchFor3 11 = false := by decide +kernel
+private def checked10 := sf 10
 
-private lemma checked12 : searchFor3 12 = false := by decide +kernel
+private def checked11 := sf 11
 
-private lemma checked13 : searchFor3 13 = false := by decide +kernel
+private def checked12 := sf 12
 
-private lemma checked14 : searchFor3 14 = false := by decide +kernel
+private def checked13 := sf 13
 
-private lemma checked15 : searchFor3 15 = false := by decide +kernel
+private def checked14 := sf 14
 
-private lemma checked16 : searchFor3 16 = false := by decide +kernel
+private def checked15 := sf 15
 
-private lemma checked17 : searchFor3 17 = false := by decide +kernel
+private def checked16 := sf 16
 
-private lemma checked18 : searchFor3 18 = false := by decide +kernel
+private def checked17 := sf 17
 
-private lemma checked19 : searchFor3 19 = false := by decide +kernel
+private def checked18 := sf 18
 
-private lemma checked20 : searchFor3 20 = false := by decide +kernel
+private def checked19 := sf 19
 
-private lemma checked21 : searchFor3 21 = false := by decide +kernel
+private def checked20 := sf 20
 
-private lemma checked22 : searchFor3 22 = false := by decide +kernel
+private def checked21 := sf 21
 
-private lemma checked23 : searchFor3 23 = false := by decide +kernel
+private def checked22 := sf 22
 
-private lemma checked24 : searchFor3 24 = false := by decide +kernel
+private def checked23 := sf 23
 
-private lemma checked25 : searchFor3 25 = false := by decide +kernel
+private def checked24 := sf 24
 
-private lemma checked26 : searchFor3 26 = false := by decide +kernel
+private def checked25 := sf 25
 
-private lemma checked27 : searchFor3 27 = false := by decide +kernel
+private def checked26 := sf 26
 
-private lemma checked28 : searchFor3 28 = false := by decide +kernel
+private def checked27 := sf 27
 
-private lemma checked29 : searchFor3 29 = false := by decide +kernel
+private def checked28 := sf 28
 
-private lemma checked30 : searchFor3 30 = false := by decide +kernel
+private def checked29 := sf 29
 
-private lemma checked31 : searchFor3 31 = false := by decide +kernel
+private def checked30 := sf 30
 
-private lemma checked32 : searchFor3 32 = false := by decide +kernel
+private def checked31 := sf 31
 
-private lemma checked33 : searchFor3 33 = false := by decide +kernel
+private def checked32 := sf 32
 
-private lemma checked34 : searchFor3 34 = false := by decide +kernel
+private def checked33 := sf 33
 
-private lemma checked35 : searchFor3 35 = false := by decide +kernel
+private def checked34 := sf 34
 
-private lemma checked36 : searchFor3 36 = false := by decide +kernel
+private def checked35 := sf 35
 
-private lemma checked37 : searchFor3 37 = false := by decide +kernel
+private def checked36 := sf 36
 
-private lemma checked38 : searchFor3 38 = false := by decide +kernel
+private def checked37 := sf 37
 
-private lemma checked39 : searchFor3 39 = false := by decide +kernel
+private def checked38 := sf 38
 
-private lemma checked40 : searchFor3 40 = false := by decide +kernel
+private def checked39 := sf 39
 
-private lemma checked41 : searchFor3 41 = false := by decide +kernel
+private def checked40 := sf 40
 
-private lemma checked42 : searchFor3 42 = false := by decide +kernel
+private def checked41 := sf 41
 
-private lemma checked43 : searchFor3 43 = false := by decide +kernel
+private def checked42 := sf 42
 
-private lemma checked44 : searchFor3 44 = false := by decide +kernel
+private def checked43 := sf 43
 
-private lemma checked45 : searchFor3 45 = false := by decide +kernel
+private def checked44 := sf 44
 
-private lemma checked46 : searchFor3 46 = false := by decide +kernel
+private def checked45 := sf 45
 
-private lemma checked47 : searchFor3 47 = false := by decide +kernel
+private def checked46 := sf 46
 
-private lemma checked48 : searchFor3 48 = false := by decide +kernel
+private def checked47 := sf 47
 
-private lemma checked49 : searchFor3 49 = false := by decide +kernel
+private def checked48 := sf 48
 
-private lemma checked50 : searchFor3 50 = false := by decide +kernel
+private def checked49 := sf 49
 
-private lemma checked51 : searchFor3 51 = false := by decide +kernel
+private def checked50 := sf 50
 
-private lemma checked52 : searchFor3 52 = false := by decide +kernel
+private def checked51 := sf 51
 
-private lemma checked53 : searchFor3 53 = false := by decide +kernel
+private def checked52 := sf 52
 
-private lemma checked54 : searchFor3 54 = false := by decide +kernel
+private def checked53 := sf 53
 
-private lemma checked55 : searchFor3 55 = false := by decide +kernel
+private def checked54 := sf 54
 
-private lemma checked56 : searchFor3 56 = false := by decide +kernel
+private def checked55 := sf 55
 
-private lemma checked57 : searchFor3 57 = false := by decide +kernel
+private def checked56 := sf 56
 
-private lemma checked58 : searchFor3 58 = false := by decide +kernel
+private def checked57 := sf 57
 
-private lemma checked59 : searchFor3 59 = false := by decide +kernel
+private def checked58 := sf 58
 
-private lemma checked60 : searchFor3 60 = false := by decide +kernel
+private def checked59 := sf 59
 
-private lemma checked61 : searchFor3 61 = false := by decide +kernel
+private def checked60 := sf 60
 
-private lemma checked62 : searchFor3 62 = false := by decide +kernel
+private def checked61 := sf 61
 
-private lemma checked63 : searchFor3 63 = false := by decide +kernel
+private def checked62 := sf 62
 
-private lemma checked64 : searchFor3 64 = false := by decide +kernel
+private def checked63 := sf 63
 
-private lemma checked65 : searchFor3 65 = false := by decide +kernel
+private def checked64 := sf 64
 
-private lemma checked66 : searchFor3 66 = false := by decide +kernel
+private def checked65 := sf 65
 
-private lemma checked67 : searchFor3 67 = false := by decide +kernel
+private def checked66 := sf 66
 
-private lemma checked68 : searchFor3 68 = false := by decide +kernel
+private def checked67 := sf 67
 
-private lemma checked69 : searchFor3 69 = false := by decide +kernel
+private def checked68 := sf 68
 
-private lemma checked70 : searchFor3 70 = false := by decide +kernel
+private def checked69 := sf 69
 
-private lemma checked71 : searchFor3 71 = false := by decide +kernel
+private def checked70 := sf 70
 
-private lemma checked72 : searchFor3 72 = false := by decide +kernel
+private def checked71 := sf 71
 
-private lemma checked73 : searchFor3 73 = false := by decide +kernel
+private def checked72 := sf 72
 
-private lemma checked74 : searchFor3 74 = false := by decide +kernel
+private def checked73 := sf 73
 
-private lemma checked75 : searchFor3 75 = false := by decide +kernel
+private def checked74 := sf 74
 
-private lemma checked76 : searchFor3 76 = false := by decide +kernel
+private def checked75 := sf 75
 
-private lemma checked77 : searchFor3 77 = false := by decide +kernel
+private def checked76 := sf 76
 
-private lemma checked78 : searchFor3 78 = false := by decide +kernel
+private def checked77 := sf 77
 
-private lemma checked79 : searchFor3 79 = false := by decide +kernel
+private def checked78 := sf 78
 
-private lemma checked80 : searchFor3 80 = false := by decide +kernel
+private def checked79 := sf 79
 
-private lemma checked81 : searchFor3 81 = false := by decide +kernel
+private def checked80 := sf 80
 
-private lemma checked82 : searchFor3 82 = false := by decide +kernel
+private def checked81 := sf 81
 
-private lemma checked83 : searchFor3 83 = false := by decide +kernel
+private def checked82 := sf 82
 
-private lemma checked84 : searchFor3 84 = false := by decide +kernel
+private def checked83 := sf 83
 
-private lemma checked85 : searchFor3 85 = false := by decide +kernel
+private def checked84 := sf 84
 
-private lemma checked86 : searchFor3 86 = false := by decide +kernel
+private def checked85 := sf 85
 
-private lemma checked87 : searchFor3 87 = false := by decide +kernel
+private def checked86 := sf 86
 
-private lemma checked88 : searchFor3 88 = false := by decide +kernel
+private def checked87 := sf 87
 
-private lemma checked89 : searchFor3 89 = false := by decide +kernel
+private def checked88 := sf 88
 
-private lemma checked90 : searchFor3 90 = false := by decide +kernel
+private def checked89 := sf 89
 
-private lemma checked91 : searchFor3 91 = false := by decide +kernel
+private def checked90 := sf 90
 
-private lemma checked92 : searchFor3 92 = false := by decide +kernel
+private def checked91 := sf 91
 
-private lemma checked93 : searchFor3 93 = false := by decide +kernel
+private def checked92 := sf 92
 
-private lemma checked94 : searchFor3 94 = false := by decide +kernel
+private def checked93 := sf 93
 
-private lemma checked95 : searchFor3 95 = false := by decide +kernel
+private def checked94 := sf 94
 
-private lemma checked96 : searchFor3 96 = false := by decide +kernel
+private def checked95 := sf 95
 
-private lemma checked97 : searchFor3 97 = false := by decide +kernel
+private def checked96 := sf 96
 
-private lemma checked98 : searchFor3 98 = false := by decide +kernel
+private def checked97 := sf 97
 
-private lemma checked99 : searchFor3 99 = false := by decide +kernel
+private def checked98 := sf 98
 
-private lemma checked100 : searchFor3 100 = false := by decide +kernel
+private def checked99 := sf 99
 
-private lemma checked101 : searchFor3 101 = false := by decide +kernel
+private def checked100 := sf 100
 
-private lemma checked102 : searchFor3 102 = false := by decide +kernel
+private def checked101 := sf 101
 
-private lemma checked103 : searchFor3 103 = false := by decide +kernel
+private def checked102 := sf 102
 
-private lemma checked104 : searchFor3 104 = false := by decide +kernel
+private def checked103 := sf 103
 
-private lemma checked105 : searchFor3 105 = false := by decide +kernel
+private def checked104 := sf 104
 
-private lemma checked106 : searchFor3 106 = false := by decide +kernel
+private def checked105 := sf 105
 
-private lemma checked107 : searchFor3 107 = false := by decide +kernel
+private def checked106 := sf 106
 
-private lemma checked108 : searchFor3 108 = false := by decide +kernel
+private def checked107 := sf 107
 
-private lemma checked109 : searchFor3 109 = false := by decide +kernel
+private def checked108 := sf 108
 
-private lemma checked110 : searchFor3 110 = false := by decide +kernel
+private def checked109 := sf 109
 
-private lemma checked111 : searchFor3 111 = false := by decide +kernel
+private def checked110 := sf 110
 
-private lemma checked112 : searchFor3 112 = false := by decide +kernel
+private def checked111 := sf 111
 
-private lemma checked113 : searchFor3 113 = false := by decide +kernel
+private def checked112 := sf 112
 
-private lemma checked114 : searchFor3 114 = false := by decide +kernel
+private def checked113 := sf 113
 
-private lemma checked115 : searchFor3 115 = false := by decide +kernel
+private def checked114 := sf 114
 
-private lemma checked116 : searchFor3 116 = false := by decide +kernel
+private def checked115 := sf 115
 
-private lemma checked117 : searchFor3 117 = false := by decide +kernel
+private def checked116 := sf 116
 
-private lemma checked118 : searchFor3 118 = false := by decide +kernel
+private def checked117 := sf 117
 
-private lemma checked119 : searchFor3 119 = false := by decide +kernel
+private def checked118 := sf 118
 
-private lemma checked120 : searchFor3 120 = false := by decide +kernel
+private def checked119 := sf 119
 
-private lemma checked121 : searchFor3 121 = false := by decide +kernel
+private def checked120 := sf 120
 
-private lemma checked122 : searchFor3 122 = false := by decide +kernel
+private def checked121 := sf 121
 
-private lemma checked123 : searchFor3 123 = false := by decide +kernel
+private def checked122 := sf 122
 
-private lemma checked124 : searchFor3 124 = false := by decide +kernel
+private def checked123 := sf 123
 
-private lemma checked125 : searchFor3 125 = false := by decide +kernel
+private def checked124 := sf 124
 
-private lemma checked126 : searchFor3 126 = false := by decide +kernel
+private def checked125 := sf 125
 
-private lemma checked127 : searchFor3 127 = false := by decide +kernel
+private def checked126 := sf 126
 
-private lemma checked128 : searchFor3 128 = false := by decide +kernel
+private def checked127 := sf 127
 
-private lemma checked129 : searchFor3 129 = false := by decide +kernel
+private def checked128 := sf 128
 
-private lemma checked130 : searchFor3 130 = false := by decide +kernel
+private def checked129 := sf 129
 
-private lemma checked131 : searchFor3 131 = false := by decide +kernel
+private def checked130 := sf 130
 
-private lemma checked132 : searchFor3 132 = false := by decide +kernel
+private def checked131 := sf 131
 
-private lemma checked133 : searchFor3 133 = false := by decide +kernel
+private def checked132 := sf 132
 
-private lemma checked134 : searchFor3 134 = false := by decide +kernel
+private def checked133 := sf 133
 
-private lemma checked135 : searchFor3 135 = false := by decide +kernel
+private def checked134 := sf 134
 
-private lemma checked136 : searchFor3 136 = false := by decide +kernel
+private def checked135 := sf 135
 
-private lemma checked137 : searchFor3 137 = false := by decide +kernel
+private def checked136 := sf 136
 
-private lemma checked138 : searchFor3 138 = false := by decide +kernel
+private def checked137 := sf 137
 
-private lemma checked139 : searchFor3 139 = false := by decide +kernel
+private def checked138 := sf 138
 
-private lemma checked140 : searchFor3 140 = false := by decide +kernel
+private def checked139 := sf 139
 
-private lemma checked141 : searchFor3 141 = false := by decide +kernel
+private def checked140 := sf 140
 
-private lemma checked142 : searchFor3 142 = false := by decide +kernel
+private def checked141 := sf 141
 
-private lemma checked143 : searchFor3 143 = false := by decide +kernel
+private def checked142 := sf 142
 
-private lemma checked144 : searchFor3 144 = false := by decide +kernel
+private def checked143 := sf 143
 
-private lemma checked145 : searchFor3 145 = false := by decide +kernel
+private def checked144 := sf 144
 
-private lemma checked146 : searchFor3 146 = false := by decide +kernel
+private def checked145 := sf 145
 
-private lemma checked147 : searchFor3 147 = false := by decide +kernel
+private def checked146 := sf 146
 
-private lemma checked148 : searchFor3 148 = false := by decide +kernel
+private def checked147 := sf 147
 
-private lemma checked149 : searchFor3 149 = false := by decide +kernel
+private def checked148 := sf 148
 
-private lemma checked150 : searchFor3 150 = false := by decide +kernel
+private def checked149 := sf 149
 
-private lemma checked151 : searchFor3 151 = false := by decide +kernel
+private def checked150 := sf 150
 
-private lemma checked152 : searchFor3 152 = false := by decide +kernel
+private def checked151 := sf 151
 
-private lemma checked153 : searchFor3 153 = false := by decide +kernel
+private def checked152 := sf 152
 
-private lemma checked154 : searchFor3 154 = false := by decide +kernel
+private def checked153 := sf 153
 
-private lemma checked155 : searchFor3 155 = false := by decide +kernel
+private def checked154 := sf 154
 
-private lemma checked156 : searchFor3 156 = false := by decide +kernel
+private def checked155 := sf 155
 
-private lemma checked157 : searchFor3 157 = false := by decide +kernel
+private def checked156 := sf 156
 
-private lemma checked158 : searchFor3 158 = false := by decide +kernel
+private def checked157 := sf 157
 
-private lemma checked159 : searchFor3 159 = false := by decide +kernel
+private def checked158 := sf 158
 
-private lemma checked160 : searchFor3 160 = false := by decide +kernel
+private def checked159 := sf 159
 
-private lemma checked161 : searchFor3 161 = false := by decide +kernel
+private def checked160 := sf 160
 
-private lemma checked162 : searchFor3 162 = false := by decide +kernel
+private def checked161 := sf 161
 
-private lemma checked163 : searchFor3 163 = false := by decide +kernel
+private def checked162 := sf 162
 
-private lemma checked164 : searchFor3 164 = false := by decide +kernel
+private def checked163 := sf 163
 
-private lemma checked165 : searchFor3 165 = false := by decide +kernel
+private def checked164 := sf 164
 
-private lemma checked166 : searchFor3 166 = false := by decide +kernel
+private def checked165 := sf 165
 
-private lemma checked167 : searchFor3 167 = false := by decide +kernel
+private def checked166 := sf 166
 
-private lemma checked168 : searchFor3 168 = false := by decide +kernel
+private def checked167 := sf 167
 
-private lemma checked169 : searchFor3 169 = false := by decide +kernel
+private def checked168 := sf 168
 
-private lemma checked170 : searchFor3 170 = false := by decide +kernel
+private def checked169 := sf 169
 
-private lemma checked171 : searchFor3 171 = false := by decide +kernel
+private def checked170 := sf 170
 
-private lemma checked172 : searchFor3 172 = false := by decide +kernel
+private def checked171 := sf 171
 
-private lemma checked173 : searchFor3 173 = false := by decide +kernel
+private def checked172 := sf 172
 
-private lemma checked174 : searchFor3 174 = false := by decide +kernel
+private def checked173 := sf 173
 
-private lemma checked175 : searchFor3 175 = false := by decide +kernel
+private def checked174 := sf 174
 
-private lemma checked176 : searchFor3 176 = false := by decide +kernel
+private def checked175 := sf 175
 
-private lemma checked177 : searchFor3 177 = false := by decide +kernel
+private def checked176 := sf 176
 
-private lemma checked178 : searchFor3 178 = false := by decide +kernel
+private def checked177 := sf 177
 
-private lemma checked179 : searchFor3 179 = false := by decide +kernel
+private def checked178 := sf 178
 
-private lemma checked180 : searchFor3 180 = false := by decide +kernel
+private def checked179 := sf 179
 
-private lemma checked181 : searchFor3 181 = false := by decide +kernel
+private def checked180 := sf 180
 
-private lemma checked182 : searchFor3 182 = false := by decide +kernel
+private def checked181 := sf 181
 
-private lemma checked183 : searchFor3 183 = false := by decide +kernel
+private def checked182 := sf 182
 
-private lemma checked184 : searchFor3 184 = false := by decide +kernel
+private def checked183 := sf 183
 
-private lemma checked185 : searchFor3 185 = false := by decide +kernel
+private def checked184 := sf 184
 
-private lemma checked186 : searchFor3 186 = false := by decide +kernel
+private def checked185 := sf 185
 
-private lemma checked187 : searchFor3 187 = false := by decide +kernel
+private def checked186 := sf 186
 
-private lemma checked188 : searchFor3 188 = false := by decide +kernel
+private def checked187 := sf 187
 
-private lemma checked189 : searchFor3 189 = false := by decide +kernel
+private def checked188 := sf 188
 
-private lemma checked190 : searchFor3 190 = false := by decide +kernel
+private def checked189 := sf 189
 
-private lemma checked191 : searchFor3 191 = false := by decide +kernel
+private def checked190 := sf 190
 
-private lemma checked192 : searchFor3 192 = false := by decide +kernel
+private def checked191 := sf 191
 
-private lemma checked193 : searchFor3 193 = false := by decide +kernel
+private def checked192 := sf 192
 
-private lemma checked194 : searchFor3 194 = false := by decide +kernel
+private def checked193 := sf 193
 
-private lemma checked195 : searchFor3 195 = false := by decide +kernel
+private def checked194 := sf 194
 
-private lemma checked196 : searchFor3 196 = false := by decide +kernel
+private def checked195 := sf 195
 
-private lemma checked197 : searchFor3 197 = false := by decide +kernel
+private def checked196 := sf 196
 
-private lemma checked198 : searchFor3 198 = false := by decide +kernel
+private def checked197 := sf 197
 
-private lemma checked199 : searchFor3 199 = false := by decide +kernel
+private def checked198 := sf 198
 
-private lemma checked200 : searchFor3 200 = false := by decide +kernel
+private def checked199 := sf 199
 
-private lemma checked201 : searchFor3 201 = false := by decide +kernel
+private def checked200 := sf 200
 
-private lemma checked202 : searchFor3 202 = false := by decide +kernel
+private def checked201 := sf 201
 
-private lemma checked203 : searchFor3 203 = false := by decide +kernel
+private def checked202 := sf 202
 
-private lemma checked204 : searchFor3 204 = false := by decide +kernel
+private def checked203 := sf 203
 
-private lemma checked205 : searchFor3 205 = false := by decide +kernel
+private def checked204 := sf 204
 
-private lemma checked206 : searchFor3 206 = false := by decide +kernel
+private def checked205 := sf 205
 
-private lemma checked207 : searchFor3 207 = false := by decide +kernel
+private def checked206 := sf 206
 
-private lemma checked208 : searchFor3 208 = false := by decide +kernel
+private def checked207 := sf 207
 
-private lemma checked209 : searchFor3 209 = false := by decide +kernel
+private def checked208 := sf 208
 
-private lemma checked210 : searchFor3 210 = false := by decide +kernel
+private def checked209 := sf 209
+
+private def checked210 := sf 210
 
 private lemma checkedThrough12 : ∀ w < 12, searchFor3 w = false := by
   have h1 := extendCertificate checkedThrough0 checked0
