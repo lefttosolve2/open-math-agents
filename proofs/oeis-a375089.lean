@@ -186,702 +186,640 @@ private theorem cert_prime (p a : ℕ) (ps : List (ℕ × ℕ)) (hp : 1 < p)
     rw [Nat.mod_eq_of_lt hlt, Nat.mod_eq_of_lt hp] at hmod
     simp [hmod] at htest
 
-private theorem certificate2 : Nat.Prime 2 := by
+@[simp] private theorem certificate2 : Nat.Prime 2 := by
   decide
 
-private theorem certificate3 : Nat.Prime 3 := by
+@[simp] private theorem certificate3 : Nat.Prime 3 := by
   decide
 
-private theorem certificate5 : Nat.Prime 5 := by
+@[simp] private theorem certificate5 : Nat.Prime 5 := by
   decide
 
-private theorem certificate11 : Nat.Prime 11 := by
+@[simp] private theorem certificate11 : Nat.Prime 11 := by
   decide
 
-private theorem certificate31 : Nat.Prime 31 := by
+@[simp] private theorem certificate31 : Nat.Prime 31 := by
   decide
 
-private theorem certificate41 : Nat.Prime 41 := by
+@[simp] private theorem certificate41 : Nat.Prime 41 := by
   decide
 
-private theorem certificate61 : Nat.Prime 61 := by
+@[simp] private theorem certificate61 : Nat.Prime 61 := by
   decide
 
-private theorem certificate101 : Nat.Prime 101 := by
+@[simp] private theorem certificate101 : Nat.Prime 101 := by
   decide
 
-private theorem certificate151 : Nat.Prime 151 := by
+@[simp] private theorem certificate151 : Nat.Prime 151 := by
   decide
 
-private theorem certificate251 : Nat.Prime 251 := by
+@[simp] private theorem certificate251 : Nat.Prime 251 := by
   decide
 
-private theorem certificate401 : Nat.Prime 401 := by
+@[simp] private theorem certificate401 : Nat.Prime 401 := by
   decide
 
-private theorem certificate601 : Nat.Prime 601 := by
+@[simp] private theorem certificate601 : Nat.Prime 601 := by
   decide
 
-private theorem certificate751 : Nat.Prime 751 := by
+@[simp] private theorem certificate751 : Nat.Prime 751 := by
   decide
 
-private theorem certificate2251 : Nat.Prime 2251 := by
+@[simp] private theorem certificate2251 : Nat.Prime 2251 := by
   apply cert_prime 2251 7 [(2, 1), (3, 2), (5, 3)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5]
+  · simp
   · decide
   · decide
 
-private theorem certificate7 : Nat.Prime 7 := by
+@[simp] private theorem certificate7 : Nat.Prime 7 := by
   decide
 
-private theorem certificate2521 : Nat.Prime 2521 := by
+@[simp] private theorem certificate2521 : Nat.Prime 2521 := by
   apply cert_prime 2521 17 [(2, 3), (3, 2), (5, 1), (7, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate7]
+  · simp
   · decide
   · decide
 
-private theorem certificate3001 : Nat.Prime 3001 := by
+@[simp] private theorem certificate3001 : Nat.Prime 3001 := by
   apply cert_prime 3001 14 [(2, 3), (3, 1), (5, 3)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5]
+  · simp
   · decide
   · decide
 
-private theorem certificate9001 : Nat.Prime 9001 := by
+@[simp] private theorem certificate9001 : Nat.Prime 9001 := by
   apply cert_prime 9001 7 [(2, 3), (3, 2), (5, 3)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5]
+  · simp
   · decide
   · decide
 
-private theorem certificate12301 : Nat.Prime 12301 := by
+@[simp] private theorem certificate12301 : Nat.Prime 12301 := by
   apply cert_prime 12301 2 [(2, 2), (3, 1), (5, 2), (41, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate41]
+  · simp
   · decide
   · decide
 
-private theorem certificate18451 : Nat.Prime 18451 := by
+@[simp] private theorem certificate18451 : Nat.Prime 18451 := by
   apply cert_prime 18451 3 [(2, 1), (3, 2), (5, 2), (41, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate41]
+  · simp
   · decide
   · decide
 
-private theorem certificate113 : Nat.Prime 113 := by
+@[simp] private theorem certificate113 : Nat.Prime 113 := by
   decide
 
-private theorem certificate169501 : Nat.Prime 169501 := by
+@[simp] private theorem certificate169501 : Nat.Prime 169501 := by
   apply cert_prime 169501 2 [(2, 2), (3, 1), (5, 3), (113, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate113]
+  · simp
   · decide
   · decide
 
-private theorem certificate317 : Nat.Prime 317 := by
+@[simp] private theorem certificate317 : Nat.Prime 317 := by
   decide
 
-private theorem certificate570601 : Nat.Prime 570601 := by
+@[simp] private theorem certificate570601 : Nat.Prime 570601 := by
   apply cert_prime 570601 14 [(2, 3), (3, 2), (5, 2), (317, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate317]
+  · simp
   · decide
   · decide
 
-private theorem certificate73 : Nat.Prime 73 := by
+@[simp] private theorem certificate73 : Nat.Prime 73 := by
   decide
 
-private theorem certificate112128001 : Nat.Prime 112128001 := by
+@[simp] private theorem certificate112128001 : Nat.Prime 112128001 := by
   apply cert_prime 112128001 7 [(2, 12), (3, 1), (5, 3), (73, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate73]
+  · simp
   · decide
   · decide
 
-private theorem certificate230686501 : Nat.Prime 230686501 := by
+@[simp] private theorem certificate230686501 : Nat.Prime 230686501 := by
   apply cert_prime 230686501 7 [(2, 2), (3, 1), (5, 3), (11, 2), (31, 1), (41, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate11, certificate31, certificate41]
+  · simp
   · decide
   · decide
 
-private theorem certificate127 : Nat.Prime 127 := by
+@[simp] private theorem certificate127 : Nat.Prime 127 := by
   decide
 
-private theorem certificate37 : Nat.Prime 37 := by
+@[simp] private theorem certificate37 : Nat.Prime 37 := by
   decide
 
-private theorem certificate10657 : Nat.Prime 10657 := by
+@[simp] private theorem certificate10657 : Nat.Prime 10657 := by
   apply cert_prime 10657 7 [(2, 5), (3, 2), (37, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate37]
+  · simp
   · decide
   · decide
 
-private theorem certificate1353439001 : Nat.Prime 1353439001 := by
+@[simp] private theorem certificate1353439001 : Nat.Prime 1353439001 := by
   apply cert_prime 1353439001 7 [(2, 3), (5, 3), (127, 1), (10657, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate5, certificate127, certificate10657]
+  · simp
   · decide
   · decide
 
-private theorem certificate521 : Nat.Prime 521 := by
+@[simp] private theorem certificate521 : Nat.Prime 521 := by
   decide
 
-private theorem certificate28143378001 : Nat.Prime 28143378001 := by
+@[simp] private theorem certificate28143378001 : Nat.Prime 28143378001 := by
   apply cert_prime 28143378001 19 [(2, 4), (3, 2), (5, 3), (521, 1), (3001, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate521, certificate3001]
+  · simp
   · decide
   · decide
 
-private theorem certificate13 : Nat.Prime 13 := by
+@[simp] private theorem certificate13 : Nat.Prime 13 := by
   decide
 
-private theorem certificate53 : Nat.Prime 53 := by
+@[simp] private theorem certificate53 : Nat.Prime 53 := by
   decide
 
-private theorem certificate181 : Nat.Prime 181 := by
+@[simp] private theorem certificate181 : Nat.Prime 181 := by
   decide
 
-private theorem certificate249419 : Nat.Prime 249419 := by
+@[simp] private theorem certificate249419 : Nat.Prime 249419 := by
   apply cert_prime 249419 2 [(2, 1), (13, 1), (53, 1), (181, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate13, certificate53, certificate181]
+  · simp
   · decide
   · decide
 
-private theorem certificate4988381 : Nat.Prime 4988381 := by
+@[simp] private theorem certificate4988381 : Nat.Prime 4988381 := by
   apply cert_prime 4988381 3 [(2, 2), (5, 1), (249419, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate5, certificate249419]
+  · simp
   · decide
   · decide
 
-private theorem certificate329233146001 : Nat.Prime 329233146001 := by
+@[simp] private theorem certificate329233146001 : Nat.Prime 329233146001 := by
   apply cert_prime 329233146001 13 [(2, 4), (3, 1), (5, 3), (11, 1), (4988381, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate11, certificate4988381]
+  · simp
   · decide
   · decide
 
-private theorem certificate1153 : Nat.Prime 1153 := by
+@[simp] private theorem certificate1153 : Nat.Prime 1153 := by
   apply cert_prime 1153 5 [(2, 7), (3, 2)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3]
+  · simp
   · decide
   · decide
 
-private theorem certificate25367 : Nat.Prime 25367 := by
+@[simp] private theorem certificate25367 : Nat.Prime 25367 := by
   apply cert_prime 25367 5 [(2, 1), (11, 1), (1153, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate11, certificate1153]
+  · simp
   · decide
   · decide
 
-private theorem certificate673 : Nat.Prime 673 := by
+@[simp] private theorem certificate673 : Nat.Prime 673 := by
   decide
 
-private theorem certificate2693 : Nat.Prime 2693 := by
+@[simp] private theorem certificate2693 : Nat.Prime 2693 := by
   apply cert_prime 2693 2 [(2, 2), (673, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate673]
+  · simp
   · decide
   · decide
 
-private theorem certificate53861 : Nat.Prime 53861 := by
+@[simp] private theorem certificate53861 : Nat.Prime 53861 := by
   apply cert_prime 53861 2 [(2, 2), (5, 1), (2693, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate5, certificate2693]
+  · simp
   · decide
   · decide
 
-private theorem certificate5465167948001 : Nat.Prime 5465167948001 := by
+@[simp] private theorem certificate5465167948001 : Nat.Prime 5465167948001 := by
   apply cert_prime 5465167948001 3 [(2, 5), (5, 3), (25367, 1), (53861, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate5, certificate25367, certificate53861]
+  · simp
   · decide
   · decide
 
-private theorem certificate97 : Nat.Prime 97 := by
+@[simp] private theorem certificate97 : Nat.Prime 97 := by
   decide
 
-private theorem certificate43 : Nat.Prime 43 := by
+@[simp] private theorem certificate43 : Nat.Prime 43 := by
   decide
 
-private theorem certificate349 : Nat.Prime 349 := by
+@[simp] private theorem certificate349 : Nat.Prime 349 := by
   decide
 
-private theorem certificate8377 : Nat.Prime 8377 := by
+@[simp] private theorem certificate8377 : Nat.Prime 8377 := by
   apply cert_prime 8377 5 [(2, 3), (3, 1), (349, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate349]
+  · simp
   · decide
   · decide
 
-private theorem certificate50263 : Nat.Prime 50263 := by
+@[simp] private theorem certificate50263 : Nat.Prime 50263 := by
   apply cert_prime 50263 3 [(2, 1), (3, 1), (8377, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate8377]
+  · simp
   · decide
   · decide
 
-private theorem certificate8645237 : Nat.Prime 8645237 := by
+@[simp] private theorem certificate8645237 : Nat.Prime 8645237 := by
   apply cert_prime 8645237 2 [(2, 2), (43, 1), (50263, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate43, certificate50263]
+  · simp
   · decide
   · decide
 
-private theorem certificate41510105455501 : Nat.Prime 41510105455501 := by
+@[simp] private theorem certificate41510105455501 : Nat.Prime 41510105455501 := by
   apply cert_prime 41510105455501 10 [(2, 2), (3, 2), (5, 3), (11, 1), (97, 1), (8645237, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate11, certificate97, certificate8645237]
+  · simp
   · decide
   · decide
 
-private theorem certificate109 : Nat.Prime 109 := by
+@[simp] private theorem certificate109 : Nat.Prime 109 := by
   decide
 
-private theorem certificate1091 : Nat.Prime 1091 := by
+@[simp] private theorem certificate1091 : Nat.Prime 1091 := by
   apply cert_prime 1091 2 [(2, 1), (5, 1), (109, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate5, certificate109]
+  · simp
   · decide
   · decide
 
-private theorem certificate149 : Nat.Prime 149 := by
+@[simp] private theorem certificate149 : Nat.Prime 149 := by
   decide
 
-private theorem certificate997 : Nat.Prime 997 := by
+@[simp] private theorem certificate997 : Nat.Prime 997 := by
   decide
 
-private theorem certificate33275873 : Nat.Prime 33275873 := by
+@[simp] private theorem certificate33275873 : Nat.Prime 33275873 := by
   apply cert_prime 33275873 3 [(2, 5), (7, 1), (149, 1), (997, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate7, certificate149, certificate997]
+  · simp
   · decide
   · decide
 
-private theorem certificate66551747 : Nat.Prime 66551747 := by
+@[simp] private theorem certificate66551747 : Nat.Prime 66551747 := by
   apply cert_prime 66551747 2 [(2, 1), (33275873, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate33275873]
+  · simp
   · decide
   · decide
 
-private theorem certificate87129547172401 : Nat.Prime 87129547172401 := by
+@[simp] private theorem certificate87129547172401 : Nat.Prime 87129547172401 := by
   apply cert_prime 87129547172401 11 [(2, 4), (3, 1), (5, 2), (1091, 1), (66551747, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate1091, certificate66551747]
+  · simp
   · decide
   · decide
 
-private theorem certificate859 : Nat.Prime 859 := by
+@[simp] private theorem certificate859 : Nat.Prime 859 := by
   decide
 
-private theorem certificate587 : Nat.Prime 587 := by
+@[simp] private theorem certificate587 : Nat.Prime 587 := by
   decide
 
-private theorem certificate6883 : Nat.Prime 6883 := by
+@[simp] private theorem certificate6883 : Nat.Prime 6883 := by
   apply cert_prime 6883 2 [(2, 1), (3, 1), (31, 1), (37, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate31, certificate37]
+  · simp
   · decide
   · decide
 
-private theorem certificate363628891 : Nat.Prime 363628891 := by
+@[simp] private theorem certificate363628891 : Nat.Prime 363628891 := by
   apply cert_prime 363628891 2 [(2, 1), (3, 2), (5, 1), (587, 1), (6883, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate587, certificate6883]
+  · simp
   · decide
   · decide
 
-private theorem certificate468535826053501 : Nat.Prime 468535826053501 := by
+@[simp] private theorem certificate468535826053501 : Nat.Prime 468535826053501 := by
   apply cert_prime 468535826053501 2 [(2, 2), (3, 1), (5, 3), (859, 1), (363628891, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate859, certificate363628891]
+  · simp
   · decide
   · decide
 
-private theorem certificate137 : Nat.Prime 137 := by
+@[simp] private theorem certificate137 : Nat.Prime 137 := by
   decide
 
-private theorem certificate281 : Nat.Prime 281 := by
+@[simp] private theorem certificate281 : Nat.Prime 281 := by
   decide
 
-private theorem certificate29 : Nat.Prime 29 := by
+@[simp] private theorem certificate29 : Nat.Prime 29 := by
   decide
 
-private theorem certificate163 : Nat.Prime 163 := by
+@[simp] private theorem certificate163 : Nat.Prime 163 := by
   decide
 
-private theorem certificate9781 : Nat.Prime 9781 := by
+@[simp] private theorem certificate9781 : Nat.Prime 9781 := by
   apply cert_prime 9781 6 [(2, 2), (3, 1), (5, 1), (163, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate163]
+  · simp
   · decide
   · decide
 
-private theorem certificate297831451 : Nat.Prime 297831451 := by
+@[simp] private theorem certificate297831451 : Nat.Prime 297831451 := by
   apply cert_prime 297831451 3 [(2, 1), (3, 1), (5, 2), (7, 1), (29, 1), (9781, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate7, certificate29, certificate9781]
+  · simp
   · decide
   · decide
 
-private theorem certificate6025725916633 : Nat.Prime 6025725916633 := by
+@[simp] private theorem certificate6025725916633 : Nat.Prime 6025725916633 := by
   apply cert_prime 6025725916633 5 [(2, 3), (3, 2), (281, 1), (297831451, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate281, certificate297831451]
+  · simp
   · decide
   · decide
 
-private theorem certificate6604195604629769 : Nat.Prime 6604195604629769 := by
+@[simp] private theorem certificate6604195604629769 : Nat.Prime 6604195604629769 := by
   apply cert_prime 6604195604629769 3 [(2, 3), (137, 1), (6025725916633, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate137, certificate6025725916633]
+  · simp
   · decide
   · decide
 
-private theorem certificate9906293406944653501 : Nat.Prime 9906293406944653501 := by
+@[simp] private theorem certificate9906293406944653501 : Nat.Prime 9906293406944653501 := by
   apply cert_prime 9906293406944653501 2 [(2, 2), (3, 1), (5, 3), (6604195604629769, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate6604195604629769]
+  · simp
   · decide
   · decide
 
-private theorem certificate17 : Nat.Prime 17 := by
+@[simp] private theorem certificate17 : Nat.Prime 17 := by
   decide
 
-private theorem certificate71 : Nat.Prime 71 := by
+@[simp] private theorem certificate71 : Nat.Prime 71 := by
   decide
 
-private theorem certificate1279 : Nat.Prime 1279 := by
+@[simp] private theorem certificate1279 : Nat.Prime 1279 := by
   apply cert_prime 1279 3 [(2, 1), (3, 2), (71, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate71]
+  · simp
   · decide
   · decide
 
-private theorem certificate43487 : Nat.Prime 43487 := by
+@[simp] private theorem certificate43487 : Nat.Prime 43487 := by
   apply cert_prime 43487 5 [(2, 1), (17, 1), (1279, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate17, certificate1279]
+  · simp
   · decide
   · decide
 
-private theorem certificate467 : Nat.Prime 467 := by
+@[simp] private theorem certificate467 : Nat.Prime 467 := by
   decide
 
-private theorem certificate12421267 : Nat.Prime 12421267 := by
+@[simp] private theorem certificate12421267 : Nat.Prime 12421267 := by
   apply cert_prime 12421267 2 [(2, 1), (3, 1), (11, 1), (13, 1), (31, 1), (467, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate11, certificate13, certificate31, certificate467]
+  · simp
   · decide
   · decide
 
-private theorem certificate2617 : Nat.Prime 2617 := by
+@[simp] private theorem certificate2617 : Nat.Prime 2617 := by
   apply cert_prime 2617 5 [(2, 3), (3, 1), (109, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate109]
+  · simp
   · decide
   · decide
 
-private theorem certificate78511 : Nat.Prime 78511 := by
+@[simp] private theorem certificate78511 : Nat.Prime 78511 := by
   apply cert_prime 78511 3 [(2, 1), (3, 1), (5, 1), (2617, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate2617]
+  · simp
   · decide
   · decide
 
-private theorem certificate84817574770589638001 : Nat.Prime 84817574770589638001 := by
+@[simp] private theorem certificate84817574770589638001 : Nat.Prime 84817574770589638001 := by
   apply cert_prime 84817574770589638001 3 [(2, 4), (5, 3), (43487, 1), (12421267, 1), (78511, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate5, certificate43487, certificate12421267, certificate78511]
+  · simp
   · decide
   · decide
 
-private theorem certificate23 : Nat.Prime 23 := by
+@[simp] private theorem certificate23 : Nat.Prime 23 := by
   decide
 
-private theorem certificate233 : Nat.Prime 233 := by
+@[simp] private theorem certificate233 : Nat.Prime 233 := by
   decide
 
-private theorem certificate158414167964045700001 : Nat.Prime 158414167964045700001 := by
+@[simp] private theorem certificate158414167964045700001 : Nat.Prime 158414167964045700001 := by
   apply cert_prime 158414167964045700001 34 [(2, 5), (3, 2), (5, 5), (7, 1), (23, 1), (233, 1), (521, 1), (3001, 2)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate7, certificate23, certificate233, certificate521, certificate3001]
+  · simp
   · decide
   · decide
 
-private theorem certificate792081397330050024751 : Nat.Prime 792081397330050024751 := by
+@[simp] private theorem certificate792081397330050024751 : Nat.Prime 792081397330050024751 := by
   apply cert_prime 792081397330050024751 3 [(2, 1), (3, 1), (5, 3), (7, 1), (23, 1), (41, 1), (233, 1), (401, 1), (3001, 1), (570601, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate7, certificate23, certificate41, certificate233, certificate401, certificate3001, certificate570601]
+  · simp
   · decide
   · decide
 
-private theorem certificate967 : Nat.Prime 967 := by
+@[simp] private theorem certificate967 : Nat.Prime 967 := by
   decide
 
-private theorem certificate3433 : Nat.Prime 3433 := by
+@[simp] private theorem certificate3433 : Nat.Prime 3433 := by
   apply cert_prime 3433 5 [(2, 3), (3, 1), (11, 1), (13, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate11, certificate13]
+  · simp
   · decide
   · decide
 
-private theorem certificate150582090961 : Nat.Prime 150582090961 := by
+@[simp] private theorem certificate150582090961 : Nat.Prime 150582090961 := by
   apply cert_prime 150582090961 43 [(2, 4), (3, 4), (5, 1), (7, 1), (967, 1), (3433, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate7, certificate967, certificate3433]
+  · simp
   · decide
   · decide
 
-private theorem certificate79 : Nat.Prime 79 := by
+@[simp] private theorem certificate79 : Nat.Prime 79 := by
   decide
 
-private theorem certificate54881 : Nat.Prime 54881 := by
+@[simp] private theorem certificate54881 : Nat.Prime 54881 := by
   apply cert_prime 54881 3 [(2, 5), (5, 1), (7, 3)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate5, certificate7]
+  · simp
   · decide
   · decide
 
-private theorem certificate4526365357 : Nat.Prime 4526365357 := by
+@[simp] private theorem certificate4526365357 : Nat.Prime 4526365357 := by
   apply cert_prime 4526365357 2 [(2, 2), (3, 2), (29, 1), (79, 1), (54881, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate29, certificate79, certificate54881]
+  · simp
   · decide
   · decide
 
-private theorem certificate5282319089306322595096751 : Nat.Prime 5282319089306322595096751 := by
+@[simp] private theorem certificate5282319089306322595096751 : Nat.Prime 5282319089306322595096751 := by
   apply cert_prime 5282319089306322595096751 7 [(2, 1), (5, 3), (31, 1), (150582090961, 1), (4526365357, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate5, certificate31, certificate150582090961, certificate4526365357]
+  · simp
   · decide
   · decide
 
-private theorem certificate31693914535837935570580506001 : Nat.Prime 31693914535837935570580506001 := by
+@[simp] private theorem certificate31693914535837935570580506001 : Nat.Prime 31693914535837935570580506001 := by
   apply cert_prime 31693914535837935570580506001 11 [(2, 4), (3, 1), (5, 3), (5282319089306322595096751, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate5282319089306322595096751]
+  · simp
   · decide
   · decide
 
-private theorem certificate139 : Nat.Prime 139 := by
+@[simp] private theorem certificate139 : Nat.Prime 139 := by
   decide
 
-private theorem certificate563 : Nat.Prime 563 := by
+@[simp] private theorem certificate563 : Nat.Prime 563 := by
   decide
 
-private theorem certificate109201 : Nat.Prime 109201 := by
+@[simp] private theorem certificate109201 : Nat.Prime 109201 := by
   apply cert_prime 109201 17 [(2, 4), (3, 1), (5, 2), (7, 1), (13, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate7, certificate13]
+  · simp
   · decide
   · decide
 
-private theorem certificate368880979 : Nat.Prime 368880979 := by
+@[simp] private theorem certificate368880979 : Nat.Prime 368880979 := by
   apply cert_prime 368880979 2 [(2, 1), (3, 1), (563, 1), (109201, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate563, certificate109201]
+  · simp
   · decide
   · decide
 
-private theorem certificate170423012299 : Nat.Prime 170423012299 := by
+@[simp] private theorem certificate170423012299 : Nat.Prime 170423012299 := by
   apply cert_prime 170423012299 10 [(2, 1), (3, 1), (7, 1), (11, 1), (368880979, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate7, certificate11, certificate368880979]
+  · simp
   · decide
   · decide
 
-private theorem certificate107 : Nat.Prime 107 := by
+@[simp] private theorem certificate107 : Nat.Prime 107 := by
   decide
 
-private theorem certificate1051 : Nat.Prime 1051 := by
+@[simp] private theorem certificate1051 : Nat.Prime 1051 := by
   apply cert_prime 1051 7 [(2, 1), (3, 1), (5, 2), (7, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate7]
+  · simp
   · decide
   · decide
 
-private theorem certificate409 : Nat.Prime 409 := by
+@[simp] private theorem certificate409 : Nat.Prime 409 := by
   decide
 
-private theorem certificate41719 : Nat.Prime 41719 := by
+@[simp] private theorem certificate41719 : Nat.Prime 41719 := by
   apply cert_prime 41719 6 [(2, 1), (3, 1), (17, 1), (409, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate17, certificate409]
+  · simp
   · decide
   · decide
 
-private theorem certificate10513189 : Nat.Prime 10513189 := by
+@[simp] private theorem certificate10513189 : Nat.Prime 10513189 := by
   apply cert_prime 10513189 6 [(2, 2), (3, 2), (7, 1), (41719, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate7, certificate41719]
+  · simp
   · decide
   · decide
 
-private theorem certificate1514466928207 : Nat.Prime 1514466928207 := by
+@[simp] private theorem certificate1514466928207 : Nat.Prime 1514466928207 := by
   apply cert_prime 1514466928207 3 [(2, 1), (3, 2), (53, 1), (151, 1), (10513189, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate53, certificate151, certificate10513189]
+  · simp
   · decide
   · decide
 
-private theorem certificate27260404707727 : Nat.Prime 27260404707727 := by
+@[simp] private theorem certificate27260404707727 : Nat.Prime 27260404707727 := by
   apply cert_prime 27260404707727 3 [(2, 1), (3, 2), (1514466928207, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate1514466928207]
+  · simp
   · decide
   · decide
 
-private theorem certificate1140411879584670148909 : Nat.Prime 1140411879584670148909 := by
+@[simp] private theorem certificate1140411879584670148909 : Nat.Prime 1140411879584670148909 := by
   apply cert_prime 1140411879584670148909 2 [(2, 2), (3, 1), (31, 1), (107, 1), (1051, 1), (27260404707727, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate31, certificate107, certificate1051, certificate27260404707727]
+  · simp
   · decide
   · decide
 
-private theorem certificate85903773078929704927324487446851623 : Nat.Prime 85903773078929704927324487446851623 := by
+@[simp] private theorem certificate85903773078929704927324487446851623 : Nat.Prime 85903773078929704927324487446851623 := by
   apply cert_prime 85903773078929704927324487446851623 5 [(2, 1), (13, 1), (17, 1), (170423012299, 1), (1140411879584670148909, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate13, certificate17, certificate170423012299, certificate1140411879584670148909]
+  · simp
   · decide
   · decide
 
-private theorem certificate37720432662731112363293109762399994510923001 : Nat.Prime 37720432662731112363293109762399994510923001 := by
+@[simp] private theorem certificate37720432662731112363293109762399994510923001 : Nat.Prime 37720432662731112363293109762399994510923001 := by
   apply cert_prime 37720432662731112363293109762399994510923001 17 [(2, 3), (3, 5), (5, 3), (13, 1), (139, 1), (85903773078929704927324487446851623, 1)]
   · decide
   · decide
-  · simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, forall_const,
-      true_and, certificate2, certificate3, certificate5, certificate13, certificate139, certificate85903773078929704927324487446851623]
+  · simp
   · decide
   · decide
 

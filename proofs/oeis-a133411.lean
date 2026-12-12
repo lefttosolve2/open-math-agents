@@ -220,146 +220,152 @@ private lemma boundCheck_result {N D : ℕ} (hcap : N ≤ 2300000000001)
     (hw.trans (by omega)) hc
   simpa [hd] using this
 
+private lemma record {N D : ℕ}
+    (hcap : N ≤ 2300000000001 := by decide)
+    (hc : boundCheck ps (N - 1) 1 D = true := by decide +kernel) :
+    ∀ m : ℕ, 0 < m → m < N → tau m < D :=
+  boundCheck_result hcap hc
+
 private lemma record_2 : ∀ m : ℕ, 0 < m → m < 2 → tau m < 2 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_4 : ∀ m : ℕ, 0 < m → m < 4 → tau m < 3 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_6 : ∀ m : ℕ, 0 < m → m < 6 → tau m < 4 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_12 : ∀ m : ℕ, 0 < m → m < 12 → tau m < 6 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_24 : ∀ m : ℕ, 0 < m → m < 24 → tau m < 8 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_48 : ∀ m : ℕ, 0 < m → m < 48 → tau m < 10 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_60 : ∀ m : ℕ, 0 < m → m < 60 → tau m < 12 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_120 : ∀ m : ℕ, 0 < m → m < 120 → tau m < 16 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_240 : ∀ m : ℕ, 0 < m → m < 240 → tau m < 20 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_360 : ∀ m : ℕ, 0 < m → m < 360 → tau m < 24 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_720 : ∀ m : ℕ, 0 < m → m < 720 → tau m < 30 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_1260 : ∀ m : ℕ, 0 < m → m < 1260 → tau m < 36 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_2520 : ∀ m : ℕ, 0 < m → m < 2520 → tau m < 48 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_5040 : ∀ m : ℕ, 0 < m → m < 5040 → tau m < 60 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_10080 : ∀ m : ℕ, 0 < m → m < 10080 → tau m < 72 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_20160 : ∀ m : ℕ, 0 < m → m < 20160 → tau m < 84 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_27720 : ∀ m : ℕ, 0 < m → m < 27720 → tau m < 96 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_55440 : ∀ m : ℕ, 0 < m → m < 55440 → tau m < 120 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_110880 : ∀ m : ℕ, 0 < m → m < 110880 → tau m < 144 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_221760 : ∀ m : ℕ, 0 < m → m < 221760 → tau m < 168 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_332640 : ∀ m : ℕ, 0 < m → m < 332640 → tau m < 192 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_665280 : ∀ m : ℕ, 0 < m → m < 665280 → tau m < 224 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_1081080 : ∀ m : ℕ, 0 < m → m < 1081080 → tau m < 256 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_2162160 : ∀ m : ℕ, 0 < m → m < 2162160 → tau m < 320 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_4324320 : ∀ m : ℕ, 0 < m → m < 4324320 → tau m < 384 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_8648640 : ∀ m : ℕ, 0 < m → m < 8648640 → tau m < 448 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_17297280 : ∀ m : ℕ, 0 < m → m < 17297280 → tau m < 512 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_21621600 : ∀ m : ℕ, 0 < m → m < 21621600 → tau m < 576 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_43243200 : ∀ m : ℕ, 0 < m → m < 43243200 → tau m < 672 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_73513440 : ∀ m : ℕ, 0 < m → m < 73513440 → tau m < 768 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_147026880 : ∀ m : ℕ, 0 < m → m < 147026880 → tau m < 896 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_294053760 : ∀ m : ℕ, 0 < m → m < 294053760 → tau m < 1024 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_367567200 : ∀ m : ℕ, 0 < m → m < 367567200 → tau m < 1152 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_735134400 : ∀ m : ℕ, 0 < m → m < 735134400 → tau m < 1344 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_1396755360 : ∀ m : ℕ, 0 < m → m < 1396755360 → tau m < 1536 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_2793510720 : ∀ m : ℕ, 0 < m → m < 2793510720 → tau m < 1792 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_5587021440 : ∀ m : ℕ, 0 < m → m < 5587021440 → tau m < 2048 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_6983776800 : ∀ m : ℕ, 0 < m → m < 6983776800 → tau m < 2304 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_13967553600 : ∀ m : ℕ, 0 < m → m < 13967553600 → tau m < 2688 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_27935107200 : ∀ m : ℕ, 0 < m → m < 27935107200 → tau m < 3072 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_48886437600 : ∀ m : ℕ, 0 < m → m < 48886437600 → tau m < 3456 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_97772875200 : ∀ m : ℕ, 0 < m → m < 97772875200 → tau m < 4032 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_160626866400 : ∀ m : ℕ, 0 < m → m < 160626866400 → tau m < 4608 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_321253732800 : ∀ m : ℕ, 0 < m → m < 321253732800 → tau m < 5376 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_642507465600 : ∀ m : ℕ, 0 < m → m < 642507465600 → tau m < 6144 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_1124388064800 : ∀ m : ℕ, 0 < m → m < 1124388064800 → tau m < 6912 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private lemma record_1927522396800 : ∀ m : ℕ, 0 < m → m < 1927522396800 → tau m < 7680 :=
-  boundCheck_result (by decide) (by decide +kernel)
+  record
 
 private noncomputable def facCount (n : ℕ) : ℕ :=
   n.primeFactors.prod (fun p => n.factorization p + 1)
