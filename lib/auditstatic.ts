@@ -226,10 +226,13 @@ export function reductionHypotheses(src: string, namespace: string): string[] {
   const lines = /(?<!\S)(?:namespace\s+(\S+)|(mutual|section|end)(?=\s|$)(?=\s*(\S*))|def\s+H([1-4])\s*:\s*Prop\s*:=)/gm;
   // Require a complete command name. An ASCII word boundary also matches inside end₁.
   const command = /(?:def|theorem|end|namespace|mutual|section|variable|public|private|protected|noncomputable|abbrev|instance|example|universe|attribute|opaque|axiom|structure|inductive|class|notation|syntax|macro|export|include|omit|local|scoped|open|set_option)(?=\s|$)|lemma(?=\s+[^\s:=]+\s*[:({⦃\[])|#(?:check|print|eval|reduce)(?=\s)|@\[|\/--/;
-  // Only extend reserved words to inline matches. Contextual words like
-  // variables may be ordinary binder names.
+  // An imported extension can reserve lemma. Keep it usable as a binder
+  // in core Lean and require the same declaration shape as at line start.
+  const lemma = /(?:^|\s)import\s+(?!(?:Init|Lean|Std)(?:\.|\s|$))/.test(code)
+    ? /(?<!\S)lemma(?=\s+[^\s:=]+\s*[:({⦃\[])/
+    : null;
   const inline = /(?<!\S)(?:def|theorem|abbrev|example|public|private|protected|noncomputable|namespace|section|mutual|end|instance|inductive|structure|class|open|set_option)(?=\s|$)|\/--/;
-  const end = new RegExp(`^[ \\t]*(?:${command.source})|${inline.source}`, "gm");
+  const end = new RegExp(`^[ \\t]*(?:${command.source})|${inline.source}${lemma ? "|" + lemma.source : ""}`, "gm");
   const afterIn = new RegExp(`^(?:${command.source})`);
   // Whitespace can separate the directive, its arguments and the final "in".
   // Stop at another command so a later "in" cannot absorb declarations.

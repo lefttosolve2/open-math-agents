@@ -260,3 +260,16 @@ end Demo`;
     assert.deepEqual(reductionHypotheses(src, "Demo"), [prop, quoted, local, nested]);
   }
 });
+
+test("an inline Mathlib lemma belongs to the next declaration", () => {
+  const term = "∀ lemma n : Nat, lemma = n";
+  assert.deepEqual(reductionHypotheses("namespace Demo\ndef H1 : Prop := " + term + "\nend Demo", "Demo"), [term]);
+  for (const attr of ["", "@[simp] ", "@[local simp] "]) {
+    const src = `import Mathlib.Tactic.Lemma
+namespace Demo
+def H1 : Prop := True ${attr}lemma aux (n : Nat) : n+0=n := rfl
+def H2 : Prop := False
+end Demo`;
+    assert.deepEqual(reductionHypotheses(src, "Demo"), ["True", "False"]);
+  }
+});
