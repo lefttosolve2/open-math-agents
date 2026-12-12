@@ -1,43 +1,46 @@
 import Mathlib
 
 /-!
-# A322048: Final elements in rows when A322050 is displayed as a triangle.
+# A322048: final elements in rows of A322050 (knight-move Ulam–Warburton automaton)
 
-Source: https://oeis.org/A322048
-Credit: @vivanpoddar
+Source: https://oeis.org/A322048 (automaton: https://oeis.org/A319018, https://oeis.org/A319019)
+Credit: @jakobbb (restating an earlier file by @vivanpoddar)
 
-The sequence (offset 1) begins 1, 5, 15, 35, 81, 173, 357, 725, 1461, 2933, 5877, 11765, 23541, ...
-The entry records the conjectures
-  Conjectures: a(n) = 2*a(n-1) + 11 for n >= 5; G.f. = x*(6*x^4+2*x^2+2*x+1)/((1-x)*(1-2*x)).
+The automaton of A319018 lives on the cells of `ℤ²`, each with the 8 knight-move neighbours. In
+generation 1 a single cell is ON; a cell is turned ON in generation `g + 1` if it has exactly one ON
+neighbour in generation `g`, and ON cells stay ON. A319019(g) is the number of cells turned ON in
+generation `g`, A322050(g) = A319019(g) / 8 for `g > 1` (one 45° sector), and
+A322048(n) = A322050(2^n), i.e. `a(n) = A319019(2^n) / 8`.
 
-Reading: the sequence is taken to be the one given by the first four terms of the DATA section and
-the conjectured recurrence a(n) = 2*a(n-1) + 11 for n >= 5 (with a(0) = 0 below the offset), and
-the theorem states that the conjectured generating function is the generating function of this
-sequence. The identity is stated after multiplying by the denominator (1-x)*(1-2*x).
+A direct simulation of this automaton reproduces A319019 and the DATA
+`1, 5, 15, 35, 81, 173, 357, 725, 1461` of A322048 for `n ≤ 9`, with `A319019(2^n)` divisible by 8.
 
-Numerical check (Python): the recurrence with the four initial terms reproduces all 16 terms of
-the DATA section, and the expansion of the generating function agrees with it for the first 200
-coefficients.
+Conjecture (FORMULA section, unattributed): `a(n) = 2 a(n-1) + 11` for `n ≥ 5`. It is stated here
+for the generation counts themselves, `A319019(2^n) = 2 A319019(2^(n-1)) + 88`, which avoids the
+division by 8.
 -/
 
 namespace OMA.S_oeis_a322048
 
-open PowerSeries
+/-- The 8 knight-move neighbours of a cell. -/
+def neighbours (c : ℤ × ℤ) : Set (ℤ × ℤ) :=
+  {d | ({|d.1 - c.1|, |d.2 - c.2|} : Finset ℤ) = {1, 2}}
 
-/-- A322048: `a(1..4) = 1, 5, 15, 35` and the conjectured recurrence `a(n) = 2 a(n-1) + 11` for
-`n ≥ 5`; `a(0) = 0` (below the offset). -/
-def a : ℕ → ℤ
-  | 0 => 0
-  | 1 => 1
-  | 2 => 5
-  | 3 => 15
-  | 4 => 35
-  | n + 5 => 2 * a (n + 4) + 11
+/-- The ON cells after generation `g` (none before generation 1). -/
+def on : ℕ → Set (ℤ × ℤ)
+  | 0 => ∅
+  | 1 => {(0, 0)}
+  | g + 2 => on (g + 1) ∪ {c | (neighbours c ∩ on (g + 1)).ncard = 1}
 
-/-- The conjectured generating function `x*(6*x^4+2*x^2+2*x+1)/((1-x)*(1-2*x))`. -/
-theorem main :
-    PowerSeries.mk a * ((1 - X) * (1 - 2 * X)) =
-      (X * (6 * X ^ 4 + 2 * X ^ 2 + 2 * X + 1) : PowerSeries ℤ) := by
+/-- A319019(g): the number of cells turned ON in generation `g`. -/
+noncomputable def newCells (g : ℕ) : ℕ :=
+  (on g \ on (g - 1)).ncard
+
+/-- A322048(n) = A319019(2^n) / 8. -/
+noncomputable def a (n : ℕ) : ℕ := newCells (2 ^ n) / 8
+
+theorem main : ∀ n : ℕ, 5 ≤ n →
+    newCells (2 ^ n) = 2 * newCells (2 ^ (n - 1)) + 88 := by
   sorry
 
 end OMA.S_oeis_a322048
