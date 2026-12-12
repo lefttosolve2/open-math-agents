@@ -25,100 +25,18 @@ private lemma small_general_position :
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
     norm_num at hij <;> norm_num at hik <;> norm_num at hjk <;> norm_num [aligned, smallP]
 
+-- Blocker index witnessing `small_blocked` for each ordered pair (i, j):
+-- `wit i j` is a `k` with `aligned (smallP i) (smallP j) (smallB k)`.
+-- Diagonal entries are arbitrary; the `i ≠ j` hypothesis discharges them.
+private def wit : Fin 6 → Fin 6 → Fin 6 := ![![0, 0, 1, 2, 3, 4], ![0, 0, 4, 3, 1, 5], ![1, 4, 0, 0, 2, 3], ![2, 3, 0, 0, 5, 1], ![3, 1, 2, 5, 0, 0], ![4, 5, 3, 1, 0, 0]]
+
 private lemma small_blocked :
     ∀ i j, i ≠ j → ∃ k, aligned (smallP i) (smallP j) (smallB k) := by
   intro i j hij
-  fin_cases i <;> fin_cases j <;> norm_num at hij
-  · refine ⟨0, ?_⟩
-    change aligned (-1, 0) (0, -1) (-1 / 2, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨1, ?_⟩
-    change aligned (-1, 0) (0, 0) (-2 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨2, ?_⟩
-    change aligned (-1, 0) (-1, -1) (-1, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨3, ?_⟩
-    change aligned (-1, 0) (-1 / 2, -1 / 4) (1, -1)
-    norm_num [aligned]
-  · refine ⟨4, ?_⟩
-    change aligned (-1, 0) (-1 / 2, 1 / 2) (0, 1)
-    norm_num [aligned]
-  · refine ⟨0, ?_⟩
-    change aligned (0, -1) (-1, 0) (-1 / 2, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨4, ?_⟩
-    change aligned (0, -1) (0, 0) (0, 1)
-    norm_num [aligned]
-  · refine ⟨3, ?_⟩
-    change aligned (0, -1) (-1, -1) (1, -1)
-    norm_num [aligned]
-  · refine ⟨1, ?_⟩
-    change aligned (0, -1) (-1 / 2, -1 / 4) (-2 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨5, ?_⟩
-    change aligned (0, -1) (-1 / 2, 1 / 2) (-1 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨1, ?_⟩
-    change aligned (0, 0) (-1, 0) (-2 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨4, ?_⟩
-    change aligned (0, 0) (0, -1) (0, 1)
-    norm_num [aligned]
-  · refine ⟨0, ?_⟩
-    change aligned (0, 0) (-1, -1) (-1 / 2, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨2, ?_⟩
-    change aligned (0, 0) (-1 / 2, -1 / 4) (-1, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨3, ?_⟩
-    change aligned (0, 0) (-1 / 2, 1 / 2) (1, -1)
-    norm_num [aligned]
-  · refine ⟨2, ?_⟩
-    change aligned (-1, -1) (-1, 0) (-1, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨3, ?_⟩
-    change aligned (-1, -1) (0, -1) (1, -1)
-    norm_num [aligned]
-  · refine ⟨0, ?_⟩
-    change aligned (-1, -1) (0, 0) (-1 / 2, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨5, ?_⟩
-    change aligned (-1, -1) (-1 / 2, -1 / 4) (-1 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨1, ?_⟩
-    change aligned (-1, -1) (-1 / 2, 1 / 2) (-2 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨3, ?_⟩
-    change aligned (-1 / 2, -1 / 4) (-1, 0) (1, -1)
-    norm_num [aligned]
-  · refine ⟨1, ?_⟩
-    change aligned (-1 / 2, -1 / 4) (0, -1) (-2 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨2, ?_⟩
-    change aligned (-1 / 2, -1 / 4) (0, 0) (-1, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨5, ?_⟩
-    change aligned (-1 / 2, -1 / 4) (-1, -1) (-1 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨0, ?_⟩
-    change aligned (-1 / 2, -1 / 4) (-1 / 2, 1 / 2) (-1 / 2, -1 / 2)
-    norm_num [aligned]
-  · refine ⟨4, ?_⟩
-    change aligned (-1 / 2, 1 / 2) (-1, 0) (0, 1)
-    norm_num [aligned]
-  · refine ⟨5, ?_⟩
-    change aligned (-1 / 2, 1 / 2) (0, -1) (-1 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨3, ?_⟩
-    change aligned (-1 / 2, 1 / 2) (0, 0) (1, -1)
-    norm_num [aligned]
-  · refine ⟨1, ?_⟩
-    change aligned (-1 / 2, 1 / 2) (-1, -1) (-2 / 3, 0)
-    norm_num [aligned]
-  · refine ⟨0, ?_⟩
-    change aligned (-1 / 2, 1 / 2) (-1 / 2, -1 / 4) (-1 / 2, -1 / 2)
-    norm_num [aligned]
+  refine ⟨wit i j, ?_⟩
+  fin_cases i <;> fin_cases j <;> norm_num at hij <;>
+    simp [aligned, smallP, smallB, wit, Matrix.cons_val_two,
+      Matrix.cons_val_three, Matrix.cons_val_four] <;> norm_num
 
 /-- The evaluation matrix on the six initial points and four of the blockers
 has determinant 1/20736. The equations below apply its inverse. -/
@@ -136,17 +54,8 @@ private lemma small_no_cubic :
   have h7 := hb 1
   have h8 := hb 4
   have h9 := hb 5
-  change cubicEval c (-1, 0) = 0 at h0
-  change cubicEval c (0, -1) = 0 at h1
-  change cubicEval c (0, 0) = 0 at h2
-  change cubicEval c (-1, -1) = 0 at h3
-  change cubicEval c (-1 / 2, -1 / 4) = 0 at h4
-  change cubicEval c (-1 / 2, 1 / 2) = 0 at h5
-  change cubicEval c (-1 / 2, -1 / 2) = 0 at h6
-  change cubicEval c (-2 / 3, 0) = 0 at h7
-  change cubicEval c (0, 1) = 0 at h8
-  change cubicEval c (-1 / 3, 0) = 0 at h9
-  norm_num [cubicEval] at h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
+  simp [cubicEval, smallP, smallB, Matrix.cons_val_two,
+      Matrix.cons_val_three, Matrix.cons_val_four] at h0 h1 h2 h3 h4 h5 h6 h7 h8 h9
   apply hc
   funext i
   fin_cases i
