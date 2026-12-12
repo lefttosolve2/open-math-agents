@@ -12,13 +12,11 @@ theorem N_eq (z : ℂ) : N z = ‖z‖ ^ 2 := by
 
 theorem N_an : AnalyticOnNhd ℝ N Set.univ := by
   intro z _
-  have hre : AnalyticAt ℝ Complex.re z := Complex.reCLM.analyticAt z
-  have him : AnalyticAt ℝ Complex.im z := Complex.imCLM.analyticAt z
-  exact (hre.pow 2).add (him.pow 2)
+  exact ((Complex.reCLM.analyticAt z).pow 2).add ((Complex.imCLM.analyticAt z).pow 2)
 
 theorem g_an : AnalyticOnNhd ℝ g Set.univ := by
   intro z _
-  have h := N_an z (Set.mem_univ z)
+  have h := N_an z trivial
   exact (h.sub analyticAt_const).mul (h.sub analyticAt_const)
 
 theorem g_smul (t : ℝ) (z : ℂ) : g (t • z) = (t ^ 2 * N z - 1) * (t ^ 2 * N z - 4) := by
@@ -27,28 +25,16 @@ theorem g_smul (t : ℝ) (z : ℂ) : g (t • z) = (t ^ 2 * N z - 1) * (t ^ 2 * 
 
 theorem g_reg (z : ℂ) (hz : g z = 0) : fderiv ℝ g z ≠ 0 := by
   intro h0
-  have hd : DifferentiableAt ℝ g z := (g_an z (Set.mem_univ z)).differentiableAt
-  have h1 : HasFDerivAt g (0 : ℂ →L[ℝ] ℝ) z := by rw [← h0]; exact hd.hasFDerivAt
-  have hl : HasDerivAt (fun t : ℝ => (id t) • z) ((1 : ℝ) • z) 1 :=
-    (hasDerivAt_id (1 : ℝ)).smul_const z
-  have h2 := h1.comp_hasDerivAt_of_eq (1 : ℝ) hl (by simp)
-  have hp : HasDerivAt (fun t : ℝ => t ^ 2 * N z) (2 * N z) 1 := by
-    simpa using (hasDerivAt_pow 2 (1 : ℝ)).mul_const (N z)
-  have h3 : HasDerivAt (fun t : ℝ => (t ^ 2 * N z - 1) * (t ^ 2 * N z - 4))
-      ((2 * N z) * (N z - 4) + (N z - 1) * (2 * N z)) 1 :=
-    ((hp.sub_const 1).mul (hp.sub_const 4)).congr_deriv (by ring)
-  have h3' : HasDerivAt (g ∘ fun t : ℝ => (id t) • z)
-      ((2 * N z) * (N z - 4) + (N z - 1) * (2 * N z)) 1 := by
-    refine h3.congr_of_eventuallyEq (Filter.Eventually.of_forall fun t => ?_)
-    exact g_smul t z
-  have := h2.unique h3'
-  simp only [ContinuousLinearMap.zero_apply] at this
-  have hz' : (N z - 1) * (N z - 4) = 0 := hz
-  rcases mul_eq_zero.mp hz' with h | h
-  · have hN : N z = 1 := by linarith
-    rw [hN] at this; norm_num at this
-  · have hN : N z = 4 := by linarith
-    rw [hN] at this; norm_num at this
+  have hd := (g_an z trivial).differentiableAt.hasFDerivAt
+  rw [h0] at hd
+  have hl := (hasDerivAt_id (1 : ℝ)).smul_const z
+  have h := hd.comp_hasDerivAt_of_eq (1 : ℝ) hl (by simp)
+  have hp := (hasDerivAt_pow 2 (1 : ℝ)).mul_const (N z)
+  have hp' := (hp.sub_const 1).mul (hp.sub_const 4)
+  have hu := h.unique (hp'.congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun t => g_smul t z))
+  rcases mul_eq_zero.mp (show (N z - 1) * (N z - 4) = 0 from hz) with hn | hn <;>
+    norm_num [sub_eq_zero.mp hn] at hu
 
 theorem g_cpt : IsCompact (g ⁻¹' {0}) := by
   apply Metric.isCompact_of_isClosed_isBounded
@@ -80,5 +66,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_394192.main) := by
   obtain ⟨u, hu, heq⟩ := h g g_an g_reg g_cpt N N_an
   have h1 := avg u hu heq 1 one_pos (by norm_num)
   have h2 := avg u hu heq 2 two_pos (by norm_num)
-  rw [h1] at h2
-  norm_num at h2
+  norm_num [h1] at h2
