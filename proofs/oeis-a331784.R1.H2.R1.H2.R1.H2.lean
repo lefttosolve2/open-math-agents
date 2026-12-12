@@ -1,12 +1,8 @@
 import OMAReductions.R_oeis_a331784_R1_H2_R1_H2_R1
 
 -- Step oeis-a331784.R1.H2.R1.H2.R1.H2 (proverK1q), a specialization of the bridge K1q_step below. Everything up to the marked section at the end is
--- the merged root proof proofs/oeis-a331784.lean (by @shubhamphal, PR #223783) verbatim.
--- Reduction R1.H2.R1 by @Oceanswave; reduction R1.H2.R1.H2.R1 by @josephabickel.
 
 /-
-Core of the proof from proofs/oeis-a331912.lean, PR #223783 by Shubham Phal (@shubhamphal).
-Original conjecture by Gus Wiseman. Statement credit: @max-otc.
 The original greedy list definitions are reproduced from statements/oeis-a331912.lean.
 New here is the bridge between those lists and the Finset and Nat.nth definitions of A331784.
 -/
@@ -40,25 +36,6 @@ namespace OMA.S_oeis_a331784
 open Filter Finset Real
 open scoped Topology
 
-/-- Greedy list of the first n terms, given an admissibility predicate on a candidate and the earlier terms. -/
-private noncomputable def gen (ok : ℕ → List ℕ → Prop) : ℕ → List ℕ
-  | 0 => []
-  | n + 1 => gen ok n ++ [sInf {k | (gen ok n).getLastD 0 < k ∧ 0 < k ∧ ok k (gen ok n)}]
-
-/-- A331912 condition: at most one distinct prime index of k lies in the list. -/
-private def okDistinct (k : ℕ) (l : List ℕ) : Prop :=
-  ((k.primeFactors).filter (fun p => Nat.primeCounting p ∈ l)).card ≤ 1
-
-/-- A331784 condition: at most one prime index of k, counted with multiplicity, lies in the list. -/
-private noncomputable def okMult (k : ℕ) (l : List ℕ) : Prop :=
-  (∑ p ∈ k.primeFactors.filter (fun p => Nat.primeCounting p ∈ l), k.factorization p) ≤ 1
-
-/-- A331912(n), n ≥ 1. -/
-private noncomputable def genDistinct (n : ℕ) : ℕ := (gen okDistinct n).getLastD 0
-
-/-- A331784(n), n ≥ 1. -/
-private noncomputable def genMult (n : ℕ) : ℕ := (gen okMult n).getLastD 0
-
 /-! ### Part 1: Elementary inequalities and prime-index greedy characterization -/
 
 private lemma primeCounting_lt_self {p : ℕ} (hp : p.Prime) : Nat.primeCounting p < p := by
@@ -87,20 +64,8 @@ private noncomputable def inDistinct (n : ℕ) : Bool :=
       decide (((k + 1).primeFactors.attach.filter (fun (p : {x // x ∈ (k + 1).primeFactors}) =>
         ih (Nat.primeCounting p.1) (primeCounting_lt_of_mem_primeFactors p.2))).card ≤ 1)) n
 
-private noncomputable def inMult (n : ℕ) : Bool :=
-  Nat.lt_wfRel.wf.fix (fun m ih =>
-    match m with
-    | 0 => false
-    | k + 1 =>
-      decide ((∑ p ∈ (k + 1).primeFactors.attach.filter (fun (p : {x // x ∈ (k + 1).primeFactors}) =>
-        ih (Nat.primeCounting p.1) (primeCounting_lt_of_mem_primeFactors p.2)),
-        (k + 1).factorization p.1) ≤ 1)) n
-
 private lemma inDistinct_zero : inDistinct 0 = false := by
   rw [inDistinct, WellFounded.fix_eq]
-
-private lemma inMult_zero : inMult 0 = false := by
-  rw [inMult, WellFounded.fix_eq]
 
 private lemma inDistinct_spec {k : ℕ} (hk : 0 < k) :
     (inDistinct k = true) ↔
@@ -115,26 +80,6 @@ private lemma inDistinct_spec {k : ℕ} (hk : 0 < k) :
     rw [← card_map (Function.Embedding.subtype _)]
     congr 1; ext x; simp [and_comm]
   exact Iff.of_eq (congrArg (· ≤ 1) hcard)
-
-private lemma inMult_spec {k : ℕ} (hk : 0 < k) :
-    (inMult k = true) ↔
-      (∑ p ∈ k.primeFactors.filter (fun p => inMult (Nat.primeCounting p) = true),
-        k.factorization p) ≤ 1 := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
-  conv_lhs => rw [inMult, WellFounded.fix_eq]
-  dsimp only
-  rw [decide_eq_true_eq]
-  have hsum :
-      (∑ p ∈ (m + 1).primeFactors.attach.filter (fun p => inMult (Nat.primeCounting p.1) = true),
-        (m + 1).factorization p.1) =
-      (∑ p ∈ (m + 1).primeFactors.filter (fun p => inMult (Nat.primeCounting p) = true),
-        (m + 1).factorization p) := by
-    refine sum_bij (fun p _ => p.1) ?_ ?_ ?_ (fun _ _ => rfl)
-    · intro p hp; simp only [mem_filter, mem_attach, true_and] at hp ⊢; exact ⟨p.2, hp⟩
-    · intro _ _ _ _ h; exact Subtype.ext h
-    · intro q hq; simp only [mem_filter] at hq
-      exact ⟨⟨q, hq.1⟩, mem_filter.mpr ⟨mem_attach _ _, hq.2⟩, rfl⟩
-  exact Iff.of_eq (congrArg (· ≤ 1) hsum)
 
 /-- Abstract interface capturing both A331912 (`mult = false`) and A331784 (`mult = true`). -/
 private structure PrimeIndexSys where
@@ -159,178 +104,10 @@ private noncomputable def sysA : PrimeIndexSys where
   spec_false _ _ hk := inDistinct_spec hk
   spec_true h := by cases h
 
-private noncomputable def sysB : PrimeIndexSys where
-  mem := inMult
-  mult := true
-  mem_zero := inMult_zero
-  mem_prime p hp := by
-    rw [inMult_spec hp.pos, hp.primeFactors]
-    calc ∑ q ∈ ({p} : Finset ℕ).filter (fun q => inMult (Nat.primeCounting q) = true),
-            p.factorization q
-        ≤ ∑ q ∈ ({p} : Finset ℕ), p.factorization q :=
-          sum_le_sum_of_subset (filter_subset _ _)
-      _ = 1 := by simp [hp.factorization]
-  spec_false h := by cases h
-  spec_true _ _ hk := inMult_spec hk
-
 private def countSys (S : PrimeIndexSys) (N : ℕ) : ℕ :=
   ((Icc 1 N).filter (fun k => S.mem k = true)).card
 
-private lemma gen_spec (S : PrimeIndexSys) (ok : ℕ → List ℕ → Prop)
-    (hok : ∀ k (l : List ℕ), 0 < k →
-      (∀ p ∈ k.primeFactors, Nat.primeCounting p ∈ l ↔ S.mem (Nat.primeCounting p) = true) →
-      (ok k l ↔ S.mem k = true)) :
-    ∀ n : ℕ,
-      (gen ok n).length = n ∧
-      (∀ m ∈ gen ok n, m ≤ (gen ok n).getLastD 0) ∧
-      (∀ m : ℕ, m ∈ gen ok n ↔
-        m ≤ (gen ok n).getLastD 0 ∧ S.mem m = true) ∧
-      (gen ok n).Nodup ∧
-      (n = 0 ∨ S.mem ((gen ok n).getLastD 0) = true) := by
-  intro n
-  induction n with
-  | zero =>
-    simp [gen, S.mem_zero]
-  | succ n ih =>
-    rcases ih with ⟨hlen, hle, hiff, hnodup, _⟩
-    set l := gen ok n
-    set L := l.getLastD 0
-    have hex : ∃ k, L < k ∧ S.mem k = true := by
-      obtain ⟨p, hLp, hp⟩ := Nat.exists_infinite_primes (L + 1)
-      exact ⟨p, by omega, S.mem_prime p hp⟩
-    set T : Set ℕ := {k | L < k ∧ S.mem k = true}
-    have hTne : T.Nonempty := hex
-    set k₀ := sInf T
-    have hk₀_mem : k₀ ∈ T := Nat.sInf_mem hTne
-    have hk₀_pos : 0 < k₀ := by have := hk₀_mem.1; omega
-    have hk₀_min : ∀ j, L < j → j < k₀ → S.mem j = false := by
-      intro j hLj hjk
-      cases h : S.mem j with
-      | false => rfl
-      | true => exact absurd (Nat.sInf_le (show j ∈ T from ⟨hLj, h⟩)) (not_le.mpr hjk)
-    have hagree : ∀ k, L < k → k ≤ k₀ → (ok k l ↔ S.mem k = true) := by
-      intro k hLk hkk₀
-      apply hok k l (by omega)
-      intro p hp
-      have hplt : Nat.primeCounting p < k₀ :=
-        lt_of_lt_of_le (primeCounting_lt_of_mem_primeFactors hp) hkk₀
-      by_cases hpL : Nat.primeCounting p ≤ L
-      · rw [hiff]; exact ⟨fun h => h.2, fun h => ⟨hpL, h⟩⟩
-      · have hgt : L < Nat.primeCounting p := by omega
-        have hnotS : S.mem (Nat.primeCounting p) = false := hk₀_min _ hgt hplt
-        have hnotl : Nat.primeCounting p ∉ l := fun hm => hpL (hle _ hm)
-        simp [hnotl, hnotS]
-    set U : Set ℕ := {k | L < k ∧ 0 < k ∧ ok k l}
-    have hk₀_U : k₀ ∈ U := ⟨hk₀_mem.1, hk₀_pos, (hagree k₀ hk₀_mem.1 le_rfl).mpr hk₀_mem.2⟩
-    have hsInf_eq : sInf U = k₀ := by
-      apply le_antisymm (Nat.sInf_le hk₀_U)
-      by_contra hlt
-      push Not at hlt
-      have hmU : sInf U ∈ U := Nat.sInf_mem ⟨k₀, hk₀_U⟩
-      have hmS : S.mem (sInf U) = true := (hagree _ hmU.1 hlt.le).mp hmU.2.2
-      exact absurd hmS (by simp [hk₀_min _ hmU.1 hlt])
-    have hgen : gen ok (n + 1) = l ++ [k₀] := by
-      rw [gen]; exact congrArg (l ++ [·]) hsInf_eq
-    have hlast : (l ++ [k₀]).getLastD 0 = k₀ := by simp
-    rw [hgen]
-    refine ⟨by simp [hlen], ?_, ?_, ?_, Or.inr (by rw [hlast]; exact hk₀_mem.2)⟩
-    · intro m hm
-      rw [hlast]
-      simp only [List.mem_append, List.mem_singleton] at hm
-      rcases hm with hm | rfl
-      · exact (hle m hm).trans hk₀_mem.1.le
-      · exact le_rfl
-    · intro m
-      rw [hlast, List.mem_append, List.mem_singleton, hiff]
-      constructor
-      · rintro (⟨hmL, hmS⟩ | rfl)
-        · exact ⟨hmL.trans hk₀_mem.1.le, hmS⟩
-        · exact ⟨le_rfl, hk₀_mem.2⟩
-      · rintro ⟨hmk₀, hmS⟩
-        by_cases hmL : m ≤ L
-        · exact Or.inl ⟨hmL, hmS⟩
-        · by_cases hmeq : m = k₀
-          · exact Or.inr hmeq
-          · have := hk₀_min m (by omega) (by omega)
-            simp [this] at hmS
-    · rw [List.nodup_append]
-      refine ⟨hnodup, List.nodup_singleton _, ?_⟩
-      intro x hx y hy
-      simp only [List.mem_singleton] at hy
-      subst hy
-      exact ((hle x hx).trans_lt hk₀_mem.1).ne
-
-private lemma countSys_gen (S : PrimeIndexSys) (ok : ℕ → List ℕ → Prop)
-    (hok : ∀ k (l : List ℕ), 0 < k →
-      (∀ p ∈ k.primeFactors, Nat.primeCounting p ∈ l ↔ S.mem (Nat.primeCounting p) = true) →
-      (ok k l ↔ S.mem k = true))
-    {n : ℕ} :
-    let u := (gen ok n).getLastD 0
-    countSys S u = n ∧ n ≤ u := by
-  obtain ⟨hlen, _, hiff, hnodup, _⟩ := gen_spec S ok hok n
-  set l := gen ok n
-  set u := l.getLastD 0
-  have heq : l.toFinset = (Icc 1 u).filter (fun k => S.mem k = true) := by
-    ext m
-    simp only [List.mem_toFinset, mem_filter, mem_Icc, hiff]
-    constructor
-    · rintro ⟨hmu, hmS⟩
-      have hm0 : m ≠ 0 := by rintro rfl; simp [S.mem_zero] at hmS
-      exact ⟨⟨by omega, hmu⟩, hmS⟩
-    · rintro ⟨⟨_, hmu⟩, hmS⟩; exact ⟨hmu, hmS⟩
-  have hcard : countSys S u = n := by
-    rw [countSys, ← heq, List.toFinset_card_of_nodup hnodup, hlen]
-  have hle : n ≤ u := by
-    calc n = ((Icc 1 u).filter (fun k => S.mem k = true)).card := hcard.symm
-      _ ≤ (Icc 1 u).card := card_filter_le _ _
-      _ ≤ u := by simp
-  exact ⟨hcard, hle⟩
-
-private lemma okDistinct_spec (k : ℕ) (l : List ℕ) (hk : 0 < k)
-    (hagree : ∀ p ∈ k.primeFactors,
-      Nat.primeCounting p ∈ l ↔ sysA.mem (Nat.primeCounting p) = true) :
-    okDistinct k l ↔ sysA.mem k = true := by
-  rw [okDistinct, sysA.spec_false rfl k hk, filter_congr hagree]
-
-private lemma okMult_spec (k : ℕ) (l : List ℕ) (hk : 0 < k)
-    (hagree : ∀ p ∈ k.primeFactors,
-      Nat.primeCounting p ∈ l ↔ sysB.mem (Nat.primeCounting p) = true) :
-    okMult k l ↔ sysB.mem k = true := by
-  rw [okMult, sysB.spec_true rfl k hk, filter_congr hagree]
-
-private lemma countSys_a {n : ℕ} (hn : 1 ≤ n) :
-    countSys sysA (genDistinct n) = n ∧ n ≤ genDistinct n := by
-  have _ := hn
-  exact countSys_gen sysA okDistinct okDistinct_spec
-
-private lemma countSys_b {n : ℕ} (hn : 1 ≤ n) :
-    countSys sysB (genMult n) = n ∧ n ≤ genMult n := by
-  have _ := hn
-  exact countSys_gen sysB okMult okMult_spec
-
 /-! ### Equality with the Finset scan and one-based Nat.nth enumeration -/
-
-private lemma cnt1_eq_sum (k : ℕ) (s : Finset ℕ) :
-    cnt1 k s =
-      ∑ p ∈ k.primeFactors.filter (fun p => Nat.primeCounting p ∈ s), k.factorization p := by
-  rw [cnt1, List.filter_map, List.length_map]
-  let l := k.primeFactorsList.filter (fun p => decide (Nat.primeCounting p ∈ s))
-  have hset : (l : Multiset ℕ).toFinset =
-      k.primeFactors.filter (fun p => Nat.primeCounting p ∈ s) := by
-    ext p
-    change p ∈ l.toFinset ↔ _
-    simp only [l, List.mem_toFinset, List.mem_filter, decide_eq_true_eq, mem_filter,
-      Nat.mem_primeFactors_iff_mem_primeFactorsList]
-  change l.length = _
-  calc
-    _ = ∑ p ∈ (l : Multiset ℕ).toFinset, (l : Multiset ℕ).count p :=
-      (Multiset.toFinset_sum_count_eq _).symm
-    _ = _ := by
-      rw [hset]
-      apply sum_congr rfl
-      intro p hp
-      rw [Multiset.coe_count, ← Nat.primeFactorsList_count_eq]
-      exact List.count_filter (by simpa only [decide_eq_true_eq] using (mem_filter.mp hp).2)
 
 private lemma primeCounting_inj_on_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (h : Nat.primeCounting p = Nat.primeCounting q) : p = q := by
@@ -380,50 +157,6 @@ private lemma build_mem_iff (S : PrimeIndexSys) (c : ℕ → Finset ℕ → ℕ)
   · simp [hk, Nat.succ_le_of_lt hk]
   · have hk0 : k = 0 := by omega
     simp [hk0, S.mem_zero]
-
-private lemma nth_eq_gen_last (S : PrimeIndexSys) (ok : ℕ → List ℕ → Prop)
-    (hok : ∀ k (l : List ℕ), 0 < k →
-      (∀ p ∈ k.primeFactors, Nat.primeCounting p ∈ l ↔ S.mem (Nat.primeCounting p) = true) →
-      (ok k l ↔ S.mem k = true))
-    {P : ℕ → Prop} (hP : ∀ m, P m ↔ S.mem m = true) {n : ℕ} (hn : 1 ≤ n) :
-    Nat.nth P (n - 1) = (gen ok n).getLastD 0 := by
-  set u := (gen ok n).getLastD 0
-  have hu : S.mem u = true := (gen_spec S ok hok n).2.2.2.2.resolve_left (by omega)
-  have hc : countSys S u = n := (countSys_gen S ok hok (n := n)).1
-  have hIcc : (range (u + 1)).filter (fun m => S.mem m = true) =
-      (Icc 1 u).filter (fun m => S.mem m = true) := by
-    ext m
-    simp only [mem_filter, mem_range, mem_Icc]
-    constructor
-    · rintro ⟨hm, hmS⟩
-      have hm0 : m ≠ 0 := by rintro rfl; simp [S.mem_zero] at hmS
-      exact ⟨⟨by omega, by omega⟩, hmS⟩
-    · rintro ⟨⟨_, hm⟩, hmS⟩
-      exact ⟨by omega, hmS⟩
-  have hrank : Nat.count (fun m => S.mem m = true) u = n - 1 := by
-    have hcount : Nat.count (fun m => S.mem m = true) (u + 1) = n := by
-      rw [Nat.count_eq_card_filter_range, hIcc]
-      exact hc
-    rw [Nat.count_succ, if_pos hu] at hcount
-    omega
-  rw [show P = (fun m => S.mem m = true) from funext fun m => propext (hP m), ← hrank]
-  exact Nat.nth_count hu
-
-private lemma a_eq_genMult {n : ℕ} (hn : 1 ≤ n) : a n = genMult n := by
-  change Nat.nth P1 (n - 1) = _
-  refine nth_eq_gen_last sysB okMult okMult_spec ?_ hn
-  intro k
-  refine build_mem_iff sysB cnt1 ?_ k
-  intro m s hm hagree
-  rw [cnt1_eq_sum, sysB.spec_true rfl m hm, filter_congr hagree]
-
-private lemma b_eq_genDistinct {n : ℕ} (hn : 1 ≤ n) : b n = genDistinct n := by
-  change Nat.nth P2 (n - 1) = _
-  refine nth_eq_gen_last sysA okDistinct okDistinct_spec ?_ hn
-  intro k
-  refine build_mem_iff sysA cnt2 ?_ k
-  intro m s hm hagree
-  rw [cnt2_eq_card, sysA.spec_false rfl m hm, filter_congr hagree]
 
 /-! ### Part 2: Elementary Chebyshev and Mertens estimates (no PNT) -/
 
@@ -1550,7 +1283,7 @@ private lemma brun_pure_sieve (N k : ℕ) (R : Finset ℕ) (z : ℝ)
 
 /-! ### Part 4: Asymptotic density `1 / log log N` for any `PrimeIndexSys` -/
 
-private lemma exp_neg_two_le_one_sub {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
+private lemma exp_neg_two_le_one_sub {u : ℝ} (hu0 : 0 ≤ u := by positivity) (hu1 : u ≤ 1 / 2 := by rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith) :
     Real.exp (-2 * u) ≤ 1 - u := by
   have hpos : 0 < 1 - u := by linarith
   have h1 : 1 / (1 - u) ≤ 1 + 2 * u := by
@@ -1640,7 +1373,7 @@ private lemma prodR_exp_bounds {R : Finset ℕ} (hR : ∀ p ∈ R, p.Prime) :
     apply Finset.prod_le_prod (fun _ _ => Real.exp_nonneg _)
     intro p hp
     have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (hR p hp).two_le
-    exact exp_neg_two_le_one_sub (by positivity) (by rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith)
+    exact exp_neg_two_le_one_sub
   · have : Real.exp (-sumR R) = ∏ p ∈ R, Real.exp (-((1 : ℝ) / (p : ℝ))) := by
       rw [← Real.exp_sum, sumR]; congr 1; simp
     rw [this, prodR]
@@ -1972,8 +1705,7 @@ private lemma FN_GN_tele (S : PrimeIndexSys) {A B : ℕ} (hAB : A ≤ B) :
       obtain ⟨hioc, hnioc⟩ := hm_ioc_in hmem
       refine ⟨hF1.trans hFle, hGle.trans hGm_le, hsigle.trans hsig_step, ?_, ?_, ?_⟩
       · have hexp_q : Real.exp (-2 * (1 / ((m + 1 : ℕ) : ℝ))) ≤ 1 - 1 / ((m + 1 : ℕ) : ℝ) :=
-          exp_neg_two_le_one_sub (by positivity)
-            (by rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith)
+          exp_neg_two_le_one_sub
         have : -2 * (sN S (m + 1) - sN S A) =
             -2 * (sN S m - sN S A) + (-2 * (1 / ((m + 1 : ℕ) : ℝ))) := by rw [hs_step]; ring
         calc FN S A * Real.exp (-2 * (sN S (m + 1) - sN S A))
@@ -2470,7 +2202,7 @@ private lemma exp_ge_pow_div_fact (n : ℕ) {u : ℝ} (hu : 0 ≤ u) :
 private lemma exp_ge_sq_half {u : ℝ} (hu : 0 ≤ u) : u ^ 2 / 2 ≤ Real.exp u := by
   simpa [Nat.factorial] using exp_ge_pow_div_fact 2 hu
 
-private lemma exp_ge_cube {u : ℝ} (hu : 0 ≤ u) : u ^ 3 / 6 ≤ Real.exp u := by
+private lemma exp_ge_cube {u : ℝ} (hu : 0 ≤ u := by linarith) : u ^ 3 / 6 ≤ Real.exp u := by
   simpa [Nat.factorial] using exp_ge_pow_div_fact 3 hu
 
 private lemma exp_three_ge_twenty : (20 : ℝ) ≤ Real.exp 3 := by
@@ -2518,7 +2250,7 @@ private lemma zNat_props :
     exact (Real.log_exp 1).symm.trans_lt (Real.log_lt_log (Real.exp_pos 1) this)
   have hlogN : 0 < Real.log (N : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < N by omega))
   have hlogN_eq : Real.log (N : ℝ) = Real.exp L := (Real.exp_log hlogN).symm
-  have hcube : L ^ 3 / 6 ≤ Real.log (N : ℝ) := by rw [hlogN_eq]; exact exp_ge_cube (by linarith)
+  have hcube : L ^ 3 / 6 ≤ Real.log (N : ℝ) := by rw [hlogN_eq]; exact exp_ge_cube
   have hratio : 3 ≤ Real.log (N : ℝ) / L ^ 2 := by
     rw [le_div_iff₀ (by positivity)]; nlinarith
   have hzR_ge : (20 : ℝ) ≤ zReal N := by
@@ -2681,7 +2413,7 @@ private lemma goodCount_sieve_uniform :
       norm_num [Nat.factorial] at hs5
       have h4 : (Real.log (N : ℝ)) ^ 4 ≤ 384 * Real.exp ((1 / 2) * Real.log (N : ℝ)) := by
         linarith
-      have hcL : L ^ 3 / 6 ≤ Real.log (N : ℝ) := by rw [hlogN_eq]; exact exp_ge_cube (by linarith)
+      have hcL : L ^ 3 / 6 ≤ Real.log (N : ℝ) := by rw [hlogN_eq]; exact exp_ge_cube
       have hbig : 3 * 384 * Real.exp (2 * C₄) ≤ Real.log (N : ℝ) := by nlinarith
       have : 384 * (3 * Real.exp (2 * C₄) * (Real.log (N : ℝ)) ^ 3) ≤ (Real.log (N : ℝ)) ^ 4 := by
         calc 384 * (3 * Real.exp (2 * C₄) * (Real.log (N : ℝ)) ^ 3)
@@ -2778,9 +2510,7 @@ private lemma countSys_le_goodCount (S : PrimeIndexSys) (N z : ℕ) :
       exact ⟨⟨⟨hp.1.1.1, hp.1.1.2.trans (Nat.le_max_right N z)⟩, hp.1.2⟩, hp.2⟩) n hg
   have hgc : goodCount S.mult N (markedUpTo S z) =
       ((Icc 1 N).filter (fun n => goodPred S.mult (markedUpTo S z) n)).card := by
-    cases hm : S.mult
-    · change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [goodPred]
-    · change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [goodPred]
+    cases hm : S.mult <;> (change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [goodPred])
   rw [countSys, hgc]; exact card_le_card hsub
 
 private lemma bad_exists_marked_dvd (S : PrimeIndexSys) {N z n : ℕ} (hzN : z ≤ N)
@@ -2840,9 +2570,7 @@ private lemma goodCount_sub_countSys_crude (S : PrimeIndexSys) {N z : ℕ} (hzN 
     (card_le_card hsub).trans (card_biUnion_le.trans (sum_le_sum fun p hp =>
       hcard_mul p (mem_filter.mp (mem_filter.mp hp).1).2.pos))
   have hgc : goodCount S.mult N (markedUpTo S z) = G.card := by
-    cases hm : S.mult
-    · change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [G, goodPred, hm]
-    · change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [G, goodPred, hm]
+    cases hm : S.mult <;> (change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [G, goodPred, hm])
   have hdiff : (goodCount S.mult N (markedUpTo S z) : ℝ) - (countSys S N : ℝ) = ((G \ A).card : ℝ) := by
     rw [hgc, countSys, card_sdiff_of_subset hAG, Nat.cast_sub (card_le_card hAG)]
   rw [hdiff, sN_sub S hzN, mul_sum]
@@ -2904,9 +2632,7 @@ private lemma goodCount_sub_countSys_refined (S : PrimeIndexSys) {N z w : ℕ}
     refine card_biUnion_le.trans (sum_le_sum fun p _ => ?_)
     have hgc : goodCount S.mult (N / p) (markedUpTo S w) =
         ((Icc 1 (N / p)).filter (fun m => goodPred S.mult (markedUpTo S w) m)).card := by
-      cases hm : S.mult
-      · dsimp only [goodCount]; apply congrArg Finset.card; ext n; simp [goodPred]
-      · dsimp only [goodCount]; apply congrArg Finset.card; ext n; simp [goodPred]
+      cases hm : S.mult <;> (dsimp only [goodCount]; apply congrArg Finset.card; ext n; simp [goodPred])
     rw [hgc]
     refine card_le_card_of_injOn (fun n => n / p) ?_ ?_
     · intro n hn; simp only [mem_coe, mem_filter, mem_Icc] at hn ⊢
@@ -2921,9 +2647,7 @@ private lemma goodCount_sub_countSys_refined (S : PrimeIndexSys) {N z w : ℕ}
   have hB2 : B2.card ≤ ∑ m ∈ Icc 1 z, countSys S (Nat.primeCounting (N / m)) :=
     card_biUnion_le.trans (sum_le_sum fun m _ => by rw [← card_markedUpTo]; exact card_image_le)
   have hgc : goodCount S.mult N (markedUpTo S z) = G.card := by
-    cases hm : S.mult
-    · change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [G, goodPred, hm]
-    · change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [G, goodPred, hm]
+    cases hm : S.mult <;> (change ((Icc 1 N).filter _).card = _; apply congrArg Finset.card; ext n; simp [G, goodPred, hm])
   have hdiff : (goodCount S.mult N (markedUpTo S z) : ℝ) - (countSys S N : ℝ) = ((G \ A).card : ℝ) := by
     rw [hgc, countSys, card_sdiff_of_subset hAG, Nat.cast_sub (card_le_card hAG)]
   have hnat : (G \ A).card ≤ (∑ p ∈ P1, goodCount S.mult (N / p) (markedUpTo S w)) +
@@ -2975,7 +2699,7 @@ private noncomputable def uExp (t : ℝ) : ℕ := ⌊Real.exp (Real.exp t)⌋₊
 private lemma uExp_mono : Monotone uExp := fun _ _ h =>
   Nat.floor_mono (Real.exp_le_exp.mpr (Real.exp_le_exp.mpr h))
 
-private lemma exp_exp_floor_loglog {t : ℝ} (ht : 4 ≤ t) :
+private lemma exp_exp_floor_loglog {t : ℝ} (ht : 4 ≤ t := by linarith) :
     3 ≤ uExp t ∧ t - 1 / 8 ≤ Real.log (Real.log (uExp t : ℝ)) ∧
       Real.log (Real.log (uExp t : ℝ)) ≤ t ∧
       (1 / 2) * Real.exp t ≤ Real.log (uExp t : ℝ) := by
@@ -3424,7 +3148,7 @@ private lemma sN_w_to_N_tendsto_zero (S : PrimeIndexSys) :
     have hc : L ^ 3 / 6 ≤ Real.log (N : ℝ) := by
       have : Real.log (N : ℝ) = Real.exp L :=
         (Real.exp_log (Real.log_pos (by exact_mod_cast (show 1 < N by omega)))).symm
-      rw [this]; exact exp_ge_cube (by linarith)
+      rw [this]; exact exp_ge_cube
     have hrat : Real.log ((b : ℝ) + 2) ≤ Real.log (N : ℝ) / L ^ 2 := by
       rw [le_div_iff₀ (by positivity)]
       have : Real.log ((b : ℝ) + 2) ≤ L / 6 := by linarith
@@ -3829,7 +3553,7 @@ private lemma countSys_equiv_FN (S : PrimeIndexSys) :
               have hln : 0 < Real.log (N : ℝ) := by linarith
               have hc := exp_ge_cube (show 0 ≤ (1 / 4) * Real.log (N : ℝ) by positivity)
               have hcL : L ^ 3 / 6 ≤ Real.log (N : ℝ) := by
-                rw [← Real.exp_log hln]; exact exp_ge_cube (by linarith)
+                rw [← Real.exp_log hln]; exact exp_ge_cube
               have hL3 : (8000 : ℝ) ≤ L ^ 3 := by
                 have : (20 : ℝ) ^ 3 ≤ L ^ 3 := pow_le_pow_left₀ (by norm_num) hL 3
                 linarith
@@ -3897,7 +3621,7 @@ private lemma countSys_equiv_FN (S : PrimeIndexSys) :
             have hln : 0 < Real.log (N : ℝ) :=
               Real.log_pos (by exact_mod_cast (show 1 < N by omega))
             have hc : L ^ 3 / 6 ≤ Real.log (N : ℝ) := by
-              rw [← Real.exp_log hln]; exact exp_ge_cube (by linarith)
+              rw [← Real.exp_log hln]; exact exp_ge_cube
             rw [one_le_div (by positivity)]; nlinarith
           linarith [hzN.2.2.2.2.2.2]
         calc ∑ m ∈ Icc 1 z, (countSys S (Nat.primeCounting (N / m)) : ℝ)
@@ -3928,7 +3652,7 @@ private lemma uExp_le_primeCounting {M₃ : ℕ}
     {t : ℝ} (ht : 10 ≤ t) {k : ℕ} (hM : M₃ ≤ uExp t) (hkt : uExp t ≤ k) :
     uExp (t - 1) ≤ Nat.primeCounting k := by
   have hpk_sq : Real.sqrt (k : ℝ) ≤ (Nat.primeCounting k : ℝ) := hM₃ k (hM.trans hkt)
-  have hu3 : 3 ≤ uExp t := (exp_exp_floor_loglog (by linarith)).1
+  have hu3 : 3 ≤ uExp t := (exp_exp_floor_loglog).1
   have hu_lo : Real.exp (Real.exp t) / 2 ≤ (uExp t : ℝ) := by
     have := Nat.lt_floor_add_one (Real.exp (Real.exp t))
     have hE2 : (2 : ℝ) ≤ Real.exp (Real.exp t) := by
@@ -3974,9 +3698,6 @@ private lemma uExp_loglog_sharp {t ε : ℝ} (ht : 4 ≤ t) (hε : 0 < ε) (hε8
 
 private noncomputable def gExp (S : PrimeIndexSys) (t : ℝ) : ℝ := GN S (uExp t)
 
-private lemma gExp_mono (S : PrimeIndexSys) : Monotone (gExp S) :=
-  fun _ _ h => (FN_GN_tele S (uExp_mono h)).2.1
-
 private lemma gExp_ge_one (S : PrimeIndexSys) (t : ℝ) : 1 ≤ gExp S t := GN_ge_one S (uExp t)
 
 private lemma gExp_pos (S : PrimeIndexSys) (t : ℝ) : 0 < gExp S t :=
@@ -4003,8 +3724,8 @@ private lemma exp_half_le_one_add {ε : ℝ} (hε0 : 0 ≤ ε) (hε8 : ε ≤ 1 
 private lemma countSys_pk_upper_step (S : PrimeIndexSys) {M₁ M₃ : ℕ} {ε c t : ℝ}
     (hM₁ : ∀ b : ℕ, M₁ ≤ b → dist ((countSys S b : ℝ) / ((b : ℝ) * FN S b)) 1 < ε)
     (hM₃ : ∀ k : ℕ, M₃ ≤ k → Real.sqrt (k : ℝ) ≤ (Nat.primeCounting k : ℝ))
-    (hc : 1 + ε ≤ c) (hc0 : 0 ≤ c) (ht : 10 ≤ t)
-    (h1 : M₁ ≤ uExp (t - 1)) (h0 : 1 ≤ uExp (t - 1)) (h3 : M₃ ≤ uExp t) :
+    (hc : 1 + ε ≤ c) (hc0 : 0 ≤ c)
+    (h1 : M₁ ≤ uExp (t - 1)) (h0 : 1 ≤ uExp (t - 1)) (h3 : M₃ ≤ uExp t) (ht : 10 ≤ t := by linarith) :
     ∀ k ∈ Icc (uExp t) (uExp (t + 1)),
       (countSys S (Nat.primeCounting k) : ℝ) ≤
         (c / gExp S (t - 1)) * (Nat.primeCounting k : ℝ) := by
@@ -4182,7 +3903,7 @@ private lemma GN_limsup_le_one (S : PrimeIndexSys) :
     have hup_k : ∀ k ∈ Icc (u t) (u (t + 1)),
         (countSys S (Nat.primeCounting k) : ℝ) ≤
           ((1 + ε) / g (t - 1)) * (Nat.primeCounting k : ℝ) :=
-      countSys_pk_upper_step S hM₁ hM₃ le_rfl (by linarith) (by linarith)
+      countSys_pk_upper_step S hM₁ hM₃ le_rfl (by linarith)
         (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hM_m1)
         (by have := (exp_exp_floor_loglog (by linarith : 4 ≤ t - 1)).1; omega)
         (le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hM_t)
@@ -4256,7 +3977,7 @@ private lemma GN_limsup_le_one (S : PrimeIndexSys) :
     have h1 := (FN_GN_tele S (hu_mono (by linarith : T₀ - 1 ≤ T₀))).2.2.2.1
     have hs_le : sN S (u T₀) - sN S (u (T₀ - 1)) ≤ 2 := by
       have hm := (abs_le.mp (hm2 (u (T₀ - 1)) (u T₀)
-        (exp_exp_floor_loglog (by linarith)).1 (hu_mono (by linarith)))).2
+        (exp_exp_floor_loglog).1 (hu_mono (by linarith)))).2
       have hpr0 := exp_exp_floor_loglog (by linarith : 4 ≤ T₀ - 1)
       have hpr1 := exp_exp_floor_loglog (by linarith : 4 ≤ T₀)
       have hsub : sN S (u T₀) - sN S (u (T₀ - 1)) ≤
@@ -4510,7 +4231,7 @@ private lemma GN_liminf_ge_one (S : PrimeIndexSys) :
       have hup_k : ∀ k ∈ Icc (u t) (u (t + 1)),
         (countSys S (Nat.primeCounting k) : ℝ) ≤
           (2 / g (t - 1)) * (Nat.primeCounting k : ℝ) :=
-        countSys_pk_upper_step S hM₁ hM₃ (by linarith) (by norm_num) (by linarith)
+        countSys_pk_upper_step S hM₁ hM₃ (by linarith) (by norm_num)
           ((le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_left _ _))).trans hMtm1)
           (by have := hpr_tm1.1; omega)
           ((le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_left _ _))).trans hMt)
@@ -4581,109 +4302,6 @@ private lemma countSys_asymptotic (S : PrimeIndexSys) :
   field_simp
 
 /-! ### Part 5: Inverting `countSys S (u n) = n` to obtain `u n ~ n log log n` and `a n / b n → 1` -/
-
-private lemma seq_asymptotic (S : PrimeIndexSys) (u : ℕ → ℕ)
-    (hu : ∀ n : ℕ, 1 ≤ n → countSys S (u n) = n ∧ n ≤ u n) :
-    Tendsto (fun n : ℕ =>
-      (u n : ℝ) / ((n : ℝ) * Real.log (Real.log (n : ℝ)))) atTop (nhds 1) := by
-  have hu_top : Tendsto u atTop atTop := by
-    rw [tendsto_atTop_atTop]; intro b
-    exact ⟨max b 1, fun n hn => ((le_max_left b 1).trans hn).trans (hu n ((le_max_right b 1).trans hn)).2⟩
-  have hcomp := (countSys_asymptotic S).comp hu_top
-  have h1 : Tendsto (fun n : ℕ =>
-      (n : ℝ) * Real.log (Real.log (u n : ℝ)) / (u n : ℝ)) atTop (nhds 1) := by
-    refine hcomp.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    dsimp only [Function.comp_apply]
-    rw [(hu n hn).1]
-  have h1_inv : Tendsto (fun n : ℕ =>
-      (u n : ℝ) / ((n : ℝ) * Real.log (Real.log (u n : ℝ)))) atTop (nhds 1) := by
-    simpa using h1.inv₀ one_ne_zero
-  -- Show log log (u n) / log log n → 1
-  have hll_ratio : Tendsto (fun n : ℕ =>
-      Real.log (Real.log (u n : ℝ)) / Real.log (Real.log (n : ℝ))) atTop (nhds 1) := by
-    have hll : Tendsto (fun n : ℕ => Real.log (Real.log (n : ℝ))) atTop atTop :=
-      Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-    have hup_fn : Tendsto (fun n : ℕ =>
-        1 + Real.log 4 / Real.log (Real.log (n : ℝ))) atTop (nhds 1) := by
-      simpa using tendsto_const_nhds.add (tendsto_const_nhds.div_atTop hll)
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup_fn ?_ ?_
-    · filter_upwards [hll.eventually_ge_atTop 1, eventually_ge_atTop 3] with n hL hn
-      rw [one_le_div (by linarith)]
-      exact Real.log_le_log (Real.log_pos (by exact_mod_cast (show 1 < n by omega)))
-        (Real.log_le_log (Nat.cast_pos.mpr (by omega)) (by exact_mod_cast (hu n (by omega)).2))
-    · filter_upwards [h1_inv.eventually (gt_mem_nhds (show (1 : ℝ) < 2 by norm_num)),
-        hll.eventually_ge_atTop 4, eventually_ge_atTop 10] with n hub hL hn
-      have hun : n ≤ u n := (hu n (by omega)).2
-      have hlog_un : 0 < Real.log (u n : ℝ) :=
-        Real.log_pos (by exact_mod_cast (show 1 < u n by omega))
-      have hll_un : 4 ≤ Real.log (Real.log (u n : ℝ)) :=
-        hL.trans (Real.log_le_log (Real.log_pos (by exact_mod_cast (show 1 < n by omega)))
-          (Real.log_le_log (Nat.cast_pos.mpr (by omega)) (by exact_mod_cast hun)))
-      have hun_le : (u n : ℝ) ≤ 2 * ((n : ℝ) * Real.log (Real.log (u n : ℝ))) :=
-        (div_lt_iff₀ (mul_pos (Nat.cast_pos.mpr (by omega)) (by linarith))).mp hub |>.le
-      have hlog_le : Real.log (u n : ℝ) ≤ 4 * Real.log (n : ℝ) := by
-        have hl := Real.log_le_log (Nat.cast_pos.mpr (by omega)) hun_le
-        rw [Real.log_mul (by norm_num) (mul_pos (Nat.cast_pos.mpr (by omega)) (by linarith)).ne',
-          Real.log_mul (Nat.cast_pos.mpr (by omega)).ne' (by linarith)] at hl
-        have hlogn : 2 ≤ Real.log (n : ℝ) := by
-          have : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < n by omega))
-          linarith [Real.add_one_le_exp (Real.log (Real.log (n : ℝ))), Real.exp_log this]
-        have hlog2 : Real.log 2 ≤ Real.log (n : ℝ) :=
-          Real.log_le_log (by norm_num) (by exact_mod_cast (show 2 ≤ n by omega))
-        have hlll : Real.log (Real.log (Real.log (u n : ℝ))) ≤ (1 / 2) * Real.log (u n : ℝ) := by
-          have h1 : Real.log (Real.log (Real.log (u n : ℝ))) ≤ Real.log (Real.log (u n : ℝ)) :=
-            (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
-          have h2 : 2 * Real.log (Real.log (u n : ℝ)) ≤ Real.log (u n : ℝ) := by
-            have hs := exp_ge_sq_half (show 0 ≤ Real.log (Real.log (u n : ℝ)) by linarith)
-            rw [Real.exp_log hlog_un] at hs
-            nlinarith
-          linarith
-        linarith
-      have hll_le : Real.log (Real.log (u n : ℝ)) ≤ Real.log 4 + Real.log (Real.log (n : ℝ)) := by
-        have := Real.log_le_log hlog_un hlog_le
-        rwa [Real.log_mul (by norm_num)
-          (Real.log_pos (by exact_mod_cast (show 1 < n by omega))).ne'] at this
-      rw [div_le_iff₀ (by linarith)]
-      have : (1 + Real.log 4 / Real.log (Real.log (n : ℝ))) * Real.log (Real.log (n : ℝ)) =
-          Real.log (Real.log (n : ℝ)) + Real.log 4 := by
-        field_simp
-      linarith
-  have hprod := h1_inv.mul hll_ratio
-  rw [mul_one] at hprod
-  refine hprod.congr' ?_
-  have hll : Tendsto (fun n : ℕ => Real.log (Real.log (n : ℝ))) atTop atTop :=
-    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  filter_upwards [hll.eventually_ge_atTop 1, eventually_ge_atTop 3] with n hL hn
-  have hll_un : 0 < Real.log (Real.log (u n : ℝ)) := lt_of_lt_of_le zero_lt_one
-    (hL.trans (Real.log_le_log (Real.log_pos (by exact_mod_cast (show 1 < n by omega)))
-      (Real.log_le_log (Nat.cast_pos.mpr (by omega)) (by exact_mod_cast (hu n (by omega)).2))))
-  have hll_n : Real.log (Real.log (n : ℝ)) ≠ 0 := by linarith
-  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hllu0 : Real.log (Real.log (u n : ℝ)) ≠ 0 := hll_un.ne'
-  field_simp
-
-private theorem main_proof :
-    Tendsto (fun n : ℕ => (genDistinct n : ℝ) / (genMult n : ℝ))
-      atTop (nhds 1) := by
-  have ha := seq_asymptotic sysA genDistinct fun _ hn => countSys_a hn
-  have hb := seq_asymptotic sysB genMult fun _ hn => countSys_b hn
-  have hdiv := ha.div hb one_ne_zero
-  rw [div_one] at hdiv
-  refine hdiv.congr' ?_
-  have hll : Tendsto (fun n : ℕ => Real.log (Real.log (n : ℝ))) atTop atTop :=
-    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  filter_upwards [hll.eventually_ge_atTop 1, eventually_ge_atTop 3] with n hL hn
-  have hd : (n : ℝ) * Real.log (Real.log (n : ℝ)) ≠ 0 :=
-    mul_ne_zero (Nat.cast_ne_zero.mpr (by omega)) (by linarith)
-  exact div_div_div_cancel_right₀ hd _ _
-
-private theorem target_proof :
-    Tendsto (fun n : ℕ => (b n : ℝ) / (a n : ℝ)) atTop (nhds 1) := by
-  refine main_proof.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  rw [a_eq_genMult hn, b_eq_genDistinct hn]
-
 
 /-! ### Step oeis-a331784.R1.H2.R1.H2 (added; everything above is the merged root proof verbatim)
 

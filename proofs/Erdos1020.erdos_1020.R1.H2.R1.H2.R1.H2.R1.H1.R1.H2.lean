@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos1020_erdos_1020_R1_H2_R1_H2_R1_H2_R1_H1_R1
 import Mathlib
+open OMA.R_Erdos1020_erdos_1020_R1_H2_R1 (case_two)
 
 /-
 Pure-kernel proof of `(r = 4, k = 4)` (`OMA.R_Erdos1020_erdos_1020_R1_H2_R1_H2_R1_H2_R1_H1_R1.H2`):
@@ -8,9 +9,7 @@ via Track 98's general `(s + 1)`-way Hall dual kernel, and lifts to all `n ≥ 1
 (`ladder_theorem_all_n`) and Ranks 1–2 EMC.
 -/
 
-
 /-
-Reduction Erdos1020.erdos_1020.R2, credited to @aptimass.
 
 For each uniformity and matching size it suffices to check the two consecutive
 ground-set sizes at which the two construction sizes exchange order. Below the
@@ -23,7 +22,6 @@ matching sizes three and four only the star point can remain.
 
 The shifting, transport, graph and link arguments are from the repository's
 Erdos1020.erdos_1020.R1.H2.R1.H1.R1 reduction. The lower constructions are due to
-@ivillar, the boundary cases to @dk8827, and the intersecting case to @rickmanelius.
 -/
 
 namespace R2SupportW4R1.Shifting
@@ -239,178 +237,6 @@ theorem card_Ico (a b : ℕ) (hab : a ≤ b) (h : b ≤ n) :
     omega
   rw [h1, card_sdiff_of_subset h2, card_lt b h, card_lt a (by omega)]
 
-theorem choose2_step (a B : ℕ) (hB : B ≤ a) : ∀ d, a.choose 2 + d * B ≤ (a + d).choose 2
-  | 0 => by simp
-  | d + 1 => by
-    have ih := choose2_step a B hB d
-    have h3 : (a + d + 1).choose 2 = (a + d).choose 1 + (a + d).choose 2 :=
-      Nat.choose_succ_succ' (a + d) 1
-    rw [show a + (d + 1) = a + d + 1 by ring, h3, Nat.choose_one_right, add_mul, one_mul]
-    omega
-
-theorem choose2_odd (d : ℕ) : (2 * d + 1).choose 2 = d * (2 * d + 1) := by
-  rw [Nat.choose_two_right, show 2 * d + 1 - 1 = 2 * d by omega]
-  rw [show (2 * d + 1) * (2 * d) = 2 * (d * (2 * d + 1)) by ring]
-  omega
-
-/-- pairs within [m] meeting [t] -/
-theorem count_meet (m t : ℕ) (htm : t ≤ m) (hmn : m ≤ n) :
-    ((((univ : Finset (Fin n)).filter (fun x : Fin n => (x : ℕ) < m)).powersetCard 2).filter
-      (fun e : Finset (Fin n) => ∃ x ∈ e, (x : ℕ) < t)).card + (m - t).choose 2 ≤ m.choose 2 := by
-  set Rm := (univ : Finset (Fin n)).filter (fun x : Fin n => (x : ℕ) < m)
-  set Q := (univ : Finset (Fin n)).filter (fun x : Fin n => t ≤ (x : ℕ) ∧ (x : ℕ) < m)
-  have hQ : Q.card = m - t := card_Ico t m htm hmn
-  have hQR : Q ⊆ Rm := by
-    intro x hx
-    simp only [Q, Rm, mem_filter, mem_univ, true_and] at hx ⊢
-    exact hx.2
-  have hdis : Disjoint ((Rm.powersetCard 2).filter (fun e : Finset (Fin n) => ∃ x ∈ e, (x : ℕ) < t))
-      (Q.powersetCard 2) := by
-    rw [disjoint_left]
-    intro e he he2
-    obtain ⟨-, x, hx, hxt⟩ := mem_filter.mp he
-    have := (mem_powersetCard.mp he2).1 hx
-    simp only [Q, mem_filter, mem_univ, true_and] at this
-    omega
-  have hU := card_le_card (union_subset
-    (filter_subset (fun e : Finset (Fin n) => ∃ x ∈ e, (x : ℕ) < t) (Rm.powersetCard 2))
-    (powersetCard_mono hQR (n := 2)))
-  rw [card_union_of_disjoint hdis, card_powersetCard, card_powersetCard, hQ,
-    card_lt m hmn] at hU
-  exact hU
-
-/-- Erdős–Gallai for shifted graphs inside [m], in the star regime. -/
-theorem eg_shifted (m s : ℕ) (hm : 3 * s + 2 ≤ m) (hmn : m ≤ n) (L : Finset (Finset (Fin n)))
-    (hL : ∀ e ∈ L, e.card = 2 ∧ ∀ x ∈ e, (x : ℕ) < m)
-    (hsh : ∀ e ∈ L, ∀ i j : Fin n, i < j → i ∉ e → j ∈ e → (e ∪ {i}) \ {j} ∈ L)
-    (hM : ¬ L.HasHypergraphMatching (s + 1)) :
-    L.card + (m - s).choose 2 ≤ m.choose 2 := by
-  -- some pattern pair {t, 2s+1-t} is missing
-  have hpat : ∃ t, t ≤ s ∧ ∀ (ht1 : t < n) (ht2 : 2 * s + 1 - t < n),
-      ({⟨t, ht1⟩, ⟨2 * s + 1 - t, ht2⟩} : Finset (Fin n)) ∉ L := by
-    by_contra hcon
-    push Not at hcon
-    choose h1 h2 hmem using hcon
-    apply hM
-    let g : Fin (s + 1) → Finset (Fin n) := fun t =>
-      {⟨t, h1 t (by omega)⟩, ⟨2 * s + 1 - t, h2 t (by omega)⟩}
-    have hg : ∀ (t t' : Fin (s + 1)), t ≠ t' → Disjoint (g t) (g t') := by
-      intro t t' htt
-      have htt' : (t : ℕ) ≠ t' := fun h => htt (Fin.ext h)
-      rw [disjoint_left]
-      intro x hx hx'
-      simp only [g, mem_insert, mem_singleton, Fin.ext_iff] at hx hx'
-      have := t.isLt
-      have := t'.isLt
-      omega
-    have hginj : Function.Injective g := by
-      intro t t' h
-      by_contra hne
-      have hd := hg t t' hne
-      rw [h, disjoint_self_iff_empty] at hd
-      have : (⟨(t' : ℕ), h1 t' (by omega)⟩ : Fin n) ∈ g t' := by simp [g]
-      rw [hd] at this
-      simp at this
-    refine ⟨univ.image g, ?_, ?_, ?_⟩
-    · intro e he
-      obtain ⟨t, -, rfl⟩ := mem_image.mp he
-      exact hmem t (by omega)
-    · rw [card_image_of_injective _ hginj, card_univ, Fintype.card_fin]
-    · rw [coe_image]
-      rintro x ⟨t, -, rfl⟩ y ⟨t', -, rfl⟩ hxy
-      exact hg t t' (fun h => hxy (by rw [h]))
-  obtain ⟨t, hts, hmiss⟩ := hpat
-  have htn : t < n := by omega
-  have hqn : 2 * s + 1 - t < n := by omega
-  -- every edge meets [t] or lies in [t, 2s+1-t)
-  have hcover : ∀ e ∈ L, (∃ x ∈ e, (x : ℕ) < t) ∨
-      ∀ x ∈ e, t ≤ (x : ℕ) ∧ (x : ℕ) < 2 * s + 1 - t := by
-    intro e he
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨hnot, y, hy, hyc⟩ := hcon
-    obtain ⟨a, b, hab, rfl⟩ := card_eq_two.mp (hL e he).1
-    -- order the pair
-    wlog hlt : a < b generalizing a b
-    · exact this b a (Ne.symm hab) (by rw [pair_comm]; exact he) (by
-        intro x hx; exact hnot x (by rw [pair_comm]; exact hx)) (by rw [pair_comm]; exact hy)
-        (lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm hab))
-    have hat : t ≤ (a : ℕ) := hnot a (by simp)
-    have hbt : t ≤ (b : ℕ) := hnot b (by simp)
-    have hab' : (a : ℕ) < b := hlt
-    have hbq : 2 * s + 1 - t ≤ (b : ℕ) := by
-      simp only [mem_insert, mem_singleton] at hy
-      rcases hy with rfl | rfl
-      · have := hyc (hnot y (by simp)); omega
-      · exact hyc (hnot y (by simp))
-    set p : Fin n := ⟨t, htn⟩
-    set q : Fin n := ⟨2 * s + 1 - t, hqn⟩
-    -- step 1: move a down to t
-    have h1 : ({p, b} : Finset (Fin n)) ∈ L := by
-      by_cases hap : (a : ℕ) = t
-      · have : a = p := Fin.ext hap
-        rw [← this]; exact he
-      · have hpa : p < a := by
-          show (t : ℕ) < a
-          omega
-        have := hsh {a, b} he p a hpa (by
-          simp only [mem_insert, mem_singleton, not_or, Fin.ext_iff]
-          constructor <;> simp [p] <;> omega) (by simp)
-        convert this using 1
-        ext x
-        simp only [mem_insert, mem_singleton, mem_sdiff, mem_union, Fin.ext_iff]
-        simp only [p] at *
-        omega
-    -- step 2: move b down to 2s+1-t
-    have h2 : ({p, q} : Finset (Fin n)) ∈ L := by
-      by_cases hbq' : (b : ℕ) = 2 * s + 1 - t
-      · have : b = q := Fin.ext hbq'
-        rw [← this]; exact h1
-      · have hqb : q < b := by
-          show 2 * s + 1 - t < (b : ℕ)
-          omega
-        have := hsh {p, b} h1 q b hqb (by
-          simp only [mem_insert, mem_singleton, not_or, Fin.ext_iff]
-          simp only [p, q]
-          omega) (by simp)
-        convert this using 1
-        ext x
-        simp only [mem_insert, mem_singleton, mem_sdiff, mem_union, Fin.ext_iff]
-        simp only [p, q] at *
-        omega
-    exact hmiss htn hqn h2
-  -- count
-  have hX := count_meet m t (by omega) hmn
-  set Rm := (univ : Finset (Fin n)).filter (fun x : Fin n => (x : ℕ) < m)
-  set X := (Rm.powersetCard 2).filter (fun e : Finset (Fin n) => ∃ x ∈ e, (x : ℕ) < t)
-  set I := (univ : Finset (Fin n)).filter (fun x : Fin n => t ≤ (x : ℕ) ∧ (x : ℕ) < 2 * s + 1 - t)
-  have hLXY : L ⊆ X ∪ I.powersetCard 2 := by
-    intro e he
-    rw [mem_union]
-    rcases hcover e he with h | h
-    · left
-      rw [mem_filter, mem_powersetCard]
-      refine ⟨⟨?_, (hL e he).1⟩, h⟩
-      intro x hx
-      simp only [Rm, mem_filter, mem_univ, true_and]
-      exact (hL e he).2 x hx
-    · right
-      rw [mem_powersetCard]
-      refine ⟨?_, (hL e he).1⟩
-      intro x hx
-      simp only [I, mem_filter, mem_univ, true_and]
-      exact h x hx
-  have hI : I.card = 2 * (s - t) + 1 := by
-    rw [card_Ico t (2 * s + 1 - t) (by omega) (by omega)]
-    omega
-  have hcardL := (card_le_card hLXY).trans (card_union_le _ _)
-  rw [card_powersetCard, hI, choose2_odd] at hcardL
-  have hstep := choose2_step (m - s) (2 * (s - t) + 1) (by omega) (s - t)
-  rw [show m - s + (s - t) = m - t by omega] at hstep
-  have e1 : (s - t) * (2 * (s - t) + 1) = (s - t) * (2 * (s - t) + 1) := rfl
-  generalize (s - t) * (2 * (s - t) + 1) = P at hcardL hstep
-  omega
-
 end Induct
 
 end R2SupportW4R1.Shifting
@@ -423,279 +249,6 @@ section Gen
 
 variable {n : ℕ}
 
-theorem map_preimage_eq (m : ℕ) (hmn : m ≤ n) (e : Finset (Fin n)) (he : ∀ x ∈ e, (x : ℕ) < m) :
-    (e.preimage (Fin.castLEEmb hmn) (Fin.castLEEmb hmn).injective.injOn).map
-      (Fin.castLEEmb hmn) = e := by
-  ext x
-  simp only [mem_map, mem_preimage]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    refine ⟨⟨x, he x hx⟩, ?_, ?_⟩
-    · have : Fin.castLEEmb hmn ⟨x, he x hx⟩ = x := Fin.ext rfl
-      rw [this]; exact hx
-    · exact Fin.ext rfl
-
-/-- A family on Fin n supported on [m] is counted by f m. -/
-theorem transport (m r k : ℕ) (hmn : m ≤ n) (G : Finset (Finset (Fin n)))
-    (hG : ∀ e ∈ G, e.card = r ∧ ∀ x ∈ e, (x : ℕ) < m) (hM : ¬ G.HasHypergraphMatching k) :
-    G.card ≤ Erdos1020.f m r k := by
-  classical
-  set emb := Fin.castLEEmb hmn
-  let pre : Finset (Fin n) → Finset (Fin m) := fun e => e.preimage emb emb.injective.injOn
-  have hpre : ∀ e ∈ G, (pre e).map emb = e := fun e he => map_preimage_eq m hmn e (hG e he).2
-  set G' := G.image pre
-  have hinj : Set.InjOn pre (G : Set (Finset (Fin n))) := by
-    intro a ha b hb hab
-    rw [← hpre a ha, ← hpre b hb]
-    simp only [pre] at hab ⊢
-    rw [hab]
-  have hcard : G'.card = G.card := card_image_of_injOn hinj
-  have hG'r : ∀ e' ∈ G', e'.card = r := by
-    intro e' he'
-    obtain ⟨e, he, rfl⟩ := mem_image.mp he'
-    rw [← card_map emb, hpre e he]
-    exact (hG e he).1
-  have hM' : ¬ G'.HasHypergraphMatching k := by
-    rintro ⟨M', hM'G, hM'c, hM'd⟩
-    apply hM
-    refine ⟨M'.image (fun e' => e'.map emb), ?_, ?_, ?_⟩
-    · intro x hx
-      obtain ⟨e', he', rfl⟩ := mem_image.mp hx
-      obtain ⟨e, he, rfl⟩ := mem_image.mp (hM'G he')
-      rw [hpre e he]; exact he
-    · rw [card_image_of_injective _ (map_injective emb), hM'c]
-    · rw [coe_image]
-      rintro x ⟨a, ha, rfl⟩ y ⟨b, hb, rfl⟩ hxy
-      rw [disjoint_map]
-      exact hM'd ha hb (fun h => hxy (by rw [h]))
-  rw [← hcard]
-  unfold Erdos1020.f Hypergraph.extremalNumber
-  apply le_sup (f := Finset.card)
-  rw [@Finset.mem_filter _ (fun X : Finset (Finset (Fin m)) => ¬ X.HasHypergraphMatching k)
-    (fun X => Classical.propDecidable (¬ X.HasHypergraphMatching k))]
-  refine ⟨?_, hM'⟩
-  rw [mem_powerset]
-  intro e he
-  rw [mem_powersetCard]
-  exact ⟨subset_univ _, hG'r e he⟩
-
-/-- the link of the top vertex v = m of a shifted family has no k-matching once 3k ≤ m -/
-theorem link_nomatch (m k r : ℕ) (hm : (r + 1) * k ≤ m) (hmn : m < n) (G : Finset (Finset (Fin n)))
-    (hG : ∀ A ∈ G, ∀ i j : Fin n, i < j → i ∉ A → j ∈ A → (A ∪ {i}) \ {j} ∈ G) (hM : ¬ G.HasHypergraphMatching k)
-    (L : Finset (Finset (Fin n)))
-    (hL : ∀ e ∈ L, e.card = r ∧ (∀ x ∈ e, (x : ℕ) < m) ∧ insert (⟨m, hmn⟩ : Fin n) e ∈ G) :
-    ¬ L.HasHypergraphMatching k := by
-  classical
-  rintro ⟨M, hML, hMc, hMd⟩
-  set v : Fin n := ⟨m, hmn⟩ with hv
-  set U := M.biUnion id with hUdef
-  have hU : U.card ≤ r * k := by
-    calc U.card ≤ ∑ e ∈ M, (id e).card := card_biUnion_le
-      _ = ∑ _e ∈ M, r := sum_congr rfl (fun e he => (hL e (hML he)).1)
-      _ = r * k := by rw [sum_const, smul_eq_mul, hMc, mul_comm]
-  set Rm := (univ : Finset (Fin n)).filter (fun x : Fin n => (x : ℕ) < m)
-  have hAv : k ≤ (Rm \ U).card := by
-    have h1 := le_card_sdiff U Rm
-    rw [card_lt m hmn.le] at h1
-    have : (r + 1) * k = r * k + k := by ring
-    generalize r * k = P at hU hm this
-    omega
-  obtain ⟨C, hCA, hCc⟩ := exists_subset_card_eq hAv
-  have hcardeq : Fintype.card {x // x ∈ M} = Fintype.card {x // x ∈ C} := by
-    rw [Fintype.card_coe, Fintype.card_coe, hMc, hCc]
-  let g : {x // x ∈ M} ≃ {x // x ∈ C} := Fintype.equivOfCardEq hcardeq
-  have hgC : ∀ e : {x // x ∈ M}, (g e).1 ∈ Rm ∧ (g e).1 ∉ U := by
-    intro e
-    have := hCA (g e).2
-    exact mem_sdiff.mp this
-  have hgnot : ∀ e e' : {x // x ∈ M}, (g e).1 ∉ e'.1 := by
-    intro e e' hc
-    exact (hgC e).2 (mem_biUnion.mpr ⟨e'.1, e'.2, hc⟩)
-  let φ : {x // x ∈ M} → Finset (Fin n) := fun e => insert (g e).1 e.1
-  have hφd : ∀ e1 e2 : {x // x ∈ M}, e1 ≠ e2 → Disjoint (φ e1) (φ e2) := by
-    intro e1 e2 hne
-    rw [disjoint_left]
-    intro x hx1 hx2
-    simp only [φ, mem_insert] at hx1 hx2
-    rcases hx1 with h1 | h1 <;> rcases hx2 with h2 | h2
-    · exact hne (g.injective (Subtype.ext (h1.symm.trans h2)))
-    · exact hgnot e1 e2 (h1 ▸ h2)
-    · exact hgnot e2 e1 (h2 ▸ h1)
-    · exact disjoint_left.mp (hMd e1.2 e2.2 (fun h => hne (Subtype.ext h))) h1 h2
-  have hφinj : Function.Injective φ := by
-    intro e1 e2 h
-    by_contra hne
-    have hd := hφd e1 e2 hne
-    rw [h, disjoint_self_iff_empty] at hd
-    have : (g e2).1 ∈ φ e2 := mem_insert_self _ _
-    rw [hd] at this
-    simp at this
-  have hφG : ∀ e : {x // x ∈ M}, φ e ∈ G := by
-    intro e
-    obtain ⟨-, hlt, hins⟩ := hL e.1 (hML e.2)
-    set c := (g e).1
-    have hcm : (c : ℕ) < m := by
-      have := (hgC e).1
-      simp only [Rm, mem_filter, mem_univ, true_and] at this
-      exact this
-    have hcv : c < v := by
-      show (c : ℕ) < m
-      exact hcm
-    have hvnot : v ∉ e.1 := by
-      intro hve
-      have := hlt v hve
-      simp [hv] at this
-    have hcnot : c ∉ insert v e.1 := by
-      rw [mem_insert, not_or]
-      exact ⟨ne_of_lt hcv, hgnot e e⟩
-    have := hG (insert v e.1) hins c v hcv hcnot (mem_insert_self _ _)
-    convert this using 1
-    ext x
-    simp only [φ, mem_insert, mem_sdiff, mem_union, mem_singleton]
-    constructor
-    · rintro (h | h)
-      · refine ⟨Or.inr h, ?_⟩
-        rw [h]; exact ne_of_lt hcv
-      · refine ⟨Or.inl (Or.inr h), ?_⟩
-        rintro rfl; exact hvnot h
-    · rintro ⟨(h | h) | h, hx⟩
-      · exact absurd h hx
-      · exact Or.inr h
-      · exact Or.inl h
-  apply hM
-  refine ⟨M.attach.image φ, ?_, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨e, -, rfl⟩ := mem_image.mp hx
-    exact hφG e
-  · rw [card_image_of_injective _ hφinj, card_attach, hMc]
-  · rw [coe_image]
-    rintro x ⟨a, -, rfl⟩ y ⟨b, -, rfl⟩ hxy
-    exact hφd a b (fun h => hxy (by rw [h]))
-
-theorem trace_step (k r : ℕ) (hk : 1 ≤ k) (a m0 : ℕ) (ham : a ≤ m0) (hm0 : (r + 1) * k ≤ m0)
-    (hprev : ∀ m, a ≤ m → m ≤ n → ∀ L : Finset (Finset (Fin n)),
-      (∀ e ∈ L, e.card = r ∧ ∀ x ∈ e, (x : ℕ) < m) →
-      (∀ A ∈ L, ∀ i j : Fin n, i < j → i ∉ A → j ∈ A → (A ∪ {i}) \ {j} ∈ L) →
-      ¬ L.HasHypergraphMatching k → L.card + (m - (k - 1)).choose r ≤ m.choose r)
-    (hbase : Erdos1020.f m0 (r + 1) k + (m0 - (k - 1)).choose (r + 1) ≤ m0.choose (r + 1))
-    (G : Finset (Finset (Fin n))) (hG3 : ∀ e ∈ G, e.card = r + 1)
-    (hGM : ¬ G.HasHypergraphMatching k)
-    (hG : ∀ A ∈ G, ∀ i j : Fin n, i < j → i ∉ A → j ∈ A → (A ∪ {i}) \ {j} ∈ G) :
-    ∀ m, m0 ≤ m → m ≤ n →
-      (G.filter (fun A : Finset (Fin n) => ∀ x ∈ A, (x : ℕ) < m)).card +
-        (m - (k - 1)).choose (r + 1) ≤ m.choose (r + 1) := by
-  intro m hm
-  induction m, hm using Nat.le_induction with
-  | base =>
-    intro hmn
-    have := transport m0 (r + 1) k hmn (G.filter (fun A : Finset (Fin n) => ∀ x ∈ A, (x : ℕ) < m0))
-      (fun e he => ⟨hG3 e (filter_subset _ _ he), (mem_filter.mp he).2⟩)
-      (fun ⟨M, hMG, hMc, hMd⟩ => hGM ⟨M, hMG.trans (filter_subset _ _), hMc, hMd⟩)
-    omega
-  | succ m hm ih =>
-    intro hmn
-    have ih := ih (by omega)
-    have hmlt : m < n := by omega
-    set v : Fin n := ⟨m, hmlt⟩ with hv
-    set Fm := G.filter (fun A : Finset (Fin n) => ∀ x ∈ A, (x : ℕ) < m) with hFm
-    set Fm1 := G.filter (fun A : Finset (Fin n) => ∀ x ∈ A, (x : ℕ) < m + 1) with hFm1
-    set Top := Fm1.filter (fun A => v ∈ A) with hTop
-    have hrest : Fm1.filter (fun A => ¬ v ∈ A) = Fm := by
-      ext A
-      simp only [hFm, hFm1, mem_filter]
-      constructor
-      · rintro ⟨⟨hAG, hA⟩, hvA⟩
-        refine ⟨hAG, fun x hx => ?_⟩
-        have h1 := hA x hx
-        have h2 : x ≠ v := fun h => hvA (h ▸ hx)
-        have h3 : (x : ℕ) ≠ m := fun h => h2 (Fin.ext h)
-        omega
-      · rintro ⟨hAG, hA⟩
-        refine ⟨⟨hAG, fun x hx => by have := hA x hx; omega⟩, fun hvA => ?_⟩
-        have := hA v hvA
-        simp [hv] at this
-    have hsplit : Top.card + Fm.card = Fm1.card := by
-      rw [← hrest]
-      exact card_filter_add_card_filter_not _
-    set L := Top.image (fun A => A.erase v) with hLdef
-    have hLc : L.card = Top.card := by
-      apply card_image_of_injOn
-      intro A hA B hB h
-      have hvA := (mem_filter.mp hA).2
-      have hvB := (mem_filter.mp hB).2
-      simp only at h
-      rw [← insert_erase hvA, ← insert_erase hvB, h]
-    have hL : ∀ e ∈ L, e.card = r ∧ (∀ x ∈ e, (x : ℕ) < m) ∧ insert v e ∈ G := by
-      intro e he
-      obtain ⟨A, hA, rfl⟩ := mem_image.mp he
-      have hvA := (mem_filter.mp hA).2
-      have hA1 := (mem_filter.mp hA).1
-      have hAG := (mem_filter.mp hA1).1
-      have hAlt := (mem_filter.mp hA1).2
-      refine ⟨?_, ?_, ?_⟩
-      · rw [card_erase_of_mem hvA, hG3 A hAG, Nat.add_sub_cancel]
-      · intro x hx
-        have h1 := hAlt x (mem_of_mem_erase hx)
-        have h2 : x ≠ v := ne_of_mem_erase hx
-        have h3 : (x : ℕ) ≠ m := fun h => h2 (Fin.ext h)
-        omega
-      · rw [insert_erase hvA]; exact hAG
-    have hLnm := link_nomatch m k r (by omega) hmlt G hG hGM L hL
-    have hLsh : ∀ e ∈ L, ∀ i j : Fin n, i < j → i ∉ e → j ∈ e → (e ∪ {i}) \ {j} ∈ L := by
-      intro e he i j hij hie hje
-      obtain ⟨he2, hlt, hins⟩ := hL e he
-      have hjm : (j : ℕ) < m := hlt j hje
-      have hiv : i ≠ v := by
-        intro h
-        have : (i : ℕ) = m := by rw [h]
-        have : (i : ℕ) < j := hij
-        omega
-      have hjv : j ≠ v := by
-        intro h
-        have : (j : ℕ) = m := by rw [h]
-        omega
-      have hvnot : v ∉ e := by
-        intro hve
-        have := hlt v hve
-        simp [hv] at this
-      have hA' := hG (insert v e) hins i j hij
-        (by rw [mem_insert, not_or]; exact ⟨hiv, hie⟩) (mem_insert_of_mem hje)
-      rw [hLdef, mem_image]
-      refine ⟨(insert v e ∪ {i}) \ {j}, ?_, ?_⟩
-      · rw [hTop, mem_filter, hFm1, mem_filter]
-        refine ⟨⟨hA', ?_⟩, ?_⟩
-        · intro x hx
-          simp only [mem_sdiff, mem_union, mem_insert, mem_singleton] at hx
-          rcases hx.1 with (h | h) | h
-          · rw [h]; simp [hv]
-          · have := hlt x h; omega
-          · rw [h]; have : (i : ℕ) < j := hij; omega
-        · simp only [mem_sdiff, mem_union, mem_insert, mem_singleton]
-          refine ⟨by simp, ?_⟩
-          intro h
-          exact hjv h.symm
-      · ext x
-        simp only [mem_erase, mem_sdiff, mem_union, mem_insert, mem_singleton]
-        constructor
-        · rintro ⟨hxv, (h | h) | h, hxj⟩
-          · exact absurd h hxv
-          · exact ⟨Or.inl h, hxj⟩
-          · exact ⟨Or.inr h, hxj⟩
-        · rintro ⟨h | h, hxj⟩
-          · exact ⟨fun hx => hvnot (hx ▸ h), Or.inl (Or.inr h), hxj⟩
-          · exact ⟨fun hx => hiv (h ▸ hx), Or.inr h, hxj⟩
-    have hEG := hprev m (by omega) (by omega) L
-      (fun e he => ⟨(hL e he).1, (hL e he).2.1⟩) hLsh hLnm
-    have p1 : (m + 1).choose (r + 1) = m.choose r + m.choose (r + 1) := Nat.choose_succ_succ' m r
-    have hkr : k ≤ (r + 1) * k := Nat.le_mul_of_pos_left k (by omega)
-    have p2 : (m + 1 - (k - 1)).choose (r + 1) =
-        (m - (k - 1)).choose r + (m - (k - 1)).choose (r + 1) := by
-      rw [show m + 1 - (k - 1) = (m - (k - 1)) + 1 by omega]
-      exact Nat.choose_succ_succ' _ r
-    omega
-
 theorem f_le_forall (n r k B : ℕ)
     (h : ∀ H : Finset (Finset (Fin n)), H ⊆ (univ : Finset (Fin n)).powersetCard r →
       ¬ H.HasHypergraphMatching k → H.card ≤ B) : Erdos1020.f n r k ≤ B := by
@@ -706,61 +259,6 @@ theorem f_le_forall (n r k B : ℕ)
   rw [@Finset.mem_filter _ (fun X : Finset (Finset (Fin n)) => ¬ X.HasHypergraphMatching k)
     (fun X => Classical.propDecidable (¬ X.HasHypergraphMatching k))] at hH
   exact h H (mem_powerset.mp hH.1) hH.2
-
-
-/-- support form of the step: the claim for r on [a, n] and the base at m0 give the claim for r+1 -/
-theorem support_step (k r : ℕ) (hk : 1 ≤ k) (a m0 : ℕ) (ham : a ≤ m0) (hm0 : (r + 1) * k ≤ m0)
-    (hprev : ∀ m, a ≤ m → m ≤ n → ∀ L : Finset (Finset (Fin n)),
-      (∀ e ∈ L, e.card = r ∧ ∀ x ∈ e, (x : ℕ) < m) →
-      (∀ A ∈ L, ∀ i j : Fin n, i < j → i ∉ A → j ∈ A → (A ∪ {i}) \ {j} ∈ L) →
-      ¬ L.HasHypergraphMatching k → L.card + (m - (k - 1)).choose r ≤ m.choose r)
-    (hbase : Erdos1020.f m0 (r + 1) k + (m0 - (k - 1)).choose (r + 1) ≤ m0.choose (r + 1)) :
-    ∀ m, m0 ≤ m → m ≤ n → ∀ L : Finset (Finset (Fin n)),
-      (∀ e ∈ L, e.card = r + 1 ∧ ∀ x ∈ e, (x : ℕ) < m) →
-      (∀ A ∈ L, ∀ i j : Fin n, i < j → i ∉ A → j ∈ A → (A ∪ {i}) \ {j} ∈ L) →
-      ¬ L.HasHypergraphMatching k → L.card + (m - (k - 1)).choose (r + 1) ≤ m.choose (r + 1) := by
-  intro m hm hmn L hL hLsh hLM
-  have := trace_step k r hk a m0 ham hm0 hprev hbase L (fun e he => (hL e he).1) hLM hLsh m hm hmn
-  rwa [filter_true_of_mem (fun A hA => (hL A hA).2)] at this
-
-/-- the graph case, unconditionally -/
-theorem support_two (k : ℕ) (hk : 1 ≤ k) :
-    ∀ m, 2 * k + (k - 1) * (2 - 1) ≤ m → m ≤ n → ∀ L : Finset (Finset (Fin n)),
-      (∀ e ∈ L, e.card = 2 ∧ ∀ x ∈ e, (x : ℕ) < m) →
-      (∀ A ∈ L, ∀ i j : Fin n, i < j → i ∉ A → j ∈ A → (A ∪ {i}) \ {j} ∈ L) →
-      ¬ L.HasHypergraphMatching k → L.card + (m - (k - 1)).choose 2 ≤ m.choose 2 := by
-  intro m hm hmn L hL hLsh hLM
-  exact eg_shifted m (k - 1) (by omega) hmn L hL hLsh (by rwa [show k - 1 + 1 = k by omega])
-
-theorem f_of_support (r k : ℕ) (n : ℕ)
-    (hS : ∀ L : Finset (Finset (Fin n)),
-      (∀ e ∈ L, e.card = r ∧ ∀ x ∈ e, (x : ℕ) < n) →
-      (∀ A ∈ L, ∀ i j : Fin n, i < j → i ∉ A → j ∈ A → (A ∪ {i}) \ {j} ∈ L) →
-      ¬ L.HasHypergraphMatching k → L.card + (n - (k - 1)).choose r ≤ n.choose r) (hk : 1 ≤ k)
-    (hkn : k ≤ n) :
-    Erdos1020.f n r k ≤ n.choose r - (n - k + 1).choose r := by
-  apply f_le_forall
-  intro H hH hM
-  obtain ⟨G, hGc, hG3, hGM, hGs⟩ :=
-    exists_shifted r k H (fun e he => (mem_powersetCard.mp (hH he)).2) hM
-  have key := hS G (fun e he => ⟨hG3 e he, fun x _ => x.isLt⟩)
-    (fun A hA i j hij hi hj => shifted_mem G hGs A hA i j hij hi hj) hGM
-  rw [hGc, show n - (k - 1) = n - k + 1 by omega] at key
-  omega
-
-/-- triple systems: the star bound at one point m0 ≥ 3k propagates upward -/
-theorem from_base (k : ℕ) (hk : 1 ≤ k) (m0 : ℕ) (hm0 : 3 * k ≤ m0)
-    (hbase : Erdos1020.f m0 3 k ≤ m0.choose 3 - (m0 - k + 1).choose 3) (n : ℕ) (hn : m0 ≤ n) :
-    Erdos1020.f n 3 k ≤ n.choose 3 - (n - k + 1).choose 3 := by
-  have hle : (m0 - k + 1).choose 3 ≤ m0.choose 3 := Nat.choose_le_choose 3 (by omega)
-  have hb' : Erdos1020.f m0 (2 + 1) k + (m0 - (k - 1)).choose (2 + 1) ≤ m0.choose (2 + 1) := by
-    rw [show m0 - (k - 1) = m0 - k + 1 by omega]
-    show Erdos1020.f m0 3 k + (m0 - k + 1).choose 3 ≤ m0.choose 3
-    omega
-  apply f_of_support 3 k n _ hk (by omega)
-  intro L hL hLsh hLM
-  exact support_step (n := n) k 2 hk (2 * k + (k - 1) * (2 - 1)) m0 (by omega) (by omega)
-    (support_two k hk) hb' n hn le_rfl L hL hLsh hLM
 
 end Gen
 
@@ -838,383 +336,8 @@ theorem part2 (n r k : ℕ) (hk : 0 < k) (hkn : k ≤ n) :
     rw [hcard, hT] at h3
     omega
 
-private theorem full_family_upper (n r k : ℕ) : f n r k ≤ n.choose r := by
-  classical
-  unfold f Hypergraph.extremalNumber
-  apply Finset.sup_le
-  intro H hH
-  rw [@Finset.mem_filter _ (fun X : Finset (Finset (Fin n)) => ¬ X.HasHypergraphMatching k)
-    (fun X => Classical.propDecidable (¬ X.HasHypergraphMatching k))] at hH
-  exact (card_le_card (mem_powerset.mp hH.1)).trans_eq (by simp)
-
-private theorem zero_for_one (n r : ℕ) : f n r 1 = 0 := by
-  classical
-  apply Nat.eq_zero_of_le_zero
-  unfold f Hypergraph.extremalNumber
-  apply Finset.sup_le
-  intro H hH
-  by_contra! hPos
-  obtain ⟨e, he⟩ := card_pos.mp hPos
-  rw [@Finset.mem_filter _ (fun X : Finset (Finset (Fin n)) => ¬ X.HasHypergraphMatching 1)
-    (fun X => Classical.propDecidable (¬ X.HasHypergraphMatching 1))] at hH
-  exact hH.2 ⟨{e}, by simpa using he, by simp, by simp [Set.pairwise_singleton]⟩
-
-lemma case_two (r n : ℕ) (hr : 3 ≤ r) (hn : r * 2 ≤ n) :
-    Erdos1020.f n r 2 ≤ max ((r * 2 - 1).choose r) (n.choose r - (n - 2 + 1).choose r) := by
-  classical
-  have key : Erdos1020.f n r 2 ≤ (n - 1).choose (r - 1) := by
-    unfold Erdos1020.f Hypergraph.extremalNumber
-    apply Finset.sup_le
-    intro H hH
-    simp only [Finset.mem_filter, Finset.mem_powerset] at hH
-    obtain ⟨hsub, hnot⟩ := hH
-    have hsized : (H : Set (Finset (Fin n))).Sized r := by
-      intro e he
-      have h := hsub (Finset.mem_coe.mp he)
-      rw [Finset.mem_powersetCard] at h
-      exact h.2
-    have hint : (H : Set (Finset (Fin n))).Intersecting := by
-      intro a ha b hb hdisj
-      by_cases hab : a = b
-      · subst hab
-        have hcard := hsized ha
-        rw [Finset.disjoint_self_iff_empty] at hdisj
-        rw [hdisj, Finset.card_empty] at hcard
-        omega
-      · apply hnot
-        refine ⟨{a, b}, ?_, Finset.card_pair hab, ?_⟩
-        · intro x hx
-          rw [Finset.mem_insert, Finset.mem_singleton] at hx
-          rcases hx with rfl | rfl
-          · exact Finset.mem_coe.mp ha
-          · exact Finset.mem_coe.mp hb
-        · intro x hx y hy hxy
-          rw [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-            Set.mem_singleton_iff] at hx hy
-          rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-          · exact absurd rfl hxy
-          · exact hdisj
-          · exact hdisj.symm
-          · exact absurd rfl hxy
-    exact Finset.erdos_ko_rado hint hsized (by omega)
-  have hn1 : n - 2 + 1 = n - 1 := by omega
-  rw [hn1]
-  have hpascal : n.choose r = (n - 1).choose (r - 1) + (n - 1).choose r := by
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
-    simp [Nat.choose_succ_succ]
-  exact le_trans key (le_trans (by omega) (le_max_right _ _))
-
-/- The permutation-counting and disjoint-block lemmas below are adapted from @Mapika. -/
-/-- Two sets of the same size are carried one onto the other by a permutation. -/
-lemma D_exists_perm {α : Type*} [Fintype α] [DecidableEq α] (A A' : Finset α)
-    (h : A.card = A'.card) : ∃ σ : Equiv.Perm α, A.map σ.toEmbedding = A' := by
-  classical
-  let e : {x // x ∈ A} ≃ {x // x ∈ A'} :=
-    Fintype.equivOfCardEq (by rw [Fintype.card_coe, Fintype.card_coe, h])
-  refine ⟨e.extendSubtype, ?_⟩
-  apply Finset.eq_of_subset_of_card_le
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hx
-    have h1 : e.extendSubtype y = e ⟨y, hy⟩ := e.extendSubtype_apply_of_mem y hy
-    rw [Equiv.coe_toEmbedding, h1]
-    exact (e ⟨y, hy⟩).2
-  · rw [Finset.card_map, h]
-
-/-- The count `(univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card` does not depend on `A` among sets of a given size. -/
-lemma D_cnt_eq {α : Type*} [Fintype α] [DecidableEq α] (B A A' : Finset α)
-    (h : A.card = A'.card) : (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card = (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A')).card := by
-  obtain ⟨σ, rfl⟩ := D_exists_perm A A' h
-  apply Finset.card_bij (fun π _ => π.trans σ)
-  · intro π hπ
-    simp only [mem_filter, mem_univ, true_and] at hπ ⊢
-    rw [← hπ, Finset.map_map]
-    rfl
-  · intro π _ π' _ hh
-    ext x
-    have h2 := congrArg (fun τ : Equiv.Perm α => τ x) hh
-    simpa using h2
-  · intro τ hτ
-    simp only [mem_filter, mem_univ, true_and] at hτ
-    refine ⟨τ.trans σ.symm, ?_, ?_⟩
-    · simp only [mem_filter, mem_univ, true_and]
-      apply Finset.map_injective σ.toEmbedding
-      rw [← hτ, Finset.map_map]
-      congr 1
-      ext x
-      simp
-    · ext x
-      simp
-
-/-- Summing `(univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card` over all `l`-sets `A` counts every permutation once. -/
-lemma D_cnt_sum {α : Type*} [Fintype α] [DecidableEq α] (B : Finset α) (l : ℕ)
-    (hB : B.card = l) :
-    ∑ A ∈ (univ : Finset α).powersetCard l, (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card = (Fintype.card α).factorial := by
-  have h1 := Finset.card_eq_sum_card_fiberwise (s := (univ : Finset (Equiv.Perm α)))
-    (t := (univ : Finset α).powersetCard l) (f := fun π : Equiv.Perm α => B.map π.toEmbedding)
-    (by
-      intro π _
-      exact Finset.mem_coe.mpr (Finset.mem_powersetCard.mpr
-        ⟨Finset.subset_univ _, by rw [Finset.card_map, hB]⟩))
-  rw [Finset.card_univ, Fintype.card_perm] at h1
-  rw [h1]
-
-/-- `(univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card` times the number of `l`-sets is the number of permutations. -/
-lemma D_cnt_mul {α : Type*} [Fintype α] [DecidableEq α] (B A : Finset α) (l : ℕ)
-    (hB : B.card = l) (hA : A.card = l) :
-    (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card * (Fintype.card α).choose l = (Fintype.card α).factorial := by
-  rw [← D_cnt_sum B l hB]
-  have h1 : ∀ A' ∈ (univ : Finset α).powersetCard l, (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A')).card = (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card := by
-    intro A' hA'
-    exact D_cnt_eq B A' A (by rw [(Finset.mem_powersetCard.mp hA').2, hA])
-  rw [Finset.sum_congr rfl h1, Finset.sum_const, Finset.card_powersetCard, Finset.card_univ,
-    smul_eq_mul, Nat.mul_comm]
-
-/-- The number of permutations carrying `B` into the family `F`. -/
-lemma D_cnt_family {α : Type*} [Fintype α] [DecidableEq α] (B : Finset α)
-    (F : Finset (Finset α)) (c : ℕ) (hc : ∀ A ∈ F, (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card = c) :
-    (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding ∈ F)).card = F.card * c := by
-  have h1 := Finset.card_eq_sum_card_fiberwise
-    (s := univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding ∈ F))
-    (t := F) (f := fun π : Equiv.Perm α => B.map π.toEmbedding)
-    (by
-      intro π hπ
-      exact (Finset.mem_filter.mp hπ).2)
-  rw [h1]
-  have h2 : ∀ A ∈ F, ((univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding ∈ F)).filter
-      (fun π : Equiv.Perm α => B.map π.toEmbedding = A)).card = c := by
-    intro A hA
-    rw [← hc A hA]
-    congr 1
-    ext π
-    simp only [mem_filter, mem_univ, true_and]
-    constructor
-    · exact fun h => h.2
-    · exact fun h => ⟨h ▸ hA, h⟩
-  rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul]
-
-/-- Pairwise disjoint blocks of a given size. -/
-lemma D_exists_blocks {α : Type*} [Fintype α] [DecidableEq α] (t l : ℕ)
-    (h : t * l ≤ Fintype.card α) :
-    ∃ B : ℕ → Finset α, (∀ j < t, (B j).card = l) ∧
-      ∀ j < t, ∀ j' < t, j ≠ j' → Disjoint (B j) (B j') := by
-  obtain ⟨f⟩ : Nonempty (Fin t × Fin l ↪ α) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using h)
-  refine ⟨fun j => if hj : j < t then
-    (univ : Finset (Fin l)).image (fun x => f (⟨j, hj⟩, x)) else ∅, ?_, ?_⟩
-  · intro j hj
-    simp only [dif_pos hj]
-    rw [Finset.card_image_of_injective]
-    · simp
-    · intro x y hxy
-      have := f.injective hxy
-      simpa using this
-  · intro j hj j' hj' hne
-    simp only [dif_pos hj, dif_pos hj']
-    rw [Finset.disjoint_left]
-    intro a ha ha'
-    obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨y, -, hy⟩ := Finset.mem_image.mp ha'
-    have := f.injective hy
-    simp only [Prod.mk.injEq, Fin.mk.injEq] at this
-    exact hne this.1.symm
-
-/-- Each partition into k blocks misses at least one of its blocks. -/
-lemma packing_density (n r k : ℕ) (hr : 0 < r) (hk : 0 < k) (hn : k*r ≤ n)
-    (F : Finset (Finset (Fin n))) (hF : ∀ A ∈ F, A.card = r)
-    (hM : ¬ F.HasHypergraphMatching k) :
-    k * F.card ≤ (k-1) * n.choose r := by
-  classical
-  obtain ⟨B, hB, hdis⟩ := D_exists_blocks (α := Fin n) k r (by simpa using hn)
-  let N := fun π : Equiv.Perm (Fin n) => (range k).filter (fun j => (B j).map π.toEmbedding ∈ F)
-  have hN (π : Equiv.Perm (Fin n)) : (N π).card ≤ k-1 := by
-    by_contra! hbad
-    have heq : N π = range k := eq_of_subset_of_card_le (filter_subset _ _) (by rw [card_range]; omega)
-    let b := fun j => (B j).map π.toEmbedding
-    have hb (j) (hj : j ∈ range k) : b j ∈ F := by
-      rw [← heq] at hj
-      exact (mem_filter.mp hj).2
-    have hbd (i) (hi : i ∈ range k) (j) (hj : j ∈ range k) (hne : i ≠ j) :
-        Disjoint (b i) (b j) :=
-      (disjoint_map π.toEmbedding).mpr (hdis i (mem_range.mp hi) j (mem_range.mp hj) hne)
-    have hinj : Set.InjOn b (range k : Set ℕ) := by
-      intro i hi j hj he
-      by_contra hne
-      have hd := hbd i hi j hj hne
-      rw [he, disjoint_self_iff_empty] at hd
-      have hc : (b j).card = r := by rw [show b j = _ from rfl, card_map, hB j (mem_range.mp hj)]
-      rw [hd, card_empty] at hc
-      omega
-    apply hM
-    refine ⟨(range k).image b, ?_, by rw [card_image_of_injOn hinj, card_range], ?_⟩
-    · exact image_subset_iff.mpr hb
-    · rw [coe_image]
-      rintro _ ⟨i,hi,rfl⟩ _ ⟨j,hj,rfl⟩ hne
-      exact hbd i hi j hj (fun he => hne (congrArg b he))
-  let c := (univ.filter (fun π : Equiv.Perm (Fin n) =>
-    (B 0).map π.toEmbedding = B 0)).card
-  have hc : c * n.choose r = n.factorial := by
-    simpa [c] using D_cnt_mul (B 0) (B 0) r (hB 0 hk) (hB 0 hk)
-  have hcpos : 0 < c := by
-    by_contra! h
-    rw [Nat.eq_zero_of_le_zero h, Nat.zero_mul] at hc
-    exact Nat.factorial_ne_zero _ hc.symm
-  have hchpos : 0 < n.choose r := by
-    by_contra! h
-    rw [Nat.eq_zero_of_le_zero h, Nat.mul_zero] at hc
-    exact Nat.factorial_ne_zero _ hc.symm
-  have hsum : ∑ π : Equiv.Perm (Fin n), (N π).card = k * (F.card * c) := by
-    have h1 (π : Equiv.Perm (Fin n)) : (N π).card =
-        ∑ j ∈ range k, if (B j).map π.toEmbedding ∈ F then 1 else 0 := card_filter _ _
-    rw [sum_congr rfl (fun π _ => h1 π), sum_comm]
-    have h2 (j) (hj : j ∈ range k) : (∑ π : Equiv.Perm (Fin n),
-        if (B j).map π.toEmbedding ∈ F then 1 else 0) = F.card * c := by
-      rw [← card_filter]
-      apply D_cnt_family
-      intro A hA
-      apply Nat.eq_of_mul_eq_mul_right hchpos
-      rw [hc]
-      simpa using D_cnt_mul (B j) A r (hB j (mem_range.mp hj)) (hF A hA)
-    rw [sum_congr rfl h2, sum_const, card_range, smul_eq_mul]
-  have total := sum_le_sum (s := (univ : Finset (Equiv.Perm (Fin n)))) (fun π _ => hN π)
-  rw [hsum, sum_const, card_univ, Fintype.card_perm, Fintype.card_fin, smul_eq_mul, ← hc] at total
-  apply Nat.le_of_mul_le_mul_right _ hcpos
-  calc k * F.card * c = k * (F.card * c) := by ring
-       _ ≤ c * n.choose r * (k-1) := total
-       _ = (k-1) * n.choose r * c := by ring
-
-lemma clique_identity (r k : ℕ) (hr : 0 < r) (hk : 0 < k) :
-    (r*k-1).choose r = (k-1) * (r*k-1).choose (r-1) := by
-  let x := (r*k-1).choose (r-1)
-  have hp := Nat.choose_succ_succ (r*k-1) (r-1)
-  rw [show (r*k-1).succ = r*k from Nat.sub_add_cancel (Nat.mul_pos hr hk),
-    show (r-1).succ = r from Nat.sub_add_cancel hr] at hp
-  have hm := Nat.choose_mul_right (m := k) (n := r) hr.ne'
-  rw [Nat.mul_comm k r] at hm
-  have he : k * x = (k-1) * x + x :=
-    (congrArg (fun z => z * x) (Nat.sub_add_cancel hk).symm).trans (Nat.succ_mul _ _)
-  exact Nat.add_left_cancel (hp.symm.trans (hm.trans (he.trans (Nat.add_comm _ _))))
-
-lemma perfect_upper (r k : ℕ) (hr : 0 < r) (hk : 0 < k) :
-    Erdos1020.f (r*k) r k ≤ (r*k-1).choose r := by
-  classical
-  unfold Erdos1020.f Hypergraph.extremalNumber
-  apply Finset.sup_le
-  intro F hF
-  simp only [mem_filter, mem_powerset] at hF
-  have h := packing_density (r*k) r k hr hk (Nat.mul_comm k r).le F
-    (fun A hA => (mem_powersetCard.mp (hF.1 hA)).2) hF.2
-  have hm := Nat.choose_mul_right (m := k) (n := r) hr.ne'
-  rw [Nat.mul_comm k r] at hm
-  rw [hm, mul_left_comm] at h
-  rw [clique_identity r k hr hk]
-  exact Nat.le_of_mul_le_mul_left h hk
-
-
-/-- Upper bound at the final strictly clique-dominated point. -/
-lemma choose_increments (a b p d : ℕ) (hab : a ≤ b) :
-    (a+d).choose p + b.choose p ≤ a.choose p + (b+d).choose p := by
-  cases p with
-  | zero => simp
-  | succ p =>
-    induction d with
-    | zero => simp
-    | succ d ih =>
-      have hp : ∀ x, (x+(d+1)).choose (p+1) = (x+d).choose p + (x+d).choose (p+1) :=
-        fun x => Nat.choose_succ_succ (x+d) p
-      rw [hp a, hp b]
-      have h := Nat.choose_le_choose p (show a+d ≤ b+d by omega)
-      change (a+d).choose (p+1) + b.choose (p+1) ≤ a.choose (p+1) + (b+d).choose (p+1) at ih
-      change (a+d).choose p + (a+d).choose (p+1) + b.choose (p+1) ≤
-        a.choose (p+1) + ((b+d).choose p + (b+d).choose (p+1))
-      omega
-
-lemma choose_balanced (a p d : ℕ) :
-    a.choose (p+1) + (d+1) * (a+d/2).choose p ≤ (a+(d+1)).choose (p+1) := by
-  induction d using Nat.twoStepInduction generalizing a with
-  | zero => simp [Nat.choose_succ_succ, Nat.add_comm]
-  | one =>
-    have hp : a.choose p ≤ (a+1).choose p := Nat.choose_le_choose p (Nat.le_succ a)
-    simp only [show 1 / 2 = 0 from rfl, Nat.add_zero]
-    change a.choose (p+1) + 2 * a.choose p ≤ ((a+1)+1).choose (p+1)
-    rw [Nat.choose_succ_succ (a+1) p, Nat.choose_succ_succ a p]
-    change a.choose (p+1) + 2 * a.choose p ≤ (a+1).choose p + (a.choose p + a.choose (p+1))
-    omega
-  | more d ih _ =>
-    have hi := ih (a+1)
-    let m := (d+2)/2
-    have he : a+1+d/2 = a+m := by dsimp [m]; omega
-    have ht : a+1+(d+1) = a+d+2 := by omega
-    rw [he, ht] at hi
-    have pair := choose_increments a (a+m) p m (by omega)
-    have hle := Nat.choose_le_choose p (show a+m+m ≤ a+d+2 by dsimp [m]; omega)
-    have hfirst : (a+1).choose (p+1) = a.choose p + a.choose (p+1) := Nat.choose_succ_succ a p
-    have hlast : (a+(d+2+1)).choose (p+1) = (a+d+2).choose p + (a+d+2).choose (p+1) := by
-      rw [show a+(d+2+1) = (a+d+2)+1 by omega]
-      exact Nat.choose_succ_succ _ _
-    rw [hfirst] at hi
-    rw [hlast]
-    change a.choose (p+1) + (d+2+1) * (a+m).choose p ≤ _
-    rw [show d+2+1 = (d+1)+2 by omega, Nat.add_mul]
-    omega
-
-lemma star_large (r k n : ℕ) (hr : 0 < r) (hk : 2 ≤ k)
-    (hn : r*k + (k-1)/2 ≤ n) :
-    (r*k-1).choose r ≤ n.choose r - (n-k+1).choose r := by
-  obtain ⟨p, rfl⟩ : ∃ p, r = p+1 := ⟨r-1, by omega⟩
-  rw [clique_identity (p+1) k (by omega) (by omega), Nat.add_sub_cancel]
-  have hkn : k ≤ (p+1)*k := Nat.le_mul_of_pos_left k (by omega)
-  have hc := Nat.choose_le_choose p (show (p+1)*k-1 ≤ n-k+1+(k-2)/2 by omega)
-  have hcomp := Nat.mul_le_mul_left (k-1) hc
-  have hgap := choose_balanced (n-k+1) p (k-2)
-  rw [show k-2+1 = k-1 by omega, show n-k+1+(k-1) = n by omega] at hgap
-  omega
-
-lemma crossover (r k : ℕ) (hr : 0 < r) (hk : 2 ≤ k) :
-    ∃ t, r*k ≤ t ∧ t ≤ r*k + (k-1)/2 ∧
-      (r*k-1).choose r ≤ t.choose r - (t-k+1).choose r ∧
-      ∀ m, r*k ≤ m → m < t →
-        m.choose r - (m-k+1).choose r < (r*k-1).choose r := by
-  classical
-  let P := fun m : ℕ => r*k ≤ m ∧ (r*k-1).choose r ≤ m.choose r - (m-k+1).choose r
-  have htop : P (r*k+(k-1)/2) := ⟨by omega, star_large r k _ hr hk le_rfl⟩
-  have he : ∃ t, P t := ⟨_, htop⟩
-  obtain ⟨hge, hdom⟩ := Nat.find_spec he
-  refine ⟨Nat.find he, hge, Nat.find_min' he htop, hdom, ?_⟩
-  intro m hm hmt
-  exact lt_of_not_ge fun h => Nat.find_min he hmt ⟨hm,h⟩
-
-lemma monotone_ground (m n r k : ℕ) (hmn : m ≤ n) : f m r k ≤ f n r k := by
-  classical
-  apply R2SupportW4R1.Shifting.f_le_forall
-  intro F hF hM
-  let emb := Fin.castLEEmb hmn
-  let e := (Finset.mapEmbedding emb).toEmbedding
-  have he : ∀ A, e A = A.map emb := fun _ => rfl
-  rw [← card_map e]
-  apply le_f
-  · intro A hA
-    obtain ⟨a, ha, rfl⟩ := mem_map.mp hA
-    exact mem_powersetCard.mpr ⟨subset_univ _, by rw [he, card_map, (mem_powersetCard.mp (hF ha)).2]⟩
-  · rintro ⟨M, hsub, hc, hd⟩
-    apply hM
-    let T := F.filter (fun a => e a ∈ M)
-    have hT : T.map e = M := by
-      ext a
-      constructor
-      · rintro ha
-        obtain ⟨x, hx, rfl⟩ := mem_map.mp ha
-        exact (mem_filter.mp hx).2
-      · intro ha
-        obtain ⟨x, hx, rfl⟩ := mem_map.mp (hsub ha)
-        exact mem_map.mpr ⟨x, mem_filter.mpr ⟨hx, ha⟩, rfl⟩
-    refine ⟨T, filter_subset _ _, by rw [← card_map e, hT, hc], ?_⟩
-    intro a ha b hb hab
-    exact (disjoint_map emb).mp (hd (mem_filter.mp ha).2 (mem_filter.mp hb).2 (e.injective.ne hab))
-
+/- The permutation-counting and disjoint-block lemmas below are adapted from . -/
 end R2SupportW4R1
-
-
 
 /-
 # Kruskal–Katona Upper-Shadow Star Ratio (`upper_shadow_star_ratio`)
@@ -1244,7 +367,7 @@ def starCard (N k s : ℕ) : ℕ :=
 @[simp] lemma starCard_zero (N k : ℕ) : starCard N k 0 = 0 := by
   simp [starCard]
 
-lemma starCard_succ_s {N k s : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N) :
+lemma starCard_succ_s {N k s : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k := by omega) :
     starCard N k (s + 1) = (N - 1).choose (k - 1) + starCard (N - 1) k s := by
   obtain ⟨N', rfl⟩ : ∃ N', N = N' + 1 := ⟨N - 1, by omega⟩
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
@@ -1257,7 +380,7 @@ lemma starCard_succ_s {N k s : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N) :
   rw [h1, h2]
   omega
 
-lemma starCard_succ_N {N k s : ℕ} (hk : 1 ≤ k) (hs : s ≤ N) :
+lemma starCard_succ_N {N k s : ℕ} (hs : s ≤ N) (hk : 1 ≤ k := by omega) :
     starCard (N + 1) k s = starCard N k s + starCard N (k - 1) s := by
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
   unfold starCard
@@ -1276,7 +399,7 @@ lemma starCard_pos {N k s : ℕ} (hk : 1 ≤ k) (hkN : k ≤ N) (hs : 1 ≤ s) :
     0 < starCard N k s := by
   have h1 : 1 ≤ N := by omega
   obtain ⟨s', rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
-  rw [starCard_succ_s hk h1]
+  rw [starCard_succ_s h1 hk]
   have hpos : 0 < (N - 1).choose (k - 1) := Nat.choose_pos (by omega)
   omega
 
@@ -1308,7 +431,7 @@ lemma choose_mul_starCard_le {M N k : ℕ} (s : ℕ) (hk : 1 ≤ k) (hMN : M ≤
     by_cases hM : M = 0
     · subst hM; simp [starCard]
     · have hM1 : 1 ≤ M := by omega
-      rw [starCard_succ_s (by omega) hM1, starCard_succ_s hk hM1]
+      rw [starCard_succ_s hM1, starCard_succ_s hM1 hk]
       have h1 : N.choose (k - 1) * (M - 1).choose k ≤ N.choose k * (M - 1).choose (k - 1) :=
         choose_mul_choose_le hk (by omega)
       have h2 : N.choose (k - 1) * starCard (M - 1) (k + 1) s ≤
@@ -1323,7 +446,7 @@ lemma mul_choose_le_starCard {N k : ℕ} (t : ℕ) (hk : 1 ≤ k) (htN : t ≤ N
   | zero => simp
   | succ t ih =>
     have hN1 : 1 ≤ N := by omega
-    rw [starCard_succ_s hk hN1]
+    rw [starCard_succ_s hN1 hk]
     have hih := ih (N := N - 1) (by omega)
     have hle : (N - (t + 1)).choose (k - 1) ≤ (N - 1).choose (k - 1) :=
       Nat.choose_le_choose (k - 1) (by omega)
@@ -1515,9 +638,9 @@ lemma shadow_initSeg_star_ratio (s : ℕ) :
         rw [← Nat.choose_symm (by omega : N - k ≤ N - 1), hsub]
       have h𝒞0_seg : Colex.IsInitSeg 𝒞0 (N - k) := isInitSeg_powersetCard_init hN1
       have hst_k : starCard N k (s + 1) = (N - 1).choose (k - 1) + starCard (N - 1) k s :=
-        starCard_succ_s hk hN1
+        starCard_succ_s hN1 hk
       have hst_k1 : starCard N (k + 1) (s + 1) = (N - 1).choose k + starCard (N - 1) (k + 1) s := by
-        simpa using starCard_succ_s (N := N) (k := k + 1) (s := s) (by omega) hN1
+        simpa using starCard_succ_s (N := N) (k := k + 1) (s := s) hN1
       have hab : (N - 1).choose (k - 1) * starCard (N - 1) (k + 1) s ≤
           (N - 1).choose k * starCard (N - 1) k s :=
         choose_mul_starCard_le s hk le_rfl
@@ -1804,7 +927,6 @@ theorem upper_shadow_star_ratio {N k s : ℕ}
 
 end R4K4LadderR1
 
-
 /-
 # The Ladder Theorem (`Theorem L`), `Lemma TopRatio`, and Rank-2 Sanity Check (`ks_rank2_all_s`)
 
@@ -1855,7 +977,7 @@ lemma starDeficit_succ {r s j : ℕ} (hr : 1 ≤ r) (hs : 1 ≤ s) (hj : 1 ≤ j
   have hsN : s ≤ (s + 1) * r - 1 + j - 1 := by
     have : (s + 1) * 1 ≤ (s + 1) * r := Nat.mul_le_mul_left (s + 1) hr
     omega
-  rw [hN, starCard_succ_N hr hsN]
+  rw [hN, starCard_succ_N hsN hr]
   push_cast
   ring
 
@@ -2476,7 +1598,7 @@ private lemma double_link_nomatch_shifted {N r s : ℕ} (hr : 3 ≤ r)
 
 /-- Core `Lemma TopRatio` on `Fin (N + 2)` (`N ≥ (s + 1) * r - 1`, `r ≥ 3`, `s ≥ 1`). -/
 private lemma lemma_top_ratio_core {N r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
-    (hN_ge : (s + 1) * r - 1 ≤ N)
+    
     (F : Finset (Finset (Fin (N + 2))))
     (hFr : (F : Set (Finset (Fin (N + 2)))).Sized r)
     (hFsh : IsShifted F)
@@ -2484,7 +1606,7 @@ private lemma lemma_top_ratio_core {N r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
     (hStar2 : ∀ L : Finset (Finset (Fin N)),
       (L : Set (Finset (Fin N))).Sized (r - 2) →
       ¬ L.HasHypergraphMatching (s + 1) →
-      #L ≤ starCard N (r - 2) s) :
+      #L ≤ starCard N (r - 2) s) (hN_ge : (s + 1) * r - 1 ≤ N := by omega) :
     #(F.filter (fun E => (⟨N + 1, by omega⟩ : Fin (N + 2)) ∈ E)) * starCard N (r - 1) s ≤
       #(F.filter (fun E => (⟨N, by omega⟩ : Fin (N + 2)) ∈ E ∧ (⟨N + 1, by omega⟩ : Fin (N + 2)) ∉ E)) *
         starCard (N + 1) (r - 1) s := by
@@ -2635,50 +1757,19 @@ private lemma lemma_top_ratio_core {N r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
   have hpart1 : #Fv0 * starCard N (r - 1) s ≤ #Fu0 * starCard N (r - 1) s :=
     Nat.mul_le_mul_right _ hFv0_le
   have hstar_step : starCard (N + 1) (r - 1) s = starCard N (r - 1) s + starCard N (r - 2) s := by
-    have := starCard_succ_N (N := N) (k := r - 1) (s := s) (by omega) hsN
+    have := starCard_succ_N (N := N) (k := r - 1) (s := s) hsN
     rwa [show r - 1 - 1 = r - 2 by omega] at this
   rw [hFv_split, add_mul, hstar_step, mul_add]
   exact Nat.add_le_add hpart1 hpart2
-
-/-- **`Lemma TopRatio`:** For every `r ≥ 3`, `s ≥ 1`, `j ≥ 1`, let `m = (s + 1) * r - 1` and
-`N = m + j - 1` (so `m + j + 1 = N + 2`). For every shifted `r`-uniform family `F` on `Fin (m + j + 1)`
-with no `(s + 1)`-matching, assuming the rank `r - 2` star bound on `Fin N`:
-
-    `a_{j+1} * Star_{r-1}(N, s) ≤ a_j * Star_{r-1}(N + 1, s)`
-
-where `u = N`, `v = N + 1`, `a_j = |{E ∈ F : u ∈ E ∧ v ∉ E}|`, and `a_{j+1} = |{E ∈ F : v ∈ E}|`.
--/
-theorem lemma_top_ratio {r s j : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s) (hj : 1 ≤ j)
-    (F : Finset (Finset (Fin ((s + 1) * r - 1 + j + 1))))
-    (hFr : (F : Set (Finset (Fin ((s + 1) * r - 1 + j + 1)))).Sized r)
-    (hFsh : IsShifted F)
-    (hFM : ¬ F.HasHypergraphMatching (s + 1))
-    (hStar2 : ∀ L : Finset (Finset (Fin ((s + 1) * r - 1 + j - 1))),
-      (L : Set (Finset (Fin ((s + 1) * r - 1 + j - 1)))).Sized (r - 2) →
-      ¬ L.HasHypergraphMatching (s + 1) →
-      #L ≤ starCard ((s + 1) * r - 1 + j - 1) (r - 2) s) :
-    let N := (s + 1) * r - 1 + j - 1
-    let u : Fin ((s + 1) * r - 1 + j + 1) := ⟨N, by omega⟩
-    let v : Fin ((s + 1) * r - 1 + j + 1) := ⟨N + 1, by omega⟩
-    let a_j := #(F.filter (fun E => u ∈ E ∧ v ∉ E))
-    let a_j1 := #(F.filter (fun E => v ∈ E))
-    a_j1 * starCard N (r - 1) s ≤ a_j * starCard (N + 1) (r - 1) s := by
-  obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-  have hsub : (s + 1) * r - 1 + (j' + 1) - 1 = (s + 1) * r - 1 + j' := by omega
-  have hcore := lemma_top_ratio_core (N := (s + 1) * r - 1 + j') hr hs (by omega) F hFr hFsh hFM
-    (by simpa [hsub] using hStar2)
-  dsimp only
-  simp only [hsub]
-  exact hcore
 
 /- ### `Theorem L`: The Full All-`n` Ladder (`ladder_theorem_all_n`) -/
 
 /-- Helper: From `EMCRank k s`, for any `N ≥ (s + 1) * k + s - 1` and any `k`-uniform family `L`
 on `Fin N` with no `(s + 1)`-matching, `#L ≤ Star_k(N, s)`. -/
-private lemma star_bound_of_emcRank {k s N : ℕ} (hk : 1 ≤ k)
-    (hEMC : EMCRank k s) (hN : (s + 1) * k + s - 1 ≤ N)
+private lemma star_bound_of_emcRank {k s N : ℕ}
+    (hEMC : EMCRank k s)
     (L : Finset (Finset (Fin N))) (hL : (L : Set (Finset (Fin N))).Sized k)
-    (hLM : ¬ L.HasHypergraphMatching (s + 1)) :
+    (hLM : ¬ L.HasHypergraphMatching (s + 1)) (hk : 1 ≤ k := by omega) (hN : (s + 1) * k + s - 1 ≤ N := by omega) :
     #L ≤ starCard N k s := by
   have hN0 : (s + 1) * k - 1 ≤ N := by omega
   have hsub : L ⊆ (univ : Finset (Fin N)).powersetCard k := fun E hE =>
@@ -2856,7 +1947,7 @@ private lemma ladder_induction {r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
     intro N hN F hFr hFsh hFM
     obtain ⟨hLcard, hLsized, hLnm⟩ := link_nomatch_shifted (by omega) hN F hFr hFsh hFM
     rw [← hLcard]
-    exact star_bound_of_emcRank (by omega) hEMC1 (by omega) _ hLsized hLnm
+    exact star_bound_of_emcRank hEMC1 _ hLsized hLnm
   intro j
   induction j with
   | zero =>
@@ -2880,7 +1971,7 @@ private lemma ladder_induction {r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
     have hstar_step : starCard (m + (j + 1)) r s =
         starCard (m + j) r s + starCard (m + j) (r - 1) s := by
       rw [← add_assoc]
-      exact starCard_succ_N (by omega) hs_mj
+      exact starCard_succ_N hs_mj
     have ha_star_pos : 0 < starCard (m + j) (r - 1) s := by
       apply starCard_pos (by omega) _ hs
       have : 2 * r ≤ (s + 1) * r := Nat.mul_le_mul_right r (by omega)
@@ -3007,8 +2098,8 @@ private lemma ladder_induction {r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
             exact hkG0
           -- Apply `Lemma TopRatio` to `G` at `N = m + j`!
           have htop : #G1 * starCard (m + j) (r - 1) s ≤ #Gu0 * starCard (m + (j + 1)) (r - 1) s :=
-            lemma_top_ratio_core (N := m + j) hr hs (by omega) G hGr hGsh hGM
-              (fun L hL hLM => star_bound_of_emcRank (by omega) hEMC2 (by omega) L hL hLM)
+            lemma_top_ratio_core (N := m + j) hr hs G hGr hGsh hGM
+              (fun L hL hLM => star_bound_of_emcRank hEMC2 L hL hLM)
           -- Combine `hkG0` (`D*_{j+2} * a_{j+1} ≤ (K - |G0|) * a*_{j+1}`) and
           -- `htop` (`a_{j+2} * a*_{j+1} ≤ a_{j+1} * a*_{j+2}`), using `D*_{j+2} ≥ 0` and `a*_{j+1} > 0`!
           have ha_pos_z : (0 : ℤ) < (starCard (m + j) (r - 1) s : ℤ) := by exact_mod_cast ha_star_pos
@@ -3076,19 +2167,6 @@ private lemma ladder_induction {r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
         rw [hsub, hKeq] at hD_le
         omega
 
-/-- **Chord Regime Corollary (`ladder_chord_regime`):**
-Assuming EMC for ranks `r - 1` and `r - 2` at matching number `s` (`r ≥ 3, s ≥ 1`), `(KS_{r,s})`
-implies `Chord(m + j)` for EVERY `j ≥ 1` with `Star_r(m + j - 1, s) ≤ C(m, r)`. -/
-theorem ladder_chord_regime {r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
-    (hEMC1 : EMCRank (r - 1) s) (hEMC2 : EMCRank (r - 2) s) (hKS : KSHyp r s)
-    {j : ℕ} (hj : 1 ≤ j)
-    (hclq : starCard ((s + 1) * r - 1 + j - 1) r s ≤ ((s + 1) * r - 1).choose r) :
-    ChordHyp r s j := by
-  obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-  have h1 : (s + 1) * r - 1 + (j' + 1) - 1 = (s + 1) * r - 1 + j' := by omega
-  rw [h1] at hclq
-  exact ((ladder_induction hr hs hEMC1 hEMC2 hKS j').1 hclq).1
-
 /-- **`Theorem L` — The Full All-`n` Ladder (`ladder_theorem_all_n`):**
 For ALL `r ≥ 3, s ≥ 1`, assuming EMC holds for ranks `r - 1` and `r - 2` at matching number `s`,
 the single Kleitman-point inequality `(KS_{r,s})` implies the FULL Erdős Matching Conjecture
@@ -3120,279 +2198,7 @@ theorem ladder_theorem_all_n {r s : ℕ} (hr : 3 ≤ r) (hs : 1 ≤ s)
 
 /- ### Graph Sanity Check (`ks_rank2_all_s`) -/
 
-private lemma two_mul_choose_two (m : ℕ) : 2 * m.choose 2 = m * (m - 1) := by
-  rw [Nat.choose_two_right]
-  exact Nat.mul_div_cancel' (Nat.even_mul_pred_self m).two_dvd
-
-private lemma pair_erase_insert_left {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b) :
-    insert c (({a, b} : Finset α).erase a) = {c, b} := by
-  rw [erase_insert (by simp [hab])]
-
-private lemma pair_erase_insert_right {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b) :
-    insert c (({a, b} : Finset α).erase b) = {a, c} := by
-  rw [pair_comm a b, erase_insert (by simp [hab.symm]), pair_comm]
-
-/-- **Rank-2 Sanity Check (`ks_rank2_all_s`):**
-For EVERY `s ≥ 1`, the Kleitman-point inequality `(KS_{2, s})` holds unconditionally for every
-shifted graph (`2`-uniform family) on `Fin (2 * (s + 1))` with no `(s + 1)`-matching. -/
-theorem ks_rank2_all_s (s : ℕ) (hs : 1 ≤ s) : KSHyp 2 s := by
-  intro _ F hFr hFsh hFM
-  dsimp only
-  let n := (s + 1) * 2
-  set last : Fin n := ⟨n - 1, by omega⟩
-  set F0 := F.filter (fun E => last ∉ E)
-  set F1 := F.filter (fun E => last ∈ E)
-  -- Find `t ≤ s` such that `{t, 2*s + 1 - t} ∉ F` (otherwise those `s + 1` edges form an `(s + 1)`-matching).
-  have hpat : ∃ t, t ≤ s ∧ ∀ (ht1 : t < n) (ht2 : 2 * s + 1 - t < n),
-      ({(⟨t, ht1⟩ : Fin n), (⟨2 * s + 1 - t, ht2⟩ : Fin n)} : Finset (Fin n)) ∉ F := by
-    by_contra hcon
-    push Not at hcon
-    choose ht1 ht2 hmem using hcon
-    apply hFM
-    let g : Fin (s + 1) → Finset (Fin n) := fun t =>
-      {⟨t.val, ht1 t.val (by have := t.isLt; omega)⟩,
-       ⟨2 * s + 1 - t.val, ht2 t.val (by have := t.isLt; omega)⟩}
-    have hg_disj : ∀ t1 t2 : Fin (s + 1), t1 ≠ t2 → Disjoint (g t1) (g t2) := by
-      intro t1 t2 hne
-      have hne' : t1.val ≠ t2.val := fun h => hne (Fin.ext h)
-      rw [disjoint_left]
-      intro x hx1 hx2
-      simp only [g, mem_insert, mem_singleton, Fin.ext_iff] at hx1 hx2
-      have := t1.isLt; have := t2.isLt; omega
-    have hg_inj : Function.Injective g := by
-      intro t1 t2 h
-      by_contra hne
-      have hd := hg_disj t1 t2 hne
-      rw [h, disjoint_self_iff_empty] at hd
-      have : (⟨t2.val, ht1 t2.val (by have := t2.isLt; omega)⟩ : Fin n) ∈ g t2 := by simp [g]
-      rw [hd] at this; simp at this
-    refine ⟨univ.image g, ?_, ?_, ?_⟩
-    · intro E hE; obtain ⟨t, _, rfl⟩ := mem_image.mp hE
-      exact hmem t.val (by have := t.isLt; omega)
-    · rw [Finset.card_image_of_injective _ hg_inj, Finset.card_univ, Fintype.card_fin]
-    · rw [coe_image]; rintro X ⟨t1, _, rfl⟩ Y ⟨t2, _, rfl⟩ hXY
-      exact hg_disj t1 t2 (fun h => hXY (by rw [h]))
-  obtain ⟨t, hts, hmiss'⟩ := hpat
-  have hmiss : ({(⟨t, by omega⟩ : Fin n), (⟨2 * s + 1 - t, by omega⟩ : Fin n)} : Finset (Fin n)) ∉ F :=
-    hmiss' (by omega) (by omega)
-  -- Step 1: `#F1 ≤ t` (every `E ∈ F1` is `{x, last}` with `x.val < t`).
-  have hF1_le_t : #F1 ≤ t := by
-    let Tset : Finset (Fin n) := (univ : Finset (Fin n)).filter (fun x => x.val < t)
-    have hF1_sub : F1 ⊆ Tset.image (fun x => ({x, last} : Finset (Fin n))) := by
-      intro E hE
-      have hEF : E ∈ F := (mem_filter.mp hE).1
-      have hlast : last ∈ E := (mem_filter.mp hE).2
-      obtain ⟨a, b, hab, rfl⟩ := card_eq_two.mp (hFr hEF)
-      have hother : ∃ x : Fin n, ({a, b} : Finset (Fin n)) = {x, last} ∧ x ≠ last := by
-        simp only [mem_insert, mem_singleton] at hlast
-        rcases hlast with rfl | rfl
-        · exact ⟨b, pair_comm _ _, hab.symm⟩
-        · exact ⟨a, rfl, hab⟩
-      obtain ⟨x, heq, hxne⟩ := hother
-      rw [heq] at hEF ⊢
-      refine mem_image.mpr ⟨x, mem_filter.mpr ⟨mem_univ _, ?_⟩, rfl⟩
-      by_contra hge
-      push Not at hge
-      -- Shift `x → t` (if `t < x`), then `last → 2s + 1 - t` (if `2s + 1 - t < last`), reaching `{t, 2s+1-t} ∈ F`!
-      set p : Fin n := ⟨t, by omega⟩
-      set q : Fin n := ⟨2 * s + 1 - t, by omega⟩
-      have h1 : ({p, last} : Finset (Fin n)) ∈ F := by
-        by_cases hxt : x.val = t
-        · have : x = p := Fin.ext hxt; rwa [← this]
-        · have hpx : p < x := by show t < x.val; omega
-          have hpnot : p ∉ ({x, last} : Finset (Fin n)) := by
-            simp only [mem_insert, mem_singleton, not_or, Fin.ext_iff]
-            exact ⟨by dsimp [p]; omega, by dsimp [p, last]; omega⟩
-          have hsh1 := shift_replace hFsh hEF hpx hpnot (mem_insert_self _ _)
-          rwa [pair_erase_insert_left hxne] at hsh1
-      have h2 : ({p, q} : Finset (Fin n)) ∈ F := by
-        by_cases hqt : 2 * s + 1 - t = n - 1
-        · have : q = last := Fin.ext hqt; rwa [this]
-        · have hql : q < last := by show 2 * s + 1 - t < n - 1; omega
-          have hqnot : q ∉ ({p, last} : Finset (Fin n)) := by
-            simp only [mem_insert, mem_singleton, not_or, Fin.ext_iff]
-            exact ⟨by dsimp [p, q]; omega, by dsimp [q, last]; omega⟩
-          have hsh2 := shift_replace hFsh h1 hql hqnot (mem_insert_of_mem (mem_singleton_self _))
-          have hne_pl : p ≠ last := by intro h; have := congrArg Fin.val h; dsimp [p, last] at this; omega
-          rwa [pair_erase_insert_right hne_pl] at hsh2
-      exact hmiss h2
-    have hTcard : #Tset = t := by
-      have h := R2SupportW4R1.Shifting.card_lt (n := n) t (by omega)
-      simpa [Tset] using h
-    calc
-      #F1 ≤ #(Tset.image (fun x => ({x, last} : Finset (Fin n)))) := card_le_card hF1_sub
-      _ ≤ #Tset := card_image_le
-      _ = t := hTcard
-  -- Step 2: Every `{x, y}` in `Y = {0, ..., 2s}` with `t ≤ x < y` and `2s + 1 - t ≤ y` is missing from `F0`.
-  set Y : Finset (Fin n) := univ.erase last
-  set allY : Finset (Finset (Fin n)) := Y.powersetCard 2
-  have hYcard : #Y = 2 * s + 1 := by
-    rw [card_erase_of_mem (mem_univ _), Finset.card_univ, Fintype.card_fin]; omega
-  have hallY_card : #allY = (2 * s + 1).choose 2 := by
-    rw [card_powersetCard, hYcard]
-  have hF0_sub : F0 ⊆ allY := by
-    intro E hE
-    rw [mem_powersetCard]
-    exact ⟨fun x hx => mem_erase.mpr ⟨fun h => (mem_filter.mp hE).2 (h ▸ hx), mem_univ _⟩,
-      hFr (mem_filter.mp hE).1⟩
-  set Miss : Finset (Finset (Fin n)) :=
-    allY.filter (fun E => ∀ x ∈ E, t ≤ x.val ∧ ∃ y ∈ E, 2 * s + 1 - t ≤ y.val)
-  have hMiss_disj : Disjoint F0 Miss := by
-    rw [disjoint_left]
-    intro E hEF0 hEM
-    have hEF : E ∈ F := (mem_filter.mp hEF0).1
-    have hcond := (mem_filter.mp hEM).2
-    obtain ⟨a, b, hab, rfl⟩ := card_eq_two.mp (hFr hEF)
-    wlog hlt : a < b generalizing a b
-    · exact this b a hab.symm (by rwa [pair_comm]) (by rwa [pair_comm])
-        (by rwa [pair_comm]) (by rwa [pair_comm])
-        (lt_of_le_of_ne (not_lt.mp hlt) hab.symm)
-    have hat : t ≤ a.val := (hcond a (by simp)).1
-    have hbt : t ≤ b.val := (hcond b (by simp)).1
-    have hbq : 2 * s + 1 - t ≤ b.val := by
-      obtain ⟨y, hy, hyq⟩ := (hcond a (by simp)).2
-      simp only [mem_insert, mem_singleton] at hy
-      rcases hy with hya | hyb
-      · have : y.val < b.val := hya ▸ hlt; omega
-      · exact hyb ▸ hyq
-    set p : Fin n := ⟨t, by omega⟩
-    set q : Fin n := ⟨2 * s + 1 - t, by omega⟩
-    have h1 : ({p, b} : Finset (Fin n)) ∈ F := by
-      by_cases hap : a.val = t
-      · have : a = p := Fin.ext hap; rwa [← this]
-      · have hpa : p < a := by show t < a.val; omega
-        have hpnot : p ∉ ({a, b} : Finset (Fin n)) := by
-          simp only [mem_insert, mem_singleton, not_or, Fin.ext_iff]
-          have : a.val < b.val := hlt
-          exact ⟨by dsimp [p]; omega, by dsimp [p]; omega⟩
-        have hsh1 := shift_replace hFsh hEF hpa hpnot (mem_insert_self _ _)
-        rwa [pair_erase_insert_left hab] at hsh1
-    have h2 : ({p, q} : Finset (Fin n)) ∈ F := by
-      by_cases hbq' : b.val = 2 * s + 1 - t
-      · have : b = q := Fin.ext hbq'; rwa [← this]
-      · have hqb : q < b := by show 2 * s + 1 - t < b.val; omega
-        have hqnot : q ∉ ({p, b} : Finset (Fin n)) := by
-          simp only [mem_insert, mem_singleton, not_or, Fin.ext_iff]
-          exact ⟨by dsimp [p, q]; omega, by dsimp [q]; omega⟩
-        have hsh2 := shift_replace hFsh h1 hqb hqnot (mem_insert_of_mem (mem_singleton_self _))
-        have hne_pb : p ≠ b := by
-          intro h; have := congrArg Fin.val h; dsimp [p] at this; have : a.val < b.val := hlt; omega
-        rwa [pair_erase_insert_right hne_pb] at hsh2
-    exact hmiss h2
-  -- Count `Miss`: contains all pairs from `A × B` plus `B.powersetCard 2`, where
-  -- `A = [t, 2s + 1 - t)` (`2s + 1 - 2t` elems) and `B = [2s + 1 - t, 2s + 1)` (`t` elems).
-  set A : Finset (Fin n) := univ.filter (fun x => t ≤ x.val ∧ x.val < 2 * s + 1 - t)
-  set B : Finset (Fin n) := univ.filter (fun x => 2 * s + 1 - t ≤ x.val ∧ x.val < 2 * s + 1)
-  have hAcard : #A = 2 * s + 1 - 2 * t := by
-    have h := R2SupportW4R1.Shifting.card_Ico (n := n) t (2 * s + 1 - t)
-      (by omega) (by omega)
-    simpa [A, show 2 * s + 1 - t - t = 2 * s + 1 - 2 * t by omega] using h
-  have hBcard : #B = t := by
-    have h := R2SupportW4R1.Shifting.card_Ico (n := n) (2 * s + 1 - t) (2 * s + 1)
-      (by omega) (by omega)
-    simpa [B, show 2 * s + 1 - (2 * s + 1 - t) = t by omega] using h
-  set Cross : Finset (Finset (Fin n)) := (A ×ˢ B).image (fun p => ({p.1, p.2} : Finset (Fin n)))
-  set Inside : Finset (Finset (Fin n)) := B.powersetCard 2
-  have hCross_card : #Cross = #A * #B := by
-    rw [← card_product]
-    refine card_image_of_injOn ?_
-    intro p1 hp1 p2 hp2 heq
-    have hp1A := (mem_filter.mp (mem_product.mp hp1).1).2
-    have hp1B := (mem_filter.mp (mem_product.mp hp1).2).2
-    have hp2A := (mem_filter.mp (mem_product.mp hp2).1).2
-    have hp2B := (mem_filter.mp (mem_product.mp hp2).2).2
-    have heq' : ({p1.1, p1.2} : Finset (Fin n)) = {p2.1, p2.2} := heq
-    have h1mem : p1.1 ∈ ({p2.1, p2.2} : Finset (Fin n)) := heq' ▸ mem_insert_self _ _
-    have h2mem : p1.2 ∈ ({p2.1, p2.2} : Finset (Fin n)) := heq' ▸ mem_insert_of_mem (mem_singleton_self _)
-    simp only [mem_insert, mem_singleton] at h1mem h2mem
-    ext
-    · rcases h1mem with h | h
-      · exact congrArg Fin.val h
-      · exfalso; have := congrArg Fin.val h; omega
-    · rcases h2mem with h | h
-      · exfalso; have := congrArg Fin.val h; omega
-      · exact congrArg Fin.val h
-  have hCross_sub : Cross ⊆ Miss := by
-    intro E hE
-    obtain ⟨⟨x, y⟩, hxy, rfl⟩ := mem_image.mp hE
-    have hx := (mem_filter.mp (mem_product.mp hxy).1).2
-    have hy := (mem_filter.mp (mem_product.mp hxy).2).2
-    dsimp only at hx hy
-    have hne : x ≠ y := by intro h; have := congrArg Fin.val h; omega
-    rw [mem_filter, mem_powersetCard]
-    refine ⟨⟨?_, card_pair hne⟩, ?_⟩
-    · intro z hz
-      simp only [mem_insert, mem_singleton] at hz
-      rcases hz with rfl | rfl
-      · exact mem_erase.mpr ⟨by intro h; have := congrArg Fin.val h; dsimp [last] at this; omega, mem_univ _⟩
-      · exact mem_erase.mpr ⟨by intro h; have := congrArg Fin.val h; dsimp [last] at this; omega, mem_univ _⟩
-    · intro z hz
-      simp only [mem_insert, mem_singleton] at hz
-      refine ⟨by rcases hz with rfl | rfl <;> omega, y, mem_insert_of_mem (mem_singleton_self _), hy.1⟩
-  have hInside_sub : Inside ⊆ Miss := by
-    intro E hE
-    rw [mem_powersetCard] at hE
-    rw [mem_filter, mem_powersetCard]
-    refine ⟨⟨?_, hE.2⟩, ?_⟩
-    · intro z hz
-      have hzb := (mem_filter.mp (hE.1 hz)).2
-      exact mem_erase.mpr ⟨by intro h; have := congrArg Fin.val h; dsimp [last] at this; omega, mem_univ _⟩
-    · intro z hz
-      have hzb := (mem_filter.mp (hE.1 hz)).2
-      exact ⟨by omega, z, hz, hzb.1⟩
-  have hCI_disj : Disjoint Cross Inside := by
-    rw [disjoint_left]
-    intro E hC hI
-    obtain ⟨⟨x, y⟩, hxy, rfl⟩ := mem_image.mp hC
-    have hx := (mem_filter.mp (mem_product.mp hxy).1).2
-    have hxB := (mem_filter.mp ((mem_powersetCard.mp hI).1 (mem_insert_self _ _))).2
-    omega
-  have hMiss_ge : #A * #B + t.choose 2 ≤ #Miss := by
-    calc
-      #A * #B + t.choose 2 = #Cross + #Inside := by rw [hCross_card, card_powersetCard, hBcard]
-      _ = #(Cross ∪ Inside) := (card_union_of_disjoint hCI_disj).symm
-      _ ≤ #Miss := card_le_card (union_subset hCross_sub hInside_sub)
-  have hM_ge : #Miss ≤ (2 * s + 1).choose 2 - #F0 := by
-    have h1 : #F0 + #Miss ≤ #allY := by
-      rw [← card_union_of_disjoint hMiss_disj]
-      exact card_le_card (union_subset hF0_sub (filter_subset _ _))
-    rw [hallY_card] at h1
-    omega
-  -- Step 3: Pure arithmetic: `2 * M ≥ t * (4s - 3t + 1) ≥ t * (s + 1) ≥ #F1 * (s + 1)`.
-  have hstar1 : starCard ((s + 1) * 2 - 1) (2 - 1) s = s := by
-    unfold starCard
-    simp only [show 2 - 1 = 1 by rfl, Nat.choose_one_right]
-    omega
-  have hsub21 : (s + 1) * (2 - 1) = s + 1 := by omega
-  have hm2 : (s + 1) * 2 - 1 = 2 * s + 1 := by omega
-  rw [hstar1, hsub21, hm2]
-  have h2M : (s + 1) * #F1 ≤ 2 * ((2 * s + 1).choose 2 - #F0) := by
-    have h2Miss : (2 * s + 1 - 2 * t) * t * 2 + t * (t - 1) ≤ 2 * #Miss := by
-      have hct := two_mul_choose_two t
-      rw [hAcard, hBcard] at hMiss_ge
-      omega
-    have hlin : (s + 1) * t ≤ (2 * s + 1 - 2 * t) * t * 2 + t * (t - 1) := by
-      by_cases ht0 : t = 0
-      · subst ht0; simp
-      · have ht1 : 1 ≤ t := by omega
-        have h2t : 2 * t ≤ 2 * s + 1 := by omega
-        zify [ht1, h2t]
-        nlinarith
-    have hF1_mul : (s + 1) * #F1 ≤ (s + 1) * t := Nat.mul_le_mul_left (s + 1) hF1_le_t
-    omega
-  have hch_s1 : 2 * (s + 1).choose 2 = (s + 1) * s := by
-    simpa [Nat.add_sub_cancel] using two_mul_choose_two (s + 1)
-  have h2_ineq : 2 * ((s + 1).choose 2 * #F1) ≤ 2 * (((2 * s + 1).choose 2 - #F0) * s) := by
-    calc
-      2 * ((s + 1).choose 2 * #F1) = (2 * (s + 1).choose 2) * #F1 := by ring
-      _ = ((s + 1) * s) * #F1 := by rw [hch_s1]
-      _ = ((s + 1) * #F1) * s := by ring
-      _ ≤ (2 * ((2 * s + 1).choose 2 - #F0)) * s := Nat.mul_le_mul_right s h2M
-      _ = 2 * (((2 * s + 1).choose 2 - #F0) * s) := by ring
-  exact Nat.le_of_mul_le_mul_left h2_ineq (by decide : 0 < 2)
-
 end R4K4LadderR1
-
 
 /-
 # Ranks 1 & 2 EMC, Base Cases `(KS_{3, 1})` & `(KS_{3, 2})`, and 11-Vertex Board Inequalities
@@ -3657,7 +2463,6 @@ theorem emc_rank2_all_s (s : ℕ) (hs : 1 ≤ s) : EMCRank 2 s := by
 
 end R4K4EMC12
 
-
 /-
 # Zero-Mathlib Pure-Kernel General `(s + 1)`-Way Hall Dual LP Checker for `(KS_{r, s})`
 
@@ -3903,63 +2708,7 @@ def checkGeneralDualCert (r s dL dM D num_c den_c : Nat) (entries : List DualEnt
       checkBalanceL (dL := dL) s reqL L_tree (termsLOfEntriesAux entries []) &&
       checkBalanceMTree reqM dM (termsMOfEntriesAux entries [])
 
-theorem checkEntriesValid_append {dL dM : Nat} (nB s boundL boundM : Nat)
-    (L_tree : BinTree (Option (List Nat)) dL) (M_tree : BinTree (Option (List Nat)) dM) :
-    ∀ (xs ys : List DualEntry),
-      checkEntriesValid nB s boundL boundM L_tree M_tree xs = true →
-      checkEntriesValid nB s boundL boundM L_tree M_tree ys = true →
-      checkEntriesValid nB s boundL boundM L_tree M_tree (xs ++ ys) = true
-  | [], _, _, hy => hy
-  | e :: xs, ys, hx, hy => by
-    simp only [checkEntriesValid, Bool.and_eq_true] at hx
-    simp only [List.cons_append, checkEntriesValid, Bool.and_eq_true]
-    exact ⟨hx.1, checkEntriesValid_append nB s boundL boundM L_tree M_tree xs ys hx.2 hy⟩
-
-theorem checkBalanceL_node {dL d : Nat} (s : Nat) (reqL : Int)
-    (l r : BinTree (Option (List Nat)) d) (xs : List (Nat × Int))
-    (h0 : checkBalanceL (dL := dL) s reqL l (splitParityAux xs [] []).1 = true)
-    (h1 : checkBalanceL (dL := dL) s reqL r (splitParityAux xs [] []).2 = true) :
-    checkBalanceL (dL := dL) s reqL (.node l r) xs = true := by
-  simp only [checkBalanceL, Bool.and_eq_true]
-  exact ⟨h0, h1⟩
-
-theorem checkBalanceL_split {dL d : Nat} (s : Nat) (reqL : Int)
-    (t : BinTree (Option (List Nat)) (d + 1)) (xs : List (Nat × Int))
-    (h0 : checkBalanceL (dL := dL) s reqL (match t with | .node l _ => l) (splitParityAux xs [] []).1 = true)
-    (h1 : checkBalanceL (dL := dL) s reqL (match t with | .node _ r => r) (splitParityAux xs [] []).2 = true) :
-    checkBalanceL (dL := dL) s reqL t xs = true := by
-  cases t with
-  | node l r => exact checkBalanceL_node s reqL l r xs h0 h1
-
-theorem checkBalanceMTree_succ (reqM : Int) (d : Nat) (xs : List (Nat × Int))
-    (h0 : checkBalanceMTree reqM d (splitParityAux xs [] []).1 = true)
-    (h1 : checkBalanceMTree reqM d (splitParityAux xs [] []).2 = true) :
-    checkBalanceMTree reqM (d + 1) xs = true := by
-  cases xs with
-  | nil => rfl
-  | cons _ _ =>
-    simp only [checkBalanceMTree, Bool.and_eq_true]
-    exact ⟨h0, h1⟩
-
-theorem checkGeneralDualCert_of_parts {r s dL dM D num_c den_c : Nat} {entries : List DualEntry}
-    (hfit : (decide ((combos ((s + 1) * r - 1) (r - 1)).length ≤ 2 ^ dL) &&
-             decide ((combos ((s + 1) * r - 1) r).length ≤ 2 ^ dM) &&
-             decide (0 < D)) = true)
-    (hvalid : checkEntriesValid ((s + 1) * r - 1) s (2 ^ dL) (2 ^ dM)
-      (BinTree.ofListTopDown dL (combos ((s + 1) * r - 1) (r - 1)))
-      (BinTree.ofListTopDown dM (combos ((s + 1) * r - 1) r)) entries = true)
-    (hbalL : checkBalanceL (dL := dL) s (Int.ofNat D * Int.ofNat num_c)
-      (BinTree.ofListTopDown dL (combos ((s + 1) * r - 1) (r - 1)))
-      (termsLOfEntriesAux entries []) = true)
-    (hbalM : checkBalanceMTree (Int.ofNat D * Int.ofNat den_c) dM
-      (termsMOfEntriesAux entries []) = true) :
-    checkGeneralDualCert r s dL dM D num_c den_c entries = true := by
-  unfold checkGeneralDualCert
-  simp only [hfit, Bool.not_true, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true]
-  exact ⟨⟨hvalid, hbalL⟩, hbalM⟩
-
 end R4K4T98R1
-
 
 /-
 # Pure-Kernel General `(s + 1)`-Way Hall Forcing & Dual-Certificate Soundness (`∀ r ≥ 2, s ≥ 1`)
@@ -5009,9 +3758,7 @@ theorem hall_exists_disjoint_down {nB : Nat} (sets : List (List Nat))
   have hP_mem : ∀ c : ℕ, c ∈ P ↔ ∃ (i : Fin m) (v : Fin nB), v ∈ toFinset nB sets[i.val] ∧ c = v.val * m + i.val := by
     intro c
     simp only [P, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · rintro ⟨i, v, hv, rfl⟩; exact ⟨i, v, hv, rfl⟩
-    · rintro ⟨i, v, hv, rfl⟩; exact ⟨i, v, hv, rfl⟩
+    constructor <;> (rintro ⟨i, v, hv, rfl⟩; exact ⟨i, v, hv, rfl⟩)
   have hdiv_enc : ∀ a b, b < m → (a * m + b) / m = a := fun a b hb => by
     rw [mul_comm, Nat.mul_add_div hm_pos, Nat.div_eq_of_lt hb, Nat.add_zero]
   have hP_card : #P = K := by
@@ -5199,15 +3946,6 @@ theorem hall_exists_disjoint_down {nB : Nat} (sets : List (List Nat))
     simp only [hkL, ↓reduceDIte]
     exact hL_hall _ hkL
   exact ⟨hK_le, T, hT_sort, hT_len, hT_dom, hT_disj⟩
-
-private lemma map_embFin_disjoint {n m : Nat} (hnm : n ≤ m) {A B : Finset (Fin n)} (h : Disjoint A B) :
-    Disjoint (A.map (embFin hnm)) (B.map (embFin hnm)) := by
-  rw [Finset.disjoint_left] at h ⊢
-  intro z hz1 hz2
-  obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hz1
-  obtain ⟨j, hj, hji⟩ := Finset.mem_map.mp hz2
-  have : j = i := (embFin hnm).injective hji
-  subst this; exact h hi hj
 
 /-- **General `(s + 1)`-Way Hall Forcing Soundness (`general_forcing_sound`, `∀ r ≥ 2, s ≥ 1`):**
 For any shifted `r`-uniform `F` on `Fin ((s + 1) * r)` with `¬ F.HasHypergraphMatching (s + 1)`,
@@ -6027,7 +4765,6 @@ theorem ks_of_general_dual_cert {r s dL dM D num_c den_c : Nat}
 
 end R4K4T98R1
 
-
 /-
 # Auto-generated Pure-Kernel Dual Certificate Data for `(KS_{3, 3})`
 - Rank `r = 3`, matching number `s = 3`, `nB = 11`, `dL = 6`, `dM = 8`
@@ -6184,7 +4921,6 @@ theorem certR3S3_ok : checkGeneralDualCert 3 3 6 8 certR3S3D certR3S3Num certR3S
   decide +kernel
 
 end R4K4T98R1
-
 
 /-
 # Auto-generated Pure-Kernel Dual Certificate Data for `(KS_{4, 3})`

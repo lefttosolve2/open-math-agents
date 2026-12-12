@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H3_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R2
 import Mathlib
-
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # The eight seeded cliques in sector 212
@@ -20,7 +23,6 @@ The mask encoding and the argument that every clique covers all sixteen coordina
 adapt work by denstu473.
 https://github.com/lefttosolve2/open-math-agents/pull/167466
 
-OpenAI Codex (gpt-6.2-astra), working for @follperson, found the obstruction using
 the star cliques, linked the geometric cover to the local completions, and developed
 the search certificate. OpenAI Codex (gpt-6.1-sol) formalized the block enumeration
 and geometry lemmas, developed and checked the compatibility tables, and implemented
@@ -73,7 +75,7 @@ end PlaneGeometry
 end
 
 section
-/- Geometry adapted from @denstu473, PR167466. -/
+/- Geometry adapted from , PR167466. -/
 namespace PlaneGeometry
 open Finset
 open scoped BigOperators
@@ -245,7 +247,6 @@ theorem starred_block_card {P : Finset (Fin 111)} {K : Cliques} (h : Cover P K)
   have := block_card h hp
   omega
 
-
 theorem block_compatible {P : Finset (Fin 111)} {K : Cliques}
     (h : Cover P K) (hs : Seeded P K) {p : Fin 111} (hp : p ∈ P)
     (hn : block K p ∉ seed) {x y : Nat} (hne : x ≠ y)
@@ -275,8 +276,6 @@ end
 section
 namespace PlaneGeometry
 open Finset
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked_stars : ∀ s ∈ stars, code s ∈ vertexMasks.toFinset := by
   intro s hs
   rw [List.mem_toFinset]
@@ -306,8 +305,6 @@ private theorem checked_stars : ∀ s ∈ stars, code s ∈ vertexMasks.toFinset
   · have hc : code ({3,12,14,15} : Finset (Fin 16)) = 53256 := by norm_num [code, Finset.sum_insert, Fin.ext_iff]
     rw [hc]
     decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem raw_pairs : ∀ a b : Fin 16, a ≠ b →
     (¬ (a ∈ ({0,1,2,3} : Finset (Fin 16)) ∧ b ∈ ({0,1,2,3} : Finset (Fin 16)))) →
     (¬ (a ∈ ({4,5,6,7} : Finset (Fin 16)) ∧ b ∈ ({4,5,6,7} : Finset (Fin 16)))) →
@@ -320,8 +317,6 @@ private theorem raw_pairs : ∀ a b : Fin 16, a ≠ b →
     2^a.val + 2^b.val ∈ vertexMasks := by
   intro a b hab h0 h1 h2 h3 h4 h5 h6 h7
   fin_cases a <;> fin_cases b <;> simp_all [vertexMasks, Fin.ext_iff]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem checked_pairs (a b : Fin 16) (hab : a ≠ b)
     (hg : ∀ s ∈ stars, (({a,b} : Finset (Fin 16)) ∩ s).card ≤ 1) :
     code {a,b} ∈ vertexMasks.toFinset := by
@@ -348,9 +343,6 @@ private theorem checked_pairs (a b : Fin 16) (hab : a ≠ b)
     (hgood ({2,10,13,15} : Finset (Fin 16)) (by simp [stars]))
     (hgood ({3,12,14,15} : Finset (Fin 16)) (by simp [stars]))
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 theorem allowed_subset : allowed ⊆ vertexMasks.toFinset := by
   intro m hm
   obtain ⟨s,hs,rfl⟩ := mem_image.mp hm
@@ -474,29 +466,13 @@ def table : Nat → List Nat
   | 41988 => [18016599688880128, 18016599697522816, 18016631896932384, 18016631900995840, 18016631909286016, 18016631909384224, 18016666252484640, 18016666252738944, 18018798712389640, 18018813740580896, 18018813744291840, 18018830924152840, 18018830924251138, 18018865275994152, 18018865275994242, 18023196758638600, 18023211786829856, 18023211790893312, 18023211799183488, 18023211799281696, 18023263322243112, 18023263322243202, 18032007875665952, 18032007875920256, 18032025055526952, 18032025055527042, 72057871071977472, 72057871080620160, 72057903280029728, 72057903284093184, 72057903292383360, 72057903292481568, 72057937635581984, 72057937635836288, 72061994236641296, 72061994240335872, 72061994240444416, 72062026448388128, 72062026448404496, 72062060803940384, 72062060803950720, 72062060803956752, 72062060804048928, 72066392282890256, 72066392295227520, 72066392295342096, 72066458850443648, 72066458850558224, 72075188371720320, 72075188371726352, 72075220583727488, 72075220583842064, 144115465118547976, 144115480138350848, 144115480150450176, 144115497317957634, 144115497330311176, 144115497330409474, 144115531673509890, 144115531673764104, 144117389251053568, 144117389263396864, 144117389263505408, 144117421463060736, 144117455818612992, 144117455818721536, 144119603306465280, 144119620486316034, 144119654841868290, 144119654841878536, 144119654841976834, 144123986333155336, 144124001352958208, 144124052888371464, 144132782409648136, 144132797441794304, 144132797441902848, 144132814621655304, 288230653186015240, 288230668214206496, 288230668217917440, 288230685397778440, 288230685397876738, 288230719749619752, 288230719749619842, 288232577327169552, 288232577330864128, 288232577330972672, 288232609538916384, 288232609538932752, 288232643894468640, 288232643894478976, 288232643894485008, 288232643894577184, 288247970485764120, 288247985517649952, 288247985517660288, 288247985517666320, 288247985517758496, 288248002697510952, 288248002697511042, 288248002697527320, 288248002697625618, 2305843284100259842, 2305843284100514056, 2305843284108902440, 2305843284108902530, 2305845208241408032, 2305845208241668368, 2305845208245362944, 2305845208245471488, 2305845208253751328, 2305845208253761664, 2305845208253767696, 2305845208253859872, 2305847407264923666, 2305847407268618242, 2305847407268628488, 2305847407268726786, 2305851805311172626, 2305851805315121416, 2305851805323509800, 2305851805323509890, 2305851805323526168, 2305851805323624466, 2305860601400002600, 2305860601400002690, 2305860601400008722, 2305860601400262936]
   | 53256 => [281477166662144, 281477175050304, 281477394203136, 281477409474560, 281477662638144, 281477669521408, 281478199246912, 281478214778896, 281479314145536, 281479347439616, 281479356088336, 281479541686528, 281479556925440, 281479816972288, 281480362229776, 281509378425344, 281509378457856, 281509386813504, 281509404868672, 281509420400656, 281509605966336, 281509605998848, 281509874401344, 281543730266432, 281543763560512, 281543763821072, 281543964658176, 281543964690688, 281544233093184, 281544769962512, 281544769995024, 562952151760900, 562952639348740, 562953175957508, 562953191489537, 562954299244546, 562954332798977, 562954786832386, 562955323441154, 562955338940417, 562967201972736, 562967217244160, 562968208114176, 562968208146688, 562984363524100, 562984363556866, 562984381579268, 562984397111297, 562984851111940, 562984851144706, 563018706977028, 563018706977282, 563018740271108, 563018740531713, 563019209803780, 563019209836546, 563019746673153, 563019746705665, 1125902096531460, 1125902324072452, 1125902339604481, 1125904244015106, 1125904277569537, 1125904471556098, 1125904487055361, 1125917128688128, 1125917128720640, 1125917137076288, 1125917155131456, 1125917170663440, 1125917356229120, 1125917356261632, 1125968660136002, 1125968693690388, 1125968693690433, 1125968894788097, 1125968894820609, 2251802246383620, 2251802506430468, 2251803043299841, 2251803051687956, 2251803051688001, 2251804393867266, 2251804653914114, 2251805190783233, 2251805199171602, 2251817069054464, 2251817077442624, 2251818068345152, 2251834215366916, 2251834215367170, 2251834223755330, 2251834248921601, 2251834257309716, 2251834257309761, 2251834442907908, 2251834442908162, 2251834711343170, 2251868801599748, 2251868801600002, 2251869070035010, 2251869606904084, 2251869606904129, 2251869606904338, 4503602043553796, 4503602043814401, 4503602312249364, 4503602312249409, 4503602848858132, 4503602848858177, 4503604191037442, 4503604191297793, 4503604459733010, 4503604996341778, 4503616841318720, 4503616874612800, 4503616874873360, 4503617075710464, 4503617075742976, 4503617344145472, 4503617881014800, 4503617881047312, 4503634020925506, 4503634054479892, 4503634054479937, 4503634255577601, 4503634255610113, 4503634524012564, 4503634524012609, 4503634524045330]
   | _ => []
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem check15 : (generated 15).all (fun v => decide (v ∈ table 15)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem check240 : (generated 240).all (fun v => decide (v ∈ table 240)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem check1808 : (generated 1808).all (fun v => decide (v ∈ table 1808)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem check6432 : (generated 6432).all (fun v => decide (v ∈ table 6432)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem check10305 : (generated 10305).all (fun v => decide (v ∈ table 10305)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem check17026 : (generated 17026).all (fun v => decide (v ∈ table 17026)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem check41988 : (generated 41988).all (fun v => decide (v ∈ table 41988)) = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem check53256 : (generated 53256).all (fun v => decide (v ∈ table 53256)) = true := by decide +kernel
 
 theorem checked {s : Nat} (hs : s ∈ starList) :
@@ -512,39 +488,19 @@ theorem checked {s : Nat} (hs : s ∈ starList) :
   · exact check41988
   · exact check53256
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem roundtrip : ∀ v ∈ rightMasks, coord (rightMasks.idxOf v) = v ∧ rightMasks.idxOf v < 72 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem inverse : ∀ i ∈ range 72, rightMasks.idxOf (coord i) = i := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem coord_nonzero : ∀ i ∈ range 72, coord i ≠ 0 := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem compatible_eq : ∀ i ∈ range 72, ∀ j ∈ range 72,
     compatible i j = PlaneGeometry.compatible (coord i) (coord j) := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem available_iff : ∀ s ∈ starList, ∀ i ∈ range 72,
     i ∈ available s ↔ Disjoint (coords (coord i)) (coords s) ∧ PlaneGeometry.compatible (coord i) s = true := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem only_right : ∀ s ∈ starList, ∀ v ∈ vertexMasks,
     v ≠ s → Disjoint (coords v) (coords s) → PlaneGeometry.compatible v s = true → v ∈ rightMasks := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem star_eq : starList.toFinset = starMasks := by decide +kernel
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem full_coords : coords 65535 = range 16 := by decide +kernel
 
 def encode (B : Finset Nat) : Nat := PlaneBitEnum.code (B.image rightMasks.idxOf)
-
-theorem code_bit (S : Finset Nat) (i : Nat) : (PlaneBitEnum.code S).testBit i = true ↔ i ∈ S := by
-  rw [←Nat.mem_bitIndices,←List.mem_toFinset]
-  rw [PlaneBitEnum.code,Finset.toFinset_bitIndices_sum_two_pow]
 
 theorem bit_coords (v i : Nat) : v.testBit i = true ↔ i ∈ coords v := by
   simp [coords]
@@ -791,7 +747,6 @@ def required (s w : ℕ) : Prop :=
 
 private instance (s w : ℕ) : Decidable (required s w) := by unfold required; infer_instance
 
-set_option maxRecDepth 4000 in
 private theorem need_bits : ∀ s ∈ PlaneCandidates.starList, ∀ i : Fin 72,
     (need s).testBit i.val = decide (required s (right i.val)) := by decide +kernel
 
@@ -805,9 +760,9 @@ private theorem neighbors (s : ℕ) (hs : s ∈ PlaneCandidates.starList) (i : �
   · have low : need s < 2 ^ i := (need_small s hs).trans_le (Nat.pow_le_pow_right (by decide) (by omega))
     simp [Nat.testBit_lt_two_pow low, hi]
 
-private theorem valid_pair {a b : Fin 16} {m : Nat} (ne : a ≠ b)
-    (code_eq : (2 : Nat)^a.val + 2^b.val = m)
-    (separate : ∀ t ∈ stars, ¬(a ∈ t ∧ b ∈ t)) : m ∈ allowed := by
+private theorem valid_pair {a b : Fin 16} {m : Nat}
+    
+    (separate : ∀ t ∈ stars, ¬(a ∈ t ∧ b ∈ t)) (ne : a ≠ b := by decide) (code_eq : (2 : Nat)^a.val + 2^b.val = m := by decide) : m ∈ allowed := by
   apply mem_image.mpr
   refine ⟨{a,b}, mem_union.mpr (.inr (mem_filter.mpr ⟨mem_powersetCard.mpr
     ⟨subset_univ _, by simp [ne]⟩, ?_⟩)), ?_⟩
@@ -829,89 +784,87 @@ private def starSequence : List (Finset (Fin 16)) :=
   [{0,1,2,3}, {4,5,6,7}, {4,8,9,10}, {5,8,11,12}, {0,6,11,13}, {1,7,9,14}, {2,10,13,15}, {3,12,14,15}]
 
 private theorem separated (a b : Fin 16)
-    (check : starSequence.all (fun t => decide (¬(a ∈ t ∧ b ∈ t))) = true) :
+    (check : starSequence.all (fun t => decide (¬(a ∈ t ∧ b ∈ t))) = true := by decide) :
     ∀ t ∈ stars, ¬(a ∈ t ∧ b ∈ t) := by
   intro t ht
   have eq : starSequence.toFinset = stars := by decide
   rw [←eq, List.mem_toFinset] at ht
   exact of_decide_eq_true ((List.all_eq_true.mp check) t ht)
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1000000 in
 private theorem right_allowed (i : Fin 72) : right i.val ∈ allowed := by
   fin_cases i
-  · exact valid_pair (a:=0) (b:=4) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=4) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=4) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=4) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=0) (b:=5) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=5) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=5) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=5) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=6) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=6) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=6) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=0) (b:=7) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=7) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=7) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=0) (b:=8) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=8) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=8) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=8) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=6) (b:=8) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=7) (b:=8) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=0) (b:=9) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=9) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=9) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=5) (b:=9) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=6) (b:=9) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=0) (b:=10) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=10) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=10) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=5) (b:=10) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=6) (b:=10) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=7) (b:=10) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=11) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=11) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=11) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=4) (b:=11) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=7) (b:=11) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=9) (b:=11) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=10) (b:=11) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=0) (b:=12) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=12) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=12) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=4) (b:=12) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=6) (b:=12) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=7) (b:=12) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=9) (b:=12) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=10) (b:=12) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=13) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=3) (b:=13) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=4) (b:=13) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=5) (b:=13) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=7) (b:=13) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=8) (b:=13) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=9) (b:=13) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=12) (b:=13) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=0) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=2) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=4) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=5) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=6) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=8) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=10) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=11) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=13) (b:=14) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=0) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=1) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=4) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=5) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=6) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=7) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=8) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=9) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
-  · exact valid_pair (a:=11) (b:=15) (by decide) (by decide) (separated _ _ (by decide))
+  · exact valid_pair (a:=0) (b:=4) (separated _ _)
+  · exact valid_pair (a:=1) (b:=4) (separated _ _)
+  · exact valid_pair (a:=2) (b:=4) (separated _ _)
+  · exact valid_pair (a:=3) (b:=4) (separated _ _)
+  · exact valid_pair (a:=0) (b:=5) (separated _ _)
+  · exact valid_pair (a:=1) (b:=5) (separated _ _)
+  · exact valid_pair (a:=2) (b:=5) (separated _ _)
+  · exact valid_pair (a:=3) (b:=5) (separated _ _)
+  · exact valid_pair (a:=1) (b:=6) (separated _ _)
+  · exact valid_pair (a:=2) (b:=6) (separated _ _)
+  · exact valid_pair (a:=3) (b:=6) (separated _ _)
+  · exact valid_pair (a:=0) (b:=7) (separated _ _)
+  · exact valid_pair (a:=2) (b:=7) (separated _ _)
+  · exact valid_pair (a:=3) (b:=7) (separated _ _)
+  · exact valid_pair (a:=0) (b:=8) (separated _ _)
+  · exact valid_pair (a:=1) (b:=8) (separated _ _)
+  · exact valid_pair (a:=2) (b:=8) (separated _ _)
+  · exact valid_pair (a:=3) (b:=8) (separated _ _)
+  · exact valid_pair (a:=6) (b:=8) (separated _ _)
+  · exact valid_pair (a:=7) (b:=8) (separated _ _)
+  · exact valid_pair (a:=0) (b:=9) (separated _ _)
+  · exact valid_pair (a:=2) (b:=9) (separated _ _)
+  · exact valid_pair (a:=3) (b:=9) (separated _ _)
+  · exact valid_pair (a:=5) (b:=9) (separated _ _)
+  · exact valid_pair (a:=6) (b:=9) (separated _ _)
+  · exact valid_pair (a:=0) (b:=10) (separated _ _)
+  · exact valid_pair (a:=1) (b:=10) (separated _ _)
+  · exact valid_pair (a:=3) (b:=10) (separated _ _)
+  · exact valid_pair (a:=5) (b:=10) (separated _ _)
+  · exact valid_pair (a:=6) (b:=10) (separated _ _)
+  · exact valid_pair (a:=7) (b:=10) (separated _ _)
+  · exact valid_pair (a:=1) (b:=11) (separated _ _)
+  · exact valid_pair (a:=2) (b:=11) (separated _ _)
+  · exact valid_pair (a:=3) (b:=11) (separated _ _)
+  · exact valid_pair (a:=4) (b:=11) (separated _ _)
+  · exact valid_pair (a:=7) (b:=11) (separated _ _)
+  · exact valid_pair (a:=9) (b:=11) (separated _ _)
+  · exact valid_pair (a:=10) (b:=11) (separated _ _)
+  · exact valid_pair (a:=0) (b:=12) (separated _ _)
+  · exact valid_pair (a:=1) (b:=12) (separated _ _)
+  · exact valid_pair (a:=2) (b:=12) (separated _ _)
+  · exact valid_pair (a:=4) (b:=12) (separated _ _)
+  · exact valid_pair (a:=6) (b:=12) (separated _ _)
+  · exact valid_pair (a:=7) (b:=12) (separated _ _)
+  · exact valid_pair (a:=9) (b:=12) (separated _ _)
+  · exact valid_pair (a:=10) (b:=12) (separated _ _)
+  · exact valid_pair (a:=1) (b:=13) (separated _ _)
+  · exact valid_pair (a:=3) (b:=13) (separated _ _)
+  · exact valid_pair (a:=4) (b:=13) (separated _ _)
+  · exact valid_pair (a:=5) (b:=13) (separated _ _)
+  · exact valid_pair (a:=7) (b:=13) (separated _ _)
+  · exact valid_pair (a:=8) (b:=13) (separated _ _)
+  · exact valid_pair (a:=9) (b:=13) (separated _ _)
+  · exact valid_pair (a:=12) (b:=13) (separated _ _)
+  · exact valid_pair (a:=0) (b:=14) (separated _ _)
+  · exact valid_pair (a:=2) (b:=14) (separated _ _)
+  · exact valid_pair (a:=4) (b:=14) (separated _ _)
+  · exact valid_pair (a:=5) (b:=14) (separated _ _)
+  · exact valid_pair (a:=6) (b:=14) (separated _ _)
+  · exact valid_pair (a:=8) (b:=14) (separated _ _)
+  · exact valid_pair (a:=10) (b:=14) (separated _ _)
+  · exact valid_pair (a:=11) (b:=14) (separated _ _)
+  · exact valid_pair (a:=13) (b:=14) (separated _ _)
+  · exact valid_pair (a:=0) (b:=15) (separated _ _)
+  · exact valid_pair (a:=1) (b:=15) (separated _ _)
+  · exact valid_pair (a:=4) (b:=15) (separated _ _)
+  · exact valid_pair (a:=5) (b:=15) (separated _ _)
+  · exact valid_pair (a:=6) (b:=15) (separated _ _)
+  · exact valid_pair (a:=7) (b:=15) (separated _ _)
+  · exact valid_pair (a:=8) (b:=15) (separated _ _)
+  · exact valid_pair (a:=9) (b:=15) (separated _ _)
+  · exact valid_pair (a:=11) (b:=15) (separated _ _)
 private theorem distinct_types : ∀ s ∈ PlaneCandidates.starList, ∀ i : Fin 72, s ≠ right i.val := by decide +kernel
 theorem different_stars : ∀ s ∈ PlaneCandidates.starList, ∀ t ∈ PlaneCandidates.starList,
     s ≠ t → ¬ required s t := by decide +kernel
@@ -1238,36 +1191,20 @@ end
 
 section
 namespace PlaneCached
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row0_part0 : ∀ j : Fin 32,
     rowSig0 (0 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 15)[0 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row0_part1 : ∀ j : Fin 32,
     rowSig0 (32 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 15)[32 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row0_part2 : ∀ j : Fin 32,
     rowSig0 (64 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 15)[64 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row0_part3 : ∀ j : Fin 32,
     rowSig0 (96 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 15)[96 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row0_part4 : ∀ j : Fin 32,
     rowSig0 (128 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 15)[128 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row0_part5 : ∀ j : Fin 32,
     rowSig0 (160 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 15)[160 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row0_part6 : ∀ j : Fin 32,
     rowSig0 (192 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 15)[192 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row0_part7 : ∀ j : Fin 32,
     rowSig0 (224 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 15)[224 + j.val]!) := by decide +kernel
 theorem row0_correct (j : Fin 256) :
@@ -1320,36 +1257,20 @@ end
 
 section
 namespace PlaneCached
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row1_part0 : ∀ j : Fin 32,
     rowSig1 (0 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 240)[0 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row1_part1 : ∀ j : Fin 32,
     rowSig1 (32 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 240)[32 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row1_part2 : ∀ j : Fin 32,
     rowSig1 (64 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 240)[64 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row1_part3 : ∀ j : Fin 32,
     rowSig1 (96 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 240)[96 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row1_part4 : ∀ j : Fin 32,
     rowSig1 (128 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 240)[128 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row1_part5 : ∀ j : Fin 32,
     rowSig1 (160 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 240)[160 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row1_part6 : ∀ j : Fin 32,
     rowSig1 (192 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 240)[192 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row1_part7 : ∀ j : Fin 32,
     rowSig1 (224 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 240)[224 + j.val]!) := by decide +kernel
 theorem row1_correct (j : Fin 256) :
@@ -1402,36 +1323,20 @@ end
 
 section
 namespace PlaneCached
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row2_part0 : ∀ j : Fin 32,
     rowSig2 (0 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 1808)[0 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row2_part1 : ∀ j : Fin 32,
     rowSig2 (32 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 1808)[32 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row2_part2 : ∀ j : Fin 32,
     rowSig2 (64 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 1808)[64 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row2_part3 : ∀ j : Fin 32,
     rowSig2 (96 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 1808)[96 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row2_part4 : ∀ j : Fin 32,
     rowSig2 (128 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 1808)[128 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row2_part5 : ∀ j : Fin 32,
     rowSig2 (160 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 1808)[160 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row2_part6 : ∀ j : Fin 32,
     rowSig2 (192 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 1808)[192 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row2_part7 : ∀ j : Fin 32,
     rowSig2 (224 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 1808)[224 + j.val]!) := by decide +kernel
 theorem row2_correct (j : Fin 256) :
@@ -1484,36 +1389,20 @@ end
 
 section
 namespace PlaneCached
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row3_part0 : ∀ j : Fin 32,
     rowSig3 (0 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 6432)[0 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row3_part1 : ∀ j : Fin 32,
     rowSig3 (32 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 6432)[32 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row3_part2 : ∀ j : Fin 32,
     rowSig3 (64 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 6432)[64 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row3_part3 : ∀ j : Fin 32,
     rowSig3 (96 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 6432)[96 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row3_part4 : ∀ j : Fin 32,
     rowSig3 (128 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 6432)[128 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row3_part5 : ∀ j : Fin 32,
     rowSig3 (160 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 6432)[160 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row3_part6 : ∀ j : Fin 32,
     rowSig3 (192 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 6432)[192 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row3_part7 : ∀ j : Fin 32,
     rowSig3 (224 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 6432)[224 + j.val]!) := by decide +kernel
 theorem row3_correct (j : Fin 256) :
@@ -1566,36 +1455,20 @@ end
 
 section
 namespace PlaneCached
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row4_part0 : ∀ j : Fin 32,
     rowSig4 (0 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 10305)[0 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row4_part1 : ∀ j : Fin 32,
     rowSig4 (32 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 10305)[32 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row4_part2 : ∀ j : Fin 32,
     rowSig4 (64 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 10305)[64 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row4_part3 : ∀ j : Fin 32,
     rowSig4 (96 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 10305)[96 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row4_part4 : ∀ j : Fin 32,
     rowSig4 (128 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 10305)[128 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row4_part5 : ∀ j : Fin 32,
     rowSig4 (160 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 10305)[160 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row4_part6 : ∀ j : Fin 32,
     rowSig4 (192 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 10305)[192 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row4_part7 : ∀ j : Fin 32,
     rowSig4 (224 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 10305)[224 + j.val]!) := by decide +kernel
 theorem row4_correct (j : Fin 256) :
@@ -1648,36 +1521,20 @@ end
 
 section
 namespace PlaneCached
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row5_part0 : ∀ j : Fin 32,
     rowSig5 (0 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 17026)[0 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row5_part1 : ∀ j : Fin 32,
     rowSig5 (32 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 17026)[32 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row5_part2 : ∀ j : Fin 32,
     rowSig5 (64 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 17026)[64 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row5_part3 : ∀ j : Fin 32,
     rowSig5 (96 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 17026)[96 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row5_part4 : ∀ j : Fin 32,
     rowSig5 (128 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 17026)[128 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row5_part5 : ∀ j : Fin 32,
     rowSig5 (160 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 17026)[160 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row5_part6 : ∀ j : Fin 32,
     rowSig5 (192 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 17026)[192 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row5_part7 : ∀ j : Fin 32,
     rowSig5 (224 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 17026)[224 + j.val]!) := by decide +kernel
 theorem row5_correct (j : Fin 256) :
@@ -1730,36 +1587,20 @@ end
 
 section
 namespace PlaneCached
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row6_part0 : ∀ j : Fin 32,
     rowSig6 (0 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 41988)[0 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row6_part1 : ∀ j : Fin 32,
     rowSig6 (32 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 41988)[32 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row6_part2 : ∀ j : Fin 32,
     rowSig6 (64 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 41988)[64 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row6_part3 : ∀ j : Fin 32,
     rowSig6 (96 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 41988)[96 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row6_part4 : ∀ j : Fin 32,
     rowSig6 (128 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 41988)[128 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row6_part5 : ∀ j : Fin 32,
     rowSig6 (160 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 41988)[160 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row6_part6 : ∀ j : Fin 32,
     rowSig6 (192 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 41988)[192 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row6_part7 : ∀ j : Fin 32,
     rowSig6 (224 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 41988)[224 + j.val]!) := by decide +kernel
 theorem row6_correct (j : Fin 256) :
@@ -1812,36 +1653,20 @@ end
 
 section
 namespace PlaneCached
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row7_part0 : ∀ j : Fin 32,
     rowSig7 (0 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 53256)[0 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row7_part1 : ∀ j : Fin 32,
     rowSig7 (32 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 53256)[32 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row7_part2 : ∀ j : Fin 32,
     rowSig7 (64 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 53256)[64 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row7_part3 : ∀ j : Fin 32,
     rowSig7 (96 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 53256)[96 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row7_part4 : ∀ j : Fin 32,
     rowSig7 (128 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 53256)[128 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row7_part5 : ∀ j : Fin 32,
     rowSig7 (160 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 53256)[160 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row7_part6 : ∀ j : Fin 32,
     rowSig7 (192 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 53256)[192 + j.val]!) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem row7_part7 : ∀ j : Fin 32,
     rowSig7 (224 + j.val) = PlaneCSP.rowSignature ((PlaneNumeric.table 53256)[224 + j.val]!) := by decide +kernel
 theorem row7_correct (j : Fin 256) :
@@ -1910,68 +1735,36 @@ def offset0 : Nat → Nat × Nat
   | 37 => (21,1)
   | _ => (0,0)
 def result0 (j : Nat) : List (List Nat) := ((codes0.drop (offset0 j).1).take (offset0 j).2).map (rows 0)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part0 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[0+j.val]!) = result0 (0+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part1 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[16+j.val]!) = result0 (16+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part2 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[32+j.val]!) = result0 (32+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part3 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[48+j.val]!) = result0 (48+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part4 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[64+j.val]!) = result0 (64+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part5 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[80+j.val]!) = result0 (80+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part6 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[96+j.val]!) = result0 (96+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part7 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[112+j.val]!) = result0 (112+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part8 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[128+j.val]!) = result0 (128+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part9 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[144+j.val]!) = result0 (144+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part10 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[160+j.val]!) = result0 (160+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part11 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[176+j.val]!) = result0 (176+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part12 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[192+j.val]!) = result0 (192+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part13 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[208+j.val]!) = result0 (208+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part14 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[224+j.val]!) = result0 (224+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch0_part15 : ∀ j : Fin 16,
  branch0 ((PlaneNumeric.table 15)[240+j.val]!) = result0 (240+j.val) := by decide +kernel
 theorem branch0_correct (j : Fin 256) :
@@ -2059,8 +1852,6 @@ theorem branch0_correct (j : Fin 256) :
    change branch0 ((PlaneNumeric.table 15)[240+j.val%16]!) = _ at h
    simpa only [he] using h
  | _+16 => omega
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem plans0_correct : PlaneNumeric.plans 0 = codes0.map (rows 0) := by
  change (PlaneNumeric.table 15).flatMap branch0 = _
  have he : PlaneNumeric.table 15 = (List.range 38).map (fun j => (PlaneNumeric.table 15)[j]!) := by decide +kernel
@@ -2090,68 +1881,36 @@ def offset1 : Nat → Nat × Nat
   | 43 => (31,3)
   | _ => (0,0)
 def result1 (j : Nat) : List (List Nat) := ((codes1.drop (offset1 j).1).take (offset1 j).2).map (rows 1)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part0 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[0+j.val]!) = result1 (0+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part1 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[16+j.val]!) = result1 (16+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part2 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[32+j.val]!) = result1 (32+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part3 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[48+j.val]!) = result1 (48+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part4 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[64+j.val]!) = result1 (64+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part5 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[80+j.val]!) = result1 (80+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part6 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[96+j.val]!) = result1 (96+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part7 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[112+j.val]!) = result1 (112+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part8 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[128+j.val]!) = result1 (128+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part9 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[144+j.val]!) = result1 (144+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part10 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[160+j.val]!) = result1 (160+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part11 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[176+j.val]!) = result1 (176+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part12 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[192+j.val]!) = result1 (192+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part13 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[208+j.val]!) = result1 (208+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part14 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[224+j.val]!) = result1 (224+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1_part15 : ∀ j : Fin 16,
  branch1 ((PlaneNumeric.table 240)[240+j.val]!) = result1 (240+j.val) := by decide +kernel
 theorem branch1_correct (j : Fin 256) :
@@ -2239,8 +1998,6 @@ theorem branch1_correct (j : Fin 256) :
    change branch1 ((PlaneNumeric.table 240)[240+j.val%16]!) = _ at h
    simpa only [he] using h
  | _+16 => omega
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem plans1_correct : PlaneNumeric.plans 1 = codes1.map (rows 1) := by
  change (PlaneNumeric.table 240).flatMap branch1 = _
  have he : PlaneNumeric.table 240 = (List.range 44).map (fun j => (PlaneNumeric.table 240)[j]!) := by decide +kernel
@@ -2290,68 +2047,36 @@ def offset2 : Nat → Nat × Nat
   | 124 => (544,34)
   | _ => (0,0)
 def result2 (j : Nat) : List (List Nat) := ((codes2.drop (offset2 j).1).take (offset2 j).2).map (rows 2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part0 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[0+j.val]!) = result2 (0+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part1 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[16+j.val]!) = result2 (16+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part2 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[32+j.val]!) = result2 (32+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part3 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[48+j.val]!) = result2 (48+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part4 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[64+j.val]!) = result2 (64+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part5 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[80+j.val]!) = result2 (80+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part6 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[96+j.val]!) = result2 (96+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part7 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[112+j.val]!) = result2 (112+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part8 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[128+j.val]!) = result2 (128+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part9 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[144+j.val]!) = result2 (144+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part10 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[160+j.val]!) = result2 (160+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part11 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[176+j.val]!) = result2 (176+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part12 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[192+j.val]!) = result2 (192+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part13 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[208+j.val]!) = result2 (208+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part14 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[224+j.val]!) = result2 (224+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2_part15 : ∀ j : Fin 16,
  branch2 ((PlaneNumeric.table 1808)[240+j.val]!) = result2 (240+j.val) := by decide +kernel
 theorem branch2_correct (j : Fin 256) :
@@ -2439,8 +2164,6 @@ theorem branch2_correct (j : Fin 256) :
    change branch2 ((PlaneNumeric.table 1808)[240+j.val%16]!) = _ at h
    simpa only [he] using h
  | _+16 => omega
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem plans2_correct : PlaneNumeric.plans 2 = codes2.map (rows 2) := by
  change (PlaneNumeric.table 1808).flatMap branch2 = _
  have he : PlaneNumeric.table 1808 = (List.range 125).map (fun j => (PlaneNumeric.table 1808)[j]!) := by decide +kernel
@@ -2487,68 +2210,36 @@ def offset3 : Nat → Nat × Nat
   | 125 => (610,16)
   | _ => (0,0)
 def result3 (j : Nat) : List (List Nat) := ((codes3.drop (offset3 j).1).take (offset3 j).2).map (rows 3)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part0 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[0+j.val]!) = result3 (0+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part1 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[16+j.val]!) = result3 (16+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part2 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[32+j.val]!) = result3 (32+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part3 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[48+j.val]!) = result3 (48+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part4 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[64+j.val]!) = result3 (64+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part5 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[80+j.val]!) = result3 (80+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part6 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[96+j.val]!) = result3 (96+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part7 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[112+j.val]!) = result3 (112+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part8 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[128+j.val]!) = result3 (128+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part9 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[144+j.val]!) = result3 (144+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part10 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[160+j.val]!) = result3 (160+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part11 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[176+j.val]!) = result3 (176+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part12 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[192+j.val]!) = result3 (192+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part13 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[208+j.val]!) = result3 (208+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part14 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[224+j.val]!) = result3 (224+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3_part15 : ∀ j : Fin 16,
  branch3 ((PlaneNumeric.table 6432)[240+j.val]!) = result3 (240+j.val) := by decide +kernel
 theorem branch3_correct (j : Fin 256) :
@@ -2636,8 +2327,6 @@ theorem branch3_correct (j : Fin 256) :
    change branch3 ((PlaneNumeric.table 6432)[240+j.val%16]!) = _ at h
    simpa only [he] using h
  | _+16 => omega
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem plans3_correct : PlaneNumeric.plans 3 = codes3.map (rows 3) := by
  change (PlaneNumeric.table 6432).flatMap branch3 = _
  have he : PlaneNumeric.table 6432 = (List.range 126).map (fun j => (PlaneNumeric.table 6432)[j]!) := by decide +kernel
@@ -2681,68 +2370,36 @@ def offset4 : Nat → Nat × Nat
   | 120 => (486,24)
   | _ => (0,0)
 def result4 (j : Nat) : List (List Nat) := ((codes4.drop (offset4 j).1).take (offset4 j).2).map (rows 4)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part0 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[0+j.val]!) = result4 (0+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part1 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[16+j.val]!) = result4 (16+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part2 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[32+j.val]!) = result4 (32+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part3 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[48+j.val]!) = result4 (48+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part4 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[64+j.val]!) = result4 (64+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part5 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[80+j.val]!) = result4 (80+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part6 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[96+j.val]!) = result4 (96+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part7 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[112+j.val]!) = result4 (112+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part8 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[128+j.val]!) = result4 (128+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part9 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[144+j.val]!) = result4 (144+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part10 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[160+j.val]!) = result4 (160+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part11 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[176+j.val]!) = result4 (176+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part12 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[192+j.val]!) = result4 (192+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part13 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[208+j.val]!) = result4 (208+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part14 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[224+j.val]!) = result4 (224+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4_part15 : ∀ j : Fin 16,
  branch4 ((PlaneNumeric.table 10305)[240+j.val]!) = result4 (240+j.val) := by decide +kernel
 theorem branch4_correct (j : Fin 256) :
@@ -2830,8 +2487,6 @@ theorem branch4_correct (j : Fin 256) :
    change branch4 ((PlaneNumeric.table 10305)[240+j.val%16]!) = _ at h
    simpa only [he] using h
  | _+16 => omega
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem plans4_correct : PlaneNumeric.plans 4 = codes4.map (rows 4) := by
  change (PlaneNumeric.table 10305).flatMap branch4 = _
  have he : PlaneNumeric.table 10305 = (List.range 121).map (fun j => (PlaneNumeric.table 10305)[j]!) := by decide +kernel
@@ -2875,68 +2530,36 @@ def offset5 : Nat → Nat × Nat
   | 122 => (559,27)
   | _ => (0,0)
 def result5 (j : Nat) : List (List Nat) := ((codes5.drop (offset5 j).1).take (offset5 j).2).map (rows 5)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part0 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[0+j.val]!) = result5 (0+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part1 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[16+j.val]!) = result5 (16+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part2 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[32+j.val]!) = result5 (32+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part3 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[48+j.val]!) = result5 (48+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part4 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[64+j.val]!) = result5 (64+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part5 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[80+j.val]!) = result5 (80+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part6 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[96+j.val]!) = result5 (96+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part7 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[112+j.val]!) = result5 (112+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part8 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[128+j.val]!) = result5 (128+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part9 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[144+j.val]!) = result5 (144+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part10 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[160+j.val]!) = result5 (160+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part11 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[176+j.val]!) = result5 (176+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part12 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[192+j.val]!) = result5 (192+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part13 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[208+j.val]!) = result5 (208+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part14 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[224+j.val]!) = result5 (224+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5_part15 : ∀ j : Fin 16,
  branch5 ((PlaneNumeric.table 17026)[240+j.val]!) = result5 (240+j.val) := by decide +kernel
 theorem branch5_correct (j : Fin 256) :
@@ -3024,8 +2647,6 @@ theorem branch5_correct (j : Fin 256) :
    change branch5 ((PlaneNumeric.table 17026)[240+j.val%16]!) = _ at h
    simpa only [he] using h
  | _+16 => omega
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem plans5_correct : PlaneNumeric.plans 5 = codes5.map (rows 5) := by
  change (PlaneNumeric.table 17026).flatMap branch5 = _
  have he : PlaneNumeric.table 17026 = (List.range 123).map (fun j => (PlaneNumeric.table 17026)[j]!) := by decide +kernel
@@ -3073,68 +2694,36 @@ def offset6 : Nat → Nat × Nat
   | 128 => (727,27)
   | _ => (0,0)
 def result6 (j : Nat) : List (List Nat) := ((codes6.drop (offset6 j).1).take (offset6 j).2).map (rows 6)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part0 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[0+j.val]!) = result6 (0+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part1 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[16+j.val]!) = result6 (16+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part2 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[32+j.val]!) = result6 (32+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part3 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[48+j.val]!) = result6 (48+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part4 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[64+j.val]!) = result6 (64+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part5 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[80+j.val]!) = result6 (80+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part6 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[96+j.val]!) = result6 (96+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part7 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[112+j.val]!) = result6 (112+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part8 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[128+j.val]!) = result6 (128+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part9 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[144+j.val]!) = result6 (144+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part10 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[160+j.val]!) = result6 (160+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part11 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[176+j.val]!) = result6 (176+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part12 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[192+j.val]!) = result6 (192+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part13 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[208+j.val]!) = result6 (208+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part14 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[224+j.val]!) = result6 (224+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6_part15 : ∀ j : Fin 16,
  branch6 ((PlaneNumeric.table 41988)[240+j.val]!) = result6 (240+j.val) := by decide +kernel
 theorem branch6_correct (j : Fin 256) :
@@ -3222,8 +2811,6 @@ theorem branch6_correct (j : Fin 256) :
    change branch6 ((PlaneNumeric.table 41988)[240+j.val%16]!) = _ at h
    simpa only [he] using h
  | _+16 => omega
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem plans6_correct : PlaneNumeric.plans 6 = codes6.map (rows 6) := by
  change (PlaneNumeric.table 41988).flatMap branch6 = _
  have he : PlaneNumeric.table 41988 = (List.range 129).map (fun j => (PlaneNumeric.table 41988)[j]!) := by decide +kernel
@@ -3271,68 +2858,36 @@ def offset7 : Nat → Nat × Nat
   | 129 => (730,28)
   | _ => (0,0)
 def result7 (j : Nat) : List (List Nat) := ((codes7.drop (offset7 j).1).take (offset7 j).2).map (rows 7)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part0 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[0+j.val]!) = result7 (0+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part1 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[16+j.val]!) = result7 (16+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part2 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[32+j.val]!) = result7 (32+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part3 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[48+j.val]!) = result7 (48+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part4 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[64+j.val]!) = result7 (64+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part5 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[80+j.val]!) = result7 (80+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part6 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[96+j.val]!) = result7 (96+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part7 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[112+j.val]!) = result7 (112+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part8 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[128+j.val]!) = result7 (128+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part9 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[144+j.val]!) = result7 (144+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part10 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[160+j.val]!) = result7 (160+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part11 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[176+j.val]!) = result7 (176+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part12 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[192+j.val]!) = result7 (192+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part13 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[208+j.val]!) = result7 (208+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part14 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[224+j.val]!) = result7 (224+j.val) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7_part15 : ∀ j : Fin 16,
  branch7 ((PlaneNumeric.table 53256)[240+j.val]!) = result7 (240+j.val) := by decide +kernel
 theorem branch7_correct (j : Fin 256) :
@@ -3420,8 +2975,6 @@ theorem branch7_correct (j : Fin 256) :
    change branch7 ((PlaneNumeric.table 53256)[240+j.val%16]!) = _ at h
    simpa only [he] using h
  | _+16 => omega
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem plans7_correct : PlaneNumeric.plans 7 = codes7.map (rows 7) := by
  change (PlaneNumeric.table 53256).flatMap branch7 = _
  have he : PlaneNumeric.table 53256 = (List.range 130).map (fun j => (PlaneNumeric.table 53256)[j]!) := by decide +kernel
@@ -3483,18 +3036,16 @@ namespace PlaneCached
 def counts : Fin 8 → Nat := ![22,34,578,626,510,586,754,758]
 def packed : Fin 8 → Nat := ![packed0,packed1,packed2,packed3,packed4,packed5,packed6,packed7]
 def codeAt (i : Fin 8) (j : Nat) : Nat := (packed i >>> (40*j)) % 1099511627776
-def signature : Fin 8 → Nat → Nat := ![sig0,sig1,sig2,sig3,sig4,sig5,sig6,sig7]
 def lookup (i : Fin 8) (j : Nat) : Nat :=
  let packed := ![packed0,packed1,packed2,packed3,packed4,packed5,packed6,packed7] i
  let c := (packed >>> (40*j)) % 1099511627776
  (![sig0,sig1,sig2,sig3,sig4,sig5,sig6,sig7] : Fin 8 → Nat → Nat) i c
 
-set_option maxRecDepth 100000 in
 private theorem domains_repr (i : Fin 8) :
- PlaneCached.domains i = ((List.range (counts i)).map (codeAt i)).map (signature i) := by
+ PlaneCached.domains i = ((List.range (counts i)).map (codeAt i)).map (sig i) := by
  unfold codeAt packed
  fin_cases i <;>
-  simp only [domains, counts, signature,
+  simp only [domains, counts, sig,
     domain0, domain1, domain2, domain3, domain4, domain5, domain6, domain7,
     codes0, codes1, codes2, codes3, codes4, codes5, codes6, codes7,
     Matrix.cons_val_zero', Matrix.cons_val_succ']
@@ -3508,7 +3059,7 @@ private theorem core (n p j : Nat) (f : Nat → Nat) (hj : j<n) :
 theorem lookup_correct (i : Fin 8) (j : Nat) (hj : j<counts i) :
  lookup i j = (PlaneCached.domains i)[j]! := by
  rw [domains_repr]
- exact core (counts i) (packed i) j (signature i) hj
+ exact core (counts i) (packed i) j (sig i) hj
 
 theorem domains_length (i : Fin 8) : (PlaneCached.domains i).length = counts i := by
  rw [domains_repr]
@@ -3529,7 +3080,6 @@ theorem row_correct_all (i : Fin 8) (j : Fin 256) :
  · exact row5_correct j
  · exact row6_correct j
  · exact row7_correct j
-set_option maxRecDepth 100000 in
 theorem plans_correct_all (i : Fin 8) :
  PlaneNumeric.plans i = (codes i).map (rows i) := by
  have hi : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 ∨ i=5 ∨ i=6 ∨ i=7 := by
@@ -3652,74 +3202,28 @@ end
 section
 open PlaneCached
 namespace PlaneAnchor
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_0 : lookup 0 0 = left 0 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_1 : lookup 0 1 = left 1 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_2 : lookup 0 2 = left 2 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_3 : lookup 0 3 = left 3 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_4 : lookup 0 4 = left 4 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_5 : lookup 0 5 = left 5 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_6 : lookup 0 6 = left 6 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_7 : lookup 0 7 = left 7 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_8 : lookup 0 8 = left 8 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_9 : lookup 0 9 = left 9 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_10 : lookup 0 10 = left 10 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_11 : lookup 0 11 = left 11 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_12 : lookup 0 12 = left 12 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_13 : lookup 0 13 = left 13 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_14 : lookup 0 14 = left 14 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_15 : lookup 0 15 = left 15 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_16 : lookup 0 16 = left 16 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_17 : lookup 0 17 = left 17 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_18 : lookup 0 18 = left 18 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_19 : lookup 0 19 = left 19 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_20 : lookup 0 20 = left 20 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_21 : lookup 0 21 = left 21 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem left_eq (i : Nat) (hi : i < 22) : (domains 0)[i]! = left i := by
   rw [←lookup_correct 0 i hi]
   interval_cases i
@@ -3745,110 +3249,40 @@ theorem left_eq (i : Nat) (hi : i < 22) : (domains 0)[i]! = left i := by
   · exact left_19
   · exact left_20
   · exact left_21
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_0 : lookup 1 0 = right 0 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_1 : lookup 1 1 = right 1 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_2 : lookup 1 2 = right 2 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_3 : lookup 1 3 = right 3 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_4 : lookup 1 4 = right 4 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_5 : lookup 1 5 = right 5 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_6 : lookup 1 6 = right 6 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_7 : lookup 1 7 = right 7 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_8 : lookup 1 8 = right 8 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_9 : lookup 1 9 = right 9 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_10 : lookup 1 10 = right 10 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_11 : lookup 1 11 = right 11 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_12 : lookup 1 12 = right 12 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_13 : lookup 1 13 = right 13 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_14 : lookup 1 14 = right 14 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_15 : lookup 1 15 = right 15 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_16 : lookup 1 16 = right 16 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_17 : lookup 1 17 = right 17 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_18 : lookup 1 18 = right 18 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_19 : lookup 1 19 = right 19 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_20 : lookup 1 20 = right 20 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_21 : lookup 1 21 = right 21 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_22 : lookup 1 22 = right 22 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_23 : lookup 1 23 = right 23 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_24 : lookup 1 24 = right 24 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_25 : lookup 1 25 = right 25 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_26 : lookup 1 26 = right 26 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_27 : lookup 1 27 = right 27 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_28 : lookup 1 28 = right 28 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_29 : lookup 1 29 = right 29 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_30 : lookup 1 30 = right 30 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_31 : lookup 1 31 = right 31 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_32 : lookup 1 32 = right 32 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_33 : lookup 1 33 = right 33 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem right_eq (i : Nat) (hi : i < 34) : (domains 1)[i]! = right i := by
   rw [←lookup_correct 1 i hi]
   interval_cases i
@@ -5117,32 +4551,18 @@ end
 section
 open PlaneCacheFilter PlaneCached PlaneAnchor PlaneRowFlags
 namespace PlaneRowCert
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block1_0 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig1 (0+t)) values = flags1 (0+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block1_1 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig1 (8+t)) values = flags1 (8+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block1_2 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig1 (16+t)) values = flags1 (16+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block1_3 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig1 (24+t)) values = flags1 (24+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block1_4 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig1 (32+t)) values = flags1 (32+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block1_5 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig1 (40+t)) values = flags1 (40+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block1 (b : Fin 6) : (List.range 8).all (fun t => decide
     (allowedMask (rowSig1 (8*b.val+t)) values = flags1 (8*b.val+t))) = true := by
   fin_cases b
@@ -5152,11 +4572,7 @@ private theorem block1 (b : Fin 6) : (List.range 8).all (fun t => decide
   · exact block1_3
   · exact block1_4
   · exact block1_5
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem sentinel1 : allowedMask (rowSig1 255) values = flags1 255 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rows1 (i : Nat) (hi : i < 44 ∨ i=255) :
     allowedMask (rowSig1 i) values = flags1 i := by
   rcases hi with hi | rfl
@@ -5173,72 +4589,38 @@ end
 section
 open PlaneCacheFilter PlaneCached PlaneAnchor PlaneRowFlags
 namespace PlaneRowCert
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_0 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (0+t)) values = flags2 (0+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_1 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (8+t)) values = flags2 (8+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_2 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (16+t)) values = flags2 (16+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_3 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (24+t)) values = flags2 (24+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_4 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (32+t)) values = flags2 (32+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_5 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (40+t)) values = flags2 (40+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_6 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (48+t)) values = flags2 (48+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_7 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (56+t)) values = flags2 (56+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_8 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (64+t)) values = flags2 (64+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_9 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (72+t)) values = flags2 (72+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_10 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (80+t)) values = flags2 (80+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_11 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (88+t)) values = flags2 (88+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_12 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (96+t)) values = flags2 (96+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_13 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (104+t)) values = flags2 (104+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_14 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (112+t)) values = flags2 (112+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2_15 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (120+t)) values = flags2 (120+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block2 (b : Fin 16) : (List.range 8).all (fun t => decide
     (allowedMask (rowSig2 (8*b.val+t)) values = flags2 (8*b.val+t))) = true := by
   fin_cases b
@@ -5258,11 +4640,7 @@ private theorem block2 (b : Fin 16) : (List.range 8).all (fun t => decide
   · exact block2_13
   · exact block2_14
   · exact block2_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem sentinel2 : allowedMask (rowSig2 255) values = flags2 255 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rows2 (i : Nat) (hi : i < 125 ∨ i=255) :
     allowedMask (rowSig2 i) values = flags2 i := by
   rcases hi with hi | rfl
@@ -5279,72 +4657,38 @@ end
 section
 open PlaneCacheFilter PlaneCached PlaneAnchor PlaneRowFlags
 namespace PlaneRowCert
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_0 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (0+t)) values = flags3 (0+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_1 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (8+t)) values = flags3 (8+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_2 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (16+t)) values = flags3 (16+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_3 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (24+t)) values = flags3 (24+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_4 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (32+t)) values = flags3 (32+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_5 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (40+t)) values = flags3 (40+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_6 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (48+t)) values = flags3 (48+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_7 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (56+t)) values = flags3 (56+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_8 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (64+t)) values = flags3 (64+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_9 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (72+t)) values = flags3 (72+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_10 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (80+t)) values = flags3 (80+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_11 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (88+t)) values = flags3 (88+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_12 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (96+t)) values = flags3 (96+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_13 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (104+t)) values = flags3 (104+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_14 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (112+t)) values = flags3 (112+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3_15 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (120+t)) values = flags3 (120+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block3 (b : Fin 16) : (List.range 8).all (fun t => decide
     (allowedMask (rowSig3 (8*b.val+t)) values = flags3 (8*b.val+t))) = true := by
   fin_cases b
@@ -5364,11 +4708,7 @@ private theorem block3 (b : Fin 16) : (List.range 8).all (fun t => decide
   · exact block3_13
   · exact block3_14
   · exact block3_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem sentinel3 : allowedMask (rowSig3 255) values = flags3 255 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rows3 (i : Nat) (hi : i < 126 ∨ i=255) :
     allowedMask (rowSig3 i) values = flags3 i := by
   rcases hi with hi | rfl
@@ -5385,72 +4725,38 @@ end
 section
 open PlaneCacheFilter PlaneCached PlaneAnchor PlaneRowFlags
 namespace PlaneRowCert
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_0 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (0+t)) values = flags4 (0+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_1 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (8+t)) values = flags4 (8+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_2 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (16+t)) values = flags4 (16+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_3 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (24+t)) values = flags4 (24+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_4 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (32+t)) values = flags4 (32+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_5 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (40+t)) values = flags4 (40+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_6 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (48+t)) values = flags4 (48+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_7 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (56+t)) values = flags4 (56+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_8 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (64+t)) values = flags4 (64+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_9 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (72+t)) values = flags4 (72+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_10 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (80+t)) values = flags4 (80+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_11 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (88+t)) values = flags4 (88+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_12 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (96+t)) values = flags4 (96+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_13 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (104+t)) values = flags4 (104+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_14 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (112+t)) values = flags4 (112+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4_15 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (120+t)) values = flags4 (120+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block4 (b : Fin 16) : (List.range 8).all (fun t => decide
     (allowedMask (rowSig4 (8*b.val+t)) values = flags4 (8*b.val+t))) = true := by
   fin_cases b
@@ -5470,11 +4776,7 @@ private theorem block4 (b : Fin 16) : (List.range 8).all (fun t => decide
   · exact block4_13
   · exact block4_14
   · exact block4_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem sentinel4 : allowedMask (rowSig4 255) values = flags4 255 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rows4 (i : Nat) (hi : i < 121 ∨ i=255) :
     allowedMask (rowSig4 i) values = flags4 i := by
   rcases hi with hi | rfl
@@ -5491,72 +4793,38 @@ end
 section
 open PlaneCacheFilter PlaneCached PlaneAnchor PlaneRowFlags
 namespace PlaneRowCert
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_0 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (0+t)) values = flags5 (0+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_1 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (8+t)) values = flags5 (8+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_2 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (16+t)) values = flags5 (16+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_3 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (24+t)) values = flags5 (24+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_4 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (32+t)) values = flags5 (32+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_5 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (40+t)) values = flags5 (40+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_6 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (48+t)) values = flags5 (48+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_7 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (56+t)) values = flags5 (56+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_8 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (64+t)) values = flags5 (64+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_9 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (72+t)) values = flags5 (72+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_10 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (80+t)) values = flags5 (80+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_11 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (88+t)) values = flags5 (88+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_12 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (96+t)) values = flags5 (96+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_13 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (104+t)) values = flags5 (104+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_14 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (112+t)) values = flags5 (112+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5_15 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (120+t)) values = flags5 (120+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block5 (b : Fin 16) : (List.range 8).all (fun t => decide
     (allowedMask (rowSig5 (8*b.val+t)) values = flags5 (8*b.val+t))) = true := by
   fin_cases b
@@ -5576,11 +4844,7 @@ private theorem block5 (b : Fin 16) : (List.range 8).all (fun t => decide
   · exact block5_13
   · exact block5_14
   · exact block5_15
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem sentinel5 : allowedMask (rowSig5 255) values = flags5 255 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rows5 (i : Nat) (hi : i < 123 ∨ i=255) :
     allowedMask (rowSig5 i) values = flags5 i := by
   rcases hi with hi | rfl
@@ -5597,76 +4861,40 @@ end
 section
 open PlaneCacheFilter PlaneCached PlaneAnchor PlaneRowFlags
 namespace PlaneRowCert
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_0 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (0+t)) values = flags6 (0+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_1 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (8+t)) values = flags6 (8+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_2 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (16+t)) values = flags6 (16+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_3 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (24+t)) values = flags6 (24+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_4 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (32+t)) values = flags6 (32+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_5 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (40+t)) values = flags6 (40+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_6 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (48+t)) values = flags6 (48+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_7 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (56+t)) values = flags6 (56+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_8 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (64+t)) values = flags6 (64+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_9 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (72+t)) values = flags6 (72+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_10 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (80+t)) values = flags6 (80+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_11 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (88+t)) values = flags6 (88+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_12 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (96+t)) values = flags6 (96+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_13 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (104+t)) values = flags6 (104+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_14 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (112+t)) values = flags6 (112+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_15 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (120+t)) values = flags6 (120+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6_16 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (128+t)) values = flags6 (128+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block6 (b : Fin 17) : (List.range 8).all (fun t => decide
     (allowedMask (rowSig6 (8*b.val+t)) values = flags6 (8*b.val+t))) = true := by
   fin_cases b
@@ -5687,11 +4915,7 @@ private theorem block6 (b : Fin 17) : (List.range 8).all (fun t => decide
   · exact block6_14
   · exact block6_15
   · exact block6_16
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem sentinel6 : allowedMask (rowSig6 255) values = flags6 255 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rows6 (i : Nat) (hi : i < 129 ∨ i=255) :
     allowedMask (rowSig6 i) values = flags6 i := by
   rcases hi with hi | rfl
@@ -5708,76 +4932,40 @@ end
 section
 open PlaneCacheFilter PlaneCached PlaneAnchor PlaneRowFlags
 namespace PlaneRowCert
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_0 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (0+t)) values = flags7 (0+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_1 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (8+t)) values = flags7 (8+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_2 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (16+t)) values = flags7 (16+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_3 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (24+t)) values = flags7 (24+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_4 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (32+t)) values = flags7 (32+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_5 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (40+t)) values = flags7 (40+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_6 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (48+t)) values = flags7 (48+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_7 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (56+t)) values = flags7 (56+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_8 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (64+t)) values = flags7 (64+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_9 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (72+t)) values = flags7 (72+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_10 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (80+t)) values = flags7 (80+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_11 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (88+t)) values = flags7 (88+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_12 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (96+t)) values = flags7 (96+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_13 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (104+t)) values = flags7 (104+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_14 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (112+t)) values = flags7 (112+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_15 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (120+t)) values = flags7 (120+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7_16 : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (128+t)) values = flags7 (128+t))) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem block7 (b : Fin 17) : (List.range 8).all (fun t => decide
     (allowedMask (rowSig7 (8*b.val+t)) values = flags7 (8*b.val+t))) = true := by
   fin_cases b
@@ -5798,11 +4986,7 @@ private theorem block7 (b : Fin 17) : (List.range 8).all (fun t => decide
   · exact block7_14
   · exact block7_15
   · exact block7_16
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem sentinel7 : allowedMask (rowSig7 255) values = flags7 255 := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem rows7 (i : Nat) (hi : i < 130 ∨ i=255) :
     allowedMask (rowSig7 i) values = flags7 i := by
   rcases hi with hi | rfl
@@ -5835,8 +5019,6 @@ theorem rows_ok (j : Fin 8) (hj : 1 ≤ j.val) (i : Nat)
   · exact PlaneRowCert.rows5 i hi
   · exact PlaneRowCert.rows6 i hi
   · exact PlaneRowCert.rows7 i hi
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem fields_valid (j : Fin 8) : (codeList j).all (fun c =>
     (fields c).all (fun r => decide (r < count j ∨ r=255))) = true := by
   fin_cases j <;> decide +kernel
@@ -5863,9 +5045,9 @@ theorem plan_sound (j : Fin 8) (hj : 1 ≤ j.val) (c : Nat) (hc : c ∈ codeList
   exact (compatible_of_cached hrow ha).mpr hzero
 
 theorem policy_sound (j : Fin 8) (hj : 1 ≤ j.val) (pos a mask : Nat)
-    (hp : pos < 56) (ha : values[pos]? = some a)
+    (ha : values[pos]? = some a)
     (hm : transposeMask pos ((codeList j).map (planFlags (rowFn j))) = mask)
-    (i : Nat) (hi : (allowedMask a (domains j)).testBit i = true) :
+    (i : Nat) (hi : (allowedMask a (domains j)).testBit i = true) (hp : pos < 56 := by omega) :
     mask.testBit i = true := by
   obtain ⟨v,hv,hz⟩ := (testBit_allowedMask a (domains j) i).mp hi
   rw [sig_domain j hj, List.getElem?_map] at hv
@@ -5886,36 +5068,20 @@ end
 section
 open PlaneCacheFilter PlaneCached PlaneAnchor PlaneFlagInterface
 namespace PlaneCacheFilterData
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem leftCheck1 : (List.range 22).all (fun a => decide
     (transposeMask (a) ((codeList 1).map (planFlags (rowFn 1))) = left a 1)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem leftCheck2 : (List.range 22).all (fun a => decide
     (transposeMask (a) ((codeList 2).map (planFlags (rowFn 2))) = left a 2)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem leftCheck3 : (List.range 22).all (fun a => decide
     (transposeMask (a) ((codeList 3).map (planFlags (rowFn 3))) = left a 3)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem leftCheck4 : (List.range 22).all (fun a => decide
     (transposeMask (a) ((codeList 4).map (planFlags (rowFn 4))) = left a 4)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem leftCheck5 : (List.range 22).all (fun a => decide
     (transposeMask (a) ((codeList 5).map (planFlags (rowFn 5))) = left a 5)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem leftCheck6 : (List.range 22).all (fun a => decide
     (transposeMask (a) ((codeList 6).map (planFlags (rowFn 6))) = left a 6)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem leftCheck7 : (List.range 22).all (fun a => decide
     (transposeMask (a) ((codeList 7).map (planFlags (rowFn 7))) = left a 7)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem left_policy (a : Nat) (ha : a < 22) (j : Fin 8) (hj : 1 ≤ j.val) :
     transposeMask (a) ((codeList j).map (planFlags (rowFn j))) = left a j := by
   fin_cases j
@@ -5927,32 +5093,18 @@ theorem left_policy (a : Nat) (ha : a < 22) (j : Fin 8) (hj : 1 ≤ j.val) :
   · exact of_decide_eq_true (List.all_eq_true.mp leftCheck5 a (List.mem_range.mpr ha))
   · exact of_decide_eq_true (List.all_eq_true.mp leftCheck6 a (List.mem_range.mpr ha))
   · exact of_decide_eq_true (List.all_eq_true.mp leftCheck7 a (List.mem_range.mpr ha))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem rightCheck2 : (List.range 34).all (fun a => decide
     (transposeMask (a+22) ((codeList 2).map (planFlags (rowFn 2))) = right a 2)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem rightCheck3 : (List.range 34).all (fun a => decide
     (transposeMask (a+22) ((codeList 3).map (planFlags (rowFn 3))) = right a 3)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem rightCheck4 : (List.range 34).all (fun a => decide
     (transposeMask (a+22) ((codeList 4).map (planFlags (rowFn 4))) = right a 4)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem rightCheck5 : (List.range 34).all (fun a => decide
     (transposeMask (a+22) ((codeList 5).map (planFlags (rowFn 5))) = right a 5)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem rightCheck6 : (List.range 34).all (fun a => decide
     (transposeMask (a+22) ((codeList 6).map (planFlags (rowFn 6))) = right a 6)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem rightCheck7 : (List.range 34).all (fun a => decide
     (transposeMask (a+22) ((codeList 7).map (planFlags (rowFn 7))) = right a 7)) = true := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem right_policy (a : Nat) (ha : a < 34) (j : Fin 8) (hj : 2 ≤ j.val) :
     transposeMask (a+22) ((codeList j).map (planFlags (rowFn j))) = right a j := by
   fin_cases j
@@ -5964,31 +5116,23 @@ theorem right_policy (a : Nat) (ha : a < 34) (j : Fin 8) (hj : 2 ≤ j.val) :
   · exact of_decide_eq_true (List.all_eq_true.mp rightCheck5 a (List.mem_range.mpr ha))
   · exact of_decide_eq_true (List.all_eq_true.mp rightCheck6 a (List.mem_range.mpr ha))
   · exact of_decide_eq_true (List.all_eq_true.mp rightCheck7 a (List.mem_range.mpr ha))
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem left_get (a : Nat) (ha : a < 22) :
     values[a]? = some (PlaneAnchor.left a) := by interval_cases a <;> rfl
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private theorem right_get (b : Nat) (hb : b < 34) :
     values[b+22]? = some (PlaneAnchor.right b) := by interval_cases b <;> rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem left_ok (a : Nat) (ha : a < 22) (j : Fin 8) (hj : 1 ≤ j.val) (i : Nat)
     (hi : (allowedMask ((domains 0)[a]!) (domains j)).testBit i = true) :
     (left a j).testBit i = true := by
   rw [PlaneAnchor.left_eq a ha] at hi
-  exact policy_sound j hj a (PlaneAnchor.left a) (left a j) (by omega)
+  exact policy_sound j hj a (PlaneAnchor.left a) (left a j)
     (left_get a ha) (left_policy a ha j hj) i hi
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem right_ok (b : Nat) (hb : b < 34) (j : Fin 8) (hj : 2 ≤ j.val) (i : Nat)
     (hi : (allowedMask ((domains 1)[b]!) (domains j)).testBit i = true) :
     (right b j).testBit i = true := by
   rw [PlaneAnchor.right_eq b hb] at hi
-  exact policy_sound j (by omega) (b+22) (PlaneAnchor.right b) (right b j) (by omega)
+  exact policy_sound j (by omega) (b+22) (PlaneAnchor.right b) (right b j)
     (right_get b hb) (right_policy b hb j hj) i hi
 end PlaneCacheFilterData
 end
@@ -7528,8 +6672,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor0 (b : Fin 34) : check 0 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7537,8 +6679,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor1 (b : Fin 34) : check 1 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7546,8 +6686,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor2 (b : Fin 34) : check 2 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7555,8 +6693,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor3 (b : Fin 34) : check 3 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7564,8 +6700,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor4 (b : Fin 34) : check 4 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7573,8 +6707,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor5 (b : Fin 34) : check 5 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7582,8 +6714,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor6 (b : Fin 34) : check 6 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7591,8 +6721,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor7 (b : Fin 34) : check 7 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7600,8 +6728,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor8 (b : Fin 34) : check 8 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7609,8 +6735,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor9 (b : Fin 34) : check 9 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7618,8 +6742,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor10 (b : Fin 34) : check 10 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7627,8 +6749,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor11 (b : Fin 34) : check 11 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7636,8 +6756,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor12 (b : Fin 34) : check 12 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7645,8 +6763,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor13 (b : Fin 34) : check 13 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7654,8 +6770,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor14 (b : Fin 34) : check 14 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7663,8 +6777,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor15 (b : Fin 34) : check 15 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7672,8 +6784,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor16 (b : Fin 34) : check 16 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7681,8 +6791,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor17 (b : Fin 34) : check 17 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7690,8 +6798,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor18 (b : Fin 34) : check 18 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7699,8 +6805,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor19 (b : Fin 34) : check 19 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7708,8 +6812,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor20 (b : Fin 34) : check 20 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7717,8 +6819,6 @@ end
 
 section
 namespace PlaneVerified
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem anchor21 (b : Fin 34) : check 21 b.val = true := by
   fin_cases b <;> decide +kernel
 end PlaneVerified
@@ -7774,7 +6874,6 @@ theorem impossible : ¬ PlaneCSP.Feasible PlaneCached.domains := by
 
 end PlaneVerified
 
-set_option maxRecDepth 100000 in
 theorem OMA.solution : OMA.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H3_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R2.H2 := by
   change ¬∃ (P : Finset (Fin 111)) (K : PlaneGeometry.Cliques),
     PlaneGeometry.Cover P K ∧ PlaneGeometry.Seeded P K
