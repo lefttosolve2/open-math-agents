@@ -1,8 +1,6 @@
 import OMAStatements.S_oeis_a010845
 
--- Original proof: @LAPRAI. Shorter proof: @dwilfand-sys.
-
+-- Shorter proof. Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a010845.lean (via LTS Wiki)
 theorem OMA.solution : type_of% @OMA.S_oeis_a010845.main := by
-  intro n hn
-  rcases n with _ | _ | k <;> try omega
-  simp [OMA.S_oeis_a010845.a, Nat.cast_succ] <;> ring
+  rintro (_|_|k) h <;> try omega
+  simp [OMA.S_oeis_a010845.a]; ring
