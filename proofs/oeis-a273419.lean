@@ -99,8 +99,7 @@ lemma memCount_eq (t : ℕ) (ht : 1 ≤ t) (L : List (ℤ × ℤ)) (hnd : L.Nodu
         (if (((i : ℤ) - t, (j : ℤ) - t) ∈ L) then (1 : ℤ) else 0) := by
       intro i j
       by_cases h1 : ((i : ℤ) - t, (j : ℤ) - t) = p
-      · have h2 : ((i : ℤ) - t, (j : ℤ) - t) ∉ L := by rw [h1]; exact hp
-        simp [h1, hp]
+      · grind
       · simp [h1]
     have e : memCount (p :: L) t = 1 + memCount L t := by
       unfold memCount
@@ -189,30 +188,10 @@ lemma on_big (n : ℕ) (hn : 3 ≤ n) :
     ring
 
 open OMA.S_oeis_a273419 in
-lemma on_0 : ((onCount 705 0 : ℕ) : ℚ) = 1 := by
-  have h : onCount 705 0 = 1 := by decide
-  rw [h]; norm_num
-
 open OMA.S_oeis_a273419 in
-lemma on_1 : ((onCount 705 1 : ℕ) : ℚ) = 4 := by
-  have h2 : ((onCount 705 1 : ℕ) : ℤ) = 4 := by
-    rw [count_true 705 1 (by norm_num) _ (by decide) (by unfold inBox; decide) s1]; norm_num
-  exact_mod_cast h2
-
 open OMA.S_oeis_a273419 in
-lemma on_2 : ((onCount 705 2 : ℕ) : ℚ) = 21 := by
-  have h2 : ((onCount 705 2 : ℕ) : ℤ) = 21 := by
-    rw [count_true 705 2 (by norm_num) _ (by decide) (by unfold inBox; decide) s2]; norm_num
-  exact_mod_cast h2
-
 open OMA.S_oeis_a273419 in
-lemma on_3 : ((onCount 705 3 : ℕ) : ℚ) = 41 := by
-  rw [on_big 3 (by norm_num)]; norm_num
-
 open OMA.S_oeis_a273419 in
-lemma on_4 : ((onCount 705 4 : ℕ) : ℚ) = 72 := by
-  rw [on_big 4 (by norm_num)]; norm_num
-
 open OMA.S_oeis_a273419 in
 lemma on_5 : ((onCount 705 5 : ℕ) : ℚ) = 113 := by
   rw [on_big 5 (by norm_num)]; norm_num
@@ -222,13 +201,7 @@ lemma on_6 : ((onCount 705 6 : ℕ) : ℚ) = 160 := by
   rw [on_big 6 (by norm_num)]; norm_num
 
 open OMA.S_oeis_a273419 in
-lemma on_7 : ((onCount 705 7 : ℕ) : ℚ) = 217 := by
-  rw [on_big 7 (by norm_num)]; norm_num
-
 open OMA.S_oeis_a273419 in
-lemma on_8 : ((onCount 705 8 : ℕ) : ℚ) = 280 := by
-  rw [on_big 8 (by norm_num)]; norm_num
-
 open OMA.S_oeis_a273419 in
 lemma a_succ (n : ℕ) : (a (n + 1) : ℚ) = (a n : ℚ) + ((onCount 705 (n + 1) : ℕ) : ℚ) := by
   unfold a
@@ -237,26 +210,19 @@ lemma a_succ (n : ℕ) : (a (n + 1) : ℚ) = (a n : ℚ) + ((onCount 705 (n + 1)
   ring
 
 open OMA.S_oeis_a273419 in
-lemma a_0 : (a 0 : ℚ) = 1 := by
-  unfold a
-  rw [Finset.sum_range_one]
-  exact_mod_cast on_0
+lemma a_0 : (a 0 : ℚ) = 1 := by rfl
 
 open OMA.S_oeis_a273419 in
-lemma a_1 : (a 1 : ℚ) = 5 := by
-  rw [show (1 : ℕ) = 0 + 1 from rfl, a_succ, a_0, on_1]; norm_num
+lemma a_1 : (a 1 : ℚ) = 5 := by rfl
 
 open OMA.S_oeis_a273419 in
-lemma a_2 : (a 2 : ℚ) = 26 := by
-  rw [show (2 : ℕ) = 1 + 1 from rfl, a_succ, a_1, on_2]; norm_num
+lemma a_2 : (a 2 : ℚ) = 26 := by rfl
 
 open OMA.S_oeis_a273419 in
-lemma a_3 : (a 3 : ℚ) = 67 := by
-  rw [show (3 : ℕ) = 2 + 1 from rfl, a_succ, a_2, on_3]; norm_num
+lemma a_3 : (a 3 : ℚ) = 67 := by rfl
 
 open OMA.S_oeis_a273419 in
-lemma a_4 : (a 4 : ℚ) = 139 := by
-  rw [show (4 : ℕ) = 3 + 1 from rfl, a_succ, a_3, on_4]; norm_num
+lemma a_4 : (a 4 : ℚ) = 139 := by rfl
 
 open OMA.S_oeis_a273419 in
 lemma a_5 : (a 5 : ℚ) = 252 := by
@@ -267,9 +233,6 @@ lemma a_6 : (a 6 : ℚ) = 412 := by
   rw [show (6 : ℕ) = 5 + 1 from rfl, a_succ, a_5, on_6]; norm_num
 
 open OMA.S_oeis_a273419 in
-lemma a_7 : (a 7 : ℚ) = 629 := by
-  rw [show (7 : ℕ) = 6 + 1 from rfl, a_succ, a_6, on_7]; norm_num
-
 open OMA.S_oeis_a273419 in
 lemma a_cl (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = (111 - 3 * (-1 : ℚ) ^ n - 58 * (n : ℚ) + 48 * (n : ℚ) ^ 2 + 16 * (n : ℚ) ^ 3) / 12 := by
   have hge : 2 ≤ n := hn

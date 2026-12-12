@@ -6,15 +6,12 @@ import Mathlib
 namespace ShortA216971
 open Function Finset
 
-private lemma mem_periodicPts_iff {α : Type*} {f : α → α} {x : α} :
-    x ∈ periodicPts f ↔ ∃ k > 0, f^[k] x = x := Iff.rfl
-
 private lemma periodicPts_nonempty {α : Type*} [Finite α] [Nonempty α] (f : α → α) :
     (periodicPts f).Nonempty := by
   inhabit α
   obtain ⟨i, j, hne, heq⟩ := Finite.exists_ne_map_eq_of_infinite (fun k => f^[k] default)
   wlog hlt : i < j generalizing i j
-  · exact this j i hne.symm heq.symm (by omega)
+  · grind
   refine ⟨f^[i] default, j - i, by omega, ?_⟩
   change f^[j - i] (f^[i] default) = f^[i] default
   rw [← iterate_add_apply, Nat.sub_add_cancel hlt.le, heq]
@@ -176,11 +173,10 @@ private lemma card_fiber_congr {n k : ℕ} {P Q : Finset (Fin n)} (hPQ : P.card 
   let e2 : {x // x ∉ P} ≃ {x // x ∉ Q} := Fintype.equivOfCardEq (by simp [hPQ])
   let σ : Equiv.Perm (Fin n) :=
     (Equiv.sumCompl (· ∈ P)).symm.trans ((Equiv.sumCongr e1 e2).trans (Equiv.sumCompl (· ∈ Q)))
-  have hσ_mem (x : Fin n) (hx : x ∈ P) : σ x = (e1 ⟨x, hx⟩).1 := by
-    simp [σ, Equiv.sumCompl_symm_apply_of_pos hx]
+  have hσ_mem (x : Fin n) (hx : x ∈ P) : σ x = (e1 ⟨x, hx⟩).1 := by aesop
   have hσP : σ '' (P : Set (Fin n)) = (Q : Set (Fin n)) := by
     ext y; constructor
-    · rintro ⟨x, hx, rfl⟩; rw [hσ_mem x hx]; exact (e1 ⟨x, hx⟩).2
+    · aesop
     · intro hy; refine ⟨(e1.symm ⟨y, hy⟩).1, (e1.symm ⟨y, hy⟩).2, ?_⟩
       rw [hσ_mem _ (e1.symm ⟨y, hy⟩).2]; simp
   have hgood (f : Fin n → Fin n) :
@@ -248,20 +244,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a216971.main := by
     rw [hdisj, Finset.card_biUnion]
     · refine Finset.sum_congr rfl fun p _ => Finset.card_biUnion ?_
       intro P _ Q _ hne
-      exact Finset.disjoint_left.mpr fun f hfP hfQ => by
-        simp only [fiber, Finset.mem_filter] at hfP hfQ
-        exact hne (Finset.coe_injective (hfP.2.symm.trans hfQ.2))
+      exact Finset.disjoint_left.mpr fun f hfP hfQ => by grind
     · intro p _ q _ hpq
-      exact Finset.disjoint_left.mpr fun f hfp hfq => by
-        simp only [Finset.mem_biUnion, Finset.mem_powersetCard, fiber, Finset.mem_filter] at hfp hfq
-        obtain ⟨P, ⟨_, hPp⟩, _, hP⟩ := hfp
-        obtain ⟨Q, ⟨_, hQq⟩, _, hQ⟩ := hfq
-        exact hpq (hPp.symm.trans ((congrArg Finset.card (Finset.coe_injective (hP.symm.trans hQ))).trans hQq))
+      exact Finset.disjoint_left.mpr fun f hfp hfq => by grind
   rw [hpart]
   refine Finset.dvd_sum fun p hp => ?_
   obtain ⟨hp1, hpn⟩ := Finset.mem_Icc.mp hp
-  have hne : ((Finset.univ : Finset (Fin n)).powersetCard p).Nonempty := by
-    rw [Finset.powersetCard_nonempty]; simpa using hpn
+  have hne : ((Finset.univ : Finset (Fin n)).powersetCard p).Nonempty := by simp_all
   obtain ⟨P0, hP0⟩ := hne
   have hP0card : P0.card = p := (Finset.mem_powersetCard.mp hP0).2
   have hconst : ∀ P ∈ (Finset.univ : Finset (Fin n)).powersetCard p, (fiber P).card = (fiber P0).card := by

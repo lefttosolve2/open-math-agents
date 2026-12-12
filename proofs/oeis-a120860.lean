@@ -95,11 +95,7 @@ theorem back_core (m M : ℕ) (h1 : M * M ≤ 2 * m * m)
     (hc : 2 * (m + 2) * (m + 2) < (M + 3) * (M + 3)) :
     ∃ n s : ℕ, m = 3 * n + 2 * s ∧ s * s ≤ 2 * n * n ∧ 2 * n * n < (s + 1) * (s + 1) := by
   have hc' : 2 * (m + 2) * (m + 2) + 1 ≤ (M + 3) * (M + 3) := hc
-  have hA : 2 * M ≤ 3 * m := by
-    by_contra hcon
-    push_neg at hcon
-    have := Nat.mul_self_le_mul_self (show 3 * m + 1 ≤ 2 * M by omega)
-    nlinarith [Nat.zero_le (m * m)]
+  have hA : 2 * M ≤ 3 * m := by nlinarith
   have h8 : 8 * m ≤ 6 * M := by nlinarith
   have hB : 4 * m ≤ 3 * M := by omega
   obtain ⟨n, hn⟩ : ∃ n, 3 * m = 2 * M + n := ⟨3 * m - 2 * M, by omega⟩
@@ -125,16 +121,8 @@ theorem range_iff (m : ℕ) : (∃ n, f n = m) ↔
 theorem T_core (m M : ℕ) (h1 : M * M ≤ 2 * m * m) (h2 : 2 * m * m < (M + 1) * (M + 1)) :
     (M + 2) * (M + 2) ≤ 2 * (m + 2) * (m + 2) ∧ 2 * (m + 2) * (m + 2) < (M + 4) * (M + 4) := by
   have h2' : 2 * m * m + 1 ≤ (M + 1) * (M + 1) := h2
-  have hM2 : M ≤ 2 * m := by
-    by_contra hcon
-    push_neg at hcon
-    have := Nat.mul_self_le_mul_self (show 2 * m + 1 ≤ M by omega)
-    nlinarith [Nat.zero_le (m * m)]
-  have h4 : 4 * m < 3 * M + 4 := by
-    by_contra hcon
-    push_neg at hcon
-    have := Nat.mul_self_le_mul_self hcon
-    nlinarith [Nat.zero_le (M * M)]
+  have hM2 : M ≤ 2 * m := by nlinarith
+  have h4 : 4 * m < 3 * M + 4 := by nlinarith
   have h4' : 4 * m + 1 ≤ 3 * M + 4 := h4
   constructor
   · nlinarith
@@ -170,26 +158,19 @@ theorem A_cases (m : ℕ) :
   obtain ⟨hlo, hhi⟩ := T_bounds m
   have hiff := T_low_iff m
   by_cases hc : 2 * (m + 2) * (m + 2) < (Nat.sqrt (2 * m * m) + 3) * (Nat.sqrt (2 * m * m) + 3)
-  · left
-    refine ⟨?_, hc⟩
-    have hT := hiff.2 hc
-    omega
-  · right
-    refine ⟨?_, hc⟩
-    have hT : ¬ Nat.sqrt (2 * (m + 2) * (m + 2)) = Nat.sqrt (2 * m * m) + 2 :=
-      fun h => hc (hiff.1 h)
-    omega
+  · omega
+  · omega
 
 theorem A_zero_iff (m : ℕ) : A187967 m = 0 ↔ ∃ n, f n = m := by
   rw [range_iff]
   rcases A_cases m with ⟨h0, hc⟩ | ⟨h1, hc⟩
   · exact ⟨fun _ => hc, fun _ => h0⟩
-  · exact ⟨fun h => absurd (h1.symm.trans h) one_ne_zero, fun h => absurd h hc⟩
+  · omega
 
 theorem A_one_iff (m : ℕ) : A187967 m = 1 ↔ ¬ ∃ n, f n = m := by
   rw [range_iff]
   rcases A_cases m with ⟨h0, hc⟩ | ⟨h1, hc⟩
-  · exact ⟨fun h => absurd (h0.symm.trans h) zero_ne_one, fun h => absurd hc h⟩
+  · omega
   · exact ⟨fun _ => hc, fun _ => h1⟩
 
 /-! ## Rows are `f`-orbits (Lemma B) -/
@@ -215,8 +196,7 @@ theorem row_succ (x k : ℕ) :
   | zero =>
     have e3 : row x 3 = 6 * row x 2 - row x 1 := row_rec x 0
     refine ⟨?_, ?_⟩
-    · show row x 2 = f (row x 1)
-      rw [row_two, row_one]
+    · rfl
     · show row x 3 = f (row x 2)
       rw [e3, row_two, row_one]
       have := lemB x
@@ -224,8 +204,7 @@ theorem row_succ (x k : ℕ) :
   | succ k ih =>
     have e : row x (k + 4) = 6 * row x (k + 3) - row x (k + 2) := row_rec x (k + 1)
     refine ⟨?_, ?_⟩
-    · show row x (k + 3) = f (row x (k + 2))
-      exact ih.2
+    · grind
     · show row x (k + 4) = f (row x (k + 3))
       rw [e, ih.2]
       have := lemB (row x (k + 2))
@@ -298,18 +277,15 @@ theorem rs_not_range (g k : ℕ) : f k ≠ rowStart g := by
   obtain ⟨r, hr1, hrg, h, hh, hrow⟩ := hnot (by omega)
   have hstep := row_step (rowStart r) h hh
   rw [hrow, hk] at hstep
-  exact hmem.2 r hr1 hrg (h + 1) (by omega) hstep
+  grind
 
 theorem rs_strict (g g' : ℕ) (hg : 1 ≤ g) (hgg : g < g') : rowStart g < rowStart g' := by
   have hmem' := (mem_missSet _ _).1 (rs_mem g')
   have hle : rowStart g ≤ rowStart g' := by
     apply rs_le
     rw [mem_missSet]
-    exact ⟨hmem'.1, fun r hr1 hrg h hh => hmem'.2 r hr1 (by omega) h hh⟩
-  have hne : rowStart g ≠ rowStart g' := by
-    have := hmem'.2 g hg hgg 1 le_rfl
-    rw [row_one] at this
-    exact this
+    grind
+  have hne : rowStart g ≠ rowStart g' := by tauto
   omega
 
 theorem rs_ge (n : ℕ) : n + 1 ≤ rowStart (n + 1) := by
@@ -329,14 +305,11 @@ theorem rs_surj (m : ℕ) (hm : 1 ≤ m) (hnr : ∀ k, f k ≠ m) : ∃ g, 1 ≤
     show 1 ≤ m ∧ m ≤ rowStart m
     refine ⟨hm, ?_⟩
     have := rs_ge (m - 1)
-    rwa [Nat.sub_add_cancel hm] at this
+    grind
   obtain ⟨g0, hg0, hmin0⟩ : ∃ g0 : ℕ, (1 ≤ g0 ∧ m ≤ rowStart g0) ∧
       ∀ r, r < g0 → ¬ (1 ≤ r ∧ m ≤ rowStart r) :=
     ⟨sInf {g : ℕ | 1 ≤ g ∧ m ≤ rowStart g}, Nat.sInf_mem hT, fun r hr => Nat.notMem_of_lt_sInf hr⟩
-  have hmin : ∀ r, 1 ≤ r → r < g0 → rowStart r < m := by
-    intro r hr1 hr
-    have := hmin0 r hr
-    omega
+  have hmin : ∀ r, 1 ≤ r → r < g0 → rowStart r < m := by grind
   have hmS : m ∈ missSet g0 := by
     rw [mem_missSet]
     refine ⟨by omega, ?_⟩
@@ -359,7 +332,7 @@ theorem col_iff (m : ℕ) (hm : 1 ≤ m) : (∃ g, 1 ≤ g ∧ D g 1 = m) ↔ ¬
   · intro hnr
     push_neg at hnr
     obtain ⟨g, hg, hrs⟩ := rs_surj m hm hnr
-    exact ⟨g, hg, (row_one (rowStart g)).trans hrs⟩
+    tauto
 
 end OMA.A120860Proof
 
