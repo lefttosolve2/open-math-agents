@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R10_H2_R1_H3_R1_H3_R2
+open Finset
 -- Credit: @Oceanswave
 
 /-!
@@ -42,50 +43,50 @@ theorem OMA.solution :
       have hQ'' : ∀ i, Q'' i ⊆ Q i := fun i => by
         dsimp only [Q'']
         split_ifs
-        · exact (Finset.erase_subset v₀ (Q' i)).trans (hQ' i)
+        · exact (erase_subset v₀ (Q' i)).trans (hQ' i)
         · exact hQ' i
       have hinc'' : ∀ l ∈ D'', ∀ i : Fin 4, ∃ v ∈ Q'' i, v.2 = l.1 * v.1 + l.2 := by
         intro l hl i
-        obtain ⟨hlD, hnot⟩ := Finset.mem_filter.mp hl
+        obtain ⟨hlD, hnot⟩ := mem_filter.mp hl
         obtain ⟨v, hv, hveq⟩ := hinc' l hlD i
         dsimp only [Q'']
         split_ifs
-        · refine ⟨v, Finset.mem_erase.mpr ⟨?_, hv⟩, hveq⟩
+        · refine ⟨v, mem_erase.mpr ⟨?_, hv⟩, hveq⟩
           intro heq
           rw [heq] at hveq
           exact hnot hveq
         · exact ⟨v, hv, hveq⟩
       have hsum'' :
-          (Q'' i₀).card + ∑ i ∈ Finset.univ.erase i₀, (Q'' i).card = ∑ i : Fin 4, (Q'' i).card :=
-        Finset.add_sum_erase Finset.univ (fun i => (Q'' i).card) (Finset.mem_univ i₀)
+          (Q'' i₀).card + ∑ i ∈ univ.erase i₀, (Q'' i).card = ∑ i : Fin 4, (Q'' i).card :=
+        add_sum_erase univ (fun i => (Q'' i).card) (mem_univ i₀)
       have hsum' :
-          (Q' i₀).card + ∑ i ∈ Finset.univ.erase i₀, (Q' i).card = ∑ i : Fin 4, (Q' i).card :=
-        Finset.add_sum_erase Finset.univ (fun i => (Q' i).card) (Finset.mem_univ i₀)
+          (Q' i₀).card + ∑ i ∈ univ.erase i₀, (Q' i).card = ∑ i : Fin 4, (Q' i).card :=
+        add_sum_erase univ (fun i => (Q' i).card) (mem_univ i₀)
       have herase_eq :
-          ∑ i ∈ Finset.univ.erase i₀, (Q'' i).card = ∑ i ∈ Finset.univ.erase i₀, (Q' i).card :=
-        Finset.sum_congr rfl fun i hi => by
+          ∑ i ∈ univ.erase i₀, (Q'' i).card = ∑ i ∈ univ.erase i₀, (Q' i).card :=
+        sum_congr rfl fun i hi => by
           dsimp only [Q'']
-          rw [if_neg (Finset.mem_erase.mp hi).1]
+          rw [if_neg (mem_erase.mp hi).1]
       have hi0_card : (Q'' i₀).card + 1 = (Q' i₀).card := by
-        have hpos : 1 ≤ (Q' i₀).card := Finset.card_pos.mpr ⟨v₀, hv₀⟩
+        have hpos : 1 ≤ (Q' i₀).card := card_pos.mpr ⟨v₀, hv₀⟩
         have hq : (Q'' i₀).card = (Q' i₀).card - 1 := by
           dsimp only [Q'']
-          rw [if_pos rfl, Finset.card_erase_of_mem hv₀]
+          rw [if_pos rfl, card_erase_of_mem hv₀]
         omega
       have hk' : (∑ i : Fin 4, (Q'' i).card) + 1 = k := by omega
       have hcard : (D'.filter (fun l => v₀.2 = l.1 * v₀.1 + l.2)).card + D''.card = D'.card :=
-        Finset.card_filter_add_card_filter_not (s := D') (fun l => v₀.2 = l.1 * v₀.1 + l.2)
+        card_filter_add_card_filter_not (s := D') (fun l => v₀.2 = l.1 * v₀.1 + l.2)
       have hcardR :
           ((D'.filter (fun l => v₀.2 = l.1 * v₀.1 + l.2)).card : ℝ) + (D''.card : ℝ) =
             (D'.card : ℝ) := by
         exact_mod_cast hcard
       have hk'R : ((∑ i : Fin 4, (Q'' i).card : ℕ) : ℝ) + 1 = (k : ℝ) := by exact_mod_cast hk'
       exact ih (∑ i : Fin 4, (Q'' i).card) (by omega) Q'' D'' hQ''
-        ((Finset.filter_subset _ D').trans hD') hinc'' rfl (by nlinarith)
+        ((filter_subset _ D').trans hD') hinc'' rfl (by nlinarith)
   have hk0 : ∑ i : Fin 4, (Q i).card ≤ 4 * P.card := by
     calc ∑ i : Fin 4, (Q i).card
-        ≤ ∑ _i : Fin 4, P.card := Finset.sum_le_sum fun i _ => Finset.card_le_card (hQP i)
-      _ = 4 * P.card := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+        ≤ ∑ _i : Fin 4, P.card := sum_le_sum fun i _ => card_le_card (hQP i)
+      _ = 4 * P.card := by rw [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
   have hk0R : ((∑ i : Fin 4, (Q i).card : ℕ) : ℝ) ≤ 4 * (P.card : ℝ) := by exact_mod_cast hk0
-  exact hrec _ Q D (fun i => Finset.Subset.refl (Q i)) (Finset.Subset.refl D) hinc rfl
+  exact hrec _ Q D (fun i => Subset.refl (Q i)) (Subset.refl D) hinc rfl
     (by nlinarith)
