@@ -1,210 +1,231 @@
 import OMAStatements.S_mo_442266
 
-section
-open OMA.S_mo_442266
-lemma omHome : ∃ H : P ≃ₜ P, ∀ x, H x = bend x := by
-  refine ⟨{ toFun := bend, invFun := fun v => (v.1,v.2.1,v.2.2 - 20000 * Real.sin (v.1/1000)), left_inv := ?_, right_inv := ?_, continuous_toFun := ?_, continuous_invFun := ?_ }, fun _ => rfl⟩
-  · intro x; simp [bend]
-  · intro x; simp [bend]
-  · unfold bend; fun_prop
-  · fun_prop
-end
+namespace OMA.Mo442266Proof
 
-section
-open OMA.S_mo_442266
-lemma omPlaceCont (R : ℝ) : Continuous (place R) := by
-  unfold place curve bend flat off
-  fun_prop (disch := continuity)
-end
+open OMA.S_mo_442266 Set
 
-open OMA.S_mo_442266
+private lemma unitBounds {x y : ℝ} (h : x^2 + y^2 = 1) :
+    |x| ≤ 1 ∧ |y| ≤ 1 := by
+  constructor <;> apply abs_le_of_sq_le_sq _ zero_le_one <;> nlinarith [sq_nonneg x, sq_nonneg y]
 
-lemma omBounds (R : ℝ) (p : C) (u v : ℝ) (h : sqLen (off R p u v) ≤ 1) :
-    |(off R p u v).1| ≤ 1 ∧ |(off R p u v).2.1| ≤ 1 ∧ |v| ≤ 1 ∧ |u| ≤ 30 := by
-  let x := (off R p u v).1
-  let y := (off R p u v).2.1
+private lemma offsetBounds (R : ℝ) (p : C) (u v : ℝ)
+    (h : sqLen (off R p u v) ≤ 1) :
+    |u*p.1.1 - 20*Real.cos (R*p.1.1)*v| ≤ 1 ∧ |v| ≤ 1 ∧ |u| ≤ 22 := by
+  let x := u*p.1.1 - 20*Real.cos (R*p.1.1)*v
+  let y := u*p.1.2
   change x^2 + y^2 + v^2 ≤ 1 at h
-  have H (z : ℝ) (hz : z^2 ≤ 1) : |z| ≤ 1 := abs_le.mpr ⟨by nlinarith, by nlinarith⟩
-  have hx := H x (by nlinarith [sq_nonneg y, sq_nonneg v])
-  have hy := H y (by nlinarith [sq_nonneg x, sq_nonneg v])
-  have hv := H v (by nlinarith [sq_nonneg x, sq_nonneg y])
-  refine ⟨hx, hy, hv, ?_⟩
-  have hcos := Real.abs_cos_le_one (R*p.1.1)
-  have hw : |20 * Real.cos (R*p.1.1) * v| ≤ 20 := by
-    rw [abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 20)]
+  have hx : |x| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith [sq_nonneg y, sq_nonneg v]) zero_le_one
+  have hy : |y| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith [sq_nonneg x, sq_nonneg v]) zero_le_one
+  have hv : |v| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith [sq_nonneg x, sq_nonneg y]) zero_le_one
+  obtain ⟨hp, hq⟩ := unitBounds p.2
+  have hc : |Real.cos (R*p.1.1)| ≤ 1 := abs_le.mpr ⟨Real.neg_one_le_cos _, Real.cos_le_one _⟩
+  refine ⟨hx, hv, ?_⟩
+  have he : u = (x*p.1.1 + y*p.1.2) + (20*Real.cos (R*p.1.1)*v)*p.1.1 := by
+    dsimp [x, y]
+    linear_combination -u * p.2
+  have h₁ : |x*p.1.1| ≤ 1 := by
+    rw [abs_mul]
+    simpa using mul_le_mul hx hp (abs_nonneg _) zero_le_one
+  have h₂ : |y*p.1.2| ≤ 1 := by
+    rw [abs_mul]
+    simpa using mul_le_mul hy hq (abs_nonneg _) zero_le_one
+  have h₃ : |(20*Real.cos (R*p.1.1)*v)*p.1.1| ≤ 20 := by
+    simp only [abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 20)]
     calc
-      _ ≤ (20*1)*1 := mul_le_mul (by linarith) hv (abs_nonneg _) (by norm_num)
-      _ = _ := by norm_num
-  have hux : |u*p.1.1| ≤ 21 := by
-    have he : u*p.1.1 = x + 20*Real.cos (R*p.1.1)*v := by dsimp [x,off]; ring
-    rw [he]; linarith [abs_add_le x (20*Real.cos (R*p.1.1)*v)]
-  have Hsq (a b : ℝ) (hab : |a| ≤ b) : a^2 ≤ b^2 := by nlinarith [sq_abs a, mul_nonneg (sub_nonneg.mpr hab) (show 0 ≤ b+|a| by linarith [abs_nonneg a])]
-  have hu1 := Hsq _ _ hux
-  have hu2 := Hsq _ _ hy
-  change (u*p.1.2)^2 ≤ 1^2 at hu2
-  have hh := congrArg (fun z : ℝ => u^2*z) p.property
-  apply abs_le.mpr
-  constructor <;> nlinarith only [hu1, hu2, hh, sq_nonneg (u+30), sq_nonneg (u-30), mul_self_nonneg u]
+      20 * |Real.cos (R*p.1.1)| * |v| * |p.1.1| ≤ 20 * 1 * 1 * 1 := by gcongr
+      _ = 20 := by norm_num
+  rw [he]
+  linarith [abs_add_le (x*p.1.1 + y*p.1.2) ((20*Real.cos (R*p.1.1)*v)*p.1.1),
+    abs_add_le (x*p.1.1) (y*p.1.2)]
 
-open OMA.S_mo_442266
+private lemma sinSecant (a b : ℝ) : ∃ c : ℝ,
+    Real.sin b - Real.sin a = Real.cos c * (b-a) ∧
+    |a-c| ≤ |b-a| ∧ |b-c| ≤ |b-a| := by
+  have ordered (s t : ℝ) (hst : s < t) : ∃ c ∈ Ioo s t,
+      Real.sin t - Real.sin s = Real.cos c * (t-s) := by
+    obtain ⟨c, hc, he⟩ := exists_deriv_eq_slope Real.sin hst
+      Real.continuous_sin.continuousOn Real.differentiable_sin.differentiableOn
+    rw [Real.deriv_sin, eq_div_iff (sub_ne_zero.mpr hst.ne')] at he
+    exact ⟨c, hc, he.symm⟩
+  rcases lt_trichotomy a b with hab | rfl | hba
+  · obtain ⟨c, ⟨hac, hcb⟩, he⟩ := ordered a b hab
+    refine ⟨c, he, ?_, ?_⟩
+    · rw [abs_of_neg (sub_neg.mpr hac), abs_of_pos (sub_pos.mpr hab)]
+      linarith
+    · rw [abs_of_pos (sub_pos.mpr hcb), abs_of_pos (sub_pos.mpr hab)]
+      linarith
+  · exact ⟨a, by simp, by simp, by simp⟩
+  · obtain ⟨c, ⟨hbc, hca⟩, he⟩ := ordered b a hba
+    refine ⟨c, by linarith only [he], ?_, ?_⟩
+    · rw [abs_of_pos (sub_pos.mpr hca), abs_of_neg (sub_neg.mpr hba)]
+      linarith
+    · rw [abs_of_neg (sub_neg.mpr hbc), abs_of_neg (sub_neg.mpr hba)]
+      linarith
 
-lemma omDot (R : ℝ) (hR : 1 ≤ R) (p q : C) (u v X Y Z : ℝ)
-    (hu : |u| ≤ 30) (hv : |v| ≤ 1)
-    (hx : X = 1000*R*(q.1.1-p.1.1)) (hy : Y = 1000*R*(q.1.2-p.1.2))
-    (hz : |Z-20*Real.cos (R*p.1.1)*X| ≤ X^2/50) :
-    |(off R p u v).1*X + (off R p u v).2.1*Y + v*Z| ≤ (X^2+Y^2)/20 := by
-  let r := p.1.1*X + p.1.2*Y
-  have he : 2000*R*r = -(X^2+Y^2) := by
-    dsimp [r]; rw [hx,hy]; linear_combination (1000*R)^2 * q.property - (1000*R)^2 * p.property
-  have hpos : 0 ≤ 2000*R := by linarith
-  have ha := congrArg abs he
-  rw [abs_mul, abs_of_nonneg hpos, abs_neg, abs_of_nonneg (by positivity : 0 ≤ X^2+Y^2)] at ha
-  have hr : 2000*|r| ≤ X^2+Y^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hR) (abs_nonneg r)]
-  have hru : |u*r| ≤ 30*|r| := by rw [abs_mul]; exact mul_le_mul_of_nonneg_right hu (abs_nonneg _)
-  let e := Z-20*Real.cos (R*p.1.1)*X
-  have hev : |v*e| ≤ X^2/50 := by rw [abs_mul]; calc
-    _ ≤ 1 * |e| := mul_le_mul_of_nonneg_right hv (abs_nonneg _)
-    _ ≤ _ := by simpa [e] using hz
-  have eqn : (off R p u v).1*X + (off R p u v).2.1*Y + v*Z = u*r+v*e := by dsimp [off,r,e]; ring
-  rw [eqn]
-  calc
-    |u*r + v*e| ≤ |u*r| + |v*e| := abs_add_le _ _
-    _ ≤ 30*|r| + X^2/50 := add_le_add hru hev
-    _ ≤ (X^2+Y^2)/20 := by
-      have hnon : 0 ≤ X^2 + Y^2 := add_nonneg (sq_nonneg X) (sq_nonneg Y)
-      nlinarith [hr]
-
-lemma omTrig (a b X Z : ℝ) (hx : X = 1000*(b-a))
-    (hz : Z = 20000*(Real.sin b - Real.sin a))
-    (ht : |Real.sin b - Real.sin a - Real.cos a*(b-a)| ≤ (b-a)^2) :
-    |Z-20*Real.cos a*X| ≤ X^2/50 := by
-  rw [hx,hz,show 20000*(Real.sin b - Real.sin a)-20*Real.cos a*(1000*(b-a)) =
-      20000*(Real.sin b - Real.sin a - Real.cos a*(b-a)) by ring,abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 20000)]
-  linarith only [mul_le_mul_of_nonneg_left ht (by norm_num : (0:ℝ) ≤ 20000)]
-
-lemma omPlaceCoords (R : ℝ) (k : Fin 10) (p : C) (u v : ℝ) (h) :
-    place R ⟨(k,p,u,v),h⟩ = (1000*R*p.1.1 + (off R p u v).1, 1000*R*p.1.2 + (off R p u v).2.1,
-      1000*(k:ℝ)+20000*Real.sin (R*p.1.1)+v) := by
-  simp [place,curve,flat,bend,off,mul_assoc,Prod.mk_add_mk]
-
-section
-open OMA.S_mo_442266
-lemma omCircleCompact : CompactSpace C := by
-  change CompactSpace ↥({p : ℝ × ℝ | p.1^2 + p.2^2 = 1} : Set (ℝ × ℝ))
-  apply isCompact_iff_compactSpace.mp
-  apply (isCompact_Icc.prod isCompact_Icc : IsCompact ((Set.Icc (-1 : ℝ) 1) ×ˢ (Set.Icc (-1 : ℝ) 1))).of_isClosed_subset
-  · apply isClosed_eq <;> fun_prop
-  · rintro ⟨x,y⟩ (h : x^2+y^2=1)
-    change (-1 ≤ x ∧ x ≤ 1) ∧ -1 ≤ y ∧ y ≤ 1
-    constructor <;> constructor <;> nlinarith [sq_nonneg x, sq_nonneg y]
-end
-
-section
-open OMA.S_mo_442266
-lemma omTubeCompact (R : ℝ) : CompactSpace (Tube R) := by
-  letI : CompactSpace C := omCircleCompact
-  let S := {x : Fin 10 × C × ℝ × ℝ | sqLen (off R x.2.1 x.2.2.1 x.2.2.2) ≤ 1}
-  change CompactSpace ↥S
-  apply isCompact_iff_compactSpace.mp
-  apply (isCompact_univ.prod (isCompact_univ.prod (isCompact_Icc.prod isCompact_Icc)) : IsCompact ((Set.univ : Set (Fin 10)) ×ˢ ((Set.univ : Set C) ×ˢ ((Set.Icc (-30 : ℝ) 30) ×ˢ (Set.Icc (-1 : ℝ) 1))))).of_isClosed_subset
-  · dsimp only [S]; apply isClosed_le
-    · unfold sqLen off; fun_prop
-    · fun_prop
-  · rintro ⟨k,p,u,v⟩ h
-    obtain ⟨_,_,hv,hu⟩ := omBounds R p u v h
-    exact ⟨Set.mem_univ _, Set.mem_univ _, abs_le.mp hu, abs_le.mp hv⟩
-end
-
-section
-open OMA.S_mo_442266
-lemma omClosed (R : ℝ) (hi : Function.Injective (place R)) : Topology.IsClosedEmbedding (place R) := by
-  letI := omTubeCompact R
-  exact (omPlaceCont R).isClosedEmbedding hi
-end
-
-section
-open OMA.S_mo_442266
-lemma omTaylor (a b : ℝ) : |Real.sin b - Real.sin a - Real.cos a*(b-a)| ≤ (b-a)^2 := by
-  have mvt (x y : ℝ) (h : x < y) : ∃ c ∈ Set.Ioo x y, Real.sin y - Real.sin x = Real.cos c * (y-x) := by
-    obtain ⟨c,hc,hd⟩ := exists_hasDerivAt_eq_slope Real.sin Real.cos h Real.continuous_sin.continuousOn (fun t _ => Real.hasDerivAt_sin t)
-    exact ⟨c,hc,((eq_div_iff (sub_ne_zero.mpr h.ne')).mp hd).symm⟩
-  have aux (c : ℝ) (hd : Real.sin b - Real.sin a = Real.cos c * (b-a)) (hc : |c-a| ≤ |b-a|) : |Real.sin b - Real.sin a - Real.cos a*(b-a)| ≤ (b-a)^2 := by
-    have hh : |Real.cos c - Real.cos a| ≤ |c-a| := by simpa [Real.dist_eq] using Real.lipschitzWith_cos.dist_le_mul c a
-    rw [hd, ← sub_mul, abs_mul]
-    calc |Real.cos c - Real.cos a| * |b-a| ≤ |b-a| * |b-a| := mul_le_mul_of_nonneg_right (hh.trans hc) (abs_nonneg _)
-         _ = (b-a)^2 := by rw [←sq, sq_abs]
-  rcases lt_trichotomy a b with h | rfl | h
-  · obtain ⟨c,hc,hd⟩ := mvt a b h
-    apply aux c hd
-    rw [abs_of_nonneg (sub_nonneg.mpr hc.1.le), abs_of_nonneg (sub_nonneg.mpr h.le)]; linarith [hc.2]
-  · simp
-  · obtain ⟨c,hc,hd⟩ := mvt b a h
-    apply aux c (by linarith only [hd])
-    rw [abs_of_nonpos (sub_nonpos.mpr hc.2.le), abs_of_nonpos (sub_nonpos.mpr h.le)]; linarith [hc.1]
-end
-
-open OMA.S_mo_442266
-
-lemma omLayer (k l : Fin 10) (a b x y v w : ℝ) (hx : |x| ≤ 1) (hy : |y| ≤ 1)
-    (hv : |v| ≤ 1) (hw : |w| ≤ 1) (he : 1000*a+x=1000*b+y)
-    (hf : 1000*(k:ℝ)+20000*Real.sin a+v = 1000*(l:ℝ)+20000*Real.sin b+w) : k=l := by
-  obtain ⟨hx₁,hx₂⟩ := abs_le.mp hx
-  obtain ⟨hy₁,hy₂⟩ := abs_le.mp hy
-  obtain ⟨hv₁,hv₂⟩ := abs_le.mp hv
-  obtain ⟨hw₁,hw₂⟩ := abs_le.mp hw
-  have hab : |a-b| ≤ 2/1000 := abs_le.mpr ⟨by linarith, by linarith⟩
-  obtain ⟨h₁,h₂⟩ := abs_le.mp ((Real.abs_sin_sub_sin_le a b).trans hab)
+private lemma layerEq (k l : Fin 10) (a b v w x y : ℝ)
+    (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hv : |v| ≤ 1) (hw : |w| ≤ 1)
+    (hd : 1000*(b-a) = x-y)
+    (hz : 1000*(k:ℝ) + 20000*Real.sin a + v =
+      1000*(l:ℝ) + 20000*Real.sin b + w) : k = l := by
+  have hab : |b-a| ≤ 2/1000 := by
+    have hh := congrArg abs hd
+    rw [abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 1000)] at hh
+    linarith [abs_sub x y]
+  have hs := (Real.abs_sin_sub_sin_le b a).trans hab
+  have hk : |((k:ℝ) - (l:ℝ))| < 1 := by
+    apply abs_lt.mpr
+    obtain ⟨hs₁, hs₂⟩ := abs_le.mp hs
+    obtain ⟨hv₁, hv₂⟩ := abs_le.mp hv
+    obtain ⟨hw₁, hw₂⟩ := abs_le.mp hw
+    constructor <;> linarith
+  have hi : |((k:ℕ):ℤ) - ((l:ℕ):ℤ)| < 1 := by exact_mod_cast hk
   apply Fin.ext
-  rcases lt_trichotomy k.val l.val with hk | hk | hk
-  · have h : (k.val:ℝ)+1 ≤ (l.val:ℝ) := by exact_mod_cast hk
-    linarith
-  · exact hk
-  · have h : (l.val:ℝ)+1 ≤ (k.val:ℝ) := by exact_mod_cast hk
-    linarith
+  have hh := abs_lt.mp hi
+  omega
 
-lemma omChordZero (a b c d u v X Y Z : ℝ) (hx : a-c=X) (hy : b-d=Y) (hz : u-v=Z)
-    (hh : |a*X+b*Y+u*Z| ≤ (X^2+Y^2)/20)
-    (hi : |c*(-X)+d*(-Y)+v*(-Z)| ≤ ((-X)^2+(-Y)^2)/20) : X=0 ∧ Y=0 := by
-  have H := (abs_le.mp hh).2
-  have I := (abs_le.mp hi).2
-  have E : X^2+Y^2+Z^2 = (a*X+b*Y+u*Z)+(c*(-X)+d*(-Y)+v*(-Z)) := by linear_combination -X*hx - Y*hy - Z*hz
-  constructor <;> nlinarith only [E,H,I,sq_nonneg X,sq_nonneg Y,sq_nonneg Z]
+private lemma samePoint (R : ℝ) (hR : 1 ≤ R) (p q : C) (u v U V : ℝ)
+    (hu : |u| ≤ 22) (hU : |U| ≤ 22) (hv : |v| ≤ 1) (hV : |V| ≤ 1)
+    (hx : 1000*(R*p.1.1) + (u*p.1.1 - 20*Real.cos (R*p.1.1)*v) =
+      1000*(R*q.1.1) + (U*q.1.1 - 20*Real.cos (R*q.1.1)*V))
+    (hy : 1000*(R*p.1.2) + u*p.1.2 = 1000*(R*q.1.2) + U*q.1.2)
+    (hz : v - V = 20000*(Real.sin (R*q.1.1) - Real.sin (R*p.1.1))) :
+    p = q := by
+  let a := R*p.1.1
+  let b := R*q.1.1
+  let dx := q.1.1 - p.1.1
+  let dy := q.1.2 - p.1.2
+  let Q := dx^2 + dy^2
+  obtain ⟨c, hc, hca, hcb⟩ := sinSecant a b
+  let E := (Real.cos a - Real.cos c)*v - (Real.cos b - Real.cos c)*V
+  have hd : b-a = R*dx := by dsimp [a, b, dx]; ring
+  change v - V = 20000*(Real.sin b - Real.sin a) at hz
+  -- Dot the horizontal equality with the chord, using both unit-circle equations.
+  have hdot : (2000*R+u+U)*Q = -40*dx*(Real.cos a*v - Real.cos b*V) := by
+    change 1000*(R*p.1.1) + (u*p.1.1 - 20*Real.cos a*v) =
+      1000*(R*q.1.1) + (U*q.1.1 - 20*Real.cos b*V) at hx
+    dsimp only [Q, dx, dy]
+    linear_combination
+      -2*(q.1.1-p.1.1)*hx - 2*(q.1.2-p.1.2)*hy +
+        (U-u)*p.2 + (u-U)*q.2
+  -- The secant component contributes a square with the favorable sign.
+  have hsplit : Real.cos a*v - Real.cos b*V =
+      20000*R*(Real.cos c)^2*dx + E := by
+    calc
+      _ = Real.cos c*(v-V) + E := by dsimp [E]; ring
+      _ = _ := by rw [hz, hc, hd]; ring
+  have hE : |E| ≤ 2*(R*|dx|) := by
+    have hab : |b-a| = R*|dx| := by
+      rw [hd, abs_mul, abs_of_nonneg (by linarith : 0 ≤ R)]
+    have ha := (Real.abs_cos_sub_cos_le a c).trans (hab ▸ hca)
+    have hb := (Real.abs_cos_sub_cos_le b c).trans (hab ▸ hcb)
+    have hRdx : 0 ≤ R*|dx| := by positivity
+    have hav := mul_le_mul ha hv (abs_nonneg v) hRdx
+    have hbV := mul_le_mul hb hV (abs_nonneg V) hRdx
+    dsimp [E]
+    linarith only [abs_sub ((Real.cos a - Real.cos c)*v) ((Real.cos b - Real.cos c)*V),
+      (show |(Real.cos a - Real.cos c)*v| ≤ R*|dx| * 1 by rwa [abs_mul]),
+      (show |(Real.cos b - Real.cos c)*V| ≤ R*|dx| * 1 by rwa [abs_mul])]
+  have hdxE : |dx*E| ≤ 2*R*dx^2 := by
+    rw [abs_mul]
+    calc
+      _ ≤ |dx| * (2*(R*|dx|)) := mul_le_mul_of_nonneg_left hE (abs_nonneg dx)
+      _ = 2*R*dx^2 := by rw [← sq_abs dx]; ring
+  have hQ : 0 ≤ Q := by dsimp [Q]; positivity
+  have hprod : 0 ≤ 800000*R*(Real.cos c)^2*dx^2 := by positivity
+  have hineq : (2000*R+u+U)*Q ≤ 80*R*Q := by
+    rw [hsplit] at hdot
+    have hdy : 0 ≤ 80*R*dy^2 := by positivity
+    have haux := (abs_le.mp hdxE).1
+    dsimp only [Q] at *
+    linarith only [hdot, hprod, haux, hdy]
+  have hcoeff : 0 < 1920*R+u+U := by
+    linarith [(abs_le.mp hu).1, (abs_le.mp hU).1]
+  have hzero : Q = 0 := by
+    by_contra hn
+    have hh := mul_pos hcoeff (lt_of_le_of_ne hQ (Ne.symm hn))
+    linarith only [hh, hineq]
+  have hdx : dx = 0 := by
+    have : dx^2 = 0 := by dsimp [Q] at hzero; linarith only [hzero, sq_nonneg dx, sq_nonneg dy]
+    simpa using this
+  have hdy : dy = 0 := by
+    have : dy^2 = 0 := by dsimp [Q] at hzero; linarith only [hzero, sq_nonneg dx, sq_nonneg dy]
+    simpa using this
+  exact Subtype.ext (Prod.ext (sub_eq_zero.mp hdx).symm (sub_eq_zero.mp hdy).symm)
 
-lemma omSameUV (R : ℝ) (p : C) (u s v : ℝ) (hx : (off R p u v).1 = (off R p s v).1)
-    (hy : (off R p u v).2.1 = (off R p s v).2.1) : u=s := by
-  dsimp [off] at hx hy
-  linear_combination p.1.1 * hx + p.1.2 * hy - (u-s) * p.property
-
-open OMA.S_mo_442266
-
-lemma omInjective (R : ℝ) (hR : 1 ≤ R) : Function.Injective (place R) := by
-  rintro ⟨⟨k,p,u,v⟩,h⟩ ⟨⟨l,q,s,w⟩,g⟩ he
-  rw [omPlaceCoords,omPlaceCoords] at he
-  obtain ⟨hx,hy,hz⟩ := (Prod.mk.inj he).imp_right Prod.mk.inj
-  obtain ⟨ha,_,hv,hu⟩ := omBounds R p u v h
-  obtain ⟨hc,_,hw,hs⟩ := omBounds R q s w g
-  have hk := omLayer k l (R*p.1.1) (R*q.1.1) _ _ _ _ ha hc hv hw (by linarith only [hx]) hz
+private lemma placeInjective (R : ℝ) (hR : 1 ≤ R) : Function.Injective (place R) := by
+  rintro ⟨⟨k,p,u,v⟩, hp⟩ ⟨⟨l,q,U,V⟩, hq⟩ he
+  have hx := congrArg Prod.fst he
+  have hy := congrArg (fun z : P => z.2.1) he
+  have hz := congrArg (fun z : P => z.2.2) he
+  change 1000*(R*p.1.1) + (u*p.1.1-20*Real.cos (R*p.1.1)*v) =
+    1000*(R*q.1.1) + (U*q.1.1-20*Real.cos (R*q.1.1)*V) at hx
+  change 1000*(R*p.1.2) + u*p.1.2 = 1000*(R*q.1.2) + U*q.1.2 at hy
+  change 1000*(k:ℝ)+20000*Real.sin (1000*(R*p.1.1)/1000)+v =
+    1000*(l:ℝ)+20000*Real.sin (1000*(R*q.1.1)/1000)+V at hz
+  rw [mul_div_cancel_left₀ _ (by norm_num : (1000:ℝ) ≠ 0),
+    mul_div_cancel_left₀ _ (by norm_num : (1000:ℝ) ≠ 0)] at hz
+  obtain ⟨hpx, hv, hu⟩ := offsetBounds R p u v hp
+  obtain ⟨hqx, hV, hU⟩ := offsetBounds R q U V hq
+  have hkl := layerEq k l _ _ _ _ _ _ hpx hqx hv hV (by linarith only [hx]) hz
   subst l
-  let X := 1000*R*(q.1.1-p.1.1)
-  let Y := 1000*R*(q.1.2-p.1.2)
-  let Z := 20000*(Real.sin (R*q.1.1)-Real.sin (R*p.1.1))
-  have ht := omTrig _ _ X Z (by dsimp [X]; ring : X=1000*(R*q.1.1 - R*p.1.1)) rfl (omTaylor _ _)
-  have ht' := omTrig _ _ (-X) (-Z) (by dsimp [X]; ring : -X=1000*(R*p.1.1 - R*q.1.1)) (by dsimp [Z]; ring) (omTaylor _ _)
-  have d₁ := omDot R hR p q u v X Y Z hu hv rfl rfl ht
-  have d₂ := omDot R hR q p s w (-X) (-Y) (-Z) hs hw (by dsimp [X]; ring) (by dsimp [Y]; ring) ht'
-  obtain ⟨hX,hY⟩ := omChordZero _ _ _ _ _ _ X Y Z (by dsimp [X]; linarith only [hx]) (by dsimp [Y]; linarith only [hy]) (by dsimp [Z]; linarith only [hz]) d₁ d₂
-  have hne : 1000*R ≠ 0 := by positivity
-  have hp : p=q := by
-    apply Subtype.ext
-    apply Prod.ext <;> apply Eq.symm <;> apply sub_eq_zero.mp
-    · exact (mul_eq_zero.mp hX).resolve_left hne
-    · exact (mul_eq_zero.mp hY).resolve_left hne
+  have hpq := samePoint R hR p q u v U V hu hU hv hV hx hy (by linarith only [hz])
   subst q
-  have hvw : v=w := by linarith only [hz]
-  subst w
-  have hus : u=s := omSameUV R p u s v (by linarith only [hx]) (by linarith only [hy])
-  subst s
+  have hvV : v = V := by linarith only [hz]
+  subst V
+  have huU : u = U := by
+    have h := p.2
+    suffices (u-U)*(p.1.1^2+p.1.2^2) = 0 by rwa [h, mul_one, sub_eq_zero] at this
+    linear_combination p.1.1*hx + p.1.2*hy
+  subst U
   rfl
 
+private lemma circleCompact : CompactSpace C := by
+  apply isCompact_iff_compactSpace.mp
+  apply (isCompact_Icc.prod isCompact_Icc : IsCompact
+    (Icc (-1:ℝ) 1 ×ˢ Icc (-1:ℝ) 1)).of_isClosed_subset
+  · exact isClosed_eq (by fun_prop) continuous_const
+  · intro p hp
+    obtain ⟨hx, hy⟩ := unitBounds hp
+    exact ⟨abs_le.mp hx, abs_le.mp hy⟩
+
+private lemma tubeCompact (R : ℝ) : CompactSpace (Tube R) := by
+  let := circleCompact
+  apply isCompact_iff_compactSpace.mp
+  apply (isCompact_univ.prod (isCompact_univ.prod (isCompact_Icc.prod isCompact_Icc)) :
+    IsCompact ((univ : Set (Fin 10)) ×ˢ (univ : Set C) ×ˢ
+      Icc (-22:ℝ) 22 ×ˢ Icc (-1:ℝ) 1)).of_isClosed_subset
+  · refine isClosed_le (f := fun x : Fin 10 × C × ℝ × ℝ =>
+      sqLen (off R x.2.1 x.2.2.1 x.2.2.2)) (g := fun _ => (1:ℝ)) ?_ continuous_const
+    unfold sqLen off
+    dsimp
+    fun_prop
+  · rintro ⟨k,p,u,v⟩ h
+    obtain ⟨_, hv, hu⟩ := offsetBounds R p u v h
+    exact ⟨mem_univ _, mem_univ _, abs_le.mp hu, abs_le.mp hv⟩
+
+private lemma placeContinuous (R : ℝ) : Continuous (place R) := by
+  have hk : Continuous (fun k : Fin 10 => (k:ℝ)) := continuous_of_discreteTopology
+  unfold place curve bend flat off
+  dsimp only
+  fun_prop
+
+private noncomputable def bendHomeomorph : P ≃ₜ P where
+  toFun := bend
+  invFun x := (x.1, x.2.1, x.2.2 - 20000*Real.sin (x.1/1000))
+  left_inv := by
+    rintro ⟨x,y,z⟩
+    simp [bend]
+  right_inv := by
+    rintro ⟨x,y,z⟩
+    simp [bend]
+  continuous_toFun := by unfold bend; fun_prop
+  continuous_invFun := by fun_prop
+
+end OMA.Mo442266Proof
+
+open OMA.Mo442266Proof in
 theorem OMA.solution : type_of% @OMA.S_mo_442266.main := by
-  exact ⟨omHome,fun R hR => omClosed R (omInjective R hR)⟩
+  refine ⟨⟨bendHomeomorph, fun _ => rfl⟩, ?_⟩
+  intro R hR
+  let := tubeCompact R
+  exact (placeContinuous R).isClosedEmbedding (placeInjective R hR)
