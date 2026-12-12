@@ -1,53 +1,41 @@
 import FormalConjectures.OEIS.«206911»
 
-/-! Bounds for successive harmonic ranks via decreasing normalized exponentials. -/
+/-! Following the normalized exponentials in the previous proof by joshuadc11 and Genbox,
+use both monotone sequences for Euler's constant to bound the first difference. -/
 
--- SPDX-License-Identifier: Apache-2.0
--- Original proof: Genbox; preceding shorter proof: joshuadc11.
-
-open OeisA206911 Real
-
+open OeisA206911 Real in
 theorem OMA.solution : type_of% @OeisA206911.conjecture_1 := by
   intro n hn
-  by_cases hsmall : n < 5
-  · interval_cases n <;> norm_num [diff, a_1, a_2, a_3, a_4, a_5]
+  by_cases h : n < 5
+  · interval_cases n <;> norm_num [diff,a_1,a_2,a_3,a_4,a_5]
   let E (k : ℕ) := exp (harmonic k : ℝ)
-  have upper {j k : ℕ} (hj : 0 < j) (h : j ≤ k) : E k / k ≤ E j / j := by
-    have hk := hj.trans_le h
-    simpa only [E, eulerMascheroniSeq', if_neg hj.ne', if_neg hk.ne', exp_sub,
-      exp_log (Nat.cast_pos.mpr hj), exp_log (Nat.cast_pos.mpr hk)] using
-      exp_le_exp.mpr (strictAnti_eulerMascheroniSeq'.antitone h)
-  have base : E 5 ≤ 10 := by
-    have ha := a_5
-    change 5 + (⌊E 5 - 1⌋).toNat = 13 at ha
-    have hf : ⌊E 5 - 1⌋ ≤ 8 := by omega
-    have h := (sub_lt_iff_lt_add).mp (Int.floor_le_iff.mp hf)
-    norm_num at h
-    exact h.le
-  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  have hr : E n / n ≤ 2 :=
-    (upper (by decide : 0 < 5) (by omega : 5 ≤ n)).trans (by linarith only [base])
-  have hhi : E (n + 1) ≤ E n + 2 := by
-    have h := (div_le_iff₀ (by positivity : (0 : ℝ) < ↑(n + 1))).mp (upper hn (Nat.le_succ n))
-    rw [Nat.cast_add_one, mul_add, div_mul_cancel₀ _ hn'.ne', mul_one] at h
-    linarith
-  have low (k : ℕ) : (k : ℝ) + 1 ≤ E k := by
-    rw [← exp_log (by positivity : (0 : ℝ) < k + 1)]
-    exact exp_le_exp.mpr (by simpa only [Nat.cast_add_one] using log_add_one_le_harmonic k)
-  have hlo : E n + 1 ≤ E (n + 1) := by
-    have h := mul_le_mul (low n) (show ((n : ℝ) + 1)⁻¹ ≤ exp ((n + 1 : ℝ)⁻¹) - 1 by
-      linarith [add_one_le_exp ((n + 1 : ℝ)⁻¹)]) (by positivity) (by linarith [low n])
-    rw [mul_inv_cancel₀ (by positivity)] at h
-    have step : E (n + 1) = E n * exp ((n + 1 : ℝ)⁻¹) := by
-      simp [E, harmonic_succ, exp_add]
-    nlinarith only [h, step]
-  have fl : ⌊E n - 1⌋ + 1 ≤ ⌊E (n + 1) - 1⌋ :=
-    Int.le_floor.mpr (by push_cast; linarith [Int.floor_le (E n - 1)])
-  have fu : ⌊E (n + 1) - 1⌋ ≤ ⌊E n - 1⌋ + 2 :=
+  have pos : (0 : ℝ) < n := by positivity
+  have low := exp_le_exp.mpr (strictMono_eulerMascheroniSeq.monotone (Nat.zero_le n))
+  have inc := exp_le_exp.mpr (strictMono_eulerMascheroniSeq (Nat.lt_succ_self n)).le
+  have dec := exp_le_exp.mpr (strictAnti_eulerMascheroniSeq' (Nat.lt_succ_self n)).le
+  have top := exp_le_exp.mpr (strictAnti_eulerMascheroniSeq'.antitone (show 5 ≤ n by omega))
+  rw [eulerMascheroniSeq_zero,exp_zero] at low
+  simp only [eulerMascheroniSeq,eulerMascheroniSeq',if_neg (show n ≠ 0 by omega),
+    Nat.succ_ne_zero, Nat.ofNat_pos.ne', if_false, Nat.cast_add_one,
+    exp_sub,exp_log (by positivity : (0:ℝ) < n),
+    exp_log (by positivity : (0:ℝ) < n+1),exp_log (by positivity : (0:ℝ) < n+1+1)] at *
+  norm_num [exp_log (by norm_num : (0:ℝ) < 5)] at top
+  have b := a_5
+  change 5 + (⌊E 5 - 1⌋).toNat = 13 at b
+  have f := Int.floor_le_iff.mp (show ⌊E 5 - 1⌋ ≤ 8 by omega)
+  norm_num at f
+  field_simp at low inc dec top
+  norm_num [E] at f
+  have u : E n ≤ 2*n := by unfold E; nlinarith
+  have v : E (n+1) ≤ E n + 2 := by
+    apply le_of_mul_le_mul_left _ pos
+    unfold E at *
+    nlinarith
+  have lo : ⌊E n - 1⌋ + 1 ≤ ⌊E (n+1) - 1⌋ :=
+    Int.le_floor.mpr (by push_cast; unfold E; nlinarith [Int.floor_le (E n - 1)])
+  have hi : ⌊E (n+1) - 1⌋ ≤ ⌊E n - 1⌋ + 2 :=
     Int.floor_le_iff.mpr (by push_cast; linarith [Int.lt_floor_add_one (E n - 1)])
-  have fn (k : ℕ) : 0 ≤ ⌊E k - 1⌋ :=
-    Int.floor_nonneg.mpr (by linarith [low k, Nat.cast_nonneg (α := ℝ) k])
-  dsimp only [E] at fl fu fn
-  unfold diff a; push_cast
-  rw [Int.toNat_of_nonneg (fn (n + 1)), Int.toNat_of_nonneg (fn n)]
+  have : 0 ≤ ⌊E n - 1⌋ := Int.floor_nonneg.mpr (by unfold E; linarith)
+  unfold diff a
+  unfold E at lo hi this
   omega

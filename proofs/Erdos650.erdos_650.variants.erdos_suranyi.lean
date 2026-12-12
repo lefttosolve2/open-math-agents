@@ -1,7 +1,8 @@
 import FormalConjectures.ErdosProblems.«650»
 
-/-! Mapping each `a ∈ A` to its first two multiples `(u(a), v(a))` in `(x, x + 2N)` (with `v(N) = u(N)`)
-is injective, so `m ≤ |u(A)| * |v(A)|` and hence `max(|u(A)|, |v(A)|) ≥ ⌈√m⌉`. -/
+/-! Following the previous proof on main, mapping each `a ∈ A` to its first two multiples `(u(a), v(a))` in `(x, x + 2N)` (with `v(N) = u(N)`)
+is injective, so `m ≤ |u(A)| * |v(A)|` and hence `max(|u(A)|, |v(A)|) ≥ ⌈√m⌉`.
+Choose the larger image first, then lift one embedding to its preimages in A. -/
 
 open Finset
 
@@ -31,27 +32,32 @@ theorem OMA.solution : type_of% @Erdos650.erdos_650.variants.erdos_suranyi := by
       have hv : v a = v b := congrArg Prod.snd he
       have := (mem_Icc.mp (hA ha)).1; have := (mem_Icc.mp (hA hb)).1
       dsimp [v] at hv; split_ifs at hv <;> omega
-    have make (g : ℕ → ℕ) (hbig : m ≤ (A.image g).card ^ 2)
-        (hI : ∀ a ∈ A, (g a : ℝ) ∈ Set.Ioo x (x + 2 * N)) (hd : ∀ a, a ∣ g a) :
-        ∃ a b : Fin k → ℕ, Function.Injective a ∧ Function.Injective b ∧
-          (∀ i, a i ∈ A) ∧ (∀ i, (b i : ℝ) ∈ Set.Ioo x (x + 2 * N)) ∧ (∀ i, a i ∣ b i) := by
-      have hk : k ≤ (A.image g).card :=
-        Nat.ceil_le.2 ((Real.sqrt_le_left (by positivity)).2 (by exact_mod_cast hbig))
-      let e : Fin k ↪ ↥(A.image g) :=
-        (Fin.castLEEmb (by simpa using hk)).trans (Fintype.equivFin _).symm.toEmbedding
-      choose a ha hab using fun i => mem_image.mp (e i).2
-      have hga : Function.Injective (g ∘ a) := fun _ _ he =>
-        e.injective (Subtype.ext (by simpa [hab] using he))
-      exact ⟨a, g ∘ a, fun _ _ h => hga (congrArg g h), hga, ha, fun i => hI _ (ha i), fun i => hd _⟩
-    have hu_dvd (a) : a ∣ u a := dvd_add (dvd_mul_right _ _) dvd_rfl
-    rcases le_total (A.image u).card (A.image v).card with h | h
-    · refine make v (hcount.trans (by simpa [sq] using Nat.mul_le_mul_right _ h)) (fun a ha => ?_)
-        fun a => by dsimp [v]; split_ifs; exacts [hu_dvd a, dvd_add (hu_dvd a) dvd_rfl]
-      have ⟨h1, h2⟩ := hub ha; have ⟨hp, hl⟩ := mem_Icc.mp (hA ha)
-      dsimp [v]; split_ifs with he
-      · exact ⟨h1, by linarith [show (0 : ℝ) < a by exact_mod_cast hp, show (a : ℝ) ≤ N by exact_mod_cast hl]⟩
-      · exact ⟨by push_cast; linarith [show (0 : ℝ) < a by exact_mod_cast hp],
-          by push_cast; linarith [show (a : ℝ) < N by exact_mod_cast lt_of_le_of_ne hl he]⟩
-    · refine make u (hcount.trans (by simpa [sq] using Nat.mul_le_mul_left _ h)) (fun a ha => ?_) hu_dvd
-      have ⟨h1, h2⟩ := hub ha; have ⟨hp, hl⟩ := mem_Icc.mp (hA ha)
-      exact ⟨h1, by linarith [show (0 : ℝ) < a by exact_mod_cast hp, show (a : ℝ) ≤ N by exact_mod_cast hl]⟩
+    obtain ⟨g, hg, hbig⟩ : ∃ g, (g = u ∨ g = v) ∧ m ≤ (A.image g).card ^ 2 := by
+      rcases le_total (A.image u).card (A.image v).card with h | h
+      · exact ⟨v, .inr rfl, hcount.trans (by simpa [sq] using Nat.mul_le_mul_right _ h)⟩
+      · exact ⟨u, .inl rfl, hcount.trans (by simpa [sq] using Nat.mul_le_mul_left _ h)⟩
+    have hk : k ≤ (A.image g).card :=
+      Nat.ceil_le.2 ((Real.sqrt_le_left (by positivity)).2 (by exact_mod_cast hbig))
+    obtain ⟨e, he⟩ := Function.Embedding.exists_of_card_le_finset
+      (α := Fin k) (s := A.image g) (by simpa using hk)
+    choose a ha hab using fun i => mem_image.mp (he (Set.mem_range_self i))
+    have alt {b} (hb : b ∈ A) : g b = u b ∨ g b = u b + b ∧ b < N := by
+      have := (mem_Icc.mp (hA hb)).2
+      grind
+    refine ⟨a, e, fun i j hij => e.injective (by rw [← hab i, ← hab j, hij]), e.injective, ha, ?_, ?_⟩
+    · intro i
+      have ⟨h1, h2⟩ := hub (ha i)
+      have ⟨hp, hl⟩ := mem_Icc.mp (hA (ha i))
+      have hp' : (0 : ℝ) < a i := by exact_mod_cast hp
+      rw [← hab i]
+      rcases alt (ha i) with h | ⟨h, l⟩
+      · rw [h]
+        exact ⟨h1, by linarith [show (a i : ℝ) ≤ N by exact_mod_cast hl]⟩
+      · rw [h]
+        push_cast
+        constructor <;> linarith [show (a i : ℝ) < N by exact_mod_cast l]
+    · intro i
+      have d : a i ∣ u (a i) := dvd_add (dvd_mul_right _ _) dvd_rfl
+      rw [← hab i]
+      rcases alt (ha i) with h | ⟨h, _⟩ <;> rw [h]
+      exacts [d, dvd_add d dvd_rfl]
