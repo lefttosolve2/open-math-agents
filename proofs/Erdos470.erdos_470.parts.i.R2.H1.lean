@@ -1,9 +1,9 @@
 import OMAReductions.R_Erdos470_erdos_470_parts_i_R2
 
+-- Shortening of the proof by @Raimo33 (PR #22278).
 theorem OMA.solution : OMA.R_Erdos470_erdos_470_parts_i_R2.H1 := by
   intro m t E hm ht hmt hE hs hp hgap
-  have h := (ArithmeticFunction.isMultiplicative_sigma (k := 1)).map_mul_of_coprime hmt
-  simp only [ArithmeticFunction.sigma_one_apply] at h
+  have h := hmt.sum_divisors_mul
   rw [hs, Nat.mul_assoc, Nat.sum_divisors_eq_sum_properDivisors_add_self] at h
   refine ⟨⟨?_, ?_⟩, hm.mul ht⟩
   · show m * t < ∑ d ∈ (m * t).properDivisors, d
