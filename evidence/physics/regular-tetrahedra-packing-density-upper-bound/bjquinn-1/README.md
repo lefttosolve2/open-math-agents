@@ -3,10 +3,10 @@
 I get the following interval for the supremal upper density, allowing arbitrary rotations and translations.
 
 $$
-\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{18399}{18400}.
+\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{18049}{18050}.
 $$
 
-The contribution is the upper endpoint. It gives a minimum void fraction of $1/18400$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
+The contribution is the upper endpoint. It gives a minimum void fraction of $1/18050$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
 
 ## Method and sources
 
@@ -603,7 +603,7 @@ Work with a finite packing of $N$ regular unit tetrahedra. Count edge length sep
 
 $$
  r_j=j/50000,\qquad R_j=\sigma r_j,\qquad
- m_j=\max(m_*,2r_j),\qquad m_*=2.18\rho_*,\qquad \rho_*=tR_* .
+ m_j=\max(m_*,2r_j),\qquad m_*=2.142\rho_*,\qquad \rho_*=tR_* .
 $$
 
 Stars on radii denote the final level. At level $j$, trim $m_j$ from each end of each edge and delete the portions within distance $r_j$ of any point $p=v+Dr_j e$ from Section 4. Call these points shifted vertices and keep their body labels.
@@ -616,15 +616,15 @@ Use local units of length $r$ about a test center $p$. For a given body write $F
 
 | Test | Center | Unit $r$ | $M$ | $H$ | $h$ | $\lambda$ | $g$ |
 |---|---|---|---:|---:|---:|---:|---:|
-| I | Shifted vertex | $r_j$ | 2.00 | 2.30 | .75 | .413 | .204 |
-| II | Void point | $\rho_*$ | 2.18 | 2.43 | .80 | .296 | .191 |
+| I | Shifted vertex | $r_j$ | 2.00 | 2.40 | .75 | 2.015 | 1.000 |
+| II | Void point | $\rho_*$ | 2.142 | 2.43 | .80 | .296 | .191 |
 
 Use the following combinations of sphere fractions, denoted $F$ in each respective test:
 $$
- F^{\rm I}=.197F_{1.25}+.658F_{1.95}+.602F_{2.30},\qquad
+ F^{\rm I}=.755F_{1.18}+1.831F_{1.77}+1.666F_{2.12}+2.826F_{2.40},\qquad
  F^{\rm II}=.300F_{1.60}+.180F_{2.10}+.816F_{2.43}.
 $$
-A piece can miss part of the large sphere due to its end face even if it covers a large part of a smaller sphere. Conversely, a distant edge can miss much of the small sphere. Using the sum gives one inequality for both cases.
+A piece can miss part of the large sphere due to its end face even if it covers a large part of a smaller sphere. Conversely, a distant edge can miss much of the small sphere. Using the sum gives one inequality for both cases. The absolute scale of the coefficients in test I is immaterial since we divide by $g$. Here we set $g=1$ and use four radii to reduce the bound on the length deleted per vertex. In test II the fixed trim is chosen to equal $1.19$ times the radius of the enlarged ball in Section 5.7.
 
 Test I applies to each body other than the one owning the shifted vertex. In test II use trim $m_*$ and include every body. We prove
 $$
@@ -690,7 +690,7 @@ $$
 
 In fact its inward normal has component $\sqrt{2/3}$ along the axis by the altitude and transverse component equal to minus half the sum of the incident inward normals, by the three pairwise dot products. Thus in either case we can impose the additional threshold $.816(M-b+w)-(x+y)/2$ for a lower bound on the sphere fraction. If no end plane cuts, imposing it only shrinks the region. For the volume upper bound ignore both end planes.
 
-**Interval check.** Cover $[-1,0]\times[-1,1]\times[0,2]$ in $(x,y,w)$ by recursive bisection. Intersect each box with the coordinate consequences of $x\le y$. Check the test I distance restriction at the lower corners where the squared distance is largest. Bound $z^2$ below by the separate minima of its two squares, then round $b$ up by integer square root plus one grid unit. Trim the upper bound on $w$ to at most twice this bound. Omit boxes with no positive length possible. For every test sphere use the lower endpoints of $x,y$ and the above lower bound on the extra threshold, using upper endpoints for $b,x,y$ in it and the lower endpoint for $w$. For the volume use the upper endpoints of $x,y$. Test (6) with the upper endpoint of $w$, adding $.005$ in test II whenever the lower endpoint is at most $.36$. These comparisons suffice by monotonicity of intersection in every threshold. If unresolved, split the longest interval, ignoring the length coordinate when the extra threshold is at least $H$. The tests visit 23,532 and 35,364 boxes respectively.
+**Interval check.** Cover $[-1,0]\times[-1,1]\times[0,2]$ in $(x,y,w)$ by recursive bisection. Intersect each box with the coordinate consequences of $x\le y$. Check the test I distance restriction at the lower corners where the squared distance is largest. Bound $z^2$ below by the separate minima of its two squares, then round $b$ up by integer square root plus one grid unit. Trim the upper bound on $w$ to at most twice this bound. Omit boxes with no positive length possible. For every test sphere use the lower endpoints of $x,y$ and the above lower bound on the extra threshold, using upper endpoints for $b,x,y$ in it and the lower endpoint for $w$. For the volume use the upper endpoints of $x,y$. Test (6) with the upper endpoint of $w$, adding $.005$ in test II whenever the lower endpoint is at most $.36$. These comparisons suffice by monotonicity of intersection in every threshold. If unresolved, split the longest interval, ignoring the length coordinate when the extra threshold is at least $H$. The tests visit 136,745 and 132,659 boxes respectively.
 
 ### 5.4. Bodies with zero contributing length
 
@@ -702,13 +702,13 @@ Cover $[D/9,h]\times[-h,H]^2$ in $(a,b,c)$ for test I, rounding the initial lowe
 * For $e,f\ge0$, $B(-a_0,e)+B(-a_0,f)-C(-a_0)+B(-e,-f)$. This is inclusion-exclusion inside the first halfspace, enlarging the intersection of the two excluded regions by dropping that halfspace. Use $C(-a_0)=(2h^3-3a_0 h^2+a_0^3)/(4h^3)$.
 * $.043871(1+L/h)^3$, where $L$ is an upper bound on the common vertex distance obtained from Section 5.2 by replacing the sum in the square by $a_0+|e|+|f|$ and rounding up. The region is in a cone of solid fraction $\omega<.043871$ within radius $L+h$ of its apex.
 
-If none proves (6) with $w=0$, including the extra $.005$ in test II, bisect a longest side of the original box. The verifier visits 2,079 and 3,311 boxes respectively. All subdivisions in Sections 5.3 and 5.4 use closed intervals and reject unresolved cases at the grid limit.
+If none proves (6) with $w=0$, including the extra $.005$ in test II, bisect a longest side of the original box. The verifier visits 3,179 and 3,311 boxes respectively. All subdivisions in Sections 5.3 and 5.4 use closed intervals and reject unresolved cases at the grid limit.
 
 ### 5.5. Surviving length
 
 Throughout Section 5.5 take all parameters from test I. The shifted vertex's own tetrahedron supplies no affected edge, as $M>1+D$ and nonincident edges are at physical distance at least $\sqrt3/2$ from the vertex. The three incident halfspaces have equal thresholds $D/3$. The opposite face cannot cut any sphere in the test since $(H+D)r<.816$. Use $v_0$ for a lower bound on the owner's weighted sum of sphere fractions and $v_1$ for an upper bound on its small-ball fraction.
 
-For $v_0$, round the three equal thresholds down on the $1/C$ grid. Use Section 5.2 on each of the three spheres and add with the test I coefficients. For $v_1$, round the thresholds **up** to the same grid and call the result $d_0$. This enlargement of the three-plane region contains the center, so its occupied sphere fraction $f(R)$ is nonincreasing in radius by convexity. With $P_R$ the two-plane fraction at thresholds $(-d_0,-d_0)$ on a sphere of radius $R$, we have
+For $v_0$, round the three equal thresholds down on the $1/C$ grid. Use Section 5.2 on each of the four spheres and add with the test I coefficients. For $v_1$, round the thresholds **up** to the same grid and call the result $d_0$. This enlargement of the three-plane region contains the center, so its occupied sphere fraction $f(R)$ is nonincreasing in radius by convexity. With $P_R$ the two-plane fraction at thresholds $(-d_0,-d_0)$ on a sphere of radius $R$, we have
 $$
  f(R)=
  \begin{cases}
@@ -719,7 +719,7 @@ $$
 $$
 The middle line follows by inclusion-exclusion. The three excluded caps cannot all meet before $3d_0$ since their normal sum has length one. Each pair intersects in a region of fraction $P_R$. In the last line the common vertex is inside or on the sphere, so use (7) and complementation of the pair. Normalize each negative threshold by $R$ and round it upward, then add 200 units to the surface evaluation and divide by $2(\mathrm{PI}-1)$ for an upper bound on $P_R$.
 
-Partition the radius interval from zero to $h$ into $n=5000$ equal steps. Use the upper bound at the inner endpoint $jh/n$ of each shell with weight $((j+1)^3-j^3)/n^3$. This gives $v_1<.116260$. For test I the sum of the three sphere coefficients is $1.457$. The net cost $A_0/g$ defined below is less than $4.936792$.
+Partition the radius interval from zero to $h$ into $n=5000$ equal steps. Use the upper bound at the inner endpoint $jh/n$ of each shell with weight $((j+1)^3-j^3)/n^3$. This gives $v_1<.116260$. For test I the sum of the four sphere coefficients is $7.078$. The net cost $A_0/g$ defined below is less than $4.885840$.
 
 The solid angle of the unshifted vertex is $4\pi\omega$. We will also use the following elementary area estimate for test II. A ray of length $l$ reaching a sphere element $dS$ in direction $U$ subtends solid angle $(U\cdot\nu)dS/l^2$ at the vertex, with outward sphere normal $\nu$. Thus a cone from a vertex at distance at most $d$ inside a sphere of radius $T\rho_*$, uncut by the opposite face, occupies a fraction at least $\omega(1-d/(T\rho_*))^2$ by $U\cdot\nu\le1$ and $l\ge T\rho_*-d$.
 
@@ -727,7 +727,7 @@ Let $U_j(v)$ be the fraction of the ball of physical radius $hr_j$ about the shi
 
 $$
  \frac{2r_j}{g}\big(A_0+\lambda U_j(v)\big),
- \qquad A_0=1.457-v_0-\lambda(1-v_1).
+ \qquad A_0=7.078-v_0-\lambda(1-v_1).
 $$
 
 Even allowing repeated deletions, with $4N$ vertices the surviving length is at least
@@ -776,7 +776,7 @@ Let $\Omega$ be the void within distance $r'=(1+h_2)\rho$ of the bodies. It cont
 $$
  N S_0(4\pi/3)\varepsilon\ \le\ \int_\Omega(C(y)+P_0 k(y))\,dy ,
 $$
-with $(\lambda,g)=(.413,.204)$ from test I and
+with $(\lambda,g)=(2.015,1.000)$ from test I and
 $$
  P_0=\varepsilon\frac{2\lambda}{g}(\sigma/.75)^3\,3r_* <
  \frac{.005 L}{1+\lambda_2}.
@@ -791,7 +791,7 @@ Replacing the first term by $C(y)$ costs at most $\lambda_2 U(y)C(y)$. The next 
 
 ### 5.7. Test III on an enlarged ball
 
-Fix an arbitrary void point $z$. The total edge length with common trim $m_*$ in $B(z,r')$ is at most $2r'/.125$. To prove this, use units $r'$ and test sphere radius $H=1.90$ about $z$. Each contributing body has physical trim at least $1.19r'$ because $m_*=2.18\rho$ and $r'=1.80\rho$. We prove the sphere fraction is at least $.125 w/2$ for its total contributing length $w$ in these units. Sum over bodies to obtain the claim.
+Fix an arbitrary void point $z$. The total edge length with common trim $m_*$ in $B(z,r')$ is at most $2r'/.125$. To prove this, use units $r'$ and test sphere radius $H=1.90$ about $z$. Each contributing body has physical trim at least $1.19r'$ because $m_*=2.142\rho$ and $r'=1.80\rho$. We prove the sphere fraction is at least $.125 w/2$ for its total contributing length $w$ in these units. Sum over bodies to obtain the claim.
 
 As in Section 5.4, $3Hr'<.816$ implies the largest threshold exceeds $H$. Its plane cannot be incident to any edge meeting the unit ball. Write the other three sorted thresholds as $x\le y\le u$, clipping $u$ above at $H$. We need only $-1\le x\le0$ and $y\le1$, as any contributing point is in the body within the unit ball and two incident planes intersect that ball. Any of the three pairs among these remaining planes may contribute an edge. The edges can be counted together even when they come from a single vertex.
 
@@ -822,7 +822,7 @@ $$
 $$
 In particular $E/L<.00370$. The argument allows void to be highly clustered. There is no independence or uniformity assumption about the positions of the gaps.
 
-Dividing by occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio, using outward rounding in the program. The resulting empty fraction $\beta/(1+\beta)$ is greater than $1/18400$.
+Dividing by occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio, using outward rounding in the program. The resulting empty fraction $\beta/(1+\beta)$ is greater than $1/18050$.
 
 For an infinite packing take the finite subfamily meeting a ball of radius $A$. Finiteness follows from positive volume and bounded diameter. Its whole volume and all the void charged for this subfamily lie inside radius $A+1+r'$. Only emptiness relative to the finite subfamily is needed for this comparison. Thus the original occupied volume inside radius $A$ is at most the enlarged ball's volume divided by $1+\beta$. The enlargement factor tends to 1 uniformly in the center. The same argument works for cubes. Taking the upper limit and supremum gives the claimed upper bound.
 

@@ -1787,8 +1787,8 @@ def packing():
     require((3*B-Q(1,2))/2 < Q(".043871"))
     omega=(3*A-Q(1,2))/2
     # Test I about the shifted vertex.
-    price=[(125*C//100,197),(195*C//100,658),(230*C//100,602)]
-    pay,credit=413,204
+    price=[(118*C//100,755),(177*C//100,1831),(212*C//100,1666),(240*C//100,2826)]
+    pay,credit=2015,1000
     H,h,mt=price[-1][0],75*C//100,2*C
     require(price==sorted(price) and all(k>0 and r>3*h//2 for r,k in price))
     other_bodies(price,h,pay)
@@ -1796,7 +1796,7 @@ def packing():
     # Test II at a void point. Use the same sign convention as test I.
     price2=[(160*C//100,300),(210*C//100,180),(243*C//100,816)]
     pay2,credit2,extra=296,191,5
-    h2,mt2=80*C//100,218*C//100
+    h2,mt2=80*C//100,2142*C//1000
     require(price2==sorted(price2) and all(k>0 and r>3*h2//2 for r,k in price2))
     require(sum(k for r,k in price2)==1000+pay2)
     other_bodies(price2,h2,pay2,extra)
@@ -1857,7 +1857,7 @@ def packing():
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
     print("Reciprocal deficit, upper thousandths",int(1000*(1+beta)/beta)+1)
-    ceiling=Q(18399,18400)
+    ceiling=Q(18049,18050)
     require(1/(1+beta)<=ceiling)
     print(json.dumps({"interval":["4000/4671",str(ceiling)]}))
 
