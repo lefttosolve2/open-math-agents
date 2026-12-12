@@ -27,6 +27,8 @@ Conventions:
 - Following the PARI programs linked from the OEIS page, the crossing event is nonnegative
   (`0 ≤`) rather than strictly positive. At the stated twin prime it is numerically positive, so
   the distinction does not affect this term.
+- The asymptotic limit is taken along natural numbers. This is the usual integer-counting form;
+  the count is constant on each unit interval, so it is equivalent to the real-`x` formulation.
 - The first conjunct of the theorem is the twin-prime case of the first Hardy-Littlewood
   asymptotic prediction used in the OEIS definition. The second conjunct is the sharp first-term
   assertion `a(2) = 1369391`.
