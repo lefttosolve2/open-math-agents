@@ -1,5 +1,9 @@
 import OMAReductions.R_oeis_a356037_R2
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
 /-!
 Adding a tetrahedral summand translates the set of attainable sums by its value.
@@ -45,7 +49,6 @@ private theorem shiftedSlice_sound {bits offset start width i : ℕ}
     have heq : start + i - offset = i - (offset - start) := by omega
     exact ⟨by omega, heq ▸ hbit⟩
 
--- This union of shifted bitsets adapts @Genbox's proof of
 -- PollocksConjecture.pollock_tetrahedral.ncard_exceptions.
 private def extendMask (bits start width : ℕ) : ℕ → ℕ
   | 0 => 0
@@ -96,8 +99,6 @@ private theorem fullMask_bit {bits width i : ℕ} (h : bits = lowMask width) (hi
   rw [h, lowMask, Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
   exact decide_eq_true hi
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem initialMask : sumMask 129 343868 5 = lowMask 343868 := by
   decide +kernel
 
@@ -105,33 +106,25 @@ private theorem initialMask : sumMask 129 343868 5 = lowMask 343868 := by
 private def bandMask (start width : ℕ) : ℕ :=
   extendMask (sumMask 336 6250000 3) start width 533
 
-private theorem band_of_mask {start width n : ℕ} (h : bandMask start width = lowMask width)
-    (hlo : start ≤ n) (hhi : n < start + width) :
+private theorem band_of_mask {start width n : ℕ}
+    (hlo : start ≤ n := by omega) (h : bandMask start width = lowMask width := by decide +kernel) (hhi : n < start + width := by omega) :
     ∃ v : Fin 4 → ℕ, ∑ i, (v i).choose 3 = n := by
   have hbit := fullMask_bit h (show n - start < width by omega)
   unfold bandMask at hbit
   obtain ⟨v, hv⟩ := extendMask_sound 533 3 (sumMask_sound 336 6250000 3) hbit
   exact ⟨v, hv.trans (Nat.add_sub_of_le hlo)⟩
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private theorem band_coverage (n : ℕ) (hlo : 343868 ≤ n) (hhi : n ≤ 25000000) :
     ∃ v : Fin 4 → ℕ, ∑ i, (v i).choose 3 = n := by
   have hq : n / 4000000 < 7 := by omega
   interval_cases h : n / 4000000
-  · exact band_of_mask (width := 3656132) (by decide +kernel) hlo (by omega)
+  · exact band_of_mask (width := 3656132) hlo
   · exact band_of_mask (start := 4000000) (width := 4000000)
-      (by decide +kernel) (by omega) (by omega)
   · exact band_of_mask (start := 8000000) (width := 4000000)
-      (by decide +kernel) (by omega) (by omega)
   · exact band_of_mask (start := 12000000) (width := 4000000)
-      (by decide +kernel) (by omega) (by omega)
   · exact band_of_mask (start := 16000000) (width := 4000000)
-      (by decide +kernel) (by omega) (by omega)
   · exact band_of_mask (start := 20000000) (width := 4000000)
-      (by decide +kernel) (by omega) (by omega)
   · exact band_of_mask (start := 24000000) (width := 1000001)
-      (by decide +kernel) (by omega) (by omega)
 
 end OMA.R_oeis_a356037_R2
 

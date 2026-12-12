@@ -9,12 +9,6 @@ namespace ScratchR1H1R1H2R1H1
 open EuclideanGeometry MvPolynomial
 open scoped Classical
 
-private lemma line_eq_of_four_line {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²}
-    (hp : p ∈ L) (hq : q ∈ L) (hne : p ≠ q) : line[ℝ, p, q] = L := by
-  obtain ⟨⟨a, _, b, _, _, rfl⟩, _⟩ := hL
-  exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hne
-
 theorem r2_h2 :
     ∀ δ : ℝ, 0 < δ →
       ∀ S : Finset ℝ², ∀ F : MvPolynomial (Fin 2) ℝ,
@@ -34,8 +28,8 @@ theorem r2_h2 :
     obtain ⟨_, hxL1, hxF⟩ := Finset.mem_filter.mp hx1
     obtain ⟨_, hxL2, _⟩ := Finset.mem_filter.mp hx2
     have hxp : x ≠ p := fun h => hpF (h ▸ hxF)
-    have h1 : line[ℝ, p, x] = L1 := line_eq_of_four_line (hA L1 hL1).2.1 (hA L1 hL1).1 hxL1 hxp.symm
-    have h2 : line[ℝ, p, x] = L2 := line_eq_of_four_line (hA L2 hL2).2.1 (hA L2 hL2).1 hxL2 hxp.symm
+    have h1 : line[ℝ, p, x] = L1 := OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R1.line_through (hA L1 hL1).2.1 (hA L1 hL1).1 hxL1 hxp.symm
+    have h2 : line[ℝ, p, x] = L2 := OMA.R_Erdos101_erdos_101_R1_H1_R1_H2_R1_H1_R1.line_through (hA L2 hL2).2.1 (hA L2 hL2).1 hxL2 hxp.symm
     exact hne (h1.symm.trans h2)
   have hsub : A'.biUnion f ⊆ Z := by
     intro x hx
