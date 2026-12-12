@@ -1,115 +1,110 @@
 import OMAStatements.S_mo_447306
+import Mathlib
 
-open OMA.S_mo_447306
+/-!
+Source: https://mathoverflow.net/questions/447306
+This concerns the final density prediction in Veit Elser's post, the full registered claim. Venkat-RJ reported a matching disproof in #162530. The naming question lies outside this statement.
+From the November 2026 asternberg proof archive. Submitted for the length comparison only.
+-/
 
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_447306.main) := by
-  rintro ⟨n, _hn, C, hC, hB⟩
+/-! Project each centre to its coordinate parities. A nonzero parity difference
+of weight at most three has a lift of the same squared norm in either checkerboard
+coset: changing one odd coordinate from 1 to −1 switches the sum by two.
+Each parity word has at most two separated preimages. -/
+namespace CheckerboardProjection
+open Finset OMA.S_mo_447306
+variable {n : ℕ}
+
+private def bit (a : ℤ) : Bool := decide (a % 2 = 1)
+private def bits (x : Fin n → ℤ) (i : Fin n) := bit (x i)
+private def tag (x : Fin n → ℤ) := bit (∑ i, x i / 2)
+
+private lemma bit_eq {a b : ℤ} : bit a = bit b ↔ a % 2 = b % 2 := by
+  simp only [bit, decide_eq_decide]
+  omega
+
+private lemma half_sum {x y : Fin n → ℤ} (he : bits x = bits y) :
+    ∑ i, (x i-y i) = 2 * ((∑ i, x i/2) - ∑ i, y i/2) := by
+  rw [← sum_sub_distrib, mul_sum]
+  apply sum_congr rfl
+  intro i _
+  have h := bit_eq.mp (congrFun he i)
+  omega
+
+private lemma zero_lift {x y : Fin n → ℤ} (he : bits x = bits y) (ht : tag x = tag y) :
+    hasShortRepresentative (x-y) := by
+  refine ⟨0, ⟨?_, ?_⟩, ?_⟩
+  · intro i
+    have h := bit_eq.mp (congrFun he i)
+    change 2 ∣ x i - y i - 0
+    omega
+  · have h := bit_eq.mp ht
+    simp only [Pi.sub_apply, Pi.zero_apply, sub_zero, half_sum he]
+    omega
+  · simp
+
+private lemma short_lift (x y : Fin n → ℤ) (hne : bits x ≠ bits y)
+    (hs : hammingDist (bits x) (bits y) < 4) : hasShortRepresentative (x-y) := by
   classical
-  let p : IntVector (Fin n) → BinaryWord (Fin n) := fun x i => decide (x i % 2 = 1)
-  have par : ∀ u v : IntVector (Fin n), ∀ i, (p u i ≠ p v i ↔ (u i - v i) % 2 = 1) := by
-    intro u v i
-    rcases Int.emod_two_eq_zero_or_one (u i) with h1 | h1 <;>
-      rcases Int.emod_two_eq_zero_or_one (v i) with h2 | h2 <;>
-      simp [p, h1, h2] <;> omega
-  have key1 : ∀ x ∈ C, ∀ y ∈ C, x ≠ y → (∀ i, (x i - y i) % 2 = 0) →
-      (∑ i, (x i - y i)) % 4 = 2 := by
-    intro x hx y hy hxy hev
-    have h2 : (2:ℤ) ∣ ∑ i, (x i - y i) :=
-      Finset.dvd_sum (fun i _ => Int.dvd_of_emod_eq_zero (hev i))
-    obtain ⟨k, hk⟩ := h2
-    by_contra hne
-    apply hC x hx y hy hxy
-    refine ⟨0, ⟨fun i => ?_, ?_⟩, ?_⟩
-    · simp only [Pi.sub_apply, Pi.zero_apply, sub_zero]
-      exact Int.dvd_of_emod_eq_zero (hev i)
-    · simp only [Pi.sub_apply, Pi.zero_apply, sub_zero]
-      rw [hk]; omega
-    · simp
-  have key2 : ∀ x ∈ C, ∀ y ∈ C, p x ≠ p y → 4 ≤ hammingDist (p x) (p y) := by
-    intro x hx y hy hne
-    by_contra hlt
-    push_neg at hlt
-    obtain ⟨j, hj⟩ := Function.ne_iff.1 hne
-    have hjodd : (x j - y j) % 2 = 1 := (par x y j).1 hj
-    have hhd : hammingDist (p x) (p y) =
-        (Finset.univ.filter fun i => (x i - y i) % 2 = 1).card := by
-      unfold hammingDist
-      congr 1
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact par x y i
-    let z0 : IntVector (Fin n) := fun i => if (x i - y i) % 2 = 1 then 1 else 0
-    let t : ℤ := ∑ i, (x i - y i - z0 i)
-    let c : ℤ := if t % 4 = 0 then 1 else -1
-    let z : IntVector (Fin n) := fun i =>
-      if (x i - y i) % 2 = 1 then (if i = j then c else 1) else 0
-    have hteven : ∀ i, (x i - y i - z0 i) % 2 = 0 := by
-      intro i
-      simp only [z0]
-      split_ifs with h <;> omega
-    have ht2 : (2:ℤ) ∣ t := Finset.dvd_sum (fun i _ => Int.dvd_of_emod_eq_zero (hteven i))
-    have hsum : ∑ i, (x i - y i - z i) = t + (1 - c) := by
-      have e1 : ∑ i, (x i - y i - z i) = ∑ i, (x i - y i - z0 i) + ∑ i, (z0 i - z i) := by
-        rw [← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
+  let z : Fin n → ℤ := fun i => (x i-y i)%2
+  have hr (i : Fin n) : z i = 0 ∨ z i = 1 := by dsimp [z]; omega
+  have he (i : Fin n) : bits x i = bits y i ↔ z i = 0 := by
+    change bit (x i) = bit (y i) ↔ (x i-y i)%2 = 0
+    rw [bit_eq]
+    omega
+  have hnorm : (hammingDist (bits x) (bits y) : ℤ) = ∑ i, (z i)^2 := by
+    calc
+      _ = ∑ _i ∈ univ.filter (fun i => bits x i ≠ bits y i), (1:ℤ) := by simp [hammingDist]
+      _ = _ := by
+        rw [sum_filter]
+        apply sum_congr rfl
         intro i _
-        ring
-      rw [e1]
-      congr 1
-      rw [Finset.sum_eq_single j]
-      · simp [z0, z, hjodd]
-      · intro b _ hb
-        simp only [z0, z, if_neg hb]
-        split_ifs <;> ring
-      · simp
-    apply hC x hx y hy (fun h => hne (by rw [h]))
-    refine ⟨z, ⟨fun i => ?_, ?_⟩, ?_⟩
-    · simp only [Pi.sub_apply]
-      apply Int.dvd_of_emod_eq_zero
-      simp only [z]
-      split_ifs with h1 h2
-      · simp only [c]; split_ifs <;> omega
-      · omega
-      · omega
-    · simp only [Pi.sub_apply]
-      rw [hsum]
-      obtain ⟨k, hk⟩ := ht2
-      simp only [c]
-      split_ifs with h
-      · omega
-      · rw [hk] at h ⊢; omega
-    · have hz2 : ∀ i, z i ^ 2 = if (x i - y i) % 2 = 1 then 1 else 0 := by
-        intro i
-        simp only [z, c]
-        split_ifs <;> norm_num
-      simp only [hz2]
-      rw [Finset.sum_boole]
-      rw [← hhd]
-      exact_mod_cast hlt
-  have hBcode : IsBinaryCode (C.image p) := by
-    intro a ha b hb hab
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 ha
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.1 hb
-    exact key2 x hx y hy hab
-  have evens : ∀ u v : IntVector (Fin n), p u = p v → ∀ i, (u i - v i) % 2 = 0 := by
-    intro u v h i
-    have := (par u v i).not.1 (by rw [h]; simp)
+        rcases hr i with h|h <;> simp [he i,h]
+  have small : ∑ i, (z i)^2 < 4 := by exact_mod_cast hnorm ▸ (show (hammingDist (bits x) (bits y) : ℤ) < 4 by exact_mod_cast hs)
+  have two (i : Fin n) : 2 ∣ (x i-y i)-z i := by dsimp [z]; omega
+  have twos : 2 ∣ ∑ i, ((x i-y i)-z i) := Finset.dvd_sum fun i _ => two i
+  by_cases h4 : 4 ∣ ∑ i, ((x i-y i)-z i)
+  · exact ⟨z, ⟨two,h4⟩, small⟩
+  obtain ⟨j,hj⟩ := Function.ne_iff.mp hne
+  have hj' : z j = 1 := (hr j).resolve_left (fun h => hj ((he j).mpr h))
+  let z' : Fin n → ℤ := fun i => z i - if i = j then 2 else 0
+  refine ⟨z', ⟨?_,?_⟩,?_⟩
+  · intro i
+    change 2 ∣ x i-y i-(z i - if i=j then 2 else 0)
+    split_ifs <;> have := two i <;> omega
+  · have eqSum : (∑ i, (x i-y i-z' i)) = (∑ i, (x i-y i-z i)) + 2 := by
+      simp only [z', sub_sub_eq_add_sub, sub_sub]
+      simp [sub_eq_add_neg, add_assoc, sum_add_distrib, add_comm, add_left_comm]
+    change 4 ∣ ∑ i, (x i-y i-z' i)
+    rw [eqSum]
     omega
-  have hle : C.card ≤ 2 * (C.image p).card := by
-    apply Finset.card_le_mul_card_image C 2
-    intro a _
-    by_contra h
-    push_neg at h
-    obtain ⟨x, hx, y, hy, w, hw, hxy, hxw, hyw⟩ := Finset.two_lt_card.1 h
-    simp only [Finset.mem_filter] at hx hy hw
-    have h1 := key1 x hx.1 y hy.1 hxy (evens x y (hx.2.trans hy.2.symm))
-    have h2 := key1 y hy.1 w hw.1 hyw (evens y w (hy.2.trans hw.2.symm))
-    have h3 := key1 x hx.1 w hw.1 hxw (evens x w (hx.2.trans hw.2.symm))
-    have e : ∑ i, (x i - w i) = ∑ i, (x i - y i) + ∑ i, (y i - w i) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
-    omega
-  have := hB _ hBcode
+  · convert small using 1
+    apply sum_congr rfl
+    intro i _
+    by_cases e : i=j
+    · subst i; simp [z',hj']
+    · simp [z',e]
+
+end CheckerboardProjection
+
+open OMA.S_mo_447306 CheckerboardProjection Finset in
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_447306.main) := by
+  classical
+  rintro ⟨n,hn,C,sep,better⟩
+  let B := C.image bits
+  have code : IsBinaryCode B := by
+    intro a ha b hb hne
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp ha
+    obtain ⟨y,hy,rfl⟩ := mem_image.mp hb
+    by_contra! h
+    exact sep x hx y hy (fun e => hne (congrArg bits e)) (short_lift x y hne h)
+  have size : C.card ≤ (B ×ˢ (univ : Finset Bool)).card := by
+    apply card_le_card_of_injOn (fun x => (bits x, tag x))
+    · intro x hx
+      exact mem_product.mpr ⟨mem_image_of_mem _ hx, mem_univ _⟩
+    · intro x hx y hy eqn
+      by_contra h
+      exact sep x hx y hy h (zero_lift (congrArg Prod.fst eqn) (congrArg Prod.snd eqn))
+  have := better B code
+  simp only [card_product, card_univ, Fintype.card_bool] at size
   omega
