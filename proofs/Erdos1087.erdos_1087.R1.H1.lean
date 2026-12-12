@@ -36,13 +36,13 @@ private lemma quadratic_at_most_two_roots {A B C : ℝ} (hA : A ≠ 0) {S : Fins
     (hS : ∀ x ∈ S, A * x ^ 2 + B * x + C = 0) : S.card ≤ 2 := by
   by_contra hgt
   push Not at hgt
-  obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp (by omega : 1 < S.card)
+  obtain ⟨x, hx, y, hy, hxy⟩ := one_lt_card.mp (by omega : 1 < S.card)
   have hcard_er : 0 < ((S.erase x).erase y).card := by
-    rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hxy.symm, hy⟩),
-      Finset.card_erase_of_mem hx]
+    rw [card_erase_of_mem (mem_erase.mpr ⟨hxy.symm, hy⟩),
+      card_erase_of_mem hx]
     omega
-  obtain ⟨z, hz⟩ := Finset.card_pos.mp hcard_er
-  rw [Finset.mem_erase, Finset.mem_erase] at hz
+  obtain ⟨z, hz⟩ := card_pos.mp hcard_er
+  rw [mem_erase, mem_erase] at hz
   obtain ⟨hzy, hzx, hzS⟩ := hz
   have h1 := hS x hx
   have h2 := hS y hy
@@ -94,13 +94,13 @@ private lemma circle_inter_card_le_two {a b : ℝ²} (hab : a ≠ b) (r₁ r₂ 
       · exact h0eq
       · exact heq
     have hcard_eq : S.card = (S.image (fun c : ℝ² => c 1)).card :=
-      (Finset.card_image_of_injOn hinj).symm
+      (card_image_of_injOn hinj).symm
     rw [hcard_eq]
     have hA : 4 * (dx ^ 2 + dy ^ 2) ≠ 0 := by positivity
     refine quadratic_at_most_two_roots hA (B := -(4 * dy * (K - 2 * dx * a 0) + 8 * dx ^ 2 * a 1))
       (C := (K - 2 * dx * a 0) ^ 2 + 4 * dx ^ 2 * (a 1 ^ 2 - r₁ ^ 2)) ?_
     intro y hy
-    obtain ⟨c, hcS, rfl⟩ := Finset.mem_image.mp hy
+    obtain ⟨c, hcS, rfl⟩ := mem_image.mp hy
     have hl := hlin c hcS
     have hsq := dist_sq_coords a c
     rw [(hS c hcS).1] at hsq
@@ -128,13 +128,13 @@ private lemma circle_inter_card_le_two {a b : ℝ²} (hab : a ≠ b) (r₁ r₂ 
       · exact heq
       · exact h1eq
     have hcard_eq : S.card = (S.image (fun c : ℝ² => c 0)).card :=
-      (Finset.card_image_of_injOn hinj).symm
+      (card_image_of_injOn hinj).symm
     rw [hcard_eq]
     have hA : 4 * (dx ^ 2 + dy ^ 2) ≠ 0 := by positivity
     refine quadratic_at_most_two_roots hA (B := -(4 * dx * (K - 2 * dy * a 1) + 8 * dy ^ 2 * a 0))
       (C := (K - 2 * dy * a 1) ^ 2 + 4 * dy ^ 2 * (a 0 ^ 2 - r₁ ^ 2)) ?_
     intro x hx
-    obtain ⟨c, hcS, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨c, hcS, rfl⟩ := mem_image.mp hx
     have hl := hlin c hcS
     have hsq := dist_sq_coords a c
     rw [(hS c hcS).1] at hsq
@@ -153,23 +153,24 @@ private lemma fixed_dist_offDiag_bound (P : Finset ℝ²) (r : ℝ) :
       3 * (P.card : ℝ) ^ 3 := by
   classical
   set E := P.offDiag.filter (fun p => dist p.1 p.2 = r)
+  have hoff : P.offDiag.card ≤ P.card * P.card := by rw [offDiag_card]; exact Nat.sub_le _ _
   let N : ℝ² → Finset ℝ² := fun c => P.filter (fun a => a ≠ c ∧ dist a c = r)
   have hE_sum : E.card = ∑ c ∈ P, (N c).card := by
     have hbi : E.card = (P.biUnion (fun c => (N c).map ⟨fun a => (a, c), fun _ _ h => (Prod.mk.inj h).1⟩)).card := by
       congr 1
       ext ⟨a, c⟩
-      simp only [E, N, Finset.mem_filter, Finset.mem_offDiag, Finset.mem_biUnion, Finset.mem_map]
+      simp only [E, N, mem_filter, mem_offDiag, mem_biUnion, Finset.mem_map]
       constructor
       · rintro ⟨⟨ha, hc, hac⟩, hr⟩
         exact ⟨c, hc, a, ⟨ha, hac, hr⟩, rfl⟩
       · rintro ⟨c', hc', a', ⟨ha', hac', hr'⟩, h⟩
         rcases Prod.mk.inj h with ⟨rfl, rfl⟩
         exact ⟨⟨ha', hc', hac'⟩, hr'⟩
-    rw [hbi, Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun c _ => Finset.card_map _
+    rw [hbi, card_biUnion]
+    · refine sum_congr rfl fun c _ => card_map _
     · intro c₁ _ c₂ _ hne
       dsimp only [Function.onFun]
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro p hp1 hp2
       obtain ⟨_, _, rfl⟩ := Finset.mem_map.mp hp1
       obtain ⟨_, _, h2⟩ := Finset.mem_map.mp hp2
@@ -181,8 +182,8 @@ private lemma fixed_dist_offDiag_bound (P : Finset ℝ²) (r : ℝ) :
         (N c).offDiag.map ⟨fun p => (c, p), fun _ _ h => (Prod.mk.inj h).2⟩)).card := by
       congr 1
       ext ⟨c, a, b⟩
-      simp only [T, N, Finset.mem_filter, Finset.mem_product, Finset.mem_offDiag,
-        Finset.mem_biUnion, Finset.mem_map]
+      simp only [T, N, mem_filter, mem_product, mem_offDiag,
+        mem_biUnion, Finset.mem_map]
       constructor
       · rintro ⟨⟨hc, ha, hb, hab⟩, hac, hbc, hra, hrb⟩
         exact ⟨c, hc, (a, b), ⟨⟨ha, hac, hra⟩, ⟨hb, hbc, hrb⟩, hab⟩, rfl⟩
@@ -190,11 +191,11 @@ private lemma fixed_dist_offDiag_bound (P : Finset ℝ²) (r : ℝ) :
         rcases Prod.mk.inj h with ⟨rfl, h2⟩
         rcases Prod.mk.inj h2 with ⟨rfl, rfl⟩
         exact ⟨⟨hc', ha', hb', hab'⟩, hac', hbc', hra', hrb'⟩
-    rw [hbi, Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun c _ => Finset.card_map _
+    rw [hbi, card_biUnion]
+    · refine sum_congr rfl fun c _ => card_map _
     · intro c₁ _ c₂ _ hne
       dsimp only [Function.onFun]
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro x hx1 hx2
       obtain ⟨_, _, rfl⟩ := Finset.mem_map.mp hx1
       obtain ⟨_, _, h2⟩ := Finset.mem_map.mp hx2
@@ -205,8 +206,8 @@ private lemma fixed_dist_offDiag_bound (P : Finset ℝ²) (r : ℝ) :
           ⟨fun c => (c, p), fun _ _ h => (Prod.mk.inj h).1⟩)).card := by
       congr 1
       ext ⟨c, a, b⟩
-      simp only [T, Finset.mem_filter, Finset.mem_product, Finset.mem_offDiag,
-        Finset.mem_biUnion, Finset.mem_map]
+      simp only [T, mem_filter, mem_product, mem_offDiag,
+        mem_biUnion, Finset.mem_map]
       constructor
       · rintro ⟨⟨hc, ha, hb, hab⟩, hac, hbc, hra, hrb⟩
         exact ⟨(a, b), ⟨ha, hb, hab⟩, c, ⟨hc, hac, hbc, hra, hrb⟩, rfl⟩
@@ -215,36 +216,33 @@ private lemma fixed_dist_offDiag_bound (P : Finset ℝ²) (r : ℝ) :
         rcases Prod.mk.inj h2 with ⟨rfl, rfl⟩
         exact ⟨⟨hc', ha', hb', hab'⟩, hac', hbc', hra', hrb'⟩
     rw [hbi]
-    refine (Finset.card_biUnion_le).trans ?_
+    refine (card_biUnion_le).trans ?_
     calc
       ∑ p ∈ P.offDiag, ((P.filter (fun c => p.1 ≠ c ∧ p.2 ≠ c ∧ dist p.1 c = r ∧ dist p.2 c = r)).map _).card
           ≤ ∑ _p ∈ P.offDiag, 2 := by
-        refine Finset.sum_le_sum fun p hp => ?_
-        rw [Finset.card_map]
-        have hpne : p.1 ≠ p.2 := (Finset.mem_offDiag.mp hp).2.2
+        refine sum_le_sum fun p hp => ?_
+        rw [card_map]
+        have hpne : p.1 ≠ p.2 := (mem_offDiag.mp hp).2.2
         exact circle_inter_card_le_two hpne r r _ (fun c hc => by
-          have := (Finset.mem_filter.mp hc).2
+          have := (mem_filter.mp hc).2
           exact ⟨this.2.2.1, this.2.2.2⟩)
       _ = 2 * P.offDiag.card := by simp [mul_comm]
   have hsum_sq : (∑ c ∈ P, ((N c).card : ℝ) ^ 2) ≤ 2 * (P.card : ℝ) ^ 2 + (E.card : ℝ) := by
     have hnat : ∑ c ∈ P, (N c).card ^ 2 = T.card + E.card := by
-      rw [hT_left, hE_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun c _ => ?_
-      rw [Finset.offDiag_card]
+      rw [hT_left, hE_sum, ← sum_add_distrib]
+      refine sum_congr rfl fun c _ => ?_
+      rw [offDiag_card]
       have : (N c).card ≤ (N c).card * (N c).card := Nat.le_mul_self _
       have : (N c).card ^ 2 = (N c).card * (N c).card := sq _
       omega
-    have hoff : P.offDiag.card ≤ P.card * P.card := by
-      rw [Finset.offDiag_card]
-      exact Nat.sub_le _ _
     have hnat_le : ∑ c ∈ P, (N c).card ^ 2 ≤ 2 * (P.card * P.card) + E.card := by omega
     have hr : ((∑ c ∈ P, (N c).card ^ 2 : ℕ) : ℝ) ≤ ((2 * (P.card * P.card) + E.card : ℕ) : ℝ) := by
       exact_mod_cast hnat_le
     push_cast at hr
     linarith
   have hE_le : (E.card : ℝ) ≤ (P.card : ℝ) ^ 2 := by
-    have h1 : E.card ≤ P.offDiag.card := Finset.card_filter_le _ _
-    have h2 : P.offDiag.card ≤ P.card * P.card := by rw [Finset.offDiag_card]; exact Nat.sub_le _ _
+    have h1 : E.card ≤ P.offDiag.card := card_filter_le _ _
+    have h2 := hoff
     have h3 : E.card ≤ P.card * P.card := h1.trans h2
     have h4 : (E.card : ℝ) ≤ ((P.card * P.card : ℕ) : ℝ) := by exact_mod_cast h3
     push_cast at h4
@@ -268,20 +266,20 @@ private lemma sum_sq_equal_dist_pairs_bound (P : Finset ℝ²) :
         (P.offDiag.filter (fun p => dist p.1 p.2 = r)))).card := by
       congr 1
       ext ⟨p, q⟩
-      simp only [Q, D, distanceSet, Finset.mem_filter, Finset.mem_product, Finset.mem_biUnion,
-        Finset.mem_image]
+      simp only [Q, D, distanceSet, mem_filter, mem_product, mem_biUnion,
+        mem_image]
       constructor
       · rintro ⟨⟨hp, hq⟩, hdist⟩
         exact ⟨dist p.1 p.2, ⟨p, hp, rfl⟩, ⟨hp, rfl⟩, ⟨hq, hdist.symm⟩⟩
       · rintro ⟨r, _, ⟨hp, hr1⟩, ⟨hq, hr2⟩⟩
         exact ⟨⟨hp, hq⟩, hr1.trans hr2.symm⟩
-    rw [hbi, Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun r _ => by rw [Finset.card_product, sq]
+    rw [hbi, card_biUnion]
+    · refine sum_congr rfl fun r _ => by rw [card_product, sq]
     · intro r₁ _ r₂ _ hne
       dsimp only [Function.onFun]
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro pq h1 h2
-      simp only [Finset.mem_product, Finset.mem_filter] at h1 h2
+      simp only [mem_product, mem_filter] at h1 h2
       exact hne (h1.1.2.symm.trans h2.1.2)
   have hE_bound : ∀ r ∈ D,
       ((P.offDiag.filter (fun p => dist p.1 p.2 = r)).card : ℝ) ≤ 2 * (P.card : ℝ) ^ (3 / 2 : ℝ) := by
@@ -299,18 +297,18 @@ private lemma sum_sq_equal_dist_pairs_bound (P : Finset ℝ²) :
   have hsum_E : (∑ r ∈ D, ((P.offDiag.filter (fun p => dist p.1 p.2 = r)).card : ℝ)) =
       (P.offDiag.card : ℝ) := by
     have hnat : ∑ r ∈ D, (P.offDiag.filter (fun p => dist p.1 p.2 = r)).card = P.offDiag.card := by
-      rw [← Finset.card_biUnion]
+      rw [← card_biUnion]
       · congr 1
         ext p
-        simp only [D, distanceSet, Finset.mem_biUnion, Finset.mem_image, Finset.mem_filter]
+        simp only [D, distanceSet, mem_biUnion, mem_image, mem_filter]
         constructor
         · rintro ⟨_, _, hp, _⟩; exact hp
         · intro hp; exact ⟨dist p.1 p.2, ⟨p, hp, rfl⟩, hp, rfl⟩
       · intro r₁ _ r₂ _ hne
         dsimp only [Function.onFun]
-        rw [Finset.disjoint_left]
+        rw [disjoint_left]
         intro p h1 h2
-        exact hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
+        exact hne ((mem_filter.mp h1).2.symm.trans (mem_filter.mp h2).2)
     exact_mod_cast hnat
   have hP0 : (0 : ℝ) ≤ (P.card : ℝ) := Nat.cast_nonneg _
   have hQ_real : (Q.card : ℝ) = ∑ r ∈ D, ((P.offDiag.filter (fun p => dist p.1 p.2 = r)).card : ℝ) ^ 2 := by
@@ -320,14 +318,14 @@ private lemma sum_sq_equal_dist_pairs_bound (P : Finset ℝ²) :
     ∑ r ∈ D, ((P.offDiag.filter (fun p => dist p.1 p.2 = r)).card : ℝ) ^ 2
         ≤ ∑ r ∈ D, (2 * (P.card : ℝ) ^ (3 / 2 : ℝ)) *
           ((P.offDiag.filter (fun p => dist p.1 p.2 = r)).card : ℝ) := by
-      refine Finset.sum_le_sum fun r hr => ?_
+      refine sum_le_sum fun r hr => ?_
       rw [sq]
       exact mul_le_mul_of_nonneg_right (hE_bound r hr) (Nat.cast_nonneg _)
     _ = (2 * (P.card : ℝ) ^ (3 / 2 : ℝ)) * (P.offDiag.card : ℝ) := by
-      rw [← Finset.mul_sum, hsum_E]
+      rw [← mul_sum, hsum_E]
     _ ≤ (2 * (P.card : ℝ) ^ (3 / 2 : ℝ)) * (P.card : ℝ) ^ 2 := by
       have hoff : (P.offDiag.card : ℝ) ≤ (P.card : ℝ) ^ 2 := by
-        have h : P.offDiag.card ≤ P.card * P.card := by rw [Finset.offDiag_card]; exact Nat.sub_le _ _
+        have h : P.offDiag.card ≤ P.card * P.card := by rw [offDiag_card]; exact Nat.sub_le _ _
         have h' : (P.offDiag.card : ℝ) ≤ ((P.card * P.card : ℕ) : ℝ) := by exact_mod_cast h
         push_cast at h'; linarith
       exact mul_le_mul_of_nonneg_left hoff (by positivity)
@@ -344,6 +342,7 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
   classical
   set I := (P ×ˢ P.offDiag).filter (fun x => x.1 ≠ x.2.1 ∧ x.1 ≠ x.2.2 ∧
     dist x.1 x.2.1 = dist x.1 x.2.2)
+  have hoff : P.offDiag.card ≤ P.card * P.card := by rw [offDiag_card]; exact Nat.sub_le _ _
   let M : ℝ² × ℝ² → Finset ℝ² := fun bc =>
     P.filter (fun a => a ≠ bc.1 ∧ a ≠ bc.2 ∧ dist a bc.1 = dist a bc.2)
   have hI_sum : I.card = ∑ bc ∈ P.offDiag, (M bc).card := by
@@ -351,7 +350,7 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
         (M bc).map ⟨fun a => (a, bc), fun _ _ h => (Prod.mk.inj h).1⟩)).card := by
       congr 1
       ext ⟨a, b, c⟩
-      simp only [I, M, Finset.mem_filter, Finset.mem_product, Finset.mem_biUnion, Finset.mem_map]
+      simp only [I, M, mem_filter, mem_product, mem_biUnion, Finset.mem_map]
       constructor
       · rintro ⟨⟨ha, hbc⟩, hab, hac, hd⟩
         exact ⟨(b, c), hbc, a, ⟨ha, hab, hac, hd⟩, rfl⟩
@@ -359,11 +358,11 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
         rcases Prod.mk.inj h with ⟨rfl, h2⟩
         rcases Prod.mk.inj h2 with ⟨rfl, rfl⟩
         exact ⟨⟨ha', hbc'⟩, hab', hac', hd'⟩
-    rw [hbi, Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun bc _ => Finset.card_map _
+    rw [hbi, card_biUnion]
+    · refine sum_congr rfl fun bc _ => card_map _
     · intro bc₁ _ bc₂ _ hne
       dsimp only [Function.onFun]
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro x hx1 hx2
       obtain ⟨_, _, rfl⟩ := Finset.mem_map.mp hx1
       obtain ⟨_, _, h2⟩ := Finset.mem_map.mp hx2
@@ -376,8 +375,8 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
         (M bc).offDiag.map ⟨fun aa => (aa, bc), fun _ _ h => (Prod.mk.inj h).1⟩)).card := by
       congr 1
       ext ⟨⟨a₁, a₂⟩, ⟨b, c⟩⟩
-      simp only [W, M, Finset.mem_filter, Finset.mem_product, Finset.mem_offDiag,
-        Finset.mem_biUnion, Finset.mem_map]
+      simp only [W, M, mem_filter, mem_product, mem_offDiag,
+        mem_biUnion, Finset.mem_map]
       constructor
       · rintro ⟨⟨⟨ha1, ha2, ha12⟩, hb, hc, hbc⟩, h1, h2, h3, h4, hd1, hd2⟩
         exact ⟨(b, c), ⟨hb, hc, hbc⟩, (a₁, a₂), ⟨⟨ha1, h1, h2, hd1⟩, ⟨ha2, h3, h4, hd2⟩, ha12⟩, rfl⟩
@@ -387,11 +386,11 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
         rcases Prod.mk.inj hA with ⟨rfl, rfl⟩
         rcases Prod.mk.inj hB with ⟨rfl, rfl⟩
         exact ⟨⟨⟨ha1', ha2', ha12'⟩, hb', hc', hbc'⟩, h1, h2, h3, h4, hd1, hd2⟩
-    rw [hbi, Finset.card_biUnion]
-    · refine Finset.sum_congr rfl fun bc _ => Finset.card_map _
+    rw [hbi, card_biUnion]
+    · refine sum_congr rfl fun bc _ => card_map _
     · intro bc₁ _ bc₂ _ hne
       dsimp only [Function.onFun]
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       intro x hx1 hx2
       obtain ⟨_, _, rfl⟩ := Finset.mem_map.mp hx1
       obtain ⟨_, _, h2⟩ := Finset.mem_map.mp hx2
@@ -403,8 +402,8 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
           ⟨fun c => (ab.1, (ab.2, c)), fun _ _ h => (Prod.mk.inj (Prod.mk.inj h).2).2⟩)).card := by
       congr 1
       ext ⟨⟨a₁, a₂⟩, ⟨b, c⟩⟩
-      simp only [W, Finset.mem_filter, Finset.mem_product, Finset.mem_offDiag,
-        Finset.mem_biUnion, Finset.mem_map]
+      simp only [W, mem_filter, mem_product, mem_offDiag,
+        mem_biUnion, Finset.mem_map]
       constructor
       · rintro ⟨⟨⟨ha1, ha2, ha12⟩, hb, hc, hbc⟩, h1, h2, h3, h4, hd1, hd2⟩
         exact ⟨((a₁, a₂), b), ⟨⟨ha1, ha2, ha12⟩, hb⟩, c, ⟨hc, hbc, h1, h2, h3, h4, hd1, hd2⟩, rfl⟩
@@ -415,44 +414,43 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
         rcases Prod.mk.inj hB with ⟨rfl, rfl⟩
         exact ⟨⟨⟨ha1', ha2', ha12'⟩, hb', hc', hbc'⟩, h1, h2, h3, h4, hd1, hd2⟩
     rw [hbi]
-    refine (Finset.card_biUnion_le).trans ?_
+    refine (card_biUnion_le).trans ?_
     calc
       ∑ ab ∈ P.offDiag ×ˢ P, ((P.filter (fun c => ab.2 ≠ c ∧ ab.1.1 ≠ ab.2 ∧ ab.1.1 ≠ c ∧
           ab.1.2 ≠ ab.2 ∧ ab.1.2 ≠ c ∧ dist ab.1.1 ab.2 = dist ab.1.1 c ∧
           dist ab.1.2 ab.2 = dist ab.1.2 c)).map _).card
           ≤ ∑ _ab ∈ P.offDiag ×ˢ P, 1 := by
-        refine Finset.sum_le_sum fun ab hab => ?_
-        rw [Finset.card_map]
-        have ha12 : ab.1.1 ≠ ab.1.2 := (Finset.mem_offDiag.mp (Finset.mem_product.mp hab).1).2.2
+        refine sum_le_sum fun ab hab => ?_
+        rw [card_map]
+        have ha12 : ab.1.1 ≠ ab.1.2 := (mem_offDiag.mp (mem_product.mp hab).1).2.2
         set C := P.filter (fun c => ab.2 ≠ c ∧ ab.1.1 ≠ ab.2 ∧ ab.1.1 ≠ c ∧ ab.1.2 ≠ ab.2 ∧
           ab.1.2 ≠ c ∧ dist ab.1.1 ab.2 = dist ab.1.1 c ∧ dist ab.1.2 ab.2 = dist ab.1.2 c)
         have hnot : ab.2 ∉ C := by
           intro hm
-          exact (Finset.mem_filter.mp hm).2.1 rfl
+          exact (mem_filter.mp hm).2.1 rfl
         have hle2 : (insert ab.2 C).card ≤ 2 := by
           refine circle_inter_card_le_two ha12 (dist ab.1.1 ab.2) (dist ab.1.2 ab.2) _ ?_
           intro c hc
-          rw [Finset.mem_insert] at hc
+          rw [mem_insert] at hc
           rcases hc with rfl | hcC
           · exact ⟨rfl, rfl⟩
-          · have h := (Finset.mem_filter.mp hcC).2
+          · have h := (mem_filter.mp hcC).2
             exact ⟨h.2.2.2.2.2.1.symm, h.2.2.2.2.2.2.symm⟩
-        rw [Finset.card_insert_of_notMem hnot] at hle2
+        rw [card_insert_of_notMem hnot] at hle2
         omega
-      _ = P.offDiag.card * P.card := by simp [Finset.card_product]
+      _ = P.offDiag.card * P.card := by simp [card_product]
   have hsum_sq : (∑ bc ∈ P.offDiag, ((M bc).card : ℝ) ^ 2) ≤ 2 * (P.card : ℝ) ^ 3 := by
     have hnat : ∑ bc ∈ P.offDiag, (M bc).card ^ 2 = W.card + I.card := by
-      rw [hW_left, hI_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun bc _ => ?_
-      rw [Finset.offDiag_card]
+      rw [hW_left, hI_sum, ← sum_add_distrib]
+      refine sum_congr rfl fun bc _ => ?_
+      rw [offDiag_card]
       have : (M bc).card ≤ (M bc).card * (M bc).card := Nat.le_mul_self _
       have : (M bc).card ^ 2 = (M bc).card * (M bc).card := sq _
       omega
     have hI_le : I.card ≤ P.card * P.offDiag.card := by
-      have := Finset.card_filter_le (P ×ˢ P.offDiag) (fun x => x.1 ≠ x.2.1 ∧ x.1 ≠ x.2.2 ∧
+      have := card_filter_le (P ×ˢ P.offDiag) (fun x => x.1 ≠ x.2.1 ∧ x.1 ≠ x.2.2 ∧
         dist x.1 x.2.1 = dist x.1 x.2.2)
-      rwa [Finset.card_product] at this
-    have hoff : P.offDiag.card ≤ P.card * P.card := by rw [Finset.offDiag_card]; exact Nat.sub_le _ _
+      rwa [card_product] at this
     have hnat_le : ∑ bc ∈ P.offDiag, (M bc).card ^ 2 ≤ 2 * (P.card * P.card * P.card) := by
       have h1 : W.card ≤ P.card * P.card * P.card := by nlinarith
       have h2 : I.card ≤ P.card * P.card * P.card := by nlinarith
@@ -467,7 +465,7 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
   have hI_eq : (I.card : ℝ) = ∑ bc ∈ P.offDiag, ((M bc).card : ℝ) := by exact_mod_cast hI_sum
   have hP0 : (0 : ℝ) ≤ (P.card : ℝ) := Nat.cast_nonneg _
   have hoff_r : (P.offDiag.card : ℝ) ≤ (P.card : ℝ) ^ 2 := by
-    have h : P.offDiag.card ≤ P.card * P.card := by rw [Finset.offDiag_card]; exact Nat.sub_le _ _
+    have h := hoff
     have h' : (P.offDiag.card : ℝ) ≤ ((P.card * P.card : ℕ) : ℝ) := by exact_mod_cast h
     push_cast at h'; linarith
   have hsq : (I.card : ℝ) ^ 2 ≤ (2 * (P.card : ℝ) ^ (5 / 2 : ℝ)) ^ 2 := by
@@ -476,7 +474,7 @@ private lemma isosceles_triples_bound (P : Finset ℝ²) :
       norm_num
     rw [hrhs, hI_eq]
     have hnn : 0 ≤ ∑ bc ∈ P.offDiag, ((M bc).card : ℝ) ^ 2 :=
-      Finset.sum_nonneg fun _ _ => sq_nonneg _
+      sum_nonneg fun _ _ => sq_nonneg _
     nlinarith [pow_nonneg hP0 5]
   exact le_of_sq_le_sq hsq (by positivity)
 
@@ -493,21 +491,21 @@ private lemma exists_equal_dist_pairs_of_hasRepeatedDistance {S : Finset ℝ²}
   rw [hchoose] at hrep
   let pairDist : Finset ℝ² → ℝ := fun e =>
     if h : e.card = 2 then
-      let a := (Finset.card_eq_two.mp h).choose
-      let b := (Finset.card_eq_two.mp h).choose_spec.choose
+      let a := (card_eq_two.mp h).choose
+      let b := (card_eq_two.mp h).choose_spec.choose
       dist a b
     else 0
   have hpairDist_eq : ∀ {e : Finset ℝ²} {x y : ℝ²}, x ≠ y → e = {x, y} → pairDist e = dist x y := by
     intro e x y hxy he
-    have h2 : e.card = 2 := by rw [he, Finset.card_pair hxy]
+    have h2 : e.card = 2 := by rw [he, card_pair hxy]
     simp only [pairDist, dif_pos h2]
-    set a := (Finset.card_eq_two.mp h2).choose
-    set b := (Finset.card_eq_two.mp h2).choose_spec.choose
-    have hab := (Finset.card_eq_two.mp h2).choose_spec.choose_spec
+    set a := (card_eq_two.mp h2).choose
+    set b := (card_eq_two.mp h2).choose_spec.choose
+    have hab := (card_eq_two.mp h2).choose_spec.choose_spec
     have hset : ({a, b} : Finset ℝ²) = {x, y} := hab.2.symm.trans he
     have ha : a ∈ ({x, y} : Finset ℝ²) := by rw [← hset]; simp
     have hb : b ∈ ({x, y} : Finset ℝ²) := by rw [← hset]; simp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+    simp only [mem_insert, mem_singleton] at ha hb
     change dist a b = dist x y
     rcases ha with hax | hay <;> rcases hb with hbx | hby
     · exact absurd (hax.trans hbx.symm) hab.1
@@ -516,18 +514,18 @@ private lemma exists_equal_dist_pairs_of_hasRepeatedDistance {S : Finset ℝ²}
     · exact absurd (hay.trans hby.symm) hab.1
   have hmaps : Set.MapsTo pairDist (S.powersetCard 2 : Set (Finset ℝ²)) (distanceSet S : Set ℝ) := by
     intro e he
-    rw [Finset.mem_coe, Finset.mem_powersetCard] at he
-    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp he.2
-    rw [hpairDist_eq hxy rfl, Finset.mem_coe, distanceSet, Finset.mem_image]
-    exact ⟨(x, y), Finset.mem_offDiag.mpr ⟨he.1 (by simp), he.1 (by simp), hxy⟩, rfl⟩
+    rw [mem_coe, mem_powersetCard] at he
+    obtain ⟨x, y, hxy, rfl⟩ := card_eq_two.mp he.2
+    rw [hpairDist_eq hxy rfl, mem_coe, distanceSet, mem_image]
+    exact ⟨(x, y), mem_offDiag.mpr ⟨he.1 (by simp), he.1 (by simp), hxy⟩, rfl⟩
   have hlt : (distanceSet S).card < (S.powersetCard 2).card := by
-    rw [Finset.card_powersetCard, hcard, hchoose]
+    rw [card_powersetCard, hcard, hchoose]
     exact hrep
   obtain ⟨e₁, he₁, e₂, he₂, hne, heq⟩ :=
-    Finset.exists_ne_map_eq_of_card_lt_of_maps_to hlt hmaps
-  rw [Finset.mem_powersetCard] at he₁ he₂
-  obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp he₁.2
-  obtain ⟨c, d, hcd, rfl⟩ := Finset.card_eq_two.mp he₂.2
+    exists_ne_map_eq_of_card_lt_of_maps_to hlt hmaps
+  rw [mem_powersetCard] at he₁ he₂
+  obtain ⟨a, b, hab, rfl⟩ := card_eq_two.mp he₁.2
+  obtain ⟨c, d, hcd, rfl⟩ := card_eq_two.mp he₂.2
   rw [hpairDist_eq hab rfl, hpairDist_eq hcd rfl] at heq
   have haS : a ∈ S := he₁.1 (by simp)
   have hbS : b ∈ S := he₁.1 (by simp)
@@ -539,7 +537,7 @@ private lemma exists_equal_dist_pairs_of_hasRepeatedDistance {S : Finset ℝ²}
     exact Or.inl ⟨a, haS, b, hbS, d, hdS, hab, hcd, hbd, heq⟩
   by_cases had : a = d
   · subst had
-    have hbc : b ≠ c := fun h => hne (by rw [h, Finset.pair_comm])
+    have hbc : b ≠ c := fun h => hne (by rw [h, pair_comm])
     exact Or.inl ⟨a, haS, b, hbS, c, hcS, hab, hcd.symm, hbc, heq.trans (dist_comm _ _)⟩
   by_cases hbc : b = c
   · subst hbc
@@ -552,13 +550,13 @@ private lemma exists_equal_dist_pairs_of_hasRepeatedDistance {S : Finset ℝ²}
   refine ⟨a, haS, b, hbS, c, hcS, d, hdS, hab, hcd, hac, had, hbc, hbd, heq, ?_⟩
   have hsub : ({a, b, c, d} : Finset ℝ²) ⊆ S := by
     intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    simp only [mem_insert, mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl <;> assumption
   have hcard4 : ({a, b, c, d} : Finset ℝ²).card = 4 := by
-    rw [Finset.card_insert_of_notMem (by simp [hab, hac, had]),
-      Finset.card_insert_of_notMem (by simp [hbc, hbd]),
-      Finset.card_pair hcd]
-  exact (Finset.eq_of_subset_of_card_le hsub (by rw [hcard, hcard4])).symm
+    rw [card_insert_of_notMem (by simp [hab, hac, had]),
+      card_insert_of_notMem (by simp [hbc, hbd]),
+      card_pair hcd]
+  exact (eq_of_subset_of_card_le hsub (by rw [hcard, hcard4])).symm
 
 private lemma degenerateCount_le_bound (P : Finset ℝ²) :
     (Erdos1087.degenerateCount P : ℝ) ≤ 4 * (P.card : ℝ) ^ (7 / 2 : ℝ) := by
@@ -572,52 +570,52 @@ private lemma degenerateCount_le_bound (P : Finset ℝ²) :
   have hcover : (P.powersetCard 4).filter Erdos1087.HasRepeatedDistance ⊆
       (I ×ˢ P).image f₁ ∪ Q.image f₂ := by
     intro S hS
-    rw [Finset.mem_filter, Finset.mem_powersetCard] at hS
+    rw [mem_filter, mem_powersetCard] at hS
     obtain ⟨⟨hSP, hScard⟩, hrep⟩ := hS
-    rw [Finset.mem_union]
+    rw [mem_union]
     rcases exists_equal_dist_pairs_of_hasRepeatedDistance hScard hrep with
       ⟨a, ha, b, hb, c, hc, hab, hac, hbc, hd⟩ |
       ⟨a, ha, b, hb, c, hc, d, hd', hab, hcd, hac, had, hbc, hbd, hdist, hSeq⟩
     · left
       have hsub3 : ({a, b, c} : Finset ℝ²) ⊆ S := by
         intro x hx
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+        simp only [mem_insert, mem_singleton] at hx
         rcases hx with rfl | rfl | rfl <;> assumption
       have hcard3 : ({a, b, c} : Finset ℝ²).card = 3 := by
-        rw [Finset.card_insert_of_notMem (by simp [hab, hac]), Finset.card_pair hbc]
+        rw [card_insert_of_notMem (by simp [hab, hac]), card_pair hbc]
       have hsdiff : (S \ {a, b, c}).card = 1 := by
-        rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hsub3, hScard, hcard3]
-      obtain ⟨e, he⟩ := Finset.card_eq_one.mp hsdiff
+        rw [card_sdiff, inter_eq_left.mpr hsub3, hScard, hcard3]
+      obtain ⟨e, he⟩ := card_eq_one.mp hsdiff
       have he_mem : e ∈ S \ {a, b, c} := by rw [he]; simp
-      have heS : e ∈ S := (Finset.mem_sdiff.mp he_mem).1
+      have heS : e ∈ S := (mem_sdiff.mp he_mem).1
       have hSeq' : {a, b, c, e} = S := by
         ext x
-        simp only [Finset.mem_insert, Finset.mem_singleton]
+        simp only [mem_insert, mem_singleton]
         constructor
         · rintro (rfl | rfl | rfl | rfl) <;> assumption
         · intro hxS
           by_cases hxa : x = a; · exact Or.inl hxa
           by_cases hxb : x = b; · exact Or.inr (Or.inl hxb)
           by_cases hxc : x = c; · exact Or.inr (Or.inr (Or.inl hxc))
-          have hxs : x ∈ S \ {a, b, c} := Finset.mem_sdiff.mpr ⟨hxS, by simp [hxa, hxb, hxc]⟩
-          rw [he, Finset.mem_singleton] at hxs
+          have hxs : x ∈ S \ {a, b, c} := mem_sdiff.mpr ⟨hxS, by simp [hxa, hxb, hxc]⟩
+          rw [he, mem_singleton] at hxs
           exact Or.inr (Or.inr (Or.inr hxs))
-      refine Finset.mem_image.mpr ⟨((a, (b, c)), e), Finset.mem_product.mpr ⟨?_, hSP heS⟩, hSeq'⟩
-      exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hSP ha,
-        Finset.mem_offDiag.mpr ⟨hSP hb, hSP hc, hbc⟩⟩, hab, hac, hd⟩
+      refine mem_image.mpr ⟨((a, (b, c)), e), mem_product.mpr ⟨?_, hSP heS⟩, hSeq'⟩
+      exact mem_filter.mpr ⟨mem_product.mpr ⟨hSP ha,
+        mem_offDiag.mpr ⟨hSP hb, hSP hc, hbc⟩⟩, hab, hac, hd⟩
     · right
-      refine Finset.mem_image.mpr ⟨((a, b), (c, d)), ?_, hSeq.symm⟩
-      exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
-        ⟨Finset.mem_offDiag.mpr ⟨hSP ha, hSP hb, hab⟩,
-         Finset.mem_offDiag.mpr ⟨hSP hc, hSP hd', hcd⟩⟩, hdist⟩
+      refine mem_image.mpr ⟨((a, b), (c, d)), ?_, hSeq.symm⟩
+      exact mem_filter.mpr ⟨mem_product.mpr
+        ⟨mem_offDiag.mpr ⟨hSP ha, hSP hb, hab⟩,
+         mem_offDiag.mpr ⟨hSP hc, hSP hd', hcd⟩⟩, hdist⟩
   have hcard_le : ((P.powersetCard 4).filter Erdos1087.HasRepeatedDistance).card ≤
       I.card * P.card + Q.card := by
     calc
       ((P.powersetCard 4).filter Erdos1087.HasRepeatedDistance).card
-          ≤ ((I ×ˢ P).image f₁ ∪ Q.image f₂).card := Finset.card_le_card hcover
-      _ ≤ ((I ×ˢ P).image f₁).card + (Q.image f₂).card := Finset.card_union_le _ _
-      _ ≤ (I ×ˢ P).card + Q.card := Nat.add_le_add Finset.card_image_le Finset.card_image_le
-      _ = I.card * P.card + Q.card := by rw [Finset.card_product]
+          ≤ ((I ×ˢ P).image f₁ ∪ Q.image f₂).card := card_le_card hcover
+      _ ≤ ((I ×ˢ P).image f₁).card + (Q.image f₂).card := card_union_le _ _
+      _ ≤ (I ×ˢ P).card + Q.card := Nat.add_le_add card_image_le card_image_le
+      _ = I.card * P.card + Q.card := by rw [card_product]
   have hcast : (((P.powersetCard 4).filter Erdos1087.HasRepeatedDistance).card : ℝ) ≤
       (I.card : ℝ) * (P.card : ℝ) + (Q.card : ℝ) := by exact_mod_cast hcard_le
   have hI := isosceles_triples_bound P
