@@ -1,4 +1,5 @@
 import OMAStatements.S_arxiv_2608_09183
+open Finset
 
 open OMA.S_arxiv_2608_09183
 
@@ -9,39 +10,39 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2608_09183.main := by
       emultiplicity (Polynomial.cyclotomic d ℚ) (qFact k) = (k / d : ℕ) := by
     have hp := (Polynomial.cyclotomic.irreducible_rat (by omega : 0 < d)).prime
     unfold qFact
-    rw [Finset.emultiplicity_prod hp]
+    rw [emultiplicity_prod hp]
     by_cases hdk : d ≤ k
-    · rw [Finset.sum_eq_single d]
+    · rw [sum_eq_single d]
       · exact emultiplicity_pow_self_of_prime hp _
       · intro j _ hj
         rw [emultiplicity_pow hp, emultiplicity_eq_zero.mpr, mul_zero]
         exact fun dvd => hp.not_isUnit ((Polynomial.cyclotomic.isCoprime_rat (Ne.symm hj)).isUnit_of_dvd dvd)
-      · simp [Finset.mem_Icc, hd, hdk]
+      · simp [mem_Icc, hd, hdk]
     · rw [Nat.div_eq_of_lt (by omega : k < d)]
       push_cast
-      apply Finset.sum_eq_zero
+      apply sum_eq_zero
       intro j hj
-      have hjd : d ≠ j := by have := (Finset.mem_Icc.mp hj).2; omega
+      have hjd : d ≠ j := by have := (mem_Icc.mp hj).2; omega
       rw [emultiplicity_pow hp, emultiplicity_eq_zero.mpr, mul_zero]
       exact fun dvd => hp.not_isUnit ((Polynomial.cyclotomic.isCoprime_rat hjd).isUnit_of_dvd dvd)
   have denVal (d : ℕ) (hd : 2 ≤ d) (k : ℕ) (f : ℕ → ℕ) :
       emultiplicity (Polynomial.cyclotomic d ℚ) (denominator k f) =
-        ((∑ i ∈ Finset.range k, f i * (i / d) : ℕ) : ℕ∞) := by
+        ((∑ i ∈ range k, f i * (i / d) : ℕ) : ℕ∞) := by
     have hp := (Polynomial.cyclotomic.irreducible_rat (by omega : 0 < d)).prime
-    simp only [denominator, Finset.emultiplicity_prod hp, emultiplicity_pow hp, factVal d hd,
+    simp only [denominator, emultiplicity_prod hp, emultiplicity_pow hp, factVal d hd,
       Nat.cast_sum, Nat.cast_mul]
   have eqVal (d : ℕ) (hd : 2 ≤ d) :
-      n / d + ∑ i ∈ Finset.range m, c i * (i / d) =
-      m / d + ∑ i ∈ Finset.range n, b i * (i / d) := by
+      n / d + ∑ i ∈ range m, c i * (i / d) =
+      m / d + ∑ i ∈ range n, b i * (i / d) := by
     have hv := congrArg (emultiplicity (Polynomial.cyclotomic d ℚ)) h
     have hp := (Polynomial.cyclotomic.irreducible_rat (by omega : 0 < d)).prime
     simp only [emultiplicity_mul hp, factVal d hd, denVal d hd] at hv
     exact_mod_cast hv
   have vanish (k d : ℕ) (hkd : k ≤ d) (f : ℕ → ℕ) :
-      ∑ i ∈ Finset.range k, f i * (i / d) = 0 := by
-    apply Finset.sum_eq_zero
+      ∑ i ∈ range k, f i * (i / d) = 0 := by
+    apply sum_eq_zero
     intro i hi
-    have := Finset.mem_range.mp hi
+    have := mem_range.mp hi
     simp [Nat.div_eq_of_lt (by omega : i < d)]
   have hnm : n = m := by
     rcases lt_trichotomy n m with hlt | heq | hgt
@@ -57,45 +58,45 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2608_09183.main := by
   subst m
   have hhigh (k : ℕ) (hk : 2 ≤ k) : b k = c k := by
     by_contra bad
-    let s := (Finset.range n).filter fun j => 2 ≤ j ∧ b j ≠ c j
+    let s := (range n).filter fun j => 2 ≤ j ∧ b j ≠ c j
     have hkn : k < n := by
       by_contra! h'
       exact bad ((hb.2.2.1 k h').trans (hc.2.2.1 k h').symm)
-    have hks : k ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hkn, hk, bad⟩
+    have hks : k ∈ s := mem_filter.mpr ⟨mem_range.mpr hkn, hk, bad⟩
     let j := s.max' ⟨k,hks⟩
-    have hjs : j ∈ s := Finset.max'_mem _ _
-    obtain ⟨hjn,hj2,hne⟩ := Finset.mem_filter.mp hjs
+    have hjs : j ∈ s := max'_mem _ _
+    obtain ⟨hjn,hj2,hne⟩ := mem_filter.mp hjs
     have ve := eqVal j hj2
-    have same : ∑ i ∈ (Finset.range n).erase j, c i * (i / j) =
-        ∑ i ∈ (Finset.range n).erase j, b i * (i / j) := by
-      apply Finset.sum_congr rfl
+    have same : ∑ i ∈ (range n).erase j, c i * (i / j) =
+        ∑ i ∈ (range n).erase j, b i * (i / j) := by
+      apply sum_congr rfl
       intro i hi
-      obtain ⟨hij,hin⟩ := Finset.mem_erase.mp hi
+      obtain ⟨hij,hin⟩ := mem_erase.mp hi
       by_cases hlt : i < j
       · simp [Nat.div_eq_of_lt hlt]
       · have v : b i = c i := by
           by_contra hdiff
-          have his : i ∈ s := Finset.mem_filter.mpr ⟨hin, by omega, hdiff⟩
-          have := Finset.le_max' s i his
+          have his : i ∈ s := mem_filter.mpr ⟨hin, by omega, hdiff⟩
+          have := le_max' s i his
           change i ≤ j at this
           omega
         rw [v]
-    rw [← Finset.sum_erase_add _ _ hjn, ← Finset.sum_erase_add _ (fun i => b i * (i / j)) hjn,
+    rw [← sum_erase_add _ _ hjn, ← sum_erase_add _ (fun i => b i * (i / j)) hjn,
       same, Nat.div_self (by omega : 0 < j), Nat.mul_one, Nat.mul_one] at ve
     omega
   have hone : b 1 = c 1 := by
-    have hmem : 1 ∈ Finset.range n := Finset.mem_range.mpr (by have := hb.1; omega)
+    have hmem : 1 ∈ range n := mem_range.mpr (by have := hb.1; omega)
     have H := hb.2.2.2.trans hc.2.2.2.symm
-    have hs : ∑ i ∈ (Finset.range n).erase 1, i * b i =
-        ∑ i ∈ (Finset.range n).erase 1, i * c i := by
-      apply Finset.sum_congr rfl
+    have hs : ∑ i ∈ (range n).erase 1, i * b i =
+        ∑ i ∈ (range n).erase 1, i * c i := by
+      apply sum_congr rfl
       intro i hi
-      have := (Finset.mem_erase.mp hi).1
+      have := (mem_erase.mp hi).1
       rcases Nat.eq_zero_or_pos i with rfl | hpos
       · simp
       · rw [hhigh i (by omega)]
-    rw [← Finset.sum_erase_add _ (fun i => i * b i) hmem,
-      ← Finset.sum_erase_add _ (fun i => i * c i) hmem, hs] at H
+    rw [← sum_erase_add _ (fun i => i * b i) hmem,
+      ← sum_erase_add _ (fun i => i * c i) hmem, hs] at H
     simpa using H
   have hbc : b = c := by
     funext k
