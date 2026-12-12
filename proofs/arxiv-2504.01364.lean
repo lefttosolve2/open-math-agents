@@ -1,5 +1,5 @@
 import OMAStatements.S_arxiv_2504_01364
-import Mathlib
+open Finset
 
 /-!
 Disproof of Conjecture 10 of Berikkyzy, Hogenson, Kirsch, McDonald (arXiv:2504.01364).
@@ -21,19 +21,19 @@ namespace OMA.Arxiv250401364Disproof
 open OMA.S_arxiv_2504_01364
 
 theorem deg_A (a i c : ℕ) (x : Fin a) :
-    (Finset.univ.filter ((Gr a i c).Adj (Sum.inl x))).card = a + i + c - 1 := by
-  have : Finset.univ.filter ((Gr a i c).Adj (Sum.inl x)) = Finset.univ.erase (Sum.inl x) := by
+    (univ.filter ((Gr a i c).Adj (Sum.inl x))).card = a + i + c - 1 := by
+  have : univ.filter ((Gr a i c).Adj (Sum.inl x)) = univ.erase (Sum.inl x) := by
     ext u
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true]
+    simp only [mem_filter, mem_univ, true_and, mem_erase, and_true]
     show (Sum.inl x ≠ u ∧ _) ↔ _
     simp [part, eq_comm]
-  rw [this, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
+  rw [this, card_erase_of_mem (mem_univ _), card_univ]
   simp [Fintype.card_sum]
   omega
 
 theorem deg_B (a i c : ℕ) (y : Fin i) :
-    (Finset.univ.filter ((Gr a i c).Adj (Sum.inr (Sum.inl y)))).card = a := by
-  rw [Finset.card_filter, Fintype.sum_sum_type, Fintype.sum_sum_type]
+    (univ.filter ((Gr a i c).Adj (Sum.inr (Sum.inl y)))).card = a := by
+  rw [card_filter, Fintype.sum_sum_type, Fintype.sum_sum_type]
   have h1 : ∀ x : Fin a, (Gr a i c).Adj (Sum.inr (Sum.inl y)) (Sum.inl x) :=
     fun x => ⟨by simp, by simp [part]⟩
   have h2 : ∀ w : Fin i, ¬ (Gr a i c).Adj (Sum.inr (Sum.inl y)) (Sum.inr (Sum.inl w)) :=
@@ -43,18 +43,18 @@ theorem deg_B (a i c : ℕ) (y : Fin i) :
   simp [h1, h2, h3]
 
 theorem deg_C (a i c : ℕ) (z : Fin c) :
-    (Finset.univ.filter ((Gr a i c).Adj (Sum.inr (Sum.inr z)))).card = a + c - 1 := by
-  rw [Finset.card_filter, Fintype.sum_sum_type, Fintype.sum_sum_type]
+    (univ.filter ((Gr a i c).Adj (Sum.inr (Sum.inr z)))).card = a + c - 1 := by
+  rw [card_filter, Fintype.sum_sum_type, Fintype.sum_sum_type]
   have h1 : ∀ x : Fin a, (Gr a i c).Adj (Sum.inr (Sum.inr z)) (Sum.inl x) :=
     fun x => ⟨by simp, by simp [part]⟩
   have h2 : ∀ w : Fin i, ¬ (Gr a i c).Adj (Sum.inr (Sum.inr z)) (Sum.inr (Sum.inl w)) :=
     fun w h => by rcases h.2 with h | h | h <;> simp [part] at h
   have h3 : ∀ w : Fin c, (Gr a i c).Adj (Sum.inr (Sum.inr z)) (Sum.inr (Sum.inr w)) ↔ z ≠ w :=
     fun w => ⟨fun h hzw => h.1 (by rw [hzw]), fun h => ⟨by simpa using h, by simp [part]⟩⟩
-  simp only [h1, h2, h3, if_true, if_false, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    smul_eq_mul, mul_one, Finset.sum_const_zero, zero_add]
-  rw [← Finset.card_filter, Finset.filter_ne, Finset.card_erase_of_mem (Finset.mem_univ _),
-    Finset.card_univ, Fintype.card_fin]
+  simp only [h1, h2, h3, if_true, if_false, sum_const, card_univ, Fintype.card_fin,
+    smul_eq_mul, mul_one, sum_const_zero, zero_add]
+  rw [← card_filter, filter_ne, card_erase_of_mem (mem_univ _),
+    card_univ, Fintype.card_fin]
   have : 0 < c := Fin.pos z
   omega
 
@@ -64,7 +64,7 @@ theorem st_formula {a i c : ℕ} (a' i' c' n1 n2 t : ℕ) (ha : a = a') (hi : i 
   subst ha hi hc h1 h2
   unfold st
   rw [if_neg ht, Fintype.sum_sum_type, Fintype.sum_sum_type]
-  simp only [deg_A, deg_B, deg_C, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+  simp only [deg_A, deg_B, deg_C, sum_const, card_univ, Fintype.card_fin,
     smul_eq_mul]
   ring
 
