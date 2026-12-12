@@ -39,17 +39,6 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     page.on("console", (m) => { if (m.type() === "error" && !/github\.com\/.*\.png|Failed to load resource.*404/.test(m.text())) errors.push("console: " + m.text()); });
     page.on("requestfailed", (r) => { let h = ""; try { h = new URL(r.url()).hostname; } catch {} if (!(h === "github.com" || h.endsWith(".github.com") || h.endsWith(".githubusercontent.com"))) errors.push("requestfailed: " + r.url()); });
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
-    if (label === "phone") {
-      ok(`phone ${path} has no horizontal scroll`, overflow <= 1, `overflow ${overflow}px`);
-      const clipped = await page.locator(".action-table .action-links a, .pi-amt").evaluateAll((elements) => elements
-        .filter((element) => {
-          const box = element.getBoundingClientRect();
-          return box.left < 0 || box.right > document.documentElement.clientWidth + 1;
-        }).slice(0, 5).map((element) => element.textContent.trim()));
-      ok(`phone ${path} actions and prize amounts fit`, clipped.length === 0, clipped.join(", "));
-    }
     if (path === "/papers" || path === "/papers/wanted") {
       const rows = page.locator("main tbody tr").filter({ has: page.getByRole("link", { name: "volunteer", exact: true }) });
       const correct = await rows.evaluateAll((entries) => entries.every((row) => {
@@ -62,6 +51,17 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
           url.searchParams.get("q") === `is:pr is:open in:title,body "write-up" ${JSON.stringify(id)}`;
       }));
       ok(`${label} ${path} pairs volunteer actions with a draft search for the same result`, correct);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
+    if (label === "phone") {
+      ok(`phone ${path} has no horizontal scroll`, overflow <= 1, `overflow ${overflow}px`);
+      const clipped = await page.locator(".action-table .action-links a, .pi-amt").evaluateAll((elements) => elements
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          return box.left < 0 || box.right > document.documentElement.clientWidth + 1;
+        }).slice(0, 5).map((element) => element.textContent.trim()));
+      ok(`phone ${path} actions and prize amounts fit`, clipped.length === 0, clipped.join(", "));
     }
     await page.close();
   }
