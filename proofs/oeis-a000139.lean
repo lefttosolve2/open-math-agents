@@ -1,47 +1,33 @@
 import OMAStatements.S_oeis_a000139
 
--- Problem: A000139
--- Statement: statements/oeis-a000139.lean
--- First Lean proof in #7393. The factorial identity and parity reduction below
--- come from the shortenings in #14936 and #144151. Conjecture by Peter Bala.
-
-/-!
-The factorial quotient has the same parity as `Nat.choose (3 * n) (n + 1)`.
-Lucas's theorem reduces oddness to the absence of a binary carry.
-The parity characterization is recorded at https://oeis.org/A324964.
--/
-
+-- Statement by @Heart-galaxy. The binary part follows the previous proof
+-- (shortenings #14936 and #144151). For the quotient, first cancel both
+-- factorials, then use adjacent entries from Pascal's triangle.
 namespace OMA.S_oeis_a000139
+open Nat
 
-/-- An integer identity for the factorial quotient. -/
-private lemma quotient_identity (n : ℕ) :
-    a n + 8 * (3 * n + 1).choose n =
-      9 * (3 * n).choose n + (3 * n + 1).choose (n + 1) := by
-  have h1 := Nat.choose_mul_factorial_mul_factorial (show n ≤ 3 * n by omega)
-  have h2 := Nat.choose_mul_factorial_mul_factorial (show n ≤ 3 * n + 1 by omega)
-  have h3 := Nat.choose_mul_factorial_mul_factorial (show n + 1 ≤ 3 * n + 1 by omega)
-  rw [show 3 * n - n = 2 * n by omega] at h1
-  rw [show 3 * n + 1 - n = 2 * n + 1 by omega] at h2
-  rw [show 3 * n + 1 - (n + 1) = 2 * n by omega] at h3
-  unfold a
-  generalize hD : (2 * n + 1).factorial * (n + 1).factorial = D
-  have key : 2 * (3 * n).factorial + D * (8 * (3 * n + 1).choose n) =
-      D * (9 * (3 * n).choose n + (3 * n + 1).choose (n + 1)) := by
-    subst hD
-    simp only [Nat.factorial_succ] at h2 h3 ⊢
-    zify at h1 h2 h3 ⊢
-    linear_combination 8 * ((n : ℤ) + 1) * h2 - 9 * (2 * (n : ℤ) + 1) * ((n : ℤ) + 1) * h1 -
-      (2 * (n : ℤ) + 1) * h3
-  have hd : D ∣ 2 * (3 * n).factorial :=
-    (Nat.dvd_add_left (dvd_mul_right _ _)).mp (key ▸ dvd_mul_right _ _)
-  apply Nat.eq_of_mul_eq_mul_left (show 0 < D by rw [← hD]; positivity)
-  rw [mul_add, Nat.mul_div_cancel' hd, key]
-
-private lemma factorial_parity (n : ℕ) : Odd (a n) ↔ Odd ((3 * n).choose (n + 1)) := by
-  have h := quotient_identity n
-  rw [Nat.choose_succ_succ] at h
-  simp only [Nat.succ_eq_add_one] at h
-  rw [Nat.odd_iff, Nat.odd_iff]
+private lemma factorial_parity (n : ℕ) : Odd (a n) ↔ Odd ((3*n).choose (n+1)) := by
+  let d := (2*n+1)*(n+1)
+  have dp : 0 < d := by unfold d; positivity
+  have E : 2*(3*n).choose n + d*(8*(3*n+1).choose n) =
+      d*(10*(3*n).choose n + (3*n).choose (n+1)) := by
+    have h := choose_succ_right_eq (3*n) n
+    have g := choose_mul_succ_eq (3*n) n
+    rw [show 3*n-n = 2*n by omega] at h
+    rw [show 3*n+1-n = 2*n+1 by omega] at g
+    unfold d
+    zify at h g ⊢
+    linear_combination -(2*(n:ℤ)+1)*h - 8*((n:ℤ)+1)*g
+  have q := congrArg (· / d) E
+  simp only [Nat.add_mul_div_left _ _ dp, Nat.mul_div_cancel_left _ dp] at q
+  have h := add_choose_mul_factorial_mul_factorial (2*n) n
+  rw [show 2*n+n = 3*n by omega] at h
+  have ha : a n = 2*(3*n).choose n / d := by
+    conv_rhs => rw [← Nat.mul_div_mul_right _ _ (by positivity : 0 < n.factorial*(2*n).factorial)]
+    rw [a, ← h, factorial_succ (2*n), factorial_succ n]
+    unfold d
+    congr 1 <;> ring
+  rw [ha, Nat.odd_iff, Nat.odd_iff]
   omega
 
 /-- Lucas at two, testing only the low bit before recurring. -/
@@ -104,3 +90,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a000139.main := by
     omega
   · rw [show (n+1)/2/2 = n/4+1 by omega, show 3*n/2/2 = 3*(n/4)+2 by omega]
     simp [even_row, show n % 2 = 1 by omega, show n / 2 % 2 = 1 by omega]
+
+
