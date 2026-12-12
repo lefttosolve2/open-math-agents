@@ -64,7 +64,10 @@ NOW = dt.datetime.now(dt.timezone.utc)
 
 
 def api(path, method="GET", fields=None, paginate=False):
-    cmd = ["gh", "api", "-X", method, path, "-H", "Accept: application/vnd.github+json"]
+    # Review commands need rendered Markdown. Tally markers still need the raw body.
+    comments = method == "GET" and "/issues/" in path and "/comments?" in path
+    media = "application/vnd.github.full+json" if comments else "application/vnd.github+json"
+    cmd = ["gh", "api", "-X", method, path, "-H", "Accept: " + media]
     if paginate:
         cmd += ["--paginate", "--slurp"]
     inp = None

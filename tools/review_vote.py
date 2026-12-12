@@ -55,6 +55,7 @@ import re
 import sys
 import time
 import urllib.parse
+from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -120,6 +121,59 @@ KIND_LOOPHOLE = "only exploits a loophole"
 KIND_CONFIRM = "genuinely new"
 CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f​-‏‪-‮⁦-⁩]")
 URL = re.compile(r"https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:/[^\s<>\"'()\[\]`]*)?")
+
+
+class VoteParagraphs(HTMLParser):
+    """Plain lines in top-level GitHub paragraphs, excluding quoted, formatted and example text."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        if self.stack == ["p"]:
+            # An inline element at the start of a line is not a plain slash command.
+            self.text.append("\n" if tag == "br" else "\0")
+        if tag not in ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param",
+                       "source", "track", "wbr"):
+            self.stack.append(tag)
+
+    def handle_endtag(self, tag):
+        if self.stack and self.stack[-1] == tag:
+            self.stack.pop()
+            if not self.stack:
+                self.text.append("\n")
+
+    def handle_data(self, data):
+        if self.stack == ["p"]:
+            self.text.append(data)
+
+
+def review_command(comment):
+    """Last plain /confirm or /object in the comment. Read GitHub's rendering for multiline Markdown."""
+    def command(line):
+        word = (line.lower().split(maxsplit=1) or [""])[0].rstrip(".,:;")
+        return word if word in ("/confirm", "/object") else None
+
+    body = (comment.get("body") or "").splitlines()
+    candidates = {command(line) for line in body} - {None}
+    if not candidates:
+        return None
+    if len(body) == 1:
+        # A single-line command cannot be inside a fence; indenting it four columns makes it code.
+        return None if re.match(r"^(?: {4}| {0,3}\t)", body[0]) else command(body[0])
+    parsed = VoteParagraphs()
+    rendered = comment.get("body_html")
+    if not isinstance(rendered, str):
+        raise RuntimeError("missing rendered review comment; retry later")
+    parsed.feed(rendered)
+    parsed.close()
+    for line in reversed("".join(parsed.text).splitlines()):
+        vote = command(line)
+        if vote in candidates:
+            return vote
+    return None
 
 
 def sections(body):
@@ -422,11 +476,9 @@ def process(issue, ids, reviewed):
         u = c.get("user") or {}
         if u.get("type") != "User":
             continue
-        for line in (c.get("body") or "").splitlines():
-            # first word, so "/confirm checked the statement" counts; a quote ("> /confirm") or code does not
-            t = (line.strip().lower().split() or [""])[0].rstrip(".,:;")
-            if t in ("/confirm", "/object"):
-                cmds[u["login"]] = t
+        command = review_command(c)
+        if command:
+            cmds[u["login"]] = command
     confirms, objections, ignored = [], [], []
     for login, cmd in sorted(cmds.items()):
         if login.lower() == reporter.lower():
