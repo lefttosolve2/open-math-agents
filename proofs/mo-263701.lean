@@ -74,7 +74,7 @@ lemma D_ext {P Q : (ℕ → ℕ) → Prop} (h : D P) (e : ∀ v, P v ↔ Q v) : 
   obtain ⟨φ, h1, h2, h3⟩ := h
   exact ⟨φ, h1, h2, fun v => (h3 v).trans (e v)⟩
 
-lemma D_eq (s t : Tm) (hs : s.vars ⊆ Finset.range 6) (ht : t.vars ⊆ Finset.range 6) :
+lemma D_eq (s t : Tm) (hs : s.vars ⊆ Finset.range 6 := by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (ht : t.vars ⊆ Finset.range 6 := by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) :
     D (fun v => s.eval v = t.eval v) :=
   ⟨.eq s t, trivial, Finset.union_subset hs ht, fun _ => Iff.rfl⟩
 
@@ -90,8 +90,8 @@ lemma D_and {P Q : (ℕ → ℕ) → Prop} (hP : D P) (hQ : D Q) : D (fun v => P
 lemma D_or {P Q : (ℕ → ℕ) → Prop} (hP : D P) (hQ : D Q) : D (fun v => P v ∨ Q v) :=
   D_ext (D_neg (D_and (D_neg hP) (D_neg hQ))) (fun v => by tauto)
 
-lemma D_bex {P : (ℕ → ℕ) → Prop} (i : ℕ) (hi : i < 6) (t : Tm) (ht : t.vars ⊆ Finset.range 6)
-    (hit : i ∉ t.vars) (h : D P) :
+lemma D_bex {P : (ℕ → ℕ) → Prop} (i : ℕ) (t : Tm) (ht : t.vars ⊆ Finset.range 6)
+    (h : D P) (hit : i ∉ t.vars := by simp [Tm.vars]) (hi : i < 6 := by norm_num) :
     D (fun v => ∃ m, m ≤ t.eval v ∧ P (Function.update v i m)) := by
   obtain ⟨φ, h1, h2, h3⟩ := h
   refine ⟨.bex i t φ, ⟨hit, h1⟩, ?_, fun v => ?_⟩
@@ -108,7 +108,7 @@ lemma D_ren {P : (ℕ → ℕ) → Prop} (σ : ℕ → ℕ) (hσ : Function.Inje
   obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hx
   exact Finset.mem_range.2 (hK j (Finset.mem_range.1 (h2 hj)))
 
-lemma D_sw {P : (ℕ → ℕ) → Prop} (a b : ℕ) (ha : a < 6) (hb : b < 6) (h : D P) :
+lemma D_sw {P : (ℕ → ℕ) → Prop} (a b : ℕ) (h : D P) (ha : a < 6 := by norm_num) (hb : b < 6 := by norm_num) :
     D (fun v => P (v ∘ Equiv.swap a b)) :=
   D_ren _ (Equiv.injective _) (fun i hi => by rw [Equiv.swap_apply_def]; split_ifs <;> omega) h
 
@@ -136,11 +136,11 @@ lemma lt_iff_ex (a b : ℕ) : (∃ m, m ≤ b ∧ a + m + 1 = b) ↔ a < b :=
   ⟨fun ⟨m, _, h⟩ => by omega, fun h => ⟨b - a - 1, by omega, by omega⟩⟩
 
 lemma PairR : D (fun v => v 2 = Nat.pair (v 0) (v 1)) := by
-  have hlt := D_bex 3 (by norm_num) (.var 1) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-    (D_eq (.add (.add (.var 0) (.var 3)) .one) (.var 1) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega))
-  have h1 := D_and hlt (D_eq (.var 2) (.add (.mul (.var 1) (.var 1)) (.var 0)) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega))
+  have hlt := D_bex 3 (.var 1) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+    (D_eq (.add (.add (.var 0) (.var 3)) .one) (.var 1))
+  have h1 := D_and hlt (D_eq (.var 2) (.add (.mul (.var 1) (.var 1)) (.var 0)))
   have h2 := D_and (D_neg hlt)
-    (D_eq (.var 2) (.add (.add (.mul (.var 0) (.var 0)) (.var 0)) (.var 1)) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega))
+    (D_eq (.var 2) (.add (.add (.mul (.var 0) (.var 0)) (.var 0)) (.var 1)))
   refine D_ext (D_or h1 h2) (fun v => ?_)
   simp only [Tm.eval, Function.update_apply]
   simp only [show (0:ℕ) = 3 ↔ False by decide, show (1:ℕ) = 3 ↔ False by decide,
@@ -148,8 +148,8 @@ lemma PairR : D (fun v => v 2 = Nat.pair (v 0) (v 1)) := by
   by_cases h : v 0 < v 1 <;> simp [Nat.pair, h]
 
 lemma FL : D (fun v => v 1 = L (v 0)) := by
-  refine D_ext (D_bex 2 (by norm_num) (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-    (D_sw 0 1 (by norm_num) (by norm_num) (D_sw 1 2 (by norm_num) (by norm_num) PairR))) ?_
+  refine D_ext (D_bex 2 (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+    (D_sw 0 1 (D_sw 1 2 PairR))) ?_
   intro v
   constructor
   · rintro ⟨m, hm, h⟩
@@ -160,8 +160,8 @@ lemma FL : D (fun v => v 1 = L (v 0)) := by
     simp [Function.update_apply, Equiv.swap_apply_def, Tm.eval, h, L, R]
 
 lemma FR : D (fun v => v 1 = R (v 0)) := by
-  refine D_ext (D_bex 2 (by norm_num) (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-    (D_sw 0 2 (by norm_num) (by norm_num) PairR)) ?_
+  refine D_ext (D_bex 2 (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+    (D_sw 0 2 PairR)) ?_
   intro v
   constructor
   · rintro ⟨m, hm, h⟩
@@ -173,9 +173,9 @@ lemma FR : D (fun v => v 1 = R (v 0)) := by
 
 lemma Fn_comp {f g : ℕ → ℕ} (hf : D (fun v => v 1 = f (v 0))) (hg : D (fun v => v 1 = g (v 0)))
     (hle : ∀ x, f x ≤ x) : D (fun v => v 1 = g (f (v 0))) := by
-  refine D_ext (D_bex 2 (by norm_num) (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-    (D_and (D_sw 1 2 (by norm_num) (by norm_num) hf)
-      (D_sw 0 2 (by norm_num) (by norm_num) hg))) ?_
+  refine D_ext (D_bex 2 (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+    (D_and (D_sw 1 2 hf)
+      (D_sw 0 2 hg))) ?_
   intro v
   constructor
   · rintro ⟨m, hm, h1, h2⟩
@@ -192,7 +192,7 @@ lemma itL_le (j : ℕ) : ∀ z, L^[j] z ≤ z := by
 
 lemma FIt (j : ℕ) : D (fun v => v 1 = L^[j] (v 0)) := by
   induction j with
-  | zero => exact D_ext (D_eq (.var 1) (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)) (fun v => Iff.rfl)
+  | zero => exact D_ext (D_eq (.var 1) (.var 0)) (fun v => Iff.rfl)
   | succ j ih => exact D_ext (Fn_comp FL ih L_le) (fun v => Iff.rfl)
 
 def dec (z j : ℕ) : ℕ := R (L^[j] z)
@@ -263,7 +263,7 @@ lemma vars_tcol (t : Tm) : ∀ x ∈ (tcol t).vars, x = 0 := by
 lemma tcol_sub (t : Tm) : (tcol t).vars ⊆ Finset.range 6 := fun x hx => by
   have := vars_tcol t x hx; subst this; simp
 
-lemma tcol_nm (t : Tm) (i : ℕ) (hi : i ≠ 0) : i ∉ (tcol t).vars := fun hx =>
+lemma tcol_nm (t : Tm) (i : ℕ) (hi : i ≠ 0 := by norm_num) : i ∉ (tcol t).vars := fun hx =>
   hi (vars_tcol t i hx)
 
 lemma eval_mono (t : Tm) {v w : ℕ → ℕ} (h : ∀ j, v j ≤ w j) : t.eval v ≤ t.eval w := by
@@ -280,14 +280,14 @@ lemma eval_dec_le (t : Tm) (v : ℕ → ℕ) : t.eval (dec (v 0)) ≤ (tcol t).e
 lemma Ev (t : Tm) : D (fun v => v 1 = t.eval (dec (v 0))) := by
   induction t with
   | var j => exact D_ext (Fdec j) (fun v => Iff.rfl)
-  | zero => exact D_ext (D_eq (.var 1) .zero (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)) (fun v => Iff.rfl)
-  | one => exact D_ext (D_eq (.var 1) .one (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)) (fun v => Iff.rfl)
+  | zero => exact D_ext (D_eq (.var 1) .zero) (fun v => Iff.rfl)
+  | one => exact D_ext (D_eq (.var 1) .one) (fun v => Iff.rfl)
   | add s t hs ht =>
-    refine D_ext (D_bex 2 (by norm_num) (tcol s) (tcol_sub s) (tcol_nm s 2 (by norm_num))
-      (D_bex 3 (by norm_num) (tcol t) (tcol_sub t) (tcol_nm t 3 (by norm_num))
-        (D_and (D_sw 1 2 (by norm_num) (by norm_num) hs)
-          (D_and (D_sw 1 3 (by norm_num) (by norm_num) ht)
-            (D_eq (.var 1) (.add (.var 2) (.var 3)) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)))))) ?_
+    refine D_ext (D_bex 2 (tcol s) (tcol_sub s)
+      (D_bex 3 (tcol t) (tcol_sub t)
+        (D_and (D_sw 1 2 hs)
+          (D_and (D_sw 1 3 ht)
+            (D_eq (.var 1) (.add (.var 2) (.var 3))))) (tcol_nm t 3)) (tcol_nm s 2)) ?_
     intro v
     constructor
     · rintro ⟨a, ha, b, hb, h1, h2, h3⟩
@@ -300,11 +300,11 @@ lemma Ev (t : Tm) : D (fun v => v 1 = t.eval (dec (v 0))) := by
       all_goals simp [Function.update_apply, Equiv.swap_apply_def, Tm.eval]
       simpa [Tm.eval] using h
   | mul s t hs ht =>
-    refine D_ext (D_bex 2 (by norm_num) (tcol s) (tcol_sub s) (tcol_nm s 2 (by norm_num))
-      (D_bex 3 (by norm_num) (tcol t) (tcol_sub t) (tcol_nm t 3 (by norm_num))
-        (D_and (D_sw 1 2 (by norm_num) (by norm_num) hs)
-          (D_and (D_sw 1 3 (by norm_num) (by norm_num) ht)
-            (D_eq (.var 1) (.mul (.var 2) (.var 3)) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)))))) ?_
+    refine D_ext (D_bex 2 (tcol s) (tcol_sub s)
+      (D_bex 3 (tcol t) (tcol_sub t)
+        (D_and (D_sw 1 2 hs)
+          (D_and (D_sw 1 3 ht)
+            (D_eq (.var 1) (.mul (.var 2) (.var 3))))) (tcol_nm t 3)) (tcol_nm s 2)) ?_
     intro v
     constructor
     · rintro ⟨a, ha, b, hb, h1, h2, h3⟩
@@ -322,9 +322,9 @@ lemma Ev (t : Tm) : D (fun v => v 1 = t.eval (dec (v 0))) := by
 lemma U (i : ℕ) : D (fun v => v 2 = upd i (v 0) (v 1)) := by
   induction i with
   | zero =>
-    refine D_ext (D_bex 3 (by norm_num) (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-      (D_and (D_sw 1 3 (by norm_num) (by norm_num) FL)
-        (D_sw 0 3 (by norm_num) (by norm_num) PairR))) ?_
+    refine D_ext (D_bex 3 (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+      (D_and (D_sw 1 3 FL)
+        (D_sw 0 3 PairR))) ?_
     intro v
     constructor
     · rintro ⟨a, ha, h1, h2⟩
@@ -334,14 +334,14 @@ lemma U (i : ℕ) : D (fun v => v 2 = upd i (v 0) (v 1)) := by
       refine ⟨L (v 0), L_le _, ?_, ?_⟩ <;>
         simp [Function.update_apply, Equiv.swap_apply_def, Tm.eval, h, upd]
   | succ i ih =>
-    refine D_ext (D_bex 3 (by norm_num) (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-      (D_and (D_sw 1 3 (by norm_num) (by norm_num) FL)
-        (D_bex 4 (by norm_num) (.var 2) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-          (D_and (D_sw 2 4 (by norm_num) (by norm_num) (D_sw 0 3 (by norm_num) (by norm_num) ih))
-            (D_bex 5 (by norm_num) (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-              (D_and (D_sw 1 5 (by norm_num) (by norm_num) FR)
-                (D_sw 1 5 (by norm_num) (by norm_num)
-                  (D_sw 0 4 (by norm_num) (by norm_num) PairR)))))))) ?_
+    refine D_ext (D_bex 3 (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+      (D_and (D_sw 1 3 FL)
+        (D_bex 4 (.var 2) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+          (D_and (D_sw 2 4 (D_sw 0 3 ih))
+            (D_bex 5 (.var 0) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+              (D_and (D_sw 1 5 FR)
+                (D_sw 1 5
+                  (D_sw 0 4 PairR)))))))) ?_
     intro v
     constructor
     · rintro ⟨a, ha, h1, b, hb, h2, c, hc, h3, h4⟩
@@ -391,8 +391,8 @@ lemma upd_le (i : ℕ) : ∀ z m (v : ℕ → ℕ), z ≤ v 0 → m ≤ v 1 → 
 lemma C (φ : Fm) : D (fun v => φ.Holds (dec (v 0))) := by
   induction φ with
   | eq s t =>
-    refine D_ext (D_bex 1 (by norm_num) (tcol s) (tcol_sub s) (tcol_nm s 1 (by norm_num))
-      (D_and (Ev s) (Ev t))) ?_
+    refine D_ext (D_bex 1 (tcol s) (tcol_sub s)
+      (D_and (Ev s) (Ev t)) (tcol_nm s 1)) ?_
     intro v
     constructor
     · rintro ⟨a, ha, h1, h2⟩
@@ -409,14 +409,14 @@ lemma C (φ : Fm) : D (fun v => φ.Holds (dec (v 0))) := by
     have hB : (Bd i).vars ⊆ Finset.range 6 := fun x hx => by
       have := vars_Bd i x hx; simp; omega
     have hB2 : 2 ∉ (Bd i).vars := fun hx => by have := vars_Bd i 2 hx; omega
-    refine D_ext (D_bex 1 (by norm_num) (tcol t) (tcol_sub t) (tcol_nm t 1 (by norm_num))
+    refine D_ext (D_bex 1 (tcol t) (tcol_sub t)
       (D_and
-        (D_bex 2 (by norm_num) (tcol t) (tcol_sub t) (tcol_nm t 2 (by norm_num))
-          (D_and (D_sw 1 2 (by norm_num) (by norm_num) (Ev t))
-            (D_bex 3 (by norm_num) (.var 2) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-              (D_eq (.add (.var 1) (.var 3)) (.var 2) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)))))
-        (D_bex 2 (by norm_num) (Bd i) hB hB2
-          (D_and (U i) (D_sw 0 2 (by norm_num) (by norm_num) ih))))) ?_
+        (D_bex 2 (tcol t) (tcol_sub t)
+          (D_and (D_sw 1 2 (Ev t))
+            (D_bex 3 (.var 2) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+              (D_eq (.add (.var 1) (.var 3)) (.var 2)))) (tcol_nm t 2))
+        (D_bex 2 (Bd i) hB
+          (D_and (U i) (D_sw 0 2 ih)) hB2)) (tcol_nm t 1)) ?_
     intro v
     constructor
     · rintro ⟨m, hm, ⟨y, hy, h1, d, hd, h2⟩, w, hw, h3, h4⟩
@@ -444,9 +444,9 @@ end OMA.MoSol
 open OMA.S_mo_263701 OMA.MoSol in
 theorem OMA.solution : type_of% @OMA.S_mo_263701.main := by
   refine ⟨6, fun S ⟨k, φ, _, _, hφ⟩ => ?_⟩
-  have hD := D_bex 1 (by norm_num) (.mul (.var 0) (.var 0)) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by simp [Tm.vars])
-    (D_and (D_eq (.var 1) (.mul (.var 0) (.var 0)) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega))
-      (D_sw 0 1 (by norm_num) (by norm_num) (C φ)))
+  have hD := D_bex 1 (.mul (.var 0) (.var 0)) (by intro x hx; simp [Tm.vars] at hx <;> simp only [Finset.mem_range] <;> omega)
+    (D_and (D_eq (.var 1) (.mul (.var 0) (.var 0)))
+      (D_sw 0 1 (C φ)))
   obtain ⟨ψ, h1, h2, h3⟩ := D_ext hD (Q := fun v => v 0 ∈ S) (fun v => by
     constructor
     · rintro ⟨m, hm, e, h⟩

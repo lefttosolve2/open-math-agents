@@ -13,26 +13,26 @@ namespace A119505Core
 
 open OMA.S_oeis_a119505
 
-theorem D_eq (i N : ℕ) (h1 : (N : ℝ) ≤ 3.14159265358979323846 * 10 ^ (i - 1))
-    (h2 : 3.14159265358979323847 * 10 ^ (i - 1) ≤ (N : ℝ) + 1) : D i = N % 10 := by
+theorem D_eq (i N : ℕ) (h1 : (N : ℝ) ≤ 3.14159265358979323846 * 10 ^ (i - 1) := by norm_num)
+    (h2 : 3.14159265358979323847 * 10 ^ (i - 1) ≤ (N : ℝ) + 1 := by norm_num) : D i = N % 10 := by
   unfold D
   congr 1
   rw [Nat.floor_eq_iff (by positivity)]
   have h10 : (0 : ℝ) < 10 ^ (i - 1) := by positivity
   constructor <;> nlinarith [Real.pi_gt_d20, Real.pi_lt_d20]
 
-theorem D1 : D 1 = 3 := D_eq 1 3 (by norm_num) (by norm_num)
-theorem D2 : D 2 = 1 := D_eq 2 31 (by norm_num) (by norm_num)
-theorem D3 : D 3 = 4 := D_eq 3 314 (by norm_num) (by norm_num)
-theorem D4 : D 4 = 1 := D_eq 4 3141 (by norm_num) (by norm_num)
-theorem D5 : D 5 = 5 := D_eq 5 31415 (by norm_num) (by norm_num)
-theorem D6 : D 6 = 9 := D_eq 6 314159 (by norm_num) (by norm_num)
-theorem D7 : D 7 = 2 := D_eq 7 3141592 (by norm_num) (by norm_num)
-theorem D8 : D 8 = 6 := D_eq 8 31415926 (by norm_num) (by norm_num)
-theorem D9 : D 9 = 5 := D_eq 9 314159265 (by norm_num) (by norm_num)
-theorem D10 : D 10 = 3 := D_eq 10 3141592653 (by norm_num) (by norm_num)
-theorem D12 : D 12 = 8 := D_eq 12 314159265358 (by norm_num) (by norm_num)
-theorem D14 : D 14 = 7 := D_eq 14 31415926535897 (by norm_num) (by norm_num)
+theorem D1 : D 1 = 3 := D_eq 1 3
+theorem D2 : D 2 = 1 := D_eq 2 31
+theorem D3 : D 3 = 4 := D_eq 3 314
+theorem D4 : D 4 = 1 := D_eq 4 3141
+theorem D5 : D 5 = 5 := D_eq 5 31415
+theorem D6 : D 6 = 9 := D_eq 6 314159
+theorem D7 : D 7 = 2 := D_eq 7 3141592
+theorem D8 : D 8 = 6 := D_eq 8 31415926
+theorem D9 : D 9 = 5 := D_eq 9 314159265
+theorem D10 : D 10 = 3 := D_eq 10 3141592653
+theorem D12 : D 12 = 8 := D_eq 12 314159265358
+theorem D14 : D 14 = 7 := D_eq 14 31415926535897
 
 theorem D_lt (i : ℕ) : D i < 10 := Nat.mod_lt _ (by decide)
 
@@ -60,5 +60,4 @@ theorem solution : OMA.R_oeis_a119505_R1.H1 := values
 end A119505Core
 
 theorem OMA.solution : OMA.R_oeis_a119505_R1.H1 := A119505Core.solution
-
 

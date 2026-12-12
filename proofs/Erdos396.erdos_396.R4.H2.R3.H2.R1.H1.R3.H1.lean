@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos396_erdos_396_R4_H2_R3_H2_R1_H1_R3
+open OMA.R_Erdos396_erdos_396_R4_H2_R3_H2_R1_H1_R3 (digit_box)
 
 -- Adapted from the accepted proof of Erdos396.erdos_396.R4.H2.R3.H2.R1.H1.R1.H1 and its sieve lemmas.
 namespace SmallPrimeSieve396
@@ -6,33 +7,6 @@ namespace SmallPrimeSieve396
 open Finset
 
 open scoped Classical
-
-lemma digit_box {p : ℕ} (hp : 2 ≤ p) (b d k : ℕ) :
-    ((range (d * p ^ k)).filter (fun x => ∀ i < k, x / p ^ i % p < b)).card ≤ d * b ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    let V := (range (d * p ^ k)).filter (fun x => ∀ i < k, x / p ^ i % p < b)
-    have h : ((range (d * p ^ (k + 1))).filter (fun x => ∀ i < k + 1, x / p ^ i % p < b)).card ≤
-        (V ×ˢ range b).card := by
-      apply card_le_card_of_injOn (fun x : ℕ => (x / p, x % p))
-      · intro x hx
-        obtain ⟨hr, hd⟩ := mem_filter.mp hx
-        refine mem_product.mpr ⟨mem_filter.mpr ⟨mem_range.mpr ?_, ?_⟩,
-          mem_range.mpr (by simpa using hd 0 (by omega))⟩
-        · apply (Nat.div_lt_iff_lt_mul (by omega)).mpr
-          simpa [pow_succ, Nat.mul_assoc] using mem_range.mp hr
-        · intro i hi
-          simpa only [Nat.div_div_eq_div_mul, pow_succ'] using hd (i + 1) (by omega)
-      · intro x _ y _ he
-        have hq : x / p=y / p := congrArg Prod.fst he
-        have hr : x % p=y % p := congrArg Prod.snd he
-        rw [← Nat.mod_add_div x p, hr, hq, Nat.mod_add_div]
-    calc
-      _ ≤ _ := h
-      _ = V.card * b := by simp
-      _ ≤ (d * b ^ k) * b := Nat.mul_le_mul_right _ ih
-      _ = _ := by rw [pow_succ, Nat.mul_assoc]
 
 private lemma digit_carry {p x i : ℕ} (hd : (p + 1) / 2 ≤ x / p ^ i % p) :
     p ^ (i + 1) ≤ 2 * (x % p ^ (i + 1)) := by

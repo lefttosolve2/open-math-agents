@@ -12,7 +12,6 @@ import Mathlib.Computability.Encoding
 /-!
 # Polynomial-time extension of bounded factorial comparisons
 
-Credit: @neiam00
 
 A finite-stack preprocessor evaluates the small and even cases and computes the integer square-root cutoff by bounded search using binary division. A second machine returns the forced constants or forwards the original comparator on the capped pair.
 -/
@@ -43,62 +42,6 @@ theorem length_bitEncode_nat (n : ℕ) : (bitEncode n).length = n.size := by
   calc
     (bitEncode n).length = (n : Num).natSize := hnum (n : Num)
     _ = n.size := by rw [Num.natSize_to_nat, Num.to_of_nat]
-
-private theorem length_bitEncode_pos {n : ℕ} (hn : n ≠ 0) :
-    (bitEncode n).length = n.log2 + 1 := by
-  rw [length_bitEncode_nat]
-  have hlo : n.log2 < n.size := Nat.lt_size.mpr (Nat.log2_self_le hn)
-  have hhi : n.size ≤ n.log2 + 1 := Nat.size_le.mpr Nat.lt_log2_self
-  omega
-
-private theorem length_bitEncode_cons (p : ℕ) (ps : List ℕ) :
-    (bitEncode (p :: ps)).length = 2 * (bitEncode p).length + 1 + (bitEncode ps).length := by
-  change (delimit (bitEncode p) ++ bitEncode ps).length = _
-  rw [List.length_append, length_delimit]
-
-private theorem length_bitEncode_le_log2_prod (ps : List ℕ) (h : ∀ p ∈ ps, 2 ≤ p) :
-    (bitEncode ps).length ≤ 5 * ps.prod.log2 := by
-  induction ps with
-  | nil => decide
-  | cons p ps ih =>
-    have hp : 2 ≤ p := h p (by simp)
-    have ht : ∀ q ∈ ps, 2 ≤ q := fun q hq => h q (by simp [hq])
-    have hp0 : p ≠ 0 := by omega
-    have ht0 : ps.prod ≠ 0 := by
-      apply List.prod_ne_zero
-      intro hz
-      have := ht 0 hz
-      omega
-    have hbit : 1 ≤ p.log2 := (Nat.le_log2 hp0).mpr (by simpa using hp)
-    have hlog : p.log2 + ps.prod.log2 ≤ (p * ps.prod).log2 := by
-      apply (Nat.le_log2 (Nat.mul_ne_zero hp0 ht0)).mpr
-      rw [pow_add]
-      exact Nat.mul_le_mul (Nat.log2_self_le hp0) (Nat.log2_self_le ht0)
-    have htail := ih ht
-    rw [length_bitEncode_cons, length_bitEncode_pos hp0, List.prod_cons]
-    omega
-
-/-- A sharp upper bound on the length of the actual output in the conjecture. -/
-theorem primeFactorsList_length_bound (n : ℕ) :
-    (bitEncode n.primeFactorsList).length ≤ 5 * n.log2 := by
-  by_cases hn : n = 0
-  · subst n
-    rw [Nat.primeFactorsList_zero]
-    exact Nat.zero_le _
-  · have h := length_bitEncode_le_log2_prod n.primeFactorsList
-        (fun _ hp => (Nat.prime_of_mem_primeFactorsList hp).two_le)
-    simpa only [Nat.prod_primeFactorsList hn] using h
-
-/-- Each occurrence of the prime two contributes exactly five bits. -/
-theorem primeFactorsList_length_two_pow (k : ℕ) :
-    (bitEncode (2 ^ k).primeFactorsList).length = 5 * k := by
-  rw [Nat.prime_two.primeFactorsList_pow]
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [List.replicate_succ, length_bitEncode_cons, ih]
-    have htwo : (bitEncode (2 : ℕ)).length = 2 := by decide
-    omega
 
 end FactorEncoding
 
@@ -152,109 +95,12 @@ theorem search_value (query : ℕ × ℕ → Bool) (n : ℕ) :
           (n.log2 + 1)) 0 := by
   by_cases hn : n < 2 <;> simp [search, hn, run_value]
 
-private theorem run_queries (query : ℕ × ℕ → Bool) (n L k low : ℕ)
-    (hi : low + 2 ^ k ≤ 2 ^ L) :
-    (run query n k low).2.length = k ∧
-    ∀ x ∈ (run query n k low).2, x.1 = n ∧ x.2 < 2 ^ L := by
-  induction k generalizing low with
-  | zero => simp [run]
-  | succ k ih =>
-    let next := if query (n, low + 2 ^ k - 1) then low else low + 2 ^ k
-    rw [Nat.pow_succ] at hi
-    have hp : 0 < 2 ^ k := Nat.pow_pos (by decide)
-    have hnext : next + 2 ^ k ≤ 2 ^ L := by
-      dsimp [next]
-      split <;> omega
-    obtain ⟨hc, hb⟩ := ih next hnext
-    change ((n, low + 2 ^ k - 1) :: (run query n k next).2).length = k + 1 ∧ _
-    constructor
-    · simpa only [List.length_cons] using congrArg Nat.succ hc
-    · intro x hx
-      change x ∈ (n, low + 2 ^ k - 1) :: (run query n k next).2 at hx
-      rcases List.mem_cons.mp hx with h | h
-      · subst x
-        exact ⟨rfl, by dsimp; omega⟩
-      · exact hb x h
-
 /-- The canonical binary pair format delimits its first component and appends
 the bare encoding of its second component. -/
 theorem pair_length (n b : ℕ) :
     (bitEncode (n, b)).length = 2 * n.size + 1 + b.size := by
   change (delimit (bitEncode n) ++ bitEncode b).length = _
   simp only [List.length_append, length_delimit, FactorEncoding.length_bitEncode_nat]
-
-private theorem bit_length_eq_log2_succ {n : ℕ} (hn : n ≠ 0) : n.size = n.log2 + 1 := by
-  have hlo := Nat.lt_size.mpr (Nat.log2_self_le hn)
-  have hhi : n.size ≤ n.log2 + 1 := Nat.size_le.mpr Nat.lt_log2_self
-  omega
-
-/-- The number of calls and the size of every queried pivot and encoded pair.
-Inputs zero and one issue no calls. -/
-theorem search_queries (query : ℕ × ℕ → Bool) (n : ℕ) :
-    (search query n).2.length = (if n < 2 then 0 else (bitEncode n).length) ∧
-      ∀ x ∈ (search query n).2,
-        (bitEncode x.2).length ≤ (bitEncode n).length ∧
-        (bitEncode x).length ≤ 3 * (bitEncode n).length + 1 := by
-  by_cases hn : n < 2
-  · simp [search, hn]
-  · have hL := bit_length_eq_log2_succ (by omega : n ≠ 0)
-    obtain ⟨hl, hq⟩ := run_queries query n (n.log2 + 1) (n.log2 + 1) 0 (by simp)
-    simp only [search, if_neg hn, FactorEncoding.length_bitEncode_nat]
-    refine ⟨hl.trans hL.symm, ?_⟩
-    rintro ⟨n', b⟩ hx
-    obtain ⟨heq, hb⟩ := hq _ hx
-    change n' = n at heq
-    subst n'
-    have hbits : b.size ≤ n.size := hL ▸ Nat.size_le.mpr hb
-    simpa only [pair_length, FactorEncoding.length_bitEncode_nat] using
-      And.intro hbits (by omega : 2 * n.size + 1 + b.size ≤ 3 * n.size + 1)
-
-private theorem eval_monotone (P : Polynomial ℕ) : Monotone P.eval := by
-  induction P using Polynomial.induction_on' with
-  | add p q hp hq =>
-    intro a b h
-    simpa only [Polynomial.eval_add] using Nat.add_le_add (hp h) (hq h)
-  | monomial k c =>
-    intro a b h
-    simpa only [Polynomial.eval_monomial] using
-      Nat.mul_le_mul_left c (Nat.pow_le_pow_left h k)
-
-private theorem sum_map_le (f : α → ℕ) (xs : List α) (C : ℕ)
-    (h : ∀ x ∈ xs, f x ≤ C) : (xs.map f).sum ≤ xs.length * C := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    have hx := h x List.mem_cons_self
-    have ht := ih (fun y hy => h y (List.mem_cons_of_mem _ hy))
-    simpa only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul, Nat.add_comm C]
-      using Nat.add_le_add hx ht
-
-/-- The aggregate time budget for the actual comparator calls, with the same
-bit encoding as the comparator's polynomial-time Turing machine. -/
-theorem search_clock (query : ℕ × ℕ → Bool) (P : Polynomial ℕ) (n : ℕ) :
-    (((search query n).2.map (fun x => P.eval (bitEncode x).length)).sum) ≤
-      (bitEncode n).length * P.eval (3 * (bitEncode n).length + 1) := by
-  obtain ⟨hl, hq⟩ := search_queries query n
-  apply (sum_map_le _ _ _ (fun x hx => eval_monotone P (hq x hx).2)).trans
-  apply Nat.mul_le_mul_right
-  rw [hl]
-  split <;> omega
-
-/-- As a polynomial in the input length, the bound is `X * P(3X+1)`. -/
-theorem search_clock_polynomial (query : ℕ × ℕ → Bool) (P : Polynomial ℕ) (n : ℕ) :
-    (((search query n).2.map (fun x => P.eval (bitEncode x).length)).sum) ≤
-      (Polynomial.X * P.comp (3 * Polynomial.X + 1)).eval (bitEncode n).length := by
-  simpa using search_clock query P n
-
-/-- Each transition count comes from the comparator machine's certified evaluation
-on the actual pair sent to it. The clock bound therefore applies to the sum of
-these transition counts. -/
-theorem comparator_steps {query : ℕ × ℕ → Bool}
-    (machine : Turing.TM2ComputableInPolyTime bitEncode bitEncode query) (n : ℕ) :
-    (((search query n).2.map (fun x => (machine.outputsFun x).steps)).sum) ≤
-      (Polynomial.X * machine.time.comp (3 * Polynomial.X + 1)).eval (bitEncode n).length := by
-  apply le_trans _ (search_clock_polynomial query machine.time n)
-  exact List.sum_le_sum fun x _ => (machine.outputsFun x).steps_le_m
 
 end FactorSearchClock
 
@@ -358,12 +204,8 @@ theorem run_encode (compare : List Bool → Bool) (query : ℕ × ℕ → Bool)
     cases ha : query (n, h * 2 ^ (rest.length + 1) + 2 ^ rest.length - 1) <;>
       simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_false, if_true,
         digit_encode, Bool.toNat_true, Bool.toNat_false, Nat.add_zero, ih]
-    · congr 3
-      rw [Nat.pow_succ]
-      ring
-    · congr 3
-      rw [Nat.pow_succ]
-      ring
+    · grind
+    · grind
 
 /-- The output of the word-level algorithm is the canonical encoding of exactly
 the guarded arithmetic recursion used in H3. -/
@@ -537,9 +379,7 @@ private theorem trial_spec (u v : List Bool) (c : Bool) (hv : Canonical v) :
     rw [hborrow, hval]
     constructor
     · omega
-    · intro hc
-      have := hdiff hc
-      omega
+    · grind
 
 /-- A single bit scan compares with the denominator and, on success, produces
 the canonical nonnegative difference after trimming. -/
@@ -549,10 +389,7 @@ theorem trial_encode (u d : ℕ) :
   obtain ⟨hb, hs⟩ := trial_spec (encodeNat u) (encodeNat d) false (canonical_encode d)
   simp only [value_encodeNat, Bool.toNat_false, Nat.add_zero] at hb hs
   refine ⟨hb, fun h => ?_⟩
-  have hf : (trial (encodeNat u) (encodeNat d) false).1 = false := by
-    cases h' : (trial (encodeNat u) (encodeNat d) false).1 with
-    | false => rfl
-    | true => exact False.elim ((Nat.not_lt.mpr h) (hb.mp h'))
+  have hf : (trial (encodeNat u) (encodeNat d) false).1 = false := by grind
   rw [trim_encode]
   congr 1
   have := hs hf
@@ -621,17 +458,6 @@ theorem divide_encode (n d : ℕ) :
       exact hd hv.symm
     simp [divide, hne, fold_encode _ _ (by omega : 0 < d), value_encodeNat]
 
-private theorem length_encode (n : ℕ) : (encodeNat n).length = n.size :=
-  FactorEncoding.length_bitEncode_nat n
-
-private theorem value_lt_pow (w : List Bool) : value w < 2 ^ w.length := by
-  induction w with
-  | nil => decide
-  | cons b w ih =>
-    have hb := toNat_le_one b
-    simp only [value, List.length_cons, Nat.pow_succ]
-    omega
-
 /-- The quotient and remainder each grow by at most one bit in a single
 iteration. This bound does not require a canonical incoming state. -/
 theorem divisionStep_lengths (den : List Bool) (qr : List Bool × List Bool) (b : Bool) :
@@ -643,30 +469,6 @@ theorem divisionStep_lengths (den : List Bool) (qr : List Bool × List Bool) (b 
     split
     · exact digit_length _ _
     · exact (trim_length _).trans ((trial_length _ _ _).le.trans (digit_length _ _))
-
-/-- After `w.length` input digits the quotient has at most that many bits.
-The remainder is also bounded by the denominator width. -/
-theorem prefix_lengths (w : List Bool) (d : ℕ) (hd : 0 < d) :
-    let qr := w.reverse.foldl (divisionStep (encodeNat d)) ([], [])
-    qr.1.length ≤ w.length ∧ qr.2.length ≤ min w.length (encodeNat d).length := by
-  dsimp only
-  rw [fold_encode w d hd]
-  simp only [length_encode, le_min_iff]
-  have hv : (value w).size ≤ w.length := Nat.size_le.mpr (value_lt_pow w)
-  exact ⟨(Nat.size_le_size (Nat.div_le_self _ _)).trans hv,
-    (Nat.size_le_size (Nat.mod_le _ _)).trans hv, Nat.size_le_size (Nat.mod_lt _ hd).le⟩
-
-/-- The candidate remainder and its raw trial-difference buffer have the
-same length. Both use at most one bit beyond the smaller of the divisor width
-and the number of digits processed before this step. -/
-theorem trial_working_lengths (w : List Bool) (d : ℕ) (hd : 0 < d) (b : Bool) :
-    let rem := (w.reverse.foldl (divisionStep (encodeNat d)) ([], [])).2
-    let x := digit b rem
-    x.length ≤ min w.length (encodeNat d).length + 1 ∧
-    (trial x (encodeNat d) false).2.length = x.length := by
-  dsimp only
-  exact ⟨(digit_length _ _).trans (Nat.succ_le_succ (prefix_lengths w d hd).2),
-    trial_length _ _ _⟩
 
 end FactorDivisionBits
 
@@ -764,10 +566,7 @@ theorem action_encode (n b s : ℕ) : action (summary initial (encodeNat n) (enc
     rw [← even_encode n]
     split
     · rfl
-    · rename_i h
-      simp at h
-      rw [h.1.1]
-      rfl
+    · grind
   simp only [action, summary, initial, Bool.true_and, Bool.false_or, if_true,
     long_encode, value_encodeNat, ord, heven]
   split_ifs <;> simp_all
@@ -1356,24 +1155,20 @@ private theorem stepAux_bound {K : Type} [DecidableEq K] {Γ : K → Type} {Λ �
     simp only [TM2.stepAux, pushes]
     have h := ih v (Function.update S k (f v :: S k))
     by_cases heq : j = k
-    · subst j
-      simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h
-    · simp [Function.update_of_ne heq] at h
-      omega
+    · grind
+    · grind
   | peek k f q ih => exact ih _ _
   | pop k f q ih =>
     simp only [TM2.stepAux, pushes]
     have h := ih (f v (S k).head?) (Function.update S k (S k).tail)
     by_cases heq : j = k
-    · subst j
-      simpa only [Function.update_self] using h.trans
-        (Nat.add_le_add_right (by simp) (pushes q))
-    · simpa [Function.update_of_ne heq] using h
+    · grind
+    · grind
   | load f q ih => exact ih _ _
   | branch f q r ihq ihr =>
     cases he : f v <;> simp only [TM2.stepAux, he, cond_true, cond_false, pushes]
-    · exact (ihr v S).trans (Nat.add_le_add_left (le_max_right _ _) _)
-    · exact (ihq v S).trans (Nat.add_le_add_left (le_max_left _ _) _)
+    · grind
+    · grind
   | goto f => simp [TM2.stepAux, pushes]
   | halt => simp [TM2.stepAux, pushes]
 
@@ -1921,7 +1716,7 @@ theorem scanStep (g : Flags) (n b s saved br sr : List Bool) (h : ¬(n=[] ∧ b=
       (atL .scan (tick g n.head? b.head? s.head?) b.tail s.tail [] saved n.tail
         (keepHead b br) (keepHead s sr)) 1 := by
   cases n <;> cases b <;> cases s
-  · exact (h ⟨rfl,rfl,rfl⟩).elim
+  · grind
   all_goals apply workStep <;> first | decide | rfl | (intro k; cases k <;> rfl)
 
 private theorem parseBits (n b acc : List Bool) : Work
@@ -2280,10 +2075,7 @@ private theorem forward (q : ℕ × ℕ → Bool) (P : Polynomial ℕ) (x : ℕ 
     apply one <;> first | rfl | decide
   have call := @OracleProgram.Run.oracle driver _ (bitEncode (α := ℕ × ℕ)) q P.eval x false
     (fun _ => bitEncode x) rfl
-  have update : Function.update (fun _ : Unit => bitEncode x) () [q x] = fun _ => [q x] := by
-    funext k
-    cases k
-    rfl
+  have update : Function.update (fun _ : Unit => bitEncode x) () [q x] = fun _ => [q x] := by grind
   change Runs q P (cfg (some .ask) (bitEncode x))
     ⟨some Label.resume, false, Function.update (fun _ : Unit => bitEncode x) () [q x]⟩ _ at call
   rw [update] at call
@@ -2388,13 +2180,6 @@ def right : N.K ↪ Indices M N where
 theorem right_other (k : N.K) (hk : k ≠ N.k₀) : right M N k = .inr ⟨k, hk⟩ := by
   change rightIndex M N k = _
   simp [rightIndex, hk]
-
-theorem overlap_iff (k : M.K) (j : N.K) :
-    left M N k = right M N j ↔ k = M.k₁ ∧ j = N.k₀ := by
-  by_cases hj : j = N.k₀
-  · subst j
-    simp
-  · simp [right_other M N j hj, left, hj]
 
 def leftAlphabet (k : M.K) : Alphabet M N (left M N k) ≃ M.Γ k := Equiv.refl _
 
@@ -3176,13 +2961,6 @@ theorem search_eq (n : ℕ) (hn : n ≠ 0) :
     apply run_sqrt _ _ _ (Nat.zero_le _)
     simpa only [Nat.zero_add] using (Nat.sqrt_le_self n).trans_lt Nat.lt_log2_self
 
-/-- The guard for zero recovers the square root on every input. -/
-theorem search_guarded (n : ℕ) :
-    (if n = 0 then 0 else (FactorSearchClock.search sqrtQuery n).1) = n.sqrt := by
-  by_cases hn : n = 0
-  · simp [hn]
-  · rw [if_neg hn, search_eq n hn]
-
 /-- The polynomial-time search driver realizes this total function. In the
 outer factor comparison only positive inputs require a square-root call. -/
 theorem search_polytime (hq : IsPolyTime sqrtQuery) :
@@ -3606,11 +3384,7 @@ private theorem clock_arith (L D R : ℕ) (hR : R ≤ L) :
   have hL : L ≤ L+D := by omega
   have hD : D ≤ L+D := by omega
   calc
-    _ ≤ (L+D) + 2 + (L+D) * (6 * ((L+D) + 1) + 10) + (2 * (L+D) + 3) := by
-      apply Nat.add_le_add
-      · apply Nat.add_le_add (by omega)
-        exact Nat.mul_le_mul hL (by omega)
-      · omega
+    _ ≤ (L+D) + 2 + (L+D) * (6 * ((L+D) + 1) + 10) + (2 * (L+D) + 3) := by grind
     _ = _ := by simp [divisionClock]; ring
 
 private theorem divide_words (x den : List Bool) : Work
@@ -3646,9 +3420,6 @@ theorem division_correct : division.CorrectIn divisionClock := by
   rw [divide_encode] at h
   rw [start_cfg, stop_cfg]
   exact work_to_evals h
-
-/-- Polynomial-time witness for embedding the quotient subroutine. -/
-theorem exists_clock : ∃ P : Polynomial ℕ, division.CorrectIn P := ⟨divisionClock, division_correct⟩
 
 end FactorDivisionTime
 

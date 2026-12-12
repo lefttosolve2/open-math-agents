@@ -1,5 +1,9 @@
 import OMAReductions.R_GoldbachConjecture_goldbach_R3_H1_R2
 import Mathlib
+set_option maxHeartbeats 24000000 in
+section
+set_option maxRecDepth 40000 in
+section
 
 /-!
 # A lower bound for the von Mangoldt convolution through 100000000
@@ -31,7 +35,7 @@ namespace GoldbachConv
 open Finset
 
 /- Packed convolution, simultaneous digit comparisons, and binary digit
-spreading adapted from @Genbox, Left to Solve #39542. -/
+spreading adapted from , Left to Solve #39542. -/
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/7866666847d18f38c7ddbd2d9e3de812a2872058/proofs/oeis-a085264.R1.H3.lean#L7-L91 (via LTS Wiki)
 def pack (base count : ℕ) (f : ℕ → ℕ) : ℕ :=
@@ -98,12 +102,6 @@ theorem pack_mul (base m n : ℕ) (f g : ℕ → ℕ) :
     _ = ∑ k ∈ range (m+n),
         (∑ i ∈ range m, ∑ j ∈ range n, if k=i+j then f i*g j else 0)*base^k := by
       simp_rw [Finset.sum_mul]
-
-theorem digit_mul {base m n k : ℕ} (f g : ℕ → ℕ) (positive : 0 < base)
-    (bound : ∀ j < m+n, convolution m n f g j < base) (hi : k < m+n) :
-    pack base m f * pack base n g / base^k % base = convolution m n f g k := by
-  rw [pack_mul]
-  exact digit_pack _ positive bound hi
 
 theorem convolution_right (m n k : ℕ) (f g : ℕ → ℕ) :
     convolution m n f g k =
@@ -845,8 +843,6 @@ def basis : List ℕ :=
    155997, 156285, 156317, 156509, 156605, 156669, 156861, 156989, 157085, 157277, 157341, 157437, 157629, 157725, 157757, 157949,
    158141, 158205, 158429, 158525, 158781, 158877, 158909, 159069, 159197, 159485, 159581]
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 12000000 in
 theorem basis_eq :
     basis = ((List.range 10000).filter (fun d => decide (5 ≤ d) && smallSieve.testBit d)).map
       (fun d => 16*d + d.log2) := by decide +kernel
@@ -1094,7 +1090,7 @@ lemma mass_nn (n p : ℕ) : 0 ≤ mass n p :=
   mul_nonneg vonMangoldt_nonneg vonMangoldt_nonneg
 
 lemma digit_lower {a k i : ℕ} (ha : 2 ≤ a) (hr : a%6=1 ∨ a%6=5)
-    (hi : i < 2^k) (hu : a+6*i ≤ 100000000) :
+    (hi : i < 2^k) (hu : a+6*i ≤ 100000000 := by omega) :
     (digit a k i : ℝ) * lower a ≤ scale * Λ (a+6*i) := by
   by_cases h : digit a k i = 1
   · have hp := prime_of_digit ha hr hi hu h
@@ -1139,8 +1135,8 @@ lemma window {a c k t m n : ℕ}
       have hj' := mem_range.mp hj
       have hq : 2^k-1+i-j < 2^(k+1) := by omega
       have heq : n+6*i-x j = c+6*(2^k-1+i-j) := by unfold x; omega
-      have hp := digit_lower ha hra hj' (by omega)
-      have hr := digit_lower hc hrc hq (by omega)
+      have hp := digit_lower ha hra hj'
+      have hr := digit_lower hc hrc hq
       rw [if_pos ⟨by omega,hq⟩, Nat.cast_mul, mass, heq]
       unfold x
       convert mul_le_mul hp hr (by positivity) (mul_nonneg (by positivity) vonMangoldt_nonneg)
@@ -1154,7 +1150,7 @@ namespace GoldbachConv
 open Finset
 
 theorem join {n t a b c d v w : ℕ} (h : Window n t a b v) (h' : Window n t c d w)
-    (hbc : b < c) : Window n t a d (v+w) := by
+    (hbc : b < c := by decide) : Window n t a d (v+w) := by
   obtain ⟨hab,hl⟩ := h
   obtain ⟨hcd,hr⟩ := h'
   refine ⟨by omega,fun i hi hu => ?_⟩
@@ -1211,8 +1207,8 @@ theorem reflected {n a b : ℕ} (ha : 0 < a) (hb : 2*b < n) :
 def Portion (n t : ℕ) : Prop :=
   ∀ i < t, n+6*i ≤ 100000000 → (3:ℝ)/10 * (n+6*i : ℕ) < energy (n+6*i)
 
-theorem finish {n t a b v : ℕ} (h : Window n t a b v) (ha : 0 < a) (hb : 2*b < n)
-    (hv : 3*(n+6*(t-1))*scale^2 < 20*v) : Portion n t := by
+theorem finish {n t a b v : ℕ} (h : Window n t a b v) (ha : 0 < a := by decide) (hb : 2*b < n := by decide)
+    (hv : 3*(n+6*(t-1))*scale^2 < 20*v := by decide +kernel) : Portion n t := by
   intro i hi hu
   have gl : 3*(n+6*i)*scale^2 < 20*v :=
     lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 3 (by omega))) hv
@@ -1245,2260 +1241,1222 @@ def interval (n a c k t m : ℕ)
     PLift (Window n t a (a+6*(2^k-1)) (m * lower a * lower c)) :=
   ⟨window (verify_correct ht hm h) ha hc hra hrc ht hn⟩
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g0_0 := interval 50004 12715 25007 11 2048 134
 
-set_option maxRecDepth 5000 in
 private theorem portion0 : Portion 50004 2048 := by
-  exact finish g0_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g0_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g1_0 := interval 62292 18859 31151 11 2048 127
 
-set_option maxRecDepth 5000 in
 private theorem portion1 : Portion 62292 2048 := by
-  exact finish g1_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g1_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g2_0 := interval 74580 25003 37295 11 2048 123
 
-set_option maxRecDepth 5000 in
 private theorem portion2 : Portion 74580 2048 := by
-  exact finish g2_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g2_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g3_0 := interval 86868 31147 43439 11 2048 123
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g3_1 := interval 86868 18859 55727 11 2048 121
 
-set_option maxRecDepth 5000 in
 private theorem portion3 : Portion 86868 2048 := by
-  exact finish (join g3_1.down g3_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g3_1.down g3_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g4_0 := interval 99156 25003 49583 12 4096 242
 
-set_option maxRecDepth 5000 in
 private theorem portion4 : Portion 99156 4096 := by
-  exact finish g4_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g4_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g5_0 := interval 123732 37291 61871 12 4096 227
 
-set_option maxRecDepth 5000 in
 private theorem portion5 : Portion 123732 4096 := by
-  exact finish g5_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g5_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g6_0 := interval 148308 49579 74159 12 4096 219
 
-set_option maxRecDepth 5000 in
 private theorem portion6 : Portion 148308 4096 := by
-  exact finish g6_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g6_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g7_0 := interval 172884 61867 86447 12 4096 218
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g7_1 := interval 172884 37291 111023 12 4096 223
 
-set_option maxRecDepth 5000 in
 private theorem portion7 : Portion 172884 4096 := by
-  exact finish (join g7_1.down g7_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g7_1.down g7_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g8_0 := interval 197460 49579 98735 13 8192 437
 
-set_option maxRecDepth 5000 in
 private theorem portion8 : Portion 197460 8192 := by
-  exact finish g8_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g8_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g9_0 := interval 246612 74155 123311 13 8192 420
 
-set_option maxRecDepth 5000 in
 private theorem portion9 : Portion 246612 8192 := by
-  exact finish g9_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g9_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g10_0 := interval 295764 98731 147887 13 8192 391
 
-set_option maxRecDepth 5000 in
 private theorem portion10 : Portion 295764 8192 := by
-  exact finish g10_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g10_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g11_0 := interval 344916 123307 172463 13 8192 397
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g11_1 := interval 344916 74155 221615 13 8192 410
 
-set_option maxRecDepth 5000 in
 private theorem portion11 : Portion 344916 8192 := by
-  exact finish (join g11_1.down g11_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g11_1.down g11_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g12_0 := interval 394068 98731 197039 14 16384 797
 
-set_option maxRecDepth 5000 in
 private theorem portion12 : Portion 394068 16384 := by
-  exact finish g12_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g12_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g13_0 := interval 492372 147883 246191 14 16384 765
 
-set_option maxRecDepth 5000 in
 private theorem portion13 : Portion 492372 16384 := by
-  exact finish g13_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g13_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g14_0 := interval 590676 197035 295343 14 16384 740
 
-set_option maxRecDepth 5000 in
 private theorem portion14 : Portion 590676 16384 := by
-  exact finish g14_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g14_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g15_0 := interval 688980 246187 344495 14 16384 720
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g15_1 := interval 688980 147883 442799 14 16384 743
 
-set_option maxRecDepth 5000 in
 private theorem portion15 : Portion 688980 16384 := by
-  exact finish (join g15_1.down g15_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g15_1.down g15_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g16_0 := interval 787284 197035 393647 15 32768 1444
 
-set_option maxRecDepth 5000 in
 private theorem portion16 : Portion 787284 32768 := by
-  exact finish g16_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g16_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g17_0 := interval 983892 295339 491951 15 32768 1408
 
-set_option maxRecDepth 5000 in
 private theorem portion17 : Portion 983892 32768 := by
-  exact finish g17_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g17_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g18_0 := interval 1180500 393643 590255 15 32768 1368
 
-set_option maxRecDepth 5000 in
 private theorem portion18 : Portion 1180500 32768 := by
-  exact finish g18_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g18_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g19_0 := interval 1377108 491947 688559 15 32768 1322
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g19_1 := interval 1377108 295339 885167 15 32768 1372
 
-set_option maxRecDepth 5000 in
 private theorem portion19 : Portion 1377108 32768 := by
-  exact finish (join g19_1.down g19_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g19_1.down g19_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g20_0 := interval 1573716 393643 786863 16 65536 2663
 
-set_option maxRecDepth 5000 in
 private theorem portion20 : Portion 1573716 65536 := by
-  exact finish g20_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g20_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g21_0 := interval 1966932 590251 983471 16 65536 2573
 
-set_option maxRecDepth 5000 in
 private theorem portion21 : Portion 1966932 65536 := by
-  exact finish g21_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g21_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g22_0 := interval 2360148 786859 1180079 16 65536 2493
 
-set_option maxRecDepth 5000 in
 private theorem portion22 : Portion 2360148 65536 := by
-  exact finish g22_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g22_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g23_0 := interval 2753364 983467 1376687 16 65536 2405
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g23_1 := interval 2753364 590251 1769903 16 65536 2476
 
-set_option maxRecDepth 5000 in
 private theorem portion23 : Portion 2753364 65536 := by
-  exact finish (join g23_1.down g23_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g23_1.down g23_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g24_0 := interval 3146580 786859 1573295 17 131072 4871
 
-set_option maxRecDepth 5000 in
 private theorem portion24 : Portion 3146580 131072 := by
-  exact finish g24_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g24_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g25_0 := interval 3933012 1180075 1966511 17 131072 4716
 
-set_option maxRecDepth 5000 in
 private theorem portion25 : Portion 3933012 131072 := by
-  exact finish g25_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g25_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g26_0 := interval 4719444 1573291 2359727 17 131072 4597
 
-set_option maxRecDepth 5000 in
 private theorem portion26 : Portion 4719444 131072 := by
-  exact finish g26_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g26_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g27_0 := interval 5505876 1966507 2752943 17 131072 4503
 
-set_option maxRecDepth 5000 in
 private theorem portion27 : Portion 5505876 131072 := by
-  exact finish g27_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g27_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g28_0 := interval 6292308 1573291 3146159 18 262144 8902
 
-set_option maxRecDepth 5000 in
 private theorem portion28 : Portion 6292308 262144 := by
-  exact finish g28_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g28_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g29_0 := interval 7865172 2359723 3932591 18 262144 8666
 
-set_option maxRecDepth 5000 in
 private theorem portion29 : Portion 7865172 262144 := by
-  exact finish g29_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g29_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g30_0 := interval 9438036 3146155 4719023 18 262144 8467
 
-set_option maxRecDepth 5000 in
 private theorem portion30 : Portion 9438036 262144 := by
-  exact finish g30_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g30_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g31_0 := interval 11010900 3932587 5505455 18 262144 8303
 
-set_option maxRecDepth 5000 in
 private theorem portion31 : Portion 11010900 262144 := by
-  exact finish g31_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g31_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g32_0 := interval 12583764 3146155 6291887 19 524288 16389
 
-set_option maxRecDepth 5000 in
 private theorem portion32 : Portion 12583764 524288 := by
-  exact finish g32_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g32_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g33_0 := interval 15729492 4719019 7864751 19 524288 15952
 
-set_option maxRecDepth 5000 in
 private theorem portion33 : Portion 15729492 524288 := by
-  exact finish g33_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g33_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g34_0 := interval 18875220 6291883 9437615 19 524288 15544
 
-set_option maxRecDepth 5000 in
 private theorem portion34 : Portion 18875220 524288 := by
-  exact finish g34_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g34_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g35_0 := interval 22020948 7864747 11010479 19 524288 15292
 
-set_option maxRecDepth 5000 in
 private theorem portion35 : Portion 22020948 524288 := by
-  exact finish g35_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g35_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g36_0 := interval 25166676 9437611 12583343 19 524288 15091
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g36_1 := interval 25166676 6291883 15729071 19 524288 15238
 
-set_option maxRecDepth 5000 in
 private theorem portion36 : Portion 25166676 524288 := by
-  exact finish (join g36_1.down g36_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g36_1.down g36_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g37_0 := interval 28312404 11010475 14156207 19 524288 14782
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g37_1 := interval 28312404 7864747 17301935 19 524288 14974
 
-set_option maxRecDepth 5000 in
 private theorem portion37 : Portion 28312404 524288 := by
-  exact finish (join g37_1.down g37_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g37_1.down g37_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g38_0 := interval 31458132 12583339 15729071 19 524288 14652
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g38_1 := interval 31458132 9437611 18874799 19 524288 14731
 
-set_option maxRecDepth 5000 in
 private theorem portion38 : Portion 31458132 524288 := by
-  exact finish (join g38_1.down g38_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g38_1.down g38_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g39_0 := interval 34603860 14156203 17301935 19 524288 14500
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g39_1 := interval 34603860 11010475 20447663 19 524288 14514
 
-set_option maxRecDepth 5000 in
 private theorem portion39 : Portion 34603860 524288 := by
-  exact finish (join g39_1.down g39_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g39_1.down g39_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g40_0 := interval 37749588 15729067 18874799 19 524288 14317
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g40_1 := interval 37749588 12583339 22020527 19 524288 14399
 
-set_option maxRecDepth 5000 in
 private theorem portion40 : Portion 37749588 524288 := by
-  exact finish (join g40_1.down g40_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g40_1.down g40_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g41_0 := interval 40895316 17301931 20447663 19 524288 14225
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g41_1 := interval 40895316 14156203 23593391 19 524288 14298
 
-set_option maxRecDepth 5000 in
 private theorem portion41 : Portion 40895316 524288 := by
-  exact finish (join g41_1.down g41_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g41_1.down g41_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g42_0 := interval 44041044 18874795 22020527 19 524288 14133
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g42_1 := interval 44041044 15729067 25166255 19 524288 14189
 
-set_option maxRecDepth 5000 in
 private theorem portion42 : Portion 44041044 524288 := by
-  exact finish (join g42_1.down g42_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g42_1.down g42_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g43_0 := interval 47186772 20447659 23593391 19 524288 13991
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g43_1 := interval 47186772 17301931 26739119 19 524288 14052
 
-set_option maxRecDepth 5000 in
 private theorem portion43 : Portion 47186772 524288 := by
-  exact finish (join g43_1.down g43_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g43_1.down g43_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g44_0 := interval 50332500 22020523 25166255 19 524288 13899
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g44_1 := interval 50332500 18874795 28311983 19 524288 13934
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g44_2 := interval 50332500 15729067 31457711 19 524288 13960
 
-set_option maxRecDepth 5000 in
 private theorem portion44 : Portion 50332500 524288 := by
-  exact finish (join g44_2.down (join g44_1.down g44_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g44_2.down (join g44_1.down g44_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g45_0 := interval 53478228 23593387 26739119 19 524288 13884
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g45_1 := interval 53478228 20447659 29884847 19 524288 13825
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g45_2 := interval 53478228 17301931 33030575 19 524288 13878
 
-set_option maxRecDepth 5000 in
 private theorem portion45 : Portion 53478228 524288 := by
-  exact finish (join g45_2.down (join g45_1.down g45_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g45_2.down (join g45_1.down g45_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g46_0 := interval 56623956 25166251 28311983 19 524288 13690
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g46_1 := interval 56623956 22020523 31457711 19 524288 13727
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g46_2 := interval 56623956 18874795 34603439 19 524288 13840
 
-set_option maxRecDepth 5000 in
 private theorem portion46 : Portion 56623956 524288 := by
-  exact finish (join g46_2.down (join g46_1.down g46_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g46_2.down (join g46_1.down g46_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g47_0 := interval 59769684 26739115 29884847 19 524288 13564
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g47_1 := interval 59769684 23593387 33030575 19 524288 13636
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g47_2 := interval 59769684 20447659 36176303 19 524288 13708
 
-set_option maxRecDepth 5000 in
 private theorem portion47 : Portion 59769684 524288 := by
-  exact finish (join g47_2.down (join g47_1.down g47_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g47_2.down (join g47_1.down g47_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g48_0 := interval 62915412 28311979 31457711 19 524288 13493
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g48_1 := interval 62915412 25166251 34603439 19 524288 13601
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g48_2 := interval 62915412 22020523 37749167 19 524288 13578
 
-set_option maxRecDepth 5000 in
 private theorem portion48 : Portion 62915412 524288 := by
-  exact finish (join g48_2.down (join g48_1.down g48_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g48_2.down (join g48_1.down g48_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g49_0 := interval 66061140 29884843 33030575 19 524288 13447
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g49_1 := interval 66061140 26739115 36176303 19 524288 13476
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g49_2 := interval 66061140 23593387 39322031 19 524288 13526
 
-set_option maxRecDepth 5000 in
 private theorem portion49 : Portion 66061140 524288 := by
-  exact finish (join g49_2.down (join g49_1.down g49_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g49_2.down (join g49_1.down g49_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g50_0 := interval 69206868 31457707 34603439 19 524288 13396
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g50_1 := interval 69206868 28311979 37749167 19 524288 13376
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g50_2 := interval 69206868 25166251 40894895 19 524288 13421
 
-set_option maxRecDepth 5000 in
 private theorem portion50 : Portion 69206868 524288 := by
-  exact finish (join g50_2.down (join g50_1.down g50_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g50_2.down (join g50_1.down g50_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g51_0 := interval 72352596 33030571 36176303 19 524288 13291
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g51_1 := interval 72352596 29884843 39322031 19 524288 13327
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g51_2 := interval 72352596 26739115 42467759 19 524288 13325
 
-set_option maxRecDepth 5000 in
 private theorem portion51 : Portion 72352596 524288 := by
-  exact finish (join g51_2.down (join g51_1.down g51_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g51_2.down (join g51_1.down g51_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g52_0 := interval 75498324 34603435 37749167 19 524288 13280
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g52_1 := interval 75498324 31457707 40894895 19 524288 13309
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g52_2 := interval 75498324 28311979 44040623 19 524288 13253
 
-set_option maxRecDepth 5000 in
 private theorem portion52 : Portion 75498324 524288 := by
-  exact finish (join g52_2.down (join g52_1.down g52_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g52_2.down (join g52_1.down g52_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g53_0 := interval 78644052 36176299 39322031 19 524288 13198
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g53_1 := interval 78644052 33030571 42467759 19 524288 13214
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g53_2 := interval 78644052 29884843 45613487 19 524288 13212
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g53_3 := interval 78644052 26739115 48759215 19 524288 13269
 
-set_option maxRecDepth 5000 in
 private theorem portion53 : Portion 78644052 524288 := by
-  exact finish (join g53_3.down (join g53_2.down (join g53_1.down g53_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g53_3.down (join g53_2.down (join g53_1.down g53_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g54_0 := interval 81789780 37749163 40894895 19 524288 13168
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g54_1 := interval 81789780 34603435 44040623 19 524288 13125
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g54_2 := interval 81789780 31457707 47186351 19 524288 13158
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g54_3 := interval 81789780 28311979 50332079 19 524288 13184
 
-set_option maxRecDepth 5000 in
 private theorem portion54 : Portion 81789780 524288 := by
-  exact finish (join g54_3.down (join g54_2.down (join g54_1.down g54_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g54_3.down (join g54_2.down (join g54_1.down g54_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g55_0 := interval 84935508 39322027 42467759 19 524288 13071
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g55_1 := interval 84935508 36176299 45613487 19 524288 13115
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g55_2 := interval 84935508 33030571 48759215 19 524288 13110
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g55_3 := interval 84935508 29884843 51904943 19 524288 13152
 
-set_option maxRecDepth 5000 in
 private theorem portion55 : Portion 84935508 524288 := by
-  exact finish (join g55_3.down (join g55_2.down (join g55_1.down g55_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g55_3.down (join g55_2.down (join g55_1.down g55_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g56_0 := interval 88081236 40894891 44040623 19 524288 12984
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g56_1 := interval 88081236 37749163 47186351 19 524288 13058
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g56_2 := interval 88081236 34603435 50332079 19 524288 13028
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g56_3 := interval 88081236 31457707 53477807 19 524288 13104
 
-set_option maxRecDepth 5000 in
 private theorem portion56 : Portion 88081236 524288 := by
-  exact finish (join g56_3.down (join g56_2.down (join g56_1.down g56_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g56_3.down (join g56_2.down (join g56_1.down g56_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g57_0 := interval 91226964 42467755 45613487 19 524288 12943
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g57_1 := interval 91226964 39322027 48759215 19 524288 12861
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g57_2 := interval 91226964 36176299 51904943 19 524288 13057
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g57_3 := interval 91226964 33030571 55050671 19 524288 12998
 
-set_option maxRecDepth 5000 in
 private theorem portion57 : Portion 91226964 524288 := by
-  exact finish (join g57_3.down (join g57_2.down (join g57_1.down g57_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g57_3.down (join g57_2.down (join g57_1.down g57_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g58_0 := interval 94372692 44040619 47186351 19 524288 12950
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g58_1 := interval 94372692 40894891 50332079 19 524288 12907
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g58_2 := interval 94372692 37749163 53477807 19 524288 12941
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g58_3 := interval 94372692 34603435 56623535 19 524288 12949
 
-set_option maxRecDepth 5000 in
 private theorem portion58 : Portion 94372692 524288 := by
-  exact finish (join g58_3.down (join g58_2.down (join g58_1.down g58_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g58_3.down (join g58_2.down (join g58_1.down g58_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g59_0 := interval 97518420 45613483 48759215 19 413597 12867
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g59_1 := interval 97518420 42467755 51904943 19 413597 12896
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g59_2 := interval 97518420 39322027 55050671 19 413597 12880
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g59_3 := interval 97518420 36176299 58196399 19 413597 12921
 
-set_option maxRecDepth 5000 in
 private theorem portion59 : Portion 97518420 413597 := by
-  exact finish (join g59_3.down (join g59_2.down (join g59_1.down g59_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g59_3.down (join g59_2.down (join g59_1.down g59_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g60_0 := interval 50006 12715 25009 11 2048 135
 
-set_option maxRecDepth 5000 in
 private theorem portion60 : Portion 50006 2048 := by
-  exact finish g60_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g60_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g61_0 := interval 62294 18859 31153 11 2048 127
 
-set_option maxRecDepth 5000 in
 private theorem portion61 : Portion 62294 2048 := by
-  exact finish g61_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g61_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g62_0 := interval 74582 25003 37297 11 2048 122
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g62_1 := interval 74582 12715 49585 11 2048 121
 
-set_option maxRecDepth 5000 in
 private theorem portion62 : Portion 74582 2048 := by
-  exact finish (join g62_1.down g62_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g62_1.down g62_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g63_0 := interval 86870 31147 43441 11 2048 118
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g63_1 := interval 86870 18859 55729 11 2048 117
 
-set_option maxRecDepth 5000 in
 private theorem portion63 : Portion 86870 2048 := by
-  exact finish (join g63_1.down g63_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g63_1.down g63_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g64_0 := interval 99158 25003 49585 12 4096 242
 
-set_option maxRecDepth 5000 in
 private theorem portion64 : Portion 99158 4096 := by
-  exact finish g64_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g64_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g65_0 := interval 123734 37291 61873 12 4096 238
 
-set_option maxRecDepth 5000 in
 private theorem portion65 : Portion 123734 4096 := by
-  exact finish g65_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g65_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g66_0 := interval 148310 49579 74161 12 4096 224
 
-set_option maxRecDepth 5000 in
 private theorem portion66 : Portion 148310 4096 := by
-  exact finish g66_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g66_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g67_0 := interval 172886 61867 86449 12 4096 218
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g67_1 := interval 172886 37291 111025 12 4096 224
 
-set_option maxRecDepth 5000 in
 private theorem portion67 : Portion 172886 4096 := by
-  exact finish (join g67_1.down g67_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g67_1.down g67_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g68_0 := interval 197462 49579 98737 13 8192 434
 
-set_option maxRecDepth 5000 in
 private theorem portion68 : Portion 197462 8192 := by
-  exact finish g68_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g68_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g69_0 := interval 246614 74155 123313 13 8192 424
 
-set_option maxRecDepth 5000 in
 private theorem portion69 : Portion 246614 8192 := by
-  exact finish g69_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g69_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g70_0 := interval 295766 98731 147889 13 8192 406
 
-set_option maxRecDepth 5000 in
 private theorem portion70 : Portion 295766 8192 := by
-  exact finish g70_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g70_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g71_0 := interval 344918 123307 172465 13 8192 391
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g71_1 := interval 344918 74155 221617 13 8192 397
 
-set_option maxRecDepth 5000 in
 private theorem portion71 : Portion 344918 8192 := by
-  exact finish (join g71_1.down g71_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g71_1.down g71_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g72_0 := interval 394070 98731 197041 14 16384 802
 
-set_option maxRecDepth 5000 in
 private theorem portion72 : Portion 394070 16384 := by
-  exact finish g72_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g72_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g73_0 := interval 492374 147883 246193 14 16384 762
 
-set_option maxRecDepth 5000 in
 private theorem portion73 : Portion 492374 16384 := by
-  exact finish g73_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g73_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g74_0 := interval 590678 197035 295345 14 16384 747
 
-set_option maxRecDepth 5000 in
 private theorem portion74 : Portion 590678 16384 := by
-  exact finish g74_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g74_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g75_0 := interval 688982 246187 344497 14 16384 724
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g75_1 := interval 688982 147883 442801 14 16384 733
 
-set_option maxRecDepth 5000 in
 private theorem portion75 : Portion 688982 16384 := by
-  exact finish (join g75_1.down g75_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g75_1.down g75_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g76_0 := interval 787286 197035 393649 15 32768 1454
 
-set_option maxRecDepth 5000 in
 private theorem portion76 : Portion 787286 32768 := by
-  exact finish g76_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g76_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g77_0 := interval 983894 295339 491953 15 32768 1413
 
-set_option maxRecDepth 5000 in
 private theorem portion77 : Portion 983894 32768 := by
-  exact finish g77_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g77_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g78_0 := interval 1180502 393643 590257 15 32768 1368
 
-set_option maxRecDepth 5000 in
 private theorem portion78 : Portion 1180502 32768 := by
-  exact finish g78_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g78_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g79_0 := interval 1377110 491947 688561 15 32768 1336
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g79_1 := interval 1377110 295339 885169 15 32768 1368
 
-set_option maxRecDepth 5000 in
 private theorem portion79 : Portion 1377110 32768 := by
-  exact finish (join g79_1.down g79_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g79_1.down g79_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g80_0 := interval 1573718 393643 786865 16 65536 2639
 
-set_option maxRecDepth 5000 in
 private theorem portion80 : Portion 1573718 65536 := by
-  exact finish g80_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g80_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g81_0 := interval 1966934 590251 983473 16 65536 2571
 
-set_option maxRecDepth 5000 in
 private theorem portion81 : Portion 1966934 65536 := by
-  exact finish g81_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g81_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g82_0 := interval 2360150 786859 1180081 16 65536 2517
 
-set_option maxRecDepth 5000 in
 private theorem portion82 : Portion 2360150 65536 := by
-  exact finish g82_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g82_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g83_0 := interval 2753366 983467 1376689 16 65536 2440
 
-set_option maxRecDepth 5000 in
 private theorem portion83 : Portion 2753366 65536 := by
-  exact finish g83_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g83_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g84_0 := interval 3146582 786859 1573297 17 131072 4851
 
-set_option maxRecDepth 5000 in
 private theorem portion84 : Portion 3146582 131072 := by
-  exact finish g84_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g84_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g85_0 := interval 3933014 1180075 1966513 17 131072 4702
 
-set_option maxRecDepth 5000 in
 private theorem portion85 : Portion 3933014 131072 := by
-  exact finish g85_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g85_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g86_0 := interval 4719446 1573291 2359729 17 131072 4602
 
-set_option maxRecDepth 5000 in
 private theorem portion86 : Portion 4719446 131072 := by
-  exact finish g86_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g86_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g87_0 := interval 5505878 1966507 2752945 17 131072 4491
 
-set_option maxRecDepth 5000 in
 private theorem portion87 : Portion 5505878 131072 := by
-  exact finish g87_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g87_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g88_0 := interval 6292310 1573291 3146161 18 262144 8889
 
-set_option maxRecDepth 5000 in
 private theorem portion88 : Portion 6292310 262144 := by
-  exact finish g88_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g88_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g89_0 := interval 7865174 2359723 3932593 18 262144 8614
 
-set_option maxRecDepth 5000 in
 private theorem portion89 : Portion 7865174 262144 := by
-  exact finish g89_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g89_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g90_0 := interval 9438038 3146155 4719025 18 262144 8456
 
-set_option maxRecDepth 5000 in
 private theorem portion90 : Portion 9438038 262144 := by
-  exact finish g90_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g90_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g91_0 := interval 11010902 3932587 5505457 18 262144 8312
 
-set_option maxRecDepth 5000 in
 private theorem portion91 : Portion 11010902 262144 := by
-  exact finish g91_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g91_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g92_0 := interval 12583766 3146155 6291889 19 524288 16379
 
-set_option maxRecDepth 5000 in
 private theorem portion92 : Portion 12583766 524288 := by
-  exact finish g92_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g92_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g93_0 := interval 15729494 4719019 7864753 19 524288 15943
 
-set_option maxRecDepth 5000 in
 private theorem portion93 : Portion 15729494 524288 := by
-  exact finish g93_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g93_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g94_0 := interval 18875222 6291883 9437617 19 524288 15606
 
-set_option maxRecDepth 5000 in
 private theorem portion94 : Portion 18875222 524288 := by
-  exact finish g94_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g94_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g95_0 := interval 22020950 7864747 11010481 19 524288 15208
 
-set_option maxRecDepth 5000 in
 private theorem portion95 : Portion 22020950 524288 := by
-  exact finish g95_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g95_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g96_0 := interval 25166678 9437611 12583345 19 524288 15080
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g96_1 := interval 25166678 6291883 15729073 19 524288 15226
 
-set_option maxRecDepth 5000 in
 private theorem portion96 : Portion 25166678 524288 := by
-  exact finish (join g96_1.down g96_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g96_1.down g96_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g97_0 := interval 28312406 11010475 14156209 19 524288 14842
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g97_1 := interval 28312406 7864747 17301937 19 524288 14984
 
-set_option maxRecDepth 5000 in
 private theorem portion97 : Portion 28312406 524288 := by
-  exact finish (join g97_1.down g97_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g97_1.down g97_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g98_0 := interval 31458134 12583339 15729073 19 524288 14640
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g98_1 := interval 31458134 9437611 18874801 19 524288 14763
 
-set_option maxRecDepth 5000 in
 private theorem portion98 : Portion 31458134 524288 := by
-  exact finish (join g98_1.down g98_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g98_1.down g98_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g99_0 := interval 34603862 14156203 17301937 19 524288 14479
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g99_1 := interval 34603862 11010475 20447665 19 524288 14615
 
-set_option maxRecDepth 5000 in
 private theorem portion99 : Portion 34603862 524288 := by
-  exact finish (join g99_1.down g99_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g99_1.down g99_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g100_0 := interval 37749590 15729067 18874801 19 524288 14372
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g100_1 := interval 37749590 12583339 22020529 19 524288 14403
 
-set_option maxRecDepth 5000 in
 private theorem portion100 : Portion 37749590 524288 := by
-  exact finish (join g100_1.down g100_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g100_1.down g100_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g101_0 := interval 40895318 17301931 20447665 19 524288 14244
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g101_1 := interval 40895318 14156203 23593393 19 524288 14299
 
-set_option maxRecDepth 5000 in
 private theorem portion101 : Portion 40895318 524288 := by
-  exact finish (join g101_1.down g101_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g101_1.down g101_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g102_0 := interval 44041046 18874795 22020529 19 524288 14092
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g102_1 := interval 44041046 15729067 25166257 19 524288 14138
 
-set_option maxRecDepth 5000 in
 private theorem portion102 : Portion 44041046 524288 := by
-  exact finish (join g102_1.down g102_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g102_1.down g102_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g103_0 := interval 47186774 20447659 23593393 19 524288 13987
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g103_1 := interval 47186774 17301931 26739121 19 524288 14031
 
-set_option maxRecDepth 5000 in
 private theorem portion103 : Portion 47186774 524288 := by
-  exact finish (join g103_1.down g103_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g103_1.down g103_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g104_0 := interval 50332502 22020523 25166257 19 524288 13912
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g104_1 := interval 50332502 18874795 28311985 19 524288 13901
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g104_2 := interval 50332502 15729067 31457713 19 524288 13985
 
-set_option maxRecDepth 5000 in
 private theorem portion104 : Portion 50332502 524288 := by
-  exact finish (join g104_2.down (join g104_1.down g104_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g104_2.down (join g104_1.down g104_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g105_0 := interval 53478230 23593387 26739121 19 524288 13810
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g105_1 := interval 53478230 20447659 29884849 19 524288 13849
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g105_2 := interval 53478230 17301931 33030577 19 524288 13848
 
-set_option maxRecDepth 5000 in
 private theorem portion105 : Portion 53478230 524288 := by
-  exact finish (join g105_2.down (join g105_1.down g105_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g105_2.down (join g105_1.down g105_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g106_0 := interval 56623958 25166251 28311985 19 524288 13703
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g106_1 := interval 56623958 22020523 31457713 19 524288 13709
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g106_2 := interval 56623958 18874795 34603441 19 524288 13779
 
-set_option maxRecDepth 5000 in
 private theorem portion106 : Portion 56623958 524288 := by
-  exact finish (join g106_2.down (join g106_1.down g106_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g106_2.down (join g106_1.down g106_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g107_0 := interval 59769686 26739115 29884849 19 524288 13591
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g107_1 := interval 59769686 23593387 33030577 19 524288 13652
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g107_2 := interval 59769686 20447659 36176305 19 524288 13688
 
-set_option maxRecDepth 5000 in
 private theorem portion107 : Portion 59769686 524288 := by
-  exact finish (join g107_2.down (join g107_1.down g107_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g107_2.down (join g107_1.down g107_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g108_0 := interval 62915414 28311979 31457713 19 524288 13518
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g108_1 := interval 62915414 25166251 34603441 19 524288 13565
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g108_2 := interval 62915414 22020523 37749169 19 524288 13609
 
-set_option maxRecDepth 5000 in
 private theorem portion108 : Portion 62915414 524288 := by
-  exact finish (join g108_2.down (join g108_1.down g108_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g108_2.down (join g108_1.down g108_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g109_0 := interval 66061142 29884843 33030577 19 524288 13475
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g109_1 := interval 66061142 26739115 36176305 19 524288 13459
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g109_2 := interval 66061142 23593387 39322033 19 524288 13499
 
-set_option maxRecDepth 5000 in
 private theorem portion109 : Portion 66061142 524288 := by
-  exact finish (join g109_2.down (join g109_1.down g109_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g109_2.down (join g109_1.down g109_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g110_0 := interval 69206870 31457707 34603441 19 524288 13400
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g110_1 := interval 69206870 28311979 37749169 19 524288 13390
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g110_2 := interval 69206870 25166251 40894897 19 524288 13445
 
-set_option maxRecDepth 5000 in
 private theorem portion110 : Portion 69206870 524288 := by
-  exact finish (join g110_2.down (join g110_1.down g110_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g110_2.down (join g110_1.down g110_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g111_0 := interval 72352598 33030571 36176305 19 524288 13315
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g111_1 := interval 72352598 29884843 39322033 19 524288 13349
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g111_2 := interval 72352598 26739115 42467761 19 524288 13363
 
-set_option maxRecDepth 5000 in
 private theorem portion111 : Portion 72352598 524288 := by
-  exact finish (join g111_2.down (join g111_1.down g111_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g111_2.down (join g111_1.down g111_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g112_0 := interval 75498326 34603435 37749169 19 524288 13183
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g112_1 := interval 75498326 31457707 40894897 19 524288 13291
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g112_2 := interval 75498326 28311979 44040625 19 524288 13289
 
-set_option maxRecDepth 5000 in
 private theorem portion112 : Portion 75498326 524288 := by
-  exact finish (join g112_2.down (join g112_1.down g112_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g112_2.down (join g112_1.down g112_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g113_0 := interval 78644054 36176299 39322033 19 524288 13200
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g113_1 := interval 78644054 33030571 42467761 19 524288 13143
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g113_2 := interval 78644054 29884843 45613489 19 524288 13228
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g113_3 := interval 78644054 26739115 48759217 19 524288 13213
 
-set_option maxRecDepth 5000 in
 private theorem portion113 : Portion 78644054 524288 := by
-  exact finish (join g113_3.down (join g113_2.down (join g113_1.down g113_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g113_3.down (join g113_2.down (join g113_1.down g113_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g114_0 := interval 81789782 37749163 40894897 19 524288 13165
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g114_1 := interval 81789782 34603435 44040625 19 524288 13176
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g114_2 := interval 81789782 31457707 47186353 19 524288 13167
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g114_3 := interval 81789782 28311979 50332081 19 524288 13132
 
-set_option maxRecDepth 5000 in
 private theorem portion114 : Portion 81789782 524288 := by
-  exact finish (join g114_3.down (join g114_2.down (join g114_1.down g114_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g114_3.down (join g114_2.down (join g114_1.down g114_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g115_0 := interval 84935510 39322027 42467761 19 524288 13083
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g115_1 := interval 84935510 36176299 45613489 19 524288 13152
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g115_2 := interval 84935510 33030571 48759217 19 524288 13075
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g115_3 := interval 84935510 29884843 51904945 19 524288 13149
 
-set_option maxRecDepth 5000 in
 private theorem portion115 : Portion 84935510 524288 := by
-  exact finish (join g115_3.down (join g115_2.down (join g115_1.down g115_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g115_3.down (join g115_2.down (join g115_1.down g115_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g116_0 := interval 88081238 40894891 44040625 19 524288 13022
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g116_1 := interval 88081238 37749163 47186353 19 524288 13085
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g116_2 := interval 88081238 34603435 50332081 19 524288 13020
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g116_3 := interval 88081238 31457707 53477809 19 524288 13103
 
-set_option maxRecDepth 5000 in
 private theorem portion116 : Portion 88081238 524288 := by
-  exact finish (join g116_3.down (join g116_2.down (join g116_1.down g116_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g116_3.down (join g116_2.down (join g116_1.down g116_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g117_0 := interval 91226966 42467755 45613489 19 524288 12988
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g117_1 := interval 91226966 39322027 48759217 19 524288 12955
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g117_2 := interval 91226966 36176299 51904945 19 524288 13016
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g117_3 := interval 91226966 33030571 55050673 19 524288 13038
 
-set_option maxRecDepth 5000 in
 private theorem portion117 : Portion 91226966 524288 := by
-  exact finish (join g117_3.down (join g117_2.down (join g117_1.down g117_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g117_3.down (join g117_2.down (join g117_1.down g117_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g118_0 := interval 94372694 44040619 47186353 19 524288 12980
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g118_1 := interval 94372694 40894891 50332081 19 524288 12899
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g118_2 := interval 94372694 37749163 53477809 19 524288 12936
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g118_3 := interval 94372694 34603435 56623537 19 524288 12949
 
-set_option maxRecDepth 5000 in
 private theorem portion118 : Portion 94372694 524288 := by
-  exact finish (join g118_3.down (join g118_2.down (join g118_1.down g118_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g118_3.down (join g118_2.down (join g118_1.down g118_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g119_0 := interval 97518422 45613483 48759217 19 413597 12902
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g119_1 := interval 97518422 42467755 51904945 19 413597 12875
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g119_2 := interval 97518422 39322027 55050673 19 413597 12901
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g119_3 := interval 97518422 36176299 58196401 19 413597 12949
 
-set_option maxRecDepth 5000 in
 private theorem portion119 : Portion 97518422 413597 := by
-  exact finish (join g119_3.down (join g119_2.down (join g119_1.down g119_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g119_3.down (join g119_2.down (join g119_1.down g119_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g120_0 := interval 50002 12713 25007 11 2048 132
 
-set_option maxRecDepth 5000 in
 private theorem portion120 : Portion 50002 2048 := by
-  exact finish g120_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g120_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g121_0 := interval 62290 18857 31151 11 2048 126
 
-set_option maxRecDepth 5000 in
 private theorem portion121 : Portion 62290 2048 := by
-  exact finish g121_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g121_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g122_0 := interval 74578 25001 37295 11 2048 124
 
-set_option maxRecDepth 5000 in
 private theorem portion122 : Portion 74578 2048 := by
-  exact finish g122_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g122_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g123_0 := interval 86866 31145 43439 11 2048 121
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g123_1 := interval 86866 18857 55727 11 2048 123
 
-set_option maxRecDepth 5000 in
 private theorem portion123 : Portion 86866 2048 := by
-  exact finish (join g123_1.down g123_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g123_1.down g123_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g124_0 := interval 99154 25001 49583 12 4096 250
 
-set_option maxRecDepth 5000 in
 private theorem portion124 : Portion 99154 4096 := by
-  exact finish g124_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g124_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g125_0 := interval 123730 37289 61871 12 4096 218
 
-set_option maxRecDepth 5000 in
 private theorem portion125 : Portion 123730 4096 := by
-  exact finish g125_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g125_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g126_0 := interval 148306 49577 74159 12 4096 220
 
-set_option maxRecDepth 5000 in
 private theorem portion126 : Portion 148306 4096 := by
-  exact finish g126_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g126_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g127_0 := interval 172882 61865 86447 12 4096 221
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g127_1 := interval 172882 37289 111023 12 4096 223
 
-set_option maxRecDepth 5000 in
 private theorem portion127 : Portion 172882 4096 := by
-  exact finish (join g127_1.down g127_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g127_1.down g127_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g128_0 := interval 197458 49577 98735 13 8192 432
 
-set_option maxRecDepth 5000 in
 private theorem portion128 : Portion 197458 8192 := by
-  exact finish g128_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g128_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g129_0 := interval 246610 74153 123311 13 8192 425
 
-set_option maxRecDepth 5000 in
 private theorem portion129 : Portion 246610 8192 := by
-  exact finish g129_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g129_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g130_0 := interval 295762 98729 147887 13 8192 409
 
-set_option maxRecDepth 5000 in
 private theorem portion130 : Portion 295762 8192 := by
-  exact finish g130_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g130_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g131_0 := interval 344914 123305 172463 13 8192 403
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g131_1 := interval 344914 74153 221615 13 8192 409
 
-set_option maxRecDepth 5000 in
 private theorem portion131 : Portion 344914 8192 := by
-  exact finish (join g131_1.down g131_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g131_1.down g131_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g132_0 := interval 394066 98729 197039 14 16384 801
 
-set_option maxRecDepth 5000 in
 private theorem portion132 : Portion 394066 16384 := by
-  exact finish g132_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g132_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g133_0 := interval 492370 147881 246191 14 16384 772
 
-set_option maxRecDepth 5000 in
 private theorem portion133 : Portion 492370 16384 := by
-  exact finish g133_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g133_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g134_0 := interval 590674 197033 295343 14 16384 756
 
-set_option maxRecDepth 5000 in
 private theorem portion134 : Portion 590674 16384 := by
-  exact finish g134_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g134_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g135_0 := interval 688978 246185 344495 14 16384 730
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g135_1 := interval 688978 147881 442799 14 16384 746
 
-set_option maxRecDepth 5000 in
 private theorem portion135 : Portion 688978 16384 := by
-  exact finish (join g135_1.down g135_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g135_1.down g135_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g136_0 := interval 787282 197033 393647 15 32768 1447
 
-set_option maxRecDepth 5000 in
 private theorem portion136 : Portion 787282 32768 := by
-  exact finish g136_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g136_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g137_0 := interval 983890 295337 491951 15 32768 1404
 
-set_option maxRecDepth 5000 in
 private theorem portion137 : Portion 983890 32768 := by
-  exact finish g137_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g137_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g138_0 := interval 1180498 393641 590255 15 32768 1361
 
-set_option maxRecDepth 5000 in
 private theorem portion138 : Portion 1180498 32768 := by
-  exact finish g138_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g138_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g139_0 := interval 1377106 491945 688559 15 32768 1327
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g139_1 := interval 1377106 295337 885167 15 32768 1363
 
-set_option maxRecDepth 5000 in
 private theorem portion139 : Portion 1377106 32768 := by
-  exact finish (join g139_1.down g139_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g139_1.down g139_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g140_0 := interval 1573714 393641 786863 16 65536 2668
 
-set_option maxRecDepth 5000 in
 private theorem portion140 : Portion 1573714 65536 := by
-  exact finish g140_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g140_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g141_0 := interval 1966930 590249 983471 16 65536 2569
 
-set_option maxRecDepth 5000 in
 private theorem portion141 : Portion 1966930 65536 := by
-  exact finish g141_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g141_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g142_0 := interval 2360146 786857 1180079 16 65536 2509
 
-set_option maxRecDepth 5000 in
 private theorem portion142 : Portion 2360146 65536 := by
-  exact finish g142_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g142_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g143_0 := interval 2753362 983465 1376687 16 65536 2473
 
-set_option maxRecDepth 5000 in
 private theorem portion143 : Portion 2753362 65536 := by
-  exact finish g143_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g143_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g144_0 := interval 3146578 786857 1573295 17 131072 4876
 
-set_option maxRecDepth 5000 in
 private theorem portion144 : Portion 3146578 131072 := by
-  exact finish g144_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g144_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g145_0 := interval 3933010 1180073 1966511 17 131072 4689
 
-set_option maxRecDepth 5000 in
 private theorem portion145 : Portion 3933010 131072 := by
-  exact finish g145_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g145_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g146_0 := interval 4719442 1573289 2359727 17 131072 4584
 
-set_option maxRecDepth 5000 in
 private theorem portion146 : Portion 4719442 131072 := by
-  exact finish g146_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g146_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g147_0 := interval 5505874 1966505 2752943 17 131072 4489
 
-set_option maxRecDepth 5000 in
 private theorem portion147 : Portion 5505874 131072 := by
-  exact finish g147_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g147_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g148_0 := interval 6292306 1573289 3146159 18 262144 8938
 
-set_option maxRecDepth 5000 in
 private theorem portion148 : Portion 6292306 262144 := by
-  exact finish g148_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g148_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g149_0 := interval 7865170 2359721 3932591 18 262144 8661
 
-set_option maxRecDepth 5000 in
 private theorem portion149 : Portion 7865170 262144 := by
-  exact finish g149_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g149_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g150_0 := interval 9438034 3146153 4719023 18 262144 8469
 
-set_option maxRecDepth 5000 in
 private theorem portion150 : Portion 9438034 262144 := by
-  exact finish g150_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g150_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g151_0 := interval 11010898 3932585 5505455 18 262144 8309
 
-set_option maxRecDepth 5000 in
 private theorem portion151 : Portion 11010898 262144 := by
-  exact finish g151_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g151_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g152_0 := interval 12583762 3146153 6291887 19 524288 16412
 
-set_option maxRecDepth 5000 in
 private theorem portion152 : Portion 12583762 524288 := by
-  exact finish g152_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g152_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g153_0 := interval 15729490 4719017 7864751 19 524288 15950
 
-set_option maxRecDepth 5000 in
 private theorem portion153 : Portion 15729490 524288 := by
-  exact finish g153_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g153_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g154_0 := interval 18875218 6291881 9437615 19 524288 15594
 
-set_option maxRecDepth 5000 in
 private theorem portion154 : Portion 18875218 524288 := by
-  exact finish g154_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g154_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g155_0 := interval 22020946 7864745 11010479 19 524288 15315
 
-set_option maxRecDepth 5000 in
 private theorem portion155 : Portion 22020946 524288 := by
-  exact finish g155_0.down (by decide) (by decide)
-    (by decide +kernel)
+  exact finish g155_0.down
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g156_0 := interval 25166674 9437609 12583343 19 524288 15048
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g156_1 := interval 25166674 6291881 15729071 19 524288 15247
 
-set_option maxRecDepth 5000 in
 private theorem portion156 : Portion 25166674 524288 := by
-  exact finish (join g156_1.down g156_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g156_1.down g156_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g157_0 := interval 28312402 11010473 14156207 19 524288 14903
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g157_1 := interval 28312402 7864745 17301935 19 524288 14970
 
-set_option maxRecDepth 5000 in
 private theorem portion157 : Portion 28312402 524288 := by
-  exact finish (join g157_1.down g157_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g157_1.down g157_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g158_0 := interval 31458130 12583337 15729071 19 524288 14677
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g158_1 := interval 31458130 9437609 18874799 19 524288 14696
 
-set_option maxRecDepth 5000 in
 private theorem portion158 : Portion 31458130 524288 := by
-  exact finish (join g158_1.down g158_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g158_1.down g158_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g159_0 := interval 34603858 14156201 17301935 19 524288 14531
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g159_1 := interval 34603858 11010473 20447663 19 524288 14620
 
-set_option maxRecDepth 5000 in
 private theorem portion159 : Portion 34603858 524288 := by
-  exact finish (join g159_1.down g159_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g159_1.down g159_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g160_0 := interval 37749586 15729065 18874799 19 524288 14374
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g160_1 := interval 37749586 12583337 22020527 19 524288 14463
 
-set_option maxRecDepth 5000 in
 private theorem portion160 : Portion 37749586 524288 := by
-  exact finish (join g160_1.down g160_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g160_1.down g160_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g161_0 := interval 40895314 17301929 20447663 19 524288 14198
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g161_1 := interval 40895314 14156201 23593391 19 524288 14285
 
-set_option maxRecDepth 5000 in
 private theorem portion161 : Portion 40895314 524288 := by
-  exact finish (join g161_1.down g161_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g161_1.down g161_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g162_0 := interval 44041042 18874793 22020527 19 524288 14026
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g162_1 := interval 44041042 15729065 25166255 19 524288 14204
 
-set_option maxRecDepth 5000 in
 private theorem portion162 : Portion 44041042 524288 := by
-  exact finish (join g162_1.down g162_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g162_1.down g162_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g163_0 := interval 47186770 20447657 23593391 19 524288 14004
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g163_1 := interval 47186770 17301929 26739119 19 524288 14087
 
-set_option maxRecDepth 5000 in
 private theorem portion163 : Portion 47186770 524288 := by
-  exact finish (join g163_1.down g163_0.down (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g163_1.down g163_0.down)
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g164_0 := interval 50332498 22020521 25166255 19 524288 13909
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g164_1 := interval 50332498 18874793 28311983 19 524288 13927
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g164_2 := interval 50332498 15729065 31457711 19 524288 13969
 
-set_option maxRecDepth 5000 in
 private theorem portion164 : Portion 50332498 524288 := by
-  exact finish (join g164_2.down (join g164_1.down g164_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g164_2.down (join g164_1.down g164_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g165_0 := interval 53478226 23593385 26739119 19 524288 13845
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g165_1 := interval 53478226 20447657 29884847 19 524288 13803
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g165_2 := interval 53478226 17301929 33030575 19 524288 13887
 
-set_option maxRecDepth 5000 in
 private theorem portion165 : Portion 53478226 524288 := by
-  exact finish (join g165_2.down (join g165_1.down g165_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g165_2.down (join g165_1.down g165_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g166_0 := interval 56623954 25166249 28311983 19 524288 13722
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g166_1 := interval 56623954 22020521 31457711 19 524288 13710
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g166_2 := interval 56623954 18874793 34603439 19 524288 13796
 
-set_option maxRecDepth 5000 in
 private theorem portion166 : Portion 56623954 524288 := by
-  exact finish (join g166_2.down (join g166_1.down g166_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g166_2.down (join g166_1.down g166_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g167_0 := interval 59769682 26739113 29884847 19 524288 13616
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g167_1 := interval 59769682 23593385 33030575 19 524288 13622
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g167_2 := interval 59769682 20447657 36176303 19 524288 13726
 
-set_option maxRecDepth 5000 in
 private theorem portion167 : Portion 59769682 524288 := by
-  exact finish (join g167_2.down (join g167_1.down g167_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g167_2.down (join g167_1.down g167_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g168_0 := interval 62915410 28311977 31457711 19 524288 13542
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g168_1 := interval 62915410 25166249 34603439 19 524288 13596
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g168_2 := interval 62915410 22020521 37749167 19 524288 13602
 
-set_option maxRecDepth 5000 in
 private theorem portion168 : Portion 62915410 524288 := by
-  exact finish (join g168_2.down (join g168_1.down g168_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g168_2.down (join g168_1.down g168_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g169_0 := interval 66061138 29884841 33030575 19 524288 13510
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g169_1 := interval 66061138 26739113 36176303 19 524288 13500
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g169_2 := interval 66061138 23593385 39322031 19 524288 13528
 
-set_option maxRecDepth 5000 in
 private theorem portion169 : Portion 66061138 524288 := by
-  exact finish (join g169_2.down (join g169_1.down g169_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g169_2.down (join g169_1.down g169_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g170_0 := interval 69206866 31457705 34603439 19 524288 13394
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g170_1 := interval 69206866 28311977 37749167 19 524288 13403
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g170_2 := interval 69206866 25166249 40894895 19 524288 13452
 
-set_option maxRecDepth 5000 in
 private theorem portion170 : Portion 69206866 524288 := by
-  exact finish (join g170_2.down (join g170_1.down g170_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g170_2.down (join g170_1.down g170_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g171_0 := interval 72352594 33030569 36176303 19 524288 13332
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g171_1 := interval 72352594 29884841 39322031 19 524288 13355
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g171_2 := interval 72352594 26739113 42467759 19 524288 13321
 
-set_option maxRecDepth 5000 in
 private theorem portion171 : Portion 72352594 524288 := by
-  exact finish (join g171_2.down (join g171_1.down g171_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g171_2.down (join g171_1.down g171_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g172_0 := interval 75498322 34603433 37749167 19 524288 13237
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g172_1 := interval 75498322 31457705 40894895 19 524288 13288
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g172_2 := interval 75498322 28311977 44040623 19 524288 13316
 
-set_option maxRecDepth 5000 in
 private theorem portion172 : Portion 75498322 524288 := by
-  exact finish (join g172_2.down (join g172_1.down g172_0.down (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g172_2.down (join g172_1.down g172_0.down))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g173_0 := interval 78644050 36176297 39322031 19 524288 13181
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g173_1 := interval 78644050 33030569 42467759 19 524288 13170
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g173_2 := interval 78644050 29884841 45613487 19 524288 13272
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g173_3 := interval 78644050 26739113 48759215 19 524288 13265
 
-set_option maxRecDepth 5000 in
 private theorem portion173 : Portion 78644050 524288 := by
-  exact finish (join g173_3.down (join g173_2.down (join g173_1.down g173_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g173_3.down (join g173_2.down (join g173_1.down g173_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g174_0 := interval 81789778 37749161 40894895 19 524288 13167
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g174_1 := interval 81789778 34603433 44040623 19 524288 13104
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g174_2 := interval 81789778 31457705 47186351 19 524288 13141
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g174_3 := interval 81789778 28311977 50332079 19 524288 13248
 
-set_option maxRecDepth 5000 in
 private theorem portion174 : Portion 81789778 524288 := by
-  exact finish (join g174_3.down (join g174_2.down (join g174_1.down g174_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g174_3.down (join g174_2.down (join g174_1.down g174_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g175_0 := interval 84935506 39322025 42467759 19 524288 13062
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g175_1 := interval 84935506 36176297 45613487 19 524288 13105
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g175_2 := interval 84935506 33030569 48759215 19 524288 13075
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g175_3 := interval 84935506 29884841 51904943 19 524288 13192
 
-set_option maxRecDepth 5000 in
 private theorem portion175 : Portion 84935506 524288 := by
-  exact finish (join g175_3.down (join g175_2.down (join g175_1.down g175_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g175_3.down (join g175_2.down (join g175_1.down g175_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g176_0 := interval 88081234 40894889 44040623 19 524288 13009
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g176_1 := interval 88081234 37749161 47186351 19 524288 13061
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g176_2 := interval 88081234 34603433 50332079 19 524288 13060
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g176_3 := interval 88081234 31457705 53477807 19 524288 13041
 
-set_option maxRecDepth 5000 in
 private theorem portion176 : Portion 88081234 524288 := by
-  exact finish (join g176_3.down (join g176_2.down (join g176_1.down g176_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g176_3.down (join g176_2.down (join g176_1.down g176_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g177_0 := interval 91226962 42467753 45613487 19 524288 12963
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g177_1 := interval 91226962 39322025 48759215 19 524288 12978
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g177_2 := interval 91226962 36176297 51904943 19 524288 13055
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g177_3 := interval 91226962 33030569 55050671 19 524288 13014
 
-set_option maxRecDepth 5000 in
 private theorem portion177 : Portion 91226962 524288 := by
-  exact finish (join g177_3.down (join g177_2.down (join g177_1.down g177_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g177_3.down (join g177_2.down (join g177_1.down g177_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g178_0 := interval 94372690 44040617 47186351 19 524288 12867
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g178_1 := interval 94372690 40894889 50332079 19 524288 12931
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g178_2 := interval 94372690 37749161 53477807 19 524288 12987
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g178_3 := interval 94372690 34603433 56623535 19 524288 12954
 
-set_option maxRecDepth 5000 in
 private theorem portion178 : Portion 94372690 524288 := by
-  exact finish (join g178_3.down (join g178_2.down (join g178_1.down g178_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g178_3.down (join g178_2.down (join g178_1.down g178_0.down)))
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g179_0 := interval 97518418 45613481 48759215 19 413598 12859
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g179_1 := interval 97518418 42467753 51904943 19 413598 12889
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g179_2 := interval 97518418 39322025 55050671 19 413598 12889
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 24000000 in
 private def g179_3 := interval 97518418 36176297 58196399 19 413598 12827
 
-set_option maxRecDepth 5000 in
 private theorem portion179 : Portion 97518418 413598 := by
-  exact finish (join g179_3.down (join g179_2.down (join g179_1.down g179_0.down (by decide)) (by decide)) (by decide)) (by decide) (by decide)
-    (by decide +kernel)
+  exact finish (join g179_3.down (join g179_2.down (join g179_1.down g179_0.down)))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 private theorem all50002 : Portion 50002 16658334 :=
   (append (append (append (append (append portion120
     (append portion121
@@ -3561,8 +2519,6 @@ private theorem all50002 : Portion 50002 16658334 :=
     (append portion178
     portion179))))))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 private theorem all50004 : Portion 50004 16658333 :=
   (append (append (append (append (append portion0
     (append portion1
@@ -3625,8 +2581,6 @@ private theorem all50004 : Portion 50004 16658333 :=
     (append portion58
     portion59))))))
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
 private theorem all50006 : Portion 50006 16658333 :=
   (append (append (append (append (append portion60
     (append portion61

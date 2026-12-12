@@ -1,5 +1,9 @@
 import OMAReductions.R_oeis_a127208_R2
 import Mathlib.Tactic.IntervalCases
+set_option maxHeartbeats 6000000 in
+section
+set_option maxRecDepth 9000 in
+section
 
 -- Verify the recurrence on literal traces. Keep the two known collisions
 -- by mapping the later occurrence to the earlier one before checking uniqueness.
@@ -371,72 +375,38 @@ def validTrace (n : ℕ) : Bool :=
     (List.range 67).all fun k =>
       traceWindow n (k + 1) == ((traceWindow n k).tail ++ [(traceWindow n k).sum])
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_2 : validTrace 2 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_3 : validTrace 3 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_4 : validTrace 4 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_5 : validTrace 5 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_6 : validTrace 6 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_7 : validTrace 7 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_8 : validTrace 8 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_9 : validTrace 9 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_10 : validTrace 10 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_11 : validTrace 11 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_12 : validTrace 12 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_13 : validTrace 13 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_14 : validTrace 14 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_15 : validTrace 15 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_16 : validTrace 16 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_17 : validTrace 17 = true := by decide
 
-set_option maxRecDepth 3000 in
-set_option maxHeartbeats 3000000 in
 theorem trace_valid_18 : validTrace 18 = true := by decide
 theorem row_valid (n : ℕ) (hn : 2 ≤ n) (hn' : n ≤ 18) : validTrace n = true := by
   interval_cases n
@@ -472,72 +442,38 @@ def preparedRow (n : ℕ) : List ℤ :=
   ((rowIndices n).filter (fun i => representative i == i)).map fun i =>
     (traceWindow n i.2).getLastD 0
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_2 : preparedRow 2 = tabulated 2 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_3 : preparedRow 3 = tabulated 3 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_4 : preparedRow 4 = tabulated 4 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_5 : preparedRow 5 = tabulated 5 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_6 : preparedRow 6 = tabulated 6 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_7 : preparedRow 7 = tabulated 7 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_8 : preparedRow 8 = tabulated 8 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_9 : preparedRow 9 = tabulated 9 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_10 : preparedRow 10 = tabulated 10 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_11 : preparedRow 11 = tabulated 11 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_12 : preparedRow 12 = tabulated 12 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_13 : preparedRow 13 = tabulated 13 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_14 : preparedRow 14 = tabulated 14 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_15 : preparedRow 15 = tabulated 15 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_16 : preparedRow 16 = tabulated 16 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_17 : preparedRow 17 = tabulated 17 := by rfl
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 3000 in
 theorem row_matches_18 : preparedRow 18 = tabulated 18 := by rfl
 
 theorem row_matches (n : ℕ) (hn : 2 ≤ n) (hn' : n ≤ 18) :
@@ -614,8 +550,6 @@ theorem checkDistinct_sound (l : List ℤ) (seen : ℕ)
       · simpa using h.1
       · exact old_bits x hx
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 9000 in
 theorem distinct_values : (uniqueIndices.map value).Nodup := by
   rw [values_match]
   have h : checkDistinct 0 ((List.range' 2 17).flatMap tabulated) = true := by
