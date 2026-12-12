@@ -13,8 +13,9 @@ import Mathlib
 The one-gap Maier matrix needs all reduced columns at the same scale.
 H1 removes prime powers and the logarithmic weights with room for two lost
 entries per column. H2 asks for uniqueness of a possible exceptional real
-zero, H3 for a coarse relative error for psi on zero-free moduli.
-The latter two are independent analytic inputs.
+zero, H3 gives a truncated explicit formula, and H4 bounds its weighted
+zero sum on good moduli. Together H3 and H4 yield a fixed relative error
+for psi in every reduced residue class.
 
 Following @flash631's notes, we work with the primitive conductors dividing
 the modulus. Their sets are nested along the primorials, so a sufficiently
@@ -45,16 +46,50 @@ def H2 : Prop :=
     ∀ β γ : ℝ, E q β → E q γ →
       (1-β)*log q < c → (1-γ)*log q < c → β = γ
 
-/-- Fixed relative accuracy for psi above a fixed power of a good modulus. -/
+open scoped Classical
+
+/-- Truncated explicit formula in a reduced residue class. -/
 def H3 : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ D : ℕ, 3 ≤ D ∧ ∀ᶠ q : ℕ in atTop,
+  let I := Σ r : ℕ, DirichletCharacter ℂ r
+  let L := fun (e : I) (s : ℂ) => if h : e.1 = 0 then 0 else
+    haveI : NeZero e.1 := ⟨h⟩
+    DirichletCharacter.LFunction e.2 s
+  let F := fun q : ℕ => q.divisors.sigma (fun r =>
+    Finset.univ.filter (fun χ : DirichletCharacter ℂ r => χ.IsPrimitive))
+  ∃ θ₀ : ℝ, 0 < θ₀ ∧ ∀ θ : ℝ, 0 < θ → θ ≤ θ₀ →
+    ∀ᶠ Y : ℕ in atTop,
+    let x := Y + 1
+    let P := ⌊(x : ℝ) ^ θ⌋₊
+    ∀ q : ℕ, 2 ≤ q → q ≤ P → q^2 ≤ Y →
+    ∃ Z : I → Finset ℂ, (∀ e ρ, ρ ∈ Z e → L e ρ = 0 ∧ ρ ≠ 1 ∧
+        97 / 100 ≤ ρ.re ∧ |ρ.im| ≤ ((P ^ 4 + 1 : ℕ) : ℝ)) ∧
+      ∀ a : ℕ, a.Coprime q →
+      |(q.totient : ℝ) * (∑ n ∈ Ioc 0 Y,
+        if a ≡ n [MOD q] then vonMangoldt n else 0) - (Y : ℝ)| ≤
+        (Y : ℝ)/16 + 2 * x * (∑ e ∈ F q, ∑ ρ ∈ Z e,
+        (max 1 (analyticOrderAt (L e) ρ).toNat : ℕ) * (x : ℝ) ^ (-(1 - ρ.re) / 2))
+
+/-- Weighted log-free density bound on moduli free of exceptional real zeros. -/
+def H4 : Prop :=
+  let I := Σ r : ℕ, DirichletCharacter ℂ r
+  let L := fun (e : I) (s : ℂ) => if h : e.1 = 0 then 0 else
+    haveI : NeZero e.1 := ⟨h⟩
+    DirichletCharacter.LFunction e.2 s
+  let F := fun q : ℕ => q.divisors.sigma (fun r =>
+    Finset.univ.filter (fun χ : DirichletCharacter ℂ r => χ.IsPrimitive))
+  ∀ ε : ℝ, 0 < ε → ∃ θ₀ : ℝ, 0 < θ₀ ∧ ∀ θ : ℝ, 0 < θ → θ ≤ θ₀ →
+    ∀ᶠ Y : ℕ in atTop,
+    let x := Y + 1
+    let P := ⌊(x : ℝ) ^ θ⌋₊
+    ∀ q : ℕ, 2 ≤ q → q ≤ P →
     (∀ β : ℝ, (0 < β ∧ β < 1 ∧
       ∃ d : ℕ, d+1 ∣ q ∧ ∃ χ : DirichletCharacter ℂ (d+1),
         χ.IsPrimitive ∧ χ ≠ 1 ∧ DirichletCharacter.LFunction χ (β : ℂ) = 0) →
       ε ≤ (1-β)*log q) →
-    ∀ a : ℕ, a.Coprime q → ∀ Y : ℕ, q^D ≤ Y →
-      |(q.totient : ℝ) * (∑ n ∈ Ioc 0 Y,
-        if a ≡ n [MOD q] then vonMangoldt n else 0) - (Y : ℝ)| ≤ (Y : ℝ)/8
+    ∀ Z : I → Finset ℂ, (∀ e ρ, ρ ∈ Z e → L e ρ = 0 ∧ ρ ≠ 1 ∧
+        97 / 100 ≤ ρ.re ∧ |ρ.im| ≤ ((P ^ 4 + 1 : ℕ) : ℝ)) →
+      (∑ e ∈ F q, ∑ ρ ∈ Z e,
+        (max 1 (analyticOrderAt (L e) ρ).toNat : ℕ) * (x : ℝ) ^ (-(1 - ρ.re) / 2)) ≤ (1 : ℝ)/64
 
 lemma log_bounds : ∀ᶠ z : ℕ in atTop,
     (z : ℝ)/2 ≤ log (primorial z) ∧ log (primorial z) ≤ 2*(z : ℝ) := by
@@ -157,8 +192,53 @@ lemma scale_count {q R : ℕ} (hq : 2 ≤ q) (hR : q ≤ R) {C m : ℝ} (hC : 12
       have hl := Real.log_natCast_nonneg R
       gcongr
 
-theorem main : H1 → H2 → H3 → OMA.R_Erdos5_erdos_5_variants_hildebrand_maier_measure_R2_H1_R1.H1 := by
-  intro h₁ h₂ h₃
+lemma psi_of_explicit_density : H3 → H4 →
+  ∀ ε : ℝ, 0 < ε → ∃ D : ℕ, 3 ≤ D ∧ ∀ᶠ q : ℕ in atTop,
+    (∀ β : ℝ, (0 < β ∧ β < 1 ∧
+      ∃ d : ℕ, d+1 ∣ q ∧ ∃ χ : DirichletCharacter ℂ (d+1),
+        χ.IsPrimitive ∧ χ ≠ 1 ∧ DirichletCharacter.LFunction χ (β : ℂ) = 0) →
+      ε ≤ (1-β)*log q) →
+    ∀ a : ℕ, a.Coprime q → ∀ Y : ℕ, q^D ≤ Y →
+      |(q.totient : ℝ) * (∑ n ∈ Ioc 0 Y,
+        if a ≡ n [MOD q] then vonMangoldt n else 0) - (Y : ℝ)| ≤ (Y : ℝ)/8 := by
+  intro h₁ h₂ ε hε
+  obtain ⟨θ₁, ht₁, hE⟩ := h₁
+  obtain ⟨θ₂, ht₂, hZ⟩ := h₂ ε hε
+  let θ := min θ₁ θ₂
+  have ht : 0 < θ := lt_min ht₁ ht₂
+  obtain ⟨M, hM⟩ := eventually_atTop.mp (hE θ ht (min_le_left _ _))
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hZ θ ht (min_le_right _ _))
+  obtain ⟨d, hd⟩ := exists_nat_gt (1 / θ)
+  let D := d + 3
+  have hD : 3 ≤ D := by omega
+  have htD : 1 ≤ (D : ℝ) * θ := by
+    have := (div_lt_iff₀ ht).mp hd
+    exact this.le.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast (show d ≤ D by omega)) ht.le)
+  refine ⟨D, hD, ?_⟩
+  filter_upwards [eventually_ge_atTop M, eventually_ge_atTop N, eventually_ge_atTop 2]
+    with q hMq hNq hq
+  intro hgood a ha Y hY
+  have hqY : q ≤ Y := (Nat.le_self_pow (by omega : D ≠ 0) q).trans hY
+  have hq2 : q ^ 2 ≤ Y := (Nat.pow_le_pow_right (by omega : 0 < q) (by omega : 2 ≤ D)).trans hY
+  have hqP : q ≤ ⌊((Y + 1 : ℕ) : ℝ) ^ θ⌋₊ := by
+    apply Nat.le_floor
+    have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (show 1 ≤ q by omega)
+    calc
+      (q : ℝ) = (q : ℝ) ^ (1 : ℝ) := (Real.rpow_one _).symm
+      _ ≤ (q : ℝ) ^ ((D : ℝ) * θ) := Real.rpow_le_rpow_of_exponent_le hq1 htD
+      _ = ((q : ℝ) ^ D) ^ θ := by rw [Real.rpow_mul (by positivity), Real.rpow_natCast]
+      _ ≤ _ := Real.rpow_le_rpow (by positivity)
+        (by exact_mod_cast (show q^D ≤ Y + 1 by omega)) ht.le
+  obtain ⟨Z,hzeros,he⟩ := hM Y (hMq.trans hqY) q hq hqP hq2
+  have hz := hN Y (hNq.trans hqY) q hq hqP hgood Z hzeros
+  refine (he a ha).trans ((add_le_add_right (mul_le_mul_of_nonneg_left hz (by positivity)) _).trans ?_)
+  have hy : (1 : ℝ) ≤ Y := by exact_mod_cast (show 1 ≤ Y by omega)
+  push_cast
+  linarith
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos5_erdos_5_variants_hildebrand_maier_measure_R2_H1_R1.H1 := by
+  intro h₁ h₂ he hz
+  have h₃ := psi_of_explicit_density he hz
   obtain ⟨c, hc, huniq⟩ := h₂
   obtain ⟨D, hD, hpsi⟩ := h₃ (c/8) (by positivity)
   have hqtop : Tendsto primorial atTop atTop :=
