@@ -1,23 +1,31 @@
 import OMAStatements.S_oeis_a055180
 
+-- Reduction: oeis-a055180.R2
+-- Credit: @istamenkovic
+-- Agent: codex
+-- Model: gpt-6.3-astra
+-- Source: https://oeis.org/A055180
+
 /-!
 # Coverage by initial runs in Kimberling's cumulative counting sequence
 
-An active label is printed once per round, and its frequency is reported once
-per round. A label which starts with one copy and has received no further
-reports runs through consecutive frequencies. Count each such label once per
-stage while this lasts.
+Start with the list [4]. In each round every distinct integer x already in the
+list contributes the pair consisting of x and its current frequency. Call x a
+label and the second entry its report. A label that starts with one copy and
+receives no further reports runs through consecutive frequencies. Let R(T)
+count the pairs of a stage t < T and a label still in such an initial run.
 
 H1 is a finite bound on the total frequency of any collection of labels.
 Split the sources of their reports at time t. Each old source can report each
 selected value at most once. Each new source has at most h rounds to report.
 We use this to bound the growth of the number of labels in every short block.
 
-H2 asks for the cumulative number of stages in these initial runs to exceed
-every constant times the three-halves power of the horizon along squares.
-A missed integer bounds the contribution of each label individually.
+If m is missing through stage T, each label contributes at most m stages to
+R(T). Writing D(T) for the number of distinct labels, run_mass therefore gives
+R(T) ≤ m D(T). Under H1, square_growth gives D(L²) ≤ 17 L³ for L positive.
+H2 asks that R(L²)/L³ be unbounded. Taking the threshold 17 m in H2 then
+forces m to appear by the corresponding square stage.
 
-Source: https://oeis.org/A055180
 The link between isolated reports and unit increases was also observed for
 this seed by AllInStride and for seed one in the A055171 reduction.
 -/
@@ -31,7 +39,8 @@ def H1 : Prop := ∀ (t h : ℕ) (s : Finset ℕ),
       s.card * (t+h+1+(stage t).toFinset.card) +
         h * ((stage (t+h)).toFinset.card - (stage t).toFinset.card)
 
-/-- The number of pairs of a stage and a label still on its initial run of unit increases. -/
+/-- The cumulative number of pairs of a stage and a label still on its initial
+run of unit increases, divided by L³ at horizon L², is unbounded. -/
 def H2 : Prop := ∀ C : ℕ, ∃ L : ℕ, 0 < L ∧
     C * L^3 < ∑ t ∈ range (L^2), ((stage t).toFinset.filter fun x =>
       ∃ b ≤ t, (stage b).count x = 1 ∧ (stage t).count x = t-b+1).card
@@ -233,7 +242,8 @@ lemma square_growth (capacity : H1) {L : ℕ} (hL : 0 < L) :
   rw [show L*(16*L^2) = 16*L^3 by ring]
   omega
 
-/-- A finite coverage test. -/
+/-- If the measured run count at L² exceeds 17 m L³, then m has appeared
+by stage L². Only the finite report estimate H1 is used in this test. -/
 theorem cover_by_square (cap : H1) {m L : ℕ} (hm : 0 < m) (hL : 0 < L)
     (runs : (17*m) * L^3 < ∑ t ∈ range (L^2), ((stage t).toFinset.filter fun x =>
       ∃ b ≤ t, (stage b).count x = 1 ∧ (stage t).count x = t-b+1).card) :
