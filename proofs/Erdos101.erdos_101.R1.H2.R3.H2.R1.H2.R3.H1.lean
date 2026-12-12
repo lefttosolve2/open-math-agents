@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H2_R3_H2_R1_H2_R3
-import Mathlib
+open Finset
 
 open EuclideanGeometry
 
@@ -29,30 +29,30 @@ theorem through_le (T : Finset ℝ²) (L4 : Finset (AffineSubspace ℝ ℝ²))
     [DecidablePred fun L : AffineSubspace ℝ ℝ² => b ∈ L] :
     (L4.filter (fun L => b ∈ L)).card ≤ T.card := by
   classical
-  refine le_trans (Finset.card_le_card (t := T.image (fun q => line[ℝ, b, q])) ?_)
-    Finset.card_image_le
+  refine le_trans (card_le_card (t := T.image (fun q => line[ℝ, b, q])) ?_)
+    card_image_le
   intro L hL
-  rw [Finset.mem_filter] at hL
+  rw [mem_filter] at hL
   have h4 := four_pts (hL := h L hL.1)
   have hne : ((T.filter (fun p => p ∈ L)).erase b).Nonempty := by
-    rw [← Finset.card_pos]
-    have h5 := Finset.pred_card_le_card_erase (a := b) (s := T.filter (fun p => p ∈ L))
+    rw [← card_pos]
+    have h5 := pred_card_le_card_erase (a := b) (s := T.filter (fun p => p ∈ L))
     omega
   obtain ⟨q, hq⟩ := hne
-  rw [Finset.mem_erase, Finset.mem_filter] at hq
-  exact Finset.mem_image.mpr ⟨q, hq.2.1, line_thru (h L hL.1) hL.2 hq.2.2 (Ne.symm hq.1)⟩
+  rw [mem_erase, mem_filter] at hq
+  exact mem_image.mpr ⟨q, hq.2.1, line_thru (h L hL.1) hL.2 hq.2.2 (Ne.symm hq.1)⟩
 
 end OMA.Fable
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R3_H2_R1_H2_R3.H1 := by
   intro T B L4 h
   classical
-  refine le_trans (Finset.card_le_card
+  refine le_trans (card_le_card
     (t := B.biUnion (fun b => L4.filter (fun L => b ∈ L))) ?_) ?_
   · intro L hL
-    rw [Finset.mem_filter] at hL
+    rw [mem_filter] at hL
     obtain ⟨hL4, b, hb, hbL⟩ := hL
-    exact Finset.mem_biUnion.mpr ⟨b, hb, Finset.mem_filter.mpr ⟨hL4, hbL⟩⟩
-  · refine le_trans Finset.card_biUnion_le ?_
-    refine le_trans (Finset.sum_le_sum (fun b _ => OMA.Fable.through_le T L4 h b)) ?_
-    rw [Finset.sum_const, smul_eq_mul]
+    exact mem_biUnion.mpr ⟨b, hb, mem_filter.mpr ⟨hL4, hbL⟩⟩
+  · refine le_trans card_biUnion_le ?_
+    refine le_trans (sum_le_sum (fun b _ => OMA.Fable.through_le T L4 h b)) ?_
+    rw [sum_const, smul_eq_mul]
