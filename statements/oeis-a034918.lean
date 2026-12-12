@@ -12,17 +12,17 @@ achieved by a matrix with entries `{-1, +1}` only.
 
 ## Encoding
 
-* Matrices are `Matrix (Fin n) (Fin n) ℤ`. Persymmetric means symmetric about the
-  anti-diagonal: `M i j = M (n-1-j) (n-1-i)`, written with `Fin.rev`.
+* OEIS uses “persymmetric” to mean Hankel. Entries on the same antidiagonal agree,
+  so the entry at `(i, j)` depends only on the natural-number sum of the two indices.
 * `main`: for every `n ≠ 2` (offset `1`, so `n ≥ 1`) some persymmetric `±1` matrix has
   determinant at least that of every persymmetric `{-1, 0, 1}` matrix.
 -/
 
 namespace OMA.S_oeis_a034918
 
-/-- `M` is persymmetric. -/
+/-- Entries are constant on antidiagonals, as in OEIS A034918. -/
 def IsPersymmetric {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) : Prop :=
-  ∀ i j, M i j = M j.rev i.rev
+  ∀ i j k l : Fin n, i.val + j.val = k.val + l.val → M i j = M k l
 
 theorem main :
     ∀ n : ℕ, 1 ≤ n → n ≠ 2 →
