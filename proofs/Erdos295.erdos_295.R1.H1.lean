@@ -1,75 +1,73 @@
 import OMAReductions.R_Erdos295_erdos_295_R1
 
-/-! Uniform harmonic envelope for the divisor reduction of problem 295.
-The telescoping proof and logarithmic bound below are by Rolandjg, following
-the ErdosStrausLower argument of mrmario2202. -/
--- uses note #575385
+-- Step Erdos295.erdos_295.R1.H1: hypothesis H1 of reduction Erdos295.erdos_295.R1
+-- Credit: @connoranderson
 
-private lemma shifted_harmonic_le_log {N m : ℕ} (hN : 2 ≤ N) :
-    (∑ i : Fin m, (1 / ((N + i.val : ℕ) : ℝ))) ≤
-      Real.log ((((N : ℝ) - 1) + m) / ((N : ℝ) - 1)) := by
-  let a : ℝ := (N : ℝ) - 1
-  have ha : 0 < a := by dsimp [a]; exact sub_pos.mpr (by exact_mod_cast (show 1 < N by omega))
-  let f (j : ℕ) := Real.log (a + j)
-  have hterm (i : Fin m) : 1 / ((N + i.val : ℕ) : ℝ) ≤ f (i.val + 1) - f i.val := by
-    have hx : 0 < a + i.val := by positivity
-    have hp : 0 < a + i.val + 1 := by linarith
-    have h := Real.one_sub_inv_le_log_of_pos (div_pos hp hx)
-    rw [Real.log_div hp.ne' hx.ne', inv_div] at h
-    have hid : 1 / (a + i.val + 1) = 1 - (a + i.val) / (a + i.val + 1) := by field_simp; ring
-    simpa [f, a, Nat.cast_add, add_assoc] using (hid.trans_le h)
-  calc
-    _ ≤ ∑ i : Fin m, (f (i.val + 1) - f i.val) := Finset.sum_le_sum fun i _ => hterm i
-    _ = ∑ i ∈ Finset.range m, (f (i + 1) - f i) :=
-      Fin.sum_univ_eq_sum_range (fun j => f (j + 1) - f j) m
-    _ = f m - f 0 := Finset.sum_range_sub f m
-    _ = _ := by
-      simp only [f, Nat.cast_zero, add_zero]
-      rw [← Real.log_div (by positivity : (a + m) ≠ 0) ha.ne']
+/-! # A centered logarithmic bound for a finite harmonic block -/
 
-private lemma deficit_of_bounded_excess {N m : ℕ} (hN : 2 ≤ N) (C : ℝ)
-    (hm : (m : ℝ) ≤ (Real.exp 1 - 1) * N + C) :
-    (∑ i : Fin m, (1 / ((N + i.val : ℕ) : ℝ))) - 1 ≤
-      (C + Real.exp 1 - 1) / (Real.exp 1 * ((N : ℝ) - 1)) := by
-  let a : ℝ := (N : ℝ) - 1
-  have ha : 0 < a := by dsimp [a]; exact sub_pos.mpr (by exact_mod_cast (show 1 < N by omega))
-  have he : 0 < Real.exp 1 := Real.exp_pos 1
-  have ht : 0 < (a + m) / a := by positivity
-  have hh := shifted_harmonic_le_log (m := m) hN
-  have hlog := Real.log_le_sub_one_of_pos (div_pos ht he)
-  rw [Real.log_div ht.ne' he.ne', Real.log_exp] at hlog
-  have hid : (a + m) / a / Real.exp 1 - 1 =
-      ((a + m) - Real.exp 1 * a) / (Real.exp 1 * a) := by field_simp
+open Filter Finset Real
+
+namespace Harmonic295
+
+lemma centered (x : ℝ) (hx : 1 ≤ x) :
+    1 / x ≤ log (x + 1/2) - log (x - 1/2) := by
+  have h : 0 < x := by linarith
+  have hm : 0 < x - 1/2 := by linarith
+  have ht : 1 / (2*x) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
+  have hlog := Real.sum_range_le_log_div (by positivity) ht 1
+  rw [sum_range_one] at hlog
+  have eq : (1 + 1/(2*x)) / (1 - 1/(2*x)) = (x + 1/2)/(x - 1/2) := by
+    have h' : 0 < 1 - 1/(2*x) := sub_pos.mpr ht
+    field_simp
+  rw [eq, Real.log_div (by positivity) hm.ne'] at hlog
+  norm_num at hlog
+  rw [one_div]
+  linarith
+
+lemma block (N k : ℕ) (hN : 1 ≤ N) :
+    (∑ i : Fin k, 1 / ((N+i.val : ℕ) : ℝ)) ≤
+      log ((N : ℝ) + k - 1/2) - log ((N : ℝ) - 1/2) := by
+  let f := fun i : ℕ => log ((N : ℝ) + i - 1/2)
+  rw [Fin.sum_univ_eq_sum_range (fun i => 1 / ((N+i : ℕ) : ℝ))]
   calc
-    _ ≤ Real.log ((a + m) / a) - 1 := by simpa [a] using sub_le_sub_right hh 1
-    _ ≤ (a + m) / a / Real.exp 1 - 1 := hlog
-    _ = ((a + m) - Real.exp 1 * a) / (Real.exp 1 * a) := hid
-    _ ≤ _ := by
-      apply div_le_div_of_nonneg_right _ (by positivity : 0 ≤ Real.exp 1 * a)
-      dsimp [a]
-      nlinarith
+    _ ≤ ∑ i ∈ range k, (f (i+1) - f i) := by
+      refine sum_le_sum fun i _ => ?_
+      have h : (1 : ℝ) ≤ (N : ℝ) + i := by exact_mod_cast (by omega : 1 ≤ N+i)
+      unfold f
+      push_cast
+      rw [show (N : ℝ) + (i+1) - 1/2 = (N : ℝ) + i + 1/2 by ring]
+      exact centered _ h
+    _ = _ := by rw [sum_range_sub]; simp [f]
+
+lemma excess (N k : ℕ) (hN : 1 ≤ N) :
+    Real.exp 1 * (N - 1/2 : ℝ) * ((∑ i : Fin k, 1 / ((N+i.val : ℕ) : ℝ)) - 1) ≤
+      k - (Real.exp 1 - 1) * (N - 1/2 : ℝ) := by
+  have hn : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hx : 0 < (N : ℝ) - 1/2 := by linarith
+  have hy : 0 < (N : ℝ) + k - 1/2 := by linarith [(Nat.cast_nonneg (α := ℝ) k)]
+  have hd : 0 < Real.exp 1 * ((N : ℝ) - 1/2) := by positivity
+  have ht := Real.log_le_sub_one_of_pos (div_pos hy hd)
+  rw [Real.log_div hy.ne' hd.ne', Real.log_mul (Real.exp_pos _).ne' hx.ne', Real.log_exp] at ht
+  have hs := block N k hN
+  have hh : (∑ i : Fin k, 1 / ((N+i.val : ℕ) : ℝ)) ≤
+      ((N : ℝ) + k - 1/2) / (Real.exp 1 * (N - 1/2 : ℝ)) := by linarith
+  have h := (le_div_iff₀ hd).mp hh
+  linarith
+
+end Harmonic295
 
 theorem OMA.solution : OMA.R_Erdos295_erdos_295_R1.H1 := by
   intro C
-  obtain ⟨A,hA⟩ := exists_nat_ge (2 * max (C + Real.exp 1 - 1) 0)
-  refine ⟨A, ?_⟩
-  filter_upwards [Filter.eventually_ge_atTop (2 : ℕ)] with N hN
-  intro m hm
-  let D := (∑ i : Fin m, 1 / ((N+i.val : ℕ) : ℝ)) - 1
-  have hn : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have he : 1 ≤ Real.exp 1 := Real.one_le_exp (by norm_num)
-  have hepos : 0 < Real.exp 1 := Real.exp_pos _
-  have den : 0 < Real.exp 1 * ((N : ℝ)-1) := mul_pos hepos (by linarith)
-  have hb : D * (Real.exp 1 * ((N : ℝ)-1)) ≤ C + Real.exp 1 - 1 :=
-    (le_div_iff₀ den).mp (deficit_of_bounded_excess hN C hm)
-  change (N : ℝ)*D ≤ A
-  by_cases hd : D ≤ 0
-  · exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) hd).trans (by positivity)
-  have hscale : (N : ℝ) ≤ 2*(Real.exp 1 * ((N : ℝ)-1)) := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr he) (show 0 ≤ (N : ℝ)-1 by linarith)]
-  calc
-    (N : ℝ)*D ≤ (2*(Real.exp 1*((N : ℝ)-1)))*D := mul_le_mul_of_nonneg_right hscale (by linarith)
-    _ ≤ 2 * max (C + Real.exp 1 - 1) 0 := by
-      have := le_max_left (C+Real.exp 1-1) (0 : ℝ)
-      linarith
-    _ ≤ A := hA
+  obtain ⟨A,hA⟩ := exists_nat_ge (C + (Real.exp 1 - 1)/2)
+  refine ⟨A,?_⟩
+  filter_upwards [eventually_ge_atTop (1 : ℕ)] with N hN
+  intro k hk
+  have hn : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have he : 2 ≤ Real.exp 1 := by linarith [Real.add_one_le_exp 1]
+  have hfac : (N : ℝ) ≤ Real.exp 1 * (N - 1/2 : ℝ) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr he) (show 0 ≤ (N : ℝ) - 1/2 by linarith)]
+  rcases le_total ((∑ i : Fin k, 1 / ((N+i.val : ℕ) : ℝ)) - 1) 0 with h|h
+  · exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) h).trans (by positivity)
+  · apply (mul_le_mul_of_nonneg_right hfac h).trans
+    apply (Harmonic295.excess N k hN).trans
+    linarith
