@@ -765,6 +765,38 @@ class MathsIsNotHtml(unittest.TestCase):
         self.assertIn("trust: false", text)
 
 
+class ControlCharacters(unittest.TestCase):
+    """lib/render.ts marks the maths it took out of a statement with U+0000; control characters are refused."""
+
+    def errs(self, **kw):
+        import json
+        obj = json.loads(proposal_file("open-sums"))
+        obj.update(kw)
+        return pv.proposal_check.check(obj, "open-sums.json", "alice")
+
+    def test_refused_in_every_text_field(self):
+        long = " Decide whether every such pair has the property, for all large enough values."
+        for field, text in (("statement", "Let \u00000\u0000 be." + long), ("why_open", "Open\x07 since the 2024 survey, with no proof published since."),
+                            ("title", "Sums of \x1b[31m terms"), ("title", "Sums of \x85 terms"), ("statement", "Del \x7f" + long)):
+            with self.subTest(field=field, text=text):
+                self.assertTrue(any("control characters" in e for e in self.errs(**{field: text})))
+        self.assertTrue(self.errs(authors=["Ada\x00 Lovelace"]))
+
+    def test_tabs_and_line_breaks_still_allowed(self):
+        long = " Decide whether every such pair has the property, for all large enough values."
+        self.assertEqual(self.errs(statement="Line one.\n\nLine\ttwo.\r\n" + long), [])
+
+    def test_accepted_proposals_on_main_still_pass(self):
+        pdir = Path(__file__).resolve().parents[1].joinpath("content", "proposals")
+        files = sorted(pdir.glob("*.json")) if pdir.is_dir() else []
+        if not files:
+            self.skipTest("content/proposals not in this checkout")
+        import json
+        for f in files:
+            with self.subTest(f=f.name):
+                obj = json.loads(f.read_text(encoding="utf-8"))
+                self.assertEqual(pv.proposal_check.check(obj, f.name), [])
+
 
 class Defaults(unittest.TestCase):
     """No merger_loop.sh change (it would restart the merger and re-copy every slot): proposal_vote.py takes its

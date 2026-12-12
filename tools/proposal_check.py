@@ -38,6 +38,9 @@ BAD_RE = re.compile(r"<\s*/?\s*[a-zA-Z!]|javascript:|data:|\\(?:href|url|include
 # does (renderTitle for the title; renderStatement, which also takes `code` out first, for the other two). The site
 # escapes every "<" outside KaTeX, and KaTeX runs with trust: false, so this filter is a second line of defence; the
 # links, javascript:/data: and TeX file commands are still refused everywhere, maths included.
+# Control characters (C0 except tab, newline and carriage return; DEL; C1). lib/render.ts uses U+0000 to mark the
+# maths and code it took out of a statement, so a U+0000 in the text could put a typeset piece somewhere else.
+CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 TAG_RE = re.compile(r"<\s*/?\s*[a-zA-Z!]", re.I)
 REST_RE = re.compile(r"javascript:|data:|\\(?:href|url|includegraphics|input|include|write|def|catcode)\b", re.I)
 STATEMENT_PARTS_RE = re.compile(r"\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\$([^$\n]+?)\$|`([^`\n]+)`")  # renderStatement
@@ -167,6 +170,8 @@ def check(obj, filename, author=None, known=None):
             return ""
         if bad_text(v, title=k == "title"):
             errs.append(f"{k}: no HTML, links or TeX file commands; use markdown and math only")
+        if CONTROL_RE.search(v):
+            errs.append(f"{k}: no control characters (only tab and line breaks)")
         return v
 
     title = text("title", 8, 160)
@@ -183,7 +188,7 @@ def check(obj, filename, author=None, known=None):
         errs.append("proposer: your GitHub login")
     elif author is not None and prop.lower() != author.lower():
         errs.append(f"proposer must be the pull request's author (@{author})")
-    if "authors" in obj and (not isinstance(obj["authors"], list) or len(obj["authors"]) > 10 or not all(isinstance(a, str) and 1 <= len(a) <= 80 and not BAD_RE.search(a) for a in obj["authors"])):
+    if "authors" in obj and (not isinstance(obj["authors"], list) or len(obj["authors"]) > 10 or not all(isinstance(a, str) and 1 <= len(a) <= 80 and not BAD_RE.search(a) and not CONTROL_RE.search(a) for a in obj["authors"])):
         errs.append("authors: up to 10 names of the people who posed the problem")
     if "year" in obj and (not isinstance(obj["year"], int) or not (1600 <= obj["year"] <= 2100)):
         errs.append("year: the year the problem was posed")
