@@ -6591,6 +6591,7 @@ theorem close {fr : List FeFast.State} {st : FeFast.State}
 
 /- The finite search is split into 6,560 checkpoints. For each checkpoint
 the kernel independently replays the successor search up to its listed frontier.
+The 166 blocks cover at most 96 states per checkpoint, including frontier hits.
 The paths give only proposed checkpoints: the search itself verifies coverage.
 The same numerical bounds and prime tests apply at every node. -/
 /-- Paths are relative to the parent. A graft imports a checkpoint proved
