@@ -1,0 +1,18 @@
+{
+  "id": "mse4866922-recurrence-ode",
+  "title": "A recurrence with no admissible linear ODE for its exponential generating function",
+  "statement": "The source conjectures a necessary differential equation condition for the exponential generating function of a sequence admitting a recurrence\n\\[\na_n=\\sum_{j=0}^{n-1} f_j(n)a_j+g(n),\n\\]\nwhere the functions on the right are a rational function of \\(n\\) times a geometric progression.\n\nDisprove necessity by exhibiting a sequence whose exponential generating function is analytic near zero and which admits such a recurrence even with each \\(f_j\\) constant and \\(g=0\\). Show that its generating function satisfies no nontrivial finite-order linear differential equation near zero whose coefficient functions and forcing term are analytic near zero and have derivatives there of the form \\(P(n)r^n/Q(n)\\), for polynomials \\(P,Q\\) and a constant \\(r\\), with \\(Q(n)\\ne0\\) at all nonnegative integers. Nontrivial means that the highest coefficient is a nonzero analytic germ.",
+  "why_open": "The discussion derives one direction and asks explicitly about necessity. There is no posted answer or counterexample. Accumulating simple poles obstruct every entire-coefficient equation, and the prescribed Taylor jets all extend to entire functions.",
+  "references": [
+    "https://math.stackexchange.com/questions/4866922"
+  ],
+  "fields": [
+    "Analysis",
+    "Complex Analysis"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "Marco"
+  ],
+  "year": 2024
+}
