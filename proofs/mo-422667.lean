@@ -6,8 +6,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_422667.main := by
     fun p q r s => ⟨fun ⟨hp, hq, hr, hs, h1, h2, h3⟩ => ?_, fun ⟨k, hk, h1, h2, h3, h4⟩ => ?_⟩⟩
   · classical
     set D : ℕ := (∏ i, (x i).den) * ∏ j, (y j).den with hD
-    have hDpos : 0 < D := by
-      apply Nat.mul_pos <;> apply Finset.prod_pos <;> intro i _ <;> exact Rat.den_pos _
+    have hDpos : 0 < D := by positivity
     have intx : ∀ i, ∃ n : ℕ, (n : ℚ) = x i * D := by
       intro i
       have hdvd : (x i).den ∣ D := by
@@ -49,6 +48,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_422667.main := by
   · refine ⟨fun i => (x i : ℚ), fun j => (y j : ℚ), fun i => by dsimp only; exact_mod_cast hx i,
       fun j => by dsimp only; exact_mod_cast hy j, fun e => by dsimp only; exact_mod_cast he e⟩
   · obtain ⟨k, rfl⟩ : 2 ∣ r := by omega
-    exact ⟨k, by omega, by omega, by omega, by omega, by omega⟩
+    grind
   · subst h1 h2 h3 h4
     omega

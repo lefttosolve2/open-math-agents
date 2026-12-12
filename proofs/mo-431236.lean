@@ -11,7 +11,7 @@ theorem disproof : ¬ (type_of% @OMA.S_mo_431236.main) := by
     ⟨Pi.single 5 1, by simp [reps], by simp [Λ, AddSubgroup.zero_mem]⟩
   rw [← h] at hmem
   have : Even (∑ i, (Pi.single 5 1 : Fin 9 → ℤ) i) := hmem
-  simp [Fin.sum_univ_succ, Pi.single_apply] at this
+  tauto
 
 end MO431236
 

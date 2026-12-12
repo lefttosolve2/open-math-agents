@@ -126,17 +126,13 @@ private lemma G_step_generic (t m : ℕ) :
       by_cases hk0 : k = 0
       · have hlt : t < m + 1 := by dsimp [k] at hk0; omega
         simp [hlt, hk0, hrmod2]
-      · have hlt : ¬ t < m + 1 := by dsimp [k] at hk0; omega
-        have hsub : t - (m + 1) = k - 1 := by dsimp [k]; omega
-        simp [hlt, hk0, hsub, r]
+      · grind
     have hF2 : F t (m + 2) = if k ≤ 1 then decide (r % 2 = 1) else G r (k - 2) := by
       unfold F
       by_cases hk1 : k ≤ 1
       · have hlt : t < m + 2 := by dsimp [k] at hk1; omega
         simp [hlt, hk1, hrmod2]
-      · have hlt : ¬ t < m + 2 := by dsimp [k] at hk1; omega
-        have hsub : t - (m + 2) = k - 2 := by dsimp [k]; omega
-        simp [hlt, hk1, hsub, r]
+      · grind
     have hF3 : F (t + 1) (m + 1) = G ((r + 1) % 4) k := by
       unfold F
       have hlt : ¬ t + 1 < m + 1 := by omega
@@ -353,18 +349,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267214.main := by
   simp only [map_add, map_sub, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_C,
     PowerSeries.coeff_mk, A]
   by_cases hn8 : 8 ≤ n
-  · have h1 : 1 ≤ n := by omega
-    have h3 : 3 ≤ n := by omega
-    have h5 : 5 ≤ n := by omega
-    have h6 : 6 ≤ n := by omega
-    have h7 : 7 ≤ n := by omega
-    have hne1 : n - 1 ≠ 0 := by omega
-    have hne3 : n - 3 ≠ 0 := by omega
-    have hne5 : n - 5 ≠ 0 := by omega
-    have hne6 : n - 6 ≠ 0 := by omega
-    have hne7 : n - 7 ≠ 0 := by omega
-    simp only [h1, h3, h5, h6, h7, hn8, hne1, hne3, hne5, hne6, hne7, ↓reduceIte]
-    linarith [hrec n hn8]
+  · grind
   · obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := OEISA267214Proof.a_init
     have hlt : n < 8 := by omega
     interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7] <;> norm_num

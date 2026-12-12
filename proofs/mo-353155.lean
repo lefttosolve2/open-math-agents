@@ -20,4 +20,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_353155.main := by
     change ({n} : Set ℕ) ⊆ {m | ¬ eval m} ↔ _
     simp
   have hn := hv.trans ((hh n).trans hopen)
-  exact (fun h₁ : ¬ eval n => h₁ (hn.mpr h₁)) (fun h₂ => hn.mp h₂ h₂)
+  grind

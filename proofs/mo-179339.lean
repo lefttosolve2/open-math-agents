@@ -13,22 +13,19 @@ lemma lip (a b : ℝ) : |arctan a - arctan b| ≤ |a - b| := by
     rw [abs_of_pos (by positivity)]
     rw [div_le_one this]; nlinarith [sq_nonneg x]
   have := h.dist_le_mul a b
-  simpa [Real.dist_eq] using this
+  aesop
 
 theorem X : type_of% @OMA.S_mo_179339.main → False := by
   intro H
   have hZ : ZygmundOne Set.univ arctan := by
     refine ⟨(contDiff_arctan (n := 0)).continuous.continuousOn, ⟨π / 2, fun x _ => ?_⟩, ⟨2, fun x h _ _ _ _ => ?_⟩⟩
     · have := arctan_mem_Ioo x
-      rw [abs_le]; constructor <;> linarith [this.1, this.2]
+      grind
     · have h1 := lip (x + h) x
       have h2 := lip (x - h) x
       rw [show x + h - x = h by ring] at h1
       rw [show x - h - x = -h by ring, abs_neg] at h2
-      calc |arctan (x + h) - 2 * arctan x + arctan (x - h)|
-          = |(arctan (x + h) - arctan x) + (arctan (x - h) - arctan x)| := by ring_nf
-        _ ≤ |arctan (x + h) - arctan x| + |arctan (x - h) - arctan x| := abs_add_le _ _
-        _ ≤ 2 * |h| := by linarith
+      grind
   have := H Set.univ (Set.Ioo (-(π / 2)) (π / 2)) arctan tan isOpen_univ isOpen_Ioo
     (fun x _ => arctan_mem_Ioo x) (fun _ _ => Set.mem_univ _)
     (fun x _ => tan_arctan x) (fun x hx => arctan_tan hx.1 hx.2)

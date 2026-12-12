@@ -18,17 +18,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_347894.main := by
     · intro hg
       rw [Set.mem_singleton_iff.mp hg]
       refine ⟨?_, ⟨0, ?_⟩, ?_⟩
-      · filter_upwards [hzero] with x hx
-        rw [hx]
-        rfl
-      · filter_upwards [hzero] with x hx
-        rw [hx]
-        simp
+      · simp
+      · simp
       · rw [integral_congr_ae hzero]
         simp
   refine ⟨hk, fun w => ?_⟩
   haveI : IsEmpty {g // g ∈ admissible μ \ {0}} := by
     constructor
     intro g
-    exact g.property.2 ((Set.ext_iff.mp hk g.val).mp g.property.1)
+    grind
   exact iInf_of_empty _

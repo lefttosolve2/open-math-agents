@@ -10,10 +10,7 @@ private theorem prime_shift {a d : ℕ} (hd : 0 < d) (h : a.Coprime d) :
   obtain ⟨p, hlt, hp, heq⟩ := Nat.forall_exists_prime_gt_and_modEq a hd.ne' h
   obtain ⟨t, ht⟩ := (Nat.modEq_iff_dvd' hlt.le).mp heq.symm
   refine ⟨t, ?_, ?_⟩
-  · by_contra! hz
-    have : t = 0 := by omega
-    simp [this] at ht
-    omega
+  · grind
   · rwa [show a + d * t = p by omega]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a239800.main := by
@@ -27,10 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a239800.main := by
     exact Nat.not_dvd_of_pos_of_lt (by omega) (by nlinarith [Nat.mul_le_mul_left (2*K) hm])
   obtain ⟨t, ht, hprime⟩ := prime_shift (by positivity) hc
   let n := m + L * t
-  have htop : (2 * n * K + 1).Prime := by
-    convert hprime using 1
-    dsimp only [n]
-    ring
+  have htop : (2 * n * K + 1).Prime := by grind
   refine ⟨n, by dsimp [n]; omega, ?_⟩
   unfold OMA.S_oeis_a239800.A016014
   apply le_antisymm
@@ -43,7 +37,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a239800.main := by
   have he : 2 * n * k + 1 = (2 * m * k + 1) + L * (2 * k * t) := by dsimp [n]; ring
   rw [he] at hkprime
   rcases hkprime.eq_one_or_self_of_dvd _ (dvd_add dvd_rfl (hd.mul_right _)) with h | h
-  · have : 0 < 2 * m * k := by positivity
-    omega
+  · aesop
   · have : 0 < L * (2 * k * t) := by positivity
     omega
