@@ -1,6 +1,9 @@
 import OMAReductions.R_oeis_a202750_R1_H3_R1
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 200000 in
+section
 
--- Step oeis-a202750.R1.H3.R1.H4. Credit: @MK-Henry
 
 /-! Rows x = xm9 of step R1.H3.R1.H4 at the primes not dividing x.
 
@@ -82,9 +85,6 @@ lemma th_pow (φ : V →+ ℤ) (f : L R) (k : ℕ) : th φ (f ^ (k+1)) = ((k+1 :
 
 lemma th_ct (φ : V →+ ℤ) (f : L R) : (th φ f).coeff 0 = 0 := by
   rw [th_coeff, map_zero]; simp
-
-lemma th_smul_int (φ : V →+ ℤ) (c : R) (f : L R) : th φ (single 0 c * f) = single 0 c * th φ f := by
-  rw [th_mul, th_single, map_zero]; simp
 
 end Basic
 
@@ -553,98 +553,6 @@ lemma piece (δ : V →+ ℤ) (G h g R0 E : L R) (n : ℕ) (hE : th δ (h * g) =
 
 lemma ct_th (δ : V →+ ℤ) (f : L R) : ct (th δ f) = 0 := th_ct δ f
 
-theorem cert_main (φ : V →+ ℤ) (G H h r R1 R2 R3 : L R) (c ci : R) (v : V) (K KR : ℤ)
-    (hid : H * h ^ 2 = (G * h * th px R1 - R1 * th px (G * h)) + (G * h * th py R2 - R2 * th py (G * h))
-      + (G * h * th pz R3 - R3 * th pz (G * h)))
-    (hh : h = single v 1 * (single 0 c + r)) (hv : 0 ≤ φ v) (hc : c * ci = 1)
-    (hr : WtB φ (-1) r) (hG : WtB φ K G) (hH : WtB φ K H)
-    (hR1 : WtB φ KR R1) (hR2 : WtB φ KR R2) (hR3 : WtB φ KR R3) (hK : 0 ≤ K) (hKR : 0 ≤ KR) (n : ℕ) :
-    ∃ X : R, ct (G ^ n * H) = ((n+2 : ℕ) : R) * X := by
-  set e : L R := -(single 0 ci * r) with he
-  set M : ℕ := ((n : ℤ) * K + K + KR).toNat + 1 with hM
-  have hnK : 0 ≤ (n : ℤ) * K := mul_nonneg (Int.natCast_nonneg n) hK
-  have hMz : (M : ℤ) = (n : ℤ) * K + K + KR + 1 := by
-    have h0 : 0 ≤ (n : ℤ) * K + K + KR := by linarith
-    rw [hM]; push_cast; rw [Int.toNat_of_nonneg h0]
-  have hn1 : ((n + 1 : ℕ) : ℤ) * K = (n : ℤ) * K + K := by push_cast; ring
-  set E : L R := e ^ M with hEdef
-  set S : L R := ∑ k ∈ Finset.range M, e ^ k with hS
-  set g : L R := single (-v) ci * S with hg
-  -- the truncated inverse
-  have hhg : h * g = 1 - E := by
-    have h1 : single v (1 : R) * single (-v) ci = single 0 ci := by
-      rw [single_mul_single, one_mul, add_neg_cancel]
-    have h2 : (single 0 c + r) * single 0 ci = 1 - e := by
-      rw [he, add_mul, single_mul_single, add_zero, hc, ← one_def]; ring
-    have h3 : (1 - e) * S = 1 - E := mul_neg_geom_sum e M
-    rw [hh, hg]
-    linear_combination ((single 0 c + r) * S) * h1 + S * h2 + h3
-  -- weights
-  have he_w : WtB φ (-1) e := by
-    have := (WtB.single (φ := φ) (A := 0) (0 : V) ci (by simp)).mul hr
-    rw [he]
-    simpa using this.neg
-  have hpow : ∀ k : ℕ, WtB φ 0 (e ^ k) := fun k => (he_w.pow k).mono (by
-    have : (0 : ℤ) ≤ k := Int.natCast_nonneg k
-    linarith)
-  have hg_w : WtB φ 0 g := by
-    have h1 := WtB.single (φ := φ) (R := R) (-v) ci (le_refl _)
-    have h2 := WtB.sum (φ := φ) (A := 0) (Finset.range M) (fun k => e ^ k) (fun k _ => hpow k)
-    refine (h1.mul h2).mono ?_
-    rw [map_neg]; linarith
-  have hE_w : WtB φ (-(M : ℤ)) E := (he_w.pow M).mono (by linarith)
-  have hGn : ∀ k : ℕ, WtB φ (k * K) (G ^ k) := fun k => hG.pow k
-  -- the identity, summed
-  have hthE : ∀ δ : V →+ ℤ, th δ (h * g) = - th δ E := by
-    intro δ
-    rw [hhg, map_sub]
-    have : th δ (1 : L R) = 0 := by rw [one_def, th_single]; simp
-    rw [this, zero_sub]
-  have key : G ^ n * H * (1 - E) ^ 2 =
-      ((1 - E) * th px (G ^ (n+1) * R1 * g) - ((n+2 : ℕ) : L R) * ((1 - E) * (G ^ n * th px G * R1 * g))
-        + G ^ (n+1) * R1 * g * th px E)
-      + ((1 - E) * th py (G ^ (n+1) * R2 * g) - ((n+2 : ℕ) : L R) * ((1 - E) * (G ^ n * th py G * R2 * g))
-        + G ^ (n+1) * R2 * g * th py E)
-      + ((1 - E) * th pz (G ^ (n+1) * R3 * g) - ((n+2 : ℕ) : L R) * ((1 - E) * (G ^ n * th pz G * R3 * g))
-        + G ^ (n+1) * R3 * g * th pz E) := by
-    have p1 := piece px G h g R1 E n (hthE px)
-    have p2 := piece py G h g R2 E n (hthE py)
-    have p3 := piece pz G h g R3 E n (hthE pz)
-    rw [hhg] at p1 p2 p3
-    linear_combination p1 + p2 + p3 + G ^ n * g ^ 2 * hid - G ^ n * H * (h * g + 1 - E) * hhg
-  -- constant terms
-  have v1 : ct (G ^ n * H * E) = 0 := by
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := (n : ℤ) * K + K + -(M : ℤ))
-    · exact ((hGn n).mul hH).mul hE_w
-    · rw [hMz]; linarith
-  have v2 : ct (G ^ n * H * (E * (1 - E))) = 0 := by
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := (n : ℤ) * K + K + (-(M : ℤ) + 0))
-    · exact ((hGn n).mul hH).mul (hE_w.mul ((WtB.one (φ := φ)).sub (hE_w.mono (by linarith))))
-    · rw [hMz]; linarith
-  have vW : ∀ (δ : V →+ ℤ) (R0 : L R), WtB φ KR R0 →
-      ct ((1 - E) * th δ (G ^ (n+1) * R0 * g)) = 0 := by
-    intro δ R0 hR0
-    rw [sub_mul, one_mul, map_sub, ct_th, zero_sub, neg_eq_zero, ct_apply]
-    apply ct_eq_zero (φ := φ) (A := -(M : ℤ) + (((n+1 : ℕ) : ℤ) * K + KR + 0))
-    · exact hE_w.mul ((((hGn (n+1)).mul hR0).mul hg_w).th δ)
-    · rw [hMz]; linarith
-  have vE : ∀ (δ : V →+ ℤ) (R0 : L R), WtB φ KR R0 → ct (G ^ (n+1) * R0 * g * th δ E) = 0 := by
-    intro δ R0 hR0
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := ((n+1 : ℕ) : ℤ) * K + KR + 0 + -(M : ℤ))
-    · exact (((hGn (n+1)).mul hR0).mul hg_w).mul (hE_w.th δ)
-    · rw [hMz]; linarith
-  refine ⟨-(ct ((1 - E) * (G ^ n * th px G * R1 * g)) + ct ((1 - E) * (G ^ n * th py G * R2 * g))
-    + ct ((1 - E) * (G ^ n * th pz G * R3 * g))), ?_⟩
-  have hsq : G ^ n * H * (1 - E) ^ 2 = G ^ n * H - G ^ n * H * E - G ^ n * H * (E * (1 - E)) := by ring
-  have hct := congrArg ct key
-  rw [hsq] at hct
-  simp only [map_add, map_sub, ct_natCast_mul, v1, v2, vW px R1 hR1, vW py R2 hR2, vW pz R3 hR3,
-    vE px R1 hR1, vE py R2 hR2, vE pz R3 hR3] at hct
-  linear_combination hct
-
 end
 
 end A202750
@@ -709,7 +617,6 @@ lemma kexp_inj (d1 d2 : ℤ) (lo hi a b : V)
   have : a3 = b3 := by linarith
   subst_vars; rfl
 
-set_option maxHeartbeats 2000000 in
 theorem ident_of_kron (D : ℤ) (H h G R1 R2 R3 : List (V × ℤ)) (lo hi : V) (d1 d2 : ℤ)
     (T : ℕ) (hT : (T : ℚ) ≠ 0) (S : ℤ)
     (hd1 : 3 * hi.1 - 3 * lo.1 < d1) (hd2 : 3 * hi.2.1 - 3 * lo.2.1 < d2)
@@ -833,99 +740,6 @@ lemma map_th {R : Type*} [CommRing R] (φ : V →+ ℤ) (f : L ℤ) :
     mapRingHom V (Int.castRingHom R) (th φ f) = th φ (mapRingHom V (Int.castRingHom R) f) := by
   apply ext'; intro m
   simp [th_coeff]
-
-/-- The certificate argument for given data, over any ring where `c` and `D` are units. -/
-theorem cert_R {R : Type*} [CommRing R] (lG lH : List (V × ℤ)) (cD c : ℤ) (v w : V) (K KR : ℤ)
-    (lh lr lR1 lR2 lR3 : List (V × ℤ))
-    (hid : single 0 cD * toL lH * toL lh ^ 2 =
-      (toL lG * toL lh * th px (toL lR1) - toL lR1 * th px (toL lG * toL lh)) +
-      (toL lG * toL lh * th py (toL lR2) - toL lR2 * th py (toL lG * toL lh)) +
-      (toL lG * toL lh * th pz (toL lR3) - toL lR3 * th pz (toL lG * toL lh)))
-    (hlh : lh = lmul [(v, 1)] (((0,0,0), c) :: lr)) (hv : 0 ≤ wtf w v)
-    (hrw : lr.all (fun t => decide (wtf w t.1 ≤ -1)) = true)
-    (hGw : lG.all (fun t => decide (wtf w t.1 ≤ K)) = true)
-    (hHw : lH.all (fun t => decide (wtf w t.1 ≤ K)) = true)
-    (hRw : (lR1.all (fun t => decide (wtf w t.1 ≤ KR)) && lR2.all (fun t => decide (wtf w t.1 ≤ KR)) &&
-      lR3.all (fun t => decide (wtf w t.1 ≤ KR))) = true) (hK : 0 ≤ K) (hKR : 0 ≤ KR)
-    (ci Di : R) (hc : (c : R) * ci = 1) (hD : (cD : R) * Di = 1) (n : ℕ) :
-    ∃ X : R, ct ((toL lG : L R) ^ n * toL lH) = ((n+2 : ℕ) : R) * X := by
-  simp only [Bool.and_eq_true] at hRw
-  obtain ⟨⟨r1, r2⟩, r3⟩ := hRw
-  have hm := congrArg (mapRingHom V (Int.castRingHom R)) hid
-  simp only [map_add, map_sub, map_mul, map_pow, map_th, map_toL, mapRingHom_single, eq_intCast] at hm
-  have hDi : single (0 : V) Di * single 0 (cD : R) = 1 := by
-    rw [single_mul_single, add_zero, mul_comm, hD, one_def]
-  have ths : ∀ (φ : V →+ ℤ) (f : L R), th φ (single 0 Di * f) = single 0 Di * th φ f :=
-    fun φ f => th_smul_int φ Di f
-  have sR : ∀ l : List (V × ℤ), l.all (fun t => decide (wtf w t.1 ≤ KR)) = true →
-      WtB (wt w) KR (single 0 Di * toL l : L R) :=
-    fun l hl => ((WtB.single (φ := wt w) (A := 0) 0 Di (by simp)).mul (WtB.of_all w l KR hl)).mono
-      (by simp)
-  apply cert_main (wt w) (toL lG) (toL lH) (toL lh) (toL lr) (single 0 Di * toL lR1) (single 0 Di * toL lR2)
-    (single 0 Di * toL lR3) (c : R) ci v K KR
-  · rw [ths, ths, ths]
-    linear_combination (single (0 : V) Di) * hm - (toL lH * toL lh ^ 2) * hDi
-  · rw [hlh, toL_lmul, toL_cons, toL_cons, toL_nil, add_zero]
-    simp
-    rfl
-  · rw [wt_apply]; exact hv
-  · exact hc
-  · exact WtB.of_all w lr (-1) hrw
-  · exact WtB.of_all w lG K hGw
-  · exact WtB.of_all w lH K hHw
-  · exact sR lR1 r1
-  · exact sR lR2 r2
-  · exact sR lR3 r3
-  · exact hK
-  · exact hKR
-
-/-- An integer prime to `n` is a unit in `ZMod n`. -/
-lemma int_unit (c : ℤ) (n : ℕ) (h : Nat.Coprime c.natAbs n) : ∃ ci : ZMod n, (c : ZMod n) * ci = 1 := by
-  have hu := ZMod.coe_mul_inv_eq_one _ h
-  rcases Int.natAbs_eq c with hc | hc
-  · refine ⟨((c.natAbs : ℕ) : ZMod n)⁻¹, ?_⟩
-    have e : (c : ZMod n) = ((c.natAbs : ℕ) : ZMod n) := by
-      conv_lhs => rw [hc]
-      exact Int.cast_natCast _
-    rw [e]; exact hu
-  · refine ⟨-((c.natAbs : ℕ) : ZMod n)⁻¹, ?_⟩
-    have e : (c : ZMod n) = -((c.natAbs : ℕ) : ZMod n) := by
-      conv_lhs => rw [hc]
-      rw [Int.cast_neg, Int.cast_natCast]
-    rw [e, neg_mul_neg]; exact hu
-
-/-- The certificate gives `p^s ∣ CT(G^n H)` whenever `p^s ∣ n + 2`, for every prime `p ∤ D c`. -/
-theorem ctdiv_of (lG lH : List (V × ℤ)) (cD c : ℤ) (v w : V) (K KR : ℤ)
-    (lh lr lR1 lR2 lR3 : List (V × ℤ))
-    (hid : single 0 cD * toL lH * toL lh ^ 2 =
-      (toL lG * toL lh * th px (toL lR1) - toL lR1 * th px (toL lG * toL lh)) +
-      (toL lG * toL lh * th py (toL lR2) - toL lR2 * th py (toL lG * toL lh)) +
-      (toL lG * toL lh * th pz (toL lR3) - toL lR3 * th pz (toL lG * toL lh)))
-    (hlh : lh = lmul [(v, 1)] (((0,0,0), c) :: lr)) (hv : 0 ≤ wtf w v)
-    (hrw : lr.all (fun t => decide (wtf w t.1 ≤ -1)) = true)
-    (hGw : lG.all (fun t => decide (wtf w t.1 ≤ K)) = true)
-    (hHw : lH.all (fun t => decide (wtf w t.1 ≤ K)) = true)
-    (hRw : (lR1.all (fun t => decide (wtf w t.1 ≤ KR)) && lR2.all (fun t => decide (wtf w t.1 ≤ KR)) &&
-      lR3.all (fun t => decide (wtf w t.1 ≤ KR))) = true) (hK : 0 ≤ K) (hKR : 0 ≤ KR)
-    (p s n : ℕ) (hp : p.Prime) (hpc : ¬ p ∣ cD.natAbs * c.natAbs) (hdvd : p ^ s ∣ n + 2) :
-    (p : ℤ) ^ s ∣ ct (toL lG ^ n * toL lH : L ℤ) := by
-  have hcop : ∀ a : ℤ, ¬ p ∣ a.natAbs → Nat.Coprime a.natAbs (p ^ s) := fun a ha =>
-    Nat.Coprime.pow_right s ((Nat.Prime.coprime_iff_not_dvd hp).2 ha).symm
-  have hpD : ¬ p ∣ cD.natAbs := fun h => hpc (Dvd.dvd.mul_right h _)
-  have hpc' : ¬ p ∣ c.natAbs := fun h => hpc (Dvd.dvd.mul_left h _)
-  obtain ⟨ci, hci⟩ := int_unit c (p ^ s) (hcop c hpc')
-  obtain ⟨Di, hDi⟩ := int_unit cD (p ^ s) (hcop cD hpD)
-  obtain ⟨X, hX⟩ := cert_R lG lH cD c v w K KR lh lr lR1 lR2 lR3 hid hlh hv hrw hGw hHw hRw hK hKR
-    ci Di hci hDi n
-  have hz : ((n + 2 : ℕ) : ZMod (p ^ s)) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hdvd
-  have hct : ct ((toL lG : L (ZMod (p ^ s))) ^ n * toL lH) =
-      ((ct (toL lG ^ n * toL lH : L ℤ) : ℤ) : ZMod (p ^ s)) := by
-    rw [← map_toL (Int.castRingHom (ZMod (p ^ s))) lG, ← map_toL (Int.castRingHom (ZMod (p ^ s))) lH,
-      ← map_pow, ← map_mul, ct_apply, ct_apply, coeff_mapRingHom]
-    rfl
-  rw [hct, hz, zero_mul] at hX
-  have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ s)).mp hX
-  exact_mod_cast this
 
 end A202750
 
@@ -1113,78 +927,6 @@ lemma ψ_add (x : ℤ) (f g : ℤ[X]) : ψ x (f + g) = ψ x f + ψ x g := by
 lemma ψ_L (x : ℤ) (k : ℕ) : ψ x ((X + 1) ^ k) = OMA.S_oeis_a202750.row x k := by
   rw [ψ, map_pow, map_add, aeval_X, map_one, G_eq, ct_L_pow]
 
-/-- Divisibility of one term `C(n, j) (j a - b)`, `j = i + 1`. -/
-lemma term_dvd (p r n i : ℕ) (hp : p.Prime) (hn : p ^ r ∣ n) (hi : i < n) (a b : ℤ)
-    (hB : ∀ s : ℕ, p ^ s ∣ i + 1 → (p : ℤ) ^ s ∣ b) :
-    (p : ℤ) ^ r ∣ (n.choose (i+1) : ℤ) * ((i + 1 : ℕ) * a - b) := by
-  obtain ⟨e, t, hpt, hjt⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n := i + 1) (by omega) p hp.ne_one
-  have hjn : (i + 1) * n.choose (i+1) = n * (n - 1).choose i := by
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [show m + 1 - 1 = m by omega, Nat.add_one_mul_choose_eq m i]
-    ring
-  have h1 : p ^ r ∣ (i + 1) * n.choose (i+1) := by rw [hjn]; exact Dvd.dvd.mul_right hn _
-  have h2 : p ^ r ∣ p ^ e * n.choose (i+1) := by
-    have hc : Nat.Coprime (p ^ r) t := Nat.Coprime.pow_left r ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpt)
-    have h3 : p ^ r ∣ (p ^ e * n.choose (i+1)) * t := by
-      have : (p ^ e * n.choose (i+1)) * t = (p ^ e * t) * n.choose (i+1) := by ring
-      rw [this, ← hjt]; exact h1
-    exact (Nat.Coprime.dvd_mul_right hc).mp h3
-  have hBe := hB e (by rw [hjt]; exact Dvd.intro _ rfl)
-  have h1' : (p : ℤ) ^ r ∣ (n.choose (i+1) : ℤ) * (i + 1 : ℕ) := by
-    have := Int.natCast_dvd_natCast.mpr h1
-    push_cast at this ⊢
-    rw [mul_comm]; exact this
-  have h2' : (p : ℤ) ^ r ∣ (n.choose (i+1) : ℤ) * b := by
-    have := Int.natCast_dvd_natCast.mpr h2
-    push_cast at this
-    obtain ⟨q, hq⟩ := hBe
-    rw [hq, show (n.choose (i+1) : ℤ) * ((p : ℤ) ^ e * q) = ((p : ℤ) ^ e * (n.choose (i+1) : ℤ)) * q by ring]
-    exact Dvd.dvd.mul_right this q
-  rw [mul_sub, show (n.choose (i+1) : ℤ) * ((i + 1 : ℕ) * a) = (n.choose (i+1) : ℤ) * (i + 1 : ℕ) * a by ring]
-  exact dvd_sub (Dvd.dvd.mul_right h1' a) h2'
-
-/-- The local statement at a prime `p` from the divisibility of the constant terms `β_J`. -/
-theorem local_of_ctdiv (x : ℤ) (A B p : ℕ) (hp : p.Prime)
-    (hct : ∀ s m : ℕ, p ^ s ∣ m + 2 → (p : ℤ) ^ s ∣ ct (toL (lG x) ^ m * toL (lH x A B) : L ℤ)) :
-    ∀ n r : ℕ, p ^ r ∣ n → (p : ℤ) ^ r ∣ ∑ k ∈ Finset.range n,
-      ((A * k + B : ℕ) : ℤ) * OMA.S_oeis_a202750.row x k := by
-  intro n r hn
-  have hsum : ∑ k ∈ Finset.range n, ((A * k + B : ℕ) : ℤ) * OMA.S_oeis_a202750.row x k = ψ x (Fp A B n) := by
-    rw [Fp, ψ_sum]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [ψ_C_mul, ψ_L]
-  rw [hsum, Fp_formula, ψ_sum]
-  apply Finset.dvd_sum
-  intro i hi
-  have hi' := Finset.mem_range.mp hi
-  rw [ψ_C_mul, ψ_add, ψ_C_mul, ψ_C_mul]
-  have hcm : ∀ m, ψ x (X ^ m) = ct ((toL (lG x) : L ℤ) ^ m) := fun m => by rw [ψ, map_pow, aeval_X]
-  rcases i with _ | i
-  · -- J = 1: the term is n B CT(1)
-    have h0 : (p : ℤ) ^ r ∣ (n : ℤ) := by exact_mod_cast hn
-    rw [Nat.zero_add, Nat.choose_one_right]
-    exact Dvd.dvd.mul_right h0 _
-  · -- J = i + 2
-    have hB : ∀ s : ℕ, p ^ s ∣ (i + 1) + 1 →
-        (p : ℤ) ^ s ∣ -(((B : ℤ) - A) * ψ x (X ^ (i+1)) + (-(A : ℤ)) * ψ x (X ^ i)) := by
-      intro s hs
-      have h := hct s i hs
-      have e : (toL (lG x) : L ℤ) ^ i * toL (lH x A B) =
-          (((B : ℤ) - A : ℤ) : L ℤ) * toL (lG x) ^ (i+1) + ((-(A : ℤ) : ℤ) : L ℤ) * toL (lG x) ^ i := by
-        rw [H_eq]; ring
-      rw [e, map_add, ct_intCast_mul, ct_intCast_mul] at h
-      rw [hcm, hcm, dvd_neg]; exact h
-    have := term_dvd p r n (i+1) hp hn hi' ((A : ℤ) * (ψ x (X ^ (i+1)) + ψ x (X ^ i)))
-      (-(((B : ℤ) - A) * ψ x (X ^ (i+1)) + (-(A : ℤ)) * ψ x (X ^ i))) hB
-    rw [show i + 1 - 1 = i by omega]
-    obtain ⟨q, hq⟩ := this
-    exact ⟨q, by rw [← hq]; push_cast; ring⟩
-
-/-- A prime not dividing `x` does not divide a number all of whose primes divide `x`. -/
-lemma not_dvd_bad (x : ℤ) (p N E : ℕ) (hp : p.Prime) (hpx : ¬ (p : ℤ) ∣ x) (hN : N ∣ x.natAbs ^ E) :
-    ¬ p ∣ N := fun h => hpx (Int.natCast_dvd.2 (hp.dvd_of_dvd_pow (h.trans hN)))
-
 /-- One data entry: bits 0..14 exponent (x+10) + 32 (y+10) + 1024 (z+10), then the zigzag coefficient. -/
 def decE (e : ℕ) : V × ℤ :=
   ((((e % 32 : ℕ) : ℤ) - 10, (((e / 32) % 32 : ℕ) : ℤ) - 10, (((e / 1024) % 32 : ℕ) : ℤ) - 10),
@@ -1217,7 +959,6 @@ def lR2_xm9 : List (V × ℤ) := dec 32 143 431060785854857138250465530711354125
 
 def lR3_xm9 : List (V × ℤ) := dec 32 119 1158809303567737274030516148931853697502902737293177370623989886605812616517838509772869941412051245506037715826045714537696159213747305192657890269495099815237850650915252337087924601214706609626373621804138150859796145265042096715103000530834571665447356738042209080928867246656022799392755721763367733830112444193385201568462164807079716836727649431482106583817211339456156785987080052642632485657574236106235852303095046422165311173634745114155369447026066494470549660334934073423321784027784333387369682067012767753848787666597459109115843718430453638535653298390908420285357972847942529885785432586541832119844063785818639985943038539932042850914751193420921687300978887146198409305847955154466505879316421120119521706948302173801871552124338220772149651315593015430119538662098448853124742178092846298637548766687757999298757873754547095338228357657144862239223565616006607352608425036741436627331150655840753437747956803834880191675083027272452900822674944726421293535740528087792083026118144084267340486872822398799583681829418189052631129081516815044415484171397197091327115455943418974752867464306332569503479267478698036273828177193
 
-set_option maxRecDepth 100000 in
 theorem identZ_xm9 : single 0 cD_xm9 * toL (lH (-9) 5 4) * toL lh_xm9 ^ 2 =
       (toL (lG (-9)) * toL lh_xm9 * th px (toL lR1_xm9) - toL lR1_xm9 * th px (toL (lG (-9)) * toL lh_xm9)) +
       (toL (lG (-9)) * toL lh_xm9 * th py (toL lR2_xm9) - toL lR2_xm9 * th py (toL (lG (-9)) * toL lh_xm9)) +
@@ -1225,27 +966,6 @@ theorem identZ_xm9 : single 0 cD_xm9 * toL (lH (-9) 5 4) * toL lh_xm9 ^ 2 =
   ident_of_kron cD_xm9 (lH (-9) 5 4) lh_xm9 (lG (-9)) lR1_xm9 lR2_xm9 lR3_xm9 (-1,-1,-1) (7,7,1) 25 25
     (2 ^ 42) (by norm_num) 651 (by norm_num) (by norm_num)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-theorem ctdiv_xm9 (p s m : ℕ) (hp : p.Prime) (hpc : ¬ p ∣ cD_xm9.natAbs * (1 : ℤ).natAbs)
-    (hdvd : p ^ s ∣ m + 2) : (p : ℤ) ^ s ∣ ct (toL (lG (-9)) ^ m * toL (lH (-9) 5 4) : L ℤ) :=
-  ctdiv_of (lG (-9)) (lH (-9) 5 4) cD_xm9 1 (6,6,0) (1,1,0) 2 13 lh_xm9 lr_xm9 lR1_xm9 lR2_xm9 lR3_xm9
-    identZ_xm9 rfl (by norm_num [wtf]) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
-    (by norm_num) (by norm_num) p s m hp hpc hdvd
-
-/-- Row x = -9 at every prime not dividing x (every prime of `D c = 1` divides x). -/
-theorem row_xm9 : ∀ p n r : ℕ, p.Prime → ¬ (p : ℤ) ∣ -9 → 0 < n → p ^ r ∣ n →
-    (p : ℤ) ^ r ∣ ∑ k ∈ Finset.range n, ((5 * k + 4 : ℕ) : ℤ) * OMA.S_oeis_a202750.row (-9) k := by
-  intro p n r hp hpx _ hn
-  have hbad : ¬ p ∣ cD_xm9.natAbs * (1 : ℤ).natAbs :=
-    not_dvd_bad (-9) p (cD_xm9.natAbs * (1 : ℤ).natAbs) 0 hp hpx (by decide +kernel)
-  exact local_of_ctdiv (-9) 5 4 p hp (fun s m hs => ctdiv_xm9 p s m hp hbad hs) n r hn
-
-/-- Row x = -9 at every prime (`D c = 1`). -/
-theorem rowall_xm9 : ∀ p n r : ℕ, p.Prime → p ^ r ∣ n →
-    (p : ℤ) ^ r ∣ ∑ k ∈ Finset.range n, ((5 * k + 4 : ℕ) : ℤ) * OMA.S_oeis_a202750.row (-9) k := by
-  intro p n r hp hn
-  exact local_of_ctdiv (-9) 5 4 p hp (fun s m hs => ctdiv_xm9 p s m hp (by simpa [cD_xm9] using hp.one_lt.ne') hs) n r hn
 
 end A202750
 
@@ -1546,31 +1266,6 @@ theorem closure (φ : V →+ ℤ) (G r : L F2) (v : V) (K KB : ℤ) (Bs : List (
         · linarith
       rw [hz1, hz2, add_zero]
 
-/-- The base case from a mod-2 truncated inverse `gl` with `h gl = 1 - E`, `E` of weight `≤ -Mg`. -/
-theorem base_of_gl (φ : V →+ ℤ) (b gl Eg r : L F2) (v : V) (KB : ℤ) (Mg : ℕ)
-    (hr : WtB φ (-1) r) (hv : 0 ≤ φ v) (hB : WtB φ KB b) (hgl : WtB φ (-(φ v)) gl)
-    (hgE : single v 1 * (single 0 1 + r) * gl = 1 - Eg) (hEw : WtB φ (-(Mg : ℤ)) Eg) (hMg : KB + 1 ≤ Mg)
-    (hct : ct (b * gl) = 0) : ∀ M : ℕ, KB + 1 ≤ M → ct (b * ginv v 1 r M) = 0 := by
-  intro M hM
-  set h : L F2 := single v 1 * (single 0 1 + r)
-  set g : L F2 := ginv v 1 r M
-  set E : L F2 := (-(single 0 (1 : F2) * r)) ^ M
-  have hhg : h * g = 1 - E := ginv_mul v 1 1 (one_mul 1) r M
-  have e1 : b * g = b * gl - b * gl * E + b * g * Eg := by
-    linear_combination (b * gl) * hhg - (b * g) * hgE
-  rw [e1, map_add, map_sub, hct]
-  have z1 : ct (b * gl * E) = 0 := by
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := KB + -(φ v) + -(M : ℤ))
-    · exact ((hB.mul hgl).mul (ginv_E_w φ 1 r hr M))
-    · linarith
-  have z2 : ct (b * g * Eg) = 0 := by
-    rw [ct_apply]
-    apply ct_eq_zero (φ := φ) (A := KB + -(φ v) + -(Mg : ℤ))
-    · exact ((hB.mul (ginv_w φ v 1 r hr M)).mul hEw)
-    · linarith
-  rw [z1, z2]; simp
-
 /-- The base case from a truncated inverse `gl` whose error splits into three parts: small weight, small
 x-exponent, small y-exponent (`r` has only nonpositive x- and y-exponents). -/
 theorem base_of_gl3 (φ : V →+ ℤ) (b gl E1 E2 E3 r : L F2) (v : V) (KB bx by' a1 a2 : ℤ) (Mg : ℕ)
@@ -1611,12 +1306,12 @@ theorem base_of_gl3 (φ : V →+ ℤ) (b gl E1 E2 E3 r : L F2) (v : V) (KB bx by
   rw [z1, z2, z3, z4]; simp
 
 /-- Equality of two integer lists modulo 2, certified by `l1 = l2 + 2 Q` through a Kronecker substitution. -/
-theorem mod2_of_kron (l1 l2 Q : List (V × ℤ)) (lo hi : V) (d1 d2 : ℤ) (T : ℕ) (hT : (T : ℚ) ≠ 0) (S : ℤ)
-    (hd1 : hi.1 - lo.1 < d1) (hd2 : hi.2.1 - lo.2.1 < d2)
-    (hbox : (inBox lo hi l1 && inBox lo hi (l2 ++ lmul [((0,0,0),2)] Q)) = true)
-    (hpos : (kpos d1 d2 S l1 && kpos d1 d2 S (l2 ++ lmul [((0,0,0),2)] Q)) = true)
-    (hbd : labs l1 + labs (l2 ++ lmul [((0,0,0),2)] Q) < T)
-    (hk : kv T d1 d2 S l1 = kv T d1 d2 S (l2 ++ lmul [((0,0,0),2)] Q)) :
+theorem mod2_of_kron (l1 l2 Q : List (V × ℤ)) (lo hi : V) (d1 d2 : ℤ) (T : ℕ) (S : ℤ) (hT : (T : ℚ) ≠ 0 := by norm_num)
+    (hd1 : hi.1 - lo.1 < d1 := by norm_num) (hd2 : hi.2.1 - lo.2.1 < d2 := by norm_num)
+    (hbox : (inBox lo hi l1 && inBox lo hi (l2 ++ lmul [((0,0,0),2)] Q)) = true := by decide +kernel)
+    (hpos : (kpos d1 d2 S l1 && kpos d1 d2 S (l2 ++ lmul [((0,0,0),2)] Q)) = true := by decide +kernel)
+    (hbd : labs l1 + labs (l2 ++ lmul [((0,0,0),2)] Q) < T := by decide +kernel)
+    (hk : kv T d1 d2 S l1 = kv T d1 d2 S (l2 ++ lmul [((0,0,0),2)] Q) := by decide +kernel) :
     (toL l1 : L F2) = toL l2 := by
   simp only [Bool.and_eq_true] at hbox hpos
   set l2' := l2 ++ lmul [((0,0,0),2)] Q with hl2'
@@ -1778,7 +1473,6 @@ lemma h_eq_lh {R : Type*} [CommRing R] (lh lr : List (V × ℤ)) (v : V)
   simp
   rfl
 
-set_option maxHeartbeats 2000000 in
 /-- A closure step `stride2(G^ρ B h)` assembled from smaller mod-2 checks: `G^ρ B ≡ P`, `h ≡ h1 + h2 + h3`,
 `stride2(P h_k) ≡ Y_k`, `Y1 + Y2 + Y3 ≡ C`. -/
 lemma step_chain3 (lg lb lh P h1 h2 h3 Y1 Y2 Y3 C : List (V × ℤ))
@@ -2060,622 +1754,416 @@ def lY_xm9_9_1_1 : List (V × ℤ) := dec7 24 60 9553090434192309489071418858491
 def lY_xm9_9_1_2 : List (V × ℤ) := dec7 24 52 1521895398581023714307414286194378389599736276335305516996237265938253052961370716152041413738668884811522698592038544644052976999175402616150169713386522414469738816399952477877281651654676133129963953089437147276312809435910054193011522335325664940033618972766207565442243518000339426136265522956669365258855809559557075551515972684348281087564879619874037231046842783883841
 def lQ_hh_xm9 : List (V × ℤ) := dec7 31 32 347604397215553902946506810090421678384385365070103503066682853763638883338144464335906257922872887030009673082169495888584197260686620831704545363765597166776982086289712069532320313418148190183732788545937661654428764255050524059449939635681460754125922262035713761394416839893431082154833486400
 
-set_option maxRecDepth 100000 in
 theorem hh_xm9 : (toL (lh_xm9) : L F2) = toL (List.flatten [lhc_xm9_0, lhc_xm9_1, lhc_xm9_2]) :=
-  mod2_of_kron _ _ lQ_hh_xm9 (0,0,0) (6,6,0) 7 7 (2 ^ 15) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_hh_xm9 (0,0,0) (6,6,0) 7 7 (2 ^ 15) 0
 def lQ_sa_xm9_0_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_0_0 : (toL (lmul (lGr (-9) 0) lB_xm9_0) : L F2) = toL (lP_xm9_0_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_0_0 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 10) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_0_0 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 10) 261
 def lQ_sb_xm9_0_0_0 : List (V × ℤ) := dec7 26 74 118918375866579242187225140590272364933749726064983419247945255104313487945552761179966493379777712115388522754528689372779913391491248875508034260192621228759352917020146466130517838799368383041124745200684270871328580751624684184739672234700120003390162911612171439379158121949460724377382597228362201318375910207438097319169019635234016030387962155475158059009183238572878260711674324071338641627314655971873012173142095758405133163702180003970188120499721875159553191042136566519248939991625645834685014339891641778281344134542937061795702609699841660971748018504336153764287
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_0_0_0 : (toL (strideL (lmul lP_xm9_0_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_0_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_0_0_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_0_0_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 53
 def lQ_sb_xm9_0_0_1 : List (V × ℤ) := dec7 25 77 477145932089743911179999728809682965956672561668065479631582090878880196806333063361551199952868772599914606113500440213887314227041870340621015778877009301485914318589746151271917050832042358572835984801851795339861991850799384595696421819694702598501769024462607865725106246414859864326643133321437616530935248451201446698721678138048752177732798645517764888599242236995891361840450258388800156017345340185356376575525225123511763750886194088719626837892078361459309787848448783480395256956555567445888152676229935621890200645827620912360990487903917031557107760570701112664129
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_0_0_1 : (toL (strideL (lmul lP_xm9_0_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_0_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_0_0_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_0_0_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 66
 def lQ_sb_xm9_0_0_2 : List (V × ℤ) := dec7 25 71 334311994406978782360487108310314329079183007148366726917644254911741903368727513004931879734280973932960650594230710277548108776912862770828978210112274119966675009162593120155464087650029625839808703060441963181226585433678633383030039461907010626106728197482360520721381677286782426037096319072445077669581481259813746687351478248543796432896988510558770414853504384218260190729102071467989505447723612010210557312966573098836360088251906085027720079243791385784046284240691959456118408031287666397119002905279005869489452596846786
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_0_0_2 : (toL (strideL (lmul lP_xm9_0_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_0_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_0_0_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 62 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_0_0_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 62
 def lQ_sc_xm9_0_0 : List (V × ℤ) := dec7 24 45 4067568712444549728742745325191939794408685898101881383344748498853571190454791310176860168096928987866250928602869887547071774844306931773667328551797992208786219393026023544372116813193578674044915472984691509332475267392600926521413700391726313941599085182573121772805029311726570015205602950225665742477044009821065437377
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_0_0 : (toL (List.flatten [lY_xm9_0_0_0, lY_xm9_0_0_1, lY_xm9_0_0_2]) : L F2) = toL (List.flatten [lB_xm9_1]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_0_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_0_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_sa_xm9_0_1 : List (V × ℤ) := dec7 29 708 55255398483184077479224376298125094996439051379465412445895060478666285388736819321399662103619500653387011631441936019973421137702542869611488266034267825533961224585881619851516259315385241950590548592825798617806366599674113612750509980503549447479499978463047582648213443042132087332390382400347347173297657349988994512135106036339065413123857054891721477816895324101927605080586557398856479625487915883821355979177583608821616957135451064997624819149992316802843095568048858797669287997416814166477583284666075675032745262749618018414263659999928430195272528638344779608141322687984214858270510568179324607916082641169142670021152839098009115983744306949952796321025276258653431647805786406694289868156773110788324691082938609600698363304619463788270714744910992705515001226267518375882163661612855878714037123251899201719496742914397801175907762952424990221080362524049801611369685455696586577019318836467678574381263153155526040599522266239383876374913394566331159841957663923707605499765798908751974529776617081985924984538414305528821775637727967648197707847184994311720179243278618664041434868584884424397608256907060950734034458228536147897256120409133199830351145613030373247611475432066663695463849747973308143600722831877372668601742668130714547142648043732386234601892602768443879370652407161847982256721677387122546939854599907422758713873583751711749118999843542572537671543002495178897880967525681984980180651083618582824720192163254491930448431823344977864342741423674099788145342655859002326056560079293353371879766526617197645886538742470675786155687907007205016372546391250898247578789970454312092032022376096234363565499534631975142683362936220631999013025183926833519372604843365849718315367261332995482182658859613746722196860353250792130545491568864123934579053363252415372397464246673273660685566997126172665773627287620419109732309868657089436705854946041456305446916920947575275929594500294407347002230410623763637084201739553459013208401398934125144746616273256576713339919805224587224998376915745279491824416902656589650249379944371529949927790216257608833681746742328306950615120017221357685220743209351703159374443861505506090078496428793979554655865003852075710825103053536774947398600368839928802729282306442194843882105451644526684057440045156798439525935345407108949186224507107335231100445489586942220573720679944907093356629840384136479009294784336479210452658993485803640706484748089164983919059022475587153015582171705420700706332002647382634260349470950470114220299693197863241419525946591321730764631927675302751875175072253950767652001860357500200622763627044869730413018532384380753741156252141916166213078531966388880145088433865795583933809933124142065250236710184473794182140361173911789700146329835637724673582794865615164642348816145729655373151510694269805249770494318704988098368548117558691072614039446033750565357194565385796937159693004300010167486224323656550254419456417473332524977479792828296317674845680922377054799799024813879199568633620469495516232834647653965293075912715191470405242678779970917506182464999498780820131557702864931286314036606245264237551747964838720192201296336146299321847072024578238802480897503744710688206988838888869674569866884520510381183784276425961705259539867620583774345379917314154419896085798779327849872760696904972933539961853926826894537175730479426457131976823872642821375164326427042661590487538748410601671945787144239669571947459591402597148964993755807264845159839386643292434955535931118032045111072124251751393669746833178586916708325117596583660618884099448545409817067136717849210951440626447625250649314821800770211752528592616885617694449654294360396799970965410582520538974875692239404657347550632431573690614934557739988192382763459966973839707871131994216041847848303786485619931989337480363095654568408774493946417571209219499612919250510290798994292298371042116511515538160205060515562214827615121629366753513503770910486607670225812290019411472679773700828795850123032983820901419603859115523919365777293998437767596170364256260958759598189710805980841735952136236534314528672597106584312106246897856248817853134783915070580576558513773877266489403646636773287014893700560762393182166919919156023733492039885365425568767714120862278756040582010146000016261148767976501437643691621572319683070275557598924422795752701018089865025597848548701370223711633412430354373929459138584416260743306688262306093097526051628454021162393691186002090545690639218329944562888268033646470552252669374813380057899711179981191635387001123257118962425671521672583102048042914784401308552807936576912856501656158637655813962159610022185391850460068912411485807795156816667825958764880138764579733958814352721470581917760930152437582898228013201392092765949046192788213462589260245283698987771050206538012072124642495226329402308509506189206225329319959550599691233174177207838233832160832959825147221653427105107989180573106701089936166452495476602700941345005030333187073171473865720935085417302845856422267682415108359454169653393647371236604854711929193688581041484231170736661883792036776249345028896356610514735562491430079971866484861004186748221188437927523578129180194958258017263244800826835744574709872257212928367452932481236683081033761035274207241295640553676806526565311859283711854839302178046047491637617134218443877003481410936743431073904636857827066595920898581629117664078310633358359402797670909214353035098210217474161156008683096672888477450634299370386102513478492475902794831280462408584325440285708961684606536979707335686717806482639932142962641350629616992008123190152833966759440960057127597763591601942979866940158180740266386414264396649795706415172905050967447271542362739684531174292792313884559750473899627348782136280850029944158786147431492514989395789904028041190680864905637100946441455110367090147256850475730072605995399457395548908314817683361420154721845293435777803919175052286759166240880805355181291972790604156502928902350580045928568891588771021680230133338280689058423059077501005454980428972088544153350476358520754677102648676997530420058617734676344333896935875700465177306797984439000790840486173671756818896180854689186373241364285
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_0_1 : (toL (lmul (lGr (-9) 1) lB_xm9_0) : L F2) = toL (lP_xm9_0_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_0_1 (-3,-3,-3) (9,9,3) 13 13 (2 ^ 17) (by norm_num) 544 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_0_1 (-3,-3,-3) (9,9,3) 13 13 (2 ^ 17) 544
 def lQ_sb_xm9_0_1_0 : List (V × ℤ) := dec7 26 84 221004221741991784376787997931044147949608840053818379304544655408411956647966066154524364353475330119881583291746308082639487716480544016992995431763453541819061239956561716940234836489533445210379837077641130995579701325324155298608470276068109902763956122288861889615565580222135748055126732489708736836928816127835104801845587635581506664253627187046029143943299853552920399778197556013711138161979875025663149358663833155450730824413193157540381985409273542373117688811300501765556368070444834246579403953913026742774647570984278242126933956856321565656452503192456048302703940141374083282521775432793539835233860010461737645118117680383342420975149759
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_0_1_0 : (toL (strideL (lmul lP_xm9_0_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_0_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_0_1_0 (-1,0,-1) (6,7,1) 8 8 (2 ^ 11) (by norm_num) 55 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_0_1_0 (-1,0,-1) (6,7,1) 8 8 (2 ^ 11) 55
 def lQ_sb_xm9_0_1_1 : List (V × ℤ) := dec7 25 85 766781209910800055730476686743701497679789998622673727783734864099850753742063174155341217771516377155657061279763379421379413765801383184040060084835088988419410834073397349982710833617237238596625082449142269237586871879695628771296718403742668675440707231492792134099519124162918042207135365566799100359263257826675760665303853599468588079096760283693271011455923769773740809444161569706125889154629056628454804059923667035233960162636032398771612739539220814681253630282335121731417750708969655358670227697754693417926383053137917457526171536956284731898751839113104251798498391925186472397435594353743088130166794630369841420031746369
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_0_1_1 : (toL (strideL (lmul lP_xm9_0_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_0_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_0_1_1 (0,0,-1) (6,7,1) 7 8 (2 ^ 11) (by norm_num) 54 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_0_1_1 (0,0,-1) (6,7,1) 7 8 (2 ^ 11) 54
 def lQ_sb_xm9_0_1_2 : List (V × ℤ) := dec7 25 72 11217649083113349878157764162675077053713068828939828720655674789294427693603950057823960581126133070849949834486144878019474950893544797875661722572150449768065107862829711138901804448806670130967734101175646499321903022168997287796178385312597504834183611623323677186187355876389628057429309957877808007214671847203105776485402121224060660164854953069796425141888147458615434931048801055839897653128190426383685712620892703986758037726321859909607233091300739762568066694380873246818306283347687701213839451467739128086522148249293556801730
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_0_1_2 : (toL (strideL (lmul lP_xm9_0_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_0_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_0_1_2 (0,-1,-1) (7,7,1) 8 9 (2 ^ 11) (by norm_num) 77 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_0_1_2 (0,-1,-1) (7,7,1) 8 9 (2 ^ 11) 77
 def lQ_sc_xm9_0_1 : List (V × ℤ) := dec7 24 67 3574235472309780656129634519729386842788294075582250416818577665313371699565786243620186545787958871555076457979251299400778649063200832915209319228354496844767123179111567446761411995406099357835928236650617960578483578581003513583459658955699396550072342441810019582523274210978417848297673308010309894847074499102618479376547166942236366898681852901567300580120617585045436011511649340401448036789610126890635227552981394882746798578885439531253834177202774376141901527179563360704
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_0_1 : (toL (List.flatten [lY_xm9_0_1_0, lY_xm9_0_1_1, lY_xm9_0_1_2]) : L F2) = toL (List.flatten [lB_xm9_2]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_0_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 87 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_0_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 87
 def lQ_sa_xm9_1_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_1_0 : (toL (lmul (lGr (-9) 0) lB_xm9_1) : L F2) = toL (lP_xm9_1_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_1_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_1_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 86
 def lQ_sb_xm9_1_0_0 : List (V × ℤ) := dec7 25 17 13561408991672122233576253633071879915447721619615441753478762483959885123198160534538683524997048824853879690909867530303578688
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_1_0_0 : (toL (strideL (lmul lP_xm9_1_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_1_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_1_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_1_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_1_0_1 : List (V × ℤ) := dec7 25 15 12044953100629098654588568249681430896398196163217756771462217019217284285502153216750008560680020314418670739778
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_1_0_1 : (toL (strideL (lmul lP_xm9_1_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_1_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_1_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_1_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_1_0_2 : List (V × ℤ) := dec7 25 17 13561744361385043186763293275348591890276062574837128978985119458782880340825906771738456906695505018776256154131475046109028802
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_1_0_2 : (toL (strideL (lmul lP_xm9_1_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_1_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_1_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_1_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_1_0 : List (V × ℤ) := dec7 24 21 16395140284344208082219135753858803449748615348472294629681896265954669478205471825987615406282986501754150009454696254628427542367316376140673616716353
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_1_0 : (toL (List.flatten [lY_xm9_1_0_0, lY_xm9_1_0_1, lY_xm9_1_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_1_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_1_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_1_1 : List (V × ℤ) := dec7 28 321 8921581976469323755702618684352131283073616157758194471899930789362223048450014481336972239036680689025103504082510825233257494581954117504497497911972649190600995871650333188122020566493178467131276629575753053627974288173398608378811676855732443345696617837535877374293817145080726677460668887087011200181356120113599192199755945238524142224243814565470750956429224665753835972785250274223431581135213920447138177443945504095327008885957478652797691936992168198541331166076129990246277141176138938101924616960882542458285015078739825624908120477899243257282798909478886348338970650588277331554943049686124291999629668436146980051794500798145331061123248186996912153189672131344511601626681584705934166361917064397647870731583334314524755248639136889485751444323812685688352211937531528083465559009604601651481107660904685016778601033067872240362743850025115309037811031653757789896333915227928204787598853488374880895948854689595400362431634860003999477730882312094625644544215863573717606695186358267565985189101430851090092002335014581723852277454610731423365046085442113638182943586638412789744708918466398682866764513187778026870709421573687303917409641291925182014558505274765829990066385472186905079780976710730957883034138709984261688254524150292411497019453593581789423201431566494994539772516647584846798499291953450744222414857419958359989659417266336861113700698344230293841243859729533175376198988638473223974235136611372472751576156268461890933227760533049761676672218996628880729442526582739023342658759857213281677236549062560220404567398680991304278888862331857935759235278387806460156047609992402178975400361547053552345501024606165767765008626481523754455428920193915894065669216883130796432686322131535246405818697640795289986394973361388405120402848449373058410965938902183030675717943347199513792715302001383810449268162216815216010164951679716289450726241839519905047351761225291453188870155228719439984520421928681099336738835766160482728048647036990534952603992333097068546733924293666618827769812652484322656592531588659417917352817422866590271743266086867185206117156880827212080550779316028853335852004657307957705473968552569460414340609041267329002281809390546495829688280049576112904306210175284449734866269951988054478634428339224231762112826244967572736030014761580830291140026535625996836317732949250822251399292527996382972831071438692893540114257300957267462412813329912237213671620887433917801072956662970258427388515571250240916789544763287737172600889076684036246049387821600914623984604979868106841220186706935362880340790245166165910548668933142073056748124599757456541586790029245113094406754632809872384495188445758239391914188336962703483162840800046403788990
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_1_1 : (toL (lmul (lGr (-9) 1) lB_xm9_1) : L F2) = toL (lP_xm9_1_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_1_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_1_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 261
 def lQ_sb_xm9_1_1_0 : List (V × ℤ) := dec7 25 68 8849161450671145057215904094734790111402049181998169886725692783447885308199232506230201567191918936785547045599055030790092099040146072656380215041823720932896435584310597657926536804650797330077230118467451965772966843559089477940346515793538867452196243531272911442133973697886145986012354345281082391263104917552980085710887177756815467311048551812824236452930985457932962066402720692776934351576755100203814522831121900370090765136658688294877395645981410276682865682000405521974644914581305350325426725439
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_1_1_0 : (toL (strideL (lmul lP_xm9_1_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_1_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_1_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_1_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 53
 def lQ_sb_xm9_1_1_1 : List (V × ℤ) := dec7 25 66 7859635724839545579044845872082987790286281677251549827442979372530227150018072524683778186175385055444936487088684119517680755859831019651864347563489113890567630529996701862009403516175114601447776363764769300111697418010704307637222819795808554301334740906410633712104989311664123775239773155969820525741787067667739997139848151860659538930092636215723354052183803480485586399356277831292776675415203352902824160738478767568060113201107004354134187019979245678696753884858468481211468725870785
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_1_1_1 : (toL (strideL (lmul lP_xm9_1_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_1_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_1_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_1_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 66
 def lQ_sb_xm9_1_1_2 : List (V × ℤ) := dec7 25 68 8849164810156450278799276609148628005581503918335038537669275407230586736019435817840976435459576631064170150436338193523279136872088710402539995108282510362791306157380775692038111746599841365794934588016862537152912736770724212844795106197999377521695897893294655252722148246318790211770640561635289909380445316759399960424199333613700093077259533786959108971678745038663312972384472726294896951683181151373048909805636360883584124928838648054200075606307872210543482710176687724400562267496064758104108032322
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_1_1_2 : (toL (strideL (lmul lP_xm9_1_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_1_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_1_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 59 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_1_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 59
 def lQ_sc_xm9_1_1 : List (V × ℤ) := dec7 24 50 5389911286008142863632100741261241481986744838962314162896382319840786575559988479594864582501868292424065772085690290129389660863427628150133302033155254042473553669387853712236518366808838887500003560695091873211568586861098931896838380970692100101491143091261394518134027684253168812710466547119146481225360210501552894602200144614620093271376634443153285441
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_1_1 : (toL (List.flatten [lY_xm9_1_1_0, lY_xm9_1_1_1, lY_xm9_1_1_2]) : L F2) = toL (List.flatten [lB_xm9_3]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_1_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_1_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_sa_xm9_2_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_2_0 : (toL (lmul (lGr (-9) 0) lB_xm9_2) : L F2) = toL (lP_xm9_2_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_2_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 87 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_2_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 87
 def lQ_sb_xm9_2_0_0 : List (V × ℤ) := dec7 25 14 645654825552842520477595514338858859169082644171181755661973726533264279132939784559825759330885876851264
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_2_0_0 : (toL (strideL (lmul lP_xm9_2_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_2_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_2_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_2_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_2_0_1 : List (V × ℤ) := dec7 25 19 15269163805751917606192357250454007627931329696444714439300602337786778912242783591704750671068430575553535085993913142608297714306501980463809
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_2_0_1 : (toL (strideL (lmul lP_xm9_2_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_2_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_2_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_2_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_2_0_2 : List (V × ℤ) := dec7 25 15 12045248675272060273749829966714619933507951512004634379107552578445743223332938893898408183111752457968579256770
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_2_0_2 : (toL (strideL (lmul lP_xm9_2_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_2_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_2_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_2_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_2_0 : List (V × ℤ) := dec7 24 19 58245819547074797322054684772106879638289731790966990636854574990510052140285403567391234788911311818766616204219830942382534946924274241
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_2_0 : (toL (List.flatten [lY_xm9_2_0_0, lY_xm9_2_0_1, lY_xm9_2_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_2_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_2_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_2_1 : List (V × ℤ) := dec7 28 333 1248909487627496654116800580059654241832768868483766924315744212506247397722837036283429373894058241202059189629026184889593280107519073244235030072792608361556090110839828238027569023382873277300607404123497887857832239299522671020659271636448888480395945465075591001465559323248887459818210683271282920056095339077974534883197611366750323489459854203985494571743565179740937574161921283857511474015305258517570576039025047824119207602217209858137863822778295845087975973149944164603956892343854410974581583043082588442383820891667161040614627218190890562648979344120171251464023648083343571937658598601895377805621073402278454659048706869911854735880629881197188474487938547745645707791623763228118293237596978168494283041882333655528568243656881125667033513117706472650377447338617117084192232681495418535013818479315010727776763066743550895187370584620330946696724740467349489238185914624936093386392970670702842979706856186078195808680746807089483940280746678375559103556680225813346973618571893123379054375764074564060051141851940353573345808268035732382578735232767341337395977460660254871817334544545716159454960062248636530455927706139135925136740999559257954661624943242583571291174070942762553320075551166388361125871773260511475414900121275547270403112967985209551344807173843681212844420042549631712749014393753957568727487224679209309918248562114712296110027236012623173329831155238834245369026034560764830095302991181246442480595892342065943650466375062534045727686603493198347608685438273484668994728944187161219128957024089665912548666476062492882631556922487752854947410366452837507025600196900108539413825246715818891622107448878402725224508683749262040276759189642450280759183375171298099512055166682396166889258883120864482924671840574897923546481427223171633879788471522474738584024068474172462034119277010498100759462148462549471560518832996334741277338252694450792613840548943817604799959332289323723098173957949235827632450293261083265031427073636926265144673602709726623789243801747771724617242100587230451918956782855077022856902730436944581277284097703574579538693143244396052861341603844684126396360982227624459062924505147703511010876779044608945124786869348416607273044694828438423522915093932332792601443329822913452087037810031371609726595092671580678627157046262314482557286715784622937756533561434959582252252531965154964270352571993746056800537777267523930454508226132046321587609898929272647334453304966787281672586884040118709928420316536855761072084165844106597393068399353209651686347410943630886331190448555983764653451742655658389491663015507905934177185505370225685967106126393515461176146729907384456923779083833952347241192197359658345450747793240091227319844243147601665677889518798111739623134489395263573740825192547550572724491014866920986735877332753424702
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_2_1 : (toL (lmul (lGr (-9) 1) lB_xm9_2) : L F2) = toL (lP_xm9_2_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_2_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 262 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_2_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 262
 def lQ_sb_xm9_2_1_0 : List (V × ℤ) := dec7 25 76 14220399697897298877031977022554566563972520141703830835310084556290519438106043880093042541120550090528111386837090371206324919481336887148434246712581171703743078143690529883459538094973482588859258819713526073515955989152239887520684430744037398788401626122381970022900644709687789757999506803417378098151306891547402803366718595959765789603413107697483643741604045348075599462699718572670472783737654622117871516199016078985524309520985549575192369958056679721844789273702587443350779964120652665373724056964924424006137117783008410016039618588758567226671692096987456
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_2_1_0 : (toL (strideL (lmul lP_xm9_2_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_2_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_2_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 54 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_2_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 54
 def lQ_sb_xm9_2_1_1 : List (V × ℤ) := dec7 25 77 477145932089743911179999728809682965956672561668065479631582091802321385736851550720436562743441636605422369273195399269082067700238393208981248213551482845216057103603312152196668295719922669791467743474571421080884300100506032590405764600211069570275777989017510559612844694573961733002999325915118869548854538584702818121025596110706316073782806329265159021916542818646485743698573104868938879766366056608947042707986779024991033034303363913981477667724601399130201605717131435466979322490353977873955975824638734697782035756434883904091071628226380072569199860792597008081345
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_2_1_1 : (toL (strideL (lmul lP_xm9_2_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_2_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_2_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 67 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_2_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 67
 def lQ_sb_xm9_2_1_2 : List (V × ℤ) := dec7 25 80 18026067078801821910463040776330717290589406314422567685514968120171329053691884717709428297126692453494646893125713572749736624834887912052470392418213261322021967340842105906750474670276050589958629613789229628163410160898122336378374913603308676961435429939227549635527553861482344366874884369563572310554344679521065227645699645613473404704089325664559182582418204424114630889990392580218184338938783705475970650942593714600398495889344070408240701022292967273278028694056005149345448293209365841558616842488441976235885616549341453881146235335684969270632438228253876734395147812470367020488057154
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_2_1_2 : (toL (strideL (lmul lP_xm9_2_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_2_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_2_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 11) (by norm_num) 60 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_2_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 11) 60
 def lQ_sc_xm9_2_1 : List (V × ℤ) := dec7 24 60 9553090435949292874371958095286604225264029878223406268392494189559877118516179712219660659729451462225524683391699834173835293706509717478171754185709220968931988901537350737234306117874016266084789128435608288136324548591331205234235544711355276462989746055129300222090327812993846972492479237976960186493183741892097217231254128492338423070407204599779479821871792109931143005899010944462140108628659872965947069599907007570108993
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_2_1 : (toL (List.flatten [lY_xm9_2_1_0, lY_xm9_2_1_1, lY_xm9_2_1_2]) : L F2) = toL (List.flatten [lB_xm9_2]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_2_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 87 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_2_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 87
 def lQ_sa_xm9_3_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_3_0 : (toL (lmul (lGr (-9) 0) lB_xm9_3) : L F2) = toL (lP_xm9_3_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_3_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_3_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 86
 def lQ_sb_xm9_3_0_0 : List (V × ℤ) := dec7 25 16 404161473181572183153419691463366835200502600790138653375484066751780009106256928156096740931742942760796253066577846848
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_3_0_0 : (toL (strideL (lmul lP_xm9_3_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_3_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_3_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_3_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_3_0_1 : List (V × ℤ) := dec7 25 15 12045246381773367388142988159330628270187482633605657505273298924063012379141772347718178049134815663152939671874
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_3_0_1 : (toL (strideL (lmul lP_xm9_3_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_3_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_3_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_3_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_3_0_2 : List (V × ℤ) := dec7 25 17 13561744361385043186763293301527249002777373827565227204354298600154520305237314456585534641435254906091886845090911966691598786
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_3_0_2 : (toL (strideL (lmul lP_xm9_3_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_3_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_3_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_3_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_3_0 : List (V × ℤ) := dec7 24 22 275058105996379642207528918787707556413073566226538989746219501788820906445012663922115701258174861336692753660930755767964578252273840939133319270064089735745
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_3_0 : (toL (List.flatten [lY_xm9_3_0_0, lY_xm9_3_0_1, lY_xm9_3_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_3_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_3_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_3_1 : List (V × ℤ) := dec7 29 312 5142941848312927216678875592270121892692275909689439648766009205272118121934812933628091227702646691276243770785896226682164547658164833325114623574791769790690445392650440991083373092699604536167582817989476868649842472228576638386018507948740732853285388989877428016218163723677984138473283985922231903610211432630299981908640577174197439808218923491478359952736649128021689112698744303213703166172636751085494354326886690602199583218542138453731826349129669253089028078511039541768964682882948858344653866032778101599037424119141858030604003090602803750144457775873166299865556723161393727039460243459195413977601084329086758624756984224095870734920637162764622443452594298175816551045973972845984193993592986657742657565845780115775945733896281884838760764333440884563848356680262635449761241824068405824143833114176351107312477965153028171658258521085313609299619318623490752689453288941024274076567322153919135897607996673848047465059171670582994648088622435787079423475862437197494207980577602916716298716282218919984231516966102190191309078405148724239324964433609301053926839533009492453024283457868543647976483454345219396982636865529629871559269083568738956323825842120894360357453817559771119980842057602579174992279491435843176036331367676720172904335654489260710275143658053499803188599409923798927540106458497565702980353879253575291776583833074245059716450021993036932603624760525592591123912926292743869764589908420295956113016155658421399985128219667149762995934501248956768553695740745829107890801588217299361157355154294760678170985746520799947726153372015740541870063955209903521387993060256328854560425876458183368843596476550351398991707307452188143942292660816007734063537812515761972115763222770472304601121834547806742898441483844708093548073693038136258545787856218643958264160142965986415346534029281400805905434196659992382046356787789272160501435788670269276376187559311088879448580831770485253622418476601210092544542469689957137761364539466362776419104174940310535245732021505574034275052349917454496441509767758679492082806601198475828267751248270998719102206033968181459879423443806268650867874457486739468197364479670817645759878255763466636273514333078720300504625416457309718915694582212655308544642284871924326057842245545228318265090144039703430138693704652403963799173376088039223332317021433260446694645262214383560290021500383088130604023253871448061154088339732187892443183395593413446300030781645706758960151095188448321454967936203746131340046457788086112637095703613743463517092918988062358180267437012219613779323476359437754494295200725810127704016027035762497765446235857659470182021366502441692215236707680024149289548309113265053930492582584767092303472559604112382992702
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_3_1 : (toL (lmul (lGr (-9) 1) lB_xm9_3) : L F2) = toL (lP_xm9_3_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_3_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_3_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 261
 def lQ_sb_xm9_3_1_0 : List (V × ℤ) := dec7 25 68 8821855555744269951838517726436035875265092200389585679924539603897153437524453584915596152327398414908412101729900466255798990463220822330321557053886895403991722250149430457948161782860428421963167134593262541315219152910636866677414871387401494930932724902787045212768523188449273095552248282196024997703871744635113191471888374123478518049521740523302502325550730270111664833092744485037342079039399513100437010472112988989202023158814158993433329595538117480698356718512698810365314068446472574998101893695
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_3_1_0 : (toL (strideL (lmul lP_xm9_3_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_3_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_3_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_3_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 53
 def lQ_sb_xm9_3_1_1 : List (V × ℤ) := dec7 25 70 9963271944168084814465782862886649480066726986719787284718653215868438768849495797459687582791256152462341523785788237619363087349628924831110974457782602395433104518650748411992057813451365994662664035801644703978280797458580078620612451313551261371994990228379738392345379063146467340305564400145165155263445149308314719744122325413373354170504255337812353381652713723988577031684062598957822054705798124056442318852137308022583442722317743650073517756954687743613443680570253812492532695432429560239852774916612388654424385
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_3_1_1 : (toL (strideL (lmul lP_xm9_3_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_3_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_3_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_3_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 66
 def lQ_sb_xm9_3_1_2 : List (V × ℤ) := dec7 25 65 234235442183933100700142997043962746984369501202470024852755518527403206049634780555202806493523767042744028779345071473513220345024495560904145809779885222251649762513184451397273718781636399585290774701830618018852033959097313161458817947695766908028929943284631183648522479170981253360493444611630184821421227527499163208218643526252351273945323999248683042837729742782529001286741040660993702152727697384578750800876436692531629207088801215356861008627643557757391716426530271743959362
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_3_1_2 : (toL (strideL (lmul lP_xm9_3_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_3_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_3_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 61 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_3_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 61
 def lQ_sc_xm9_3_1 : List (V × ℤ) := dec7 24 59 569394727321538816631240396745968425624696805167752123387250650196515455973885586919134314135449363995044213307399696734162715654554728989551746411323001955799181694787439371548394249556025307870930170704143465109260468599261609066423657524101982845926188828184698831127951243717393689643656014378075583551350997718504268110682476529844712998900845994415278878456427087097989460297731192649883688738379040351637084146081194177
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_3_1 : (toL (List.flatten [lY_xm9_3_1_0, lY_xm9_3_1_1, lY_xm9_3_1_2]) : L F2) = toL (List.flatten [lB_xm9_4]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_3_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_3_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_sa_xm9_4_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_4_0 : (toL (lmul (lGr (-9) 0) lB_xm9_4) : L F2) = toL (lP_xm9_4_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_4_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_4_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 86
 def lQ_sb_xm9_4_0_0 : List (V × ℤ) := dec7 25 17 13561408991672122233576253633071879915447721619615441753478762483959885123198160534538683524997048824853879690909867530303578688
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_4_0_0 : (toL (strideL (lmul lP_xm9_4_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_4_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_4_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_4_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_4_0_1 : List (V × ℤ) := dec7 25 15 12044953100629098654588568249681430896398196163217756771462217019217284285502153216750008560680020314418670739778
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_4_0_1 : (toL (strideL (lmul lP_xm9_4_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_4_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_4_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_4_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_4_0_2 : List (V × ℤ) := dec7 25 17 13561744361385043186763293275348591890276062574837128978985119458782880340825906771738456906695505018776256154131475046109028802
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_4_0_2 : (toL (strideL (lmul lP_xm9_4_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_4_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_4_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_4_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_4_0 : List (V × ℤ) := dec7 24 21 16395140284344208082219135753858803449748615348472294629681896265954669478205471825987615406282986501754150009454696254628427542367316376140673616716353
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_4_0 : (toL (List.flatten [lY_xm9_4_0_0, lY_xm9_4_0_1, lY_xm9_4_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_4_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_4_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_4_1 : List (V × ℤ) := dec7 28 295 6318369602217053775243323013959036011833781650941772744611275631570499368346533757465884067041237589239579233748950834354574261745242391738693945754537309223012112016302836396816757743005519975705394684658315923961994733963489862051634382759451932566175449706167896308788012324490063929582766897173835818288405718087905939839180179976555818256384623990779239640227474894975802163060820412253556717028741415195107310949972339655325517205999551896016539773952782668165023793594565941655118213951886488271983172568076257259368386839529366331598628380856373752663555571131828505835317006727010891512230806874561884737024746360856603739727308980913058978393816922156274526363833389044285156935983319484997102548694343664875077396434707135117050686533591929868009277965927023414478692982654096185845514638622587690336166660722084544635987601138030048481521845837157205939659984531153667031364645757770977588728936077442027130563546043985832053961291575930213893740611178244757943773204933926672135939837211995818807453850390420212876406226830440750895469950976973971189752644156354501893519924005932191499955810703091057066367742444122261888174549499612834198173895872302901309865239418776648135310411039401781776546180244702619924606052114757310508949903514373957265708344732375575083853492857503789191385347157904931393547067980729028934444543535902556684499903827224826041941264808373086365019821749451182166216997592561444948631081847477796600039572303640612049724594089355253891410923587741152083713876320874261545701601411666534056444293625781526570280343773111158979453877193130171973822414834424361908541608971538647257912378369312370340887975138083076877316558606690270035097239883050312022211695704413190542731824822831825610178482115106635382073406872962989960673930219669537347069966372229754770506252029851159562673938308782354982102908919050445156624313910481309061447715126818023294420968239064190667396554641189890536522212718213239242860192012189849763058361706080540141522755730065780416013633645712584140793046898953803671404705787459040344648147147331611760280876961654131448744793618128457945749776947199654135315747084723499253927292195907867630983832062119396094360585299712886165556752581777025176368543396212369170007049625851100932306534567342633454061794873336117055585361269188028451316876953033388495081064623592690109396979462454641996940010923104236724449234317198368415560305876135258517200384208558131226036381395546405029238116920395342189200252745882247486
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_4_1 : (toL (lmul (lGr (-9) 1) lB_xm9_4) : L F2) = toL (lP_xm9_4_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_4_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_4_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 261
 def lQ_sb_xm9_4_1_0 : List (V × ℤ) := dec7 25 66 7859634232928365322493306250648350640554839314314683504920017221914899618766465160990566345923112805333504797469131271810216532540491203864343180141462445685106009535258275090287516987230788644936822163256791150423742486273034507376358907792368464139104807254225936491378053656824726698703489981117803075567248361318634117640896407014010416604201707493237218180361297717514513516938126045075282111813667495031022258983826095362934722571292871344264491473601050164160443898076638989004545966744127
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_4_1_0 : (toL (strideL (lmul lP_xm9_4_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_4_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_4_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_4_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 53
 def lQ_sb_xm9_4_1_1 : List (V × ℤ) := dec7 25 69 296928642516377115680747713532645984890065401396745064399202263253503823574165606135269435892064357398544285381791405976900114163300819008792963851399904377077189485799705047138097400311162032108013866430476161240568841183068983814913104188348541010948728627258917229898438965444899974178959908493658296127291878329063867702231427933102923269035217160089969465266623943391482684355373418142533469449081721338738198434267768673076626820258536268616298340959847484442728314335753696774436001825911085065363646124584345921
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_4_1_1 : (toL (strideL (lmul lP_xm9_4_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_4_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_4_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_4_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 66
 def lQ_sb_xm9_4_1_2 : List (V × ℤ) := dec7 25 69 296928698879187520241351368630868216306580193684859590533311980396311500439830383221256033666600202057362162776911659637028390966631287250991077024556225373135384354133164650774286565103178998016290369887957094823743141732734497390169368072116365493880269360013536577065279326850436110908336682658153297857248241374612368131078546205626407657755951413964354964915993939626875215689197488648430211234407109646450577509662950055045522711614213942804231338287108293370295876683458009079033475103374957478451148958655832386
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_4_1_2 : (toL (strideL (lmul lP_xm9_4_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_4_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_4_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 61 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_4_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 61
 def lQ_sc_xm9_4_1 : List (V × ℤ) := dec7 24 52 1521895109700653482295275429545239465700182754821659866487656031657906492357753370646190157312000933497013110781063779627510661004434709265937779917389005306600274307080051226432382987025060894889777485547277924036655463807867338365110913863837920821669691604448790069101532335482789929196129137603195685446509110619966333303038794990907349800686155944970738594347682639110465
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_4_1 : (toL (List.flatten [lY_xm9_4_1_0, lY_xm9_4_1_1, lY_xm9_4_1_2]) : L F2) = toL (List.flatten [lB_xm9_5]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_4_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_4_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_sa_xm9_5_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_5_0 : (toL (lmul (lGr (-9) 0) lB_xm9_5) : L F2) = toL (lP_xm9_5_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_5_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_5_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 86
 def lQ_sb_xm9_5_0_0 : List (V × ℤ) := dec7 25 16 404161473181572183153419691463366835200502600790138653375484066751780009106256928156096740931742942760796253066577846848
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_5_0_0 : (toL (strideL (lmul lP_xm9_5_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_5_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_5_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_5_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_5_0_1 : List (V × ℤ) := dec7 25 15 12045246381773367388142988159330628270187482633605657505273298924063012379141772347718178049134815663152939671874
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_5_0_1 : (toL (strideL (lmul lP_xm9_5_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_5_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_5_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_5_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_5_0_2 : List (V × ℤ) := dec7 25 17 13561744361385043186763293301527249002777373827565227204354298600154520305237314456585534641435254906091886845090911966691598786
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_5_0_2 : (toL (strideL (lmul lP_xm9_5_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_5_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_5_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_5_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_5_0 : List (V × ℤ) := dec7 24 22 275058105996379642207528918787707556413073566226538989746219501788820906445012663922115701258174861336692753660930755767964578252273840939133319270064089735745
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_5_0 : (toL (List.flatten [lY_xm9_5_0_0, lY_xm9_5_0_1, lY_xm9_5_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_5_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_5_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_5_1 : List (V × ℤ) := dec7 29 310 17843163919703972144638599834736293242202622952618517520763405079066787676122753857204515536265469596383859716136514255799452373841944946453328252822074365741834415537605644116322335364954416476958538541032975515363048190968116260862639001760240762666504216853285176819941068973600941646838523291949006679646581962037612489815624361182435272791562230519752311385298493074017140402521754313507227927373781160938319011685583219867395376936656815504568671114673398142991141972856627427525352312863986187188994335210622685812657301445329288474750829381116881622317624414158281883834707212772742841031939995312290493135415055838220597427543721444423577239654203250995087997849174345315683890938215587616348219180061230965261993080843551212969490221471823991019086219392054199662691163484858846019198568490329692802636612603547450095103978964697874263201034571523152784632069417903827589918943107534372676028403407275294395963496029721383532060761827494502352375111045851306406023121299646473831626523953353035370668408440060180454663710992633598826273691101258988759375617481151820362805246839176113204913218633861387587808353741497014510037468475043550988041583690420643140028307254343252691804732368885125658096660905849637110602044886872516699024693852418107103148870975108285753231750799784736996090058941935495594731495181054870950896845402692525059294800520235176818983411825305390780591176142826587471499741564298260464816377791325472612304632479594841890523321369659026858904149178218720374623387438850126810017445721082936650231524599171187077612780080626302837319054970713478737775586171669471444574841047738372632281138620927184267456417537658366332955545184871529592194168757165486491325303087312548718724008184021107975665846985851770626800582744097133948991023590031805938057111630542537285188613718636405102884035257255065493753861828259921409305492596999051081299148811503477654834334725533457993158998639675535227110073316711161681731813895940239698701024619572098097554411245732488311526403078188887080580260528656182527888758919471638914149117585462885511398516145911399866299495306004520108537776922686495356495104800263414013178068681692905287831779794198331770938035447191176341842785589401424600959424677470824957990411576556945349167426872975277891265961162834760123621481794083407110749918531590760213449419253915173050583790065625154327152888633387176599191400936036478575388696483336145984497435715936146953561188344831170750590548160821685364134179255565483849447857498482997578732132469293180893882552137393216207362805548019192958957418262996999805643292065096447054324135735144832942187839810355689868880463653325279391924082361158041748240517542293882512066363489838707019587902
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_5_1 : (toL (lmul (lGr (-9) 1) lB_xm9_5) : L F2) = toL (lP_xm9_5_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_5_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_5_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 261
 def lQ_sb_xm9_5_1_0 : List (V × ℤ) := dec7 25 70 9932526348391558514617281327096964487658787369690282819501680598644083794828190719525833288801786732782880344931589892872856850975846723878897770177774368808990541233858562789737002774810483177165040340708014890742435498669575875153073178490221729143864432285135840338341929387260489684362899398953279407849287406537077159603570897852861189870769398749478784012685149024603865314594495910076457466527759366095496875532988572804741347156293287043764142683764877770334844894966814357153047127857039410421563111264207993729720895
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_5_1_0 : (toL (strideL (lmul lP_xm9_5_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_5_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_5_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_5_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 53
 def lQ_sb_xm9_5_1_1 : List (V × ℤ) := dec7 25 70 9963271944168084814465782862886649480066726986719787284718658132905643144138462532516631198455699278771388504515317874763243737814074829698298232276323828873815537609396158075609549866939873877934512020795287970489857251976244067993096633418658056357888241626496584959485003431832847459686724802492387521515584547828569418942746353771841970895059895483272877794431489612885921866172810453884130853178476980450790283448265784585732381746341844073646768749182076957661566226948089186126664215548278562834502921777932335617941825
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_5_1_1 : (toL (strideL (lmul lP_xm9_5_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_5_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_5_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_5_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 66
 def lQ_sb_xm9_5_1_2 : List (V × ℤ) := dec7 25 64 6980760162589940449599712998985133975278422272278965259717238696985999326520395631086604895738875641300899962641888324031589917269757209915280468467782898542168379250131294152679396757253411098488349737446710018171404698926814879405148822878223727440336694247082964511206945953298591028636186224484778753181420022591762131161939048428953169325478099757591125947945275536499683211731192963173826591066815561589557132251224300088340129363863425045237226755488461919415911757005185346
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_5_1_2 : (toL (strideL (lmul lP_xm9_5_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_5_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_5_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 59 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_5_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 59
 def lQ_sc_xm9_5_1 : List (V × ℤ) := dec7 24 48 19209016862238217344551179801427565862890368211556242006466024531418879427238538794074022873219016154307108217745346190496267643058528355809409186820881891257966483401584498535370323176859422472755994261035674424933357055793482072457866574663411616098328050868787197535614846350699242975607207082128591540672602433528997380218837840276897410310337
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_5_1 : (toL (List.flatten [lY_xm9_5_1_0, lY_xm9_5_1_1, lY_xm9_5_1_2]) : L F2) = toL (List.flatten [lB_xm9_6]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_5_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_5_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_sa_xm9_6_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_6_0 : (toL (lmul (lGr (-9) 0) lB_xm9_6) : L F2) = toL (lP_xm9_6_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_6_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_6_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 86
 def lQ_sb_xm9_6_0_0 : List (V × ℤ) := dec7 25 17 13561408991672122233576253633071879915447721619615441753478762483959885123198160534538683524997048824853879690909867530303578688
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_6_0_0 : (toL (strideL (lmul lP_xm9_6_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_6_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_6_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_6_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_6_0_1 : List (V × ℤ) := dec7 25 15 12044953100629098654588568249681430896398196163217756771462217019217284285502153216750008560680020314418670739778
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_6_0_1 : (toL (strideL (lmul lP_xm9_6_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_6_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_6_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_6_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_6_0_2 : List (V × ℤ) := dec7 25 17 13561744361385043186763293275348591890276062574837128978985119458782880340825906771738456906695505018776256154131475046109028802
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_6_0_2 : (toL (strideL (lmul lP_xm9_6_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_6_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_6_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_6_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_6_0 : List (V × ℤ) := dec7 24 21 16395140284344208082219135753858803449748615348472294629681896265954669478205471825987615406282986501754150009454696254628427542367316376140673616716353
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_6_0 : (toL (List.flatten [lY_xm9_6_0_0, lY_xm9_6_0_1, lY_xm9_6_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_6_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_6_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_6_1 : List (V × ℤ) := dec7 28 302 634576780718257921330404580303370510223608326327753520382120989234502767662583246297618063792637339911174803717480806443410568428516273966142967188944107821183383443043759063848513713554776658352839447274632331053352056825396858637809508380705873308070227911910764246576875905831456352908064451026089795202820822553643332186293143732384081716553544238488793667828245524151005586580098304027381036252742795220646884999487795722950445141483879485440544394049270576365591614149501809105026101214508836847970862643934753757282025887726276160021260244579617721453146792289765379004157811622291755872689387533781729518764478899073267708957729666134201388266851458074767175216728290322055063157289473474813131833569834002321897838164058937146832111175120403909125599474985059871832730274794912117259937184567127713573103653164252058614024670051534737013741148585899308405687512780603162641350601897702302646899514573868652316508776383475403910223195542400320140021819991538447257061785869631703324798911068780377928058622578832002066167752214039372876777699287446542334346097467195134012223535794207014291448976121070480859820275114278262406001553948388724840086621511793954589384507450323863286177318295279600248833930504339961635885787463655667506535590849128401774444469390316592239997503411166059262455346772204638423770973348192832555350796028881970511952271742834250215889363870532675474706615150761291418664547506295399170775149739054268351287991870752067677268555890869903180267426913575334058462760693739862821499502133689570699342417856808613232839135926547713856373147819337004058186269786994462628652392580297003781914361727183464429372933679582572657852255158562946095862650468029067732532896409103600767780967721506572889584722517639117116341759073620791840839321984285495317858035465616571651339272613384627870020359968805008032041003592124687510550628570757556861900331399263000888346833365741056381832121599627084543286299351387964071270246088346694408356992067587668724208317085270962107885517002338144481881107881766318756775378184029435611976669794475839845161038055047589962083792585055503593105250025438874886342831815209265628560846358669773330782854446295166526319600681390873857812587390984865867814609272805174555344576707145638109669275430578017136620455713923966325786391232471586471413548291275200612724059632721821594643734186485578585666707312542057853235080038220087861014802382427101802086464864727631786734661467483184738136466002383995267357758316714387044684970465060220687842774021814563775694668231376293969502526
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_6_1 : (toL (lmul (lGr (-9) 1) lB_xm9_6) : L F2) = toL (lP_xm9_6_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_6_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_6_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 261
 def lQ_sb_xm9_6_1_0 : List (V × ℤ) := dec7 25 68 8849161450671151314744725289501691665355665267313952348117452100382625403922479358144513195992961764630628574737710851013750938046408963890336469440957090837311434213620292420077081900162202155417350042119386333996227575923670047394157473028660545708065166370060761768293457194317028007670884495908458389696075441076313783378959643640668927889339668044250216604698689419815585522947134469824773827356307649349475867974144749954193938324080640720513792440435823691041522081657868120929878173397858312476601360959
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_6_1_0 : (toL (strideL (lmul lP_xm9_6_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_6_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_6_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 10) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_6_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 10) 53
 def lQ_sb_xm9_6_1_1 : List (V × ℤ) := dec7 25 66 7859635724839545579044845872082987790286281677251549827442979372530343202340030921775065929994927870781062837090333309376722897431410477810740075205075372636860992316538244211141233861125874835926192636701405245092870167398173522996998051853564986096556262984653747648171972484614518955810528175365850754275483311195697362888015915160428513495473455336075423750718155199733230772704048770549965615215429178520041153965890647626960784582904464911406117486300784753375702917152904267630049055744321
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_6_1_1 : (toL (strideL (lmul lP_xm9_6_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_6_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_6_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 10) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_6_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 10) 66
 def lQ_sb_xm9_6_1_2 : List (V × ℤ) := dec7 25 68 8849164810156450278799276609148628005581503918335038537669279791563350540278173341035066616081087463256797846427161943242540303311465938739301541128184958186631386449145392465292306605571459549781280122148778345802182280547810351118698682946449933468866027125783138066832437963338392480692145406049820729273449439446095505071161057935985853689512468458387962498398173687988432234860767511741795216516489053186469933132176236530888334890092151392928399471671961112832248170658859914492140871714696151882078888386
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_6_1_2 : (toL (strideL (lmul lP_xm9_6_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_6_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_6_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 61 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_6_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 61
 def lQ_sc_xm9_6_1 : List (V × ℤ) := dec7 24 42 858662407146108580383103312864767824977805163279543825564096782252154720738109219091332099554362744087944897547613949823106080940558778226448817437981798236040048578289232512843421382066621132674372590672999752346085260771469598480854837657325549481842939172095899003607367277450535066217691723322089793
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_6_1 : (toL (List.flatten [lY_xm9_6_1_0, lY_xm9_6_1_1, lY_xm9_6_1_2]) : L F2) = toL (List.flatten [lB_xm9_7]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_6_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_6_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_sa_xm9_7_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_7_0 : (toL (lmul (lGr (-9) 0) lB_xm9_7) : L F2) = toL (lP_xm9_7_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_7_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_7_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 86
 def lQ_sb_xm9_7_0_0 : List (V × ℤ) := dec7 25 16 404161473181572183153419691463366835200502600790138653375484066751780009106256928156096740931742942760796253066577846848
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_7_0_0 : (toL (strideL (lmul lP_xm9_7_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_7_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_7_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_7_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_7_0_1 : List (V × ℤ) := dec7 25 15 12045246381773367388142988159330628270187482633605657505273298924063012379141772347718178049134815663152939671874
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_7_0_1 : (toL (strideL (lmul lP_xm9_7_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_7_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_7_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_7_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_7_0_2 : List (V × ℤ) := dec7 25 17 13561744361385043186763293301527249002777373827565227204354298600154520305237314456585534641435254906091886845090911966691598786
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_7_0_2 : (toL (strideL (lmul lP_xm9_7_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_7_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_7_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_7_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_7_0 : List (V × ℤ) := dec7 24 22 275058105996379642207528918787707556413073566226538989746219501788820906445012663922115701258174861336692753660930755767964578252273840939133319270064089735745
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_7_0 : (toL (List.flatten [lY_xm9_7_0_0, lY_xm9_7_0_1, lY_xm9_7_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_7_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_7_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_7_1 : List (V × ℤ) := dec7 28 307 884470943481356903435301646668200542247339667582857577096333162341158940288010668700187047349214337813461453621984509669519263762067113794343791435792568714230272655308594438379926089391758076032289177910901184211068371294007887959057059262902446848238217808277998778170661384022917925158470058438792027914173250649805179708555376487022892870900368882432569256095630501627725847060782565567405422128559049399443864735589805156194629906408657959863744302031495900951996840409140018768269502311855905402654242631342606954595560358083761923619092744175642707834573147313705815716370905208108095664124620743274508828150589480106579610316961334322392560503030705402624135683999283590119512759785988998489697317926771779311883475294824182371281035852562222484579665994130188566770189191209573674403927226708140187315498728979450057378981288341164010743309167253422435190412262037247573738474867549570619350011765824438639478728367664398344449912621849398283645854450557001631727504054614000147054620518734682685943222027562797282221803072489159595569308551237846248978916367758826564446591884001981343700311669147746135352566749024982144724532351981187379899892644225852368607357682185947342203922651352863321493176793831406689160119444471854089881211946780244493102337548523602600778409253794359117370610798056669270936327209023891552384867532046771022544647522631930880788008614993520556420007188100055105469395191736497735094380729403753908799359332615689977637518595351488284570305346140272928371865418334305126522688466786756631432130985916145086458121420407011825819251398919112049087762761972968080292490894194893630310167801306528091689582515747828491157895205551658801035063483701633148090950438849643315762847205368237336787856351205703083428084024624357985941568128111707779129410603861621225838928576796079136514633299983278550872170757185818174229392796546421678801335977046317946259622144118303779068249271092541848233619336886480032974307706380626086477457995782382833396450769479640828714644853576469521876026815876870885493640241088193644268075389900499439186038593868791315672097387731273493172246801241153478887920093492581703961523321903331772185411326869817609317325543957425789280208827642566008212616077166528827035533584683144790401126917684864024049458356684724215350447182229589338047991012641555346927918119850307034893140410329291655360265124131876525576013200245037555747044023453849031739091461877353971088176711996311552214462167868945811515611667450360824274613419716590142680771966939723710664688563830188248802291731021574646777861918967996476847338841678142
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_7_1 : (toL (lmul (lGr (-9) 1) lB_xm9_7) : L F2) = toL (lP_xm9_7_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_7_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_7_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 261
 def lQ_sb_xm9_7_1_0 : List (V × ℤ) := dec7 25 71 333280279945312859552746572314944852307561619998731455927737415532927138215714811456102057411245056496898827669969883242156673428512338918197159357847258633716622854278934027697402886293249077960824163128058013318930725898555723691253325791743256558891978562333803711998701734917628068992058614432268534352138807083125242538300856760466110157797129415174508723415649644705502045450186001194656435836005501983230191761772700327389473355984012703234257769423855341327698586789078153251531402058349130085444969839577660021516404731683391
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_7_1_0 : (toL (strideL (lmul lP_xm9_7_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_7_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_7_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_7_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 53
 def lQ_sb_xm9_7_1_1 : List (V × ℤ) := dec7 25 70 9963271944168084814465782862886649480066726986719787284718653215868438768853880130223491837634709600957376631034978739604392441423435067235022494729952905743235368538858945853392568409943369176583315380552210338998043339002624367306942018211764214626397129044872027626857014892805085963514441413388468590152312571725152693642472566343985721961027425972275523461390581846062410953894288902308088445243578451703985395435680146793179015253998050837106562666487742538086158476426235859823182727029073161938908396056551932669468993
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_7_1_1 : (toL (strideL (lmul lP_xm9_7_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_7_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_7_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_7_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 66
 def lQ_sb_xm9_7_1_2 : List (V × ℤ) := dec7 25 69 296928698879187520241351368630868216306580193684864645324989367224814443496618843636387090492107415450046516785337048905056626748916279337721911692402112775351778024219947890891616216768129203262658312887007738254739384995453440850259087871119351963176831557800808278292773986596232042484836436182841596514136963370067939061545543993945223113142931735536284533675737675159130042451621991354964315044977024277631720669702544143161564085502205190705852345059021002011033525696472001869655448801122880387061711024535101762
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_7_1_2 : (toL (strideL (lmul lP_xm9_7_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_7_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_7_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 59 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_7_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 59
 def lQ_sc_xm9_7_1 : List (V × ℤ) := dec7 24 43 14451258118781867329254223512838759251297884733300861929763479985204312903487207648287314862474304919705595113826439689878686209362115370549868450895927317099164787644936020699887375161400140131053288930997185264939943195502223889059992783598792136111535451918080420393897337843011887702470453372587647309963457
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_7_1 : (toL (List.flatten [lY_xm9_7_1_0, lY_xm9_7_1_1, lY_xm9_7_1_2]) : L F2) = toL (List.flatten [lB_xm9_8]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_7_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_7_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_sa_xm9_8_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_8_0 : (toL (lmul (lGr (-9) 0) lB_xm9_8) : L F2) = toL (lP_xm9_8_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_8_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_8_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 86
 def lQ_sb_xm9_8_0_0 : List (V × ℤ) := dec7 25 17 13561408991672122233576253633071879915447721619615441753478762483959885123198160534538683524997048824853879690909867530303578688
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_8_0_0 : (toL (strideL (lmul lP_xm9_8_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_8_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_8_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_8_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_8_0_1 : List (V × ℤ) := dec7 25 15 12044953100629098654588568249681430896398196163217756771462217019217284285502153216750008560680020314418670739778
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_8_0_1 : (toL (strideL (lmul lP_xm9_8_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_8_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_8_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_8_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_8_0_2 : List (V × ℤ) := dec7 25 17 13561744361385043186763293275348591890276062574837128978985119458782880340825906771738456906695505018776256154131475046109028802
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_8_0_2 : (toL (strideL (lmul lP_xm9_8_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_8_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_8_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_8_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_8_0 : List (V × ℤ) := dec7 24 21 16395140284344208082219135753858803449748615348472294629681896265954669478205471825987615406282986501754150009454696254628427542367316376140673616716353
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_8_0 : (toL (List.flatten [lY_xm9_8_0_0, lY_xm9_8_0_1, lY_xm9_8_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_8_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_8_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_8_1 : List (V × ℤ) := dec7 29 319 66115111323725535103001354809321103206425107081676957869765054919567592196293884207204484749564261915170079914083975303413730985227585040512073988102924039398901145864990907648273618926727096192179317423010444922007960702738444760707180209208107847198571765389911429665131064004537077993076381944437683524046091972162410756337527424784762327623619338668982900647771281118321048426491459399421628891214099809947486718323064781540704994606087000612253152545198942938073191199413896271340454064738339092604612876563976736406833536989401259132837730204601007244511234908851088741628969633569538981357340361054925582908811889966573941949380426692004024988338146319075378226751193622853248172218140198105227063753155629066014804419069570525995585673631427584462018263184585803066428692756716681025831025210350840849906968151168789506719433257312798108604110604361660937040590484918805426852887630250871272517161134192525029871385434760902165017927339355148753521541714539373853780999455328223669505227224655189424602327614424301347448618179849144137631033911494822488900476343384237155905702470348397319723947220279472208515723578055173953654541213297820554630931422860699697440399233096873838287333464240072738031887790093165129697444898428688384703359550936777400198593333893042052929267335597595391041312724555351138285124504372539928114787097742840025583493408976767039645382075690827596736500585810091365707113236665226242148472091566659716882755395998527706406180378317369062084235454848477235587078432515504547523210813495289283111732791821239636987683040656167905747793254235344766099164763519568362397140403538787354148968579298758391471895370892316731293945676180100689449340804027090581417073076980139612261216695491010211560696010003999916914889718654934204513735244363496813725775264752450981777005707452600877044467723243111390026530669254387757620992686802111335200575765342534365913427947613309745139154160002944087688655103133080713980270345275201449067847151225238379799399351754447822339855492520255332776107684051534769609544789137916666172854931795301746005123152884151121849792479130747384842823388630269246673056540934688413183359435751096795923672708568981099981940013696953136546407131849710578957749213457971718629251036945007708998205019313231048298225179802681459306934035215154025205999973967824340557887955181958451261240285301014079507637808447715503968303468322953799019570744239822816374712244889866495067510361374634685012769558650005318995549098116450349649963126459424845236525727614287603808376033935984985315135841857653734323926583127664017260901045592001642306930540928849417539766829768255650021571404732905959490345023641862042195520332288488172862547731244930920152173196868175805590868253632122440829988855126053873009439215822764780932668825918
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_8_1 : (toL (lmul (lGr (-9) 1) lB_xm9_8) : L F2) = toL (lP_xm9_8_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_8_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_8_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 261
 def lQ_sb_xm9_8_1_0 : List (V × ℤ) := dec7 25 71 334311867489212578191200334729392505462814947046773667047460143578898229290717081250803265394275590010970304361622309080347696392411685363070447462931811053718794339623228766563819762987078192149221013928815418246968885816258244045718378922953908347310165118954556588374103034450448983461796125755513854292664589237507383406432396413280099907705314106497013612389753778873955401055033779069228648125512614799758862187409533362026033422923379305103506823715552128195686671221127954796350852319268072430259165088985603886939222293094975
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_8_1_0 : (toL (strideL (lmul lP_xm9_8_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_8_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_8_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_8_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 53
 def lQ_sb_xm9_8_1_1 : List (V × ℤ) := dec7 25 71 334311930948095798477224727399495403686734346138454005499556688463433913295673790691021114895400166143483203620670697880419694840627714708349379438223632372310673785382056670815983922371506638536029045800646039848128274282529799232518292062754085080432721795029644103140652391089903579062964501866087508476314632374083162874939925647210851111944613902309411698112969772240737422899515152718243830081086041598132527535034217373833808666195670797283033810601955517299336825151826914582593520119118813562474821940394580398042819765215553
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_8_1_1 : (toL (strideL (lmul lP_xm9_8_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_8_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_8_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_8_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 66
 def lQ_sb_xm9_8_1_2 : List (V × ℤ) := dec7 25 70 9963273835390173863187048086831400665020436261567160723751363089173915181426136931410638724222312987072282284543449594306353014359381001064520835585868641746218505990577701065723983169675539246052056769183647689691898238576752873393172913149816984525255904025621488929719279969796063763861810940115126221660122281871799096790914182075599773592786350669651349427158340016749659720699447640911924305714671867357367771899999433007955239149751028370456671319733016344783909253775458640027448390073789478889974464033853072103956802
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_8_1_2 : (toL (strideL (lmul lP_xm9_8_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_8_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_8_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 61 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_8_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 61
 def lQ_sc_xm9_8_1 : List (V × ℤ) := dec7 24 48 19148811556883026050012879725753533203384967525037679679774973182883742842851350575039724776559895577251889619449667963477060876372325613421863841009222246415475286257164101248106778180940427602564151779177169329221647365963902742508077085517901797309291347351147429940112851669727520394445262450907232242986499615614852439974371655584572291146049
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_8_1 : (toL (List.flatten [lY_xm9_8_1_0, lY_xm9_8_1_1, lY_xm9_8_1_2]) : L F2) = toL (List.flatten [lB_xm9_9]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_8_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_8_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_sa_xm9_9_0 : List (V × ℤ) := []
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_9_0 : (toL (lmul (lGr (-9) 0) lB_xm9_9) : L F2) = toL (lP_xm9_9_0) :=
-  mod2_of_kron _ _ lQ_sa_xm9_9_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_9_0 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 9) 86
 def lQ_sb_xm9_9_0_0 : List (V × ℤ) := dec7 25 16 404161473181572183153419691463366835200502600790138653375484066751780009106256928156096740931742942760796253066577846848
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_9_0_0 : (toL (strideL (lmul lP_xm9_9_0 lhc_xm9_0)) : L F2) = toL (lY_xm9_9_0_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_9_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_9_0_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_9_0_1 : List (V × ℤ) := dec7 25 15 12045246381773367388142988159330628270187482633605657505273298924063012379141772347718178049134815663152939671874
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_9_0_1 : (toL (strideL (lmul lP_xm9_9_0 lhc_xm9_1)) : L F2) = toL (lY_xm9_9_0_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_9_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_9_0_1 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sb_xm9_9_0_2 : List (V × ℤ) := dec7 25 17 13561744361385043186763293301527249002777373827565227204354298600154520305237314456585534641435254906091886845090911966691598786
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_9_0_2 : (toL (strideL (lmul lP_xm9_9_0 lhc_xm9_2)) : L F2) = toL (lY_xm9_9_0_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_9_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_9_0_2 (0,0,0) (6,6,0) 7 7 (2 ^ 8) 0
 def lQ_sc_xm9_9_0 : List (V × ℤ) := dec7 24 22 275058105996379642207528918787707556413073566226538989746219501788820906445012663922115701258174861336692753660930755767964578252273840939133319270064089735745
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_9_0 : (toL (List.flatten [lY_xm9_9_0_0, lY_xm9_9_0_1, lY_xm9_9_0_2]) : L F2) = toL (List.flatten []) :=
-  mod2_of_kron _ _ lQ_sc_xm9_9_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) (by norm_num) 0 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_9_0 (0,0,0) (5,6,0) 6 7 (2 ^ 8) 0
 def lQ_sa_xm9_9_1 : List (V × ℤ) := dec7 29 309 33235482721969433398244157125682184923817632631619492415038636435613617961306772065643206486659210331383620660244314554128943731832294261214166772306030887178770586439864054702147204273999501378586958502856612171428263347986792902161630578804225155257936845213712855026510839644948326358739058800281310911864371527018018003110465108640732379424600992108562520502207510712791936666208364549462926857723024220547824656022376102640008551485504092703506826591605231703241773452457231739025117506357415610743335513029346153101479588084203289135778817690001115107780076518464893782945784544347483343847566464010920221092114977887046095688240248060293791821939949531408297838124997909040357610957570789376367963878565819430697495958574448806632601015107116112110004484910965891916433215782161845727761742094185721050041263350234925674661594979621138996244801684139045766154920297977951543806805659203501899253380126054724412573845247148632259416108318684148257400607678972043907527828671612476441254637792475277967850196817530291228815739963198670162728610250047301932536394385244319743657332102513186386195464455310663853452381952620693993681097289848427692096045694679023052168915663326945923822968975765825814297320566010981153307299109003738734435578119584799808846263639512086976562777038605451493137895978486669962338902585036507771713675808327724362999263122017241450426852657110522731438924125266066186847254579476369580915699626362382276110974975645962837998330330844381628807541287780212964705686636454499300104756374345514815430329691422251766793033327425162611777776394290783894250529010203020290674963357148649811476944842259136757173284099648828519314122649369582594344224083090850570076843187728067699094598268382368599351306390857390629570974534674066455983807792092016194960031531894949566003463167919931589090926078668156944590990281046768529768465278284441308395578283560056155568719225981568998683477448559089855607798741345458343257583374685711953446375114520611044155550411666474897551994696211141671053005268997735470637419841803063804537189090362751135105908269557309823517259063036164653228326133076557641587863394223729150748675215048508001773237675088114321224476358155685584166364635236440106639583818663273761335937987397007671002793515334189349566076980754543584972186347601420106912682766559925320798485994016690460529243306771977460270104574316668882318458455891053790540318821134356273055166288354625100945789896457965034149341288899834308008184661012663877322169422903633339894537293567378715559672523878717234426987861461109847738276079992682622666506585867012856872367547156446571987323105478083497556141044011876682903821585867116667323419848698116086168782633935166
 
-set_option maxRecDepth 100000 in
 theorem sa_xm9_9_1 : (toL (lmul (lGr (-9) 1) lB_xm9_9) : L F2) = toL (lP_xm9_9_1) :=
-  mod2_of_kron _ _ lQ_sa_xm9_9_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) (by norm_num) 261 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sa_xm9_9_1 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 15) 261
 def lQ_sb_xm9_9_1_0 : List (V × ℤ) := dec7 25 67 262911783329971729273751906348348733045610553037809903218259571353029113884713707164116914371214050046466532975210808585152747528615229245616134660987225309730989519001469113282635746714490464090005478295610285472467297604377399729768903327001375322577775399598423065698170238290406635825900752074305976379408972196115677479204323176955325253052418973659373289626992584256178103010510848613273565593800503217290921305631737362805854582851306467207383619223444076765009951420120171392502934913281409688127
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_9_1_0 : (toL (strideL (lmul lP_xm9_9_1 lhc_xm9_0)) : L F2) = toL (lY_xm9_9_1_0) :=
-  mod2_of_kron _ _ lQ_sb_xm9_9_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) (by norm_num) 53 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_9_1_0 (-1,0,-1) (5,7,1) 7 8 (2 ^ 11) 53
 def lQ_sb_xm9_9_1_1 : List (V × ℤ) := dec7 25 70 9963271944168084814465782862886649480066726986719787284718658132905789683275171156060378304736316278763037752327228940056962230139172397155440806962637457698293986379955123592718740053596617646817639641410194223272300028509637336739632896835655041949177177560241515663923314269646837414374006445082508076474710809753636993470577524334425883648428344516554903106652243047235671751942393524578125367788797728889137091784935612961145172804007696479556405536799695747565925800014769010738402983107646267328703890195734069840453953
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_9_1_1 : (toL (strideL (lmul lP_xm9_9_1 lhc_xm9_1)) : L F2) = toL (lY_xm9_9_1_1) :=
-  mod2_of_kron _ _ lQ_sb_xm9_9_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) (by norm_num) 66 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_9_1_1 (0,-1,-1) (6,7,1) 7 9 (2 ^ 11) 66
 def lQ_sb_xm9_9_1_2 : List (V × ℤ) := dec7 25 63 208042864876685751962653189867291866996241279610364593868570465076045873303180169333917054218741345627033929597169318572261584567674779795894125702780659753943798274822728610263897261566120164148831144341230468103068655945743461067026262713859266612111171087088102917551695437548925991152126297409363010018338832699703144601858082443865034201232422637058754845665948570241115874900331071491826672952203959267455288852112465975905776935177699254930034328513374217821077102914
 
-set_option maxRecDepth 100000 in
 theorem sb_xm9_9_1_2 : (toL (strideL (lmul lP_xm9_9_1 lhc_xm9_2)) : L F2) = toL (lY_xm9_9_1_2) :=
-  mod2_of_kron _ _ lQ_sb_xm9_9_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) (by norm_num) 59 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sb_xm9_9_1_2 (0,0,-1) (7,7,1) 8 8 (2 ^ 10) 59
 def lQ_sc_xm9_9_1 : List (V × ℤ) := dec7 24 52 1521858133297577486781564260254866416318116782604632447606026047523242007793465382105851014979813492719747471100966776244040808772662227269782546987600639743261511205645158637725248793629757128836695644665120489394462412182872274473871110894697538051509247939607388465248783755038705585300688300245751733039020660860272165367872855923584446001031759679646173033653885121585345
 
-set_option maxRecDepth 100000 in
 theorem sc_xm9_9_1 : (toL (List.flatten [lY_xm9_9_1_0, lY_xm9_9_1_1, lY_xm9_9_1_2]) : L F2) = toL (List.flatten [lB_xm9_4]) :=
-  mod2_of_kron _ _ lQ_sc_xm9_9_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) (by norm_num) 86 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_sc_xm9_9_1 (-1,-1,-1) (7,7,1) 9 9 (2 ^ 10) 86
 def lQ_wc_xm9 : List (V × ℤ) := dec7 41 428 432121163849796456555104503274400854108153079594256483729467413424588017589083167202393638191303946958757042763867705263112561960826365039017478586209160807014061911307432761610575451752519935608775686282235414129519404898557279254059190549030637810799393896740328423718139247578569009141020007659134317054291643914949555930880223685939894304452733606554144038169563986970594358990395418569044913943253686163371838525861860714911562036809732409813840907165884707148886542854374375566357427804765522508194516118911369062135731113437765227700719260450574719284029766444987977897553556543835269867113535622507783388678239784339308350992841217499157732154357704784997759810237646962756362753187382707256156248284037090453425206830339168211582739845944640655506816953709380690018776323486597987071607782965522211295458610374974345013249427737792299858113238824456909246209927282907230551566815473371763362098237767761308222737166828884324877170816615875052507868940255400943027821378408338276184630363654179491510678325977919981845967776060366065594169178310859934792870617103472682543590958430573009745284469162158466540428623267479839891251781339654018707168084266933996195668035235448744821406466366659432663208260677853427368167814331618285293025093557620102006190568728427940960675480801757393043760157251478620081701120732709918104345252737535131889421738021084840319777462533755235876498593956360771946020078554569897995633070055740403826179912086156607433546656824694897073229863749789869210214088048369592291226254964371380011369790410246272951889303469610021682439921418437077482965071184228784795457385627277231674649938554452503372636849977921427833126592720170740643408901905372355943452538059962440247875475129756797828086305360574414707005570602365813885909322573634747238729918265494635379972834801107220062916939236528386859778465688255614634022970096014267008461053524917478226769369794542613412639231944794241968643625715576915641011685564506893437851099045929040964796464652681396526379667655813613085482387575194538824055833242113898798148200005224213445165756590432602161072810086017053182296028642245909275518905125002405797121183816101647097601985596566121793980966883704564478266221465282336363012429119880460264689231980284834032811983447327929940526573002039529778289989191095064870726088194129089165224618112436812158839884703580382309677351708052927893423945892811565447103836072325258523619966491566186663447399837064797785020931739792697396040961090564171814731388915813421713565257405435822200791078308555665936481600272875719401653454566765705555483545065272919482273072418133460475147811038981028982383176010933060931539847084561589027232893714343507379953782214226352776340958961752970766069034358638328400958048439046839282931319204646106698017275155790222100919147308955963329730823364020953253919189996993234866247707406631207209718220438217292003056678659090937104842932951945011021110332773700529316583206212703512019345607436126372107151552172564939800321025828465713186233737394548576330937620627696499729171750691705191882399874793501652244654834001348053316612485168472948890760812095816604765603498285168213282294246082563227355136432692602144442336230653650835301370891056466108868839545579424655628489122382962679507713007014210298527593652557185653857964283310462262876095342744151032448477026826979922939345183190800078033182114480844783295606660497883271782195703899216123834539713258560058374914881588395828905599182006698016057642177859254481129881137179147617092810977393752374090443003720515500992424162077228977944599697099061641139534471151950198923463545401990383364189223421201737547442245055337781940767644897636914002846925059325000545624346071210483410467522996674700151386207770186015322152281665056105752810918525297235025691315928040017309895951473647148332541096094100593222053340723632576770889979885737083585385652534275094534464442271699949836351466231149708468219802057983650143553114003381271793652855099199292313755676489260083945031186252270536217365555673439194496015884397440375429782316927830950974723824663782572951752836726143774036528037049206442070684682447726247397123382499691605653231390642789488796986426101334434371342522138637472354542681691904037717652666213853013995958444974536862896942866440360139382500708852265470413712079618621019933050581432865727176039165661237752843730326247402064238220846891551464932042179085168395153522210453055496996903299436767171245316202059819784183734055883950768709165080293060733156976839715639317767858048897582053441801818349417013569038932119131667345882819251421868903454675893700797628096189698485894772384352266291778414821864931074957139568760918783673669326637251157797539855395772119627221479199956643662538310327471894067836336539598289297792891773769441267866780269585160554274722213406572180541036214765105883915007549721888945517281109622750007233707190135306405449040660909042017531730251770210691817939576119555407288770033973847607617059686166681745819417260170205891496472305117910505920089910146253356044423763953075632440402998419523158519996325325536427494720615838432579142909494486836235577109209481491743822681711347065872506440115042167841850344989857462446485641445806340006878978945251208621735389893677610458450195315473975746731838
 
-set_option maxRecDepth 100000 in
 theorem wc_xm9 : (toL ((lmul (thl px (lG (-9))) lR1_xm9 ++ lmul (thl py (lG (-9))) lR2_xm9 ++ lmul (thl pz (lG (-9))) lR3_xm9)) : L F2) = toL (List.flatten [lB_xm9_0]) :=
-  mod2_of_kron _ _ lQ_wc_xm9 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 27) (by norm_num) 266 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_wc_xm9 (-2,-2,-2) (8,8,2) 11 11 (2 ^ 27) 266
 def lQ_gc_xm9 : List (V × ℤ) := dec7 32 56 1431419092539271998939164676235133183586703308894811501727638472537505416781752789952686778021360047540903912965101368783924769352776818771919849624942611856676299610575529419672925262673650425238370192865904436306107554236041260081578132517640415907067221272761515219014431447154420719265709773526596003140055893259241232199241719393819644984611954321305960811787304112859470779527452147057300449431098517085614943410850429813305070383985183608448462329898097095568107583970069979236295485622668929991029484112920141676796839455500541496
 
-set_option maxRecDepth 100000 in
 theorem gc_xm9 : (toL (lmul lh_xm9 lgl_xm9) : L F2) = toL ((((0,0,0),1) :: lmul [((0,0,0),-1)] (lE1_xm9 ++ lE2_xm9 ++ lE3_xm9))) :=
-  mod2_of_kron _ _ lQ_gc_xm9 (-8,-8,0) (0,0,0) 9 9 (2 ^ 16) (by norm_num) 76 (by norm_num) (by norm_num)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  mod2_of_kron _ _ lQ_gc_xm9 (-8,-8,0) (0,0,0) 9 9 (2 ^ 16) 76
 theorem st_xm9_0_0 : (toL (strideL (lmul (lmul (lGr (-9) 0) lB_xm9_0) lh_xm9)) : L F2) =
     toL (List.flatten [lB_xm9_1]) :=
   step_chain3 _ _ _ lP_xm9_0_0 lhc_xm9_0 lhc_xm9_1 lhc_xm9_2 lY_xm9_0_0_0 lY_xm9_0_0_1
@@ -2758,7 +2246,6 @@ theorem st_xm9_9_1 : (toL (strideL (lmul (lmul (lGr (-9) 1) lB_xm9_9) lh_xm9)) :
     lY_xm9_9_1_2 _ sa_xm9_9_1 hh_xm9 sb_xm9_9_1_0 sb_xm9_9_1_1 sb_xm9_9_1_2 sc_xm9_9_1
 def lBs_xm9 : List (List (V × ℤ)) := [lB_xm9_0, lB_xm9_1, lB_xm9_2, lB_xm9_3, lB_xm9_4, lB_xm9_5, lB_xm9_6, lB_xm9_7, lB_xm9_8, lB_xm9_9]
 
-set_option maxRecDepth 200000 in
 /-- Row x = -9 at the prime 2, with the extra factor 2. -/
 theorem two_xm9 : ∀ n r : ℕ, 2 ^ r ∣ n → (2 : ℤ) ^ (r + 1) ∣ ∑ k ∈ Finset.range n,
     ((5 * k + 4 : ℕ) : ℤ) * OMA.S_oeis_a202750.row (-9) k :=

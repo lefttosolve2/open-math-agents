@@ -1,43 +1,16 @@
 import OMAReductions.R_oeis_a221471_R2
+set_option maxHeartbeats 12000000 in
+section
+set_option maxRecDepth 200000 in
+section
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a221471.lean (author @deetilya)
--- The declarations below are copied verbatim from that merged proof (whose header credits the proof to @PythonProgrammer77, PR #191456,
--- and the opposite-parity descent LucasDescent to @PythonProgrammer77), trimmed to the dependency closure of
 -- LucasDescent.opposite_small; the public declarations that reductions/oeis-a221471.R2.lean already declares (identical text) are omitted.
-
-
 
 namespace OMA.A221471
 open S_oeis_a221471
 open scoped goldenRatio
 
 end OMA.A221471
-
-namespace LucasDifferences
-open OMA.S_oeis_a221471
-open scoped goldenRatio
-
-end LucasDifferences
-
-namespace LucasDifferences
-open OMA.S_oeis_a221471
-
-end LucasDifferences
-
-namespace LucasDifferences
-open OMA.S_oeis_a221471
-
-end LucasDifferences
-
-namespace LucasDifferences
-open OMA.S_oeis_a221471
-
-end LucasDifferences
-
-namespace LucasDifferences
-open OMA.S_oeis_a221471
-
-end LucasDifferences
 
 namespace OMA.A221471
 open S_oeis_a221471
@@ -107,8 +80,8 @@ def validStage (P k : ℕ) (prev next : List (ℕ×ℕ)) (ps : List Probe) : Boo
       decide (i%2=j%2) || !(ps.all fun p => p.test i j) || next.contains (i,j))
 
 theorem stage_sound {P k i j : ℕ} {m : ℤ} {prev next : List (ℕ×ℕ)} {ps : List Probe}
-    (hk : 0<k) (even : 2∣P*k) (base : (i%P,j%P)∈prev)
-    (ok : validStage P k prev next ps=true) (hp : i%2≠j%2) (eq : m^2=L i-L j) :
+    (base : (i%P,j%P)∈prev)
+    (ok : validStage P k prev next ps=true) (hp : i%2≠j%2) (eq : m^2=L i-L j) (hk : 0<k := by decide) (even : 2∣P*k := by decide) :
     (i%(P*k),j%(P*k))∈next := by
   simp only [validStage,Bool.and_eq_true] at ok
   obtain ⟨pv,h⟩ := ok
@@ -132,31 +105,23 @@ def base12 : List (ℕ×ℕ) := [(0,1), (2,11), (3,2), (3,10), (4,5), (5,0), (5,
 def filters12 : List Probe := [
   ⟨8,12,0x13⟩,
   ⟨5,4,0x13⟩]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem stage12 : validStage 1 12 base1 base12 filters12=true := by decide +kernel
 def base24 : List (ℕ×ℕ) := [(0,1), (2,23), (3,2), (3,10), (3,14), (3,22), (4,17), (5,0), (5,4), (5,12), (5,20), (8,5), (11,2), (11,22), (16,5), (17,12), (20,17), (22,23)]
 def filters24 : List Probe := [
   ⟨9,24,0x93⟩,
   ⟨16,24,0x213⟩]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem stage24 : validStage 12 2 base12 base24 filters24=true := by decide +kernel
 def base48 : List (ℕ×ℕ) := [(0,1), (2,47), (3,2), (3,14), (3,34), (3,46), (4,41), (5,0), (5,4), (5,44), (8,5), (11,2), (11,46), (17,12), (17,36), (27,2), (27,14), (27,34), (27,46), (40,5), (44,41), (46,47)]
 def filters48 : List Probe := [
   ⟨23,48,0x5335f⟩,
   ⟨32,48,0x2030213⟩,
   ⟨7,16,0x17⟩]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem stage48 : validStage 24 2 base24 base48 filters48=true := by decide +kernel
 def base144 : List (ℕ×ℕ) := [(0,1), (2,143), (3,2), (3,142), (4,137), (5,0), (5,4), (5,140), (8,5), (11,2), (11,46), (11,98), (11,142), (17,12), (17,36), (17,60), (17,84), (17,108), (17,132), (44,137), (46,47), (46,95), (48,1), (50,47), (51,62), (51,82), (52,89), (56,53), (59,50), (59,94), (75,2), (75,142), (88,53), (92,89), (94,47), (96,1), (98,47), (98,95), (100,137), (101,44), (101,100), (123,62), (123,82), (136,5), (140,137), (142,143)]
 def filters144 : List Probe := [
   ⟨19,18,0x30af3⟩,
   ⟨107,72,0x27816ea9821633397be6a897e1b⟩,
   ⟨17,36,0x1a317⟩]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem stage144 : validStage 48 3 base48 base144 filters144=true := by decide +kernel
 def base720 : List (ℕ×ℕ) := [(0,1), (2,719), (3,2), (3,718), (4,713), (5,0), (5,4), (5,716), (8,5), (11,2), (11,718), (17,12), (17,708), (712,5), (716,713), (718,719)]
 def filters720 : List Probe := [
@@ -167,8 +132,6 @@ def filters720 : List Probe := [
   ⟨181,90,0x1717e2151bcfb266b4947840878a4b59937cf62a11fa3b⟩,
   ⟨61,60,0x1713e6940a59f23b⟩,
   ⟨31,30,0x121d47b7⟩]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem stage720 : validStage 144 5 base144 base720 filters720=true := by decide +kernel
 def base5040 : List (ℕ×ℕ) := [(0,1), (2,5039), (3,2), (3,5038), (4,5033), (5,0), (5,4), (5,5036), (8,5), (11,2), (11,5038), (17,12), (17,5028), (5032,5), (5036,5033), (5038,5039)]
 def filters5040 : List Probe := [
@@ -178,8 +141,6 @@ def filters5040 : List Probe := [
   ⟨167,336,0x425492235d61d181f63b23907e7479453bb6d5bdf⟩,
   ⟨1009,126,0x1ffaeb37a73938aa64ec3a482b537235e0d6f6c12a71c215637d9929bc203dcfa503c8a6f8a6c11d2665fd4e943418cde068af9e1b09771e3b8125502ace93ff25cd502a920771e3ba4361e7d4581ecc60b0a5cafe9992e20d947d944f0297cef010f65266fb1aa10e39520dbdac1eb13b2b504970dc9954727397b35d7ff⟩,
   ⟨83,168,0x26873a80b1372fea31e9b⟩]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem stage5040 : validStage 720 7 base720 base5040 filters5040=true := by decide +kernel
 def base55440 : List (ℕ×ℕ) := [(0,1), (2,55439), (3,2), (3,55438), (4,55433), (5,0), (5,4), (5,55436), (8,5), (11,2), (11,55438), (17,12), (17,55428), (55432,5), (55436,55433), (55438,55439)]
 def filters55440 : List Probe := [
@@ -190,20 +151,16 @@ def filters55440 : List Probe := [
   ⟨9901,66,0x1716e21c1a9fb16fa0dcf01486e60855dbf8256957fbb668eb0d0b5ff8ab7764349515ba9b761df236141084971f19f90dc6ed36ac82211555f8c9d356574f6e8678f676a3608499b1c3460bb464138ed75eb77ff6e9aa28e753e453e5f014b6bd313e4d5d66c758cc7dae8adfe2f367762005b869a42696365b361639121d48ba1a10a8061b565d9bc25fadeb2da4e4d2b46f923a0fa990c27f1e2aa2d5ac192306704dd207544116584df4c89b99a94f1626c10f7b33d51f6503fee728930cc13387e7841f2d3325265f0c6a4371e96d2a1130884ca9d865454b9847c74a13121bceeafe3195fb1db49f6bda19f30bd61b61d6960ab75bc5b6f6dff43729a981cae0cbb2b8c9affa1af196664b3071a5942acf7054dd750986cc318e7d5b3827dcc62f0950b79f818bfc55ddf4e7a87e9f0152f51ec899cb9d37349c7aa1b28a93ea0f57fb7921638fbf07772a3ff7a75e24ab283002796cbce085a1a0dcf37c06b31b9e0c3aa2ed560197c7c07632b4465a36fe81504c4f129df8e3c3e9287fe696c4ab004f44ae3ba016c87682878f63ce5e3547b87a0d8b7b9246b51cf3486298cfe3a7d6e8bdea683d99b074ab1e272a763885e0bf6e556e123dcfa693f7dee0c07c0c4d9d100f97f5f2644597a431c63ca0021dc471cea0f502d6adc0230be4d35aa5370db75bb9ddc60224907e61961d17186450563a975788b588b1ebf57c991bac2cd4c6c8d5ad7ca1c84150dae49d57a0b25a0f0b2dd6c3fe43b5cf74a72acd8c394216ff777875665266edb4fe09383ec2b0a80a5466709290bfda00602d6a5e9956f9e232e88211b005fee4a8d1446f6670617446681f01cdba5018f103eae723c94767a40979b8a4f139d5f023c602976ce03e05988ba18399bd88a2c549dfe803621045d311e7daa65e95ad018016ff425243998a94054350df07241fcb6dd99299ab87bbbfda10a70c6cd5394bbceb709ff0daed343c1693417aae49d6c2a084e14fad6ac4d8cacd0d76264fabf5e3446b447aba571a8289863a2e1a619f82491018eee776bb6c3b2956b2c9f43100ed5ad02bc15ce388ee10014f18e3097a688993ebfa7c022e6c8c0f80c1defbf2597cef121daa9dbf41e8471b95391e354b83666f0595ef45daf971fcc65184b3ce2b589277b46c178778ab1e9cf1bc78505b84da01771d48bc803548da59ff8525f0f1c7ee523c8c82a05fdb16988b531b80f8fa601aadd1570c1e7633580fb3cec1616841cf4da790030535491eb97bff153bb83f7c71a127b7fabc15f2545361578e4b3b2e74e644de2bd2a03e5f8579cbeeea8ff4607e7b42a43d18cef90736af9c630cd8642baeca83bcd50a69638334999a63d617fd64c75374c1d4e065653b0bfedbdb68f6bb541a5ae1b61af433e616f5be4b6e37ea631fd5dcf6123214b8f88674a8a986e54c844322152da5e3b0958c3e9929332d3e0879f87320cc324539dff029be2af337bc20d91a3ca5667644cbec869a208ab812ec839831260d6ad1551e3f90c2657c17127d8b52c9c96d35ed7e90f66e9ab6180542161744ae12271a1b369b1a5909658768011bb9b3d1fed45d6f8cc6b8d9aeac9f232f5b4a03e9f289f2b9c51565dbffbb5ebadc72098b7418b0e3664841b15b9bc7985dbcba9ab2e4c7eaaa21104d5b2dd8ec27e63e3a48420a1b13ee1bb6576a2a4b09bbb547feb42c35c59b77faa5a907f6ea8419d84a03cec17da37e560e11da3b⟩,
   ⟨307,88,0x348e2f17f215b9d410f2ac9920290c9eb8fb11a7720e286cf6bfb66cab0f7d46257b0170b8ed3⟩,
   ⟨881,176,0x1b3d2f9823bf1e41356a3ef95eb58159289de2207ab7ba19dba73cde50599b4862425e8ab0207111ab376cba2e301e0b8e7b61e96e82ceb5cd05da5e1b79c741e031d174dbb3562238103545e909184b666829ecf3976e6177b578111ee4526a06b5ea7df15ab209e3f71067d2f37⟩]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem stage55440 : validStage 5040 11 base5040 base55440 filters55440=true := by decide +kernel
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem base_sieve {i j : ℕ} {m : ℤ} (hp : i%2≠j%2) (eq : m^2=L i-L j) : (i%55440,j%55440)∈base55440 := by
   have h1 : (i%1,j%1)∈base1 := by simp [base1]; omega
-  have h12 := stage_sound (by decide) (by decide) h1 stage12 hp eq
-  have h24 := stage_sound (by decide) (by decide) h12 stage24 hp eq
-  have h48 := stage_sound (by decide) (by decide) h24 stage48 hp eq
-  have h144 := stage_sound (by decide) (by decide) h48 stage144 hp eq
-  have h720 := stage_sound (by decide) (by decide) h144 stage720 hp eq
-  have h5040 := stage_sound (by decide) (by decide) h720 stage5040 hp eq
-  have h55440 := stage_sound (by decide) (by decide) h5040 stage55440 hp eq
+  have h12 := stage_sound h1 stage12 hp eq
+  have h24 := stage_sound h12 stage24 hp eq
+  have h48 := stage_sound h24 stage48 hp eq
+  have h144 := stage_sound h48 stage144 hp eq
+  have h720 := stage_sound h144 stage720 hp eq
+  have h5040 := stage_sound h720 stage5040 hp eq
+  have h55440 := stage_sound h5040 stage55440 hp eq
   exact h55440
 end LucasDescent
 
@@ -952,156 +909,80 @@ end LucasDescent
 
 namespace LucasDescent
 def certificate_two_m3893 : Cert := ⟨.two (-3893),62288,0,18,[3, 7]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m3893_checked : certificate_two_m3893.valid=true := by decide +kernel
 def certificate_two_m3249 : Cert := ⟨.two (-3249),51984,0,18,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m3249_checked : certificate_two_m3249.valid=true := by decide +kernel
 def certificate_two_m202 : Cert := ⟨.two (-202),1616,0,4,[5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m202_checked : certificate_two_m202.valid=true := by decide +kernel
 def certificate_two_m196 : Cert := ⟨.two (-196),1568,1,6,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m196_checked : certificate_two_m196.valid=true := by decide +kernel
 def certificate_two_m58 : Cert := ⟨.two (-58),464,0,6,[1, 3, 5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m58_checked : certificate_two_m58.valid=true := by decide +kernel
 def certificate_two_m36 : Cert := ⟨.two (-36),288,1,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m36_checked : certificate_two_m36.valid=true := by decide +kernel
 def certificate_two_m22 : Cert := ⟨.two (-22),176,0,2,[5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m22_checked : certificate_two_m22.valid=true := by decide +kernel
 def certificate_two_m18 : Cert := ⟨.two (-18),144,0,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m18_checked : certificate_two_m18.valid=true := by decide +kernel
 def certificate_two_m13 : Cert := ⟨.two (-13),208,0,6,[1, 3, 5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m13_checked : certificate_two_m13.valid=true := by decide +kernel
 def certificate_two_m9 : Cert := ⟨.two (-9),144,0,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m9_checked : certificate_two_m9.valid=true := by decide +kernel
 def certificate_two_m4 : Cert := ⟨.two (-4),32,1,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m4_checked : certificate_two_m4.valid=true := by decide +kernel
 def certificate_two_m3 : Cert := ⟨.two (-3),48,0,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m3_checked : certificate_two_m3.valid=true := by decide +kernel
 def certificate_two_m2 : Cert := ⟨.two (-2),16,0,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m2_checked : certificate_two_m2.valid=true := by decide +kernel
 def certificate_two_m1 : Cert := ⟨.two (-1),16,0,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_m1_checked : certificate_two_m1.valid=true := by decide +kernel
 def certificate_two_7 : Cert := ⟨.two 7,112,1,2,[1, 3]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_7_checked : certificate_two_7.valid=true := by decide +kernel
 def certificate_two_13 : Cert := ⟨.two 13,208,0,2,[7]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_13_checked : certificate_two_13.valid=true := by decide +kernel
 def certificate_two_22 : Cert := ⟨.two 22,176,0,4,[1, 3]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_22_checked : certificate_two_22.valid=true := by decide +kernel
 def certificate_two_58 : Cert := ⟨.two 58,464,0,2,[7]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_58_checked : certificate_two_58.valid=true := by decide +kernel
 def certificate_two_202 : Cert := ⟨.two 202,1616,0,4,[15]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_202_checked : certificate_two_202.valid=true := by decide +kernel
 def certificate_two_3893 : Cert := ⟨.two 3893,62288,0,18,[1, 15]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_two_3893_checked : certificate_two_3893.valid=true := by decide +kernel
 def certificate_four_m11_m3 : Cert := ⟨.four (-11) (-3),25837568,10,6,[1, 5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_m11_m3_checked : certificate_four_m11_m3.valid=true := by decide +kernel
 def certificate_four_m11_3 : Cert := ⟨.four (-11) 3,25837568,9,6,[3, 9]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_m11_3_checked : certificate_four_m11_3.valid=true := by decide +kernel
 def certificate_four_m3_m2 : Cert := ⟨.four (-3) (-2),2613248,8,12,[3, 9]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_m3_m2_checked : certificate_four_m3_m2.valid=true := by decide +kernel
 def certificate_four_m3_m1 : Cert := ⟨.four (-3) (-1),114688,10,2,[1, 5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_m3_m1_checked : certificate_four_m3_m1.valid=true := by decide +kernel
 def certificate_four_m3_1 : Cert := ⟨.four (-3) 1,114688,10,2,[1, 5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_m3_1_checked : certificate_four_m3_1.valid=true := by decide +kernel
 def certificate_four_m3_2 : Cert := ⟨.four (-3) 2,2613248,8,12,[9, 15]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_m3_2_checked : certificate_four_m3_2.valid=true := by decide +kernel
 def certificate_four_2_m1 : Cert := ⟨.four 2 (-1),73728,9,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_2_m1_checked : certificate_four_2_m1.valid=true := by decide +kernel
 def certificate_four_2_1 : Cert := ⟨.four 2 1,73728,9,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_2_1_checked : certificate_four_2_1.valid=true := by decide +kernel
 def certificate_four_3_m2 : Cert := ⟨.four 3 (-2),2613248,8,12,[9, 15]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_3_m2_checked : certificate_four_3_m2.valid=true := by decide +kernel
 def certificate_four_3_m1 : Cert := ⟨.four 3 (-1),114688,10,2,[1, 5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_3_m1_checked : certificate_four_3_m1.valid=true := by decide +kernel
 def certificate_four_3_1 : Cert := ⟨.four 3 1,114688,10,2,[1, 5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_3_1_checked : certificate_four_3_1.valid=true := by decide +kernel
 def certificate_four_3_2 : Cert := ⟨.four 3 2,2613248,8,12,[3, 9]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_3_2_checked : certificate_four_3_2.valid=true := by decide +kernel
 def certificate_four_11_m3 : Cert := ⟨.four 11 (-3),25837568,10,6,[7]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_11_m3_checked : certificate_four_11_m3.valid=true := by decide +kernel
 def certificate_four_11_3 : Cert := ⟨.four 11 3,25837568,10,6,[7]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_four_11_3_checked : certificate_four_11_3.valid=true := by decide +kernel
 def certificate_eight_1 : Cert := ⟨.eight 1,768,5,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_eight_1_checked : certificate_eight_1.valid=true := by decide +kernel
 def certificate_eight_3 : Cert := ⟨.eight 3,768,5,2,[5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_eight_3_checked : certificate_eight_3.valid=true := by decide +kernel
 def certificate_eight_5 : Cert := ⟨.eight 5,768,5,2,[5]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_eight_5_checked : certificate_eight_5.valid=true := by decide +kernel
 def certificate_eight_7 : Cert := ⟨.eight 7,768,5,2,[1]⟩
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem certificate_eight_7_checked : certificate_eight_7.valid=true := by decide +kernel
 def knownRows : List Row := [.two (-3893),
   .two (-3249),
@@ -1141,8 +1022,6 @@ def knownRows : List Row := [.two (-3893),
   .eight 3,
   .eight 5,
   .eight 7]
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem knownRows_sound {r : Row} (hr : r∈knownRows) : r.proved := by
   simp only [knownRows,List.mem_cons,List.not_mem_nil,or_false] at hr
   rcases hr with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
@@ -1221,14 +1100,10 @@ def anchorFacts (p : Anchor×Anchor) : Prop :=
 instance (p : Anchor×Anchor) : Decidable (anchorFacts p) := by
   unfold anchorFacts; infer_instance
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem anchor_facts {p : Anchor×Anchor} (h : p∈signedAnchors) : anchorFacts p := by
   have checked : signedAnchors.all (fun p => decide (anchorFacts p))=true := by decide +kernel
   exact of_decide_eq_true (List.all_eq_true.mp checked p h)
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 12000000 in
 theorem initial_anchor {i j : ℕ} {m : ℤ} (par : i%2≠j%2) (eq : m^2=L i-L j) :
     ∃ p ∈ signedAnchors, p.1.pos ≤ i ∧ p.2.pos ≤ j ∧
       55440 ∣ (i-p.1.pos+p.1.neg) ∧ 55440 ∣ (j-p.2.pos+p.2.neg) := by
@@ -1488,7 +1363,6 @@ theorem opposite_small {i j : ℕ} {m : ℤ} (par : i%2≠j%2) (hm : m^2=L i-L j
 
 end LucasDescent
 
--- Step proof (proverF2s for @YevhenDiachenko0): opposite parities, so the copied lemma
 -- LucasDescent.opposite_small bounds the larger index by 17, against 9 <= k; the step is vacuous.
 theorem OMA.solution : OMA.R_oeis_a221471_R2.H2 := by
   intro k j m hk hj

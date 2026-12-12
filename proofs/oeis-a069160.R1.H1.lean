@@ -1,5 +1,9 @@
 import OMAReductions.R_oeis_a069160_R1
 import Mathlib
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- Step oeis-a069160.R1.H1: for each n <= 300 the kernel finds a prime n^2+1+k with k < 2n (trial division up to the square root, in chunks).
 
@@ -37,28 +41,9 @@ lemma prime_of_isP {n : ℕ} (h : isP n = true) : n.Prime := by
   have hsq := Nat.minFac_sq_le_self (by omega) hp
   have hpr := Nat.minFac_prime (show n ≠ 1 by omega)
   refine noDiv_spec n n 2 h (by nlinarith) n.minFac hpr.two_le (by rw [← sq]; exact hsq) (Nat.minFac_dvd n)
-lemma noDiv_of_prime {n : ℕ} (hp : n.Prime) : ∀ f m, 2 ≤ m → noDiv n f m = true := by
-  intro f
-  induction f with
-  | zero => intro m _; rfl
-  | succ f ih =>
-    intro m hm
-    simp only [noDiv]
-    by_cases h1 : n < m * m
-    · rw [if_pos h1]
-    · rw [if_neg h1]
-      by_cases h2 : n % m = 0
-      · exfalso
-        have hmn : m < n := by nlinarith
-        rcases hp.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero h2) with h | h <;> omega
-      · rw [if_neg h2]; exact ih (m + 1) (by omega)
-lemma isP_of_prime {n : ℕ} (hp : n.Prime) : isP n = true := by
-  simp only [isP, Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨hp.two_le, noDiv_of_prime hp n 2 le_rfl⟩
-lemma prime_iff_isP (n : ℕ) : n.Prime ↔ isP n = true := ⟨isP_of_prime, prime_of_isP⟩
 end OMAHelp_np
 namespace OMAHelp_np
-lemma ext_range (Q : ℕ → Prop) (a C : ℕ) (h1 : ∀ n < a, Q n) (h2 : ∀ i < C, Q (a + i)) :
+lemma ext_range (Q : ℕ → Prop) (a C : ℕ) (h1 : ∀ n < a, Q n) (h2 : ∀ i < C, Q (a + i) := by decide +kernel) :
     ∀ n < a + C, Q n := by
   intro n hn
   by_cases h : n < a
@@ -68,14 +53,12 @@ lemma ext_range (Q : ℕ → Prop) (a C : ℕ) (h1 : ∀ n < a, Q n) (h2 : ∀ i
 end OMAHelp_np
 
 open OMAHelp_np in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem OMA.solution : OMA.R_oeis_a069160_R1.H1 := by
   have r0 : ∀ n < 0, (fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true) n := fun n h => absurd h (by omega)
-  have r1 := ext_range ((fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true)) 0 166 r0 (by decide +kernel)
-  have r2 := ext_range ((fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true)) 166 73 r1 (by decide +kernel)
-  have r3 := ext_range ((fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true)) 239 53 r2 (by decide +kernel)
-  have r4 := ext_range ((fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true)) 292 9 r3 (by decide +kernel)
+  have r1 := ext_range ((fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true)) 0 166 r0
+  have r2 := ext_range ((fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true)) 166 73 r1
+  have r3 := ext_range ((fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true)) 239 53 r2
+  have r4 := ext_range ((fun n => 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true)) 292 9 r3
   have key : ∀ n < 301, 1 ≤ n → ∃ k < 2 * n, isP (n ^ 2 + 1 + k) = true := fun n hn => r4 n (by omega)
   intro n hn h1
   obtain ⟨k, hk, hp⟩ := key n (by omega) h1

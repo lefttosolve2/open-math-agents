@@ -1,6 +1,5 @@
 import OMAReductions.R_mo_341983_R1
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-341983.lean (author @TeranUpchurch)
 -- The declarations below are copied verbatim from that merged proof (only those this step uses; its
 -- copyright notice and license text are kept), followed by this step's proof.
 
@@ -10,7 +9,6 @@ Copyright 2026 Rishi. Released under the Apache License, Version 2.0.
 Source: https://github.com/rrajasek95/krenn-conjecture/tree/1db2e5a23d97e3b2d03c30c6d9af773111ec682b/formal
 The all-orders source directory and the explicitly licensed upstream-adapter file are
 redistributed under Apache 2.0; original notices and the license text are included here.
-The single-file platform port and palette restriction at the pinned revision are by @shunyaekam.
 Changes: group imports, concatenate modules, condense comments, remove unused exports,
 replace generated extensionality with a proof, and adapt to pinned Mathlib.
 The original source paths appear at their respective boundaries.
@@ -18,7 +16,6 @@ The original source paths appear at their respective boundaries.
 
 -- Problem: Combinatorial equation system with exponentially many equations in quadratic many variables
 -- Upstream: formal-conjectures statements/mo-341983.lean:0 (declaration OMA.S_mo_341983.main)
--- Credit: @TeranUpchurch (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 namespace Krenn.MatchingModel
@@ -258,9 +255,6 @@ theorem siteCoefficient_project_mul_C (ι : V N → Fin D)
     _ = _ := by rw [siteCoefficient_project, MvPolynomial.coeff_C_mul,
       siteCoefficient_project]
 end QuotientCoefficients
-section DividedPhysicalCoefficients
-variable [Field R] [CharZero R]
-end DividedPhysicalCoefficients
 end Krenn.SiteAlgebra
 namespace Krenn.RootResponse
 open scoped BigOperators
@@ -354,9 +348,6 @@ def HasMixedMatching (colours : C → Matching V) : Prop :=
 end Krenn.ThreeMatching
 namespace Krenn.ThreeMatching
 open scoped Classical
-namespace Chord
-variable {n : ℕ}
-end Chord
 end Krenn.ThreeMatching
 namespace Krenn.ThreeMatching
 variable {V C : Type*} [Fintype V]
@@ -394,20 +385,12 @@ namespace Krenn.ForcedMatchingSum
 open MatchingModel ThreeMatching
 variable {K : Type*} [CommRing K] [IsDomain K] {N D : ℕ}
 end Krenn.ForcedMatchingSum
-namespace Krenn
-open scoped BigOperators
-variable {K ι : Type*} [Field K] [CharZero K] [Fintype ι]
-end Krenn
 namespace Krenn.SupportMatching
 open MatchingModel SiteAlgebra ThreeMatching ForcedMatchingSum
 open scoped BigOperators
 variable {K V : Type*} [CommRing K] [IsDomain K]
 variable {N D : ℕ}
 end Krenn.SupportMatching
-namespace Krenn.PhysicalClosure
-open MatchingModel SiteAlgebra RootResponse SupportMatching
-variable {K : Type*} [Field K] [CharZero K]
-end Krenn.PhysicalClosure
 namespace Krenn.WickCovariance
 open scoped BigOperators Classical
 variable {R E F : Type*} [Field R]
@@ -536,21 +519,11 @@ theorem topExponent_sumElim :
   ext i
   cases i <;> simp
 end SplitCoefficients
-section Relabelling
-variable {κ : Type*} [Fintype κ] [DecidableEq κ]
-end Relabelling
-section Field
-variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-variable [CharZero K]
-end Field
 end Krenn.WickCoefficientBridge
 namespace Krenn.WickRootBridge
 open scoped BigOperators Classical
 open WickCovariance WickCoefficientBridge
 variable {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
-section Field
-variable {K : Type*} [Field K] [CharZero K]
-end Field
 end Krenn.WickRootBridge
 namespace Krenn.WickShiftedBridge
 open scoped BigOperators Classical
@@ -568,9 +541,6 @@ omit [Fintype ι] in
 theorem subsetExponent_support (s : Finset ι) : (subsetExponent s).support = s := by
   ext i
   simp
-section Field
-variable {K E : Type*} [Field K] [CharZero K] [AddCommGroup E] [Module K E]
-end Field
 end Krenn.WickShiftedBridge
 namespace Krenn.WickReplicaBridge
 open scoped BigOperators Classical
@@ -584,9 +554,6 @@ omit [CharZero K] in
 theorem replicaMean_apply (μ ν : E →ₗ[K] K) (x : E × E) :
     replicaMean μ ν x = μ x.1 + ν x.2 := rfl
 end Krenn.WickReplicaBridge
-namespace Krenn.ResponseFactor
-variable {K σ : Type*} [CommRing K] [IsDomain K]
-end Krenn.ResponseFactor
 namespace Krenn.FiniteResponseRigidity
 variable {K σ : Type*} [CommRing K] [IsDomain K]
 noncomputable def scaleVariables (s : K) : MvPolynomial σ K →+* MvPolynomial σ K :=
@@ -712,12 +679,6 @@ instance wordsFintype (n : ℕ) : Fintype (Words n) := by
   | zero => exact inferInstanceAs (Fintype Unit)
   | succ n ih => exact inferInstanceAs (Fintype (Bool × Words n))
 end Krenn.ReflectionTensorBridge
-namespace Krenn.WickPairing
-open scoped BigOperators Classical
-open WickCovariance WickCoefficientBridge WickShiftedBridge WickReplicaBridge
-open ReflectionResponses ReflectionTensorBridge
-variable {K E : Type*} [Field K] [CharZero K] [AddCommGroup E] [Module K E]
-end Krenn.WickPairing
 namespace Krenn.WickFinitePairing
 open scoped BigOperators Classical
 open WickCovariance WickReplicaBridge
@@ -773,9 +734,6 @@ omit [CharZero K] in
       eval (fun i => s * (a (Sum.inl i) + a (Sum.inr i))) := by
     ext <;> simp [rotatedRight]
   exact RingHom.congr_fun hhom g
-section ActualResponse
-variable {ι E : Type*} [Fintype ι] [Nonempty ι] [AddCommGroup E] [Module K E]
-end ActualResponse
 end Krenn.OddRotation
 namespace Krenn.WickPhysicalBridge
 open scoped BigOperators Classical
@@ -793,14 +751,6 @@ theorem physicalCovariance_basis (W : WeightsN N D K) (z t : SiteVariable N D) :
   Matrix.toBilin'_single _ _ _
 noncomputable def physicalRoot (p : V N) (a : Fin D → K) : PhysicalSpace N D K :=
   ∑ i, a i • physicalBasis (p, i)
-section Restriction
-variable {σ τ A : Type*} [Fintype σ] [Fintype τ] [AddCommMonoid A]
-end Restriction
-section PolynomialRestriction
-variable {σ τ : Type*} [Fintype σ] [Fintype τ]
-end PolynomialRestriction
-section SelectedSites
-end SelectedSites
 section PhysicalRootMoments
 variable [CharZero K]
 noncomputable def retainedSites (p : V N) : Finset (V N) :=
@@ -823,9 +773,6 @@ variable {B τ : Type*} [CommRing B] [Algebra K B]
       MvPolynomial.C (algebraMap K B a))
 include hf
 end Maps
-section RootAlgebra
-variable {R : Type*} [Field R] {N D : ℕ}
-end RootAlgebra
 end Krenn.EvenResponse
 namespace Krenn.WickEvenResponse
 open scoped BigOperators Classical
@@ -841,9 +788,6 @@ section Reindex
 variable {K E ι κ : Type*} [Field K] [CharZero K]
   [AddCommGroup E] [Module K E] [Fintype ι] [Fintype κ]
 end Reindex
-section PhysicalTensors
-variable {K : Type*} {N D : ℕ} [Field K] [CharZero K]
-end PhysicalTensors
 end Krenn.PhysicalReflection
 namespace Krenn.WholeBinaryResponse
 open scoped BigOperators Classical
@@ -874,12 +818,6 @@ noncomputable def binaryWord (p : V N) (i j : Fin D)
 end Krenn.WholeBinaryResponse
 namespace Krenn.ReplicaCovariance
 open scoped Matrix
-section Domain
-variable {R : Type*} [CommRing R] [IsDomain R]
-end Domain
-section AdaptedFrames
-variable {K : Type*} [Field K]
-end AdaptedFrames
 noncomputable section IndependentParameters
 variable {K : Type*} [CommRing K] [IsDomain K]
 def parameterP : Fin 2 → MvPolynomial (Fin 4) K :=
@@ -895,9 +833,6 @@ end Krenn.ReplicaCovariance
 namespace Krenn.GramInvariants
 open Krenn.ReplicaCovariance
 open scoped Matrix
-section MatrixAlgebra
-variable {R : Type*} [CommRing R] [IsDomain R]
-end MatrixAlgebra
 noncomputable section ScalarCovariance
 variable {K : Type*} [Field K]
 variable [Infinite K]
@@ -915,9 +850,6 @@ end GramMaps
 noncomputable section GramInjectivity
 variable {K : Type*} [Field K] [IsAlgClosed K]
 end GramInjectivity
-section PowerSums
-variable {A B : Type*} [CommRing A] [CommRing B]
-end PowerSums
 noncomputable section LightConeMonomials
 variable {K : Type*} [CommRing K]
 def lightReflection : MvPolynomial (Fin 4) K →+* MvPolynomial (Fin 4) K :=
@@ -954,15 +886,6 @@ variable [Infinite K]
 variable [IsAlgClosed K]
 end LightConeCoordinates
 end Krenn.GramInvariants
-namespace Krenn
-open Polynomial
-section Domain
-variable {R : Type*} [CommRing R] [IsDomain R]
-end Domain
-section Field
-variable {K : Type*} [Field K]
-end Field
-end Krenn
 namespace Krenn.EndpointPDE
 open MvPolynomial
 open Krenn.GramInvariants
@@ -1037,22 +960,11 @@ variable {K ι : Type*} [Field K] [Fintype ι]
 variable [IsAlgClosed K] [CharZero K]
 end SourceBoundaries
 end Krenn.ReplicaKernel
-namespace Krenn.CofactorDiagonal
-open MatchingModel SiteAlgebra
-open scoped BigOperators
-variable {R V C : Type*} [CommRing R] [Fintype V] [DecidableEq V]
-variable {N D : ℕ}
-end Krenn.CofactorDiagonal
 namespace Krenn.CofactorResponse
 open MatchingModel SiteAlgebra RootResponse
 open scoped BigOperators
 variable {R : Type*} [Field R] [CharZero R] {N D : ℕ}
 end Krenn.CofactorResponse
-namespace Krenn.OmittedResponse
-open scoped BigOperators
-open MatchingModel SiteAlgebra RootResponse CofactorResponse
-variable {K : Type*} [Field K] [CharZero K] {N D : ℕ}
-end Krenn.OmittedResponse
 namespace Krenn.PhysicalEndpoint
 open scoped BigOperators
 open MatchingModel SiteAlgebra RootResponse
@@ -1166,21 +1078,6 @@ open WickFinitePairing
 variable {K E ι : Type*} [Field K] [CharZero K]
   [AddCommGroup E] [Module K E] [Fintype ι]
 end Krenn.WickFiniteOrthogonal
-namespace Krenn.EndpointCovariance
-open scoped BigOperators Matrix
-open MvPolynomial MatchingModel SiteAlgebra RootResponse CofactorResponse PhysicalEndpoint
-open EndpointSource RetainedBinary WickCovariance WickPhysicalBridge PhysicalMeanWick
-variable {K : Type*} [Field K] [CharZero K] {N D : ℕ}
-variable [IsAlgClosed K]
-end Krenn.EndpointCovariance
-namespace Krenn.BinarySourceInterface
-open MatchingModel SiteAlgebra RootResponse RetainedBinary
-end Krenn.BinarySourceInterface
-namespace Krenn.PairingDerivative
-open scoped BigOperators
-open BinaryPairing
-variable {ι R S σ : Type*} [Fintype ι] [CommRing R] [CommRing S]
-end Krenn.PairingDerivative
 namespace Krenn.OmissionCancellation
 variable {R M : Type*} [CommRing R] [IsDomain R]
   [AddCommGroup M] [Module R M]
@@ -1246,12 +1143,6 @@ omit [CharZero K] in
     scaleVariables s (C a : MvPolynomial σ K) = C a := by
   simp [scaleVariables]
 end Krenn.OmissionConstancy
-namespace Krenn.DiagonalSource
-open MatchingModel SiteAlgebra
-end Krenn.DiagonalSource
-namespace Krenn.KrennConjecture
-open MatchingModel SiteAlgebra RootResponse
-end Krenn.KrennConjecture
 
 namespace OMA.Mo341983
 open Krenn.MatchingModel
@@ -1752,9 +1643,7 @@ lemma noSol4 {c : ℕ} (hc : 4 ≤ c)
       simp only [Finset.sum_add_distrib, ← Finset.sum_mul, u, v, w]
     have hrhs : (∑ a : Fin 4, (if a = b ∧ b = p ∧ p = q then (1 : ℂ) else 0)) =
         if b = p ∧ p = q then 1 else 0 := by
-      by_cases hbpq : b = p ∧ p = q
-      · simp [hbpq]
-      · simp [hbpq]
+      by_cases hbpq : b = p ∧ p = q <;> simp [hbpq]
     rw [hlhs, hrhs] at hsum
     exact hsum
   obtain ⟨y, hyu, i, j, k, hij, hik, hjk, hyi, hyj, hyk⟩ := exOrth3 u
@@ -1772,9 +1661,7 @@ lemma noSol4 {c : ℕ} (hc : 4 ≤ c)
             (∑ b : Fin 4, y b * F b p) * w q := by
         simp only [mul_add, Finset.sum_add_distrib, Finset.sum_mul, Finset.mul_sum]
         congr 1
-        · congr 1
-          · exact Finset.sum_congr rfl fun b _ => by ring
-          · exact Finset.sum_congr rfl fun b _ => by ring
+        · congr 1 <;> exact Finset.sum_congr rfl fun b _ => by ring
         · exact Finset.sum_congr rfl fun b _ => by ring
       rw [h1, hyu, zero_mul, zero_add]
     have hrhs : (∑ b : Fin 4, y b * (if b = p ∧ p = q then (1 : ℂ) else 0)) =
@@ -1788,8 +1675,6 @@ lemma noSol4 {c : ℕ} (hc : 4 ≤ c)
   exact noR2D3 hij hik hjk hyi hyj hyk hM
 end OMA.Mo341983
 
-
--- Step proof (proverF2t for @YevhenDiachenko0): H1 is the root's lemma OMA.Mo341983.noSol4 at c = 4.
 theorem OMA.solution : OMA.R_mo_341983_R1.H1 := by
   rintro ⟨ω, hadm, hsol⟩
   exact OMA.Mo341983.noSol4 (le_refl 4) ω hadm hsol
