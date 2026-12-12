@@ -1,8 +1,4 @@
 import OMAStatements.S_mo_68591
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 
 /-!
 For each fixed integer exponent, the number of subsets of the alphabet
@@ -11,7 +7,6 @@ sum. Replace one of two colliding subsets in the full alphabet by the other.
 -/
 
 open Filter
-open scoped BigOperators
 open OMA.S_mo_68591
 
 namespace OMA.P_mo_68591
@@ -21,14 +16,14 @@ private theorem enough_subsets (p : ℕ) :
   have hlittle := isLittleO_pow_const_const_pow_of_one_lt (R := ℝ) (p + 2)
     (by norm_num : (1 : ℝ) < 2)
   have hbound := hlittle.bound (by norm_num : (0 : ℝ) < 1 / 8)
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hbound
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 hbound
   let n := max N 1
   have hn : 1 ≤ n := le_max_right _ _
   have h := hN n (le_max_left _ _)
   have h₀ : 0 ≤ (n : ℝ) ^ (p + 2) := by positivity
   have h₁ : 0 < (2 : ℝ) ^ n := by positivity
   simp only [Real.norm_eq_abs, abs_of_nonneg h₀, abs_of_pos h₁] at h
-  have hn' : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn' : (1 : ℝ) ≤ (n : ℝ) := mod_cast hn
   have hp : (1 : ℝ) ≤ (n : ℝ) ^ (p + 1) := one_le_pow₀ hn'
   refine ⟨n, by omega, ?_⟩
   have inequality : ((n : ℝ) + 1) * ((n : ℝ) ^ (p + 1) + 1) < (2 : ℝ) ^ n := by
@@ -59,7 +54,7 @@ private theorem collision (p : ℕ) :
     intro h
     apply (not_le_of_gt hbound)
     simpa [Fintype.card_finset] using Fintype.card_le_of_injective encode h
-  obtain ⟨s, t, hst, hne⟩ := Function.not_injective_iff.mp hnot
+  obtain ⟨s, t, hst, hne⟩ := Function.not_injective_iff.1 hnot
   exact ⟨n, hn, s, t, hne, congrArg (fun x => x.1.val) hst,
     congrArg (fun x => x.2.val) hst⟩
 
@@ -89,9 +84,9 @@ private theorem false_positive (p : ℕ) :
   · intro heq
     have hnd : ((all \ s).val + t.val).Nodup := by rw [heq]; exact all.nodup
     have hsub : ¬ t ⊆ s := fun ht => hne ((Finset.eq_of_subset_of_card_le ht hcard.le).symm)
-    obtain ⟨i, hit, his⟩ := Finset.not_subset.mp hsub
-    have hmem : i ∈ (all \ s).val := Finset.mem_sdiff.mpr ⟨Finset.mem_univ i, his⟩
-    exact (Multiset.disjoint_left.mp (Multiset.nodup_add.mp hnd).2.2) hmem hit
+    obtain ⟨i, hit, his⟩ := Finset.not_subset.1 hsub
+    have hmem : i ∈ (all \ s).val := Finset.mem_sdiff.2 ⟨Finset.mem_univ i, his⟩
+    exact (Multiset.disjoint_left.1 (Multiset.nodup_add.1 hnd).2.2) hmem hit
 
 end OMA.P_mo_68591
 

@@ -1,11 +1,4 @@
 import OMAReductions.R_Erdos949_erdos_949_R3
-import Mathlib.Analysis.Real.Cardinality
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.SetTheory.Cardinal.Rat
-import Mathlib.Order.Zorn
-import Mathlib.Tactic.Ring
 
 open Set Cardinal Submodule
 open scoped Cardinal

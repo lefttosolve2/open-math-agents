@@ -2,16 +2,12 @@ import OMAStatements.S_arxiv_1910_01961
 
 open OMA.S_arxiv_1910_01961
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private lemma truncation_value :
     exampleTwo 11 =
       3384580643240403871597955562244599134657843177287325841284954389199457223166494773051889820555290169 /
       116710422143972770680311776298141332041306271251497252565431212163727360000000000000000000000000000 := by
   norm_num [exampleTwo, hyper, rising, Finset.sum_range_succ, Finset.prod_range_succ, List.replicate]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private lemma l_value : L5 8 = 722 := by
   have b3' : bernoulli' 3 = 0 := bernoulli'_eq_zero_of_odd (by decide) (by decide)
   have b5' : bernoulli' 5 = 0 := bernoulli'_eq_zero_of_odd (by decide) (by decide)

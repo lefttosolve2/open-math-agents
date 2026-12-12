@@ -1,9 +1,4 @@
 import OMAStatements.S_mo_475684
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 open Complex (I im mul_im mul_re re)
 

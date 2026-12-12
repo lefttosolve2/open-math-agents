@@ -28,13 +28,9 @@ private theorem advance (h : type_of% @OMA.S_oeis_a355898.main) (k : ℕ) :
     rw [pair, pair, omega_mul_mk, show n+1+2 = n+3 by omega, eq]
     ext <;> push_cast <;> ring
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 4000000 in
 private theorem seedPair : pair 3772 = (⟨77940394259, 99768150822⟩ : Q) := by
   decide +kernel
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 8000000 in
 private theorem hit : npowBinRec 249580073233 root *
     (⟨77940394259, 99768150822⟩ : Q) = ⟨1,1⟩ := by
   decide +kernel
@@ -51,7 +47,7 @@ private theorem impossible {x y : ℕ} (hx : 0 < x) (hy : 0 < y)
   omega
 
 private theorem zeroDivides {x : ℕ} (h : (1 : R) = (x : R) + 1) : P ∣ x :=
-  (ZMod.natCast_eq_zero_iff x P).mp (add_right_cancel (h.symm.trans (zero_add 1).symm))
+  (ZMod.natCast_eq_zero_iff x P).1 (add_right_cancel (h.symm.trans (zero_add 1).symm))
 
 private theorem contradictionAt (h : type_of% @OMA.S_oeis_a355898.main) (n : ℕ)
     (hn : 3774 ≤ n) (e : (⟨1,1⟩ : Q) = pair n) : False := by

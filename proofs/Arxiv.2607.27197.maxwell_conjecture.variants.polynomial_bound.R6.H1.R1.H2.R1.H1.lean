@@ -1,8 +1,4 @@
 import OMAReductions.R_Arxiv_2607_27197_maxwell_conjecture_variants_polynomial_bound_R6_H1_R1_H2_R1
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic
 
 /-! The Coulomb potential on a pole-free line is a sum of inverse square roots of quadratics. -/
 
@@ -30,7 +26,7 @@ theorem line_dist_sq (x e a : E) (he : ‖e‖ = 1) (s : ℝ) :
 theorem transverseSq_pos (x e a : E) (he : ‖e‖ = 1)
     (ha : ∀ s : ℝ, x + s • e ≠ a) : 0 < transverseSq x e a := by
   have h : 0 < ‖x + axial x e a • e - a‖ ^ 2 :=
-    pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr (ha _))) _
+    pow_pos (norm_pos_iff.2 (sub_ne_zero.2 (ha _))) _
   rwa [line_dist_sq x e a he, sub_self, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_add] at h
 
 variable {ι : Type*} [Fintype ι]
