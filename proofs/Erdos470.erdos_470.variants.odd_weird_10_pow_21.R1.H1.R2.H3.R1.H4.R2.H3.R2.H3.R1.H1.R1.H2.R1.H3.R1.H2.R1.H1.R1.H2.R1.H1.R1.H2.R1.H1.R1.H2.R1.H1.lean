@@ -149,7 +149,7 @@ lemma not_six {p q : ℕ} (lo : 172031 ≤ p) (ord : p ≤ q) (hi : q ≤ 273875
     ⟨27732630241, eqn⟩
   rcases (show Nat.Prime 9923 by norm_num).dvd_mul.mp hd with h | h
   · exact residue lo (ord.trans hi) he h
-  · exact residue (lo.trans ord) hi (by rwa [mul_comm q p, add_comm q p]) h
+  · exact residue (x := q) (y := p) (lo.trans ord) hi (by rw [mul_comm q p, add_comm q p]; exact he) h
 
 set_option maxHeartbeats 1000000 in
 lemma pieces {p E : ℕ} (lo : 172031 ≤ p) (hi : p ≤ 273875)
