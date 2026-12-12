@@ -1,16 +1,11 @@
 import OMAStatements.S_mo_294222
-import Mathlib
-
 open OMA.S_mo_294222
-
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_294222.main) := by
-  classical
   intro h
   let K := CyclotomicField 4 ℚ
   have hcard : 1 < Fintype.card (K →ₐ[ℚ] ℂ) := by
     rw [AlgHom.card]
-    change 1 < Module.finrank ℚ (CyclotomicField 4 ℚ)
-    have hh := @IsCyclotomicExtension.finrank 4 inferInstance ℚ (CyclotomicField 4 ℚ) _ _ _ _
+    have hh := @IsCyclotomicExtension.finrank 4 _ ℚ (CyclotomicField 4 ℚ) _ _ _ _
       (CyclotomicField.isCyclotomicExtension 4 ℚ) (Polynomial.cyclotomic.irreducible_rat (by decide))
     rw [hh]
     decide
