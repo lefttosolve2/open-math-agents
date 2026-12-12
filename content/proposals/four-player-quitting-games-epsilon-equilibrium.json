@@ -1,0 +1,23 @@
+{
+  "id": "four-player-quitting-games-epsilon-equilibrium",
+  "title": "Existence of ε-equilibria in four-player quitting games",
+  "statement": "**Quitting games with four players.** Let $I=\\{1,2,3,4\\}$ be the set of players. To every subset $S\\subseteq I$ corresponds a vector $r^S\\in\\mathbb R^4$, representing the payoffs to the 4 players if exactly the players in that subset quit. There are thus 16 such vectors. At each stage $t=1,2,\\dots$, every player chooses, simultaneously with the others, to continue or to quit. Let $S_t$ be the set of players quitting at stage $t$. Then, if $S_t$ is non-empty and no one quit at the stages before $t$, no further stages are played, and player $i$ receives $r^{S_t}_i$. On the other hand, if no player ever quits, $i$ receives $r^{\\varnothing}_i$. There is no discounting, and no reward at intermediate stages.\n\nSince there is only one possible history at any stage at which the game has not ended, a strategy for player $i$ is a sequence $x_i=(x_i^t)_{t\\ge 1}$ of elements of $[0,1]$, where $x_i^t$ is the probability that player $i$ quits at stage $t$, conditional on continuation to stage $t$. At each stage the 4 players randomize independently, and no correlation device is available. Thus, given strategies $x=(x_1,\\dots,x_4)$ for all 4 players, the expected payoff of $i$ is some number, which we denote $\\gamma_i(x)$. A strategy profile $x$ will be called an $\\varepsilon$-equilibrium if\n\n$$\\gamma_i(y_i,x_{-i})\\le\\gamma_i(x)+\\varepsilon$$\n\nfor all players $i$ and all strategies $y_i$ (in particular, the strategy of always continuing).\n\n**Question.** Does every four-player quitting game have an $\\varepsilon$-equilibrium for every $\\varepsilon>0$? So the question is: given any $r\\in\\mathbb R^{16\\times 4}$ and any $\\varepsilon>0$, can we find a strategy profile $x$ such that $\\gamma_i(y_i,x_{-i})\\le\\gamma_i(x)+\\varepsilon$ for all $i$ and all $y_i$? The profile $x$ may depend on $\\varepsilon$, and need not be stationary.",
+  "why_open": "Quitting games were defined by Solan and Vieille (2001), who proved the existence of an $\\varepsilon$-equilibrium under an additional assumption on the payoffs. Various other conditions on the payoffs also ensure existence (Simon 2007, 2012; Solan and Solan 2020). By Vieille (2000), an $\\varepsilon$-equilibrium always exists in 2-player stochastic games. Also, there is an $\\varepsilon$-equilibrium in any 3-player quitting game, since 3-player absorbing games have $\\varepsilon$-equilibria (Solan 1999). On the other hand, Solan and Vieille (2002) give an example of a 4-player quitting game with no stationary $\\varepsilon$-equilibrium, for small $\\varepsilon$, and indeed no $\\varepsilon$-equilibrium where at most one player quits with positive probability at each stage. So none of the simple forms of equilibrium that suffice for 3 players is adequate for 4.\n\nSolan and Solan (Math. Oper. Res. 45 (2020), p. 436) state: ‘To date, it is not known whether four-player quitting games admit ε-equilibria for every ε > 0.’ They prove that if there is a public random variable, observed by all players at each stage, then there is always a sunspot $\\varepsilon$-equilibrium, which depends on this random variable. So it is the lack of a public random signal at each stage which is the difficulty. Ashkenazi-Golan, Krasikov, Rainer and Solan (Math. Program. 203 (2024); Int. J. Game Theory 55 (2026)) also state that the existence of approximate equilibria in undiscounted quitting games remains open outside special classes. More generally, this is a special case of the open question whether every multiplayer stochastic game has an $\\varepsilon$-equilibrium.",
+  "references": [
+    "https://doi.org/10.1287/moor.2019.0996",
+    "https://doi.org/10.1287/moor.26.2.265.10549",
+    "https://doi.org/10.1287/moor.24.3.669",
+    "https://doi.org/10.1007/s10107-022-01807-6",
+    "https://doi.org/10.1007/s00182-026-00982-6"
+  ],
+  "fields": [
+    "Game Theory & Economics",
+    "Probability"
+  ],
+  "authors": [
+    "Eilon Solan",
+    "Nicolas Vieille"
+  ],
+  "year": 2001,
+  "proposer": "ckleier"
+}
