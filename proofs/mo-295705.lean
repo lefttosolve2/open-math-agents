@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_295705
-import Mathlib
+open Finset
 
 -- Problem mo-295705: for bipartite graphs with two sides of the same size n and at most n^2/2
 -- edges, the sum over edges uv of (deg u + deg v) is at most (1 - c) * 2n * |E|, and the best
@@ -26,35 +26,35 @@ theorem OMA.solution : type_of% @OMA.S_mo_295705.main := by
       ⟨fun v => _, fun v => rfl⟩
     have hd1n : ∀ u, d1 u ≤ n := by
       intro u
-      rw [hd1, ← hn2, ← Finset.card_univ]
-      apply Finset.card_le_card_of_injOn Prod.snd (fun f _ => Finset.mem_univ _)
+      rw [hd1, ← hn2, ← card_univ]
+      apply card_le_card_of_injOn Prod.snd (fun f _ => mem_univ _)
       intro f hf g hg hfg
-      have hf' := (Finset.mem_filter.mp (Finset.mem_coe.mp hf)).2
-      have hg' := (Finset.mem_filter.mp (Finset.mem_coe.mp hg)).2
+      have hf' := (mem_filter.mp (mem_coe.mp hf)).2
+      have hg' := (mem_filter.mp (mem_coe.mp hg)).2
       exact Prod.ext (hf'.trans hg'.symm) hfg
     have hd2n : ∀ v, d2 v ≤ n := by
       intro v
-      rw [hd2, hn, ← Finset.card_univ]
-      apply Finset.card_le_card_of_injOn Prod.fst (fun f _ => Finset.mem_univ _)
+      rw [hd2, hn, ← card_univ]
+      apply card_le_card_of_injOn Prod.fst (fun f _ => mem_univ _)
       intro f hf g hg hfg
-      have hf' := (Finset.mem_filter.mp (Finset.mem_coe.mp hf)).2
-      have hg' := (Finset.mem_filter.mp (Finset.mem_coe.mp hg)).2
+      have hf' := (mem_filter.mp (mem_coe.mp hf)).2
+      have hg' := (mem_filter.mp (mem_coe.mp hg)).2
       exact Prod.ext hfg (hf'.trans hg'.symm)
     have hS1 : ∑ u, d1 u = E.card := by
-      rw [Finset.card_eq_sum_card_fiberwise (f := Prod.fst) (t := Finset.univ)
-        (fun x _ => Finset.mem_univ _)]
-      exact Finset.sum_congr rfl (fun u _ => hd1 u)
+      rw [card_eq_sum_card_fiberwise (f := Prod.fst) (t := univ)
+        (fun x _ => mem_univ _)]
+      exact sum_congr rfl (fun u _ => hd1 u)
     have hS2 : ∑ v, d2 v = E.card := by
-      rw [Finset.card_eq_sum_card_fiberwise (f := Prod.snd) (t := Finset.univ)
-        (fun x _ => Finset.mem_univ _)]
-      exact Finset.sum_congr rfl (fun v _ => hd2 v)
+      rw [card_eq_sum_card_fiberwise (f := Prod.snd) (t := univ)
+        (fun x _ => mem_univ _)]
+      exact sum_congr rfl (fun v _ => hd2 v)
     have hprod : ∑ e ∈ E, d1 e.1 * d2 e.2 ≤ E.card * E.card := by
       calc ∑ e ∈ E, d1 e.1 * d2 e.2
-          ≤ ∑ e ∈ (Finset.univ : Finset (V₁ × V₂)), d1 e.1 * d2 e.2 :=
-            Finset.sum_le_sum_of_subset (Finset.subset_univ E)
+          ≤ ∑ e ∈ (univ : Finset (V₁ × V₂)), d1 e.1 * d2 e.2 :=
+            sum_le_sum_of_subset (subset_univ E)
         _ = ∑ u, ∑ v, d1 u * d2 v := by
-            rw [← Finset.univ_product_univ, Finset.sum_product]
-        _ = (∑ u, d1 u) * ∑ v, d2 v := by rw [Finset.sum_mul_sum]
+            rw [← univ_product_univ, sum_product]
+        _ = (∑ u, d1 u) * ∑ v, d2 v := by rw [sum_mul_sum]
         _ = E.card * E.card := by rw [hS1, hS2]
     have hterm : ∀ e ∈ E,
         (n : ℝ) * (((E.filter fun f => f.1 = e.1).card + (E.filter fun f => f.2 = e.2).card : ℕ) : ℝ)
@@ -68,12 +68,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_295705.main := by
     have hsum : (n : ℝ) * ∑ e ∈ E,
         (((E.filter fun f => f.1 = e.1).card + (E.filter fun f => f.2 = e.2).card : ℕ) : ℝ)
           ≤ (n : ℝ) * n * E.card + (E.card : ℝ) * E.card := by
-      rw [Finset.mul_sum]
+      rw [mul_sum]
       calc ∑ e ∈ E, (n : ℝ) *
             (((E.filter fun f => f.1 = e.1).card + (E.filter fun f => f.2 = e.2).card : ℕ) : ℝ)
-          ≤ ∑ e ∈ E, ((n : ℝ) * n + ((d1 e.1 * d2 e.2 : ℕ) : ℝ)) := Finset.sum_le_sum hterm
+          ≤ ∑ e ∈ E, ((n : ℝ) * n + ((d1 e.1 * d2 e.2 : ℕ) : ℝ)) := sum_le_sum hterm
         _ = (n : ℝ) * n * E.card + ((∑ e ∈ E, d1 e.1 * d2 e.2 : ℕ) : ℝ) := by
-            rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, Nat.cast_sum]; ring
+            rw [sum_add_distrib, sum_const, nsmul_eq_mul, Nat.cast_sum]; ring
         _ ≤ (n : ℝ) * n * E.card + (E.card : ℝ) * E.card := by
             have h3 : ((∑ e ∈ E, d1 e.1 * d2 e.2 : ℕ) : ℝ) ≤ (E.card : ℝ) * E.card := by
               have h5 := (Nat.cast_le (α := ℝ)).mpr hprod
@@ -83,7 +83,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_295705.main := by
     · have hE0r : (E.card : ℝ) ≤ 0 := by rw [h0] at hE; simpa using hE
       have hE0 : E.card = 0 := by
         exact_mod_cast le_antisymm hE0r (Nat.cast_nonneg E.card)
-      have hEe : E = ∅ := Finset.card_eq_zero.mp hE0
+      have hEe : E = ∅ := card_eq_zero.mp hE0
       rw [hEe]; simp
     · have hnpos : (0 : ℝ) < n := by exact_mod_cast hpos
       have hEn : (0 : ℝ) ≤ E.card := Nat.cast_nonneg _
