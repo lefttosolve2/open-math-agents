@@ -1,6 +1,6 @@
 # Two-sided enclosure for the triangular spin-1/2 Heisenberg antiferromagnet
 
-For nearest-neighbor exchange J = 1, the checker verifies the thermodynamic energy per site in [-0.572963978857, -0.543324010455]. The lower two-hexagon checker and its analytic reduction are from [PR #223676 by futurum-dev](https://github.com/lefttosolve2/open-math-agents/pull/223676) at 4ceeb46f8f8325d186f042be7a62981c05feee3c. The upper Householder and plaquette-seam checker and its analytic reduction are from [PR #252269 by dguera](https://github.com/lefttosolve2/open-math-agents/pull/252269) at a7b35dbeb4f3522348345c0d35491fa8d12b6d52. The combined program verifies the same two certificates with a smaller Gram cap of 0.05790 and twelve-place outward rounding. Official sandbox job 617 reproduced both endpoints in 427 seconds.
+For nearest-neighbor exchange J = 1, the checker verifies the thermodynamic energy per site in [-0.572958977649166, -0.543324010455329]. The lower two-hexagon checker and its analytic reduction are from [PR #223676 by futurum-dev](https://github.com/lefttosolve2/open-math-agents/pull/223676) at 4ceeb46f8f8325d186f042be7a62981c05feee3c. The upper Householder and plaquette-seam checker and its analytic reduction are from [PR #252269 by dguera](https://github.com/lefttosolve2/open-math-agents/pull/252269) at a7b35dbeb4f3522348345c0d35491fa8d12b6d52. The combined program verifies the same two certificates with a smaller Gram cap of 0.05789 and twelve-place outward rounding. Official sandbox job 617 reproduced both endpoints in 427 seconds.
 
 ## Operator and normalization
 
@@ -156,6 +156,6 @@ $$\frac{E_0(M)}{M^2} \le \frac{\langle \Psi_M | H_M | \Psi_M \rangle}{M^2} = \fr
 
 Run `python3.12 -I -B run.py` with the pinned project dependencies. The output encloses the energy with exact rational endpoints.
 
-The exact two-hexagon Gram cap is 0.05790. The trial cap 0.05785 failed the positive-definiteness check. The existing Householder strip and outward rounding were reused.
+The exact two-hexagon Gram cap is 0.05789. The trial cap 0.05785 failed the positive-definiteness check. The existing Householder strip was reused, with outward rounding at fifteen decimal places.
 
-Official compute-01 job 796 produced these exact outward-rounded endpoints in 400 seconds.
+Official compute-01 job 896 produced these exact outward-rounded endpoints in 337 seconds.

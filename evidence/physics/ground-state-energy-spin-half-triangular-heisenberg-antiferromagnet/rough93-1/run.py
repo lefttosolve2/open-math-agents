@@ -1136,7 +1136,7 @@ ROOTS = {'k5_wave3_par-1': [-0.5573479077352035],
                    -0.5559766963352666, -0.5534800767098838, -0.5513731475829957, -0.5482502840293574,
                    -0.5454667192805346]}
 PAD = .000020
-GRAM_CAP = '0.05790'
+GRAM_CAP = '0.05789'
 
 def reflection_action(pts,masks,frames,cols):
     axis = lambda p:(p[0]+p[1],-p[1])
@@ -5752,8 +5752,8 @@ def main():
     if not (bound_lo < bound_hi):
         raise RuntimeError("Invalid interval: lower bound >= upper bound")
 
-    lo_str = _frac_floor_dec(bound_lo, 12)
-    hi_str = _frac_ceil_dec(bound_hi, 12)
+    lo_str = _frac_floor_dec(bound_lo, 15)
+    hi_str = _frac_ceil_dec(bound_hi, 15)
     if not (Fraction(lo_str) <= bound_lo < bound_hi <= Fraction(hi_str)):
         raise RuntimeError("Outward decimal bracket verification failed")
     if not (Fraction(lo_str) >= Fraction("-0.59014") and Fraction(hi_str) <= Fraction("-0.54332")):
