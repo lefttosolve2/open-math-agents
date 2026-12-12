@@ -1,5 +1,6 @@
 import OMAStatements.S_arxiv_2012_10759
 import Mathlib
+open OMA.S_arxiv_2012_10759
 
 theorem Yden (c V : ℝ) (hc : 0 < c) :
     HasDerivAt (fun a : ℝ => Real.sqrt (c ^ 2 + (a * V) ^ 2) ^ 3) 0 0 := by
@@ -18,9 +19,9 @@ theorem Yterm (N : ℝ → ℝ) (N' : ℝ) (hN : HasDerivAt N N' 0) (c V : ℝ) 
   ring
 
 theorem Ysin_pos (n j : ℕ) (hj : j ∈ Finset.Ico 1 n) :
-    0 < Real.sin (OMA.S_arxiv_2012_10759.halfAngle n j) := by
+    0 < Real.sin (halfAngle n j) := by
   rw [Finset.mem_Ico] at hj
-  unfold OMA.S_arxiv_2012_10759.halfAngle
+  unfold halfAngle
   have hn : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   apply Real.sin_pos_of_pos_of_lt_pi
   · have : (0 : ℝ) < j := by exact_mod_cast (show 0 < j by omega)
@@ -30,10 +31,10 @@ theorem Ysin_pos (n j : ℕ) (hj : j ∈ Finset.Ico 1 n) :
     nlinarith [Real.pi_pos]
 
 theorem Yrefl (n k : ℕ) :
-    ∑ j ∈ Finset.Ico 1 n, Real.sin (2 * k * OMA.S_arxiv_2012_10759.halfAngle n j) /
-      Real.sin (OMA.S_arxiv_2012_10759.halfAngle n j) ^ 3 = 0 := by
-  set F : ℕ → ℝ := fun j => Real.sin (2 * k * OMA.S_arxiv_2012_10759.halfAngle n j) /
-      Real.sin (OMA.S_arxiv_2012_10759.halfAngle n j) ^ 3 with hF
+    ∑ j ∈ Finset.Ico 1 n, Real.sin (2 * k * halfAngle n j) /
+      Real.sin (halfAngle n j) ^ 3 = 0 := by
+  set F : ℕ → ℝ := fun j => Real.sin (2 * k * halfAngle n j) /
+      Real.sin (halfAngle n j) ^ 3 with hF
   have hr : ∑ j ∈ Finset.Ico 1 n, F (n - j) = ∑ j ∈ Finset.Ico 1 n, F j := by
     rcases Nat.eq_zero_or_pos n with h | h
     · subst h; simp
@@ -43,14 +44,14 @@ theorem Yrefl (n k : ℕ) :
     intro j hj
     rw [Finset.mem_Ico] at hj
     have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
-    have ha : OMA.S_arxiv_2012_10759.halfAngle n (n - j) =
-        Real.pi - OMA.S_arxiv_2012_10759.halfAngle n j := by
-      unfold OMA.S_arxiv_2012_10759.halfAngle
+    have ha : halfAngle n (n - j) =
+        Real.pi - halfAngle n j := by
+      unfold halfAngle
       rw [Nat.cast_sub (by omega)]
       field_simp
     simp only [hF, ha, Real.sin_pi_sub]
-    have : 2 * (k : ℝ) * (Real.pi - OMA.S_arxiv_2012_10759.halfAngle n j) =
-        ((2 * k : ℕ) : ℝ) * Real.pi - 2 * k * OMA.S_arxiv_2012_10759.halfAngle n j := by
+    have : 2 * (k : ℝ) * (Real.pi - halfAngle n j) =
+        ((2 * k : ℕ) : ℝ) * Real.pi - 2 * k * halfAngle n j := by
       push_cast; ring
     rw [this, Real.sin_sub, Real.sin_nat_mul_pi, Real.cos_nat_mul_pi]
     have he : (-1 : ℝ) ^ (2 * k) = 1 := by rw [pow_mul]; simp
@@ -62,15 +63,15 @@ theorem Yrefl (n k : ℕ) :
   linarith
 
 theorem Yident (n k j : ℕ) (t : ℝ) (hj : j ∈ Finset.Ico 1 n) :
-    OMA.S_arxiv_2012_10759.verticalDifference n k j t / OMA.S_arxiv_2012_10759.chord n j ^ 3 =
-      (1 / 4) * (Real.sin (k * OMA.S_arxiv_2012_10759.halfAngle n j) ^ 2 /
-        Real.sin (OMA.S_arxiv_2012_10759.halfAngle n j) ^ 3) * Real.sin t -
-      (1 / 8) * Real.cos t * (Real.sin (2 * k * OMA.S_arxiv_2012_10759.halfAngle n j) /
-        Real.sin (OMA.S_arxiv_2012_10759.halfAngle n j) ^ 3) := by
+    verticalDifference n k j t / chord n j ^ 3 =
+      (1 / 4) * (Real.sin (k * halfAngle n j) ^ 2 /
+        Real.sin (halfAngle n j) ^ 3) * Real.sin t -
+      (1 / 8) * Real.cos t * (Real.sin (2 * k * halfAngle n j) /
+        Real.sin (halfAngle n j) ^ 3) := by
   have hs := (Ysin_pos n j hj).ne'
-  unfold OMA.S_arxiv_2012_10759.verticalDifference OMA.S_arxiv_2012_10759.chord
-    OMA.S_arxiv_2012_10759.delay
-  set θ := OMA.S_arxiv_2012_10759.halfAngle n j
+  unfold verticalDifference chord
+    delay
+  set θ := halfAngle n j
   have h1 : 2 * (k : ℝ) * θ = 2 * (k * θ) := by ring
   rw [h1, Real.sin_add, Real.cos_two_mul, Real.cos_sq']
   field_simp
@@ -78,39 +79,39 @@ theorem Yident (n k j : ℕ) (t : ℝ) (hj : j ∈ Finset.Ico 1 n) :
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2012_10759.main := by
   intro n k t i hn
-  unfold OMA.S_arxiv_2012_10759.verticalForce
-  have hc : ∀ j ∈ Finset.Ico 1 n, 0 < OMA.S_arxiv_2012_10759.chord n j := fun j hj => by
-    unfold OMA.S_arxiv_2012_10759.chord; have := Ysin_pos n j hj; positivity
+  unfold verticalForce
+  have hc : ∀ j ∈ Finset.Ico 1 n, 0 < chord n j := fun j hj => by
+    unfold chord; have := Ysin_pos n j hj; positivity
   fin_cases i
   · have hd := HasDerivAt.fun_sum (u := Finset.Ico 1 n) (fun j hj =>
-      Yterm (fun a => OMA.S_arxiv_2012_10759.numerator n k j t a 0) 0
+      Yterm (fun a => numerator n k j t a 0) 0
         (by
-          have : (fun a => OMA.S_arxiv_2012_10759.numerator n k j t a 0) =
-              fun _ => 1 - Real.cos (2 * OMA.S_arxiv_2012_10759.halfAngle n j) := by
-            funext a; simp [OMA.S_arxiv_2012_10759.numerator]
+          have : (fun a => numerator n k j t a 0) =
+              fun _ => 1 - Real.cos (2 * halfAngle n j) := by
+            funext a; simp [numerator]
           rw [this]; exact hasDerivAt_const _ _)
-        _ (OMA.S_arxiv_2012_10759.verticalDifference n k j t) (hc j hj))
+        _ (verticalDifference n k j t) (hc j hj))
     exact hd.congr_deriv (by simp)
   · have hd := HasDerivAt.fun_sum (u := Finset.Ico 1 n) (fun j hj =>
-      Yterm (fun a => OMA.S_arxiv_2012_10759.numerator n k j t a 1) 0
+      Yterm (fun a => numerator n k j t a 1) 0
         (by
-          have : (fun a => OMA.S_arxiv_2012_10759.numerator n k j t a 1) =
-              fun _ => -Real.sin (2 * OMA.S_arxiv_2012_10759.halfAngle n j) := by
-            funext a; simp [OMA.S_arxiv_2012_10759.numerator]
+          have : (fun a => numerator n k j t a 1) =
+              fun _ => -Real.sin (2 * halfAngle n j) := by
+            funext a; simp [numerator]
           rw [this]; exact hasDerivAt_const _ _)
-        _ (OMA.S_arxiv_2012_10759.verticalDifference n k j t) (hc j hj))
+        _ (verticalDifference n k j t) (hc j hj))
     exact hd.congr_deriv (by simp)
   · have hd := HasDerivAt.fun_sum (u := Finset.Ico 1 n) (fun j hj =>
-      Yterm (fun a => OMA.S_arxiv_2012_10759.numerator n k j t a 2)
-        (OMA.S_arxiv_2012_10759.verticalDifference n k j t)
+      Yterm (fun a => numerator n k j t a 2)
+        (verticalDifference n k j t)
         (by
-          have : (fun a => OMA.S_arxiv_2012_10759.numerator n k j t a 2) =
-              fun a => a * OMA.S_arxiv_2012_10759.verticalDifference n k j t := by
-            funext a; simp [OMA.S_arxiv_2012_10759.numerator]
+          have : (fun a => numerator n k j t a 2) =
+              fun a => a * verticalDifference n k j t := by
+            funext a; simp [numerator]
           rw [this]
           exact ((hasDerivAt_id (0 : ℝ)).mul_const _).congr_deriv (by simp))
-        _ (OMA.S_arxiv_2012_10759.verticalDifference n k j t) (hc j hj))
+        _ (verticalDifference n k j t) (hc j hj))
     refine hd.congr_deriv ?_
     rw [Finset.sum_congr rfl (fun j hj => Yident n k j t hj), Finset.sum_sub_distrib,
       ← Finset.mul_sum, Yrefl, mul_zero, sub_zero, ← Finset.sum_mul, ← Finset.mul_sum]
-    simp [OMA.S_arxiv_2012_10759.sk]
+    simp [sk]

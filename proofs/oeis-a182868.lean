@@ -1,14 +1,15 @@
 import OMAStatements.S_oeis_a182868
+open OMA.S_oeis_a182868
 
 /-!
 # OEIS A182868: Quadratic Ulam spiral labels on cardinal axes
 
-Proves `OMA.S_oeis_a182868.Statement` by computing closed-form quadratic coordinates for
+Proves `Statement` by computing closed-form quadratic coordinates for
 `corner (4 * m + q)` (`q : Fin 4`) and verifying the `At` witnesses for `r = 0` by `decide`
 and for `r = r' + 1` across all 16 pairs `(f, j : Fin 4)`.
 -/
 
-namespace OMA.S_oeis_a182868.Proof
+namespace Proof
 
 private lemma dir_four_mul_add (m q : ℕ) :
     dir (4 * m + q) = dir q := by
@@ -210,54 +211,54 @@ private lemma at_of_witness (f j : Fin 4) (r' : ℕ) (org st : ℤ) (pos : ℤ �
   · rw [corner_eq, dir_four_mul_add, dirVal_eq]
     exact hpos
 
-end OMA.S_oeis_a182868.Proof
+end Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a182868.main := by
   intro f j r
   cases r with
   | zero =>
       constructor
-      · refine ⟨(OMA.S_oeis_a182868.Proof.wSite0 f j).1,
-          (OMA.S_oeis_a182868.Proof.wSite0 f j).2, ?_, ?_, ?_⟩ <;>
+      · refine ⟨(Proof.wSite0 f j).1,
+          (Proof.wSite0 f j).2, ?_, ?_, ?_⟩ <;>
           fin_cases f <;> fin_cases j <;> decide
-      · refine ⟨(OMA.S_oeis_a182868.Proof.wFixed0 f j).1,
-          (OMA.S_oeis_a182868.Proof.wFixed0 f j).2, ?_, ?_, ?_⟩ <;>
+      · refine ⟨(Proof.wFixed0 f j).1,
+          (Proof.wFixed0 f j).2, ?_, ?_, ?_⟩ <;>
           fin_cases f <;> fin_cases j <;> decide
   | succ r' =>
       constructor
-      · rw [OMA.S_oeis_a182868.Proof.centerVal_eq,
-          OMA.S_oeis_a182868.Proof.strideVal_eq,
-          OMA.S_oeis_a182868.Proof.siteSucc_eq]
-        refine OMA.S_oeis_a182868.Proof.at_of_witness f j r' _ _ _
-          (OMA.S_oeis_a182868.Proof.wSite1 f j).1
-          (OMA.S_oeis_a182868.Proof.wSite1 f j).2.1
-          (OMA.S_oeis_a182868.Proof.wSite1 f j).2.2 ?_ ?_ ?_
+      · rw [Proof.centerVal_eq,
+          Proof.strideVal_eq,
+          Proof.siteSucc_eq]
+        refine Proof.at_of_witness f j r' _ _ _
+          (Proof.wSite1 f j).1
+          (Proof.wSite1 f j).2.1
+          (Proof.wSite1 f j).2.2 ?_ ?_ ?_
         · fin_cases f <;> fin_cases j <;>
-            (dsimp only [OMA.S_oeis_a182868.Proof.wSite1]; omega)
+            (dsimp only [Proof.wSite1]; omega)
         · fin_cases f <;> fin_cases j <;>
-            (dsimp only [OMA.S_oeis_a182868.Proof.wSite1, OMA.S_oeis_a182868.Proof.cVal,
-              OMA.S_oeis_a182868.Proof.fSub, OMA.S_oeis_a182868.Proof.gcdVal,
-              OMA.S_oeis_a182868.Proof.centerVal, OMA.S_oeis_a182868.Proof.strideVal,
-              OMA.S_oeis_a182868.Proof.corner4];
+            (dsimp only [Proof.wSite1, Proof.cVal,
+              Proof.fSub, Proof.gcdVal,
+              Proof.centerVal, Proof.strideVal,
+              Proof.corner4];
              push_cast; ring)
         · fin_cases f <;> fin_cases j <;>
-            (dsimp only [OMA.S_oeis_a182868.Proof.wSite1, OMA.S_oeis_a182868.Proof.siteSucc,
-              OMA.S_oeis_a182868.Proof.corner4, OMA.S_oeis_a182868.Proof.dirVal];
+            (dsimp only [Proof.wSite1, Proof.siteSucc,
+              Proof.corner4, Proof.dirVal];
              ext <;> push_cast <;> ring)
-      · rw [OMA.S_oeis_a182868.Proof.strideVal_eq,
-          OMA.S_oeis_a182868.Proof.fixedSucc_eq]
-        refine OMA.S_oeis_a182868.Proof.at_of_witness f j r' _ _ _
-          (OMA.S_oeis_a182868.Proof.wFixed1 f j).1
-          (OMA.S_oeis_a182868.Proof.wFixed1 f j).2.1
-          (OMA.S_oeis_a182868.Proof.wFixed1 f j).2.2 ?_ ?_ ?_
+      · rw [Proof.strideVal_eq,
+          Proof.fixedSucc_eq]
+        refine Proof.at_of_witness f j r' _ _ _
+          (Proof.wFixed1 f j).1
+          (Proof.wFixed1 f j).2.1
+          (Proof.wFixed1 f j).2.2 ?_ ?_ ?_
         · fin_cases f <;> fin_cases j <;>
-            (dsimp only [OMA.S_oeis_a182868.Proof.wFixed1]; omega)
+            (dsimp only [Proof.wFixed1]; omega)
         · fin_cases f <;> fin_cases j <;>
-            (dsimp only [OMA.S_oeis_a182868.Proof.wFixed1, OMA.S_oeis_a182868.Proof.cVal,
-              OMA.S_oeis_a182868.Proof.fSub, OMA.S_oeis_a182868.Proof.gcdVal,
-              OMA.S_oeis_a182868.Proof.strideVal, OMA.S_oeis_a182868.Proof.corner4];
+            (dsimp only [Proof.wFixed1, Proof.cVal,
+              Proof.fSub, Proof.gcdVal,
+              Proof.strideVal, Proof.corner4];
              push_cast; ring)
         · fin_cases f <;> fin_cases j <;>
-            (dsimp only [OMA.S_oeis_a182868.Proof.wFixed1, OMA.S_oeis_a182868.Proof.fixedSucc,
-              OMA.S_oeis_a182868.Proof.corner4, OMA.S_oeis_a182868.Proof.dirVal];
+            (dsimp only [Proof.wFixed1, Proof.fixedSucc,
+              Proof.corner4, Proof.dirVal];
              ext <;> push_cast <;> ring)
