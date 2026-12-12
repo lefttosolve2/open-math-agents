@@ -26,13 +26,8 @@ private theorem inverse_growth (H : PS) (h0 : coeff 0 H = 1) (h1 : coeff 1 H = -
   let c := fun n => coeff n H⁻¹
   change ∀ n, 0 < c n ∧ (∑ j ∈ range (n + 1), c j) ≤ 3 * c n ∧
     (1 ≤ n → (3 / 2 : ℚ) * c (n - 1) ≤ c n)
-  have hc0 : c 0 = 1 := by
-    simp only [c, coeff_zero_eq_constantCoeff_apply, constantCoeff_inv]
-    rw [← coeff_zero_eq_constantCoeff_apply, h0, inv_one]
-  have hmul : H * H⁻¹ = 1 := by
-    apply PowerSeries.mul_inv_cancel
-    rw [← coeff_zero_eq_constantCoeff_apply, h0]
-    norm_num
+  have hc0 : c 0 = 1 := by aesop
+  have hmul : H * H⁻¹ = 1 := by simp_all
   have recurrence (n : ℕ) (hn : 1 ≤ n) :
       c n = 2 * c (n - 1) -
         ∑ j ∈ range (n - 5), coeff (6 + j) H * c (n - (6 + j)) := by
@@ -77,16 +72,8 @@ private theorem inverse_growth (H : PS) (h0 : coeff 0 H = 1) (h1 : coeff 1 H = -
             intro j hj
             exact mul_le_of_le_one_left (ih _ (by omega)).1.le (hlarge _ (by omega))
           _ = _ := hsum
-          _ ≤ 3 * c (n - 6) := by
-            rw [show n - 5 = n - 6 + 1 by omega]
-            exact (ih _ (by omega)).2.1
-          _ ≤ 1 / 2 * c (n - 1) := by
-            have hs (i : ℕ) (hi : 1 ≤ i) (hi' : i ≤ 5) :
-                (3 / 2 : ℚ) * c (n - (i+1)) ≤ c (n - i) := by
-              simpa only [Nat.sub_sub] using (ih (n - i) (by omega)).2.2 (by omega)
-            linarith [hs 1 (by decide) (by decide), hs 2 (by decide) (by decide),
-              hs 3 (by decide) (by decide), hs 4 (by decide) (by decide),
-              hs 5 (by decide) (by decide), (ih (n-6) (by omega)).1]
+          _ ≤ 3 * c (n - 6) := by grind
+          _ ≤ 1 / 2 * c (n - 1) := by grind
       · rw [show n - 5 = 0 by omega, sum_range_zero]
         positivity
     have hg : (3 / 2 : ℚ) * c (n - 1) ≤ c n := by
@@ -115,7 +102,7 @@ private theorem floor_weight (r : ℝ) (n k : ℕ)
     weight r n = k := by
   have he : ⌊((n : ℝ) + 1) * r⌋ = (k : ℤ) := by
     apply Int.floor_eq_iff.mpr
-    exact ⟨by simpa using hl, by simpa using hu⟩
+    tauto
   simp [weight, he]
 
 private theorem floor_diff {r : ℝ} (hlo : 1 ≤ r) (hhi : r < 2) (n : ℕ) :
@@ -161,11 +148,9 @@ private theorem monotone_of_ratio {r : ℝ} (hlo : (3 / 2 : ℝ) ≤ r) (hhi : r
       - (if 2 ≤ i then (-1)^(i-2) * weight r (i-2) else 0)
       - (if 3 ≤ i then (-1)^(i-3) * weight r (i-3) else 0) := by
     simp only [H, coeff_multiplier, denominator, coeff_mk]
-  have h0 : coeff 0 H = 1 := by rw [hcoeff]; norm_num [w0]
-  have h1 : coeff 1 H = -2 := by rw [hcoeff]; norm_num [w0,w1]
-  have hsmall : ∀ j, 2 ≤ j → j ≤ 5 → coeff j H = 0 := by
-    intro j hj hj'
-    interval_cases j <;> rw [hcoeff] <;> norm_num [w0,w1,w2,w3,w4,w5]
+  have h0 : coeff 0 H = 1 := by grind
+  have h1 : coeff 1 H = -2 := by grind
+  have hsmall : ∀ j, 2 ≤ j → j ≤ 5 → coeff j H = 0 := by grind
   have hlarge : ∀ j, 6 ≤ j → coeff j H ≤ 1 := by
     intro j hj
     let n := j-3

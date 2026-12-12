@@ -29,8 +29,7 @@ lemma coboundary_three {G : Type} (f : (Fin 3 → G) → ZMod 2) (a b c d : G) :
     fin_cases i <;> rfl
   rw [h₀, h₁, h₂, h₃]
 
-lemma add_self (x : ZMod 2) : x + x = 0 := by
-  rw [← two_mul, show (2 : ZMod 2) = 0 by decide, zero_mul]
+lemma add_self (x : ZMod 2) : x + x = 0 := by grind
 
 end GaloisCup
 
@@ -45,10 +44,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_219743.main) := by
   have hs₂ : s * s = 1 := by
     ext x
     exact Complex.conj_conj x
-  have hsInv : s⁻¹ = s := by
-    calc
-      s⁻¹ = s⁻¹ * (s * s) := by rw [hs₂, mul_one]
-      _ = s := by rw [← mul_assoc, inv_mul_cancel, one_mul]
+  have hsInv : s⁻¹ = s := by rfl
   have hs : sign (k := ℝ) Complex.I s = 1 := by
     unfold sign
     apply if_neg
@@ -78,17 +74,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_219743.main) := by
   have hC := hδ ![1,s,s,s]
   rw [coboundary_three, cup_three, h₂] at hC
   simp only [inv_one, one_mul, inv_mul_cancel, hs, hid, mul_zero] at hC
-  have hCancel (a b : ZMod 2) (hab : a + b = 0) : a = b := by
-    calc
-      a = (a + b) + b := by rw [add_assoc, GaloisCup.add_self, add_zero]
-      _ = b := by rw [hab, zero_add]
+  have hCancel (a b : ZMod 2) (hab : a + b = 0) : a = b := by grind
   have hB' : f ![1,1,s] = f ![1,1,1] := hCancel _ _ hB
-  have hC' : f ![1,1,1] = f ![1,s,s] := by
-    apply hCancel
-    calc
-      _ = f ![1,1,1] + (f ![1,s,s] + f ![1,s,s]) + f ![1,s,s] := by
-        rw [GaloisCup.add_self, add_zero]
-      _ = 0 := by rw [← add_assoc]; exact hC
+  have hC' : f ![1,1,1] = f ![1,s,s] := by grind
   rw [hB', hC'] at hA
   rw [add_assoc (f ![1,s,1]), GaloisCup.add_self, add_zero, GaloisCup.add_self] at hA
   exact zero_ne_one hA

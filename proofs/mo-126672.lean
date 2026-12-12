@@ -32,28 +32,19 @@ private theorem compressAxis {I : Type*} [Fintype I] (x w : I → ℝ)
     (mem_family i _).1 (exists_best i).choose_spec.1
   have maximal (i : I) (s : Finset I) (hs : valid i s) : length s ≤ length (best i) :=
     (exists_best i).choose_spec.2 s ((mem_family i s).2 hs)
-  have fresh (i : I) : i ∉ best i := by
-    intro hi
-    have h := (good i).2 i hi
-    exact (not_lt_of_ge h) (lt_add_of_pos_right _ (hw i))
+  have fresh (i : I) : i ∉ best i := by grind
   have append_length (i : I) :
       length (insert i (best i)) = length (best i) + w i := by
     simp [length, Finset.sum_insert (fresh i), add_comm]
   refine ⟨fun i => length (best i), ?_, fun i => (good i).1,
     fun i => ⟨best i, rfl⟩, fun i => ⟨insert i (best i), (append_length i).symm⟩, ?_⟩
-  · intro i
-    have h := maximal i ∅ (empty_valid i)
-    simpa [length] using h
+  · grind
   · intro i j hij
     rw [← append_length]
     apply maximal
     constructor
-    · rw [append_length]
-      exact (add_le_add (good i).1 (le_refl (w i))).trans hij
-    · intro k hk
-      rcases Finset.mem_insert.mp hk with rfl | hk
-      · exact hij
-      · exact ((good i).2 k hk).trans ((le_add_of_nonneg_right (hw i).le).trans hij)
+    · grind
+    · grind
 
 /-- The largest grid value below the old dimension dominates all compressed
 edges that fit within that dimension. The lower bound also covers unused types. -/
@@ -92,18 +83,12 @@ private theorem compressPacking {Item Sheet TypeIndex : Type*} [Fintype Item] [F
   choose H hHg hHlo hHle hHedge using
     fun t => gridFloor (subsetSums h) (minH t) (p.height t) (bounds t).2.2.1
   refine ⟨⟨x, y, W, H⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩
-  · exact fun t => ⟨hWlo t, (hWle t).trans (bounds t).2.1, hHlo t,
-      (hHle t).trans (bounds t).2.2.2⟩
+  · grind
   · intro i
     exact ⟨hx0 i, hy0 i,
       hWedge _ _ (gridOfSum w (hxe i)) ((add_le_add (hxl i) le_rfl).trans (fits i).2.2.1),
       hHedge _ _ (gridOfSum h (hye i)) ((add_le_add (hyl i) le_rfl).trans (fits i).2.2.2)⟩
-  · intro i j hne hs
-    rcases sep i j hne hs with h1 | h2 | h3 | h4
-    · exact Or.inl (hxs _ _ h1)
-    · exact Or.inr (Or.inl (hxs _ _ h2))
-    · exact Or.inr (Or.inr (Or.inl (hys _ _ h3)))
-    · exact Or.inr (Or.inr (Or.inr (hys _ _ h4)))
+  · grind
   · exact fun i => ⟨gridOfSum w (hxg i), gridOfSum h (hyg i)⟩
   · exact fun t => ⟨hWg t, hHg t⟩
   · exact fun i => ⟨hxl i, hyl i⟩
