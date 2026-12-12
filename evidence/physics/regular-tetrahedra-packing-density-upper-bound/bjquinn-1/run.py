@@ -1653,20 +1653,26 @@ def other_bodies(price,h,pay,extra=0):
         if b>e or c>f or 8*a*a+max(0,a-3*e)**2>=8*h*h:
             continue
         count+=1
+        bonus=extra*W
+        if extra:
+            q=max(0,b+c-d,a-e-f)
+            xys=max(0,b,-e)**2+max(0,c,-f)**2
+            if 3*(a*a+xys+q*q)*10000>4*(144*C)**2:
+                bonus=0
         v=radial(-a,e,h,True)
-        if occupied(price,d,b,c)>=pay*v+extra*W:
+        if occupied(price,d,b,c)>=pay*v+bonus:
             continue
         if e>=0 and f>=0:
             v+=radial(-a,f,h,True)+radial(-e,-f,h,True)
             v-=(2*h**3-3*a*h*h+a**3)*W//(4*h**3)
-            if occupied(price,d,b,c)>=pay*v+extra*W:
+            if occupied(price,d,b,c)>=pay*v+bonus:
                 continue
         # Trihedral region contained in a cone from its vertex.
         d2=3*((a+abs(e)+abs(f))**2+a*a+e*e+f*f)
         v=divup(43871*W*(h+isqrt(d2)//2+1)**3,10**6*h**3)
-        if occupied(price,d,b,c)>=pay*v+extra*W:
+        if occupied(price,d,b,c)>=pay*v+bonus:
             continue
-        require(count<=100000)
+        require(count<=350000)
         stack.extend(halve(lo,hi))
     print('Nonedge checks',count,flush=True)
 
@@ -1690,14 +1696,20 @@ def affected_edges(price,h,mt,pay,credit,extra=0):
         if w>L:
             continue
         count+=1
-        q=816*(mt-b+w)//1000-divup(X+Y,2)
+        Z=mt-b+w
+        if extra:
+            # The measured radius cannot exceed 87/236 of the end distance.
+            need2=z2//8+max(0,w-b)**2
+            Z=max(Z,w-b+236*isqrt(need2)//87)
+            Z=max(Z,isqrt((236**2-87**2)*(z2//8+(236**2-87**2)*w*w//(4*236**2)))//87)
+        q=816*Z//1000-divup(X+Y,2)
         v=radial(X,Y,h,True)
         need=pay*v+divup(credit*W*L,2*C)
-        if extra and w<=36*C//100:
+        if extra and Z<=144*C//100:
             need+=extra*W
         if occupied(price,-x,y,q)>=need:
             continue
-        require(count<=200000)
+        require(count<=650000)
         if q>=H:
             stack.extend([(l+[w],u+[L]) for l,u in halve([x,y],[X,Y])])
         else:
@@ -1794,22 +1806,23 @@ def packing():
     other_bodies(price,h,pay)
     affected_edges(price,h,mt,pay,credit)
     # Test II at a void point. Use the same sign convention as test I.
-    price2=[(160*C//100,300),(210*C//100,180),(243*C//100,816)]
-    pay2,credit2,extra=296,191,5
-    h2,mt2=80*C//100,2142*C//1000
+    price2=[(r*C//100,k) for r,k in [(122,410),(160,2000),(188,1280),
+            (215,3210),(236,1320),(251,3330),(268,1480)]]
+    pay2,credit2,extra=3030,1910,50
+    h2,mt2=80*C//100,210*C//100
     require(price2==sorted(price2) and all(k>0 and r>3*h2//2 for r,k in price2))
-    require(sum(k for r,k in price2)==1000+pay2)
+    require(sum(k for r,k in price2)==10000+pay2)
     other_bodies(price2,h2,pay2,extra)
     affected_edges(price2,h2,mt2,pay2,credit2,extra)
     # Test III for the convolution error. More than one edge can contribute.
-    expanded_edges(190*C//100,119*C//100,125)
+    expanded_edges(190*C//100,11666*C//10000,135)
     H,h,mt=Q(H,C),Q(h,C),Q(mt,C)
     lam,g=Q(pay,1000),Q(credit,1000)
-    mt2,T,G=Q(mt2,C),Q(price2[-1][0],C),Q(credit2,1000)
-    h2,lam2=Q(h2,C),Q(pay2,1000)
+    mt2,T,G=Q(mt2,C),Q(price2[-1][0],C),Q(credit2,10000)
+    h2,lam2=Q(h2,C),Q(pay2,10000)
     D=Q(".365")*scale
     require(D==Q(73,236))
-    last=4000
+    last=4050
     rmax=Q(last,50000)
     Rmax=scale*rmax
     rho=t*Rmax
@@ -1821,7 +1834,7 @@ def packing():
     require(0<h<H and 3*H*rmax<Q(".816") and H>3*h/2)
     outer=(1+h2)*rho
     require(3*T*rho<Q('.816') and 3*Q('1.90')*outer<Q('.816'))
-    require(trim>=Q('1.19')*outer and outer>Rmax)
+    require(trim>=Q('1.1666')*outer and outer>Rmax)
     require(D+1<mt and (H+D)*rmax<Q(".816"))
     A0=numerator(price,pay)/1000
     require(A0>0)
@@ -1839,10 +1852,10 @@ def packing():
     # An active vertex reserves extra area in test II.
     d=(h+D)*rmax
     require(2*d<1 and d+T*rho<Q(".816"))
-    require(d+rho<Q(".816") and d+rho-trim<=Q(".36")*rho)
-    bonus=Q(extra,1000)
-    require(all(d<Q(R,C)*rho for R,k in price2))
-    area=sum(Q(k,1000)*omega*(1-d/(Q(R,C)*rho))**2 for R,k in price2)
+    require(d+rho<Q(".816") and d<Q("1.44")*rho)
+    bonus=Q(extra,10000)
+    require(t*scale/2==Q(87,236))
+    area=sum(Q(k,10000)*omega*max(0,1-d/(Q(R,C)*rho))**2 for R,k in price2)
     require(area>bonus)
     L=2*rho/G
     penalty=eps*(scale/h)**3*2*lam/g*3*rmax
@@ -1850,14 +1863,14 @@ def packing():
     require(penalty<allowance)
     print("Cost and allowance, outward millionths",
           int(penalty*10**6)+1,int(allowance*10**6))
-    error=lam2*eps/(t*h2)**3*2*outer/Q(".125")
+    error=lam2*eps/(t*h2)**3*2*outer/Q(".135")
     print("Convolution error over L, upper millionths",int(error/L*10**6)+1)
     require(Q("1.414214")**2>2)
     beta=total*(4*P/3)*eps*12/(Q("1.414214")*(L+error))
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
     print("Reciprocal deficit, upper thousandths",int(1000*(1+beta)/beta)+1)
-    ceiling=Q(18049,18050)
+    ceiling=Q(17909,17910)
     require(1/(1+beta)<=ceiling)
     print(json.dumps({"interval":["4000/4671",str(ceiling)]}))
 
