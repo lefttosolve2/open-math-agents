@@ -163,35 +163,32 @@ private theorem noBalancedSigns (s : Fin 11 → Fin 11 → ℤ)
     (square : ∀ a b c d, G.Adj a b → G.Adj b c → G.Adj c d → G.Adj d a →
       ¬ G.Adj a c → ¬ G.Adj b d → a ≠ c → b ≠ d →
       s a b + s b c + s c d + s d a = 0) : False := by
-  have q0 := square 0 1 2 6
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have face (a b c d : Fin 11)
+      (hab : G.Adj a b := by decide) (hbc : G.Adj b c := by decide)
+      (hcd : G.Adj c d := by decide) (hda : G.Adj d a := by decide)
+      (nac : ¬ G.Adj a c := by decide) (nbd : ¬ G.Adj b d := by decide)
+      (hac : a ≠ c := by decide) (hbd : b ≠ d := by decide) :
+      s a b + s b c + s c d + s d a = 0 :=
+    square a b c d hab hbc hcd hda nac nbd hac hbd
+  have q0 := face 0 1 2 6
   rw [reverse 0 6 (by decide)] at q0
-  have q1 := square 0 1 5 4
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q1 := face 0 1 5 4
   rw [reverse 4 5 (by decide), reverse 0 4 (by decide)] at q1
-  have q2 := square 0 4 3 9
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q2 := face 0 4 3 9
   rw [reverse 3 4 (by decide), reverse 0 9 (by decide)] at q2
-  have q3 := square 0 6 10 9
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q3 := face 0 6 10 9
   rw [reverse 9 10 (by decide), reverse 0 9 (by decide)] at q3
-  have q4 := square 1 2 3 7
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q4 := face 1 2 3 7
   rw [reverse 1 7 (by decide)] at q4
-  have q5 := square 1 5 10 7
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q5 := face 1 5 10 7
   rw [reverse 7 10 (by decide), reverse 1 7 (by decide)] at q5
-  have q6 := square 2 3 4 8
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q6 := face 2 3 4 8
   rw [reverse 2 8 (by decide)] at q6
-  have q7 := square 2 6 10 8
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q7 := face 2 6 10 8
   rw [reverse 8 10 (by decide), reverse 2 8 (by decide)] at q7
-  have q8 := square 3 7 10 9
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q8 := face 3 7 10 9
   rw [reverse 9 10 (by decide), reverse 3 9 (by decide)] at q8
-  have q9 := square 4 5 10 8
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have q9 := face 4 5 10 8
   rw [reverse 8 10 (by decide), reverse 4 8 (by decide)] at q9
   have twice : 2 * (s 0 1 + s 1 2 + s 2 3 + s 3 4 - s 0 4) = 0 := by
     linear_combination q0 + q1 - q2 + q3 + q4 - q5 + q6 - q7 - q8 + q9

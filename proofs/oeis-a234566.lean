@@ -433,88 +433,67 @@ set_option maxRecDepth 2048 in
 private theorem strongWitness (m : ℕ) (hm : 1 ≤ m) :
     ∃ k : ℤ, 0 < k ∧ (∃ A B C : ℝ × ℝ, IsGridTriangle (m+1) A B C ∧
       area A B C = 1 / (k : ℝ)) ∧ strong m k := by
+  have sup (i j k t : ℕ)
+      (hi : i < m + 1 := by decide) (hj : j < m + 1 := by decide)
+      (hk : k < m + 1 := by decide) (ht : t < m + 1 := by decide)
+      (hne : i ≠ k ∨ j ≠ t := by decide) :
+      Supported (m + 1) (through i j k t) :=
+    support_through (n := m + 1) hi hj hk ht hne
   by_cases hsmall : m ≤ 9
   · interval_cases m
     · refine ⟨4, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 0) (j := 1) (k := 1) (t := 0)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 0) (k := 1) (t := 1)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 1) (j := 0) (k := 1) (t := 1)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 0 1 1 0)
+        (sup 0 0 1 1)
+        (sup 1 0 1 1)
         (by decide) (by decide)
     · refine ⟨30, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 0) (j := 1) (k := 2) (t := 0)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 1) (j := 0) (k := 2) (t := 1)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 1) (j := 0) (k := 2) (t := 2)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 0 1 2 0)
+        (sup 1 0 2 1)
+        (sup 1 0 2 2)
         (by decide) (by decide)
     · refine ⟨770, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 0) (j := 2) (k := 1) (t := 0)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 1) (k := 3) (t := 0)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 0) (k := 2) (t := 3)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 0 2 1 0)
+        (sup 0 1 3 0)
+        (sup 0 0 2 3)
         (by decide) (by decide)
     · refine ⟨5148, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 0) (j := 3) (k := 3) (t := 1)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 1) (k := 4) (t := 2)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 1) (j := 0) (k := 4) (t := 4)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 0 3 3 1)
+        (sup 0 1 4 2)
+        (sup 1 0 4 4)
         (by decide) (by decide)
     · refine ⟨30566, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 1) (j := 4) (k := 4) (t := 0)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 3) (k := 5) (t := 2)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 0) (k := 4) (t := 5)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 1 4 4 0)
+        (sup 0 3 5 2)
+        (sup 0 0 4 5)
         (by decide) (by decide)
     · refine ⟨89900, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 0) (j := 5) (k := 5) (t := 1)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 2) (k := 6) (t := 3)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 1) (j := 0) (k := 6) (t := 6)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 0 5 5 1)
+        (sup 0 2 6 3)
+        (sup 1 0 6 6)
         (by decide) (by decide)
     · refine ⟨219960, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 0) (j := 5) (k := 6) (t := 0)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 1) (k := 7) (t := 3)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 3) (j := 0) (k := 5) (t := 7)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 0 5 6 0)
+        (sup 0 1 7 3)
+        (sup 3 0 5 7)
         (by decide) (by decide)
     · refine ⟨614460, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 0) (j := 7) (k := 7) (t := 1)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 3) (k := 8) (t := 4)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 1) (j := 0) (k := 8) (t := 8)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 0 7 7 1)
+        (sup 0 3 8 4)
+        (sup 1 0 8 8)
         (by decide) (by decide)
     · refine ⟨1146596, by decide, ?_, by unfold strong; decide⟩
       exact witness
-        (support_through (i := 0) (j := 8) (k := 8) (t := 1)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 0) (j := 1) (k := 9) (t := 6)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
-        (support_through (i := 2) (j := 0) (k := 9) (t := 9)
-          (by decide) (by decide) (by decide) (by decide) (by decide))
+        (sup 0 8 8 1)
+        (sup 0 1 9 6)
+        (sup 2 0 9 9)
         (by decide) (by decide)
   · -- Use the largest even side-length q ≤ m. These three grid lines
     -- have D = 1 and give the required bound throughout q ≤ m ≤ q+1.
