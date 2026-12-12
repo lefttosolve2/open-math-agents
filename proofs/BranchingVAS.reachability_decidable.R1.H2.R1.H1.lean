@@ -68,8 +68,6 @@ def step (q:Raw) (s:Rows):Rows:=
 def layer (q:Raw):ℕ→ Rows
  | 0=>seeds q
  | n+1=>step q (layer q n)
-def accepts (q:Raw) (n:ℕ):Bool:=
- decide (normalize q.1 q.2.2.2.2∈ layer q n)
 private theorem normalize_code {d:ℕ} (v:Fin d→ ℤ):
   normalize d (List.ofFn v)=List.ofFn v:=by
  unfold normalize
@@ -137,109 +135,10 @@ private theorem complete (p:Input) {v:Fin p.1→ ℤ} (h:p.2.1.Reachable v):
       ⟨.inr ⟨_,advance (le_max_left m n) hm,_,advance (le_max_right m n) hn,
         r,hr,?_⟩,(nonneg_code w).mpr hc⟩)⟩
     simp only [vecOfList_ofFn,hw]
-private theorem accepts_spec (p:Input):
-  (∃ n,accepts (pack p) n=true)↔ Reach p:=by
- have test (n:ℕ):accepts (pack p) n=true↔ List.ofFn p.2.2∈ layer (pack p) n:=by
-  change decide (normalize p.1 (List.ofFn p.2.2)∈ layer (pack p) n)=true↔ _
-  rw [normalize_code,decide_eq_true_eq]
- simp only [test]
- refine ⟨?_,complete p⟩
- rintro ⟨n,hn⟩
- simpa only [Reach,vecOfList_ofFn] using sound p hn
 open Primrec
-private theorem pr_pack:Primrec pack:=by
- apply Primrec.encode_iff.mp
- exact (Primrec.encode:Primrec (Encodable.encode:Input→ ℕ))
-private theorem code_nat (n:ℕ):Encodable.encode (Int.ofNat n)=2* n:=rfl
-private theorem code_neg (n:ℕ):Encodable.encode (Int.negSucc n)=2* n+1:=rfl
-private theorem pr_sign:PrimrecPred (fun z:ℤ=>0≤ z):=by
- have he:PrimrecPred (fun z:ℤ=>Encodable.encode z % 2=0):=
-  Primrec.eq.comp (nat_mod.comp Primrec.encode (const 2)) (const 0)
- refine he.of_eq fun z=>?_
- cases z <;> simp only [code_nat,code_neg] <;>
-  simp only [Int.ofNat_eq_natCast,Int.negSucc_eq] <;> omega
 private def balance (z:ℤ):ℕ× ℕ:=
  if 0≤ z then (Encodable.encode z,0) else (0,Encodable.encode z+1)
-private theorem pr_balance:Primrec balance:=
- Primrec.ite pr_sign (Primrec.encode.pair (const 0))
-  ((const 0).pair (Primrec.succ.comp Primrec.encode))
-private theorem balance_spec (z:ℤ):
-  ((balance z).1:ℤ) - (balance z).2=2* z:=by
- cases z <;> simp only [balance,code_nat,code_neg] <;> split_ifs <;>
-  simp only [Int.ofNat_eq_natCast,Int.negSucc_eq] at* <;> push_cast <;> omega
-private theorem encode_difference (z:ℤ) (p n:ℕ) (h:(p:ℤ) - n=2* z):
-  p - n+(n - p - 1)=Encodable.encode z:=by
- cases z <;> simp only [code_nat,code_neg] <;>
-  simp only [Int.ofNat_eq_natCast,Int.negSucc_eq] at h <;> omega
-private theorem pr_int_add:Primrec₂ (fun a b:ℤ=>a+ b):=by
- have combine:Primrec₂ (fun p n:ℕ=>p - n+(n - p - 1)):=
-  (nat_add.comp (nat_sub.comp fst snd) (nat_sub.comp (nat_sub.comp snd fst) (const 1))).to₂
- have total {f:ℤ→ ℕ} (hf:Primrec f):Primrec₂ (fun a b=>f a+ f b):=
-  nat_add.comp₂ (hf.comp₂ .left) (hf.comp₂ .right)
- apply Primrec₂.encode_iff.mp
- refine (combine.comp₂ (total (fst.comp pr_balance)) (total (snd.comp pr_balance))).of_eq ?_
- intro a b
- apply encode_difference
- simp only [Nat.cast_add]
- have ha:=balance_spec a
- have hb:=balance_spec b
- omega
-private theorem pr_filter:Primrec (List.filter nonneg):=by
- have h:PrimrecPred (fun v:VecCode=>nonneg v=true):=
-  pr_sign.forall_mem_list.of_eq fun v=>by simp [nonneg,List.all_eq_true]
- simpa using Primrec.listFilter h
-private theorem pr_normalize:Primrec₂ normalize:=
- primrec_ofFn_vecOfList.of_eq fun d v=>ofFn_vecOfList d v
-private theorem pr_addCode {α:Type*} [Primcodable α] {d:α→ ℕ} {u v:α→ VecCode}
-  (hd:Primrec d) (hu:Primrec u) (hv:Primrec v):
-  Primrec (fun a=>addCode (d a) (u a) (v a)):=
- list_map (list_range.comp hd) (pr_int_add.comp₂
-  ((list_getD (0:ℤ)).comp₂ (hu.comp₂ .left) .right)
-  ((list_getD (0:ℤ)).comp₂ (hv.comp₂ .left) .right))
-private theorem pr_extend {α:Type*} [Primcodable α] {d:α→ ℕ} {s rules:α→ Rows}
-  {f:α→ VecCode→ VecCode} (hd:Primrec d) (hs:Primrec s) (hr:Primrec rules)
-  (hf:Primrec₂ f):Primrec (fun a=>extendRows (d a) (s a) (rules a) (f a)):=by
- unfold extendRows
- refine list_flatMap hs ?_
- exact (list_map (hr.comp fst) (pr_addCode (hd.comp (fst.comp fst))
-  (hf.comp (fst.comp fst) (snd.comp fst)) snd).to₂).to₂
-private theorem pr_seeds:Primrec seeds:=
- pr_filter.comp (list_map (fst.comp snd) (pr_normalize.comp₂ (fst.comp₂ .left) .right))
-private theorem pr_step:Primrec₂ step:=by
- have dim:Primrec (fun x:Raw× Rows=>x.1.1):=fst.comp fst
- have ur:Primrec (fun q:Raw=>q.2.2.1):=fst.comp (snd.comp snd)
- have br:Primrec (fun q:Raw=>q.2.2.2.1):=fst.comp (snd.comp (snd.comp snd))
- change Primrec (fun x:Raw× Rows=>step x.1 x.2)
- unfold step
- refine list_append.comp snd (pr_filter.comp (list_append.comp ?_ ?_))
- ·exact pr_extend dim snd (ur.comp fst) Primrec₂.right
- ·refine list_flatMap snd ?_
-  exact (pr_extend (dim.comp fst) (snd.comp fst) (br.comp (fst.comp fst))
-   (pr_addCode (dim.comp (fst.comp fst)) (snd.comp fst) snd).to₂).to₂
-private theorem pr_layer:Primrec₂ layer:=by
- have hs:Primrec₂ (fun q:Raw=>fun x:ℕ× Rows=>step q x.2):=
-  pr_step.comp₂ .left (snd.comp₂ .right)
- refine (nat_rec pr_seeds hs).of_eq fun q n=>?_
- induction n with
- | zero=>rfl
- | succ n ih=>exact congrArg (step q) ih
-private theorem pr_accepts:Primrec₂ accepts:=by
- have target:Primrec (fun q:Raw=>normalize q.1 q.2.2.2.2):=
-  pr_normalize.comp fst (snd.comp (snd.comp (snd.comp snd)))
- have mem:PrimrecRel (fun (l:Rows) (v:VecCode)=>v∈ l):=
-  (Primrec.eq (α:=VecCode)).exists_mem_list.of_eq fun l v=>by simp
- change Primrec (fun x:Raw× ℕ=>decide (normalize x.1.1 x.1.2.2.2.2∈ layer x.1 x.2))
- exact (mem.comp pr_layer (target.comp fst)).decide
 end REConstruction
-open REConstruction in
-theorem reach_re:REPred Reach:=by
-  have hf:Computable₂ (fun p n=>accepts (pack p) n):=
-    (pr_accepts.comp₂ (pr_pack.comp₂ .left) .right).to_comp
-  refine (Partrec.dom_re (Partrec.rfind hf.partrec₂)).of_eq fun p=>?_
-  rw [← accepts_spec p,Nat.rfind_dom]
-  exact exists_congr fun _ =>
-    ⟨fun h=>(Part.mem_some_iff.mp h.1).symm,
-     fun h=>⟨Part.mem_some_iff.mpr h.symm,fun {_} _=>trivial⟩⟩
 end BvasReach
 end
 section
@@ -250,26 +149,6 @@ structure Separators where
  computable:Computable₂ check
  sound:∀ p c,check p c=true→¬ Reach p
  complete:∀ p,¬ Reach p→ ∃ c,check p c=true
-theorem re_of_exists_check {q:Input→ Prop} (f:Input→ ℕ→ Bool) (hf:Computable₂ f)
-  (h:∀ a,q a↔ ∃ c,f a c=true):REPred q:=by
- have hpr:=Partrec.rfind hf.partrec₂
- refine (Partrec.dom_re hpr).of_eq fun a=>?_
- rw [h a]
- constructor
- ·intro hd
-  have hs:=Nat.rfind_spec (Part.get_mem hd)
-  exact ⟨_,(Part.mem_some_iff.1 hs).symm⟩
- ·rintro ⟨c,hc⟩
-  obtain ⟨n,hn, -⟩:=Nat.rfind_min' (p:=f a) hc
-  exact Part.dom_iff_mem.2 ⟨n,hn⟩
-theorem not_reach_re (S:Separators):REPred fun p=>¬ Reach p:=
- re_of_exists_check S.check S.computable fun p =>
-  ⟨S.complete p,fun ⟨c,hc⟩=>S.sound p c hc⟩
-theorem reach_computable (S:Separators):ComputablePred Reach:=
- ComputablePred.computable_iff_re_compl_re'.2 ⟨reach_re,not_reach_re S⟩
-theorem reachability_decidable_of (S:Separators):
-  ComputablePred fun p:Σ d:ℕ,Bvas d×(Fin d→ ℤ)=>p.2.1.Reachable p.2.2:=
- reach_computable S
 end BvasReach
 end
 section
@@ -285,20 +164,6 @@ def IsInductive (b:Bvas d) (I:Set (Fin d→ ℕ)):Prop:=
  (∀ a∈ b.1,∀ w,toZ w=a→ w∈ I) ∧
  (∀ v∈ I,∀ r∈ b.unaryRules,∀ w,toZ w=toZ v+ r→ w∈ I) ∧
  (∀ v₁∈ I,∀ v₂∈ I,∀ r∈ b.binaryRules,∀ w,toZ w=toZ v₁+ toZ v₂+ r→ w∈ I)
-theorem mem_of_reachable {b:Bvas d} {I:Set (Fin d→ ℕ)} (hI:IsInductive b I)
-    {t:Fin d→ ℤ} (ht:b.Reachable t):∃ w∈ I,toZ w=t:=by
-  induction ht with
-  | base hmem hcfg =>
-    exact ⟨_,hI.1 _ hmem _ (toZ_toN hcfg),toZ_toN hcfg⟩
-  | unary _ hr hcfg hw ih =>
-    obtain ⟨u,hu,rfl⟩:=ih
-    subst hw
-    exact ⟨_,hI.2.1 u hu _ hr _ (toZ_toN hcfg),toZ_toN hcfg⟩
-  | binary _ _ hr hcfg hw ih₁ ih₂ =>
-    obtain ⟨u₁,hu₁,rfl⟩:=ih₁
-    obtain ⟨u₂,hu₂,rfl⟩:=ih₂
-    subst hw
-    exact ⟨_,hI.2.2 u₁ hu₁ u₂ hu₂ _ hr _ (toZ_toN hcfg),toZ_toN hcfg⟩
 def Theorem33:Prop:=
   ∀ (d:ℕ) (b:Bvas d) (t:Fin d→ ℤ),¬ b.Reachable t →
     ∃ I:Set (Fin d→ ℕ),IsSemilinearSet I∧ IsInductive b I∧ ∀ w∈ I,toZ w≠ t
@@ -311,37 +176,6 @@ structure Checker where
  computable : @Computable₂ Input Code Bool _ prim _ check
  spec:∀ p c,check p c=true ↔
   IsInductive p.2.1 (denote p.1 c)∧ ∀ w∈ denote p.1 c,toZ w≠ p.2.2
-noncomputable def separators_of_checker (C:Checker) (h:Theorem33):Separators:=by
-  letI:=C.prim
-  exact
-  { check:=fun p n=>(Encodable.decode (α:=C.Code) n).elim false (C.check p)
-    computable:=by
-      have hd:Computable₂ fun (_:Input) (n:ℕ)=>Encodable.decode (α:=C.Code) n:=
-        Computable.decode.comp₂ Primrec₂.right.to_comp
-      refine Computable.of_eq (Computable.option_casesOn hd (Computable.const false)
-        (C.computable.comp₂ (Computable.fst.comp₂ Primrec₂.left.to_comp)
-          Primrec₂.right.to_comp)) fun x=>?_
-      dsimp only
-      cases Encodable.decode (α:=C.Code) x.2 <;> rfl
-    sound:=by
-      intro p n hn hreach
-      cases hdec:Encodable.decode (α:=C.Code) n with
-      | none=>simp [hdec] at hn
-      | some c =>
-        rw [hdec] at hn
-        obtain ⟨hI,hex⟩:=(C.spec p c).1 hn
-        obtain ⟨w,hw,hwt⟩:=mem_of_reachable hI hreach
-        exact hex w hw hwt
-    complete:=by
-      intro p hp
-      obtain ⟨I,hsl,hI,hex⟩:=h p.1 p.2.1 p.2.2 hp
-      obtain ⟨c,rfl⟩:=C.represent p.1 I hsl
-      refine ⟨Encodable.encode c,?_⟩
-      rw [Encodable.encodek]
-      exact (C.spec p c).2 ⟨hI,hex⟩ }
-theorem reachability_decidable_of_checker (C:Checker) (h:Theorem33):
-  ComputablePred fun p:Σ d:ℕ,Bvas d×(Fin d→ ℤ)=>p.2.1.Reachable p.2.2:=
- reachability_decidable_of (separators_of_checker C h)
 end BvasReach
 end
 section
@@ -353,9 +187,6 @@ abbrev LinearCode:=List ℕ× List (List ℕ)
 abbrev Code:=List LinearCode
 def vecOfListN (d:ℕ) (l:List ℕ):Fin d→ ℕ:=
  fun i=>l.getD i 0
-theorem vecOfListN_nil (d:ℕ):vecOfListN d []=0:=by
- funext i
- simp [vecOfListN]
 theorem vecOfListN_ofFn {d:ℕ} (v:Fin d→ ℕ):
   vecOfListN d (List.ofFn v)=v:=by
  funext i
@@ -417,15 +248,7 @@ theorem represent (d:ℕ) (I:Set (Fin d→ ℕ))
     refine ⟨f s,⟨s,hs,rfl⟩,?_⟩
     rw [hf s hs]
     exact hw
-theorem denote_nil (d:ℕ):denote d [] = ∅ := by
- ext w
- simp only [denote,Set.mem_setOf_eq,List.not_mem_nil,false_and,
-  exists_false,Set.mem_empty_iff_false]
 def zeroCode:Code:=[([],[])]
-theorem denote_zeroCode (d:ℕ):
-  denote d zeroCode=({0}:Set (Fin d→ ℕ)):=by
- ext w
- simp [denote,zeroCode,linearDenote,periods,vecOfListN_nil]
 end SemilinearCode
 open SemilinearCode
 structure SemilinearOps where
@@ -444,8 +267,6 @@ structure SemilinearOps where
         {w | ∃ u∈ denote d a,∃ v∈ denote d b,u+ v=w}
 namespace CheckerConstruction
 variable (O:SemilinearOps)
-theorem toZ_zero (d:ℕ):toZ (0:Fin d→ ℕ)=0:=by
- rfl
 theorem toZ_add {d:ℕ} (u v:Fin d→ ℕ):
   toZ (u+ v)=toZ u+ toZ v:=by
  funext i
@@ -456,26 +277,6 @@ theorem toZ_injective (d:ℕ):
  funext i
  have hi:(u i:ℤ)=(v i:ℤ):=congrFun h i
  exact_mod_cast hi
-theorem inclShift_comp {α:Type} [Primcodable α]
-  {d:α→ ℕ} {r:α→ List ℤ} {a b:α→ Code}
-  (hd:Computable d) (hr:Computable r) (ha:Computable a) (hb:Computable b):
-  Computable fun x=>O.inclShift (d x) (r x) (a x) (b x):=
- O.inclShift_computable.comp (hd.pair (hr.pair (ha.pair hb)))
-theorem sum_comp {α:Type} [Primcodable α]
-  {d:α→ ℕ} {a b:α→ Code}
-  (hd:Computable d) (ha:Computable a) (hb:Computable b):
-  Computable fun x=>O.sum (d x) (a x) (b x):=
- O.sum_computable.comp (hd.pair (ha.pair hb))
-theorem inclShift_zero_iff (d:ℕ) (r:List ℤ) (b:Code):
-  O.inclShift d r zeroCode b=true↔ ∀ w,toZ w=vecOfList d r→ w∈ denote d b:=by
- rw [O.inclShift_spec,denote_zeroCode]
- constructor
- ·intro h w hw
-  exact h 0 rfl w (by rw [toZ_zero,zero_add]; exact hw)
- ·intro h v hv w hw
-  rw [Set.mem_singleton_iff] at hv
-  subst hv
-  exact h w (by rw [hw,toZ_zero,zero_add])
 def axiomTest (q:ℕ× Code) (r:List ℤ):Bool:=
  O.inclShift q.1 r zeroCode q.2
 def unaryTest (q:ℕ× Code) (r:List ℤ):Bool:=
@@ -484,286 +285,30 @@ def binaryTest (q:ℕ× Code) (r:List ℤ):Bool:=
  O.inclShift q.1 r (O.sum q.1 q.2 q.2) q.2
 def targetTest (q:ℕ× Code) (r:List ℤ):Bool:=
  O.inclShift q.1 r zeroCode [] || !(O.inclShift q.1 r zeroCode q.2)
-theorem computable_axiomTest:Computable₂ (axiomTest O):=by
- change Computable fun x:(ℕ× Code)× List ℤ=>O.inclShift x.1.1 x.2 zeroCode x.1.2
- exact inclShift_comp O (Computable.fst.comp Computable.fst) Computable.snd
-  (Computable.const zeroCode) (Computable.snd.comp Computable.fst)
-theorem computable_unaryTest:Computable₂ (unaryTest O):=by
- change Computable fun x:(ℕ× Code)× List ℤ=>O.inclShift x.1.1 x.2 x.1.2 x.1.2
- exact inclShift_comp O (Computable.fst.comp Computable.fst) Computable.snd
-  (Computable.snd.comp Computable.fst) (Computable.snd.comp Computable.fst)
-theorem computable_binaryTest:Computable₂ (binaryTest O):=by
- change Computable fun x:(ℕ× Code)× List ℤ =>
-  O.inclShift x.1.1 x.2 (O.sum x.1.1 x.1.2 x.1.2) x.1.2
- exact inclShift_comp O (Computable.fst.comp Computable.fst) Computable.snd
-  (sum_comp O (Computable.fst.comp Computable.fst)
-   (Computable.snd.comp Computable.fst) (Computable.snd.comp Computable.fst))
-  (Computable.snd.comp Computable.fst)
-theorem computable_targetTest:Computable₂ (targetTest O):=by
- have hd:Computable fun x:(ℕ× Code)× List ℤ=>x.1.1:=
-  Computable.fst.comp Computable.fst
- have hc:Computable fun x:(ℕ× Code)× List ℤ=>x.1.2:=
-  Computable.snd.comp Computable.fst
- exact Primrec.or.to_comp.comp
-  (inclShift_comp O hd Computable.snd (Computable.const zeroCode) (Computable.const []))
-  (Primrec.not.to_comp.comp
-   (inclShift_comp O hd Computable.snd (Computable.const zeroCode) hc))
-theorem axiomTest_true (d:ℕ) (c:Code) (r:List ℤ):
-  axiomTest O (d,c) r=true ↔
-   ∀ w,toZ w=vecOfList d r→ w∈ denote d c:=
- inclShift_zero_iff O d r c
-theorem unaryTest_true (d:ℕ) (c:Code) (r:List ℤ):
-    unaryTest O (d,c) r=true ↔
-      ∀ v∈ denote d c,∀ w,
-        toZ w=toZ v+ vecOfList d r→ w∈ denote d c:=
-  O.inclShift_spec d r c c
-theorem binaryTest_true (d:ℕ) (c:Code) (r:List ℤ):
-    binaryTest O (d,c) r=true ↔
-      ∀ u∈ denote d c,∀ v∈ denote d c,∀ w,
-        toZ w=toZ u+ toZ v+ vecOfList d r→ w∈ denote d c:=by
-  rw [binaryTest,O.inclShift_spec,O.sum_spec]
-  constructor
-  · intro h u hu v hv w hw
-    exact h (u+ v) ⟨u,hu,v,hv,rfl⟩ w (by rw [toZ_add]; exact hw)
-  · rintro h _ ⟨u,hu,v,hv,rfl⟩ w hw
-    rw [toZ_add] at hw
-    exact h u hu v hv w hw
-theorem targetTest_true (d:ℕ) (c:Code) (r:List ℤ):
-  targetTest O (d,c) r=true ↔
-   ∀ w∈ denote d c,toZ w≠ vecOfList d r:=by
- rw [targetTest,Bool.or_eq_true,Bool.not_eq_true',Bool.eq_false_iff,ne_eq,
-  inclShift_zero_iff,inclShift_zero_iff,denote_nil]
- constructor
- ·rintro (hempty | hnot) w hw heq
-  ·exact (hempty w heq).elim
-  ·apply hnot
-   intro u hu
-   rw [toZ_injective d (hu.trans heq.symm)]
-   exact hw
- ·intro h
-  by_cases hex:∃ w,toZ w=vecOfList d r
-  ·obtain ⟨w,hw⟩:=hex
-   refine Or.inr fun hall=>h w (hall w hw) hw
-  ·exact Or.inl fun w hw=>(hex ⟨w,hw⟩).elim
 def allBelow (f:ℕ→ Bool) (n:ℕ):Bool:=
  Nat.rec (motive:=fun _=>Bool) true (fun k acc=>acc && f k) n
-theorem allBelow_true (f:ℕ→ Bool) (n:ℕ):
-    allBelow f n=true↔ ∀ k< n,f k=true:=by
-  induction n with
-  | zero =>
-    simp [allBelow]
-  | succ n ih =>
-    show (allBelow f n && f n)=true↔ ∀ k< n+1,f k=true
-    rw [Bool.and_eq_true,ih]
-    constructor
-    · rintro ⟨h,hn⟩ k hk
-      by_cases hkn:k< n
-      · exact h k hkn
-      · have heq:k=n:=by omega
-        simpa only [heq] using hn
-    · intro h
-      exact ⟨fun k hk=>h k (by omega),h n (by omega)⟩
-theorem computable_allBelow {α:Type} [Primcodable α]
-  {n:α→ ℕ} {f:α→ ℕ→ Bool}
-  (hn:Computable n) (hf:Computable₂ f):
-  Computable fun a=>allBelow (f a) (n a):=by
- exact Computable.nat_rec hn (Computable.const true)
-  ((Primrec.and.to_comp.comp
-   (Computable.snd.comp Computable.snd)
-   (hf.comp Computable.fst (Computable.fst.comp Computable.snd))).to₂)
 def allOnList (f:List ℤ→ Bool) (l:List (List ℤ)):Bool:=
  allBelow (fun i=>f (l.getD i [])) l.length
-theorem allOnList_true (f:List ℤ→ Bool) (l:List (List ℤ)):
-  allOnList f l=true↔ ∀ r∈ l,f r=true:=by
- rw [allOnList,allBelow_true]
- have hget (i:ℕ) (hi:i< l.length):
-   l.getD i []=l[i]:=by
-  simp only [List.getD_eq_getElem?_getD,List.getD_getElem?,dif_pos hi]
- constructor
- ·intro h r hr
-  rcases List.mem_iff_getElem.mp hr with ⟨i,hi,heq⟩
-  have hfi:=h i hi
-  rw [hget i hi,heq] at hfi
-  exact hfi
- ·intro h i hi
-  rw [hget i hi]
-  exact h _ (List.mem_iff_getElem.mpr ⟨i,hi,rfl⟩)
-theorem computable_allOnList {α:Type} [Primcodable α]
-  {l:α→ List (List ℤ)} {f:α→ List ℤ→ Bool}
-  (hl:Computable l) (hf:Computable₂ f):
-  Computable fun a=>allOnList (f a) (l a):=by
- change Computable fun a =>
-  allBelow (fun i=>f a ((l a).getD i [])) (l a).length
- exact computable_allBelow (Computable.list_length.comp hl)
-  (hf.comp Computable.fst
-   ((Primrec.list_getD ([]:List ℤ)).to_comp.comp
-    (hl.comp Computable.fst) Computable.snd))
 abbrev RawInput:=
  ℕ× List (List ℤ)× List (List ℤ)× List (List ℤ)× List ℤ
 def serialize (p:Input):RawInput:=
  (p.1,p.2.1.1.map List.ofFn,
   p.2.1.unaryRules.map List.ofFn,
   p.2.1.binaryRules.map List.ofFn,List.ofFn p.2.2)
-theorem computable_serialize:Computable serialize:=by
- apply Computable.encode_iff.mp
- change Computable (fun p:Input=>Encodable.encode p)
- exact Computable.encode
 def rawCheck (p:RawInput) (c:Code):Bool:=
  allOnList (axiomTest O (p.1,c)) p.2.1 &&
   (allOnList (unaryTest O (p.1,c)) p.2.2.1 &&
    (allOnList (binaryTest O (p.1,c)) p.2.2.2.1 &&
     targetTest O (p.1,c) p.2.2.2.2))
-theorem computable_rawCheck:Computable₂ (rawCheck O):=by
- have hd:Computable fun x:RawInput× Code=>x.1.1:=
-  Computable.fst.comp Computable.fst
- have hc:Computable fun x:RawInput× Code=>x.2:=
-  Computable.snd
- have hctx:Computable fun x:RawInput× Code=>(x.1.1,x.2):=
-  hd.pair hc
- have hrest:Computable fun x:RawInput× Code=>x.1.2:=
-  Computable.snd.comp Computable.fst
- have ha:Computable fun x:RawInput× Code=>x.1.2.1:=
-  Computable.fst.comp hrest
- have hrest₂:Computable fun x:RawInput× Code=>x.1.2.2:=
-  Computable.snd.comp hrest
- have hu:Computable fun x:RawInput× Code=>x.1.2.2.1:=
-  Computable.fst.comp hrest₂
- have hrest₃:Computable fun x:RawInput× Code=>x.1.2.2.2:=
-  Computable.snd.comp hrest₂
- have hb:Computable fun x:RawInput× Code=>x.1.2.2.2.1:=
-  Computable.fst.comp hrest₃
- have ht:Computable fun x:RawInput× Code=>x.1.2.2.2.2:=
-  Computable.snd.comp hrest₃
- have hA:Computable fun x:RawInput× Code =>
-   allOnList (axiomTest O (x.1.1,x.2)) x.1.2.1:=
-  computable_allOnList ha
-   ((computable_axiomTest O).comp
-    (hctx.comp Computable.fst) Computable.snd)
- have hU:Computable fun x:RawInput× Code =>
-   allOnList (unaryTest O (x.1.1,x.2)) x.1.2.2.1:=
-  computable_allOnList hu
-   ((computable_unaryTest O).comp
-    (hctx.comp Computable.fst) Computable.snd)
- have hB:Computable fun x:RawInput× Code =>
-   allOnList (binaryTest O (x.1.1,x.2)) x.1.2.2.2.1:=
-  computable_allOnList hb
-   ((computable_binaryTest O).comp
-    (hctx.comp Computable.fst) Computable.snd)
- exact Primrec.and.to_comp.comp hA
-  (Primrec.and.to_comp.comp hU
-   (Primrec.and.to_comp.comp hB
-    ((computable_targetTest O).comp hctx ht)))
 def check (p:Input) (c:Code):Bool:=
  rawCheck O (serialize p) c
-theorem computable_check:Computable₂ (check O):=
- (computable_rawCheck O).comp₂
-  (computable_serialize.comp₂ Primrec₂.left.to_comp)
-  Primrec₂.right.to_comp
-theorem check_spec (p:Input) (c:Code):
-  check O p c=true ↔
-   IsInductive p.2.1 (denote p.1 c) ∧
-    ∀ w∈ denote p.1 c,toZ w≠ p.2.2:=by
- change rawCheck O (serialize p) c=true↔ _
- simp only [rawCheck,serialize,Bool.and_eq_true,allOnList_true,
-  List.forall_mem_map,axiomTest_true,unaryTest_true,binaryTest_true,
-  targetTest_true,vecOfList_ofFn]
- constructor
- ·rintro ⟨ha,hu,hb,ht⟩
-  refine ⟨⟨ha,?_,?_⟩,ht⟩
-  ·intro v hv r hr w hw
-   exact hu r hr v hv w hw
-  ·intro u hu' v hv r hr w hw
-   exact hb r hr u hu' v hv w hw
- ·rintro ⟨⟨ha,hu,hb⟩,ht⟩
-  refine ⟨ha,?_,?_,ht⟩
-  ·intro r hr v hv w hw
-   exact hu v hv r hr w hw
-  ·intro r hr u hu' v hv w hw
-   exact hb u hu' v hv r hr w hw
 end CheckerConstruction
-def checkerOfOps (O:SemilinearOps):Checker where
- Code:=SemilinearCode.Code
- prim:=inferInstance
- denote:=SemilinearCode.denote
- represent:=SemilinearCode.represent
- check:=CheckerConstruction.check O
- computable:=CheckerConstruction.computable_check O
- spec:=CheckerConstruction.check_spec O
-open BranchingVAS in
-theorem reachability_decidable_of_ops (O:SemilinearOps) (h:Theorem33):
-  ComputablePred fun p:Σ d:ℕ,Bvas d×(Fin d→ ℤ)=>p.2.1.Reachable p.2.2:=
- reachability_decidable_of_checker (checkerOfOps O) h
 end BvasReach
 end
 section
 namespace BvasReach
 open scoped Pointwise
 namespace SemilinearCode
-def baseAdd (d:ℕ) (a b:List ℕ):List ℕ:=
- (List.range d).map fun i=>a.getD i 0+ b.getD i 0
-theorem vecOfListN_baseAdd (d:ℕ) (a b:List ℕ):
-  vecOfListN d (baseAdd d a b)=vecOfListN d a+ vecOfListN d b:=by
- funext i
- simp [vecOfListN,baseAdd,List.getD_eq_getElem?_getD,i.isLt]
-def linSum (d:ℕ) (l₁ l₂:LinearCode):LinearCode:=
- (baseAdd d l₁.1 l₂.1,l₁.2 ++ l₂.2)
-theorem periods_append (d:ℕ) (p q:List (List ℕ)):
-  periods d (p ++ q)=periods d p∪ periods d q:=by
- simp only [periods,List.map_append,List.toFinset_append]
-theorem mem_linearDenote' (d:ℕ) (l:LinearCode) (w:Fin d→ ℕ):
-    w∈ linearDenote d l ↔
-      ∃ p∈ AddSubmonoid.closure (periods d l.2:Set (Fin d→ ℕ)),vecOfListN d l.1+ p=w:=by
-  simp only [linearDenote,Set.mem_vadd_set,vadd_eq_add,SetLike.mem_coe]
-theorem mem_linearDenote_linSum (d:ℕ) (l₁ l₂:LinearCode) (w:Fin d→ ℕ):
-    w∈ linearDenote d (linSum d l₁ l₂) ↔
-      ∃ u∈ linearDenote d l₁,∃ v∈ linearDenote d l₂,u+ v=w:=by
-  simp only [mem_linearDenote',linSum,vecOfListN_baseAdd,periods_append,Finset.coe_union,
-    AddSubmonoid.closure_union,AddSubmonoid.mem_sup]
-  constructor
-  · rintro ⟨_,⟨p,hp,q,hq,rfl⟩,rfl⟩
-    exact ⟨_,⟨p,hp,rfl⟩,_,⟨q,hq,rfl⟩,add_add_add_comm _ _ _ _⟩
-  · rintro ⟨_,⟨p,hp,rfl⟩,_,⟨q,hq,rfl⟩,rfl⟩
-    exact ⟨p+ q,⟨p,hp,q,hq,rfl⟩,add_add_add_comm _ _ _ _⟩
-def sumCode (d:ℕ) (c₁ c₂:Code):Code:=
- c₁.flatMap fun l₁=>c₂.map fun l₂=>linSum d l₁ l₂
-theorem sumCode_spec (d:ℕ) (c₁ c₂:Code):
-  denote d (sumCode d c₁ c₂)={w | ∃ u∈ denote d c₁,∃ v∈ denote d c₂,u+ v=w}:=by
- ext w
- constructor
- ·rintro ⟨l,hl,hw⟩
-  obtain ⟨l₁,hl₁,hl'⟩:=List.mem_flatMap.1 hl
-  obtain ⟨l₂,hl₂,rfl⟩:=List.mem_map.1 hl'
-  obtain ⟨u,hu,v,hv,huv⟩:=(mem_linearDenote_linSum d l₁ l₂ w).1 hw
-  exact ⟨u,⟨l₁,hl₁,hu⟩,v,⟨l₂,hl₂,hv⟩,huv⟩
- ·rintro ⟨u,⟨l₁,hl₁,hu⟩,v,⟨l₂,hl₂,hv⟩,huv⟩
-  exact ⟨linSum d l₁ l₂,List.mem_flatMap.2 ⟨l₁,hl₁,List.mem_map.2 ⟨l₂,hl₂,rfl⟩⟩,
-   (mem_linearDenote_linSum d l₁ l₂ w).2 ⟨u,hu,v,hv,huv⟩⟩
-theorem primrec_baseAdd:Primrec fun q:ℕ× List ℕ× List ℕ=>baseAdd q.1 q.2.1 q.2.2:=by
- have hg:Primrec₂ fun (q:ℕ× List ℕ× List ℕ) (i:ℕ)=>q.2.1.getD i 0+ q.2.2.getD i 0:=
-  Primrec.nat_add.comp₂
-   ((Primrec.list_getD 0).comp₂ ((Primrec.fst.comp Primrec.snd).comp₂ Primrec₂.left)
-    Primrec₂.right)
-   ((Primrec.list_getD 0).comp₂ ((Primrec.snd.comp Primrec.snd).comp₂ Primrec₂.left)
-    Primrec₂.right)
- exact (Primrec.list_map (Primrec.list_range.comp Primrec.fst) hg).of_eq fun _=>rfl
-theorem primrec_linSum:Primrec fun q:ℕ× LinearCode× LinearCode=>linSum q.1 q.2.1 q.2.2:=
- (Primrec.pair
-  (primrec_baseAdd.comp (Primrec.pair Primrec.fst
-   (Primrec.pair (Primrec.fst.comp (Primrec.fst.comp Primrec.snd))
-    (Primrec.fst.comp (Primrec.snd.comp Primrec.snd)))))
-  (Primrec.list_append.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.snd))
-   (Primrec.snd.comp (Primrec.snd.comp Primrec.snd)))).of_eq fun _=>rfl
-theorem primrec_sumCode:Primrec fun q:ℕ× Code× Code=>sumCode q.1 q.2.1 q.2.2:=by
- have hinner:Primrec₂ fun (x:(ℕ× Code× Code)× LinearCode) (l₂:LinearCode) =>
-   linSum x.1.1 x.2 l₂:=
-  (primrec_linSum.comp (Primrec.pair (Primrec.fst.comp (Primrec.fst.comp Primrec.fst))
-   (Primrec.pair (Primrec.snd.comp Primrec.fst) Primrec.snd))).to₂
- have hg:Primrec₂ fun (q:ℕ× Code× Code) (l₁:LinearCode) =>
-   q.2.2.map fun l₂=>linSum q.1 l₁ l₂:=
-  (Primrec.list_map (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)) hinner).to₂
- exact (Primrec.list_flatMap (Primrec.fst.comp Primrec.snd) hg).of_eq fun _=>rfl
-theorem computable_sumCode:Computable fun q:ℕ× Code× Code=>sumCode q.1 q.2.1 q.2.2:=
- primrec_sumCode.to_comp
 end SemilinearCode
 end BvasReach
 end
@@ -775,16 +320,6 @@ structure InclShiftDecider where
  computable:Computable fun q:ℕ× List ℤ× Code× Code=>f q.1 q.2.1 q.2.2.1 q.2.2.2
  spec:∀ d r a b,f d r a b=true ↔
   ∀ v∈ denote d a,∀ w,toZ w=toZ v+ vecOfList d r→ w∈ denote d b
-def opsOfDecider (D:InclShiftDecider):SemilinearOps where
- inclShift:=D.f
- inclShift_computable:=D.computable
- inclShift_spec:=D.spec
- sum:=sumCode
- sum_computable:=computable_sumCode
- sum_spec:=sumCode_spec
-theorem reachability_decidable_of_decider (D:InclShiftDecider) (h:Theorem33):
-  ComputablePred fun p:Σ d:ℕ,Bvas d×(Fin d→ ℤ)=>p.2.1.Reachable p.2.2:=
- reachability_decidable_of_ops (opsOfDecider D) h
 end BvasReach
 end
 section
@@ -795,10 +330,6 @@ def periodAt (d:ℕ) (ps:List (List ℕ)) (j:Fin ps.length):Fin d→ ℕ:=
  vecOfListN d (ps.get j)
 def evalLinear (d:ℕ) (l:LinearCode) (coef:Fin l.2.length→ ℕ):Fin d→ ℕ:=
  vecOfListN d l.1+ ∑ j:Fin l.2.length,coef j• periodAt d l.2 j
-def vmax {d:ℕ} (x:Fin d→ ℕ):ℕ:=
- Finset.univ.sup x
-theorem le_vmax {d:ℕ} (x:Fin d→ ℕ) (i:Fin d):x i≤ vmax x:=
- Finset.le_sup (f:=x) (Finset.mem_univ i)
 theorem periods_coe_eq_range (d:ℕ) (ps:List (List ℕ)):
   (periods d ps:Set (Fin d→ ℕ))=Set.range (periodAt d ps):=by
  ext x
@@ -818,43 +349,6 @@ theorem mem_linearDenote_iff_coefficients (d:ℕ) (l:LinearCode) (x:Fin d→ ℕ
   exact ⟨coef,rfl⟩
  ·rintro ⟨coef,rfl⟩
   exact ⟨_,⟨coef,rfl⟩,rfl⟩
-def dropZero (d:ℕ) (l:LinearCode) (coef:Fin l.2.length→ ℕ):Fin l.2.length→ ℕ:=
- fun j=>if periodAt d l.2 j=0 then 0 else coef j
-theorem evalLinear_dropZero (d:ℕ) (l:LinearCode) (coef:Fin l.2.length→ ℕ):
-  evalLinear d l (dropZero d l coef)=evalLinear d l coef:=by
- simp only [evalLinear,dropZero]
- congr 1
- refine Finset.sum_congr rfl fun j _=>?_
- split_ifs with h
- ·rw [h,smul_zero,smul_zero]
- ·rfl
-theorem mem_linearDenote_iff_bounded_coefficients (d:ℕ) (l:LinearCode) (x:Fin d→ ℕ):
-    x∈ linearDenote d l ↔
-      ∃ coef:Fin l.2.length→ ℕ,evalLinear d l coef=x∧ ∀ j,coef j≤ vmax x:=by
-  rw [mem_linearDenote_iff_coefficients]
-  constructor
-  · rintro ⟨coef,hx⟩
-    refine ⟨dropZero d l coef,(evalLinear_dropZero d l coef).trans hx,fun j=>?_⟩
-    unfold dropZero
-    split_ifs with h0
-    · exact Nat.zero_le _
-    · obtain ⟨i,hi⟩:∃ i,periodAt d l.2 j i≠0:=by
-        by_contra hall
-        push_neg at hall
-        exact h0 (funext hall)
-      have hsum:coef j* periodAt d l.2 j i ≤
-          ∑ k:Fin l.2.length,coef k* periodAt d l.2 k i:=
-        Finset.single_le_sum (f:=fun k=>coef k* periodAt d l.2 k i)
-          (fun k _=>Nat.zero_le _) (Finset.mem_univ j)
-      have hxi:x i=vecOfListN d l.1 i+ ∑ k:Fin l.2.length,coef k* periodAt d l.2 k i:=by
-        rw [← hx]
-        simp only [evalLinear,Pi.add_apply,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
-      calc coef j≤ coef j* periodAt d l.2 j i:=Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hi)
-        _≤ ∑ k:Fin l.2.length,coef k* periodAt d l.2 k i:=hsum
-        _≤ x i:=by rw [hxi]; exact Nat.le_add_left _ _
-        _≤ vmax x:=le_vmax x i
-  · rintro ⟨coef,hx, -⟩
-    exact ⟨coef,hx⟩
 end SemilinearCode
 end BvasReach
 end
@@ -863,142 +357,7 @@ namespace BvasReach
 namespace Search
 section Generic
 variable {α β:Type*} [Primcodable α] [Primcodable β]
-theorem primrec_list_all {f:α→ List β} {p:α→ β→ Bool} (hf:Primrec f) (hp:Primrec₂ p):
-  Primrec fun a=>(f a).all (p a):=by
- have hstep:Primrec₂ fun (a:α) (x:β× Bool)=>p a x.1 && x.2:=
-  Primrec.and.comp (hp.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
-   (Primrec.snd.comp Primrec.snd)
- refine (Primrec.list_foldr hf (Primrec.const true) hstep).of_eq fun a=>?_
- generalize f a=l
- induction l with
- | nil=>rfl
- | cons b l ih=>simp only [List.foldr_cons,List.all_cons,ih]
-theorem primrec_list_any {f:α→ List β} {p:α→ β→ Bool} (hf:Primrec f) (hp:Primrec₂ p):
-  Primrec fun a=>(f a).any (p a):=by
- have hstep:Primrec₂ fun (a:α) (x:β× Bool)=>p a x.1 || x.2:=
-  Primrec.or.comp (hp.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
-   (Primrec.snd.comp Primrec.snd)
- refine (Primrec.list_foldr hf (Primrec.const false) hstep).of_eq fun a=>?_
- generalize f a=l
- induction l with
- | nil=>rfl
- | cons b l ih=>simp only [List.foldr_cons,List.any_cons,ih]
-theorem primrec_list_sum_map {f:α→ List β} {g:α→ β→ ℕ} (hf:Primrec f) (hg:Primrec₂ g):
-  Primrec fun a=>((f a).map (g a)).sum:=by
- have hstep:Primrec₂ fun (a:α) (x:β× ℕ)=>g a x.1+ x.2:=
-  Primrec.nat_add.comp (hg.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
-   (Primrec.snd.comp Primrec.snd)
- refine (Primrec.list_foldr hf (Primrec.const 0) hstep).of_eq fun a=>?_
- generalize f a=l
- induction l with
- | nil=>rfl
- | cons b l ih=>simp only [List.foldr_cons,List.map_cons,List.sum_cons,ih]
-theorem primrec_list_prod_map {f:α→ List β} {g:α→ β→ ℕ} (hf:Primrec f)
-  (hg:Primrec₂ g):Primrec fun a=>((f a).map (g a)).prod:=by
- have hstep:Primrec₂ fun (a:α) (x:β× ℕ)=>g a x.1* x.2:=
-  Primrec.nat_mul.comp (hg.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
-   (Primrec.snd.comp Primrec.snd)
- refine (Primrec.list_foldr hf (Primrec.const 1) hstep).of_eq fun a=>?_
- generalize f a=l
- induction l with
- | nil=>rfl
- | cons b l ih=>simp only [List.foldr_cons,List.map_cons,List.prod_cons,ih]
 end Generic
-theorem pow_eq_iterate (a b:ℕ):a^ b=(fun x=>a* x)^[b] 1:=by
- induction b with
- | zero=>rfl
- | succ n ih=>rw [Function.iterate_succ_apply',← ih,pow_succ,Nat.mul_comm]
-theorem primrec_nat_pow:Primrec₂ fun a b:ℕ=>a^ b:=
- (Primrec.nat_iterate Primrec.snd (Primrec.const 1)
-  (Primrec.nat_mul.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq
-  fun p=>(pow_eq_iterate p.1 p.2).symm
-private theorem encode_ofNat (n:ℕ):Encodable.encode (Int.ofNat n)=2* n:=rfl
-private theorem encode_negSucc (n:ℕ):Encodable.encode (Int.negSucc n)=2* n+1:=rfl
-private theorem primrec_even_encode:PrimrecPred fun z:ℤ=>Encodable.encode z % 2=0:=
- Primrec.eq.comp (Primrec.nat_mod.comp Primrec.encode (Primrec.const 2)) (Primrec.const 0)
-theorem primrec_int_toNat:Primrec Int.toNat:=by
- refine (Primrec.ite primrec_even_encode (Primrec.nat_div.comp Primrec.encode (Primrec.const 2))
-  (Primrec.const 0)).of_eq fun z=>?_
- cases z with
- | ofNat n =>
-   have hm:2* n % 2=0:=by omega
-   have hd:2* n / 2=n:=by omega
-   rw [encode_ofNat,if_pos hm,hd]
-   rfl
- | negSucc n =>
-   have hm:¬(2* n+1) % 2=0:=by omega
-   rw [encode_negSucc,if_neg hm]
-   rfl
-theorem primrec_int_negToNat:Primrec fun z:ℤ=>(-z).toNat:=by
- refine (Primrec.ite primrec_even_encode (Primrec.const 0)
-  (Primrec.succ.comp (Primrec.nat_div.comp Primrec.encode (Primrec.const 2)))).of_eq fun z=>?_
- cases z with
- | ofNat n =>
-   have hm:2* n % 2=0:=by omega
-   rw [encode_ofNat,if_pos hm]
-   symm
-   rw [Int.toNat_eq_zero,Int.ofNat_eq_natCast]
-   omega
- | negSucc n =>
-   have hm:¬(2* n+1) % 2=0:=by omega
-   have hd:(2* n+1) / 2=n:=by omega
-   rw [encode_negSucc,if_neg hm,hd]
-   rfl
-def boxStep (B:ℕ) (L:List (List ℕ)):List (List ℕ):=
- L.flatMap fun xs=>(List.range B).map fun x=>x :: xs
-def box (B n:ℕ):List (List ℕ):=
- (boxStep B)^[n] [[]]
-theorem box_zero (B:ℕ):box B 0=[[]]:=rfl
-theorem box_succ (B n:ℕ):box B (n+1)=boxStep B (box B n):=
- Function.iterate_succ_apply' _ _ _
-theorem mem_box_iff (B n:ℕ) (xs:List ℕ):
-  xs∈ box B n↔ xs.length=n∧ ∀ x∈ xs,x< B:=by
- induction n generalizing xs with
- | zero=>cases xs <;> simp [box_zero]
- | succ n ih =>
-   rw [box_succ]
-   simp only [boxStep,List.mem_flatMap,List.mem_map,List.mem_range,ih]
-   constructor
-   ·rintro ⟨ys,⟨hlen,hys⟩,x,hx,rfl⟩
-    refine ⟨by simp [hlen],fun y hy=>?_⟩
-    rcases List.mem_cons.1 hy with rfl | hy
-    ·exact hx
-    ·exact hys y hy
-   ·rintro ⟨hlen,hxs⟩
-    cases xs with
-    | nil=>simp at hlen
-    | cons x ys =>
-      exact ⟨ys,⟨by simpa using hlen,fun y hy=>hxs y (List.mem_cons_of_mem _ hy)⟩,
-       x,hxs x (by simp),rfl⟩
-theorem primrec_boxStep:Primrec₂ boxStep:=by
- have hg:Primrec₂ fun (q:ℕ× List (List ℕ)) (xs:List ℕ) =>
-   (List.range q.1).map fun x=>x :: xs:=
-  (Primrec.list_map (Primrec.list_range.comp (Primrec.fst.comp Primrec.fst))
-   (Primrec.list_cons.comp Primrec.snd (Primrec.snd.comp Primrec.fst)).to₂).to₂
- exact (Primrec.list_flatMap Primrec.snd hg).of_eq fun _=>rfl
-theorem primrec_box:Primrec₂ box:=
- (Primrec.nat_iterate Primrec.snd (Primrec.const [[]])
-  (primrec_boxStep.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq fun _=>rfl
-def combo (ps:List (List ℕ)) (coef:List ℕ) (i:ℕ):ℕ:=
- ((List.range ps.length).map fun j=>coef.getD j 0*(ps.getD j []).getD i 0).sum
-def evalAt (d:ℕ) (l:List ℕ× List (List ℕ)) (coef:List ℕ):List ℕ:=
- (List.range d).map fun i=>l.1.getD i 0+ combo l.2 coef i
-def trunc (d:ℕ) (w:List ℕ):List ℕ:=
- (List.range d).map fun i=>w.getD i 0
-def lhsShift (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ)) (coef:List ℕ):List ℕ:=
- (List.range d).map fun i=>l.1.getD i 0+ combo l.2 coef i+(r.getD i 0).toNat
-def rhsShift (d:ℕ) (r:List ℤ) (w:List ℕ):List ℕ:=
- (List.range d).map fun i=>w.getD i 0+(-(r.getD i 0)).toNat
-def shiftEqB (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ)) (coef w:List ℕ):Bool:=
- decide (lhsShift d r l coef=rhsShift d r w)
-def linEqB (d:ℕ) (l:List ℕ× List (List ℕ)) (μ w:List ℕ):Bool:=
- decide (evalAt d l μ=trunc d w)
-def memberBelow (d B:ℕ) (b:List (List ℕ× List (List ℕ))) (w:List ℕ):Bool:=
- b.any fun l=>(box B l.2.length).any fun μ=>linEqB d l μ w
-def checkLinear (d B:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-    (b:List (List ℕ× List (List ℕ))):Bool:=
-  (box B l.2.length).all fun coef =>
-    (box B d).all fun w => !(shiftEqB d r l coef w) || memberBelow d B b w
 def capAt (r:List ℤ) (l:List ℕ× List (List ℕ)) (i:ℕ):ℕ:=
  l.1.getD i 0+(r.getD i 0).toNat+(-(r.getD i 0)).toNat+1 +
   (l.2.map fun p=>p.getD i 0).sum
@@ -1009,216 +368,9 @@ def rhsStateBound (d:ℕ) (b:List (List ℕ× List (List ℕ))):ℕ:=
 def bound (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
     (b:List (List ℕ× List (List ℕ))):ℕ:=
   2^(stateBound d r l*2^ rhsStateBound d b)
-def inclShiftSearch (d:ℕ) (r:List ℤ) (a b:List (List ℕ× List (List ℕ))):Bool:=
- a.all fun l=>checkLinear d (bound d r l b) r l b
 section Primrec
 variable {α:Type*} [Primcodable α]
-theorem primrec_combo:
-  Primrec fun q:List (List ℕ)× List ℕ× ℕ=>combo q.1 q.2.1 q.2.2:=by
- have hg:Primrec₂ fun (q:List (List ℕ)× List ℕ× ℕ) (j:ℕ) =>
-   q.2.1.getD j 0*(q.1.getD j []).getD q.2.2 0:=
-  (Primrec.nat_mul.comp
-   ((Primrec.list_getD 0).comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) Primrec.snd)
-   ((Primrec.list_getD 0).comp
-    ((Primrec.list_getD ([]:List ℕ)).comp (Primrec.fst.comp Primrec.fst) Primrec.snd)
-    (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)))).to₂
- exact (primrec_list_sum_map (Primrec.list_range.comp (Primrec.list_length.comp Primrec.fst))
-  hg).of_eq fun _=>rfl
-theorem primrec_combo_comp {ps:α→ List (List ℕ)} {coef:α→ List ℕ} {i:α→ ℕ}
-  (h₁:Primrec ps) (h₂:Primrec coef) (h₃:Primrec i):
-  Primrec fun a=>combo (ps a) (coef a) (i a):=
- primrec_combo.comp (h₁.pair (h₂.pair h₃))
-theorem primrec_evalAt:
-  Primrec fun q:ℕ×(List ℕ× List (List ℕ))× List ℕ=>evalAt q.1 q.2.1 q.2.2:=by
- have hg:Primrec₂ fun (q:ℕ×(List ℕ× List (List ℕ))× List ℕ) (i:ℕ) =>
-   q.2.1.1.getD i 0+ combo q.2.1.2 q.2.2 i:=
-  (Primrec.nat_add.comp
-   ((Primrec.list_getD 0).comp
-    (Primrec.fst.comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst))) Primrec.snd)
-   (primrec_combo_comp (Primrec.snd.comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)))
-    (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)) Primrec.snd)).to₂
- exact (Primrec.list_map (Primrec.list_range.comp Primrec.fst) hg).of_eq fun _=>rfl
-theorem primrec_trunc:Primrec₂ trunc:=
- (Primrec.list_map (Primrec.list_range.comp Primrec.fst)
-  ((Primrec.list_getD 0).comp (Primrec.snd.comp Primrec.fst) Primrec.snd).to₂).of_eq
-  fun _=>rfl
-abbrev ShiftIn:=ℕ× List ℤ×(List ℕ× List (List ℕ))× List ℕ× List ℕ
-theorem primrec_lhsShift:
-  Primrec fun q:ShiftIn=>lhsShift q.1 q.2.1 q.2.2.1 q.2.2.2.1:=by
- have hr:Primrec fun x:ShiftIn× ℕ=>x.1.2.1.getD x.2 0:=
-  (Primrec.list_getD 0).comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) Primrec.snd
- have hl:Primrec fun x:ShiftIn× ℕ=>x.1.2.2.1:=
-  Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.fst))
- have hg:Primrec₂ fun (q:ShiftIn) (i:ℕ) =>
-   q.2.2.1.1.getD i 0+ combo q.2.2.1.2 q.2.2.2.1 i+(q.2.1.getD i 0).toNat:=
-  (Primrec.nat_add.comp
-   (Primrec.nat_add.comp
-    ((Primrec.list_getD 0).comp (Primrec.fst.comp hl) Primrec.snd)
-    (primrec_combo_comp (Primrec.snd.comp hl)
-     (Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.fst))))
-     Primrec.snd))
-   (primrec_int_toNat.comp hr)).to₂
- exact (Primrec.list_map (Primrec.list_range.comp Primrec.fst) hg).of_eq fun _=>rfl
-theorem primrec_rhsShift:
-  Primrec fun q:ℕ× List ℤ× List ℕ=>rhsShift q.1 q.2.1 q.2.2:=by
- have hg:Primrec₂ fun (q:ℕ× List ℤ× List ℕ) (i:ℕ) =>
-   q.2.2.getD i 0+(-(q.2.1.getD i 0)).toNat:=
-  (Primrec.nat_add.comp
-   ((Primrec.list_getD 0).comp (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)) Primrec.snd)
-   (primrec_int_negToNat.comp
-    ((Primrec.list_getD 0).comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst))
-     Primrec.snd))).to₂
- exact (Primrec.list_map (Primrec.list_range.comp Primrec.fst) hg).of_eq fun _=>rfl
-theorem primrec_shiftEqB:
-  Primrec fun q:ShiftIn=>shiftEqB q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2:=
- (Primrec.eq.decide.comp primrec_lhsShift
-  (primrec_rhsShift.comp (Primrec.fst.pair ((Primrec.fst.comp Primrec.snd).pair
-   (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.snd))))))).of_eq fun _=>rfl
-theorem primrec_shiftEqB_comp {d:α→ ℕ} {r:α→ List ℤ} {l:α→ List ℕ× List (List ℕ)}
-  {coef w:α→ List ℕ} (hd:Primrec d) (hr:Primrec r) (hl:Primrec l)
-  (hc:Primrec coef) (hw:Primrec w):
-  Primrec fun a=>shiftEqB (d a) (r a) (l a) (coef a) (w a):=
- primrec_shiftEqB.comp (hd.pair (hr.pair (hl.pair (hc.pair hw))))
-theorem primrec_linEqB:
-  Primrec fun q:ℕ×(List ℕ× List (List ℕ))× List ℕ× List ℕ =>
-   linEqB q.1 q.2.1 q.2.2.1 q.2.2.2:=
- (Primrec.eq.decide.comp
-  (primrec_evalAt.comp (Primrec.fst.pair ((Primrec.fst.comp Primrec.snd).pair
-   (Primrec.fst.comp (Primrec.snd.comp Primrec.snd)))))
-  (primrec_trunc.comp Primrec.fst (Primrec.snd.comp (Primrec.snd.comp Primrec.snd)))).of_eq
-  fun _=>rfl
-abbrev MemIn:=ℕ× ℕ× List (List ℕ× List (List ℕ))× List ℕ
-theorem primrec_memberBelow:
-  Primrec fun q:MemIn=>memberBelow q.1 q.2.1 q.2.2.1 q.2.2.2:=by
- have h₂:Primrec₂ fun (x:MemIn×(List ℕ× List (List ℕ))) (μ:List ℕ) =>
-   linEqB x.1.1 x.2 μ x.1.2.2.2:=
-  (primrec_linEqB.comp ((Primrec.fst.comp (Primrec.fst.comp Primrec.fst)).pair
-   ((Primrec.snd.comp Primrec.fst).pair (Primrec.snd.pair
-    (Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.fst)))))))).to₂
- have h₁:Primrec₂ fun (q:MemIn) (l:List ℕ× List (List ℕ)) =>
-   (box q.2.1 l.2.length).any fun μ=>linEqB q.1 l μ q.2.2.2:=
-  (primrec_list_any
-   (primrec_box.comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst))
-    (Primrec.list_length.comp (Primrec.snd.comp Primrec.snd))) h₂).to₂
- exact (primrec_list_any (Primrec.fst.comp (Primrec.snd.comp Primrec.snd)) h₁).of_eq fun _=>rfl
-abbrev CheckIn:=ℕ× ℕ× List ℤ×(List ℕ× List (List ℕ))× List (List ℕ× List (List ℕ))
-theorem primrec_checkLinear:
-  Primrec fun q:CheckIn=>checkLinear q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2:=by
- have pd:Primrec fun q:CheckIn=>q.1:=Primrec.fst
- have pB:Primrec fun q:CheckIn=>q.2.1:=Primrec.fst.comp Primrec.snd
- have pr:Primrec fun q:CheckIn=>q.2.2.1:=Primrec.fst.comp (Primrec.snd.comp Primrec.snd)
- have pl:Primrec fun q:CheckIn=>q.2.2.2.1:=
-  Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.snd))
- have pb:Primrec fun q:CheckIn=>q.2.2.2.2:=
-  Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.snd))
- have h₂:Primrec₂ fun (x:CheckIn× List ℕ) (w:List ℕ) =>
-   !(shiftEqB x.1.1 x.1.2.2.1 x.1.2.2.2.1 x.2 w) || memberBelow x.1.1 x.1.2.1 x.1.2.2.2.2 w:=
-  (Primrec.or.comp
-   (Primrec.not.comp
-    (primrec_shiftEqB_comp (pd.comp (Primrec.fst.comp Primrec.fst))
-     (pr.comp (Primrec.fst.comp Primrec.fst)) (pl.comp (Primrec.fst.comp Primrec.fst))
-     (Primrec.snd.comp Primrec.fst) Primrec.snd))
-   (primrec_memberBelow.comp ((pd.comp (Primrec.fst.comp Primrec.fst)).pair
-    ((pB.comp (Primrec.fst.comp Primrec.fst)).pair
-     ((pb.comp (Primrec.fst.comp Primrec.fst)).pair Primrec.snd))))).to₂
- have h₁:Primrec₂ fun (q:CheckIn) (coef:List ℕ) =>
-   (box q.2.1 q.1).all fun w =>
-    !(shiftEqB q.1 q.2.2.1 q.2.2.2.1 coef w) || memberBelow q.1 q.2.1 q.2.2.2.2 w:=
-  (primrec_list_all (primrec_box.comp (pB.comp Primrec.fst) (pd.comp Primrec.fst)) h₂).to₂
- exact (primrec_list_all
-  (primrec_box.comp pB (Primrec.list_length.comp (Primrec.snd.comp pl))) h₁).of_eq fun _=>rfl
-theorem primrec_capAt:
-  Primrec fun q:List ℤ×(List ℕ× List (List ℕ))× ℕ=>capAt q.1 q.2.1 q.2.2:=by
- have hri:Primrec fun q:List ℤ×(List ℕ× List (List ℕ))× ℕ=>q.1.getD q.2.2 0:=
-  (Primrec.list_getD 0).comp Primrec.fst (Primrec.snd.comp Primrec.snd)
- have hsum:Primrec fun q:List ℤ×(List ℕ× List (List ℕ))× ℕ =>
-   (q.2.1.2.map fun p=>p.getD q.2.2 0).sum:=
-  primrec_list_sum_map (Primrec.snd.comp (Primrec.fst.comp Primrec.snd))
-   ((Primrec.list_getD 0).comp Primrec.snd
-    (Primrec.snd.comp (Primrec.snd.comp Primrec.fst))).to₂
- exact (Primrec.nat_add.comp
-  (Primrec.nat_add.comp
-   (Primrec.nat_add.comp
-    (Primrec.nat_add.comp
-     ((Primrec.list_getD 0).comp (Primrec.fst.comp (Primrec.fst.comp Primrec.snd))
-      (Primrec.snd.comp Primrec.snd))
-     (primrec_int_toNat.comp hri))
-    (primrec_int_negToNat.comp hri))
-   (Primrec.const 1))
-  hsum).of_eq fun _=>rfl
-theorem primrec_stateBound:
-  Primrec fun q:ℕ× List ℤ×(List ℕ× List (List ℕ))=>stateBound q.1 q.2.1 q.2.2:=by
- have hg:Primrec₂ fun (q:ℕ× List ℤ×(List ℕ× List (List ℕ))) (i:ℕ) =>
-   2* capAt q.2.1 q.2.2 i+2:=
-  (Primrec.nat_add.comp
-   (Primrec.nat_mul.comp (Primrec.const 2)
-    (primrec_capAt.comp ((Primrec.fst.comp (Primrec.snd.comp Primrec.fst)).pair
-     ((Primrec.snd.comp (Primrec.snd.comp Primrec.fst)).pair Primrec.snd))))
-   (Primrec.const 2)).to₂
- exact (primrec_list_prod_map (Primrec.list_range.comp Primrec.fst) hg).of_eq fun _=>rfl
-theorem primrec_rhsStateBound:
-  Primrec₂ fun (d:ℕ) (b:List (List ℕ× List (List ℕ)))=>rhsStateBound d b:=
- (primrec_list_sum_map Primrec.snd
-  (primrec_stateBound.comp ((Primrec.fst.comp Primrec.fst).pair
-   ((Primrec.const []).pair Primrec.snd))).to₂).of_eq fun _=>rfl
-abbrev DeciderIn:=ℕ× List ℤ× List (List ℕ× List (List ℕ))× List (List ℕ× List (List ℕ))
-theorem primrec_bound:
-  Primrec fun q:ℕ× List ℤ×(List ℕ× List (List ℕ))× List (List ℕ× List (List ℕ)) =>
-   bound q.1 q.2.1 q.2.2.1 q.2.2.2:=
- (primrec_nat_pow.comp (Primrec.const 2)
-  (Primrec.nat_mul.comp
-   (primrec_stateBound.comp (Primrec.fst.pair ((Primrec.fst.comp Primrec.snd).pair
-    (Primrec.fst.comp (Primrec.snd.comp Primrec.snd)))))
-   (primrec_nat_pow.comp (Primrec.const 2)
-    (primrec_rhsStateBound.comp Primrec.fst
-     (Primrec.snd.comp (Primrec.snd.comp Primrec.snd)))))).of_eq fun _=>rfl
-theorem primrec_inclShiftSearch:
-  Primrec fun q:DeciderIn=>inclShiftSearch q.1 q.2.1 q.2.2.1 q.2.2.2:=by
- have pd:Primrec fun x:DeciderIn×(List ℕ× List (List ℕ))=>x.1.1:=
-  Primrec.fst.comp Primrec.fst
- have pr:Primrec fun x:DeciderIn×(List ℕ× List (List ℕ))=>x.1.2.1:=
-  Primrec.fst.comp (Primrec.snd.comp Primrec.fst)
- have pb:Primrec fun x:DeciderIn×(List ℕ× List (List ℕ))=>x.1.2.2.2:=
-  Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.fst))
- have hg:Primrec₂ fun (q:DeciderIn) (l:List ℕ× List (List ℕ)) =>
-   checkLinear q.1 (bound q.1 q.2.1 l q.2.2.2) q.2.1 l q.2.2.2:=
-  (primrec_checkLinear.comp (pd.pair
-   ((primrec_bound.comp (pd.pair (pr.pair (Primrec.snd.pair pb)))).pair
-    (pr.pair (Primrec.snd.pair pb))))).to₂
- exact (primrec_list_all (Primrec.fst.comp (Primrec.snd.comp Primrec.snd)) hg).of_eq
-  fun _=>rfl
-theorem computable_inclShiftSearch:
-  Computable fun q:DeciderIn=>inclShiftSearch q.1 q.2.1 q.2.2.1 q.2.2.2:=
- primrec_inclShiftSearch.to_comp
 end Primrec
-theorem shift_coord (x w:ℕ) (z:ℤ):x+ z.toNat=w+(-z).toNat↔(x:ℤ)+ z=w:=by
- have h:=Int.toNat_sub_toNat_neg z
- omega
-theorem shiftEqB_iff (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ)) (coef w:List ℕ):
-  shiftEqB d r l coef w=true ↔
-   ∀ i< d,((l.1.getD i 0+ combo l.2 coef i:ℕ):ℤ)+ r.getD i 0=w.getD i 0:=by
- simp only [shiftEqB,lhsShift,rhsShift,decide_eq_true_eq,List.map_inj_left,List.mem_range,
-  shift_coord]
-theorem linEqB_iff (d:ℕ) (l:List ℕ× List (List ℕ)) (μ w:List ℕ):
-  linEqB d l μ w=true↔ ∀ i< d,l.1.getD i 0+ combo l.2 μ i=w.getD i 0:=by
- simp only [linEqB,evalAt,trunc,decide_eq_true_eq,List.map_inj_left,List.mem_range]
-theorem memberBelow_iff (d B:ℕ) (b:List (List ℕ× List (List ℕ))) (w:List ℕ):
-  memberBelow d B b w=true↔ ∃ l∈ b,∃ μ∈ box B l.2.length,linEqB d l μ w=true:=by
- simp only [memberBelow,List.any_eq_true]
-theorem checkLinear_iff (d B:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-    (b:List (List ℕ× List (List ℕ))):
-    checkLinear d B r l b=true ↔
-      ∀ coef∈ box B l.2.length,∀ w∈ box B d,
-        shiftEqB d r l coef w=true→ memberBelow d B b w=true:=by
-  simp only [checkLinear,List.all_eq_true]
-  refine forall₂_congr fun coef _=>forall₂_congr fun w _=>?_
-  cases shiftEqB d r l coef w <;> cases memberBelow d B b w <;> simp
-theorem inclShiftSearch_iff (d:ℕ) (r:List ℤ) (a b:List (List ℕ× List (List ℕ))):
-  inclShiftSearch d r a b=true↔ ∀ l∈ a,checkLinear d (bound d r l b) r l b=true:=by
- simp only [inclShiftSearch,List.all_eq_true]
-theorem bound_pos (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-  (b:List (List ℕ× List (List ℕ))):0< bound d r l b:=
- Nat.two_pow_pos _
 end Search
 end BvasReach
 end
@@ -1227,115 +379,7 @@ namespace BvasReach
 open BranchingVAS SemilinearCode
 open scoped BigOperators
 namespace Search
-theorem list_sum_map_range (n:ℕ) (f:ℕ→ ℕ):
-  ((List.range n).map f).sum = ∑ j:Fin n,f j:=by
- induction n with
- | zero=>simp
- | succ n ih =>
-   rw [List.range_succ,List.map_append,List.sum_append,ih,Fin.sum_univ_castSucc]
-   simp
-theorem combo_eq (d:ℕ) (l:LinearCode) (coef:List ℕ) (i:Fin d):
-  l.1.getD i 0+ combo l.2 coef i=evalLinear d l (vecOfListN l.2.length coef) i:=by
- simp only [combo,evalLinear,Pi.add_apply,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,
-  list_sum_map_range]
- congr 1
- refine Finset.sum_congr rfl fun j _=>?_
- rw [List.getD_eq_getElem _ _ j.isLt]
- rfl
-theorem shiftEqB_iff_toZ (d:ℕ) (r:List ℤ) (l:LinearCode) (coef w:List ℕ):
-  shiftEqB d r l coef w=true ↔
-   toZ (vecOfListN d w)=toZ (evalLinear d l (vecOfListN l.2.length coef))+ vecOfList d r:=by
- rw [shiftEqB_iff]
- constructor
- ·intro h
-  funext i
-  have h1:=h i i.isLt
-  rw [combo_eq] at h1
-  show ((vecOfListN d w i:ℕ):ℤ) =
-   ((evalLinear d l (vecOfListN l.2.length coef) i:ℕ):ℤ)+ r.getD i 0
-  exact h1.symm
- ·intro h i hi
-  have h1:=congrFun h ⟨i,hi⟩
-  change ((w.getD i 0:ℕ):ℤ) =
-   ((evalLinear d l (vecOfListN l.2.length coef) ⟨i,hi⟩:ℕ):ℤ)+ r.getD i 0 at h1
-  have e:l.1.getD i 0+ combo l.2 coef i =
-    evalLinear d l (vecOfListN l.2.length coef) ⟨i,hi⟩:=
-   combo_eq d l coef ⟨i,hi⟩
-  rw [e]
-  exact h1.symm
-theorem linEqB_iff_eval (d:ℕ) (l:LinearCode) (μ w:List ℕ):
-  linEqB d l μ w=true↔ evalLinear d l (vecOfListN l.2.length μ)=vecOfListN d w:=by
- rw [linEqB_iff]
- constructor
- ·intro h
-  funext i
-  rw [← combo_eq d l μ i]
-  exact h i i.isLt
- ·intro h i hi
-  have e:l.1.getD i 0+ combo l.2 μ i =
-    evalLinear d l (vecOfListN l.2.length μ) ⟨i,hi⟩:=
-   combo_eq d l μ ⟨i,hi⟩
-  rw [e,h]
-  rfl
-theorem ofFn_mem_box {n B:ℕ} (c:Fin n→ ℕ) (hc:∀ j,c j< B):List.ofFn c∈ box B n:=by
- refine (mem_box_iff _ _ _).2 ⟨by simp,fun x hx=>?_⟩
- simp only [List.mem_ofFn] at hx
- obtain ⟨j,rfl⟩:=hx
- exact hc j
-theorem vecOfListN_lt_of_mem_box {d B:ℕ} {w:List ℕ} (hw:w∈ box B d) (i:Fin d):
-  vecOfListN d w i< B:=by
- obtain ⟨hlen,hlt⟩:=(mem_box_iff _ _ _).1 hw
- have hi:(i:ℕ)< w.length:=hlen ▸ i.isLt
- show w.getD i 0< B
- rw [List.getD_eq_getElem _ _ hi]
- exact hlt _ (List.getElem_mem hi)
-def SmallCounterexample:Prop:=
-  ∀ (d:ℕ) (r:List ℤ) (l:LinearCode) (b:Code) (coef:Fin l.2.length→ ℕ)
-    (w:Fin d→ ℕ),
-    toZ w=toZ (evalLinear d l coef)+ vecOfList d r→ w∉ denote d b →
-    ∃ (coef':Fin l.2.length→ ℕ) (w':Fin d→ ℕ),
-      toZ w'=toZ (evalLinear d l coef')+ vecOfList d r∧ w'∉ denote d b ∧
-      (∀ k,coef' k< bound d r l b)∧(∀ i,w' i< bound d r l b)
-theorem inclShiftSearch_spec (hS:SmallCounterexample) (d:ℕ) (r:List ℤ) (a b:Code):
-  inclShiftSearch d r a b=true ↔
-   ∀ v∈ denote d a,∀ w,toZ w=toZ v+ vecOfList d r→ w∈ denote d b:=by
- rw [inclShiftSearch_iff]
- constructor
- ·rintro hall v ⟨l,hl,hv⟩ w hw
-  by_contra hwb
-  obtain ⟨coef,rfl⟩:=(mem_linearDenote_iff_coefficients d l v).1 hv
-  obtain ⟨coef',w',hw',hwb',hc',hwlt⟩:=hS d r l b coef w hw hwb
-  have hcheck:=(checkLinear_iff _ _ _ _ _).1 (hall l hl)
-  have hshift:shiftEqB d r l (List.ofFn coef') (List.ofFn w')=true:=by
-   rw [shiftEqB_iff_toZ,vecOfListN_ofFn,vecOfListN_ofFn]
-   exact hw'
-  obtain ⟨l',hl',μ, -,hlin⟩:=(memberBelow_iff _ _ _ _).1
-   (hcheck _ (ofFn_mem_box coef' hc') _ (ofFn_mem_box w' hwlt) hshift)
-  rw [linEqB_iff_eval,vecOfListN_ofFn] at hlin
-  exact hwb' ⟨l',hl',(mem_linearDenote_iff_coefficients d l' w').2 ⟨_,hlin⟩⟩
- ·intro hincl l hl
-  rw [checkLinear_iff]
-  intro coef _ wL hwL hshift
-  rw [shiftEqB_iff_toZ] at hshift
-  obtain ⟨l',hl',hmem⟩:=
-   hincl _ ⟨l,hl,(mem_linearDenote_iff_coefficients d l _).2 ⟨_,rfl⟩⟩ _ hshift
-  obtain ⟨μ,hμ,hμb⟩:=(mem_linearDenote_iff_bounded_coefficients d l' _).1 hmem
-  have hv:vmax (vecOfListN d wL)< bound d r l b:=
-   (Finset.sup_lt_iff (by simpa using bound_pos d r l b)).2 fun i _ =>
-    vecOfListN_lt_of_mem_box hwL i
-  rw [memberBelow_iff]
-  refine ⟨l',hl',List.ofFn μ,ofFn_mem_box μ fun j=>lt_of_le_of_lt (hμb j) hv,?_⟩
-  rw [linEqB_iff_eval,vecOfListN_ofFn]
-  exact hμ
-def inclShiftDeciderOfSmall (hS:SmallCounterexample):InclShiftDecider where
- f:=inclShiftSearch
- computable:=computable_inclShiftSearch
- spec:=inclShiftSearch_spec hS
 end Search
-open Search in
-theorem reachability_decidable_of_small (hS:SmallCounterexample) (h:Theorem33):
-  ComputablePred fun p:Σ d:ℕ,Bvas d×(Fin d→ ℤ)=>p.2.1.Reachable p.2.2:=
- reachability_decidable_of_decider (inclShiftDeciderOfSmall hS) h
 end BvasReach
 end
 section
@@ -1349,153 +393,8 @@ def wordValue {ι:Type*}:List (Bits ι)→ ι→ ℕ
 @[simp] theorem wordValue_nil {ι:Type*} (i:ι):wordValue ([]:List (Bits ι)) i=0:=rfl
 @[simp] theorem wordValue_cons {ι:Type*} (c:Bits ι) (u:List (Bits ι)) (i:ι):
   wordValue (c :: u) i=(c i).toNat+2* wordValue u i:=rfl
-theorem wordValue_lt {ι:Type*} (u:List (Bits ι)) (i:ι):wordValue u i<2^ u.length:=by
- induction u with
- | nil=>simp
- | cons c u ih =>
-   have hc:=Bool.toNat_le (c i)
-   rw [wordValue_cons,List.length_cons,pow_succ]
-   omega
-def lowBit (x:ℕ):Bool:=decide (x % 2=1)
-theorem lowBit_toNat (x:ℕ):(lowBit x).toNat=x % 2:=by
- unfold lowBit
- rcases Nat.mod_two_eq_zero_or_one x with h | h <;> simp [h]
-theorem exists_word_of_lt {ι:Type*} (t:ℕ) (x:ι→ ℕ) (hx:∀ i,x i<2^ t):
-  ∃ u:List (Bits ι),u.length=t∧ wordValue u=x:=by
- induction t generalizing x with
- | zero =>
-   refine ⟨[],rfl,funext fun i=>?_⟩
-   have:=hx i
-   simp at this
-   simp [this]
- | succ t ih =>
-   obtain ⟨u,hlen,hu⟩:=ih (fun i=>x i / 2) fun i=>by
-    have:=hx i
-    rw [pow_succ] at this
-    omega
-   refine ⟨(fun i=>lowBit (x i)) :: u,by simp [hlen],funext fun i=>?_⟩
-   rw [wordValue_cons,lowBit_toNat,hu]
-   dsimp only
-   omega
-theorem exists_word {ι:Type*} [Fintype ι] (x:ι→ ℕ):∃ u:List (Bits ι),wordValue u=x:=by
- obtain ⟨u, -,hu⟩:=exists_word_of_lt (∑ i,x i) x fun i =>
-  lt_of_lt_of_le (Nat.lt_two_pow_self)
-   (Nat.pow_le_pow_right (by decide)
-    (Finset.single_le_sum (f:=x) (fun _ _=>Nat.zero_le _) (Finset.mem_univ i)))
- exact ⟨u,hu⟩
-theorem wordValue_map_comp {κ ι:Type*} (f:κ→ ι) (u:List (Bits ι)):
-  wordValue (u.map fun c=>c∘ f)=fun i=>wordValue u (f i):=by
- induction u with
- | nil=>rfl
- | cons c u ih =>
-   funext i
-   simp only [List.map_cons,wordValue_cons,ih,Function.comp]
-abbrev CarryState (H:ℕ):=Option (Fin (2* H+1))
-theorem card_carryState (H:ℕ):Fintype.card (CarryState H)=2* H+2:=by
- simp [CarryState,Fintype.card_option,Fintype.card_fin]
-def carryVal (H:ℕ) (q:Fin (2* H+1)):ℤ:=(q:ℤ) - H
-def carryOf (H:ℕ) (z:ℤ):CarryState H:=
- if h : -(H:ℤ)≤ z∧ z≤ H then some ⟨(z+ H).toNat,by omega⟩ else none
-theorem carryOf_of_le {H:ℕ} {z:ℤ} (hz : |z| ≤ H):
-  ∃ q,carryOf H z=some q∧ carryVal H q=z:=by
- have h:=abs_le.1 hz
- refine ⟨⟨(z+ H).toNat,by omega⟩,?_,?_⟩
- ·unfold carryOf
-  rw [dif_pos ⟨h.1,h.2⟩]
- ·unfold carryVal
-  simp only
-  omega
-theorem carryOf_inj {H:ℕ} {z z':ℤ} (hz : |z| ≤ H) (hz' : |z'| ≤ H):
-  carryOf H z=carryOf H z'↔ z=z':=by
- refine ⟨fun h=>?_,fun h=>h ▸ rfl⟩
- obtain ⟨q,hq,rfl⟩:=carryOf_of_le hz
- obtain ⟨q',hq',rfl⟩:=carryOf_of_le hz'
- rw [hq,hq'] at h
- cases h
- rfl
-def colSum {ι:Type*} [Fintype ι] (a:ι→ ℤ) (c:Bits ι):ℤ:=
- ∑ j,a j*((c j).toNat:ℤ)
-theorem abs_colSum_le {ι:Type*} [Fintype ι] (a:ι→ ℤ) (c:Bits ι) : |colSum a c| ≤ ∑ j, |a j| := by
- unfold colSum
- refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _=>?_)
- cases c j <;> simp
-def carryStep {ι:Type*} [Fintype ι] (a:ι→ ℤ) (H:ℕ):CarryState H→ Bits ι→ CarryState H
- | none,_=>none
- | some q,c =>
-   if (carryVal H q+ colSum a c) % 2=0 then carryOf H ((carryVal H q+ colSum a c) / 2)
-   else none
-def equationDFA {ι:Type*} [Fintype ι] (a:ι→ ℤ) (k:ℤ) (H:ℕ):DFA (Bits ι) (CarryState H) where
- step:=carryStep a H
- start:=carryOf H k
- accept:={carryOf H 0}
-theorem evalFrom_none {ι:Type*} [Fintype ι] (a:ι→ ℤ) (k:ℤ) (H:ℕ) (u:List (Bits ι)):
-  (equationDFA a k H).evalFrom none u=none:=by
- induction u with
- | nil=>rfl
- | cons c u ih=>exact ih
-theorem none_not_accept {ι:Type*} [Fintype ι] (a:ι→ ℤ) (k:ℤ) (H:ℕ):
-  (none:CarryState H)∉(equationDFA a k H).accept:=by
- intro h
- change (none:CarryState H)=carryOf H 0 at h
- obtain ⟨q,hq, -⟩:=carryOf_of_le (H:=H) (z:=0) (by simp)
- rw [hq] at h
- cases h
-theorem sum_wordValue_cons {ι:Type*} [Fintype ι] (a:ι→ ℤ) (c:Bits ι) (u:List (Bits ι)):
-  ∑ j,a j*(wordValue (c :: u) j:ℤ)=colSum a c+2* ∑ j,a j*(wordValue u j:ℤ):=by
- simp only [wordValue_cons,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,mul_add,colSum,
-  Finset.sum_add_distrib,Finset.mul_sum]
- congr 1
- refine Finset.sum_congr rfl fun j _=>?_
- exact mul_left_comm _ _ _
-theorem evalFrom_carryOf {ι:Type*} [Fintype ι] (a:ι→ ℤ) (k:ℤ) (H:ℕ) (ha : ∑ j, |a j| ≤ H)
-  (u:List (Bits ι)) (v:ℤ) (hv : |v| ≤ H):
-  (equationDFA a k H).evalFrom (carryOf H v) u∈(equationDFA a k H).accept ↔
-   v+ ∑ j,a j*(wordValue u j:ℤ)=0:=by
- induction u generalizing v with
- | nil =>
-   simp only [DFA.evalFrom_nil,wordValue_nil,Nat.cast_zero,mul_zero,
-    Finset.sum_const_zero,add_zero]
-   change carryOf H v=carryOf H 0↔ v=0
-   exact carryOf_inj hv (by simp)
- | cons c u ih =>
-   obtain ⟨q,hq,hqv⟩:=carryOf_of_le hv
-   have hstep:(equationDFA a k H).evalFrom (carryOf H v) (c :: u) =
-     (equationDFA a k H).evalFrom (carryStep a H (carryOf H v) c) u:=rfl
-   rw [hstep,sum_wordValue_cons,hq]
-   simp only [carryStep,hqv]
-   have hcs:=abs_le.1 ((abs_colSum_le a c).trans ha)
-   have hvb:=abs_le.1 hv
-   split_ifs with hz
-   ·have hz2 : |(v+ colSum a c) / 2| ≤ H:=by
-     apply abs_le.2
-     constructor <;> omega
-    rw [ih _ hz2]
-    omega
-   ·rw [evalFrom_none]
-    simp only [none_not_accept,false_iff]
-    omega
-theorem equationDFA_correct {ι:Type*} [Fintype ι] (a:ι→ ℤ) (k:ℤ) (H:ℕ) (hk : |k| ≤ H)
-  (ha : ∑ j, |a j| ≤ H) (u:List (Bits ι)):
-  u∈(equationDFA a k H).accepts↔ k+ ∑ j,a j*(wordValue u j:ℤ)=0:=by
- rw [DFA.mem_accepts]
- exact evalFrom_carryOf a k H ha u k hk
 section Pi
 variable {α:Type*} {ι:Type*} {σ:ι→ Type*}
-def piDFA (M:∀ i,DFA α (σ i)):DFA α (∀ i,σ i) where
- step s c:=fun i=>(M i).step (s i) c
- start:=fun i=>(M i).start
- accept:={s | ∀ i,s i∈(M i).accept}
-theorem piDFA_evalFrom (M:∀ i,DFA α (σ i)) (s:∀ i,σ i) (u:List α):
-  (piDFA M).evalFrom s u=fun i=>(M i).evalFrom (s i) u:=by
- induction u generalizing s with
- | nil=>rfl
- | cons c u ih=>exact ih _
-theorem mem_accepts_piDFA (M:∀ i,DFA α (σ i)) (u:List α):
-  u∈(piDFA M).accepts↔ ∀ i,u∈(M i).accepts:=by
- simp only [DFA.mem_accepts]
- change (piDFA M).evalFrom (piDFA M).start u∈ {s | ∀ i,s i∈(M i).accept}↔ _
- rw [piDFA_evalFrom]
- rfl
 end Pi
 end Auto
 end BvasReach
@@ -1505,71 +404,6 @@ namespace BvasReach
 namespace Auto
 open scoped BigOperators
 open Search
-theorem sum_fin_get {β M:Type*} [AddCommMonoid M] (ps:List β) (f:β→ M):
-  ∑ k:Fin ps.length,f (ps.get k)=(ps.map f).sum:=by
- induction ps with
- | nil=>simp
- | cons p ps ih =>
-   rw [List.map_cons,List.sum_cons,← ih]
-   exact Fin.sum_univ_succ (f:=fun k:Fin (ps.length+1)=>f ((p :: ps).get k))
-theorem list_prod_map_range (d:ℕ) (f:ℕ→ ℕ):
-  ((List.range d).map f).prod = ∏ i:Fin d,f i:=by
- induction d with
- | zero=>simp
- | succ d ih =>
-   rw [List.range_succ,List.map_append,List.prod_append,ih,Fin.prod_univ_castSucc]
-   simp
-def srcCoef (d:ℕ) (l:List ℕ× List (List ℕ)) (i:Fin d):
-    Fin l.2.length ⊕ Fin d→ ℤ
-  | .inl k=>((l.2.get k).getD i 0:ℤ)
-  | .inr i'=>if i'=i then -1 else 0
-def srcConst (r:List ℤ) (l:List ℕ× List (List ℕ)) (i:ℕ):ℤ:=
- (l.1.getD i 0:ℤ)+ r.getD i 0
-theorem sum_abs_srcCoef (d:ℕ) (l:List ℕ× List (List ℕ)) (i:Fin d):
-  ∑ j, |srcCoef d l i j| = ((l.2.map fun p=>p.getD i 0).sum:ℕ)+1:=by
- rw [Fintype.sum_sum_type]
- simp only [srcCoef,abs_ite,abs_neg,abs_zero,Nat.abs_cast]
- rw [Finset.sum_ite_eq' Finset.univ i,if_pos (Finset.mem_univ i),
-  sum_fin_get l.2 (fun p=>((p.getD i 0:ℕ):ℤ)),abs_of_nonneg zero_le_one,
-  Nat.cast_list_sum,List.map_map]
- rfl
-theorem abs_srcConst_le (r:List ℤ) (l:List ℕ× List (List ℕ)) (i:ℕ):
-  |srcConst r l i| ≤ capAt r l i:=by
- have h:=Int.toNat_sub_toNat_neg (r.getD i 0)
- unfold srcConst capAt
- apply abs_le.2
- constructor <;> omega
-theorem sum_abs_srcCoef_le (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ)) (i:Fin d):
-  ∑ j, |srcCoef d l i j| ≤ capAt r l i:=by
- rw [sum_abs_srcCoef]
- unfold capAt
- omega
-abbrev SourceState (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ)):=
- ∀ i:Fin d,CarryState (capAt r l i)
-def sourceDFA (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ)):
-    DFA (Bits (Fin l.2.length ⊕ Fin d)) (SourceState d r l):=
-  piDFA fun i=>equationDFA (srcCoef d l i) (srcConst r l i) (capAt r l i)
-theorem card_sourceState (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ)):
-  Fintype.card (SourceState d r l)=stateBound d r l:=by
- rw [Fintype.card_pi,stateBound,list_prod_map_range]
- exact Finset.prod_congr rfl fun i _=>card_carryState _
-theorem srcSum_eq (d:ℕ) (l:List ℕ× List (List ℕ)) (i:Fin d)
-    (x:Fin l.2.length ⊕ Fin d→ ℕ):
-    ∑ j,srcCoef d l i j*(x j:ℤ) =
-      ∑ k,((l.2.get k).getD i 0:ℤ)* x (.inl k) - x (.inr i):=by
-  rw [Fintype.sum_sum_type]
-  simp only [srcCoef,ite_mul,neg_one_mul,zero_mul]
-  rw [Finset.sum_ite_eq' Finset.univ i,if_pos (Finset.mem_univ i)]
-  ring
-theorem sourceDFA_correct (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-    (u:List (Bits (Fin l.2.length ⊕ Fin d))):
-    u∈(sourceDFA d r l).accepts ↔
-      ∀ i:Fin d,srcConst r l i+ ∑ k,((l.2.get k).getD i 0:ℤ)* wordValue u (.inl k) =
-        wordValue u (.inr i):=by
-  rw [sourceDFA,mem_accepts_piDFA]
-  refine forall_congr' fun i=>?_
-  rw [equationDFA_correct _ _ _ (abs_srcConst_le r l i) (sum_abs_srcCoef_le d r l i),srcSum_eq]
-  constructor <;> intro h <;> linarith
 end Auto
 end BvasReach
 end
@@ -1578,130 +412,9 @@ namespace BvasReach
 namespace Auto
 open scoped BigOperators
 open Search
-theorem wordValue_inj {ι:Type*}:
-    ∀ {u v:List (Bits ι)},u.length=v.length→ wordValue u=wordValue v→ u=v
-  | [],[],_,_=>rfl
-  | c :: u,c' :: v,hl,h=>by
-      have hc:c=c':=funext fun i=>by
-        have:=congrFun h i
-        simp only [wordValue_cons] at this
-        cases hci:c i <;> cases hc'i:c' i <;> simp [hci,hc'i] at this ⊢ <;> omega
-      subst hc
-      have hu:wordValue u=wordValue v:=funext fun i=>by
-        have:=congrFun h i
-        simp only [wordValue_cons] at this
-        omega
-      rw [wordValue_inj (by simpa using hl) hu]
 section Proj
 variable {γ α σ:Type*}
-def projNFA (M:DFA γ σ) (π:γ→ α):NFA α σ where
- step s a:={s' | ∃ g,π g=a∧ M.step s g=s'}
- start:={M.start}
- accept:=M.accept
-theorem projNFA_evalFrom (M:DFA γ σ) (π:γ→ α) (S:Set σ) (u:List α) (s':σ):
-  s'∈(projNFA M π).evalFrom S u ↔
-   ∃ s∈ S,∃ v:List γ,v.map π=u∧ M.evalFrom s v=s':=by
- induction u generalizing S with
- | nil =>
-   constructor
-   ·intro h
-    exact ⟨s',h,[],rfl,rfl⟩
-   ·rintro ⟨s,hs,v,hv,rfl⟩
-    rw [List.map_eq_nil_iff] at hv
-    subst hv
-    exact hs
- | cons a u ih =>
-   change s'∈(projNFA M π).evalFrom ((projNFA M π).stepSet S a) u↔ _
-   rw [ih]
-   constructor
-   ·rintro ⟨t,ht,v,rfl,hv⟩
-    obtain ⟨s,hs,g,hg,rfl⟩:=(NFA.mem_stepSet).1 ht
-    exact ⟨s,hs,g :: v,by simp [hg],hv⟩
-   ·rintro ⟨s,hs,v,hv,rfl⟩
-    cases v with
-    | nil=>simp at hv
-    | cons g v =>
-      simp only [List.map_cons,List.cons.injEq] at hv
-      exact ⟨M.step s g,(NFA.mem_stepSet).2 ⟨s,hs,g,hv.1,rfl⟩,v,hv.2,rfl⟩
-theorem mem_accepts_projNFA (M:DFA γ σ) (π:γ→ α) (u:List α):
-  u∈(projNFA M π).accepts↔ ∃ v:List γ,v.map π=u∧ v∈ M.accepts:=by
- change (∃ S∈(projNFA M π).accept,S∈(projNFA M π).evalFrom {M.start} u)↔ _
- constructor
- ·rintro ⟨s',hs',hev⟩
-  obtain ⟨s,hs,v,hv,rfl⟩:=(projNFA_evalFrom M π _ u s').1 hev
-  rw [Set.mem_singleton_iff] at hs
-  subst hs
-  exact ⟨v,hv,(DFA.mem_accepts M).2 hs'⟩
- ·rintro ⟨v,hv,hacc⟩
-  exact ⟨_,(DFA.mem_accepts M).1 hacc,
-   (projNFA_evalFrom M π _ u _).2 ⟨M.start,rfl,v,hv,rfl⟩⟩
 end Proj
-theorem same_width_pure {d m:ℕ} (c:Fin d→ ℕ) (Q:Fin m→ Fin d→ ℕ) (μ:Fin m→ ℕ)
-  (w:Fin d→ ℕ) (t:ℕ) (h:∀ i,(c i:ℤ)+ ∑ k,(Q k i:ℤ)* μ k=w i)
-  (hw:∀ i,w i<2^ t):
-  ∃ μ':Fin m→ ℕ,(∀ i,(c i:ℤ)+ ∑ k,(Q k i:ℤ)* μ' k=w i)∧ ∀ k,μ' k<2^ t:=by
- classical
- refine ⟨fun k=>if ∀ i,Q k i=0 then 0 else μ k,fun i=>?_,fun k=>?_⟩
- ·rw [← h i]
-  congr 1
-  refine Finset.sum_congr rfl fun k _=>?_
-  dsimp only
-  split_ifs with hk
-  ·simp [hk i]
-  ·rfl
- ·dsimp only
-  split_ifs with hk
-  ·exact Nat.two_pow_pos t
-  ·push_neg at hk
-   obtain ⟨i,hi⟩:=hk
-   have hle:(Q k i:ℤ)* μ k≤ ∑ k',(Q k' i:ℤ)* μ k':=
-    Finset.single_le_sum (f:=fun k'=>(Q k' i:ℤ)* μ k')
-     (fun _ _=>mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Finset.mem_univ k)
-   have hQ:(1:ℤ)≤ Q k i:=by exact_mod_cast Nat.one_le_iff_ne_zero.2 hi
-   have hμ:(μ k:ℤ)≤(Q k i:ℤ)* μ k:=le_mul_of_one_le_left (Nat.cast_nonneg _) hQ
-   have hwi:(w i:ℤ)<((2^ t:ℕ):ℤ):=Nat.cast_lt.2 (hw i)
-   have hc:(0:ℤ)≤ c i:=Nat.cast_nonneg _
-   have hfin:(μ k:ℤ)<((2^ t:ℕ):ℤ):=by linarith [h i]
-   exact_mod_cast hfin
-def InLin (d:ℕ) (l:List ℕ× List (List ℕ)) (w:Fin d→ ℕ):Prop:=
-  ∃ μ:Fin l.2.length→ ℕ,
-    ∀ i:Fin d,(l.1.getD i 0:ℤ)+ ∑ k,((l.2.get k).getD i 0:ℤ)* μ k=w i
-def visible {m d:ℕ} (g:Bits (Fin m ⊕ Fin d)):Bits (Fin d):=g∘ Sum.inr
-theorem wordValue_map_visible {m d:ℕ} (v:List (Bits (Fin m ⊕ Fin d))):
-  wordValue (v.map visible)=fun i=>wordValue v (.inr i):=
- wordValue_map_comp Sum.inr v
-def memberNFA (d:ℕ) (l:List ℕ× List (List ℕ)):
-    NFA (Bits (Fin d)) (SourceState d [] l):=
-  projNFA (sourceDFA d [] l) visible
-theorem sourceDFA_nil_correct (d:ℕ) (l:List ℕ× List (List ℕ))
-    (v:List (Bits (Fin l.2.length ⊕ Fin d))):
-    v∈(sourceDFA d [] l).accepts ↔
-      ∀ i:Fin d,(l.1.getD i 0:ℤ)+ ∑ k,((l.2.get k).getD i 0:ℤ)* wordValue v (.inl k) =
-        wordValue v (.inr i):=by
-  rw [sourceDFA_correct]
-  simp only [srcConst,List.getD_nil,add_zero]
-theorem memberNFA_correct (d:ℕ) (l:List ℕ× List (List ℕ)) (u:List (Bits (Fin d))):
-  u∈(memberNFA d l).accepts↔ InLin d l (wordValue u):=by
- rw [memberNFA,mem_accepts_projNFA]
- constructor
- ·rintro ⟨v,rfl,hv⟩
-  rw [sourceDFA_nil_correct] at hv
-  refine ⟨fun k=>wordValue v (.inl k),fun i=>?_⟩
-  rw [hv i,wordValue_map_visible]
- ·rintro ⟨μ,hμ⟩
-  obtain ⟨μ',hμ',hlt⟩:=same_width_pure (fun i:Fin d=>l.1.getD i 0)
-   (fun k i=>(l.2.get k).getD i 0) μ (wordValue u) u.length hμ (wordValue_lt u)
-  obtain ⟨v,hlen,hv⟩:=exists_word_of_lt u.length (Sum.elim μ' (wordValue u)) fun x=>by
-   cases x with
-   | inl k=>exact hlt k
-   | inr i=>exact wordValue_lt u i
-  have hmap:v.map visible=u:=by
-   refine wordValue_inj (by simp [hlen]) ?_
-   rw [wordValue_map_visible,hv]
-   rfl
-  refine ⟨v,hmap,(sourceDFA_nil_correct d l v).2 fun i=>?_⟩
-  rw [hv]
-  exact hμ' i
 end Auto
 end BvasReach
 end
@@ -1712,108 +425,7 @@ open scoped BigOperators
 open Search
 section Generic
 variable {α β σ σ₁ σ₂:Type*}
-def prodDFA (M₁:DFA α σ₁) (M₂:DFA α σ₂):DFA α (σ₁× σ₂) where
- step s a:=(M₁.step s.1 a,M₂.step s.2 a)
- start:=(M₁.start,M₂.start)
- accept:={s | s.1∈ M₁.accept∧ s.2∈ M₂.accept}
-theorem prodDFA_evalFrom (M₁:DFA α σ₁) (M₂:DFA α σ₂) (s:σ₁× σ₂) (u:List α):
-  (prodDFA M₁ M₂).evalFrom s u=(M₁.evalFrom s.1 u,M₂.evalFrom s.2 u):=by
- induction u generalizing s with
- | nil=>rfl
- | cons a u ih=>exact ih _
-theorem mem_accepts_prodDFA (M₁:DFA α σ₁) (M₂:DFA α σ₂) (u:List α):
-  u∈(prodDFA M₁ M₂).accepts↔ u∈ M₁.accepts∧ u∈ M₂.accepts:=by
- simp only [DFA.mem_accepts]
- change (prodDFA M₁ M₂).evalFrom (M₁.start,M₂.start) u∈ {s | s.1∈ M₁.accept∧ s.2∈ M₂.accept}↔ _
- rw [prodDFA_evalFrom]
- rfl
-def comapDFA (f:β→ α) (M:DFA α σ):DFA β σ where
- step s b:=M.step s (f b)
- start:=M.start
- accept:=M.accept
-theorem comapDFA_evalFrom (f:β→ α) (M:DFA α σ) (s:σ) (u:List β):
-  (comapDFA f M).evalFrom s u=M.evalFrom s (u.map f):=by
- induction u generalizing s with
- | nil=>rfl
- | cons a u ih=>exact ih _
-theorem mem_accepts_comapDFA (f:β→ α) (M:DFA α σ) (u:List β):
-  u∈(comapDFA f M).accepts↔ u.map f∈ M.accepts:=by
- simp only [DFA.mem_accepts]
- change (comapDFA f M).evalFrom M.start u∈ M.accept↔ _
- rw [comapDFA_evalFrom]
- rfl
-def complDFA (M:DFA α σ):DFA α σ where
- step:=M.step
- start:=M.start
- accept:=M.acceptᶜ
-theorem mem_accepts_complDFA (M:DFA α σ) (u:List α):
-  u∈(complDFA M).accepts↔ u∉ M.accepts:=by
- simp only [DFA.mem_accepts]
- rfl
-theorem exists_short_word [Fintype σ] (M:DFA α σ) (u:List α) (hu:u∈ M.accepts):
-    ∃ v∈ M.accepts,v.length< Fintype.card σ:=by
-  suffices H:∀ n,∀ u:List α,u.length=n→ u∈ M.accepts →
-      ∃ v∈ M.accepts,v.length< Fintype.card σ from H _ u rfl hu
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-      intro u hn hu
-      by_cases hlt:u.length< Fintype.card σ
-      · exact ⟨u,hu,hlt⟩
-      · obtain ⟨a,b,c,rfl, -,hb,hsub⟩:=M.pumping_lemma hu (not_lt.1 hlt)
-        have hac:a ++ c∈ M.accepts:=by
-          apply hsub
-          refine Language.mem_mul.2 ⟨a ++ [],Language.mem_mul.2
-            ⟨a,Set.mem_singleton a,[],Language.nil_mem_kstar _,rfl⟩,c,Set.mem_singleton c,?_⟩
-          simp
-        have hb':=List.length_pos_iff.2 hb
-        have hlen:(a ++ c).length< n:=by
-          rw [← hn]
-          simp only [List.length_append]
-          omega
-        exact ih _ hlen (a ++ c) rfl hac
 end Generic
-abbrev BadState (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-  (b:List (List ℕ× List (List ℕ))):=
- SourceState d r l× ∀ j:Fin b.length,Set (SourceState d [] (b.get j))
-def badDFA (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-    (b:List (List ℕ× List (List ℕ))):
-    DFA (Bits (Fin l.2.length ⊕ Fin d)) (BadState d r l b):=
-  prodDFA (sourceDFA d r l)
-    (comapDFA visible (piDFA fun j=>complDFA (memberNFA d (b.get j)).toDFA))
-theorem mem_accepts_badDFA (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-    (b:List (List ℕ× List (List ℕ))) (u:List (Bits (Fin l.2.length ⊕ Fin d))):
-    u∈(badDFA d r l b).accepts ↔
-      u∈(sourceDFA d r l).accepts ∧
-        ∀ j:Fin b.length,¬ InLin d (b.get j) (fun i=>wordValue u (.inr i)):=by
-  rw [badDFA,mem_accepts_prodDFA,mem_accepts_comapDFA,mem_accepts_piDFA]
-  refine and_congr Iff.rfl (forall_congr' fun j=>?_)
-  rw [mem_accepts_complDFA,NFA.toDFA_correct,memberNFA_correct,wordValue_map_visible]
-theorem card_badState (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-  (b:List (List ℕ× List (List ℕ))):
-  Fintype.card (BadState d r l b)=stateBound d r l*2^ rhsStateBound d b:=by
- rw [Fintype.card_prod,card_sourceState,Fintype.card_pi]
- congr 1
- simp only [Fintype.card_set,card_sourceState]
- rw [Finset.prod_pow_eq_pow_sum,rhsStateBound,sum_fin_get b (fun l=>stateBound d [] l)]
-theorem small_bad (d:ℕ) (r:List ℤ) (l:List ℕ× List (List ℕ))
-    (b:List (List ℕ× List (List ℕ))) (x:Fin l.2.length ⊕ Fin d→ ℕ)
-    (hsrc:∀ i:Fin d,srcConst r l i+ ∑ k,((l.2.get k).getD i 0:ℤ)* x (.inl k) =
-      x (.inr i))
-    (hnot:∀ j:Fin b.length,¬ InLin d (b.get j) (fun i=>x (.inr i))):
-    ∃ x':Fin l.2.length ⊕ Fin d→ ℕ,
-      (∀ i:Fin d,srcConst r l i+ ∑ k,((l.2.get k).getD i 0:ℤ)* x' (.inl k) =
-        x' (.inr i)) ∧
-      (∀ j:Fin b.length,¬ InLin d (b.get j) (fun i=>x' (.inr i))) ∧
-      ∀ y,x' y< bound d r l b:=by
-  obtain ⟨u,rfl⟩:=exists_word x
-  have hu:u∈(badDFA d r l b).accepts:=
-    (mem_accepts_badDFA d r l b u).2 ⟨(sourceDFA_correct d r l u).2 hsrc,hnot⟩
-  obtain ⟨v,hv,hlen⟩:=exists_short_word _ u hu
-  rw [card_badState] at hlen
-  obtain ⟨hvs,hvn⟩:=(mem_accepts_badDFA d r l b v).1 hv
-  refine ⟨wordValue v,(sourceDFA_correct d r l v).1 hvs,hvn,fun y=>?_⟩
-  exact (wordValue_lt v y).trans (Nat.pow_lt_pow_right (by decide) hlen)
 end Auto
 end BvasReach
 end
@@ -1822,59 +434,7 @@ namespace BvasReach
 open BranchingVAS SemilinearCode
 open scoped BigOperators
 namespace Search
-theorem evalLinear_apply (d:ℕ) (l:LinearCode) (coef:Fin l.2.length→ ℕ) (i:Fin d):
-  ((evalLinear d l coef i:ℕ):ℤ) =
-   (l.1.getD i 0:ℤ)+ ∑ k,((l.2.get k).getD i 0:ℤ)* coef k:=by
- simp only [evalLinear,periodAt,vecOfListN,Pi.add_apply,Finset.sum_apply,Pi.smul_apply,
-  smul_eq_mul,Nat.cast_add,Nat.cast_sum,Nat.cast_mul]
- congr 1
- exact Finset.sum_congr rfl fun k _=>mul_comm _ _
-theorem inLin_iff (d:ℕ) (l:LinearCode) (w:Fin d→ ℕ):
-  Auto.InLin d l w↔ w∈ linearDenote d l:=by
- rw [mem_linearDenote_iff_coefficients]
- refine exists_congr fun μ=>?_
- constructor
- ·intro h
-  funext i
-  have:=h i
-  rw [← evalLinear_apply] at this
-  exact_mod_cast this
- ·rintro rfl i
-  rw [evalLinear_apply]
-theorem mem_denote_iff_inLin (d:ℕ) (b:Code) (w:Fin d→ ℕ):
-  w∈ denote d b↔ ∃ j:Fin b.length,Auto.InLin d (b.get j) w:=by
- constructor
- ·rintro ⟨l',hl',hw⟩
-  obtain ⟨j,rfl⟩:=List.mem_iff_get.1 hl'
-  exact ⟨j,(inLin_iff _ _ _).2 hw⟩
- ·rintro ⟨j,hj⟩
-  exact ⟨_,List.mem_iff_get.2 ⟨j,rfl⟩,(inLin_iff _ _ _).1 hj⟩
-theorem smallCounterexample:SmallCounterexample:=by
- intro d r l b coef w hw hwb
- have hsrc:∀ i:Fin d,Auto.srcConst r l i +
-   ∑ k,((l.2.get k).getD i 0:ℤ)*(Sum.elim coef w) (.inl k)=(Sum.elim coef w) (.inr i):=by
-  intro i
-  have h:=congrFun hw i
-  change ((w i:ℕ):ℤ)=((evalLinear d l coef i:ℕ):ℤ)+ r.getD i 0 at h
-  simp only [Sum.elim_inl,Sum.elim_inr]
-  rw [h,evalLinear_apply,Auto.srcConst]
-  ring
- have hnot:∀ j:Fin b.length,¬ Auto.InLin d (b.get j) (fun i=>Sum.elim coef w (.inr i)):=
-  fun j hj=>hwb ((mem_denote_iff_inLin d b w).2 ⟨j,hj⟩)
- obtain ⟨x',h1,h2,h3⟩:=Auto.small_bad d r l b _ hsrc hnot
- refine ⟨fun k=>x' (.inl k),fun i=>x' (.inr i),?_,?_,fun k=>h3 _,fun i=>h3 _⟩
- ·funext i
-  change ((x' (.inr i):ℕ):ℤ) =
-   ((evalLinear d l (fun k=>x' (.inl k)) i:ℕ):ℤ)+ r.getD i 0
-  rw [evalLinear_apply,← h1 i,Auto.srcConst]
-  ring
- ·intro hmem
-  obtain ⟨j,hj⟩:=(mem_denote_iff_inLin d b _).1 hmem
-  exact h2 j hj
 end Search
-theorem reachability_decidable_of_theorem33 (h:Theorem33):
-  ComputablePred fun p:Σ d:ℕ,Bvas d×(Fin d→ ℤ)=>p.2.1.Reachable p.2.2:=
- reachability_decidable_of_small Search.smallCounterexample h
 end BvasReach
 end
 section
@@ -12905,9 +11465,6 @@ theorem theorem33:BvasReach.Theorem33:=
  invariant_excluding_target
 end BvasReach.M4
 end
-theorem OMA.reusedParent:type_of% @BranchingVAS.reachability_decidable:=
- BvasReach.reachability_decidable_of_theorem33 BvasReach.M4.theorem33
-
 theorem OMA.solution : OMA.R_BranchingVAS_reachability_decidable_R1_H2_R1.H1 := by
   intro d b t ht hunr
   obtain ⟨I, hsl, hind, hne⟩ := BvasReach.M4.theorem33 d b t hunr
