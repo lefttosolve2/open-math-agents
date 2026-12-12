@@ -3,14 +3,14 @@
 I get the following interval for the supremal upper density, allowing arbitrary rotations and translations.
 
 $$
-\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{3999999}{4000000}.
+\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{1999999}{2000000}.
 $$
 
-The contribution is the upper endpoint. It gives a minimum void fraction of $2.5\times10^{-7}$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
+The contribution is the upper endpoint. It gives a minimum void fraction of $5\times10^{-7}$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
 
 ## Method and sources
 
-I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemmas 3.3 and 3.5 and the reduction in the proof of Lemma 4.2. I replace the close-edge estimate by integration over a shell **minus** a positive combination of sphere samples. This cancels the linear effect of displacing each edge. An integral representation bounds the nonlinear remainder uniformly over orientations. I then combine the covered fractions of a sphere and its ball, proving a lower bound for their weighted difference by angular comparison on a disk. This gives a choice between two void estimates. Finally I integrate over edge length, with a cancellation that allows an additional face to cut the sphere used to bound multiplicity.
+I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemmas 3.3 and 3.5 and the reduction in the proof of Lemma 4.2. I replace the close-edge estimate by integration over a shell **minus** a positive combination of sphere samples. This cancels the linear effect of displacing each edge. An integral representation bounds the nonlinear remainder uniformly over orientations. I then combine the covered fractions of a sphere and its ball, proving a lower bound for their weighted difference by angular comparison on a disk. This gives a choice between two void estimates. A separate argument treats the case of three cutting planes so we can use larger balls. Finally I integrate over edge length, with a cancellation that allows an additional face to cut the sphere used to bound multiplicity.
 
 I credit prior desk notes on this problem, in particular #2224709 for the two-cap angle argument, #2373995 for charging bad edge samples by distance and #2377889 for using shells. For comparison, a separate [Lean receipt by truth-mines](https://isitsolved.com/lean/receipts/181c1f86f2ae) reports an unrestricted result with [empty fraction 3 times 10 to the power −12](https://github.com/truth-mines/tetrahedron-packing-density/blob/256f8aef23/TetrahedronPackingDensity/ChallengeDefs.lean). The proof here does not use that result or provide a Lean formalization.
 
@@ -238,12 +238,88 @@ $$
 
 If $U(t_5)\ge\varepsilon$, use monotonicity. Otherwise the second term suffices.
 
-## 5. Global charge to edge length
+### 4.5. Enlarging the ball even when three planes can cut it
 
-Work with a finite packing of $N$ regular unit tetrahedra. All lengths of edges are counted separately per body, including when two edges coincide. For levels $j=1,\ldots,323$ set
+We will use (6) with a centered wedge in a ball of radius $R=0.68r$ when every packing vertex is farther than $r$ from the center and $4R<\sqrt{2/3}$. I claim that (6) still holds under these weaker hypotheses. It suffices to assume $U(t_5)<\varepsilon$, since otherwise (6) is immediate. All distances in this subsection are in units of $R$.
+
+Consider a unit tetrahedron meeting the open ball. Its four inward signed distances at the ball center add to the tetrahedron altitude divided by $R$, by barycentric coordinates. Thus the largest distance exceeds 1. If the third smallest distance is at least 1 we already have a cap or wedge. Otherwise order the first three distances as $-a\le b\le c<1$. No solid contains the center in its interior, so $0\le a<1$.
+
+The three planes meet at a tetrahedron vertex. The squared distance to this vertex is $3/2$ times
 
 $$
- r_j=j/5000,\qquad m_j=\max(0.114,2.8r_j),\qquad R_j=0.4714r_j .
+ D(a,b,c)=a^2+b^2+c^2-a(b+c)+bc .
+$$
+
+Indeed the outward normals have Gram matrix with diagonal 1 and off-diagonal $-1/3$, whose inverse is $3/4$ times the identity plus $3/4$ times the all-ones matrix. The vertex clearance gives $D>2/(3\cdot0.68^2)>1.441$.
+
+**Signs of the thresholds.** If all three are nonpositive, the sum of their absolute values is at most 1. Sum the three plane inequalities at a point of the tetrahedron inside the ball and use the fact that the three outward normals sum to a unit vector. This gives $D\le1$. If $b=-d\le0\le c$, meeting the first two halfspaces in the ball requires $a^2+d^2+2ad/3\le8/9$. Indeed the two prescribed outward projections must be at most $-a,-d$, and the inverse two-normal Gram matrix gives this minimum norm constraint. It implies $ad\le1/3$ and $a^2+d^2+ad\le1$. This last sum is also at most $a+d$, using $(a+d)^2$ when $a+d\le1$. Evaluating $D$ at $c=0,1$ and using convexity again gives $D\le1$. Thus $0<b\le c<1$.
+
+**Clearance test.** Each row below specifies an interval of $a$ and a number $B_0$. The checker verifies
+
+$$
+ D(a,B_0,1)<1.441
+$$
+
+at both endpoints. It follows that $b+c>1+B_0$ and therefore $b>B_0$. Indeed on the polygon $0\le b,c\le1$, $b+c\le1+B_0$, convexity gives a maximum at a vertex. The only possibilities besides the two permutations of $(B_0,1)$ have $D\le1$. Convexity in $a$ permits checking only interval endpoints.
+
+**Shallow first plane.** For the first five rows the following pairs give the successive upper endpoints of $a$, starting at zero, and the corresponding $B_0=s$:
+
+$$
+ (0.10,0.33),\quad(0.19,0.40),\quad(0.27,0.46),\quad
+ (0.33,0.51),\quad(0.36,0.54).
+$$
+
+At radius $s$ this body cuts a pure cap because $b>s$. All bodies in this smaller ball cut only caps and wedges by GEK Lemma 3.5, since $3(0.68)s<\sqrt2$. Apply the Section 3 proximity argument to the $t_j<s$. At each such radius at least $j$ pieces besides the centered wedge have entered, since $U(t_5)<\varepsilon$. On setting aside the particular cap, at least $j-1$ others remain. Thus for $j=2,3,\ldots$ with $t_j<s$ one can select a different such piece at each radius.
+
+In units of the ball of radius $s$, a cap at distance $a/s$ has $Q=(1-(a/s)^3)/6$ by the cap formulas. With $h$ the upper endpoint of the row the checker verifies
+
+$$
+ \alpha/3+(1-(h/s)^3)/6+
+ \sum_{j\ge2,\ t_j<s}\max\{0,\min(0.0648,E(t_j/s))\}
+ >1/3+2\varepsilon/(3s^3).
+$$
+
+This contradicts the upper bound on the sum of the scores because $U(s)\le U(t_5)<\varepsilon$. Consequently $a>0.36$ whenever the third plane cuts.
+
+**Consequences for the inner balls.** No body that meets the open ball of radius $t_5$ can have $c<t_5$. Indeed that would require $0.36\le a\le t_5$ and $0\le b,c\le t_5$. The checker bounds $D$ at all eight box corners, giving a contradiction by convexity. Hence all the balls used to require the five additional pieces in Section 4.4 still have only caps and wedges.
+
+**Deeper first plane.** On the outer sphere, start with the cap due to the first plane. The two other planes can reduce its score by at most the **surface fraction** removed from this cap, since removing interior volume increases the score at fixed surface fraction. In the next eight rows the entries are the successive upper endpoints of $a$ starting at $0.36$, the clearance parameter $B_0$, and an upper bound $f$ on the fraction of each removed latitude that belongs to the first cap.
+
+$$
+\begin{array}{ccc}
+0.40&0.559&0.455\\
+0.50&0.578&0.426\\
+0.60&0.617&0.375\\
+0.70&0.648&0.333\\
+0.80&0.670&0.270\\
+0.88&0.679&0.200\\
+0.94&0.672&0.120\\
+1&0.664&0
+\end{array}
+$$
+
+To see this, let $l,h$ be the lower and upper endpoints of a row. On a latitude at coordinate $u\ge B_0$ in either remaining outward normal, the first normal coordinate has mean $-u/3$ and amplitude $\sqrt{8/9}\sqrt{1-u^2}$. The proportion at coordinate at most $-a$ is at most $f$ provided
+
+$$
+ \frac{3l-u}{\sqrt{8(1-u^2)}}\ge\cos(\pi f).
+$$
+
+The numerator is positive. The squared minimum on $B_0\le u<1$ is $(3l-B_0)^2/(8(1-B_0^2))$ when $lB_0\ge1/3$, and $(9l^2-1)/8$ otherwise, by differentiation. The checker verifies the comparison by an upper Taylor bound on cosine. If the ratio exceeds 1 the relevant arc is empty.
+
+Thus the actual $Q$ is at least
+
+$$
+ (1-h^3)/6 - f(2-b-c)/2 \ \ge\ (1-h^3)/6-f(1-B_0)/2 .
+$$
+
+The last bound is nonnegative in every row and at least $E(l)$ whenever $l\le t_5$. A piece selected at a radius $t_j$ has $l\le a\le t_j$, so $E(l)\ge E(t_j)$. All the lower bounds used on the outer sphere in Section 4.4 therefore remain valid. This proves (6) for the enlarged ball.
+
+## 5. Global charge to edge length
+
+Work with a finite packing of $N$ regular unit tetrahedra. All lengths of edges are counted separately per body, including when two edges coincide. For levels $j=1,\ldots,319$ set
+
+$$
+ r_j=j/5000,\qquad m_j=\max(0.126,2.8r_j),\qquad R_j=0.68r_j .
 $$
 
 First we need a length estimate, used both to exclude vertices and to bound repeated counting.
@@ -300,31 +376,31 @@ $$
  \ell_j=6(1-2m)-8r(1-0.0438)/g>0 .
 $$
 
-For each survivor $x$ its own tetrahedron cuts the ball of radius $R$ in a centered wedge since the other two planes are at least $\sqrt{2/3}\,m>R$ away. No body contains $x$ in its interior. Every vertex is farther than $r>3R/\sqrt2$ from $x$, so GEK Lemma 3.5 guarantees that every body cutting the ball gives just a wedge or a cap. Section 4 thus applies.
+For each survivor $x$ its own tetrahedron cuts the ball of radius $R$ in a centered wedge since the other two planes are at least $\sqrt{2/3}\,m>R$ away. No body contains $x$ in its interior. Every vertex is farther than $r$ from $x$, and $4R<\sqrt{2/3}$, so Section 4.5 applies.
 
 The surviving sets are nested decreasing. For each point surviving at least one level choose its largest surviving index $J(x)$. Telescoping with $R_0=0$ gives
 
 $$
  \int R_{J(x)}^3\,dx
- \ge N\sum_{j=1}^{323}\ell_j(R_j^3-R_{j-1}^3)=NS ,
+ \ge N\sum_{j=1}^{319}\ell_j(R_j^3-R_{j-1}^3)=NS ,
 $$
 
 where $dx$ is edge length. Indeed each increment is counted on precisely the survivors at level $j$.
 
 ### 5.3. Repeated counting of void
 
-Let $R_*=R_{323}$, $\rho_*=t_5R_*$. Fix a void point $y$. All contributing edges have been trimmed by at least $0.114$. Apply Section 5.1 at $v=y$, $m=0.114$, $p=1$, with $r=\rho_*$ and $r=R_*$ separately. Denote the resulting coefficients by $g_s,g_l$. The total edge length whose chosen inner or outer balls contain $y$, with respective weights $1-\lambda,\lambda$ in (6), is at most
+Let $R_*=R_{319}$, $\rho_*=t_5R_*$. Fix a void point $y$. All contributing edges have been trimmed by at least $0.126$. Apply Section 5.1 at $v=y$, $m=0.126$, $p=1$, with $r=\rho_*$ and $r=R_*$ separately. Denote the resulting coefficients by $g_s,g_l$. The total edge length whose chosen inner or outer balls contain $y$, with respective weights $1-\lambda,\lambda$ in (6), is at most
 
 $$
  M=2(1-\lambda)\rho_*/g_s+2\lambda R_*/g_l .
 $$
 
-Integrate (6) in original units over edge points and exchange the integrals. All sets are measurable, with finitely many levels. The void in the $R_*$-neighborhood of the edges has volume at least $NS\varepsilon(4\pi/3)/M$. Dividing by the occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio. The corresponding fraction of all space that must be empty, $\beta/(1+\beta)$, is greater than $0.00000025$.
+Integrate (6) in original units over edge points and exchange the integrals. All sets are measurable, with finitely many levels. The void in the $R_*$-neighborhood of the edges has volume at least $NS\varepsilon(4\pi/3)/M$. Dividing by the occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio. The corresponding fraction of all space that must be empty, $\beta/(1+\beta)$, is greater than $0.0000005$.
 
 For an infinite packing take the finite subfamily meeting a ball of radius $L$. Finiteness follows from positive volume and bounded diameter. Its whole volume and all the void charged for this subfamily lie inside radius $L+1+R_*$. Only emptiness relative to the finite subfamily is needed for this comparison. Thus the original occupied volume inside radius $L$ is at most the enlarged ball's volume divided by $1+\beta$. The enlargement factor tends to 1 uniformly in the center. The same argument works for cubes. Taking the upper limit and supremum gives the claimed upper bound.
 
 ## 6. Reproduction and rounding
 
-The small-shell test measures were selected by floating-point optimization. The verifier takes these as rational witnesses and checks them against the entire kernel domain with interpolation error included. It then checks the derivative estimates, the five radii, the joint surface and volume inequality, every trimming level, both multiplicity estimates and the final ratio. The only transcendental constants used numerically are enclosed by alternating series for Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$ and cosine at the two test angles. Square roots are bounded by integer square roots or by squaring nonnegative bounds. The upper endpoint is rounded outward.
+The small-shell test measures were selected by floating-point optimization. The verifier takes these as rational witnesses and checks them against the entire kernel domain with interpolation error included. It then checks the derivative estimates, the five radii, the joint surface and volume inequality, the three-plane cases, every trimming level, both multiplicity estimates and the final ratio. The only transcendental constants used numerically are enclosed by alternating series for Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$ and cosine at the two test angles. Square roots are bounded by integer square roots or by squaring nonnegative bounds. The upper endpoint is rounded outward.
 
 The program checks the arithmetic. The continuum arguments, geometry and passage to arbitrary packings require mathematical review.

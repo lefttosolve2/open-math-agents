@@ -127,7 +127,70 @@ def edge_score(t):
     return A/3-Q(".05002")*(1-z**3)-Q(".0321")*t**3+Q(".01249")*t**4
 
 
-def local_score():
+def third_face(scale, t, small):
+    """If the third plane cuts, use the common vertex and a cap test."""
+    # The bound L is less than 2/(3*scale^2).
+    L = Q("1.441")
+    require(3*scale**2*L < 2 and L > 1)
+
+    def clearance(lo, hi, b):
+        # b,c in [0,1], b+c <= 1+B, maximum at a vertex.
+        require(0 <= lo < hi <= 1 and 0 < b < 1)
+        for a in (lo, hi):
+            require(a*a + b*b + 1 - a*(b+1) + b < L)
+
+    # Low a: first face is a pure cap on radius s.
+    prev = Q(0)
+    for h, r in [(100, 330), (190, 400), (270, 460),
+                 (330, 510), (360, 540)]:
+        hi, s = Q(h, 1000), Q(r, 1000)
+        clearance(prev, hi, s)
+        require(hi < s < t[-1] and 9*(scale*s)**2 < 2)
+        slots = [u for u in t if u < s]
+        require(len(slots) in (3, 4))
+        score = A/3 + (1-(hi/s)**3)/6
+        score += sum(max(0, min(Q(".0648"), edge_score(u/s)))
+                     for u in slots[1:])
+        require(score > Q(1, 3)+2*small/(3*s**3))
+        prev = hi
+
+    # Since a>.36, the third plane cannot cut the t[-1] ball.
+    for a in (prev, t[-1]):
+        for b in (Q(0), t[-1]):
+            for c in (Q(0), t[-1]):
+                require(a*a+b*b+c*c-a*(b+c)+b*c < L)
+
+    # High a: cover at most fraction f of either discarded cap.
+    rows = [(400, 559, 455), (500, 578, 426), (600, 617, 375),
+            (700, 648, 333), (800, 670, 270), (880, 679, 200),
+            (940, 672, 120), (1000, 664, 0)]
+    for h, m, num in rows:
+        lo = prev
+        hi, b, f = Q(h, 1000), Q(m, 1000), Q(num, 1000)
+        clearance(lo, hi, b)
+        require(lo > Q(1, 3))
+        if lo*b >= Q(1, 3):
+            cos_sq = (3*lo-b)**2/(8*(1-b*b))
+        else:
+            cos_sq = (9*lo*lo-1)/8
+        z = P*f
+        require(0 <= f < Q(1, 2))
+        upper_cos = sum((-1)**i*z**(2*i)/factorial(2*i) for i in range(7))
+        require(upper_cos > 0 and cos_sq >= upper_cos**2)
+        lower = (1-hi**3)/6 - f*(1-b)/2
+        require(lower >= 0 and hi > lo)
+        if lo <= t[-1]:
+            # Upper rounding of E(lo) via square root.
+            z = 1-lo*lo
+            g = Q(1+isqrt(int(z*10**24)), 10**12)
+            E = B/3-Q(".05002")*(1-g**3)-Q(".0321")*lo**3+Q(".01249")*lo**4
+            require(lower >= E)
+        prev = hi
+    require(prev == 1)
+    print("Three-plane cases checked:", 5+len(rows))
+
+
+def local_score(scale):
     d = local_bounds()
     print("Local void fractions, rounded down in units of 1e-9:",
           [int(x*10**9) for x in d])
@@ -151,6 +214,7 @@ def local_score():
     require(3*excess > 2*large)
     print("Six-piece score excess in billionths, rounded down:",
           int(excess*10**9))
+    third_face(scale, t, small)
     return small, large, t[-1]
 
 
@@ -174,19 +238,18 @@ def chord_coefficient(r, m):
 
 def packing():
     angles()
-    small, large, t = local_score()
-    trim = Q(".114")
-    scale = Q(".4714")
-    require(9*scale**2 < 2)
+    scale = Q(".68")
+    small, large, t = local_score(scale)
+    trim = Q(".126")
     require(Q(".816")**2 < Q(2, 3))
     vertex = Q(".0438")
     require((3*A-Q(1, 2))/2 > vertex)
     total, previous = 0, Q(0)
-    for j in range(1, 324):
+    for j in range(1, 320):
         r = Q(j, 5000)
         R = scale*r
         m = max(trim, Q("2.8")*r)
-        require(R < Q(".816")*m)
+        require(R < Q(".816")*m and 4*R < Q(".816"))
         g = chord_coefficient(r, m)
         length = 6*(1-2*m)-8*r*(1-vertex)/g
         require(length > 0)
@@ -202,7 +265,7 @@ def packing():
     beta = total*(4*P/3)*small*12/(Q("1.415")*mult)
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
-    ceiling = Q(3999999, 4000000)
+    ceiling = Q(1999999, 2000000)
     require(1/(1+beta) <= ceiling)
     print(json.dumps({"interval": ["4000/4671", str(ceiling)]}))
 
