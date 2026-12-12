@@ -1,7 +1,10 @@
 import OMAReductions.R_Erdos1_erdos_1_variants_least_N_9_R2_H2_R1_H1_R1_H4_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
 /-! The rank envelopes and the free-mask search build on the accepted certificates
-for Erdos 1 by @alanglinais7. The second-largest value supplies a narrower rank
 window, and each search interval is checked individually by Lean. -/
 
 namespace OMA.SumDistinct9
@@ -27,7 +30,7 @@ theorem rank_insert {a : ℕ} {A : Finset ℕ} (ha : a ∉ A) (t : ℤ) :
     (if ↑(s.sum id : ℕ) ≤ t - ↑a then _ else _)
   split_ifs <;> omega
 
-theorem rank_mono (A : Finset ℕ) {s t : ℤ} (h : s ≤ t) : rank A s ≤ rank A t := by
+theorem rank_mono (A : Finset ℕ) {s t : ℤ} (h : s ≤ t := by omega) : rank A s ≤ rank A t := by
   unfold rank
   apply sum_le_sum
   intro S _
@@ -147,8 +150,6 @@ def rowCheck (n : ℕ) : Bool :=
   every (fun i => every (fun j => decide
     (expand (n+1) (i+j) ≤ expand n i + max i (expand n j))) (i+1)) (2^n+1)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 theorem rowsChecked : every rowCheck 8 = true := by decide +kernel
 
 theorem step_table (n : Fin 8) (i j : Fin (2^n.val+1)) (h : j ≤ i) :
@@ -170,7 +171,7 @@ theorem growth (A : Finset ℕ) (w : ℕ) (hw : ∀ x ∈ A, x ≤ w)
     rw [rank_insert ha, rank_insert ha]
     let i := rank A t
     let j := rank A (t-a)
-    have ji : j ≤ i := rank_mono A (by omega)
+    have ji : j ≤ i := rank_mono A
     have hi := rank_le A t
     have hj := rank_le A (t-a)
     have hh := step_table ⟨A.card,by omega⟩ ⟨i, Nat.lt_succ_of_le hi⟩
@@ -181,7 +182,6 @@ theorem growth (A : Finset ℕ) (w : ℕ) (hw : ∀ x ∈ A, x ≤ w)
     have he : t - a + w = t + w - a := by ring
     rw [he] at hb1
     exact hh.trans (Nat.add_le_add hb0 (max_le hs hb1))
-
 
 def minFrom (f : ℕ → ℕ) (lo : ℕ) : ℕ → ℕ
   | 0 => 512
@@ -236,7 +236,7 @@ theorem envelope_sound (P B : Finset ℕ) (hd : Disjoint P B)
     let i := rank U t
     let j := rank U (t-a)
     let d := rank U (t+M)-i
-    have hji : j ≤ i := rank_mono U (by omega)
+    have hji : j ≤ i := rank_mono U
     have hi := rank_le U t
     rw [hcard] at hi
     have h0 := growth U M hU hsmall t
@@ -273,7 +273,6 @@ theorem envelope_sound (P B : Finset ℕ) (hd : Disjoint P B)
     change envelope r P.card i d + i ≤ rank U (t+w) at e0
     change envelope r P.card j (b-d) + j ≤ rank U (t+w-a) at e1
     omega
-
 
 def bell (n m b : ℕ) (f : ℕ → ℕ → ℕ) : ℕ :=
   minFrom (fun j =>
@@ -344,7 +343,6 @@ theorem lookup_le {s : ℕ × ℕ × ℕ × ℕ} {f : ℕ → ℕ → ℕ}
       rwa [show lo+(b-lo)=b by omega] at cell
   · omega
 
-
 def certified (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0,m,_ => expand r m-m
   | k+1,m,b => lookup (st r (k+1)) m b
@@ -367,36 +365,6 @@ theorem certified_le (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r k m b : 
   | succ k ih =>
     have hrow := every_spec (p := fun k => _) (show every _ 8 = true from h) (i := k) (by omega)
     exact (lookup_le hrow m b).trans (bell_mono _ _ _ fun i d => ih i d (by omega))
-
-/-- Lower bound on the maximum of an r-element subset, from the certified envelope. -/
-theorem bound_on_subset {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut bound : ℕ → ℕ} {N : ℕ}
-    (hcut : ∀ r, 1 ≤ r → r ≤ 8 → cut r ≤ 512)
-    (hv : ∀ r, 1 ≤ r → r ≤ 8 → verifiedLayers st r = true)
-    (hcert : ∀ r, 1 ≤ r → r ≤ 8 → bound r ≤ certified st r (9-r) (cut r) N)
-    {A B : Finset ℕ} (h : Erdos1.IsSumDistinctSet A N)
-    (hc : A.card = 9) (hB : B ⊆ A) (hne : B.Nonempty) (h8 : B.card ≤ 8) :
-    bound B.card ≤ B.max' hne := by
-  let r := B.card
-  have hr : 1 ≤ r := card_pos.mpr hne
-  have hr8 : r ≤ 8 := h8
-  have hm : cut r ≤ 512 := hcut r hr hr8
-  obtain ⟨t,ht⟩ := exists_rank h (m := cut r) (by rw [hc]; exact hm)
-  let P := A \ B
-  have hU : P ∪ B = A := sdiff_union_of_subset hB
-  have hp : P.card = 9-r := by rw [card_sdiff_of_subset hB,hc]
-  let w := B.max' hne
-  have hwM := (mem_Icc.mp (h.1 (hB (max'_mem B hne)))).2
-  have hh := envelope_sound P B disjoint_sdiff_self_left r w N rfl h8
-    (fun x hx => le_max' B x hx) hwM
-    (fun _ hx => (mem_Icc.mp (h.1 (mem_sdiff.mp hx).1)).2) (by rw [hU,hc]) t N
-    (by rw [hU]; exact window h _ _)
-  rw [hU,hp,ht] at hh
-  have hwidth := window h t w
-  rw [ht] at hwidth
-  have hb := (hcert r hr hr8).trans (certified_le st _ _ _ _ (by omega) (hv r hr hr8))
-  change bound r ≤ w
-  omega
-
 
 /- Fast search engine: free masks, raw kernel-accelerated Nat operations, and
 continuation-passing descent written with Nat.rec. -/
@@ -429,16 +397,6 @@ noncomputable def k2 (l1 l2 : Nat) := levelK (k1 l1) l2
 noncomputable def k3 (l1 l2 l3 : Nat) := levelK (k2 l1 l2) l3
 noncomputable def k4 (l1 l2 l3 l4 : Nat) := levelK (k3 l1 l2 l3) l4
 noncomputable def k5 (l1 l2 l3 l4 l5 : Nat) := levelK (k4 l1 l2 l3 l4) l5
-noncomputable def k6 (l1 l2 l3 l4 l5 l6 : Nat) := levelK (k5 l1 l2 l3 l4 l5) l6
-noncomputable def k7 (l1 l2 l3 l4 l5 l6 l7 : Nat) := levelK (k6 l1 l2 l3 l4 l5 l6) l7
-noncomputable def k8 (l1 l2 l3 l4 l5 l6 l7 l8 : Nat) := levelK (k7 l1 l2 l3 l4 l5 l6 l7) l8
-
-theorem pickK_zero (q : Nat → Bool → Bool) (bits : Nat) (k : Bool) :
-    pickK q 0 bits k = Nat.rec (motive := fun _ => Bool) k (fun _ _ => true) bits := rfl
-
-theorem pickK_succ_zero (q : Nat → Bool → Bool) (n : Nat) (k : Bool) :
-    pickK q (n+1) 0 k = k := rfl
-
 theorem pickK_succ_succ (q : Nat → Bool → Bool) (n m : Nat) (k : Bool) :
     pickK q (n+1) (m+1) k =
       q ((m+1) - ((m+1) &&& m)) (pickK q n ((m+1) &&& m) k) := rfl
@@ -545,9 +503,7 @@ theorem FZ_bit (c n : ℕ) (hn : n ≤ 2*c) (hb : (FZ c).testBit n = false) : n 
     generalize (2:ℕ)^c = x at *
     omega
   rw [e,Nat.testBit_two_pow_mul_add _ hlt] at hb
-  split_ifs at hb with h
-  · simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega
-  · simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega
+  split_ifs at hb with h <;> (simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega)
 
 theorem free_empty : FreeSound ∅ F0 := by
   intro n _ hn hb
@@ -635,7 +591,7 @@ def St (A : Finset ℕ) (j hi F : ℕ) : Prop :=
     ∀ x ∈ B, x < hi
 
 theorem st_step {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) {j hi F : ℕ}
-    (hj : j+1 ≤ 8) (h : St A (j+1) hi F) :
+    (h : St A (j+1) hi F) (hj : j+1 ≤ 8 := by decide) :
     ∃ a, bd (j+1) ≤ a ∧ a < hi ∧ F.testBit (1450+a) = true ∧
       St A j a (fcommon F (Nat.pow 2 a)) := by
   obtain ⟨B,P,hk,hB,hP,hdis,hF,hhi⟩ := h
@@ -671,10 +627,10 @@ theorem range_true {A : Finset ℕ} {j : ℕ} {nxt : Nat → Nat → Bool → Bo
     (fun k' => hc a _ hst k') _ _ _ (fopts_bit h1 h2 hf)
 
 theorem level_complete {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) {j : ℕ}
-    (hj : j+1 ≤ 8) {nxt : Nat → Nat → Bool → Bool} (hc : Complete A j nxt) (hm : Mono nxt) :
+    {nxt : Nat → Nat → Bool → Bool} (hc : Complete A j nxt) (hm : Mono nxt) (hj : j+1 ≤ 8 := by decide) :
     Complete A (j+1) (levelK nxt (Nat.pow 2 (bd (j+1)))) := by
   intro hi F h k
-  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c hj h
+  obtain ⟨a,h1,h2,hf,hst⟩ := st_step c h hj
   exact range_true hc hm h1 h2 hf hst k
 
 theorem k1_mono (l : ℕ) : Mono (k1 l) := by
@@ -685,7 +641,7 @@ theorem k1_mono (l : ℕ) : Mono (k1 l) := by
 theorem k1_complete {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) :
     Complete A 1 (k1 (Nat.pow 2 (bd 1))) := by
   intro hi F h k
-  obtain ⟨a,h1,h2,hf,_⟩ := st_step c (by decide) h
+  obtain ⟨a,h1,h2,hf,_⟩ := st_step c h
   have hb := fopts_bit h1 h2 hf
   change (fopts (2^(bd 1)) (2^hi) F).testBit a = true at hb
   change Nat.rec (motive := fun _ => Bool) k (fun _ _ => true) (fopts (2^(bd 1)) (2^hi) F) = true
@@ -693,51 +649,27 @@ theorem k1_complete {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N b
   | zero => rw [he] at hb; simp at hb
   | succ m => rfl
 
-theorem st_start {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) (hN : N ∈ A) :
-    St A 8 N (fcommon F0 (Nat.pow 2 N)) := by
-  refine ⟨A.erase N,{N},?_,erase_subset _ _,singleton_subset_iff.mpr hN,?_,?_,?_⟩
-  · rw [card_erase_of_mem hN,c.2.1]
-  · simp
-  · exact free_insert free_empty (notMem_empty _)
-  · intro x hx
-    exact lt_of_le_of_ne (mem_Icc.mp (c.1.1 (mem_of_mem_erase hx))).2 (mem_erase.mp hx).1
-
 theorem k2_mono (l1 l2 : ℕ) : Mono (k2 l1 l2) := level_mono (k1_mono l1) l2
 theorem k3_mono (l1 l2 l3 : ℕ) : Mono (k3 l1 l2 l3) := level_mono (k2_mono l1 l2) l3
 theorem k4_mono (l1 l2 l3 l4 : ℕ) : Mono (k4 l1 l2 l3 l4) := level_mono (k3_mono l1 l2 l3) l4
 theorem k5_mono (l1 l2 l3 l4 l5 : ℕ) : Mono (k5 l1 l2 l3 l4 l5) :=
   level_mono (k4_mono l1 l2 l3 l4) l5
-theorem k6_mono (l1 l2 l3 l4 l5 l6 : ℕ) : Mono (k6 l1 l2 l3 l4 l5 l6) :=
-  level_mono (k5_mono l1 l2 l3 l4 l5) l6
-theorem k7_mono (l1 l2 l3 l4 l5 l6 l7 : ℕ) : Mono (k7 l1 l2 l3 l4 l5 l6 l7) :=
-  level_mono (k6_mono l1 l2 l3 l4 l5 l6) l7
-
 section
 variable {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd)
 include c
 
 theorem k2_complete : Complete A 2 (k2 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))) :=
-  level_complete c (by decide) (k1_complete c) (k1_mono _)
+  level_complete c (k1_complete c) (k1_mono _)
 theorem k3_complete :
     Complete A 3 (k3 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2)) (Nat.pow 2 (bd 3))) :=
-  level_complete c (by decide) (k2_complete c) (k2_mono _ _)
+  level_complete c (k2_complete c) (k2_mono _ _)
 theorem k4_complete : Complete A 4 (k4 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4))) :=
-  level_complete c (by decide) (k3_complete c) (k3_mono _ _ _)
+  level_complete c (k3_complete c) (k3_mono _ _ _)
 theorem k5_complete : Complete A 5 (k5 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5))) :=
-  level_complete c (by decide) (k4_complete c) (k4_mono _ _ _ _)
-theorem k6_complete : Complete A 6 (k6 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
-    (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5)) (Nat.pow 2 (bd 6))) :=
-  level_complete c (by decide) (k5_complete c) (k5_mono _ _ _ _ _)
-theorem k7_complete : Complete A 7 (k7 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
-    (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5)) (Nat.pow 2 (bd 6))
-    (Nat.pow 2 (bd 7))) :=
-  level_complete c (by decide) (k6_complete c) (k6_mono _ _ _ _ _ _)
-
+  level_complete c (k4_complete c) (k4_mono _ _ _ _)
 end
-
-
 
 namespace N156
 
@@ -776,242 +708,140 @@ def stages : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ
 def F (r k : ℕ) : ℕ → ℕ → ℕ := fun m b => bell (r+k) m b (certified stages r k)
 def RO (r k : ℕ) : ℕ → Bool := rowOK (stages r (k+1)) (F r k)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_1_0 : Holds (everyFrom (RO 1 0) 0 4 = true) := ⟨by decide +kernel⟩
 theorem layer1_1 : verifyStage (stages 1 1) (F 1 0) = true :=
   verifyStage_of_rows (stages 1 1) (F 1 0) 4 rfl (every_append 4 (every_zero (RO 1 0)) v1_1_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_2_0 : Holds (everyFrom (RO 1 1) 0 8 = true) := ⟨by decide +kernel⟩
 theorem layer1_2 : verifyStage (stages 1 2) (F 1 1) = true :=
   verifyStage_of_rows (stages 1 2) (F 1 1) 8 rfl (every_append 8 (every_zero (RO 1 1)) v1_2_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_3_0 : Holds (everyFrom (RO 1 2) 0 16 = true) := ⟨by decide +kernel⟩
 theorem layer1_3 : verifyStage (stages 1 3) (F 1 2) = true :=
   verifyStage_of_rows (stages 1 3) (F 1 2) 16 rfl (every_append 16 (every_zero (RO 1 2)) v1_3_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_4_0 : Holds (everyFrom (RO 1 3) 0 32 = true) := ⟨by decide +kernel⟩
 theorem layer1_4 : verifyStage (stages 1 4) (F 1 3) = true :=
   verifyStage_of_rows (stages 1 4) (F 1 3) 32 rfl (every_append 32 (every_zero (RO 1 3)) v1_4_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_5_0 : Holds (everyFrom (RO 1 4) 0 21 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_5_21 : Holds (everyFrom (RO 1 4) 21 39 = true) := ⟨by decide +kernel⟩
 theorem layer1_5 : verifyStage (stages 1 5) (F 1 4) = true :=
   verifyStage_of_rows (stages 1 5) (F 1 4) 60 rfl (every_append 60 (every_append 21 (every_zero (RO 1 4)) v1_5_0.out rfl) v1_5_21.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_6_0 : Holds (everyFrom (RO 1 5) 0 23 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_6_23 : Holds (everyFrom (RO 1 5) 23 22 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_6_45 : Holds (everyFrom (RO 1 5) 45 56 = true) := ⟨by decide +kernel⟩
 theorem layer1_6 : verifyStage (stages 1 6) (F 1 5) = true :=
   verifyStage_of_rows (stages 1 6) (F 1 5) 101 rfl (every_append 101 (every_append 45 (every_append 23 (every_zero (RO 1 5)) v1_6_0.out rfl) v1_6_23.out rfl) v1_6_45.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_7_0 : Holds (everyFrom (RO 1 6) 0 105 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v1_7_105 : Holds (everyFrom (RO 1 6) 105 55 = true) := ⟨by decide +kernel⟩
 theorem layer1_7 : verifyStage (stages 1 7) (F 1 6) = true :=
   verifyStage_of_rows (stages 1 7) (F 1 6) 160 rfl (every_append 160 (every_append 105 (every_zero (RO 1 6)) v1_7_0.out rfl) v1_7_105.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v2_1_0 : Holds (everyFrom (RO 2 0) 0 8 = true) := ⟨by decide +kernel⟩
 theorem layer2_1 : verifyStage (stages 2 1) (F 2 0) = true :=
   verifyStage_of_rows (stages 2 1) (F 2 0) 8 rfl (every_append 8 (every_zero (RO 2 0)) v2_1_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v2_2_0 : Holds (everyFrom (RO 2 1) 0 16 = true) := ⟨by decide +kernel⟩
 theorem layer2_2 : verifyStage (stages 2 2) (F 2 1) = true :=
   verifyStage_of_rows (stages 2 2) (F 2 1) 16 rfl (every_append 16 (every_zero (RO 2 1)) v2_2_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v2_3_0 : Holds (everyFrom (RO 2 2) 0 32 = true) := ⟨by decide +kernel⟩
 theorem layer2_3 : verifyStage (stages 2 3) (F 2 2) = true :=
   verifyStage_of_rows (stages 2 3) (F 2 2) 32 rfl (every_append 32 (every_zero (RO 2 2)) v2_3_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v2_4_0 : Holds (everyFrom (RO 2 3) 0 57 = true) := ⟨by decide +kernel⟩
 theorem layer2_4 : verifyStage (stages 2 4) (F 2 3) = true :=
   verifyStage_of_rows (stages 2 4) (F 2 3) 57 rfl (every_append 57 (every_zero (RO 2 3)) v2_4_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v2_5_0 : Holds (everyFrom (RO 2 4) 0 38 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v2_5_38 : Holds (everyFrom (RO 2 4) 38 51 = true) := ⟨by decide +kernel⟩
 theorem layer2_5 : verifyStage (stages 2 5) (F 2 4) = true :=
   verifyStage_of_rows (stages 2 5) (F 2 4) 89 rfl (every_append 89 (every_append 38 (every_zero (RO 2 4)) v2_5_0.out rfl) v2_5_38.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v2_6_0 : Holds (everyFrom (RO 2 5) 0 134 = true) := ⟨by decide +kernel⟩
 theorem layer2_6 : verifyStage (stages 2 6) (F 2 5) = true :=
   verifyStage_of_rows (stages 2 6) (F 2 5) 134 rfl (every_append 134 (every_zero (RO 2 5)) v2_6_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_1_0 : Holds (everyFrom (RO 3 0) 0 16 = true) := ⟨by decide +kernel⟩
 theorem layer3_1 : verifyStage (stages 3 1) (F 3 0) = true :=
   verifyStage_of_rows (stages 3 1) (F 3 0) 16 rfl (every_append 16 (every_zero (RO 3 0)) v3_1_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_2_0 : Holds (everyFrom (RO 3 1) 0 32 = true) := ⟨by decide +kernel⟩
 theorem layer3_2 : verifyStage (stages 3 2) (F 3 1) = true :=
   verifyStage_of_rows (stages 3 2) (F 3 1) 32 rfl (every_append 32 (every_zero (RO 3 1)) v3_2_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_3_0 : Holds (everyFrom (RO 3 2) 0 37 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_3_37 : Holds (everyFrom (RO 3 2) 37 22 = true) := ⟨by decide +kernel⟩
 theorem layer3_3 : verifyStage (stages 3 3) (F 3 2) = true :=
   verifyStage_of_rows (stages 3 3) (F 3 2) 59 rfl (every_append 59 (every_append 37 (every_zero (RO 3 2)) v3_3_0.out rfl) v3_3_37.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_4_0 : Holds (everyFrom (RO 3 3) 0 46 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_4_46 : Holds (everyFrom (RO 3 3) 46 43 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_4_89 : Holds (everyFrom (RO 3 3) 89 11 = true) := ⟨by decide +kernel⟩
 theorem layer3_4 : verifyStage (stages 3 4) (F 3 3) = true :=
   verifyStage_of_rows (stages 3 4) (F 3 3) 100 rfl (every_append 100 (every_append 89 (every_append 46 (every_zero (RO 3 3)) v3_4_0.out rfl) v3_4_46.out rfl) v3_4_89.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_5_0 : Holds (everyFrom (RO 3 4) 0 146 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v3_5_146 : Holds (everyFrom (RO 3 4) 146 4 = true) := ⟨by decide +kernel⟩
 theorem layer3_5 : verifyStage (stages 3 5) (F 3 4) = true :=
   verifyStage_of_rows (stages 3 5) (F 3 4) 150 rfl (every_append 150 (every_append 146 (every_zero (RO 3 4)) v3_5_0.out rfl) v3_5_146.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v4_1_0 : Holds (everyFrom (RO 4 0) 0 32 = true) := ⟨by decide +kernel⟩
 theorem layer4_1 : verifyStage (stages 4 1) (F 4 0) = true :=
   verifyStage_of_rows (stages 4 1) (F 4 0) 32 rfl (every_append 32 (every_zero (RO 4 0)) v4_1_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v4_2_0 : Holds (everyFrom (RO 4 1) 0 30 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v4_2_30 : Holds (everyFrom (RO 4 1) 30 28 = true) := ⟨by decide +kernel⟩
 theorem layer4_2 : verifyStage (stages 4 2) (F 4 1) = true :=
   verifyStage_of_rows (stages 4 2) (F 4 1) 58 rfl (every_append 58 (every_append 30 (every_zero (RO 4 1)) v4_2_0.out rfl) v4_2_30.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v4_3_0 : Holds (everyFrom (RO 4 2) 0 41 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v4_3_41 : Holds (everyFrom (RO 4 2) 41 36 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v4_3_77 : Holds (everyFrom (RO 4 2) 77 15 = true) := ⟨by decide +kernel⟩
 theorem layer4_3 : verifyStage (stages 4 3) (F 4 2) = true :=
   verifyStage_of_rows (stages 4 3) (F 4 2) 92 rfl (every_append 92 (every_append 77 (every_append 41 (every_zero (RO 4 2)) v4_3_0.out rfl) v4_3_41.out rfl) v4_3_77.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v4_4_0 : Holds (everyFrom (RO 4 3) 0 134 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v4_4_134 : Holds (everyFrom (RO 4 3) 134 2 = true) := ⟨by decide +kernel⟩
 theorem layer4_4 : verifyStage (stages 4 4) (F 4 3) = true :=
   verifyStage_of_rows (stages 4 4) (F 4 3) 136 rfl (every_append 136 (every_append 134 (every_zero (RO 4 3)) v4_4_0.out rfl) v4_4_134.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_1_0 : Holds (everyFrom (RO 5 0) 0 22 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_1_22 : Holds (everyFrom (RO 5 0) 22 25 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_1_47 : Holds (everyFrom (RO 5 0) 47 14 = true) := ⟨by decide +kernel⟩
 theorem layer5_1 : verifyStage (stages 5 1) (F 5 0) = true :=
   verifyStage_of_rows (stages 5 1) (F 5 0) 61 rfl (every_append 61 (every_append 47 (every_append 22 (every_zero (RO 5 0)) v5_1_0.out rfl) v5_1_22.out rfl) v5_1_47.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_2_0 : Holds (everyFrom (RO 5 1) 0 41 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_2_41 : Holds (everyFrom (RO 5 1) 41 13 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_2_54 : Holds (everyFrom (RO 5 1) 54 26 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_2_80 : Holds (everyFrom (RO 5 1) 80 15 = true) := ⟨by decide +kernel⟩
 theorem layer5_2 : verifyStage (stages 5 2) (F 5 1) = true :=
   verifyStage_of_rows (stages 5 2) (F 5 1) 95 rfl (every_append 95 (every_append 80 (every_append 54 (every_append 41 (every_zero (RO 5 1)) v5_2_0.out rfl) v5_2_41.out rfl) v5_2_54.out rfl) v5_2_80.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_3_0 : Holds (everyFrom (RO 5 2) 0 139 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v5_3_139 : Holds (everyFrom (RO 5 2) 139 3 = true) := ⟨by decide +kernel⟩
 theorem layer5_3 : verifyStage (stages 5 3) (F 5 2) = true :=
   verifyStage_of_rows (stages 5 3) (F 5 2) 142 rfl (every_append 142 (every_append 139 (every_zero (RO 5 2)) v5_3_0.out rfl) v5_3_139.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v6_1_0 : Holds (everyFrom (RO 6 0) 0 40 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v6_1_40 : Holds (everyFrom (RO 6 0) 40 34 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v6_1_74 : Holds (everyFrom (RO 6 0) 74 17 = true) := ⟨by decide +kernel⟩
 theorem layer6_1 : verifyStage (stages 6 1) (F 6 0) = true :=
   verifyStage_of_rows (stages 6 1) (F 6 0) 91 rfl (every_append 91 (every_append 74 (every_append 40 (every_zero (RO 6 0)) v6_1_0.out rfl) v6_1_40.out rfl) v6_1_74.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v6_2_0 : Holds (everyFrom (RO 6 1) 0 135 = true) := ⟨by decide +kernel⟩
 theorem layer6_2 : verifyStage (stages 6 2) (F 6 1) = true :=
   verifyStage_of_rows (stages 6 2) (F 6 1) 135 rfl (every_append 135 (every_zero (RO 6 1)) v6_2_0.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v7_1_0 : Holds (everyFrom (RO 7 0) 0 137 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v7_1_137 : Holds (everyFrom (RO 7 0) 137 7 = true) := ⟨by decide +kernel⟩
 theorem layer7_1 : verifyStage (stages 7 1) (F 7 0) = true :=
   verifyStage_of_rows (stages 7 1) (F 7 0) 144 rfl (every_append 144 (every_append 137 (every_zero (RO 7 0)) v7_1_0.out rfl) v7_1_137.out rfl)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def v8_1_0 : Holds (everyFrom (RO 8 0) 0 179 = true) := ⟨by decide +kernel⟩
 theorem layer8_1 : verifyStage (stages 8 1) (F 8 0) = true :=
   verifyStage_of_rows (stages 8 1) (F 8 0) 179 rfl (every_append 179 (every_zero (RO 8 0)) v8_1_0.out rfl)
@@ -1120,7 +950,7 @@ theorem verified_8 : verifiedLayers stages 8 = true := by
   · rfl
   · rfl
 
-theorem verified (r : ℕ) (h1 : 1 ≤ r) (h8 : r ≤ 8) : verifiedLayers stages r = true := by
+theorem verified (r : ℕ) (h1 : 1 ≤ r) (h8 : r ≤ 8 := by omega) : verifiedLayers stages r = true := by
   interval_cases r
   · exact verified_1
   · exact verified_2
@@ -1301,35 +1131,15 @@ def bellAb (r b m : ℕ) : ℕ :=
       else 512
     else 512) (m-256) (m/2+1-(m-256))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab143 : Holds (every (fun k => decide (rb 143 (k+1) ≤ bellAb (k+1) 143 (cutAb 143 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab144 : Holds (every (fun k => decide (rb 144 (k+1) ≤ bellAb (k+1) 144 (cutAb 144 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab145 : Holds (every (fun k => decide (rb 145 (k+1) ≤ bellAb (k+1) 145 (cutAb 145 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab146 : Holds (every (fun k => decide (rb 146 (k+1) ≤ bellAb (k+1) 146 (cutAb 146 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab147 : Holds (every (fun k => decide (rb 147 (k+1) ≤ bellAb (k+1) 147 (cutAb 147 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab148 : Holds (every (fun k => decide (rb 148 (k+1) ≤ bellAb (k+1) 148 (cutAb 148 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab149 : Holds (every (fun k => decide (rb 149 (k+1) ≤ bellAb (k+1) 149 (cutAb 149 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab150 : Holds (every (fun k => decide (rb 150 (k+1) ≤ bellAb (k+1) 150 (cutAb 150 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab151 : Holds (every (fun k => decide (rb 151 (k+1) ≤ bellAb (k+1) 151 (cutAb 151 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def rab152 : Holds (every (fun k => decide (rb 152 (k+1) ≤ bellAb (k+1) 152 (cutAb 152 (k+1)))) 7 = true) := ⟨by decide +kernel⟩
 theorem boundAb_certified {b r : ℕ} (hb1 : 143 ≤ b) (hb2 : b ≤ 152)
     (hr1 : 1 ≤ r) (hr7 : r ≤ 7) : rb b r ≤ bellAb r b (cutAb b r) := by
@@ -1407,7 +1217,7 @@ theorem bound_ab_on_subset {A B : Finset ℕ} {b : ℕ}
     have hle := rank_le A' t
     rw [hcA'] at hle
     exact hle
-  have hji : j ≤ i := rank_mono A' (by omega)
+  have hji : j ≤ i := rank_mono A'
   have hij : i + j = m := (hsplit t).symm.trans ht
   have hga0 : expand 8 i ≤ rank A' (t + (156 : ℕ)) := by
     have h0 := growth A' 156 (fun x hx ↦ (mem_Icc.mp (h.1 (mem_of_mem_erase hx))).2) (by omega) t
@@ -1428,9 +1238,9 @@ theorem bound_ab_on_subset {A B : Finset ℕ} {b : ℕ}
   have hgb1 : expand 8 j ≤ j' := by
     have h1 := growth A' b hb_all (by omega) (t - 156)
     rwa [hcA', show t - (156 : ℤ) + b = t + b - 156 by ring] at h1
-  have hi' : i ≤ i' := rank_mono A' (by omega)
-  have hj' : j ≤ j' := rank_mono A' (by omega)
-  have hj'i : j' ≤ i := rank_mono A' (by omega)
+  have hi' : i ≤ i' := rank_mono A'
+  have hj' : j ≤ j' := rank_mono A'
+  have hj'i : j' ≤ i := rank_mono A'
   have hgap : i ≤ j' + (156-b) := by
     have hw := window hA' (t + b - 156) (156-b)
     rwa [show t + (b : ℤ) - 156 + ((156-b : ℕ) : ℤ) = t by omega] at hw
@@ -1462,8 +1272,8 @@ theorem bound_ab_on_subset {A B : Finset ℕ} {b : ℕ}
         omega)
   rw [hU', hP'card] at he0 he1
   rw [show t - (156 : ℤ) + w = t + w - 156 by ring] at he1
-  have hc0 := certified_le stages r (8-r) i d0 (by omega) (verified r hr1 (by omega))
-  have hc1 := certified_le stages r (8-r) j (b-d0) (by omega) (verified r hr1 (by omega))
+  have hc0 := certified_le stages r (8-r) i d0 (by omega) (verified r hr1)
+  have hc1 := certified_le stages r (8-r) j (b-d0) (by omega) (verified r hr1)
   have hw_w : rank A' (t + w) + rank A' (t + w - 156) ≤ i + j + w := by
     have hwin := window h t w
     rwa [hsplit (t+w), ht, ← hij] at hwin
@@ -1522,14 +1332,14 @@ def RejectThird (b a : ℕ) : Prop := ∀ A, Ctx A 156 (rb b) → ¬ St A 6 a (a
 
 theorem third {b a : ℕ} (h : Between (RejectFourth b a) (rb b 6) a) : RejectThird b a := by
   intro A c hs
-  obtain ⟨d, hlo, hhi, hbit, hst⟩ := st_step c (j := 5) (by decide) hs
+  obtain ⟨d, hlo, hhi, hbit, hst⟩ := st_step c (j := 5) hs
   exact h d hlo hhi A c hbit hst
 
 def RejectSecond (b : ℕ) : Prop := ∀ A, Ctx A 156 (rb b) → ¬ St A 7 b (afterTwo b)
 
 theorem second {b : ℕ} (h : Between (RejectThird b) (rb b 7) b) : RejectSecond b := by
   intro A c hs
-  obtain ⟨a, hlo, hhi, _, hst⟩ := st_step c (j := 6) (by decide) hs
+  obtain ⟨a, hlo, hhi, _, hst⟩ := st_step c (j := 6) hs
   exact h a hlo hhi A c hst
 /-- The global certificate is needed only to locate the second-largest element. -/
 theorem second_ge_min {A : Finset ℕ} (h : Erdos1.IsSumDistinctSet A 156)
@@ -1578,8 +1388,6 @@ theorem rank_context {A : Finset ℕ} (h : Erdos1.IsSumDistinctSet A 156)
   · exact bound_ab_on_subset h hc hm hb1 hb2
       (fun x hx => hb ▸ le_max' (A.erase 156) x hx) hsub hneB (by omega)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c143_142_140 : Holds (checkFourth 143 142 140 142 = false) := ⟨by decide +kernel⟩
 theorem third_143_142 : RejectThird 143 142 :=
   third (fourth c143_142_140.out)
@@ -1587,32 +1395,18 @@ theorem third_143_142 : RejectThird 143 142 :=
 theorem second_143 : RejectSecond 143 :=
   second (one third_143_142)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c144_141_136 : Holds (checkFourth 144 141 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c144_141_139 : Holds (checkFourth 144 141 139 141 = false) := ⟨by decide +kernel⟩
 theorem third_144_141 : RejectThird 144 141 :=
   third (join (fourth c144_141_136.out) (fourth c144_141_139.out))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c144_142_136 : Holds (checkFourth 144 142 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c144_142_139 : Holds (checkFourth 144 142 139 142 = false) := ⟨by decide +kernel⟩
 theorem third_144_142 : RejectThird 144 142 :=
   third (join (fourth c144_142_136.out) (fourth c144_142_139.out))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c144_143_136 : Holds (checkFourth 144 143 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c144_143_139 : Holds (checkFourth 144 143 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c144_143_142 : Holds (checkFourth 144 143 142 143 = false) := ⟨by decide +kernel⟩
 theorem third_144_143 : RejectThird 144 143 :=
   third (join (fourth c144_143_136.out) (join (fourth c144_143_139.out) (fourth c144_143_142.out)))
@@ -1620,65 +1414,31 @@ theorem third_144_143 : RejectThird 144 143 :=
 theorem second_144 : RejectSecond 144 :=
   second (join (one third_144_141) (join (one third_144_142) (one third_144_143)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_141_131 : Holds (checkFourth 145 141 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_141_134 : Holds (checkFourth 145 141 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_141_137 : Holds (checkFourth 145 141 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_141_140 : Holds (checkFourth 145 141 140 141 = false) := ⟨by decide +kernel⟩
 theorem third_145_141 : RejectThird 145 141 :=
   third (join (join (fourth c145_141_131.out) (fourth c145_141_134.out)) (join (fourth c145_141_137.out) (fourth c145_141_140.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_142_131 : Holds (checkFourth 145 142 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_142_134 : Holds (checkFourth 145 142 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_142_137 : Holds (checkFourth 145 142 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_142_140 : Holds (checkFourth 145 142 140 142 = false) := ⟨by decide +kernel⟩
 theorem third_145_142 : RejectThird 145 142 :=
   third (join (join (fourth c145_142_131.out) (fourth c145_142_134.out)) (join (fourth c145_142_137.out) (fourth c145_142_140.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_143_131 : Holds (checkFourth 145 143 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_143_134 : Holds (checkFourth 145 143 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_143_137 : Holds (checkFourth 145 143 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_143_140 : Holds (checkFourth 145 143 140 143 = false) := ⟨by decide +kernel⟩
 theorem third_145_143 : RejectThird 145 143 :=
   third (join (join (fourth c145_143_131.out) (fourth c145_143_134.out)) (join (fourth c145_143_137.out) (fourth c145_143_140.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_144_131 : Holds (checkFourth 145 144 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_144_134 : Holds (checkFourth 145 144 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_144_137 : Holds (checkFourth 145 144 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_144_140 : Holds (checkFourth 145 144 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c145_144_143 : Holds (checkFourth 145 144 143 144 = false) := ⟨by decide +kernel⟩
 theorem third_145_144 : RejectThird 145 144 :=
   third (join (join (fourth c145_144_131.out) (fourth c145_144_134.out)) (join (fourth c145_144_137.out) (join (fourth c145_144_140.out) (fourth c145_144_143.out))))
@@ -1686,83 +1446,39 @@ theorem third_145_144 : RejectThird 145 144 :=
 theorem second_145 : RejectSecond 145 :=
   second (join (join (one third_145_141) (one third_145_142)) (join (one third_145_143) (one third_145_144)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_141_131 : Holds (checkFourth 146 141 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_141_134 : Holds (checkFourth 146 141 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_141_137 : Holds (checkFourth 146 141 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_141_140 : Holds (checkFourth 146 141 140 141 = false) := ⟨by decide +kernel⟩
 theorem third_146_141 : RejectThird 146 141 :=
   third (join (join (fourth c146_141_131.out) (fourth c146_141_134.out)) (join (fourth c146_141_137.out) (fourth c146_141_140.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_142_131 : Holds (checkFourth 146 142 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_142_134 : Holds (checkFourth 146 142 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_142_137 : Holds (checkFourth 146 142 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_142_140 : Holds (checkFourth 146 142 140 142 = false) := ⟨by decide +kernel⟩
 theorem third_146_142 : RejectThird 146 142 :=
   third (join (join (fourth c146_142_131.out) (fourth c146_142_134.out)) (join (fourth c146_142_137.out) (fourth c146_142_140.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_143_131 : Holds (checkFourth 146 143 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_143_134 : Holds (checkFourth 146 143 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_143_137 : Holds (checkFourth 146 143 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_143_140 : Holds (checkFourth 146 143 140 143 = false) := ⟨by decide +kernel⟩
 theorem third_146_143 : RejectThird 146 143 :=
   third (join (join (fourth c146_143_131.out) (fourth c146_143_134.out)) (join (fourth c146_143_137.out) (fourth c146_143_140.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_144_131 : Holds (checkFourth 146 144 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_144_134 : Holds (checkFourth 146 144 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_144_137 : Holds (checkFourth 146 144 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_144_140 : Holds (checkFourth 146 144 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_144_143 : Holds (checkFourth 146 144 143 144 = false) := ⟨by decide +kernel⟩
 theorem third_146_144 : RejectThird 146 144 :=
   third (join (join (fourth c146_144_131.out) (fourth c146_144_134.out)) (join (fourth c146_144_137.out) (join (fourth c146_144_140.out) (fourth c146_144_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_145_131 : Holds (checkFourth 146 145 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_145_134 : Holds (checkFourth 146 145 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_145_137 : Holds (checkFourth 146 145 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_145_140 : Holds (checkFourth 146 145 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c146_145_143 : Holds (checkFourth 146 145 143 145 = false) := ⟨by decide +kernel⟩
 theorem third_146_145 : RejectThird 146 145 :=
   third (join (join (fourth c146_145_131.out) (fourth c146_145_134.out)) (join (fourth c146_145_137.out) (join (fourth c146_145_140.out) (fourth c146_145_143.out))))
@@ -1770,134 +1486,62 @@ theorem third_146_145 : RejectThird 146 145 :=
 theorem second_146 : RejectSecond 146 :=
   second (join (join (one third_146_141) (one third_146_142)) (join (one third_146_143) (join (one third_146_144) (one third_146_145))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_139_130 : Holds (checkFourth 147 139 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_139_133 : Holds (checkFourth 147 139 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_139_136 : Holds (checkFourth 147 139 136 139 = false) := ⟨by decide +kernel⟩
 theorem third_147_139 : RejectThird 147 139 :=
   third (join (fourth c147_139_130.out) (join (fourth c147_139_133.out) (fourth c147_139_136.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_140_130 : Holds (checkFourth 147 140 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_140_133 : Holds (checkFourth 147 140 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_140_136 : Holds (checkFourth 147 140 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_140_139 : Holds (checkFourth 147 140 139 140 = false) := ⟨by decide +kernel⟩
 theorem third_147_140 : RejectThird 147 140 :=
   third (join (join (fourth c147_140_130.out) (fourth c147_140_133.out)) (join (fourth c147_140_136.out) (fourth c147_140_139.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_141_130 : Holds (checkFourth 147 141 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_141_133 : Holds (checkFourth 147 141 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_141_136 : Holds (checkFourth 147 141 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_141_139 : Holds (checkFourth 147 141 139 141 = false) := ⟨by decide +kernel⟩
 theorem third_147_141 : RejectThird 147 141 :=
   third (join (join (fourth c147_141_130.out) (fourth c147_141_133.out)) (join (fourth c147_141_136.out) (fourth c147_141_139.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_142_130 : Holds (checkFourth 147 142 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_142_133 : Holds (checkFourth 147 142 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_142_136 : Holds (checkFourth 147 142 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_142_139 : Holds (checkFourth 147 142 139 142 = false) := ⟨by decide +kernel⟩
 theorem third_147_142 : RejectThird 147 142 :=
   third (join (join (fourth c147_142_130.out) (fourth c147_142_133.out)) (join (fourth c147_142_136.out) (fourth c147_142_139.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_143_130 : Holds (checkFourth 147 143 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_143_133 : Holds (checkFourth 147 143 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_143_136 : Holds (checkFourth 147 143 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_143_139 : Holds (checkFourth 147 143 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_143_142 : Holds (checkFourth 147 143 142 143 = false) := ⟨by decide +kernel⟩
 theorem third_147_143 : RejectThird 147 143 :=
   third (join (join (fourth c147_143_130.out) (fourth c147_143_133.out)) (join (fourth c147_143_136.out) (join (fourth c147_143_139.out) (fourth c147_143_142.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_144_130 : Holds (checkFourth 147 144 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_144_133 : Holds (checkFourth 147 144 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_144_136 : Holds (checkFourth 147 144 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_144_139 : Holds (checkFourth 147 144 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_144_142 : Holds (checkFourth 147 144 142 144 = false) := ⟨by decide +kernel⟩
 theorem third_147_144 : RejectThird 147 144 :=
   third (join (join (fourth c147_144_130.out) (fourth c147_144_133.out)) (join (fourth c147_144_136.out) (join (fourth c147_144_139.out) (fourth c147_144_142.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_145_130 : Holds (checkFourth 147 145 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_145_133 : Holds (checkFourth 147 145 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_145_136 : Holds (checkFourth 147 145 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_145_139 : Holds (checkFourth 147 145 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_145_142 : Holds (checkFourth 147 145 142 145 = false) := ⟨by decide +kernel⟩
 theorem third_147_145 : RejectThird 147 145 :=
   third (join (join (fourth c147_145_130.out) (fourth c147_145_133.out)) (join (fourth c147_145_136.out) (join (fourth c147_145_139.out) (fourth c147_145_142.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_146_130 : Holds (checkFourth 147 146 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_146_133 : Holds (checkFourth 147 146 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_146_136 : Holds (checkFourth 147 146 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_146_139 : Holds (checkFourth 147 146 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_146_142 : Holds (checkFourth 147 146 142 145 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c147_146_145 : Holds (checkFourth 147 146 145 146 = false) := ⟨by decide +kernel⟩
 theorem third_147_146 : RejectThird 147 146 :=
   third (join (join (fourth c147_146_130.out) (join (fourth c147_146_133.out) (fourth c147_146_136.out))) (join (fourth c147_146_139.out) (join (fourth c147_146_142.out) (fourth c147_146_145.out))))
@@ -1905,176 +1549,80 @@ theorem third_147_146 : RejectThird 147 146 :=
 theorem second_147 : RejectSecond 147 :=
   second (join (join (join (one third_147_139) (one third_147_140)) (join (one third_147_141) (one third_147_142))) (join (join (one third_147_143) (one third_147_144)) (join (one third_147_145) (one third_147_146))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_138_129 : Holds (checkFourth 148 138 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_138_132 : Holds (checkFourth 148 138 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_138_135 : Holds (checkFourth 148 138 135 138 = false) := ⟨by decide +kernel⟩
 theorem third_148_138 : RejectThird 148 138 :=
   third (join (fourth c148_138_129.out) (join (fourth c148_138_132.out) (fourth c148_138_135.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_139_129 : Holds (checkFourth 148 139 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_139_132 : Holds (checkFourth 148 139 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_139_135 : Holds (checkFourth 148 139 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_139_138 : Holds (checkFourth 148 139 138 139 = false) := ⟨by decide +kernel⟩
 theorem third_148_139 : RejectThird 148 139 :=
   third (join (join (fourth c148_139_129.out) (fourth c148_139_132.out)) (join (fourth c148_139_135.out) (fourth c148_139_138.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_140_129 : Holds (checkFourth 148 140 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_140_132 : Holds (checkFourth 148 140 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_140_135 : Holds (checkFourth 148 140 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_140_138 : Holds (checkFourth 148 140 138 140 = false) := ⟨by decide +kernel⟩
 theorem third_148_140 : RejectThird 148 140 :=
   third (join (join (fourth c148_140_129.out) (fourth c148_140_132.out)) (join (fourth c148_140_135.out) (fourth c148_140_138.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_141_129 : Holds (checkFourth 148 141 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_141_132 : Holds (checkFourth 148 141 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_141_135 : Holds (checkFourth 148 141 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_141_138 : Holds (checkFourth 148 141 138 141 = false) := ⟨by decide +kernel⟩
 theorem third_148_141 : RejectThird 148 141 :=
   third (join (join (fourth c148_141_129.out) (fourth c148_141_132.out)) (join (fourth c148_141_135.out) (fourth c148_141_138.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_142_129 : Holds (checkFourth 148 142 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_142_132 : Holds (checkFourth 148 142 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_142_135 : Holds (checkFourth 148 142 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_142_138 : Holds (checkFourth 148 142 138 141 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_142_141 : Holds (checkFourth 148 142 141 142 = false) := ⟨by decide +kernel⟩
 theorem third_148_142 : RejectThird 148 142 :=
   third (join (join (fourth c148_142_129.out) (fourth c148_142_132.out)) (join (fourth c148_142_135.out) (join (fourth c148_142_138.out) (fourth c148_142_141.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_143_129 : Holds (checkFourth 148 143 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_143_132 : Holds (checkFourth 148 143 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_143_135 : Holds (checkFourth 148 143 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_143_138 : Holds (checkFourth 148 143 138 141 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_143_141 : Holds (checkFourth 148 143 141 143 = false) := ⟨by decide +kernel⟩
 theorem third_148_143 : RejectThird 148 143 :=
   third (join (join (fourth c148_143_129.out) (fourth c148_143_132.out)) (join (fourth c148_143_135.out) (join (fourth c148_143_138.out) (fourth c148_143_141.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_144_129 : Holds (checkFourth 148 144 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_144_132 : Holds (checkFourth 148 144 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_144_135 : Holds (checkFourth 148 144 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_144_138 : Holds (checkFourth 148 144 138 141 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_144_141 : Holds (checkFourth 148 144 141 144 = false) := ⟨by decide +kernel⟩
 theorem third_148_144 : RejectThird 148 144 :=
   third (join (join (fourth c148_144_129.out) (fourth c148_144_132.out)) (join (fourth c148_144_135.out) (join (fourth c148_144_138.out) (fourth c148_144_141.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_145_129 : Holds (checkFourth 148 145 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_145_132 : Holds (checkFourth 148 145 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_145_135 : Holds (checkFourth 148 145 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_145_138 : Holds (checkFourth 148 145 138 141 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_145_141 : Holds (checkFourth 148 145 141 144 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_145_144 : Holds (checkFourth 148 145 144 145 = false) := ⟨by decide +kernel⟩
 theorem third_148_145 : RejectThird 148 145 :=
   third (join (join (fourth c148_145_129.out) (join (fourth c148_145_132.out) (fourth c148_145_135.out))) (join (fourth c148_145_138.out) (join (fourth c148_145_141.out) (fourth c148_145_144.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_146_129 : Holds (checkFourth 148 146 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_146_132 : Holds (checkFourth 148 146 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_146_135 : Holds (checkFourth 148 146 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_146_138 : Holds (checkFourth 148 146 138 141 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_146_141 : Holds (checkFourth 148 146 141 144 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_146_144 : Holds (checkFourth 148 146 144 146 = false) := ⟨by decide +kernel⟩
 theorem third_148_146 : RejectThird 148 146 :=
   third (join (join (fourth c148_146_129.out) (join (fourth c148_146_132.out) (fourth c148_146_135.out))) (join (fourth c148_146_138.out) (join (fourth c148_146_141.out) (fourth c148_146_144.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_147_129 : Holds (checkFourth 148 147 129 132 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_147_132 : Holds (checkFourth 148 147 132 135 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_147_135 : Holds (checkFourth 148 147 135 138 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_147_138 : Holds (checkFourth 148 147 138 141 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_147_141 : Holds (checkFourth 148 147 141 144 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c148_147_144 : Holds (checkFourth 148 147 144 147 = false) := ⟨by decide +kernel⟩
 theorem third_148_147 : RejectThird 148 147 :=
   third (join (join (fourth c148_147_129.out) (join (fourth c148_147_132.out) (fourth c148_147_135.out))) (join (fourth c148_147_138.out) (join (fourth c148_147_141.out) (fourth c148_147_144.out))))
@@ -2082,212 +1630,94 @@ theorem third_148_147 : RejectThird 148 147 :=
 theorem second_148 : RejectSecond 148 :=
   second (join (join (join (one third_148_138) (one third_148_139)) (join (one third_148_140) (join (one third_148_141) (one third_148_142)))) (join (join (one third_148_143) (one third_148_144)) (join (one third_148_145) (join (one third_148_146) (one third_148_147)))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_138_128 : Holds (checkFourth 149 138 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_138_131 : Holds (checkFourth 149 138 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_138_134 : Holds (checkFourth 149 138 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_138_137 : Holds (checkFourth 149 138 137 138 = false) := ⟨by decide +kernel⟩
 theorem third_149_138 : RejectThird 149 138 :=
   third (join (join (fourth c149_138_128.out) (fourth c149_138_131.out)) (join (fourth c149_138_134.out) (fourth c149_138_137.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_139_128 : Holds (checkFourth 149 139 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_139_131 : Holds (checkFourth 149 139 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_139_134 : Holds (checkFourth 149 139 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_139_137 : Holds (checkFourth 149 139 137 139 = false) := ⟨by decide +kernel⟩
 theorem third_149_139 : RejectThird 149 139 :=
   third (join (join (fourth c149_139_128.out) (fourth c149_139_131.out)) (join (fourth c149_139_134.out) (fourth c149_139_137.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_140_128 : Holds (checkFourth 149 140 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_140_131 : Holds (checkFourth 149 140 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_140_134 : Holds (checkFourth 149 140 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_140_137 : Holds (checkFourth 149 140 137 140 = false) := ⟨by decide +kernel⟩
 theorem third_149_140 : RejectThird 149 140 :=
   third (join (join (fourth c149_140_128.out) (fourth c149_140_131.out)) (join (fourth c149_140_134.out) (fourth c149_140_137.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_141_128 : Holds (checkFourth 149 141 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_141_131 : Holds (checkFourth 149 141 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_141_134 : Holds (checkFourth 149 141 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_141_137 : Holds (checkFourth 149 141 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_141_140 : Holds (checkFourth 149 141 140 141 = false) := ⟨by decide +kernel⟩
 theorem third_149_141 : RejectThird 149 141 :=
   third (join (join (fourth c149_141_128.out) (fourth c149_141_131.out)) (join (fourth c149_141_134.out) (join (fourth c149_141_137.out) (fourth c149_141_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_142_128 : Holds (checkFourth 149 142 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_142_131 : Holds (checkFourth 149 142 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_142_134 : Holds (checkFourth 149 142 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_142_137 : Holds (checkFourth 149 142 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_142_140 : Holds (checkFourth 149 142 140 142 = false) := ⟨by decide +kernel⟩
 theorem third_149_142 : RejectThird 149 142 :=
   third (join (join (fourth c149_142_128.out) (fourth c149_142_131.out)) (join (fourth c149_142_134.out) (join (fourth c149_142_137.out) (fourth c149_142_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_143_128 : Holds (checkFourth 149 143 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_143_131 : Holds (checkFourth 149 143 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_143_134 : Holds (checkFourth 149 143 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_143_137 : Holds (checkFourth 149 143 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_143_140 : Holds (checkFourth 149 143 140 143 = false) := ⟨by decide +kernel⟩
 theorem third_149_143 : RejectThird 149 143 :=
   third (join (join (fourth c149_143_128.out) (fourth c149_143_131.out)) (join (fourth c149_143_134.out) (join (fourth c149_143_137.out) (fourth c149_143_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_144_128 : Holds (checkFourth 149 144 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_144_131 : Holds (checkFourth 149 144 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_144_134 : Holds (checkFourth 149 144 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_144_137 : Holds (checkFourth 149 144 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_144_140 : Holds (checkFourth 149 144 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_144_143 : Holds (checkFourth 149 144 143 144 = false) := ⟨by decide +kernel⟩
 theorem third_149_144 : RejectThird 149 144 :=
   third (join (join (fourth c149_144_128.out) (join (fourth c149_144_131.out) (fourth c149_144_134.out))) (join (fourth c149_144_137.out) (join (fourth c149_144_140.out) (fourth c149_144_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_145_128 : Holds (checkFourth 149 145 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_145_131 : Holds (checkFourth 149 145 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_145_134 : Holds (checkFourth 149 145 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_145_137 : Holds (checkFourth 149 145 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_145_140 : Holds (checkFourth 149 145 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_145_143 : Holds (checkFourth 149 145 143 145 = false) := ⟨by decide +kernel⟩
 theorem third_149_145 : RejectThird 149 145 :=
   third (join (join (fourth c149_145_128.out) (join (fourth c149_145_131.out) (fourth c149_145_134.out))) (join (fourth c149_145_137.out) (join (fourth c149_145_140.out) (fourth c149_145_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_146_128 : Holds (checkFourth 149 146 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_146_131 : Holds (checkFourth 149 146 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_146_134 : Holds (checkFourth 149 146 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_146_137 : Holds (checkFourth 149 146 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_146_140 : Holds (checkFourth 149 146 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_146_143 : Holds (checkFourth 149 146 143 146 = false) := ⟨by decide +kernel⟩
 theorem third_149_146 : RejectThird 149 146 :=
   third (join (join (fourth c149_146_128.out) (join (fourth c149_146_131.out) (fourth c149_146_134.out))) (join (fourth c149_146_137.out) (join (fourth c149_146_140.out) (fourth c149_146_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_147_128 : Holds (checkFourth 149 147 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_147_131 : Holds (checkFourth 149 147 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_147_134 : Holds (checkFourth 149 147 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_147_137 : Holds (checkFourth 149 147 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_147_140 : Holds (checkFourth 149 147 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_147_143 : Holds (checkFourth 149 147 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_147_146 : Holds (checkFourth 149 147 146 147 = false) := ⟨by decide +kernel⟩
 theorem third_149_147 : RejectThird 149 147 :=
   third (join (join (fourth c149_147_128.out) (join (fourth c149_147_131.out) (fourth c149_147_134.out))) (join (join (fourth c149_147_137.out) (fourth c149_147_140.out)) (join (fourth c149_147_143.out) (fourth c149_147_146.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_148_128 : Holds (checkFourth 149 148 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_148_131 : Holds (checkFourth 149 148 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_148_134 : Holds (checkFourth 149 148 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_148_137 : Holds (checkFourth 149 148 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_148_140 : Holds (checkFourth 149 148 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_148_143 : Holds (checkFourth 149 148 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c149_148_146 : Holds (checkFourth 149 148 146 148 = false) := ⟨by decide +kernel⟩
 theorem third_149_148 : RejectThird 149 148 :=
   third (join (join (fourth c149_148_128.out) (join (fourth c149_148_131.out) (fourth c149_148_134.out))) (join (join (fourth c149_148_137.out) (fourth c149_148_140.out)) (join (fourth c149_148_143.out) (fourth c149_148_146.out))))
@@ -2295,287 +1725,123 @@ theorem third_149_148 : RejectThird 149 148 :=
 theorem second_149 : RejectSecond 149 :=
   second (join (join (join (one third_149_138) (one third_149_139)) (join (one third_149_140) (join (one third_149_141) (one third_149_142)))) (join (join (one third_149_143) (join (one third_149_144) (one third_149_145))) (join (one third_149_146) (join (one third_149_147) (one third_149_148)))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_137_125 : Holds (checkFourth 150 137 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_137_128 : Holds (checkFourth 150 137 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_137_131 : Holds (checkFourth 150 137 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_137_134 : Holds (checkFourth 150 137 134 137 = false) := ⟨by decide +kernel⟩
 theorem third_150_137 : RejectThird 150 137 :=
   third (join (join (fourth c150_137_125.out) (fourth c150_137_128.out)) (join (fourth c150_137_131.out) (fourth c150_137_134.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_138_125 : Holds (checkFourth 150 138 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_138_128 : Holds (checkFourth 150 138 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_138_131 : Holds (checkFourth 150 138 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_138_134 : Holds (checkFourth 150 138 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_138_137 : Holds (checkFourth 150 138 137 138 = false) := ⟨by decide +kernel⟩
 theorem third_150_138 : RejectThird 150 138 :=
   third (join (join (fourth c150_138_125.out) (fourth c150_138_128.out)) (join (fourth c150_138_131.out) (join (fourth c150_138_134.out) (fourth c150_138_137.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_139_125 : Holds (checkFourth 150 139 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_139_128 : Holds (checkFourth 150 139 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_139_131 : Holds (checkFourth 150 139 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_139_134 : Holds (checkFourth 150 139 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_139_137 : Holds (checkFourth 150 139 137 139 = false) := ⟨by decide +kernel⟩
 theorem third_150_139 : RejectThird 150 139 :=
   third (join (join (fourth c150_139_125.out) (fourth c150_139_128.out)) (join (fourth c150_139_131.out) (join (fourth c150_139_134.out) (fourth c150_139_137.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_140_125 : Holds (checkFourth 150 140 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_140_128 : Holds (checkFourth 150 140 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_140_131 : Holds (checkFourth 150 140 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_140_134 : Holds (checkFourth 150 140 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_140_137 : Holds (checkFourth 150 140 137 140 = false) := ⟨by decide +kernel⟩
 theorem third_150_140 : RejectThird 150 140 :=
   third (join (join (fourth c150_140_125.out) (fourth c150_140_128.out)) (join (fourth c150_140_131.out) (join (fourth c150_140_134.out) (fourth c150_140_137.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_141_125 : Holds (checkFourth 150 141 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_141_128 : Holds (checkFourth 150 141 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_141_131 : Holds (checkFourth 150 141 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_141_134 : Holds (checkFourth 150 141 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_141_137 : Holds (checkFourth 150 141 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_141_140 : Holds (checkFourth 150 141 140 141 = false) := ⟨by decide +kernel⟩
 theorem third_150_141 : RejectThird 150 141 :=
   third (join (join (fourth c150_141_125.out) (join (fourth c150_141_128.out) (fourth c150_141_131.out))) (join (fourth c150_141_134.out) (join (fourth c150_141_137.out) (fourth c150_141_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_142_125 : Holds (checkFourth 150 142 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_142_128 : Holds (checkFourth 150 142 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_142_131 : Holds (checkFourth 150 142 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_142_134 : Holds (checkFourth 150 142 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_142_137 : Holds (checkFourth 150 142 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_142_140 : Holds (checkFourth 150 142 140 142 = false) := ⟨by decide +kernel⟩
 theorem third_150_142 : RejectThird 150 142 :=
   third (join (join (fourth c150_142_125.out) (join (fourth c150_142_128.out) (fourth c150_142_131.out))) (join (fourth c150_142_134.out) (join (fourth c150_142_137.out) (fourth c150_142_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_143_125 : Holds (checkFourth 150 143 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_143_128 : Holds (checkFourth 150 143 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_143_131 : Holds (checkFourth 150 143 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_143_134 : Holds (checkFourth 150 143 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_143_137 : Holds (checkFourth 150 143 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_143_140 : Holds (checkFourth 150 143 140 143 = false) := ⟨by decide +kernel⟩
 theorem third_150_143 : RejectThird 150 143 :=
   third (join (join (fourth c150_143_125.out) (join (fourth c150_143_128.out) (fourth c150_143_131.out))) (join (fourth c150_143_134.out) (join (fourth c150_143_137.out) (fourth c150_143_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_144_125 : Holds (checkFourth 150 144 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_144_128 : Holds (checkFourth 150 144 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_144_131 : Holds (checkFourth 150 144 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_144_134 : Holds (checkFourth 150 144 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_144_137 : Holds (checkFourth 150 144 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_144_140 : Holds (checkFourth 150 144 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_144_143 : Holds (checkFourth 150 144 143 144 = false) := ⟨by decide +kernel⟩
 theorem third_150_144 : RejectThird 150 144 :=
   third (join (join (fourth c150_144_125.out) (join (fourth c150_144_128.out) (fourth c150_144_131.out))) (join (join (fourth c150_144_134.out) (fourth c150_144_137.out)) (join (fourth c150_144_140.out) (fourth c150_144_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_145_125 : Holds (checkFourth 150 145 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_145_128 : Holds (checkFourth 150 145 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_145_131 : Holds (checkFourth 150 145 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_145_134 : Holds (checkFourth 150 145 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_145_137 : Holds (checkFourth 150 145 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_145_140 : Holds (checkFourth 150 145 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_145_143 : Holds (checkFourth 150 145 143 145 = false) := ⟨by decide +kernel⟩
 theorem third_150_145 : RejectThird 150 145 :=
   third (join (join (fourth c150_145_125.out) (join (fourth c150_145_128.out) (fourth c150_145_131.out))) (join (join (fourth c150_145_134.out) (fourth c150_145_137.out)) (join (fourth c150_145_140.out) (fourth c150_145_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_146_125 : Holds (checkFourth 150 146 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_146_128 : Holds (checkFourth 150 146 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_146_131 : Holds (checkFourth 150 146 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_146_134 : Holds (checkFourth 150 146 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_146_137 : Holds (checkFourth 150 146 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_146_140 : Holds (checkFourth 150 146 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_146_143 : Holds (checkFourth 150 146 143 146 = false) := ⟨by decide +kernel⟩
 theorem third_150_146 : RejectThird 150 146 :=
   third (join (join (fourth c150_146_125.out) (join (fourth c150_146_128.out) (fourth c150_146_131.out))) (join (join (fourth c150_146_134.out) (fourth c150_146_137.out)) (join (fourth c150_146_140.out) (fourth c150_146_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_147_125 : Holds (checkFourth 150 147 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_147_128 : Holds (checkFourth 150 147 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_147_131 : Holds (checkFourth 150 147 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_147_134 : Holds (checkFourth 150 147 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_147_137 : Holds (checkFourth 150 147 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_147_140 : Holds (checkFourth 150 147 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_147_143 : Holds (checkFourth 150 147 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_147_146 : Holds (checkFourth 150 147 146 147 = false) := ⟨by decide +kernel⟩
 theorem third_150_147 : RejectThird 150 147 :=
   third (join (join (join (fourth c150_147_125.out) (fourth c150_147_128.out)) (join (fourth c150_147_131.out) (fourth c150_147_134.out))) (join (join (fourth c150_147_137.out) (fourth c150_147_140.out)) (join (fourth c150_147_143.out) (fourth c150_147_146.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_148_125 : Holds (checkFourth 150 148 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_148_128 : Holds (checkFourth 150 148 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_148_131 : Holds (checkFourth 150 148 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_148_134 : Holds (checkFourth 150 148 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_148_137 : Holds (checkFourth 150 148 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_148_140 : Holds (checkFourth 150 148 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_148_143 : Holds (checkFourth 150 148 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_148_146 : Holds (checkFourth 150 148 146 148 = false) := ⟨by decide +kernel⟩
 theorem third_150_148 : RejectThird 150 148 :=
   third (join (join (join (fourth c150_148_125.out) (fourth c150_148_128.out)) (join (fourth c150_148_131.out) (fourth c150_148_134.out))) (join (join (fourth c150_148_137.out) (fourth c150_148_140.out)) (join (fourth c150_148_143.out) (fourth c150_148_146.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_149_125 : Holds (checkFourth 150 149 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_149_128 : Holds (checkFourth 150 149 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_149_131 : Holds (checkFourth 150 149 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_149_134 : Holds (checkFourth 150 149 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_149_137 : Holds (checkFourth 150 149 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_149_140 : Holds (checkFourth 150 149 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_149_143 : Holds (checkFourth 150 149 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c150_149_146 : Holds (checkFourth 150 149 146 149 = false) := ⟨by decide +kernel⟩
 theorem third_150_149 : RejectThird 150 149 :=
   third (join (join (join (fourth c150_149_125.out) (fourth c150_149_128.out)) (join (fourth c150_149_131.out) (fourth c150_149_134.out))) (join (join (fourth c150_149_137.out) (fourth c150_149_140.out)) (join (fourth c150_149_143.out) (fourth c150_149_146.out))))
@@ -2583,317 +1849,135 @@ theorem third_150_149 : RejectThird 150 149 :=
 theorem second_150 : RejectSecond 150 :=
   second (join (join (join (one third_150_137) (join (one third_150_138) (one third_150_139))) (join (one third_150_140) (join (one third_150_141) (one third_150_142)))) (join (join (one third_150_143) (join (one third_150_144) (one third_150_145))) (join (join (one third_150_146) (one third_150_147)) (join (one third_150_148) (one third_150_149)))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_137_125 : Holds (checkFourth 151 137 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_137_128 : Holds (checkFourth 151 137 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_137_131 : Holds (checkFourth 151 137 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_137_134 : Holds (checkFourth 151 137 134 137 = false) := ⟨by decide +kernel⟩
 theorem third_151_137 : RejectThird 151 137 :=
   third (join (join (fourth c151_137_125.out) (fourth c151_137_128.out)) (join (fourth c151_137_131.out) (fourth c151_137_134.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_138_125 : Holds (checkFourth 151 138 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_138_128 : Holds (checkFourth 151 138 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_138_131 : Holds (checkFourth 151 138 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_138_134 : Holds (checkFourth 151 138 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_138_137 : Holds (checkFourth 151 138 137 138 = false) := ⟨by decide +kernel⟩
 theorem third_151_138 : RejectThird 151 138 :=
   third (join (join (fourth c151_138_125.out) (fourth c151_138_128.out)) (join (fourth c151_138_131.out) (join (fourth c151_138_134.out) (fourth c151_138_137.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_139_125 : Holds (checkFourth 151 139 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_139_128 : Holds (checkFourth 151 139 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_139_131 : Holds (checkFourth 151 139 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_139_134 : Holds (checkFourth 151 139 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_139_137 : Holds (checkFourth 151 139 137 139 = false) := ⟨by decide +kernel⟩
 theorem third_151_139 : RejectThird 151 139 :=
   third (join (join (fourth c151_139_125.out) (fourth c151_139_128.out)) (join (fourth c151_139_131.out) (join (fourth c151_139_134.out) (fourth c151_139_137.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_140_125 : Holds (checkFourth 151 140 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_140_128 : Holds (checkFourth 151 140 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_140_131 : Holds (checkFourth 151 140 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_140_134 : Holds (checkFourth 151 140 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_140_137 : Holds (checkFourth 151 140 137 140 = false) := ⟨by decide +kernel⟩
 theorem third_151_140 : RejectThird 151 140 :=
   third (join (join (fourth c151_140_125.out) (fourth c151_140_128.out)) (join (fourth c151_140_131.out) (join (fourth c151_140_134.out) (fourth c151_140_137.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_141_125 : Holds (checkFourth 151 141 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_141_128 : Holds (checkFourth 151 141 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_141_131 : Holds (checkFourth 151 141 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_141_134 : Holds (checkFourth 151 141 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_141_137 : Holds (checkFourth 151 141 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_141_140 : Holds (checkFourth 151 141 140 141 = false) := ⟨by decide +kernel⟩
 theorem third_151_141 : RejectThird 151 141 :=
   third (join (join (fourth c151_141_125.out) (join (fourth c151_141_128.out) (fourth c151_141_131.out))) (join (fourth c151_141_134.out) (join (fourth c151_141_137.out) (fourth c151_141_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_142_125 : Holds (checkFourth 151 142 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_142_128 : Holds (checkFourth 151 142 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_142_131 : Holds (checkFourth 151 142 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_142_134 : Holds (checkFourth 151 142 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_142_137 : Holds (checkFourth 151 142 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_142_140 : Holds (checkFourth 151 142 140 142 = false) := ⟨by decide +kernel⟩
 theorem third_151_142 : RejectThird 151 142 :=
   third (join (join (fourth c151_142_125.out) (join (fourth c151_142_128.out) (fourth c151_142_131.out))) (join (fourth c151_142_134.out) (join (fourth c151_142_137.out) (fourth c151_142_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_143_125 : Holds (checkFourth 151 143 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_143_128 : Holds (checkFourth 151 143 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_143_131 : Holds (checkFourth 151 143 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_143_134 : Holds (checkFourth 151 143 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_143_137 : Holds (checkFourth 151 143 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_143_140 : Holds (checkFourth 151 143 140 143 = false) := ⟨by decide +kernel⟩
 theorem third_151_143 : RejectThird 151 143 :=
   third (join (join (fourth c151_143_125.out) (join (fourth c151_143_128.out) (fourth c151_143_131.out))) (join (fourth c151_143_134.out) (join (fourth c151_143_137.out) (fourth c151_143_140.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_144_125 : Holds (checkFourth 151 144 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_144_128 : Holds (checkFourth 151 144 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_144_131 : Holds (checkFourth 151 144 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_144_134 : Holds (checkFourth 151 144 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_144_137 : Holds (checkFourth 151 144 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_144_140 : Holds (checkFourth 151 144 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_144_143 : Holds (checkFourth 151 144 143 144 = false) := ⟨by decide +kernel⟩
 theorem third_151_144 : RejectThird 151 144 :=
   third (join (join (fourth c151_144_125.out) (join (fourth c151_144_128.out) (fourth c151_144_131.out))) (join (join (fourth c151_144_134.out) (fourth c151_144_137.out)) (join (fourth c151_144_140.out) (fourth c151_144_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_145_125 : Holds (checkFourth 151 145 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_145_128 : Holds (checkFourth 151 145 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_145_131 : Holds (checkFourth 151 145 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_145_134 : Holds (checkFourth 151 145 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_145_137 : Holds (checkFourth 151 145 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_145_140 : Holds (checkFourth 151 145 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_145_143 : Holds (checkFourth 151 145 143 145 = false) := ⟨by decide +kernel⟩
 theorem third_151_145 : RejectThird 151 145 :=
   third (join (join (fourth c151_145_125.out) (join (fourth c151_145_128.out) (fourth c151_145_131.out))) (join (join (fourth c151_145_134.out) (fourth c151_145_137.out)) (join (fourth c151_145_140.out) (fourth c151_145_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_146_125 : Holds (checkFourth 151 146 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_146_128 : Holds (checkFourth 151 146 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_146_131 : Holds (checkFourth 151 146 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_146_134 : Holds (checkFourth 151 146 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_146_137 : Holds (checkFourth 151 146 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_146_140 : Holds (checkFourth 151 146 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_146_143 : Holds (checkFourth 151 146 143 146 = false) := ⟨by decide +kernel⟩
 theorem third_151_146 : RejectThird 151 146 :=
   third (join (join (fourth c151_146_125.out) (join (fourth c151_146_128.out) (fourth c151_146_131.out))) (join (join (fourth c151_146_134.out) (fourth c151_146_137.out)) (join (fourth c151_146_140.out) (fourth c151_146_143.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_147_125 : Holds (checkFourth 151 147 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_147_128 : Holds (checkFourth 151 147 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_147_131 : Holds (checkFourth 151 147 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_147_134 : Holds (checkFourth 151 147 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_147_137 : Holds (checkFourth 151 147 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_147_140 : Holds (checkFourth 151 147 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_147_143 : Holds (checkFourth 151 147 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_147_146 : Holds (checkFourth 151 147 146 147 = false) := ⟨by decide +kernel⟩
 theorem third_151_147 : RejectThird 151 147 :=
   third (join (join (join (fourth c151_147_125.out) (fourth c151_147_128.out)) (join (fourth c151_147_131.out) (fourth c151_147_134.out))) (join (join (fourth c151_147_137.out) (fourth c151_147_140.out)) (join (fourth c151_147_143.out) (fourth c151_147_146.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_148_125 : Holds (checkFourth 151 148 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_148_128 : Holds (checkFourth 151 148 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_148_131 : Holds (checkFourth 151 148 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_148_134 : Holds (checkFourth 151 148 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_148_137 : Holds (checkFourth 151 148 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_148_140 : Holds (checkFourth 151 148 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_148_143 : Holds (checkFourth 151 148 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_148_146 : Holds (checkFourth 151 148 146 148 = false) := ⟨by decide +kernel⟩
 theorem third_151_148 : RejectThird 151 148 :=
   third (join (join (join (fourth c151_148_125.out) (fourth c151_148_128.out)) (join (fourth c151_148_131.out) (fourth c151_148_134.out))) (join (join (fourth c151_148_137.out) (fourth c151_148_140.out)) (join (fourth c151_148_143.out) (fourth c151_148_146.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_149_125 : Holds (checkFourth 151 149 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_149_128 : Holds (checkFourth 151 149 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_149_131 : Holds (checkFourth 151 149 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_149_134 : Holds (checkFourth 151 149 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_149_137 : Holds (checkFourth 151 149 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_149_140 : Holds (checkFourth 151 149 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_149_143 : Holds (checkFourth 151 149 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_149_146 : Holds (checkFourth 151 149 146 149 = false) := ⟨by decide +kernel⟩
 theorem third_151_149 : RejectThird 151 149 :=
   third (join (join (join (fourth c151_149_125.out) (fourth c151_149_128.out)) (join (fourth c151_149_131.out) (fourth c151_149_134.out))) (join (join (fourth c151_149_137.out) (fourth c151_149_140.out)) (join (fourth c151_149_143.out) (fourth c151_149_146.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_125 : Holds (checkFourth 151 150 125 128 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_128 : Holds (checkFourth 151 150 128 131 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_131 : Holds (checkFourth 151 150 131 134 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_134 : Holds (checkFourth 151 150 134 137 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_137 : Holds (checkFourth 151 150 137 140 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_140 : Holds (checkFourth 151 150 140 143 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_143 : Holds (checkFourth 151 150 143 146 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_146 : Holds (checkFourth 151 150 146 149 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c151_150_149 : Holds (checkFourth 151 150 149 150 = false) := ⟨by decide +kernel⟩
 theorem third_151_150 : RejectThird 151 150 :=
   third (join (join (join (fourth c151_150_125.out) (fourth c151_150_128.out)) (join (fourth c151_150_131.out) (fourth c151_150_134.out))) (join (join (fourth c151_150_137.out) (fourth c151_150_140.out)) (join (fourth c151_150_143.out) (join (fourth c151_150_146.out) (fourth c151_150_149.out)))))
@@ -2901,377 +1985,159 @@ theorem third_151_150 : RejectThird 151 150 :=
 theorem second_151 : RejectSecond 151 :=
   second (join (join (join (one third_151_137) (join (one third_151_138) (one third_151_139))) (join (join (one third_151_140) (one third_151_141)) (join (one third_151_142) (one third_151_143)))) (join (join (one third_151_144) (join (one third_151_145) (one third_151_146))) (join (join (one third_151_147) (one third_151_148)) (join (one third_151_149) (one third_151_150)))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_136_124 : Holds (checkFourth 152 136 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_136_127 : Holds (checkFourth 152 136 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_136_130 : Holds (checkFourth 152 136 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_136_133 : Holds (checkFourth 152 136 133 136 = false) := ⟨by decide +kernel⟩
 theorem third_152_136 : RejectThird 152 136 :=
   third (join (join (fourth c152_136_124.out) (fourth c152_136_127.out)) (join (fourth c152_136_130.out) (fourth c152_136_133.out)))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_137_124 : Holds (checkFourth 152 137 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_137_127 : Holds (checkFourth 152 137 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_137_130 : Holds (checkFourth 152 137 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_137_133 : Holds (checkFourth 152 137 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_137_136 : Holds (checkFourth 152 137 136 137 = false) := ⟨by decide +kernel⟩
 theorem third_152_137 : RejectThird 152 137 :=
   third (join (join (fourth c152_137_124.out) (fourth c152_137_127.out)) (join (fourth c152_137_130.out) (join (fourth c152_137_133.out) (fourth c152_137_136.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_138_124 : Holds (checkFourth 152 138 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_138_127 : Holds (checkFourth 152 138 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_138_130 : Holds (checkFourth 152 138 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_138_133 : Holds (checkFourth 152 138 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_138_136 : Holds (checkFourth 152 138 136 138 = false) := ⟨by decide +kernel⟩
 theorem third_152_138 : RejectThird 152 138 :=
   third (join (join (fourth c152_138_124.out) (fourth c152_138_127.out)) (join (fourth c152_138_130.out) (join (fourth c152_138_133.out) (fourth c152_138_136.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_139_124 : Holds (checkFourth 152 139 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_139_127 : Holds (checkFourth 152 139 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_139_130 : Holds (checkFourth 152 139 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_139_133 : Holds (checkFourth 152 139 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_139_136 : Holds (checkFourth 152 139 136 139 = false) := ⟨by decide +kernel⟩
 theorem third_152_139 : RejectThird 152 139 :=
   third (join (join (fourth c152_139_124.out) (fourth c152_139_127.out)) (join (fourth c152_139_130.out) (join (fourth c152_139_133.out) (fourth c152_139_136.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_140_124 : Holds (checkFourth 152 140 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_140_127 : Holds (checkFourth 152 140 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_140_130 : Holds (checkFourth 152 140 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_140_133 : Holds (checkFourth 152 140 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_140_136 : Holds (checkFourth 152 140 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_140_139 : Holds (checkFourth 152 140 139 140 = false) := ⟨by decide +kernel⟩
 theorem third_152_140 : RejectThird 152 140 :=
   third (join (join (fourth c152_140_124.out) (join (fourth c152_140_127.out) (fourth c152_140_130.out))) (join (fourth c152_140_133.out) (join (fourth c152_140_136.out) (fourth c152_140_139.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_141_124 : Holds (checkFourth 152 141 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_141_127 : Holds (checkFourth 152 141 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_141_130 : Holds (checkFourth 152 141 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_141_133 : Holds (checkFourth 152 141 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_141_136 : Holds (checkFourth 152 141 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_141_139 : Holds (checkFourth 152 141 139 141 = false) := ⟨by decide +kernel⟩
 theorem third_152_141 : RejectThird 152 141 :=
   third (join (join (fourth c152_141_124.out) (join (fourth c152_141_127.out) (fourth c152_141_130.out))) (join (fourth c152_141_133.out) (join (fourth c152_141_136.out) (fourth c152_141_139.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_142_124 : Holds (checkFourth 152 142 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_142_127 : Holds (checkFourth 152 142 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_142_130 : Holds (checkFourth 152 142 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_142_133 : Holds (checkFourth 152 142 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_142_136 : Holds (checkFourth 152 142 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_142_139 : Holds (checkFourth 152 142 139 142 = false) := ⟨by decide +kernel⟩
 theorem third_152_142 : RejectThird 152 142 :=
   third (join (join (fourth c152_142_124.out) (join (fourth c152_142_127.out) (fourth c152_142_130.out))) (join (fourth c152_142_133.out) (join (fourth c152_142_136.out) (fourth c152_142_139.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_143_124 : Holds (checkFourth 152 143 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_143_127 : Holds (checkFourth 152 143 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_143_130 : Holds (checkFourth 152 143 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_143_133 : Holds (checkFourth 152 143 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_143_136 : Holds (checkFourth 152 143 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_143_139 : Holds (checkFourth 152 143 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_143_142 : Holds (checkFourth 152 143 142 143 = false) := ⟨by decide +kernel⟩
 theorem third_152_143 : RejectThird 152 143 :=
   third (join (join (fourth c152_143_124.out) (join (fourth c152_143_127.out) (fourth c152_143_130.out))) (join (join (fourth c152_143_133.out) (fourth c152_143_136.out)) (join (fourth c152_143_139.out) (fourth c152_143_142.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_144_124 : Holds (checkFourth 152 144 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_144_127 : Holds (checkFourth 152 144 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_144_130 : Holds (checkFourth 152 144 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_144_133 : Holds (checkFourth 152 144 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_144_136 : Holds (checkFourth 152 144 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_144_139 : Holds (checkFourth 152 144 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_144_142 : Holds (checkFourth 152 144 142 144 = false) := ⟨by decide +kernel⟩
 theorem third_152_144 : RejectThird 152 144 :=
   third (join (join (fourth c152_144_124.out) (join (fourth c152_144_127.out) (fourth c152_144_130.out))) (join (join (fourth c152_144_133.out) (fourth c152_144_136.out)) (join (fourth c152_144_139.out) (fourth c152_144_142.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_145_124 : Holds (checkFourth 152 145 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_145_127 : Holds (checkFourth 152 145 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_145_130 : Holds (checkFourth 152 145 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_145_133 : Holds (checkFourth 152 145 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_145_136 : Holds (checkFourth 152 145 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_145_139 : Holds (checkFourth 152 145 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_145_142 : Holds (checkFourth 152 145 142 145 = false) := ⟨by decide +kernel⟩
 theorem third_152_145 : RejectThird 152 145 :=
   third (join (join (fourth c152_145_124.out) (join (fourth c152_145_127.out) (fourth c152_145_130.out))) (join (join (fourth c152_145_133.out) (fourth c152_145_136.out)) (join (fourth c152_145_139.out) (fourth c152_145_142.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_146_124 : Holds (checkFourth 152 146 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_146_127 : Holds (checkFourth 152 146 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_146_130 : Holds (checkFourth 152 146 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_146_133 : Holds (checkFourth 152 146 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_146_136 : Holds (checkFourth 152 146 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_146_139 : Holds (checkFourth 152 146 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_146_142 : Holds (checkFourth 152 146 142 145 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_146_145 : Holds (checkFourth 152 146 145 146 = false) := ⟨by decide +kernel⟩
 theorem third_152_146 : RejectThird 152 146 :=
   third (join (join (join (fourth c152_146_124.out) (fourth c152_146_127.out)) (join (fourth c152_146_130.out) (fourth c152_146_133.out))) (join (join (fourth c152_146_136.out) (fourth c152_146_139.out)) (join (fourth c152_146_142.out) (fourth c152_146_145.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_147_124 : Holds (checkFourth 152 147 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_147_127 : Holds (checkFourth 152 147 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_147_130 : Holds (checkFourth 152 147 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_147_133 : Holds (checkFourth 152 147 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_147_136 : Holds (checkFourth 152 147 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_147_139 : Holds (checkFourth 152 147 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_147_142 : Holds (checkFourth 152 147 142 145 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_147_145 : Holds (checkFourth 152 147 145 147 = false) := ⟨by decide +kernel⟩
 theorem third_152_147 : RejectThird 152 147 :=
   third (join (join (join (fourth c152_147_124.out) (fourth c152_147_127.out)) (join (fourth c152_147_130.out) (fourth c152_147_133.out))) (join (join (fourth c152_147_136.out) (fourth c152_147_139.out)) (join (fourth c152_147_142.out) (fourth c152_147_145.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_148_124 : Holds (checkFourth 152 148 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_148_127 : Holds (checkFourth 152 148 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_148_130 : Holds (checkFourth 152 148 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_148_133 : Holds (checkFourth 152 148 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_148_136 : Holds (checkFourth 152 148 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_148_139 : Holds (checkFourth 152 148 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_148_142 : Holds (checkFourth 152 148 142 145 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_148_145 : Holds (checkFourth 152 148 145 148 = false) := ⟨by decide +kernel⟩
 theorem third_152_148 : RejectThird 152 148 :=
   third (join (join (join (fourth c152_148_124.out) (fourth c152_148_127.out)) (join (fourth c152_148_130.out) (fourth c152_148_133.out))) (join (join (fourth c152_148_136.out) (fourth c152_148_139.out)) (join (fourth c152_148_142.out) (fourth c152_148_145.out))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_124 : Holds (checkFourth 152 149 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_127 : Holds (checkFourth 152 149 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_130 : Holds (checkFourth 152 149 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_133 : Holds (checkFourth 152 149 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_136 : Holds (checkFourth 152 149 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_139 : Holds (checkFourth 152 149 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_142 : Holds (checkFourth 152 149 142 145 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_145 : Holds (checkFourth 152 149 145 148 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_149_148 : Holds (checkFourth 152 149 148 149 = false) := ⟨by decide +kernel⟩
 theorem third_152_149 : RejectThird 152 149 :=
   third (join (join (join (fourth c152_149_124.out) (fourth c152_149_127.out)) (join (fourth c152_149_130.out) (fourth c152_149_133.out))) (join (join (fourth c152_149_136.out) (fourth c152_149_139.out)) (join (fourth c152_149_142.out) (join (fourth c152_149_145.out) (fourth c152_149_148.out)))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_124 : Holds (checkFourth 152 150 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_127 : Holds (checkFourth 152 150 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_130 : Holds (checkFourth 152 150 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_133 : Holds (checkFourth 152 150 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_136 : Holds (checkFourth 152 150 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_139 : Holds (checkFourth 152 150 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_142 : Holds (checkFourth 152 150 142 145 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_145 : Holds (checkFourth 152 150 145 148 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_150_148 : Holds (checkFourth 152 150 148 150 = false) := ⟨by decide +kernel⟩
 theorem third_152_150 : RejectThird 152 150 :=
   third (join (join (join (fourth c152_150_124.out) (fourth c152_150_127.out)) (join (fourth c152_150_130.out) (fourth c152_150_133.out))) (join (join (fourth c152_150_136.out) (fourth c152_150_139.out)) (join (fourth c152_150_142.out) (join (fourth c152_150_145.out) (fourth c152_150_148.out)))))
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_124 : Holds (checkFourth 152 151 124 127 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_127 : Holds (checkFourth 152 151 127 130 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_130 : Holds (checkFourth 152 151 130 133 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_133 : Holds (checkFourth 152 151 133 136 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_136 : Holds (checkFourth 152 151 136 139 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_139 : Holds (checkFourth 152 151 139 142 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_142 : Holds (checkFourth 152 151 142 145 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_145 : Holds (checkFourth 152 151 145 148 = false) := ⟨by decide +kernel⟩
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 def c152_151_148 : Holds (checkFourth 152 151 148 151 = false) := ⟨by decide +kernel⟩
 theorem third_152_151 : RejectThird 152 151 :=
   third (join (join (join (fourth c152_151_124.out) (fourth c152_151_127.out)) (join (fourth c152_151_130.out) (fourth c152_151_133.out))) (join (join (fourth c152_151_136.out) (fourth c152_151_139.out)) (join (fourth c152_151_142.out) (join (fourth c152_151_145.out) (fourth c152_151_148.out)))))

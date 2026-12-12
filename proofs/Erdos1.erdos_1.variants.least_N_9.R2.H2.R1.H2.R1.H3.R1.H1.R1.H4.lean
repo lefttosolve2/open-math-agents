@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos1_erdos_1_variants_least_N_9_R2_H2_R1_H2_R1_H3_R1_H1_R1
+set_option maxHeartbeats 0 in
+section
 
 /-! Proof of R_Erdos1_erdos_1_variants_least_N_9_R2_H2_R1_H2_R1_H3_R1.H1 (exact maximum 159, second-largest element in 143..151).
 
@@ -35,7 +37,7 @@ theorem rank_insert {a : ℕ} {A : Finset ℕ} (ha : a ∉ A) (t : ℤ) :
     (if ↑(s.sum id : ℕ) ≤ t - ↑a then _ else _)
   split_ifs <;> omega
 
-theorem rank_mono (A : Finset ℕ) {s t : ℤ} (h : s ≤ t) : rank A s ≤ rank A t := by
+theorem rank_mono (A : Finset ℕ) {s t : ℤ} (h : s ≤ t := by omega) : rank A s ≤ rank A t := by
   unfold rank
   apply sum_le_sum
   intro S _
@@ -73,7 +75,7 @@ theorem window {A : Finset ℕ} {N : ℕ} (h : Erdos1.IsSumDistinctSet A N)
   simpa [B] using hh
 
 theorem exists_rank {A : Finset ℕ} {N : ℕ} (h : Erdos1.IsSumDistinctSet A N)
-    {m : ℕ} (hm : m ≤ 2 ^ A.card) : ∃ t : ℤ, rank A t = m := by
+    {m : ℕ} (hm : m ≤ 2 ^ A.card := by rw [hc]; exact hm) : ∃ t : ℤ, rank A t = m := by
   have htotal : rank A (A.sum id : ℕ) = 2 ^ A.card := by
     unfold rank
     have he (s : Finset ℕ) (hs : s ∈ A.powerset) : ((s.sum id : ℕ) : ℤ) ≤ (A.sum id : ℕ) := by
@@ -176,7 +178,7 @@ theorem growth (A : Finset ℕ) (w : ℕ) (hw : ∀ x ∈ A, x ≤ w)
     rw [rank_insert ha, rank_insert ha]
     let i := rank A t
     let j := rank A (t-a)
-    have ji : j ≤ i := rank_mono A (by omega)
+    have ji : j ≤ i := rank_mono A
     have hi := rank_le A t
     have hj := rank_le A (t-a)
     have hh := step_table ⟨A.card,by omega⟩ ⟨i, Nat.lt_succ_of_le hi⟩
@@ -241,7 +243,7 @@ theorem envelope_sound (P B : Finset ℕ) (hd : Disjoint P B)
     let i := rank U t
     let j := rank U (t-a)
     let d := rank U (t+M)-i
-    have hji : j ≤ i := rank_mono U (by omega)
+    have hji : j ≤ i := rank_mono U
     have hi := rank_le U t
     rw [hcard] at hi
     have h0 := growth U M hU hsmall t
@@ -352,54 +354,6 @@ def certified (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ) : ℕ �
   | 0,m,_ => expand r m-m
   | k+1,m,b => lookup (st r (k+1)) m b
 
-def verifiedLayers (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ) :=
-  every (fun k => verifyStage (st r (k+1))
-    (fun m b => bell (r+k) m b (certified st r k))) 8
-
-/-- The layers can be checked one stage at a time (smaller kernel computations). -/
-theorem verifiedLayers_intro (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ)
-    (h : ∀ k, k < 8 → verifyStage (st r (k+1))
-      (fun m b => bell (r+k) m b (certified st r k)) = true) :
-    verifiedLayers st r = true := every_intro h
-
-theorem certified_le (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r k m b : ℕ) (hk : k ≤ 8)
-    (h : verifiedLayers st r = true) :
-    certified st r k m b ≤ envelope r k m b := by
-  induction k generalizing m b with
-  | zero => exact le_rfl
-  | succ k ih =>
-    have hrow := every_spec (p := fun k => _) (show every _ 8 = true from h) (i := k) (by omega)
-    exact (lookup_le hrow m b).trans (bell_mono _ _ _ fun i d => ih i d (by omega))
-
-/-- Lower bound on the maximum of an r-element subset, from the certified envelope. -/
-theorem bound_on_subset {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut bound : ℕ → ℕ} {N : ℕ}
-    (hcut : ∀ r, 1 ≤ r → r ≤ 8 → cut r ≤ 512)
-    (hv : ∀ r, 1 ≤ r → r ≤ 8 → verifiedLayers st r = true)
-    (hcert : ∀ r, 1 ≤ r → r ≤ 8 → bound r ≤ certified st r (9-r) (cut r) N)
-    {A B : Finset ℕ} (h : Erdos1.IsSumDistinctSet A N)
-    (hc : A.card = 9) (hB : B ⊆ A) (hne : B.Nonempty) (h8 : B.card ≤ 8) :
-    bound B.card ≤ B.max' hne := by
-  let r := B.card
-  have hr : 1 ≤ r := card_pos.mpr hne
-  have hr8 : r ≤ 8 := h8
-  have hm : cut r ≤ 512 := hcut r hr hr8
-  obtain ⟨t,ht⟩ := exists_rank h (m := cut r) (by rw [hc]; exact hm)
-  let P := A \ B
-  have hU : P ∪ B = A := sdiff_union_of_subset hB
-  have hp : P.card = 9-r := by rw [card_sdiff_of_subset hB,hc]
-  let w := B.max' hne
-  have hwM := (mem_Icc.mp (h.1 (hB (max'_mem B hne)))).2
-  have hh := envelope_sound P B disjoint_sdiff_self_left r w N rfl h8
-    (fun x hx => le_max' B x hx) hwM
-    (fun _ hx => (mem_Icc.mp (h.1 (mem_sdiff.mp hx).1)).2) (by rw [hU,hc]) t N
-    (by rw [hU]; exact window h _ _)
-  rw [hU,hp,ht] at hh
-  have hwidth := window h t w
-  rw [ht] at hwidth
-  have hb := (hcert r hr hr8).trans (certified_le st _ _ _ _ (by omega) (hv r hr hr8))
-  change bound r ≤ w
-  omega
-
 /- Fast search engine: free masks, raw kernel-accelerated Nat operations, and
 continuation-passing descent written with Nat.rec. -/
 
@@ -432,15 +386,6 @@ noncomputable def k3 (l1 l2 l3 : Nat) := levelK (k2 l1 l2) l3
 noncomputable def k4 (l1 l2 l3 l4 : Nat) := levelK (k3 l1 l2 l3) l4
 noncomputable def k5 (l1 l2 l3 l4 l5 : Nat) := levelK (k4 l1 l2 l3 l4) l5
 noncomputable def k6 (l1 l2 l3 l4 l5 l6 : Nat) := levelK (k5 l1 l2 l3 l4 l5) l6
-noncomputable def k7 (l1 l2 l3 l4 l5 l6 l7 : Nat) := levelK (k6 l1 l2 l3 l4 l5 l6) l7
-noncomputable def k8 (l1 l2 l3 l4 l5 l6 l7 l8 : Nat) := levelK (k7 l1 l2 l3 l4 l5 l6 l7) l8
-
-theorem pickK_zero (q : Nat → Bool → Bool) (bits : Nat) (k : Bool) :
-    pickK q 0 bits k = Nat.rec (motive := fun _ => Bool) k (fun _ _ => true) bits := rfl
-
-theorem pickK_succ_zero (q : Nat → Bool → Bool) (n : Nat) (k : Bool) :
-    pickK q (n+1) 0 k = k := rfl
-
 theorem pickK_succ_succ (q : Nat → Bool → Bool) (n m : Nat) (k : Bool) :
     pickK q (n+1) (m+1) k =
       q ((m+1) - ((m+1) &&& m)) (pickK q n ((m+1) &&& m) k) := rfl
@@ -547,9 +492,7 @@ theorem FZ_bit (c n : ℕ) (hn : n ≤ 2*c) (hb : (FZ c).testBit n = false) : n 
     generalize (2:ℕ)^c = x at *
     omega
   rw [e,Nat.testBit_two_pow_mul_add _ hlt] at hb
-  split_ifs at hb with h
-  · simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega
-  · simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega
+  split_ifs at hb with h <;> (simp only [Nat.testBit_two_pow_sub_one,decide_eq_false_iff_not] at hb; omega)
 
 theorem free_empty : FreeSound ∅ F0 := by
   intro n _ hn hb
@@ -673,7 +616,7 @@ theorem range_true {A : Finset ℕ} {j : ℕ} {nxt : Nat → Nat → Bool → Bo
     (fun k' => hc a _ hst k') _ _ _ (fopts_bit h1 h2 hf)
 
 theorem level_complete {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) {j : ℕ}
-    (hj : j+1 ≤ 8) {nxt : Nat → Nat → Bool → Bool} (hc : Complete A j nxt) (hm : Mono nxt) :
+    {nxt : Nat → Nat → Bool → Bool} (hc : Complete A j nxt) (hm : Mono nxt) (hj : j+1 ≤ 8 := by decide) :
     Complete A (j+1) (levelK nxt (Nat.pow 2 (bd (j+1)))) := by
   intro hi F h k
   obtain ⟨a,h1,h2,hf,hst⟩ := st_step c hj h
@@ -695,48 +638,29 @@ theorem k1_complete {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N b
   | zero => rw [he] at hb; simp at hb
   | succ m => rfl
 
-theorem st_start {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) (hN : N ∈ A) :
-    St A 8 N (fcommon F0 (Nat.pow 2 N)) := by
-  refine ⟨A.erase N,{N},?_,erase_subset _ _,singleton_subset_iff.mpr hN,?_,?_,?_⟩
-  · rw [card_erase_of_mem hN,c.2.1]
-  · simp
-  · exact free_insert free_empty (notMem_empty _)
-  · intro x hx
-    exact lt_of_le_of_ne (mem_Icc.mp (c.1.1 (mem_of_mem_erase hx))).2 (mem_erase.mp hx).1
-
 theorem k2_mono (l1 l2 : ℕ) : Mono (k2 l1 l2) := level_mono (k1_mono l1) l2
 theorem k3_mono (l1 l2 l3 : ℕ) : Mono (k3 l1 l2 l3) := level_mono (k2_mono l1 l2) l3
 theorem k4_mono (l1 l2 l3 l4 : ℕ) : Mono (k4 l1 l2 l3 l4) := level_mono (k3_mono l1 l2 l3) l4
 theorem k5_mono (l1 l2 l3 l4 l5 : ℕ) : Mono (k5 l1 l2 l3 l4 l5) :=
   level_mono (k4_mono l1 l2 l3 l4) l5
-theorem k6_mono (l1 l2 l3 l4 l5 l6 : ℕ) : Mono (k6 l1 l2 l3 l4 l5 l6) :=
-  level_mono (k5_mono l1 l2 l3 l4 l5) l6
-theorem k7_mono (l1 l2 l3 l4 l5 l6 l7 : ℕ) : Mono (k7 l1 l2 l3 l4 l5 l6 l7) :=
-  level_mono (k6_mono l1 l2 l3 l4 l5 l6) l7
-
 section
 variable {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd)
 include c
 
 theorem k2_complete : Complete A 2 (k2 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))) :=
-  level_complete c (by decide) (k1_complete c) (k1_mono _)
+  level_complete c (k1_complete c) (k1_mono _)
 theorem k3_complete :
     Complete A 3 (k3 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2)) (Nat.pow 2 (bd 3))) :=
-  level_complete c (by decide) (k2_complete c) (k2_mono _ _)
+  level_complete c (k2_complete c) (k2_mono _ _)
 theorem k4_complete : Complete A 4 (k4 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4))) :=
-  level_complete c (by decide) (k3_complete c) (k3_mono _ _ _)
+  level_complete c (k3_complete c) (k3_mono _ _ _)
 theorem k5_complete : Complete A 5 (k5 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5))) :=
-  level_complete c (by decide) (k4_complete c) (k4_mono _ _ _ _)
+  level_complete c (k4_complete c) (k4_mono _ _ _ _)
 theorem k6_complete : Complete A 6 (k6 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5)) (Nat.pow 2 (bd 6))) :=
-  level_complete c (by decide) (k5_complete c) (k5_mono _ _ _ _ _)
-theorem k7_complete : Complete A 7 (k7 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
-    (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5)) (Nat.pow 2 (bd 6))
-    (Nat.pow 2 (bd 7))) :=
-  level_complete c (by decide) (k6_complete c) (k6_mono _ _ _ _ _ _)
-
+  level_complete c (k5_complete c) (k5_mono _ _ _ _ _)
 end
 
 /-- `Cov A j F lo hi`: no next element `a` in `[lo,hi)` continues the search state. -/
@@ -817,7 +741,7 @@ theorem bound_on_subset_gap {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut
     exact congrArg (Subtype.val : A.powerset → Finset ℕ) (@h.2 ⟨S, mem_powerset.mpr ((mem_powerset.mp hS).trans hUA)⟩
       ⟨T, mem_powerset.mpr ((mem_powerset.mp hT).trans hUA)⟩ heq)
   have hm : cut r ≤ 512 := hcut r hr hr7
-  obtain ⟨t, ht⟩ := exists_rank h (m := cut r) (by rw [hc]; exact hm)
+  obtain ⟨t, ht⟩ := exists_rank h (m := cut r)
   let P' := U \ B
   have hdis : Disjoint P' B := disjoint_sdiff_self_left
   have hPB : P' ∪ B = U := sdiff_union_of_subset hB
@@ -828,13 +752,13 @@ theorem bound_on_subset_gap {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut
   let j := rank U (t - N)
   have ht_eq : cut r = i + j := by
     rw [← ht, ← hUins, rank_insert hNU t]
-  have hji : j ≤ i := rank_mono U (by omega)
+  have hji : j ≤ i := rank_mono U
   have hi_le : i ≤ 2 ^ 8 := by simpa [hUcard] using rank_le U t
   have hwinA := window h t b
   rw [ht, ← hUins, rank_insert hNU (t + b)] at hwinA
   change rank U (t + b) + rank U (t + b - N) ≤ cut r + b at hwinA
-  have g0 : i ≤ rank U (t + b) := rank_mono U (by omega)
-  have g1 : j ≤ rank U (t + b - N) := rank_mono U (by omega)
+  have g0 : i ≤ rank U (t + b) := rank_mono U
+  have g1 : j ≤ rank U (t + b - N) := rank_mono U
   have h0 := growth U b hle (by omega) t
   have h1 := growth U b hle (by omega) (t - N)
   rw [hUcard] at h0 h1
@@ -1206,18 +1130,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
 
 noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 63)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 63) (Nat.pow 2 98)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 63) (Nat.pow 2 98) (Nat.pow 2 123)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 63) (Nat.pow 2 98) (Nat.pow 2 123) (Nat.pow 2 135)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 63) (Nat.pow 2 98) (Nat.pow 2 123) (Nat.pow 2 135) (Nat.pow 2 138)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 63 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 63 from rfl, show cb 3 = 98 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 63 from rfl, show cb 3 = 98 from rfl, show cb 4 = 123 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1239,6 +1155,7 @@ theorem slice (A : Finset ℕ) (hA : A ⊆ Icc 1 159) (hN : 159 ∈ A) (hbA : 14
 end B143
 
 namespace B144
+export OMA.SumDistinct9.B143 (K1)
 
 def cut : ℕ → ℕ | 1 => 0 | 2 => 179 | 3 => 192 | 4 => 178 | 5 => 184 | 6 => 186 | 7 => 184 | _ => 0
 def cb : ℕ → ℕ | 1 => 0 | 2 => 50 | 3 => 75 | 4 => 103 | 5 => 128 | 6 => 133 | 7 => 141 | 8 => 144 | _ => 0
@@ -1254,19 +1171,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
   · decide +kernel
 
-noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 50)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 50) (Nat.pow 2 75)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 50) (Nat.pow 2 75) (Nat.pow 2 103)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 50) (Nat.pow 2 75) (Nat.pow 2 103) (Nat.pow 2 128)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 50) (Nat.pow 2 75) (Nat.pow 2 103) (Nat.pow 2 128) (Nat.pow 2 133)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 50 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 50 from rfl, show cb 3 = 75 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 50 from rfl, show cb 3 = 75 from rfl, show cb 4 = 103 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1292,6 +1200,7 @@ theorem slice (A : Finset ℕ) (hA : A ⊆ Icc 1 159) (hN : 159 ∈ A) (hbA : 14
 end B144
 
 namespace B145
+export OMA.SumDistinct9.B143 (K1)
 
 def cut : ℕ → ℕ | 1 => 0 | 2 => 179 | 3 => 186 | 4 => 177 | 5 => 183 | 6 => 179 | 7 => 184 | _ => 0
 def cb : ℕ → ℕ | 1 => 0 | 2 => 44 | 3 => 68 | 4 => 97 | 5 => 122 | 6 => 131 | 7 => 141 | 8 => 145 | _ => 0
@@ -1307,19 +1216,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
   · decide +kernel
 
-noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 44)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 44) (Nat.pow 2 68)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 44) (Nat.pow 2 68) (Nat.pow 2 97)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 44) (Nat.pow 2 68) (Nat.pow 2 97) (Nat.pow 2 122)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 44) (Nat.pow 2 68) (Nat.pow 2 97) (Nat.pow 2 122) (Nat.pow 2 131)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 44 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 44 from rfl, show cb 3 = 68 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 44 from rfl, show cb 3 = 68 from rfl, show cb 4 = 97 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1347,6 +1247,7 @@ theorem slice (A : Finset ℕ) (hA : A ⊆ Icc 1 159) (hN : 159 ∈ A) (hbA : 14
 end B145
 
 namespace B146
+export OMA.SumDistinct9.B143 (K1)
 
 def cut : ℕ → ℕ | 1 => 0 | 2 => 179 | 3 => 196 | 4 => 185 | 5 => 182 | 6 => 182 | 7 => 184 | _ => 0
 def cb : ℕ → ℕ | 1 => 0 | 2 => 39 | 3 => 64 | 4 => 92 | 5 => 118 | 6 => 131 | 7 => 140 | 8 => 146 | _ => 0
@@ -1362,19 +1263,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
   · decide +kernel
 
-noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 39)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 39) (Nat.pow 2 64)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 39) (Nat.pow 2 64) (Nat.pow 2 92)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 39) (Nat.pow 2 64) (Nat.pow 2 92) (Nat.pow 2 118)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 39) (Nat.pow 2 64) (Nat.pow 2 92) (Nat.pow 2 118) (Nat.pow 2 131)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 39 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 39 from rfl, show cb 3 = 64 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 39 from rfl, show cb 3 = 64 from rfl, show cb 4 = 92 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1406,6 +1298,7 @@ theorem slice (A : Finset ℕ) (hA : A ⊆ Icc 1 159) (hN : 159 ∈ A) (hbA : 14
 end B146
 
 namespace B147
+export OMA.SumDistinct9.B143 (K1)
 
 def cut : ℕ → ℕ | 1 => 0 | 2 => 178 | 3 => 197 | 4 => 184 | 5 => 181 | 6 => 181 | 7 => 182 | _ => 0
 def cb : ℕ → ℕ | 1 => 0 | 2 => 36 | 3 => 59 | 4 => 88 | 5 => 113 | 6 => 129 | 7 => 136 | 8 => 147 | _ => 0
@@ -1421,19 +1314,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
   · decide +kernel
 
-noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 36)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 36) (Nat.pow 2 59)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 36) (Nat.pow 2 59) (Nat.pow 2 88)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 36) (Nat.pow 2 59) (Nat.pow 2 88) (Nat.pow 2 113)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 36) (Nat.pow 2 59) (Nat.pow 2 88) (Nat.pow 2 113) (Nat.pow 2 129)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 36 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 36 from rfl, show cb 3 = 59 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 36 from rfl, show cb 3 = 59 from rfl, show cb 4 = 88 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1464,7 +1348,6 @@ theorem a_144 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 144 (fcommon Fb147 (N
   nd c (cj (R5 c 129 134) (cj (R5 c 134 137) (cj (R5 c 137 140) (cj (R5 c 140 142) (R5 c 142 144)))))
 theorem a_145 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 145 (fcommon Fb147 (Nat.pow 2 145)) → False :=
   nd c (cj (R5 c 129 134) (cj (R5 c 134 137) (cj (R5 c 137 140) (cj (R5 c 140 142) (cj (R5 c 142 143) (cj (R5 c 143 144) (R5 c 144 145)))))))
-set_option maxHeartbeats 0 in
 theorem a_146 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 146 (fcommon Fb147 (Nat.pow 2 146)) → False :=
   nd c (cj (R5 c 129 133) (cj (R5 c 133 136) (cj (R5 c 136 139) (cj (R5 c 139 141) (cj (R5 c 141 143) (cj (R5 c 143 145) (cp (nd c (cj (R4 c 113 143) (R4 c 143 145))))))))))
 
@@ -1476,6 +1359,7 @@ theorem slice (A : Finset ℕ) (hA : A ⊆ Icc 1 159) (hN : 159 ∈ A) (hbA : 14
 end B147
 
 namespace B148
+export OMA.SumDistinct9.B143 (K1)
 
 def cut : ℕ → ℕ | 1 => 0 | 2 => 169 | 3 => 197 | 4 => 172 | 5 => 180 | 6 => 184 | 7 => 182 | _ => 0
 def cb : ℕ → ℕ | 1 => 0 | 2 => 33 | 3 => 55 | 4 => 85 | 5 => 110 | 6 => 126 | 7 => 135 | 8 => 148 | _ => 0
@@ -1491,19 +1375,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
   · decide +kernel
 
-noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 33)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 33) (Nat.pow 2 55)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 33) (Nat.pow 2 55) (Nat.pow 2 85)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 33) (Nat.pow 2 55) (Nat.pow 2 85) (Nat.pow 2 110)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 33) (Nat.pow 2 55) (Nat.pow 2 85) (Nat.pow 2 110) (Nat.pow 2 126)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 33 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 33 from rfl, show cb 3 = 55 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 33 from rfl, show cb 3 = 55 from rfl, show cb 4 = 85 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1532,16 +1407,12 @@ theorem a_142 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 142 (fcommon Fb148 (N
   nd c (cj (R5 c 126 132) (cj (R5 c 132 135) (cj (R5 c 135 137) (cj (R5 c 137 138) (cj (R5 c 138 140) (cj (R5 c 140 141) (R5 c 141 142)))))))
 theorem a_143 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 143 (fcommon Fb148 (Nat.pow 2 143)) → False :=
   nd c (cj (R5 c 126 131) (cj (R5 c 131 135) (cj (R5 c 135 137) (cj (R5 c 137 138) (cj (R5 c 138 139) (cj (R5 c 139 141) (R5 c 141 143)))))))
-set_option maxHeartbeats 0 in
 theorem a_144 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 144 (fcommon Fb148 (Nat.pow 2 144)) → False :=
   nd c (cj (R5 c 126 130) (cj (R5 c 130 134) (cj (R5 c 134 137) (cj (R5 c 137 138) (cj (R5 c 138 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (R5 c 143 144)))))))))
-set_option maxHeartbeats 0 in
 theorem a_145 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 145 (fcommon Fb148 (Nat.pow 2 145)) → False :=
   nd c (cj (R5 c 126 131) (cj (R5 c 131 135) (cj (R5 c 135 137) (cj (R5 c 137 138) (cj (R5 c 138 140) (cj (R5 c 140 142) (cj (R5 c 142 143) (cj (R5 c 143 144) (R5 c 144 145)))))))))
-set_option maxHeartbeats 0 in
 theorem a_146 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 146 (fcommon Fb148 (Nat.pow 2 146)) → False :=
   nd c (cj (R5 c 126 131) (cj (R5 c 131 133) (cj (R5 c 133 136) (cj (R5 c 136 137) (cj (R5 c 137 138) (cj (R5 c 138 140) (cj (R5 c 140 142) (cj (R5 c 142 143) (cj (R5 c 143 144) (cj (cp (nd c (cj (R4 c 110 141) (R4 c 141 144)))) (R5 c 145 146)))))))))))
-set_option maxHeartbeats 0 in
 theorem a_147 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 147 (fcommon Fb148 (Nat.pow 2 147)) → False :=
   nd c (cj (R5 c 126 131) (cj (R5 c 131 134) (cj (R5 c 134 137) (cj (R5 c 137 138) (cj (R5 c 138 140) (cj (R5 c 140 142) (cj (R5 c 142 143) (cj (R5 c 143 144) (cj (R5 c 144 145) (cj (R5 c 145 146) (cp (nd c (cj (R4 c 110 142) (R4 c 142 146))))))))))))))
 
@@ -1553,6 +1424,7 @@ theorem slice (A : Finset ℕ) (hA : A ⊆ Icc 1 159) (hN : 159 ∈ A) (hbA : 14
 end B148
 
 namespace B149
+export OMA.SumDistinct9.B143 (K1)
 
 def cut : ℕ → ℕ | 1 => 0 | 2 => 166 | 3 => 198 | 4 => 171 | 5 => 174 | 6 => 182 | 7 => 174 | _ => 0
 def cb : ℕ → ℕ | 1 => 0 | 2 => 31 | 3 => 50 | 4 => 81 | 5 => 107 | 6 => 125 | 7 => 133 | 8 => 149 | _ => 0
@@ -1568,19 +1440,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
   · decide +kernel
 
-noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 31)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 31) (Nat.pow 2 50)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 31) (Nat.pow 2 50) (Nat.pow 2 81)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 31) (Nat.pow 2 50) (Nat.pow 2 81) (Nat.pow 2 107)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 31) (Nat.pow 2 50) (Nat.pow 2 81) (Nat.pow 2 107) (Nat.pow 2 125)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 31 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 31 from rfl, show cb 3 = 50 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 31 from rfl, show cb 3 = 50 from rfl, show cb 4 = 81 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1603,32 +1466,24 @@ theorem a_137 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 137 (fcommon Fb149 (N
   nd c (cj (R5 c 125 130) (cj (R5 c 130 133) (cj (R5 c 133 136) (R5 c 136 137))))
 theorem a_138 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 138 (fcommon Fb149 (Nat.pow 2 138)) → False :=
   nd c (cj (R5 c 125 130) (cj (R5 c 130 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (R5 c 137 138)))))
-set_option maxHeartbeats 0 in
 theorem a_139 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 139 (fcommon Fb149 (Nat.pow 2 139)) → False :=
   nd c (cj (R5 c 125 127) (cj (R5 c 127 130) (cj (R5 c 130 132) (cj (R5 c 132 133) (cj (R5 c 133 134) (cj (R5 c 134 135) (cj (R5 c 135 136) (cj (R5 c 136 137) (cj (R5 c 137 138) (R5 c 138 139))))))))))
 theorem a_140 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 140 (fcommon Fb149 (Nat.pow 2 140)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (cj (R5 c 137 139) (R5 c 139 140))))))
 theorem a_141 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 141 (fcommon Fb149 (Nat.pow 2 141)) → False :=
   nd c (cj (R5 c 125 130) (cj (R5 c 130 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (R5 c 140 141)))))))
-set_option maxHeartbeats 0 in
 theorem a_142 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 142 (fcommon Fb149 (Nat.pow 2 142)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 133) (cj (R5 c 133 135) (cj (R5 c 135 136) (cj (R5 c 136 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (R5 c 141 142)))))))))
-set_option maxHeartbeats 0 in
 theorem a_143 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 143 (fcommon Fb149 (Nat.pow 2 143)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 132) (cj (R5 c 132 135) (cj (R5 c 135 137) (cj (R5 c 137 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (R5 c 142 143))))))))))
-set_option maxHeartbeats 0 in
 theorem a_144 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 144 (fcommon Fb149 (Nat.pow 2 144)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 132) (cj (R5 c 132 136) (cj (R5 c 136 138) (cj (R5 c 138 139) (cj (cp (nd c (cj (R4 c 107 126) (R4 c 126 139)))) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (R5 c 143 144))))))))))
-set_option maxHeartbeats 0 in
 theorem a_145 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 145 (fcommon Fb149 (Nat.pow 2 145)) → False :=
   nd c (cj (R5 c 125 130) (cj (R5 c 130 132) (cj (R5 c 132 134) (cj (R5 c 134 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (cj (R5 c 143 144) (R5 c 144 145)))))))))))
-set_option maxHeartbeats 0 in
 theorem a_146 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 146 (fcommon Fb149 (Nat.pow 2 146)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 132) (cj (R5 c 132 134) (cj (R5 c 134 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (cj (cp (nd c (cj (R4 c 107 139) (R4 c 139 143)))) (cj (R5 c 144 145) (R5 c 145 146))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_147 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 147 (fcommon Fb149 (Nat.pow 2 147)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 132) (cj (R5 c 132 135) (cj (R5 c 135 136) (cj (R5 c 136 139) (cj (R5 c 139 140) (cj (R5 c 140 142) (cj (R5 c 142 143) (cj (R5 c 143 144) (cj (R5 c 144 145) (cj (cp (nd c (cj (R4 c 107 141) (R4 c 141 145)))) (R5 c 146 147))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_148 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 148 (fcommon Fb149 (Nat.pow 2 148)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 132) (cj (R5 c 132 134) (cj (R5 c 134 136) (cj (R5 c 136 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (cj (R5 c 143 144) (cj (R5 c 144 145) (cj (R5 c 145 146) (cj (R5 c 146 147) (cp (nd c (cj (R4 c 107 140) (R4 c 140 147))))))))))))))))))
 
@@ -1640,6 +1495,7 @@ theorem slice (A : Finset ℕ) (hA : A ⊆ Icc 1 159) (hN : 159 ∈ A) (hbA : 14
 end B149
 
 namespace B150
+export OMA.SumDistinct9.B143 (K1)
 
 def cut : ℕ → ℕ | 1 => 0 | 2 => 165 | 3 => 214 | 4 => 170 | 5 => 175 | 6 => 184 | 7 => 161 | _ => 0
 def cb : ℕ → ℕ | 1 => 0 | 2 => 29 | 3 => 48 | 4 => 78 | 5 => 104 | 6 => 125 | 7 => 132 | 8 => 150 | _ => 0
@@ -1655,19 +1511,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
   · decide +kernel
 
-noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 29)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 29) (Nat.pow 2 48)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 29) (Nat.pow 2 48) (Nat.pow 2 78)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 29) (Nat.pow 2 48) (Nat.pow 2 78) (Nat.pow 2 104)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 29) (Nat.pow 2 48) (Nat.pow 2 78) (Nat.pow 2 104) (Nat.pow 2 125)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 29 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 29 from rfl, show cb 3 = 48 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 29 from rfl, show cb 3 = 48 from rfl, show cb 4 = 78 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1696,31 +1543,22 @@ theorem a_139 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 139 (fcommon Fb150 (N
   nd c (cj (R5 c 125 128) (cj (R5 c 128 131) (cj (R5 c 131 134) (cj (R5 c 134 136) (cj (R5 c 136 138) (R5 c 138 139))))))
 theorem a_140 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 140 (fcommon Fb150 (Nat.pow 2 140)) → False :=
   nd c (cj (R5 c 125 128) (cj (R5 c 128 130) (cj (R5 c 130 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (cj (R5 c 137 138) (cj (R5 c 138 139) (R5 c 139 140))))))))
-set_option maxHeartbeats 0 in
 theorem a_141 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 141 (fcommon Fb150 (Nat.pow 2 141)) → False :=
   nd c (cj (R5 c 125 127) (cj (R5 c 127 128) (cj (R5 c 128 130) (cj (R5 c 130 131) (cj (R5 c 131 133) (cj (R5 c 133 134) (cj (R5 c 134 135) (cj (R5 c 135 136) (cj (R5 c 136 137) (cj (R5 c 137 138) (cj (R5 c 138 139) (cj (cp (nd c (cj (R4 c 104 138) (R4 c 138 139)))) (cp (nd c (cj (R4 c 104 138) (R4 c 138 140))))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_142 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 142 (fcommon Fb150 (Nat.pow 2 142)) → False :=
   nd c (cj (R5 c 125 128) (cj (R5 c 128 131) (cj (R5 c 131 134) (cj (R5 c 134 135) (cj (R5 c 135 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cp (nd c (cj (R4 c 104 138) (R4 c 138 141))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_143 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 143 (fcommon Fb150 (Nat.pow 2 143)) → False :=
   nd c (cj (R5 c 125 128) (cj (R5 c 128 131) (cj (R5 c 131 133) (cj (R5 c 133 136) (cj (R5 c 136 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (cp (nd c (cj (R4 c 104 138) (R4 c 138 141)))) (R5 c 142 143))))))))))
-set_option maxHeartbeats 0 in
 theorem a_144 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 144 (fcommon Fb150 (Nat.pow 2 144)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 131) (cj (R5 c 131 133) (cj (R5 c 133 136) (cj (R5 c 136 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (R5 c 143 144)))))))))))
-set_option maxHeartbeats 0 in
 theorem a_145 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 145 (fcommon Fb150 (Nat.pow 2 145)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 131) (cj (R5 c 131 133) (cj (R5 c 133 135) (cj (R5 c 135 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (cp (nd c (cj (R4 c 104 139) (R4 c 139 140)))) (cj (cp (nd c (cj (R4 c 104 138) (R4 c 138 141)))) (cj (R5 c 142 143) (cj (R5 c 143 144) (R5 c 144 145))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_146 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 146 (fcommon Fb150 (Nat.pow 2 146)) → False :=
   nd c (cj (R5 c 125 128) (cj (R5 c 128 131) (cj (R5 c 131 133) (cj (R5 c 133 134) (cj (R5 c 134 136) (cj (R5 c 136 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (cp (nd c (cj (R4 c 104 138) (R4 c 138 141)))) (cj (cp (nd c (cj (R4 c 104 139) (R4 c 139 142)))) (cj (R5 c 143 144) (cj (R5 c 144 145) (R5 c 145 146))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_147 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 147 (fcommon Fb150 (Nat.pow 2 147)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 132) (cj (R5 c 132 134) (cj (R5 c 134 135) (cj (R5 c 135 136) (cj (R5 c 136 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (cj (R5 c 143 144) (cj (cp (nd c (cj (R4 c 104 142) (R4 c 142 144)))) (cj (R5 c 145 146) (R5 c 146 147)))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_148 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 148 (fcommon Fb150 (Nat.pow 2 148)) → False :=
   nd c (cj (R5 c 125 128) (cj (R5 c 128 130) (cj (R5 c 130 132) (cj (R5 c 132 134) (cj (R5 c 134 136) (cj (R5 c 136 137) (cj (R5 c 137 138) (cj (R5 c 138 140) (cj (R5 c 140 141) (cj (cp (nd c (cj (R4 c 104 137) (R4 c 137 141)))) (cj (R5 c 142 143) (cj (R5 c 143 144) (cj (R5 c 144 145) (cj (R5 c 145 146) (cj (cp (nd c (cj (R4 c 104 136) (R4 c 136 146)))) (R5 c 147 148))))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_149 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 149 (fcommon Fb150 (Nat.pow 2 149)) → False :=
   nd c (cj (R5 c 125 129) (cj (R5 c 129 131) (cj (R5 c 131 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (cj (R5 c 137 139) (cj (cp (nd c (cj (R4 c 104 137) (R4 c 137 139)))) (cj (R5 c 140 141) (cj (cp (nd c (cj (R4 c 104 137) (R4 c 137 141)))) (cj (R5 c 142 143) (cj (R5 c 143 144) (cj (R5 c 144 145) (cj (R5 c 145 146) (cj (R5 c 146 147) (cj (R5 c 147 148) (cp (nd c (cj (R4 c 104 137) (R4 c 137 148)))))))))))))))))))
 
@@ -1732,6 +1570,7 @@ theorem slice (A : Finset ℕ) (hA : A ⊆ Icc 1 159) (hN : 159 ∈ A) (hbA : 15
 end B150
 
 namespace B151
+export OMA.SumDistinct9.B143 (K1)
 
 def cut : ℕ → ℕ | 1 => 0 | 2 => 164 | 3 => 214 | 4 => 182 | 5 => 174 | 6 => 183 | 7 => 178 | _ => 0
 def cb : ℕ → ℕ | 1 => 0 | 2 => 27 | 3 => 47 | 4 => 77 | 5 => 102 | 6 => 124 | 7 => 132 | 8 => 151 | _ => 0
@@ -1747,19 +1586,10 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h7 : r ≤ 7) : cb r ≤ bellGap 8 (159 -
   · decide +kernel
   · decide +kernel
 
-noncomputable def K1 := k1 (Nat.pow 2 0)
-noncomputable def K2 := k2 (Nat.pow 2 0) (Nat.pow 2 27)
-noncomputable def K3 := k3 (Nat.pow 2 0) (Nat.pow 2 27) (Nat.pow 2 47)
 noncomputable def K4 := k4 (Nat.pow 2 0) (Nat.pow 2 27) (Nat.pow 2 47) (Nat.pow 2 77)
 noncomputable def K5 := k5 (Nat.pow 2 0) (Nat.pow 2 27) (Nat.pow 2 47) (Nat.pow 2 77) (Nat.pow 2 102)
 noncomputable def K6 := k6 (Nat.pow 2 0) (Nat.pow 2 27) (Nat.pow 2 47) (Nat.pow 2 77) (Nat.pow 2 102) (Nat.pow 2 124)
 
-theorem comp2 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 2 K2 := by have h := k2_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 27 from rfl] at h; exact h
-theorem R2 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 2 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-theorem comp3 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 3 K3 := by have h := k3_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 27 from rfl, show cb 3 = 47 from rfl] at h; exact h
-theorem R3 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 3 F lo hi :=
-  fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
 theorem comp4 {A : Finset ℕ} (c : Ctx A 159 cb) : Complete A 4 K4 := by have h := k4_complete c; rw [show cb 1 = 0 from rfl, show cb 2 = 27 from rfl, show cb 3 = 47 from rfl, show cb 4 = 77 from rfl] at h; exact h
 theorem R4 {A : Finset ℕ} (c : Ctx A 159 cb) (lo hi : ℕ) {F : ℕ} (hch : levelK K4 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false := by decide +kernel) : Cov A 4 F lo hi :=
   fun _ h1 h2 hf hst => Bool.false_ne_true (hch.symm.trans (range_true (comp4 c) (k4_mono _ _ _ _) h1 h2 hf hst false))
@@ -1786,36 +1616,26 @@ theorem a_138 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 138 (fcommon Fb151 (N
   nd c (cj (R5 c 124 127) (cj (R5 c 127 131) (cj (R5 c 131 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (R5 c 137 138))))))
 theorem a_139 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 139 (fcommon Fb151 (Nat.pow 2 139)) → False :=
   nd c (cj (R5 c 124 127) (cj (R5 c 127 129) (cj (R5 c 129 132) (cj (R5 c 132 134) (cj (R5 c 134 136) (cj (R5 c 136 138) (R5 c 138 139)))))))
-set_option maxHeartbeats 0 in
 theorem a_140 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 140 (fcommon Fb151 (Nat.pow 2 140)) → False :=
   nd c (cj (R5 c 124 127) (cj (R5 c 127 129) (cj (R5 c 129 131) (cj (R5 c 131 134) (cj (R5 c 134 136) (cj (R5 c 136 137) (cj (R5 c 137 138) (cj (R5 c 138 139) (R5 c 139 140)))))))))
 theorem a_141 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 141 (fcommon Fb151 (Nat.pow 2 141)) → False :=
   nd c (cj (R5 c 124 128) (cj (R5 c 128 131) (cj (R5 c 131 134) (cj (R5 c 134 136) (cj (R5 c 136 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (R5 c 140 141))))))))
-set_option maxHeartbeats 0 in
 theorem a_142 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 142 (fcommon Fb151 (Nat.pow 2 142)) → False :=
   nd c (cj (R5 c 124 127) (cj (R5 c 127 130) (cj (R5 c 130 132) (cj (R5 c 132 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (cj (R5 c 137 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (R5 c 141 142)))))))))))
-set_option maxHeartbeats 0 in
 theorem a_143 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 143 (fcommon Fb151 (Nat.pow 2 143)) → False :=
   nd c (cj (R5 c 124 126) (cj (R5 c 126 127) (cj (cp (nd c (cj (R4 c 102 126) (R4 c 126 127)))) (cj (R5 c 128 129) (cj (R5 c 129 130) (cj (R5 c 130 131) (cj (R5 c 131 132) (cj (R5 c 132 133) (cj (R5 c 133 134) (cj (R5 c 134 136) (cj (R5 c 136 137) (cj (R5 c 137 138) (cj (cp (nd c (cj (R4 c 102 136) (R4 c 136 138)))) (cj (cp (nd c (cj (R4 c 102 138) (R4 c 138 139)))) (cj (cp (nd c (cj (R4 c 102 137) (R4 c 137 140)))) (cj (cp (nd c (cj (R4 c 102 139) (R4 c 139 141)))) (cp (nd c (cj (R4 c 102 137) (R4 c 137 142))))))))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_144 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 144 (fcommon Fb151 (Nat.pow 2 144)) → False :=
   nd c (cj (R5 c 124 128) (cj (R5 c 128 130) (cj (R5 c 130 132) (cj (R5 c 132 134) (cj (R5 c 134 137) (cj (R5 c 137 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (cp (nd c (cj (R4 c 102 137) (R4 c 137 143)))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_145 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 145 (fcommon Fb151 (Nat.pow 2 145)) → False :=
   nd c (cj (R5 c 124 128) (cj (R5 c 128 131) (cj (R5 c 131 133) (cj (R5 c 133 135) (cj (R5 c 135 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (cj (cp (nd c (cj (R4 c 102 140) (R4 c 140 143)))) (R5 c 144 145))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_146 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 146 (fcommon Fb151 (Nat.pow 2 146)) → False :=
   nd c (cj (R5 c 124 127) (cj (R5 c 127 130) (cj (R5 c 130 132) (cj (R5 c 132 133) (cj (R5 c 133 134) (cj (R5 c 134 136) (cj (R5 c 136 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (cp (nd c (cj (R4 c 102 137) (R4 c 137 141)))) (cj (R5 c 142 143) (cj (cp (nd c (cj (R4 c 102 136) (R4 c 136 143)))) (cj (R5 c 144 145) (R5 c 145 146)))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_147 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 147 (fcommon Fb151 (Nat.pow 2 147)) → False :=
   nd c (cj (R5 c 124 128) (cj (R5 c 128 131) (cj (R5 c 131 134) (cj (R5 c 134 136) (cj (R5 c 136 138) (cj (R5 c 138 140) (cj (R5 c 140 142) (cj (R5 c 142 143) (cj (cp (nd c (cj (R4 c 102 126) (cj (R4 c 126 137) (R4 c 137 143))))) (cj (R5 c 144 145) (cj (R5 c 145 146) (R5 c 146 147))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_148 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 148 (fcommon Fb151 (Nat.pow 2 148)) → False :=
   nd c (cj (R5 c 124 128) (cj (R5 c 128 131) (cj (R5 c 131 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (cj (cp (nd c (cj (R4 c 102 136) (R4 c 136 137)))) (cj (R5 c 138 139) (cj (R5 c 139 141) (cj (R5 c 141 142) (cj (R5 c 142 143) (cj (cp (nd c (cj (R4 c 102 137) (R4 c 137 143)))) (cj (R5 c 144 145) (cj (cp (nd c (cj (R4 c 102 136) (R4 c 136 145)))) (cj (R5 c 146 147) (R5 c 147 148)))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_149 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 149 (fcommon Fb151 (Nat.pow 2 149)) → False :=
   nd c (cj (R5 c 124 128) (cj (R5 c 128 131) (cj (R5 c 131 133) (cj (R5 c 133 135) (cj (R5 c 135 137) (cj (R5 c 137 139) (cj (R5 c 139 140) (cj (R5 c 140 142) (cj (R5 c 142 143) (cj (cp (nd c (cj (R4 c 102 139) (R4 c 139 143)))) (cj (R5 c 144 145) (cj (R5 c 145 146) (cj (cp (nd c (cj (R4 c 102 145) (R4 c 145 146)))) (cj (cp (nd c (cj (R4 c 102 143) (R4 c 143 147)))) (R5 c 148 149)))))))))))))))
-set_option maxHeartbeats 0 in
 theorem a_150 {A : Finset ℕ} (c : Ctx A 159 cb) : St A 6 150 (fcommon Fb151 (Nat.pow 2 150)) → False :=
   nd c (cj (R5 c 124 128) (cj (R5 c 128 131) (cj (R5 c 131 133) (cj (R5 c 133 134) (cj (R5 c 134 136) (cj (R5 c 136 137) (cj (R5 c 137 138) (cj (R5 c 138 139) (cj (R5 c 139 140) (cj (R5 c 140 141) (cj (cp (nd c (cj (R4 c 102 135) (R4 c 135 141)))) (cj (R5 c 142 143) (cj (cp (nd c (cj (R4 c 102 136) (R4 c 136 143)))) (cj (R5 c 144 145) (cj (R5 c 145 146) (cj (cp (nd c (cj (R4 c 102 144) (R4 c 144 146)))) (cj (R5 c 147 148) (cj (R5 c 148 149) (cp (nd c (cj (R4 c 102 135) (R4 c 135 149))))))))))))))))))))))
 
