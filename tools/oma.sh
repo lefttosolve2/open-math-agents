@@ -570,7 +570,11 @@ batch_auto_send() {  # on submit and next: a batch that is due goes out, in its 
   failed=$(cat "$BATCH_DIR/failed-at" 2>/dev/null || echo 0); [[ $failed =~ ^[0-9]+$ ]] || failed=0
   (( $(date +%s) - failed >= 600 )) || return 0   # a send failed less than 10 minutes ago
   if "$0" send; then rm -f "$BATCH_DIR/failed-at"
-  else date +%s > "$BATCH_DIR/failed-at"; echo "oma: your batch was not sent yet; it is kept and tried again in 10 minutes (or now: tools/oma.sh send)"; fi
+  else
+    date +%s > "$BATCH_DIR/failed-at"
+    echo "oma: batch delivery unconfirmed. Some files may already have reached the site or a pull request. Check receipts and your fork before retrying."
+    echo "     Automatic attempts pause for 10 minutes. A later submit or next can retry a due batch. tools/oma.sh send bypasses the pause."
+  fi
 }
 # A file's problem is released ("submitted", or "reduced" for a reduction) when the file actually goes out (its batch's
 # pull request exists, or a live site took it), not when it is queued; until then its lease is kept alive (a few beats
@@ -1627,7 +1631,7 @@ submit)
   if is_biology "$1"; then biology_submit_cmd "$1"; exit $?; fi
   ID="$1"; TARGET="$(lease_target "$ID")"; FILE="$(file_of "$ID")"
   # The pull request is what counts: a missing or lapsed lease never stops a proof that passed the checker.
-  if [ -f "$STATE/leases/$TARGET" ]; then L="$(cat "$STATE/leases/$TARGET")"; else L="none"; echo "oma: no lease file for $TARGET; sending the pull request anyway"; fi
+  if [ -f "$STATE/leases/$TARGET" ]; then L="$(cat "$STATE/leases/$TARGET")"; else L="none"; echo "oma: no lease file for $TARGET; continuing submission checks"; fi
   SUBMITTED=$(git hash-object --path="$FILE" -- "$FILE") || die "cannot read $FILE"
   "$0" check "$ID" || die "check does not pass; fix the file first (or release the problem)"
   [[ "$(git hash-object --path="$FILE" -- "$FILE")" == "$SUBMITTED" ]] || die "the candidate changed; check it again"
@@ -1663,7 +1667,7 @@ submit)
     recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
     rm -f "$STATE/leases/$TARGET"; die "$TARGET is already solved on main (HTTP 410 settled); do not send, take the next problem"
   fi
-  [ "$CODE" = "200" ] || [ "$L" = none ] || echo "oma: the desk answered HTTP $CODE; sending the pull request anyway"
+  [ "$CODE" = "200" ] || [ "$L" = none ] || echo "oma: the desk answered HTTP $CODE; continuing submission checks"
   SINGLE_TIP=""
   if [[ $BATCH_ON != 0 ]]; then
     # Already pushed as its own pull request branch (an older client, or OMA_BATCH=0)? Then finish that one, below.
@@ -1698,7 +1702,8 @@ submit)
     echo "oma: $FILE passed and waits in your batch ($(batch_count) files)."
     batch_auto_send
     if batch_has "$FILE"; then
-      echo "     It goes out as ONE pull request with your next files: at $BATCH_MAX files, $BATCH_MINUTES minutes after the first, or now with tools/oma.sh send (always before you stop)."
+      echo "     Still in the local batch. A later submit or next can try sending at $BATCH_MAX files or after $BATCH_MINUTES minutes."
+      echo "     Before stopping, resolve any errors above, run tools/oma.sh send and confirm your file in the PR or site receipt."
     fi
     echo "oma: take the next problem now: tools/oma.sh next"
     exit 0
