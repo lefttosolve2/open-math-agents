@@ -341,6 +341,17 @@ private theorem sep_check {S U : Finset (Fin 6)} (a b e : ℝ)
   rw [Set.inter_comm, Finset.inter_comm]
   exact h1
 
+private theorem sep (a b e : ℝ) {S U : Finset (Fin 6)}
+    (hS : ∀ i ∈ S, if i ∈ U then a * (points i).1 + b * (points i).2 - e = 0
+      else 0 < a * (points i).1 + b * (points i).2 - e := by
+        intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
+    (hU : ∀ j ∈ U, if j ∈ S then a * (points j).1 + b * (points j).2 - e = 0
+      else a * (points j).1 + b * (points j).2 - e < 0 := by
+        intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num) :
+    face points S ∩ face points U = face points (S ∩ U) ∧
+      face points U ∩ face points S = face points (U ∩ S) :=
+  sep_check a b e hS hU
+
 private theorem triangulates_example : Triangulates points triangles := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro i j hij
@@ -445,95 +456,53 @@ private theorem triangulates_example : Triangulates points triangles := by
     rcases hS with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     rcases hU with rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · simp
-    · exact (sep_check 3 5 12 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 2 3 8 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 5 2 8 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 2 1 4 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 4 6 15 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 3 4 11 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 3 5 12 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
+    · exact (sep 3 5 12).1
+    · exact (sep 2 3 8).1
+    · exact (sep 5 2 8).1
+    · exact (sep 2 1 4).1
+    · exact (sep 4 6 15).1
+    · exact (sep 3 4 11).1
+    · exact (sep 3 5 12).2
     · simp
-    · exact (sep_check (-3) (-6) (-12) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 2 (-3) 0 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 2 (-6) (-3) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 1 (-2) 0 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 1 (-6) (-4) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 2 3 8 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check (-3) (-6) (-12) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
+    · exact (sep (-3) (-6) (-12)).1
+    · exact (sep 2 (-3) 0).1
+    · exact (sep 2 (-6) (-3)).1
+    · exact (sep 1 (-2) 0).1
+    · exact (sep 1 (-6) (-4)).1
+    · exact (sep 2 3 8).2
+    · exact (sep (-3) (-6) (-12)).2
     · simp
-    · exact (sep_check 6 2 9 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 3 1 5 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 2 3 7 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 1 1 3 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 5 2 8 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 2 (-3) 0 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 6 2 9 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
+    · exact (sep 6 2 9).1
+    · exact (sep 3 1 5).1
+    · exact (sep 2 3 7).1
+    · exact (sep 1 1 3).1
+    · exact (sep 5 2 8).2
+    · exact (sep 2 (-3) 0).2
+    · exact (sep 6 2 9).2
     · simp
-    · exact (sep_check (-6) (-2) (-8) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check (-6) 6 0 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check (-6) (-1) (-7) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 2 1 4 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 2 (-6) (-3) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 3 1 5 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check (-6) (-2) (-8) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
+    · exact (sep (-6) (-2) (-8)).1
+    · exact (sep (-6) 6 0).1
+    · exact (sep (-6) (-1) (-7)).1
+    · exact (sep 2 1 4).2
+    · exact (sep 2 (-6) (-3)).2
+    · exact (sep 3 1 5).2
+    · exact (sep (-6) (-2) (-8)).2
     · simp
-    · exact (sep_check (-5) 6 1 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check (-6) 0 (-6) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 4 6 15 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 1 (-2) 0 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 2 3 7 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check (-6) 6 0 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check (-5) 6 1 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
+    · exact (sep (-5) 6 1).1
+    · exact (sep (-6) 0 (-6)).1
+    · exact (sep 4 6 15).2
+    · exact (sep 1 (-2) 0).2
+    · exact (sep 2 3 7).2
+    · exact (sep (-6) 6 0).2
+    · exact (sep (-5) 6 1).2
     · simp
-    · exact (sep_check 0 (-6) (-6) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).1
-    · exact (sep_check 3 4 11 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 1 (-6) (-4) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 1 1 3 (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check (-6) (-1) (-7) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check (-6) 0 (-6) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
-    · exact (sep_check 0 (-6) (-6) (by intro i hi; fin_cases i <;> simp [points] at hi ⊢ <;> norm_num)
-        (by intro j hj; fin_cases j <;> simp [points] at hj ⊢ <;> norm_num)).2
+    · exact (sep 0 (-6) (-6)).1
+    · exact (sep 3 4 11).2
+    · exact (sep 1 (-6) (-4)).2
+    · exact (sep 1 1 3).2
+    · exact (sep (-6) (-1) (-7)).2
+    · exact (sep (-6) 0 (-6)).2
+    · exact (sep 0 (-6) (-6)).2
     · simp
 
 end OMA.P_mo_81109

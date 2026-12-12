@@ -4,264 +4,120 @@ namespace OMA.P_mo_361894
 
 open OMA.S_mo_361894
 
-lemma pf_2 : Nat.primeFactorsList 2 = [2] := by
-  simp only [Nat.primeFactorsList_ofNat]
+lemma radOf (n r : ℕ)
+    (h : rad n = r := by simp only [rad, Nat.primeFactors, Nat.primeFactorsList_ofNat]; decide) :
+    rad n = r := h
 
-lemma rad_2 : rad 2 = 2 := by
-  rw [rad, Nat.primeFactors, pf_2]
-  decide
+lemma rad_2 : rad 2 = 2 := radOf 2 2
 
-lemma pf_6 : Nat.primeFactorsList 6 = [2, 3] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_6 : rad 6 = 6 := by
-  rw [rad, Nat.primeFactors, pf_6]
-  decide
+lemma rad_6 : rad 6 = 6 := radOf 6 6
 
-lemma pf_12 : Nat.primeFactorsList 12 = [2, 2, 3] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_12 : rad 12 = 6 := by
-  rw [rad, Nat.primeFactors, pf_12]
-  decide
+lemma rad_12 : rad 12 = 6 := radOf 12 6
 
-lemma pf_20 : Nat.primeFactorsList 20 = [2, 2, 5] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_20 : rad 20 = 10 := by
-  rw [rad, Nat.primeFactors, pf_20]
-  decide
+lemma rad_20 : rad 20 = 10 := radOf 20 10
 
-lemma pf_30 : Nat.primeFactorsList 30 = [2, 3, 5] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_30 : rad 30 = 30 := by
-  rw [rad, Nat.primeFactors, pf_30]
-  decide
+lemma rad_30 : rad 30 = 30 := radOf 30 30
 
-lemma pf_42 : Nat.primeFactorsList 42 = [2, 3, 7] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_42 : rad 42 = 42 := by
-  rw [rad, Nat.primeFactors, pf_42]
-  decide
+lemma rad_42 : rad 42 = 42 := radOf 42 42
 
-lemma pf_72 : Nat.primeFactorsList 72 = [2, 2, 2, 3, 3] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_72 : rad 72 = 6 := by
-  rw [rad, Nat.primeFactors, pf_72]
-  decide
+lemma rad_72 : rad 72 = 6 := radOf 72 6
 
-lemma pf_84 : Nat.primeFactorsList 84 = [2, 2, 3, 7] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_84 : rad 84 = 42 := by
-  rw [rad, Nat.primeFactors, pf_84]
-  decide
+lemma rad_84 : rad 84 = 42 := radOf 84 42
 
-lemma pf_90 : Nat.primeFactorsList 90 = [2, 3, 3, 5] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_90 : rad 90 = 30 := by
-  rw [rad, Nat.primeFactors, pf_90]
-  decide
+lemma rad_90 : rad 90 = 30 := radOf 90 30
 
-lemma pf_156 : Nat.primeFactorsList 156 = [2, 2, 3, 13] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_156 : rad 156 = 78 := by
-  rw [rad, Nat.primeFactors, pf_156]
-  decide
+lemma rad_156 : rad 156 = 78 := radOf 156 78
 
-lemma pf_198 : Nat.primeFactorsList 198 = [2, 3, 3, 11] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_198 : rad 198 = 66 := by
-  rw [rad, Nat.primeFactors, pf_198]
-  decide
+lemma rad_198 : rad 198 = 66 := radOf 198 66
 
-lemma pf_264 : Nat.primeFactorsList 264 = [2, 2, 2, 3, 11] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_264 : rad 264 = 66 := by
-  rw [rad, Nat.primeFactors, pf_264]
-  decide
+lemma rad_264 : rad 264 = 66 := radOf 264 66
 
-lemma pf_272 : Nat.primeFactorsList 272 = [2, 2, 2, 2, 17] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_272 : rad 272 = 34 := by
-  rw [rad, Nat.primeFactors, pf_272]
-  decide
+lemma rad_272 : rad 272 = 34 := radOf 272 34
 
-lemma pf_342 : Nat.primeFactorsList 342 = [2, 3, 3, 19] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_342 : rad 342 = 114 := by
-  rw [rad, Nat.primeFactors, pf_342]
-  decide
+lemma rad_342 : rad 342 = 114 := radOf 342 114
 
-lemma pf_468 : Nat.primeFactorsList 468 = [2, 2, 3, 3, 13] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_468 : rad 468 = 78 := by
-  rw [rad, Nat.primeFactors, pf_468]
-  decide
+lemma rad_468 : rad 468 = 78 := radOf 468 78
 
-lemma pf_600 : Nat.primeFactorsList 600 = [2, 2, 2, 3, 5, 5] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_600 : rad 600 = 30 := by
-  rw [rad, Nat.primeFactors, pf_600]
-  decide
+lemma rad_600 : rad 600 = 30 := radOf 600 30
 
-lemma pf_912 : Nat.primeFactorsList 912 = [2, 2, 2, 2, 3, 19] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_912 : rad 912 = 114 := by
-  rw [rad, Nat.primeFactors, pf_912]
-  decide
+lemma rad_912 : rad 912 = 114 := radOf 912 114
 
-lemma pf_1056 : Nat.primeFactorsList 1056 = [2, 2, 2, 2, 2, 3, 11] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_1056 : rad 1056 = 66 := by
-  rw [rad, Nat.primeFactors, pf_1056]
-  decide
+lemma rad_1056 : rad 1056 = 66 := radOf 1056 66
 
-lemma pf_1224 : Nat.primeFactorsList 1224 = [2, 2, 2, 3, 3, 17] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_1224 : rad 1224 = 102 := by
-  rw [rad, Nat.primeFactors, pf_1224]
-  decide
+lemma rad_1224 : rad 1224 = 102 := radOf 1224 102
 
-lemma pf_1332 : Nat.primeFactorsList 1332 = [2, 2, 3, 3, 37] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_1332 : rad 1332 = 222 := by
-  rw [rad, Nat.primeFactors, pf_1332]
-  decide
+lemma rad_1332 : rad 1332 = 222 := radOf 1332 222
 
-lemma pf_2352 : Nat.primeFactorsList 2352 = [2, 2, 2, 2, 3, 7, 7] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_2352 : rad 2352 = 42 := by
-  rw [rad, Nat.primeFactors, pf_2352]
-  decide
+lemma rad_2352 : rad 2352 = 42 := radOf 2352 42
 
-lemma pf_3360 : Nat.primeFactorsList 3360 = [2, 2, 2, 2, 2, 3, 5, 7] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_3360 : rad 3360 = 210 := by
-  rw [rad, Nat.primeFactors, pf_3360]
-  decide
+lemma rad_3360 : rad 3360 = 210 := radOf 3360 210
 
-lemma pf_3600 : Nat.primeFactorsList 3600 = [2, 2, 2, 2, 3, 3, 5, 5] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_3600 : rad 3600 = 30 := by
-  rw [rad, Nat.primeFactors, pf_3600]
-  decide
+lemma rad_3600 : rad 3600 = 30 := radOf 3600 30
 
-lemma pf_4160 : Nat.primeFactorsList 4160 = [2, 2, 2, 2, 2, 2, 5, 13] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_4160 : rad 4160 = 130 := by
-  rw [rad, Nat.primeFactors, pf_4160]
-  decide
+lemma rad_4160 : rad 4160 = 130 := radOf 4160 130
 
-lemma pf_5256 : Nat.primeFactorsList 5256 = [2, 2, 2, 3, 3, 73] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_5256 : rad 5256 = 438 := by
-  rw [rad, Nat.primeFactors, pf_5256]
-  decide
+lemma rad_5256 : rad 5256 = 438 := radOf 5256 438
 
-lemma pf_9312 : Nat.primeFactorsList 9312 = [2, 2, 2, 2, 2, 3, 97] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_9312 : rad 9312 = 582 := by
-  rw [rad, Nat.primeFactors, pf_9312]
-  decide
+lemma rad_9312 : rad 9312 = 582 := radOf 9312 582
 
-lemma pf_11808 : Nat.primeFactorsList 11808 = [2, 2, 2, 2, 2, 3, 3, 41] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_11808 : rad 11808 = 246 := by
-  rw [rad, Nat.primeFactors, pf_11808]
-  decide
+lemma rad_11808 : rad 11808 = 246 := radOf 11808 246
 
-lemma pf_12864 : Nat.primeFactorsList 12864 = [2, 2, 2, 2, 2, 2, 3, 67] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_12864 : rad 12864 = 402 := by
-  rw [rad, Nat.primeFactors, pf_12864]
-  decide
+lemma rad_12864 : rad 12864 = 402 := radOf 12864 402
 
-lemma pf_16512 : Nat.primeFactorsList 16512 = [2, 2, 2, 2, 2, 2, 2, 3, 43] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_16512 : rad 16512 = 258 := by
-  rw [rad, Nat.primeFactors, pf_16512]
-  decide
+lemma rad_16512 : rad 16512 = 258 := radOf 16512 258
 
-lemma pf_20880 : Nat.primeFactorsList 20880 = [2, 2, 2, 2, 3, 3, 5, 29] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_20880 : rad 20880 = 870 := by
-  rw [rad, Nat.primeFactors, pf_20880]
-  decide
+lemma rad_20880 : rad 20880 = 870 := radOf 20880 870
 
-lemma pf_37056 : Nat.primeFactorsList 37056 = [2, 2, 2, 2, 2, 2, 3, 193] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_37056 : rad 37056 = 1158 := by
-  rw [rad, Nat.primeFactors, pf_37056]
-  decide
+lemma rad_37056 : rad 37056 = 1158 := radOf 37056 1158
 
-lemma pf_42048 : Nat.primeFactorsList 42048 = [2, 2, 2, 2, 2, 2, 3, 3, 73] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_42048 : rad 42048 = 438 := by
-  rw [rad, Nat.primeFactors, pf_42048]
-  decide
+lemma rad_42048 : rad 42048 = 438 := radOf 42048 438
 
-lemma pf_50304 : Nat.primeFactorsList 50304 = [2, 2, 2, 2, 2, 2, 2, 3, 131] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_50304 : rad 50304 = 786 := by
-  rw [rad, Nat.primeFactors, pf_50304]
-  decide
+lemma rad_50304 : rad 50304 = 786 := radOf 50304 786
 
-lemma pf_83232 : Nat.primeFactorsList 83232 = [2, 2, 2, 2, 2, 3, 3, 17, 17] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_83232 : rad 83232 = 102 := by
-  rw [rad, Nat.primeFactors, pf_83232]
-  decide
+lemma rad_83232 : rad 83232 = 102 := radOf 83232 102
 
-lemma pf_147840 : Nat.primeFactorsList 147840 = [2, 2, 2, 2, 2, 2, 2, 3, 5, 7, 11] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_147840 : rad 147840 = 2310 := by
-  rw [rad, Nat.primeFactors, pf_147840]
-  decide
+lemma rad_147840 : rad 147840 = 2310 := radOf 147840 2310
 
-lemma pf_332352 : Nat.primeFactorsList 332352 = [2, 2, 2, 2, 2, 2, 3, 3, 577] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_332352 : rad 332352 = 3462 := by
-  rw [rad, Nat.primeFactors, pf_332352]
-  decide
+lemma rad_332352 : rad 332352 = 3462 := radOf 332352 3462
 
-lemma pf_1328256 : Nat.primeFactorsList 1328256 = [2, 2, 2, 2, 2, 2, 2, 3, 3, 1153] := by
-  simp only [Nat.primeFactorsList_ofNat]
 
-lemma rad_1328256 : rad 1328256 = 6918 := by
-  rw [rad, Nat.primeFactors, pf_1328256]
-  decide
+lemma rad_1328256 : rad 1328256 = 6918 := radOf 1328256 6918
+
 
 /-- The finite set of positive integers carrying the test vector. -/
 def S : Finset ℕ := [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 32, 36, 48, 64, 72, 96, 144, 192, 288, 384, 576, 1152].toFinset
