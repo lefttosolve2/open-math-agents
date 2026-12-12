@@ -1,0 +1,18 @@
+{
+  "id": "quadratic-koch-cycle-entry-conjecture",
+  "title": "Quadratic Koch Cycle-Entry Conjecture",
+  "statement": "For each positive integer $n=mq+r$, with $m=5$ and $0\\le r<m$, define $T(n)=a_rq+b_r$ with $a=(1, 7, 3, 2, 4)$ and $b=(0, 7, 9, 5, 1)$, indexed from zero. Does every positive starting value have a finite iterate in the designated cycle $1\\to 7\\to 12\\to 15\\to 3\\to 5\\to 1$?",
+  "why_open": "The designated cycle has least period 6. The Codespaces audit checks every start through 1,000,000 and excludes competing positive cycles of least period at most 10. Longer periods and unbounded trajectories remain open.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/quadratic-koch-cycle-entry"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
