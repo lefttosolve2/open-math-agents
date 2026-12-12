@@ -145,7 +145,7 @@ def derivative(x0,x1,y0,y1,r,solid):
 W = 10**7
 
 
-def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0):
+def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0, T=C, deep=0, restrict=True):
     # Line distance in [g,h], nearest distance in [low,high].
     H=h*C//1000
     G=g*C//1000
@@ -158,6 +158,9 @@ def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0):
     require(sum(p for r,p,solid in terms)<=64*W)
     count=0
     stack=[(-mx,0,C,C) if cap else (-mx,0,-mx,H)]
+    if deep:
+        require(not cap and 0<deep<1000)
+        stack=[(-mx,-mn,deep*C//1000,C)]
     while stack:
         x0,x1,y0,y1=stack.pop()
         y0=max(y0,x0)
@@ -168,7 +171,7 @@ def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0):
         near_max=8*x0*x0+max(0,-x0-3*y0)**2
         if near_min>8*mx*mx or near_max<8*mn*mn:
             continue
-        if not cap:
+        if restrict and not cap and not deep:
             # The edge foot has squared norm x^2+(x+3y)^2/8.
             u=x0+3*y0
             v=x1+3*y1
@@ -178,7 +181,7 @@ def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0):
                 continue
         x=(x0+x1)//2
         y=(y0+y1)//2
-        val=evaluate(x,y,C,True)+40000
+        val=evaluate(x,y,T,True)+40000
         z=max(mn,isqrt(near_min//8))
         for r,p,solid in terms:
             val-=p*evaluate(x,y,r,solid)//W
@@ -190,7 +193,7 @@ def region(h, g, low, high, atoms, bnd, delta, cap=False, ax=0, ay=0):
         for i,j,k,m,mid,L in ((x0,x1,y0,y1,x,ax),(y0,y1,x0,x1,y,ay)):
             if i==j:
                 continue
-            a,b=derivative(i,j,k,m,C,True)
+            a,b=derivative(i,j,k,m,T,True)
             for r,p,solid in terms:
                 c,d=derivative(i,j,k,m,r,solid)
                 a-=p*d//W+1
@@ -572,129 +575,97 @@ def local_bounds():
     return [Q(x,10**6) for x in d]
 
 
-def edge_score(t):
-    # Lower bound for F-2V/3 at nearest-edge distance t or less.
-    require(0 < t < 1)
-    scale = 10**12
-    z = Q(isqrt(int((1-t*t)*scale*scale)), scale)
-    return A/3-Q(".05002")*(1-z**3)-Q(".0321")*t**3+Q(".01249")*t**4
-
-
-def third_face(scale, t, small):
-    """Exclude only a ball with center moved inward along the altitude."""
-    d=Q(".44")
+def local_shell(scale):
+    ds=local_bounds()
+    ranks=[108,149,232,398,790]
+    eps=Q('.000995')
+    u=[Q(x,1000) for x in ranks]
+    require(len(ds)==len(u)==5 and u==sorted(u))
+    require(all(d*t**3>=eps for d,t in zip(ds,u)))
+    t=u[-1]
+    require(Q(ds[-1])==Q('.00202'))
+    d=Q('.41')
     k=1/scale
-    outer=t[-1]
-    require(2*outer**2>1 and outer+d<k)
-    # The edge foot is on the forward ray and b < a/3.
-    # Put w=a-b. The upper bound at c=1 is convex in w.
-    require(3*Q(".83")**2>4*outer**2)
-    for w in [Q(0),Q(".83")]:
-        require(outer**2+Q(3,2)*(1-w/2)**2-2*d*(1-w)+d*d<k*k)
-
-    # Later pieces. For an edge foot at distance between outer and
-    # sqrt(3)/2 with the vertex outside, the axial offset exceeds 1/2.
-    # Verify that every such pose would violate shifted clearance.
-    require(4*(1-outer**2)<Q(9,4))
-    require(Q(".867")**2>Q(3,4))
-    require(1+d-Q(".816")*d+d**2<k*k)
-    for distance in [outer,Q(".867")]:
-        for w in [2*distance/3,Q(1)]:
-            require(distance**2+Q(3,2)*(1-w/2)**2-2*d*(1-w)+d*d<k*k)
-    # For larger distances use the one-endpoint projected chord bound.
-    require(6*(1-Q(3,4))==Q(3,2))
+    require(t+d<=k)
+    # Edge nearest point. Check the vertices of the triangle (p,w).
+    require(3*Q('1.155')**2>4)
+    for p in [Q(0),t]:
+        for w in [2*p/3,Q('1.155')*p]:
+            require(p*p+Q(3,2)*(1-w/2)**2-2*d*(1-w)+d*d<k*k)
 
     def sep(a,b,c):
-        # Squared distance to shifted vertex, in units of R.
         return Q(3,2)*(a*a+b*b+c*c-a*(b+c)+b*c)-2*d*(-a+b+c)+d*d
 
-    # If b>=a/3, then c cannot be below the largest inner radius.
-    for a in [Q(0),outer]:
-        for b in [a/3,outer]:
-            for c in [a/3,outer]:
-                require(sep(a,b,c)<k*k)
+    def exclude(lo,hi,B0,C0):
+        require(0<=lo<hi<=t and hi/3<B0<=C0<=1)
+        for a in [lo,hi]:
+            for b in [a/3,B0]:
+                for c in [a/3,C0]:
+                    require(sep(a,b,c)<k*k)
 
-    def clearance(lo,hi,B0):
-        require(0<=lo<hi<=1 and hi/3<B0<1)
-        for a in (lo,hi):
-            # Maximize a convex quadratic on a clipped square.
-            for b,c in [(a/3,a/3),(a/3,1),(B0,1)]:
-                require(sep(a,b,c)<k*k)
+    # Five implications for pieces coming within t.
+    exclude(0,Q('.24'),Q('.44'),1)
+    exclude(Q('.24'),u[3],Q('.55'),1)
+    exclude(u[3],t,Q('.5'),1)
+    exclude(u[3],t,Q('.75'),Q('.85'))
+    exclude(u[3],t,Q('.8'),Q('.8'))
+    # All are wedges or caps out to .55, even when a<=.24.
+    exclude(0,t,Q('.55'),Q('.55'))
+    require(u[3]<Q('.44')<Q('.55')<t)
 
-    prev=Q(0)
-    shallow=[(75,419),(185,460),(275,520),(335,550),(360,570)]
-    for h,r in shallow:
-        hi,s=Q(h,1000),Q(r,1000)
-        clearance(prev,hi,s)
-        require(hi<s<outer)
-        slots=[u for u in t if u<s]
-        require(len(slots)==4)
-        score=A/3+(1-(hi/s)**3)/6
-        score+=sum(max(0,min(Q(".0648"),edge_score(u/s))) for u in slots[1:])
-        require(score>Q(1,3)+2*small/(3*s**3))
-        prev=hi
+    def total(atoms,bounds,vol):
+        K=vol-sum(Q(p,W)*(1 if r>0 else Q(-r,10000)**3) for r,p in atoms)
+        return (1-(B if K>=0 else A))*K-Q(sum(bounds),W)
 
-    rows=[(400,560,455),(450,545,426),(500,525,398),(550,510,372),
-          (600,500,348),(650,490,324),(680,460,300),(700,440,285),
-          (716,430,275)]
-    for h,m,num in rows:
-        lo=prev
-        hi,b,f=Q(h,1000),Q(m,1000),Q(num,1000)
-        clearance(lo,hi,b)
-        require(lo>Q(1,3))
-        if lo*b>=Q(1,3):
-            cos_sq=(3*lo-b)**2/(8*(1-b*b))
-        else:
-            cos_sq=(9*lo*lo-1)/8
-        z=P*f
-        require(0<=f<Q(1,2))
-        upper_cos=sum((-1)**i*z**(2*i)/factorial(2*i) for i in range(7))
-        require(upper_cos>0 and cos_sq>=upper_cos**2)
-        lower=(1-hi**3)/6-f*(1-b)/2
-        z=1-lo*lo
-        g=Q(1+isqrt(int(z*10**24)),10**12)
-        E=B/3-Q(".05002")*(1-g**3)-Q(".0321")*lo**3+Q(".01249")*lo**4
-        require(lower>=E>0)
-        prev=hi
-    require(prev>=outer)
-    print("Shifted three-plane rows checked:",len(shallow)+len(rows))
+    # An early three-plane piece gives a cap on a smaller ball.
+    tests=[
+        (440,240,[339,528,905],
+         [(10000,10467057),(-6250,5909652),(-6000,196375),(-5750,1055501),(-5500,57943)],
+         [-1076825,-368263,-336473,-79760]),
+        (550,398,[271,422,724],
+         [(10000,8954181),(-7000,3838185),(-6750,4357633)],
+         [-689575,-257047,-257047,-185943])]
+    for radius,end,slots,atoms,bounds in tests:
+        r=Q(radius,1000)
+        require(len(slots)==3 and len(bounds)==4)
+        require(all(x*radius>=1000*y for x,y in zip(slots,ranks[1:4])))
+        cut=(1000*end+radius-1)//radius
+        n=region(1000,0,0,cut,atoms,bounds[0],0,True)
+        for i,s in enumerate(slots):
+            for cap in [False,True]:
+                n+=region(1000,0,0,s,atoms,bounds[i+1],15900 if i==2 else 0,cap,restrict=False)
+        for cap in [False,True]:
+            n+=region(1000,0,0,900,atoms,0,0,cap,restrict=False)
+        require(atoms[0][0]==10000 and Q(atoms[0][1],W)>=3*(1-Q('.9')**2))
+        result=r**3*total(atoms,bounds,Q(1))
+        require(result>eps)
+        print('Shallow cap radius, rectangles and lower bound in billionths',
+              radius,n,int(result*10**9),flush=True)
 
-
-def local_score(scale):
-    d = local_bounds()
-    print("Local void fractions, rounded down in units of 1e-9:",
-          [int(x*10**9) for x in d])
-    display = (80400000, 30400000, 8000000, 1590000, 202000)
-    require(all(x >= Q(v, 10**8) for x, v in zip(d, display)))
-    require((Q(".05002")*9*P)**2 > 2)
-    require((Q(".0321")*18)**2*3 > 1)
-    require((Q(".01249")*36*U)**2 < 2)
-    require(4*Q(".01249") < 3*Q(".0321"))
-    k = Q(".226")
-    require(2*(P*k)**2 > 1)
-    require(1-Q(9, 8)*(k*k+(k/3)**2) > Q(".96")**2)
-    require(U*k/3 < Q(8, 3)*Q(".96"))
-    require(A/3-k**3/24 > Q(".0648"))
-    t = [Q(x, 10000) for x in (974, 1346, 2101, 3600, 7160)]
-    small = Q(".0007413")
-    mix = Q(".014")
-    require(len(t) == len(d) == 5 and t == sorted(t))
-    require(all(x*u**3 >= small for x, u in zip(d, t)))
-    excess = (A-1)/3 + sum(min(Q(".0648"), edge_score(u)) for u in t)
-    require(3*excess > 2*small)
-    slope=Q(0)
-    for u in t:
-        z=Q(isqrt(int((1-u*u)*10**24)),10**12)
-        b=Q(".05002")*u*u*z+Q(".0321")*u**3-Q(4,3)*Q(".01249")*u**4
-        e=min(Q(".0648"),edge_score(u))
-        require(b>=0)
-        slope+=min(Q(".0648")-e,b)
-    require(3*mix*slope>2*(1-mix)*small)
-    print("Score gain coefficient in billionths, rounded down:",int(slope*10**9))
-    print("Six-piece score excess in billionths, rounded down:",
-          int(excess*10**9))
-    third_face(scale, t, small)
-    return small, mix, t[-1]
+    # Only the last slot needs the credit for the smaller empty core.
+    atoms=[(10000,633595),(5750,125),(5500,1600),(5250,1451),(5000,1709),
+           (4750,1618),(4500,1841),(4250,1492),(4000,1534),(3750,1399),
+           (3500,1107),(3250,1153),(3000,811),(2750,776),
+           (-7750,8585502),(-7500,987279),(-6250,196585)]
+    bounds=[-34736,-34736,-33795,-30594,-21449]
+    T=C*ranks[-1]//1000
+    require(T==t*C and atoms[0][0]==10000)
+    require(all(0<abs(r)<=10000*t for r,p in atoms[1:]))
+    boxes=0
+    for i,(s,bnd) in enumerate(zip(ranks,bounds)):
+        for cap in [False,True]:
+            boxes+=region(1000,0,0,s,atoms,bnd,2020 if i==4 else 0,cap,T=T)
+    # Three planes, discard at most half of each clipped latitude.
+    require(u[3]>Q(1,3))
+    for low,third in [(500,850),(750,800)]:
+        loss=(atoms[0][1]*(1000-third)+3999)//4000
+        boxes+=region(1000,0,ranks[3],ranks[4],atoms,bounds[4]-loss,2020,
+                      T=T,deep=low)
+    require(bounds[4]+ds[-1]*sum(p*Q(-r,10000)**3 for r,p in atoms if r<0)<0)
+    result=total(atoms,bounds,t**3)
+    require(result>eps)
+    print('Outer test rectangles and lower bound in billionths',boxes,int(10**9*result))
+    return eps,t
 
 
 def chord(mt, t):
@@ -729,22 +700,22 @@ def chord(mt, t):
 
 def packing():
     angles()
-    scale=Q(".864")
-    small,mix,t=local_score(scale)
-    trim=Q(".124")
+    scale=Q(5,6)
+    small,t=local_shell(scale)
+    trim=Q(".1214")
     require(Q(".816")**2<Q(2,3))
     require(Q(".16")*2*P>1)
     # Sphere coverage from the body of the shifted vertex itself.
-    m0,H=Q("2.40"),Q("2.59")
+    m0,H=Q("2.33"),Q("2.51")
     g=chord(m0,H)
-    shift=Q(".44")*scale
-    vertex=Q(".054")
+    shift=Q(".41")*scale
+    vertex=Q(".0533")
     require(shift/H < Q(".15") and Q(".15")/3 < Q(".06"))
     require((3*A-Q(1,2))/2*(1+Q(".756")*shift/H)**2>vertex)
     require(1+shift<m0 and 0<shift<1)
     total,previous=0,Q(0)
-    for j in range(1,341):
-        r=Q(j,5000)
+    for j in range(1,3441):
+        r=Q(j,50000)
         R=scale*r
         m=max(trim,m0*r)
         require(m<Q(1,2) and 2*(H+1)*r<Q(".816"))
@@ -754,16 +725,15 @@ def packing():
         total+=length*(R**3-previous**3)
         previous=R
     R,rho=previous,t*previous
-    require(0<mix<1)
     def mult_one(a,M,T):
         require(M*a<=trim and 2*a*(T+1)<Q(".816"))
         return 2*a/chord(M,T)
-    mult=(1-mix)*mult_one(rho,Q("2.94"),Q("3.15"))+mix*mult_one(R,Q("2.11"),Q("2.24"))
-    require(Q("1.415")**2>2)
-    beta=total*(4*P/3)*small*12/(Q("1.415")*mult)
+    mult=mult_one(rho,Q('2.68'),Q('2.89'))
+    require(Q("1.414214")**2>2)
+    beta=total*(4*P/3)*small*12/(Q("1.414214")*mult)
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
-    ceiling=Q(44999,45000)
+    ceiling=Q(39999,40000)
     require(1/(1+beta)<=ceiling)
     print(json.dumps({"interval":["4000/4671",str(ceiling)]}))
 
