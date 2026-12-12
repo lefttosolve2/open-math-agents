@@ -2,21 +2,21 @@ import OMAStatements.S_mo_474865
 
 open Finset PowerSeries
 
-namespace OMA.Mo474865Proof
+namespace OMA.M7
 
 open private signedStirling satisfiesRecurrence partialSumEGF exponent from OMAStatements.S_mo_474865
 
-private def stirlingTransform {R : Type*} [CommSemiring R] (s : ℕ → ℕ → ℕ)
+private def q0 {R : Type*} [CommSemiring R] (s : ℕ → ℕ → ℕ)
     (c : R) (f : ℕ → R) (n : ℕ) : R :=
   ∑ i ∈ range (n + 1), (s n i : R) * c ^ (n - i) * f i
 
-private theorem stirlingTransform_succ {R : Type*} [CommSemiring R] (s : ℕ → ℕ → ℕ)
+private theorem qk {R : Type*} [CommSemiring R] (s : ℕ → ℕ → ℕ)
     (c : R) (f : ℕ → R) (n : ℕ) (weight : ℕ → ℕ)
     (hzero : s (n + 1) 0 = 0) (hweight : weight 0 * s n 0 = 0)
     (hout : s n (n + 1) = 0)
     (hrec : ∀ i, s (n + 1) (i + 1) = weight (i + 1) * s n (i + 1) + s n i) :
-    stirlingTransform s c f (n + 1) =
-      stirlingTransform s c (fun i => f (i + 1) + c * (weight i : R) * f i) n := by
+    q0 s c f (n + 1) =
+      q0 s c (fun i => f (i + 1) + c * (weight i : R) * f i) n := by
   let lower (i : ℕ) := ((weight i * s n i : ℕ) : R) * c ^ (n + 1 - i) * f i
   have hshift : ∑ i ∈ range (n + 1), lower (i + 1) = ∑ i ∈ range (n + 1), lower i := by
     calc
@@ -26,9 +26,9 @@ private theorem stirlingTransform_succ {R : Type*} [CommSemiring R] (s : ℕ →
       _ = _ := by
         rw [sum_range_succ lower (n + 1), show lower (n + 1) = 0 by simp [lower, hout], add_zero]
   calc
-    stirlingTransform s c f (n + 1) =
+    q0 s c f (n + 1) =
         ∑ i ∈ range (n + 1), (lower (i + 1) + (s n i : R) * c ^ (n - i) * f (i + 1)) := by
-      unfold stirlingTransform
+      unfold q0
       rw [sum_range_succ']
       simp only [hzero, Nat.cast_zero, zero_mul, add_zero]
       apply sum_congr rfl
@@ -37,128 +37,128 @@ private theorem stirlingTransform_succ {R : Type*} [CommSemiring R] (s : ℕ →
       ring
     _ = _ := by
       rw [sum_add_distrib, hshift, ← sum_add_distrib]
-      unfold stirlingTransform
+      unfold q0
       apply sum_congr rfl
       intro i hi
       have h : i ≤ n := Nat.le_of_lt_succ (mem_range.mp hi)
       simp only [lower, Nat.cast_mul, Nat.sub_add_comm h, pow_succ]
       ring
 
-private theorem firstTransform_succ {R : Type*} [CommSemiring R] (c : R)
+private theorem qI {R : Type*} [CommSemiring R] (c : R)
     (f : ℕ → R) (n : ℕ) :
-    stirlingTransform Nat.stirlingFirst c f (n + 1) =
-      stirlingTransform Nat.stirlingFirst c (fun i => f (i + 1) + c * (n : R) * f i) n := by
-  apply stirlingTransform_succ _ _ _ _ (fun _ => n)
+    q0 Nat.stirlingFirst c f (n + 1) =
+      q0 Nat.stirlingFirst c (fun i => f (i + 1) + c * (n : R) * f i) n := by
+  apply qk _ _ _ _ (fun _ => n)
   · exact Nat.stirlingFirst_succ_zero _
   · cases n <;> simp
   · exact Nat.stirlingFirst_eq_zero_of_lt (Nat.lt_succ_self _)
   · exact Nat.stirlingFirst_succ_succ _
 
-private theorem secondTransform_succ {R : Type*} [CommSemiring R] (c : R)
+private theorem qq {R : Type*} [CommSemiring R] (c : R)
     (f : ℕ → R) (n : ℕ) :
-    stirlingTransform Nat.stirlingSecond c f (n + 1) =
-      stirlingTransform Nat.stirlingSecond c (fun i => f (i + 1) + c * (i : R) * f i) n := by
-  apply stirlingTransform_succ _ _ _ _ id
+    q0 Nat.stirlingSecond c f (n + 1) =
+      q0 Nat.stirlingSecond c (fun i => f (i + 1) + c * (i : R) * f i) n := by
+  apply qk _ _ _ _ id
   · exact Nat.stirlingSecond_succ_zero _
   · simp
   · exact Nat.stirlingSecond_eq_zero_of_lt (Nat.lt_succ_self _)
   · exact Nat.stirlingSecond_succ_succ _
 
-private theorem stirlingTransform_add {R : Type*} [CommSemiring R] (s : ℕ → ℕ → ℕ)
+private theorem qn {R : Type*} [CommSemiring R] (s : ℕ → ℕ → ℕ)
     (c : R) (f g : ℕ → R) (n : ℕ) :
-    stirlingTransform s c (fun i => f i + g i) n =
-      stirlingTransform s c f n + stirlingTransform s c g n := by
-  simp only [stirlingTransform, mul_add, sum_add_distrib]
+    q0 s c (fun i => f i + g i) n =
+      q0 s c f n + q0 s c g n := by
+  simp only [q0, mul_add, sum_add_distrib]
 
-private theorem stirlingTransform_mul {R : Type*} [CommSemiring R] (s : ℕ → ℕ → ℕ)
+private theorem qa {R : Type*} [CommSemiring R] (s : ℕ → ℕ → ℕ)
     (c a : R) (f : ℕ → R) (n : ℕ) :
-    stirlingTransform s c (fun i => a * f i) n = a * stirlingTransform s c f n := by
-  simp only [stirlingTransform, mul_sum]
+    q0 s c (fun i => a * f i) n = a * q0 s c f n := by
+  simp only [q0, mul_sum]
   exact sum_congr rfl fun _ _ => by ring
 
-/-- The value at one of the rising factorial with step q. -/
-private def rising (q : ℤ) (j : ℕ) : ℤ :=
+/-- The value at one of the qs factorial with step q. -/
+private def qs (q : ℤ) (j : ℕ) : ℤ :=
   ∏ i ∈ range j, (1 + q * (i : ℤ))
 
-private theorem rising_succ (q : ℤ) (j : ℕ) :
-    rising q (j + 1) = (1 + q * (j : ℤ)) * rising q j := by
-  simp [rising, prod_range_succ, mul_comm]
+private theorem qM (q : ℤ) (j : ℕ) :
+    qs q (j + 1) = (1 + q * (j : ℤ)) * qs q j := by
+  simp [qs, prod_range_succ, mul_comm]
 
-/-- In the rising factorial basis, appending a binary zero multiplies by the variable,
+/-- In the qs factorial basis, appending a binary zero multiplies by the variable,
 and appending a binary one acts by multiplication by the basis index. -/
-private def binaryMoment (q : ℤ) : ℕ → ℕ → ℤ :=
-  Nat.binaryRec (motive := fun _ => ℕ → ℤ) (rising q) fun bit _ f j =>
+private def q1 (q : ℤ) : ℕ → ℕ → ℤ :=
+  Nat.binaryRec (motive := fun _ => ℕ → ℤ) (qs q) fun bit _ f j =>
     if bit then (j : ℤ) * f j else f (j + 1) - q * j * f j
 
-private theorem binaryMoment_zero (q : ℤ) (j : ℕ) : binaryMoment q 0 j = rising q j := rfl
+private theorem qA (q : ℤ) (j : ℕ) : q1 q 0 j = qs q j := rfl
 
-private theorem binaryMoment_bit (q : ℤ) (bit : Bool) (x : ℕ) :
-    binaryMoment q (Nat.bit bit x) =
-      fun (j : ℕ) => if bit then (j : ℤ) * binaryMoment q x j
-        else binaryMoment q x (j + 1) - q * j * binaryMoment q x j := by
-  unfold binaryMoment
+private theorem qF (q : ℤ) (bit : Bool) (x : ℕ) :
+    q1 q (Nat.bit bit x) =
+      fun (j : ℕ) => if bit then (j : ℤ) * q1 q x j
+        else q1 q x (j + 1) - q * j * q1 q x j := by
+  unfold q1
   apply Nat.binaryRec_eq bit x
   left
   funext j
-  simp only [Bool.false_eq_true, if_false, rising_succ]
+  simp only [Bool.false_eq_true, if_false, qM]
   ring
 
-private theorem binaryMoment_even (q : ℤ) (x j : ℕ) :
-    binaryMoment q (2 * x) j = binaryMoment q x (j + 1) - q * j * binaryMoment q x j := by
+private theorem qc (q : ℤ) (x j : ℕ) :
+    q1 q (2 * x) j = q1 q x (j + 1) - q * j * q1 q x j := by
   simpa only [Nat.bit_false, Bool.false_eq_true, if_false] using
-    congrFun (binaryMoment_bit q false x) j
+    congrFun (qF q false x) j
 
-private theorem binaryMoment_odd (q : ℤ) (x j : ℕ) :
-    binaryMoment q (2 * x + 1) j = (j : ℤ) * binaryMoment q x j := by
-  simpa only [Nat.bit_true, if_true] using congrFun (binaryMoment_bit q true x) j
+private theorem qE (q : ℤ) (x j : ℕ) :
+    q1 q (2 * x + 1) j = (j : ℤ) * q1 q x j := by
+  simpa only [Nat.bit_true, if_true] using congrFun (qF q true x) j
 
-private theorem binaryMoment_trailingOnes (q : ℤ) (n k j : ℕ) :
-    binaryMoment q (2 ^ n * (2 * k + 1) - 1) j = (j : ℤ) ^ n * binaryMoment q (2 * k) j := by
+private theorem qx (q : ℤ) (n k j : ℕ) :
+    q1 q (2 ^ n * (2 * k + 1) - 1) j = (j : ℤ) ^ n * q1 q (2 * k) j := by
   induction n with
   | zero => simp
   | succ n ih =>
     have hpos : 0 < 2 ^ n * (2 * k + 1) := by positivity
     rw [pow_succ' (2 : ℕ), mul_assoc,
       show 2 * (2 ^ n * (2 * k + 1)) - 1 = 2 * (2 ^ n * (2 * k + 1) - 1) + 1 by omega,
-      binaryMoment_odd, ih, pow_succ' (j : ℤ), mul_assoc]
+      qE, ih, pow_succ' (j : ℤ), mul_assoc]
 
-private def monomialMoment (q : ℤ) (x m : ℕ) : ℤ := binaryMoment q (2 ^ m * x) 0
+private def q4 (q : ℤ) (x m : ℕ) : ℤ := q1 q (2 ^ m * x) 0
 
-private def candidate (q : ℤ) (x : ℕ) : ℤ := binaryMoment q x 1
+private def q5 (q : ℤ) (x : ℕ) : ℤ := q1 q x 1
 
-private theorem monomialMoment_succ (q : ℤ) (x m : ℕ) :
-    monomialMoment q x (m + 1) = candidate q (2 ^ m * x) := by
-  simp [monomialMoment, candidate, pow_succ' (2 : ℕ), mul_assoc, binaryMoment_even]
+private theorem qt (q : ℤ) (x m : ℕ) :
+    q4 q x (m + 1) = q5 q (2 ^ m * x) := by
+  simp [q4, q5, pow_succ' (2 : ℕ), mul_assoc, qc]
 
-private theorem monomialMoment_even (q : ℤ) (x m : ℕ) :
-    monomialMoment q (2 * x) m = monomialMoment q x (m + 1) := by
-  simp [monomialMoment, pow_succ, mul_assoc]
+private theorem qg (q : ℤ) (x m : ℕ) :
+    q4 q (2 * x) m = q4 q x (m + 1) := by
+  simp [q4, pow_succ, mul_assoc]
 
-private theorem monomialMoment_second (q : ℤ) (x m : ℕ) :
-    monomialMoment q x m =
-      stirlingTransform Nat.stirlingSecond (-q) (binaryMoment q x) m := by
+private theorem qG (q : ℤ) (x m : ℕ) :
+    q4 q x m =
+      q0 Nat.stirlingSecond (-q) (q1 q x) m := by
   induction m generalizing x with
-  | zero => simp [monomialMoment, stirlingTransform]
+  | zero => simp [q4, q0]
   | succ m ih =>
-    rw [← monomialMoment_even, ih, secondTransform_succ]
-    unfold stirlingTransform
-    exact sum_congr rfl fun j _ => by rw [binaryMoment_even]; ring
+    rw [← qg, ih, qq]
+    unfold q0
+    exact sum_congr rfl fun j _ => by rw [qc]; ring
 
-private theorem binaryMoment_first (q : ℤ) (x j : ℕ) :
-    binaryMoment q x j =
-      stirlingTransform Nat.stirlingFirst q (monomialMoment q x) j := by
+private theorem qK (q : ℤ) (x j : ℕ) :
+    q1 q x j =
+      q0 Nat.stirlingFirst q (q4 q x) j := by
   induction j generalizing x with
-  | zero => simp [monomialMoment, stirlingTransform]
+  | zero => simp [q4, q0]
   | succ j ih =>
     calc
-      binaryMoment q x (j + 1) = binaryMoment q (2 * x) j + q * j * binaryMoment q x j := by
-        rw [binaryMoment_even]
+      q1 q x (j + 1) = q1 q (2 * x) j + q * j * q1 q x j := by
+        rw [qc]
         ring
       _ = _ := by
-        rw [ih (2 * x), ih x, firstTransform_succ, stirlingTransform_add, stirlingTransform_mul]
-        simp only [stirlingTransform, monomialMoment_even]
+        rw [ih (2 * x), ih x, qI, qn, qa]
+        simp only [q0, qg]
 
-private theorem sum_range_eq_sum_Icc_of_zero {R : Type*} [AddCommMonoid R]
+private theorem q9 {R : Type*} [AddCommMonoid R]
     (f : ℕ → R) (n : ℕ) (h : f 0 = 0) :
     ∑ i ∈ range (n + 1), f i = ∑ i ∈ Icc 1 n, f i := by
   symm
@@ -171,38 +171,38 @@ private theorem sum_range_eq_sum_Icc_of_zero {R : Type*} [AddCommMonoid R]
     have : i = 0 := by omega
     rwa [this]
 
-private theorem candidate_satisfies (q : ℕ) : satisfiesRecurrence q (candidate q) := by
+private theorem qh (q : ℕ) : satisfiesRecurrence q (q5 q) := by
   constructor
-  · simp [candidate, binaryMoment_zero, rising]
+  · simp [q5, qA, qs]
   intro m n k
   let Q : ℤ := q
   let x := 2 ^ n * (2 * k + 1) - 1
-  let B (i : ℕ) := candidate Q (2 ^ i * k)
+  let B (i : ℕ) := q5 Q (2 ^ i * k)
   let term (j i : ℕ) := B i * (-Q) ^ (m + 1 - i) *
     ((j : ℤ) ^ n * signedStirling j i * (Nat.stirlingSecond (m + 1) j : ℤ))
   have hmom (j : ℕ) (hj : 1 ≤ j) :
-      binaryMoment Q (2 * k) j =
+      q1 Q (2 * k) j =
         ∑ i ∈ Icc 1 j, (Nat.stirlingFirst j i : ℤ) * Q ^ (j - i) * B i := by
-    rw [binaryMoment_first, stirlingTransform, sum_range_eq_sum_Icc_of_zero]
+    rw [qK, q0, q9]
     · refine sum_congr rfl fun i _ => ?_
-      rw [monomialMoment_even, monomialMoment_succ]
+      rw [qg, qt]
     · cases j with
       | zero => omega
       | succ j => simp
-  change candidate Q (2 ^ m * x) = _
+  change q5 Q (2 ^ m * x) = _
   calc
-    candidate Q (2 ^ m * x) =
+    q5 Q (2 ^ m * x) =
         ∑ j ∈ Icc 1 (m + 1),
           (Nat.stirlingSecond (m + 1) j : ℤ) * (-Q) ^ (m + 1 - j) *
-            binaryMoment Q x j := by
-      rw [← monomialMoment_succ, monomialMoment_second, stirlingTransform,
-        sum_range_eq_sum_Icc_of_zero]
+            q1 Q x j := by
+      rw [← qt, qG, q0,
+        q9]
       simp
     _ = ∑ j ∈ Icc 1 (m + 1), ∑ i ∈ Icc 1 j, term j i := by
       refine sum_congr rfl fun j hj => ?_
       obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
-      rw [show binaryMoment Q x j = (j : ℤ) ^ n * binaryMoment Q (2 * k) j from
-        binaryMoment_trailingOnes Q n k j, hmom j hj₁, ← mul_assoc, mul_sum]
+      rw [show q1 Q x j = (j : ℤ) ^ n * q1 Q (2 * k) j from
+        qx Q n k j, hmom j hj₁, ← mul_assoc, mul_sum]
       refine sum_congr rfl fun i hi => ?_
       have hij := (mem_Icc.mp hi).2
       have hexp : m + 1 - i = (m + 1 - j) + (j - i) := by omega
@@ -231,7 +231,7 @@ private theorem candidate_satisfies (q : ℕ) : satisfiesRecurrence q (candidate
 
 /-- Each positive argument can be written using its trailing zeroes and the
 following block of ones, with a strictly smaller argument on the right. -/
-private theorem recurrence_unique (q : ℕ) {b c : ℕ → ℤ}
+private theorem qy (q : ℕ) {b c : ℕ → ℤ}
     (hb : satisfiesRecurrence q b) (hc : satisfiesRecurrence q c) : b = c := by
   funext x
   induction x using Nat.strong_induction_on with
@@ -263,7 +263,7 @@ private theorem recurrence_unique (q : ℕ) {b c : ℕ → ℤ}
         _ < x := by rw [hxy]; exact Nat.mul_lt_mul_of_pos_left hsmall (by positivity)
     rw [ih _ hix]
 
-private theorem sum_range_twice {R : Type*} [AddCommMonoid R] (f : ℕ → R) (n : ℕ) :
+private theorem qN {R : Type*} [AddCommMonoid R] (f : ℕ → R) (n : ℕ) :
     ∑ x ∈ range (2 * n), f x = ∑ x ∈ range n, (f (2 * x) + f (2 * x + 1)) := by
   induction n with
   | zero => simp
@@ -272,106 +272,106 @@ private theorem sum_range_twice {R : Type*} [AddCommMonoid R] (f : ℕ → R) (n
       sum_range_succ f (2 * n), ih, sum_range_succ]
     exact add_assoc _ _ _
 
-private def dyadicMoment (q : ℤ) (n j : ℕ) : ℤ :=
-  ∑ x ∈ range (2 ^ n), binaryMoment q x j
+private def q6 (q : ℤ) (n j : ℕ) : ℤ :=
+  ∑ x ∈ range (2 ^ n), q1 q x j
 
-private theorem dyadicMoment_zero (q : ℤ) (j : ℕ) :
-    dyadicMoment q 0 j = rising q j := by simp [dyadicMoment, binaryMoment_zero]
+private theorem ql (q : ℤ) (j : ℕ) :
+    q6 q 0 j = qs q j := by simp [q6, qA]
 
 /-- Summing the two binary transitions over a full dyadic block gives a single
-recurrence in the rising factorial index. -/
-private theorem dyadicMoment_succ (q : ℤ) (n j : ℕ) :
-    dyadicMoment q (n + 1) j = dyadicMoment q n (j + 1) - (q - 1) * j * dyadicMoment q n j := by
-  unfold dyadicMoment
-  rw [pow_succ' (2 : ℕ), sum_range_twice]
+recurrence in the qs factorial index. -/
+private theorem qz (q : ℤ) (n j : ℕ) :
+    q6 q (n + 1) j = q6 q n (j + 1) - (q - 1) * j * q6 q n j := by
+  unfold q6
+  rw [pow_succ' (2 : ℕ), qN]
   calc
     _ = ∑ x ∈ range (2 ^ n),
-        (binaryMoment q x (j + 1) - (q - 1) * j * binaryMoment q x j) := by
+        (q1 q x (j + 1) - (q - 1) * j * q1 q x j) := by
       refine sum_congr rfl fun x _ => ?_
-      rw [binaryMoment_even, binaryMoment_odd]
+      rw [qc, qE]
       ring
     _ = _ := by rw [sum_sub_distrib, mul_sum]
 
 private def egf (f : ℕ → ℚ) : PowerSeries ℚ := mk fun n => f n / (n.factorial : ℚ)
 
-private theorem coeff_egf (f : ℕ → ℚ) (n : ℕ) :
+private theorem qf (f : ℕ → ℚ) (n : ℕ) :
     coeff n (egf f) = f n / (n.factorial : ℚ) := coeff_mk _ _
 
-private theorem constantCoeff_egf (f : ℕ → ℚ) :
+private theorem qb (f : ℕ → ℚ) :
     constantCoeff (egf f) = f 0 := by simp [egf, constantCoeff_mk]
 
-private theorem derivative_egf (f : ℕ → ℚ) :
+private theorem qv (f : ℕ → ℚ) :
     derivative ℚ (egf f) = egf (fun n => f (n + 1)) := by
   ext n
-  rw [coeff_derivative, coeff_egf, coeff_egf, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
+  rw [coeff_derivative, qf, qf, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
   have h : (n : ℚ) + 1 ≠ 0 := by positivity
   field_simp
 
-private def dyadicSeries (q j : ℕ) : PowerSeries ℚ :=
-  egf fun n => (dyadicMoment q n j : ℚ)
+private def q2 (q j : ℕ) : PowerSeries ℚ :=
+  egf fun n => (q6 q n j : ℚ)
 
-private theorem partialSum_candidate_eq (q : ℕ) :
-    partialSumEGF (candidate q) = dyadicSeries q 0 := by
+private theorem qi (q : ℕ) :
+    partialSumEGF (q5 q) = q2 q 0 := by
   ext n
   cases n with
-  | zero => simp [partialSumEGF, coeff_mk, dyadicSeries, coeff_egf, dyadicMoment_zero, rising]
+  | zero => simp [partialSumEGF, coeff_mk, q2, qf, ql, qs]
   | succ n =>
-    simp only [partialSumEGF, coeff_mk, dyadicSeries, coeff_egf]
-    rw [dyadicMoment_succ]
-    simp [dyadicMoment, candidate]
+    simp only [partialSumEGF, coeff_mk, q2, qf]
+    rw [qz]
+    simp [q6, q5]
 
-private theorem constantCoeff_dyadicSeries (q j : ℕ) :
-    constantCoeff (dyadicSeries q (j + 1)) =
-      (1 + (q : ℚ) * j) * constantCoeff (dyadicSeries q j) := by
-  simp [dyadicSeries, constantCoeff_egf, dyadicMoment_zero, rising_succ]
+private theorem qw (q j : ℕ) :
+    constantCoeff (q2 q (j + 1)) =
+      (1 + (q : ℚ) * j) * constantCoeff (q2 q j) := by
+  simp [q2, qb, ql, qM]
 
-private theorem derivative_dyadicSeries (q j : ℕ) :
-    derivative ℚ (dyadicSeries q j) =
-      dyadicSeries q (j + 1) - C (((q : ℚ) - 1) * j) * dyadicSeries q j := by
+private theorem qj (q j : ℕ) :
+    derivative ℚ (q2 q j) =
+      q2 q (j + 1) - C (((q : ℚ) - 1) * j) * q2 q j := by
   ext n
-  simp only [dyadicSeries, derivative_egf, map_sub, coeff_C_mul, coeff_egf, dyadicMoment_succ,
+  simp only [q2, qv, map_sub, coeff_C_mul, qf, qz,
     Int.cast_sub, Int.cast_mul, Int.cast_natCast, Int.cast_one]
   ring
 
-private def expPrimitive (a : ℚ) : PowerSeries ℚ :=
+private def q8 (a : ℚ) : PowerSeries ℚ :=
   egf fun
     | 0 => 0
     | n + 1 => a ^ n
 
-private noncomputable def kernel (a : ℚ) : PowerSeries ℚ := 1 - expPrimitive a
+private noncomputable def qp (a : ℚ) : PowerSeries ℚ := 1 - q8 a
 
-private theorem constantCoeff_kernel (a : ℚ) : constantCoeff (kernel a) = 1 := by
-  simp [kernel, expPrimitive, constantCoeff_egf]
+private theorem qe (a : ℚ) : constantCoeff (qp a) = 1 := by
+  simp [qp, q8, qb]
 
-private theorem derivative_expPrimitive (a : ℚ) :
-    derivative ℚ (expPrimitive a) = 1 + C a * expPrimitive a := by
-  unfold expPrimitive
-  rw [derivative_egf]
+private theorem qD (a : ℚ) :
+    derivative ℚ (q8 a) = 1 + C a * q8 a := by
+  unfold q8
+  rw [qv]
   ext n
-  simp only [coeff_egf, map_add, coeff_C_mul, coeff_one]
+  simp only [qf, map_add, coeff_C_mul, coeff_one]
   cases n with
   | zero => simp
   | succ n =>
     simp only [Nat.succ_ne_zero, if_false, zero_add, pow_succ' a]
     ring
 
-private theorem derivative_kernel (a : ℚ) :
-    derivative ℚ (kernel a) = C a * kernel a - C (a + 1) := by
-  simp only [kernel, map_sub, derivative_one, derivative_expPrimitive, map_add, map_one]
+private theorem qm (a : ℚ) :
+    derivative ℚ (qp a) = C a * qp a - C (a + 1) := by
+  simp only [qp, map_sub, derivative_one, qD, map_add, map_one]
   ring
 
-private theorem kernel_one : kernel 1 = 2 - exp ℚ := by
-  have h : expPrimitive 1 = exp ℚ - 1 := by
+private theorem qP : qp 1 = 2 - exp ℚ := by
+  have h : q8 1 = exp ℚ - 1 := by
     ext n
-    simp only [expPrimitive, coeff_egf, map_sub, coeff_exp, Algebra.algebraMap_self,
+    simp only [q8, qf, map_sub, coeff_exp, Algebra.algebraMap_self,
       RingHom.id_apply, coeff_one]
     cases n <;> simp
-  rw [kernel, h]
+  rw [qp, h]
   ring
 
 /-- A homogeneous differential chain is determined by the constant terms of
 all its members, by simultaneous induction on the coefficient degree. -/
-private theorem derivativeChain_zero (a c d : ℚ) (F : ℕ → PowerSeries ℚ)
+private theorem qH (a c d : ℚ) (F : ℕ → PowerSeries ℚ)
     (hD : ∀ j, derivative ℚ (F j) = C c * F (j + 1) - C (a * ((j : ℚ) + d)) * F j)
     (h0 : ∀ j, constantCoeff (F j) = 0) : ∀ j, F j = 0 := by
   have hcoeff : ∀ n j, coeff n (F j) = 0 := by
@@ -389,48 +389,48 @@ private theorem derivativeChain_zero (a c d : ℚ) (F : ℕ → PowerSeries ℚ)
 
 /-- The differences between adjacent series satisfy the same differential
 chain when their proposed ratios progress arithmetically. -/
-private theorem derivativeChain_step (a c d u v : ℚ) (F : ℕ → PowerSeries ℚ)
+private theorem qr (a c d u v : ℚ) (F : ℕ → PowerSeries ℚ)
     (hcv : c * v = a + 1)
     (hD : ∀ j, derivative ℚ (F j) = C c * F (j + 1) - C (a * ((j : ℚ) + d)) * F j)
     (h0 : ∀ j, constantCoeff (F (j + 1)) = (u + v * j) * constantCoeff (F j)) :
-    ∀ j, kernel a * F (j + 1) = C (u + v * j) * F j := by
-  let G (j : ℕ) := kernel a * F (j + 1) - C (u + v * j) * F j
+    ∀ j, qp a * F (j + 1) = C (u + v * j) * F j := by
+  let G (j : ℕ) := qp a * F (j + 1) - C (u + v * j) * F j
   have hG : ∀ j, derivative ℚ (G j) = C c * G (j + 1) - C (a * ((j : ℚ) + d)) * G j := by
     intro j
     have hc : C c * C v = (C a : PowerSeries ℚ) + 1 := by
       rw [← map_mul, hcv, map_add, map_one]
     simp only [G, map_sub, Derivation.leibniz, smul_eq_mul, derivative_C, mul_zero, add_zero,
-      derivative_kernel, hD, Nat.cast_add, Nat.cast_one, map_add, map_mul, map_one]
+      qm, hD, Nat.cast_add, Nat.cast_one, map_add, map_mul, map_one]
     linear_combination F (j + 1) * hc
   have hG0 (j : ℕ) : constantCoeff (G j) = 0 := by
-    simp only [G, map_sub, map_mul, constantCoeff_kernel, one_mul, constantCoeff_C, h0, sub_self]
+    simp only [G, map_sub, map_mul, qe, one_mul, constantCoeff_C, h0, sub_self]
   intro j
-  exact sub_eq_zero.mp (derivativeChain_zero a c d G hG hG0 j)
+  exact sub_eq_zero.mp (qH a c d G hG hG0 j)
 
-private theorem dyadicSeries_ode (q : ℕ) :
-    kernel ((q : ℚ) - 1) * derivative ℚ (dyadicSeries q 0) = dyadicSeries q 0 := by
-  have hD (j : ℕ) : derivative ℚ (dyadicSeries q j) =
-      C 1 * dyadicSeries q (j + 1) -
-        C (((q : ℚ) - 1) * ((j : ℚ) + 0)) * dyadicSeries q j := by
-    simpa using derivative_dyadicSeries q j
-  have h := derivativeChain_step ((q : ℚ) - 1) 1 0 1 q (dyadicSeries q)
-    (by ring) hD (constantCoeff_dyadicSeries q) 0
-  simpa [derivative_dyadicSeries] using h
+private theorem qC (q : ℕ) :
+    qp ((q : ℚ) - 1) * derivative ℚ (q2 q 0) = q2 q 0 := by
+  have hD (j : ℕ) : derivative ℚ (q2 q j) =
+      C 1 * q2 q (j + 1) -
+        C (((q : ℚ) - 1) * ((j : ℚ) + 0)) * q2 q j := by
+    simpa using qj q j
+  have h := qr ((q : ℚ) - 1) 1 0 1 q (q2 q)
+    (by ring) hD (qw q) 0
+  simpa [qj] using h
 
-private theorem dyadicSeries_constant (q : ℕ) : constantCoeff (dyadicSeries q 0) = 1 := by
-  simp [dyadicSeries, constantCoeff_egf, dyadicMoment_zero, rising]
+private theorem qo (q : ℕ) : constantCoeff (q2 q 0) = 1 := by
+  simp [q2, qb, ql, qs]
 
-private def factorialSeries (a : ℚ) (j : ℕ) : PowerSeries ℚ :=
+private def q3 (a : ℚ) (j : ℕ) : PowerSeries ℚ :=
   egf fun n =>
-    stirlingTransform Nat.stirlingSecond a (fun k : ℕ => ((j + k).factorial : ℚ)) n
+    q0 Nat.stirlingSecond a (fun k : ℕ => ((j + k).factorial : ℚ)) n
 
-private theorem constantCoeff_factorialSeries (a : ℚ) (j : ℕ) :
-    constantCoeff (factorialSeries a j) = (j.factorial : ℚ) := by
-  simp [factorialSeries, constantCoeff_egf, stirlingTransform]
+private theorem q7 (a : ℚ) (j : ℕ) :
+    constantCoeff (q3 a j) = (j.factorial : ℚ) := by
+  simp [q3, qb, q0]
 
-private theorem derivative_factorialSeries (a : ℚ) (j : ℕ) :
-    derivative ℚ (factorialSeries a j) =
-      C (a + 1) * factorialSeries a (j + 1) - C (a * ((j : ℚ) + 1)) * factorialSeries a j := by
+private theorem qd (a : ℚ) (j : ℕ) :
+    derivative ℚ (q3 a j) =
+      C (a + 1) * q3 a (j + 1) - C (a * ((j : ℚ) + 1)) * q3 a j := by
   have hweight (k : ℕ) :
       ((j + (k + 1)).factorial : ℚ) + a * k * ((j + k).factorial : ℚ) =
         (a + 1) * ((j + 1 + k).factorial : ℚ) + (-(a * ((j : ℚ) + 1))) * ((j + k).factorial : ℚ) := by
@@ -438,31 +438,31 @@ private theorem derivative_factorialSeries (a : ℚ) (j : ℕ) :
       Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, Nat.cast_add]
     ring
   ext n
-  simp only [factorialSeries, derivative_egf, map_sub, coeff_C_mul, coeff_egf]
-  rw [secondTransform_succ]
+  simp only [q3, qv, map_sub, coeff_C_mul, qf]
+  rw [qq]
   simp_rw [hweight]
-  rw [stirlingTransform_add, stirlingTransform_mul, stirlingTransform_mul]
+  rw [qn, qa, qa]
   ring
 
 /-- The factorial-weighted Stirling transform is the reciprocal of the
 series multiplying the derivative of the dyadic generating function. -/
-private theorem kernel_mul_factorialSeries (a : ℚ) : kernel a * factorialSeries a 0 = 1 := by
-  have h0 (j : ℕ) : constantCoeff (factorialSeries a (j + 1)) =
-      (1 + 1 * (j : ℚ)) * constantCoeff (factorialSeries a j) := by
-    simp [constantCoeff_factorialSeries, Nat.factorial_succ, add_comm]
-  have h : kernel a * factorialSeries a 1 = factorialSeries a 0 := by
-    simpa using derivativeChain_step a (a + 1) 1 1 1 (factorialSeries a)
-      (mul_one _) (derivative_factorialSeries a) h0 0
+private theorem qu (a : ℚ) : qp a * q3 a 0 = 1 := by
+  have h0 (j : ℕ) : constantCoeff (q3 a (j + 1)) =
+      (1 + 1 * (j : ℚ)) * constantCoeff (q3 a j) := by
+    simp [q7, Nat.factorial_succ, add_comm]
+  have h : qp a * q3 a 1 = q3 a 0 := by
+    simpa using qr a (a + 1) 1 1 1 (q3 a)
+      (mul_one _) (qd a) h0 0
   apply derivative.ext
-  · rw [Derivation.leibniz, derivative_kernel, derivative_factorialSeries, derivative_one]
+  · rw [Derivation.leibniz, qm, qd, derivative_one]
     simp only [smul_eq_mul, Nat.cast_zero, zero_add, mul_one]
     linear_combination C (a + 1) * h
-  · simp [constantCoeff_kernel, constantCoeff_factorialSeries]
+  · simp [qe, q7]
 
-private theorem derivative_exponent (q : ℕ) :
-    derivative ℚ (exponent q) = factorialSeries ((q : ℚ) - 1) 0 := by
+private theorem qJ (q : ℕ) :
+    derivative ℚ (exponent q) = q3 ((q : ℚ) - 1) 0 := by
   ext n
-  simp only [coeff_derivative, exponent, coeff_mk, factorialSeries, coeff_egf, stirlingTransform,
+  simp only [coeff_derivative, exponent, coeff_mk, q3, qf, q0,
     zero_add]
   have hsum : ∑ k ∈ range (n + 1),
       (k.factorial : ℚ) * (Nat.stirlingSecond n k : ℚ) * ((q : ℚ) - 1) ^ (n - k) =
@@ -473,7 +473,7 @@ private theorem derivative_exponent (q : ℕ) :
   have h : (n : ℚ) + 1 ≠ 0 := by positivity
   field_simp
 
-private theorem eq_of_same_logDerivative (H F G : PowerSeries ℚ)
+private theorem qB (H F G : PowerSeries ℚ)
     (hF : derivative ℚ F = H * F) (hG : derivative ℚ G = H * G)
     (hF0 : constantCoeff F = 1) (hG0 : constantCoeff G = 1) : F = G := by
   have hunit := PowerSeries.mul_inv_cancel G (by rw [hG0]; exact one_ne_zero)
@@ -487,9 +487,9 @@ private theorem eq_of_same_logDerivative (H F G : PowerSeries ℚ)
     F = (F * G⁻¹) * G := by rw [mul_assoc, mul_comm G⁻¹ G, hunit, mul_one]
     _ = G := by rw [heq, one_mul]
 
-private theorem candidate_general (q : ℕ) :
-    partialSumEGF (candidate q) = (exp ℚ).subst (exponent q) := by
-  rw [partialSum_candidate_eq]
+private theorem qL (q : ℕ) :
+    partialSumEGF (q5 q) = (exp ℚ).subst (exponent q) := by
+  rw [qi]
   have hE : constantCoeff (exponent q) = 0 := rfl
   have hsubst := HasSubst.of_constantCoeff_zero' hE
   have hG0 : constantCoeff ((exp ℚ).subst (exponent q)) = 1 := by
@@ -497,35 +497,35 @@ private theorem candidate_general (q : ℕ) :
     · simp
     · intro j hj
       simp only [coeff_zero_eq_constantCoeff, map_pow, hE, zero_pow hj, smul_zero]
-  have hH : kernel ((q : ℚ) - 1) * derivative ℚ (exponent q) = 1 := by
-    rw [derivative_exponent, kernel_mul_factorialSeries]
-  apply eq_of_same_logDerivative (derivative ℚ (exponent q))
-    _ _ _ _ (dyadicSeries_constant q) hG0
-  · linear_combination derivative ℚ (exponent q) * dyadicSeries_ode q -
-      derivative ℚ (dyadicSeries q 0) * hH
+  have hH : qp ((q : ℚ) - 1) * derivative ℚ (exponent q) = 1 := by
+    rw [qJ, qu]
+  apply qB (derivative ℚ (exponent q))
+    _ _ _ _ (qo q) hG0
+  · linear_combination derivative ℚ (exponent q) * qC q -
+      derivative ℚ (q2 q 0) * hH
   · rw [derivative_subst hsubst, derivative_exp, mul_comm]
 
-private theorem candidate_two :
-    partialSumEGF (candidate (2 : ℕ)) ^ 2 * (2 - exp ℚ) = exp ℚ := by
-  rw [partialSum_candidate_eq 2, ← kernel_one]
-  have h := dyadicSeries_ode 2
+private theorem qO :
+    partialSumEGF (q5 (2 : ℕ)) ^ 2 * (2 - exp ℚ) = exp ℚ := by
+  rw [qi 2, ← qP]
+  have h := qC 2
   norm_num at h
   apply exp_unique_of_derivative_eq_self
-  · rw [Derivation.leibniz, derivative_kernel, derivative_pow]
+  · rw [Derivation.leibniz, qm, derivative_pow]
     norm_num [smul_eq_mul, map_ofNat]
-    linear_combination 2 * dyadicSeries 2 0 * h
-  · simp [dyadicSeries_constant, constantCoeff_kernel]
+    linear_combination 2 * q2 2 0 * h
+  · simp [qo, qe]
 
-end OMA.Mo474865Proof
+end OMA.M7
 
-open OMA.Mo474865Proof in
+open OMA.M7 in
 theorem OMA.solution : type_of% @OMA.S_mo_474865.main := by
   constructor
   · intro b hb
-    rw [recurrence_unique 2 hb (candidate_satisfies 2)]
-    exact candidate_two
+    rw [qy 2 hb (qh 2)]
+    exact qO
   · intro q _
-    refine ⟨⟨candidate q, candidate_satisfies q⟩, ?_⟩
+    refine ⟨⟨q5 q, qh q⟩, ?_⟩
     intro b hb
-    rw [recurrence_unique q hb (candidate_satisfies q)]
-    exact candidate_general q
+    rw [qy q hb (qh q)]
+    exact qL q
