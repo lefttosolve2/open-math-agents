@@ -46462,6 +46462,26 @@
     "https://oeis.org/A227917"
    ],
    "reason": "Trivial. The statement defines a(n) by Gutkovskiy's formula sum_k |Stirling1(n,k)| k! 2^(n-k). Yanev's integral is that formula term by term: Pochhammer(x,n) = sum_k |Stirling1(n,k)| x^k by definition, and the integral of x^k e^(-2x) over (0, oo) is k!/2^(k+1), so 2^(n+1) times the integral is the defining sum. Nothing beyond the definitions and the Gamma integral (92-line proof)."
+  },
+  "wpc-hilbert-twelfth-problem": {
+   "date": "2026-12-12",
+   "reason": "Vacuity scan 12 Dec 2026: the number-field property, the analyticity and the generation of all abelian extensions are structure fields of type Prop (NumberField.isNumberField, AnalyticGenerator.isAnalyticOnDomain, .specialValuesGenerateAllAbelianExtensions) that nothing constrains; the merged proof sets them to True (⟨⟨fun z => z, True, True⟩, True.intro, True.intro⟩). Vacuous."
+  },
+  "wpc-final-state-conjecture": {
+   "date": "2026-12-12",
+   "reason": "Vacuity scan 12 Dec 2026: genericity, asymptotic flatness, vacuum and evolution are predicate fields of PhysicalModel tied to nothing; the merged disproof picks the model ⟨Unit, fun _ => True, fun _ => True, fun _ => True, fun _ _ => False⟩. The refutation says nothing about general relativity. Vacuous."
+  },
+  "wpc-local-langlands": {
+   "date": "2026-12-12",
+   "reason": "Vacuity scan 12 Dec 2026: irreducible smooth representations and L-parameters are predicate fields of LocalLanglandsModel tied to nothing; the merged disproof picks Unit types with isIrreducibleSmooth := fun _ => True and isLParameter := fun _ => False. Vacuous."
+  },
+  "opg-realisation-problem-for-the-space-of-knots-in-the-3-sphere": {
+   "date": "2026-12-12",
+   "reason": "Vacuity scan 12 Dec 2026: HyperbolicBrunnianLink is a bare record (k, order, restriction) with no link, so every homomorphism is obtainable; and Nonempty (Decidable _) holds classically. The merged proof takes test := fun _ _ _ => True. Vacuous."
+  },
+  "oeis-a131396": {
+   "date": "2026-12-12",
+   "reason": "Vacuity scan 12 Dec 2026: both notions are defined as `Prop := True`; main is True → True, proved by `trivial`. Vacuous."
   }
  },
  "known": {
