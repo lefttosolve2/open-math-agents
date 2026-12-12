@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a321942
 import Mathlib
+open OMA.S_oeis_a321942
 
 open MeasureTheory Set Filter Topology
 
@@ -115,25 +116,25 @@ theorem a321942_ext (n d N : ℕ) (hN : N = n + 1 + d) :
       a321942_T_zero n (n + 1 + d) (by omega), add_zero]
 
 theorem a321942_L_cast (j : ℕ) :
-    ((OMA.S_oeis_a321942.A000262 (j + 1) : ℕ) : ℚ) = ∑ k ∈ Finset.range (j + 1), a321942_T j k := by
-  simp [OMA.S_oeis_a321942.A000262, a321942_T]
+    ((A000262 (j + 1) : ℕ) : ℚ) = ∑ k ∈ Finset.range (j + 1), a321942_T j k := by
+  simp [A000262, a321942_T]
 
 theorem a321942_Lrec (m : ℕ) :
-    ((OMA.S_oeis_a321942.A000262 (m + 3) : ℕ) : ℚ) =
-      (2 * (m : ℚ) + 5) * (OMA.S_oeis_a321942.A000262 (m + 2) : ℚ) -
-        ((m : ℚ) + 2) * ((m : ℚ) + 1) * (OMA.S_oeis_a321942.A000262 (m + 1) : ℚ) := by
+    ((A000262 (m + 3) : ℕ) : ℚ) =
+      (2 * (m : ℚ) + 5) * (A000262 (m + 2) : ℚ) -
+        ((m : ℚ) + 2) * ((m : ℚ) + 1) * (A000262 (m + 1) : ℚ) := by
   have tel : ∑ k ∈ Finset.range (m + 2 + 1), (a321942_T (m + 2) k -
       (2 * (m : ℚ) + 5) * a321942_T (m + 1) k + ((m : ℚ) + 2) * ((m : ℚ) + 1) * a321942_T m k) = 0 := by
     rw [Finset.sum_congr rfl (fun k _ => a321942_step m k), Finset.sum_range_sub]
     have h0 : a321942_T (m + 2) (m + 2 + 1) = 0 := a321942_T_zero _ _ (by omega)
     simp [a321942_G, h0]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum] at tel
-  have s2 : ((OMA.S_oeis_a321942.A000262 (m + 3) : ℕ) : ℚ) =
+  have s2 : ((A000262 (m + 3) : ℕ) : ℚ) =
       ∑ k ∈ Finset.range (m + 2 + 1), a321942_T (m + 2) k := a321942_L_cast (m + 2)
-  have s1 : ((OMA.S_oeis_a321942.A000262 (m + 2) : ℕ) : ℚ) =
+  have s1 : ((A000262 (m + 2) : ℕ) : ℚ) =
       ∑ k ∈ Finset.range (m + 2 + 1), a321942_T (m + 1) k :=
     (a321942_L_cast (m + 1)).trans (a321942_ext (m + 1) 1 _ (by omega))
-  have s0 : ((OMA.S_oeis_a321942.A000262 (m + 1) : ℕ) : ℚ) =
+  have s0 : ((A000262 (m + 1) : ℕ) : ℚ) =
       ∑ k ∈ Finset.range (m + 2 + 1), a321942_T m k :=
     (a321942_L_cast m).trans (a321942_ext m 2 _ (by omega))
   rw [s2, s1, s0]
@@ -225,8 +226,8 @@ theorem a321942_I0 : a321942_I 0 = 1 := by
   simp only [pow_zero, one_mul]
   exact integral_exp_neg_Ioi_zero
 
-theorem a321942_I1 : a321942_I 1 = 1 - OMA.S_oeis_a321942.G := by
-  unfold a321942_I OMA.S_oeis_a321942.G
+theorem a321942_I1 : a321942_I 1 = 1 - G := by
+  unfold a321942_I G
   have hG : IntegrableOn (fun x : ℝ => Real.exp (-x) / (1 + x)) (Ioi 0) := by
     refine ((a321942_int 0).sub (a321942_int 1)).congr_fun ?_ measurableSet_Ioi
     intro x hx
@@ -249,19 +250,19 @@ theorem a321942_I1 : a321942_I 1 = 1 - OMA.S_oeis_a321942.G := by
 -- Part 3. Induction.
 
 theorem a321942_claim (m : ℕ) :
-    a321942_I (m + 1) * (m.factorial : ℝ) = (OMA.S_oeis_a321942.a (m + 1) : ℝ) -
-        (OMA.S_oeis_a321942.A000262 (m + 1) : ℝ) * OMA.S_oeis_a321942.G ∧
-      a321942_I (m + 2) * ((m + 1).factorial : ℝ) = (OMA.S_oeis_a321942.a (m + 2) : ℝ) -
-        (OMA.S_oeis_a321942.A000262 (m + 2) : ℝ) * OMA.S_oeis_a321942.G := by
+    a321942_I (m + 1) * (m.factorial : ℝ) = (a (m + 1) : ℝ) -
+        (A000262 (m + 1) : ℝ) * G ∧
+      a321942_I (m + 2) * ((m + 1).factorial : ℝ) = (a (m + 2) : ℝ) -
+        (A000262 (m + 2) : ℝ) * G := by
   induction m with
   | zero =>
     have h0 := a321942_I0
     have h1 := a321942_I1
     have r := a321942_rec 0
-    have L1 : OMA.S_oeis_a321942.A000262 1 = 1 := by decide +kernel
-    have L2 : OMA.S_oeis_a321942.A000262 2 = 3 := by decide +kernel
-    have a1 : OMA.S_oeis_a321942.a 1 = 1 := rfl
-    have a2 : OMA.S_oeis_a321942.a 2 = 2 := rfl
+    have L1 : A000262 1 = 1 := by decide +kernel
+    have L2 : A000262 2 = 3 := by decide +kernel
+    have a1 : a 1 = 1 := rfl
+    have a2 : a 2 = 2 := rfl
     simp only [Nat.zero_add] at r ⊢
     rw [L1, L2, a1, a2]
     push_cast at r ⊢
@@ -274,25 +275,25 @@ theorem a321942_claim (m : ℕ) :
     refine ⟨hP1, ?_⟩
     have r := a321942_rec (m + 1)
     simp only [show m + 1 + 1 = m + 2 from rfl, show m + 1 + 2 = m + 3 from rfl] at r ⊢
-    have ha0 : OMA.S_oeis_a321942.a (m + 3) = (2 * ((m : ℤ) + 3) - 1) * OMA.S_oeis_a321942.a (m + 2) -
-        (((m : ℤ) + 3) - 1) * (((m : ℤ) + 3) - 2) * OMA.S_oeis_a321942.a (m + 1) := by
+    have ha0 : a (m + 3) = (2 * ((m : ℤ) + 3) - 1) * a (m + 2) -
+        (((m : ℤ) + 3) - 1) * (((m : ℤ) + 3) - 2) * a (m + 1) := by
       first
         | rfl
-        | simp only [OMA.S_oeis_a321942.a]
-    have ha : ((OMA.S_oeis_a321942.a (m + 3) : ℤ) : ℝ) =
-        (2 * (m : ℝ) + 5) * (OMA.S_oeis_a321942.a (m + 2) : ℝ) -
-          ((m : ℝ) + 2) * ((m : ℝ) + 1) * (OMA.S_oeis_a321942.a (m + 1) : ℝ) := by
+        | simp only [a]
+    have ha : ((a (m + 3) : ℤ) : ℝ) =
+        (2 * (m : ℝ) + 5) * (a (m + 2) : ℝ) -
+          ((m : ℝ) + 2) * ((m : ℝ) + 1) * (a (m + 1) : ℝ) := by
       rw [ha0]
       push_cast
       ring
-    have hZ : (OMA.S_oeis_a321942.A000262 (m + 3) : ℤ) =
-        (2 * (m : ℤ) + 5) * (OMA.S_oeis_a321942.A000262 (m + 2) : ℤ) -
-          ((m : ℤ) + 2) * ((m : ℤ) + 1) * (OMA.S_oeis_a321942.A000262 (m + 1) : ℤ) := by
+    have hZ : (A000262 (m + 3) : ℤ) =
+        (2 * (m : ℤ) + 5) * (A000262 (m + 2) : ℤ) -
+          ((m : ℤ) + 2) * ((m : ℤ) + 1) * (A000262 (m + 1) : ℤ) := by
       have hq := a321942_Lrec m
       exact_mod_cast hq
-    have hL : (OMA.S_oeis_a321942.A000262 (m + 3) : ℝ) =
-        (2 * (m : ℝ) + 5) * (OMA.S_oeis_a321942.A000262 (m + 2) : ℝ) -
-          ((m : ℝ) + 2) * ((m : ℝ) + 1) * (OMA.S_oeis_a321942.A000262 (m + 1) : ℝ) := by
+    have hL : (A000262 (m + 3) : ℝ) =
+        (2 * (m : ℝ) + 5) * (A000262 (m + 2) : ℝ) -
+          ((m : ℝ) + 2) * ((m : ℝ) + 1) * (A000262 (m + 1) : ℝ) := by
       exact_mod_cast hZ
     have hf1 : ((m + 1).factorial : ℝ) = ((m : ℝ) + 1) * (m.factorial : ℝ) := by
       rw [Nat.factorial_succ]

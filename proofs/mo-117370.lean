@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_117370
 import Mathlib
+open OMA.S_mo_117370
 
 /-!
 Take a pair p of orders maximizing the endpoint distance and let alpha be the argument of its
@@ -15,20 +16,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_117370.main := by
   intro n turn hpos hsum
   -- general facts
   have hE : ∀ (len : Fin (n + 1) → ℝ) (s : Fin n → ℝ),
-      OMA.S_mo_117370.endpointSquared len s =
-        (∑ i, len i * Real.cos (OMA.S_mo_117370.heading s i)) ^ 2 +
-          (∑ i, len i * Real.sin (OMA.S_mo_117370.heading s i)) ^ 2 := by
+      endpointSquared len s =
+        (∑ i, len i * Real.cos (heading s i)) ^ 2 +
+          (∑ i, len i * Real.sin (heading s i)) ^ 2 := by
     intro len s
-    rw [OMA.S_mo_117370.endpointSquared, Complex.normSq_apply, Complex.re_sum, Complex.im_sum]
+    rw [endpointSquared, Complex.normSq_apply, Complex.re_sum, Complex.im_sum]
     simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
       sub_zero, add_zero]
     ring
   obtain ⟨D, hD⟩ : ∃ D : (Fin n → ℝ) → ℕ → ℝ,
       ∀ s l, D s l = if h : l < n then s ⟨l, h⟩ else 0 := ⟨_, fun _ _ => rfl⟩
   have hhead : ∀ (s : Fin n → ℝ) (m : ℕ) (hm : m < n + 1),
-      OMA.S_mo_117370.heading s ⟨m, hm⟩ = ∑ l ∈ Finset.range m, D s l := by
+      heading s ⟨m, hm⟩ = ∑ l ∈ Finset.range m, D s l := by
     intro s m hm
-    rw [OMA.S_mo_117370.heading]
+    rw [heading]
     calc ∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < m), s j
         = ∑ j : Fin n, (if j.val < m then D s j.val else 0) := by
           rw [Finset.sum_filter]
@@ -43,10 +44,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_117370.main := by
           simp only [Finset.mem_filter, Finset.mem_range]
           omega
   have hrange : ∀ (T : Equiv.Perm (Fin n)) (i : Fin (n + 1)),
-      0 ≤ OMA.S_mo_117370.heading (turn ∘ T) i ∧
-        OMA.S_mo_117370.heading (turn ∘ T) i ≤ ∑ j, turn j := by
+      0 ≤ heading (turn ∘ T) i ∧
+        heading (turn ∘ T) i ≤ ∑ j, turn j := by
     intro T i
-    rw [OMA.S_mo_117370.heading]
+    rw [heading]
     constructor
     · exact Finset.sum_nonneg fun j _ => (hpos _).le
     · calc ∑ j ∈ Finset.univ.filter (fun j : Fin n => j.val < i.val), (turn ∘ T) j
@@ -55,36 +56,36 @@ theorem OMA.solution : type_of% @OMA.S_mo_117370.main := by
               (fun j _ _ => (hpos _).le)
         _ = ∑ j, turn j := Equiv.sum_comp T turn
   have hS0 : 0 ≤ ∑ j, turn j := Finset.sum_nonneg fun j _ => (hpos j).le
-  have hlen : ∀ (L : Equiv.Perm (Fin (n + 1))) i, 1 ≤ OMA.S_mo_117370.orderedLength L i := by
+  have hlen : ∀ (L : Equiv.Perm (Fin (n + 1))) i, 1 ≤ orderedLength L i := by
     intro L i
-    rw [OMA.S_mo_117370.orderedLength]
+    rw [orderedLength]
     have := Nat.cast_nonneg (α := ℝ) (L i).val
     linarith
   -- the maximizer of the distance
   obtain ⟨p, hp⟩ := Finite.exists_max (fun p : Equiv.Perm (Fin (n + 1)) × Equiv.Perm (Fin n) =>
-    OMA.S_mo_117370.endpointSquared (OMA.S_mo_117370.orderedLength p.1) (turn ∘ p.2))
+    endpointSquared (orderedLength p.1) (turn ∘ p.2))
   obtain ⟨X, hX⟩ : ∃ X : Equiv.Perm (Fin (n + 1)) × Equiv.Perm (Fin n) → ℝ, ∀ q, X q =
-      ∑ i, OMA.S_mo_117370.orderedLength q.1 i *
-        Real.cos (OMA.S_mo_117370.heading (turn ∘ q.2) i) := ⟨_, fun _ => rfl⟩
+      ∑ i, orderedLength q.1 i *
+        Real.cos (heading (turn ∘ q.2) i) := ⟨_, fun _ => rfl⟩
   obtain ⟨Y, hY⟩ : ∃ Y : Equiv.Perm (Fin (n + 1)) × Equiv.Perm (Fin n) → ℝ, ∀ q, Y q =
-      ∑ i, OMA.S_mo_117370.orderedLength q.1 i *
-        Real.sin (OMA.S_mo_117370.heading (turn ∘ q.2) i) := ⟨_, fun _ => rfl⟩
+      ∑ i, orderedLength q.1 i *
+        Real.sin (heading (turn ∘ q.2) i) := ⟨_, fun _ => rfl⟩
   have hEXY : ∀ q : Equiv.Perm (Fin (n + 1)) × Equiv.Perm (Fin n),
-      OMA.S_mo_117370.endpointSquared (OMA.S_mo_117370.orderedLength q.1) (turn ∘ q.2) =
+      endpointSquared (orderedLength q.1) (turn ∘ q.2) =
         X q ^ 2 + Y q ^ 2 := by
     intro q
     rw [hE, hX, hY]
   have hX0 : 0 < X p := by
-    have hterm : ∀ i, 0 ≤ OMA.S_mo_117370.orderedLength p.1 i *
-        Real.cos (OMA.S_mo_117370.heading (turn ∘ p.2) i) := fun i =>
+    have hterm : ∀ i, 0 ≤ orderedLength p.1 i *
+        Real.cos (heading (turn ∘ p.2) i) := fun i =>
       mul_nonneg (by linarith [hlen p.1 i])
         (Real.cos_nonneg_of_mem_Icc ⟨by linarith [(hrange p.2 i).1, Real.pi_pos],
           by linarith [(hrange p.2 i).2]⟩)
-    have h0 : OMA.S_mo_117370.orderedLength p.1 ⟨0, by omega⟩ *
-        Real.cos (OMA.S_mo_117370.heading (turn ∘ p.2) ⟨0, by omega⟩) ≤ X p := by
+    have h0 : orderedLength p.1 ⟨0, by omega⟩ *
+        Real.cos (heading (turn ∘ p.2) ⟨0, by omega⟩) ≤ X p := by
       rw [hX]
-      exact Finset.single_le_sum (f := fun i => OMA.S_mo_117370.orderedLength p.1 i *
-        Real.cos (OMA.S_mo_117370.heading (turn ∘ p.2) i)) (fun i _ => hterm i)
+      exact Finset.single_le_sum (f := fun i => orderedLength p.1 i *
+        Real.cos (heading (turn ∘ p.2) i)) (fun i _ => hterm i)
         (Finset.mem_univ _)
     rw [hhead, Finset.sum_range_zero, Real.cos_zero, mul_one] at h0
     linarith [hlen p.1 ⟨0, by omega⟩]
@@ -120,14 +121,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_117370.main := by
     have hsinneg : Real.sin ((∑ j, turn j) - Complex.arg z) < 0 :=
       Real.sin_neg_of_neg_of_neg_pi_lt (by linarith) (by linarith [Real.pi_pos])
     have key : Real.sin (∑ j, turn j) * X p - Real.cos (∑ j, turn j) * Y p =
-        ∑ i, OMA.S_mo_117370.orderedLength p.1 i *
-          Real.sin ((∑ j, turn j) - OMA.S_mo_117370.heading (turn ∘ p.2) i) := by
+        ∑ i, orderedLength p.1 i *
+          Real.sin ((∑ j, turn j) - heading (turn ∘ p.2) i) := by
       rw [hX, hY, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Real.sin_sub]
       ring
-    have hnn : 0 ≤ ∑ i, OMA.S_mo_117370.orderedLength p.1 i *
-        Real.sin ((∑ j, turn j) - OMA.S_mo_117370.heading (turn ∘ p.2) i) :=
+    have hnn : 0 ≤ ∑ i, orderedLength p.1 i *
+        Real.sin ((∑ j, turn j) - heading (turn ∘ p.2) i) :=
       Finset.sum_nonneg fun i _ => mul_nonneg (by linarith [hlen p.1 i])
         (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith [(hrange p.2 i).2])
           (by linarith [(hrange p.2 i).1, Real.pi_pos]))
@@ -139,10 +140,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_117370.main := by
     linarith
   -- the projection
   obtain ⟨f, hf⟩ : ∃ f : Equiv.Perm (Fin (n + 1)) × Equiv.Perm (Fin n) → ℝ, ∀ q, f q =
-      ∑ i, OMA.S_mo_117370.orderedLength q.1 i *
-        Real.cos (OMA.S_mo_117370.heading (turn ∘ q.2) i - Complex.arg z) := ⟨_, fun _ => rfl⟩
-  have hf2 : ∀ L T, f (L, T) = ∑ i, OMA.S_mo_117370.orderedLength L i *
-      Real.cos (OMA.S_mo_117370.heading (turn ∘ T) i - Complex.arg z) := fun L T => hf (L, T)
+      ∑ i, orderedLength q.1 i *
+        Real.cos (heading (turn ∘ q.2) i - Complex.arg z) := ⟨_, fun _ => rfl⟩
+  have hf2 : ∀ L T, f (L, T) = ∑ i, orderedLength L i *
+      Real.cos (heading (turn ∘ T) i - Complex.arg z) := fun L T => hf (L, T)
   have hfXY : ∀ q, f q = X q * Real.cos (Complex.arg z) + Y q * Real.sin (Complex.arg z) := by
     intro q
     rw [hf, hX, hY, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
@@ -157,11 +158,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_117370.main := by
   obtain ⟨q, hq⟩ := Finite.exists_max f
   have hfq : ‖z‖ ≤ f q := hfp ▸ hq p
   have hEq : ∀ y : Equiv.Perm (Fin (n + 1)) × Equiv.Perm (Fin n),
-      OMA.S_mo_117370.endpointSquared (OMA.S_mo_117370.orderedLength y.1) (turn ∘ y.2) ≤
-        OMA.S_mo_117370.endpointSquared (OMA.S_mo_117370.orderedLength q.1) (turn ∘ q.2) := by
+      endpointSquared (orderedLength y.1) (turn ∘ y.2) ≤
+        endpointSquared (orderedLength q.1) (turn ∘ q.2) := by
     intro y
     refine le_trans (hp y) ?_
-    show OMA.S_mo_117370.endpointSquared (OMA.S_mo_117370.orderedLength p.1) (turn ∘ p.2) ≤ _
+    show endpointSquared (orderedLength p.1) (turn ∘ p.2) ≤ _
     rw [hEXY, hEXY]
     have hsc := Real.sin_sq_add_cos_sq (Complex.arg z)
     have e : (X q * Real.cos (Complex.arg z) + Y q * Real.sin (Complex.arg z)) ^ 2 +
@@ -275,7 +276,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_117370.main := by
             ring
     have hswapf : ∀ c (hc : c + 1 < n),
         f (q.1, (Equiv.swap (⟨c, by omega⟩ : Fin n) ⟨c + 1, hc⟩).trans q.2) - f q =
-          OMA.S_mo_117370.orderedLength q.1 ⟨c + 1, by omega⟩ *
+          orderedLength q.1 ⟨c + 1, by omega⟩ *
             (Real.cos (H c + D (turn ∘ q.2) (c + 1) - Complex.arg z) -
               Real.cos (H c + D (turn ∘ q.2) c - Complex.arg z)) := by
       intro c hc
@@ -349,15 +350,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_117370.main := by
       rintro rfl
       exact lt_irrefl _ hc
     have hdiff : f ((Equiv.swap i j).trans q.1, q.2) - f q =
-        (OMA.S_mo_117370.orderedLength q.1 i - OMA.S_mo_117370.orderedLength q.1 j) *
-          (Real.cos (OMA.S_mo_117370.heading (turn ∘ q.2) j - Complex.arg z) -
-            Real.cos (OMA.S_mo_117370.heading (turn ∘ q.2) i - Complex.arg z)) := by
+        (orderedLength q.1 i - orderedLength q.1 j) *
+          (Real.cos (heading (turn ∘ q.2) j - Complex.arg z) -
+            Real.cos (heading (turn ∘ q.2) i - Complex.arg z)) := by
       rw [hf q, hf2, ← Finset.sum_sub_distrib, Fintype.sum_eq_add i j hij]
-      · simp only [OMA.S_mo_117370.orderedLength, Equiv.trans_apply, Equiv.swap_apply_left,
+      · simp only [orderedLength, Equiv.trans_apply, Equiv.swap_apply_left,
           Equiv.swap_apply_right]
         ring
       · intro x hx
-        simp only [OMA.S_mo_117370.orderedLength, Equiv.trans_apply,
+        simp only [orderedLength, Equiv.trans_apply,
           Equiv.swap_apply_of_ne_of_ne hx.1 hx.2, sub_self]
     have hqq := hq ((Equiv.swap i j).trans q.1, q.2)
     have := mul_pos (sub_pos.2 hl) (sub_pos.2 hc)

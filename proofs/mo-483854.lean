@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_483854
 import Mathlib
+open OMA.S_mo_483854
 
 namespace OMAH
 open Matrix Finset
@@ -31,13 +32,13 @@ theorem altq {n : ℕ} {K : Type} [CommRing K] (A : Matrix (Fin n) (Fin n) K)
   · intro p _; simp
 
 theorem part1 : (∀ (n : ℕ) (K : Type 0) [CommRing K] (g h A : Matrix (Fin n) (Fin n) K),
-      (OMA.S_mo_483854.IsAlt A → OMA.S_mo_483854.IsAlt (OMA.S_mo_483854.congAct g A)) ∧
-      OMA.S_mo_483854.congAct 1 A = A ∧
-      OMA.S_mo_483854.congAct (g * h) A = OMA.S_mo_483854.congAct g (OMA.S_mo_483854.congAct h A)) := by
+      (IsAlt A → IsAlt (congAct g A)) ∧
+      congAct 1 A = A ∧
+      congAct (g * h) A = congAct g (congAct h A)) := by
   intro n K _ g h A
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨h1, h2⟩
-    unfold OMA.S_mo_483854.congAct
+    unfold congAct
     have e : ∀ i j, (g * A * gᵀ) i j = ∑ k, ∑ l, g i k * A k l * g j l := by
       intro i j
       simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
@@ -49,40 +50,40 @@ theorem part1 : (∀ (n : ℕ) (K : Type 0) [CommRing K] (g h A : Matrix (Fin n)
       refine Finset.sum_congr rfl (fun l _ => ?_)
       rw [h1 l k]; ring
     · rw [e]; exact altq A h1 h2 (g i)
-  · simp [OMA.S_mo_483854.congAct]
-  · simp [OMA.S_mo_483854.congAct, Matrix.transpose_mul, Matrix.mul_assoc]
+  · simp [congAct]
+  · simp [congAct, Matrix.transpose_mul, Matrix.mul_assoc]
 
 theorem part2 : (∀ (n : ℕ) (K : Type 0) [CommRing K] (c : K) (A : Matrix (Fin n) (Fin n) K),
-      OMA.S_mo_483854.congAct (c • (1 : Matrix (Fin n) (Fin n) K)) A = (c * c) • A ∧
-      OMA.S_mo_483854.lieCong (c • (1 : Matrix (Fin n) (Fin n) K)) A = (2 * c) • A) := by
+      congAct (c • (1 : Matrix (Fin n) (Fin n) K)) A = (c * c) • A ∧
+      lieCong (c • (1 : Matrix (Fin n) (Fin n) K)) A = (2 * c) • A) := by
   intro n K _ c A
   constructor
-  · simp [OMA.S_mo_483854.congAct, Matrix.transpose_smul, smul_smul]
-  · simp [OMA.S_mo_483854.lieCong, Matrix.transpose_smul, two_mul, add_smul]
+  · simp [congAct, Matrix.transpose_smul, smul_smul]
+  · simp [lieCong, Matrix.transpose_smul, two_mul, add_smul]
 
 theorem part3 : (∀ (n : ℕ) (K : Type 0) [CommRing K] (g A B : Matrix (Fin n) (Fin n) K),
-      OMA.S_mo_483854.altPairing (OMA.S_mo_483854.congAct g A) B =
-        OMA.S_mo_483854.altPairing A (OMA.S_mo_483854.congAct g.transpose B)) := by
+      altPairing (congAct g A) B =
+        altPairing A (congAct g.transpose B)) := by
   intro n K _ g A B
   have pairing_trace : ∀ (A B : Matrix (Fin n) (Fin n) K),
-    OMA.S_mo_483854.altPairing A B = Matrix.trace (Aᵀ * B) := by
+    altPairing A B = Matrix.trace (Aᵀ * B) := by
     intro A B
-    simp only [OMA.S_mo_483854.altPairing, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+    simp only [altPairing, Matrix.trace, Matrix.diag, Matrix.mul_apply,
       Matrix.transpose_apply]
     rw [Finset.sum_comm]
   rw [pairing_trace, pairing_trace]
-  simp only [OMA.S_mo_483854.congAct, Matrix.transpose_mul, Matrix.transpose_transpose,
+  simp only [congAct, Matrix.transpose_mul, Matrix.transpose_transpose,
     Matrix.mul_assoc]
   rw [Matrix.trace_mul_comm g]
   simp only [Matrix.mul_assoc]
 
 theorem part4 : (∀ (n k : ℕ), k ≤ n * (n - 1) / 2 →
-      OMA.S_mo_483854.naiveModuliBound n (n * (n - 1) / 2 - k) = OMA.S_mo_483854.naiveModuliBound n k) ∧
+      naiveModuliBound n (n * (n - 1) / 2 - k) = naiveModuliBound n k) ∧
     (∀ (n k : ℕ), 6 ≤ n → 3 ≤ k → k + 3 ≤ n * (n - 1) / 2 →
-      1 ≤ OMA.S_mo_483854.naiveModuliBound n k) ∧
-    (OMA.S_mo_483854.naiveModuliBound 5 5 = 1 ∧
-      (∀ n : ℕ, 2 ≤ n → OMA.S_mo_483854.naiveModuliBound n 1 ≤ 0) ∧
-      (∀ n : ℕ, 3 ≤ n → OMA.S_mo_483854.naiveModuliBound n 2 < 0)) := by
+      1 ≤ naiveModuliBound n k) ∧
+    (naiveModuliBound 5 5 = 1 ∧
+      (∀ n : ℕ, 2 ≤ n → naiveModuliBound n 1 ≤ 0) ∧
+      (∀ n : ℕ, 3 ≤ n → naiveModuliBound n 2 < 0)) := by
   have hN : ∀ n : ℕ, n ≥ 1 → (2 : ℤ) * ((n * (n - 1) / 2 : ℕ) : ℤ) = (n : ℤ) * ((n : ℤ) - 1) := by
     intro n hn
     have h := Nat.div_mul_cancel (Nat.even_mul_pred_self n).two_dvd
@@ -93,11 +94,11 @@ theorem part4 : (∀ (n k : ℕ), k ≤ n * (n - 1) / 2 →
     linarith
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro n k hk
-    unfold OMA.S_mo_483854.naiveModuliBound
+    unfold naiveModuliBound
     rw [Nat.cast_sub hk]
     ring
   · intro n k hn hk hkN
-    unfold OMA.S_mo_483854.naiveModuliBound
+    unfold naiveModuliBound
     have h2 := hN n (by omega)
     set N : ℕ := n * (n - 1) / 2
     have hk' : (k : ℤ) + 3 ≤ (N : ℤ) := by exact_mod_cast hkN
@@ -107,13 +108,13 @@ theorem part4 : (∀ (n k : ℕ), k ≤ n * (n - 1) / 2 →
       mul_nonneg (sub_nonneg.mpr hn6) (by linarith : (0:ℤ) ≤ n + 3)]
   · decide
   · intro n hn
-    unfold OMA.S_mo_483854.naiveModuliBound
+    unfold naiveModuliBound
     have h2 := hN n (by omega)
     have : (2 : ℤ) ≤ n := by exact_mod_cast hn
     simp only [Nat.cast_one]
     nlinarith
   · intro n hn
-    unfold OMA.S_mo_483854.naiveModuliBound
+    unfold naiveModuliBound
     have h2 := hN n (by omega)
     have : (3 : ℤ) ≤ n := by exact_mod_cast hn
     simp only [Nat.cast_ofNat]
@@ -121,10 +122,10 @@ theorem part4 : (∀ (n k : ℕ), k ≤ n * (n - 1) / 2 →
 
 theorem part5 : (∀ (r : ℕ) (K : Type 0) [CommRing K] (c : K)
       (A B C D : Matrix (Fin r) (Fin r) K),
-      OMA.S_mo_483854.lieCong (Matrix.fromBlocks A B C D) (OMA.S_mo_483854.sympJ r K) = c • OMA.S_mo_483854.sympJ r K ↔
+      lieCong (Matrix.fromBlocks A B C D) (sympJ r K) = c • sympJ r K ↔
         (B.transpose = B ∧ C.transpose = C ∧ A + D.transpose = c • 1)) := by
   intro r K _ c A B C D
-  simp only [OMA.S_mo_483854.lieCong, OMA.S_mo_483854.sympJ, Matrix.fromBlocks_transpose,
+  simp only [lieCong, sympJ, Matrix.fromBlocks_transpose,
     Matrix.fromBlocks_multiply, Matrix.fromBlocks_add, Matrix.fromBlocks_smul, Matrix.fromBlocks_inj]
   simp only [Matrix.mul_zero, Matrix.mul_one, Matrix.mul_neg, Matrix.zero_mul, Matrix.one_mul,
     Matrix.neg_mul, add_zero, zero_add, smul_zero, smul_neg]
@@ -145,15 +146,15 @@ theorem part5 : (∀ (r : ℕ) (K : Type 0) [CommRing K] (c : K)
 theorem p5a : (∀ (n : ℕ) (K : Type 0) [CommRing K]
       (A Ainv B g ginv : Matrix (Fin n) (Fin n) K),
       A * Ainv = 1 → Ainv * A = 1 → g * ginv = 1 → ginv * g = 1 →
-      let Ag := OMA.S_mo_483854.congAct g A
-      let Bg := OMA.S_mo_483854.congAct g B
+      let Ag := congAct g A
+      let Bg := congAct g B
       let Aginv := ginv.transpose * Ainv * ginv
       Ag * Aginv = 1 ∧ Aginv * Ag = 1 ∧
       Aginv * Bg = ginv.transpose * (Ainv * B) * g.transpose) := by
   intro n K _ A Ainv B g ginv h1 h2 h3 h4
   have t1 : gᵀ * ginvᵀ = 1 := by rw [← Matrix.transpose_mul, h4, Matrix.transpose_one]
   have t2 : ginvᵀ * gᵀ = 1 := by rw [← Matrix.transpose_mul, h3, Matrix.transpose_one]
-  simp only [OMA.S_mo_483854.congAct]
+  simp only [congAct]
   refine ⟨?_, ?_, ?_⟩
   · calc g * A * gᵀ * (ginvᵀ * Ainv * ginv) = g * (A * (gᵀ * ginvᵀ) * Ainv) * ginv := by
           simp only [Matrix.mul_assoc]
@@ -166,11 +167,11 @@ theorem p5a : (∀ (n : ℕ) (K : Type 0) [CommRing K]
       _ = _ := by rw [h4, Matrix.mul_one]
 
 theorem p5b : (∀ (r : ℕ) (K : Type 0) [CommRing K] (lam : Fin r → K),
-      OMA.S_mo_483854.sympJ r K * (-OMA.S_mo_483854.sympJ r K) = 1 ∧
-      (-OMA.S_mo_483854.sympJ r K) * OMA.S_mo_483854.pencilB lam =
+      sympJ r K * (-sympJ r K) = 1 ∧
+      (-sympJ r K) * pencilB lam =
         Matrix.fromBlocks (Matrix.diagonal lam) 0 0 (Matrix.diagonal lam)) := by
   intro r K _ lam
-  simp [OMA.S_mo_483854.sympJ, OMA.S_mo_483854.pencilB, Matrix.fromBlocks_neg,
+  simp [sympJ, pencilB, Matrix.fromBlocks_neg,
     Matrix.fromBlocks_multiply, Matrix.fromBlocks_one]
 
 theorem mob {K : Type} [Field K] (a b c d x y : K) (hx : c * x + d ≠ 0) (hy : c * y + d ≠ 0) :
@@ -182,19 +183,19 @@ theorem p5c : (∀ (K : Type 0) [Field K] (a b c d x₁ x₂ x₃ x₄ : K),
       a * d - b * c ≠ 0 →
       c * x₁ + d ≠ 0 → c * x₂ + d ≠ 0 → c * x₃ + d ≠ 0 → c * x₄ + d ≠ 0 →
       x₁ ≠ x₄ → x₂ ≠ x₃ →
-      OMA.S_mo_483854.crossRatio ((a * x₁ + b) / (c * x₁ + d)) ((a * x₂ + b) / (c * x₂ + d))
+      crossRatio ((a * x₁ + b) / (c * x₁ + d)) ((a * x₂ + b) / (c * x₂ + d))
         ((a * x₃ + b) / (c * x₃ + d)) ((a * x₄ + b) / (c * x₄ + d)) =
-      OMA.S_mo_483854.crossRatio x₁ x₂ x₃ x₄) := by
+      crossRatio x₁ x₂ x₃ x₄) := by
   intro K _ a b c d x₁ x₂ x₃ x₄ hD h1 h2 h3 h4 h14 h23
-  unfold OMA.S_mo_483854.crossRatio
+  unfold crossRatio
   rw [mob a b c d _ _ h1 h3, mob a b c d _ _ h2 h4, mob a b c d _ _ h1 h4, mob a b c d _ _ h2 h3]
   have e14 : x₁ - x₄ ≠ 0 := sub_ne_zero.mpr h14
   have e23 : x₂ - x₃ ≠ 0 := sub_ne_zero.mpr h23
   field_simp
 
 theorem cr {K : Type} [Field K] (s : K) (h2 : (2:K) ≠ 0) (hs : s + 1 ≠ 0) :
-    OMA.S_mo_483854.crossRatio 1 (-1) 0 ((s - 1) / (s + 1)) = s := by
-  unfold OMA.S_mo_483854.crossRatio
+    crossRatio 1 (-1) 0 ((s - 1) / (s + 1)) = s := by
+  unfold crossRatio
   rw [show (1:K) - (s-1)/(s+1) = 2/(s+1) by field_simp; ring,
     show (-1:K) - (s-1)/(s+1) = -(2*s)/(s+1) by field_simp; ring]
   field_simp
@@ -204,7 +205,7 @@ theorem p5d : (∀ (K : Type 0) [Field K] (r : ℕ) (t : Fin (r - 3) → K),
       (2 : K) ≠ 0 → (∀ j, t j + 1 ≠ 0) →
       ∃ (lam : Fin r → K),
         ∀ (j : Fin (r - 3)) (h0 : 0 < r) (h1 : 1 < r) (h2 : 2 < r) (hj : j.val + 3 < r),
-          OMA.S_mo_483854.crossRatio (lam ⟨0, h0⟩) (lam ⟨1, h1⟩) (lam ⟨2, h2⟩) (lam ⟨j.val + 3, hj⟩) = t j) := by
+          crossRatio (lam ⟨0, h0⟩) (lam ⟨1, h1⟩) (lam ⟨2, h2⟩) (lam ⟨j.val + 3, hj⟩) = t j) := by
   intro K _ r t h2 ht
   refine ⟨fun i => if h : 3 ≤ i.val then (t ⟨i.val - 3, by omega⟩ - 1) / (t ⟨i.val - 3, by omega⟩ + 1)
     else if i.val = 0 then 1 else if i.val = 1 then -1 else 0, ?_⟩
@@ -236,12 +237,12 @@ theorem p6 : (∀ (r : ℕ) (K : Type 0) [CommRing K] [IsDomain K]
       (lam : Fin r → K) (A B C D : Matrix (Fin r) (Fin r) K),
       (2 : K) ≠ 0 →
       (∀ i j : Fin r, i ≠ j → lam i ≠ lam j) →
-      ((OMA.S_mo_483854.lieCong (Matrix.fromBlocks A B C D) (OMA.S_mo_483854.sympJ r K) = 0 ∧
-        OMA.S_mo_483854.lieCong (Matrix.fromBlocks A B C D) (OMA.S_mo_483854.pencilB lam) = 0) ↔
+      ((lieCong (Matrix.fromBlocks A B C D) (sympJ r K) = 0 ∧
+        lieCong (Matrix.fromBlocks A B C D) (pencilB lam) = 0) ↔
       ((∀ i j : Fin r, i ≠ j → A i j = 0 ∧ B i j = 0 ∧ C i j = 0 ∧ D i j = 0) ∧
         (∀ i : Fin r, D i i = -A i i)))) := by
   intro r K _ _ lam A B C D _ hlam
-  simp only [OMA.S_mo_483854.lieCong, OMA.S_mo_483854.sympJ, OMA.S_mo_483854.pencilB,
+  simp only [lieCong, sympJ, pencilB,
     Matrix.fromBlocks_transpose,
     Matrix.fromBlocks_multiply, Matrix.fromBlocks_add, ← Matrix.fromBlocks_zero,
     Matrix.fromBlocks_inj]

@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_403778
 import Mathlib
+open OMA.S_mo_403778
 
 theorem OMA.W258.zs {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (v : Fin 4 → V)
     (c : Fin 4 → ℝ) (hc : ∑ i, c i = 0) (hv : ∀ i j, ‖v i - v j‖ ≤ 1) :
@@ -52,8 +53,8 @@ theorem OMA.W258.zs {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (v : 
     exact hP0
   · exact le_of_mul_le_mul_left hb h
 
-theorem OMA.W258.partA (v : OMA.S_mo_403778.Vertices) (hv : OMA.S_mo_403778.unitTetrahedron v) :
-    dist (OMA.S_mo_403778.wireCenter v) (OMA.S_mo_403778.solidCenter v) < 1 / 4 := by
+theorem OMA.W258.partA (v : Vertices) (hv : unitTetrahedron v) :
+    dist (wireCenter v) (solidCenter v) < 1 / 4 := by
   obtain ⟨hinj, -, hle, -⟩ := hv
   have hpos : ∀ i j, i ≠ j → 0 < dist (v i) (v j) := fun i j h => dist_pos.mpr (hinj.ne h)
   have p01 := hpos 0 1 (by decide)
@@ -68,34 +69,34 @@ theorem OMA.W258.partA (v : OMA.S_mo_403778.Vertices) (hv : OMA.S_mo_403778.unit
   have t12 : dist (v 1) (v 2) ≤ dist (v 0) (v 1) + dist (v 0) (v 2) := dist_triangle_left _ _ _
   have t13 : dist (v 1) (v 3) ≤ dist (v 0) (v 1) + dist (v 0) (v 3) := dist_triangle_left _ _ _
   have t23 : dist (v 2) (v 3) ≤ dist (v 0) (v 2) + dist (v 0) (v 3) := dist_triangle_left _ _ _
-  have I0 : OMA.S_mo_403778.incident v 0 =
+  have I0 : incident v 0 =
       dist (v 0) (v 1) + dist (v 0) (v 2) + dist (v 0) (v 3) := by
-    simp only [OMA.S_mo_403778.incident, Fin.sum_univ_four, dist_self]
+    simp only [incident, Fin.sum_univ_four, dist_self]
     ring
-  have I1 : OMA.S_mo_403778.incident v 1 =
+  have I1 : incident v 1 =
       dist (v 0) (v 1) + dist (v 1) (v 2) + dist (v 1) (v 3) := by
-    simp only [OMA.S_mo_403778.incident, Fin.sum_univ_four, dist_self]
+    simp only [incident, Fin.sum_univ_four, dist_self]
     rw [dist_comm (v 1) (v 0)]
     ring
-  have I2 : OMA.S_mo_403778.incident v 2 =
+  have I2 : incident v 2 =
       dist (v 0) (v 2) + dist (v 1) (v 2) + dist (v 2) (v 3) := by
-    simp only [OMA.S_mo_403778.incident, Fin.sum_univ_four, dist_self]
+    simp only [incident, Fin.sum_univ_four, dist_self]
     rw [dist_comm (v 2) (v 0), dist_comm (v 2) (v 1)]
     ring
-  have I3 : OMA.S_mo_403778.incident v 3 =
+  have I3 : incident v 3 =
       dist (v 0) (v 3) + dist (v 1) (v 3) + dist (v 2) (v 3) := by
-    simp only [OMA.S_mo_403778.incident, Fin.sum_univ_four, dist_self]
+    simp only [incident, Fin.sum_univ_four, dist_self]
     rw [dist_comm (v 3) (v 0), dist_comm (v 3) (v 1), dist_comm (v 3) (v 2)]
     ring
-  set T : ℝ := ∑ i, OMA.S_mo_403778.incident v i with hTdef
-  have hT : T = OMA.S_mo_403778.incident v 0 + OMA.S_mo_403778.incident v 1 +
-      OMA.S_mo_403778.incident v 2 + OMA.S_mo_403778.incident v 3 := Fin.sum_univ_four _
+  set T : ℝ := ∑ i, incident v i with hTdef
+  have hT : T = incident v 0 + incident v 1 +
+      incident v 2 + incident v 3 := Fin.sum_univ_four _
   have hTpos : 0 < T := by rw [hT, I0, I1, I2, I3]; linarith
-  set c : Fin 4 → ℝ := fun i => OMA.S_mo_403778.incident v i - T / 4 with hcdef
-  have hdiff : OMA.S_mo_403778.wireCenter v - OMA.S_mo_403778.solidCenter v =
+  set c : Fin 4 → ℝ := fun i => incident v i - T / 4 with hcdef
+  have hdiff : wireCenter v - solidCenter v =
       T⁻¹ • ∑ i, c i • v i := by
     have e : (∑ i, c i • v i) =
-        ∑ i, OMA.S_mo_403778.incident v i • v i - (T / 4) • ∑ i, v i := by
+        ∑ i, incident v i • v i - (T / 4) • ∑ i, v i := by
       simp only [c, sub_smul, Finset.sum_sub_distrib, Finset.smul_sum]
     rw [e, smul_sub, smul_smul, show T⁻¹ * (T / 4) = 1 / 4 by field_simp]
     rfl
@@ -137,14 +138,14 @@ theorem OMA.W258.partA (v : OMA.S_mo_403778.Vertices) (hv : OMA.S_mo_403778.unit
 
 
 set_option maxHeartbeats 1000000 in
-theorem OMA.W258.partB : ∀ ε : ℝ, 0 < ε → ∃ v : OMA.S_mo_403778.Vertices,
-    OMA.S_mo_403778.unitTetrahedron v ∧
-      1/4 - ε < dist (OMA.S_mo_403778.wireCenter v) (OMA.S_mo_403778.solidCenter v) := by
+theorem OMA.W258.partB : ∀ ε : ℝ, 0 < ε → ∃ v : Vertices,
+    unitTetrahedron v ∧
+      1/4 - ε < dist (wireCenter v) (solidCenter v) := by
   intro ε hε
   obtain ⟨δ, hδ0, hδ1, hδε⟩ : ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 4 ∧ δ ≤ ε / 4 :=
     ⟨min (ε / 4) (1 / 4), lt_min (by linarith) (by norm_num), min_le_right _ _,
       min_le_left _ _⟩
-  obtain ⟨v, hvdef⟩ : ∃ v : OMA.S_mo_403778.Vertices,
+  obtain ⟨v, hvdef⟩ : ∃ v : Vertices,
       v = ![!₂[0, 0, 0], !₂[1, 0, 0], !₂[1 - δ, δ, 0], !₂[1 - δ, 0, δ]] := ⟨_, rfl⟩
   have e01 : dist (v 0) (v 1) ^ 2 = 1 := by
     simp [hvdef, EuclideanSpace.dist_sq_eq, Fin.sum_univ_three, Real.dist_eq, sq_abs] <;> ring
@@ -210,46 +211,46 @@ theorem OMA.W258.partB : ∀ ε : ℝ, 0 < ε → ∃ v : OMA.S_mo_403778.Vertic
     have := hp i j hne
     rw [h, dist_self] at this
     exact lt_irrefl _ this
-  · simp [OMA.S_mo_403778.nondegenerate, hvdef]
+  · simp [nondegenerate, hvdef]
     positivity
-  · have hwc : ∀ u : OMA.S_mo_403778.Vertices, (OMA.S_mo_403778.wireCenter u) 0 =
-        (∑ i, OMA.S_mo_403778.incident u i)⁻¹ * ∑ i, OMA.S_mo_403778.incident u i * u i 0 := by
+  · have hwc : ∀ u : Vertices, (wireCenter u) 0 =
+        (∑ i, incident u i)⁻¹ * ∑ i, incident u i * u i 0 := by
       intro u
-      simp [OMA.S_mo_403778.wireCenter]
-    have hsc : ∀ u : OMA.S_mo_403778.Vertices, (OMA.S_mo_403778.solidCenter u) 0 =
+      simp [wireCenter]
+    have hsc : ∀ u : Vertices, (solidCenter u) 0 =
         (1 / 4) * ∑ i, u i 0 := by
       intro u
-      simp [OMA.S_mo_403778.solidCenter]
+      simp [solidCenter]
     have c0 : v 0 0 = 0 := by simp [hvdef]
     have c1 : v 1 0 = 1 := by simp [hvdef]
     have c2 : v 2 0 = 1 - δ := by simp [hvdef]
     have c3 : v 3 0 = 1 - δ := by simp [hvdef]
-    have hproj : ∀ x y : OMA.S_mo_403778.Point, |x 0 - y 0| ≤ dist x y := by
+    have hproj : ∀ x y : Point, |x 0 - y 0| ≤ dist x y := by
       intro x y
       rw [EuclideanSpace.dist_eq]
       apply Real.abs_le_sqrt
       simp only [Fin.sum_univ_three, Real.dist_eq, sq_abs]
       nlinarith [sq_nonneg (x 1 - y 1), sq_nonneg (x 2 - y 2)]
-    have I0 : OMA.S_mo_403778.incident v 0 =
+    have I0 : incident v 0 =
         dist (v 0) (v 1) + dist (v 0) (v 2) + dist (v 0) (v 3) := by
-      simp only [OMA.S_mo_403778.incident, Fin.sum_univ_four, dist_self]
+      simp only [incident, Fin.sum_univ_four, dist_self]
       ring
-    have I1 : OMA.S_mo_403778.incident v 1 =
+    have I1 : incident v 1 =
         dist (v 0) (v 1) + dist (v 1) (v 2) + dist (v 1) (v 3) := by
-      simp only [OMA.S_mo_403778.incident, Fin.sum_univ_four, dist_self]
+      simp only [incident, Fin.sum_univ_four, dist_self]
       rw [dist_comm (v 1) (v 0)]
       ring
-    have I2 : OMA.S_mo_403778.incident v 2 =
+    have I2 : incident v 2 =
         dist (v 0) (v 2) + dist (v 1) (v 2) + dist (v 2) (v 3) := by
-      simp only [OMA.S_mo_403778.incident, Fin.sum_univ_four, dist_self]
+      simp only [incident, Fin.sum_univ_four, dist_self]
       rw [dist_comm (v 2) (v 0), dist_comm (v 2) (v 1)]
       ring
-    have I3 : OMA.S_mo_403778.incident v 3 =
+    have I3 : incident v 3 =
         dist (v 0) (v 3) + dist (v 1) (v 3) + dist (v 2) (v 3) := by
-      simp only [OMA.S_mo_403778.incident, Fin.sum_univ_four, dist_self]
+      simp only [incident, Fin.sum_univ_four, dist_self]
       rw [dist_comm (v 3) (v 0), dist_comm (v 3) (v 1), dist_comm (v 3) (v 2)]
       ring
-    have hd := hproj (OMA.S_mo_403778.wireCenter v) (OMA.S_mo_403778.solidCenter v)
+    have hd := hproj (wireCenter v) (solidCenter v)
     rw [hwc, hsc] at hd
     simp only [Fin.sum_univ_four, c0, c1, c2, c3, I0, I1, I2, I3] at hd
     generalize dist (v 0) (v 1) = a01 at *

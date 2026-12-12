@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a192205
+open OMA.S_oeis_a192205
 open Finset Nat Real Polynomial Filter Complex
 
 /-!
@@ -29,8 +30,8 @@ private lemma M_sq : M ^ 2 = 256 / 27 := by
   rw [div_pow, mul_pow, sq_sqrt (by norm_num)]
   norm_num
 
-private lemma P_natDegree : OMA.S_oeis_a192205.P.natDegree ≤ 3 := by
-  rw [OMA.S_oeis_a192205.P]
+private lemma P_natDegree : P.natDegree ≤ 3 := by
+  rw [P]
   have h1 : (1 - Polynomial.X - Polynomial.X ^ 2 : ℂ[X]).natDegree ≤ 2 := by
     refine le_trans (natDegree_sub_le _ _) (max_le ?_ ?_)
     · refine le_trans (natDegree_sub_le _ _) (max_le ?_ ?_)
@@ -41,16 +42,16 @@ private lemma P_natDegree : OMA.S_oeis_a192205.P.natDegree ≤ 3 := by
   exact natDegree_X_pow_le 3
 
 private lemma P_pow_eval_sum (n : ℕ) (z : ℂ) :
-    (OMA.S_oeis_a192205.P ^ n).eval z =
-      ∑ i ∈ range (3 * n + 1), (OMA.S_oeis_a192205.P ^ n).coeff i * z ^ i := by
-  have hdeg : (OMA.S_oeis_a192205.P ^ n).natDegree < 3 * n + 1 :=
+    (P ^ n).eval z =
+      ∑ i ∈ range (3 * n + 1), (P ^ n).coeff i * z ^ i := by
+  have hdeg : (P ^ n).natDegree < 3 * n + 1 :=
     lt_of_le_of_lt (le_trans natDegree_pow_le (mul_le_mul_left n P_natDegree))
       (by omega)
   exact eval_eq_sum_range' hdeg z
 
 private lemma P_eval_factored (z : ℂ) :
-    OMA.S_oeis_a192205.P.eval z = (1 - z) ^ 2 * (1 + z) := by
-  simp [OMA.S_oeis_a192205.P]
+    P.eval z = (1 - z) ^ 2 * (1 + z) := by
+  simp [P]
   ring
 
 private lemma mul_star_self_eq_normSq (z : ℂ) : z * star z = (normSq z : ℂ) := by
@@ -58,7 +59,7 @@ private lemma mul_star_self_eq_normSq (z : ℂ) : z * star z = (normSq z : ℂ) 
   · simp [normSq_apply]
   · simp; ring
 
-private lemma a_lower (n : ℕ) : M ^ n ≤ OMA.S_oeis_a192205.a n := by
+private lemma a_lower (n : ℕ) : M ^ n ≤ a n := by
   let z0 : ℂ := ⟨-1 / 3, 2 * Real.sqrt 2 / 3⟩
   have hz0_sq : normSq z0 = 1 := by
     rw [normSq_apply]
@@ -77,24 +78,24 @@ private lemma a_lower (n : ℕ) : M ^ n ≤ OMA.S_oeis_a192205.a n := by
     rw [normSq_apply]
     dsimp [z0]
     linear_combination 4 / 9 * h2
-  have hPz0_sq : ‖OMA.S_oeis_a192205.P.eval z0‖ ^ 2 = M ^ 2 := by
+  have hPz0_sq : ‖P.eval z0‖ ^ 2 = M ^ 2 := by
     rw [← normSq_eq_norm_sq, P_eval_factored, normSq_mul, sq, normSq_mul,
       h1m, h1p, M_sq]
     norm_num
-  have hPz0 : ‖OMA.S_oeis_a192205.P.eval z0‖ = M := by
-    nlinarith [norm_nonneg (OMA.S_oeis_a192205.P.eval z0), M_pos]
+  have hPz0 : ‖P.eval z0‖ = M := by
+    nlinarith [norm_nonneg (P.eval z0), M_pos]
   calc M ^ n
-      = ‖OMA.S_oeis_a192205.P.eval z0‖ ^ n := by rw [hPz0]
-    _ = ‖(OMA.S_oeis_a192205.P ^ n).eval z0‖ := by rw [eval_pow, norm_pow]
-    _ = ‖∑ i ∈ range (3 * n + 1), (OMA.S_oeis_a192205.P ^ n).coeff i * z0 ^ i‖ := by
+      = ‖P.eval z0‖ ^ n := by rw [hPz0]
+    _ = ‖(P ^ n).eval z0‖ := by rw [eval_pow, norm_pow]
+    _ = ‖∑ i ∈ range (3 * n + 1), (P ^ n).coeff i * z0 ^ i‖ := by
         rw [P_pow_eval_sum]
-    _ ≤ ∑ i ∈ range (3 * n + 1), ‖(OMA.S_oeis_a192205.P ^ n).coeff i * z0 ^ i‖ :=
+    _ ≤ ∑ i ∈ range (3 * n + 1), ‖(P ^ n).coeff i * z0 ^ i‖ :=
         norm_sum_le _ _
-    _ = OMA.S_oeis_a192205.a n := by
-        simp only [OMA.S_oeis_a192205.a, norm_mul, norm_pow, hz0_norm, one_pow, mul_one]
+    _ = a n := by
+        simp only [a, norm_mul, norm_pow, hz0_norm, one_pow, mul_one]
 
 private lemma P_eval_unit_circle {z : ℂ} (hz : ‖z‖ = 1) :
-    ‖OMA.S_oeis_a192205.P.eval z‖ ≤ M := by
+    ‖P.eval z‖ ≤ M := by
   have hz_sq : z.re * z.re + z.im * z.im = 1 := by
     have hns : normSq z = 1 := by rw [normSq_eq_norm_sq, hz]; norm_num
     rw [normSq_apply] at hns
@@ -108,14 +109,14 @@ private lemma P_eval_unit_circle {z : ℂ} (hz : ‖z‖ = 1) :
     simp only [add_re, one_re, add_im, one_im]
     linarith
   have hle1 : z.re ≤ 1 := by nlinarith [sq_nonneg z.im]
-  have hsq_le : ‖OMA.S_oeis_a192205.P.eval z‖ ^ 2 ≤ M ^ 2 := by
+  have hsq_le : ‖P.eval z‖ ^ 2 ≤ M ^ 2 := by
     rw [← normSq_eq_norm_sq, P_eval_factored, normSq_mul, sq, normSq_mul,
       h1m, h1p, M_sq]
     nlinarith [sq_nonneg (3 * (1 - z.re) - 4)]
-  nlinarith [norm_nonneg (OMA.S_oeis_a192205.P.eval z), M_pos]
+  nlinarith [norm_nonneg (P.eval z), M_pos]
 
 private lemma a_upper (n : ℕ) :
-    OMA.S_oeis_a192205.a n ≤ Real.sqrt (3 * n + 1 : ℝ) * M ^ n := by
+    a n ≤ Real.sqrt (3 * n + 1 : ℝ) * M ^ n := by
   let K : ℕ := 3 * n + 1
   have hK_pos : 0 < K := succ_pos _
   have hKR_pos : (0 : ℝ) < (K : ℝ) := cast_pos.mpr hK_pos
@@ -218,14 +219,14 @@ private lemma a_upper (n : ℕ) :
         rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm i K, mul_comm l K,
           pow_mul, pow_mul, hω_pow_K, one_pow, ← map_pow, hω_pow_K, map_one, one_pow, mul_one]
       rw [geom_sum_eq hζ_ne, hζK, sub_self, zero_div]
-  let c := fun i : ℕ => (OMA.S_oeis_a192205.P ^ n).coeff i
+  let c := fun i : ℕ => (P ^ n).coeff i
   have hparsevalC :
       (∑ j ∈ range K,
-          (OMA.S_oeis_a192205.P ^ n).eval (ω ^ j) *
-            star ((OMA.S_oeis_a192205.P ^ n).eval (ω ^ j))) =
+          (P ^ n).eval (ω ^ j) *
+            star ((P ^ n).eval (ω ^ j))) =
         (K : ℂ) * ∑ i ∈ range K, c i * star (c i) := by
     have heval : ∀ j : ℕ,
-        (OMA.S_oeis_a192205.P ^ n).eval (ω ^ j) =
+        (P ^ n).eval (ω ^ j) =
           ∑ i ∈ range K, c i * (ω ^ j) ^ i := fun j => P_pow_eval_sum n (ω ^ j)
     simp_rw [heval, star_sum, sum_mul, mul_sum]
     rw [sum_comm]
@@ -257,25 +258,25 @@ private lemma a_upper (n : ℕ) :
     ring
   have hparsevalR :
       (K : ℝ) * ∑ i ∈ range K, ‖c i‖ ^ 2 =
-        ∑ j ∈ range K, ‖(OMA.S_oeis_a192205.P ^ n).eval (ω ^ j)‖ ^ 2 := by
+        ∑ j ∈ range K, ‖(P ^ n).eval (ω ^ j)‖ ^ 2 := by
     have hC :
         (((K : ℝ) * ∑ i ∈ range K, ‖c i‖ ^ 2 : ℝ) : ℂ) =
-          ((∑ j ∈ range K, ‖(OMA.S_oeis_a192205.P ^ n).eval (ω ^ j)‖ ^ 2 : ℝ) : ℂ) := by
+          ((∑ j ∈ range K, ‖(P ^ n).eval (ω ^ j)‖ ^ 2 : ℝ) : ℂ) := by
       rw [ofReal_mul, ofReal_sum, ofReal_sum, ofReal_natCast]
       have hlhs : ∀ i : ℕ, ((‖c i‖ ^ 2 : ℝ) : ℂ) = c i * star (c i) := fun i => by
         rw [← normSq_eq_norm_sq, mul_star_self_eq_normSq]
       have hrhs : ∀ j : ℕ,
-          ((‖(OMA.S_oeis_a192205.P ^ n).eval (ω ^ j)‖ ^ 2 : ℝ) : ℂ) =
-            (OMA.S_oeis_a192205.P ^ n).eval (ω ^ j) *
-              star ((OMA.S_oeis_a192205.P ^ n).eval (ω ^ j)) := fun j => by
+          ((‖(P ^ n).eval (ω ^ j)‖ ^ 2 : ℝ) : ℂ) =
+            (P ^ n).eval (ω ^ j) *
+              star ((P ^ n).eval (ω ^ j)) := fun j => by
         rw [← normSq_eq_norm_sq, mul_star_self_eq_normSq]
       simp_rw [hlhs, hrhs]
       exact hparsevalC.symm
     exact ofReal_inj.mp hC
   have hsum_eval :
-      (∑ j ∈ range K, ‖(OMA.S_oeis_a192205.P ^ n).eval (ω ^ j)‖ ^ 2) ≤
+      (∑ j ∈ range K, ‖(P ^ n).eval (ω ^ j)‖ ^ 2) ≤
         (K : ℝ) * (M ^ n) ^ 2 := by
-    calc (∑ j ∈ range K, ‖(OMA.S_oeis_a192205.P ^ n).eval (ω ^ j)‖ ^ 2)
+    calc (∑ j ∈ range K, ‖(P ^ n).eval (ω ^ j)‖ ^ 2)
         ≤ ∑ _j ∈ range K, (M ^ n) ^ 2 := by
           refine sum_le_sum (fun j _ => ?_)
           have hωj : ‖ω ^ j‖ = 1 := by rw [norm_pow, hω_norm, one_pow]
@@ -290,11 +291,11 @@ private lemma a_upper (n : ℕ) :
       exact hsum_eval
     exact le_of_mul_le_mul_left hmul hKR_pos
   have hcs :
-      (OMA.S_oeis_a192205.a n) ^ 2 ≤ (K : ℝ) * ∑ i ∈ range K, ‖c i‖ ^ 2 := by
+      (a n) ^ 2 ≤ (K : ℝ) * ∑ i ∈ range K, ‖c i‖ ^ 2 := by
     have hcs0 := sum_mul_sq_le_sq_mul_sq (range K)
       (fun _ => (1 : ℝ)) (fun i => ‖c i‖)
-    simpa [OMA.S_oeis_a192205.a, c, K] using hcs0
-  have ha_sq : (OMA.S_oeis_a192205.a n) ^ 2 ≤ (K : ℝ) * (M ^ n) ^ 2 :=
+    simpa [a, c, K] using hcs0
+  have ha_sq : (a n) ^ 2 ≤ (K : ℝ) * (M ^ n) ^ 2 :=
     le_trans hcs (mul_le_mul_of_nonneg_left hsum_sq (le_of_lt hKR_pos))
   have ha_sqrt := le_sqrt_of_sq_le ha_sq
   rw [sqrt_mul (le_of_lt hKR_pos), sqrt_sq (pow_nonneg (le_of_lt M_pos) n)] at ha_sqrt
@@ -365,7 +366,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a192205.main := by
     exact hpow
   · filter_upwards [eventually_ge_atTop 1] with n hn
     have hn_pos : (0 : ℝ) < (n : ℝ) := cast_pos.mpr hn
-    have ha_nonneg : 0 ≤ OMA.S_oeis_a192205.a n :=
+    have ha_nonneg : 0 ≤ a n :=
       sum_nonneg (fun _ _ => norm_nonneg _)
     have hle := OMA.P_oeis_a192205.a_upper n
     have hpow := rpow_le_rpow ha_nonneg hle (by positivity : (0 : ℝ) ≤ 1 / (n : ℝ))
