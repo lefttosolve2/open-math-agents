@@ -259,6 +259,7 @@ lemma large_prime : Nat.Prime 3934238042309 := by
     subst r
     exact powerCase5
 
+set_option maxHeartbeats 1000000 in
 lemma exclude6 {p q : ℕ} (lo : 34513 ≤ p) (ord : p ≤ q) (hi : q ≤ 6100000)
     (he : 6 + 112674 * (p * q) = 3866726400 * (p + q + 1)) : False := by
   have h1 : 644454400 < 18779 * p := by omega
@@ -268,11 +269,17 @@ lemma exclude6 {p q : ℕ} (lo : 34513 ≤ p) (ord : p ≤ q) (hi : q ≤ 610000
     rw [Nat.sub_mul, Nat.mul_sub, Nat.mul_sub]
     ring_nf
     omega
+  have upper : ∀ x : ℕ, x ≤ 6100000 → 18779 * x - 644454400 < 3934238042309 := by
+    intro x hx
+    exact lt_of_le_of_lt (Nat.sub_le _ _)
+      (lt_of_le_of_lt (Nat.mul_le_mul_left 18779 hx) (by decide))
+  have hp := upper p (ord.trans hi)
+  have hq := upper q hi
   have hd : 3934238042309 ∣ (18779 * p - 644454400) * (18779 * q - 644454400) :=
     ⟨105569, eqn⟩
   rcases large_prime.dvd_mul.mp hd with h | h
-  · exact (Nat.not_dvd_of_pos_of_lt (by omega) (by omega)) h
-  · exact (Nat.not_dvd_of_pos_of_lt (by omega) (by omega)) h
+  · exact (Nat.not_dvd_of_pos_of_lt (Nat.sub_pos_of_lt h1) hp) h
+  · exact (Nat.not_dvd_of_pos_of_lt (Nat.sub_pos_of_lt h2) hq) h
 
 set_option maxHeartbeats 1000000 in
 lemma pieces {p E : ℕ} (lo : 34513 ≤ p) (hi : p ≤ 6100000)
