@@ -15,40 +15,6 @@ section
 
 namespace EarDistance
 
-theorem certify {V : Type*} (G : SimpleGraph V) (r : V) (p : V → ℤ)
-    (nonneg : ∀ v, 0 ≤ p v) (zero : p r=0)
-    (lip : ∀ x y, G.Adj x y → p y ≤ p x+1)
-    (desc : ∀ x, x≠r → ∃ y, G.Adj x y ∧ p y < p x) (x : V) :
-    G.Reachable r x ∧ (G.dist r x : ℤ)=p x := by
-  classical
-  have short (z : V) : ∃ w : G.Walk z r, w.length ≤ (p z).toNat := by
-    induction h : (p z).toNat using Nat.strong_induction_on generalizing z with
-    | h n ih =>
-      by_cases e : z=r
-      · subst z
-        exact ⟨.nil, by simp⟩
-      · obtain ⟨y,hy,less⟩ := desc z e
-        have small : (p y).toNat<n := by have := nonneg y; have := nonneg z; omega
-        obtain ⟨w,hw⟩ := ih _ small y rfl
-        refine ⟨.cons hy w, ?_⟩
-        simp only [SimpleGraph.Walk.length_cons]
-        omega
-  have lower {u v : V} (w : G.Walk u v) : p v ≤ p u+w.length := by
-    induction w with
-    | nil => simp
-    | cons h w ih =>
-      have e := lip _ _ h
-      simp only [SimpleGraph.Walk.length_cons,Nat.cast_add,Nat.cast_one]
-      omega
-  obtain ⟨w,hw⟩ := short x
-  have reach : G.Reachable r x := ⟨w.reverse⟩
-  obtain ⟨q,hq⟩ := reach.exists_walk_length_eq_dist
-  have lo := lower q
-  rw [zero,zero_add,hq] at lo
-  have hi := G.dist_le w.reverse
-  rw [SimpleGraph.Walk.length_reverse] at hi
-  exact ⟨reach,by have := nonneg x; omega⟩
-
 end EarDistance
 
 end
@@ -66,49 +32,11 @@ def score {n : ℕ} [NeZero n] (j : Fin n) (U : Tri n) : ℤ :=
 noncomputable def fan (n : ℕ) : Finset (Fin n × Fin n) :=
   Finset.univ.filter (fun d => IsDiag n d ∧ d.1.val=0)
 
-theorem fan_empty (n : ℕ) {S : Finset (Fin n × Fin n)} (h : S ⊆ fan n) :
-    S.filter (fun d => d.1.val ≠ 0)=∅ := by
-  apply Finset.filter_eq_empty_iff.mpr
-  intro d hd
-  exact not_not_intro (Finset.mem_filter.mp (h hd)).2.2
-
 theorem not_leftzero {n : ℕ} [NeZero n] {j l : Fin n} (hl : l.val+1=j.val)
     (hj : IsDiag n (0,j)) : l.val≠0 := by
   have h := hj.1
   simp only [Fin.val_zero] at h
   omega
-
-theorem nonnegative {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j))
-    (ear : ∀ U : Tri n, (l,r)∈U.val ↔ deg j U=0) (U : Tri n) : 0 ≤ score j U := by
-  unfold score
-  by_cases hit : (0,j)∈U.val
-  · simp [hit]
-    positivity
-  · rw [if_neg hit]
-    by_cases zero : deg j U=0
-    · have d : 0 < raw U := Finset.card_pos.mpr
-        ⟨(l,r),Finset.mem_filter.mpr ⟨(ear U).mpr zero,not_leftzero hl hj⟩⟩
-      omega
-    · omega
-
-theorem at_near {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j)) (T : Tri n) (root : T.val=insert (l,r) ((fan n).erase (0,j)))
-    (ear : (l,r)∈T.val ↔ deg j T=0) : score j T=0 := by
-  have hleft := not_leftzero hl hj
-  have hne : (0,j)≠(l,r) := by
-    intro he
-    have eq := congrArg (fun d : Fin n × Fin n => d.1.val) he
-    simp only [Fin.val_zero] at eq
-    exact hleft eq.symm
-  have miss : (0,j)∉T.val := by simp [root,hne]
-  have hdeg := ear.mp (by simp [root])
-  have hraw : raw T=1 := by
-    unfold raw
-    rw [root,Finset.filter_insert]
-    rw [if_pos hleft,fan_empty n (Finset.erase_subset _ _)]
-    simp
-  simp [score,hraw,hdeg,miss]
 
 end EarDistance
 
@@ -128,54 +56,6 @@ theorem filter_step {α : Type*} [DecidableEq α] (p : α → Prop) [DecidablePr
   · exact Finset.card_insert_of_notMem (fun hm => hd (Finset.mem_filter.mp hm).1)
   · simp
 
-theorem flip_bound {n : ℕ} [NeZero n] {U V : Tri n}
-    (B : Finset (Fin n × Fin n)) (d e : Fin n × Fin n)
-    (hu : U.val=insert d B) (hv : V.val=insert e B) (hd : d∉B) (he : e∉B)
-    (cross : Crosses d e)
-    (side : ∀ j : Fin n, IsDiag n (0,j) → (0,j)∉U.val → (0,j)∉V.val →
-      d.1.val=0 → e.1≠j ∧ e.2≠j) :
-    raw V ≤ raw U+1 ∧ ∀ j : Fin n, IsDiag n (0,j) → score j V ≤ score j U+1 := by
-  have ur : raw U = (B.filter (fun z => z.1.val≠0)).card + if d.1.val≠0 then 1 else 0 := by
-    unfold raw
-    rw [hu,filter_step _ hd]
-  have vr : raw V = (B.filter (fun z => z.1.val≠0)).card + if e.1.val≠0 then 1 else 0 := by
-    unfold raw
-    rw [hv,filter_step _ he]
-  have raw1 : raw V ≤ raw U+1 := by split_ifs at ur vr <;> omega
-  refine ⟨raw1,?_⟩
-  intro j hj
-  by_cases hit : (0,j)∈U.val
-  · simp only [score,if_pos hit]
-    split_ifs <;> omega
-  · by_cases entered : (0,j)∈V.val
-    · have hb : (0,j)∉B := by intro h; exact hit (hu ▸ Finset.mem_insert_of_mem h)
-      have eq : e=(0,j) := by have g := hv ▸ entered; simpa [hb,eq_comm] using g
-      have left : d.1.val≠0 := by
-        rw [eq] at cross
-        simp only [Crosses,Fin.lt_def,Fin.val_zero] at cross
-        omega
-      have drop : raw V+1=raw U := by simp [left,eq] at ur vr; omega
-      simp [score,hit,entered]
-      omega
-    · have ud : deg j U = (B.filter (fun z => z.1=j ∨ z.2=j)).card +
-          if d.1=j ∨ d.2=j then 1 else 0 := by unfold deg; rw [hu,filter_step _ hd]
-      have vd : deg j V = (B.filter (fun z => z.1=j ∨ z.2=j)).card +
-          if e.1=j ∨ e.2=j then 1 else 0 := by unfold deg; rw [hv,filter_step _ he]
-      have deg1 : deg j V≤deg j U+1 := by split_ifs at ud vd <;> omega
-      have joint : raw U<raw V → deg j V≤deg j U := by
-        intro inc
-        by_cases h : d.1.val=0
-        · obtain ⟨e1,e2⟩ := side j hj hit entered h
-          simp only [e1,e2,or_self,if_false,add_zero] at vd
-          split_ifs at ud <;> omega
-        · rw [if_pos h] at ur
-          split_ifs at vr <;> omega
-      simp only [score,if_neg hit,if_neg entered]
-      by_cases inc : raw U<raw V
-      · have := joint inc
-        omega
-      · omega
-
 end EarDistance
 
 end
@@ -188,57 +68,6 @@ namespace EarDistance
 
 theorem cross_sym {n : ℕ} {x y : Fin n × Fin n} (h : Crosses x y) : Crosses y x :=
   h.symm
-
-theorem side_cut {n : ℕ} [NeZero n] {d e g : Fin n × Fin n} {j : Fin n}
-    (hd : d.1.val=0) (hit : e.1=j ∨ e.2=j) (h : Crosses d e)
-    (hg : Crosses (0,j) g) : Crosses d g ∨ Crosses e g := by
-  rcases d with ⟨a,b⟩
-  rcases e with ⟨c,f⟩
-  rcases g with ⟨u,v⟩
-  simp only [Crosses, Fin.lt_def, Fin.val_zero, Fin.ext_iff] at *
-  omega
-
-theorem lip_of_size {n : ℕ} [NeZero n] (U V : Tri n) (ad : (assoc n).Adj U V)
-    (eqc : U.val.card=V.val.card) :
-    raw V ≤ raw U+1 ∧ ∀ j : Fin n, IsDiag n (0,j) → score j V ≤ score j U+1 := by
-  let B := U.val ∩ V.val
-  have h := Finset.card_sdiff_comm eqc
-  obtain ⟨ne,one | one⟩ := (SimpleGraph.fromRel_adj _ _ _).mp ad <;>
-    change _ = 1 at one
-  all_goals
-    have oneU : (U.val \ V.val).card=1 := by omega
-    have oneV : (V.val \ U.val).card=1 := by omega
-    obtain ⟨d,hd⟩ := Finset.card_eq_one.mp oneU
-    obtain ⟨e,he⟩ := Finset.card_eq_one.mp oneV
-    have dmem : d ∈ U.val \ V.val := hd ▸ Finset.mem_singleton_self d
-    have emem : e ∈ V.val \ U.val := he ▸ Finset.mem_singleton_self e
-    obtain ⟨du,dv⟩ := Finset.mem_sdiff.mp dmem
-    obtain ⟨ev,eu⟩ := Finset.mem_sdiff.mp emem
-    have hu : U.val=insert d B := by
-      change U.val=insert d (U.val ∩ V.val)
-      rw [←Finset.singleton_union, ←hd, Finset.sdiff_union_inter]
-    have hv : V.val=insert e B := by
-      change V.val=insert e (U.val ∩ V.val)
-      rw [Finset.inter_comm,←Finset.singleton_union, ←he, Finset.sdiff_union_inter]
-    have cross : Crosses d e := by
-      obtain ⟨z,hz,hcross⟩ := U.prop.2.2 e (V.prop.1 e ev) eu
-      rcases Finset.mem_insert.mp (hu ▸ hz) with rfl | bz
-      · exact cross_sym hcross
-      · exact False.elim (V.prop.2.1 e ev z (Finset.mem_inter.mp bz).2 hcross)
-    apply flip_bound B d e hu hv (fun z => dv (Finset.mem_inter.mp z).2)
-      (fun z => eu (Finset.mem_inter.mp z).1) cross
-    intro j hj miss _ old
-    have no : ¬ (e.1=j ∨ e.2=j) := by
-      intro hit
-      obtain ⟨g,gu,cg⟩ := U.prop.2.2 (0,j) hj miss
-      rcases Finset.mem_insert.mp (hu ▸ gu) with eq | bg
-      · subst g
-        simp only [Crosses,Fin.lt_def,Fin.val_zero, old] at cg
-        omega
-      · rcases side_cut old hit cross cg with a | b
-        · exact U.prop.2.1 d du g gu a
-        · exact V.prop.2.1 e ev g (Finset.mem_inter.mp bg).2 b
-    exact ⟨fun h => no (.inl h),fun h => no (.inr h)⟩
 
 end EarDistance
 
@@ -459,72 +288,6 @@ theorem only_spokes {n : ℕ} (U : Tri n) (z : raw U=0) : U.val=fan n := by
     simp only [Crosses,Fin.lt_def,fst,ef] at hc
     omega
 
-theorem near_is_adj {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j)) (T U : Tri n) (root : T.val=insert (l,r) ((fan n).erase (0,j)))
-    (uf : U.val=fan n) : (assoc n).Adj U T := by
-  have hle := not_leftzero hl hj
-  have mem : (0,j)∈fan n := Finset.mem_filter.mpr ⟨Finset.mem_univ _,hj,rfl⟩
-  have neq : (0,j)≠(l,r) := by
-    intro eq
-    have h := congrArg (fun z : Fin n × Fin n => z.1.val) eq
-    exact hle h.symm
-  have miss : (0,j)∉T.val := by simp [root,neq]
-  have diff : U.val \ T.val = {(0,j)} := by
-    ext d
-    by_cases e : d=(0,j)
-    · subst d
-      simp [uf,mem,miss]
-    · simp [uf,root,e]
-      tauto
-  apply (SimpleGraph.fromRel_adj _ _ _).mpr
-  constructor
-  · intro eq
-    exact miss (eq ▸ uf ▸ mem)
-  · exact Or.inl (by rw [diff]; simp)
-
-theorem descending_from_moves {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hj : IsDiag n (0,j)) (T : Tri n) (root : T.val=insert (l,r) ((fan n).erase (0,j)))
-    (ear : ∀ U : Tri n, (l,r)∈U.val ↔ deg j U=0)
-    (greedy : ∀ U : Tri n, 0<raw U → ∃ V, (assoc n).Adj U V ∧ raw V<raw U)
-    (keep : ∀ U : Tri n, U≠T → (l,r)∈U.val →
-      ∃ V, (assoc n).Adj U V ∧ (l,r)∈V.val ∧ raw V<raw U)
-    (add : ∀ U : Tri n, (0,j)∉U.val → deg j U=1 →
-      ∃ V, (assoc n).Adj U V ∧ (l,r)∈V.val ∧ raw V≤raw U)
-    (U : Tri n) (ne : U≠T) : ∃ V, (assoc n).Adj U V ∧ score j V<score j U := by
-  have forEar (V : Tri n) (mem : (l,r)∈V.val) : score j V=(raw V:ℤ)-1 := by
-    have zero := (ear V).mp mem
-    have missedSpoke : (0,j)∉V.val := by
-      intro hit
-      have pos : 0 < deg j V := Finset.card_pos.mpr
-        ⟨(0,j), Finset.mem_filter.mpr ⟨hit,Or.inr rfl⟩⟩
-      omega
-    simp [score,missedSpoke,zero]
-    omega
-  by_cases hasEar : (l,r)∈U.val
-  · obtain ⟨V,hv,hmem,hraw⟩ := keep U ne hasEar
-    exact ⟨V,hv,by rw [forEar V hmem,forEar U hasEar];omega⟩
-  · by_cases single : (0,j)∉U.val ∧ deg j U=1
-    · obtain ⟨V,hv,hmem,hraw⟩ := add U single.1 single.2
-      refine ⟨V,hv,?_⟩
-      rw [forEar V hmem]
-      simp [score,single.1,single.2]
-      omega
-    · have big : score j U=(raw U:ℤ)+1 := by
-        have nd : deg j U≠0 := fun x => hasEar ((ear U).mpr x)
-        by_cases hit : (0,j)∈U.val
-        · simp [score,hit]
-        · have other : deg j U≠1 := fun x => single ⟨hit,x⟩
-          simp [score,hit, show 2-deg j U=0 by omega]
-      by_cases z : raw U=0
-      · refine ⟨T,near_is_adj hl hj T U root (only_spokes U z),?_⟩
-        rw [big,z,at_near hl hj T root (ear T)]
-        decide
-      · obtain ⟨V,hv,small⟩ := greedy U (by omega)
-        refine ⟨V,hv,?_⟩
-        rw [big]
-        unfold score
-        split_ifs <;> omega
-
 end EarDistance
 
 end
@@ -625,72 +388,6 @@ theorem equal_of_included {n : ℕ} (U V : Tri n) (sub : U.val ⊆ V.val) : U=V 
   by_contra miss
   obtain ⟨e,he,hc⟩ := U.prop.2.2 d (V.prop.1 d hd) miss
   exact V.prop.2.1 d hd e (sub he) hc
-
-theorem keep_ear {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hr : j.val+1=r.val) (_hj : IsDiag n (0,j)) (T : Tri n)
-    (target : T.val=insert (l,r) ((fan n).erase (0,j)))
-    (U : Tri n) (ne : U≠T) (ear : (l,r)∈U.val) :
-    ∃ V, (assoc n).Adj U V ∧ (l,r)∈V.val ∧ raw V<raw U := by
-  let R := (U.val.filter (fun z => z.1.val≠0)).erase (l,r)
-  have ex : R.Nonempty := by
-    by_contra none
-    apply ne
-    apply equal_of_included U T
-    intro z hz
-    rw [target]
-    by_cases e : z=(l,r)
-    · exact e ▸ Finset.mem_insert_self ..
-    · apply Finset.mem_insert_of_mem
-      apply Finset.mem_erase.mpr
-      have zero : z.1.val=0 := by
-        by_contra nz
-        exact none ⟨z,Finset.mem_erase.mpr ⟨e,Finset.mem_filter.mpr ⟨hz,nz⟩⟩⟩
-      refine ⟨?_,Finset.mem_filter.mpr ⟨Finset.mem_univ _,U.prop.1 z hz,zero⟩⟩
-      intro eq
-      have cross := (crosses_short j l r hl hr (U.prop.1 z hz)).mpr (Or.inr (by rw [eq]))
-      exact U.prop.2.1 (l,r) ear z hz cross
-  obtain ⟨d,hd,w⟩ := Finset.exists_max_image R (fun z => z.2.val-z.1.val) ex
-  obtain ⟨ed,hd'⟩ := Finset.mem_erase.mp hd
-  obtain ⟨du,ld⟩ := Finset.mem_filter.mp hd'
-  have global (z) (hz : z∈U.val) (nz : z.1.val≠0) : z.2.val-z.1.val ≤ d.2.val-d.1.val := by
-    by_cases e : z=(l,r)
-    · subst z
-      have len := (U.prop.1 d du).1
-      change r.val-l.val ≤ d.2.val-d.1.val
-      omega
-    · exact w z (Finset.mem_erase.mpr ⟨e,Finset.mem_filter.mpr ⟨hz,nz⟩⟩)
-  obtain ⟨V,hv,hr,_,keep⟩ := do_spoke U du ld global
-  exact ⟨V,hv,keep _ ear ed.symm,hr⟩
-
-theorem add_ear {n : ℕ} [NeZero n] {j l r : Fin n} (hl : l.val+1=j.val)
-    (hr : j.val+1=r.val) (hj : IsDiag n (0,j)) (U : Tri n)
-    (miss : (0,j)∉U.val) (one : deg j U=1) :
-    ∃ V, (assoc n).Adj U V ∧ (l,r)∈V.val ∧ raw V≤raw U := by
-  obtain ⟨d,equal⟩ := Finset.card_eq_one.mp one
-  have dmem : d∈U.val.filter (fun z => z.1=j ∨ z.2=j) := equal ▸ Finset.mem_singleton_self _
-  obtain ⟨du,hit⟩ := Finset.mem_filter.mp dmem
-  have nz : d.1.val≠0 := by
-    intro z
-    have hz : d.1=0 := Fin.ext z
-    have jnz : j.val≠0 := by have := hj.1; simp only [Fin.val_zero] at this; omega
-    rcases hit with h | h
-    · exact jnz (h ▸ z)
-    · exact miss ((Prod.ext hz h : d=(0,j)) ▸ du)
-  have len := not_leftzero hl hj
-  have val : IsDiag n (l,r) := by change l.val+2 ≤ r.val ∧ ¬(l.val=0 ∧ r.val+1=n); omega
-  have conf (z) (hz : z∈U.val) : Crosses (l,r) z ↔ z=d := by
-    rw [crosses_short j l r hl hr (U.prop.1 z hz)]
-    constructor
-    · intro hit
-      have hz' : z∈U.val.filter (fun q => q.1=j ∨ q.2=j) := Finset.mem_filter.mpr ⟨hz,hit⟩
-      exact Finset.mem_singleton.mp (equal ▸ hz')
-    · rintro rfl
-      exact hit
-  obtain ⟨V,hv,res⟩ := exact_swap U du val conf
-  have om : (l,r)∉U.val := fun h => U.prop.2.1 _ h _ du ((conf d du).mpr rfl)
-  have t := (tally_swap du om res).2
-  simp only [if_pos nz,if_pos len] at t
-  exact ⟨V,hv,res ▸ Finset.mem_insert_self ..,by omega⟩
 
 end EarDistance
 
@@ -894,21 +591,6 @@ namespace AssocMarked
 
 private instance finiteTriMarkedCounts (n : ℕ) : Finite (Tri n) := by unfold Tri; infer_instance
 
-noncomputable def markedEquiv {n : ℕ} [NeZero n] {j l r : Fin n}
-    (hl : l.val+1=j.val) (hr : j.val+1=r.val) (hj : IsDiag n (0,j)) :
-    {U : Tri n // deg j U=0} ≃ {V : Tri n // deg j V=1} := by
-  classical
-  let f (U : {U : Tri n // deg j U=0}) := choose (forward hl hr hj U.prop)
-  let g (V : {V : Tri n // deg j V=1}) := choose (backward hl hr hj V.prop)
-  have hf (U) : Flip (l,r) U.val (f U) := choose_spec (forward hl hr hj U.prop)
-  have hg (V) : Flip (l,r) (g V) V.val := choose_spec (backward hl hr hj V.prop)
-  let F (U : {U : Tri n // deg j U=0}) : {V : Tri n // deg j V=1} :=
-    ⟨f U,(flip_profile hl hr hj (hf U)).2.1⟩
-  let G (V : {V : Tri n // deg j V=1}) : {U : Tri n // deg j U=0} :=
-    ⟨g V,(flip_profile hl hr hj (hg V)).1⟩
-  exact ⟨F,G,fun U=>Subtype.ext (flip_unique_source hl hr (hg (F U)) (hf U)),
-    fun V=>Subtype.ext (flip_unique_target hl hr (hf (G V)) (hg V))⟩
-
 theorem marked_counts {n : ℕ} [NeZero n] {j l r : Fin n}
     (hl : l.val+1=j.val) (hr : j.val+1=r.val) (hj : IsDiag n (0,j)) (d : ℤ) :
     Set.ncard {U : Tri n | deg j U=0 ∧ (raw U:ℤ)=d} =
@@ -984,52 +666,6 @@ theorem uncancel (m k : ℕ) (hk : k ≤ m) :
   simp only [F, show ¬ m+3 ≤ 2 by omega, if_false,
     show m+3-3 = m by omega, hk, if_true, show m+3-2 = m+1 by omega]
   exact_mod_cast (mul_comm _ _).trans (Nat.div_mul_cancel (ballot_dvd m k))
-
-private theorem choose_log (m t : ℕ) :
-    (m+t).choose t * (m+(t+2)).choose (t+2) ≤ ((m+(t+1)).choose (t+1))^2 := by
-  let a := (m+t).choose t
-  let b := (m+(t+1)).choose (t+1)
-  let c := (m+(t+2)).choose (t+2)
-  change a*c ≤ b^2
-  have ab : (m+t+1)*a = b*(t+1) := Nat.add_one_mul_choose_eq (m+t) t
-  have bc : (m+t+2)*b = c*(t+2) := Nat.add_one_mul_choose_eq (m+(t+1)) (t+1)
-  have h : (t+1)*(m+t+2) ≤ (t+2)*(m+t+1) := by nlinarith
-  apply (Nat.le_of_mul_le_mul_left · (show 0 < (t+1)*(t+2) by positivity))
-  calc
-    (t+1)*(t+2)*(a*c) = (t+1)*a*(c*(t+2)) := by ring
-    _ = (t+1)*(m+t+2)*(a*b) := by rw [←bc]; ring
-    _ ≤ (t+2)*(m+t+1)*(a*b) := Nat.mul_le_mul_right _ h
-    _ = (t+2)*b*((m+t+1)*a) := by ring
-    _ = (t+1)*(t+2)*b^2 := by rw [ab]; ring
-
-theorem fan_log (n k : ℕ) (hn : 3 ≤ n) (hk : 1 ≤ k) :
-    F n (k-1) * F n (k+1) ≤ F n k ^ 2 := by
-  obtain ⟨m,rfl⟩ : ∃ m, n=m+3 := ⟨n-3, by omega⟩
-  obtain ⟨t,rfl⟩ : ∃ t, k=t+1 := ⟨k-1, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  by_cases h : t+2 ≤ m
-  · have ua := uncancel m t (by omega)
-    have ub := uncancel m (t+1) (by omega)
-    have uc := uncancel m (t+2) h
-    have hc : ((m+t).choose t : ℤ)*((m+(t+2)).choose (t+2) : ℤ) ≤
-        ((m+(t+1)).choose (t+1) : ℤ)^2 := by exact_mod_cast choose_log m t
-    have hw : ((m+1-t : ℕ) : ℤ)*((m+1-(t+2) : ℕ) : ℤ) ≤
-        ((m+1-(t+1) : ℕ) : ℤ)^2 := by
-      rw [Nat.cast_sub (show t ≤ m+1 by omega),
-        Nat.cast_sub (show t+2 ≤ m+1 by omega), Nat.cast_sub (show t+1 ≤ m+1 by omega)]
-      push_cast
-      nlinarith
-    apply (le_of_mul_le_mul_left · (show 0 < ((m+1 : ℕ) : ℤ)^2 by positivity))
-    calc
-      ((m+1 : ℕ) : ℤ)^2 * (F (m+3) t * F (m+3) (t+2)) =
-        (((m+1 : ℕ) : ℤ)*F (m+3) t)*(((m+1 : ℕ) : ℤ)*F (m+3) (t+2)) := by ring
-      _ = _ := by rw [ua, uc]; exact mul_mul_mul_comm _ _ _ _
-      _ ≤ _ := mul_le_mul hw hc (by positivity) (by positivity)
-      _ = (((m+1 : ℕ) : ℤ)*F (m+3) (t+1))^2 := by rw [ub, mul_pow]
-      _ = _ := mul_pow _ _ _
-  · have z : F (m+3) (t+2)=0 := by simp [F, show ¬ m+3≤2 by omega, h]
-    rw [show t+1+1=t+2 by omega,z,mul_zero]
-    positivity
 
 end AssocShell
 
@@ -1588,9 +1224,6 @@ theorem coeff_inv (m k : ℕ) : coeff k (invSeries (m+1)) = binRow m k := by
 theorem inv_peel (r : ℕ) : (1-X)*invSeries (r+1) = invSeries r := by
   simpa [invSeries] using one_sub_pow_mul_invOneSubPow_val_add_eq_invOneSubPow_val ℤ r 1
 
-theorem coeff_shift (s : PowerSeries ℤ) (i k : ℕ) :
-    coeff k (X^i*s)=shift (fun d => coeff d s) i k := coeff_X_pow_mul' s i k
-
 theorem scalar_fan (m k : ℕ) (hk : k ≤ m+1) :
     ((m:ℤ)+1)*F (m+3) k = ((m:ℤ)+1-k)*binRow m k := by
   by_cases h : k ≤ m
@@ -1624,66 +1257,9 @@ theorem coeff_fan {v k : ℕ} (hv : 3 ≤ v) (hk : k ≤ v-2) : coeff k (fs v)=F
     apply mul_left_cancel₀ (show (m:ℤ)+1 ≠ 0 by positivity)
     linear_combination -h + c
 
-theorem coeff_pair {n j s : ℕ} (hl : 3 ≤ j) (hr : j+3 ≤ n)
-    (hj : s ≤ j-2) (hj' : s ≤ n-j-2) :
-    coeff s (fs j*fs (n-j))=P n j s := by
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  unfold P
-  apply Finset.sum_congr rfl
-  intro i hi
-  have := Finset.mem_range.mp hi
-  rw [coeff_fan hl (by omega),coeff_fan (v := n-j) (by omega) (by omega)]
-
 theorem fan_step (m : ℕ) : fs (m+2)=(1-X)*fs (m+3) := by
   unfold fs
   rw [show m+2-1=m+1 by omega,show m+3-1=(m+1)+1 by omega, ←inv_peel (m+1)]
-  ring
-
-theorem product_fs {m j : ℕ} (hj : 1 ≤ j) (hr : j+1 ≤ m+3) :
-    fs j * fs (m+3-j)=(1-2*X)^2*invSeries (m+1) := by
-  unfold fs
-  have h : invSeries (m+1)=invSeries (j-1)*invSeries (m+3-j-1) := by
-    unfold invSeries
-    rw [←Units.val_mul, ←invOneSubPow_add, show j-1+(m+3-j-1)=m+1 by omega]
-  rw [h]
-  ring
-
-theorem closed {m j s : ℕ} (hs : 2 ≤ s) (hl : s+1 ≤ j) (hr : j+s+1 ≤ m+3) :
-    N (m+3) j s = F (m+3) s + shift (binRow m) 2 s -
-      4*shift (binRow m) 3 s +4*shift (binRow m) 4 s := by
-  let a := fs (m+3)
-  let b := fs (m+2)
-  let c := fs j*fs (m+3-j)
-  have ca : ∀ u ≤ s, coeff u a=F (m+3) u :=
-    fun u hu => coeff_fan (by omega) (by omega)
-  have cb : ∀ u ≤ s, coeff u b=F (m+2) u :=
-    fun u hu => coeff_fan (by omega) (by omega)
-  have cc : ∀ u < s, coeff u c=P (m+3) j u :=
-    fun u hu => coeff_pair (by omega) (by omega) (by omega) (by omega)
-  have x1 (y : PowerSeries ℤ) : coeff s (X*y)=coeff (s-1) y := by
-    simpa [shift, show 1 ≤ s by omega] using coeff_shift y 1 s
-  have x2 (y : PowerSeries ℤ) : coeff s (X^2*y)=coeff (s-2) y := by
-    simpa [shift,hs] using coeff_shift y 2 s
-  let y := X*a+b+X*b-(X^2*b+X^2*b)-X*c+X^2*c
-  have cy : coeff s y = N (m+3) j s := by
-    simp only [y, map_add,map_sub,x1,x2,N,shift,if_pos (show 1 ≤ s by omega),if_pos hs,
-      show m+3-1=m+2 by omega, ca (s-1) (by omega), cb s le_rfl, cb (s-1) (by omega), cb (s-2) (by omega),
-      cc (s-1) (by omega), cc (s-2) (by omega), two_mul]
-  have ba : b=(1-X)*a := fan_step m
-  have cb' : c=(1-2*X)*b := by
-    rw [show c=(1-2*X)^2*invSeries (m+1) from product_fs (by omega) (by omega)]
-    change _ = (1-2*X)*((1-2*X)*invSeries (m+1))
-    ring
-  have yy : y=a+X^2*c := by dsimp only [y]; rw [cb',ba]; ring
-  have expandX : X^2*c = X^2*invSeries (m+1) -
-      ((X^3*invSeries (m+1) + X^3*invSeries (m+1))+
-       (X^3*invSeries (m+1) + X^3*invSeries (m+1))) +
-      ((X^4*invSeries (m+1) + X^4*invSeries (m+1))+
-       (X^4*invSeries (m+1) + X^4*invSeries (m+1))) := by
-    rw [show c=(1-2*X)^2*invSeries (m+1) from product_fs (by omega) (by omega)]
-    ring
-  rw [←cy,yy,expandX]
-  simp only [map_add,map_sub,ca _ le_rfl,coeff_shift,coeff_inv]
   ring
 
 end AssocInterior
@@ -1694,70 +1270,12 @@ section
 
 namespace AssocShell
 
-theorem positive_F (n k : ℕ) : 0 ≤ F n k := by
-  unfold F
-  split_ifs <;> positivity
-
-theorem positive_P (n j k : ℕ) : 0 ≤ P n j k :=
-  Finset.sum_nonneg (fun _ _ => mul_nonneg (positive_F _ _) (positive_F _ _))
-
-theorem fan_cap {v k : ℕ} (_h : 2 ≤ v) (hk : v-2 < k) : F v k=0 := by
-  unfold F
-  split_ifs <;> omega
-
-theorem pair_cap {n j k : ℕ} (hj : 2 ≤ j) (hr : j+2 ≤ n) (hk : n-4 < k) :
-    P n j k=0 := by
-  apply Finset.sum_eq_zero
-  intro i hi
-  by_cases small : i ≤ j-2
-  · rw [fan_cap (v := n-j) (by omega) (by omega), mul_zero]
-  · rw [fan_cap hj (by omega : j-2 < i), zero_mul]
-
-theorem near_cap {n j k : ℕ} (hj : 2 ≤ j) (hr : j+2 ≤ n) (hk : n-2 < k) :
-    N n j k=0 := by
-  simp only [N, shift, if_pos (show 1 ≤ k by omega), if_pos (show 2 ≤ k by omega)]
-  have kill {v u : ℕ} (hv : 3 ≤ v) (hu : v-3 < u) : F v u=0 := by
-    simp [F, show ¬v ≤ 2 by omega, show ¬u ≤ v-3 by omega]
-  rw [kill (by omega : 3≤n) (by omega), kill (by omega : 3≤n-1) (by omega : n-1-3<k),
-    kill (by omega : 3≤n-1) (by omega : n-1-3<k-1),
-    kill (by omega : 3≤n-1) (by omega : n-1-3<k-2),
-    pair_cap hj hr (by omega : n-4<k-1), pair_cap hj hr (by omega : n-4<k-2)]
-  norm_num
-
-theorem pair_reflect (n j k : ℕ) (hj : j ≤ n) : P n j k = P n (n-j) k := by
-  unfold P
-  rw [show n-(n-j)=j by omega, ←Finset.sum_range_reflect (fun i => F j i * F (n-j) (k-i))]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have h := Finset.mem_range.mp hi
-  simp only [Nat.add_sub_cancel, show k-(k-i)=i by omega]
-  ring
-
-theorem near_reflect (n j k : ℕ) (hj : j ≤ n) : N n j k=N n (n-j) k := by
-  unfold N
-  rw [show P n j = P n (n-j) from funext (fun k => pair_reflect n j k hj)]
-
 theorem F_zero (n : ℕ) : F n 0=1 := by
   by_cases h : n ≤ 2
   · simp [F,h]
   · have hdiv := Nat.div_self (show 0<n-2 by omega)
     simp only [F, h, if_false, Nat.zero_le, if_true, Nat.choose_zero_right, Nat.sub_zero,
       Nat.add_zero, mul_one, hdiv, Nat.cast_one]
-
-theorem F_one (n : ℕ) : F n 1=(n-3 : ℕ) := by
-  by_cases h : 4 ≤ n
-  · simp only [F, show ¬n≤2 by omega, if_false, show 1≤n-3 by omega, if_true,
-      Nat.choose_one_right, show n-3+1=n-2 by omega, show n-2-1=n-3 by omega,
-      Nat.mul_div_cancel _ (show 0<n-2 by omega)]
-  · interval_cases n <;> decide
-
-theorem P_zero (n j : ℕ) : P n j 0=1 := by simp [P,F_zero]
-
-theorem N_zero {n j : ℕ} : N n j 0=1 := by simp [N, shift, F_zero]
-
-theorem N_one {n j : ℕ} (hn : 4 ≤ n) : N n j 1=(n-3 : ℕ) := by
-  simp [N, shift, F_zero,F_one,P_zero]
-  omega
 
 end AssocShell
 
@@ -1769,40 +1287,6 @@ open PowerSeries AssocShell AssocInterior
 namespace AssocTail
 
 def cat (i : ℕ) : ℤ := catalan i
-
-theorem cat_nonneg (i : ℕ) : 0 ≤ cat i := by unfold cat; positivity
-
-theorem cat_product (a b : ℕ) : cat a * cat b ≤ cat (a+b) := by
-  have vand : a.centralBinom*b.centralBinom ≤ (a+b).centralBinom := by
-    unfold Nat.centralBinom
-    rw [mul_add,Nat.add_choose_eq]
-    exact Finset.single_le_sum (f := fun p : ℕ×ℕ => (2*a).choose p.1 * (2*b).choose p.2)
-      (fun _ _ => Nat.zero_le _) (show (a,b)∈Finset.HasAntidiagonal.antidiagonal (a+b) from Finset.HasAntidiagonal.mem_antidiagonal.mpr rfl)
-  rw [←succ_mul_catalan_eq_centralBinom,←succ_mul_catalan_eq_centralBinom,
-    ←succ_mul_catalan_eq_centralBinom] at vand
-  have h : a+b+1 ≤ (a+1)*(b+1) := by nlinarith
-  have z := Nat.mul_le_mul_right (catalan a*catalan b) h
-  have t : catalan a*catalan b ≤ catalan (a+b) := by
-    apply (Nat.le_of_mul_le_mul_left · (show 0 < a+b+1 by omega))
-    nlinarith only [z,vand]
-  unfold cat
-  exact_mod_cast t
-
-theorem cat_rule (i : ℕ) : ((i:ℤ)+2)*cat (i+1)=2*(2*i+1)*cat i := by
-  have r := Nat.succ_mul_centralBinom_succ i
-  rw [←succ_mul_catalan_eq_centralBinom,←succ_mul_catalan_eq_centralBinom] at r
-  have h : ((i:ℤ)+1)*(((i:ℤ)+2)*cat (i+1)) = 2*(2*i+1)*(((i:ℤ)+1)*cat i) := by
-    unfold cat
-    exact_mod_cast r
-  apply mul_left_cancel₀ (show (i:ℤ)+1 ≠ 0 by positivity)
-  linear_combination h
-
-theorem cat_ge_three {i : ℕ} (large : 4 ≤ i) : 3*cat i ≤ cat (i+1) := by
-  have h : ((i:ℤ)+2)*3 ≤ 2*(2*i+1) := by omega
-  have b := mul_le_mul_of_nonneg_right h (cat_nonneg i)
-  apply (le_of_mul_le_mul_left · (show 0 < (i:ℤ)+2 by positivity))
-  rw [←mul_assoc,cat_rule]
-  exact b
 
 theorem top_F (i : ℕ) : F (i+3) i=cat i := by
   have a := scalar_fan i i (by omega)
@@ -1822,21 +1306,6 @@ theorem row_step (m t : ℕ) (h : t+1 ≤ m) :
   omega
 
 theorem dead {a t : ℕ} (h : a<t) : F (a+3) t=0 := by simp [F, show ¬a+3≤2 by omega, show ¬t≤a by omega]
-
-theorem tail1 (i : ℕ) : F (i+4) i=cat (i+1) := by
-  have e := row_step (i+1) i (by omega)
-  rw [top_F (i+1), dead (a:=i) (by omega)] at e
-  simpa using e
-
-theorem tail2 (i : ℕ) : F (i+5) i=cat (i+2)-cat (i+1) := by
-  have e := row_step (i+2) i (by omega)
-  rw [tail1 (i+1),top_F (i+1)] at e
-  exact e
-
-theorem tail3 (i : ℕ) : F (i+6) i=cat (i+3)-2*cat (i+2) := by
-  have e := row_step (i+3) i (by omega)
-  rw [tail2 (i+1),tail1 (i+1)] at e
-  linarith
 
 end AssocTail
 
@@ -2124,15 +1593,6 @@ noncomputable def splitRoot (m : ℕ) : RootSplit m := by
 
 theorem fan_count (n k : ℕ) (hn : 2≤n) :
     (Set.ncard {U : Tri n | raw U=k}:ℤ)=F n k := fan_of_splits splitRoot hn k
-
-theorem fan_integer (n : ℕ) (hn : 2≤n) (d : ℤ) :
-    (Set.ncard {U : Tri n | (raw U:ℤ)=d}:ℤ) = if 0≤d then F n d.toNat else 0 := by
-  cases d with
-  | ofNat k => simpa using fan_count n k hn
-  | negSucc k => simp
-
-theorem triangulation_count (s : ℕ) : Nat.card (Tri (s+2))=catalan s :=
-  polygon_card splitRoot s
 
 end AssocEnum
 
@@ -2711,25 +2171,6 @@ theorem raw_product (a b k : ℕ) (ha : 2≤a) (hb : 2≤b) :
   intro i _
   rw [Nat.card_prod,Nat.cast_mul]
   exact congrArg₂ (·*·) (AssocEnum.fan_count a i.val ha) (AssocEnum.fan_count b (k-i.val) hb)
-
-theorem raw_product_integer (a b : ℕ) (ha : 2≤a) (hb : 2≤b) (d : ℤ) :
-    (Set.ncard {UV : Tri a × Tri b | ((raw UV.1 + raw UV.2 : ℕ) : ℤ)=d} : ℤ) =
-      if 0≤d then ∑ i∈Finset.range (d.toNat+1),F a i * F b (d.toNat-i) else 0 := by
-  cases d with
-  | ofNat k =>
-    have eq : {UV : Tri a × Tri b | ((raw UV.1+raw UV.2 : ℕ):ℤ)=Int.ofNat k} =
-        {UV : Tri a × Tri b | raw UV.1+raw UV.2=k} := by
-      ext UV
-      exact Int.ofNat_inj
-    rw [eq]
-    simpa using raw_product a b k ha hb
-  | negSucc k =>
-    have eq : {UV : Tri a × Tri b | ((raw UV.1+raw UV.2 : ℕ):ℤ)=Int.negSucc k}=∅ := by
-      ext UV
-      simp only [Set.mem_ofPred_eq,Set.mem_empty_iff_false,iff_false]
-      omega
-    rw [eq]
-    simp
 
 end AssocMarked
 

@@ -586,88 +586,10 @@ inductive CaseTree (n : ℕ) (Payload : Type*) where
   | leaf (payload : Payload)
   | closed (weights : List ℕ)
   | split (form : Linear n) (nonnegative negative : CaseTree n Payload)
-def checkTree {n : ℕ} {Payload : Type*}
-    (leafCheck : Context n → Payload → Bool) (ctx : Context n) : CaseTree n Payload → Bool
-  | .leaf payload => leafCheck ctx payload
-  | .closed weights => checkClosure ctx weights
-  | .split l yes no =>
-      checkTree leafCheck (ctx ++ [⟨l, false⟩]) yes &&
-      checkTree leafCheck (ctx ++ [⟨negLinear l, true⟩]) no
-theorem checkTree_sound {n : ℕ} {Payload : Type*}
-    (leafCheck : Context n → Payload → Bool) (goal : (Fin n → ℝ) → Prop)
-    (leafSound : ∀ ctx payload x, (∀ i, 0 ≤ x i) → Valid ctx x →
-      leafCheck ctx payload = true → goal x)
-    (tree : CaseTree n Payload) (ctx : Context n) (x : Fin n → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hc : Valid ctx x) (hcheck : checkTree leafCheck ctx tree = true) :
-    goal x := by
-  induction tree generalizing ctx with
-  | leaf p => exact leafSound ctx p x hx hc hcheck
-  | closed weights => exact False.elim (checkClosure_sound ctx weights x hx hc hcheck)
-  | split l yes no ihY ihN =>
-    obtain ⟨hY, hN⟩ := Bool.and_eq_true_iff.mp hcheck
-    by_cases hl : 0 ≤ evalLinear l x
-    · apply ihY (ctx ++ [⟨l, false⟩]) _ hY
-      intro c hmem
-      rcases List.mem_append.mp hmem with h | h
-      · exact hc c h
-      · have heq := List.mem_singleton.mp h
-        subst c
-        simpa only [Holds, Bool.false_eq_true, if_false] using hl
-    · apply ihN (ctx ++ [⟨negLinear l, true⟩]) _ hN
-      intro c hmem
-      rcases List.mem_append.mp hmem with h | h
-      · exact hc c h
-      · have heq := List.mem_singleton.mp h
-        subst c
-        have hneg : 0 < -evalLinear l x := neg_pos.mpr (lt_of_not_ge hl)
-        simpa only [Holds, if_true, evalLinear_neg] using hneg
 end W22Vega13.QuadraticCertificate
 
 namespace W22Vega13.PackedLeaf
 open scoped BigOperators
-theorem exists_nonnegative_of_nat_mixture {α : Type*} (ts : List (ℕ × α)) (r : α → ℝ)
-    (hp : ∃ t ∈ ts, 0 < t.1)
-    (hm : 0 ≤ (ts.map fun t => (t.1 : ℝ) * r t.2).sum) :
-    ∃ t ∈ ts, 0 < t.1 ∧ 0 ≤ r t.2 := by
-  by_contra h
-  have hn (t : ℕ × α) (ht : t ∈ ts) (hp' : 0 < t.1) : r t.2 < 0 :=
-    lt_of_not_ge fun hr => h ⟨t, ht, hp', hr⟩
-  have hall (t : ℕ × α) (ht : t ∈ ts) : (t.1 : ℝ) * r t.2 ≤ 0 := by
-    by_cases hz : t.1 = 0
-    · simp only [hz, Nat.cast_zero, zero_mul, le_refl]
-    · exact le_of_lt (mul_neg_of_pos_of_neg (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hz))
-        (hn t ht (Nat.pos_of_ne_zero hz)))
-  obtain ⟨t, ht, hp'⟩ := hp
-  have hs := List.sum_lt_sum (fun u : ℕ × α => (u.1 : ℝ) * r u.2)
-    (fun _ : ℕ × α => (0 : ℝ)) hall
-    ⟨t, ht, mul_neg_of_pos_of_neg (Nat.cast_pos.mpr hp') (hn t ht hp')⟩
-  have hz : (ts.map (fun _ : ℕ × α => (0 : ℝ))).sum = 0 := by simp
-  rw [hz] at hs
-  exact (not_lt_of_ge hm) hs
-theorem packed_endpoint_leaf_sound (goal : Prop) (base guard bound : ℤ)
-    (lhs rhs : List (ℕ × PackedMatrix.MatrixEntry))
-    (hl : ∀ t ∈ lhs, PackedRadix.Correct base bound (PackedMatrix.entry t.2))
-    (hr : ∀ t ∈ rhs, PackedRadix.Correct base bound (PackedMatrix.entry t.2))
-    (x : Fin 13 → ℝ) (hx : ∀ i, 0 ≤ x i)
-    (hc : PackedMatrix.check base guard bound lhs rhs = true)
-    (hp : ∃ t ∈ lhs, 0 < t.1)
-    (hgenerators : ∀ t ∈ rhs, 0 ≤ QuadraticCertificate.eval t.2.matrix x)
-    (hendpoint : ∀ t ∈ lhs, 0 < t.1 → 0 ≤ QuadraticCertificate.eval t.2.matrix x → goal) :
-    goal := by
-  have hcmp := PackedMatrix.check_sound base guard bound lhs rhs hl hr x hx hc
-  have hnon : 0 ≤ QuadraticCertificate.eval
-      (QuadraticCertificate.combination (PackedMatrix.asMatrices rhs)) x := by
-    apply QuadraticCertificate.eval_combination_nonneg
-    intro t ht
-    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ht
-    exact hgenerators u hu
-  have hmix := le_trans hnon hcmp
-  rw [QuadraticCertificate.eval_combination] at hmix
-  have hm : 0 ≤ (lhs.map fun t => (t.1 : ℝ) * QuadraticCertificate.eval t.2.matrix x).sum := by
-    simpa only [PackedMatrix.asMatrices, List.map_map, Function.comp_def] using hmix
-  obtain ⟨t, ht, hp', hval⟩ :=
-    exists_nonnegative_of_nat_mixture lhs (fun e => QuadraticCertificate.eval e.matrix x) hp hm
-  exact hendpoint t ht hp' hval
 def scaledLinear {n : ℕ} (d : ℕ) (l : QuadraticCertificate.Linear n) :
     QuadraticCertificate.Linear n := fun i => (d : ℤ) * l i
 theorem eval_scaledLinear {n : ℕ} (d : ℕ) (l : QuadraticCertificate.Linear n)
@@ -785,60 +707,18 @@ def readImplication (m : ℕ) : Reader (Implication m) := do
   if d = 0 then return ← reject
   let ts ← repeatRead (readTerm m) (code / 2)
   return ⟨d, ts⟩
-def numerator {m : ℕ} (forms : Fin m → Linear 13) (c : Implication m) : Linear 13 :=
-  fun i => (c.terms.map fun t => (t.1 : ℤ) * forms t.2 i).sum
 structure Row (m : ℕ) where
   coefficients : Linear 13
   lower : Implication m
   upper : Implication m
-def emptyRow (m : ℕ) : Row m := ⟨fun _ => 0, ⟨1, []⟩, ⟨1, []⟩⟩
-def diagonalProof {m : ℕ} (i : Fin m) (k : ℕ) : Implication m :=
-  ⟨1, if k = 0 then [] else [(k, i)]⟩
-def diagonalRow (m D : ℕ) (i : Fin 13) (z : ℕ) : Reader (Row m) := do
-  if hi : i.val < m then
-    if z ≤ D then
-      return ⟨basis z i, diagonalProof ⟨i.val, hi⟩ z, diagonalProof ⟨i.val, hi⟩ (D-z)⟩
-    else reject
-  else reject
-def readRow {m : ℕ} (forms : Fin m → Linear 13) (D : ℕ) (i : Fin 13) : Reader (Row m) := do
-  match ← readU with
-  | 0 => diagonalRow m D i 0
-  | 1 => diagonalRow m D i D
-  | 2 => diagonalRow m D i (← readU)
-  | 3 =>
-      let low ← readImplication m
-      let up ← readImplication m
-      let lo := numerator forms low
-      let hi := numerator forms up
-      let row : Linear 13 := fun j => lo j / (low.denominator : ℤ)
-      if (∀ j, lo j % (low.denominator : ℤ) = 0) ∧
-          (∀ j, hi j = (up.denominator : ℤ) * (basis D i j - row j)) then
-        return ⟨row, low, up⟩
-      else reject
-  | _ => reject
 structure Policy (m : ℕ) where
   denominator : ℕ
   weight : ℕ
   matrix : Quadratic 13
   lower : Fin 13 → Implication m
   upper : Fin 13 → Implication m
-def readPolicy {m : ℕ} (forms : Fin m → Linear 13) : Reader (Policy m) := do
-  let D ← readU
-  let a ← readU
-  if D = 0 ∨ a = 0 then return ← reject
-  let rows ← (List.finRange 13).mapM (readRow forms D)
-  let row := fun (i : Fin 13) => rows.getD i.val (emptyRow m)
-  return ⟨D, a, fun i => (row i).coefficients, fun i => (row i).lower, fun i => (row i).upper⟩
 def checkDecoded {m : ℕ} (forms : Fin m → Linear 13) (p : Policy m) : Bool :=
   decide (0 < p.weight) && checkPolicy forms p.denominator p.matrix p.lower p.upper
-theorem checkDecoded_sound {m : ℕ} (forms : Fin m → Linear 13) (p : Policy m)
-    (x : Fin 13 → ℝ) (hx : ∀ i, 0 ≤ x i) (hf : ∀ j, 0 ≤ evalLinear (forms j) x)
-    (h : checkDecoded forms p = true) :
-    0 < p.weight ∧ 0 < p.denominator ∧ (∀ j, 2 * (∑ i, p.matrix i j) = (p.denominator : ℤ)) ∧
-      ∀ i, 0 ≤ AffineSelectors.line p.matrix x i ∧
-        AffineSelectors.line p.matrix x i ≤ (p.denominator : ℝ) * x i := by
-  obtain ⟨ha, hc⟩ := Bool.and_eq_true_iff.mp h
-  exact ⟨of_decide_eq_true ha, checkPolicy_sound forms p.denominator p.matrix p.lower p.upper x hx hf hc⟩
 example : readU [194, 243, 93, 11] = some (1538498, [11]) := by decide
 example : readU [255] = none := by decide
 example : readU [283] = none := by decide
@@ -988,114 +868,6 @@ end W22Vega13.FlatCases
 
 namespace W22Vega13
 open scoped BigOperators
-theorem fill_one_vertex
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (R : V → V → Prop) [DecidableRel R]
-    (hsymm : ∀ x y, R x y ↔ R y x) (hirrefl : ∀ x, ¬ R x x)
-    (w : V → ℝ) (hw0 : ∀ z, 0 ≤ w z)
-    (F : Finset V) (v : V) (hvF : v ∉ F) (m : ℝ)
-    (hF_le : (∑ x ∈ F, w x) ≤ m)
-    (hFv_ge : m ≤ (∑ x ∈ F, w x) + w v) :
-    ∃ s : V → ℝ,
-      (∀ z, 0 ≤ s z ∧ s z ≤ w z) ∧ (∑ z, s z) = m ∧
-      (∑ x, ∑ y, if R x y then s x * s y else 0) =
-        (∑ x ∈ F, ∑ y ∈ F, if R x y then w x * w y else 0) +
-        2 * (m - ∑ x ∈ F, w x) * (∑ x ∈ F, if R x v then w x else 0) := by
-  let r : ℝ := m - ∑ x ∈ F, w x
-  have hr0 : 0 ≤ r := sub_nonneg.mpr hF_le
-  have hr_le : r ≤ w v := by dsimp only [r]; linarith
-  let s : V → ℝ := fun z => if z ∈ F then w z else if z = v then r else 0
-  refine ⟨s, ?_, ?_, ?_⟩
-  · intro z
-    dsimp only [s]
-    split_ifs
-    · exact ⟨hw0 z, le_refl _⟩
-    · subst z; exact ⟨hr0, hr_le⟩
-    · exact ⟨le_refl 0, hw0 z⟩
-  · have hsupp : ∑ z, s z = ∑ z ∈ insert v F, s z := by
-      symm
-      refine Finset.sum_subset (Finset.subset_univ _) fun z _ hz => ?_
-      simp only [Finset.mem_insert, not_or] at hz
-      simp only [s, if_neg hz.2, if_neg hz.1]
-    rw [hsupp, Finset.sum_insert hvF]
-    have hsv : s v = r := by simp only [s, if_neg hvF, ite_true]
-    have hsF : ∑ z ∈ F, s z = ∑ z ∈ F, w z :=
-      Finset.sum_congr rfl fun z hz => by simp only [s, if_pos hz]
-    rw [hsv, hsF]
-    dsimp only [r]
-    ring
-  · have hsupp_xy : (∑ x, ∑ y, if R x y then s x * s y else 0) =
-        ∑ x ∈ insert v F, ∑ y ∈ insert v F, if R x y then s x * s y else 0 := by
-      symm
-      refine Finset.sum_subset_zero_on_sdiff (Finset.subset_univ _) ?_ ?_
-      · intro x hx
-        have hx' : x ≠ v ∧ x ∉ F := by
-          simpa [Finset.mem_sdiff, Finset.mem_insert, not_or] using hx
-        refine Finset.sum_eq_zero fun y _ => by
-          simp only [s, if_neg hx'.2, if_neg hx'.1, zero_mul, ite_self]
-      · intro x _
-        refine Finset.sum_subset (Finset.subset_univ _) fun y _ hy => ?_
-        simp only [Finset.mem_insert, not_or] at hy
-        simp only [s, if_neg hy.2, if_neg hy.1, mul_zero, ite_self]
-    rw [hsupp_xy, Finset.sum_insert hvF]
-    simp_rw [Finset.sum_insert hvF]
-    rw [Finset.sum_add_distrib, if_neg (hirrefl v), zero_add]
-    have hFF : (∑ x ∈ F, ∑ y ∈ F, if R x y then s x * s y else 0) =
-        ∑ x ∈ F, ∑ y ∈ F, if R x y then w x * w y else 0 :=
-      Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun y hy => by
-        simp only [s, if_pos hx, if_pos hy]
-    have hFv : (∑ x ∈ F, if R x v then s x * s v else 0) =
-        r * (∑ x ∈ F, if R x v then w x else 0) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x hx => ?_
-      simp only [s, if_pos hx, if_neg hvF, ite_true]
-      split_ifs <;> ring
-    have hvF' : (∑ x ∈ F, if R v x then s v * s x else 0) =
-        r * (∑ x ∈ F, if R x v then w x else 0) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x hx => ?_
-      simp only [hsymm v x, s, if_pos hx, if_neg hvF, ite_true]
-      split_ifs <;> ring
-    rw [hFF, hFv, hvF']
-    dsimp only [r]
-    ring
-theorem sparse_half_of_full_set_and_one_vertex
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (R : V → V → Prop) [DecidableRel R]
-    (hsymm : ∀ x y, R x y ↔ R y x) (hirrefl : ∀ x, ¬ R x x)
-    (w : V → ℝ) (hw0 : ∀ z, 0 ≤ w z)
-    (F : Finset V) (v : V) (hvF : v ∉ F)
-    (hF_le : (∑ x ∈ F, w x) ≤ 1 / 2)
-    (hFv_ge : 1 / 2 ≤ (∑ x ∈ F, w x) + w v)
-    (hcost : 25 * ((∑ x ∈ F, ∑ y ∈ F, if R x y then w x * w y else 0) +
-      2 * (1 / 2 - ∑ x ∈ F, w x) * (∑ x ∈ F, if R x v then w x else 0)) ≤ 1) :
-    ∃ s : V → ℝ, (∀ z, 0 ≤ s z ∧ s z ≤ w z) ∧ (∑ z, s z) = 1 / 2 ∧
-      25 * (∑ x, ∑ y, if R x y then s x * s y else 0) ≤ 1 := by
-  obtain ⟨s, hs0, hsm, hsQ⟩ :=
-    fill_one_vertex R hsymm hirrefl w hw0 F v hvF (1 / 2) hF_le hFv_ge
-  refine ⟨s, hs0, hsm, ?_⟩
-  rw [hsQ]
-  exact hcost
-theorem sparse_half_of_homogeneous_certificate
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (R : V → V → Prop) [DecidableRel R]
-    (hsymm : ∀ x y, R x y ↔ R y x) (hirrefl : ∀ x, ¬ R x x)
-    (w : V → ℝ) (hw0 : ∀ z, 0 ≤ w z) (hwsum : (∑ z, w z) = 1)
-    (F : Finset V) (v : V) (hvF : v ∉ F)
-    (hA : 0 ≤ (∑ z, w z) - 2 * (∑ x ∈ F, w x))
-    (hB : 0 ≤ 2 * ((∑ x ∈ F, w x) + w v) - (∑ z, w z))
-    (hP : 0 ≤ (∑ z, w z) ^ 2 -
-      25 * ((∑ x ∈ F, ∑ y ∈ F, if R x y then w x * w y else 0) +
-        2 * ((∑ z, w z) / 2 - ∑ x ∈ F, w x) *
-          (∑ x ∈ F, if R x v then w x else 0))) :
-    ∃ s : V → ℝ, (∀ z, 0 ≤ s z ∧ s z ≤ w z) ∧ (∑ z, s z) = 1 / 2 ∧
-      25 * (∑ x, ∑ y, if R x y then s x * s y else 0) ≤ 1 := by
-  refine sparse_half_of_full_set_and_one_vertex R hsymm hirrefl w hw0 F v hvF ?_ ?_ ?_
-  · rw [hwsum] at hA
-    linarith
-  · rw [hwsum] at hB
-    linarith
-  · simpa only [hwsum, one_pow] using (sub_nonneg.mp hP)
 end W22Vega13
 namespace W22Vega13
 open scoped BigOperators
@@ -1120,9 +892,6 @@ instance instDecidableAdj : DecidableRel Adj := fun x y => by
   cases x <;> cases y <;> unfold Adj <;> infer_instance
 theorem adj_symm (x y : Vertex) : Adj x y ↔ Adj y x := by
   revert x y
-  decide
-theorem adj_irrefl (x : Vertex) : ¬ Adj x x := by
-  revert x
   decide
 def independentSet (k : Fin 21) : Finset Vertex :=
   match k.val with
@@ -1161,24 +930,11 @@ theorem independent_form_pos (w : Vertex → ℝ) (hwsum : (∑ z, w z) = 1)
   have hk := hI (independentSet k) (independentSet_independent k)
   rw [hwsum]
   linarith
-theorem independent_form_nonneg (w : Vertex → ℝ) (hwsum : (∑ z, w z) = 1)
-    (hI : ∀ I : Finset Vertex,
-      (∀ x ∈ I, ∀ y ∈ I, ¬ Adj x y) → (∑ z ∈ I, w z) < 2 / 5)
-    (k : Fin 21) :
-    0 ≤ 2 * (∑ z, w z) - 5 * (∑ z ∈ independentSet k, w z) :=
-  le_of_lt (independent_form_pos w hwsum hI k)
 theorem pentagon_form_pos (w : Vertex → ℝ) (hwsum : (∑ z, w z) = 1)
     (hP : 1 / 2 < ∑ i : Fin 5, w (p i)) :
     0 < 2 * (∑ i : Fin 5, w (p i)) - (∑ z, w z) := by
   rw [hwsum]
   linarith
-theorem sum_weights (w : Vertex → ℝ) :
-    (∑ z, w z) =
-      w (p 0) + w (p 1) + w (p 2) + w (p 3) + w (p 4) +
-      w (t 0) + w (t 1) + w (t 2) + w (t 3) + w (t 4) +
-      w (t 5) + w (t 6) + w (t 7) := by
-  simp [Fintype.sum_sum_type, Fin.sum_univ_succ]
-  ring
 end W22Vega13
 namespace W22Vega13
 open scoped BigOperators
@@ -1442,31 +1198,6 @@ theorem quadratic_eq_classical (w : Vertex → ℝ) :
   by_cases hxy : Adj x y
   · simp only [if_pos hxy]
   · simp only [if_neg hxy]
-def FullSetCertificate (w : Vertex → ℝ) : Prop :=
-  ∃ (F : Finset Vertex) (v : Vertex), v ∉ F ∧
-    0 ≤ (∑ z, w z) - 2 * (∑ x ∈ F, w x) ∧
-    0 ≤ 2 * ((∑ x ∈ F, w x) + w v) - (∑ z, w z) ∧
-    0 ≤ (∑ z, w z) ^ 2 -
-      25 * ((∑ x ∈ F, ∑ y ∈ F, if Adj x y then w x * w y else 0) +
-        2 * ((∑ z, w z) / 2 - ∑ x ∈ F, w x) *
-          (∑ x ∈ F, if Adj x v then w x else 0))
-theorem sparse_half_of_certificate (w : Vertex → ℝ) (ha : Admissible w)
-    (hc : FullSetCertificate w) : SparseHalf w := by
-  obtain ⟨F, v, hvF, hA, hB, hP⟩ := hc
-  exact sparse_half_of_homogeneous_certificate Adj adj_symm adj_irrefl
-    w ha.nonneg ha.mass F v hvF hA hB hP
-theorem h2_of_sparse_half
-    (solve : ∀ w : Vertex → ℝ, Admissible w → SparseHalf w) :
-    OMA.R_Erdos128_erdos_128_R2_H2_R2_H2_R1_H1_R1.H2 := by
-  intro w hw0 hsum hp4 h10 h30 h43 hP hQ hI
-  have hQ' : 4 < 25 * (∑ x, ∑ y, if Adj x y then w x * w y else 0) := by
-    rw [quadratic_eq_classical]
-    exact hQ
-  obtain ⟨s, hs0, hsum', hcost⟩ :=
-    solve w ⟨hw0, hsum, hp4, h10, h30, h43, hP, hQ', hI⟩
-  refine ⟨s, hs0, hsum', ?_⟩
-  rw [quadratic_eq_classical] at hcost
-  exact hcost
 end W22Vega13
 
 namespace W22Vega13.FlatTransport
@@ -1520,51 +1251,6 @@ end W22Vega13.FlatVega
 
 namespace W22Vega13
 open scoped BigOperators
-theorem exists_positive_weight_nonneg
-    {ι : Type*} [Fintype ι] (a r : ι → ℝ)
-    (ha : ∀ i, 0 ≤ a i) (hsum : (∑ i, a i) = 1)
-    (hmix : 0 ≤ ∑ i, a i * r i) :
-    ∃ i, 0 < a i ∧ 0 ≤ r i := by
-  classical
-  by_contra h
-  have hr (i : ι) (hi : 0 < a i) : r i < 0 :=
-    lt_of_not_ge fun hi' => h ⟨i, hi, hi'⟩
-  have hterm (i : ι) : a i * r i ≤ 0 := by
-    by_cases hi : a i = 0
-    · simp only [hi, zero_mul, le_refl]
-    · have hi' : 0 < a i := lt_of_le_of_ne (ha i) (Ne.symm hi)
-      exact le_of_lt (mul_neg_of_pos_of_neg hi' (hr i hi'))
-  have hex : ∃ i, 0 < a i := by
-    by_contra hpos
-    have hi (i : ι) : a i ≤ 0 := le_of_not_gt fun hi' => hpos ⟨i, hi'⟩
-    have hz : (∑ i, a i) ≤ 0 := Finset.sum_nonpos fun i _ => hi i
-    rw [hsum] at hz
-    linarith
-  obtain ⟨i, hi⟩ := hex
-  have hneg : (∑ j, a j * r j) < ∑ _j : ι, (0 : ℝ) := by
-    apply Finset.sum_lt_sum
-    · intro j _
-      exact hterm j
-    · exact ⟨i, Finset.mem_univ i, mul_neg_of_pos_of_neg hi (hr i hi)⟩
-  have hneg' : (∑ j, a j * r j) < 0 := by simpa only [Finset.sum_const_zero] using hneg
-  exact (not_lt_of_ge hmix) hneg'
-noncomputable def endpointMargin (w : Vertex → ℝ) (F : Finset Vertex) (v : Vertex) : ℝ :=
-  (∑ z, w z) ^ 2 -
-    25 * ((∑ x ∈ F, ∑ y ∈ F, if Adj x y then w x * w y else 0) +
-      2 * ((∑ z, w z) / 2 - ∑ x ∈ F, w x) *
-        (∑ x ∈ F, if Adj x v then w x else 0))
-theorem sparse_half_of_endpoint_mixture
-    {ι : Type*} [Fintype ι]
-    (w : Vertex → ℝ) (hw : Admissible w)
-    (F : ι → Finset Vertex) (v : ι → Vertex) (a : ι → ℝ)
-    (ha : ∀ i, 0 ≤ a i) (hasum : (∑ i, a i) = 1)
-    (hvF : ∀ i, v i ∉ F i)
-    (hA : ∀ i, 0 ≤ (∑ z, w z) - 2 * (∑ x ∈ F i, w x))
-    (hB : ∀ i, 0 ≤ 2 * ((∑ x ∈ F i, w x) + w (v i)) - (∑ z, w z))
-    (hmix : 0 ≤ ∑ i, a i * endpointMargin w (F i) (v i)) : SparseHalf w := by
-  obtain ⟨i, _, hi⟩ :=
-    exists_positive_weight_nonneg a (fun i => endpointMargin w (F i) (v i)) ha hasum hmix
-  exact sparse_half_of_certificate w hw ⟨F i, v i, hvF i, hA i, hB i, hi⟩
 end W22Vega13
 
 namespace W22Vega13.GraphMatrixBridge
@@ -1576,14 +1262,6 @@ def coordinates (w : Vertex → ℝ) : Fin 13 → ℝ := fun i => w (indexEquiv.
 def ones : Linear 13 := fun _ => 1
 def indicator (F : Finset Vertex) : Linear 13 :=
   fun i => if indexEquiv.symm i ∈ F then 1 else 0
-def gap (F : Finset Vertex) : Linear 13 := fun i => 1 - 2 * indicator F i
-def neighbors (F : Finset Vertex) (v : Vertex) : Linear 13 :=
-  fun i => if indexEquiv.symm i ∈ F ∧ Adj (indexEquiv.symm i) v then 1 else 0
-def edges (F : Finset Vertex) : Quadratic 13 :=
-  fun i j => if indexEquiv.symm i ∈ F ∧ indexEquiv.symm j ∈ F ∧
-    Adj (indexEquiv.symm i) (indexEquiv.symm j) then 1 else 0
-def endpoint (F : Finset Vertex) (v : Vertex) : Quadratic 13 :=
-  sub (outer ones ones) (scale 25 (add (edges F) (outer (gap F) (neighbors F v))))
 theorem eval_reindex (f : Vertex → ℝ) :
     (∑ i : Fin 13, f (indexEquiv.symm i)) = ∑ x, f x :=
   indexEquiv.symm.sum_comp f
@@ -1599,56 +1277,6 @@ theorem eval_indicator (w : Vertex → ℝ) (F : Finset Vertex) :
       split_ifs <;> simp
     _ = ∑ x : Vertex, if x ∈ F then w x else 0 := eval_reindex (fun x : Vertex => if x ∈ F then w x else 0)
     _ = _ := by simp
-theorem eval_gap (w : Vertex → ℝ) (F : Finset Vertex) :
-    evalLinear (gap F) (coordinates w) = (∑ x, w x) - 2 * (∑ x ∈ F, w x) := by
-  rw [← eval_ones, ← eval_indicator]
-  simp only [evalLinear, gap, ones, Int.cast_sub, Int.cast_mul, Int.cast_one,
-    Int.cast_ofNat, sub_mul, one_mul, Finset.sum_sub_distrib, Finset.mul_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-theorem eval_neighbors (w : Vertex → ℝ) (F : Finset Vertex) (v : Vertex) :
-    evalLinear (neighbors F v) (coordinates w) =
-    ∑ x ∈ F, if Adj x v then w x else 0 := by
-  calc
-    _ = ∑ i : Fin 13, if indexEquiv.symm i ∈ F then
-          (if Adj (indexEquiv.symm i) v then w (indexEquiv.symm i) else 0) else 0 := by
-      unfold evalLinear neighbors coordinates
-      refine Finset.sum_congr rfl fun i _ => ?_
-      by_cases hF : indexEquiv.symm i ∈ F <;> by_cases hA : Adj (indexEquiv.symm i) v <;>
-        simp [hF, hA]
-    _ = ∑ x : Vertex, if x ∈ F then (if Adj x v then w x else 0) else 0 :=
-      eval_reindex (fun x : Vertex => if x ∈ F then (if Adj x v then w x else 0) else 0)
-    _ = _ := by simp
-theorem eval_edges (w : Vertex → ℝ) (F : Finset Vertex) :
-    eval (edges F) (coordinates w) =
-      ∑ x ∈ F, ∑ y ∈ F, if Adj x y then w x * w y else 0 := by
-  let f : Vertex → Vertex → ℝ := fun x y =>
-    if x ∈ F then (if y ∈ F then (if Adj x y then w x * w y else 0) else 0) else 0
-  calc
-    _ = ∑ i : Fin 13, ∑ j : Fin 13, f (indexEquiv.symm i) (indexEquiv.symm j) := by
-      unfold eval edges coordinates
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-      by_cases hi : indexEquiv.symm i ∈ F <;> by_cases hj : indexEquiv.symm j ∈ F <;>
-        by_cases ha : Adj (indexEquiv.symm i) (indexEquiv.symm j) <;> simp [f, hi, hj, ha]
-    _ = ∑ i : Fin 13, ∑ y : Vertex, f (indexEquiv.symm i) y :=
-      Finset.sum_congr rfl fun i _ => eval_reindex (f (indexEquiv.symm i))
-    _ = ∑ x : Vertex, ∑ y : Vertex, f x y := eval_reindex (fun x : Vertex => ∑ y : Vertex, f x y)
-    _ = _ := by
-      calc
-        _ = ∑ x : Vertex, if x ∈ F then
-              (∑ y ∈ F, if Adj x y then w x * w y else 0) else 0 := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          by_cases hx : x ∈ F <;> simp [f, hx]
-        _ = _ := by simp
-theorem eval_endpoint (w : Vertex → ℝ) (F : Finset Vertex) (v : Vertex) :
-    eval (endpoint F v) (coordinates w) = endpointMargin w F v := by
-  rw [endpoint, eval_sub, eval_outer, eval_scale, eval_add, eval_edges, eval_outer,
-    eval_ones, eval_gap, eval_neighbors]
-  unfold endpointMargin
-  push_cast
-  ring
 end W22Vega13.GraphMatrixBridge
 
 namespace W22Vega13.CanonicalForms
@@ -1774,12 +1402,6 @@ theorem raw_holds (w : Vertex → ℝ) (hw : Admissible w) (k : Fin 38) :
   unfold Holds
   rw [literal_strictness, show (raw k).form = (semantic k).form from funext (literal_coefficients k)]
   exact semantic_holds w hw k
-def baseContext : Context 13 := (List.finRange 38).map raw
-theorem base_valid (w : Vertex → ℝ) (hw : Admissible w) :
-    Valid baseContext (GraphMatrixBridge.coordinates w) := by
-  intro c hc
-  obtain ⟨k, _, rfl⟩ := List.mem_map.mp hc
-  exact raw_holds w hw k
 end W22Vega13.CanonicalForms
 
 namespace W22Vega13
@@ -1859,21 +1481,6 @@ end W22Vega13
 namespace W22Vega13.ThresholdPartition
 def Cell {I : Type*} (L T : ℝ) (u v : I → ℝ) (b : I → Bool) : Prop :=
   ∀ i, if b i then L ≤ u i ∧ v i ≤ T else u i ≤ L
-theorem cover {I : Type*} (L T : ℝ) (u v : I → ℝ) (P : Prop)
-    (positive : ∀ i, L ≤ u i → T ≤ v i → P)
-    (residual : ∀ b : I → Bool, Cell L T u v b → P) : P := by
-  classical
-  by_cases h : ∃ i, L ≤ u i ∧ T ≤ v i
-  · obtain ⟨i, hi, hj⟩ := h
-    exact positive i hi hj
-  · let b : I → Bool := fun i => decide (L ≤ u i)
-    apply residual b
-    intro i
-    by_cases hi : L ≤ u i
-    · simp only [b, decide_eq_true hi, if_true]
-      exact ⟨hi, le_of_lt (lt_of_not_ge (fun hj => h ⟨i, hi, hj⟩))⟩
-    · simp only [b, decide_eq_false hi, Bool.false_eq_true, if_false]
-      exact le_of_lt (lt_of_not_ge hi)
 theorem forget {I : Type*} {L T : ℝ} {u v : I → ℝ} {b : I → Bool}
     (h : Cell L T u v b) (i : I) : if b i then v i ≤ T else u i ≤ L := by
   have hi := h i
@@ -1898,44 +1505,12 @@ noncomputable def availableMass (w : Vertex → ℝ) (i : Fin 5) : ℝ :=
     (∑ x ∈ crownB (cellTemplate i), w x)
 def InComplementCell (bits : Fin 5 → Bool) (w : Vertex → ℝ) : Prop :=
   ∀ i, if bits i then availableMass w i ≤ 1 / 2 else pairMass w i ≤ 11 / 50
-theorem h2_of_all_complement_cells
-    (solve : ∀ (bits : Fin 5 → Bool) (w : Vertex → ℝ),
-      Admissible w → InComplementCell bits w → SparseHalf w) :
-    OMA.R_Erdos128_erdos_128_R2_H2_R2_H2_R1_H1_R1.H2 := by
-  apply h2_of_sparse_half
-  intro w hw
-  classical
-  by_cases hg : ∃ i : Fin 5, 11 / 50 ≤ pairMass w i ∧ 1 / 2 ≤ availableMass w i
-  · obtain ⟨i, hl, hc⟩ := hg
-    apply sparse_half_from_crown_mass (cellTemplate i) w hw hc
-    change 109 / 500 ≤ pairMass w i
-    linarith only [hl]
-  · let bits : Fin 5 → Bool := fun i => decide (11 / 50 ≤ pairMass w i)
-    apply solve bits w hw
-    intro i
-    by_cases hl : 11 / 50 ≤ pairMass w i
-    · simp only [bits, decide_eq_true hl, if_true]
-      exact le_of_lt (lt_of_not_ge fun hc => hg ⟨i, hl, hc⟩)
-    · simp only [bits, decide_eq_false hl, Bool.false_eq_true, if_false]
-      exact le_of_lt (lt_of_not_ge hl)
 end W22Vega13
 namespace W22Vega13
 abbrev InStrongCell (bs : Fin 5 → Bool) (w : Vertex → ℝ) :=
   ThresholdPartition.Cell (11/50) (1/2) (pairMass w) (availableMass w) bs
 theorem strongCell_broad {bs : Fin 5 → Bool} {w : Vertex → ℝ}
     (h : InStrongCell bs w) : InComplementCell bs w := ThresholdPartition.forget h
-theorem h2_of_all_strong_cells
-    (solve : ∀ (bs : Fin 5 → Bool) (w : Vertex → ℝ),
-      Admissible w → InStrongCell bs w → SparseHalf w) :
-    OMA.R_Erdos128_erdos_128_R2_H2_R2_H2_R1_H1_R1.H2 := by
-  apply h2_of_sparse_half
-  intro w hw
-  apply ThresholdPartition.cover (11/50) (1/2) (pairMass w) (availableMass w) (SparseHalf w)
-  · intro i hl hc
-    apply sparse_half_from_crown_mass (cellTemplate i) w hw hc
-    change 109/500 ≤ pairMass w i
-    linarith only [hl]
-  · exact fun bs h => solve bs w hw h
 end W22Vega13
 namespace W22Vega13.OuterForms
 open scoped BigOperators
@@ -2023,42 +1598,8 @@ def walk (leaf : Handler) : ℕ → Context 13 → Bytes → Option Bytes
       | some (.closed kind c, rest) => if AffineClosure.check ctx kind c then some rest else none
       | some (.split l, rest) =>
           (walk leaf depth (positive ctx l) rest).bind (walk leaf depth (negative ctx l))
-theorem walk_sound (leaf : Handler) (goal : (Fin 13 → ℝ) → Prop)
-    (leafSound : ∀ ctx bytes rest, leaf ctx bytes = some rest → Solves ctx goal) :
-    ∀ depth ctx bytes rest, walk leaf depth ctx bytes = some rest → Solves ctx goal := by
-  intro depth
-  induction depth with
-  | zero =>
-    intro ctx bytes rest hrun
-    change none = some rest at hrun
-    cases hrun
-  | succ depth ih =>
-    intro ctx bytes rest hrun
-    cases hh : readHead ctx bytes with
-    | none => simp [walk, hh] at hrun
-    | some result =>
-      obtain ⟨head, input⟩ := result
-      cases head with
-      | leaf => exact leafSound ctx input rest (by simpa only [walk, hh] using hrun)
-      | closed kind c =>
-        by_cases hc : AffineClosure.check ctx kind c = true
-        · intro x hx hs hctx
-          exact False.elim (AffineClosure.checkClosure_sound ctx kind c x hx hs hctx hc)
-        · simp only [walk, hh, if_neg hc] at hrun
-          cases hrun
-      | split l =>
-        cases hy : walk leaf depth (positive ctx l) input with
-        | none => simp [walk, hh, hy] at hrun
-        | some middle =>
-          have hn : walk leaf depth (negative ctx l) middle = some rest := by
-            simpa only [walk, hh, hy, Option.bind_some] using hrun
-          exact combine ctx l goal (ih _ _ _ hy) (ih _ _ _ hn)
 def checkBody (leaf : Handler) (depth : ℕ) (ctx : Context 13) (bytes : Bytes) : Bool :=
   decide (walk leaf depth ctx bytes = some [])
-theorem checkBody_sound (leaf : Handler) (goal : (Fin 13 → ℝ) → Prop)
-    (leafSound : ∀ ctx bytes rest, leaf ctx bytes = some rest → Solves ctx goal)
-    (depth : ℕ) (ctx : Context 13) (bytes : Bytes) (h : checkBody leaf depth ctx bytes = true) :
-    Solves ctx goal := walk_sound leaf goal leafSound depth ctx bytes [] (of_decide_eq_true h)
 inductive Version where
   | v1
   | v2
@@ -2077,14 +1618,6 @@ def checkPacket (leaf : Handler) (v : Version) (cell : Fin 32)
   match bodyFor v cell bytes with
   | none => false
   | some body => checkBody leaf depth ctx body
-theorem checkPacket_sound (leaf : Handler) (goal : (Fin 13 → ℝ) → Prop)
-    (leafSound : ∀ ctx bytes rest, leaf ctx bytes = some rest → Solves ctx goal)
-    (v : Version) (cell : Fin 32) (depth : ℕ) (ctx : Context 13) (bytes : Bytes)
-    (h : checkPacket leaf v cell depth ctx bytes = true) : Solves ctx goal := by
-  cases hh : bodyFor v cell bytes with
-  | none => simp [checkPacket, hh] at h
-  | some body =>
-    exact checkBody_sound leaf goal leafSound depth ctx body (by simpa only [checkPacket, hh] using h)
 def fixtureLeaf : Handler := fun _ bytes =>
   match bytes with
   | 7 :: rest => some rest
@@ -2242,12 +1775,6 @@ open AffineCodec QuadraticCertificate
 def bytes : ℕ → ℕ → List ℕ
   | 0, _ => []
   | k + 1, v => (v % 256) :: bytes k (v / 256)
-def invalid (m : ℕ) : Policy m :=
-  ⟨0, 0, fun _ _ => 0, fun _ => ⟨0, []⟩, fun _ => ⟨0, []⟩⟩
-def policy {m : ℕ} (forms : Fin m → Linear 13) (len val : ℕ) : Policy m :=
-  match readPolicy forms (bytes len val) with
-  | some (p, []) => p
-  | _ => invalid m
 end W22Vega13.PolicyRadix
 
 namespace W22Vega13.AffineEnergy
@@ -2454,10 +1981,6 @@ theorem matrixValue_outer (base : ℤ) (l m : L) :
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [pow_add]
   ring
-theorem pack_outer (base : ℤ) (l m : L) :
-    PackedRadix.pack base (coefficients (QuadraticCertificate.outer l m)) =
-      linearValue base l * linearValue base m := by
-  rw [pack_coefficients, matrixValue_outer]
 theorem coefficients_slot (q : Q) (i j : Fin 13) :
     coefficients q (slot i j) = if i = j then q i i else q i j + q j i := by
   by_cases hdiag : i = j
@@ -2606,30 +2129,6 @@ def check {n : ℕ} (bits : ℕ) (bound : ℤ) (lhs rhs : List (ℕ × PackedRad
     bound * ((PackedRadix.totalWeight lhs : ℤ) + (PackedRadix.totalWeight rhs : ℤ)) < guard bits) &&
     PackedGuardMask.check bits n (PackedRadix.pack (base bits) (fun _ : Fin n => guard bits) +
       PackedRadix.sumPacked (PackedRadix.entriesValue lhs) - PackedRadix.sumPacked (PackedRadix.entriesValue rhs))
-theorem implies_digit_check {n : ℕ} (bits : ℕ) (bound : ℤ)
-    (lhs rhs : List (ℕ × PackedRadix.Entry n)) (hc : check bits bound lhs rhs = true) :
-    PackedRadix.checkPacked (base bits) (guard bits) bound lhs rhs = true := by
-  obtain ⟨hb', hm⟩ := Bool.and_eq_true_iff.mp hc
-  obtain ⟨hb, hmass⟩ := of_decide_eq_true hb'
-  apply Bool.and_eq_true_iff.mpr
-  constructor
-  · apply decide_eq_true
-    refine ⟨hb, hmass, ?_⟩
-    simp only [guard, base, pow_succ, Nat.cast_mul, Nat.cast_ofNat]
-    omega
-  · exact PackedGuardMask.check_sound bits n _ hm
-def checkMatrix (bits : ℕ) (bound : ℤ)
-    (lhs rhs : List (ℕ × PackedMatrix.MatrixEntry)) : Bool :=
-  check bits bound (PackedMatrix.asEntries lhs) (PackedMatrix.asEntries rhs)
-theorem checkMatrix_sound (bits : ℕ) (bound : ℤ)
-    (lhs rhs : List (ℕ × PackedMatrix.MatrixEntry))
-    (hl : ∀ t ∈ lhs, PackedRadix.Correct (base bits) bound (PackedMatrix.entry t.2))
-    (hr : ∀ t ∈ rhs, PackedRadix.Correct (base bits) bound (PackedMatrix.entry t.2))
-    (x : Fin 13 → ℝ) (hx : ∀ i, 0 ≤ x i) (hc : checkMatrix bits bound lhs rhs = true) :
-    QuadraticCertificate.eval (QuadraticCertificate.combination (PackedMatrix.asMatrices rhs)) x ≤
-      QuadraticCertificate.eval (QuadraticCertificate.combination (PackedMatrix.asMatrices lhs)) x :=
-  PackedMatrix.check_sound (base bits) (guard bits) bound lhs rhs hl hr x hx
-    (implies_digit_check bits bound (PackedMatrix.asEntries lhs) (PackedMatrix.asEntries rhs) hc)
 end W22Vega13.FastPacked
 
 namespace W22Vega13.SidonResidual
@@ -3864,13 +3363,6 @@ theorem reconstruct : ∀ (b : Fin 5 → Bool) (i : Fin 5), flag (code b) i = b 
   intro f i
   have he : f = ![f 0,f 1,f 2,f 3,f 4] := by funext j; fin_cases j <;> rfl
   simpa only [← he] using ht (f 0) (f 1) (f 2) (f 3) (f 4) i
-set_option maxRecDepth 100000 in
-theorem stratum1 : ∀ (c : Fin 32), flag c 0 = true → 16 ≤ c.val := by decide +kernel
-set_option maxRecDepth 100000 in
-theorem stratum2 : ∀ (c : Fin 32), flag c 0 = false → flag c 1 = false → c.val < 8 := by decide +kernel
-set_option maxRecDepth 100000 in
-theorem stratum3 : ∀ (c : Fin 32), flag c 0 = false → flag c 1 = true → flag c 2 = false →
-    8 ≤ c.val ∧ c.val < 12 := by decide +kernel
 set_option maxRecDepth 100000 in
 theorem stratum4 : ∀ (c : Fin 32), flag c 0 = false → flag c 1 = true → flag c 2 = true →
     12 ≤ c.val ∧ c.val < 16 := by decide +kernel

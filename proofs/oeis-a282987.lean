@@ -424,7 +424,6 @@ theorem rec_of_axis (H1 : AxisH1) (H2 : AxisH2) :
 theorem main_of_axis (H1 : AxisH1) (H2 : AxisH2) : type_of% @OMA.S_oeis_a282987.main :=
   main_of_rec (rec_of_axis H1 H2)
 
-
 /-- `AxisH2` restricted to the part of the axis that the front theorem `axis_tip` does not cover. -/
 def AxisH2mid : Prop := ∀ t : ℕ, 33 ≤ t → ∀ x : ℕ, 10 ≤ x → x + 24 < t →
   cell 541 (t + 4) ((x : ℤ) + 4) 0 = cell 541 t (x : ℤ) 0
@@ -880,7 +879,6 @@ theorem main_of_corner (hi : C_i) (hii : C_ii) (hiii : C_iii) :
 
 end A282985Aux
 
-
 namespace A282985ED
 open OMA.S_oeis_a282987
 
@@ -891,7 +889,6 @@ def rb (c l r u d : Bool) : Bool :=
 lemma cell_succ (t : ℕ) (i j : ℤ) : cell 541 (t + 1) i j =
     rb (cell 541 t i j) (cell 541 t (i + 1) j) (cell 541 t (i - 1) j) (cell 541 t i (j + 1))
       (cell 541 t i (j - 1)) := rfl
-
 
 /-- Outside the diamond `|i| + |j| ≤ t`. -/
 def out (t : ℕ) (i j : ℤ) : Prop :=
@@ -924,7 +921,6 @@ lemma bg_on : ∀ (t : ℕ) (i j : ℤ), out (t + 1) i j → cell 541 (t + 1) i 
         bg_on t i (j + 1) (by simp only [out]; push_cast; omega),
         bg_on t i (j - 1) (by simp only [out]; push_cast; omega)]
       decide
-
 
 lemma rb_lr : ∀ c l r u d : Bool, rb c l r u d = rb c r l u d := by decide
 lemma rb_ud : ∀ c l r u d : Bool, rb c l r u d = rb c l r d u := by decide
@@ -963,7 +959,6 @@ lemma cell_swap : ∀ (t : ℕ) (i j : ℤ), cell 541 t i j = cell 541 t j i
       rw [cell_succ t i j, cell_succ t j i, cell_swap t i j, cell_swap t (i + 1) j,
         cell_swap t (i - 1) j, cell_swap t i (j + 1), cell_swap t i (j - 1)]
       exact rb_sw _ _ _ _ _
-
 
 /-! ### The three-claim induction (NOTES.md of oeis-a282987-corner, section 11)
 
@@ -1159,203 +1154,6 @@ theorem ED_upto (S : ℕ)
               (hD q (by omega) (by omega)).2 (g2 q (by omega) (by omega))
               (g3 (q + 96) (by omega) (by omega))
 
-/-- If the six identities on the corner triangle hold at all times, the two relations hold at all times
-on the whole axis strip and on the whole upper region. -/
-theorem ED (h1 : ∀ n, 1 ≤ n → e1 n) (h3 : ∀ n, 1 ≤ n → e3 n) (h4 : ∀ n, 1 ≤ n → e4 n)
-    (g1 : ∀ n, 1 ≤ n → d1 n) (g2 : ∀ n, 1 ≤ n → d2 n) (g3 : ∀ n, 1 ≤ n → d3 n) :
-    ∀ n, 1 ≤ n → E n ∧ D n ∧ D' n := by
-  intro n hn
-  have h := ED_upto (n + 144) (fun k a _ => h1 k a) (fun k a _ => h3 k a) (fun k a _ => h4 k a)
-    (fun k a _ => g1 k a) (fun k a _ => g2 k a) (fun k a _ => g3 k a)
-  exact ⟨h.1 n hn (by omega), (h.2 n hn (by omega)).1, (h.2 n hn (by omega)).2⟩
-
-
-/-! ### The corner: real cells = periodic tables on the square `0 ≤ x, y ≤ 1300` (joint induction with `ED_upto`) -/
-
-/-- Value used for a neighbour `(a, b)` of a cell of the square: mirror images at the axes, and the supplies
-given by the claims `E` and `D` for the column `1301` and (by symmetry) the row `1301`. -/
-def Lk (P : ℕ → ℤ → ℤ → Bool) (T : ℕ) (a b : ℤ) : Bool :=
-  if a = -1 then P T 1 b
-  else if b = -1 then P T a 1
-  else if a = 1301 then (if b < 429 then P (T - 144) 1157 b else P (T - 96) 1253 (b - 48))
-  else if b = 1301 then (if a < 429 then P (T - 144) 1157 a else P (T - 96) 1253 (a - 48))
-  else P T a b
-
-/-- If a table `P` agrees with the real cells on the square during `[TB, TB+384]`, is consistent with the rule
-(with the supplied neighbours) afterwards, satisfies the six identities, and the six identities hold for the
-real cells at the early times, then `P` gives the real cells on the square at every time `≥ TB`. -/
-theorem corner (TB : ℕ) (P : ℕ → ℤ → ℤ → Bool)
-    (hbase : ∀ T, TB ≤ T → T ≤ TB + 384 → ∀ x y : ℤ, 0 ≤ x → x ≤ 1300 → 0 ≤ y → y ≤ 1300 →
-      cell 541 T x y = P T x y)
-    (ha : ∀ T, TB + 384 ≤ T → ∀ x y : ℤ, 0 ≤ x → x ≤ 1300 → 0 ≤ y → y ≤ 1300 →
-      P (T + 1) x y = rb (P T x y) (Lk P T (x + 1) y) (Lk P T (x - 1) y) (Lk P T x (y + 1))
-        (Lk P T x (y - 1)))
-    (he1 : ∀ n, 1 ≤ n → n ≤ TB + 240 → e1 n) (he3 : ∀ n, 1 ≤ n → n ≤ TB + 240 → e3 n)
-    (he4 : ∀ n, 1 ≤ n → n ≤ TB + 240 → e4 n) (hd1 : ∀ n, 1 ≤ n → n ≤ TB + 240 → d1 n)
-    (hd2 : ∀ n, 1 ≤ n → n ≤ TB + 240 → d2 n) (hd3 : ∀ n, 1 ≤ n → n ≤ TB + 240 → d3 n)
-    (te1 : ∀ n, TB ≤ n → ∀ y : ℤ, 0 ≤ y → y < 429 → P (n + 144) 1300 y = P n 1156 y)
-    (te3 : ∀ n, TB ≤ n → ∀ x : ℤ, 1157 ≤ x → x ≤ 1204 → P (n + 48) (x + 96) 381 = P n x 429)
-    (te4 : ∀ n, TB ≤ n → ∀ x : ℤ, 1205 ≤ x → x ≤ 1300 → P n (x - 48) 381 = P (n + 96) x 429)
-    (td1 : ∀ n, TB ≤ n → ∀ y : ℤ, 381 ≤ y → y ≤ 1252 → P (n + 96) 1300 (y + 48) = P n 1252 y)
-    (td2 : ∀ n, TB ≤ n → ∀ a : ℤ, 1157 ≤ a → a ≤ 1252 → P (n + 96) (a + 48) 428 = P n a 380)
-    (td3 : ∀ n, TB ≤ n → ∀ a : ℤ, 1253 ≤ a → a ≤ 1300 → P n (a - 96) 428 = P (n + 48) a 380) :
-    ∀ S : ℕ, ∀ T, TB ≤ T → T ≤ S → ∀ x y : ℤ, 0 ≤ x → x ≤ 1300 → 0 ≤ y → y ≤ 1300 →
-      cell 541 T x y = P T x y := by
-  intro S
-  induction S with
-  | zero =>
-      intro T h1 h2 x y hx0 hx1 hy0 hy1
-      exact hbase T h1 (by omega) x y hx0 hx1 hy0 hy1
-  | succ S ih =>
-      intro T h1 h2 x y hx0 hx1 hy0 hy1
-      by_cases hlt : T ≤ S
-      · exact ih T h1 hlt x y hx0 hx1 hy0 hy1
-      · have hT : T = S + 1 := by omega
-        rw [hT]
-        by_cases hb : S + 1 ≤ TB + 384
-        · exact hbase (S + 1) (by omega) hb x y hx0 hx1 hy0 hy1
-        · -- the identities for the real cells up to top time S
-          have i1 : ∀ n, 1 ≤ n → n + 144 ≤ S → e1 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact he1 n hn hs
-            · intro y hy0 hy
-              rw [ih (n + 144) (by omega) hS 1300 y (by norm_num) (by norm_num) hy0 (by omega),
-                ih n (by omega) (by omega) 1156 y (by norm_num) (by norm_num) hy0 (by omega)]
-              exact te1 n (by omega) y hy0 hy
-          have i3 : ∀ n, 1 ≤ n → n + 48 ≤ S → e3 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact he3 n hn hs
-            · intro x hxa hxb
-              rw [ih (n + 48) (by omega) hS (x + 96) 381 (by omega) (by omega) (by norm_num) (by norm_num),
-                ih n (by omega) (by omega) x 429 (by omega) (by omega) (by norm_num) (by norm_num)]
-              exact te3 n (by omega) x hxa hxb
-          have i4 : ∀ n, 1 ≤ n → n + 96 ≤ S → e4 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact he4 n hn hs
-            · intro x hxa hxb
-              rw [ih n (by omega) (by omega) (x - 48) 381 (by omega) (by omega) (by norm_num) (by norm_num),
-                ih (n + 96) (by omega) hS x 429 (by omega) (by omega) (by norm_num) (by norm_num)]
-              exact te4 n (by omega) x hxa hxb
-          have j1 : ∀ n, 1 ≤ n → n + 96 ≤ S → d1 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact hd1 n hn hs
-            · intro y hya hyb
-              rw [ih (n + 96) (by omega) hS 1300 (y + 48) (by norm_num) (by norm_num) (by omega) (by omega),
-                ih n (by omega) (by omega) 1252 y (by norm_num) (by norm_num) (by omega) (by omega)]
-              exact td1 n (by omega) y hya hyb
-          have j2 : ∀ n, 1 ≤ n → n + 96 ≤ S → d2 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact hd2 n hn hs
-            · intro a haa hab
-              rw [ih (n + 96) (by omega) hS (a + 48) 428 (by omega) (by omega) (by norm_num) (by norm_num),
-                ih n (by omega) (by omega) a 380 (by omega) (by omega) (by norm_num) (by norm_num)]
-              exact td2 n (by omega) a haa hab
-          have j3 : ∀ n, 1 ≤ n → n + 48 ≤ S → d3 n := by
-            intro n hn hS
-            by_cases hs : n ≤ TB + 240
-            · exact hd3 n hn hs
-            · intro a haa hab
-              rw [ih n (by omega) (by omega) (a - 96) 428 (by omega) (by omega) (by norm_num) (by norm_num),
-                ih (n + 48) (by omega) hS a 380 (by omega) (by omega) (by norm_num) (by norm_num)]
-              exact td3 n (by omega) a haa hab
-          obtain ⟨hE, hD⟩ := ED_upto S i1 i3 i4 j1 j2 j3
-          obtain ⟨r, hr⟩ : ∃ r, S = r + 144 := ⟨S - 144, by omega⟩
-          have hEr := hE r (by omega) (by omega)
-          have hDr := (hD (r + 48) (by omega) (by omega)).1
-          have nb : ∀ a b : ℤ, -1 ≤ a → a ≤ 1301 → -1 ≤ b → b ≤ 1301 →
-              (0 ≤ a ∧ a ≤ 1300 ∨ 0 ≤ b ∧ b ≤ 1300) → cell 541 S a b = Lk P S a b := by
-            intro a b ha0 ha1 hb0 hb1 hab
-            unfold Lk
-            by_cases c1 : a = -1
-            · rw [if_pos c1, c1, cell_neg_x S 1 b]
-              exact ih S (by omega) (le_refl S) 1 b (by norm_num) (by norm_num) (by omega) (by omega)
-            · rw [if_neg c1]
-              by_cases c2 : b = -1
-              · rw [if_pos c2, c2, cell_neg_y S a 1]
-                exact ih S (by omega) (le_refl S) a 1 (by omega) (by omega) (by norm_num) (by norm_num)
-              · rw [if_neg c2]
-                by_cases c3 : a = 1301
-                · rw [if_pos c3, c3]
-                  by_cases c4 : b < 429
-                  · rw [if_pos c4]
-                    have e := hEr 1157 b (by norm_num) (by omega) c4
-                    rw [show (1157 : ℤ) + 144 = 1301 by norm_num, ← hr] at e
-                    rw [e, hr, show r + 144 - 144 = r by omega]
-                    exact ih r (by omega) (by omega) 1157 b (by norm_num) (by norm_num) (by omega) (by omega)
-                  · rw [if_neg c4]
-                    have d := hDr 1253 (b - 48) (by norm_num) (by omega) (by omega)
-                    rw [show (1253 : ℤ) + 48 = 1301 by norm_num, show b - 48 + 48 = b by ring,
-                      show r + 48 + 96 = S by omega] at d
-                    rw [d, hr, show r + 144 - 96 = r + 48 by omega]
-                    exact ih (r + 48) (by omega) (by omega) 1253 (b - 48) (by norm_num) (by norm_num)
-                      (by omega) (by omega)
-                · rw [if_neg c3]
-                  by_cases c5 : b = 1301
-                  · rw [if_pos c5, c5, cell_swap S a 1301]
-                    by_cases c4 : a < 429
-                    · rw [if_pos c4]
-                      have e := hEr 1157 a (by norm_num) (by omega) c4
-                      rw [show (1157 : ℤ) + 144 = 1301 by norm_num, ← hr] at e
-                      rw [e, hr, show r + 144 - 144 = r by omega]
-                      exact ih r (by omega) (by omega) 1157 a (by norm_num) (by norm_num) (by omega) (by omega)
-                    · rw [if_neg c4]
-                      have d := hDr 1253 (a - 48) (by norm_num) (by omega) (by omega)
-                      rw [show (1253 : ℤ) + 48 = 1301 by norm_num, show a - 48 + 48 = a by ring,
-                        show r + 48 + 96 = S by omega] at d
-                      rw [d, hr, show r + 144 - 96 = r + 48 by omega]
-                      exact ih (r + 48) (by omega) (by omega) 1253 (a - 48) (by norm_num) (by norm_num)
-                        (by omega) (by omega)
-                  · rw [if_neg c5]
-                    exact ih S (by omega) (le_refl S) a b (by omega) (by omega) (by omega) (by omega)
-          rw [cell_succ S x y, ha S (by omega) x y hx0 hx1 hy0 hy1,
-            ih S (by omega) (le_refl S) x y hx0 hx1 hy0 hy1,
-            nb (x + 1) y (by omega) (by omega) (by omega) (by omega) (Or.inr ⟨hy0, hy1⟩),
-            nb (x - 1) y (by omega) (by omega) (by omega) (by omega) (Or.inr ⟨hy0, hy1⟩),
-            nb x (y + 1) (by omega) (by omega) (by omega) (by omega) (Or.inl ⟨hx0, hx1⟩),
-            nb x (y - 1) (by omega) (by omega) (by omega) (by omega) (Or.inl ⟨hx0, hx1⟩)]
-
-/-- The corner conditions H1, H2, H3 of the reduction `oeis-a282987.R1` for all `t ≥ 30`, from the table. -/
-theorem H123_of_table (TB : ℕ) (P : ℕ → ℤ → ℤ → Bool)
-    (hC : ∀ T, TB ≤ T → ∀ x y : ℤ, 0 ≤ x → x ≤ 1300 → 0 ≤ y → y ≤ 1300 → cell 541 T x y = P T x y)
-    (p1 : ∀ T, TB ≤ T → T % 2 = 1 → ¬ (P T 7 2 = true ∧ P T 8 3 = true))
-    (p2 : ∀ T, TB ≤ T → T % 2 = 1 → P T 11 3 = false)
-    (p3 : ∀ T, TB ≤ T → T % 2 = 0 → (P T 11 3 = true ∨ P T 12 4 = true))
-    (q1 : ∀ t, 30 ≤ t → t < TB → t % 2 = 1 → ¬ (cell 541 t 7 2 = true ∧ cell 541 t 8 3 = true))
-    (q2 : ∀ t, 30 ≤ t → t < TB → t % 2 = 1 → cell 541 t 11 3 = false)
-    (q3 : ∀ t, 30 ≤ t → t < TB → t % 2 = 0 → (cell 541 t 11 3 = true ∨ cell 541 t 12 4 = true)) :
-    (∀ t : ℕ, 30 ≤ t → t % 2 = 1 → ¬ (cell 541 t 7 2 = true ∧ cell 541 t 8 3 = true)) ∧
-    (∀ t : ℕ, 30 ≤ t → t % 2 = 1 → cell 541 t 11 3 = false) ∧
-    (∀ t : ℕ, 30 ≤ t → t % 2 = 0 → (cell 541 t 11 3 = true ∨ cell 541 t 12 4 = true)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro t h30 ho
-    by_cases h : t < TB
-    · exact q1 t h30 h ho
-    · rw [hC t (by omega) 7 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-        hC t (by omega) 8 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      exact p1 t (by omega) ho
-  · intro t h30 ho
-    by_cases h : t < TB
-    · exact q2 t h30 h ho
-    · rw [hC t (by omega) 11 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      exact p2 t (by omega) ho
-  · intro t h30 he
-    by_cases h : t < TB
-    · exact q3 t h30 h he
-    · rw [hC t (by omega) 11 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-        hC t (by omega) 12 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
-      exact p3 t (by omega) he
-
-
-/-! ### Final form: the real cells on the square are given by ANY function `Q` that satisfies the driven
-recursion and the six identities.  All hypotheses are statements about `Q` alone. -/
-
-/-- Supply for the cells `(1301, b)` and `(b, 1301)` at time `T`: background before time 240, afterwards the
-claims `E` (for `b < 429`) and `D`. -/
 def sup (Q : ℕ → ℤ → ℤ → Bool) (T : ℕ) (b : ℤ) : Bool :=
   if T < 240 then decide (1 ≤ T) else if b < 429 then Q (T - 144) 1157 b else Q (T - 96) 1253 (b - 48)
 
@@ -1520,7 +1318,6 @@ theorem H123_of_drv (Q : ℕ → ℤ → ℤ → Bool)
       hC t 12 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
     exact p3 t h30 he
 
-
 /-! ### The packed driven automaton (octant layout, stride 1302); definitions validated in the kernel against the Python
 reference (lean/Mach420.lean uses the same operations with closed-form masks) -/
 
@@ -1633,7 +1430,6 @@ lemma core_testBit (gm i : ℕ) (hi : i < 1695204) :
   revert a0 a1 a2 a3 a4 a5 a6 a7
   decide
 
-
 lemma gs_bit (g s y x : ℕ) (hy : y ≤ 1301) (hx : x < 1302) :
     (g ||| (s <<< 1693902)).testBit (y * 1302 + x) =
       (g.testBit (y * 1302 + x) || (decide (y = 1301) && s.testBit x)) := by
@@ -1728,7 +1524,6 @@ lemma RD_spec : ∀ (t j b : ℕ), j < 96 → b < 872 →
         show (j + 1) * 872 + b - 872 = j * 872 + b by omega]
       simp only [Bool.true_and, Bool.false_and, Bool.or_false]
       exact ih
-
 
 lemma gm_bit (g s y x : ℕ) (hy : y ≤ 1301) (hx : x < 1302) :
     (gmf g s).testBit (y * 1302 + x) =
@@ -1884,7 +1679,6 @@ lemma oct (T a b : ℕ) (hab : a ≤ b) (hb : b ≤ 1300) :
     decide_eq_true (show b < 1301 ∧ a ≤ b by omega), Bool.and_true, hC, hL, hD, hR, hU]
   exact rb_lr _ _ _ _ _
 
-
 lemma Qn_comm (T a b : ℕ) : Qn T a b = Qn T b a := by
   unfold Qn
   by_cases h1 : a ≤ b
@@ -2019,7 +1813,6 @@ theorem H123_of_machine
     (fun T x y hx0 hx1 hy0 hy1 =>
       corner_drv Q Q_q0 Q_qa qe1 qe3 qe4 qd1 qd2 qd3 T T (le_refl T) x y hx0 hx1 hy0 hy1)
     p1 p2 p3
-
 
 /-! ### Eventual periodicity of the packed automaton from window facts (function level, no computation) -/
 
@@ -2177,7 +1970,6 @@ theorem periodic_ext (TB WIN : ℕ) (m M : ℕ → ℕ → ℕ) (hTB : 240 ≤ T
       exact win_eq TB WIN m hmp hW a b ha hb _ _ (by omega) (by omega)
         (by rw [mod_help _ _ _ _ hmM, mod_help2, show 144 + (s' + 1) = 145 + s' by omega])
 
-
 /-! ### Part B: the six identities and H1-H3 at the times covered by a kernel computation -/
 
 def iter3 : ℕ → ℕ → S3 → S3
@@ -2224,12 +2016,6 @@ def IdsQ (n : ℕ) : Prop :=
   (∀ y : ℤ, 381 ≤ y → y ≤ 1252 → Q (n + 96) 1300 (y + 48) = Q n 1252 y) ∧
   (∀ a : ℤ, 1157 ≤ a → a ≤ 1252 → Q (n + 96) (a + 48) 428 = Q n a 380) ∧
   (∀ a : ℤ, 1253 ≤ a → a ≤ 1300 → Q n (a - 96) 428 = Q (n + 48) a 380)
-
-lemma Qbit (T : ℕ) (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b) (hab : a ≤ b) :
-    Q T x y = (G T).testBit (b * 1302 + a) := by
-  rw [hx, hy, Q_cast]
-  unfold Qn
-  rw [if_pos hab]
 
 lemma Qbit' (T : ℕ) (x y : ℤ) (a b : ℕ) (hx : x = a) (hy : y = b) (hab : b ≤ a) :
     Q T x y = (G T).testBit (a * 1302 + b) := by
@@ -2296,31 +2082,10 @@ def hok (T g : ℕ) : Bool :=
   decide (T < 30) || (if T % 2 = 1 then (!(g.testBit 9116 && g.testBit 10419) && !g.testBit 14325)
   else (g.testBit 14325 || g.testBit 15628))
 
-/-- chunk statement: from a state `s` at time `t`, the identities at the times `t .. t+d-1` and H at those times -/
-def chunkok (d t : ℕ) (s : S3) : Prop :=
-  ∀ j < d, (idok (iter3 j t s).g (iter3 (j + 48) t s).g (iter3 (j + 96) t s).g (iter3 (j + 144) t s).g &&
-    hok (t + j) (iter3 j t s).g) = true
-
 lemma G_iter (t j : ℕ) (s : S3) (hs : st t = s) : G (t + j) = (iter3 j t s).g := by
   unfold G
   rw [st_add j t, hs]
 
-lemma chunk_ids (d t : ℕ) (s : S3) (hs : st t = s) (h : chunkok d t s) :
-    ∀ n, t ≤ n → n < t + d → IdsQ n ∧ hok n (G n) = true := by
-  intro n h1 h2
-  obtain ⟨j, rfl⟩ : ∃ j, n = t + j := ⟨n - t, by omega⟩
-  have hj := h j (by omega)
-  rw [Bool.and_eq_true] at hj
-  refine ⟨IdsQ_of_idok (t + j) ?_, ?_⟩
-  · rw [G_iter t j s hs, show t + j + 48 = t + (j + 48) by omega, G_iter t (j + 48) s hs,
-      show t + j + 96 = t + (j + 96) by omega, G_iter t (j + 96) s hs,
-      show t + j + 144 = t + (j + 144) by omega, G_iter t (j + 144) s hs]
-    exact hj.1
-  · rw [G_iter t j s hs]
-    exact hj.2
-
-
-/-- cell lookup in an arbitrary packed number (octant layout) and the four neighbour lookups -/
 def qn (g a b : ℕ) : Bool := if a ≤ b then g.testBit (b * 1302 + a) else g.testBit (a * 1302 + b)
 def nr (g s a b : ℕ) : Bool := if a = 1300 then s.testBit b else qn g (a + 1) b
 def nl (g a b : ℕ) : Bool := if a = 0 then qn g 1 b else qn g (a - 1) b
@@ -2430,7 +2195,6 @@ lemma comps (g s a b : ℕ) (hz : ∀ y x, x < 1302 → ¬ (y ≤ 1300 ∧ x ≤
         simp
   exact ⟨hC, hR, hU, hL, hD⟩
 
-
 lemma hok_spec (T : ℕ) (h : hok T (G T) = true) (h30 : 30 ≤ T) :
     (T % 2 = 1 → ¬ (Q T 7 2 = true ∧ Q T 8 3 = true) ∧ Q T 11 3 = false) ∧
     (T % 2 = 0 → (Q T 11 3 = true ∨ Q T 12 4 = true)) := by
@@ -2455,7 +2219,6 @@ lemma hok_spec (T : ℕ) (h : hok T (G T) = true) (h30 : 30 ≤ T) :
     generalize (G T).testBit 14325 = r
     generalize (G T).testBit 15628 = w
     cases r <;> cases w <;> decide
-
 
 /-! ### Part C2 (begun): generic lemmas for the mask certificates -/
 
@@ -2517,7 +2280,6 @@ lemma readers_bit (X a b : ℕ)
   generalize nr X (sbad X) a b = p3
   generalize nu X (sbad X) a b = p4
   cases p0 <;> cases p1 <;> cases p2 <;> cases p3 <;> cases p4 <;> decide
-
 
 /-! ### Part C2: from mask certificates to the hypotheses of `periodic_ext` -/
 
@@ -2837,7 +2599,6 @@ lemma all_hyp {TB : ℕ} {s0 : S3} (C : Cert TB s0) (a b : ℕ) (ha : a ≤ 1300
     rw [e]
     exact RD_swap (mC C) (fun p q => mf_comm _ _ _ _ p q) _ a b h
 
-
 lemma cert_hW {TB : ℕ} {s0 : S3} (hs : st TB = s0) (C : Cert TB s0) :
     ∀ a b, a ≤ 1300 → b ≤ 1300 → ∀ k, k + mC C a b ≤ 292 →
       Qn (TB + k) a b = Qn (TB + k + mC C a b) a b := by
@@ -3069,7 +2830,6 @@ theorem H123_cert (TB : ℕ) (s0 : S3) (hTB : 240 ≤ TB) (hs : st TB = s0) (C :
     (fun n hn => (ids n hn).2.2.2.2.2)
     (fun T h30 ho => ((hH T h30).1 ho).1) (fun T h30 ho => ((hH T h30).1 ho).2)
     (fun T h30 he => (hH T h30).2 he)
-
 
 /-! ### The finite computation, arranged so that no declaration needs much memory.
 The three big masks are computed once; the automaton is then evaluated through twin definitions using these numbers.
@@ -6957,151 +6717,77 @@ lemma tw237_4 : st 3796 = w237_4.1 := st_next 4 3792 c237.1 t237 w237_4.1 w237_4
 set_option maxRecDepth 1000000 in
 def u4_1 : {n : ℕ // n = difr 0 3504 3508 c219.1 w219_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_1 : u4_1.1 = u4_1.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_2 : {n : ℕ // n = u4_1.1 ||| difr 0 3512 3516 w219_8.1 w219_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_2 : u4_2.1 = u4_2.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_3 : {n : ℕ // n = u4_2.1 ||| difr 0 3520 3524 c220.1 w220_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_3 : u4_3.1 = u4_3.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_4 : {n : ℕ // n = u4_3.1 ||| difr 0 3528 3532 w220_8.1 w220_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_4 : u4_4.1 = u4_4.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_5 : {n : ℕ // n = u4_4.1 ||| difr 0 3536 3540 c221.1 w221_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_5 : u4_5.1 = u4_5.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_6 : {n : ℕ // n = u4_5.1 ||| difr 0 3544 3548 w221_8.1 w221_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_6 : u4_6.1 = u4_6.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_7 : {n : ℕ // n = u4_6.1 ||| difr 0 3552 3556 c222.1 w222_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_7 : u4_7.1 = u4_7.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_8 : {n : ℕ // n = u4_7.1 ||| difr 0 3560 3564 w222_8.1 w222_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_8 : u4_8.1 = u4_8.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_9 : {n : ℕ // n = u4_8.1 ||| difr 0 3568 3572 c223.1 w223_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_9 : u4_9.1 = u4_9.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_10 : {n : ℕ // n = u4_9.1 ||| difr 0 3576 3580 w223_8.1 w223_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_10 : u4_10.1 = u4_10.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_11 : {n : ℕ // n = u4_10.1 ||| difr 0 3584 3588 c224.1 w224_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_11 : u4_11.1 = u4_11.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_12 : {n : ℕ // n = u4_11.1 ||| difr 0 3592 3596 w224_8.1 w224_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_12 : u4_12.1 = u4_12.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_13 : {n : ℕ // n = u4_12.1 ||| difr 0 3600 3604 c225.1 w225_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_13 : u4_13.1 = u4_13.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_14 : {n : ℕ // n = u4_13.1 ||| difr 0 3608 3612 w225_8.1 w225_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_14 : u4_14.1 = u4_14.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_15 : {n : ℕ // n = u4_14.1 ||| difr 0 3616 3620 c226.1 w226_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_15 : u4_15.1 = u4_15.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_16 : {n : ℕ // n = u4_15.1 ||| difr 0 3624 3628 w226_8.1 w226_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_16 : u4_16.1 = u4_16.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_17 : {n : ℕ // n = u4_16.1 ||| difr 0 3632 3636 c227.1 w227_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_17 : u4_17.1 = u4_17.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_18 : {n : ℕ // n = u4_17.1 ||| difr 0 3640 3644 w227_8.1 w227_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_18 : u4_18.1 = u4_18.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_19 : {n : ℕ // n = u4_18.1 ||| difr 0 3648 3652 c228.1 w228_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_19 : u4_19.1 = u4_19.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_20 : {n : ℕ // n = u4_19.1 ||| difr 0 3656 3660 w228_8.1 w228_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_20 : u4_20.1 = u4_20.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_21 : {n : ℕ // n = u4_20.1 ||| difr 0 3664 3668 c229.1 w229_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_21 : u4_21.1 = u4_21.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_22 : {n : ℕ // n = u4_21.1 ||| difr 0 3672 3676 w229_8.1 w229_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_22 : u4_22.1 = u4_22.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_23 : {n : ℕ // n = u4_22.1 ||| difr 0 3680 3684 c230.1 w230_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_23 : u4_23.1 = u4_23.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_24 : {n : ℕ // n = u4_23.1 ||| difr 0 3688 3692 w230_8.1 w230_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_24 : u4_24.1 = u4_24.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_25 : {n : ℕ // n = u4_24.1 ||| difr 0 3696 3700 c231.1 w231_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_25 : u4_25.1 = u4_25.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_26 : {n : ℕ // n = u4_25.1 ||| difr 0 3704 3708 w231_8.1 w231_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_26 : u4_26.1 = u4_26.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_27 : {n : ℕ // n = u4_26.1 ||| difr 0 3712 3716 c232.1 w232_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_27 : u4_27.1 = u4_27.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_28 : {n : ℕ // n = u4_27.1 ||| difr 0 3720 3724 w232_8.1 w232_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_28 : u4_28.1 = u4_28.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_29 : {n : ℕ // n = u4_28.1 ||| difr 0 3728 3732 c233.1 w233_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_29 : u4_29.1 = u4_29.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_30 : {n : ℕ // n = u4_29.1 ||| difr 0 3736 3740 w233_8.1 w233_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_30 : u4_30.1 = u4_30.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_31 : {n : ℕ // n = u4_30.1 ||| difr 0 3744 3748 c234.1 w234_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_31 : u4_31.1 = u4_31.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_32 : {n : ℕ // n = u4_31.1 ||| difr 0 3752 3756 w234_8.1 w234_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_32 : u4_32.1 = u4_32.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_33 : {n : ℕ // n = u4_32.1 ||| difr 0 3760 3764 c235.1 w235_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_33 : u4_33.1 = u4_33.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_34 : {n : ℕ // n = u4_33.1 ||| difr 0 3768 3772 w235_8.1 w235_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_34 : u4_34.1 = u4_34.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u4_35 : {n : ℕ // n = u4_34.1 ||| difr 0 3776 3780 c236.1 w236_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_35 : u4_35.1 = u4_35.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_36 : {n : ℕ // n = u4_35.1 ||| difr 0 3784 3788 w236_8.1 w236_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu4_36 : u4_36.1 = u4_36.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u4_37 : {n : ℕ // n = u4_36.1 ||| difr 0 3792 3796 c237.1 w237_4.1 1} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu4_37 : u4_37.1 = u4_37.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def mG4 : {n : ℕ // n = mTR.1 ^^^ (u4_37.1 &&& mTR.1)} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
@@ -7368,79 +7054,41 @@ lemma perG4 : ∀ k, k < 289 → (G (3504 + k) ^^^ G (3504 + (k + 4))) &&& mG4.1
 set_option maxRecDepth 1000000 in
 def u144_1 : {n : ℕ // n = difr 0 3504 3648 c219.1 c228.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_1 : u144_1.1 = u144_1.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_2 : {n : ℕ // n = u144_1.1 ||| difr 0 3512 3656 w219_8.1 w228_8.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_2 : u144_2.1 = u144_2.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u144_3 : {n : ℕ // n = u144_2.1 ||| difr 0 3520 3664 c220.1 c229.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_3 : u144_3.1 = u144_3.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_4 : {n : ℕ // n = u144_3.1 ||| difr 0 3528 3672 w220_8.1 w229_8.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_4 : u144_4.1 = u144_4.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u144_5 : {n : ℕ // n = u144_4.1 ||| difr 0 3536 3680 c221.1 c230.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_5 : u144_5.1 = u144_5.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_6 : {n : ℕ // n = u144_5.1 ||| difr 0 3544 3688 w221_8.1 w230_8.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_6 : u144_6.1 = u144_6.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u144_7 : {n : ℕ // n = u144_6.1 ||| difr 0 3552 3696 c222.1 c231.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_7 : u144_7.1 = u144_7.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_8 : {n : ℕ // n = u144_7.1 ||| difr 0 3560 3704 w222_8.1 w231_8.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_8 : u144_8.1 = u144_8.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u144_9 : {n : ℕ // n = u144_8.1 ||| difr 0 3568 3712 c223.1 c232.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_9 : u144_9.1 = u144_9.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_10 : {n : ℕ // n = u144_9.1 ||| difr 0 3576 3720 w223_8.1 w232_8.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_10 : u144_10.1 = u144_10.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u144_11 : {n : ℕ // n = u144_10.1 ||| difr 0 3584 3728 c224.1 c233.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_11 : u144_11.1 = u144_11.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_12 : {n : ℕ // n = u144_11.1 ||| difr 0 3592 3736 w224_8.1 w233_8.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_12 : u144_12.1 = u144_12.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u144_13 : {n : ℕ // n = u144_12.1 ||| difr 0 3600 3744 c225.1 c234.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_13 : u144_13.1 = u144_13.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_14 : {n : ℕ // n = u144_13.1 ||| difr 0 3608 3752 w225_8.1 w234_8.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_14 : u144_14.1 = u144_14.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u144_15 : {n : ℕ // n = u144_14.1 ||| difr 0 3616 3760 c226.1 c235.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_15 : u144_15.1 = u144_15.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_16 : {n : ℕ // n = u144_15.1 ||| difr 0 3624 3768 w226_8.1 w235_8.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_16 : u144_16.1 = u144_16.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u144_17 : {n : ℕ // n = u144_16.1 ||| difr 0 3632 3776 c227.1 c236.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_17 : u144_17.1 = u144_17.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_18 : {n : ℕ // n = u144_17.1 ||| difr 0 3640 3784 w227_8.1 w236_8.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu144_18 : u144_18.1 = u144_18.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u144_19 : {n : ℕ // n = u144_18.1 ||| difr 0 3648 3792 c228.1 c237.1 5} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu144_19 : u144_19.1 = u144_19.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def mG144 : {n : ℕ // n = mTR.1 ^^^ (u144_19.1 &&& mTR.1)} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
@@ -7581,103 +7229,53 @@ lemma perG144 : ∀ k, k < 149 → (G (3504 + k) ^^^ G (3504 + (k + 144))) &&& m
 set_option maxRecDepth 1000000 in
 def u100_1 : {n : ℕ // n = difr 0 3504 3604 c219.1 w225_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_1 : u100_1.1 = u100_1.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_2 : {n : ℕ // n = u100_1.1 ||| difr 0 3512 3612 w219_8.1 w225_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_2 : u100_2.1 = u100_2.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_3 : {n : ℕ // n = u100_2.1 ||| difr 0 3520 3620 c220.1 w226_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_3 : u100_3.1 = u100_3.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_4 : {n : ℕ // n = u100_3.1 ||| difr 0 3528 3628 w220_8.1 w226_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_4 : u100_4.1 = u100_4.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_5 : {n : ℕ // n = u100_4.1 ||| difr 0 3536 3636 c221.1 w227_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_5 : u100_5.1 = u100_5.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_6 : {n : ℕ // n = u100_5.1 ||| difr 0 3544 3644 w221_8.1 w227_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_6 : u100_6.1 = u100_6.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_7 : {n : ℕ // n = u100_6.1 ||| difr 0 3552 3652 c222.1 w228_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_7 : u100_7.1 = u100_7.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_8 : {n : ℕ // n = u100_7.1 ||| difr 0 3560 3660 w222_8.1 w228_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_8 : u100_8.1 = u100_8.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_9 : {n : ℕ // n = u100_8.1 ||| difr 0 3568 3668 c223.1 w229_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_9 : u100_9.1 = u100_9.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_10 : {n : ℕ // n = u100_9.1 ||| difr 0 3576 3676 w223_8.1 w229_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_10 : u100_10.1 = u100_10.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_11 : {n : ℕ // n = u100_10.1 ||| difr 0 3584 3684 c224.1 w230_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_11 : u100_11.1 = u100_11.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_12 : {n : ℕ // n = u100_11.1 ||| difr 0 3592 3692 w224_8.1 w230_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_12 : u100_12.1 = u100_12.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_13 : {n : ℕ // n = u100_12.1 ||| difr 0 3600 3700 c225.1 w231_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_13 : u100_13.1 = u100_13.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_14 : {n : ℕ // n = u100_13.1 ||| difr 0 3608 3708 w225_8.1 w231_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_14 : u100_14.1 = u100_14.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_15 : {n : ℕ // n = u100_14.1 ||| difr 0 3616 3716 c226.1 w232_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_15 : u100_15.1 = u100_15.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_16 : {n : ℕ // n = u100_15.1 ||| difr 0 3624 3724 w226_8.1 w232_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_16 : u100_16.1 = u100_16.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_17 : {n : ℕ // n = u100_16.1 ||| difr 0 3632 3732 c227.1 w233_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_17 : u100_17.1 = u100_17.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_18 : {n : ℕ // n = u100_17.1 ||| difr 0 3640 3740 w227_8.1 w233_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_18 : u100_18.1 = u100_18.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_19 : {n : ℕ // n = u100_18.1 ||| difr 0 3648 3748 c228.1 w234_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_19 : u100_19.1 = u100_19.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_20 : {n : ℕ // n = u100_19.1 ||| difr 0 3656 3756 w228_8.1 w234_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_20 : u100_20.1 = u100_20.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_21 : {n : ℕ // n = u100_20.1 ||| difr 0 3664 3764 c229.1 w235_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_21 : u100_21.1 = u100_21.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_22 : {n : ℕ // n = u100_21.1 ||| difr 0 3672 3772 w229_8.1 w235_12.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_22 : u100_22.1 = u100_22.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u100_23 : {n : ℕ // n = u100_22.1 ||| difr 0 3680 3780 c230.1 w236_4.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_23 : u100_23.1 = u100_23.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_24 : {n : ℕ // n = u100_23.1 ||| difr 0 3688 3788 w230_8.1 w236_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu100_24 : u100_24.1 = u100_24.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u100_25 : {n : ℕ // n = u100_24.1 ||| difr 0 3696 3796 c231.1 w237_4.1 1} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu100_25 : u100_25.1 = u100_25.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def mG100 : {n : ℕ // n = mTR.1 ^^^ (u100_25.1 &&& mTR.1)} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
@@ -7860,139 +7458,71 @@ lemma perG100 : ∀ k, k < 193 → (G (3504 + k) ^^^ G (3504 + (k + 100))) &&& m
 set_option maxRecDepth 1000000 in
 def u28_1 : {n : ℕ // n = difr 0 3504 3532 c219.1 w220_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_1 : u28_1.1 = u28_1.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_2 : {n : ℕ // n = u28_1.1 ||| difr 0 3512 3540 w219_8.1 w221_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_2 : u28_2.1 = u28_2.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_3 : {n : ℕ // n = u28_2.1 ||| difr 0 3520 3548 c220.1 w221_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_3 : u28_3.1 = u28_3.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_4 : {n : ℕ // n = u28_3.1 ||| difr 0 3528 3556 w220_8.1 w222_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_4 : u28_4.1 = u28_4.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_5 : {n : ℕ // n = u28_4.1 ||| difr 0 3536 3564 c221.1 w222_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_5 : u28_5.1 = u28_5.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_6 : {n : ℕ // n = u28_5.1 ||| difr 0 3544 3572 w221_8.1 w223_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_6 : u28_6.1 = u28_6.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_7 : {n : ℕ // n = u28_6.1 ||| difr 0 3552 3580 c222.1 w223_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_7 : u28_7.1 = u28_7.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_8 : {n : ℕ // n = u28_7.1 ||| difr 0 3560 3588 w222_8.1 w224_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_8 : u28_8.1 = u28_8.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_9 : {n : ℕ // n = u28_8.1 ||| difr 0 3568 3596 c223.1 w224_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_9 : u28_9.1 = u28_9.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_10 : {n : ℕ // n = u28_9.1 ||| difr 0 3576 3604 w223_8.1 w225_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_10 : u28_10.1 = u28_10.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_11 : {n : ℕ // n = u28_10.1 ||| difr 0 3584 3612 c224.1 w225_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_11 : u28_11.1 = u28_11.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_12 : {n : ℕ // n = u28_11.1 ||| difr 0 3592 3620 w224_8.1 w226_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_12 : u28_12.1 = u28_12.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_13 : {n : ℕ // n = u28_12.1 ||| difr 0 3600 3628 c225.1 w226_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_13 : u28_13.1 = u28_13.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_14 : {n : ℕ // n = u28_13.1 ||| difr 0 3608 3636 w225_8.1 w227_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_14 : u28_14.1 = u28_14.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_15 : {n : ℕ // n = u28_14.1 ||| difr 0 3616 3644 c226.1 w227_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_15 : u28_15.1 = u28_15.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_16 : {n : ℕ // n = u28_15.1 ||| difr 0 3624 3652 w226_8.1 w228_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_16 : u28_16.1 = u28_16.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_17 : {n : ℕ // n = u28_16.1 ||| difr 0 3632 3660 c227.1 w228_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_17 : u28_17.1 = u28_17.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_18 : {n : ℕ // n = u28_17.1 ||| difr 0 3640 3668 w227_8.1 w229_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_18 : u28_18.1 = u28_18.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_19 : {n : ℕ // n = u28_18.1 ||| difr 0 3648 3676 c228.1 w229_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_19 : u28_19.1 = u28_19.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_20 : {n : ℕ // n = u28_19.1 ||| difr 0 3656 3684 w228_8.1 w230_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_20 : u28_20.1 = u28_20.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_21 : {n : ℕ // n = u28_20.1 ||| difr 0 3664 3692 c229.1 w230_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_21 : u28_21.1 = u28_21.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_22 : {n : ℕ // n = u28_21.1 ||| difr 0 3672 3700 w229_8.1 w231_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_22 : u28_22.1 = u28_22.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_23 : {n : ℕ // n = u28_22.1 ||| difr 0 3680 3708 c230.1 w231_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_23 : u28_23.1 = u28_23.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_24 : {n : ℕ // n = u28_23.1 ||| difr 0 3688 3716 w230_8.1 w232_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_24 : u28_24.1 = u28_24.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_25 : {n : ℕ // n = u28_24.1 ||| difr 0 3696 3724 c231.1 w232_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_25 : u28_25.1 = u28_25.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_26 : {n : ℕ // n = u28_25.1 ||| difr 0 3704 3732 w231_8.1 w233_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_26 : u28_26.1 = u28_26.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_27 : {n : ℕ // n = u28_26.1 ||| difr 0 3712 3740 c232.1 w233_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_27 : u28_27.1 = u28_27.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_28 : {n : ℕ // n = u28_27.1 ||| difr 0 3720 3748 w232_8.1 w234_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_28 : u28_28.1 = u28_28.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_29 : {n : ℕ // n = u28_28.1 ||| difr 0 3728 3756 c233.1 w234_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_29 : u28_29.1 = u28_29.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_30 : {n : ℕ // n = u28_29.1 ||| difr 0 3736 3764 w233_8.1 w235_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_30 : u28_30.1 = u28_30.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_31 : {n : ℕ // n = u28_30.1 ||| difr 0 3744 3772 c234.1 w235_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_31 : u28_31.1 = u28_31.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_32 : {n : ℕ // n = u28_31.1 ||| difr 0 3752 3780 w234_8.1 w236_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_32 : u28_32.1 = u28_32.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u28_33 : {n : ℕ // n = u28_32.1 ||| difr 0 3760 3788 c235.1 w236_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu28_33 : u28_33.1 = u28_33.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u28_34 : {n : ℕ // n = u28_33.1 ||| difr 0 3768 3796 w235_8.1 w237_4.1 1} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu28_34 : u28_34.1 = u28_34.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def mG28 : {n : ℕ // n = mTR.1 ^^^ (u28_34.1 &&& mTR.1)} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
@@ -8238,131 +7768,67 @@ lemma perG28 : ∀ k, k < 265 → (G (3504 + k) ^^^ G (3504 + (k + 28))) &&& mG2
 set_option maxRecDepth 1000000 in
 def u44_1 : {n : ℕ // n = difr 0 3504 3548 c219.1 w221_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_1 : u44_1.1 = u44_1.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_2 : {n : ℕ // n = u44_1.1 ||| difr 0 3512 3556 w219_8.1 w222_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_2 : u44_2.1 = u44_2.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_3 : {n : ℕ // n = u44_2.1 ||| difr 0 3520 3564 c220.1 w222_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_3 : u44_3.1 = u44_3.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_4 : {n : ℕ // n = u44_3.1 ||| difr 0 3528 3572 w220_8.1 w223_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_4 : u44_4.1 = u44_4.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_5 : {n : ℕ // n = u44_4.1 ||| difr 0 3536 3580 c221.1 w223_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_5 : u44_5.1 = u44_5.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_6 : {n : ℕ // n = u44_5.1 ||| difr 0 3544 3588 w221_8.1 w224_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_6 : u44_6.1 = u44_6.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_7 : {n : ℕ // n = u44_6.1 ||| difr 0 3552 3596 c222.1 w224_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_7 : u44_7.1 = u44_7.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_8 : {n : ℕ // n = u44_7.1 ||| difr 0 3560 3604 w222_8.1 w225_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_8 : u44_8.1 = u44_8.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_9 : {n : ℕ // n = u44_8.1 ||| difr 0 3568 3612 c223.1 w225_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_9 : u44_9.1 = u44_9.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_10 : {n : ℕ // n = u44_9.1 ||| difr 0 3576 3620 w223_8.1 w226_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_10 : u44_10.1 = u44_10.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_11 : {n : ℕ // n = u44_10.1 ||| difr 0 3584 3628 c224.1 w226_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_11 : u44_11.1 = u44_11.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_12 : {n : ℕ // n = u44_11.1 ||| difr 0 3592 3636 w224_8.1 w227_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_12 : u44_12.1 = u44_12.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_13 : {n : ℕ // n = u44_12.1 ||| difr 0 3600 3644 c225.1 w227_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_13 : u44_13.1 = u44_13.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_14 : {n : ℕ // n = u44_13.1 ||| difr 0 3608 3652 w225_8.1 w228_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_14 : u44_14.1 = u44_14.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_15 : {n : ℕ // n = u44_14.1 ||| difr 0 3616 3660 c226.1 w228_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_15 : u44_15.1 = u44_15.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_16 : {n : ℕ // n = u44_15.1 ||| difr 0 3624 3668 w226_8.1 w229_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_16 : u44_16.1 = u44_16.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_17 : {n : ℕ // n = u44_16.1 ||| difr 0 3632 3676 c227.1 w229_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_17 : u44_17.1 = u44_17.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_18 : {n : ℕ // n = u44_17.1 ||| difr 0 3640 3684 w227_8.1 w230_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_18 : u44_18.1 = u44_18.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_19 : {n : ℕ // n = u44_18.1 ||| difr 0 3648 3692 c228.1 w230_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_19 : u44_19.1 = u44_19.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_20 : {n : ℕ // n = u44_19.1 ||| difr 0 3656 3700 w228_8.1 w231_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_20 : u44_20.1 = u44_20.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_21 : {n : ℕ // n = u44_20.1 ||| difr 0 3664 3708 c229.1 w231_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_21 : u44_21.1 = u44_21.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_22 : {n : ℕ // n = u44_21.1 ||| difr 0 3672 3716 w229_8.1 w232_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_22 : u44_22.1 = u44_22.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_23 : {n : ℕ // n = u44_22.1 ||| difr 0 3680 3724 c230.1 w232_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_23 : u44_23.1 = u44_23.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_24 : {n : ℕ // n = u44_23.1 ||| difr 0 3688 3732 w230_8.1 w233_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_24 : u44_24.1 = u44_24.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_25 : {n : ℕ // n = u44_24.1 ||| difr 0 3696 3740 c231.1 w233_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_25 : u44_25.1 = u44_25.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_26 : {n : ℕ // n = u44_25.1 ||| difr 0 3704 3748 w231_8.1 w234_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_26 : u44_26.1 = u44_26.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_27 : {n : ℕ // n = u44_26.1 ||| difr 0 3712 3756 c232.1 w234_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_27 : u44_27.1 = u44_27.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_28 : {n : ℕ // n = u44_27.1 ||| difr 0 3720 3764 w232_8.1 w235_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_28 : u44_28.1 = u44_28.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_29 : {n : ℕ // n = u44_28.1 ||| difr 0 3728 3772 c233.1 w235_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_29 : u44_29.1 = u44_29.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_30 : {n : ℕ // n = u44_29.1 ||| difr 0 3736 3780 w233_8.1 w236_4.1 8} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_30 : u44_30.1 = u44_30.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def u44_31 : {n : ℕ // n = u44_30.1 ||| difr 0 3744 3788 c234.1 w236_12.1 8} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
-def bu44_31 : u44_31.1 = u44_31.1 := by decide +kernel
-set_option maxRecDepth 1000000 in
 def u44_32 : {n : ℕ // n = u44_31.1 ||| difr 0 3752 3796 w234_8.1 w237_4.1 1} := ⟨_, by conv => rhs; whnf⟩
-set_option maxRecDepth 1000000 in
-def bu44_32 : u44_32.1 = u44_32.1 := by decide +kernel
 set_option maxRecDepth 1000000 in
 def mG44 : {n : ℕ // n = mTR.1 ^^^ (u44_32.1 &&& mTR.1)} := ⟨_, by conv => rhs; whnf⟩
 set_option maxRecDepth 1000000 in
