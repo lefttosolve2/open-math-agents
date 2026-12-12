@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_307473
 import Mathlib
-
+set_option maxHeartbeats 1600000 in
+section
 
 /-!
 # Counterexample to the proposed moving-boundary gradient upper bound
@@ -61,41 +62,6 @@ theorem integral_abs_deriv_halfHeatGaussian {t : ℝ} (ht : 0 < t) :
     ring
   rw [heq, integral_const_mul, integral_abs_gaussian_moment_HalfHeatKernelBounds hb]
   field_simp
-
-/-- The time singularity in the derivative kernel is integrable, with
-the exact short-time factor needed for contraction. -/
-theorem integral_heatAge_inv_sqrt {t : ℝ} :
-    (∫ s in (0 : ℝ)..t, (t - s) ^ (-1 / 2 : ℝ)) = 2 * Real.sqrt t := by
-  rw [intervalIntegral.integral_comp_sub_left (fun x : ℝ => x ^ (-1 / 2 : ℝ)) t,
-    sub_self, sub_zero]
-  rw [integral_rpow (Or.inl (by norm_num : (-1 : ℝ) < -1 / 2))]
-  rw [show (-1 / 2 : ℝ) + 1 = 1 / 2 by norm_num, Real.zero_rpow (by norm_num), sub_zero,
-    Real.sqrt_eq_rpow]
-  ring
-
-/-- Integrated Gaussian derivative norm on a finite time interval. -/
-theorem integral_heatAge_spatialDerivative_norm {t : ℝ} (ht : 0 ≤ t) :
-    (∫ s in (0 : ℝ)..t, ∫ x : ℝ, |deriv (halfHeatGaussian (t - s)) x|) =
-      (4 / Real.sqrt (2 * Real.pi)) * Real.sqrt t := by
-  have hpoint (s : ℝ) (hs : s ∈ [[(0 : ℝ),t]]) :
-      (∫ x : ℝ, |deriv (halfHeatGaussian (t - s)) x|) =
-        (2 / Real.sqrt (2 * Real.pi)) * (t - s) ^ (-1 / 2 : ℝ) := by
-    have hs' : s ≤ t := ((uIcc_of_le ht ▸ hs) : s ∈ Icc 0 t).2
-    by_cases hEq : s = t
-    · subst s
-      rw [sub_self, Real.zero_rpow (by norm_num), mul_zero]
-      have hz : halfHeatGaussian 0 = fun _ => 0 := by
-        funext x
-        simp [halfHeatGaussian]
-      simp [hz]
-    have hτ : 0 < t - s := sub_pos.mpr (lt_of_le_of_ne hs' hEq)
-    rw [integral_abs_deriv_halfHeatGaussian hτ, Real.sqrt_mul Real.two_pi_pos.le,
-      mul_inv, show (-1 / 2 : ℝ) = -(1 / 2) by ring,
-      Real.rpow_neg hτ.le, ← Real.sqrt_eq_rpow]
-    ring
-  rw [intervalIntegral.integral_congr hpoint, intervalIntegral.integral_const_mul,
-    integral_heatAge_inv_sqrt]
-  ring
 
 end OMA.S_mo_307473.Work
 
@@ -251,33 +217,6 @@ theorem heatGradientConvolution_intervalIntegrable {g : ℝ × ℝ → ℝ} (hg 
       simpa only [Real.norm_eq_abs] using abs_heatGradientConvolution_le hB
         (sub_nonneg.mpr hs.2) s z
 
-theorem abs_heatGradientVolterra_le {g : ℝ × ℝ → ℝ}
-    {B T : ℝ} (hT : 0 ≤ T) (hB : ∀ p, |g p| ≤ B) (p : ℝ × ℝ) :
-    |heatGradientVolterra T g p| ≤
-      B * ((4 / Real.sqrt (2 * Real.pi)) * Real.sqrt T) := by
-  let t := heatAgeClamp T p.1
-  have ht : 0 ≤ t := le_max_left _ _
-  have htT : t ≤ T := max_le hT (min_le_right _ _)
-  have hmass := (heatGradientMass_intervalIntegrable t ht).1.const_mul B
-  have hb : 0 ≤ B := (abs_nonneg _).trans (hB p)
-  have h := norm_integral_le_of_norm_le
-    (f := fun s => heatGradientConvolution g (t-s) s p.2) hmass <| (ae_restrict_mem measurableSet_Ioc).mono
-    fun s hs => by
-      simpa only [Real.norm_eq_abs] using
-        abs_heatGradientConvolution_le hB (sub_nonneg.mpr hs.2) s p.2
-  unfold heatGradientVolterra
-  rw [intervalIntegral.integral_of_le ht]
-  change |∫ s in Ioc 0 t, heatGradientConvolution g (t - s) s p.2| ≤ _
-  have hh : |∫ s in Ioc 0 t, heatGradientConvolution g (t - s) s p.2| ≤
-      B * ((4 / Real.sqrt (2 * Real.pi)) * Real.sqrt t) := by
-    have hmassEq : (∫ s in Ioc 0 t, ∫ x : ℝ, |deriv (halfHeatGaussian (t-s)) x|) =
-        (4 / Real.sqrt (2 * Real.pi)) * Real.sqrt t := by
-      rw [← intervalIntegral.integral_of_le ht]
-      exact integral_heatAge_spatialDerivative_norm ht
-    simpa only [Real.norm_eq_abs, integral_const_mul, hmassEq] using h
-  exact hh.trans (mul_le_mul_of_nonneg_left
-    (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt htT) (by positivity)) hb)
-
 theorem heatGradientVolterra_sub {g h : ℝ × ℝ → ℝ}
     (hg : Measurable g) (hh : Measurable h) {B C : ℝ}
     (hB : ∀ p, |g p| ≤ B) (hC : ∀ p, |h p| ≤ C) (T : ℝ) (p : ℝ × ℝ) :
@@ -418,14 +357,6 @@ open MeasureTheory
 
 namespace OMA.S_mo_307473.Work
 
-private theorem halfHeatGaussian_nonneg_HalfHeatPropagator (t x : ℝ) : 0 ≤ halfHeatGaussian t x := by
-  unfold halfHeatGaussian
-  positivity
-
-private theorem halfHeatGaussian_integrable_HalfHeatPropagator {t : ℝ} (ht : 0 < t) :
-    Integrable (halfHeatGaussian t) := by
-  exact (integrable_exp_neg_mul_sq (by positivity : 0 < 1 / (2 * t))).const_mul _
-
 theorem integral_halfHeatGaussian {t : ℝ} (ht : 0 < t) :
     (∫ x : ℝ, halfHeatGaussian t x) = 1 := by
   unfold halfHeatGaussian
@@ -466,31 +397,6 @@ theorem halfHeatPropagator_odd (f : ℝ → ℝ) (t : ℝ) :
   change (∫ x : ℝ, (g ∘ (fun y : ℝ => -y)) x) = _
   rw [hEq, integral_neg]
   rfl
-
-theorem halfHeatPropagator_boundary_zero (f : ℝ → ℝ) (t : ℝ) :
-    halfHeatPropagator f t 0 = 0 := by
-  have h := halfHeatPropagator_odd f t 0
-  rw [neg_zero] at h
-  linarith
-
-theorem abs_halfHeatPropagator_le {f : ℝ → ℝ} {M t : ℝ}
-    (hM : 0 ≤ M) (ht : 0 < t) (hf : ∀ x, |f x| ≤ M) (z : ℝ) :
-    |halfHeatPropagator f t z| ≤ M := by
-  have hext (x : ℝ) : |oddHeatExtension f x| ≤ M := by
-    unfold oddHeatExtension
-    split
-    · exact hf x
-    · split
-      · simpa only [abs_neg] using hf (-x)
-      · simpa only [abs_zero] using hM
-  have hI := (halfHeatGaussian_integrable_HalfHeatPropagator ht).const_mul M
-  have hbound := norm_integral_le_of_norm_le hI
-    (Filter.Eventually.of_forall fun x : ℝ => by
-      change ‖halfHeatGaussian t x * oddHeatExtension f (z - x)‖ ≤ M * halfHeatGaussian t x
-      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (halfHeatGaussian_nonneg_HalfHeatPropagator t x)]
-      simpa only [mul_comm (halfHeatGaussian t x) M] using
-        mul_le_mul_of_nonneg_left (hext (z - x)) (halfHeatGaussian_nonneg_HalfHeatPropagator t x))
-  rwa [Real.norm_eq_abs, integral_const_mul, integral_halfHeatGaussian ht, mul_one] at hbound
 
 end OMA.S_mo_307473.Work
 
@@ -845,10 +751,10 @@ theorem quarter_boundary_hasDerivAt {t : ℝ} (ht : t < 1) :
       -1 * (1 / 4) * Real.rpow (1 - t) (-3 / 4)
     ring
 
-theorem flat_heat_equation {α : ℝ} (hα : 0 ≤ α)
+theorem flat_heat_equation {α : ℝ}
     {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ} (hu : IsHeatSolution α f u)
     {a t z : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (hz : 0 < z)
-    (hb : HasDerivAt (boundary α) (-a) t) :
+    (hb : HasDerivAt (boundary α) (-a) t) (hα : 0 ≤ α := by norm_num) :
     let U := fun s y => u s (boundary α s - y)
     DifferentiableAt ℝ (fun s => U s z) t ∧
       deriv (fun s => U s z) t = (1 / 2) * deriv (deriv (U t)) z +
@@ -936,23 +842,6 @@ where `ap` stands for `a'(t)`. -/
 noncomputable def rationalBarrierOperator (a ap z : ℝ) : ℝ :=
   z * (ap + a * ap * z - a ^ 3) / (1 + a * z) ^ 3
 
-/-- Pure algebraic sign estimate for the rational barrier. -/
-theorem rationalBarrierOperator_nonpos
-    {a ap z : ℝ}
-    (ha : 0 < a)
-    (hz : 0 ≤ z)
-    (h₁ : ap * z ≤ a ^ 2 / 2)
-    (h₂ : ap ≤ a ^ 3 / 2) :
-    rationalBarrierOperator a ap z ≤ 0 := by
-  have hmul : a * (ap * z) ≤ a * (a ^ 2 / 2) :=
-    mul_le_mul_of_nonneg_left h₁ ha.le
-  have hnum : ap + a * ap * z - a ^ 3 ≤ 0 := by
-    nlinarith [hmul, h₂]
-  unfold rationalBarrierOperator
-  apply div_nonpos_of_nonpos_of_nonneg
-  · exact mul_nonpos_of_nonneg_of_nonpos hz hnum
-  · positivity
-
 /-- The final exponent comparison reduces to the impossibility of bounding
 `c` by `C * sqrt(tau)` uniformly for all sufficiently small positive `tau`.
 This is a self-contained real-analysis lemma. -/
@@ -995,78 +884,6 @@ theorem no_uniform_sqrt_bound
       _ = c / 2 := by
         field_simp [ne_of_gt hC]
   linarith
-
-
-/-- Convert the two proposed powers at `alpha = 1/4` into a square-root
-bound. This is the exact exponent arithmetic needed after combining the
-candidate lower bound `c * tau^(-3/4)` with the target upper bound
-`C * tau^(-1/4)`. -/
-theorem quarter_exponent_reduction
-    {c C τ : ℝ}
-    (hτ : 0 < τ)
-    (h : c * Real.rpow τ (-3 / 4) ≤ C * Real.rpow τ (-1 / 4)) :
-    c ≤ C * Real.sqrt τ := by
-  have hpow1 : Real.rpow τ (-3 / 4) * Real.rpow τ (3 / 4) = 1 := by
-    have h := Real.rpow_add hτ (-3 / 4 : ℝ) (3 / 4 : ℝ)
-    rw [show (-3 / 4 : ℝ) + 3 / 4 = 0 by norm_num, Real.rpow_zero] at h
-    exact h.symm
-  have hpow2 : Real.rpow τ (-1 / 4) * Real.rpow τ (3 / 4) = Real.sqrt τ := by
-    have h := Real.rpow_add hτ (-1 / 4 : ℝ) (3 / 4 : ℝ)
-    rw [show (-1 / 4 : ℝ) + 3 / 4 = 1 / 2 by norm_num] at h
-    rw [← Real.sqrt_eq_rpow] at h
-    exact h.symm
-  have hmul :=
-    mul_le_mul_of_nonneg_right h (le_of_lt (Real.rpow_pos_of_pos hτ (3 / 4)))
-  calc
-    c = (c * Real.rpow τ (-3 / 4)) * Real.rpow τ (3 / 4) := by
-      rw [mul_assoc, hpow1, mul_one]
-    _ ≤ (C * Real.rpow τ (-1 / 4)) * Real.rpow τ (3 / 4) := hmul
-    _ = C * Real.sqrt τ := by
-      rw [mul_assoc, hpow2]
-
-/-- There cannot be positive constants giving the proposed `alpha = 1/4`
-upper bound and the stronger lower bound on any punctured terminal interval. -/
-theorem no_uniform_quarter_rpow_bound
-    {c C δ : ℝ}
-    (hc : 0 < c)
-    (hC : 0 < C)
-    (hδ : 0 < δ) :
-    ¬ ∀ τ ∈ Set.Ioo (0 : ℝ) (min δ 1),
-      c * Real.rpow τ (-3 / 4) ≤ C * Real.rpow τ (-1 / 4) := by
-  intro h
-  have hδ' : 0 < min δ 1 := lt_min hδ zero_lt_one
-  have hsqrt : ∀ τ ∈ Set.Ioo (0 : ℝ) (min δ 1), c ≤ C * Real.sqrt τ := by
-    intro τ hτ
-    exact quarter_exponent_reduction hτ.1 (h τ hτ)
-  exact (no_uniform_sqrt_bound hc hC hδ') hsqrt
-
-
-/-- The same contradiction written in the original time variable `t`, with
-`tau = 1 - t` and the target's restriction `t ∈ (0,1)`. -/
-theorem no_target_quarter_bound
-    {c C δ : ℝ}
-    (hc : 0 < c)
-    (hC : 0 < C)
-    (hδ : 0 < δ) :
-    ¬ ∀ t ∈ Set.Ioo (0 : ℝ) 1, 1 - t < δ →
-      c * Real.rpow (1 - t) (-3 / 4) ≤
-        C * Real.rpow (1 - t) (-1 / 4) := by
-  intro h
-  have hτbound : ∀ τ ∈ Set.Ioo (0 : ℝ) (min δ 1),
-      c * Real.rpow τ (-3 / 4) ≤ C * Real.rpow τ (-1 / 4) := by
-    intro τ hτ
-    have hτδ : τ < δ := lt_of_lt_of_le hτ.2 (min_le_left _ _)
-    have hτone : τ < 1 := lt_of_lt_of_le hτ.2 (min_le_right _ _)
-    have ht : 1 - τ ∈ Set.Ioo (0 : ℝ) 1 :=
-      ⟨by linarith [hτone], by linarith [hτ.1]⟩
-    have htime : 1 - (1 - τ) = τ := by ring
-    have hcond : 1 - (1 - τ) < δ := by
-      rw [htime]
-      exact hτδ
-    have htarget := h (1 - τ) ht hcond
-    rw [htime] at htarget
-    exact htarget
-  exact (no_uniform_quarter_rpow_bound hc hC hδ) hτbound
 
 end OMA.S_mo_307473.Work
 
@@ -1325,8 +1142,8 @@ private theorem quarter_neg_power_QuarterRationalSubsolution {τ : ℝ} (hτ : 0
 /-- The actual parabolic operator of the quarter-power rational barrier
 has the subsolution sign on the terminal shrinking strip. -/
 theorem quarter_rational_subsolution {t z : ℝ}
-    (ht : t < 1) (hnear : 1 - t ≤ 1 / 10000)
-    (hz : 0 ≤ z) (hstrip : z ≤ boundary (1 / 4) t / 6) :
+    (ht : t < 1)
+    (hz : 0 ≤ z) (hstrip : z ≤ boundary (1 / 4) t / 6) (hnear : 1 - t ≤ 1 / 10000 := by dsimp [t₀] at ht; linarith [ht.1]) :
     deriv (fun s => rationalBarrier (quarterTransport s) z) t -
       (1 / 2) * deriv (deriv (rationalBarrier (quarterTransport t))) z -
       quarterTransport t * deriv (rationalBarrier (quarterTransport t)) z ≤ 0 := by
@@ -1384,112 +1201,6 @@ theorem abs_signedHeatDrift_le {a : ℝ → ℝ} {A : ℝ} (hA : 0 ≤ A)
   · split
     · simpa only [abs_neg] using ha p.1
     · simpa only [abs_zero] using hA
-
-private theorem measurable_uniformBall_closed_DuhamelGradientFixedPoint (B : ℝ) :
-    IsClosed {w : (ℝ × ℝ) →ᵤ ℝ | Measurable (UniformFun.toFun w) ∧ ∀ p, |w p| ≤ B} := by
-  apply isSeqClosed_iff_isClosed.mp
-  intro v u hv hu
-  have heval (p : ℝ × ℝ) : Tendsto (fun n => v n p) atTop (𝓝 (u p)) :=
-    ((UniformFun.lipschitzWith_eval p).continuous.continuousAt.tendsto).comp hu
-  constructor
-  · exact measurable_of_tendsto_metrizable (fun n => (hv n).1) (tendsto_pi_nhds.mpr heval)
-  · intro p
-    have hn : Tendsto (fun n => |v n p|) atTop (𝓝 |u p|) :=
-      continuous_abs.continuousAt.tendsto.comp (heval p)
-    exact le_of_tendsto hn (Eventually.of_forall fun n => (hv n).2 p)
-
-/-- Short-time Banach fixed point for the actual Gaussian-derivative
-Volterra equation with signed drift, in bounded measurable functions. -/
-theorem exists_duhamel_gradient_fixedPoint {T A M : ℝ}
-    (hT : 0 ≤ T) (hA : 0 ≤ A) (hM : 0 ≤ M)
-    (hsmall : A * ((4 / Real.sqrt (2 * Real.pi)) * Real.sqrt T) ≤ 1 / 2)
-    {a : ℝ → ℝ} (ha : Measurable a) (hab : ∀ t, |a t| ≤ A)
-    {b : ℝ × ℝ → ℝ} (hb : Measurable b) (hbb : ∀ p, |b p| ≤ M) :
-    ∃ w : ℝ × ℝ → ℝ, Measurable w ∧ (∀ p, |w p| ≤ 2 * M) ∧
-      ∀ p, w p = b p + heatGradientVolterra T (fun q => signedHeatDrift a q * w (q.1,|q.2|)) p := by
-  let S : Set ((ℝ × ℝ) →ᵤ ℝ) :=
-    {w | Measurable (UniformFun.toFun w) ∧ ∀ p, |w p| ≤ 2 * M}
-  let F : ((ℝ × ℝ) →ᵤ ℝ) → ((ℝ × ℝ) →ᵤ ℝ) :=
-    fun w => UniformFun.ofFun (fun p => b p +
-      heatGradientVolterra T (fun q => signedHeatDrift a q * w (q.1,|q.2|)) p)
-  let L := (4 / Real.sqrt (2 * Real.pi)) * Real.sqrt T
-  have hL : 0 ≤ L := by dsimp [L]; positivity
-  have hforceM (u : (ℝ × ℝ) →ᵤ ℝ) (hu : u ∈ S) :
-      Measurable (fun q => signedHeatDrift a q * u (q.1,|q.2|)) :=
-    (signedHeatDrift_measurable ha).mul (hu.1.comp
-      (show Measurable (fun q : ℝ × ℝ => (q.1,|q.2|)) by fun_prop))
-  have hforceB (u : (ℝ × ℝ) →ᵤ ℝ) (hu : u ∈ S) (p : ℝ × ℝ) :
-      |signedHeatDrift a p * u (p.1,|p.2|)| ≤ A * (2 * M) := by
-    rw [abs_mul]
-    exact mul_le_mul (abs_signedHeatDrift_le hA hab p) (hu.2 (p.1,|p.2|)) (abs_nonneg _) hA
-  have hmap : MapsTo F S S := by
-    intro u hu
-    refine ⟨hb.add (measurable_heatGradientVolterra T (hforceM u hu)), ?_⟩
-    intro p
-    change |b p + heatGradientVolterra T (fun q => signedHeatDrift a q * u (q.1,|q.2|)) p| ≤ 2 * M
-    have hD := abs_heatGradientVolterra_le hT (hforceB u hu) p
-    change |heatGradientVolterra T (fun q => signedHeatDrift a q * u (q.1,|q.2|)) p| ≤ (A * (2 * M)) * L at hD
-    have hsmall' : A * L ≤ 1 / 2 := hsmall
-    linarith [abs_add_le (b p) (heatGradientVolterra T (fun q => signedHeatDrift a q * u (q.1,|q.2|)) p),
-      hbb p, mul_le_mul_of_nonneg_right hsmall' hM]
-  have hfinite {u v : (ℝ × ℝ) →ᵤ ℝ} (hu : u ∈ S) (hv : v ∈ S) :
-      edist u v ≠ ∞ := by
-    have h : edist u v ≤ ENNReal.ofReal (4 * M) := by
-      apply UniformFun.edist_le.mpr
-      intro p
-      rw [edist_dist, Real.dist_eq]
-      apply ENNReal.ofReal_le_ofReal
-      change |u p - v p| ≤ 4 * M
-      have htri := abs_sub_le (u p) 0 (v p)
-      rw [sub_zero, zero_sub, abs_neg] at htri
-      linarith [hu.2 p, hv.2 p]
-    exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top h
-  have hc : ContractingWith (1 / 2 : ℝ≥0) (hmap.restrict F S S) := by
-    refine ⟨by norm_num, ?_⟩
-    intro u v
-    have hfin := hfinite u.2 v.2
-    let D := (edist (u : (ℝ × ℝ) →ᵤ ℝ) v).toReal
-    have hD : 0 ≤ D := ENNReal.toReal_nonneg
-    have hpoint (q : ℝ × ℝ) : |u.val q - v.val q| ≤ D := by
-      have he := UniformFun.edist_eval_le (f := u.val) (g := v.val) (x := q)
-      rw [edist_dist, Real.dist_eq] at he
-      exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp he
-    have hdiff (q : ℝ × ℝ) :
-        |signedHeatDrift a q * u.val (q.1,|q.2|) - signedHeatDrift a q * v.val (q.1,|q.2|)| ≤ A * D := by
-      rw [← mul_sub, abs_mul]
-      exact mul_le_mul (abs_signedHeatDrift_le hA hab q) (hpoint (q.1,|q.2|)) (abs_nonneg _) hA
-    change edist (F u.val) (F v.val) ≤ (↑(1 / 2 : ℝ≥0) : ℝ≥0∞) * edist u.val v.val
-    have hrew : (↑(1 / 2 : ℝ≥0) : ℝ≥0∞) * edist u.val v.val = ENNReal.ofReal (D / 2) := by
-      rw [show D / 2 = (1 / 2 : ℝ) * D by ring, ENNReal.ofReal_mul (by norm_num),
-        ENNReal.ofReal_toReal hfin]
-      have hhalf : ENNReal.ofReal (1 / 2 : ℝ) = (↑(1 / 2 : ℝ≥0) : ℝ≥0∞) := by
-        rw [← ENNReal.ofReal_coe_nnreal]
-        norm_cast
-      rw [hhalf]
-    rw [hrew]
-    apply UniformFun.edist_le.mpr
-    intro p
-    rw [edist_dist, Real.dist_eq]
-    apply ENNReal.ofReal_le_ofReal
-    change |(b p + heatGradientVolterra T (fun q => signedHeatDrift a q * u.val (q.1,|q.2|)) p) -
-      (b p + heatGradientVolterra T (fun q => signedHeatDrift a q * v.val (q.1,|q.2|)) p)| ≤ D / 2
-    rw [add_sub_add_left_eq_sub, ← heatGradientVolterra_sub
-      (hforceM u.val u.2) (hforceM v.val v.2) (hforceB u.val u.2) (hforceB v.val v.2)]
-    have h := abs_heatGradientVolterra_le hT hdiff p
-    change |heatGradientVolterra T
-      (fun q => signedHeatDrift a q * u.val (q.1,|q.2|) - signedHeatDrift a q * v.val (q.1,|q.2|)) p| ≤ (A * D) * L at h
-    have hsmall' : A * L ≤ 1 / 2 := hsmall
-    nlinarith [mul_le_mul_of_nonneg_right hsmall' hD]
-  let zero := UniformFun.ofFun (fun _ : ℝ × ℝ => (0 : ℝ))
-  have hz : zero ∈ S := ⟨measurable_const, fun _ => by
-    change |(0 : ℝ)| ≤ 2 * M
-    rw [abs_zero]
-    positivity⟩
-  obtain ⟨w, hw, hfix, _, _⟩ :=
-    ContractingWith.exists_fixedPoint' (measurable_uniformBall_closed_DuhamelGradientFixedPoint _).isComplete hmap hc hz
-      (hfinite hz (hmap hz))
-  exact ⟨UniformFun.toFun w, hw.1, hw.2, fun p =>
-    (congrArg (fun v : (ℝ × ℝ) →ᵤ ℝ => v p) hfix).symm⟩
 
 end OMA.S_mo_307473.Work
 
@@ -1608,62 +1319,6 @@ theorem transitionFreeGradient_bound {M : ℝ} (h : ∀ x, |deriv transitionOddP
         exact (mul_le_mul_of_nonneg_left (h _) hG).trans_eq (mul_comm _ _))
     rwa [Real.norm_eq_abs, integral_const_mul, integral_halfHeatGaussian ht, mul_one] at hbound
   · exact h p.2
-
-/-- A positive initial time interval on which the quarter-drift gradient
-equation has a bounded measurable fixed point for the explicit datum. -/
-theorem exists_transition_duhamel_gradient :
-    ∃ T ∈ Ioo (0 : ℝ) 1, ∃ M > 0, ∃ w : ℝ × ℝ → ℝ,
-      Measurable w ∧ (∀ p, |w p| ≤ 2 * M) ∧
-      ∀ p, w p = transitionFreeGradient T p +
-        heatGradientVolterra T
-          (fun q => signedHeatDrift (fun s => quarterTransport (heatAgeClamp T s)) q * w (q.1,|q.2|)) p := by
-  let T : ℝ := 1 / 100
-  have ht : 0 < T := by norm_num [T]
-  have ht₁ : T < 1 := by norm_num [T]
-  have haB (s : ℝ) : |quarterTransport (heatAgeClamp T s)| ≤ 1 := by
-    let t := heatAgeClamp T s
-    have h₀ : 0 ≤ t := le_max_left _ _
-    have h₁ : t ≤ T := max_le ht.le (min_le_right _ _)
-    have hτ : 0 < 1 - t := by linarith
-    have hτ₁ : 1 - t ≤ 1 := by linarith
-    have hτ₂ : (1 / 2 : ℝ) ≤ 1 - t := by dsimp [T] at h₁; linarith
-    have hpos : 0 ≤ quarterTransport t :=
-      mul_nonneg (by norm_num) (Real.rpow_pos_of_pos hτ _).le
-    rw [abs_of_nonneg hpos]
-    change (1 / 4) * (1 - t) ^ (-3 / 4 : ℝ) ≤ 1
-    have hb := Real.rpow_le_rpow_of_exponent_ge hτ hτ₁
-      (by norm_num : (-1 : ℝ) ≤ -3 / 4)
-    rw [Real.rpow_neg_one] at hb
-    have hc : (1 - t)⁻¹ ≤ 2 := by
-      apply inv_le_of_inv_le₀ (by norm_num)
-      simpa using hτ₂
-    linarith
-  have ha : Measurable (fun s => quarterTransport (heatAgeClamp T s)) := by
-    apply Continuous.measurable
-    apply continuous_iff_continuousAt.mpr
-    intro s
-    have hs : heatAgeClamp T s < 1 := (max_le ht.le (min_le_right _ _)).trans_lt ht₁
-    have hc : Continuous (heatAgeClamp T) := by unfold heatAgeClamp; fun_prop
-    exact (quarterTransport_hasDerivAt hs).continuousAt.comp hc.continuousAt
-  have hsmall : (1 : ℝ) * ((4 / Real.sqrt (2 * Real.pi)) * Real.sqrt T) ≤ 1 / 2 := by
-    have hπ : 3 < Real.pi := Real.pi_gt_three
-    have hden : 2 ≤ Real.sqrt (2 * Real.pi) := by
-      rw [Real.le_sqrt (by norm_num) (by positivity)]
-      linarith
-    have hsqrt : Real.sqrt T ≤ 1 / 10 := by
-      rw [Real.sqrt_le_left (by norm_num)]
-      norm_num [T]
-    have hf : 4 / Real.sqrt (2 * Real.pi) ≤ 2 := by
-      apply (div_le_iff₀ (Real.sqrt_pos.2 (by positivity))).2
-      linarith
-    rw [one_mul]
-    have hh := mul_le_mul hf hsqrt (Real.sqrt_nonneg _) (by norm_num : (0 : ℝ) ≤ 2)
-    linarith
-  obtain ⟨M,hM,hbound⟩ := transitionOddProfile_deriv_bounded
-  obtain ⟨w,hw,hwb,hweq⟩ := exists_duhamel_gradient_fixedPoint ht.le
-    (by norm_num : (0 : ℝ) ≤ 1) hM.le hsmall ha haB
-    (transitionFreeGradient_measurable T) (transitionFreeGradient_bound hbound T)
-  exact ⟨T,⟨ht,ht₁⟩,M,hM,w,hw,hwb,hweq⟩
 
 end OMA.S_mo_307473.Work
 
@@ -1852,10 +1507,10 @@ theorem transitionDuhamelTemperature_hasDerivAt {T M : ℝ} (hT : T < 1) (hT₀ 
   exact hsum
 
 theorem transitionDuhamelMoving_boundary_hasDerivWithinAt {T M : ℝ}
-    (hT : T < 1) (hT₀ : 0 ≤ T) (hM : 0 ≤ M)
+    (hT : T < 1) (hT₀ : 0 ≤ T)
     {w : ℝ × ℝ → ℝ} (hw : Measurable w) (hwb : ∀ p, |w p| ≤ M)
     (hfix : ∀ p, w p = transitionFreeGradient T p +
-      heatGradientVolterra T (transitionDuhamelSource T w) p) (t : ℝ) :
+      heatGradientVolterra T (transitionDuhamelSource T w) p) (t : ℝ) (hM : 0 ≤ M := by positivity) :
     HasDerivWithinAt (transitionDuhamelMoving T w t) (-w (t,0))
       (Iic (boundary (1 / 4) t)) (boundary (1 / 4) t) := by
   let b := boundary (1 / 4) t
@@ -2278,217 +1933,6 @@ def variableKernelTime : ℝ := 9999 / 10000
 lemma variableKernelTime_pos : 0 < variableKernelTime := by
   norm_num [variableKernelTime]
 
-/-- Reflected Gaussian difference at arbitrary positive time. -/
-def reflectedKernelAt (t r z : ℝ) : ℝ :=
-  Real.exp (-((r - z) ^ 2) / (2 * t)) -
-    Real.exp (-((r + z) ^ 2) / (2 * t))
-
-/-- For every time between `t₀` and `1`, the reflected Gaussian difference
-has a uniform linear lower bound in the distance `z` from the fixed
-half-line boundary. -/
-theorem reflectedKernelAt_pointwise_lower
-    {t r z : ℝ}
-    (ht₀ : variableKernelTime ≤ t)
-    (ht₁ : t ≤ 1)
-    (hr₁ : 27 / 20 ≤ r)
-    (hr₂ : r ≤ 3 / 2)
-    (hz₁ : 0 ≤ z)
-    (hz₂ : z ≤ 1 / 60) :
-    (27 / 10 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z
-      ≤ reflectedKernelAt t r z := by
-  have htpos : 0 < t := lt_of_lt_of_le variableKernelTime_pos ht₀
-  have hrprod : 0 ≤ (3 / 2 - r) * (3 / 2 + r) := by
-    apply mul_nonneg
-    · exact sub_nonneg.mpr hr₂
-    · linarith
-  have hr_sq : r ^ 2 ≤ (3 / 2 : ℝ) ^ 2 := by
-    nlinarith [hrprod]
-  have hzprod : 0 ≤ (1 / 60 - z) * (1 / 60 + z) := by
-    apply mul_nonneg
-    · exact sub_nonneg.mpr hz₂
-    · linarith
-  have hz_sq : z ^ 2 ≤ (1 / 60 : ℝ) ^ 2 := by
-    nlinarith [hzprod]
-  have hden : 0 < 2 * t := by positivity
-  have hexponent :
-      (r ^ 2 + z ^ 2) / (2 * t) ≤ 13 / 10 := by
-    rw [div_le_iff₀ hden]
-    have ht₀' : (9999 / 10000 : ℝ) ≤ t := by
-      simpa [variableKernelTime] using ht₀
-    nlinarith [hr_sq, hz_sq, ht₀']
-  have hratio : (27 / 20 : ℝ) ≤ r / t := by
-    apply (le_div_iff₀ htpos).2
-    calc
-      (27 / 20 : ℝ) * t ≤ 27 / 20 :=
-        (mul_le_mul_of_nonneg_left ht₁ (by norm_num : (0 : ℝ) ≤ 27 / 20)).trans_eq (by ring)
-      _ ≤ r := hr₁
-  let q : ℝ := r * z / t
-  have hq_nonneg : 0 ≤ q := by
-    dsimp [q]
-    positivity
-  have hq_lower : (27 / 20 : ℝ) * z ≤ q := by
-    dsimp [q]
-    calc
-      (27 / 20 : ℝ) * z ≤ (r / t) * z :=
-        mul_le_mul_of_nonneg_right hratio hz₁
-      _ = r * z / t := by ring
-  have hfactor :
-      reflectedKernelAt t r z =
-        Real.exp (-((r ^ 2 + z ^ 2) / (2 * t))) *
-          (Real.exp q - Real.exp (-q)) := by
-    unfold reflectedKernelAt
-    have hleft :
-        -((r - z) ^ 2) / (2 * t) =
-          -((r ^ 2 + z ^ 2) / (2 * t)) + q := by
-      dsimp [q]
-      field_simp [ne_of_gt htpos]; ring
-    have hright :
-        -((r + z) ^ 2) / (2 * t) =
-          -((r ^ 2 + z ^ 2) / (2 * t)) - q := by
-      dsimp [q]
-      field_simp [ne_of_gt htpos]; ring
-    rw [hleft, hright]
-    rw [show -((r ^ 2 + z ^ 2) / (2 * t)) - q =
-      -((r ^ 2 + z ^ 2) / (2 * t)) + (-q) by ring]
-    rw [Real.exp_add, Real.exp_add]
-    ring
-  have hsinh : q ≤ Real.sinh q :=
-    Real.self_le_sinh_iff.mpr hq_nonneg
-  have hsinh_eq :
-      Real.exp q - Real.exp (-q) = 2 * Real.sinh q := by
-    rw [Real.sinh_eq]
-    ring
-  have hbracket :
-      (27 / 10 : ℝ) * z ≤ 2 * Real.sinh q := by
-    calc
-      (27 / 10 : ℝ) * z = 2 * ((27 / 20 : ℝ) * z) := by ring
-      _ ≤ 2 * q :=
-        mul_le_mul_of_nonneg_left hq_lower (by norm_num)
-      _ ≤ 2 * Real.sinh q :=
-        mul_le_mul_of_nonneg_left hsinh (by norm_num)
-  have hexp :
-      Real.exp (-(13 / 10 : ℝ)) ≤
-        Real.exp (-((r ^ 2 + z ^ 2) / (2 * t))) :=
-    Real.exp_le_exp.mpr (by linarith [hexponent])
-  calc
-    (27 / 10 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z
-        = Real.exp (-(13 / 10 : ℝ)) * ((27 / 10 : ℝ) * z) := by ring
-    _ ≤ Real.exp (-(13 / 10 : ℝ)) * (2 * Real.sinh q) :=
-      mul_le_mul_of_nonneg_left hbracket (Real.exp_pos _).le
-    _ ≤ Real.exp (-((r ^ 2 + z ^ 2) / (2 * t))) *
-          (2 * Real.sinh q) :=
-      mul_le_mul_of_nonneg_right hexp (by positivity)
-    _ = Real.exp (-((r ^ 2 + z ^ 2) / (2 * t))) *
-          (Real.exp q - Real.exp (-q)) := by rw [hsinh_eq]
-    _ = reflectedKernelAt t r z := hfactor.symm
-
-/-- The translated plateau interval remains inside the region where the
-initial bump is identically one, uniformly for every boundary
-`c ∈ [0,1/10]`. -/
-theorem translated_plateau_interval
-    {c r : ℝ}
-    (hc₀ : 0 ≤ c)
-    (hc₁ : c ≤ 1 / 10)
-    (hr₀ : 27 / 20 ≤ r)
-    (hr₁ : r ≤ 3 / 2) :
-    c - r ∈ Set.Icc (-3 / 2 : ℝ) (-5 / 4) := by
-  constructor <;> nlinarith
-
-/-- Integrating the uniform pointwise estimate over the translated
-plateau-distance interval of length `3/20`. -/
-theorem reflectedKernelAt_integral_lower
-    {t z : ℝ}
-    (ht₀ : variableKernelTime ≤ t)
-    (ht₁ : t ≤ 1)
-    (hz₀ : 0 ≤ z)
-    (hz₁ : z ≤ 1 / 60) :
-    (81 / 200 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z ≤
-      ∫ r in (27 / 20 : ℝ)..(3 / 2), reflectedKernelAt t r z := by
-  have hab : (27 / 20 : ℝ) ≤ 3 / 2 := by norm_num
-  have hcont : Continuous (fun r : ℝ => reflectedKernelAt t r z) := by
-    unfold reflectedKernelAt
-    fun_prop
-  have hconst :
-      Continuous (fun _ : ℝ =>
-        (27 / 10 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z) :=
-    continuous_const
-  have hmono :
-      (∫ r in (27 / 20 : ℝ)..(3 / 2),
-        (27 / 10 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z)
-        ≤
-      ∫ r in (27 / 20 : ℝ)..(3 / 2), reflectedKernelAt t r z :=
-    intervalIntegral.integral_mono_on hab
-      (hconst.intervalIntegrable _ _)
-      (hcont.intervalIntegrable _ _)
-      (by
-        intro r hr
-        exact reflectedKernelAt_pointwise_lower
-          ht₀ ht₁ hr.1 hr.2 hz₀ hz₁)
-  have hconst_integral :
-      (∫ r in (27 / 20 : ℝ)..(3 / 2),
-        (27 / 10 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z)
-        =
-      (81 / 200 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z := by
-    calc
-      _ = ((3 / 2 : ℝ) - 27 / 20) *
-          ((27 / 10 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z) := by
-        simp [intervalIntegral.integral_const, smul_eq_mul]
-        ring
-      _ = (81 / 200 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z := by ring
-  rw [← hconst_integral]
-  exact hmono
-
-/-- The normalized variable-time half-line kernel contribution. -/
-noncomputable def variableHalfLineKernelContribution (t z : ℝ) : ℝ :=
-  (1 / Real.sqrt (2 * Real.pi * t)) *
-    (∫ r in (27 / 20 : ℝ)..(3 / 2), reflectedKernelAt t r z)
-
-/-- Uniform normalized lower bound for all `t ∈ [t₀,1]`. -/
-theorem variableHalfLineKernelContribution_lower
-    {t z : ℝ}
-    (ht₀ : variableKernelTime ≤ t)
-    (ht₁ : t ≤ 1)
-    (hz₀ : 0 ≤ z)
-    (hz₁ : z ≤ 1 / 60) :
-    (1 / Real.sqrt (2 * Real.pi)) *
-        ((81 / 200 : ℝ) * Real.exp (-(13 / 10 : ℝ))) * z
-      ≤ variableHalfLineKernelContribution t z := by
-  have hdenpos : 0 < 2 * Real.pi * t :=
-    mul_pos (by positivity : (0 : ℝ) < 2 * Real.pi)
-      (lt_of_lt_of_le variableKernelTime_pos ht₀)
-  have hdenle : 2 * Real.pi * t ≤ 2 * Real.pi := by
-    simpa using mul_le_mul_of_nonneg_left ht₁ Real.two_pi_pos.le
-  have hroot : Real.sqrt (2 * Real.pi * t) ≤
-      Real.sqrt (2 * Real.pi) :=
-    Real.sqrt_le_sqrt hdenle
-  have hrecip :
-      1 / Real.sqrt (2 * Real.pi) ≤
-        1 / Real.sqrt (2 * Real.pi * t) :=
-    one_div_le_one_div_of_le (Real.sqrt_pos.2 hdenpos) hroot
-  have hI :
-      0 ≤ ∫ r in (27 / 20 : ℝ)..(3 / 2), reflectedKernelAt t r z := by
-    have hlow := reflectedKernelAt_integral_lower ht₀ ht₁ hz₀ hz₁
-    have hconst : 0 ≤
-        (81 / 200 : ℝ) * Real.exp (-(13 / 10 : ℝ)) * z := by
-      positivity
-    exact le_trans hconst hlow
-  unfold variableHalfLineKernelContribution
-  calc
-    (1 / Real.sqrt (2 * Real.pi)) *
-        ((81 / 200 : ℝ) * Real.exp (-(13 / 10 : ℝ))) * z
-        =
-      (1 / Real.sqrt (2 * Real.pi)) *
-        (((81 / 200 : ℝ) * Real.exp (-(13 / 10 : ℝ))) * z) := by ring
-    _ ≤
-      (1 / Real.sqrt (2 * Real.pi)) *
-        (∫ r in (27 / 20 : ℝ)..(3 / 2), reflectedKernelAt t r z) :=
-      mul_le_mul_of_nonneg_left
-        (reflectedKernelAt_integral_lower ht₀ ht₁ hz₀ hz₁) (by positivity)
-    _ ≤
-      (1 / Real.sqrt (2 * Real.pi * t)) *
-        (∫ r in (27 / 20 : ℝ)..(3 / 2), reflectedKernelAt t r z) :=
-      mul_le_mul_of_nonneg_right hrecip hI
-
 end OMA.S_mo_307473.Work
 
 end
@@ -2567,34 +2011,6 @@ theorem weighted_edges_of_linear_comparison {u : ℝ → ℝ → ℝ} {d : ℝ} 
         nlinarith
       _ ≤ _ := hlinear t ht (q / 6) ⟨hz, le_rfl⟩
 
-/-- One uniform fixed-half-line kernel comparison supplies both edges for
-the weighted rational barrier, with the same strictly positive amplitude. -/
-theorem weighted_edges_of_kernel_comparison {u : ℝ → ℝ → ℝ}
-    (hkernel : ∀ t ∈ Ico variableKernelTime 1, ∀ z ∈ Icc 0 (boundary (1 / 4) t / 6),
-      variableHalfLineKernelContribution t z ≤ u t (boundary (1 / 4) t - z)) :
-    ∃ K > 0,
-      (∀ z ∈ Icc 0 (boundary (1 / 4) variableKernelTime / 6),
-        K * boundary (1 / 4) variableKernelTime * rationalBarrier (quarterTransport variableKernelTime) z ≤
-          u variableKernelTime (boundary (1 / 4) variableKernelTime - z)) ∧
-      (∀ t ∈ Ico variableKernelTime 1,
-        K * boundary (1 / 4) t * rationalBarrier (quarterTransport t) (boundary (1 / 4) t / 6) ≤
-          u t (boundary (1 / 4) t - boundary (1 / 4) t / 6)) := by
-  let d := (1 / Real.sqrt (2 * Real.pi)) * ((81 / 200 : ℝ) * Real.exp (-(13 / 10 : ℝ)))
-  have hd : 0 < d := by dsimp [d]; positivity
-  have hlinear (t : ℝ) (ht : t ∈ Ico variableKernelTime 1)
-      (z : ℝ) (hz : z ∈ Icc 0 (boundary (1 / 4) t / 6)) :
-      d * z ≤ u t (boundary (1 / 4) t - z) := by
-    have hnear : 1 - t ≤ 1 / 10000 := by
-      have h := ht.1
-      unfold variableKernelTime at h
-      linarith
-    have hb : boundary (1 / 4) t ≤ 1 / 10 :=
-      rpow_quarter_le_one_tenth (sub_nonneg.mpr ht.2.le) hnear
-    have hzmax : z ≤ 1 / 60 := by linarith [hz.2]
-    exact (variableHalfLineKernelContribution_lower ht.1 ht.2.le hz.1 hzmax).trans
-      (hkernel t ht z hz)
-  exact weighted_edges_of_linear_comparison hd hlinear
-
 end OMA.S_mo_307473.Work
 
 end
@@ -2602,35 +2018,6 @@ end
 section
 
 open Set
-
-namespace OMA.S_mo_307473.Work
-
-/-- An admissible quarter-exponent solution with the stronger terminal slope
-lower bound refutes the exact upstream proposition. -/
-theorem refute_main_of_quarter_lower_bound
-    {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
-    (hf : IsInitialData f) (hu : IsHeatSolution (1 / 4) f u)
-    {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε)
-    (hlower : ∀ t ∈ Ioo (0 : ℝ) 1, 1 - t < ε →
-      c * Real.rpow (1 - t) (-3 / 4) ≤
-        |derivWithin (u t) (Iic (boundary (1 / 4) t)) (boundary (1 / 4) t)|) :
-    ¬ (∀ (α : ℝ), 0 < α → α < 1 / 2 →
-      ∀ (f : ℝ → ℝ) (u : ℝ → ℝ → ℝ),
-      IsInitialData f → IsHeatSolution α f u →
-      ∃ (C δ : ℝ), 0 < C ∧ 0 < δ ∧
-        ∀ t ∈ Ioo (0 : ℝ) 1, 1 - t < δ →
-          |derivWithin (u t) (Iic (boundary α t)) (boundary α t)| ≤
-          C * Real.rpow (1 - t) (α - 1 / 2)) := by
-  intro hmain
-  obtain ⟨C, δ, hC, hδ, hupper⟩ :=
-    hmain (1 / 4) (by norm_num) (by norm_num) f u hf hu
-  apply no_target_quarter_bound hc hC (lt_min hε hδ)
-  intro t ht ht_near
-  have hbound := hupper t ht (ht_near.trans_le (min_le_right ε δ))
-  rw [show (1 / 4 : ℝ) - 1 / 2 = -1 / 4 by norm_num] at hbound
-  exact (hlower t ht (ht_near.trans_le (min_le_left ε δ))).trans hbound
-
-end OMA.S_mo_307473.Work
 
 end
 
@@ -2748,34 +2135,6 @@ theorem boundary_slope_of_rational_comparison
   have hbound := (sub_nonneg.mp hnonneg).trans (le_abs_self _)
   exact hbound.trans_eq (abs_derivWithin_reflection_eq v b hv)
 
-/-- Pointwise comparison with the quarter-exponent barrier suffices for the
-exact upstream disproof proposition. -/
-theorem refute_main_of_quarter_barrier_comparison
-    {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
-    (hf : IsInitialData f) (hu : IsHeatSolution (1 / 4) f u)
-    {K ε : ℝ} (hK : 0 < K) (hε : 0 < ε)
-    (hcomparison : ∀ t ∈ Ioo (0 : ℝ) 1, 1 - t < ε →
-      ∀ z ∈ Icc (0 : ℝ) (boundary (1 / 4) t / 6),
-        K * (((1 / 4) * Real.rpow (1 - t) (-3 / 4)) * z /
-          (1 + ((1 / 4) * Real.rpow (1 - t) (-3 / 4)) * z)) ≤
-          u t (boundary (1 / 4) t - z)) :
-    ¬ (∀ (α : ℝ), 0 < α → α < 1 / 2 →
-      ∀ (f : ℝ → ℝ) (u : ℝ → ℝ → ℝ),
-      IsInitialData f → IsHeatSolution α f u →
-      ∃ (C δ : ℝ), 0 < C ∧ 0 < δ ∧
-        ∀ t ∈ Ioo (0 : ℝ) 1, 1 - t < δ →
-          |derivWithin (u t) (Iic (boundary α t)) (boundary α t)| ≤
-          C * Real.rpow (1 - t) (α - 1 / 2)) := by
-  apply refute_main_of_quarter_lower_bound hf hu (c := K / 4) (by positivity) hε
-  intro t ht htε
-  have hr : 0 < boundary (1 / 4) t / 6 := by
-    apply div_pos _ (by norm_num)
-    exact Real.rpow_pos_of_pos (sub_pos.mpr ht.2) _
-  have hbound := boundary_slope_of_rational_comparison (hu.2.2.2.2.2.1 t ht)
-    (hu.2.2.2.2.1 t ⟨ht.1.le, ht.2⟩) hr (hcomparison t ht htε)
-  convert hbound using 1
-  ring
-
 end OMA.S_mo_307473.Work
 
 end
@@ -2784,219 +2143,12 @@ section
 
 open Set
 
-namespace OMA.S_mo_307473.Work
-
-/-- The moving-strip maximum principle supplies the pointwise comparison
-needed by the boundary-gradient argument. -/
-theorem refute_main_of_quarter_strip
-    {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
-    (hf : IsInitialData f) (hu : IsHeatSolution (1 / 4) f u)
-    {K t₀ M : ℝ} (hK : 0 < K) (ht₀ : 0 ≤ t₀) (ht₁ : t₀ < 1) (hM : 0 ≤ M)
-    (hstrip :
-      let r := fun t => boundary (1 / 4) t / 6
-      let a := fun t => (1 / 4) * Real.rpow (1 - t) (-3 / 4)
-      let W := fun t z => u t (boundary (1 / 4) t - z) -
-        K * (a t * z / (1 + a t * z))
-      (∀ s ∈ Ioo t₀ 1, ContinuousOn (fun p : ℝ × ℝ => W p.1 p.2)
-        (movingStrip r t₀ s)) ∧
-      (∀ t ∈ Ico t₀ 1, ∀ z ∈ Icc 0 (r t), -M ≤ W t z) ∧
-      (∀ z ∈ Icc 0 (r t₀), 0 ≤ W t₀ z) ∧
-      (∀ t ∈ Ico t₀ 1, 0 ≤ W t (r t)) ∧
-      (∀ t ∈ Ioo t₀ 1, ∀ z ∈ Ioo 0 (r t),
-        0 ≤ parabolicOperator W (fun _ _ => 1 / 2) (fun t _ => -a t) t z) ∧
-      (∀ t ∈ Ioo t₀ 1, ∀ z ∈ Ioo 0 (r t),
-        DifferentiableAt ℝ (fun s => W s z) t)) :
-    ¬ (∀ (α : ℝ), 0 < α → α < 1 / 2 →
-      ∀ (f : ℝ → ℝ) (u : ℝ → ℝ → ℝ),
-      IsInitialData f → IsHeatSolution α f u →
-      ∃ (C δ : ℝ), 0 < C ∧ 0 < δ ∧
-        ∀ t ∈ Ioo (0 : ℝ) 1, 1 - t < δ →
-          |derivWithin (u t) (Iic (boundary α t)) (boundary α t)| ≤
-          C * Real.rpow (1 - t) (α - 1 / 2)) := by
-  let r := fun t => boundary (1 / 4) t / 6
-  let a := fun t => (1 / 4) * Real.rpow (1 - t) (-3 / 4)
-  let W := fun t z => u t (boundary (1 / 4) t - z) -
-    K * (a t * z / (1 + a t * z))
-  obtain ⟨hcont, hbound, hbottom, hright, hP, htime⟩ := hstrip
-  have hr : Continuous r := by
-    exact ((Real.continuous_rpow_const (by norm_num : 0 ≤ (1 / 4 : ℝ))).comp
-      (continuous_const.sub continuous_id)).div_const 6
-  have hrpos {t : ℝ} (ht : t < 1) : 0 < r t :=
-    div_pos (Real.rpow_pos_of_pos (sub_pos.mpr ht) _) (by norm_num)
-  have hleft {t : ℝ} (ht : t ∈ Ico t₀ 1) : 0 ≤ W t 0 := by
-    have hu0 := hu.2.2.2.2.1 t ⟨ht₀.trans ht.1, ht.2⟩
-    simp only [W, mul_zero, zero_div, sub_zero, hu0, le_refl]
-  apply refute_main_of_quarter_barrier_comparison hf hu hK (sub_pos.mpr ht₁)
-  intro t ht htnear z hz
-  have ht₀t : t₀ < t := by linarith
-  have htI : t ∈ Ico t₀ 1 := ⟨ht₀t.le, ht.2⟩
-  apply sub_nonneg.mp
-  change 0 ≤ W t z
-  by_cases hz0 : z = 0
-  · exact hz0 ▸ hleft htI
-  by_cases hzr : z = r t
-  · exact hzr ▸ hright t htI
-  let T := (t + 1) / 2
-  have htT : t < T := by dsimp [T]; linarith [ht.2]
-  have hT : T < 1 := by dsimp [T]; linarith [ht.2]
-  have hsub {s : ℝ} (hs : s ∈ Icc t₀ T) : s ∈ Ico t₀ 1 :=
-    ⟨hs.1, hs.2.trans_lt hT⟩
-  have hsub' {s : ℝ} (hs : s ∈ Ioo t₀ T) : s ∈ Ioo t₀ 1 :=
-    ⟨hs.1, hs.2.trans hT⟩
-  exact movingStrip_minimum hr (fun _ hs => hrpos (hsub hs).2) hM W
-    (fun _ _ => 1 / 2) (fun s _ => -a s)
-    (fun s hs => hcont s (hsub' hs))
-    (fun s hs => hbound s (hsub hs)) hbottom
-    (fun _ hs => hleft (hsub hs)) (fun s hs => hright s (hsub hs))
-    (fun _ _ _ _ => by norm_num)
-    (fun s hs => hP s (hsub' hs)) (fun s hs => htime s (hsub' hs))
-    t ⟨ht₀t, htT⟩ z ⟨lt_of_le_of_ne hz.1 (Ne.symm hz0), lt_of_le_of_ne hz.2 hzr⟩
-
-end OMA.S_mo_307473.Work
-
 end
 
 section
 
 open Set Filter
 open scoped Topology
-
-namespace OMA.S_mo_307473.Work
-
-/-- Only the initial and outer-edge comparisons are needed in addition to
-a classical solution. The interior barrier inequality is derived here. -/
-theorem refute_main_of_quarter_edge_comparison
-    {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
-    (hf : IsInitialData f) (hu : IsHeatSolution (1 / 4) f u)
-    {K : ℝ} (hK : 0 < K)
-    (hbottom : ∀ z ∈ Icc (0 : ℝ) (boundary (1 / 4) (9999 / 10000) / 6),
-      K * rationalBarrier (quarterTransport (9999 / 10000)) z ≤
-        u (9999 / 10000) (boundary (1 / 4) (9999 / 10000) - z))
-    (houter : ∀ t ∈ Ico (9999 / 10000 : ℝ) 1,
-      K * rationalBarrier (quarterTransport t) (boundary (1 / 4) t / 6) ≤
-        u t (boundary (1 / 4) t - boundary (1 / 4) t / 6)) :
-    ¬ (∀ (α : ℝ), 0 < α → α < 1 / 2 →
-      ∀ (f : ℝ → ℝ) (u : ℝ → ℝ → ℝ),
-      IsInitialData f → IsHeatSolution α f u →
-      ∃ (C δ : ℝ), 0 < C ∧ 0 < δ ∧
-        ∀ t ∈ Ioo (0 : ℝ) 1, 1 - t < δ →
-          |derivWithin (u t) (Iic (boundary α t)) (boundary α t)| ≤
-          C * Real.rpow (1 - t) (α - 1 / 2)) := by
-  let t₀ : ℝ := 9999 / 10000
-  let b := boundary (1 / 4)
-  let r := fun t => b t / 6
-  let a := quarterTransport
-  let U := fun t z => u t (b t - z)
-  let H := fun t z => rationalBarrier (a t) z
-  let W := fun t z => U t z - K * H t z
-  obtain ⟨M, hM, hbound⟩ := hu.2.2.1
-  have hb : Continuous b :=
-    (Real.continuous_rpow_const (by norm_num : 0 ≤ (1 / 4 : ℝ))).comp
-      (continuous_const.sub continuous_id)
-  have ht₀ : 0 ≤ t₀ := by norm_num [t₀]
-  have ht₀pos : 0 < t₀ := by norm_num [t₀]
-  have hapos {t : ℝ} (ht : t < 1) : 0 < a t :=
-    mul_pos (by norm_num) (Real.rpow_pos_of_pos (sub_pos.mpr ht) _)
-  have hden {t z : ℝ} (ht : t < 1) (hz : 0 ≤ z) : 1 + a t * z ≠ 0 := by
-    have ha := hapos ht
-    positivity
-  have hpde (t : ℝ) (ht : t ∈ Ioo t₀ 1) (z : ℝ) (hz : z ∈ Ioo 0 (r t)) :
-      0 ≤ parabolicOperator W (fun _ _ => 1 / 2) (fun s _ => -a s) t z ∧
-        DifferentiableAt ℝ (fun s => W s z) t := by
-    have ht' : t ∈ Ioo (0 : ℝ) 1 := ⟨ht₀pos.trans ht.1, ht.2⟩
-    have huP := flat_heat_equation (by norm_num) hu ht' hz.1 (quarter_boundary_hasDerivAt ht.2)
-    change DifferentiableAt ℝ (fun s => U s z) t ∧
-      deriv (fun s => U s z) t = (1 / 2) * deriv (deriv (U t)) z + a t * deriv (U t) z at huP
-    have hhP := quarter_rational_subsolution ht.2 (by dsimp [t₀] at ht; linarith [ht.1])
-      hz.1.le hz.2.le
-    change deriv (fun s => H s z) t - (1 / 2) * deriv (deriv (H t)) z -
-      a t * deriv (H t) z ≤ 0 at hhP
-    have hhTime := (rationalBarrier_hasDerivAt_time (quarterTransport_hasDerivAt ht.2)
-      (hden ht.2 hz.1.le)).differentiableAt
-    have hUspace (y : ℝ) (hy : 0 < y) : ContDiffAt ℝ 2 (U t) y := by
-      let p := (t, b t - y)
-      have hp : p ∈ interior (1 / 4) := ⟨ht'.1, ht'.2, sub_lt_self _ hy⟩
-      have ho : IsOpen (interior (1 / 4)) := by
-        convert ((isOpen_Ioo : IsOpen (Ioo (0 : ℝ) 1)).preimage
-          (continuous_fst : Continuous (Prod.fst : ℝ × ℝ → ℝ))).inter
-          (isOpen_lt continuous_snd (hb.comp continuous_fst)) using 1
-        ext q
-        simp [interior, b, and_assoc]
-      have hpath : ContDiffAt ℝ 2 (fun x : ℝ => (t, b t - x)) y := by fun_prop
-      change ContDiffAt ℝ 2 ((fun q : ℝ × ℝ => u q.1 q.2) ∘
-        (fun x : ℝ => (t, b t - x))) y
-      exact ((hu.2.1 p hp).contDiffAt (ho.mem_nhds hp)).comp y hpath
-    have hspace : deriv (W t) =ᶠ[𝓝 z]
-        (fun y => deriv (U t) y - K * deriv (H t) y) := by
-      filter_upwards [Ioi_mem_nhds hz.1] with y hy
-      have hUy := (hUspace y hy).differentiableAt (by norm_num)
-      have hHy := (rationalBarrier_hasDerivAt_space (hden ht.2 hy.le)).differentiableAt
-      change deriv (fun x => U t x - K * H t x) y = _
-      have hEq : deriv (fun x => U t x - K * H t x) y =
-          deriv (U t) y - deriv (fun x => K * H t x) y :=
-        deriv_sub hUy (hHy.const_mul K)
-      rw [hEq, deriv_const_mul_field]
-    have hUd : DifferentiableAt ℝ (deriv (U t)) z :=
-      ((hUspace z hz.1).derivWithin (m := 1) (by norm_num)).differentiableAt (by norm_num)
-    have hHd := (rationalBarrier_hasDerivAt_second_space (hden ht.2 hz.1.le)).differentiableAt
-    have hspace₂ : deriv (deriv (W t)) z = deriv (deriv (U t)) z -
-        K * deriv (deriv (H t)) z := by
-      have hEq : deriv (fun y => deriv (U t) y - K * deriv (H t) y) z =
-          deriv (deriv (U t)) z - deriv (fun y => K * deriv (H t) y) z :=
-        deriv_sub hUd (hHd.const_mul K)
-      rw [hspace.deriv_eq, hEq, deriv_const_mul_field]
-    refine ⟨?_, huP.1.sub (hhTime.const_mul K)⟩
-    unfold parabolicOperator
-    change 0 ≤ deriv (fun s => U s z - K * H s z) t -
-      (1 / 2) * deriv (deriv (W t)) z + (-a t) * deriv (W t) z
-    have hEq : deriv (fun s => U s z - K * H s z) t =
-        deriv (fun s => U s z) t - deriv (fun s => K * H s z) t :=
-      deriv_sub huP.1 (hhTime.const_mul K)
-    rw [hEq, deriv_const_mul_field, hspace₂,
-      hspace.self_of_nhds, huP.2]
-    nlinarith [mul_nonpos_of_nonneg_of_nonpos hK.le hhP]
-  apply refute_main_of_quarter_strip hf hu hK ht₀ (by norm_num [t₀])
-    (M := M + K) (by positivity)
-  change (∀ s ∈ Ioo t₀ 1, ContinuousOn (fun p : ℝ × ℝ => W p.1 p.2)
-    (movingStrip r t₀ s)) ∧ _
-  refine ⟨?_, ?_, ?_, ?_, fun t ht z hz => (hpde t ht z hz).1,
-    fun t ht z hz => (hpde t ht z hz).2⟩
-  · intro s hs
-    let D := movingStrip r t₀ s
-    have hmap : Continuous (fun p : ℝ × ℝ => (p.1, b p.1 - p.2)) :=
-      continuous_fst.prodMk ((hb.comp continuous_fst).sub continuous_snd)
-    have hucont : ContinuousOn (fun p : ℝ × ℝ => U p.1 p.2) D :=
-      hu.1.comp hmap.continuousOn (fun p hp =>
-        ⟨ht₀.trans hp.1.1, hp.1.2.trans_lt hs.2, sub_le_self _ hp.2.1⟩)
-    have haCont : ContinuousOn (fun p : ℝ × ℝ => a p.1) D := by
-      intro p hp
-      exact (((quarterTransport_hasDerivAt (hp.1.2.trans_lt hs.2)).continuousAt).comp
-        continuous_fst.continuousAt).continuousWithinAt
-    have hnum : ContinuousOn (fun p : ℝ × ℝ => a p.1 * p.2) D :=
-      haCont.mul continuous_snd.continuousOn
-    have hhcont : ContinuousOn (fun p : ℝ × ℝ => H p.1 p.2) D :=
-      hnum.div₀ (continuousOn_const.add hnum)
-        (fun p hp => hden (hp.1.2.trans_lt hs.2) hp.2.1)
-    exact hucont.sub (continuousOn_const.mul hhcont)
-  · intro t ht z hz
-    have hp : (t, b t - z) ∈ parabolicDomain (1 / 4) :=
-      ⟨ht₀.trans ht.1, ht.2, sub_le_self _ hz.1⟩
-    have hU : -M ≤ U t z := (abs_le.mp (hbound _ hp)).1
-    have ha := hapos ht.2
-    have hdenpos : 0 < 1 + a t * z :=
-      add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg ha.le hz.1)
-    have hH : H t z ≤ 1 := by
-      change a t * z / (1 + a t * z) ≤ 1
-      apply (div_le_iff₀ hdenpos).2
-      linarith
-    change -(M + K) ≤ U t z - K * H t z
-    linarith [mul_le_mul_of_nonneg_left hH hK.le]
-  · intro z hz
-    exact sub_nonneg.mpr (hbottom z hz)
-  · intro t ht
-    exact sub_nonneg.mpr (houter t ht)
-
-end OMA.S_mo_307473.Work
 
 end
 
@@ -3052,10 +2204,10 @@ theorem weighted_quarter_comparison {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
       0 ≤ parabolicOperator W (fun _ _ => 1 / 2) (fun s _ => -a s) t z ∧
         DifferentiableAt ℝ (fun s => W s z) t := by
     have ht' : t ∈ Ioo (0 : ℝ) 1 := ⟨ht₀pos.trans ht.1, ht.2⟩
-    have huP := flat_heat_equation (by norm_num) hu ht' hz.1 (quarter_boundary_hasDerivAt ht.2)
+    have huP := flat_heat_equation hu ht' hz.1 (quarter_boundary_hasDerivAt ht.2)
     change DifferentiableAt ℝ (fun s => U s z) t ∧
       deriv (fun s => U s z) t = (1 / 2) * deriv (deriv (U t)) z + a t * deriv (U t) z at huP
-    have hhP := quarter_rational_subsolution ht.2 (by dsimp [t₀] at ht; linarith [ht.1])
+    have hhP := quarter_rational_subsolution ht.2
       hz.1.le hz.2.le
     change deriv (fun s => H s z) t - (1 / 2) * deriv (deriv (H t)) z -
       a t * deriv (H t) z ≤ 0 at hhP
@@ -3457,64 +2609,6 @@ structure ClassicalHeatSlab (α : ℝ) (f : ℝ → ℝ) (M T : ℝ)
   equation : ∀ p ∈ interior α, p.1 < T →
     deriv (fun t => v t p.2) p.1 = (1 / 2) * deriv (deriv (v p.1)) p.2
 
-/-- Compatible bounded classical solutions below finite cutoffs glue to an
-admissible solution on the full time interval of the original problem. -/
-theorem exists_heatSolution_of_compatible_slabs {α M : ℝ} {f : ℝ → ℝ}
-    (hM : 0 < M) (v : ℝ → ℝ → ℝ → ℝ)
-    (hslab : ∀ T ∈ Ioo (0 : ℝ) 1, ClassicalHeatSlab α f M T (v T))
-    (hcompat : ∀ S ∈ Ioo (0 : ℝ) 1, ∀ T ∈ Ioo (0 : ℝ) 1, S ≤ T →
-      ∀ t ∈ Ico (0 : ℝ) S, v S t = v T t) :
-    ∃ u, IsHeatSolution α f u ∧
-      ∀ T ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Ico (0 : ℝ) T, u t = v T t := by
-  let cutoff := fun t : ℝ => (t + 1) / 2
-  let u := fun t => v (cutoff t) t
-  have hcutoff (t : ℝ) (ht : t ∈ Ico (0 : ℝ) 1) :
-      cutoff t ∈ Ioo (0 : ℝ) 1 ∧ t < cutoff t := by
-    exact ⟨⟨by dsimp [cutoff]; linarith [ht.1], by dsimp [cutoff]; linarith [ht.2]⟩,
-      by dsimp [cutoff]; linarith [ht.2]⟩
-  have hagree (T : ℝ) (hT : T ∈ Ioo (0 : ℝ) 1)
-      (t : ℝ) (ht : t ∈ Ico (0 : ℝ) T) : u t = v T t := by
-    have hc := hcutoff t ⟨ht.1, ht.2.trans hT.2⟩
-    rcases le_total (cutoff t) T with h | h
-    · exact hcompat _ hc.1 _ hT h t ⟨ht.1, hc.2⟩
-    · exact (hcompat _ hT _ hc.1 h t ht).symm
-  have hlocal (T : ℝ) (hT : T ∈ Ioo (0 : ℝ) 1) (s : Set (ℝ × ℝ))
-      (hs : ∀ q ∈ s, 0 ≤ q.1) (p : ℝ × ℝ) (hp : p.1 < T) :
-      (fun q : ℝ × ℝ => u q.1 q.2) =ᶠ[𝓝[s] p] (fun q => v T q.1 q.2) := by
-    have hnear : ∀ᶠ q : ℝ × ℝ in 𝓝 p, q.1 < T :=
-      continuous_fst.continuousAt.eventually (Iio_mem_nhds hp)
-    filter_upwards [self_mem_nhdsWithin, hnear.filter_mono nhdsWithin_le_nhds] with q hq hqT
-    exact congrFun (hagree T hT q.1 ⟨hs q hq, hqT⟩) q.2
-  refine ⟨u, ⟨?_, ?_, ⟨M, hM, ?_⟩, ?_, ?_, ?_, ?_⟩, hagree⟩
-  · intro p hp
-    have hc := hcutoff p.1 ⟨hp.1, hp.2.1⟩
-    exact ((hslab _ hc.1).continuousAt p hp hc.2).congr_of_eventuallyEq_of_mem
-      (hlocal _ hc.1 _ (fun _ hq => hq.1) p hc.2) hp
-  · intro p hp
-    have hc := hcutoff p.1 ⟨hp.1.le, hp.2.1⟩
-    exact ((hslab _ hc.1).smoothAt p hp hc.2).congr_of_eventuallyEq_of_mem
-      (hlocal _ hc.1 _ (fun _ hq => hq.1.le) p hc.2) hp
-  · intro p hp
-    have hc := hcutoff p.1 ⟨hp.1, hp.2.1⟩
-    exact (hslab _ hc.1).bounded p hp hc.2
-  · intro x hx
-    exact (hslab _ (hcutoff 0 ⟨le_rfl, zero_lt_one⟩).1).initial x hx
-  · intro t ht
-    have hc := hcutoff t ht
-    exact (hslab _ hc.1).boundaryZero t ht hc.2
-  · intro t ht
-    have hc := hcutoff t ⟨ht.1.le, ht.2⟩
-    exact (hslab _ hc.1).boundaryDiff t ht hc.2
-  · intro p hp
-    have hc := hcutoff p.1 ⟨hp.1.le, hp.2.1⟩
-    have htime : (fun t => u t p.2) =ᶠ[𝓝 p.1] (fun t => v (cutoff p.1) t p.2) := by
-      filter_upwards [Ioo_mem_nhds hp.1 hc.2] with t ht
-      exact congrFun (hagree _ hc.1 t ⟨ht.1.le, ht.2⟩) p.2
-    change deriv (fun t => u t p.2) p.1 =
-      (1 / 2) * deriv (deriv (v (cutoff p.1) p.1)) p.2
-    rw [htime.deriv_eq]
-    exact (hslab _ hc.1).equation p hp hc.2
-
 end OMA.S_mo_307473.Work
 
 end
@@ -3592,7 +2686,7 @@ theorem quarter_heatSolution_nonneg {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     exact Real.rpow_le_rpow_of_nonpos hτ hτ' (by norm_num)
   · intro t htime z hz
     have htime' : t ∈ Ioo (0 : ℝ) 1 := ⟨htime.1,htime.2.trans hT⟩
-    have h := (flat_heat_equation (by norm_num) hu htime' hz
+    have h := (flat_heat_equation hu htime' hz
       (quarter_boundary_hasDerivAt htime'.2)).2
     change deriv (fun s => U s z) t =
       (1 / 2) * deriv (deriv (U t)) z + quarterTransport t * deriv (U t) z at h
@@ -3602,7 +2696,7 @@ theorem quarter_heatSolution_nonneg {f : ℝ → ℝ} {u : ℝ → ℝ → ℝ}
     exact le_rfl
   · intro t htime z hz
     have htime' : t ∈ Ioo (0 : ℝ) 1 := ⟨htime.1,htime.2.trans hT⟩
-    exact (flat_heat_equation (by norm_num) hu htime' hz
+    exact (flat_heat_equation hu htime' hz
       (quarter_boundary_hasDerivAt htime'.2)).1
   · intro t htime z hz
     let q := (t, b t - z)
@@ -3636,24 +2730,6 @@ theorem refute_main_of_transition_classical_existence
   obtain ⟨u, hu⟩ := hexists
   exact refute_main_of_nonnegative_transition_solution hu
     (quarter_heatSolution_nonneg transitionDatum_isInitialData hu)
-
-/-- Finite, compatible classical slabs suffice. The remaining construction
-problem is stated separately from the counterexample argument. -/
-theorem refute_main_of_transition_classical_slabs {M : ℝ} (hM : 0 < M)
-    (v : ℝ → ℝ → ℝ → ℝ)
-    (hslab : ∀ T ∈ Ioo (0 : ℝ) 1,
-      ClassicalHeatSlab (1 / 4) transitionDatum M T (v T))
-    (hcompat : ∀ S ∈ Ioo (0 : ℝ) 1, ∀ T ∈ Ioo (0 : ℝ) 1, S ≤ T →
-      ∀ t ∈ Ico (0 : ℝ) S, v S t = v T t) :
-    ¬ (∀ (α : ℝ), 0 < α → α < 1 / 2 →
-      ∀ (f : ℝ → ℝ) (u : ℝ → ℝ → ℝ),
-      IsInitialData f → IsHeatSolution α f u →
-      ∃ (C δ : ℝ), 0 < C ∧ 0 < δ ∧
-        ∀ t ∈ Ioo (0 : ℝ) 1, 1 - t < δ →
-          |derivWithin (u t) (Iic (boundary α t)) (boundary α t)| ≤
-          C * Real.rpow (1 - t) (α - 1 / 2)) := by
-  obtain ⟨u, hu, _⟩ := exists_heatSolution_of_compatible_slabs hM v hslab hcompat
-  exact refute_main_of_transition_classical_existence ⟨u, hu⟩
 
 end OMA.S_mo_307473.Work
 
@@ -3690,8 +2766,8 @@ theorem transitionOddProfile_abs_le (x : ℝ) : |transitionOddProfile x| ≤ 2 :
       exact mul_le_of_le_one_right (by norm_num) (Real.smoothTransition.le_one _)
     · norm_num
 
-theorem transitionDuhamelMoving_bounded {T M : ℝ} (hT : T < 1) (hT₀ : 0 ≤ T) (hM : 0 ≤ M)
-    {w : ℝ × ℝ → ℝ} (hwb : ∀ p, |w p| ≤ M) :
+theorem transitionDuhamelMoving_bounded {T M : ℝ} (hT : T < 1) (hT₀ : 0 ≤ T)
+    {w : ℝ × ℝ → ℝ} (hwb : ∀ p, |w p| ≤ M) (hM : 0 ≤ M := by positivity) :
     ∃ B > 0, ∀ t x, |transitionDuhamelMoving T w t x| ≤ B := by
   let a := fun s => quarterTransport (heatAgeClamp T s)
   have hcpt : IsCompact ((fun x => |quarterTransport x|) '' Icc (0 : ℝ) T) := by
@@ -3719,27 +2795,6 @@ theorem transitionDuhamelMoving_bounded {T M : ℝ} (hT : T < 1) (hT₀ : 0 ≤ 
   have hresp' := hresp.trans
     (mul_le_mul_of_nonneg_left (max_le hT₀ (min_le_right _ _)) (mul_nonneg hA₀ hM))
   exact (abs_add_le _ _).trans (add_le_add hfree hresp')
-
-/-- The short-time Duhamel construction gives the initial datum, boundedness,
-zero lateral trace, and the actual one-sided derivative at that trace.
-The interior heat equation and the joint C² requirement are separate goals. -/
-theorem exists_shortTime_duhamel_boundary_data :
-    ∃ T ∈ Ioo (0 : ℝ) 1, ∃ u : ℝ → ℝ → ℝ,
-      (∃ B > 0, ∀ t x, |u t x| ≤ B) ∧
-      (∀ x ≤ 1, u 0 x = transitionDatum x) ∧
-      (∀ t ∈ Icc 0 T, u t (boundary (1 / 4) t) = 0) ∧
-      (∀ t ∈ Icc 0 T,
-        DifferentiableWithinAt ℝ (u t) (Iic (boundary (1 / 4) t)) (boundary (1 / 4) t)) := by
-  obtain ⟨T,hT,M,hM,w,hw,hwb,hfix⟩ := exists_transition_duhamel_gradient
-  refine ⟨T,hT,transitionDuhamelMoving T w,
-    transitionDuhamelMoving_bounded hT.2 hT.1.le (by positivity) hwb,
-    fun _ hx => transitionDuhamelMoving_initial T w hx, ?_, ?_⟩
-  · intro t _
-    unfold transitionDuhamelMoving
-    rw [sub_self, transitionDuhamelTemperature_boundary_zero]
-  · intro t _
-    exact (transitionDuhamelMoving_boundary_hasDerivWithinAt hT.2 hT.1.le (by positivity)
-      hw hwb hfix t).differentiableWithinAt
 
 end OMA.S_mo_307473.Work
 
@@ -3928,33 +2983,6 @@ theorem transitionDuhamelTemperature_continuous {T M : ℝ}
     rw [(hd z).deriv]
     exact_mod_cast hwb (t,z)
 
-/-- A jointly continuous bounded short-time temperature with the exact
-initial and lateral boundary values and an actual one-sided derivative. -/
-theorem exists_shortTime_duhamel_continuous_boundary_data :
-    ∃ T ∈ Ioo (0 : ℝ) 1, ∃ u : ℝ → ℝ → ℝ,
-      Continuous (fun p : ℝ × ℝ => u p.1 p.2) ∧
-      (∃ B > 0, ∀ t x, |u t x| ≤ B) ∧
-      (∀ x ≤ 1, u 0 x = transitionDatum x) ∧
-      (∀ t ∈ Icc 0 T, u t (boundary (1 / 4) t) = 0) ∧
-      (∀ t ∈ Icc 0 T,
-        DifferentiableWithinAt ℝ (u t) (Iic (boundary (1 / 4) t)) (boundary (1 / 4) t)) := by
-  obtain ⟨T,hT,M,hM,w,hw,hwb,hfix⟩ := exists_transition_duhamel_gradient
-  have hstate := transitionDuhamelTemperature_continuous hT.2 hT.1.le (by positivity) hw hwb hfix
-  have hb : Continuous (boundary (1 / 4)) :=
-    (Real.continuous_rpow_const (by norm_num : 0 ≤ (1 / 4 : ℝ))).comp
-      (continuous_const.sub continuous_id)
-  have hcoord : Continuous (fun p : ℝ × ℝ => (p.1, boundary (1 / 4) p.1 - p.2)) :=
-    continuous_fst.prodMk ((hb.comp continuous_fst).sub continuous_snd)
-  refine ⟨T,hT,transitionDuhamelMoving T w,hstate.comp hcoord,
-    transitionDuhamelMoving_bounded hT.2 hT.1.le (by positivity) hwb,
-    fun _ hx => transitionDuhamelMoving_initial T w hx, ?_, ?_⟩
-  · intro t _
-    unfold transitionDuhamelMoving
-    rw [sub_self, transitionDuhamelTemperature_boundary_zero]
-  · intro t _
-    exact (transitionDuhamelMoving_boundary_hasDerivWithinAt hT.2 hT.1.le (by positivity)
-      hw hwb hfix t).differentiableWithinAt
-
 end OMA.S_mo_307473.Work
 
 end
@@ -4022,12 +3050,6 @@ theorem halfHeatGaussian_hasDerivAt_time {t : ℝ} (ht : 0 < t) (x : ℝ) :
   have hZ : Real.sqrt (2 * Real.pi * t) ≠ 0 := hs
   field_simp [ht.ne',hZ]
   ring
-theorem halfHeatGaussian_heat {t : ℝ} (ht : 0 < t) (x : ℝ) :
-    deriv (fun s => halfHeatGaussian s x) t =
-      (1/2) * deriv (deriv (halfHeatGaussian t)) x := by
-  rw [(halfHeatGaussian_hasDerivAt_time ht x).deriv,
-    (halfHeatGaussian_hasDerivAt_second t x).deriv]
-
 theorem halfHeatGaussian_contDiffOn_positiveAge :
     ContDiffOn ℝ 2 (fun p : ℝ × ℝ => halfHeatGaussian p.1 p.2)
       {p | 0 < p.1} := by
@@ -4054,7 +3076,7 @@ noncomputable def curvatureMajorant (l u x : ℝ) : ℝ :=
   ((Real.sqrt (2*Real.pi*l))⁻¹ * (2/l^2 + 1/l) * Real.exp (1/(2*u))) *
     ((x^2+1) * Real.exp (-(1/(4*u)) * x^2))
 
-theorem integrable_curvatureMajorant {l u : ℝ} (hu : 0 < u) :
+theorem integrable_curvatureMajorant {l u : ℝ} (hu : 0 < u := by positivity) :
     Integrable (curvatureMajorant l u) := by
   have hp : 0 < 1/(4*u) := by positivity
   have h₁ : Integrable (fun x : ℝ => x^2 * Real.exp (-(1/(4*u)) * x^2)) := by
@@ -4067,7 +3089,7 @@ theorem integrable_curvatureMajorant {l u : ℝ} (hu : 0 < u) :
   exact hi.const_mul _
 
 theorem abs_halfHeatCurvature_shift_le {l t u d : ℝ}
-    (hl : 0 < l) (hlt : l ≤ t) (htu : t ≤ u) (hd : |d| ≤ 1) (x : ℝ) :
+    (hl : 0 < l) (hlt : l ≤ t) (htu : t ≤ u) (x : ℝ) (hd : |d| ≤ 1 := by norm_num) :
     |halfHeatCurvature t (x+d)| ≤ curvatureMajorant l u x := by
   have ht : 0 < t := hl.trans_le hlt
   have hu : 0 < u := ht.trans_le htu
@@ -4156,11 +3178,11 @@ theorem heatConvolution_hasDerivAt_time {g : ℝ → ℝ} (hg : Measurable g)
       simp only [F, Real.norm_eq_abs, abs_mul]
       exact (mul_le_mul_of_nonneg_left (hB _) (abs_nonneg _)).trans_eq (mul_comm _ _)
   have hE : Integrable E :=
-    (integrable_curvatureMajorant (l := t/2) (u := 2*t) (by positivity)).const_mul _
+    (integrable_curvatureMajorant (l := t/2) (u := 2*t)).const_mul _
   have hDbd : ∀ᵐ x : ℝ, ∀ s ∈ Ioo (t/2) (2*t), ‖D s x‖ ≤ E x := by
     exact Eventually.of_forall fun x s hs => by
       have hc := abs_halfHeatCurvature_shift_le (d := 0) (by positivity : 0 < t/2)
-        hs.1.le hs.2.le (by norm_num) x
+        hs.1.le hs.2.le x
       rw [add_zero] at hc
       have hc' := mul_le_mul hc (hB (z-x)) (abs_nonneg _) ((abs_nonneg _).trans hc)
       dsimp [D,E]
@@ -4203,7 +3225,7 @@ theorem heatConvolution_hasDerivAt_second {g : ℝ → ℝ} (hg : Measurable g)
   have hbd : ∀ᵐ x : ℝ, ∀ e ∈ Metric.ball z 1, ‖D e x‖ ≤ E x := by
     exact Eventually.of_forall fun x e he => by
       have hd : |e-z| ≤ 1 := (show |e-z| < 1 by simpa [Real.dist_eq] using Metric.mem_ball.mp he).le
-      have hC := abs_halfHeatCurvature_shift_le ht le_rfl le_rfl hd x
+      have hC := abs_halfHeatCurvature_shift_le ht le_rfl le_rfl x hd
       simp only [D,E, Real.norm_eq_abs, abs_mul]
       exact (mul_le_mul hC (hB _) (abs_nonneg _)
         ((abs_nonneg _).trans hC)).trans_eq (mul_comm _ _)
@@ -4230,15 +3252,6 @@ theorem heatConvolution_hasDerivAt_second {g : ℝ → ℝ} (hg : Measurable g)
     exact hshift
   rw [hEq] at h
   simpa [D,heatCurvatureConvolution] using h
-
-/-- At positive heat age the Gaussian convolution of a bounded measurable
-profile satisfies the heat equation pointwise. -/
-theorem heatConvolution_heat {g : ℝ → ℝ} (hg : Measurable g)
-    {M t : ℝ} (hM : 0 ≤ M) (hB : ∀ x, |g x| ≤ M) (ht : 0 < t) (z : ℝ) :
-    deriv (fun s => heatConvolution g s z) t =
-      (1/2) * deriv (deriv (heatConvolution g t)) z := by
-  rw [(heatConvolution_hasDerivAt_time hg hM hB ht z).deriv,
-    (heatConvolution_hasDerivAt_second hg hM hB ht z).deriv]
 
 /-- Cancellation of the second derivative kernel is essential at heat age
 zero, because the L¹ norm of the uncancelled kernel is not time-integrable. -/
@@ -4274,7 +3287,7 @@ theorem integrable_halfHeatCurvature {t : ℝ} (ht : 0 < t) :
       (show Measurable (fun x : ℝ => (t,x)) by fun_prop)).aestronglyMeasurable
   · exact Eventually.of_forall fun x => by
       simpa only [Real.norm_eq_abs, add_zero] using
-        abs_halfHeatCurvature_shift_le (d := 0) ht le_rfl le_rfl (by norm_num) x
+        abs_halfHeatCurvature_shift_le (d := 0) ht le_rfl le_rfl x
 
 /-- The L¹ bound for the second spatial derivative follows from its zero mass
 and the pointwise lower estimate G'' ≥ -G/t. -/
@@ -4716,7 +3729,7 @@ theorem integrable_heatCurvatureHalfMoment {t : ℝ} (ht : 0 < t) :
       have hs : Real.sqrt |x| ≤ |x|+1 := by
         rw [Real.sqrt_le_left (by positivity)]
         nlinarith [abs_nonneg x,sq_nonneg |x|]
-      have hc := abs_halfHeatCurvature_shift_le (d := 0) ht le_rfl le_rfl (by norm_num) x
+      have hc := abs_halfHeatCurvature_shift_le (d := 0) ht le_rfl le_rfl x
       rw [add_zero] at hc
       unfold heatCurvatureHalfMoment
       rw [Real.norm_eq_abs,abs_of_nonneg (by positivity)]
@@ -4800,7 +3813,6 @@ theorem heatConvolution_eq_scaled {f : ℝ → ℝ} {r : ℝ} (hr : 0 < r) (z : 
     abs_of_pos (inv_pos.mpr hs), smul_eq_mul] at h
   exact mul_left_cancel₀ (inv_ne_zero hs.ne') h.symm
 
-set_option maxHeartbeats 800000 in
 /-- Zero-age limit with a varying source slice. Continuity is needed only
 at the endpoint in question. -/
 theorem tendsto_heatConvolution_source_zero {g : ℝ × ℝ → ℝ}
@@ -4843,87 +3855,6 @@ section
 
 open Set Filter MeasureTheory
 open scoped Topology Interval
-
-namespace OMA.S_mo_307473.Work
-
-set_option maxHeartbeats 1200000 in
-/-- The added or removed interval in a Duhamel time difference quotient
-contributes the source value. For decreasing time the heat age is measured
-from the original observation time, so it is positive on the removed strip. -/
-theorem duhamel_movingEndpoint_hasDerivAt {g : ℝ × ℝ → ℝ}
-    (hg : Measurable g) {M t z : ℝ} (hM : 0 ≤ M) (hb : ∀ p, |g p| ≤ M)
-    (hc : ContinuousAt g (t,z)) :
-    HasDerivAt
-      (fun u => ∫ s in t..u,
-        heatConvolution (fun x => g (s,x)) (max t u-s) z)
-      (g (t,z)) t := by
-  let F := fun u s : ℝ => heatConvolution (fun x => g (s,x)) (max t u-s) z
-  have hm (u : ℝ) : Measurable (F u) := (measurable_heatConvolution hg).comp
-    (show Measurable (fun s : ℝ => (max t u-s,s,z)) by fun_prop)
-  have hi (u : ℝ) : IntervalIntegrable (F u) volume t u := by
-    apply (intervalIntegrable_const (c := M)).mono_fun (hm u).aestronglyMeasurable
-    exact (ae_restrict_mem measurableSet_uIoc).mono fun s hs => by
-      change ‖F u s‖ ≤ ‖M‖
-      simp only [Real.norm_eq_abs, abs_of_nonneg hM]
-      exact abs_heatConvolution_le hM (fun y => hb (s,y)) (sub_nonneg.mpr hs.2) z
-  rw [hasDerivAt_iff_tendsto_slope]
-  apply Metric.tendsto_nhds.2
-  intro ε hε
-  have hlim := tendsto_heatConvolution_source_zero hg hM hb hc
-  have hclose := (Metric.tendsto_nhds.1 hlim) (ε/2) (half_pos hε)
-  obtain ⟨V,hV,hsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hclose
-  obtain ⟨δ,hδ,hball⟩ := Metric.mem_nhds_iff.mp hV
-  filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds t hδ), self_mem_nhdsWithin] with u hu hne
-  have hne' : u-t ≠ 0 := sub_ne_zero.mpr (by simpa using hne)
-  have hu' : |u-t| < δ := by simpa [Metric.mem_ball, Real.dist_eq] using hu
-  have hbound : ∀ᵐ s : ℝ, s ∈ Ι t u → ‖F u s - g (t,z)‖ ≤ ε/2 := by
-    have hae : ∀ᵐ s : ℝ ∂volume, s ≠ max t u := by
-      rw [ae_iff]
-      simp [measure_singleton]
-    filter_upwards [hae] with s hs hs'
-    change min t u < s ∧ s ≤ max t u at hs'
-    have hage : 0 < max t u-s := sub_pos.mpr (lt_of_le_of_ne hs'.2 hs)
-    have hx : |max t u-s| < δ := by
-      rw [abs_of_pos hage]
-      by_cases htu : t ≤ u
-      · rw [max_eq_right htu, min_eq_left htu] at hs'
-        rw [max_eq_right htu]
-        rw [abs_of_nonneg (sub_nonneg.mpr htu)] at hu'
-        linarith [hs'.1]
-      · have hut := le_of_not_ge htu
-        rw [max_eq_left hut, min_eq_right hut] at hs'
-        rw [max_eq_left hut]
-        rw [abs_of_nonpos (sub_nonpos.mpr hut)] at hu'
-        linarith [hs'.1]
-    have hy : |s-t| < δ := by
-      by_cases htu : t ≤ u
-      · rw [max_eq_right htu, min_eq_left htu] at hs'
-        rw [abs_of_nonneg (sub_nonneg.mpr htu)] at hu'
-        rw [abs_of_nonneg (sub_nonneg.mpr hs'.1.le)]
-        linarith [hs'.2]
-      · have hut := le_of_not_ge htu
-        rw [max_eq_left hut, min_eq_right hut] at hs'
-        rw [abs_of_nonpos (sub_nonpos.mpr hut)] at hu'
-        rw [abs_of_nonpos (sub_nonpos.mpr hs'.2)]
-        linarith [hs'.1]
-    have hpair : (max t u-s,s) ∈ Metric.ball ((0 : ℝ),t) δ := by
-      simpa [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, max_lt_iff] using And.intro hx hy
-    have hh := hsub (show (max t u-s,s) ∈ V ∩ (Ioi 0 ×ˢ univ) from ⟨hball hpair,⟨hage,mem_univ s⟩⟩)
-    exact le_of_lt (by simpa [F, Real.dist_eq, Real.norm_eq_abs] using hh)
-  have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const_ae hbound
-  have heq : (∫ s in t..u, F u s - g (t,z)) =
-      (∫ s in t..u, F u s) - (u-t)*g (t,z) := by
-    rw [intervalIntegral.integral_sub (hi u) intervalIntegrable_const,
-      intervalIntegral.integral_const, smul_eq_mul]
-  rw [heq, Real.norm_eq_abs] at hnorm
-  simp only [slope_def_field, intervalIntegral.integral_same, sub_zero, Real.dist_eq]
-  change |(∫ s in t..u, F u s)/(u-t) - g (t,z)| < ε
-  have he : (∫ s in t..u, F u s)/(u-t) - g (t,z) =
-      ((∫ s in t..u, F u s) - (u-t)*g (t,z))/(u-t) := by field_simp [hne']
-  rw [he, abs_div]
-  exact ((div_le_iff₀ (abs_pos.mpr hne')).2 (by simpa only [mul_comm] using hnorm)).trans_lt (half_lt_self hε)
-
-end OMA.S_mo_307473.Work
 
 end
 
@@ -4993,24 +3924,6 @@ theorem transitionDuhamelSource_bounded_measurable {T M : ℝ} (hT : T < 1)
   rw [abs_mul]
   exact mul_le_mul (abs_signedHeatDrift_le hA₀ hA' q) (hwb _) (abs_nonneg _) hA₀
 
-theorem transitionDuhamel_movingEndpoint_hasDerivAt {T M t z : ℝ} (hT : T < 1)
-    (ht : t ∈ Ioo (0 : ℝ) T) (hz : 0 < z) (hM : 0 ≤ M)
-    {w : ℝ × ℝ → ℝ} (hw : Measurable w) (hwb : ∀ p, |w p| ≤ M)
-    (hfix : ∀ p, w p = transitionFreeGradient T p +
-      heatGradientVolterra T (transitionDuhamelSource T w) p) :
-    HasDerivAt (fun u => ∫ s in t..u,
-      heatConvolution (fun x => transitionDuhamelSource T w (s,x)) (max t u-s) z)
-      (quarterTransport t * w (t,z)) t := by
-  let g := transitionDuhamelSource T w
-  obtain ⟨hg,B,hB,hgb⟩ :=
-    transitionDuhamelSource_bounded_measurable hT (ht.1.le.trans ht.2.le) hM hw hwb
-  have h := duhamel_movingEndpoint_hasDerivAt hg hB hgb
-    (transitionDuhamelSource_continuousAt hT ht hz.ne' hM hw hwb hfix)
-  have hcl : heatAgeClamp T t = t := by
-    unfold heatAgeClamp
-    rw [min_eq_left ht.2.le,max_eq_right ht.1.le]
-  simpa [g,transitionDuhamelSource,signedHeatDrift,hz,hcl,abs_of_pos hz] using h
-
 end OMA.S_mo_307473.Work
 
 end
@@ -5030,7 +3943,6 @@ theorem measurable_heatCurvatureConvolution {g : ℝ × ℝ → ℝ} (hg : Measu
   exact ((measurable_halfHeatCurvature.comp h₁).mul
     (hg.comp h₂)).stronglyMeasurable.integral_prod_right'.measurable
 
-set_option maxHeartbeats 1600000 in
 /-- Once cancellation provides a time-integrable local majorant for the
 curvature convolution, the actual Duhamel response has a second spatial derivative. -/
 
@@ -5096,7 +4008,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1600000 in
 /-- Spatial second differentiability of the actual short-time Duhamel
 temperature at positive interior points. The bound near heat age zero
 uses the real fixed point's spatial modulus; the boundary jump is separated. -/
@@ -5341,7 +4252,6 @@ namespace OMA.S_mo_307473.Work
 noncomputable def duhamelCurvatureHistory (g : ℝ × ℝ → ℝ) (t z : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, heatCurvatureConvolution (fun x => g (s,x)) (t-s) z
 
-set_option maxHeartbeats 1200000 in
 theorem measurable_duhamelCurvatureHistory {g : ℝ × ℝ → ℝ} (hg : Measurable g) (z : ℝ) :
     Measurable (fun v => duhamelCurvatureHistory g v z) := by
   let F := fun p : ℝ × ℝ => heatCurvatureConvolution (fun x => g (p.2,x)) (p.1-p.2) z
@@ -5359,7 +4269,6 @@ theorem measurable_duhamelCurvatureHistory {g : ℝ × ℝ → ℝ} (hg : Measur
     ← integral_indicator measurableSet_Ioc]
   rfl
 
-set_option maxHeartbeats 1200000 in
 /-- The time derivative of the full response, including the source term.
 The hypotheses isolate time-diagonal integrability and continuity of the
 curvature history from the differentiation of the moving endpoint. -/
@@ -5437,7 +4346,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 theorem transitionDuhamelTemperature_heat_of_history {T M t z : ℝ}
     (hT : T < 1) (ht : t ∈ Ioo (0 : ℝ) T) (hz : 0 < z) (hM : 0 ≤ M)
     {w : ℝ × ℝ → ℝ} (hw : Measurable w) (hwb : ∀ p, |w p| ≤ M)
@@ -5624,7 +4532,6 @@ theorem transitionFreeGradient_lipschitz_space :
     exact h
   · simpa only [transitionFreeGradient,if_neg ha] using hL
 
-set_option maxHeartbeats 1400000 in
 /-- The fixed point has a uniform spatial modulus even at initial time. -/
 theorem transitionGradient_uniform_space_halfHolder {T M : ℝ}
     (hT : T < 1) (hT₀ : 0 ≤ T) (hM : 0 ≤ M)
@@ -5708,7 +4615,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 theorem transitionDuhamelSource_centered_halfHolder {T M z : ℝ}
     (hT : T < 1) (hT₀ : 0 ≤ T) (hz : 0 < z)
     (hM : 0 ≤ M) {w : ℝ × ℝ → ℝ} (hw : Measurable w)
@@ -5778,7 +4684,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1000000 in
 /-- In heat-age coordinates the singular majorant is independent of the
 observation time. Only the values of the source slice are translated. -/
 theorem continuousAt_causalAgeIntegral {K : ℝ × ℝ → ℝ} (hm : Measurable K)
@@ -5885,7 +4790,6 @@ theorem integral_neg_three_quarters (r : ℝ) :
     sub_self,sub_zero] at h
   exact h
 
-set_option maxHeartbeats 1000000 in
 theorem integral_timeTriangle_bound {K : ℝ → ℝ → ℝ} {A T : ℝ}
     (hK : Measurable (fun p : ℝ × ℝ => K p.1 p.2)) (hA : 0 ≤ A)
     (hb : ∀ s v : ℝ, 0 < s → s < v → v ≤ T → |K s v| ≤ A*(v-s)^(-3/4 : ℝ)) :
@@ -5948,7 +4852,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1600000 in
 /-- The short-time Duhamel fixed point satisfies the drifted heat equation
 pointwise at positive interior points. -/
 theorem transitionDuhamelTemperature_hasDerivAt_heat {T M t z : ℝ}
@@ -6075,11 +4978,11 @@ theorem heatCurvatureConvolution_continuousAt_positiveAge
       continuous_fst.continuousAt (x := (r,z)) (Ioo_mem_nhds (by linarith) (by linarith))
     filter_upwards [hneigh] with p hp
     exact Eventually.of_forall fun x => by
-      have h := abs_halfHeatCurvature_shift_le (d := 0) (half_pos hr) hp.1.le hp.2.le (by norm_num) x
+      have h := abs_halfHeatCurvature_shift_le (d := 0) (half_pos hr) hp.1.le hp.2.le x
       rw [add_zero] at h
       rw [Real.norm_eq_abs,abs_mul,mul_comm M]
       exact mul_le_mul h (hB _) (abs_nonneg _) ((abs_nonneg _).trans h)
-  · exact (integrable_curvatureMajorant (l := r/2) (u := 2*r) (by positivity)).const_mul M
+  · exact (integrable_curvatureMajorant (l := r/2) (u := 2*r)).const_mul M
   · exact Eventually.of_forall fun x => by
       have hG : ContinuousAt (fun a => halfHeatGaussian a x) r :=
         (halfHeatGaussian_hasDerivAt_time hr x).continuousAt
@@ -6103,7 +5006,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1000000 in
 theorem continuousAt_causalAgeIntegral_joint {K : ℝ × ℝ × ℝ → ℝ} (hm : Measurable K)
     {t T z : ℝ} (ht : t ∈ Ioo (0 : ℝ) T)
     (hc : ∀ r > 0, ContinuousOn (fun q : ℝ × ℝ => K (r,q.1,q.2)) (Ioo (0 : ℝ) T ×ˢ univ))
@@ -6170,7 +5072,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1100000 in
 theorem transitionDuhamelCurvatureHistory_continuousAt {T M t z : ℝ}
     (hT : T < 1) (ht : t ∈ Ioo (0 : ℝ) T) (hz : 0 < z) (hM : 0 ≤ M)
     {w : ℝ × ℝ → ℝ} (hw : Measurable w) (hwb : ∀ p, |w p| ≤ M)
@@ -6215,7 +5116,6 @@ theorem transitionDuhamelCurvatureHistory_continuousAt {T M t z : ℝ}
     rw [Real.norm_eq_abs]
     exact h.trans_eq (by unfold C; ring)
 
-set_option maxHeartbeats 1200000 in
 theorem transitionDuhamelTemperature_secondSpace_continuousAt {T M t z : ℝ}
     (hT : T < 1) (ht : t ∈ Ioo (0 : ℝ) T) (hz : 0 < z) (hM : 0 ≤ M)
     {w : ℝ × ℝ → ℝ} (hw : Measurable w) (hwb : ∀ p, |w p| ≤ M)
@@ -6290,7 +5190,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 /-- Differentiate along a moving spatial coordinate using continuity of
 the spatial derivative at the point and the fixed-coordinate time derivative. -/
 theorem hasDerivAt_along_spacePath
@@ -6354,7 +5253,6 @@ open Set Filter MeasureTheory
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 /-- In the original coordinates the transport term cancels the velocity
 of the moving boundary. -/
 theorem transitionDuhamelMoving_heat {T M t x : ℝ}
@@ -6491,18 +5389,6 @@ theorem heatEquation_spatialCutoff_local {u : ℝ → ℝ → ℝ} {χ : ℝ →
   rw [heq]
   exact ht.const_mul (χ x)
 
-/-- Spatial localization of the heat equation. The new source vanishes
-where the cutoff is locally constant. -/
-theorem heatEquation_spatialCutoff {u : ℝ → ℝ → ℝ} {χ : ℝ → ℝ} {t x : ℝ}
-    (hχ : ContDiff ℝ 2 χ)
-    (hx : ∀ y, DifferentiableAt ℝ (u t) y)
-    (hxx : DifferentiableAt ℝ (deriv (u t)) x)
-    (ht : HasDerivAt (fun s => u s x) ((1/2)*deriv (deriv (u t)) x) t) :
-    HasDerivAt (fun s => χ x * u s x)
-      ((1/2)*deriv (deriv (fun y => χ y * u t y)) x -
-        deriv χ x * deriv (u t) x - (1/2)*deriv (deriv χ) x*u t x) t := by
-  exact heatEquation_spatialCutoff_local hχ (Eventually.of_forall hx) hxx ht
-
 end OMA.S_mo_307473.Work
 
 end
@@ -6521,13 +5407,13 @@ theorem heatLocalCutoff_contDiff {n : ℕ∞} (a b c d : ℝ) :
   unfold heatLocalCutoff
   fun_prop
 
-theorem heatLocalCutoff_eq_one {a b c d x : ℝ} (hab : a < b) (hcd : c < d)
-    (hx : x ∈ Icc b c) : heatLocalCutoff a b c d x = 1 := by
+theorem heatLocalCutoff_eq_one {a b c d x : ℝ}
+    (hx : x ∈ Icc b c) (hab : a < b := by linarith) (hcd : c < d := by linarith) : heatLocalCutoff a b c d x = 1 := by
   have h₁ : 1 ≤ (x-a)/(b-a) := (le_div_iff₀ (sub_pos.mpr hab)).mpr (by linarith [hx.1])
   have h₂ : 1 ≤ (d-x)/(d-c) := (le_div_iff₀ (sub_pos.mpr hcd)).mpr (by linarith [hx.2])
   simp [heatLocalCutoff,Real.smoothTransition.one_of_one_le h₁,Real.smoothTransition.one_of_one_le h₂]
 
-theorem heatLocalCutoff_tsupport_subset {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
+theorem heatLocalCutoff_tsupport_subset {a b c d : ℝ} (hab : a < b) (hcd : c < d := by linarith) :
     tsupport (heatLocalCutoff a b c d) ⊆ Icc a d := by
   apply isClosed_Icc.closure_subset_iff.mpr
   intro x hx
@@ -6541,10 +5427,6 @@ theorem heatLocalCutoff_tsupport_subset {a b c d : ℝ} (hab : a < b) (hcd : c <
         div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (le_of_not_ge hr)) (sub_pos.mpr hcd).le
       simp [heatLocalCutoff,Real.smoothTransition.zero_of_nonpos h]
   exact hx h₀
-
-theorem heatLocalCutoff_hasCompactSupport {a b c d : ℝ} (hab : a < b) (hcd : c < d) :
-    HasCompactSupport (heatLocalCutoff a b c d) :=
-  isCompact_Icc.of_isClosed_subset isClosed_closure (heatLocalCutoff_tsupport_subset hab hcd)
 
 end OMA.S_mo_307473.Work
 
@@ -6709,7 +5591,6 @@ open scoped Topology
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1400000 in
 /-- Differentiate heat propagation from a varying initial time, with a
 time-dependent compactly supported spatial profile. -/
 theorem heatConvolution_hasDerivAt_varyingSource
@@ -6732,7 +5613,7 @@ theorem heatConvolution_hasDerivAt_varyingSource
   have hP : Integrable P :=
     (integrable_exp_neg_mul_sq (by positivity : 0 < 1/(4*r))).const_mul _
   have hQ : Integrable Q :=
-    ((integrable_curvatureMajorant (l := r/2) (u := 2*r) (by positivity)).const_mul _).add
+    ((integrable_curvatureMajorant (l := r/2) (u := 2*r)).const_mul _).add
       (hP.const_mul _)
   have hG (a y : ℝ) (ha : a ∈ Icc (r/2) (2*r)) : 0 ≤ halfHeatGaussian a y ∧ halfHeatGaussian a y ≤ P y := by
     have hap : 0 < a := (half_pos hr).trans_le ha.1
@@ -6773,7 +5654,7 @@ theorem heatConvolution_hasDerivAt_varyingSource
   have hdom : ∀ᵐ y : ℝ, ∀ v ∈ V, ‖F' v y‖ ≤ Q y := by
     exact Eventually.of_forall fun y v hv => by
       have ha := hAge v hv
-      have hc := abs_halfHeatCurvature_shift_le (d := 0) (half_pos hr) ha.1 ha.2 (by norm_num) y
+      have hc := abs_halfHeatCurvature_shift_le (d := 0) (half_pos hr) ha.1 ha.2 y
       rw [add_zero] at hc
       have hg := hG (t-v) y ha
       have h₁ := mul_le_mul hc (hb v (x-y)) (abs_nonneg _) ((abs_nonneg _).trans hc)
@@ -6843,7 +5724,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 /-- Duhamel representation of a localized solution with bounded time
 derivative and compact spatial support. -/
 theorem heatLocalized_deduced_Duhamel {u ut f : ℝ × ℝ → ℝ}
@@ -7096,7 +5976,6 @@ theorem heatConvolution_eq_source_coordinate (f : ℝ → ℝ) (r z : ℝ) :
         (integral_add_left_eq_self (f := H) z))
   simpa only [heatConvolution,H,sub_sub_cancel,mul_comm] using h
 
-set_option maxHeartbeats 1400000 in
 /-- Positive-age propagation of a compact initial profile is jointly C². -/
 theorem heatConvolution_contDiffAt_two_compact {f : ℝ → ℝ}
     (hf : LocallyIntegrable f) (hc : HasCompactSupport f) {r z : ℝ} (hr : 0 < r) :
@@ -7108,7 +5987,7 @@ theorem heatConvolution_contDiffAt_two_compact {f : ℝ → ℝ}
   let K := fun v y : ℝ => χ y * halfHeatGaussian v y
   have hχ : ContDiff ℝ 2 χ := heatLocalCutoff_contDiff _ _ _ _
   have hχs : tsupport χ ⊆ Icc (-A-1) (A+1) :=
-    heatLocalCutoff_tsupport_subset (by linarith) (by linarith)
+    heatLocalCutoff_tsupport_subset (by linarith)
   have hK : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => K p.1 p.2) (Ioi (0 : ℝ) ×ˢ univ) :=
     (hχ.comp contDiff_snd).contDiffOn.mul
       (halfHeatGaussian_contDiffOn_positiveAge.mono (fun _ hp => hp.1))
@@ -7138,7 +6017,7 @@ theorem heatConvolution_contDiffAt_two_compact {f : ℝ → ℝ}
       have h₂ := abs_sub_le p.2 0 y
       rw [sub_zero,zero_sub,abs_neg] at h₂
       have hχ1 : χ (p.2-y) = 1 :=
-        heatLocalCutoff_eq_one (by linarith) (by linarith)
+        heatLocalCutoff_eq_one
           (abs_le.mp (show |p.2-y| ≤ A by unfold A; linarith [le_abs_self L]))
       simp [K,hχ1]
 
@@ -7150,46 +6029,6 @@ section
 
 open Set Filter
 open scoped Topology
-
-namespace OMA.S_mo_307473.Work
-
-/-- With a positive spatial separation, every inverse-age power times
-the Gaussian is bounded by a function tending to zero at zero age. -/
-theorem halfHeatGaussian_offDiagonal_uniform {d : ℝ} (hd : 0 < d) (m : ℝ) :
-    ∃ B : ℝ → ℝ, Tendsto B (𝓝[>] (0 : ℝ)) (𝓝 0) ∧
-      ∀ r > 0, ∀ x : ℝ, d ≤ |x| → r^(-m) * |halfHeatGaussian r x| ≤ B r := by
-  let C := (Real.sqrt (2*Real.pi))⁻¹
-  let B := fun r : ℝ => C * ((r⁻¹)^(m+1/2) * Real.exp (-(d^2/2)*r⁻¹))
-  refine ⟨B,?_,?_⟩
-  · have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (m+1/2) (d^2/2)
-      (by positivity)).comp tendsto_inv_nhdsGT_zero
-    simpa only [B,Function.comp_apply,mul_zero] using tendsto_const_nhds.mul h
-  · intro r hr x hx
-    have hG : 0 ≤ halfHeatGaussian r x := by unfold halfHeatGaussian; positivity
-    have hsq : d^2 ≤ x^2 := by
-      rw [← sq_abs x]
-      exact pow_le_pow_left₀ hd.le hx 2
-    have he : -(1/(2*r))*x^2 ≤ -(d^2/2)*r⁻¹ := by
-      calc
-        _ = -(x^2/2)*r⁻¹ := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (inv_nonneg.mpr hr.le)
-    have hf : r^(-m) * (Real.sqrt r)⁻¹ = (r⁻¹)^(m+1/2) := by
-      rw [Real.sqrt_eq_rpow, ← Real.rpow_neg hr.le, ← Real.rpow_add hr, Real.inv_rpow hr.le,
-        ← Real.rpow_neg hr.le]
-      congr 1
-      ring
-    rw [abs_of_nonneg hG]
-    unfold halfHeatGaussian B
-    rw [Real.sqrt_mul Real.two_pi_pos.le,mul_inv]
-    calc
-      _ = C * ((r^(-m) * (Real.sqrt r)⁻¹) * Real.exp (-(1/(2*r))*x^2)) := by unfold C; ring
-      _ ≤ _ := by
-        rw [hf]
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr he) (Real.rpow_nonneg (inv_nonneg.mpr hr.le) _))
-          (by unfold C; positivity)
-
-end OMA.S_mo_307473.Work
 
 end
 
@@ -7290,7 +6129,6 @@ namespace OMA.S_mo_307473.Work
 noncomputable def causalHalfHeatGaussian (p : ℝ × ℝ) : ℝ :=
   if 0 < p.1 then halfHeatGaussian p.1 p.2 else 0
 
-set_option maxHeartbeats 900000 in
 /-- The causal Gaussian is smooth across heat age zero wherever the spatial
 argument stays away from zero. -/
 theorem causalHalfHeatGaussian_contDiffAt_offDiagonal {n : ℕ∞} {r x : ℝ} (hx : x ≠ 0) :
@@ -7389,9 +6227,9 @@ theorem exists_causalKernelEnvelope {n : ℕ∞} {A d R : ℝ}
     unfold φ
     exact (hf.comp contDiff_fst).mul (hg.comp (contDiff_snd.pow 2))
   have hfs : tsupport f ⊆ Icc (-A-1) (A+1) :=
-    heatLocalCutoff_tsupport_subset (by linarith) (by linarith)
+    heatLocalCutoff_tsupport_subset (by linarith)
   have hgs : tsupport g ⊆ Icc (d^2/2) (R^2+1) :=
-    heatLocalCutoff_tsupport_subset (by nlinarith [sq_pos_of_pos hd]) (by linarith)
+    heatLocalCutoff_tsupport_subset (by nlinarith [sq_pos_of_pos hd])
   let K := Icc (-A-1) (A+1) ×ˢ Icc (-Real.sqrt (R^2+1)) (Real.sqrt (R^2+1))
   have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
   have hts : tsupport φ ⊆
@@ -7419,9 +6257,9 @@ theorem exists_causalKernelEnvelope {n : ℕ∞} {A d R : ℝ}
     have hg₁ : p.2^2 ∈ Icc (d^2) (R^2) := by
       rw [← sq_abs p.2]
       exact ⟨pow_le_pow_left₀ hd.le hd' 2,pow_le_pow_left₀ (abs_nonneg _) hR' 2⟩
-    have h₁ : f p.1 = 1 := heatLocalCutoff_eq_one (by linarith) (by linarith) (abs_le.mp hp)
-    have h₂ : g (p.2^2) = 1 := heatLocalCutoff_eq_one (by nlinarith [sq_pos_of_pos hd])
-      (by linarith) hg₁
+    have h₁ : f p.1 = 1 := heatLocalCutoff_eq_one (abs_le.mp hp)
+    have h₂ : g (p.2^2) = 1 := heatLocalCutoff_eq_one
+      hg₁ (by nlinarith [sq_pos_of_pos hd])
     simp [φ,h₁,h₂]
 
 /-- The representation integral is smooth near any point that remains
@@ -7559,10 +6397,10 @@ theorem HeatInteriorFields.jointC2 {u : ℝ → ℝ → ℝ} {S : Set (ℝ × �
     have hh : t-2*r ≤ p.1 ∧ p.1 ≤ t+2*r := hp'.1
     have hx : z-2*r ≤ p.2 ∧ p.2 ≤ z+2*r := hp'.2
     constructor <;> apply abs_lt.mpr <;> constructor <;> dsimp only <;> linarith [hh.1,hh.2,hx.1,hx.2]
-  have hχ : tsupport χ ⊆ X := heatLocalCutoff_tsupport_subset (by linarith) (by linarith)
+  have hχ : tsupport χ ⊆ X := heatLocalCutoff_tsupport_subset (by linarith)
   have hχc : ContDiff ℝ 2 χ := heatLocalCutoff_contDiff _ _ _ _
   have hone (x : ℝ) (hx : x ∈ Ioo (z-r) (z+r)) : χ x = 1 :=
-    heatLocalCutoff_eq_one (by linarith) (by linarith) ⟨hx.1.le,hx.2.le⟩
+    heatLocalCutoff_eq_one ⟨hx.1.le,hx.2.le⟩
   have hzero (s y : ℝ) (hy : y ∈ Ioo (z-r) (z+r)) :
       heatCutoffError χ u (s,y) = 0 := by
     apply heatCutoffError_zero (k := 1)
@@ -7687,7 +6525,6 @@ theorem weightedHeatGradientVolterra_measurable {T rate : ℝ} {g : ℝ × ℝ �
   have hw := (heatGradientWeight_continuous T rate).measurable
   exact hw.mul (measurable_heatGradientVolterra T (hw.inv.mul hg))
 
-set_option maxHeartbeats 1000000 in
 theorem abs_weightedHeatGradientVolterra_le {T rate B : ℝ} (hT : 0 ≤ T) (hrate : 0 < rate)
     (hB : 0 ≤ B) {g : ℝ × ℝ → ℝ} (hb : ∀ p, |g p| ≤ B) (p : ℝ × ℝ) :
     |weightedHeatGradientVolterra T rate g p| ≤
@@ -7789,7 +6626,6 @@ private theorem measurable_uniformBall_closed_DuhamelExponentialFixedPoint (B : 
       continuous_abs.continuousAt.tendsto.comp (heval p)
     exact le_of_tendsto hn (Eventually.of_forall fun n => (hv n).2 p)
 
-set_option maxHeartbeats 1400000 in
 /-- Banach fixed point in the exponentially weighted gradient norm. -/
 theorem exists_weighted_duhamel_gradient_fixedPoint {T A M rate : ℝ}
     (hT : 0 ≤ T) (hrate : 0 < rate) (hA : 0 ≤ A) (hM : 0 ≤ M)
@@ -7881,7 +6717,6 @@ theorem exists_weighted_duhamel_gradient_fixedPoint {T A M rate : ℝ}
   exact ⟨UniformFun.toFun w, hw.1, hw.2, fun p =>
     (congrArg (fun v : (ℝ × ℝ) →ᵤ ℝ => v p) hfix).symm⟩
 
-set_option maxHeartbeats 1200000 in
 /-- A bounded drift on any prescribed finite cutoff admits a bounded
 measurable gradient fixed point. -/
 theorem exists_duhamel_gradient_finiteCutoff {T A M : ℝ}
@@ -7946,7 +6781,6 @@ open scoped Topology
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1100000 in
 theorem duhamel_gradient_finiteCutoff_unique {T A M : ℝ}
     (hT : 0 ≤ T) (hA : 0 ≤ A)
     {a : ℝ → ℝ} (ha : Measurable a) (hab : ∀ t, |a t| ≤ A)
@@ -8041,7 +6875,6 @@ open scoped Topology
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1000000 in
 /-- The transition datum has a Duhamel gradient fixed point up to each
 finite cutoff below the singular terminal time. -/
 theorem exists_transition_duhamel_gradient_finiteCutoff {T : ℝ} (hT : T ∈ Ioo (0 : ℝ) 1) :
@@ -8077,7 +6910,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 theorem transitionGradient_finiteCutoff_compatible {S T B C : ℝ}
     (hS : S ∈ Ioo (0 : ℝ) 1) (_hT : T ∈ Ioo (0 : ℝ) 1) (hST : S ≤ T)
     {u v : ℝ × ℝ → ℝ} (hu : Measurable u) (hv : Measurable v)
@@ -8141,7 +6973,6 @@ theorem transitionGradient_finiteCutoff_compatible {S T B C : ℝ}
   rw [hEq]
   simp only [w,hclamp ht]
 
-set_option maxHeartbeats 1000000 in
 theorem transitionTemperature_finiteCutoff_compatible {S T B C : ℝ}
     (hS : S ∈ Ioo (0 : ℝ) 1) (hT : T ∈ Ioo (0 : ℝ) 1) (hST : S ≤ T)
     {u v : ℝ × ℝ → ℝ} (hu : Measurable u) (hv : Measurable v)
@@ -8184,7 +7015,6 @@ open scoped Topology
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 theorem transitionDuhamelTemperature_abs_le_two {T M t z : ℝ}
     (hT : T < 1) (ht : t ∈ Ico (0 : ℝ) T) (hz : 0 ≤ z) (hM : 0 ≤ M)
     {w : ℝ × ℝ → ℝ} (hw : Measurable w) (hwb : ∀ p, |w p| ≤ M)
@@ -8199,7 +7029,7 @@ theorem transitionDuhamelTemperature_abs_le_two {T M t z : ℝ}
   by_cases ht₀ : t = 0
   · simpa [ht₀,U,hinit] using transitionOddProfile_abs_le z
   have htpos : 0 < t := lt_of_le_of_ne ht.1 (Ne.symm ht₀)
-  obtain ⟨B,hB,hrough⟩ := transitionDuhamelMoving_bounded hT hT₀ hM hwb
+  obtain ⟨B,hB,hrough⟩ := transitionDuhamelMoving_bounded hT hT₀ hwb hM
   have hUB (s y : ℝ) : |U s y| ≤ B := by
     have h := hrough s (boundary (1/4) s-y)
     simpa [U,transitionDuhamelMoving,sub_sub_cancel] using h
@@ -8263,7 +7093,6 @@ open scoped Topology Interval
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 /-- Recover a Fréchet derivative from time differentiation at fixed space
 and joint continuity of the spatial derivative. -/
 theorem hasFDerivAt_of_spaceGradient
@@ -8345,87 +7174,6 @@ namespace OMA.S_mo_307473.Work
 def fixedInteriorBefore (T : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.1 ∧ q.1 < T ∧ 0 < q.2}
 
-/-- Transfer the joint C² and pointwise drifted heat equation from the
-flat half-line back to the moving spatial boundary. -/
-theorem unflatten_classicalHeatInterior {U : ℝ → ℝ → ℝ} {T : ℝ}
-    (hC : ContDiffOn ℝ 2 (fun p : ℝ × ℝ => U p.1 p.2) (fixedInteriorBefore T))
-    (hEq : ∀ p ∈ fixedInteriorBefore T,
-      deriv (fun s => U s p.2) p.1 =
-        (1/2) * deriv (deriv (U p.1)) p.2 + quarterTransport p.1 * deriv (U p.1) p.2) :
-    let u := fun t x => U t (boundary (1/4) t-x)
-    (∀ p ∈ interior (1/4), p.1 < T →
-      ContDiffWithinAt ℝ 2 (fun q : ℝ × ℝ => u q.1 q.2) (interior (1/4)) p) ∧
-    (∀ p ∈ interior (1/4), p.1 < T →
-      deriv (fun s => u s p.2) p.1 = (1/2) * deriv (deriv (u p.1)) p.2) := by
-  let b := boundary (1/4)
-  let P := fun q : ℝ × ℝ => (q.1,b q.1-q.2)
-  let V := fun q : ℝ × ℝ => U q.1 q.2
-  have hOpen : IsOpen (fixedInteriorBefore T) := by
-    convert ((isOpen_Ioo : IsOpen (Ioo (0:ℝ) T)).preimage
-      (continuous_fst : Continuous (Prod.fst : ℝ × ℝ → ℝ))).inter
-      ((isOpen_Ioi : IsOpen (Ioi (0 : ℝ))).preimage (continuous_snd : Continuous (Prod.snd : ℝ × ℝ → ℝ))) using 1
-    · ext q
-      simp [fixedInteriorBefore,and_assoc]
-  have hPmem (p : ℝ × ℝ) (hp : p ∈ interior (1/4)) (hpT : p.1 < T) :
-      P p ∈ fixedInteriorBefore T := ⟨hp.1,hpT,sub_pos.mpr hp.2.2⟩
-  constructor
-  · intro p hp hpT
-    have hpb : ContDiffAt ℝ 2 b p.1 := by
-      unfold b boundary
-      change ContDiffAt ℝ 2 (fun t : ℝ => (1-t) ^ (1/4 : ℝ)) p.1
-      have hpos : 0 < 1-p.1 := sub_pos.mpr hp.2.1
-      fun_prop (disch := positivity)
-    have hPc : ContDiffAt ℝ 2 P p := by
-      unfold P
-      have hfst : ContDiffAt ℝ 2 (Prod.fst : ℝ × ℝ → ℝ) p := by fun_prop
-      have hsnd : ContDiffAt ℝ 2 (Prod.snd : ℝ × ℝ → ℝ) p := by fun_prop
-      exact hfst.prodMk ((hpb.comp p hfst).sub hsnd)
-    exact (((hC _ (hPmem p hp hpT)).contDiffAt (hOpen.mem_nhds (hPmem p hp hpT))).comp
-      p hPc).contDiffWithinAt
-  · intro p hp hpT
-    let q := P p
-    let a := quarterTransport p.1
-    have hq : q ∈ fixedInteriorBefore T := hPmem p hp hpT
-    have hd : DifferentiableAt ℝ V q :=
-      ((hC q hq).contDiffAt (hOpen.mem_nhds hq)).differentiableAt (by norm_num)
-    let D := fderiv ℝ V q
-    have hD : HasFDerivAt V D q := hd.hasFDerivAt
-    have htime : HasDerivAt (fun t => (t,q.2)) (1,0) p.1 :=
-      (hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 q.2)
-    have hspace : HasDerivAt (fun y => (p.1,y)) (0,1) q.2 :=
-      (hasDerivAt_const q.2 p.1).prodMk (hasDerivAt_id q.2)
-    have hmov : HasDerivAt (fun t => (t,b t-p.2)) (1,-a) p.1 :=
-      (hasDerivAt_id p.1).prodMk ((quarter_boundary_hasDerivAt hp.2.1).sub_const p.2)
-    have htd : deriv (fun s => U s q.2) p.1 = D (1,0) := by
-      have h : HasFDerivAt V D ((fun s : ℝ => (s,q.2)) p.1) := hD
-      exact (h.comp_hasDerivAt p.1 htime).deriv
-    have hxd : deriv (U p.1) q.2 = D (0,1) :=
-      (hD.comp_hasDerivAt q.2 hspace).deriv
-    have hud : deriv (fun s => U s (b s-p.2)) p.1 = D (1,-a) := by
-      have h : HasFDerivAt V D ((fun s : ℝ => (s,b s-p.2)) p.1) := hD
-      exact (h.comp_hasDerivAt p.1 hmov).deriv
-    have hsplit : D (1,-a) = D (1,0) - a*D (0,1) := by
-      have heq : ((1 : ℝ),-a) = ((1 : ℝ),(0 : ℝ)) + (-a) • ((0 : ℝ),(1 : ℝ)) := by
-        ext <;> simp
-      rw [heq,map_add,map_smul]
-      simp [sub_eq_add_neg]
-    have hfirst : deriv (fun x => U p.1 (b p.1-x)) =
-        fun x => -deriv (U p.1) (b p.1-x) :=
-      funext fun x => deriv_comp_const_sub _ _ _
-    have hsecond : deriv (deriv (fun x => U p.1 (b p.1-x))) p.2 =
-        deriv (deriv (U p.1)) q.2 := by
-      rw [hfirst]
-      change deriv (-(fun x => deriv (U p.1) (b p.1-x))) p.2 = _
-      rw [deriv.neg,deriv_comp_const_sub,neg_neg]
-    change deriv (fun s => U s (b s-p.2)) p.1 =
-      (1/2) * deriv (deriv (fun x => U p.1 (b p.1-x))) p.2
-    rw [hud,hsplit,←htd,←hxd,hsecond]
-    have h := hEq q hq
-    change deriv (fun s => U s q.2) p.1 =
-      (1/2) * deriv (deriv (U p.1)) q.2 + a * deriv (U p.1) q.2 at h
-    rw [h]
-    ring
-
 end OMA.S_mo_307473.Work
 
 end
@@ -8437,7 +7185,6 @@ open scoped Topology
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1200000 in
 theorem transitionDuhamelTemperature_contDiffOn_one {T M : ℝ}
     (hT : T < 1) (hT₀ : 0 ≤ T) (hM : 0 ≤ M)
     {w : ℝ × ℝ → ℝ} (hw : Measurable w) (hwb : ∀ p, |w p| ≤ M)
@@ -8516,7 +7263,6 @@ open scoped Topology
 
 namespace OMA.S_mo_307473.Work
 
-set_option maxHeartbeats 1600000 in
 /-- A single bounded Duhamel solution on the full preterminal interval.
 Spatial and time derivatives in the equation are the actual derivatives. -/
 theorem exists_transition_duhamel_fullPreterminal :
@@ -8599,7 +7345,7 @@ theorem exists_transition_duhamel_fullPreterminal :
     let R : J := ⟨(t+1)/2,(hcutoff t ht').1⟩
     rw [hagree R t ⟨ht.1.le,(hcutoff t ht').2⟩]
     exact (transitionDuhamelMoving_boundary_hasDerivWithinAt R.property.2 R.property.1.le
-      (hM R) (hw R) (hwB R) (hwF R) t).differentiableWithinAt
+      (hw R) (hwB R) (hwF R) t (hM R)).differentiableWithinAt
   · intro p hp
     have ht : p.1 ∈ Ico (0 : ℝ) 1 := ⟨hp.1.le,hp.2.1⟩
     let R : J := ⟨(p.1+1)/2,(hcutoff p.1 ht).1⟩

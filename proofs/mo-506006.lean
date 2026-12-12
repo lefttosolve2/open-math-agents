@@ -4,6 +4,8 @@ import Mathlib.AlgebraicGeometry.Sites.Fpqc
 import Mathlib.RingTheory.Spectrum.Prime.Noetherian
 import Mathlib.RingTheory.Unramified.Field
 import Mathlib.RingTheory.Unramified.LocalStructure
+set_option maxHeartbeats 3500000 in
+section
 
 /-
 Crux (Ngô, Proposition 2.4.2).
@@ -316,18 +318,6 @@ private theorem ring_lift_difference_natural {D D' B C : Type u}
   · apply residueMul_injective hC heC
     change _ = residueMul n hC (residueMap n v (d (reduce n (u x))).snd)
     rw [(hd' x).2, residueMul_natural hB, (hd (u x)).2, map_sub]
-
-private theorem ring_lift_difference_cocycle {D B : Type u} [CommRing D] [CommRing B]
-    {n : ℕ} (h : (n : B) ^ 2 = 0)
-    (he : Function.Exact (LinearMap.lsmul B B n) (LinearMap.lsmul B B n))
-    (f g l : D →+* B) (d e a : residueRing D n →+* DualNumber (residueRing B n))
-    (hd : ∀ x : D, residueMul n h (d (reduce n x)).snd = f x - g x)
-    (he' : ∀ x : D, residueMul n h (e (reduce n x)).snd = g x - l x)
-    (ha : ∀ x : D, residueMul n h (a (reduce n x)).snd = f x - l x)
-    (z : residueRing D n) : (d z).snd + (e z).snd = (a z).snd := by
-  obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective z
-  apply residueMul_injective h he
-  rw [map_add, hd, he', ha, sub_add_sub_cancel]
 
 private theorem ring_lift_correction {D B : Type u} [CommRing D] [CommRing B]
     {n : ℕ} (h : (n : B) ^ 2 = 0) (f : D →+* B)
@@ -1195,31 +1185,6 @@ private theorem exists_affine_local_lift {R T : CommRingCat.{u}}
   · simpa only [Category.assoc] using hl
   · rw [← Category.assoc, hl₀, IsOpenImmersion.lift_fac]
 
-set_option maxHeartbeats 500000 in
-private theorem exists_affine_cover_lift {R T : CommRingCat.{u}}
-    (r : R ⟶ T) (hr : Function.Surjective r)
-    (hn : RingHom.ker r.hom ^ 2 = ⊥) {Y X : Scheme.{u}} [CompactSpace Y]
-    (t : Y ⟶ Spec R) (f : X ⟶ Spec R) [Smooth f]
-    (g : pullback t (Spec.map r) ⟶ X)
-    (hg : g ≫ f = pullback.fst t (Spec.map r) ≫ t) :
-    ∃ (𝒰 : Scheme.OpenCover.{u} Y) (_ : Fintype 𝒰.I₀), (∀ a, IsAffine (𝒰.X a)) ∧
-      ∃ l : ∀ a, 𝒰.X a ⟶ X, ∀ a, l a ≫ f = 𝒰.f a ≫ t ∧
-        pullback.fst (𝒰.f a ≫ t) (Spec.map r) ≫ l a =
-          restrict_fiber t (Spec.map r) (𝒰.f a) ≫ g := by
-  choose B j hj hmem l hl hl₀ using exists_affine_local_lift r hr hn t f g hg
-  let 𝒰 : Scheme.OpenCover.{u} Y := Scheme.Cover.mkOfCovers Y (fun y => Spec (B y)) j
-    (fun y => ⟨y, hmem y⟩) hj
-  refine ⟨𝒰.finiteSubcover, inferInstance, ?_, ?_⟩
-  · intro a
-    change IsAffine (Spec (B (𝒰.idx a.1)))
-    exact inferInstanceAs (IsAffine (Spec (B _)))
-  · refine ⟨fun a => l (𝒰.idx a.1), ?_⟩
-    intro a
-    let b : Y := 𝒰.idx a.1
-    change l b ≫ f = j b ≫ t ∧ pullback.fst (j b ≫ t) (Spec.map r) ≫ l b =
-      restrict_fiber t (Spec.map r) (j b) ≫ g
-    exact ⟨hl b, hl₀ b⟩
-
 private theorem glue_compatible_lifts {X Y S S₀ : Scheme.{u}}
     (i : S₀ ⟶ S) (t : Y ⟶ S) (f : X ⟶ S) (g : pullback t i ⟶ X)
     (𝒰 : Y.OpenCover) (l : ∀ a, 𝒰.X a ⟶ X)
@@ -1345,25 +1310,6 @@ private theorem proper_field_global_sections {K : Type u} [Field K] {Y : Scheme.
     apply Ev.injective
     exact hEF (E x)
   exact ⟨E x, congrArg (fun y : T => (y : Γ(Y, ⊤))) hx'⟩
-
-private theorem smooth_proper_section_appTop_injective {K : Type u} [Field K] {Y : Scheme.{u}}
-    (f : Y ⟶ Spec (.of K)) [Smooth f] [IsProper f] [GeometricallyConnected f]
-    (e : Spec (.of K) ⟶ Y) (he : e ≫ f = 𝟙 _) : Function.Injective e.appTop := by
-  have : ConnectedSpace Y := GeometricallyConnected.connectedSpace_of_subsingleton f
-  have : AlgebraicGeometry.IsReduced Y := isReduced_smooth_over_field f
-  have h := proper_field_global_sections f e he
-  have hsurj : Function.Surjective f.appTop := by
-    intro y
-    obtain ⟨x, hx⟩ := h.surjective y
-    exact ⟨(Scheme.ΓSpecIso (.of K)).inv x, hx⟩
-  have hs : f.appTop ≫ e.appTop = 𝟙 _ := by rw [← Scheme.Hom.comp_appTop, he]; simp
-  have hle : Function.LeftInverse e.appTop f.appTop :=
-    fun x => congrArg (fun ψ : Γ(Spec (.of K), ⊤) ⟶ Γ(Spec (.of K), ⊤) => ψ x) hs
-  intro a b hab
-  obtain ⟨a', rfl⟩ := hsurj a
-  obtain ⟨b', rfl⟩ := hsurj b
-  rw [hle, hle] at hab
-  rw [hab]
 
 -- Under flat affine base change the structure map still induces an
 -- epimorphism on global sections.
@@ -1568,24 +1514,6 @@ private theorem affine_chart_range {Y X : Scheme.{u}} (g h : Y ⟶ X)
     rw [← hgh]
     exact hUW (hj ▸ Set.mem_range_self w)
 
-private theorem wittAffine_compare {p : ℕ} [Fact p.Prime]
-    {k : Type u} [Field k] [CharP k p] [PerfectField k]
-    {B D : CommRingCat.{u}} (t : wittBase p k ⟶ B) (a : wittBase p k ⟶ D)
-    (f g : D ⟶ B) (hf : a ≫ f = t) (hg : a ≫ g = t)
-    (hfg : pullback.fst (Spec.map t) (Spec.map (wittResidueHom p k)) ≫ Spec.map f =
-      pullback.fst (Spec.map t) (Spec.map (wittResidueHom p k)) ≫ Spec.map g)
-    [Flat (Spec.map t)] :
-    ∃ d : wittQuot p D ⟶ dualBase (wittQuot p B),
-      (∀ x : D, (d (reduce p x)).fst = reduce p (g x) ∧
-        residueMul p (witt_natCast_sq t) (d (reduce p x)).snd = f x - g x) ∧
-      wittAffineDelta t a d ≫ pullback.snd (Spec.map a) (Spec.map (wittResidueHom p k)) =
-        pullback.snd (Spec.map t) (Spec.map (wittDualBase p k)) ≫ Spec.map (dualBaseIn (.of k)) ∧
-      wittDualZero (Spec.map t) ≫ wittAffineDelta t a d =
-        map_fiber (Spec.map (wittResidueHom p k)) (Spec.map g) (by rw [← Spec.map_comp, hg]) := by
-  obtain ⟨d, ha, hd⟩ := wittDual_difference t a f g hf hg ((wittAffine_reduction_eq t f g).mp hfg)
-  exact ⟨d, hd, wittAffineDelta_over t a d ha, wittAffineDelta_zero t a g hg d (fun x => (hd x).1)⟩
-
-
 section WittComparison
 
 variable {p : ℕ} [Fact p.Prime]
@@ -1625,11 +1553,6 @@ private theorem wittFiberMap_congr {Y Z : Scheme.{u}}
   subst g
   rfl
 
-private theorem spec_preimage_comp {B C D : CommRingCat.{u}} (f : Spec B ⟶ Spec C)
-    (g : Spec C ⟶ Spec D) : Spec.preimage (f ≫ g) = Spec.preimage g ≫ Spec.preimage f := by
-  apply Spec.map_injective
-  simp [Spec.map_comp]
-
 private structure WittAffineChart {B : CommRingCat.{u}} {X : Scheme.{u}}
     (t : wittBase p k ⟶ B) (s : X ⟶ wittSpec p k) (g₁ g₂ : Spec B ⟶ X) where
   D : CommRingCat.{u}
@@ -1641,7 +1564,6 @@ private structure WittAffineChart {B : CommRingCat.{u}} {X : Scheme.{u}}
   fac₂ : Spec.map f₂ ≫ v = g₂
   over₁ : Spec.map f₁ ≫ v ≫ s = Spec.map t
   over₂ : Spec.map f₂ ≫ v ≫ s = Spec.map t
-
 
 private noncomputable def WittAffineChart.ofRange {B : CommRingCat.{u}} {X : Scheme.{u}}
     {t : wittBase p k ⟶ B} {s : X ⟶ wittSpec p k} {g h : Spec B ⟶ X}
@@ -1751,7 +1673,6 @@ private theorem WittAffineChart.delta_eq_iff (c : WittAffineChart t s g h)
   · intro e
     apply Spec.map_injective
     exact (cancel_mono c.v).mp (c.fac₁.trans (e.trans c.fac₂.symm))
-
 
 private theorem affine_open_pullback {Y U V : Scheme.{u}} [Y.IsSeparated]
     [IsAffine U] [IsAffine V] (i : U ⟶ Y) (j : V ⟶ Y)
@@ -1870,7 +1791,6 @@ private theorem WittAffineChart.delta_congr {g' h' : Spec B ⟶ X} [X.IsSeparate
   subst g' h'
   exact c.delta_unique c' hr
 
-
 private theorem affine_pullback_over {Y U V : Scheme.{u}}
     [IsAffine U] [IsAffine V] (i : U ⟶ Y) (j : V ⟶ Y)
     (t : Y ⟶ wittSpec p k) [IsSeparated t] : IsAffine (pullback i j) :=
@@ -1933,7 +1853,6 @@ private theorem wittDualMap_isPullback {P U V Y : Scheme.{u}}
   rw [wittDualMap_comp, wittDualMap_comp]
   exact wittDualMap_congr _ _ h.w
 
-set_option maxHeartbeats 800000 in
 private theorem exists_wittDelta {Y X : Scheme.{u}}
     (t : Y ⟶ wittSpec p k) (s : X ⟶ wittSpec p k)
     [Flat t] [IsSeparated t] [X.IsSeparated]
@@ -2061,7 +1980,6 @@ private theorem exists_wittDelta {Y X : Scheme.{u}}
       rw [hδ y, ← Category.assoc, wittDualMap_zero, Category.assoc, map_fiber_comp]
       exact ((cₐ y).delta_eq_iff _ (by rw [Category.assoc, hh, htₐ y])).mpr
         (congrArg (a y ≫ ·) he)
-
 
 private theorem wittAffineDelta_over_inv {D : CommRingCat.{u}}
     (t : wittBase p k ⟶ B) (a : wittBase p k ⟶ D)
@@ -2524,13 +2442,6 @@ private theorem doubleDual_group_add {K B : CommRingCat.{u}} (a : K ⟶ B)
   rw [he, MonObj.comp_mul, ← Category.assoc s l g, ← Category.assoc s r h, hsl, hsr,
     Category.id_comp, Category.id_comp]
 
-private theorem overSpecMap_comp {K B C D : CommRingCat.{u}}
-    {a : K ⟶ B} {b : K ⟶ C} {c : K ⟶ D}
-    (f : B ⟶ C) (g : C ⟶ D) (hf : a ≫ f = b) (hgg : b ≫ g = c) :
-    overSpecMap g hgg ≫ overSpecMap f hf =
-      overSpecMap (f ≫ g) (by rw [← Category.assoc, hf, hgg]) :=
-  Over.OverMorphism.ext (overSpecMap_comp_left f g hf hgg)
-
 private theorem overSpecMap_comp_eq {K B C D : CommRingCat.{u}}
     {a : K ⟶ B} {b : K ⟶ C} {c : K ⟶ D}
     (f : B ⟶ C) (g : C ⟶ D) (h : B ⟶ D)
@@ -2700,11 +2611,6 @@ private theorem wittDualAffineIn_projection {B : CommRingCat.{u}} (t : wittBase 
     wittDualAffineIn t ≫ wittDualOverProjection (Spec.map t) =
       overSpecMap (dualBaseIn (wittQuot p B)) rfl ≫ wittSpecialAffineIn t :=
   Over.OverMorphism.ext (wittDualProjection_affine t)
-
-private theorem wittDualAffineIn_zero {B : CommRingCat.{u}} (t : wittBase p k ⟶ B) :
-    wittSpecialAffineIn t ≫ wittDualOverZero (Spec.map t) =
-      dualZeroMap (wittQuotStructure t) ≫ wittDualAffineIn t :=
-  Over.OverMorphism.ext (wittDualZero_affine t)
 
 private theorem wittSpecialAffineIn_map {B D : CommRingCat.{u}}
     (t : wittBase p k ⟶ B) (a : wittBase p k ⟶ D) (f : D ⟶ B) (hf : a ≫ f = t) :
@@ -2957,7 +2863,6 @@ private theorem wittObstruction_add_on_chart {Y X : Scheme.{u}}
   rw [hbase]
   exact H
 
-set_option maxHeartbeats 500000 in
 private theorem wittObstruction_add {Y X : Scheme.{u}}
     {t : Y ⟶ wittSpec p k} {s : X ⟶ wittSpec p k}
     [Flat t] [IsSeparated t] [X.IsSeparated]
@@ -3001,10 +2906,6 @@ private theorem wittDualOverMap_comp {W Y Z : Scheme.{u}}
     wittDualOverMap a ha ≫ wittDualOverMap b hb =
       wittDualOverMap (a ≫ b) (by rw [Category.assoc, hb, ha]) :=
   Over.OverMorphism.ext (wittDualMap_comp a b ha hb)
-
-private theorem wittDualOverMap_id {Y : Scheme.{u}} (t : Y ⟶ wittSpec p k) :
-    wittDualOverMap (𝟙 Y) (Category.id_comp t) = 𝟙 (wittDualOver t) :=
-  Over.OverMorphism.ext (map_fiber_id t (wittDualClosed p k))
 
 private theorem wittDualOverMap_congr {Y Z : Scheme.{u}}
     {t : Y ⟶ wittSpec p k} {s : Z ⟶ wittSpec p k} {f g : Y ⟶ Z}
@@ -3542,84 +3443,6 @@ private def TangentCoefficients.prod {K B C : Type u}
   map_mul' x y := Prod.ext (d.map_mul' x y) (c.map_mul' x y)
   map_base' x := Prod.ext (d.map_base' x) (c.map_base' x)
 
-private theorem wittDualAffineIn_isIso {B : CommRingCat.{u}} (t : wittBase p k ⟶ B) :
-    IsIso (wittDualAffineIn t) := by
-  haveI : IsIso ((Over.forget _).map (wittDualAffineIn t)) :=
-    inferInstanceAs (IsIso (wittDual_isPullback t).isoPullback.hom)
-  exact isIso_of_reflects_iso (wittDualAffineIn t) (Over.forget _)
-
-private theorem wittSpecialAffineIn_isIso {B : CommRingCat.{u}} (t : wittBase p k ⟶ B) :
-    IsIso (wittSpecialAffineIn t) := by
-  haveI : IsIso ((Over.forget _).map (wittSpecialAffineIn t)) :=
-    inferInstanceAs (IsIso (wittQuot_isPullback t).isoPullback.hom)
-  exact isIso_of_reflects_iso (wittSpecialAffineIn t) (Over.forget _)
-
-private theorem wittDualAffineIn_map {B D : CommRingCat.{u}}
-    (t : wittBase p k ⟶ B) (a : wittBase p k ⟶ D) (f : D ⟶ B) (hf : a ≫ f = t) :
-    wittDualAffineIn t ≫ wittDualOverMap (Spec.map f) (by rw [← Spec.map_comp, hf]) =
-      overSpecMap (dualCatMap (residueCatMap p f))
-        (by rw [Category.assoc, ← commute_dualCatMap, ← Category.assoc,
-          wittQuotStructure_natural f hf]) ≫ wittDualAffineIn a :=
-  Over.OverMorphism.ext (wittDual_affine_natural f hf)
-
-private noncomputable def IdentityAffineChart.wittPoint
-    {A : Over (Spec (.of k))} [GrpObj A] (c : IdentityAffineChart A)
-    {B : CommRingCat.{u}} {t : wittBase p k ⟶ B}
-    (d : TangentCoefficients c.a c.e (wittQuotStructure t)) : wittDualOver (Spec.map t) ⟶ A :=
-  letI := wittDualAffineIn_isIso t
-  inv (wittDualAffineIn t) ≫ c.point d
-
-private theorem IdentityAffineChart.wittPoint_pullback
-    {A : Over (Spec (.of k))} [GrpObj A] (c : IdentityAffineChart A)
-    {B : CommRingCat.{u}} {t : wittBase p k ⟶ B}
-    (d : TangentCoefficients c.a c.e (wittQuotStructure t)) :
-    wittDualAffineIn t ≫ c.wittPoint d = c.point d := by
-  letI := wittDualAffineIn_isIso t
-  exact IsIso.hom_inv_id_assoc _ _
-
-private theorem IdentityAffineChart.wittPoint_zero
-    {A : Over (Spec (.of k))} [GrpObj A] (c : IdentityAffineChart A)
-    {B : CommRingCat.{u}} {t : wittBase p k ⟶ B}
-    (d : TangentCoefficients c.a c.e (wittQuotStructure t)) :
-    wittDualOverZero (Spec.map t) ≫ c.wittPoint d = 1 := by
-  letI := wittSpecialAffineIn_isIso t
-  apply (cancel_epi (wittSpecialAffineIn t)).mp
-  rw [← Category.assoc, wittDualAffineIn_zero, Category.assoc, c.wittPoint_pullback,
-    c.point_zero, MonObj.comp_one]
-
-private theorem IdentityAffineChart.wittPoint_surjective
-    {A : Over (Spec (.of k))} [GrpObj A] (c : IdentityAffineChart A)
-    {B : CommRingCat.{u}} {t : wittBase p k ⟶ B}
-    (q : wittDualOver (Spec.map t) ⟶ A) (h : wittDualOverZero (Spec.map t) ≫ q = 1) :
-    ∃ d : TangentCoefficients c.a c.e (wittQuotStructure t), c.wittPoint d = q := by
-  letI := wittDualAffineIn_isIso t
-  obtain ⟨d, hd⟩ := c.point_surjective (wittDualAffineIn t ≫ q) (by
-    rw [← Category.assoc, ← wittDualAffineIn_zero, Category.assoc, h, MonObj.comp_one])
-  exact ⟨d, (cancel_epi (wittDualAffineIn t)).mp ((c.wittPoint_pullback d).trans hd)⟩
-
-private theorem IdentityAffineChart.wittPoint_add
-    {A : Over (Spec (.of k))} [GrpObj A] (c : IdentityAffineChart A)
-    {B : CommRingCat.{u}} {t : wittBase p k ⟶ B}
-    (x y z : TangentCoefficients c.a c.e (wittQuotStructure t))
-    (h : ∀ u, x.toFun u + y.toFun u = z.toFun u) :
-    c.wittPoint x * c.wittPoint y = c.wittPoint z := by
-  letI := wittDualAffineIn_isIso t
-  apply (cancel_epi (wittDualAffineIn t)).mp
-  rw [MonObj.comp_mul, c.wittPoint_pullback, c.wittPoint_pullback, c.wittPoint_pullback]
-  exact c.point_add x y z h
-
-private theorem IdentityAffineChart.wittPoint_map
-    {A : Over (Spec (.of k))} [GrpObj A] (c : IdentityAffineChart A)
-    {B D : CommRingCat.{u}} {t : wittBase p k ⟶ B} {a : wittBase p k ⟶ D}
-    (f : D ⟶ B) (hf : a ≫ f = t) (d : TangentCoefficients c.a c.e (wittQuotStructure a)) :
-    wittDualOverMap (Spec.map f) (by rw [← Spec.map_comp, hf]) ≫ c.wittPoint d =
-      c.wittPoint (d.map (residueCatMap p f) (wittQuotStructure_natural f hf)) := by
-  letI := wittDualAffineIn_isIso t
-  apply (cancel_epi (wittDualAffineIn t)).mp
-  rw [← Category.assoc, wittDualAffineIn_map t a f hf, Category.assoc,
-    c.wittPoint_pullback, c.wittPoint_pullback]
-  exact c.point_map _ _ d
-
 private theorem wittObstruction_corrected_eq {X Y : Scheme.{u}}
     {s : X ⟶ wittSpec p k} {t : Y ⟶ wittSpec p k}
     [X.IsSeparated] [Flat t] [IsSeparated t]
@@ -3633,57 +3456,6 @@ private theorem wittObstruction_corrected_eq {X Y : Scheme.{u}}
       wittObstruction j.hom g₂ l₂ hg₂ hl₂ r₂) : g₁ = g₂ := by
   apply wittObstruction_cancel j.hom g₁ g₂ l₂ hg₁ hg₂ hl₂ (r₁.trans r₁₂) r₂
   exact (wittObstruction_add j.hom g₁ l₁ l₂ hg₁ hl₁ hl₂ r₁ r₁₂).symm.trans hr
-
-set_option maxHeartbeats 900000 in
-private theorem glue_of_wittObstruction {X Y : Scheme.{u}}
-    {s : X ⟶ wittSpec p k} (t : Y ⟶ wittSpec p k)
-    [X.IsSeparated] [Flat t] [IsSeparated t]
-    {A : Over (Spec (.of k))} [GrpObj A] (j : wittSpecialOver s ≅ A)
-    (g₀ : pullback t (wittClosed p k) ⟶ X) (𝒰 : Y.OpenCover)
-    (l : ∀ a, 𝒰.X a ⟶ X) (hl : ∀ a, l a ≫ s = 𝒰.f a ≫ t)
-    (r : ∀ a, pullback.fst (𝒰.f a ≫ t) (wittClosed p k) ≫ l a =
-      map_fiber (wittClosed p k) (𝒰.f a) rfl ≫ g₀)
-    (a : ∀ i, wittDualOver (𝒰.f i ≫ t) ⟶ A)
-    (ha : ∀ i, wittDualOverZero (𝒰.f i ≫ t) ≫ a i = 1)
-    (hc : ∀ i j', let f := pullback.fst (𝒰.f i) (𝒰.f j')
-      let g := pullback.snd (𝒰.f i) (𝒰.f j')
-      let b := f ≫ (𝒰.f i ≫ t)
-      let h : g ≫ (𝒰.f j' ≫ t) = b := by
-        rw [← Category.assoc, ← pullback.condition, Category.assoc]
-      letI : Flat b := inferInstanceAs (Flat (f ≫ 𝒰.f i ≫ t))
-      letI : IsSeparated b := inferInstanceAs (IsSeparated (f ≫ 𝒰.f i ≫ t))
-      ∃ e : pullback.fst b (wittClosed p k) ≫ (f ≫ l i) =
-          pullback.fst b (wittClosed p k) ≫ (g ≫ l j'),
-        (wittDualOverMap f rfl ≫ a i) *
-          wittObstruction j.hom (f ≫ l i) (g ≫ l j')
-            (by rw [Category.assoc, hl]) (by rw [Category.assoc, hl, h]) e =
-        wittDualOverMap g h ≫ a j') :
-    ∃ L : Y ⟶ X, L ≫ s = t ∧ pullback.fst t (wittClosed p k) ≫ L = g₀ := by
-  have H (i : 𝒰.I₀) := wittObstruction_correct j (l i) (hl i) (a i) (ha i)
-  choose l' hl' r' c using H
-  apply glue_compatible_lifts (wittClosed p k) t s g₀ 𝒰 l' hl'
-  · intro i
-    exact (r' i).trans (r i)
-  · intro i j'
-    let f := pullback.fst (𝒰.f i) (𝒰.f j')
-    let g := pullback.snd (𝒰.f i) (𝒰.f j')
-    let b := f ≫ (𝒰.f i ≫ t)
-    have hf : f ≫ (𝒰.f i ≫ t) = b := rfl
-    have hg : g ≫ (𝒰.f j' ≫ t) = b := by
-      rw [← Category.assoc, ← pullback.condition, Category.assoc]
-    have : Flat b := inferInstanceAs (Flat (f ≫ 𝒰.f i ≫ t))
-    have : IsSeparated b := inferInstanceAs (IsSeparated (f ≫ 𝒰.f i ≫ t))
-    obtain ⟨e, h⟩ := hc i j'
-    change f ≫ l' i = g ≫ l' j'
-    apply wittObstruction_corrected_eq j _ _ _ _
-      (by rw [Category.assoc, hl', hf]) (by rw [Category.assoc, hl', hg])
-      (by rw [Category.assoc, hl, hf]) (by rw [Category.assoc, hl, hg])
-      (wittRed_precomp f hf _ _ (r' i)) (wittRed_precomp g hg _ _ (r' j')) e
-    have h₁ := wittObstruction_precomp j.hom f hf _ _ (hl' i) (hl i) (r' i)
-    have h₂ := wittObstruction_precomp j.hom g hg _ _ (hl' j') (hl j') (r' j')
-    rw [c] at h₁ h₂
-    rw [← h₁, ← h₂]
-    exact h
 
 end WittComparison
 
@@ -3736,7 +3508,6 @@ private theorem exists_principal_cover_lift {R T : CommRingCat.{u}}
   obtain ⟨F, hF, hF'⟩ := (Ideal.span_eq_top_iff_finite good).mp H
   exact ⟨F, hF', fun b hb => hF hb⟩
 
-
 private abbrev sectionRes (Y : Scheme.{u}) {U V : Y.Opens} (h : V ≤ U) :
     Γ(Y, U) →+* Γ(Y, V) :=
   (Y.presheaf.map (homOfLE h).op).hom
@@ -3762,87 +3533,6 @@ private theorem sectionRes_kill (Y : Scheme.{u}) {U V : Y.Opens}
     ∃ n : ℕ, f ^ n * x = 0 := by
   subst V
   exact exists_pow_mul_eq_zero_of_res_basicOpen_eq_zero_of_isAffineOpen Y hU x f hx
-
-set_option maxHeartbeats 900000 in
-private theorem affine_principal_cocycle_exact (Y : Scheme.{u}) [IsAffine Y]
-    {ι : Type u} [Fintype ι] (f : ι → Γ(Y, ⊤)) (hf : Ideal.span (Set.range f) = ⊤) :
-    let U (i : ι) := Y.basicOpen (f i)
-    ∀ (c : ∀ i j, Γ(Y, U i ⊓ U j)),
-      (∀ (i j k : ι) (V : Y.Opens) (hi : V ≤ U i) (hj : V ≤ U j) (hk : V ≤ U k),
-        sectionRes Y (le_inf hi hj) (c i j) + sectionRes Y (le_inf hj hk) (c j k) =
-          sectionRes Y (le_inf hi hk) (c i k)) →
-      ∃ b : ∀ j, Γ(Y, U j), ∀ j k,
-        sectionRes Y (inf_le_right : U j ⊓ U k ≤ U k) (b k) -
-          sectionRes Y (inf_le_left : U j ⊓ U k ≤ U j) (b j) = c j k := by
-  classical
-  intro U c hc
-  let f' (i : ι) (V : Y.Opens) := sectionRes Y (le_top : V ≤ ⊤) (f i)
-  have hbasic (i : ι) (V : Y.Opens) : V ⊓ U i = Y.basicOpen (f' i V) :=
-    (Y.basicOpen_res (f i) (homOfLE (le_top : V ≤ ⊤)).op).symm
-  have hcommBasic (i : ι) (V : Y.Opens) : U i ⊓ V = Y.basicOpen (f' i V) :=
-    (inf_comm _ _).trans (hbasic i V)
-  have hU (i : ι) : IsAffineOpen (U i) := (isAffineOpen_top Y).basicOpen (f i)
-  have hV (j k : ι) : IsAffineOpen (U j ⊓ U k) := by
-    rw [hbasic k]
-    exact (hU j).basicOpen _
-  have hres (i : ι) {V W : Y.Opens} (h : W ≤ V) :
-      sectionRes Y h (f' i V) = f' i W := sectionRes_sectionRes Y h le_top _
-  choose n a ha using fun i j =>
-    sectionRes_clear_denominator Y (hU j) (f' i (U j))
-      (inf_le_right : U i ⊓ U j ≤ U j) (hcommBasic i (U j)) (c i j)
-  let N := Finset.univ.sup (fun ij : ι × ι => n ij.1 ij.2)
-  have hn (i j : ι) : n i j ≤ N :=
-    Finset.le_sup (f := fun ij : ι × ι => n ij.1 ij.2) (Finset.mem_univ (i, j))
-  let a' (i j : ι) := f' i (U j) ^ (N - n i j) * a i j
-  have ha' (i j : ι) :
-      sectionRes Y inf_le_right (a' i j) = f' i (U i ⊓ U j) ^ N * c i j := by
-    change sectionRes Y inf_le_right (_ * _) = _
-    simp only [map_mul, map_pow, ha, hres, ← mul_assoc, ← pow_add, Nat.sub_add_cancel (hn i j)]
-  let D (i j k : ι) : Γ(Y, U j ⊓ U k) :=
-    sectionRes Y (inf_le_right : U j ⊓ U k ≤ U k) (a' i k) -
-      sectionRes Y (inf_le_left : U j ⊓ U k ≤ U j) (a' i j) - f' i (U j ⊓ U k) ^ N * c j k
-  have hD (i j k : ι) :
-      sectionRes Y (inf_le_left : (U j ⊓ U k) ⊓ U i ≤ U j ⊓ U k) (D i j k) = 0 := by
-    let V := (U j ⊓ U k) ⊓ U i
-    have hi : V ≤ U i := inf_le_right
-    have hj : V ≤ U j := inf_le_left.trans inf_le_left
-    have hk : V ≤ U k := inf_le_left.trans inf_le_right
-    change sectionRes Y (inf_le_left : V ≤ U j ⊓ U k) (D i j k) = 0
-    simp only [D, map_sub, map_mul, map_pow, sectionRes_sectionRes, hres]
-    change sectionRes Y hk (a' i k) - sectionRes Y hj (a' i j) -
-      f' i V ^ N * sectionRes Y (le_inf hj hk) (c j k) = 0
-    rw [← sectionRes_sectionRes Y (le_inf hi hk) inf_le_right,
-      ← sectionRes_sectionRes Y (le_inf hi hj) inf_le_right, ha', ha',
-      map_mul, map_mul, map_pow, map_pow, hres, hres, ← mul_sub]
-    rw [← hc i j k V hi hj hk, add_sub_cancel_left, sub_self]
-  choose m hm using fun i j k => sectionRes_kill Y (hV j k) (f' i (U j ⊓ U k))
-    (D i j k) inf_le_left (hbasic i (U j ⊓ U k)) (hD i j k)
-  let M := Finset.univ.sup (fun ijk : ι × ι × ι => m ijk.1 ijk.2.1 ijk.2.2)
-  have hM (i j k : ι) : m i j k ≤ M :=
-    Finset.le_sup (f := fun ijk : ι × ι × ι => m ijk.1 ijk.2.1 ijk.2.2)
-      (Finset.mem_univ (i, j, k))
-  have hkill (i j k : ι) : f' i (U j ⊓ U k) ^ M * D i j k = 0 := by
-    have h := congrArg (fun z => f' i (U j ⊓ U k) ^ (M - m i j k) * z) (hm i j k)
-    simpa only [← mul_assoc, ← pow_add, Nat.sub_add_cancel (hM i j k), mul_zero] using h
-  let b' (i j : ι) := f' i (U j) ^ M * a' i j
-  have hb' (i j k : ι) :
-      sectionRes Y (inf_le_right : U j ⊓ U k ≤ U k) (b' i k) -
-        sectionRes Y (inf_le_left : U j ⊓ U k ≤ U j) (b' i j) =
-        f' i (U j ⊓ U k) ^ (M + N) * c j k := by
-    have hh := hkill i j k
-    simp only [b', map_mul, map_pow, hres, D, mul_sub, pow_add, mul_assoc] at hh ⊢
-    exact sub_eq_zero.mp hh
-  have hs : Ideal.span (Set.range (fun i => f i ^ (M + N))) = ⊤ := by
-    rw [Set.range_comp' (fun x : Γ(Y, ⊤) => x ^ (M + N)) f]
-    exact Ideal.span_pow_eq_top _ hf _
-  obtain ⟨r, hr⟩ := Ideal.mem_span_range_iff_exists_fun.mp ((Ideal.eq_top_iff_one _).mp hs)
-  refine ⟨fun j => ∑ i, sectionRes Y (le_top : U j ≤ ⊤) (r i) * b' i j, ?_⟩
-  intro j k
-  simp only [map_sum, map_mul, sectionRes_sectionRes, ← Finset.sum_sub_distrib,
-    ← mul_sub, hb', ← mul_assoc, ← Finset.sum_mul]
-  have hs₁ := congrArg (sectionRes Y (le_top : U j ⊓ U k ≤ ⊤)) hr
-  simp only [map_sum, map_mul, map_pow, map_one] at hs₁
-  rw [show (∑ i, sectionRes Y le_top (r i) * f' i (U j ⊓ U k) ^ (M + N)) = 1 from hs₁, one_mul]
 
 private theorem lift_smooth_field_point {R : CommRingCat.{u}} {k : Type u} [Field k]
     (r : R ⟶ CommRingCat.of k) (hr : Function.Surjective r)
@@ -4275,18 +3965,6 @@ namespace OMA
 variable {p : ℕ} [Fact p.Prime]
 variable {k : Type u} [Field k] [CharP k p] [PerfectField k]
 
-noncomputable def fiberCoordinates {Y : Scheme.{u}} (t : Y ⟶ wittSpec p k)
-    [IsAffine (wittFiber t)] :
-    let b := (Scheme.ΓSpecIso (.of k)).inv ≫ (wittSpecialOver t).hom.appTop
-    overSpec b ≅ wittSpecialOver t := by
-  intro b
-  refine Over.isoMk (wittFiber t).isoSpec.symm ?_
-  change (wittFiber t).isoSpec.inv ≫ _ = Spec.map b
-  apply (Iso.inv_comp_eq _).2
-  change _ = (wittFiber t).toSpecΓ ≫ Spec.map b
-  rw [Spec.map_comp, ← Scheme.toSpecΓ_naturality_assoc,
-    toSpecΓ_SpecMap_ΓSpecIso_inv, Category.comp_id]
-
 theorem dualFiberSquare {Y : Scheme.{u}} (t : Y ⟶ wittSpec p k) :
     IsPullback (wittDualProjection t) (pullback.snd t (wittDualClosed p k))
       (pullback.snd t (wittClosed p k)) (Spec.map (dualBaseIn (.of k))) :=
@@ -4455,17 +4133,7 @@ theorem IdentityAffineChart.coordPoint_map
     c.coordPoint_comp, c.coordPoint_comp]
   exact c.point_map m hm x
 
-theorem TangentCoefficients.ext' {K D B : CommRingCat.{u}}
-    {a : K ⟶ D} {e : D ⟶ K} {b : K ⟶ B} {x y : TangentCoefficients a e b}
-    (h : ∀ z, x.toFun z = y.toFun z) : x = y := by
-  cases x
-  cases y
-  dsimp at h
-  congr
-  exact funext h
-
 end OMA
-
 
 namespace OMA
 
@@ -4520,7 +4188,6 @@ noncomputable def fiberOpenCoordinates {Y : Scheme.{u}} (t : Y ⟶ wittSpec p k)
     toSpecΓ_SpecMap_ΓSpecIso_inv, Category.comp_id]
 
 end OMA
-
 
 namespace OMA
 variable {p : ℕ} [Fact p.Prime]
@@ -4584,7 +4251,6 @@ theorem wittAtlas_epi {Y U : Scheme.{u}} (t : Y ⟶ wittSpec p k)
   exact inferInstanceAs (EffectiveEpi a₀)
 
 end OMA
-
 
 namespace OMA
 
@@ -4678,7 +4344,6 @@ theorem affine_principal_cocycle_exact_on (Y : Scheme.{u}) [IsAffine Y]
 
 end OMA
 
-
 open scoped TensorProduct
 
 namespace OMA
@@ -4715,7 +4380,6 @@ theorem fiberOpenCoordinates_natural {Y : Scheme.{u}} (t : Y ⟶ wittSpec p k)
   rw [hV.isoSpec_hom, hU.isoSpec_hom, Scheme.Opens.toSpecΓ_SpecMap_presheaf_map]
 
 end OMA
-
 
 namespace OMA
 open TopologicalSpace
@@ -4793,7 +4457,6 @@ theorem OpenWittLift.glue {I : Type u} (U : I → Y.Opens) (hU : iSup U = ⊤)
   rw [IsPullback.isoPullback_hom_fst_assoc, IsPullback.isoPullback_hom_snd_assoc]
   exact h i j
 
-set_option maxHeartbeats 2400000 in
 theorem affine_witt_lift {A : Over (Spec (.of k))} [GrpObj A]
     (j : wittSpecialOver s ≅ A) [X.IsSeparated] [Smooth s]
     [IsAffine Y] [Flat t] [IsSeparated t]
@@ -4923,7 +4586,6 @@ theorem affine_witt_lift {A : Over (Spec (.of k))} [GrpObj A]
 
 end OMA
 
-
 namespace OMA
 
 theorem appTop_desc_of_effectiveEpi {Y U P : Scheme.{u}} (a : U ⟶ Y) [EffectiveEpi a]
@@ -4962,7 +4624,6 @@ theorem appTop_desc_of_effectiveEpi {Y U P : Scheme.{u}} (a : U ⟶ Y) [Effectiv
   exact hL' 
 
 end OMA
-
 
 namespace OMA
 variable {p : ℕ} [Fact p.Prime]
@@ -5079,7 +4740,6 @@ theorem fiberTensorCoordinates_natural {Y Z Y' Z' : Over (wittSpec p k)}
 
 end OMA
 
-
 namespace OMA
 
 noncomputable def sectionAlgebra {k : Type u} [Field k] {Y : Scheme.{u}}
@@ -5104,7 +4764,6 @@ noncomputable def sectionAlgHom {k : Type u} [Field k] {Y U : Scheme.{u}}
   rfl
 
 end OMA
-
 
 namespace OMA
 
@@ -5232,11 +4891,6 @@ theorem liftDiff_zero (j : (fiberFunctor p k).obj X ≅ A) (g h : Y ⟶ X) (r) :
     wittDualOverZero Y.hom ≫ liftDiff j g h r = 1 :=
   wittObstruction_zero _ _ _ _ _ _
 
-theorem liftDiff_eq (j : (fiberFunctor p k).obj X ≅ A) (g h : Y ⟶ X) (r) :
-    liftDiff j g h r = 1 ↔ g = h := by
-  rw [wittObstruction_eq]
-  exact ⟨Over.OverMorphism.ext, congrArg Over.Hom.left⟩
-
 theorem liftDiff_add (j : (fiberFunctor p k).obj X ≅ A) (g h l : Y ⟶ X) (r₁ r₂) :
     liftDiff j g h r₁ * liftDiff j h l r₂ = liftDiff j g l (r₁.trans r₂) :=
   wittObstruction_add _ _ _ _ _ _ _ _ _
@@ -5277,7 +4931,6 @@ theorem liftDiff_coord (j : (fiberFunctor p k).obj X ≅ A) (c : IdentityAffineC
 end Difference
 
 end OMA
-
 
 namespace OMA
 
@@ -5356,12 +5009,6 @@ theorem liftDiff_comparison {X Y : Over (wittSpec p k)}
   subst w
   exact liftDiff_add j g h v r₁ r₂
 
-theorem over_lift_tensor {S : Scheme.{u}} {P Q U V : Over S}
-    (x : P ⟶ U) (y : Q ⟶ V) :
-    x ⊗ₘ y = lift (fst P Q ≫ x) (snd P Q ≫ y) := by
-  apply CartesianMonoidalCategory.hom_ext <;> simp only [tensorHom_fst, tensorHom_snd,
-    lift_fst, lift_snd]
-
 theorem tensor_map_sub_left {K M N P Q : Type u} [CommRing K]
     [AddCommGroup M] [AddCommGroup N] [AddCommGroup P] [AddCommGroup Q]
     [Module K M] [Module K N] [Module K P] [Module K Q]
@@ -5376,7 +5023,6 @@ theorem tensor_map_sub_right {K M N P Q : Type u} [CommRing K]
     TensorProduct.map f (g - g') = TensorProduct.map f g - TensorProduct.map f g' :=
   eq_sub_iff_add_eq.mpr (by rw [← TensorProduct.map_add_right, sub_add_cancel])
 
-set_option maxHeartbeats 1300000 in
 theorem product_lift_correction {X U P : Over (wittSpec p k)}
     {A : Over (Spec (.of k))} [GrpObj A] [X.left.IsSeparated]
     [Flat U.hom] [IsSeparated U.hom] [Flat P.hom] [IsSeparated P.hom]
@@ -5609,7 +5255,6 @@ theorem product_lift_correction {X U P : Over (wittSpec p k)}
 
 end OMA
 
-
 namespace OMA
 
 variable {p : ℕ} [Fact p.Prime] {k : Type u} [Field k] [CharP k p] [PerfectField k]
@@ -5800,7 +5445,6 @@ local instance atlasProductSeparated (U V : Over (wittSpec p k))
     [IsSeparated U.hom] [IsSeparated V.hom] : IsSeparated (U ⊗ V).hom :=
   inferInstanceAs (IsSeparated (pullback.fst U.hom V.hom ≫ U.hom))
 
-set_option maxHeartbeats 3500000 in
 theorem witt_lift_product {X Y : Over (wittSpec p k)}
     [X.left.IsSeparated] [Smooth X.hom] [CompactSpace Y.left] [Flat Y.hom] [IsSeparated Y.hom]
     {A : Over (Spec (.of k))} [GrpObj A] (j : (fiberFunctor p k).obj X ≅ A)
@@ -5910,7 +5554,6 @@ theorem witt_lift_product {X Y : Over (wittSpec p k)}
   exact witt_over_desc (a ⊗ₘ a) m l' (hl'.trans hl) (product_atlas_compatible a r s hpb l' HH HV)
 
 end OMA
-
 
 theorem OMA.solution : type_of% @OMA.S_mo_506006.main := by
   intro p _ k _ _ _ A X hA hX ⟨j⟩

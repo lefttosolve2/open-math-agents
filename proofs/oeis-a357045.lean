@@ -1,7 +1,6 @@
 import OMAStatements.S_oeis_a357045
 import Mathlib
 
--- Credit: @catallactics
 /-!
 Every nonpalindrome occurs in A357045. Assuming a permanent omission, reflections
 at neighboring palindromes give small omissions in every class modulo 9 * 10^e.
@@ -96,23 +95,6 @@ theorem odd_gap (m a : ℕ) (ha : a + 1 < 10 ^ (m + 2)) :
     simp only [oddPrefix, Nat.mul_add, Nat.mul_one, show (a + 1) / 10 = a / 10 by omega]
     omega
 
-private theorem reverseBlock_first (m : ℕ) : reverseBlock (m + 1) (10 ^ m) = 1 := by
-  induction m with
-  | zero => decide
-  | succ m ih =>
-    rw [reverseBlock_succ, pow_succ 10 m]
-    simp [ih]
-
-private theorem reverseBlock_last (w : ℕ) : reverseBlock w (10 ^ w - 1) = 10 ^ w - 1 := by
-  induction w with
-  | zero => rfl
-  | succ w ih =>
-    rw [reverseBlock_succ, pow_succ 10 w]
-    have h : 0 < 10 ^ w := by positivity
-    rw [show (10 ^ w * 10 - 1) % 10 = 9 by omega,
-      show (10 ^ w * 10 - 1) / 10 = 10 ^ w - 1 by omega, ih]
-    omega
-
 private theorem prefix_pal {q : ℕ} (hq : 0 < q) (center outer : List ℕ)
     (hs : Nat.digits 10 q = center ++ outer) (hc : center.reverse = center) :
     (Nat.digits 10 (10 ^ outer.length * q + reverseBlock outer.length (Nat.ofDigits 10 outer))).Palindrome := by
@@ -173,108 +155,6 @@ private theorem cover {x a z g : ℕ} (f : ℕ → ℕ) (haz : a ≤ z) (hg : 2 
   · exact ⟨f (q - 1), hpal _ hm (by omega), by unfold Nat.dist; omega⟩
   · exact ⟨f q, hpal _ above below, by unfold Nat.dist; omega⟩
 
-/-- `r=1` covers even lengths and `r=10` includes the central digit in the prefix. -/
-private theorem cover_length {x r : ℕ} (m : ℕ) (hr : r = 1 ∨ r = 10)
-    (hlo : r * 10 ^ m * 10 ^ (m + 1) ≤ x) (hhi : x < r * 10 ^ (m + 1) * 10 ^ (m + 1)) :
-    ∃ p, (Nat.digits 10 p).Palindrome ∧ 2 * Nat.dist x p ≤ 11 * 10 ^ m := by
-  let a := r * 10 ^ m
-  let z := r * 10 ^ (m + 1) - 1
-  let f := fun q : ℕ => 10 ^ (m + 1) * q + reverseBlock (m + 1) (q / r)
-  have hrpos : 0 < r := by rcases hr with h | h <;> omega
-  have hu : 0 < 10 ^ m := by positivity
-  have haz : a ≤ z := by
-    dsimp [a, z]; rw [pow_succ]; rcases hr with h | h <;> rw [h] <;> omega
-  have hzp : z + 1 = r * 10 ^ (m + 1) := by
-    dsimp [z]
-    exact Nat.sub_add_cancel (Nat.mul_pos hrpos (by positivity))
-  apply cover f haz (by omega)
-  · have hdiv : a / r = 10 ^ m := Nat.mul_div_cancel_left _ hrpos
-    have hbase : 10 ^ (m + 1) * a ≤ x := by simpa [a, Nat.mul_comm] using hlo
-    dsimp only [f]
-    rw [hdiv, reverseBlock_first]
-    omega
-  · have hdiv : z / r = 10 ^ (m + 1) - 1 := by
-      dsimp [z]; rcases hr with h | h <;> rw [h] <;> omega
-    have hh : f z + 1 = r * 10 ^ (m + 1) * 10 ^ (m + 1) := by
-      calc
-        _ = 10 ^ (m + 1) * z + 10 ^ (m + 1) := by
-          dsimp only [f]
-          rw [hdiv, reverseBlock_last]
-          have : 0 < 10 ^ (m + 1) := by positivity
-          omega
-        _ = 10 ^ (m + 1) * (z + 1) := by ring
-        _ = _ := by rw [hzp]; ring
-    omega
-  · intro q l u
-    have hposA : 0 < a := Nat.mul_pos hrpos hu
-    have oulo : 10 ^ m ≤ q / r := (Nat.le_div_iff_mul_le hrpos).2 (by simpa [a, Nat.mul_comm] using l)
-    have ouhi : q / r < 10 ^ (m + 1) := (Nat.div_lt_iff_lt_mul hrpos).2 (by rw [Nat.mul_comm]; omega)
-    have hlen : (Nat.digits 10 (q / r)).length = m + 1 := by
-      have := (Nat.lt_digits_length_iff (by decide : 1 < 10) _).2 oulo
-      have := (Nat.digits_length_le_iff (by decide : 1 < 10) _).2 ouhi
-      omega
-    rcases hr with h | h
-    · simpa only [f, h, Nat.div_one, evenPrefix] using even_pal (m + 1) q (by omega) (by simpa [h] using hlen)
-    · simpa only [f, h, oddPrefix] using odd_pal (m + 1) q (by omega) (by simpa [h] using hlen)
-  · intro q _ hq
-    rcases hr with h | h
-    · rw [h, one_mul] at hzp
-      obtain ⟨j, hj, hg⟩ := even_gap m q (by omega)
-      have coeff := Nat.mul_le_mul_left 11 (Nat.pow_le_pow_right (by decide : 0 < 10) hj)
-      simpa only [f, h, Nat.div_one, evenPrefix] using (show evenPrefix (m + 1) (q + 1) ≤
-        evenPrefix (m + 1) q + 11 * 10 ^ m by omega)
-    · rw [h] at hzp
-      have hq' : q + 1 < 10 ^ (m + 2) := by rw [pow_succ 10 (m + 1)]; omega
-      rcases odd_gap m q hq' with hstep | ⟨j, hj, hstep⟩
-      · have bound : oddPrefix (m + 1) (q + 1) ≤ oddPrefix (m + 1) q + 11 * 10 ^ m := by
-          rw [hstep, pow_succ 10 m]
-          omega
-        simpa only [f, h, oddPrefix] using bound
-      · have coeff := Nat.mul_le_mul_left 11 (Nat.pow_le_pow_right (by decide : 0 < 10) hj)
-        simpa only [f, h, oddPrefix] using (show oddPrefix (m + 1) (q + 1) ≤
-          oddPrefix (m + 1) q + 11 * 10 ^ m by omega)
-
-/-- The optimal universal constant in the square-root bound, expressed without real numbers. -/
-theorem exists_sharp_bound (x : ℕ) : ∃ p, (Nat.digits 10 p).Palindrome ∧
-    40 * (Nat.dist x p) ^ 2 ≤ 121 * x := by
-  by_cases hsmall : x < 10
-  · refine ⟨x, ?_, by simp⟩
-    interval_cases x <;> decide
-  let d := (Nat.digits 10 x).length
-  let m := (d - 2) / 2
-  have hlen : 1 < d := (Nat.lt_digits_length_iff (b := 10) (k := 1) (by decide) x).2 (by simpa using (show 10 ≤ x by omega))
-  have bottom : 10 ^ (d - 1) ≤ x := (Nat.lt_digits_length_iff (by decide : 1 < 10) x).1 (by change d - 1 < d; omega)
-  have top : x < 10 ^ d := Nat.lt_base_pow_length_digits (by decide : 1 < 10)
-  have par : d = (m + 1) + (m + 1) ∨ d = (m + 1) + (m + 1) + 1 := by dsimp [m]; omega
-  obtain ⟨r, hr, lo, hi⟩ : ∃ r : ℕ, (r = 1 ∨ r = 10) ∧
-      r * 10 ^ m * 10 ^ (m + 1) ≤ x ∧ x < r * 10 ^ (m + 1) * 10 ^ (m + 1) := by
-    rcases par with he | he
-    · rw [show d - 1 = m + (m + 1) by omega, pow_add] at bottom
-      rw [he, pow_add] at top
-      exact ⟨1, Or.inl rfl, by simpa using bottom, by simpa using top⟩
-    · rw [show d - 1 = (m + 1) + (m + 1) by omega, pow_add] at bottom
-      rw [he, pow_succ, pow_add] at top
-      exact ⟨10, Or.inr rfl, by simpa [pow_succ, Nat.mul_comm, Nat.mul_assoc, Nat.mul_left_comm] using bottom,
-        by simpa [Nat.mul_comm, Nat.mul_assoc, Nat.mul_left_comm] using top⟩
-  obtain ⟨p, hp, close⟩ := cover_length m hr lo hi
-  refine ⟨p, hp, ?_⟩
-  have base : 10 * (10 ^ m) ^ 2 ≤ x := by
-    rw [pow_succ 10 m] at lo
-    rcases hr with h | h <;> rw [h] at lo <;> nlinarith
-  have hs := Nat.pow_le_pow_left close 2
-  nlinarith
-
-/-- A393111 itself, written as the minimum of all attained distances. -/
-theorem power_two_sharp (n : ℕ) :
-    40 * (sInf {d : ℕ | ∃ p : ℕ, (Nat.digits 10 p).Palindrome ∧ Nat.dist (2 ^ n) p = d}) ^ 2 ≤
-      121 * 2 ^ n := by
-  obtain ⟨p, hp, hb⟩ := exists_sharp_bound (2 ^ n)
-  apply le_trans _ hb
-  apply Nat.mul_le_mul_left
-  apply Nat.pow_le_pow_left
-  exact Nat.sInf_le ⟨p, hp, rfl⟩
-
-
 end A393111.Gaps
 
 end
@@ -321,7 +201,7 @@ private theorem even_digits_dvd {k y : ℕ}
   exact ⟨k+1, by omega⟩
 
 /-- Both the seed and all later endpoints have a legal successor above any prescribed bound. -/
-theorem successor_above (x B : ℕ) (hx : 0 < x) :
+theorem successor_above (x B : ℕ) (hx : 0 < x := by decide) :
     ∃ y, B < y ∧ ¬ Pal y ∧ Pal (x+y) := by
   let k := x + B
   let R := 10 ^ (2*k+1)
@@ -354,13 +234,6 @@ theorem successor_above (x B : ℕ) (hx : 0 < x) :
       omega
     · rw [hsum]
       exact pal_nines (2*k+1)
-
-theorem infinite_successors (x : ℕ) (hx : 0 < x) :
-    {y : ℕ | ¬ Pal y ∧ Pal (x+y)}.Infinite := by
-  apply Set.infinite_of_forall_exists_gt
-  intro B
-  obtain ⟨y,hB,hy,hs⟩ := successor_above x B hx
-  exact ⟨y, ⟨hy, hs⟩, hB⟩
 
 theorem next_spec (L : List ℕ) (h : 0 < L.getLastD 0) :
     ¬ Pal (next L) ∧ next L ∉ L ∧ Pal (L.getLastD 0 + next L) := by
@@ -460,40 +333,6 @@ theorem index_of_mem {m k : ℕ} (h : m ∈ terms k) :
   obtain ⟨i,_,he⟩ := index_in_history h
   exact ⟨i+1, by omega, he⟩
 
-/-- Each compatible endpoint before a missed target pays for a distinct smaller non-palindrome. -/
-theorem prehit_bound {m N : ℕ} (hm : ¬ Pal m) (hmiss : m ∉ terms N) (I : Finset ℕ)
-    (hi : ∀ i ∈ I, i < N) (hc : ∀ i ∈ I, Pal (a (i+1) + m)) :
-    I.card ≤ ((Finset.range m).filter (fun v ↦ ¬ Pal v)).card := by
-  classical
-  calc I.card = (I.image (fun i ↦ next (terms i))).card :=
-         (Finset.card_image_of_injective I injective_steps).symm
-       _ ≤ _ := by
-         apply Finset.card_le_card
-         intro v hv
-         obtain ⟨i, him, rfl⟩ := Finset.mem_image.mp hv
-         have hiN := hi i him
-         have hf : m ∉ terms i := fun h ↦ hmiss (grow_history hiN.le h)
-         have hadj := hc i him
-         rw [index_of_endpoint] at hadj
-         have hle := next_le hm hf hadj
-         have hne : next (terms i) ≠ m := fun he ↦ hmiss (he ▸ next_in_later hiN)
-         have hnp := (next_spec (terms i) (endpoint_pos i)).1
-         exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (lt_of_le_of_ne hle hne), hnp⟩
-
-/-- Infinitely many actual compatible endpoints suffice for a target to occur. -/
-theorem occurrence_of_infinite_encounters {m : ℕ} (hm : ¬ Pal m)
-    (h : {i : ℕ | Pal (a (i+1) + m)}.Infinite) : ∃ n : ℕ, 1 ≤ n ∧ a n = m := by
-  by_contra hmiss
-  have hf : ∀ k, m ∉ terms k := fun _ hmem ↦ hmiss (index_of_mem hmem)
-  apply h
-  refine ((Set.finite_Iio m).preimage injective_steps.injOn).subset ?_
-  intro i hi
-  have hc : Pal (a (i+1) + m) := hi
-  rw [index_of_endpoint] at hc
-  have hle := next_le hm (hf i) hc
-  have hne : next (terms i) ≠ m := fun he ↦ hf (i+1) (he ▸ next_in_later (Nat.lt_succ_self i))
-  exact lt_of_le_of_ne hle hne
-
 /-- The higher digits of the quotient are the original digits after dropping the low block. -/
 private theorem digits_of_quotient (v h : ℕ) :
     Nat.digits 10 (v / 10^h) = (Nat.digits 10 v).drop h := by
@@ -569,109 +408,7 @@ theorem visited_neighbor_bound {m : ℕ} (hm : ¬ Pal m)
       exact (hidx y hy).symm.trans ((congrArg (fun i ↦ a (i+1)) hi).trans (hidx z hz))
   simpa using hle
 
-/-- For a finite prefix, one additional compatible endpoint can be the final element. -/
-theorem prefix_neighbor_bound {m N : ℕ} (hm : ¬ Pal m) (hmiss : m ∉ terms N)
-    (S : Finset ℕ) (hv : ∀ y ∈ S, y ∈ terms N) (hc : ∀ y ∈ S, Pal (y+m)) :
-    S.card ≤ m+1 := by
-  classical
-  have hchoose (y : ℕ) (hy : y ∈ S) := index_in_history (hv y hy)
-  let idx (y : ℕ) := if hy : y ∈ S then (hchoose y hy).choose else 0
-  have hidx (y : ℕ) (hy : y ∈ S) : idx y ≤ N ∧ a (idx y + 1) = y := by
-    simp only [idx, dif_pos hy]
-    exact (hchoose y hy).choose_spec
-  have hle : S.card ≤ (Finset.range (m+1)).card := by
-    apply Finset.card_le_card_of_injOn (fun y ↦ next (terms (idx y)))
-    · intro y hy
-      have hh := hidx y hy
-      have ha : Pal ((terms (idx y)).getLastD 0 + m) := by
-        rw [← index_of_endpoint, hh.2]
-        exact hc y hy
-      have hf : m ∉ terms (idx y) := fun h ↦ hmiss (grow_history hh.1 h)
-      exact Finset.mem_range.mpr (Nat.lt_succ_of_le (next_le hm hf ha))
-    · intro y hy z hz he
-      have hi : idx y = idx z := injective_steps he
-      exact (hidx y hy).2.symm.trans ((congrArg (fun i ↦ a (i+1)) hi).trans (hidx z hz).2)
-  simpa using hle
-
 def Appears (y : ℕ) : Prop := ∃ n : ℕ, 1 ≤ n ∧ a n = y
-
-noncomputable def omittedUpTo (X : ℕ) : Finset ℕ := by
-  classical
-  exact (Finset.range (X+1)).filter (fun y ↦ ¬ Pal y ∧ ¬ Appears y)
-
-private theorem mem_omitted {y X : ℕ} : y ∈ omittedUpTo X ↔ y ≤ X ∧ ¬ Pal y ∧ ¬ Appears y := by
-  classical
-  simp [omittedUpTo]
-
-private theorem used_reflections_le {m : ℕ} (hm : ¬ Pal m) (hmiss : ¬ Appears m)
-    (P : Finset ℕ) (hp : ∀ p ∈ P, Pal p ∧ m ≤ p) (V : Finset ℕ) (hV : V ⊆ P)
-    (hv : ∀ p ∈ V, Appears (p-m)) : V.card ≤ m := by
-  classical
-  have hge {p : ℕ} (h : p ∈ V) : m ≤ p := (hp p (hV h)).2
-  calc V.card = (V.image (fun p ↦ p-m)).card := by
-         symm
-         apply Finset.card_image_of_injOn
-         intro p hp' q hq' he
-         have := hge hp'
-         have := hge hq'
-         dsimp at he
-         omega
-       _ ≤ m := by
-         apply visited_neighbor_bound hm hmiss
-         · intro y hy
-           obtain ⟨p,hp',rfl⟩ := Finset.mem_image.mp hy
-           obtain ⟨n, hn, he⟩ := hv p hp'
-           exact ⟨n-1, by rwa [Nat.sub_add_cancel hn]⟩
-         · intro y hy
-           obtain ⟨p,hp',rfl⟩ := Finset.mem_image.mp hy
-           rw [Nat.sub_add_cancel (hge hp')]
-           exact (hp p (hV hp')).1
-
-/-- Disjoint decimal blocks amplify a finite count of permanent omissions. -/
-theorem propagate_blocks {h X Y : ℕ} (P : Finset ℕ)
-    (hP : ∀ p ∈ P, Pal p ∧ 2*h ≤ (Nat.digits 10 p).length ∧ Y ≤ p % 10^h ∧ p ≤ X) :
-    (omittedUpTo Y).card * (P.card - Y) ≤ (omittedUpTo X).card := by
-  classical
-  let row (m : ℕ) := P.filter (fun p ↦ ¬ Appears (p-m))
-  have hrow (m : ℕ) (hm : m ∈ omittedUpTo Y) : P.card-Y ≤ (row m).card := by
-    obtain ⟨hY, hnp, hmiss⟩ := mem_omitted.mp hm
-    have hle := used_reflections_le hnp hmiss P
-      (fun p hp ↦ ⟨(hP p hp).1, hY.trans ((hP p hp).2.2.1.trans (Nat.mod_le _ _))⟩)
-      (P.filter (fun p ↦ Appears (p-m))) (Finset.filter_subset _ _)
-      (fun _ hp ↦ (Finset.mem_filter.mp hp).2)
-    have heq := Finset.card_filter_add_card_filter_not (s := P) (fun p ↦ Appears (p-m))
-    dsimp [row]
-    omega
-  calc (omittedUpTo Y).card * (P.card-Y) = ∑ _ ∈ omittedUpTo Y, (P.card-Y) := by simp
-       _ ≤ ∑ m ∈ omittedUpTo Y, (row m).card := Finset.sum_le_sum hrow
-       _ = ((omittedUpTo Y).sigma row).card := (Finset.card_sigma _ _).symm
-       _ ≤ (omittedUpTo X).card := by
-         apply Finset.card_le_card_of_injOn (fun z : Σ _m : ℕ, ℕ ↦ z.2-z.1)
-         · rintro ⟨m,p⟩ hz
-           obtain ⟨hm,hp⟩ := Finset.mem_sigma.mp hz
-           obtain ⟨hY,hnp,_⟩ := mem_omitted.mp hm
-           obtain ⟨hpP,hu⟩ := Finset.mem_filter.mp hp
-           obtain ⟨hpal,hlen,hrem,hX⟩ := hP p hpP
-           have hmpos : 0 < m := Nat.pos_of_ne_zero (fun he ↦ hnp (he ▸ (rfl : Pal 0)))
-           exact mem_omitted.mpr ⟨(Nat.sub_le _ _).trans hX,
-             (block_successor hpal hlen hmpos (hY.trans hrem)).1, hu⟩
-         · rintro ⟨m,p⟩ ha ⟨n,q⟩ hb he
-           obtain ⟨hm,hp⟩ := Finset.mem_sigma.mp ha
-           obtain ⟨hn,hq⟩ := Finset.mem_sigma.mp hb
-           have hpp := hP p (Finset.mem_filter.mp hp).1
-           have hqq := hP q (Finset.mem_filter.mp hq).1
-           have hmle : m ≤ p % 10^h := (mem_omitted.mp hm).1.trans hpp.2.2.1
-           have hnle : n ≤ q % 10^h := (mem_omitted.mp hn).1.trans hqq.2.2.1
-           change p-m = q-n at he
-           have hdiv := congrArg (fun x ↦ x / 10^h) he
-           rw [quotient_after_sub hmle, quotient_after_sub hnle] at hdiv
-           have hpq := unique_in_block hpp.1 hqq.1 hpp.2.1 hdiv
-           have hmp : m ≤ p := hmle.trans (Nat.mod_le _ _)
-           have hnq : n ≤ q := hnle.trans (Nat.mod_le _ _)
-           have hmn : m = n := by omega
-           cases hmn
-           cases hpq
-           rfl
 
 end PrivateResearch
 end OMA.S_oeis_a357045
@@ -689,11 +426,6 @@ def HasHistory (seen : ℕ → Prop) : Prop :=
 theorem full_history : HasHistory Appears := by
   rintro v ⟨n, hn, h⟩
   exact ⟨n-1, by rwa [Nat.sub_add_cancel hn], fun _ hm ↦ index_of_mem hm⟩
-
-theorem prefix_history (N : ℕ) : HasHistory (fun v ↦ v ∈ terms N) := by
-  intro v hv
-  obtain ⟨i, hi, h⟩ := index_in_history hv
-  exact ⟨i, h, fun _ hm ↦ grow_history hi hm⟩
 
 noncomputable def holes (seen : ℕ → Prop) (B : ℕ) : Finset ℕ := by
   classical
@@ -767,101 +499,6 @@ theorem forced_from_gap {i p m : ℕ} (hp : Pal p) (hm : ¬ Pal m) (hwidth : m �
     have := le_previousPal hnext hlt
     omega
   simp [terms, he]
-
-def GapExceptions (seen : ℕ → Prop) (ends : Finset ℕ) : Prop :=
-  ∀ p m, Pal p → ¬ Pal m → m ≤ width p → ¬ seen m → seen (p-m) → p-m ∈ ends
-
-theorem full_exceptions : GapExceptions Appears ∅ := by
-  rintro p m hp hm hw hmiss ⟨n, hn, hv⟩
-  have he : a (n-1+1) = p-m := by rwa [Nat.sub_add_cancel hn]
-  exact (hmiss (index_of_mem (forced_from_gap hp hm hw he))).elim
-
-theorem prefix_exceptions (N : ℕ) : GapExceptions (fun v ↦ v ∈ terms N) {a (N+1)} := by
-  intro p m hp hm hw hmiss hy
-  obtain ⟨i, hi, ha⟩ := index_in_history hy
-  rcases hi.lt_or_eq with h | rfl
-  · exact (hmiss (grow_history h (forced_from_gap hp hm hw ha))).elim
-  · exact Finset.mem_singleton.mpr ha.symm
-
-/-- Every reflected omission stays omitted, except possibly the last endpoint of a prefix. -/
-theorem gap_recurrence {seen : ℕ → Prop} {ends : Finset ℕ}
-    (exceptional : GapExceptions seen ends) (X B : ℕ) :
-    ∑ p ∈ centers X, (holes seen (min (width p) B)).card ≤
-      (holes seen X).card + ends.card := by
-  classical
-  let cells := (centers X).sigma (fun p ↦ holes seen (min (width p) B))
-  let point (z : Σ _ : ℕ, ℕ) := z.1-z.2
-  have cell {z : Σ _ : ℕ, ℕ} (hz : z ∈ cells) :
-      z.1 ≤ X ∧ Pal z.1 ∧ z.2 ∈ holes seen B ∧
-        previousPal z.1 < point z ∧ point z < z.1 ∧ z.2 ≤ z.1 := by
-    obtain ⟨hp, hm⟩ := Finset.mem_sigma.mp hz
-    obtain ⟨⟨_, hX⟩, hc⟩ := mem_centers.mp hp
-    obtain ⟨hw, hnp, hu⟩ := mem_holes.mp hm
-    have hpos : 0 < z.2 := Nat.pos_of_ne_zero (fun h ↦ hnp (h ▸ (rfl : Pal 0)))
-    exact ⟨hX, hc, mem_holes.mpr ⟨le_trans hw (min_le_right _ _), hnp, hu⟩,
-      in_gap hpos (le_trans hw (min_le_left _ _))⟩
-  have hinj : Set.InjOn point cells := by
-    rintro ⟨p,m⟩ ha ⟨q,n⟩ hb he
-    obtain ⟨_, hpal, _, hpm, hmp, hmle⟩ := cell ha
-    obtain ⟨_, hqal, _, hqn, hnq, hnle⟩ := cell hb
-    change p-m = q-n at he
-    dsimp [point] at hpm hmp hqn hnq hmle hnle hpal hqal
-    have hpq : p = q := by
-      rcases lt_trichotomy p q with h | h | h
-      · have := le_previousPal hpal h
-        omega
-      · exact h
-      · have := le_previousPal hqal h
-        omega
-    subst q
-    have : m = n := by omega
-    subst n
-    rfl
-  let pts := cells.image point
-  have counted : (∑ p ∈ centers X, (holes seen (min (width p) B)).card) = pts.card := by
-    rw [show pts.card = cells.card from Finset.card_image_of_injOn hinj, Finset.card_sigma]
-  have hvis : (pts.filter seen).card ≤ ends.card := by
-    apply Finset.card_le_card
-    intro y hy
-    obtain ⟨hp, hs⟩ := Finset.mem_filter.mp hy
-    obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hp
-    obtain ⟨_, hc, _, _, _, _⟩ := cell hz
-    obtain ⟨hw, hm, hmiss⟩ := mem_holes.mp (Finset.mem_sigma.mp hz).2
-    exact exceptional z.1 z.2 hc hm (hw.trans (min_le_left _ _)) hmiss hs
-  have hfree : (pts.filter (fun y ↦ ¬ seen y)).card ≤ (holes seen X).card := by
-    apply Finset.card_le_card
-    intro y hy
-    obtain ⟨hp, hs⟩ := Finset.mem_filter.mp hy
-    obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hp
-    obtain ⟨hX, _, _, hl, hu, _⟩ := cell hz
-    exact mem_holes.mpr ⟨hu.le.trans hX, fun h ↦ hl.not_ge (le_previousPal h hu), hs⟩
-  have hsplit := Finset.card_filter_add_card_filter_not (s := pts) seen
-  omega
-
-theorem permanent_gap_sum (X : ℕ) :
-    ∑ p ∈ centers X, (holes Appears (width p)).card ≤ (holes Appears X).card := by
-  have h := gap_recurrence full_exceptions X X
-  simpa only [Finset.card_empty, Nat.add_zero] using
-    (calc ∑ p ∈ centers X, (holes Appears (width p)).card =
-            ∑ p ∈ centers X, (holes Appears (min (width p) X)).card := by
-              apply Finset.sum_congr rfl
-              intro p hp
-              have hw : width p ≤ p := Nat.sub_le _ _
-              rw [min_eq_left (hw.trans (mem_centers.mp hp).1.2)]
-          _ ≤ _ := h)
-
-theorem prefix_gap_sum (N X : ℕ) :
-    ∑ p ∈ centers X, (holes (fun v ↦ v ∈ terms N) (width p)).card ≤
-      (holes (fun v ↦ v ∈ terms N) X).card + 1 := by
-  have h := gap_recurrence (prefix_exceptions N) X X
-  simpa only [Finset.card_singleton] using
-    (calc ∑ p ∈ centers X, (holes (fun v ↦ v ∈ terms N) (width p)).card =
-            ∑ p ∈ centers X, (holes (fun v ↦ v ∈ terms N) (min (width p) X)).card := by
-              apply Finset.sum_congr rfl
-              intro p hp
-              have hw : width p ≤ p := Nat.sub_le _ _
-              rw [min_eq_left (hw.trans (mem_centers.mp hp).1.2)]
-          _ ≤ _ := h)
 
 end OMA.S_oeis_a357045.PrivateResearch.OmissionDensity
 
@@ -973,69 +610,6 @@ theorem distance_sq_le (x : ℕ) : (nearestDistance x) ^ 2 ≤ 10 * x := by
       rw [← pow_mul]
       exact Nat.pow_le_pow_right (by decide) (by omega)
     _ ≤ 10 * x := Nat.base_pow_length_digits_le 10 x (by decide) hx
-
-theorem power_two_distance_sq (n : ℕ) : (nearestDistance (2 ^ n)) ^ 2 ≤ 10 * 2 ^ n :=
-  distance_sq_le _
-
-/-- Even decimal length rules out palindromic powers when the root is prime to 11. -/
-theorem not_pal_of_even_length {b k : ℕ} (hb : ¬ 11 ∣ b)
-    (hlen : Even (Nat.digits 10 (b ^ k)).length) : ¬ (Nat.digits 10 (b ^ k)).Palindrome :=
-  fun h => hb ((by decide : Nat.Prime 11).dvd_of_dvd_pow (Nat.eleven_dvd_of_palindrome h hlen))
-
-/-- These are precisely the divisibility-minimal exponents at least five. -/
-def BasicExponent (d : ℕ) : Prop := d = 6 ∨ d = 8 ∨ d = 9 ∨ d.Prime ∧ 5 ≤ d
-
-private theorem basic_divisor (k : ℕ) (hk : 5 ≤ k) : ∃ d, BasicExponent d ∧ d ∣ k := by
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
-    let p := k.minFac
-    have hp : p.Prime := Nat.minFac_prime (by omega)
-    have hpd : p ∣ k := Nat.minFac_dvd k
-    by_cases hlarge : 5 ≤ p
-    · exact ⟨p, Or.inr (Or.inr (Or.inr ⟨hp, hlarge⟩)), hpd⟩
-    obtain ⟨m, hm⟩ := hpd
-    have hp_small : p = 2 ∨ p = 3 := by
-      have := hp.two_le
-      have hn : p ≠ 4 := fun h => (by decide : ¬ Nat.Prime 4) (h ▸ hp)
-      omega
-    have hm_pos : 0 < m := by
-      by_contra! hz
-      have : m = 0 := by omega
-      simp [this] at hm
-      omega
-    have less : m < k := by
-      rcases hp_small with he | he <;> rw [hm, he] <;> omega
-    by_cases hrec : 5 ≤ m
-    · obtain ⟨d, hd, hdm⟩ := ih m less hrec
-      exact ⟨d, hd, hdm.trans ⟨p, by simpa [Nat.mul_comm] using hm⟩⟩
-    · rcases hp_small with he | he <;> rw [he] at hm <;> subst k <;>
-        interval_cases m <;> first
-        | omega
-        | exact ⟨6, Or.inl rfl, by decide⟩
-        | exact ⟨8, Or.inr (Or.inl rfl), by decide⟩
-        | exact ⟨9, Or.inr (Or.inr (Or.inl rfl)), by decide⟩
-
-/-- The left side reproduces the full merged statement. -/
-theorem simmons_iff_basic :
-    (∀ b k : ℕ, 2 ≤ b → 5 ≤ k → ¬ (Nat.digits 10 (b ^ k)).Palindrome) ↔
-    (∀ b d : ℕ, 2 ≤ b → BasicExponent d → ¬ (Nat.digits 10 (b ^ d)).Palindrome) := by
-  constructor
-  · intro h b d hb hd
-    apply h b d hb
-    rcases hd with h | h | h | ⟨_, h⟩ <;> omega
-  · intro h b k hb hk
-    obtain ⟨d, hd, m, hm⟩ := basic_divisor k hk
-    have hm_pos : 0 < m := by
-      by_contra! hz
-      have : m = 0 := by omega
-      simp [this] at hm
-      omega
-    have hbpow : 2 ≤ b ^ m := by
-      calc
-        2 ≤ b ^ 1 := by simpa using hb
-        _ ≤ b ^ m := Nat.pow_le_pow_right (by omega) hm_pos
-    simpa [hm, Nat.mul_comm d m, pow_mul] using h (b ^ m) d hbpow hd
-
 
 end A393111
 
@@ -1246,12 +820,6 @@ namespace OMA.S_oeis_a357045.PrivateResearch.OmissionDensity
 /-- A nonpalindrome omitted by the full greedy walk. -/
 def PermanentlyOmitted (x : ℕ) : Prop := ¬ Pal x ∧ ¬ Appears x
 
-/-- Every sufficiently large palindrome has an omitted marker within L on each side. -/
-def PalMarkers (T L : ℕ) : Prop :=
-  ∀ p : ℕ, T ≤ p → Pal p →
-    (∃ x : ℕ, x ≤ p ∧ p ≤ x + L ∧ PermanentlyOmitted x) ∧
-    (∃ y : ℕ, p ≤ y ∧ y ≤ p + L ∧ PermanentlyOmitted y)
-
 /-- Reflecting an omitted nonpalindrome inside an open palindrome gap forces another omission. -/
 theorem reflect_omitted {q m : ℕ} (hq : Pal q) (hm : PermanentlyOmitted m) (hw : m ≤ width q) :
     PermanentlyOmitted (q-m) := by
@@ -1268,7 +836,7 @@ private theorem next_pal_after (b : ℕ) :
     ∃ q : ℕ, b < q ∧ Pal q ∧ ∀ p, b < p → Pal p → q ≤ p := by
   classical
   have existsPal : ∃ q : ℕ, b < q ∧ Pal q := by
-    obtain ⟨y, hy, _, hp⟩ := successor_above 1 b (by decide)
+    obtain ⟨y, hy, _, hp⟩ := successor_above 1 b
     exact ⟨1+y, by omega, hp⟩
   exact ⟨Nat.find existsPal, (Nat.find_spec existsPal).1, (Nat.find_spec existsPal).2,
     fun p hp hpal ↦ Nat.find_min' existsPal ⟨hp,hpal⟩⟩
@@ -1293,111 +861,6 @@ theorem eventually_width_lt_previous :
   have hnat : 2*width q+1 < q := by exact_mod_cast htwo
   unfold width at *
   omega
-
-/-- Uniform markers and shrinking gaps put an omitted value in every interval of a fixed size. -/
-theorem syndetic_of_markers {T L : ℕ} (markers : PalMarkers T L)
-    {T' : ℕ} (shrink : ∀ q ≥ T', Pal q → width q < previousPal q) :
-    ∃ K : ℕ, ∀ u : ℕ, ∃ x, u ≤ x ∧ x ≤ u+K ∧ PermanentlyOmitted x := by
-  classical
-  obtain ⟨P, hPlarge, hPpal, _⟩ := next_pal_after (max T T')
-  let K := P+2*L+2
-  have aux (v : ℕ) : ∀ u ≤ v,
-      (∀ x, u ≤ x → x ≤ v → ¬ PermanentlyOmitted x) → v < u+K := by
-    induction v using Nat.strong_induction_on with
-    | h v ih =>
-      intro u huv hav
-      by_cases hv : v ≤ P
-      · dsimp [K]
-        omega
-      by_cases hc : ∃ p : ℕ, u ≤ p ∧ p ≤ v ∧ Pal p
-      · obtain ⟨p,hup,hpv,hpal⟩ := hc
-        have high : ∃ p : ℕ, u ≤ p ∧ p ≤ v ∧ T ≤ p ∧ Pal p := by
-          by_cases hp : P ≤ p
-          · exact ⟨p,hup,hpv,by omega,hpal⟩
-          · exact ⟨P,by omega,by omega,by omega,hPpal⟩
-        obtain ⟨p,hup,hpv,hTp,hpal⟩ := high
-        obtain ⟨⟨l,hlp,hpl,hml⟩,⟨r,hpr,hrp,hmr⟩⟩ := markers p hTp hpal
-        have hleft : ¬ u ≤ l := fun h ↦ hav l h (by omega) hml
-        have hright : ¬ r ≤ v := fun h ↦ hav r (by omega) h hmr
-        dsimp [K]
-        omega
-      · obtain ⟨q,hvq,hq,least⟩ := next_pal_after v
-        have hpos : 0 < u := by
-          by_contra! h
-          exact hc ⟨0,by omega,by omega,rfl⟩
-        have hprev : previousPal q < u := by
-          have hb : previousPal q ≤ u-1 := by
-            unfold previousPal
-            apply Finset.sup_le
-            intro p hp
-            obtain ⟨hinner,hpal⟩ := Finset.mem_filter.mp hp
-            have hpq := Finset.mem_range.mp hinner
-            have hpv : p ≤ v := by
-              by_contra! h
-              exact (Nat.not_le.mpr hpq) (least p h hpal)
-            have hlt : ¬ u ≤ p := fun h ↦ hc ⟨p,h,hpv,hpal⟩
-            change p ≤ u-1
-            omega
-          omega
-        have hw := shrink q (by omega) hq
-        have hsize : q-u ≤ width q := by unfold width; omega
-        have hdec : q-u < v := by omega
-        have hreflect : ∀ x, q-v ≤ x → x ≤ q-u → ¬ PermanentlyOmitted x := by
-          intro x hlo hhi hm
-          have hmiss := reflect_omitted hq hm (hhi.trans hsize)
-          exact hav (q-x) (by omega) (by omega) hmiss
-        have hi := ih (q-u) hdec (q-v) (by omega) hreflect
-        omega
-  refine ⟨K, ?_⟩
-  intro u
-  by_contra! hn
-  have hbad := aux (u+K) u (by omega) hn
-  omega
-
-/-- The walk visits blocks of every prescribed finite span. -/
-def VisitedBlocks : Prop :=
-  ∀ k : ℕ, ∃ u : ℕ, ∀ x, u ≤ x → x ≤ u+k → Appears x
-
-private theorem palindrome_free_blocks (k : ℕ) :
-    ∃ u : ℕ, ∀ x, u ≤ x → x ≤ u+k → ¬ Pal x := by
-  let h := 2*k+3
-  let b := 10^h
-  let A := b*b
-  have plenty : 2*k+3 < b := Nat.lt_pow_self (by decide)
-  have bpos : 0 < b := by dsimp [b]; positivity
-  have threshold : 10^(2*h) = A := by dsimp [A,b]; rw [two_mul, pow_add]
-  have block {x : ℕ} (hx : A ≤ x) (he : x ≤ A+2*k+2) : x / 10^h = b := by
-    change x / b = b
-    have hlt : x-A < b := by omega
-    conv_lhs => rw [show x = (x-A) + b*b by change x = (x-A)+A; omega]
-    rw [Nat.add_mul_div_left _ _ bpos, Nat.div_eq_of_lt hlt, Nat.zero_add]
-  by_cases first : ∃ p : ℕ, A ≤ p ∧ p ≤ A+k ∧ Pal p
-  · obtain ⟨p,hpA,hpk,hpal⟩ := first
-    have hlen := (Nat.lt_digits_length_iff (b := 10) (by decide) p).2
-      (threshold.trans_le hpA)
-    refine ⟨A+k+1, ?_⟩
-    intro x hx hxk hpalx
-    have eq := unique_in_block (h := h) hpal hpalx hlen.le
-      ((block hpA (by omega)).trans (block (by omega) (by omega)).symm)
-    omega
-  · exact ⟨A,fun x hx hxk hp ↦ first ⟨x,hx,hxk,hp⟩⟩
-
-/-- The marker statement is the only remaining geometric premise of the visited-block criterion. -/
-theorem coverage_iff_visited_blocks
-    (markers : ∀ m : ℕ, PermanentlyOmitted m → ∃ T L : ℕ, PalMarkers T L) :
-    (∀ m : ℕ, ¬ Pal m → ∃ n : ℕ, 1 ≤ n ∧ a n = m) ↔ VisitedBlocks := by
-  constructor
-  · intro allhit k
-    obtain ⟨u,hu⟩ := palindrome_free_blocks k
-    exact ⟨u, fun x hxl hxu ↦ allhit x (hu x hxl hxu)⟩
-  · intro blocks m hnp
-    by_contra hmiss
-    obtain ⟨T,L,hmarkers⟩ := markers m ⟨hnp,hmiss⟩
-    obtain ⟨T',shrink⟩ := eventually_width_lt_previous
-    obtain ⟨K,hK⟩ := syndetic_of_markers hmarkers shrink
-    obtain ⟨u,hu⟩ := blocks K
-    obtain ⟨x,hxu,hxK,hole⟩ := hK u
-    exact hole.2 (hu x hxu hxK)
 
 end OMA.S_oeis_a357045.PrivateResearch.OmissionDensity
 
@@ -1544,7 +1007,6 @@ theorem consecutive_palindrome_gap_spectrum {p q : ℕ} (hp : Pal p) (hq : Pal q
   obtain ⟨j,hj⟩ := gap_within_length m hr hp hq hlt empty (by change 2*(m+1)≤d; omega) low high
   exact ⟨j,Or.inr hj⟩
 
-
 end OMA.S_oeis_a357045.PrivateResearch
 
 end
@@ -1576,7 +1038,7 @@ private def PairProperty (d : ℕ) : Prop := ∀ B : ℕ, ∃ h p : ℕ,
 
 private def frame (c d e : ℕ) : List ℕ := [c] ++ List.replicate e d ++ [c]
 
-private theorem frame_digits (c d e : ℕ) (hc : c < 10) (hpos : 0 < c) (hd : d < 10) :
+private theorem frame_digits (c d e : ℕ) (hc : c < 10) (hpos : 0 < c) (hd : d < 10 := by decide) :
     Nat.digits 10 (Nat.ofDigits 10 (frame c d e)) = frame c d e := by
   apply Nat.digits_ofDigits 10 (by decide)
   · intro n hn
@@ -1589,7 +1051,7 @@ private theorem nines_value (e : ℕ) : Nat.ofDigits 10 (List.replicate e 9) + 1
   | zero => simp
   | succ n ih => rw [List.replicate_succ, Nat.ofDigits_cons, pow_succ, ← ih]; omega
 
-private theorem numeric_nines (c e : ℕ) (hc : c ≤ 10) :
+private theorem numeric_nines (c e : ℕ) (hc : c ≤ 10 := by decide) :
     Nat.ofDigits 10 (frame c 9 e) + (10-c) = (c+1)*10^(e+1) := by
   have h := nines_value e
   have hsub : 10-c+c=10 := Nat.sub_add_cancel hc
@@ -1600,7 +1062,7 @@ private theorem numeric_zeros (c e : ℕ) : Nat.ofDigits 10 (frame c 0 e) = c*10
   simp [frame,Nat.ofDigits_append,Nat.ofDigits_cons,pow_succ]
   ring
 
-private theorem frame_pal (c d e : ℕ) (hc : c < 10) (hpos : 0 < c) (hd : d < 10) :
+private theorem frame_pal (c d e : ℕ) (hc : c < 10 := by decide) (hpos : 0 < c := by decide) (hd : d < 10 := by decide) :
     Pal (Nat.ofDigits 10 (frame c d e)) := by
   unfold Pal
   rw [frame_digits c d e hc hpos hd]
@@ -1622,7 +1084,7 @@ private theorem pair_two : PairProperty 2 := by
   let p := Nat.ofDigits 10 (frame 9 9 (2*h))
   let q := Nat.ofDigits 10 (frame 1 0 (2*h+1))
   have left : p+1 = 10^(2*h+2) := by
-    have e := numeric_nines 9 (2*h) (by decide)
+    have e := numeric_nines 9 (2*h)
     change p+1=10^(2*h+1+1)
     rw [pow_succ]; simpa [p,Nat.mul_comm] using e
   have right : q = 10^(2*h+2)+1 := by simpa [q] using numeric_zeros 1 (2*h+1)
@@ -1631,9 +1093,9 @@ private theorem pair_two : PairProperty 2 := by
   have K : h < 10^h := Nat.lt_pow_self (by decide)
   have div : 10^h ∣ p+1 := by rw [left]; exact pow_dvd_pow 10 (by omega)
   have remain := large_remainder div (by decide : 0<1) (by omega)
-  refine ⟨h,p,?_,frame_pal 9 9 (2*h) (by decide) (by decide) (by decide),hpq ▸ frame_pal 1 0 (2*h+1) (by decide) (by decide) (by decide),?_,?_⟩
+  refine ⟨h,p,?_,frame_pal 9 9 (2*h),hpq ▸ frame_pal 1 0 (2*h+1),?_,?_⟩
   · have := Nat.mod_le p (10^h); omega
-  · rw [show Nat.digits 10 p = frame 9 9 (2*h) from frame_digits _ _ _ (by decide) (by decide) (by decide)]; simp [frame]; omega
+  · rw [show Nat.digits 10 p = frame 9 9 (2*h) from frame_digits _ _ _ (by decide) (by decide)]; simp [frame]; omega
   · omega
 
 private theorem pair_eleven : PairProperty 11 := by
@@ -1641,16 +1103,16 @@ private theorem pair_eleven : PairProperty 11 := by
   let h := B+12
   let p := Nat.ofDigits 10 (frame 1 9 (2*h))
   let q := Nat.ofDigits 10 (frame 2 0 (2*h))
-  have left : p+9 = 2*10^(2*h+1) := numeric_nines 1 (2*h) (by decide)
+  have left : p+9 = 2*10^(2*h+1) := numeric_nines 1 (2*h)
   have right : q = 2*10^(2*h+1)+2 := numeric_zeros 2 (2*h)
   have hpq : p+11=q := by omega
   have eh : B+12=h := rfl
   have K : h < 10^h := Nat.lt_pow_self (by decide)
   have div : 10^h ∣ p+9 := by rw [left]; exact dvd_mul_of_dvd_right (pow_dvd_pow 10 (by omega)) 2
   have remain := large_remainder div (by decide : 0<9) (by omega)
-  refine ⟨h,p,?_,frame_pal 1 9 (2*h) (by decide) (by decide) (by decide),hpq ▸ frame_pal 2 0 (2*h) (by decide) (by decide) (by decide),?_,?_⟩
+  refine ⟨h,p,?_,frame_pal 1 9 (2*h),hpq ▸ frame_pal 2 0 (2*h),?_,?_⟩
   · have := Nat.mod_le p (10^h); omega
-  · rw [show Nat.digits 10 p = frame 1 9 (2*h) from frame_digits _ _ _ (by decide) (by decide) (by decide)]; simp [frame]; omega
+  · rw [show Nat.digits 10 p = frame 1 9 (2*h) from frame_digits _ _ _ (by decide) (by decide)]; simp [frame]; omega
   · omega
 
 private theorem reflect_pair {d k : ℕ} (pair : PairProperty d) (A : Fin k → ℕ)
@@ -1726,17 +1188,6 @@ theorem omitted_arbitrarily_long_intervals {m : ℕ} (hm : Hole m) (L T : ℕ) :
   · have i : (j-1)/2 ≤ L+11 := by omega
     have eq : a+10+j = a+2*((j-1)/2)+11 := by omega
     rw [eq]; exact (H _ i).2
-
-/-- Hitting every interval of one fixed length sufficiently far out suffices to prove
-that the exact greedy sequence contains every non-palindrome. -/
-theorem coverage_of_eventual_bounded_gaps (L T : ℕ)
-    (h : ∀ a > T, ∃ j < L, Appears (a+j)) :
-    ∀ m : ℕ, ¬ Pal m → ∃ n : ℕ, 1 ≤ n ∧ OMA.S_oeis_a357045.a n = m := by
-  intro m hnp
-  by_contra hm
-  obtain ⟨x,hx,H⟩ := omitted_arbitrarily_long_intervals (m:=m) ⟨hnp,hm⟩ L T
-  obtain ⟨j,hj,hocc⟩ := h x hx
-  exact (H j hj).2 hocc
 
 end OmissionIntervals
 end OMA.S_oeis_a357045.PrivateResearch
@@ -1859,7 +1310,7 @@ private theorem predecessor_pair {q : ℕ} (hp : Pal q) (hpos : 0 < q) :
 
 private theorem successor_pair {p : ℕ} (hp : Pal p) : ∃ q, AdjacentPair p q := by
   classical
-  obtain ⟨y, hy, _, hpal⟩ := successor_above 1 p (by decide)
+  obtain ⟨y, hy, _, hpal⟩ := successor_above 1 p
   have existsPal : ∃ q : ℕ, p < q ∧ Pal q := ⟨1+y,by omega,hpal⟩
   obtain ⟨hgt,hq⟩ := Nat.find_spec existsPal
   exact ⟨Nat.find existsPal,⟨hp,hq,hgt,
@@ -1882,7 +1333,7 @@ private theorem adjacent_width {p q : ℕ} (g : AdjacentPair p q) :
 /-- A short interval above the half-prefix threshold cannot contain three palindromes. -/
 private theorem no_three_in_short_interval {p q r f : ℕ}
     (hp : Pal p) (hq : Pal q) (hr : Pal r) (hpq : p < q) (hqr : q < r)
-    (hhi : 10^(2*f) ≤ p) (hshort : r < p+10^f) : False := by
+    (hhi : 10^(2*f) ≤ p := by change Z ≤ b; omega) (hshort : r < p+10^f := by omega) : False := by
   have hpLen := ((Nat.lt_digits_length_iff (b := 10) (by decide) p).2 hhi).le
   have hqLen := ((Nat.lt_digits_length_iff (b := 10) (by decide) q).2 (hhi.trans hpq.le)).le
   have bpos : 0 < 10^f := by positivity
@@ -1894,91 +1345,6 @@ private theorem no_three_in_short_interval {p q r f : ℕ}
   rw [Nat.add_div_right _ bpos] at upper
   omega
 
-/-- The decimal gap spectrum and its explicit markers give omitted markers beside every large palindrome. -/
-theorem palMarkers_of_width_markers
-    (arithmetic : ∀ m : ℕ, ∃ M : ℕ, m ≤ M ∧ ∀ d ≥ M,
-      (∃ j : ℕ, d+1 = 10^j ∨ d+1 = 11*10^j) →
-      ∃ z : ℕ, Pal z ∧ m ≤ width z ∧ z ≤ d ∧ d ≤ z+98)
-    (spectrum : ∀ {p q : ℕ}, Pal p → Pal q → p < q →
-      (∀ x, p < x → x < q → ¬ Pal x) →
-      ∃ j : ℕ, q-p = 2 ∨ q-p = 10^j ∨ q-p = 11*10^j) :
-    ∀ m : ℕ, PermanentlyOmitted m → ∃ T L : ℕ, PalMarkers T L := by
-  intro m hm
-  obtain ⟨N,hmN,arith⟩ := arithmetic m
-  let M := max N 2
-  let f := Nat.log 10 (2*M+1)+1
-  let Z := 10^(2*f)
-  have hZ : 0 < Z := by dsimp [Z]; positivity
-  have hM : N ≤ M := le_max_left _ _
-  have hM2 : 2 ≤ M := le_max_right _ _
-  have hB : 2*M+1 < 10^f := Nat.lt_pow_succ_log_self (by decide) _
-  have edges {p q : ℕ} (g : AdjacentPair p q) (hwide : M ≤ width q) :
-      (∃ x : ℕ, p ≤ x ∧ x ≤ p+(m+99) ∧ PermanentlyOmitted x) ∧
-      (∃ y : ℕ, y ≤ q ∧ q ≤ y+m ∧ PermanentlyOmitted y) := by
-    have hw := adjacent_width g
-    have hpq := g.lt
-    obtain ⟨j,hj⟩ := spectrum g.lower g.upper hpq g.empty
-    have choices : ∃ j : ℕ, width q+1 = 10^j ∨ width q+1 = 11*10^j := by
-      refine ⟨j, ?_⟩
-      rcases hj with hn | hn | hn
-      · omega
-      · left; omega
-      · right; omega
-    obtain ⟨z,hz,hmz,hzd,hdz⟩ := arith (width q) (hM.trans hwide) choices
-    have bb : PermanentlyOmitted (z-m) := reflect_omitted hz hm hmz
-    have zz : m ≤ z := hmz.trans (Nat.sub_le _ _)
-    have hfoot := reflect_omitted g.upper bb (show z-m ≤ width q by omega)
-    have hhead := reflect_omitted g.upper hm (hmN.trans (hM.trans hwide))
-    exact ⟨⟨q-(z-m),by omega,by omega,hfoot⟩,⟨q-m,by omega,by omega,hhead⟩⟩
-  refine ⟨Z+2*M+1, M+m+99, ?_⟩
-  intro p hp hpal
-  constructor
-  · obtain ⟨a,ga⟩ := predecessor_pair hpal (by omega)
-    by_cases hwide : M ≤ width p
-    · obtain ⟨x,hxp,hpx,hmiss⟩ := (edges ga hwide).2
-      exact ⟨x,hxp,by omega,hmiss⟩
-    · have hpw := adjacent_width ga
-      have hap := ga.lt
-      obtain ⟨b,gb⟩ := predecessor_pair ga.lower (by omega)
-      have hwide' : M ≤ width a := by
-        by_contra! hsmall
-        have haw := adjacent_width gb
-        have hba := gb.lt
-        exact no_three_in_short_interval (f := f) gb.lower ga.lower hpal hba hap
-          (by change Z ≤ b; omega) (by omega)
-      obtain ⟨x,hxa,hax,hmiss⟩ := (edges gb hwide').2
-      exact ⟨x,by omega,by omega,hmiss⟩
-  · obtain ⟨a,ga⟩ := successor_pair hpal
-    by_cases hwide : M ≤ width a
-    · obtain ⟨x,hpx,hxp,hmiss⟩ := (edges ga hwide).1
-      exact ⟨x,hpx,by omega,hmiss⟩
-    · have haw := adjacent_width ga
-      have hpa := ga.lt
-      obtain ⟨b,gb⟩ := successor_pair ga.upper
-      have hwide' : M ≤ width b := by
-        by_contra! hsmall
-        have hbw := adjacent_width gb
-        have hab := gb.lt
-        exact no_three_in_short_interval (f := f) hpal ga.upper gb.upper hpa hab
-          (by change Z ≤ p; omega) (by omega)
-      obtain ⟨x,hax,hxa,hmiss⟩ := (edges gb hwide').1
-      exact ⟨x,by omega,by omega,hmiss⟩
-
-/-- A single permanently omitted nonpalindrome forces a permanent omission in every sufficiently long interval. -/
-theorem omissions_in_all_long_intervals {m : ℕ} (hm : PermanentlyOmitted m) :
-    ∃ K : ℕ, ∀ u : ℕ, ∃ x, u ≤ x ∧ x ≤ u+K ∧ PermanentlyOmitted x := by
-  obtain ⟨T, L, hmark⟩ :=
-    palMarkers_of_width_markers marker_at_width consecutive_palindrome_gap_spectrum m hm
-  obtain ⟨T', shrink⟩ := eventually_width_lt_previous
-  exact syndetic_of_markers hmark shrink
-
-/-- No geometric premises remain. The right side asks for blocks of consecutive values
-anywhere in the range, in any order of appearance. -/
-theorem original_iff_visited_blocks :
-    (∀ m : ℕ, ¬ Pal m → ∃ n : ℕ, 1 ≤ n ∧ a n = m) ↔ VisitedBlocks :=
-  coverage_iff_visited_blocks (palMarkers_of_width_markers marker_at_width
-    consecutive_palindrome_gap_spectrum)
-
 end OMA.S_oeis_a357045.PrivateResearch.OmissionDensity
 
 end
@@ -1986,7 +1352,6 @@ end
 section
 
 namespace OMA.S_oeis_a357045.PrivateResearch.OmissionDensity
-
 
 private def InResidue90 (r x : ℕ) : Prop := PermanentlyOmitted x ∧ x % 90 = r % 90
 
@@ -2056,7 +1421,6 @@ private theorem pal_markers90 {m : ℕ} (hm : PermanentlyOmitted m) :
         have haw := adjacent_width gb
         have hba := (AdjacentPair.lt gb)
         exact no_three_in_short_interval (f := f) (AdjacentPair.lower gb) (AdjacentPair.lower ga) hpal hba hap
-          (by change Z ≤ b; omega) (by omega)
       obtain ⟨x,hxa,hax,hmiss⟩ := (edges gb hwide' r).2
       exact ⟨x,by omega,by omega,hmiss⟩
   · obtain ⟨a,ga⟩ := successor_pair hpal
@@ -2070,8 +1434,7 @@ private theorem pal_markers90 {m : ℕ} (hm : PermanentlyOmitted m) :
         by_contra! hsmall
         have hbw := adjacent_width gb
         have hab := (AdjacentPair.lt gb)
-        exact no_three_in_short_interval (f := f) hpal (AdjacentPair.upper ga) (AdjacentPair.upper gb) hpa hab
-          (by change Z ≤ p; omega) (by omega)
+        exact no_three_in_short_interval (f := f) hpal (AdjacentPair.upper ga) (AdjacentPair.upper gb) hpa hab (by change Z ≤ p; omega)
       obtain ⟨x,hax,hxa,hmiss⟩ := (edges gb hwide' r).1
       exact ⟨x,by omega,by omega,hmiss⟩
 
@@ -2136,7 +1499,6 @@ theorem omissions_syndetic_mod90 {m : ℕ} (hm : PermanentlyOmitted m) :
   by_contra! hn
   have hbad := aux (u+K) r u (by omega) (fun x hl hr h ↦ hn x hl hr h.1 h.2)
   omega
-
 
 end OMA.S_oeis_a357045.PrivateResearch.OmissionDensity
 
@@ -2253,7 +1615,6 @@ private theorem omitted_between_mirrors {x p q w u : ℕ} (pp : Pal p) (pq : Pal
     · have := unique_in_block pv pq L (by omega)
       omega
 
-
 private theorem reverseBlock_zero (d : ℕ) : reverseBlock d 0=0 := by
   induction d with
   | zero => rfl
@@ -2340,7 +1701,6 @@ private theorem tail_witness {e d r t a c b : ℕ} (hr : r=1 ∨ r=10)
   · exact Or.inl ⟨by omega,by simpa only [Nat.add_sub_add_left] using hh⟩
   · exact Or.inr ⟨by omega,by convert hh using 1; dsimp [B,w]; omega⟩
 
-
 private theorem realize_fiber {K e d r a c b R : ℕ}
     (sync : ∀ a : ℕ, ∃ i ≤ K, PermanentlyOmitted (a+90*i))
     (ePos : 0<e) (space : 90*K+100<10^e) (hr : r=1 ∨ r=10)
@@ -2412,7 +1772,6 @@ private theorem realize_fiber {K e d r a c b R : ℕ}
     have bs : bound=B+upperTail e d r a c := if_neg sign
     rw [bs] at hhit
     exact Or.inr ⟨by change A+u<b; dsimp only [u]; rw [ts]; omega, hhit⟩
-
 
 private theorem large_scale_representative {K e j R : ℕ}
     (sync : ∀ a : ℕ, ∃ i ≤ K, PermanentlyOmitted (a+90*i))
@@ -2502,7 +1861,6 @@ theorem small_representatives_of_omission {m : ℕ} (hm : PermanentlyOmitted m) 
   refine ⟨(x-a)/90,by omega,?_⟩
   have ex : a+90*((x-a)/90)=x := by omega
   rwa [ex]
-
 
 end OMA.S_oeis_a357045.PrivateResearch.OmissionDensity
 
@@ -2721,13 +2079,6 @@ theorem selectedDigit_lt (x : Fin 10) (v : Fin 5) : selectedDigit x v < 10 := by
   unfold selectedDigit
   split <;> omega
 
-/-- The outgoing borrow is independent of both the choice and incoming borrow. -/
-theorem selectedDigit_borrow (x : Fin 10) (v : Fin 5) (c : ℕ) (hc : c ≤ 1) :
-    selectedDigit x v < x.val + c ↔ 5 ≤ x.val := by
-  have hv := v.isLt
-  unfold selectedDigit
-  split <;> omega
-
 theorem selectedDigit_dist (x : Fin 10) (v : Fin 5) :
     selectedDigit x v = selectedDigit x 0 + v.val := by simp [selectedDigit]
 
@@ -2796,37 +2147,8 @@ theorem output_progression {lo hi j tail z₀ : ℕ} (hfit : Fits lo hi j tail z
 def row {lo hi : ℕ} (j tail z₀ : ℕ) (a : RowIndex lo hi) : Finset ℕ :=
   Finset.univ.image (output j tail z₀ a)
 
-theorem row_card {lo hi j tail z₀ : ℕ} (hfit : Fits lo hi j tail z₀) (a : RowIndex lo hi) :
-    (row j tail z₀ a).card = 10 ^ j := by
-  have hinj : Function.Injective (output j tail z₀ a) := by
-    intro t u h
-    exact congrArg Prod.snd (output_injective hfit (a₁ := (a,t)) (a₂ := (a,u)) h)
-  simp [row, Finset.card_image_of_injective _ hinj]
-
-theorem row_disjoint {lo hi j tail z₀ : ℕ} (hfit : Fits lo hi j tail z₀)
-    {a b : RowIndex lo hi} (hab : a ≠ b) : Disjoint (row j tail z₀ a) (row j tail z₀ b) := by
-  apply Finset.disjoint_left.mpr
-  intro x hxa hxb
-  obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hxa
-  obtain ⟨u, _, hu⟩ := Finset.mem_image.mp hxb
-  exact hab (congrArg Prod.fst (output_injective hfit (a₁ := (a,t)) (a₂ := (b,u)) hu.symm))
-
-theorem row_injective {lo hi j tail z₀ : ℕ} (hfit : Fits lo hi j tail z₀) :
-    Function.Injective (row (lo := lo) (hi := hi) j tail z₀) := by
-  intro a b h
-  by_contra hab
-  let t : Fin (10 ^ j) := ⟨0, by positivity⟩
-  have hm : output j tail z₀ a t ∈ row j tail z₀ a :=
-    Finset.mem_image.mpr ⟨t, Finset.mem_univ _, rfl⟩
-  exact (Finset.disjoint_left.mp (row_disjoint hfit hab)) hm (h ▸ hm)
-
 def rows (lo hi j tail z₀ : ℕ) : Finset (Finset ℕ) :=
   Finset.univ.image (row (lo := lo) (hi := hi) j tail z₀)
-
-/-- This counts distinct finite sets of actual integer outputs. -/
-theorem rows_card {lo hi j tail z₀ : ℕ} (hfit : Fits lo hi j tail z₀) :
-    (rows lo hi j tail z₀).card = 5 ^ (lo + hi) := by
-  simpa [rows, Finset.card_image_of_injective _ (row_injective hfit)] using row_index_card lo hi
 
 /-- The low-to-high increment digits, including the bottom zero padding and guard. -/
 def increments {lo hi : ℕ} (j tail : ℕ) (a : RowIndex lo hi) (t : Fin (10 ^ j)) :
@@ -2868,13 +2190,6 @@ theorem fits_of_scale {lo hi j tail z₀ : ℕ}
     (hz : 9 * 10 ^ (tail + lo + j + 1 + hi) ≤ z₀) : Fits lo hi j tail z₀ := by
   intro a t
   have := weight_lt j tail a t
-  omega
-
-/-- Sum of the same high-digit change and two lower mirrored contributions.
-    The two lower contributions shift by one decimal place between the input
-    palindrome and the palindrome with one fewer decimal digit. -/
-theorem mirrored_subtraction (q₀ y₀ high w : ℕ) :
-    (q₀ + high + w) - (y₀ + high + 10 * w) = (q₀ - y₀) - 9 * w := by
   omega
 
 /-- The ascending first term of a row. -/
@@ -3117,7 +2432,7 @@ private theorem take_same (pairs : List (ℕ × ℕ)) (k : ℕ)
 
 /-- Reading the common leading digits bounds every mirror in the same coarse decimal interval. -/
 theorem leading_block {wing center : List ℕ} (valid : ValidFrame wing center)
-    (k : ℕ) (hk : k ≤ wing.length) :
+    (k : ℕ) (hk : k ≤ wing.length := by simpa using hk) :
     frame wing center / 10 ^ (2*wing.length + center.length - k) =
       digitValue (wing.take k).reverse := by
   obtain ⟨hp, hw⟩ := valid_frame_info valid
@@ -3137,8 +2452,8 @@ theorem unchanged_leading_block (p : List (ℕ × ℕ)) (pc : List ℕ) (k : ℕ
     (pv : ValidFrame (p.map plusDigit) pc) (pv₀ : ValidFrame (p.map Prod.fst) pc) :
     frame (p.map plusDigit) pc / 10^(2*p.length+pc.length-k) =
       frame (p.map Prod.fst) pc / 10^(2*p.length+pc.length-k) := by
-  have hs := leading_block pv k (by simpa using hk)
-  have hz := leading_block pv₀ k (by simpa using hk)
+  have hs := leading_block pv k
+  have hz := leading_block pv₀ k
   simp only [List.length_map] at hs hz
   rw [hs, hz, take_same p k hzero]
 
@@ -3860,9 +3175,7 @@ theorem realized_template_rows {x i j lo hi m ε ell h : ℕ} (hj : 0 < j) (hε 
   change h * 10^(ell+1-6) ≤ frame P pc ∧ frame P pc < (h+1) * 10^(ell+1-6) at hxr
   have hxp : x ≤ frame P pc := by omega
   have ylen : (Nat.digits 10 y).length = ell := by
-    apply length_of_y_band (by omega)
-    · dsimp only [y]; omega
-    · dsimp only [y]; omega
+    apply length_of_y_band (by omega) <;> (dsimp only [y]; omega)
   let Q := wingOf y (m+1) ε
   let qc := middleOf y (m+1) ε
   have ylen' : (Nat.digits 10 y).length = 2*(m+1)+ε := ylen.trans ellEq
@@ -4119,7 +3432,6 @@ open Filter
 
 namespace OMA.S_oeis_a357045.PrivateResearch.FirstExit
 
-
 private theorem window {f : ℕ → ℕ} (hp : ∀ i, 0 < f i) (s k : ℕ)
     (bound : f s < 2^k) : ∃ j < k, f (s+j) ≤ 2*f (s+j+1) := by
   by_contra! bad
@@ -4176,7 +3488,6 @@ theorem moderate_count {k n : ℕ} (hk : 0 < k)
     obtain ⟨s,_,rfl⟩ := Finset.mem_image.mp hx
     have se := (Nat.mul_le_mul_right h s.isLt).trans (Nat.div_mul_le_self n h)
     exact ⟨below _ ((hb s).le.trans se), idx s, rfl, (pick s).choose_spec.2⟩
-
 
 /-- In a fixed collection of aligned blocks, too many distinct moderate endpoints
 force an internal word of zero digits in an endpoint of the required length. -/
@@ -4242,7 +3553,6 @@ theorem seed_from_count {L t : ℕ} (hL : 0<L) (ht : 0<t) (S : Finset ℕ)
 /-- The numerical first-exit estimate needed by the moderate-row extraction. -/
 def DecadeLower : Prop := ∀ ρ : ℝ, 0<ρ → ρ<1 →
   ∀ᶠ k : ℕ in atTop, ∃ n : ℕ, (∀ v ∈ terms n, v < 10^k) ∧ ((10 : ℝ)^k)^ρ ≤ (n:ℝ)+1
-
 
 private theorem margin {D Z : ℝ} (hD : 1 ≤ D) (hlt : D<Z) (K : ℝ) (hK : 0<K) :
     ∃ ρ : ℝ, 0<ρ ∧ ρ<1 ∧ ∀ᶠ t : ℕ in atTop, K*(t:ℝ)*D^t < (Z^t)^ρ := by
@@ -4669,7 +3979,6 @@ private theorem step_from_pal {z p k : ℕ} (hz : 0<z) (pp : Pal p) (far : 10*z�
     have lo : z≤j*z := by simpa using Nat.mul_le_mul_right z pos
     omega
   rwa [eq]
-
 
 /-- For large z, two neighboring first-digit bands lie under a common leading digit of z+u.
 One of them forces the first and last digits of u to differ whenever z+u is palindromic. -/
@@ -5779,7 +5088,6 @@ theorem packet_identity {n k s : ℕ} (room : s+n+1≤k) (u : Label n) :
   rw [←Nat.add_assoc]
   linear_combination (u.1 i).val*low + (u.2 i).val*high
 
-
 private def number {k : ℕ} (w : Word k) : ℕ := ∑ i : Fin k, (w i).val*10^i.val
 
 private theorem number_succ {k : ℕ} (w : Word (k+1)) :
@@ -5903,7 +5211,6 @@ theorem free_sum_injective {b n k : ℕ} (room : 2*(1+(n+1)*b)≤k) :
   · exact congrFun same (.inl (i,j))
   · exact congrFun same (.inr (i,j))
 
-
 def trials (n : ℕ) := 10^(60*(n+1)) - 10^(2*n) + 1
 
 def fiber (b n k g : ℕ) (v : ℤ) : Finset (Fin b → Fin g → Raw n) :=
@@ -5968,7 +5275,6 @@ theorem saving_exponent (D k : ℕ) (hD : 0<D) :
   dsimp [n] at scaled kl kn ⊢
   nlinarith only [scaled,kl,congrArg (fun z : ℕ ↦ D*z*b) kn,Nat.zero_le b,
     Nat.zero_le (D*b)]
-
 
 end PalindromeMoment
 
@@ -6055,7 +5361,6 @@ theorem actual_palindrome_representation {p k : ℕ}
   rw [sameVal] at expansion
   rw [expansion]
   exact Fintype.sum_equiv (finCongr len) _ _ fun i ↦ rfl
-
 
 end PalindromeMoment
 
@@ -6183,7 +5488,6 @@ theorem tuple_packing_bound {P : Finset ℕ} {S : Type} [Fintype S] {b n k : ℕ
        _ = ∑ f : R, (F f).card*10^((2*n-1)*b) := Finset.sum_mul ..
        _ ≤ ∑ _f : R, ((10^(60*(n+1)))^g)^b := Finset.sum_le_sum (fun f _ ↦ digit_fiber hn room _)
        _ = _ := by simp [R,g]
-
 
 end PalindromeMoment
 
@@ -6317,7 +5621,6 @@ theorem actual_positive_ways {P : Finset ℕ} {k n : ℕ} (hk : 2≤k) (hn : 0<n
   congr 1
   nlinarith only [congrArg (fun x : ℕ ↦ x*(60*trials n)) unused]
 
-
 end PalindromeMoment
 
 end
@@ -6436,7 +5739,6 @@ theorem global_palindrome_moment (q : ℕ) (hq : 1≤q) :
     nlinarith only [low,m]
   dsimp only [C] at rem
   omega
-
 
 end PalindromeMoment
 

@@ -1,27 +1,28 @@
 import OMAReductions.R_Green14_W_3_13_R1_H1_R1_H2_R1_H2_R1
+set_option maxHeartbeats 60000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/Green14.W_3_13.R1.H1.R1.H2.R1.H2.lean (author @bgross0; it reuses the merged certificate by @Kay0k1, credits kept below)
 -- The declarations below are copied verbatim from that merged proof (all of it except its final OMA.solution).
 
 /- The progression masks, packed search, and its soundness lemmas are from
    the merged Green14 proof, including the work credited there to PRs 4877,
    5267 and 5642. This certificate covers the 158-site board with 78 red
    and 80 blue. Each subtree uses the first shortest remaining progression. -/
-/-! Exact restricted-coloring corollary. Reuses the merged certificate by @Kay0k1 from commit b36180aa7725fd4fc5a1bdc85268f83590a1c5b8, with its existing credits preserved. The final adapter interprets the Boolean coloring directly as the certified red set. -/
+/-! Exact restricted-coloring corollary. Reuses the merged certificate by  from commit b36180aa7725fd4fc5a1bdc85268f83590a1c5b8, with its existing credits preserved. The final adapter interprets the Boolean coloring directly as the certified red set. -/
 namespace OMA.GreenShort
 
 private def NoTriple (R : Nat → Prop) :=
   ∀ a d, 0 < d → R a → R (a+d) → R (a+2*d) → False
 
 private theorem distinct_terms {R : Nat → Prop} (hn : NoTriple R) {u v w : Nat}
-    (hu : R u) (hv : R v) (hw : R w) (he : u+w=2*v) (hne : u ≠ w) : False := by
+    (hu : R u) (hv : R v) (hw : R w) (he : u+w=2*v) (hne : u ≠ w := by rintro rfl; omega) : False := by
   rcases (show u < w ∨ w < u by omega) with h | h
   · exact hn u (v-u) (by omega) hu (by simpa only [show u+(v-u)=v by omega] using hv)
       (by simpa only [show u+2*(v-u)=w by omega] using hw)
   · exact hn w (v-w) (by omega) hw (by simpa only [show w+(v-w)=v by omega] using hv)
       (by simpa only [show w+2*(v-w)=u by omega] using hu)
-
-
 
 private structure Marks where
   rev : Nat
@@ -49,10 +50,10 @@ private theorem mark_good {R : Nat → Prop} (hn : NoTriple R)
     {q : Nat} (hq : R q) (hq' : q ≤ 160) : Good R (mark q) := by
   intro p t hp ht hne
   have h₁ : t+q ≠ 2*p := fun he =>
-    distinct_terms hn ht hp hq he (by rintro rfl; omega)
+    distinct_terms hn ht hp hq he
   have h₂ : t+p ≠ 2*q := fun he => distinct_terms hn ht hq hp he hne
   have h₃ : p+q ≠ 2*t := fun he =>
-    distinct_terms hn hp ht hq he (by rintro rfl; omega)
+    distinct_terms hn hp ht hq he
   have single (x i : Nat) : (1 <<< x : Nat).testBit i = decide (x=i) := by
     rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow]
   unfold forbidden mark
@@ -124,7 +125,6 @@ private theorem erase_safe {R : Nat → Prop} {a p : Nat}
   have hne : p ≠ t := fun he => hp (he ▸ ht)
   simp [erase, Nat.testBit_xor, ha t ht, Nat.shiftLeft_eq, Nat.testBit_two_pow, show 5*p ≠ 5*t by omega]
 
-
 private abbrev State := (Marks × Nat) × (Nat × Nat)
 private def leftStep (s : State) (p : Nat) : State :=
   (addRed s.1.1 s.1.2 p, (s.2.1 ||| pointHits p, s.2.2))
@@ -180,47 +180,9 @@ private def fromBits (n red allow : Nat) : State :=
   let acc := paint 161 red (⟨0,0,0,0⟩,0)
   ((acc.1,widen allow),(redHits acc.2,n))
 
-private abbrev Cover (n red allow : Nat) := Closed (fromBits n red allow)
-
 private def splitSlot (s : State) : Nat := firstSlot (active s) 14 (counts s)
 
 private def live (s : State) (i : Nat) : Nat := pattern s.2.2 i &&& s.1.2
-
-private def dfs : Nat → State → Bool
-  | 0, _ => false
-  | fuel+1, s =>
-    let rest := live s (splitSlot s)
-    if rest = 0 then true else
-      let p := pointIndex rest
-      let left := dfs fuel (leftStep s p)
-      if rest = 1 <<< (5*p) then left else left && dfs fuel (rightStep s p)
-
-private theorem dfs_sound (fuel : Nat) (s : State) (ok : dfs fuel s = true) : Closed s := by
-  induction fuel generalizing s with
-  | zero => contradiction
-  | succ fuel ih =>
-    intro R bound hn hit hs ha
-    let i := splitSlot s
-    let rest := live s i
-    let p := pointIndex rest
-    obtain ⟨t, ht, hrt⟩ := hit i
-    have hbit : rest.testBit (5*t) = true := by simp [rest, live, ht, ha t hrt]
-    change (if rest = 0 then true else if rest = 1 <<< (5*p) then dfs fuel (leftStep s p)
-      else dfs fuel (leftStep s p) && dfs fuel (rightStep s p)) = true at ok
-    split at ok
-    · rename_i he
-      simp [he] at hbit
-    · have left (hp : R p) (hl : dfs fuel (leftStep s p) = true) : False :=
-        ih _ hl R bound hn hit (join_good hs (mark_good hn hp (bound _ hp))) (add_safe hs ha hp)
-      split at ok
-      · rename_i he
-        rw [he, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow] at hbit
-        exact left ((show t = p by have := of_decide_eq_true hbit; omega) ▸ hrt) ok
-      · obtain ⟨hl,hr⟩ := Bool.and_eq_true_iff.mp ok
-        by_cases hp : R p
-        · exact left hp hl
-        · exact ih _ hr R bound hn hit hs (erase_safe ha hp)
-
 
 private def minMask (z : Nat) : Nat → Nat → Nat
   | 0, _ => 0
@@ -300,7 +262,6 @@ private def ClosedOpt : Option State → Prop
   | none => True
   | some s => Closed s
 
-
 private def advanceOne (pick : Nat → Nat) : Nat → Bool → State → Option State
   | 0, _, s => some s
   | fuel + 1, direction, s =>
@@ -313,7 +274,6 @@ private def advanceOne (pick : Nat → Nat) : Nat → Bool → State → Option 
         let p := pick rest
         some (if direction then rightStep s p else leftStep s p)
 
-set_option maxRecDepth 20000 in
 private theorem advanceOne_sound (pick : Nat → Nat) (fuel : Nat) (s : State)
     (hl : ClosedOpt (advanceOne pick fuel false s)) (hr : ClosedOpt (advanceOne pick fuel true s)) :
     Closed s := by
@@ -350,7 +310,6 @@ private theorem bind_fork (f g : State → Option State)
   | none, _, _ => True.intro
   | some s, hl, hr => joiner s hl hr
 
-
 private theorem forkList {pick : Nat → Nat} {seed : State} (path : List Bool)
     (left : Branch pick seed (false :: path))
     (right : Branch pick seed (true :: path)) :
@@ -361,16 +320,13 @@ private theorem forkList {pick : Nat → Nat} {seed : State} (path : List Bool)
       ((walkList pick seed path).bind (advanceOne pick 162 true)) := right.closed
   exact ⟨bind_fork _ _ (advanceOne_sound pick 162) (walkList pick seed path) hleft hright⟩
 
-
 private def bits : Nat → Nat → List Bool
   | 0, _ => []
   | depth + 1, path => (path % 2 == 1) :: bits depth (path / 2)
 
-
 private abbrev At (s : State) (d p : Nat) := Branch medianPoint s (bits d p)
 
 private def low (q : Nat) : Nat := q ^^^ (q &&& (q-1))
-
 
 theorem reverse_low_spec (q : Nat) (hq : q ≠ 0) :
     ∃ i, q.testBit i = true ∧ low q = 2^i := by
@@ -408,21 +364,17 @@ private def reverseRest (q a : Nat) : Nat :=
   let u := Nat.xor q (Nat.land q (Nat.sub q (nat_lit 1)))
   Nat.land a (Nat.shiftRight (Nat.mul u (nat_lit 0x1084210842108421000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000802008020080200802008020080200800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400080010002000400080010002000400080010002000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200002000020000200002000020000200002000020000200002000020000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000080000040000020000010000008000004000002000001000000800000400000200000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000002000000080000002000000080000002000000080000002000000080000002000000080000002000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000080000000100000000200000000400000000800000001000000002000000004000000008000000010000000020000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000002000000000200000000020000000002000000000200000000020000000002000000000200000000020000000002000000000200000000020000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000080000000000400000000002000000000010000000000080000000000400000000002000000000010000000000080000000000400000000002000000000010000000000000000000000000000000000000000000000000000000000000000008000000000002000000000000800000000000200000000000080000000000020000000000008000000000002000000000000800000000000200000000000080000000000020000000000008000000000000000000000000000000000000000000000000004000000000000080000000000001000000000000020000000000000400000000000008000000000000100000000000002000000000000040000000000000800000000000010000000000000200000000000004000000000000000000000000000000000002000000000000002000000000000002000000000000002000000000000002000000000000002000000000000002000000000000002000000000000002000000000000002000000000000002000000000000002000000000000002000000000000000000001000000000000000080000000000000004000000000000000200000000000000010000000000000000800000000000000040000000000000002000000000000000100000000000000008000000000000000400000000000000020000000000000001)) (nat_lit 0x28cc))
 
-
 private def sitePlane : Nat := 0x108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421084210842108421
 
 private theorem sitePlaneBits : ∀ p : Fin 161, sitePlane.testBit (5*p.val) = true := by
   decide +kernel
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem transposeLines : ∀ k : Fin 2093,
     ((masks[4]!).testBit (5*k.val+4) = true →
       (reverseRest (2^(5*k.val+4)) sitePlane = pattern 160 k.val)) := by
   decide +kernel
 
 private theorem rawLow (q : Nat) : Nat.xor q (Nat.land q (Nat.sub q 1)) = low q := rfl
-
 
 private theorem reverseRest_hits (R : Nat → Prop) (n q a : Nat) (hn : 156 ≤ n ∧ n ≤ 160)
     (hq : q ≠ 0)
@@ -457,7 +409,6 @@ private theorem reverseRest_hits (R : Nat → Prop) (n q a : Nat) (hn : 156 ≤ 
   refine ⟨p, hr, ?_⟩
   change (a &&& _).testBit (5*p) = true
   simp only [Nat.testBit_and, allow p hr, Bool.true_and, hbit]
-
 
 private def primMin (z tallies : Nat) : Nat :=
   let q0 := Nat.land z tallies
@@ -586,7 +537,6 @@ private theorem pack_good {R} {s : Marks} (hs : Good R s) : PackedGood R (pack s
   intro p t hp ht hp' ht' hne
   exact packed_pack_lane s hp' ht' (hs p t hp ht hne)
 
-set_option maxRecDepth 20000 in
 private theorem packed_rows : ∀ q : Fin 161, basis q.val = pack (mark q.val) := by decide +kernel
 
 private theorem basis_good {R} (hn : NoTriple R) {q} (hq : R q) (hq' : q ≤ 160) :
@@ -621,7 +571,6 @@ private def hotPoint (x : Nat) : Nat :=
   Nat.land (Nat.shiftRight (nat_lit 0x519204315445807259953a869c1f07113c9a6a34337b1225573b0c6046481e528f7d833978094f757174791a5c5377660d98917c2d4d3d001d876c89815f88939f2e561c6722437a4c170a4a69906414611065133f189b5b689d299473166d057f4e42370e30381b366e508e9e7e2b40475e1526020b6b28232024a05a278a322c3e016f99970f5d8c0676632a848519498d6258704b358b4408212f96038255410000) (Nat.mul (nat_lit 8) (Nat.mod x (nat_lit 163)))) (nat_lit 255)
 
 private theorem hotRows : ∀ i : Fin 161, hotPoint (1 <<< (5*i.val)) = i.val := by decide +kernel
-
 
 private theorem binary_parts {r : Nat} (hn : r ≠ 0) (ho : r &&& (r-1) ≠ 0)
     (hp : (r &&& (r-1)) &&& ((r &&& (r-1))-1) = 0) :
@@ -680,8 +629,6 @@ private def legalRow (n : Nat) (i : Fin 2093) : Nat :=
 private def legalWord (n : Nat) :=
   (List.finRange 2093).foldr (fun i w => legalRow n i ||| w) 0
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem legalWords : ∀ j : Fin 5, masks[j.val]! = legalWord (156+j.val) := by
   decide +kernel
 
@@ -809,18 +756,11 @@ private def adviceStep (next : AdviceWorker) : AdviceWorker :=
 private def adviceLoop (fuel : Nat) : AdviceWorker :=
   Nat.rec (motive := fun _ => AdviceWorker) (fun _ _ _ _ => 0) (fun _ => adviceStep) fuel
 
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private def AdviceZero (next : AdviceWorker) : Prop := ∀ z a m, next z a m 0 = 0
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceRed_zero {next : AdviceWorker} (zero : AdviceZero next) (p bit z a m : Nat) :
     adviceRed next p bit z a m 0 = 0 := zero _ _ _
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceFork_zero {next : AdviceWorker} (zero : AdviceZero next) (rest z a m : Nat) (flip : Bool) :
     adviceFork next rest z a m 0 flip = 0 := by
   simp only [adviceFork, Bool.cond_eq_ite]
@@ -828,19 +768,6 @@ private theorem adviceFork_zero {next : AdviceWorker} (zero : AdviceZero next) (
   · rw [adviceRed_zero zero, adviceRed_zero zero]
   · rw [adviceRed_zero zero, zero]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private theorem adviceThird_zero {next : AdviceWorker} (zero : AdviceZero next) (rest q2 z a m : Nat) :
-    adviceThird next rest q2 z a m 0 = 0 := by
-  simp only [adviceThird, Bool.cond_eq_ite]
-  split
-  · exact adviceFork_zero zero _ _ _ _ _
-  · split
-    · rfl
-    · exact adviceFork_zero zero _ _ _ _ _
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceStep_zero {next : AdviceWorker} (zero : AdviceZero next) : AdviceZero (adviceStep next) := by
   intro z a m
   simp only [adviceStep, Bool.cond_eq_ite]
@@ -850,21 +777,15 @@ private theorem adviceStep_zero {next : AdviceWorker} (zero : AdviceZero next) :
     · exact adviceRed_zero zero _ _ _ _ _
     · exact adviceFork_zero zero _ _ _ _ _
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceLoop_zero (fuel : Nat) : AdviceZero (adviceLoop fuel) := by
   induction fuel with
   | zero => intro z a m; rfl
   | succ fuel ih => exact adviceStep_zero ih
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private def AdviceSound (n : Nat) (next : AdviceWorker) : Prop :=
   ∀ z a m tape, (∀ k, z.testBit k = true → validBit n k) →
     next z a m tape ≠ 0 → PackedBad n a m
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceRed_sound {n : Nat} {next : AdviceWorker} (sound : AdviceSound n next)
     {z a m p tape : Nat} (valid : ∀ k, z.testBit k = true → validBit n k)
     (yes : adviceRed next p (1 <<< (5*p)) z a m tape ≠ 0)
@@ -878,8 +799,6 @@ private theorem adviceRed_sound {n : Nat} {next : AdviceWorker} (sound : AdviceS
   simp only [Nat.testBit_xor, Nat.testBit_and] at h
   cases hz : z.testBit k <;> simp [hz] at h ⊢
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceFork_sound {n : Nat} {next : AdviceWorker} (sound : AdviceSound n next)
     (zero : AdviceZero next)
     {rest z a m tape : Nat} {flip : Bool}
@@ -954,8 +873,6 @@ private theorem adviceFork_sound {n : Nat} {next : AdviceWorker} (sound : Advice
         exact hp (show u = p by omega ▸ hu)
       simp [bit, Nat.shiftLeft_eq, hne, ha u hu]
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem thirdMask_subset (a first second : Nat)
     (fuel q k : Nat) (h : (thirdMask a first second fuel q).testBit k = true) :
     q.testBit k = true := by
@@ -969,8 +886,6 @@ private theorem thirdMask_subset (a first second : Nat)
       · exact landSubset _ _ _ (ih _ h)
       · exact h
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceStep_sound {n : Nat} (window : 156 ≤ n ∧ n ≤ 160)
     (next : AdviceWorker) (sound : AdviceSound n next) (zero : AdviceZero next) :
     AdviceSound n (adviceStep next) := by
@@ -1046,23 +961,17 @@ private theorem adviceStep_sound {n : Nat} (window : 156 ≤ n ∧ n ≤ 160)
               exact fork q3 suffix nq3 q3Valid
                 (fun h => hrest (by change Nat.beq (reverseRest q3 a &&& (reverseRest q3 a-1)) 0 = true; simp [h])) false yes
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceLoop_sound {n : Nat} (window : 156 ≤ n ∧ n ≤ 160) (fuel : Nat) :
     AdviceSound n (adviceLoop fuel) := by
   induction fuel with
   | zero => intro z a m tape valid yes; exact False.elim (yes rfl)
   | succ fuel ih => exact adviceStep_sound window _ ih (adviceLoop_zero fuel)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private def adviceOpt (tape : Nat) : Option State → Bool
   | none => Nat.beq tape (nat_lit 1)
   | some s => decide (156 ≤ s.2.2 ∧ s.2.2 ≤ 160) &&
       Nat.beq (adviceLoop (nat_lit 162) (active s) s.1.2 (pack s.1.1) tape) (nat_lit 1)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem adviceOpt_sound (tape : Nat) {o : Option State}
     (ok : adviceOpt tape o = true) : ClosedOpt o := by
   cases o with
@@ -1077,8 +986,6 @@ private theorem adviceOpt_sound (tape : Nat) {o : Option State}
     intro R hb hnt hit hm ha
     exact adviceLoop_sound hwindow 162 _ _ _ _ (activeValid hwindow) nz R hb hnt hit (pack_good hm) ha
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
 private theorem advised (s : State) (d p tape : Nat)
     (ok : adviceOpt tape (walkList medianPoint s (bits d p)) = true) : At s d p :=
   ⟨adviceOpt_sound tape ok⟩
@@ -1088,76 +995,38 @@ private abbrev A158 (d p : Nat) := At seed158 d p
 private structure Certified (d p : Nat) : Type where
   proof : A158 d p
 private theorem leaf158 (d p budget : Nat)
-    (h : adviceOpt (1 <<< budget) (walkList medianPoint seed158 (bits d p)) = true) : A158 d p :=
+    (h : adviceOpt (1 <<< budget) (walkList medianPoint seed158 (bits d p)) = true := by decide +kernel) : A158 d p :=
   advised seed158 d p (1 <<< budget) h
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8 : Certified 3 8 := ⟨leaf158 _ _ 3260 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b18 : Certified 4 18 := ⟨leaf158 _ _ 3723 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b38 : Certified 5 38 := ⟨leaf158 _ _ 2107 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b78 : Certified 6 78 := ⟨leaf158 _ _ 3063 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b79 : Certified 6 79 := ⟨leaf158 _ _ 6943 (by decide +kernel)⟩
+private def b8 : Certified 3 8 := ⟨leaf158 _ _ 3260⟩
+private def b18 : Certified 4 18 := ⟨leaf158 _ _ 3723⟩
+private def b38 : Certified 5 38 := ⟨leaf158 _ _ 2107⟩
+private def b78 : Certified 6 78 := ⟨leaf158 _ _ 3063⟩
+private def b79 : Certified 6 79 := ⟨leaf158 _ _ 6943⟩
 private def b39 : Certified 5 39 := ⟨forkList (bits 5 39) b78.proof b79.proof⟩
 private def b19 : Certified 4 19 := ⟨forkList (bits 4 19) b38.proof b39.proof⟩
 private def b9 : Certified 3 9 := ⟨forkList (bits 3 9) b18.proof b19.proof⟩
 private def b4 : Certified 2 4 := ⟨forkList (bits 2 4) b8.proof b9.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b20 : Certified 4 20 := ⟨leaf158 _ _ 3471 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b42 : Certified 5 42 := ⟨leaf158 _ _ 3770 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b43 : Certified 5 43 := ⟨leaf158 _ _ 8729 (by decide +kernel)⟩
+private def b20 : Certified 4 20 := ⟨leaf158 _ _ 3471⟩
+private def b42 : Certified 5 42 := ⟨leaf158 _ _ 3770⟩
+private def b43 : Certified 5 43 := ⟨leaf158 _ _ 8729⟩
 private def b21 : Certified 4 21 := ⟨forkList (bits 4 21) b42.proof b43.proof⟩
 private def b10 : Certified 3 10 := ⟨forkList (bits 3 10) b20.proof b21.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b44 : Certified 5 44 := ⟨leaf158 _ _ 2328 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b90 : Certified 6 90 := ⟨leaf158 _ _ 3665 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b182 : Certified 7 182 := ⟨leaf158 _ _ 1068 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b183 : Certified 7 183 := ⟨leaf158 _ _ 9131 (by decide +kernel)⟩
+private def b44 : Certified 5 44 := ⟨leaf158 _ _ 2328⟩
+private def b90 : Certified 6 90 := ⟨leaf158 _ _ 3665⟩
+private def b182 : Certified 7 182 := ⟨leaf158 _ _ 1068⟩
+private def b183 : Certified 7 183 := ⟨leaf158 _ _ 9131⟩
 private def b91 : Certified 6 91 := ⟨forkList (bits 6 91) b182.proof b183.proof⟩
 private def b45 : Certified 5 45 := ⟨forkList (bits 5 45) b90.proof b91.proof⟩
 private def b22 : Certified 4 22 := ⟨forkList (bits 4 22) b44.proof b45.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b92 : Certified 6 92 := ⟨leaf158 _ _ 7482 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b186 : Certified 7 186 := ⟨leaf158 _ _ 3533 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b187 : Certified 7 187 := ⟨leaf158 _ _ 6486 (by decide +kernel)⟩
+private def b92 : Certified 6 92 := ⟨leaf158 _ _ 7482⟩
+private def b186 : Certified 7 186 := ⟨leaf158 _ _ 3533⟩
+private def b187 : Certified 7 187 := ⟨leaf158 _ _ 6486⟩
 private def b93 : Certified 6 93 := ⟨forkList (bits 6 93) b186.proof b187.proof⟩
 private def b46 : Certified 5 46 := ⟨forkList (bits 5 46) b92.proof b93.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b94 : Certified 6 94 := ⟨leaf158 _ _ 9209 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b190 : Certified 7 190 := ⟨leaf158 _ _ 6766 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b382 : Certified 8 382 := ⟨leaf158 _ _ 6044 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b383 : Certified 8 383 := ⟨leaf158 _ _ 8343 (by decide +kernel)⟩
+private def b94 : Certified 6 94 := ⟨leaf158 _ _ 9209⟩
+private def b190 : Certified 7 190 := ⟨leaf158 _ _ 6766⟩
+private def b382 : Certified 8 382 := ⟨leaf158 _ _ 6044⟩
+private def b383 : Certified 8 383 := ⟨leaf158 _ _ 8343⟩
 private def b191 : Certified 7 191 := ⟨forkList (bits 7 191) b382.proof b383.proof⟩
 private def b95 : Certified 6 95 := ⟨forkList (bits 6 95) b190.proof b191.proof⟩
 private def b47 : Certified 5 47 := ⟨forkList (bits 5 47) b94.proof b95.proof⟩
@@ -1165,66 +1034,32 @@ private def b23 : Certified 4 23 := ⟨forkList (bits 4 23) b46.proof b47.proof�
 private def b11 : Certified 3 11 := ⟨forkList (bits 3 11) b22.proof b23.proof⟩
 private def b5 : Certified 2 5 := ⟨forkList (bits 2 5) b10.proof b11.proof⟩
 private def b2 : Certified 1 2 := ⟨forkList (bits 1 2) b4.proof b5.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b24 : Certified 4 24 := ⟨leaf158 _ _ 4190 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b50 : Certified 5 50 := ⟨leaf158 _ _ 5693 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b102 : Certified 6 102 := ⟨leaf158 _ _ 6631 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b103 : Certified 6 103 := ⟨leaf158 _ _ 8185 (by decide +kernel)⟩
+private def b24 : Certified 4 24 := ⟨leaf158 _ _ 4190⟩
+private def b50 : Certified 5 50 := ⟨leaf158 _ _ 5693⟩
+private def b102 : Certified 6 102 := ⟨leaf158 _ _ 6631⟩
+private def b103 : Certified 6 103 := ⟨leaf158 _ _ 8185⟩
 private def b51 : Certified 5 51 := ⟨forkList (bits 5 51) b102.proof b103.proof⟩
 private def b25 : Certified 4 25 := ⟨forkList (bits 4 25) b50.proof b51.proof⟩
 private def b12 : Certified 3 12 := ⟨forkList (bits 3 12) b24.proof b25.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b52 : Certified 5 52 := ⟨leaf158 _ _ 2685 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b106 : Certified 6 106 := ⟨leaf158 _ _ 2622 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b107 : Certified 6 107 := ⟨leaf158 _ _ 8833 (by decide +kernel)⟩
+private def b52 : Certified 5 52 := ⟨leaf158 _ _ 2685⟩
+private def b106 : Certified 6 106 := ⟨leaf158 _ _ 2622⟩
+private def b107 : Certified 6 107 := ⟨leaf158 _ _ 8833⟩
 private def b53 : Certified 5 53 := ⟨forkList (bits 5 53) b106.proof b107.proof⟩
 private def b26 : Certified 4 26 := ⟨forkList (bits 4 26) b52.proof b53.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b216 : Certified 7 216 := ⟨leaf158 _ _ 4119 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b217 : Certified 7 217 := ⟨leaf158 _ _ 8600 (by decide +kernel)⟩
+private def b216 : Certified 7 216 := ⟨leaf158 _ _ 4119⟩
+private def b217 : Certified 7 217 := ⟨leaf158 _ _ 8600⟩
 private def b108 : Certified 6 108 := ⟨forkList (bits 6 108) b216.proof b217.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b218 : Certified 7 218 := ⟨leaf158 _ _ 3919 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b438 : Certified 8 438 := ⟨leaf158 _ _ 1839 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b439 : Certified 8 439 := ⟨leaf158 _ _ 8829 (by decide +kernel)⟩
+private def b218 : Certified 7 218 := ⟨leaf158 _ _ 3919⟩
+private def b438 : Certified 8 438 := ⟨leaf158 _ _ 1839⟩
+private def b439 : Certified 8 439 := ⟨leaf158 _ _ 8829⟩
 private def b219 : Certified 7 219 := ⟨forkList (bits 7 219) b438.proof b439.proof⟩
 private def b109 : Certified 6 109 := ⟨forkList (bits 6 109) b218.proof b219.proof⟩
 private def b54 : Certified 5 54 := ⟨forkList (bits 5 54) b108.proof b109.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b110 : Certified 6 110 := ⟨leaf158 _ _ 8983 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b222 : Certified 7 222 := ⟨leaf158 _ _ 8858 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b446 : Certified 8 446 := ⟨leaf158 _ _ 8445 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b894 : Certified 9 894 := ⟨leaf158 _ _ 7217 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b895 : Certified 9 895 := ⟨leaf158 _ _ 6511 (by decide +kernel)⟩
+private def b110 : Certified 6 110 := ⟨leaf158 _ _ 8983⟩
+private def b222 : Certified 7 222 := ⟨leaf158 _ _ 8858⟩
+private def b446 : Certified 8 446 := ⟨leaf158 _ _ 8445⟩
+private def b894 : Certified 9 894 := ⟨leaf158 _ _ 7217⟩
+private def b895 : Certified 9 895 := ⟨leaf158 _ _ 6511⟩
 private def b447 : Certified 8 447 := ⟨forkList (bits 8 447) b894.proof b895.proof⟩
 private def b223 : Certified 7 223 := ⟨forkList (bits 7 223) b446.proof b447.proof⟩
 private def b111 : Certified 6 111 := ⟨forkList (bits 6 111) b222.proof b223.proof⟩
@@ -1232,77 +1067,37 @@ private def b55 : Certified 5 55 := ⟨forkList (bits 5 55) b110.proof b111.proo
 private def b27 : Certified 4 27 := ⟨forkList (bits 4 27) b54.proof b55.proof⟩
 private def b13 : Certified 3 13 := ⟨forkList (bits 3 13) b26.proof b27.proof⟩
 private def b6 : Certified 2 6 := ⟨forkList (bits 2 6) b12.proof b13.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b56 : Certified 5 56 := ⟨leaf158 _ _ 4309 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b114 : Certified 6 114 := ⟨leaf158 _ _ 2037 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b230 : Certified 7 230 := ⟨leaf158 _ _ 3324 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b231 : Certified 7 231 := ⟨leaf158 _ _ 9195 (by decide +kernel)⟩
+private def b56 : Certified 5 56 := ⟨leaf158 _ _ 4309⟩
+private def b114 : Certified 6 114 := ⟨leaf158 _ _ 2037⟩
+private def b230 : Certified 7 230 := ⟨leaf158 _ _ 3324⟩
+private def b231 : Certified 7 231 := ⟨leaf158 _ _ 9195⟩
 private def b115 : Certified 6 115 := ⟨forkList (bits 6 115) b230.proof b231.proof⟩
 private def b57 : Certified 5 57 := ⟨forkList (bits 5 57) b114.proof b115.proof⟩
 private def b28 : Certified 4 28 := ⟨forkList (bits 4 28) b56.proof b57.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b116 : Certified 6 116 := ⟨leaf158 _ _ 3304 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b117 : Certified 6 117 := ⟨leaf158 _ _ 8868 (by decide +kernel)⟩
+private def b116 : Certified 6 116 := ⟨leaf158 _ _ 3304⟩
+private def b117 : Certified 6 117 := ⟨leaf158 _ _ 8868⟩
 private def b58 : Certified 5 58 := ⟨forkList (bits 5 58) b116.proof b117.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b236 : Certified 7 236 := ⟨leaf158 _ _ 1629 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b474 : Certified 8 474 := ⟨leaf158 _ _ 2054 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b475 : Certified 8 475 := ⟨leaf158 _ _ 8762 (by decide +kernel)⟩
+private def b236 : Certified 7 236 := ⟨leaf158 _ _ 1629⟩
+private def b474 : Certified 8 474 := ⟨leaf158 _ _ 2054⟩
+private def b475 : Certified 8 475 := ⟨leaf158 _ _ 8762⟩
 private def b237 : Certified 7 237 := ⟨forkList (bits 7 237) b474.proof b475.proof⟩
 private def b118 : Certified 6 118 := ⟨forkList (bits 6 118) b236.proof b237.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b952 : Certified 9 952 := ⟨leaf158 _ _ 4910 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1906 : Certified 10 1906 := ⟨leaf158 _ _ 8181 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1907 : Certified 10 1907 := ⟨leaf158 _ _ 8339 (by decide +kernel)⟩
+private def b952 : Certified 9 952 := ⟨leaf158 _ _ 4910⟩
+private def b1906 : Certified 10 1906 := ⟨leaf158 _ _ 8181⟩
+private def b1907 : Certified 10 1907 := ⟨leaf158 _ _ 8339⟩
 private def b953 : Certified 9 953 := ⟨forkList (bits 9 953) b1906.proof b1907.proof⟩
 private def b476 : Certified 8 476 := ⟨forkList (bits 8 476) b952.proof b953.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b477 : Certified 8 477 := ⟨leaf158 _ _ 4529 (by decide +kernel)⟩
+private def b477 : Certified 8 477 := ⟨leaf158 _ _ 4529⟩
 private def b238 : Certified 7 238 := ⟨forkList (bits 7 238) b476.proof b477.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b956 : Certified 9 956 := ⟨leaf158 _ _ 8538 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1914 : Certified 10 1914 := ⟨leaf158 _ _ 2793 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1915 : Certified 10 1915 := ⟨leaf158 _ _ 7243 (by decide +kernel)⟩
+private def b956 : Certified 9 956 := ⟨leaf158 _ _ 8538⟩
+private def b1914 : Certified 10 1914 := ⟨leaf158 _ _ 2793⟩
+private def b1915 : Certified 10 1915 := ⟨leaf158 _ _ 7243⟩
 private def b957 : Certified 9 957 := ⟨forkList (bits 9 957) b1914.proof b1915.proof⟩
 private def b478 : Certified 8 478 := ⟨forkList (bits 8 478) b956.proof b957.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b958 : Certified 9 958 := ⟨leaf158 _ _ 5552 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1918 : Certified 10 1918 := ⟨leaf158 _ _ 4489 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b3838 : Certified 11 3838 := ⟨leaf158 _ _ 3684 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b3839 : Certified 11 3839 := ⟨leaf158 _ _ 7215 (by decide +kernel)⟩
+private def b958 : Certified 9 958 := ⟨leaf158 _ _ 5552⟩
+private def b1918 : Certified 10 1918 := ⟨leaf158 _ _ 4489⟩
+private def b3838 : Certified 11 3838 := ⟨leaf158 _ _ 3684⟩
+private def b3839 : Certified 11 3839 := ⟨leaf158 _ _ 7215⟩
 private def b1919 : Certified 10 1919 := ⟨forkList (bits 10 1919) b3838.proof b3839.proof⟩
 private def b959 : Certified 9 959 := ⟨forkList (bits 9 959) b1918.proof b1919.proof⟩
 private def b479 : Certified 8 479 := ⟨forkList (bits 8 479) b958.proof b959.proof⟩
@@ -1311,144 +1106,70 @@ private def b119 : Certified 6 119 := ⟨forkList (bits 6 119) b238.proof b239.p
 private def b59 : Certified 5 59 := ⟨forkList (bits 5 59) b118.proof b119.proof⟩
 private def b29 : Certified 4 29 := ⟨forkList (bits 4 29) b58.proof b59.proof⟩
 private def b14 : Certified 3 14 := ⟨forkList (bits 3 14) b28.proof b29.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b120 : Certified 6 120 := ⟨leaf158 _ _ 1837 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b242 : Certified 7 242 := ⟨leaf158 _ _ 3404 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b486 : Certified 8 486 := ⟨leaf158 _ _ 1029 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1948 : Certified 10 1948 := ⟨leaf158 _ _ 5806 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1949 : Certified 10 1949 := ⟨leaf158 _ _ 5626 (by decide +kernel)⟩
+private def b120 : Certified 6 120 := ⟨leaf158 _ _ 1837⟩
+private def b242 : Certified 7 242 := ⟨leaf158 _ _ 3404⟩
+private def b486 : Certified 8 486 := ⟨leaf158 _ _ 1029⟩
+private def b1948 : Certified 10 1948 := ⟨leaf158 _ _ 5806⟩
+private def b1949 : Certified 10 1949 := ⟨leaf158 _ _ 5626⟩
 private def b974 : Certified 9 974 := ⟨forkList (bits 9 974) b1948.proof b1949.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b975 : Certified 9 975 := ⟨leaf158 _ _ 3792 (by decide +kernel)⟩
+private def b975 : Certified 9 975 := ⟨leaf158 _ _ 3792⟩
 private def b487 : Certified 8 487 := ⟨forkList (bits 8 487) b974.proof b975.proof⟩
 private def b243 : Certified 7 243 := ⟨forkList (bits 7 243) b486.proof b487.proof⟩
 private def b121 : Certified 6 121 := ⟨forkList (bits 6 121) b242.proof b243.proof⟩
 private def b60 : Certified 5 60 := ⟨forkList (bits 5 60) b120.proof b121.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b122 : Certified 6 122 := ⟨leaf158 _ _ 5829 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b246 : Certified 7 246 := ⟨leaf158 _ _ 6885 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b988 : Certified 9 988 := ⟨leaf158 _ _ 2246 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b989 : Certified 9 989 := ⟨leaf158 _ _ 8262 (by decide +kernel)⟩
+private def b122 : Certified 6 122 := ⟨leaf158 _ _ 5829⟩
+private def b246 : Certified 7 246 := ⟨leaf158 _ _ 6885⟩
+private def b988 : Certified 9 988 := ⟨leaf158 _ _ 2246⟩
+private def b989 : Certified 9 989 := ⟨leaf158 _ _ 8262⟩
 private def b494 : Certified 8 494 := ⟨forkList (bits 8 494) b988.proof b989.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b990 : Certified 9 990 := ⟨leaf158 _ _ 5152 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1982 : Certified 10 1982 := ⟨leaf158 _ _ 4294 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1983 : Certified 10 1983 := ⟨leaf158 _ _ 9919 (by decide +kernel)⟩
+private def b990 : Certified 9 990 := ⟨leaf158 _ _ 5152⟩
+private def b1982 : Certified 10 1982 := ⟨leaf158 _ _ 4294⟩
+private def b1983 : Certified 10 1983 := ⟨leaf158 _ _ 9919⟩
 private def b991 : Certified 9 991 := ⟨forkList (bits 9 991) b1982.proof b1983.proof⟩
 private def b495 : Certified 8 495 := ⟨forkList (bits 8 495) b990.proof b991.proof⟩
 private def b247 : Certified 7 247 := ⟨forkList (bits 7 247) b494.proof b495.proof⟩
 private def b123 : Certified 6 123 := ⟨forkList (bits 6 123) b246.proof b247.proof⟩
 private def b61 : Certified 5 61 := ⟨forkList (bits 5 61) b122.proof b123.proof⟩
 private def b30 : Certified 4 30 := ⟨forkList (bits 4 30) b60.proof b61.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b248 : Certified 7 248 := ⟨leaf158 _ _ 5970 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b498 : Certified 8 498 := ⟨leaf158 _ _ 2526 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b499 : Certified 8 499 := ⟨leaf158 _ _ 7788 (by decide +kernel)⟩
+private def b248 : Certified 7 248 := ⟨leaf158 _ _ 5970⟩
+private def b498 : Certified 8 498 := ⟨leaf158 _ _ 2526⟩
+private def b499 : Certified 8 499 := ⟨leaf158 _ _ 7788⟩
 private def b249 : Certified 7 249 := ⟨forkList (bits 7 249) b498.proof b499.proof⟩
 private def b124 : Certified 6 124 := ⟨forkList (bits 6 124) b248.proof b249.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b250 : Certified 7 250 := ⟨leaf158 _ _ 9998 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1004 : Certified 9 1004 := ⟨leaf158 _ _ 3223 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2010 : Certified 10 2010 := ⟨leaf158 _ _ 2375 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2011 : Certified 10 2011 := ⟨leaf158 _ _ 9904 (by decide +kernel)⟩
+private def b250 : Certified 7 250 := ⟨leaf158 _ _ 9998⟩
+private def b1004 : Certified 9 1004 := ⟨leaf158 _ _ 3223⟩
+private def b2010 : Certified 10 2010 := ⟨leaf158 _ _ 2375⟩
+private def b2011 : Certified 10 2011 := ⟨leaf158 _ _ 9904⟩
 private def b1005 : Certified 9 1005 := ⟨forkList (bits 9 1005) b2010.proof b2011.proof⟩
 private def b502 : Certified 8 502 := ⟨forkList (bits 8 502) b1004.proof b1005.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2012 : Certified 10 2012 := ⟨leaf158 _ _ 3624 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2013 : Certified 10 2013 := ⟨leaf158 _ _ 7232 (by decide +kernel)⟩
+private def b2012 : Certified 10 2012 := ⟨leaf158 _ _ 3624⟩
+private def b2013 : Certified 10 2013 := ⟨leaf158 _ _ 7232⟩
 private def b1006 : Certified 9 1006 := ⟨forkList (bits 9 1006) b2012.proof b2013.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2014 : Certified 10 2014 := ⟨leaf158 _ _ 5910 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2015 : Certified 10 2015 := ⟨leaf158 _ _ 9366 (by decide +kernel)⟩
+private def b2014 : Certified 10 2014 := ⟨leaf158 _ _ 5910⟩
+private def b2015 : Certified 10 2015 := ⟨leaf158 _ _ 9366⟩
 private def b1007 : Certified 9 1007 := ⟨forkList (bits 9 1007) b2014.proof b2015.proof⟩
 private def b503 : Certified 8 503 := ⟨forkList (bits 8 503) b1006.proof b1007.proof⟩
 private def b251 : Certified 7 251 := ⟨forkList (bits 7 251) b502.proof b503.proof⟩
 private def b125 : Certified 6 125 := ⟨forkList (bits 6 125) b250.proof b251.proof⟩
 private def b62 : Certified 5 62 := ⟨forkList (bits 5 62) b124.proof b125.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b504 : Certified 8 504 := ⟨leaf158 _ _ 2496 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1010 : Certified 9 1010 := ⟨leaf158 _ _ 2455 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1011 : Certified 9 1011 := ⟨leaf158 _ _ 9519 (by decide +kernel)⟩
+private def b504 : Certified 8 504 := ⟨leaf158 _ _ 2496⟩
+private def b1010 : Certified 9 1010 := ⟨leaf158 _ _ 2455⟩
+private def b1011 : Certified 9 1011 := ⟨leaf158 _ _ 9519⟩
 private def b505 : Certified 8 505 := ⟨forkList (bits 8 505) b1010.proof b1011.proof⟩
 private def b252 : Certified 7 252 := ⟨forkList (bits 7 252) b504.proof b505.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1012 : Certified 9 1012 := ⟨leaf158 _ _ 2269 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2026 : Certified 10 2026 := ⟨leaf158 _ _ 2086 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2027 : Certified 10 2027 := ⟨leaf158 _ _ 8575 (by decide +kernel)⟩
+private def b1012 : Certified 9 1012 := ⟨leaf158 _ _ 2269⟩
+private def b2026 : Certified 10 2026 := ⟨leaf158 _ _ 2086⟩
+private def b2027 : Certified 10 2027 := ⟨leaf158 _ _ 8575⟩
 private def b1013 : Certified 9 1013 := ⟨forkList (bits 9 1013) b2026.proof b2027.proof⟩
 private def b506 : Certified 8 506 := ⟨forkList (bits 8 506) b1012.proof b1013.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2028 : Certified 10 2028 := ⟨leaf158 _ _ 2017 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2029 : Certified 10 2029 := ⟨leaf158 _ _ 9809 (by decide +kernel)⟩
+private def b2028 : Certified 10 2028 := ⟨leaf158 _ _ 2017⟩
+private def b2029 : Certified 10 2029 := ⟨leaf158 _ _ 9809⟩
 private def b1014 : Certified 9 1014 := ⟨forkList (bits 9 1014) b2028.proof b2029.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2030 : Certified 10 2030 := ⟨leaf158 _ _ 7598 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4062 : Certified 11 4062 := ⟨leaf158 _ _ 6754 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8126 : Certified 12 8126 := ⟨leaf158 _ _ 4297 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16254 : Certified 13 16254 := ⟨leaf158 _ _ 8340 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16255 : Certified 13 16255 := ⟨leaf158 _ _ 2651 (by decide +kernel)⟩
+private def b2030 : Certified 10 2030 := ⟨leaf158 _ _ 7598⟩
+private def b4062 : Certified 11 4062 := ⟨leaf158 _ _ 6754⟩
+private def b8126 : Certified 12 8126 := ⟨leaf158 _ _ 4297⟩
+private def b16254 : Certified 13 16254 := ⟨leaf158 _ _ 8340⟩
+private def b16255 : Certified 13 16255 := ⟨leaf158 _ _ 2651⟩
 private def b8127 : Certified 12 8127 := ⟨forkList (bits 12 8127) b16254.proof b16255.proof⟩
 private def b4063 : Certified 11 4063 := ⟨forkList (bits 11 4063) b8126.proof b8127.proof⟩
 private def b2031 : Certified 10 2031 := ⟨forkList (bits 10 2031) b4062.proof b4063.proof⟩
@@ -1456,170 +1177,84 @@ private def b1015 : Certified 9 1015 := ⟨forkList (bits 9 1015) b2030.proof b2
 private def b507 : Certified 8 507 := ⟨forkList (bits 8 507) b1014.proof b1015.proof⟩
 private def b253 : Certified 7 253 := ⟨forkList (bits 7 253) b506.proof b507.proof⟩
 private def b126 : Certified 6 126 := ⟨forkList (bits 6 126) b252.proof b253.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1016 : Certified 9 1016 := ⟨leaf158 _ _ 5636 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1017 : Certified 9 1017 := ⟨leaf158 _ _ 9305 (by decide +kernel)⟩
+private def b1016 : Certified 9 1016 := ⟨leaf158 _ _ 5636⟩
+private def b1017 : Certified 9 1017 := ⟨leaf158 _ _ 9305⟩
 private def b508 : Certified 8 508 := ⟨forkList (bits 8 508) b1016.proof b1017.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2036 : Certified 10 2036 := ⟨leaf158 _ _ 2881 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4074 : Certified 11 4074 := ⟨leaf158 _ _ 1747 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4075 : Certified 11 4075 := ⟨leaf158 _ _ 9087 (by decide +kernel)⟩
+private def b2036 : Certified 10 2036 := ⟨leaf158 _ _ 2881⟩
+private def b4074 : Certified 11 4074 := ⟨leaf158 _ _ 1747⟩
+private def b4075 : Certified 11 4075 := ⟨leaf158 _ _ 9087⟩
 private def b2037 : Certified 10 2037 := ⟨forkList (bits 10 2037) b4074.proof b4075.proof⟩
 private def b1018 : Certified 9 1018 := ⟨forkList (bits 9 1018) b2036.proof b2037.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4076 : Certified 11 4076 := ⟨leaf158 _ _ 4728 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4077 : Certified 11 4077 := ⟨leaf158 _ _ 7440 (by decide +kernel)⟩
+private def b4076 : Certified 11 4076 := ⟨leaf158 _ _ 4728⟩
+private def b4077 : Certified 11 4077 := ⟨leaf158 _ _ 7440⟩
 private def b2038 : Certified 10 2038 := ⟨forkList (bits 10 2038) b4076.proof b4077.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8156 : Certified 12 8156 := ⟨leaf158 _ _ 1295 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8157 : Certified 12 8157 := ⟨leaf158 _ _ 9703 (by decide +kernel)⟩
+private def b8156 : Certified 12 8156 := ⟨leaf158 _ _ 1295⟩
+private def b8157 : Certified 12 8157 := ⟨leaf158 _ _ 9703⟩
 private def b4078 : Certified 11 4078 := ⟨forkList (bits 11 4078) b8156.proof b8157.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8158 : Certified 12 8158 := ⟨leaf158 _ _ 7938 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16318 : Certified 13 16318 := ⟨leaf158 _ _ 4100 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16319 : Certified 13 16319 := ⟨leaf158 _ _ 6997 (by decide +kernel)⟩
+private def b8158 : Certified 12 8158 := ⟨leaf158 _ _ 7938⟩
+private def b16318 : Certified 13 16318 := ⟨leaf158 _ _ 4100⟩
+private def b16319 : Certified 13 16319 := ⟨leaf158 _ _ 6997⟩
 private def b8159 : Certified 12 8159 := ⟨forkList (bits 12 8159) b16318.proof b16319.proof⟩
 private def b4079 : Certified 11 4079 := ⟨forkList (bits 11 4079) b8158.proof b8159.proof⟩
 private def b2039 : Certified 10 2039 := ⟨forkList (bits 10 2039) b4078.proof b4079.proof⟩
 private def b1019 : Certified 9 1019 := ⟨forkList (bits 9 1019) b2038.proof b2039.proof⟩
 private def b509 : Certified 8 509 := ⟨forkList (bits 8 509) b1018.proof b1019.proof⟩
 private def b254 : Certified 7 254 := ⟨forkList (bits 7 254) b508.proof b509.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b1020 : Certified 9 1020 := ⟨leaf158 _ _ 6193 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4084 : Certified 11 4084 := ⟨leaf158 _ _ 2684 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4085 : Certified 11 4085 := ⟨leaf158 _ _ 9318 (by decide +kernel)⟩
+private def b1020 : Certified 9 1020 := ⟨leaf158 _ _ 6193⟩
+private def b4084 : Certified 11 4084 := ⟨leaf158 _ _ 2684⟩
+private def b4085 : Certified 11 4085 := ⟨leaf158 _ _ 9318⟩
 private def b2042 : Certified 10 2042 := ⟨forkList (bits 10 2042) b4084.proof b4085.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4086 : Certified 11 4086 := ⟨leaf158 _ _ 3516 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8174 : Certified 12 8174 := ⟨leaf158 _ _ 2919 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8175 : Certified 12 8175 := ⟨leaf158 _ _ 9259 (by decide +kernel)⟩
+private def b4086 : Certified 11 4086 := ⟨leaf158 _ _ 3516⟩
+private def b8174 : Certified 12 8174 := ⟨leaf158 _ _ 2919⟩
+private def b8175 : Certified 12 8175 := ⟨leaf158 _ _ 9259⟩
 private def b4087 : Certified 11 4087 := ⟨forkList (bits 11 4087) b8174.proof b8175.proof⟩
 private def b2043 : Certified 10 2043 := ⟨forkList (bits 10 2043) b4086.proof b4087.proof⟩
 private def b1021 : Certified 9 1021 := ⟨forkList (bits 9 1021) b2042.proof b2043.proof⟩
 private def b510 : Certified 8 510 := ⟨forkList (bits 8 510) b1020.proof b1021.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b2044 : Certified 10 2044 := ⟨leaf158 _ _ 6729 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8180 : Certified 12 8180 := ⟨leaf158 _ _ 1296 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8181 : Certified 12 8181 := ⟨leaf158 _ _ 9471 (by decide +kernel)⟩
+private def b2044 : Certified 10 2044 := ⟨leaf158 _ _ 6729⟩
+private def b8180 : Certified 12 8180 := ⟨leaf158 _ _ 1296⟩
+private def b8181 : Certified 12 8181 := ⟨leaf158 _ _ 9471⟩
 private def b4090 : Certified 11 4090 := ⟨forkList (bits 11 4090) b8180.proof b8181.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8182 : Certified 12 8182 := ⟨leaf158 _ _ 6233 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16366 : Certified 13 16366 := ⟨leaf158 _ _ 3758 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b65468 : Certified 15 65468 := ⟨leaf158 _ _ 1617 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b130938 : Certified 16 130938 := ⟨leaf158 _ _ 2692 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b130939 : Certified 16 130939 := ⟨leaf158 _ _ 8632 (by decide +kernel)⟩
+private def b8182 : Certified 12 8182 := ⟨leaf158 _ _ 6233⟩
+private def b16366 : Certified 13 16366 := ⟨leaf158 _ _ 3758⟩
+private def b65468 : Certified 15 65468 := ⟨leaf158 _ _ 1617⟩
+private def b130938 : Certified 16 130938 := ⟨leaf158 _ _ 2692⟩
+private def b130939 : Certified 16 130939 := ⟨leaf158 _ _ 8632⟩
 private def b65469 : Certified 15 65469 := ⟨forkList (bits 15 65469) b130938.proof b130939.proof⟩
 private def b32734 : Certified 14 32734 := ⟨forkList (bits 14 32734) b65468.proof b65469.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b32735 : Certified 14 32735 := ⟨leaf158 _ _ 7002 (by decide +kernel)⟩
+private def b32735 : Certified 14 32735 := ⟨leaf158 _ _ 7002⟩
 private def b16367 : Certified 13 16367 := ⟨forkList (bits 13 16367) b32734.proof b32735.proof⟩
 private def b8183 : Certified 12 8183 := ⟨forkList (bits 12 8183) b16366.proof b16367.proof⟩
 private def b4091 : Certified 11 4091 := ⟨forkList (bits 11 4091) b8182.proof b8183.proof⟩
 private def b2045 : Certified 10 2045 := ⟨forkList (bits 10 2045) b4090.proof b4091.proof⟩
 private def b1022 : Certified 9 1022 := ⟨forkList (bits 9 1022) b2044.proof b2045.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b4092 : Certified 11 4092 := ⟨leaf158 _ _ 7648 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16372 : Certified 13 16372 := ⟨leaf158 _ _ 2752 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16373 : Certified 13 16373 := ⟨leaf158 _ _ 8261 (by decide +kernel)⟩
+private def b4092 : Certified 11 4092 := ⟨leaf158 _ _ 7648⟩
+private def b16372 : Certified 13 16372 := ⟨leaf158 _ _ 2752⟩
+private def b16373 : Certified 13 16373 := ⟨leaf158 _ _ 8261⟩
 private def b8186 : Certified 12 8186 := ⟨forkList (bits 12 8186) b16372.proof b16373.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8187 : Certified 12 8187 := ⟨leaf158 _ _ 8825 (by decide +kernel)⟩
+private def b8187 : Certified 12 8187 := ⟨leaf158 _ _ 8825⟩
 private def b4093 : Certified 11 4093 := ⟨forkList (bits 11 4093) b8186.proof b8187.proof⟩
 private def b2046 : Certified 10 2046 := ⟨forkList (bits 10 2046) b4092.proof b4093.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16376 : Certified 13 16376 := ⟨leaf158 _ _ 1804 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16377 : Certified 13 16377 := ⟨leaf158 _ _ 8375 (by decide +kernel)⟩
+private def b16376 : Certified 13 16376 := ⟨leaf158 _ _ 1804⟩
+private def b16377 : Certified 13 16377 := ⟨leaf158 _ _ 8375⟩
 private def b8188 : Certified 12 8188 := ⟨forkList (bits 12 8188) b16376.proof b16377.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16378 : Certified 13 16378 := ⟨leaf158 _ _ 7273 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b65516 : Certified 15 65516 := ⟨leaf158 _ _ 3290 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b131034 : Certified 16 131034 := ⟨leaf158 _ _ 2235 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b131035 : Certified 16 131035 := ⟨leaf158 _ _ 7921 (by decide +kernel)⟩
+private def b16378 : Certified 13 16378 := ⟨leaf158 _ _ 7273⟩
+private def b65516 : Certified 15 65516 := ⟨leaf158 _ _ 3290⟩
+private def b131034 : Certified 16 131034 := ⟨leaf158 _ _ 2235⟩
+private def b131035 : Certified 16 131035 := ⟨leaf158 _ _ 7921⟩
 private def b65517 : Certified 15 65517 := ⟨forkList (bits 15 65517) b131034.proof b131035.proof⟩
 private def b32758 : Certified 14 32758 := ⟨forkList (bits 14 32758) b65516.proof b65517.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b65518 : Certified 15 65518 := ⟨leaf158 _ _ 3759 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b131038 : Certified 16 131038 := ⟨leaf158 _ _ 5520 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b131039 : Certified 16 131039 := ⟨leaf158 _ _ 6121 (by decide +kernel)⟩
+private def b65518 : Certified 15 65518 := ⟨leaf158 _ _ 3759⟩
+private def b131038 : Certified 16 131038 := ⟨leaf158 _ _ 5520⟩
+private def b131039 : Certified 16 131039 := ⟨leaf158 _ _ 6121⟩
 private def b65519 : Certified 15 65519 := ⟨forkList (bits 15 65519) b131038.proof b131039.proof⟩
 private def b32759 : Certified 14 32759 := ⟨forkList (bits 14 32759) b65518.proof b65519.proof⟩
 private def b16379 : Certified 13 16379 := ⟨forkList (bits 13 16379) b32758.proof b32759.proof⟩
 private def b8189 : Certified 12 8189 := ⟨forkList (bits 12 8189) b16378.proof b16379.proof⟩
 private def b4094 : Certified 11 4094 := ⟨forkList (bits 11 4094) b8188.proof b8189.proof⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b8190 : Certified 12 8190 := ⟨leaf158 _ _ 4157 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16382 : Certified 13 16382 := ⟨leaf158 _ _ 2016 (by decide +kernel)⟩
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 60000000 in
-private def b16383 : Certified 13 16383 := ⟨leaf158 _ _ 8147 (by decide +kernel)⟩
+private def b8190 : Certified 12 8190 := ⟨leaf158 _ _ 4157⟩
+private def b16382 : Certified 13 16382 := ⟨leaf158 _ _ 2016⟩
+private def b16383 : Certified 13 16383 := ⟨leaf158 _ _ 8147⟩
 private def b8191 : Certified 12 8191 := ⟨forkList (bits 12 8191) b16382.proof b16383.proof⟩
 private def b4095 : Certified 11 4095 := ⟨forkList (bits 11 4095) b8190.proof b8191.proof⟩
 private def b2047 : Certified 10 2047 := ⟨forkList (bits 10 2047) b4094.proof b4095.proof⟩
@@ -1664,8 +1299,6 @@ private theorem coloring_false (closed : Closed seed158) (c : Nat → Bool)
 
 end OMA.GreenShort
 
-
--- Step proof (proverF2r for @YevhenDiachenko0): a consequence of the copied lemmas.
 theorem OMA.solution : OMA.R_Green14_W_3_13_R1_H1_R1_H2_R1_H2_R1.H1 := by
   intro c hf hhit _ _ h78 _ h80
   exact OMA.GreenShort.coloring_false OMA.GreenShort.b1.proof.closed c hf hhit h78 h80

@@ -31,7 +31,6 @@ def KSHyp (r s : ℕ) : Prop :=
 
 end KS62Support
 
-
 /-
 # Zero-Mathlib Pure-Kernel General `(s + 1)`-Way Hall Dual LP Checker for `(KS_{r, s})`
 
@@ -80,10 +79,6 @@ def ofListTopDown {α : Type} : (d : Nat) → List α → BinTree (Option α) d
 def dot : {d : Nat} → BinTree Int d → (Nat → Int) → Int
   | 0, .leaf v, f => v * f 0
   | _ + 1, .node l r, f => l.dot (fun k => f (2 * k)) + r.dot (fun k => f (2 * k + 1))
-
-def allPair {α β : Type} (p : α → β → Bool) : {d : Nat} → BinTree α d → BinTree β d → Bool
-  | 0, .leaf a, .leaf b => p a b
-  | _ + 1, .node l1 r1, .node l2 r2 => allPair p l1 l2 && allPair p r1 r2
 
 end BinTree
 
@@ -160,67 +155,11 @@ def resolveForceGroups {dM : Nat} (boundM : Nat) (M_tree : BinTree (Option (List
         | none => none
         | some (sumB, gs) => some (b + sumB, (aSet, b) :: gs)
 
-def checkEntryValid {dL dM : Nat} (nB s boundL boundM : Nat)
-    (L_tree : BinTree (Option (List Nat)) dL)
-    (M_tree : BinTree (Option (List Nat)) dM)
-    (entry : DualEntry) : Bool :=
-  match entry with
-  | .shL i1 i2 _ =>
-    if i1 < boundL && i2 < boundL then
-      match L_tree.get i1, L_tree.get i2 with
-      | some e1, some e2 => domList e2 e1
-      | _, _ => false
-    else false
-  | .shM j1 j2 _ =>
-    if j1 < boundM && j2 < boundM then
-      match M_tree.get j1, M_tree.get j2 with
-      | some a1, some a2 => domList a1 a2
-      | _, _ => false
-    else false
-  | .force i a bs _ =>
-    if a == 0 || !(i < boundL) then false
-    else
-      match L_tree.get i with
-      | none => false
-      | some e =>
-        match resolveForceGroups boundM M_tree bs with
-        | none => false
-        | some (sumB, gs) =>
-          decide (a + sumB = s + 1) && checkHall nB ((e, a) :: gs)
-
-def checkEntriesValid {dL dM : Nat} (nB s boundL boundM : Nat)
-    (L_tree : BinTree (Option (List Nat)) dL)
-    (M_tree : BinTree (Option (List Nat)) dM) : List DualEntry → Bool
-  | [] => true
-  | e :: es => checkEntryValid nB s boundL boundM L_tree M_tree e &&
-               checkEntriesValid nB s boundL boundM L_tree M_tree es
-
 /- ### 5. Radix Top-Down Balance Verification (Zero `BinTree.modify` Thunks!) -/
-
-def termsLOfEntriesAux : List DualEntry → List (Nat × Int) → List (Nat × Int)
-  | [], acc => acc
-  | .shL i1 i2 w :: es, acc =>
-    let wi : Int := Int.ofNat w
-    termsLOfEntriesAux es ((i1, wi) :: (i2, -wi) :: acc)
-  | .shM _ _ _ :: es, acc =>
-    termsLOfEntriesAux es acc
-  | .force i _ _ w :: es, acc =>
-    termsLOfEntriesAux es ((i, Int.ofNat w) :: acc)
 
 def pushForceM (negW : Int) : List (Nat × Nat) → List (Nat × Int) → List (Nat × Int)
   | [], acc => acc
   | (j, _) :: rest, acc => pushForceM negW rest ((j, negW) :: acc)
-
-def termsMOfEntriesAux : List DualEntry → List (Nat × Int) → List (Nat × Int)
-  | [], acc => acc
-  | .shL _ _ _ :: es, acc =>
-    termsMOfEntriesAux es acc
-  | .shM j1 j2 w :: es, acc =>
-    let wi : Int := Int.ofNat w
-    termsMOfEntriesAux es ((j1, wi) :: (j2, -wi) :: acc)
-  | .force _ _ bs w :: es, acc =>
-    let negW : Int := -(Int.ofNat w)
-    termsMOfEntriesAux es (pushForceM negW bs acc)
 
 def sumTermsAux : List (Nat × Int) → Int → Int
   | [], acc => acc
@@ -235,23 +174,6 @@ def splitParityAux : List (Nat × Int) → List (Nat × Int) → List (Nat × In
     else
       splitParityAux rest ev ((i / 2, w) :: od)
 
-def checkBalanceL {dL : Nat} (s : Nat) (reqL : Int) :
-    {d : Nat} → BinTree (Option (List Nat)) d → List (Nat × Int) → Bool
-  | 0, .leaf opt, xs =>
-    match opt with
-    | none => true
-    | some e => isZeroForb s e || decide (reqL ≤ sumTermsAux xs 0)
-  | _ + 1, .node l r, xs =>
-    let p := splitParityAux xs [] []
-    checkBalanceL (dL := dL) s reqL l p.1 && checkBalanceL (dL := dL) s reqL r p.2
-
-def checkBalanceMTree (reqM : Int) : (d : Nat) → List (Nat × Int) → Bool
-  | 0, xs => decide (0 ≤ reqM + sumTermsAux xs 0)
-  | _ + 1, [] => true
-  | d + 1, xs =>
-    let p := splitParityAux xs [] []
-    checkBalanceMTree reqM d p.1 && checkBalanceMTree reqM d p.2
-
 def buildAccTree : (d : Nat) → List (Nat × Int) → BinTree Int d
   | 0, xs => .leaf (sumTermsAux xs 0)
   | d + 1, xs =>
@@ -260,80 +182,7 @@ def buildAccTree : (d : Nat) → List (Nat × Int) → BinTree Int d
 
 /- ### 6. Master Pure-Kernel Checker `checkGeneralDualCert` & Sharding Combinators -/
 
-def checkGeneralDualCert (r s dL dM D num_c den_c : Nat) (entries : List DualEntry) : Bool :=
-  let nB := (s + 1) * r - 1
-  let boundL := 2 ^ dL
-  let boundM := 2 ^ dM
-  let L_list := combos nB (r - 1)
-  let M_list := combos nB r
-  if !(decide (L_list.length ≤ boundL) && decide (M_list.length ≤ boundM) && decide (0 < D)) then
-    false
-  else
-    let L_tree : BinTree (Option (List Nat)) dL := BinTree.ofListTopDown dL L_list
-    let M_tree : BinTree (Option (List Nat)) dM := BinTree.ofListTopDown dM M_list
-    let reqL : Int := Int.ofNat D * Int.ofNat num_c
-    let reqM : Int := Int.ofNat D * Int.ofNat den_c
-    checkEntriesValid nB s boundL boundM L_tree M_tree entries &&
-      checkBalanceL (dL := dL) s reqL L_tree (termsLOfEntriesAux entries []) &&
-      checkBalanceMTree reqM dM (termsMOfEntriesAux entries [])
-
-theorem checkEntriesValid_append {dL dM : Nat} (nB s boundL boundM : Nat)
-    (L_tree : BinTree (Option (List Nat)) dL) (M_tree : BinTree (Option (List Nat)) dM) :
-    ∀ (xs ys : List DualEntry),
-      checkEntriesValid nB s boundL boundM L_tree M_tree xs = true →
-      checkEntriesValid nB s boundL boundM L_tree M_tree ys = true →
-      checkEntriesValid nB s boundL boundM L_tree M_tree (xs ++ ys) = true
-  | [], _, _, hy => hy
-  | e :: xs, ys, hx, hy => by
-    simp only [checkEntriesValid, Bool.and_eq_true] at hx
-    simp only [List.cons_append, checkEntriesValid, Bool.and_eq_true]
-    exact ⟨hx.1, checkEntriesValid_append nB s boundL boundM L_tree M_tree xs ys hx.2 hy⟩
-
-theorem checkBalanceL_node {dL d : Nat} (s : Nat) (reqL : Int)
-    (l r : BinTree (Option (List Nat)) d) (xs : List (Nat × Int))
-    (h0 : checkBalanceL (dL := dL) s reqL l (splitParityAux xs [] []).1 = true)
-    (h1 : checkBalanceL (dL := dL) s reqL r (splitParityAux xs [] []).2 = true) :
-    checkBalanceL (dL := dL) s reqL (.node l r) xs = true := by
-  simp only [checkBalanceL, Bool.and_eq_true]
-  exact ⟨h0, h1⟩
-
-theorem checkBalanceL_split {dL d : Nat} (s : Nat) (reqL : Int)
-    (t : BinTree (Option (List Nat)) (d + 1)) (xs : List (Nat × Int))
-    (h0 : checkBalanceL (dL := dL) s reqL (match t with | .node l _ => l) (splitParityAux xs [] []).1 = true)
-    (h1 : checkBalanceL (dL := dL) s reqL (match t with | .node _ r => r) (splitParityAux xs [] []).2 = true) :
-    checkBalanceL (dL := dL) s reqL t xs = true := by
-  cases t with
-  | node l r => exact checkBalanceL_node s reqL l r xs h0 h1
-
-theorem checkBalanceMTree_succ (reqM : Int) (d : Nat) (xs : List (Nat × Int))
-    (h0 : checkBalanceMTree reqM d (splitParityAux xs [] []).1 = true)
-    (h1 : checkBalanceMTree reqM d (splitParityAux xs [] []).2 = true) :
-    checkBalanceMTree reqM (d + 1) xs = true := by
-  cases xs with
-  | nil => rfl
-  | cons _ _ =>
-    simp only [checkBalanceMTree, Bool.and_eq_true]
-    exact ⟨h0, h1⟩
-
-theorem checkGeneralDualCert_of_parts {r s dL dM D num_c den_c : Nat} {entries : List DualEntry}
-    (hfit : (decide ((combos ((s + 1) * r - 1) (r - 1)).length ≤ 2 ^ dL) &&
-             decide ((combos ((s + 1) * r - 1) r).length ≤ 2 ^ dM) &&
-             decide (0 < D)) = true)
-    (hvalid : checkEntriesValid ((s + 1) * r - 1) s (2 ^ dL) (2 ^ dM)
-      (BinTree.ofListTopDown dL (combos ((s + 1) * r - 1) (r - 1)))
-      (BinTree.ofListTopDown dM (combos ((s + 1) * r - 1) r)) entries = true)
-    (hbalL : checkBalanceL (dL := dL) s (Int.ofNat D * Int.ofNat num_c)
-      (BinTree.ofListTopDown dL (combos ((s + 1) * r - 1) (r - 1)))
-      (termsLOfEntriesAux entries []) = true)
-    (hbalM : checkBalanceMTree (Int.ofNat D * Int.ofNat den_c) dM
-      (termsMOfEntriesAux entries []) = true) :
-    checkGeneralDualCert r s dL dM D num_c den_c entries = true := by
-  unfold checkGeneralDualCert
-  simp only [hfit, Bool.not_true, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true]
-  exact ⟨⟨hvalid, hbalL⟩, hbalM⟩
-
 end KS62Hall
-
 
 /-
 # Pure-Kernel General `(s + 1)`-Way Hall Forcing & Dual-Certificate Soundness (`∀ r ≥ 2, s ≥ 1`)
@@ -492,20 +341,6 @@ lemma dot_eq_sum : ∀ {d : Nat} (t : BinTree Int d) (f : Nat → Int),
     have hdiv2 : (2 * k + 1) / 2 = k := by omega
     simp [get, hdiv1, hdiv2]
 
-lemma allPair_get {α β : Type} (p : α → β → Bool) :
-    ∀ {d : Nat} (t1 : BinTree α d) (t2 : BinTree β d),
-      allPair p t1 t2 = true → ∀ i, i < 2 ^ d → p (t1.get i) (t2.get i) = true
-  | 0, .leaf a, .leaf b, hp, i, hi => by
-    have : i = 0 := by omega
-    subst this; exact hp
-  | d + 1, .node l1 r1, .node l2 r2, hp, i, hi => by
-    have hpow : 2 ^ (d + 1) = 2 * 2 ^ d := by ring
-    simp only [allPair, Bool.and_eq_true] at hp
-    simp only [get]
-    split_ifs
-    · exact allPair_get p l1 l2 hp.1 (i / 2) (by omega)
-    · exact allPair_get p r1 r2 hp.2 (i / 2) (by omega)
-
 end BinTree
 
 private lemma sumTermsAux_eq : ∀ (xs : List (Nat × Int)) (acc : Int),
@@ -579,39 +414,11 @@ lemma dot_buildAccTree : ∀ (d : Nat) (xs : List (Nat × Int)) (f : Nat → Int
     have hsum := splitParityAux_sum f xs [] []
     simpa using hsum
 
-lemma checkBalanceL_eq_allPair {dL : Nat} (s : Nat) (reqL : Int) :
-    ∀ {d : Nat} (t : BinTree (Option (List Nat)) d) (xs : List (Nat × Int)),
-      checkBalanceL (dL := dL) s reqL t xs =
-        BinTree.allPair (fun opt v => match opt with
-          | none => true
-          | some e => isZeroForb s e || decide (reqL ≤ v)) t (buildAccTree d xs)
-  | 0, .leaf _, _ => rfl
-  | d + 1, .node l r, xs => by
-    simp only [checkBalanceL, buildAccTree, BinTree.allPair]
-    rw [checkBalanceL_eq_allPair s reqL l, checkBalanceL_eq_allPair s reqL r]
-
 lemma buildAccTree_nil_get : ∀ (d j : Nat), (buildAccTree d []).get j = 0
   | 0, _ => rfl
   | d + 1, j => by
     simp only [buildAccTree, splitParityAux, BinTree.get]
     split_ifs <;> exact buildAccTree_nil_get d (j / 2)
-
-lemma checkBalanceMTree_get (reqM : Int) (hreq : 0 ≤ reqM) :
-    ∀ (d : Nat) (xs : List (Nat × Int)),
-      checkBalanceMTree reqM d xs = true →
-      ∀ j, j < 2 ^ d → 0 ≤ reqM + (buildAccTree d xs).get j
-  | 0, xs, hchk, j, _ => by
-    simp only [checkBalanceMTree, decide_eq_true_eq] at hchk
-    simpa [buildAccTree, BinTree.get] using hchk
-  | d + 1, [], _, j, _ => by
-    rw [buildAccTree_nil_get (d + 1) j]; linarith
-  | d + 1, x :: xs, hchk, j, hj => by
-    have hpow : 2 ^ (d + 1) = 2 * 2 ^ d := by ring
-    simp only [checkBalanceMTree, Bool.and_eq_true] at hchk
-    simp only [buildAccTree, BinTree.get]
-    split_ifs
-    · exact checkBalanceMTree_get reqM hreq d _ hchk.1 (j / 2) (by omega)
-    · exact checkBalanceMTree_get reqM hreq d _ hchk.2 (j / 2) (by omega)
 
 /- ### 2. Strictly-Sorted `List Nat`, `toFinset`, `combos`, and Shifted Dominance -/
 
@@ -1383,9 +1190,7 @@ theorem hall_exists_disjoint_down {nB : Nat} (sets : List (List Nat))
   have hP_mem : ∀ c : ℕ, c ∈ P ↔ ∃ (i : Fin m) (v : Fin nB), v ∈ toFinset nB sets[i.val] ∧ c = v.val * m + i.val := by
     intro c
     simp only [P, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · rintro ⟨i, v, hv, rfl⟩; exact ⟨i, v, hv, rfl⟩
-    · rintro ⟨i, v, hv, rfl⟩; exact ⟨i, v, hv, rfl⟩
+    constructor <;> (rintro ⟨i, v, hv, rfl⟩; exact ⟨i, v, hv, rfl⟩)
   have hdiv_enc : ∀ a b, b < m → (a * m + b) / m = a := fun a b hb => by
     rw [mul_comm, Nat.mul_add_div hm_pos, Nat.div_eq_of_lt hb, Nat.add_zero]
   have hP_card : #P = K := by
@@ -1573,15 +1378,6 @@ theorem hall_exists_disjoint_down {nB : Nat} (sets : List (List Nat))
     simp only [hkL, ↓reduceDIte]
     exact hL_hall _ hkL
   exact ⟨hK_le, T, hT_sort, hT_len, hT_dom, hT_disj⟩
-
-private lemma map_embFin_disjoint {n m : Nat} (hnm : n ≤ m) {A B : Finset (Fin n)} (h : Disjoint A B) :
-    Disjoint (A.map (embFin hnm)) (B.map (embFin hnm)) := by
-  rw [Finset.disjoint_left] at h ⊢
-  intro z hz1 hz2
-  obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hz1
-  obtain ⟨j, hj, hji⟩ := Finset.mem_map.mp hz2
-  have : j = i := (embFin hnm).injective hji
-  subst this; exact h hi hj
 
 /-- **General `(s + 1)`-Way Hall Forcing Soundness (`general_forcing_sound`, `∀ r ≥ 2, s ≥ 1`):**
 For any shifted `r`-uniform `F` on `Fin ((s + 1) * r)` with `¬ F.HasHypergraphMatching (s + 1)`,
@@ -1883,524 +1679,7 @@ theorem zero_rule_of_isZeroForb {r s : Nat} (hr : 2 ≤ r) (hs : 1 ≤ s)
 
 /- ### 4. Master General Dual-Certificate Soundness Theorem (`ks_of_general_dual_cert`) -/
 
-private lemma resolveForceGroups_sound {dM : Nat} {boundM : Nat}
-    {M_tree : BinTree (Option (List Nat)) dM} :
-    ∀ {bs : List (Nat × Nat)} {sumB : Nat} {gs : List (List Nat × Nat)},
-      resolveForceGroups boundM M_tree bs = some (sumB, gs) →
-      sumB = (gs.map Prod.snd).sum ∧
-      (∀ p ∈ bs, p.1 < boundM) ∧
-      (∀ g ∈ gs, 1 ≤ g.2 ∧ ∃ p ∈ bs, M_tree.get p.1 = some g.1) ∧
-      ∀ (yV : Nat → Int) (yF : List Nat → Int),
-        (∀ j a, j < boundM → M_tree.get j = some a → yV j = yF a) →
-        (bs.map (fun p => yV p.1)).sum = (gs.map (fun g => yF g.1)).sum
-  | [], sumB, gs, h => by
-    simp only [resolveForceGroups, Option.some.injEq, Prod.mk.injEq] at h
-    rcases h with ⟨rfl, rfl⟩
-    simp
-  | (j, b) :: rest, sumB, gs, h => by
-    simp only [resolveForceGroups] at h
-    by_cases hbad : (b == 0 || !(j < boundM)) = true
-    · simp [hbad] at h
-    · have hb_pos : 1 ≤ b := by
-        have : b ≠ 0 := by
-          intro hb0; simp [hb0] at hbad
-        omega
-      have hj_lt : j < boundM := by
-        by_contra hge
-        simp [hge] at hbad
-      simp only [hbad, Bool.false_eq_true, ↓reduceIte] at h
-      cases hm : M_tree.get j with
-      | none => simp [hm] at h
-      | some aSet =>
-        simp only [hm] at h
-        cases hres : resolveForceGroups boundM M_tree rest with
-        | none => simp [hres] at h
-        | some p =>
-          simp only [hres, Option.some.injEq, Prod.mk.injEq] at h
-          rcases h with ⟨rfl, rfl⟩
-          obtain ⟨hsum, hbd, hgmem, hysum⟩ := resolveForceGroups_sound hres
-          refine ⟨by simp [hsum], ?_, ?_, ?_⟩
-          · intro q hq; rcases List.mem_cons.mp hq with rfl | hq'
-            · exact hj_lt
-            · exact hbd q hq'
-          · intro g hg; rcases List.mem_cons.mp hg with rfl | hg'
-            · exact ⟨hb_pos, (j, b), by simp, hm⟩
-            · obtain ⟨hb', q, hq, hqm⟩ := hgmem g hg'
-              exact ⟨hb', q, by simp [hq], hqm⟩
-          · intro yV yF hy
-            simp only [List.map_cons, List.sum_cons]
-            rw [hy j aSet hj_lt hm, hysum yV yF hy]
-
-private lemma pushForceM_sum (negW : Int) (yV : Nat → Int) :
-    ∀ (bs : List (Nat × Nat)) (acc : List (Nat × Int)),
-      ((pushForceM negW bs acc).map (fun q => q.2 * yV q.1)).sum =
-        (acc.map (fun q => q.2 * yV q.1)).sum + negW * (bs.map (fun p => yV p.1)).sum
-  | [], acc => by simp [pushForceM]
-  | (j, _) :: rest, acc => by
-    simp only [pushForceM, List.map_cons, List.sum_cons]
-    rw [pushForceM_sum negW yV rest ((j, negW) :: acc)]
-    simp only [List.map_cons, List.sum_cons]
-    ring
-
-private lemma pushForceM_bound (boundM : Nat) (negW : Int) :
-    ∀ (bs : List (Nat × Nat)) (acc : List (Nat × Int)),
-      (∀ p ∈ bs, p.1 < boundM) → (∀ q ∈ acc, q.1 < boundM) →
-      ∀ q ∈ pushForceM negW bs acc, q.1 < boundM
-  | [], _, _, hacc, q, hq => hacc q hq
-  | (j, b) :: rest, acc, hbs, hacc, q, hq => by
-    refine pushForceM_bound boundM negW rest ((j, negW) :: acc)
-      (fun p hp => hbs p (by simp [hp])) ?_ q hq
-    intro p hp; rcases List.mem_cons.mp hp with rfl | hp'
-    · exact hbs (j, b) (by simp)
-    · exact hacc p hp'
-
-private lemma list_sum_nonneg_of_exists_ge_one (f : List Nat × Nat → Int)
-    (h0 : ∀ g, 0 ≤ f g) : ∀ (gs : List (List Nat × Nat)),
-    (∃ g ∈ gs, 1 ≤ f g) → 1 ≤ (gs.map f).sum
-  | [], ⟨_, hg, _⟩ => by simp at hg
-  | g :: rest, ⟨g0, hg0, hge⟩ => by
-    simp only [List.map_cons, List.sum_cons]
-    rcases List.mem_cons.mp hg0 with rfl | hrest
-    · have : 0 ≤ (rest.map f).sum := List.sum_nonneg (fun y hy => by
-        obtain ⟨x, _, rfl⟩ := List.mem_map.mp hy; exact h0 x)
-      linarith
-    · have h1 := list_sum_nonneg_of_exists_ge_one f h0 rest ⟨g0, hrest, hge⟩
-      have h2 := h0 g
-      linarith
-
-private lemma checkEntriesValid_sound {r s dL dM : Nat} (hr : 2 ≤ r) (hs : 1 ≤ s)
-    (F : Finset (Finset (Fin ((s + 1) * r)))) (hsh : IsShifted F)
-    (hM : ¬ F.HasHypergraphMatching (s + 1))
-    (L_tree : BinTree (Option (List Nat)) dL) (M_tree : BinTree (Option (List Nat)) dM)
-    (hL_valid : ∀ i e, i < 2 ^ dL → L_tree.get i = some e →
-      isSortedLt ((s + 1) * r - 1) e = true ∧ e.length = r - 1)
-    (hM_valid : ∀ j a, j < 2 ^ dM → M_tree.get j = some a →
-      isSortedLt ((s + 1) * r - 1) a = true ∧ a.length = r) :
-    let nB := (s + 1) * r - 1
-    let last : Fin ((s + 1) * r) := ⟨nB, by
-      have : 1 ≤ (s + 1) * r := Nat.mul_pos (Nat.succ_pos s) (by omega); omega⟩
-    let xF : Finset (Fin nB) → Int := fun S => if insert last (S.map (embFin (by
-      have : 1 ≤ (s + 1) * r := Nat.mul_pos (Nat.succ_pos s) (by omega); omega))) ∈ F then 1 else 0
-    let yF : Finset (Fin nB) → Int := fun S => if S.map (embFin (by
-      have : 1 ≤ (s + 1) * r := Nat.mul_pos (Nat.succ_pos s) (by omega); omega)) ∉ F then 1 else 0
-    let xV : Nat → Int := fun i => match L_tree.get i with | none => 0 | some e => xF (toFinset nB e)
-    let yV : Nat → Int := fun j => match M_tree.get j with | none => 0 | some a => yF (toFinset nB a)
-    ∀ (entries : List DualEntry) (accL accM : List (Nat × Int)),
-      checkEntriesValid nB s (2 ^ dL) (2 ^ dM) L_tree M_tree entries = true →
-      (∀ q ∈ accL, q.1 < 2 ^ dL) → (∀ q ∈ accM, q.1 < 2 ^ dM) →
-      (∀ q ∈ termsLOfEntriesAux entries accL, q.1 < 2 ^ dL) ∧
-      (∀ q ∈ termsMOfEntriesAux entries accM, q.1 < 2 ^ dM) ∧
-      ((termsLOfEntriesAux entries accL).map (fun q => q.2 * xV q.1)).sum +
-        ((termsMOfEntriesAux entries accM).map (fun q => q.2 * yV q.1)).sum ≤
-        (accL.map (fun q => q.2 * xV q.1)).sum + (accM.map (fun q => q.2 * yV q.1)).sum := by
-  intro nB last xF yF xV yV entries
-  have hn_pos : 1 ≤ (s + 1) * r := Nat.mul_pos (Nat.succ_pos s) (by omega)
-  have hnB_lt : nB < (s + 1) * r := by omega
-  induction entries with
-  | nil =>
-    intro accL accM _ hbdL hbdM
-    exact ⟨hbdL, hbdM, le_refl _⟩
-  | cons entry es ih =>
-    intro accL accM hval hbdL hbdM
-    simp only [checkEntriesValid, Bool.and_eq_true] at hval
-    obtain ⟨he_ok, hes_ok⟩ := hval
-    cases entry with
-    | shL i1 i2 w =>
-      simp only [checkEntryValid] at he_ok
-      by_cases hbd : (i1 < 2 ^ dL && i2 < 2 ^ dL) = true
-      · simp only [hbd, ↓reduceIte] at he_ok
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hbd
-        cases h1 : L_tree.get i1 with
-        | none => simp [h1] at he_ok
-        | some e1 =>
-          cases h2 : L_tree.get i2 with
-          | none => simp [h1, h2] at he_ok
-          | some e2 =>
-            simp only [h1, h2] at he_ok
-            have hrow : xV i1 - xV i2 ≤ 0 := by
-              simp only [xV, h1, h2, xF]
-              by_cases hm1 : insert last ((toFinset nB e1).map (embFin (by omega))) ∈ F
-              · have hm2 : insert last ((toFinset nB e2).map (embFin (by omega))) ∈ F :=
-                  link_shifted_of_domList hnB_lt hsh
-                    (hL_valid i2 e2 hbd.2 h2).1 (hL_valid i1 e1 hbd.1 h1).1 he_ok hm1
-                simp [hm1, hm2]
-              · by_cases hm2 : insert last ((toFinset nB e2).map (embFin (by omega))) ∈ F <;>
-                  simp [hm1, hm2]
-            have haccL' : ∀ q ∈ ((i1, Int.ofNat w) :: (i2, -(Int.ofNat w)) :: accL), q.1 < 2 ^ dL := by
-              intro q hq
-              rcases List.mem_cons.mp hq with rfl | hq1
-              · exact hbd.1
-              · rcases List.mem_cons.mp hq1 with rfl | hq2
-                · exact hbd.2
-                · exact hbdL q hq2
-            obtain ⟨hl, hm, hsum⟩ := ih ((i1, Int.ofNat w) :: (i2, -(Int.ofNat w)) :: accL) accM hes_ok haccL' hbdM
-            refine ⟨hl, hm, ?_⟩
-            simp only [termsLOfEntriesAux, termsMOfEntriesAux]
-            simp only [List.map_cons, List.sum_cons] at hsum
-            have hw : (0 : Int) ≤ Int.ofNat w := Int.natCast_nonneg w
-            nlinarith
-      · simp [hbd] at he_ok
-    | shM j1 j2 w =>
-      simp only [checkEntryValid] at he_ok
-      by_cases hbd : (j1 < 2 ^ dM && j2 < 2 ^ dM) = true
-      · simp only [hbd, ↓reduceIte] at he_ok
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hbd
-        cases h1 : M_tree.get j1 with
-        | none => simp [h1] at he_ok
-        | some a1 =>
-          cases h2 : M_tree.get j2 with
-          | none => simp [h1, h2] at he_ok
-          | some a2 =>
-            simp only [h1, h2] at he_ok
-            have hrow : yV j1 - yV j2 ≤ 0 := by
-              simp only [yV, h1, h2, yF]
-              by_cases hm2 : (toFinset nB a2).map (embFin (by omega)) ∈ F
-              · have hm1 : (toFinset nB a1).map (embFin (by omega)) ∈ F :=
-                  base_shifted_of_domList (by omega) hsh
-                    (hM_valid j1 a1 hbd.1 h1).1 (hM_valid j2 a2 hbd.2 h2).1 he_ok hm2
-                simp [hm1, hm2]
-              · by_cases hm1 : (toFinset nB a1).map (embFin (by omega)) ∈ F <;>
-                  simp [hm1, hm2]
-            have haccM' : ∀ q ∈ ((j1, Int.ofNat w) :: (j2, -(Int.ofNat w)) :: accM), q.1 < 2 ^ dM := by
-              intro q hq
-              rcases List.mem_cons.mp hq with rfl | hq1
-              · exact hbd.1
-              · rcases List.mem_cons.mp hq1 with rfl | hq2
-                · exact hbd.2
-                · exact hbdM q hq2
-            obtain ⟨hl, hm, hsum⟩ := ih accL ((j1, Int.ofNat w) :: (j2, -(Int.ofNat w)) :: accM) hes_ok hbdL haccM'
-            refine ⟨hl, hm, ?_⟩
-            simp only [termsLOfEntriesAux, termsMOfEntriesAux]
-            simp only [List.map_cons, List.sum_cons] at hsum
-            have hw : (0 : Int) ≤ Int.ofNat w := Int.natCast_nonneg w
-            nlinarith
-      · simp [hbd] at he_ok
-    | force i a bs w =>
-      simp only [checkEntryValid] at he_ok
-      by_cases hbad : (a == 0 || !(i < 2 ^ dL)) = true
-      · simp [hbad] at he_ok
-      · have ha_pos : 1 ≤ a := by
-          have : a ≠ 0 := fun ha0 => by simp [ha0] at hbad
-          omega
-        have hi_lt : i < 2 ^ dL := by
-          by_contra hge; simp [hge] at hbad
-        simp only [hbad, Bool.false_eq_true, ↓reduceIte] at he_ok
-        cases h1 : L_tree.get i with
-        | none => simp [h1] at he_ok
-        | some e =>
-          simp only [h1] at he_ok
-          cases hres : resolveForceGroups (2 ^ dM) M_tree bs with
-          | none => simp [hres] at he_ok
-          | some p =>
-            simp only [hres, Bool.and_eq_true, decide_eq_true_eq] at he_ok
-            obtain ⟨hsumB, hhall_chk⟩ := he_ok
-            obtain ⟨hp1, hbs_bd, hgs_mem, hysum⟩ := resolveForceGroups_sound hres
-            have hgs_valid : ∀ g ∈ p.2, isSortedLt nB g.1 = true ∧ g.1.length = r ∧ 1 ≤ g.2 := by
-              intro g hg
-              obtain ⟨hb, q, hqbs, hqm⟩ := hgs_mem g hg
-              have hmv := hM_valid q.1 g.1 (hbs_bd q hqbs) hqm
-              exact ⟨hmv.1, hmv.2, hb⟩
-            have hhall_cond : HallCond nB ((e, a) :: p.2) := by
-              refine checkHall_sound ?_ hhall_chk
-              intro g hg; rcases List.mem_cons.mp hg with rfl | hg'
-              · exact (hL_valid i e hi_lt h1).1
-              · exact (hgs_valid g hg').1
-            have hrow : xV i - (bs.map (fun q => yV q.1)).sum ≤ 0 := by
-              have hyeq : (bs.map (fun q => yV q.1)).sum = (p.2.map (fun g => yF (toFinset nB g.1))).sum :=
-                hysum yV (fun aSet => yF (toFinset nB aSet)) (fun j aSet _ hm => by simp [yV, hm])
-              rw [hyeq]
-              simp only [xV, h1, xF]
-              by_cases heF : insert last ((toFinset nB e).map (embFin (by omega))) ∈ F
-              · simp only [heF, ↓reduceIte]
-                obtain ⟨g, hg, hgnot⟩ := general_forcing_sound hr hs hsh hM
-                  (hL_valid i e hi_lt h1).1 (hL_valid i e hi_lt h1).2 ha_pos hgs_valid
-                  (by omega) hhall_cond heF
-                have h1_le : (1 : Int) ≤ (p.2.map (fun g => yF (toFinset nB g.1))).sum := by
-                  refine list_sum_nonneg_of_exists_ge_one (fun g => yF (toFinset nB g.1)) ?_ p.2 ⟨g, hg, ?_⟩
-                  · intro g'; dsimp [yF]; split_ifs <;> omega
-                  · have hgnot' : (toFinset nB g.1).map (embFin (by omega)) ∉ F := hgnot
-                    simp [yF, hgnot']
-                linarith
-              · simp only [heF, ↓reduceIte]
-                have h0_le : (0 : Int) ≤ (p.2.map (fun g => yF (toFinset nB g.1))).sum :=
-                  List.sum_nonneg (fun z hz => by
-                    obtain ⟨g, _, rfl⟩ := List.mem_map.mp hz
-                    dsimp [yF]; split_ifs <;> omega)
-                linarith
-            have haccL' : ∀ q ∈ ((i, Int.ofNat w) :: accL), q.1 < 2 ^ dL := by
-              intro q hq; rcases List.mem_cons.mp hq with rfl | hq'
-              · exact hi_lt
-              · exact hbdL q hq'
-            have haccM' : ∀ q ∈ pushForceM (-(Int.ofNat w)) bs accM, q.1 < 2 ^ dM :=
-              pushForceM_bound (2 ^ dM) (-(Int.ofNat w)) bs accM hbs_bd hbdM
-            obtain ⟨hl, hm, hsum⟩ := ih ((i, Int.ofNat w) :: accL) (pushForceM (-(Int.ofNat w)) bs accM) hes_ok haccL' haccM'
-            refine ⟨hl, hm, ?_⟩
-            simp only [termsLOfEntriesAux, termsMOfEntriesAux]
-            simp only [List.map_cons, List.sum_cons] at hsum
-            rw [pushForceM_sum (-(Int.ofNat w)) yV bs accM] at hsum
-            have hw : (0 : Int) ≤ Int.ofNat w := Int.natCast_nonneg w
-            nlinarith
-
-private lemma list_map_sum_eq_range {α : Type} (xs : List α) (g : α → Int) :
-    (xs.map g).sum = ∑ i ∈ Finset.range xs.length, if h : i < xs.length then g (xs[i]'h) else 0 := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    simp only [List.map_cons, List.sum_cons, List.length_cons]
-    rw [ih, Finset.sum_range_succ']
-    simp only [Nat.zero_lt_succ, ↓reduceDIte, List.getElem_cons_zero]
-    rw [add_comm]
-    congr 1
-    refine Finset.sum_congr rfl fun i hi => ?_
-    have hilt : i < xs.length := Finset.mem_range.mp hi
-    have hilt' : i + 1 < xs.length + 1 := by omega
-    simp [hilt, hilt']
-
-/-- **Master General Dual-Certificate Soundness Theorem (`ks_of_general_dual_cert`):**
-For ANY rank `r ≥ 2` and matching number `s ≥ 1`, any dual certificate passing
-`checkGeneralDualCert r s dL dM D num_c den_c entries = true` (with exact Kleitman ratio
-`C((s + 1) * (r - 1), r) * den_c = num_c * starCard ((s + 1) * r - 1) (r - 1) s`)
-immediately proves `LadderTheorem.KSHyp r s`! -/
-theorem ks_of_general_dual_cert {r s dL dM D num_c den_c : Nat}
-    (hr : 2 ≤ r) (hs : 1 ≤ s) (hnum : 0 < num_c) (hden : 0 < den_c)
-    (hratio : ((s + 1) * (r - 1)).choose r * den_c = num_c * starCard ((s + 1) * r - 1) (r - 1) s)
-    (entries : List DualEntry)
-    (hcert : checkGeneralDualCert r s dL dM D num_c den_c entries = true) :
-    KSHyp r s := by
-  intro _ F hFr hFsh hFM
-  have hn_pos : 1 ≤ (s + 1) * r := Nat.mul_pos (Nat.succ_pos s) (by omega)
-  set nB := (s + 1) * r - 1
-  have hnB_lt : nB < (s + 1) * r := by omega
-  set last : Fin ((s + 1) * r) := ⟨nB, hnB_lt⟩
-  set F0 := F.filter (fun E => last ∉ E)
-  set F1 := F.filter (fun E => last ∈ E)
-  set M := nB.choose r - #F0
-  unfold checkGeneralDualCert at hcert
-  dsimp only at hcert
-  set L_list := combos nB (r - 1)
-  set M_list := combos nB r
-  have hfit : L_list.length ≤ 2 ^ dL ∧ M_list.length ≤ 2 ^ dM ∧ 0 < D := by
-    by_contra h
-    have hf : (decide (L_list.length ≤ 2 ^ dL) && decide (M_list.length ≤ 2 ^ dM) && decide (0 < D)) = false := by
-      cases h1 : decide (L_list.length ≤ 2 ^ dL) <;> cases h2 : decide (M_list.length ≤ 2 ^ dM) <;>
-        cases h3 : decide (0 < D) <;> simp_all
-    simp [hf] at hcert
-  have hfit_b : (decide (L_list.length ≤ 2 ^ dL) && decide (M_list.length ≤ 2 ^ dM) && decide (0 < D)) = true := by
-    simp [hfit.1, hfit.2.1, hfit.2.2]
-  simp only [hfit_b, Bool.not_true, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at hcert
-  obtain ⟨⟨hvalid, hbalL⟩, hbalM⟩ := hcert
-  set L_tree := BinTree.ofListTopDown dL L_list
-  set M_tree := BinTree.ofListTopDown dM M_list
-  set reqL : Int := Int.ofNat D * Int.ofNat num_c
-  set reqM : Int := Int.ofNat D * Int.ofNat den_c
-  have hL_props := (combosFrom_props nB (r - 1)).1
-  have hM_props := (combosFrom_props nB r).1
-  have hL_valid : ∀ i e, i < 2 ^ dL → L_tree.get i = some e → isSortedLt nB e = true ∧ e.length = r - 1 := by
-    intro i e hi hget
-    rw [BinTree.get_ofListTopDown dL L_list hfit.1 i hi] at hget
-    by_cases hilt : i < L_list.length
-    · rw [dif_pos hilt] at hget
-      injection hget with heq; subst heq
-      have hmem : L_list[i] ∈ L_list := List.getElem_mem hilt
-      exact ⟨(hL_props _ hmem).2.2, (hL_props _ hmem).1⟩
-    · rw [dif_neg hilt] at hget; cases hget
-  have hM_valid : ∀ j a, j < 2 ^ dM → M_tree.get j = some a → isSortedLt nB a = true ∧ a.length = r := by
-    intro j a hj hget
-    rw [BinTree.get_ofListTopDown dM M_list hfit.2.1 j hj] at hget
-    by_cases hjlt : j < M_list.length
-    · rw [dif_pos hjlt] at hget
-      injection hget with heq; subst heq
-      have hmem : M_list[j] ∈ M_list := List.getElem_mem hjlt
-      exact ⟨(hM_props _ hmem).2.2, (hM_props _ hmem).1⟩
-    · rw [dif_neg hjlt] at hget; cases hget
-  set xF : Finset (Fin nB) → Int := fun S => if insert last (S.map (embFin (by omega))) ∈ F then 1 else 0
-  set yF : Finset (Fin nB) → Int := fun S => if S.map (embFin (by omega)) ∉ F then 1 else 0
-  set xV : Nat → Int := fun i => match L_tree.get i with | none => 0 | some e => xF (toFinset nB e)
-  set yV : Nat → Int := fun j => match M_tree.get j with | none => 0 | some a => yF (toFinset nB a)
-  obtain ⟨hbdL, hbdM, hterms_le⟩ := checkEntriesValid_sound hr hs F hFsh hFM L_tree M_tree
-    hL_valid hM_valid entries [] [] hvalid (by simp) (by simp)
-  simp only [List.map_nil, List.sum_nil, add_zero] at hterms_le
-  set accL := buildAccTree dL (termsLOfEntriesAux entries [])
-  set accM := buildAccTree dM (termsMOfEntriesAux entries [])
-  have hdot_le : accL.dot xV + accM.dot yV ≤ 0 := by
-    rw [dot_buildAccTree dL _ xV hbdL, dot_buildAccTree dM _ yV hbdM]
-    exact hterms_le
-  rw [checkBalanceL_eq_allPair] at hbalL
-  have hL_bound : reqL * (∑ i ∈ Finset.range (2 ^ dL), xV i) ≤ accL.dot xV := by
-    rw [BinTree.dot_eq_sum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i hi => ?_
-    have hilt : i < 2 ^ dL := Finset.mem_range.mp hi
-    have hpi := BinTree.allPair_get _ L_tree accL hbalL i hilt
-    cases hget : L_tree.get i with
-    | none => simp [xV, hget]
-    | some e =>
-      simp only [hget, Bool.or_eq_true, decide_eq_true_eq] at hpi
-      simp only [xV, hget]
-      rcases hpi with hforb | hge
-      · have hnot := zero_rule_of_isZeroForb hr hs hFsh hFM (hL_valid i e hilt hget).1
-          (hL_valid i e hilt hget).2 hforb
-        have hx0 : xF (toFinset nB e) = 0 := if_neg hnot
-        simp [hx0]
-      · have hx01 : xF (toFinset nB e) = 0 ∨ xF (toFinset nB e) = 1 := by
-          dsimp [xF]; split_ifs <;> simp
-        rcases hx01 with hx0 | hx1
-        · simp [hx0]
-        · simp [hx1, hge]
-  have hreqM_nonneg : (0 : Int) ≤ reqM := by
-    dsimp only [reqM]
-    exact mul_nonneg (Int.natCast_nonneg D) (Int.natCast_nonneg den_c)
-  have hM_bound : -reqM * (∑ j ∈ Finset.range (2 ^ dM), yV j) ≤ accM.dot yV := by
-    rw [BinTree.dot_eq_sum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun j hj => ?_
-    have hjlt : j < 2 ^ dM := Finset.mem_range.mp hj
-    have hpj : 0 ≤ reqM + accM.get j := checkBalanceMTree_get reqM hreqM_nonneg dM _ hbalM j hjlt
-    cases hget : M_tree.get j with
-    | none => simp [yV, hget]
-    | some a =>
-      simp only [yV, hget]
-      have hy01 : yF (toFinset nB a) = 0 ∨ yF (toFinset nB a) = 1 := by
-        dsimp [yF]; split_ifs <;> simp
-      rcases hy01 with hy0 | hy1
-      · simp [hy0]
-      · simp only [hy1, mul_one]; omega
-  have hsumX_eq : ∑ i ∈ Finset.range (2 ^ dL), xV i = (#F1 : Int) := by
-    have h1 : ∑ i ∈ Finset.range (2 ^ dL), xV i = ∑ i ∈ Finset.range L_list.length, xV i := by
-      refine (Finset.sum_subset (Finset.range_mono hfit.1) ?_).symm
-      intro i hi hni
-      have hilt : i < 2 ^ dL := Finset.mem_range.mp hi
-      have hge : ¬ i < L_list.length := by simpa [Finset.mem_range] using hni
-      dsimp only [xV]
-      rw [BinTree.get_ofListTopDown dL L_list hfit.1 i hilt, dif_neg hge]
-    rw [h1]
-    have h2 : ∑ i ∈ Finset.range L_list.length, xV i = (L_list.map (fun e => xF (toFinset nB e))).sum := by
-      rw [list_map_sum_eq_range]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      have hilt : i < L_list.length := Finset.mem_range.mp hi
-      dsimp only [xV]
-      rw [BinTree.get_ofListTopDown dL L_list hfit.1 i (by omega), dif_pos hilt, dif_pos hilt]
-    rw [h2, sum_combos_eq_powersetCard xF]
-    have hbij : ∑ S ∈ (Finset.univ : Finset (Fin nB)).powersetCard (r - 1), xF S =
-        (#((Finset.univ : Finset (Fin nB)).powersetCard (r - 1) |>.filter
-          (fun S => insert last (S.map (embFin (by omega))) ∈ F)) : Int) := by
-      simp [xF]
-    rw [hbij]
-    congr 1
-    refine Finset.card_bij (fun S _ => insert last (S.map (embFin (by omega)))) ?_ ?_ ?_
-    · intro S hS
-      rw [Finset.mem_filter] at hS ⊢
-      exact ⟨hS.2, Finset.mem_insert_self _ _⟩
-    · intro S1 _ S2 _ heq
-      have h1 : (S1.map (embFin (show nB ≤ (s + 1) * r by omega))) =
-          (S2.map (embFin (show nB ≤ (s + 1) * r by omega))) := by
-        have h := congrArg (fun T => T.erase last) heq
-        rw [Finset.erase_insert (top_notMem_map_embFin hnB_lt S1),
-            Finset.erase_insert (top_notMem_map_embFin hnB_lt S2)] at h
-        exact h
-      exact Finset.map_injective (embFin (show nB ≤ (s + 1) * r by omega)) h1
-    · intro E hE
-      rw [Finset.mem_filter] at hE
-      set S : Finset (Fin nB) := Finset.univ.filter (fun i => embFin (by omega) i ∈ E)
-      have hmap : insert last (S.map (embFin (by omega))) = E := by
-        ext z
-        simp only [Finset.mem_insert, Finset.mem_map, S, Finset.mem_filter, Finset.mem_univ, true_and]
-        constructor
-        · rintro (rfl | ⟨i, hi, rfl⟩); exact hE.2; exact hi
-        · intro hz
-          by_cases hzl : z = last
-          · exact Or.inl hzl
-          · right
-            have hzlt : z.val < nB := by
-              have hlt3 := z.isLt
-              have hne : z.val ≠ nB := fun h => hzl (Fin.ext h)
-              omega
-            exact ⟨⟨z.val, hzlt⟩, hz, Fin.ext rfl⟩
-      have hSc : #S = r - 1 := by
-        have hEc : #E = r := hFr hE.1
-        rw [← hmap, Finset.card_insert_of_notMem (top_notMem_map_embFin hnB_lt S), Finset.card_map] at hEc
-        omega
-      refine ⟨S, Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hSc⟩, ?_⟩, hmap⟩
-      rw [hmap]; exact hE.1
-  have hsumY_eq : ∑ j ∈ Finset.range (2 ^ dM), yV j = (M : Int) := by
-    have h1 : ∑ j ∈ Finset.range (2 ^ dM), yV j = ∑ j ∈ Finset.range M_list.length, yV j := by
-      refine (Finset.sum_subset (Finset.range_mono hfit.2.1) ?_).symm
-      intro j hj hnj
-      have hjlt : j < 2 ^ dM := Finset.mem_range.mp hj
-      have hge : ¬ j < M_list.length := by simpa [Finset.mem_range] using hnj
-      dsimp only [yV]
-      rw [BinTree.get_ofListTopDown dM M_list hfit.2.1 j hjlt, dif_neg hge]
-    rw [h1]
-    have h2 : ∑ j ∈ Finset.range M_list.length, yV j = (M_list.map (fun a => yF (toFinset nB a))).sum := by
-      rw [list_map_sum_eq_range]
-      refine Finset.sum_congr rfl fun j hj => ?_
-      have hjlt : j < M_list.length := Finset.mem_range.mp hj
-      dsimp only [yV]
-      rw [BinTree.get_ofListTopDown dM M_list hfit.2.1 j (by omega), dif_pos hjlt, dif_pos hjlt]
-    rw [h2, sum_combos_eq_powersetCard yF]
-    set U := (Finset.univ : Finset (Fin nB)).powersetCard r
-    set U_in := U.filter (fun A => A.map (embFin (by omega)) ∈ F)
-    set U_out := U.filter (fun A => A.map (embFin (by omega)) ∉ F)
-    have hbij : ∑ A ∈ U, yF A = (#U_out : Int) := by
-      dsimp only [yF, U_out]
-      rw [Finset.sum_boole]
-    rw [hbij]
-    have hpart : #U_in + #U_out = #U := Finset.card_filter_add_card_filter_not _
-    have hUcard : #U = nB.choose r := by simp [U]
-    have hUin_eq : #U_in = #F0 := by
-      refine Finset.card_bij (fun A _ => A.map (embFin (by omega))) ?_ ?_ ?_
-      · intro A hA
-        rw [Finset.mem_filter] at hA ⊢
-        exact ⟨hA.2, top_notMem_map_embFin hnB_lt A⟩
-      · intro A1 _ A2 _ heq; exact Finset.map_injective (embFin (by omega)) heq
-      · intro E hE
-        rw [Finset.mem_filter] at hE
-        set A : Finset (Fin nB) := Finset.univ.filter (fun i => embFin (by omega) i ∈ E)
-        have hmap : A.map (embFin (by omega)) = E := by
-          ext z
-          simp only [Finset.mem_map, A, Finset.mem_filter, Finset.mem_univ, true_and]
-          constructor
-          · rintro ⟨i, hi, rfl⟩; exact hi
-          · intro hz
-            have hzl : z ≠ last := fun h => hE.2 (h ▸ hz)
-            have hzlt : z.val < nB := by
-              have hlt3 := z.isLt
-              have hne : z.val ≠ nB := fun h => hzl (Fin.ext h)
-              omega
-            exact ⟨⟨z.val, hzlt⟩, hz, Fin.ext rfl⟩
-        have hAc : #A = r := by
-          have hEc : #E = r := hFr hE.1
-          rw [← hmap, Finset.card_map] at hEc; exact hEc
-        refine ⟨A, Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hAc⟩, ?_⟩, hmap⟩
-        rw [hmap]; exact hE.1
-    have hM_eq : #U_out = M := by omega
-    rw [hM_eq]
-  have hmain_int : (D : Int) * ((num_c : Int) * (#F1 : Int)) ≤ (D : Int) * ((den_c : Int) * (M : Int)) := by
-    rw [hsumX_eq] at hL_bound
-    rw [hsumY_eq] at hM_bound
-    have hsum : reqL * (#F1 : Int) + -reqM * (M : Int) ≤ 0 := by linarith
-    dsimp only [reqL, reqM] at hsum
-    change (D : Int) * (num_c : Int) * (#F1 : Int) + -((D : Int) * (den_c : Int)) * (M : Int) ≤ 0 at hsum
-    linarith
-  have hDpos : (0 : Int) < (D : Int) := by exact_mod_cast hfit.2.2
-  have hred_int : (num_c : Int) * (#F1 : Int) ≤ (den_c : Int) * (M : Int) :=
-    le_of_mul_le_mul_left hmain_int hDpos
-  have hred_nat : num_c * #F1 ≤ den_c * M := by exact_mod_cast hred_int
-  have h1 : num_c * den_c * (((s + 1) * (r - 1)).choose r * #F1) =
-      den_c * (((s + 1) * (r - 1)).choose r * (num_c * #F1)) := by ring
-  have h2 : den_c * (((s + 1) * (r - 1)).choose r * (num_c * #F1)) ≤
-      den_c * (((s + 1) * (r - 1)).choose r * (den_c * M)) :=
-    Nat.mul_le_mul_left den_c (Nat.mul_le_mul_left _ hred_nat)
-  have h3 : den_c * (((s + 1) * (r - 1)).choose r * (den_c * M)) =
-      num_c * den_c * (M * starCard nB (r - 1) s) := by
-    calc den_c * (((s + 1) * (r - 1)).choose r * (den_c * M))
-        = (((s + 1) * (r - 1)).choose r * den_c) * (den_c * M) := by ring
-      _ = (num_c * starCard nB (r - 1) s) * (den_c * M) := by rw [hratio]
-      _ = num_c * den_c * (M * starCard nB (r - 1) s) := by ring
-  have hfinal := Nat.le_of_mul_le_mul_left (by omega : num_c * den_c * (((s + 1) * (r - 1)).choose r * #F1) ≤
-      num_c * den_c * (M * starCard nB (r - 1) s)) (Nat.mul_pos hnum hden)
-  simpa [nB, last, F0, F1, M] using hfinal
-
 end KS62Hall
-
 
 /-
 # Zero-Mathlib Pure-Kernel Homogeneous Zigzag-Cut & Slack-Aware Dual LP Checker (`∀ r ≥ 2, s ≥ 1`)
@@ -2570,34 +1849,6 @@ theorem checkZigzagEntriesValid_append {dL dM : Nat} (nB s boundL boundM : Nat)
     simp only [List.cons_append, checkZigzagEntriesValid, Bool.and_eq_true]
     exact ⟨hx.1, checkZigzagEntriesValid_append nB s boundL boundM L_tree M_tree xs ys hx.2 hy⟩
 
-def binLeft {α : Type} {d : Nat} : BinTree α (d + 1) → BinTree α d
-  | .node l _ => l
-
-def binRight {α : Type} {d : Nat} : BinTree α (d + 1) → BinTree α d
-  | .node _ r => r
-
-theorem slackLTree_split {d : Nat} (s : Nat) (reqL : Int)
-    (t : BinTree (Option (List Nat)) (d + 1)) (xs : List (Nat × Int)) (a b : Nat)
-    (h0 : slackLTree s reqL (binLeft t) (splitParityAux xs [] []).1 ≤ a)
-    (h1 : slackLTree s reqL (binRight t) (splitParityAux xs [] []).2 ≤ b) :
-    slackLTree s reqL t xs ≤ a + b := by
-  cases t with
-  | node l r =>
-    simp only [slackLTree, binLeft, binRight] at h0 h1 ⊢
-    exact Nat.add_le_add h0 h1
-
-theorem slackMTree_succ (reqM : Int) (d : Nat) (xs : List (Nat × Int)) (a b : Nat)
-    (h0 : slackMTree reqM d (splitParityAux xs [] []).1 ≤ a)
-    (h1 : slackMTree reqM d (splitParityAux xs [] []).2 ≤ b) :
-    slackMTree reqM (d + 1) xs ≤ a + b := by
-  cases xs with
-  | nil =>
-    simp only [slackMTree]
-    exact Nat.zero_le _
-  | cons _ _ =>
-    simp only [slackMTree]
-    exact Nat.add_le_add h0 h1
-
 theorem checkZigzagDualCert_of_parts {r s dL dM D num_c den_c sL sM : Nat}
     {entries : List ZigzagEntry}
     (hfit : (decide ((combos ((s + 1) * r - 1) (r - 1)).length ≤ 2 ^ dL) &&
@@ -2618,7 +1869,6 @@ theorem checkZigzagDualCert_of_parts {r s dL dM D num_c den_c sL sM : Nat}
   exact ⟨hvalid, decide_eq_true (Nat.lt_of_le_of_lt (Nat.add_le_add hbalL hbalM) hslack)⟩
 
 end KS62Zig
-
 
 /-
 # Pure-Kernel Soundness of Homogeneous Zigzag Cuts (`Lemma Z` / `Lemma Z_s`) & Slack-Aware Dual Certificates (`∀ r ≥ 2, s ≥ 1`)

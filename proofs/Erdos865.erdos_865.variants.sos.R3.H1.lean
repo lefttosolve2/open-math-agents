@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos865_erdos_865_variants_sos_R3
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/Erdos865.erdos_865.variants.sos.lean (author @gityosnax; its OMA.Star dense-doubles code comes from proofs/Erdos865.erdos_865.variants.upper_bound.lean, PR #5131)
 -- The declarations below are copied verbatim from that merged proof, trimmed to the ones this step uses.
 
 -- Namespaces opened by the sections below (some lose all their declarations to pruning).
@@ -27,16 +26,10 @@ end
 
 -- from module OMAReductions.R_Erdos865_erdos_865_variants_sos_R1
 section
-namespace OMA.R_Erdos865_erdos_865_variants_sos_R1
-open Filter Asymptotics Finset Erdos865
-end OMA.R_Erdos865_erdos_865_variants_sos_R1
 end
 
 -- from module Base
 section
-namespace OMA.Cipollini
-open Finset Filter
-end OMA.Cipollini
 namespace OMA
 open Finset Filter
 namespace Star
@@ -876,9 +869,6 @@ lemma le_Nbig (δ : ℝ) (k j : ℕ) (hj : j ≤ k) : 4 * mB (dens δ j) ≤ Nbi
   exact Finset.mem_image.2 ⟨j, Finset.mem_range.2 (by omega), rfl⟩
 end Star
 end OMA
-namespace OMA.Cipollini
-open Finset Filter
-end OMA.Cipollini
 namespace OMA.Four
 open Finset Filter
 noncomputable section
@@ -1071,9 +1061,6 @@ end
 
 -- from module AllKDefs
 section
-namespace OMA.AllK
-open Finset Filter OMA.Four OMA.Residue OMA.GSrcLean
-end OMA.AllK
 end
 
 -- from module GSteps
@@ -1097,9 +1084,6 @@ end
 
 -- from module ASCount
 section
-namespace OMA.AllK.ASProof
-open Finset Filter OMA.Four OMA.Residue OMA.GSrcLean
-end OMA.AllK.ASProof
 end
 
 -- from module ASNat
@@ -1149,16 +1133,10 @@ end
 
 -- from module ASPlain
 section
-namespace OMA.AllK.ASProof
-open Finset Filter OMA.Four OMA.Residue
-end OMA.AllK.ASProof
 end
 
 -- from module ASShape
 section
-namespace OMA.AllK.ASProof
-open Finset Filter OMA.Four OMA.Residue OMA.GSrcLean
-end OMA.AllK.ASProof
 end
 
 -- from module K6Budget
@@ -1173,10 +1151,6 @@ end
 
 -- from module S4Limit
 section
-namespace OMA.AllK.S4Proof
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.AllK.S4Proof
 end
 
 -- from module S4Pivot
@@ -1211,16 +1185,10 @@ end
 
 -- from module ASFour
 section
-namespace OMA.AllK.ASProof
-open Finset Filter OMA.Four OMA.Residue
-end OMA.AllK.ASProof
 end
 
 -- from module ASSource
 section
-namespace OMA.AllK.ASProof
-open Finset Filter OMA.Four OMA.Residue OMA.GSrcLean
-end OMA.AllK.ASProof
 end
 
 -- from module GSAssembly
@@ -1243,18 +1211,10 @@ end
 
 -- from module RBMoves
 section
-namespace OMA.AllK.RBProof
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.AllK.RBProof
 end
 
 -- from module RBShapedG
 section
-namespace OMA.AllK.RBProof
-open Finset Filter OMA.Four OMA.Residue OMA.TheoremG
-open scoped Classical
-end OMA.AllK.RBProof
 end
 
 -- from module S4Finite
@@ -1269,9 +1229,6 @@ end
 
 -- from module ASStep
 section
-namespace OMA.AllK.ASProof
-open Finset Filter OMA.Four OMA.Residue OMA.GSrcLean
-end OMA.AllK.ASProof
 end
 
 -- from module GSASArithmetic
@@ -1300,40 +1257,22 @@ end
 
 -- from module GSSAssembly
 section
-namespace OMA.GSrcLean.Shaped
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.GSrcLean.Shaped
 end
 
 -- from module RBCount
 section
-namespace OMA.AllK.RBProof
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.AllK.RBProof
 end
 
 -- from module RBResidues
 section
-namespace OMA.AllK.RBProof
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.AllK.RBProof
 end
 
 -- from module S4Main
 section
-namespace OMA.AllK
-open Finset Filter OMA.Four OMA.Residue
-end OMA.AllK
 end
 
 -- from module ASOfficial
 section
-namespace OMA.AllK.ASProof
-open Finset Filter Asymptotics OMA.Four OMA.Residue
-end OMA.AllK.ASProof
 end
 
 -- from module GSCollision
@@ -1362,17 +1301,10 @@ end
 
 -- from module RBExtend
 section
-namespace OMA.AllK.RBProof
-open Finset Filter OMA.Four OMA.Residue OMA.TheoremG
-open scoped Classical
-end OMA.AllK.RBProof
 end
 
 -- from module ASMain
 section
-namespace OMA.AllK
-open Finset Filter Asymptotics OMA.Four OMA.Residue OMA.GSrcLean
-end OMA.AllK
 end
 
 -- from module GSCharge
@@ -1395,10 +1327,6 @@ end
 
 -- from module RBBase
 section
-namespace OMA.AllK.RBProof
-open Finset Filter OMA.Four OMA.Residue OMA.TheoremG
-open scoped Classical
-end OMA.AllK.RBProof
 end
 
 -- from module GSWindow
@@ -1413,15 +1341,10 @@ end
 
 -- from module RBMain
 section
-namespace OMA.AllK
-open Finset Filter OMA.Four OMA.Residue
-end OMA.AllK
 end
 
 -- from module AllKFinal
 section
-namespace OMA.AllK
-end OMA.AllK
 end
 
 -- from module GSClassCount
@@ -1446,10 +1369,6 @@ end
 
 -- from module GSSCollision
 section
-namespace OMA.GSrcLean.Shaped
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.GSrcLean.Shaped
 end
 
 -- from module GSClimb
@@ -1560,10 +1479,6 @@ end
 
 -- from module GSSClimb
 section
-namespace OMA.GSrcLean.Shaped
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.GSrcLean.Shaped
 end
 
 -- from module GSTriangle
@@ -1665,10 +1580,6 @@ end
 
 -- from module GSSBudget
 section
-namespace OMA.GSrcLean.Shaped
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.GSrcLean.Shaped
 end
 
 -- from module GSSExtension
@@ -1683,10 +1594,6 @@ end
 
 -- from module GSSQuarter
 section
-namespace OMA.GSrcLean.Shaped
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.GSrcLean.Shaped
 end
 
 -- from module GSSDefects
@@ -1711,10 +1618,6 @@ end
 
 -- from module GSSLowKernels
 section
-namespace OMA.GSrcLean.Shaped
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.GSrcLean.Shaped
 end
 
 -- from module GSSMixed
@@ -1759,10 +1662,6 @@ end
 
 -- from module GSSBottom
 section
-namespace OMA.GSrcLean.Shaped
-open Finset Filter OMA.Four OMA.Residue
-open scoped Classical
-end OMA.GSrcLean.Shaped
 end
 
 -- from module GSShapedMain
@@ -1773,15 +1672,12 @@ end
 
 -- from module AllKComplete
 section
-namespace OMA.AllK
-end OMA.AllK
 end
 
 -- Site glue: the official statement for every k >= 2 through the merged reduction R1 (copied above). R1's H1,
 -- the k = 3 bound 5/8, is OMA.Cipollini.atThreshold; R1's main supplies k = 2 (the upstream theorem
 -- erdos_865.variants.k2) and the lower bounds. R1's H2: k = 4 from S_4, and k >= 5 from RSC(m) for every
 -- m >= 1 (the base case, the shaped Theorem G and the shaped type (II) step), each followed by dense doubles.
--- Step proof (proverF2r for @YevhenDiachenko0): a consequence of the copied lemmas.
 theorem OMA.solution : OMA.R_Erdos865_erdos_865_variants_sos_R3.H1 := by
   intro k δ hδ
   rcases k with _ | k
