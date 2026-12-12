@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos912_erdos_912_R1
 import Mathlib
+set_option maxHeartbeats 950000 in
+section
 
 /-!
 # Erdős–Selfridge prime-exponent counting bound (Erdős Problem 912)
@@ -7,7 +9,6 @@ import Mathlib
 Proves `Erdos912.erdos_912.variants.selfridge`:
 - `R1`: splits prime-exponent multiplicity counting in `n!` at `√(n * log n)`, deriving
   `h n = Θ(√(n / log n))` from Chebyshev prime counts (`H1`) and prime-pair sieve bounds (`H2`).
-- `H1`: Chebyshev prime-counting bounds at `√(n * log n)` and `√n` (credit: `@dk8827`).
 - `H2`: Daniel Larsen's Selberg-sieve prime-pair upper bound (formalized by Jake Mallen,
   incorporating Arend Mellendijk's Selberg sieve formalization).
 -/
@@ -22,7 +23,6 @@ The lower bound follows by a Cauchy–Schwarz count of these collisions.
 See Erdős (1982), Miscellaneous problems in number theory, Theorem 1.
 -/
 
--- Credit: @dk8827
 
 open Finset Filter Asymptotics
 open scoped BigOperators Pointwise Topology
@@ -42,13 +42,7 @@ private theorem energy_le {α : Type} (P : Finset α) (f : α → ℕ) (Q : Fins
   let F := P.image f
   let L (k : ℕ) := P.filter (fun p => f p = k)
   let C := (P ×ˢ P).filter (fun x => f x.1 = f x.2)
-  have hSub : C ⊆ P.diag ∪ Q := by
-    intro x hx
-    obtain ⟨hpair, he⟩ := mem_filter.1 hx
-    obtain ⟨hp, hq⟩ := mem_product.1 hpair
-    by_cases h : x.1 = x.2
-    · exact mem_union_left _ (mem_diag.2 ⟨hp, h⟩)
-    · exact mem_union_right _ (hc x.1 hp x.2 hq h he)
+  have hSub : C ⊆ P.diag ∪ Q := by grind
   have hC : C.card ≤ P.card + Q.card :=
     (card_le_card hSub).trans (by simpa using card_union_le P.diag Q)
   have hsum : (∑ k ∈ F, (L k).card) = P.card := by
@@ -58,14 +52,7 @@ private theorem energy_le {α : Type} (P : Finset α) (f : α → ℕ) (Q : Fins
     exact ⟨fun hx => (mem_filter.1 hx).1, fun hx => mem_filter.2 ⟨hx, mem_image_of_mem f hx⟩⟩
   have henergy : (∑ k ∈ F, (L k).card ^ 2) = C.card := by
     have hfiber (k : ℕ) :
-        (C.filter (fun x => f x.1 = k)) = L k ×ˢ L k := by
-      ext x
-      simp only [C, L, mem_filter, mem_product]
-      constructor
-      · rintro ⟨⟨⟨hp, hq⟩, he⟩, hk⟩
-        exact ⟨⟨hp, hk⟩, ⟨hq, he.symm.trans hk⟩⟩
-      · rintro ⟨⟨hp, hp'⟩, ⟨hq, hq'⟩⟩
-        exact ⟨⟨⟨hp, hq⟩, hp'.trans hq'.symm⟩, hp'⟩
+        (C.filter (fun x => f x.1 = k)) = L k ×ˢ L k := by grind
     calc
       _ = ∑ k ∈ F, (C.filter (fun x => f x.1 = k)).card := by
         apply sum_congr rfl
@@ -99,8 +86,7 @@ private theorem close_of_div_eq {n p q : ℕ} {X : ℝ} (hn : 0 < n) (hp : 0 < p
     have h' : (n : ℝ) / p - (n : ℝ) / q < 1 := by rw [he] at hhi; linarith only [hhi, hlow]
     apply (mul_lt_mul_iff_right₀ hn').1
     calc
-      (n : ℝ) * ((q : ℝ) - p) = ((n : ℝ) / p - (n : ℝ) / q) * ((p : ℝ) * q) := by
-        field_simp
+      (n : ℝ) * ((q : ℝ) - p) = ((n : ℝ) / p - (n : ℝ) / q) * ((p : ℝ) * q) := by grind
       _ < 1 * ((p : ℝ) * q) := mul_lt_mul_of_pos_right h' (mul_pos hp' hq')
       _ ≤ (n : ℝ) * Real.log n := by
         rw [← hX, one_mul, pow_two]
@@ -120,7 +106,6 @@ def H2 : Prop :=
     let Q := (P ×ˢ P).filter (fun x => x.1 ≠ x.2 ∧ |(x.1 : ℝ) - (x.2 : ℝ)| < Real.log n)
     (Q.card : ℝ) ≤ C * √((n : ℝ) / Real.log n)
 
-set_option maxHeartbeats 950000 in
 theorem main : H1 → H2 → type_of% @Erdos912.erdos_912.variants.selfridge := by
   classical
   intro hprime hpairs
@@ -147,8 +132,7 @@ theorem main : H1 → H2 → type_of% @Erdos912.erdos_912.variants.selfridge := 
     have hXY : X * Y = (n : ℝ) := by
       dsimp only [X, Y]
       rw [← Real.sqrt_mul (mul_nonneg hn'.le hL'.le)]
-      have he : (n : ℝ) * Real.log n * ((n : ℝ) / Real.log n) = (n : ℝ) ^ 2 := by
-        field_simp
+      have he : (n : ℝ) * Real.log n * ((n : ℝ) / Real.log n) = (n : ℝ) ^ 2 := by grind
       rw [he, Real.sqrt_sq hn'.le]
     obtain ⟨hlo, hhi⟩ : c * Y ≤ (R.card : ℝ) ∧ (P.card : ℝ) ≤ C * Y := hprime
     have hQ : (Q.card : ℝ) ≤ D * Y := hpairs
@@ -235,7 +219,6 @@ section H1Part
 
 /- Chebyshev's bounds at the two prime cutoffs in the Erdős–Selfridge estimate. -/
 
--- Credit: @dk8827
 
 open Finset Filter
 open scoped Topology
@@ -287,7 +270,6 @@ private theorem prime_count_lower {x : ℝ} (hx : 256 ≤ x) :
     x / (4 * Real.log x) = (x / 4) / Real.log x := by ring
     _ ≤ _ := (div_le_div_of_nonneg_right hnum hL.le).trans (Chebyshev.pi_ge' hx1)
 
-set_option maxHeartbeats 800000 in
 theorem scaled :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,
       let X := √((n : ℝ) * Real.log n)
@@ -334,9 +316,7 @@ theorem scaled :
     nlinarith only [mul_le_mul_of_nonneg_left hLn hn0.le]⟩
   have hXY : X = Y * L := by
     calc
-      X = √((n : ℝ) / L * L ^ 2) := by
-        apply congrArg Real.sqrt
-        field_simp
+      X = √((n : ℝ) / L * L ^ 2) := by grind
       _ = _ := by rw [Real.sqrt_mul (div_nonneg hn0.le hL0.le), Real.sqrt_sq hL0.le]
   have hZY : Z = Y * E := by
     dsimp only [Z, Y, E]
@@ -419,17 +399,10 @@ open scoped BigOperators ArithmeticFunction ArithmeticFunction.Moebius Arithmeti
 
 open Nat ArithmeticFunction Finset
 
-
 namespace ArithmeticFunction.IsMultiplicative
 open _root_.ArithmeticFunction.IsMultiplicative
 
 variable {R : Type*}
-
-theorem _root_.ArithmeticFunction.IsMultiplicative.prod_factors_of_mult (f : ArithmeticFunction ℝ)
-    (h_mult : ArithmeticFunction.IsMultiplicative f) {l : ℕ} (hl : Squarefree l) :
-    ∏ a ∈ l.primeFactors, f a = f l := by
-  rw [←IsMultiplicative.map_prod_of_subset_primeFactors h_mult l _ Finset.Subset.rfl,
-    Nat.prod_primeFactors_of_squarefree hl]
 
 end ArithmeticFunction.IsMultiplicative
 
@@ -478,12 +451,11 @@ theorem _root_.Aux.moebius_inv_dvd_lower_bound (l m : ℕ) (hm : Squarefree m) :
         hmul]
 
       apply coprime_of_squarefree_mul; rw [hmul]; exact hm
-    · intro d _ hdl; rw [if_neg hdl.symm, smul_zero]
-    · intro h; rw[mem_divisors] at h; exfalso; exact h ⟨hl, (Nat.ne_of_lt hm_pos).symm⟩
+    · grind
+    · grind
   · rw [if_neg hl, sum_eq_zero]; intro d hd
     rw [if_neg, smul_zero]
     by_contra h; rw [←h] at hd; exact hl (dvd_of_mem_divisors hd)
-
 
 theorem _root_.Aux.moebius_inv_dvd_lower_bound' {P : ℕ} (hP : Squarefree P) (l m : ℕ) (hm : m ∣ P) :
     (∑ d ∈ P.divisors, if l ∣ d ∧ d ∣ m then μ d else 0) = if l = m then μ l else 0 := by
@@ -511,168 +483,7 @@ theorem _root_.Aux.div_mult_of_dvd_squarefree (f : ArithmeticFunction ℝ) (h_mu
   convert hl
   exact Nat.div_mul_cancel hdl
 
-theorem _root_.Aux.inv_sub_antitoneOn_gt
-    {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] (c : R) :
-    AntitoneOn (fun x:R ↦ (x-c)⁻¹) (Set.Ioi c) := by
-  refine antitoneOn_iff_forall_lt.mpr ?_
-  intro a ha b hb hab
-  rw [Set.mem_Ioi] at ha hb
-  gcongr
-
-theorem _root_.Aux.inv_sub_antitoneOn_Icc
-    {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
-    (a b c : R) (ha : c < a) :
-    AntitoneOn (fun x ↦ (x-c)⁻¹) (Set.Icc a b) := by
-  by_cases hab : a ≤ b
-  · exact Aux.inv_sub_antitoneOn_gt c |>.mono <| (Set.Icc_subset_Ioi_iff hab).mpr ha
-  · simp [hab, Set.Subsingleton.antitoneOn]
-
-theorem _root_.Aux.inv_antitoneOn_pos {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] :
-    AntitoneOn (fun x:R ↦ x⁻¹) (Set.Ioi 0) := by
-  convert Aux.inv_sub_antitoneOn_gt (R:=R) 0; ring
-
-theorem _root_.Aux.inv_antitoneOn_Icc {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
-    (a b : R) (ha : 0 < a) :
-    AntitoneOn (fun x ↦ x⁻¹) (Set.Icc a b) := by
-  convert Aux.inv_sub_antitoneOn_Icc a b 0 ha; ring
-
-theorem _root_.Aux.log_add_one_le_sum_inv (n : ℕ) :
-    Real.log ↑(n+1) ≤ ∑ d ∈ Finset.Icc 1 n, (d:ℝ)⁻¹ := by
-  calc _ = ∫ x in (1)..↑(n+1), x⁻¹ := ?_
-       _ = ∫ x in (1:ℕ)..↑(n+1), x⁻¹ := ?_
-       _ ≤ _ := ?_
-  · rw[integral_inv (by simp[(show ¬ (1:ℝ) ≤ 0 by norm_num)] )]; congr; ring
-  · congr; norm_num
-  · apply AntitoneOn.integral_le_sum_Ico (by norm_num)
-    apply Aux.inv_antitoneOn_Icc
-    norm_num
-
-theorem _root_.Aux.log_le_sum_inv (y : ℝ) (hy : 1 ≤ y) :
-    Real.log y ≤ ∑ d ∈ Finset.Icc 1 (⌊y⌋₊), (d:ℝ)⁻¹ := by
-  calc _ ≤ Real.log ↑(Nat.floor y + 1) := ?_
-       _ ≤ _ := ?_
-  · gcongr
-    apply (le_ceil y).trans
-    norm_cast
-    exact ceil_le_floor_add_one y
-  · apply Aux.log_add_one_le_sum_inv
-
-theorem _root_.Aux.sum_inv_le_log (n : ℕ) (hn : 1 ≤ n) :
-    ∑ d ∈ Finset.Icc 1 n, (d : ℝ)⁻¹ ≤ 1 + Real.log ↑n :=
-  by
-  rw [← Finset.sum_erase_add (Icc 1 n) _ (by simp [hn] : 1 ∈ Icc 1 n), add_comm]
-  gcongr
-  · norm_num
-  simp only [Icc_erase_left]
-  calc
-    ∑ d ∈ Ico 2 (n + 1), (d : ℝ)⁻¹ = ∑ d ∈ Ico 2 (n + 1), (↑(d + 1) - 1)⁻¹ := ?_
-    _ ≤ ∫ x in (2).. ↑(n + 1), (x - 1)⁻¹  := ?_
-    _ = Real.log ↑n := ?_
-  · congr; norm_num;
-  · apply @AntitoneOn.sum_le_integral_Ico 2 (n + 1) fun x : ℝ => (x - 1)⁻¹
-    · linarith [hn]
-    apply Aux.inv_sub_antitoneOn_Icc; norm_num
-  rw [intervalIntegral.integral_comp_sub_right _ 1, integral_inv]
-  · norm_num
-  norm_num; simp[hn, show (0:ℝ) < 1 by norm_num]
-
-theorem _root_.Aux.sum_inv_le_log_real (y : ℝ) (hy : 1 ≤ y) :
-    ∑ d ∈ Finset.Icc 1 (⌊y⌋₊), (d:ℝ)⁻¹ ≤ 1 + Real.log y := by
-  trans (1 + Real.log (⌊y⌋₊))
-  · apply Aux.sum_inv_le_log (⌊y⌋₊)
-    apply le_floor; norm_cast
-  gcongr
-  · norm_cast; apply Nat.lt_of_succ_le; apply le_floor; norm_cast
-  · apply floor_le; linarith
-
 -- Lemma 3.1 in Heath-Brown's notes
-theorem _root_.Aux.sum_pow_cardDistinctFactors_div_self_le_log_pow {P k : ℕ} (x : ℝ) (hx : 1 ≤ x)
-    (hP : Squarefree P) :
-    (∑ d ∈ P.divisors, if d ≤ x then (k:ℝ) ^ (ω d) / (d : ℝ) else (0 : ℝ))
-    ≤ (1 + Real.log x) ^ k := by
-  have hx_pos : 0 < x := by
-    linarith
-  calc
-    _ = ∑ d ∈ P.divisors,
-          ∑ a ∈ Fintype.piFinset fun _i : Fin k => P.divisors,
-            if ∏ i, a i = d ∧ d ∣ P then if ↑d ≤ x then (d : ℝ)⁻¹ else 0 else 0 := ?_
-    _ = ∑ a ∈ Fintype.piFinset fun _i : Fin k => P.divisors,
-          if ∏ i, a i ∣ P then if ↑(∏ i, a i) ≤ x then ∏ i, (a i : ℝ)⁻¹ else 0 else 0 := ?_
-    _ ≤ ∑ a ∈ Fintype.piFinset fun _i : Fin k => P.divisors,
-          if ↑(∏ i, a i) ≤ x then ∏ i, (a i : ℝ)⁻¹ else 0 := ?_ -- do we need this one?
-    _ ≤ ∑ a ∈ Fintype.piFinset fun _i : Fin k => P.divisors,
-          ∏ i, if ↑(a i) ≤ x then (a i : ℝ)⁻¹ else 0 := ?_
-    _ = ∏ _i : Fin k, ∑ d ∈ P.divisors, if ↑d ≤ x then (d : ℝ)⁻¹ else 0 := by rw [prod_univ_sum]
-    _ = (∑ d ∈ P.divisors, if ↑d ≤ x then (d : ℝ)⁻¹ else 0) ^ k := by
-      rw [prod_const, Finset.card_fin]
-    _ ≤ (1 + Real.log x) ^ k := ?_
-
-  · apply sum_congr rfl; intro d hd
-    rw [mem_divisors] at hd
-    simp_rw [ite_and];
-    rw [← sum_filter, Finset.sum_const, ← finMulAntidiag_eq_piFinset_divisors_filter hd.1 hd.2,
-      card_finMulAntidiag_of_squarefree <| hP.squarefree_of_dvd hd.1, if_pos hd.1]
-    simp only [div_eq_mul_inv, nsmul_eq_mul, cast_pow, mul_ite, mul_zero]
-  · rw [sum_comm]; apply sum_congr rfl; intro a _; rw [sum_eq_single (∏ i, a i)]
-    · apply if_ctx_congr _ _ (fun _ => rfl)
-      · rw [Iff.comm, iff_and_self]; exact fun _ => rfl
-      · intro; rw [cast_prod, ← prod_inv_distrib]
-    · exact fun d _ hd_ne ↦ if_neg fun h => hd_ne.symm h.1
-    · exact fun h ↦ if_neg fun h' => h (mem_divisors.mpr ⟨h'.2, hP.ne_zero⟩)
-  · apply sum_le_sum; intro a _
-    by_cases h : (∏ i, a i ∣ P)
-    · rw [if_pos h]
-    rw [if_neg h]
-    split_ifs with h'
-    · apply prod_nonneg; intro i _; norm_num
-    · rfl
-  · apply sum_le_sum; intro a ha
-    split_ifs with h
-    · gcongr with i hi
-      rw [if_pos]
-      apply le_trans _ h
-      norm_cast
-      rw [←prod_erase_mul (a:=i) (h:= hi)]
-      apply Nat.le_mul_of_pos_left
-      rw [Fintype.mem_piFinset] at ha
-      apply prod_pos; intro j _; apply pos_of_mem_divisors (ha j)
-    · apply prod_nonneg; intro j _
-      split_ifs
-      · norm_num
-      · rfl
-  · rw [←sum_filter]
-    gcongr
-    trans (∑ d ∈ Icc 1 (floor x), (d:ℝ)⁻¹)
-    · apply sum_le_sum_of_subset_of_nonneg
-      · intro d; rw[mem_filter, mem_Icc]
-        intro hd
-        constructor
-        · rw [Nat.succ_le_iff]; exact pos_of_mem_divisors hd.1
-        · rw [le_floor_iff hx_pos.le]
-          exact hd.2
-      · norm_num
-    apply Aux.sum_inv_le_log_real
-    linarith
-
-theorem _root_.Aux.sum_pow_cardDistinctFactors_le_self_mul_log_pow {P h : ℕ} (x : ℝ) (hx : 1 ≤ x)
-    (hP : Squarefree P) :
-    (∑ d ∈ P.divisors, if ↑d ≤ x then (h : ℝ) ^ ω d else (0 : ℝ)) ≤
-      x * (1 + Real.log x) ^ h := by
-  trans (∑ d ∈ P.divisors, x * if ↑d ≤ x then (h : ℝ) ^ ω d / d else (0 : ℝ))
-  · simp_rw [mul_ite, mul_zero, ←sum_filter]
-    gcongr with i hi
-    rw [div_eq_mul_inv, mul_comm _ (i:ℝ)⁻¹, ←mul_assoc]
-    trans (1*(h:ℝ)^ω i)
-    · rw [one_mul]
-    gcongr
-    rw [mem_filter] at hi
-    rw [←div_eq_mul_inv]
-    apply one_le_div (by norm_cast; apply Nat.pos_of_mem_divisors hi.1) |>.mpr hi.2
-  rw [←mul_sum];
-  gcongr
-  apply Aux.sum_pow_cardDistinctFactors_div_self_le_log_pow x hx hP
-
-
 end Aux
 
 /- ### Vendored from PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve/Basic.lean -/
@@ -683,8 +494,6 @@ Author: Arend Mellendijk
 
 ! This file was ported from Lean 3 source module sieve
 -/
-
-
 
 noncomputable section
 
@@ -701,7 +510,6 @@ variable (s : BoundingSieve)
 -- Used in statement of the simple form of the selberg bound
 def _root_.SelbergSieve.selbergTerms : ArithmeticFunction ℝ :=
   s.nu.pmul (.prodPrimeFactors fun p =>  1 / (1 - s.nu p))
-
 
 theorem _root_.SelbergSieve.selbergTerms_apply (d : ℕ) :
     (SelbergSieve.selbergTerms s) d = s.nu d * ∏ p ∈ d.primeFactors, 1/(1 - s.nu p) := by
@@ -731,23 +539,7 @@ end UpperBoundSieve
 
 section SieveLemmas
 
-theorem _root_.SelbergSieve.nu_ne_zero_of_mem_divisors_prodPrimes {d : ℕ} (hd : d ∈ divisors s.prodPrimes) : s.nu d ≠ 0 := by
-  apply _root_.ne_of_gt
-  rw [mem_divisors] at hd
-  apply nu_pos_of_dvd_prodPrimes hd.left
-
-def _root_.SelbergSieve.delta (n : ℕ) : ℝ := if n=1 then 1 else 0
-
-
-theorem _root_.SelbergSieve.siftedSum_as_delta : siftedSum (s := s) = ∑ d ∈ s.support, s.weights d * delta (Nat.gcd s.prodPrimes d) :=
-  by
-  rw [siftedSum_eq_sum_support_mul_ite]
-  simp only [delta]
-
 -- Unused ?
-theorem _root_.SelbergSieve.nu_lt_self_of_dvd_prodPrimes (d : ℕ) (hdP : d ∣ s.prodPrimes) (hd_ne_one : d ≠ 1) : s.nu d < 1 :=
-  nu_lt_one_of_dvd_prodPrimes hdP hd_ne_one
-
 -- Facts about g
 theorem _root_.SelbergSieve.selbergTerms_pos (l : ℕ) (hl : l ∣ s.prodPrimes) : 0 < (SelbergSieve.selbergTerms s) l := by
   rw [SelbergSieve.selbergTerms_apply]
@@ -811,10 +603,6 @@ theorem _root_.SelbergSieve.conv_selbergTerms_eq_selbergTerms_mul_nu {d : ℕ} (
       · apply Squarefree.squarefree_of_dvd hd s.prodPrimes_squarefree
       · apply _root_.ne_of_gt; rw [mem_divisors] at hl; apply SelbergSieve.selbergTerms_pos; exact hl.left
     _ = (SelbergSieve.selbergTerms s) d * (s.nu d)⁻¹ := by rw [← nu_eq_conv_one_div_selbergTerms s d hd]
-
-theorem _root_.SelbergSieve.upper_bound_of_UpperBoundSieve (μPlus : UpperBoundSieve) :
-    siftedSum (s := s) ≤ ∑ d ∈ divisors s.prodPrimes, μPlus d * multSum (s := s) d :=
-  siftedSum_le_sum_of_upperMoebius _ μPlus.hμPlus
 
 theorem _root_.SelbergSieve.siftedSum_le_mainSum_errSum_of_UpperBoundSieve (μPlus : UpperBoundSieve) :
     siftedSum (s := s) ≤ s.totalMass * mainSum (s := s) μPlus + errSum (s := s) μPlus := by
@@ -924,7 +712,7 @@ theorem _root_.SelbergSieve.lambdaSquared_mainSum_eq_quad_form (w : ℕ → ℝ)
   refine _root_.ne_of_gt (nu_pos_of_dvd_prodPrimes ?_)
   trans d1
   · exact Nat.gcd_dvd_left d1 d2
-  · exact dvd_of_mem_divisors hd1
+  · grind
 
 theorem _root_.SelbergSieve.lambdaSquared_mainSum_eq_diag_quad_form (w : ℕ → ℝ) :
     mainSum (s := s) (SelbergSieve.lambdaSquared w) =
@@ -964,14 +752,11 @@ Author: Arend Mellendijk
 ! This file was ported from Lean 3 source module selberg
 -/
 
-
-
 /-
 # The Selberg Sieve
 
 This file proves `selberg_bound_simple`, the main theorem of the Selberg.
 -/
-
 
 noncomputable section
 
@@ -986,7 +771,6 @@ variable (s : SelbergSieve)
 @[simp]
 def _root_.SelbergSieve.selbergBoundingSum : ℝ :=
   ∑ l ∈ divisors s.prodPrimes, if l ^ 2 ≤ (SelbergSieve.level (self := s)) then (SelbergSieve.selbergTerms (SelbergSieve.toBoundingSieve (self := s))) l else 0
-
 
 theorem _root_.SelbergSieve.selbergBoundingSum_pos :
     0 < (SelbergSieve.selbergBoundingSum s) := by
@@ -1133,9 +917,7 @@ theorem _root_.SelbergSieve.selbergWeights_eq_dvds_sum (d : ℕ) :
           (SelbergSieve.selbergTerms_mult _).map_mul_of_coprime <| coprime_comm.mp h.2]
         ring
       ring
-  · intro l _ hdl
-    rw [if_neg, mul_zero]
-    push Not; intro h; contradiction
+  · grind
 
 theorem _root_.SelbergSieve.selbergWeights_diagonalisation (l : ℕ) (hl : l ∈ divisors s.prodPrimes) :
     (∑ d ∈ divisors s.prodPrimes, if l ∣ d then s.nu d * (SelbergSieve.selbergWeights s) d else 0) =
@@ -1167,13 +949,11 @@ theorem _root_.SelbergSieve.selbergWeights_diagonalisation (l : ℕ) (hl : l ∈
       rw [Aux.moebius_inv_dvd_lower_bound_real s.prodPrimes_squarefree l _ (dvd_of_mem_divisors hk),
         ←ite_and, ite_zero_mul, ite_zero_mul, ← ite_and]
       apply if_ctx_congr _ _ fun _ => rfl
-      · rw [and_comm, eq_comm]; apply and_congr_right
-        intro heq; rw [heq]
-      · intro h; rw [h.1]; ring
+      · grind
+      · grind
 
 def _root_.SelbergSieve.selbergMuPlus : ℕ → ℝ :=
   SelbergSieve.lambdaSquared (SelbergSieve.selbergWeights s)
-
 
 theorem _root_.SelbergSieve.weight_one_of_selberg : (SelbergSieve.selbergWeights s) 1 = 1 := by
   dsimp only [SelbergSieve.selbergWeights]
@@ -1240,8 +1020,8 @@ private lemma _root_.SelbergSieve._helper {k m d : ℕ} (hkd : k ∣ d) (hk : k 
     constructor
     · apply Nat.Coprime.mul_dvd_of_dvd_of_dvd
       · rw [coprime_comm]; exact Coprime.coprime_dvd_right hkd h.2
-      · exact dvd_of_mem_divisors hk
-      · exact dvd_of_mem_divisors hm
+      · grind
+      · grind
     constructor
     · exact SelbergSieve.eq_gcd_mul_of_dvd_of_coprime hkd h.2 (by rintro rfl; simp at hk ⊢)
     · exact h.1
@@ -1330,7 +1110,6 @@ theorem _root_.SelbergSieve.selberg_bound_weights (d : ℕ) : |(SelbergSieve.sel
     abs_mul, ←Int.cast_abs, abs_moebius_eq_one_of_squarefree <|
     (s.prodPrimes_squarefree.squarefree_of_dvd hdP), Int.cast_one, mul_one]
 
-
 theorem _root_.SelbergSieve.selberg_bound_muPlus (n : ℕ) (hn : n ∈ divisors s.prodPrimes) :
     |(SelbergSieve.selbergMuPlus s) n| ≤ (3:ℝ) ^ ω n := by
   let f : ℕ → ℕ → ℝ := fun x z : ℕ => if n = x.lcm z then 1 else 0
@@ -1393,10 +1172,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Author: Arend Mellendijk
 -/
 
-
-
-
-
 /-
 # Bounds for the Selberg sieve
 This file proves a number of results to help bound `Sieve.selbergSum`
@@ -1406,7 +1181,6 @@ This file proves a number of results to help bound `Sieve.selbergSum`
 * `boundingSum_ge_log`: If `ν n = 1 / n` then `S ≥ log y / 2`
 * `rem_sum_le_of_const`: If `R_d ≤ C` then the error term is at most `C * y * (1 + log y)^3`
 -/
-
 
 open scoped Nat ArithmeticFunction BigOperators Classical ArithmeticFunction.zeta
   ArithmeticFunction.omega
@@ -1512,7 +1286,6 @@ Exports:
 * `sum_pow_primeFactors_le` : `∑_{1 ≤ d ≤ y} c^{ω(d)} ≤ y (1 + log y)^{c-1}` for `c ≥ 1`
 * `sum_totient_ratio_sq_le` : `∑_{1 ≤ h ≤ N} (h/φ(h))² ≤ 200 N`
 -/
-
 
 /- ### Harmonic sum: `∑_{e ≤ y} 1/e ≤ 1 + log y` -/
 
@@ -1887,7 +1660,6 @@ theorem sum_totient_ratio_sq_le (N : ℕ) :
     _ ≤ 200 * (N:ℝ) := by
         nlinarith [exp_four_le_55, hN0, Real.exp_pos (4:ℝ)]
 
-
 end
 
 section
@@ -1899,7 +1671,6 @@ Exports `Erdos884.coprime_squarefree_sum_lower`:
 `∃ c₀ > 0, ∃ w₀, ∀ w ≥ w₀, ∀ m ≥ 1 with m ≤ (log w)³,`
 `  c₀ · (φ(m)/m)² · (log w)² ≤ Σ_{ℓ ≤ w, squarefree, coprime to m} 2^ω(ℓ)/ℓ`.
 -/
-
 
 open Finset
 
@@ -1997,10 +1768,7 @@ lemma cs_cnt_sq_dvd (m : ℕ) (hm : 0 < m) (v p : ℕ) (hp : 0 < p) :
       rw [← e₁, ← e₂, heq]
   -- Step 2: bound the target cardinality.
   have hIoc : Finset.Ioc (v / c) (2 * v / c)
-      = Finset.Ico (v / c + 1) ((v / c + 1) + (2 * v / c - v / c)) := by
-    ext y
-    simp only [Finset.mem_Ioc, Finset.mem_Ico]
-    omega
+      = Finset.Ico (v / c + 1) ((v / c + 1) + (2 * v / c - v / c)) := by grind
   have h2 : ((Finset.Ioc (v / c) (2 * v / c)).filter (fun b => Nat.Coprime b m)).card
       ≤ ((2 * v / c - v / c) / m + 1) * m.totient := by
     rw [hIoc]
@@ -2019,7 +1787,7 @@ lemma cs_cnt_sq_dvd (m : ℕ) (hm : 0 < m) (v p : ℕ) (hp : 0 < p) :
 
 /- ## Inverse-square sums via telescoping -/
 
-lemma cs_telescope_le (B : ℕ) (f : ℕ → ℝ) (hfB : 0 ≤ f B) :
+lemma cs_telescope_le (B : ℕ) (f : ℕ → ℝ) (hfB : 0 ≤ f B := by simp only [hF]; positivity) :
     ∑ i ∈ Finset.range B, (f i - f (i + 1)) ≤ f 0 := by
   rw [Finset.sum_range_sub' f B]
   linarith
@@ -2028,10 +1796,7 @@ lemma cs_real_ineq1 (x : ℝ) (hx : 0 ≤ x) :
     1 / ((x + 3) * (x + 3)) ≤ 1 / (x + 2) - 1 / (x + 1 + 2) := by
   have h1 : (0:ℝ) < x + 2 := by linarith
   have h2 : (0:ℝ) < x + 3 := by linarith
-  have key : 1 / (x + 2) - 1 / (x + 1 + 2) = 1 / ((x + 2) * (x + 3)) := by
-    rw [show x + 1 + 2 = x + 3 by ring]
-    field_simp
-    ring
+  have key : 1 / (x + 2) - 1 / (x + 1 + 2) = 1 / ((x + 2) * (x + 3)) := by grind
   rw [key]
   apply one_div_le_one_div_of_le
   · positivity
@@ -2039,10 +1804,7 @@ lemma cs_real_ineq1 (x : ℝ) (hx : 0 ≤ x) :
 
 lemma cs_real_ineq2 (x : ℝ) (hx : 0 ≤ x) :
     1 / ((2 * x + 3) * (2 * x + 3)) ≤ 1 / (4 * (x + 1)) - 1 / (4 * (x + 1 + 1)) := by
-  have key : 1 / (4 * (x + 1)) - 1 / (4 * (x + 1 + 1)) = 1 / (4 * ((x + 1) * (x + 2))) := by
-    rw [show x + 1 + 1 = x + 2 by ring]
-    field_simp
-    ring
+  have key : 1 / (4 * (x + 1)) - 1 / (4 * (x + 1 + 1)) = 1 / (4 * ((x + 1) * (x + 2))) := by grind
   rw [key]
   apply one_div_le_one_div_of_le
   · positivity
@@ -2079,7 +1841,7 @@ lemma cs_inv_sq_sum_ge3 (Q : Finset ℕ) (hQ : ∀ g ∈ Q, 3 ≤ g) :
       · push_cast
         linarith
   have hend : ∑ i ∈ Finset.range B, (F i - F (i + 1)) ≤ F 0 :=
-    cs_telescope_le B F (by simp only [hF]; positivity)
+    cs_telescope_le B F
   have hF0 : F 0 = 1/2 := by simp only [hF]; norm_num
   exact hchain.trans (hend.trans hF0.le)
 
@@ -2117,7 +1879,7 @@ lemma cs_inv_sq_sum_odd (Q : Finset ℕ) (hQ : ∀ g ∈ Q, 3 ≤ g ∧ g % 2 = 
       · push_cast
         linarith
   have hend : ∑ i ∈ Finset.range B, (F i - F (i + 1)) ≤ F 0 :=
-    cs_telescope_le B F (by simp only [hF]; positivity)
+    cs_telescope_le B F
   have hF0 : F 0 = 1/4 := by simp only [hF]; norm_num
   exact hchain.trans (hend.trans hF0.le)
 
@@ -2869,7 +2631,6 @@ theorem coprime_squarefree_sum_lower :
     _ ≤ _ := hpair
     _ ≤ _ := hsum
 
-
 end
 
 /- ═════ MODULE: PairSieveCore884.lean ═════ -/
@@ -2883,7 +2644,6 @@ multiplicative with `ρ_h(p) = 1` if `p ∣ 2h` and `2` otherwise (the number of
 `X(X+h) mod p` for even `h`; using `2h` instead of `h` makes `ν(2) = 1/2 < 1`
 unconditionally, and agrees with the root count whenever `h` is even).
 -/
-
 
 open Finset ArithmeticFunction
 open scoped ArithmeticFunction.omega
@@ -3048,9 +2808,7 @@ lemma nroots_prime {p : ℕ} (hp : p.Prime) {h : ℕ} (heven : 2 ∣ h) :
       rcases mul_eq_zero.mp hx with h0 | h1
       · exact Or.inl h0
       · exact Or.inr (eq_neg_of_add_eq_zero_left h1)
-    · rintro (rfl | rfl)
-      · simp
-      · simp
+    · rintro (rfl | rfl) <;> simp
   rw [hset]
   by_cases hph : p ∣ h
   · have h0 : (h : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hph
@@ -3101,22 +2859,12 @@ lemma rhoFun_eq_nroots {h : ℕ} (heven : 2 ∣ h) {d : ℕ} (hd : Squarefree d)
   rw [nroots_prime (Nat.prime_of_mem_primeFactors hp) heven]
   split_ifs <;> norm_num
 
-lemma rhoFun_nonneg (h d : ℕ) : 0 ≤ rhoFun h d := by
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · simp
-  · rw [rhoFun, ArithmeticFunction.prodPrimeFactors_apply hd.ne']
-    apply Finset.prod_nonneg
-    intro p _
-    split_ifs <;> norm_num
-
 lemma rhoFun_le_two_pow (h : ℕ) {d : ℕ} (hd : d ≠ 0) :
     rhoFun h d ≤ 2 ^ d.primeFactors.card := by
   rw [rhoFun, ArithmeticFunction.prodPrimeFactors_apply hd]
   calc ∏ p ∈ d.primeFactors, (if p ∣ 2 * h then (1:ℝ) else 2)
       ≤ ∏ p ∈ d.primeFactors, (2:ℝ) := by
-        apply Finset.prod_le_prod
-        · intro p _; split_ifs <;> norm_num
-        · intro p _; split_ifs <;> norm_num
+        apply Finset.prod_le_prod <;> (intro p _; split_ifs <;> norm_num)
     _ = 2 ^ d.primeFactors.card := by rw [Finset.prod_const]
 
 /- ## Counting a residue class in `[1, M]` -/
@@ -3521,7 +3269,6 @@ theorem pairSieve_boundingSum_ge (M h : ℕ) (z : ℝ) (hz : 1 ≤ z) (_heven : 
         intro l _
         by_cases hl : (l : ℝ) ^ 2 ≤ z <;> simp [hl]
 
-
 end
 
 section
@@ -3537,7 +3284,6 @@ each (`p = 2` forced).  Even gaps are handled by the Selberg pair sieve
 `pairSieve_boundingSum_ge` + `coprime_squarefree_sum_lower`; the sum of the
 resulting `(2h/φ(2h))²` weights is controlled by `sum_totient_ratio_sq_le`.
 -/
-
 
 /- ## Fibering the pair count over the gap `h` -/
 
@@ -3949,7 +3695,6 @@ theorem prime_pairs_bound :
         linarith
     _ = (90000 / c₀ + 1) * (N:ℝ) * t / L^2 := hfinal
 
-
 end
 
 end Erdos884
@@ -4036,7 +3781,6 @@ theorem close_prime_pairs
 end H2Part
 
 -- Bridge from Erdős-Selfridge Θ-bound (adapted from proofs/Erdos912.erdos_912.variants.selfridge.lean)
--- to Erdos912.erdos_912.R1.H1. Credit: @dk8827, Jake Mallen, Arend Mellendijk, @DPS0340.
 theorem OMA.solution : OMA.R_Erdos912_erdos_912_R1.H1 := by
   have htheta : (fun n : ℕ => (Erdos912.h n : ℝ)) =Θ[Filter.atTop]
       (fun n : ℕ => ((n : ℝ) / Real.log (n : ℝ)) ^ (1 / 2 : ℝ)) :=

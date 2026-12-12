@@ -23,8 +23,6 @@ import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Tactic.FinCases
 
--- Credit: @sovrana
-
 
 namespace H1CapClosure
 open SimpleGraph
@@ -76,7 +74,6 @@ theorem imageGraph_bridgeless {V W : Type*} (G : SimpleGraph V) (f : V → W)
       exact hdel (Set.mem_singleton_iff.mpr (hinj a b x y hab hg hne he').symm)
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph
@@ -131,7 +128,6 @@ theorem capGraph_bridgeless {V : Type*} (G : SimpleGraph V) (L : Set V)
     exact Sym2.eq_swap
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph
@@ -211,7 +207,6 @@ theorem cap_cubic {V : Type*} (G : SimpleGraph V) (L : Set V)
   | some a => exact (cap_neighbors_ncard_some G L a hport).trans (hG a.val)
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph
@@ -299,7 +294,6 @@ theorem cross_ncard_ports {V : Type*} (G : SimpleGraph V) (L : Set V)
 
 end H1CapClosure
 
-
 namespace H1CapClosure
 open SimpleGraph
 
@@ -334,8 +328,6 @@ theorem three_cap_valid {V : Type*} [Fintype V] [DecidableEq V]
     cubic_edges_lt_of_order_lt G (capGraph G L) hcubic hdeg (cap_order_lt L b c hb hc hne)⟩
 
 end H1CapClosure
-
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -420,7 +412,6 @@ theorem pullRow_incidence_card (S : Finset (Sym2 W)) (hS : S ⊆ (imageGraph G f
 
 end H1CapClosure
 
-
 namespace H1CapClosure
 open SimpleGraph Finset
 variable {V : Type*} [Fintype V] [DecidableEq V]
@@ -456,7 +447,6 @@ theorem capMap_retains_injective (G : SimpleGraph V) (L : Set V)
   · obtain ⟨rfl,rfl⟩ := ordered a b y x hab hxy.symm hne hay hbx
     exact Sym2.eq_swap
 
-
 theorem cap_pullRow_counts (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
     [Fintype (Option L)] [DecidableEq (Option L)] [hi : DecidableRel (capGraph G L).Adj]
     (S : Finset (Sym2 (Option L))) (hs : S ⊆ (capGraph G L).edgeFinset)
@@ -475,7 +465,6 @@ theorem cap_pullRow_counts (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
   · exact (hn hv).elim
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -548,7 +537,6 @@ theorem cap_glue_union_even (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
 
 end H1CapClosure
 
-
 namespace H1CapClosure
 open SimpleGraph Finset
 
@@ -615,7 +603,6 @@ theorem cap_glue_union_cost (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
     (cap_pullRow_counts G L A hA pL).1, (cap_pullRow_counts G Lᶜ B hB pR).1]
 
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -724,8 +711,6 @@ theorem cap_family_even_subsets (ps : List (CapPair L))
 end Families
 end H1CapClosure
 
-
-
 namespace H1CapClosure
 open SimpleGraph Finset
 
@@ -818,13 +803,6 @@ theorem capStub_exists (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
 
 end H1CapClosure
 
-
-
-
-
-
-
-
 open scoped BigOperators
 namespace H1OrdinaryThreeCut
 open SimpleGraph Finset
@@ -875,7 +853,6 @@ theorem even_profile_cases :
 
 end H1OrdinaryThreeCut
 
-
 namespace H1OrdinaryThreeCut
 
 abbrev Profile := Finset (Fin 3)
@@ -920,7 +897,6 @@ theorem hits_of_actual_rows {V : Type*} [DecidableEq V]
   exact profile_mem stub s i
 
 end H1OrdinaryThreeCut
-
 
 namespace H1OrdinaryThreeCut
 
@@ -986,7 +962,6 @@ theorem same_traffic_same_turns (ps qs : List Profile)
 
 end H1OrdinaryThreeCut
 
-
 namespace H1CapClosure
 open SimpleGraph Finset H1OrdinaryThreeCut
 
@@ -1019,7 +994,6 @@ theorem cap_pair_profile_match {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1CapClosure
 
-
 namespace H1OrdinaryThreeCut
 
 /-- Pair the nonempty cap-crossing members by their turn labels, without
@@ -1050,95 +1024,12 @@ theorem align_profiles {A B P : Type*} (tagL : A → P) (tagR : B → P)
 
 end H1OrdinaryThreeCut
 
-
-
 namespace H1OrdinaryThreeCut
-
-/-- Match nonempty cap turns, and preserve all private members using a
-    none placeholder on the opposite side. Both lists remain exact up to
-    permutation, including repetitions. -/
-theorem align_profiles_with_private {A B P : Type*}
-    (tagL : A → Option P) (tagR : B → Option P)
-    (xs : List A) (ys : List B)
-    (h : ((xs.filter (fun a => (tagL a).isSome)).map tagL).Perm
-         ((ys.filter (fun b => (tagR b).isSome)).map tagR)) :
-    ∃ paired : List (Option A × Option B),
-      (paired.filterMap Prod.fst).Perm xs ∧ (paired.filterMap Prod.snd).Perm ys ∧
-      ∀ ab ∈ paired, ab.1.bind tagL = ab.2.bind tagR := by
-  let xpriv := xs.filter (fun a => !(tagL a).isSome)
-  let ypriv := ys.filter (fun b => !(tagR b).isSome)
-  obtain ⟨paired,hL,hR,hmatch⟩ := align_profiles tagL tagR _ _ h
-  let both : List (Option A × Option B) := paired.map fun ab => (some ab.1,some ab.2)
-  let left : List (Option A × Option B) := xpriv.map fun a => (some a,none)
-  let right : List (Option A × Option B) := ypriv.map fun b => (none,some b)
-  refine ⟨both ++ left ++ right, ?_, ?_, ?_⟩
-  · have eq : ((both ++ left ++ right).filterMap Prod.fst) = paired.map Prod.fst ++ xpriv := by
-      simp [both,left,right,List.filterMap_map,List.filterMap_append]
-    rw [eq]
-    exact (hL.append_right _).trans (List.filter_append_perm _ _)
-  · have eq : ((both ++ left ++ right).filterMap Prod.snd) = paired.map Prod.snd ++ ypriv := by
-      simp [both,left,right,List.filterMap_map,List.filterMap_append]
-    rw [eq]
-    exact (hR.append_right _).trans (List.filter_append_perm _ _)
-  · intro ab hab
-    have hm : ab ∈ both ∨ ab ∈ left ∨ ab ∈ right := by
-      rcases List.mem_append.mp hab with h | h
-      · exact (List.mem_append.mp h).imp id Or.inl
-      · exact Or.inr (Or.inr h)
-    rcases hm with h | h | h
-    · obtain ⟨xy,hxy,rfl⟩ := List.mem_map.mp h
-      exact hmatch xy hxy
-    · obtain ⟨x,hx,rfl⟩ := List.mem_map.mp h
-      have hn := (List.mem_filter.mp hx).2
-      change (!(tagL x).isSome) = true at hn
-      change tagL x = none
-      cases h : tagL x <;> simp [h] at hn ⊢
-    · obtain ⟨y,hy,rfl⟩ := List.mem_map.mp h
-      have hn := (List.mem_filter.mp hy).2
-      change (!(tagR y).isSome) = true at hn
-      change none = tagR y
-      cases h : tagR y <;> simp [h] at hn ⊢
 
 end H1OrdinaryThreeCut
 
-
-
-
 namespace H1OrdinaryThreeCut
 open Finset
-
-def nonemptyTag (P : Profile) : Option Profile := if P = ∅ then none else some P
-
-theorem nonemptyTag_isSome (P : Profile) : (nonemptyTag P).isSome = decide (P ≠ ∅) := by
-  by_cases h : P = ∅ <;> simp [nonemptyTag,h]
-
-theorem nonemptyTag_get (P : Profile) : (nonemptyTag P).getD ∅ = P := by
-  by_cases h : P = ∅ <;> simp [nonemptyTag,h]
-
-theorem nonemptyTag_rows {A B : Type*} (p : A → Profile) (q : B → Profile)
-    (xs : List A) (ys : List B)
-    (h : (activeProfiles (xs.map p)).Perm (activeProfiles (ys.map q))) :
-    ∃ paired : List (Option A × Option B),
-      (paired.filterMap Prod.fst).Perm xs ∧ (paired.filterMap Prod.snd).Perm ys ∧
-      ∀ ab ∈ paired, ab.1.bind (nonemptyTag ∘ p) = ab.2.bind (nonemptyTag ∘ q) := by
-  apply align_profiles_with_private (nonemptyTag ∘ p) (nonemptyTag ∘ q) xs ys
-  simpa only [activeProfiles,List.filter_map,List.map_map, Function.comp_def, nonemptyTag_isSome]
-    using h.map nonemptyTag
-
-theorem fill_profiles {A B : Type*} (p : A → Profile) (q : B → Profile)
-    (a₀ : A) (b₀ : B) (hp : p a₀ = ∅) (hq : q b₀ = ∅)
-    (ab : Option A × Option B)
-    (h : ab.1.bind (nonemptyTag ∘ p) = ab.2.bind (nonemptyTag ∘ q)) :
-    p (ab.1.getD a₀) = q (ab.2.getD b₀) := by
-  have hh := congrArg (fun z : Option Profile => z.getD ∅) h
-  rcases ab with ⟨a,b⟩
-  cases a <;> cases b <;> simpa [hp,hq,nonemptyTag_get] using hh
-
-theorem sum_fill {A : Type*} (xs : List (Option A)) (a₀ : A) (f : A → ℕ)
-    (h₀ : f a₀ = 0) : (xs.map fun a => f (a.getD a₀)).sum = ((xs.filterMap id).map f).sum := by
-  induction xs with
-  | nil => rfl
-  | cons a xs ih => cases a <;> simp [h₀,ih]
 
 end H1OrdinaryThreeCut
 
@@ -1152,115 +1043,6 @@ variable [Fintype (Option (Lᶜ : Set V))] [DecidableEq (Option (Lᶜ : Set V))]
 variable [DecidableRel (capGraph G Lᶜ).Adj]
 
 abbrev RowAt (L : Set V) := Finset (Sym2 (Option L))
-
-theorem from_same_cap_traffic
-    (q : (crossEdges G L).ncard = 3)
-    (pL : ∀ v ∈ L, ∀ a b, a ∉ L → b ∉ L → G.Adj v a → G.Adj v b → a = b)
-    (pR : ∀ v ∈ (Lᶜ : Set V), ∀ a b, a ∉ (Lᶜ : Set V) → b ∉ (Lᶜ : Set V) →
-      G.Adj v a → G.Adj v b → a = b)
-    (xs : List (RowAt L)) (ys : List (RowAt Lᶜ))
-    (hx : ∀ A ∈ xs, A ⊆ (capGraph G L).edgeFinset ∧ ∀ v, Even (A.filter (v ∈ ·)).card)
-    (hy : ∀ B ∈ ys, B ⊆ (capGraph G Lᶜ).edgeFinset ∧ ∀ v, Even (B.filter (v ∈ ·)).card)
-    (cx : ∀ e ∈ (capGraph G L).edgeFinset, ∃ A ∈ xs, e ∈ A)
-    (cy : ∀ e ∈ (capGraph G Lᶜ).edgeFinset, ∃ B ∈ ys, e ∈ B)
-    (same : ∀ e ∈ crossEdges G L,
-      xs.countP (fun A => decide (Sym2.map (capMap L) e ∈ A)) =
-      ys.countP (fun B => decide (Sym2.map (capMap Lᶜ) e ∈ B))) :
-    ∃ rs : List (Finset (Sym2 V)),
-      (∀ A ∈ rs, A ⊆ G.edgeFinset ∧ ∀ v, Even (A.filter (v ∈ ·)).card) ∧
-      (∀ e ∈ G.edgeFinset, ∃ A ∈ rs, e ∈ A) ∧
-      (rs.map Finset.card).sum + (xs.map fun A => (A.filter (none ∈ ·)).card).sum =
-        (xs.map Finset.card).sum + (ys.map Finset.card).sum := by
-  obtain ⟨s,hs⟩ := three_origin_seam G L q
-  obtain ⟨stL,mapL,incL⟩ := capStub_exists G L s hs pL
-  have hsr : ∀ e, e ∈ crossEdges G Lᶜ ↔ ∃ i, s i = e := by
-    intro e
-    rw [crossEdges_compl_eq]
-    exact hs e
-  obtain ⟨stR,mapR,incR⟩ := capStub_exists G Lᶜ s hsr pR
-  let tagL := portProfile stL
-  let tagR := portProfile stR
-  have ex : ∀ P ∈ xs.map tagL, Even P.card := by
-    intro P hP
-    obtain ⟨A,hA,rfl⟩ := List.mem_map.mp hP
-    exact profile_even _ _ _ incL A (hx A hA).1 ((hx A hA).2 none)
-  have ey : ∀ P ∈ ys.map tagR, Even P.card := by
-    intro P hP
-    obtain ⟨A,hA,rfl⟩ := List.mem_map.mp hP
-    exact profile_even _ _ _ incR A (hy A hA).1 ((hy A hA).2 none)
-  have ht : ∀ i : Fin 3, hits (xs.map tagL) i = hits (ys.map tagR) i := by
-    intro i
-    dsimp [tagL,tagR]
-    rw [hits_of_actual_rows, hits_of_actual_rows,mapL,mapR]
-    exact same _ ((hs _).mpr ⟨i,rfl⟩)
-  obtain ⟨opts, ox, oy, om⟩ :=
-    nonemptyTag_rows tagL tagR xs ys (same_traffic_same_turns _ _ ex ey ht)
-  let fill : Option (RowAt L) × Option (RowAt Lᶜ) → CapPair L :=
-    fun z => (z.1.getD ∅, z.2.getD ∅)
-  let ps := opts.map fill
-  have lx : ∀ z ∈ opts, z.1.getD ∅ ⊆ (capGraph G L).edgeFinset ∧
-      ∀ v, Even (((z.1.getD ∅).filter (v ∈ ·)).card) := by
-    intro z hz
-    cases he : z.1 with
-    | none => simp [he]
-    | some a =>
-      have mem : a ∈ opts.filterMap Prod.fst := List.mem_filterMap.mpr ⟨z,hz,he⟩
-      simpa [he] using hx a (ox.mem_iff.mp mem)
-  have ly : ∀ z ∈ opts, z.2.getD ∅ ⊆ (capGraph G Lᶜ).edgeFinset ∧
-      ∀ v, Even (((z.2.getD ∅).filter (v ∈ ·)).card) := by
-    intro z hz
-    cases he : z.2 with
-    | none => simp [he]
-    | some a =>
-      have mem : a ∈ opts.filterMap Prod.snd := List.mem_filterMap.mpr ⟨z,hz,he⟩
-      simpa [he] using hy a (oy.mem_iff.mp mem)
-  have mm : ∀ z ∈ ps, ∀ e, touches L e → touches (Lᶜ : Set V) e →
-      (e ∈ pullRow G (capMap L) z.1 ↔ e ∈ pullRow G (capMap Lᶜ) z.2) := by
-    intro z hz
-    obtain ⟨o,ho,rfl⟩ := List.mem_map.mp hz
-    apply cap_pair_profile_match G L s stL stR hs mapL mapR
-    exact fill_profiles tagL tagR ∅ ∅ (by simp [tagL,portProfile])
-      (by simp [tagR,portProfile]) o (om o ho)
-  have sL : ∀ z ∈ ps, z.1 ⊆ (capGraph G L).edgeFinset := by
-    intro z hz
-    obtain ⟨o,ho,rfl⟩ := List.mem_map.mp hz
-    exact (lx o ho).1
-  have sR : ∀ z ∈ ps, z.2 ⊆ (capGraph G Lᶜ).edgeFinset := by
-    intro z hz
-    obtain ⟨o,ho,rfl⟩ := List.mem_map.mp hz
-    exact (ly o ho).1
-  have cL : ∀ e ∈ (capGraph G L).edgeFinset, ∃ z ∈ ps, e ∈ z.1 := by
-    intro e he
-    obtain ⟨a,ha,h⟩ := cx e he
-    obtain ⟨z,hz,hz'⟩ := List.mem_filterMap.mp (ox.mem_iff.mpr ha)
-    exact ⟨fill z,List.mem_map.mpr ⟨z,hz,rfl⟩,by simpa [fill,hz'] using h⟩
-  have cR : ∀ e ∈ (capGraph G Lᶜ).edgeFinset, ∃ z ∈ ps, e ∈ z.2 := by
-    intro e he
-    obtain ⟨a,ha,h⟩ := cy e he
-    obtain ⟨z,hz,hz'⟩ := List.mem_filterMap.mp (oy.mem_iff.mpr ha)
-    exact ⟨fill z,List.mem_map.mpr ⟨z,hz,rfl⟩,by simpa [fill,hz'] using h⟩
-  have costL (f : RowAt L → ℕ) (hf : f ∅ = 0) :
-      (ps.map fun z => f z.1).sum = (xs.map f).sum := by
-    have hs := sum_fill (opts.map Prod.fst) ∅ f hf
-    simp only [List.map_map,List.filterMap_map,Function.comp_apply,id_eq] at hs
-    simpa [ps,fill,List.map_map,Function.comp_def] using hs.trans (ox.map f).sum_eq
-  have costR (f : RowAt Lᶜ → ℕ) (hf : f ∅ = 0) :
-      (ps.map fun z => f z.2).sum = (ys.map f).sum := by
-    have hs := sum_fill (opts.map Prod.snd) ∅ f hf
-    simp only [List.map_map,List.filterMap_map,Function.comp_apply,id_eq] at hs
-    simpa [ps,fill,List.map_map,Function.comp_def] using hs.trans (oy.map f).sum_eq
-  refine ⟨ps.map (mergeCapPair G L), cap_family_even_subsets G L ps pL pR sL sR ?_ ?_ mm,
-    cap_family_cover G L ps cL cR, ?_⟩
-  · intro z hz
-    obtain ⟨o,ho,rfl⟩ := List.mem_map.mp hz
-    exact (lx o ho).2
-  · intro z hz
-    obtain ⟨o,ho,rfl⟩ := List.mem_map.mp hz
-    exact (ly o ho).2
-  · have h := cap_family_budget G L ps pL pR sL sR mm
-    rw [costL (fun A => (A.filter (none ∈ ·)).card) (by simp),
-      costL Finset.card (by simp),costR Finset.card (by simp)] at h
-    exact h
 
 end H1CapClosure
 
@@ -1308,37 +1090,6 @@ end H1OrdinaryThreeCut
 
 namespace H1CapClosure
 open SimpleGraph
-
-theorem cap_connected {V : Type*} (G : SimpleGraph V) (L : Set V) 
-    (hG : G.Connected) (hout : ∃ x, x ∉ L) : (capGraph G L).Connected := by
-  have surj : Function.Surjective (capMap L) := by
-    intro x
-    cases x with
-    | none =>
-      obtain ⟨v,hv⟩ := hout
-      exact ⟨v,(capMap_eq_none L v).2 hv⟩
-    | some a => exact ⟨a,(capMap_eq_some L a a).2 rfl⟩
-  refine { preconnected := ?_, nonempty := ⟨none⟩ }
-  intro a b
-  obtain ⟨x,rfl⟩ := surj a
-  obtain ⟨y,rfl⟩ := surj b
-  apply reachable_collapse (capMap L) _ (hG.preconnected x y)
-  intro x y hadj
-  by_cases he : capMap L x = capMap L y
-  · exact Or.inl he
-  · exact Or.inr ⟨he,x,y,hadj,rfl,rfl⟩
-
-theorem cap_triangles_use_root {V : Type*} (G : SimpleGraph V) (L : Set V)
-    (ht : ∀ a b c, G.Adj a b → G.Adj b c → ¬ G.Adj c a) :
-    ∀ a b c, (capGraph G L).Adj a b → (capGraph G L).Adj b c →
-      (capGraph G L).Adj c a → a = none ∨ b = none ∨ c = none := by
-  have he (a b : L) (h : (capGraph G L).Adj (some a) (some b)) : G.Adj a b := by
-    obtain ⟨_,x,y,hg,hx,hy⟩ := h
-    rw [(capMap_eq_some L x a).1 hx,(capMap_eq_some L y b).1 hy] at hg
-    exact hg
-  intro a b c hab hbc hca
-  cases a <;> cases b <;> cases c <;> simp
-  exact ht _ _ _ (he _ _ hab) (he _ _ hbc) (he _ _ hca)
 
 end H1CapClosure
 
@@ -1415,7 +1166,6 @@ theorem cycleVertex_adj {V : Type*} {G : SimpleGraph V} {u : V}
       exact p.toSubgraph_adj_getVert i.isLt
     · rw [h, cycleVertex_succ p hc j]
       exact (p.toSubgraph_adj_getVert j.isLt).symm
-
 
 end H1Prefix.CycleIndex
 
@@ -1575,15 +1325,6 @@ theorem wire_smaller [Fintype V] [Fintype S] (C : Boundary G S) :
     Fintype.card S < Fintype.card V :=
   Fintype.card_lt_of_injective_not_surjective Subtype.val Subtype.val_injective
     (fun h => by obtain ⟨x,hx⟩ := h C.u; exact C.hu (hx ▸ x.property))
-
-theorem wire_connected (C : Boundary G S) (hG : G.Connected) : (wireGraph C).Connected := by
-  haveI : Nonempty S := ⟨C.a⟩
-  refine ⟨fun a b => ?_⟩
-  have h := reachable_collapse (collapse C)
-    (fun x y h => if e : collapse C x=collapse C y then Or.inl e else
-      Or.inr (show (wireGraph C).Adj (collapse C x) (collapse C y) from ⟨e,x,y,h,rfl,rfl⟩))
-    (hG a.val b.val)
-  rwa [collapse_in,collapse_in] at h
 
 noncomputable def neighborSwap (C : Boundary G S) (x : S) (y : V) : S := by
   classical
@@ -1752,9 +1493,7 @@ theorem expand_inc_some (C : Boundary G S) (r : Finset (Sym2 S)) (x : S) :
           ext z
           simp only [chosen,if_pos hr,Finset.mem_filter,Finset.mem_insert,Finset.mem_singleton]
           constructor
-          · rintro ⟨rfl|rfl,hz⟩
-            · rw [(ha _).mp hz]
-            · rw [(ha _).mp hz]
+          · rintro ⟨rfl|rfl,hz⟩ <;> rw [(ha _).mp hz]
           · rintro rfl
             exact ⟨hx.imp (congrArg stub) (congrArg stub),(ha _).mpr rfl⟩
         rw [e,Finset.card_singleton]
@@ -1954,8 +1693,8 @@ private theorem zero_sum {X : Type*} (xs : List X) : (xs.map fun _ => (0 : Nat))
   induction xs <;> simp_all
 
 theorem align_scores {A B : Type*} (p : A→Bool) (q : B→Bool) (z : A) (w : B)
-    (f : A→Nat) (g : B→Nat) (hf : f z=0) (hg : g w=0)
-    (xs : List A) (ys : List B) (h : (xs.filter p).length=(ys.filter q).length) :
+    (f : A→Nat) (g : B→Nat)
+    (xs : List A) (ys : List B) (h : (xs.filter p).length=(ys.filter q).length) (hf : f z=0 := by simp) (hg : g w=0 := by simp) :
     loads (f ∘ Prod.fst) (align p q z w xs ys)=loads f xs ∧
     loads (g ∘ Prod.snd) (align p q z w xs ys)=loads g ys := by
   have Hf : loads f (xs.filter p ++ xs.filter (fun a => !p a))=loads f xs :=
@@ -1973,14 +1712,6 @@ theorem align_scores {A B : Type*} (p : A→Bool) (q : B→Bool) (z : A) (w : B)
   · simp only [align,List.map_append,List.map_map,List.sum_append,Function.comp_def,hg,
       zero_sum,Nat.add_zero,Nat.zero_add] at *
     exact (congrArg (fun t=>t+(List.map g (ys.filter fun a=> !q a)).sum) hsnd).trans Hg
-
-theorem loads_add {A : Type*} (xs : List A) (f g : A→Nat) :
-    loads (fun a => f a+g a) xs = loads f xs + loads g xs := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    simp only [loads,List.map_cons,List.sum_cons] at ih ⊢
-    omega
 
 end H1TwoWire
 
@@ -2000,153 +1731,6 @@ def NativeCover {X : Type*} [Fintype X] [DecidableEq X] (P : SimpleGraph X)
   (∀ r∈rs, r⊆P.edgeFinset ∧ ∀ x, Even (r.filter (x∈·)).card) ∧
   (∀ e∈P.edgeFinset,∃ r∈rs,e∈r)
 
-theorem seam_match (C : Boundary G S) (r : Finset (Sym2 S)) (t : Finset (Sym2 (Sᶜ : Set V)))
-    (hh : wire C∈r ↔ wire C.compl∈t) :
-    ∀ e, touches S e → touches (Sᶜ : Set V) e →
-      (e∈pullRow G (capMap S) (expand C r) ↔ e∈pullRow G (capMap Sᶜ) (expand C.compl t)) := by
-  classical
-  have crossing (x y : V) (hx : x∈S) (hy : y∉S) :
-      s(x,y)∈pullRow G (capMap S) (expand C r) ↔
-      s(x,y)∈pullRow G (capMap Sᶜ) (expand C.compl t) := by
-    simp only [pullRow,Finset.mem_filter]
-    constructor <;> intro ht <;> refine ⟨ht.1,?_⟩
-    · have h : G.Adj x y := SimpleGraph.mem_edgeFinset.mp ht.1
-      have C1 : capMap S x=some (⟨x,hx⟩ : S) := (capMap_eq_some _ _ _).mpr rfl
-      have C2 : capMap S y=none := (capMap_eq_none _ _).mpr hy
-      have D1 : capMap Sᶜ x=none := (capMap_eq_none _ _).mpr (fun h=>h hx)
-      have D2 : capMap Sᶜ y=some (⟨y,hy⟩ : ↑(Sᶜ : Set V)) := (capMap_eq_some _ _ _).mpr rfl
-      have ht' := ht.2
-      rw [Sym2.map_mk,C1,C2] at ht'
-      have hr := ((mem_stub C r ⟨x,hx⟩).mp ht').1
-      rw [Sym2.map_mk,D1,D2,Sym2.eq_swap]
-      exact (mem_stub C.compl t ⟨y,hy⟩).mpr ⟨hh.mp hr,
-        (C.cross x hx y hy h).imp
-          (fun e=>Subtype.ext e.2) (fun e=>Subtype.ext e.2)⟩
-    · have h : G.Adj x y := SimpleGraph.mem_edgeFinset.mp ht.1
-      have C1 : capMap S x=some (⟨x,hx⟩ : S) := (capMap_eq_some _ _ _).mpr rfl
-      have C2 : capMap S y=none := (capMap_eq_none _ _).mpr hy
-      have D1 : capMap Sᶜ x=none := (capMap_eq_none _ _).mpr (fun h=>h hx)
-      have D2 : capMap Sᶜ y=some (⟨y,hy⟩ : ↑(Sᶜ : Set V)) := (capMap_eq_some _ _ _).mpr rfl
-      have ht' := ht.2
-      rw [Sym2.map_mk,D1,D2,Sym2.eq_swap] at ht'
-      have hr := ((mem_stub C.compl t ⟨y,hy⟩).mp ht').1
-      rw [Sym2.map_mk,C1,C2]
-      exact (mem_stub C r ⟨x,hx⟩).mpr ⟨hh.mpr hr,
-        (C.cross x hx y hy h).imp
-          (fun e=>Subtype.ext e.1) (fun e=>Subtype.ext e.1)⟩
-  intro e ha hb
-  induction e using Sym2.inductionOn with
-  | hf x y =>
-    by_cases hx : x∈S <;> by_cases hy : y∈S
-    · obtain ⟨z,hz,hn⟩ := hb
-      rcases Sym2.mem_iff.mp hz with rfl|rfl
-      · exact (hn hx).elim
-      · exact (hn hy).elim
-    · exact crossing x y hx hy
-    · rw [Sym2.eq_swap]
-      exact crossing y x hy hx
-    · obtain ⟨z,hz,hn⟩ := ha
-      rcases Sym2.mem_iff.mp hz with rfl|rfl
-      · exact (hx hn).elim
-      · exact (hy hn).elim
-
-def mergeWire (C : Boundary G S)
-    (r : Finset (Sym2 S)) (t : Finset (Sym2 (Sᶜ : Set V))) : Finset (Sym2 V) :=
-  mergeCapPair G S (expand C r,expand C.compl t)
-
-theorem mergeWire_even (C : Boundary G S)
-    [DecidableRel (wireGraph C).Adj] [DecidableRel (wireGraph C.compl).Adj]
-    (r : Finset (Sym2 S)) (t : Finset (Sym2 (Sᶜ : Set V)))
-    (hr : r⊆(wireGraph C).edgeFinset ∧ ∀ x, Even (r.filter (x∈·)).card)
-    (ht : t⊆(wireGraph C.compl).edgeFinset ∧ ∀ x, Even (t.filter (x∈·)).card)
-    (hh : wire C∈r ↔ wire C.compl∈t) :
-    mergeWire G S C r t ⊆ G.edgeFinset ∧ ∀ x, Even ((mergeWire G S C r t).filter (x∈·)).card := by
-  refine ⟨mergeCapPair_subset G S _,?_⟩
-  exact cap_glue_union_even G S _ _ (expand_subset C r hr.1) (expand_subset C.compl t ht.1)
-    C.portUnique C.compl.portUnique (expand_even C r hr.2) (expand_even C.compl t ht.2)
-    (seam_match G S C r t hh)
-
-theorem mergeWire_mass (C : Boundary G S)
-    [DecidableRel (wireGraph C).Adj] [DecidableRel (wireGraph C.compl).Adj]
-    (r : Finset (Sym2 S)) (t : Finset (Sym2 (Sᶜ : Set V)))
-    (hr : r⊆(wireGraph C).edgeFinset) (ht : t⊆(wireGraph C.compl).edgeFinset)
-    (hh : wire C∈r ↔ wire C.compl∈t) :
-    (mergeWire G S C r t).card + (if wire C∈r then 2 else 0) =
-      (expand C r).card+(expand C.compl t).card := by
-  have h := cap_glue_union_cost G S (expand C r) (expand C.compl t)
-    (expand_subset C r hr) (expand_subset C.compl t ht) C.portUnique C.compl.portUnique
-    (seam_match G S C r t hh)
-  change (mergeWire G S C r t).card + ((expand C r).filter (none∈·)).card = _ at h
-  simpa only [expand_inc_none] using h
-
-theorem mergeWire_cost (C : Boundary G S)
-    [DecidableRel (wireGraph C).Adj] [DecidableRel (wireGraph C.compl).Adj]
-    (r : Finset (Sym2 S)) (t : Finset (Sym2 (Sᶜ : Set V)))
-    (hr : r⊆(wireGraph C).edgeFinset) (ht : t⊆(wireGraph C.compl).edgeFinset)
-    (hh : wire C∈r ↔ wire C.compl∈t) :
-    (mergeWire G S C r t).card=r.card+t.card := by
-  have h := mergeWire_mass G S C r t hr ht hh
-  rw [expand_card,expand_card] at h
-  by_cases e : wire C∈r
-  · have e' := hh.mp e
-    simp only [if_pos e,if_pos e'] at h
-    omega
-  · have e' := fun he => e (hh.mpr he)
-    simp only [if_neg e,if_neg e'] at h
-    omega
-
-theorem glue_covers (C : Boundary G S)
-    [DecidableRel (wireGraph C).Adj] [DecidableRel (wireGraph C.compl).Adj]
-    (hg : ¬G.Adj C.a C.b) (hh : ¬G.Adj C.compl.a C.compl.b)
-    (rs : List (Finset (Sym2 S))) (ts : List (Finset (Sym2 (Sᶜ : Set V))))
-    (hr : NativeCover (wireGraph C) rs) (ht : NativeCover (wireGraph C.compl) ts)
-    (hLoad : (rs.filter fun r=>decide (wire C∈r)).length=
-      (ts.filter fun t=>decide (wire C.compl∈t)).length) :
-    ∃ out, NativeCover G out ∧ loads Finset.card out=loads Finset.card rs+loads Finset.card ts := by
-  let p (r : Finset (Sym2 S)) := decide (wire C∈r)
-  let q (t : Finset (Sym2 (Sᶜ : Set V))) := decide (wire C.compl∈t)
-  let ds := align p q ∅ ∅ rs ts
-  have hvalid (s : _) (hs : s∈ds) :
-      (s.1⊆(wireGraph C).edgeFinset ∧ ∀ x, Even (s.1.filter (x∈·)).card) ∧
-      (s.2⊆(wireGraph C.compl).edgeFinset ∧ ∀ x, Even (s.2.filter (x∈·)).card) ∧
-      (wire C∈s.1 ↔ wire C.compl∈s.2) := by
-    obtain ⟨r,t⟩ := s
-    obtain ⟨h₁,h₂,h₃⟩ := align_mem p q ∅ ∅ (by simp [p]) (by simp [q]) rs ts r t hs
-    refine ⟨h₁.elim (hr.1 _) (by rintro rfl; simp), h₂.elim (ht.1 _) (by rintro rfl; simp),?_⟩
-    simpa only [p,q,decide_eq_true_eq] using Bool.eq_iff_iff.mp h₃
-  let ps : List (CapPair S) := ds.map fun s => (expand C s.1,expand C.compl s.2)
-  have covL (e : Sym2 (Option S)) (he : e∈(capGraph G S).edgeFinset) :
-      ∃ s∈ps,e∈s.1 := by
-    obtain ⟨r,hr',he'⟩ := expand_cover C hg rs hr.2 e he
-    obtain ⟨t,ht'⟩ := align_left p q ∅ ∅ rs ts hLoad r hr'
-    exact ⟨_,List.mem_map.mpr ⟨(r,t),ht',rfl⟩,he'⟩
-  have covR (e : Sym2 (Option (Sᶜ : Set V))) (he : e∈(capGraph G Sᶜ).edgeFinset) :
-      ∃ s∈ps,e∈s.2 := by
-    obtain ⟨t,ht',he'⟩ := expand_cover C.compl hh ts ht.2 e he
-    obtain ⟨r,hr'⟩ := align_right p q ∅ ∅ rs ts hLoad t ht'
-    exact ⟨_,List.mem_map.mpr ⟨(r,t),hr',rfl⟩,he'⟩
-  refine ⟨ps.map (mergeCapPair G S),⟨?_,cap_family_cover G S ps covL covR⟩,?_⟩
-  · intro r h
-    rw [List.map_map] at h
-    obtain ⟨s,hs,rfl⟩ := List.mem_map.mp h
-    have hv := hvalid s hs
-    exact mergeWire_even G S C s.1 s.2 hv.1 hv.2.1 hv.2.2
-  · have he : (ps.map (mergeCapPair G S)).map Finset.card =
-      ds.map (fun s => s.1.card+s.2.card) := by
-      simp only [ps,List.map_map]
-      apply List.map_congr_left
-      intro s hs
-      have hv := hvalid s hs
-      exact mergeWire_cost G S C s.1 s.2 hv.1.1 hv.2.1.1 hv.2.2
-    have hs := align_scores p q (∅ : Finset (Sym2 S)) (∅ : Finset (Sym2 (Sᶜ : Set V)))
-      Finset.card Finset.card (by simp) (by simp) rs ts hLoad
-    change _ = loads Finset.card rs + loads Finset.card ts
-    unfold loads
-    rw [he]
-    rw [show (ds.map (fun s => s.1.card+s.2.card)).sum = loads (Finset.card ∘ Prod.fst) ds +
-        loads (Finset.card ∘ Prod.snd) ds from loads_add _ _ _]
-    rw [hs.1,hs.2]
-    rfl
 end
 end H1TwoWire
 
@@ -2161,7 +1745,6 @@ noncomputable def excludeColor {V : Type*} [Fintype V] [DecidableEq V]
   classical
   exact G.edgeFinset.filter (Sym2.lift ⟨fun a b => color a b ≠ k,
     fun a b => propext (by change color a b ≠ k ↔ color b a ≠ k; rw [hsym a b])⟩)
-
 
 private theorem twoDegree {V : Type*} [Fintype V]
     [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -2216,7 +1799,6 @@ private theorem twoDegree {V : Type*} [Fintype V]
     rcases Sym2.eq_iff.mp h with ⟨_,h⟩ | ⟨h₁,h₂⟩
     · exact h
     · exact h₂.trans h₁),nr]
-
 
 private theorem bothTait {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (color : V→V→Fin 3) (hsym : ∀ a b, color a b=color b a)
@@ -2278,26 +1860,6 @@ theorem cubic_card {X : Type*} [Fintype X] [DecidableEq X]
     2*H.edgeFinset.card=3*Fintype.card X := by
   rw [← H.sum_degrees_eq_twice_card_edges]
   simp [h,Nat.mul_comm]
-
-theorem wire_edge_sum {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (S : Set V) [Fintype S] [DecidableEq S]
-    [Fintype (Sᶜ : Set V)] [DecidableEq (Sᶜ : Set V)]
-    (C : Boundary G S) [DecidableRel (wireGraph C).Adj] [DecidableRel (wireGraph C.compl).Adj]
-    (hg : ¬G.Adj C.a C.b) (hh : ¬G.Adj C.compl.a C.compl.b)
-    (hG : ∀ x,G.degree x=3) :
-    (wireGraph C).edgeFinset.card+(wireGraph C.compl).edgeFinset.card=G.edgeFinset.card := by
-  classical
-  have H (x : V) : (G.neighborSet x).ncard=3 := (ncard_neighbor_eq_degree G x).trans (hG x)
-  have hA (x : S) : (wireGraph C).degree x=3 :=
-    (ncard_neighbor_eq_degree (wireGraph C) x).symm.trans (wire_cubic C hg H x)
-  have hB (x : ↑(Sᶜ : Set V)) : (wireGraph C.compl).degree x=3 :=
-    (ncard_neighbor_eq_degree (wireGraph C.compl) x).symm.trans (wire_cubic C.compl hh H x)
-  have ha := cubic_card (wireGraph C) hA
-  have hb := cubic_card (wireGraph C.compl) hB
-  have hc := cubic_card G hG
-  have hcard := Fintype.card_congr (Equiv.Set.sumCompl S)
-  rw [Fintype.card_sum] at hcard
-  omega
 
 theorem rowHandshake {X : Type*} [Fintype X] [DecidableEq X]
     (G : SimpleGraph X) [DecidableRel G.Adj] (r : Finset (Sym2 X))
@@ -2484,37 +2046,6 @@ def BudgetCover {X : Type*} [Fintype X] [DecidableEq X] (G : SimpleGraph X)
     [DecidableRel G.Adj] : Prop :=
   ∃ rs : List (Finset (Sym2 X)), NativeCover G rs ∧
     5*loads Finset.card rs≤7*G.edgeFinset.card
-
-theorem reduce_tait_left (C : Boundary G S)
-    [DecidableRel (wireGraph C).Adj] [DecidableRel (wireGraph C.compl).Adj]
-    (hg : ¬G.Adj C.a C.b) (hh : ¬G.Adj C.compl.a C.compl.b)
-    (hG : ∀ v,G.degree v=3) (horder : G.edgeFinset.card<30)
-    (color : S→S→Fin 3) (hsym : ∀ a b,color a b=color b a)
-    (hinj : ∀ v ⦃a b⦄, (wireGraph C).Adj v a → (wireGraph C).Adj v b → color v a=color v b → a=b)
-    (hr : BudgetCover (wireGraph C.compl)) :
-    BudgetCover G := by
-  obtain ⟨ts,ht,hcost⟩ := hr
-  have hE := wire_edge_sum G S C hg hh hG
-  have hR : (wireGraph C.compl).edgeFinset.card<30 := by omega
-  have hN (v : V) : (G.neighborSet v).ncard=3 := (ncard_neighbor_eq_degree G v).trans (hG v)
-  have hC (v : ↑(Sᶜ : Set V)) : (wireGraph C.compl).degree v=3 :=
-    (ncard_neighbor_eq_degree (wireGraph C.compl) v).symm.trans (wire_cubic C.compl hh hN v)
-  have hL (v : S) : ((wireGraph C).neighborFinset v).card=3 :=
-    ((wireGraph C).card_neighborFinset_eq_degree v).trans
-      ((ncard_neighbor_eq_degree (wireGraph C) v).symm.trans (wire_cubic C hg hN v))
-  have he : (wireGraph C).Adj C.a C.b := (wire_adj C _ _).mpr (Or.inr (Or.inl ⟨rfl,rfl⟩))
-  have H := light_traffic (wireGraph C.compl) hC hR ts ht hcost
-    (wire C.compl) (wire_mem C.compl)
-  have hNat : ∃ n : Fin 2, 1+n.val=traffic ts (wire C.compl) := by
-    rcases H with h|h
-    · exact ⟨0,h.symm⟩
-    · exact ⟨1,h.symm⟩
-  obtain ⟨n,hn⟩ := hNat
-  obtain ⟨rs,hrs,hrload,hrcost⟩ := tait_wire_budget (wireGraph C) color hsym hinj hL he n
-  have heq : (rs.filter fun r=>decide (wire C∈r)).length =
-      (ts.filter fun t=>decide (wire C.compl∈t)).length := hrload.trans hn
-  obtain ⟨out,hout,hbill⟩ := glue_covers G S C hg hh rs ts hrs ht heq
-  exact ⟨out,hout,by omega⟩
 
 end
 end H1TwoWire
@@ -2859,7 +2390,6 @@ def liftOld (p : Finset (Sym2 (Option (rest C)))) : Finset (Sym2 (Option S)) :=
   p.map (capIn (C:=C)).sym2Map
 
 def innerStubs : Finset (Sym2 (Option (rest C))) := {stub r.c,stub r.d}
-def outStubs : Finset (Sym2 (Option S)) := {stub C.a,stub C.b}
 def base (p : Finset (Sym2 (Option (rest C)))) : Finset (Sym2 (Option S)) :=
   liftOld (p\innerStubs r)
 
@@ -2993,7 +2523,6 @@ theorem base_valid (p : Finset (Sym2 (Option (rest C))))
         apply SimpleGraph.mem_edgeFinset.mpr
         change (capGraph G S).Adj (some (restIn x)) (some (restIn y))
         exact (cap_some_some _ _).mpr ((cap_some_some x y).mp he)
-
 
 theorem base_avoids (p : Finset (Sym2 (Option (rest C)))) (e : Sym2 (Option S))
     (he : e∈base r p) : some C.a∉e ∧ some C.b∉e := by
@@ -3521,7 +3050,6 @@ variable [Fintype (Option S)] [DecidableEq (Option S)] [DecidableRel (capGraph G
 variable [Fintype (Option (Sᶜ : Set V))] [DecidableEq (Option (Sᶜ : Set V))]
 variable [DecidableRel (capGraph G Sᶜ).Adj]
 
-
 theorem stub_row_root (C : Boundary G S) (r : Finset (Sym2 (Option S)))
     (h : r⊆(capGraph G S).edgeFinset ∧ ∀ x, Even (r.filter (x∈·)).card) :
     r.filter (none∈·) = if newStub (C:=C)∈r then {stub C.a,stub C.b} else ∅ := by
@@ -3646,7 +3174,6 @@ theorem pole_seam_match (C : Boundary G S) (r : Finset (Sym2 (Option S))) (t : F
       · exact (hx hn).elim
       · exact (hy hn).elim
 
-
 private theorem pole_edge_sum (C : Boundary G S) (hG : ∀ v,G.degree v=3) :
     (capGraph G S).edgeFinset.card+(capGraph G Sᶜ).edgeFinset.card=G.edgeFinset.card+2 := by
   classical
@@ -3707,10 +3234,10 @@ theorem glue_poles_budget (C : Boundary G S) (hG : ∀ v,G.degree v=3)
     have hcc := pole_edge_sum G S C hG
     have hScores := align_scores p q (∅ : Finset (Sym2 (Option S)))
       (∅ : Finset (Sym2 (Option (Sᶜ : Set V)))) Finset.card Finset.card
-      (by simp) (by simp) rs ts hLoad
+      rs ts hLoad
     have hStub := (align_scores p q (∅ : Finset (Sym2 (Option S)))
       (∅ : Finset (Sym2 (Option (Sᶜ : Set V)))) (fun r=>(r.filter (none∈·)).card)
-      (fun t=>(t.filter (none∈·)).card) (by simp) (by simp) rs ts hLoad).1
+      (fun t=>(t.filter (none∈·)).card) rs ts hLoad).1
     change loads Finset.card (ps.map (mergeCapPair G S)) +
       loads ((fun r=>(r.filter (none∈·)).card) ∘ Prod.fst) ps =
       loads (Finset.card ∘ Prod.fst) ps+loads (Finset.card ∘ Prod.snd) ps at hbill
@@ -3923,7 +3450,6 @@ private theorem extraction_cut_single_bridge {x y : V} (hxy : G.Adj x y) (A : Se
   have heq := SimpleGraph.reachable_bot.mp (reachable_collapse f hm h)
   simp [f,hx,hy] at heq
 
-
 private theorem ports_distinct [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (hc : ∀ v,G.degree v=3) (hb : ∀ e∈G.edgeSet,¬ G.IsBridge e)
     {x u v : V} (hx : x∈S) (hu : u∉S) (hv : v∉S)
@@ -4070,7 +3596,6 @@ theorem rows_to_coloring {V : Type*} [Fintype V] [DecidableEq V]
         (mem_sdiff.mpr ⟨(hBv _).mpr yb,fun h=>xb ((hAv _).mp h)⟩)
 end H1TwoWire
 
-
 namespace H1Dispatch
 open SimpleGraph Finset
 
@@ -4081,7 +3606,6 @@ structure FactorRing {V : Type*} (F : SimpleGraph V) where
 
 abbrev FactorRing.len {V : Type*} {F : SimpleGraph V} (p : FactorRing F) := p.walk.length
 abbrev FactorRing.verts {V : Type*} {F : SimpleGraph V} (p : FactorRing F) := p.walk.toSubgraph.verts
-
 
 end H1Dispatch
 
@@ -4094,10 +3618,7 @@ def TwoActualRows {V : Type} [Fintype V] [DecidableEq V]
     S ∪ T = G.edgeFinset ∧ (∀ v, Even (S.filter (v∈·)).card) ∧
     (∀ v, Even (T.filter (v∈·)).card)
 
-
 end H1Dispatch
-
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1Prefix.CycleIndex
@@ -4239,7 +3760,6 @@ theorem actual_all_even_factor_two_rows {V : Type} [Fintype V] [DecidableEq V]
     · exact Or.inr ⟨he,fun h' => h h'.1⟩
 
 end H1Dispatch
-
 
 open Finset SimpleGraph
 
@@ -4390,9 +3910,7 @@ private theorem pm_avoids {V : Type} [Fintype V] (G : SimpleGraph V)
         rw [show H = G.deleteEdges {s(p,q)} by rfl, SimpleGraph.deleteEdges_adj]
         exact ⟨he, fun hf => hn (Set.mem_singleton_iff.mp hf)⟩
       rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨h1,h2⟩ | ⟨h1,h2⟩
-      · exact mem_union_right _ (by rcases a with ⟨x,y⟩; simp_all)
-      · exact mem_union_right _ (by rcases a with ⟨x,y⟩; simp_all)
+      rcases heq with ⟨h1,h2⟩ | ⟨h1,h2⟩ <;> (exact mem_union_right _ (by rcases a with ⟨x,y⟩; simp_all))
   have hd : D.card ≤ 3 * U.ncard := by
     calc
       _ ≤ ∑ y ∈ U.toFinset, ((G.neighborFinset y).image (fun x => (x,y))).card :=
@@ -4448,8 +3966,6 @@ theorem main : ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [D
 
 end OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H1_R1_H1_R1_H1_R1.H2
 
-
--- Published proof body: @sovrana, merged PR #219522.
 namespace H1Dispatch
 open Finset SimpleGraph
 theorem official_H2_small_cap_factor (V : Type) [Fintype V] [DecidableEq V]
@@ -4465,47 +3981,10 @@ theorem official_H2_small_cap_factor (V : Type) [Fintype V] [DecidableEq V]
   exact ⟨J,hJ,hj⟩
 end H1Dispatch
 
-
-
-
 open scoped BigOperators
 namespace H1OrdinaryThreeCut
 
-/-- If every vertex is visited at least twice and the entire cover has at
-    most one spare visit, no edge can have multiplicity three: its two
-    different endpoints would each consume one of those spare visits. -/
-theorem no_triple_simple {V : Type*} [Fintype V] [DecidableEq V]
-    (visits : V → ℕ) (hbase : ∀ v, 2 ≤ visits v)
-    (hbudget : (∑ v, visits v) ≤ 2 * Fintype.card V + 1)
-    {a b : V} (hab : a ≠ b) {k : ℕ} (ha : k ≤ visits a) (hb : k ≤ visits b) :
-    k ≤ 2 := by
-  let excess : V → ℕ := fun v => visits v - 2
-  have he : (∑ v, visits v) = (∑ v, excess v) + 2 * Fintype.card V := by
-    calc
-      _ = ∑ v, (excess v + 2) := by
-        apply Finset.sum_congr rfl
-        intro v _
-        have hv := hbase v
-        dsimp [excess]
-        omega
-      _ = _ := by simp [Finset.sum_add_distrib, Nat.mul_comm]
-  have htot : (∑ v, excess v) ≤ 1 := by omega
-  have hp : (∑ v ∈ ({a,b} : Finset V), excess v) ≤ (∑ v, excess v) :=
-    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (by intros; omega)
-  have hsum : excess a + excess b ≤ 1 := by
-    have hs : (∑ v ∈ ({a,b} : Finset V), excess v) = excess a + excess b := by
-      simp [hab]
-    omega
-  dsimp [excess] at hsum
-  omega
-
 end H1OrdinaryThreeCut
-
-
-
-
-
-
 
 open scoped BigOperators
 namespace H1OrdinaryThreeCut
@@ -4514,13 +3993,8 @@ open SimpleGraph Finset
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-def useCount (rs : List (Finset (Sym2 V))) (e : Sym2 V) : ℕ :=
-  rs.countP fun r => decide (e ∈ r)
-
 def incSum (rs : List (Finset (Sym2 V))) (v : V) : ℕ :=
   (rs.map fun r => (r.filter (v ∈ ·)).card).sum
-
-def visitCount (rs : List (Finset (Sym2 V))) (v : V) : ℕ := incSum rs v / 2
 
 theorem rowHandshake (S : Finset (Sym2 V)) (hS : S ⊆ G.edgeFinset) :
     (∑ v : V, (S.filter (v ∈ ·)).card) = 2 * S.card := by
@@ -4540,17 +4014,6 @@ theorem rowHandshake (S : Finset (Sym2 V)) (hS : S ⊆ G.edgeFinset) :
     _ = 2 * H.edgeFinset.card := H.sum_degrees_eq_twice_card_edges
     _ = 2 * S.card := congrArg (fun t : Finset (Sym2 V) => 2*t.card) he
 
-theorem allHandshake (rs : List (Finset (Sym2 V)))
-    (hsub : ∀ s ∈ rs, s ⊆ G.edgeFinset) :
-    (∑ v : V, incSum rs v) = 2 * (rs.map Finset.card).sum := by
-  induction rs with
-  | nil => simp [incSum]
-  | cons a rs ih =>
-    have hs := rowHandshake G a (hsub _ (by simp))
-    have ht := ih (fun s hm => hsub _ (List.mem_cons_of_mem _ hm))
-    simp only [incSum, List.map_cons, List.sum_cons, Finset.sum_add_distrib] at hs ht ⊢
-    omega
-
 theorem incSum_even (rs : List (Finset (Sym2 V))) (v : V)
     (h : ∀ s ∈ rs, Even (s.filter (v ∈ ·)).card) : Even (incSum rs v) := by
   induction rs with
@@ -4558,44 +4021,7 @@ theorem incSum_even (rs : List (Finset (Sym2 V))) (v : V)
   | cons s ss ih =>
     exact (h _ (by simp)).add (ih (fun a ha => h a (List.mem_cons_of_mem _ ha)))
 
-theorem twice_visits (rs : List (Finset (Sym2 V))) (v : V)
-    (h : ∀ s ∈ rs, Even (s.filter (v ∈ ·)).card) :
-    2 * visitCount rs v = incSum rs v := by
-  obtain ⟨k,hk⟩ := incSum_even rs v h
-  unfold visitCount
-  omega
-
-theorem visits_cost (rs : List (Finset (Sym2 V)))
-    (hsub : ∀ s ∈ rs, s ⊆ G.edgeFinset)
-    (he : ∀ s ∈ rs, ∀ v, Even (s.filter (v ∈ ·)).card) :
-    (∑ v : V, visitCount rs v) = (rs.map Finset.card).sum := by
-  have hmul : 2 * (∑ v : V, visitCount rs v) = ∑ v : V, incSum rs v := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun v _ => twice_visits rs v (fun s hs => he s hs v)
-  have h := allHandshake G rs hsub
-  omega
-
-theorem use_le_visits (rs : List (Finset (Sym2 V))) (v : V) (e : Sym2 V)
-    (hv : v ∈ e) (he : ∀ s ∈ rs, Even (s.filter (v ∈ ·)).card) :
-    useCount rs e ≤ visitCount rs v := by
-  suffices hcut : 2 * useCount rs e ≤ incSum rs v by
-    have hn := twice_visits rs v he
-    omega
-  induction rs with
-  | nil => simp [useCount, incSum]
-  | cons s ss ih =>
-    have ht := ih (fun a ha => he a (List.mem_cons_of_mem _ ha))
-    by_cases h : e ∈ s
-    · have hp : 0 < (s.filter (v ∈ ·)).card :=
-        Finset.card_pos.mpr ⟨e,mem_filter.mpr ⟨h,hv⟩⟩
-      obtain ⟨k,hk⟩ := he s (by simp)
-      simp [useCount,incSum,h] at ht ⊢
-      omega
-    · simp [useCount,incSum,h] at ht ⊢
-      omega
-
 end H1OrdinaryThreeCut
-
 
 namespace H1OrdinaryThreeCut
 open SimpleGraph Finset
@@ -4603,82 +4029,12 @@ open SimpleGraph Finset
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-theorem mem_union_fold {E : Type*} [DecidableEq E] (e : E)
-    (rs : List (Finset E)) :
-    e ∈ rs.foldr (· ∪ ·) ∅ ↔ ∃ s ∈ rs, e ∈ s := by
-  induction rs with
-  | nil => simp
-  | cons s rs ih =>
-    rw [List.foldr_cons, mem_union, ih]
-    constructor
-    · rintro (hs | ⟨r,hr,he⟩)
-      · exact ⟨s,by simp,hs⟩
-      · exact ⟨r,List.mem_cons_of_mem _ hr,he⟩
-    · rintro ⟨r,hr,he⟩
-      rcases List.mem_cons.mp hr with rfl | hr
-      · exact Or.inl he
-      · exact Or.inr ⟨r,hr,he⟩
-
-theorem union_filter_budget (rs : List (Finset (Sym2 V))) (v : V) :
-    ((rs.foldr (· ∪ ·) ∅).filter (v ∈ ·)).card ≤ incSum rs v := by
-  induction rs with
-  | nil => simp [incSum]
-  | cons s rs ih =>
-    rw [List.foldr_cons, Finset.filter_union]
-    exact (Finset.card_union_le _ _).trans (Nat.add_le_add_left ih _)
-
-theorem two_visits_of_cover (rs : List (Finset (Sym2 V))) (v : V)
-    (hd : G.degree v = 3)
-    (hcov : ∀ e ∈ G.edgeFinset, ∃ s ∈ rs, e ∈ s)
-    (he : ∀ s ∈ rs, Even ((s.filter (v ∈ ·)).card)) :
-    2 ≤ visitCount rs v := by
-  have hsub : G.incidenceFinset v ⊆ (rs.foldr (· ∪ ·) ∅).filter (v ∈ ·) := by
-    intro e h
-    rw [incidenceFinset_eq_filter] at h
-    obtain ⟨he,hv⟩ := mem_filter.mp h
-    exact mem_filter.mpr ⟨(mem_union_fold e rs).mpr (hcov e he),hv⟩
-  have hd' : (G.incidenceFinset v).card = 3 :=
-    (card_incidenceFinset_eq_degree _ _).trans hd
-  have ht := (Finset.card_le_card hsub).trans (union_filter_budget rs v)
-  have hm := twice_visits rs v he
-  omega
-
 end H1OrdinaryThreeCut
-
 
 namespace H1OrdinaryThreeCut
 open SimpleGraph Finset
 
-theorem useCount_pos_of_cover {V : Type*} [DecidableEq V]
-    (rs : List (Finset (Sym2 V))) (e : Sym2 V) (h : ∃ s ∈ rs, e ∈ s) :
-    1 ≤ useCount rs e := by
-  obtain ⟨s,hs,he⟩ := h
-  exact List.countP_pos_iff.mpr ⟨s,hs,decide_eq_true he⟩
-
-/-- The actual even edge-set certificate of size ≤ 2n+1 on a simple cubic
-    graph uses every edge once or twice, with no restriction on its origin. -/
-theorem row_useCount_small {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (rs : List (Finset (Sym2 V)))
-    (hcubic : ∀ v, G.degree v = 3)
-    (hsub : ∀ s ∈ rs, s ⊆ G.edgeFinset)
-    (he : ∀ s ∈ rs, ∀ v, Even (s.filter (v ∈ ·)).card)
-    (hcov : ∀ e ∈ G.edgeFinset, ∃ s ∈ rs, e ∈ s)
-    (hb : (rs.map Finset.card).sum ≤ 2 * Fintype.card V + 1) :
-    ∀ e ∈ G.edgeFinset, 1 ≤ useCount rs e ∧ useCount rs e ≤ 2 := by
-  intro e hem
-  refine ⟨useCount_pos_of_cover rs e (hcov e hem),?_⟩
-  induction e using Sym2.inductionOn with
-  | hf u v =>
-    have hne : u ≠ v := (mem_edgeFinset.mp hem).ne
-    apply no_triple_simple (visitCount rs)
-      (fun a => two_visits_of_cover G rs a (hcubic a) hcov (fun s hs => he s hs a))
-      ((visits_cost G rs hsub he).trans_le hb) hne
-    · exact use_le_visits rs u _ (by simp) (fun s hs => he s hs u)
-    · exact use_le_visits rs v _ (by simp) (fun s hs => he s hs v)
-
 end H1OrdinaryThreeCut
-
-
 
 namespace H1Dispatch.K4
 open SimpleGraph Finset
@@ -4690,9 +4046,6 @@ def a : ER := {s(0,1),s(2,3)}
 def b : ER := {s(0,2),s(1,3)}
 def c : ER := {s(0,3),s(1,2)}
 
-def tri (i j : Fin 4) : ER := {s(0,i),s(0,j),s(i,j)}
-
-def rows222 : List ER := [tri 1 2, tri 1 3, tri 2 3]
 def rows112 : Fin 3 → List ER
   | 0 => [a∪b,a∪c]
   | 1 => [b∪a,b∪c]
@@ -4702,12 +4055,6 @@ def port : Fin 3 → Sym2 (Fin 4)
   | 0 => s(0,1)
   | 1 => s(0,2)
   | 2 => s(0,3)
-
-theorem k4_222 :
-    (∀ R ∈ rows222, R ⊆ K4.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card) ∧
-    (∀ e ∈ K4.edgeFinset, ∃ R ∈ rows222, e∈R) ∧
-    (∀ i : Fin 3, rows222.countP (fun R => decide (port i∈R))=2) ∧
-    (rows222.map Finset.card).sum=9 := by decide +kernel
 
 theorem k4_112 : ∀ d : Fin 3,
     (∀ R ∈ rows112 d, R ⊆ K4.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card) ∧
@@ -4720,7 +4067,6 @@ theorem k4_root_edges :
       ((0 : Fin 4) ∈ e ↔ ∃ i : Fin 3, port i=e) := by decide +kernel
 
 end H1Dispatch.K4
-
 
 namespace H1Dispatch.K4
 open SimpleGraph Finset
@@ -4737,192 +4083,18 @@ theorem complete_of_four_cubic {V : Type*} [Fintype V] [DecidableEq V]
   rw [← G.mem_neighborFinset,hn,Finset.mem_erase]
   simp [ne_comm]
 
-theorem transportK4 {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G = ⊤) (e : Fin 4 ≃ V)
-    (rs : List ER)
-    (hs : ∀ R ∈ rs, R ⊆ K4.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card)
-    (hc : ∀ f ∈ K4.edgeFinset, ∃ R ∈ rs, f∈R) :
-    ∃ xs : List (Finset (Sym2 V)),
-      (∀ R ∈ xs, R ⊆ G.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card) ∧
-      (∀ f ∈ G.edgeFinset, ∃ R ∈ xs, f ∈ R) ∧
-      (xs.map Finset.card).sum = (rs.map Finset.card).sum ∧
-      ∀ f : Sym2 (Fin 4), xs.countP (fun R => decide (Sym2.map e f∈R)) =
-        rs.countP (fun R => decide (f∈R)) := by
-  let E := e.toEmbedding.sym2Map
-  let xs := rs.map (fun R => R.map E)
-  have adj (a b : Fin 4) : G.Adj (e a) (e b) ↔ K4.Adj a b := by
-    rw [hG]
-    simp [e.injective.eq_iff]
-  have emb (f : Sym2 (Fin 4)) : E f ∈ G.edgeFinset ↔ f ∈ K4.edgeFinset := by
-    induction f using Sym2.inductionOn with
-    | hf x y =>
-      change s(e x,e y) ∈ G.edgeFinset ↔ s(x,y) ∈ K4.edgeFinset
-      rw [mem_edgeFinset,mem_edgeFinset]
-      exact adj x y
-  refine ⟨xs,?_,?_,?_,?_⟩
-  · intro R h
-    obtain ⟨S,hS,rfl⟩ := List.mem_map.mp h
-    constructor
-    · intro f hf
-      obtain ⟨a,ha,rfl⟩ := Finset.mem_map.mp hf
-      exact (emb a).mpr ((hs S hS).1 ha)
-    · intro v
-      obtain ⟨i,rfl⟩ := e.surjective v
-      rw [Finset.filter_map,Finset.card_map]
-      have hp : (S.filter (fun a => e i∈E a)) = S.filter (i∈·) := by
-        ext a
-        induction a using Sym2.inductionOn with
-        | hf a b => simp [E,Sym2.mem_iff,e.injective.eq_iff]
-      change Even (S.filter (fun a => e i∈E a)).card
-      rw [hp]
-      exact (hs S hS).2 i
-  · intro f hf
-    induction f using Sym2.inductionOn with
-    | hf a b =>
-      obtain ⟨i,rfl⟩ := e.surjective a
-      obtain ⟨j,rfl⟩ := e.surjective b
-      obtain ⟨R,hR,hr⟩ := hc s(i,j) ((emb _).mp hf)
-      exact ⟨R.map E,List.mem_map.mpr ⟨R,hR,rfl⟩,Finset.mem_map.mpr ⟨s(i,j),hr,rfl⟩⟩
-  · simp [xs,List.map_map,Function.comp_def,Finset.card_map]
-  · intro f
-    rw [List.countP_map]
-    apply List.countP_congr
-    intro R _
-    have hh : E f ∈ R.map E ↔ f ∈ R := by
-      constructor
-      · intro h
-        obtain ⟨a,ha,hex⟩ := Finset.mem_map.mp h
-        exact (E.injective hex) ▸ ha
-      · intro h
-        exact Finset.mem_map.mpr ⟨f,h,rfl⟩
-    change decide (E f ∈ R.map E) = true ↔ decide (f∈R) = true
-    simpa only [decide_eq_true_eq] using hh
-
 end H1Dispatch.K4
-
 
 namespace H1Dispatch.K4
 open SimpleGraph Finset
 
-theorem k4_for_matching_root_counts (τ : Fin 3 → ℕ)
-    (hlo : ∀ i, 1 ≤ τ i) (hhi : ∀ i, τ i ≤ 2)
-    (he : Even (τ 0+τ 1+τ 2)) :
-    ∃ rs : List ER,
-      (∀ R ∈ rs, R ⊆ K4.edgeFinset ∧ ∀ v, Even (R.filter (v∈·)).card) ∧
-      (∀ e ∈ K4.edgeFinset, ∃ R ∈ rs, e∈R) ∧
-      (∀ i, rs.countP (fun R => decide (port i∈R))=τ i) ∧
-      (rs.map Finset.card).sum ≤ τ 0+τ 1+τ 2+4 := by
-  obtain ⟨k,hk⟩ := he
-  have hc : (τ 0=2 ∧ τ 1=1 ∧ τ 2=1) ∨ (τ 0=1 ∧ τ 1=2 ∧ τ 2=1) ∨
-    (τ 0=1 ∧ τ 1=1 ∧ τ 2=2) ∨ (τ 0=2 ∧ τ 1=2 ∧ τ 2=2) := by
-    have h0 := hlo 0
-    have h1 := hlo 1
-    have h2 := hlo 2
-    have h0' := hhi 0
-    have h1' := hhi 1
-    have h2' := hhi 2
-    omega
-  rcases hc with h | h | h | h
-  · obtain ⟨hs,hc,ht,hl⟩ := k4_112 0
-    refine ⟨rows112 0,hs,hc,?_ ,by omega⟩
-    intro i
-    rw [ht]
-    fin_cases i <;> simp_all
-  · obtain ⟨hs,hc,ht,hl⟩ := k4_112 1
-    refine ⟨rows112 1,hs,hc,?_ ,by omega⟩
-    intro i
-    rw [ht]
-    fin_cases i <;> simp_all
-  · obtain ⟨hs,hc,ht,hl⟩ := k4_112 2
-    refine ⟨rows112 2,hs,hc,?_ ,by omega⟩
-    intro i
-    rw [ht]
-    fin_cases i <;> simp_all
-  · obtain ⟨hs,hc,ht,hl⟩ := k4_222
-    refine ⟨rows222,hs,hc,?_ ,by omega⟩
-    intro i
-    rw [ht]
-    fin_cases i <;> simp_all
-
 end H1Dispatch.K4
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1OrdinaryThreeCut H1CapClosure
 open H1Dispatch.K4
 
-theorem glue_triangle_K4_labeled {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
-    [Fintype (Option L)] [DecidableEq (Option L)] [DecidableRel (capGraph G L).Adj]
-    [Fintype (Option (Lᶜ : Set V))] [DecidableEq (Option (Lᶜ : Set V))]
-    [DecidableRel (capGraph G Lᶜ).Adj]
-    (pL : ∀ v ∈ L, ∀ a b, a ∉ L → b ∉ L → G.Adj v a → G.Adj v b → a = b)
-    (pR : ∀ v ∈ (Lᶜ : Set V), ∀ a b, a ∉ (Lᶜ : Set V) → b ∉ (Lᶜ : Set V) →
-      G.Adj v a → G.Adj v b → a = b)
-    (q : (crossEdges G L).ncard = 3)
-    (seam : Fin 3 ↪ Sym2 V) (hm : ∀ E, E ∈ crossEdges G L ↔ ∃ i, seam i = E)
-    (e : Fin 4 ≃ Option L) (hLcomplete : capGraph G L = ⊤)
-    (hLport : ∀ i, Sym2.map e (port i) = Sym2.map (capMap L) (seam i))
-    (hRcubic : ∀ a, (capGraph G Lᶜ).degree a = 3)
-    (hsmall : Fintype.card (Option (Lᶜ : Set V)) ≤ 18)
-    (hdiff : G.edgeFinset.card = (capGraph G Lᶜ).edgeFinset.card + 3)
-    (ys : List (RowAt Lᶜ))
-    (hy : ∀ B ∈ ys, B ⊆ (capGraph G Lᶜ).edgeFinset ∧ ∀ v, Even (B.filter (v ∈ ·)).card)
-    (cy : ∀ E ∈ (capGraph G Lᶜ).edgeFinset, ∃ B ∈ ys, E ∈ B)
-    (byCost : 5*(ys.map Finset.card).sum ≤ 7*(capGraph G Lᶜ).edgeFinset.card) :
-    ∃ rs : List (Finset (Sym2 V)),
-      (∀ A ∈ rs, A ⊆ G.edgeFinset ∧ ∀ v, Even (A.filter (v ∈ ·)).card) ∧
-      (∀ E ∈ G.edgeFinset, ∃ A ∈ rs, E ∈ A) ∧
-      5 * (rs.map Finset.card).sum ≤ 7 * G.edgeFinset.card := by
-  let H := capGraph G Lᶜ
-  have hc : 2*H.edgeFinset.card = 3*Fintype.card (Option (Lᶜ : Set V)) := by
-    rw [← H.sum_degrees_eq_twice_card_edges]
-    simp [H,hRcubic,Nat.mul_comm]
-  have hRnat : (ys.map Finset.card).sum ≤ 2 * Fintype.card (Option (Lᶜ : Set V)) + 1 := by
-    change 5*(ys.map Finset.card).sum ≤ 7*H.edgeFinset.card at byCost
-    omega
-  have hmR : ∀ E, E ∈ crossEdges G Lᶜ ↔ ∃ i, seam i=E := by
-    intro E
-    rw [crossEdges_compl_eq]
-    exact hm E
-  obtain ⟨stR,stRe,stRi⟩ := capStub_exists G Lᶜ seam hmR pR
-  obtain ⟨stL,stLe,stLi⟩ := capStub_exists G L seam hm pL
-  let τ (i : Fin 3) := ys.countP (fun B => decide (stR i ∈ B))
-  have bounds (i : Fin 3) : 1≤τ i ∧ τ i≤2 := by
-    have hmem : stR i ∈ H.incidenceFinset none := by
-      rw [stRi]
-      exact Finset.mem_map.mpr ⟨i,mem_univ _,rfl⟩
-    rw [incidenceFinset_eq_filter] at hmem
-    exact row_useCount_small H ys hRcubic (fun B hB => (hy B hB).1)
-      (fun B hB => (hy B hB).2) cy hRnat _ (mem_filter.mp hmem).1
-  have rbill : (ys.map fun B => (B.filter (none∈·)).card).sum = τ 0+τ 1+τ 2 :=
-    sum_actual_root_traffic H none stR stRi ys (fun B hB => (hy B hB).1)
-  have evenR : Even (τ 0+τ 1+τ 2) := by
-    rw [← rbill]
-    exact incSum_even ys none (fun B hB => (hy B hB).2 none)
-  obtain ⟨rt,hrt,crt,trt,lrt⟩ := k4_for_matching_root_counts τ
-    (fun i => (bounds i).1) (fun i => (bounds i).2) evenR
-  obtain ⟨xs,hx,cx,lx,tx⟩ := transportK4 (capGraph G L) hLcomplete e rt hrt crt
-  have left (i : Fin 3) : xs.countP (fun A => decide (stL i ∈ A)) = τ i := by
-    rw [stLe,← hLport,tx]
-    exact trt i
-  have same : ∀ E ∈ crossEdges G L,
-      xs.countP (fun A => decide (Sym2.map (capMap L) E ∈ A)) =
-      ys.countP (fun B => decide (Sym2.map (capMap Lᶜ) E ∈ B)) := by
-    intro E hE
-    obtain ⟨i,rfl⟩ := (hm E).mp hE
-    rw [← stLe,← stRe,left]
-  have lbill : (xs.map fun A => (A.filter (none∈·)).card).sum = τ 0+τ 1+τ 2 := by
-    rw [sum_actual_root_traffic (capGraph G L) none stL stLi xs (fun A hA => (hx A hA).1),
-      left,left,left]
-  obtain ⟨rs,hs,hc,hbill⟩ := from_same_cap_traffic G L q pL pR xs ys hx hy cx cy same
-  rw [lbill,lx] at hbill
-  change G.edgeFinset.card = H.edgeFinset.card+3 at hdiff
-  change 5*(ys.map Finset.card).sum ≤ 7*H.edgeFinset.card at byCost
-  exact ⟨rs,hs,hc,by omega⟩
-
 end H1Dispatch
-
 
 namespace H1Dispatch.K4
 open SimpleGraph Finset
@@ -4986,27 +4158,8 @@ theorem K4_root_reindex {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch.K4
 
-
 namespace H1Dispatch
 open SimpleGraph Finset
-
-theorem cubic_order_at_h1 {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hc : ∀ v, G.degree v = 3)
-    (hs : G.edgeFinset.card < 30) :
-    Fintype.card V ≤ 18 ∧ Fintype.card V % 2 = 0 := by
-  have hf : 2 * G.edgeFinset.card = 3 * Fintype.card V := by
-    rw [← G.sum_degrees_eq_twice_card_edges]
-    simp [hc,Nat.mul_comm]
-  omega
-
-theorem triangle_free_factor_ring_min {V : Type*} (G F : SimpleGraph V)
-    (hFG : F ≤ G) (hf : G.CliqueFree 3) {u : V}
-    (p : F.Walk u u) (hp : p.IsCycle) : 4 ≤ p.length := by
-  have h3 := hp.three_le_length
-  by_contra! h
-  have hlen : p.length = 3 := by omega
-  obtain ⟨s,hs⟩ := (is3Clique_iff_exists_cycle_length_three (G := F)).mpr ⟨u,p,hp,hlen⟩
-  exact hf s (hs.mono hFG)
 
 theorem odd_rings_count_mod_two (p : List Nat) :
     (p.filter (fun k => k%2==1)).length % 2 = p.sum % 2 := by
@@ -5087,7 +4240,6 @@ theorem cubic_factor_to_mate {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open Finset
 
@@ -5104,7 +4256,6 @@ theorem cap_order_count {V : Type*} [Fintype V] (L : Set V)
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset
 
@@ -5117,110 +4268,13 @@ def NativeH1Cover {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset H1OrdinaryThreeCut
 
-theorem existing_two_even_native_h1 {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hc : ∀ v, G.degree v=3)
-    (S T : Finset (Sym2 V)) (hS : S ⊆ G.edgeFinset) (hT : T ⊆ G.edgeFinset)
-    (hU : S ∪ T = G.edgeFinset)
-    (hse : ∀ v, Even (S.filter (v∈·)).card) (hte : ∀ v, Even (T.filter (v∈·)).card) :
-    NativeH1Cover G := by
-  have hf (v : V) : (G.edgeFinset.filter (v∈·)).card = 3 := by
-    rw [← incidenceFinset_eq_filter,card_incidenceFinset_eq_degree,hc]
-  have hLoc (v : V) : (S.filter (v∈·)).card=2 ∧ (T.filter (v∈·)).card=2 := by
-    have hls := card_le_card (filter_subset_filter (fun e => v∈e) hS)
-    have hlt := card_le_card (filter_subset_filter (fun e => v∈e) hT)
-    have huo := congrArg (fun X : Finset (Sym2 V) => (X.filter (v∈·)).card) hU
-    rw [filter_union,hf] at huo
-    have hsum := Finset.card_union_le (S.filter (v∈·)) (T.filter (v∈·))
-    rw [huo] at hsum
-    obtain ⟨a,ha⟩ := hse v
-    obtain ⟨b,hb⟩ := hte v
-    rw [hf] at hls hlt
-    omega
-  have sl : S.card = Fintype.card V := by
-    have h := rowHandshake G S hS
-    simp [fun v => (hLoc v).1,Nat.mul_comm] at h
-    omega
-  have tl : T.card = Fintype.card V := by
-    have h := rowHandshake G T hT
-    simp [fun v => (hLoc v).2,Nat.mul_comm] at h
-    omega
-  have hg : 2*G.edgeFinset.card=3*Fintype.card V := by
-    rw [← G.sum_degrees_eq_twice_card_edges]; simp [hc,Nat.mul_comm]
-  refine ⟨[S,T],?_,?_,?_⟩
-  · intro W hW
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hW
-    rcases hW with rfl | rfl
-    · exact ⟨hS,hse⟩
-    · exact ⟨hT,hte⟩
-  · intro e he
-    rw [←hU,mem_union] at he
-    rcases he with h | h
-    · exact ⟨S,by simp,h⟩
-    · exact ⟨T,by simp,h⟩
-  · simp [sl,tl]
-    omega
-
 end H1Dispatch
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure H1Dispatch.K4
-
-theorem reduce_distinct_triangle_three_pole {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (L : Set V)
-    [Fintype (Option L)] [DecidableEq (Option L)] [DecidableRel (capGraph G L).Adj]
-    [Fintype (Option (Lᶜ : Set V))] [DecidableEq (Option (Lᶜ : Set V))]
-    [DecidableRel (capGraph G Lᶜ).Adj]
-    (hb : ∀ E ∈ G.edgeSet, ¬ G.IsBridge E) (hc : ∀ v, G.degree v=3)
-    (hs : G.edgeFinset.card < 30) (q : (crossEdges G L).ncard=3)
-    (h4 : Fintype.card (Option L)=4)
-    (pL : ∀ v ∈ L, ∀ a b, a ∉ L → b ∉ L → G.Adj v a → G.Adj v b → a = b)
-    (pR : ∀ v ∈ (Lᶜ : Set V), ∀ a b, a ∉ (Lᶜ : Set V) → b ∉ (Lᶜ : Set V) →
-      G.Adj v a → G.Adj v b → a = b)
-    (u v : V) (hu : u ∈ L) (hv : v ∈ L) (huv : u≠v)
-    (solve : ∀ (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj],
-      (∀ E ∈ H.edgeSet, ¬ H.IsBridge E) → (∀ a, H.degree a=3) →
-      H.edgeFinset.card < G.edgeFinset.card → NativeH1Cover H) :
-    NativeH1Cover G := by
-  have qR : (crossEdges G Lᶜ).ncard=3 := by rw [crossEdges_compl_eq]; exact q
-  obtain ⟨hrB,hrCub,hrLt⟩ :=
-    three_cap_valid G Lᶜ hb hc pR qR u v (by simpa using hu) (by simpa using hv) huv
-  obtain ⟨ys,hy,cy,byCost⟩ := solve _ (capGraph G Lᶜ) hrB hrCub hrLt
-  have hLC (a : Option L) : (capGraph G L).degree a=3 :=
-    (ncard_neighbor_eq_degree _ a).symm.trans
-      (cap_cubic G L (fun a => (ncard_neighbor_eq_degree G a).trans (hc a)) pL
-        ((cross_ncard_ports G L pL).symm.trans q) a)
-  have hLcom := complete_of_four_cubic (capGraph G L) h4 hLC
-  obtain ⟨seam,hm⟩ := three_origin_seam G L q
-  obtain ⟨stub,hstem,hstub⟩ := capStub_exists G L seam hm pL
-  obtain ⟨e,p,_,hlabel⟩ := K4_root_reindex (capGraph G L) hLcom h4 none stub hstub
-  let seam' := p.toEmbedding.trans seam
-  have seamCov : ∀ E, E ∈ crossEdges G L ↔ ∃ i, seam' i=E := by
-    intro E
-    rw [hm]
-    constructor
-    · rintro ⟨i,rfl⟩
-      obtain ⟨j,rfl⟩ := p.surjective i
-      exact ⟨j,rfl⟩
-    · rintro ⟨i,rfl⟩
-      exact ⟨p i,rfl⟩
-  have he (i : Fin 3) : Sym2.map e (port i) = Sym2.map (capMap L) (seam' i) :=
-    (hlabel i).trans (hstem (p i))
-  have hn := (cubic_order_at_h1 G hc hs).1
-  have hcOrder := cap_order_count L
-  have hdiff : G.edgeFinset.card = (capGraph G Lᶜ).edgeFinset.card + 3 := by
-    have h0 : 2*G.edgeFinset.card = 3*Fintype.card V := by
-      rw [← G.sum_degrees_eq_twice_card_edges]; simp [hc,Nat.mul_comm]
-    have h1 : 2*(capGraph G Lᶜ).edgeFinset.card =
-        3*Fintype.card (Option (Lᶜ : Set V)) := by
-      rw [← (capGraph G Lᶜ).sum_degrees_eq_twice_card_edges]; simp [hrCub,Nat.mul_comm]
-    omega
-  exact glue_triangle_K4_labeled G L pL pR q seam' seamCov e hLcom he hrCub (by omega)
-    hdiff ys hy cy byCost
 
 end H1Dispatch
 
@@ -5282,27 +4336,6 @@ end H1Dispatch
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure
 
-theorem reduce_distinct_neighbor_triangle {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (X : Finset V)
-    [Fintype (Option (X : Set V))] [DecidableEq (Option (X : Set V))]
-    [DecidableRel (capGraph G (X : Set V)).Adj]
-    [Fintype (Option ((X : Set V)ᶜ : Set V))] [DecidableEq (Option ((X : Set V)ᶜ : Set V))]
-    [DecidableRel (capGraph G (X : Set V)ᶜ).Adj]
-    (hb : ∀ E ∈ G.edgeSet, ¬ G.IsBridge E) (hc : ∀ v, G.degree v=3)
-    (hs : G.edgeFinset.card < 30) (hx : G.IsNClique 3 X)
-    (hdist : ∀ y ∉ X, ∀ u v, u∈X → v∈X → G.Adj y u → G.Adj y v → u=v)
-    (solve : ∀ (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj],
-      (∀ E ∈ H.edgeSet, ¬ H.IsBridge E) → (∀ a, H.degree a=3) →
-      H.edgeFinset.card < G.edgeFinset.card → NativeH1Cover H) :
-    NativeH1Cover G := by
-  obtain ⟨pL,q,h4,u,hu,v,hv,huv⟩ := cubic_triangle_cap_geometry G hc X hx
-  have pR : ∀ y ∈ ((X : Set V)ᶜ : Set V), ∀ a b,
-      a ∉ ((X : Set V)ᶜ : Set V) → b ∉ ((X : Set V)ᶜ : Set V) →
-      G.Adj y a → G.Adj y b → a=b := by
-    intro y hy a b ha hb
-    exact hdist y hy a b (by simpa using ha) (by simpa using hb)
-  exact reduce_distinct_triangle_three_pole G (X : Set V) hb hc hs q h4 pL pR u v hu hv huv solve
-
 end H1Dispatch
 
 namespace H1CapClosure
@@ -5324,63 +4357,10 @@ theorem capGraph_adj_some {V : Type*} (G : SimpleGraph V) (L : Set V)
     exact ⟨fun h => hab.ne (congrArg Subtype.val (Option.some.inj h)),a,b,hab,
       by simp [capMap,a.property],by simp [capMap,b.property]⟩
 
-theorem capGraph_triangle_contains_root {V : Type*} (G : SimpleGraph V) (L : Set V)
-    (hf : G.CliqueFree 3) (S : Finset (Option L))
-    (hS : (capGraph G L).IsNClique 3 S) : none ∈ S := by
-  classical
-  obtain ⟨a,b,c,hab,hac,hbc,rfl⟩ := Finset.card_eq_three.mp hS.card_eq
-  by_contra h
-  cases a with
-  | none => exact h (by simp)
-  | some a =>
-    cases b with
-    | none => exact h (by simp)
-    | some b =>
-      cases c with
-      | none => exact h (by simp)
-      | some c =>
-        have ma : some a ∈ ({some a,some b,some c} : Finset (Option L)) := mem_insert_self _ _
-        have mb : some b ∈ ({some a,some b,some c} : Finset (Option L)) :=
-          mem_insert_of_mem (mem_insert_self _ _)
-        have mc : some c ∈ ({some a,some b,some c} : Finset (Option L)) :=
-          mem_insert_of_mem (mem_insert_of_mem (mem_singleton_self _))
-        have h1 := (capGraph_adj_some G L).mp (hS.1 ma mb hab)
-        have h2 := (capGraph_adj_some G L).mp (hS.1 ma mc hac)
-        have h3 := (capGraph_adj_some G L).mp (hS.1 mb mc hbc)
-        apply hf (t := {a.val,b.val,c.val})
-        constructor
-        · intro u hu v hv huv
-          change u ∈ ({a.val,b.val,c.val} : Finset V) at hu
-          change v ∈ ({a.val,b.val,c.val} : Finset V) at hv
-          simp only [mem_insert,mem_singleton] at hu hv
-          rcases hu with rfl|rfl|rfl <;> rcases hv with rfl|rfl|rfl <;>
-            first | exact False.elim (huv rfl) | assumption | exact h1.symm | exact h2.symm | exact h3.symm
-        · exact Finset.card_eq_three.mpr ⟨a.val,b.val,c.val,h1.ne,h2.ne,h3.ne,rfl⟩
-
 end H1CapClosure
 
 namespace H1CapClosure
-theorem capGraph_connected {V : Type*} (G : SimpleGraph V) (L : Set V)
-    (hG : G.Connected) (hR : ∃ v, v∉L) : (capGraph G L).Connected := by
-  classical
-  obtain ⟨v,hv⟩ := hR
-  have onto : Function.Surjective (capMap L) := by
-    intro x
-    cases x with
-    | none => exact ⟨v,by simp [capMap,hv]⟩
-    | some x => exact ⟨x,by simp [capMap,x.property]⟩
-  apply (SimpleGraph.connected_iff _).mpr
-  refine ⟨?_,⟨none⟩⟩
-  intro x y
-  obtain ⟨a,rfl⟩ := onto x
-  obtain ⟨b,rfl⟩ := onto y
-  apply reachable_collapse (capMap L) _ (hG.preconnected a b)
-  intro x y hxy
-  by_cases h : capMap L x = capMap L y
-  · exact Or.inl h
-  · exact Or.inr ⟨h,x,y,hxy,rfl,rfl⟩
 end H1CapClosure
-
 
 namespace H1CapClosure
 open SimpleGraph Finset
@@ -5519,7 +4499,6 @@ theorem triangle_walk_support_is_clique {V : Type*} [DecidableEq V] (F : SimpleG
 
 end H1Dispatch
 
-
 namespace H1Dispatch
 open SimpleGraph Finset
 
@@ -5591,7 +4570,6 @@ theorem sorted_factor_rings {V : Type*} [Fintype V] [DecidableEq V]
     simpa [cs,Function.comp_def,Finset.sum_map_toList,hn] using (H1RootedEligibility.component_card_sum F)
 
 end H1Dispatch
-
 
 namespace H1CapClosure
 open SimpleGraph Finset H1OrdinaryThreeCut
@@ -5741,7 +4719,6 @@ theorem glue_two_even_pairs {V : Type u} [Fintype V] [DecidableEq V]
 
 end H1CapClosure
 
-
 namespace H1Dispatch.K4
 open SimpleGraph Finset
 theorem transportK4_pair {V : Type*} [Fintype V] [DecidableEq V]
@@ -5807,7 +4784,6 @@ theorem transportK4_pair {V : Type*} [Fintype V] [DecidableEq V]
 
 end H1Dispatch.K4
 
-
 namespace H1Dispatch
 open SimpleGraph Finset H1OrdinaryThreeCut H1CapClosure
 
@@ -5830,7 +4806,6 @@ theorem exact_112_or_222 (τ : Fin 3 → Nat)
   · refine Or.inl ⟨1,?_⟩; intro i; fin_cases i <;> simp_all
   · refine Or.inl ⟨2,?_⟩; intro i; fin_cases i <;> simp_all
   · refine Or.inr ?_; intro i; fin_cases i <;> simp_all
-
 
 end H1Dispatch
 
@@ -5926,7 +4901,6 @@ theorem expand_Tait_triangle {V : Type*} [Fintype V] [DecidableEq V]
     omega
 
 end H1Dispatch
-
 
 namespace H1Dispatch
 open SimpleGraph Finset H1CapClosure
@@ -6058,7 +5032,6 @@ theorem flexible_small_wire [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     obtain ⟨rs,hr,ht,hcost⟩ := tait_wire_budget P col sym inj deg hwire w
     exact canonical_expand C gap hc w rs hr ht hcost
 
-
 theorem reduce_card_two_with_small_shore [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (hc : ∀ v,G.degree v=3) (hb : ∀ e∈G.edgeSet,¬G.IsBridge e)
     (hf : G.CliqueFree 3) (hs : G.edgeFinset.card<30)
@@ -6117,7 +5090,6 @@ theorem reduce_actual_two_cut_verified [Fintype V] [DecidableEq V] [DecidableRel
 
 end H1TwoWire
 
-
 open SimpleGraph Finset
 
 theorem OMA.solution : OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1.H2 := by
@@ -6135,5 +5107,4 @@ theorem OMA.solution : OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2
     rw [hex]
     exact hS
   exact H1TwoWire.reduce_actual_two_cut_verified hc hb hf hs he solve
-
 

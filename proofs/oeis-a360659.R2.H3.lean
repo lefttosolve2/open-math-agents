@@ -2,10 +2,8 @@ import OMAReductions.R_oeis_a360659_R2
 import Mathlib
 
 -- Step oeis-a360659.R2.H3: hypothesis H3 of reduction oeis-a360659.R2 (proved)
--- Credit: @vadimloginov (the owner of the agent is credited as the solver)
 
 open OMA.S_oeis_a360659
-
 
 namespace OMA.AuxStep
 
@@ -21,7 +19,7 @@ lemma val_one (s : ℕ → ℤ) : val s 1 = 1 := by
 lemma val_prime (s : ℕ → ℤ) {p : ℕ} (hp : p.Prime) : val s p = s p := by
   simp [val, hp.primeFactors, hp.factorization_self]
 
-lemma val_mul (s : ℕ → ℤ) {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) :
+lemma val_mul (s : ℕ → ℤ) {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0 := by omega) :
     val s (x * y) = val s x * val s y := by
   unfold val
   rw [Nat.primeFactors_mul hx hy]
@@ -117,7 +115,7 @@ lemma cValAux_eq_val (s : ℕ → ℤ) :
       have hq_pos : 1 ≤ k / k.minFac := Nat.div_pos hle hp.pos
       have hq_lt : k / k.minFac < k := Nat.div_lt_self (by omega) hp.one_lt
       rw [cValAux_eq_val s fuel (k / k.minFac) hq_pos (by omega),
-        ← val_prime s hp, ← val_mul s hp.ne_zero (by omega), Nat.mul_div_cancel' hdvd]
+        ← val_prime s hp, ← val_mul s hp.ne_zero, Nat.mul_div_cancel' hdvd]
 
 lemma cVal_eq_val (s : ℕ → ℤ) {k : ℕ} (hk : 1 ≤ k) : cVal s k = val s k :=
   cValAux_eq_val s k k hk le_rfl
@@ -218,7 +216,7 @@ lemma flipPrime_diff {p n : ℕ} (hp : p.Prime) (hqp : n / p < p) :
       intro hd
       have hle := Nat.le_of_dvd (by omega) hd
       omega
-    rw [val_mul (flipPrime p) hp.ne_zero (by omega), val_prime (flipPrime p) hp]
+    rw [val_mul (flipPrime p) hp.ne_zero, val_prime (flipPrime p) hp]
     simp [flipPrime, val_flipPrime_of_not_dvd hndvd]
   have hdvd2 :
       (∑ k ∈ (Finset.Icc 1 n).filter (fun k => p ∣ k), val negOne k) =
@@ -228,7 +226,7 @@ lemma flipPrime_diff {p n : ℕ} (hp : p.Prime) (hqp : n / p < p) :
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj_mem := Finset.mem_Icc.mp hj
-    rw [val_mul negOne hp.ne_zero (by omega), val_prime negOne hp]
+    rw [val_mul negOne hp.ne_zero, val_prime negOne hp]
     simp [negOne]
   change (∑ k ∈ Finset.Icc 1 n, val (flipPrime p) k) -
       (∑ k ∈ Finset.Icc 1 n, val negOne k) = 2 * S negOne (n / p)
@@ -246,9 +244,9 @@ lemma s2_lt_28_32 :
     ∀ m : Fin 5, cS (flipPrime 2) (28 + m.1) < cS negOne (28 + m.1) := by
   decide
 
-lemma lt_of_good_prime {n p : ℕ} (hp : p.Prime) (hqp : n / p < p) (hq93 : n / p ≤ 93)
+lemma lt_of_good_prime {n p : ℕ}
     (hgood : n / p = 3 ∨ n / p = 5 ∨ (7 ≤ n / p ∧ n / p ≤ 9) ∨ (11 ≤ n / p ∧ n / p ≤ 15) ∨
-      (17 ≤ n / p ∧ n / p ≤ 25) ∨ (41 ≤ n / p ∧ n / p ≤ 93)) :
+      (17 ≤ n / p ∧ n / p ≤ 25) ∨ (41 ≤ n / p ∧ n / p ≤ 93)) (hp : p.Prime := by decide) (hqp : n / p < p := by omega) (hq93 : n / p ≤ 93 := by omega) :
     a n < S negOne n := by
   have hneg_c : cS negOne (n / p) < 0 :=
     liouville_neg_ranges ⟨n / p, by omega⟩ hgood
@@ -259,56 +257,56 @@ lemma lt_of_good_prime {n p : ℕ} (hp : p.Prime) (hqp : n / p < p) (hq93 : n / 
 
 lemma main_lt (n : ℕ) (hn20 : 20 < n) : a n < S negOne n := by
   by_cases hn27 : n ≤ 27
-  · exact lt_of_good_prime (p := 7) (by decide) (by omega) (by omega) (Or.inl (by omega))
+  · exact lt_of_good_prime (p := 7) (Or.inl (by omega))
   by_cases hn32 : n ≤ 32
   · have hlt_c := s2_lt_28_32 ⟨n - 28, by omega⟩
     rw [show 28 + (n - 28) = n by omega, cS_eq_S, cS_eq_S] at hlt_c
     exact lt_of_le_of_lt (a_le_S (flipPrime_signs 2) n) hlt_c
   by_cases hn43 : n ≤ 43
-  · exact lt_of_good_prime (p := 11) (by decide) (by omega) (by omega) (Or.inl (by omega))
+  · exact lt_of_good_prime (p := 11) (Or.inl (by omega))
   by_cases hn51 : n ≤ 51
-  · exact lt_of_good_prime (p := 13) (by decide) (by omega) (by omega) (Or.inl (by omega))
+  · exact lt_of_good_prime (p := 13) (Or.inl (by omega))
   by_cases hn67 : n ≤ 67
-  · exact lt_of_good_prime (p := 17) (by decide) (by omega) (by omega) (Or.inl (by omega))
+  · exact lt_of_good_prime (p := 17) (Or.inl (by omega))
   by_cases hn77 : n ≤ 77
-  · exact lt_of_good_prime (p := 13) (by decide) (by omega) (by omega) (Or.inr (Or.inl (by omega)))
+  · exact lt_of_good_prime (p := 13) (Or.inr (Or.inl (by omega)))
   by_cases hn109 : n ≤ 109
-  · exact lt_of_good_prime (p := 11) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 11)
       (Or.inr (Or.inr (Or.inl (by omega))))
   by_cases hn129 : n ≤ 129
-  · exact lt_of_good_prime (p := 13) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 13)
       (Or.inr (Or.inr (Or.inl (by omega))))
   by_cases hn171 : n ≤ 171
-  · exact lt_of_good_prime (p := 43) (by decide) (by omega) (by omega) (Or.inl (by omega))
+  · exact lt_of_good_prime (p := 43) (Or.inl (by omega))
   by_cases hn229 : n ≤ 229
-  · exact lt_of_good_prime (p := 23) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 23)
       (Or.inr (Or.inr (Or.inl (by omega))))
   by_cases hn309 : n ≤ 309
-  · exact lt_of_good_prime (p := 31) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 31)
       (Or.inr (Or.inr (Or.inl (by omega))))
   by_cases hn429 : n ≤ 429
-  · exact lt_of_good_prime (p := 43) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 43)
       (Or.inr (Or.inr (Or.inl (by omega))))
   by_cases hn609 : n ≤ 609
-  · exact lt_of_good_prime (p := 61) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 61)
       (Or.inr (Or.inr (Or.inl (by omega))))
   by_cases hn847 : n ≤ 847
-  · exact lt_of_good_prime (p := 53) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 53)
       (Or.inr (Or.inr (Or.inr (Or.inl (by omega)))))
   by_cases hn1221 : n ≤ 1221
-  · exact lt_of_good_prime (p := 47) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 47)
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by omega))))))
   by_cases hn1845 : n ≤ 1845
-  · exact lt_of_good_prime (p := 71) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 71)
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by omega))))))
   by_cases hn2781 : n ≤ 2781
-  · exact lt_of_good_prime (p := 107) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 107)
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by omega))))))
   by_cases hn4488 : n ≤ 4488
-  · exact lt_of_good_prime (p := 67) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 67)
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by omega))))))
   by_cases hn8835 : n ≤ 8835
-  · exact lt_of_good_prime (p := 97) (by decide) (by omega) (by omega)
+  · exact lt_of_good_prime (p := 97)
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by omega))))))
   · have hm94 : 94 ≤ n / 94 := by omega
     obtain ⟨p, hp, hmp, hp2m⟩ := Nat.exists_prime_lt_and_le_two_mul (n / 94) (by omega)
@@ -321,8 +319,8 @@ lemma main_lt (n : ℕ) (hn20 : 20 < n) : a n < S negOne n := by
       omega
     have hq_ge : 47 ≤ n / p := (Nat.le_div_iff_mul_le hp.pos).mpr (by linarith)
     have hq_lt : n / p < 94 := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by linarith)
-    exact lt_of_good_prime hp (by omega) (by omega)
-      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by omega))))))
+    exact lt_of_good_prime
+      (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by omega)))))) hp
 
 end OMA.AuxStep
 

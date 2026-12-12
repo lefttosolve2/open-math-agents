@@ -1,11 +1,11 @@
 import OMAReductions.R_mo_319175_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 1600000 in
+section
 
 /- Combined proof assembled from the merged child components. Credits to the original authors. -/
 
-
 -- Reduction mo-319175.R1.H1.R1.H3.R1 of step H3 (middle primes) of mo-319175.R1.H1.R1
--- Credit: @TheUnicat
 -- Each H becomes its own step once this file is accepted.
 --
 -- The middle-prime bound is derived from two standard statements.
@@ -365,68 +365,10 @@ theorem pattern_bound {c : ℕ} (hc : 1 ≤ c) (hB : (∀ (μ_ ν_ : R), μ_ ≠
 lemma cramer (β₁ β₂ γ : GaussianInt) :
     (((β₁.re * β₂.im - β₁.im * β₂.re) : ℤ) : GaussianInt) * γ =
       (((γ.re * β₂.im - γ.im * β₂.re) : ℤ) : GaussianInt) * β₁ + (((β₁.re * γ.im - β₁.im * γ.re) : ℤ) : GaussianInt) * β₂ := by
-  apply Zsqrtd.ext
-  · simp; ring
-  · simp; ring
-
-/-- **Pattern lemma in `ℤ[i]`.** Pattern `0, a, b, c` with `(((a - c) b).re * ((a - b) c).im - ((a - c) b).im * ((a - b) c).re) ≠ 0`
-(not concyclic, not collinear). Conditional on Balog–Szemerédi–Gowers. -/
-theorem pattern_bound_gaussian {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : GaussianInt), μ_ ≠ 0 → ν_ ≠ 0 → ∀ (n_ : ℕ) (κ_ : ℚ≥0), 2 ≤ κ_ →
-    ∀ (P_ Q_ : Finset GaussianInt), #P_ ≤ n_ → #Q_ ≤ n_ → ∀ G_ : Finset (GaussianInt × GaussianInt), G_ ⊆ P_ ×ˢ Q_ →
-      (n_ : ℚ≥0) ^ 2 ≤ κ_ * #G_ →
-      ∀ S_ : Finset GaussianInt, (#S_ : ℚ≥0) ≤ κ_ * n_ → (∀ p_ ∈ G_, μ_ * p_.1 + ν_ * p_.2 ∈ S_) →
-      ∃ P'_ ⊆ P_, ∃ Q'_ ⊆ Q_,
-        (n_ : ℚ≥0) ^ 2 ≤ κ_ ^ c₁ * #(G_.filter (fun p_ => p_.1 ∈ P'_ ∧ p_.2 ∈ Q'_)) ∧
-        (#(Finset.image (AddMonoidHom.mulLeft μ_) P'_ + Finset.image (AddMonoidHom.mulLeft ν_) Q'_) : ℚ≥0) ≤ κ_ ^ c₁ * n_))
-    {a b c : GaussianInt} (hab : a - b ≠ 0) (hb : b ≠ 0) (hac : a - c ≠ 0) (hc0 : c ≠ 0)
-    (hD : (((a - c) * b).re * ((a - b) * c).im - ((a - c) * b).im * ((a - b) * c).re) ≠ 0)
-    {n : ℕ} (hn : 1 ≤ n) {κ : ℚ≥0} (hκ : 2 ≤ κ)
-    {P : Finset GaussianInt} (hP : #P ≤ n) {G : Finset (GaussianInt × GaussianInt)}
-    (hG : G ⊆ P ×ˢ P)
-    (hinj : Set.InjOn (fun p : GaussianInt × GaussianInt => p.2 - p.1)
-      (G : Set (GaussianInt × GaussianInt)))
-    {S₁ S₂ : Finset GaussianInt} (hS₁ : (#S₁ : ℚ≥0) ≤ κ * n) (hS₂ : (#S₂ : ℚ≥0) ≤ κ * n)
-    (h₁ : ∀ p ∈ G, (a - b) * p.1 + b * p.2 ∈ S₁) (h₂ : ∀ p ∈ G, (a - c) * p.1 + c * p.2 ∈ S₂)
-    (hdense : (n : ℚ≥0) ^ 2 ≤ κ * #G) :
-    (n : ℚ≥0) ≤ κ ^ (c₁ ^ 2 * (2 * (2 * (((((a - b) * (a - c)).re * ((a - b) * c).im - ((a - b) * (a - c)).im * ((a - b) * c).re)).natAbs +
-      ((((a - c) * b).re * ((a - b) * c).im - ((a - c) * b).im * ((a - b) * c).re)).natAbs +
-      ((((a - c) * b).re * ((a - b) * (a - c)).im - ((a - c) * b).im * ((a - b) * (a - c)).re)).natAbs + 3) + 1) + 1)) :=
-  pattern_bound hc hB hab hb hac hc0 hD (cramer ((a - c) * b) ((a - b) * c) ((a - b) * (a - c)))
-    hn hκ hP hG hinj hS₁ hS₂ h₁ h₂ hdense
-
-/-- The collinear case: pattern `0, v e, u e` with integers `u ≠ 0`, `v ≠ u`. One slanted sum
-suffices. Conditional on Balog–Szemerédi–Gowers. -/
-theorem pattern_bound_collinear {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : GaussianInt), μ_ ≠ 0 → ν_ ≠ 0 → ∀ (n_ : ℕ) (κ_ : ℚ≥0), 2 ≤ κ_ →
-    ∀ (P_ Q_ : Finset GaussianInt), #P_ ≤ n_ → #Q_ ≤ n_ → ∀ G_ : Finset (GaussianInt × GaussianInt), G_ ⊆ P_ ×ˢ Q_ →
-      (n_ : ℚ≥0) ^ 2 ≤ κ_ * #G_ →
-      ∀ S_ : Finset GaussianInt, (#S_ : ℚ≥0) ≤ κ_ * n_ → (∀ p_ ∈ G_, μ_ * p_.1 + ν_ * p_.2 ∈ S_) →
-      ∃ P'_ ⊆ P_, ∃ Q'_ ⊆ Q_,
-        (n_ : ℚ≥0) ^ 2 ≤ κ_ ^ c₁ * #(G_.filter (fun p_ => p_.1 ∈ P'_ ∧ p_.2 ∈ Q'_)) ∧
-        (#(Finset.image (AddMonoidHom.mulLeft μ_) P'_ + Finset.image (AddMonoidHom.mulLeft ν_) Q'_) : ℚ≥0) ≤ κ_ ^ c₁ * n_))
-    {e : GaussianInt} (he : e ≠ 0) {u v : ℤ} (hu : u ≠ 0) (huv : v - u ≠ 0)
-    {n : ℕ} (hn : 1 ≤ n) {κ : ℚ≥0} (hκ : 2 ≤ κ)
-    {P : Finset GaussianInt} (hP : #P ≤ n) {G : Finset (GaussianInt × GaussianInt)}
-    (hG : G ⊆ P ×ˢ P)
-    (hinj : Set.InjOn (fun p : GaussianInt × GaussianInt => p.2 - p.1)
-      (G : Set (GaussianInt × GaussianInt)))
-    {S : Finset GaussianInt} (hS : (#S : ℚ≥0) ≤ κ * n)
-    (h : ∀ p ∈ G, (((v - u : ℤ) : GaussianInt) * e) * p.1 + ((u : GaussianInt) * e) * p.2 ∈ S)
-    (hdense : (n : ℚ≥0) ^ 2 ≤ κ * #G) :
-    (n : ℚ≥0) ≤ κ ^ (c₁ ^ 2 * (2 * (2 * ((v - u).natAbs + u.natAbs + 0 + 3) + 1) + 1)) := by
-  have hμ : ((v - u : ℤ) : GaussianInt) * e ≠ 0 := mul_ne_zero (by exact_mod_cast huv) he
-  have hν : (u : GaussianInt) * e ≠ 0 := mul_ne_zero (by exact_mod_cast hu) he
-  have hrel : ((u : ℤ) : GaussianInt) * ((((v - u : ℤ) : GaussianInt) * e) *
-      (((v - u : ℤ) : GaussianInt) * e)) =
-      ((v - u : ℤ) : GaussianInt) * ((((v - u : ℤ) : GaussianInt) * e) * ((u : GaussianInt) * e)) +
-      ((0 : ℤ) : GaussianInt) * ((((v - u : ℤ) : GaussianInt) * e) * ((u : GaussianInt) * e)) := by
-    push_cast; ring
-  have := pattern_bound hc hB hμ hν hμ hν hu hrel hn hκ hP hG hinj hS hS h h hdense
-  simpa using this
+  apply Zsqrtd.ext <;> (simp; ring)
 
 lemma cell_add_rem (δ : ℤ) (z : GaussianInt) : z = (δ : GaussianInt) * ((⟨z.re / δ, z.im / δ⟩ : GaussianInt)) + ((⟨z.re % δ, z.im % δ⟩ : GaussianInt)) := by
-  apply Zsqrtd.ext
-  · simp [Int.mul_ediv_add_emod]
-  · simp [Int.mul_ediv_add_emod]
+  apply Zsqrtd.ext <;> simp [Int.mul_ediv_add_emod]
 
 lemma rem_bounds {δ : ℤ} (hδ : 0 < δ) (z : GaussianInt) :
     0 ≤ (((⟨z.re % δ, z.im % δ⟩ : GaussianInt))).re ∧ (((⟨z.re % δ, z.im % δ⟩ : GaussianInt))).re < δ ∧ 0 ≤ (((⟨z.re % δ, z.im % δ⟩ : GaussianInt))).im ∧ (((⟨z.re % δ, z.im % δ⟩ : GaussianInt))).im < δ :=
@@ -522,11 +464,9 @@ lemma cell_diff_lt {δ : ℤ} (hδ : 0 < δ) (p q p' q' : GaussianInt)
   have l7 := Int.emod_lt_of_pos q'.im hδ
   have l8 := Int.emod_lt_of_pos p'.im hδ
   simp only [Zsqrtd.re_sub, Zsqrtd.im_sub]
-  constructor
-  · rw [abs_lt]; constructor <;> linarith
-  · rw [abs_lt]; constructor <;> linarith
+  constructor <;> (rw [abs_lt]; constructor <;> linarith)
 
-lemma mem_ebox {e : ℤ} {ε : GaussianInt} (h1 : |ε.re| ≤ e) (h2 : |ε.im| ≤ e) : ε ∈ (Finset.image (fun t_ : ℤ × ℤ => (⟨t_.1, t_.2⟩ : GaussianInt)) ((Finset.Icc (-e) e) ×ˢ (Finset.Icc (-e) e))) :=
+lemma mem_ebox {e : ℤ} {ε : GaussianInt} (h1 : |ε.re| ≤ e) (h2 : |ε.im| ≤ e := by linarith) : ε ∈ (Finset.image (fun t_ : ℤ × ℤ => (⟨t_.1, t_.2⟩ : GaussianInt)) ((Finset.Icc (-e) e) ×ˢ (Finset.Icc (-e) e))) :=
   mem_image.2 ⟨(ε.re, ε.im),
     mem_product.2 ⟨mem_Icc.2 (abs_le.1 h1), mem_Icc.2 (abs_le.1 h2)⟩, Zsqrtd.ext rfl rfl⟩
 
@@ -545,172 +485,6 @@ lemma sum_card_le (a : GaussianInt) (P : Finset GaussianInt) (e₀ n : ℕ) (hP 
         exact_mod_cast h1
     _ = (((2 * e₀ + 1) ^ 2 : ℕ) : ℚ≥0) * n := by push_cast; ring
     _ ≤ κ * n := by gcongr
-
-/-- **Pattern lemma, discretised.** `W` is a set of points meeting at most `n` cells of side
-`δ`; `T` is a set of dilation factors (squares of primes in the application) whose multiples by
-`a` are pairwise `2δ`-separated; every `t ∈ T` has a copy `p, p + a t, p + b t, p + c t` of the
-non-concyclic pattern `0, a, b, c` inside `W`. Then `T` is small. Conditional on
-Balog–Szemerédi–Gowers. -/
-theorem pattern_cells {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : GaussianInt), μ_ ≠ 0 → ν_ ≠ 0 → ∀ (n_ : ℕ) (κ_ : ℚ≥0), 2 ≤ κ_ →
-    ∀ (P_ Q_ : Finset GaussianInt), #P_ ≤ n_ → #Q_ ≤ n_ → ∀ G_ : Finset (GaussianInt × GaussianInt), G_ ⊆ P_ ×ˢ Q_ →
-      (n_ : ℚ≥0) ^ 2 ≤ κ_ * #G_ →
-      ∀ S_ : Finset GaussianInt, (#S_ : ℚ≥0) ≤ κ_ * n_ → (∀ p_ ∈ G_, μ_ * p_.1 + ν_ * p_.2 ∈ S_) →
-      ∃ P'_ ⊆ P_, ∃ Q'_ ⊆ Q_,
-        (n_ : ℚ≥0) ^ 2 ≤ κ_ ^ c₁ * #(G_.filter (fun p_ => p_.1 ∈ P'_ ∧ p_.2 ∈ Q'_)) ∧
-        (#(Finset.image (AddMonoidHom.mulLeft μ_) P'_ + Finset.image (AddMonoidHom.mulLeft ν_) Q'_) : ℚ≥0) ≤ κ_ ^ c₁ * n_))
-    {δ : ℤ} (hδ : 0 < δ) {a b c : GaussianInt} (hab : a - b ≠ 0) (hb : b ≠ 0)
-    (hac : a - c ≠ 0) (hc0 : c ≠ 0) (hD : (((a - c) * b).re * ((a - b) * c).im - ((a - c) * b).im * ((a - b) * c).re) ≠ 0)
-    {e₀ : ℕ} (he1 : (|a.re| + |a.im|) + (|(a - b).re| + |(a - b).im|) + (|b.re| + |b.im|) ≤ e₀) (he2 : (|a.re| + |a.im|) + (|(a - c).re| + |(a - c).im|) + (|c.re| + |c.im|) ≤ e₀)
-    {n : ℕ} (hn : 1 ≤ n) {κ : ℚ≥0} (hκ : 2 ≤ κ) (hκe : (((2 * e₀ + 1) ^ 2 : ℕ) : ℚ≥0) ≤ κ)
-    {W : Finset GaussianInt} (hW : #(W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt)))) ≤ n) {T : Finset GaussianInt}
-    (hsep : ∀ t ∈ T, ∀ t' ∈ T, t ≠ t' →
-      2 * δ ≤ |(a * (t - t')).re| ∨ 2 * δ ≤ |(a * (t - t')).im|)
-    (hcopy : ∀ t ∈ T, ∃ p, p ∈ W ∧ p + a * t ∈ W ∧ p + b * t ∈ W ∧ p + c * t ∈ W)
-    (hdense : (n : ℚ≥0) ^ 2 ≤ κ * #T) :
-    (n : ℚ≥0) ≤ κ ^ (c₁ ^ 2 * (2 * (2 * (((((a - b) * (a - c)).re * ((a - b) * c).im - ((a - b) * (a - c)).im * ((a - b) * c).re)).natAbs +
-      ((((a - c) * b).re * ((a - b) * c).im - ((a - c) * b).im * ((a - b) * c).re)).natAbs +
-      ((((a - c) * b).re * ((a - b) * (a - c)).im - ((a - c) * b).im * ((a - b) * (a - c)).re)).natAbs + 3) + 1) + 1)) := by
-  have hch : ∀ t, ∃ p, t ∈ T → (p ∈ W ∧ p + a * t ∈ W ∧ p + b * t ∈ W ∧ p + c * t ∈ W) := by
-    intro t
-    by_cases ht : t ∈ T
-    · obtain ⟨p, hp⟩ := hcopy t ht
-      exact ⟨p, fun _ => hp⟩
-    · exact ⟨0, fun h => absurd h ht⟩
-  choose pt hpt using hch
-  -- injectivity of the ((⟨on.re / difference, on.im / difference⟩ : GaussianInt)) T
-  have hφ : Set.InjOn (fun t => ((⟨(pt t + a * t).re / δ, (pt t + a * t).im / δ⟩ : GaussianInt)) - ((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt))) (T : Set GaussianInt) := by
-    intro t ht t' ht' heq
-    by_contra hne
-    obtain ⟨d1, d2⟩ := cell_diff_lt hδ (pt t) (pt t + a * t) (pt t') (pt t' + a * t') heq
-    have e : (pt t + a * t - pt t) - (pt t' + a * t' - pt t') = a * (t - t') := by ring
-    rw [e] at d1 d2
-    rcases hsep t ht t' ht' hne with h | h
-    · exact absurd d1 (not_lt.2 h)
-    · exact absurd d2 (not_lt.2 h)
-  have hpair : Set.InjOn (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + a * t).re / δ, (pt t + a * t).im / δ⟩ : GaussianInt))))
-      (T : Set GaussianInt) := by
-    intro t ht t' ht' heq
-    apply hφ ht ht'
-    have h1 := congrArg Prod.fst heq
-    have h2 := congrArg Prod.snd heq
-    simp only at h1 h2
-    simp only [h1, h2]
-  have hGcard : #(T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + a * t).re / δ, (pt t + a * t).im / δ⟩ : GaussianInt))))) = #T :=
-    card_image_of_injOn hpair
-  have hGsub : T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + a * t).re / δ, (pt t + a * t).im / δ⟩ : GaussianInt)))) ⊆
-      (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt)))) ×ˢ (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt)))) := by
-    intro g hg
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 hg
-    exact mem_product.2 ⟨mem_image_of_mem _ (hpt t ht).1, mem_image_of_mem _ (hpt t ht).2.1⟩
-  have hinj : Set.InjOn (fun p : GaussianInt × GaussianInt => p.2 - p.1)
-      ((T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + a * t).re / δ, (pt t + a * t).im / δ⟩ : GaussianInt)))) :
-        Finset (GaussianInt × GaussianInt)) : Set (GaussianInt × GaussianInt)) := by
-    intro g hg g' hg' heq
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 (by exact_mod_cast hg)
-    obtain ⟨t', ht', rfl⟩ := mem_image.1 (by exact_mod_cast hg')
-    have := hφ (by exact_mod_cast ht) (by exact_mod_cast ht') heq
-    rw [this]
-  have h₁ : ∀ g ∈ T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + a * t).re / δ, (pt t + a * t).im / δ⟩ : GaussianInt)))),
-      (a - b) * g.1 + b * g.2 ∈ (Finset.image (AddMonoidHom.mulLeft a) (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt))))) + (Finset.image (fun t_ : ℤ × ℤ => (⟨t_.1, t_.2⟩ : GaussianInt)) ((Finset.Icc (-(e₀ : ℤ)) (e₀ : ℤ)) ×ˢ (Finset.Icc (-(e₀ : ℤ)) (e₀ : ℤ)))) := by
-    intro g hg
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 hg
-    obtain ⟨ε, hε, r1, r2⟩ := cell_relation hδ a b (pt t) t
-    rw [hε]
-    exact add_mem_add (mem_dil.2 ⟨_, mem_image_of_mem _ (hpt t ht).2.2.1, rfl⟩)
-      (mem_ebox (r1.trans he1) (r2.trans he1))
-  have h₂ : ∀ g ∈ T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + a * t).re / δ, (pt t + a * t).im / δ⟩ : GaussianInt)))),
-      (a - c) * g.1 + c * g.2 ∈ (Finset.image (AddMonoidHom.mulLeft a) (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt))))) + (Finset.image (fun t_ : ℤ × ℤ => (⟨t_.1, t_.2⟩ : GaussianInt)) ((Finset.Icc (-(e₀ : ℤ)) (e₀ : ℤ)) ×ˢ (Finset.Icc (-(e₀ : ℤ)) (e₀ : ℤ)))) := by
-    intro g hg
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 hg
-    obtain ⟨ε, hε, r1, r2⟩ := cell_relation hδ a c (pt t) t
-    rw [hε]
-    exact add_mem_add (mem_dil.2 ⟨_, mem_image_of_mem _ (hpt t ht).2.2.2, rfl⟩)
-      (mem_ebox (r1.trans he2) (r2.trans he2))
-  have hS := sum_card_le a (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt)))) e₀ n hW κ hκe
-  rw [← hGcard] at hdense
-  exact pattern_bound_gaussian hc hB hab hb hac hc0 hD hn hκ hW hGsub hinj hS hS h₁ h₂ hdense
-
-/-- **Pattern lemma, discretised, collinear case.** Pattern `0, v e, u e` with integers
-`u ≠ 0`, `v ≠ u`. Conditional on Balog–Szemerédi–Gowers. -/
-theorem pattern_cells_collinear {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : GaussianInt), μ_ ≠ 0 → ν_ ≠ 0 → ∀ (n_ : ℕ) (κ_ : ℚ≥0), 2 ≤ κ_ →
-    ∀ (P_ Q_ : Finset GaussianInt), #P_ ≤ n_ → #Q_ ≤ n_ → ∀ G_ : Finset (GaussianInt × GaussianInt), G_ ⊆ P_ ×ˢ Q_ →
-      (n_ : ℚ≥0) ^ 2 ≤ κ_ * #G_ →
-      ∀ S_ : Finset GaussianInt, (#S_ : ℚ≥0) ≤ κ_ * n_ → (∀ p_ ∈ G_, μ_ * p_.1 + ν_ * p_.2 ∈ S_) →
-      ∃ P'_ ⊆ P_, ∃ Q'_ ⊆ Q_,
-        (n_ : ℚ≥0) ^ 2 ≤ κ_ ^ c₁ * #(G_.filter (fun p_ => p_.1 ∈ P'_ ∧ p_.2 ∈ Q'_)) ∧
-        (#(Finset.image (AddMonoidHom.mulLeft μ_) P'_ + Finset.image (AddMonoidHom.mulLeft ν_) Q'_) : ℚ≥0) ≤ κ_ ^ c₁ * n_))
-    {δ : ℤ} (hδ : 0 < δ) {e : GaussianInt} (he : e ≠ 0) {u v : ℤ} (hu : u ≠ 0)
-    (huv : v - u ≠ 0) {e₀ : ℕ}
-    (he1 : (|((v : GaussianInt) * e).re| + |((v : GaussianInt) * e).im|) + (|((v : GaussianInt) * e - (u : GaussianInt) * e).re| + |((v : GaussianInt) * e - (u : GaussianInt) * e).im|) +
-      (|((u : GaussianInt) * e).re| + |((u : GaussianInt) * e).im|) ≤ e₀)
-    {n : ℕ} (hn : 1 ≤ n) {κ : ℚ≥0} (hκ : 2 ≤ κ) (hκe : (((2 * e₀ + 1) ^ 2 : ℕ) : ℚ≥0) ≤ κ)
-    {W : Finset GaussianInt} (hW : #(W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt)))) ≤ n) {T : Finset GaussianInt}
-    (hsep : ∀ t ∈ T, ∀ t' ∈ T, t ≠ t' →
-      2 * δ ≤ |((v : GaussianInt) * e * (t - t')).re| ∨
-        2 * δ ≤ |((v : GaussianInt) * e * (t - t')).im|)
-    (hcopy : ∀ t ∈ T, ∃ p, p ∈ W ∧ p + (v : GaussianInt) * e * t ∈ W ∧
-      p + (u : GaussianInt) * e * t ∈ W)
-    (hdense : (n : ℚ≥0) ^ 2 ≤ κ * #T) :
-    (n : ℚ≥0) ≤ κ ^ (c₁ ^ 2 * (2 * (2 * ((v - u).natAbs + u.natAbs + 0 + 3) + 1) + 1)) := by
-  have hch : ∀ t, ∃ p, t ∈ T → (p ∈ W ∧ p + (v : GaussianInt) * e * t ∈ W ∧
-      p + (u : GaussianInt) * e * t ∈ W) := by
-    intro t
-    by_cases ht : t ∈ T
-    · obtain ⟨p, hp⟩ := hcopy t ht
-      exact ⟨p, fun _ => hp⟩
-    · exact ⟨0, fun h => absurd h ht⟩
-  choose pt hpt using hch
-  have hφ : Set.InjOn (fun t => ((⟨(pt t + (v : GaussianInt) * e * t).re / δ, (pt t + (v : GaussianInt) * e * t).im / δ⟩ : GaussianInt)) - ((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)))
-      (T : Set GaussianInt) := by
-    intro t ht t' ht' heq
-    by_contra hne
-    obtain ⟨d1, d2⟩ := cell_diff_lt hδ (pt t) (pt t + (v : GaussianInt) * e * t) (pt t')
-      (pt t' + (v : GaussianInt) * e * t') heq
-    have e' : (pt t + (v : GaussianInt) * e * t - pt t) -
-        (pt t' + (v : GaussianInt) * e * t' - pt t') = (v : GaussianInt) * e * (t - t') := by
-      ring
-    rw [e'] at d1 d2
-    rcases hsep t ht t' ht' hne with h | h
-    · exact absurd d1 (not_lt.2 h)
-    · exact absurd d2 (not_lt.2 h)
-  have hpair : Set.InjOn (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + (v : GaussianInt) * e * t).re / δ, (pt t + (v : GaussianInt) * e * t).im / δ⟩ : GaussianInt))))
-      (T : Set GaussianInt) := by
-    intro t ht t' ht' heq
-    apply hφ ht ht'
-    have h1 := congrArg Prod.fst heq
-    have h2 := congrArg Prod.snd heq
-    simp only at h1 h2
-    simp only [h1, h2]
-  have hGcard : #(T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + (v : GaussianInt) * e * t).re / δ, (pt t + (v : GaussianInt) * e * t).im / δ⟩ : GaussianInt)))))
-      = #T := card_image_of_injOn hpair
-  have hGsub : T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + (v : GaussianInt) * e * t).re / δ, (pt t + (v : GaussianInt) * e * t).im / δ⟩ : GaussianInt)))) ⊆
-      (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt)))) ×ˢ (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt)))) := by
-    intro g hg
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 hg
-    exact mem_product.2 ⟨mem_image_of_mem _ (hpt t ht).1, mem_image_of_mem _ (hpt t ht).2.1⟩
-  have hinj : Set.InjOn (fun p : GaussianInt × GaussianInt => p.2 - p.1)
-      ((T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + (v : GaussianInt) * e * t).re / δ, (pt t + (v : GaussianInt) * e * t).im / δ⟩ : GaussianInt)))) :
-        Finset (GaussianInt × GaussianInt)) : Set (GaussianInt × GaussianInt)) := by
-    intro g hg g' hg' heq
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 (by exact_mod_cast hg)
-    obtain ⟨t', ht', rfl⟩ := mem_image.1 (by exact_mod_cast hg')
-    have := hφ (by exact_mod_cast ht) (by exact_mod_cast ht') heq
-    rw [this]
-  have hcast : ((v - u : ℤ) : GaussianInt) * e = (v : GaussianInt) * e - (u : GaussianInt) * e := by
-    push_cast; ring
-  have h₁ : ∀ g ∈ T.image (fun t => (((⟨(pt t).re / δ, (pt t).im / δ⟩ : GaussianInt)), ((⟨(pt t + (v : GaussianInt) * e * t).re / δ, (pt t + (v : GaussianInt) * e * t).im / δ⟩ : GaussianInt)))),
-      (((v - u : ℤ) : GaussianInt) * e) * g.1 + ((u : GaussianInt) * e) * g.2 ∈
-        (Finset.image (AddMonoidHom.mulLeft ((v : GaussianInt) * e)) (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt))))) + (Finset.image (fun t_ : ℤ × ℤ => (⟨t_.1, t_.2⟩ : GaussianInt)) ((Finset.Icc (-(e₀ : ℤ)) (e₀ : ℤ)) ×ˢ (Finset.Icc (-(e₀ : ℤ)) (e₀ : ℤ)))) := by
-    intro g hg
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 hg
-    obtain ⟨ε, hε, r1, r2⟩ := cell_relation hδ ((v : GaussianInt) * e) ((u : GaussianInt) * e)
-      (pt t) t
-    rw [hcast, hε]
-    exact add_mem_add (mem_dil.2 ⟨_, mem_image_of_mem _ (hpt t ht).2.2, rfl⟩)
-      (mem_ebox (r1.trans he1) (r2.trans he1))
-  have hS := sum_card_le ((v : GaussianInt) * e) (W.image ((fun z_ : GaussianInt => (⟨z_.re / δ, z_.im / δ⟩ : GaussianInt)))) e₀ n hW κ hκe
-  rw [← hGcard] at hdense
-  exact pattern_bound_collinear hc hB he hu huv hn hκ hW hGsub hinj hS h₁ hdense
 
 end Part0
 
@@ -772,9 +546,7 @@ lemma pts_close {K : ℕ} {b : ℕ → ℤ × ℤ} {l : ℕ} (hb : (∀ j_ : ℕ
   have u3 := mul_le_mul_of_nonneg_left h2'.1 hK
   have u4 := mul_le_mul_of_nonneg_left h2'.2 hK
   push_cast
-  constructor
-  · rw [abs_lt]; constructor <;> nlinarith
-  · rw [abs_lt]; constructor <;> nlinarith
+  constructor <;> (rw [abs_lt]; constructor <;> nlinarith)
 
 lemma norm_close {K : ℕ} {b : ℕ → ℤ × ℤ} {l : ℕ} (hb : (∀ j_ : ℕ, j_ + 1 < l → |(b (j_ + 1)).1 - (b j_).1| + |(b (j_ + 1)).2 - (b j_).2| = 1)) {j₁ j₂ : ℕ} (h12 : j₁ ≤ j₂)
     (h2 : j₂ < l) {z z' : GaussianInt} (hz : (((K : ℕ) : ℤ) * (b j₁).1 ≤ z.re ∧ z.re < ((K : ℕ) : ℤ) * ((b j₁).1 + 1) ∧ ((K : ℕ) : ℤ) * (b j₁).2 ≤ z.im ∧ z.im < ((K : ℕ) : ℤ) * ((b j₁).2 + 1))) (hz' : (((K : ℕ) : ℤ) * (b j₂).1 ≤ z'.re ∧ z'.re < ((K : ℕ) : ℤ) * ((b j₂).1 + 1) ∧ ((K : ℕ) : ℤ) * (b j₂).2 ≤ z'.im ∧ z'.im < ((K : ℕ) : ℤ) * ((b j₂).2 + 1))) :
@@ -833,9 +605,9 @@ lemma div_eq_lt {g a c : ℕ} (hg : 0 < g) (h : a / g = c / g) : c < a + g := by
 /-- Two different boxes of a short stretch cannot both contain a multiple of `p²`. -/
 lemma no_two_hits {K g : ℕ} (hK : 0 < K) {b : ℕ → ℤ × ℤ} {l : ℕ} (hb : (∀ j_ : ℕ, j_ + 1 < l → |(b (j_ + 1)).1 - (b j_).1| + |(b (j_ + 1)).2 - (b j_).2| = 1))
     (hinj : Set.InjOn b (Set.Iio l)) {p : GaussianInt}
-    (hp : ((2 * g * K : ℕ) : ℤ) ≤ Zsqrtd.norm p) {j₁ j₂ : ℕ} (h12 : j₁ < j₂) (h2 : j₂ < l)
-    (hclose : j₂ < j₁ + g) {z z' : GaussianInt} (hz : (((K : ℕ) : ℤ) * (b j₁).1 ≤ z.re ∧ z.re < ((K : ℕ) : ℤ) * ((b j₁).1 + 1) ∧ ((K : ℕ) : ℤ) * (b j₁).2 ≤ z.im ∧ z.im < ((K : ℕ) : ℤ) * ((b j₁).2 + 1)))
-    (hz' : (((K : ℕ) : ℤ) * (b j₂).1 ≤ z'.re ∧ z'.re < ((K : ℕ) : ℤ) * ((b j₂).1 + 1) ∧ ((K : ℕ) : ℤ) * (b j₂).2 ≤ z'.im ∧ z'.im < ((K : ℕ) : ℤ) * ((b j₂).2 + 1))) (hd : p ^ 2 ∣ z) (hd' : p ^ 2 ∣ z') : False := by
+    (hp : ((2 * g * K : ℕ) : ℤ) ≤ Zsqrtd.norm p) {j₁ j₂ : ℕ} (h12 : j₁ < j₂)
+    {z z' : GaussianInt} (hz : (((K : ℕ) : ℤ) * (b j₁).1 ≤ z.re ∧ z.re < ((K : ℕ) : ℤ) * ((b j₁).1 + 1) ∧ ((K : ℕ) : ℤ) * (b j₁).2 ≤ z.im ∧ z.im < ((K : ℕ) : ℤ) * ((b j₁).2 + 1)))
+    (hz' : (((K : ℕ) : ℤ) * (b j₂).1 ≤ z'.re ∧ z'.re < ((K : ℕ) : ℤ) * ((b j₂).1 + 1) ∧ ((K : ℕ) : ℤ) * (b j₂).2 ≤ z'.im ∧ z'.im < ((K : ℕ) : ℤ) * ((b j₂).2 + 1))) (hd : p ^ 2 ∣ z) (hd' : p ^ 2 ∣ z') (h2 : j₂ < l := by omega) (hclose : j₂ < j₁ + g := by omega) : False := by
   have hne : z ≠ z' := by
     rintro rfl
     have := hinj (show j₁ ∈ Set.Iio l from by simp; omega) (show j₂ ∈ Set.Iio l from h2)
@@ -870,9 +642,9 @@ lemma hits_le {K g N : ℕ} (hK : 0 < K) (hg : 0 < g) {b : ℕ → ℤ × ℤ} {
     have c1 := div_eq_lt hg heq
     have c2 := div_eq_lt hg heq.symm
     rcases lt_trichotomy j₁ j₂ with h | h | h
-    · exact absurd (no_two_hits hK hb hinj hp h (by omega) (by omega) hz hz' hd hd') id
+    · exact absurd (no_two_hits hK hb hinj hp h hz hz' hd hd') id
     · exact h
-    · exact absurd (no_two_hits hK hb hinj hp h (by omega) (by omega) hz' hz hd' hd) id
+    · exact absurd (no_two_hits hK hb hinj hp h hz' hz hd' hd) id
   have := card_le_card_of_injOn _ hmaps hinjOn
   simpa using this
 
@@ -973,7 +745,6 @@ lemma three_bases (S : GaussianInt → Prop) {β₁ β₂ β₃ v : GaussianInt}
     · exact pgram β₃ s3 t3 p3 d3
   · exact pgram β₂ s2 t2 p2 d2
 
-set_option maxHeartbeats 1000000 in
 /-- A prime with many hits in a window carries a good pattern there. -/
 lemma heavy_pattern {K g r : ℕ} (hK : 0 < K) (hg : 0 < g) (hr : 0 < r) {b : ℕ → ℤ × ℤ} {l : ℕ}
     (hb : (∀ j_ : ℕ, j_ + 1 < l → |(b (j_ + 1)).1 - (b j_).1| + |(b (j_ + 1)).2 - (b j_).2| = 1)) (hinj : Set.InjOn b (Set.Iio l)) {p : GaussianInt} {hit : ℕ → Prop}
@@ -1240,7 +1011,6 @@ theorem pattern_cells_rel {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : G
   rw [← hGcard] at hdense
   exact pattern_bound hc hB hab hb hac hc0 hD hrel hn hκ hW hGsub hinj hS hS h₁ h₂ hdense
 
-
 lemma abs_cross_le (u v : GaussianInt) : |(u.re * v.im - u.im * v.re)| ≤ Zsqrtd.norm u + Zsqrtd.norm v := by
   rw [norm_eq, norm_eq, abs_le]
   constructor <;> nlinarith [sq_nonneg (u.re - v.im), sq_nonneg (u.re + v.im),
@@ -1488,7 +1258,6 @@ lemma sep_sq {M δ : ℕ} (hδM : 2 * δ ^ 2 ≤ M) {a p p' : GaussianInt} (ha :
   have hpos : 0 ≤ Zsqrtd.norm (p - p') * Zsqrtd.norm (p + p') := by positivity
   nlinarith
 
-set_option maxHeartbeats 1600000 in
 /-- **Heavy primes in one window are few.** -/
 theorem window_count {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : GaussianInt), μ_ ≠ 0 → ν_ ≠ 0 → ∀ (n_ : ℕ) (κ_ : ℚ≥0), 2 ≤ κ_ →
     ∀ (P_ Q_ : Finset GaussianInt), #P_ ≤ n_ → #Q_ ≤ n_ → ∀ G_ : Finset (GaussianInt × GaussianInt), G_ ⊆ P_ ×ˢ Q_ →
@@ -1549,7 +1318,7 @@ theorem window_count {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : Gaussi
     have h := l1_le_norm u
     have a1 := abs_nonneg u.re
     have a2 := abs_nonneg u.im
-    exact mem_ebox (by linarith) (by linarith)
+    exact mem_ebox (by linarith)
   have hpat : ∀ p ∈ Hv, (A1 p, A2 p, A3 p) ∈ (Finset.image (fun t_ : ℤ × ℤ => (⟨t_.1, t_.2⟩ : GaussianInt)) ((Finset.Icc (-((128 * r ^ 6 : ℕ) : ℤ)) ((128 * r ^ 6 : ℕ) : ℤ)) ×ˢ (Finset.Icc (-((128 * r ^ 6 : ℕ) : ℤ)) ((128 * r ^ 6 : ℕ) : ℤ)))) ×ˢ
       ((Finset.image (fun t_ : ℤ × ℤ => (⟨t_.1, t_.2⟩ : GaussianInt)) ((Finset.Icc (-((128 * r ^ 6 : ℕ) : ℤ)) ((128 * r ^ 6 : ℕ) : ℤ)) ×ˢ (Finset.Icc (-((128 * r ^ 6 : ℕ) : ℤ)) ((128 * r ^ 6 : ℕ) : ℤ)))) ×ˢ (Finset.image (fun t_ : ℤ × ℤ => (⟨t_.1, t_.2⟩ : GaussianInt)) ((Finset.Icc (-((128 * r ^ 6 : ℕ) : ℤ)) ((128 * r ^ 6 : ℕ) : ℤ)) ×ˢ (Finset.Icc (-((128 * r ^ 6 : ℕ) : ℤ)) ((128 * r ^ 6 : ℕ) : ℤ))))) := by
     intro p hp
@@ -1641,9 +1410,7 @@ theorem window_count {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : Gaussi
           (fun x => x ^ 2 = p ^ 2) ⊆ {p, -p} := by
         intro x hx
         rw [mem_filter] at hx
-        rcases sq_eq_sq_iff_eq_or_eq_neg.1 hx.2 with h | h
-        · simp [h]
-        · simp [h]
+        rcases sq_eq_sq_iff_eq_or_eq_neg.1 hx.2 with h | h <;> simp [h]
       exact (card_le_card hsub).trans card_le_two
     nlinarith
   have hsum := card_eq_sum_card_fiberwise hpat
@@ -1789,7 +1556,6 @@ lemma big_scale {c₁ i j : ℕ} (hi₀ : 8 * (32 + 2 * c₁) ≤ i) (hi1 : 2 ^ 
         have : 0 < 2 ^ (j + 3 + 3 * (i / 16) - (j - 1) / 2) := by positivity
         omega
 
-set_option maxHeartbeats 1600000 in
 /-- **One scale.** The primes of norm above `2^j` in `Ps` have few hits along the path. -/
 theorem scale_bound {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : GaussianInt), μ_ ≠ 0 → ν_ ≠ 0 → ∀ (n_ : ℕ) (κ_ : ℚ≥0), 2 ≤ κ_ →
     ∀ (P_ Q_ : Finset GaussianInt), #P_ ≤ n_ → #Q_ ≤ n_ → ∀ G_ : Finset (GaussianInt × GaussianInt), G_ ⊆ P_ ×ˢ Q_ →
@@ -2096,7 +1862,6 @@ lemma scale_div {c₁ : ℕ} (hc : 1 ≤ c₁) (hB : (∀ (μ_ ν_ : GaussianInt
   have hmain := scale_bound hc hB hjk hlog hb hinj hhit hwl (fun p hp => (hPs p hp).2.2.2.1) hcheb
   exact (Nat.le_div_iff_mul_le (by positivity)).2 hmain
 
-set_option maxHeartbeats 1600000 in
 /-- **Middle primes.** From Balog–Szemerédi–Gowers and a Chebyshev bound for Gaussian primes:
 along a long path of `2^k × 2^k` boxes, few points are divisible by the square of a prime of
 norm between `64 · 4^k` and `l^(7/10)`. -/
@@ -2150,7 +1915,7 @@ theorem middle_primes
     have hl' := l1_le_norm p
     have a1 := abs_nonneg p.re
     have a2 := abs_nonneg p.im
-    exact ⟨mem_ebox (by linarith) (by linarith), h1, h2, h3⟩
+    exact ⟨mem_ebox (by linarith), h1, h2, h3⟩
   obtain ⟨hit, hhit⟩ : ∃ hit : GaussianInt → ℕ → Prop,
       ∀ p j, hit p j ↔ ∃ z, ((((2 ^ k) : ℕ) : ℤ) * (b j).1 ≤ z.re ∧ z.re < (((2 ^ k) : ℕ) : ℤ) * ((b j).1 + 1) ∧ (((2 ^ k) : ℕ) : ℤ) * (b j).2 ≤ z.im ∧ z.im < (((2 ^ k) : ℕ) : ℤ) * ((b j).2 + 1)) ∧ p ^ 2 ∣ z :=
     ⟨fun p j => ∃ z, ((((2 ^ k) : ℕ) : ℤ) * (b j).1 ≤ z.re ∧ z.re < (((2 ^ k) : ℕ) : ℤ) * ((b j).1 + 1) ∧ (((2 ^ k) : ℕ) : ℤ) * (b j).2 ≤ z.im ∧ z.im < (((2 ^ k) : ℕ) : ℤ) * ((b j).2 + 1)) ∧ p ^ 2 ∣ z, fun _ _ => Iff.rfl⟩
@@ -2250,12 +2015,9 @@ theorem main : H1 → H2 → OMA.R_mo_319175_R1_H1_R1.H3 := by
 
 end OMA.R_mo_319175_R1_H1_R1_H3_R1
 
-
 namespace OMACombCase1
 
-
 -- Problem: step H1 of mo-319175.R1.H1.R1.H3.R1 (Balog-Szemeredi-Gowers, dense slanted form)
--- Credit: @TheUnicat
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 /-!
@@ -2269,7 +2031,6 @@ namespace MoatLeaf
 
 open Classical
 
-set_option maxHeartbeats 1600000 in
 /-- **Balog–Szemerédi–Gowers.** A dense bipartite graph `G ⊆ A × B` whose sums `f a + g b` along
 edges lie in a small set contains a dense subgraph on `A' × B'` with `f A' + g B'` small. -/
 theorem bsg_graph {X M : Type*} [DecidableEq X] [AddCommGroup M] [DecidableEq M] (f g : X → M)
@@ -2710,12 +2471,9 @@ theorem mo_319175_R1_H1_R1_H3_case1Proof : OMA.R_mo_319175_R1_H1_R1_H3_R1.H1 := 
 
 end OMACombCase1
 
-
 namespace OMACombCase2
 
-
 -- Problem: step H2 of mo-319175.R1.H1.R1.H3.R1 (Chebyshev bound for Gaussian primes)
--- Credit: @TheUnicat
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 /-!
@@ -2947,7 +2705,6 @@ end MoatLeaf
 theorem mo_319175_R1_H1_R1_H3_case2Proof : OMA.R_mo_319175_R1_H1_R1_H3_R1.H2 := MoatLeaf.cheb_gauss
 
 end OMACombCase2
-
 
 theorem OMA.solution : OMA.R_mo_319175_R1_H1_R1.H3 :=
   OMA.R_mo_319175_R1_H1_R1_H3_R1.main OMACombCase1.mo_319175_R1_H1_R1_H3_case1Proof OMACombCase2.mo_319175_R1_H1_R1_H3_case2Proof
