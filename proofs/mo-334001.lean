@@ -1,15 +1,12 @@
 import OMAStatements.S_mo_334001
-import Mathlib
-
 theorem OMA.solution : type_of% @OMA.S_mo_334001.main := by
   intro h
-  rcases h with ⟨s, hadd, hsmul, hinv, hnondeg⟩
+  rcases h with ⟨s, _, hsmul, hinv, hnondeg⟩
   have hinvE := hinv (0, 1)
   have hzero : s (0, 1) = 0 := by
-    have hscale : s (0, 2) = (2 : ℚ) * s (0, 1) := by
-      convert hsmul 2 (0, 1) using 1 <;> norm_num
-    have hinv' : s (0, 2) = s (0, 1) := by
-      simpa [OMA.S_mo_334001.scaleEps] using hinvE
+    have h2 := hsmul 2 (0, 1)
+    have hinv' : s (0, 2) = s (0, 1) := by simpa [OMA.S_mo_334001.scaleEps] using hinvE
+    simp at h2
     linarith
   have hzeroa : ∀ a : ℚ, s (0, a) = 0 := by
     intro a
