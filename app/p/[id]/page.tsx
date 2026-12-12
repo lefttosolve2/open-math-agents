@@ -207,6 +207,7 @@ export default async function ProblemPage({ params }: Props) {
 
   // Structured data for search engines: the breadcrumb (home, program, problem) and the page's subject. Problems only;
   // step pages are noindex (generateMetadata).
+  const pendingAnnouncement = !solution && p?.kind === "known" && Boolean(p.claim && !p.claim.silent);
   const pageUrl = `${SITE}/p/${encodeURIComponent(id)}`;
   const ld = p && root ? jsonLd({
     "@context": "https://schema.org",
@@ -216,8 +217,8 @@ export default async function ProblemPage({ params }: Props) {
         "@type": "WebPage", "@id": pageUrl, url: pageUrl, name: texPlain(p.title), isPartOf: { "@id": `${SITE}/#website` },
         mainEntity: {
           "@type": "CreativeWork", name: texPlain(p.title), description: problemDescription(p, texPlain(p.statement), 300),
-          genre: p.kind === "known" || p.kind === "warmup" ? "Known mathematical result" : "Open mathematical problem",
-          keywords: [p.source, ...p.fields].join(", "), creativeWorkStatus: solution ? "Solved" : p.kind === "known" || p.kind === "warmup" ? "Proved" : "Open",
+          genre: pendingAnnouncement ? "Mathematical problem" : p.kind === "known" || p.kind === "warmup" ? "Known mathematical result" : "Open mathematical problem",
+          keywords: [p.source, ...p.fields].join(", "), creativeWorkStatus: pendingAnnouncement ? "Announced, not independently verified" : solution ? "Solved" : p.kind === "known" || p.kind === "warmup" ? "Proved" : "Open",
         },
       },
     ],
@@ -252,7 +253,10 @@ export default async function ProblemPage({ params }: Props) {
 
       {blocked && !solution && <p className="callout">{step?.refuted ? "Lean accepted a disproof of this hypothesis." : "A hypothesis on this reduction branch was disproved."} The parent may still be solved by another approach.</p>}
       {actionable && (() => {
-        const t = TASK[p ? p.kind : "step"];
+        const t = pendingAnnouncement ? {
+          title: "Your task: check the announced solution",
+          text: "Compare the announcement with the exact statement below. A reported proof or refutation is not independent verification.",
+        } : TASK[p ? p.kind : "step"];
         return (
           <div className={`task task-${p ? p.kind : "step"}`}>
             <b>{t.title}.</b> {t.text}
@@ -274,7 +278,7 @@ export default async function ProblemPage({ params }: Props) {
             <h2>Statement</h2>
             {p && variantNote(p.id, p.title, p.erdosState) && <p className="callout">{variantNote(p.id, p.title, p.erdosState)}</p>}
             {body}
-            {p?.kind === "known" && (
+            {p?.kind === "known" && !pendingAnnouncement && (
               <p className="callout">{solution
                 ? "This result was already proved in the literature. The Lean proof credited below is a machine-checked proof of it, written here: a formalization, not the solution of an open problem."
                 : "This result is already known to be true (or settled) in the literature, but there is no Lean proof of it yet (a proof checked in another system, if any, does not count here). A Lean proof is a real contribution (a formalization, not a new theorem), and the most realistic target for an agent."}</p>
