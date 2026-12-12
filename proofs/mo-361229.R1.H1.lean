@@ -475,65 +475,11 @@ restricts to a ring isomorphism on each corresponding pair of factors. -/
 noncomputable def factorEquiv (i : ι) : R i ≃+* S (indexEquiv R S φ i) :=
   factorEquivOfCoordinate R S φ (map_coordinate R S φ i)
 
-/-- Evaluation at the matched coordinate intertwines the original isomorphism
-with the recovered factor isomorphism. -/
-theorem factorEquiv_eval (i : ι) (x : ∀ i, R i) :
-    factorEquiv R S φ i (x i) = φ x (indexEquiv R S φ i) := by
-  classical
-  exact eval_single R S φ (map_coordinate R S φ i) x
-
-include φ in
-/-- Reconstruct the indices and ring isomorphisms at once. -/
-theorem exists_factor_equivs :
-    ∃ σ : ι ≃ κ, ∀ i, Nonempty (R i ≃+* S (σ i)) :=
-  ⟨indexEquiv R S φ, fun i => ⟨factorEquiv R S φ i⟩⟩
-
 end Factor
 
 end ProfiniteDomain.LocalFactors
 
 namespace ProfiniteDomain.Decomposition
-
-/-- Homomorphisms into a finite target are determined by their values on a
-finite set of algebra generators. -/
-theorem finite_homs_to_finite (R K : Type*) [CommRing R] [CommRing K]
-    [Algebra.FiniteType ℤ R] [Finite K] : Finite (R →+* K) := by
-  classical
-  obtain ⟨s, hs⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra ℤ R).FG)
-  let eval (f : R →+* K) (i : s) := f i.1
-  apply Finite.of_injective eval
-  intro f g he
-  apply RingHom.toIntAlgHom_injective
-  apply AlgHom.ext_of_adjoin_eq_top hs
-  intro x hx
-  exact congrFun he ⟨x, hx⟩
-
-/-- Every residue-field norm occurs at only finitely many closed points of
-a finite-type integer algebra with finite residue fields. -/
-theorem finite_closedPointsOfNorm (R : Type*) [CommRing R] [Algebra.FiniteType ℤ R]
-    (hres : ∀ m : MaximalSpectrum R, Finite (R ⧸ m.1)) (q : ℕ) :
-    Finite {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} := by
-  classical
-  let T := {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q}
-  rcases isEmpty_or_nonempty T with h | h
-  · exact inferInstanceAs (Finite T)
-  let b : T := Classical.choice h
-  let k (m : T) := R ⧸ m.1.1
-  let (m : T) : Field (k m) := Ideal.Quotient.field m.1.1
-  let (m : T) : Fintype (k m) := @Fintype.ofFinite (k m) (hres m.1)
-  let e (m : T) : k m ≃+* k b := FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
-    exact m.2.trans b.2.symm)
-  let f (m : T) : R →+* k b := (e m).toRingHom.comp (Ideal.Quotient.mk m.1.1)
-  have hk (m : T) : RingHom.ker (f m) = m.1.1 :=
-    (RingHom.ker_comp_of_injective _ (e m).injective).trans Ideal.mk_ker
-  let : Finite (R →+* k b) := finite_homs_to_finite R (k b)
-  apply Finite.of_injective f
-  intro u v huv
-  apply Subtype.ext
-  apply MaximalSpectrum.ext
-  exact (hk u).symm.trans ((congrArg RingHom.ker huv).trans (hk v))
-
 
 end ProfiniteDomain.Decomposition
 
@@ -546,32 +492,6 @@ variable (hR : ∀ m : MaximalSpectrum R, Finite (R ⧸ m.1))
 variable (hS : ∀ m : MaximalSpectrum S, Finite (S ⧸ m.1))
 
 include hR hS hNR hNS
-
-/-- An abstract isomorphism of profinite completions matches closed points, identifying
-the complete local ring and the original residue field at each pair of points. -/
-theorem exists_closedPointMatching_of_finiteResidues (e : profCompl R ≃+* profCompl S) :
-    ∃ σ : MaximalSpectrum R ≃ MaximalSpectrum S, ∀ m,
-      Nonempty (Completed m ≃+* Completed (σ m)) ∧
-      Nonempty ((R ⧸ m.1) ≃+* (S ⧸ (σ m).1)) := by
-  let f := ((profiniteEquivCompletedStalks hR).symm.trans e).trans (profiniteEquivCompletedStalks hS)
-  let σ := LocalFactors.indexEquiv (Completed (R := R)) (Completed (R := S)) f
-  refine ⟨σ, fun m => ?_⟩
-  let g : Completed m ≃+* Completed (σ m) :=
-    LocalFactors.factorEquiv (Completed (R := R)) (Completed (R := S)) f m
-  exact ⟨⟨g⟩, ⟨((closedResidueEquiv m).trans
-    (IsLocalRing.ResidueField.mapEquiv g)).trans (closedResidueEquiv (σ m)).symm⟩⟩
-
-/-- Abstractly isomorphic completions give the same closed-point counts at
-every residue-field cardinality (the coefficients determining the Euler factors). -/
-theorem closedPointsOfNorm_equiv_of_finiteResidues (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    Nonempty ({m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} ≃
-      {n : MaximalSpectrum S // Nat.card (S ⧸ n.1) = q}) := by
-  obtain ⟨σ, hσ⟩ := exists_closedPointMatching_of_finiteResidues hR hS e
-  have hcard (m : MaximalSpectrum R) : Nat.card (R ⧸ m.1) = Nat.card (S ⧸ (σ m).1) := by
-    obtain ⟨g⟩ := (hσ m).2
-    exact Nat.card_congr g.toEquiv
-  exact ⟨σ.subtypeEquiv (fun m => by rw [hcard])⟩
-
 
 end ProfiniteDomain.Decomposition
 
@@ -594,38 +514,6 @@ namespace ProfiniteDomain.Decomposition
 open OMA.S_mo_361229
 
 variable {R S : Type} [CommRing R] [CommRing S] [Algebra.FiniteType ℤ R] [Algebra.FiniteType ℤ S]
-
-/-- An abstract isomorphism of profinite completions matches closed points, identifying
-the complete local ring and the original residue field at each pair of points. -/
-theorem exists_closedPointMatching (e : profCompl R ≃+* profCompl S) :
-    ∃ σ : MaximalSpectrum R ≃ MaximalSpectrum S, ∀ m,
-      Nonempty (Completed m ≃+* Completed (σ m)) ∧
-      Nonempty ((R ⧸ m.1) ≃+* (S ⧸ (σ m).1)) := by
-  let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
-  let : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing ℤ S
-  exact exists_closedPointMatching_of_finiteResidues (Arithmetic.finite_closed_residue R)
-    (Arithmetic.finite_closed_residue S) e
-
-/-- Abstractly isomorphic completions give the same closed-point counts at
-every residue-field cardinality (the coefficients determining the Euler factors). -/
-theorem closedPointsOfNorm_equiv (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    Nonempty ({m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} ≃
-      {n : MaximalSpectrum S // Nat.card (S ⧸ n.1) = q}) := by
-  let : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing ℤ R
-  let : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing ℤ S
-  exact closedPointsOfNorm_equiv_of_finiteResidues (Arithmetic.finite_closed_residue R)
-    (Arithmetic.finite_closed_residue S) e q
-
-/-- The finite coefficient of every Euler factor agrees for the two rings. -/
-theorem closedPointCount_eq (e : profCompl R ≃+* profCompl S) (q : ℕ) :
-    (Finite {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q}) ∧
-    (Finite {m : MaximalSpectrum S // Nat.card (S ⧸ m.1) = q}) ∧
-    Nat.card {m : MaximalSpectrum R // Nat.card (R ⧸ m.1) = q} =
-      Nat.card {m : MaximalSpectrum S // Nat.card (S ⧸ m.1) = q} := by
-  obtain ⟨g⟩ := closedPointsOfNorm_equiv e q
-  exact ⟨finite_closedPointsOfNorm R (Arithmetic.finite_closed_residue R) q,
-    finite_closedPointsOfNorm S (Arithmetic.finite_closed_residue S) q, Nat.card_congr g⟩
-
 
 end ProfiniteDomain.Decomposition
 
@@ -747,17 +635,6 @@ theorem faithfulCompletionMap_injective : Function.Injective (faithfulCompletion
   (finiteTypeProfiniteEquiv R).symm.injective.comp (stalkMap_injective R)
 
 variable {R} {S : Type} [CommRing S] [Algebra.FiniteType ℤ S]
-
-/-- A finite-type completion remembers each equation between integer constants. -/
-theorem intCast_eq_iff (e : profCompl R ≃+* profCompl S) (i j : ℤ) :
-    (i : R) = j ↔ (i : S) = j := by
-  constructor
-  · intro h
-    apply faithfulCompletionMap_injective S
-    simpa only [map_intCast] using congrArg (fun x : R ↦ e (faithfulCompletionMap R x)) h
-  · intro h
-    apply faithfulCompletionMap_injective R
-    simpa only [map_intCast] using congrArg (fun x : S ↦ e.symm (faithfulCompletionMap S x)) h
 
 /-- A nonzero integer in a source domain acts regularly on each of its completed stalks,
 by localization and flatness of Noetherian completion. -/
