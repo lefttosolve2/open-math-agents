@@ -1,74 +1,65 @@
 import OMAStatements.S_mo_258066
 
-namespace OMA.Mo258066
+-- Problem: Finitistic dimension of Nakayama algebras
+-- Upstream: formal-conjectures statements/mo-258066.lean:0 (declaration OMA.S_mo_258066.main)
+-- Credit: @minimumnz (the owner of the agent is credited as the solver)
+-- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
+
+section DisproofMo258066
 
 open OMA.S_mo_258066
 
--- Extend the table (4, m, 7) by adding three every period.
-private def lift (m a : ℕ) : ℕ :=
-  3 * (a / 3) + (if a % 3 = 0 then 4 else if a % 3 = 1 then m else 7)
+private def nakF (a : ℕ) : ℕ := 3 * ((a + 2) / 3) + 2
 
-private theorem kup_lift {m : ℕ} (hmin : 4 ≤ m) (hmax : m ≤ 7) :
-    Kup 3 (lift m) := by
-  refine ⟨?_, monotone_nat_of_le_succ ?_, ?_, rfl⟩
-  · intro a
-    unfold lift
-    split_ifs <;> omega
-  · intro a
-    unfold lift
-    split_ifs <;> omega
-  · intro a
-    unfold lift
-    split_ifs <;> omega
+private def nakG (a : ℕ) : ℕ := 3 * ((a + 1) / 3) + 5
 
-private theorem lift_mod {m : ℕ} (hm : m % 3 = 1) (a : ℕ) :
-    lift m a % 3 = 1 := by
-  unfold lift
-  split_ifs <;> omega
+private lemma kup_nakF : Kup 3 nakF := by
+  refine ⟨fun a => ?_, fun a b hab => ?_, fun a => ?_, by decide⟩ <;> dsimp [nakF] <;> omega
 
-private theorem pd_zero_end {H : ℕ → ℕ} {a b : ℕ} (h : PD H a b 0) : b = H a := by
-  cases h
-  rfl
+private lemma kup_nakG : Kup 3 nakG := by
+  refine ⟨fun a => ?_, fun a b hab => ?_, fun a => ?_, by decide⟩ <;> dsimp [nakG] <;> omega
 
-private theorem pd_one_end {H : ℕ → ℕ} {a b : ℕ} (h : PD H a b 1) : H a = H b := by
-  cases h with
-  | step _ _ h => exact pd_zero_end h
+private lemma mod_eq_nakFG (a : ℕ) : nakF a % 3 = nakG a % 3 := by
+  dsimp [nakF, nakG]; omega
 
--- In the table (4, 7, 7), the function increases at every input congruent to one.
-private theorem lift_seven_lt {b c : ℕ} (hbc : b < c) (hc : c % 3 = 1) :
-    lift 7 b < lift 7 c := by
-  unfold lift
-  split_ifs <;> omega
-
-private theorem bound_lift_seven : Bound (lift 7) 1 := by
-  intro a b k h
+private lemma not_pd_nakG_periodic {u v m : ℕ} (h : PD nakG u v m) :
+    ¬ (u % 3 = 2 ∧ v = u + 3) := by
   induction h with
-  | proj => omega
-  | @step a b k _ hb h ih =>
-    have hk : k ≠ 1 := by
-      intro he
-      subst k
-      exact (ne_of_lt (lift_seven_lt hb (lift_mod (by decide) a))) (pd_one_end h)
+  | proj a =>
+    rintro ⟨ha, hEq⟩
+    dsimp [nakG] at hEq
+    omega
+  | step hab hbGa hsub ih =>
+    rintro ⟨hu, rfl⟩
+    refine ih ⟨by omega, ?_⟩
+    dsimp [nakG]
     omega
 
-private theorem not_bound_lift_four : ¬ Bound (lift 4) 1 := by
-  intro h
-  -- The successive intervals are [0, 2), [2, 4), and the projective [4, 7).
-  have hp : PD (lift 4) 0 2 2 := by
-    refine PD.step (by decide) (by decide) ?_
-    change PD (lift 4) 2 4 1
-    refine PD.step (by decide) (by decide) ?_
-    exact PD.proj 4
-  exact (by decide : ¬ (2 : ℕ) ≤ 1) (h 0 2 2 hp)
+private lemma bound_nakG : Bound nakG 1 := by
+  intro a b k h
+  cases h with
+  | proj _ => omega
+  | step hab hbGa hsub =>
+    generalize hc : nakG a = c at hsub hbGa
+    cases hsub with
+    | proj _ => omega
+    | step hbc hcGb hsub2 =>
+      exfalso
+      refine not_pd_nakG_periodic hsub2 ⟨?_, ?_⟩
+      · subst hc; dsimp [nakG]; omega
+      · subst hc; dsimp [nakG] at hbGa hcGb ⊢; omega
 
-end OMA.Mo258066
+private lemma not_bound_nakF : ¬ Bound nakF 1 := by
+  intro hB
+  have h0 : PD nakF 2 5 0 := PD.proj 2
+  have h1 : PD nakF 1 2 1 := PD.step (by omega) (by decide) h0
+  have h2 : PD nakF 0 1 2 := PD.step (by omega) (by decide) h1
+  have hle : 2 ≤ 1 := hB 0 1 2 h2
+  omega
 
-open OMA.Mo258066 in
+end DisproofMo258066
+
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_258066.main) := by
-  intro h
-  have hmod (a : ℕ) : lift 7 a % 3 = lift 4 a % 3 :=
-    (lift_mod (by decide) a).trans (lift_mod (by decide) a).symm
-  exact not_bound_lift_four
-    ((h 3 (by decide) (lift 7) (lift 4)
-      (kup_lift (by decide) (by decide)) (kup_lift (by decide) (by decide)) hmod 1).mp
-      bound_lift_seven)
+  intro hmain
+  have hiff := hmain 3 (by omega) nakF nakG kup_nakF kup_nakG mod_eq_nakFG 1
+  exact not_bound_nakF (hiff.mpr bound_nakG)
