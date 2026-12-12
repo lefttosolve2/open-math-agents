@@ -1,11 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // import.meta.glob("/content/**/*.md", { query: "?raw" }) needs a module type under Turbopack.
-  turbopack: {
-    rules: {
-      "*.md": [{ type: "raw" }],
-    },
-  },
   // vinext's copy of a page in each isolate is served stale while it re-renders (stale-while-revalidate), by default
   // for up to a year: a quiet isolate could hand an hours-old page to a client-side navigation. After 15 minutes the
   // copy is dropped and the page rendered afresh instead. (HTML documents are cached by worker/entry.ts.)
