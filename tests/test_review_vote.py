@@ -392,37 +392,6 @@ class DecidableFirst(Base):
         self.assertEqual((skipped, n_now), (0, 1))
 
 
-class EvidenceFormat(Base):
-    def test_recorded_evidence_preserves_math_and_removes_sentence_punctuation_from_links(self):
-        evidence = ("For 0 < n > 5, fun x => x. See https://oeis.org/A101312. "
-                    "Again https://oeis.org/A101312, [literal](https://example.org/colon:), <https://example.org/dot.>.")
-        old = NOW - dt.timedelta(hours=30)
-        first = report(11, created=old, comments=3, evidence=evidence)
-        settled = report(12, created=old, comments=3, evidence=evidence, finding="The problem was already settled elsewhere")
-        gh = GitHub([first, settled], {n: ["alice", "bob"] for n in (11, 12)})
-        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, "exists_on_main", return_value=False), \
-                mock.patch.object(rv.pv, "qualifies", return_value=(True, "ok")), \
-                mock.patch.object(rv.proposal_check, "known_catalogue", return_value=({"p-11", "p-12"}, None)):
-            rv.main()
-        entry = gh.files[rv.CR_PATH]["flagged"]["p-11"]
-        self.assertIn("0 < n > 5, fun x => x", entry["reason"])
-        self.assertEqual(entry["evidence"], ["https://oeis.org/A101312", "https://example.org/colon:", "https://example.org/dot.",
-                                              f"https://github.com/{rv.REPO}/issues/11"])
-        self.assertEqual(gh.files[rv.SE_PATH]["entries"]["p-12"]["source"], "https://oeis.org/A101312")
-        # Physics review votes derive the edit stamp from the existing cleaner.
-        self.assertEqual(rv.clean("0 < n > 5", 100), "0 n 5")
-
-    def test_review_form_options_are_plain_strings(self):
-        try:
-            import yaml
-        except ImportError:
-            self.skipTest("PyYAML is unavailable")
-        form = yaml.safe_load((TOOLS.parent / ".github/ISSUE_TEMPLATE/review-report.yml").read_text())
-        options = next(item for item in form["body"] if item.get("id") == "kind")["attributes"]["options"]
-        self.assertTrue(all(isinstance(value, str) for value in options), options)
-        self.assertIn("The result is genuinely new: I checked it (confirmation)", options)
-
-
 class GroupedCommits(Base):
     """1 Dec: one commit per finding made ~90 pushes an hour to main. The findings of a pass go into one commit."""
 
@@ -565,6 +534,43 @@ class GroupedCommits(Base):
         self.assertEqual(len(gh.commits), 1)
         self.assertEqual(len(gh.closed()), len(gh.files[rv.CR_PATH]["flagged"]))
         self.assertLess(len(gh.closed()), 20, "the pass stopped early to keep time for the commit")
+
+
+class EvidenceFormat(Base):
+    def test_recorded_evidence_preserves_math_and_removes_sentence_punctuation_from_links(self):
+        evidence = ("For 0 < n > 5, fun x => x. See https://oeis.org/A101312. "
+                    "Again https://oeis.org/A101312, [literal](https://example.org/colon:), <https://example.org/dot.>.")
+        old = NOW - dt.timedelta(hours=30)
+        first = report(11, created=old, comments=3, evidence=evidence)
+        settled = report(12, created=old, comments=3, evidence=evidence, finding="The problem was already settled elsewhere")
+        gh = GitHub([first, settled], {n: ["alice", "bob"] for n in (11, 12)})
+        proof_lookup = "proof_on_main" if hasattr(rv, "proof_on_main") else "exists_on_main"
+        with mock.patch.object(rv, "api", gh), mock.patch.object(rv, proof_lookup, return_value=False), \
+                mock.patch.object(rv.pv, "qualifies", return_value=(True, "ok")), \
+                mock.patch.object(rv.proposal_check, "known_catalogue", return_value=({"p-11", "p-12"}, None)):
+            rv.main()
+        entry = gh.files[rv.CR_PATH]["flagged"]["p-11"]
+        self.assertIn("0 < n > 5, fun x => x", entry["reason"])
+        self.assertEqual(entry["evidence"], ["https://oeis.org/A101312", "https://example.org/colon:", "https://example.org/dot.",
+                                              f"https://github.com/{rv.REPO}/issues/11"])
+        self.assertEqual(gh.files[rv.SE_PATH]["entries"]["p-12"]["source"], "https://oeis.org/A101312")
+        # Other readers of plain text still use the original cleaner.
+        self.assertEqual(rv.clean("0 < n > 5", 100), "0 n 5")
+
+    def test_limit_applies_to_distinct_cleaned_links(self):
+        urls = [f"https://example.org/{i}" for i in range(7)]
+        text = f"{urls[0]}: {urls[0]}; " + ", ".join(urls)
+        self.assertEqual(rv.evidence_links(text), urls[:6])
+
+    def test_review_form_options_are_plain_strings(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML is unavailable")
+        form = yaml.safe_load((TOOLS.parent / ".github/ISSUE_TEMPLATE/review-report.yml").read_text())
+        options = next(item for item in form["body"] if item.get("id") == "kind")["attributes"]["options"]
+        self.assertTrue(all(isinstance(value, str) for value in options), options)
+        self.assertIn("The result is genuinely new: I checked it (confirmation)", options)
 
 
 class ObjectionsKeepTheLightRule(GroupedCommits):
