@@ -9,7 +9,7 @@ open Polynomial (X)
 
 /-! ## Part 1: Structure of `OctahedralSubgroup` -/
 
-private def octPi (σ : OctahedralSubgroup) : Equiv.Perm (Fin 3) where
+def q12 (σ : OctahedralSubgroup) : Equiv.Perm (Fin 3) where
   toFun i := (σ.1 (i, 0)).1
   invFun j := (σ⁻¹.1 (j, 0)).1
   left_inv i := by
@@ -25,48 +25,48 @@ private def octPi (σ : OctahedralSubgroup) : Equiv.Perm (Fin 3) where
     rw [h2] at h3
     exact h3
 
-private def octEps (σ : OctahedralSubgroup) (i : Fin 3) : Fin 2 := (σ.1 (i, 0)).2
+def q15 (σ : OctahedralSubgroup) (i : Fin 3) : Fin 2 := (σ.1 (i, 0)).2
 
-private lemma oct_apply (σ : OctahedralSubgroup) (i : Fin 3) (b : Fin 2) :
-    σ.1 (i, b) = (octPi σ i, b + octEps σ i) := by
+lemma q23 (σ : OctahedralSubgroup) (i : Fin 3) (b : Fin 2) :
+    σ.1 (i, b) = (q12 σ i, b + q15 σ i) := by
   refine Prod.ext (σ.2 i b) ?_
   fin_cases b
-  · simp [octEps]
+  · simp [q15]
   · have h10 : (1 : Fin 2) ≠ 0 := by decide
     have hne : σ.1 (i, 1) ≠ σ.1 (i, 0) := σ.1.injective.ne (fun h => h10 (congrArg Prod.snd h))
     have h1 : (σ.1 (i, 1)).1 = (σ.1 (i, 0)).1 := σ.2 i 1
     have h2 : (σ.1 (i, 1)).2 ≠ (σ.1 (i, 0)).2 := by
       intro heq
       exact hne (Prod.ext h1 heq)
-    simp only [octEps]
+    simp only [q15]
     have hfin2 : ∀ x : Fin 2, x = 0 ∨ x = 1 := by decide
     rcases hfin2 (σ.1 (i, 0)).2 with h0 | h0 <;> rcases hfin2 (σ.1 (i, 1)).2 with h1' | h1' <;> simp_all
 
-private def octPiHom : OctahedralSubgroup →* Equiv.Perm (Fin 3) where
-  toFun := octPi
+def octPiHom : OctahedralSubgroup →* Equiv.Perm (Fin 3) where
+  toFun := q12
   map_one' := by apply Equiv.Perm.ext; intro i; rfl
   map_mul' σ τ := by
     apply Equiv.Perm.ext
     intro i
     change ((σ * τ).1 (i, (0 : Fin 2))).1 = (σ.1 ((τ.1 (i, (0 : Fin 2))).1, (0 : Fin 2))).1
     simp only [Subgroup.coe_mul, Equiv.Perm.coe_mul, Function.comp_apply]
-    rw [oct_apply τ i 0, oct_apply σ (octPi τ i) (0 + octEps τ i)]
+    rw [q23 τ i 0, q23 σ (q12 τ i) (0 + q15 τ i)]
     rfl
 
-private lemma oct_isSolvable : Group.IsSolvable OctahedralSubgroup := by
+lemma q61 : Group.IsSolvable OctahedralSubgroup := by
   have hker : Group.IsSolvable octPiHom.ker := by
     refine Group.isSolvable_of_comm fun a b => ?_
     apply Subtype.ext
     apply Subtype.ext
     apply Equiv.Perm.ext
     rintro ⟨i, c⟩
-    have ha : octPi a.1 = 1 := a.2
-    have hb : octPi b.1 = 1 := b.2
-    have hpi_a : octPi a.1 i = i := by simp [ha]
-    have hpi_b : octPi b.1 i = i := by simp [hb]
+    have ha : q12 a.1 = 1 := a.2
+    have hb : q12 b.1 = 1 := b.2
+    have hpi_a : q12 a.1 i = i := by simp [ha]
+    have hpi_b : q12 b.1 i = i := by simp [hb]
     simp only [Subgroup.coe_mul, Equiv.Perm.coe_mul, Function.comp_apply]
-    rw [oct_apply b.1 i c, hpi_b, oct_apply a.1 i (c + octEps b.1 i), hpi_a]
-    rw [oct_apply a.1 i c, hpi_a, oct_apply b.1 i (c + octEps a.1 i), hpi_b]
+    rw [q23 b.1 i c, hpi_b, q23 a.1 i (c + q15 b.1 i), hpi_a]
+    rw [q23 a.1 i c, hpi_a, q23 b.1 i (c + q15 a.1 i), hpi_b]
     exact Prod.ext rfl (by abel)
   have himg : Group.IsSolvable (Equiv.Perm (Fin 3)) := by
     let sgn : Equiv.Perm (Fin 3) →* ℤˣ := Equiv.Perm.sign
@@ -78,8 +78,8 @@ private lemma oct_isSolvable : Group.IsSolvable OctahedralSubgroup := by
   exact Group.isSolvable_of_ker_le_range octPiHom.ker.subtype octPiHom
     (by rw [Subgroup.range_subtype])
 
-private def octCardEquiv : OctahedralSubgroup ≃ Equiv.Perm (Fin 3) × (Fin 3 → Fin 2) where
-  toFun σ := (octPi σ, octEps σ)
+def q63 : OctahedralSubgroup ≃ Equiv.Perm (Fin 3) × (Fin 3 → Fin 2) where
+  toFun σ := (q12 σ, q15 σ)
   invFun pe :=
     ⟨{ toFun := fun ⟨i, b⟩ => (pe.1 i, b + pe.2 i)
        invFun := fun ⟨j, c⟩ => (pe.1⁻¹ j, c + pe.2 (pe.1⁻¹ j))
@@ -97,56 +97,56 @@ private def octCardEquiv : OctahedralSubgroup ≃ Equiv.Perm (Fin 3) × (Fin 3 �
     apply Subtype.ext
     apply Equiv.Perm.ext
     rintro ⟨i, b⟩
-    exact (oct_apply σ i b).symm
+    exact (q23 σ i b).symm
   right_inv pe := by
-    ext i <;> simp [octPi, octEps]
+    ext i <;> simp [q12, q15]
 
-private noncomputable instance : Fintype OctahedralSubgroup := Fintype.ofFinite _
+noncomputable instance : Fintype OctahedralSubgroup := Fintype.ofFinite _
 
-private lemma oct_card : Fintype.card OctahedralSubgroup = 48 := by
-  rw [Fintype.card_congr octCardEquiv]
+lemma q70 : Fintype.card OctahedralSubgroup = 48 := by
+  rw [Fintype.card_congr q63]
   decide
 
-private lemma oct_nat_card : Nat.card OctahedralSubgroup = 48 := by
+lemma oct_nat_card : Nat.card OctahedralSubgroup = 48 := by
   rw [Nat.card_eq_fintype_card]
-  exact oct_card
+  exact q70
 
-private def octAct (σ : OctahedralSubgroup) (f : Fin 3 → Fin 2) : Fin 3 → Fin 2 :=
-  fun j => f ((octPi σ)⁻¹ j) + octEps σ ((octPi σ)⁻¹ j)
+def q20 (σ : OctahedralSubgroup) (f : Fin 3 → Fin 2) : Fin 3 → Fin 2 :=
+  fun j => f ((q12 σ)⁻¹ j) + q15 σ ((q12 σ)⁻¹ j)
 
-private lemma octAct_one (f : Fin 3 → Fin 2) : octAct 1 f = f := by
+lemma q56 (f : Fin 3 → Fin 2) : q20 1 f = f := by
   ext j
-  have hpi : octPi 1 = 1 := map_one octPiHom
-  have heps : octEps 1 j = 0 := rfl
-  simp [octAct, hpi, heps]
+  have hpi : q12 1 = 1 := map_one octPiHom
+  have heps : q15 1 j = 0 := rfl
+  simp [q20, hpi, heps]
 
-private lemma octAct_mul (σ τ : OctahedralSubgroup) (f : Fin 3 → Fin 2) :
-    octAct (σ * τ) f = octAct σ (octAct τ f) := by
+lemma q57 (σ τ : OctahedralSubgroup) (f : Fin 3 → Fin 2) :
+    q20 (σ * τ) f = q20 σ (q20 τ f) := by
   funext j
-  have hpi : octPi (σ * τ) = octPi σ * octPi τ := octPiHom.map_mul σ τ
-  have heps : ∀ i, octEps (σ * τ) i = octEps τ i + octEps σ (octPi τ i) := by
+  have hpi : q12 (σ * τ) = q12 σ * q12 τ := octPiHom.map_mul σ τ
+  have heps : ∀ i, q15 (σ * τ) i = q15 τ i + q15 σ (q12 τ i) := by
     intro i
-    change ((σ * τ).1 (i, (0 : Fin 2))).2 = octEps τ i + octEps σ (octPi τ i)
+    change ((σ * τ).1 (i, (0 : Fin 2))).2 = q15 τ i + q15 σ (q12 τ i)
     simp only [Subgroup.coe_mul, Equiv.Perm.coe_mul, Function.comp_apply]
-    rw [oct_apply τ i 0, zero_add, oct_apply σ (octPi τ i) (octEps τ i)]
-  simp only [octAct, hpi, mul_inv_rev, Equiv.Perm.coe_mul, Function.comp_apply]
-  have hinv : octPi τ ((octPi τ)⁻¹ ((octPi σ)⁻¹ j)) = (octPi σ)⁻¹ j := (octPi τ).apply_symm_apply _
-  rw [heps ((octPi τ)⁻¹ ((octPi σ)⁻¹ j)), hinv]
+    rw [q23 τ i 0, zero_add, q23 σ (q12 τ i) (q15 τ i)]
+  simp only [q20, hpi, mul_inv_rev, Equiv.Perm.coe_mul, Function.comp_apply]
+  have hinv : q12 τ ((q12 τ)⁻¹ ((q12 σ)⁻¹ j)) = (q12 σ)⁻¹ j := (q12 τ).apply_symm_apply _
+  rw [heps ((q12 τ)⁻¹ ((q12 σ)⁻¹ j)), hinv]
   abel
 
-private def octRep : Fin 4 → Fin 3 → Fin 2
+def q18 : Fin 4 → Fin 3 → Fin 2
   | 0 => ![0, 0, 0]
   | 1 => ![0, 0, 1]
   | 2 => ![0, 1, 0]
   | 3 => ![0, 1, 1]
 
-private def octProj (f : Fin 3 → Fin 2) : Fin 4 :=
+def q27 (f : Fin 3 → Fin 2) : Fin 4 :=
   let g : Fin 3 → Fin 2 := fun j => f j + f 0
   if g 1 = 0 then (if g 2 = 0 then 0 else 1) else (if g 2 = 0 then 2 else 3)
 
-private lemma octProj_add_one (f : Fin 3 → Fin 2) :
-    octProj (fun j => f j + 1) = octProj f := by
-  simp only [octProj]
+lemma q60 (f : Fin 3 → Fin 2) :
+    q27 (fun j => f j + 1) = q27 f := by
+  simp only [q27]
   have hfin2 : ∀ x : Fin 2, x = 0 ∨ x = 1 := by decide
   have h1 : f 1 + 1 + (f 0 + 1) = f 1 + f 0 := by
     rcases hfin2 (f 0) with h0 | h0 <;> rcases hfin2 (f 1) with h1 | h1 <;> simp [h0, h1]
@@ -154,208 +154,208 @@ private lemma octProj_add_one (f : Fin 3 → Fin 2) :
     rcases hfin2 (f 0) with h0 | h0 <;> rcases hfin2 (f 2) with h2 | h2 <;> simp [h0, h2]
   simp [h1, h2]
 
-private lemma octProj_rep (k : Fin 4) : octProj (octRep k) = k := by
+lemma q51 (k : Fin 4) : q27 (q18 k) = k := by
   fin_cases k <;> decide
 
-private lemma octRep_proj (f : Fin 3 → Fin 2) :
-    octRep (octProj f) = (fun j => f j + f 0) := by
+lemma q52 (f : Fin 3 → Fin 2) :
+    q18 (q27 f) = (fun j => f j + f 0) := by
   ext j
   have hfin2 : ∀ x : Fin 2, x = 0 ∨ x = 1 := by decide
   fin_cases j <;> rcases hfin2 (f 0) with h0 | h0 <;> rcases hfin2 (f 1) with h1 | h1 <;>
-    rcases hfin2 (f 2) with h2 | h2 <;> simp [octProj, octRep, h0, h1, h2]
+    rcases hfin2 (f 2) with h2 | h2 <;> simp [q27, q18, h0, h1, h2]
 
-private lemma octAct_add_one (σ : OctahedralSubgroup) (f : Fin 3 → Fin 2) :
-    octAct σ (fun j => f j + 1) = fun j => octAct σ f j + 1 := by
+lemma q62 (σ : OctahedralSubgroup) (f : Fin 3 → Fin 2) :
+    q20 σ (fun j => f j + 1) = fun j => q20 σ f j + 1 := by
   funext j
-  simp only [octAct]
+  simp only [q20]
   abel
 
-private lemma octProj_octAct (σ : OctahedralSubgroup) (f : Fin 3 → Fin 2) :
-    octProj (octAct σ (octRep (octProj f))) = octProj (octAct σ f) := by
-  rw [octRep_proj f]
+lemma q40 (σ : OctahedralSubgroup) (f : Fin 3 → Fin 2) :
+    q27 (q20 σ (q18 (q27 f))) = q27 (q20 σ f) := by
+  rw [q52 f]
   rcases (by decide : ∀ x : Fin 2, x = 0 ∨ x = 1) (f 0) with h0 | h0
   · have hzero : (fun j => f j + f 0) = f := by ext j; simp [h0]
     rw [hzero]
   · have hone : (fun j => f j + f 0) = fun j => f j + 1 := by ext j; simp [h0]
-    rw [hone, octAct_add_one, octProj_add_one]
+    rw [hone, q62, q60]
 
-private def octPerm4 (σ : OctahedralSubgroup) : Equiv.Perm (Fin 4) where
-  toFun k := octProj (octAct σ (octRep k))
-  invFun k := octProj (octAct σ⁻¹ (octRep k))
+def q54 (σ : OctahedralSubgroup) : Equiv.Perm (Fin 4) where
+  toFun k := q27 (q20 σ (q18 k))
+  invFun k := q27 (q20 σ⁻¹ (q18 k))
   left_inv k := by
     dsimp only
-    rw [octProj_octAct, ← octAct_mul, inv_mul_cancel, octAct_one, octProj_rep]
+    rw [q40, ← q57, inv_mul_cancel, q56, q51]
   right_inv k := by
     dsimp only
-    rw [octProj_octAct, ← octAct_mul, mul_inv_cancel, octAct_one, octProj_rep]
+    rw [q40, ← q57, mul_inv_cancel, q56, q51]
 
-private def octSign (σ : OctahedralSubgroup) : Multiplicative (ZMod 2) :=
-  Multiplicative.ofAdd (∑ i : Fin 3, ((octEps σ i : ℕ) : ZMod 2))
+def q47 (σ : OctahedralSubgroup) : Multiplicative (ZMod 2) :=
+  Multiplicative.ofAdd (∑ i : Fin 3, ((q15 σ i : ℕ) : ZMod 2))
 
-private def octHom : OctahedralSubgroup →* Equiv.Perm (Fin 4) × Multiplicative (ZMod 2) where
-  toFun σ := (octPerm4 σ, octSign σ)
+def q73 : OctahedralSubgroup →* Equiv.Perm (Fin 4) × Multiplicative (ZMod 2) where
+  toFun σ := (q54 σ, q47 σ)
   map_one' := by
     ext
-    · simp [octPerm4, octAct_one, octProj_rep]
-    · simp [octSign, octEps]
+    · simp [q54, q56, q51]
+    · simp [q47, q15]
   map_mul' σ τ := by
     refine Prod.ext (Equiv.Perm.ext fun k => ?_) ?_
-    · change octProj (octAct (σ * τ) (octRep k)) =
-          octProj (octAct σ (octRep (octProj (octAct τ (octRep k)))))
-      rw [octProj_octAct, ← octAct_mul]
-    · change octSign (σ * τ) = octSign σ * octSign τ
-      dsimp only [octSign]
+    · change q27 (q20 (σ * τ) (q18 k)) =
+          q27 (q20 σ (q18 (q27 (q20 τ (q18 k)))))
+      rw [q40, ← q57]
+    · change q47 (σ * τ) = q47 σ * q47 τ
+      dsimp only [q47]
       rw [← ofAdd_add]
       congr 1
-      have heps : ∀ i, octEps (σ * τ) i = octEps τ i + octEps σ (octPi τ i) := by
+      have heps : ∀ i, q15 (σ * τ) i = q15 τ i + q15 σ (q12 τ i) := by
         intro i
-        change ((σ * τ).1 (i, (0 : Fin 2))).2 = octEps τ i + octEps σ (octPi τ i)
+        change ((σ * τ).1 (i, (0 : Fin 2))).2 = q15 τ i + q15 σ (q12 τ i)
         simp only [Subgroup.coe_mul, Equiv.Perm.coe_mul, Function.comp_apply]
-        rw [oct_apply τ i 0, zero_add, oct_apply σ (octPi τ i) (octEps τ i)]
+        rw [q23 τ i 0, zero_add, q23 σ (q12 τ i) (q15 τ i)]
       have hcast : ∀ a b : Fin 2, (((a + b : Fin 2) : ℕ) : ZMod 2) = (a : ℕ) + (b : ℕ) := by
         decide
       simp_rw [heps, hcast, Finset.sum_add_distrib]
-      rw [Equiv.sum_comp (octPi τ) (fun j => ((octEps σ j : ℕ) : ZMod 2)), add_comm]
+      rw [Equiv.sum_comp (q12 τ) (fun j => ((q15 σ j : ℕ) : ZMod 2)), add_comm]
 
-private lemma octHom_injective : Function.Injective octHom := by
+lemma q59 : Function.Injective q73 := by
   rw [injective_iff_map_eq_one]
   intro σ hσ
-  have hp : octPerm4 σ = 1 := congrArg Prod.fst hσ
-  have hs : octSign σ = 1 := congrArg Prod.snd hσ
-  have h0 : octProj (octAct σ (octRep 0)) = 0 := by simpa [octPerm4] using DFunLike.congr_fun hp 0
-  have hc : ∀ j : Fin 3, octEps σ j = octEps σ 0 := by
-    have hz : octRep 0 = (0 : Fin 3 → Fin 2) := by ext j; fin_cases j <;> rfl
-    have hact0 : octAct σ (octRep 0) = fun j => octEps σ ((octPi σ)⁻¹ j) := by
-      ext j; simp [octAct, hz]
-    have heq := octRep_proj (octAct σ (octRep 0))
+  have hp : q54 σ = 1 := congrArg Prod.fst hσ
+  have hs : q47 σ = 1 := congrArg Prod.snd hσ
+  have h0 : q27 (q20 σ (q18 0)) = 0 := by simpa [q54] using DFunLike.congr_fun hp 0
+  have hc : ∀ j : Fin 3, q15 σ j = q15 σ 0 := by
+    have hz : q18 0 = (0 : Fin 3 → Fin 2) := by ext j; fin_cases j <;> rfl
+    have hact0 : q20 σ (q18 0) = fun j => q15 σ ((q12 σ)⁻¹ j) := by
+      ext j; simp [q20, hz]
+    have heq := q52 (q20 σ (q18 0))
     rw [h0, hact0, hz] at heq
-    have hconst : ∀ j, octEps σ ((octPi σ)⁻¹ j) = octEps σ ((octPi σ)⁻¹ 0) := by
+    have hconst : ∀ j, q15 σ ((q12 σ)⁻¹ j) = q15 σ ((q12 σ)⁻¹ 0) := by
       intro j
       have hj := congrFun heq j
       dsimp only [Pi.zero_apply] at hj
       have h2eq : ∀ a b : Fin 2, (0 : Fin 2) = a + b → a = b := by decide
       exact h2eq _ _ hj
     intro j
-    have h1' := hconst (octPi σ j)
-    have h2' := hconst (octPi σ 0)
-    have ha : (octPi σ)⁻¹ (octPi σ j) = j := (octPi σ).symm_apply_apply j
-    have hb : (octPi σ)⁻¹ (octPi σ 0) = 0 := (octPi σ).symm_apply_apply 0
+    have h1' := hconst (q12 σ j)
+    have h2' := hconst (q12 σ 0)
+    have ha : (q12 σ)⁻¹ (q12 σ j) = j := (q12 σ).symm_apply_apply j
+    have hb : (q12 σ)⁻¹ (q12 σ 0) = 0 := (q12 σ).symm_apply_apply 0
     rw [ha] at h1'
     rw [hb] at h2'
     exact h1'.trans h2'.symm
-  have heps0 : octEps σ 0 = 0 := by
-    have hsum : (∑ i : Fin 3, ((octEps σ i : ℕ) : ZMod 2)) = 0 := by
-      rw [octSign, ofAdd_eq_one] at hs
+  have heps0 : q15 σ 0 = 0 := by
+    have hsum : (∑ i : Fin 3, ((q15 σ i : ℕ) : ZMod 2)) = 0 := by
+      rw [q47, ofAdd_eq_one] at hs
       exact hs
     simp_rw [hc] at hsum
-    rcases (by decide : ∀ x : Fin 2, x = 0 ∨ x = 1) (octEps σ 0) with h | h
+    rcases (by decide : ∀ x : Fin 2, x = 0 ∨ x = 1) (q15 σ 0) with h | h
     · exact h
     · simp [h] at hsum
       exact absurd hsum (by decide)
-  have heps : ∀ i, octEps σ i = 0 := fun i => (hc i).trans heps0
-  have hpi : octPi σ = 1 := by
-    have hact_eq : ∀ f, octAct σ f = fun j => f ((octPi σ)⁻¹ j) := by
-      intro f; ext j; simp [octAct, heps]
+  have heps : ∀ i, q15 σ i = 0 := fun i => (hc i).trans heps0
+  have hpi : q12 σ = 1 := by
+    have hact_eq : ∀ f, q20 σ f = fun j => f ((q12 σ)⁻¹ j) := by
+      intro f; ext j; simp [q20, heps]
     have hfin2 : ∀ x : Fin 2, x = 0 ∨ x = 1 := by decide
     have hfin3 : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
-    have hcase : ∀ k : Fin 4, octAct σ (octRep k) = octRep k ∨
-        octAct σ (octRep k) = fun j => octRep k j + 1 := by
+    have hcase : ∀ k : Fin 4, q20 σ (q18 k) = q18 k ∨
+        q20 σ (q18 k) = fun j => q18 k j + 1 := by
       intro k
-      have hk := octRep_proj (octAct σ (octRep k))
-      have hpk : octProj (octAct σ (octRep k)) = k := by
-        simpa [octPerm4] using DFunLike.congr_fun hp k
+      have hk := q52 (q20 σ (q18 k))
+      have hpk : q27 (q20 σ (q18 k)) = k := by
+        simpa [q54] using DFunLike.congr_fun hp k
       rw [hpk] at hk
-      rcases hfin2 (octAct σ (octRep k) 0) with hz | hz
+      rcases hfin2 (q20 σ (q18 k) 0) with hz | hz
       · left; funext j; have := congrFun hk j
-        have htmp : octRep k j = octAct σ (octRep k) j := by simpa [hz] using this
+        have htmp : q18 k j = q20 σ (q18 k) j := by simpa [hz] using this
         exact htmp.symm
       · right; funext j; have hj := congrFun hk j
-        rcases hfin2 (octRep k j) with hr | hr <;> rcases hfin2 (octAct σ (octRep k) j) with ha | ha <;>
+        rcases hfin2 (q18 k j) with hr | hr <;> rcases hfin2 (q20 σ (q18 k) j) with ha | ha <;>
           simp [hz, hr, ha] at hj ⊢
-    have hpi_inv : (octPi σ)⁻¹ = 1 := by
-      have hinj := (octPi σ)⁻¹.injective
-      have h01 : (octPi σ)⁻¹ 0 ≠ (octPi σ)⁻¹ 1 := hinj.ne (by decide)
-      have h02 : (octPi σ)⁻¹ 0 ≠ (octPi σ)⁻¹ 2 := hinj.ne (by decide)
-      have h12 : (octPi σ)⁻¹ 1 ≠ (octPi σ)⁻¹ 2 := hinj.ne (by decide)
+    have hpi_inv : (q12 σ)⁻¹ = 1 := by
+      have hinj := (q12 σ)⁻¹.injective
+      have h01 : (q12 σ)⁻¹ 0 ≠ (q12 σ)⁻¹ 1 := hinj.ne (by decide)
+      have h02 : (q12 σ)⁻¹ 0 ≠ (q12 σ)⁻¹ 2 := hinj.ne (by decide)
+      have h12 : (q12 σ)⁻¹ 1 ≠ (q12 σ)⁻¹ 2 := hinj.ne (by decide)
       rcases hcase 1 with h1' | h1' <;> rcases hcase 2 with h2' | h2'
       · ext j
         have a1 := congrFun h1' 0; have a2 := congrFun h1' 1; have a3 := congrFun h1' 2
         have b1 := congrFun h2' 0; have b2 := congrFun h2' 1; have b3 := congrFun h2' 2
         rw [hact_eq] at a1 a2 a3 b1 b2 b3
         fin_cases j
-        · rcases hfin3 ((octPi σ)⁻¹ 0) with p0 | p0 | p0 <;> simp_all [octRep]
-        · rcases hfin3 ((octPi σ)⁻¹ 1) with p1 | p1 | p1 <;> simp_all [octRep]
-        · rcases hfin3 ((octPi σ)⁻¹ 2) with p2 | p2 | p2 <;> simp_all [octRep]
+        · rcases hfin3 ((q12 σ)⁻¹ 0) with p0 | p0 | p0 <;> simp_all [q18]
+        · rcases hfin3 ((q12 σ)⁻¹ 1) with p1 | p1 | p1 <;> simp_all [q18]
+        · rcases hfin3 ((q12 σ)⁻¹ 2) with p2 | p2 | p2 <;> simp_all [q18]
       · exfalso
         have c0 := congrFun h2' 0; have c1 := congrFun h2' 1; have c2 := congrFun h2' 2
         rw [hact_eq] at c0 c1 c2
-        rcases hfin3 ((octPi σ)⁻¹ 0) with p0 | p0 | p0 <;>
-          rcases hfin3 ((octPi σ)⁻¹ 1) with p1 | p1 | p1 <;>
-          rcases hfin3 ((octPi σ)⁻¹ 2) with p2 | p2 | p2 <;> simp_all [octRep]
+        rcases hfin3 ((q12 σ)⁻¹ 0) with p0 | p0 | p0 <;>
+          rcases hfin3 ((q12 σ)⁻¹ 1) with p1 | p1 | p1 <;>
+          rcases hfin3 ((q12 σ)⁻¹ 2) with p2 | p2 | p2 <;> simp_all [q18]
       · exfalso
         have c0 := congrFun h1' 0; have c1 := congrFun h1' 1; have c2 := congrFun h1' 2
         rw [hact_eq] at c0 c1 c2
-        rcases hfin3 ((octPi σ)⁻¹ 0) with p0 | p0 | p0 <;>
-          rcases hfin3 ((octPi σ)⁻¹ 1) with p1 | p1 | p1 <;>
-          rcases hfin3 ((octPi σ)⁻¹ 2) with p2 | p2 | p2 <;> simp_all [octRep]
+        rcases hfin3 ((q12 σ)⁻¹ 0) with p0 | p0 | p0 <;>
+          rcases hfin3 ((q12 σ)⁻¹ 1) with p1 | p1 | p1 <;>
+          rcases hfin3 ((q12 σ)⁻¹ 2) with p2 | p2 | p2 <;> simp_all [q18]
       · exfalso
         have c0 := congrFun h1' 0; have c1 := congrFun h1' 1; have c2 := congrFun h1' 2
         rw [hact_eq] at c0 c1 c2
-        rcases hfin3 ((octPi σ)⁻¹ 0) with p0 | p0 | p0 <;>
-          rcases hfin3 ((octPi σ)⁻¹ 1) with p1 | p1 | p1 <;>
-          rcases hfin3 ((octPi σ)⁻¹ 2) with p2 | p2 | p2 <;> simp_all [octRep]
+        rcases hfin3 ((q12 σ)⁻¹ 0) with p0 | p0 | p0 <;>
+          rcases hfin3 ((q12 σ)⁻¹ 1) with p1 | p1 | p1 <;>
+          rcases hfin3 ((q12 σ)⁻¹ 2) with p2 | p2 | p2 <;> simp_all [q18]
     exact inv_eq_one.mp hpi_inv
   apply Subtype.ext
   apply Equiv.Perm.ext
   rintro ⟨i, b⟩
-  rw [oct_apply σ i b, hpi, heps i]
+  rw [q23 σ i b, hpi, heps i]
   simp
 
-private noncomputable def octEquiv : OctahedralSubgroup ≃* Equiv.Perm (Fin 4) × Multiplicative (ZMod 2) :=
-  MulEquiv.ofBijective octHom
-    ((Fintype.bijective_iff_injective_and_card octHom).mpr ⟨octHom_injective, by
-      rw [oct_card]
+noncomputable def q75 : OctahedralSubgroup ≃* Equiv.Perm (Fin 4) × Multiplicative (ZMod 2) :=
+  MulEquiv.ofBijective q73
+    ((Fintype.bijective_iff_injective_and_card q73).mpr ⟨q59, by
+      rw [q70]
       decide⟩)
 
 /-! ## Part 2: Algebraic Klein Factorization and Embedding for `a 6 ≠ 0` -/
 
-private noncomputable def kleinE1 {F : Type*} [Field F] (a : Fin 7 → F) : F := -a 5 / a 6
-private noncomputable def kleinE2 {F : Type*} [Field F] (a : Fin 7 → F) : F := (4 / 5 : F) * a 4 / a 6
-private noncomputable def kleinE3 {F : Type*} [Field F] (a : Fin 7 → F) : F := -(2 / 5 : F) * a 3 / a 6
+noncomputable def q6 {F : Type*} [Field F] (a : Fin 7 → F) : F := -a 5 / a 6
+noncomputable def q5 {F : Type*} [Field F] (a : Fin 7 → F) : F := (4 / 5 : F) * a 4 / a 6
+noncomputable def q10 {F : Type*} [Field F] (a : Fin 7 → F) : F := -(2 / 5 : F) * a 3 / a 6
 
-private noncomputable def kleinResolvent {F : Type*} [Field F] (a : Fin 7 → F) : F[X] :=
-  X ^ 3 - Polynomial.C (kleinE1 a) * X ^ 2 + Polynomial.C (kleinE2 a) * X - Polynomial.C (kleinE3 a)
+noncomputable def q8 {F : Type*} [Field F] (a : Fin 7 → F) : F[X] :=
+  X ^ 3 - Polynomial.C (q6 a) * X ^ 2 + Polynomial.C (q5 a) * X - Polynomial.C (q10 a)
 
-private noncomputable def kleinQuad {E : Type*} [Field E] (e1 e2 s : E) : E[X] :=
+noncomputable def q4 {E : Type*} [Field E] (e1 e2 s : E) : E[X] :=
   X ^ 2 - Polynomial.C s * X + Polynomial.C ((2 * s * (e1 - s) - e2) / 4)
 
-private lemma kleinResolvent_monic {F : Type*} [Field F] (a : Fin 7 → F) :
-    (kleinResolvent a).Monic := by
-  unfold kleinResolvent
+lemma q9 {F : Type*} [Field F] (a : Fin 7 → F) :
+    (q8 a).Monic := by
+  unfold q8
   monicity!
 
-private lemma kleinResolvent_natDegree {F : Type*} [Field F] (a : Fin 7 → F) :
-    (kleinResolvent a).natDegree = 3 := by
-  unfold kleinResolvent
+lemma q7 {F : Type*} [Field F] (a : Fin 7 → F) :
+    (q8 a).natDegree = 3 := by
+  unfold q8
   compute_degree!
 
-private lemma kleinQuad_monic {E : Type*} [Field E] (e1 e2 s : E) :
-    (kleinQuad e1 e2 s).Monic := by
-  unfold kleinQuad
+lemma q48 {E : Type*} [Field E] (e1 e2 s : E) :
+    (q4 e1 e2 s).Monic := by
+  unfold q4
   monicity!
 
-private lemma kleinQuad_natDegree {E : Type*} [Field E] (e1 e2 s : E) :
-    (kleinQuad e1 e2 s).natDegree = 2 := by
-  unfold kleinQuad
+lemma q34 {E : Type*} [Field E] (e1 e2 s : E) :
+    (q4 e1 e2 s).natDegree = 2 := by
+  unfold q4
   compute_degree!
 
-private lemma klein_coeff_relations {F : Type*} [Field F] [CharZero F] (a : Fin 7 → F)
+lemma q49 {F : Type*} [Field F] [CharZero F] (a : Fin 7 → F)
     (ha0 : a 0 ≠ 0) (ha6 : a 6 ≠ 0) (hk : IsKleinForm a) :
-    a 2 = a 6 * (5 / 16) * (4 * kleinE1 a * kleinE3 a - kleinE2 a ^ 2) ∧
-    a 1 = a 6 * (1 / 16) * (kleinE1 a * kleinE2 a ^ 2 - 4 * kleinE1 a ^ 2 * kleinE3 a +
-      2 * kleinE2 a * kleinE3 a) ∧
-    a 0 = a 6 * (1 / 64) * (-kleinE2 a ^ 3 + 4 * kleinE1 a * kleinE2 a * kleinE3 a -
-      8 * kleinE3 a ^ 2) := by
+    a 2 = a 6 * (5 / 16) * (4 * q6 a * q10 a - q5 a ^ 2) ∧
+    a 1 = a 6 * (1 / 16) * (q6 a * q5 a ^ 2 - 4 * q6 a ^ 2 * q10 a +
+      2 * q5 a * q10 a) ∧
+    a 0 = a 6 * (1 / 64) * (-q5 a ^ 3 + 4 * q6 a * q5 a * q10 a -
+      8 * q10 a ^ 2) := by
   obtain ⟨h1, h2, h3⟩ := hk
   have ha2_eq : 50 * a 6 * a 2 = 25 * a 3 * a 5 - 10 * a 4 ^ 2 := by
     have hsyz : a 0 * (50 * a 6 * a 2 - (25 * a 3 * a 5 - 10 * a 4 ^ 2)) =
@@ -365,23 +365,23 @@ private lemma klein_coeff_relations {F : Type*} [Field F] [CharZero F] (a : Fin 
     rw [h1, h2, h3] at hsyz
     simp only [mul_zero, sub_zero, add_zero] at hsyz
     exact sub_eq_zero.mp ((mul_eq_zero.mp hsyz).resolve_left ha0)
-  have ha2 : a 2 = a 6 * (5 / 16) * (4 * kleinE1 a * kleinE3 a - kleinE2 a ^ 2) := by
+  have ha2 : a 2 = a 6 * (5 / 16) * (4 * q6 a * q10 a - q5 a ^ 2) := by
     calc a 2 = (50 * a 6 * a 2) / (50 * a 6) := by field_simp
       _ = (25 * a 3 * a 5 - 10 * a 4 ^ 2) / (50 * a 6) := by rw [ha2_eq]
-      _ = a 6 * (5 / 16) * (4 * kleinE1 a * kleinE3 a - kleinE2 a ^ 2) := by
-          simp only [kleinE1, kleinE2, kleinE3]; field_simp; ring
+      _ = a 6 * (5 / 16) * (4 * q6 a * q10 a - q5 a ^ 2) := by
+          simp only [q6, q5, q10]; field_simp; ring
   have ha0_eq : 250 * a 6 ^ 2 * a 0 = -2 * a 4 ^ 3 + 5 * a 3 * a 4 * a 5 - 5 * a 3 ^ 2 * a 6 := by
     have h50 : 50 * a 0 * a 6 = 2 * a 2 * a 4 - a 3 ^ 2 := by linear_combination h3
     linear_combination 5 * a 6 * h50 + a 4 * ha2_eq / 5
-  have ha0' : a 0 = a 6 * (1 / 64) * (-kleinE2 a ^ 3 + 4 * kleinE1 a * kleinE2 a * kleinE3 a -
-      8 * kleinE3 a ^ 2) := by
+  have ha0' : a 0 = a 6 * (1 / 64) * (-q5 a ^ 3 + 4 * q6 a * q5 a * q10 a -
+      8 * q10 a ^ 2) := by
     calc a 0 = (250 * a 6 ^ 2 * a 0) / (250 * a 6 ^ 2) := by field_simp
       _ = (-2 * a 4 ^ 3 + 5 * a 3 * a 4 * a 5 - 5 * a 3 ^ 2 * a 6) / (250 * a 6 ^ 2) := by rw [ha0_eq]
-      _ = a 6 * (1 / 64) * (-kleinE2 a ^ 3 + 4 * kleinE1 a * kleinE2 a * kleinE3 a -
-            8 * kleinE3 a ^ 2) := by
-          simp only [kleinE1, kleinE2, kleinE3]; field_simp; ring
-  have ha1 : a 1 = a 6 * (1 / 16) * (kleinE1 a * kleinE2 a ^ 2 - 4 * kleinE1 a ^ 2 * kleinE3 a +
-      2 * kleinE2 a * kleinE3 a) := by
+      _ = a 6 * (1 / 64) * (-q5 a ^ 3 + 4 * q6 a * q5 a * q10 a -
+            8 * q10 a ^ 2) := by
+          simp only [q6, q5, q10]; field_simp; ring
+  have ha1 : a 1 = a 6 * (1 / 16) * (q6 a * q5 a ^ 2 - 4 * q6 a ^ 2 * q10 a +
+      2 * q5 a * q10 a) := by
     by_cases ha4 : a 4 = 0
     · have ha3 : a 3 ≠ 0 := by
         intro h3z
@@ -405,9 +405,9 @@ private lemma klein_coeff_relations {F : Type*} [Field F] [CharZero F] (a : Fin 
           _ = 5 * a 3 * a 5 ^ 2 * a 3 := by ring
       calc a 1 = (50 * a 6 ^ 2 * a 1) / (50 * a 6 ^ 2) := by field_simp
         _ = (5 * a 3 * a 5 ^ 2) / (50 * a 6 ^ 2) := by rw [ha1_eq]
-        _ = a 6 * (1 / 16) * (kleinE1 a * kleinE2 a ^ 2 - 4 * kleinE1 a ^ 2 * kleinE3 a +
-              2 * kleinE2 a * kleinE3 a) := by
-            simp only [kleinE1, kleinE2, kleinE3, ha4]; field_simp; ring
+        _ = a 6 * (1 / 16) * (q6 a * q5 a ^ 2 - 4 * q6 a ^ 2 * q10 a +
+              2 * q5 a * q10 a) := by
+            simp only [q6, q5, q10, ha4]; field_simp; ring
     · have ha1_eq : 50 * a 6 ^ 2 * a 1 = -2 * a 4 ^ 2 * a 5 + 5 * a 3 * a 5 ^ 2 - 2 * a 3 * a 4 * a 6 := by
         apply mul_left_cancel₀ ha4
         have hstep : a 4 * (50 * a 6 ^ 2 * a 1) - a 4 * (-2 * a 4 ^ 2 * a 5 + 5 * a 3 * a 5 ^ 2 - 2 * a 3 * a 4 * a 6) =
@@ -419,12 +419,12 @@ private lemma klein_coeff_relations {F : Type*} [Field F] [CharZero F] (a : Fin 
         exact sub_eq_zero.mp hstep
       calc a 1 = (50 * a 6 ^ 2 * a 1) / (50 * a 6 ^ 2) := by field_simp
         _ = (-2 * a 4 ^ 2 * a 5 + 5 * a 3 * a 5 ^ 2 - 2 * a 3 * a 4 * a 6) / (50 * a 6 ^ 2) := by rw [ha1_eq]
-        _ = a 6 * (1 / 16) * (kleinE1 a * kleinE2 a ^ 2 - 4 * kleinE1 a ^ 2 * kleinE3 a +
-              2 * kleinE2 a * kleinE3 a) := by
-            simp only [kleinE1, kleinE2, kleinE3]; field_simp; ring
+        _ = a 6 * (1 / 16) * (q6 a * q5 a ^ 2 - 4 * q6 a ^ 2 * q10 a +
+              2 * q5 a * q10 a) := by
+            simp only [q6, q5, q10]; field_simp; ring
   exact ⟨ha2, ha1, ha0'⟩
 
-private lemma resolvent_vieta {E : Type*} [Field E] {e1 e2 e3 : E} {s : Fin 3 → E}
+lemma q30 {E : Type*} [Field E] {e1 e2 e3 : E} {s : Fin 3 → E}
     (hs : (X ^ 3 - Polynomial.C e1 * X ^ 2 + Polynomial.C e2 * X - Polynomial.C e3 : E[X]) =
       ∏ i : Fin 3, (X - Polynomial.C (s i))) :
     e1 = s 0 + s 1 + s 2 ∧
@@ -454,25 +454,25 @@ private lemma resolvent_vieta {E : Type*} [Field E] {e1 e2 e3 : E} {s : Fin 3 �
     norm_num at h
     exact h
 
-private lemma klein_poly_factorization {F E : Type*} [Field F] [CharZero F] [Field E] [Algebra F E]
+lemma q22 {F E : Type*} [Field F] [CharZero F] [Field E] [Algebra F E]
     (a : Fin 7 → F) (ha0 : a 0 ≠ 0) (ha6 : a 6 ≠ 0) (hk : IsKleinForm a)
     (s : Fin 3 → E)
-    (hs : (kleinResolvent a).map (algebraMap F E) = ∏ i : Fin 3, (X - Polynomial.C (s i))) :
+    (hs : (q8 a).map (algebraMap F E) = ∏ i : Fin 3, (X - Polynomial.C (s i))) :
     (kleinPoly a).map (algebraMap F E) =
       Polynomial.C (algebraMap F E (a 6)) *
-      ∏ i : Fin 3, kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i) := by
-  have hres : X ^ 3 - Polynomial.C (algebraMap F E (kleinE1 a)) * X ^ 2 +
-      Polynomial.C (algebraMap F E (kleinE2 a)) * X -
-      Polynomial.C (algebraMap F E (kleinE3 a)) = ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
-    simpa [kleinResolvent] using hs
-  obtain ⟨he1, he2, he3⟩ := resolvent_vieta hres
-  obtain ⟨ha2, ha1, ha0'⟩ := klein_coeff_relations a ha0 ha6 hk
-  have ha3 : a 3 = -a 6 * (5 / 2) * kleinE3 a := by
-    simp only [kleinE3]; field_simp
-  have ha4 : a 4 = a 6 * (5 / 4) * kleinE2 a := by
-    simp only [kleinE2]; field_simp
-  have ha5 : a 5 = -a 6 * kleinE1 a := by
-    simp only [kleinE1]; field_simp
+      ∏ i : Fin 3, q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i) := by
+  have hres : X ^ 3 - Polynomial.C (algebraMap F E (q6 a)) * X ^ 2 +
+      Polynomial.C (algebraMap F E (q5 a)) * X -
+      Polynomial.C (algebraMap F E (q10 a)) = ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
+    simpa [q8] using hs
+  obtain ⟨he1, he2, he3⟩ := q30 hres
+  obtain ⟨ha2, ha1, ha0'⟩ := q49 a ha0 ha6 hk
+  have ha3 : a 3 = -a 6 * (5 / 2) * q10 a := by
+    simp only [q10]; field_simp
+  have ha4 : a 4 = a 6 * (5 / 4) * q5 a := by
+    simp only [q5]; field_simp
+  have ha5 : a 5 = -a 6 * q6 a := by
+    simp only [q6]; field_simp
   have h4 : (4 : E) ≠ 0 := by
     simpa only [map_ofNat, map_zero] using (RingHom.injective (algebraMap F E)).ne (by norm_num : (4 : F) ≠ 0)
   have h16 : (16 : E) ≠ 0 := by
@@ -483,51 +483,51 @@ private lemma klein_poly_factorization {F E : Type*} [Field F] [CharZero F] [Fie
     simpa only [map_ofNat, map_zero] using (RingHom.injective (algebraMap F E)).ne (by norm_num : (2 : F) ≠ 0)
   have h5 : (5 : E) ≠ 0 := by
     simpa only [map_ofNat, map_zero] using (RingHom.injective (algebraMap F E)).ne (by norm_num : (5 : F) ≠ 0)
-  have h4Q : ∀ e1 e2 u : E, (4 : E[X]) * kleinQuad e1 e2 u =
+  have h4Q : ∀ e1 e2 u : E, (4 : E[X]) * q4 e1 e2 u =
       4 * X ^ 2 - 4 * Polynomial.C u * X + Polynomial.C (2 * u * (e1 - u) - e2) := by
     intro e1 e2 u
-    unfold kleinQuad
+    unfold q4
     have hmul : (4 : E[X]) * Polynomial.C ((2 * u * (e1 - u) - e2) / 4) =
         Polynomial.C (2 * u * (e1 - u) - e2) := by
       rw [← map_ofNat (Polynomial.C : E →+* E[X]) 4, ← map_mul, mul_div_cancel₀ _ h4]
     linear_combination hmul
   have h64_0 : (64 : E) * algebraMap F E (a 0) =
-      algebraMap F E (a 6) * (-(algebraMap F E (kleinE2 a)) ^ 3 +
-        4 * algebraMap F E (kleinE1 a) * algebraMap F E (kleinE2 a) * algebraMap F E (kleinE3 a) -
-        8 * algebraMap F E (kleinE3 a) ^ 2) := by
+      algebraMap F E (a 6) * (-(algebraMap F E (q5 a)) ^ 3 +
+        4 * algebraMap F E (q6 a) * algebraMap F E (q5 a) * algebraMap F E (q10 a) -
+        8 * algebraMap F E (q10 a) ^ 2) := by
     have h := congrArg (algebraMap F E) ha0'
     rw [h]
     simp only [map_mul, map_sub, map_add, map_neg, map_pow, map_div₀, map_one, map_ofNat]
     field_simp; try ring
   have h64_1 : (64 : E) * algebraMap F E (a 1) =
-      4 * algebraMap F E (a 6) * (algebraMap F E (kleinE1 a) * algebraMap F E (kleinE2 a) ^ 2 -
-        4 * algebraMap F E (kleinE1 a) ^ 2 * algebraMap F E (kleinE3 a) +
-        2 * algebraMap F E (kleinE2 a) * algebraMap F E (kleinE3 a)) := by
+      4 * algebraMap F E (a 6) * (algebraMap F E (q6 a) * algebraMap F E (q5 a) ^ 2 -
+        4 * algebraMap F E (q6 a) ^ 2 * algebraMap F E (q10 a) +
+        2 * algebraMap F E (q5 a) * algebraMap F E (q10 a)) := by
     have h := congrArg (algebraMap F E) ha1
     rw [h]
     simp only [map_mul, map_sub, map_add, map_pow, map_div₀, map_one, map_ofNat]
     field_simp; try ring
   have h64_2 : (64 : E) * algebraMap F E (a 2) =
-      20 * algebraMap F E (a 6) * (4 * algebraMap F E (kleinE1 a) * algebraMap F E (kleinE3 a) -
-        algebraMap F E (kleinE2 a) ^ 2) := by
+      20 * algebraMap F E (a 6) * (4 * algebraMap F E (q6 a) * algebraMap F E (q10 a) -
+        algebraMap F E (q5 a) ^ 2) := by
     have h := congrArg (algebraMap F E) ha2
     rw [h]
     simp only [map_mul, map_sub, map_pow, map_div₀, map_ofNat]
     field_simp; try ring
   have h64_3 : (64 : E) * algebraMap F E (a 3) =
-      -160 * algebraMap F E (a 6) * algebraMap F E (kleinE3 a) := by
+      -160 * algebraMap F E (a 6) * algebraMap F E (q10 a) := by
     have h := congrArg (algebraMap F E) ha3
     rw [h]
     simp only [map_mul, map_neg, map_div₀, map_ofNat]
     field_simp; try ring
   have h64_4 : (64 : E) * algebraMap F E (a 4) =
-      80 * algebraMap F E (a 6) * algebraMap F E (kleinE2 a) := by
+      80 * algebraMap F E (a 6) * algebraMap F E (q5 a) := by
     have h := congrArg (algebraMap F E) ha4
     rw [h]
     simp only [map_mul, map_div₀, map_ofNat]
     field_simp; try ring
   have h64_5 : (64 : E) * algebraMap F E (a 5) =
-      -64 * algebraMap F E (a 6) * algebraMap F E (kleinE1 a) := by
+      -64 * algebraMap F E (a 6) * algebraMap F E (q6 a) := by
     have h := congrArg (algebraMap F E) ha5
     rw [h]
     simp only [map_mul, map_neg]; ring
@@ -540,19 +540,19 @@ private lemma klein_poly_factorization {F E : Type*} [Field F] [CharZero F] [Fie
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [← mul_assoc, ← map_ofNat (Polynomial.C : E →+* E[X]) 64, ← map_mul]
   have hR : (64 : E[X]) * (Polynomial.C (algebraMap F E (a 6)) *
-        ∏ i : Fin 3, kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i)) =
+        ∏ i : Fin 3, q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i)) =
       Polynomial.C (algebraMap F E (a 6)) *
         ∏ i : Fin 3, (4 * X ^ 2 - 4 * Polynomial.C (s i) * X +
-          Polynomial.C (2 * s i * (algebraMap F E (kleinE1 a) - s i) - algebraMap F E (kleinE2 a))) := by
+          Polynomial.C (2 * s i * (algebraMap F E (q6 a) - s i) - algebraMap F E (q5 a))) := by
     rw [Fin.prod_univ_three, Fin.prod_univ_three]
     have hmul64 : (64 : E[X]) = 4 * 4 * 4 := by norm_num
     rw [hmul64]
-    have h4Q0 := h4Q (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s 0)
-    have h4Q1 := h4Q (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s 1)
-    have h4Q2 := h4Q (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s 2)
-    let q0 := kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s 0)
-    let q1 := kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s 1)
-    let q2 := kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s 2)
+    have h4Q0 := h4Q (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s 0)
+    have h4Q1 := h4Q (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s 1)
+    have h4Q2 := h4Q (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s 2)
+    let q0 := q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s 0)
+    let q1 := q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s 1)
+    let q2 := q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s 2)
     calc (4 * 4 * 4 : E[X]) * (Polynomial.C (algebraMap F E (a 6)) * (q0 * q1 * q2))
         = Polynomial.C (algebraMap F E (a 6)) * ((4 * q0) * (4 * q1) * (4 * q2)) := by ring
       _ = _ := by rw [h4Q0, h4Q1, h4Q2]
@@ -565,7 +565,7 @@ private lemma klein_poly_factorization {F E : Type*} [Field F] [CharZero F] [Fie
   simp only [map_add, map_sub, map_mul, map_neg, map_pow, map_ofNat]
   ring
 
-private noncomputable def galActRoot {F : Type*} [Field F] (f : F[X]) (hf : f ≠ 0) :
+noncomputable def q71 {F : Type*} [Field F] (f : F[X]) (hf : f ≠ 0) :
     f.Gal →* Equiv.Perm (f.rootSet f.SplittingField) where
   toFun x :=
     ⟨fun r => ⟨x r.1, (Polynomial.mem_rootSet_of_ne hf).mpr <|
@@ -579,15 +579,15 @@ private noncomputable def galActRoot {F : Type*} [Field F] (f : F[X]) (hf : f �
   map_one' := Equiv.ext fun _ => Subtype.ext rfl
   map_mul' := fun _ _ => Equiv.ext fun _ => Subtype.ext rfl
 
-private lemma klein_resolvent_splits_and_embeds {F : Type*} [Field F] [CharZero F] (a : Fin 7 → F)
+lemma q14 {F : Type*} [Field F] [CharZero F] (a : Fin 7 → F)
     (ha0 : a 0 ≠ 0) (ha6 : a 6 ≠ 0) (hk : IsKleinForm a) (hf_sep : (kleinPoly a).Separable) :
-    ((kleinResolvent a).map (algebraMap F (kleinPoly a).SplittingField)).Splits ∧
+    ((q8 a).map (algebraMap F (kleinPoly a).SplittingField)).Splits ∧
     (∃ φ : (kleinPoly a).Gal →* OctahedralSubgroup, Function.Injective φ) := by
   let f := kleinPoly a
-  let R := kleinResolvent a
+  let R := q8 a
   let L := f.SplittingField
   let E := (f * R).SplittingField
-  have hfr_ne : f * R ≠ 0 := mul_ne_zero hf_sep.ne_zero (kleinResolvent_monic a).ne_zero
+  have hfr_ne : f * R ≠ 0 := mul_ne_zero hf_sep.ne_zero (q9 a).ne_zero
   have hf_splits : (f.map (algebraMap F E)).Splits :=
     (Polynomial.SplittingField.splits (f * R)).of_dvd (Polynomial.map_ne_zero hfr_ne)
       ((Polynomial.map_dvd_map' _).mpr (dvd_mul_right f R))
@@ -595,12 +595,12 @@ private lemma klein_resolvent_splits_and_embeds {F : Type*} [Field F] [CharZero 
     (Polynomial.SplittingField.splits (f * R)).of_dvd (Polynomial.map_ne_zero hfr_ne)
       ((Polynomial.map_dvd_map' _).mpr (dvd_mul_left R f))
   have hR_card : (R.map (algebraMap F E)).roots.card = 3 := by
-    rw [← hR_splits.natDegree_eq_card_roots, Polynomial.natDegree_map, kleinResolvent_natDegree]
+    rw [← hR_splits.natDegree_eq_card_roots, Polynomial.natDegree_map, q7]
   let sList := (R.map (algebraMap F E)).roots.toList
   have hsLen : sList.length = 3 := by simp [sList, hR_card]
   let s : Fin 3 → E := fun i => sList[i.1]'(by omega)
   have hs_prod : R.map (algebraMap F E) = ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
-    have hm : (R.map (algebraMap F E)).Monic := (kleinResolvent_monic a).map _
+    have hm : (R.map (algebraMap F E)).Monic := (q9 a).map _
     rw [hR_splits.eq_prod_roots_of_monic hm]
     have hl : (R.map (algebraMap F E)).roots = Multiset.ofList sList := (Multiset.coe_toList _).symm
     rw [hl, Multiset.map_coe, Multiset.prod_coe, ← List.prod_ofFn]
@@ -609,33 +609,33 @@ private lemma klein_resolvent_splits_and_embeds {F : Type*} [Field F] [CharZero 
       simp only [List.length_map, hsLen] at h1
       simp only [List.getElem_map]
       interval_cases i <;> rfl)
-  have hf_fact := klein_poly_factorization a ha0 ha6 hk s hs_prod
+  have hf_fact := q22 a ha0 ha6 hk s hs_prod
   have hfa6_ne : algebraMap F E (a 6) ≠ 0 := by
     simpa only [map_zero] using (RingHom.injective (algebraMap F E)).ne ha6
   have hQ_dvd : ∀ i : Fin 3,
-      kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i) ∣
+      q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i) ∣
       f.map (algebraMap F E) := by
     intro i
     rw [hf_fact]
     exact dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ (Finset.mem_univ i)) _
   have hQ_splits : ∀ i : Fin 3,
-      (kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i)).Splits :=
+      (q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i)).Splits :=
     fun i => hf_splits.of_dvd (Polynomial.map_ne_zero hf_sep.ne_zero) (hQ_dvd i)
   have hQ_card : ∀ i : Fin 3,
-      (kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i)).roots.card = 2 := by
+      (q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i)).roots.card = 2 := by
     intro i
-    rw [← (hQ_splits i).natDegree_eq_card_roots, kleinQuad_natDegree]
+    rw [← (hQ_splits i).natDegree_eq_card_roots, q34]
   let α : Fin 3 → Fin 2 → E := fun i b =>
-    ((kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i)).roots.toList)[b.1]'(by
+    ((q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i)).roots.toList)[b.1]'(by
       rw [Multiset.length_toList, hQ_card i]; exact b.2)
   have hQ_prod : ∀ i : Fin 3,
-      kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i) =
+      q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i) =
       (X - Polynomial.C (α i 0)) * (X - Polynomial.C (α i 1)) := by
     intro i
-    have hm := kleinQuad_monic (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i)
+    have hm := q48 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i)
     rw [(hQ_splits i).eq_prod_roots_of_monic hm]
-    have hl : (kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i)).roots =
-        Multiset.ofList (kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i)).roots.toList :=
+    have hl : (q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i)).roots =
+        Multiset.ofList (q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i)).roots.toList :=
       (Multiset.coe_toList _).symm
     rw [hl, Multiset.map_coe, Multiset.prod_coe,
       ← Fin.prod_univ_two (fun b => X - Polynomial.C (α i b)), ← List.prod_ofFn]
@@ -649,11 +649,11 @@ private lemma klein_resolvent_splits_and_embeds {F : Type*} [Field F] [CharZero 
       Polynomial.C (algebraMap F E (a 6)) * (m.map (fun r => X - Polynomial.C r)).prod := by
     have hf_fact' : f.map (algebraMap F E) =
         Polynomial.C (algebraMap F E (a 6)) *
-          ∏ i : Fin 3, kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i) :=
+          ∏ i : Fin 3, q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i) :=
       hf_fact
     rw [hf_fact']
     refine congrArg (Polynomial.C (algebraMap F E (a 6)) * ·) ?_
-    change (∏ i : Fin 3, kleinQuad (algebraMap F E (kleinE1 a)) (algebraMap F E (kleinE2 a)) (s i)) =
+    change (∏ i : Fin 3, q4 (algebraMap F E (q6 a)) (algebraMap F E (q5 a)) (s i)) =
       (((Finset.univ : Finset (Fin 3 × Fin 2)).val.map (fun p => α p.1 p.2)).map (fun r => X - Polynomial.C r)).prod
     rw [Multiset.map_map]
     change _ = ∏ p : Fin 3 × Fin 2, (X - Polynomial.C (α p.1 p.2))
@@ -673,7 +673,7 @@ private lemma klein_resolvent_splits_and_embeds {F : Type*} [Field F] [CharZero 
     intro i
     have hq := hQ_prod i
     have h1 : (X ^ 2 - Polynomial.C (s i) * X +
-        Polynomial.C ((2 * s i * (algebraMap F E (kleinE1 a) - s i) - algebraMap F E (kleinE2 a)) / 4)).coeff 1 = -s i := by
+        Polynomial.C ((2 * s i * (algebraMap F E (q6 a) - s i) - algebraMap F E (q5 a)) / 4)).coeff 1 = -s i := by
       simp
     have h2 : ((X - Polynomial.C (α i 0)) * (X - Polynomial.C (α i 1))).coeff 1 = -(α i 0 + α i 1) := by
       have hex : (X - Polynomial.C (α i 0)) * (X - Polynomial.C (α i 1)) =
@@ -741,20 +741,20 @@ private lemma klein_resolvent_splits_and_embeds {F : Type*} [Field F] [CharZero 
     exact Polynomial.Splits.X_add_C _
   refine ⟨hR_L_splits, ?_⟩
   have hQ_L_prod : ∀ i : Fin 3,
-      kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL i) =
+      q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL i) =
       (X - Polynomial.C (β (i, 0) : L)) * (X - Polynomial.C (β (i, 1) : L)) := by
     intro i
     apply Polynomial.map_injective (algebraMap L E) (RingHom.injective _)
-    simp only [kleinQuad, Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul,
+    simp only [q4, Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul,
       Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C, map_sub, map_mul,
       map_div₀, map_ofNat, hsL_map, hβ_map]
-    have h1 : (algebraMap L E) (algebraMap F L (kleinE1 a)) = algebraMap F E (kleinE1 a) :=
+    have h1 : (algebraMap L E) (algebraMap F L (q6 a)) = algebraMap F E (q6 a) :=
       (IsScalarTower.algebraMap_apply F L E _).symm
-    have h2 : (algebraMap L E) (algebraMap F L (kleinE2 a)) = algebraMap F E (kleinE2 a) :=
+    have h2 : (algebraMap L E) (algebraMap F L (q5 a)) = algebraMap F E (q5 a) :=
       (IsScalarTower.algebraMap_apply F L E _).symm
     rw [h1, h2]
     exact hQ_prod i
-  let actPermHomF : f.Gal →* Equiv.Perm (f.rootSet L) := galActRoot f hf_sep.ne_zero
+  let actPermHomF : f.Gal →* Equiv.Perm (f.rootSet L) := q71 f hf_sep.ne_zero
   let permFun : f.Gal → Equiv.Perm (Fin 3 × Fin 2) :=
     fun g => eRoot.symm.permCongr (actPermHomF g)
   have hperm_apply : ∀ (g : f.Gal) (p : Fin 3 × Fin 2),
@@ -792,30 +792,30 @@ private lemma klein_resolvent_splits_and_embeds {F : Type*} [Field F] [CharZero 
     rw [hR_L, Polynomial.eval_prod, Finset.prod_eq_zero_iff] at hR_fix
     rcases hR_fix with ⟨j, _, hj⟩
     simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_eq_zero] at hj
-    have hQ_g : ∀ c : Fin 2, (kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL j)).eval
+    have hQ_g : ∀ c : Fin 2, (q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL j)).eval
         (g (β (i, c) : L)) = 0 := by
       intro c
-      have h0 : (kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL i)).eval
+      have h0 : (q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL i)).eval
           (β (i, c) : L) = 0 := by
         rw [hQ_L_prod i]
         fin_cases c <;> simp
       have hgc : ∀ x : F, g (algebraMap F L x) = algebraMap F L x :=
         fun x => AlgEquiv.commutes g x
-      have hQ_map : (kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL i)).map (g : L →+* L) =
-          kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL j) := by
-        simp only [kleinQuad, Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul,
+      have hQ_map : (q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL i)).map (g : L →+* L) =
+          q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL j) := by
+        simp only [q4, Polynomial.map_add, Polynomial.map_sub, Polynomial.map_mul,
           Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C, map_sub, map_mul,
           map_div₀, map_ofNat]
         have hgs : (g : L →+* L) (sL i) = sL j := hj
-        have hge1 : (g : L →+* L) (algebraMap F L (kleinE1 a)) = algebraMap F L (kleinE1 a) := hgc _
-        have hge2 : (g : L →+* L) (algebraMap F L (kleinE2 a)) = algebraMap F L (kleinE2 a) := hgc _
+        have hge1 : (g : L →+* L) (algebraMap F L (q6 a)) = algebraMap F L (q6 a) := hgc _
+        have hge2 : (g : L →+* L) (algebraMap F L (q5 a)) = algebraMap F L (q5 a) := hgc _
         rw [hge1, hge2, hgs]
-      calc (kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL j)).eval (g (β (i, c) : L))
-          = ((kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL i)).map (g : L →+* L)).eval (g (β (i, c) : L)) := by
+      calc (q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL j)).eval (g (β (i, c) : L))
+          = ((q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL i)).map (g : L →+* L)).eval (g (β (i, c) : L)) := by
             rw [hQ_map]
-        _ = g ((kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL i)).eval (β (i, c) : L)) := by
+        _ = g ((q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL i)).eval (β (i, c) : L)) := by
             have h := (Polynomial.hom_eval₂
-              (kleinQuad (algebraMap F L (kleinE1 a)) (algebraMap F L (kleinE2 a)) (sL i))
+              (q4 (algebraMap F L (q6 a)) (algebraMap F L (q5 a)) (sL i))
               (RingHom.id L) (g : L →+* L) (β (i, c) : L)).symm
             rw [RingHom.comp_id] at h
             rw [Polynomial.eval_map]
@@ -864,48 +864,48 @@ private lemma klein_resolvent_splits_and_embeds {F : Type*} [Field F] [CharZero 
 
 /-! ## Part 3: Reduction from `a 6 = 0` (`a 5 ≠ 0`) to `a 6 ≠ 0` over `ℚ` -/
 
-private noncomputable def shiftY (a : Fin 7 → ℚ) (c : ℚ) (i : Fin 7) : ℚ :=
+noncomputable def q45 (a : Fin 7 → ℚ) (c : ℚ) (i : Fin 7) : ℚ :=
   ∑ j : Fin 7, if (j : ℕ) ≤ i then a j * (Nat.choose (6 - j) (i - j) : ℚ) * c ^ ((i : ℕ) - j) else 0
 
-private lemma shiftY_zero (a : Fin 7 → ℚ) (c : ℚ) : shiftY a c 0 = a 0 := by
-  simp [shiftY]
+lemma q68 (a : Fin 7 → ℚ) (c : ℚ) : q45 a c 0 = a 0 := by
+  simp [q45]
 
-private lemma shiftY_six (a : Fin 7 → ℚ) (c : ℚ) :
-    shiftY a c 6 = ∑ j : Fin 7, a j * c ^ (6 - (j : ℕ)) := by
+lemma q72 (a : Fin 7 → ℚ) (c : ℚ) :
+    q45 a c 6 = ∑ j : Fin 7, a j * c ^ (6 - (j : ℕ)) := by
   refine Finset.sum_congr rfl fun j _ => ?_
   have h6 : ((6 : Fin 7) : ℕ) = 6 := rfl
   rw [h6, if_pos (Nat.le_of_lt_succ j.isLt), Nat.choose_self, Nat.cast_one, mul_one]
 
-private lemma shiftY_choose_vals :
+lemma q38 :
     Nat.choose 2 2 = 1 ∧ Nat.choose 3 2 = 3 ∧ Nat.choose 3 3 = 1 ∧
     Nat.choose 4 2 = 6 ∧ Nat.choose 4 3 = 4 ∧ Nat.choose 4 4 = 1 ∧
     Nat.choose 5 2 = 10 ∧ Nat.choose 5 3 = 10 ∧ Nat.choose 5 4 = 5 ∧ Nat.choose 5 5 = 1 ∧
     Nat.choose 6 2 = 15 ∧ Nat.choose 6 3 = 20 ∧ Nat.choose 6 4 = 15 ∧ Nat.choose 6 5 = 6 ∧
     Nat.choose 6 6 = 1 := by decide
 
-private lemma shiftY_isKleinForm (a : Fin 7 → ℚ) (c : ℚ) (hk : IsKleinForm a) :
-    IsKleinForm (shiftY a c) := by
+lemma q55 (a : Fin 7 → ℚ) (c : ℚ) (hk : IsKleinForm a) :
+    IsKleinForm (q45 a c) := by
   obtain ⟨h1, h2, h3⟩ := hk
-  simp only [IsKleinForm, shiftY, Fin.sum_univ_seven] at *
-  norm_num [Nat.choose_zero_right, Nat.choose_one_right, shiftY_choose_vals] at *
+  simp only [IsKleinForm, q45, Fin.sum_univ_seven] at *
+  norm_num [Nat.choose_zero_right, Nat.choose_one_right, q38] at *
   refine ⟨?_, ?_, ?_⟩
   · linear_combination h1
   · linear_combination 2 * c * h1 + h2
   · linear_combination 2 * c ^ 2 * h1 + 2 * c * h2 + h3
 
-private lemma kleinPoly_shiftY_eq (a : Fin 7 → ℚ) (c : ℚ) :
-    kleinPoly (shiftY a c) =
+lemma q35 (a : Fin 7 → ℚ) (c : ℚ) :
+    kleinPoly (q45 a c) =
       ∑ j : Fin 7, Polynomial.C (a j) * X ^ (j : ℕ) * (1 + Polynomial.C c * X) ^ (6 - (j : ℕ)) := by
-  simp only [kleinPoly, shiftY, Fin.sum_univ_seven]
-  norm_num [Nat.choose_zero_right, Nat.choose_one_right, shiftY_choose_vals]
+  simp only [kleinPoly, q45, Fin.sum_univ_seven]
+  norm_num [Nat.choose_zero_right, Nat.choose_one_right, q38]
   simp only [map_ofNat]
   ring
 
-private lemma kleinPoly_shiftY_eval_of_ne {E : Type*} [Field E] [Algebra ℚ E]
+lemma q25 {E : Type*} [Field E] [Algebra ℚ E]
     (a : Fin 7 → ℚ) (c : ℚ) (u : E) (hu : 1 + algebraMap ℚ E c * u ≠ 0) :
-    (kleinPoly (shiftY a c)).eval₂ (algebraMap ℚ E) u =
+    (kleinPoly (q45 a c)).eval₂ (algebraMap ℚ E) u =
       (1 + algebraMap ℚ E c * u) ^ 6 * (kleinPoly a).eval₂ (algebraMap ℚ E) (u / (1 + algebraMap ℚ E c * u)) := by
-  rw [kleinPoly_shiftY_eq]
+  rw [q35]
   simp only [kleinPoly, Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
     Polynomial.eval₂_pow, Polynomial.eval₂_X, Polynomial.eval₂_add, Polynomial.eval₂_one,
     Finset.mul_sum]
@@ -918,9 +918,9 @@ private lemma kleinPoly_shiftY_eval_of_ne {E : Type*} [Field E] [Algebra ℚ E]
   rw [hpow]
   field_simp
 
-private lemma kleinPoly_eval_of_shiftY {E : Type*} [Field E] [Algebra ℚ E]
+lemma q42 {E : Type*} [Field E] [Algebra ℚ E]
     (a : Fin 7 → ℚ) (c : ℚ) (r : E) (hr : 1 - algebraMap ℚ E c * r ≠ 0) :
-    (kleinPoly (shiftY a c)).eval₂ (algebraMap ℚ E) (r / (1 - algebraMap ℚ E c * r)) =
+    (kleinPoly (q45 a c)).eval₂ (algebraMap ℚ E) (r / (1 - algebraMap ℚ E c * r)) =
       (1 - algebraMap ℚ E c * r)⁻¹ ^ 6 * (kleinPoly a).eval₂ (algebraMap ℚ E) r := by
   have hu : 1 + algebraMap ℚ E c * (r / (1 - algebraMap ℚ E c * r)) = (1 - algebraMap ℚ E c * r)⁻¹ := by
     field_simp
@@ -928,15 +928,15 @@ private lemma kleinPoly_eval_of_shiftY {E : Type*} [Field E] [Algebra ℚ E]
   have hu_ne : 1 + algebraMap ℚ E c * (r / (1 - algebraMap ℚ E c * r)) ≠ 0 := by
     rw [hu]
     exact inv_ne_zero hr
-  rw [kleinPoly_shiftY_eval_of_ne a c _ hu_ne, hu]
+  rw [q25 a c _ hu_ne, hu]
   have hdiv : r / (1 - algebraMap ℚ E c * r) / (1 - algebraMap ℚ E c * r)⁻¹ = r := by
     rw [div_inv_eq_mul, div_mul_cancel₀ _ hr]
   rw [hdiv]
 
-private lemma kleinPoly_shiftY_eval_neg_inv {E : Type*} [Field E] [Algebra ℚ E]
+lemma q24 {E : Type*} [Field E] [Algebra ℚ E]
     (a : Fin 7 → ℚ) (ha6 : a 6 = 0) (c : ℚ) (hc : c ≠ 0) :
-    (kleinPoly (shiftY a c)).eval₂ (algebraMap ℚ E) (-algebraMap ℚ E c⁻¹) = 0 := by
-  rw [kleinPoly_shiftY_eq]
+    (kleinPoly (q45 a c)).eval₂ (algebraMap ℚ E) (-algebraMap ℚ E c⁻¹) = 0 := by
+  rw [q35]
   have h1c : 1 + algebraMap ℚ E c * (-algebraMap ℚ E c⁻¹) = 0 := by
     rw [mul_neg, ← map_mul, mul_inv_cancel₀ hc, map_one, add_neg_cancel]
   simp only [Polynomial.eval₂_finsetSum, Polynomial.eval₂_mul, Polynomial.eval₂_C,
@@ -948,7 +948,7 @@ private lemma kleinPoly_shiftY_eval_neg_inv {E : Type*} [Field E] [Algebra ℚ E
       have := Fin.val_ne_of_ne hj6; have := j.isLt; omega
     simp [zero_pow hne]
 
-private lemma gal_embeds_of_mutually_splits (f g : ℚ[X])
+lemma q33 (f g : ℚ[X])
     (hg_L : (g.map (algebraMap ℚ f.SplittingField)).Splits)
     (hf_M : (f.map (algebraMap ℚ g.SplittingField)).Splits)
     (hψ : ∃ ψ : g.Gal →* OctahedralSubgroup, Function.Injective ψ) :
@@ -970,7 +970,7 @@ private lemma gal_embeds_of_mutually_splits (f g : ℚ[X])
   obtain ⟨ψ, hψ_inj⟩ := hψ
   exact ⟨ψ.comp (Polynomial.Gal.restrict g f.SplittingField), hψ_inj.comp hbij.injective⟩
 
-private lemma klein_gal_embeds_of_a6_eq_zero (a : Fin 7 → ℚ)
+lemma q32 (a : Fin 7 → ℚ)
     (ha0 : a 0 ≠ 0) (ha6 : a 6 = 0) (ha5 : a 5 ≠ 0) (hk : IsKleinForm a)
     (hf_sep : (kleinPoly a).Separable) :
     ∃ φ : (kleinPoly a).Gal →* OctahedralSubgroup, Function.Injective φ := by
@@ -1003,13 +1003,13 @@ private lemma klein_gal_embeds_of_a6_eq_zero (a : Fin 7 → ℚ)
   rcases hex_c with ⟨n, hn, hc_eval⟩
   let c : ℚ := n
   have hc_ne : c ≠ 0 := Nat.cast_ne_zero.mpr (by have := (Finset.mem_Icc.mp hn).1; omega)
-  have hc_val : shiftY a c 6 ≠ 0 := by
-    rw [shiftY_six]
+  have hc_val : q45 a c 6 ≠ 0 := by
+    rw [q72]
     simpa [p6, c, Polynomial.eval_finsetSum] using hc_eval
-  let b := shiftY a c
+  let b := q45 a c
   let g := kleinPoly b
-  have hb0 : b 0 ≠ 0 := by dsimp only [b]; rw [shiftY_zero]; exact ha0
-  have hbk : IsKleinForm b := shiftY_isKleinForm a c hk
+  have hb0 : b 0 ≠ 0 := by dsimp only [b]; rw [q68]; exact ha0
+  have hbk : IsKleinForm b := q55 a c hk
   have hg_deg : g.natDegree = 6 := by
     have hlc : g.coeff 6 ≠ 0 := by
       simp only [g, kleinPoly, Fin.sum_univ_seven]
@@ -1069,7 +1069,7 @@ private lemma klein_gal_embeds_of_a6_eq_zero (a : Fin 7 → ℚ)
   let uMap : L → L := fun r => r / (1 - algebraMap ℚ L c * r)
   have hg_minus_c : (g.map (algebraMap ℚ L)).eval (-algebraMap ℚ L c⁻¹) = 0 := by
     rw [Polynomial.eval_map]
-    exact kleinPoly_shiftY_eval_neg_inv a ha6 c hc_ne
+    exact q24 a ha6 c hc_ne
   let mG : Multiset L := (-algebraMap ℚ L c⁻¹) ::ₘ (f.map (algebraMap ℚ L)).roots.map uMap
   have hmG_nodup : mG.Nodup := by
     rw [Multiset.nodup_cons]
@@ -1110,7 +1110,7 @@ private lemma klein_gal_embeds_of_a6_eq_zero (a : Fin 7 → ℚ)
     rcases Multiset.mem_cons.mp hu with rfl | hu'
     · exact hg_minus_c
     · rcases Multiset.mem_map.mp hu' with ⟨r, hr, rfl⟩
-      rw [Polynomial.IsRoot, Polynomial.eval_map, kleinPoly_eval_of_shiftY a c r (h1c_ne r hr)]
+      rw [Polynomial.IsRoot, Polynomial.eval_map, q42 a c r (h1c_ne r hr)]
       have hev : f.eval₂ (algebraMap ℚ L) r = 0 := by
         rw [← Polynomial.eval_map]
         exact (Polynomial.mem_roots (Polynomial.map_ne_zero hf_sep.ne_zero)).mp hr
@@ -1136,7 +1136,7 @@ private lemma klein_gal_embeds_of_a6_eq_zero (a : Fin 7 → ℚ)
   have hg_M_nodup : (g.map (algebraMap ℚ M)).roots.Nodup := Polynomial.nodup_roots hg_sep.map
   have hmc_M : -algebraMap ℚ M c⁻¹ ∈ (g.map (algebraMap ℚ M)).roots := by
     rw [Polynomial.mem_roots (Polynomial.map_ne_zero hg_ne), Polynomial.IsRoot, Polynomial.eval_map]
-    exact kleinPoly_shiftY_eval_neg_inv a ha6 c hc_ne
+    exact q24 a ha6 c hc_ne
   let restM := (g.map (algebraMap ℚ M)).roots.erase (-algebraMap ℚ M c⁻¹)
   have hrestM_card : restM.card = 5 := by
     rw [Multiset.card_erase_of_mem hmc_M, hg_M_card]
@@ -1189,7 +1189,7 @@ private lemma klein_gal_embeds_of_a6_eq_zero (a : Fin 7 → ℚ)
       rw [Polynomial.mem_roots (Polynomial.map_ne_zero hf_sep.ne_zero)]
       have hgu : (g.map (algebraMap ℚ M)).eval u = 0 :=
         (Polynomial.mem_roots (Polynomial.map_ne_zero hg_ne)).mp (Multiset.mem_of_mem_erase hu)
-      rw [Polynomial.eval_map, kleinPoly_shiftY_eval_of_ne a c u (hrestM_ne u hu)] at hgu
+      rw [Polynomial.eval_map, q25 a c u (hrestM_ne u hu)] at hgu
       have hpow_ne : (1 + algebraMap ℚ M c * u) ^ 6 ≠ 0 := pow_ne_zero 6 (hrestM_ne u hu)
       rw [Polynomial.IsRoot, Polynomial.eval_map]
       exact (mul_eq_zero.mp hgu).resolve_left hpow_ne
@@ -1198,21 +1198,21 @@ private lemma klein_gal_embeds_of_a6_eq_zero (a : Fin 7 → ℚ)
       simpa [mF, hrestM_card] using this
     rw [Polynomial.splits_iff_card_roots, Polynomial.natDegree_map, hf_deg]
     exact le_antisymm ((f.map (algebraMap ℚ M)).card_roots'.trans (by rw [Polynomial.natDegree_map, hf_deg])) hcard_le
-  exact gal_embeds_of_mutually_splits f g hg_L_splits hf_M_splits
-    (klein_resolvent_splits_and_embeds b hb0 hc_val hbk hg_sep).2
+  exact q33 f g hg_L_splits hf_M_splits
+    (q14 b hb0 hc_val hbk hg_sep).2
 
 /-! ## Part 4: Exact Galois Group of the Generic Klein Form over `ℚ(a_0, a_1, a_2, a_3)` -/
 
-private noncomputable def cubicDisc {F : Type*} [CommRing F] (e1 e2 e3 : F) : F :=
+noncomputable def q43 {F : Type*} [CommRing F] (e1 e2 e3 : F) : F :=
   e1 ^ 2 * e2 ^ 2 - 4 * e2 ^ 3 - 4 * e1 ^ 3 * e3 - 27 * e3 ^ 2 + 18 * e1 * e2 * e3
 
-private lemma cubicDisc_eq_prod_sq {E : Type*} [CommRing E] (s : Fin 3 → E) :
-    cubicDisc (s 0 + s 1 + s 2) (s 0 * s 1 + s 1 * s 2 + s 2 * s 0) (s 0 * s 1 * s 2) =
+lemma q50 {E : Type*} [CommRing E] (s : Fin 3 → E) :
+    q43 (s 0 + s 1 + s 2) (s 0 * s 1 + s 1 * s 2 + s 2 * s 0) (s 0 * s 1 * s 2) =
       ((s 0 - s 1) * (s 1 - s 2) * (s 2 - s 0)) ^ 2 := by
-  simp only [cubicDisc]
+  simp only [q43]
   ring
 
-private lemma cubic_deriv_prod_eq {E : Type*} [CommRing E] (s : Fin 3 → E) :
+lemma q36 {E : Type*} [CommRing E] (s : Fin 3 → E) :
     let e1 := s 0 + s 1 + s 2
     let e2 := s 0 * s 1 + s 1 * s 2 + s 2 * s 0
     (3 * s 0 ^ 2 - 2 * e1 * s 0 + e2) *
@@ -1221,135 +1221,135 @@ private lemma cubic_deriv_prod_eq {E : Type*} [CommRing E] (s : Fin 3 → E) :
       -((s 0 - s 1) * (s 1 - s 2) * (s 2 - s 0)) ^ 2 := by
   ring
 
-private noncomputable def mvX (i : Fin 4) : MvPolynomial (Fin 4) ℚ := MvPolynomial.X i
+noncomputable def mvX (i : Fin 4) : MvPolynomial (Fin 4) ℚ := MvPolynomial.X i
 
-private noncomputable def mvP4 : MvPolynomial (Fin 4) ℚ := 5 * mvX 1 * mvX 3 - 2 * mvX 2 ^ 2
-private noncomputable def mvP5 : MvPolynomial (Fin 4) ℚ := 5 * mvX 1 * mvP4 - 10 * mvX 0 * mvX 2 * mvX 3
-private noncomputable def mvP6 : MvPolynomial (Fin 4) ℚ := 2 * mvX 2 * mvP4 - 10 * mvX 0 * mvX 3 ^ 2
-private noncomputable def mvN1 : MvPolynomial (Fin 4) ℚ := -2 * mvP5
-private noncomputable def mvN2 : MvPolynomial (Fin 4) ℚ := 40 * mvX 0 * mvP4
-private noncomputable def mvN3 : MvPolynomial (Fin 4) ℚ := -200 * mvX 0 ^ 2 * mvX 3
+noncomputable def q64 : MvPolynomial (Fin 4) ℚ := 5 * mvX 1 * mvX 3 - 2 * mvX 2 ^ 2
+noncomputable def q74 : MvPolynomial (Fin 4) ℚ := 5 * mvX 1 * q64 - 10 * mvX 0 * mvX 2 * mvX 3
+noncomputable def q46 : MvPolynomial (Fin 4) ℚ := 2 * mvX 2 * q64 - 10 * mvX 0 * mvX 3 ^ 2
+noncomputable def q65 : MvPolynomial (Fin 4) ℚ := -2 * q74
+noncomputable def q66 : MvPolynomial (Fin 4) ℚ := 40 * mvX 0 * q64
+noncomputable def q67 : MvPolynomial (Fin 4) ℚ := -200 * mvX 0 ^ 2 * mvX 3
 
-private noncomputable def mvD : MvPolynomial (Fin 4) ℚ :=
-  mvN1 ^ 2 * mvN2 ^ 2 - 4 * mvN2 ^ 3 * mvP6 - 4 * mvN1 ^ 3 * mvN3 -
-    27 * mvN3 ^ 2 * mvP6 ^ 2 + 18 * mvN1 * mvN2 * mvN3 * mvP6
+noncomputable def mvD : MvPolynomial (Fin 4) ℚ :=
+  q65 ^ 2 * q66 ^ 2 - 4 * q66 ^ 3 * q46 - 4 * q65 ^ 3 * q67 -
+    27 * q67 ^ 2 * q46 ^ 2 + 18 * q65 * q66 * q67 * q46
 
-private noncomputable def mvEval0 : MvPolynomial (Fin 4) ℚ →ₐ[ℚ] ℚ :=
+noncomputable def q28 : MvPolynomial (Fin 4) ℚ →ₐ[ℚ] ℚ :=
   MvPolynomial.aeval (![7, -4, -40, -20] : Fin 4 → ℚ)
 
-private lemma mvEval0_vals :
-    mvEval0 mvP4 = -2800 ∧ mvEval0 mvP5 = 0 ∧ mvEval0 mvP6 = 196000 ∧
-    mvEval0 mvN1 = 0 ∧ mvEval0 mvN2 = -784000 ∧ mvEval0 mvN3 = 196000 := by
+lemma mvEval0_vals :
+    q28 q64 = -2800 ∧ q28 q74 = 0 ∧ q28 q46 = 196000 ∧
+    q28 q65 = 0 ∧ q28 q66 = -784000 ∧ q28 q67 = 196000 := by
   have h0 : (![7, -4, -40, -20] : Fin 4 → ℚ) 0 = 7 := rfl
   have h1 : (![7, -4, -40, -20] : Fin 4 → ℚ) 1 = -4 := rfl
   have h2 : (![7, -4, -40, -20] : Fin 4 → ℚ) 2 = -40 := rfl
   have h3 : (![7, -4, -40, -20] : Fin 4 → ℚ) 3 = -20 := rfl
-  simp only [mvEval0, mvP4, mvP5, mvP6, mvN1, mvN2, mvN3, mvX]
+  simp only [q28, q64, q74, q46, q65, q66, q67, mvX]
   simp only [map_mul, map_sub, map_neg, map_pow, map_ofNat, MvPolynomial.aeval_X, h0, h1, h2, h3]
   norm_num
 
-private lemma mvEval0_mvD : mvEval0 mvD = 229 * 196000 ^ 4 := by
+lemma q69 : q28 mvD = 229 * 196000 ^ 4 := by
   simp only [mvD, map_add, map_sub, map_mul, map_pow, map_ofNat,
     mvEval0_vals.2.2.1, mvEval0_vals.2.2.2.1, mvEval0_vals.2.2.2.2.1, mvEval0_vals.2.2.2.2.2]
   norm_num
 
-private lemma genericKleinCoeffs_0_ne : genericKleinCoeffs 0 ≠ 0 := by
+lemma q11 : genericKleinCoeffs 0 ≠ 0 := by
   simp only [genericKleinCoeffs, kleinExtend]
   simpa only [map_zero] using (IsFractionRing.injective (MvPolynomial (Fin 4) ℚ) GenericBase).ne
     (MvPolynomial.X_ne_zero 0)
 
-private lemma genericKleinCoeffs_isKlein : IsKleinForm genericKleinCoeffs := by
-  have h0 := genericKleinCoeffs_0_ne
+lemma q19 : IsKleinForm genericKleinCoeffs := by
+  have h0 := q11
   simp only [IsKleinForm, genericKleinCoeffs, kleinExtend] at h0 ⊢
   refine ⟨?_, ?_, ?_⟩ <;> (try field_simp [h0]) <;> ring
 
-private lemma genericKleinCoeffs_fracs :
+lemma genericKleinCoeffs_fracs :
     let m : MvPolynomial (Fin 4) ℚ → GenericBase := algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase
-    genericKleinCoeffs 4 = m mvP4 / (10 * m (mvX 0)) ∧
-    genericKleinCoeffs 5 = m mvP5 / (250 * m (mvX 0) ^ 2) ∧
-    genericKleinCoeffs 6 = m mvP6 / (500 * m (mvX 0) ^ 2) := by
+    genericKleinCoeffs 4 = m q64 / (10 * m (mvX 0)) ∧
+    genericKleinCoeffs 5 = m q74 / (250 * m (mvX 0) ^ 2) ∧
+    genericKleinCoeffs 6 = m q46 / (500 * m (mvX 0) ^ 2) := by
   have h0 : algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase (mvX 0) ≠ 0 :=
-    genericKleinCoeffs_0_ne
+    q11
   dsimp only
-  simp only [genericKleinCoeffs, kleinExtend, mvP4, mvP5, mvP6, mvX, map_mul, map_sub, map_pow,
+  simp only [genericKleinCoeffs, kleinExtend, q64, q74, q46, mvX, map_mul, map_sub, map_pow,
     map_ofNat]
   refine ⟨?_, ?_, ?_⟩
   · trivial
   · try field_simp [h0]; ring
   · try field_simp [h0]; ring
 
-private lemma mvP6_ne_zero : algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase mvP6 ≠ 0 := by
+lemma q39 : algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase q46 ≠ 0 := by
   intro h
   have heq := (IsFractionRing.injective (MvPolynomial (Fin 4) ℚ) GenericBase) (h.trans (map_zero _).symm)
-  have := congrArg mvEval0 heq
+  have := congrArg q28 heq
   rw [mvEval0_vals.2.2.1, map_zero] at this
   norm_num at this
 
-private lemma genericKleinCoeffs_6_ne : genericKleinCoeffs 6 ≠ 0 := by
+lemma q16 : genericKleinCoeffs 6 ≠ 0 := by
   rw [genericKleinCoeffs_fracs.2.2]
   have h0 : algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase (mvX 0) ≠ 0 :=
-    genericKleinCoeffs_0_ne
-  exact div_ne_zero mvP6_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 h0))
+    q11
+  exact div_ne_zero q39 (mul_ne_zero (by norm_num) (pow_ne_zero 2 h0))
 
-private lemma generic_resolvent_coeffs :
+lemma generic_resolvent_coeffs :
     let m : MvPolynomial (Fin 4) ℚ → GenericBase := algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase
-    kleinE1 genericKleinCoeffs = m mvN1 / m mvP6 ∧
-    kleinE2 genericKleinCoeffs = m mvN2 / m mvP6 ∧
-    kleinE3 genericKleinCoeffs = m mvN3 / m mvP6 := by
+    q6 genericKleinCoeffs = m q65 / m q46 ∧
+    q5 genericKleinCoeffs = m q66 / m q46 ∧
+    q10 genericKleinCoeffs = m q67 / m q46 := by
   have h0 : algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase (mvX 0) ≠ 0 :=
-    genericKleinCoeffs_0_ne
-  have hp6 := mvP6_ne_zero
+    q11
+  have hp6 := q39
   have h3 : genericKleinCoeffs 3 = algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase (mvX 3) := rfl
   refine ⟨?_, ?_, ?_⟩
-  · rw [kleinE1, genericKleinCoeffs_fracs.2.1, genericKleinCoeffs_fracs.2.2]
-    simp only [mvN1, map_mul, map_neg, map_ofNat]
+  · rw [q6, genericKleinCoeffs_fracs.2.1, genericKleinCoeffs_fracs.2.2]
+    simp only [q65, map_mul, map_neg, map_ofNat]
     field_simp [h0, hp6]
     ring
-  · rw [kleinE2, genericKleinCoeffs_fracs.1, genericKleinCoeffs_fracs.2.2]
-    simp only [mvN2, map_mul, map_ofNat]
+  · rw [q5, genericKleinCoeffs_fracs.1, genericKleinCoeffs_fracs.2.2]
+    simp only [q66, map_mul, map_ofNat]
     field_simp [h0, hp6]
     ring
-  · rw [kleinE3, h3, genericKleinCoeffs_fracs.2.2]
-    simp only [mvN3, map_mul, map_neg, map_pow, map_ofNat]
+  · rw [q10, h3, genericKleinCoeffs_fracs.2.2]
+    simp only [q67, map_mul, map_neg, map_pow, map_ofNat]
     field_simp [h0, hp6]
     ring
 
-private lemma generic_resolvent_irreducible : Irreducible (kleinResolvent genericKleinCoeffs) := by
-  have hdeg : (kleinResolvent genericKleinCoeffs).natDegree = 3 := kleinResolvent_natDegree _
+lemma generic_resolvent_irreducible : Irreducible (q8 genericKleinCoeffs) := by
+  have hdeg : (q8 genericKleinCoeffs).natDegree = 3 := q7 _
   rw [Polynomial.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega)]
   rw [Multiset.eq_zero_iff_forall_notMem]
   intro r hr_mem
-  have hr : (kleinResolvent genericKleinCoeffs).eval r = 0 :=
-    (Polynomial.mem_roots (kleinResolvent_monic _).ne_zero).mp hr_mem
-  let u : GenericBase := algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase mvP6 * r
-  have hp6_ne := mvP6_ne_zero
-  have hu_eq : u ^ 3 - algebraMap _ GenericBase mvN1 * u ^ 2 +
-      algebraMap _ GenericBase (mvN2 * mvP6) * u - algebraMap _ GenericBase (mvN3 * mvP6 ^ 2) = 0 := by
-    have hev : (kleinResolvent genericKleinCoeffs).eval r = 0 := hr
-    simp only [kleinResolvent, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_pow,
+  have hr : (q8 genericKleinCoeffs).eval r = 0 :=
+    (Polynomial.mem_roots (q9 _).ne_zero).mp hr_mem
+  let u : GenericBase := algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase q46 * r
+  have hp6_ne := q39
+  have hu_eq : u ^ 3 - algebraMap _ GenericBase q65 * u ^ 2 +
+      algebraMap _ GenericBase (q66 * q46) * u - algebraMap _ GenericBase (q67 * q46 ^ 2) = 0 := by
+    have hev : (q8 genericKleinCoeffs).eval r = 0 := hr
+    simp only [q8, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_pow,
       Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
       generic_resolvent_coeffs.1, generic_resolvent_coeffs.2.1, generic_resolvent_coeffs.2.2] at hev
     field_simp [hp6_ne] at hev
     simp only [u, map_mul, map_pow]
-    linear_combination (algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase mvP6) ^ 2 * hev
+    linear_combination (algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase q46) ^ 2 * hev
   have hu_int : IsIntegral (MvPolynomial (Fin 4) ℚ) u := by
-    refine ⟨X ^ 3 - Polynomial.C mvN1 * X ^ 2 + Polynomial.C (mvN2 * mvP6) * X - Polynomial.C (mvN3 * mvP6 ^ 2),
+    refine ⟨X ^ 3 - Polynomial.C q65 * X ^ 2 + Polynomial.C (q66 * q46) * X - Polynomial.C (q67 * q46 ^ 2),
       by monicity!, ?_⟩
     simp only [Polynomial.eval₂_sub, Polynomial.eval₂_add, Polynomial.eval₂_pow, Polynomial.eval₂_mul,
       Polynomial.eval₂_C, Polynomial.eval₂_X]
     simpa only [map_mul, map_pow] using hu_eq
   obtain ⟨U, hU⟩ := (isIntegrallyClosed_iff GenericBase).mp inferInstance hu_int
-  have hU_mv : U ^ 3 - mvN1 * U ^ 2 + mvN2 * mvP6 * U - mvN3 * mvP6 ^ 2 = 0 := by
+  have hU_mv : U ^ 3 - q65 * U ^ 2 + q66 * q46 * U - q67 * q46 ^ 2 = 0 := by
     apply IsFractionRing.injective (MvPolynomial (Fin 4) ℚ) GenericBase
     rw [map_zero, map_sub, map_add, map_sub, map_pow, map_mul, map_mul, map_mul, map_mul, map_pow, hU]
     simpa only [map_mul, map_pow] using hu_eq
-  have hq : (mvEval0 U / 196000) ^ 3 - 4 * (mvEval0 U / 196000) - 1 = 0 := by
-    have hev := congrArg mvEval0 hU_mv
+  have hq : (q28 U / 196000) ^ 3 - 4 * (q28 U / 196000) - 1 = 0 := by
+    have hev := congrArg q28 hU_mv
     simp only [map_zero, map_sub, map_add, map_pow, map_mul,
       mvEval0_vals.2.2.1, mvEval0_vals.2.2.2.1, mvEval0_vals.2.2.2.2.1, mvEval0_vals.2.2.2.2.2] at hev
     field_simp
     linarith
-  set q : ℚ := mvEval0 U / 196000
+  set q : ℚ := q28 U / 196000
   have hnum_den : q.num ^ 3 - 4 * q.num * (q.den : ℤ) ^ 2 - (q.den : ℤ) ^ 3 = 0 := by
     have hq' : ((q.num : ℚ) / (q.den : ℚ)) ^ 3 - 4 * ((q.num : ℚ) / (q.den : ℚ)) - 1 = 0 := by
       simpa [Rat.num_div_den] using hq
@@ -1367,21 +1367,21 @@ private lemma generic_resolvent_irreducible : Irreducible (kleinResolvent generi
   have hnum_dvd : q.num ∣ 1 := ⟨q.num ^ 2 - 4, by linear_combination -hnum_den⟩
   rcases Int.isUnit_iff.mp (isUnit_of_dvd_one hnum_dvd) with h1 | h1 <;> rw [h1] at hnum_den <;> norm_num at hnum_den
 
-private lemma generic_resolvent_disc_not_isSquare :
-    ¬ IsSquare (cubicDisc (kleinE1 genericKleinCoeffs) (kleinE2 genericKleinCoeffs)
-      (kleinE3 genericKleinCoeffs)) := by
+lemma q29 :
+    ¬ IsSquare (q43 (q6 genericKleinCoeffs) (q5 genericKleinCoeffs)
+      (q10 genericKleinCoeffs)) := by
   rintro ⟨w, hw⟩
-  have hp6_ne := mvP6_ne_zero
+  have hp6_ne := q39
   have hd_eq : algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase mvD =
-      (algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase mvP6 ^ 2 * w) ^ 2 := by
+      (algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase q46 ^ 2 * w) ^ 2 := by
     rw [← pow_two] at hw
-    simp only [cubicDisc, generic_resolvent_coeffs.1, generic_resolvent_coeffs.2.1,
+    simp only [q43, generic_resolvent_coeffs.1, generic_resolvent_coeffs.2.1,
       generic_resolvent_coeffs.2.2] at hw
     simp only [mvD, map_add, map_sub, map_mul, map_pow, map_ofNat]
     field_simp [hp6_ne] at hw ⊢
     linear_combination hw
   have hw_int : IsIntegral (MvPolynomial (Fin 4) ℚ)
-      (algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase mvP6 ^ 2 * w) := by
+      (algebraMap (MvPolynomial (Fin 4) ℚ) GenericBase q46 ^ 2 * w) := by
     refine ⟨X ^ 2 - Polynomial.C mvD, by monicity!, ?_⟩
     simp only [Polynomial.eval₂_sub, Polynomial.eval₂_pow, Polynomial.eval₂_C, Polynomial.eval₂_X, sub_eq_zero]
     exact hd_eq.symm
@@ -1390,12 +1390,12 @@ private lemma generic_resolvent_disc_not_isSquare :
     apply IsFractionRing.injective (MvPolynomial (Fin 4) ℚ) GenericBase
     rw [map_pow, hW]
     exact hd_eq
-  have hev : (mvEval0 W / 196000 ^ 2) ^ 2 = 229 := by
-    have h := congrArg mvEval0 hW_mv
-    rw [mvEval0_mvD, map_pow] at h
+  have hev : (q28 W / 196000 ^ 2) ^ 2 = 229 := by
+    have h := congrArg q28 hW_mv
+    rw [q69, map_pow] at h
     field_simp
     linarith
-  set q : ℚ := mvEval0 W / 196000 ^ 2
+  set q : ℚ := q28 W / 196000 ^ 2
   have hnd : q.num ^ 2 = 229 * (q.den : ℤ) ^ 2 := by
     have hq' : ((q.num : ℚ) / (q.den : ℚ)) ^ 2 = 229 := by simpa [Rat.num_div_den] using hev
     have hden_ne : (q.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr q.den_nz
@@ -1417,23 +1417,23 @@ private lemma generic_resolvent_disc_not_isSquare :
   rw [q.reduced] at h229_gcd
   exact hp229.not_dvd_one h229_gcd
 
-private lemma generic_resolvent_finrank :
-    Module.finrank GenericBase (kleinResolvent genericKleinCoeffs).SplittingField = 6 := by
-  let R := kleinResolvent genericKleinCoeffs
+lemma q41 :
+    Module.finrank GenericBase (q8 genericKleinCoeffs).SplittingField = 6 := by
+  let R := q8 genericKleinCoeffs
   have hR_irr := generic_resolvent_irreducible
   have hR_sep : R.Separable := hR_irr.separable
   have hdvd3 : 3 ∣ Nat.card R.Gal := by
-    have h := Polynomial.Gal.prime_degree_dvd_card hR_irr (by rw [kleinResolvent_natDegree]; decide)
-    simpa [R, kleinResolvent_natDegree] using h
+    have h := Polynomial.Gal.prime_degree_dvd_card hR_irr (by rw [q7]; decide)
+    simpa [R, q7] using h
   let K3 := R.SplittingField
   have hR_splits : (R.map (algebraMap GenericBase K3)).Splits := Polynomial.SplittingField.splits R
   have : Fact ((R.map (algebraMap GenericBase K3)).Splits) := ⟨hR_splits⟩
   have hR_card : (R.map (algebraMap GenericBase K3)).roots.card = 3 := by
-    rw [← hR_splits.natDegree_eq_card_roots, Polynomial.natDegree_map, kleinResolvent_natDegree]
+    rw [← hR_splits.natDegree_eq_card_roots, Polynomial.natDegree_map, q7]
   let s : Fin 3 → K3 := fun i => (R.map (algebraMap GenericBase K3)).roots.toList[i.1]'(by
     rw [Multiset.length_toList, hR_card]; exact i.2)
   have hs_prod : R.map (algebraMap GenericBase K3) = ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
-    rw [hR_splits.eq_prod_roots_of_monic ((kleinResolvent_monic _).map _)]
+    rw [hR_splits.eq_prod_roots_of_monic ((q9 _).map _)]
     have hl : (R.map (algebraMap GenericBase K3)).roots =
         Multiset.ofList (R.map (algebraMap GenericBase K3)).roots.toList := (Multiset.coe_toList _).symm
     rw [hl, Multiset.map_coe, Multiset.prod_coe, ← List.prod_ofFn]
@@ -1448,7 +1448,7 @@ private lemma generic_resolvent_finrank :
     exact Fin.ext (List.Nodup.getElem_inj_iff hnodup_list |>.mp hij)
   have hR_rootSet : ∀ i : Fin 3, s i ∈ R.rootSet K3 := by
     intro i
-    rw [Polynomial.mem_rootSet_of_ne (kleinResolvent_monic _).ne_zero, Polynomial.aeval_def,
+    rw [Polynomial.mem_rootSet_of_ne (q9 _).ne_zero, Polynomial.aeval_def,
       Polynomial.eval₂_eq_eval_map, hs_prod, Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
   have hdvd2 : 2 ∣ Nat.card R.Gal := by
@@ -1456,17 +1456,17 @@ private lemma generic_resolvent_finrank :
     have hodd : Odd (Nat.card R.Gal) := Nat.not_even_iff_odd.mp (fun ⟨k, hk⟩ => hnot2 ⟨k, by omega⟩)
     let δ : K3 := (s 0 - s 1) * (s 1 - s 2) * (s 2 - s 0)
     have hδ_sq : δ ^ 2 = algebraMap GenericBase K3
-        (cubicDisc (kleinE1 genericKleinCoeffs) (kleinE2 genericKleinCoeffs)
-          (kleinE3 genericKleinCoeffs)) := by
-      have hres : X ^ 3 - Polynomial.C (algebraMap GenericBase K3 (kleinE1 genericKleinCoeffs)) * X ^ 2 +
-          Polynomial.C (algebraMap GenericBase K3 (kleinE2 genericKleinCoeffs)) * X -
-          Polynomial.C (algebraMap GenericBase K3 (kleinE3 genericKleinCoeffs)) =
+        (q43 (q6 genericKleinCoeffs) (q5 genericKleinCoeffs)
+          (q10 genericKleinCoeffs)) := by
+      have hres : X ^ 3 - Polynomial.C (algebraMap GenericBase K3 (q6 genericKleinCoeffs)) * X ^ 2 +
+          Polynomial.C (algebraMap GenericBase K3 (q5 genericKleinCoeffs)) * X -
+          Polynomial.C (algebraMap GenericBase K3 (q10 genericKleinCoeffs)) =
           ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
-        simpa [R, kleinResolvent] using hs_prod
-      obtain ⟨he1, he2, he3⟩ := resolvent_vieta hres
-      simp only [cubicDisc, map_add, map_sub, map_mul, map_pow, map_ofNat]
+        simpa [R, q8] using hs_prod
+      obtain ⟨he1, he2, he3⟩ := q30 hres
+      simp only [q43, map_add, map_sub, map_mul, map_pow, map_ofNat]
       rw [he1, he2, he3]
-      exact (cubicDisc_eq_prod_sq s).symm
+      exact (q50 s).symm
     have hδ_fix : ∀ g : R.Gal, g δ = δ := by
       intro g
       -- g permutes {s 0, s 1, s 2} via a permutation π : Equiv.Perm (Fin 3)
@@ -1476,13 +1476,13 @@ private lemma generic_resolvent_finrank :
         rw [Fintype.card_fin]
         have : Fintype.card (R.rootSet K3) = 3 := by
           rw [Polynomial.card_rootSet_eq_natDegree hR_sep (Polynomial.SplittingField.splits R),
-            kleinResolvent_natDegree]
+            q7]
         exact this.symm
       let eR : Fin 3 ≃ R.rootSet K3 := Equiv.ofBijective _ hs_bij
       let actRoot (x : R.Gal) (r : R.rootSet K3) : R.rootSet K3 :=
         ⟨x r.1, by
-          have hr := (Polynomial.mem_rootSet_of_ne (kleinResolvent_monic _).ne_zero).mp r.2
-          rw [Polynomial.mem_rootSet_of_ne (kleinResolvent_monic _).ne_zero]
+          have hr := (Polynomial.mem_rootSet_of_ne (q9 _).ne_zero).mp r.2
+          rw [Polynomial.mem_rootSet_of_ne (q9 _).ne_zero]
           dsimp only [K3] at hr ⊢
           exact (Polynomial.aeval_algHom_apply x.toAlgHom r.1 _).trans (by rw [hr, map_zero])⟩
       let actPermHom : R.Gal →* Equiv.Perm (R.rootSet K3) :=
@@ -1544,7 +1544,7 @@ private lemma generic_resolvent_finrank :
       intro g
       exact hδ_fix g.1
     obtain ⟨d, hd⟩ := IntermediateField.mem_bot.mp hδ_bot
-    apply generic_resolvent_disc_not_isSquare
+    apply q29
     refine ⟨d, ?_⟩
     apply RingHom.injective (algebraMap GenericBase K3)
     rw [map_mul, ← pow_two, hd, hδ_sq]
@@ -1556,7 +1556,7 @@ private lemma generic_resolvent_finrank :
       rw [Nat.card_eq_fintype_card, Fintype.card_perm]
       have hr : Fintype.card (R.rootSet K3) ≤ 3 := by
         rw [Polynomial.card_rootSet_eq_natDegree hR_sep (Polynomial.SplittingField.splits R),
-          kleinResolvent_natDegree]
+          q7]
       calc (Fintype.card (R.rootSet K3)).factorial ≤ Nat.factorial 3 := Nat.factorial_le hr
         _ = 6 := by decide
     exact hle.trans hc
@@ -1565,20 +1565,20 @@ private lemma generic_resolvent_finrank :
   have hcard6 : Nat.card R.Gal = 6 := le_antisymm hle6 (Nat.le_of_dvd hpos hdvd6)
   rw [← Polynomial.Gal.card_of_separable hR_sep, hcard6]
 
-private lemma kleinQuad_separable_of_deriv_ne {E : Type*} [Field E] [CharZero E]
+lemma q31 {E : Type*} [Field E] [CharZero E]
     (e1 e2 si : E) (hd_ne : 3 * si ^ 2 - 2 * e1 * si + e2 ≠ 0) :
-    (kleinQuad e1 e2 si).Separable := by
+    (q4 e1 e2 si).Separable := by
   let d := 3 * si ^ 2 - 2 * e1 * si + e2
-  show IsCoprime (kleinQuad e1 e2 si) (Polynomial.derivative (kleinQuad e1 e2 si))
+  show IsCoprime (q4 e1 e2 si) (Polynomial.derivative (q4 e1 e2 si))
   refine ⟨Polynomial.C (-4 * d⁻¹), Polynomial.C d⁻¹ * (2 * X - Polynomial.C si), ?_⟩
-  have hder : Polynomial.derivative (kleinQuad e1 e2 si) = 2 * X - Polynomial.C si := by
-    simp [kleinQuad]
+  have hder : Polynomial.derivative (q4 e1 e2 si) = 2 * X - Polynomial.C si := by
+    simp [q4]
     ring
   rw [hder]
   have hconst : (2 * si * (e1 - si) - e2) / 4 = (si ^ 2 - d) / 4 := by
     dsimp only [d]; ring
-  have hq_eq : kleinQuad e1 e2 si = X ^ 2 - Polynomial.C si * X + Polynomial.C ((si ^ 2 - d) / 4) := by
-    simp only [kleinQuad, hconst]
+  have hq_eq : q4 e1 e2 si = X ^ 2 - Polynomial.C si * X + Polynomial.C ((si ^ 2 - d) / 4) := by
+    simp only [q4, hconst]
   rw [hq_eq]
   have hring :
       Polynomial.C (-4 * d⁻¹) * (X ^ 2 - Polynomial.C si * X + Polynomial.C ((si ^ 2 - d) / 4)) +
@@ -1604,11 +1604,11 @@ private lemma kleinQuad_separable_of_deriv_ne {E : Type*} [Field E] [CharZero E]
   rw [h2, h1, h0]
   ring
 
-private lemma kleinQuad_isCoprime {E : Type*} [Field E] [CharZero E]
+lemma q53 {E : Type*} [Field E] [CharZero E]
     (s : Fin 3 → E) (hs_inj : Function.Injective s)
     {i j : Fin 3} (hij : i ≠ j) :
-    IsCoprime (kleinQuad (s 0 + s 1 + s 2) (s 0 * s 1 + s 1 * s 2 + s 2 * s 0) (s i))
-      (kleinQuad (s 0 + s 1 + s 2) (s 0 * s 1 + s 1 * s 2 + s 2 * s 0) (s j)) := by
+    IsCoprime (q4 (s 0 + s 1 + s 2) (s 0 * s 1 + s 1 * s 2 + s 2 * s 0) (s i))
+      (q4 (s 0 + s 1 + s 2) (s 0 * s 1 + s 1 * s 2 + s 2 * s 0) (s j)) := by
   let e1 := s 0 + s 1 + s 2
   let e2 := s 0 * s 1 + s 1 * s 2 + s 2 * s 0
   have hex3 : ∀ u v : Fin 3, u ≠ v → ∃ k : Fin 3, k ≠ u ∧ k ≠ v := by decide
@@ -1630,11 +1630,11 @@ private lemma kleinQuad_isCoprime {E : Type*} [Field E] [CharZero E]
       first | exact False.elim (hij rfl) | exact False.elim (hki rfl) | exact False.elim (hkj rfl) | ring
   let val := (s k - s i) * (s k - s j) / 4
   have hval_ne : val ≠ 0 := div_ne_zero (mul_ne_zero (sub_ne_zero.mpr hsk_i) (sub_ne_zero.mpr hsk_j)) (by norm_num)
-  have hdiff : kleinQuad e1 e2 (s i) - kleinQuad e1 e2 (s j) =
+  have hdiff : q4 e1 e2 (s i) - q4 e1 e2 (s j) =
       Polynomial.C (s j - s i) * (X - Polynomial.C (s k / 2)) := by
-    have h1 : kleinQuad e1 e2 (s i) - kleinQuad e1 e2 (s j) =
+    have h1 : q4 e1 e2 (s i) - q4 e1 e2 (s j) =
         Polynomial.C (s j - s i) * X + Polynomial.C ((2 * s i * (e1 - s i) - e2) / 4 - (2 * s j * (e1 - s j) - e2) / 4) := by
-      simp only [kleinQuad, map_sub]; ring
+      simp only [q4, map_sub]; ring
     have h2 : Polynomial.C (s j - s i) * (X - Polynomial.C (s k / 2)) =
         Polynomial.C (s j - s i) * X + Polynomial.C (-((s j - s i) * (s k / 2))) := by
       rw [mul_sub, sub_eq_add_neg, ← map_mul, ← map_neg]
@@ -1642,11 +1642,11 @@ private lemma kleinQuad_isCoprime {E : Type*} [Field E] [CharZero E]
     congr 2
     rw [hsum, hprod2]
     ring
-  have hdiv_i : kleinQuad e1 e2 (s i) - Polynomial.C val =
+  have hdiv_i : q4 e1 e2 (s i) - Polynomial.C val =
       (X - Polynomial.C (s k / 2)) * (X + Polynomial.C (s k / 2 - s i)) := by
-    have h1 : kleinQuad e1 e2 (s i) - Polynomial.C val =
+    have h1 : q4 e1 e2 (s i) - Polynomial.C val =
         X ^ 2 - Polynomial.C (s i) * X - Polynomial.C (val - (2 * s i * (e1 - s i) - e2) / 4) := by
-      simp only [kleinQuad, map_sub]; ring
+      simp only [q4, map_sub]; ring
     have h2 : (X - Polynomial.C (s k / 2)) * (X + Polynomial.C (s k / 2 - s i)) =
         X ^ 2 - Polynomial.C (s i) * X - Polynomial.C ((s k / 2) * (s k / 2 - s i)) := by
       have hc1 : Polynomial.C (s k / 2 - s i) - Polynomial.C (s k / 2) = -Polynomial.C (s i) := by
@@ -1664,15 +1664,15 @@ private lemma kleinQuad_isCoprime {E : Type*} [Field E] [CharZero E]
   let A := Polynomial.C val⁻¹ - Polynomial.C ((val * (s j - s i))⁻¹) * (X + Polynomial.C (s k / 2 - s i))
   let B := Polynomial.C ((val * (s j - s i))⁻¹) * (X + Polynomial.C (s k / 2 - s i))
   refine ⟨A, B, ?_⟩
-  have hcomb : A * kleinQuad e1 e2 (s i) + B * kleinQuad e1 e2 (s j) =
-      Polynomial.C val⁻¹ * kleinQuad e1 e2 (s i) -
+  have hcomb : A * q4 e1 e2 (s i) + B * q4 e1 e2 (s j) =
+      Polynomial.C val⁻¹ * q4 e1 e2 (s i) -
       Polynomial.C ((val * (s j - s i))⁻¹) * (X + Polynomial.C (s k / 2 - s i)) *
-        (kleinQuad e1 e2 (s i) - kleinQuad e1 e2 (s j)) := by
+        (q4 e1 e2 (s i) - q4 e1 e2 (s j)) := by
     simp only [A, B]; ring
   rw [hcomb, hdiff]
   have h1 : Polynomial.C ((val * (s j - s i))⁻¹) * (X + Polynomial.C (s k / 2 - s i)) *
       (Polynomial.C (s j - s i) * (X - Polynomial.C (s k / 2))) =
-      Polynomial.C val⁻¹ * (kleinQuad e1 e2 (s i) - Polynomial.C val) := by
+      Polynomial.C val⁻¹ * (q4 e1 e2 (s i) - Polynomial.C val) := by
     rw [hdiv_i]
     have hc : Polynomial.C ((val * (s j - s i))⁻¹) * Polynomial.C (s j - s i) = Polynomial.C val⁻¹ := by
       rw [← map_mul]
@@ -1686,23 +1686,23 @@ private lemma kleinQuad_isCoprime {E : Type*} [Field E] [CharZero E]
       _ = Polynomial.C val⁻¹ * ((X - Polynomial.C (s k / 2)) * (X + Polynomial.C (s k / 2 - s i))) := by
           rw [hc]
   rw [h1]
-  calc Polynomial.C val⁻¹ * kleinQuad e1 e2 (s i) -
-      Polynomial.C val⁻¹ * (kleinQuad e1 e2 (s i) - Polynomial.C val)
+  calc Polynomial.C val⁻¹ * q4 e1 e2 (s i) -
+      Polynomial.C val⁻¹ * (q4 e1 e2 (s i) - Polynomial.C val)
       = Polynomial.C val⁻¹ * Polynomial.C val := by ring
     _ = Polynomial.C (val⁻¹ * val) := (map_mul _ _ _).symm
     _ = 1 := by rw [inv_mul_cancel₀ hval_ne, map_one]
 
-private lemma genericKleinPoly_separable : (kleinPoly genericKleinCoeffs).Separable := by
-  let R := kleinResolvent genericKleinCoeffs
+lemma q26 : (kleinPoly genericKleinCoeffs).Separable := by
+  let R := q8 genericKleinCoeffs
   let K3 := R.SplittingField
   have hR_sep : R.Separable := generic_resolvent_irreducible.separable
   have hR_splits : (R.map (algebraMap GenericBase K3)).Splits := Polynomial.SplittingField.splits R
   have hR_card : (R.map (algebraMap GenericBase K3)).roots.card = 3 := by
-    rw [← hR_splits.natDegree_eq_card_roots, Polynomial.natDegree_map, kleinResolvent_natDegree]
+    rw [← hR_splits.natDegree_eq_card_roots, Polynomial.natDegree_map, q7]
   let s : Fin 3 → K3 := fun i => (R.map (algebraMap GenericBase K3)).roots.toList[i.1]'(by
     rw [Multiset.length_toList, hR_card]; exact i.2)
   have hs_prod : R.map (algebraMap GenericBase K3) = ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
-    rw [hR_splits.eq_prod_roots_of_monic ((kleinResolvent_monic _).map _)]
+    rw [hR_splits.eq_prod_roots_of_monic ((q9 _).map _)]
     have hl : (R.map (algebraMap GenericBase K3)).roots =
         Multiset.ofList (R.map (algebraMap GenericBase K3)).roots.toList := (Multiset.coe_toList _).symm
     rw [hl, Multiset.map_coe, Multiset.prod_coe, ← List.prod_ofFn]
@@ -1715,18 +1715,18 @@ private lemma genericKleinPoly_separable : (kleinPoly genericKleinCoeffs).Separa
     have hnodup_list : (R.map (algebraMap GenericBase K3)).roots.toList.Nodup :=
       Multiset.coe_nodup.mp (by simpa using hs_nodup)
     exact Fin.ext (List.Nodup.getElem_inj_iff hnodup_list |>.mp hij)
-  have hres : X ^ 3 - Polynomial.C (algebraMap GenericBase K3 (kleinE1 genericKleinCoeffs)) * X ^ 2 +
-      Polynomial.C (algebraMap GenericBase K3 (kleinE2 genericKleinCoeffs)) * X -
-      Polynomial.C (algebraMap GenericBase K3 (kleinE3 genericKleinCoeffs)) =
+  have hres : X ^ 3 - Polynomial.C (algebraMap GenericBase K3 (q6 genericKleinCoeffs)) * X ^ 2 +
+      Polynomial.C (algebraMap GenericBase K3 (q5 genericKleinCoeffs)) * X -
+      Polynomial.C (algebraMap GenericBase K3 (q10 genericKleinCoeffs)) =
       ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
-    simpa [R, kleinResolvent] using hs_prod
-  obtain ⟨he1, he2, he3⟩ := resolvent_vieta hres
-  have hf_fact := klein_poly_factorization genericKleinCoeffs genericKleinCoeffs_0_ne
-    genericKleinCoeffs_6_ne genericKleinCoeffs_isKlein s hs_prod
+    simpa [R, q8] using hs_prod
+  obtain ⟨he1, he2, he3⟩ := q30 hres
+  have hf_fact := q22 genericKleinCoeffs q11
+    q16 q19 s hs_prod
   rw [← Polynomial.separable_map (algebraMap GenericBase K3), hf_fact]
   have ha6_ne : algebraMap GenericBase K3 (genericKleinCoeffs 6) ≠ 0 := by
     simpa only [map_zero] using
-      (RingHom.injective (algebraMap GenericBase K3)).ne genericKleinCoeffs_6_ne
+      (RingHom.injective (algebraMap GenericBase K3)).ne q16
   have hC_sep : (Polynomial.C (algebraMap GenericBase K3 (genericKleinCoeffs 6))).Separable :=
     (Polynomial.separable_C _).mpr ha6_ne.isUnit
   have hC_cop : ∀ p : K3[X], IsCoprime (Polynomial.C (algebraMap GenericBase K3 (genericKleinCoeffs 6))) p := by
@@ -1740,31 +1740,31 @@ private lemma genericKleinPoly_separable : (kleinPoly genericKleinCoeffs).Separa
   have hprod_ne : -((s 0 - s 1) * (s 1 - s 2) * (s 2 - s 0)) ^ 2 ≠ 0 := by
     simp [sub_ne_zero.mpr hs01, sub_ne_zero.mpr hs12, sub_ne_zero.mpr hs20]
   have hQ_sep : ∀ i : Fin 3,
-      (kleinQuad (algebraMap GenericBase K3 (kleinE1 genericKleinCoeffs))
-        (algebraMap GenericBase K3 (kleinE2 genericKleinCoeffs)) (s i)).Separable := by
+      (q4 (algebraMap GenericBase K3 (q6 genericKleinCoeffs))
+        (algebraMap GenericBase K3 (q5 genericKleinCoeffs)) (s i)).Separable := by
     intro i
-    refine kleinQuad_separable_of_deriv_ne _ _ (s i) ?_
+    refine q31 _ _ (s i) ?_
     rw [he1, he2]
     have hprod_val : (3 * s 0 ^ 2 - 2 * (s 0 + s 1 + s 2) * s 0 + (s 0 * s 1 + s 1 * s 2 + s 2 * s 0)) *
         (3 * s 1 ^ 2 - 2 * (s 0 + s 1 + s 2) * s 1 + (s 0 * s 1 + s 1 * s 2 + s 2 * s 0)) *
         (3 * s 2 ^ 2 - 2 * (s 0 + s 1 + s 2) * s 2 + (s 0 * s 1 + s 1 * s 2 + s 2 * s 0)) ≠ 0 := by
-      rw [cubic_deriv_prod_eq s]
+      rw [q36 s]
       exact hprod_ne
     have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
     rcases hi with rfl | rfl | rfl <;> intro h0 <;> simp [h0] at hprod_val
   have hQ_cop : ∀ {i j : Fin 3}, i ≠ j →
-      IsCoprime (kleinQuad (algebraMap GenericBase K3 (kleinE1 genericKleinCoeffs))
-        (algebraMap GenericBase K3 (kleinE2 genericKleinCoeffs)) (s i))
-        (kleinQuad (algebraMap GenericBase K3 (kleinE1 genericKleinCoeffs))
-          (algebraMap GenericBase K3 (kleinE2 genericKleinCoeffs)) (s j)) := by
+      IsCoprime (q4 (algebraMap GenericBase K3 (q6 genericKleinCoeffs))
+        (algebraMap GenericBase K3 (q5 genericKleinCoeffs)) (s i))
+        (q4 (algebraMap GenericBase K3 (q6 genericKleinCoeffs))
+          (algebraMap GenericBase K3 (q5 genericKleinCoeffs)) (s j)) := by
     intro i j hij
     rw [he1, he2]
-    exact kleinQuad_isCoprime s hs_inj hij
+    exact q53 s hs_inj hij
   rw [Fin.prod_univ_three]
   exact ((hQ_sep 0).mul (hQ_sep 1) (hQ_cop (by decide))).mul (hQ_sep 2)
     ((hQ_cop (by decide)).mul_left (hQ_cop (by decide)))
 
-private lemma quad_step_linear_indep {F L : Type*} [Field F] [CharZero F] [Field L] [Algebra F L]
+lemma q17 {F L : Type*} [Field F] [CharZero F] [Field L] [Algebra F L]
     {d : F} (hd : ¬ IsSquare d) {x : L} (hx : x ^ 2 = algebraMap F L d) :
     2 ≤ Module.finrank F F⟮x⟯ ∧
     ∀ u : F⟮x⟯, ∃ a b : F, (u : L) = algebraMap F L a + algebraMap F L b * x := by
@@ -1847,12 +1847,12 @@ private lemma quad_step_linear_indep {F L : Type*} [Field F] [CharZero F] [Field
   have hle : F⟮x⟯ ≤ S := IntermediateField.adjoin_le_iff.mpr (by simpa using hxS)
   exact hle u.2
 
-private lemma quad_step_not_square {F L : Type*} [Field F] [CharZero F] [Field L] [Algebra F L]
+lemma q21 {F L : Type*} [Field F] [CharZero F] [Field L] [Algebra F L]
     {d : F} (hd : ¬ IsSquare d) {x : L} (hx : x ^ 2 = algebraMap F L d)
     {d' : F} (hd' : ¬ IsSquare d') (hdd' : ¬ IsSquare (d * d')) :
     ¬ IsSquare (algebraMap F F⟮x⟯ d') := by
   rintro ⟨u, hu⟩
-  obtain ⟨a, b, hab⟩ := (quad_step_linear_indep hd hx).2 u
+  obtain ⟨a, b, hab⟩ := (q17 hd hx).2 u
   have huL : (u : L) ^ 2 = algebraMap F L d' := by
     have := congrArg (fun z : F⟮x⟯ => (z : L)) hu.symm
     simpa [pow_two] using this
@@ -1892,7 +1892,7 @@ private lemma quad_step_not_square {F L : Type*} [Field F] [CharZero F] [Field L
     apply hd'
     exact ⟨a, by rw [← ha2, pow_two]⟩
 
-private lemma kummer_three_step {K : Type*} [Field K] [CharZero K] {L : Type*} [Field L]
+lemma q58 {K : Type*} [Field K] [CharZero K] {L : Type*} [Field L]
     [Algebra K L] [FiniteDimensional K L] (d : Fin 3 → K) (r : Fin 3 → L)
     (hr : ∀ i, r i ^ 2 = algebraMap K L (d i))
     (hnsq : ∀ mask : Fin 3 → Bool, (∃ i, mask i = true) →
@@ -1917,22 +1917,22 @@ private lemma kummer_three_step {K : Type*} [Field K] [CharZero K] {L : Type*} [
     have h := hnsq (fun _ => true) ⟨0, rfl⟩
     simpa [Fin.prod_univ_three, mul_assoc] using h
   let F1 := K⟮r 0⟯
-  have hF1_rank : 2 ≤ Module.finrank K F1 := (quad_step_linear_indep h0_nsq (hr 0)).1
+  have hF1_rank : 2 ≤ Module.finrank K F1 := (q17 h0_nsq (hr 0)).1
   have h1_F1 : ¬ IsSquare (algebraMap K F1 (d 1)) :=
-    quad_step_not_square h0_nsq (hr 0) h1_nsq h01_nsq
+    q21 h0_nsq (hr 0) h1_nsq h01_nsq
   have h2_F1 : ¬ IsSquare (algebraMap K F1 (d 2)) :=
-    quad_step_not_square h0_nsq (hr 0) h2_nsq h02_nsq
+    q21 h0_nsq (hr 0) h2_nsq h02_nsq
   have h12_F1 : ¬ IsSquare (algebraMap K F1 (d 1) * algebraMap K F1 (d 2)) := by
     rw [← map_mul]
-    exact quad_step_not_square h0_nsq (hr 0) h12_nsq (by simpa [mul_assoc] using h012_nsq)
+    exact q21 h0_nsq (hr 0) h12_nsq (by simpa [mul_assoc] using h012_nsq)
   let F2 := F1⟮r 1⟯
   have hF2_rank : 2 ≤ Module.finrank F1 F2 :=
-    (quad_step_linear_indep h1_F1 (hr 1)).1
+    (q17 h1_F1 (hr 1)).1
   have h2_F2 : ¬ IsSquare (algebraMap F1 F2 (algebraMap K F1 (d 2))) :=
-    quad_step_not_square h1_F1 (hr 1) h2_F1 h12_F1
+    q21 h1_F1 (hr 1) h2_F1 h12_F1
   let F3 := F2⟮r 2⟯
   have hF3_rank : 2 ≤ Module.finrank F2 F3 :=
-    (quad_step_linear_indep h2_F2 (hr 2)).1
+    (q17 h2_F2 (hr 2)).1
   have : Module.Finite F2 F3 := by
     refine IntermediateField.adjoin.finiteDimensional
       ⟨X ^ 2 - Polynomial.C (algebraMap F1 F2 (algebraMap K F1 (d 2))), by monicity!, ?_⟩
@@ -1956,7 +1956,7 @@ private lemma kummer_three_step {K : Type*} [Field K] [CharZero K] {L : Type*} [
     LinearMap.finrank_le_finrank_of_injective (f := f3L) (fun _ _ h => Subtype.ext h)
   nlinarith [hF1_rank, hF2_rank, hF3_rank, hmul1, hmul2, hle_F3]
 
-private lemma mul_bound_near {a b a0 b0 ε δ B : ℝ}
+lemma q13 {a b a0 b0 ε δ B : ℝ}
     (ha : -ε < a - a0 ∧ a - a0 < ε) (hb : -δ < b - b0 ∧ b - b0 < δ)
     (hB : ε * |b0| + δ * |a0| + ε * δ ≤ B) :
     -B < a * b - a0 * b0 ∧ a * b - a0 * b0 < B := by
@@ -1983,11 +1983,11 @@ private lemma mul_bound_near {a b a0 b0 ε δ B : ℝ}
     linarith
   exact abs_lt.mp (lt_of_lt_of_le h3 hB)
 
-private lemma real_embedding_near_target :
+lemma q37 :
     ∃ ι : GenericBase →ₐ[ℚ] ℝ,
-      |ι (kleinE1 genericKleinCoeffs)| < 1 / 100 ∧
-      |ι (kleinE2 genericKleinCoeffs) + 4| < 1 / 100 ∧
-      |ι (kleinE3 genericKleinCoeffs) - 1| < 1 / 100 := by
+      |ι (q6 genericKleinCoeffs)| < 1 / 100 ∧
+      |ι (q5 genericKleinCoeffs) + 4| < 1 / 100 ∧
+      |ι (q10 genericKleinCoeffs) - 1| < 1 / 100 := by
   obtain ⟨sB, hsB⟩ := exists_isTranscendenceBasis ℚ ℝ
   have hsB_inf : Infinite sB := by
     by_contra hfin
@@ -2097,124 +2097,124 @@ private lemma real_embedding_near_target :
   have h0b := hx_bound 0; have h1b := hx_bound 1; have h2b := hx_bound 2; have h3b := hx_bound 3
   simp only [c, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Rat.cast_ofNat,
     Rat.cast_neg, abs_lt] at h0b h1b h2b h3b
-  have hx03 := mul_bound_near h0b h3b
+  have hx03 := q13 h0b h3b
     (by norm_num : (1 / 10000 : ℝ) * |-20| + (1 / 10000) * |7| + (1 / 10000) * (1 / 10000) ≤ 1 / 100)
   rw [show (7 : ℝ) * -20 = -140 by norm_num] at hx03
-  have hx02 := mul_bound_near h0b h2b
+  have hx02 := q13 h0b h2b
     (by norm_num : (1 / 10000 : ℝ) * |-40| + (1 / 10000) * |7| + (1 / 10000) * (1 / 10000) ≤ 1 / 100)
   rw [show (7 : ℝ) * -40 = -280 by norm_num] at hx02
-  have hx023 := mul_bound_near hx02 h3b
+  have hx023 := q13 hx02 h3b
     (by norm_num : (1 / 100 : ℝ) * |-20| + (1 / 10000) * |-280| + (1 / 100) * (1 / 10000) ≤ 1 / 2)
   rw [show (-280 : ℝ) * -20 = 5600 by norm_num] at hx023
-  have hx13 := mul_bound_near h1b h3b
+  have hx13 := q13 h1b h3b
     (by norm_num : (1 / 10000 : ℝ) * |-20| + (1 / 10000) * |-4| + (1 / 10000) * (1 / 10000) ≤ 1 / 100)
   rw [show (-4 : ℝ) * -20 = 80 by norm_num] at hx13
-  have hx22 := mul_bound_near h2b h2b
+  have hx22 := q13 h2b h2b
     (by norm_num : (1 / 10000 : ℝ) * |-40| + (1 / 10000) * |-40| + (1 / 10000) * (1 / 10000) ≤ 1 / 100)
   rw [show (-40 : ℝ) * -40 = 1600 by norm_num] at hx22
-  have hP4 : -(1 / 10 : ℝ) < ι (algebraMap _ GenericBase mvP4) + 2800 ∧
-      ι (algebraMap _ GenericBase mvP4) + 2800 < 1 / 10 := by
-    have hrew : ι (algebraMap _ GenericBase mvP4) = 5 * (x 1 * x 3) - 2 * (x 2 * x 2) := by
-      simp only [mvP4, map_sub, map_mul, map_pow, map_ofNat, hx_eval]; ring
+  have hP4 : -(1 / 10 : ℝ) < ι (algebraMap _ GenericBase q64) + 2800 ∧
+      ι (algebraMap _ GenericBase q64) + 2800 < 1 / 10 := by
+    have hrew : ι (algebraMap _ GenericBase q64) = 5 * (x 1 * x 3) - 2 * (x 2 * x 2) := by
+      simp only [q64, map_sub, map_mul, map_pow, map_ofNat, hx_eval]; ring
     rw [hrew]
     constructor <;> linarith [hx13.1, hx13.2, hx22.1, hx22.2]
-  have hP4' : -(1 / 10 : ℝ) < ι (algebraMap _ GenericBase mvP4) - (-2800) ∧
-      ι (algebraMap _ GenericBase mvP4) - (-2800) < 1 / 10 := by
+  have hP4' : -(1 / 10 : ℝ) < ι (algebraMap _ GenericBase q64) - (-2800) ∧
+      ι (algebraMap _ GenericBase q64) - (-2800) < 1 / 10 := by
     simpa [sub_neg_eq_add] using hP4
-  have hP5a := mul_bound_near h1b hP4'
+  have hP5a := q13 h1b hP4'
     (by norm_num : (1 / 10000 : ℝ) * |-2800| + (1 / 10) * |-4| + (1 / 10000) * (1 / 10) ≤ 1)
-  have hP5 : -(10 : ℝ) < ι (algebraMap _ GenericBase mvP5) ∧
-      ι (algebraMap _ GenericBase mvP5) < 10 := by
-    have hrew : ι (algebraMap _ GenericBase mvP5) =
-        5 * (x 1 * ι (algebraMap _ GenericBase mvP4)) - 10 * ((x 0 * x 2) * x 3) := by
-      simp only [mvP5, map_sub, map_mul, map_ofNat, hx_eval]; ring
+  have hP5 : -(10 : ℝ) < ι (algebraMap _ GenericBase q74) ∧
+      ι (algebraMap _ GenericBase q74) < 10 := by
+    have hrew : ι (algebraMap _ GenericBase q74) =
+        5 * (x 1 * ι (algebraMap _ GenericBase q64)) - 10 * ((x 0 * x 2) * x 3) := by
+      simp only [q74, map_sub, map_mul, map_ofNat, hx_eval]; ring
     rw [hrew]
     constructor <;> linarith [hP5a.1, hP5a.2, hx023.1, hx023.2]
-  have hP6a := mul_bound_near h2b hP4'
+  have hP6a := q13 h2b hP4'
     (by norm_num : (1 / 10000 : ℝ) * |-2800| + (1 / 10) * |-40| + (1 / 10000) * (1 / 10) ≤ 5)
-  have hP6b := mul_bound_near hx03 h3b
+  have hP6b := q13 hx03 h3b
     (by norm_num : (1 / 100 : ℝ) * |-20| + (1 / 10000) * |-140| + (1 / 100) * (1 / 10000) ≤ 1 / 2)
-  have hP6 : -(20 : ℝ) < ι (algebraMap _ GenericBase mvP6) - 196000 ∧
-      ι (algebraMap _ GenericBase mvP6) - 196000 < 20 := by
-    have hrew : ι (algebraMap _ GenericBase mvP6) =
-        2 * (x 2 * ι (algebraMap _ GenericBase mvP4)) - 10 * ((x 0 * x 3) * x 3) := by
-      simp only [mvP6, map_sub, map_mul, map_pow, map_ofNat, hx_eval]; ring
+  have hP6 : -(20 : ℝ) < ι (algebraMap _ GenericBase q46) - 196000 ∧
+      ι (algebraMap _ GenericBase q46) - 196000 < 20 := by
+    have hrew : ι (algebraMap _ GenericBase q46) =
+        2 * (x 2 * ι (algebraMap _ GenericBase q64)) - 10 * ((x 0 * x 3) * x 3) := by
+      simp only [q46, map_sub, map_mul, map_pow, map_ofNat, hx_eval]; ring
     rw [hrew]
     constructor <;> linarith [hP6a.1, hP6a.2, hP6b.1, hP6b.2]
-  have hN1 : -(20 : ℝ) < ι (algebraMap _ GenericBase mvN1) ∧
-      ι (algebraMap _ GenericBase mvN1) < 20 := by
-    have hrew : ι (algebraMap _ GenericBase mvN1) = -2 * ι (algebraMap _ GenericBase mvP5) := by
-      simp only [mvN1, map_mul, map_neg, map_ofNat]
+  have hN1 : -(20 : ℝ) < ι (algebraMap _ GenericBase q65) ∧
+      ι (algebraMap _ GenericBase q65) < 20 := by
+    have hrew : ι (algebraMap _ GenericBase q65) = -2 * ι (algebraMap _ GenericBase q74) := by
+      simp only [q65, map_mul, map_neg, map_ofNat]
     rw [hrew]
     constructor <;> linarith [hP5.1, hP5.2]
-  have hN2a := mul_bound_near h0b hP4'
+  have hN2a := q13 h0b hP4'
     (by norm_num : (1 / 10000 : ℝ) * |-2800| + (1 / 10) * |7| + (1 / 10000) * (1 / 10) ≤ 2)
-  have hN2 : -(100 : ℝ) < ι (algebraMap _ GenericBase mvN2) + 784000 ∧
-      ι (algebraMap _ GenericBase mvN2) + 784000 < 100 := by
-    have hrew : ι (algebraMap _ GenericBase mvN2) = 40 * (x 0 * ι (algebraMap _ GenericBase mvP4)) := by
-      simp only [mvN2, map_mul, map_ofNat, hx_eval]; ring
+  have hN2 : -(100 : ℝ) < ι (algebraMap _ GenericBase q66) + 784000 ∧
+      ι (algebraMap _ GenericBase q66) + 784000 < 100 := by
+    have hrew : ι (algebraMap _ GenericBase q66) = 40 * (x 0 * ι (algebraMap _ GenericBase q64)) := by
+      simp only [q66, map_mul, map_ofNat, hx_eval]; ring
     rw [hrew]
     constructor <;> linarith [hN2a.1, hN2a.2]
-  have hN3a := mul_bound_near h0b hx03
+  have hN3a := q13 h0b hx03
     (by norm_num : (1 / 10000 : ℝ) * |-140| + (1 / 100) * |7| + (1 / 10000) * (1 / 100) ≤ 1 / 2)
-  have hN3 : -(200 : ℝ) < ι (algebraMap _ GenericBase mvN3) - 196000 ∧
-      ι (algebraMap _ GenericBase mvN3) - 196000 < 200 := by
-    have hrew : ι (algebraMap _ GenericBase mvN3) = -200 * (x 0 * (x 0 * x 3)) := by
-      simp only [mvN3, map_mul, map_neg, map_pow, map_ofNat, hx_eval]; ring
+  have hN3 : -(200 : ℝ) < ι (algebraMap _ GenericBase q67) - 196000 ∧
+      ι (algebraMap _ GenericBase q67) - 196000 < 200 := by
+    have hrew : ι (algebraMap _ GenericBase q67) = -200 * (x 0 * (x 0 * x 3)) := by
+      simp only [q67, map_mul, map_neg, map_pow, map_ofNat, hx_eval]; ring
     rw [hrew]
     constructor <;> linarith [hN3a.1, hN3a.2]
-  have hP6_pos : 195000 < ι (algebraMap _ GenericBase mvP6) := by linarith only [hP6.1]
-  have hP6_pos0 : 0 < ι (algebraMap _ GenericBase mvP6) := by linarith only [hP6_pos]
-  have hP6_abs : |ι (algebraMap _ GenericBase mvP6)| = ι (algebraMap _ GenericBase mvP6) :=
+  have hP6_pos : 195000 < ι (algebraMap _ GenericBase q46) := by linarith only [hP6.1]
+  have hP6_pos0 : 0 < ι (algebraMap _ GenericBase q46) := by linarith only [hP6_pos]
+  have hP6_abs : |ι (algebraMap _ GenericBase q46)| = ι (algebraMap _ GenericBase q46) :=
     abs_of_pos hP6_pos0
   refine ⟨ι, ?_, ?_, ?_⟩
-  · have he1 : ι (kleinE1 genericKleinCoeffs) =
-        ι (algebraMap _ GenericBase mvN1) / ι (algebraMap _ GenericBase mvP6) := by
+  · have he1 : ι (q6 genericKleinCoeffs) =
+        ι (algebraMap _ GenericBase q65) / ι (algebraMap _ GenericBase q46) := by
       rw [generic_resolvent_coeffs.1, map_div₀]
-    have hnum : |ι (algebraMap _ GenericBase mvN1)| < 20 := abs_lt.mpr ⟨hN1.1, hN1.2⟩
+    have hnum : |ι (algebraMap _ GenericBase q65)| < 20 := abs_lt.mpr ⟨hN1.1, hN1.2⟩
     rw [he1, abs_div, hP6_abs, div_lt_div_iff₀ hP6_pos0 (by norm_num)]
     linarith only [hnum, hP6_pos]
-  · have he2 : ι (kleinE2 genericKleinCoeffs) + 4 =
-        (ι (algebraMap _ GenericBase mvN2) + 4 * ι (algebraMap _ GenericBase mvP6)) /
-          ι (algebraMap _ GenericBase mvP6) := by
+  · have he2 : ι (q5 genericKleinCoeffs) + 4 =
+        (ι (algebraMap _ GenericBase q66) + 4 * ι (algebraMap _ GenericBase q46)) /
+          ι (algebraMap _ GenericBase q46) := by
       rw [generic_resolvent_coeffs.2.1, map_div₀]
       field_simp [hP6_pos.ne']
-    have hnum : |ι (algebraMap _ GenericBase mvN2) + 4 * ι (algebraMap _ GenericBase mvP6)| < 200 :=
+    have hnum : |ι (algebraMap _ GenericBase q66) + 4 * ι (algebraMap _ GenericBase q46)| < 200 :=
       abs_lt.mpr (by constructor <;> linarith only [hP6.1, hP6.2, hN2.1, hN2.2])
     rw [he2, abs_div, hP6_abs, div_lt_div_iff₀ hP6_pos0 (by norm_num)]
     linarith only [hnum, hP6_pos]
-  · have he3 : ι (kleinE3 genericKleinCoeffs) - 1 =
-        (ι (algebraMap _ GenericBase mvN3) - ι (algebraMap _ GenericBase mvP6)) /
-          ι (algebraMap _ GenericBase mvP6) := by
+  · have he3 : ι (q10 genericKleinCoeffs) - 1 =
+        (ι (algebraMap _ GenericBase q67) - ι (algebraMap _ GenericBase q46)) /
+          ι (algebraMap _ GenericBase q46) := by
       rw [generic_resolvent_coeffs.2.2, map_div₀]
       field_simp [hP6_pos.ne']
-    have hnum : |ι (algebraMap _ GenericBase mvN3) - ι (algebraMap _ GenericBase mvP6)| < 300 :=
+    have hnum : |ι (algebraMap _ GenericBase q67) - ι (algebraMap _ GenericBase q46)| < 300 :=
       abs_lt.mpr (by constructor <;> linarith only [hP6.1, hP6.2, hN3.1, hN3.2])
     rw [he3, abs_div, hP6_abs, div_lt_div_iff₀ hP6_pos0 (by norm_num)]
     linarith only [hnum, hP6_pos]
 
-private lemma generic_klein_gal_equiv :
+lemma q44 :
     Nonempty ((kleinPoly genericKleinCoeffs).Gal ≃* OctahedralSubgroup) := by
   let f := kleinPoly genericKleinCoeffs
-  let R := kleinResolvent genericKleinCoeffs
-  have hf_sep := genericKleinPoly_separable
+  let R := q8 genericKleinCoeffs
+  have hf_sep := q26
   have hR_irr := generic_resolvent_irreducible
   have hR_sep : R.Separable := hR_irr.separable
   obtain ⟨hR_L_splits, ⟨φ, hφ_inj⟩⟩ :=
-    klein_resolvent_splits_and_embeds genericKleinCoeffs genericKleinCoeffs_0_ne
-      genericKleinCoeffs_6_ne genericKleinCoeffs_isKlein hf_sep
+    q14 genericKleinCoeffs q11
+      q16 q19 hf_sep
   let L := f.SplittingField
   let K3 := R.SplittingField
   have : Fact ((R.map (algebraMap GenericBase L)).Splits) := ⟨hR_L_splits⟩
   -- Build K3 →ₐ[GenericBase] L and show 8 ≤ finrank K3 L!
   -- First, embed GenericBase →ₐ[ℚ] ℝ near (7, -4, -40, -20)
-  obtain ⟨ι, he1b, he2b, he3b⟩ := real_embedding_near_target
-  let e1' := ι (kleinE1 genericKleinCoeffs)
-  let e2' := ι (kleinE2 genericKleinCoeffs)
-  let e3' := ι (kleinE3 genericKleinCoeffs)
+  obtain ⟨ι, he1b, he2b, he3b⟩ := q37
+  let e1' := ι (q6 genericKleinCoeffs)
+  let e2' := ι (q5 genericKleinCoeffs)
+  let e3' := ι (q10 genericKleinCoeffs)
   let Rreal : ℝ[X] := X ^ 3 - Polynomial.C e1' * X ^ 2 + Polynomial.C e2' * X - Polynomial.C e3'
   have hRreal_eq : R.map (ι : GenericBase →+* ℝ) = Rreal := by
-    simp [R, Rreal, kleinResolvent, e1', e2', e3']
+    simp [R, Rreal, q8, e1', e2', e3']
   let gfun : ℝ → ℝ := fun t => Rreal.eval t
   have hg_cont : Continuous gfun := Rreal.continuous
   have hg_eval : ∀ t : ℝ, gfun t = t ^ 3 - e1' * t ^ 2 + e2' * t - e3' := by
@@ -2286,11 +2286,11 @@ private lemma generic_klein_gal_equiv :
   have hR_K3_splits : (R.map (algebraMap GenericBase K3)).Splits := Polynomial.SplittingField.splits R
   have : Fact ((R.map (algebraMap GenericBase K3)).Splits) := ⟨hR_K3_splits⟩
   have hR_K3_card : (R.map (algebraMap GenericBase K3)).roots.card = 3 := by
-    rw [← hR_K3_splits.natDegree_eq_card_roots, Polynomial.natDegree_map, kleinResolvent_natDegree]
+    rw [← hR_K3_splits.natDegree_eq_card_roots, Polynomial.natDegree_map, q7]
   let s : Fin 3 → K3 := fun i => (R.map (algebraMap GenericBase K3)).roots.toList[i.1]'(by
     rw [Multiset.length_toList, hR_K3_card]; exact i.2)
   have hs_prod : R.map (algebraMap GenericBase K3) = ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
-    rw [hR_K3_splits.eq_prod_roots_of_monic ((kleinResolvent_monic _).map _)]
+    rw [hR_K3_splits.eq_prod_roots_of_monic ((q9 _).map _)]
     have hl : (R.map (algebraMap GenericBase K3)).roots =
         Multiset.ofList (R.map (algebraMap GenericBase K3)).roots.toList := (Multiset.coe_toList _).symm
     rw [hl, Multiset.map_coe, Multiset.prod_coe, ← List.prod_ofFn]
@@ -2320,14 +2320,14 @@ private lemma generic_klein_gal_equiv :
             rw [Polynomial.eval_prod]
             exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
   -- Define δ : Fin 3 → K3 by δ i = 3 * s i ^ 2 - 2 * e1 * s i + e2
-  let e1K3 := algebraMap GenericBase K3 (kleinE1 genericKleinCoeffs)
-  let e2K3 := algebraMap GenericBase K3 (kleinE2 genericKleinCoeffs)
+  let e1K3 := algebraMap GenericBase K3 (q6 genericKleinCoeffs)
+  let e2K3 := algebraMap GenericBase K3 (q5 genericKleinCoeffs)
   let δ : Fin 3 → K3 := fun i => 3 * s i ^ 2 - 2 * e1K3 * s i + e2K3
   -- Notice in L (since K3 embeds in L via IsScalarTower GenericBase K3 L), each Q_i splits in L!
-  have hf_L_fact := klein_poly_factorization genericKleinCoeffs genericKleinCoeffs_0_ne
-    genericKleinCoeffs_6_ne genericKleinCoeffs_isKlein
+  have hf_L_fact := q22 genericKleinCoeffs q11
+    q16 q19
     (fun i => algebraMap K3 L (s i)) (by
-      calc Polynomial.map (algebraMap GenericBase L) (kleinResolvent genericKleinCoeffs)
+      calc Polynomial.map (algebraMap GenericBase L) (q8 genericKleinCoeffs)
           = (R.map (algebraMap GenericBase K3)).map (algebraMap K3 L) := by
               rw [Polynomial.map_map]
               congr 1
@@ -2338,8 +2338,8 @@ private lemma generic_klein_gal_equiv :
               simp [Polynomial.map_prod])
   have hf_L_splits : (f.map (algebraMap GenericBase L)).Splits := Polynomial.SplittingField.splits f
   have hQ_L_splits : ∀ i : Fin 3,
-      (kleinQuad (algebraMap GenericBase L (kleinE1 genericKleinCoeffs))
-        (algebraMap GenericBase L (kleinE2 genericKleinCoeffs)) (algebraMap K3 L (s i))).Splits := by
+      (q4 (algebraMap GenericBase L (q6 genericKleinCoeffs))
+        (algebraMap GenericBase L (q5 genericKleinCoeffs)) (algebraMap K3 L (s i))).Splits := by
     intro i
     apply hf_L_splits.of_dvd (Polynomial.map_ne_zero hf_sep.ne_zero)
     rw [hf_L_fact]
@@ -2348,25 +2348,25 @@ private lemma generic_klein_gal_equiv :
   have hδ_sqrt : ∀ i : Fin 3, ∃ rL : L, rL ^ 2 = algebraMap K3 L (δ i) := by
     intro i
     have hQs := hQ_L_splits i
-    have hcard2 : (kleinQuad (algebraMap GenericBase L (kleinE1 genericKleinCoeffs))
-        (algebraMap GenericBase L (kleinE2 genericKleinCoeffs)) (algebraMap K3 L (s i))).roots.card = 2 := by
-      rw [← hQs.natDegree_eq_card_roots, kleinQuad_natDegree]
-    have hne0 : 0 < (kleinQuad (algebraMap GenericBase L (kleinE1 genericKleinCoeffs))
-        (algebraMap GenericBase L (kleinE2 genericKleinCoeffs)) (algebraMap K3 L (s i))).roots.card :=
+    have hcard2 : (q4 (algebraMap GenericBase L (q6 genericKleinCoeffs))
+        (algebraMap GenericBase L (q5 genericKleinCoeffs)) (algebraMap K3 L (s i))).roots.card = 2 := by
+      rw [← hQs.natDegree_eq_card_roots, q34]
+    have hne0 : 0 < (q4 (algebraMap GenericBase L (q6 genericKleinCoeffs))
+        (algebraMap GenericBase L (q5 genericKleinCoeffs)) (algebraMap K3 L (s i))).roots.card :=
       hcard2 ▸ (by norm_num : 0 < 2)
     obtain ⟨α, hα⟩ := Multiset.exists_mem_of_ne_zero (Multiset.card_pos.mp hne0)
-    have hev : (kleinQuad (algebraMap GenericBase L (kleinE1 genericKleinCoeffs))
-        (algebraMap GenericBase L (kleinE2 genericKleinCoeffs)) (algebraMap K3 L (s i))).eval α = 0 :=
-      (Polynomial.mem_roots (kleinQuad_monic _ _ _).ne_zero).mp hα
+    have hev : (q4 (algebraMap GenericBase L (q6 genericKleinCoeffs))
+        (algebraMap GenericBase L (q5 genericKleinCoeffs)) (algebraMap K3 L (s i))).eval α = 0 :=
+      (Polynomial.mem_roots (q48 _ _ _).ne_zero).mp hα
     refine ⟨2 * α - algebraMap K3 L (s i), ?_⟩
-    simp only [kleinQuad, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow,
+    simp only [q4, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow,
       Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X] at hev
     simp only [δ, e1K3, e2K3, map_add, map_sub, map_mul, map_pow, map_ofNat]
-    have h1 : algebraMap K3 L (algebraMap GenericBase K3 (kleinE1 genericKleinCoeffs)) =
-        algebraMap GenericBase L (kleinE1 genericKleinCoeffs) :=
+    have h1 : algebraMap K3 L (algebraMap GenericBase K3 (q6 genericKleinCoeffs)) =
+        algebraMap GenericBase L (q6 genericKleinCoeffs) :=
       (IsScalarTower.algebraMap_apply GenericBase K3 L _).symm
-    have h2 : algebraMap K3 L (algebraMap GenericBase K3 (kleinE2 genericKleinCoeffs)) =
-        algebraMap GenericBase L (kleinE2 genericKleinCoeffs) :=
+    have h2 : algebraMap K3 L (algebraMap GenericBase K3 (q5 genericKleinCoeffs)) =
+        algebraMap GenericBase L (q5 genericKleinCoeffs) :=
       (IsScalarTower.algebraMap_apply GenericBase K3 L _).symm
     rw [h1, h2]
     linear_combination 4 * hev
@@ -2425,23 +2425,23 @@ private lemma generic_klein_gal_equiv :
     · rw [h2]
       nlinarith only [he1b.1, he1b.2, he2b.1, he2b.2, hr2_mem.1, hr2_mem.2]
   have hdvd3 : 3 ∣ Fintype.card R.Gal := by
-    have h := Polynomial.Gal.prime_degree_dvd_card hR_irr (by rw [kleinResolvent_natDegree]; decide)
+    have h := Polynomial.Gal.prime_degree_dvd_card hR_irr (by rw [q7]; decide)
     rw [Nat.card_eq_fintype_card] at h
-    simpa [R, kleinResolvent_natDegree] using h
+    simpa [R, q7] using h
   obtain ⟨g, hg_ord⟩ := exists_prime_orderOf_dvd_card 3 hdvd3
   have hR_root : ∀ m : Fin 3, s m ∈ R.rootSet K3 := fun m => by
-    rw [Polynomial.mem_rootSet_of_ne (kleinResolvent_monic _).ne_zero, Polynomial.aeval_def,
+    rw [Polynomial.mem_rootSet_of_ne (q9 _).ne_zero, Polynomial.aeval_def,
       Polynomial.eval₂_eq_eval_map, hs_prod, Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ m) (by simp)
   have hbij : Function.Bijective (fun m : Fin 3 => (⟨s m, hR_root m⟩ : R.rootSet K3)) := by
     refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨fun a b h => hs_inj (congrArg Subtype.val h), ?_⟩
     rw [Fintype.card_fin, Polynomial.card_rootSet_eq_natDegree hR_sep (Polynomial.SplittingField.splits R),
-      kleinResolvent_natDegree]
+      q7]
   let eR : Fin 3 ≃ R.rootSet K3 := Equiv.ofBijective _ hbij
   let actRootR (x : R.Gal) (r : R.rootSet K3) : R.rootSet K3 :=
     ⟨x r.1, by
-      have hr := (Polynomial.mem_rootSet_of_ne (kleinResolvent_monic _).ne_zero).mp r.2
-      rw [Polynomial.mem_rootSet_of_ne (kleinResolvent_monic _).ne_zero]
+      have hr := (Polynomial.mem_rootSet_of_ne (q9 _).ne_zero).mp r.2
+      rw [Polynomial.mem_rootSet_of_ne (q9 _).ne_zero]
       dsimp only [K3] at hr ⊢
       exact (Polynomial.aeval_algHom_apply x.toAlgHom r.1 _).trans (by rw [hr, map_zero])⟩
   let actPermHomR : R.Gal →* Equiv.Perm (R.rootSet K3) :=
@@ -2584,12 +2584,12 @@ private lemma generic_klein_gal_equiv :
     rintro ⟨w, hw⟩
     have hprod_eq : δ 0 * δ 1 * δ 2 = -((s 0 - s 1) * (s 1 - s 2) * (s 2 - s 0)) ^ 2 := by
       have hres : X ^ 3 - Polynomial.C e1K3 * X ^ 2 + Polynomial.C e2K3 * X -
-          Polynomial.C (algebraMap GenericBase K3 (kleinE3 genericKleinCoeffs)) =
+          Polynomial.C (algebraMap GenericBase K3 (q10 genericKleinCoeffs)) =
           ∏ i : Fin 3, (X - Polynomial.C (s i)) := by
-        simpa only [R, kleinResolvent, e1K3, e2K3, Polynomial.map_sub, Polynomial.map_add,
+        simpa only [R, q8, e1K3, e2K3, Polynomial.map_sub, Polynomial.map_add,
           Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C] using hs_prod
-      obtain ⟨he1, he2, _⟩ := resolvent_vieta hres
-      have hc := cubic_deriv_prod_eq s
+      obtain ⟨he1, he2, _⟩ := q30 hres
+      have hc := q36 s
       rw [← he1, ← he2] at hc
       exact hc
     have hφR_inj : Function.Injective φR := RingHom.injective φR.toRingHom
@@ -2622,8 +2622,8 @@ private lemma generic_klein_gal_equiv :
     · exact hδ_all_nsq
   have : FiniteDimensional GenericBase L := Polynomial.IsSplittingField.finiteDimensional L f
   have : FiniteDimensional K3 L := FiniteDimensional.right GenericBase K3 L
-  have h8 : 8 ≤ Module.finrank K3 L := kummer_three_step δ rL hrL hnsq
-  have h6 : Module.finrank GenericBase K3 = 6 := generic_resolvent_finrank
+  have h8 : 8 ≤ Module.finrank K3 L := q58 δ rL hrL hnsq
+  have h6 : Module.finrank GenericBase K3 = 6 := q41
   have htower : Module.finrank GenericBase L = Module.finrank GenericBase K3 * Module.finrank K3 L :=
     (Module.finrank_mul_finrank GenericBase K3 L).symm
   have h48_le : 48 ≤ Nat.card f.Gal := by
@@ -2644,7 +2644,7 @@ section
 open OMA.P_mo_269299 OMA.S_mo_269299
 
 theorem OMA.solution : type_of% @OMA.S_mo_269299.main := by
-  refine ⟨?_, genericKleinPoly_separable, generic_klein_gal_equiv, ⟨octEquiv⟩⟩
+  refine ⟨?_, q26, q44, ⟨q75⟩⟩
   intro a ha0 ha65 hk f hf_sep
   let aq : Fin 7 → ℚ := fun i => (a i : ℚ)
   have haq0 : aq 0 ≠ 0 := Int.cast_ne_zero.mpr ha0
@@ -2655,11 +2655,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_269299.main := by
   have hembed : ∃ φ : f.Gal →* OctahedralSubgroup, Function.Injective φ := by
     by_cases ha6 : a 6 = 0
     · have ha5 : a 5 ≠ 0 := ha65.resolve_left (not_not.mpr ha6)
-      exact klein_gal_embeds_of_a6_eq_zero aq haq0 (Int.cast_eq_zero.mpr ha6)
+      exact q32 aq haq0 (Int.cast_eq_zero.mpr ha6)
         (Int.cast_ne_zero.mpr ha5) haqk hf_sep
-    · exact (klein_resolvent_splits_and_embeds aq haq0 (Int.cast_ne_zero.mpr ha6) haqk hf_sep).2
+    · exact (q14 aq haq0 (Int.cast_ne_zero.mpr ha6) haqk hf_sep).2
   rcases hembed with ⟨φ, hφ⟩
-  exact ⟨@Group.isSolvable_of_isSolvable_injective _ _ _ _ φ hφ oct_isSolvable, φ, hφ⟩
+  exact ⟨@Group.isSolvable_of_isSolvable_injective _ _ _ _ φ hφ q61, φ, hφ⟩
 
 end
 
