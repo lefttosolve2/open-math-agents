@@ -318,7 +318,14 @@ lemma not_six {p q : ℕ} (lo : 105667 ≤ p) (ord : p ≤ q) (hi : q ≤ 191000
     omega
   have hd : 27732630241 ∣ (157 * p - 16588800) * (157 * q - 16588800) :=
     ⟨9923, eqn⟩
-  rcases large_prime.dvd_mul.mp hd with ⟨k, hk⟩ | ⟨k, hk⟩ <;> omega
+  have none : ∀ x : ℕ, 105667 ≤ x → x ≤ 191000000 → ¬ 27732630241 ∣ 157 * x - 16588800 := by
+    clear hd eqn he
+    intro x a b h
+    obtain ⟨k, hk⟩ := h
+    have one : k = 1 := by omega
+    rw [one] at hk
+    omega
+  exact (large_prime.dvd_mul.mp hd).elim (none p lo (ord.trans hi)) (none q (lo.trans ord) hi)
 
 set_option maxHeartbeats 1000000 in
 lemma pieces {p E : ℕ} (lo : 105667 ≤ p) (hi : p ≤ 211323)
@@ -514,8 +521,7 @@ lemma tail {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime)
   rw [e1, e2, pow_one, pow_one] at bound ⊢
   have hi : q ≤ 191000000 := by
     have l := Nat.mul_le_mul_right q (Nat.mul_le_mul_left 49766871 lo)
-    rw [mul_assoc] at l bound
-    omega
+    exact le_of_not_gt (fun bigq => by linarith only [l, bound, bigq])
   exact two_primes hp hq lo lt hi
 
 
