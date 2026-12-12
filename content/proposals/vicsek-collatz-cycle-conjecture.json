@@ -1,0 +1,19 @@
+{
+  "id": "vicsek-collatz-cycle-conjecture",
+  "title": "Vicsek Collatz Cycle Conjecture",
+  "statement": "For a positive integer $n$ let $r$ be the unique remainder in $0,1,\\ldots,4$ when dividing $n$ by 5. Define $T(n)=(a_r n+b_r)/5$ with $a=(1,7,8,9,1)$ and $b=(0,23,29,13,21)$, indexed starting at residue zero. Write $T^0(n)=n$ and $T^{k+1}(n)=T(T^k(n))$ for nonnegative integers $k$. Does every positive integer $n$ admit a nonnegative integer $k$ with $T^k(n)=1$? Equivalently, does every positive orbit enter the cycle $1\\to 6\\to 13\\to 26\\to 41\\to 62\\to 105\\to 21\\to 34\\to 11\\to 20\\to 4\\to 5\\to 1$?",
+  "why_open": "Ilakkuvaselvi Manoharan posed the universal-entry claim for the Vicsek fractal row in Section 1 of Seven Fractal-Inspired Collatz Maps (2026). The listed cycle has least period 13 by direct substitution. Section 3 reports exact entry for all starts from 1 through 1,000,000 and excludes all other positive cycles of period at most six by residue-word enumeration. It remains open whether every positive orbit enters the listed cycle.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/seven-fractal-inspired-collatz-maps",
+    "https://doi.org/10.5281/zenodo.25025064"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
