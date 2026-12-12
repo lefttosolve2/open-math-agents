@@ -1,41 +1,22 @@
 import OMAStatements.S_oeis_a024187
-import Mathlib
-open OMA.S_oeis_a024187 Polynomial
 
-theorem d : ∀ m k, k < 3 → rStirling 3 m k = 0 := by
-  intro m
-  induction m with
-  | zero => intro k f; simp [rStirling]; omega
-  | succ m c =>
-    intro k f
-    cases k with
-    | zero => simp [rStirling, c 0 (by omega)]
-    | succ k => simp [rStirling, c (k+1) f, c k (by omega)]
-
-theorem b : ∀ m j, rStirling 3 m (j + 3) =
-    (∏ i ∈ Finset.range m, (X + C (3 + i) : ℕ[X])).coeff j := by
-  intro m
-  induction m with
-  | zero => intro j; cases j <;> simp [rStirling, Polynomial.coeff_one]
-  | succ m c =>
-    intro j
-    rw [Finset.prod_range_succ, mul_add, coeff_add, coeff_mul_C]
-    have g : rStirling 3 (m+1) (j+3) = (3+m) * rStirling 3 m (j+3) + rStirling 3 m (j+2) := rfl
-    rw [g, c j]
-    cases j with
-    | zero => simp [d m 2 (by norm_num)]; ring
-    | succ j => rw [coeff_mul_X, ← c j]; ring
+-- Adapted from the upstream generating polynomial proof
+-- https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a024187.lean
+-- Starting with X³ puts the Stirling index at its actual degree, so one
+-- coefficient induction also handles all three vanishing low degrees.
+open OMA.S_oeis_a024187 Polynomial Finset
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a024187.main := by
-  intro n i
-  unfold a A001711
-  have h := Finset.prod_X_add_C_coeff (Finset.Icc 3 (n+3)) (fun i => (i:ℕ)) (k := 1)
-    (by simp)
-  have j : (Finset.Icc 3 (n + 3)).card = n + 1 := by simp
-  rw [j] at h
-  simp only [Nat.add_sub_cancel] at h
-  rw [← h, show (4:ℕ) = 1 + 3 from rfl, b,
-    show Finset.Icc 3 (n+3) = Finset.Ico 3 (3 + (n+1)) by ext; simp; omega,
-    Finset.prod_Ico_eq_prod_range]
-  simp
-
+  have h (m k : ℕ) : rStirling 3 m k =
+      (X ^ 3 * ∏ i ∈ Icc 3 (m+2), (X + C i : ℕ[X])).coeff k := by
+    induction m generalizing k with
+    | zero => simp [rStirling, coeff_X_pow]
+    | succ m ih =>
+      rw [show m.succ + 2 = m+2+1 from rfl, prod_Icc_succ_top (show 3 ≤ m+2+1 by omega),
+        ← mul_assoc, mul_add]
+      cases k <;>
+        simp only [rStirling, ih, coeff_add, coeff_mul_X_zero, coeff_mul_X, coeff_mul_C] <;> ring
+  intro n _
+  rw [A001711, h, show (4 : ℕ) = 1+3 from rfl, coeff_X_pow_mul]
+  simpa [a, Nat.add_assoc] using
+    (prod_X_add_C_coeff (Icc 3 (n+3)) (fun i => i) (k := 1) (by simp)).symm

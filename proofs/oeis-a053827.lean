@@ -1,26 +1,15 @@
 import OMAStatements.S_oeis_a053827
 
-/-!
-Original solution: @agchua. Shorter version of the same argument: a(n) = n % 6 + a(n / 6), so by
-induction on m, a(6^m + j) = 1 + a(j) for j < 6^m. Take K = n, since n < 6^n.
--/
-
-open OMA.S_oeis_a053827 in
+-- Original proof by @agchua. Use digit concatenation at the digit-length threshold. Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a053827.lean (via LTS Wiki)
+open OMA.S_oeis_a053827
 theorem OMA.solution : type_of% @OMA.S_oeis_a053827.main := by
-  have s (n : ℕ) : a n = n % 6 + a (n / 6) := by
-    rcases n.eq_zero_or_pos with rfl | h
-    · rfl
-    simp [a, Nat.digits_def' (by norm_num : 1 < 6) h]
-  have t (m : ℕ) : ∀ j < 6 ^ m, a (6 ^ m + j) = 1 + a j := by
-    induction m with
-    | zero => intro j hj; obtain rfl : j = 0 := by omega
-              simp [a]
-    | succ m ih =>
-      intro j hj
-      rw [pow_succ] at *
-      rw [s, s j, show (6 ^ m * 6 + j) / 6 = 6 ^ m + j / 6 by omega, ih _ (by omega)]
-      omega
   intro n _
-  refine ⟨n, fun k hk => ?_⟩
-  have := (Nat.lt_pow_self (by norm_num : 1 < 6) : n < 6 ^ n).trans_le (Nat.pow_le_pow_right (by norm_num) hk)
-  exact ⟨by omega, t k _ (by omega)⟩
+  have hb : 1 < 6 := by decide
+  refine ⟨(Nat.digits 6 (n-1)).length, fun k hk => ?_⟩
+  have bound := (Nat.lt_base_pow_length_digits (m := n-1) hb).trans_le
+    (Nat.pow_le_pow_right (by decide) hk)
+  obtain ⟨r,rfl⟩ := Nat.exists_eq_add_of_le hk
+  refine ⟨by omega, ?_⟩
+  have h := Nat.digits_append_zeroes_append_digits (n := n-1) (k := r) (m := 1) hb (by decide)
+  rw [rowEntry, A173526, a, a, add_comm, ← mul_one (6 ^ _), ← h]
+  simp [add_comm]
