@@ -14,8 +14,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_448418.main := by
   have hbddM : BddAbove ((fun x => |f x|) '' Set.Icc 0 a) :=
     (isCompact_Icc.image (continuous_abs.comp hf)).bddAbove
   have hvar : ∀ t y, y ∈ Set.Icc t (t + δ) →
-      |f t - f y| ≤ OMA.S_mo_448418.variation f t δ := by
-    intro t y hy
+      |f y - f t| ≤ OMA.S_mo_448418.variation f t δ := fun t y hy => by
+    rw [abs_sub_comm]
     exact le_csSup ((isCompact_Icc.image (continuous_abs.comp
       (continuous_const.sub hf))).bddAbove) ⟨y, hy, rfl⟩
   have hchain : ∀ i : ℕ, |f ((i : ℝ) * δ) - f 0| ≤
@@ -28,18 +28,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_448418.main := by
       have h1 := hvar ((i : ℝ) * δ) (((i + 1 : ℕ) : ℝ) * δ)
         ⟨by push_cast; nlinarith, by push_cast; nlinarith⟩
       have h2 := abs_sub_le (f (((i + 1 : ℕ) : ℝ) * δ)) (f ((i : ℝ) * δ)) (f 0)
-      have h3 := abs_sub_comm (f ((i : ℝ) * δ)) (f (((i + 1 : ℕ) : ℝ) * δ))
       linarith
   have hpt : ∀ i : ℕ, ∀ x, (i : ℝ) * δ ≤ x → x ≤ (i : ℝ) * δ + δ →
       |f x - f 0| ≤ ∑ j ∈ Finset.range (i + 1),
         OMA.S_mo_448418.variation f ((j : ℝ) * δ) δ := by
     intro i x h1 h2
     rw [Finset.sum_range_succ]
-    have h3 := hvar ((i : ℝ) * δ) x ⟨h1, h2⟩
-    have h4 := hchain i
-    have h5 := abs_sub_le (f x) (f ((i : ℝ) * δ)) (f 0)
-    have h6 := abs_sub_comm (f x) (f ((i : ℝ) * δ))
-    linarith
+    linarith [hvar ((i : ℝ) * δ) x ⟨h1, h2⟩, hchain i, abs_sub_le (f x) (f ((i : ℝ) * δ)) (f 0)]
   have hcell : ∀ i ∈ Finset.Ico k n, |∫ x in u i..u (i + 1), f x - f 0| ≤
       (u (i + 1) - u i) * min (M + |f 0|) (∑ j ∈ Finset.range (i + 1),
         OMA.S_mo_448418.variation f ((j : ℝ) * δ) δ) := by
@@ -59,18 +54,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_448418.main := by
       rw [hu] at hx1 hx2
       have hxc : x ≤ c := le_trans hx2 (min_le_left _ _)
       have hxi : x ≤ ((i + 1 : ℕ) : ℝ) * δ := le_trans hx2 (min_le_right _ _)
-      have hix : (i : ℝ) * δ < x := by
-        rcases min_lt_iff.1 hx1 with h | h
-        · linarith
-        · exact h
-      have hi0 : (0 : ℝ) ≤ (i : ℝ) * δ := by positivity
-      have h0 : 0 ≤ x := by linarith
+      have hix := (min_lt_iff.1 hx1).resolve_left (not_lt.2 hxc)
+      have h0 : 0 ≤ x := by have : (0 : ℝ) ≤ (i : ℝ) * δ := by positivity
+                            linarith
       rw [Real.norm_eq_abs]
-      refine le_min ?_ (hpt i x hix.le (by push_cast at hxi; nlinarith))
-      have hM : |f x| ≤ M := le_csSup hbddM ⟨x, ⟨h0, le_trans hxc hca⟩, rfl⟩
-      rw [abs_le]
-      constructor <;> linarith [neg_abs_le (f x), le_abs_self (f x), neg_abs_le (f 0),
-        le_abs_self (f 0)]
+      exact le_min ((abs_sub _ _).trans (add_le_add (le_csSup hbddM ⟨x, ⟨h0, hxc.trans hca⟩, rfl⟩)
+        le_rfl)) (hpt i x hix.le (by push_cast at hxi; nlinarith))
   have hint : ∀ i ∈ Set.Ico k n, IntervalIntegrable (fun x => f x - f 0)
       MeasureTheory.volume (u i) (u (i + 1)) :=
     fun i _ => (hf.sub continuous_const).intervalIntegrable _ _
