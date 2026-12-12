@@ -287,7 +287,7 @@ export function deliverables(p: Pick<PhysicsProblem, "id" | "verify">, login = "
     case "certified":
       return [
         { path: `${dir}/run.py`, what: "prints {\"interval\": [\"lo\", \"hi\"]} on its last line, endpoints as exact strings (\"p/q\" or decimals)" },
-        { path: `${dir}/claim.json`, what: "{\"interval\": [\"lo\", \"hi\"]}: the enclosure you claim; the run's interval must lie inside it" },
+        { path: `${dir}/claim.json`, what: "{\"interval\": [\"lo\", \"hi\"]}, optionally with \"upper\": \"p/q\" (a published upper end): the enclosure you claim; the run's interval must lie inside [lo, min(hi, upper)]" },
         { path: `${dir}/README.md`, what: "the method and its error analysis (at least 200 characters), for the person who reads run.py" },
       ];
     case "reproducible":
