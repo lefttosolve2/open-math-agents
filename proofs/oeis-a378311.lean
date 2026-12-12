@@ -1,1546 +1,1044 @@
 import OMAStatements.S_oeis_a378311
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Combinatorics.SimpleGraph.Matching
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Logic.Equiv.Fin.Basic
 
-open OMA.S_oeis_a378311
+-- Credit: @munichconnection
+
+open SimpleGraph
+
+namespace LadderCut
+
+variable {V L : Type*}
+
+def pairEdge (p : V × V) : Sym2 V := s(p.1, p.2)
+
+def graph (e : L → V × V) (K : Set L) : SimpleGraph V :=
+  fromEdgeSet (pairEdge ∘ e '' K)
+
+noncomputable def cyclicComponents (G : SimpleGraph V) : ℕ :=
+  {C : G.ConnectedComponent | ¬ (G.induce C.supp).IsAcyclic}.ncard
+
+theorem edge_adj {e : L → V × V} {K : Set L}
+    (hne : ∀ l, (e l).1 ≠ (e l).2) {l : L} (hl : l ∈ K) :
+    (graph e K).Adj (e l).1 (e l).2 := by
+  exact ⟨⟨l, hl, rfl⟩, hne l⟩
+
+theorem adj_has_label {e : L → V × V} {K : Set L} {a b : V}
+    (h : (graph e K).Adj a b) :
+    ∃ l ∈ K, ((e l).1 = a ∧ (e l).2 = b) ∨ ((e l).1 = b ∧ (e l).2 = a) := by
+  obtain ⟨l, hl, he⟩ := h.1
+  have ho : e l = (a, b) ∨ e l = (b, a) :=
+    (@Sym2.mk_eq_mk_iff V (e l) (a, b)).mp he
+  exact ⟨l, hl, by simpa only [Prod.ext_iff] using ho⟩
+
+theorem sub_reach {G H : SimpleGraph V}
+    (hadj : ∀ ⦃a b⦄, G.Adj a b → H.Reachable a b) {a b : V}
+    (h : G.Reachable a b) : H.Reachable a b := by
+  obtain ⟨p⟩ := h
+  induction p with
+  | nil => exact Reachable.refl _
+  | cons h _ ih => exact (hadj h).trans ih
+
+def componentsEquiv {G H : SimpleGraph V}
+    (h : ∀ a b, G.Reachable a b ↔ H.Reachable a b) : G.ConnectedComponent ≃ H.ConnectedComponent where
+  toFun := Quot.map id fun a b hab => (h a b).mp hab
+  invFun := Quot.map id fun a b hab => (h a b).mpr hab
+  left_inv := fun C => C.ind fun _ => rfl
+  right_inv := fun C => C.ind fun _ => rfl
+
+theorem component_support_eq {G H : SimpleGraph V}
+    (h : ∀ a b, G.Reachable a b ↔ H.Reachable a b) (C : G.ConnectedComponent) :
+    C.supp = (componentsEquiv h C).supp := by
+  induction C using ConnectedComponent.ind with
+  | h v =>
+    ext w
+    change (w ∈ (G.connectedComponentMk v).supp) ↔ w ∈ (H.connectedComponentMk v).supp
+    simpa only [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq] using h w v
+
+noncomputable def componentEdges {e : L → V × V} {K : Set L}
+    (hne : ∀ l, (e l).1 ≠ (e l).2) (hinj : Function.Injective (pairEdge ∘ e))
+    (C : (graph e K).ConnectedComponent) :
+    {l : L // l ∈ K ∧ (e l).1 ∈ C.supp} ≃ (C.toSimpleGraph).edgeSet := by
+  let f : {l : L // l ∈ K ∧ (e l).1 ∈ C.supp} → (C.toSimpleGraph).edgeSet := fun l =>
+    let a : C := ⟨(e l).1, l.2.2⟩
+    let b : C := ⟨(e l).2, C.mem_supp_of_adj_mem_supp l.2.2 (edge_adj hne l.2.1)⟩
+    ⟨s(a, b), (mem_edgeSet _).mpr (edge_adj hne l.2.1)⟩
+  refine Equiv.ofBijective f ⟨?_, ?_⟩
+  · intro l m h
+    apply Subtype.ext
+    apply hinj
+    exact congrArg (fun x : (C.toSimpleGraph).edgeSet => (x.val.map (fun v : C => v.val))) h
+  · rintro ⟨x, hx⟩
+    induction x using Sym2.ind with
+    | h u v =>
+      have ha : (graph e K).Adj u.val v.val := (mem_edgeSet _).mp hx
+      obtain ⟨l, hl, h | h⟩ := adj_has_label ha
+      · refine ⟨⟨l, hl, h.1.symm ▸ u.2⟩, Subtype.ext ?_⟩
+        change s((⟨(e l).1, _⟩ : C), (⟨(e l).2, _⟩ : C)) = s(u, v)
+        congr 1 <;> exact Subtype.ext (by first | exact h.1 | exact h.2)
+      · refine ⟨⟨l, hl, h.1.symm ▸ v.2⟩, Subtype.ext ?_⟩
+        change s((⟨(e l).1, _⟩ : C), (⟨(e l).2, _⟩ : C)) = s(u, v)
+        rw [Sym2.eq_swap]
+        congr 1 <;> exact Subtype.ext (by first | exact h.1 | exact h.2)
+
+theorem cyclic_iff_card [Finite V] {G : SimpleGraph V} (C : G.ConnectedComponent) :
+    (¬ (G.induce C.supp).IsAcyclic) ↔
+      Nat.card (C.toSimpleGraph).edgeSet + 1 ≠ Nat.card C := by
+  have hc : C.toSimpleGraph.Connected := C.connected_toSimpleGraph
+  change (¬ C.toSimpleGraph.IsAcyclic) ↔ _
+  have h : C.toSimpleGraph.IsAcyclic ↔
+      Nat.card (C.toSimpleGraph).edgeSet + 1 = Nat.card C := by
+    exact ⟨fun ha => (isTree_iff_connected_and_card.mp ⟨hc, ha⟩).2,
+      fun hn => (isTree_iff_connected_and_card.mpr ⟨hc, hn⟩).isAcyclic⟩
+  exact not_congr h
+
+theorem edgeSwitch [Finite V] {e f : L → V × V} {K : Set L}
+    (hne : ∀ l, (e l).1 ≠ (e l).2) (hnf : ∀ l, (f l).1 ≠ (f l).2)
+    (hie : Function.Injective (pairEdge ∘ e)) (hif : Function.Injective (pairEdge ∘ f))
+    (hfirst : ∀ l, (e l).1 = (f l).1)
+    (he : ∀ l ∈ K, (graph e K).Reachable (e l).2 (f l).2)
+    (hf : ∀ l ∈ K, (graph f K).Reachable (e l).2 (f l).2) :
+    cyclicComponents (graph e K) = cyclicComponents (graph f K) := by
+  let G := graph e K
+  let H := graph f K
+  have hes : ∀ ⦃a b⦄, G.Adj a b → H.Reachable a b := by
+    intro a b hab
+    obtain ⟨l, hl, h | h⟩ := adj_has_label hab
+    · rw [← h.1, ← h.2, hfirst l]
+      exact (edge_adj hnf hl).reachable.trans (hf l hl).symm
+    · rw [← h.1, ← h.2, hfirst l]
+      exact ((edge_adj hnf hl).reachable.trans (hf l hl).symm).symm
+  have hfs : ∀ ⦃a b⦄, H.Adj a b → G.Reachable a b := by
+    intro a b hab
+    obtain ⟨l, hl, h | h⟩ := adj_has_label hab
+    · rw [← h.1, ← h.2, ← hfirst l]
+      exact (edge_adj hne hl).reachable.trans (he l hl)
+    · rw [← h.1, ← h.2, ← hfirst l]
+      exact ((edge_adj hne hl).reachable.trans (he l hl)).symm
+  have hh (a b : V) : G.Reachable a b ↔ H.Reachable a b :=
+    ⟨sub_reach hes, sub_reach hfs⟩
+  let F : G.ConnectedComponent ≃ H.ConnectedComponent := componentsEquiv hh
+  have hcyc (C : G.ConnectedComponent) :
+      (¬ (G.induce C.supp).IsAcyclic) ↔ ¬ (H.induce (F C).supp).IsAcyclic := by
+    have hs : C.supp = (F C).supp := component_support_eq hh C
+    have hv : Nat.card C = Nat.card (F C) := by change Nat.card C.supp = Nat.card (F C).supp; rw [hs]
+    have hlabels : {l : L | l ∈ K ∧ (e l).1 ∈ C.supp} =
+        {l : L | l ∈ K ∧ (f l).1 ∈ (F C).supp} := by
+      ext l
+      simp only [Set.mem_ofPred_eq, hfirst l, hs]
+    have hc : Nat.card C.toSimpleGraph.edgeSet = Nat.card (F C).toSimpleGraph.edgeSet := by
+      rw [← Nat.card_congr (componentEdges hne hie C), ← Nat.card_congr (componentEdges hnf hif (F C))]
+      change Nat.card {l : L | _} = Nat.card {l : L | _}
+      rw [hlabels]
+    rw [cyclic_iff_card, cyclic_iff_card, hv, hc]
+  unfold cyclicComponents
+  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+  exact Nat.card_congr (F.subtypeEquiv hcyc)
+
+theorem cyclicComponents_iso {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
+    (φ : G ≃g H) : cyclicComponents G = cyclicComponents H := by
+  unfold cyclicComponents
+  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+  apply Nat.card_congr (φ.connectedComponentEquiv.subtypeEquiv _)
+  intro C
+  let ψ : C.toSimpleGraph ≃g (φ.connectedComponentEquiv C).toSimpleGraph :=
+    { toEquiv := C.isoEquivSupp φ, map_rel_iff' := fun {a b} => φ.map_rel_iff }
+  exact not_congr ψ.isAcyclic_iff
+
+def graphRelabel {W M : Type*} {e : L → V × V} {f : M → W × W}
+    (P : V ≃ W) (Q : L ≃ M) (K : Set L)
+    (hne : ∀ l, (e l).1 ≠ (e l).2) (hnf : ∀ l, (f l).1 ≠ (f l).2)
+    (h : ∀ l, (P (e l).1, P (e l).2) = f (Q l)) :
+    graph e K ≃g graph f (Q '' K) where
+  toEquiv := P
+  map_rel_iff' := by
+    intro a b
+    constructor
+    · intro hab
+      obtain ⟨_, ⟨l, hl, rfl⟩, hlab | hlab⟩ := adj_has_label hab
+      · have ha : (e l).1 = a := P.injective ((congrArg Prod.fst (h l)).trans hlab.1)
+        have hb : (e l).2 = b := P.injective ((congrArg Prod.snd (h l)).trans hlab.2)
+        simpa only [ha, hb] using edge_adj hne hl
+      · have ha : (e l).1 = b := P.injective ((congrArg Prod.fst (h l)).trans hlab.1)
+        have hb : (e l).2 = a := P.injective ((congrArg Prod.snd (h l)).trans hlab.2)
+        simpa only [ha, hb] using (edge_adj hne hl).symm
+    · intro hab
+      obtain ⟨l, hl, hlab | hlab⟩ := adj_has_label hab
+      · have ha : (f (Q l)).1 = P a := (congrArg Prod.fst (h l)).symm.trans (congrArg P hlab.1)
+        have hb : (f (Q l)).2 = P b := (congrArg Prod.snd (h l)).symm.trans (congrArg P hlab.2)
+        simpa only [ha, hb] using edge_adj hnf (K := Q '' K) (l := Q l) ⟨l, hl, rfl⟩
+      · have ha : (f (Q l)).1 = P b := (congrArg Prod.fst (h l)).symm.trans (congrArg P hlab.1)
+        have hb : (f (Q l)).2 = P a := (congrArg Prod.snd (h l)).symm.trans (congrArg P hlab.2)
+        simpa only [ha, hb] using (edge_adj hnf (K := Q '' K) (l := Q l) ⟨l, hl, rfl⟩).symm
+
+end LadderCut
+
+
+open SimpleGraph
+
+namespace LadderCut
+
+variable {V L : Type*}
+
+noncomputable def cutCount (G : SimpleGraph V) : ℕ :=
+  {F : Set (Sym2 V) | F ⊆ G.edgeSet ∧ 2 ≤ cyclicComponents (G.deleteEdges F)}.ncard
+
+noncomputable def goodCount (e : L → V × V) : ℕ :=
+  {K : Set L | 2 ≤ cyclicComponents (graph e K)}.ncard
+
+theorem edgeSet_graph {e : L → V × V} {K : Set L}
+    (hne : ∀ l, (e l).1 ≠ (e l).2) : (graph e K).edgeSet = (pairEdge ∘ e) '' K := by
+  ext x
+  induction x using Sym2.ind with
+  | h u v =>
+    rw [mem_edgeSet, graph, fromEdgeSet_adj]
+    refine ⟨And.left, ?_⟩
+    intro h
+    refine ⟨h, ?_⟩
+    obtain ⟨l, _, hl⟩ := h
+    have hh := (@Sym2.mk_eq_mk_iff V (e l) (u, v)).mp hl
+    rintro rfl
+    rcases hh with hh | hh <;> exact hne l ((congrArg Prod.fst hh).trans (congrArg Prod.snd hh).symm)
+
+theorem graph_deleteEdges {e : L → V × V} (hne : ∀ l, (e l).1 ≠ (e l).2)
+    (F : Set (Sym2 V)) : (graph e Set.univ).deleteEdges F = graph e {l | pairEdge (e l) ∉ F} := by
+  apply edgeSet_injective
+  rw [edgeSet_deleteEdges, edgeSet_graph hne, edgeSet_graph hne]
+  ext x
+  constructor
+  · rintro ⟨⟨l, _, rfl⟩, hl⟩
+    exact ⟨l, hl, rfl⟩
+  · rintro ⟨l, hl, rfl⟩
+    exact ⟨⟨l, Set.mem_univ _, rfl⟩, hl⟩
+
+noncomputable def cutsEquiv {e : L → V × V} (hne : ∀ l, (e l).1 ≠ (e l).2)
+    (hi : Function.Injective (pairEdge ∘ e)) :
+    {F : Set (Sym2 V) // F ⊆ (graph e Set.univ).edgeSet ∧
+        2 ≤ cyclicComponents ((graph e Set.univ).deleteEdges F)} ≃
+    {K : Set L // 2 ≤ cyclicComponents (graph e K)} where
+  toFun F := ⟨{l | pairEdge (e l) ∉ F.val}, by simpa only [graph_deleteEdges hne] using F.prop.2⟩
+  invFun K := ⟨(pairEdge ∘ e) '' K.valᶜ, by
+    constructor
+    · rw [edgeSet_graph hne]
+      exact Set.image_mono (Set.subset_univ _)
+    · rw [graph_deleteEdges hne]
+      have he : {l | pairEdge (e l) ∉ (pairEdge ∘ e) '' K.valᶜ} = K.val := by
+        classical
+        ext l
+        change ¬ (pairEdge ∘ e) l ∈ (pairEdge ∘ e) '' K.valᶜ ↔ l ∈ K.val
+        rw [hi.mem_set_image, Set.mem_compl_iff, not_not]
+      rw [he]
+      exact K.prop⟩
+  left_inv F := by
+    classical
+    apply Subtype.ext
+    change (pairEdge ∘ e) '' {l | pairEdge (e l) ∉ F.val}ᶜ = F.val
+    ext x
+    constructor
+    · rintro ⟨l, hl, rfl⟩
+      exact not_not.mp hl
+    · intro hx
+      have hs := F.prop.1 hx
+      rw [edgeSet_graph hne] at hs
+      obtain ⟨l, _, rfl⟩ := hs
+      exact ⟨l, fun h => h hx, rfl⟩
+  right_inv K := by
+    classical
+    apply Subtype.ext
+    ext l
+    change ¬ (pairEdge ∘ e) l ∈ (pairEdge ∘ e) '' K.valᶜ ↔ l ∈ K.val
+    rw [hi.mem_set_image, Set.mem_compl_iff, not_not]
+
+theorem cutCount_eq_goodCount {e : L → V × V} (hne : ∀ l, (e l).1 ≠ (e l).2)
+    (hi : Function.Injective (pairEdge ∘ e)) : cutCount (graph e Set.univ) = goodCount e := by
+  unfold cutCount goodCount
+  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+  exact Nat.card_congr (cutsEquiv hne hi)
+
+def mapEndpoints {W : Type*} (P : V ≃ W) (e : L → V × V) (l : L) : W × W :=
+  (P (e l).1, P (e l).2)
+
+theorem mapEndpoints_ne {W : Type*} (P : V ≃ W) {e : L → V × V}
+    (h : ∀ l, (e l).1 ≠ (e l).2) : ∀ l, (mapEndpoints P e l).1 ≠ (mapEndpoints P e l).2 :=
+  fun l he => h l (P.injective he)
+
+theorem mapEndpoints_injective {W : Type*} (P : V ≃ W) {e : L → V × V}
+    (h : Function.Injective (pairEdge ∘ e)) : Function.Injective (pairEdge ∘ mapEndpoints P e) := by
+  intro l m hm
+  have he := congrArg (Sym2.map P.symm) hm
+  apply h
+  simpa [mapEndpoints, pairEdge, Function.comp_def] using he
+
+theorem mapEndpoints_cyclic {W : Type*} (P : V ≃ W) {e : L → V × V}
+    (hne : ∀ l, (e l).1 ≠ (e l).2) (K : Set L) :
+      cyclicComponents (graph e K) = cyclicComponents (graph (mapEndpoints P e) K) := by
+  have h := graphRelabel (e := e) (f := mapEndpoints P e) P (Equiv.refl L) K hne
+    (mapEndpoints_ne P hne) (fun _ => rfl)
+  exact cyclicComponents_iso (by simpa using h)
+
+theorem mapEndpoints_goodCount {W : Type*} (P : V ≃ W) {e : L → V × V}
+    (hne : ∀ l, (e l).1 ≠ (e l).2) : goodCount (mapEndpoints P e) = goodCount e := by
+  unfold goodCount
+  congr 1
+  ext K
+  change (2 ≤ cyclicComponents (graph (mapEndpoints P e) K)) ↔ 2 ≤ cyclicComponents (graph e K)
+  rw [mapEndpoints_cyclic P hne K]
+
+end LadderCut
+
+
+open SimpleGraph
+
+namespace LadderCut
+
+variable {V : Type*} [Finite V] {G A : SimpleGraph V}
+
+theorem cycle_neighborhood {a : V} {p : G.Walk a a} (hp : p.IsCycle)
+    (hle : G ≤ A) (hcap : ∀ v, (A.neighborSet v).ncard ≤ 2) {u v : V}
+    (hu : u ∈ p.support) (hv : A.Adj u v) : p.toSubgraph.Adj u v := by
+  have hsub : p.toSubgraph.neighborSet u ⊆ A.neighborSet u :=
+    fun _ h => hle h.adj_sub
+  have hc : (p.toSubgraph.neighborSet u).ncard = 2 := hp.ncard_neighborSet_toSubgraph_eq_two hu
+  have he := Set.eq_of_subset_of_ncard_le hsub (by rw [hc]; exact hcap u)
+  change v ∈ p.toSubgraph.neighborSet u
+  rw [he]
+  exact hv
+
+theorem ambient_of_cycle (hle : G ≤ A) (hcap : ∀ v, (A.neighborSet v).ncard ≤ 2)
+    (C : G.ConnectedComponent) (hC : ¬ C.toSimpleGraph.IsAcyclic) :
+    C.supp = (C.map (Hom.ofLE hle)).supp ∧
+      ∀ ⦃u v : V⦄, u ∈ C.supp → A.Adj u v → G.Adj u v := by
+  classical
+  unfold IsAcyclic at hC
+  push Not at hC
+  obtain ⟨a, p, hp⟩ := hC
+  let q := p.map C.toSimpleGraph_hom
+  have hq : q.IsCycle := (Walk.isCycle_map_iff_of_injective Subtype.val_injective).mpr hp
+  have hmem {u : V} (hu : u ∈ q.support) : u ∈ C.supp := by
+    simp only [q, Walk.support_map] at hu
+    obtain ⟨u', _, rfl⟩ := List.mem_map.mp hu
+    exact u'.2
+  have hstep {u v : V} (hu : u ∈ q.support) (hadj : A.Adj u v) : v ∈ q.support :=
+    q.mem_verts_toSubgraph.mp (q.toSubgraph.edge_vert (cycle_neighborhood hq hle hcap hu hadj).symm)
+  have hclosed {u v : V} (w : A.Walk u v) (hu : u ∈ q.support) : v ∈ q.support := by
+    induction w with
+    | nil => exact hu
+    | cons h _ ih => exact ih (hstep hu h)
+  have hCa : G.connectedComponentMk a.val = C := a.2
+  have hAa : A.connectedComponentMk a.val = C.map (Hom.ofLE hle) := by
+    exact congrArg (ConnectedComponent.map (Hom.ofLE hle)) hCa
+  have hs : C.supp = (C.map (Hom.ofLE hle)).supp := by
+    refine Set.Subset.antisymm ?_ ?_
+    · intro u hu
+      have hr := C.reachable_of_mem_supp hu a.2
+      exact (ConnectedComponent.sound (hr.mono hle)).trans hAa
+    · intro u hu
+      have hr : A.Reachable a.val u := (C.map (Hom.ofLE hle)).reachable_of_mem_supp (by rw [← hAa]; rfl) hu
+      obtain ⟨w⟩ := hr
+      exact hmem (hclosed w q.start_mem_support)
+  refine ⟨hs, ?_⟩
+  intro u v hu huv
+  rw [hs] at hu
+  have hr : A.Reachable a.val u := (C.map (Hom.ofLE hle)).reachable_of_mem_supp (by rw [← hAa]; rfl) hu
+  obtain ⟨w⟩ := hr
+  exact (cycle_neighborhood hq hle hcap (hclosed w q.start_mem_support) huv).adj_sub
+
+def cyclicEmbedding (hle : G ≤ A) (hcap : ∀ v, (A.neighborSet v).ncard ≤ 2) :
+    {C : G.ConnectedComponent // ¬ C.toSimpleGraph.IsAcyclic} ↪ A.ConnectedComponent where
+  toFun C := C.val.map (Hom.ofLE hle)
+  inj' := by
+    intro C D h
+    change C.val.map (Hom.ofLE hle) = D.val.map (Hom.ofLE hle) at h
+    apply Subtype.ext
+    apply ConnectedComponent.supp_injective
+    rw [(ambient_of_cycle hle hcap C.val C.prop).1, (ambient_of_cycle hle hcap D.val D.prop).1, h]
+
+theorem cyclic_le_ambient (hle : G ≤ A) (hcap : ∀ v, (A.neighborSet v).ncard ≤ 2) :
+    cyclicComponents G ≤ Nat.card A.ConnectedComponent := by
+  exact Nat.card_le_card_of_injective _ (cyclicEmbedding hle hcap).injective
+
+theorem all_components_cyclic_forces_full (hle : G ≤ A) (hcap : ∀ v, (A.neighborSet v).ncard ≤ 2)
+    (hcount : Nat.card A.ConnectedComponent ≤ cyclicComponents G) : G = A := by
+  classical
+  let e := cyclicEmbedding hle hcap
+  have hs : Function.Surjective e := by
+    letI := Fintype.ofFinite A.ConnectedComponent
+    letI := Fintype.ofFinite {C : G.ConnectedComponent // ¬ C.toSimpleGraph.IsAcyclic}
+    apply (Fintype.bijective_iff_injective_and_card e).mpr ⟨e.injective, ?_⟩ |>.surjective
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
+    change cyclicComponents G = Nat.card A.ConnectedComponent
+    exact le_antisymm (cyclic_le_ambient hle hcap) hcount
+  apply le_antisymm hle
+  intro u v h
+  obtain ⟨C, hC⟩ := hs (A.connectedComponentMk u)
+  have he := (ambient_of_cycle hle hcap C.val C.prop)
+  exact he.2 (by rw [he.1, show C.val.map (Hom.ofLE hle) = A.connectedComponentMk u from hC]; rfl) h
+
+end LadderCut
+
+
+open SimpleGraph
+
+namespace LadderCut
+
+abbrev Vertex (n : ℕ) := ZMod n × ZMod 2
+abbrev Label (n : ℕ) := ZMod n ⊕ Vertex n
+
+def endpoints {n : ℕ} (twist : ZMod n → ZMod 2) : Label n → Vertex n × Vertex n
+  | .inl i => ((i, 0), (i, 1))
+  | .inr (i, b) => ((i, b), (i + 1, b + twist i))
+
+def ladder {n : ℕ} (twist : ZMod n → ZMod 2) (K : Set (Label n)) : SimpleGraph (Vertex n) :=
+  graph (endpoints twist) K
+
+def seam {n : ℕ} (j i : ZMod n) : ZMod 2 := if i + 1 = j then 1 else 0
+
+theorem smallCast_ne_zero {n k : ℕ} (hk : k ≠ 0) (hn : k < n) : (k : ZMod n) ≠ 0 := by
+  intro h
+  have hv := congrArg ZMod.val h
+  rw [ZMod.val_natCast_of_lt hn, ZMod.val_zero] at hv
+  exact hk hv
+
+theorem step_ne {n : ℕ} (hn : 3 ≤ n) (i : ZMod n) : i + 1 ≠ i := by
+  intro h
+  have hzero : (1 : ZMod n) = 0 := add_left_cancel (h.trans (add_zero i).symm)
+  exact smallCast_ne_zero (n := n) (k := 1) (by decide) (by omega) (by simpa using hzero)
+
+theorem step_two_ne {n : ℕ} (hn : 3 ≤ n) (i : ZMod n) : i + 1 + 1 ≠ i := by
+  intro h
+  have hh : i + (2 : ZMod n) = i := by simpa only [add_assoc, one_add_one_eq_two] using h
+  have hzero : (2 : ZMod n) = 0 := add_left_cancel (hh.trans (add_zero i).symm)
+  exact smallCast_ne_zero (n := n) (k := 2) (by decide) (by omega) (by simpa using hzero)
+
+theorem endpoints_ne {n : ℕ} (hn : 3 ≤ n) (twist : ZMod n → ZMod 2) (l : Label n) :
+    (endpoints twist l).1 ≠ (endpoints twist l).2 := by
+  cases l with
+  | inl i =>
+    intro h
+    exact zero_ne_one (congrArg Prod.snd h)
+  | inr p =>
+    exact fun h => step_ne hn p.1 (congrArg Prod.fst h).symm
+
+theorem edge_injective {n : ℕ} (hn : 3 ≤ n) (twist : ZMod n → ZMod 2) :
+    Function.Injective (pairEdge ∘ endpoints twist) := by
+  intro l m h
+  have hh := (@Sym2.mk_eq_mk_iff (Vertex n) (endpoints twist l) (endpoints twist m)).mp h
+  rcases l with i | ⟨i, b⟩ <;> rcases m with j | ⟨j, c⟩ <;>
+    rcases hh with hh | hh
+  · exact congrArg Sum.inl (congrArg (fun p : Vertex n × Vertex n => p.1.1) hh)
+  · exact False.elim (zero_ne_one (congrArg (fun p : Vertex n × Vertex n => p.1.2) hh))
+  · have hi : i = j := congrArg (fun p : Vertex n × Vertex n => p.1.1) hh
+    have hj : i = j + 1 := congrArg (fun p : Vertex n × Vertex n => p.2.1) hh
+    exact False.elim (step_ne hn j (hj.symm.trans hi))
+  · have hi : i = j + 1 := congrArg (fun p : Vertex n × Vertex n => p.1.1) hh
+    have hj : i = j := congrArg (fun p : Vertex n × Vertex n => p.2.1) hh
+    exact False.elim (step_ne hn j (hi.symm.trans hj))
+  · have hi : i = j := congrArg (fun p : Vertex n × Vertex n => p.1.1) hh
+    have hj : i + 1 = j := congrArg (fun p : Vertex n × Vertex n => p.2.1) hh
+    exact False.elim (step_ne hn i (hj.trans hi.symm))
+  · have hi : i = j := congrArg (fun p : Vertex n × Vertex n => p.1.1) hh
+    have hj : i + 1 = j := congrArg (fun p : Vertex n × Vertex n => p.2.1) hh
+    exact False.elim (step_ne hn i (hj.trans hi.symm))
+  · exact congrArg Sum.inr (congrArg Prod.fst hh)
+  · have hi : i = j + 1 := congrArg (fun p : Vertex n × Vertex n => p.1.1) hh
+    have hj : i + 1 = j := congrArg (fun p : Vertex n × Vertex n => p.2.1) hh
+    exact False.elim (step_two_ne hn i ((congrArg (· + 1) hj).trans hi.symm))
+
+theorem rung_reachable {n : ℕ} (hn : 3 ≤ n) (t : ZMod n → ZMod 2)
+    {K : Set (Label n)} {j : ZMod n} (hj : Sum.inl j ∈ K) (a b : ZMod 2) :
+    (ladder t K).Reachable (j, a) (j, b) := by
+  have e := (edge_adj (endpoints_ne hn t) hj).reachable
+  fin_cases a <;> fin_cases b
+  · exact Reachable.refl _
+  · exact e
+  · exact e.symm
+  · exact Reachable.refl _
+
+theorem switch_at_rung {n : ℕ} (hn : 3 ≤ n) {K : Set (Label n)}
+    {j : ZMod n} (hj : Sum.inl j ∈ K) :
+    cyclicComponents (ladder (fun _ => 0) K) = cyclicComponents (ladder (seam j) K) := by
+  letI : NeZero n := ⟨by omega⟩
+  apply edgeSwitch (endpoints_ne hn _) (endpoints_ne hn _) (edge_injective hn _) (edge_injective hn _)
+  · intro l
+    cases l with
+    | inl i => rfl
+    | inr p => cases p; rfl
+  all_goals
+    rintro (i | ⟨i, b⟩) _
+    · exact Reachable.refl _
+    rw [show (endpoints (fun _ => 0) (.inr (i, b))).2 = (i + 1, b) by simp [endpoints]]
+    by_cases h : i + 1 = j
+    · simp only [endpoints, seam, if_pos h, h]
+      exact rung_reachable hn _ hj _ _
+    · simp [endpoints, seam, h, Reachable.refl]
+
+def phase {n : ℕ} (j i : ZMod n) : ZMod 2 := if i.val < j.val then 1 else 0
+
+theorem two_add_self (x : ZMod 2) : x + x = 0 := by fin_cases x <;> decide
+
+theorem two_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
+  fin_cases x
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+theorem phase_moves_seam {n : ℕ} (hn : 3 ≤ n) (j i : ZMod n) :
+    seam j i + phase j i + phase j (i + 1) = seam 0 i := by
+  letI : NeZero n := ⟨by omega⟩
+  have ho : (1 : ZMod n).val = 1 := by
+    simpa only [Nat.cast_one] using ZMod.val_natCast_of_lt (n := n) (a := 1) (by omega)
+  have hi := ZMod.val_lt i
+  have hj := ZMod.val_lt j
+  by_cases hw : i + 1 = 0
+  · have hh : n ≤ i.val + 1 := by
+      by_contra! h
+      have hv : (i + 1).val = i.val + 1 := by rw [ZMod.val_add, ho, Nat.mod_eq_of_lt h]
+      rw [hw, ZMod.val_zero] at hv
+      omega
+    rcases eq_or_ne j 0 with rfl | hjz
+    · simp [phase, hw, ZMod.val_zero]
+    · have hp : 0 < j.val := Nat.pos_of_ne_zero (fun h => hjz ((ZMod.val_eq_zero j).mp h))
+      simp [phase, seam, hw, hjz.symm, show ¬ i.val < j.val by omega, ZMod.val_zero, hp]
+  · have hl : i.val + 1 < n := by
+      by_contra! h
+      have he : i.val + 1 = n := by omega
+      apply hw
+      apply (ZMod.val_eq_zero _).mp
+      rw [ZMod.val_add, ho, he, Nat.mod_self]
+    have hv : (i + 1).val = i.val + 1 := by rw [ZMod.val_add, ho, Nat.mod_eq_of_lt hl]
+    by_cases h : i + 1 = j
+    · have hjv : j.val = i.val + 1 := (congrArg ZMod.val h).symm.trans hv
+      have hjz : j ≠ 0 := fun h' => hw (h.trans h')
+      simp [seam, h, hjz, phase, hjv, two_add_self]
+    · have hne : i.val + 1 ≠ j.val := fun he => h (ZMod.val_injective n (hv.trans he))
+      by_cases hp : i.val < j.val
+      · have hp' : i.val + 1 < j.val := by omega
+        simp [seam, hw, h, phase, hv, hp, hp', two_add_self]
+      · have hp' : ¬ i.val + 1 < j.val := by omega
+        simp [seam, hw, h, phase, hv, hp, hp']
+
+def swapRows {n : ℕ} (s : ZMod n → ZMod 2) : Vertex n ≃ Vertex n where
+  toFun p := (p.1, p.2 + s p.1)
+  invFun p := (p.1, p.2 + s p.1)
+  left_inv p := by simp [add_assoc, two_add_self]
+  right_inv p := by simp [add_assoc, two_add_self]
+
+def swapLabels {n : ℕ} (s : ZMod n → ZMod 2) : Label n ≃ Label n :=
+  Equiv.sumCongr (Equiv.refl _) (swapRows s)
+
+theorem reroute {n : ℕ} (hn : 3 ≤ n) (j : ZMod n) (K : Set (Label n)) :
+    cyclicComponents (ladder (seam j) K) =
+      cyclicComponents (ladder (seam 0) (swapLabels (phase j) '' K)) := by
+  -- The rung labels are undirected. Reverse the chosen orientation of precisely the flipped rungs.
+  let e : Label n → Vertex n × Vertex n := fun l =>
+    match l with
+    | .inl i => if phase j i = 0 then endpoints (seam j) l else (endpoints (seam j) l).swap
+    | .inr _ => endpoints (seam j) l
+  have he (l : Label n) : pairEdge (e l) = pairEdge (endpoints (seam j) l) := by
+    cases l with
+    | inl i => by_cases h : phase j i = 0 <;> simp [e, h, endpoints, pairEdge, Sym2.eq_swap]
+    | inr p => rfl
+  have hgraph : graph e K = ladder (seam j) K := by
+    simp only [ladder, graph]
+    rw [show pairEdge ∘ e = pairEdge ∘ endpoints (seam j) from funext he]
+  rw [← hgraph]
+  apply cyclicComponents_iso
+  apply graphRelabel (swapRows (phase j)) (swapLabels (phase j)) K
+  · intro l
+    cases l with
+    | inl i =>
+      dsimp [e]
+      by_cases h : phase j i = 0
+      · simpa [h] using endpoints_ne hn (seam j) (.inl i)
+      · simpa [h] using (endpoints_ne hn (seam j) (.inl i)).symm
+    | inr p => exact endpoints_ne hn _ (.inr p)
+  · exact endpoints_ne hn _
+  · rintro (i | ⟨i, b⟩)
+    · rcases two_cases (phase j i) with h | h <;>
+        simp [swapLabels, swapRows, e, endpoints, h] <;> decide
+    · have hphase := phase_moves_seam hn j i
+      have hsum : b + seam j i + phase j (i + 1) = b + phase j i + seam 0 i := by
+        rw [← hphase]
+        calc
+          _ = b + (phase j i + phase j i) + (seam j i + phase j (i + 1)) := by
+            simp [two_add_self, add_assoc]
+          _ = _ := by ac_rfl
+      simp [swapRows, swapLabels, e, endpoints, hsum]
+
+theorem reroute_mem_rung {n : ℕ} (s : ZMod n → ZMod 2) (K : Set (Label n)) (i : ZMod n) :
+    Sum.inl i ∈ swapLabels s '' K ↔ Sum.inl i ∈ K := by
+  have hfix : swapLabels s (Sum.inl i) = Sum.inl i := rfl
+  rw [← hfix]
+  exact (swapLabels s).injective.mem_set_image
+
+theorem swapLabels_involutive {n : ℕ} (s : ZMod n → ZMod 2) :
+    Function.Involutive (swapLabels s) := by
+  rintro (i | p)
+  · rfl
+  · exact congrArg Sum.inr ((swapRows s).left_inv p)
+
+def rungIndices {n : ℕ} (K : Set (Label n)) : Set (ZMod n) := Sum.inl ⁻¹' K
+
+noncomputable def pivot {n : ℕ} (rungs : Set (ZMod n)) : ZMod n := by
+  classical
+  exact if h : rungs.Nonempty then h.choose else 0
+
+theorem pivot_mem {n : ℕ} {S : Set (ZMod n)} (h : S.Nonempty) : pivot S ∈ S := by
+  classical
+  simpa only [pivot, dif_pos h] using h.choose_spec
+
+noncomputable def transport {n : ℕ} (K : Set (Label n)) : Set (Label n) :=
+  swapLabels (phase (pivot (rungIndices K))) '' K
+
+theorem transport_rungIndices {n : ℕ} (K : Set (Label n)) :
+    rungIndices (transport K) = rungIndices K := by
+  ext i
+  exact reroute_mem_rung _ _ i
+
+theorem transport_involutive {n : ℕ} : Function.Involutive (@transport n) := by
+  intro K
+  have hr := transport_rungIndices K
+  let s := phase (pivot (rungIndices K))
+  have h : transport (transport K) = swapLabels s '' (swapLabels s '' K) := by
+    calc
+      transport (transport K) = swapLabels s '' transport K := by
+        change swapLabels (phase (pivot (rungIndices (transport K)))) '' transport K = swapLabels s '' transport K
+        rw [hr]
+      _ = _ := rfl
+  rw [h, Set.image_image]
+  have hid : (fun x => swapLabels s (swapLabels s x)) = id := funext (swapLabels_involutive s)
+  rw [hid, Set.image_id]
+
+theorem transport_cyclic {n : ℕ} (hn : 3 ≤ n) {K : Set (Label n)} (h : (rungIndices K).Nonempty) :
+    cyclicComponents (ladder (fun _ => 0) K) = cyclicComponents (ladder (seam 0) (transport K)) := by
+  let j := pivot (rungIndices K)
+  have hj : Sum.inl j ∈ K := pivot_mem h
+  exact (switch_at_rung hn hj).trans (reroute hn j K)
+
+theorem cuts_with_rungs_eq {n : ℕ} (hn : 3 ≤ n) :
+    {K : Set (Label n) | (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder (fun _ => 0) K)}.ncard =
+    {K : Set (Label n) | (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder (seam 0) K)}.ncard := by
+  let T : Set (Label n) ≃ Set (Label n) :=
+    ⟨transport, transport, transport_involutive, transport_involutive⟩
+  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+  apply Nat.card_congr (T.subtypeEquiv _)
+  intro K
+  change ((rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder (fun _ => 0) K)) ↔
+    ((rungIndices (transport K)).Nonempty ∧ 2 ≤ cyclicComponents (ladder (seam 0) (transport K)))
+  rw [transport_rungIndices]
+  constructor
+  · intro ⟨h, hc⟩
+    exact ⟨h, (transport_cyclic hn h) ▸ hc⟩
+  · intro ⟨h, hc⟩
+    exact ⟨h, (transport_cyclic hn h).symm ▸ hc⟩
+
+end LadderCut
+
+
+open SimpleGraph
+
+namespace LadderCut
+
+def mobCoord (n : ℕ) [NeZero n] [NeZero (2 * n)] : Vertex n ≃ ZMod (2 * n) :=
+  (Equiv.prodComm _ _).trans
+    ((Equiv.prodCongr (ZMod.finEquiv 2).toEquiv.symm (ZMod.finEquiv n).toEquiv.symm).trans
+      (finProdFinEquiv.trans (ZMod.finEquiv (2 * n)).toEquiv))
+
+theorem val_mobCoord {n : ℕ} [NeZero n] [NeZero (2 * n)] (i : ZMod n) (b : ZMod 2) :
+    (mobCoord n (i, b)).val = i.val + n * b.val := by
+  cases n with
+  | zero => exact (NeZero.ne 0 rfl).elim
+  | succ n => rfl
+
+theorem val_step {n : ℕ} [NeZero n] (hn : 3 ≤ n) (i : ZMod n) :
+    (i + 1).val = (i.val + 1) % n := by
+  have ho : (1 : ZMod n).val = 1 := by
+    simpa only [Nat.cast_one] using ZMod.val_natCast_of_lt (n := n) (a := 1) (by omega)
+  rw [ZMod.val_add, ho]
+
+theorem mobCoord_rail {n : ℕ} [NeZero n] [NeZero (2 * n)] (hn : 3 ≤ n) (i : ZMod n) (b : ZMod 2) :
+    mobCoord n (i + 1, b + seam 0 i) = mobCoord n (i, b) + 1 := by
+  apply ZMod.val_injective _
+  have ho : (1 : ZMod (2 * n)).val = 1 := by
+    simpa only [Nat.cast_one] using ZMod.val_natCast_of_lt (n := 2 * n) (a := 1) (by omega)
+  have hb : (1 : ZMod 2).val = 1 := rfl
+  have h0 : (0 : ZMod 2).val = 0 := rfl
+  have hv := ZMod.val_lt i
+  rw [ZMod.val_add, ho, val_mobCoord, val_mobCoord]
+  by_cases hw : i + 1 = 0
+  · have hn' : i.val + 1 = n := by
+      have h := val_step hn i
+      rw [hw, ZMod.val_zero] at h
+      by_contra! hne
+      rw [Nat.mod_eq_of_lt (show i.val + 1 < n by omega)] at h
+      omega
+    rw [seam, if_pos hw, hw, ZMod.val_zero]
+    rcases two_cases b with rfl | rfl
+    · simp only [zero_add, hb, h0, mul_zero]
+      rw [Nat.mod_eq_of_lt (by omega)]
+      omega
+    · rw [two_add_self]
+      simp only [h0, hb, mul_zero, mul_one, zero_add]
+      rw [show i.val + n + 1 = 2 * n by omega, Nat.mod_self]
+  · have hn' : i.val + 1 < n := by
+      by_contra! hne
+      apply hw
+      apply (ZMod.val_eq_zero _).mp
+      rw [val_step hn, show i.val + 1 = n by omega, Nat.mod_self]
+    rw [seam, if_neg hw, add_zero, val_step hn, Nat.mod_eq_of_lt hn']
+    rcases two_cases b with rfl | rfl <;> simp only [h0, hb, mul_zero, mul_one]
+    all_goals rw [Nat.mod_eq_of_lt (by omega)] <;> omega
+
+theorem mobCoord_rung {n : ℕ} [NeZero n] [NeZero (2 * n)] (hn : 3 ≤ n) (i : ZMod n) (b : ZMod 2) :
+    mobCoord n (i, b + 1) = mobCoord n (i, b) + (n : ZMod (2 * n)) := by
+  apply ZMod.val_injective _
+  have hnval := ZMod.val_natCast_of_lt (n := 2 * n) (a := n) (by omega)
+  have hb : (1 : ZMod 2).val = 1 := rfl
+  have h0 : (0 : ZMod 2).val = 0 := rfl
+  have hv := ZMod.val_lt i
+  rw [ZMod.val_add, hnval, val_mobCoord, val_mobCoord]
+  rcases two_cases b with rfl | rfl
+  · simp only [zero_add, hb, h0, mul_one, mul_zero, add_zero]
+    rw [Nat.mod_eq_of_lt (by omega)]
+  · rw [two_add_self]
+    simp only [h0, hb, mul_zero, mul_one, add_zero]
+    rw [show i.val + n + n = i.val + (2 * n) by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+
+def rails {n : ℕ} : Set (Label n) := Set.range Sum.inr
+
+theorem no_rungs_iff_subset_rails {n : ℕ} (K : Set (Label n)) :
+    ¬ (rungIndices K).Nonempty ↔ K ⊆ rails := by
+  constructor
+  · intro hn
+    rintro (i | v) hv
+    · exact (hn ⟨i, hv⟩).elim
+    · exact ⟨v, rfl⟩
+  · intro h ⟨i, hi⟩
+    obtain ⟨v, hv⟩ := h hi
+    cases hv
+
+theorem rail_relation {n : ℕ} [NeZero n] [NeZero (2 * n)] (hn : 3 ≤ n) :
+    graph (mapEndpoints (mobCoord n) (endpoints (seam 0))) (rails : Set (Label n)) =
+      fromRel (fun a b : ZMod (2 * n) => b = a + 1) := by
+  apply edgeSet_injective
+  rw [edgeSet_graph (mapEndpoints_ne _ (endpoints_ne hn _))]
+  ext x
+  induction x using Sym2.ind with
+  | h a b =>
+    rw [mem_edgeSet, fromRel_adj]
+    constructor
+    · rintro ⟨_, ⟨⟨i, c⟩, rfl⟩, h⟩
+      have he := (@Sym2.mk_eq_mk_iff (ZMod (2 * n))
+        (mapEndpoints (mobCoord n) (endpoints (seam 0)) (.inr (i, c))) (a, b)).mp h
+      simp only [mapEndpoints, endpoints, Prod.ext_iff, Prod.swap_prod_mk, mobCoord_rail hn] at he
+      rcases he with he | he
+      · exact ⟨by rw [← he.1, ← he.2]; exact (step_ne (n := 2 * n) (by omega) _).symm,
+          Or.inl (he.2.symm.trans (congrArg (· + 1) he.1))⟩
+      · exact ⟨by rw [← he.1, ← he.2]; exact step_ne (n := 2 * n) (by omega) _,
+          Or.inr (he.2.symm.trans (congrArg (· + 1) he.1))⟩
+    · intro h
+      rcases h.2 with he | he
+      · obtain ⟨⟨i, c⟩, rfl⟩ := (mobCoord n).surjective a
+        exact ⟨.inr (i, c), ⟨(i, c), rfl⟩, by simp [pairEdge, mapEndpoints, endpoints, mobCoord_rail hn, he]⟩
+      · obtain ⟨⟨i, c⟩, rfl⟩ := (mobCoord n).surjective b
+        exact ⟨.inr (i, c), ⟨(i, c), rfl⟩, by simp [pairEdge, mapEndpoints, endpoints, mobCoord_rail hn, he]⟩
+
+theorem full_fromRel {V L : Type*} {e : L → V × V} {R : V → V → Prop}
+    (_hne : ∀ l, (e l).1 ≠ (e l).2)
+    (hforward : ∀ l, R (e l).1 (e l).2)
+    (hbackward : ∀ a b, R a b → ∃ l, pairEdge (e l) = s(a, b)) :
+    graph e Set.univ = fromRel R := by
+  ext a b
+  rw [fromRel_adj]
+  constructor
+  · intro h
+    refine ⟨h.ne, ?_⟩
+    obtain ⟨l, _, ⟨ha, hb⟩ | ⟨ha, hb⟩⟩ := adj_has_label h
+    · exact Or.inl (ha ▸ hb ▸ hforward l)
+    · exact Or.inr (ha ▸ hb ▸ hforward l)
+  · intro ⟨hne', h⟩
+    rcases h with h | h
+    · obtain ⟨l, hl⟩ := hbackward a b h
+      exact ⟨⟨l, Set.mem_univ _, hl⟩, hne'⟩
+    · obtain ⟨l, hl⟩ := hbackward b a h
+      exact (show (graph e Set.univ).Adj b a from ⟨⟨l, Set.mem_univ _, hl⟩, hne'.symm⟩).symm
+
+theorem mobius_full {n : ℕ} [NeZero n] [NeZero (2 * n)] (hn : 3 ≤ n) :
+    graph (mapEndpoints (mobCoord n) (endpoints (seam 0))) Set.univ =
+      fromRel (fun a b : ZMod (2 * n) => b = a + 1 ∨ b = a + (n : ZMod (2 * n))) := by
+  apply full_fromRel (mapEndpoints_ne _ (endpoints_ne hn _))
+  · rintro (i | ⟨i, b⟩)
+    · exact Or.inr (by simpa [mapEndpoints, endpoints] using mobCoord_rung hn i 0)
+    · exact Or.inl (mobCoord_rail hn i b)
+  · intro a b h
+    obtain ⟨⟨i, c⟩, rfl⟩ := (mobCoord n).surjective a
+    rcases h with h | h
+    · refine ⟨.inr (i, c), ?_⟩
+      simp [mapEndpoints, endpoints, mobCoord_rail hn, pairEdge, h]
+    · rcases two_cases c with rfl | rfl
+      · refine ⟨.inl i, ?_⟩
+        rw [← mobCoord_rung hn i 0, zero_add] at h
+        rw [h]
+        rfl
+      · refine ⟨.inl i, ?_⟩
+        rw [← mobCoord_rung hn i 1, two_add_self] at h
+        rw [h]
+        exact Sym2.eq_swap
+
+theorem prism_full {n : ℕ} (hn : 3 ≤ n) :
+    ladder (n := n) (fun _ => 0) Set.univ =
+      fromRel (fun a b : Vertex n => (b.2 = a.2 ∧ b.1 = a.1 + 1) ∨ (b.1 = a.1 ∧ b.2 ≠ a.2)) := by
+  apply full_fromRel (endpoints_ne hn _)
+  · rintro (i | ⟨i, b⟩)
+    · exact Or.inr ⟨rfl, one_ne_zero⟩
+    · exact Or.inl ⟨by simp [endpoints], rfl⟩
+  · rintro ⟨i, a⟩ ⟨j, b⟩ h
+    change (b = a ∧ j = i + 1) ∨ (j = i ∧ b ≠ a) at h
+    rcases h with ⟨hb, hj⟩ | ⟨hj, h⟩
+    · subst b
+      subst j
+      exact ⟨.inr (i, a), by simp [endpoints, pairEdge]⟩
+    · subst j
+      rcases two_cases a with rfl | rfl <;> rcases two_cases b with rfl | rfl
+      · exact (h rfl).elim
+      · exact ⟨.inl i, rfl⟩
+      · exact ⟨.inl i, Sym2.eq_swap⟩
+      · exact (h rfl).elim
+
+end LadderCut
+
+
+open SimpleGraph
+
+namespace LadderCut
+
+theorem rails_adj {n : ℕ} (hn : 3 ≤ n) (t : ZMod n → ZMod 2) (i j : ZMod n) (a b : ZMod 2) :
+    (ladder t rails).Adj (i, a) (j, b) ↔
+      (j = i + 1 ∧ b = a + t i) ∨ (i = j + 1 ∧ a = b + t j) := by
+  constructor
+  · intro h
+    obtain ⟨_, ⟨⟨k, c⟩, rfl⟩, h⟩ := adj_has_label h
+    rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · change (k, c) = (i, a) at h₁
+      cases h₁
+      obtain ⟨hi, ha⟩ := Prod.mk.inj h₂
+      exact Or.inl ⟨hi.symm, ha.symm⟩
+    · change (k, c) = (j, b) at h₁
+      cases h₁
+      obtain ⟨hi, ha⟩ := Prod.mk.inj h₂
+      exact Or.inr ⟨hi.symm, ha.symm⟩
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact edge_adj (endpoints_ne hn t) (K := rails) (l := .inr (i, a)) ⟨_, rfl⟩
+    · exact (edge_adj (endpoints_ne hn t) (K := rails) (l := .inr (j, b)) ⟨_, rfl⟩).symm
+
+theorem rail_neighbors {n : ℕ} (hn : 3 ≤ n) (t : ZMod n → ZMod 2) (i : ZMod n) (a : ZMod 2) :
+    (ladder t rails).neighborSet (i, a) = {(i + 1, a + t i), (i - 1, a - t (i - 1))} := by
+  ext ⟨j, b⟩
+  rw [mem_neighborSet, rails_adj hn, Set.mem_insert_iff, Set.mem_singleton_iff,
+    Prod.ext_iff, Prod.ext_iff]
+  constructor
+  · rintro (h | ⟨hi, ha⟩)
+    · exact Or.inl h
+    · have he : j = i - 1 := eq_sub_of_add_eq hi.symm
+      exact Or.inr ⟨he, he ▸ eq_sub_of_add_eq ha.symm⟩
+  · rintro (h | ⟨rfl, rfl⟩)
+    · exact Or.inl h
+    · exact Or.inr ⟨(sub_add_cancel _ _).symm, (sub_add_cancel _ _).symm⟩
+
+theorem rail_neighbor_count {n : ℕ} (hn : 3 ≤ n) (t : ZMod n → ZMod 2) (v : Vertex n) :
+    ((ladder t rails).neighborSet v).ncard = 2 := by
+  obtain ⟨i, a⟩ := v
+  rw [rail_neighbors hn]
+  have h : (i + 1, a + t i) ≠ (i - 1, a - t (i - 1)) := by
+    intro he
+    have hf := congrArg Prod.fst he
+    exact step_two_ne hn i ((congrArg (· + 1) hf).trans (sub_add_cancel _ _))
+  exact Set.ncard_eq_two.mpr ⟨_, _, h, rfl⟩
+
+theorem straight_rails_reach {n : ℕ} (hn : 3 ≤ n) (i j : ZMod n) (a b : ZMod 2) :
+    (ladder (fun _ => 0) rails).Reachable (i, a) (j, b) ↔ a = b := by
+  letI : NeZero n := ⟨by omega⟩
+  let A := ladder (n := n) (fun _ => 0) rails
+  have hr {u v : Vertex n} (w : A.Walk u v) : u.2 = v.2 := by
+    induction w with
+    | nil => rfl
+    | @cons u v w h _ ih =>
+      have adj := (rails_adj hn (fun _ => 0) u.1 v.1 u.2 v.2).mp h
+      rcases adj with ⟨_, he⟩ | ⟨_, he⟩
+      · exact (by simpa using he.symm : u.2 = v.2).trans ih
+      · exact (by simpa using he : u.2 = v.2).trans ih
+  constructor
+  · rintro ⟨w⟩
+    exact hr w
+  · rintro rfl
+    have hp (k : ℕ) : A.Reachable (0, a) ((k : ZMod n), a) := by
+      induction k with
+      | zero => simpa only [Nat.cast_zero] using (Reachable.refl (G := A) (0, a))
+      | succ k ih =>
+        rw [Nat.cast_succ]
+        apply ih.trans
+        exact ((rails_adj hn (fun _ => 0) _ _ _ _).mpr (Or.inl ⟨rfl, by simp⟩)).reachable
+    have hi := hp i.val
+    have hj := hp j.val
+    rw [ZMod.natCast_zmod_val] at hi hj
+    exact hi.symm.trans hj
+
+def straight_rail_components {n : ℕ} (hn : 3 ≤ n) :
+    (ladder (n := n) (fun _ => 0) rails).ConnectedComponent ≃ ZMod 2 where
+  toFun := Quot.lift (fun v : Vertex n => v.2) (fun u v h => (straight_rails_reach hn u.1 v.1 u.2 v.2).mp h)
+  invFun a := (ladder (n := n) (fun _ => 0) rails).connectedComponentMk (0, a)
+  left_inv C := C.ind fun v => ConnectedComponent.sound ((straight_rails_reach hn 0 v.1 v.2 v.2).mpr rfl)
+  right_inv _ := rfl
+
+theorem rail_cyclic_component {n : ℕ} [NeZero n] (hn : 3 ≤ n) (t : ZMod n → ZMod 2)
+    (C : (ladder t rails).ConnectedComponent) : ¬ (C.toSimpleGraph).IsAcyclic := by
+  let A := ladder t rails
+  have hcycles : A.IsCycles := fun {_} _ => rail_neighbor_count hn t _
+  obtain ⟨a, ha⟩ := C.nonempty_supp
+  have hna : (A.neighborSet a).Nonempty := Set.nonempty_of_ncard_ne_zero (by rw [rail_neighbor_count hn]; decide)
+  obtain ⟨p, hp, hs⟩ := hcycles.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp ha hna
+  have hps : ∀ x ∈ p.support, x ∈ C.supp := fun x hx => hs ▸ p.mem_verts_toSubgraph.mpr hx
+  let q := p.induce C.supp hps
+  let embed := SimpleGraph.Embedding.induce (G := A) C.supp
+  have hmap : (q.map embed.toHom).IsCycle := by simpa [q, embed] using hp
+  have hq : q.IsCycle := (Walk.isCycle_map_iff_of_injective embed.injective).mp hmap
+  exact fun hc => hc q hq
+
+theorem straight_rails_count {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
+    cyclicComponents (ladder (n := n) (fun _ => 0) rails) = 2 := by
+  let A := ladder (n := n) (fun _ => 0) rails
+  have h : {C : A.ConnectedComponent | ¬ (A.induce C.supp).IsAcyclic} = Set.univ := by
+    ext C
+    exact iff_of_true (rail_cyclic_component hn _ C) trivial
+  unfold cyclicComponents
+  change {C : A.ConnectedComponent | ¬ (A.induce C.supp).IsAcyclic}.ncard = 2
+  rw [h, Set.ncard_univ, Nat.card_congr (straight_rail_components hn)]
+  simp [Nat.card_eq_fintype_card]
+
+theorem circle_preconnected {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
+    (fromRel (fun a b : ZMod n => b = a + 1)).Preconnected := by
+  let G := fromRel (fun a b : ZMod n => b = a + 1)
+  have h (k : ℕ) : G.Reachable 0 (k : ZMod n) := by
+    induction k with
+    | zero => simpa only [Nat.cast_zero] using (Reachable.refl (G := G) 0)
+    | succ k ih =>
+      rw [Nat.cast_succ]
+      exact ih.trans ((show G.Adj (k : ZMod n) ((k : ZMod n) + 1) from
+        ⟨(step_ne hn _).symm, Or.inl rfl⟩).reachable)
+  intro a b
+  have ha := h a.val
+  have hb := h b.val
+  rw [ZMod.natCast_zmod_val] at ha hb
+  exact ha.symm.trans hb
+
+theorem mobius_rails_components {n : ℕ} [NeZero n] [NeZero (2 * n)] (hn : 3 ≤ n) :
+    Nat.card (ladder (n := n) (seam 0) rails).ConnectedComponent ≤ 1 := by
+  have h := graphRelabel (e := endpoints (n := n) (seam 0))
+    (f := mapEndpoints (mobCoord n) (endpoints (seam 0)))
+    (mobCoord n) (Equiv.refl _) rails (endpoints_ne hn _)
+    (mapEndpoints_ne _ (endpoints_ne hn _)) (fun _ => rfl)
+  have hh : (ladder (n := n) (seam 0) rails) ≃g
+      fromRel (fun a b : ZMod (2 * n) => b = a + 1) := by
+    simpa [ladder, rail_relation hn] using h
+  rw [Nat.card_congr hh.connectedComponentEquiv]
+  letI := (circle_preconnected (n := 2 * n) (by omega)).subsingleton_connectedComponent
+  rw [← Set.ncard_univ]
+  exact Set.ncard_le_one_of_subsingleton _
+
+theorem ladder_mono {n : ℕ} (t : ZMod n → ZMod 2) {K K' : Set (Label n)} (h : K ⊆ K') :
+    ladder t K ≤ ladder t K' := fromEdgeSet_mono (Set.image_mono h)
+
+theorem ladder_eq_implies_labels_eq {n : ℕ} (hn : 3 ≤ n) (t : ZMod n → ZMod 2) {K K' : Set (Label n)}
+    (h : ladder t K = ladder t K') : K = K' := by
+  have he := congrArg SimpleGraph.edgeSet h
+  change (graph (endpoints t) K).edgeSet = (graph (endpoints t) K').edgeSet at he
+  rw [edgeSet_graph (endpoints_ne hn _), edgeSet_graph (endpoints_ne hn _)] at he
+  exact (edge_injective hn t).image_injective he
+
+theorem good_straight_no_rungs {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
+    {K : Set (Label n) | ¬ (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder (fun _ => 0) K)} = {rails} := by
+  ext K
+  change (¬ (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder (fun _ => 0) K)) ↔ K = rails
+  constructor
+  · intro ⟨h, hc⟩
+    have hcard : Nat.card (ladder (n := n) (fun _ => 0) rails).ConnectedComponent = 2 := by
+      rw [Nat.card_congr (straight_rail_components hn)]
+      simp [Nat.card_eq_fintype_card]
+    apply ladder_eq_implies_labels_eq hn (fun _ => 0)
+    exact all_components_cyclic_forces_full (ladder_mono _ ((no_rungs_iff_subset_rails K).mp h))
+      (fun v => (rail_neighbor_count hn _ v).le) (by rwa [hcard])
+  · rintro rfl
+    exact ⟨(no_rungs_iff_subset_rails _).mpr (Set.Subset.rfl), (straight_rails_count hn).ge⟩
+
+theorem good_mobius_no_rungs {n : ℕ} [NeZero n] [NeZero (2 * n)] (hn : 3 ≤ n) :
+    {K : Set (Label n) | ¬ (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder (seam 0) K)} = ∅ := by
+  ext K
+  refine iff_false_intro ?_
+  rintro ⟨h, hc⟩
+  have hle := cyclic_le_ambient (ladder_mono (seam 0) ((no_rungs_iff_subset_rails K).mp h))
+      (fun v => (rail_neighbor_count hn _ v).le)
+  have := mobius_rails_components hn
+  omega
+
+end LadderCut
+
+
+open SimpleGraph
+
+namespace LadderCut
+
+/-- Separate cyclic cuts by whether the remaining graph contains a rung. -/
+theorem partition_count {n : ℕ} [NeZero n] (t : ZMod n → ZMod 2) :
+    goodCount (endpoints t) =
+      {K : Set (Label n) | (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder t K)}.ncard +
+      {K : Set (Label n) | ¬ (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder t K)}.ncard := by
+  classical
+  let A := {K : Set (Label n) | (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder t K)}
+  let B := {K : Set (Label n) | ¬ (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder t K)}
+  change {K : Set (Label n) | 2 ≤ cyclicComponents (ladder t K)}.ncard = A.ncard + B.ncard
+  have he : {K : Set (Label n) | 2 ≤ cyclicComponents (ladder t K)} = A ∪ B := by
+    ext K
+    change (2 ≤ cyclicComponents (ladder t K)) ↔
+      ((rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder t K)) ∨
+      (¬ (rungIndices K).Nonempty ∧ 2 ≤ cyclicComponents (ladder t K))
+    tauto
+  rw [he, Set.ncard_union_eq]
+  exact Set.disjoint_left.mpr fun _ hA hB => hB.1 hA.1
+
+theorem labeled_count_difference {n : ℕ} (hn : 3 ≤ n) :
+    goodCount (endpoints (n := n) (fun _ => 0)) = goodCount (endpoints (n := n) (seam 0)) + 1 := by
+  letI : NeZero n := ⟨by omega⟩
+  letI : NeZero (2 * n) := ⟨by omega⟩
+  rw [partition_count, partition_count, good_straight_no_rungs hn, good_mobius_no_rungs hn,
+    Set.ncard_singleton, Set.ncard_empty, add_zero, cuts_with_rungs_eq hn]
+
+end LadderCut
 
 /-!
-# Proof of OEIS A378311: cyclic edge cuts of the n-prism vs the n-Moebius ladder
-
-For `n ≥ 3`, we transport `prism n` and `moebius n` to graphs `Gp n` and `Gm n` on
-`Fin n × Fin 2` whose `3 * n` edges are indexed by `Fin n × Fin 3`.
-- Removing all `n` rungs (`allRungs ⊆ A`) yields `1` cyclic cut in `Gp n` (`A = allRungs`)
-  and `0` in `Gm n`.
-- When at least one rung survives (`¬ allRungs ⊆ A`), let `k₀` be the least surviving rung index.
-  Flipping horizontal edges and vertices on columns `< k₀` defines an involution pairing
-  cuts of `Gp n` with cuts of `Gm n` while preserving connected-component vertex counts and
-  edge counts, hence preserving acyclicity via `SimpleGraph.isTree_iff_connected_and_card`.
+For each retained set of edges containing a rung, move the seam to that rung. Switching
+the incoming rail endpoints there preserves each component and its numbers of vertices
+and edges. Swapping rows before the chosen rung moves the seam back to column zero.
+The chosen rung depends only on the rung set, which is preserved. The resulting map on
+retained edges is an involution. Without rungs, the prism contributes one cyclic cut
+(all rails retained), and the Möbius ladder contributes none.
 -/
 
-section Helpers
-
-private lemma mem_image_sym2_iff {α β : Type*} (e : α ≃ β) (s : Set (Sym2 α))
-    (x : Sym2 α) : Sym2.map e x ∈ Sym2.map e '' s ↔ x ∈ s := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have h : y = x := by
-      simpa [Sym2.map_map] using congrArg (Sym2.map e.symm) hyx
-    exact h ▸ hy
-  · exact fun hx => ⟨x, hx, rfl⟩
-
-private def deleteEdgesIso {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
-    (e : G₁ ≃g G₂) (F : Set (Sym2 V₁)) :
-    (G₁.deleteEdges F) ≃g (G₂.deleteEdges (Sym2.map e '' F)) where
-  toEquiv := e.toEquiv
-  map_rel_iff' {u v} := by
-    rw [SimpleGraph.deleteEdges_adj, SimpleGraph.deleteEdges_adj]
-    refine and_congr ?_ (not_congr ?_)
-    · exact e.map_rel_iff
-    · exact mem_image_sym2_iff e.toEquiv F s(u, v)
-
-private def ccEquiv {V₁ V₂ : Type*} {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
-    (e : H₁ ≃g H₂) : H₁.ConnectedComponent ≃ H₂.ConnectedComponent where
-  toFun := SimpleGraph.ConnectedComponent.map e.toHom
-  invFun := SimpleGraph.ConnectedComponent.map e.symm.toHom
-  left_inv C := by
-    induction C using SimpleGraph.ConnectedComponent.ind with
-    | _ v => simp [SimpleGraph.ConnectedComponent.map_mk]
-  right_inv C := by
-    induction C using SimpleGraph.ConnectedComponent.ind with
-    | _ v => simp [SimpleGraph.ConnectedComponent.map_mk]
-
-private def induceCompIso {V₁ V₂ : Type*} {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
-    (e : H₁ ≃g H₂) (C : H₁.ConnectedComponent) :
-    (H₁.induce C.supp) ≃g (H₂.induce (ccEquiv e C).supp) where
-  toFun u := ⟨e u.1, by
-    induction C using SimpleGraph.ConnectedComponent.ind with
-    | _ w =>
-      have hu : u.1 ∈ (H₁.connectedComponentMk w).supp := u.2
-      rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at hu ⊢
-      simp only [ccEquiv, Equiv.coe_fn_mk, SimpleGraph.ConnectedComponent.map_mk]
-      exact congrArg (SimpleGraph.ConnectedComponent.map e.toHom) hu⟩
-  invFun v := ⟨e.symm v.1, by
-    induction C using SimpleGraph.ConnectedComponent.ind with
-    | _ w =>
-      have hv : v.1 ∈ (ccEquiv e (H₁.connectedComponentMk w)).supp := v.2
-      rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at hv ⊢
-      simp only [ccEquiv, Equiv.coe_fn_mk, SimpleGraph.ConnectedComponent.map_mk] at hv
-      have := congrArg (SimpleGraph.ConnectedComponent.map e.symm.toHom) hv
-      simpa [SimpleGraph.ConnectedComponent.map_mk] using this⟩
-  left_inv u := Subtype.ext (e.left_inv u.1)
-  right_inv v := Subtype.ext (e.right_inv v.1)
-  map_rel_iff' := e.map_rel_iff
-
-private lemma cyclicCutCount_congr {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
-    (e : G₁ ≃g G₂) : cyclicCutCount G₁ = cyclicCutCount G₂ := by
-  unfold cyclicCutCount
-  refine Set.ncard_congr (fun F _ => Sym2.map e '' F) ?_ ?_ ?_
-  · rintro F ⟨hF, hcyc⟩
-    refine ⟨?_, ?_⟩
-    · rintro y ⟨x, hx, rfl⟩
-      have hx' := hF hx
-      induction x using Sym2.ind with | _ a b =>
-        simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr hx'
-    · have hcard : {C : (G₁.deleteEdges F).ConnectedComponent |
-            ¬(SimpleGraph.induce C.supp (G₁.deleteEdges F)).IsAcyclic}.ncard =
-          {C : (G₂.deleteEdges (Sym2.map e '' F)).ConnectedComponent |
-            ¬(SimpleGraph.induce C.supp (G₂.deleteEdges (Sym2.map e '' F))).IsAcyclic}.ncard := by
-        refine Set.ncard_congr (fun C _ => ccEquiv (deleteEdgesIso e F) C) ?_ ?_ ?_
-        · intro C hC
-          simp only [Set.mem_ofPred_eq] at hC ⊢
-          rwa [← (induceCompIso (deleteEdgesIso e F) C).isAcyclic_iff]
-        · intro C₁ C₂ _ _ h
-          exact (ccEquiv (deleteEdgesIso e F)).injective h
-        · intro C₂ hC₂
-          refine ⟨(ccEquiv (deleteEdgesIso e F)).symm C₂, ?_, by simp⟩
-          simp only [Set.mem_ofPred_eq] at hC₂ ⊢
-          have hiso := induceCompIso (deleteEdgesIso e F) ((ccEquiv (deleteEdgesIso e F)).symm C₂)
-          rw [Equiv.apply_symm_apply] at hiso
-          exact (hiso.isAcyclic_iff).not.mpr hC₂
-      rw [← hcard]
-      exact hcyc
-  · intro F₁ F₂ _ _ h
-    ext x
-    have h' : Sym2.map e.toEquiv '' F₁ = Sym2.map e.toEquiv '' F₂ := h
-    rw [← mem_image_sym2_iff e.toEquiv F₁ x, h', mem_image_sym2_iff e.toEquiv F₂ x]
-  · rintro F₂ ⟨hF₂, hcyc⟩
-    refine ⟨Sym2.map e.symm '' F₂, ⟨?_, ?_⟩, ?_⟩
-    · rintro y ⟨x, hx, rfl⟩
-      have hx' := hF₂ hx
-      induction x using Sym2.ind with | _ a b =>
-        simpa [SimpleGraph.mem_edgeSet] using e.symm.map_rel_iff.mpr hx'
-    · have himg : Sym2.map e '' (Sym2.map e.symm '' F₂) = F₂ := by
-        ext y
-        constructor
-        · rintro ⟨x, ⟨z, hz, rfl⟩, rfl⟩; simpa [Sym2.map_map] using hz
-        · intro hy; exact ⟨Sym2.map e.symm y, ⟨y, hy, rfl⟩, by simp [Sym2.map_map]⟩
-      have hiso := deleteEdgesIso e (Sym2.map e.symm '' F₂)
-      rw [himg] at hiso
-      have hcard : {C : (G₁.deleteEdges (Sym2.map e.symm '' F₂)).ConnectedComponent |
-            ¬(SimpleGraph.induce C.supp (G₁.deleteEdges (Sym2.map e.symm '' F₂))).IsAcyclic}.ncard =
-          {C : (G₂.deleteEdges F₂).ConnectedComponent |
-            ¬(SimpleGraph.induce C.supp (G₂.deleteEdges F₂)).IsAcyclic}.ncard := by
-        refine Set.ncard_congr (fun C _ => ccEquiv hiso C) ?_ ?_ ?_
-        · intro C hC
-          simp only [Set.mem_ofPred_eq] at hC ⊢
-          rwa [← (induceCompIso hiso C).isAcyclic_iff]
-        · intro C₁ C₂ _ _ h
-          exact (ccEquiv hiso).injective h
-        · intro C₂ hC₂
-          refine ⟨(ccEquiv hiso).symm C₂, ?_, by simp⟩
-          simp only [Set.mem_ofPred_eq] at hC₂ ⊢
-          have hiso' := induceCompIso hiso ((ccEquiv hiso).symm C₂)
-          rw [Equiv.apply_symm_apply] at hiso'
-          exact hiso'.isAcyclic_iff.not.mpr hC₂
-      rw [hcard]
-      exact hcyc
-    · ext y
-      constructor
-      · rintro ⟨x, ⟨z, hz, rfl⟩, rfl⟩; simpa [Sym2.map_map] using hz
-      · intro hy; exact ⟨Sym2.map e.symm y, ⟨y, hy, rfl⟩, by simp [Sym2.map_map]⟩
-
-private lemma pathGraph_isAcyclic (m : ℕ) : (SimpleGraph.pathGraph m).IsAcyclic := by
-  cases m with
-  | zero =>
-    intro v
-    exact v.elim0
-  | succ k =>
-    classical
-    have hcard : Nat.card (SimpleGraph.pathGraph (k + 1)).edgeSet = k := by
-      rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card]
-      calc (SimpleGraph.pathGraph (k + 1)).edgeFinset.card
-          = (Finset.univ : Finset (Fin k)).card := by
-              refine Eq.symm (Finset.card_bij
-                (fun (i : Fin k) _ => s((⟨i.1, by omega⟩ : Fin (k + 1)), ⟨i.1 + 1, by omega⟩))
-                ?_ ?_ ?_)
-              · intro i _
-                rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, SimpleGraph.pathGraph_adj]
-                left; simp
-              · intro a _ b _ hab
-                rw [Sym2.eq_iff] at hab
-                rcases hab with ⟨h1, _⟩ | ⟨h1, h2⟩
-                · exact Fin.ext (by simpa [Fin.ext_iff] using h1)
-                · simp [Fin.ext_iff] at h1 h2; omega
-              · intro e he
-                induction e using Sym2.ind with | _ u v =>
-                  rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
-                    SimpleGraph.pathGraph_adj] at he
-                  rcases he with huv | hvu
-                  · refine ⟨⟨u.1, by omega⟩, Finset.mem_univ _, ?_⟩
-                    rw [Sym2.eq_iff]; left; constructor <;> ext <;> simp [huv]
-                  · refine ⟨⟨v.1, by omega⟩, Finset.mem_univ _, ?_⟩
-                    rw [Sym2.eq_iff]; right; constructor <;> ext <;> simp [hvu]
-        _ = k := Finset.card_fin k
-    have htree : (SimpleGraph.pathGraph (k + 1)).IsTree := by
-      rw [SimpleGraph.isTree_iff_connected_and_card]
-      exact ⟨SimpleGraph.pathGraph_connected k, by rw [hcard, Nat.card_fin]⟩
-    exact htree.isAcyclic
-
-private lemma isAcyclic_of_path_embed {W : Type*} (H : SimpleGraph W) {m : ℕ}
-    (f : W → Fin m) (hinj : Function.Injective f)
-    (hadj : ∀ u v, H.Adj u v → (SimpleGraph.pathGraph m).Adj (f u) (f v)) :
-    H.IsAcyclic :=
-  (pathGraph_isAcyclic m).comap ⟨f, fun {u v} => hadj u v⟩ hinj
-
-end Helpers
-
-section Graphs
-
-private def edgeP (n : ℕ) [NeZero n] : Fin n × Fin 3 → Sym2 (Fin n × Fin 2)
-  | (i, 0) => s((i, 0), (i + 1, 0))
-  | (i, 1) => s((i, 1), (i + 1, 1))
-  | (i, 2) => s((i, 0), (i, 1))
-
-private def edgeM (n : ℕ) [NeZero n] : Fin n × Fin 3 → Sym2 (Fin n × Fin 2)
-  | (i, 0) => s((i, 0), (i + 1, if i.1 + 1 = n then 1 else 0))
-  | (i, 1) => s((i, 1), (i + 1, if i.1 + 1 = n then 0 else 1))
-  | (i, 2) => s((i, 0), (i, 1))
-
-private def Gp (n : ℕ) [NeZero n] : SimpleGraph (Fin n × Fin 2) :=
-  SimpleGraph.fromEdgeSet (Set.range (edgeP n))
-
-private def Gm (n : ℕ) [NeZero n] : SimpleGraph (Fin n × Fin 2) :=
-  SimpleGraph.fromEdgeSet (Set.range (edgeM n))
-
-private lemma fin_add_one_ne {n : ℕ} [NeZero n] (hn : 3 ≤ n) (i : Fin n) :
-    i + 1 ≠ i := by
-  intro h
-  have hv := congrArg Fin.val h
-  have h1 : (1 : Fin n).1 = 1 := by simp [Nat.mod_eq_of_lt (by omega : 1 < n)]
-  simp only [Fin.val_add, h1] at hv
-  by_cases hi : i.1 + 1 < n
-  · rw [Nat.mod_eq_of_lt hi] at hv; omega
-  · have hi' : i.1 + 1 = n := by have := i.2; omega
-    rw [hi', Nat.mod_self] at hv; omega
-
-private lemma fin_add_two_ne {n : ℕ} [NeZero n] (hn : 3 ≤ n) (i : Fin n) :
-    i + 1 + 1 ≠ i := by
-  intro h
-  have hv := congrArg Fin.val h
-  have h1 : (1 : Fin n).1 = 1 := by simp [Nat.mod_eq_of_lt (by omega : 1 < n)]
-  simp only [Fin.val_add, h1, Nat.mod_add_mod] at hv
-  by_cases hi : i.1 + 2 < n
-  · rw [Nat.mod_eq_of_lt hi] at hv; omega
-  · have hlt : i.1 + 2 - n < n := by have := i.2; omega
-    have hmod : (i.1 + 2) % n = i.1 + 2 - n := by
-      rw [Nat.mod_eq_sub_mod (by have := i.2; omega), Nat.mod_eq_of_lt hlt]
-    rw [hmod] at hv; have := i.2; omega
-
-private lemma edgeP_not_isDiag {n : ℕ} [NeZero n] (hn : 3 ≤ n) (ic : Fin n × Fin 3) :
-    ¬ (edgeP n ic).IsDiag := by
-  rcases ic with ⟨i, c⟩
-  fin_cases c <;> simp only [edgeP, Sym2.mk_isDiag_iff, Prod.mk.injEq, not_and]
-  · intro h _; exact (fin_add_one_ne hn i).symm h
-  · intro h _; exact (fin_add_one_ne hn i).symm h
-  · intro _ h; exact absurd h (by decide)
-
-private lemma edgeM_not_isDiag {n : ℕ} [NeZero n] (hn : 3 ≤ n) (ic : Fin n × Fin 3) :
-    ¬ (edgeM n ic).IsDiag := by
-  rcases ic with ⟨i, c⟩
-  fin_cases c <;> simp only [edgeM, Sym2.mk_isDiag_iff, Prod.mk.injEq, not_and]
-  · intro h _; exact (fin_add_one_ne hn i).symm h
-  · intro h _; exact (fin_add_one_ne hn i).symm h
-  · intro _ h; exact absurd h (by decide)
-
-private lemma edgeP_inj {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
-    Function.Injective (edgeP n) := by
-  rintro ⟨i₁, ⟨c1, _⟩⟩ ⟨i₂, ⟨c2, _⟩⟩ h
-  interval_cases c1 <;> interval_cases c2 <;>
-    simp only [edgeP, Sym2.eq_iff, Prod.mk.injEq] at h <;>
-    rcases h with ⟨⟨h1, hj1⟩, ⟨h2, hj2⟩⟩ | ⟨⟨h1, hj1⟩, ⟨h2, hj2⟩⟩ <;>
-    (try exact absurd hj1 (by decide)) <;> (try exact absurd hj2 (by decide))
-  · rw [h1]
-  · exact False.elim (fin_add_two_ne hn i₁ (by rw [h2, ← h1]))
-  · rw [h1]
-  · exact False.elim (fin_add_two_ne hn i₁ (by rw [h2, ← h1]))
-  · rw [h1]
-
-private lemma edgeM_inj {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
-    Function.Injective (edgeM n) := by
-  rintro ⟨i₁, ⟨c1, _⟩⟩ ⟨i₂, ⟨c2, _⟩⟩ h
-  interval_cases c1 <;> interval_cases c2 <;>
-    simp only [edgeM, Sym2.eq_iff, Prod.mk.injEq] at h <;>
-    rcases h with ⟨⟨h1, hj1⟩, ⟨h2, hj2⟩⟩ | ⟨⟨h1, hj1⟩, ⟨h2, hj2⟩⟩ <;>
-    (try exact absurd hj1 (by decide)) <;> (try exact absurd hj2 (by decide))
-  · rw [h1]
-  · exact False.elim (fin_add_two_ne hn i₁ (by rw [h2, ← h1]))
-  · by_cases ha : i₁.1 + 1 = n <;> by_cases hb : i₂.1 + 1 = n <;>
-      simp [ha, hb] at hj1 hj2
-    exact False.elim (fin_add_one_ne hn i₂
-      (h1.symm.trans (Fin.ext (by have := i₁.2; have := i₂.2; omega) : i₁ = i₂)))
-  · exact False.elim (fin_add_one_ne hn i₁ (h2.trans h1.symm))
-  · by_cases ha : i₁.1 + 1 = n <;> by_cases hb : i₂.1 + 1 = n <;>
-      simp [ha, hb] at hj1 hj2
-    exact False.elim (fin_add_one_ne hn i₂
-      (h1.symm.trans (Fin.ext (by have := i₁.2; have := i₂.2; omega) : i₁ = i₂)))
-  · rw [h1]
-  · exact False.elim (fin_add_two_ne hn i₁ (by rw [h2, ← h1]))
-  · exact False.elim (fin_add_one_ne hn i₁ (h2.trans h1.symm))
-  · exact False.elim (fin_add_one_ne hn i₂ (h2.symm.trans h1))
-  · exact False.elim (fin_add_one_ne hn i₂ (h1.symm.trans h2))
-  · rw [h1]
-
-private lemma edgeSet_Gp {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
-    (Gp n).edgeSet = Set.range (edgeP n) := by
-  ext e
-  rw [Gp, SimpleGraph.edgeSet_fromEdgeSet, Set.mem_sdiff, Sym2.mem_diagSet]
-  refine ⟨fun ⟨h, _⟩ => h, fun h => ⟨h, ?_⟩⟩
-  rcases h with ⟨ic, rfl⟩
-  exact edgeP_not_isDiag hn ic
-
-private lemma edgeSet_Gm {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
-    (Gm n).edgeSet = Set.range (edgeM n) := by
-  ext e
-  rw [Gm, SimpleGraph.edgeSet_fromEdgeSet, Set.mem_sdiff, Sym2.mem_diagSet]
-  refine ⟨fun ⟨h, _⟩ => h, fun h => ⟨h, ?_⟩⟩
-  rcases h with ⟨ic, rfl⟩
-  exact edgeM_not_isDiag hn ic
-
-private def GpIsoPrism {n : ℕ} [NeZero n] (_hn : 3 ≤ n) :
-    Gp n ≃g prism n := by
-  refine
-    { toFun := fun (i, j) => ((i.1 : ZMod n), j)
-      invFun := fun (x, j) => (⟨x.val, by exact ZMod.val_lt x⟩, j)
-      left_inv := fun (i, j) => by
-        ext
-        · exact ZMod.val_natCast_of_lt i.2
-        · rfl
-      right_inv := fun (x, j) => by
-        ext
-        · exact ZMod.natCast_zmod_val x
-        · rfl
-      map_rel_iff' := ?_ }
-  rintro ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-  change (prism n).Adj ((i₁.1 : ZMod n), j₁) ((i₂.1 : ZMod n), j₂) ↔ (Gp n).Adj (i₁, j₁) (i₂, j₂)
-  rw [Gp, SimpleGraph.fromEdgeSet_adj, prism, SimpleGraph.fromRel_adj]
-  simp only [Set.mem_range, ne_eq, Prod.mk.injEq]
-  have hz : ∀ a b : Fin n, ((a.1 : ZMod n) = (b.1 : ZMod n) ↔ a = b) := by
-    intro a b
-    rw [Fin.ext_iff]
-    constructor
-    · intro h
-      have := congrArg ZMod.val h
-      rwa [ZMod.val_natCast_of_lt a.2, ZMod.val_natCast_of_lt b.2] at this
-    · intro h; rw [h]
-  have hzs : ∀ a b : Fin n, ((b.1 : ZMod n) = (a.1 : ZMod n) + 1 ↔ b = a + 1) := by
-    intro a b
-    have : ((a.1 : ZMod n) + 1 : ZMod n) = (((a + 1 : Fin n).1 : ℕ) : ZMod n) := by
-      simp [Fin.val_add, ZMod.natCast_mod]
-    rw [this]
-    exact hz b (a + 1)
-  constructor
-  · rintro ⟨hne, hrel⟩
-    have hne' : ¬ (i₁ = i₂ ∧ j₁ = j₂) := by
-      rintro ⟨rfl, rfl⟩; exact hne ⟨rfl, rfl⟩
-    refine ⟨?_, hne'⟩
-    rcases hrel with (⟨hj, hi⟩ | ⟨hi, hj⟩) | (⟨hj, hi⟩ | ⟨hi, hj⟩)
-    · rw [hzs] at hi
-      fin_cases j₁
-      · exact ⟨(i₁, 0), by simp [edgeP, hi, hj]⟩
-      · exact ⟨(i₁, 1), by simp [edgeP, hi, hj]⟩
-    · rw [hz] at hi
-      fin_cases j₁ <;> fin_cases j₂
-      · exact absurd rfl hj
-      · exact ⟨(i₁, 2), by simp [edgeP, hi]⟩
-      · exact ⟨(i₁, 2), by simp [edgeP, hi, Sym2.eq_swap]⟩
-      · exact absurd rfl hj
-    · rw [hzs] at hi
-      fin_cases j₂
-      · exact ⟨(i₂, 0), by simp [edgeP, hi, hj, Sym2.eq_swap]⟩
-      · exact ⟨(i₂, 1), by simp [edgeP, hi, hj, Sym2.eq_swap]⟩
-    · rw [hz] at hi
-      fin_cases j₁ <;> fin_cases j₂
-      · exact absurd rfl hj
-      · exact ⟨(i₁, 2), by simp [edgeP, hi]⟩
-      · exact ⟨(i₁, 2), by simp [edgeP, hi, Sym2.eq_swap]⟩
-      · exact absurd rfl hj
-  · rintro ⟨⟨⟨i, ⟨cv, _⟩⟩, heq⟩, hne⟩
-    refine ⟨fun h => hne (by rw [hz] at h; exact ⟨h.1, h.2⟩), ?_⟩
-    interval_cases cv
-    · simp only [edgeP, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with ⟨⟨hi1, hj1⟩, ⟨hi2, hj2⟩⟩ | ⟨⟨hi1, hj1⟩, ⟨hi2, hj2⟩⟩
-      · left; left; exact ⟨by rw [← hj1, ← hj2], by rw [hzs, ← hi1, ← hi2]⟩
-      · right; left; exact ⟨by rw [← hj1, ← hj2], by rw [hzs, ← hi1, ← hi2]⟩
-    · simp only [edgeP, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with ⟨⟨hi1, hj1⟩, ⟨hi2, hj2⟩⟩ | ⟨⟨hi1, hj1⟩, ⟨hi2, hj2⟩⟩
-      · left; left; exact ⟨by rw [← hj1, ← hj2], by rw [hzs, ← hi1, ← hi2]⟩
-      · right; left; exact ⟨by rw [← hj1, ← hj2], by rw [hzs, ← hi1, ← hi2]⟩
-    · simp only [edgeP, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with ⟨⟨hi1, hj1⟩, ⟨hi2, hj2⟩⟩ | ⟨⟨hi1, hj1⟩, ⟨hi2, hj2⟩⟩
-      · left; right; exact ⟨by rw [hz, ← hi1, ← hi2], by rw [← hj1, ← hj2]; decide⟩
-      · left; right; exact ⟨by rw [hz, ← hi1, ← hi2], by rw [← hj1, ← hj2]; decide⟩
-
-private def toZMoebius (n : ℕ) : Fin n × Fin 2 → ZMod (2 * n)
-  | (i, j) => ((i.1 + n * j.1 : ℕ) : ZMod (2 * n))
-
-private def GmIsoMoebius {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
-    Gm n ≃g moebius n := by
-  haveI : NeZero (2 * n) := ⟨by omega⟩
-  let fromZ : ZMod (2 * n) → Fin n × Fin 2 := fun x =>
-    (⟨x.val % n, Nat.mod_lt _ (by omega)⟩,
-      ⟨x.val / n, Nat.div_lt_of_lt_mul (by have := ZMod.val_lt x; omega)⟩)
-  have hlinv : ∀ v, fromZ (toZMoebius n v) = v := by
-    rintro ⟨i, ⟨jv, hjv⟩⟩
-    have hlt : i.1 + n * jv < 2 * n := by interval_cases jv <;> simp <;> omega
-    have hval : (toZMoebius n (i, ⟨jv, hjv⟩)).val = i.1 + n * jv := ZMod.val_natCast_of_lt hlt
-    ext
-    · simp only [fromZ, hval]
-      interval_cases jv <;> simp [Nat.add_mod_right, Nat.mod_eq_of_lt i.2]
-    · simp only [fromZ, hval]
-      interval_cases jv
-      · simp [Nat.div_eq_of_lt i.2]
-      · simp; rw [Nat.add_div_right _ (by omega), Nat.div_eq_of_lt i.2]
-  have hrinv : ∀ x, toZMoebius n (fromZ x) = x := by
-    intro x
-    simp only [toZMoebius, fromZ]
-    have hdiv : x.val % n + n * (x.val / n) = x.val := Nat.mod_add_div x.val n
-    rw [hdiv, ZMod.natCast_zmod_val]
-  refine
-    { toFun := toZMoebius n
-      invFun := fromZ
-      left_inv := hlinv
-      right_inv := hrinv
-      map_rel_iff' := ?_ }
-  rintro ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-  change (moebius n).Adj (toZMoebius n (i₁, j₁)) (toZMoebius n (i₂, j₂)) ↔
-    (Gm n).Adj (i₁, j₁) (i₂, j₂)
-  rw [Gm, SimpleGraph.fromEdgeSet_adj, moebius, SimpleGraph.fromRel_adj]
-  simp only [Set.mem_range, ne_eq, Prod.mk.injEq]
-  have hinj : Function.Injective (toZMoebius n) := Function.LeftInverse.injective hlinv
-  have hstep1 : ∀ i j, toZMoebius n (i, j) + 1 =
-      toZMoebius n (i + 1, if i.1 + 1 = n then ⟨1 - j.1, by omega⟩ else j) := by
-    intro i j
-    simp only [toZMoebius]
-    by_cases hi : i.1 + 1 = n
-    · have hi0 : (i + 1 : Fin n).1 = 0 := by
-        simp [Fin.val_add, hi]
-      rw [hi0]
-      fin_cases j
-      · simp only [hi, ↓reduceIte, mul_zero, add_zero, zero_add, Nat.sub_zero, mul_one]
-        norm_cast
-        rw [hi]
-      · simp only [hi, ↓reduceIte, mul_one, mul_zero, add_zero, Nat.sub_self]
-        norm_cast
-        have : i.1 + n + 1 = 2 * n := by omega
-        rw [this]
-        simp
-    · have hi1 : (i + 1 : Fin n).1 = i.1 + 1 := by
-        simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : i.1 + 1 < n)]
-      rw [hi1, if_neg hi]
-      push_cast; ring
-  have hstepn : ∀ i j, toZMoebius n (i, j) + (n : ZMod (2 * n)) =
-      toZMoebius n (i, ⟨1 - j.1, by omega⟩) := by
-    intro i j
-    simp only [toZMoebius]
-    fin_cases j
-    · simp only [mul_zero, add_zero, Nat.sub_zero, mul_one]; norm_cast
-    · simp only [mul_one, Nat.sub_self, mul_zero, add_zero]
-      have : ((i.1 + n : ℕ) : ZMod (2 * n)) + (n : ZMod (2 * n)) =
-          ((i.1 + 2 * n : ℕ) : ZMod (2 * n)) := by push_cast; ring
-      rw [this]
-      simp
-  constructor
-  · rintro ⟨hne, hrel⟩
-    have hne' : ¬ (i₁ = i₂ ∧ j₁ = j₂) := by rintro ⟨rfl, rfl⟩; exact hne rfl
-    refine ⟨?_, hne'⟩
-    rcases hrel with (h | h) | (h | h)
-    · rw [hstep1] at h
-      have h' := hinj h.symm
-      rw [Prod.mk.injEq] at h'
-      rcases h' with ⟨hi, hj⟩
-      rcases j₁ with ⟨jv, _⟩
-      interval_cases jv
-      · refine ⟨(i₁, 0), ?_⟩
-        rw [← hi, ← hj]; by_cases h1 : i₁.1 + 1 = n <;> simp [edgeM, h1]
-      · refine ⟨(i₁, 1), ?_⟩
-        rw [← hi, ← hj]; by_cases h1 : i₁.1 + 1 = n <;> simp [edgeM, h1]
-    · rw [hstepn] at h
-      have h' := hinj h.symm
-      rw [Prod.mk.injEq] at h'
-      rcases h' with ⟨hi, hj⟩
-      rcases j₁ with ⟨jv, _⟩
-      interval_cases jv
-      · exact ⟨(i₁, 2), by rw [← hi, ← hj]; simp [edgeM]⟩
-      · exact ⟨(i₁, 2), by rw [← hi, ← hj, Sym2.eq_swap]; simp [edgeM]⟩
-    · rw [hstep1] at h
-      have h' := hinj h.symm
-      rw [Prod.mk.injEq] at h'
-      rcases h' with ⟨hi, hj⟩
-      rcases j₂ with ⟨jv, _⟩
-      interval_cases jv
-      · refine ⟨(i₂, 0), ?_⟩
-        rw [Sym2.eq_swap, ← hi, ← hj]; by_cases h1 : i₂.1 + 1 = n <;> simp [edgeM, h1]
-      · refine ⟨(i₂, 1), ?_⟩
-        rw [Sym2.eq_swap, ← hi, ← hj]; by_cases h1 : i₂.1 + 1 = n <;> simp [edgeM, h1]
-    · rw [hstepn] at h
-      have h' := hinj h.symm
-      rw [Prod.mk.injEq] at h'
-      rcases h' with ⟨hi, hj⟩
-      rcases j₂ with ⟨jv, _⟩
-      interval_cases jv
-      · exact ⟨(i₂, 2), by rw [Sym2.eq_swap, ← hi, ← hj]; simp [edgeM]⟩
-      · exact ⟨(i₂, 2), by rw [← hi, ← hj]; simp [edgeM]⟩
-  · rintro ⟨⟨⟨i, ⟨cv, hcv⟩⟩, heq⟩, hne⟩
-    refine ⟨fun h => hne (by have := hinj h; exact ⟨congrArg Prod.fst this, congrArg Prod.snd this⟩), ?_⟩
-    interval_cases cv
-    · simp only [edgeM, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with ⟨⟨rfl, hj1⟩, ⟨rfl, hj2⟩⟩ | ⟨⟨rfl, hj1⟩, ⟨rfl, hj2⟩⟩
-      · left; left; rw [← hj1, ← hj2, hstep1]
-        apply congrArg (toZMoebius n); refine Prod.ext rfl (Fin.ext ?_); split_ifs <;> simp
-      · right; left; rw [← hj1, ← hj2, hstep1]
-        apply congrArg (toZMoebius n); refine Prod.ext rfl (Fin.ext ?_); split_ifs <;> simp
-    · simp only [edgeM, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with ⟨⟨rfl, hj1⟩, ⟨rfl, hj2⟩⟩ | ⟨⟨rfl, hj1⟩, ⟨rfl, hj2⟩⟩
-      · left; left; rw [← hj1, ← hj2, hstep1]
-        apply congrArg (toZMoebius n); refine Prod.ext rfl (Fin.ext ?_); split_ifs <;> simp
-      · right; left; rw [← hj1, ← hj2, hstep1]
-        apply congrArg (toZMoebius n); refine Prod.ext rfl (Fin.ext ?_); split_ifs <;> simp
-    · simp only [edgeM, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩ | ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
-      · left; right; rw [hstepn]; rfl
-      · right; right; rw [hstepn]; rfl
-
-end Graphs
-
-section Cuts
-
-private def Hp (n : ℕ) [NeZero n] (A : Finset (Fin n × Fin 3)) :
-    SimpleGraph (Fin n × Fin 2) :=
-  (Gp n).deleteEdges (edgeP n '' (A : Set (Fin n × Fin 3)))
-
-private def Hm (n : ℕ) [NeZero n] (A : Finset (Fin n × Fin 3)) :
-    SimpleGraph (Fin n × Fin 2) :=
-  (Gm n).deleteEdges (edgeM n '' (A : Set (Fin n × Fin 3)))
-
-private noncomputable def cycComps {V : Type*} (H : SimpleGraph V) : ℕ :=
-  {C : H.ConnectedComponent | ¬ (H.induce C.supp).IsAcyclic}.ncard
-
-private lemma hp_adj_iff {n : ℕ} [NeZero n] (hn : 3 ≤ n) (A : Finset (Fin n × Fin 3))
-    {u v : Fin n × Fin 2} :
-    (Hp n A).Adj u v ↔ ∃ ic : Fin n × Fin 3, ic ∉ A ∧ s(u, v) = edgeP n ic := by
-  rw [Hp, SimpleGraph.deleteEdges_adj, Gp, SimpleGraph.fromEdgeSet_adj]
-  constructor
-  · rintro ⟨⟨⟨ic, hic⟩, hne⟩, hnot⟩
-    refine ⟨ic, fun hmem => hnot ⟨ic, hmem, hic⟩, hic.symm⟩
-  · rintro ⟨ic, hnot, heq⟩
-    refine ⟨⟨⟨ic, heq.symm⟩, ?_⟩, ?_⟩
-    · intro h; subst h; exact edgeP_not_isDiag hn ic (by rw [← heq]; simp)
-    · rintro ⟨ic', hmem, heq'⟩
-      exact hnot (edgeP_inj hn (heq'.trans heq) ▸ hmem)
-
-private lemma hm_adj_iff {n : ℕ} [NeZero n] (hn : 3 ≤ n) (A : Finset (Fin n × Fin 3))
-    {u v : Fin n × Fin 2} :
-    (Hm n A).Adj u v ↔ ∃ ic : Fin n × Fin 3, ic ∉ A ∧ s(u, v) = edgeM n ic := by
-  rw [Hm, SimpleGraph.deleteEdges_adj, Gm, SimpleGraph.fromEdgeSet_adj]
-  constructor
-  · rintro ⟨⟨⟨ic, hic⟩, hne⟩, hnot⟩
-    refine ⟨ic, fun hmem => hnot ⟨ic, hmem, hic⟩, hic.symm⟩
-  · rintro ⟨ic, hnot, heq⟩
-    refine ⟨⟨⟨ic, heq.symm⟩, ?_⟩, ?_⟩
-    · intro h; subst h; exact edgeM_not_isDiag hn ic (by rw [← heq]; simp)
-    · rintro ⟨ic', hmem, heq'⟩
-      exact hnot (edgeM_inj hn (heq'.trans heq) ▸ hmem)
-
-private lemma cyclicCutCount_Gp {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
-    cyclicCutCount (Gp n) =
-      {A : Finset (Fin n × Fin 3) | 2 ≤ cycComps (Hp n A)}.ncard := by
-  unfold cyclicCutCount
-  refine Eq.symm (Set.ncard_congr
-    (fun A _ => edgeP n '' (A : Set (Fin n × Fin 3))) ?_ ?_ ?_)
-  · intro A hA
-    refine ⟨?_, hA⟩
-    rw [edgeSet_Gp hn]
-    exact Set.image_subset_range _ _
-  · intro A₁ _ A₂ _ h
-    exact Finset.coe_injective (Set.image_injective.mpr (edgeP_inj hn) h)
-  · rintro F ⟨hF, hcyc⟩
-    classical
-    let A : Finset (Fin n × Fin 3) := Finset.univ.filter (fun ic => edgeP n ic ∈ F)
-    have himg : edgeP n '' (A : Set (Fin n × Fin 3)) = F := by
-      ext e
-      simp only [A, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_image,
-        Set.mem_ofPred_eq]
-      constructor
-      · rintro ⟨ic, hic, rfl⟩; exact hic
-      · intro he
-        rw [edgeSet_Gp hn] at hF
-        obtain ⟨ic, rfl⟩ := hF he
-        exact ⟨ic, he, rfl⟩
-    refine ⟨A, ?_, himg⟩
-    change 2 ≤ cycComps (Hp n A)
-    rw [Hp, himg]
-    exact hcyc
-
-private lemma cyclicCutCount_Gm {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
-    cyclicCutCount (Gm n) =
-      {A : Finset (Fin n × Fin 3) | 2 ≤ cycComps (Hm n A)}.ncard := by
-  unfold cyclicCutCount
-  refine Eq.symm (Set.ncard_congr
-    (fun A _ => edgeM n '' (A : Set (Fin n × Fin 3))) ?_ ?_ ?_)
-  · intro A hA
-    refine ⟨?_, hA⟩
-    rw [edgeSet_Gm hn]
-    exact Set.image_subset_range _ _
-  · intro A₁ _ A₂ _ h
-    exact Finset.coe_injective (Set.image_injective.mpr (edgeM_inj hn) h)
-  · rintro F ⟨hF, hcyc⟩
-    classical
-    let A : Finset (Fin n × Fin 3) := Finset.univ.filter (fun ic => edgeM n ic ∈ F)
-    have himg : edgeM n '' (A : Set (Fin n × Fin 3)) = F := by
-      ext e
-      simp only [A, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_image,
-        Set.mem_ofPred_eq]
-      constructor
-      · rintro ⟨ic, hic, rfl⟩; exact hic
-      · intro he
-        rw [edgeSet_Gm hn] at hF
-        obtain ⟨ic, rfl⟩ := hF he
-        exact ⟨ic, he, rfl⟩
-    refine ⟨A, ?_, himg⟩
-    change 2 ≤ cycComps (Hm n A)
-    rw [Hm, himg]
-    exact hcyc
-
-private def allRungs (n : ℕ) : Finset (Fin n × Fin 3) :=
-  Finset.univ.image (fun i : Fin n => (i, 2))
-
-private lemma mem_allRungs_iff {n : ℕ} (ic : Fin n × Fin 3) :
-    ic ∈ allRungs n ↔ ic.2 = 2 := by
-  simp [allRungs, Prod.ext_iff, eq_comm]
-
-private lemma path_reach_row {n : ℕ} [NeZero n] (hn : 3 ≤ n) (A : Finset (Fin n × Fin 3))
-    (j : Fin 2) (hrow : ∀ i : Fin n, (i, ⟨j.1, by omega⟩) ∉ A) :
-    ∀ i : ℕ, (hi : i < n) → (Hp n A).Reachable (0, j) (⟨i, hi⟩, j) := by
-  intro i
-  induction i with
-  | zero => intro _; exact SimpleGraph.Reachable.refl _
-  | succ m ih =>
-    intro hm
-    refine (ih (by omega)).trans (SimpleGraph.Adj.reachable ?_)
-    rw [hp_adj_iff hn]
-    refine ⟨(⟨m, by omega⟩, ⟨j.1, by omega⟩), hrow _, ?_⟩
-    have hm1 : (⟨m, by omega⟩ + 1 : Fin n) = ⟨m + 1, hm⟩ := by
-      ext; simp [Fin.val_add, Nat.mod_eq_of_lt hm]
-    fin_cases j <;> simp [edgeP, hm1]
-
-private lemma allRungs_Hm_not_cut {n : ℕ} [NeZero n] (hn : 3 ≤ n) (A : Finset (Fin n × Fin 3))
-    (hsub : allRungs n ⊆ A) :
-    ¬ (2 ≤ cycComps (Hm n A)) := by
-  by_cases heq : A = allRungs n
-  · subst heq
-    have h0 : ∀ i : ℕ, (hi : i < n) → (Hm n (allRungs n)).Reachable (0, 0) (⟨i, hi⟩, 0) := by
-      intro i
-      induction i with
-      | zero => intro _; exact SimpleGraph.Reachable.refl _
-      | succ m ih =>
-        intro hm
-        refine (ih (by omega)).trans (SimpleGraph.Adj.reachable ?_)
-        rw [hm_adj_iff hn]
-        refine ⟨(⟨m, by omega⟩, 0), by simp [mem_allRungs_iff], ?_⟩
-        have hm1 : (⟨m, by omega⟩ + 1 : Fin n) = ⟨m + 1, hm⟩ := by
-          ext; simp [Fin.val_add, Nat.mod_eq_of_lt hm]
-        simp [edgeM, hm1, show (⟨m, by omega⟩ : Fin n).1 + 1 ≠ n from by dsimp; omega]
-    have hbridge : (Hm n (allRungs n)).Adj (⟨n - 1, by omega⟩, 0) (0, 1) := by
-      rw [hm_adj_iff hn]
-      refine ⟨(⟨n - 1, by omega⟩, 0), by simp [mem_allRungs_iff], ?_⟩
-      have hn1 : (⟨n - 1, by omega⟩ + 1 : Fin n) = 0 := by
-        ext; simp [Fin.val_add, Nat.sub_add_cancel (by omega : 1 ≤ n)]
-      simp [edgeM, hn1, Nat.sub_add_cancel (by omega : 1 ≤ n)]
-    have h1 : ∀ i : ℕ, (hi : i < n) → (Hm n (allRungs n)).Reachable (0, 1) (⟨i, hi⟩, 1) := by
-      intro i
-      induction i with
-      | zero => intro _; exact SimpleGraph.Reachable.refl _
-      | succ m ih =>
-        intro hm
-        refine (ih (by omega)).trans (SimpleGraph.Adj.reachable ?_)
-        rw [hm_adj_iff hn]
-        refine ⟨(⟨m, by omega⟩, 1), by simp [mem_allRungs_iff], ?_⟩
-        have hm1 : (⟨m, by omega⟩ + 1 : Fin n) = ⟨m + 1, hm⟩ := by
-          ext; simp [Fin.val_add, Nat.mod_eq_of_lt hm]
-        simp [edgeM, hm1, show (⟨m, by omega⟩ : Fin n).1 + 1 ≠ n from by dsimp; omega]
-    have hreach0 : ∀ v : Fin n × Fin 2, (Hm n (allRungs n)).Reachable (0, 0) v := by
-      rintro ⟨⟨i, hi⟩, j⟩
-      fin_cases j
-      · exact h0 i hi
-      · exact (h0 (n - 1) (by omega)).trans (hbridge.reachable.trans (h1 i hi))
-    have hconn : (Hm n (allRungs n)).Connected :=
-      ⟨fun u v => (hreach0 u).symm.trans (hreach0 v)⟩
-    have hsub1 : {C : (Hm n (allRungs n)).ConnectedComponent |
-        ¬ ((Hm n (allRungs n)).induce C.supp).IsAcyclic} ⊆
-        {(Hm n (allRungs n)).connectedComponentMk (0, 0)} := by
-      intro C _
-      induction C using SimpleGraph.ConnectedComponent.ind with
-      | _ v => exact SimpleGraph.ConnectedComponent.sound (hconn.preconnected v (0, 0))
-    have hle1 : cycComps (Hm n (allRungs n)) ≤ 1 := by
-      unfold cycComps
-      calc {C : (Hm n (allRungs n)).ConnectedComponent | _}.ncard
-          ≤ ({(Hm n (allRungs n)).connectedComponentMk (0, 0)} : Set _).ncard :=
-            Set.ncard_le_ncard hsub1
-        _ = 1 := Set.ncard_singleton _
-    omega
-  · obtain ⟨ic₀, hic₀, hnotr⟩ := Finset.exists_of_ssubset
-      (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, fun h => heq h.symm⟩)
-    rcases ic₀ with ⟨i₀, c₀⟩
-    have hc₀ : c₀.1 < 2 := by
-      rw [mem_allRungs_iff] at hnotr
-      fin_cases c₀ <;> simp_all
-    have fin2_idx_lt : ∀ (i : Fin n) (j : Fin 2), i.1 + n * j.1 < 2 * n := fun i j => by
-      fin_cases j <;> simp <;> omega
-    have fin3_idx_lt : ∀ (i : Fin n) (c : Fin 3), c.1 < 2 → i.1 + n * c.1 < 2 * n := fun i c hc => by
-      fin_cases c <;> simp_all
-    let toIdx : Fin n × Fin 2 → Fin (2 * n) := fun v =>
-      ⟨v.1.1 + n * v.2.1, fin2_idx_lt v.1 v.2⟩
-    have htoIdx_inj : Function.Injective toIdx := by
-      rintro ⟨i₁, ⟨j1v, hj1⟩⟩ ⟨i₂, ⟨j2v, hj2⟩⟩ h
-      rw [Fin.ext_iff] at h
-      have h' : i₁.1 + n * j1v = i₂.1 + n * j2v := h
-      have hi1 := i₁.2
-      have hi2 := i₂.2
-      interval_cases j1v <;> interval_cases j2v
-      · refine Prod.ext (Fin.ext ?_) rfl; dsimp only; omega
-      · omega
-      · omega
-      · refine Prod.ext (Fin.ext ?_) rfl; dsimp only; omega
-    let K : Fin (2 * n) := ⟨i₀.1 + n * c₀.1, fin3_idx_lt i₀ c₀ hc₀⟩
-    let rot : Fin n × Fin 2 → Fin (2 * n) := fun v => toIdx v - (K + 1)
-    have hrot_inj : Function.Injective rot := fun u v h =>
-      htoIdx_inj (sub_left_inj.mp h)
-    have hadj : ∀ u v, (Hm n A).Adj u v → (SimpleGraph.pathGraph (2 * n)).Adj (rot u) (rot v) := by
-      intro u v huv
-      rw [hm_adj_iff hn] at huv
-      rcases huv with ⟨⟨i, c⟩, hnotA, heq⟩
-      have hc : c.1 < 2 := by
-        have hnotr' : (i, c) ∉ allRungs n := fun hm => hnotA (hsub hm)
-        rw [mem_allRungs_iff] at hnotr'
-        fin_cases c <;> simp_all
-      let X : Fin (2 * n) := ⟨i.1 + n * c.1, fin3_idx_lt i c hc⟩
-      have hXK : X ≠ K := by
-        intro h
-        apply hnotA
-        rw [Fin.ext_iff] at h
-        simp only [X, K] at h
-        rcases c with ⟨cv, hcv⟩
-        rcases c₀ with ⟨c0v, hc0v⟩
-        dsimp only at h hc hc₀
-        have hi_eq : i = i₀ := Fin.ext (by interval_cases cv <;> interval_cases c0v <;> omega)
-        have hc_eq : (⟨cv, hcv⟩ : Fin 3) = ⟨c0v, hc0v⟩ :=
-          Fin.ext (by dsimp only; interval_cases cv <;> interval_cases c0v <;> omega)
-        simpa [hi_eq, hc_eq] using hic₀
-      have hpair : s(toIdx u, toIdx v) = s(X, X + 1) := by
-        have hm1 : ∀ (a : Fin n) (d : Fin 2),
-            toIdx (a + 1, if a.1 + 1 = n then ⟨1 - d.1, by omega⟩ else d) =
-              ⟨a.1 + n * d.1, fin2_idx_lt a d⟩ + 1 := by
-          intro a d
-          ext
-          by_cases ha : a.1 + 1 = n
-          · have ha0 : (a + 1 : Fin n).1 = 0 := by simp [Fin.val_add, ha]
-            fin_cases d <;> simp [toIdx, ha, ha0, Fin.val_add]
-            · exact (Nat.mod_eq_of_lt (by omega)).symm
-            · rw [show a.1 + n + 1 = 2 * n by omega, Nat.mod_self]
-          · have ha1 : (a + 1 : Fin n).1 = a.1 + 1 := by
-              simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : a.1 + 1 < n)]
-            fin_cases d <;> simp [toIdx, ha, ha1, Fin.val_add]
-            · rw [Nat.mod_eq_of_lt (by omega)]
-            · rw [Nat.mod_eq_of_lt (by omega)]; omega
-        have hmap := congrArg (Sym2.map toIdx) heq
-        fin_cases c
-        · have hm0 : toIdx (i + 1, if i.1 + 1 = n then 1 else 0) = X + 1 := by
-            simpa [X] using hm1 i 0
-          simp only [edgeM, Sym2.map_mk] at hmap
-          have hx0 : toIdx (i, 0) = X := by ext; simp [toIdx, X]
-          rw [hmap, hx0, hm0]
-        · have hm1' : toIdx (i + 1, if i.1 + 1 = n then 0 else 1) = X + 1 := by
-            simpa [X] using hm1 i 1
-          simp only [edgeM, Sym2.map_mk] at hmap
-          have hx1 : toIdx (i, 1) = X := by ext; simp [toIdx, X]
-          rw [hmap, hx1, hm1']
-        · simp at hc
-      have hne1 : X - (K + 1) + 1 ≠ 0 := by
-        intro h
-        apply hXK
-        calc X = (X - (K + 1)) + (K + 1) := by abel
-          _ = (-1 : Fin (2 * n)) + (K + 1) := by
-            have : X - (K + 1) = -1 := eq_neg_of_add_eq_zero_left h
-            rw [this]
-          _ = K := by abel
-      have hlt : (X - (K + 1)).1 + 1 < 2 * n := by
-        have := (X - (K + 1)).2
-        by_contra hge
-        have heq2n : (X - (K + 1)).1 + 1 = 2 * n := by omega
-        apply hne1
-        ext; simp [Fin.val_add, heq2n]
-      have hval : ((X - (K + 1) + 1 : Fin (2 * n))).1 = (X - (K + 1)).1 + 1 := by
-        simp [Fin.val_add, Nat.mod_eq_of_lt hlt]
-      rw [SimpleGraph.pathGraph_adj]
-      rcases Sym2.eq_iff.mp hpair with ⟨hu', hv'⟩ | ⟨hu', hv'⟩
-      · left; simp only [rot, hu', hv']; rw [show X + 1 - (K + 1) = X - (K + 1) + 1 by abel, hval]
-      · right; simp only [rot, hu', hv']; rw [show X + 1 - (K + 1) = X - (K + 1) + 1 by abel, hval]
-    have hacyc : (Hm n A).IsAcyclic := isAcyclic_of_path_embed (Hm n A) rot hrot_inj hadj
-    have hzero : cycComps (Hm n A) = 0 := by
-      unfold cycComps
-      have : {C : (Hm n A).ConnectedComponent | ¬ ((Hm n A).induce C.supp).IsAcyclic} = ∅ := by
-        ext C
-        simp [hacyc.induce C.supp]
-      rw [this, Set.ncard_empty]
-    omega
-
-private lemma reach_row_const {n : ℕ} [NeZero n] (hn : 3 ≤ n) (A : Finset (Fin n × Fin 3))
-    (hsub : allRungs n ⊆ A) {u v : Fin n × Fin 2} :
-    (Hp n A).Reachable u v → u.2 = v.2 := by
-  rintro ⟨w⟩
-  induction w with
-  | nil => rfl
-  | @cons u0 v0 _ hadj _ ih =>
-    rw [hp_adj_iff hn] at hadj
-    rcases hadj with ⟨⟨i, c⟩, hnotA, heq⟩
-    have hc : c ≠ 2 := fun hc2 => hnotA (hsub (by rw [mem_allRungs_iff]; exact hc2))
-    have huv : u0.2 = v0.2 := by
-      fin_cases c
-      · simp only [edgeP, Sym2.eq_iff] at heq; rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rfl
-      · simp only [edgeP, Sym2.eq_iff] at heq; rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rfl
-      · exact absurd rfl hc
-    exact huv.trans ih
-
-private lemma row_induce_isAcyclic {n : ℕ} [NeZero n] (hn : 3 ≤ n) (A : Finset (Fin n × Fin 3))
-    (hsub : allRungs n ⊆ A) (i₀ : Fin n) (c₀ : Fin 3) (hc₀ : c₀.1 < 2)
-    (hic₀ : (i₀, c₀) ∈ A) (C : (Hp n A).ConnectedComponent)
-    (hrow : ∀ v ∈ C.supp, v.2.1 = c₀.1) :
-    ((Hp n A).induce C.supp).IsAcyclic := by
-  let f : C.supp → Fin n := fun v => v.1.1 - (i₀ + 1)
-  have hinj : Function.Injective f := by
-    intro u v huv
-    apply Subtype.ext
-    apply Prod.ext
-    · exact sub_left_inj.mp huv
-    · ext; rw [hrow u.1 u.2, hrow v.1 v.2]
-  refine isAcyclic_of_path_embed ((Hp n A).induce C.supp) f hinj ?_
-  intro u v huv
-  change (Hp n A).Adj u.1 v.1 at huv
-  rw [hp_adj_iff hn] at huv
-  rcases huv with ⟨⟨i, c⟩, hnotA, heq⟩
-  have hcc : c = c₀ := by
-    have hu : u.1.2.1 = c₀.1 := hrow u.1 u.2
-    have hnotr : (i, c) ∉ allRungs n := fun hm => hnotA (hsub hm)
-    rw [mem_allRungs_iff] at hnotr
-    fin_cases c <;> simp only [edgeP, Sym2.eq_iff, Prod.ext_iff] at heq
-    · rcases heq with ⟨⟨_, h2⟩, _⟩ | ⟨⟨_, h2⟩, _⟩ <;> (ext; dsimp; omega)
-    · rcases heq with ⟨⟨_, h2⟩, _⟩ | ⟨⟨_, h2⟩, _⟩ <;> (ext; dsimp; omega)
-    · exact absurd rfl hnotr
-  rw [hcc] at heq
-  have hi_ne : i ≠ i₀ := fun hi => hnotA (hi ▸ hcc ▸ hic₀)
-  have hpair : s(u.1.1, v.1.1) = s(i, i + 1) := by
-    fin_cases c₀
-    · simp only [edgeP, Sym2.eq_iff] at heq
-      rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [Sym2.eq_iff]
-      · left; exact ⟨congrArg Prod.fst h1, congrArg Prod.fst h2⟩
-      · right; exact ⟨congrArg Prod.fst h1, congrArg Prod.fst h2⟩
-    · simp only [edgeP, Sym2.eq_iff] at heq
-      rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [Sym2.eq_iff]
-      · left; exact ⟨congrArg Prod.fst h1, congrArg Prod.fst h2⟩
-      · right; exact ⟨congrArg Prod.fst h1, congrArg Prod.fst h2⟩
-    · simp at hc₀
-  have hne1 : i - (i₀ + 1) + 1 ≠ 0 := by
-    intro h
-    apply hi_ne
-    calc i = (i - (i₀ + 1)) + (i₀ + 1) := by abel
-      _ = (-1 : Fin n) + (i₀ + 1) := by
-        have : i - (i₀ + 1) = -1 := eq_neg_of_add_eq_zero_left h
-        rw [this]
-      _ = i₀ := by abel
-  have hlt : (i - (i₀ + 1)).1 + 1 < n := by
-    have := (i - (i₀ + 1)).2
-    by_contra hge
-    have heqn : (i - (i₀ + 1)).1 + 1 = n := by omega
-    apply hne1
-    ext; simp [Fin.val_add, heqn]
-  have hval : ((i - (i₀ + 1) + 1 : Fin n)).1 = (i - (i₀ + 1)).1 + 1 := by
-    simp [Fin.val_add, Nat.mod_eq_of_lt hlt]
-  rw [SimpleGraph.pathGraph_adj]
-  rcases Sym2.eq_iff.mp hpair with ⟨hu1, hv1⟩ | ⟨hu1, hv1⟩
-  · left; simp only [f, hu1, hv1]; rw [show i + 1 - (i₀ + 1) = i - (i₀ + 1) + 1 by abel, hval]
-  · right; simp only [f, hu1, hv1]; rw [show i + 1 - (i₀ + 1) = i - (i₀ + 1) + 1 by abel, hval]
-
-private lemma allRungs_Hp_cut_iff {n : ℕ} [NeZero n] (hn : 3 ≤ n) (A : Finset (Fin n × Fin 3))
-    (hsub : allRungs n ⊆ A) :
-    (2 ≤ cycComps (Hp n A)) ↔ A = allRungs n := by
-  classical
-  constructor
-  · intro hge
-    by_contra hne
-    obtain ⟨ic₀, hic₀, hnotr⟩ := Finset.exists_of_ssubset
-      (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, fun h => hne h.symm⟩)
-    rcases ic₀ with ⟨i₀, c₀⟩
-    have hc₀ : c₀.1 < 2 := by
-      rw [mem_allRungs_iff] at hnotr
-      fin_cases c₀ <;> simp_all
-    let j₀ : Fin 2 := ⟨c₀.1, hc₀⟩
-    let j₁ : Fin 2 := ⟨1 - c₀.1, by omega⟩
-    let c₁ : Fin 3 := ⟨1 - c₀.1, by omega⟩
-    by_cases hother : ∃ i₁ : Fin n, (i₁, c₁) ∈ A
-    · obtain ⟨i₁, hi₁⟩ := hother
-      have hall : cycComps (Hp n A) = 0 := by
-        unfold cycComps
-        have hmt : {C : (Hp n A).ConnectedComponent | ¬ ((Hp n A).induce C.supp).IsAcyclic} = ∅ := by
-          ext C
-          simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_not]
-          induction C using SimpleGraph.ConnectedComponent.ind with
-          | _ w =>
-            rcases w with ⟨wi, wj⟩
-            have hrow_const : ∀ v ∈ ((Hp n A).connectedComponentMk (wi, wj)).supp, v.2 = wj :=
-              fun v hv => reach_row_const hn A hsub (SimpleGraph.ConnectedComponent.exact hv)
-            by_cases hw : wj.1 = c₀.1
-            · exact row_induce_isAcyclic hn A hsub i₀ c₀ hc₀ hic₀ _
-                (fun v hv => by rw [hrow_const v hv, hw])
-            · have hw1 : wj.1 = c₁.1 := by
-                rcases c₀ with ⟨c0v, hc0v⟩
-                rcases wj with ⟨wjv, hwjv⟩
-                dsimp only [c₁] at hc₀ hw ⊢
-                interval_cases c0v <;> interval_cases wjv <;> simp_all
-              exact row_induce_isAcyclic hn A hsub i₁ c₁ (by dsimp [c₁]; omega) hi₁ _
-                (fun v hv => by rw [hrow_const v hv, hw1])
-        rw [hmt, Set.ncard_empty]
-      omega
-    · push Not at hother
-      have hreach_row : ∀ i : Fin n, (Hp n A).Reachable (0, j₁) (i, j₁) := fun i =>
-        path_reach_row hn A j₁ (fun k => by simpa [j₁, c₁] using hother k) i.1 i.2
-      have hsub1 : {C : (Hp n A).ConnectedComponent | ¬ ((Hp n A).induce C.supp).IsAcyclic} ⊆
-          {(Hp n A).connectedComponentMk (0, j₁)} := by
-        intro C hC
-        simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff] at hC ⊢
-        induction C using SimpleGraph.ConnectedComponent.ind with
-        | _ w =>
-          rcases w with ⟨wi, wj⟩
-          have hrow_const : ∀ v ∈ ((Hp n A).connectedComponentMk (wi, wj)).supp, v.2 = wj :=
-            fun v hv => reach_row_const hn A hsub (SimpleGraph.ConnectedComponent.exact hv)
-          by_cases hw : wj.1 = c₀.1
-          · exact False.elim (hC (row_induce_isAcyclic hn A hsub i₀ c₀ hc₀ hic₀ _
-              (fun v hv => by rw [hrow_const v hv, hw])))
-          · have hwj : wj = j₁ := by
-              ext
-              rcases c₀ with ⟨c0v, hc0v⟩
-              rcases wj with ⟨wjv, hwjv⟩
-              dsimp only [j₁] at hc₀ hw ⊢
-              interval_cases c0v <;> interval_cases wjv <;> simp_all
-            rw [hwj]
-            exact SimpleGraph.ConnectedComponent.sound (hreach_row wi).symm
-      have hle1 : cycComps (Hp n A) ≤ 1 := by
-        unfold cycComps
-        calc {C : (Hp n A).ConnectedComponent | _}.ncard
-            ≤ ({(Hp n A).connectedComponentMk (0, j₁)} : Set _).ncard :=
-              Set.ncard_le_ncard hsub1
-          _ = 1 := Set.ncard_singleton _
-      omega
-  · rintro rfl
-    let C₀ := (Hp n (allRungs n)).connectedComponentMk (0, 0)
-    let C₁ := (Hp n (allRungs n)).connectedComponentMk (0, 1)
-    have hne : C₀ ≠ C₁ := by
-      intro h
-      have := reach_row_const hn (allRungs n) Finset.Subset.rfl
-        (SimpleGraph.ConnectedComponent.exact h)
-      simp at this
-    have hnot_acyc : ∀ j : Fin 2,
-        ¬ ((Hp n (allRungs n)).induce ((Hp n (allRungs n)).connectedComponentMk (0, j)).supp).IsAcyclic := by
-      intro j hacyc
-      let C := (Hp n (allRungs n)).connectedComponentMk (0, j)
-      have hreach_row : ∀ i : Fin n, (Hp n (allRungs n)).Reachable (0, j) (i, j) := fun i =>
-        path_reach_row hn (allRungs n) j (fun k => by
-          rw [mem_allRungs_iff]; intro h; apply_fun Fin.val at h; dsimp at h; omega) i.1 i.2
-      have hsupp : ∀ i : Fin n, (i, j) ∈ C.supp := fun i =>
-        SimpleGraph.ConnectedComponent.mem_supp_iff C (i, j) |>.mpr
-          (SimpleGraph.ConnectedComponent.sound (hreach_row i).symm)
-      have hV : Nat.card C.supp = n := by
-        calc Nat.card C.supp = Fintype.card C.supp := Nat.card_eq_fintype_card
-          _ = Fintype.card (Fin n) := by
-              refine Eq.symm (Fintype.card_congr ?_)
-              refine
-                { toFun := fun i => ⟨(i, j), hsupp i⟩
-                  invFun := fun v => v.1.1
-                  left_inv := fun _ => rfl
-                  right_inv := ?_ }
-              rintro ⟨⟨i, j'⟩, hv⟩
-              have hj' : j' = j :=
-                reach_row_const hn (allRungs n) Finset.Subset.rfl
-                  (SimpleGraph.ConnectedComponent.exact hv)
-              subst hj'; rfl
-          _ = n := Fintype.card_fin n
-      have hE : n ≤ Nat.card ((Hp n (allRungs n)).induce C.supp).edgeSet := by
-        rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card]
-        let f : Fin n → Sym2 C.supp := fun i => s(⟨(i, j), hsupp i⟩, ⟨(i + 1, j), hsupp (i + 1)⟩)
-        have hmem : ∀ i ∈ (Finset.univ : Finset (Fin n)),
-            f i ∈ ((Hp n (allRungs n)).induce C.supp).edgeFinset := by
-          intro i _
-          rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
-          change (Hp n (allRungs n)).Adj (i, j) (i + 1, j)
-          rw [hp_adj_iff hn]
-          refine ⟨(i, ⟨j.1, by omega⟩), by
-            rw [mem_allRungs_iff]; intro h; apply_fun Fin.val at h; dsimp at h; omega, ?_⟩
-          fin_cases j <;> simp [edgeP]
-        have hinj : ∀ a ∈ Finset.univ, ∀ b ∈ Finset.univ, f a = f b → a = b := by
-          intro a _ b _ hab
-          have := congrArg (Sym2.map Subtype.val) hab
-          simp only [f, Sym2.map_mk] at this
-          have hP : edgeP n (a, ⟨j.1, by omega⟩) = edgeP n (b, ⟨j.1, by omega⟩) := by
-            fin_cases j <;> exact this
-          have hab' := edgeP_inj hn hP
-          exact congrArg Prod.fst hab'
-        simpa using Finset.card_le_card_of_injOn f hmem (fun a ha b hb => hinj a ha b hb)
-      have htree : ((Hp n (allRungs n)).induce C.supp).IsTree :=
-        ⟨C.connected_toSimpleGraph, hacyc⟩
-      have hcard := (SimpleGraph.isTree_iff_connected_and_card).mp htree |>.2
-      omega
-    have hsub2 : ({C₀, C₁} : Set _) ⊆
-        {C : (Hp n (allRungs n)).ConnectedComponent |
-          ¬ ((Hp n (allRungs n)).induce C.supp).IsAcyclic} := by
-      intro C hC
-      rcases hC with rfl | rfl
-      · exact hnot_acyc 0
-      · exact hnot_acyc 1
-    unfold cycComps
-    calc 2 = ({C₀, C₁} : Set _).ncard := (Set.ncard_pair hne).symm
-      _ ≤ {C : (Hp n (allRungs n)).ConnectedComponent | _}.ncard := Set.ncard_le_ncard hsub2
-
-end Cuts
-
-section FlipBijection
-
-private def flipEdge (n k : ℕ) (e : Fin n × Fin 3) : Fin n × Fin 3 :=
-  (e.1, if e.1.1 < k ∧ e.2.1 < 2 then ⟨1 - e.2.1, by omega⟩ else e.2)
-
-private lemma flipEdge_involutive (n k : ℕ) (e : Fin n × Fin 3) :
-    flipEdge n k (flipEdge n k e) = e := by
-  rcases e with ⟨i, c⟩
-  unfold flipEdge
-  by_cases hi : i.1 < k
-  · fin_cases c <;> simp [hi]
-  · simp [hi]
-
-private lemma flipEdge_rung (n k : ℕ) (i : Fin n) :
-    flipEdge n k (i, 2) = (i, 2) := by
-  simp [flipEdge]
-
-private def flipV (n k : ℕ) (v : Fin n × Fin 2) : Fin n × Fin 2 :=
-  (v.1, if v.1.1 < k then ⟨1 - v.2.1, by omega⟩ else v.2)
-
-private lemma flipV_involutive (n k : ℕ) (v : Fin n × Fin 2) :
-    flipV n k (flipV n k v) = v := by
-  rcases v with ⟨i, j⟩
-  unfold flipV
-  by_cases hi : i.1 < k
-  · fin_cases j <;> simp [hi]
-  · simp [hi]
-
-private lemma flipV_inj (n k : ℕ) : Function.Injective (flipV n k) :=
-  Function.Involutive.injective (flipV_involutive n k)
-
-private def rungFilter {n : ℕ} (A : Finset (Fin n × Fin 3)) : Finset (Fin n) :=
-  Finset.univ.filter (fun i : Fin n => (i, (2 : Fin 3)) ∉ A)
-
-private lemma rungFilter_nonempty {n : ℕ} (A : Finset (Fin n × Fin 3))
-    (h : ¬ allRungs n ⊆ A) : (rungFilter A).Nonempty := by
-  rw [Finset.not_subset] at h
-  rcases h with ⟨⟨i, c⟩, hm, hnot⟩
-  rw [mem_allRungs_iff] at hm
-  subst hm
-  exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hnot⟩⟩
-
-private def firstRung {n : ℕ} (A : Finset (Fin n × Fin 3))
-    (h : ¬ allRungs n ⊆ A) : ℕ :=
-  ((rungFilter A).min' (rungFilter_nonempty A h)).1
-
-private lemma firstRung_spec {n : ℕ} (A : Finset (Fin n × Fin 3)) (h : ¬ allRungs n ⊆ A) :
-    ∃ hk : firstRung A h < n, (⟨firstRung A h, hk⟩, (2 : Fin 3)) ∉ A := by
-  let m := (rungFilter A).min' (rungFilter_nonempty A h)
-  have hm : m ∈ rungFilter A := Finset.min'_mem _ _
-  rw [rungFilter, Finset.mem_filter] at hm
-  exact ⟨m.2, by simpa [firstRung, Fin.eta] using hm.2⟩
-
-private noncomputable def flipSet {n : ℕ} (A : Finset (Fin n × Fin 3))
-    (h : ¬ allRungs n ⊆ A) : Finset (Fin n × Fin 3) :=
-  A.image (flipEdge n (firstRung A h))
-
-private lemma mem_flipSet_iff {n : ℕ} (A : Finset (Fin n × Fin 3))
-    (h : ¬ allRungs n ⊆ A) (e : Fin n × Fin 3) :
-    flipEdge n (firstRung A h) e ∈ flipSet A h ↔ e ∈ A := by
-  rw [flipSet, Finset.mem_image]
-  constructor
-  · rintro ⟨e', he', heq⟩
-    have := Function.Involutive.injective (flipEdge_involutive n (firstRung A h)) heq
-    exact this ▸ he'
-  · exact fun he => ⟨e, he, rfl⟩
-
-private lemma flipSet_not_allRungs {n : ℕ} (A : Finset (Fin n × Fin 3))
-    (h : ¬ allRungs n ⊆ A) : ¬ allRungs n ⊆ flipSet A h := by
-  obtain ⟨hk, hnot⟩ := firstRung_spec A h
-  intro hsub
-  have hm : (⟨firstRung A h, hk⟩, (2 : Fin 3)) ∈ flipSet A h :=
-    hsub (by simp [mem_allRungs_iff])
-  rw [← flipEdge_rung n (firstRung A h) ⟨firstRung A h, hk⟩, mem_flipSet_iff] at hm
-  exact hnot hm
-
-private lemma firstRung_flipSet {n : ℕ} (A : Finset (Fin n × Fin 3))
-    (h : ¬ allRungs n ⊆ A) :
-    firstRung (flipSet A h) (flipSet_not_allRungs A h) = firstRung A h := by
-  have hmem : ∀ i : Fin n, (i, (2 : Fin 3)) ∈ flipSet A h ↔ (i, (2 : Fin 3)) ∈ A := fun i => by
-    conv_lhs => rw [← flipEdge_rung n (firstRung A h) i]
-    exact mem_flipSet_iff A h (i, 2)
-  have hrf : rungFilter (flipSet A h) = rungFilter A := by
-    ext i
-    simp only [rungFilter, Finset.mem_filter, Finset.mem_univ, true_and, hmem]
-  simp only [firstRung, hrf]
-
-private lemma flipSet_involutive {n : ℕ} (A : Finset (Fin n × Fin 3))
-    (h : ¬ allRungs n ⊆ A) :
-    flipSet (flipSet A h) (flipSet_not_allRungs A h) = A := by
-  ext e
-  rw [flipSet, firstRung_flipSet A h, Finset.mem_image]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' := hx
-    rw [← flipEdge_involutive n (firstRung A h) x, mem_flipSet_iff] at hx'
-    exact hx'
-  · intro he
-    refine ⟨flipEdge n (firstRung A h) e, ?_, flipEdge_involutive n (firstRung A h) e⟩
-    exact (mem_flipSet_iff A h e).mpr he
-
-private lemma flip_sym2_step {V : Type*} (H : SimpleGraph V) (f : V → V)
-    {u v a b : V} (hpair : s(u, v) = s(a, b))
-    (hab : H.Reachable (f a) (f b)) : H.Reachable (f u) (f v) := by
-  rcases Sym2.eq_iff.mp hpair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact hab
-  · exact hab.symm
-
-private lemma flip_reach_iff {n : ℕ} [NeZero n] (hn : 3 ≤ n) (A : Finset (Fin n × Fin 3))
-    (h : ¬ allRungs n ⊆ A) :
-    ∀ u v, (Hp n A).Reachable u v ↔
-      (Hm n (flipSet A h)).Reachable (flipV n (firstRung A h) u) (flipV n (firstRung A h) v) := by
-  let k := firstRung A h
-  let A' := flipSet A h
-  let φ := flipV n k
-  obtain ⟨hk_lt, hk_notA⟩ := firstRung_spec A h
-  have hk_notA' : (⟨k, hk_lt⟩, (2 : Fin 3)) ∉ A' := by
-    rw [← flipEdge_rung n k ⟨k, hk_lt⟩, mem_flipSet_iff]; exact hk_notA
-  have hrungP : (Hp n A).Adj (⟨k, hk_lt⟩, 0) (⟨k, hk_lt⟩, 1) := by
-    rw [hp_adj_iff hn]; exact ⟨(⟨k, hk_lt⟩, 2), hk_notA, rfl⟩
-  have hrungM : (Hm n A').Adj (⟨k, hk_lt⟩, 0) (⟨k, hk_lt⟩, 1) := by
-    rw [hm_adj_iff hn]; exact ⟨(⟨k, hk_lt⟩, 2), hk_notA', rfl⟩
-  have hfwd : ∀ u v, (Hp n A).Adj u v → (Hm n A').Reachable (φ u) (φ v) := by
-    intro u v huv
-    rw [hp_adj_iff hn] at huv
-    rcases huv with ⟨⟨i, c⟩, hnotA, heq⟩
-    have hnotA' : flipEdge n k (i, c) ∉ A' := by rwa [mem_flipSet_iff]
-    have hadjM : ∀ a b, s(a, b) = edgeM n (flipEdge n k (i, c)) → (Hm n A').Adj a b := by
-      intro a b hab; rw [hm_adj_iff hn]; exact ⟨flipEdge n k (i, c), hnotA', hab⟩
-    fin_cases c
-    · refine flip_sym2_step (Hm n A') φ heq ?_
-      by_cases hi1 : i.1 + 1 = n
-      · have hi_lt : ¬ (i.1 < k) := by omega
-        have h0 : (i + 1 : Fin n) = 0 := by ext; simp [Fin.val_add, hi1]
-        by_cases hk0 : k = 0
-        · have hstep : (Hm n A').Adj (φ (i, 0)) (0, 1) := by
-            apply hadjM; simp [φ, flipV, flipEdge, hk0, h0, edgeM, hi1]
-          have h0v : (Hm n A').Reachable (0, 1) (φ (i + 1, 0)) := by
-            have hkeq : (⟨k, hk_lt⟩ : Fin n) = 0 := Fin.ext hk0
-            rw [h0]; simp only [φ, flipV, hk0, Nat.not_lt_zero, ↓reduceIte]
-            simpa [hkeq] using hrungM.symm.reachable
-          exact hstep.reachable.trans h0v
-        · have h0lt : 0 < k := Nat.pos_of_ne_zero hk0
-          exact (hadjM _ _ (by simp [φ, flipV, hi_lt, flipEdge, h0, h0lt, edgeM, hi1])).reachable
-      · have hi_succ : (i + 1 : Fin n).1 = i.1 + 1 := by
-          simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : i.1 + 1 < n)]
-        by_cases hik : i.1 + 1 < k
-        · have hilt : i.1 < k := by omega
-          exact (hadjM _ _ (by simp [φ, flipV, hilt, hi_succ, hik, flipEdge, edgeM, hi1])).reachable
-        · by_cases hieqk : i.1 + 1 = k
-          · have hilt : i.1 < k := by omega
-            have h_eq : i + 1 = ⟨k, hk_lt⟩ := by ext; rw [hi_succ, hieqk]
-            have hstep : (Hm n A').Adj (φ (i, 0)) (⟨k, hk_lt⟩, 1) := by
-              apply hadjM; simp [φ, flipV, hilt, flipEdge, edgeM, hi1, h_eq]
-            have h_back : (Hm n A').Reachable (⟨k, hk_lt⟩, 1) (φ (i + 1, 0)) := by
-              simp only [φ, flipV, h_eq, Nat.lt_irrefl, ↓reduceIte]
-              exact hrungM.symm.reachable
-            exact hstep.reachable.trans h_back
-          · have hnot1 : ¬ (i.1 < k) := by omega
-            have hnot2 : ¬ ((i + 1 : Fin n).1 < k) := by omega
-            exact (hadjM _ _ (by simp [φ, flipV, hnot1, hnot2, flipEdge, edgeM, hi1])).reachable
-    · refine flip_sym2_step (Hm n A') φ heq ?_
-      by_cases hi1 : i.1 + 1 = n
-      · have hi_lt : ¬ (i.1 < k) := by omega
-        have h0 : (i + 1 : Fin n) = 0 := by ext; simp [Fin.val_add, hi1]
-        by_cases hk0 : k = 0
-        · have hstep : (Hm n A').Adj (φ (i, 1)) (0, 0) := by
-            apply hadjM; simp [φ, flipV, flipEdge, hk0, h0, edgeM, hi1]
-          have h0v : (Hm n A').Reachable (0, 0) (φ (i + 1, 1)) := by
-            have hkeq : (⟨k, hk_lt⟩ : Fin n) = 0 := Fin.ext hk0
-            rw [h0]; simp only [φ, flipV, hk0, Nat.not_lt_zero, ↓reduceIte]
-            simpa [hkeq] using hrungM.reachable
-          exact hstep.reachable.trans h0v
-        · have h0lt : 0 < k := Nat.pos_of_ne_zero hk0
-          exact (hadjM _ _ (by simp [φ, flipV, hi_lt, flipEdge, h0, h0lt, edgeM, hi1])).reachable
-      · have hi_succ : (i + 1 : Fin n).1 = i.1 + 1 := by
-          simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : i.1 + 1 < n)]
-        by_cases hik : i.1 + 1 < k
-        · have hilt : i.1 < k := by omega
-          exact (hadjM _ _ (by simp [φ, flipV, hilt, hi_succ, hik, flipEdge, edgeM, hi1])).reachable
-        · by_cases hieqk : i.1 + 1 = k
-          · have hilt : i.1 < k := by omega
-            have h_eq : i + 1 = ⟨k, hk_lt⟩ := by ext; rw [hi_succ, hieqk]
-            have hstep : (Hm n A').Adj (φ (i, 1)) (⟨k, hk_lt⟩, 0) := by
-              apply hadjM; simp [φ, flipV, hilt, flipEdge, edgeM, hi1, h_eq]
-            have h_back : (Hm n A').Reachable (⟨k, hk_lt⟩, 0) (φ (i + 1, 1)) := by
-              simp only [φ, flipV, h_eq, Nat.lt_irrefl, ↓reduceIte]
-              exact hrungM.reachable
-            exact hstep.reachable.trans h_back
-          · have hnot1 : ¬ (i.1 < k) := by omega
-            have hnot2 : ¬ ((i + 1 : Fin n).1 < k) := by omega
-            exact (hadjM _ _ (by simp [φ, flipV, hnot1, hnot2, flipEdge, edgeM, hi1])).reachable
-    · refine flip_sym2_step (Hm n A') φ heq ?_
-      apply SimpleGraph.Adj.reachable; apply hadjM
-      by_cases hilt : i.1 < k <;> simp [φ, flipV, hilt, flipEdge, edgeM, Sym2.eq_swap]
-  have hbwd : ∀ u' v', (Hm n A').Adj u' v' → (Hp n A).Reachable (φ u') (φ v') := by
-    intro u' v' huv
-    rw [hm_adj_iff hn] at huv
-    rcases huv with ⟨⟨i, c⟩, hnotA', heq⟩
-    have hnotA : flipEdge n k (i, c) ∉ A := by
-      intro hm; apply hnotA'; rw [← flipEdge_involutive n k (i, c), mem_flipSet_iff]; exact hm
-    have hadjP : ∀ a b, s(a, b) = edgeP n (flipEdge n k (i, c)) → (Hp n A).Adj a b := by
-      intro a b hab; rw [hp_adj_iff hn]; exact ⟨flipEdge n k (i, c), hnotA, hab⟩
-    fin_cases c
-    · refine flip_sym2_step (Hp n A) φ heq ?_
-      by_cases hi1 : i.1 + 1 = n
-      · have hi_lt : ¬ (i.1 < k) := by omega
-        have h0 : (i + 1 : Fin n) = 0 := by ext; simp [Fin.val_add, hi1]
-        by_cases hk0 : k = 0
-        · have hstep : (Hp n A).Adj (φ (i, 0)) (0, 0) := by
-            apply hadjP; simp [φ, flipV, flipEdge, hk0, h0, edgeP]
-          have h0v : (Hp n A).Reachable (0, 0) (φ (i + 1, 1)) := by
-            have hkeq : (⟨k, hk_lt⟩ : Fin n) = 0 := Fin.ext hk0
-            rw [h0]; simp only [φ, flipV, hk0, Nat.not_lt_zero, ↓reduceIte]
-            simpa [hkeq] using hrungP.reachable
-          simpa [hi1] using hstep.reachable.trans h0v
-        · have h0lt : 0 < k := Nat.pos_of_ne_zero hk0
-          exact (hadjP _ _ (by simp [φ, flipV, hi_lt, flipEdge, h0, h0lt, edgeP, hi1])).reachable
-      · have hi_succ : (i + 1 : Fin n).1 = i.1 + 1 := by
-          simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : i.1 + 1 < n)]
-        by_cases hik : i.1 + 1 < k
-        · have hilt : i.1 < k := by omega
-          exact (hadjP _ _ (by simp [φ, flipV, hilt, hi_succ, hik, flipEdge, edgeP, hi1])).reachable
-        · by_cases hieqk : i.1 + 1 = k
-          · have hilt : i.1 < k := by omega
-            have h_eq : i + 1 = ⟨k, hk_lt⟩ := by ext; rw [hi_succ, hieqk]
-            have hstep : (Hp n A).Adj (φ (i, 0)) (⟨k, hk_lt⟩, 1) := by
-              apply hadjP; simp [φ, flipV, hilt, flipEdge, edgeP, h_eq]
-            have h_back : (Hp n A).Reachable (⟨k, hk_lt⟩, 1) (φ (i + 1, 0)) := by
-              simp only [φ, flipV, h_eq, Nat.lt_irrefl, ↓reduceIte]
-              exact hrungP.symm.reachable
-            simpa [hi1] using hstep.reachable.trans h_back
-          · have hnot1 : ¬ (i.1 < k) := by omega
-            have hnot2 : ¬ ((i + 1 : Fin n).1 < k) := by omega
-            exact (hadjP _ _ (by simp [φ, flipV, hnot1, hnot2, flipEdge, edgeP, hi1])).reachable
-    · refine flip_sym2_step (Hp n A) φ heq ?_
-      by_cases hi1 : i.1 + 1 = n
-      · have hi_lt : ¬ (i.1 < k) := by omega
-        have h0 : (i + 1 : Fin n) = 0 := by ext; simp [Fin.val_add, hi1]
-        by_cases hk0 : k = 0
-        · have hstep : (Hp n A).Adj (φ (i, 1)) (0, 1) := by
-            apply hadjP; simp [φ, flipV, flipEdge, hk0, h0, edgeP]
-          have h0v : (Hp n A).Reachable (0, 1) (φ (i + 1, 0)) := by
-            have hkeq : (⟨k, hk_lt⟩ : Fin n) = 0 := Fin.ext hk0
-            rw [h0]; simp only [φ, flipV, hk0, Nat.not_lt_zero, ↓reduceIte]
-            simpa [hkeq] using hrungP.symm.reachable
-          simpa [hi1] using hstep.reachable.trans h0v
-        · have h0lt : 0 < k := Nat.pos_of_ne_zero hk0
-          exact (hadjP _ _ (by simp [φ, flipV, hi_lt, flipEdge, h0, h0lt, edgeP, hi1])).reachable
-      · have hi_succ : (i + 1 : Fin n).1 = i.1 + 1 := by
-          simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : i.1 + 1 < n)]
-        by_cases hik : i.1 + 1 < k
-        · have hilt : i.1 < k := by omega
-          exact (hadjP _ _ (by simp [φ, flipV, hilt, hi_succ, hik, flipEdge, edgeP, hi1])).reachable
-        · by_cases hieqk : i.1 + 1 = k
-          · have hilt : i.1 < k := by omega
-            have h_eq : i + 1 = ⟨k, hk_lt⟩ := by ext; rw [hi_succ, hieqk]
-            have hstep : (Hp n A).Adj (φ (i, 1)) (⟨k, hk_lt⟩, 0) := by
-              apply hadjP; simp [φ, flipV, hilt, flipEdge, edgeP, h_eq]
-            have h_back : (Hp n A).Reachable (⟨k, hk_lt⟩, 0) (φ (i + 1, 1)) := by
-              simp only [φ, flipV, h_eq, Nat.lt_irrefl, ↓reduceIte]
-              exact hrungP.reachable
-            simpa [hi1] using hstep.reachable.trans h_back
-          · have hnot1 : ¬ (i.1 < k) := by omega
-            have hnot2 : ¬ ((i + 1 : Fin n).1 < k) := by omega
-            exact (hadjP _ _ (by simp [φ, flipV, hnot1, hnot2, flipEdge, edgeP, hi1])).reachable
-    · refine flip_sym2_step (Hp n A) φ heq ?_
-      apply SimpleGraph.Adj.reachable; apply hadjP
-      by_cases hilt : i.1 < k <;> simp [φ, flipV, hilt, flipEdge, edgeP, Sym2.eq_swap]
-  intro u v
-  constructor
-  · rintro ⟨w⟩
-    induction w with
-    | nil => exact SimpleGraph.Reachable.refl _
-    | cons hadj _ ih => exact (hfwd _ _ hadj).trans ih
-  · rintro ⟨w⟩
-    have hwalk : ∀ a b, (Hm n A').Walk a b → (Hp n A).Reachable (φ a) (φ b) := by
-      intro a b w'
-      induction w' with
-      | nil => exact SimpleGraph.Reachable.refl _
-      | cons hadj _ ih => exact (hbwd _ _ hadj).trans ih
-    simpa [φ, flipV_involutive] using hwalk (φ u) (φ v) w
-
-private def fstE (n : ℕ) : Fin n × Fin 3 → Fin n × Fin 2
-  | (i, 0) => (i, 0)
-  | (i, 1) => (i, 1)
-  | (i, 2) => (i, 0)
-
-private def sndP (n : ℕ) [NeZero n] : Fin n × Fin 3 → Fin n × Fin 2
-  | (i, 0) => (i + 1, 0)
-  | (i, 1) => (i + 1, 1)
-  | (i, 2) => (i, 1)
-
-private def sndM (n : ℕ) [NeZero n] : Fin n × Fin 3 → Fin n × Fin 2
-  | (i, 0) => (i + 1, if i.1 + 1 = n then 1 else 0)
-  | (i, 1) => (i + 1, if i.1 + 1 = n then 0 else 1)
-  | (i, 2) => (i, 1)
-
-private lemma edgeP_eq_mk {n : ℕ} [NeZero n] (ic : Fin n × Fin 3) :
-    edgeP n ic = s(fstE n ic, sndP n ic) := by
-  rcases ic with ⟨i, c⟩; fin_cases c <;> rfl
-
-private lemma edgeM_eq_mk {n : ℕ} [NeZero n] (ic : Fin n × Fin 3) :
-    edgeM n ic = s(fstE n ic, sndM n ic) := by
-  rcases ic with ⟨i, c⟩; fin_cases c <;> rfl
-
-private lemma cycComps_flip_eq {n : ℕ} [NeZero n] (hn : 3 ≤ n)
-    (A : Finset (Fin n × Fin 3)) (h : ¬ allRungs n ⊆ A) :
-    cycComps (Hp n A) = cycComps (Hm n (flipSet A h)) := by
-  classical
-  let k := firstRung A h
-  let A' := flipSet A h
-  let φ := flipV n k
-  have hreach := flip_reach_iff hn A h
-  let toC : (Hp n A).ConnectedComponent → (Hm n A').ConnectedComponent :=
-    SimpleGraph.ConnectedComponent.lift (fun v => (Hm n A').connectedComponentMk (φ v))
-      fun u v p _ => SimpleGraph.ConnectedComponent.sound ((hreach u v).mp p.reachable)
-  let invC : (Hm n A').ConnectedComponent → (Hp n A).ConnectedComponent :=
-    SimpleGraph.ConnectedComponent.lift (fun v' => (Hp n A).connectedComponentMk (φ v'))
-      fun u' v' p _ => SimpleGraph.ConnectedComponent.sound (by
-        rw [hreach]
-        simpa [A', k, φ, flipV_involutive] using p.reachable)
-  let compEquiv : (Hp n A).ConnectedComponent ≃ (Hm n A').ConnectedComponent :=
-    { toFun := toC
-      invFun := invC
-      left_inv C := by
-        induction C using SimpleGraph.ConnectedComponent.ind with
-        | _ v =>
-          simp only [toC, invC, SimpleGraph.ConnectedComponent.lift_mk, φ, flipV_involutive]
-      right_inv C' := by
-        induction C' using SimpleGraph.ConnectedComponent.ind with
-        | _ v' =>
-          simp only [toC, invC, SimpleGraph.ConnectedComponent.lift_mk, φ, flipV_involutive] }
-  have hsupp_iff : ∀ (C : (Hp n A).ConnectedComponent) (v : Fin n × Fin 2),
-      v ∈ C.supp ↔ φ v ∈ (compEquiv C).supp := by
-    intro C v
-    induction C using SimpleGraph.ConnectedComponent.ind with
-    | _ w =>
-      change (Hp n A).connectedComponentMk v = (Hp n A).connectedComponentMk w ↔
-        (Hm n A').connectedComponentMk (φ v) = toC ((Hp n A).connectedComponentMk w)
-      simp only [toC, SimpleGraph.ConnectedComponent.lift_mk, SimpleGraph.ConnectedComponent.eq]
-      exact hreach v w
-  have hequiv_acyc : ∀ C : (Hp n A).ConnectedComponent,
-      ((Hp n A).induce C.supp).IsAcyclic ↔ ((Hm n A').induce (compEquiv C).supp).IsAcyclic := by
-    intro C
-    let C' := compEquiv C
-    have hV : Nat.card C.supp = Nat.card C'.supp := by
-      rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-      refine Fintype.card_congr
-        { toFun := fun v => ⟨φ v.1, (hsupp_iff C v.1).mp v.2⟩
-          invFun := fun v' => ⟨φ v'.1, (hsupp_iff C (φ v'.1)).mpr (by
-            simp only [φ, flipV_involutive]; exact v'.2)⟩
-          left_inv := fun v => Subtype.ext (flipV_involutive n k v.1)
-          right_inv := fun v' => Subtype.ext (flipV_involutive n k v'.1) }
-    let S₁ := {ic : Fin n × Fin 3 // ic ∉ A ∧ fstE n ic ∈ C.supp}
-    let S₂ := {ic : Fin n × Fin 3 // ic ∉ A' ∧ fstE n ic ∈ C'.supp}
-    have hE1 : Nat.card ((Hp n A).induce C.supp).edgeSet = Nat.card S₁ := by
-      rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-      symm
-      let g : S₁ → ((Hp n A).induce C.supp).edgeSet := fun x =>
-        have hadj : (Hp n A).Adj (fstE n x.1) (sndP n x.1) := by
-          rw [hp_adj_iff hn]; exact ⟨x.1, x.2.1, (edgeP_eq_mk x.1).symm⟩
-        have hsnd : sndP n x.1 ∈ C.supp := C.mem_supp_of_adj_mem_supp x.2.2 hadj
-        ⟨s(⟨fstE n x.1, x.2.2⟩, ⟨sndP n x.1, hsnd⟩), hadj⟩
-      refine Fintype.card_congr (Equiv.ofBijective g ⟨?_, ?_⟩)
-      · intro x y hxy
-        have h1 := congrArg (Sym2.map Subtype.val ∘ Subtype.val) hxy
-        simp only [g, Function.comp_apply, Sym2.map_mk, ← edgeP_eq_mk] at h1
-        exact Subtype.ext (edgeP_inj hn h1)
-      · rintro ⟨e, he⟩
-        induction e using Sym2.ind with | _ u v =>
-          rw [SimpleGraph.mem_edgeSet] at he
-          change (Hp n A).Adj u.1 v.1 at he
-          rw [hp_adj_iff hn] at he
-          rcases he with ⟨ic, hnot, heq⟩
-          have hmem : fstE n ic ∈ C.supp := by
-            rw [edgeP_eq_mk, Sym2.eq_iff] at heq
-            rcases heq with ⟨hu, _⟩ | ⟨_, hv⟩
-            · rw [← hu]; exact u.2
-            · rw [← hv]; exact v.2
-          have hadj : (Hp n A).Adj (fstE n ic) (sndP n ic) := by
-            rw [hp_adj_iff hn]; exact ⟨ic, hnot, (edgeP_eq_mk ic).symm⟩
-          have hsnd : sndP n ic ∈ C.supp := C.mem_supp_of_adj_mem_supp hmem hadj
-          refine ⟨⟨ic, hnot, hmem⟩, Subtype.ext ?_⟩
-          have hmap : Sym2.map Subtype.val s(⟨fstE n ic, hmem⟩, ⟨sndP n ic, hsnd⟩) =
-              Sym2.map Subtype.val s(u, v) := by
-            simp only [Sym2.map_mk, ← edgeP_eq_mk, heq]
-          exact Sym2.map.injective Subtype.val_injective hmap
-    have hE2 : Nat.card ((Hm n A').induce C'.supp).edgeSet = Nat.card S₂ := by
-      rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-      symm
-      let g : S₂ → ((Hm n A').induce C'.supp).edgeSet := fun x =>
-        have hadj : (Hm n A').Adj (fstE n x.1) (sndM n x.1) := by
-          rw [hm_adj_iff hn]; exact ⟨x.1, x.2.1, (edgeM_eq_mk x.1).symm⟩
-        have hsnd : sndM n x.1 ∈ C'.supp := C'.mem_supp_of_adj_mem_supp x.2.2 hadj
-        ⟨s(⟨fstE n x.1, x.2.2⟩, ⟨sndM n x.1, hsnd⟩), hadj⟩
-      refine Fintype.card_congr (Equiv.ofBijective g ⟨?_, ?_⟩)
-      · intro x y hxy
-        have h1 := congrArg (Sym2.map Subtype.val ∘ Subtype.val) hxy
-        simp only [g, Function.comp_apply, Sym2.map_mk, ← edgeM_eq_mk] at h1
-        exact Subtype.ext (edgeM_inj hn h1)
-      · rintro ⟨e, he⟩
-        induction e using Sym2.ind with | _ u v =>
-          rw [SimpleGraph.mem_edgeSet] at he
-          change (Hm n A').Adj u.1 v.1 at he
-          rw [hm_adj_iff hn] at he
-          rcases he with ⟨ic, hnot, heq⟩
-          have hmem : fstE n ic ∈ C'.supp := by
-            rw [edgeM_eq_mk, Sym2.eq_iff] at heq
-            rcases heq with ⟨hu, _⟩ | ⟨_, hv⟩
-            · rw [← hu]; exact u.2
-            · rw [← hv]; exact v.2
-          have hadj : (Hm n A').Adj (fstE n ic) (sndM n ic) := by
-            rw [hm_adj_iff hn]; exact ⟨ic, hnot, (edgeM_eq_mk ic).symm⟩
-          have hsnd : sndM n ic ∈ C'.supp := C'.mem_supp_of_adj_mem_supp hmem hadj
-          refine ⟨⟨ic, hnot, hmem⟩, Subtype.ext ?_⟩
-          have hmap : Sym2.map Subtype.val s(⟨fstE n ic, hmem⟩, ⟨sndM n ic, hsnd⟩) =
-              Sym2.map Subtype.val s(u, v) := by
-            simp only [Sym2.map_mk, ← edgeM_eq_mk, heq]
-          exact Sym2.map.injective Subtype.val_injective hmap
-    have hS : Nat.card S₁ = Nat.card S₂ := by
-      rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-      have hmem_iff : ∀ ic : Fin n × Fin 3, ic ∉ A →
-          (fstE n ic ∈ C.supp ↔ fstE n (flipEdge n k ic) ∈ C'.supp) := by
-        intro ic hnot
-        rcases ic with ⟨i, ⟨cv, hcv⟩⟩
-        interval_cases cv
-        · change fstE n (i, 0) ∈ C.supp ↔ fstE n (flipEdge n k (i, 0)) ∈ C'.supp
-          rw [fstE, hsupp_iff C (i, 0)]
-          by_cases hi : i.1 < k <;> simp [φ, flipV, flipEdge, fstE, hi, C']
-        · change fstE n (i, 1) ∈ C.supp ↔ fstE n (flipEdge n k (i, 1)) ∈ C'.supp
-          rw [fstE, hsupp_iff C (i, 1)]
-          by_cases hi : i.1 < k <;> simp [φ, flipV, flipEdge, fstE, hi, C']
-        · change fstE n (i, 2) ∈ C.supp ↔ fstE n (flipEdge n k (i, 2)) ∈ C'.supp
-          rw [fstE, hsupp_iff C (i, 0)]
-          simp only [flipEdge_rung, fstE]
-          have hnot' : (i, (2 : Fin 3)) ∉ A' := by
-            rwa [← flipEdge_rung n k i, mem_flipSet_iff]
-          have hadj2 : (Hm n A').Adj (i, 0) (i, 1) := by
-            rw [hm_adj_iff hn]; exact ⟨(i, 2), hnot', rfl⟩
-          by_cases hi : i.1 < k
-          · simp only [φ, flipV, hi, ↓reduceIte, Fin.val_zero, Nat.sub_zero]
-            exact C'.mem_supp_congr_adj hadj2 |>.symm
-          · simp [φ, flipV, hi, C']
-      refine Fintype.card_congr (Equiv.ofBijective (fun x : S₁ =>
-        (⟨flipEdge n k x.1, (mem_flipSet_iff A h x.1).not.mpr x.2.1,
-          (hmem_iff x.1 x.2.1).mp x.2.2⟩ : S₂)) ⟨?_, ?_⟩)
-      · intro x y hxy
-        have h1 := congrArg Subtype.val hxy
-        exact Subtype.ext (Function.Involutive.injective (flipEdge_involutive n k) h1)
-      · rintro ⟨ic', hnot', hmem'⟩
-        let ic := flipEdge n k ic'
-        have hnot : ic ∉ A := by
-          intro hm; apply hnot'
-          rw [← flipEdge_involutive n k ic', mem_flipSet_iff]; exact hm
-        have hmem : fstE n ic ∈ C.supp := by
-          rw [hmem_iff ic hnot]
-          simpa [ic, flipEdge_involutive] using hmem'
-        exact ⟨⟨ic, hnot, hmem⟩, Subtype.ext (flipEdge_involutive n k ic')⟩
-    have hE : Nat.card ((Hp n A).induce C.supp).edgeSet =
-        Nat.card ((Hm n A').induce C'.supp).edgeSet :=
-      hE1.trans (hS.trans hE2.symm)
-    have hT1 := SimpleGraph.isTree_iff_connected_and_card (G := (Hp n A).induce C.supp)
-    have hT2 := SimpleGraph.isTree_iff_connected_and_card (G := (Hm n A').induce C'.supp)
-    have hc1 := C.connected_toSimpleGraph
-    have hc2 := C'.connected_toSimpleGraph
-    constructor
-    · intro ha
-      have ht1 : ((Hp n A).induce C.supp).IsTree := ⟨hc1, ha⟩
-      have hcard1 := (hT1.mp ht1).2
-      rw [hE, hV] at hcard1
-      exact (hT2.mpr ⟨hc2, hcard1⟩).isAcyclic
-    · intro ha
-      have ht2 : ((Hm n A').induce C'.supp).IsTree := ⟨hc2, ha⟩
-      have hcard2 := (hT2.mp ht2).2
-      rw [← hE, ← hV] at hcard2
-      exact (hT1.mpr ⟨hc1, hcard2⟩).isAcyclic
-  unfold cycComps
-  refine Set.ncard_congr (fun C _ => compEquiv C) ?_ ?_ ?_
-  · intro C hC
-    simp only [Set.mem_ofPred_eq] at hC ⊢
-    rwa [← hequiv_acyc C]
-  · intro C₁ _ C₂ _ h12
-    exact compEquiv.injective h12
-  · intro C' hC'
-    refine ⟨compEquiv.symm C', ?_, by simp⟩
-    simp only [Set.mem_ofPred_eq] at hC' ⊢
-    rwa [hequiv_acyc (compEquiv.symm C'), Equiv.apply_symm_apply]
-
-end FlipBijection
+open LadderCut OMA.S_oeis_a378311
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a378311.main := by
   intro n hn
-  let _ : NeZero n := ⟨by omega⟩
-  rw [← cyclicCutCount_congr (GpIsoPrism hn), ← cyclicCutCount_congr (GmIsoMoebius hn)]
-  rw [cyclicCutCount_Gp hn, cyclicCutCount_Gm hn]
-  let P_all : Set (Finset (Fin n × Fin 3)) :=
-    {A | allRungs n ⊆ A ∧ 2 ≤ cycComps (Hp n A)}
-  let P_part : Set (Finset (Fin n × Fin 3)) :=
-    {A | ¬ allRungs n ⊆ A ∧ 2 ≤ cycComps (Hp n A)}
-  let M_all : Set (Finset (Fin n × Fin 3)) :=
-    {A | allRungs n ⊆ A ∧ 2 ≤ cycComps (Hm n A)}
-  let M_part : Set (Finset (Fin n × Fin 3)) :=
-    {A | ¬ allRungs n ⊆ A ∧ 2 ≤ cycComps (Hm n A)}
-  have hP_union : {A : Finset (Fin n × Fin 3) | 2 ≤ cycComps (Hp n A)} = P_all ∪ P_part := by
-    ext A; simp only [Set.mem_ofPred_eq, Set.mem_union, P_all, P_part]; tauto
-  have hM_union : {A : Finset (Fin n × Fin 3) | 2 ≤ cycComps (Hm n A)} = M_all ∪ M_part := by
-    ext A; simp only [Set.mem_ofPred_eq, Set.mem_union, M_all, M_part]; tauto
-  have hP_disj : Disjoint P_all P_part :=
-    Set.disjoint_left.mpr fun _ h1 h2 => h2.1 h1.1
-  have hM_disj : Disjoint M_all M_part :=
-    Set.disjoint_left.mpr fun _ h1 h2 => h2.1 h1.1
-  have hP_all : P_all = {allRungs n} := by
-    ext A
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, P_all]
-    constructor
-    · rintro ⟨hsub, hcyc⟩
-      exact (allRungs_Hp_cut_iff hn A hsub).mp hcyc
-    · rintro rfl
-      exact ⟨Finset.Subset.rfl,
-        (allRungs_Hp_cut_iff hn (allRungs n) Finset.Subset.rfl).mpr rfl⟩
-  have hM_all : M_all = ∅ := by
-    ext A
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and, M_all]
-    exact fun hsub => allRungs_Hm_not_cut hn A hsub
-  have hpart : P_part.ncard = M_part.ncard := by
-    refine Set.ncard_congr (fun A hA => flipSet A hA.1) ?_ ?_ ?_
-    · rintro A ⟨hnot, hcyc⟩
-      refine ⟨flipSet_not_allRungs A hnot, ?_⟩
-      rwa [← cycComps_flip_eq hn A hnot]
-    · intro A₁ A₂ hA₁ hA₂ heq
-      have hcongr : ∀ {S₁ S₂ : Finset (Fin n × Fin 3)} (hs₁ : ¬ allRungs n ⊆ S₁)
-          (hs₂ : ¬ allRungs n ⊆ S₂), S₁ = S₂ → flipSet S₁ hs₁ = flipSet S₂ hs₂ := by
-        rintro S _ hs₁ hs₂ rfl; rfl
-      rw [← flipSet_involutive A₁ hA₁.1, ← flipSet_involutive A₂ hA₂.1]
-      exact hcongr _ _ heq
-    · rintro B ⟨hnotB, hcycB⟩
-      let A := flipSet B hnotB
-      have hnotA : ¬ allRungs n ⊆ A := flipSet_not_allRungs B hnotB
-      have hB_eq : flipSet A hnotA = B := flipSet_involutive B hnotB
-      refine ⟨A, ⟨hnotA, ?_⟩, hB_eq⟩
-      rw [cycComps_flip_eq hn A hnotA]
-      rwa [hB_eq]
-  rw [hP_union, hM_union, Set.ncard_union_eq hP_disj, Set.ncard_union_eq hM_disj,
-    hP_all, hM_all, Set.ncard_singleton, Set.ncard_empty, zero_add, hpart, add_comm]
+  letI : NeZero n := ⟨by omega⟩
+  letI : NeZero (2 * n) := ⟨by omega⟩
+  change cutCount (prism n) = cutCount (moebius n) + 1
+  have hp : cutCount (prism n) = goodCount (endpoints (n := n) (fun _ => 0)) := by
+    have h : ladder (n := n) (fun _ => 0) Set.univ = prism n := prism_full hn
+    rw [← h]
+    exact cutCount_eq_goodCount (endpoints_ne hn _) (edge_injective hn _)
+  have hm : cutCount (moebius n) = goodCount (endpoints (n := n) (seam 0)) := by
+    have h : graph (mapEndpoints (mobCoord n) (endpoints (seam 0))) Set.univ = moebius n := mobius_full hn
+    rw [← h, cutCount_eq_goodCount (mapEndpoints_ne _ (endpoints_ne hn _))
+      (mapEndpoints_injective _ (edge_injective hn _)), mapEndpoints_goodCount _ (endpoints_ne hn _)]
+  rw [hp, hm]
+  exact labeled_count_difference hn
+
