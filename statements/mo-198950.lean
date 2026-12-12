@@ -7,11 +7,11 @@ Credit: @iliyaaa7
 
 The proposed negative answer in its family formulation. Equinumerosity
 means a bijection, and subsingleton intersection means at most one point.
-This is the object-level assertion in Lean. The source explicitly requires
-a ZF argument. The companion proof isolates the recursion in
-Quasi.obstruction, with explicit ordinal and coding inputs, without
-Classical.choice. The paper supplies those inputs in ZF. The closed Lean
-instantiation uses choice and alone does not settle the metatheoretic issue.
+The mathematical argument for the negative answer is Quasi.noFamilyZF.
+It takes excluded middle and three distinct points. The proofs of the
+Hartogs bound and the uniform coding are included. The adapter to Lean's
+Infinite type class uses classical logic. This is an object-level proof,
+not a formalization of the syntax or consistency predicate of ZF.
 -/
 namespace OMA.S_mo_198950
 
