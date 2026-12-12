@@ -1,18 +1,15 @@
 import OMAStatements.S_mo_79378
 
-namespace SolPB79378
 
 open MeasureTheory Set
 open scoped Pointwise ENNReal
 
-lemma thicken {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma th {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : Set E} (hK : Convex ℝ K) {r t : ℝ} (ht : 0 < t)
     (hrK : Metric.ball 0 r ⊆ K) {x y : E} (hx : x ∈ K) (hxy : dist y x < t * r) :
     y ∈ (1 + t) • K := by
   let u := t⁻¹ • (y - x)
-  have huv : t • u = y - x := by
-    dsimp [u]
-    rw [smul_smul, mul_inv_cancel₀ ht.ne', one_smul]
+  have huv : t • u = y - x := by simp [u, smul_smul, mul_inv_cancel₀ ht.ne']
   have hu' : u ∈ Metric.ball (0 : E) r := by
     rw [Metric.mem_ball, dist_zero_right]
     have h := hxy
@@ -28,7 +25,7 @@ lemma thicken {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     show (1 + t) * (t / (1 + t)) = t by field_simp, one_smul, huv]
   module
 
-lemma inner_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma ib {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : Set E} (hK : Convex ℝ K) {r t : ℝ} (ht : 0 < t) (ht' : t < 1)
     (hrK : Metric.ball 0 r ⊆ K) {x : E} (hx : x ∈ (1 - t) • K) :
     Metric.ball x (t * r) ⊆ interior K := by
@@ -36,9 +33,7 @@ lemma inner_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     rintro y hy
     obtain ⟨z, hz, rfl⟩ := hx
     let u := t⁻¹ • (y - (1 - t) • z)
-    have huv : t • u = y - (1 - t) • z := by
-      dsimp [u]
-      rw [smul_smul, mul_inv_cancel₀ ht.ne', one_smul]
+    have huv : t • u = y - (1 - t) • z := by simp [u, smul_smul, mul_inv_cancel₀ ht.ne']
     have hu : u ∈ K := by
       apply hrK
       rw [Metric.mem_ball, dist_zero_right]
@@ -50,14 +45,13 @@ lemma inner_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     module
   exact interior_maximal hsub Metric.isOpen_ball
 
-lemma narrow (n : ℕ) (hn : 0 < n) :
+lemma nr (n : ℕ) (hn : 0 < n) :
     (1 + 1 / (4 * (n : ℝ))) ^ n ≤ 2 * (1 - 1 / (4 * (n : ℝ))) ^ n := by
-  let t : ℝ := 1 / (4 * (n : ℝ))
+  let t := 1 / (4 * (n : ℝ))
   change (1 + t) ^ n ≤ 2 * (1 - t) ^ n
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
   have ht : 0 < t := by dsimp [t]; positivity
   have hnt : (n : ℝ) * t = 1 / 4 := by dsimp [t]; field_simp
-  have h1 : 1 ≤ (n : ℝ) := by exact_mod_cast hn
+  have h1 : 1 ≤ (n : ℝ) := Nat.one_le_cast.mpr hn
   have ht₄ : t ≤ 1 / 4 := by nlinarith [mul_nonneg ht.le (sub_nonneg.mpr h1)]
   have hlow := one_add_mul_le_pow (a := -t) (show -2 ≤ -t by linarith) n
   rw [← sub_eq_add_neg, mul_neg, ← sub_eq_add_neg, hnt] at hlow
@@ -73,10 +67,6 @@ lemma narrow (n : ℕ) (hn : 0 < n) :
   have hu : (1 + t) ^ n ≤ 4 / 3 := by linarith
   linarith
 
-end SolPB79378
-
-open MeasureTheory Set
-open scoped Pointwise ENNReal
 
 theorem OMA.solution : type_of% @OMA.S_mo_79378.main := by
   intro E ι _ _ _ _ _ μ _ K C P I r δ v hKc hKv hr hrK hv hCm hCv hCd hcover hdiam hP hI
@@ -90,8 +80,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_79378.main := by
   have hscale {s : ℝ} (hs : 0 ≤ s) : μ.real (s • K) = s ^ n * μ.real K := by
     rw [measureReal_def, μ.addHaar_smul_of_nonneg hs, ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (pow_nonneg hs _), measureReal_def]
-  have hcompact (s : ℝ) : IsCompact (s • K) := by
-    exact hKc.image (continuous_const_smul s)
+  have hcompact (s : ℝ) : IsCompact (s • K) := hKc.image (continuous_const_smul s)
   have bound (t : ℝ) (ht : 0 < t) (ht' : t < 1) (hδ : δ < t * r) :
       0 < I.card ∧ (P.card : ℝ) * (1 - t) ^ n ≤
         (I.card : ℝ) * ((1 + t) ^ n - (1 - t) ^ n) := by
@@ -100,7 +89,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_79378.main := by
     let B : Set E := ⋃ i ∈ P, C i
     let G : Set E := ⋃ i ∈ I, C i
     have hb (x : E) (hx : x ∈ L) : Metric.ball x (t * r) ⊆ interior K :=
-      SolPB79378.inner_ball hKv ht ht' hrK hx
+      ib hKv ht ht' hrK hx
     have hL : L ⊆ G := by
       intro x hx
       obtain ⟨i, hi⟩ := hcover x (interior_subset (hb x hx (Metric.mem_ball_self (mul_pos ht hr))))
@@ -120,50 +109,43 @@ theorem OMA.solution : type_of% @OMA.S_mo_79378.main := by
       obtain ⟨i, hi, hyi⟩ := mem_iUnion₂.mp hy
       obtain ⟨x, hxi, hxf⟩ := (hP i).mp hi
       have hx : x ∈ K := by simpa [hKc.isClosed.closure_eq] using frontier_subset_closure hxf
-      exact SolPB79378.thicken hKv ht hrK hx (lt_of_le_of_lt (hdiam i y hyi x hxi) hδ)
+      exact th hKv ht hrK hx (lt_of_le_of_lt (hdiam i y hyi x hxi) hδ)
     have hLU : L ⊆ U := by
       intro x hx
       have hk : x ∈ K := interior_subset (hb x hx (Metric.mem_ball_self (mul_pos ht hr)))
-      exact SolPB79378.thicken hKv ht hrK hk (by simpa using mul_pos ht hr)
+      exact th hKv ht hrK hk (by simpa using mul_pos ht hr)
     have hLB : L ∩ B = ∅ := by
       apply eq_empty_iff_forall_notMem.mpr
       intro x hx
       obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.mp hx.2
       obtain ⟨y, hyi, hyf⟩ := (hP i).mp hi
       exact hyf.2 (hb x hx.1 (lt_of_le_of_lt (hdiam i y hyi x hxi) hδ))
-    have hLfin : μ L ≠ ∞ := (hcompact (1 - t)).measure_lt_top.ne
     have hUfin : μ U ≠ ∞ := (hcompact (1 + t)).measure_lt_top.ne
-    have hBfin : μ B ≠ ∞ := measure_ne_top_of_subset hB hUfin
-    have hGfin : μ G ≠ ∞ := measure_ne_top_of_subset hG hKc.measure_lt_top.ne
     have hBm : MeasurableSet B := MeasurableSet.biUnion P.finite_toSet.countable (fun _ _ => hCm _)
     have hLcount : (1 - t) ^ n * μ.real K ≤ (I.card : ℝ) * v := by
-      have h := measureReal_mono hL hGfin
+      have h := measureReal_mono hL (measure_ne_top_of_subset hG hKc.measure_lt_top.ne : μ G ≠ ∞)
       change μ.real ((1 - t) • K) ≤ μ.real (⋃ i ∈ I, C i) at h
       rwa [hscale (sub_nonneg.mpr ht'.le), hcount] at h
     have hBcount : (P.card : ℝ) * v ≤ ((1 + t) ^ n - (1 - t) ^ n) * μ.real K := by
       have h := measureReal_mono (union_subset hLU hB) hUfin
-      have he := measureReal_union_add_inter hBm hLfin hBfin
+      have he := measureReal_union_add_inter hBm ((hcompact (1 - t)).measure_lt_top.ne) (measure_ne_top_of_subset hB hUfin)
       rw [hLB, measureReal_empty, add_zero] at he
       rw [he] at h
       change μ.real ((1 - t) • K) + μ.real (⋃ i ∈ P, C i) ≤ μ.real ((1 + t) • K) at h
       rw [hscale (sub_nonneg.mpr ht'.le), hcount, hscale (by linarith : 0 ≤ 1 + t)] at h
       linarith only [h]
     have hlo : 0 ≤ (1 - t) ^ n := pow_nonneg (by linarith) _
-    have hd : 0 ≤ (1 + t) ^ n - (1 - t) ^ n := by
-      apply sub_nonneg.mpr
-      gcongr
-      linarith
+    have hd : 0 ≤ (1 + t) ^ n - (1 - t) ^ n :=
+      sub_nonneg.mpr (pow_le_pow_left₀ (by linarith) (by linarith) n)
     apply (mul_le_mul_iff_right₀ hv).mp
     nlinarith only [mul_le_mul_of_nonneg_right hBcount hlo, mul_le_mul_of_nonneg_right hLcount hd]
   refine ⟨bound, ?_⟩
   intro hn hδ
-  let t : ℝ := 1 / (4 * (n : ℝ))
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-  have h₁ : 1 ≤ (n : ℝ) := by exact_mod_cast hn
+  let t := 1 / (4 * (n : ℝ))
+  have h₁ : 1 ≤ (n : ℝ) := Nat.one_le_cast.mpr hn
   have ht : 0 < t := by dsimp [t]; positivity
   have ht' : t < 1 := by
-    dsimp [t]
-    exact (div_lt_iff₀ (by positivity)).mpr (by linarith)
+    dsimp [t]; exact (div_lt_iff₀ (by positivity)).mpr (by linarith)
   have hr' : r / (8 * (n : ℝ)) < t * r := by
     dsimp [t]
     have he : r / (8 * (n : ℝ)) = (1 / (4 * (n : ℝ))) * r / 2 := by
@@ -173,9 +155,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_79378.main := by
     have hp : 0 < (1 / (4 * (n : ℝ))) * r := by positivity
     linarith
   have hb := (bound t ht ht' (hδ.trans_lt hr')).2
-  have hsmall := SolPB79378.narrow n hn
+  have hsmall := nr n hn
   change (1 + t) ^ n ≤ 2 * (1 - t) ^ n at hsmall
-  have hi : (0 : ℝ) ≤ (I.card : ℝ) := by positivity
+  have hi : (0 : ℝ) ≤ (I.card : ℝ) := Nat.cast_nonneg _
   have hm := mul_le_mul_of_nonneg_left hsmall hi
   have hp : 0 < (1 - t) ^ n := by positivity
   have hc : (P.card : ℝ) * (1 - t) ^ n ≤ (I.card : ℝ) * (1 - t) ^ n := by
