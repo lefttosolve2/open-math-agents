@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R3
-import Mathlib
+open Finset
 
 namespace E1052W46903H2
 
@@ -21,7 +21,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R3.H2 := by
   intro n _hn S R _h4 hsum2 hge1
   have heven : ∀ q ∈ R, Even (n.factorization q) → (1 + q ^ n.factorization q).factorization 2 = 1 := by
     intro q hq ⟨k, hk⟩
-    obtain ⟨hqmem, hq2, -⟩ := Finset.mem_filter.mp hq
+    obtain ⟨hqmem, hq2, -⟩ := mem_filter.mp hq
     have hqp : q.Prime := Nat.prime_of_mem_primeFactors hqmem
     have hodd : q % 2 = 1 := by
       obtain ⟨m, hm⟩ := hqp.odd_of_ne_two hq2
@@ -44,37 +44,37 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R3.H2 := by
   have hunion : n.primeFactors.erase 2 = S ∪ R := by
     ext p; simp [S, R]; tauto
   have hdisj : Disjoint S R := by
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro p hpS hpR
-    exact (Finset.mem_filter.mp hpR).2.2 (Finset.mem_filter.mp hpS).2.2
+    exact (mem_filter.mp hpR).2.2 (mem_filter.mp hpS).2.2
   have hR_le : R.card ≤ ∑ p ∈ R, (1 + p ^ n.factorization p).factorization 2 := by
     calc R.card = ∑ _p ∈ R, 1 := by simp
       _ ≤ ∑ p ∈ R, (1 + p ^ n.factorization p).factorization 2 := by
-        refine Finset.sum_le_sum fun p hp => hge1 p ?_
-        exact Finset.mem_erase.mpr ⟨(Finset.mem_filter.mp hp).2.1, (Finset.mem_filter.mp hp).1⟩
+        refine sum_le_sum fun p hp => hge1 p ?_
+        exact mem_erase.mpr ⟨(mem_filter.mp hp).2.1, (mem_filter.mp hp).1⟩
   have hS_eq : ∑ p ∈ S, (1 + p ^ n.factorization p).factorization 2 =
       ∑ p ∈ S, (1 + p).factorization 2 := by
-    refine Finset.sum_congr rfl fun p hp => ?_
-    rw [(Finset.mem_filter.mp hp).2.2, pow_one]
+    refine sum_congr rfl fun p hp => ?_
+    rw [(mem_filter.mp hp).2.2, pow_one]
   have hS3 : 2 * (S.filter (fun p => p % 4 = 3)).card ≤
       ∑ p ∈ S.filter (fun p => p % 4 = 3), (1 + p).factorization 2 := by
     calc 2 * (S.filter (fun p => p % 4 = 3)).card
         = ∑ _p ∈ S.filter (fun p => p % 4 = 3), 2 := by simp [mul_comm]
       _ ≤ ∑ p ∈ S.filter (fun p => p % 4 = 3), (1 + p).factorization 2 :=
-        Finset.sum_le_sum fun p hp => hmod3 p (Finset.mem_filter.mp hp).1 (Finset.mem_filter.mp hp).2
+        sum_le_sum fun p hp => hmod3 p (mem_filter.mp hp).1 (mem_filter.mp hp).2
   have hS1 : (S.filter (fun p => ¬ p % 4 = 3)).card ≤
       ∑ p ∈ S.filter (fun p => ¬ p % 4 = 3), (1 + p).factorization 2 := by
     calc (S.filter (fun p => ¬ p % 4 = 3)).card
         = ∑ _p ∈ S.filter (fun p => ¬ p % 4 = 3), 1 := by simp
       _ ≤ ∑ p ∈ S.filter (fun p => ¬ p % 4 = 3), (1 + p).factorization 2 := by
-        refine Finset.sum_le_sum fun p hp => ?_
-        have hpS := (Finset.mem_filter.mp hp).1
+        refine sum_le_sum fun p hp => ?_
+        have hpS := (mem_filter.mp hp).1
         have hpP : p ∈ n.primeFactors.erase 2 :=
-          Finset.mem_erase.mpr ⟨(Finset.mem_filter.mp hpS).2.1, (Finset.mem_filter.mp hpS).1⟩
+          mem_erase.mpr ⟨(mem_filter.mp hpS).2.1, (mem_filter.mp hpS).1⟩
         have h1 := hge1 p hpP
-        rwa [(Finset.mem_filter.mp hpS).2.2, pow_one] at h1
-  have hS_card := Finset.card_filter_add_card_filter_not (s := S) (fun p => p % 4 = 3)
-  have hS_sum := Finset.sum_filter_add_sum_filter_not S (fun p => p % 4 = 3)
+        rwa [(mem_filter.mp hpS).2.2, pow_one] at h1
+  have hS_card := card_filter_add_card_filter_not (s := S) (fun p => p % 4 = 3)
+  have hS_sum := sum_filter_add_sum_filter_not S (fun p => p % 4 = 3)
     (fun p => (1 + p).factorization 2)
-  rw [hunion, Finset.sum_union hdisj, hS_eq, ← hS_sum] at hsum2
+  rw [hunion, sum_union hdisj, hS_eq, ← hS_sum] at hsum2
   omega
