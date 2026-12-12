@@ -35,30 +35,28 @@ abbrev LX : SSet.{0} := Fs.obj (nerve P)
 
 /-- The 3-simplex `(a, a, c, d)` of the nerve, a 1-simplex of `f^* (nerve P)`. -/
 def xa : ComposableArrows P 3 :=
-  (show Monotone ![(∅ : P), ∅, {1}, {0, 1}] from
-    Fin.monotone_iff_le_succ.mpr (by decide)).functor
+  (show Monotone ![(∅ : P), ∅, {1}, {0, 1}] from by decide).functor
 
 /-- The 3-simplex `(a, b, d, d)` of the nerve, a 1-simplex of `f^* (nerve P)`. -/
 def xb : ComposableArrows P 3 :=
-  (show Monotone ![(∅ : P), {0}, {0, 1}, {0, 1}] from
-    Fin.monotone_iff_le_succ.mpr (by decide)).functor
+  (show Monotone ![(∅ : P), {0}, {0, 1}, {0, 1}] from by decide).functor
 
 /-- The first edge of the horn. -/
-def a1 : Δ[1] ⟶ LX := yonedaEquiv.symm (xa : LX.obj (Opposite.op ⦋1⦌))
+def a1 : Δ[1] ⟶ LX := yonedaEquiv.symm xa
 
 /-- The second edge of the horn. -/
-def b1 : Δ[1] ⟶ LX := yonedaEquiv.symm (xb : LX.obj (Opposite.op ⦋1⦌))
+def b1 : Δ[1] ⟶ LX := yonedaEquiv.symm xb
 
 /-- The end of the first edge is the start of the second one. -/
 theorem hab : stdSimplex.δ 0 ≫ a1 = stdSimplex.δ 1 ≫ b1 := by
   have h0 : stdSimplex.δ 0 ≫ a1 =
-      SSet.yonedaEquiv.symm (LX.δ (n := 0) 0 (xa : LX.obj (Opposite.op ⦋1⦌))) :=
-    stdSimplex.δ_comp_yonedaEquiv_symm (X := LX) (n := 0) (xa : LX.obj (Opposite.op ⦋1⦌)) 0
+      SSet.yonedaEquiv.symm (LX.δ (n := 0) 0 xa) :=
+    stdSimplex.δ_comp_yonedaEquiv_symm (X := LX) (n := 0) xa 0
   have h1 : stdSimplex.δ 1 ≫ b1 =
-      SSet.yonedaEquiv.symm (LX.δ (n := 0) 1 (xb : LX.obj (Opposite.op ⦋1⦌))) :=
-    stdSimplex.δ_comp_yonedaEquiv_symm (X := LX) (n := 0) (xb : LX.obj (Opposite.op ⦋1⦌)) 1
-  have h2 : LX.δ (n := 0) 0 (xa : LX.obj (Opposite.op ⦋1⦌)) =
-      LX.δ (n := 0) 1 (xb : LX.obj (Opposite.op ⦋1⦌)) := by
+      SSet.yonedaEquiv.symm (LX.δ (n := 0) 1 xb) :=
+    stdSimplex.δ_comp_yonedaEquiv_symm (X := LX) (n := 0) xb 1
+  have h2 : LX.δ (n := 0) 0 xa =
+      LX.δ (n := 0) 1 xb := by
     apply nerve.ext_of_isThin (C := P)
     funext j
     fin_cases j <;> rfl
@@ -77,23 +75,21 @@ open OMA.S_mo_159729 OMA.P_mo_159729
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_159729.main) := by
   intro h
-  have h1 : SSet.innerAnodyneExtensions
-      ((joinDiag.op.lan : SSet.{0} ⥤ SSet.{0}).map Λ[2, 1].ι) :=
+  set F : SSet.{0} ⥤ SSet.{0} := joinDiag.op.lan with hFdef
+  have h1 : SSet.innerAnodyneExtensions (F.map Λ[2, 1].ι) :=
     h _ (SSet.innerAnodyneExtensions.horn_ι (by decide) (by decide))
-  have h2 : HasLiftingProperty ((joinDiag.op.lan : SSet.{0} ⥤ SSet.{0}).map Λ[2, 1].ι)
-      (terminal.from (nerve P)) :=
+  have h2 : HasLiftingProperty (F.map Λ[2, 1].ι) (terminal.from (nerve P)) :=
     h1 _ (mem_innerFibrations _)
   have h3 : HasLiftingProperty Λ[2, 1].ι (Fs.map (terminal.from (nerve P))) :=
     ((joinDiag.op.lanAdjunction (Type)).hasLiftingProperty_iff Λ[2, 1].ι
       (terminal.from (nerve P))).mp h2
-  have hT : IsTerminal (Fs.obj (⊤_ SSet.{0})) :=
-    terminalIsTerminal.isTerminalObj Fs (⊤_ SSet.{0})
+  have hT := terminalIsTerminal.isTerminalObj Fs (⊤_ SSet.{0})
   have sq : CommSq (horn₂₁.isPushout.desc a1 b1 hab) Λ[2, 1].ι
       (Fs.map (terminal.from (nerve P))) (hT.from Δ[2]) :=
     ⟨hT.hom_ext _ _⟩
   have := h3.sq_hasLift sq
   have hl := sq.fac_left
-  set l := sq.lift with hldef
+  set l := sq.lift
   have e1 : stdSimplex.δ 2 ≫ l = a1 := by
     rw [← horn.ι_ι (1 : Fin 3) 2 (by decide), Category.assoc, hl]
     exact horn₂₁.isPushout.inl_desc a1 b1 hab
@@ -101,12 +97,12 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_159729.main) := by
     rw [← horn.ι_ι (1 : Fin 3) 0 (by decide), Category.assoc, hl]
     exact horn₂₁.isPushout.inr_desc a1 b1 hab
   have e1' : LX.δ (n := 1) 2 (yonedaEquiv l : LX.obj (Opposite.op ⦋2⦌)) =
-      (xa : LX.obj (Opposite.op ⦋1⦌)) :=
-    (stdSimplex.yonedaEquiv_δ_comp l 2).symm.trans
+      xa :=
+(stdSimplex.yonedaEquiv_δ_comp l 2).symm.trans
       ((congrArg yonedaEquiv e1).trans (Equiv.apply_symm_apply _ _))
   have e2' : LX.δ (n := 1) 0 (yonedaEquiv l : LX.obj (Opposite.op ⦋2⦌)) =
-      (xb : LX.obj (Opposite.op ⦋1⦌)) :=
-    (stdSimplex.yonedaEquiv_δ_comp l 0).symm.trans
+      xb :=
+(stdSimplex.yonedaEquiv_δ_comp l 0).symm.trans
       ((congrArg yonedaEquiv e2).trans (Equiv.apply_symm_apply _ _))
   have hc : (yonedaEquiv l : ComposableArrows P 5).obj 3 = ({1} : P) :=
     congrArg (fun z : ComposableArrows P 3 => z.obj 2) e1'
