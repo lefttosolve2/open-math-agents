@@ -12,18 +12,19 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
-theorem prime_91121281 : Nat.Prime 91121281 :=
-  lcert 23 [2, 2, 2, 2, 2, 2, 2, 3, 5, 47459] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c1 : Nat.Prime 91121281 :=
+  lc 23 [2, 2, 2, 2, 2, 2, 2, 3, 5, 47459]
 
-theorem prime_59741803560483780592286849 : Nat.Prime 59741803560483780592286849 :=
-  lcert 3 [2, 2, 2, 2, 2, 2, 2, 11, 67, 337, 17989, 1146421, 91121281] (by norm_num) (by reduce_mod_char) (by simp [prime_91121281] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c2 : Nat.Prime 59741803560483780592286849 :=
+  lc 3 [2, 2, 2, 2, 2, 2, 2, 11, 67, 337, 17989, 1146421, 91121281] (by simp [c1] <;> norm_num)
 
 /-- `a` is not an odd multiple of `2696` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d2696 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -36,7 +37,7 @@ theorem k_d2696 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
   rw [show (2 : ℕ) ^ 2696 = (2 ^ 200) ^ 13 * 2 ^ 96 by rw [← pow_mul, ← pow_add]] at hd
   have R : ∀ x : ℕ, x ∣ (2 ^ 200) ^ 13 * 2 ^ 96 + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g59741803560483780592286849 : 59741803560483780592286849 ∈ P :=
-    S2 59741803560483780592286849 prime_59741803560483780592286849 (by norm_num) (hnz (by norm_num)) (R 59741803560483780592286849 (by norm_num))
+    S2 59741803560483780592286849 c2 (by norm_num) (hnz (by norm_num)) (R 59741803560483780592286849 (by norm_num))
   exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 59741803560483780592286849 g59741803560483780592286849 (by norm_num)
 
 end OMA.Helpers

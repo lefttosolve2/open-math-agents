@@ -121,95 +121,12 @@ theorem prime_of_certificate (k n a : ℕ) (hk : 0 < k) (hn : 0 < n) (hsize : k 
     nlinarith
   omega
 
-theorem prime_3061 : (3061 * 2 ^ 33288 + 1).Prime :=
-  prime_of_certificate 3061 33288 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+def L : List (ℕ × ℕ) := [(3061, 33288), (5297, 50011), (5897, 22619), (7651, 25368), (8423, 55157), (13787, 53135), (14027, 40639), (16817, 42155), (18107, 21279), (32161, 43796), (36983, 38573), (37561, 16604), (39079, 26506), (44903, 17913), (47897, 61871), (50693, 32753), (51917, 18031), (53941, 36944), (54001, 16652), (62093, 18353), (63017, 53195), (64007, 26015), (69107, 16599), (71417, 26807), (71671, 28884), (74191, 20340), (75841, 31220), (76759, 17446), (77899, 43194), (78181, 22024)]
 
-theorem prime_5297 : (5297 * 2 ^ 50011 + 1).Prime :=
-  prime_of_certificate 5297 50011 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_5897 : (5897 * 2 ^ 22619 + 1).Prime :=
-  prime_of_certificate 5897 22619 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_7651 : (7651 * 2 ^ 25368 + 1).Prime :=
-  prime_of_certificate 7651 25368 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_8423 : (8423 * 2 ^ 55157 + 1).Prime :=
-  prime_of_certificate 8423 55157 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_13787 : (13787 * 2 ^ 53135 + 1).Prime :=
-  prime_of_certificate 13787 53135 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_14027 : (14027 * 2 ^ 40639 + 1).Prime :=
-  prime_of_certificate 14027 40639 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_16817 : (16817 * 2 ^ 42155 + 1).Prime :=
-  prime_of_certificate 16817 42155 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_18107 : (18107 * 2 ^ 21279 + 1).Prime :=
-  prime_of_certificate 18107 21279 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_32161 : (32161 * 2 ^ 43796 + 1).Prime :=
-  prime_of_certificate 32161 43796 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_36983 : (36983 * 2 ^ 38573 + 1).Prime :=
-  prime_of_certificate 36983 38573 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_37561 : (37561 * 2 ^ 16604 + 1).Prime :=
-  prime_of_certificate 37561 16604 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_39079 : (39079 * 2 ^ 26506 + 1).Prime :=
-  prime_of_certificate 39079 26506 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_44903 : (44903 * 2 ^ 17913 + 1).Prime :=
-  prime_of_certificate 44903 17913 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_47897 : (47897 * 2 ^ 61871 + 1).Prime :=
-  prime_of_certificate 47897 61871 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_50693 : (50693 * 2 ^ 32753 + 1).Prime :=
-  prime_of_certificate 50693 32753 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_51917 : (51917 * 2 ^ 18031 + 1).Prime :=
-  prime_of_certificate 51917 18031 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_53941 : (53941 * 2 ^ 36944 + 1).Prime :=
-  prime_of_certificate 53941 36944 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_54001 : (54001 * 2 ^ 16652 + 1).Prime :=
-  prime_of_certificate 54001 16652 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_62093 : (62093 * 2 ^ 18353 + 1).Prime :=
-  prime_of_certificate 62093 18353 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_63017 : (63017 * 2 ^ 53195 + 1).Prime :=
-  prime_of_certificate 63017 53195 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_64007 : (64007 * 2 ^ 26015 + 1).Prime :=
-  prime_of_certificate 64007 26015 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_69107 : (69107 * 2 ^ 16599 + 1).Prime :=
-  prime_of_certificate 69107 16599 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_71417 : (71417 * 2 ^ 26807 + 1).Prime :=
-  prime_of_certificate 71417 26807 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_71671 : (71671 * 2 ^ 28884 + 1).Prime :=
-  prime_of_certificate 71671 28884 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_74191 : (74191 * 2 ^ 20340 + 1).Prime :=
-  prime_of_certificate 74191 20340 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_75841 : (75841 * 2 ^ 31220 + 1).Prime :=
-  prime_of_certificate 75841 31220 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_76759 : (76759 * 2 ^ 17446 + 1).Prime :=
-  prime_of_certificate 76759 17446 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_77899 : (77899 * 2 ^ 43194 + 1).Prime :=
-  prime_of_certificate 77899 43194 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
-
-theorem prime_78181 : (78181 * 2 ^ 22024 + 1).Prime :=
-  prime_of_certificate 78181 22024 3 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem key : ∀ p ∈ L, 0 < p.1 ∧ 0 < p.2 ∧ p.2 ≤ 65536 ∧ p.1 < 2 ^ p.2 ∧
+    squareChain (p.1 * 2 ^ p.2 + 1) (p.2 - 1) (modularPower (p.1 * 2 ^ p.2 + 1) 3 p.1) + 1 =
+      p.1 * 2 ^ p.2 + 1 := by
+  decide +kernel
 
 end ProthTier3
 
@@ -217,35 +134,6 @@ open ProthTier3
 
 theorem OMA.solution : OMA.R_SierpinskiNumber_selfridge_conjecture_R1_H1_R1.H3 := by
   intro k hk
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-  rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨33288, by decide, prime_3061⟩
-  · exact ⟨50011, by decide, prime_5297⟩
-  · exact ⟨22619, by decide, prime_5897⟩
-  · exact ⟨25368, by decide, prime_7651⟩
-  · exact ⟨55157, by decide, prime_8423⟩
-  · exact ⟨53135, by decide, prime_13787⟩
-  · exact ⟨40639, by decide, prime_14027⟩
-  · exact ⟨42155, by decide, prime_16817⟩
-  · exact ⟨21279, by decide, prime_18107⟩
-  · exact ⟨43796, by decide, prime_32161⟩
-  · exact ⟨38573, by decide, prime_36983⟩
-  · exact ⟨16604, by decide, prime_37561⟩
-  · exact ⟨26506, by decide, prime_39079⟩
-  · exact ⟨17913, by decide, prime_44903⟩
-  · exact ⟨61871, by decide, prime_47897⟩
-  · exact ⟨32753, by decide, prime_50693⟩
-  · exact ⟨18031, by decide, prime_51917⟩
-  · exact ⟨36944, by decide, prime_53941⟩
-  · exact ⟨16652, by decide, prime_54001⟩
-  · exact ⟨18353, by decide, prime_62093⟩
-  · exact ⟨53195, by decide, prime_63017⟩
-  · exact ⟨26015, by decide, prime_64007⟩
-  · exact ⟨16599, by decide, prime_69107⟩
-  · exact ⟨26807, by decide, prime_71417⟩
-  · exact ⟨28884, by decide, prime_71671⟩
-  · exact ⟨20340, by decide, prime_74191⟩
-  · exact ⟨31220, by decide, prime_75841⟩
-  · exact ⟨17446, by decide, prime_76759⟩
-  · exact ⟨43194, by decide, prime_77899⟩
-  · exact ⟨22024, by decide, prime_78181⟩
+  obtain ⟨p, hp, rfl⟩ : ∃ p ∈ ProthTier3.L, p.1 = k := by revert k; decide +kernel
+  obtain ⟨a, b, c, d, e⟩ := ProthTier3.key p hp
+  exact ⟨p.2, c, ProthTier3.prime_of_certificate _ _ 3 a b d e⟩

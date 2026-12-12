@@ -12,18 +12,19 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
-theorem prime_33137243899 : Nat.Prime 33137243899 :=
-  lcert 2 [2, 3, 11, 113, 4443181] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c1 : Nat.Prime 33137243899 :=
+  lc 2 [2, 3, 11, 113, 4443181]
 
-theorem prime_17547835073985096343806660481 : Nat.Prime 17547835073985096343806660481 :=
-  lcert 11 [2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 109, 881, 2687, 356299, 33137243899] (by norm_num) (by reduce_mod_char) (by simp [prime_33137243899] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c2 : Nat.Prime 17547835073985096343806660481 :=
+  lc 11 [2, 2, 2, 2, 2, 2, 2, 3, 3, 5, 109, 881, 2687, 356299, 33137243899] (by simp [c1] <;> norm_num)
 
 /-- `a` is not an odd multiple of `872` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d872 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -36,7 +37,7 @@ theorem k_d872 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   rw [show (2 : ℕ) ^ 872 = (2 ^ 200) ^ 4 * 2 ^ 72 by rw [← pow_mul, ← pow_add]] at hd
   have R : ∀ x : ℕ, x ∣ (2 ^ 200) ^ 4 * 2 ^ 72 + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g17547835073985096343806660481 : 17547835073985096343806660481 ∈ P :=
-    S2 17547835073985096343806660481 prime_17547835073985096343806660481 (by norm_num) (hnz (by norm_num)) (R 17547835073985096343806660481 (by norm_num))
+    S2 17547835073985096343806660481 c2 (by norm_num) (hnz (by norm_num)) (R 17547835073985096343806660481 (by norm_num))
   have g257 : 257 ∈ P :=
     S2 257 (by norm_num) (by norm_num) (hnz (by norm_num)) (R 257 (by norm_num))
   have g43 : 43 ∈ P :=

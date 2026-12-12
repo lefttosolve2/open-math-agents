@@ -12,21 +12,22 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
-theorem prime_371316733 : Nat.Prime 371316733 :=
-  lcert 2 [2, 2, 3, 47, 571, 1153] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c1 : Nat.Prime 371316733 :=
+  lc 2 [2, 2, 3, 47, 571, 1153]
 
-theorem prime_16655723119873239323195041 : Nat.Prime 16655723119873239323195041 :=
-  lcert 21 [2, 2, 2, 2, 2, 3, 5, 13, 197, 1879, 19419649, 371316733] (by norm_num) (by reduce_mod_char) (by simp [prime_371316733] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c2 : Nat.Prime 16655723119873239323195041 :=
+  lc 21 [2, 2, 2, 2, 2, 3, 5, 13, 197, 1879, 19419649, 371316733] (by simp [c1] <;> norm_num)
 
-theorem prime_29582957743223 : Nat.Prime 29582957743223 :=
-  lcert 5 [2, 13, 13, 15349, 5702231] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c3 : Nat.Prime 29582957743223 :=
+  lc 5 [2, 13, 13, 15349, 5702231]
 
 /-- `a` is not an odd multiple of `1576` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d1576 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -39,9 +40,9 @@ theorem k_d1576 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
   rw [show (2 : ℕ) ^ 1576 = (2 ^ 200) ^ 7 * 2 ^ 176 by rw [← pow_mul, ← pow_add]] at hd
   have R : ∀ x : ℕ, x ∣ (2 ^ 200) ^ 7 * 2 ^ 176 + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have g16655723119873239323195041 : 16655723119873239323195041 ∈ P :=
-    S2 16655723119873239323195041 prime_16655723119873239323195041 (by norm_num) (hnz (by norm_num)) (R 16655723119873239323195041 (by norm_num))
+    S2 16655723119873239323195041 c2 (by norm_num) (hnz (by norm_num)) (R 16655723119873239323195041 (by norm_num))
   have g29582957743223 : 29582957743223 ∈ P :=
-    S1 29582957743223 prime_29582957743223 (by norm_num) (hnz (by norm_num)) 16655723119873239323195041 g16655723119873239323195041 (by norm_num)
+    S1 29582957743223 c3 (by norm_num) (hnz (by norm_num)) 16655723119873239323195041 g16655723119873239323195041 (by norm_num)
   have g2972447 : 2972447 ∈ P :=
     S1 2972447 (by norm_num) (by norm_num) (hnz (by norm_num)) 29582957743223 g29582957743223 (by norm_num)
   have g10321 : 10321 ∈ P :=
