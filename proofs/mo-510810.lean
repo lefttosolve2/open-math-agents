@@ -55,7 +55,7 @@ theorem step_injective (m : ℕ) : Function.Injective (step m) := by
   subst c'
   by_cases hm : marked m b.val c.val <;> simpa [step, hm] using h
 
-theorem bump_even_zero {h b c : ℕ} (hb : b < 2 * h) (hc : c < 2 * h) :
+theorem bump_even_zero {h b c : ℕ} (hb : b < 2 * h := by omega) (hc : c < 2 * h := by omega) :
     bump (2 * h) b c = 0 ↔ (b < h ∧ h ≤ c) ∨ (h < b ∧ b + c + 1 = 2 * h) := by
   have d : (2 * h) / 2 = h := by omega
   have r : (2 * h) % 2 ≠ 1 := by omega
@@ -63,7 +63,7 @@ theorem bump_even_zero {h b c : ℕ} (hb : b < 2 * h) (hc : c < 2 * h) :
   simp only [d, r, false_and, if_false, hb, hc, and_true, true_and]
   split <;> rename_i H <;> simp_all <;> omega
 
-theorem bump_odd_zero {h b c : ℕ} (hb : b < 2 * h + 1) (hc : c < 2 * h + 1) :
+theorem bump_odd_zero {h b c : ℕ} (hb : b < 2 * h + 1 := by omega) (hc : c < 2 * h + 1 := by omega) :
     bump (2 * h + 1) b c = 0 ↔
       ¬ (b = 0 ∧ c = h) ∧
         ((b = 2 * h ∧ c = h) ∨ (b < h ∧ h ≤ c) ∨ (h < b ∧ b + c = 2 * h)) := by
@@ -81,11 +81,11 @@ theorem bump_eq_one_iff (m b c : ℕ) : bump m b c = 1 ↔ ¬ bump m b c = 0 := 
   unfold bump
   split <;> simp
 
-theorem bump_even_one {h b c : ℕ} (hb : b < 2 * h) (hc : c < 2 * h) :
+theorem bump_even_one {h b c : ℕ} (hb : b < 2 * h := by omega) (hc : c < 2 * h := by omega) :
     bump (2 * h) b c = 1 ↔ ¬ ((b < h ∧ h ≤ c) ∨ (h < b ∧ b + c + 1 = 2 * h)) :=
   (bump_eq_one_iff _ _ _).trans (not_congr (bump_even_zero hb hc))
 
-theorem bump_odd_one {h b c : ℕ} (hb : b < 2 * h + 1) (hc : c < 2 * h + 1) :
+theorem bump_odd_one {h b c : ℕ} (hb : b < 2 * h + 1 := by omega) (hc : c < 2 * h + 1 := by omega) :
     bump (2 * h + 1) b c = 1 ↔ ¬ (¬ (b = 0 ∧ c = h) ∧
         ((b = 2 * h ∧ c = h) ∨ (b < h ∧ h ≤ c) ∨ (h < b ∧ b + c = 2 * h))) :=
   (bump_eq_one_iff _ _ _).trans (not_congr (bump_odd_zero hb hc))
@@ -328,9 +328,9 @@ theorem er_LLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (p - (q)) * 1
   let b2 := b1 + (p - (q)) * 0
   let c2 := c1 + (p - (q)) * 1
@@ -339,9 +339,9 @@ theorem er_LLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a3 := a2 + (1) * 1
   let b3 := b2 + (1) * 0
   let c3 := c2 + (1) * 0
@@ -350,9 +350,9 @@ theorem er_LLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   let a4 := a3 + (q + 1) * 1
   let b4 := b3 + (q + 1) * 0
   let c4 := c3 + (q + 1) * 1
@@ -361,9 +361,9 @@ theorem er_LLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a5 := a4 + (p + 1 - (q)) * 0
   let b5 := b4 + (p + 1 - (q)) * 1
   let c5 := c4 + (p + 1 - (q)) * 1
@@ -372,9 +372,9 @@ theorem er_LLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a6 := a5 + (h - (p + 2)) * 1
   let b6 := b5 + (h - (p + 2)) * 1
   let c6 := c5 + (h - (p + 2)) * 1
@@ -383,12 +383,12 @@ theorem er_LLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk6 : Reach (2 * h) (a6, b6, c6) (b6, c6, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b6 = 2 * h - (p + 2) := by omega
   have eb : c6 = 2 * h - (q + 1) := by omega
@@ -413,9 +413,9 @@ theorem er_LLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (p - (q)) * 1
   let b2 := b1 + (p - (q)) * 0
   let c2 := c1 + (p - (q)) * 1
@@ -424,9 +424,9 @@ theorem er_LLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a3 := a2 + (1) * 1
   let b3 := b2 + (1) * 0
   let c3 := c2 + (1) * 0
@@ -435,9 +435,9 @@ theorem er_LLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   let a4 := a3 + (q + 1) * 1
   let b4 := b3 + (q + 1) * 0
   let c4 := c3 + (q + 1) * 1
@@ -446,9 +446,9 @@ theorem er_LLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a5 := a4 + (p + 1 - (q)) * 0
   let b5 := b4 + (p + 1 - (q)) * 1
   let c5 := c4 + (p + 1 - (q)) * 1
@@ -457,12 +457,12 @@ theorem er_LLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk5 : Reach (2 * h) (a5, b5, c5) (b5, c5, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b5 = h := by omega
   have eb : c5 = h + p + 1 - (q) := by omega
@@ -488,9 +488,9 @@ theorem er_LLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (q - (p)) * 1
   let b2 := b1 + (q - (p)) * 1
   let c2 := c1 + (q - (p)) * 0
@@ -499,9 +499,9 @@ theorem er_LLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   let a3 := a2 + (p + 1) * 1
   let b3 := b2 + (p + 1) * 0
   let c3 := c2 + (p + 1) * 1
@@ -510,9 +510,9 @@ theorem er_LLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a4 := a3 + (1) * 0
   let b4 := b3 + (1) * 0
   let c4 := c3 + (1) * 1
@@ -521,9 +521,9 @@ theorem er_LLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a5 := a4 + (q - (p + 1)) * 1
   let b5 := b4 + (q - (p + 1)) * 0
   let c5 := c4 + (q - (p + 1)) * 1
@@ -532,9 +532,9 @@ theorem er_LLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a6 := a5 + (h - (q)) * 1
   let b6 := b5 + (h - (q)) * 1
   let c6 := c5 + (h - (q)) * 1
@@ -543,12 +543,12 @@ theorem er_LLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk6 : Reach (2 * h) (a6, b6, c6) (b6, c6, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b6 = 2 * h - (p + 1) := by omega
   have eb : c6 = 2 * h - (q) := by omega
@@ -574,9 +574,9 @@ theorem er_LLRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   let a2 := a1 + (p + 1) * 1
   let b2 := b1 + (p + 1) * 0
   let c2 := c1 + (p + 1) * 1
@@ -585,9 +585,9 @@ theorem er_LLRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a3 := a2 + (1) * 0
   let b3 := b2 + (1) * 0
   let c3 := c2 + (1) * 1
@@ -596,9 +596,9 @@ theorem er_LLRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a4 := a3 + (q - (p + 1)) * 1
   let b4 := b3 + (q - (p + 1)) * 0
   let c4 := c3 + (q - (p + 1)) * 1
@@ -607,9 +607,9 @@ theorem er_LLRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a5 := a4 + (1) * 1
   let b5 := b4 + (1) * 1
   let c5 := c4 + (1) * 1
@@ -618,12 +618,12 @@ theorem er_LLRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk5 : Reach (2 * h) (a5, b5, c5) (b5, c5, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b5 = h + q - (p) := by omega
   have eb : c5 = h + 1 := by omega
@@ -650,9 +650,9 @@ theorem er_LLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 1
   let c2 := c1 + (1) * 0
@@ -661,9 +661,9 @@ theorem er_LLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   let a3 := a2 + (q + 1) * 1
   let b3 := b2 + (q + 1) * 0
   let c3 := c2 + (q + 1) * 1
@@ -672,9 +672,9 @@ theorem er_LLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a4 := a3 + (h - (q + 1)) * 1
   let b4 := b3 + (h - (q + 1)) * 1
   let c4 := c3 + (h - (q + 1)) * 1
@@ -683,12 +683,12 @@ theorem er_LLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk4 : Reach (2 * h) (a4, b4, c4) (b4, c4, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b4 = 2 * h - (q + 1) := by omega
   have eb : c4 = 2 * h - (q + 1) := by omega
@@ -715,9 +715,9 @@ theorem er_LLRRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   let a2 := a1 + (h) * 1
   let b2 := b1 + (h) * 0
   let c2 := c1 + (h) * 1
@@ -726,12 +726,12 @@ theorem er_LLRRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk2 : Reach (2 * h) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b2 = h := by omega
   have eb : c2 = h := by omega
@@ -758,9 +758,9 @@ theorem er_LLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (q + 1) * 1
   let b2 := b1 + (q + 1) * 0
   let c2 := c1 + (q + 1) * 1
@@ -769,9 +769,9 @@ theorem er_LLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a3 := a2 + (1) * 0
   let b3 := b2 + (1) * 1
   let c3 := c2 + (1) * 1
@@ -780,9 +780,9 @@ theorem er_LLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a4 := a3 + (h - (q + 1)) * 1
   let b4 := b3 + (h - (q + 1)) * 1
   let c4 := c3 + (h - (q + 1)) * 1
@@ -791,12 +791,12 @@ theorem er_LLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk4 : Reach (2 * h) (a4, b4, c4) (b4, c4, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b4 = 2 * h - (q + 1) := by omega
   have eb : c4 = 2 * h - (q) := by omega
@@ -823,9 +823,9 @@ theorem er_LLRRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 1
@@ -834,9 +834,9 @@ theorem er_LLRRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a3 := a2 + (1) * 0
   let b3 := b2 + (1) * 1
   let c3 := c2 + (1) * 1
@@ -845,9 +845,9 @@ theorem er_LLRRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a4 := a3 + (h - (2)) * 1
   let b4 := b3 + (h - (2)) * 1
   let c4 := c3 + (h - (2)) * 1
@@ -856,20 +856,20 @@ theorem er_LLRRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk4 : Reach (2 * h) (a4, b4, c4) (b4, c4, a4 + 1) := by
     apply reach_step
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have walk5 : Reach (2 * h) (b4, c4, a4 + 1) (c4, a4 + 1, b4 + 1) := by
     apply reach_step
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have walk6 : Reach (2 * h) (c4, a4 + 1, b4 + 1) (a4 + 1, b4 + 1, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : a4 + 1 = 2 * h - (1) := by omega
   have eb : b4 + 1 = 2 * h - (1) := by omega
@@ -894,9 +894,9 @@ theorem er_LRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 0
@@ -905,9 +905,9 @@ theorem er_LRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   let a3 := a2 + (q) * 1
   let b3 := b2 + (q) * 0
   let c3 := c2 + (q) * 1
@@ -916,12 +916,12 @@ theorem er_LRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk3 : Reach (2 * h) (a3, b3, c3) (b3, c3, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b3 = q := by omega
   have eb : c3 = 2 * h - (p + 2) := by omega
@@ -947,9 +947,9 @@ theorem er_LRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   let a2 := a1 + (q) * 1
   let b2 := b1 + (q) * 0
   let c2 := c1 + (q) * 1
@@ -958,12 +958,12 @@ theorem er_LRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk2 : Reach (2 * h) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = q := by omega
@@ -989,9 +989,9 @@ theorem er_LRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (1) * 0
   let b2 := b1 + (1) * 1
   let c2 := c1 + (1) * 1
@@ -1000,12 +1000,12 @@ theorem er_LRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk2 : Reach (2 * h) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b2 = h := by omega
   have eb : c2 = h + 1 := by omega
@@ -1030,9 +1030,9 @@ theorem er_LRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 0
@@ -1041,12 +1041,12 @@ theorem er_LRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   have walk2 : Reach (2 * h) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b2 = 0 := by omega
   have eb : c2 = 2 * h - (p + 2) := by omega
@@ -1071,12 +1071,12 @@ theorem er_LRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
   have walk1 : Reach (2 * h) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b1 = 0 := by omega
   have eb : c1 = 0 := by omega
@@ -1100,9 +1100,9 @@ theorem er_RLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (1) * 0
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 1
@@ -1111,9 +1111,9 @@ theorem er_RLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a3 := a2 + (q - (p)) * 1
   let b3 := b2 + (q - (p)) * 0
   let c3 := c2 + (q - (p)) * 1
@@ -1122,12 +1122,12 @@ theorem er_RLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk3 : Reach (2 * h) (a3, b3, c3) (b3, c3, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b3 = q := by omega
   have eb : c3 = 2 * h - (p) := by omega
@@ -1151,9 +1151,9 @@ theorem er_RLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (q - (p)) * 1
   let b2 := b1 + (q - (p)) * 0
   let c2 := c1 + (q - (p)) * 1
@@ -1162,12 +1162,12 @@ theorem er_RLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk2 : Reach (2 * h) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = q + 1 - (p) := by omega
@@ -1192,12 +1192,12 @@ theorem er_RRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk1 : Reach (2 * h) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b1 = q := by omega
   have eb : c1 = 2 * h - (p + 1) := by omega
@@ -1223,9 +1223,9 @@ theorem er_RRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   let a2 := a1 + (1) * 0
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 1
@@ -1234,12 +1234,12 @@ theorem er_RRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk2 : Reach (2 * h) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = 2 * h - (q) := by omega
@@ -1265,12 +1265,12 @@ theorem er_RRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk1 : Reach (2 * h) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b1 = q := by omega
   have eb : c1 = q - (1) := by omega
@@ -1289,7 +1289,7 @@ theorem er_RRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
   rw [destination]
   have walk0 : Reach (2 * h) (p, q, 0) (q, 0, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : q = q := by omega
   have eb : 0 = 0 := by omega
@@ -1314,12 +1314,12 @@ theorem er_RRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_zero).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
   have walk1 : Reach (2 * h) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_even_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_even_one).2 (by omega)
     · omega
   have ea : b1 = q := by omega
   have eb : c1 = 1 := by omega
@@ -1390,12 +1390,12 @@ theorem or_LLLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk1 : Reach (2 * h + 1) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b1 = q := by omega
   have eb : c1 = 2 * h - (p) := by omega
@@ -1422,12 +1422,12 @@ theorem or_LLLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk1 : Reach (2 * h + 1) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b1 = q := by omega
   have eb : c1 = 2 * h - (p) := by omega
@@ -1455,9 +1455,9 @@ theorem or_LLLLRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 0
@@ -1466,12 +1466,12 @@ theorem or_LLLLRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   have walk2 : Reach (2 * h + 1) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = 2 * q - (p + 1) := by omega
@@ -1499,12 +1499,12 @@ theorem or_LLLLRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   have walk1 : Reach (2 * h + 1) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b1 = q := by omega
   have eb : c1 = 0 := by omega
@@ -1529,9 +1529,9 @@ theorem or_LLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 0
@@ -1540,12 +1540,12 @@ theorem or_LLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   have walk2 : Reach (2 * h + 1) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = q - (2) := by omega
@@ -1563,7 +1563,7 @@ theorem or_LLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
   rw [destination]
   have walk0 : Reach (2 * h + 1) (p, q, 0) (q, 0, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : q = q := by omega
   have eb : 0 = 0 := by omega
@@ -1589,9 +1589,9 @@ theorem or_LRLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 0
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 1
@@ -1600,9 +1600,9 @@ theorem or_LRLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (q - (p)) * 1
   let b3 := b2 + (q - (p)) * 0
   let c3 := c2 + (q - (p)) * 1
@@ -1611,12 +1611,12 @@ theorem or_LRLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk3 : Reach (2 * h + 1) (a3, b3, c3) (b3, c3, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b3 = q := by omega
   have eb : c3 = 2 * h + 1 - (p) := by omega
@@ -1643,9 +1643,9 @@ theorem or_LRLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (q - (p)) * 1
   let b2 := b1 + (q - (p)) * 0
   let c2 := c1 + (q - (p)) * 1
@@ -1654,12 +1654,12 @@ theorem or_LRLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk2 : Reach (2 * h + 1) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = q + 1 - (p) := by omega
@@ -1686,9 +1686,9 @@ theorem or_LRLLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (h - (1)) * 1
   let b2 := b1 + (h - (1)) * 0
   let c2 := c1 + (h - (1)) * 1
@@ -1697,16 +1697,16 @@ theorem or_LRLLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk2 : Reach (2 * h + 1) (a2, b2, c2) (b2, c2, a2 + 0) := by
     apply reach_step
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
     · omega
   have walk3 : Reach (2 * h + 1) (b2, c2, a2 + 0) (c2, a2 + 0, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : c2 = h := by omega
   have eb : a2 + 0 = q := by omega
@@ -1733,9 +1733,9 @@ theorem or_LRLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 0
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 1
@@ -1744,9 +1744,9 @@ theorem or_LRLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (q - (p + 1)) * 1
   let b3 := b2 + (q - (p + 1)) * 0
   let c3 := c2 + (q - (p + 1)) * 1
@@ -1755,9 +1755,9 @@ theorem or_LRLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (1) * 1
   let b4 := b3 + (1) * 1
   let c4 := c3 + (1) * 1
@@ -1766,12 +1766,12 @@ theorem or_LRLRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk4 : Reach (2 * h + 1) (a4, b4, c4) (b4, c4, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b4 = q + 1 := by omega
   have eb : c4 = p + 1 := by omega
@@ -1792,11 +1792,11 @@ theorem or_LRLRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
   rw [destination]
   have walk0 : Reach (2 * h + 1) (p, q, 0) (q, 0, p + 0) := by
     apply reach_step
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
     · omega
   have walk1 : Reach (2 * h + 1) (q, 0, p + 0) (0, p + 0, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : 0 = 0 := by omega
   have eb : p + 0 = p := by omega
@@ -1822,9 +1822,9 @@ theorem or_LRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 0
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 1
@@ -1833,9 +1833,9 @@ theorem or_LRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (1) * 1
   let b3 := b2 + (1) * 1
   let c3 := c2 + (1) * 1
@@ -1844,12 +1844,12 @@ theorem or_LRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk3 : Reach (2 * h + 1) (a3, b3, c3) (b3, c3, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b3 = q + 1 := by omega
   have eb : c3 = q := by omega
@@ -1874,9 +1874,9 @@ theorem or_LRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 0
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 1
@@ -1885,12 +1885,12 @@ theorem or_LRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk2 : Reach (2 * h + 1) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = 2 * h + 1 - (q) := by omega
@@ -1915,12 +1915,12 @@ theorem or_LRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk1 : Reach (2 * h + 1) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b1 = q := by omega
   have eb : c1 = 1 := by omega
@@ -1945,9 +1945,9 @@ theorem or_RLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (q - (p)) * 1
   let b2 := b1 + (q - (p)) * 1
   let c2 := c1 + (q - (p)) * 0
@@ -1956,9 +1956,9 @@ theorem or_RLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a3 := a2 + (p + 2) * 1
   let b3 := b2 + (p + 2) * 0
   let c3 := c2 + (p + 2) * 1
@@ -1967,9 +1967,9 @@ theorem or_RLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (1) * 0
   let b4 := b3 + (1) * 0
   let c4 := c3 + (1) * 1
@@ -1978,9 +1978,9 @@ theorem or_RLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (q - (p + 2)) * 1
   let b5 := b4 + (q - (p + 2)) * 0
   let c5 := c4 + (q - (p + 2)) * 1
@@ -1989,9 +1989,9 @@ theorem or_RLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a6 := a5 + (h + 1 - (q)) * 1
   let b6 := b5 + (h + 1 - (q)) * 1
   let c6 := c5 + (h + 1 - (q)) * 1
@@ -2000,12 +2000,12 @@ theorem or_RLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk6 : Reach (2 * h + 1) (a6, b6, c6) (b6, c6, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b6 = 2 * h - (p) := by omega
   have eb : c6 = 2 * h + 1 - (q) := by omega
@@ -2031,9 +2031,9 @@ theorem or_RLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 1
   let c2 := c1 + (1) * 1
@@ -2042,9 +2042,9 @@ theorem or_RLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (p) * 1
   let b3 := b2 + (p) * 0
   let c3 := c2 + (p) * 1
@@ -2053,9 +2053,9 @@ theorem or_RLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (1) * 0
   let b4 := b3 + (1) * 0
   let c4 := c3 + (1) * 1
@@ -2064,9 +2064,9 @@ theorem or_RLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (q - (p + 1)) * 1
   let b5 := b4 + (q - (p + 1)) * 0
   let c5 := c4 + (q - (p + 1)) * 1
@@ -2075,9 +2075,9 @@ theorem or_RLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a6 := a5 + (2) * 1
   let b6 := b5 + (2) * 1
   let c6 := c5 + (2) * 1
@@ -2086,12 +2086,12 @@ theorem or_RLLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk6 : Reach (2 * h + 1) (a6, b6, c6) (b6, c6, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b6 = 2 * h + 1 - (p) := by omega
   have eb : c6 = h + 2 := by omega
@@ -2118,9 +2118,9 @@ theorem or_RLLRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 1
   let c2 := c1 + (1) * 1
@@ -2129,9 +2129,9 @@ theorem or_RLLRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (1) * 0
   let b3 := b2 + (1) * 0
   let c3 := c2 + (1) * 1
@@ -2140,9 +2140,9 @@ theorem or_RLLRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (q - (1)) * 1
   let b4 := b3 + (q - (1)) * 0
   let c4 := c3 + (q - (1)) * 1
@@ -2151,9 +2151,9 @@ theorem or_RLLRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (1) * 1
   let b5 := b4 + (1) * 1
   let c5 := c4 + (1) * 1
@@ -2162,16 +2162,16 @@ theorem or_RLLRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk5 : Reach (2 * h + 1) (a5, b5, c5) (b5, c5, a5 + 1) := by
     apply reach_step
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have walk6 : Reach (2 * h + 1) (b5, c5, a5 + 1) (c5, a5 + 1, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : c5 = h + 1 := by omega
   have eb : a5 + 1 = 2 * h := by omega
@@ -2198,9 +2198,9 @@ theorem or_RLLRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 1
   let c2 := c1 + (1) * 1
@@ -2209,9 +2209,9 @@ theorem or_RLLRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (q - (1)) * 1
   let b3 := b2 + (q - (1)) * 0
   let c3 := c2 + (q - (1)) * 1
@@ -2220,16 +2220,16 @@ theorem or_RLLRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk3 : Reach (2 * h + 1) (a3, b3, c3) (b3, c3, a3 + 0) := by
     apply reach_step
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
     · omega
   have walk4 : Reach (2 * h + 1) (b3, c3, a3 + 0) (c3, a3 + 0, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : c3 = q := by omega
   have eb : a3 + 0 = 2 * q - (1) := by omega
@@ -2256,9 +2256,9 @@ theorem or_RLRLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (2) * 1
   let b2 := b1 + (2) * 1
   let c2 := c1 + (2) * 0
@@ -2267,9 +2267,9 @@ theorem or_RLRLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a3 := a2 + (q) * 1
   let b3 := b2 + (q) * 0
   let c3 := c2 + (q) * 1
@@ -2278,9 +2278,9 @@ theorem or_RLRLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (1) * 0
   let b4 := b3 + (1) * 0
   let c4 := c3 + (1) * 1
@@ -2289,9 +2289,9 @@ theorem or_RLRLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (h + 1 - (q)) * 1
   let b5 := b4 + (h + 1 - (q)) * 1
   let c5 := c4 + (h + 1 - (q)) * 1
@@ -2300,12 +2300,12 @@ theorem or_RLRLLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk5 : Reach (2 * h + 1) (a5, b5, c5) (b5, c5, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b5 = 2 * h - (p) := by omega
   have eb : c5 = 2 * h + 1 - (q) := by omega
@@ -2332,9 +2332,9 @@ theorem or_RLRLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 1
   let c2 := c1 + (1) * 1
@@ -2343,9 +2343,9 @@ theorem or_RLRLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (p) * 1
   let b3 := b2 + (p) * 0
   let c3 := c2 + (p) * 1
@@ -2354,9 +2354,9 @@ theorem or_RLRLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (1) * 0
   let b4 := b3 + (1) * 0
   let c4 := c3 + (1) * 1
@@ -2365,9 +2365,9 @@ theorem or_RLRLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (1) * 1
   let b5 := b4 + (1) * 0
   let c5 := c4 + (1) * 1
@@ -2376,9 +2376,9 @@ theorem or_RLRLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a6 := a5 + (2) * 1
   let b6 := b5 + (2) * 1
   let c6 := c5 + (2) * 1
@@ -2387,12 +2387,12 @@ theorem or_RLRLLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk6 : Reach (2 * h + 1) (a6, b6, c6) (b6, c6, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b6 = h + 4 := by omega
   have eb : c6 = h + 2 := by omega
@@ -2419,9 +2419,9 @@ theorem or_RLRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 1
   let c2 := c1 + (1) * 0
@@ -2430,9 +2430,9 @@ theorem or_RLRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a3 := a2 + (q + 1) * 1
   let b3 := b2 + (q + 1) * 0
   let c3 := c2 + (q + 1) * 1
@@ -2441,9 +2441,9 @@ theorem or_RLRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (h - (q)) * 1
   let b4 := b3 + (h - (q)) * 1
   let c4 := c3 + (h - (q)) * 1
@@ -2452,12 +2452,12 @@ theorem or_RLRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk4 : Reach (2 * h + 1) (a4, b4, c4) (b4, c4, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b4 = 2 * h - (q) := by omega
   have eb : c4 = 2 * h - (q) := by omega
@@ -2484,9 +2484,9 @@ theorem or_RLRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 1
   let c2 := c1 + (1) * 1
@@ -2495,9 +2495,9 @@ theorem or_RLRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (p) * 1
   let b3 := b2 + (p) * 0
   let c3 := c2 + (p) * 1
@@ -2506,9 +2506,9 @@ theorem or_RLRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (1) * 0
   let b4 := b3 + (1) * 0
   let c4 := c3 + (1) * 1
@@ -2517,9 +2517,9 @@ theorem or_RLRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (2) * 1
   let b5 := b4 + (2) * 1
   let c5 := c4 + (2) * 1
@@ -2528,12 +2528,12 @@ theorem or_RLRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk5 : Reach (2 * h + 1) (a5, b5, c5) (b5, c5, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b5 = h + 3 := by omega
   have eb : c5 = h + 2 := by omega
@@ -2560,9 +2560,9 @@ theorem or_RLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (p + 1 - (q)) * 1
   let b2 := b1 + (p + 1 - (q)) * 0
   let c2 := c1 + (p + 1 - (q)) * 1
@@ -2571,9 +2571,9 @@ theorem or_RLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (1) * 1
   let b3 := b2 + (1) * 0
   let c3 := c2 + (1) * 0
@@ -2582,9 +2582,9 @@ theorem or_RLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a4 := a3 + (q) * 1
   let b4 := b3 + (q) * 0
   let c4 := c3 + (q) * 1
@@ -2593,9 +2593,9 @@ theorem or_RLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (p + 1 - (q)) * 0
   let b5 := b4 + (p + 1 - (q)) * 1
   let c5 := c4 + (p + 1 - (q)) * 1
@@ -2604,9 +2604,9 @@ theorem or_RLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a6 := a5 + (h - (p + 1)) * 1
   let b6 := b5 + (h - (p + 1)) * 1
   let c6 := c5 + (h - (p + 1)) * 1
@@ -2615,12 +2615,12 @@ theorem or_RLRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk6 : Reach (2 * h + 1) (a6, b6, c6) (b6, c6, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b6 = 2 * h - (p + 1) := by omega
   have eb : c6 = 2 * h - (q) := by omega
@@ -2648,9 +2648,9 @@ theorem or_RLRRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (p + 1) * 1
   let b2 := b1 + (p + 1) * 0
   let c2 := c1 + (p + 1) * 1
@@ -2659,9 +2659,9 @@ theorem or_RLRRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (1) * 0
   let b3 := b2 + (1) * 1
   let c3 := c2 + (1) * 0
@@ -2670,9 +2670,9 @@ theorem or_RLRRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a4 := a3 + (p) * 0
   let b4 := b3 + (p) * 1
   let c4 := c3 + (p) * 1
@@ -2681,9 +2681,9 @@ theorem or_RLRRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (h - (p)) * 1
   let b5 := b4 + (h - (p)) * 1
   let c5 := c4 + (h - (p)) * 1
@@ -2692,12 +2692,12 @@ theorem or_RLRRLRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk5 : Reach (2 * h + 1) (a5, b5, c5) (b5, c5, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b5 = 2 * h - (p) := by omega
   have eb : c5 = 2 * h := by omega
@@ -2725,9 +2725,9 @@ theorem or_RLRRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 1
@@ -2736,9 +2736,9 @@ theorem or_RLRRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (1) * 0
   let b3 := b2 + (1) * 1
   let c3 := c2 + (1) * 1
@@ -2747,9 +2747,9 @@ theorem or_RLRRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (h - (1)) * 1
   let b4 := b3 + (h - (1)) * 1
   let c4 := c3 + (h - (1)) * 1
@@ -2758,20 +2758,20 @@ theorem or_RLRRLRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk4 : Reach (2 * h + 1) (a4, b4, c4) (b4, c4, a4 + 1) := by
     apply reach_step
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have walk5 : Reach (2 * h + 1) (b4, c4, a4 + 1) (c4, a4 + 1, b4 + 1) := by
     apply reach_step
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have walk6 : Reach (2 * h + 1) (c4, a4 + 1, b4 + 1) (a4 + 1, b4 + 1, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : a4 + 1 = 2 * h := by omega
   have eb : b4 + 1 = 2 * h := by omega
@@ -2798,9 +2798,9 @@ theorem or_RLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (p - (q + 1)) * 1
   let b2 := b1 + (p - (q + 1)) * 0
   let c2 := c1 + (p - (q + 1)) * 1
@@ -2809,9 +2809,9 @@ theorem or_RLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (1) * 1
   let b3 := b2 + (1) * 0
   let c3 := c2 + (1) * 0
@@ -2820,9 +2820,9 @@ theorem or_RLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a4 := a3 + (q + 1) * 1
   let b4 := b3 + (q + 1) * 0
   let c4 := c3 + (q + 1) * 1
@@ -2831,9 +2831,9 @@ theorem or_RLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a5 := a4 + (p - (q + 1)) * 0
   let b5 := b4 + (p - (q + 1)) * 1
   let c5 := c4 + (p - (q + 1)) * 1
@@ -2842,9 +2842,9 @@ theorem or_RLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a6 := a5 + (1) * 0
   let b6 := b5 + (1) * 1
   let c6 := c5 + (1) * 0
@@ -2853,12 +2853,12 @@ theorem or_RLRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   have walk6 : Reach (2 * h + 1) (a6, b6, c6) (b6, c6, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b6 = h := by omega
   have eb : c6 = 2 * p - (q) := by omega
@@ -2886,9 +2886,9 @@ theorem or_RLRRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 0
@@ -2897,9 +2897,9 @@ theorem or_RLRRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a3 := a2 + (p) * 1
   let b3 := b2 + (p) * 0
   let c3 := c2 + (p) * 1
@@ -2908,9 +2908,9 @@ theorem or_RLRRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a4 := a3 + (1) * 0
   let b4 := b3 + (1) * 1
   let c4 := c3 + (1) * 0
@@ -2919,12 +2919,12 @@ theorem or_RLRRRRL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   have walk4 : Reach (2 * h + 1) (a4, b4, c4) (b4, c4, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b4 = h := by omega
   have eb : c4 = h := by omega
@@ -2952,9 +2952,9 @@ theorem or_RLRRRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (q) * 1
   let b2 := b1 + (q) * 0
   let c2 := c1 + (q) * 1
@@ -2963,9 +2963,9 @@ theorem or_RLRRRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a3 := a2 + (1) * 1
   let b3 := b2 + (1) * 1
   let c3 := c2 + (1) * 1
@@ -2974,12 +2974,12 @@ theorem or_RLRRRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk3 : Reach (2 * h + 1) (a3, b3, c3) (b3, c3, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b3 = h + 1 := by omega
   have eb : c3 = h + 1 := by omega
@@ -3004,9 +3004,9 @@ theorem or_RRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 0
@@ -3015,9 +3015,9 @@ theorem or_RRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a3 := a2 + (q) * 1
   let b3 := b2 + (q) * 0
   let c3 := c2 + (q) * 1
@@ -3026,12 +3026,12 @@ theorem or_RRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk3 : Reach (2 * h + 1) (a3, b3, c3) (b3, c3, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b3 = q := by omega
   have eb : c3 = 2 * h - (p + 1) := by omega
@@ -3056,9 +3056,9 @@ theorem or_RRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 0
@@ -3067,12 +3067,12 @@ theorem or_RRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   have walk2 : Reach (2 * h + 1) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b2 = 0 := by omega
   have eb : c2 = 2 * h - (p + 1) := by omega
@@ -3098,9 +3098,9 @@ theorem or_RRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   let a2 := a1 + (q) * 1
   let b2 := b1 + (q) * 0
   let c2 := c1 + (q) * 1
@@ -3109,12 +3109,12 @@ theorem or_RRRLL {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   have walk2 : Reach (2 * h + 1) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = q := by omega
@@ -3140,9 +3140,9 @@ theorem or_RRRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
   let a2 := a1 + (1) * 1
   let b2 := b1 + (1) * 0
   let c2 := c1 + (1) * 0
@@ -3151,12 +3151,12 @@ theorem or_RRRLR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   have walk2 : Reach (2 * h + 1) (a2, b2, c2) (b2, c2, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b2 = q := by omega
   have eb : c2 = q - (1) := by omega
@@ -3181,12 +3181,12 @@ theorem or_RRRR {h p q : ℕ} (hh : 4 ≤ h) (hp : p < 2 * h + 1)
     intro i hi
     dsimp only
     refine ⟨?_, by omega, ?_, by omega, ?_, by omega⟩
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
-    · exact (bump_odd_zero (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
+    · exact (bump_odd_zero).2 (by omega)
   have walk1 : Reach (2 * h + 1) (a1, b1, c1) (b1, c1, 0) := by
     apply reach_drop
-    · exact (bump_odd_one (by omega) (by omega)).2 (by omega)
+    · exact (bump_odd_one).2 (by omega)
     · omega
   have ea : b1 = 0 := by omega
   have eb : c1 = 0 := by omega
@@ -3273,7 +3273,7 @@ theorem evenReturn_closed {h p q : ℕ} (hh : 4 ≤ h) (hs : InSection (2*h) p q
   unfold evenReturn
   dsimp only
   split_ifs <;> dsimp only <;>
-    exact ⟨by omega, by omega, (bump_even_one (by omega) (by omega)).2 (by omega)⟩
+    exact ⟨by omega, by omega, (bump_even_one).2 (by omega)⟩
 
 theorem oddReturn_closed {h p q : ℕ} (hh : 4 ≤ h) (hs : InSection (2*h+1) p q) :
     InSection (2*h+1) (oddReturn h p q).1 (oddReturn h p q).2 := by
@@ -3282,7 +3282,7 @@ theorem oddReturn_closed {h p q : ℕ} (hh : 4 ≤ h) (hs : InSection (2*h+1) p 
   unfold oddReturn
   dsimp only
   split_ifs <;> dsimp only <;>
-    exact ⟨by omega, by omega, (bump_odd_one (by omega) (by omega)).2 (by omega)⟩
+    exact ⟨by omega, by omega, (bump_odd_one).2 (by omega)⟩
 
 theorem evenTransition {h p q r s : ℕ} (hh : 4 ≤ h) (hs : InSection (2*h) p q)
     (eq : evenReturn h p q = (r,s)) : InSection (2*h) r s ∧ Reach (2*h) (p,q,0) (r,s,0) := by
@@ -6644,7 +6644,7 @@ theorem full_even {h : ℕ} (hh : 4 ≤ h) : Full (2*h) := by
     (fun _ _ hs => reach_evenToLow hh hs) ?_ (even_square_connected hh)
   intro p q hp hq
   have hs : InSection (2*h) p q :=
-    ⟨by omega, by omega, (bump_even_one (by omega) (by omega)).2 (by omega)⟩
+    ⟨by omega, by omega, (bump_even_one).2 (by omega)⟩
   exact reach_evenLow hh hs hp hq
 
 theorem full_odd {h : ℕ} (hh : 4 ≤ h) : Full (2*h+1) := by
@@ -6653,7 +6653,7 @@ theorem full_odd {h : ℕ} (hh : 4 ≤ h) : Full (2*h+1) := by
     (fun _ _ hs => reach_oddToLow hh hs) ?_ (odd_square_connected hh)
   intro p q hp hq
   have hs : InSection (2*h+1) p q :=
-    ⟨by omega, by omega, (bump_odd_one (by omega) (by omega)).2 (by omega)⟩
+    ⟨by omega, by omega, (bump_odd_one).2 (by omega)⟩
   exact reach_oddLow hh hs hp hq
 
 end OMA.Mo510810
