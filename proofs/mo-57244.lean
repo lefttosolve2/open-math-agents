@@ -3,8 +3,7 @@ import OMAStatements.S_mo_57244
 open OMA.S_mo_57244
 namespace Westbury
 
-private theorem tensor_one (k r : ℕ) : tensorMatrix (k:=k) r 1=1 := by
-  classical
+theorem tensor_one (k r : ℕ) : tensorMatrix (k:=k) r 1=1 := by
   ext I J
   by_cases he : I=J
   · subst J
@@ -14,18 +13,17 @@ private theorem tensor_one (k r : ℕ) : tensorMatrix (k:=k) r 1=1 := by
     apply Finset.prod_eq_zero (Finset.mem_univ t)
     simp [ht]
 
-private theorem tensor_mul {k : ℕ} (r : ℕ) (A B : Matrix (Fin (2^k)) (Fin (2^k)) ℂ) :
+theorem tensor_mul {k : ℕ} (r : ℕ) (A B : Matrix (Fin (2^k)) (Fin (2^k)) ℂ) :
     tensorMatrix r (A*B) = tensorMatrix r A * tensorMatrix r B := by
-  classical
   ext I J
   simp only [tensorMatrix, Matrix.mul_apply, Fintype.prod_sum, Finset.prod_mul_distrib]
 
-private theorem tensor_star {k : ℕ} (r : ℕ) (A : Matrix (Fin (2^k)) (Fin (2^k)) ℂ) :
+theorem tensor_star {k : ℕ} (r : ℕ) (A : Matrix (Fin (2^k)) (Fin (2^k)) ℂ) :
     tensorMatrix r (star A) = star (tensorMatrix r A) := by
   ext I J
   simp [tensorMatrix]
 
-private noncomputable def isometry {k : ℕ} (r : ℕ) (S : SpinorModel k) (g : Spin k) :
+noncomputable def isometry {k : ℕ} (r : ℕ) (S : SpinorModel k) (g : Spin k) :
     Tensors k r ≃ₗᵢ[ℂ] Tensors k r := by
   let A := S (g : CliffordAlgebra (form k))
   have hu : A ∈ unitary (Matrix (Fin (2^k)) (Fin (2^k)) ℂ) := by
@@ -49,12 +47,12 @@ private noncomputable def isometry {k : ℕ} (r : ℕ) (S : SpinorModel k) (g : 
       · rw [←map_star, ←map_mul, hB.2, map_one]⟩
   exact Unitary.linearIsometryEquiv D
 
-private theorem fixed_apply {k r : ℕ} {S : SpinorModel k} (g : Spin k)
+theorem fixed_apply {k r : ℕ} {S : SpinorModel k} (g : Spin k)
     (x : fixedTensors r S) : tensorOp r S g x.val=x.val := by
   have h := (iInf_le (fun a : Spin k => LinearMap.ker ((tensorOp r S a).toLinearMap - LinearMap.id)) g) x.property
   exact sub_eq_zero.mp (show tensorOp r S g x.val-x.val=0 from h)
 
-private theorem extend_fixed (k r : ℕ) (S : SpinorModel k)
+theorem extend_fixed (k r : ℕ) (S : SpinorModel k)
     (σ : Sp r →* (fixedTensors r S ≃ₗ[ℂ] fixedTensors r S)) :
     ∃ τ : Sp r →* (Tensors k r ≃ₗ[ℂ] Tensors k r),
       (∀ h (v : fixedTensors r S), τ h (v : Tensors k r) = (σ h v : Tensors k r)) ∧
@@ -63,17 +61,8 @@ private theorem extend_fixed (k r : ℕ) (S : SpinorModel k)
   let E := K.prodEquivOfIsCompl Kᗮ K.isCompl_orthogonal
   let τ : Sp r →* (Tensors k r ≃ₗ[ℂ] Tensors k r) :=
     { toFun := fun h => (E.symm.trans ((σ h).prodCongr (LinearEquiv.refl ℂ Kᗮ))).trans E
-      map_one' := by
-        ext x
-        obtain ⟨⟨w,y⟩,rfl⟩ := E.surjective x
-        simp only [map_one,LinearEquiv.trans_apply,LinearEquiv.symm_apply_apply]
-        rfl
-      map_mul' := by
-        intro a b
-        ext x
-        obtain ⟨⟨w,y⟩,rfl⟩ := E.surjective x
-        simp only [map_mul,LinearEquiv.mul_apply,LinearEquiv.trans_apply,LinearEquiv.symm_apply_apply]
-        rfl }
+      map_one' := by ext x; simp
+      map_mul' := by intro a b; ext x; simp [map_mul] }
   have he (w : K) (y : Kᗮ) : E (w,y) = (w : Tensors k r)+y := rfl
   have run (h : Sp r) (w : K) (y : Kᗮ) : τ h (E (w,y))=E (σ h w,y) := by
     simp only [τ, MonoidHom.coe_mk, OneHom.coe_mk, LinearEquiv.trans_apply,LinearEquiv.symm_apply_apply]
@@ -83,17 +72,17 @@ private theorem extend_fixed (k r : ℕ) (S : SpinorModel k)
     simpa [he] using run h w 0
   · intro h g x
     obtain ⟨⟨w,y⟩,rfl⟩ := E.surjective x
-    let U := Westbury.isometry r S g
+    let U := isometry r S g
     have hu (z : Tensors k r) : U z=tensorOp r S g z := rfl
     have ho : U (y : Tensors k r) ∈ Kᗮ := by
       apply (K.mem_orthogonal _).2
       intro z hz
-      have hfix : U z=z := (hu z).trans (Westbury.fixed_apply g ⟨z,hz⟩)
+      have hfix : U z=z := (hu z).trans (fixed_apply g ⟨z,hz⟩)
       rw [←hfix]
       exact (U.inner_map_map _ _).trans ((K.mem_orthogonal _).1 y.property z hz)
     let y' : Kᗮ := ⟨U y,ho⟩
     have hg (a : K) : tensorOp r S g (E (a,y))=E (a,y') := by
-      rw [he, map_add, Westbury.fixed_apply, he]
+      rw [he, map_add, fixed_apply, he]
       rfl
     rw [hg,run,run,hg]
 
