@@ -44,10 +44,8 @@ lemma interval_support {t : P} {k : ℕ} (e : Set.Iic t ≃o Finset (Fin k))
 lemma interval_rank {t : P} {k : ℕ} (e : Set.Iic t ≃o Finset (Fin k)) :
     rank t = k := by
   classical
-  have ht : (⟨t, le_rfl⟩ : Set.Iic t) = ⊤ := rfl
-  unfold rank
-  rw [show support t = support (⟨t, le_rfl⟩ : Set.Iic t).val from rfl,
-    interval_support e, ht, map_top, card_image_of_injective _ (atom_fun_inj e)]
+  change (support (⊤ : Set.Iic t).val).card = k
+  rw [interval_support e, map_top, card_image_of_injective _ (atom_fun_inj e)]
   simp
 
 lemma realize_between (hs : IsSimplicial P) {x t : P} (hxt : x ≤ t)
@@ -64,25 +62,22 @@ lemma realize_between (hs : IsSimplicial P) {x t : P} (hxt : x ≤ t)
   have hu : u.image f = s := by
     ext a
     constructor
-    · rintro ha
+    · intro ha
       obtain ⟨i, hi, rfl⟩ := mem_image.mp ha
       exact (mem_filter.mp hi).2
     · intro ha
-      have hat := hst ha
-      rw [ht] at hat
-      obtain ⟨i, hi, rfl⟩ := mem_image.mp hat
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp (ht ▸ hst ha)
       exact mem_image.mpr ⟨i, mem_filter.mpr ⟨hi, ha⟩, rfl⟩
   have hz : support z.val = s := by
     rw [interval_support e]
-    change (e (e.symm u)).image f = s
-    rw [e.apply_symm_apply, hu]
+    simpa only [z, e.apply_symm_apply, f] using hu
   have hx : (e (⟨x, hxt⟩ : Set.Iic t)).image f ⊆ u.image f := by
     rw [← hu] at hxs
     simpa only [interval_support e (⟨x, hxt⟩ : Set.Iic t), f] using hxs
-  have hle := (image_subset_image_iff (atom_fun_inj e)).mp hx
   refine ⟨z.val, ?_, z.property, hz⟩
-  have hh : (⟨x, hxt⟩ : Set.Iic t) ≤ z := e.le_iff_le.mp (by simpa [z] using hle)
-  exact hh
+  change (⟨x, hxt⟩ : Set.Iic t) ≤ z
+  apply e.le_iff_le.mp
+  simpa only [z, e.apply_symm_apply] using (image_subset_image_iff (atom_fun_inj e)).mp hx
 
 lemma maximal_above (kept : Finset P) {x : P} (hx : retained kept x) :
     ∃ z, x ≤ z ∧ MaximalRetained kept z := by
@@ -132,22 +127,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_327169.main := by
       by_contra hn
       exact h a (mem_support'.mp ha).1 hn (mem_support'.mp ha).2
   · intro htop
+    have hvert (x : P) : support x ⊆ vertices P := fun a ha => by
+      simp [vertices, (mem_support'.mp ha).1]
     have hfull : ∀ kept : Finset P, ∀ x : P, MaximalRetained kept x →
         support x = kept ∩ vertices P := by
       intro kept x hx
-      obtain ⟨t, hxt, ht⟩ := maximal_above (vertices P) (x := x)
-        (fun a ha => mem_filter.mpr ⟨mem_univ _, (mem_support'.mp ha).1⟩)
-      have hmax : ∀ y : P, t ≤ y → y = t := by
-        intro y hty
-        exact ht.2 y (fun a ha => mem_filter.mpr ⟨mem_univ _, (mem_support'.mp ha).1⟩) hty
-      obtain ⟨e⟩ := htop t hmax
-      have hst : support t = vertices P := eq_of_subset_of_card_le ht.1 (by
-        change (vertices P).card ≤ rank t
-        rw [interval_rank e])
-      have hsub : support x ⊆ kept ∩ vertices P := fun a ha =>
-        mem_inter.mpr ⟨hx.1 ha, mem_filter.mpr ⟨mem_univ _, (mem_support'.mp ha).1⟩⟩
-      obtain ⟨z, hxz, _, hz⟩ := realize_between hs hxt hsub (by rw [hst]; exact inter_subset_right)
+      obtain ⟨t, hxt, ht⟩ := maximal_above (vertices P) (hvert x)
+      obtain ⟨e⟩ := htop t (fun y => ht.2 y (hvert y))
+      have hst : support t = vertices P := eq_of_subset_of_card_le ht.1 (interval_rank e).ge
+      obtain ⟨z, hxz, _, hz⟩ := realize_between hs hxt (subset_inter hx.1 (hvert x))
+        (by rw [hst]; exact inter_subset_right)
       have hzk : retained kept z := by unfold retained; rw [hz]; exact inter_subset_left
-      rw [hx.2 z hzk hxz] at hz
-      exact hz
+      rwa [hx.2 z hzk hxz] at hz
     exact ⟨hfull, fun kept x y hx hy => by unfold rank; rw [hfull kept x hx, hfull kept y hy]⟩

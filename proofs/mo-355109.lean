@@ -28,19 +28,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_355109.main := by
   refine ⟨fun _ => f, fun _ => hs, fun _ x => (hr (mem_range_self x)).1, ⟨max 1 E, fun _ => ⟨fun x _ => ?_, le_max_right ..⟩⟩, ⟨z f, ?_, ?_, fun _ _ => tendsto_const_nhds⟩, ?_⟩
   · rw [abs_of_nonneg (hr (mem_range_self x)).1]; exact (hr (mem_range_self x)).2.trans (le_max_left ..)
   · exact Measurable.ite (measurableSet_eq_fun hs.continuous.measurable measurable_const) measurable_const measurable_const
-  · intro x; simp only [z]; split <;> norm_num
+  · intro x; unfold z; split <;> norm_num
   · rintro ⟨C,H⟩
     obtain ⟨v,hv,hC⟩ := H 0
     have pick (i : ℕ) : ∃ x ∈ band i, v x = z f x := by
-      by_contra! hn
-      have null : volume (band i) = 0 := by
-        apply measure_mono_null (t := D ∩ {x | ¬ v x = z f x})
-        · intro x hx; exact ⟨bd hx, hn x hx⟩
-        · have hh := (ae_restrict_iff' (μ := volume) measurableSet_Ioo).mp hv
-          apply measure_mono_null _ (ae_iff.mp hh)
-          intro x hx; exact fun q => hx.2 (q hx.1)
-      rw [band,Real.volume_Ioo, ENNReal.ofReal_eq_zero] at null
-      exact (not_le_of_gt (sub_pos.mpr (sm (Nat.lt_succ_self i)))) null
+      refine Measure.exists_mem_of_measure_ne_zero_of_ae ?_
+        (ae_restrict_of_ae_restrict_of_subset (fun _ hx => bd hx) hv)
+      rw [band, Real.volume_Ioo]
+      exact (ENNReal.ofReal_pos.mpr (sub_pos.mpr (sm (Nat.lt_succ_self i)))).ne'
     choose p hp he using pick
     obtain ⟨k,hk⟩ := exists_nat_gt C
     have h := hC k (fun i => p (2*i)) (fun i => p (2*i+1)) (fun i _ => ⟨bd (hp _), bd (hp _), (hp _).2.trans (hp _).1⟩) (fun i _ => le_of_lt ((hp _).2.trans_le ((sm.monotone (show 2*i+1+1 ≤ 2*(i+1) by omega)).trans (hp _).1.le)))
