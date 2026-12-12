@@ -46,9 +46,10 @@ export function kindOf(p: QueuePr): QueueKind | null {
 }
 
 /** The tracker marks the observation stale after two nominal publication cycles. */
+export const SNAPSHOT_FRESH_MS = 30 * 60_000;
 export function recentQueue(list: Pick<QueueList, "at">, now = Date.now()) {
   const age = now - Date.parse(list.at);
-  return age >= 0 && age < 30 * 60_000;
+  return age >= 0 && age < SNAPSHOT_FRESH_MS;
 }
 
 export function pendingFor(since: string, now: number): string | null {

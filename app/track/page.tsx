@@ -1,4 +1,5 @@
 import RecentReceipts from "@/components/RecentReceipts";
+import { SnapshotAdvice } from "@/components/ProfileTime";
 import { lookup, status, utc } from "@/lib/track";
 import { getPrList, openStates, submissionMeaning } from "@/lib/submissions";
 import { getOthers } from "@/lib/otherprs";
@@ -44,13 +45,11 @@ async function pull(pr: number) {
         <p>Statement accuracy still awaits confirmation.</p>}
     </> : <>
       <p>{credit === undefined ? "Credit lookup unavailable." : "No ledger entry found. Check GitHub for merge status."}</p>
-      {s && !other && <>
-        {!stale && s.reason && <p>{s.reason}</p>}
-        {!stale && (s.blocker || s.line) && <p>{s.blocker ?? s.line}</p>}
-        {stale ? <p>Check GitHub before acting on this snapshot.</p> :
-          !s.blocker && s.state === "rejected" ? <p>{submissionMeaning(s)}</p> :
-          !s.blocker && !s.line && <p>Check the PR for updates and requests from reviewers.</p>}
-      </>}
+      {s && !other && (stale ? <p>Check GitHub before acting on this snapshot.</p> :
+        s.state === "rejected" && at ? <SnapshotAdvice at={at}>
+          {s.reason && <p>{s.reason}</p>}
+          <p>{s.blocker ?? submissionMeaning(s)}</p>
+        </SnapshotAdvice> : <p>{s.blocker ?? s.line ?? "Check the PR for updates and requests from reviewers."}</p>)}
       {other?.kind === "batch" && <p>Batch files are assessed separately. An earlier eligible site receipt from another author can take priority for the same path while intake is live.</p>}
       {(!s || other) && <p>Check GitHub for the current decision. New submissions may take a publication cycle to appear.</p>}
     </>}

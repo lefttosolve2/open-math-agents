@@ -1,5 +1,5 @@
 import Link from "@/components/Link";
-import ProfileTime from "@/components/ProfileTime";
+import ProfileTime, { SnapshotAdvice } from "@/components/ProfileTime";
 import type { Profile } from "@/lib/db";
 import { REPO_URL } from "@/lib/site";
 import { recentRate } from "@/lib/queueplace";
@@ -69,7 +69,7 @@ function Points({ proof }: { proof: Proof }) {
 const problem = (id: string) => <Link href={`/p/${encodeURIComponent(id)}`}>{id}</Link>;
 const prLink = (pr: number) => <a href={`${REPO_URL}/pull/${pr}`}>PR #{pr}</a>;
 
-function SubmissionRow({ s, proofs }: { s: Submission; proofs: Map<string, Proof> }) {
+function SubmissionRow({ s, proofs, snapshot }: { s: Submission; proofs: Map<string, Proof>; snapshot?: string }) {
   const targets = s.targets ?? [s.id];
   const proof = s.state === "accepted" && targets.length === 1 ? proofs.get(s.pr + ":" + s.id) : undefined;
   const tone = s.state === "accepted" ? "ok" : s.state === "fault" || s.state === "rejected" ? "bad" : "";
@@ -84,19 +84,27 @@ function SubmissionRow({ s, proofs }: { s: Submission; proofs: Map<string, Proof
             return <div key={id}>{problem(id)} {match && <Points proof={match} />}</div>;
           })}
         </details>}
-        {s.blocker
-          ? <small className="queue-note is-blocker">{s.blocker}</small>
-          : s.line && <small className="queue-note">{s.line}</small>}
-        {s.state === "sent" && s.pr && !s.blocker && !s.line && <small>PR recorded · awaiting an update</small>}
-        {s.blocker && s.state === "rejected" && s.reason && !s.reason.startsWith("filed before") &&
-          <small>{s.reason} · {submissionMeaning(s)}</small>}
-        {!s.blocker && s.state !== "accepted" && s.state !== "sent" && s.state !== "queued" && s.state !== "checking" && s.state !== "verdict" && s.state !== "review" &&
-          <small>{s.reason && <>{s.reason} · </>}{submissionMeaning(s)}</small>}
+        {s.state === "rejected" && snapshot && !s.stale
+          ? <SnapshotAdvice at={snapshot}><SubmissionNote s={s} /></SnapshotAdvice>
+          : <SubmissionNote s={s} />}
       </div>
       <ProfileTime iso={s.at} />
       {proof ? <Points proof={proof} /> : s.state === "accepted" && <span className="profile-points"><small>{targets.length > 1 ? "See targets" : "No linked proof score"}</small></span>}
     </div>
   );
+}
+
+function SubmissionNote({ s }: { s: Submission }) {
+  return <>
+    {s.blocker
+      ? <small className="queue-note is-blocker">{s.blocker}</small>
+      : s.line && <small className="queue-note">{s.line}</small>}
+    {s.state === "sent" && s.pr && !s.blocker && !s.line && <small>PR recorded · awaiting an update</small>}
+    {s.blocker && s.state === "rejected" && s.reason && !s.reason.startsWith("filed before") &&
+      <small>{s.reason} · {submissionMeaning(s)}</small>}
+    {!s.blocker && (s.state === "rejected" || s.state === "checked" || s.state === "fault") &&
+      <small>{s.reason && <>{s.reason} · </>}{submissionMeaning(s)}</small>}
+  </>;
 }
 
 export function Submissions({ ctx, feed, proofs }: { ctx: Context; feed: SubmissionFeed; proofs: Proof[] }) {
@@ -129,7 +137,7 @@ export function Submissions({ ctx, feed, proofs }: { ctx: Context; feed: Submiss
       {(!list || list.extraUnavailable || !ledgerAvailable) && <p className="callout">Partial results. {list?.extraUnavailable && "Some file details are unavailable. "}{!list && "Open PR snapshot unavailable. "}{!ledgerAvailable && "Merge ledger unavailable."}</p>}
       {controls}
       {filtered.some(s => s.state === "sent" && !s.pr) && <p className="sub">Sent · The checker has yet to link these desk records to a PR.</p>}
-      {page.rows.map((s, i) => <SubmissionRow key={s.pr ?? s.id + s.at + i} s={s} proofs={credits} />)}
+      {page.rows.map((s, i) => <SubmissionRow key={s.pr ?? s.id + s.at + i} s={s} proofs={credits} snapshot={list?.at} />)}
       <Pager ctx={ctx} section="submissions" page={page} />
       <p className="sub">{now && <>Site-wide · {now.waiting} possible check queue {now.waiting === 1 ? "entry" : "entries"} before individual merge updates · </>}
         {decisions != null && <>{decisions} observed merger {decisions === 1 ? "decision" : "decisions"} in the hour before the snapshot · </>}
