@@ -3442,6 +3442,12 @@
    "evidence": "The conjecture is true (see links). - _Giorgos Kalogeropoulos_, May 10 2025",
    "date": "2025-05-10"
   },
+  "oeis-a261491": {
+   "reason": "Proved: Sieben's Theorem 5.3 gives the minimum site-perimeter of an n-cell polyomino as ceiling(2 + sqrt(8*n - 4)), exactly the stated formula.",
+   "source": "https://jan.ucc.nau.edu/~ns46/research/ws.pdf#page=8",
+   "evidence": "Sieben defines site-perimeter as the number of distinct unoccupied cells sharing an edge with an occupied cell. This counts the surrounding Go stones specified in the entry. Theorem 5.3 gives the same minimum for each positive area n.",
+   "date": "2008"
+  },
   "oeis-a261986": {
    "reason": "Disproved: The terms are counterexamples to the conjecture (first found by Neill M. Clift in 2008).",
    "source": "https://oeis.org/A261986",
