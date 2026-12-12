@@ -1,8 +1,9 @@
 import FormalConjectures.ErdosProblems.«1023»
+set_option maxHeartbeats 50000000 in
+section
 
 -- Erdős Problem 1023, variant hunter: F(n) ~ binom(n, n/2), where F(n) is the largest family of
 -- subsets of {1, ..., n} in which no member is the union of other members.
--- Credit: @biondadave
 --
 -- As Hunter observes, this follows from Kleitman's theorem for Erdős Problem 447: the largest
 -- family with no A ∪ B = C (A, B, C distinct) has size (1 + o(1)) binom(n, n/2).
@@ -28,7 +29,6 @@ open Asymptotics Filter
 
 namespace E447P
 
-
 open scoped Nat
 open Asymptotics Filter
 
@@ -39,14 +39,12 @@ open scoped Classical
 /-
 A family F is union-free if there do not exist distinct A, B, C in F with A ∪ B = C.
 -/
-set_option maxHeartbeats 50000000 in
 def UnionFree {α : Type*} [DecidableEq α] (F : Finset (Finset α)) : Prop :=
   ∀ A ∈ F, ∀ B ∈ F, ∀ C ∈ F, A ≠ B → B ≠ C → A ≠ C → A ∪ B ≠ C
 
 /-
 Let m be a natural number and 1 ≤ r ≤ m/2. If G is a family of r-subsets of [m] that is intersecting, then |G| ≤ binom(m-1)(r-1).
 -/
-set_option maxHeartbeats 50000000 in
 lemma erdos_ko_rado_range (m r : ℕ) (hrm : r ≤ m / 2) (G : Finset (Finset (Fin m)))
     (hG_size : ∀ A ∈ G, A.card = r)
     (hG_inter : (G : Set (Finset (Fin m))).Intersecting) :
@@ -56,11 +54,9 @@ lemma erdos_ko_rado_range (m r : ℕ) (hrm : r ≤ m / 2) (G : Finset (Finset (F
 /-
 The family of differences A \ B for B in F strictly contained in A is intersecting.
 -/
-set_option maxHeartbeats 50000000 in
 def DifferenceFamily {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (k : ℕ) : Finset (Finset (Fin n)) :=
   (F.filter (fun B => B ⊂ A ∧ k ≤ B.card)).image (fun B => A \ B)
 
-set_option maxHeartbeats 50000000 in
 lemma difference_family_intersecting {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F)
     (A : Finset (Fin n)) (hA : A ∈ F) (k : ℕ) :
     (DifferenceFamily F A k : Set (Finset (Fin n))).Intersecting := by
@@ -72,19 +68,16 @@ lemma difference_family_intersecting {n : ℕ} (F : Finset (Finset (Fin n))) (hF
     unfold DifferenceFamily at hC; aesop;
   simp_all +decide [ Finset.disjoint_left ];
   -- Since $B$ and $C$ are disjoint, we have $A \setminus D \subseteq E$ and $A \setminus E \subseteq D$, which implies $A \subseteq D \cup E$.
-  have h_union : A ⊆ D ∪ E := by
-    exact fun x hx => if hx' : x ∈ D then Finset.mem_union_left _ hx' else Finset.mem_union_right _ ( hE2 hx hx' );
+  have h_union : A ⊆ D ∪ E := by grind
   have := hF D hD₁ E hE₁ A hA; simp_all +decide [ Finset.ssubset_def ] ;
   exact this ( by rintro rfl; exact hE₂.1.2 <| by aesop ) ( by rintro rfl; exact hE₂.1.2 <| by aesop ) ( by rintro rfl; exact hD₂.1.2 <| by aesop ) <| Finset.Subset.antisymm ( Finset.union_subset hD₂.1.1 hE₂.1.1 ) h_union
 
 /-
 The family of supersets of differences is intersecting.
 -/
-set_option maxHeartbeats 50000000 in
 def SuperSets {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (k : ℕ) : Finset (Finset (Fin n)) :=
   (A.powersetCard (A.card - k)).filter (fun S => ∃ E ∈ DifferenceFamily F A k, E ⊆ S)
 
-set_option maxHeartbeats 50000000 in
 lemma super_sets_intersecting {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F)
     (A : Finset (Fin n)) (hA : A ∈ F) (k : ℕ) :
     (SuperSets F A k : Set (Finset (Fin n))).Intersecting := by
@@ -103,7 +96,6 @@ lemma super_sets_intersecting {n : ℕ} (F : Finset (Finset (Fin n))) (hF : Unio
 /-
 An embedding from the subtype of elements in A to the subtype of elements in S.
 -/
-set_option maxHeartbeats 50000000 in
 def subSubsetEmbedding {α : Type*} [DecidableEq α] {S A : Finset α} (h : A ⊆ S) :
     {x // x ∈ A} ↪ {x // x ∈ S} :=
   ⟨fun x => ⟨x.1, h x.2⟩, by
@@ -115,14 +107,12 @@ def subSubsetEmbedding {α : Type*} [DecidableEq α] {S A : Finset α} (h : A �
 /-
 Map a subset A of S to a subset of the subtype {x // x ∈ S}.
 -/
-set_option maxHeartbeats 50000000 in
 def toSubtype {α : Type*} [DecidableEq α] (S : Finset α) (A : Finset α) (h : A ⊆ S) : Finset {x // x ∈ S} :=
   A.attach.map (subSubsetEmbedding h)
 
 /-
 The cardinality of the subtype version of A is the same as the cardinality of A.
 -/
-set_option maxHeartbeats 50000000 in
 lemma toSubtype_card {α : Type*} [DecidableEq α] (S : Finset α) (A : Finset α) (h : A ⊆ S) :
     (toSubtype S A h).card = A.card := by
   simp [toSubtype, Finset.card_map, Finset.card_attach]
@@ -130,7 +120,6 @@ lemma toSubtype_card {α : Type*} [DecidableEq α] (S : Finset α) (A : Finset �
 /-
 The mapping to subtypes is injective.
 -/
-set_option maxHeartbeats 50000000 in
 lemma toSubtype_inj {α : Type*} [DecidableEq α] (S : Finset α) (A B : Finset α) (hA : A ⊆ S) (hB : B ⊆ S) :
     toSubtype S A hA = toSubtype S B hB ↔ A = B := by
   constructor
@@ -159,7 +148,6 @@ lemma toSubtype_inj {α : Type*} [DecidableEq α] (S : Finset α) (A B : Finset 
 /-
 The Erdős-Ko-Rado theorem holds for any finite type.
 -/
-set_option maxHeartbeats 50000000 in
 lemma erdos_ko_rado_fintype {α : Type*} [Fintype α] [DecidableEq α] (r : ℕ)
     (hrm : r ≤ Fintype.card α / 2) (G : Finset (Finset α))
     (hG_size : ∀ A ∈ G, A.card = r)
@@ -175,8 +163,7 @@ lemma erdos_ko_rado_fintype {α : Type*} [Fintype α] [DecidableEq α] (r : ℕ)
       have hG_image_size : ∀ A ∈ G_image, A.card = r := by
         simp +zetaDelta at *;
         exact fun s hs => by rw [ Finset.card_image_of_injective _ ( Fintype.equivFin α |> Equiv.injective ), hG_size s hs ] ;
-      have hG_image_subset : G_image ⊆ Finset.powersetCard r (Finset.univ : Finset (Fin (Fintype.card α))) := by
-        exact fun x hx => Finset.mem_powersetCard.mpr ⟨ Finset.subset_univ _, hG_image_size x hx ⟩
+      have hG_image_subset : G_image ⊆ Finset.powersetCard r (Finset.univ : Finset (Fin (Fintype.card α))) := by grind
       have hG_image_card_le : G_image.card ≤ Nat.choose (Fintype.card α - 1) (r - 1) := by
         convert erdos_ko_rado_range ( Fintype.card α ) r hrm G_image hG_image_size hG_image_inter using 1
       rw [hG_image_card] at hG_image_card_le; exact hG_image_card_le;
@@ -184,7 +171,6 @@ lemma erdos_ko_rado_fintype {α : Type*} [Fintype α] [DecidableEq α] (r : ℕ)
 /-
 Map a set in SuperSets to a subset of the subtype of A.
 -/
-set_option maxHeartbeats 50000000 in
 def superSetsToSubtype {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (k : ℕ)
     (B : Finset (Fin n)) (hB : B ∈ SuperSets F A k) : Finset {x // x ∈ A} :=
   toSubtype A B (by
@@ -195,7 +181,6 @@ def superSetsToSubtype {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin 
 /-
 The family of supersets mapped to the subtype of A.
 -/
-set_option maxHeartbeats 50000000 in
 def SuperSetsSubtype {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (k : ℕ) : Finset (Finset {x // x ∈ A}) :=
   (SuperSets F A k).attach.map ⟨fun ⟨B, hB⟩ => superSetsToSubtype F A k B hB, by
     intro ⟨B1, hB1⟩ ⟨B2, hB2⟩ eq
@@ -208,7 +193,6 @@ def SuperSetsSubtype {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)
 /-
 The subtype version of SuperSets is intersecting.
 -/
-set_option maxHeartbeats 50000000 in
 lemma SuperSetsSubtype_intersecting {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F)
     (A : Finset (Fin n)) (hA : A ∈ F) (k : ℕ) :
     (SuperSetsSubtype F A k : Set (Finset {x // x ∈ A})).Intersecting := by
@@ -224,7 +208,6 @@ lemma SuperSetsSubtype_intersecting {n : ℕ} (F : Finset (Finset (Fin n))) (hF 
 /-
 The cardinality of the subtype version of SuperSets is the same as the original.
 -/
-set_option maxHeartbeats 50000000 in
 lemma SuperSetsSubtype_card {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (k : ℕ) :
     (SuperSetsSubtype F A k).card = (SuperSets F A k).card := by
   rw [SuperSetsSubtype]
@@ -234,7 +217,6 @@ lemma SuperSetsSubtype_card {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset 
 /-
 Every set in the subtype version of SuperSets has size |A| - k.
 -/
-set_option maxHeartbeats 50000000 in
 lemma SuperSetsSubtype_size {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (k : ℕ) :
     ∀ B' ∈ SuperSetsSubtype F A k, B'.card = A.card - k := by
       intro B' hB'
@@ -246,7 +228,6 @@ lemma SuperSetsSubtype_size {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset 
 /-
 The size of SuperSets is bounded by binom(|A|-1, |A|-k-1).
 -/
-set_option maxHeartbeats 50000000 in
 lemma super_sets_bound {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F)
     (A : Finset (Fin n)) (hA : A ∈ F) (k : ℕ) (hjk : A.card ≤ 2 * k) :
     (SuperSets F A k).card ≤ (A.card - 1).choose (A.card - k - 1) := by
@@ -266,7 +247,6 @@ For $0\le j\le n$ set
 x_j=x_j(\cF):=\bigl|\cF\cap \bin{[n]}{j}\bigr|.
 \]
 -/
-set_option maxHeartbeats 50000000 in
 def x_j {n : ℕ} (F : Finset (Finset (Fin n))) (j : ℕ) : ℕ :=
   (F.filter (fun A => A.card = j)).card
 
@@ -284,7 +264,6 @@ The previous definition `(Finset.univ.filter (fun x => x.val < j)).map p.toEmbed
 Wait, I wrote `(Finset.univ.filter (fun x => p x < j))` in the thought block above, which is wrong (that would be the set of $x$ such that $p(x) < j$).
 I will use the correct definition.
 -/
-set_option maxHeartbeats 50000000 in
 def prefix_set {n : ℕ} (p : Equiv.Perm (Fin n)) (j : ℕ) : Finset (Fin n) :=
   (Finset.univ.filter (fun x => p x < j)).map (Equiv.refl (Fin n)).toEmbedding
 
@@ -292,7 +271,6 @@ def prefix_set {n : ℕ} (p : Equiv.Perm (Fin n)) (j : ℕ) : Finset (Fin n) :=
 For each chain, if $\cF\cap\{S_k,S_{k+1},\dots,S_{2k}\}$ is nonempty, \emph{star} the smallest member of $\cF$ on the chain
 (with respect to inclusion, equivalently with respect to size). Otherwise star nothing.
 -/
-set_option maxHeartbeats 50000000 in
 def IsStarred {n : ℕ} (F : Finset (Finset (Fin n))) (p : Equiv.Perm (Fin n)) (A : Finset (Fin n)) (k : ℕ) : Prop :=
   A ∈ F ∧
   (∃ j, k ≤ j ∧ j ≤ 2 * k ∧ prefix_set p j = A ∧
@@ -301,14 +279,12 @@ def IsStarred {n : ℕ} (F : Finset (Finset (Fin n))) (p : Equiv.Perm (Fin n)) (
 /-
 Call a $k$-subset $D\subseteq A$ \emph{bad} if there exists $B\in\cF$ with $D\subseteq B\subsetneq A$ and $|B|\ge k$.
 -/
-set_option maxHeartbeats 50000000 in
 def is_bad_subset {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (D : Finset (Fin n)) (k : ℕ) : Prop :=
   D ⊆ A ∧ D.card = k ∧ ∃ B ∈ F, D ⊆ B ∧ B ⊂ A
 
 /-
 The number of bad $k$-subsets of $A$ is at most $\binom{|A|-1}{k}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma bad_subsets_count {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F)
     (A : Finset (Fin n)) (hA : A ∈ F) (k : ℕ) (hk : 1 ≤ k) (hjk : A.card ≤ 2 * k) :
     ((Finset.powersetCard k A).filter (fun D => is_bad_subset F A D k)).card ≤ (A.card - 1).choose k := by
@@ -335,7 +311,6 @@ lemma bad_subsets_count {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree 
 /-
 At most one set is starred per permutation.
 -/
-set_option maxHeartbeats 50000000 in
 lemma starred_unique {n : ℕ} (F : Finset (Finset (Fin n))) (p : Equiv.Perm (Fin n)) (k : ℕ) :
     (F.filter (fun A => IsStarred F p A k)).card ≤ 1 := by
       refine Finset.card_le_one.mpr ?_;
@@ -345,7 +320,6 @@ lemma starred_unique {n : ℕ} (F : Finset (Finset (Fin n))) (p : Equiv.Perm (Fi
 /-
 The prefix set for $j$ is contained in the prefix set for $k$ if $j \le k$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma prefix_set_mono {n : ℕ} (p : Equiv.Perm (Fin n)) (j k : ℕ) (h : j ≤ k) :
     prefix_set p j ⊆ prefix_set p k := by
       unfold prefix_set;
@@ -354,7 +328,6 @@ lemma prefix_set_mono {n : ℕ} (p : Equiv.Perm (Fin n)) (j k : ℕ) (h : j ≤ 
 /-
 The size of the prefix set $S_j$ is $j$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma prefix_set_card {n : ℕ} (p : Equiv.Perm (Fin n)) (j : ℕ) (hj : j ≤ n) :
     (prefix_set p j).card = j := by
       -- Since `p` is a permutation, the set `{x | p x < j}` has exactly `j` elements.
@@ -370,7 +343,6 @@ lemma prefix_set_card {n : ℕ} (p : Equiv.Perm (Fin n)) (j : ℕ) (hj : j ≤ n
 /-
 If $S_k$ is not bad, then $A$ is starred.
 -/
-set_option maxHeartbeats 50000000 in
 lemma not_bad_implies_starred {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (hA : A ∈ F)
     (k : ℕ) (hjk : A.card ≤ 2 * k) (hAk : k ≤ A.card)
     (p : Equiv.Perm (Fin n))
@@ -394,24 +366,21 @@ lemma not_bad_implies_starred {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finse
         · convert prefix_set_card p k _ ; linarith [ show k ≤ n from le_trans hAk ( le_trans ( Finset.card_le_univ _ ) ( by norm_num ) ) ] ;
         · refine ⟨ prefix_set p t, ht3, ?_, ?_ ⟩ <;> simp_all +decide [ Finset.ssubset_def, Finset.subset_iff ];
           · exact fun x hx => Finset.mem_map.mpr <| by obtain ⟨ y, hy, rfl ⟩ := Finset.mem_map.mp hx; exact ⟨ y, Finset.mem_filter.mpr ⟨ Finset.mem_univ _, by linarith [ Finset.mem_filter.mp hy ] ⟩, rfl ⟩ ;
-          · exact Finset.exists_of_ssubset ( lt_of_le_of_ne hB hB_card ) |> Exists.imp fun x hx => by aesop;
+          · grind
       contradiction
 
 /-
 The set of permutations of $[n]$ whose prefix of length $j$ is the set $A$.
 -/
-set_option maxHeartbeats 50000000 in
 def permutations_with_prefix {n : ℕ} (A : Finset (Fin n)) (j : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   Finset.univ.filter (fun p => prefix_set p j = A)
 
 /-
 The number of embeddings from $\{0, \dots, j-1\}$ to $[n]$ whose image is $A$ is $j!$.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def embeddings_with_range {n : ℕ} (A : Finset (Fin n)) (j : ℕ) : Finset (Fin j ↪ Fin n) :=
   Finset.univ.filter (fun f => Finset.univ.map f = A)
 
-set_option maxHeartbeats 50000000 in
 lemma embeddings_with_range_card {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hA : A.card = j) :
     (embeddings_with_range A j).card = j.factorial := by
       unfold embeddings_with_range;
@@ -433,11 +402,9 @@ lemma embeddings_with_range_card {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hA : 
 /-
 Combining two embeddings with disjoint ranges yields an injective function.
 -/
-set_option maxHeartbeats 50000000 in
 def combine_embeddings {n j : ℕ} (hj : j ≤ n) (f : Fin j ↪ Fin n) (g : Fin (n - j) ↪ Fin n) : Fin n → Fin n :=
   fun x => Fin.addCases f g (Fin.cast (Nat.add_sub_of_le hj).symm x)
 
-set_option maxHeartbeats 50000000 in
 lemma combine_embeddings_injective {n j : ℕ} (hj : j ≤ n) (f : Fin j ↪ Fin n) (g : Fin (n - j) ↪ Fin n)
     (h_disjoint : Disjoint (Set.range f) (Set.range g)) :
     Function.Injective (combine_embeddings hj f g) := by
@@ -445,13 +412,12 @@ lemma combine_embeddings_injective {n j : ℕ} (hj : j ≤ n) (f : Fin j ↪ Fin
       unfold combine_embeddings at hxy;
       cases' x with x hx ; cases' y with y hy ; simp_all +decide [ Fin.addCases ];
       split_ifs at hxy <;> simp_all +decide [ Set.disjoint_left ];
-      · exact False.elim <| h_disjoint _ _ hxy.symm;
+      · grind
       · omega
 
 /-
 Construct a permutation from two embeddings with disjoint ranges by combining them.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def combine_embeddings_perm {n j : ℕ} (hj : j ≤ n) (f : Fin j ↪ Fin n) (g : Fin (n - j) ↪ Fin n)
     (h_disjoint : Disjoint (Set.range f) (Set.range g)) : Equiv.Perm (Fin n) :=
   Equiv.ofBijective (combine_embeddings hj f g) (by
@@ -461,7 +427,6 @@ noncomputable def combine_embeddings_perm {n j : ℕ} (hj : j ≤ n) (f : Fin j 
 /-
 If f maps to A and g maps to the complement of A, their ranges are disjoint.
 -/
-set_option maxHeartbeats 50000000 in
 lemma disjoint_ranges_of_embeddings {n : ℕ} (A : Finset (Fin n)) (j : ℕ)
     (f : Fin j ↪ Fin n) (g : Fin (n - j) ↪ Fin n)
     (hf : f ∈ embeddings_with_range A j)
@@ -473,7 +438,6 @@ lemma disjoint_ranges_of_embeddings {n : ℕ} (A : Finset (Fin n)) (j : ℕ)
 /-
 The prefix set of the inverse of the combined permutation is the range of the first embedding.
 -/
-set_option maxHeartbeats 50000000 in
 lemma prefix_set_symm_combine_embeddings {n j : ℕ} (hj : j ≤ n) (f : Fin j ↪ Fin n) (g : Fin (n - j) ↪ Fin n)
     (h_disjoint : Disjoint (Set.range f) (Set.range g)) :
     prefix_set (combine_embeddings_perm hj f g h_disjoint).symm j = Finset.univ.map f := by
@@ -503,7 +467,6 @@ lemma prefix_set_symm_combine_embeddings {n j : ℕ} (hj : j ≤ n) (f : Fin j �
 /-
 The number of embeddings from {0, ..., j-1} to {0, ..., n-1} with image A is j!.
 -/
-set_option maxHeartbeats 50000000 in
 lemma card_embeddings_with_range {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hA : A.card = j) :
     (embeddings_with_range A j).card = j.factorial := by
       convert embeddings_with_range_card A j hA using 1
@@ -511,7 +474,6 @@ lemma card_embeddings_with_range {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hA : 
 /-
 Map a permutation with prefix A to a pair of embeddings.
 -/
-set_option maxHeartbeats 50000000 in
 def perm_to_embeddings_fwd {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hj : j ≤ n) (p : permutations_with_prefix A j) :
     embeddings_with_range A j × embeddings_with_range (Finset.univ \ A) (n - j) :=
   let h : j + (n - j) = n := Nat.add_sub_of_le hj
@@ -580,7 +542,6 @@ def perm_to_embeddings_fwd {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hj : j ≤ 
 /-
 Map a pair of embeddings to a permutation with prefix A.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def perm_to_embeddings_inv {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hj : j ≤ n)
     (pair : embeddings_with_range A j × embeddings_with_range (Finset.univ \ A) (n - j)) :
     permutations_with_prefix A j :=
@@ -603,7 +564,6 @@ noncomputable def perm_to_embeddings_inv {n : ℕ} (A : Finset (Fin n)) (j : ℕ
 /-
 The set of permutations with prefix A is equivalent to the product of embeddings with range A and embeddings with range A^c.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def permutations_equiv_embeddings {n : ℕ} (A : Finset (Fin n)) (j : ℕ)
     (hj : j ≤ n) (_hA : A.card = j) :
     permutations_with_prefix A j ≃ embeddings_with_range A j × embeddings_with_range (Finset.univ \ A) (n - j) :=
@@ -649,7 +609,6 @@ noncomputable def permutations_equiv_embeddings {n : ℕ} (A : Finset (Fin n)) (
 /-
 The number of permutations with prefix A is j! * (n-j)!.
 -/
-set_option maxHeartbeats 50000000 in
 lemma card_permutations_with_prefix {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hj : j ≤ n) (hA : A.card = j) :
     (permutations_with_prefix A j).card = j.factorial * (n - j).factorial := by
       convert Fintype.card_prod ( embeddings_with_range A j ) ( embeddings_with_range ( Finset.univ \ A ) ( n - j ) ) using 1;
@@ -662,17 +621,14 @@ lemma card_permutations_with_prefix {n : ℕ} (A : Finset (Fin n)) (j : ℕ) (hj
 /-
 Definitions for embeddings with subrange condition.
 -/
-set_option maxHeartbeats 50000000 in
 def canonical_prefix_fin (j k : ℕ) : Finset (Fin j) := Finset.univ.filter (fun x => x < k)
 
-set_option maxHeartbeats 50000000 in
 noncomputable def embeddings_with_range_and_subrange {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (j k : ℕ) : Finset (Fin j ↪ Fin n) :=
   (embeddings_with_range A j).filter (fun f => Finset.map f (canonical_prefix_fin j k) = D)
 
 /-
 Map an embedding with subrange condition to a pair of embeddings.
 -/
-set_option maxHeartbeats 50000000 in
 def embeddings_split_fwd {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (j k : ℕ)
     (hk : k ≤ j) (hDA : D ⊆ A)
     (f : embeddings_with_range_and_subrange A D j k) :
@@ -730,11 +686,9 @@ def embeddings_split_fwd {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (j 
 /-
 Combining two embeddings with disjoint ranges yields an injective function.
 -/
-set_option maxHeartbeats 50000000 in
 def combine_embeddings_general {β : Type*} {k l : ℕ} (f1 : Fin k ↪ β) (f2 : Fin l ↪ β) : Fin (k + l) → β :=
   Fin.addCases f1 f2
 
-set_option maxHeartbeats 50000000 in
 lemma combine_embeddings_general_injective {β : Type*} {k l : ℕ}
     (f1 : Fin k ↪ β) (f2 : Fin l ↪ β)
     (h_disjoint : Disjoint (Set.range f1) (Set.range f2)) :
@@ -749,7 +703,6 @@ lemma combine_embeddings_general_injective {β : Type*} {k l : ℕ}
 /-
 Map a pair of embeddings to an embedding with subrange condition.
 -/
-set_option maxHeartbeats 50000000 in
 def embeddings_split_inv {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (j k : ℕ)
     (hk : k ≤ j) (hDA : D ⊆ A)
     (pair : embeddings_with_range D k × embeddings_with_range (A \ D) (j - k)) :
@@ -799,7 +752,6 @@ def embeddings_split_inv {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (j 
 /-
 The set of embeddings with subrange condition is equivalent to the product of two sets of embeddings.
 -/
-set_option maxHeartbeats 50000000 in
 def embeddings_equiv_split {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (j k : ℕ)
     (hk : k ≤ j) (hDA : D ⊆ A) :
     embeddings_with_range_and_subrange A D j k ≃
@@ -834,7 +786,6 @@ def embeddings_equiv_split {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (
 /-
 The number of embeddings with subrange condition is k! * (j-k)!.
 -/
-set_option maxHeartbeats 50000000 in
 lemma card_embeddings_with_range_and_subrange {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n))
     (j k : ℕ) (hk : k ≤ j) (hA : A.card = j) (hD : D.card = k) (hDA : D ⊆ A) :
     (embeddings_with_range_and_subrange A D j k).card = k.factorial * (j - k).factorial := by
@@ -847,14 +798,12 @@ lemma card_embeddings_with_range_and_subrange {n : ℕ} (A : Finset (Fin n)) (D 
 /-
 Definition of permutations with prefix and subprefix.
 -/
-set_option maxHeartbeats 50000000 in
 def permutations_with_prefix_and_subprefix {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (j k : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   (permutations_with_prefix A j).filter (fun p => prefix_set p k = D)
 
 /-
 The set of permutations with prefix A and subprefix D is equivalent to the product of embeddings with subrange condition and embeddings with range A^c.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def permutations_equiv_embeddings_subprefix {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n)) (j k : ℕ)
     (hj : j ≤ n) (hk : k ≤ j) (hA : A.card = j) :
     { p // p ∈ permutations_with_prefix_and_subprefix A D j k } ≃
@@ -908,7 +857,6 @@ noncomputable def permutations_equiv_embeddings_subprefix {n : ℕ} (A : Finset 
 /-
 The number of permutations with prefix A and subprefix D is k! * (j-k)! * (n-j)!.
 -/
-set_option maxHeartbeats 50000000 in
 lemma card_permutations_with_prefix_and_subprefix {n : ℕ} (A : Finset (Fin n)) (D : Finset (Fin n))
     (j k : ℕ) (hj : j ≤ n) (hk : k ≤ j) (hA : A.card = j) (hD : D.card = k) (hDA : D ⊆ A) :
     (permutations_with_prefix_and_subprefix A D j k).card = k.factorial * (j - k).factorial * (n - j).factorial := by
@@ -924,18 +872,15 @@ lemma card_permutations_with_prefix_and_subprefix {n : ℕ} (A : Finset (Fin n))
 /-
 Definitions for bad subsets and permutations.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def bad_k_subsets {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (k : ℕ) : Finset (Finset (Fin n)) :=
   (Finset.powersetCard k A).filter (fun D => is_bad_subset F A D k)
 
-set_option maxHeartbeats 50000000 in
 noncomputable def permutations_where_Sk_is_bad {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (j k : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   (permutations_with_prefix A j).filter (fun p => prefix_set p k ∈ bad_k_subsets F A k)
 
 /-
 The number of permutations where the k-prefix is bad is the number of bad k-subsets times the number of permutations with a fixed k-prefix.
 -/
-set_option maxHeartbeats 50000000 in
 lemma card_permutations_where_Sk_is_bad {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (j k : ℕ)
     (hj : j ≤ n) (hk : k ≤ j) (hA : A.card = j) :
     (permutations_where_Sk_is_bad F A j k).card =
@@ -956,11 +901,9 @@ lemma card_permutations_where_Sk_is_bad {n : ℕ} (F : Finset (Finset (Fin n))) 
 /-
 The number of permutations where A is starred is at least k/j * (n! / binom(n,j)).
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def permutations_starred {n : ℕ} (F : Finset (Finset (Fin n))) (A : Finset (Fin n)) (k : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   Finset.univ.filter (fun p => IsStarred F p A k)
 
-set_option maxHeartbeats 50000000 in
 lemma card_starred_ge {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F)
     (A : Finset (Fin n)) (hA : A ∈ F) (k : ℕ) (hk : 1 ≤ k) (hjk : A.card ≤ 2 * k) (hAk : k ≤ A.card) :
     (permutations_starred F A k).card * A.card * (n.choose A.card) ≥ k * n.factorial := by
@@ -1012,11 +955,9 @@ lemma card_starred_ge {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F)
 /-
 The sum of the number of starred sets over all permutations equals the sum of the number of permutations where a set is starred over all sets.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def starred_sets {n : ℕ} (F : Finset (Finset (Fin n))) (p : Equiv.Perm (Fin n)) (k : ℕ) : Finset (Finset (Fin n)) :=
   F.filter (fun A => IsStarred F p A k)
 
-set_option maxHeartbeats 50000000 in
 lemma sum_starred_card_eq_sum_perm_starred_card {n : ℕ} (F : Finset (Finset (Fin n))) (k : ℕ) :
     ∑ p : Equiv.Perm (Fin n), (starred_sets F p k).card =
     ∑ A ∈ F, (permutations_starred F A k).card := by
@@ -1026,7 +967,6 @@ lemma sum_starred_card_eq_sum_perm_starred_card {n : ℕ} (F : Finset (Finset (F
 /-
 Kleitman's chain inequality: k * sum_{j=k}^{2k} x_j / (j * binom(n, j)) <= 1.
 -/
-set_option maxHeartbeats 50000000 in
 theorem kleitman_inequality {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F) (k : ℕ) (hk : 1 ≤ k) :
     (k : ℝ) * ∑ j ∈ Finset.Icc k (2 * k), (x_j F j : ℝ) / (j * n.choose j) ≤ 1 := by
       -- We sum the number of starred sets over all permutations.
@@ -1064,19 +1004,16 @@ theorem kleitman_inequality {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionF
 /-
 Definition of the linear program for Kleitman's bound.
 -/
-set_option maxHeartbeats 50000000 in
 def is_feasible_LP (n : ℕ) (x : ℕ → ℝ) : Prop :=
   (∀ j, 0 ≤ j → j ≤ n → 0 ≤ x j ∧ x j ≤ n.choose j) ∧
   (∀ k, 1 ≤ k → k ≤ n / 2 → ∑ j ∈ Finset.Icc k (2 * k), x j / (j * n.choose j) ≤ 1 / k)
 
-set_option maxHeartbeats 50000000 in
 noncomputable def OPT (n : ℕ) : ℝ :=
   sSup { s | ∃ x, is_feasible_LP n x ∧ s = ∑ j ∈ Finset.range (n + 1), x j }
 
 /-
 If F is union-free, then |F| is at most the optimal value of the linear program.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LP_upper_bound {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F) : (F.card : ℝ) ≤ OPT n := by
   -- By definition of $x_j$, we know that $F.card = \sum_{j=0}^n x_j$.
   have h_sum : (F.card : ℝ) = ∑ j ∈ Finset.range (n + 1), (x_j F j : ℝ) := by
@@ -1101,7 +1038,6 @@ lemma LP_upper_bound {n : ℕ} (F : Finset (Finset (Fin n))) (hF : UnionFree F) 
 /-
 Definition of dual feasibility for the linear program.
 -/
-set_option maxHeartbeats 50000000 in
 def is_dual_feasible (n : ℕ) (Y : ℕ → ℝ) (Z : ℕ → ℝ) : Prop :=
   (∀ k, Y k ≥ 0) ∧ (∀ j, Z j ≥ 0) ∧
   (∀ k, k = 0 ∨ k > n / 2 → Y k = 0) ∧
@@ -1112,14 +1048,12 @@ def is_dual_feasible (n : ℕ) (Y : ℕ → ℝ) (Z : ℕ → ℝ) : Prop :=
 /-
 The objective function of the dual linear program.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def dual_obj (n : ℕ) (Y : ℕ → ℝ) (Z : ℕ → ℝ) : ℝ :=
   (∑ j ∈ Finset.range (n + 1), Z j) + (∑ k ∈ Finset.Icc 1 (n / 2), Y k / k)
 
 /-
 Restricted version of the sum exchange lemma where $j$ ranges from 1 to $n$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_exchange_restricted (n : ℕ) (Y : ℕ → ℝ) (x : ℕ → ℝ) :
     ∑ k ∈ Finset.Icc 1 (n / 2), Y k * (∑ j ∈ Finset.Icc k (2 * k), x j / (j * n.choose j)) =
     ∑ j ∈ Finset.Icc 1 n, (x j / (j * n.choose j)) * (∑ k ∈ Finset.Icc ((j + 1) / 2) (min j (n / 2)), Y k) := by
@@ -1128,12 +1062,11 @@ lemma sum_exchange_restricted (n : ℕ) (Y : ℕ → ℝ) (x : ℕ → ℝ) :
       apply Finset.sum_bij (fun p hp => ⟨p.snd, p.fst⟩) _ _ _ _ <;> simp +contextual [ Finset.mem_sigma, Finset.mem_Icc ];
       · grind;
       · grind;
-      · exact fun b hb₁ hb₂ hb₃ hb₄ hb₅ => ⟨ b.snd, b.fst, ⟨ ⟨ by omega, by omega ⟩, by omega, by omega ⟩, rfl ⟩
+      · grind
 
 /-
 Any primal feasible solution is bounded by the dual objective value.
 -/
-set_option maxHeartbeats 50000000 in
 lemma weak_duality_lemma {n : ℕ} {x : ℕ → ℝ} {Y Z : ℕ → ℝ}
     (hx : is_feasible_LP n x) (h_dual : is_dual_feasible n Y Z) :
     ∑ j ∈ Finset.range (n + 1), x j ≤ dual_obj n Y Z := by
@@ -1169,7 +1102,6 @@ lemma weak_duality_lemma {n : ℕ} {x : ℕ → ℝ} {Y Z : ℕ → ℝ}
 /-
 Weak duality: the optimal value of the primal is at most the value of the dual objective for any dual feasible solution.
 -/
-set_option maxHeartbeats 50000000 in
 theorem weak_duality {n : ℕ} {Y Z : ℕ → ℝ} (h_dual : is_dual_feasible n Y Z) :
     OPT n ≤ dual_obj n Y Z := by
       apply csSup_le;
@@ -1179,10 +1111,8 @@ theorem weak_duality {n : ℕ} {Y Z : ℕ → ℝ} (h_dual : is_dual_feasible n 
 /-
 Definitions of the dual variables $Y$ and $Z$ for the specific solution constructed in Lemma 4. $B_k$ is a helper term.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def B_term (n k : ℕ) : ℝ := (k : ℝ) * n.choose k - ((k - 1 : ℕ) : ℝ) * n.choose (k - 1)
 
-set_option maxHeartbeats 50000000 in
 noncomputable def Y_sol (n : ℕ) (k : ℕ) : ℝ :=
   if k = 0 then 0
   else if k > n / 2 then 0
@@ -1198,7 +1128,6 @@ decreasing_by
 /-
 The base term $B_k$ is non-negative for $k \le n/2$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma B_term_nonneg {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n / 2) : 0 ≤ B_term n k := by
   unfold B_term;
   rcases k with ( _ | k ) <;> norm_num at *;
@@ -1208,7 +1137,6 @@ lemma B_term_nonneg {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n / 2) : 0 ≤ B_ter
 /-
 The dual variables $Y_k$ are non-negative.
 -/
-set_option maxHeartbeats 50000000 in
 lemma Y_sol_nonneg {n k : ℕ} : 0 ≤ Y_sol n k := by
   induction k using Nat.strong_induction_on generalizing n with
   | h k ih =>
@@ -1219,7 +1147,6 @@ lemma Y_sol_nonneg {n k : ℕ} : 0 ≤ Y_sol n k := by
 /-
 Identities for sums of $Y_k$ over blocks $[t, 2t]$ and $[t, 2t+1]$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma block_sum_identities {n t : ℕ} (ht : 1 ≤ t) (h2t : 2 * t ≤ n / 2) :
     (∑ k ∈ Finset.Icc t (2 * t), Y_sol n k = (2 * t : ℝ) * n.choose (2 * t)) ∧
     (2 * t + 1 ≤ n / 2 → ∑ k ∈ Finset.Icc t (2 * t + 1), Y_sol n k = ((2 * t + 1 : ℕ) : ℝ) * n.choose (2 * t + 1) + Y_sol n t) := by
@@ -1232,8 +1159,7 @@ lemma block_sum_identities {n t : ℕ} (ht : 1 ≤ t) (h2t : 2 * t ≤ n / 2) :
             simp_all +decide [ Nat.mul_succ ];
             by_cases ht : 1 ≤ t <;> simp_all +decide [ Finset.sum_Ioc_succ_top, (Nat.succ_eq_succ ▸ Finset.Icc_succ_left_eq_Ioc) ];
             · have h_sum_even : ∑ k ∈ Finset.Icc t (2 * t + 1), Y_sol n k = (2 * t + 1) * (Nat.choose n (2 * t + 1) : ℝ) + Y_sol n t := by
-                have h_sum_even : ∑ k ∈ Finset.Icc t (2 * t), Y_sol n k = 2 * t * (Nat.choose n (2 * t) : ℝ) := by
-                  exact ih ( by omega );
+                have h_sum_even : ∑ k ∈ Finset.Icc t (2 * t), Y_sol n k = 2 * t * (Nat.choose n (2 * t) : ℝ) := by grind
                 have h_sum_even : Y_sol n (2 * t + 1) = (2 * t + 1) * (Nat.choose n (2 * t + 1) : ℝ) - 2 * t * (Nat.choose n (2 * t) : ℝ) + Y_sol n t := by
                   rw [ Y_sol ] ; norm_num [ Nat.add_div ] ; ring_nf;
                   rw [ if_neg ( by linarith ) ] ; unfold B_term ; ring_nf;
@@ -1268,7 +1194,6 @@ lemma block_sum_identities {n t : ℕ} (ht : 1 ≤ t) (h2t : 2 * t ≤ n / 2) :
 /-
 The sum of $Y_k$ starting from $\lceil m/2 \rceil$ equals the bound.
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_Y_mid {m : ℕ} (hm : m ≥ 1) :
     let n := 2 * m
     let t := (m + 1) / 2
@@ -1284,7 +1209,7 @@ lemma sum_Y_mid {m : ℕ} (hm : m ≥ 1) :
           rcases c with ( _ | c ) <;> simp_all +arith +decide
           · unfold Y_sol; norm_num [ Finset.Icc_eq_cons_Ioc ] ;
             unfold B_term Y_sol; norm_num;
-          · exact_mod_cast h_sum ( c + 1 ) ( by linarith ) ( by omega );
+          · grind
         have h_binom : (2 * c + 1 : ℝ) * (4 * c + 2).choose (2 * c + 1) = (2 * c + 2 : ℝ) * (4 * c + 2).choose (2 * c + 2) := by
           norm_cast; nlinarith [ Nat.add_one_mul_choose_eq ( 4 * c + 2 ) ( 2 * c + 1 ), Nat.choose_succ_succ ( 4 * c + 2 ) ( 2 * c + 1 ) ] ;
         linarith
@@ -1292,7 +1217,6 @@ lemma sum_Y_mid {m : ℕ} (hm : m ≥ 1) :
 /-
 Block sum identity for the extended dual variables.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def Y_tilde (n : ℕ) (k : ℕ) : ℝ :=
   if k = 0 then 0
   else
@@ -1307,7 +1231,6 @@ decreasing_by
 /-
 `Y_sol` and `Y_tilde` agree for $k \le n/2$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma Y_sol_eq_Y_tilde {n k : ℕ} (hk : k ≤ n / 2) : Y_sol n k = Y_tilde n k := by
   induction k using Nat.strongRecOn generalizing n with
   | ind k ih =>
@@ -1317,7 +1240,6 @@ lemma Y_sol_eq_Y_tilde {n k : ℕ} (hk : k ≤ n / 2) : Y_sol n k = Y_tilde n k 
 /-
 Loose upper bound on $Y\_tilde_k$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma Y_tilde_loose_bound {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n / 2) :
     Y_tilde n k ≤ (2 * k : ℝ) * n.choose k := by
       induction k using Nat.strong_induction_on generalizing n with
@@ -1350,7 +1272,6 @@ lemma Y_tilde_loose_bound {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n / 2) :
 /-
 The sum of B_k/k telescopes to binom(n, m) + sum_{j=1}^{m-1} binom(n, j)/(j+1).
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_Bk_div_k {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     ∑ k ∈ Finset.Icc 1 m, B_term n k / k = n.choose m + ∑ j ∈ Finset.Icc 1 (m - 1), (n.choose j : ℝ) / (j + 1) := by
       -- By definition of $B_k$, we can split the sum into two parts.
@@ -1363,18 +1284,12 @@ lemma sum_Bk_div_k {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
         erw [ Finset.sum_Ico_eq_sum_range, Finset.sum_Ico_eq_sum_range ] ; norm_num [ add_comm, add_left_comm, add_assoc ];
         cases m <;> norm_num [ add_comm, add_left_comm, Finset.sum_range_succ' ] at *;
       -- Recognize that the sum $\sum_{j=1}^{m-1} \frac{j \binom{n}{j}}{j+1}$ can be rewritten using the identity $\frac{j}{j+1} = 1 - \frac{1}{j+1}$.
-      have h_identity : ∑ j ∈ Finset.Icc 1 (m - 1), ((j : ℝ) * n.choose j / (j + 1 : ℝ)) = ∑ j ∈ Finset.Icc 1 (m - 1), ((n.choose j : ℝ) - (n.choose j / (j + 1 : ℝ))) := by
-        exact Finset.sum_congr rfl fun x hx => by
-          rw [ sub_div' ]
-          focus
-            ring
-          positivity
+      have h_identity : ∑ j ∈ Finset.Icc 1 (m - 1), ((j : ℝ) * n.choose j / (j + 1 : ℝ)) = ∑ j ∈ Finset.Icc 1 (m - 1), ((n.choose j : ℝ) - (n.choose j / (j + 1 : ℝ))) := by grind
       rcases m with ( _ | _ | m ) <;> simp_all +decide [ Finset.sum_Ioc_succ_top, (Nat.succ_eq_succ ▸ Finset.Icc_succ_left_eq_Ioc) ]
 
 /-
 For t <= m/2, Y_t <= 2t * binom(n, t).
 -/
-set_option maxHeartbeats 50000000 in
 lemma Y_bound_small_t {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) (t : ℕ) (ht : 1 ≤ t) (htm : t ≤ m / 2) :
     Y_sol n t ≤ (2 * t : ℝ) * n.choose t := by
       have h_upper_bound : ∀ t : ℕ, 1 ≤ t → t ≤ n / 2 → Y_tilde n t ≤ 2 * t * n.choose t := by
@@ -1384,7 +1299,6 @@ lemma Y_bound_small_t {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) (t : ℕ) (ht 
 /-
 The sum of binom(n, j)/(j+1) for j < m is at most 2^n / (n+1).
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_binom_div_j_plus_1 {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     ∑ j ∈ Finset.range m, (n.choose j : ℝ) / (j + 1) ≤ (2 ^ n : ℝ) / (n + 1) := by
       -- Using the identity $\binom{n}{j} / (j + 1) = \binom{n + 1}{j + 1} / (n + 1)$, we can rewrite the sum.
@@ -1414,7 +1328,6 @@ lemma sum_binom_div_j_plus_1 {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
 /-
 The dual objective is bounded by binom(n, m) + 2^n/(n+1) + sum_{t=1}^{m/2} binom(n, t).
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_Y_div_k_bound {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     ∑ k ∈ Finset.Icc 1 m, Y_sol n k / k ≤ (n.choose m : ℝ) + (2 ^ n : ℝ) / (n + 1) + ∑ t ∈ Finset.Icc 1 (m / 2), (n.choose t : ℝ) := by
       -- Split the sum into two parts: one for even $k$ and one for odd $k$.
@@ -1430,7 +1343,7 @@ lemma sum_Y_div_k_bound {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
         have h_odd : ∑ k ∈ Finset.filter (fun k => k % 2 ≠ 0) (Finset.Icc 1 m), Y_sol n ((k - 1) / 2) / (k : ℝ) = ∑ t ∈ Finset.Icc 0 ((m - 1) / 2), Y_sol n t / (2 * t + 1 : ℝ) := by
           refine Finset.sum_bij ( fun x hx => ( x - 1 ) / 2 ) ?_ ?_ ?_ ?_ <;> norm_num;
           · intros; omega;
-          · intro a₁ ha₁₁ ha₁₂ ha₁₃ a₂ ha₂₁ ha₂₂ ha₂₃ h; omega;
+          · grind
           · exact fun b hb => ⟨ 2 * b + 1, ⟨ ⟨ by linarith, by omega ⟩, by norm_num ⟩, by omega ⟩;
           · intro a ha₁ ha₂ ha₃; rw [ ← Nat.mod_add_div a 2 ] ; norm_num [ ha₃ ] ; ring;
         rw [h_odd];
@@ -1459,7 +1372,6 @@ lemma sum_Y_div_k_bound {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
 /-
 The sum of binomial coefficients up to k (where 3k <= n) is at most 2 * binom(n, k).
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_binom_tail_bound {n k : ℕ} (hk : 1 ≤ k) (hkn : 3 * k ≤ n) :
     ∑ i ∈ Finset.range (k + 1), n.choose i ≤ 2 * n.choose k := by
       -- We show that the terms decrease geometrically by induction on $i$.
@@ -1471,13 +1383,12 @@ lemma sum_binom_tail_bound {n k : ℕ} (hk : 1 ≤ k) (hkn : 3 * k ≤ n) :
           rwa [ Nat.le_div_iff_mul_le zero_lt_two ]
         exact h_ratio;
       induction hk <;> simp_all +decide [ Finset.sum_range_succ ];
-      · linarith [ Nat.div_mul_le_self n 2 ];
+      · grind
       · grind
 
 /-
 The dual objective is bounded by binom(n, m) + 2^n/(n+1) + 2 * binom(n, m/2).
 -/
-set_option maxHeartbeats 50000000 in
 lemma objective_eval {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     ∑ k ∈ Finset.Icc 1 m, Y_sol n k / k ≤ (n.choose m : ℝ) + (2 ^ n : ℝ) / (n + 1) + 2 * n.choose (m / 2) := by
       by_cases h_case : m / 2 ≥ 1 ∧ 3 * (m / 2) ≤ n;
@@ -1494,13 +1405,11 @@ lemma objective_eval {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
 /-
 Z_final is non-negative.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def Z_final (n : ℕ) (j : ℕ) : ℝ :=
   if j = 0 then 1
   else if j = n / 2 + 1 ∧ (n / 2) % 2 == 0 then Y_sol n (n / 4) / (n / 2 + 1)
   else 0
 
-set_option maxHeartbeats 50000000 in
 lemma Z_final_nonneg {n : ℕ} : ∀ j, 0 ≤ Z_final n j := by
   intro j
   unfold Z_final;
@@ -1509,7 +1418,6 @@ lemma Z_final_nonneg {n : ℕ} : ∀ j, 0 ≤ Z_final n j := by
 /-
 B_term n m equals 2m/(m+1) * binom(n, m).
 -/
-set_option maxHeartbeats 50000000 in
 lemma B_term_eq {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     B_term n m = (2 * m : ℝ) / (m + 1) * n.choose m := by
       unfold B_term
@@ -1525,14 +1433,11 @@ lemma B_term_eq {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
 /-
 LHS(m+1) >= RHS(m+1).
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def LHS (n m j : ℕ) : ℝ := ∑ k ∈ Finset.Icc (j / 2) m, Y_sol n k
 
-set_option maxHeartbeats 50000000 in
 noncomputable def RHS (n j : ℕ) : ℝ := (j : ℝ) * n.choose j
 
-set_option maxHeartbeats 50000000 in
-lemma base_case {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) : LHS n m (m + 1) ≥ RHS n (m + 1) := by
+lemma base_case {n m : ℕ} (hn : n = 2 * m) (hm : m ≥ 1 := by linarith) : LHS n m (m + 1) ≥ RHS n (m + 1) := by
   -- Let's split into cases based on whether m is even or odd.
   by_cases h_even : Even m;
   · -- If m is even, m=2t. j=m+1=2t+1. floor(j/2)=t=m/2.
@@ -1555,15 +1460,13 @@ lemma base_case {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) : LHS n m (m + 1) �
 /-
 The dual inequality holds for j = m + 1.
 -/
-set_option maxHeartbeats 50000000 in
 lemma dual_ineq_m_plus_1 {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     ∑ k ∈ Finset.Icc ((m + 1) / 2) m, Y_sol n k ≥ ((m + 1) : ℝ) * n.choose (m + 1) := by
-      simpa [LHS, RHS] using base_case hm hn
+      simpa [LHS, RHS] using base_case hn hm
 
 /-
 Y_m is at least 2m/(m+1) * binom(n, m).
 -/
-set_option maxHeartbeats 50000000 in
 lemma Y_m_ge_val {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     Y_sol n m ≥ (2 * m : ℝ) / (m + 1) * n.choose m := by
       -- By definition of Y_sol, we know that Y_sol n m is either B_term n m or B_term n m plus some non-negative term.
@@ -1581,14 +1484,12 @@ lemma Y_m_ge_val {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
 /-
 For odd m, LHS(m+2) = LHS(m+1).
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_eq_odd {n m : ℕ} (hm : m % 2 = 1) : LHS n m (m + 2) = LHS n m (m + 1) := by
   unfold LHS; push_cast [ Nat.add_div ] ; aesop;
 
 /-
 For even m, LHS(m+2) = LHS(m+1) - Y_{m/2}.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_eq_even {n m : ℕ} (he : m % 2 = 0) (hm : m ≥ 1) : LHS n m (m + 2) = LHS n m (m + 1) - Y_sol n (m / 2) := by
   unfold LHS;
   simp +arith +decide [ Nat.add_div, he, (Nat.succ_eq_succ ▸ Finset.Icc_succ_left_eq_Ioc) ];
@@ -1597,7 +1498,6 @@ lemma LHS_eq_even {n m : ℕ} (he : m % 2 = 0) (hm : m ≥ 1) : LHS n m (m + 2) 
 /-
 RHS(m+1) - RHS(m+2) = 2 * binom(n, m+1).
 -/
-set_option maxHeartbeats 50000000 in
 lemma RHS_diff_eq {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     RHS n (m + 1) - RHS n (m + 2) = 2 * n.choose (m + 1) := by
       -- Using the identity for binomial coefficients, we can rewrite RHS(m+2).
@@ -1617,14 +1517,12 @@ noncomputable section AristotleLemmas
 /-
 A relation between $\binom{2m}{m+1}$ and $\binom{2m}{m}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_relation (m : ℕ) : (m + 1) * (2 * m).choose (m + 1) = m * (2 * m).choose m := by
   nlinarith [ Nat.add_one_mul_choose_eq ( 2 * m ) m, Nat.choose_succ_succ ( 2 * m ) m ]
 
 /-
 An auxiliary inequality for binomial coefficients.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_ineq_aux (m : ℕ) (hm : m ≥ 4) : 2 * (2 * m).choose m ≥ (m + 1) * (2 * m).choose (m / 2) := by
   -- Let's rewrite the inequality in terms of factorials.
   have h_factorial : 2 * (Nat.factorial (2 * m)) / (Nat.factorial m * Nat.factorial m) ≥ (m + 1) * (Nat.factorial (2 * m)) / (Nat.factorial (m / 2) * Nat.factorial (2 * m - m / 2)) := by
@@ -1632,7 +1530,7 @@ lemma binom_ineq_aux (m : ℕ) (hm : m ≥ 4) : 2 * (2 * m).choose m ≥ (m + 1)
     suffices h_cancel : 2 * (Nat.factorial (m / 2) * Nat.factorial (2 * m - m / 2)) ≥ (m + 1) * (Nat.factorial m * Nat.factorial m) by
       rw [ ge_iff_le, Nat.div_le_iff_le_mul_add_pred ] <;> norm_num;
       · nlinarith [ Nat.div_add_mod ( 2 * ( 2 * m ) ! ) ( m ! * m ! ), Nat.mod_lt ( 2 * ( 2 * m ) ! ) ( by positivity : 0 < m ! * m ! ), Nat.sub_add_cancel ( show 1 ≤ ( m / 2 ) ! * ( 2 * m - m / 2 ) ! from Nat.mul_pos ( Nat.factorial_pos _ ) ( Nat.factorial_pos _ ) ), Nat.factorial_pos ( 2 * m ) ] ;
-      · exact ⟨ Nat.factorial_pos _, Nat.factorial_pos _ ⟩;
+      · grind
     rcases Nat.even_or_odd' m with ⟨ k, rfl | rfl ⟩ <;> norm_num [ Nat.mul_succ, Nat.factorial ] at *;
     · rw [ show 2 * ( 2 * k ) - k = 3 * k by rw [ Nat.sub_eq_of_eq_add ] ; ring ];
       induction k with
@@ -1661,7 +1559,6 @@ lemma binom_ineq_aux (m : ℕ) (hm : m ≥ 4) : 2 * (2 * m).choose m ≥ (m + 1)
 
 end AristotleLemmas
 
-set_option maxHeartbeats 50000000 in
 lemma binom_ineq_even_case {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
     2 * n.choose (m + 1) ≥ m * n.choose (m / 2) := by
       subst hn;
@@ -1670,7 +1567,6 @@ lemma binom_ineq_even_case {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
 /-
 LHS(j+2) = LHS(j) - Y_{j/2}.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_recurrence {n m j : ℕ} (hn : n = 2 * m) (hj : j + 2 ≤ 2 * m + 2) :
     LHS n m (j + 2) = LHS n m j - (if j / 2 < (j + 2) / 2 then Y_sol n (j / 2) else 0) := by
       unfold LHS at *; simp +decide [ * ];
@@ -1683,7 +1579,6 @@ lemma LHS_recurrence {n m j : ℕ} (hn : n = 2 * m) (hj : j + 2 ≤ 2 * m + 2) :
 /-
 LHS(m+2) >= RHS(m+2) for m >= 4.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_base {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
     LHS n m (m + 2) ≥ RHS n (m + 2) := by
       -- Case m odd:
@@ -1695,13 +1590,13 @@ lemma LHS_ge_RHS_base {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
             norm_cast;
             nlinarith [ Nat.add_one_mul_choose_eq n j, Nat.choose_succ_succ n j ];
           unfold RHS; aesop;
-        have hbase := base_case (by linarith : m ≥ 1) hn
+        have hbase := base_case hn (by linarith : m ≥ 1)
         have hdec := h_RHS_decreasing (m + 1) (by linarith) (by linarith)
         rw [LHS_eq_odd hmo]
         exact le_trans hdec hbase
       · -- By the base case, we know that LHS(m+1) ≥ RHS(m+1).
         have h_base : LHS n m (m + 1) ≥ RHS n (m + 1) := by
-          exact base_case (by linarith) hn
+          exact base_case hn
         -- By the properties of the binomial coefficients and the definitions of LHS and RHS, we can show that LHS(m+2) ≥ RHS(m+2).
         have h_ineq : RHS n (m + 1) - RHS n (m + 2) ≥ Y_sol n (m / 2) := by
           have h_ineq : RHS n (m + 1) - RHS n (m + 2) = 2 * n.choose (m + 1) := by
@@ -1714,14 +1609,13 @@ lemma LHS_ge_RHS_base {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
           linarith [ ( by norm_cast : ( m : ℝ ) * n.choose ( m / 2 ) ≤ 2 * n.choose ( m + 1 ) ) ];
         have h_eq : LHS n m (m + 2) = LHS n m (m + 1) - Y_sol n (m / 2) := by
           apply LHS_eq_even;
-          · exact Nat.mod_two_ne_one.mp hmo;
+          · grind
           · linarith;
         linarith [ show Y_sol n ( m / 2 ) ≥ 0 from Y_sol_nonneg ]
 
 /-
 LHS(m+2) >= RHS(m+2) for even m >= 4.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_base_even {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
     LHS n m (m + 2) ≥ RHS n (m + 2) := by
       exact LHS_ge_RHS_base hm hn
@@ -1729,11 +1623,10 @@ lemma LHS_ge_RHS_base_even {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
 /-
 LHS(m+2) >= RHS(m+2) for odd m.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_base_odd {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) (ho : m % 2 = 1) :
     LHS n m (m + 2) ≥ RHS n (m + 2) := by
       have h_lhs_ge_rhs : LHS n m (m + 1) ≥ RHS n (m + 1) := by
-        exact base_case hm hn
+        exact base_case hn hm
       have h_rhs_decreasing : RHS n (m + 1) ≥ RHS n (m + 2) := by
         by_cases hmn : m < n / 2 <;> simp_all +decide
         unfold RHS; norm_num [ Nat.choose_succ_succ, two_mul ] ; ring_nf;
@@ -1746,7 +1639,6 @@ lemma LHS_ge_RHS_base_odd {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) (ho : m % 
 /-
 LHS(m+2) >= RHS(m+2) for m >= 4.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_base_final {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
     LHS n m (m + 2) ≥ RHS n (m + 2) := by
       rcases Nat.even_or_odd' m with ⟨ k, rfl | rfl ⟩;
@@ -1757,7 +1649,6 @@ lemma LHS_ge_RHS_base_final {n m : ℕ} (hm : m ≥ 4) (hn : n = 2 * m) :
 /-
 The dual constraint holds for j = m + 1.
 -/
-set_option maxHeartbeats 50000000 in
 lemma dual_constraint_m_plus_1 {m : ℕ} (hm : m ≥ 1) :
     let n := 2 * m
     let j := m + 1
@@ -1770,10 +1661,9 @@ lemma dual_constraint_m_plus_1 {m : ℕ} (hm : m ≥ 1) :
             erw [ Finset.sum_Ico_eq_sub _ _, Finset.sum_Ico_eq_sub _ _ ] <;> norm_num [ Nat.div_mul_cancel ( Nat.dvd_of_mod_eq_zero heven ) ];
             · rw [ Finset.sum_range_succ, Finset.sum_range_succ ] ; ring;
             · omega;
-            · exact Nat.div_le_self _ _;
+            · grind
           have h_sum : ∑ k ∈ Finset.Icc (m / 2) m, Y_sol (2 * m) k = (2 * (m / 2) : ℝ) * Nat.choose (2 * m) (2 * (m / 2)) := by
-            have h_sum : ∑ k ∈ Finset.Icc (m / 2) m, Y_sol (2 * m) k = ∑ k ∈ Finset.Icc (m / 2) (2 * (m / 2)), Y_sol (2 * m) k := by
-              rw [ Nat.mul_div_cancel' ( Nat.dvd_of_mod_eq_zero heven ) ];
+            have h_sum : ∑ k ∈ Finset.Icc (m / 2) m, Y_sol (2 * m) k = ∑ k ∈ Finset.Icc (m / 2) (2 * (m / 2)), Y_sol (2 * m) k := by grind
             have h_sum : ∑ k ∈ Finset.Icc (m / 2) (2 * (m / 2)), Y_sol (2 * m) k = (2 * (m / 2) : ℝ) * Nat.choose (2 * m) (2 * (m / 2)) := by
               have := block_sum_identities (by linarith [Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero heven)]) (by
               omega : 2 * (m / 2) ≤ 2 * m / 2)
@@ -1805,7 +1695,6 @@ lemma dual_constraint_m_plus_1 {m : ℕ} (hm : m ≥ 1) :
 /-
 The sum of B_k telescopes.
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_Bk_telescope {n m t : ℕ} (hn : n = 2 * m) (ht : 1 ≤ t) (htm : t ≤ m) :
     ∑ k ∈ Finset.Icc t m, B_term n k = (m : ℝ) * n.choose m - (t - 1 : ℝ) * n.choose (t - 1) := by
       erw [ Finset.sum_Ico_eq_sub _ _ ];
@@ -1827,15 +1716,13 @@ lemma sum_Bk_telescope {n m t : ℕ} (hn : n = 2 * m) (ht : 1 ≤ t) (htm : t �
 /-
 LHS(j) >= Y_m for j <= 2m.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_Y_m_lemma {n m j : ℕ} (hj : j ≤ 2 * m) :
     LHS n m j ≥ Y_sol n m := by
   unfold LHS
   have h_mem : m ∈ Finset.Icc (j / 2) m := by
     rw [Finset.mem_Icc]
     constructor
-    · apply Nat.div_le_of_le_mul
-      linarith
+    · grind
     · exact le_rfl
   apply Finset.single_le_sum
   · intros k _
@@ -1845,7 +1732,6 @@ lemma LHS_ge_Y_m_lemma {n m j : ℕ} (hj : j ≤ 2 * m) :
 /-
 Y_m is at least binom(n, m).
 -/
-set_option maxHeartbeats 50000000 in
 lemma Y_m_ge_binom {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     Y_sol n m ≥ n.choose m := by
       -- We know $Y_m \ge B_m$ and $B_m = \frac{2m}{m+1} \binom{n}{m}$.
@@ -1856,7 +1742,6 @@ lemma Y_m_ge_binom {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
 /-
 Binomial coefficients decay exponentially relative to a reference point k, with rate determined by the ratio at k.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_decay {n k j : ℕ} (hk : k ≤ j) (hjn : j ≤ n) :
     (n.choose j : ℝ) ≤ (n.choose k : ℝ) * ((n - k : ℝ) / (k + 1)) ^ (j - k) := by
       have h_binom_ratio : ∀ {j : ℕ}, k ≤ j → j ≤ n → (n.choose j : ℝ) ≤ (n.choose k : ℝ) * ((n - k : ℝ) / (k + 1)) ^ (j - k) := by
@@ -1886,7 +1771,6 @@ lemma binom_decay {n k j : ℕ} (hk : k ≤ j) (hjn : j ≤ n) :
 /-
 Binomial coefficients decrease after the midpoint.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_decreasing_after_m {n m k : ℕ} (hn : n = 2 * m) (hm : m ≤ k) (hkn : k < n) :
     n.choose (k + 1) ≤ n.choose k := by
       have := @Nat.choose_succ_right_eq n k;
@@ -1895,7 +1779,6 @@ lemma binom_decreasing_after_m {n m k : ℕ} (hn : n = 2 * m) (hm : m ≤ k) (hk
 /-
 The ratio at k2=1.15m is at most 0.75.
 -/
-set_option maxHeartbeats 50000000 in
 lemma ratio_bound_1 {m : ℕ} (hm : m ≥ 100) (n : ℕ) (hn : n = 2 * m) :
     let k2 := 115 * m / 100
     (n - k2 : ℝ) / (k2 + 1) ≤ 0.75 := by
@@ -1908,7 +1791,6 @@ lemma ratio_bound_1 {m : ℕ} (hm : m ≥ 100) (n : ℕ) (hn : n = 2 * m) :
 /-
 The ratio at k1=1.07m is at most 0.88.
 -/
-set_option maxHeartbeats 50000000 in
 lemma ratio_bound_2 {m : ℕ} (hm : m ≥ 100) (n : ℕ) (hn : n = 2 * m) :
     let k1 := 107 * m / 100
     (n - k1 : ℝ) / (k1 + 1) ≤ 0.88 := by
@@ -1919,7 +1801,6 @@ lemma ratio_bound_2 {m : ℕ} (hm : m ≥ 100) (n : ℕ) (hn : n = 2 * m) :
 /-
 Binomial coefficients are bounded by the central coefficient for k >= m.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_le_of_ge_mid {n m k : ℕ} (hn : n = 2 * m) (hm : m ≤ k) (hkn : k ≤ n) :
     n.choose k ≤ n.choose m := by
   induction k with
@@ -1937,7 +1818,6 @@ lemma binom_le_of_ge_mid {n m k : ℕ} (hn : n = 2 * m) (hm : m ≤ k) (hkn : k 
 /-
 Binomial decay from j to k2 with ratio 0.75.
 -/
-set_option maxHeartbeats 50000000 in
 lemma decay_j_to_k2 {m : ℕ} (hm : m ≥ 100) (n : ℕ) (hn : n = 2 * m) (j : ℕ) (hj : j > 13 * m / 10) (hjn : j ≤ n) :
     let k2 := 115 * m / 100
     (n.choose j : ℝ) ≤ (n.choose k2 : ℝ) * (0.75) ^ (j - k2) := by
@@ -1950,7 +1830,6 @@ lemma decay_j_to_k2 {m : ℕ} (hm : m ≥ 100) (n : ℕ) (hn : n = 2 * m) (j : �
 /-
 Binomial decay from k2 to k1 with ratio 0.88.
 -/
-set_option maxHeartbeats 50000000 in
 lemma decay_k2_to_k1 {m : ℕ} (hm : m ≥ 100) (n : ℕ) (hn : n = 2 * m) :
     let k1 := 107 * m / 100
     let k2 := 115 * m / 100
@@ -1968,7 +1847,6 @@ lemma decay_k2_to_k1 {m : ℕ} (hm : m ≥ 100) (n : ℕ) (hn : n = 2 * m) :
 /-
 Stronger arithmetic bound for decay factors.
 -/
-set_option maxHeartbeats 50000000 in
 lemma decay_bound_stronger {m : ℕ} (hm : m ≥ 200) :
     (0.88 : ℝ) ^ (8 * m / 100) * (0.75 : ℝ) ^ (15 * m / 100) ≤ 0.88 / (2 * m) := by
       induction m using Nat.strong_induction_on with
@@ -1983,7 +1861,6 @@ lemma decay_bound_stronger {m : ℕ} (hm : m ≥ 200) :
 /-
 For j > 1.3m, binom(n, j) is at most binom(n, m) / (2m).
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_large_j_bound {m : ℕ} (hm : m ≥ 200) (n : ℕ) (hn : n = 2 * m) (j : ℕ) (hj : j > 13 * m / 10) (hjn : j ≤ n) :
     (n.choose j : ℝ) ≤ (n.choose m : ℝ) / (2 * m) := by
       have h_ratio2 : (n.choose j : ℝ) ≤ (n.choose (115 * m / 100) : ℝ) * (0.75 : ℝ) ^ (j - 115 * m / 100) := by
@@ -2004,7 +1881,6 @@ lemma binom_large_j_bound {m : ℕ} (hm : m ≥ 200) (n : ℕ) (hn : n = 2 * m) 
 /-
 For j > 1.3m, Y_m dominates RHS(j).
 -/
-set_option maxHeartbeats 50000000 in
 lemma dual_ineq_large_j_part2 {m : ℕ} (hm : m ≥ 200) (n : ℕ) (hn : n = 2 * m) :
     ∀ j, 13 * m / 10 < j → j ≤ n → Y_sol n m ≥ RHS n j := by
       have h_rhs_le_binom : ∀ j, 13 * m / 10 < j → j ≤ n → RHS n j ≤ (n.choose m : ℝ) := by
@@ -2017,7 +1893,6 @@ lemma dual_ineq_large_j_part2 {m : ℕ} (hm : m ≥ 200) (n : ℕ) (hn : n = 2 *
 /-
 For $k \in [m/2, 0.7m)$, the ratio of consecutive binomial coefficients is at least 1.5.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_ratio_step {n m k : ℕ} (hn : n = 2 * m) (hk1 : m / 2 ≤ k) (hk2 : k < 7 * m / 10) :
     (n.choose (k + 1) : ℝ) ≥ 1.5 * n.choose k := by
       rw [ Nat.cast_choose, Nat.cast_choose ];
@@ -2030,7 +1905,6 @@ lemma binom_ratio_step {n m k : ℕ} (hn : n = 2 * m) (hk1 : m / 2 ≤ k) (hk2 :
 /-
 $\binom{n}{0.7m} \ge \binom{n}{m/2} * 1.5^{0.2m}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_growth_iter {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     (n.choose (7 * m / 10) : ℝ) ≥ (n.choose (m / 2) : ℝ) * (1.5 : ℝ) ^ (7 * m / 10 - m / 2) := by
       -- Apply the binomial ratio step repeatedly from $k = m/2$ to $k = 7m/10 - 1$.
@@ -2054,7 +1928,6 @@ lemma binom_growth_iter {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 For $m \ge 200$, $m \le 1.5^{\lfloor m/5 \rfloor}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma linear_le_exp_bound_nat {m : ℕ} (hm : m ≥ 200) :
     (m : ℝ) ≤ (1.5 : ℝ) ^ (m / 5) := by
       -- By induction on $k$, we can show that $800 \leq 1.5^k * 800$ for all $k \geq 40$.
@@ -2073,7 +1946,6 @@ lemma linear_le_exp_bound_nat {m : ℕ} (hm : m ≥ 200) :
 /-
 The growth factor $1.5^{0.2m}$ is at least $m$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma growth_factor_bound {m : ℕ} (hm : m ≥ 200) :
     (m : ℝ) ≤ (1.5 : ℝ) ^ (7 * m / 10 - m / 2) := by
       -- Combine the previous results to conclude the proof.
@@ -2086,7 +1958,6 @@ lemma growth_factor_bound {m : ℕ} (hm : m ≥ 200) :
 /-
 For $m \ge 200$, $m \binom{n}{m/2} \le \binom{n}{1.3m}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_ratio_bound {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     (m : ℝ) * n.choose (m / 2) ≤ n.choose (13 * m / 10) := by
       rw [ hn ] at *; norm_cast at *; simp_all +decide
@@ -2119,14 +1990,12 @@ lemma binom_ratio_bound {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 The maximum size of a union-free family in the power set of [n].
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def MaxUnionFree (n : ℕ) : ℕ :=
   ((Finset.univ : Finset (Finset (Finset (Fin n)))).filter UnionFree).sup Finset.card
 
 /-
 The term $2^n/(n+1)$ is little-o of $\binom{n}{n/2}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma pow_two_div_n_little_o_binom_half :
     (fun (n : ℕ) => (2 : ℝ) ^ n / (n + 1 : ℝ)) =o[Filter.atTop] (fun (n : ℕ) => (Nat.choose n (n / 2) : ℝ)) := by
       rw [ Asymptotics.isLittleO_iff_tendsto' ];
@@ -2194,7 +2063,6 @@ lemma pow_two_div_n_little_o_binom_half :
 /-
 Identity expressing $\binom{n}{n/4}$ in terms of $\binom{n}{n/2}$ and a product of ratios.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_ratio_identity (n : ℕ) (h : n / 4 ≤ n / 2) :
     (Nat.choose n (n / 4) : ℝ) = (Nat.choose n (n / 2) : ℝ) * ∏ k ∈ Finset.Ico (n / 4) (n / 2), ((k + 1 : ℝ) / (n - k : ℝ)) := by
       -- By repeatedly applying the identity, we can express $\binom{n}{n/4}$ in terms of $\binom{n}{n/2}$ and a product of ratios.
@@ -2217,7 +2085,6 @@ lemma binom_ratio_identity (n : ℕ) (h : n / 4 ≤ n / 2) :
 /-
 For $n \ge 32$ and $k \le 3n/8$, the ratio $\frac{k+1}{n-k}$ is at most 0.65.
 -/
-set_option maxHeartbeats 50000000 in
 lemma ratio_bound_precise' (n k : ℕ) (hn : 32 ≤ n) (hk_upper : k ≤ 3 * n / 8) :
     (k + 1 : ℝ) / (n - k : ℝ) ≤ 0.65 := by
       rw [ div_le_iff₀ ];
@@ -2227,13 +2094,11 @@ lemma ratio_bound_precise' (n k : ℕ) (hn : 32 ≤ n) (hk_upper : k ≤ 3 * n /
 /-
 The product of ratios $\frac{k+1}{n-k}$ for $k$ from $n/4$ to $n/2-1$.
 -/
-set_option maxHeartbeats 50000000 in
 noncomputable def ratio_product (n : ℕ) : ℝ := ∏ k ∈ Finset.Ico (n / 4) (n / 2), ((k + 1 : ℝ) / (n - k : ℝ))
 
 /-
 The product of ratios is bounded by $0.65^{n/8}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma ratio_product_bound (n : ℕ) (hn : 32 ≤ n) :
     ratio_product n ≤ (0.65 : ℝ) ^ (n / 8) := by
       -- Split the product into two parts: from n/4 to 3n/8 and from 3n/8+1 to n/2-1.
@@ -2266,7 +2131,6 @@ lemma ratio_product_bound (n : ℕ) (hn : 32 ≤ n) :
 /-
 $\binom{n}{n/4}$ is little-o of $\binom{n}{n/2}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_quarter_little_o_binom_half :
     (fun (n : ℕ) => (Nat.choose n (n / 4) : ℝ)) =o[Filter.atTop] (fun (n : ℕ) => (Nat.choose n (n / 2) : ℝ)) := by
       -- By definition of $ratio_product$, we have $\binom{n}{n/4} = \binom{n}{n/2} \cdot ratio_product n$.
@@ -2289,7 +2153,6 @@ lemma binom_quarter_little_o_binom_half :
 /-
 The size of the largest union-free family is at least $\binom{n}{n/2}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma max_union_free_ge_binom (n : ℕ) : (n.choose (n / 2) : ℝ) ≤ MaxUnionFree n := by
   refine mod_cast le_trans ?_ ( Finset.le_sup <| show Finset.powersetCard ( n / 2 ) Finset.univ ∈ Finset.filter UnionFree ( Finset.univ : Finset ( Finset ( Finset ( Fin n ) ) ) ) from ?_ );
   · norm_num [ Finset.card_univ ];
@@ -2300,7 +2163,6 @@ lemma max_union_free_ge_binom (n : ℕ) : (n.choose (n / 2) : ℝ) ≤ MaxUnionF
 /-
 Upper bound on $Y_k$: $Y_k \le 2k \binom{n}{k}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma Y_sol_upper_bound (n k : ℕ) : Y_sol n k ≤ 2 * k * n.choose k := by
   by_cases hk : k ≤ n / 2;
   · by_cases hk : 1 ≤ k;
@@ -2315,7 +2177,6 @@ lemma Y_sol_upper_bound (n k : ℕ) : Y_sol n k ≤ 2 * k * n.choose k := by
 /-
 Recurrence relation for LHS: $LHS(j) - LHS(j+2) = Y_{j/2}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_recurrence_simpler {n m j : ℕ} (hj : j / 2 < m) :
     LHS n m j - LHS n m (j + 2) = Y_sol n (j / 2) := by
       unfold LHS; norm_num [ Nat.add_div ] ;
@@ -2326,7 +2187,6 @@ lemma LHS_recurrence_simpler {n m j : ℕ} (hj : j / 2 < m) :
 /-
 $\binom{n}{0.7m}$ is at least $m$ times $\binom{n}{0.65m}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_growth_065_070 {m : ℕ} (hm : m ≥ 200) (n : ℕ) (hn : n = 2 * m) :
     (n.choose (7 * m / 10) : ℝ) ≥ (m : ℝ) * n.choose (13 * m / 20) := by
       have h_ratio_growth : (Nat.choose n (7 * m / 10) : ℝ) ≥ (Nat.choose n (13 * m / 20) : ℝ) * (∏ k ∈ Finset.Ico (13 * m / 20) (7 * m / 10), ((n - k : ℝ) / (k + 1))) := by
@@ -2370,7 +2230,6 @@ lemma binom_growth_065_070 {m : ℕ} (hm : m ≥ 200) (n : ℕ) (hn : n = 2 * m)
 /-
 For $j \in [m+2, 1.3m]$, $\binom{n}{j} \ge m \binom{n}{j/2}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_ineq_range {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj1 : m + 2 ≤ j) (hj2 : j ≤ 13 * m / 10) :
     (n.choose j : ℝ) ≥ (m : ℝ) * n.choose (j / 2) := by
       -- By Lemma binom_growth_065_070, we have $\binom{n}{0.7m} \ge m \binom{n}{0.65m}$.
@@ -2452,7 +2311,6 @@ lemma binom_ineq_range {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj1 : m 
 /-
 Bound on $Y_{j/2}$ relative to $\binom{n}{j}$ for small $j$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma Y_le_RHS_diff_small_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj1 : m + 2 ≤ j) (hj2 : j ≤ 13 * m / 10) :
     Y_sol n (j / 2) ≤ 4 * n.choose j := by
       -- From `binom_ineq_range`, we have $\binom{n}{j} \ge m \binom{n}{j/2}$.
@@ -2467,7 +2325,6 @@ lemma Y_le_RHS_diff_small_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj1
 /-
 The gap $RHS(j) - RHS(j+2)$ is at least $4 \binom{n}{j}$.
 -/
-set_option maxHeartbeats 50000000 in
 lemma RHS_gap_ge_4_binom {n m j : ℕ} (hn : n = 2 * m) (hj : j ≥ m + 2) (hjn : j + 2 ≤ n) :
     RHS n j - RHS n (j + 2) ≥ 4 * n.choose j := by
       -- The gap $RHS(j) - RHS(j+2)$ is given by $\binom{n}{j} \frac{n(2j+1-n)}{j+1}$.
@@ -2486,7 +2343,6 @@ lemma RHS_gap_ge_4_binom {n m j : ℕ} (hn : n = 2 * m) (hj : j ≥ m + 2) (hjn 
 /-
 Inductive step for the dual feasibility inequality for j in the range [m+2, 1.3m].
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_step_small_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj1 : m + 2 ≤ j) (hj2 : j ≤ 13 * m / 10) (h_even : j % 2 = 0) (h_prev : LHS n m j ≥ RHS n j) :
     LHS n m (j + 2) ≥ RHS n (j + 2) := by
       -- By the gap inequality, we have RHS(j) - RHS(j+2) ≥ 4 * binom(n, j).
@@ -2507,7 +2363,6 @@ lemma LHS_ge_RHS_step_small_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (h
 /-
 LHS(j) >= RHS(j) for j > 1.3m.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_large_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj : j > 13 * m / 10) (hjn : j ≤ n) :
     LHS n m j ≥ RHS n j := by
       -- By the lemma dual_ineq_large_j_part2, we have Y_sol n m ≥ RHS n j.
@@ -2520,7 +2375,6 @@ lemma LHS_ge_RHS_large_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj : j
 /-
 General inductive step: if LHS(j) >= RHS(j), then LHS(j+2) >= RHS(j+2).
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_step_general {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
     (hj : m + 2 ≤ j) (hjn : j + 2 ≤ n) (h_even : j % 2 = 0)
     (h_prev : LHS n m j ≥ RHS n j) :
@@ -2534,7 +2388,6 @@ lemma LHS_ge_RHS_step_general {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
 /-
 Inductive step for small j, without parity assumption.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_step_small_j_no_parity {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj1 : m + 2 ≤ j) (hj2 : j ≤ 13 * m / 10) (h_prev : LHS n m j ≥ RHS n j) :
     LHS n m (j + 2) ≥ RHS n (j + 2) := by
       -- By the recurrence relation for LHS, we have LHS n m (j + 2) = LHS n m j - Y_sol n (j / 2).
@@ -2551,7 +2404,6 @@ lemma LHS_ge_RHS_step_small_j_no_parity {n m j : ℕ} (hm : m ≥ 200) (hn : n =
 /-
 General inductive step without parity assumption.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_step_general_no_parity {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
     (hj : m + 2 ≤ j) (hjn : j + 2 ≤ n)
     (h_prev : LHS n m j ≥ RHS n j) :
@@ -2564,7 +2416,6 @@ lemma LHS_ge_RHS_step_general_no_parity {n m j : ℕ} (hm : m ≥ 200) (hn : n =
 /-
 The gap between RHS(m+1) and RHS(m+3) is at least 4 * binom(n, m+1).
 -/
-set_option maxHeartbeats 50000000 in
 lemma RHS_gap_m_plus_1_strong {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     RHS n (m + 1) - RHS n (m + 3) >= 4 * n.choose (m + 1) := by
       -- By simplifying, we can see that the difference is at least 4 times the binomial coefficient.
@@ -2582,7 +2433,6 @@ lemma RHS_gap_m_plus_1_strong {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 Inequality for binomial coefficients in the odd case.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_ineq_odd_case {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     4 * n.choose (m + 1) ≥ (m + 1) * n.choose ((m + 1) / 2) := by
       -- By the properties of binomial coefficients, we know that $\binom{2m}{m+1} \geq \binom{2m}{(m+1)/2}$.
@@ -2638,11 +2488,10 @@ lemma binom_ineq_odd_case {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 Base case for the induction: LHS(m+3) >= RHS(m+3).
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_base_m_plus_3 {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     LHS n m (m + 3) ≥ RHS n (m + 3) := by
       have h_ind_step : LHS n m (m + 1) ≥ RHS n (m + 1) := by
-        exact base_case (by linarith) hn
+        exact base_case hn
       have h_ind_step : LHS n m (m + 3) = LHS n m (m + 1) - Y_sol n ((m + 1) / 2) := by
         convert LHS_recurrence hn _ using 1;
         · grind +ring;
@@ -2667,7 +2516,6 @@ lemma LHS_ge_RHS_base_m_plus_3 {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 LHS(j) >= RHS(j) for all even j >= m+2.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_all_even {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     ∀ j, m + 2 ≤ j → j ≤ n → j % 2 = 0 → LHS n m j ≥ RHS n j := by
       intro j hj₁ hj₂ hj;
@@ -2701,7 +2549,6 @@ lemma LHS_ge_RHS_all_even {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 LHS(j+1) >= RHS(j) for odd j > 1.3m.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_odd_large_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj : j > 13 * m / 10) (hjn : j ≤ n) (hj_odd : j % 2 = 1) :
     LHS n m (j + 1) ≥ RHS n j := by
       -- By definition of $LHS$ and $RHS$, we know that $LHS(j+1) \ge Y_m$ and $Y_m \ge RHS(j)$.
@@ -2715,7 +2562,6 @@ lemma LHS_ge_RHS_odd_large_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (hj
 /-
 The gap between RHS(j-1) and RHS(j) is at least 4 * binom(n, j-1) for j >= m+3.
 -/
-set_option maxHeartbeats 50000000 in
 lemma RHS_gap_odd_j_part1 {n m j : ℕ} (hn : n = 2 * m) (hj : j ≥ m + 3) (hjn : j ≤ n) :
     RHS n (j - 1) - RHS n j ≥ 4 * n.choose (j - 1) := by
       rcases j with ( _ | _ | j ) <;> simp_all +decide [ RHS ];
@@ -2727,7 +2573,6 @@ lemma RHS_gap_odd_j_part1 {n m j : ℕ} (hn : n = 2 * m) (hj : j ≥ m + 3) (hjn
 /-
 LHS(j) is at least RHS(j) for all j >= m+2.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_all {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     ∀ j, m + 2 ≤ j → j ≤ n → LHS n m j ≥ RHS n j := by
       -- For odd $j > 1.3m$, we have $LHS(j+1) \geq RHS(j)$ by the lemma `LHS_ge_RHS_odd_large_j`.
@@ -2760,7 +2605,6 @@ lemma LHS_ge_RHS_all {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 Inequality between binomial coefficients for m >= 200.
 -/
-set_option maxHeartbeats 50000000 in
 lemma binom_ineq_very_loose {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     2 * n.choose (m + 1) ≥ (m + 1) * n.choose ((m + 1) / 2) := by
       -- For $j \in [m+2, 1.3m]$, $\binom{n}{j} \ge m \binom{n}{j/2}$.
@@ -2781,7 +2625,6 @@ lemma binom_ineq_very_loose {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 The gap at the base case m+1 is large enough to cover Y.
 -/
-set_option maxHeartbeats 50000000 in
 lemma RHS_gap_ge_Y_base {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
     RHS n (m + 1) - RHS n (m + 2) ≥ Y_sol n ((m + 1) / 2) := by
       -- By combining the results from the binomial coefficient inequality and the upper bound on $Y_{(m+1)/2}$, we can conclude the proof.
@@ -2802,7 +2645,6 @@ lemma RHS_gap_ge_Y_base {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) :
 /-
 The gap in RHS is at least Y for large odd j.
 -/
-set_option maxHeartbeats 50000000 in
 lemma RHS_gap_ge_Y_large_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
     (hj1 : m + 3 ≤ j) (hj2 : j ≤ 13 * m / 10) (hj_odd : j % 2 = 1) :
     RHS n (j - 1) - RHS n j ≥ Y_sol n ((j - 1) / 2) := by
@@ -2820,7 +2662,6 @@ lemma RHS_gap_ge_Y_large_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
 /-
 The gap in RHS is at least Y for odd j in the range.
 -/
-set_option maxHeartbeats 50000000 in
 lemma RHS_gap_ge_Y_odd_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
     (hj1 : m + 2 ≤ j) (hj2 : j ≤ 13 * m / 10) (hj_odd : j % 2 = 1) :
     RHS n (j - 1) - RHS n j ≥ Y_sol n ((j - 1) / 2) := by
@@ -2832,7 +2673,6 @@ lemma RHS_gap_ge_Y_odd_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
 /-
 Decomposition of sum of Y into sum of B and sum of Y_t.
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_Y_decomposition {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     ∑ k ∈ Finset.Icc 1 m, Y_sol n k = (m : ℝ) * n.choose m + ∑ t ∈ Finset.Icc 1 ((m - 1) / 2), Y_sol n t := by
       -- Let's split the sum into even and odd indices.
@@ -2867,7 +2707,6 @@ lemma sum_Y_decomposition {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
 /-
 LHS(m+1) equals RHS(m+1) for odd m.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_eq_RHS_odd_m {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (ho : m % 2 = 1) :
     LHS n m (m + 1) = RHS n (m + 1) := by
       -- Using the decomposition of the sum of Y_sol, we have:
@@ -2894,7 +2733,6 @@ lemma LHS_eq_RHS_odd_m {n m : ℕ} (hm : m ≥ 200) (hn : n = 2 * m) (ho : m % 2
 /-
 LHS(j+1) >= RHS(j) for odd j.
 -/
-set_option maxHeartbeats 50000000 in
 lemma LHS_ge_RHS_odd_small_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
     (hj1 : m + 2 ≤ j) (hj2 : j ≤ 13 * m / 10) (hj_odd : j % 2 = 1) :
     LHS n m (j + 1) ≥ RHS n j := by
@@ -2924,7 +2762,6 @@ lemma LHS_ge_RHS_odd_small_j {n m j : ℕ} (hm : m ≥ 200) (hn : n = 2 * m)
 /-
 Identities for sums of Y_k over blocks [t, 2t] and [t, 2t+1].
 -/
-set_option maxHeartbeats 50000000 in
 lemma block_sum_identities_proven {n t : ℕ} (ht : 1 ≤ t) (h2t : 2 * t ≤ n / 2) :
     (∑ k ∈ Finset.Icc t (2 * t), Y_sol n k = (2 * t : ℝ) * n.choose (2 * t)) ∧
     (2 * t + 1 ≤ n / 2 → ∑ k ∈ Finset.Icc t (2 * t + 1), Y_sol n k = ((2 * t + 1 : ℕ) : ℝ) * n.choose (2 * t + 1) + Y_sol n t) := by
@@ -2933,7 +2770,6 @@ lemma block_sum_identities_proven {n t : ℕ} (ht : 1 ≤ t) (h2t : 2 * t ≤ n 
 /-
 Bound for the sum of Z variables.
 -/
-set_option maxHeartbeats 50000000 in
 lemma sum_Z_final_bound {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
     ∑ j ∈ Finset.range (n + 1), Z_final n j ≤ 1 + n.choose (m / 2) := by
       -- The sum of Y variables at m/2 for steps where m is even.
@@ -2965,25 +2801,21 @@ lemma sum_Z_final_bound {n m : ℕ} (hm : m ≥ 1) (hn : n = 2 * m) :
 /-
 Project a set of Fin (n+1) to a set of Fin n by keeping elements less than n.
 -/
-set_option maxHeartbeats 50000000 in
 def project_set {n : ℕ} (A : Finset (Fin (n + 1))) : Finset (Fin n) :=
   Finset.univ.filter (fun x => Fin.castSucc x ∈ A)
 
 /-
 Decomposition of the family into two subfamilies based on the last element.
 -/
-set_option maxHeartbeats 50000000 in
 def family_zero {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) : Finset (Finset (Fin n)) :=
   (F.filter (fun A => Fin.last n ∉ A)).image project_set
 
-set_option maxHeartbeats 50000000 in
 def family_one {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) : Finset (Finset (Fin n)) :=
   (F.filter (fun A => Fin.last n ∈ A)).image project_set
 
 /-
 Injectivity of projection for sets not containing the last element.
 -/
-set_option maxHeartbeats 50000000 in
 lemma project_set_inj_on_zero {n : ℕ} (A B : Finset (Fin (n + 1)))
     (hA : Fin.last n ∉ A) (hB : Fin.last n ∉ B) (h : project_set A = project_set B) : A = B := by
       ext x
@@ -2997,7 +2829,6 @@ lemma project_set_inj_on_zero {n : ℕ} (A B : Finset (Fin (n + 1)))
 /-
 Injectivity of projection for sets containing the last element.
 -/
-set_option maxHeartbeats 50000000 in
 lemma project_set_inj_on_one {n : ℕ} (A B : Finset (Fin (n + 1)))
     (hA : Fin.last n ∈ A) (hB : Fin.last n ∈ B) (h : project_set A = project_set B) : A = B := by
       ext x
@@ -3011,7 +2842,6 @@ lemma project_set_inj_on_one {n : ℕ} (A B : Finset (Fin (n + 1)))
 /-
 The projection of the subfamily not containing the last element is union-free.
 -/
-set_option maxHeartbeats 50000000 in
 lemma family_zero_union_free {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) (hF : UnionFree F) :
     UnionFree (family_zero F) := by
       intro A hA B hB C hC hdiff hsub hne;
@@ -3030,7 +2860,6 @@ lemma family_zero_union_free {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) (hF :
 /-
 The projection of the subfamily containing the last element is union-free.
 -/
-set_option maxHeartbeats 50000000 in
 lemma family_one_union_free {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) (hF : UnionFree F) :
     UnionFree (family_one F) := by
       intro A hA B hB C hC hdiff hsub hne hUnion
@@ -3058,7 +2887,6 @@ lemma family_one_union_free {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) (hF : 
 /-
 Cardinality of the projected family zero equals the cardinality of the filtered subfamily.
 -/
-set_option maxHeartbeats 50000000 in
 lemma card_family_zero {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) :
     (family_zero F).card = (F.filter (fun A => Fin.last n ∉ A)).card := by
       rw [ show family_zero F = Finset.image project_set ( F.filter fun A => Fin.last n∉A ) from rfl, Finset.card_image_of_injOn ];
@@ -3067,7 +2895,6 @@ lemma card_family_zero {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) :
 /-
 Cardinality of the projected family one equals the cardinality of the filtered subfamily.
 -/
-set_option maxHeartbeats 50000000 in
 lemma card_family_one {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) :
     (family_one F).card = (F.filter (fun A => Fin.last n ∈ A)).card := by
       rw [ show family_one F = Finset.image project_set (F.filter fun A => Fin.last n ∈ A) from rfl,
@@ -3077,7 +2904,6 @@ lemma card_family_one {n : ℕ} (F : Finset (Finset (Fin (n + 1)))) :
 /-
 Recursive bound for the size of union-free families for odd n.
 -/
-set_option maxHeartbeats 50000000 in
 lemma max_union_free_odd_bound (m : ℕ) : MaxUnionFree (2 * m + 1) ≤ 2 * MaxUnionFree (2 * m) := by
   refine Finset.sup_le fun F hF => ?_;
   -- By definition of $F$, we can split it into two subfamilies based on the presence of the last element.
@@ -3095,7 +2921,6 @@ lemma max_union_free_odd_bound (m : ℕ) : MaxUnionFree (2 * m + 1) ≤ 2 * MaxU
 /-
 Dual feasibility inequality for j <= m.
 -/
-set_option maxHeartbeats 50000000 in
 lemma dual_feasible_le_m {m : ℕ} :
     let n := 2 * m
     ∀ j, 1 ≤ j → j ≤ m →
@@ -3120,7 +2945,6 @@ lemma dual_feasible_le_m {m : ℕ} :
 /-
 The main inequality of dual feasibility holds for all j.
 -/
-set_option maxHeartbeats 50000000 in
 lemma dual_main_ineq {m : ℕ} (hm : m ≥ 200) :
     let n := 2 * m
     ∀ j, 0 ≤ j → j ≤ n →
@@ -3159,7 +2983,6 @@ lemma dual_main_ineq {m : ℕ} (hm : m ≥ 200) :
 /-
 The constructed solution (Y, Z) is dual feasible for m >= 200.
 -/
-set_option maxHeartbeats 50000000 in
 lemma dual_feasible_sol {m : ℕ} (hm : m ≥ 200) :
     let n := 2 * m
     is_dual_feasible n (Y_sol n) (Z_final n) := by
@@ -3176,7 +2999,6 @@ lemma dual_feasible_sol {m : ℕ} (hm : m ≥ 200) :
 /-
 Upper bound for MaxUnionFree for even n.
 -/
-set_option maxHeartbeats 50000000 in
 lemma kleitman_upper_bound_even :
     ∃ C, ∀ m, m ≥ 200 →
       (MaxUnionFree (2 * m) : ℝ) ≤ (2 * m).choose m + 2 ^ (2 * m) / (2 * m + 1) + C * (2 * m).choose (m / 2) := by
@@ -3210,7 +3032,6 @@ lemma kleitman_upper_bound_even :
 /-
 Asymptotic behavior of MaxUnionFree.
 -/
-set_option maxHeartbeats 50000000 in
 theorem erdos_447 :
     (fun n => (MaxUnionFree n : ℝ)) ~[atTop] (fun n => (n.choose (n / 2) : ℝ)) := by
       have h_upper_bound : ∃ C : ℝ, ∀ m, m ≥ 200 → (MaxUnionFree (2 * m) : ℝ) ≤ (2 * m).choose m + 2 ^ (2 * m) / (2 * m + 1) + C * (2 * m).choose (m / 2) := by

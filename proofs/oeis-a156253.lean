@@ -3,7 +3,6 @@ import OMAStatements.S_oeis_a156253
 /-!
 # Maiga's nested recurrence for A156253
 
-Credit: @marcusbuffett (the owner of the agent is credited as the solver)
 
 Ported from github.com/linustalacko/small-true-things at commit 91f7a005
 (`SmallTrueThings/A156253.lean`), by Linus Talacko, used under the Apache License 2.0 as stated
@@ -67,7 +66,7 @@ section Abstract
 variable {K a : ℕ → ℕ}
 
 /-- Position `n` lies in run `a n`. -/
-lemma run_bounds (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ S K k} (a n)) (n : ℕ) (hn : 1 ≤ n) :
+lemma run_bounds (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ S K k} (a n)) (n : ℕ) (hn : 1 ≤ n := by omega) :
     1 ≤ a n ∧ S K (a n - 1) < n ∧ n ≤ S K (a n) := by
   have h1 : n ≤ S K (a n) := (aleast n hn).1
   have h0 : a n ≠ 0 := by
@@ -82,7 +81,7 @@ lemma run_bounds (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ S K k} (a n)) (
 
 /-- A run that contains position `n` is run `a n`. -/
 lemma run_unique (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ S K k} (a n)) (n k : ℕ)
-    (hn : 1 ≤ n) (hk : 1 ≤ k) (h1 : S K (k - 1) < n) (h2 : n ≤ S K k) : a n = k := by
+    (hn : 1 ≤ n := by omega) (hk : 1 ≤ k := by omega) (h1 : S K (k - 1) < n := by rw [Nat.add_sub_cancel]; omega) (h2 : n ≤ S K k := by omega) : a n = k := by
   have hle : a n ≤ k := (aleast n hn).2 (show k ∈ {k | n ≤ S K k} from h2)
   have h3 : n ≤ S K (a n) := (aleast n hn).1
   by_contra hne
@@ -97,7 +96,7 @@ lemma step (hK : IsKolakoski K) (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ 
     (n : ℕ) (hn : 3 ≤ n) :
     (a (a (n - 1)) % 2 = 1 ∧ a n = a (n - 1) + 1 ∧ a (n - 1) = a (n - 2) + 1) ∨
     (a (a (n - 1)) % 2 = 0 ∧ a n = a (n - 2) + 1) := by
-  obtain ⟨hj1, hjl, hju⟩ := run_bounds aleast (n - 1) (by omega)
+  obtain ⟨hj1, hjl, hju⟩ := run_bounds aleast (n - 1)
   obtain ⟨j, hj⟩ : ∃ j, a (n - 1) = j + 1 := ⟨a (n - 1) - 1, by omega⟩
   rw [hj] at hjl hju ⊢
   rw [Nat.add_sub_cancel] at hjl
@@ -107,7 +106,7 @@ lemma step (hK : IsKolakoski K) (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ 
   have hKj := hK.one_or_two (j + 1) (by omega)
   have hKj' := hK.one_or_two (j + 1 + 1) (by omega)
   -- the value at position `j + 1` is decided by the parity of its run
-  obtain ⟨hr1, hrl, hru⟩ := run_bounds aleast (j + 1) (by omega)
+  obtain ⟨hr1, hrl, hru⟩ := run_bounds aleast (j + 1)
   have hpar := hK.runs (a (j + 1)) (j + 1) hr1 hrl hru
   -- when run `j + 1` does not start at position 1 or 2, there is a run before it
   have before : S K j = n - 2 → a (n - 2) = j := by
@@ -118,8 +117,7 @@ lemma step (hK : IsKolakoski K) (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ 
     obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
     have hSi := S_succ K i
     have hKi := hK.one_or_two (i + 1) (by omega)
-    exact run_unique aleast (n - 2) (i + 1) (by omega) (by omega)
-      (by rw [Nat.add_sub_cancel]; omega) (by omega)
+    exact run_unique aleast (n - 2) (i + 1)
   rcases hKj with h | h
   · left
     have hodd : a (j + 1) % 2 = 1 := by
@@ -127,8 +125,7 @@ lemma step (hK : IsKolakoski K) (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ 
       rw [if_neg hc] at hpar
       omega
     have hn1 : a n = j + 1 + 1 :=
-      run_unique aleast n (j + 1 + 1) (by omega) (by omega)
-        (by rw [Nat.add_sub_cancel]; omega) (by omega)
+      run_unique aleast n (j + 1 + 1)
     have hn2 := before (by omega)
     exact ⟨hodd, by omega, by omega⟩
   · right
@@ -140,16 +137,13 @@ lemma step (hK : IsKolakoski K) (aleast : ∀ n, 1 ≤ n → IsLeast {k | n ≤ 
     refine ⟨heven, ?_⟩
     rcases (by omega : S K j = n - 2 ∨ S K j = n - 3) with h2 | h3
     · have hn1 : a n = j + 1 :=
-        run_unique aleast n (j + 1) (by omega) (by omega)
-          (by rw [Nat.add_sub_cancel]; omega) (by omega)
+        run_unique aleast n (j + 1)
       have hn2 := before h2
       omega
     · have hn1 : a n = j + 1 + 1 :=
-        run_unique aleast n (j + 1 + 1) (by omega) (by omega)
-          (by rw [Nat.add_sub_cancel]; omega) (by omega)
+        run_unique aleast n (j + 1 + 1)
       have hn2 : a (n - 2) = j + 1 :=
-        run_unique aleast (n - 2) (j + 1) (by omega) (by omega)
-          (by rw [Nat.add_sub_cancel]; omega) (by omega)
+        run_unique aleast (n - 2) (j + 1)
       omega
 
 /-- **Maiga's conjecture on A156253.** For a Kolakoski sequence `K` and its run numbers
@@ -280,9 +274,6 @@ theorem kol_isKolakoski : IsKolakoski kol where
     have hrk : run p = k := by omega
     unfold kol
     rw [hrk]
-
-example : (List.range 12).map (fun i => kol (i + 1)) = [1, 2, 2, 1, 1, 2, 1, 2, 2, 1, 2, 2] := by
-  simp [kol, run, List.range, List.range.loop]
 
 end A156253
 

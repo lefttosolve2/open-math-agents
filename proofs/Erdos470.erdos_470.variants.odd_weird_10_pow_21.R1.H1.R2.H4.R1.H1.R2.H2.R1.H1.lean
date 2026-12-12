@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos470_erdos_470_variants_odd_weird_10_pow_21_R1_H1_R2_H4_R1_H1_R2_H2_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
 
 /-!
 Piece H1 of the split by excess: E = 2, 10, 22, 26, 66, 62, 34.
@@ -105,7 +107,6 @@ def hd (E A sA L m lo hi : Nat) : Bool :=
   and (not (Nat.beq m 0)) (and (Nat.blt sA (Nat.mul 2 A)) (and (Nat.ble lo (al (lof E A sA L)))
     (stq sA (Nat.mul 2 A) hi m (Nat.div AM A))))
 
-
 theorem bq {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
   ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
 theorem bl {a b : ℕ} : Nat.ble a b = true ↔ a ≤ b := ⟨Nat.le_of_ble_eq_true, Nat.ble_eq_true_of_le⟩
@@ -113,9 +114,6 @@ theorem bt {a b : ℕ} : Nat.blt a b = true ↔ a < b := bl
 theorem bqF {a b : ℕ} (h : Nat.beq a b = false) : a ≠ b := fun e => by rw [bq.2 e] at h; cases h
 theorem blF {a b : ℕ} (h : Nat.ble a b = false) : b < a :=
   Nat.lt_of_not_le (fun e => by rw [bl.2 e] at h; cases h)
-theorem btF {a b : ℕ} (h : Nat.blt a b = false) : b ≤ a :=
-  Nat.le_of_not_lt (fun e => by rw [bt.2 e] at h; cases h)
-
 theorem pp_bound (q n p : ℕ) (hq : q.Prime) (hpq : p ≤ q) (hp : 2 ≤ p) :
     sigma 1 (q ^ n) * (p - 1) ≤ q ^ n * p := by
   have hq2 := hq.two_le
@@ -316,7 +314,7 @@ theorem al_ge (a : ℕ) : a ≤ al a := by
   · have := blF h; simp only [cond_false]; omega
   · have := bl.1 h; simp only [cond_true]; omega
 
-theorem al_le (a q : ℕ) (hq : q.Prime) (h3 : 3 < q) (haq : a ≤ q) : al a ≤ q := by
+theorem al_le (a q : ℕ) (hq : q.Prime) (haq : a ≤ q) (h3 : 3 < q := by omega) : al a ≤ q := by
   have hm := prime_mod q hq h3
   have h6 : q % 6 = 1 ∨ q % 6 = 5 := by omega
   rw [al_eq]
@@ -326,7 +324,7 @@ theorem al_le (a q : ℕ) (hq : q.Prime) (h3 : 3 < q) (haq : a ≤ q) : al a ≤
 
 theorem nx_gt (p : ℕ) : p < nx p := lt_of_lt_of_le (Nat.lt_succ_self p) (al_ge (p + 1))
 
-theorem nx_le (p q : ℕ) (hq : q.Prime) (h3 : 3 < q) (hpq : p < q) : nx p ≤ q := al_le (p + 1) q hq h3 hpq
+theorem nx_le (p q : ℕ) (hq : q.Prime) (hpq : p < q) (h3 : 3 < q := by omega) : nx p ≤ q := al_le (p + 1) q hq hpq h3
 
 theorem QT_eq : QT = Nat.factorial 113 := by decide +kernel
 theorem QS_eq : QS = Nat.factorial 31 := by decide +kernel
@@ -371,7 +369,6 @@ theorem smf_ok (x lo : ℕ) (hx : 0 < x) (hq : ∀ q ∈ x.primeFactors, lo ≤ 
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact fac_gcd x lo 31 QS QS_eq (bt.1 h1) hx hq (bqF h2)
   · exact fac_gcd x lo 113 QT QT_eq (bt.1 h1) hx hq (bqF h2)
-
 
 theorem elp_succ (ch : ℕ → ℕ → ℕ → ℕ → Bool) (E : ℕ) (C : List ℕ) (A sA p m1 Bm1 f pe spe : ℕ) :
     elp ch E C A sA p m1 Bm1 (f + 1) pe spe = cond (Nat.blt Bm1 pe) true
@@ -536,7 +533,7 @@ theorem wl_sound (E : ℕ) (C : List ℕ) (ch : ℕ → ℕ → ℕ → ℕ → 
       obtain ⟨hpr, hLm⟩ := mf_facts L m B hG hB1
       have hL3 := hI.2.2.1
       rcases Nat.lt_or_ge p B.minFac with hlt | hge
-      · exact ih (nx p) (le_trans hp2 (nx_gt p).le) h2 B hG hAB heq hB1 (nx_le p _ hpr (by omega) hlt)
+      · exact ih (nx p) (le_trans hp2 (nx_gt p).le) h2 B hG hAB heq hB1 (nx_le p _ hpr hlt)
       · have hpm : B.minFac = p := le_antisymm hge hpB
         rw [hpm] at hpr hLm
         have hpB' : p ∣ B := by rw [← hpm]; exact Nat.minFac_dvd B
@@ -598,7 +595,7 @@ theorem cl_sound (E : ℕ) (C : List ℕ) (ch : ℕ → ℕ → ℕ → ℕ → 
       obtain ⟨hpr, hLm⟩ := mf_facts L m B hG hB1
       have hL3 := hI.2.2.1
       rcases Nat.lt_or_ge p B.minFac with hlt | hge
-      · exact ih (nx p) (le_trans hp2 (nx_gt p).le) h2 B hG hAB heq hB1 (nx_le p _ hpr (by omega) hlt) hBc hnp
+      · exact ih (nx p) (le_trans hp2 (nx_gt p).le) h2 B hG hAB heq hB1 (nx_le p _ hpr hlt) hBc hnp
       · have hpm : B.minFac = p := le_antisymm hge hpB
         rw [hpm] at hpr hLm
         have hpB' : p ∣ B := by rw [← hpm]; exact Nat.minFac_dvd B
@@ -728,7 +725,6 @@ theorem bc_ok (B M B0 : ℕ) (hB : 1 < B) (hB0M : B0 < M) (hr : B % M = B0) :
     | true => simp only [cond_true]; omega
     | false => simp only [cond_false]; omega
 
-
 theorem nstep_sound (E : ℕ) (C : List ℕ) (hE : 0 < E) (ch : ℕ → ℕ → ℕ → ℕ → Bool) (hch : ChOK E C ch) :
     ChOK E C (nstep E C ch) := by
   intro A sA L m hI h B hG hAB heq0
@@ -780,7 +776,7 @@ theorem nstep_sound (E : ℕ) (C : List ℕ) (hE : 0 < E) (ch : ℕ → ℕ → 
   have hlo3 : 3 < lof E A sA L := by have := lof_gt E A sA L; omega
   have hBle := le_bmax A B hA0 hAB
   have hqlo : ∀ q ∈ B.primeFactors, lof E A sA L ≤ q := fun q hq => le_trans hlo (minfac_le_q B q hq)
-  have hal : al (lof E A sA L) ≤ B.minFac := al_le _ _ hpr (by omega) hlo
+  have hal : al (lof E A sA L) ≤ B.minFac := al_le _ _ hpr hlo
   have hal2 : 2 ≤ al (lof E A sA L) := le_trans (by omega) (al_ge _)
   cases h3 : stq sA (2 * A) (lof E A sA L) m (AM / A) with
   | true => exact (stq_stop E A sA _ m B hE (by omega) hB0 hqlo hG.2.2 hBle h3 heq).elim
@@ -961,7 +957,7 @@ theorem rl_sound (E : ℕ) (C : List ℕ) (hE : 0 < E) (Xs : List (ℕ × ℕ ×
       obtain ⟨hpr, hLm⟩ := mf_facts L m B hG hB1
       have hL3 := hI.2.2.1
       rcases Nat.lt_or_ge p B.minFac with hlt | hge
-      · exact ih (nx p) h2 B hG hAB heq hB1 (nx_le p _ hpr (by omega) hlt) hBb
+      · exact ih (nx p) h2 B hG hAB heq hB1 (nx_le p _ hpr hlt) hBb
       · have hpm : B.minFac = p := le_antisymm hge hpB
         rw [hpm] at hpr hLm
         have hpB' : p ∣ B := by rw [← hpm]; exact Nat.minFac_dvd B
@@ -973,8 +969,8 @@ theorem rl_sound (E : ℕ) (C : List ℕ) (hE : 0 < E) (Xs : List (ℕ × ℕ ×
           simp only [cond_false] at h1
           exact el_ok E C (chx E C Xs) (chx_sound E C hE Xs hX) A sA L m p hI hpr hLm h1 B hG hAB heq hpm
 
-theorem rlR (E : ℕ) (C : List ℕ) (hE : 0 < E) (Xs : List (ℕ × ℕ × ℕ × ℕ)) (hX : XsOK E C Xs)
-    (A sA L m a b : ℕ) (hI : Inv A sA L) (h : rl E C Xs A sA m b AM a = true) : RangeOK E C A L m a b :=
+theorem rlR (E : ℕ) (C : List ℕ) (Xs : List (ℕ × ℕ × ℕ × ℕ)) (hX : XsOK E C Xs)
+    (A sA L m a b : ℕ) (hI : Inv A sA L) (h : rl E C Xs A sA m b AM a = true) (hE : 0 < E := by norm_num) : RangeOK E C A L m a b :=
   rl_sound E C hE Xs hX A sA L m b hI AM a h
 
 theorem range_join {E : ℕ} {C : List ℕ} {A L m a b c : ℕ} (h1 : RangeOK E C A L m a b)
@@ -984,15 +980,12 @@ theorem range_join {E : ℕ} {C : List ℕ} {A L m a b c : ℕ} (h1 : RangeOK E 
   · exact h1 B hG hAB heq hB1 ha h
   · exact h2 B hG hAB heq hB1 h hc
 
-theorem range_nil (E : ℕ) (C : List ℕ) (A L m a : ℕ) : RangeOK E C A L m a a := by
-  intro B _ _ _ _ h1 h2; omega
-
 theorem hd_eq (E A sA L m lo hi : ℕ) : hd E A sA L m lo hi =
     ((!(Nat.beq m 0)) && (Nat.blt sA (2 * A) && (Nat.ble lo (al (lof E A sA L)) &&
       stq sA (2 * A) hi m (AM / A)))) := rfl
 
-theorem head_sound (E : ℕ) (C : List ℕ) (hE : 0 < E) (A sA L m lo hi : ℕ) (hI : Inv A sA L) (h2 : 2 ≤ hi)
-    (h : hd E A sA L m lo hi = true) (hR : RangeOK E C A L m lo hi) : NodeOK E C A L m := by
+theorem head_sound (E : ℕ) (C : List ℕ) (A sA L m lo hi : ℕ) (hI : Inv A sA L)
+    (h : hd E A sA L m lo hi = true) (hR : RangeOK E C A L m lo hi) (hE : 0 < E := by norm_num) (h2 : 2 ≤ hi := by norm_num) : NodeOK E C A L m := by
   intro B hG hAB heq0
   have heq := eqs E A sA L m B hI hG heq0
   rw [hd_eq] at h
@@ -1003,7 +996,7 @@ theorem head_sound (E : ℕ) (C : List ℕ) (hE : 0 < E) (A sA L m lo hi : ℕ) 
   obtain ⟨hpr, hLp⟩ := mf_facts L m B hG hB1
   have hl := lof_ok E A sA L B (bt.1 hlt) hB1 hLp heq
   have hL3 := hI.2.2.1
-  have hal : al (lof E A sA L) ≤ B.minFac := al_le _ _ hpr (by omega) hl
+  have hal : al (lof E A sA L) ≤ B.minFac := al_le _ _ hpr hl
   rcases Nat.lt_or_ge B.minFac hi with h1 | h1
   · exact hR B hG hAB heq0 hB1 (le_trans (bl.1 hlo) hal) h1
   · exact (stq_stop E A sA hi m B hE h2 hG.1 (fun q hq => le_trans h1 (minfac_le_q B q hq)) hG.2.2
@@ -1017,7 +1010,7 @@ theorem sig3 : ∀ a : ℕ, 2 * sigma 1 (3 ^ a) + 1 = 3 ^ (a + 1) := by
     rw [sig_pps 3 a Nat.prime_three, pow_succ 3 (a + 1), ← ih]
     ring
 
-theorem root_inv (a sA : ℕ) (ha : 1 ≤ a) (h : 2 * sA + 1 = 3 ^ (a + 1)) : Inv (3 ^ a) sA 3 := by
+theorem root_inv (a sA : ℕ) (ha : 1 ≤ a) (h : 2 * sA + 1 = 3 ^ (a + 1) := by norm_num) : Inv (3 ^ a) sA 3 := by
   refine ⟨pow_pos (by norm_num) a, ?_, le_rfl, ?_⟩
   · have := sig3 a
     omega
@@ -1025,8 +1018,8 @@ theorem root_inv (a sA : ℕ) (ha : 1 ≤ a) (h : 2 * sA + 1 = 3 ^ (a + 1)) : In
     rw [Nat.primeFactors_prime_pow (by omega) Nat.prime_three, Finset.mem_singleton] at hq
     omega
 
-theorem root_node (E : ℕ) (C : List ℕ) (hE : 0 < E) (a sA : ℕ) (ha : 1 ≤ a) (h : 2 * sA + 1 = 3 ^ (a + 1))
-    (hn : node E C 12 (3 ^ a) sA 3 9 = true) : NodeOK E C (3 ^ a) 3 9 :=
+theorem root_node (E : ℕ) (C : List ℕ) (a sA : ℕ)
+    (hn : node E C 12 (3 ^ a) sA 3 9 = true) (hE : 0 < E := by norm_num) (ha : 1 ≤ a := by norm_num) (h : 2 * sA + 1 = 3 ^ (a + 1) := by norm_num) : NodeOK E C (3 ^ a) 3 9 :=
   node_sound E C hE 12 _ _ _ _ (root_inv a sA ha h) hn
 
 theorem fin (E : ℕ) (C : List ℕ) (hR : ∀ a, 1 ≤ a → a ≤ 21 → NodeOK E C (3 ^ a) 3 9) :
@@ -1069,141 +1062,126 @@ theorem fin (E : ℕ) (C : List ℕ) (hR : ∀ a, 1 ≤ a → a ≤ 21 → NodeO
   rw [hsplit] at hc
   exact cdv_ex C n hc
 
-
 def C2 : List Nat := []
 
-set_option maxHeartbeats 0 in
 def e2n0 : PLift (Inv 441525 864032 29 → NodeOK 2 C2 441525 29 6) := by
   have h0 : hd 2 441525 864032 29 6 47 277 = true := by decide +kernel
   have c0 : rl 2 C2 [] 441525 864032 6 85 AM 47 = true := by decide +kernel
   have c1 : rl 2 C2 [] 441525 864032 6 127 AM 85 = true := by decide +kernel
   have c2 : rl 2 C2 [] 441525 864032 6 277 AM 127 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 441525 864032 29 6 47 277 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 441525 864032 29 6 47 85 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 441525 864032 29 6 85 127 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 441525 864032 29 6 127 277 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 441525 864032 29 6 47 277 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 441525 864032 29 6 47 85 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 441525 864032 29 6 85 127 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 441525 864032 29 6 127 277 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n1 : PLift (Inv 643125 1250912 35 → NodeOK 2 C2 643125 35 6) := by
   have h0 : hd 2 643125 1250912 35 6 37 217 = true := by decide +kernel
   have c0 : rl 2 C2 [] 643125 1250912 6 67 AM 37 = true := by decide +kernel
   have c1 : rl 2 C2 [] 643125 1250912 6 85 AM 67 = true := by decide +kernel
   have c2 : rl 2 C2 [] 643125 1250912 6 217 AM 85 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 643125 1250912 35 6 37 217 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 643125 1250912 35 6 37 67 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 643125 1250912 35 6 67 85 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 643125 1250912 35 6 85 217 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 643125 1250912 35 6 37 217 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 643125 1250912 35 6 37 67 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 643125 1250912 35 6 67 85 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 643125 1250912 35 6 85 217 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n2 : PLift (Inv 835275 1658624 43 → NodeOK 2 C2 835275 43 5) := by
   have h0 : hd 2 835275 1658624 43 5 143 701 = true := by decide +kernel
   have c0 : rl 2 C2 [] 835275 1658624 5 337 AM 143 = true := by decide +kernel
   have c1 : rl 2 C2 [] 835275 1658624 5 701 AM 337 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 835275 1658624 43 5 143 701 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 835275 1658624 43 5 143 337 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 835275 1658624 43 5 337 701 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 835275 1658624 43 5 143 701 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 835275 1658624 43 5 143 337 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 835275 1658624 43 5 337 701 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n3 : PLift (Inv 1184925 2337152 61 → NodeOK 2 C2 1184925 61 5) := by
   have h0 : hd 2 1184925 2337152 61 5 73 361 = true := by decide +kernel
   have c0 : rl 2 C2 [] 1184925 2337152 5 127 AM 73 = true := by decide +kernel
   have c1 : rl 2 C2 [] 1184925 2337152 5 361 AM 127 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 1184925 2337152 61 5 73 361 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1184925 2337152 61 5 73 127 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1184925 2337152 61 5 127 361 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 1184925 2337152 61 5 73 361 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 1184925 2337152 61 5 73 127 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 1184925 2337152 61 5 127 361 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n4 : PLift (Inv 1301475 2563328 67 → NodeOK 2 C2 1301475 67 5) := by
   have h0 : hd 2 1301475 2563328 67 5 71 329 = true := by decide +kernel
   have c0 : rl 2 C2 [] 1301475 2563328 5 157 AM 71 = true := by decide +kernel
   have c1 : rl 2 C2 [] 1301475 2563328 5 329 AM 157 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 1301475 2563328 67 5 71 329 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1301475 2563328 67 5 71 157 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1301475 2563328 67 5 157 329 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 1301475 2563328 67 5 71 329 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 1301475 2563328 67 5 71 157 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 1301475 2563328 67 5 157 329 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n5 : PLift (Inv 1651125 3241856 85 → NodeOK 2 C2 1651125 85 5) := by
   have h0 : hd 2 1651125 3241856 85 5 89 275 = true := by decide +kernel
   have c0 : rl 2 C2 [] 1651125 3241856 5 103 AM 89 = true := by decide +kernel
   have c1 : rl 2 C2 [] 1651125 3241856 5 275 AM 103 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 1651125 3241856 85 5 89 275 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1651125 3241856 85 5 89 103 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1651125 3241856 85 5 103 275 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 1651125 3241856 85 5 89 275 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 1651125 3241856 85 5 89 103 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 1651125 3241856 85 5 103 275 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n6 : PLift (Inv 19425 37696 37 → NodeOK 2 C2 19425 37 6) := by
   have h0 : hd 2 19425 37696 37 6 41 203 = true := by decide +kernel
   have c0 : rl 2 C2 [(835275, 1658624, 43, 5), (1184925, 2337152, 61, 5), (1301475, 2563328, 67, 5)] 19425 37696 6 77 AM 41 = true := by decide +kernel
   have c1 : rl 2 C2 [(1651125, 3241856, 85, 5)] 19425 37696 6 101 AM 77 = true := by decide +kernel
   have c2 : rl 2 C2 [] 19425 37696 6 203 AM 101 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 19425 37696 37 6 41 203 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(835275, 1658624, 43, 5), (1184925, 2337152, 61, 5), (1301475, 2563328, 67, 5)] (xs_cons e2n2.down (xs_cons e2n3.down (xs_cons e2n4.down (xs_nil 2 C2)))) 19425 37696 37 6 41 77 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [(1651125, 3241856, 85, 5)] (xs_cons e2n5.down (xs_nil 2 C2)) 19425 37696 37 6 77 101 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 19425 37696 37 6 101 203 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 19425 37696 37 6 41 203 hI h0
+    (range_join (rlR 2 C2 [(835275, 1658624, 43, 5), (1184925, 2337152, 61, 5), (1301475, 2563328, 67, 5)] (xs_cons e2n2.down (xs_cons e2n3.down (xs_cons e2n4.down (xs_nil 2 C2)))) 19425 37696 37 6 41 77 hI c0)
+      (range_join (rlR 2 C2 [(1651125, 3241856, 85, 5)] (xs_cons e2n5.down (xs_nil 2 C2)) 19425 37696 37 6 77 101 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 19425 37696 37 6 101 203 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n7 : PLift (Inv 882525 1709216 41 → NodeOK 2 C2 882525 41 6) := by
   have h0 : hd 2 882525 1709216 41 6 43 191 = true := by decide +kernel
   have c0 : rl 2 C2 [] 882525 1709216 6 67 AM 43 = true := by decide +kernel
   have c1 : rl 2 C2 [] 882525 1709216 6 191 AM 67 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 882525 1709216 41 6 43 191 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 882525 1709216 41 6 43 67 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 882525 1709216 41 6 67 191 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 882525 1709216 41 6 43 191 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 882525 1709216 41 6 43 67 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 882525 1709216 41 6 67 191 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n8 : PLift (Inv 1377075 2706176 61 → NodeOK 2 C2 1377075 61 5) := by
   have h0 : hd 2 1377075 2706176 61 5 65 287 = true := by decide +kernel
   have c0 : rl 2 C2 [] 1377075 2706176 5 101 AM 65 = true := by decide +kernel
   have c1 : rl 2 C2 [] 1377075 2706176 5 287 AM 101 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 1377075 2706176 61 5 65 287 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1377075 2706176 61 5 65 101 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1377075 2706176 61 5 101 287 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 1377075 2706176 61 5 65 287 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 1377075 2706176 61 5 65 101 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 1377075 2706176 61 5 101 287 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n9 : PLift (Inv 1512525 2968064 67 → NodeOK 2 C2 1512525 67 5) := by
   have h0 : hd 2 1512525 2968064 67 5 71 265 = true := by decide +kernel
   have c0 : rl 2 C2 [] 1512525 2968064 5 91 AM 71 = true := by decide +kernel
   have c1 : rl 2 C2 [] 1512525 2968064 5 127 AM 91 = true := by decide +kernel
   have c2 : rl 2 C2 [] 1512525 2968064 5 265 AM 127 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 1512525 2968064 67 5 71 265 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1512525 2968064 67 5 71 91 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1512525 2968064 67 5 91 127 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 1512525 2968064 67 5 127 265 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 1512525 2968064 67 5 71 265 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 1512525 2968064 67 5 71 91 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 1512525 2968064 67 5 91 127 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 1512525 2968064 67 5 127 265 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n10 : PLift (Inv 22575 43648 43 → NodeOK 2 C2 22575 43 6) := by
   have h0 : hd 2 22575 43648 43 6 47 179 = true := by decide +kernel
   have c0 : rl 2 C2 [(1377075, 2706176, 61, 5), (1512525, 2968064, 67, 5)] 22575 43648 6 73 AM 47 = true := by decide +kernel
   have c1 : rl 2 C2 [] 22575 43648 6 83 AM 73 = true := by decide +kernel
   have c2 : rl 2 C2 [] 22575 43648 6 179 AM 83 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 22575 43648 43 6 47 179 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(1377075, 2706176, 61, 5), (1512525, 2968064, 67, 5)] (xs_cons e2n8.down (xs_cons e2n9.down (xs_nil 2 C2))) 22575 43648 43 6 47 73 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 22575 43648 43 6 73 83 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 22575 43648 43 6 83 179 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 22575 43648 43 6 47 179 hI h0
+    (range_join (rlR 2 C2 [(1377075, 2706176, 61, 5), (1512525, 2968064, 67, 5)] (xs_cons e2n8.down (xs_cons e2n9.down (xs_nil 2 C2))) 22575 43648 43 6 47 73 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 22575 43648 43 6 73 83 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 22575 43648 43 6 83 179 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n11 : PLift (Inv 32025 61504 61 → NodeOK 2 C2 32025 61 6) := by
   have h0 : hd 2 32025 61504 61 6 65 149 = true := by decide +kernel
   have c0 : rl 2 C2 [] 32025 61504 6 73 AM 65 = true := by decide +kernel
   have c1 : rl 2 C2 [] 32025 61504 6 149 AM 73 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 32025 61504 61 6 65 149 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 32025 61504 61 6 65 73 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 32025 61504 61 6 73 149 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 32025 61504 61 6 65 149 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 32025 61504 61 6 65 73 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 32025 61504 61 6 73 149 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n12 : PLift (Inv 525 992 7 → NodeOK 2 C2 525 7 7) := by
   have h0 : hd 2 525 992 7 7 19 125 = true := by decide +kernel
   have c0 : rl 2 C2 [(441525, 864032, 29, 6), (643125, 1250912, 35, 6), (19425, 37696, 37, 6), (882525, 1709216, 41, 6), (22575, 43648, 43, 6)] 525 992 7 59 AM 19 = true := by decide +kernel
   have c1 : rl 2 C2 [(32025, 61504, 61, 6)] 525 992 7 67 AM 59 = true := by decide +kernel
   have c2 : rl 2 C2 [] 525 992 7 77 AM 67 = true := by decide +kernel
   have c3 : rl 2 C2 [] 525 992 7 125 AM 77 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 525 992 7 7 19 125 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(441525, 864032, 29, 6), (643125, 1250912, 35, 6), (19425, 37696, 37, 6), (882525, 1709216, 41, 6), (22575, 43648, 43, 6)] (xs_cons e2n0.down (xs_cons e2n1.down (xs_cons e2n6.down (xs_cons e2n7.down (xs_cons e2n10.down (xs_nil 2 C2)))))) 525 992 7 7 19 59 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [(32025, 61504, 61, 6)] (xs_cons e2n11.down (xs_nil 2 C2)) 525 992 7 7 59 67 hI c1)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 525 992 7 7 67 77 hI c2)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 525 992 7 7 77 125 hI c3))))⟩
+  exact ⟨fun hI => head_sound 2 C2 525 992 7 7 19 125 hI h0
+    (range_join (rlR 2 C2 [(441525, 864032, 29, 6), (643125, 1250912, 35, 6), (19425, 37696, 37, 6), (882525, 1709216, 41, 6), (22575, 43648, 43, 6)] (xs_cons e2n0.down (xs_cons e2n1.down (xs_cons e2n6.down (xs_cons e2n7.down (xs_cons e2n10.down (xs_nil 2 C2)))))) 525 992 7 7 19 59 hI c0)
+      (range_join (rlR 2 C2 [(32025, 61504, 61, 6)] (xs_cons e2n11.down (xs_nil 2 C2)) 525 992 7 7 59 67 hI c1)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 525 992 7 7 67 77 hI c2)
+      (rlR 2 C2 [] (xs_nil 2 C2) 525 992 7 7 77 125 hI c3))))⟩
 
-set_option maxHeartbeats 0 in
 def e2n13 : PLift (Inv 117975 230888 13 → NodeOK 2 C2 117975 13 6) := by
   have h0 : hd 2 117975 230888 13 6 47 281 = true := by decide +kernel
   have c0 : rl 2 C2 [] 117975 230888 6 67 AM 47 = true := by decide +kernel
@@ -1212,431 +1190,379 @@ def e2n13 : PLift (Inv 117975 230888 13 → NodeOK 2 C2 117975 13 6) := by
   have c3 : rl 2 C2 [] 117975 230888 6 97 AM 85 = true := by decide +kernel
   have c4 : rl 2 C2 [] 117975 230888 6 157 AM 97 = true := by decide +kernel
   have c5 : rl 2 C2 [] 117975 230888 6 281 AM 157 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 117975 230888 13 6 47 281 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 117975 230888 13 6 47 67 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 117975 230888 13 6 67 73 hI c1)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 117975 230888 13 6 73 85 hI c2)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 117975 230888 13 6 85 97 hI c3)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 117975 230888 13 6 97 157 hI c4)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 117975 230888 13 6 157 281 hI c5))))))⟩
+  exact ⟨fun hI => head_sound 2 C2 117975 230888 13 6 47 281 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 117975 230888 13 6 47 67 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 117975 230888 13 6 67 73 hI c1)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 117975 230888 13 6 73 85 hI c2)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 117975 230888 13 6 85 97 hI c3)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 117975 230888 13 6 97 157 hI c4)
+      (rlR 2 C2 [] (xs_nil 2 C2) 117975 230888 13 6 157 281 hI c5))))))⟩
 
-set_option maxHeartbeats 0 in
 def e2n14 : PLift (Inv 2622675 5063044 17 → NodeOK 2 C2 2622675 17 6) := by
   have h0 : hd 2 2622675 5063044 17 6 29 173 = true := by decide +kernel
   have c0 : rl 2 C2 [] 2622675 5063044 6 85 AM 29 = true := by decide +kernel
   have c1 : rl 2 C2 [] 2622675 5063044 6 173 AM 85 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 2622675 5063044 17 6 29 173 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 2622675 5063044 17 6 29 85 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 2622675 5063044 17 6 85 173 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 2622675 5063044 17 6 29 173 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 2622675 5063044 17 6 29 85 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 2622675 5063044 17 6 85 173 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n15 : PLift (Inv 9075 16492 11 → NodeOK 2 C2 9075 11 7) := by
   have h0 : hd 2 9075 16492 11 7 13 77 = true := by decide +kernel
   have c0 : rl 2 C2 [(117975, 230888, 13, 6), (2622675, 5063044, 17, 6)] 9075 16492 7 37 AM 13 = true := by decide +kernel
   have c1 : rl 2 C2 [] 9075 16492 7 77 AM 37 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 9075 16492 11 7 13 77 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(117975, 230888, 13, 6), (2622675, 5063044, 17, 6)] (xs_cons e2n13.down (xs_cons e2n14.down (xs_nil 2 C2))) 9075 16492 11 7 13 37 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 9075 16492 11 7 37 77 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 9075 16492 11 7 13 77 hI h0
+    (range_join (rlR 2 C2 [(117975, 230888, 13, 6), (2622675, 5063044, 17, 6)] (xs_cons e2n13.down (xs_cons e2n14.down (xs_nil 2 C2))) 9075 16492 11 7 13 37 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 9075 16492 11 7 37 77 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n16 : PLift (Inv 975 1736 13 → NodeOK 2 C2 975 13 7) := by
   have h0 : hd 2 975 1736 13 7 17 61 = true := by decide +kernel
   have c0 : rl 2 C2 [] 975 1736 7 19 AM 17 = true := by decide +kernel
   have c1 : rl 2 C2 [] 975 1736 7 61 AM 19 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 975 1736 13 7 17 61 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 975 1736 13 7 17 19 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 975 1736 13 7 19 61 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 975 1736 13 7 17 61 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 975 1736 13 7 17 19 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 975 1736 13 7 19 61 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n17 : PLift (Inv 75 124 5 → NodeOK 2 C2 75 5 8) := by
   have h0 : hd 2 75 124 5 8 7 43 = true := by decide +kernel
   have c0 : rl 2 C2 [(525, 992, 7, 7), (9075, 16492, 11, 7), (975, 1736, 13, 7)] 75 124 8 17 AM 7 = true := by decide +kernel
   have c1 : rl 2 C2 [] 75 124 8 43 AM 17 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 75 124 5 8 7 43 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(525, 992, 7, 7), (9075, 16492, 11, 7), (975, 1736, 13, 7)] (xs_cons e2n12.down (xs_cons e2n15.down (xs_cons e2n16.down (xs_nil 2 C2)))) 75 124 5 8 7 17 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 75 124 5 8 17 43 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 75 124 5 8 7 43 hI h0
+    (range_join (rlR 2 C2 [(525, 992, 7, 7), (9075, 16492, 11, 7), (975, 1736, 13, 7)] (xs_cons e2n12.down (xs_cons e2n15.down (xs_cons e2n16.down (xs_nil 2 C2)))) 75 124 5 8 7 17 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 75 124 5 8 17 43 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n18 : PLift (Inv 406875 799744 31 → NodeOK 2 C2 406875 31 6) := by
   have h0 : hd 2 406875 799744 31 6 59 347 = true := by decide +kernel
   have c0 : rl 2 C2 [] 406875 799744 6 127 AM 59 = true := by decide +kernel
   have c1 : rl 2 C2 [] 406875 799744 6 163 AM 127 = true := by decide +kernel
   have c2 : rl 2 C2 [] 406875 799744 6 347 AM 163 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 406875 799744 31 6 59 347 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 406875 799744 31 6 59 127 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 406875 799744 31 6 127 163 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 406875 799744 31 6 163 347 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 406875 799744 31 6 59 347 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 406875 799744 31 6 59 127 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 406875 799744 31 6 127 163 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 406875 799744 31 6 163 347 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n19 : PLift (Inv 485625 949696 37 → NodeOK 2 C2 485625 37 6) := by
   have h0 : hd 2 485625 949696 37 6 47 269 = true := by decide +kernel
   have c0 : rl 2 C2 [] 485625 949696 6 85 AM 47 = true := by decide +kernel
   have c1 : rl 2 C2 [] 485625 949696 6 103 AM 85 = true := by decide +kernel
   have c2 : rl 2 C2 [] 485625 949696 6 269 AM 103 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 485625 949696 37 6 47 269 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 485625 949696 37 6 47 85 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 485625 949696 37 6 85 103 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 485625 949696 37 6 103 269 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 485625 949696 37 6 47 269 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 485625 949696 37 6 47 85 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 485625 949696 37 6 85 103 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 485625 949696 37 6 103 269 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n20 : PLift (Inv 564375 1099648 43 → NodeOK 2 C2 564375 43 6) := by
   have h0 : hd 2 564375 1099648 43 6 47 233 = true := by decide +kernel
   have c0 : rl 2 C2 [] 564375 1099648 6 67 AM 47 = true := by decide +kernel
   have c1 : rl 2 C2 [] 564375 1099648 6 91 AM 67 = true := by decide +kernel
   have c2 : rl 2 C2 [] 564375 1099648 6 233 AM 91 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 564375 1099648 43 6 47 233 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 564375 1099648 43 6 47 67 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 564375 1099648 43 6 67 91 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 564375 1099648 43 6 91 233 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 564375 1099648 43 6 47 233 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 564375 1099648 43 6 47 67 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 564375 1099648 43 6 67 91 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 564375 1099648 43 6 91 233 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n21 : PLift (Inv 13125 24992 7 → NodeOK 2 C2 13125 7 7) := by
   have h0 : hd 2 13125 24992 7 7 23 145 = true := by decide +kernel
   have c0 : rl 2 C2 [(406875, 799744, 31, 6), (485625, 949696, 37, 6), (564375, 1099648, 43, 6)] 13125 24992 7 61 AM 23 = true := by decide +kernel
   have c1 : rl 2 C2 [] 13125 24992 7 67 AM 61 = true := by decide +kernel
   have c2 : rl 2 C2 [] 13125 24992 7 145 AM 67 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 13125 24992 7 7 23 145 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(406875, 799744, 31, 6), (485625, 949696, 37, 6), (564375, 1099648, 43, 6)] (xs_cons e2n18.down (xs_cons e2n19.down (xs_cons e2n20.down (xs_nil 2 C2)))) 13125 24992 7 7 23 61 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 13125 24992 7 7 61 67 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 13125 24992 7 7 67 145 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 13125 24992 7 7 23 145 hI h0
+    (range_join (rlR 2 C2 [(406875, 799744, 31, 6), (485625, 949696, 37, 6), (564375, 1099648, 43, 6)] (xs_cons e2n18.down (xs_cons e2n19.down (xs_cons e2n20.down (xs_nil 2 C2)))) 13125 24992 7 7 23 61 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 13125 24992 7 7 61 67 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 13125 24992 7 7 67 145 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n22 : PLift (Inv 24375 43736 13 → NodeOK 2 C2 24375 13 7) := by
   have h0 : hd 2 24375 43736 13 7 17 65 = true := by decide +kernel
   have c0 : rl 2 C2 [] 24375 43736 7 37 AM 17 = true := by decide +kernel
   have c1 : rl 2 C2 [] 24375 43736 7 65 AM 37 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 24375 43736 13 7 17 65 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 24375 43736 13 7 17 37 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 24375 43736 13 7 37 65 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 24375 43736 13 7 17 65 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 24375 43736 13 7 17 37 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 24375 43736 13 7 37 65 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n23 : PLift (Inv 1875 3124 5 → NodeOK 2 C2 1875 5 8) := by
   have h0 : hd 2 1875 3124 5 8 7 47 = true := by decide +kernel
   have c0 : rl 2 C2 [(13125, 24992, 7, 7), (24375, 43736, 13, 7)] 1875 3124 8 47 AM 7 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 1875 3124 5 8 7 47 hI (by norm_num) h0
-    (rlR 2 C2 (by norm_num) [(13125, 24992, 7, 7), (24375, 43736, 13, 7)] (xs_cons e2n21.down (xs_cons e2n22.down (xs_nil 2 C2))) 1875 3124 5 8 7 47 hI c0)⟩
+  exact ⟨fun hI => head_sound 2 C2 1875 3124 5 8 7 47 hI h0
+    (rlR 2 C2 [(13125, 24992, 7, 7), (24375, 43736, 13, 7)] (xs_cons e2n21.down (xs_cons e2n22.down (xs_nil 2 C2))) 1875 3124 5 8 7 47 hI c0)⟩
 
-set_option maxHeartbeats 0 in
 def e2n24 : PLift (Inv 46875 78124 5 → NodeOK 2 C2 46875 5 8) := by
   have h0 : hd 2 46875 78124 5 8 7 47 = true := by decide +kernel
   have c0 : rl 2 C2 [] 46875 78124 8 11 AM 7 = true := by decide +kernel
   have c1 : rl 2 C2 [] 46875 78124 8 47 AM 11 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 46875 78124 5 8 7 47 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 46875 78124 5 8 7 11 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 46875 78124 5 8 11 47 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 46875 78124 5 8 7 47 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 46875 78124 5 8 7 11 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 46875 78124 5 8 11 47 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n25 : PLift (Inv 3 4 3 → NodeOK 2 C2 3 3 9) := by
   have h0 : hd 2 3 4 3 9 5 23 = true := by decide +kernel
   have c0 : rl 2 C2 [(75, 124, 5, 8), (1875, 3124, 5, 8), (46875, 78124, 5, 8)] 3 4 9 7 AM 5 = true := by decide +kernel
   have c1 : rl 2 C2 [] 3 4 9 11 AM 7 = true := by decide +kernel
   have c2 : rl 2 C2 [] 3 4 9 23 AM 11 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 3 4 3 9 5 23 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(75, 124, 5, 8), (1875, 3124, 5, 8), (46875, 78124, 5, 8)] (xs_cons e2n17.down (xs_cons e2n23.down (xs_cons e2n24.down (xs_nil 2 C2)))) 3 4 3 9 5 7 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 3 4 3 9 7 11 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 3 4 3 9 11 23 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 3 4 3 9 5 23 hI h0
+    (range_join (rlR 2 C2 [(75, 124, 5, 8), (1875, 3124, 5, 8), (46875, 78124, 5, 8)] (xs_cons e2n17.down (xs_cons e2n23.down (xs_cons e2n24.down (xs_nil 2 C2)))) 3 4 3 9 5 7 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 3 4 3 9 7 11 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 3 4 3 9 11 23 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n26 : PLift (Inv 65025 123721 17 → NodeOK 2 C2 65025 17 7) := by
   have h0 : hd 2 65025 123721 17 7 23 143 = true := by decide +kernel
   have c0 : rl 2 C2 [] 65025 123721 7 53 AM 23 = true := by decide +kernel
   have c1 : rl 2 C2 [] 65025 123721 7 143 AM 53 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 65025 123721 17 7 23 143 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 65025 123721 17 7 23 53 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 65025 123721 17 7 53 143 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 65025 123721 17 7 23 143 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 65025 123721 17 7 23 53 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 65025 123721 17 7 53 143 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n27 : PLift (Inv 119025 222859 23 → NodeOK 2 C2 119025 23 7) := by
   have h0 : hd 2 119025 222859 23 7 25 107 = true := by decide +kernel
   have c0 : rl 2 C2 [] 119025 222859 7 43 AM 25 = true := by decide +kernel
   have c1 : rl 2 C2 [] 119025 222859 7 107 AM 43 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 119025 222859 23 7 25 107 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 119025 222859 23 7 25 43 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 119025 222859 23 7 43 107 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 119025 222859 23 7 25 107 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 119025 222859 23 7 25 43 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 119025 222859 23 7 43 107 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n28 : PLift (Inv 225 403 5 → NodeOK 2 C2 225 5 8) := by
   have h0 : hd 2 225 403 5 8 11 77 = true := by decide +kernel
   have c0 : rl 2 C2 [(65025, 123721, 17, 7), (119025, 222859, 23, 7)] 225 403 8 35 AM 11 = true := by decide +kernel
   have c1 : rl 2 C2 [] 225 403 8 47 AM 35 = true := by decide +kernel
   have c2 : rl 2 C2 [] 225 403 8 77 AM 47 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 225 403 5 8 11 77 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(65025, 123721, 17, 7), (119025, 222859, 23, 7)] (xs_cons e2n26.down (xs_cons e2n27.down (xs_nil 2 C2))) 225 403 5 8 11 35 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 225 403 5 8 35 47 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 225 403 5 8 47 77 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 225 403 5 8 11 77 hI h0
+    (range_join (rlR 2 C2 [(65025, 123721, 17, 7), (119025, 222859, 23, 7)] (xs_cons e2n26.down (xs_cons e2n27.down (xs_nil 2 C2))) 225 403 5 8 11 35 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 225 403 5 8 35 47 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 225 403 5 8 47 77 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n29 : PLift (Inv 5625 10153 5 → NodeOK 2 C2 5625 5 8) := by
   have h0 : hd 2 5625 10153 5 8 11 79 = true := by decide +kernel
   have c0 : rl 2 C2 [] 5625 10153 8 31 AM 11 = true := by decide +kernel
   have c1 : rl 2 C2 [] 5625 10153 8 55 AM 31 = true := by decide +kernel
   have c2 : rl 2 C2 [] 5625 10153 8 79 AM 55 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 5625 10153 5 8 11 79 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 5625 10153 5 8 11 31 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 5625 10153 5 8 31 55 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 5625 10153 5 8 55 79 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 5625 10153 5 8 11 79 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 5625 10153 5 8 11 31 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 5625 10153 5 8 31 55 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 5625 10153 5 8 55 79 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n30 : PLift (Inv 63 104 7 → NodeOK 2 C2 63 7 8) := by
   have h0 : hd 2 63 104 7 8 11 43 = true := by decide +kernel
   have c0 : rl 2 C2 [] 63 104 8 17 AM 11 = true := by decide +kernel
   have c1 : rl 2 C2 [] 63 104 8 19 AM 17 = true := by decide +kernel
   have c2 : rl 2 C2 [] 63 104 8 43 AM 19 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 63 104 7 8 11 43 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 63 104 7 8 11 17 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 63 104 7 8 17 19 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 63 104 7 8 19 43 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 63 104 7 8 11 43 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 63 104 7 8 11 17 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 63 104 7 8 17 19 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 63 104 7 8 19 43 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n31 : PLift (Inv 9 13 3 → NodeOK 2 C2 9 3 9) := by
   have h0 : hd 2 9 13 3 9 5 29 = true := by decide +kernel
   have c0 : rl 2 C2 [(225, 403, 5, 8), (5625, 10153, 5, 8)] 9 13 9 7 AM 5 = true := by decide +kernel
   have c1 : rl 2 C2 [(63, 104, 7, 8)] 9 13 9 11 AM 7 = true := by decide +kernel
   have c2 : rl 2 C2 [] 9 13 9 29 AM 11 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 9 13 3 9 5 29 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(225, 403, 5, 8), (5625, 10153, 5, 8)] (xs_cons e2n28.down (xs_cons e2n29.down (xs_nil 2 C2))) 9 13 3 9 5 7 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [(63, 104, 7, 8)] (xs_cons e2n30.down (xs_nil 2 C2)) 9 13 3 9 7 11 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 9 13 3 9 11 29 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 9 13 3 9 5 29 hI h0
+    (range_join (rlR 2 C2 [(225, 403, 5, 8), (5625, 10153, 5, 8)] (xs_cons e2n28.down (xs_cons e2n29.down (xs_nil 2 C2))) 9 13 3 9 5 7 hI c0)
+      (range_join (rlR 2 C2 [(63, 104, 7, 8)] (xs_cons e2n30.down (xs_nil 2 C2)) 9 13 3 9 7 11 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 9 13 3 9 11 29 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n32 : PLift (Inv 54621 98240 17 → NodeOK 2 C2 54621 17 7) := by
   have h0 : hd 2 54621 98240 17 7 19 67 = true := by decide +kernel
   have c0 : rl 2 C2 [] 54621 98240 7 37 AM 19 = true := by decide +kernel
   have c1 : rl 2 C2 [] 54621 98240 7 67 AM 37 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 54621 98240 17 7 19 67 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 54621 98240 17 7 19 37 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 54621 98240 17 7 37 67 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 54621 98240 17 7 19 67 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 54621 98240 17 7 19 37 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 54621 98240 17 7 37 67 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n33 : PLift (Inv 189 320 7 → NodeOK 2 C2 189 7 8) := by
   have h0 : hd 2 189 320 7 8 11 49 = true := by decide +kernel
   have c0 : rl 2 C2 [(54621, 98240, 17, 7)] 189 320 8 19 AM 11 = true := by decide +kernel
   have c1 : rl 2 C2 [] 189 320 8 49 AM 19 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 189 320 7 8 11 49 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(54621, 98240, 17, 7)] (xs_cons e2n32.down (xs_nil 2 C2)) 189 320 7 8 11 19 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 189 320 7 8 19 49 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 189 320 7 8 11 49 hI h0
+    (range_join (rlR 2 C2 [(54621, 98240, 17, 7)] (xs_cons e2n32.down (xs_nil 2 C2)) 189 320 7 8 11 19 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 189 320 7 8 19 49 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n34 : PLift (Inv 27 40 3 → NodeOK 2 C2 27 3 9) := by
   have h0 : hd 2 27 40 3 9 5 31 = true := by decide +kernel
   have c0 : rl 2 C2 [] 27 40 9 7 AM 5 = true := by decide +kernel
   have c1 : rl 2 C2 [(189, 320, 7, 8)] 27 40 9 11 AM 7 = true := by decide +kernel
   have c2 : rl 2 C2 [] 27 40 9 13 AM 11 = true := by decide +kernel
   have c3 : rl 2 C2 [] 27 40 9 31 AM 13 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 27 40 3 9 5 31 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 27 40 3 9 5 7 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [(189, 320, 7, 8)] (xs_cons e2n33.down (xs_nil 2 C2)) 27 40 3 9 7 11 hI c1)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 27 40 3 9 11 13 hI c2)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 27 40 3 9 13 31 hI c3))))⟩
+  exact ⟨fun hI => head_sound 2 C2 27 40 3 9 5 31 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 27 40 3 9 5 7 hI c0)
+      (range_join (rlR 2 C2 [(189, 320, 7, 8)] (xs_cons e2n33.down (xs_nil 2 C2)) 27 40 3 9 7 11 hI c1)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 27 40 3 9 11 13 hI c2)
+      (rlR 2 C2 [] (xs_nil 2 C2) 27 40 3 9 13 31 hI c3))))⟩
 
-set_option maxHeartbeats 0 in
 def e2n35 : PLift (Inv 2025 3751 5 → NodeOK 2 C2 2025 5 8) := by
   have h0 : hd 2 2025 3751 5 8 13 107 = true := by decide +kernel
   have c0 : rl 2 C2 [] 2025 3751 8 37 AM 13 = true := by decide +kernel
   have c1 : rl 2 C2 [] 2025 3751 8 41 AM 37 = true := by decide +kernel
   have c2 : rl 2 C2 [] 2025 3751 8 61 AM 41 = true := by decide +kernel
   have c3 : rl 2 C2 [] 2025 3751 8 107 AM 61 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 2025 3751 5 8 13 107 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 2025 3751 5 8 13 37 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 2025 3751 5 8 37 41 hI c1)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 2025 3751 5 8 41 61 hI c2)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 2025 3751 5 8 61 107 hI c3))))⟩
+  exact ⟨fun hI => head_sound 2 C2 2025 3751 5 8 13 107 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 2025 3751 5 8 13 37 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 2025 3751 5 8 37 41 hI c1)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 2025 3751 5 8 41 61 hI c2)
+      (rlR 2 C2 [] (xs_nil 2 C2) 2025 3751 5 8 61 107 hI c3))))⟩
 
-set_option maxHeartbeats 0 in
 def e2n36 : PLift (Inv 163863 297176 17 → NodeOK 2 C2 163863 17 7) := by
   have h0 : hd 2 163863 297176 17 7 19 73 = true := by decide +kernel
   have c0 : rl 2 C2 [] 163863 297176 7 29 AM 19 = true := by decide +kernel
   have c1 : rl 2 C2 [] 163863 297176 7 73 AM 29 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 163863 297176 17 7 19 73 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 163863 297176 17 7 19 29 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 163863 297176 17 7 29 73 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 163863 297176 17 7 19 73 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 163863 297176 17 7 19 29 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 163863 297176 17 7 29 73 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n37 : PLift (Inv 567 968 7 → NodeOK 2 C2 567 7 8) := by
   have h0 : hd 2 567 968 7 8 11 53 = true := by decide +kernel
   have c0 : rl 2 C2 [(163863, 297176, 17, 7)] 567 968 8 31 AM 11 = true := by decide +kernel
   have c1 : rl 2 C2 [] 567 968 8 53 AM 31 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 567 968 7 8 11 53 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(163863, 297176, 17, 7)] (xs_cons e2n36.down (xs_nil 2 C2)) 567 968 7 8 11 31 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 567 968 7 8 31 53 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 567 968 7 8 11 53 hI h0
+    (range_join (rlR 2 C2 [(163863, 297176, 17, 7)] (xs_cons e2n36.down (xs_nil 2 C2)) 567 968 7 8 11 31 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 567 968 7 8 31 53 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n38 : PLift (Inv 81 121 3 → NodeOK 2 C2 81 3 9) := by
   have h0 : hd 2 81 121 3 9 5 35 = true := by decide +kernel
   have c0 : rl 2 C2 [(2025, 3751, 5, 8)] 81 121 9 7 AM 5 = true := by decide +kernel
   have c1 : rl 2 C2 [(567, 968, 7, 8)] 81 121 9 11 AM 7 = true := by decide +kernel
   have c2 : rl 2 C2 [] 81 121 9 35 AM 11 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 81 121 3 9 5 35 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(2025, 3751, 5, 8)] (xs_cons e2n35.down (xs_nil 2 C2)) 81 121 3 9 5 7 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [(567, 968, 7, 8)] (xs_cons e2n37.down (xs_nil 2 C2)) 81 121 3 9 7 11 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 81 121 3 9 11 35 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 81 121 3 9 5 35 hI h0
+    (range_join (rlR 2 C2 [(2025, 3751, 5, 8)] (xs_cons e2n35.down (xs_nil 2 C2)) 81 121 3 9 5 7 hI c0)
+      (range_join (rlR 2 C2 [(567, 968, 7, 8)] (xs_cons e2n37.down (xs_nil 2 C2)) 81 121 3 9 7 11 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 81 121 3 9 11 35 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n39 : PLift (Inv 6075 11284 5 → NodeOK 2 C2 6075 5 8) := by
   have h0 : hd 2 6075 11284 5 8 17 109 = true := by decide +kernel
   have c0 : rl 2 C2 [] 6075 11284 8 43 AM 17 = true := by decide +kernel
   have c1 : rl 2 C2 [] 6075 11284 8 109 AM 43 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 6075 11284 5 8 17 109 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 6075 11284 5 8 17 43 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 6075 11284 5 8 43 109 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 6075 11284 5 8 17 109 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 6075 11284 5 8 17 43 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 6075 11284 5 8 43 109 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n40 : PLift (Inv 243 364 3 → NodeOK 2 C2 243 3 9) := by
   have h0 : hd 2 243 364 3 9 5 35 = true := by decide +kernel
   have c0 : rl 2 C2 [(6075, 11284, 5, 8)] 243 364 9 35 AM 5 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 243 364 3 9 5 35 hI (by norm_num) h0
-    (rlR 2 C2 (by norm_num) [(6075, 11284, 5, 8)] (xs_cons e2n39.down (xs_nil 2 C2)) 243 364 3 9 5 35 hI c0)⟩
+  exact ⟨fun hI => head_sound 2 C2 243 364 3 9 5 35 hI h0
+    (rlR 2 C2 [(6075, 11284, 5, 8)] (xs_cons e2n39.down (xs_nil 2 C2)) 243 364 3 9 5 35 hI c0)⟩
 
-set_option maxHeartbeats 0 in
 def e2n41 : PLift (Inv 18225 33883 5 → NodeOK 2 C2 18225 5 8) := by
   have h0 : hd 2 18225 33883 5 8 17 113 = true := by decide +kernel
   have c0 : rl 2 C2 [] 18225 33883 8 55 AM 17 = true := by decide +kernel
   have c1 : rl 2 C2 [] 18225 33883 8 113 AM 55 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 18225 33883 5 8 17 113 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 18225 33883 5 8 17 55 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 18225 33883 5 8 55 113 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 18225 33883 5 8 17 113 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 18225 33883 5 8 17 55 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 18225 33883 5 8 55 113 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n42 : PLift (Inv 729 1093 3 → NodeOK 2 C2 729 3 9) := by
   have h0 : hd 2 729 1093 3 9 5 35 = true := by decide +kernel
   have c0 : rl 2 C2 [(18225, 33883, 5, 8)] 729 1093 9 7 AM 5 = true := by decide +kernel
   have c1 : rl 2 C2 [] 729 1093 9 11 AM 7 = true := by decide +kernel
   have c2 : rl 2 C2 [] 729 1093 9 35 AM 11 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 729 1093 3 9 5 35 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [(18225, 33883, 5, 8)] (xs_cons e2n41.down (xs_nil 2 C2)) 729 1093 3 9 5 7 hI c0)
-      (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 729 1093 3 9 7 11 hI c1)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 729 1093 3 9 11 35 hI c2)))⟩
+  exact ⟨fun hI => head_sound 2 C2 729 1093 3 9 5 35 hI h0
+    (range_join (rlR 2 C2 [(18225, 33883, 5, 8)] (xs_cons e2n41.down (xs_nil 2 C2)) 729 1093 3 9 5 7 hI c0)
+      (range_join (rlR 2 C2 [] (xs_nil 2 C2) 729 1093 3 9 7 11 hI c1)
+      (rlR 2 C2 [] (xs_nil 2 C2) 729 1093 3 9 11 35 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e2n43 : PLift (Inv 2187 3280 3 → NodeOK 2 C2 2187 3 9) := by
   have h0 : hd 2 2187 3280 3 9 5 35 = true := by decide +kernel
   have c0 : rl 2 C2 [] 2187 3280 9 11 AM 5 = true := by decide +kernel
   have c1 : rl 2 C2 [] 2187 3280 9 35 AM 11 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 2187 3280 3 9 5 35 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 2187 3280 3 9 5 11 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 2187 3280 3 9 11 35 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 2187 3280 3 9 5 35 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 2187 3280 3 9 5 11 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 2187 3280 3 9 11 35 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2n44 : PLift (Inv 6561 9841 3 → NodeOK 2 C2 6561 3 9) := by
   have h0 : hd 2 6561 9841 3 9 5 35 = true := by decide +kernel
   have c0 : rl 2 C2 [] 6561 9841 9 11 AM 5 = true := by decide +kernel
   have c1 : rl 2 C2 [] 6561 9841 9 35 AM 11 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 2 C2 (by norm_num) 6561 9841 3 9 5 35 hI (by norm_num) h0
-    (range_join (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 6561 9841 3 9 5 11 hI c0)
-      (rlR 2 C2 (by norm_num) [] (xs_nil 2 C2) 6561 9841 3 9 11 35 hI c1))⟩
+  exact ⟨fun hI => head_sound 2 C2 6561 9841 3 9 5 35 hI h0
+    (range_join (rlR 2 C2 [] (xs_nil 2 C2) 6561 9841 3 9 5 11 hI c0)
+      (rlR 2 C2 [] (xs_nil 2 C2) 6561 9841 3 9 11 35 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e2r1 : PLift (NodeOK 2 C2 (3 ^ 1) 3 9) := by
-  have hI := root_inv 1 4 (by norm_num) (by norm_num)
+  have hI := root_inv 1 4 (by norm_num)
   rw [show (3 : ℕ) ^ 1 = 3 by norm_num] at hI ⊢
   exact ⟨e2n25.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e2r2 : PLift (NodeOK 2 C2 (3 ^ 2) 3 9) := by
-  have hI := root_inv 2 13 (by norm_num) (by norm_num)
+  have hI := root_inv 2 13 (by norm_num)
   rw [show (3 : ℕ) ^ 2 = 9 by norm_num] at hI ⊢
   exact ⟨e2n31.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e2r3 : PLift (NodeOK 2 C2 (3 ^ 3) 3 9) := by
-  have hI := root_inv 3 40 (by norm_num) (by norm_num)
+  have hI := root_inv 3 40 (by norm_num)
   rw [show (3 : ℕ) ^ 3 = 27 by norm_num] at hI ⊢
   exact ⟨e2n34.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e2r4 : PLift (NodeOK 2 C2 (3 ^ 4) 3 9) := by
-  have hI := root_inv 4 121 (by norm_num) (by norm_num)
+  have hI := root_inv 4 121 (by norm_num)
   rw [show (3 : ℕ) ^ 4 = 81 by norm_num] at hI ⊢
   exact ⟨e2n38.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e2r5 : PLift (NodeOK 2 C2 (3 ^ 5) 3 9) := by
-  have hI := root_inv 5 364 (by norm_num) (by norm_num)
+  have hI := root_inv 5 364 (by norm_num)
   rw [show (3 : ℕ) ^ 5 = 243 by norm_num] at hI ⊢
   exact ⟨e2n40.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e2r6 : PLift (NodeOK 2 C2 (3 ^ 6) 3 9) := by
-  have hI := root_inv 6 1093 (by norm_num) (by norm_num)
+  have hI := root_inv 6 1093 (by norm_num)
   rw [show (3 : ℕ) ^ 6 = 729 by norm_num] at hI ⊢
   exact ⟨e2n42.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e2r7 : PLift (NodeOK 2 C2 (3 ^ 7) 3 9) := by
-  have hI := root_inv 7 3280 (by norm_num) (by norm_num)
+  have hI := root_inv 7 3280 (by norm_num)
   rw [show (3 : ℕ) ^ 7 = 2187 by norm_num] at hI ⊢
   exact ⟨e2n43.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e2r8 : PLift (NodeOK 2 C2 (3 ^ 8) 3 9) := by
-  have hI := root_inv 8 9841 (by norm_num) (by norm_num)
+  have hI := root_inv 8 9841 (by norm_num)
   rw [show (3 : ℕ) ^ 8 = 6561 by norm_num] at hI ⊢
   exact ⟨e2n44.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e2r9 : PLift (NodeOK 2 C2 (3 ^ 9) 3 9) := by
   have h : node 2 C2 12 (3 ^ 9) 29524 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 9 29524 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 9 29524 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r10 : PLift (NodeOK 2 C2 (3 ^ 10) 3 9) := by
   have h : node 2 C2 12 (3 ^ 10) 88573 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 10 88573 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 10 88573 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r11 : PLift (NodeOK 2 C2 (3 ^ 11) 3 9) := by
   have h : node 2 C2 12 (3 ^ 11) 265720 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 11 265720 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 11 265720 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r12 : PLift (NodeOK 2 C2 (3 ^ 12) 3 9) := by
   have h : node 2 C2 12 (3 ^ 12) 797161 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 12 797161 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 12 797161 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r13 : PLift (NodeOK 2 C2 (3 ^ 13) 3 9) := by
   have h : node 2 C2 12 (3 ^ 13) 2391484 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 13 2391484 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 13 2391484 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r14 : PLift (NodeOK 2 C2 (3 ^ 14) 3 9) := by
   have h : node 2 C2 12 (3 ^ 14) 7174453 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 14 7174453 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 14 7174453 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r15 : PLift (NodeOK 2 C2 (3 ^ 15) 3 9) := by
   have h : node 2 C2 12 (3 ^ 15) 21523360 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 15 21523360 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 15 21523360 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r16 : PLift (NodeOK 2 C2 (3 ^ 16) 3 9) := by
   have h : node 2 C2 12 (3 ^ 16) 64570081 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 16 64570081 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 16 64570081 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r17 : PLift (NodeOK 2 C2 (3 ^ 17) 3 9) := by
   have h : node 2 C2 12 (3 ^ 17) 193710244 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 17 193710244 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 17 193710244 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r18 : PLift (NodeOK 2 C2 (3 ^ 18) 3 9) := by
   have h : node 2 C2 12 (3 ^ 18) 581130733 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 18 581130733 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 18 581130733 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r19 : PLift (NodeOK 2 C2 (3 ^ 19) 3 9) := by
   have h : node 2 C2 12 (3 ^ 19) 1743392200 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 19 1743392200 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 19 1743392200 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r20 : PLift (NodeOK 2 C2 (3 ^ 20) 3 9) := by
   have h : node 2 C2 12 (3 ^ 20) 5230176601 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 20 5230176601 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 20 5230176601 h⟩
 
-set_option maxHeartbeats 0 in
 def e2r21 : PLift (NodeOK 2 C2 (3 ^ 21) 3 9) := by
   have h : node 2 C2 12 (3 ^ 21) 15690529804 3 9 = true := by decide +kernel
-  exact ⟨root_node 2 C2 (by norm_num) 21 15690529804 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 2 C2 21 15690529804 h⟩
 
 theorem ok2 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 →
     n.factorization 3 ∈ Finset.Icc 1 21 → sigma 1 n = 2 * n + 2 → ∃ b ∈ C2, b ∣ n :=
@@ -1646,7 +1572,6 @@ theorem ok2 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 �
 
 def C10 : List Nat := [9, 21]
 
-set_option maxHeartbeats 0 in
 def e10n0 : PLift (Inv 117975 230888 13 → NodeOK 10 C10 117975 13 6) := by
   have h0 : hd 10 117975 230888 13 6 47 281 = true := by decide +kernel
   have c0 : rl 10 C10 [] 117975 230888 6 67 AM 47 = true := by decide +kernel
@@ -1657,226 +1582,194 @@ def e10n0 : PLift (Inv 117975 230888 13 → NodeOK 10 C10 117975 13 6) := by
   have c5 : rl 10 C10 [] 117975 230888 6 127 AM 97 = true := by decide +kernel
   have c6 : rl 10 C10 [] 117975 230888 6 163 AM 127 = true := by decide +kernel
   have c7 : rl 10 C10 [] 117975 230888 6 281 AM 163 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 117975 230888 13 6 47 281 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 117975 230888 13 6 47 67 hI c0)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 117975 230888 13 6 67 73 hI c1)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 117975 230888 13 6 73 79 hI c2)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 117975 230888 13 6 79 85 hI c3)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 117975 230888 13 6 85 97 hI c4)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 117975 230888 13 6 97 127 hI c5)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 117975 230888 13 6 127 163 hI c6)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 117975 230888 13 6 163 281 hI c7))))))))⟩
+  exact ⟨fun hI => head_sound 10 C10 117975 230888 13 6 47 281 hI h0
+    (range_join (rlR 10 C10 [] (xs_nil 10 C10) 117975 230888 13 6 47 67 hI c0)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 117975 230888 13 6 67 73 hI c1)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 117975 230888 13 6 73 79 hI c2)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 117975 230888 13 6 79 85 hI c3)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 117975 230888 13 6 85 97 hI c4)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 117975 230888 13 6 97 127 hI c5)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 117975 230888 13 6 127 163 hI c6)
+      (rlR 10 C10 [] (xs_nil 10 C10) 117975 230888 13 6 163 281 hI c7))))))))⟩
 
-set_option maxHeartbeats 0 in
 def e10n1 : PLift (Inv 2622675 5063044 17 → NodeOK 10 C10 2622675 17 6) := by
   have h0 : hd 10 2622675 5063044 17 6 29 173 = true := by decide +kernel
   have c0 : rl 10 C10 [] 2622675 5063044 6 73 AM 29 = true := by decide +kernel
   have c1 : rl 10 C10 [] 2622675 5063044 6 173 AM 73 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 2622675 5063044 17 6 29 173 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 2622675 5063044 17 6 29 73 hI c0)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 2622675 5063044 17 6 73 173 hI c1))⟩
+  exact ⟨fun hI => head_sound 10 C10 2622675 5063044 17 6 29 173 hI h0
+    (range_join (rlR 10 C10 [] (xs_nil 10 C10) 2622675 5063044 17 6 29 73 hI c0)
+      (rlR 10 C10 [] (xs_nil 10 C10) 2622675 5063044 17 6 73 173 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e10n2 : PLift (Inv 9075 16492 11 → NodeOK 10 C10 9075 11 7) := by
   have h0 : hd 10 9075 16492 11 7 13 77 = true := by decide +kernel
   have c0 : rl 10 C10 [(117975, 230888, 13, 6), (2622675, 5063044, 17, 6)] 9075 16492 7 29 AM 13 = true := by decide +kernel
   have c1 : rl 10 C10 [] 9075 16492 7 77 AM 29 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 9075 16492 11 7 13 77 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [(117975, 230888, 13, 6), (2622675, 5063044, 17, 6)] (xs_cons e10n0.down (xs_cons e10n1.down (xs_nil 10 C10))) 9075 16492 11 7 13 29 hI c0)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 9075 16492 11 7 29 77 hI c1))⟩
+  exact ⟨fun hI => head_sound 10 C10 9075 16492 11 7 13 77 hI h0
+    (range_join (rlR 10 C10 [(117975, 230888, 13, 6), (2622675, 5063044, 17, 6)] (xs_cons e10n0.down (xs_cons e10n1.down (xs_nil 10 C10))) 9075 16492 11 7 13 29 hI c0)
+      (rlR 10 C10 [] (xs_nil 10 C10) 9075 16492 11 7 29 77 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e10n3 : PLift (Inv 281775 532952 17 → NodeOK 10 C10 281775 17 6) := by
   have h0 : hd 10 281775 532952 17 6 19 109 = true := by decide +kernel
   have c0 : rl 10 C10 [] 281775 532952 6 37 AM 19 = true := by decide +kernel
   have c1 : rl 10 C10 [] 281775 532952 6 55 AM 37 = true := by decide +kernel
   have c2 : rl 10 C10 [] 281775 532952 6 109 AM 55 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 281775 532952 17 6 19 109 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 281775 532952 17 6 19 37 hI c0)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 281775 532952 17 6 37 55 hI c1)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 281775 532952 17 6 55 109 hI c2)))⟩
+  exact ⟨fun hI => head_sound 10 C10 281775 532952 17 6 19 109 hI h0
+    (range_join (rlR 10 C10 [] (xs_nil 10 C10) 281775 532952 17 6 19 37 hI c0)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 281775 532952 17 6 37 55 hI c1)
+      (rlR 10 C10 [] (xs_nil 10 C10) 281775 532952 17 6 55 109 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e10n4 : PLift (Inv 18525 34720 19 → NodeOK 10 C10 18525 19 6) := by
   have h0 : hd 10 18525 34720 19 6 23 95 = true := by decide +kernel
   have c0 : rl 10 C10 [] 18525 34720 6 43 AM 23 = true := by decide +kernel
   have c1 : rl 10 C10 [] 18525 34720 6 65 AM 43 = true := by decide +kernel
   have c2 : rl 10 C10 [] 18525 34720 6 95 AM 65 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 18525 34720 19 6 23 95 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 18525 34720 19 6 23 43 hI c0)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 18525 34720 19 6 43 65 hI c1)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 18525 34720 19 6 65 95 hI c2)))⟩
+  exact ⟨fun hI => head_sound 10 C10 18525 34720 19 6 23 95 hI h0
+    (range_join (rlR 10 C10 [] (xs_nil 10 C10) 18525 34720 19 6 23 43 hI c0)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 18525 34720 19 6 43 65 hI c1)
+      (rlR 10 C10 [] (xs_nil 10 C10) 18525 34720 19 6 65 95 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e10n5 : PLift (Inv 975 1736 13 → NodeOK 10 C10 975 13 7) := by
   have h0 : hd 10 975 1736 13 7 17 61 = true := by decide +kernel
   have c0 : rl 10 C10 [(281775, 532952, 17, 6), (18525, 34720, 19, 6)] 975 1736 7 37 AM 17 = true := by decide +kernel
   have c1 : rl 10 C10 [] 975 1736 7 61 AM 37 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 975 1736 13 7 17 61 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [(281775, 532952, 17, 6), (18525, 34720, 19, 6)] (xs_cons e10n3.down (xs_cons e10n4.down (xs_nil 10 C10))) 975 1736 13 7 17 37 hI c0)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 975 1736 13 7 37 61 hI c1))⟩
+  exact ⟨fun hI => head_sound 10 C10 975 1736 13 7 17 61 hI h0
+    (range_join (rlR 10 C10 [(281775, 532952, 17, 6), (18525, 34720, 19, 6)] (xs_cons e10n3.down (xs_cons e10n4.down (xs_nil 10 C10))) 975 1736 13 7 17 37 hI c0)
+      (rlR 10 C10 [] (xs_nil 10 C10) 975 1736 13 7 37 61 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e10n6 : PLift (Inv 75 124 5 → NodeOK 10 C10 75 5 8) := by
   have h0 : hd 10 75 124 5 8 7 43 = true := by decide +kernel
   have c0 : rl 10 C10 [(9075, 16492, 11, 7), (975, 1736, 13, 7)] 75 124 8 17 AM 7 = true := by decide +kernel
   have c1 : rl 10 C10 [] 75 124 8 19 AM 17 = true := by decide +kernel
   have c2 : rl 10 C10 [] 75 124 8 43 AM 19 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 75 124 5 8 7 43 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [(9075, 16492, 11, 7), (975, 1736, 13, 7)] (xs_cons e10n2.down (xs_cons e10n5.down (xs_nil 10 C10))) 75 124 5 8 7 17 hI c0)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 75 124 5 8 17 19 hI c1)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 75 124 5 8 19 43 hI c2)))⟩
+  exact ⟨fun hI => head_sound 10 C10 75 124 5 8 7 43 hI h0
+    (range_join (rlR 10 C10 [(9075, 16492, 11, 7), (975, 1736, 13, 7)] (xs_cons e10n2.down (xs_cons e10n5.down (xs_nil 10 C10))) 75 124 5 8 7 17 hI c0)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 75 124 5 8 17 19 hI c1)
+      (rlR 10 C10 [] (xs_nil 10 C10) 75 124 5 8 19 43 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e10n7 : PLift (Inv 463125 874720 19 → NodeOK 10 C10 463125 19 6) := by
   have h0 : hd 10 463125 874720 19 6 23 107 = true := by decide +kernel
   have c0 : rl 10 C10 [] 463125 874720 6 65 AM 23 = true := by decide +kernel
   have c1 : rl 10 C10 [] 463125 874720 6 107 AM 65 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 463125 874720 19 6 23 107 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 463125 874720 19 6 23 65 hI c0)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 463125 874720 19 6 65 107 hI c1))⟩
+  exact ⟨fun hI => head_sound 10 C10 463125 874720 19 6 23 107 hI h0
+    (range_join (rlR 10 C10 [] (xs_nil 10 C10) 463125 874720 19 6 23 65 hI c0)
+      (rlR 10 C10 [] (xs_nil 10 C10) 463125 874720 19 6 65 107 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e10n8 : PLift (Inv 24375 43736 13 → NodeOK 10 C10 24375 13 7) := by
   have h0 : hd 10 24375 43736 13 7 17 65 = true := by decide +kernel
   have c0 : rl 10 C10 [(463125, 874720, 19, 6)] 24375 43736 7 23 AM 17 = true := by decide +kernel
   have c1 : rl 10 C10 [] 24375 43736 7 65 AM 23 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 24375 43736 13 7 17 65 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [(463125, 874720, 19, 6)] (xs_cons e10n7.down (xs_nil 10 C10)) 24375 43736 13 7 17 23 hI c0)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 24375 43736 13 7 23 65 hI c1))⟩
+  exact ⟨fun hI => head_sound 10 C10 24375 43736 13 7 17 65 hI h0
+    (range_join (rlR 10 C10 [(463125, 874720, 19, 6)] (xs_cons e10n7.down (xs_nil 10 C10)) 24375 43736 13 7 17 23 hI c0)
+      (rlR 10 C10 [] (xs_nil 10 C10) 24375 43736 13 7 23 65 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e10n9 : PLift (Inv 1875 3124 5 → NodeOK 10 C10 1875 5 8) := by
   have h0 : hd 10 1875 3124 5 8 7 47 = true := by decide +kernel
   have c0 : rl 10 C10 [(24375, 43736, 13, 7)] 1875 3124 8 23 AM 7 = true := by decide +kernel
   have c1 : rl 10 C10 [] 1875 3124 8 47 AM 23 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 1875 3124 5 8 7 47 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [(24375, 43736, 13, 7)] (xs_cons e10n8.down (xs_nil 10 C10)) 1875 3124 5 8 7 23 hI c0)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 1875 3124 5 8 23 47 hI c1))⟩
+  exact ⟨fun hI => head_sound 10 C10 1875 3124 5 8 7 47 hI h0
+    (range_join (rlR 10 C10 [(24375, 43736, 13, 7)] (xs_cons e10n8.down (xs_nil 10 C10)) 1875 3124 5 8 7 23 hI c0)
+      (rlR 10 C10 [] (xs_nil 10 C10) 1875 3124 5 8 23 47 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e10n10 : PLift (Inv 46875 78124 5 → NodeOK 10 C10 46875 5 8) := by
   have h0 : hd 10 46875 78124 5 8 7 47 = true := by decide +kernel
   have c0 : rl 10 C10 [] 46875 78124 8 13 AM 7 = true := by decide +kernel
   have c1 : rl 10 C10 [] 46875 78124 8 17 AM 13 = true := by decide +kernel
   have c2 : rl 10 C10 [] 46875 78124 8 47 AM 17 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 46875 78124 5 8 7 47 hI (by norm_num) h0
-    (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 46875 78124 5 8 7 13 hI c0)
-      (range_join (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 46875 78124 5 8 13 17 hI c1)
-      (rlR 10 C10 (by norm_num) [] (xs_nil 10 C10) 46875 78124 5 8 17 47 hI c2)))⟩
+  exact ⟨fun hI => head_sound 10 C10 46875 78124 5 8 7 47 hI h0
+    (range_join (rlR 10 C10 [] (xs_nil 10 C10) 46875 78124 5 8 7 13 hI c0)
+      (range_join (rlR 10 C10 [] (xs_nil 10 C10) 46875 78124 5 8 13 17 hI c1)
+      (rlR 10 C10 [] (xs_nil 10 C10) 46875 78124 5 8 17 47 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e10n11 : PLift (Inv 3 4 3 → NodeOK 10 C10 3 3 9) := by
   have h0 : hd 10 3 4 3 9 5 23 = true := by decide +kernel
   have c0 : rl 10 C10 [(75, 124, 5, 8), (1875, 3124, 5, 8), (46875, 78124, 5, 8)] 3 4 9 23 AM 5 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 10 C10 (by norm_num) 3 4 3 9 5 23 hI (by norm_num) h0
-    (rlR 10 C10 (by norm_num) [(75, 124, 5, 8), (1875, 3124, 5, 8), (46875, 78124, 5, 8)] (xs_cons e10n6.down (xs_cons e10n9.down (xs_cons e10n10.down (xs_nil 10 C10)))) 3 4 3 9 5 23 hI c0)⟩
+  exact ⟨fun hI => head_sound 10 C10 3 4 3 9 5 23 hI h0
+    (rlR 10 C10 [(75, 124, 5, 8), (1875, 3124, 5, 8), (46875, 78124, 5, 8)] (xs_cons e10n6.down (xs_cons e10n9.down (xs_cons e10n10.down (xs_nil 10 C10)))) 3 4 3 9 5 23 hI c0)⟩
 
-set_option maxHeartbeats 0 in
 def e10r1 : PLift (NodeOK 10 C10 (3 ^ 1) 3 9) := by
-  have hI := root_inv 1 4 (by norm_num) (by norm_num)
+  have hI := root_inv 1 4 (by norm_num)
   rw [show (3 : ℕ) ^ 1 = 3 by norm_num] at hI ⊢
   exact ⟨e10n11.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e10r2 : PLift (NodeOK 10 C10 (3 ^ 2) 3 9) := by
   have h : node 10 C10 12 (3 ^ 2) 13 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 2 13 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 2 13 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r3 : PLift (NodeOK 10 C10 (3 ^ 3) 3 9) := by
   have h : node 10 C10 12 (3 ^ 3) 40 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 3 40 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 3 40 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r4 : PLift (NodeOK 10 C10 (3 ^ 4) 3 9) := by
   have h : node 10 C10 12 (3 ^ 4) 121 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 4 121 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 4 121 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r5 : PLift (NodeOK 10 C10 (3 ^ 5) 3 9) := by
   have h : node 10 C10 12 (3 ^ 5) 364 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 5 364 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 5 364 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r6 : PLift (NodeOK 10 C10 (3 ^ 6) 3 9) := by
   have h : node 10 C10 12 (3 ^ 6) 1093 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 6 1093 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 6 1093 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r7 : PLift (NodeOK 10 C10 (3 ^ 7) 3 9) := by
   have h : node 10 C10 12 (3 ^ 7) 3280 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 7 3280 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 7 3280 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r8 : PLift (NodeOK 10 C10 (3 ^ 8) 3 9) := by
   have h : node 10 C10 12 (3 ^ 8) 9841 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 8 9841 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 8 9841 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r9 : PLift (NodeOK 10 C10 (3 ^ 9) 3 9) := by
   have h : node 10 C10 12 (3 ^ 9) 29524 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 9 29524 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 9 29524 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r10 : PLift (NodeOK 10 C10 (3 ^ 10) 3 9) := by
   have h : node 10 C10 12 (3 ^ 10) 88573 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 10 88573 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 10 88573 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r11 : PLift (NodeOK 10 C10 (3 ^ 11) 3 9) := by
   have h : node 10 C10 12 (3 ^ 11) 265720 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 11 265720 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 11 265720 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r12 : PLift (NodeOK 10 C10 (3 ^ 12) 3 9) := by
   have h : node 10 C10 12 (3 ^ 12) 797161 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 12 797161 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 12 797161 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r13 : PLift (NodeOK 10 C10 (3 ^ 13) 3 9) := by
   have h : node 10 C10 12 (3 ^ 13) 2391484 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 13 2391484 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 13 2391484 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r14 : PLift (NodeOK 10 C10 (3 ^ 14) 3 9) := by
   have h : node 10 C10 12 (3 ^ 14) 7174453 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 14 7174453 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 14 7174453 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r15 : PLift (NodeOK 10 C10 (3 ^ 15) 3 9) := by
   have h : node 10 C10 12 (3 ^ 15) 21523360 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 15 21523360 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 15 21523360 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r16 : PLift (NodeOK 10 C10 (3 ^ 16) 3 9) := by
   have h : node 10 C10 12 (3 ^ 16) 64570081 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 16 64570081 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 16 64570081 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r17 : PLift (NodeOK 10 C10 (3 ^ 17) 3 9) := by
   have h : node 10 C10 12 (3 ^ 17) 193710244 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 17 193710244 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 17 193710244 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r18 : PLift (NodeOK 10 C10 (3 ^ 18) 3 9) := by
   have h : node 10 C10 12 (3 ^ 18) 581130733 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 18 581130733 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 18 581130733 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r19 : PLift (NodeOK 10 C10 (3 ^ 19) 3 9) := by
   have h : node 10 C10 12 (3 ^ 19) 1743392200 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 19 1743392200 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 19 1743392200 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r20 : PLift (NodeOK 10 C10 (3 ^ 20) 3 9) := by
   have h : node 10 C10 12 (3 ^ 20) 5230176601 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 20 5230176601 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 20 5230176601 h⟩
 
-set_option maxHeartbeats 0 in
 def e10r21 : PLift (NodeOK 10 C10 (3 ^ 21) 3 9) := by
   have h : node 10 C10 12 (3 ^ 21) 15690529804 3 9 = true := by decide +kernel
-  exact ⟨root_node 10 C10 (by norm_num) 21 15690529804 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 10 C10 21 15690529804 h⟩
 
 theorem ok10 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 →
     n.factorization 3 ∈ Finset.Icc 1 21 → sigma 1 n = 2 * n + 10 → ∃ b ∈ C10, b ∣ n :=
@@ -1886,248 +1779,212 @@ theorem ok10 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 �
 
 def C22 : List Nat := [21, 57, 117, 195, 255]
 
-set_option maxHeartbeats 0 in
 def e22n0 : PLift (Inv 9075 16492 11 → NodeOK 22 C22 9075 11 7) := by
   have h0 : hd 22 9075 16492 11 7 13 77 = true := by decide +kernel
   have c0 : rl 22 C22 [] 9075 16492 7 29 AM 13 = true := by decide +kernel
   have c1 : rl 22 C22 [] 9075 16492 7 47 AM 29 = true := by decide +kernel
   have c2 : rl 22 C22 [] 9075 16492 7 77 AM 47 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 9075 16492 11 7 13 77 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 9075 16492 11 7 13 29 hI c0)
-      (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 9075 16492 11 7 29 47 hI c1)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 9075 16492 11 7 47 77 hI c2)))⟩
+  exact ⟨fun hI => head_sound 22 C22 9075 16492 11 7 13 77 hI h0
+    (range_join (rlR 22 C22 [] (xs_nil 22 C22) 9075 16492 11 7 13 29 hI c0)
+      (range_join (rlR 22 C22 [] (xs_nil 22 C22) 9075 16492 11 7 29 47 hI c1)
+      (rlR 22 C22 [] (xs_nil 22 C22) 9075 16492 11 7 47 77 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e22n1 : PLift (Inv 75 124 5 → NodeOK 22 C22 75 5 8) := by
   have h0 : hd 22 75 124 5 8 7 43 = true := by decide +kernel
   have c0 : rl 22 C22 [(9075, 16492, 11, 7)] 75 124 8 43 AM 7 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 75 124 5 8 7 43 hI (by norm_num) h0
-    (rlR 22 C22 (by norm_num) [(9075, 16492, 11, 7)] (xs_cons e22n0.down (xs_nil 22 C22)) 75 124 5 8 7 43 hI c0)⟩
+  exact ⟨fun hI => head_sound 22 C22 75 124 5 8 7 43 hI h0
+    (rlR 22 C22 [(9075, 16492, 11, 7)] (xs_cons e22n0.down (xs_nil 22 C22)) 75 124 5 8 7 43 hI c0)⟩
 
-set_option maxHeartbeats 0 in
 def e22n2 : PLift (Inv 3 4 3 → NodeOK 22 C22 3 3 9) := by
   have h0 : hd 22 3 4 3 9 5 23 = true := by decide +kernel
   have c0 : rl 22 C22 [(75, 124, 5, 8)] 3 4 9 7 AM 5 = true := by decide +kernel
   have c1 : rl 22 C22 [] 3 4 9 23 AM 7 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 3 4 3 9 5 23 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [(75, 124, 5, 8)] (xs_cons e22n1.down (xs_nil 22 C22)) 3 4 3 9 5 7 hI c0)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 3 4 3 9 7 23 hI c1))⟩
+  exact ⟨fun hI => head_sound 22 C22 3 4 3 9 5 23 hI h0
+    (range_join (rlR 22 C22 [(75, 124, 5, 8)] (xs_cons e22n1.down (xs_nil 22 C22)) 3 4 3 9 5 7 hI c0)
+      (rlR 22 C22 [] (xs_nil 22 C22) 3 4 3 9 7 23 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e22n3 : PLift (Inv 119025 222859 23 → NodeOK 22 C22 119025 23 7) := by
   have h0 : hd 22 119025 222859 23 7 25 107 = true := by decide +kernel
   have c0 : rl 22 C22 [] 119025 222859 7 43 AM 25 = true := by decide +kernel
   have c1 : rl 22 C22 [] 119025 222859 7 107 AM 43 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 119025 222859 23 7 25 107 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 119025 222859 23 7 25 43 hI c0)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 119025 222859 23 7 43 107 hI c1))⟩
+  exact ⟨fun hI => head_sound 22 C22 119025 222859 23 7 25 107 hI h0
+    (range_join (rlR 22 C22 [] (xs_nil 22 C22) 119025 222859 23 7 25 43 hI c0)
+      (rlR 22 C22 [] (xs_nil 22 C22) 119025 222859 23 7 43 107 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e22n4 : PLift (Inv 225 403 5 → NodeOK 22 C22 225 5 8) := by
   have h0 : hd 22 225 403 5 8 11 77 = true := by decide +kernel
   have c0 : rl 22 C22 [(119025, 222859, 23, 7)] 225 403 8 37 AM 11 = true := by decide +kernel
   have c1 : rl 22 C22 [] 225 403 8 55 AM 37 = true := by decide +kernel
   have c2 : rl 22 C22 [] 225 403 8 77 AM 55 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 225 403 5 8 11 77 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [(119025, 222859, 23, 7)] (xs_cons e22n3.down (xs_nil 22 C22)) 225 403 5 8 11 37 hI c0)
-      (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 225 403 5 8 37 55 hI c1)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 225 403 5 8 55 77 hI c2)))⟩
+  exact ⟨fun hI => head_sound 22 C22 225 403 5 8 11 77 hI h0
+    (range_join (rlR 22 C22 [(119025, 222859, 23, 7)] (xs_cons e22n3.down (xs_nil 22 C22)) 225 403 5 8 11 37 hI c0)
+      (range_join (rlR 22 C22 [] (xs_nil 22 C22) 225 403 5 8 37 55 hI c1)
+      (rlR 22 C22 [] (xs_nil 22 C22) 225 403 5 8 55 77 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e22n5 : PLift (Inv 5625 10153 5 → NodeOK 22 C22 5625 5 8) := by
   have h0 : hd 22 5625 10153 5 8 11 79 = true := by decide +kernel
   have c0 : rl 22 C22 [] 5625 10153 8 31 AM 11 = true := by decide +kernel
   have c1 : rl 22 C22 [] 5625 10153 8 37 AM 31 = true := by decide +kernel
   have c2 : rl 22 C22 [] 5625 10153 8 79 AM 37 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 5625 10153 5 8 11 79 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 5625 10153 5 8 11 31 hI c0)
-      (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 5625 10153 5 8 31 37 hI c1)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 5625 10153 5 8 37 79 hI c2)))⟩
+  exact ⟨fun hI => head_sound 22 C22 5625 10153 5 8 11 79 hI h0
+    (range_join (rlR 22 C22 [] (xs_nil 22 C22) 5625 10153 5 8 11 31 hI c0)
+      (range_join (rlR 22 C22 [] (xs_nil 22 C22) 5625 10153 5 8 31 37 hI c1)
+      (rlR 22 C22 [] (xs_nil 22 C22) 5625 10153 5 8 37 79 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e22n6 : PLift (Inv 9 13 3 → NodeOK 22 C22 9 3 9) := by
   have h0 : hd 22 9 13 3 9 5 29 = true := by decide +kernel
   have c0 : rl 22 C22 [(225, 403, 5, 8), (5625, 10153, 5, 8)] 9 13 9 29 AM 5 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 9 13 3 9 5 29 hI (by norm_num) h0
-    (rlR 22 C22 (by norm_num) [(225, 403, 5, 8), (5625, 10153, 5, 8)] (xs_cons e22n4.down (xs_cons e22n5.down (xs_nil 22 C22))) 9 13 3 9 5 29 hI c0)⟩
+  exact ⟨fun hI => head_sound 22 C22 9 13 3 9 5 29 hI h0
+    (rlR 22 C22 [(225, 403, 5, 8), (5625, 10153, 5, 8)] (xs_cons e22n4.down (xs_cons e22n5.down (xs_nil 22 C22))) 9 13 3 9 5 29 hI c0)⟩
 
-set_option maxHeartbeats 0 in
 def e22n7 : PLift (Inv 74925 142538 37 → NodeOK 22 C22 74925 37 7) := by
   have h0 : hd 22 74925 142538 37 7 41 143 = true := by decide +kernel
   have c0 : rl 22 C22 [] 74925 142538 7 55 AM 41 = true := by decide +kernel
   have c1 : rl 22 C22 [] 74925 142538 7 67 AM 55 = true := by decide +kernel
   have c2 : rl 22 C22 [] 74925 142538 7 143 AM 67 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 74925 142538 37 7 41 143 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 74925 142538 37 7 41 55 hI c0)
-      (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 74925 142538 37 7 55 67 hI c1)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 74925 142538 37 7 67 143 hI c2)))⟩
+  exact ⟨fun hI => head_sound 22 C22 74925 142538 37 7 41 143 hI h0
+    (range_join (rlR 22 C22 [] (xs_nil 22 C22) 74925 142538 37 7 41 55 hI c0)
+      (range_join (rlR 22 C22 [] (xs_nil 22 C22) 74925 142538 37 7 55 67 hI c1)
+      (rlR 22 C22 [] (xs_nil 22 C22) 74925 142538 37 7 67 143 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e22n8 : PLift (Inv 87075 165044 43 → NodeOK 22 C22 87075 43 7) := by
   have h0 : hd 22 87075 165044 43 7 47 131 = true := by decide +kernel
   have c0 : rl 22 C22 [] 87075 165044 7 61 AM 47 = true := by decide +kernel
   have c1 : rl 22 C22 [] 87075 165044 7 131 AM 61 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 87075 165044 43 7 47 131 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 87075 165044 43 7 47 61 hI c0)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 87075 165044 43 7 61 131 hI c1))⟩
+  exact ⟨fun hI => head_sound 22 C22 87075 165044 43 7 47 131 hI h0
+    (range_join (rlR 22 C22 [] (xs_nil 22 C22) 87075 165044 43 7 47 61 hI c0)
+      (rlR 22 C22 [] (xs_nil 22 C22) 87075 165044 43 7 61 131 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e22n9 : PLift (Inv 2025 3751 5 → NodeOK 22 C22 2025 5 8) := by
   have h0 : hd 22 2025 3751 5 8 13 107 = true := by decide +kernel
   have c0 : rl 22 C22 [(74925, 142538, 37, 7), (87075, 165044, 43, 7)] 2025 3751 8 55 AM 13 = true := by decide +kernel
   have c1 : rl 22 C22 [] 2025 3751 8 107 AM 55 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 2025 3751 5 8 13 107 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [(74925, 142538, 37, 7), (87075, 165044, 43, 7)] (xs_cons e22n7.down (xs_cons e22n8.down (xs_nil 22 C22))) 2025 3751 5 8 13 55 hI c0)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 2025 3751 5 8 55 107 hI c1))⟩
+  exact ⟨fun hI => head_sound 22 C22 2025 3751 5 8 13 107 hI h0
+    (range_join (rlR 22 C22 [(74925, 142538, 37, 7), (87075, 165044, 43, 7)] (xs_cons e22n7.down (xs_cons e22n8.down (xs_nil 22 C22))) 2025 3751 5 8 13 55 hI c0)
+      (rlR 22 C22 [] (xs_nil 22 C22) 2025 3751 5 8 55 107 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e22n10 : PLift (Inv 81 121 3 → NodeOK 22 C22 81 3 9) := by
   have h0 : hd 22 81 121 3 9 5 35 = true := by decide +kernel
   have c0 : rl 22 C22 [(2025, 3751, 5, 8)] 81 121 9 35 AM 5 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 81 121 3 9 5 35 hI (by norm_num) h0
-    (rlR 22 C22 (by norm_num) [(2025, 3751, 5, 8)] (xs_cons e22n9.down (xs_nil 22 C22)) 81 121 3 9 5 35 hI c0)⟩
+  exact ⟨fun hI => head_sound 22 C22 81 121 3 9 5 35 hI h0
+    (rlR 22 C22 [(2025, 3751, 5, 8)] (xs_cons e22n9.down (xs_nil 22 C22)) 81 121 3 9 5 35 hI c0)⟩
 
-set_option maxHeartbeats 0 in
 def e22n11 : PLift (Inv 6075 11284 5 → NodeOK 22 C22 6075 5 8) := by
   have h0 : hd 22 6075 11284 5 8 17 109 = true := by decide +kernel
   have c0 : rl 22 C22 [] 6075 11284 8 43 AM 17 = true := by decide +kernel
   have c1 : rl 22 C22 [] 6075 11284 8 109 AM 43 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 6075 11284 5 8 17 109 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 6075 11284 5 8 17 43 hI c0)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 6075 11284 5 8 43 109 hI c1))⟩
+  exact ⟨fun hI => head_sound 22 C22 6075 11284 5 8 17 109 hI h0
+    (range_join (rlR 22 C22 [] (xs_nil 22 C22) 6075 11284 5 8 17 43 hI c0)
+      (rlR 22 C22 [] (xs_nil 22 C22) 6075 11284 5 8 43 109 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e22n12 : PLift (Inv 243 364 3 → NodeOK 22 C22 243 3 9) := by
   have h0 : hd 22 243 364 3 9 5 35 = true := by decide +kernel
   have c0 : rl 22 C22 [(6075, 11284, 5, 8)] 243 364 9 35 AM 5 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 243 364 3 9 5 35 hI (by norm_num) h0
-    (rlR 22 C22 (by norm_num) [(6075, 11284, 5, 8)] (xs_cons e22n11.down (xs_nil 22 C22)) 243 364 3 9 5 35 hI c0)⟩
+  exact ⟨fun hI => head_sound 22 C22 243 364 3 9 5 35 hI h0
+    (rlR 22 C22 [(6075, 11284, 5, 8)] (xs_cons e22n11.down (xs_nil 22 C22)) 243 364 3 9 5 35 hI c0)⟩
 
-set_option maxHeartbeats 0 in
 def e22n13 : PLift (Inv 18225 33883 5 → NodeOK 22 C22 18225 5 8) := by
   have h0 : hd 22 18225 33883 5 8 17 113 = true := by decide +kernel
   have c0 : rl 22 C22 [] 18225 33883 8 61 AM 17 = true := by decide +kernel
   have c1 : rl 22 C22 [] 18225 33883 8 113 AM 61 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 18225 33883 5 8 17 113 hI (by norm_num) h0
-    (range_join (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 18225 33883 5 8 17 61 hI c0)
-      (rlR 22 C22 (by norm_num) [] (xs_nil 22 C22) 18225 33883 5 8 61 113 hI c1))⟩
+  exact ⟨fun hI => head_sound 22 C22 18225 33883 5 8 17 113 hI h0
+    (range_join (rlR 22 C22 [] (xs_nil 22 C22) 18225 33883 5 8 17 61 hI c0)
+      (rlR 22 C22 [] (xs_nil 22 C22) 18225 33883 5 8 61 113 hI c1))⟩
 
-set_option maxHeartbeats 0 in
 def e22n14 : PLift (Inv 729 1093 3 → NodeOK 22 C22 729 3 9) := by
   have h0 : hd 22 729 1093 3 9 5 35 = true := by decide +kernel
   have c0 : rl 22 C22 [(18225, 33883, 5, 8)] 729 1093 9 35 AM 5 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 22 C22 (by norm_num) 729 1093 3 9 5 35 hI (by norm_num) h0
-    (rlR 22 C22 (by norm_num) [(18225, 33883, 5, 8)] (xs_cons e22n13.down (xs_nil 22 C22)) 729 1093 3 9 5 35 hI c0)⟩
+  exact ⟨fun hI => head_sound 22 C22 729 1093 3 9 5 35 hI h0
+    (rlR 22 C22 [(18225, 33883, 5, 8)] (xs_cons e22n13.down (xs_nil 22 C22)) 729 1093 3 9 5 35 hI c0)⟩
 
-set_option maxHeartbeats 0 in
 def e22r1 : PLift (NodeOK 22 C22 (3 ^ 1) 3 9) := by
-  have hI := root_inv 1 4 (by norm_num) (by norm_num)
+  have hI := root_inv 1 4 (by norm_num)
   rw [show (3 : ℕ) ^ 1 = 3 by norm_num] at hI ⊢
   exact ⟨e22n2.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e22r2 : PLift (NodeOK 22 C22 (3 ^ 2) 3 9) := by
-  have hI := root_inv 2 13 (by norm_num) (by norm_num)
+  have hI := root_inv 2 13 (by norm_num)
   rw [show (3 : ℕ) ^ 2 = 9 by norm_num] at hI ⊢
   exact ⟨e22n6.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e22r3 : PLift (NodeOK 22 C22 (3 ^ 3) 3 9) := by
   have h : node 22 C22 12 (3 ^ 3) 40 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 3 40 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 3 40 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r4 : PLift (NodeOK 22 C22 (3 ^ 4) 3 9) := by
-  have hI := root_inv 4 121 (by norm_num) (by norm_num)
+  have hI := root_inv 4 121 (by norm_num)
   rw [show (3 : ℕ) ^ 4 = 81 by norm_num] at hI ⊢
   exact ⟨e22n10.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e22r5 : PLift (NodeOK 22 C22 (3 ^ 5) 3 9) := by
-  have hI := root_inv 5 364 (by norm_num) (by norm_num)
+  have hI := root_inv 5 364 (by norm_num)
   rw [show (3 : ℕ) ^ 5 = 243 by norm_num] at hI ⊢
   exact ⟨e22n12.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e22r6 : PLift (NodeOK 22 C22 (3 ^ 6) 3 9) := by
-  have hI := root_inv 6 1093 (by norm_num) (by norm_num)
+  have hI := root_inv 6 1093 (by norm_num)
   rw [show (3 : ℕ) ^ 6 = 729 by norm_num] at hI ⊢
   exact ⟨e22n14.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e22r7 : PLift (NodeOK 22 C22 (3 ^ 7) 3 9) := by
   have h : node 22 C22 12 (3 ^ 7) 3280 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 7 3280 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 7 3280 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r8 : PLift (NodeOK 22 C22 (3 ^ 8) 3 9) := by
   have h : node 22 C22 12 (3 ^ 8) 9841 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 8 9841 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 8 9841 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r9 : PLift (NodeOK 22 C22 (3 ^ 9) 3 9) := by
   have h : node 22 C22 12 (3 ^ 9) 29524 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 9 29524 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 9 29524 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r10 : PLift (NodeOK 22 C22 (3 ^ 10) 3 9) := by
   have h : node 22 C22 12 (3 ^ 10) 88573 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 10 88573 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 10 88573 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r11 : PLift (NodeOK 22 C22 (3 ^ 11) 3 9) := by
   have h : node 22 C22 12 (3 ^ 11) 265720 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 11 265720 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 11 265720 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r12 : PLift (NodeOK 22 C22 (3 ^ 12) 3 9) := by
   have h : node 22 C22 12 (3 ^ 12) 797161 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 12 797161 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 12 797161 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r13 : PLift (NodeOK 22 C22 (3 ^ 13) 3 9) := by
   have h : node 22 C22 12 (3 ^ 13) 2391484 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 13 2391484 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 13 2391484 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r14 : PLift (NodeOK 22 C22 (3 ^ 14) 3 9) := by
   have h : node 22 C22 12 (3 ^ 14) 7174453 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 14 7174453 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 14 7174453 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r15 : PLift (NodeOK 22 C22 (3 ^ 15) 3 9) := by
   have h : node 22 C22 12 (3 ^ 15) 21523360 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 15 21523360 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 15 21523360 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r16 : PLift (NodeOK 22 C22 (3 ^ 16) 3 9) := by
   have h : node 22 C22 12 (3 ^ 16) 64570081 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 16 64570081 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 16 64570081 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r17 : PLift (NodeOK 22 C22 (3 ^ 17) 3 9) := by
   have h : node 22 C22 12 (3 ^ 17) 193710244 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 17 193710244 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 17 193710244 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r18 : PLift (NodeOK 22 C22 (3 ^ 18) 3 9) := by
   have h : node 22 C22 12 (3 ^ 18) 581130733 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 18 581130733 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 18 581130733 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r19 : PLift (NodeOK 22 C22 (3 ^ 19) 3 9) := by
   have h : node 22 C22 12 (3 ^ 19) 1743392200 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 19 1743392200 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 19 1743392200 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r20 : PLift (NodeOK 22 C22 (3 ^ 20) 3 9) := by
   have h : node 22 C22 12 (3 ^ 20) 5230176601 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 20 5230176601 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 20 5230176601 h⟩
 
-set_option maxHeartbeats 0 in
 def e22r21 : PLift (NodeOK 22 C22 (3 ^ 21) 3 9) := by
   have h : node 22 C22 12 (3 ^ 21) 15690529804 3 9 = true := by decide +kernel
-  exact ⟨root_node 22 C22 (by norm_num) 21 15690529804 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 22 C22 21 15690529804 h⟩
 
 theorem ok22 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 →
     n.factorization 3 ∈ Finset.Icc 1 21 → sigma 1 n = 2 * n + 22 → ∃ b ∈ C22, b ∣ n :=
@@ -2137,110 +1994,89 @@ theorem ok22 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 �
 
 def C26 : List Nat := [69, 75, 105, 117, 153, 165, 255, 399]
 
-set_option maxHeartbeats 0 in
 def e26r1 : PLift (NodeOK 26 C26 (3 ^ 1) 3 9) := by
   have h : node 26 C26 12 (3 ^ 1) 4 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 1 4 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 1 4 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r2 : PLift (NodeOK 26 C26 (3 ^ 2) 3 9) := by
   have h : node 26 C26 12 (3 ^ 2) 13 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 2 13 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 2 13 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r3 : PLift (NodeOK 26 C26 (3 ^ 3) 3 9) := by
   have h : node 26 C26 12 (3 ^ 3) 40 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 3 40 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 3 40 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r4 : PLift (NodeOK 26 C26 (3 ^ 4) 3 9) := by
   have h : node 26 C26 12 (3 ^ 4) 121 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 4 121 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 4 121 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r5 : PLift (NodeOK 26 C26 (3 ^ 5) 3 9) := by
   have h : node 26 C26 12 (3 ^ 5) 364 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 5 364 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 5 364 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r6 : PLift (NodeOK 26 C26 (3 ^ 6) 3 9) := by
   have h : node 26 C26 12 (3 ^ 6) 1093 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 6 1093 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 6 1093 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r7 : PLift (NodeOK 26 C26 (3 ^ 7) 3 9) := by
   have h : node 26 C26 12 (3 ^ 7) 3280 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 7 3280 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 7 3280 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r8 : PLift (NodeOK 26 C26 (3 ^ 8) 3 9) := by
   have h : node 26 C26 12 (3 ^ 8) 9841 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 8 9841 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 8 9841 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r9 : PLift (NodeOK 26 C26 (3 ^ 9) 3 9) := by
   have h : node 26 C26 12 (3 ^ 9) 29524 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 9 29524 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 9 29524 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r10 : PLift (NodeOK 26 C26 (3 ^ 10) 3 9) := by
   have h : node 26 C26 12 (3 ^ 10) 88573 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 10 88573 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 10 88573 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r11 : PLift (NodeOK 26 C26 (3 ^ 11) 3 9) := by
   have h : node 26 C26 12 (3 ^ 11) 265720 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 11 265720 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 11 265720 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r12 : PLift (NodeOK 26 C26 (3 ^ 12) 3 9) := by
   have h : node 26 C26 12 (3 ^ 12) 797161 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 12 797161 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 12 797161 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r13 : PLift (NodeOK 26 C26 (3 ^ 13) 3 9) := by
   have h : node 26 C26 12 (3 ^ 13) 2391484 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 13 2391484 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 13 2391484 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r14 : PLift (NodeOK 26 C26 (3 ^ 14) 3 9) := by
   have h : node 26 C26 12 (3 ^ 14) 7174453 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 14 7174453 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 14 7174453 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r15 : PLift (NodeOK 26 C26 (3 ^ 15) 3 9) := by
   have h : node 26 C26 12 (3 ^ 15) 21523360 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 15 21523360 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 15 21523360 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r16 : PLift (NodeOK 26 C26 (3 ^ 16) 3 9) := by
   have h : node 26 C26 12 (3 ^ 16) 64570081 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 16 64570081 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 16 64570081 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r17 : PLift (NodeOK 26 C26 (3 ^ 17) 3 9) := by
   have h : node 26 C26 12 (3 ^ 17) 193710244 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 17 193710244 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 17 193710244 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r18 : PLift (NodeOK 26 C26 (3 ^ 18) 3 9) := by
   have h : node 26 C26 12 (3 ^ 18) 581130733 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 18 581130733 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 18 581130733 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r19 : PLift (NodeOK 26 C26 (3 ^ 19) 3 9) := by
   have h : node 26 C26 12 (3 ^ 19) 1743392200 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 19 1743392200 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 19 1743392200 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r20 : PLift (NodeOK 26 C26 (3 ^ 20) 3 9) := by
   have h : node 26 C26 12 (3 ^ 20) 5230176601 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 20 5230176601 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 20 5230176601 h⟩
 
-set_option maxHeartbeats 0 in
 def e26r21 : PLift (NodeOK 26 C26 (3 ^ 21) 3 9) := by
   have h : node 26 C26 12 (3 ^ 21) 15690529804 3 9 = true := by decide +kernel
-  exact ⟨root_node 26 C26 (by norm_num) 21 15690529804 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 26 C26 21 15690529804 h⟩
 
 theorem ok26 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 →
     n.factorization 3 ∈ Finset.Icc 1 21 → sigma 1 n = 2 * n + 26 → ∃ b ∈ C26, b ∣ n :=
@@ -2250,122 +2086,100 @@ theorem ok26 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 �
 
 def C66 : List Nat := [45, 63, 105, 165, 171, 195, 231, 255, 285, 351, 429, 477, 561, 627, 645, 705, 777, 783, 861, 897, 915, 957, 1239, 1725, 1911, 1989, 2067, 2277, 2451, 2499, 2679, 2775, 2967, 3075, 3219, 4257, 4641, 4797, 5031, 5187, 5661, 6417, 7917, 8463, 9177, 11739, 12765, 13485, 22971, 23529, 28101]
 
-set_option maxHeartbeats 0 in
 def e66n0 : PLift (Inv 3 4 3 → NodeOK 66 C66 3 3 9) := by
   have h0 : hd 66 3 4 3 9 5 23 = true := by decide +kernel
   have c0 : rl 66 C66 [] 3 4 9 7 AM 5 = true := by decide +kernel
   have c1 : rl 66 C66 [] 3 4 9 11 AM 7 = true := by decide +kernel
   have c2 : rl 66 C66 [] 3 4 9 23 AM 11 = true := by decide +kernel
-  exact ⟨fun hI => head_sound 66 C66 (by norm_num) 3 4 3 9 5 23 hI (by norm_num) h0
-    (range_join (rlR 66 C66 (by norm_num) [] (xs_nil 66 C66) 3 4 3 9 5 7 hI c0)
-      (range_join (rlR 66 C66 (by norm_num) [] (xs_nil 66 C66) 3 4 3 9 7 11 hI c1)
-      (rlR 66 C66 (by norm_num) [] (xs_nil 66 C66) 3 4 3 9 11 23 hI c2)))⟩
+  exact ⟨fun hI => head_sound 66 C66 3 4 3 9 5 23 hI h0
+    (range_join (rlR 66 C66 [] (xs_nil 66 C66) 3 4 3 9 5 7 hI c0)
+      (range_join (rlR 66 C66 [] (xs_nil 66 C66) 3 4 3 9 7 11 hI c1)
+      (rlR 66 C66 [] (xs_nil 66 C66) 3 4 3 9 11 23 hI c2)))⟩
 
-set_option maxHeartbeats 0 in
 def e66r1 : PLift (NodeOK 66 C66 (3 ^ 1) 3 9) := by
-  have hI := root_inv 1 4 (by norm_num) (by norm_num)
+  have hI := root_inv 1 4 (by norm_num)
   rw [show (3 : ℕ) ^ 1 = 3 by norm_num] at hI ⊢
   exact ⟨e66n0.down hI⟩
 
-set_option maxHeartbeats 0 in
 def e66r2 : PLift (NodeOK 66 C66 (3 ^ 2) 3 9) := by
   have h : node 66 C66 12 (3 ^ 2) 13 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 2 13 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 2 13 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r3 : PLift (NodeOK 66 C66 (3 ^ 3) 3 9) := by
   have h : node 66 C66 12 (3 ^ 3) 40 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 3 40 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 3 40 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r4 : PLift (NodeOK 66 C66 (3 ^ 4) 3 9) := by
   have h : node 66 C66 12 (3 ^ 4) 121 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 4 121 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 4 121 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r5 : PLift (NodeOK 66 C66 (3 ^ 5) 3 9) := by
   have h : node 66 C66 12 (3 ^ 5) 364 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 5 364 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 5 364 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r6 : PLift (NodeOK 66 C66 (3 ^ 6) 3 9) := by
   have h : node 66 C66 12 (3 ^ 6) 1093 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 6 1093 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 6 1093 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r7 : PLift (NodeOK 66 C66 (3 ^ 7) 3 9) := by
   have h : node 66 C66 12 (3 ^ 7) 3280 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 7 3280 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 7 3280 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r8 : PLift (NodeOK 66 C66 (3 ^ 8) 3 9) := by
   have h : node 66 C66 12 (3 ^ 8) 9841 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 8 9841 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 8 9841 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r9 : PLift (NodeOK 66 C66 (3 ^ 9) 3 9) := by
   have h : node 66 C66 12 (3 ^ 9) 29524 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 9 29524 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 9 29524 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r10 : PLift (NodeOK 66 C66 (3 ^ 10) 3 9) := by
   have h : node 66 C66 12 (3 ^ 10) 88573 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 10 88573 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 10 88573 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r11 : PLift (NodeOK 66 C66 (3 ^ 11) 3 9) := by
   have h : node 66 C66 12 (3 ^ 11) 265720 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 11 265720 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 11 265720 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r12 : PLift (NodeOK 66 C66 (3 ^ 12) 3 9) := by
   have h : node 66 C66 12 (3 ^ 12) 797161 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 12 797161 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 12 797161 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r13 : PLift (NodeOK 66 C66 (3 ^ 13) 3 9) := by
   have h : node 66 C66 12 (3 ^ 13) 2391484 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 13 2391484 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 13 2391484 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r14 : PLift (NodeOK 66 C66 (3 ^ 14) 3 9) := by
   have h : node 66 C66 12 (3 ^ 14) 7174453 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 14 7174453 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 14 7174453 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r15 : PLift (NodeOK 66 C66 (3 ^ 15) 3 9) := by
   have h : node 66 C66 12 (3 ^ 15) 21523360 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 15 21523360 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 15 21523360 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r16 : PLift (NodeOK 66 C66 (3 ^ 16) 3 9) := by
   have h : node 66 C66 12 (3 ^ 16) 64570081 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 16 64570081 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 16 64570081 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r17 : PLift (NodeOK 66 C66 (3 ^ 17) 3 9) := by
   have h : node 66 C66 12 (3 ^ 17) 193710244 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 17 193710244 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 17 193710244 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r18 : PLift (NodeOK 66 C66 (3 ^ 18) 3 9) := by
   have h : node 66 C66 12 (3 ^ 18) 581130733 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 18 581130733 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 18 581130733 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r19 : PLift (NodeOK 66 C66 (3 ^ 19) 3 9) := by
   have h : node 66 C66 12 (3 ^ 19) 1743392200 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 19 1743392200 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 19 1743392200 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r20 : PLift (NodeOK 66 C66 (3 ^ 20) 3 9) := by
   have h : node 66 C66 12 (3 ^ 20) 5230176601 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 20 5230176601 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 20 5230176601 h⟩
 
-set_option maxHeartbeats 0 in
 def e66r21 : PLift (NodeOK 66 C66 (3 ^ 21) 3 9) := by
   have h : node 66 C66 12 (3 ^ 21) 15690529804 3 9 = true := by decide +kernel
-  exact ⟨root_node 66 C66 (by norm_num) 21 15690529804 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 66 C66 21 15690529804 h⟩
 
 theorem ok66 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 →
     n.factorization 3 ∈ Finset.Icc 1 21 → sigma 1 n = 2 * n + 66 → ∃ b ∈ C66, b ∣ n :=
@@ -2375,110 +2189,89 @@ theorem ok66 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 �
 
 def C62 : List Nat := [45, 105, 117, 165, 177, 183, 195, 231, 273, 285, 357, 441, 477, 561, 615, 621, 645, 651, 705, 741, 777, 795, 837, 861, 897, 957, 1275, 1551, 1827, 1881, 2091, 2175, 2325, 2451, 2709, 2775, 3591, 4059, 5301, 6003, 7395, 9435, 10695, 14007, 15873, 19227, 19437, 20553, 22287, 27531]
 
-set_option maxHeartbeats 0 in
 def e62r1 : PLift (NodeOK 62 C62 (3 ^ 1) 3 9) := by
   have h : node 62 C62 12 (3 ^ 1) 4 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 1 4 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 1 4 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r2 : PLift (NodeOK 62 C62 (3 ^ 2) 3 9) := by
   have h : node 62 C62 12 (3 ^ 2) 13 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 2 13 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 2 13 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r3 : PLift (NodeOK 62 C62 (3 ^ 3) 3 9) := by
   have h : node 62 C62 12 (3 ^ 3) 40 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 3 40 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 3 40 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r4 : PLift (NodeOK 62 C62 (3 ^ 4) 3 9) := by
   have h : node 62 C62 12 (3 ^ 4) 121 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 4 121 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 4 121 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r5 : PLift (NodeOK 62 C62 (3 ^ 5) 3 9) := by
   have h : node 62 C62 12 (3 ^ 5) 364 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 5 364 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 5 364 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r6 : PLift (NodeOK 62 C62 (3 ^ 6) 3 9) := by
   have h : node 62 C62 12 (3 ^ 6) 1093 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 6 1093 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 6 1093 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r7 : PLift (NodeOK 62 C62 (3 ^ 7) 3 9) := by
   have h : node 62 C62 12 (3 ^ 7) 3280 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 7 3280 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 7 3280 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r8 : PLift (NodeOK 62 C62 (3 ^ 8) 3 9) := by
   have h : node 62 C62 12 (3 ^ 8) 9841 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 8 9841 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 8 9841 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r9 : PLift (NodeOK 62 C62 (3 ^ 9) 3 9) := by
   have h : node 62 C62 12 (3 ^ 9) 29524 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 9 29524 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 9 29524 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r10 : PLift (NodeOK 62 C62 (3 ^ 10) 3 9) := by
   have h : node 62 C62 12 (3 ^ 10) 88573 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 10 88573 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 10 88573 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r11 : PLift (NodeOK 62 C62 (3 ^ 11) 3 9) := by
   have h : node 62 C62 12 (3 ^ 11) 265720 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 11 265720 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 11 265720 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r12 : PLift (NodeOK 62 C62 (3 ^ 12) 3 9) := by
   have h : node 62 C62 12 (3 ^ 12) 797161 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 12 797161 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 12 797161 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r13 : PLift (NodeOK 62 C62 (3 ^ 13) 3 9) := by
   have h : node 62 C62 12 (3 ^ 13) 2391484 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 13 2391484 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 13 2391484 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r14 : PLift (NodeOK 62 C62 (3 ^ 14) 3 9) := by
   have h : node 62 C62 12 (3 ^ 14) 7174453 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 14 7174453 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 14 7174453 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r15 : PLift (NodeOK 62 C62 (3 ^ 15) 3 9) := by
   have h : node 62 C62 12 (3 ^ 15) 21523360 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 15 21523360 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 15 21523360 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r16 : PLift (NodeOK 62 C62 (3 ^ 16) 3 9) := by
   have h : node 62 C62 12 (3 ^ 16) 64570081 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 16 64570081 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 16 64570081 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r17 : PLift (NodeOK 62 C62 (3 ^ 17) 3 9) := by
   have h : node 62 C62 12 (3 ^ 17) 193710244 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 17 193710244 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 17 193710244 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r18 : PLift (NodeOK 62 C62 (3 ^ 18) 3 9) := by
   have h : node 62 C62 12 (3 ^ 18) 581130733 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 18 581130733 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 18 581130733 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r19 : PLift (NodeOK 62 C62 (3 ^ 19) 3 9) := by
   have h : node 62 C62 12 (3 ^ 19) 1743392200 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 19 1743392200 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 19 1743392200 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r20 : PLift (NodeOK 62 C62 (3 ^ 20) 3 9) := by
   have h : node 62 C62 12 (3 ^ 20) 5230176601 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 20 5230176601 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 20 5230176601 h⟩
 
-set_option maxHeartbeats 0 in
 def e62r21 : PLift (NodeOK 62 C62 (3 ^ 21) 3 9) := by
   have h : node 62 C62 12 (3 ^ 21) 15690529804 3 9 = true := by decide +kernel
-  exact ⟨root_node 62 C62 (by norm_num) 21 15690529804 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 62 C62 21 15690529804 h⟩
 
 theorem ok62 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 →
     n.factorization 3 ∈ Finset.Icc 1 21 → sigma 1 n = 2 * n + 62 → ∃ b ∈ C62, b ∣ n :=
@@ -2488,110 +2281,89 @@ theorem ok62 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 �
 
 def C34 : List Nat := [33, 63, 75, 93, 105, 195, 273, 285, 435, 483, 663, 765]
 
-set_option maxHeartbeats 0 in
 def e34r1 : PLift (NodeOK 34 C34 (3 ^ 1) 3 9) := by
   have h : node 34 C34 12 (3 ^ 1) 4 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 1 4 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 1 4 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r2 : PLift (NodeOK 34 C34 (3 ^ 2) 3 9) := by
   have h : node 34 C34 12 (3 ^ 2) 13 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 2 13 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 2 13 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r3 : PLift (NodeOK 34 C34 (3 ^ 3) 3 9) := by
   have h : node 34 C34 12 (3 ^ 3) 40 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 3 40 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 3 40 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r4 : PLift (NodeOK 34 C34 (3 ^ 4) 3 9) := by
   have h : node 34 C34 12 (3 ^ 4) 121 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 4 121 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 4 121 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r5 : PLift (NodeOK 34 C34 (3 ^ 5) 3 9) := by
   have h : node 34 C34 12 (3 ^ 5) 364 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 5 364 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 5 364 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r6 : PLift (NodeOK 34 C34 (3 ^ 6) 3 9) := by
   have h : node 34 C34 12 (3 ^ 6) 1093 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 6 1093 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 6 1093 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r7 : PLift (NodeOK 34 C34 (3 ^ 7) 3 9) := by
   have h : node 34 C34 12 (3 ^ 7) 3280 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 7 3280 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 7 3280 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r8 : PLift (NodeOK 34 C34 (3 ^ 8) 3 9) := by
   have h : node 34 C34 12 (3 ^ 8) 9841 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 8 9841 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 8 9841 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r9 : PLift (NodeOK 34 C34 (3 ^ 9) 3 9) := by
   have h : node 34 C34 12 (3 ^ 9) 29524 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 9 29524 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 9 29524 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r10 : PLift (NodeOK 34 C34 (3 ^ 10) 3 9) := by
   have h : node 34 C34 12 (3 ^ 10) 88573 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 10 88573 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 10 88573 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r11 : PLift (NodeOK 34 C34 (3 ^ 11) 3 9) := by
   have h : node 34 C34 12 (3 ^ 11) 265720 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 11 265720 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 11 265720 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r12 : PLift (NodeOK 34 C34 (3 ^ 12) 3 9) := by
   have h : node 34 C34 12 (3 ^ 12) 797161 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 12 797161 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 12 797161 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r13 : PLift (NodeOK 34 C34 (3 ^ 13) 3 9) := by
   have h : node 34 C34 12 (3 ^ 13) 2391484 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 13 2391484 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 13 2391484 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r14 : PLift (NodeOK 34 C34 (3 ^ 14) 3 9) := by
   have h : node 34 C34 12 (3 ^ 14) 7174453 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 14 7174453 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 14 7174453 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r15 : PLift (NodeOK 34 C34 (3 ^ 15) 3 9) := by
   have h : node 34 C34 12 (3 ^ 15) 21523360 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 15 21523360 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 15 21523360 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r16 : PLift (NodeOK 34 C34 (3 ^ 16) 3 9) := by
   have h : node 34 C34 12 (3 ^ 16) 64570081 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 16 64570081 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 16 64570081 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r17 : PLift (NodeOK 34 C34 (3 ^ 17) 3 9) := by
   have h : node 34 C34 12 (3 ^ 17) 193710244 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 17 193710244 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 17 193710244 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r18 : PLift (NodeOK 34 C34 (3 ^ 18) 3 9) := by
   have h : node 34 C34 12 (3 ^ 18) 581130733 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 18 581130733 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 18 581130733 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r19 : PLift (NodeOK 34 C34 (3 ^ 19) 3 9) := by
   have h : node 34 C34 12 (3 ^ 19) 1743392200 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 19 1743392200 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 19 1743392200 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r20 : PLift (NodeOK 34 C34 (3 ^ 20) 3 9) := by
   have h : node 34 C34 12 (3 ^ 20) 5230176601 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 20 5230176601 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 20 5230176601 h⟩
 
-set_option maxHeartbeats 0 in
 def e34r21 : PLift (NodeOK 34 C34 (3 ^ 21) 3 9) := by
   have h : node 34 C34 12 (3 ^ 21) 15690529804 3 9 = true := by decide +kernel
-  exact ⟨root_node 34 C34 (by norm_num) 21 15690529804 (by norm_num) (by norm_num) h⟩
+  exact ⟨root_node 34 C34 21 15690529804 h⟩
 
 theorem ok34 : ∀ n < 10 ^ 21, Odd n → 3 ∣ n → n.primeFactors.card = 10 →
     n.factorization 3 ∈ Finset.Icc 1 21 → sigma 1 n = 2 * n + 34 → ∃ b ∈ C34, b ∣ n :=

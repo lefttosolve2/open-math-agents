@@ -15,16 +15,6 @@ private def sigmaPE (p : ℕ) : ℕ → ℕ
   | 0 => 1
   | e + 1 => sigmaPE p e + p ^ (e + 1)
 
-private lemma sigmaPE_pos (p e : ℕ) : 0 < sigmaPE p e := by
-  induction e with
-  | zero => simp [sigmaPE]
-  | succ e ih => simp only [sigmaPE]; exact Nat.add_pos_left ih _
-
-private lemma sigmaPE_ge_pow (p e : ℕ) : p ^ e ≤ sigmaPE p e := by
-  cases e with
-  | zero => simp [sigmaPE]
-  | succ e => simp only [sigmaPE]; exact Nat.le_add_left _ _
-
 private lemma sigmaPE_eq_sum (p e : ℕ) :
     sigmaPE p e = ∑ i ∈ Finset.range (e + 1), p ^ i := by
   induction e with
@@ -34,16 +24,6 @@ private lemma sigmaPE_eq_sum (p e : ℕ) :
 private lemma sum_divisors_prime_pow_eq_sigmaPE {p : ℕ} (hp : p.Prime) (e : ℕ) :
     ∑ d ∈ (p ^ e).divisors, d = sigmaPE p e := by
   rw [Nat.sum_divisors_prime_pow hp, sigmaPE_eq_sum]
-
-private lemma sigmaPE_succ_eq (p e : ℕ) :
-    sigmaPE p (e + 1) = 1 + p * sigmaPE p e := by
-  induction e with
-  | zero => simp [sigmaPE]
-  | succ e ih =>
-    change sigmaPE p (e + 1) + p ^ (e + 2) = 1 + p * (sigmaPE p e + p ^ (e + 1))
-    rw [ih]
-    have hpow : p * p ^ (e + 1) = p ^ (e + 2) := by rw [← pow_succ']
-    rw [mul_add, hpow]; ring
 
 private lemma sigmaPE_mul_sub_add_one {p : ℕ} (hp : 1 ≤ p) (e : ℕ) :
     sigmaPE p e * (p - 1) + 1 = p ^ (e + 1) := by
@@ -120,7 +100,6 @@ private lemma sum_divisors_eq_prod_sigmaPE : ∀ (l : List (ℕ × ℕ)),
     rw [sum_divisors_mul_coprime hcop, sum_divisors_prime_pow_eq_sigmaPE hp e,
       sum_divisors_eq_prod_sigmaPE tl htl_primes hpw'.2]
 
-
 private lemma pseudoperfect_of_complement {n : ℕ} (hn : 0 < n)
     (hAb : 2 * n < ∑ d ∈ n.divisors, d)
     {T : Finset ℕ} (hT : T ⊆ n.properDivisors)
@@ -131,10 +110,6 @@ private lemma pseudoperfect_of_complement {n : ℕ} (hn : 0 < n)
   refine ⟨hn, n.properDivisors \ T, Finset.sdiff_subset, ?_⟩
   have hsdiff := Finset.sum_sdiff (f := fun d : ℕ => d) hT
   omega
-
-
-
-
 
 /- ### Part 2: products over factor lists, the search and its soundness (s165) -/
 
@@ -509,8 +484,8 @@ private lemma go_sound : ∀ k, Sound (go k) k
     exact loopP_sound (go_sound k) hN hS hpos 100000 start ws ws' hodd h3 h
 
 private lemma run_sound {k : ℕ} {fs : List (ℕ × ℕ)} {N S start U : ℕ} {ws : List (List ℕ)}
-    (h : (go k fs N S start U ws).isSome = true) (hN : N = pp fs) (hS : S = ps fs)
-    (hpos : ∀ x ∈ fs, 0 < x.2) (hodd : start % 2 = 1) (h3 : 3 ≤ start) : Ext fs start U k := by
+    (h : (go k fs N S start U ws).isSome = true) (hN : N = pp fs := by decide) (hS : S = ps fs := by decide)
+    (hpos : ∀ x ∈ fs, 0 < x.2 := by decide) (hodd : start % 2 = 1 := by decide) (h3 : 3 ≤ start := by decide) : Ext fs start U k := by
   obtain ⟨ws', h'⟩ := Option.isSome_iff_exists.mp h
   exact go_sound k fs N S start U ws ws' h' hN hS hpos hodd h3
 
@@ -525,10 +500,10 @@ theorem ext_split {fs : List (ℕ × ℕ)} {s m U k : ℕ} (h1 : Ext fs s m k) (
       simp only [List.foldr_cons, F] at hF ⊢
       exact ⟨by omega, hF.2⟩
 
-theorem ext_peel {fs : List (ℕ × ℕ)} {s U k p E : ℕ} (hp : p.Prime) (hodd : p % 2 = 1)
+theorem ext_peel {fs : List (ℕ × ℕ)} {s U k p E : ℕ}
     (h1 : Ext fs s p (k + 1)) (h2 : Ext fs (p + 2) U (k + 1))
-    (h3 : ∀ e, 0 < e → e ≤ E → Ext (fs ++ [(p, e)]) (p + 2) 0 k)
-    (hE : 10 ^ 21 ≤ pp fs * p ^ (E + 1) * (p + 2) ^ k) : Ext fs s U (k + 1) := by
+    (h3 : ∀ e, 0 < e → e ≤ E → Ext (fs ++ [(p, e)]) (p + 2) 0 k) (hp : p.Prime := by norm_num) (hodd : p % 2 = 1 := by decide)
+    (hE : 10 ^ 21 ≤ pp fs * p ^ (E + 1) * (p + 2) ^ k := by decide) : Ext fs s U (k + 1) := by
   intro ys hU hF hlen hpr hpw hlt hW hD
   rcases ys with _ | ⟨⟨q, a⟩, ys⟩
   · simp at hlen
@@ -585,7 +560,6 @@ private def Closes (slots : List (ℕ × ℕ × Bool)) (next remaining bound : �
     ((∀ x ∈ xs ++ ys, x.1.Prime) ∧ (xs ++ ys).Pairwise (fun x y => x.1 < y.1)) →
     let n := ((xs ++ ys).map fun (p, e) => p ^ e).prod
     n < bound → n.Weird → (∀ d ∈ n.properDivisors, d.Deficient) → False
-
 
 /- ### Part 3: the certificate (pseudoperfect witnesses in visiting order) and the step -/
 
@@ -652,7 +626,7 @@ private def wit0 : List (List ℕ) :=
 private def chk0 : PLift ((go 1 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (487, 1)] 15888134219895 31740187115520 489 0 wit0).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main0 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (487, 1)] 489 0 1 :=
-  run_sound chk0.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk0.down
 
 private def wit1 : List (List ℕ) :=
   [[539, 269, 529, 251, 484, 85, 386, 107, 101, 289, 11, 10, 7, 1]]
@@ -660,7 +634,7 @@ private def wit1 : List (List ℕ) :=
 private def chk1 : PLift ((go 1 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (487, 2)] 7737521365088865 15457536166625280 489 0 wit1).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main1 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (487, 2)] 489 0 1 :=
-  run_sound chk1.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk1.down
 
 private def wit2 : List (List ℕ) :=
   []
@@ -668,7 +642,7 @@ private def wit2 : List (List ℕ) :=
 private def chk2 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 481 487 wit2).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main2 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 481 487 2 :=
-  run_sound chk2.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk2.down
 
 private def wit3 : List (List ℕ) :=
   []
@@ -676,7 +650,7 @@ private def wit3 : List (List ℕ) :=
 private def chk3 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 489 491 wit3).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main3 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 489 491 2 :=
-  run_sound chk3.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk3.down
 
 private def wit4 : List (List ℕ) :=
   [[370, 358, 369, 361, 347, 338, 337, 336, 250, 202, 200, 193, 192, 10, 8, 5, 9, 7, 1, 0],
@@ -739,7 +713,7 @@ private def wit4 : List (List ℕ) :=
 private def chk4 : PLift ((go 1 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (491, 1)] 16018632242235 32000352583680 493 0 wit4).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main4 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (491, 1)] 493 0 1 :=
-  run_sound chk4.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk4.down
 
 private def wit5 : List (List ℕ) :=
   []
@@ -747,7 +721,7 @@ private def wit5 : List (List ℕ) :=
 private def chk5 : PLift ((go 1 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (491, 2)] 7865148430937385 15712238159953920 493 0 wit5).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main5 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (491, 2)] 493 0 1 :=
-  run_sound chk5.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk5.down
 
 private def wit6 : List (List ℕ) :=
   []
@@ -755,7 +729,7 @@ private def wit6 : List (List ℕ) :=
 private def chk6 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 491 491 wit6).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main6 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 491 491 2 :=
-  run_sound chk6.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk6.down
 
 private def wit7 : List (List ℕ) :=
   []
@@ -763,7 +737,7 @@ private def wit7 : List (List ℕ) :=
 private def chk7 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 493 499 wit7).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main7 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 493 499 2 :=
-  run_sound chk7.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk7.down
 
 private def wit8 : List (List ℕ) :=
   [[370, 358, 367, 361, 346, 322, 341, 337, 290, 73, 194, 192, 11, 7, 1, 0],
@@ -821,7 +795,7 @@ private def wit8 : List (List ℕ) :=
 private def chk8 : PLift ((go 1 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (499, 1)] 16279628286915 32520683520000 501 0 wit8).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main8 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (499, 1)] 501 0 1 :=
-  run_sound chk8.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk8.down
 
 private def wit9 : List (List ℕ) :=
   []
@@ -829,7 +803,7 @@ private def wit9 : List (List ℕ) :=
 private def chk9 : PLift ((go 1 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (499, 2)] 8123534515170585 16227886117847040 501 0 wit9).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main9 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1), (499, 2)] 501 0 1 :=
-  run_sound chk9.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk9.down
 
 private def wit10 : List (List ℕ) :=
   []
@@ -837,7 +811,7 @@ private def wit10 : List (List ℕ) :=
 private def chk10 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 499 499 wit10).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main10 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 499 499 2 :=
-  run_sound chk10.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk10.down
 
 private def wit11 : List (List ℕ) :=
   []
@@ -845,7 +819,7 @@ private def wit11 : List (List ℕ) :=
 private def chk11 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 501 503 wit11).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main11 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 501 503 2 :=
-  run_sound chk11.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk11.down
 
 private def wit12 : List (List ℕ) :=
   [[370, 358, 362, 361, 360, 345, 299, 290, 288, 240, 202, 199, 195, 11, 8, 4, 1, 0],
@@ -901,7 +875,7 @@ private def wit12 : List (List ℕ) :=
 private def chk12 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 503 509 wit12).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main12 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 503 509 2 :=
-  run_sound chk12.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk12.down
 
 private def wit13 : List (List ℕ) :=
   [[370, 286, 360, 311, 336, 299, 248, 288, 36, 193, 192, 7, 2, 0],
@@ -952,7 +926,7 @@ private def wit13 : List (List ℕ) :=
 private def chk13 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 509 521 wit13).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main13 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 509 521 2 :=
-  run_sound chk13.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk13.down
 
 private def wit14 : List (List ℕ) :=
   [[370, 368, 283, 94, 85, 293, 289, 197, 11, 4],
@@ -1000,7 +974,7 @@ private def wit14 : List (List ℕ) :=
 private def chk14 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 521 523 wit14).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main14 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 521 523 2 :=
-  run_sound chk14.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk14.down
 
 private def wit15 : List (List ℕ) :=
   [[370, 332, 346, 343, 171, 80, 288, 240, 200, 54, 7, 6, 1, 0],
@@ -1045,7 +1019,7 @@ private def wit15 : List (List ℕ) :=
 private def chk15 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 523 541 wit15).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main15 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 523 541 2 :=
-  run_sound chk15.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk15.down
 
 private def wit16 : List (List ℕ) :=
   [[370, 369, 360, 347, 237, 79, 288, 203, 31, 8, 1, 0],
@@ -1084,7 +1058,7 @@ private def wit16 : List (List ℕ) :=
 private def chk16 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 541 547 wit16).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main16 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 541 547 2 :=
-  run_sound chk16.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk16.down
 
 private def wit17 : List (List ℕ) :=
   [[370, 367, 346, 343, 298, 249, 144, 26, 7, 3],
@@ -1120,7 +1094,7 @@ private def wit17 : List (List ℕ) :=
 private def chk17 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 547 557 wit17).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main17 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 547 557 2 :=
-  run_sound chk17.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk17.down
 
 private def wit18 : List (List ℕ) :=
   [[370, 282, 346, 305, 293, 291, 202, 106, 197, 193, 192, 2],
@@ -1152,7 +1126,7 @@ private def wit18 : List (List ℕ) :=
 private def chk18 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 557 563 wit18).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main18 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 557 563 2 :=
-  run_sound chk18.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk18.down
 
 private def wit19 : List (List ℕ) :=
   [[286, 280, 360, 346, 274, 339, 298, 81, 240, 20, 8, 7, 2, 0],
@@ -1182,7 +1156,7 @@ private def wit19 : List (List ℕ) :=
 private def chk19 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 563 569 wit19).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main19 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 563 569 2 :=
-  run_sound chk19.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk19.down
 
 private def wit20 : List (List ℕ) :=
   [[286, 278, 341, 298, 293, 75, 23, 192, 11, 7, 2, 1],
@@ -1230,7 +1204,7 @@ private def wit20 : List (List ℕ) :=
 private def chk20 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 569 577 wit20).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main20 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 569 577 2 :=
-  run_sound chk20.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk20.down
 
 private def wit21 : List (List ℕ) :=
   [[368, 326, 94, 266, 242, 72, 21, 2],
@@ -1284,7 +1258,7 @@ private def wit21 : List (List ℕ) :=
 private def chk21 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 577 599 wit21).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main21 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 577 599 2 :=
-  run_sound chk21.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk21.down
 
 private def wit22 : List (List ℕ) :=
   [[369, 282, 360, 346, 272, 88, 251, 249, 241, 197, 192, 96, 10, 4, 1, 0],
@@ -1324,7 +1298,7 @@ private def wit22 : List (List ℕ) :=
 private def chk22 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 32624505585 65041367040 599 0 wit22).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main22 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 1)] 599 0 2 :=
-  run_sound chk22.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk22.down
 
 private def wit23 : List (List ℕ) :=
   [[539, 533, 133, 482, 440, 103, 14, 2],
@@ -1333,7 +1307,7 @@ private def wit23 : List (List ℕ) :=
 private def chk23 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 15627138175215 31154950315008 481 499 wit23).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main23 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 481 499 2 :=
-  run_sound chk23.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk23.down
 
 private def wit24 : List (List ℕ) :=
   []
@@ -1341,7 +1315,7 @@ private def wit24 : List (List ℕ) :=
 private def chk24 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 15627138175215 31154950315008 499 521 wit24).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main24 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 499 521 2 :=
-  run_sound chk24.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk24.down
 
 private def wit25 : List (List ℕ) :=
   [[552, 538, 532, 135, 187, 437, 432, 298, 154, 150, 10, 8, 3, 0]]
@@ -1349,7 +1323,7 @@ private def wit25 : List (List ℕ) :=
 private def chk25 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 15627138175215 31154950315008 521 547 wit25).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main25 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 521 547 2 :=
-  run_sound chk25.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk25.down
 
 private def wit26 : List (List ℕ) :=
   [[274, 265, 131, 391, 346, 160, 53, 144, 10, 6],
@@ -1358,7 +1332,7 @@ private def wit26 : List (List ℕ) :=
 private def chk26 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 15627138175215 31154950315008 547 569 wit26).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main26 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 547 569 2 :=
-  run_sound chk26.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk26.down
 
 private def wit27 : List (List ℕ) :=
   [[552, 142, 487, 241, 340, 192, 149, 289, 10, 7, 4, 0],
@@ -1368,7 +1342,7 @@ private def wit27 : List (List ℕ) :=
 private def chk27 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 15627138175215 31154950315008 569 0 wit27).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main27 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (479, 2)] 569 0 2 :=
-  run_sound chk27.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk27.down
 
 private def wit28 : List (List ℕ) :=
   []
@@ -1376,7 +1350,7 @@ private def wit28 : List (List ℕ) :=
 private def chk28 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 469 479 wit28).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main28 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 469 479 3 :=
-  run_sound chk28.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk28.down
 
 private def wit29 : List (List ℕ) :=
   []
@@ -1384,7 +1358,7 @@ private def wit29 : List (List ℕ) :=
 private def chk29 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 481 487 wit29).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main29 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 481 487 3 :=
-  run_sound chk29.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk29.down
 
 private def wit30 : List (List ℕ) :=
   [[370, 358, 367, 366, 347, 340, 336, 312, 298, 250, 38, 200, 199, 193, 10, 5, 2, 3],
@@ -1443,7 +1417,7 @@ private def wit30 : List (List ℕ) :=
 private def chk30 : PLift ((go 1 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1), (491, 1)] 16286166809955 32533691793408 493 0 wit30).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main30 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1), (491, 1)] 493 0 1 :=
-  run_sound chk30.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk30.down
 
 private def wit31 : List (List ℕ) :=
   []
@@ -1451,7 +1425,7 @@ private def wit31 : List (List ℕ) :=
 private def chk31 : PLift ((go 1 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1), (491, 2)] 7996507903687905 15974108795953152 493 0 wit31).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main31 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1), (491, 2)] 493 0 1 :=
-  run_sound chk31.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk31.down
 
 private def wit32 : List (List ℕ) :=
   []
@@ -1459,7 +1433,7 @@ private def wit32 : List (List ℕ) :=
 private def chk32 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 489 491 wit32).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main32 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 489 491 2 :=
-  run_sound chk32.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk32.down
 
 private def wit33 : List (List ℕ) :=
   []
@@ -1467,7 +1441,7 @@ private def wit33 : List (List ℕ) :=
 private def chk33 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 493 499 wit33).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main33 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 493 499 2 :=
-  run_sound chk33.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk33.down
 
 private def wit34 : List (List ℕ) :=
   [[370, 358, 328, 346, 273, 298, 295, 291, 203, 202, 198, 8, 7, 2, 1, 0],
@@ -1521,7 +1495,7 @@ private def wit34 : List (List ℕ) :=
 private def chk34 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 499 503 wit34).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main34 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 499 503 2 :=
-  run_sound chk34.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk34.down
 
 private def wit35 : List (List ℕ) :=
   [[370, 358, 361, 233, 47, 294, 196, 192, 10, 7, 2, 1],
@@ -1574,7 +1548,7 @@ private def wit35 : List (List ℕ) :=
 private def chk35 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 503 509 wit35).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main35 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 503 509 2 :=
-  run_sound chk35.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk35.down
 
 private def wit36 : List (List ℕ) :=
   [[370, 368, 367, 361, 344, 271, 298, 250, 223, 202, 32, 192, 10, 5, 4, 0],
@@ -1622,7 +1596,7 @@ private def wit36 : List (List ℕ) :=
 private def chk36 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 509 521 wit36).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main36 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 509 521 2 :=
-  run_sound chk36.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk36.down
 
 private def wit37 : List (List ℕ) :=
   [[370, 368, 326, 346, 345, 298, 248, 196, 10, 6, 1, 0],
@@ -1666,7 +1640,7 @@ private def wit37 : List (List ℕ) :=
 private def chk37 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 521 523 wit37).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main37 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 521 523 2 :=
-  run_sound chk37.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk37.down
 
 private def wit38 : List (List ℕ) :=
   [[370, 365, 186, 178, 228, 203, 200, 8, 6, 0],
@@ -1709,7 +1683,7 @@ private def wit38 : List (List ℕ) :=
 private def chk38 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 523 541 wit38).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main38 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 523 541 2 :=
-  run_sound chk38.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk38.down
 
 private def wit39 : List (List ℕ) :=
   [[370, 367, 363, 347, 345, 248, 219, 56, 195, 10, 4, 1],
@@ -1746,7 +1720,7 @@ private def wit39 : List (List ℕ) :=
 private def chk39 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 541 547 wit39).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main39 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 541 547 2 :=
-  run_sound chk39.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk39.down
 
 private def wit40 : List (List ℕ) :=
   [[370, 362, 360, 348, 346, 273, 336, 83, 81, 56, 51, 10, 8, 9],
@@ -1779,7 +1753,7 @@ private def wit40 : List (List ℕ) :=
 private def chk40 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 547 557 wit40).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main40 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 547 557 2 :=
-  run_sound chk40.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk40.down
 
 private def wit41 : List (List ℕ) :=
   [[334, 360, 346, 341, 336, 228, 219, 50, 10, 8, 5, 9, 7, 4, 2, 6, 3, 0],
@@ -1833,7 +1807,7 @@ private def wit41 : List (List ℕ) :=
 private def chk41 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 557 569 wit41).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main41 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 557 569 2 :=
-  run_sound chk41.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk41.down
 
 private def wit42 : List (List ℕ) :=
   [[368, 283, 277, 346, 272, 267, 298, 248, 42, 32, 48, 6, 1, 0],
@@ -1878,7 +1852,7 @@ private def wit42 : List (List ℕ) :=
 private def chk42 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 569 577 wit42).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main42 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 569 577 2 :=
-  run_sound chk42.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk42.down
 
 private def wit43 : List (List ℕ) :=
   [[332, 360, 324, 268, 299, 209, 202, 57, 192, 24, 2, 0],
@@ -1922,7 +1896,7 @@ private def wit43 : List (List ℕ) :=
 private def chk43 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 577 599 wit43).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main43 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 577 599 2 :=
-  run_sound chk43.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk43.down
 
 private def wit44 : List (List ℕ) :=
   [[285, 279, 276, 92, 265, 247, 219, 54, 192, 10, 9, 1],
@@ -1951,7 +1925,7 @@ private def wit44 : List (List ℕ) :=
 private def chk44 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 33169382505 66125389824 599 0 wit44).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main44 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 1)] 599 0 2 :=
-  run_sound chk44.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk44.down
 
 private def wit45 : List (List ℕ) :=
   [[275, 536, 235, 251, 386, 345, 35, 147, 11, 1]]
@@ -1959,7 +1933,7 @@ private def wit45 : List (List ℕ) :=
 private def chk45 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 2)] 16153489279935 32203200347136 489 503 wit45).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main45 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 2)] 489 503 2 :=
-  run_sound chk45.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk45.down
 
 private def wit46 : List (List ℕ) :=
   [[552, 536, 532, 251, 485, 385, 175, 149, 147, 10, 8, 1],
@@ -1968,7 +1942,7 @@ private def wit46 : List (List ℕ) :=
 private def chk46 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 2)] 16153489279935 32203200347136 503 523 wit46).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main46 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 2)] 503 523 2 :=
-  run_sound chk46.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk46.down
 
 private def wit47 : List (List ℕ) :=
   [[552, 500, 250, 486, 296, 25, 5, 2],
@@ -1978,7 +1952,7 @@ private def wit47 : List (List ℕ) :=
 private def chk47 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 2)] 16153489279935 32203200347136 523 569 wit47).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main47 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 2)] 523 569 2 :=
-  run_sound chk47.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk47.down
 
 private def wit48 : List (List ℕ) :=
   [[239, 410, 191, 88, 197, 193, 17, 5],
@@ -1988,7 +1962,7 @@ private def wit48 : List (List ℕ) :=
 private def chk48 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 2)] 16153489279935 32203200347136 569 0 wit48).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main48 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (487, 2)] 569 0 2 :=
-  run_sound chk48.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk48.down
 
 private def wit49 : List (List ℕ) :=
   []
@@ -1996,7 +1970,7 @@ private def wit49 : List (List ℕ) :=
 private def chk49 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 487 487 wit49).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main49 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 487 487 3 :=
-  run_sound chk49.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk49.down
 
 private def wit50 : List (List ℕ) :=
   []
@@ -2004,7 +1978,7 @@ private def wit50 : List (List ℕ) :=
 private def chk50 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 489 491 wit50).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main50 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 489 491 3 :=
-  run_sound chk50.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk50.down
 
 private def wit51 : List (List ℕ) :=
   [[370, 358, 362, 347, 337, 336, 292, 203, 58, 10, 8, 4, 6, 0],
@@ -2057,7 +2031,7 @@ private def wit51 : List (List ℕ) :=
 private def chk51 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 493 503 wit51).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main51 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 493 503 2 :=
-  run_sound chk51.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk51.down
 
 private def wit52 : List (List ℕ) :=
   [[370, 334, 361, 346, 345, 228, 147, 196, 192, 11, 10, 5],
@@ -2107,7 +2081,7 @@ private def wit52 : List (List ℕ) :=
 private def chk52 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 503 509 wit52).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main52 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 503 509 2 :=
-  run_sound chk52.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk52.down
 
 private def wit53 : List (List ℕ) :=
   [[370, 368, 283, 178, 298, 296, 208, 28, 10, 8, 5, 9, 7, 4, 1, 0],
@@ -2154,7 +2128,7 @@ private def wit53 : List (List ℕ) :=
 private def chk53 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 509 521 wit53).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main53 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 509 521 2 :=
-  run_sound chk53.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk53.down
 
 private def wit54 : List (List ℕ) :=
   [[370, 368, 361, 324, 271, 227, 76, 202, 106, 194, 192, 96, 10, 8, 5, 9, 7, 4, 2, 3, 1, 0],
@@ -2198,7 +2172,7 @@ private def wit54 : List (List ℕ) :=
 private def chk54 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 521 523 wit54).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main54 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 521 523 2 :=
-  run_sound chk54.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk54.down
 
 private def wit55 : List (List ℕ) :=
   [[370, 365, 360, 346, 269, 336, 299, 293, 37, 33, 192, 10, 9, 3],
@@ -2239,7 +2213,7 @@ private def wit55 : List (List ℕ) :=
 private def chk55 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 523 541 wit55).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main55 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 523 541 2 :=
-  run_sound chk55.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk55.down
 
 private def wit56 : List (List ℕ) :=
   [[370, 367, 276, 338, 336, 298, 82, 294, 202, 200, 199, 193, 7, 6, 1, 0],
@@ -2275,7 +2249,7 @@ private def wit56 : List (List ℕ) :=
 private def chk56 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 541 547 wit56).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main56 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 541 547 2 :=
-  run_sound chk56.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk56.down
 
 private def wit57 : List (List ℕ) :=
   [[370, 282, 95, 87, 298, 82, 78, 202, 106, 199, 192, 96, 8, 6],
@@ -2308,7 +2282,7 @@ private def wit57 : List (List ℕ) :=
 private def chk57 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 547 557 wit57).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main57 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 547 557 2 :=
-  run_sound chk57.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk57.down
 
 private def wit58 : List (List ℕ) :=
   [[286, 350, 233, 80, 123, 192, 10, 8, 5, 9, 4, 1],
@@ -2360,7 +2334,7 @@ private def wit58 : List (List ℕ) :=
 private def chk58 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 557 569 wit58).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main58 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 557 569 2 :=
-  run_sound chk58.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk58.down
 
 private def wit59 : List (List ℕ) :=
   [[368, 364, 336, 83, 81, 73, 56, 195, 10, 8, 5, 9, 7, 4, 2, 3],
@@ -2401,7 +2375,7 @@ private def wit59 : List (List ℕ) :=
 private def chk59 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 569 577 wit59).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main59 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 569 577 2 :=
-  run_sound chk59.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk59.down
 
 private def wit60 : List (List ℕ) :=
   [[284, 282, 276, 316, 152, 202, 198, 7, 3, 0],
@@ -2443,7 +2417,7 @@ private def wit60 : List (List ℕ) :=
 private def chk60 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 577 599 wit60).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main60 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 577 599 2 :=
-  run_sound chk60.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk60.down
 
 private def wit61 : List (List ℕ) :=
   [[367, 282, 239, 298, 248, 242, 288, 59, 57, 49, 10, 8, 9, 1],
@@ -2466,7 +2440,7 @@ private def wit61 : List (List ℕ) :=
 private def chk61 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 33441820965 66667401216 599 0 wit61).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main61 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 1)] 599 0 2 :=
-  run_sound chk61.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk61.down
 
 private def wit62 : List (List ℕ) :=
   [[539, 538, 268, 327, 437, 198, 154, 292, 10, 2, 6, 0],
@@ -2475,7 +2449,7 @@ private def wit62 : List (List ℕ) :=
 private def chk62 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 2)] 16419934093815 32733829499904 493 509 wit62).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main62 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 2)] 493 509 2 :=
-  run_sound chk62.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk62.down
 
 private def wit63 : List (List ℕ) :=
   [[552, 506, 332, 480, 179, 169, 293, 288, 11, 8, 7, 2]]
@@ -2483,7 +2457,7 @@ private def wit63 : List (List ℕ) :=
 private def chk63 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 2)] 16419934093815 32733829499904 509 523 wit63).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main63 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 2)] 509 523 2 :=
-  run_sound chk63.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk63.down
 
 private def wit64 : List (List ℕ) :=
   [[539, 268, 408, 127, 179, 342, 298, 34, 11, 8, 1, 0],
@@ -2493,7 +2467,7 @@ private def wit64 : List (List ℕ) :=
 private def chk64 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 2)] 16419934093815 32733829499904 523 569 wit64).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main64 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 2)] 523 569 2 :=
-  run_sound chk64.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk64.down
 
 private def wit65 : List (List ℕ) :=
   [[404, 490, 480, 203, 163, 294, 5, 1]]
@@ -2501,7 +2475,7 @@ private def wit65 : List (List ℕ) :=
 private def chk65 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 2)] 16419934093815 32733829499904 569 0 wit65).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main65 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (491, 2)] 569 0 2 :=
-  run_sound chk65.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk65.down
 
 private def wit66 : List (List ℕ) :=
   []
@@ -2509,7 +2483,7 @@ private def wit66 : List (List ℕ) :=
 private def chk66 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 491 491 wit66).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main66 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 491 491 3 :=
-  run_sound chk66.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk66.down
 
 private def wit67 : List (List ℕ) :=
   []
@@ -2517,7 +2491,7 @@ private def wit67 : List (List ℕ) :=
 private def chk67 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 493 499 wit67).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main67 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 493 499 3 :=
-  run_sound chk67.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk67.down
 
 private def wit68 : List (List ℕ) :=
   [[370, 368, 367, 326, 346, 322, 86, 290, 288, 203, 192, 96, 11, 5, 2, 0],
@@ -2565,7 +2539,7 @@ private def wit68 : List (List ℕ) :=
 private def chk68 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 501 509 wit68).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main68 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 501 509 2 :=
-  run_sound chk68.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk68.down
 
 private def wit69 : List (List ℕ) :=
   [[370, 368, 362, 347, 236, 336, 312, 289, 203, 197, 192, 11, 10, 7, 2, 0],
@@ -2610,7 +2584,7 @@ private def wit69 : List (List ℕ) :=
 private def chk69 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 509 521 wit69).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main69 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 509 521 2 :=
-  run_sound chk69.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk69.down
 
 private def wit70 : List (List ℕ) :=
   [[370, 284, 360, 346, 322, 343, 337, 298, 250, 203, 199, 192, 10, 7, 2, 0],
@@ -2651,7 +2625,7 @@ private def wit70 : List (List ℕ) :=
 private def chk70 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 521 523 wit70).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main70 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 521 523 2 :=
-  run_sound chk70.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk70.down
 
 private def wit71 : List (List ℕ) :=
   [[370, 369, 360, 347, 320, 336, 252, 202, 32, 96, 11, 4],
@@ -2689,7 +2663,7 @@ private def wit71 : List (List ℕ) :=
 private def chk71 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 523 541 wit71).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main71 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 523 541 2 :=
-  run_sound chk71.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk71.down
 
 private def wit72 : List (List ℕ) :=
   [[370, 362, 361, 346, 344, 267, 295, 288, 36, 31, 10, 2, 6, 0],
@@ -2722,7 +2696,7 @@ private def wit72 : List (List ℕ) :=
 private def chk72 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 541 547 wit72).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main72 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 541 547 2 :=
-  run_sound chk72.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk72.down
 
 private def wit73 : List (List ℕ) :=
   [[334, 279, 346, 338, 336, 214, 59, 26, 192, 5],
@@ -2753,7 +2727,7 @@ private def wit73 : List (List ℕ) :=
 private def chk73 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 547 557 wit73).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main73 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 547 557 2 :=
-  run_sound chk73.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk73.down
 
 private def wit74 : List (List ℕ) :=
   [[190, 346, 274, 87, 298, 296, 291, 193, 5, 1],
@@ -2800,7 +2774,7 @@ private def wit74 : List (List ℕ) :=
 private def chk74 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 557 569 wit74).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main74 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 557 569 2 :=
-  run_sound chk74.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk74.down
 
 private def wit75 : List (List ℕ) :=
   [[368, 363, 95, 343, 264, 80, 205, 195, 2, 1],
@@ -2837,7 +2811,7 @@ private def wit75 : List (List ℕ) :=
 private def chk75 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 569 577 wit75).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main75 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 569 577 2 :=
-  run_sound chk75.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk75.down
 
 private def wit76 : List (List ℕ) :=
   [[365, 277, 92, 336, 298, 82, 74, 202, 106, 53, 10, 8, 5, 2, 1, 0],
@@ -2864,7 +2838,7 @@ private def wit76 : List (List ℕ) :=
 private def chk76 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 577 593 wit76).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main76 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 577 593 2 :=
-  run_sound chk76.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk76.down
 
 private def wit77 : List (List ℕ) :=
   [[367, 325, 94, 314, 293, 217, 57, 51, 10, 4, 6, 0],
@@ -2889,7 +2863,7 @@ private def wit77 : List (List ℕ) :=
 private def chk77 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 33986697885 67751424000 593 0 wit77).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main77 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 1)] 593 0 2 :=
-  run_sound chk77.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk77.down
 
 private def wit78 : List (List ℕ) :=
   [[539, 274, 508, 264, 115, 81, 298, 294, 24, 7, 1, 0]]
@@ -2897,7 +2871,7 @@ private def wit78 : List (List ℕ) :=
 private def chk78 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 2)] 16959362244615 33808096078848 501 541 wit78).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main78 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 2)] 501 541 2 :=
-  run_sound chk78.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk78.down
 
 private def wit79 : List (List ℕ) :=
   [[276, 536, 267, 226, 219, 105, 96, 7, 4, 0]]
@@ -2905,7 +2879,7 @@ private def wit79 : List (List ℕ) :=
 private def chk79 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 2)] 16959362244615 33808096078848 541 569 wit79).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main79 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 2)] 541 569 2 :=
-  run_sound chk79.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk79.down
 
 private def wit80 : List (List ℕ) :=
   [[514, 373, 485, 480, 83, 102, 298, 33, 10, 5, 4, 3],
@@ -2914,7 +2888,7 @@ private def wit80 : List (List ℕ) :=
 private def chk80 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 2)] 16959362244615 33808096078848 569 0 wit80).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main80 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (499, 2)] 569 0 2 :=
-  run_sound chk80.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk80.down
 
 private def wit81 : List (List ℕ) :=
   []
@@ -2922,7 +2896,7 @@ private def wit81 : List (List ℕ) :=
 private def chk81 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 499 499 wit81).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main81 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 499 499 3 :=
-  run_sound chk81.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk81.down
 
 private def wit82 : List (List ℕ) :=
   []
@@ -2930,7 +2904,7 @@ private def wit82 : List (List ℕ) :=
 private def chk82 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 501 503 wit82).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main82 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 501 503 3 :=
-  run_sound chk82.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk82.down
 
 private def wit83 : List (List ℕ) :=
   [[370, 368, 363, 344, 230, 296, 290, 120, 192, 48, 6, 0],
@@ -2973,7 +2947,7 @@ private def wit83 : List (List ℕ) :=
 private def chk83 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 34259136345 68293435392 505 521 wit83).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main83 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 505 521 2 :=
-  run_sound chk83.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk83.down
 
 private def wit84 : List (List ℕ) :=
   [[370, 365, 366, 347, 344, 338, 336, 299, 225, 203, 199, 30, 10, 8, 4, 1],
@@ -3011,7 +2985,7 @@ private def wit84 : List (List ℕ) :=
 private def chk84 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 34259136345 68293435392 521 523 wit84).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main84 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 521 523 2 :=
-  run_sound chk84.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk84.down
 
 private def wit85 : List (List ℕ) :=
   [[370, 285, 360, 94, 337, 226, 203, 200, 192, 96, 10, 8, 5, 9, 7, 4, 2, 6, 1, 0],
@@ -3048,7 +3022,7 @@ private def wit85 : List (List ℕ) :=
 private def chk85 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 34259136345 68293435392 523 541 wit85).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main85 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 523 541 2 :=
-  run_sound chk85.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk85.down
 
 private def wit86 : List (List ℕ) :=
   [[370, 278, 232, 247, 216, 194, 193, 8, 4, 0],
@@ -3103,7 +3077,7 @@ private def wit86 : List (List ℕ) :=
 private def chk86 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 34259136345 68293435392 541 557 wit86).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main86 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 541 557 2 :=
-  run_sound chk86.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk86.down
 
 private def wit87 : List (List ℕ) :=
   [[368, 283, 360, 347, 248, 222, 200, 195, 10, 1],
@@ -3148,7 +3122,7 @@ private def wit87 : List (List ℕ) :=
 private def chk87 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 34259136345 68293435392 557 569 wit87).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main87 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 557 569 2 :=
-  run_sound chk87.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk87.down
 
 private def wit88 : List (List ℕ) :=
   [[368, 276, 319, 79, 288, 59, 33, 10, 8, 5, 9, 2],
@@ -3205,7 +3179,7 @@ private def wit88 : List (List ℕ) :=
 private def chk88 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 34259136345 68293435392 569 593 wit88).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main88 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 569 593 2 :=
-  run_sound chk88.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk88.down
 
 private def wit89 : List (List ℕ) :=
   [[283, 325, 94, 85, 298, 77, 75, 202, 106, 194, 11, 8, 7, 2, 1, 0],
@@ -3224,7 +3198,7 @@ private def wit89 : List (List ℕ) :=
 private def chk89 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 34259136345 68293435392 593 0 wit89).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main89 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 1)] 593 0 2 :=
-  run_sound chk89.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk89.down
 
 private def wit90 : List (List ℕ) :=
   [[383, 373, 390, 202, 100, 152, 294, 288, 144, 8, 6, 0]]
@@ -3232,7 +3206,7 @@ private def wit90 : List (List ℕ) :=
 private def chk90 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 2)] 17232345581535 34351733505024 505 541 wit90).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main90 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 2)] 505 541 2 :=
-  run_sound chk90.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk90.down
 
 private def wit91 : List (List ℕ) :=
   [[552, 134, 485, 217, 169, 28, 48, 7, 3, 0]]
@@ -3240,7 +3214,7 @@ private def wit91 : List (List ℕ) :=
 private def chk91 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 2)] 17232345581535 34351733505024 541 569 wit91).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main91 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 2)] 541 569 2 :=
-  run_sound chk91.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk91.down
 
 private def wit92 : List (List ℕ) :=
   [[516, 379, 491, 246, 172, 72, 151, 288, 144, 8, 7, 6],
@@ -3250,7 +3224,7 @@ private def wit92 : List (List ℕ) :=
 private def chk92 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 2)] 17232345581535 34351733505024 569 0 wit92).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main92 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (503, 2)] 569 0 2 :=
-  run_sound chk92.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk92.down
 
 private def wit93 : List (List ℕ) :=
   []
@@ -3258,7 +3232,7 @@ private def wit93 : List (List ℕ) :=
 private def chk93 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 503 503 wit93).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main93 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 503 503 3 :=
-  run_sound chk93.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk93.down
 
 private def wit94 : List (List ℕ) :=
   []
@@ -3266,7 +3240,7 @@ private def wit94 : List (List ℕ) :=
 private def chk94 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 505 509 wit94).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main94 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 505 509 3 :=
-  run_sound chk94.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk94.down
 
 private def wit95 : List (List ℕ) :=
   [[370, 365, 360, 313, 298, 223, 288, 202, 200, 199, 195, 11, 2, 1],
@@ -3303,7 +3277,7 @@ private def wit95 : List (List ℕ) :=
 private def chk95 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 34667794035 69106452480 511 523 wit95).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main95 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 511 523 2 :=
-  run_sound chk95.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk95.down
 
 private def wit96 : List (List ℕ) :=
   [[370, 367, 183, 93, 299, 128, 22, 8, 4, 3],
@@ -3338,7 +3312,7 @@ private def wit96 : List (List ℕ) :=
 private def chk96 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 34667794035 69106452480 523 541 wit96).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main96 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 523 541 2 :=
-  run_sound chk96.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk96.down
 
 private def wit97 : List (List ℕ) :=
   [[370, 276, 343, 336, 224, 289, 202, 56, 193, 5],
@@ -3370,7 +3344,7 @@ private def wit97 : List (List ℕ) :=
 private def chk97 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 34667794035 69106452480 541 547 wit97).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main97 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 541 547 2 :=
-  run_sound chk97.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk97.down
 
 private def wit98 : List (List ℕ) :=
   [[286, 360, 167, 312, 210, 48, 2, 3],
@@ -3398,7 +3372,7 @@ private def wit98 : List (List ℕ) :=
 private def chk98 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 34667794035 69106452480 547 557 wit98).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main98 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 547 557 2 :=
-  run_sound chk98.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk98.down
 
 private def wit99 : List (List ℕ) :=
   [[368, 362, 361, 346, 269, 83, 40, 202, 106, 193, 11, 5, 3, 0],
@@ -3439,7 +3413,7 @@ private def wit99 : List (List ℕ) :=
 private def chk99 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 34667794035 69106452480 557 569 wit99).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main99 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 557 569 2 :=
-  run_sound chk99.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk99.down
 
 private def wit100 : List (List ℕ) :=
   [[284, 282, 233, 46, 210, 194, 13, 0],
@@ -3481,7 +3455,7 @@ private def wit100 : List (List ℕ) :=
 private def chk100 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 34667794035 69106452480 569 587 wit100).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main100 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 569 587 2 :=
-  run_sound chk100.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk100.down
 
 private def wit101 : List (List ℕ) :=
   [[367, 360, 346, 274, 234, 298, 80, 240, 31, 10, 7, 2],
@@ -3503,7 +3477,7 @@ private def wit101 : List (List ℕ) :=
 private def chk101 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 34667794035 69106452480 587 0 wit101).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main101 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 1)] 587 0 2 :=
-  run_sound chk101.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk101.down
 
 private def wit102 : List (List ℕ) :=
   [[538, 473, 485, 480, 197, 432, 96, 294, 288, 10, 8, 5, 9, 7, 6, 0],
@@ -3513,7 +3487,7 @@ private def wit102 : List (List ℕ) :=
 private def chk102 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 2)] 17645907163815 35175319815168 511 569 wit102).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main102 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 2)] 511 569 2 :=
-  run_sound chk102.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk102.down
 
 private def wit103 : List (List ℕ) :=
   [[552, 511, 372, 386, 343, 298, 296, 30, 10, 8, 9, 1],
@@ -3523,7 +3497,7 @@ private def wit103 : List (List ℕ) :=
 private def chk103 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 2)] 17645907163815 35175319815168 569 0 wit103).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main103 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (509, 2)] 569 0 2 :=
-  run_sound chk103.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk103.down
 
 private def wit104 : List (List ℕ) :=
   []
@@ -3531,7 +3505,7 @@ private def wit104 : List (List ℕ) :=
 private def chk104 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 509 509 wit104).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main104 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 509 509 3 :=
-  run_sound chk104.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk104.down
 
 private def wit105 : List (List ℕ) :=
   []
@@ -3539,7 +3513,7 @@ private def wit105 : List (List ℕ) :=
 private def chk105 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 511 521 wit105).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main105 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 511 521 3 :=
-  run_sound chk105.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk105.down
 
 private def wit106 : List (List ℕ) :=
   [[370, 362, 361, 344, 338, 336, 312, 298, 211, 200, 196, 192, 96, 7],
@@ -3593,7 +3567,7 @@ private def wit106 : List (List ℕ) :=
 private def chk106 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (521, 1)] 35485109415 70732486656 523 547 wit106).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main106 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (521, 1)] 523 547 2 :=
-  run_sound chk106.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk106.down
 
 private def wit107 : List (List ℕ) :=
   [[368, 328, 324, 319, 264, 291, 202, 200, 31, 48],
@@ -3644,7 +3618,7 @@ private def wit107 : List (List ℕ) :=
 private def chk107 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (521, 1)] 35485109415 70732486656 547 569 wit107).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main107 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (521, 1)] 547 569 2 :=
-  run_sound chk107.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk107.down
 
 private def wit108 : List (List ℕ) :=
   [[329, 361, 276, 93, 312, 40, 202, 200, 199, 4, 6, 0],
@@ -3681,7 +3655,7 @@ private def wit108 : List (List ℕ) :=
 private def chk108 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (521, 1)] 35485109415 70732486656 569 0 wit108).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main108 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (521, 1)] 569 0 2 :=
-  run_sound chk108.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk108.down
 
 private def wit109 : List (List ℕ) :=
   [[538, 235, 504, 489, 200, 35, 151, 25, 10, 4, 1, 0],
@@ -3690,7 +3664,7 @@ private def wit109 : List (List ℕ) :=
 private def chk109 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (521, 2)] 18487742005215 36851761050624 523 0 wit109).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main109 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (521, 2)] 523 0 2 :=
-  run_sound chk109.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk109.down
 
 private def wit110 : List (List ℕ) :=
   []
@@ -3698,7 +3672,7 @@ private def wit110 : List (List ℕ) :=
 private def chk110 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 521 521 wit110).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main110 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 521 521 3 :=
-  run_sound chk110.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk110.down
 
 private def wit111 : List (List ℕ) :=
   []
@@ -3706,7 +3680,7 @@ private def wit111 : List (List ℕ) :=
 private def chk111 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 523 523 wit111).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main111 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 523 523 3 :=
-  run_sound chk111.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk111.down
 
 private def wit112 : List (List ℕ) :=
   [[286, 347, 343, 337, 152, 203, 28, 10, 5, 2],
@@ -3750,7 +3724,7 @@ private def wit112 : List (List ℕ) :=
 private def chk112 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (523, 1)] 35621328645 71003492352 525 557 wit112).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main112 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (523, 1)] 525 557 2 :=
-  run_sound chk112.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk112.down
 
 private def wit113 : List (List ℕ) :=
   [[332, 279, 273, 227, 244, 202, 200, 199, 11, 10, 2, 3],
@@ -3781,7 +3755,7 @@ private def wit113 : List (List ℕ) :=
 private def chk113 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (523, 1)] 35621328645 71003492352 557 569 wit113).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main113 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (523, 1)] 557 569 2 :=
-  run_sound chk113.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk113.down
 
 private def wit114 : List (List ℕ) :=
   [[329, 360, 276, 321, 298, 224, 288, 202, 197, 192, 10, 8, 7, 2, 1, 0],
@@ -3817,7 +3791,7 @@ private def wit114 : List (List ℕ) :=
 private def chk114 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (523, 1)] 35621328645 71003492352 569 0 wit114).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main114 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (523, 1)] 569 0 2 :=
-  run_sound chk114.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk114.down
 
 private def wit115 : List (List ℕ) :=
   [[539, 513, 504, 365, 321, 432, 298, 154, 57, 288, 11, 2, 1, 0]]
@@ -3825,7 +3799,7 @@ private def wit115 : List (List ℕ) :=
 private def chk115 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (523, 2)] 18629954881335 37134962002944 525 0 wit115).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main115 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (523, 2)] 525 0 2 :=
-  run_sound chk115.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk115.down
 
 private def wit116 : List (List ℕ) :=
   []
@@ -3833,7 +3807,7 @@ private def wit116 : List (List ℕ) :=
 private def chk116 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 523 523 wit116).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main116 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 523 523 3 :=
-  run_sound chk116.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk116.down
 
 private def wit117 : List (List ℕ) :=
   []
@@ -3841,7 +3815,7 @@ private def wit117 : List (List ℕ) :=
 private def chk117 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 525 541 wit117).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main117 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 525 541 3 :=
-  run_sound chk117.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk117.down
 
 private def wit118 : List (List ℕ) :=
   [[332, 325, 176, 46, 291, 202, 192, 10, 8, 1],
@@ -3889,7 +3863,7 @@ private def wit118 : List (List ℕ) :=
 private def chk118 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (541, 1)] 36847301715 73442543616 543 0 wit118).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main118 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (541, 1)] 543 0 2 :=
-  run_sound chk118.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk118.down
 
 private def wit119 : List (List ℕ) :=
   [[538, 535, 528, 224, 241, 442, 98, 295, 288, 10, 8, 5, 9, 7, 4, 2, 6, 1],
@@ -3898,7 +3872,7 @@ private def wit119 : List (List ℕ) :=
 private def chk119 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (541, 2)] 19934390227815 39732551599104 543 0 wit119).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main119 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1), (541, 2)] 543 0 2 :=
-  run_sound chk119.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk119.down
 
 private def wit120 : List (List ℕ) :=
   []
@@ -3906,7 +3880,7 @@ private def wit120 : List (List ℕ) :=
 private def chk120 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 541 541 wit120).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main120 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 541 541 3 :=
-  run_sound chk120.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk120.down
 
 private def wit121 : List (List ℕ) :=
   []
@@ -3914,7 +3888,7 @@ private def wit121 : List (List ℕ) :=
 private def chk121 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 543 547 wit121).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main121 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 543 547 3 :=
-  run_sound chk121.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk121.down
 
 private def wit122 : List (List ℕ) :=
   [[369, 263, 336, 47, 295, 35, 29, 30, 10, 8, 5, 4, 6, 0],
@@ -3949,7 +3923,7 @@ private def wit122 : List (List ℕ) :=
 private def chk122 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 68109615 135502848 547 0 wit122).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main122 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 1)] 547 0 3 :=
-  run_sound chk122.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk122.down
 
 private def wit123 : List (List ℕ) :=
   [[539, 536, 400, 513, 227, 436, 432, 296, 294, 10, 7, 2],
@@ -3958,7 +3932,7 @@ private def wit123 : List (List ℕ) :=
 private def chk123 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 15235644108195 30374457384960 481 499 wit123).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main123 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 481 499 2 :=
-  run_sound chk123.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk123.down
 
 private def wit124 : List (List ℕ) :=
   []
@@ -3966,7 +3940,7 @@ private def wit124 : List (List ℕ) :=
 private def chk124 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 15235644108195 30374457384960 499 521 wit124).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main124 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 499 521 2 :=
-  run_sound chk124.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk124.down
 
 private def wit125 : List (List ℕ) :=
   [[552, 538, 533, 529, 251, 393, 437, 219, 168, 72, 7, 2, 1, 0]]
@@ -3974,7 +3948,7 @@ private def wit125 : List (List ℕ) :=
 private def chk125 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 15235644108195 30374457384960 521 547 wit125).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main125 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 521 547 2 :=
-  run_sound chk125.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk125.down
 
 private def wit126 : List (List ℕ) :=
   [[418, 211, 512, 325, 217, 298, 154, 144, 24, 3],
@@ -3983,7 +3957,7 @@ private def wit126 : List (List ℕ) :=
 private def chk126 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 15235644108195 30374457384960 547 569 wit126).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main126 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 547 569 2 :=
-  run_sound chk126.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk126.down
 
 private def wit127 : List (List ℕ) :=
   [[552, 418, 210, 236, 365, 174, 74, 10, 8, 5, 9, 7, 4, 2, 6, 3],
@@ -3993,7 +3967,7 @@ private def wit127 : List (List ℕ) :=
 private def chk127 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 15235644108195 30374457384960 569 0 wit127).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main127 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (479, 1)] 569 0 2 :=
-  run_sound chk127.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk127.down
 
 private def wit128 : List (List ℕ) :=
   []
@@ -4001,7 +3975,7 @@ private def wit128 : List (List ℕ) :=
 private def chk128 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 469 479 wit128).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main128 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 469 479 3 :=
-  run_sound chk128.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk128.down
 
 private def wit129 : List (List ℕ) :=
   []
@@ -4009,7 +3983,7 @@ private def wit129 : List (List ℕ) :=
 private def chk129 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 481 487 wit129).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main129 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 481 487 3 :=
-  run_sound chk129.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk129.down
 
 private def wit130 : List (List ℕ) :=
   [[491, 265, 514, 508, 57, 216, 294, 10, 8, 7, 2, 0]]
@@ -4017,7 +3991,7 @@ private def wit130 : List (List ℕ) :=
 private def chk130 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (487, 1)] 15490101629835 30880698341376 489 503 wit130).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main130 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (487, 1)] 489 503 2 :=
-  run_sound chk130.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk130.down
 
 private def wit131 : List (List ℕ) :=
   [[552, 538, 535, 265, 515, 512, 508, 63, 436, 99, 153, 11, 8, 4, 1, 0],
@@ -4027,7 +4001,7 @@ private def wit131 : List (List ℕ) :=
 private def chk131 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (487, 1)] 15490101629835 30880698341376 503 523 wit131).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main131 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (487, 1)] 503 523 2 :=
-  run_sound chk131.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk131.down
 
 private def wit132 : List (List ℕ) :=
   [[552, 538, 531, 250, 442, 308, 298, 34, 11, 10, 7, 0],
@@ -4037,7 +4011,7 @@ private def wit132 : List (List ℕ) :=
 private def chk132 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (487, 1)] 15490101629835 30880698341376 523 569 wit132).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main132 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (487, 1)] 523 569 2 :=
-  run_sound chk132.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk132.down
 
 private def wit133 : List (List ℕ) :=
   [[419, 411, 511, 442, 101, 360, 293, 291, 24, 1],
@@ -4047,7 +4021,7 @@ private def wit133 : List (List ℕ) :=
 private def chk133 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (487, 1)] 15490101629835 30880698341376 569 0 wit133).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main133 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (487, 1)] 569 0 2 :=
-  run_sound chk133.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk133.down
 
 private def wit134 : List (List ℕ) :=
   []
@@ -4055,7 +4029,7 @@ private def wit134 : List (List ℕ) :=
 private def chk134 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 487 487 wit134).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main134 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 487 487 3 :=
-  run_sound chk134.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk134.down
 
 private def wit135 : List (List ℕ) :=
   []
@@ -4063,7 +4037,7 @@ private def wit135 : List (List ℕ) :=
 private def chk135 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 489 491 wit135).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main135 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 489 491 3 :=
-  run_sound chk135.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk135.down
 
 private def wit136 : List (List ℕ) :=
   [[552, 535, 65, 443, 436, 432, 155, 34, 145, 10, 8, 5, 9, 2, 1, 0],
@@ -4072,7 +4046,7 @@ private def wit136 : List (List ℕ) :=
 private def chk136 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (491, 1)] 15617330390655 31133818819584 493 509 wit136).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main136 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (491, 1)] 493 509 2 :=
-  run_sound chk136.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk136.down
 
 private def wit137 : List (List ℕ) :=
   [[552, 274, 267, 346, 504, 53, 298, 293, 148, 5, 2, 3]]
@@ -4080,7 +4054,7 @@ private def wit137 : List (List ℕ) :=
 private def chk137 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (491, 1)] 15617330390655 31133818819584 509 523 wit137).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main137 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (491, 1)] 509 523 2 :=
-  run_sound chk137.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk137.down
 
 private def wit138 : List (List ℕ) :=
   [[539, 274, 133, 250, 384, 57, 298, 73, 6, 0],
@@ -4090,7 +4064,7 @@ private def wit138 : List (List ℕ) :=
 private def chk138 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (491, 1)] 15617330390655 31133818819584 523 569 wit138).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main138 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (491, 1)] 523 569 2 :=
-  run_sound chk138.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk138.down
 
 private def wit139 : List (List ℕ) :=
   [[538, 402, 195, 320, 360, 296, 288, 1]]
@@ -4098,7 +4072,7 @@ private def wit139 : List (List ℕ) :=
 private def chk139 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (491, 1)] 15617330390655 31133818819584 569 0 wit139).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main139 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (491, 1)] 569 0 2 :=
-  run_sound chk139.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk139.down
 
 private def wit140 : List (List ℕ) :=
   []
@@ -4106,7 +4080,7 @@ private def wit140 : List (List ℕ) :=
 private def chk140 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 491 491 wit140).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main140 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 491 491 3 :=
-  run_sound chk140.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk140.down
 
 private def wit141 : List (List ℕ) :=
   []
@@ -4114,7 +4088,7 @@ private def wit141 : List (List ℕ) :=
 private def chk141 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 493 499 wit141).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main141 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 493 499 3 :=
-  run_sound chk141.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk141.down
 
 private def wit142 : List (List ℕ) :=
   [[552, 414, 68, 61, 436, 312, 81, 11, 9, 1]]
@@ -4122,7 +4096,7 @@ private def wit142 : List (List ℕ) :=
 private def chk142 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (499, 1)] 15871787912295 31640059776000 501 541 wit142).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main142 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (499, 1)] 501 541 2 :=
-  run_sound chk142.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk142.down
 
 private def wit143 : List (List ℕ) :=
   [[540, 514, 125, 444, 219, 298, 151, 10, 8, 5, 9, 7, 4, 2, 6, 3]]
@@ -4130,7 +4104,7 @@ private def wit143 : List (List ℕ) :=
 private def chk143 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (499, 1)] 15871787912295 31640059776000 541 569 wit143).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main143 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (499, 1)] 541 569 2 :=
-  run_sound chk143.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk143.down
 
 private def wit144 : List (List ℕ) :=
   [[538, 214, 411, 387, 442, 101, 80, 147, 10, 5, 6, 0],
@@ -4139,7 +4113,7 @@ private def wit144 : List (List ℕ) :=
 private def chk144 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (499, 1)] 15871787912295 31640059776000 569 0 wit144).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main144 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (499, 1)] 569 0 2 :=
-  run_sound chk144.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk144.down
 
 private def wit145 : List (List ℕ) :=
   []
@@ -4147,7 +4121,7 @@ private def wit145 : List (List ℕ) :=
 private def chk145 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 499 499 wit145).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main145 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 499 499 3 :=
-  run_sound chk145.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk145.down
 
 private def wit146 : List (List ℕ) :=
   []
@@ -4155,7 +4129,7 @@ private def wit146 : List (List ℕ) :=
 private def chk146 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 501 503 wit146).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main146 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 501 503 3 :=
-  run_sound chk146.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk146.down
 
 private def wit147 : List (List ℕ) :=
   [[274, 532, 265, 202, 504, 59, 217, 148, 288, 11, 8, 0],
@@ -4164,7 +4138,7 @@ private def wit147 : List (List ℕ) :=
 private def chk147 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (503, 1)] 15999016673115 31893180254208 505 541 wit147).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main147 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (503, 1)] 505 541 2 :=
-  run_sound chk147.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk147.down
 
 private def wit148 : List (List ℕ) :=
   [[552, 418, 411, 506, 107, 314, 289, 5, 4, 0]]
@@ -4172,7 +4146,7 @@ private def wit148 : List (List ℕ) :=
 private def chk148 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (503, 1)] 15999016673115 31893180254208 541 569 wit148).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main148 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (503, 1)] 541 569 2 :=
-  run_sound chk148.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk148.down
 
 private def wit149 : List (List ℕ) :=
   [[552, 536, 349, 391, 456, 316, 294, 9, 1, 0],
@@ -4183,7 +4157,7 @@ private def wit149 : List (List ℕ) :=
 private def chk149 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (503, 1)] 15999016673115 31893180254208 569 0 wit149).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main149 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (503, 1)] 569 0 2 :=
-  run_sound chk149.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk149.down
 
 private def wit150 : List (List ℕ) :=
   []
@@ -4191,7 +4165,7 @@ private def wit150 : List (List ℕ) :=
 private def chk150 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 503 503 wit150).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main150 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 503 503 3 :=
-  run_sound chk150.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk150.down
 
 private def wit151 : List (List ℕ) :=
   []
@@ -4199,7 +4173,7 @@ private def wit151 : List (List ℕ) :=
 private def chk151 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 505 509 wit151).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main151 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 505 509 3 :=
-  run_sound chk151.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk151.down
 
 private def wit152 : List (List ℕ) :=
   [[275, 140, 466, 442, 175, 312, 149, 25, 8, 2, 6, 0],
@@ -4209,7 +4183,7 @@ private def wit152 : List (List ℕ) :=
 private def chk152 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (509, 1)] 16189859814345 32272860971520 511 569 wit152).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main152 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (509, 1)] 511 569 2 :=
-  run_sound chk152.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk152.down
 
 private def wit153 : List (List ℕ) :=
   [[552, 538, 139, 528, 512, 385, 370, 100, 168, 29, 8, 2, 6, 0],
@@ -4219,7 +4193,7 @@ private def wit153 : List (List ℕ) :=
 private def chk153 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (509, 1)] 16189859814345 32272860971520 569 0 wit153).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main153 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2), (509, 1)] 569 0 2 :=
-  run_sound chk153.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk153.down
 
 private def wit154 : List (List ℕ) :=
   []
@@ -4227,7 +4201,7 @@ private def wit154 : List (List ℕ) :=
 private def chk154 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 509 509 wit154).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main154 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 509 509 3 :=
-  run_sound chk154.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk154.down
 
 private def wit155 : List (List ℕ) :=
   []
@@ -4235,7 +4209,7 @@ private def wit155 : List (List ℕ) :=
 private def chk155 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 511 521 wit155).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main155 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 511 521 3 :=
-  run_sound chk155.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk155.down
 
 private def wit156 : List (List ℕ) :=
   [[359, 534, 514, 376, 225, 298, 296, 294, 10, 8, 7, 6],
@@ -4245,7 +4219,7 @@ private def wit156 : List (List ℕ) :=
 private def chk156 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 521 523 wit156).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main156 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 521 523 3 :=
-  run_sound chk156.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk156.down
 
 private def wit157 : List (List ℕ) :=
   [[485, 207, 514, 340, 456, 437, 171, 298, 154, 151, 10, 5, 1, 0],
@@ -4257,7 +4231,7 @@ private def wit157 : List (List ℕ) :=
 private def chk157 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 523 547 wit157).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main157 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 523 547 3 :=
-  run_sound chk157.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk157.down
 
 private def wit158 : List (List ℕ) :=
   [[538, 410, 127, 38, 288, 5, 4, 0],
@@ -4266,7 +4240,7 @@ private def wit158 : List (List ℕ) :=
 private def chk158 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 31807190205 63280119552 547 0 wit158).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main158 : Ext [(3, 2), (5, 1), (7, 1), (463, 1), (467, 2)] 547 0 3 :=
-  run_sound chk158.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk158.down
 
 private def wit159 : List (List ℕ) :=
   []
@@ -4274,7 +4248,7 @@ private def wit159 : List (List ℕ) :=
 private def chk159 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (463, 1)] 145845 289536 465 467 wit159).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main159 : Ext [(3, 2), (5, 1), (7, 1), (463, 1)] 465 467 4 :=
-  run_sound chk159.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk159.down
 
 private def wit160 : List (List ℕ) :=
   []
@@ -4282,7 +4256,7 @@ private def wit160 : List (List ℕ) :=
 private def chk160 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (463, 1)] 145845 289536 469 469 wit160).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main160 : Ext [(3, 2), (5, 1), (7, 1), (463, 1)] 469 469 4 :=
-  run_sound chk160.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk160.down
 
 private def wit161 : List (List ℕ) :=
   [[551, 548, 547, 515, 507, 504, 365, 299, 294, 144, 8, 7],
@@ -4291,7 +4265,7 @@ private def wit161 : List (List ℕ) :=
 private def chk161 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 15105146085855 30114293114880 481 499 wit161).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main161 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 481 499 2 :=
-  run_sound chk161.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk161.down
 
 private def wit162 : List (List ℕ) :=
   []
@@ -4299,7 +4273,7 @@ private def wit162 : List (List ℕ) :=
 private def chk162 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 15105146085855 30114293114880 499 521 wit162).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main162 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 499 521 2 :=
-  run_sound chk162.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk162.down
 
 private def wit163 : List (List ℕ) :=
   [[552, 550, 416, 265, 509, 100, 217, 83, 294, 144, 10, 4, 1, 0]]
@@ -4307,7 +4281,7 @@ private def wit163 : List (List ℕ) :=
 private def chk163 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 15105146085855 30114293114880 521 547 wit163).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main163 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 521 547 2 :=
-  run_sound chk163.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk163.down
 
 private def wit164 : List (List ℕ) :=
   [[550, 414, 131, 470, 223, 84, 145, 8, 4, 3],
@@ -4316,7 +4290,7 @@ private def wit164 : List (List ℕ) :=
 private def chk164 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 15105146085855 30114293114880 547 569 wit164).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main164 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 547 569 2 :=
-  run_sound chk164.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk164.down
 
 private def wit165 : List (List ℕ) :=
   [[552, 418, 544, 203, 123, 440, 366, 83, 77, 144, 5, 6],
@@ -4326,7 +4300,7 @@ private def wit165 : List (List ℕ) :=
 private def chk165 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 15105146085855 30114293114880 569 0 wit165).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main165 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (479, 1)] 569 0 2 :=
-  run_sound chk165.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk165.down
 
 private def wit166 : List (List ℕ) :=
   []
@@ -4334,7 +4308,7 @@ private def wit166 : List (List ℕ) :=
 private def chk166 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 469 479 wit166).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main166 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 469 479 3 :=
-  run_sound chk166.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk166.down
 
 private def wit167 : List (List ℕ) :=
   []
@@ -4342,7 +4316,7 @@ private def wit167 : List (List ℕ) :=
 private def chk167 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 481 487 wit167).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main167 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 481 487 3 :=
-  run_sound chk167.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk167.down
 
 private def wit168 : List (List ℕ) :=
   [[491, 271, 515, 512, 195, 436, 217, 298, 152, 147, 10, 5, 2, 1]]
@@ -4350,7 +4324,7 @@ private def wit168 : List (List ℕ) :=
 private def chk168 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (487, 1)] 15357424099815 30616198000128 489 503 wit168).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main168 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (487, 1)] 489 503 2 :=
-  run_sound chk168.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk168.down
 
 private def wit169 : List (List ℕ) :=
   [[552, 550, 140, 442, 329, 432, 154, 41, 144, 8, 2, 0],
@@ -4360,7 +4334,7 @@ private def wit169 : List (List ℕ) :=
 private def chk169 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (487, 1)] 15357424099815 30616198000128 503 523 wit169).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main169 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (487, 1)] 503 523 2 :=
-  run_sound chk169.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk169.down
 
 private def wit170 : List (List ℕ) :=
   [[552, 550, 520, 129, 442, 162, 37, 9, 2, 1],
@@ -4370,7 +4344,7 @@ private def wit170 : List (List ℕ) :=
 private def chk170 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (487, 1)] 15357424099815 30616198000128 523 569 wit170).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main170 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (487, 1)] 523 569 2 :=
-  run_sound chk170.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk170.down
 
 private def wit171 : List (List ℕ) :=
   [[419, 484, 407, 122, 436, 432, 298, 154, 148, 11, 4, 3],
@@ -4380,7 +4354,7 @@ private def wit171 : List (List ℕ) :=
 private def chk171 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (487, 1)] 15357424099815 30616198000128 569 0 wit171).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main171 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (487, 1)] 569 0 2 :=
-  run_sound chk171.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk171.down
 
 private def wit172 : List (List ℕ) :=
   []
@@ -4388,7 +4362,7 @@ private def wit172 : List (List ℕ) :=
 private def chk172 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 487 487 wit172).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main172 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 487 487 3 :=
-  run_sound chk172.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk172.down
 
 private def wit173 : List (List ℕ) :=
   []
@@ -4396,7 +4370,7 @@ private def wit173 : List (List ℕ) :=
 private def chk173 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 489 491 wit173).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main173 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 489 491 3 :=
-  run_sound chk173.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk173.down
 
 private def wit174 : List (List ℕ) :=
   [[552, 357, 480, 510, 59, 181, 149, 146, 10, 7],
@@ -4405,7 +4379,7 @@ private def wit174 : List (List ℕ) :=
 private def chk174 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (491, 1)] 15483563106795 30867150442752 493 509 wit174).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main174 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (491, 1)] 493 509 2 :=
-  run_sound chk174.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk174.down
 
 private def wit175 : List (List ℕ) :=
   [[552, 274, 412, 264, 256, 226, 218, 292, 78, 8]]
@@ -4413,7 +4387,7 @@ private def wit175 : List (List ℕ) :=
 private def chk175 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (491, 1)] 15483563106795 30867150442752 509 523 wit175).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main175 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (491, 1)] 509 523 2 :=
-  run_sound chk175.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk175.down
 
 private def wit176 : List (List ℕ) :=
   [[551, 274, 268, 262, 66, 166, 298, 145, 10, 8, 5, 2, 1, 0],
@@ -4423,7 +4397,7 @@ private def wit176 : List (List ℕ) :=
 private def chk176 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (491, 1)] 15483563106795 30867150442752 523 569 wit176).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main176 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (491, 1)] 523 569 2 :=
-  run_sound chk176.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk176.down
 
 private def wit177 : List (List ℕ) :=
   [[550, 544, 203, 397, 225, 108, 81, 288, 11, 5, 6, 0]]
@@ -4431,7 +4405,7 @@ private def wit177 : List (List ℕ) :=
 private def chk177 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (491, 1)] 15483563106795 30867150442752 569 0 wit177).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main177 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (491, 1)] 569 0 2 :=
-  run_sound chk177.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk177.down
 
 private def wit178 : List (List ℕ) :=
   []
@@ -4439,7 +4413,7 @@ private def wit178 : List (List ℕ) :=
 private def chk178 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 491 491 wit178).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main178 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 491 491 3 :=
-  run_sound chk178.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk178.down
 
 private def wit179 : List (List ℕ) :=
   []
@@ -4447,7 +4421,7 @@ private def wit179 : List (List ℕ) :=
 private def chk179 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 493 499 wit179).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main179 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 493 499 3 :=
-  run_sound chk179.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk179.down
 
 private def wit180 : List (List ℕ) :=
   [[552, 544, 265, 130, 189, 216, 154, 81, 11, 4, 6, 0]]
@@ -4455,7 +4429,7 @@ private def wit180 : List (List ℕ) :=
 private def chk180 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (499, 1)] 15735841120755 31369055328000 501 541 wit180).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main180 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (499, 1)] 501 541 2 :=
-  run_sound chk180.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk180.down
 
 private def wit181 : List (List ℕ) :=
   [[552, 546, 127, 113, 155, 149, 11, 9, 3, 0]]
@@ -4463,7 +4437,7 @@ private def wit181 : List (List ℕ) :=
 private def chk181 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (499, 1)] 15735841120755 31369055328000 541 569 wit181).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main181 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (499, 1)] 541 569 2 :=
-  run_sound chk181.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk181.down
 
 private def wit182 : List (List ℕ) :=
   [[143, 410, 514, 129, 120, 181, 149, 288, 11, 9],
@@ -4472,7 +4446,7 @@ private def wit182 : List (List ℕ) :=
 private def chk182 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (499, 1)] 15735841120755 31369055328000 569 0 wit182).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main182 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (499, 1)] 569 0 2 :=
-  run_sound chk182.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk182.down
 
 private def wit183 : List (List ℕ) :=
   []
@@ -4480,7 +4454,7 @@ private def wit183 : List (List ℕ) :=
 private def chk183 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 499 499 wit183).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main183 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 499 499 3 :=
-  run_sound chk183.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk183.down
 
 private def wit184 : List (List ℕ) :=
   []
@@ -4488,7 +4462,7 @@ private def wit184 : List (List ℕ) :=
 private def chk184 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 501 503 wit184).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main184 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 501 503 3 :=
-  run_sound chk184.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk184.down
 
 private def wit185 : List (List ℕ) :=
   [[358, 267, 515, 70, 253, 59, 54, 288, 11, 5, 2, 3],
@@ -4497,7 +4471,7 @@ private def wit185 : List (List ℕ) :=
 private def chk185 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (503, 1)] 15861980127735 31620007770624 505 541 wit185).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main185 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (503, 1)] 505 541 2 :=
-  run_sound chk185.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk185.down
 
 private def wit186 : List (List ℕ) :=
   [[552, 490, 210, 472, 189, 298, 152, 147, 10, 8, 5, 1]]
@@ -4505,7 +4479,7 @@ private def wit186 : List (List ℕ) :=
 private def chk186 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (503, 1)] 15861980127735 31620007770624 541 569 wit186).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main186 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (503, 1)] 541 569 2 :=
-  run_sound chk186.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk186.down
 
 private def wit187 : List (List ℕ) :=
   [[552, 274, 540, 399, 325, 46, 288, 72, 9, 1],
@@ -4516,7 +4490,7 @@ private def wit187 : List (List ℕ) :=
 private def chk187 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (503, 1)] 15861980127735 31620007770624 569 0 wit187).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main187 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (503, 1)] 569 0 2 :=
-  run_sound chk187.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk187.down
 
 private def wit188 : List (List ℕ) :=
   []
@@ -4524,7 +4498,7 @@ private def wit188 : List (List ℕ) :=
 private def chk188 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 503 503 wit188).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main188 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 503 503 3 :=
-  run_sound chk188.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk188.down
 
 private def wit189 : List (List ℕ) :=
   []
@@ -4532,7 +4506,7 @@ private def wit189 : List (List ℕ) :=
 private def chk189 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 505 509 wit189).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main189 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 505 509 3 :=
-  run_sound chk189.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk189.down
 
 private def wit190 : List (List ℕ) :=
   [[275, 545, 265, 343, 442, 331, 180, 151, 147, 9, 6, 0],
@@ -4542,7 +4516,7 @@ private def wit190 : List (List ℕ) :=
 private def chk190 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (509, 1)] 16051188638205 31996436434560 511 569 wit190).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main190 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (509, 1)] 511 569 2 :=
-  run_sound chk190.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk190.down
 
 private def wit191 : List (List ℕ) :=
   [[552, 550, 213, 514, 236, 442, 190, 432, 180, 79, 10, 8, 5, 6, 1, 0],
@@ -4552,7 +4526,7 @@ private def wit191 : List (List ℕ) :=
 private def chk191 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (509, 1)] 16051188638205 31996436434560 569 0 wit191).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main191 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1), (509, 1)] 569 0 2 :=
-  run_sound chk191.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk191.down
 
 private def wit192 : List (List ℕ) :=
   []
@@ -4560,7 +4534,7 @@ private def wit192 : List (List ℕ) :=
 private def chk192 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 509 509 wit192).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main192 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 509 509 3 :=
-  run_sound chk192.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk192.down
 
 private def wit193 : List (List ℕ) :=
   []
@@ -4568,7 +4542,7 @@ private def wit193 : List (List ℕ) :=
 private def chk193 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 511 521 wit193).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main193 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 511 521 3 :=
-  run_sound chk193.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk193.down
 
 private def wit194 : List (List ℕ) :=
   [[359, 415, 203, 66, 332, 49, 298, 147, 10, 8, 5, 7, 2, 1],
@@ -4578,7 +4552,7 @@ private def wit194 : List (List ℕ) :=
 private def chk194 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 521 523 wit194).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main194 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 521 523 3 :=
-  run_sound chk194.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk194.down
 
 private def wit195 : List (List ℕ) :=
   [[392, 203, 196, 468, 331, 432, 48, 292, 10, 8, 5, 9, 7, 4, 2, 6, 1, 0],
@@ -4590,7 +4564,7 @@ private def wit195 : List (List ℕ) :=
 private def chk195 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 523 547 wit195).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main195 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 523 547 3 :=
-  run_sound chk195.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk195.down
 
 private def wit196 : List (List ℕ) :=
   [[550, 391, 476, 253, 185, 180, 295, 36, 8, 4],
@@ -4599,7 +4573,7 @@ private def wit196 : List (List ℕ) :=
 private def chk196 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 31534751745 62738110656 547 0 wit196).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main196 : Ext [(3, 2), (5, 1), (7, 1), (463, 2), (467, 1)] 547 0 3 :=
-  run_sound chk196.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk196.down
 
 private def wit197 : List (List ℕ) :=
   []
@@ -4607,7 +4581,7 @@ private def wit197 : List (List ℕ) :=
 private def chk197 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (463, 2)] 67526235 134055792 465 467 wit197).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main197 : Ext [(3, 2), (5, 1), (7, 1), (463, 2)] 465 467 4 :=
-  run_sound chk197.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk197.down
 
 private def wit198 : List (List ℕ) :=
   []
@@ -4615,14 +4589,13 @@ private def wit198 : List (List ℕ) :=
 private def chk198 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (463, 2)] 67526235 134055792 469 469 wit198).isSome = true) := ⟨by decide +kernel⟩
 
 private lemma main198 : Ext [(3, 2), (5, 1), (7, 1), (463, 2)] 469 469 4 :=
-  run_sound chk198.down (by decide) (by decide) (by decide) (by decide) (by decide)
+  run_sound chk198.down
 
 private lemma g1 : Ext [(3, 2), (5, 1), (7, 1), (463, 1)] 465 469 4 :=
-  ext_peel (p := 467) (E := 2) (by norm_num) (by decide) (main159) (main160) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_peel (p := 479) (E := 2) (by norm_num) (by decide) (main28) (main29) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_split (ext_peel (p := 487) (E := 2) (by norm_num) (by decide) (main2) (main3) (fun e he0 heE => by interval_cases e; exacts [main0, main1]) (by decide)) (ext_peel (p := 491) (E := 2) (by norm_num) (by decide) (main6) (main7) (fun e he0 heE => by interval_cases e; exacts [main4, main5]) (by decide))) (ext_split (ext_peel (p := 499) (E := 2) (by norm_num) (by decide) (main10) (main11) (fun e he0 heE => by interval_cases e; exacts [main8, main9]) (by decide)) (ext_split (main12) (main13)))) (ext_split (ext_split (main14) (ext_split (main15) (main16))) (ext_split (main17) (ext_split (main18) (main19))))) (ext_split (ext_split (main20) (main21)) (main22)), ext_split (ext_split (ext_split (main23) (main24)) (ext_split (main25) (main26))) (main27)]) (by decide)) (ext_split (ext_peel (p := 487) (E := 2) (by norm_num) (by decide) (main49) (main50) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_split (ext_peel (p := 491) (E := 2) (by norm_num) (by decide) (main32) (main33) (fun e he0 heE => by interval_cases e; exacts [main30, main31]) (by decide)) (main34)) (ext_split (main35) (ext_split (main36) (main37)))) (ext_split (ext_split (main38) (main39)) (ext_split (main40) (main41)))) (ext_split (ext_split (main42) (main43)) (main44)), ext_split (ext_split (ext_split (main45) (main46)) (main47)) (main48)]) (by decide)) (ext_peel (p := 491) (E := 2) (by norm_num) (by decide) (main66) (main67) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_split (main51) (main52)) (ext_split (main53) (main54))) (ext_split (ext_split (main55) (main56)) (ext_split (main57) (main58)))) (ext_split (ext_split (main59) (main60)) (main61)), ext_split (ext_split (ext_split (main62) (main63)) (main64)) (main65)]) (by decide)))) (ext_split (ext_peel (p := 499) (E := 2) (by norm_num) (by decide) (main81) (main82) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_split (main68) (main69)) (ext_split (main70) (main71))) (ext_split (ext_split (main72) (main73)) (main74))) (ext_split (ext_split (main75) (main76)) (main77)), ext_split (ext_split (main78) (main79)) (main80)]) (by decide)) (ext_split (ext_peel (p := 503) (E := 2) (by norm_num) (by decide) (main93) (main94) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main83) (ext_split (main84) (main85))) (ext_split (main86) (main87))) (ext_split (main88) (main89)), ext_split (ext_split (main90) (main91)) (main92)]) (by decide)) (ext_peel (p := 509) (E := 2) (by norm_num) (by decide) (main104) (main105) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main95) (ext_split (main96) (main97))) (ext_split (main98) (main99))) (ext_split (main100) (main101)), ext_split (main102) (main103)]) (by decide))))) (ext_split (ext_split (ext_peel (p := 521) (E := 2) (by norm_num) (by decide) (main110) (main111) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main106) (main107)) (main108), main109]) (by decide)) (ext_split (ext_peel (p := 523) (E := 2) (by norm_num) (by decide) (main116) (main117) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main112) (main113)) (main114), main115]) (by decide)) (ext_peel (p := 541) (E := 2) (by norm_num) (by decide) (main120) (main121) (fun e he0 heE => by interval_cases e; exacts [main118, main119]) (by decide)))) (main122)), ext_split (ext_split (ext_split (ext_peel (p := 479) (E := 1) (by norm_num) (by decide) (main128) (main129) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main123) (main124)) (ext_split (main125) (main126))) (main127)]) (by decide)) (ext_split (ext_peel (p := 487) (E := 1) (by norm_num) (by decide) (main134) (main135) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main130) (main131)) (main132)) (main133)]) (by decide)) (ext_peel (p := 491) (E := 1) (by norm_num) (by decide) (main140) (main141) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main136) (main137)) (main138)) (main139)]) (by decide)))) (ext_split (ext_peel (p := 499) (E := 1) (by norm_num) (by decide) (main145) (main146) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main142) (main143)) (main144)]) (by decide)) (ext_split (ext_peel (p := 503) (E := 1) (by norm_num) (by decide) (main150) (main151) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main147) (main148)) (main149)]) (by decide)) (ext_peel (p := 509) (E := 1) (by norm_num) (by decide) (main154) (main155) (fun e he0 heE => by interval_cases e; exacts [ext_split (main152) (main153)]) (by decide))))) (ext_split (ext_split (main156) (main157)) (main158))]) (by decide)
+  ext_peel (p := 467) (E := 2) (main159) (main160) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_peel (p := 479) (E := 2) (main28) (main29) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_split (ext_peel (p := 487) (E := 2) (main2) (main3) (fun e he0 heE => by interval_cases e; exacts [main0, main1])) (ext_peel (p := 491) (E := 2) (main6) (main7) (fun e he0 heE => by interval_cases e; exacts [main4, main5]))) (ext_split (ext_peel (p := 499) (E := 2) (main10) (main11) (fun e he0 heE => by interval_cases e; exacts [main8, main9])) (ext_split (main12) (main13)))) (ext_split (ext_split (main14) (ext_split (main15) (main16))) (ext_split (main17) (ext_split (main18) (main19))))) (ext_split (ext_split (main20) (main21)) (main22)), ext_split (ext_split (ext_split (main23) (main24)) (ext_split (main25) (main26))) (main27)])) (ext_split (ext_peel (p := 487) (E := 2) (main49) (main50) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_split (ext_peel (p := 491) (E := 2) (main32) (main33) (fun e he0 heE => by interval_cases e; exacts [main30, main31])) (main34)) (ext_split (main35) (ext_split (main36) (main37)))) (ext_split (ext_split (main38) (main39)) (ext_split (main40) (main41)))) (ext_split (ext_split (main42) (main43)) (main44)), ext_split (ext_split (ext_split (main45) (main46)) (main47)) (main48)])) (ext_peel (p := 491) (E := 2) (main66) (main67) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_split (main51) (main52)) (ext_split (main53) (main54))) (ext_split (ext_split (main55) (main56)) (ext_split (main57) (main58)))) (ext_split (ext_split (main59) (main60)) (main61)), ext_split (ext_split (ext_split (main62) (main63)) (main64)) (main65)])))) (ext_split (ext_peel (p := 499) (E := 2) (main81) (main82) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_split (main68) (main69)) (ext_split (main70) (main71))) (ext_split (ext_split (main72) (main73)) (main74))) (ext_split (ext_split (main75) (main76)) (main77)), ext_split (ext_split (main78) (main79)) (main80)])) (ext_split (ext_peel (p := 503) (E := 2) (main93) (main94) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main83) (ext_split (main84) (main85))) (ext_split (main86) (main87))) (ext_split (main88) (main89)), ext_split (ext_split (main90) (main91)) (main92)])) (ext_peel (p := 509) (E := 2) (main104) (main105) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main95) (ext_split (main96) (main97))) (ext_split (main98) (main99))) (ext_split (main100) (main101)), ext_split (main102) (main103)]))))) (ext_split (ext_split (ext_peel (p := 521) (E := 2) (main110) (main111) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main106) (main107)) (main108), main109])) (ext_split (ext_peel (p := 523) (E := 2) (main116) (main117) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main112) (main113)) (main114), main115])) (ext_peel (p := 541) (E := 2) (main120) (main121) (fun e he0 heE => by interval_cases e; exacts [main118, main119])))) (main122)), ext_split (ext_split (ext_split (ext_peel (p := 479) (E := 1) (main128) (main129) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main123) (main124)) (ext_split (main125) (main126))) (main127)])) (ext_split (ext_peel (p := 487) (E := 1) (main134) (main135) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main130) (main131)) (main132)) (main133)])) (ext_peel (p := 491) (E := 1) (main140) (main141) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main136) (main137)) (main138)) (main139)])))) (ext_split (ext_peel (p := 499) (E := 1) (main145) (main146) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main142) (main143)) (main144)])) (ext_split (ext_peel (p := 503) (E := 1) (main150) (main151) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main147) (main148)) (main149)])) (ext_peel (p := 509) (E := 1) (main154) (main155) (fun e he0 heE => by interval_cases e; exacts [ext_split (main152) (main153)]))))) (ext_split (ext_split (main156) (main157)) (main158))])
 
 private lemma g2 : Ext [(3, 2), (5, 1), (7, 1), (463, 2)] 465 469 4 :=
-  ext_peel (p := 467) (E := 1) (by norm_num) (by decide) (main197) (main198) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_peel (p := 479) (E := 1) (by norm_num) (by decide) (main166) (main167) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main161) (main162)) (ext_split (main163) (main164))) (main165)]) (by decide)) (ext_split (ext_peel (p := 487) (E := 1) (by norm_num) (by decide) (main172) (main173) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main168) (main169)) (main170)) (main171)]) (by decide)) (ext_peel (p := 491) (E := 1) (by norm_num) (by decide) (main178) (main179) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main174) (main175)) (main176)) (main177)]) (by decide)))) (ext_split (ext_peel (p := 499) (E := 1) (by norm_num) (by decide) (main183) (main184) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main180) (main181)) (main182)]) (by decide)) (ext_split (ext_peel (p := 503) (E := 1) (by norm_num) (by decide) (main188) (main189) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main185) (main186)) (main187)]) (by decide)) (ext_peel (p := 509) (E := 1) (by norm_num) (by decide) (main192) (main193) (fun e he0 heE => by interval_cases e; exacts [ext_split (main190) (main191)]) (by decide))))) (ext_split (ext_split (main194) (main195)) (main196))]) (by decide)
-
+  ext_peel (p := 467) (E := 1) (main197) (main198) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (ext_peel (p := 479) (E := 1) (main166) (main167) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main161) (main162)) (ext_split (main163) (main164))) (main165)])) (ext_split (ext_peel (p := 487) (E := 1) (main172) (main173) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main168) (main169)) (main170)) (main171)])) (ext_peel (p := 491) (E := 1) (main178) (main179) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (ext_split (main174) (main175)) (main176)) (main177)])))) (ext_split (ext_peel (p := 499) (E := 1) (main183) (main184) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main180) (main181)) (main182)])) (ext_split (ext_peel (p := 503) (E := 1) (main188) (main189) (fun e he0 heE => by interval_cases e; exacts [ext_split (ext_split (main185) (main186)) (main187)])) (ext_peel (p := 509) (E := 1) (main192) (main193) (fun e he0 heE => by interval_cases e; exacts [ext_split (main190) (main191)]))))) (ext_split (ext_split (main194) (main195)) (main196))])
 
 private lemma gapAll : ∀ e, 0 < e → Ext ([(3, 2), (5, 1), (7, 1)] ++ [(463, e)]) 465 469 4 :=
   ext_all_e (E := 2) (by norm_num) (by decide) (fun e he0 heE => by interval_cases e; exacts [g1, g2])

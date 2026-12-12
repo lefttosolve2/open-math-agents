@@ -4,7 +4,6 @@ import Mathlib
 def OMA.Aunit : GL (Fin 2) ℤ :=
   ⟨!![-56, 15; -15, 4], !![4, -15; 15, -56], by decide, by decide⟩
 
-
 theorem OMA.solution : type_of% @OMA.S_mo_500098.main := by
   refine ⟨OMA.Aunit, ?_, ?_⟩
   · intro X
@@ -18,12 +17,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_500098.main := by
     have : (4 : ZMod 15) * 4 = 1 := by decide
     rw [this, one_smul]
   · intro B hB
-    constructor
-    · rintro rfl
+    constructor <;> (
+      rintro rfl
       have := congrFun (congrFun hB 0) 0
       revert this
-      decide
-    · rintro rfl
-      have := congrFun (congrFun hB 0) 0
-      revert this
-      decide
+      decide)

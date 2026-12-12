@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a277147
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 Disproof of OMA.S_oeis_a277147.main (oeis-a277147): the identity a(80874 n + 173978) = a(n) + 1 for the
@@ -57,30 +61,12 @@ def Closes (W : ℕ → ℕ) (n c m : ℕ) : Prop :=
   0 < m ∧ 7 * m ≤ n + 1 ∧ (∀ i, i + 1 < 2 * m → W (n + 1 - 7 * m + i) = W (n + 1 - 2 * m + i)) ∧
     W (n - 5 * m) = c
 
-theorem getD_map_range (W : ℕ → ℕ) (N j : ℕ) (h : j < N) :
-    ((List.range N).map W).getD j 0 = W j := by
-  simp [List.getD_eq_getElem?_getD, h]
+theorem getD_map_range (W : ℕ → ℕ) (N j : ℕ) (h : j < N := by omega) :
+    ((List.range N).map W).getD j 0 = W j := by grind
 
 theorem getD_snoc (W : ℕ → ℕ) (n c j : ℕ) :
     ((List.range n).map W ++ [c]).getD j 0 =
-      if j < n then W j else if j = n then c else 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_append]
-  by_cases h : j < n
-  · simp [h]
-  · by_cases h' : j = n
-    · subst h'; simp
-    · have h2 : j - n ≠ 0 := by omega
-      simp [h, h', h2]
-
-theorem avoids_range (W : ℕ → ℕ) (hfree : ∀ s m, 0 < m → ¬ Pow W s m) (N : ℕ) :
-    Avoids ((List.range N).map W) := by
-  intro s m hm hlen hall
-  apply hfree s m hm
-  intro i hi
-  have h1 := hall i hi
-  simp only [List.length_map, List.length_range] at hlen
-  rw [getD_map_range W N _ (by omega), getD_map_range W N _ (by omega)] at h1
-  exact h1
+      if j < n then W j else if j = n then c else 0 := by grind
 
 theorem not_avoids (W : ℕ → ℕ) (n c m : ℕ) (hc : Closes W n c m) :
     ¬ Avoids ((List.range n).map W ++ [c]) := by
@@ -91,46 +77,8 @@ theorem not_avoids (W : ℕ → ℕ) (n c m : ℕ) (hc : Closes W n c m) :
   intro i hi
   rw [getD_snoc, getD_snoc]
   by_cases h : i + 1 < 2 * m
-  · have e : n + 1 - 7 * m + i + 5 * m = n + 1 - 2 * m + i := by omega
-    rw [if_pos (by omega), e, if_pos (by omega)]
-    exact hpre i h
-  · have e1 : n + 1 - 7 * m + i = n - 5 * m := by omega
-    have e2 : n + 1 - 7 * m + i + 5 * m = n := by omega
-    rw [e2, e1, if_pos (by omega), if_neg (by omega), if_pos rfl]
-    exact hlast
-
-theorem terms_eq (W : ℕ → ℕ) (hfree : ∀ s m, 0 < m → ¬ Pow W s m)
-    (hmin : ∀ n c, c < W n → ∃ m, Closes W n c m) : ∀ n, terms n = (List.range n).map W
-  | 0 => by simp [terms]
-  | n + 1 => by
-    show terms n ++ [sInf {c : ℕ | Avoids (terms n ++ [c])}] = _
-    rw [terms_eq W hfree hmin n, List.range_succ, List.map_append, List.map_singleton]
-    have hS : W n ∈ {c : ℕ | Avoids ((List.range n).map W ++ [c])} := by
-      show Avoids _
-      have h := avoids_range W hfree (n + 1)
-      rwa [List.range_succ, List.map_append, List.map_singleton] at h
-    have hle : sInf {c : ℕ | Avoids ((List.range n).map W ++ [c])} ≤ W n := Nat.sInf_le hS
-    have hge : W n ≤ sInf {c : ℕ | Avoids ((List.range n).map W ++ [c])} := by
-      apply le_csInf ⟨_, hS⟩
-      intro c hc
-      by_contra hlt
-      obtain ⟨m, hm⟩ := hmin n c (Nat.lt_of_not_le hlt)
-      exact not_avoids W n c m hm hc
-    rw [le_antisymm hle hge]
-
-theorem a_eq_of_word (W : ℕ → ℕ) (hfree : ∀ s m, 0 < m → ¬ Pow W s m)
-    (hmin : ∀ n c, c < W n → ∃ m, Closes W n c m) : ∀ n, a n = W n := by
-  intro n
-  unfold a
-  rw [terms_eq W hfree hmin (n + 1)]
-  exact getD_map_range W (n + 1) n (by omega)
-
-theorem main_of_word (W : ℕ → ℕ) (hfree : ∀ s m, 0 < m → ¬ Pow W s m)
-    (hmin : ∀ n c, c < W n → ∃ m, Closes W n c m)
-    (hrec : ∀ n, W (80874 * n + 173978) = W n + 1) : type_of% @OMA.S_oeis_a277147.main := by
-  intro n
-  rw [a_eq_of_word W hfree hmin, a_eq_of_word W hfree hmin]
-  exact hrec n
+  · grind
+  · grind
 
 theorem avoids_range_upto (X : ℕ → ℕ) (N : ℕ)
     (hfree : ∀ s m, 0 < m → s + 7 * m ≤ N → ¬ Pow X s m) (M : ℕ) (hM : M ≤ N) :
@@ -140,7 +88,7 @@ theorem avoids_range_upto (X : ℕ → ℕ) (N : ℕ)
   apply hfree s m hm (by omega)
   intro i hi
   have h1 := hall i hi
-  rw [getD_map_range X M _ (by omega), getD_map_range X M _ (by omega)] at h1
+  rw [getD_map_range X M _, getD_map_range X M _] at h1
   exact h1
 
 theorem terms_eq_upto (X : ℕ → ℕ) (N : ℕ)
@@ -171,7 +119,7 @@ theorem a_eq_upto (X : ℕ → ℕ) (N : ℕ)
   intro n hn
   unfold a
   rw [terms_eq_upto X N hfree hmin (n + 1) (by omega)]
-  exact getD_map_range X (n + 1) n (by omega)
+  exact getD_map_range X (n + 1) n
 
 theorem disproof_of_word (X : ℕ → ℕ) (N n0 : ℕ)
     (hfree : ∀ s m, 0 < m → s + 7 * m ≤ N → ¬ Pow X s m)
@@ -208,7 +156,6 @@ def ul (r : ℕ) : ℕ := (u0.testBit r).toNat + 2 * (u1.testBit r).toNat
 def vl (i : ℕ) : ℕ := (v0.testBit i).toNat + 2 * (v1.testBit i).toNat
 
 -- the word: head v, then blocks of kk letters; the last letter of block j is Wd j + 1
-set_option maxRecDepth 100000 in
 def Wd (i : ℕ) : ℕ :=
   if _h : i < VV then vl i
   else if (i - VV) % kk = kk - 1 then Wd ((i - VV) / kk) + 1 else ul ((i - VV) % kk)
@@ -291,7 +238,6 @@ theorem f0_tail : ∀ i, i < 28 → vl (VV - 29 + i) = ul (kk - 29 + i) := by de
 theorem vl_last : vl (VV - 1) = 2 := by decide +kernel
 theorem vl_zero : vl 0 = 0 := by decide +kernel
 theorem vl_2057 : vl 2057 = 1 := by decide +kernel
-theorem vl_V30 : vl (VV - 30) = 1 := by decide +kernel
 theorem ul_k30 : ul (kk - 30) = 2 := by decide +kernel
 
 theorem ul_le (r : ℕ) : ul r ≤ 2 := by
@@ -307,21 +253,6 @@ theorem vl_le (i : ℕ) : vl i ≤ 2 := by
   cases h0 : v0.testBit i <;> cases h1 : v1.testBit i <;> simp_all
 
 -- helper (FACTS): a number whose shift by n is 0 has no bit at or above n
-theorem FACTS_hi_of_shr (y n r : ℕ) (h : y >>> n = 0) (hr : n ≤ r) : y.testBit r = false := by
-  have e : (y >>> n).testBit (r - n) = (0 : ℕ).testBit (r - n) := by rw [h]
-  rw [Nat.testBit_shiftRight, Nat.zero_testBit, Nat.add_sub_of_le hr] at e
-  exact e
-
-theorem ul_top (r : ℕ) (h : kk - 1 ≤ r) : ul r = 0 := by
-  unfold ul
-  rw [FACTS_hi_of_shr u0 (kk - 1) r u0_top h, FACTS_hi_of_shr u1 (kk - 1) r u1_top h]
-  rfl
-
-theorem vl_top (i : ℕ) (h : VV ≤ i) : vl i = 0 := by
-  unfold vl
-  rw [FACTS_hi_of_shr v0 VV i v0_top h, FACTS_hi_of_shr v1 VV i v1_top h]
-  rfl
-
 end A277147
 -- ==== FACTS END ====
 
@@ -349,10 +280,7 @@ theorem BI.runN_aux (L x : ℕ) (hL : 1 ≤ L) : ∀ j i,
     show (dbl (stp j L) (runN j L x)).testBit i = true
     rw [dbl_bit, Bool.and_eq_true]
     constructor
-    · apply ih
-      intro d hd
-      apply h
-      omega
+    · grind
     · apply ih
       intro d hd
       rw [Nat.add_assoc]
@@ -390,9 +318,6 @@ theorem zero_of_and (y n i : ℕ) (h : (y &&& (2 ^ n - 1)) = 0) (hi : i < n) :
     Bool.and_true] at e
   exact e
 
-theorem mask_shr (n s i : ℕ) : ((2 ^ n - 1) >>> s).testBit i = decide (i + s < n) := by
-  rw [Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Nat.add_comm s i]
-
 theorem allFrom_sound (p : ℕ → Bool) (a n : ℕ) (h : allFrom p a n = true) (j : ℕ) (hj : j < n) :
     p (a + j) = true := by
   induction n with
@@ -402,9 +327,7 @@ theorem allFrom_sound (p : ℕ → Bool) (a n : ℕ) (h : allFrom p a n = true) 
     rw [Bool.and_eq_true] at h'
     by_cases hjn : j < n
     · exact ih h'.1 hjn
-    · have e : j = n := by omega
-      rw [e]
-      exact h'.2
+    · grind
 
 theorem mis_iff (a0 a1 ac b0 b1 bc : Bool) (ha : wf3 a0 a1 ac) (hb : wf3 b0 b1 bc) :
     agA (enc3 a0 a1 ac) (enc3 b0 b1 bc) ↔
@@ -450,7 +373,7 @@ theorem rho_lo (p : ℕ) (h : V0 ≤ p) (h2 : p < VV) : rho p = kk - 29 + (p - V
 
 end WORDh
 
-theorem W_fix (j r : ℕ) (h : r < kk - 1) : Wd (VV + j * kk + r) = ul r := by
+theorem W_fix (j r : ℕ) (h : r < kk - 1 := by omega) : Wd (VV + j * kk + r) = ul r := by
   have e1 : (VV + j * kk + r - VV) % kk = r := by simp only [VV, kk] at *; omega
   rw [WORDh.W_ge _ (by omega) (by rw [e1]; omega), e1]
 
@@ -473,9 +396,6 @@ theorem X_COL : Xd COL = 1 := by
 
 theorem Pc_mod (x : ℕ) : Pc (x % kk) = Pc x := by
   unfold Pc; rw [Nat.mod_mod]
-
-theorem Pc_add_k (x : ℕ) : Pc (x + kk) = Pc x := by
-  rw [← Pc_mod (x + kk), Nat.add_mod_right, Pc_mod]
 
 theorem agA_symm (a b : ℕ) : agA a b ↔ agA b a := by
   unfold agA
@@ -537,14 +457,8 @@ theorem agA_of_rep (a b w : ℕ) (ha : rep a w) (hb : rep b w) : agA a b := by
   obtain ⟨a1, a2⟩ := ha
   obtain ⟨b1, b2⟩ := hb
   refine ⟨fun h3 => ?_, fun h3 => ?_, fun h1 h2 => ?_⟩
-  · have hw := a2 h3
-    by_cases hb3 : b = 3
-    · omega
-    · have := b1 hb3; omega
-  · have hw := b2 h3
-    by_cases ha3 : a = 3
-    · omega
-    · have := a1 ha3; omega
+  · grind
+  · grind
   · rw [a1 h1, b1 h2]
 
 theorem rep_rho (p : ℕ) (hp : V0 ≤ p) : rep (Pc (rho p)) (Wd p) := by
@@ -571,7 +485,7 @@ theorem agrB (p q : ℕ) (hp : p < V0 + 23692) (hq : V0 ≤ q) (h : Wd p = Wd q)
   have h2 := W_le_two p (by simp only [V0, VV, kk] at *; omega)
   exact WORDh.agA_of_rep _ _ (Wd q) ⟨fun _ => h, fun h3 => by omega⟩ (WORDh.rep_rho q hq)
 
-theorem Win (j : ℕ) (hj : j < 2130) : Xd (COL + 1 - 2130 + j) = Yw j := by
+theorem Win (j : ℕ) (hj : j < 2130 := by omega) : Xd (COL + 1 - 2130 + j) = Yw j := by
   unfold Yw
   by_cases h1 : j = 2129
   · rw [if_pos h1, h1, show COL + 1 - 2130 + 2129 = COL by norm_num [COL]]; exact X_COL
@@ -638,11 +552,9 @@ theorem PLh.vand (i : ℕ) : (v0.testBit i && v1.testBit i) = false := by
   rw [Nat.testBit_and, Nat.zero_testBit] at e
   exact e
 
-theorem PLh.shl_lt (y V x : ℕ) (h : x < V) : (y <<< V).testBit x = false := by
-  rw [Nat.testBit_shiftLeft, decide_eq_false (show ¬ (x ≥ V) by omega), Bool.false_and]
+theorem PLh.shl_lt (y V x : ℕ) (h : x < V) : (y <<< V).testBit x = false := by grind
 
-theorem PLh.shl_ge (y V x : ℕ) (h : V ≤ x) : (y <<< V).testBit x = y.testBit (x - V) := by
-  rw [Nat.testBit_shiftLeft, decide_eq_true (show x ≥ V by omega), Bool.true_and]
+theorem PLh.shl_ge (y V x : ℕ) (h : V ≤ x) : (y <<< V).testBit x = y.testBit (x - V) := by grind
 
 theorem PLh.p2 (n x : ℕ) : (2 ^ n).testBit x = decide (n = x) := Nat.testBit_two_pow
 
@@ -654,16 +566,10 @@ theorem PLh.wf_f (b0 b1 : Bool) (h : (b0 && b1) = false) : wf3 b0 b1 false := by
   intro h'
   cases h'
 
-theorem PLh.and2 (a b c : Bool) (h : (a && b) = false) : ((c && a) && (c && b)) = false := by
-  revert h
-  cases a <;> cases b <;> cases c <;> decide
+theorem PLh.and2 (a b c : Bool) (h : (a && b) = false) : ((c && a) && (c && b)) = false := by grind
 
 theorem PLh.vu (a y V x : ℕ) (ha : ∀ i, V ≤ i → a.testBit i = false) :
-    (a ||| (y <<< V)).testBit x = if x < V then a.testBit x else y.testBit (x - V) := by
-  rw [Nat.testBit_or]
-  by_cases h : x < V
-  · rw [if_pos h, PLh.shl_lt y V x h, Bool.or_false]
-  · rw [if_neg h, PLh.shl_ge y V x (by omega), ha x (by omega), Bool.false_or]
+    (a ||| (y <<< V)).testBit x = if x < V then a.testBit x else y.testBit (x - V) := by grind
 
 theorem PLh.pa (y : ℕ) (hy : ∀ r, kk - 1 ≤ r → y.testBit r = false) (x : ℕ) :
     (y ||| (y <<< kk)).testBit x = (decide (x < 2 * kk) && y.testBit (x % kk)) := by
@@ -675,7 +581,7 @@ theorem PLh.pa (y : ℕ) (hy : ∀ r, kk - 1 ≤ r → y.testBit r = false) (x :
     by_cases h2 : x < 2 * kk
     · rw [decide_eq_true h2, Bool.true_and, Nat.mod_eq_sub_mod (by omega),
         Nat.mod_eq_of_lt (by omega)]
-    · rw [decide_eq_false h2, Bool.false_and, hy (x - kk) (by omega)]
+    · grind
 
 theorem PLh.pc (y : ℕ) (hy : ∀ r, kk - 1 ≤ r → y.testBit r = false) (x : ℕ) :
     (y ||| (y <<< kk) ||| (y <<< (2 * kk))).testBit x =
@@ -689,7 +595,7 @@ theorem PLh.pc (y : ℕ) (hy : ∀ r, kk - 1 ≤ r → y.testBit r = false) (x :
     by_cases h2 : x < 3 * kk
     · rw [decide_eq_true h2, Bool.true_and, Nat.mod_eq_sub_mod (show kk ≤ x by omega),
         Nat.mod_eq_sub_mod (show kk ≤ x - kk by omega), Nat.mod_eq_of_lt (by omega), e]
-    · rw [decide_eq_false h2, Bool.false_and, hy (x - 2 * kk) (by omega)]
+    · grind
 
 theorem PLh.pa0 (x : ℕ) : PA0.testBit x = (decide (x < 2 * kk) && u0.testBit (x % kk)) := by
   rw [PA0]; exact PLh.pa u0 PLh.u0h x
@@ -717,13 +623,13 @@ theorem PLh.wlo (x : ℕ) (h : x < VV) : Wd x = (v0.testBit x).toNat + 2 * (v1.t
 
 theorem PLh.wb0 (x : ℕ) (h1 : VV ≤ x) (h2 : x < VV + kk - 1) :
     Wd x = (u0.testBit (x - VV)).toNat + 2 * (u1.testBit (x - VV)).toNat := by
-  have e := W_fix 0 (x - VV) (by omega)
+  have e := W_fix 0 (x - VV)
   rw [show VV + 0 * kk + (x - VV) = x by omega] at e
   rw [e]; rfl
 
 theorem PLh.wb1 (x : ℕ) (h1 : VV + kk ≤ x) (h2 : x < VV + 2 * kk - 1) :
     Wd x = (u0.testBit (x - VV - kk)).toNat + 2 * (u1.testBit (x - VV - kk)).toNat := by
-  have e := W_fix 1 (x - VV - kk) (by omega)
+  have e := W_fix 1 (x - VV - kk)
   rw [show VV + 1 * kk + (x - VV - kk) = x by omega] at e
   rw [e]; rfl
 
@@ -770,8 +676,7 @@ theorem PLh.pg1 (x : ℕ) :
   rw [PG1, Nat.testBit_mod_two_pow, PLh.vu v1 u1 VV x PLh.v1h]
 
 theorem PLh.gpy (y n j : ℕ) : ((y >>> n) ||| 2 ^ 2100 ||| 2 ^ 2129).testBit j =
-    (y.testBit (n + j) || decide (2100 = j) || decide (2129 = j)) := by
-  rw [Nat.testBit_or, Nat.testBit_or, Nat.testBit_shiftRight, PLh.p2, PLh.p2]
+    (y.testBit (n + j) || decide (2100 = j) || decide (2129 = j)) := by grind
 theorem PLh.shr (y n j : ℕ) : (y >>> n).testBit j = y.testBit (n + j) := Nat.testBit_shiftRight y
 theorem PLh.py0 (j : ℕ) :
     PY0.testBit j = (u0.testBit (kk - 2130 + j) || decide (2100 = j) || decide (2129 = j)) := by
@@ -797,12 +702,6 @@ theorem PA_wf (x : ℕ) : wf3 (PA0.testBit x) (PA1.testBit x) (PAc.testBit x) :=
     rw [PLh.pa0, PLh.pa1, hc.2, PLh.u0h (kk - 1) (Nat.le_refl _),
       PLh.u1h (kk - 1) (Nat.le_refl _), Bool.and_false]
     exact ⟨rfl, rfl⟩
-
-theorem PA_top (x : ℕ) (hx : 2 * kk ≤ x) :
-    PA0.testBit x = false ∧ PA1.testBit x = false ∧ PAc.testBit x = false := by
-  rw [PLh.pa0, PLh.pa1, PLh.pac, decide_eq_false (show ¬ x < 2 * kk by omega), Bool.false_and,
-    Bool.false_and, Bool.false_and]
-  exact ⟨rfl, rfl, rfl⟩
 
 theorem PC_bit (x : ℕ) (hx : x < 3 * kk) :
     enc3 (PC0.testBit x) (PC1.testBit x) (PCc.testBit x) = Pc x := by
@@ -838,10 +737,6 @@ theorem PB_wf (x : ℕ) : wf3 (PB0.testBit x) (PB1.testBit x) false := by
   · rw [if_pos h, if_pos h]; exact PLh.vand x
   · rw [if_neg h, if_neg h]; exact PLh.uand (x - VV)
 
-theorem PB_top (x : ℕ) (hx : LA ≤ x) : PB0.testBit x = false ∧ PB1.testBit x = false := by
-  rw [PLh.pb0, PLh.pb1, decide_eq_false (show ¬ x < LA by omega), Bool.and_false, Bool.and_false]
-  exact ⟨rfl, rfl⟩
-
 theorem PD_bit (x : ℕ) (hx : x < Ln) : enc3 (PD0.testBit x) (PD1.testBit x) false = Wd x := by
   have hLn : Ln = 223388 := rfl
   have hV : VV = 93105 := rfl
@@ -860,29 +755,6 @@ theorem PD_bit (x : ℕ) (hx : x < Ln) : enc3 (PD0.testBit x) (PD1.testBit x) fa
           PLh.wb0 x (by omega) (by omega)]
     · rw [if_neg h1, if_neg h1, if_neg h2, if_neg h2, decide_eq_false (show ¬ 173978 = x by omega),
         Bool.or_false, PLh.wb1 x (by omega) (by omega)]
-
-theorem PD_wf (x : ℕ) : wf3 (PD0.testBit x) (PD1.testBit x) false := by
-  have hV : VV = 93105 := rfl
-  have hk : kk = 80874 := rfl
-  apply PLh.wf_f
-  rw [PLh.pd0, PLh.pd1]
-  by_cases h3 : x = 173978
-  · rw [if_neg (show ¬ x < VV by omega), if_neg (show ¬ x < VV by omega),
-      if_pos (show x < VV + kk by omega), if_pos (show x < VV + kk by omega),
-      PLh.u1h (x - VV) (by omega), Bool.and_false, Bool.and_false]
-  · rw [decide_eq_false (show ¬ 173978 = x by omega), Bool.or_false]
-    apply PLh.and2
-    by_cases h1 : x < VV
-    · rw [if_pos h1, if_pos h1]; exact PLh.vand x
-    · by_cases h2 : x < VV + kk
-      · rw [if_neg h1, if_neg h1, if_pos h2, if_pos h2]; exact PLh.uand (x - VV)
-      · rw [if_neg h1, if_neg h1, if_neg h2, if_neg h2]; exact PLh.uand (x - VV - kk)
-
-theorem PD_top (x : ℕ) (hx : Ln ≤ x) : PD0.testBit x = false ∧ PD1.testBit x = false := by
-  have hLn : Ln = 223388 := rfl
-  rw [PLh.pd0, PLh.pd1, decide_eq_false (show ¬ x < Ln by omega),
-    decide_eq_false (show ¬ 173978 = x by omega), Bool.false_and, Bool.false_or]
-  exact ⟨rfl, rfl⟩
 
 theorem PG_bit (x : ℕ) (hx : x < L6) : enc3 (PG0.testBit x) (PG1.testBit x) false = Wd x := by
   have hL6 : L6 = 173979 := rfl
@@ -914,13 +786,7 @@ theorem PG_wf (x : ℕ) : wf3 (PG0.testBit x) (PG1.testBit x) false := by
     · rw [if_pos h1, if_pos h1]; exact PLh.vand x
     · rw [if_neg h1, if_neg h1]; exact PLh.uand (x - VV)
 
-theorem PG_top (x : ℕ) (hx : L6 ≤ x) : PG0.testBit x = false ∧ PG1.testBit x = false := by
-  have hL6 : L6 = 173979 := rfl
-  rw [PLh.pg0, PLh.pg1, decide_eq_false (show ¬ x < L6 by omega),
-    decide_eq_false (show ¬ 173978 = x by omega), Bool.false_and, Bool.false_or]
-  exact ⟨rfl, rfl⟩
-
-theorem PY_bit (j : ℕ) (hj : j < 2130) : enc3 (PY0.testBit j) (PY1.testBit j) false = Yw j := by
+theorem PY_bit (j : ℕ) (hj : j < 2130 := by omega) : enc3 (PY0.testBit j) (PY1.testBit j) false = Yw j := by
   have hk : kk = 80874 := rfl
   rw [PLh.py0, PLh.py1, PLh.enc_f, Yw]
   by_cases h1 : j = 2129
@@ -939,12 +805,6 @@ theorem PY_bit (j : ℕ) (hj : j < 2130) : enc3 (PY0.testBit j) (PY1.testBit j) 
     · rw [if_neg h2, decide_eq_false (show ¬ 2100 = j by omega), Bool.or_false]
       rfl
 
-theorem PY_top (j : ℕ) (hj : 2130 ≤ j) : PY0.testBit j = false ∧ PY1.testBit j = false := by
-  have hk : kk = 80874 := rfl
-  rw [PLh.py0, PLh.py1, PLh.u0h _ (by omega), PLh.u1h _ (by omega),
-    decide_eq_false (show ¬ 2100 = j by omega), decide_eq_false (show ¬ 2129 = j by omega)]
-  exact ⟨rfl, rfl⟩
-
 end A277147
 -- ==== PLANES END ====
 
@@ -955,7 +815,7 @@ end A277147
 namespace A277147
 namespace KH
 
-theorem step {q : ℕ → Bool} {n : ℕ} (h : allFrom q 0 n = true) (h' : q n = true) :
+theorem step {q : ℕ → Bool} {n : ℕ} (h : allFrom q 0 n = true) (h' : q n = true := by decide +kernel) :
     allFrom q 0 (n + 1) = true := by
   simp [allFrom, h, h']
 
@@ -967,50 +827,49 @@ def agr1 (σ : ℕ) : ℕ :=
   m ^^^ ((((PA0 ^^^ (PA0 >>> σ)) ||| (PA1 ^^^ (PA1 >>> σ))) ^^^ PAc ^^^ (PAc >>> σ)) &&& m)
 def ok1 (σ : ℕ) : Bool := (runL (Tp σ) (agr1 σ) &&& Mk1) == 0
 def blk1 (i : ℕ) : Bool := allFrom ok1 (1 + 1000 * i) (1000 - (1000 - (40437 - 1000 * i)))
-set_option maxHeartbeats 4000000 in
 theorem K1 : allFrom blk1 0 41 = true := by
   have h0 : allFrom blk1 0 0 = true := rfl
-  have h1 : allFrom blk1 0 1 = true := step h0 (by decide +kernel)
-  have h2 : allFrom blk1 0 2 = true := step h1 (by decide +kernel)
-  have h3 : allFrom blk1 0 3 = true := step h2 (by decide +kernel)
-  have h4 : allFrom blk1 0 4 = true := step h3 (by decide +kernel)
-  have h5 : allFrom blk1 0 5 = true := step h4 (by decide +kernel)
-  have h6 : allFrom blk1 0 6 = true := step h5 (by decide +kernel)
-  have h7 : allFrom blk1 0 7 = true := step h6 (by decide +kernel)
-  have h8 : allFrom blk1 0 8 = true := step h7 (by decide +kernel)
-  have h9 : allFrom blk1 0 9 = true := step h8 (by decide +kernel)
-  have h10 : allFrom blk1 0 10 = true := step h9 (by decide +kernel)
-  have h11 : allFrom blk1 0 11 = true := step h10 (by decide +kernel)
-  have h12 : allFrom blk1 0 12 = true := step h11 (by decide +kernel)
-  have h13 : allFrom blk1 0 13 = true := step h12 (by decide +kernel)
-  have h14 : allFrom blk1 0 14 = true := step h13 (by decide +kernel)
-  have h15 : allFrom blk1 0 15 = true := step h14 (by decide +kernel)
-  have h16 : allFrom blk1 0 16 = true := step h15 (by decide +kernel)
-  have h17 : allFrom blk1 0 17 = true := step h16 (by decide +kernel)
-  have h18 : allFrom blk1 0 18 = true := step h17 (by decide +kernel)
-  have h19 : allFrom blk1 0 19 = true := step h18 (by decide +kernel)
-  have h20 : allFrom blk1 0 20 = true := step h19 (by decide +kernel)
-  have h21 : allFrom blk1 0 21 = true := step h20 (by decide +kernel)
-  have h22 : allFrom blk1 0 22 = true := step h21 (by decide +kernel)
-  have h23 : allFrom blk1 0 23 = true := step h22 (by decide +kernel)
-  have h24 : allFrom blk1 0 24 = true := step h23 (by decide +kernel)
-  have h25 : allFrom blk1 0 25 = true := step h24 (by decide +kernel)
-  have h26 : allFrom blk1 0 26 = true := step h25 (by decide +kernel)
-  have h27 : allFrom blk1 0 27 = true := step h26 (by decide +kernel)
-  have h28 : allFrom blk1 0 28 = true := step h27 (by decide +kernel)
-  have h29 : allFrom blk1 0 29 = true := step h28 (by decide +kernel)
-  have h30 : allFrom blk1 0 30 = true := step h29 (by decide +kernel)
-  have h31 : allFrom blk1 0 31 = true := step h30 (by decide +kernel)
-  have h32 : allFrom blk1 0 32 = true := step h31 (by decide +kernel)
-  have h33 : allFrom blk1 0 33 = true := step h32 (by decide +kernel)
-  have h34 : allFrom blk1 0 34 = true := step h33 (by decide +kernel)
-  have h35 : allFrom blk1 0 35 = true := step h34 (by decide +kernel)
-  have h36 : allFrom blk1 0 36 = true := step h35 (by decide +kernel)
-  have h37 : allFrom blk1 0 37 = true := step h36 (by decide +kernel)
-  have h38 : allFrom blk1 0 38 = true := step h37 (by decide +kernel)
-  have h39 : allFrom blk1 0 39 = true := step h38 (by decide +kernel)
-  have h40 : allFrom blk1 0 40 = true := step h39 (by decide +kernel)
-  have h41 : allFrom blk1 0 41 = true := step h40 (by decide +kernel)
+  have h1 : allFrom blk1 0 1 = true := step h0
+  have h2 : allFrom blk1 0 2 = true := step h1
+  have h3 : allFrom blk1 0 3 = true := step h2
+  have h4 : allFrom blk1 0 4 = true := step h3
+  have h5 : allFrom blk1 0 5 = true := step h4
+  have h6 : allFrom blk1 0 6 = true := step h5
+  have h7 : allFrom blk1 0 7 = true := step h6
+  have h8 : allFrom blk1 0 8 = true := step h7
+  have h9 : allFrom blk1 0 9 = true := step h8
+  have h10 : allFrom blk1 0 10 = true := step h9
+  have h11 : allFrom blk1 0 11 = true := step h10
+  have h12 : allFrom blk1 0 12 = true := step h11
+  have h13 : allFrom blk1 0 13 = true := step h12
+  have h14 : allFrom blk1 0 14 = true := step h13
+  have h15 : allFrom blk1 0 15 = true := step h14
+  have h16 : allFrom blk1 0 16 = true := step h15
+  have h17 : allFrom blk1 0 17 = true := step h16
+  have h18 : allFrom blk1 0 18 = true := step h17
+  have h19 : allFrom blk1 0 19 = true := step h18
+  have h20 : allFrom blk1 0 20 = true := step h19
+  have h21 : allFrom blk1 0 21 = true := step h20
+  have h22 : allFrom blk1 0 22 = true := step h21
+  have h23 : allFrom blk1 0 23 = true := step h22
+  have h24 : allFrom blk1 0 24 = true := step h23
+  have h25 : allFrom blk1 0 25 = true := step h24
+  have h26 : allFrom blk1 0 26 = true := step h25
+  have h27 : allFrom blk1 0 27 = true := step h26
+  have h28 : allFrom blk1 0 28 = true := step h27
+  have h29 : allFrom blk1 0 29 = true := step h28
+  have h30 : allFrom blk1 0 30 = true := step h29
+  have h31 : allFrom blk1 0 31 = true := step h30
+  have h32 : allFrom blk1 0 32 = true := step h31
+  have h33 : allFrom blk1 0 33 = true := step h32
+  have h34 : allFrom blk1 0 34 = true := step h33
+  have h35 : allFrom blk1 0 35 = true := step h34
+  have h36 : allFrom blk1 0 36 = true := step h35
+  have h37 : allFrom blk1 0 37 = true := step h36
+  have h38 : allFrom blk1 0 38 = true := step h37
+  have h39 : allFrom blk1 0 39 = true := step h38
+  have h40 : allFrom blk1 0 40 = true := step h39
+  have h41 : allFrom blk1 0 41 = true := step h40
   exact h41
 
 def MA : ℕ := 2 ^ LA - 1
@@ -1019,90 +878,89 @@ def agr2 (t : ℕ) : ℕ :=
   MA ^^^ ((((PB0 ^^^ (PC0 >>> t)) ||| (PB1 ^^^ (PC1 >>> t))) ^^^ (PCc >>> t)) &&& MA)
 def ok2 (t : ℕ) : Bool := (runL 23692 (agr2 t) &&& MV0) == 0
 def blk2 (i : ℕ) : Bool := allFrom ok2 (1000 * i) (1000 - (1000 - (80874 - 1000 * i)))
-set_option maxHeartbeats 4000000 in
 theorem K2 : allFrom blk2 0 81 = true := by
   have h0 : allFrom blk2 0 0 = true := rfl
-  have h1 : allFrom blk2 0 1 = true := step h0 (by decide +kernel)
-  have h2 : allFrom blk2 0 2 = true := step h1 (by decide +kernel)
-  have h3 : allFrom blk2 0 3 = true := step h2 (by decide +kernel)
-  have h4 : allFrom blk2 0 4 = true := step h3 (by decide +kernel)
-  have h5 : allFrom blk2 0 5 = true := step h4 (by decide +kernel)
-  have h6 : allFrom blk2 0 6 = true := step h5 (by decide +kernel)
-  have h7 : allFrom blk2 0 7 = true := step h6 (by decide +kernel)
-  have h8 : allFrom blk2 0 8 = true := step h7 (by decide +kernel)
-  have h9 : allFrom blk2 0 9 = true := step h8 (by decide +kernel)
-  have h10 : allFrom blk2 0 10 = true := step h9 (by decide +kernel)
-  have h11 : allFrom blk2 0 11 = true := step h10 (by decide +kernel)
-  have h12 : allFrom blk2 0 12 = true := step h11 (by decide +kernel)
-  have h13 : allFrom blk2 0 13 = true := step h12 (by decide +kernel)
-  have h14 : allFrom blk2 0 14 = true := step h13 (by decide +kernel)
-  have h15 : allFrom blk2 0 15 = true := step h14 (by decide +kernel)
-  have h16 : allFrom blk2 0 16 = true := step h15 (by decide +kernel)
-  have h17 : allFrom blk2 0 17 = true := step h16 (by decide +kernel)
-  have h18 : allFrom blk2 0 18 = true := step h17 (by decide +kernel)
-  have h19 : allFrom blk2 0 19 = true := step h18 (by decide +kernel)
-  have h20 : allFrom blk2 0 20 = true := step h19 (by decide +kernel)
-  have h21 : allFrom blk2 0 21 = true := step h20 (by decide +kernel)
-  have h22 : allFrom blk2 0 22 = true := step h21 (by decide +kernel)
-  have h23 : allFrom blk2 0 23 = true := step h22 (by decide +kernel)
-  have h24 : allFrom blk2 0 24 = true := step h23 (by decide +kernel)
-  have h25 : allFrom blk2 0 25 = true := step h24 (by decide +kernel)
-  have h26 : allFrom blk2 0 26 = true := step h25 (by decide +kernel)
-  have h27 : allFrom blk2 0 27 = true := step h26 (by decide +kernel)
-  have h28 : allFrom blk2 0 28 = true := step h27 (by decide +kernel)
-  have h29 : allFrom blk2 0 29 = true := step h28 (by decide +kernel)
-  have h30 : allFrom blk2 0 30 = true := step h29 (by decide +kernel)
-  have h31 : allFrom blk2 0 31 = true := step h30 (by decide +kernel)
-  have h32 : allFrom blk2 0 32 = true := step h31 (by decide +kernel)
-  have h33 : allFrom blk2 0 33 = true := step h32 (by decide +kernel)
-  have h34 : allFrom blk2 0 34 = true := step h33 (by decide +kernel)
-  have h35 : allFrom blk2 0 35 = true := step h34 (by decide +kernel)
-  have h36 : allFrom blk2 0 36 = true := step h35 (by decide +kernel)
-  have h37 : allFrom blk2 0 37 = true := step h36 (by decide +kernel)
-  have h38 : allFrom blk2 0 38 = true := step h37 (by decide +kernel)
-  have h39 : allFrom blk2 0 39 = true := step h38 (by decide +kernel)
-  have h40 : allFrom blk2 0 40 = true := step h39 (by decide +kernel)
-  have h41 : allFrom blk2 0 41 = true := step h40 (by decide +kernel)
-  have h42 : allFrom blk2 0 42 = true := step h41 (by decide +kernel)
-  have h43 : allFrom blk2 0 43 = true := step h42 (by decide +kernel)
-  have h44 : allFrom blk2 0 44 = true := step h43 (by decide +kernel)
-  have h45 : allFrom blk2 0 45 = true := step h44 (by decide +kernel)
-  have h46 : allFrom blk2 0 46 = true := step h45 (by decide +kernel)
-  have h47 : allFrom blk2 0 47 = true := step h46 (by decide +kernel)
-  have h48 : allFrom blk2 0 48 = true := step h47 (by decide +kernel)
-  have h49 : allFrom blk2 0 49 = true := step h48 (by decide +kernel)
-  have h50 : allFrom blk2 0 50 = true := step h49 (by decide +kernel)
-  have h51 : allFrom blk2 0 51 = true := step h50 (by decide +kernel)
-  have h52 : allFrom blk2 0 52 = true := step h51 (by decide +kernel)
-  have h53 : allFrom blk2 0 53 = true := step h52 (by decide +kernel)
-  have h54 : allFrom blk2 0 54 = true := step h53 (by decide +kernel)
-  have h55 : allFrom blk2 0 55 = true := step h54 (by decide +kernel)
-  have h56 : allFrom blk2 0 56 = true := step h55 (by decide +kernel)
-  have h57 : allFrom blk2 0 57 = true := step h56 (by decide +kernel)
-  have h58 : allFrom blk2 0 58 = true := step h57 (by decide +kernel)
-  have h59 : allFrom blk2 0 59 = true := step h58 (by decide +kernel)
-  have h60 : allFrom blk2 0 60 = true := step h59 (by decide +kernel)
-  have h61 : allFrom blk2 0 61 = true := step h60 (by decide +kernel)
-  have h62 : allFrom blk2 0 62 = true := step h61 (by decide +kernel)
-  have h63 : allFrom blk2 0 63 = true := step h62 (by decide +kernel)
-  have h64 : allFrom blk2 0 64 = true := step h63 (by decide +kernel)
-  have h65 : allFrom blk2 0 65 = true := step h64 (by decide +kernel)
-  have h66 : allFrom blk2 0 66 = true := step h65 (by decide +kernel)
-  have h67 : allFrom blk2 0 67 = true := step h66 (by decide +kernel)
-  have h68 : allFrom blk2 0 68 = true := step h67 (by decide +kernel)
-  have h69 : allFrom blk2 0 69 = true := step h68 (by decide +kernel)
-  have h70 : allFrom blk2 0 70 = true := step h69 (by decide +kernel)
-  have h71 : allFrom blk2 0 71 = true := step h70 (by decide +kernel)
-  have h72 : allFrom blk2 0 72 = true := step h71 (by decide +kernel)
-  have h73 : allFrom blk2 0 73 = true := step h72 (by decide +kernel)
-  have h74 : allFrom blk2 0 74 = true := step h73 (by decide +kernel)
-  have h75 : allFrom blk2 0 75 = true := step h74 (by decide +kernel)
-  have h76 : allFrom blk2 0 76 = true := step h75 (by decide +kernel)
-  have h77 : allFrom blk2 0 77 = true := step h76 (by decide +kernel)
-  have h78 : allFrom blk2 0 78 = true := step h77 (by decide +kernel)
-  have h79 : allFrom blk2 0 79 = true := step h78 (by decide +kernel)
-  have h80 : allFrom blk2 0 80 = true := step h79 (by decide +kernel)
-  have h81 : allFrom blk2 0 81 = true := step h80 (by decide +kernel)
+  have h1 : allFrom blk2 0 1 = true := step h0
+  have h2 : allFrom blk2 0 2 = true := step h1
+  have h3 : allFrom blk2 0 3 = true := step h2
+  have h4 : allFrom blk2 0 4 = true := step h3
+  have h5 : allFrom blk2 0 5 = true := step h4
+  have h6 : allFrom blk2 0 6 = true := step h5
+  have h7 : allFrom blk2 0 7 = true := step h6
+  have h8 : allFrom blk2 0 8 = true := step h7
+  have h9 : allFrom blk2 0 9 = true := step h8
+  have h10 : allFrom blk2 0 10 = true := step h9
+  have h11 : allFrom blk2 0 11 = true := step h10
+  have h12 : allFrom blk2 0 12 = true := step h11
+  have h13 : allFrom blk2 0 13 = true := step h12
+  have h14 : allFrom blk2 0 14 = true := step h13
+  have h15 : allFrom blk2 0 15 = true := step h14
+  have h16 : allFrom blk2 0 16 = true := step h15
+  have h17 : allFrom blk2 0 17 = true := step h16
+  have h18 : allFrom blk2 0 18 = true := step h17
+  have h19 : allFrom blk2 0 19 = true := step h18
+  have h20 : allFrom blk2 0 20 = true := step h19
+  have h21 : allFrom blk2 0 21 = true := step h20
+  have h22 : allFrom blk2 0 22 = true := step h21
+  have h23 : allFrom blk2 0 23 = true := step h22
+  have h24 : allFrom blk2 0 24 = true := step h23
+  have h25 : allFrom blk2 0 25 = true := step h24
+  have h26 : allFrom blk2 0 26 = true := step h25
+  have h27 : allFrom blk2 0 27 = true := step h26
+  have h28 : allFrom blk2 0 28 = true := step h27
+  have h29 : allFrom blk2 0 29 = true := step h28
+  have h30 : allFrom blk2 0 30 = true := step h29
+  have h31 : allFrom blk2 0 31 = true := step h30
+  have h32 : allFrom blk2 0 32 = true := step h31
+  have h33 : allFrom blk2 0 33 = true := step h32
+  have h34 : allFrom blk2 0 34 = true := step h33
+  have h35 : allFrom blk2 0 35 = true := step h34
+  have h36 : allFrom blk2 0 36 = true := step h35
+  have h37 : allFrom blk2 0 37 = true := step h36
+  have h38 : allFrom blk2 0 38 = true := step h37
+  have h39 : allFrom blk2 0 39 = true := step h38
+  have h40 : allFrom blk2 0 40 = true := step h39
+  have h41 : allFrom blk2 0 41 = true := step h40
+  have h42 : allFrom blk2 0 42 = true := step h41
+  have h43 : allFrom blk2 0 43 = true := step h42
+  have h44 : allFrom blk2 0 44 = true := step h43
+  have h45 : allFrom blk2 0 45 = true := step h44
+  have h46 : allFrom blk2 0 46 = true := step h45
+  have h47 : allFrom blk2 0 47 = true := step h46
+  have h48 : allFrom blk2 0 48 = true := step h47
+  have h49 : allFrom blk2 0 49 = true := step h48
+  have h50 : allFrom blk2 0 50 = true := step h49
+  have h51 : allFrom blk2 0 51 = true := step h50
+  have h52 : allFrom blk2 0 52 = true := step h51
+  have h53 : allFrom blk2 0 53 = true := step h52
+  have h54 : allFrom blk2 0 54 = true := step h53
+  have h55 : allFrom blk2 0 55 = true := step h54
+  have h56 : allFrom blk2 0 56 = true := step h55
+  have h57 : allFrom blk2 0 57 = true := step h56
+  have h58 : allFrom blk2 0 58 = true := step h57
+  have h59 : allFrom blk2 0 59 = true := step h58
+  have h60 : allFrom blk2 0 60 = true := step h59
+  have h61 : allFrom blk2 0 61 = true := step h60
+  have h62 : allFrom blk2 0 62 = true := step h61
+  have h63 : allFrom blk2 0 63 = true := step h62
+  have h64 : allFrom blk2 0 64 = true := step h63
+  have h65 : allFrom blk2 0 65 = true := step h64
+  have h66 : allFrom blk2 0 66 = true := step h65
+  have h67 : allFrom blk2 0 67 = true := step h66
+  have h68 : allFrom blk2 0 68 = true := step h67
+  have h69 : allFrom blk2 0 69 = true := step h68
+  have h70 : allFrom blk2 0 70 = true := step h69
+  have h71 : allFrom blk2 0 71 = true := step h70
+  have h72 : allFrom blk2 0 72 = true := step h71
+  have h73 : allFrom blk2 0 73 = true := step h72
+  have h74 : allFrom blk2 0 74 = true := step h73
+  have h75 : allFrom blk2 0 75 = true := step h74
+  have h76 : allFrom blk2 0 76 = true := step h75
+  have h77 : allFrom blk2 0 77 = true := step h76
+  have h78 : allFrom blk2 0 78 = true := step h77
+  have h79 : allFrom blk2 0 79 = true := step h78
+  have h80 : allFrom blk2 0 80 = true := step h79
+  have h81 : allFrom blk2 0 81 = true := step h80
   exact h81
 
 def Mw : ℕ := 2 ^ Ln - 1
@@ -1114,47 +972,46 @@ def c4 (m : ℕ) : Bool :=
   ((PD0 >>> (5 * m - 1)) % 2 == 1) && ((PD1 >>> (5 * m - 1)) % 2 == 0) && ((eq3 m &&& low) == low)
 def ok3 (m : ℕ) : Bool := ((runL16 (2 * m) (eq3 m) &&& MV0) == 0) && (c4 m == (m == 294))
 def blk3 (i : ℕ) : Bool := allFrom ok3 (1 + 500 * i) (500 - (500 - (18616 - 500 * i)))
-set_option maxHeartbeats 4000000 in
 theorem K3 : allFrom blk3 0 38 = true := by
   have h0 : allFrom blk3 0 0 = true := rfl
-  have h1 : allFrom blk3 0 1 = true := step h0 (by decide +kernel)
-  have h2 : allFrom blk3 0 2 = true := step h1 (by decide +kernel)
-  have h3 : allFrom blk3 0 3 = true := step h2 (by decide +kernel)
-  have h4 : allFrom blk3 0 4 = true := step h3 (by decide +kernel)
-  have h5 : allFrom blk3 0 5 = true := step h4 (by decide +kernel)
-  have h6 : allFrom blk3 0 6 = true := step h5 (by decide +kernel)
-  have h7 : allFrom blk3 0 7 = true := step h6 (by decide +kernel)
-  have h8 : allFrom blk3 0 8 = true := step h7 (by decide +kernel)
-  have h9 : allFrom blk3 0 9 = true := step h8 (by decide +kernel)
-  have h10 : allFrom blk3 0 10 = true := step h9 (by decide +kernel)
-  have h11 : allFrom blk3 0 11 = true := step h10 (by decide +kernel)
-  have h12 : allFrom blk3 0 12 = true := step h11 (by decide +kernel)
-  have h13 : allFrom blk3 0 13 = true := step h12 (by decide +kernel)
-  have h14 : allFrom blk3 0 14 = true := step h13 (by decide +kernel)
-  have h15 : allFrom blk3 0 15 = true := step h14 (by decide +kernel)
-  have h16 : allFrom blk3 0 16 = true := step h15 (by decide +kernel)
-  have h17 : allFrom blk3 0 17 = true := step h16 (by decide +kernel)
-  have h18 : allFrom blk3 0 18 = true := step h17 (by decide +kernel)
-  have h19 : allFrom blk3 0 19 = true := step h18 (by decide +kernel)
-  have h20 : allFrom blk3 0 20 = true := step h19 (by decide +kernel)
-  have h21 : allFrom blk3 0 21 = true := step h20 (by decide +kernel)
-  have h22 : allFrom blk3 0 22 = true := step h21 (by decide +kernel)
-  have h23 : allFrom blk3 0 23 = true := step h22 (by decide +kernel)
-  have h24 : allFrom blk3 0 24 = true := step h23 (by decide +kernel)
-  have h25 : allFrom blk3 0 25 = true := step h24 (by decide +kernel)
-  have h26 : allFrom blk3 0 26 = true := step h25 (by decide +kernel)
-  have h27 : allFrom blk3 0 27 = true := step h26 (by decide +kernel)
-  have h28 : allFrom blk3 0 28 = true := step h27 (by decide +kernel)
-  have h29 : allFrom blk3 0 29 = true := step h28 (by decide +kernel)
-  have h30 : allFrom blk3 0 30 = true := step h29 (by decide +kernel)
-  have h31 : allFrom blk3 0 31 = true := step h30 (by decide +kernel)
-  have h32 : allFrom blk3 0 32 = true := step h31 (by decide +kernel)
-  have h33 : allFrom blk3 0 33 = true := step h32 (by decide +kernel)
-  have h34 : allFrom blk3 0 34 = true := step h33 (by decide +kernel)
-  have h35 : allFrom blk3 0 35 = true := step h34 (by decide +kernel)
-  have h36 : allFrom blk3 0 36 = true := step h35 (by decide +kernel)
-  have h37 : allFrom blk3 0 37 = true := step h36 (by decide +kernel)
-  have h38 : allFrom blk3 0 38 = true := step h37 (by decide +kernel)
+  have h1 : allFrom blk3 0 1 = true := step h0
+  have h2 : allFrom blk3 0 2 = true := step h1
+  have h3 : allFrom blk3 0 3 = true := step h2
+  have h4 : allFrom blk3 0 4 = true := step h3
+  have h5 : allFrom blk3 0 5 = true := step h4
+  have h6 : allFrom blk3 0 6 = true := step h5
+  have h7 : allFrom blk3 0 7 = true := step h6
+  have h8 : allFrom blk3 0 8 = true := step h7
+  have h9 : allFrom blk3 0 9 = true := step h8
+  have h10 : allFrom blk3 0 10 = true := step h9
+  have h11 : allFrom blk3 0 11 = true := step h10
+  have h12 : allFrom blk3 0 12 = true := step h11
+  have h13 : allFrom blk3 0 13 = true := step h12
+  have h14 : allFrom blk3 0 14 = true := step h13
+  have h15 : allFrom blk3 0 15 = true := step h14
+  have h16 : allFrom blk3 0 16 = true := step h15
+  have h17 : allFrom blk3 0 17 = true := step h16
+  have h18 : allFrom blk3 0 18 = true := step h17
+  have h19 : allFrom blk3 0 19 = true := step h18
+  have h20 : allFrom blk3 0 20 = true := step h19
+  have h21 : allFrom blk3 0 21 = true := step h20
+  have h22 : allFrom blk3 0 22 = true := step h21
+  have h23 : allFrom blk3 0 23 = true := step h22
+  have h24 : allFrom blk3 0 24 = true := step h23
+  have h25 : allFrom blk3 0 25 = true := step h24
+  have h26 : allFrom blk3 0 26 = true := step h25
+  have h27 : allFrom blk3 0 27 = true := step h26
+  have h28 : allFrom blk3 0 28 = true := step h27
+  have h29 : allFrom blk3 0 29 = true := step h28
+  have h30 : allFrom blk3 0 30 = true := step h29
+  have h31 : allFrom blk3 0 31 = true := step h30
+  have h32 : allFrom blk3 0 32 = true := step h31
+  have h33 : allFrom blk3 0 33 = true := step h32
+  have h34 : allFrom blk3 0 34 = true := step h33
+  have h35 : allFrom blk3 0 35 = true := step h34
+  have h36 : allFrom blk3 0 36 = true := step h35
+  have h37 : allFrom blk3 0 37 = true := step h36
+  have h38 : allFrom blk3 0 38 = true := step h37
   exact h38
 
 theorem not_all_of_run {x i L : ℕ} (hL : 1 ≤ L) (hL' : L ≤ 2 ^ 15) (h : (runL L x).testBit i = false) :
@@ -1163,7 +1020,7 @@ theorem not_all_of_run {x i L : ℕ} (hL : 1 ≤ L) (hL' : L ≤ 2 ^ 15) (h : (r
   · exact hc
   · have h2 := runL_sound L x i hL hL' (fun d hd => by
       cases hb : x.testBit (i + d)
-      · exact absurd ⟨d, hd, hb⟩ hc
+      · grind
       · rfl)
     rw [h] at h2
     exact absurd h2 Bool.false_ne_true
@@ -1192,14 +1049,7 @@ theorem ok3_of (m : ℕ) (h0 : 0 < m) (h1 : m ≤ 18616) : ok3 m = true := by
 theorem mu_pos (σ : ℕ) (h0 : 0 < σ) (h1 : σ < kk) : 1 ≤ mu σ := by
   unfold mu
   rcases Nat.eq_zero_or_pos (σ * 16175 % kk) with h | h
-  · exfalso
-    have hd : kk ∣ σ * 16175 := Nat.dvd_of_mod_eq_zero h
-    have h5 : kk ∣ σ * kk + σ := by
-      have e : σ * kk + σ = σ * 16175 * 5 := by simp only [kk]; ring
-      rw [e]
-      exact Dvd.dvd.mul_right hd 5
-    have h6 : kk ∣ σ := (Nat.dvd_add_right (Dvd.intro_left σ rfl)).mp h5
-    exact absurd (Nat.le_of_dvd h0 h6) (by omega)
+  · grind
   · exact h
 
 theorem Tp_pos (σ : ℕ) (h0 : 0 < σ) (h1 : σ < kk) : 1 ≤ Tp σ := by
@@ -1280,7 +1130,7 @@ theorem c4_iff (m : ℕ) (h0 : 0 < m) (h1 : m ≤ 18616) : c4 m = true ↔ condW
       by_cases hi : Ln - (2 * m - 1) + i < Ln
       · simp only [hi, decide_true, Bool.and_true]
         exact (eq3_bit m i (by omega)).mpr (h i (by omega))
-      · simp only [hi, decide_false, Bool.and_false]
+      · grind
   unfold c4 condW
   simp only [Bool.and_eq_true, beq_iff_eq]
   rw [e1, e2]
@@ -1315,8 +1165,7 @@ theorem F1 : ∀ σ : ℕ, 0 < σ → σ < kk → ∀ r : ℕ, r < kk →
     · intro hag
       apply hn
       have e1 : ((r + σ) % kk + d) % kk = (r + d + σ) % kk := by simp only [kk]; omega
-      have e2 : ((r + σ) % kk + d + (kk - σ)) % kk = (r + d) % kk := by
-        simp only [kk] at *; omega
+      have e2 : ((r + σ) % kk + d + (kk - σ)) % kk = (r + d) % kk := by grind
       rw [← Pc_mod ((r + σ) % kk + d), e1, Pc_mod, ← Pc_mod ((r + σ) % kk + d + (kk - σ)), e2,
         Pc_mod]
       exact (agA_symm _ _).mp hag
@@ -1360,6 +1209,7 @@ end A277147
 -- Bool terms in namespace A277147.KL; targets F6 F7 F8 F10.
 namespace A277147
 namespace KL
+export A277147.KH (Mk1)
 
 def M6 : ℕ := 2 ^ L6 - 1
 def E6 (m : ℕ) : ℕ :=
@@ -1383,7 +1233,6 @@ theorem K6 : ((need6 0 &&& join6 0 widths6) == need6 0 &&
     (need6 1 &&& join6 1 widths6) == need6 1) = true := by
   decide +kernel
 
-def Mk1 : ℕ := 2 ^ kk - 1
 def M7 : ℕ := 2 ^ (2 * kk) - 1
 def hiK : ℕ := M7 ^^^ Mk1
 def E7 (m : ℕ) : ℕ :=
@@ -1438,23 +1287,13 @@ theorem K10 : ((need10 0 &&& join10 0 widths10) == need10 0 &&
 
 -- soundness helpers for KERNL (names local to namespace A277147.KL)
 
-theorem shl_bit {a k x : ℕ} (h : k ≤ x) : (a <<< k).testBit x = a.testBit (x - k) := by
-  rw [Nat.testBit_shiftLeft]
-  simp [h]
+theorem shl_bit {a k x : ℕ} (h : k ≤ x) : (a <<< k).testBit x = a.testBit (x - k) := by grind
 
 theorem xa_bit (a z x : ℕ) (h : (a ^^^ (z &&& a)).testBit x = true) :
-    a.testBit x = true ∧ z.testBit x = false := by
-  rw [Nat.testBit_xor, Nat.testBit_and] at h
-  revert h
-  generalize a.testBit x = p
-  generalize z.testBit x = q
-  cases p <;> cases q <;> simp
+    a.testBit x = true ∧ z.testBit x = false := by grind
 
 theorem hi_bit (M L s x : ℕ) (hM : ∀ y, M.testBit y = decide (y < L))
-    (h : (M ^^^ (M >>> (L - s))).testBit x = true) : s ≤ x ∧ x < L := by
-  rw [Nat.testBit_xor, Nat.testBit_shiftRight, hM, hM] at h
-  by_cases h1 : x < L <;> by_cases h2 : L - s + x < L <;> simp [h1, h2] at h <;>
-    exact ⟨by omega, by omega⟩
+    (h : (M ^^^ (M >>> (L - s))).testBit x = true) : s ≤ x ∧ x < L := by grind
 
 theorem tp (n i : ℕ) : (2 ^ n - 1).testBit i = decide (i < n) :=
   Nat.testBit_two_pow_sub_one n i
@@ -1667,7 +1506,7 @@ theorem lett7_val (c y : ℕ) (hc : c ≤ 1) (hy : y < 2 * kk) (h : (lett7 c).te
 -- K8 side
 theorem eqY_bit_of (m x : ℕ) (hx : x + 5 * m < 2130) (h : Yw x = Yw (x + 5 * m)) :
     (eqY m).testBit x = true := by
-  rw [← PY_bit x (by omega), ← PY_bit (x + 5 * m) hx, eq_iff] at h
+  rw [← PY_bit x, ← PY_bit (x + 5 * m) hx, eq_iff] at h
   simp only [eqY, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftRight, hMY]
   rw [Nat.add_comm (5 * m) x]
   simp only [h, decide_eq_true hx, Bool.false_and, Bool.xor_false]
@@ -1688,12 +1527,12 @@ theorem E10_bit (m x : ℕ) (h : (E10 m).testBit x = true) :
   obtain ⟨hx1, hx2⟩ := hi_bit MY 2130 (5 * m) x hMY h1
   simp only [Nat.testBit_or, Nat.testBit_xor, shl_bit hx1] at h2
   refine ⟨hx1, hx2, ?_⟩
-  rw [← PY_bit x hx2, ← PY_bit (x - 5 * m) (by omega)]
+  rw [← PY_bit x hx2, ← PY_bit (x - 5 * m)]
   exact (eq_iff _ _ _ _).2 h2
 
 theorem need10_bit (n c : ℕ) (h1 : 2100 ≤ n) (h2 : n ≤ 2129) (hc : c < Yw n) (hc1 : c ≤ 1) :
     (need10 c).testBit n = true := by
-  rw [← PY_bit n (by omega)] at hc
+  rw [← PY_bit n] at hc
   have hh : hi30.testBit n = true := by
     unfold hi30
     rw [Nat.testBit_xor, Nat.testBit_shiftRight, hMY, hMY, decide_eq_true (by omega : n < 2130),
@@ -2025,7 +1864,7 @@ theorem WP (j y : ℕ) (h : Pc y ≠ 3) : Wd (VV + j * kk + y) = Pc y := by
   · exfalso; apply h; unfold Pc; rw [if_pos hc]
   · have hPc : Pc y = ul (y % kk) := by unfold Pc; rw [if_neg hc]
     have e : VV + j * kk + y = VV + (j + y / kk) * kk + y % kk := by simp only [VV, kk]; omega
-    rw [hPc, e, W_fix (j + y / kk) (y % kk) (by omega)]
+    rw [hPc, e, W_fix (j + y / kk) (y % kk)]
 
 end SIDEBh
 
@@ -2110,7 +1949,6 @@ end A277147
 -- The modified word Xd up to COL: no power, every letter minimal. Uses everything above.
 namespace A277147
 
-set_option maxRecDepth 100000 in
 theorem A_X (s m : ℕ) (hm : 0 < m) (h : s + 7 * m ≤ COL + 1) : ¬ Pow Xd s m := by
   by_cases he : s + 7 * m ≤ E0
   · rw [T1 s m he]; exact A_lt s m hm he
@@ -2125,7 +1963,7 @@ theorem A_X (s m : ℕ) (hm : 0 < m) (h : s + 7 * m ≤ COL + 1) : ¬ Pow Xd s m
     rw [show COL + 1 - 2130 + (e + 1 - 7 * m) + i = COL + 1 - 2130 + (e + 1 - 7 * m + i) by omega,
       show COL + 1 - 2130 + (e + 1 - 7 * m + i) + 5 * m
         = COL + 1 - 2130 + (e + 1 - 7 * m + i + 5 * m) by omega,
-      Win _ (by omega), Win _ (by omega)] at hx
+      Win _, Win _] at hx
     exact hx
   · have hE1 : s + 5 * m ≤ E0 := by simp only [E0, COL] at *; omega
     have hE2 : E0 < s + 7 * m := by omega
@@ -2182,7 +2020,7 @@ theorem B_X (n c : ℕ) (hn : n < COL + 1) (h : c < Xd n) : ∃ m, Closes Xd n c
     obtain ⟨j, hj1, hj2, rfl⟩ : ∃ j, 2100 ≤ j ∧ j ≤ 2129 ∧ n = COL + 1 - 2130 + j :=
       ⟨n - (COL + 1 - 2130), by simp only [E0, COL] at *; omega,
         by simp only [E0, COL] at *; omega, by simp only [E0, COL] at *; omega⟩
-    rw [Win j (by omega)] at h
+    rw [Win j] at h
     have hne : ¬ (j = 2100 ∧ c = 2) := by
       rintro ⟨rfl, rfl⟩
       exact h2 ⟨by decide, rfl⟩
@@ -2195,10 +2033,10 @@ theorem B_X (n c : ℕ) (hn : n < COL + 1) (h : c < Xd n) : ∃ m, Closes Xd n c
           simp only [COL]; omega,
         show COL + 1 - 2130 + j + 1 - 2 * m + i = COL + 1 - 2130 + (j + 1 - 2 * m + i) by
           simp only [COL]; omega,
-        Win _ (by omega), Win _ (by omega)]
+        Win _, Win _]
       exact heq i hi
     · rw [show COL + 1 - 2130 + j - 5 * m = COL + 1 - 2130 + (j - 5 * m) by simp only [COL]; omega,
-        Win _ (by omega)]
+        Win _]
       exact hlast
 
 end A277147

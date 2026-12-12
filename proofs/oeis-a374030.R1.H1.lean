@@ -39,12 +39,12 @@ def gsel : List ℕ → ℕ → List ℕ
   | [], _ => []
   | d :: t, m => if d ≤ m then d :: gsel t (m - d) else gsel t m
 
-theorem pp_of_check (q : ℕ) (L : List ℕ) (B : List (ℕ × ℕ)) (hq : 0 < q)
-    (h1 : ∀ m, m < q + 1 → ((gsel L m).Nodup ∧ (∀ d ∈ gsel L m, d ∣ q) ∧ (gsel L m).sum = m))
+theorem pp_of_check (q : ℕ) (L : List ℕ) (B : List (ℕ × ℕ)) (hq : 0 < q := by norm_num)
+    (h1 : ∀ m, m < q + 1 → ((gsel L m).Nodup ∧ (∀ d ∈ gsel L m, d ∣ q) ∧ (gsel L m).sum = m) := by decide +kernel)
     (h2 : ∀ p, p < q + 1 → p ∣ q → p ^ 2 ∣ q → 2 ≤ p →
       ((List.range p).any (fun d => decide (2 ≤ d) && decide (d ∣ p)) ||
-        B.any (fun pm => pm.1 == p)) = true)
-    (h3 : ∀ pm ∈ B, pm.2 ≤ q / pm.1 ∧ ∀ s ∈ (q / pm.1).divisors.powerset, ∑ d ∈ s, d ≠ pm.2) :
+        B.any (fun pm => pm.1 == p)) = true := by decide +kernel)
+    (h3 : ∀ pm ∈ B, pm.2 ≤ q / pm.1 ∧ ∀ s ∈ (q / pm.1).divisors.powerset, ∑ d ∈ s, d ≠ pm.2 := by decide +kernel) :
     IsPrimPractical q := by
   refine ⟨⟨hq, ?_⟩, ?_⟩
   · intro m hm
@@ -78,128 +78,97 @@ theorem pp_of_check (q : ℕ) (L : List ℕ) (B : List (ℕ × ℕ)) (hq : 0 < q
       exact hne s hs hsum
 
 theorem pp0 : IsPrimPractical 1 :=
-  pp_of_check 1 [1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 1 [1] ([] : List (ℕ × ℕ))
 
 theorem pp1 : IsPrimPractical 2 :=
-  pp_of_check 2 [2, 1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 2 [2, 1] ([] : List (ℕ × ℕ))
 
 theorem pp2 : IsPrimPractical 6 :=
-  pp_of_check 6 [6, 3, 2, 1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 6 [6, 3, 2, 1] ([] : List (ℕ × ℕ))
 
 theorem pp3 : IsPrimPractical 20 :=
-  pp_of_check 20 [20, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 20 [20, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp4 : IsPrimPractical 28 :=
-  pp_of_check 28 [28, 14, 7, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 28 [28, 14, 7, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp5 : IsPrimPractical 30 :=
-  pp_of_check 30 [30, 15, 10, 6, 5, 3, 2, 1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 30 [30, 15, 10, 6, 5, 3, 2, 1] ([] : List (ℕ × ℕ))
 
 theorem pp6 : IsPrimPractical 42 :=
-  pp_of_check 42 [42, 21, 14, 7, 6, 3, 2, 1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 42 [42, 21, 14, 7, 6, 3, 2, 1] ([] : List (ℕ × ℕ))
 
 theorem pp7 : IsPrimPractical 66 :=
-  pp_of_check 66 [66, 33, 22, 11, 6, 3, 2, 1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 66 [66, 33, 22, 11, 6, 3, 2, 1] ([] : List (ℕ × ℕ))
 
 theorem pp8 : IsPrimPractical 78 :=
-  pp_of_check 78 [78, 39, 26, 13, 6, 3, 2, 1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 78 [78, 39, 26, 13, 6, 3, 2, 1] ([] : List (ℕ × ℕ))
 
 theorem pp9 : IsPrimPractical 88 :=
-  pp_of_check 88 [88, 44, 22, 11, 8, 4, 2, 1] ([(2, 8)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 88 [88, 44, 22, 11, 8, 4, 2, 1] ([(2, 8)] : List (ℕ × ℕ))
 
 theorem pp10 : IsPrimPractical 104 :=
-  pp_of_check 104 [104, 52, 26, 13, 8, 4, 2, 1] ([(2, 8)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 104 [104, 52, 26, 13, 8, 4, 2, 1] ([(2, 8)] : List (ℕ × ℕ))
 
 theorem pp11 : IsPrimPractical 140 :=
-  pp_of_check 140 [140, 70, 35, 28, 20, 14, 10, 7, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 140 [140, 70, 35, 28, 20, 14, 10, 7, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp12 : IsPrimPractical 204 :=
-  pp_of_check 204 [204, 102, 68, 51, 34, 17, 12, 6, 4, 3, 2, 1] ([(2, 13)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 204 [204, 102, 68, 51, 34, 17, 12, 6, 4, 3, 2, 1] ([(2, 13)] : List (ℕ × ℕ))
 
 theorem pp13 : IsPrimPractical 210 :=
-  pp_of_check 210 [210, 105, 70, 42, 35, 30, 21, 15, 14, 10, 7, 6, 5, 3, 2, 1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 210 [210, 105, 70, 42, 35, 30, 21, 15, 14, 10, 7, 6, 5, 3, 2, 1] ([] : List (ℕ × ℕ))
 
 theorem pp14 : IsPrimPractical 220 :=
-  pp_of_check 220 [220, 110, 55, 44, 22, 20, 11, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 220 [220, 110, 55, 44, 22, 20, 11, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp15 : IsPrimPractical 228 :=
-  pp_of_check 228 [228, 114, 76, 57, 38, 19, 12, 6, 4, 3, 2, 1] ([(2, 13)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 228 [228, 114, 76, 57, 38, 19, 12, 6, 4, 3, 2, 1] ([(2, 13)] : List (ℕ × ℕ))
 
 theorem pp16 : IsPrimPractical 260 :=
-  pp_of_check 260 [260, 130, 65, 52, 26, 20, 13, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 260 [260, 130, 65, 52, 26, 20, 13, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp17 : IsPrimPractical 272 :=
-  pp_of_check 272 [272, 136, 68, 34, 17, 16, 8, 4, 2, 1] ([(2, 16)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 272 [272, 136, 68, 34, 17, 16, 8, 4, 2, 1] ([(2, 16)] : List (ℕ × ℕ))
 
 theorem pp18 : IsPrimPractical 276 :=
-  pp_of_check 276 [276, 138, 92, 69, 46, 23, 12, 6, 4, 3, 2, 1] ([(2, 13)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 276 [276, 138, 92, 69, 46, 23, 12, 6, 4, 3, 2, 1] ([(2, 13)] : List (ℕ × ℕ))
 
 theorem pp19 : IsPrimPractical 304 :=
-  pp_of_check 304 [304, 152, 76, 38, 19, 16, 8, 4, 2, 1] ([(2, 16)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 304 [304, 152, 76, 38, 19, 16, 8, 4, 2, 1] ([(2, 16)] : List (ℕ × ℕ))
 
 theorem pp20 : IsPrimPractical 306 :=
-  pp_of_check 306 [306, 153, 102, 51, 34, 18, 17, 9, 6, 3, 2, 1] ([(3, 13)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 306 [306, 153, 102, 51, 34, 18, 17, 9, 6, 3, 2, 1] ([(3, 13)] : List (ℕ × ℕ))
 
 theorem pp21 : IsPrimPractical 308 :=
-  pp_of_check 308 [308, 154, 77, 44, 28, 22, 14, 11, 7, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 308 [308, 154, 77, 44, 28, 22, 14, 11, 7, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp22 : IsPrimPractical 330 :=
-  pp_of_check 330 [330, 165, 110, 66, 55, 33, 30, 22, 15, 11, 10, 6, 5, 3, 2, 1] ([] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 330 [330, 165, 110, 66, 55, 33, 30, 22, 15, 11, 10, 6, 5, 3, 2, 1] ([] : List (ℕ × ℕ))
 
 theorem pp23 : IsPrimPractical 340 :=
-  pp_of_check 340 [340, 170, 85, 68, 34, 20, 17, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 340 [340, 170, 85, 68, 34, 20, 17, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp24 : IsPrimPractical 342 :=
-  pp_of_check 342 [342, 171, 114, 57, 38, 19, 18, 9, 6, 3, 2, 1] ([(3, 13)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 342 [342, 171, 114, 57, 38, 19, 18, 9, 6, 3, 2, 1] ([(3, 13)] : List (ℕ × ℕ))
 
 theorem pp25 : IsPrimPractical 364 :=
-  pp_of_check 364 [364, 182, 91, 52, 28, 26, 14, 13, 7, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 364 [364, 182, 91, 52, 28, 26, 14, 13, 7, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp26 : IsPrimPractical 368 :=
-  pp_of_check 368 [368, 184, 92, 46, 23, 16, 8, 4, 2, 1] ([(2, 16)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 368 [368, 184, 92, 46, 23, 16, 8, 4, 2, 1] ([(2, 16)] : List (ℕ × ℕ))
 
 theorem pp27 : IsPrimPractical 380 :=
-  pp_of_check 380 [380, 190, 95, 76, 38, 20, 19, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 380 [380, 190, 95, 76, 38, 20, 19, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp28 : IsPrimPractical 460 :=
-  pp_of_check 460 [460, 230, 115, 92, 46, 23, 20, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 460 [460, 230, 115, 92, 46, 23, 20, 10, 5, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp29 : IsPrimPractical 476 :=
-  pp_of_check 476 [476, 238, 119, 68, 34, 28, 17, 14, 7, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 476 [476, 238, 119, 68, 34, 28, 17, 14, 7, 4, 2, 1] ([(2, 4)] : List (ℕ × ℕ))
 
 theorem pp30 : IsPrimPractical 496 :=
-  pp_of_check 496 [496, 248, 124, 62, 31, 16, 8, 4, 2, 1] ([(2, 16)] : List (ℕ × ℕ)) (by norm_num) (by decide +kernel) (by decide +kernel)
-    (by decide +kernel)
+  pp_of_check 496 [496, 248, 124, 62, 31, 16, 8, 4, 2, 1] ([(2, 16)] : List (ℕ × ℕ))
 
 def Q : List ℕ := [1, 2, 6, 20, 28, 30, 42, 66, 78, 88, 104, 140, 204, 210, 220, 228, 260, 272, 276, 304, 306, 308, 330, 340, 342, 364, 368, 380, 460, 476, 496]
 

@@ -1,4 +1,8 @@
 import OMAStatements.S_oeis_a117770
+set_option maxHeartbeats 80000000 in
+section
+set_option maxRecDepth 18000 in
+section
 
 /-!
 The product, when positive, can only be one of seven smooth Fibonacci numbers.
@@ -64,7 +68,6 @@ private theorem excludes {n d q : ℕ} (s : smooth (Nat.fib n)) (pq : q.Prime)
   intro dn
   exact qbad (s q pq (qf.trans (Nat.fib_dvd d n dn)))
 
-set_option maxRecDepth 10000 in
 theorem index_dvd_120 {n : ℕ} (s : smooth (Nat.fib n)) : n ∣ 120 := by
   have d16 := excludes s (by decide : Nat.Prime 47)
     (by decide : ¬ allowed 47) (by decide : 47 ∣ Nat.fib 16)
@@ -725,48 +728,30 @@ private def a297 : ℕ × ℕ := (1315680481000284102000,954511139276911051001)
 private def a298 : ℕ × ℕ := (937885839453716971125,1164592805619656774626)
 private def a299 : ℕ × ℕ := (794140887871180405875,512897104998181304501)
 private def a300 : ℕ × ℕ := (0,1)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b0_1 : Covers 500 a0 a1 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b1_2 : Covers 500 a1 a2 :=
   scan_sound 500 _ _ (by rfl)
 theorem b0_2 : Covers 1000 a0 a2 :=
   combine 500 500 _ _ _ b0_1 b1_2
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b2_3 : Covers 500 a2 a3 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b3_4 : Covers 500 a3 a4 :=
   scan_sound 500 _ _ (by rfl)
 theorem b2_4 : Covers 1000 a2 a4 :=
   combine 500 500 _ _ _ b2_3 b3_4
 theorem b0_4 : Covers 2000 a0 a4 :=
   combine 1000 1000 _ _ _ b0_2 b2_4
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b4_5 : Covers 500 a4 a5 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b5_6 : Covers 500 a5 a6 :=
   scan_sound 500 _ _ (by rfl)
 theorem b4_6 : Covers 1000 a4 a6 :=
   combine 500 500 _ _ _ b4_5 b5_6
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b6_7 : Covers 500 a6 a7 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b7_8 : Covers 500 a7 a8 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b8_9 : Covers 500 a8 a9 :=
   scan_sound 500 _ _ (by rfl)
 theorem b7_9 : Covers 1000 a7 a9 :=
@@ -777,48 +762,30 @@ theorem b4_9 : Covers 2500 a4 a9 :=
   combine 1000 1500 _ _ _ b4_6 b6_9
 theorem b0_9 : Covers 4500 a0 a9 :=
   combine 2000 2500 _ _ _ b0_4 b4_9
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b9_10 : Covers 500 a9 a10 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b10_11 : Covers 500 a10 a11 :=
   scan_sound 500 _ _ (by rfl)
 theorem b9_11 : Covers 1000 a9 a11 :=
   combine 500 500 _ _ _ b9_10 b10_11
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b11_12 : Covers 500 a11 a12 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b12_13 : Covers 500 a12 a13 :=
   scan_sound 500 _ _ (by rfl)
 theorem b11_13 : Covers 1000 a11 a13 :=
   combine 500 500 _ _ _ b11_12 b12_13
 theorem b9_13 : Covers 2000 a9 a13 :=
   combine 1000 1000 _ _ _ b9_11 b11_13
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b13_14 : Covers 500 a13 a14 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b14_15 : Covers 500 a14 a15 :=
   scan_sound 500 _ _ (by rfl)
 theorem b13_15 : Covers 1000 a13 a15 :=
   combine 500 500 _ _ _ b13_14 b14_15
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b15_16 : Covers 500 a15 a16 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b16_17 : Covers 500 a16 a17 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b17_18 : Covers 500 a17 a18 :=
   scan_sound 500 _ _ (by rfl)
 theorem b16_18 : Covers 1000 a16 a18 :=
@@ -831,48 +798,30 @@ theorem b9_18 : Covers 4500 a9 a18 :=
   combine 2000 2500 _ _ _ b9_13 b13_18
 theorem b0_18 : Covers 9000 a0 a18 :=
   combine 4500 4500 _ _ _ b0_9 b9_18
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b18_19 : Covers 500 a18 a19 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b19_20 : Covers 500 a19 a20 :=
   scan_sound 500 _ _ (by rfl)
 theorem b18_20 : Covers 1000 a18 a20 :=
   combine 500 500 _ _ _ b18_19 b19_20
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b20_21 : Covers 500 a20 a21 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b21_22 : Covers 500 a21 a22 :=
   scan_sound 500 _ _ (by rfl)
 theorem b20_22 : Covers 1000 a20 a22 :=
   combine 500 500 _ _ _ b20_21 b21_22
 theorem b18_22 : Covers 2000 a18 a22 :=
   combine 1000 1000 _ _ _ b18_20 b20_22
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b22_23 : Covers 500 a22 a23 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b23_24 : Covers 500 a23 a24 :=
   scan_sound 500 _ _ (by rfl)
 theorem b22_24 : Covers 1000 a22 a24 :=
   combine 500 500 _ _ _ b22_23 b23_24
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b24_25 : Covers 500 a24 a25 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b25_26 : Covers 500 a25 a26 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b26_27 : Covers 500 a26 a27 :=
   scan_sound 500 _ _ (by rfl)
 theorem b25_27 : Covers 1000 a25 a27 :=
@@ -883,26 +832,16 @@ theorem b22_27 : Covers 2500 a22 a27 :=
   combine 1000 1500 _ _ _ b22_24 b24_27
 theorem b18_27 : Covers 4500 a18 a27 :=
   combine 2000 2500 _ _ _ b18_22 b22_27
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b27_28 : Covers 500 a27 a28 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b28_29 : Covers 500 a28 a29 :=
   scan_sound 500 _ _ (by rfl)
 theorem b27_29 : Covers 1000 a27 a29 :=
   combine 500 500 _ _ _ b27_28 b28_29
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b29_30 : Covers 500 a29 a30 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b30_31 : Covers 500 a30 a31 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b31_32 : Covers 500 a31 a32 :=
   scan_sound 500 _ _ (by rfl)
 theorem b30_32 : Covers 1000 a30 a32 :=
@@ -911,26 +850,16 @@ theorem b29_32 : Covers 1500 a29 a32 :=
   combine 500 1000 _ _ _ b29_30 b30_32
 theorem b27_32 : Covers 2500 a27 a32 :=
   combine 1000 1500 _ _ _ b27_29 b29_32
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b32_33 : Covers 500 a32 a33 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b33_34 : Covers 500 a33 a34 :=
   scan_sound 500 _ _ (by rfl)
 theorem b32_34 : Covers 1000 a32 a34 :=
   combine 500 500 _ _ _ b32_33 b33_34
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b34_35 : Covers 500 a34 a35 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b35_36 : Covers 500 a35 a36 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b36_37 : Covers 500 a36 a37 :=
   scan_sound 500 _ _ (by rfl)
 theorem b35_37 : Covers 1000 a35 a37 :=
@@ -945,48 +874,30 @@ theorem b18_37 : Covers 9500 a18 a37 :=
   combine 4500 5000 _ _ _ b18_27 b27_37
 theorem b0_37 : Covers 18500 a0 a37 :=
   combine 9000 9500 _ _ _ b0_18 b18_37
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b37_38 : Covers 500 a37 a38 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b38_39 : Covers 500 a38 a39 :=
   scan_sound 500 _ _ (by rfl)
 theorem b37_39 : Covers 1000 a37 a39 :=
   combine 500 500 _ _ _ b37_38 b38_39
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b39_40 : Covers 500 a39 a40 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b40_41 : Covers 500 a40 a41 :=
   scan_sound 500 _ _ (by rfl)
 theorem b39_41 : Covers 1000 a39 a41 :=
   combine 500 500 _ _ _ b39_40 b40_41
 theorem b37_41 : Covers 2000 a37 a41 :=
   combine 1000 1000 _ _ _ b37_39 b39_41
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b41_42 : Covers 500 a41 a42 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b42_43 : Covers 500 a42 a43 :=
   scan_sound 500 _ _ (by rfl)
 theorem b41_43 : Covers 1000 a41 a43 :=
   combine 500 500 _ _ _ b41_42 b42_43
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b43_44 : Covers 500 a43 a44 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b44_45 : Covers 500 a44 a45 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b45_46 : Covers 500 a45 a46 :=
   scan_sound 500 _ _ (by rfl)
 theorem b44_46 : Covers 1000 a44 a46 :=
@@ -997,26 +908,16 @@ theorem b41_46 : Covers 2500 a41 a46 :=
   combine 1000 1500 _ _ _ b41_43 b43_46
 theorem b37_46 : Covers 4500 a37 a46 :=
   combine 2000 2500 _ _ _ b37_41 b41_46
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b46_47 : Covers 500 a46 a47 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b47_48 : Covers 500 a47 a48 :=
   scan_sound 500 _ _ (by rfl)
 theorem b46_48 : Covers 1000 a46 a48 :=
   combine 500 500 _ _ _ b46_47 b47_48
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b48_49 : Covers 500 a48 a49 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b49_50 : Covers 500 a49 a50 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b50_51 : Covers 500 a50 a51 :=
   scan_sound 500 _ _ (by rfl)
 theorem b49_51 : Covers 1000 a49 a51 :=
@@ -1025,26 +926,16 @@ theorem b48_51 : Covers 1500 a48 a51 :=
   combine 500 1000 _ _ _ b48_49 b49_51
 theorem b46_51 : Covers 2500 a46 a51 :=
   combine 1000 1500 _ _ _ b46_48 b48_51
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b51_52 : Covers 500 a51 a52 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b52_53 : Covers 500 a52 a53 :=
   scan_sound 500 _ _ (by rfl)
 theorem b51_53 : Covers 1000 a51 a53 :=
   combine 500 500 _ _ _ b51_52 b52_53
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b53_54 : Covers 500 a53 a54 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b54_55 : Covers 500 a54 a55 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b55_56 : Covers 500 a55 a56 :=
   scan_sound 500 _ _ (by rfl)
 theorem b54_56 : Covers 1000 a54 a56 :=
@@ -1057,48 +948,30 @@ theorem b46_56 : Covers 5000 a46 a56 :=
   combine 2500 2500 _ _ _ b46_51 b51_56
 theorem b37_56 : Covers 9500 a37 a56 :=
   combine 4500 5000 _ _ _ b37_46 b46_56
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b56_57 : Covers 500 a56 a57 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b57_58 : Covers 500 a57 a58 :=
   scan_sound 500 _ _ (by rfl)
 theorem b56_58 : Covers 1000 a56 a58 :=
   combine 500 500 _ _ _ b56_57 b57_58
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b58_59 : Covers 500 a58 a59 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b59_60 : Covers 500 a59 a60 :=
   scan_sound 500 _ _ (by rfl)
 theorem b58_60 : Covers 1000 a58 a60 :=
   combine 500 500 _ _ _ b58_59 b59_60
 theorem b56_60 : Covers 2000 a56 a60 :=
   combine 1000 1000 _ _ _ b56_58 b58_60
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b60_61 : Covers 500 a60 a61 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b61_62 : Covers 500 a61 a62 :=
   scan_sound 500 _ _ (by rfl)
 theorem b60_62 : Covers 1000 a60 a62 :=
   combine 500 500 _ _ _ b60_61 b61_62
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b62_63 : Covers 500 a62 a63 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b63_64 : Covers 500 a63 a64 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b64_65 : Covers 500 a64 a65 :=
   scan_sound 500 _ _ (by rfl)
 theorem b63_65 : Covers 1000 a63 a65 :=
@@ -1109,26 +982,16 @@ theorem b60_65 : Covers 2500 a60 a65 :=
   combine 1000 1500 _ _ _ b60_62 b62_65
 theorem b56_65 : Covers 4500 a56 a65 :=
   combine 2000 2500 _ _ _ b56_60 b60_65
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b65_66 : Covers 500 a65 a66 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b66_67 : Covers 500 a66 a67 :=
   scan_sound 500 _ _ (by rfl)
 theorem b65_67 : Covers 1000 a65 a67 :=
   combine 500 500 _ _ _ b65_66 b66_67
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b67_68 : Covers 500 a67 a68 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b68_69 : Covers 500 a68 a69 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b69_70 : Covers 500 a69 a70 :=
   scan_sound 500 _ _ (by rfl)
 theorem b68_70 : Covers 1000 a68 a70 :=
@@ -1137,26 +1000,16 @@ theorem b67_70 : Covers 1500 a67 a70 :=
   combine 500 1000 _ _ _ b67_68 b68_70
 theorem b65_70 : Covers 2500 a65 a70 :=
   combine 1000 1500 _ _ _ b65_67 b67_70
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b70_71 : Covers 500 a70 a71 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b71_72 : Covers 500 a71 a72 :=
   scan_sound 500 _ _ (by rfl)
 theorem b70_72 : Covers 1000 a70 a72 :=
   combine 500 500 _ _ _ b70_71 b71_72
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b72_73 : Covers 500 a72 a73 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b73_74 : Covers 500 a73 a74 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b74_75 : Covers 500 a74 a75 :=
   scan_sound 500 _ _ (by rfl)
 theorem b73_75 : Covers 1000 a73 a75 :=
@@ -1173,48 +1026,30 @@ theorem b37_75 : Covers 19000 a37 a75 :=
   combine 9500 9500 _ _ _ b37_56 b56_75
 theorem b0_75 : Covers 37500 a0 a75 :=
   combine 18500 19000 _ _ _ b0_37 b37_75
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b75_76 : Covers 500 a75 a76 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b76_77 : Covers 500 a76 a77 :=
   scan_sound 500 _ _ (by rfl)
 theorem b75_77 : Covers 1000 a75 a77 :=
   combine 500 500 _ _ _ b75_76 b76_77
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b77_78 : Covers 500 a77 a78 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b78_79 : Covers 500 a78 a79 :=
   scan_sound 500 _ _ (by rfl)
 theorem b77_79 : Covers 1000 a77 a79 :=
   combine 500 500 _ _ _ b77_78 b78_79
 theorem b75_79 : Covers 2000 a75 a79 :=
   combine 1000 1000 _ _ _ b75_77 b77_79
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b79_80 : Covers 500 a79 a80 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b80_81 : Covers 500 a80 a81 :=
   scan_sound 500 _ _ (by rfl)
 theorem b79_81 : Covers 1000 a79 a81 :=
   combine 500 500 _ _ _ b79_80 b80_81
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b81_82 : Covers 500 a81 a82 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b82_83 : Covers 500 a82 a83 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b83_84 : Covers 500 a83 a84 :=
   scan_sound 500 _ _ (by rfl)
 theorem b82_84 : Covers 1000 a82 a84 :=
@@ -1225,48 +1060,30 @@ theorem b79_84 : Covers 2500 a79 a84 :=
   combine 1000 1500 _ _ _ b79_81 b81_84
 theorem b75_84 : Covers 4500 a75 a84 :=
   combine 2000 2500 _ _ _ b75_79 b79_84
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b84_85 : Covers 500 a84 a85 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b85_86 : Covers 500 a85 a86 :=
   scan_sound 500 _ _ (by rfl)
 theorem b84_86 : Covers 1000 a84 a86 :=
   combine 500 500 _ _ _ b84_85 b85_86
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b86_87 : Covers 500 a86 a87 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b87_88 : Covers 500 a87 a88 :=
   scan_sound 500 _ _ (by rfl)
 theorem b86_88 : Covers 1000 a86 a88 :=
   combine 500 500 _ _ _ b86_87 b87_88
 theorem b84_88 : Covers 2000 a84 a88 :=
   combine 1000 1000 _ _ _ b84_86 b86_88
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b88_89 : Covers 500 a88 a89 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b89_90 : Covers 500 a89 a90 :=
   scan_sound 500 _ _ (by rfl)
 theorem b88_90 : Covers 1000 a88 a90 :=
   combine 500 500 _ _ _ b88_89 b89_90
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b90_91 : Covers 500 a90 a91 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b91_92 : Covers 500 a91 a92 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b92_93 : Covers 500 a92 a93 :=
   scan_sound 500 _ _ (by rfl)
 theorem b91_93 : Covers 1000 a91 a93 :=
@@ -1279,48 +1096,30 @@ theorem b84_93 : Covers 4500 a84 a93 :=
   combine 2000 2500 _ _ _ b84_88 b88_93
 theorem b75_93 : Covers 9000 a75 a93 :=
   combine 4500 4500 _ _ _ b75_84 b84_93
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b93_94 : Covers 500 a93 a94 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b94_95 : Covers 500 a94 a95 :=
   scan_sound 500 _ _ (by rfl)
 theorem b93_95 : Covers 1000 a93 a95 :=
   combine 500 500 _ _ _ b93_94 b94_95
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b95_96 : Covers 500 a95 a96 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b96_97 : Covers 500 a96 a97 :=
   scan_sound 500 _ _ (by rfl)
 theorem b95_97 : Covers 1000 a95 a97 :=
   combine 500 500 _ _ _ b95_96 b96_97
 theorem b93_97 : Covers 2000 a93 a97 :=
   combine 1000 1000 _ _ _ b93_95 b95_97
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b97_98 : Covers 500 a97 a98 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b98_99 : Covers 500 a98 a99 :=
   scan_sound 500 _ _ (by rfl)
 theorem b97_99 : Covers 1000 a97 a99 :=
   combine 500 500 _ _ _ b97_98 b98_99
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b99_100 : Covers 500 a99 a100 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b100_101 : Covers 500 a100 a101 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b101_102 : Covers 500 a101 a102 :=
   scan_sound 500 _ _ (by rfl)
 theorem b100_102 : Covers 1000 a100 a102 :=
@@ -1331,26 +1130,16 @@ theorem b97_102 : Covers 2500 a97 a102 :=
   combine 1000 1500 _ _ _ b97_99 b99_102
 theorem b93_102 : Covers 4500 a93 a102 :=
   combine 2000 2500 _ _ _ b93_97 b97_102
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b102_103 : Covers 500 a102 a103 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b103_104 : Covers 500 a103 a104 :=
   scan_sound 500 _ _ (by rfl)
 theorem b102_104 : Covers 1000 a102 a104 :=
   combine 500 500 _ _ _ b102_103 b103_104
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b104_105 : Covers 500 a104 a105 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b105_106 : Covers 500 a105 a106 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b106_107 : Covers 500 a106 a107 :=
   scan_sound 500 _ _ (by rfl)
 theorem b105_107 : Covers 1000 a105 a107 :=
@@ -1359,26 +1148,16 @@ theorem b104_107 : Covers 1500 a104 a107 :=
   combine 500 1000 _ _ _ b104_105 b105_107
 theorem b102_107 : Covers 2500 a102 a107 :=
   combine 1000 1500 _ _ _ b102_104 b104_107
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b107_108 : Covers 500 a107 a108 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b108_109 : Covers 500 a108 a109 :=
   scan_sound 500 _ _ (by rfl)
 theorem b107_109 : Covers 1000 a107 a109 :=
   combine 500 500 _ _ _ b107_108 b108_109
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b109_110 : Covers 500 a109 a110 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b110_111 : Covers 500 a110 a111 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b111_112 : Covers 500 a111 a112 :=
   scan_sound 500 _ _ (by rfl)
 theorem b110_112 : Covers 1000 a110 a112 :=
@@ -1393,48 +1172,30 @@ theorem b93_112 : Covers 9500 a93 a112 :=
   combine 4500 5000 _ _ _ b93_102 b102_112
 theorem b75_112 : Covers 18500 a75 a112 :=
   combine 9000 9500 _ _ _ b75_93 b93_112
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b112_113 : Covers 500 a112 a113 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b113_114 : Covers 500 a113 a114 :=
   scan_sound 500 _ _ (by rfl)
 theorem b112_114 : Covers 1000 a112 a114 :=
   combine 500 500 _ _ _ b112_113 b113_114
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b114_115 : Covers 500 a114 a115 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b115_116 : Covers 500 a115 a116 :=
   scan_sound 500 _ _ (by rfl)
 theorem b114_116 : Covers 1000 a114 a116 :=
   combine 500 500 _ _ _ b114_115 b115_116
 theorem b112_116 : Covers 2000 a112 a116 :=
   combine 1000 1000 _ _ _ b112_114 b114_116
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b116_117 : Covers 500 a116 a117 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b117_118 : Covers 500 a117 a118 :=
   scan_sound 500 _ _ (by rfl)
 theorem b116_118 : Covers 1000 a116 a118 :=
   combine 500 500 _ _ _ b116_117 b117_118
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b118_119 : Covers 500 a118 a119 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b119_120 : Covers 500 a119 a120 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b120_121 : Covers 500 a120 a121 :=
   scan_sound 500 _ _ (by rfl)
 theorem b119_121 : Covers 1000 a119 a121 :=
@@ -1445,26 +1206,16 @@ theorem b116_121 : Covers 2500 a116 a121 :=
   combine 1000 1500 _ _ _ b116_118 b118_121
 theorem b112_121 : Covers 4500 a112 a121 :=
   combine 2000 2500 _ _ _ b112_116 b116_121
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b121_122 : Covers 500 a121 a122 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b122_123 : Covers 500 a122 a123 :=
   scan_sound 500 _ _ (by rfl)
 theorem b121_123 : Covers 1000 a121 a123 :=
   combine 500 500 _ _ _ b121_122 b122_123
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b123_124 : Covers 500 a123 a124 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b124_125 : Covers 500 a124 a125 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b125_126 : Covers 500 a125 a126 :=
   scan_sound 500 _ _ (by rfl)
 theorem b124_126 : Covers 1000 a124 a126 :=
@@ -1473,26 +1224,16 @@ theorem b123_126 : Covers 1500 a123 a126 :=
   combine 500 1000 _ _ _ b123_124 b124_126
 theorem b121_126 : Covers 2500 a121 a126 :=
   combine 1000 1500 _ _ _ b121_123 b123_126
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b126_127 : Covers 500 a126 a127 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b127_128 : Covers 500 a127 a128 :=
   scan_sound 500 _ _ (by rfl)
 theorem b126_128 : Covers 1000 a126 a128 :=
   combine 500 500 _ _ _ b126_127 b127_128
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b128_129 : Covers 500 a128 a129 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b129_130 : Covers 500 a129 a130 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b130_131 : Covers 500 a130 a131 :=
   scan_sound 500 _ _ (by rfl)
 theorem b129_131 : Covers 1000 a129 a131 :=
@@ -1505,48 +1246,30 @@ theorem b121_131 : Covers 5000 a121 a131 :=
   combine 2500 2500 _ _ _ b121_126 b126_131
 theorem b112_131 : Covers 9500 a112 a131 :=
   combine 4500 5000 _ _ _ b112_121 b121_131
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b131_132 : Covers 500 a131 a132 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b132_133 : Covers 500 a132 a133 :=
   scan_sound 500 _ _ (by rfl)
 theorem b131_133 : Covers 1000 a131 a133 :=
   combine 500 500 _ _ _ b131_132 b132_133
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b133_134 : Covers 500 a133 a134 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b134_135 : Covers 500 a134 a135 :=
   scan_sound 500 _ _ (by rfl)
 theorem b133_135 : Covers 1000 a133 a135 :=
   combine 500 500 _ _ _ b133_134 b134_135
 theorem b131_135 : Covers 2000 a131 a135 :=
   combine 1000 1000 _ _ _ b131_133 b133_135
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b135_136 : Covers 500 a135 a136 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b136_137 : Covers 500 a136 a137 :=
   scan_sound 500 _ _ (by rfl)
 theorem b135_137 : Covers 1000 a135 a137 :=
   combine 500 500 _ _ _ b135_136 b136_137
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b137_138 : Covers 500 a137 a138 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b138_139 : Covers 500 a138 a139 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b139_140 : Covers 500 a139 a140 :=
   scan_sound 500 _ _ (by rfl)
 theorem b138_140 : Covers 1000 a138 a140 :=
@@ -1557,26 +1280,16 @@ theorem b135_140 : Covers 2500 a135 a140 :=
   combine 1000 1500 _ _ _ b135_137 b137_140
 theorem b131_140 : Covers 4500 a131 a140 :=
   combine 2000 2500 _ _ _ b131_135 b135_140
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b140_141 : Covers 500 a140 a141 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b141_142 : Covers 500 a141 a142 :=
   scan_sound 500 _ _ (by rfl)
 theorem b140_142 : Covers 1000 a140 a142 :=
   combine 500 500 _ _ _ b140_141 b141_142
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b142_143 : Covers 500 a142 a143 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b143_144 : Covers 500 a143 a144 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b144_145 : Covers 500 a144 a145 :=
   scan_sound 500 _ _ (by rfl)
 theorem b143_145 : Covers 1000 a143 a145 :=
@@ -1585,26 +1298,16 @@ theorem b142_145 : Covers 1500 a142 a145 :=
   combine 500 1000 _ _ _ b142_143 b143_145
 theorem b140_145 : Covers 2500 a140 a145 :=
   combine 1000 1500 _ _ _ b140_142 b142_145
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b145_146 : Covers 500 a145 a146 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b146_147 : Covers 500 a146 a147 :=
   scan_sound 500 _ _ (by rfl)
 theorem b145_147 : Covers 1000 a145 a147 :=
   combine 500 500 _ _ _ b145_146 b146_147
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b147_148 : Covers 500 a147 a148 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b148_149 : Covers 500 a148 a149 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b149_150 : Covers 500 a149 a150 :=
   scan_sound 500 _ _ (by rfl)
 theorem b148_150 : Covers 1000 a148 a150 :=
@@ -1623,48 +1326,30 @@ theorem b75_150 : Covers 37500 a75 a150 :=
   combine 18500 19000 _ _ _ b75_112 b112_150
 theorem b0_150 : Covers 75000 a0 a150 :=
   combine 37500 37500 _ _ _ b0_75 b75_150
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b150_151 : Covers 500 a150 a151 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b151_152 : Covers 500 a151 a152 :=
   scan_sound 500 _ _ (by rfl)
 theorem b150_152 : Covers 1000 a150 a152 :=
   combine 500 500 _ _ _ b150_151 b151_152
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b152_153 : Covers 500 a152 a153 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b153_154 : Covers 500 a153 a154 :=
   scan_sound 500 _ _ (by rfl)
 theorem b152_154 : Covers 1000 a152 a154 :=
   combine 500 500 _ _ _ b152_153 b153_154
 theorem b150_154 : Covers 2000 a150 a154 :=
   combine 1000 1000 _ _ _ b150_152 b152_154
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b154_155 : Covers 500 a154 a155 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b155_156 : Covers 500 a155 a156 :=
   scan_sound 500 _ _ (by rfl)
 theorem b154_156 : Covers 1000 a154 a156 :=
   combine 500 500 _ _ _ b154_155 b155_156
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b156_157 : Covers 500 a156 a157 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b157_158 : Covers 500 a157 a158 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b158_159 : Covers 500 a158 a159 :=
   scan_sound 500 _ _ (by rfl)
 theorem b157_159 : Covers 1000 a157 a159 :=
@@ -1675,48 +1360,30 @@ theorem b154_159 : Covers 2500 a154 a159 :=
   combine 1000 1500 _ _ _ b154_156 b156_159
 theorem b150_159 : Covers 4500 a150 a159 :=
   combine 2000 2500 _ _ _ b150_154 b154_159
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b159_160 : Covers 500 a159 a160 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b160_161 : Covers 500 a160 a161 :=
   scan_sound 500 _ _ (by rfl)
 theorem b159_161 : Covers 1000 a159 a161 :=
   combine 500 500 _ _ _ b159_160 b160_161
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b161_162 : Covers 500 a161 a162 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b162_163 : Covers 500 a162 a163 :=
   scan_sound 500 _ _ (by rfl)
 theorem b161_163 : Covers 1000 a161 a163 :=
   combine 500 500 _ _ _ b161_162 b162_163
 theorem b159_163 : Covers 2000 a159 a163 :=
   combine 1000 1000 _ _ _ b159_161 b161_163
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b163_164 : Covers 500 a163 a164 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b164_165 : Covers 500 a164 a165 :=
   scan_sound 500 _ _ (by rfl)
 theorem b163_165 : Covers 1000 a163 a165 :=
   combine 500 500 _ _ _ b163_164 b164_165
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b165_166 : Covers 500 a165 a166 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b166_167 : Covers 500 a166 a167 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b167_168 : Covers 500 a167 a168 :=
   scan_sound 500 _ _ (by rfl)
 theorem b166_168 : Covers 1000 a166 a168 :=
@@ -1729,48 +1396,30 @@ theorem b159_168 : Covers 4500 a159 a168 :=
   combine 2000 2500 _ _ _ b159_163 b163_168
 theorem b150_168 : Covers 9000 a150 a168 :=
   combine 4500 4500 _ _ _ b150_159 b159_168
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b168_169 : Covers 500 a168 a169 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b169_170 : Covers 500 a169 a170 :=
   scan_sound 500 _ _ (by rfl)
 theorem b168_170 : Covers 1000 a168 a170 :=
   combine 500 500 _ _ _ b168_169 b169_170
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b170_171 : Covers 500 a170 a171 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b171_172 : Covers 500 a171 a172 :=
   scan_sound 500 _ _ (by rfl)
 theorem b170_172 : Covers 1000 a170 a172 :=
   combine 500 500 _ _ _ b170_171 b171_172
 theorem b168_172 : Covers 2000 a168 a172 :=
   combine 1000 1000 _ _ _ b168_170 b170_172
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b172_173 : Covers 500 a172 a173 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b173_174 : Covers 500 a173 a174 :=
   scan_sound 500 _ _ (by rfl)
 theorem b172_174 : Covers 1000 a172 a174 :=
   combine 500 500 _ _ _ b172_173 b173_174
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b174_175 : Covers 500 a174 a175 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b175_176 : Covers 500 a175 a176 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b176_177 : Covers 500 a176 a177 :=
   scan_sound 500 _ _ (by rfl)
 theorem b175_177 : Covers 1000 a175 a177 :=
@@ -1781,26 +1430,16 @@ theorem b172_177 : Covers 2500 a172 a177 :=
   combine 1000 1500 _ _ _ b172_174 b174_177
 theorem b168_177 : Covers 4500 a168 a177 :=
   combine 2000 2500 _ _ _ b168_172 b172_177
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b177_178 : Covers 500 a177 a178 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b178_179 : Covers 500 a178 a179 :=
   scan_sound 500 _ _ (by rfl)
 theorem b177_179 : Covers 1000 a177 a179 :=
   combine 500 500 _ _ _ b177_178 b178_179
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b179_180 : Covers 500 a179 a180 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b180_181 : Covers 500 a180 a181 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b181_182 : Covers 500 a181 a182 :=
   scan_sound 500 _ _ (by rfl)
 theorem b180_182 : Covers 1000 a180 a182 :=
@@ -1809,26 +1448,16 @@ theorem b179_182 : Covers 1500 a179 a182 :=
   combine 500 1000 _ _ _ b179_180 b180_182
 theorem b177_182 : Covers 2500 a177 a182 :=
   combine 1000 1500 _ _ _ b177_179 b179_182
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b182_183 : Covers 500 a182 a183 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b183_184 : Covers 500 a183 a184 :=
   scan_sound 500 _ _ (by rfl)
 theorem b182_184 : Covers 1000 a182 a184 :=
   combine 500 500 _ _ _ b182_183 b183_184
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b184_185 : Covers 500 a184 a185 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b185_186 : Covers 500 a185 a186 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b186_187 : Covers 500 a186 a187 :=
   scan_sound 500 _ _ (by rfl)
 theorem b185_187 : Covers 1000 a185 a187 :=
@@ -1843,48 +1472,30 @@ theorem b168_187 : Covers 9500 a168 a187 :=
   combine 4500 5000 _ _ _ b168_177 b177_187
 theorem b150_187 : Covers 18500 a150 a187 :=
   combine 9000 9500 _ _ _ b150_168 b168_187
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b187_188 : Covers 500 a187 a188 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b188_189 : Covers 500 a188 a189 :=
   scan_sound 500 _ _ (by rfl)
 theorem b187_189 : Covers 1000 a187 a189 :=
   combine 500 500 _ _ _ b187_188 b188_189
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b189_190 : Covers 500 a189 a190 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b190_191 : Covers 500 a190 a191 :=
   scan_sound 500 _ _ (by rfl)
 theorem b189_191 : Covers 1000 a189 a191 :=
   combine 500 500 _ _ _ b189_190 b190_191
 theorem b187_191 : Covers 2000 a187 a191 :=
   combine 1000 1000 _ _ _ b187_189 b189_191
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b191_192 : Covers 500 a191 a192 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b192_193 : Covers 500 a192 a193 :=
   scan_sound 500 _ _ (by rfl)
 theorem b191_193 : Covers 1000 a191 a193 :=
   combine 500 500 _ _ _ b191_192 b192_193
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b193_194 : Covers 500 a193 a194 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b194_195 : Covers 500 a194 a195 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b195_196 : Covers 500 a195 a196 :=
   scan_sound 500 _ _ (by rfl)
 theorem b194_196 : Covers 1000 a194 a196 :=
@@ -1895,26 +1506,16 @@ theorem b191_196 : Covers 2500 a191 a196 :=
   combine 1000 1500 _ _ _ b191_193 b193_196
 theorem b187_196 : Covers 4500 a187 a196 :=
   combine 2000 2500 _ _ _ b187_191 b191_196
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b196_197 : Covers 500 a196 a197 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b197_198 : Covers 500 a197 a198 :=
   scan_sound 500 _ _ (by rfl)
 theorem b196_198 : Covers 1000 a196 a198 :=
   combine 500 500 _ _ _ b196_197 b197_198
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b198_199 : Covers 500 a198 a199 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b199_200 : Covers 500 a199 a200 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b200_201 : Covers 500 a200 a201 :=
   scan_sound 500 _ _ (by rfl)
 theorem b199_201 : Covers 1000 a199 a201 :=
@@ -1923,26 +1524,16 @@ theorem b198_201 : Covers 1500 a198 a201 :=
   combine 500 1000 _ _ _ b198_199 b199_201
 theorem b196_201 : Covers 2500 a196 a201 :=
   combine 1000 1500 _ _ _ b196_198 b198_201
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b201_202 : Covers 500 a201 a202 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b202_203 : Covers 500 a202 a203 :=
   scan_sound 500 _ _ (by rfl)
 theorem b201_203 : Covers 1000 a201 a203 :=
   combine 500 500 _ _ _ b201_202 b202_203
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b203_204 : Covers 500 a203 a204 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b204_205 : Covers 500 a204 a205 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b205_206 : Covers 500 a205 a206 :=
   scan_sound 500 _ _ (by rfl)
 theorem b204_206 : Covers 1000 a204 a206 :=
@@ -1955,48 +1546,30 @@ theorem b196_206 : Covers 5000 a196 a206 :=
   combine 2500 2500 _ _ _ b196_201 b201_206
 theorem b187_206 : Covers 9500 a187 a206 :=
   combine 4500 5000 _ _ _ b187_196 b196_206
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b206_207 : Covers 500 a206 a207 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b207_208 : Covers 500 a207 a208 :=
   scan_sound 500 _ _ (by rfl)
 theorem b206_208 : Covers 1000 a206 a208 :=
   combine 500 500 _ _ _ b206_207 b207_208
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b208_209 : Covers 500 a208 a209 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b209_210 : Covers 500 a209 a210 :=
   scan_sound 500 _ _ (by rfl)
 theorem b208_210 : Covers 1000 a208 a210 :=
   combine 500 500 _ _ _ b208_209 b209_210
 theorem b206_210 : Covers 2000 a206 a210 :=
   combine 1000 1000 _ _ _ b206_208 b208_210
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b210_211 : Covers 500 a210 a211 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b211_212 : Covers 500 a211 a212 :=
   scan_sound 500 _ _ (by rfl)
 theorem b210_212 : Covers 1000 a210 a212 :=
   combine 500 500 _ _ _ b210_211 b211_212
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b212_213 : Covers 500 a212 a213 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b213_214 : Covers 500 a213 a214 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b214_215 : Covers 500 a214 a215 :=
   scan_sound 500 _ _ (by rfl)
 theorem b213_215 : Covers 1000 a213 a215 :=
@@ -2007,26 +1580,16 @@ theorem b210_215 : Covers 2500 a210 a215 :=
   combine 1000 1500 _ _ _ b210_212 b212_215
 theorem b206_215 : Covers 4500 a206 a215 :=
   combine 2000 2500 _ _ _ b206_210 b210_215
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b215_216 : Covers 500 a215 a216 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b216_217 : Covers 500 a216 a217 :=
   scan_sound 500 _ _ (by rfl)
 theorem b215_217 : Covers 1000 a215 a217 :=
   combine 500 500 _ _ _ b215_216 b216_217
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b217_218 : Covers 500 a217 a218 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b218_219 : Covers 500 a218 a219 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b219_220 : Covers 500 a219 a220 :=
   scan_sound 500 _ _ (by rfl)
 theorem b218_220 : Covers 1000 a218 a220 :=
@@ -2035,26 +1598,16 @@ theorem b217_220 : Covers 1500 a217 a220 :=
   combine 500 1000 _ _ _ b217_218 b218_220
 theorem b215_220 : Covers 2500 a215 a220 :=
   combine 1000 1500 _ _ _ b215_217 b217_220
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b220_221 : Covers 500 a220 a221 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b221_222 : Covers 500 a221 a222 :=
   scan_sound 500 _ _ (by rfl)
 theorem b220_222 : Covers 1000 a220 a222 :=
   combine 500 500 _ _ _ b220_221 b221_222
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b222_223 : Covers 500 a222 a223 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b223_224 : Covers 500 a223 a224 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b224_225 : Covers 500 a224 a225 :=
   scan_sound 500 _ _ (by rfl)
 theorem b223_225 : Covers 1000 a223 a225 :=
@@ -2071,48 +1624,30 @@ theorem b187_225 : Covers 19000 a187 a225 :=
   combine 9500 9500 _ _ _ b187_206 b206_225
 theorem b150_225 : Covers 37500 a150 a225 :=
   combine 18500 19000 _ _ _ b150_187 b187_225
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b225_226 : Covers 500 a225 a226 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b226_227 : Covers 500 a226 a227 :=
   scan_sound 500 _ _ (by rfl)
 theorem b225_227 : Covers 1000 a225 a227 :=
   combine 500 500 _ _ _ b225_226 b226_227
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b227_228 : Covers 500 a227 a228 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b228_229 : Covers 500 a228 a229 :=
   scan_sound 500 _ _ (by rfl)
 theorem b227_229 : Covers 1000 a227 a229 :=
   combine 500 500 _ _ _ b227_228 b228_229
 theorem b225_229 : Covers 2000 a225 a229 :=
   combine 1000 1000 _ _ _ b225_227 b227_229
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b229_230 : Covers 500 a229 a230 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b230_231 : Covers 500 a230 a231 :=
   scan_sound 500 _ _ (by rfl)
 theorem b229_231 : Covers 1000 a229 a231 :=
   combine 500 500 _ _ _ b229_230 b230_231
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b231_232 : Covers 500 a231 a232 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b232_233 : Covers 500 a232 a233 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b233_234 : Covers 500 a233 a234 :=
   scan_sound 500 _ _ (by rfl)
 theorem b232_234 : Covers 1000 a232 a234 :=
@@ -2123,48 +1658,30 @@ theorem b229_234 : Covers 2500 a229 a234 :=
   combine 1000 1500 _ _ _ b229_231 b231_234
 theorem b225_234 : Covers 4500 a225 a234 :=
   combine 2000 2500 _ _ _ b225_229 b229_234
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b234_235 : Covers 500 a234 a235 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b235_236 : Covers 500 a235 a236 :=
   scan_sound 500 _ _ (by rfl)
 theorem b234_236 : Covers 1000 a234 a236 :=
   combine 500 500 _ _ _ b234_235 b235_236
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b236_237 : Covers 500 a236 a237 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b237_238 : Covers 500 a237 a238 :=
   scan_sound 500 _ _ (by rfl)
 theorem b236_238 : Covers 1000 a236 a238 :=
   combine 500 500 _ _ _ b236_237 b237_238
 theorem b234_238 : Covers 2000 a234 a238 :=
   combine 1000 1000 _ _ _ b234_236 b236_238
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b238_239 : Covers 500 a238 a239 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b239_240 : Covers 500 a239 a240 :=
   scan_sound 500 _ _ (by rfl)
 theorem b238_240 : Covers 1000 a238 a240 :=
   combine 500 500 _ _ _ b238_239 b239_240
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b240_241 : Covers 500 a240 a241 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b241_242 : Covers 500 a241 a242 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b242_243 : Covers 500 a242 a243 :=
   scan_sound 500 _ _ (by rfl)
 theorem b241_243 : Covers 1000 a241 a243 :=
@@ -2177,48 +1694,30 @@ theorem b234_243 : Covers 4500 a234 a243 :=
   combine 2000 2500 _ _ _ b234_238 b238_243
 theorem b225_243 : Covers 9000 a225 a243 :=
   combine 4500 4500 _ _ _ b225_234 b234_243
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b243_244 : Covers 500 a243 a244 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b244_245 : Covers 500 a244 a245 :=
   scan_sound 500 _ _ (by rfl)
 theorem b243_245 : Covers 1000 a243 a245 :=
   combine 500 500 _ _ _ b243_244 b244_245
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b245_246 : Covers 500 a245 a246 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b246_247 : Covers 500 a246 a247 :=
   scan_sound 500 _ _ (by rfl)
 theorem b245_247 : Covers 1000 a245 a247 :=
   combine 500 500 _ _ _ b245_246 b246_247
 theorem b243_247 : Covers 2000 a243 a247 :=
   combine 1000 1000 _ _ _ b243_245 b245_247
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b247_248 : Covers 500 a247 a248 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b248_249 : Covers 500 a248 a249 :=
   scan_sound 500 _ _ (by rfl)
 theorem b247_249 : Covers 1000 a247 a249 :=
   combine 500 500 _ _ _ b247_248 b248_249
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b249_250 : Covers 500 a249 a250 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b250_251 : Covers 500 a250 a251 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b251_252 : Covers 500 a251 a252 :=
   scan_sound 500 _ _ (by rfl)
 theorem b250_252 : Covers 1000 a250 a252 :=
@@ -2229,26 +1728,16 @@ theorem b247_252 : Covers 2500 a247 a252 :=
   combine 1000 1500 _ _ _ b247_249 b249_252
 theorem b243_252 : Covers 4500 a243 a252 :=
   combine 2000 2500 _ _ _ b243_247 b247_252
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b252_253 : Covers 500 a252 a253 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b253_254 : Covers 500 a253 a254 :=
   scan_sound 500 _ _ (by rfl)
 theorem b252_254 : Covers 1000 a252 a254 :=
   combine 500 500 _ _ _ b252_253 b253_254
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b254_255 : Covers 500 a254 a255 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b255_256 : Covers 500 a255 a256 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b256_257 : Covers 500 a256 a257 :=
   scan_sound 500 _ _ (by rfl)
 theorem b255_257 : Covers 1000 a255 a257 :=
@@ -2257,26 +1746,16 @@ theorem b254_257 : Covers 1500 a254 a257 :=
   combine 500 1000 _ _ _ b254_255 b255_257
 theorem b252_257 : Covers 2500 a252 a257 :=
   combine 1000 1500 _ _ _ b252_254 b254_257
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b257_258 : Covers 500 a257 a258 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b258_259 : Covers 500 a258 a259 :=
   scan_sound 500 _ _ (by rfl)
 theorem b257_259 : Covers 1000 a257 a259 :=
   combine 500 500 _ _ _ b257_258 b258_259
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b259_260 : Covers 500 a259 a260 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b260_261 : Covers 500 a260 a261 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b261_262 : Covers 500 a261 a262 :=
   scan_sound 500 _ _ (by rfl)
 theorem b260_262 : Covers 1000 a260 a262 :=
@@ -2291,48 +1770,30 @@ theorem b243_262 : Covers 9500 a243 a262 :=
   combine 4500 5000 _ _ _ b243_252 b252_262
 theorem b225_262 : Covers 18500 a225 a262 :=
   combine 9000 9500 _ _ _ b225_243 b243_262
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b262_263 : Covers 500 a262 a263 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b263_264 : Covers 500 a263 a264 :=
   scan_sound 500 _ _ (by rfl)
 theorem b262_264 : Covers 1000 a262 a264 :=
   combine 500 500 _ _ _ b262_263 b263_264
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b264_265 : Covers 500 a264 a265 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b265_266 : Covers 500 a265 a266 :=
   scan_sound 500 _ _ (by rfl)
 theorem b264_266 : Covers 1000 a264 a266 :=
   combine 500 500 _ _ _ b264_265 b265_266
 theorem b262_266 : Covers 2000 a262 a266 :=
   combine 1000 1000 _ _ _ b262_264 b264_266
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b266_267 : Covers 500 a266 a267 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b267_268 : Covers 500 a267 a268 :=
   scan_sound 500 _ _ (by rfl)
 theorem b266_268 : Covers 1000 a266 a268 :=
   combine 500 500 _ _ _ b266_267 b267_268
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b268_269 : Covers 500 a268 a269 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b269_270 : Covers 500 a269 a270 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b270_271 : Covers 500 a270 a271 :=
   scan_sound 500 _ _ (by rfl)
 theorem b269_271 : Covers 1000 a269 a271 :=
@@ -2343,26 +1804,16 @@ theorem b266_271 : Covers 2500 a266 a271 :=
   combine 1000 1500 _ _ _ b266_268 b268_271
 theorem b262_271 : Covers 4500 a262 a271 :=
   combine 2000 2500 _ _ _ b262_266 b266_271
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b271_272 : Covers 500 a271 a272 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b272_273 : Covers 500 a272 a273 :=
   scan_sound 500 _ _ (by rfl)
 theorem b271_273 : Covers 1000 a271 a273 :=
   combine 500 500 _ _ _ b271_272 b272_273
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b273_274 : Covers 500 a273 a274 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b274_275 : Covers 500 a274 a275 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b275_276 : Covers 500 a275 a276 :=
   scan_sound 500 _ _ (by rfl)
 theorem b274_276 : Covers 1000 a274 a276 :=
@@ -2371,26 +1822,16 @@ theorem b273_276 : Covers 1500 a273 a276 :=
   combine 500 1000 _ _ _ b273_274 b274_276
 theorem b271_276 : Covers 2500 a271 a276 :=
   combine 1000 1500 _ _ _ b271_273 b273_276
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b276_277 : Covers 500 a276 a277 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b277_278 : Covers 500 a277 a278 :=
   scan_sound 500 _ _ (by rfl)
 theorem b276_278 : Covers 1000 a276 a278 :=
   combine 500 500 _ _ _ b276_277 b277_278
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b278_279 : Covers 500 a278 a279 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b279_280 : Covers 500 a279 a280 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b280_281 : Covers 500 a280 a281 :=
   scan_sound 500 _ _ (by rfl)
 theorem b279_281 : Covers 1000 a279 a281 :=
@@ -2403,48 +1844,30 @@ theorem b271_281 : Covers 5000 a271 a281 :=
   combine 2500 2500 _ _ _ b271_276 b276_281
 theorem b262_281 : Covers 9500 a262 a281 :=
   combine 4500 5000 _ _ _ b262_271 b271_281
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b281_282 : Covers 500 a281 a282 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b282_283 : Covers 500 a282 a283 :=
   scan_sound 500 _ _ (by rfl)
 theorem b281_283 : Covers 1000 a281 a283 :=
   combine 500 500 _ _ _ b281_282 b282_283
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b283_284 : Covers 500 a283 a284 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b284_285 : Covers 500 a284 a285 :=
   scan_sound 500 _ _ (by rfl)
 theorem b283_285 : Covers 1000 a283 a285 :=
   combine 500 500 _ _ _ b283_284 b284_285
 theorem b281_285 : Covers 2000 a281 a285 :=
   combine 1000 1000 _ _ _ b281_283 b283_285
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b285_286 : Covers 500 a285 a286 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b286_287 : Covers 500 a286 a287 :=
   scan_sound 500 _ _ (by rfl)
 theorem b285_287 : Covers 1000 a285 a287 :=
   combine 500 500 _ _ _ b285_286 b286_287
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b287_288 : Covers 500 a287 a288 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b288_289 : Covers 500 a288 a289 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b289_290 : Covers 500 a289 a290 :=
   scan_sound 500 _ _ (by rfl)
 theorem b288_290 : Covers 1000 a288 a290 :=
@@ -2455,26 +1878,16 @@ theorem b285_290 : Covers 2500 a285 a290 :=
   combine 1000 1500 _ _ _ b285_287 b287_290
 theorem b281_290 : Covers 4500 a281 a290 :=
   combine 2000 2500 _ _ _ b281_285 b285_290
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b290_291 : Covers 500 a290 a291 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b291_292 : Covers 500 a291 a292 :=
   scan_sound 500 _ _ (by rfl)
 theorem b290_292 : Covers 1000 a290 a292 :=
   combine 500 500 _ _ _ b290_291 b291_292
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b292_293 : Covers 500 a292 a293 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b293_294 : Covers 500 a293 a294 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b294_295 : Covers 500 a294 a295 :=
   scan_sound 500 _ _ (by rfl)
 theorem b293_295 : Covers 1000 a293 a295 :=
@@ -2483,26 +1896,16 @@ theorem b292_295 : Covers 1500 a292 a295 :=
   combine 500 1000 _ _ _ b292_293 b293_295
 theorem b290_295 : Covers 2500 a290 a295 :=
   combine 1000 1500 _ _ _ b290_292 b292_295
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b295_296 : Covers 500 a295 a296 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b296_297 : Covers 500 a296 a297 :=
   scan_sound 500 _ _ (by rfl)
 theorem b295_297 : Covers 1000 a295 a297 :=
   combine 500 500 _ _ _ b295_296 b296_297
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b297_298 : Covers 500 a297 a298 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b298_299 : Covers 500 a298 a299 :=
   scan_sound 500 _ _ (by rfl)
-set_option maxRecDepth 18000 in
-set_option maxHeartbeats 16000000 in
 theorem b299_300 : Covers 500 a299 a300 :=
   scan_sound 500 _ _ (by rfl)
 theorem b298_300 : Covers 1000 a298 a300 :=
@@ -2592,7 +1995,6 @@ theorem allowed_product (x : ℕ) (hz : 0 ∉ Nat.digits 10 x)
   rw [hn] at pos sm ⊢
   exact SmoothFib.positive_smooth_fib pos sm
 
-set_option maxRecDepth 10000 in
 private theorem classify_small : ∀ i : Fin 26, 21 < Nat.fib i.val →
     (Nat.digits 10 (Nat.fib i.val)).prod ∈ ([1,2,3,5,8,21,144] : List ℕ) →
     0 ∈ Nat.digits 10 (Nat.fib i.val) := by decide +kernel
@@ -2635,59 +2037,23 @@ end FibFinite
 
 namespace FibFinite
 open FibSearch
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok1 : (targets 1).all (good 1) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok2 : (targets 2).all (good 2) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok3 : (targets 3).all (good 3) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok4 : (targets 4).all (good 4) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok5 : (targets 5).all (good 5) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok6 : (targets 6).all (good 6) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok7 : (targets 7).all (good 7) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok8 : (targets 8).all (good 8) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok9 : (targets 9).all (good 9) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok12 : (targets 12).all (good 12) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok16 : (targets 16).all (good 16) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok18 : (targets 18).all (good 18) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok21 : (targets 21).all (good 21) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok24 : (targets 24).all (good 24) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok36 : (targets 36).all (good 36) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok48 : (targets 48).all (good 48) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok72 : (targets 72).all (good 72) = true := by rfl
-set_option maxHeartbeats 80000000 in
-set_option maxRecDepth 8000 in
 theorem ok144 : (targets 144).all (good 144) = true := by rfl
 theorem checked (g t : ℕ) (ht : t ∈ targets g) : good g t = true := by
   apply List.all_eq_true.mp _ t ht
@@ -2757,7 +2123,6 @@ private theorem sweep_hit (m d b i : ℕ) (e : Fin 30)
     (sweep m d b).testBit i = true := by
   unfold sweep bits
   exact fold_member (List.range 30) (fun j => rot m ((9*(d-1)*10^j)%m) b) 0 i e.val (List.mem_range.mpr e.isLt) hi
-
 
 def term (p : ℕ × ℕ) := 9*(p.1-1)*10^(p.2%150)
 
