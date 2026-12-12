@@ -16,13 +16,11 @@ lemma lp (n : ℕ) (a : ZMod n) (fs : List ℕ) (h : fs.prod = n - 1) (h1 : a ^ 
 
 lemma p1 : Nat.Prime 3076237 :=
   lp _ 6 [2, 2, 3, 3, 85451] (by norm_num) (by reduce_mod_char) fun q hq => by
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl <;> exact ⟨by norm_num, by reduce_mod_char; decide⟩
+    fin_cases hq <;> exact ⟨by norm_num, by reduce_mod_char; decide⟩
 
 lemma p0 : Nat.Prime 639857297 :=
   lp _ 3 [2, 2, 2, 2, 13, 3076237] (by norm_num) (by reduce_mod_char) fun q hq => by
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> exact ⟨by norm_num [p1], by reduce_mod_char; decide⟩
+    fin_cases hq <;> exact ⟨by norm_num [p1], by reduce_mod_char; decide⟩
 
 lemma ps {a n k : ℕ} (m : ℕ) (h : a ^ k ≡ 1 [MOD n]) : n ∣ a ^ (m * k) - 1 := by
   rw [Nat.mul_comm, pow_mul]; simpa using (h.pow m).symm.dvd'
@@ -32,3 +30,4 @@ open OMA.Sonnet_a294074 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a294074.main) := fun h => by
   have := (h 639857297 5 p0 (by norm_num) ⟨2, rfl⟩).2 (ps _ (by norm_num [Nat.ModEq]))
   norm_num at this
+
