@@ -98,7 +98,9 @@ def evaluate(rule, fields):
                 return BAD
             if line is not None:
                 parts = line.split()
-                if (len(parts) < 3 or (sequence is not None and parts[1] != str(sequence))
+                if (len(parts) < 3 or not re.fullmatch('[1-9][0-9]*', parts[1])
+                        or not typed(parts[-1], 'h') or differs(parts[-1], expected)
+                        or (sequence is not None and parts[1] != str(sequence))
                         or differs(parts[-1], predecessor) or differs(hash_bytes(line.encode()), digest)):
                     return BAD
             return result
@@ -135,11 +137,20 @@ def evaluate(rule, fields):
             require(policy in (None, 'shared', 'ordinal', 'unknown') and 0 not in (rank, other))
             if differs(rank, other):
                 return BAD
+            shown = rank if rank is not None else other
+            if shown is not None and policy in ('shared', 'ordinal'):
+                # Shared rank cannot exceed position, even when one count is missing.
+                if ((larger is not None and shown <= larger) or
+                        (offset is not None and shown > offset + 1)):
+                    return BAD
+                basis = larger if policy == 'shared' else offset
+                if basis is not None and shown != basis + 1:
+                    return BAD
             if partial:
                 return UNKNOWN
             if policy == 'unknown':
                 return POLICY
-            return verdict(rank == 1 + (larger if policy == 'shared' else offset))
+            return OK
         case 'M11':
             as_of, observed, budget, current = fields
             require(None in (as_of, observed) or observed >= as_of)
@@ -150,7 +161,12 @@ def evaluate(rule, fields):
         case 'M13':
             start, end, event, included = fields
             require(None in (start, end) or start < end)
-            return UNKNOWN if partial else verdict((start <= event < end) == included)
+            if partial:
+                if included and event is not None and ((start is not None and event < start)
+                                                        or (end is not None and event >= end)):
+                    return BAD
+                return UNKNOWN
+            return verdict((start <= event < end) == included)
         case 'M14':
             origin, view, alignment = fields
             require(all(x in (None, 'proof', 'disproof', 'missing') for x in (origin, view)))

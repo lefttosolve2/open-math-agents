@@ -148,6 +148,29 @@ class Assurance(unittest.TestCase):
         prior.pop('keys')
         self.assertEqual(a.compare(prior, current), a.UNKNOWN)
 
+    def test_independent_partial_bounds(self):
+        for rule, fields in [
+            ('M04', [1, 'log 1 ' + '0'*64, None, None, '1'*64]),
+            ('M04', [None, 'log x 0', None, None, None]),
+            ('M10', [1, None, 'shared', 9, 9]),
+            ('M10', [1, 2, 'ordinal', 9, None]),
+            ('M10', [None, 2, 'shared', None, 4]),
+            ('M10', [2, None, 'ordinal', 2, None]),
+            ('M13', [90, None, 89, True]),
+            ('M13', [None, 100, 100, True]),
+        ]:
+            with self.subTest(fields=fields):
+                self.assertEqual(a.evaluate(rule, fields), a.BAD)
+        for rule, fields in [
+            ('M04', [1, 'log 1 ' + '0'*64, None, None, '0'*64]),
+            ('M10', [1, None, 'ordinal', 9, 9]),
+            ('M10', [None, 2, 'shared', None, 3]),
+            ('M13', [90, None, 90, True]),
+            ('M13', [None, 100, 99, True]),
+        ]:
+            with self.subTest(fields=fields):
+                self.assertEqual(a.evaluate(rule, fields), a.UNKNOWN)
+
     def test_partial_contradictions(self):
         for rule, fields in [
             ('M06', [False, None, None, 1]),
