@@ -1,8 +1,5 @@
 import OMAStatements.S_mo_336499
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic
 
 /-!
 The counterexample adds one exterior tetrahedron to half of each vertical face of a
@@ -90,77 +87,8 @@ private instance (f g : Fin 14) : Decidable (SeparatorOK f g) := by
   infer_instance
 
 set_option maxHeartbeats 1000000 in
-private lemma separator_row_0 : ∀ g : Fin 14, SeparatorOK 0 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_1 : ∀ g : Fin 14, SeparatorOK 1 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_2 : ∀ g : Fin 14, SeparatorOK 2 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_3 : ∀ g : Fin 14, SeparatorOK 3 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_4 : ∀ g : Fin 14, SeparatorOK 4 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_5 : ∀ g : Fin 14, SeparatorOK 5 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_6 : ∀ g : Fin 14, SeparatorOK 6 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_7 : ∀ g : Fin 14, SeparatorOK 7 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_8 : ∀ g : Fin 14, SeparatorOK 8 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_9 : ∀ g : Fin 14, SeparatorOK 9 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_10 : ∀ g : Fin 14, SeparatorOK 10 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_11 : ∀ g : Fin 14, SeparatorOK 11 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_12 : ∀ g : Fin 14, SeparatorOK 12 g := by
-  decide +kernel
-
-set_option maxHeartbeats 1000000 in
-private lemma separator_row_13 : ∀ g : Fin 14, SeparatorOK 13 g := by
-  decide +kernel
-
-private lemma separator_ok (f g : Fin 14) : SeparatorOK f g := by
-  fin_cases f
-  · exact separator_row_0 g
-  · exact separator_row_1 g
-  · exact separator_row_2 g
-  · exact separator_row_3 g
-  · exact separator_row_4 g
-  · exact separator_row_5 g
-  · exact separator_row_6 g
-  · exact separator_row_7 g
-  · exact separator_row_8 g
-  · exact separator_row_9 g
-  · exact separator_row_10 g
-  · exact separator_row_11 g
-  · exact separator_row_12 g
-  · exact separator_row_13 g
+private lemma separator_ok (f : Fin 14) : ∀ g : Fin 14, SeparatorOK f g := by
+  decide +kernel +revert
 
 
 private def coord (i : Fin 3) (x : X) : ℝ := ![x 0, x 1, 1 - x 0 - x 1] i
@@ -1127,12 +1055,9 @@ private lemma strict_side (K : SimplicialComplex ℝ X)
       · exact h2s
       · exact hFsub hv3) (by simp [e])
     have midpoint_hull (b c : X) :
-        lineMap b c (1/2 : ℝ) ∈ convexHull ℝ (({b, c} : Finset X) : Set X) := by
-      have hb : b ∈ convexHull ℝ (({b, c} : Finset X) : Set X) :=
-        subset_convexHull ℝ _ (by simp)
-      have hc : c ∈ convexHull ℝ (({b, c} : Finset X) : Set X) :=
-        subset_convexHull ℝ _ (by simp)
-      exact (convex_convexHull ℝ _).segment_subset hb hc
+        lineMap b c (1/2 : ℝ) ∈ convexHull ℝ (({b, c} : Finset X) : Set X) :=
+      (convex_convexHull ℝ _).segment_subset (subset_convexHull ℝ _ (by simp))
+        (subset_convexHull ℝ _ (by simp))
         (lineMap_mem_segment ℝ b c (by norm_num : (1/2 : ℝ) ∈ Icc 0 1))
     have hm0 : lineMap v0 v1 (1/2 : ℝ) ∈ convexHull ℝ (d : Set X) :=
       midpoint_hull v0 v1
