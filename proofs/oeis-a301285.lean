@@ -1,12 +1,4 @@
 import OMAStatements.S_oeis_a301285
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Sigma
-import Mathlib.Data.Int.Interval
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Proof of OEIS A301285 (Colin Barker conjectures for the car net coordination sequence)
@@ -107,17 +99,8 @@ private lemma dist_ge_forms (x y : ℤ) (s : Site) :
     -2 * x + 6 * y + c3 ≤ d ∧ -(-2 * x + 6 * y + c3) ≤ d ∧
     3 * x + 3 * y + c6 ≤ d ∧ -(3 * x + 3 * y + c6) ≤ d ∧
     -3 * x + 3 * y + c7 ≤ d ∧ -(-3 * x + 3 * y + c7) ≤ d := by
-  dsimp only [dist, absI]
-  exact ⟨le_trans (le_max_left _ _) (le_max_left _ _),
-    le_trans (le_max_right _ _) (le_max_left _ _),
-    le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_right _ _)),
-    le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_max_right _ _)),
-    le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))),
-    le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))),
-    le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))),
-    le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))),
-    le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))),
-    le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))⟩
+  simp only [dist, absI, le_max_iff]; omega
+
 
 private lemma exists_neighbor_lt (v : Vertex) (hv : 0 < dist v) :
     ∃ w ∈ neighbors v, dist w < dist v := by
@@ -357,6 +340,11 @@ private lemma sum_Icc_split (a m b : ℤ) (h1 : a ≤ m + 1) (h2 : m ≤ b) (f :
     omega
   rw [hunion, Finset.sum_union hdisj]
 
+private lemma sum_min4_lin (l r u1 u2 u3 u4 m k : ℤ)
+    (h : ∀ y, y ∈ Finset.Icc l r → min4 u1 u2 u3 u4 y = m + k * y) :
+    ∑ y ∈ Finset.Icc l r, min4 u1 u2 u3 u4 y = ∑ y ∈ Finset.Icc l r, (m + k * y) :=
+  Finset.sum_congr rfl h
+
 private def twiceMin4Closed (A B u1 u2 u3 u4 : ℤ) : ℤ :=
   let y1 := (u4 - u2) / 2
   let y2 := (u3 - u4) / 2
@@ -378,26 +366,10 @@ private lemma twice_sum_min4 (A B u1 u2 u3 u4 : ℤ)
   rw [sum_Icc_split A y1 B h1 (by omega),
     sum_Icc_split (y1 + 1) y2 B (by omega) (by omega),
     sum_Icc_split (y2 + 1) y3 B (by omega) h4]
-  have hp1 : ∑ y ∈ Finset.Icc A y1, min4 u1 u2 u3 u4 y =
-      ∑ y ∈ Finset.Icc A y1, (u2 + 3 * y) := by
-    refine Finset.sum_congr rfl fun y hy => ?_
-    rw [Finset.mem_Icc] at hy
-    dsimp [min4]; omega
-  have hp2 : ∑ y ∈ Finset.Icc (y1 + 1) y2, min4 u1 u2 u3 u4 y =
-      ∑ y ∈ Finset.Icc (y1 + 1) y2, (u4 + 1 * y) := by
-    refine Finset.sum_congr rfl fun y hy => ?_
-    rw [Finset.mem_Icc] at hy
-    dsimp [min4]; omega
-  have hp3 : ∑ y ∈ Finset.Icc (y2 + 1) y3, min4 u1 u2 u3 u4 y =
-      ∑ y ∈ Finset.Icc (y2 + 1) y3, (u3 + (-1) * y) := by
-    refine Finset.sum_congr rfl fun y hy => ?_
-    rw [Finset.mem_Icc] at hy
-    dsimp [min4]; omega
-  have hp4 : ∑ y ∈ Finset.Icc (y3 + 1) B, min4 u1 u2 u3 u4 y =
-      ∑ y ∈ Finset.Icc (y3 + 1) B, (u1 + (-3) * y) := by
-    refine Finset.sum_congr rfl fun y hy => ?_
-    rw [Finset.mem_Icc] at hy
-    dsimp [min4]; omega
+  have hp1 := sum_min4_lin A y1 u1 u2 u3 u4 u2 3 (fun y hy => by rw [Finset.mem_Icc] at hy; dsimp [min4]; omega)
+  have hp2 := sum_min4_lin (y1 + 1) y2 u1 u2 u3 u4 u4 1 (fun y hy => by rw [Finset.mem_Icc] at hy; dsimp [min4]; omega)
+  have hp3 := sum_min4_lin (y2 + 1) y3 u1 u2 u3 u4 u3 (-1) (fun y hy => by rw [Finset.mem_Icc] at hy; dsimp [min4]; omega)
+  have hp4 := sum_min4_lin (y3 + 1) B u1 u2 u3 u4 u1 (-3) (fun y hy => by rw [Finset.mem_Icc] at hy; dsimp [min4]; omega)
   rw [hp1, hp2, hp3, hp4, mul_add, mul_add, mul_add,
     twice_sum_Icc_linear _ _ _ _ h1,
     twice_sum_Icc_linear _ _ _ _ (by omega),
