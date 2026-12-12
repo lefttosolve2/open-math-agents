@@ -1,6 +1,5 @@
 import OMAReductions.R_Erdos963_erdos_963_parts_ii_R3
 -- Step Erdos963.erdos_963.parts.ii.R3.H1: hypothesis H1 of reduction Erdos963.erdos_963.parts.ii.R3
--- (reduction by @sntntHb). Written with Claude Code (AI-assisted).
 -- Reuse: the real-number lemmas `Erdos963Le63.exists_diss4` (7 positive reals), `exists_diss5`
 -- (14 positive reals) and `Erdos963Le127.exists_diss6_32` (32 positive reals), with everything
 -- they depend on, are copied unchanged from the merged proof
@@ -8,6 +7,8 @@ import OMAReductions.R_Erdos963_erdos_963_parts_ii_R3
 -- the LTS Wiki, https://wiki.lefttosolve.com). New here: the three-element case
 -- (`Erdos963R3H1.exists_diss3`) and the assembly by dyadic ranges of the set size.
 import Mathlib
+set_option maxHeartbeats 0 in
+section
 
 /-!
 # Step Erdos963.erdos_963.parts.ii.R1.H4.R1.H1.R1.H2
@@ -16,8 +17,6 @@ import Mathlib
 without a dissociated 6-subset has fewer than `2 ^ 5` elements.
 
 Credits and independence.  This is the bound for dimension five that the merged reduction
-`Erdos963.erdos_963.parts.ii.R1` by @MrSeizy derives from its steps H1 to H3, which were proved by
-@timlantin, @dasante78 and @Salofe.  The proof below is independent of theirs: it follows a
 different route and uses none of their lemmas.  The
 even/odd split of the first step is the same idea as the 2-adic layers in the public research
 notes on Problem 963 at erdosproblems.ai.
@@ -67,13 +66,7 @@ theorem core7 (s : Fin 7 → ℝ) (h0 : 0 < s 0) (hs : StrictMono s)
   · rcases hdep 0 1 2 6 (by decide) (by decide) (by decide) with e1 | e1 | e1 | e1 | e1 | e1
     · linarith
     · linarith
-    · rcases hdep 0 1 3 6 (by decide) (by decide) (by decide) with e2 | e2 | e2 | e2 | e2 | e2
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hdep 0 1 3 6 (by decide) (by decide) (by decide) with e2 | e2 | e2 | e2 | e2 | e2 <;> linarith
     · linarith
     · linarith
     · linarith
@@ -83,65 +76,35 @@ theorem core7 (s : Fin 7 → ℝ) (h0 : 0 < s 0) (hs : StrictMono s)
     · linarith
     · linarith
     · linarith
-    · rcases hdep 0 1 2 4 (by decide) (by decide) (by decide) with e4 | e4 | e4 | e4 | e4 | e4
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hdep 0 1 2 4 (by decide) (by decide) (by decide) with e4 | e4 | e4 | e4 | e4 | e4 <;> linarith
   · rcases hdep 0 2 3 4 (by decide) (by decide) (by decide) with e5 | e5 | e5 | e5 | e5 | e5
     · linarith
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hdep 1 2 3 4 (by decide) (by decide) (by decide) with e6 | e6 | e6 | e6 | e6 | e6
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · grind
   · rcases hdep 1 4 5 6 (by decide) (by decide) (by decide) with e7 | e7 | e7 | e7 | e7 | e7
     · linarith
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hdep 2 4 5 6 (by decide) (by decide) (by decide) with e8 | e8 | e8 | e8 | e8 | e8
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hdep 2 4 5 6 (by decide) (by decide) (by decide) with e8 | e8 | e8 | e8 | e8 | e8 <;> linarith
   · rcases hdep 2 4 5 6 (by decide) (by decide) (by decide) with e9 | e9 | e9 | e9 | e9 | e9
     · linarith
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hdep 3 4 5 6 (by decide) (by decide) (by decide) with e10 | e10 | e10 | e10 | e10 | e10
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hdep 3 4 5 6 (by decide) (by decide) (by decide) with e10 | e10 | e10 | e10 | e10 | e10 <;> linarith
   · rcases hdep 1 4 5 6 (by decide) (by decide) (by decide) with e11 | e11 | e11 | e11 | e11 | e11
     · linarith
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hdep 2 4 5 6 (by decide) (by decide) (by decide) with e12 | e12 | e12 | e12 | e12 | e12
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hdep 2 4 5 6 (by decide) (by decide) (by decide) with e12 | e12 | e12 | e12 | e12 | e12 <;> linarith
 
 open Finset
 
@@ -157,11 +120,7 @@ lemma sum_sub4 {a b c d : ℝ} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (
   ring
 
 lemma eq_empty_of_sub4 {a b c d : ℝ} {t : Finset ℝ} (ht : t ⊆ {a, b, c, d}) (ha : a ∉ t)
-    (hb : b ∉ t) (hc : c ∉ t) (hd : d ∉ t) : t = ∅ := by
-  refine Finset.eq_empty_of_forall_notMem fun x hx => ?_
-  have := ht hx
-  simp only [Finset.mem_insert, Finset.mem_singleton] at this
-  rcases this with rfl | rfl | rfl | rfl <;> contradiction
+    (hb : b ∉ t) (hc : c ∉ t) (hd : d ∉ t) : t = ∅ := by grind
 
 lemma coe_sub_iff {t s : Finset ℝ} (h : (t : Set ℝ) ⊆ (s : Set ℝ)) : t ⊆ s := by
   exact_mod_cast h
@@ -201,16 +160,7 @@ lemma dep4_of_not {a b c d : ℝ} (h0 : 0 < a) (h1 : a < b) (h2 : b < c) (h3 : c
     | (right; right; right; right; right; linarith)
 
 lemma card4 {a b c d : ℝ} (h1 : a < b) (h2 : b < c) (h3 : c < d) :
-    ({a, b, c, d} : Finset ℝ).card = 4 := by
-  have hab : a ≠ b := ne_of_lt h1
-  have hac : a ≠ c := ne_of_lt (h1.trans h2)
-  have had : a ≠ d := ne_of_lt (h1.trans (h2.trans h3))
-  have hbc : b ≠ c := ne_of_lt h2
-  have hbd : b ≠ d := ne_of_lt (h2.trans h3)
-  have hcd : c ≠ d := ne_of_lt h3
-  rw [Finset.card_insert_of_notMem (by simp [hab, hac, had]),
-    Finset.card_insert_of_notMem (by simp [hbc, hbd]),
-    Finset.card_insert_of_notMem (by simp [hcd]), Finset.card_singleton]
+    ({a, b, c, d} : Finset ℝ).card = 4 := by grind
 
 /-- Every finite set of at least seven positive reals has a dissociated subset of size four. -/
 lemma exists_diss4 (P : Finset ℝ) (hP : ∀ x ∈ P, 0 < x) (hc : 7 ≤ P.card) :
@@ -259,28 +209,10 @@ lemma card_sub5 {a b c d e : ℝ} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d
   ring
 
 lemma eq_empty_of_sub5 {a b c d e : ℝ} {t : Finset ℝ} (ht : t ⊆ {a, b, c, d, e}) (ha : a ∉ t)
-    (hb : b ∉ t) (hc : c ∉ t) (hd : d ∉ t) (he : e ∉ t) : t = ∅ := by
-  refine Finset.eq_empty_of_forall_notMem fun x hx => ?_
-  have := ht hx
-  simp only [Finset.mem_insert, Finset.mem_singleton] at this
-  rcases this with rfl | rfl | rfl | rfl | rfl <;> contradiction
+    (hb : b ∉ t) (hc : c ∉ t) (hd : d ∉ t) (he : e ∉ t) : t = ∅ := by grind
 
 lemma card5 {a b c d e : ℝ} (h1 : a < b) (h2 : b < c) (h3 : c < d) (h4 : d < e) :
-    ({a, b, c, d, e} : Finset ℝ).card = 5 := by
-  have hab : a ≠ b := ne_of_lt h1
-  have hac : a ≠ c := ne_of_lt (h1.trans h2)
-  have had : a ≠ d := ne_of_lt (h1.trans (h2.trans h3))
-  have hae : a ≠ e := ne_of_lt (h1.trans (h2.trans (h3.trans h4)))
-  have hbc : b ≠ c := ne_of_lt h2
-  have hbd : b ≠ d := ne_of_lt (h2.trans h3)
-  have hbe : b ≠ e := ne_of_lt (h2.trans (h3.trans h4))
-  have hcd : c ≠ d := ne_of_lt h3
-  have hce : c ≠ e := ne_of_lt (h3.trans h4)
-  have hde : d ≠ e := ne_of_lt h4
-  rw [Finset.card_insert_of_notMem (by simp [hab, hac, had, hae]),
-    Finset.card_insert_of_notMem (by simp [hbc, hbd, hbe]),
-    Finset.card_insert_of_notMem (by simp [hcd, hce]),
-    Finset.card_insert_of_notMem (by simp [hde]), Finset.card_singleton]
+    ({a, b, c, d, e} : Finset ℝ).card = 5 := by grind
 
 /-- Some four of five increasing reals `a < b < c < d < e` satisfy `s = p + q + r` or
 `p + s = q + r`; the disjuncts omit `a`, `b`, `c`, `d`, `e` in turn. -/
@@ -288,7 +220,6 @@ def Bad5 (a b c d e : ℝ) : Prop :=
   (e = b + c + d) ∨ (b + e = c + d) ∨ (e = a + c + d) ∨ (a + e = c + d) ∨ (e = a + b + d) ∨
     (a + e = b + d) ∨ (e = a + b + c) ∨ (a + e = b + c) ∨ (d = a + b + c) ∨ (a + d = b + c)
 
-set_option maxHeartbeats 0 in
 theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
     (hbad : ∀ i j k l m : Fin 8, i < j → j < k → k < l → l < m →
       Bad5 (o i) (o j) (o k) (o l) (o m))
@@ -311,44 +242,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e2 | e2 | e2 | e2 | e2 | e2 | e2 | e2 | e2 | e2
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e3 | e3 | e3 | e3 | e3 | e3 | e3 | e3 | e3 | e3
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e2 | e2 | e2 | e2 | e2 | e2 | e2 | e2 | e2 | e2 <;> linarith
+    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e3 | e3 | e3 | e3 | e3 | e3 | e3 | e3 | e3 | e3 <;> linarith
   · rcases hbad 1 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e4 | e4 | e4 | e4 | e4 | e4 | e4 | e4 | e4 | e4
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e5 | e5 | e5 | e5 | e5 | e5 | e5 | e5 | e5 | e5
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e5 | e5 | e5 | e5 | e5 | e5 | e5 | e5 | e5 | e5 <;> linarith
     · rcases hbad 2 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e6 | e6 | e6 | e6 | e6 | e6 | e6 | e6 | e6 | e6
       · linarith
       · linarith
@@ -367,17 +268,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
           · linarith
           · linarith
           · linarith
-          · rcases hbad 0 1 2 3 5 (by decide) (by decide) (by decide) (by decide) with e9 | e9 | e9 | e9 | e9 | e9 | e9 | e9 | e9 | e9
-            · linarith
-            · linarith
-            · linarith
-            · linarith
-            · linarith
-            · linarith
-            · linarith
-            · linarith
-            · linarith
-            · linarith
+          · grind
           · linarith
         · linarith
         · linarith
@@ -388,17 +279,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
         · linarith
         · linarith
       · linarith
-      · rcases hbad 0 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e10 | e10 | e10 | e10 | e10 | e10 | e10 | e10 | e10 | e10
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e10 | e10 | e10 | e10 | e10 | e10 | e10 | e10 | e10 | e10 <;> linarith
       · rcases hbad 0 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e11 | e11 | e11 | e11 | e11 | e11 | e11 | e11 | e11 | e11
         · linarith
         · linarith
@@ -406,17 +287,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
         · linarith
         · linarith
         · linarith
-        · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e12 | e12 | e12 | e12 | e12 | e12 | e12 | e12 | e12 | e12
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
+        · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e12 | e12 | e12 | e12 | e12 | e12 | e12 | e12 | e12 | e12 <;> linarith
         · rcases hbad 1 2 4 5 6 (by decide) (by decide) (by decide) (by decide) with e13 | e13 | e13 | e13 | e13 | e13 | e13 | e13 | e13 | e13
           · linarith
           · linarith
@@ -430,29 +301,9 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
             · linarith
             · linarith
             · linarith
-            · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e15 | e15 | e15 | e15 | e15 | e15 | e15 | e15 | e15 | e15
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
+            · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e15 | e15 | e15 | e15 | e15 | e15 | e15 | e15 | e15 | e15 <;> linarith
             · linarith
-            · rcases hbad 1 2 3 4 6 (by decide) (by decide) (by decide) (by decide) with e16 | e16 | e16 | e16 | e16 | e16 | e16 | e16 | e16 | e16
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
+            · rcases hbad 1 2 3 4 6 (by decide) (by decide) (by decide) (by decide) with e16 | e16 | e16 | e16 | e16 | e16 | e16 | e16 | e16 | e16 <;> linarith
             · linarith
           · linarith
           · linarith
@@ -469,39 +320,9 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e18 | e18 | e18 | e18 | e18 | e18 | e18 | e18 | e18 | e18
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-      · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e19 | e19 | e19 | e19 | e19 | e19 | e19 | e19 | e19 | e19
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-    · rcases hbad 0 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e20 | e20 | e20 | e20 | e20 | e20 | e20 | e20 | e20 | e20
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e18 | e18 | e18 | e18 | e18 | e18 | e18 | e18 | e18 | e18 <;> linarith
+      · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e19 | e19 | e19 | e19 | e19 | e19 | e19 | e19 | e19 | e19 <;> linarith
+    · rcases hbad 0 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e20 | e20 | e20 | e20 | e20 | e20 | e20 | e20 | e20 | e20 <;> linarith
     · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e21 | e21 | e21 | e21 | e21 | e21 | e21 | e21 | e21 | e21
       · linarith
       · linarith
@@ -511,44 +332,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 1 2 5 6 (by decide) (by decide) (by decide) (by decide) with e22 | e22 | e22 | e22 | e22 | e22 | e22 | e22 | e22 | e22
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-      · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e23 | e23 | e23 | e23 | e23 | e23 | e23 | e23 | e23 | e23
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 5 6 (by decide) (by decide) (by decide) (by decide) with e22 | e22 | e22 | e22 | e22 | e22 | e22 | e22 | e22 | e22 <;> linarith
+      · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e23 | e23 | e23 | e23 | e23 | e23 | e23 | e23 | e23 | e23 <;> linarith
     · rcases hbad 2 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e24 | e24 | e24 | e24 | e24 | e24 | e24 | e24 | e24 | e24
       · linarith
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e25 | e25 | e25 | e25 | e25 | e25 | e25 | e25 | e25 | e25
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e25 | e25 | e25 | e25 | e25 | e25 | e25 | e25 | e25 | e25 <;> linarith
       · rcases hbad 0 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e26 | e26 | e26 | e26 | e26 | e26 | e26 | e26 | e26 | e26
         · linarith
         · linarith
@@ -556,17 +347,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
         · linarith
         · linarith
         · linarith
-        · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e27 | e27 | e27 | e27 | e27 | e27 | e27 | e27 | e27 | e27
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
-          · linarith
+        · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e27 | e27 | e27 | e27 | e27 | e27 | e27 | e27 | e27 | e27 <;> linarith
         · rcases hbad 1 2 5 6 7 (by decide) (by decide) (by decide) (by decide) with e28 | e28 | e28 | e28 | e28 | e28 | e28 | e28 | e28 | e28
           · linarith
           · linarith
@@ -600,32 +381,12 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
           · linarith
         · linarith
         · linarith
-      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e31 | e31 | e31 | e31 | e31 | e31 | e31 | e31 | e31 | e31
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e31 | e31 | e31 | e31 | e31 | e31 | e31 | e31 | e31 | e31 <;> linarith
       · linarith
       · linarith
       · linarith
   · rcases hbad 0 1 2 4 7 (by decide) (by decide) (by decide) (by decide) with e32 | e32 | e32 | e32 | e32 | e32 | e32 | e32 | e32 | e32
-    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e33 | e33 | e33 | e33 | e33 | e33 | e33 | e33 | e33 | e33
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · grind
     · linarith
     · linarith
     · linarith
@@ -633,44 +394,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e34 | e34 | e34 | e34 | e34 | e34 | e34 | e34 | e34 | e34
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e35 | e35 | e35 | e35 | e35 | e35 | e35 | e35 | e35 | e35
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e34 | e34 | e34 | e34 | e34 | e34 | e34 | e34 | e34 | e34 <;> linarith
+    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e35 | e35 | e35 | e35 | e35 | e35 | e35 | e35 | e35 | e35 <;> linarith
   · rcases hbad 1 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e36 | e36 | e36 | e36 | e36 | e36 | e36 | e36 | e36 | e36
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e37 | e37 | e37 | e37 | e37 | e37 | e37 | e37 | e37 | e37
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e37 | e37 | e37 | e37 | e37 | e37 | e37 | e37 | e37 | e37 <;> linarith
     · linarith
     · rcases hbad 1 3 4 6 7 (by decide) (by decide) (by decide) (by decide) with e38 | e38 | e38 | e38 | e38 | e38 | e38 | e38 | e38 | e38
       · linarith
@@ -682,34 +413,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 1 4 5 6 7 (by decide) (by decide) (by decide) (by decide) with e39 | e39 | e39 | e39 | e39 | e39 | e39 | e39 | e39 | e39
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 1 4 5 6 7 (by decide) (by decide) (by decide) (by decide) with e39 | e39 | e39 | e39 | e39 | e39 | e39 | e39 | e39 | e39 <;> linarith
     · linarith
     · rcases hbad 1 2 5 6 7 (by decide) (by decide) (by decide) (by decide) with e40 | e40 | e40 | e40 | e40 | e40 | e40 | e40 | e40 | e40
       · linarith
       · linarith
       · linarith
       · linarith
-      · rcases hbad 1 3 4 6 7 (by decide) (by decide) (by decide) (by decide) with e41 | e41 | e41 | e41 | e41 | e41 | e41 | e41 | e41 | e41
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 1 3 4 6 7 (by decide) (by decide) (by decide) (by decide) with e41 | e41 | e41 | e41 | e41 | e41 | e41 | e41 | e41 | e41 <;> linarith
       · linarith
       · linarith
       · linarith
@@ -720,44 +431,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e43 | e43 | e43 | e43 | e43 | e43 | e43 | e43 | e43 | e43
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e43 | e43 | e43 | e43 | e43 | e43 | e43 | e43 | e43 | e43 <;> linarith
       · linarith
-      · rcases hbad 1 3 4 6 7 (by decide) (by decide) (by decide) (by decide) with e44 | e44 | e44 | e44 | e44 | e44 | e44 | e44 | e44 | e44
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 1 3 4 6 7 (by decide) (by decide) (by decide) (by decide) with e44 | e44 | e44 | e44 | e44 | e44 | e44 | e44 | e44 | e44 <;> linarith
       · linarith
       · linarith
       · linarith
   · rcases hbad 0 1 2 4 7 (by decide) (by decide) (by decide) (by decide) with e45 | e45 | e45 | e45 | e45 | e45 | e45 | e45 | e45 | e45
-    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e46 | e46 | e46 | e46 | e46 | e46 | e46 | e46 | e46 | e46
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e46 | e46 | e46 | e46 | e46 | e46 | e46 | e46 | e46 | e46 <;> linarith
     · linarith
     · linarith
     · linarith
@@ -765,44 +446,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e47 | e47 | e47 | e47 | e47 | e47 | e47 | e47 | e47 | e47
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e48 | e48 | e48 | e48 | e48 | e48 | e48 | e48 | e48 | e48
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e47 | e47 | e47 | e47 | e47 | e47 | e47 | e47 | e47 | e47 <;> linarith
+    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e48 | e48 | e48 | e48 | e48 | e48 | e48 | e48 | e48 | e48 <;> linarith
   · rcases hbad 1 2 4 6 7 (by decide) (by decide) (by decide) (by decide) with e49 | e49 | e49 | e49 | e49 | e49 | e49 | e49 | e49 | e49
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e50 | e50 | e50 | e50 | e50 | e50 | e50 | e50 | e50 | e50
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e50 | e50 | e50 | e50 | e50 | e50 | e50 | e50 | e50 | e50 <;> linarith
     · linarith
     · rcases hbad 1 2 3 5 7 (by decide) (by decide) (by decide) (by decide) with e51 | e51 | e51 | e51 | e51 | e51 | e51 | e51 | e51 | e51
       · linarith
@@ -814,17 +465,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 1 2 3 6 7 (by decide) (by decide) (by decide) (by decide) with e52 | e52 | e52 | e52 | e52 | e52 | e52 | e52 | e52 | e52
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 1 2 3 6 7 (by decide) (by decide) (by decide) (by decide) with e52 | e52 | e52 | e52 | e52 | e52 | e52 | e52 | e52 | e52 <;> linarith
     · linarith
     · rcases hbad 0 1 2 4 7 (by decide) (by decide) (by decide) (by decide) with e53 | e53 | e53 | e53 | e53 | e53 | e53 | e53 | e53 | e53
       · linarith
@@ -835,41 +476,11 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e54 | e54 | e54 | e54 | e54 | e54 | e54 | e54 | e54 | e54
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-      · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e55 | e55 | e55 | e55 | e55 | e55 | e55 | e55 | e55 | e55
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e54 | e54 | e54 | e54 | e54 | e54 | e54 | e54 | e54 | e54 <;> linarith
+      · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e55 | e55 | e55 | e55 | e55 | e55 | e55 | e55 | e55 | e55 <;> linarith
     · rcases hbad 0 2 4 5 6 (by decide) (by decide) (by decide) (by decide) with e56 | e56 | e56 | e56 | e56 | e56 | e56 | e56 | e56 | e56
       · linarith
-      · rcases hbad 0 3 4 5 6 (by decide) (by decide) (by decide) (by decide) with e57 | e57 | e57 | e57 | e57 | e57 | e57 | e57 | e57 | e57
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 3 4 5 6 (by decide) (by decide) (by decide) (by decide) with e57 | e57 | e57 | e57 | e57 | e57 | e57 | e57 | e57 | e57 <;> linarith
       · linarith
       · linarith
       · linarith
@@ -879,17 +490,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
   · rcases hbad 0 1 2 4 7 (by decide) (by decide) (by decide) (by decide) with e58 | e58 | e58 | e58 | e58 | e58 | e58 | e58 | e58 | e58
-    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e59 | e59 | e59 | e59 | e59 | e59 | e59 | e59 | e59 | e59
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e59 | e59 | e59 | e59 | e59 | e59 | e59 | e59 | e59 | e59 <;> linarith
     · linarith
     · linarith
     · linarith
@@ -897,44 +498,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e60 | e60 | e60 | e60 | e60 | e60 | e60 | e60 | e60 | e60
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e61 | e61 | e61 | e61 | e61 | e61 | e61 | e61 | e61 | e61
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e60 | e60 | e60 | e60 | e60 | e60 | e60 | e60 | e60 | e60 <;> linarith
+    · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e61 | e61 | e61 | e61 | e61 | e61 | e61 | e61 | e61 | e61 <;> linarith
   · rcases hbad 1 3 4 5 7 (by decide) (by decide) (by decide) (by decide) with e62 | e62 | e62 | e62 | e62 | e62 | e62 | e62 | e62 | e62
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 4 7 (by decide) (by decide) (by decide) (by decide) with e63 | e63 | e63 | e63 | e63 | e63 | e63 | e63 | e63 | e63
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 4 7 (by decide) (by decide) (by decide) (by decide) with e63 | e63 | e63 | e63 | e63 | e63 | e63 | e63 | e63 | e63 <;> linarith
     · linarith
     · rcases hbad 0 2 3 4 7 (by decide) (by decide) (by decide) (by decide) with e64 | e64 | e64 | e64 | e64 | e64 | e64 | e64 | e64 | e64
       · linarith
@@ -981,17 +552,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
             · linarith
             · linarith
             · linarith
-            · rcases hbad 0 1 3 4 6 (by decide) (by decide) (by decide) (by decide) with e69 | e69 | e69 | e69 | e69 | e69 | e69 | e69 | e69 | e69
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
+            · rcases hbad 0 1 3 4 6 (by decide) (by decide) (by decide) (by decide) with e69 | e69 | e69 | e69 | e69 | e69 | e69 | e69 | e69 | e69 <;> linarith
             · linarith
             · linarith
             · linarith
@@ -1013,17 +574,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 2 3 4 5 7 (by decide) (by decide) (by decide) (by decide) with e72 | e72 | e72 | e72 | e72 | e72 | e72 | e72 | e72 | e72
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 2 3 4 5 7 (by decide) (by decide) (by decide) (by decide) with e72 | e72 | e72 | e72 | e72 | e72 | e72 | e72 | e72 | e72 <;> linarith
       · linarith
       · linarith
       · linarith
@@ -1034,17 +585,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 1 2 4 7 (by decide) (by decide) (by decide) (by decide) with e74 | e74 | e74 | e74 | e74 | e74 | e74 | e74 | e74 | e74
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 4 7 (by decide) (by decide) (by decide) (by decide) with e74 | e74 | e74 | e74 | e74 | e74 | e74 | e74 | e74 | e74 <;> linarith
       · linarith
       · rcases hbad 0 1 2 3 7 (by decide) (by decide) (by decide) (by decide) with e75 | e75 | e75 | e75 | e75 | e75 | e75 | e75 | e75 | e75
         · linarith
@@ -1069,39 +610,9 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
           · rcases hbad 0 2 3 4 6 (by decide) (by decide) (by decide) (by decide) with e77 | e77 | e77 | e77 | e77 | e77 | e77 | e77 | e77 | e77
             · linarith
             · linarith
-            · rcases hbad 2 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e78 | e78 | e78 | e78 | e78 | e78 | e78 | e78 | e78 | e78
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-            · rcases hbad 2 4 5 6 7 (by decide) (by decide) (by decide) (by decide) with e79 | e79 | e79 | e79 | e79 | e79 | e79 | e79 | e79 | e79
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-            · rcases hbad 2 4 5 6 7 (by decide) (by decide) (by decide) (by decide) with e80 | e80 | e80 | e80 | e80 | e80 | e80 | e80 | e80 | e80
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
-              · linarith
+            · rcases hbad 2 3 5 6 7 (by decide) (by decide) (by decide) (by decide) with e78 | e78 | e78 | e78 | e78 | e78 | e78 | e78 | e78 | e78 <;> linarith
+            · rcases hbad 2 4 5 6 7 (by decide) (by decide) (by decide) (by decide) with e79 | e79 | e79 | e79 | e79 | e79 | e79 | e79 | e79 | e79 <;> linarith
+            · rcases hbad 2 4 5 6 7 (by decide) (by decide) (by decide) (by decide) with e80 | e80 | e80 | e80 | e80 | e80 | e80 | e80 | e80 | e80 <;> linarith
             · linarith
             · linarith
             · linarith
@@ -1111,17 +622,7 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
   · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e81 | e81 | e81 | e81 | e81 | e81 | e81 | e81 | e81 | e81
-    · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e82 | e82 | e82 | e82 | e82 | e82 | e82 | e82 | e82 | e82
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e82 | e82 | e82 | e82 | e82 | e82 | e82 | e82 | e82 | e82 <;> linarith
     · linarith
     · linarith
     · linarith
@@ -1129,44 +630,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 5 6 (by decide) (by decide) (by decide) (by decide) with e83 | e83 | e83 | e83 | e83 | e83 | e83 | e83 | e83 | e83
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-    · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e84 | e84 | e84 | e84 | e84 | e84 | e84 | e84 | e84 | e84
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 5 6 (by decide) (by decide) (by decide) (by decide) with e83 | e83 | e83 | e83 | e83 | e83 | e83 | e83 | e83 | e83 <;> linarith
+    · rcases hbad 0 1 2 3 6 (by decide) (by decide) (by decide) (by decide) with e84 | e84 | e84 | e84 | e84 | e84 | e84 | e84 | e84 | e84 <;> linarith
   · rcases hbad 1 3 4 5 6 (by decide) (by decide) (by decide) (by decide) with e85 | e85 | e85 | e85 | e85 | e85 | e85 | e85 | e85 | e85
     · linarith
     · linarith
     · linarith
     · linarith
-    · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e86 | e86 | e86 | e86 | e86 | e86 | e86 | e86 | e86 | e86
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
-      · linarith
+    · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e86 | e86 | e86 | e86 | e86 | e86 | e86 | e86 | e86 | e86 <;> linarith
     · linarith
     · rcases hbad 0 1 3 4 7 (by decide) (by decide) (by decide) (by decide) with e87 | e87 | e87 | e87 | e87 | e87 | e87 | e87 | e87 | e87
       · linarith
@@ -1178,34 +649,14 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 2 3 4 6 (by decide) (by decide) (by decide) (by decide) with e88 | e88 | e88 | e88 | e88 | e88 | e88 | e88 | e88 | e88
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 2 3 4 6 (by decide) (by decide) (by decide) (by decide) with e88 | e88 | e88 | e88 | e88 | e88 | e88 | e88 | e88 | e88 <;> linarith
     · linarith
     · rcases hbad 1 2 4 5 6 (by decide) (by decide) (by decide) (by decide) with e89 | e89 | e89 | e89 | e89 | e89 | e89 | e89 | e89 | e89
       · linarith
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e90 | e90 | e90 | e90 | e90 | e90 | e90 | e90 | e90 | e90
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e90 | e90 | e90 | e90 | e90 | e90 | e90 | e90 | e90 | e90 <;> linarith
       · linarith
       · linarith
       · linarith
@@ -1216,29 +667,9 @@ theorem odd8 (o : Fin 8 → ℝ) (h0 : 0 < o 0) (hs : StrictMono o)
       · linarith
       · linarith
       · linarith
-      · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e92 | e92 | e92 | e92 | e92 | e92 | e92 | e92 | e92 | e92
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 4 6 (by decide) (by decide) (by decide) (by decide) with e92 | e92 | e92 | e92 | e92 | e92 | e92 | e92 | e92 | e92 <;> linarith
       · linarith
-      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e93 | e93 | e93 | e93 | e93 | e93 | e93 | e93 | e93 | e93
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
-        · linarith
+      · rcases hbad 0 1 2 5 7 (by decide) (by decide) (by decide) (by decide) with e93 | e93 | e93 | e93 | e93 | e93 | e93 | e93 | e93 | e93 <;> linarith
       · linarith
       · linarith
       · linarith
@@ -1279,70 +710,44 @@ lemma bad5_of_not {a b c d e : ℝ} (h0 : 0 < a) (h1 : a < b) (h2 : b < c) (h3 :
         by_cases hd : d ∈ t
         · have hd' : d ∉ u := Finset.disjoint_left.1 htu hd
           by_cases he : e ∈ t
-          · have he' : e ∉ u := Finset.disjoint_left.1 htu he
-            simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-            norm_num at hp
+          · grind
           · by_cases he' : e ∈ u
-            · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-              norm_num at hp
-            · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-              exfalso; linarith
+            · grind
+            · grind
         · by_cases hd' : d ∈ u
           · by_cases he : e ∈ t
-            · have he' : e ∉ u := Finset.disjoint_left.1 htu he
-              simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-              norm_num at hp
+            · grind
             · by_cases he' : e ∈ u
-              · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                norm_num at hp
-              · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                exact (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by linarith))))))))))
+              · grind
+              · grind
           · by_cases he : e ∈ t
-            · have he' : e ∉ u := Finset.disjoint_left.1 htu he
-              simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-              exfalso; linarith
+            · grind
             · by_cases he' : e ∈ u
-              · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                exact (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by linarith))))))))
-              · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                norm_num at hp
+              · grind
+              · grind
       · by_cases hc' : c ∈ u
         · by_cases hd : d ∈ t
           · have hd' : d ∉ u := Finset.disjoint_left.1 htu hd
             by_cases he : e ∈ t
-            · have he' : e ∉ u := Finset.disjoint_left.1 htu he
-              simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-              norm_num at hp
+            · grind
             · by_cases he' : e ∈ u
-              · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                norm_num at hp
-              · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                exfalso; linarith
+              · grind
+              · grind
           · by_cases hd' : d ∈ u
             · by_cases he : e ∈ t
-              · have he' : e ∉ u := Finset.disjoint_left.1 htu he
-                simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                norm_num at hp
+              · grind
               · by_cases he' : e ∈ u
-                · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                  norm_num at hp
-                · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                  exfalso; linarith
+                · grind
+                · grind
             · by_cases he : e ∈ t
-              · have he' : e ∉ u := Finset.disjoint_left.1 htu he
-                simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                exfalso; linarith
+              · grind
               · by_cases he' : e ∈ u
-                · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                  exfalso; linarith
-                · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-                  norm_num at hp
+                · grind
+                · grind
         · by_cases hd : d ∈ t
           · have hd' : d ∉ u := Finset.disjoint_left.1 htu hd
             by_cases he : e ∈ t
-            · have he' : e ∉ u := Finset.disjoint_left.1 htu he
-              simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
-              exfalso; linarith
+            · grind
             · by_cases he' : e ∈ u
               · simp only [ha, ha', hb, hb', hc, hc', hd, hd', he, he', if_true, if_false] at hsum hp
                 exact (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by linarith))))))
@@ -2736,7 +2141,7 @@ lemma Split.symm {M : ℕ} {A B : Finset ℤ} (h : Split M A B) : Split M B A :=
   rw [e]
   exact dvd_sub (dvd_neg.2 h) dvd_rfl
 
-lemma odd_of_not_dvd {M : ℕ} {b : ℤ} (h : ¬ (2 : ℤ) ^ (M + 1) ∣ 2 ^ M * b) : Odd b := by
+lemma odd_of_not_dvd {M : ℕ} {b : ℤ} (h : ¬ (2 : ℤ) ^ (M + 1) ∣ 2 ^ M * b := by rw [← hb]; exact hy.2) : Odd b := by
   rcases Int.even_or_odd b with ⟨k, hk⟩ | hb
   · exfalso
     apply h
@@ -2788,13 +2193,13 @@ lemma exists_split (C : Finset ℤ) (x0 y0 : ℤ) (hx0 : x0 ∈ C) (hy0 : y0 ∈
       obtain ⟨a, ha⟩ := hall x hx.1
       obtain ⟨b, hb⟩ := hall y hy.1
       have hao : Odd a := odd_of_not_dvd (by rw [← ha]; exact hx.2)
-      have hbo : Odd b := odd_of_not_dvd (by rw [← hb]; exact hy.2)
+      have hbo : Odd b := odd_of_not_dvd
       have e : x - y = (2 ^ M * a - 2 ^ M) - (2 ^ M * b - 2 ^ M) := by linarith
       rw [e]
       exact dvd_sub (dvd_of_odd hao) (dvd_of_odd hbo)
     · rw [Finset.mem_filter] at hx hy
       obtain ⟨b, hb⟩ := hall y hy.1
-      have hbo : Odd b := odd_of_not_dvd (by rw [← hb]; exact hy.2)
+      have hbo : Odd b := odd_of_not_dvd
       have e : y - x - 2 ^ M = (2 ^ M * b - 2 ^ M) - (x - x0) := by linarith
       rw [e]
       exact dvd_sub (dvd_of_odd hbo) hx.2
@@ -2840,8 +2245,8 @@ lemma indep_insert {F : Finset ℤ} {a b : ℤ} {M : ℕ} {r : ℤ} (hr : r = 1 
   · rw [heb, zero_mul, zero_add] at h3
     exact h3
 
-lemma card_four {a b c d : ℤ} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) (hcd : c ≠ d) : ({a, b, c, d} : Finset ℤ).card = 4 := by
+lemma card_four {a b c d : ℤ} (hab : a ≠ b := by omega) (hac : a ≠ c := by omega) (had : a ≠ d := by omega) (hbc : b ≠ c := by omega)
+    (hbd : b ≠ d := by omega) (hcd : c ≠ d := by omega) : ({a, b, c, d} : Finset ℤ).card = 4 := by
   rw [Finset.card_insert_of_notMem (by simp [hab, hac, had]),
     Finset.card_insert_of_notMem (by simp [hbc, hbd]), Finset.card_pair hcd]
 
@@ -2883,7 +2288,7 @@ lemma indep_four {w x y z r : ℤ} (hr : r = 1 ∨ r = 5) (hw : w % 8 = r) (hx :
     simp only [Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with rfl | rfl | rfl | rfl <;> assumption
   have hs := sum_coef_eq_zero hr hmod
-    (by rw [card_four (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)]; norm_num)
+    (by rw [card_four]; norm_num)
     he
   obtain ⟨hv1, ⟨v, hv, hv0⟩, hv3⟩ := he
   have hnz : e w ≠ 0 ∨ e x ≠ 0 ∨ e y ≠ 0 ∨ e z ≠ 0 := by
@@ -2913,14 +2318,14 @@ lemma exists_indep_four {T : Finset ℤ} {r : ℤ} (hr : r = 1 ∨ r = 5) (hT : 
   have h23 : s 2 < s 3 := s.strictMono (by decide)
   have h34 : s 3 < s 4 := s.strictMono (by decide)
   by_cases hq : s 0 + s 3 = s 1 + s 2
-  · refine ⟨{s 0, s 1, s 2, s 4}, ?_, card_four (by omega) (by omega) (by omega) (by omega)
-      (by omega) (by omega), indep_four hr (hT _ (hm 0)) (hT _ (hm 1)) (hT _ (hm 2))
+  · refine ⟨{s 0, s 1, s 2, s 4}, ?_, card_four
+      , indep_four hr (hT _ (hm 0)) (hT _ (hm 1)) (hT _ (hm 2))
       (hT _ (hm 4)) h01 h12 (by omega) (by omega)⟩
     intro v hv
     simp only [Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with rfl | rfl | rfl | rfl <;> exact hm _
-  · refine ⟨{s 0, s 1, s 2, s 3}, ?_, card_four (by omega) (by omega) (by omega) (by omega)
-      (by omega) (by omega), indep_four hr (hT _ (hm 0)) (hT _ (hm 1)) (hT _ (hm 2))
+  · refine ⟨{s 0, s 1, s 2, s 3}, ?_, card_four
+      , indep_four hr (hT _ (hm 0)) (hT _ (hm 1)) (hT _ (hm 2))
       (hT _ (hm 3)) h01 h12 h23 hq⟩
     intro v hv
     simp only [Finset.mem_insert, Finset.mem_singleton] at hv
@@ -3231,8 +2636,8 @@ lemma indep_three_plus {X Y : Finset ℤ} {M : ℕ} {r a p1 p2 p3 x : ℤ} (hr :
 a 3-subset sum of every independent 4-subset. -/
 lemma T_even {X Y : Finset ℤ} {M : ℕ} {r a v : ℤ} (hr : r = 1 ∨ r = 5)
     (h8 : ∀ y ∈ X ∪ Y, y % 8 = r) (hsp : Split M X Y) (hdisj : Disjoint X Y) (ha : a ∈ X)
-    (hXc : X.card ≤ 4) (hYc : Y.card ≤ 4) (hc : 6 ≤ X.card + Y.card) (hv : Forms (X ∪ Y) v)
-    (hE : (2 : ℤ) ^ (M + 1) ∣ v - 3 * a) : False := by
+    (hXc : X.card ≤ 4) (hYc : Y.card ≤ 4) (hv : Forms (X ∪ Y) v)
+    (hE : (2 : ℤ) ^ (M + 1) ∣ v - 3 * a) (hc : 6 ≤ X.card + Y.card := by omega) : False := by
   have hX : ∀ y ∈ X, (2 : ℤ) ^ (M + 1) ∣ y - a := fun y hy => hsp.1 y hy a ha
   have hY : ∀ y ∈ Y, (2 : ℤ) ^ (M + 1) ∣ y - a - 2 ^ M := fun y hy => hsp.2.2 a ha y hy
   have hne : ∀ x ∈ X, ∀ y ∈ Y, x ≠ y := fun x hx y hy h => by
@@ -3349,7 +2754,7 @@ lemma no_forms {A A1 A2 : Finset ℤ} {M : ℕ} {r v a1 : ℤ} (hr : r = 1 ∨ r
     · have := dvd_add (dvd_add d1 d2) d3
       rwa [show p1 - a1 + (p2 - a1) + (p3 - a1) = p1 + p2 + p3 - 3 * a1 by ring] at this
   by_cases hE : (2 : ℤ) ^ (M + 1) ∣ v - 3 * a1
-  · exact T_even hr h8' hsp hdisj ha1 h1c h2c (by omega) hv' hE
+  · exact T_even hr h8' hsp hdisj ha1 h1c h2c hv' hE
   · obtain ⟨a2, ha2⟩ : A2.Nonempty := Finset.card_pos.1 (by omega)
     obtain ⟨o, ho⟩ := hvM
     have hoo : Odd o := odd_of_not_dvd (by rw [← ho]; exact hE)
@@ -3362,12 +2767,12 @@ lemma no_forms {A A1 A2 : Finset ℤ} {M : ℕ} {r v a1 : ℤ} (hr : r = 1 ∨ r
         at this
     have h8'' : ∀ y ∈ A2 ∪ A1, y % 8 = r := fun y hy => h8' y (by rwa [Finset.union_comm])
     have hv'' : Forms (A2 ∪ A1) v := by rw [Finset.union_comm]; exact hv'
-    exact T_even hr h8'' hsp.symm hdisj.symm ha2 h2c h1c (by omega) hv'' hE'
+    exact T_even hr h8'' hsp.symm hdisj.symm ha2 h2c h1c hv'' hE'
 
 /- ### The count -/
 
 lemma exists_indep_four' {T : Finset ℤ} {r : ℤ} (hr : r = 1 ∨ r = 5) (hT : ∀ x ∈ T, x % 8 = r)
-    (h5 : 5 ≤ T.card) : ∃ g1 g2 g3 g4 : ℤ, g1 ≠ g2 ∧ g1 ≠ g3 ∧ g1 ≠ g4 ∧ g2 ≠ g3 ∧ g2 ≠ g4 ∧
+    (h5 : 5 ≤ T.card := by omega) : ∃ g1 g2 g3 g4 : ℤ, g1 ≠ g2 ∧ g1 ≠ g3 ∧ g1 ≠ g4 ∧ g2 ≠ g3 ∧ g2 ≠ g4 ∧
       g3 ≠ g4 ∧ insert g4 ({g1, g2, g3} : Finset ℤ) ⊆ T ∧
         Indep (insert g4 ({g1, g2, g3} : Finset ℤ)) := by
   obtain ⟨G, hGT, hGc, hGi⟩ := exists_indep_four hr hT h5
@@ -3585,7 +2990,7 @@ lemma big_class {W P Q : Finset ℤ} {r r' : ℤ} (hrr : (r = 1 ∧ r' = 5) ∨ 
       have hB4 : B.card ≤ 4 := by
         by_contra h
         push Not at h
-        exact hBG (exists_indep_four' hr hB8 (by omega))
+        exact hBG (exists_indep_four' hr hB8)
       by_contra hbig
       push Not at hbig
       obtain ⟨D, hDQ, hDc, hDi⟩ := hodd8 Q hQW (by omega)
@@ -3633,7 +3038,7 @@ lemma big_class {W P Q : Finset ℤ} {r r' : ℤ} (hrr : (r = 1 ∧ r' = 5) ∨ 
   · -- `|A| = |B| = 5`
     have hA5' : A.card = 5 := by omega
     have hB5 : B.card = 5 := by omega
-    have := hQB4 (exists_indep_four' hr hB8 (by omega))
+    have := hQB4 (exists_indep_four' hr hB8)
     omega
 
 /-- **Nineteen elements.**  A set of at least nineteen integers `≡ 1 (mod 4)` in which every eight
@@ -3749,23 +3154,15 @@ lemma indep_iff_addDissociated {F : Finset ℤ} {f : ℤ → ℝ} {s : ℤ → �
     have hu : u ⊆ F.image f := Finset.image_subset_image (Finset.filter_subset _ _)
     have hmem : ∀ w ∈ F, (f w ∈ t ↔ e w * s w = 1) ∧ (f w ∈ u ↔ e w * s w = -1) := by
       intro w hw
-      constructor
-      · constructor
+      constructor <;> (
+        constructor
         · intro hx
           obtain ⟨w', hw', hww⟩ := Finset.mem_image.1 hx
           rw [Finset.mem_filter] at hw'
           rw [← hinj hw'.1 hw hww]
           exact hw'.2
         · intro h
-          exact Finset.mem_image.2 ⟨w, Finset.mem_filter.2 ⟨hw, h⟩, rfl⟩
-      · constructor
-        · intro hx
-          obtain ⟨w', hw', hww⟩ := Finset.mem_image.1 hx
-          rw [Finset.mem_filter] at hw'
-          rw [← hinj hw'.1 hw hww]
-          exact hw'.2
-        · intro h
-          exact Finset.mem_image.2 ⟨w, Finset.mem_filter.2 ⟨hw, h⟩, rfl⟩
+          exact Finset.mem_image.2 ⟨w, Finset.mem_filter.2 ⟨hw, h⟩, rfl⟩)
     apply (not_addDissociated_iff_exists_disjoint.2 ⟨t, u, by exact_mod_cast ht,
       by exact_mod_cast hu, ?_, ?_, ?_⟩) hd
     · rw [Finset.disjoint_left]

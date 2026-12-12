@@ -1,4 +1,6 @@
 import OMAReductions.R_oeis_a082613_R1_H1_R1
+set_option maxRecDepth 100000 in
+section
 
 /-! Step oeis-a082613.R1.H1.R1.H1: for exponents 29 through 40, no palindromic multiple of 3^n
 lies below the least palindromic multiple of 2^n. The witnesses are the values already listed in
@@ -20,132 +22,106 @@ private theorem of_all {n y a L j : ℕ}
   intro hp
   simp [hp, Nat.pos_iff_ne_zero.mp hj, not_le.mpr hy] at hm
 
-set_option maxRecDepth 100000 in
 private theorem chk29_0 : (List.range' 0 927).all (fun j => j == 0 || decide (63556806860865536 ≤ 3^29 * j) ||
     !((Nat.digits 10 (3^29 * j)).reverse == Nat.digits 10 (3^29 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk30_0 : (List.range' 0 309).all (fun j => j == 0 || decide (63556806860865536 ≤ 3^30 * j) ||
     !((Nat.digits 10 (3^30 * j)).reverse == Nat.digits 10 (3^30 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk31_0 : (List.range' 0 1000).all (fun j => j == 0 || decide (840261068860162048 ≤ 3^31 * j) ||
     !((Nat.digits 10 (3^31 * j)).reverse == Nat.digits 10 (3^31 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk31_1 : (List.range' 1000 361).all (fun j => j == 0 || decide (840261068860162048 ≤ 3^31 * j) ||
     !((Nat.digits 10 (3^31 * j)).reverse == Nat.digits 10 (3^31 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk32_0 : (List.range' 0 1000).all (fun j => j == 0 || decide (4870324782874230784 ≤ 3^32 * j) ||
     !((Nat.digits 10 (3^32 * j)).reverse == Nat.digits 10 (3^32 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk32_1 : (List.range' 1000 1000).all (fun j => j == 0 || decide (4870324782874230784 ≤ 3^32 * j) ||
     !((Nat.digits 10 (3^32 * j)).reverse == Nat.digits 10 (3^32 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk32_2 : (List.range' 2000 629).all (fun j => j == 0 || decide (4870324782874230784 ≤ 3^32 * j) ||
     !((Nat.digits 10 (3^32 * j)).reverse == Nat.digits 10 (3^32 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk33_0 : (List.range' 0 877).all (fun j => j == 0 || decide (4870324782874230784 ≤ 3^33 * j) ||
     !((Nat.digits 10 (3^33 * j)).reverse == Nat.digits 10 (3^33 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk34_0 : (List.range' 0 1000).all (fun j => j == 0 || decide (80811365088056311808 ≤ 3^34 * j) ||
     !((Nat.digits 10 (3^34 * j)).reverse == Nat.digits 10 (3^34 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk34_1 : (List.range' 1000 1000).all (fun j => j == 0 || decide (80811365088056311808 ≤ 3^34 * j) ||
     !((Nat.digits 10 (3^34 * j)).reverse == Nat.digits 10 (3^34 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk34_2 : (List.range' 2000 1000).all (fun j => j == 0 || decide (80811365088056311808 ≤ 3^34 * j) ||
     !((Nat.digits 10 (3^34 * j)).reverse == Nat.digits 10 (3^34 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk34_3 : (List.range' 3000 1000).all (fun j => j == 0 || decide (80811365088056311808 ≤ 3^34 * j) ||
     !((Nat.digits 10 (3^34 * j)).reverse == Nat.digits 10 (3^34 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk34_4 : (List.range' 4000 846).all (fun j => j == 0 || decide (80811365088056311808 ≤ 3^34 * j) ||
     !((Nat.digits 10 (3^34 * j)).reverse == Nat.digits 10 (3^34 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk35_0 : (List.range' 0 1000).all (fun j => j == 0 || decide (219473097999790374912 ≤ 3^35 * j) ||
     !((Nat.digits 10 (3^35 * j)).reverse == Nat.digits 10 (3^35 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk35_1 : (List.range' 1000 1000).all (fun j => j == 0 || decide (219473097999790374912 ≤ 3^35 * j) ||
     !((Nat.digits 10 (3^35 * j)).reverse == Nat.digits 10 (3^35 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk35_2 : (List.range' 2000 1000).all (fun j => j == 0 || decide (219473097999790374912 ≤ 3^35 * j) ||
     !((Nat.digits 10 (3^35 * j)).reverse == Nat.digits 10 (3^35 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk35_3 : (List.range' 3000 1000).all (fun j => j == 0 || decide (219473097999790374912 ≤ 3^35 * j) ||
     !((Nat.digits 10 (3^35 * j)).reverse == Nat.digits 10 (3^35 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk35_4 : (List.range' 4000 387).all (fun j => j == 0 || decide (219473097999790374912 ≤ 3^35 * j) ||
     !((Nat.digits 10 (3^35 * j)).reverse == Nat.digits 10 (3^35 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk36_0 : (List.range' 0 1000).all (fun j => j == 0 || decide (219473097999790374912 ≤ 3^36 * j) ||
     !((Nat.digits 10 (3^36 * j)).reverse == Nat.digits 10 (3^36 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk36_1 : (List.range' 1000 463).all (fun j => j == 0 || decide (219473097999790374912 ≤ 3^36 * j) ||
     !((Nat.digits 10 (3^36 * j)).reverse == Nat.digits 10 (3^36 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk37_0 : (List.range' 0 1000).all (fun j => j == 0 || decide (677150746919647051776 ≤ 3^37 * j) ||
     !((Nat.digits 10 (3^37 * j)).reverse == Nat.digits 10 (3^37 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk37_1 : (List.range' 1000 504).all (fun j => j == 0 || decide (677150746919647051776 ≤ 3^37 * j) ||
     !((Nat.digits 10 (3^37 * j)).reverse == Nat.digits 10 (3^37 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk38_0 : (List.range' 0 638).all (fun j => j == 0 || decide (861170800636008071168 ≤ 3^38 * j) ||
     !((Nat.digits 10 (3^38 * j)).reverse == Nat.digits 10 (3^38 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk39_0 : (List.range' 0 213).all (fun j => j == 0 || decide (861170800636008071168 ≤ 3^39 * j) ||
     !((Nat.digits 10 (3^39 * j)).reverse == Nat.digits 10 (3^39 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk40_0 : (List.range' 0 1000).all (fun j => j == 0 || decide (21753214173137141235712 ≤ 3^40 * j) ||
     !((Nat.digits 10 (3^40 * j)).reverse == Nat.digits 10 (3^40 * j))) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
 private theorem chk40_1 : (List.range' 1000 790).all (fun j => j == 0 || decide (21753214173137141235712 ≤ 3^40 * j) ||
     !((Nat.digits 10 (3^40 * j)).reverse == Nat.digits 10 (3^40 * j))) = true := by
   decide +kernel
