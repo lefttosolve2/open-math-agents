@@ -125,3 +125,70 @@ class Assurance(unittest.TestCase):
         self.assertEqual(a.evaluate('M03', ['queue', None, True, False, None, True]), a.UNKNOWN)
         with self.assertRaises(ValueError):
             a.evaluate('M14', ['proved', 'proof', 'aligned'])
+
+    def test_comparison_requires_adjacent_matching_coverage(self):
+        def read(keys, **changes):
+            header = dict(version=1, rule='M22', scope='fixture', generation=2,
+                          cutoff=12, observed=14, policy='p1', complete=True, rows=len(keys),
+                          source='0'*64, view='1'*64, environment='synthetic')
+            data = [[f'{key:064x}', fields] for key, fields in keys]
+            raw = b''.join(a.encode(x) + b'\n' for x in [header | changes, *data])
+            return a.run(io.BytesIO(raw), a.hash_bytes(raw))
+
+        rows = [(1, [503, False]), (2, [200, True])]
+        prior = read(rows, generation=1)
+        for current in [
+            read(rows, generation=3), read(rows, observed=13), read(rows, cutoff=11),
+            read([rows[0], (3, [200, True])]), read([rows[0], (2, [200, None])]),
+        ]:
+            with self.subTest(current=current):
+                self.assertEqual(a.compare(prior, current), a.UNKNOWN)
+        current = read([(1, [200, True]), rows[1]])
+        self.assertEqual(a.compare(prior, current)['after'], {a.OK: 2})
+        prior.pop('keys')
+        self.assertEqual(a.compare(prior, current), a.UNKNOWN)
+
+    def test_partial_contradictions(self):
+        for rule, fields in [
+            ('M06', [False, None, None, 1]),
+            ('M07', [8, 7, None, None, None]),
+            ('M07', [None, None, 2, None, None]),
+            ('M07', [None, None, None, None, False]),
+            ('M09', [None, True, True]),
+            ('M09', [False, None, True]),
+            ('M10', [None, None, None, 2, 3]),
+            ('M15', [100, None, 125, None]),
+            ('M16', [None, 2, None, None, None]),
+            ('M17', [None, 0, None]),
+            ('M18', [None, None, 'failure']),
+            ('M19', [1, 0, None, None, None]),
+            ('M21', ['lost', None, True, None, None, None]),
+            ('M21', [None, False, True, None, None, None]),
+            ('M21', [None, None, True, None, 0, 1]),
+        ]:
+            with self.subTest(rule=rule, fields=fields):
+                self.assertEqual(a.evaluate(rule, fields), a.BAD)
+        for rule, fields in [
+            ('M06', [True, None, None, 0]),
+            ('M07', [8, None, 1, 1, True]),
+            ('M09', [None, True, None]),
+            ('M16', [1, 1, True, None, 'exact']),
+            ('M18', [None, None, 'missing']),
+            ('M21', ['lost', None, False, None, None, None]),
+        ]:
+            with self.subTest(rule=rule, fields=fields):
+                self.assertEqual(a.evaluate(rule, fields), a.UNKNOWN)
+
+    def test_invalid_facts_even_if_partial(self):
+        for rule, fields in [
+            ('M03', [None, 'other', None, None, None, None]),
+            ('M10', [None, None, 'other', 2, 3]),
+            ('M11', [7, 6, None, True]),
+            ('M13', [2, 2, None, None]),
+            ('M16', [1, 0, None, None, 'other']),
+            ('M18', [None, None, 'late']),
+            ('M19', [2, 3, None, None, None]),
+            ('M21', ['other', None, True, True, None, None]),
+        ]:
+            with self.subTest(rule=rule), self.assertRaises(ValueError):
+                a.evaluate(rule, fields)

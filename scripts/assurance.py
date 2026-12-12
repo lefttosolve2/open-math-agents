@@ -52,158 +52,172 @@ def verdict(consistent):
     return OK if consistent else BAD
 
 
+def differs(left, right):
+    return left is not None and right is not None and left != right
+
+
 def evaluate(rule, fields):
     """Check only the named projection. Null means missing required evidence."""
     spec = FIELDS[rule]
     require(type(fields) is list and len(fields) == len(spec))
     for value, kind in zip(fields, spec):
         require(value is None or typed(value, kind))
-    if rule == 'M03':
-        claim, member, same, passed, accepted, opened = fields
-        if claim is None:
-            return UNKNOWN
-        require(claim in ('accepted', 'checked', 'queue', 'limited'))
-        if claim == 'limited':
-            return NA
-        if member is not None:
-            require(member in ('statement', 'proof', 'reduction', 'absent'))
-            if member != 'proof':
-                return BAD
-        needed = [same, opened if claim == 'queue' else passed]
-        if claim == 'accepted':
-            needed.append(accepted)
-        if False in needed:
-            return BAD
-        return UNKNOWN if member is None or None in needed else OK
-    # Sufficient contradictions survive missing unrelated fields.
-    if rule == 'M06' and fields[3] is not None and fields[3] > 1:
-        return BAD
-    if rule in ('M07', 'M19') and fields[3] is not None and fields[3] > 1:
-        return BAD
-    if rule == 'M16' and (fields[4] == 'wrong_path' or False in fields[2:4]):
-        return BAD
-    if rule == 'M17' and fields[0] is False:
-        return BAD
-    if rule == 'M19' and (fields[4] or fields[2] is False or
-                          (fields[1] is not None and fields[1] > 1)):
-        return BAD
-    if rule == 'M22' and fields[0] is not None:
-        require(100 <= fields[0] <= 599)
-    if None in fields:
-        if rule == 'M16' and None not in fields[:2] and fields[0] != fields[1]:
-            return BAD
-        if rule == 'M20' and fields[4] and (fields[2] or fields[3] is False or
-                                          (None not in fields[:2] and fields[0] != fields[1])):
-            return BAD
-        if rule == 'M21' and (fields[3] or fields[0] == 'error'):
-            return BAD
-        if rule == 'M22' and (fields[1] is False or fields[0] not in (None, 200)):
-            return BAD
-        return UNKNOWN
+    # Missing evidence blocks a pass, but cannot hide an independent contradiction.
+    partial = None in fields
+    result = UNKNOWN if partial else OK
     match rule:
         case 'M01':
-            mapped, result, parent, excluded = fields
-            require(result in ('none', 'step', 'open', 'known', 'warmup', 'misstated', 'pending'))
-            require(mapped or result != 'none')
-            return verdict(mapped or excluded or (result == 'step' and parent))
+            mapped, outcome, parent, excluded = fields
+            require(outcome in (None, 'none', 'step', 'open', 'known', 'warmup', 'misstated', 'pending'))
+            require(mapped is not False or outcome != 'none')
+            if mapped is False and excluded is False and (parent is False or differs(outcome, 'step')):
+                return BAD
+            return result
         case 'M02':
-            expected, shown = fields
-            return verdict(expected == shown)
+            return BAD if differs(*fields) else result
+        case 'M03':
+            claim, member, same, passed, accepted, opened = fields
+            require(claim in (None, 'accepted', 'checked', 'queue', 'limited'))
+            require(member in (None, 'statement', 'proof', 'reduction', 'absent'))
+            if claim is None:
+                return UNKNOWN
+            if claim == 'limited':
+                return NA
+            if member is not None and member != 'proof':
+                return BAD
+            needed = [same, opened if claim == 'queue' else passed]
+            if claim == 'accepted':
+                needed.append(accepted)
+            if False in needed:
+                return BAD
+            return UNKNOWN if member is None or None in needed else OK
         case 'M04':
             sequence, line, digest, predecessor, expected = fields
-            require(sequence > 0)
-            parts = line.split()
-            return verdict(len(parts) >= 3 and parts[1] == str(sequence) and parts[-1] == predecessor
-                           and hash_bytes(line.encode()) == digest and predecessor == expected)
+            require(sequence != 0)
+            if differs(predecessor, expected):
+                return BAD
+            if line is not None:
+                parts = line.split()
+                if (len(parts) < 3 or (sequence is not None and parts[1] != str(sequence))
+                        or differs(parts[-1], predecessor) or differs(hash_bytes(line.encode()), digest)):
+                    return BAD
+            return result
         case 'M05':
             landed, observed, phrase = fields
-            require(phrase in ('limited', 'absence', 'guarantee'))
+            require(phrase in (None, 'limited', 'absence', 'guarantee'))
+            if partial:
+                return UNKNOWN
             return NA if landed > observed else verdict(phrase == 'limited')
         case 'M06':
             authorized, due, checkpoint, visible = fields
+            if (visible or 0) > 1 or (authorized is False and visible):
+                return BAD
+            if partial:
+                return UNKNOWN
             if authorized and checkpoint < due:
                 return NA
             return verdict(visible == int(authorized))
         case 'M07':
             entitlement, movement, commits, first_slots, role_match = fields
-            return verdict(entitlement == movement and commits == 1 and first_slots <= 1 and role_match)
+            if (differs(entitlement, movement) or differs(commits, 1)
+                    or (first_slots or 0) > 1 or role_match is False):
+                return BAD
+            return result
         case 'M08':
             flagged, unqualified = fields
-            return verdict(not (flagged and unqualified))
+            return BAD if flagged and unqualified else result
         case 'M09':
             remaining, excluded, promised = fields
-            return verdict(not promised or (remaining and not excluded))
+            return BAD if promised and (remaining is False or excluded) else result
         case 'M10':
             larger, offset, policy, rank, other = fields
-            require(offset >= larger and min(rank, other) > 0)
-            if rank != other:
+            require(None in (larger, offset) or offset >= larger)
+            require(policy in (None, 'shared', 'ordinal', 'unknown') and 0 not in (rank, other))
+            if differs(rank, other):
                 return BAD
+            if partial:
+                return UNKNOWN
             if policy == 'unknown':
                 return POLICY
-            require(policy in ('shared', 'ordinal'))
             return verdict(rank == 1 + (larger if policy == 'shared' else offset))
         case 'M11':
             as_of, observed, budget, current = fields
-            require(observed >= as_of)
-            return verdict(not current or observed - as_of <= budget)
+            require(None in (as_of, observed) or observed >= as_of)
+            return UNKNOWN if partial else verdict(not current or observed - as_of <= budget)
         case 'M12':
             activity, denied = fields
-            return verdict(not (activity and denied))
+            return BAD if activity and denied else result
         case 'M13':
             start, end, event, included = fields
-            require(start < end)
-            return verdict((start <= event < end) == included)
+            require(None in (start, end) or start < end)
+            return UNKNOWN if partial else verdict((start <= event < end) == included)
         case 'M14':
             origin, view, alignment = fields
-            require(origin in ('proof', 'disproof', 'missing'))
-            require(view in ('proof', 'disproof', 'missing'))
-            require('missing' != origin or 'missing' != view)
-            require(alignment in ('aligned', 'converged', 'unmatched'))
+            require(all(x in (None, 'proof', 'disproof', 'missing') for x in (origin, view)))
+            require(not (origin == view == 'missing'))
+            require(alignment in (None, 'aligned', 'converged', 'unmatched'))
+            if partial:
+                return UNKNOWN
             if origin == view:
                 return UNKNOWN if alignment == 'unmatched' else OK
             return {'aligned': BAD, 'converged': SKEW, 'unmatched': SUSPECT}[alignment]
         case 'M15':
             usd, gbp, shown_usd, shown_gbp = fields
-            return verdict((usd, gbp) == (shown_usd, shown_gbp))
+            return BAD if differs(usd, shown_usd) or differs(gbp, shown_gbp) else result
         case 'M16':
             expected, observed, content, parent, link = fields
-            require(link in ('exact', 'historical', 'wrong_path', 'unresolved', 'body_only'))
+            require(link in (None, 'exact', 'historical', 'wrong_path', 'unresolved', 'body_only'))
+            if (link == 'wrong_path' or content is False or parent is False or
+                    differs(expected, observed) or (expected or 0) > 1 or (observed or 0) > 1):
+                return BAD
+            if partial:
+                return UNKNOWN
             if expected == observed == 0:
                 return NA
-            if expected != observed or observed > 1 or not content or not parent:
-                return BAD
             return UNKNOWN if link == 'unresolved' else OK
         case 'M17':
             allowed, candidates, matched = fields
-            if candidates > 1:
-                return POLICY
-            return verdict(allowed and candidates == 1 and matched)
+            if allowed is False or candidates == 0 or (candidates == 1 and matched is False):
+                return BAD
+            if partial:
+                return UNKNOWN
+            return POLICY if candidates > 1 else OK
         case 'M18':
             deadline, clock, disposition = fields
-            require(disposition in ('success', 'suppressed', 'unchanged', 'failure', 'missing'))
-            if clock < deadline and disposition == 'missing':
-                return NA
-            return verdict(disposition not in ('failure', 'missing'))
+            require(disposition in (None, 'success', 'suppressed', 'unchanged', 'failure', 'missing'))
+            if disposition == 'failure':
+                return BAD
+            if partial:
+                return UNKNOWN
+            if disposition == 'missing':
+                return NA if clock < deadline else BAD
+            return OK
         case 'M19':
             expected, committed, exact, first_slots, reused = fields
-            require(expected <= 1)
-            return verdict(expected == committed and exact and first_slots <= 1 and not reused)
+            require(expected in (None, 0, 1))
+            if (differs(expected, committed) or (committed or 0) > 1 or exact is False
+                    or (first_slots or 0) > 1 or reused):
+                return BAD
+            return result
         case 'M20':
             intended, stored, running, setup, ready_or_skip = fields
-            if not ready_or_skip:
-                return NA
-            return verdict(intended == stored and not running and setup)
+            if ready_or_skip and (running or setup is False or differs(intended, stored)):
+                return BAD
+            return NA if not partial and not ready_or_skip else result
         case 'M21':
             terminal, setup, ready, retry_error_after_commit, hits, expected = fields
-            require(terminal in ('ok', 'error', 'lost'))
+            require(terminal in (None, 'ok', 'error', 'lost'))
             if retry_error_after_commit or terminal == 'error':
                 return BAD
-            if not ready:
-                return UNKNOWN if terminal == 'lost' else NA
-            return verdict(terminal == 'ok' and setup and hits == expected)
+            if ready and (terminal == 'lost' or setup is False or differs(hits, expected)):
+                return BAD
+            if partial or terminal == 'lost':
+                return UNKNOWN
+            return OK if ready else NA
         case 'M22':
             status, complete = fields
-            return verdict(status == 200 and complete)
+            require(status is None or 100 <= status <= 599)
+            return BAD if differs(status, 200) or complete is False else result
     raise ValueError('unknown rule')
 
 
@@ -232,7 +246,7 @@ def validate(meta):
     require(typed(meta['source'], 'h') and typed(meta['view'], 'h'))
 
 
-def summarize(meta, counts, examples, pin):
+def summarize(meta, counts, examples, pin, keys):
     state = next((s for s in ORDER if counts[s]), UNKNOWN)
     if not meta['complete']:
         state, counts, examples = UNKNOWN, {UNKNOWN: meta['rows']}, []
@@ -240,7 +254,7 @@ def summarize(meta, counts, examples, pin):
                 generation=meta['generation'], cutoff=meta['cutoff'], observed=meta['observed'],
                 scope=hash_bytes(encode([meta['scope'], meta['policy']])),
                 source=meta['source'], view=meta['view'], pin=pin, state=state,
-                counts=dict(counts), samples=examples, rows=meta['rows'])
+                counts=dict(counts), samples=examples, rows=meta['rows'], keys=keys)
 
 
 def run(stream, pin):
@@ -248,6 +262,7 @@ def run(stream, pin):
     try:
         require(typed(pin, 'h'))
         digest = hashlib.sha256()
+        keys = hashlib.sha256()
         header = stream.readline(65537)
         meta = decode(header)
         validate(meta)
@@ -263,6 +278,7 @@ def run(stream, pin):
             require(type(row) is list and len(row) == 2)
             key, fields = row
             require(typed(key, 'h') and key > previous)
+            keys.update(key.encode('ascii'))
             previous = key
             status = evaluate(meta['rule'], fields)
             counts[status] += 1
@@ -272,7 +288,7 @@ def run(stream, pin):
                 examples.sort(key=lambda x: ORDER.index(x[0]))
                 del examples[20:]
         require(digest.hexdigest() == pin and sum(counts.values()) == meta['rows'])
-        return summarize(meta, counts, examples, pin)
+        return summarize(meta, counts, examples, pin, keys.hexdigest())
     except (ValueError, KeyError, TypeError, RecursionError, OSError, MemoryError):
         return {'state': FAIL}
 
@@ -284,9 +300,13 @@ def compare(previous, current):
     for field in ('scope', 'rule', 'version', 'environment'):
         if previous[field] != current[field]:
             return POLICY
-    if current['generation'] <= previous['generation'] or current['cutoff'] < previous['cutoff']:
+    if (current['generation'] != previous['generation'] + 1 or
+            current['cutoff'] < previous['cutoff'] or current['observed'] < previous['observed']):
         return UNKNOWN
-    if UNKNOWN in (current['state'], previous['state']) or current['rows'] != previous['rows']:
+    if (not previous.get('keys') or previous['keys'] != current.get('keys') or
+            current['rows'] != previous['rows']):
+        return UNKNOWN
+    if any(r['state'] == UNKNOWN or r['counts'].get(UNKNOWN) for r in (previous, current)):
         return UNKNOWN
     return {'before': previous['counts'], 'after': current['counts']}
 

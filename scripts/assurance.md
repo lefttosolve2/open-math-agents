@@ -20,7 +20,9 @@ scope and policy codes. Each assertion is a pair of unique ascending 64-characte
 Keys must be opaque producer tokens, stable within scope. Never export private identifiers. The producer must join
 the full union, account for exclusions, resolve versions and apply any deadline or time uncertainty before comparison.
 Missing facts use null. Incompatible, missing or partial inputs require complete=false or no report.
-Use a distinct complete scope for an independently sufficient contradiction.
+Use a distinct complete scope for an independently sufficient contradiction. A known contradiction can
+survive missing unrelated fields in that scope. Invalid supplied values fail the partition even on partial rows.
+A job failure in M18 is distinct from an absent disposition, which requires an independent deadline check.
 
 | Rule | Ordered fields and scope |
 |---|---|
@@ -51,6 +53,10 @@ A zero exit means all applicable assertions in this partition passed. Exit 1 req
 inapplicable or empty partition. Exit 2 means execution failed. Treat a missing process result as failure.
 Only trust the final report after pin validation. Reports sample up to 20 opaque incidents.
 Never combine partitions into an overall pass without an independent coverage check.
-Use compare() for adjacent aggregate observations only. A lower count never closes a finding.
+Reports include `keys`, the SHA-256 of the concatenated ascending ASCII key strings, each 64 bytes.
+Use compare() only on reports from this reader. Aggregate comparison requires consecutive generation numbers,
+nondecreasing cutoff and observation times, matching keys and no insufficient-evidence rows. It abstains on
+older reports lacking the key digest. Equal key sets cannot prove source completeness or authenticate a cut.
+A lower count never closes a finding. Keep synthetic and snapshot findings separate.
 Lines are limited to 64 KiB, partitions to 8 GiB and processing to 20 minutes between reads.
 Run with an external memory and wall-time limit for stalled input. This prototype does not implement a journal.
