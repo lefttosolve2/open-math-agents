@@ -1,30 +1,45 @@
 import OMAStatements.S_mo_222430
-import Mathlib
-open NumberField OMA.S_mo_222430
 
-private noncomputable def conjugation : C ≃ₐ[ℚ] C := by
-  let c := Complex.conjAe.restrictScalars ℚ
-  let f : C → C := fun x => ⟨c x.val, (show IsIntegral ℚ x.val from x.property).map c.toAlgHom⟩
-  exact { toFun := f, invFun := f, left_inv := fun x => Subtype.ext (Complex.conj_conj _), right_inv := fun x => Subtype.ext (Complex.conj_conj _), map_mul' := fun x y => Subtype.ext (map_mul c _ _), map_add' := fun x y => Subtype.ext (map_add c _ _), commutes' := fun r => Subtype.ext (c.commutes r) }
+namespace OMA.S_mo_222430
+open NumberField Polynomial
 
+private noncomputable def conjQ : ℂ ≃ₐ[ℚ] ℂ :=
+  Complex.conjAe.restrictScalars ℚ
+
+private noncomputable def conjC : C ≃ₐ[ℚ] C where
+  toEquiv := conjQ.toEquiv.subtypeEquiv
+    (fun z => (map_mem_algebraicClosure_iff conjQ.toAlgHom (x := z)).symm)
+  map_mul' x y := Subtype.ext (map_mul conjQ (x : ℂ) (y : ℂ))
+  map_add' x y := Subtype.ext (map_add conjQ (x : ℂ) (y : ℂ))
+  commutes' q := Subtype.ext (conjQ.commutes q)
+
+end OMA.S_mo_222430
+
+open OMA.S_mo_222430 NumberField Polynomial
+
+set_option maxHeartbeats 600000 in
 theorem OMA.solution : type_of% @OMA.S_mo_222430.main := by
-  have hi : Complex.I ∈ algebraicClosure ℚ ℂ := by
-    exact Complex.isIntegral_rat_I
-  let i : C := ⟨_,hi⟩
-  have hg : conjugation ≠ 1 := by
-    intro he
-    have hh := congrArg (fun f : C ≃ₐ[ℚ] C => ((f i : C) : ℂ)) he
-    change starRingEnd ℂ Complex.I = Complex.I at hh
-    norm_num at hh
-    have := congrArg Complex.im hh
-    norm_num at this
-  refine ⟨conjugation,hg,?_⟩
-  intro K _ _ h x
-  have hk : Module.finrank ℚ K = 1 := by
-    have hp := Module.finrank_pos (R := ℚ) (M := K)
-    by_contra ht
-    have hd := NumberField.abs_discr_gt_two (K := K) (by omega)
-    rcases Int.isUnit_iff.mp h with h | h <;> norm_num [h] at hd
-  obtain ⟨r,hr⟩ := (finrank_eq_one_iff_of_nonzero' (1 : K) one_ne_zero).mp hk x
-  rw [← hr]
-  simp
+  refine ⟨conjC, ?_, ?_⟩
+  · have hI : IsIntegral ℚ Complex.I := by
+      refine ⟨X ^ 2 + 1, ?_, ?_⟩
+      · simpa using (monic_X_pow_add_C (R := ℚ) (n := 2) (a := 1) (by decide))
+      · simp [Complex.I_sq]
+    let i : C := ⟨Complex.I, mem_algebraicClosure_iff.mpr hI.isAlgebraic⟩
+    intro h
+    have hi := congrArg (fun e : C ≃ₐ[ℚ] C => ((e i : C) : ℂ).im) h
+    change (starRingEnd ℂ Complex.I).im = Complex.I.im at hi
+    norm_num at hi
+  · intro K _ _ h x
+    have hd := Int.isUnit_iff_abs_eq.mp h
+    have hn : Module.finrank ℚ K = 1 := by
+      have hp : 0 < Module.finrank ℚ K := Module.finrank_pos
+      by_contra hn
+      have hb := abs_discr_gt_two (K := K) (by omega)
+      omega
+    have hk : K = ⊥ := IntermediateField.finrank_eq_one_iff.mp hn
+    have hx : (x : C) ∈ K := x.property
+    have hx' : (x : C) ∈ (⊥ : IntermediateField ℚ C) :=
+      (congrArg (fun L : IntermediateField ℚ C => (x : C) ∈ L) hk).mp hx
+    obtain ⟨q, hq⟩ := IntermediateField.mem_bot.mp hx'
+    change algebraMap ℚ C q = (x : C) at hq
+    rw [← hq, AlgEquiv.commutes]
