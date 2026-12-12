@@ -1,9 +1,7 @@
 import OMAStatements.S_mo_261270
-import Mathlib
 
 open MeasureTheory
 
-namespace OMA_mo_261270_Proof
 
 open OMA.S_mo_261270
 
@@ -13,7 +11,7 @@ private noncomputable def vecField (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
 private noncomputable def flow (t : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![Real.exp (Real.log 4 * t) * x 0, Real.exp (-(Real.log 4) * t) * x 1, x 2]
 
-private lemma contDiff_vecField : ContDiff ℝ (⊤ : ℕ∞) vecField := by
+lemma cdv : ContDiff ℝ (⊤ : ℕ∞) vecField := by
   rw [contDiff_pi]
   intro i
   fin_cases i
@@ -24,18 +22,18 @@ private lemma contDiff_vecField : ContDiff ℝ (⊤ : ℕ∞) vecField := by
   · change ContDiff ℝ (⊤ : ℕ∞) (fun _ : Fin 3 → ℝ => (0 : ℝ))
     exact contDiff_const
 
-private lemma flow_zero (x : Fin 3 → ℝ) : flow 0 x = x := by
+lemma fzx (x : Fin 3 → ℝ) : flow 0 x = x := by
   ext i
   fin_cases i <;> simp [flow]
 
-private lemma flow_add (s t : ℝ) (x : Fin 3 → ℝ) : flow (s + t) x = flow s (flow t x) := by
+lemma fax (s t : ℝ) (x : Fin 3 → ℝ) : flow (s + t) x = flow s (flow t x) := by
   ext i
   fin_cases i
   · simp [flow, mul_add, Real.exp_add, mul_assoc]
   · simp [flow, mul_add, Real.exp_add, mul_assoc]
   · simp [flow]
 
-private lemma flow_hasDerivAt (t : ℝ) (x : Fin 3 → ℝ) :
+lemma fhdx (t : ℝ) (x : Fin 3 → ℝ) :
     HasDerivAt (fun s => flow s x) (vecField (flow t x)) t := by
   rw [hasDerivAt_pi]
   intro i
@@ -61,7 +59,7 @@ private lemma flow_hasDerivAt (t : ℝ) (x : Fin 3 → ℝ) :
   · change HasDerivAt (fun _ => x 2) 0 t
     exact hasDerivAt_const t (x 2)
 
-private lemma flow_sensitive :
+lemma fsx :
     ∃ lam : ℝ, 0 < lam ∧ ∀ x : Fin 3 → ℝ, ∀ δ : ℝ, 0 < δ →
       ∃ y : Fin 3 → ℝ, dist x y = δ ∧
         ∀ t : ℝ, 0 ≤ t → dist (flow t x) (flow t y) = Real.exp (lam * t) * δ := by
@@ -106,7 +104,7 @@ private lemma flow_sensitive :
           = ‖(flow t x - flow t ![x 0 + δ, x 1, x 2]) 0‖ := h0.symm
         _ ≤ ‖flow t x - flow t ![x 0 + δ, x 1, x 2]‖ := norm_le_pi_norm _ 0
 
-private def digit (b : Bool) : ℝ := if b then 2 else 1
+def digit (b : Bool) : ℝ := if b then 2 else 1
 
 private noncomputable def encode (ω : ℕ → Bool) : ℝ :=
   ∑' k : ℕ, digit (ω k) * (4 : ℝ)⁻¹ ^ (k + 1)
@@ -117,12 +115,12 @@ private noncomputable def embed (ω : ℕ → Bool) : Fin 3 → ℝ :=
 private noncomputable def obs (x : Fin 3 → ℝ) : Bool :=
   decide ((1 : ℝ) / 2 < Int.fract (x 0))
 
-private lemma summable_inv_four_succ : Summable (fun k : ℕ => (4 : ℝ)⁻¹ ^ (k + 1)) := by
+lemma sxx : Summable (fun k : ℕ => (4 : ℝ)⁻¹ ^ (k + 1)) := by
   have h : Summable (fun k : ℕ => (4 : ℝ)⁻¹ ^ k) :=
     summable_geometric_of_lt_one (by positivity) (by norm_num)
   simpa [pow_succ'] using h.mul_left (4 : ℝ)⁻¹
 
-private lemma tsum_inv_four_succ : ∑' k : ℕ, (4 : ℝ)⁻¹ ^ (k + 1) = (1 : ℝ) / 3 := by
+lemma txx : ∑' k : ℕ, (4 : ℝ)⁻¹ ^ (k + 1) = (1 : ℝ) / 3 := by
   have h : ∑' k : ℕ, (4 : ℝ)⁻¹ ^ k = (1 - (4 : ℝ)⁻¹)⁻¹ :=
     tsum_geometric_of_lt_one (by positivity) (by norm_num)
   calc ∑' k : ℕ, (4 : ℝ)⁻¹ ^ (k + 1)
@@ -132,32 +130,32 @@ private lemma tsum_inv_four_succ : ∑' k : ℕ, (4 : ℝ)⁻¹ ^ (k + 1) = (1 :
     _ = (4 : ℝ)⁻¹ * (1 - (4 : ℝ)⁻¹)⁻¹ := by rw [h]
     _ = 1 / 3 := by norm_num
 
-private lemma summable_encode (ω : ℕ → Bool) :
+lemma smx (ω : ℕ → Bool) :
     Summable (fun k : ℕ => digit (ω k) * (4 : ℝ)⁻¹ ^ (k + 1)) := by
-  refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) (summable_inv_four_succ.mul_left 2)
+  refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) (sxx.mul_left 2)
   · have hpos : 0 ≤ digit (ω k) := by cases ω k <;> norm_num [digit]
     exact mul_nonneg hpos (by positivity)
   · have hle : digit (ω k) ≤ 2 := by cases ω k <;> norm_num [digit]
     exact mul_le_mul_of_nonneg_right hle (by positivity)
 
-private lemma encode_ge (ω : ℕ → Bool) : (1 : ℝ) / 3 ≤ encode ω := by
-  rw [← tsum_inv_four_succ]
-  refine (summable_inv_four_succ).tsum_le_tsum (fun k => ?_) (summable_encode ω)
+lemma encode_ge (ω : ℕ → Bool) : (1 : ℝ) / 3 ≤ encode ω := by
+  rw [← txx]
+  refine (sxx).tsum_le_tsum (fun k => ?_) (smx ω)
   have hge : 1 ≤ digit (ω k) := by cases ω k <;> norm_num [digit]
   calc (4 : ℝ)⁻¹ ^ (k + 1) = 1 * (4 : ℝ)⁻¹ ^ (k + 1) := (one_mul _).symm
     _ ≤ digit (ω k) * (4 : ℝ)⁻¹ ^ (k + 1) := mul_le_mul_of_nonneg_right hge (by positivity)
 
-private lemma encode_le (ω : ℕ → Bool) : encode ω ≤ (2 : ℝ) / 3 := by
+lemma encode_le (ω : ℕ → Bool) : encode ω ≤ (2 : ℝ) / 3 := by
   have h2 : ∑' k : ℕ, (2 : ℝ) * (4 : ℝ)⁻¹ ^ (k + 1) = 2 / 3 := by
-    rw [tsum_mul_left, tsum_inv_four_succ]; norm_num
+    rw [tsum_mul_left, txx]; norm_num
   rw [← h2]
-  refine (summable_encode ω).tsum_le_tsum (fun k => ?_) (summable_inv_four_succ.mul_left 2)
+  refine (smx ω).tsum_le_tsum (fun k => ?_) (sxx.mul_left 2)
   have hle : digit (ω k) ≤ 2 := by cases ω k <;> norm_num [digit]
   exact mul_le_mul_of_nonneg_right hle (by positivity)
 
-private lemma encode_shift (ω : ℕ → Bool) :
+lemma esx2 (ω : ℕ → Bool) :
     4 * encode ω = digit (ω 0) + encode (fun k => ω (k + 1)) := by
-  have hsplit := (summable_encode ω).tsum_eq_zero_add
+  have hsplit := (smx ω).tsum_eq_zero_add
   unfold encode
   rw [hsplit]
   have htail :
@@ -171,7 +169,7 @@ private lemma encode_shift (ω : ℕ → Bool) :
   rw [htail]
   ring
 
-private lemma encode_shift_iter (n : ℕ) (ω : ℕ → Bool) :
+lemma esx (n : ℕ) (ω : ℕ → Bool) :
     ∃ m : ℤ, (4 : ℝ) ^ n * encode ω = (m : ℝ) + encode (fun k => ω (k + n)) := by
   induction n with
   | zero =>
@@ -180,7 +178,7 @@ private lemma encode_shift_iter (n : ℕ) (ω : ℕ → Bool) :
   | succ n ih =>
     rcases ih with ⟨m, hm⟩
     refine ⟨4 * m + (if ω n then 2 else 1), ?_⟩
-    have hsh := encode_shift (fun k => ω (k + n))
+    have hsh := esx2 (fun k => ω (k + n))
     have hdig : digit (ω n) = ((if ω n then (2 : ℤ) else 1 : ℤ) : ℝ) := by
       cases ω n <;> simp [digit]
     calc (4 : ℝ) ^ (n + 1) * encode ω
@@ -196,46 +194,46 @@ private lemma encode_shift_iter (n : ℕ) (ω : ℕ → Bool) :
           rw [this]
           ring
 
-private lemma fract_four_pow_mul_encode (n : ℕ) (ω : ℕ → Bool) :
+lemma fpx (n : ℕ) (ω : ℕ → Bool) :
     Int.fract ((4 : ℝ) ^ n * encode ω) = encode (fun k => ω (k + n)) := by
-  rcases encode_shift_iter n ω with ⟨m, hm⟩
+  rcases esx n ω with ⟨m, hm⟩
   rw [hm, Int.fract_intCast_add]
   exact Int.fract_eq_self.mpr ⟨by linarith [encode_ge (fun k => ω (k + n))],
     by linarith [encode_le (fun k => ω (k + n))]⟩
 
-private lemma encode_lt_half_of_false (ω : ℕ → Bool) (h0 : ω 0 = false) :
+lemma elx (ω : ℕ → Bool) (h0 : ω 0 = false) :
     encode ω < (1 : ℝ) / 2 := by
-  have hsh := encode_shift ω
+  have hsh := esx2 ω
   have hle := encode_le (fun k => ω (k + 1))
   rw [h0] at hsh
   simp [digit] at hsh
   linarith
 
-private lemma half_lt_encode_of_true (ω : ℕ → Bool) (h0 : ω 0 = true) :
+lemma htx (ω : ℕ → Bool) (h0 : ω 0 = true) :
     (1 : ℝ) / 2 < encode ω := by
-  have hsh := encode_shift ω
+  have hsh := esx2 ω
   have hge := encode_ge (fun k => ω (k + 1))
   rw [h0] at hsh
   simp [digit] at hsh
   linarith
 
-private lemma obs_flow_embed (n : ℕ) (ω : ℕ → Bool) :
+lemma oxe (n : ℕ) (ω : ℕ → Bool) :
     obs (flow (n : ℝ) (embed ω)) = ω n := by
   have h0 : (flow (n : ℝ) (embed ω)) 0 = (4 : ℝ) ^ n * encode ω := by
     simp only [flow, embed, Matrix.cons_val_zero]
     rw [mul_comm (Real.log 4) (n : ℝ), Real.exp_nat_mul, Real.exp_log (by norm_num)]
   unfold obs
-  rw [h0, fract_four_pow_mul_encode]
+  rw [h0, fpx]
   cases hn : ω n
   · have hlt : encode (fun k => ω (k + n)) < 1 / 2 :=
-      encode_lt_half_of_false (fun k => ω (k + n)) (by simpa using hn)
+      elx (fun k => ω (k + n)) (by simpa using hn)
     exact decide_eq_false (not_lt.mpr hlt.le)
   · have hgt : 1 / 2 < encode (fun k => ω (k + n)) :=
-      half_lt_encode_of_true (fun k => ω (k + n)) (by simpa using hn)
+      htx (fun k => ω (k + n)) (by simpa using hn)
     exact decide_eq_true hgt
 
-private lemma continuous_encode : Continuous encode := by
-  refine continuous_tsum (fun k => ?_) (summable_inv_four_succ.mul_left 2) (fun k ω => ?_)
+lemma cex : Continuous encode := by
+  refine continuous_tsum (fun k => ?_) (sxx.mul_left 2) (fun k ω => ?_)
   · exact ((continuous_of_discreteTopology (f := digit)).comp (continuous_apply k)).mul continuous_const
   · have hpos : 0 ≤ digit (ω k) := by cases ω k <;> norm_num [digit]
     have hnonneg : 0 ≤ digit (ω k) * (4 : ℝ)⁻¹ ^ (k + 1) := mul_nonneg hpos (by positivity)
@@ -243,15 +241,15 @@ private lemma continuous_encode : Continuous encode := by
     rw [Real.norm_of_nonneg hnonneg]
     exact mul_le_mul_of_nonneg_right hle (by positivity)
 
-private lemma continuous_embed : Continuous embed := by
+lemma cbx : Continuous embed := by
   rw [continuous_pi_iff]
   intro i
   fin_cases i
-  · exact continuous_encode
+  · exact cex
   · exact continuous_const
   · exact continuous_const
 
-private lemma measurable_obs : Measurable obs := by
+lemma mox : Measurable obs := by
   have hset : MeasurableSet {x : Fin 3 → ℝ | (1 : ℝ) / 2 < Int.fract (x 0)} :=
     measurableSet_lt measurable_const (measurable_fract.comp (measurable_pi_apply 0))
   have hEq : obs = fun x => if (1 : ℝ) / 2 < Int.fract (x 0) then true else false := by
@@ -265,7 +263,7 @@ private lemma measurable_obs : Measurable obs := by
 private noncomputable def bernoulliMeas (p : ℝ) : Measure Bool :=
   ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal (1 - p) • Measure.dirac false
 
-private lemma isProbabilityMeasure_bernoulliMeas {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+lemma ipx {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     IsProbabilityMeasure (bernoulliMeas p) := by
   constructor
   simp only [bernoulliMeas, Measure.add_apply, Measure.smul_apply, smul_eq_mul,
@@ -273,19 +271,19 @@ private lemma isProbabilityMeasure_bernoulliMeas {p : ℝ} (hp0 : 0 ≤ p) (hp1 
   rw [← ENNReal.ofReal_add hp0 (sub_nonneg.mpr hp1)]
   simp
 
-private lemma bernoulliMeas_singleton {p : ℝ} (b : Bool) :
+lemma bmx {p : ℝ} (b : Bool) :
     bernoulliMeas p {b} = ENNReal.ofReal (bernoulliWeight p b) := by
   cases b <;> simp [bernoulliMeas, bernoulliWeight]
 
 private noncomputable def prodBernoulli (p : ℝ) : Measure (ℕ → Bool) :=
   Measure.infinitePi (fun _ : ℕ => bernoulliMeas p)
 
-private lemma prodBernoulli_fin_singleton {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+lemma psx {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (N : ℕ) (a : Fin N → Bool) :
     prodBernoulli p {ω : ℕ → Bool | ∀ k : Fin N, ω k = a k} =
       ENNReal.ofReal (∏ k : Fin N, bernoulliWeight p (a k)) := by
   have : IsProbabilityMeasure (bernoulliMeas p) :=
-    isProbabilityMeasure_bernoulliMeas hp0 hp1
+    ipx hp0 hp1
   let s : Finset ℕ := Finset.range N
   let t : ∀ i : s, Set Bool := fun i => {a ⟨i.1, Finset.mem_range.mp i.2⟩}
   have hset : {ω : ℕ → Bool | ∀ k : Fin N, ω k = a k} =
@@ -300,7 +298,7 @@ private lemma prodBernoulli_fin_singleton {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤
       exact h ⟨k.1, Finset.mem_range.mpr k.2⟩
   rw [hset, prodBernoulli, Measure.infinitePi_cylinder _ (MeasurableSet.univ_pi fun _ => measurableSet_singleton _)]
   rw [Measure.pi_pi]
-  simp only [bernoulliMeas_singleton]
+  simp only [bmx]
   have hprod :
       ∏ i : s, ENNReal.ofReal (bernoulliWeight p (a ⟨i.1, Finset.mem_range.mp i.2⟩)) =
         ∏ k : Fin N, ENNReal.ofReal (bernoulliWeight p (a k)) := by
@@ -314,7 +312,7 @@ private lemma prodBernoulli_fin_singleton {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤
   exact ENNReal.ofReal_prod_of_nonneg (fun k _ => by
     cases a k <;> simp [bernoulliWeight, hp0, sub_nonneg.mpr hp1])
 
-private lemma prodBernoulli_fin_event {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+lemma pex {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (N : ℕ) (A : Set (Fin N → Bool)) :
     (prodBernoulli p {ω : ℕ → Bool | (fun k : Fin N => ω k) ∈ A}).toReal =
       iidBernoulliProb p A := by
@@ -348,7 +346,7 @@ private lemma prodBernoulli_fin_event {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     exact MeasurableSet.iInter fun k =>
       (measurable_pi_apply (k : ℕ)) (measurableSet_singleton (a k))
   rw [hdecomp, measure_biUnion_finset hdisj hmeas]
-  simp_rw [prodBernoulli_fin_singleton hp0 hp1 N]
+  simp_rw [psx hp0 hp1 N]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun a _ => Finset.prod_nonneg (fun k _ => by
     cases a k <;> simp [bernoulliWeight, hp0, sub_nonneg.mpr hp1]))]
   rw [ENNReal.toReal_ofReal (Finset.sum_nonneg (fun a _ => Finset.prod_nonneg (fun k _ => by
@@ -357,24 +355,23 @@ private lemma prodBernoulli_fin_event {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   simp only [Set.indicator_apply]
   rw [← Finset.sum_filter (p := (· ∈ A))]
 
-end OMA_mo_261270_Proof
 
 theorem OMA.solution : type_of% @OMA.S_mo_261270.main := by
   intro p hp0 hp1
-  open OMA_mo_261270_Proof OMA.S_mo_261270 in
+  open OMA.S_mo_261270 in
   have : IsProbabilityMeasure (bernoulliMeas p) :=
-    isProbabilityMeasure_bernoulliMeas hp0 hp1
+    ipx hp0 hp1
   have : IsProbabilityMeasure (prodBernoulli p) := by
     unfold prodBernoulli
     infer_instance
   let μ : Measure (Fin 3 → ℝ) := Measure.map embed (prodBernoulli p)
   refine ⟨3, vecField, flow, μ, Set.range embed, obs, le_rfl,
-    contDiff_vecField, flow_zero, flow_add, flow_hasDerivAt, flow_sensitive, ?_, ?_, ?_,
-    measurable_obs, ?_, ?_⟩
-  · exact Measure.isProbabilityMeasure_map continuous_embed.measurable.aemeasurable
-  · exact isCompact_range continuous_embed
-  · have hclosed : IsClosed (Set.range embed) := (isCompact_range continuous_embed).isClosed
-    rw [Measure.map_apply continuous_embed.measurable hclosed.measurableSet.compl]
+    cdv, fzx, fax, fhdx, fsx, ?_, ?_, ?_,
+    mox, ?_, ?_⟩
+  · exact Measure.isProbabilityMeasure_map cbx.measurable.aemeasurable
+  · exact isCompact_range cbx
+  · have hclosed : IsClosed (Set.range embed) := (isCompact_range cbx).isClosed
+    rw [Measure.map_apply cbx.measurable hclosed.measurableSet.compl]
     have hempty : embed ⁻¹' (Set.range embed)ᶜ = ∅ := by
       ext ω
       simp
@@ -387,7 +384,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_261270.main := by
       intro A
       have hmeasA : MeasurableSet {x : Fin 3 → ℝ | (fun k : Fin N => obs (flow (k : ℝ) x)) ∈ A} := by
         have hmap : Measurable (fun x : Fin 3 → ℝ => fun k : Fin N => obs (flow (k : ℝ) x)) := by
-          refine measurable_pi_lambda _ fun k => measurable_obs.comp ?_
+          refine measurable_pi_lambda _ fun k => mox.comp ?_
           have hcont : Continuous (fun x : Fin 3 → ℝ => flow (k : ℝ) x) := by
             rw [continuous_pi_iff]
             intro i
@@ -405,10 +402,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_261270.main := by
           (fun k : Fin N => ω k) ∈ A
         have : (fun k : Fin N => obs (flow (k : ℝ) (embed ω))) = (fun k : Fin N => ω k) := by
           ext k
-          exact obs_flow_embed k ω
+          exact oxe k ω
         rw [this]
-      rw [Measure.map_apply continuous_embed.measurable hmeasA, hpre,
-        prodBernoulli_fin_event hp0 hp1 N A, sub_self, abs_zero]
+      rw [Measure.map_apply cbx.measurable hmeasA, hpre,
+        pex hp0 hp1 N A, sub_self, abs_zero]
     simp_rw [hzero]
     exact ciSup_const
   · intro N
@@ -425,7 +422,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_261270.main := by
       rw [hset]
       have hmeasA : MeasurableSet {x : Fin 3 → ℝ | (fun k : Fin N => obs (flow (k : ℝ) x)) ∈ A} := by
         have hmap : Measurable (fun x : Fin 3 → ℝ => fun k : Fin N => obs (flow (k : ℝ) x)) := by
-          refine measurable_pi_lambda _ fun k => measurable_obs.comp ?_
+          refine measurable_pi_lambda _ fun k => mox.comp ?_
           have hcont : Continuous (fun x : Fin 3 → ℝ => flow (k : ℝ) x) := by
             rw [continuous_pi_iff]
             intro i
@@ -443,10 +440,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_261270.main := by
           (fun k : Fin N => ω k) ∈ A
         have : (fun k : Fin N => obs (flow (k : ℝ) (embed ω))) = (fun k : Fin N => ω k) := by
           ext k
-          exact obs_flow_embed k ω
+          exact oxe k ω
         rw [this]
-      rw [Measure.map_apply continuous_embed.measurable hmeasA, hpre,
-        prodBernoulli_fin_event hp0 hp1 N A]
+      rw [Measure.map_apply cbx.measurable hmeasA, hpre,
+        pex hp0 hp1 N A]
       unfold walkProb
       simp [A]
     simp_rw [hzero]

@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_272374
-import Mathlib
-open OMA.S_mo_272374 Filter Set
+open OMA.S_mo_272374 Filter
 open scoped Topology
 theorem OMA.solution : type_of% @OMA.S_mo_272374.main := by
   intro d k hk E G _ _ _ f h c
@@ -14,10 +13,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_272374.main := by
         apply hz
         apply c.symm.injective
         exact Prod.ext (by simpa [x] using hx) (by simpa [y] using hh)
-      simpa [hx] using (Filter.Eventually.of_forall (fun _ : Vec d →L[ℝ] Vec k => Ne.symm hy) : ∀ᶠ _ : Vec d →L[ℝ] Vec k in residual _, 0 ≠ y)
-    have hi : ∃ i, x i ≠ 0 := by contrapose! hx; exact funext hx
+      exact Filter.Eventually.of_forall fun A => by simp [hx, Ne.symm hy]
+    have hi : ∃ i, x i ≠ 0 := Function.ne_iff.mp hx
     obtain ⟨i, hi⟩ := hi
-    let B : Vec d →L[ℝ] Vec k := (ContinuousLinearMap.proj i).smulRight (fun _ => 1)
+    let B : Vec d →L[ℝ] Vec k := (ContinuousLinearMap.proj i).smulRight 1
     have hb : B x ≠ 0 := by
       intro he
       apply hi
@@ -50,6 +49,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_272374.main := by
   by_contra hn
   have hne : z ≠ 0 := by
     intro hh
-    have hzero := congrArg Prod.fst hc
-    exact hn (sub_eq_zero.mp (by simpa [hh] using hzero.symm))
+    exact hn (sub_eq_zero.mp (by simpa [hh] using (congrArg Prod.fst hc).symm))
   exact ha z hz hne (by simp [hc])
