@@ -212,6 +212,10 @@ end OMA.A050327.Packed
 
 namespace OMA.A050327
 open Packed
+theorem at6 (p : ℕ → Bool) (s : ℕ) (h : allAux p 6 s = true) (i : ℕ)
+    (ha : s ≤ i := by omega) (hb : i < s + 2 ^ 6 := by omega) : p i = true :=
+  allAux_sound p 6 s h i ha hb
+
 
 private def keysM := field 28 0x5fa0017e1400002f80026598000139800028e800008e803f6e52007970c000138d0043a8e0000d8900025da000182c0000d8200008d500290180031dac00f2e180002d6c000e5a200022bc0001b120000d6800010670045a6500005b7001702800002b50003058001b31800008af02777d800002ac000105400002a80020256000d02f00008a20014d18000f32400002990000297004ac82000288600008880004279000457800033220068178000626a00002760007ab80012fed00045650010fef0002568000c24e000056a00002680001ab8000aff50000264000086100057a800092f40005aa5014e51800005580000fff000025300132cc000224a00404ac0000cf3000024900ac3980021d4700012ed001480c0002838000023a00776640008cc40001a7f0006cc60204ac800005280000ccc0000222000051d005c436004eefb01524c60001d6400012b4000020800084f200001fe000cc880000fa40001a4c0000c9e000c4d400001ee0000f9600004ec010256401b52f8003e7480000f8a0004f7d004e11a00001dc0027ccc001849c0002f7b00004d300007d200001ce00007cb00021c500007c500539460091ba800007bc00001ba001ec12000724c03b33c4000679800001a40001cf2000124800044940000a9d04a00b5000648c00039e400019e600211ec000bb08000153a00056d6000018c00016dc00001860016148003cb8600eecc8000a7580006f08000016c001273e0018ed6000016800635c4000120c0000c0800119880000a5c00001560004a4b0000154001012b00004510007992000074e0000bf4000014a0002442000199800014eb0001c9300019910049cf800340bc0005f8500730c8000013b0000a3a0142ebd000612700001340002bd4000042f0024e7c0001c7d0003c6e000023c00106f8000021400006c100014430001b04000071c0000478018aae700036630000bbb000047400033cc000011100006b400006ae0003608000023100109e40003cc9000438a0000d260001d380000b2c000510c000534600c6b8800014b80000a0e000654f0000b28035d1f8000046200072d10009b64000010a00812b200213c80036a5f0000d5c000141c00087140000eb200001080002aa8000949600298ba00055770000693000a218000165800b886c000010400000ff0063b5800cafaa00000f70001f48001dd99000a68c0000688000ca9e000044400000ee00008c400136c800066de000dee100003e90000f5700006e80030938000336f00001f8006d4be0016a9400021840010e28000187e0000f7800001ef0000af500037c80002178008b4ca00025fc00089280002a74001292c005317401710d80000428000f9d2000aaee000066600011aa0005c0a00031350de021f0001f2c00000e7000ab720015873008f8540002eec001bdc2001cb44003bb320017377000041500001d40195f5400029d600039260000ad4000064f00239c400001c700001c800009d80080958001953c0444f6c0001f140a175e8000362401384680022b280001188000847b0007ff800001b8000a40600003fc000e31c007ca2e000063c002525800020ce00000d2000bf0a00a926300001ad0097f68001e64800014740002ec200da97c01fb72900d5a9800030fc0004308009590400000c6002d5280000aaa001a05e0000b6e00015ea00001a200000c300000be00003de000115e0000f24000085e011699400003dc0000198009ddf60004bf80023e150000618009c2340285d7a000b8140004e3400003b800a62e8000018f0b19b4c0025fda01113db00155dc00003c9000060b001f3a40031ae2000235400000b6000018100054e8000060400011440029ca31bc043e6f010f80003e58000017c00189a8006ad4c00005d8000017600000aa01a1e5e002b0e6011f0a80009f330005dd8003d8240012375000082a0003784032bea800017e800a728c00003a700246ea00078dc00003a80000165002e6ee000233100011250001eae0000a6400015a80002c29000039c0003e28008751c000497a0043fbc02ebd14001ab53003986400026980001be40004bb4000837c00020df0032a780047388001a888000038e0008aca000008c000feb8000008500005ca00657d50019b78005b149000134c0001e48000014300071f400108f6094016a00000780070c420037b84000037400035110009efa0057fa8000013803155ce00007f800f945c0000c78001c638000013200396880017bd800000771633698000d98c001e5c3000007502227b6002e21b01ae8fc00034fe000006e000011d0007f5c00012fe00005960005d84000011e0004662000939f000035700061f8000011800020a8000035a00005940000a180000e9c02d8a480040959000c76b00b9bb800029a30004db2000034800115940000069000155400000630014c5d0000c3f0002e05000005f0001e3707667880000344000005b00002ec000e4980000555012b20800000fc00010c200007b80889ed8000b54a000005500256410001776022d32800010bc0000e7900003330007ce900000540047c2a013bbec00000dd00125e800017610011ce200000ea050baf4005a36805493180009c6800000e400046a80003ffc0003278003e5170005203004bfb4000718e000031e00000dc000004e000004d00073c800066440000318000b0a40000792002708d00000370000c1600000d10000034058cda60009108002abb800000cc000030c000cdbc000271a00009cc000002d000002a0000027378087c000349800003020018d7100002e50000023000001a07edca400000bb000228800002d80001bc2000052e000172800000b4000000f006f7080005ad80000e380003246000053200000ab0021fde00024bd0175e8a00002cb00561cc00000a500000a8002bfd4000000900d0f2f0002db80002b6b00009a600038fa007b048000009c0687978000009a000bdec000009800000990013e66002adc800007590003d5c000050c000050700012980003fae00386210048dd4000008f016c524000f1b8006ba3f00026d900002ca005cddc000008800423d800d747e000008400356a60000082000007e000c91825005a800014c80008338002d1b401f28b8000097f000000700048840000072010ea3800156e400007380001ffe0087f780008e71000193c05d7a2800038c70003ac800097680000df20005852000d4440000068001d538001cc32000006600041be00004e60013df402c66d300002860000273000e3e800e18840000058000f6090000de1000005a0000294000192300baf45000095a02a498c0027be80005ef60001fd70000b9400000480343cbc0015fea0000042000004c004f99800004c800053ac000094c000004600b629200000440006c48000003f12802d4000004101d99e2000419c0015b580004cb3000003c00006f900168da000003900000380006a220fdb948000ea9c0000033000e61900004ad0000b5b0003aa700eccf1000b46d00016b6000002c00000240c5573800069fc000002800009240000026000002200004a6000adac00099660000021000001c00055b9000001e00012210000015000d3f8000754e062ab9c000001800000160000492002fc2800000140000013000001200000110002418000000d000000e0000008000000c000000b000000a00000060000005000000301c31080000906000000400000020000001000048300002fd
 
@@ -239,28 +243,28 @@ private theorem goodM1 : Good 768 keysM valsM1 csM1 := by
   intro i hi
   rcases cM1.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM1 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM1 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM1 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM1 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM1 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM1 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM1 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM1 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM1 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM1 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM1 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM1 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM1 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM1 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM1 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM1 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM1 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM1 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM1 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM1 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM1 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM1 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM1 640 h10 i
+  exact at6 testM1 704 h11 i
 
 private def dsM2 : List ℕ := [461890,125970,53295,29393,16302,8778,5434,3315,2090,1254,714,399,210,102,34,3]
 
@@ -278,28 +282,28 @@ private theorem goodM2 : Good 768 keysM valsM2 csM2 := by
   intro i hi
   rcases cM2.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM2 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM2 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM2 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM2 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM2 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM2 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM2 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM2 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM2 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM2 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM2 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM2 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM2 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM2 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM2 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM2 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM2 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM2 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM2 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM2 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM2 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM2 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM2 640 h10 i
+  exact at6 testM2 704 h11 i
 
 private def dsM3 : List ℕ := [510510,138567,57057,30030,17017,9282,5610,3458,2145,1309,715,418,221,105,35,5]
 
@@ -317,28 +321,28 @@ private theorem goodM3 : Good 768 keysM valsM3 csM3 := by
   intro i hi
   rcases cM3.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM3 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM3 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM3 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM3 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM3 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM3 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM3 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM3 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM3 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM3 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM3 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM3 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM3 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM3 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM3 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM3 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM3 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM3 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM3 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM3 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM3 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM3 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM3 640 h10 i
+  exact at6 testM3 704 h11 i
 
 private def dsM4 : List ℕ := [570570,146965,58786,33915,17290,9690,6006,3553,2210,1326,741,429,231,110,38,6]
 
@@ -356,28 +360,28 @@ private theorem goodM4 : Good 768 keysM valsM4 csM4 := by
   intro i hi
   rcases cM4.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM4 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM4 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM4 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM4 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM4 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM4 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM4 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM4 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM4 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM4 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM4 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM4 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM4 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM4 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM4 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM4 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM4 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM4 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM4 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM4 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM4 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM4 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM4 640 h10 i
+  exact at6 testM4 704 h11 i
 
 private def dsM5 : List ℕ := [646646,149226,62985,34034,17765,10010,6270,3570,2261,1330,770,442,238,114,39,7]
 
@@ -395,28 +399,28 @@ private theorem goodM5 : Good 768 keysM valsM5 csM5 := by
   intro i hi
   rcases cM5.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM5 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM5 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM5 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM5 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM5 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM5 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM5 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM5 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM5 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM5 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM5 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM5 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM5 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM5 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM5 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM5 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM5 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM5 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM5 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM5 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM5 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM5 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM5 640 h10 i
+  exact at6 testM5 704 h11 i
 
 private def dsM6 : List ℕ := [692835,170170,67830,35530,19019,10374,6545,3705,2310,1365,798,455,247,119,42,10]
 
@@ -434,28 +438,28 @@ private theorem goodM6 : Good 768 keysM valsM6 csM6 := by
   intro i hi
   rcases cM6.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM6 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM6 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM6 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM6 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM6 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM6 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM6 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM6 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM6 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM6 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM6 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM6 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM6 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM6 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM6 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM6 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM6 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM6 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM6 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM6 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM6 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM6 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM6 640 h10 i
+  exact at6 testM6 704 h11 i
 
 private def dsM7 : List ℕ := [746130,176358,72930,36465,19635,10659,6630,3927,2431,1430,858,462,255,130,51,11]
 
@@ -473,28 +477,28 @@ private theorem goodM7 : Good 768 keysM valsM7 csM7 := by
   intro i hi
   rcases cM7.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM7 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM7 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM7 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM7 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM7 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM7 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM7 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM7 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM7 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM7 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM7 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM7 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM7 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM7 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM7 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM7 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM7 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM7 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM7 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM7 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM7 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM7 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM7 640 h10 i
+  exact at6 testM7 704 h11 i
 
 private def dsM8 : List ℕ := [881790,190190,74613,38038,20995,11305,6783,3990,2470,1463,910,494,266,133,55,13]
 
@@ -512,28 +516,28 @@ private theorem goodM8 : Good 768 keysM valsM8 csM8 := by
   intro i hi
   rcases cM8.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM8 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM8 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM8 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM8 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM8 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM8 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM8 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM8 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM8 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM8 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM8 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM8 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM8 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM8 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM8 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM8 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM8 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM8 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM8 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM8 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM8 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM8 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM8 640 h10 i
+  exact at6 testM8 704 h11 i
 
 private def dsM9 : List ℕ := [969969,230945,81510,39270,21318,12155,7106,4199,2618,1482,935,510,273,143,57,14]
 
@@ -551,28 +555,28 @@ private theorem goodM9 : Good 768 keysM valsM9 csM9 := by
   intro i hi
   rcases cM9.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM9 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM9 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM9 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM9 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM9 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM9 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM9 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM9 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM9 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM9 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM9 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM9 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM9 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM9 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM9 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM9 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM9 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM9 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM9 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM9 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM9 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM9 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM9 640 h10 i
+  exact at6 testM9 704 h11 i
 
 private def dsM10 : List ℕ := [1385670,248710,85085,40755,21945,12597,7293,4290,2717,1547,969,546,285,154,65,15]
 
@@ -590,28 +594,28 @@ private theorem goodM10 : Good 768 keysM valsM10 csM10 := by
   intro i hi
   rcases cM10.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM10 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM10 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM10 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM10 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM10 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM10 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM10 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM10 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM10 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM10 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM10 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM10 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM10 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM10 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM10 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM10 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM10 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM10 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM10 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM10 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM10 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM10 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM10 640 h10 i
+  exact at6 testM10 704 h11 i
 
 private def dsM11 : List ℕ := [1616615,255255,88179,41990,22610,13090,7315,4389,2730,1615,1001,561,286,165,66,17]
 
@@ -629,28 +633,28 @@ private theorem goodM11 : Good 768 keysM valsM11 csM11 := by
   intro i hi
   rcases cM11.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM11 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM11 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM11 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM11 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM11 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM11 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM11 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM11 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM11 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM11 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM11 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM11 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM11 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM11 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM11 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM11 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM11 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM11 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM11 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM11 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM11 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM11 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM11 640 h10 i
+  exact at6 testM11 704 h11 i
 
 private def dsM12 : List ℕ := [1939938,277134,92378,43890,23205,13566,7410,4522,2805,1729,1045,570,323,170,70,19]
 
@@ -668,28 +672,28 @@ private theorem goodM12 : Good 768 keysM valsM12 csM12 := by
   intro i hi
   rcases cM12.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM12 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM12 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM12 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM12 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM12 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM12 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM12 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM12 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM12 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM12 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM12 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM12 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM12 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM12 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM12 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM12 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM12 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM12 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM12 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM12 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM12 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM12 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM12 640 h10 i
+  exact at6 testM12 704 h11 i
 
 private def dsM13 : List ℕ := [3233230,285285,95095,46189,24310,13585,7735,4641,2926,1785,1105,595,330,182,77,21]
 
@@ -707,28 +711,28 @@ private theorem goodM13 : Good 768 keysM valsM13 csM13 := by
   intro i hi
   rcases cM13.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM13 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM13 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM13 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM13 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM13 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM13 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM13 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM13 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM13 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM13 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM13 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM13 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM13 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM13 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM13 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM13 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM13 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM13 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM13 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM13 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM13 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM13 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM13 640 h10 i
+  exact at6 testM13 704 h11 i
 
 private def dsM14 : List ℕ := [4849845,293930,102102,46410,24871,14586,7854,4845,3003,1870,1122,627,357,187,78,22]
 
@@ -746,28 +750,28 @@ private theorem goodM14 : Good 768 keysM valsM14 csM14 := by
   intro i hi
   rcases cM14.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM14 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM14 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM14 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM14 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM14 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM14 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM14 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM14 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM14 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM14 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM14 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM14 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM14 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM14 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM14 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM14 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM14 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM14 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM14 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM14 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM14 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM14 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM14 640 h10 i
+  exact at6 testM14 704 h11 i
 
 private def dsM15 : List ℕ := [9699690,323323,106590,49742,25194,14630,8151,4862,3094,1938,1155,646,374,190,85,26]
 
@@ -785,28 +789,28 @@ private theorem goodM15 : Good 768 keysM valsM15 csM15 := by
   intro i hi
   rcases cM15.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM15 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM15 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM15 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM15 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM15 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM15 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM15 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM15 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM15 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM15 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM15 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM15 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM15 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM15 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM15 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM15 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM15 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM15 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM15 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM15 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM15 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM15 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM15 640 h10 i
+  exact at6 testM15 704 h11 i
 
 private def dsM16 : List ℕ := [373065,114114,51051,25935,15015,8398,5005,3135,1995,1190,663,385,195,91,30]
 
@@ -824,28 +828,28 @@ private theorem goodM16 : Good 768 keysM valsM16 csM16 := by
   intro i hi
   rcases cM16.down with ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11⟩
   by_cases hb0 : i < 64
-  · exact allAux_sound testM16 6 0 h0 i (by omega) (by omega)
+  · exact at6 testM16 0 h0 i
   by_cases hb1 : i < 128
-  · exact allAux_sound testM16 6 64 h1 i (by omega) (by omega)
+  · exact at6 testM16 64 h1 i
   by_cases hb2 : i < 192
-  · exact allAux_sound testM16 6 128 h2 i (by omega) (by omega)
+  · exact at6 testM16 128 h2 i
   by_cases hb3 : i < 256
-  · exact allAux_sound testM16 6 192 h3 i (by omega) (by omega)
+  · exact at6 testM16 192 h3 i
   by_cases hb4 : i < 320
-  · exact allAux_sound testM16 6 256 h4 i (by omega) (by omega)
+  · exact at6 testM16 256 h4 i
   by_cases hb5 : i < 384
-  · exact allAux_sound testM16 6 320 h5 i (by omega) (by omega)
+  · exact at6 testM16 320 h5 i
   by_cases hb6 : i < 448
-  · exact allAux_sound testM16 6 384 h6 i (by omega) (by omega)
+  · exact at6 testM16 384 h6 i
   by_cases hb7 : i < 512
-  · exact allAux_sound testM16 6 448 h7 i (by omega) (by omega)
+  · exact at6 testM16 448 h7 i
   by_cases hb8 : i < 576
-  · exact allAux_sound testM16 6 512 h8 i (by omega) (by omega)
+  · exact at6 testM16 512 h8 i
   by_cases hb9 : i < 640
-  · exact allAux_sound testM16 6 576 h9 i (by omega) (by omega)
+  · exact at6 testM16 576 h9 i
   by_cases hb10 : i < 704
-  · exact allAux_sound testM16 6 640 h10 i (by omega) (by omega)
-  exact allAux_sound testM16 6 704 h11 i (by omega) (by omega)
+  · exact at6 testM16 640 h10 i
+  exact at6 testM16 704 h11 i
 
 def candidatesM := csM16
 
