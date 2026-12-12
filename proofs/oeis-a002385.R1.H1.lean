@@ -1,8 +1,10 @@
 import OMAReductions.R_oeis_a002385_R1
 import Mathlib
+set_option synthInstance.maxSize 2000 in
+section
+section
 
 -- Step oeis-a002385.R1.H1: hypothesis H1 of reduction oeis-a002385.R1
--- Credit: @7fff-zip
 -- If p has d decimal digits and pi(p) has d digits too, then 10^(d-1) <= pi(p) <= pi(10^d).
 -- d = 3 is a finite kernel check with a trial-division prime test isPr, proved equivalent to
 -- Nat.Prime below 317^2. d = 5 uses pi(99999) < 10^4: below 5000 by isPr, and above 5000 every
@@ -162,28 +164,8 @@ lemma cb_step (b v w : ℕ) (h1 : cnt2B b = v) (h2 : cnt2 (5000 * (b + 1)) 5000 
     cnt2B (b + 1) = v + w := by
   rw [cnt2B, h1, h2]
 
-theorem blk1 : cnt2 (5000 * 1) 5000 = 560 := by decide +kernel
-theorem blk2 : cnt2 (5000 * 2) 5000 = 525 := by decide +kernel
-theorem blk3 : cnt2 (5000 * 3) 5000 = 508 := by decide +kernel
-theorem blk4 : cnt2 (5000 * 4) 5000 = 500 := by decide +kernel
-theorem blk5 : cnt2 (5000 * 5) 5000 = 483 := by decide +kernel
-theorem blk6 : cnt2 (5000 * 6) 5000 = 487 := by decide +kernel
-theorem blk7 : cnt2 (5000 * 7) 5000 = 471 := by decide +kernel
-theorem blk8 : cnt2 (5000 * 8) 5000 = 472 := by decide +kernel
-theorem blk9 : cnt2 (5000 * 9) 5000 = 458 := by decide +kernel
-theorem blk10 : cnt2 (5000 * 10) 5000 = 457 := by decide +kernel
-theorem blk11 : cnt2 (5000 * 11) 5000 = 467 := by decide +kernel
-theorem blk12 : cnt2 (5000 * 12) 5000 = 436 := by decide +kernel
-theorem blk13 : cnt2 (5000 * 13) 5000 = 442 := by decide +kernel
-theorem blk14 : cnt2 (5000 * 14) 5000 = 458 := by decide +kernel
-theorem blk15 : cnt2 (5000 * 15) 5000 = 444 := by decide +kernel
-theorem blk16 : cnt2 (5000 * 16) 5000 = 440 := by decide +kernel
-theorem blk17 : cnt2 (5000 * 17) 5000 = 436 := by decide +kernel
-theorem blk18 : cnt2 (5000 * 18) 5000 = 444 := by decide +kernel
-theorem blk19 : cnt2 (5000 * 19) 5000 = 435 := by decide +kernel
-
 lemma cntB19 : cnt2B 19 = 8923 :=
-  (cb_step 18 8488 435 (cb_step 17 8044 444 (cb_step 16 7608 436 (cb_step 15 7168 440 (cb_step 14 6724 444 (cb_step 13 6266 458 (cb_step 12 5824 442 (cb_step 11 5388 436 (cb_step 10 4921 467 (cb_step 9 4464 457 (cb_step 8 4006 458 (cb_step 7 3534 472 (cb_step 6 3063 471 (cb_step 5 2576 487 (cb_step 4 2093 483 (cb_step 3 1593 500 (cb_step 2 1085 508 (cb_step 1 560 525 (cb_step 0 0 560 rfl blk1) blk2) blk3) blk4) blk5) blk6) blk7) blk8) blk9) blk10) blk11) blk12) blk13) blk14) blk15) blk16) blk17) blk18) blk19)
+  (cb_step 18 8488 435 (cb_step 17 8044 444 (cb_step 16 7608 436 (cb_step 15 7168 440 (cb_step 14 6724 444 (cb_step 13 6266 458 (cb_step 12 5824 442 (cb_step 11 5388 436 (cb_step 10 4921 467 (cb_step 9 4464 457 (cb_step 8 4006 458 (cb_step 7 3534 472 (cb_step 6 3063 471 (cb_step 5 2576 487 (cb_step 4 2093 483 (cb_step 3 1593 500 (cb_step 2 1085 508 (cb_step 1 560 525 (cb_step 0 0 560 rfl (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (by decide +kernel))
 
 lemma low5000 : cntFrom 0 5000 = 669 := by decide +kernel
 
@@ -197,7 +179,6 @@ theorem pi5 : Nat.primeCounting 99999 < 10000 := by
   rw [show 5000 * (19 + 1) = 99999 + 1 by norm_num, cntB19] at h2
   omega
 
-set_option synthInstance.maxSize 2000 in
 theorem d3core : ∀ p < 1000, (Nat.digits 10 p).Palindrome → isPr p = true →
     100 ≤ cntFrom 0 (p + 1) → isPr (cntFrom 0 (p + 1)) = true →
     (Nat.digits 10 (cntFrom 0 (p + 1))).Palindrome → False := by
@@ -208,7 +189,6 @@ theorem d3 (p : ℕ) (hp : p < 1000) (h1 : OMA.S_oeis_a002385.IsPalindromicPrime
     False := by
   rw [pi_eq_cnt p (by omega)] at h2 h3
   exact d3core p hp h1.2 (isPr_prime p h1.1) h3 (isPr_prime _ h2.1) h2.2
-
 
 lemma pi_eq_card (n : ℕ) : Nat.primeCounting n = #{p ∈ range (n + 1) | p.Prime} := by
   rw [Nat.primeCounting, Nat.primeCounting', Nat.count_eq_card_filter_range]
@@ -290,11 +270,6 @@ lemma pi_le_Bf (f n : ℕ) : Nat.primeCounting n ≤ Bf f n := by
         have := pi_succ_le (2 * m)
         rw [‹n = 2 * m + 1›]; omega
 
-theorem b7 : Bf 40 (10 ^ 7) < 10 ^ 6 := by decide +kernel
-theorem b9 : Bf 40 (10 ^ 9) < 10 ^ 8 := by decide +kernel
-theorem b11 : Bf 50 (10 ^ 11) < 10 ^ 10 := by decide +kernel
-
-
 lemma big (d : ℕ) (hd : 13 ≤ d) : Nat.primeCounting (10 ^ d) < 10 ^ (d - 1) := by
   set X : ℝ := (10 : ℝ) ^ d with hX
   have hx : (1 : ℝ) < X := one_lt_pow₀ (by norm_num) (by omega)
@@ -330,7 +305,6 @@ lemma big (d : ℕ) (hd : 13 ≤ d) : Nat.primeCounting (10 ^ d) < 10 ^ (d - 1) 
     rw [e]; linarith
   exact_mod_cast hfin
 
-
 end OMA_a002385_H1
 
 open OMA_a002385_H1
@@ -359,17 +333,17 @@ theorem OMA.solution : OMA.R_oeis_a002385_R1.H1 := by
     norm_num at hpige; omega
   · rw [h] at hmono hpige
     have h1 := pi_le_Bf 40 (10 ^ 7)
-    have h2 : Bf 40 (10 ^ 7) < 1000000 := b7
+    have h2 : Bf 40 (10 ^ 7) < 1000000 := by decide +kernel
     norm_num at hpige
     omega
   · rw [h] at hmono hpige
     have h1 := pi_le_Bf 40 (10 ^ 9)
-    have h2 : Bf 40 (10 ^ 9) < 100000000 := b9
+    have h2 : Bf 40 (10 ^ 9) < 100000000 := by decide +kernel
     norm_num at hpige
     omega
   · rw [h] at hmono hpige
     have h1 := pi_le_Bf 50 (10 ^ 11)
-    have h2 : Bf 50 (10 ^ 11) < 10000000000 := b11
+    have h2 : Bf 50 (10 ^ 11) < 10000000000 := by decide +kernel
     norm_num at hpige
     omega
   · have hb := big d h
