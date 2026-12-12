@@ -1,51 +1,86 @@
 import OMAStatements.S_mo_409364
-import Mathlib
-open MeasureTheory Set ProbabilityTheory OMA.S_mo_409364
+
+open MeasureTheory Set ProbabilityTheory
+open OMA.S_mo_409364
+
+namespace OMA.ForwardEquation
+
+private theorem integral_law {α : ℝ → ℝ} {p : ℝ → ℝ → ℝ} {s : ℝ}
+    (hα : 0 ≤ α s) (hp : Measurable (p s)) (hp₀ : ∀ x > 0, 0 ≤ p s x)
+    {g : ℝ → ℝ} (hg : Integrable g (law α p s)) :
+    (∫ x, g x ∂law α p s) = α s * g 0 + ∫ x in Ioi 0, p s x * g x := by
+  unfold law at hg ⊢
+  obtain ⟨h₁, h₂⟩ := integrable_add_measure.mp hg
+  rw [integral_add_measure h₁ h₂, integral_smul_measure, integral_dirac,
+    ENNReal.toReal_ofReal hα,
+    integral_withDensity_eq_integral_toReal_smul hp.ennreal_ofReal (by simp)]
+  congr 1
+  apply integral_congr_ae
+  filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioi] with x hx
+  rw [ENNReal.toReal_ofReal (hp₀ x hx)]
+  rfl
+
+end OMA.ForwardEquation
+
+open OMA.ForwardEquation
 
 theorem OMA.solution : type_of% @OMA.S_mo_409364.main := by
-  intro Ω m P hP F X a b p α ha hb hab hX hp hpos hα hzero hl hm t ht f hf hc hprod
-  have hm0 := hm f hf hc
-  let u := fun z : ℝ × Ω => gen a b f z.1 (X z.1 z.2)
-  let ν := volume.restrict (Ioc (0:ℝ) t)
-  change Integrable u (ν.prod P) at hprod
-  have he := integral_congr_ae (hm0.2 0 t ht)
-  rw [integral_condExp (F.le 0)] at he
-  simp only [Ioc_self, Measure.restrict_empty, integral_zero_measure, sub_zero] at he
-  have hi : Integrable (fun ω => ∫ s, u (s,ω) ∂ν) P := hprod.integral_prod_right
-  have hft : Integrable (fun ω => f (X t ω)) P := by
-    simpa [ν,u,Pi.add_def] using (hm0.integrable t).add hi
-  have hf0 : Integrable (fun ω => f (X 0 ω)) P := by simpa using hm0.integrable 0
-  rw [integral_sub hft hi] at he
-  have evalLaw (s : ℝ) (hs : 0 ≤ s) (g : ℝ → ℝ) (hg : Measurable g) (ig : Integrable (fun ω => g (X s ω)) P) :
-      (∫ ω, g (X s ω) ∂P) = α s * g 0 + ∫ x in Ioi 0, p s x * g x := by
-    have ig' := (integrable_map_measure hg.aestronglyMeasurable (hX s hs).aemeasurable).2 ig
-    rw [← integral_map (hX s hs).aemeasurable hg.aestronglyMeasurable, hl s hs, law]
-    rw [hl s hs, law] at ig'
-    rw [integral_add_measure (integrable_add_measure.mp ig').1 (integrable_add_measure.mp ig').2, integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hα s hs), smul_eq_mul]
-    congr 1
-    rw [integral_withDensity_eq_integral_toReal_smul]
-    · apply setIntegral_congr_fun measurableSet_Ioi
-      intro x hx
-      simp [ENNReal.toReal_ofReal (hpos s hs x hx)]
-    · exact (hp s hs).ennreal_ofReal
-    · exact Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top
-  rw [evalLaw t ht f hf.continuous.measurable hft, evalLaw 0 le_rfl f hf.continuous.measurable hf0, hzero, zero_mul, zero_add] at he
-  have hfub := integral_integral_swap (f := fun s ω => u (s,ω)) hprod
-  have hr : (∫ s, ∫ ω, u (s,ω) ∂P ∂ν) = ∫ s, (∫ x in Ioi 0, p s x * (b s x * deriv f x + a s x ^ 2 / 2 * deriv (deriv f) x)) ∂ν := by
+  intro Ω m P hP F X a b p α ha hb _ hX hp hp₀ hα hα₀ hlaw hmart t ht f hf hc hint
+  have hdf : Continuous (deriv f) := hf.continuous_deriv (by norm_num)
+  have hddf : Continuous (deriv (deriv f)) :=
+    (hf.deriv' : ContDiff ℝ 1 (deriv f)).continuous_deriv_one
+  have hgen : ∀ s, Measurable (gen a b f s) := by
+    intro s
+    have has : Continuous (a s) := ha.comp (continuous_const.prodMk continuous_id)
+    have hbs : Continuous (b s) := hb.comp (continuous_const.prodMk continuous_id)
+    unfold gen
+    exact Measurable.ite measurableSet_Ioi
+      (((hbs.mul hdf).add (((has.pow 2).div_const 2).mul hddf)).measurable)
+      measurable_const
+  have hflaw (s : ℝ) (hs : 0 ≤ s) : Integrable f (P.map (X s)) := by
+    have : IsProbabilityMeasure (P.map (X s)) :=
+      Measure.isProbabilityMeasure_map (hX s hs).aemeasurable
+    obtain ⟨C, hC⟩ := hc.exists_bound_of_continuous hf.continuous
+    exact (integrable_const C).mono' hf.continuous.aestronglyMeasurable
+      (Filter.Eventually.of_forall hC)
+  have hfmarg (s : ℝ) (hs : 0 ≤ s) :
+      (∫ ω, f (X s ω) ∂P) = α s * f 0 + ∫ x in Ioi 0, p s x * f x := by
+    rw [← integral_map (hX s hs).aemeasurable hf.continuous.aestronglyMeasurable,
+      hlaw s hs]
+    apply integral_law (hα s hs) (hp s hs) (hp₀ s hs)
+    rw [← hlaw s hs]
+    exact hflaw s hs
+  have hfi : Integrable (fun ω => f (X t ω)) P :=
+    (hflaw t ht).comp_measurable (hX t ht)
+  have hmartf := hmart f hf hc
+  have hmean :
+      (∫ ω, f (X t ω) - (∫ s in Ioc 0 t, gen a b f s (X s ω)) ∂P) =
+        ∫ ω, f (X 0 ω) ∂P := by
+    simpa using
+      ((integral_condExp (F.le 0)).symm.trans
+        (integral_congr_ae (hmartf.condExp_ae_eq ht)))
+  rw [integral_sub hfi hint.integral_prod_right] at hmean
+  have hFub :
+      (∫ ω, (∫ s in Ioc 0 t, gen a b f s (X s ω)) ∂P) =
+        ∫ s in Ioc 0 t, ∫ ω, gen a b f s (X s ω) ∂P := by
+    exact integral_integral_swap hint.swap
+  have hinner :
+      (∫ s in Ioc 0 t, ∫ ω, gen a b f s (X s ω) ∂P) =
+        ∫ s in Ioc 0 t, ∫ x in Ioi 0,
+          p s x * (b s x * deriv f x + a s x ^ 2 / 2 * deriv (deriv f) x) := by
     apply integral_congr_ae
-    filter_upwards [ae_restrict_mem measurableSet_Ioc, hprod.prod_right_ae] with s hs hig
-    have hs' := hs.1.le
-    have hg : Measurable (gen a b f s) := by
-      unfold gen
-      apply Measurable.ite measurableSet_Ioi
-      · have h1 : Continuous (a s) := ha.comp (continuous_const.prodMk continuous_id)
-        have h2 : Continuous (b s) := hb.comp (continuous_const.prodMk continuous_id)
-        exact (h2.measurable.mul (measurable_deriv f)).add (((h1.measurable.pow_const 2).div_const 2).mul (measurable_deriv _))
-      · exact measurable_const
-    rw [show (∫ ω, u (s, ω) ∂P) = _ from evalLaw s hs' _ hg hig]
+    filter_upwards [hint.prod_right_ae,
+      ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioc] with s hsi hs
+    have hs₀ : 0 ≤ s := hs.1.le
+    have hg : Integrable (gen a b f s) (law α p s) := by
+      rw [← hlaw s hs₀]
+      exact (integrable_map_measure (hgen s).aestronglyMeasurable
+        (hX s hs₀).aemeasurable).mpr hsi
+    rw [← integral_map (hX s hs₀).aemeasurable (hgen s).aestronglyMeasurable,
+      hlaw s hs₀, integral_law (hα s hs₀) (hp s hs₀) (hp₀ s hs₀) hg]
     simp only [gen, lt_irrefl, if_false, mul_zero, zero_add]
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro x hx
-    simp [show 0 < x from hx]
-  change _ = ∫ s, _ ∂ν
+    apply integral_congr_ae
+    filter_upwards [ae_restrict_mem (μ := (volume : Measure ℝ)) measurableSet_Ioi] with x hx
+    rw [if_pos (show 0 < x from hx)]
+  rw [hfmarg t ht, hfmarg 0 le_rfl, hα₀, zero_mul, zero_add, hFub, hinner] at hmean
   linarith
