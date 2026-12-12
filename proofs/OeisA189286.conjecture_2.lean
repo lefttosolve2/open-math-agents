@@ -70,23 +70,11 @@ lemma al (n : ℕ) (hn : 1 ≤ n) :
   rw [ae]
   obtain ⟨hc, hz, hd⟩ := hh n hn
   rw [le_div_iff₀ hd, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-  have hS : ((6 * n).choose (3 * n) : ℝ) * (3 * n).choose n ≤ S n := by
-    exact_mod_cast sl n
-  have hC : (64 : ℝ) ^ n ≤ (6 * n + 1) * (6 * n).choose (3 * n) := by
-    exact_mod_cast ce n
-  have hB : (0 : ℝ) ≤ (6 * n).choose (3 * n) := by positivity
-  have k1 : (64 : ℝ) ^ n * ((2 * n - 1) * (3 * n).choose n) ≤
-      (6 * n + 1) * (6 * n).choose (3 * n) * ((2 * n - 1) * (3 * n).choose n) :=
-    mul_le_mul_of_nonneg_right hC hd.le
-  have k2 : (6 * (n : ℝ) + 1) * (2 * n - 1) ≤ 14 * n ^ 2 := by nlinarith
-  have k3 : (6 * (n : ℝ) + 1) * (6 * n).choose (3 * n) * ((2 * n - 1) * (3 * n).choose n) ≤
-      14 * n ^ 2 * ((6 * n).choose (3 * n) * (3 * n).choose n) := by
-    have := mul_le_mul_of_nonneg_right k2 (mul_nonneg hB hc.le)
-    nlinarith
-  have k4 : 14 * (n : ℝ) ^ 2 * ((6 * n).choose (3 * n) * (3 * n).choose n) ≤
-      14 * n ^ 2 * S n :=
-    mul_le_mul_of_nonneg_left hS (by positivity)
-  nlinarith
+  have hS : ((6 * n).choose (3 * n) : ℝ) * (3 * n).choose n ≤ S n := by exact_mod_cast sl n
+  have hC : (64 : ℝ) ^ n ≤ (6 * n + 1) * (6 * n).choose (3 * n) := by exact_mod_cast ce n
+  linarith [mul_le_mul_of_nonneg_right hC hd.le, mul_le_mul_of_nonneg_left hS (by positivity : (0 : ℝ) ≤ 14 * n ^ 2),
+    mul_le_mul_of_nonneg_right (by nlinarith : (6 * (n : ℝ) + 1) * (2 * n - 1) ≤ 14 * n ^ 2)
+      (mul_nonneg (by positivity : (0 : ℝ) ≤ (6 * n).choose (3 * n)) hc.le)]
 
 lemma rt (c : ℝ) (hc : 0 < c) :
     Tendsto (fun n : ℕ => c ^ (1 / (n : ℝ))) atTop (𝓝 1) := by
