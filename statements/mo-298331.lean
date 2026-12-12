@@ -108,11 +108,11 @@ theorem main :
     (∀ (n : ℕ) (ν : Measure (AffineForm n)) [IsProbabilityMeasure ν],
       (∀ᵐ L ∂ν, normSqForm L = 1) →
       LocallyIntegrable (logPotential ν) volume ∧
-      ∀ (φ : Chart n → ℝ), ContDiff ℝ ⊤ φ → HasCompactSupport φ →
+      ∀ (φ : Chart n → ℝ), ContDiff ℝ (↑(⊤ : ENat) : WithTop ENat) φ → HasCompactSupport φ →
         normalAction ν φ =
           (2 * Real.pi)⁻¹ * ∫ z, logPotential ν z * verticalLaplacian φ z) ∧
     IsProbabilityMeasure parameterLaw ∧
-    (∀ φ : Chart 1 → ℝ, ContDiff ℝ ⊤ φ → HasCompactSupport φ →
+    (∀ φ : Chart 1 → ℝ, ContDiff ℝ (↑(⊤ : ENat) : WithTop ENat) φ → HasCompactSupport φ →
       normalAction secantLaw φ =
         ∫ p, φ ((fun _ => p.1), p.2 + p.1 ^ 2) ∂conicNormalMeasure) ∧
     conicNormalMeasure = volume.withDensity (fun p => ENNReal.ofReal (conicNormalDensity p.1 p.2)) ∧
