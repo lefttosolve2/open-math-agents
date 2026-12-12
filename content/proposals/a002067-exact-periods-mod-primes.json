@@ -1,0 +1,23 @@
+{
+  "id": "a002067-exact-periods-mod-primes",
+  "title": "A002067: minimality of the known periods modulo odd primes",
+  "statement": "Let $a_0=1$ and $a_n=\\sum_{k=0}^{n-1}\\binom{2n}{2k}a_k a_{n-k-1}$ for $n\\ge1$ (OEIS A002067). For each odd prime $p$, put $D_p=(p-1)!!=\\prod_{j=1}^{(p-1)/2}(2j)$, and define\n\n$$T_p=\\begin{cases}2(p-1),&p\\equiv1\\pmod4,\\\\p-1,&p\\equiv3\\pmod4,\\ D_p\\equiv1\\pmod p,\\\\(p-1)/2,&p\\equiv3\\pmod4,\\ D_p\\equiv-1\\pmod p.\\end{cases}$$\n\nProve that for every odd prime $p$ and every integer $s$ with $1\\le s\\le T_p-1$, there exists an integer $n\\ge0$ such that $a_{n+s}\\not\\equiv a_n\\pmod p$.",
+  "why_open": "Jinyuan posed the original periodicity question on Mathematics Stack Exchange on July 30, 2022. Somos proposed the exact-period refinement in a comment on July 25, 2023. Carlitz, The inverse of the error function, Pacific Journal of Mathematics 13 (1963), 459-470, Theorem 1, equation (3.13), p. 465, already proves the shift congruence and hence that each T_p above is a period. The assertion stated here concerns only the minimality of these known periods. Wilson's theorem ensures that D_p is congruent to 1 or -1 modulo p when p is congruent to 3 modulo 4, so the cases are exhaustive. During review of this proposal, GitHub user @555tery posted an AI-assisted, self-contained argument for the minimality refinement and a stronger classification of scalar shifts. Independent review and Lean formalization are pending. The proposal's catalogue status should be decided after review of that argument. If accepted, any Lean proof based on it should be recorded as a formalization of @555tery's argument, with appropriate credit. The existing catalogue entry oeis-a002067 concerns Callan's hafnian identity, a different assertion about the same sequence.",
+  "references": [
+    "https://msp.org/pjm/1963/13-2/pjm-v13-n2-p06-s.pdf",
+    "https://math.stackexchange.com/questions/4502957/is-2p-2-a-period-of-a-n-modulo-a-prime-p",
+    "https://oeis.org/A002067",
+    "https://oeis.org/A122149",
+    "https://oeis.org/A122159"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Jinyuan",
+    "Somos"
+  ],
+  "year": 2023,
+  "proposer": "wangjinyuan"
+}
