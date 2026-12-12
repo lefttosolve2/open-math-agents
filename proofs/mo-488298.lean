@@ -6,15 +6,15 @@ namespace OMA.S_mo_488298_Proof
 
 universe u
 
-private noncomputable def circleRetractY (y t : ℝ) : ℝ :=
+private noncomputable def q0 (y t : ℝ) : ℝ :=
   (max (y - t / 2) 0 - max (-y - t / 2) 0) / (1 - t / 2)
 
-private lemma circleRetractY_mem {y t : ℝ} (hy : |y| ≤ 1) (ht1 : t ≤ 1) :
-    |circleRetractY y t| ≤ 1 := by
+private lemma qm {y t : ℝ} (hy : |y| ≤ 1) (ht1 : t ≤ 1) :
+    |q0 y t| ≤ 1 := by
   have hden : 0 < 1 - t / 2 := by linarith
   have hy1 : -1 ≤ y := (abs_le.mp hy).1
   have hy2 : y ≤ 1 := (abs_le.mp hy).2
-  unfold circleRetractY
+  unfold q0
   rw [abs_div, abs_of_pos hden, div_le_one hden, abs_le]
   constructor
   · have h1 : 0 ≤ max (y - t / 2) 0 := le_max_right _ _
@@ -24,59 +24,59 @@ private lemma circleRetractY_mem {y t : ℝ} (hy : |y| ≤ 1) (ht1 : t ≤ 1) :
     have h2 : 0 ≤ max (-y - t / 2) 0 := le_max_right _ _
     linarith
 
-private lemma circleRetractY_eq_zero_of_abs_le {y t : ℝ} (h : |y| ≤ t / 2) :
-    circleRetractY y t = 0 := by
+private lemma q8 {y t : ℝ} (h : |y| ≤ t / 2) :
+    q0 y t = 0 := by
   have hy1 : -t / 2 ≤ y := by linarith [(abs_le.mp h).1]
   have hy2 : y ≤ t / 2 := (abs_le.mp h).2
-  unfold circleRetractY
+  unfold q0
   rw [max_eq_right (by linarith), max_eq_right (by linarith)]
   simp
 
-private lemma circleRetractY_zero (y : ℝ) : circleRetractY y 0 = y := by
-  unfold circleRetractY
+private lemma qk (y : ℝ) : q0 y 0 = y := by
+  unfold q0
   simp only [zero_div, sub_zero, div_one]
   by_cases hy : 0 ≤ y
   · rw [max_eq_left hy, max_eq_right (by linarith), sub_zero]
   · rw [max_eq_right (by linarith), max_eq_left (by linarith), zero_sub, neg_neg]
 
-private lemma circleRetractY_abs_one {y t : ℝ} (hy : |y| = 1) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    circleRetractY y t = y := by
+private lemma qh {y t : ℝ} (hy : |y| = 1) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    q0 y t = y := by
   have hden : 1 - t / 2 ≠ 0 := by linarith
-  unfold circleRetractY
+  unfold q0
   rcases eq_or_eq_neg_of_abs_eq hy with rfl | rfl
   · rw [max_eq_left (by linarith), max_eq_right (by linarith), sub_zero, div_self hden]
   · rw [max_eq_right (by linarith), max_eq_left (by linarith), zero_sub, neg_neg, neg_div, div_self hden]
 
-private noncomputable def circleRetractComplex (p : Circle × I) : ℂ :=
+private noncomputable def q3 (p : Circle × I) : ℂ :=
   let z : ℂ := (p.1 : ℂ)
   let t : ℝ := (p.2 : ℝ)
-  let y' : ℝ := circleRetractY z.im t
+  let y' : ℝ := q0 z.im t
   if 0 ≤ z.re then
     ⟨Real.sqrt (1 - y' ^ 2), y'⟩
   else
     z
 
-private lemma norm_circleRetractComplex (p : Circle × I) : ‖circleRetractComplex p‖ = 1 := by
-  unfold circleRetractComplex
+private lemma q9 (p : Circle × I) : ‖q3 p‖ = 1 := by
+  unfold q3
   dsimp only
   split_ifs with hre
   · have hnorm : ‖(p.1 : ℂ)‖ = 1 := Circle.norm_coe p.1
     have him : |(p.1 : ℂ).im| ≤ 1 := by
       simpa [hnorm] using Complex.abs_im_le_norm (p.1 : ℂ)
-    have hy' : |circleRetractY (p.1 : ℂ).im (p.2 : ℝ)| ≤ 1 :=
-      circleRetractY_mem him p.2.2.2
-    have hsq : circleRetractY (p.1 : ℂ).im (p.2 : ℝ) ^ 2 ≤ 1 := by
-      nlinarith [sq_abs (circleRetractY (p.1 : ℂ).im (p.2 : ℝ)), abs_nonneg (circleRetractY (p.1 : ℂ).im (p.2 : ℝ))]
+    have hy' : |q0 (p.1 : ℂ).im (p.2 : ℝ)| ≤ 1 :=
+      qm him p.2.2.2
+    have hsq : q0 (p.1 : ℂ).im (p.2 : ℝ) ^ 2 ≤ 1 := by
+      nlinarith [sq_abs (q0 (p.1 : ℂ).im (p.2 : ℝ)), abs_nonneg (q0 (p.1 : ℂ).im (p.2 : ℝ))]
     rw [Complex.norm_def, Complex.normSq_apply]
     simp only [Real.mul_self_sqrt (sub_nonneg.mpr hsq)]
-    have : 1 - circleRetractY (p.1 : ℂ).im (p.2 : ℝ) ^ 2 +
-        circleRetractY (p.1 : ℂ).im (p.2 : ℝ) * circleRetractY (p.1 : ℂ).im (p.2 : ℝ) = 1 := by ring
+    have : 1 - q0 (p.1 : ℂ).im (p.2 : ℝ) ^ 2 +
+        q0 (p.1 : ℂ).im (p.2 : ℝ) * q0 (p.1 : ℂ).im (p.2 : ℝ) = 1 := by ring
     rw [this, Real.sqrt_one]
   · exact Circle.norm_coe p.1
 
-private lemma continuous_circleRetractY :
-    Continuous (fun p : Circle × I => circleRetractY (p.1 : ℂ).im (p.2 : ℝ)) := by
-  unfold circleRetractY
+private lemma qd :
+    Continuous (fun p : Circle × I => q0 (p.1 : ℂ).im (p.2 : ℝ)) := by
+  unfold q0
   have him : Continuous (fun p : Circle × I => (p.1 : ℂ).im) :=
     Complex.continuous_im.comp (continuous_subtype_val.comp continuous_fst)
   have ht : Continuous (fun p : Circle × I => (p.2 : ℝ)) :=
@@ -85,17 +85,17 @@ private lemma continuous_circleRetractY :
   exact ((him.sub (ht.div_const 2)).max continuous_const).sub
     ((him.neg.sub (ht.div_const 2)).max continuous_const)
 
-private lemma continuous_circleRetractComplex : Continuous circleRetractComplex := by
-  unfold circleRetractComplex
+private lemma qb : Continuous q3 := by
+  unfold q3
   have hre : Continuous (fun p : Circle × I => (p.1 : ℂ).re) :=
     Complex.continuous_re.comp (continuous_subtype_val.comp continuous_fst)
-  have hy' := continuous_circleRetractY
+  have hy' := qd
   have h1 : Continuous (fun p : Circle × I =>
-      (⟨Real.sqrt (1 - circleRetractY (p.1 : ℂ).im (p.2 : ℝ) ^ 2),
-        circleRetractY (p.1 : ℂ).im (p.2 : ℝ)⟩ : ℂ)) := by
+      (⟨Real.sqrt (1 - q0 (p.1 : ℂ).im (p.2 : ℝ) ^ 2),
+        q0 (p.1 : ℂ).im (p.2 : ℝ)⟩ : ℂ)) := by
     have h1' : Continuous (fun p : Circle × I =>
-        ((Real.sqrt (1 - circleRetractY (p.1 : ℂ).im (p.2 : ℝ) ^ 2) : ℝ) : ℂ) +
-          ((circleRetractY (p.1 : ℂ).im (p.2 : ℝ) : ℝ) : ℂ) * Complex.I) := by
+        ((Real.sqrt (1 - q0 (p.1 : ℂ).im (p.2 : ℝ) ^ 2) : ℝ) : ℂ) +
+          ((q0 (p.1 : ℂ).im (p.2 : ℝ) : ℝ) : ℂ) * Complex.I) := by
       refine (Complex.continuous_ofReal.comp
         (Real.continuous_sqrt.comp (continuous_const.sub (hy'.pow 2)))).add
         ((Complex.continuous_ofReal.comp hy').mul continuous_const)
@@ -115,25 +115,25 @@ private lemma continuous_circleRetractComplex : Continuous circleRetractComplex 
     rw [hre0] at hsq
     have : (p.1 : ℂ).im ^ 2 = 1 := by linarith
     exact sq_eq_one_iff.mp this |>.elim (fun h => by rw [h, abs_one]) (fun h => by rw [h, abs_neg, abs_one])
-  have hy'eq : circleRetractY (p.1 : ℂ).im (p.2 : ℝ) = (p.1 : ℂ).im :=
-    circleRetractY_abs_one habs p.2.2.1 p.2.2.2
+  have hy'eq : q0 (p.1 : ℂ).im (p.2 : ℝ) = (p.1 : ℂ).im :=
+    qh habs p.2.2.1 p.2.2.2
   apply Complex.ext
   · simp only [hy'eq, hre0]
     have : 1 - (p.1 : ℂ).im ^ 2 = 0 := by rw [hre0] at hsq; linarith
     rw [this, Real.sqrt_zero]
   · simp only [hy'eq]
 
-private noncomputable def circleRetractT (p : Circle × I) : ℝ :=
+private noncomputable def q6 (p : Circle × I) : ℝ :=
   if 0 ≤ (p.1 : ℂ).re then max ((p.2 : ℝ) - 2 * |(p.1 : ℂ).im|) 0 else 0
 
-private lemma circleRetractT_mem (p : Circle × I) : circleRetractT p ∈ I := by
-  unfold circleRetractT
+private lemma qc (p : Circle × I) : q6 p ∈ I := by
+  unfold q6
   split_ifs
   · exact ⟨le_max_right _ _, max_le (by linarith [p.2.2.2, abs_nonneg (p.1 : ℂ).im]) zero_le_one⟩
   · exact ⟨le_rfl, zero_le_one⟩
 
-private lemma continuous_circleRetractT : Continuous circleRetractT := by
-  unfold circleRetractT
+private lemma qe : Continuous q6 := by
+  unfold q6
   have hre : Continuous (fun p : Circle × I => (p.1 : ℂ).re) :=
     Complex.continuous_re.comp (continuous_subtype_val.comp continuous_fst)
   have him : Continuous (fun p : Circle × I => (p.1 : ℂ).im) :=
@@ -156,26 +156,26 @@ private lemma continuous_circleRetractT : Continuous circleRetractT := by
   rw [habs]
   exact max_eq_right (by linarith [p.2.2.2])
 
-private noncomputable def circleRetract : C(Circle × I, Circle × I) where
-  toFun p := (⟨circleRetractComplex p,
-    by change circleRetractComplex p ∈ Metric.sphere (0 : ℂ) 1
+private noncomputable def q4 : C(Circle × I, Circle × I) where
+  toFun p := (⟨q3 p,
+    by change q3 p ∈ Metric.sphere (0 : ℂ) 1
        rw [mem_sphere_zero_iff_norm]
-       exact norm_circleRetractComplex p⟩,
-    ⟨circleRetractT p, circleRetractT_mem p⟩)
+       exact q9 p⟩,
+    ⟨q6 p, qc p⟩)
   continuous_toFun :=
-    (continuous_circleRetractComplex.subtype_mk (fun p => by
-      change circleRetractComplex p ∈ Metric.sphere (0 : ℂ) 1
+    (qb.subtype_mk (fun p => by
+      change q3 p ∈ Metric.sphere (0 : ℂ) 1
       rw [mem_sphere_zero_iff_norm]
-      exact norm_circleRetractComplex p)).prodMk
-      (continuous_circleRetractT.subtype_mk circleRetractT_mem)
+      exact q9 p)).prodMk
+      (qe.subtype_mk qc)
 
-private lemma circleRetract_zero (z : Circle) : circleRetract (z, 0) = (z, 0) := by
+private lemma ql (z : Circle) : q4 (z, 0) = (z, 0) := by
   ext
-  · change circleRetractComplex (z, 0) = (z : ℂ)
-    unfold circleRetractComplex
+  · change q3 (z, 0) = (z : ℂ)
+    unfold q3
     dsimp only [Set.Icc.coe_zero]
     split_ifs with hre
-    · rw [circleRetractY_zero]
+    · rw [qk]
       have hnorm : ‖(z : ℂ)‖ = 1 := Circle.norm_coe z
       have hsq : (z : ℂ).re ^ 2 + (z : ℂ).im ^ 2 = 1 := by
         have hns : Complex.normSq (z : ℂ) = 1 := by
@@ -188,50 +188,50 @@ private lemma circleRetract_zero (z : Circle) : circleRetract (z, 0) = (z, 0) :=
         rw [this, Real.sqrt_sq hre]
       · rfl
     · rfl
-  · change circleRetractT (z, 0) = 0
-    unfold circleRetractT
+  · change q6 (z, 0) = 0
+    unfold q6
     dsimp only [Set.Icc.coe_zero]
     split_ifs
     · exact max_eq_right (by linarith [abs_nonneg (z : ℂ).im])
     · rfl
 
-private lemma circleRetract_one (t : I) : circleRetract (1, t) = (1, t) := by
+private lemma qo (t : I) : q4 (1, t) = (1, t) := by
   ext
-  · change circleRetractComplex (1, t) = (1 : ℂ)
-    unfold circleRetractComplex
+  · change q3 (1, t) = (1 : ℂ)
+    unfold q3
     simp only [Circle.coe_one, Complex.one_re, zero_le_one, ↓reduceIte, Complex.one_im]
-    rw [circleRetractY_eq_zero_of_abs_le (by rw [abs_zero]; linarith [t.2.1])]
+    rw [q8 (by rw [abs_zero]; linarith [t.2.1])]
     apply Complex.ext <;> simp
-  · change circleRetractT (1, t) = (t : ℝ)
-    unfold circleRetractT
+  · change q6 (1, t) = (t : ℝ)
+    unfold q6
     simp only [Circle.coe_one, Complex.one_re, zero_le_one, ↓reduceIte, Complex.one_im,
       abs_zero, mul_zero, sub_zero]
     exact max_eq_left t.2.1
 
-private lemma circleRetract_range (p : Circle × I) :
-    (circleRetract p).2 = 0 ∨ (circleRetract p).1 = 1 := by
+private lemma qj (p : Circle × I) :
+    (q4 p).2 = 0 ∨ (q4 p).1 = 1 := by
   by_cases hre : 0 ≤ (p.1 : ℂ).re
   · by_cases h : |(p.1 : ℂ).im| ≤ (p.2 : ℝ) / 2
     · right
       ext
-      change circleRetractComplex p = (1 : ℂ)
-      unfold circleRetractComplex
+      change q3 p = (1 : ℂ)
+      unfold q3
       simp only [hre, ↓reduceIte]
-      rw [circleRetractY_eq_zero_of_abs_le h]
+      rw [q8 h]
       apply Complex.ext <;> simp
     · left
       ext
-      change circleRetractT p = 0
-      unfold circleRetractT
+      change q6 p = 0
+      unfold q6
       simp only [hre, ↓reduceIte]
       exact max_eq_right (by linarith)
   · left
     ext
-    change circleRetractT p = 0
-    unfold circleRetractT
+    change q6 p = 0
+    unfold q6
     simp only [hre, ↓reduceIte]
 
-private noncomputable def intervalRetract : C(I × I, I × I) where
+private noncomputable def q5 : C(I × I, I × I) where
   toFun p :=
     (⟨max ((p.1 : ℝ) - (p.2 : ℝ)) 0,
         le_max_right _ _, max_le (by linarith [p.1.2.2, p.2.2.1]) zero_le_one⟩,
@@ -243,22 +243,22 @@ private noncomputable def intervalRetract : C(I × I, I × I) where
     exact (((h1.sub h2).max continuous_const).subtype_mk _).prodMk
       (((h2.sub h1).max continuous_const).subtype_mk _)
 
-private lemma intervalRetract_zero_snd (s : I) : intervalRetract (s, 0) = (s, 0) := by
+private lemma qa (s : I) : q5 (s, 0) = (s, 0) := by
   ext
   · change max ((s : ℝ) - 0) 0 = (s : ℝ)
     rw [sub_zero, max_eq_left s.2.1]
   · change max (0 - (s : ℝ)) 0 = 0
     exact max_eq_right (by linarith [s.2.1])
 
-private lemma intervalRetract_zero_fst (t : I) : intervalRetract (0, t) = (0, t) := by
+private lemma qf (t : I) : q5 (0, t) = (0, t) := by
   ext
   · change max (0 - (t : ℝ)) 0 = 0
     exact max_eq_right (by linarith [t.2.1])
   · change max ((t : ℝ) - 0) 0 = (t : ℝ)
     rw [sub_zero, max_eq_left t.2.1]
 
-private lemma intervalRetract_range (p : I × I) :
-    (intervalRetract p).2 = 0 ∨ (intervalRetract p).1 = 0 := by
+private lemma qi (p : I × I) :
+    (q5 p).2 = 0 ∨ (q5 p).1 = 0 := by
   by_cases h : (p.1 : ℝ) ≤ (p.2 : ℝ)
   · right
     ext
@@ -269,44 +269,44 @@ private lemma intervalRetract_range (p : I × I) :
     change max ((p.2 : ℝ) - (p.1 : ℝ)) 0 = 0
     exact max_eq_right (by linarith)
 
-private noncomputable def prodRetract : C((Circle × I) × I, (Circle × I) × I) where
+private noncomputable def q7 : C((Circle × I) × I, (Circle × I) × I) where
   toFun p :=
-    let q1 := circleRetract (p.1.1, p.2)
-    let q2 := intervalRetract (p.1.2, q1.2)
+    let q1 := q4 (p.1.1, p.2)
+    let q2 := q5 (p.1.2, q1.2)
     ((q1.1, q2.1), q2.2)
   continuous_toFun := by
-    have hq1 : Continuous (fun p : (Circle × I) × I => circleRetract (p.1.1, p.2)) :=
-      circleRetract.continuous.comp ((continuous_fst.comp continuous_fst).prodMk continuous_snd)
+    have hq1 : Continuous (fun p : (Circle × I) × I => q4 (p.1.1, p.2)) :=
+      q4.continuous.comp ((continuous_fst.comp continuous_fst).prodMk continuous_snd)
     have hq2 : Continuous (fun p : (Circle × I) × I =>
-        intervalRetract (p.1.2, (circleRetract (p.1.1, p.2)).2)) :=
-      intervalRetract.continuous.comp
+        q5 (p.1.2, (q4 (p.1.1, p.2)).2)) :=
+      q5.continuous.comp
         ((continuous_snd.comp continuous_fst).prodMk (continuous_snd.comp hq1))
     exact ((continuous_fst.comp hq1).prodMk (continuous_fst.comp hq2)).prodMk
       (continuous_snd.comp hq2)
 
-private lemma prodRetract_zero (x : Circle × I) : prodRetract (x, 0) = (x, 0) := by
-  change (( (circleRetract (x.1, 0)).1, (intervalRetract (x.2, (circleRetract (x.1, 0)).2)).1 ),
-    (intervalRetract (x.2, (circleRetract (x.1, 0)).2)).2) = (x, 0)
-  rw [circleRetract_zero, intervalRetract_zero_snd]
+private lemma qp (x : Circle × I) : q7 (x, 0) = (x, 0) := by
+  change (( (q4 (x.1, 0)).1, (q5 (x.2, (q4 (x.1, 0)).2)).1 ),
+    (q5 (x.2, (q4 (x.1, 0)).2)).2) = (x, 0)
+  rw [ql, qa]
 
-private lemma prodRetract_base (t : I) : prodRetract ((1, 0), t) = ((1, 0), t) := by
-  change (( (circleRetract (1, t)).1, (intervalRetract (0, (circleRetract (1, t)).2)).1 ),
-    (intervalRetract (0, (circleRetract (1, t)).2)).2) = ((1, 0), t)
-  rw [circleRetract_one, intervalRetract_zero_fst]
+private lemma qq (t : I) : q7 ((1, 0), t) = ((1, 0), t) := by
+  change (( (q4 (1, t)).1, (q5 (0, (q4 (1, t)).2)).1 ),
+    (q5 (0, (q4 (1, t)).2)).2) = ((1, 0), t)
+  rw [qo, qf]
 
-private lemma prodRetract_range (p : (Circle × I) × I) :
-    (prodRetract p).2 = 0 ∨ (prodRetract p).1 = (1, 0) := by
-  rcases circleRetract_range (p.1.1, p.2) with h1 | h1
+private lemma qn (p : (Circle × I) × I) :
+    (q7 p).2 = 0 ∨ (q7 p).1 = (1, 0) := by
+  rcases qj (p.1.1, p.2) with h1 | h1
   · left
-    change (intervalRetract (p.1.2, (circleRetract (p.1.1, p.2)).2)).2 = 0
-    rw [h1, intervalRetract_zero_snd]
-  · rcases intervalRetract_range (p.1.2, (circleRetract (p.1.1, p.2)).2) with h2 | h2
+    change (q5 (p.1.2, (q4 (p.1.1, p.2)).2)).2 = 0
+    rw [h1, qa]
+  · rcases qi (p.1.2, (q4 (p.1.1, p.2)).2) with h2 | h2
     · left
       exact h2
     · right
       exact Prod.ext h1 h2
 
-private lemma normalSpace_ulift_prod : NormalSpace (ULift.{u, 0} (Circle × I)) :=
+private lemma qg : NormalSpace (ULift.{u, 0} (Circle × I)) :=
   Homeomorph.ulift.{u, 0}.isClosedEmbedding.normalSpace
 
 private theorem main_proof :
@@ -323,7 +323,7 @@ private theorem main_proof :
         (∀ t : unitInterval, K (a, t) = a)) := by
   intro hall
   let X := ULift.{u, 0} (Circle × I)
-  let : NormalSpace X := normalSpace_ulift_prod.{u}
+  let : NormalSpace X := qg.{u}
   let a : X := ULift.up (1, 0)
   let A : Set X := {a} ∪ {x : X | x.down.2 = 1}
   have haA : a ∈ A := Or.inl rfl
@@ -333,23 +333,23 @@ private theorem main_proof :
       (∀ t : I, r (a, t) = (a, t)) ∧
       (∀ z : X × I, (r z).2 = 0 ∨ (r z).1 = a) := by
     let r : C(X × I, X × I) :=
-      { toFun := fun z => (ULift.up (prodRetract (z.1.down, z.2)).1, (prodRetract (z.1.down, z.2)).2)
+      { toFun := fun z => (ULift.up (q7 (z.1.down, z.2)).1, (q7 (z.1.down, z.2)).2)
         continuous_toFun := by
-          have hp : Continuous (fun z : X × I => prodRetract (z.1.down, z.2)) :=
-            prodRetract.continuous.comp ((continuous_uliftDown.comp continuous_fst).prodMk continuous_snd)
+          have hp : Continuous (fun z : X × I => q7 (z.1.down, z.2)) :=
+            q7.continuous.comp ((continuous_uliftDown.comp continuous_fst).prodMk continuous_snd)
           exact (continuous_uliftUp.comp (continuous_fst.comp hp)).prodMk (continuous_snd.comp hp) }
     refine ⟨r, ?_, ?_, ?_⟩
     · intro x
-      change (ULift.up (prodRetract (x.down, 0)).1, (prodRetract (x.down, 0)).2) = (x, 0)
-      rw [prodRetract_zero]
+      change (ULift.up (q7 (x.down, 0)).1, (q7 (x.down, 0)).2) = (x, 0)
+      rw [qp]
     · intro t
-      change (ULift.up (prodRetract ((1, 0), t)).1, (prodRetract ((1, 0), t)).2) = (a, t)
-      rw [prodRetract_base]
+      change (ULift.up (q7 ((1, 0), t)).1, (q7 ((1, 0), t)).2) = (a, t)
+      rw [qq]
     · intro z
-      rcases prodRetract_range (z.1.down, z.2) with h | h
+      rcases qn (z.1.down, z.2) with h | h
       · exact Or.inl h
       · right
-        change ULift.up (prodRetract (z.1.down, z.2)).1 = ULift.up (1, 0)
+        change ULift.up (q7 (z.1.down, z.2)).1 = ULift.up (1, 0)
         rw [h]
   have hH : ∃ H : C(X × I, X),
       (∀ x : X, H (x, 0) = x) ∧ (∀ x : X, H (x, 1) ∈ A) := by
@@ -381,7 +381,7 @@ private theorem main_proof :
       change (1 - (1 : ℝ)) * (x.down.2 : ℝ) + 1 = 1
       ring
   obtain ⟨K, hK0, hK1, hKa⟩ := hall X A a haA haClosed hr hH
-  -- Step 1: By connectedness of X, K (x, 1) = a for all x : X
+  
   have hXconn : PreconnectedSpace X :=
     ⟨by
       rw [← Set.image_univ_of_surjective Homeomorph.ulift.{u, 0}.symm.surjective]
@@ -427,7 +427,7 @@ private theorem main_proof :
       change ((K (x, 1)).down.2 : ℝ) < 1 / 2 at hlt
       rw [hx] at hlt
       norm_num at hlt
-  -- Step 2: Construct null-homotopy of the identity loop on AddCircle (1 : ℝ)
+  
   let e : AddCircle (1 : ℝ) ≃ₜ Circle := AddCircle.homeomorphCircle one_ne_zero
   have he0 : e 0 = 1 := by
     change Real.Angle.toCircle (AddCircle.equivAddCircle 1 (2 * Real.pi) one_ne_zero (by positivity) 0) = 1
@@ -469,7 +469,7 @@ private theorem main_proof :
     rw [h1, he0, hKa t]
     change e.symm 1 = 0
     rw [← he0, e.symm_apply_apply]
-  -- Step 3: Lift G along the universal covering map ℝ → AddCircle (1 : ℝ)
+  
   have cov : IsCoveringMap ((↑) : ℝ → AddCircle (1 : ℝ)) := AddCircle.isCoveringMap_coe (1 : ℝ)
   let f : C(I, ℝ) := ⟨fun s => (s : ℝ), continuous_subtype_val⟩
   let G' : C(I × I, ℝ) := cov.liftHomotopy G f hG0

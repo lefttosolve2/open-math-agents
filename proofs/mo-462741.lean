@@ -8,7 +8,7 @@ open scoped ENNReal NNReal Topology FourierTransform SchwartzMap RealInnerProduc
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-private theorem fourier_pair {μ ν : Measure E} [SigmaFinite μ] [SigmaFinite ν]
+private theorem qz {μ ν : Measure E} [SigmaFinite μ] [SigmaFinite ν]
     {f g : E → ℂ} (hf : Integrable f μ) (hg : Integrable g ν) :
     (∫ y, VectorFourier.fourierIntegral Real.fourierChar μ (innerₗ E) f y * g y ∂ν) =
     ∫ x, f x * VectorFourier.fourierIntegral Real.fourierChar ν (innerₗ E) g x ∂μ := by
@@ -19,52 +19,52 @@ private theorem fourier_pair {μ ν : Measure E} [SigmaFinite μ] [SigmaFinite �
     using VectorFourier.integral_bilin_fourierIntegral_eq_flip (mul ℂ ℂ)
       (L := innerₗ E) Real.continuous_fourierChar continuous_inner hf hg
 
-private noncomputable def gaussianFactor (E : Type*) [NormedAddCommGroup E]
+private noncomputable def q6 (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (k : ℕ) : ℝ :=
   (Real.pi / (↑k + 1)) ^ (Module.finrank ℝ E / 2 : ℝ)
 
-private noncomputable def approximateIdentity (k : ℕ) (x : E) : ℂ :=
-  ↑((gaussianFactor E k)⁻¹ * Real.exp (-(↑k + 1) * ‖x‖ ^ 2))
+private noncomputable def q1 (k : ℕ) (x : E) : ℂ :=
+  ↑((q6 E k)⁻¹ * Real.exp (-(↑k + 1) * ‖x‖ ^ 2))
 
 omit [MeasurableSpace E] [BorelSpace E] in
-private theorem gaussianFactor_pos (k : ℕ) : 0 < gaussianFactor E k := by
-  unfold gaussianFactor
+private theorem qk (k : ℕ) : 0 < q6 E k := by
+  unfold q6
   positivity
 
-private theorem approximateIdentity_integrable (k : ℕ) :
-    Integrable (approximateIdentity (E := E) k) := by
+private theorem qe (k : ℕ) :
+    Integrable (q1 (E := E) k) := by
   have hb : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   have h := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add
     (show 0 < ((↑k + 1 : ℝ) : ℂ).re from hb) 0 (0 : E)
-  refine (h.const_mul ((gaussianFactor E k)⁻¹ : ℝ)).congr ?_
+  refine (h.const_mul ((q6 E k)⁻¹ : ℝ)).congr ?_
   filter_upwards with x
-  rw [approximateIdentity, Complex.ofReal_mul, Complex.ofReal_exp]
+  rw [q1, Complex.ofReal_mul, Complex.ofReal_exp]
   simp only [zero_mul, add_zero]
   push_cast
   rfl
 
-private theorem approximateIdentity_norm (k : ℕ) :
-    (∫ x : E, ‖approximateIdentity k x‖) = 1 := by
+private theorem qo (k : ℕ) :
+    (∫ x : E, ‖q1 k x‖) = 1 := by
   calc
-    (∫ x : E, ‖approximateIdentity k x‖) =
-        ∫ x : E, (gaussianFactor E k)⁻¹ * Real.exp (-(↑k + 1) * ‖x‖ ^ 2) := by
+    (∫ x : E, ‖q1 k x‖) =
+        ∫ x : E, (q6 E k)⁻¹ * Real.exp (-(↑k + 1) * ‖x‖ ^ 2) := by
       apply integral_congr_ae
       filter_upwards with x
-      rw [approximateIdentity, Complex.norm_real, Real.norm_of_nonneg]
-      exact mul_nonneg (inv_nonneg.mpr (gaussianFactor_pos (E := E) k).le) (Real.exp_nonneg _)
+      rw [q1, Complex.norm_real, Real.norm_of_nonneg]
+      exact mul_nonneg (inv_nonneg.mpr (qk (E := E) k).le) (Real.exp_nonneg _)
     _ = 1 := by
       rw [integral_const_mul, GaussianFourier.integral_rexp_neg_mul_sq_norm (by positivity)]
-      exact inv_mul_cancel₀ (gaussianFactor_pos (E := E) k).ne'
+      exact inv_mul_cancel₀ (qk (E := E) k).ne'
 
-private theorem approximateIdentity_fourier (k : ℕ) (y : E) :
-    𝓕 (approximateIdentity (E := E) k) y =
+private theorem qi (k : ℕ) (y : E) :
+    𝓕 (q1 (E := E) k) y =
       (Real.exp (-(Real.pi ^ 2 * ‖y‖ ^ 2) / (↑k + 1)) : ℂ) := by
   have hb : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   have h := fourier_gaussian_innerProductSpace
     (show 0 < ((↑k + 1 : ℝ) : ℂ).re from hb) y
   have hfac : ((Real.pi : ℂ) / ((↑k + 1 : ℝ) : ℂ)) ^
-      (Module.finrank ℝ E / 2 : ℂ) = (gaussianFactor E k : ℂ) := by
-    rw [gaussianFactor, Complex.ofReal_cpow (by positivity)]
+      (Module.finrank ℝ E / 2 : ℂ) = (q6 E k : ℂ) := by
+    rw [q6, Complex.ofReal_cpow (by positivity)]
     push_cast
     rfl
   have hraw : (fun x : E => Complex.exp (-((↑k + 1 : ℝ) : ℂ) * (‖x‖ : ℂ)^2)) =
@@ -74,47 +74,44 @@ private theorem approximateIdentity_fourier (k : ℕ) (y : E) :
     push_cast
     rfl
   rw [hfac] at h
-  have hsmul : approximateIdentity (E := E) k = ((gaussianFactor E k : ℂ)⁻¹) •
+  have hsmul : q1 (E := E) k = ((q6 E k : ℂ)⁻¹) •
       (fun x : E => Complex.exp (-((↑k + 1 : ℝ) : ℂ) * (‖x‖ : ℂ)^2)) := by
     rw [hraw]
     funext x
-    simp [approximateIdentity, smul_eq_mul]
+    simp [q1, smul_eq_mul]
   rw [hsmul]
   have hscale (a : ℂ) (f : E → ℂ) :
       𝓕 (a • f) y = a * 𝓕 f y :=
     congrFun (VectorFourier.fourierIntegral_const_smul Real.fourierChar volume (innerₗ E) f a) y
   rw [hscale, h]
-  have hne : (gaussianFactor E k : ℂ) ≠ 0 := by exact_mod_cast
-    (gaussianFactor_pos (E := E) k).ne'
+  have hne : (q6 E k : ℂ) ≠ 0 := by exact_mod_cast
+    (qk (E := E) k).ne'
   rw [← mul_assoc, inv_mul_cancel₀ hne, one_mul, Complex.ofReal_exp]
   congr 1
   push_cast
   ring
 
-private theorem approximateIdentity_fourier_tendsto (y : E) :
-    Tendsto (fun k => 𝓕 (approximateIdentity (E := E) k) y) atTop (𝓝 1) := by
+private theorem qj (y : E) :
+    Tendsto (fun k => 𝓕 (q1 (E := E) k) y) atTop (𝓝 1) := by
   have hnat : Tendsto (fun k : ℕ => (k : ℝ) + 1) atTop atTop :=
     tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
   have h := tendsto_const_nhds.div_atTop (a := -(Real.pi ^ 2 * ‖y‖ ^ 2)) hnat
-  simp only [approximateIdentity_fourier]
+  simp only [qi]
   have hexp : Continuous (fun t : ℝ => (Real.exp t : ℂ)) :=
     Complex.continuous_ofReal.comp Real.continuous_exp
   simpa only [Function.comp_def, Real.exp_zero, Complex.ofReal_one] using (hexp.tendsto 0).comp h
 
 open OMA.S_mo_462741
 
-/-- The complex integral given by the differences of the positive real and imaginary parts. -/
-private noncomputable def measureIntegral (p q r s : FiniteMeasure E) (f : E → ℂ) : ℂ :=
+private noncomputable def qf (p q r s : FiniteMeasure E) (f : E → ℂ) : ℂ :=
   ((∫ x, f x ∂(p : Measure E)) - ∫ x, f x ∂(q : Measure E)) +
     Complex.I * ((∫ x, f x ∂(r : Measure E)) - ∫ x, f x ∂(s : Measure E))
 
-private def HasMeasureParts (m : E → ℂ) : Prop :=
+private def qm (m : E → ℂ) : Prop :=
   ∃ p q r s : FiniteMeasure E, ∀ φ : 𝓢(E, ℂ),
-    (∫ ξ, m ξ * (𝓕 φ) ξ) = measureIntegral p q r s φ
+    (∫ ξ, m ξ * (𝓕 φ) ξ) = qf p q r s φ
 
-
--- Pass to a weak limit on the one-point compactification. Schwartz tests vanish at infinity.
-private theorem positive_density_limit (u : Ultrafilter ℕ) (a : ℕ → E → ℝ)
+private theorem q9 (u : Ultrafilter ℕ) (a : ℕ → E → ℝ)
     (ha : ∀ k, Integrable (a k)) (hn : ∀ k x, 0 ≤ a k x) {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ k, (∫ x, a k x) ≤ C) :
     ∃ p : FiniteMeasure E, ∀ φ : 𝓢(E, ℂ),
@@ -169,17 +166,17 @@ private theorem positive_density_limit (u : Ultrafilter ℕ) (a : ℕ → E → 
       (fun t ht => by rw [OnePoint.notMem_range_coe_iff.mp ht]; rfl)
   simpa only [hleft, hright] using htt
 
-private theorem positiveParts (x : ℝ) : max x 0 - max (-x) 0 = x := by
+private theorem qt (x : ℝ) : max x 0 - max (-x) 0 = x := by
   by_cases h : 0 ≤ x
   · rw [max_eq_left h, max_eq_right (neg_nonpos.mpr h), sub_zero]
   · rw [max_eq_right (le_of_not_ge h), max_eq_left (by linarith), zero_sub, neg_neg]
 
-private theorem complex_density_limit (u : Ultrafilter ℕ) (g : ℕ → E → ℂ)
+private theorem qr (u : Ultrafilter ℕ) (g : ℕ → E → ℂ)
     (hg : ∀ k, Integrable (g k)) {C : ℝ} (hC : 0 ≤ C)
     (hbound : ∀ k, (∫ x, ‖g k x‖) ≤ C) :
     ∃ p q r s : FiniteMeasure E, ∀ φ : 𝓢(E, ℂ),
       Tendsto (fun k => ∫ x, g k x * φ x) (u : Filter ℕ)
-        (𝓝 (measureIntegral p q r s φ)) := by
+        (𝓝 (qf p q r s φ)) := by
   let a (k : ℕ) (x : E) := max (g k x).re 0
   let b (k : ℕ) (x : E) := max (-(g k x).re) 0
   let c (k : ℕ) (x : E) := max (g k x).im 0
@@ -212,13 +209,13 @@ private theorem complex_density_limit (u : Ultrafilter ℕ) (g : ℕ → E → �
     ((continuous_id.max continuous_const).comp_aestronglyMeasurable
       ((hg k).aestronglyMeasurable.im.neg))
     (ae_of_all _ (fun x => by simpa only [Real.norm_of_nonneg (dn k x)] using db k x))
-  obtain ⟨p, hp⟩ := positive_density_limit u a ha an hC
+  obtain ⟨p, hp⟩ := q9 u a ha an hC
     (fun k => (integral_mono (ha k) (hg k).norm (ab k)).trans (hbound k))
-  obtain ⟨q, hq⟩ := positive_density_limit u b hb bn hC
+  obtain ⟨q, hq⟩ := q9 u b hb bn hC
     (fun k => (integral_mono (hb k) (hg k).norm (bb k)).trans (hbound k))
-  obtain ⟨r, hr⟩ := positive_density_limit u c hc cn hC
+  obtain ⟨r, hr⟩ := q9 u c hc cn hC
     (fun k => (integral_mono (hc k) (hg k).norm (cb k)).trans (hbound k))
-  obtain ⟨s, hs⟩ := positive_density_limit u d hd dn hC
+  obtain ⟨s, hs⟩ := q9 u d hd dn hC
     (fun k => (integral_mono (hd k) (hg k).norm (db k)).trans (hbound k))
   refine ⟨p, q, r, s, fun φ => ?_⟩
   refine ((hp φ).sub (hq φ) |>.add (((hr φ).sub (hs φ)).const_mul Complex.I)).congr ?_
@@ -238,50 +235,49 @@ private theorem complex_density_limit (u : Ultrafilter ℕ) (g : ℕ → E → �
   rw [← sub_smul, ← sub_smul]
   change (max (g k x).re 0 - max (-(g k x).re) 0) • φ x +
     Complex.I * ((max (g k x).im 0 - max (-(g k x).im) 0) • φ x) = _
-  rw [positiveParts, positiveParts]
+  rw [qt, qt]
   simp only [Complex.real_smul]
   rw [← mul_assoc, ← add_mul]
   congr 1
   rw [mul_comm Complex.I]
   exact Complex.re_add_im _
 
--- The reflection accounts for taking the forward Fourier transform of the symbol.
 set_option maxHeartbeats 1000000 in
-private theorem bounded_implies_measure {m : E → ℂ} (hm : MemLp m ∞ volume)
-    (h : BoundedOnL1 m) : HasMeasureParts m := by
+private theorem qq {m : E → ℂ} (hm : MemLp m ∞ volume)
+    (h : BoundedOnL1 m) : qm m := by
   obtain ⟨C, hC, h⟩ := h
   choose g hg hC' hfg using
-    (fun k => h (approximateIdentity k) (approximateIdentity_integrable k))
+    (fun k => h (q1 k) (qe k))
   let u := Ultrafilter.of (atTop : Filter ℕ)
   let g' (k : ℕ) (x : E) := g k (-x)
   have hg' (k) : Integrable (g' k) := (hg k).comp_neg
   have hC'' (k) : (∫ x, ‖g' k x‖) ≤ C := by
     change (∫ x, ‖g k (-x)‖) ≤ C
     rw [integral_neg_eq_self (fun x => ‖g k x‖)]
-    simpa only [approximateIdentity_norm, mul_one] using hC' k
-  obtain ⟨p, q, r, s, hlim⟩ := complex_density_limit u g' hg' hC hC''
+    simpa only [qo, mul_one] using hC' k
+  obtain ⟨p, q, r, s, hlim⟩ := qr u g' hg' hC hC''
   refine ⟨p, q, r, s, fun φ => ?_⟩
   have hf : Integrable (fun ξ => m ξ * (𝓕 φ) ξ) := (𝓕 φ).integrable.mul_of_top_right hm
   have hdom :
-      Tendsto (fun k : ℕ => ∫ ξ : E, (𝓕 (approximateIdentity (E := E) k) ξ) * (m ξ * (𝓕 φ) ξ))
+      Tendsto (fun k : ℕ => ∫ ξ : E, (𝓕 (q1 (E := E) k) ξ) * (m ξ * (𝓕 φ) ξ))
         atTop (𝓝 (∫ ξ, m ξ * (𝓕 φ) ξ)) := by
     apply tendsto_integral_filter_of_dominated_convergence (fun ξ => ‖m ξ * (𝓕 φ) ξ‖)
     · refine Eventually.of_forall (fun k => ?_)
-      have hcont : Continuous (fun ξ : E => 𝓕 (approximateIdentity (E := E) k) ξ) :=
+      have hcont : Continuous (fun ξ : E => 𝓕 (q1 (E := E) k) ξ) :=
         VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar continuous_inner
-          (approximateIdentity_integrable k)
+          (qe k)
       exact hcont.aestronglyMeasurable.mul hf.aestronglyMeasurable
     · refine Eventually.of_forall (fun k => ae_of_all _ (fun ξ => ?_))
-      rw [norm_mul, approximateIdentity_fourier, Complex.norm_real, Real.norm_of_nonneg (Real.exp_nonneg _)]
+      rw [norm_mul, qi, Complex.norm_real, Real.norm_of_nonneg (Real.exp_nonneg _)]
       apply mul_le_of_le_one_left (norm_nonneg _)
       exact Real.exp_le_one_iff.mpr
         (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (by positivity)) (by positivity))
     · exact hf.norm
     · refine ae_of_all _ (fun ξ => ?_)
-      have ht := (approximateIdentity_fourier_tendsto ξ).mul_const (m ξ * (𝓕 φ) ξ)
+      have ht := (qj ξ).mul_const (m ξ * (𝓕 φ) ξ)
       rwa [one_mul] at ht
   have heq (k : ℕ) :
-      (∫ ξ : E, 𝓕 (approximateIdentity (E := E) k) ξ * (m ξ * (𝓕 φ) ξ)) =
+      (∫ ξ : E, 𝓕 (q1 (E := E) k) ξ * (m ξ * (𝓕 φ) ξ)) =
         ∫ x, g' k x * φ x := by
     calc
       _ = ∫ ξ, 𝓕 (g k) ξ * (𝓕 φ) ξ := by
@@ -290,7 +286,7 @@ private theorem bounded_implies_measure {m : E → ℂ} (hm : MemLp m ∞ volume
         rw [hx]
         ring
       _ = ∫ x, g k x * 𝓕 ((𝓕 φ : 𝓢(E, ℂ)) : E → ℂ) x :=
-        fourier_pair (hg k) (𝓕 φ).integrable
+        qz (hg k) (𝓕 φ).integrable
       _ = ∫ x, g k x * φ (-x) := by
         apply integral_congr_ae
         filter_upwards with x
@@ -305,27 +301,27 @@ private theorem bounded_implies_measure {m : E → ℂ} (hm : MemLp m ∞ volume
         simp [g']
   exact tendsto_nhds_unique ((hdom.mono_left (Ultrafilter.of_le _)).congr heq) (hlim φ)
 
-private noncomputable def measureFourier (p : FiniteMeasure E) : E → ℂ :=
+private noncomputable def q0 (p : FiniteMeasure E) : E → ℂ :=
   VectorFourier.fourierIntegral Real.fourierChar (p : Measure E) (innerₗ E) (fun _ => 1)
 
-private noncomputable def reflectMeasure (p : FiniteMeasure E) : FiniteMeasure E :=
+private noncomputable def q3 (p : FiniteMeasure E) : FiniteMeasure E :=
   p.map (fun x : E => -x)
 
 omit [FiniteDimensional ℝ E] in
-private theorem reflect_fourier (p : FiniteMeasure E) :
-    measureFourier (reflectMeasure p) =
+private theorem qy (p : FiniteMeasure E) :
+    q0 (q3 p) =
       VectorFourier.fourierIntegral Real.fourierChar (p : Measure E) (-innerₗ E)
         (fun _ => 1) := by
   funext y
   have he : MeasurableEmbedding (fun x : E => -x) := (MeasurableEquiv.neg E).measurableEmbedding
-  simp only [measureFourier, reflectMeasure, FiniteMeasure.toMeasure_map,
+  simp only [q0, q3, FiniteMeasure.toMeasure_map,
     VectorFourier.fourierIntegral, he.integral_map, LinearMap.neg_apply, neg_neg,
     innerₗ_apply_apply, inner_neg_left]
 
-private theorem measure_fourier_pair (p : FiniteMeasure E) (φ : 𝓢(E, ℂ)) :
-    (∫ ξ, measureFourier (reflectMeasure p) ξ * (𝓕 φ) ξ) =
+private theorem qc (p : FiniteMeasure E) (φ : 𝓢(E, ℂ)) :
+    (∫ ξ, q0 (q3 p) ξ * (𝓕 φ) ξ) =
       ∫ x, φ x ∂(p : Measure E) := by
-  rw [reflect_fourier]
+  rw [qy]
   have hs : (-innerₗ E).flip = -innerₗ E := by
     ext x y
     simp [real_inner_comm]
@@ -341,32 +337,31 @@ private theorem measure_fourier_pair (p : FiniteMeasure E) (φ : 𝓢(E, ℂ)) :
     _ = _ := by rw [← SchwartzMap.fourierInv_coe, FourierTransform.fourierInv_fourier_eq]
 
 omit [FiniteDimensional ℝ E] in
-private theorem measureFourier_continuous (p : FiniteMeasure E) :
-    Continuous (measureFourier p) :=
+private theorem q5 (p : FiniteMeasure E) :
+    Continuous (q0 p) :=
   VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar continuous_inner
     (integrable_const _)
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
-private theorem measureFourier_le (p : FiniteMeasure E) (ξ : E) :
-    ‖measureFourier p ξ‖ ≤ (p : Measure E).real Set.univ := by
-  simpa only [measureFourier, norm_one, integral_const, smul_eq_mul, mul_one] using
+private theorem qv (p : FiniteMeasure E) (ξ : E) :
+    ‖q0 p ξ‖ ≤ (p : Measure E).real Set.univ := by
+  simpa only [q0, norm_one, integral_const, smul_eq_mul, mul_one] using
     (VectorFourier.norm_fourierIntegral_le_integral_norm Real.fourierChar (p : Measure E)
       (innerₗ E) (fun _ => (1 : ℂ)) ξ)
 
--- Fourier inversion on the tests identifies the symbol almost everywhere.
-private theorem frequency_agreement {m : E → ℂ} (hm : MemLp m ∞ volume)
+private theorem qs {m : E → ℂ} (hm : MemLp m ∞ volume)
     {p q r s : FiniteMeasure E}
-    (h : ∀ φ : 𝓢(E, ℂ), (∫ ξ, m ξ * (𝓕 φ) ξ) = measureIntegral p q r s φ) :
+    (h : ∀ φ : 𝓢(E, ℂ), (∫ ξ, m ξ * (𝓕 φ) ξ) = qf p q r s φ) :
     ∀ᵐ ξ ∂(volume : Measure E), m ξ =
-      measureFourier (reflectMeasure p) ξ - measureFourier (reflectMeasure q) ξ +
-        Complex.I * (measureFourier (reflectMeasure r) ξ - measureFourier (reflectMeasure s) ξ) := by
-  let A := measureFourier (reflectMeasure p)
-  let B := measureFourier (reflectMeasure q)
-  let C := measureFourier (reflectMeasure r)
-  let D := measureFourier (reflectMeasure s)
+      q0 (q3 p) ξ - q0 (q3 q) ξ +
+        Complex.I * (q0 (q3 r) ξ - q0 (q3 s) ξ) := by
+  let A := q0 (q3 p)
+  let B := q0 (q3 q)
+  let C := q0 (q3 r)
+  let D := q0 (q3 s)
   have hcont : Continuous (fun ξ => A ξ - B ξ + Complex.I * (C ξ - D ξ)) :=
-    ((measureFourier_continuous _).sub (measureFourier_continuous _)).add
-      (continuous_const.mul ((measureFourier_continuous _).sub (measureFourier_continuous _)))
+    ((q5 _).sub (q5 _)).add
+      (continuous_const.mul ((q5 _).sub (q5 _)))
   change ∀ᵐ ξ ∂(volume : Measure E), m ξ = A ξ - B ξ + Complex.I * (C ξ - D ξ)
   apply ae_eq_of_integral_contDiff_smul_eq (hm.locallyIntegrable (by simp))
     hcont.locallyIntegrable
@@ -376,16 +371,16 @@ private theorem frequency_agreement {m : E → ℂ} (hm : MemLp m ∞ volume)
   let φ := 𝓕⁻ ψ
   have hh : 𝓕 φ = ψ := FourierTransform.fourier_fourierInv_eq ψ
   have hp' : (∫ ξ, A ξ * ψ ξ) = ∫ x, φ x ∂(p : Measure E) := by
-    simpa only [hh] using measure_fourier_pair p φ
+    simpa only [hh] using qc p φ
   have hq' : (∫ ξ, B ξ * ψ ξ) = ∫ x, φ x ∂(q : Measure E) := by
-    simpa only [hh] using measure_fourier_pair q φ
+    simpa only [hh] using qc q φ
   have hr' : (∫ ξ, C ξ * ψ ξ) = ∫ x, φ x ∂(r : Measure E) := by
-    simpa only [hh] using measure_fourier_pair r φ
+    simpa only [hh] using qc r φ
   have hs' : (∫ ξ, D ξ * ψ ξ) = ∫ x, φ x ∂(s : Measure E) := by
-    simpa only [hh] using measure_fourier_pair s φ
-  have hi (μ : FiniteMeasure E) : Integrable (fun ξ => measureFourier μ ξ * ψ ξ) :=
-    ψ.integrable.bdd_mul (measureFourier_continuous μ).aestronglyMeasurable
-      (ae_of_all _ (measureFourier_le μ))
+    simpa only [hh] using qc s φ
+  have hi (μ : FiniteMeasure E) : Integrable (fun ξ => q0 μ ξ * ψ ξ) :=
+    ψ.integrable.bdd_mul (q5 μ).aestronglyMeasurable
+      (ae_of_all _ (qv μ))
   have hL : (∫ x, f x • m x) = ∫ x, m x * (𝓕 φ) x := by
     rw [hh]
     apply integral_congr_ae
@@ -408,33 +403,33 @@ private theorem frequency_agreement {m : E → ℂ} (hm : MemLp m ∞ volume)
     integral_sub hA hB, integral_sub hC hD, hp', hq', hr', hs']
   rfl
 
-private noncomputable def convolve (p : FiniteMeasure E) (f : E → ℂ) (x : E) : ℂ :=
+private noncomputable def qg (p : FiniteMeasure E) (f : E → ℂ) (x : E) : ℂ :=
   ∫ y, f (x - y) ∂(p : Measure E)
 
-private theorem convolution_integrable_product (p : FiniteMeasure E) {f : E → ℂ}
+private theorem q8 (p : FiniteMeasure E) {f : E → ℂ}
     (hf : Integrable f) :
     Integrable (fun z : E × E => f (z.1 - z.2)) (volume.prod (p : Measure E)) := by
   simpa only [ContinuousLinearMap.mul_apply', one_mul] using
     (integrable_const (1 : ℂ) (μ := (p : Measure E))).convolution_integrand (mul ℂ ℂ) hf
 
-private theorem convolution_integrable (p : FiniteMeasure E) {f : E → ℂ}
-    (hf : Integrable f) : Integrable (convolve p f) :=
-  (convolution_integrable_product p hf).integral_prod_left
+private theorem q7 (p : FiniteMeasure E) {f : E → ℂ}
+    (hf : Integrable f) : Integrable (qg p f) :=
+  (q8 p hf).integral_prod_left
 
-private theorem convolution_bound (p : FiniteMeasure E) {f : E → ℂ} (hf : Integrable f) :
-    (∫ x, ‖convolve p f x‖) ≤ (p : Measure E).real Set.univ * (∫ x, ‖f x‖) := by
-  have hprod := convolution_integrable_product p hf
+private theorem qh (p : FiniteMeasure E) {f : E → ℂ} (hf : Integrable f) :
+    (∫ x, ‖qg p f x‖) ≤ (p : Measure E).real Set.univ * (∫ x, ‖f x‖) := by
+  have hprod := q8 p hf
   calc
     _ ≤ ∫ x, ∫ y, ‖f (x - y)‖ ∂(p : Measure E) :=
-      integral_mono (convolution_integrable p hf).norm hprod.integral_norm_prod_left
+      integral_mono (q7 p hf).norm hprod.integral_norm_prod_left
         (fun _ => norm_integral_le_integral_norm _)
     _ = _ := by
       rw [integral_integral_swap hprod.norm]
       simp_rw [integral_sub_right_eq_self (fun x => ‖f x‖), integral_const, smul_eq_mul]
 
-private theorem convolution_fourier (p : FiniteMeasure E) {f : E → ℂ} (hf : Integrable f)
-    (ξ : E) : 𝓕 (convolve p f) ξ = measureFourier p ξ * 𝓕 f ξ := by
-  have hprod := convolution_integrable_product p hf
+private theorem qd (p : FiniteMeasure E) {f : E → ℂ} (hf : Integrable f)
+    (ξ : E) : 𝓕 (qg p f) ξ = q0 p ξ * 𝓕 f ξ := by
+  have hprod := q8 p hf
   have hint : Integrable (fun z : E × E => 𝐞 (-⟪z.1, ξ⟫) • f (z.1 - z.2))
       (volume.prod (p : Measure E)) := by
     refine hprod.mono ?_ (ae_of_all _ (fun _ => by simp))
@@ -444,7 +439,7 @@ private theorem convolution_fourier (p : FiniteMeasure E) {f : E → ℂ} (hf : 
     exact hchar.aestronglyMeasurable.smul hprod.aestronglyMeasurable
   calc
     _ = ∫ x, ∫ y, 𝐞 (-⟪x, ξ⟫) • f (x - y) ∂(p : Measure E) := by
-      simp only [Real.fourier_eq, convolve, Circle.smul_def, integral_smul]
+      simp only [Real.fourier_eq, qg, Circle.smul_def, integral_smul]
     _ = ∫ y, 𝓕 (fun x => f (x - y)) ξ ∂(p : Measure E) := integral_integral_swap hint
     _ = ∫ y, (𝐞 (-⟪y, ξ⟫) : ℂ) * 𝓕 f ξ ∂(p : Measure E) := by
       apply integral_congr_ae
@@ -458,39 +453,39 @@ private theorem convolution_fourier (p : FiniteMeasure E) {f : E → ℂ} (hf : 
           (innerₗ E) f (-y)) ξ
     _ = _ := by
       rw [integral_mul_const]
-      simp only [measureFourier, VectorFourier.fourierIntegral, innerₗ_apply_apply, Circle.smul_def, smul_eq_mul, mul_one]
+      simp only [q0, VectorFourier.fourierIntegral, innerₗ_apply_apply, Circle.smul_def, smul_eq_mul, mul_one]
 
-private theorem fourier_sub {f g : E → ℂ} (hf : Integrable f) (hg : Integrable g) (ξ : E) :
+private theorem qx {f g : E → ℂ} (hf : Integrable f) (hg : Integrable g) (ξ : E) :
     𝓕 (fun x => f x - g x) ξ = 𝓕 f ξ - 𝓕 g ξ := by
   simp only [Real.fourier_eq, smul_sub]
   exact integral_sub ((Real.fourierIntegral_convergent_iff ξ).2 hf)
     ((Real.fourierIntegral_convergent_iff ξ).2 hg)
 
-private theorem fourier_add {f g : E → ℂ} (hf : Integrable f) (hg : Integrable g) (ξ : E) :
+private theorem qB {f g : E → ℂ} (hf : Integrable f) (hg : Integrable g) (ξ : E) :
     𝓕 (fun x => f x + g x) ξ = 𝓕 f ξ + 𝓕 g ξ := by
   simp only [Real.fourier_eq, smul_add]
   exact integral_add ((Real.fourierIntegral_convergent_iff ξ).2 hf)
     ((Real.fourierIntegral_convergent_iff ξ).2 hg)
 
-private theorem measure_implies_bounded {m : E → ℂ} (hm : MemLp m ∞ volume)
-    (h : HasMeasureParts m) : BoundedOnL1 m := by
+private theorem qp {m : E → ℂ} (hm : MemLp m ∞ volume)
+    (h : qm m) : BoundedOnL1 m := by
   obtain ⟨p, q, r, s, h⟩ := h
-  have hfreq := frequency_agreement hm h
-  let P := reflectMeasure p
-  let Q := reflectMeasure q
-  let R := reflectMeasure r
-  let S := reflectMeasure s
+  have hfreq := qs hm h
+  let P := q3 p
+  let Q := q3 q
+  let R := q3 r
+  let S := q3 s
   let mass (t : FiniteMeasure E) := (t : Measure E).real Set.univ
   refine ⟨mass P + mass Q + mass R + mass S, by dsimp [mass]; positivity, fun f hf => ?_⟩
-  let a := convolve P f
-  let b := convolve Q f
-  let c := convolve R f
-  let d := convolve S f
+  let a := qg P f
+  let b := qg Q f
+  let c := qg R f
+  let d := qg S f
   let g := fun x => a x - b x + Complex.I * (c x - d x)
-  have ha : Integrable a := convolution_integrable P hf
-  have hb : Integrable b := convolution_integrable Q hf
-  have hc : Integrable c := convolution_integrable R hf
-  have hd : Integrable d := convolution_integrable S hf
+  have ha : Integrable a := q7 P hf
+  have hb : Integrable b := q7 Q hf
+  have hc : Integrable c := q7 R hf
+  have hd : Integrable d := q7 S hf
   have hg : Integrable g := (ha.sub hb).add ((hc.sub hd).const_mul _)
   refine ⟨g, hg, ?_, ?_⟩
   · calc
@@ -507,40 +502,39 @@ private theorem measure_implies_bounded {m : E → ℂ} (hm : MemLp m ∞ volume
         rw [integral_add hab hcd, integral_add ha.norm hb.norm, integral_add hc.norm hd.norm]
       _ ≤ (mass P + mass Q + mass R + mass S) * (∫ x, ‖f x‖) := by
         simp only [add_mul]
-        exact add_le_add (add_le_add (convolution_bound P hf) (convolution_bound Q hf))
-          (add_le_add (convolution_bound R hf) (convolution_bound S hf)) |>.trans_eq (by ring)
+        exact add_le_add (add_le_add (qh P hf) (qh Q hf))
+          (add_le_add (qh R hf) (qh S hf)) |>.trans_eq (by ring)
   · filter_upwards [hfreq] with ξ hξ
-    change m ξ = measureFourier P ξ - measureFourier Q ξ +
-      Complex.I * (measureFourier R ξ - measureFourier S ξ) at hξ
+    change m ξ = q0 P ξ - q0 Q ξ +
+      Complex.I * (q0 R ξ - q0 S ξ) at hξ
     unfold g
     have hab : Integrable (fun x => a x - b x) := ha.sub hb
     have hcd : Integrable (fun x => Complex.I * (c x - d x)) := (hc.sub hd).const_mul _
-    rw [fourier_add hab hcd, fourier_sub ha hb]
+    rw [qB hab hcd, qx ha hb]
     have hI : 𝓕 (fun x => Complex.I * (c x - d x)) ξ =
         Complex.I * 𝓕 (fun x => c x - d x) ξ :=
       congrFun (VectorFourier.fourierIntegral_const_smul Real.fourierChar volume
         (innerₗ E) (fun x => c x - d x) Complex.I) ξ
-    rw [hI, fourier_sub hc hd]
-    change 𝓕 (convolve P f) ξ - 𝓕 (convolve Q f) ξ +
-        Complex.I * (𝓕 (convolve R f) ξ - 𝓕 (convolve S f) ξ) = _
-    rw [convolution_fourier P hf, convolution_fourier Q hf, convolution_fourier R hf,
-      convolution_fourier S hf, hξ]
+    rw [hI, qx hc hd]
+    change 𝓕 (qg P f) ξ - 𝓕 (qg Q f) ξ +
+        Complex.I * (𝓕 (qg R f) ξ - 𝓕 (qg S f) ξ) = _
+    rw [qd P hf, qd Q hf, qd R hf,
+      qd S hf, hξ]
     ring
 
--- Jordan decomposition relates the positive measures used in the proof to the complex measure.
-private noncomputable def phaseMeasure (p : FiniteMeasure E) (z : ℂ) : ComplexMeasure E :=
+private noncomputable def q2 (p : FiniteMeasure E) (z : ℂ) : ComplexMeasure E :=
   (p : Measure E).withDensityᵥ (fun _ => z)
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
-private theorem phaseMeasure_apply (p : FiniteMeasure E) (z : ℂ) {A : Set E}
-    (hA : MeasurableSet A) : phaseMeasure p z A = ((p : Measure E).real A : ℂ) * z := by
-  rw [phaseMeasure, withDensityᵥ_apply (integrable_const _) hA, setIntegral_const]
+private theorem qa (p : FiniteMeasure E) (z : ℂ) {A : Set E}
+    (hA : MeasurableSet A) : q2 p z A = ((p : Measure E).real A : ℂ) * z := by
+  rw [q2, withDensityᵥ_apply (integrable_const _) hA, setIntegral_const]
   rfl
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
-private theorem phaseMeasure_variation (p : FiniteMeasure E) {z : ℂ} (hz : ‖z‖ = 1) :
-    (phaseMeasure p z).variation = (p : Measure E) := by
-  rw [phaseMeasure, Measure.variation_withDensityᵥ (integrable_const _)]
+private theorem q4 (p : FiniteMeasure E) {z : ℂ} (hz : ‖z‖ = 1) :
+    (q2 p z).variation = (p : Measure E) := by
+  rw [q2, Measure.variation_withDensityᵥ (integrable_const _)]
   have h : (fun _ : E => ‖z‖ₑ) = (1 : E → ℝ≥0∞) := by
     funext x
     rw [← ofReal_norm, hz]
@@ -548,17 +542,17 @@ private theorem phaseMeasure_variation (p : FiniteMeasure E) {z : ℂ} (hz : ‖
   rw [h, withDensity_one]
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
-private theorem integral_phaseMeasure (p : FiniteMeasure E) {z : ℂ} (hz : ‖z‖ = 1)
+private theorem qb (p : FiniteMeasure E) {z : ℂ} (hz : ‖z‖ = 1)
     {f : E → ℂ} (hf : Integrable f (p : Measure E)) :
-    (phaseMeasure p z).integral f (mul ℝ ℂ) = z * ∫ x, f x ∂(p : Measure E) := by
-  let μ := phaseMeasure p z
-  have hv : μ.variation = (p : Measure E) := phaseMeasure_variation p hz
+    (q2 p z).integral f (mul ℝ ℂ) = z * ∫ x, f x ∂(p : Measure E) := by
+  let μ := q2 p z
+  have hv : μ.variation = (p : Measure E) := q4 p hz
   let : IsFiniteMeasure μ.variation := by rw [hv]; infer_instance
   have hi {g : E → ℂ} (hg : Integrable g (p : Measure E)) : μ.Integrable g := by
     rwa [VectorMeasure.Integrable, hv]
   apply hf.induction (P := fun g => μ.integral g (mul ℝ ℂ) = z * ∫ x, g x ∂(p : Measure E))
   · intro c A hA _
-    have hval : μ A = ((p : Measure E).real A : ℂ) * z := phaseMeasure_apply p z hA
+    have hval : μ A = ((p : Measure E).real A : ℂ) * z := qa p z hA
     rw [VectorMeasure.integral_indicator_const c hA,
       MeasureTheory.integral_indicator_const c hA, hval]
     simp only [ContinuousLinearMap.mul_apply', Complex.real_smul]
@@ -574,49 +568,49 @@ private theorem integral_phaseMeasure (p : FiniteMeasure E) {z : ℂ} (hz : ‖z
     rw [← VectorMeasure.integral_congr_ae he', ← integral_congr_ae heq]
     exact he
 
-private noncomputable def fromParts (p q r s : FiniteMeasure E) : ComplexMeasure E :=
-  (phaseMeasure p 1 - phaseMeasure q 1) + (phaseMeasure r Complex.I - phaseMeasure s Complex.I)
+private noncomputable def ql (p q r s : FiniteMeasure E) : ComplexMeasure E :=
+  (q2 p 1 - q2 q 1) + (q2 r Complex.I - q2 s Complex.I)
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
-private theorem fromParts_finite (p q r s : FiniteMeasure E) :
-    IsFiniteMeasure (fromParts p q r s).variation := by
-  have h₁ : (phaseMeasure p 1 - phaseMeasure q 1).variation ≤
+private theorem qw (p q r s : FiniteMeasure E) :
+    IsFiniteMeasure (ql p q r s).variation := by
+  have h₁ : (q2 p 1 - q2 q 1).variation ≤
       (p : Measure E) + (q : Measure E) := by
-    simpa only [phaseMeasure_variation p norm_one, phaseMeasure_variation q norm_one]
-      using (VectorMeasure.variation_sub_le (μ := phaseMeasure p 1) (ν := phaseMeasure q 1))
-  have h₂ : (phaseMeasure r Complex.I - phaseMeasure s Complex.I).variation ≤
+    simpa only [q4 p norm_one, q4 q norm_one]
+      using (VectorMeasure.variation_sub_le (μ := q2 p 1) (ν := q2 q 1))
+  have h₂ : (q2 r Complex.I - q2 s Complex.I).variation ≤
       (r : Measure E) + (s : Measure E) := by
-    simpa only [phaseMeasure_variation r Complex.norm_I, phaseMeasure_variation s Complex.norm_I]
-      using (VectorMeasure.variation_sub_le (μ := phaseMeasure r Complex.I)
-        (ν := phaseMeasure s Complex.I))
-  have h₃ : (fromParts p q r s).variation ≤
+    simpa only [q4 r Complex.norm_I, q4 s Complex.norm_I]
+      using (VectorMeasure.variation_sub_le (μ := q2 r Complex.I)
+        (ν := q2 s Complex.I))
+  have h₃ : (ql p q r s).variation ≤
       ((p : Measure E) + (q : Measure E)) + ((r : Measure E) + (s : Measure E)) :=
     VectorMeasure.variation_add_le.trans (add_le_add h₁ h₂)
   exact ⟨(h₃ Set.univ).trans_lt (measure_lt_top _ _)⟩
 
 omit [FiniteDimensional ℝ E] in
-private theorem integral_fromParts (p q r s : FiniteMeasure E) (φ : 𝓢(E, ℂ)) :
-    (fromParts p q r s).integral φ (mul ℝ ℂ) = measureIntegral p q r s φ := by
+private theorem qn (p q r s : FiniteMeasure E) (φ : 𝓢(E, ℂ)) :
+    (ql p q r s).integral φ (mul ℝ ℂ) = qf p q r s φ := by
   have hf (t : FiniteMeasure E) : Integrable (⇑φ) (t : Measure E) :=
     Integrable.of_bound φ.continuous.aestronglyMeasurable (SchwartzMap.seminorm ℝ 0 0 φ)
       (ae_of_all _ (SchwartzMap.norm_le_seminorm ℝ φ))
-  have hi (t : FiniteMeasure E) {z : ℂ} (hz : ‖z‖ = 1) : (phaseMeasure t z).Integrable (⇑φ) := by
-    rw [VectorMeasure.Integrable, phaseMeasure_variation t hz]
+  have hi (t : FiniteMeasure E) {z : ℂ} (hz : ‖z‖ = 1) : (q2 t z).Integrable (⇑φ) := by
+    rw [VectorMeasure.Integrable, q4 t hz]
     exact hf t
   have hp := hi p (norm_one : ‖(1 : ℂ)‖ = 1)
   have hq := hi q (norm_one : ‖(1 : ℂ)‖ = 1)
   have hr := hi r Complex.norm_I
   have hs := hi s Complex.norm_I
-  rw [fromParts, VectorMeasure.integral_add_vectorMeasure (hp.sub_vectorMeasure hq)
+  rw [ql, VectorMeasure.integral_add_vectorMeasure (hp.sub_vectorMeasure hq)
     (hr.sub_vectorMeasure hs), VectorMeasure.integral_sub_vectorMeasure hp hq,
-    VectorMeasure.integral_sub_vectorMeasure hr hs, integral_phaseMeasure p norm_one (hf p),
-    integral_phaseMeasure q norm_one (hf q), integral_phaseMeasure r Complex.norm_I (hf r),
-    integral_phaseMeasure s Complex.norm_I (hf s), measureIntegral]
+    VectorMeasure.integral_sub_vectorMeasure hr hs, qb p norm_one (hf p),
+    qb q norm_one (hf q), qb r Complex.norm_I (hf r),
+    qb s Complex.norm_I (hf s), qf]
   ring
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
-private theorem exists_parts (μ : ComplexMeasure E) :
-    ∃ p q r s : FiniteMeasure E, μ = fromParts p q r s := by
+private theorem qA (μ : ComplexMeasure E) :
+    ∃ p q r s : FiniteMeasure E, μ = ql p q r s := by
   let P := (ComplexMeasure.re μ).toJordanDecomposition
   let Q := (ComplexMeasure.im μ).toJordanDecomposition
   let p : FiniteMeasure E := ⟨P.posPart, inferInstance⟩
@@ -629,27 +623,27 @@ private theorem exists_parts (μ : ComplexMeasure E) :
     (ComplexMeasure.re μ).apply_eq_posPart_real_sub_negPart_real hA
   have hi : (μ A).im = Q.posPart.real A - Q.negPart.real A :=
     (ComplexMeasure.im μ).apply_eq_posPart_real_sub_negPart_real hA
-  change μ A = (fromParts p q r s) A
-  simp only [fromParts, add_apply, sub_apply]
-  rw [phaseMeasure_apply p 1 hA, phaseMeasure_apply q 1 hA,
-    phaseMeasure_apply r Complex.I hA, phaseMeasure_apply s Complex.I hA]
+  change μ A = (ql p q r s) A
+  simp only [ql, add_apply, sub_apply]
+  rw [qa p 1 hA, qa q 1 hA,
+    qa r Complex.I hA, qa s Complex.I hA]
   apply Complex.ext
   · simpa [p, q, Complex.mul_re] using hr
   · simpa [r, s, Complex.mul_im] using hi
 
-private theorem measure_iff_parts {m : E → ℂ} :
-    FourierIsFiniteMeasure m ↔ HasMeasureParts m := by
+private theorem qu {m : E → ℂ} :
+    FourierIsFiniteMeasure m ↔ qm m := by
   constructor
   · rintro ⟨μ, -, hμ⟩
-    obtain ⟨p, q, r, s, rfl⟩ := exists_parts μ
-    exact ⟨p, q, r, s, fun φ => (hμ φ).trans (integral_fromParts p q r s φ)⟩
+    obtain ⟨p, q, r, s, rfl⟩ := qA μ
+    exact ⟨p, q, r, s, fun φ => (hμ φ).trans (qn p q r s φ)⟩
   · rintro ⟨p, q, r, s, h⟩
-    exact ⟨fromParts p q r s, fromParts_finite p q r s,
-      fun φ => (h φ).trans (integral_fromParts p q r s φ).symm⟩
+    exact ⟨ql p q r s, qw p q r s,
+      fun φ => (h φ).trans (qn p q r s φ).symm⟩
 
 end Mo462741Proof
 
 theorem OMA.solution : type_of% @OMA.S_mo_462741.main := by
   intro n hn m hm
-  exact (Iff.intro (Mo462741Proof.bounded_implies_measure hm)
-    (Mo462741Proof.measure_implies_bounded hm)).trans Mo462741Proof.measure_iff_parts.symm
+  exact (Iff.intro (Mo462741Proof.qq hm)
+    (Mo462741Proof.qp hm)).trans Mo462741Proof.qu.symm
