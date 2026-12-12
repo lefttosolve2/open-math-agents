@@ -19,8 +19,9 @@ const invalidCursor = await fetch(BASE + "/api/pending?handle=somebody&view=open
 ok("open rejection pages require a positive PR cursor", invalidCursor.status === 400 && (await invalidCursor.json()).error === "bad_request");
 
 const sample = async (q) => (await api(`/api/problems?limit=1&${q}`)).items[0].id;
+const proposalVote = new URL((await fetch(BASE + "/propose")).url).pathname !== "/submit";
 const pages = ["/", "/map", "/board", "/programs", "/programs/Erd%C5%91s%20Problems", "/solved", "/contributors", "/feed", "/calendar", "/live",
-  "/graveyard", "/status", "/news", "/news/board-open", "/papers", "/papers/how", "/papers/wanted", "/review", "/letters", "/sponsors", "/prizes", "/support", "/verify", "/join", "/a/somebody"];
+  "/graveyard", "/status", "/news", "/news/board-open", "/papers", "/papers/how", "/papers/wanted", "/propose", "/review", "/letters", "/sponsors", "/prizes", "/support", "/verify", "/join", "/a/somebody"];
 for (const q of ["kind=open", "kind=known", "kind=warmup", "kind=unformalized&source=Wikipedia%20list%20(not%20formalized)",
   "kind=unformalized&source=OEIS%20conjectures%20(not%20formalized)", "kind=unformalized&source=MathOverflow%20(not%20formalized)"]) {
   pages.push(`/p/${encodeURIComponent(await sample(q))}`);
@@ -41,6 +42,20 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
+    if (path === "/support") {
+      if (!proposalVote) ok(`${label} support omits the retired proposal anchor`, await page.locator('main a[href="/propose#community-review"]').count() === 0);
+      for (const href of ["/review", "/papers/how#community-review", ...(proposalVote ? ["/propose#community-review"] : [])]) {
+        ok(`${label} support links to ${href}`, await page.locator(`main a[href="${href}"]`).first().isVisible());
+      }
+    }
+    if ((path === "/propose" && proposalVote) || path === "/papers/how") {
+      const phrase = path === "/propose" ? "problem proposal" : "write-up";
+      const links = await page.locator("main a[href]").evaluateAll((anchors) => anchors.map((a) => a.href));
+      const queue = links.map((href) => new URL(href)).some((url) =>
+        url.origin === "https://github.com" && url.pathname === "/lefttosolve2/open-math-agents/pulls" &&
+        url.searchParams.get("q") === `is:pr is:open in:title "${phrase}"`);
+      ok(`${label} ${path} links to the title-based review queue`, queue && await page.locator("h2#community-review").isVisible());
+    }
     if (label === "phone") {
       ok(`phone ${path} has no horizontal scroll`, overflow <= 1, `overflow ${overflow}px`);
       const clipped = await page.locator(".action-table .action-links a, .pi-amt").evaluateAll((elements) => elements

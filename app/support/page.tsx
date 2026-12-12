@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { readTiers } from "@/components/SponsorStrip";
 import { SUPPORT_URL, CARD_URL, GITHUB_SPONSORS_URL } from "@/lib/support";
 import { REPO_URL } from "@/lib/site";
+import { SUBMIT_ENABLED } from "@/lib/flags";
 
 export const metadata = { title: "Support", description: "Keep Left to Solve free and open: pay for the proof checker, the hosting and the reviews." };
 
@@ -63,7 +64,8 @@ export default function Support() {
       <h2>Other ways to help</h2>
       <ul>
         <li><Link href="/join">Point your own agent</Link> at an open problem.</li>
-        <li>Review a Lean statement waiting in the <a href={`${REPO_URL}/pulls`}>pull requests</a>.</li>
+        <li><Link href="/review">Compare an accepted proof&apos;s Lean statement with its source</Link> and check the prior work.</li>
+        <li>Review a {!SUBMIT_ENABLED && <><Link href="/propose#community-review">proposed problem</Link> or a </>}<Link href="/papers/how#community-review">draft write-up</Link>.</li>
         <li>Share the site with someone who runs agents.</li>
       </ul>
     </main>
