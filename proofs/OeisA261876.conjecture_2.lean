@@ -2161,94 +2161,97 @@ private def pairOK (x y : Nat) : Bool :=
   else true
 
 private def row (x : Nat) := (List.range 264).all (pairOK x)
-private theorem rows0 : (List.range 3).all (fun j => row (0+j)) = true := by decide +kernel
-private theorem rows3 : (List.range 3).all (fun j => row (3+j)) = true := by decide +kernel
-private theorem rows6 : (List.range 3).all (fun j => row (6+j)) = true := by decide +kernel
-private theorem rows9 : (List.range 3).all (fun j => row (9+j)) = true := by decide +kernel
-private theorem rows12 : (List.range 3).all (fun j => row (12+j)) = true := by decide +kernel
-private theorem rows15 : (List.range 3).all (fun j => row (15+j)) = true := by decide +kernel
-private theorem rows18 : (List.range 3).all (fun j => row (18+j)) = true := by decide +kernel
-private theorem rows21 : (List.range 3).all (fun j => row (21+j)) = true := by decide +kernel
-private theorem rows24 : (List.range 3).all (fun j => row (24+j)) = true := by decide +kernel
-private theorem rows27 : (List.range 3).all (fun j => row (27+j)) = true := by decide +kernel
-private theorem rows30 : (List.range 3).all (fun j => row (30+j)) = true := by decide +kernel
-private theorem rows33 : (List.range 3).all (fun j => row (33+j)) = true := by decide +kernel
-private theorem rows36 : (List.range 3).all (fun j => row (36+j)) = true := by decide +kernel
-private theorem rows39 : (List.range 3).all (fun j => row (39+j)) = true := by decide +kernel
-private theorem rows42 : (List.range 3).all (fun j => row (42+j)) = true := by decide +kernel
-private theorem rows45 : (List.range 3).all (fun j => row (45+j)) = true := by decide +kernel
-private theorem rows48 : (List.range 3).all (fun j => row (48+j)) = true := by decide +kernel
-private theorem rows51 : (List.range 3).all (fun j => row (51+j)) = true := by decide +kernel
-private theorem rows54 : (List.range 3).all (fun j => row (54+j)) = true := by decide +kernel
-private theorem rows57 : (List.range 3).all (fun j => row (57+j)) = true := by decide +kernel
-private theorem rows60 : (List.range 3).all (fun j => row (60+j)) = true := by decide +kernel
-private theorem rows63 : (List.range 3).all (fun j => row (63+j)) = true := by decide +kernel
-private theorem rows66 : (List.range 3).all (fun j => row (66+j)) = true := by decide +kernel
-private theorem rows69 : (List.range 3).all (fun j => row (69+j)) = true := by decide +kernel
-private theorem rows72 : (List.range 3).all (fun j => row (72+j)) = true := by decide +kernel
-private theorem rows75 : (List.range 3).all (fun j => row (75+j)) = true := by decide +kernel
-private theorem rows78 : (List.range 3).all (fun j => row (78+j)) = true := by decide +kernel
-private theorem rows81 : (List.range 3).all (fun j => row (81+j)) = true := by decide +kernel
-private theorem rows84 : (List.range 3).all (fun j => row (84+j)) = true := by decide +kernel
-private theorem rows87 : (List.range 3).all (fun j => row (87+j)) = true := by decide +kernel
-private theorem rows90 : (List.range 3).all (fun j => row (90+j)) = true := by decide +kernel
-private theorem rows93 : (List.range 3).all (fun j => row (93+j)) = true := by decide +kernel
-private theorem rows96 : (List.range 3).all (fun j => row (96+j)) = true := by decide +kernel
-private theorem rows99 : (List.range 3).all (fun j => row (99+j)) = true := by decide +kernel
-private theorem rows102 : (List.range 3).all (fun j => row (102+j)) = true := by decide +kernel
-private theorem rows105 : (List.range 3).all (fun j => row (105+j)) = true := by decide +kernel
-private theorem rows108 : (List.range 3).all (fun j => row (108+j)) = true := by decide +kernel
-private theorem rows111 : (List.range 3).all (fun j => row (111+j)) = true := by decide +kernel
-private theorem rows114 : (List.range 3).all (fun j => row (114+j)) = true := by decide +kernel
-private theorem rows117 : (List.range 3).all (fun j => row (117+j)) = true := by decide +kernel
-private theorem rows120 : (List.range 3).all (fun j => row (120+j)) = true := by decide +kernel
-private theorem rows123 : (List.range 3).all (fun j => row (123+j)) = true := by decide +kernel
-private theorem rows126 : (List.range 3).all (fun j => row (126+j)) = true := by decide +kernel
-private theorem rows129 : (List.range 3).all (fun j => row (129+j)) = true := by decide +kernel
-private theorem rows132 : (List.range 3).all (fun j => row (132+j)) = true := by decide +kernel
-private theorem rows135 : (List.range 3).all (fun j => row (135+j)) = true := by decide +kernel
-private theorem rows138 : (List.range 3).all (fun j => row (138+j)) = true := by decide +kernel
-private theorem rows141 : (List.range 3).all (fun j => row (141+j)) = true := by decide +kernel
-private theorem rows144 : (List.range 3).all (fun j => row (144+j)) = true := by decide +kernel
-private theorem rows147 : (List.range 3).all (fun j => row (147+j)) = true := by decide +kernel
-private theorem rows150 : (List.range 3).all (fun j => row (150+j)) = true := by decide +kernel
-private theorem rows153 : (List.range 3).all (fun j => row (153+j)) = true := by decide +kernel
-private theorem rows156 : (List.range 3).all (fun j => row (156+j)) = true := by decide +kernel
-private theorem rows159 : (List.range 3).all (fun j => row (159+j)) = true := by decide +kernel
-private theorem rows162 : (List.range 3).all (fun j => row (162+j)) = true := by decide +kernel
-private theorem rows165 : (List.range 3).all (fun j => row (165+j)) = true := by decide +kernel
-private theorem rows168 : (List.range 3).all (fun j => row (168+j)) = true := by decide +kernel
-private theorem rows171 : (List.range 3).all (fun j => row (171+j)) = true := by decide +kernel
-private theorem rows174 : (List.range 3).all (fun j => row (174+j)) = true := by decide +kernel
-private theorem rows177 : (List.range 3).all (fun j => row (177+j)) = true := by decide +kernel
-private theorem rows180 : (List.range 3).all (fun j => row (180+j)) = true := by decide +kernel
-private theorem rows183 : (List.range 3).all (fun j => row (183+j)) = true := by decide +kernel
-private theorem rows186 : (List.range 3).all (fun j => row (186+j)) = true := by decide +kernel
-private theorem rows189 : (List.range 3).all (fun j => row (189+j)) = true := by decide +kernel
-private theorem rows192 : (List.range 3).all (fun j => row (192+j)) = true := by decide +kernel
-private theorem rows195 : (List.range 3).all (fun j => row (195+j)) = true := by decide +kernel
-private theorem rows198 : (List.range 3).all (fun j => row (198+j)) = true := by decide +kernel
-private theorem rows201 : (List.range 3).all (fun j => row (201+j)) = true := by decide +kernel
-private theorem rows204 : (List.range 3).all (fun j => row (204+j)) = true := by decide +kernel
-private theorem rows207 : (List.range 3).all (fun j => row (207+j)) = true := by decide +kernel
-private theorem rows210 : (List.range 3).all (fun j => row (210+j)) = true := by decide +kernel
-private theorem rows213 : (List.range 3).all (fun j => row (213+j)) = true := by decide +kernel
-private theorem rows216 : (List.range 3).all (fun j => row (216+j)) = true := by decide +kernel
-private theorem rows219 : (List.range 3).all (fun j => row (219+j)) = true := by decide +kernel
-private theorem rows222 : (List.range 3).all (fun j => row (222+j)) = true := by decide +kernel
-private theorem rows225 : (List.range 3).all (fun j => row (225+j)) = true := by decide +kernel
-private theorem rows228 : (List.range 3).all (fun j => row (228+j)) = true := by decide +kernel
-private theorem rows231 : (List.range 3).all (fun j => row (231+j)) = true := by decide +kernel
-private theorem rows234 : (List.range 3).all (fun j => row (234+j)) = true := by decide +kernel
-private theorem rows237 : (List.range 3).all (fun j => row (237+j)) = true := by decide +kernel
-private theorem rows240 : (List.range 3).all (fun j => row (240+j)) = true := by decide +kernel
-private theorem rows243 : (List.range 3).all (fun j => row (243+j)) = true := by decide +kernel
-private theorem rows246 : (List.range 3).all (fun j => row (246+j)) = true := by decide +kernel
-private theorem rows249 : (List.range 3).all (fun j => row (249+j)) = true := by decide +kernel
-private theorem rows252 : (List.range 3).all (fun j => row (252+j)) = true := by decide +kernel
-private theorem rows255 : (List.range 3).all (fun j => row (255+j)) = true := by decide +kernel
-private theorem rows258 : (List.range 3).all (fun j => row (258+j)) = true := by decide +kernel
-private theorem rows261 : (List.range 3).all (fun j => row (261+j)) = true := by decide +kernel
+private theorem rowsAt (s : ℕ)
+    (h : (List.range 3).all (fun j => row (s + j)) = true := by decide +kernel) :
+    (List.range 3).all (fun j => row (s + j)) = true := h
+private def rows0 := rowsAt 0
+private def rows3 := rowsAt 3
+private def rows6 := rowsAt 6
+private def rows9 := rowsAt 9
+private def rows12 := rowsAt 12
+private def rows15 := rowsAt 15
+private def rows18 := rowsAt 18
+private def rows21 := rowsAt 21
+private def rows24 := rowsAt 24
+private def rows27 := rowsAt 27
+private def rows30 := rowsAt 30
+private def rows33 := rowsAt 33
+private def rows36 := rowsAt 36
+private def rows39 := rowsAt 39
+private def rows42 := rowsAt 42
+private def rows45 := rowsAt 45
+private def rows48 := rowsAt 48
+private def rows51 := rowsAt 51
+private def rows54 := rowsAt 54
+private def rows57 := rowsAt 57
+private def rows60 := rowsAt 60
+private def rows63 := rowsAt 63
+private def rows66 := rowsAt 66
+private def rows69 := rowsAt 69
+private def rows72 := rowsAt 72
+private def rows75 := rowsAt 75
+private def rows78 := rowsAt 78
+private def rows81 := rowsAt 81
+private def rows84 := rowsAt 84
+private def rows87 := rowsAt 87
+private def rows90 := rowsAt 90
+private def rows93 := rowsAt 93
+private def rows96 := rowsAt 96
+private def rows99 := rowsAt 99
+private def rows102 := rowsAt 102
+private def rows105 := rowsAt 105
+private def rows108 := rowsAt 108
+private def rows111 := rowsAt 111
+private def rows114 := rowsAt 114
+private def rows117 := rowsAt 117
+private def rows120 := rowsAt 120
+private def rows123 := rowsAt 123
+private def rows126 := rowsAt 126
+private def rows129 := rowsAt 129
+private def rows132 := rowsAt 132
+private def rows135 := rowsAt 135
+private def rows138 := rowsAt 138
+private def rows141 := rowsAt 141
+private def rows144 := rowsAt 144
+private def rows147 := rowsAt 147
+private def rows150 := rowsAt 150
+private def rows153 := rowsAt 153
+private def rows156 := rowsAt 156
+private def rows159 := rowsAt 159
+private def rows162 := rowsAt 162
+private def rows165 := rowsAt 165
+private def rows168 := rowsAt 168
+private def rows171 := rowsAt 171
+private def rows174 := rowsAt 174
+private def rows177 := rowsAt 177
+private def rows180 := rowsAt 180
+private def rows183 := rowsAt 183
+private def rows186 := rowsAt 186
+private def rows189 := rowsAt 189
+private def rows192 := rowsAt 192
+private def rows195 := rowsAt 195
+private def rows198 := rowsAt 198
+private def rows201 := rowsAt 201
+private def rows204 := rowsAt 204
+private def rows207 := rowsAt 207
+private def rows210 := rowsAt 210
+private def rows213 := rowsAt 213
+private def rows216 := rowsAt 216
+private def rows219 := rowsAt 219
+private def rows222 := rowsAt 222
+private def rows225 := rowsAt 225
+private def rows228 := rowsAt 228
+private def rows231 := rowsAt 231
+private def rows234 := rowsAt 234
+private def rows237 := rowsAt 237
+private def rows240 := rowsAt 240
+private def rows243 := rowsAt 243
+private def rows246 := rowsAt 246
+private def rows249 := rowsAt 249
+private def rows252 := rowsAt 252
+private def rows255 := rowsAt 255
+private def rows258 := rowsAt 258
+private def rows261 := rowsAt 261
 
 private lemma pairChecked {x y : Nat} (hx : x < 264) (hy : y < 264) : pairOK x y = true := by
   have pick {a len : Nat} (lo : a ≤ x) (hi : x < a+len)

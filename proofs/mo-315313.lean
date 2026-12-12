@@ -360,6 +360,9 @@ lemma quad_dvd (a b c x y n r s : ℤ) (hx : x%n=r) (hy : y%n=s)
 -- Each nonzero resultant for a coordinate or coordinate difference divides this constant.
 def resultantModulus : ℕ := 2^12 * 3^10 * 5^5 * 7^3 * 17 * 19 * 23 * 71
 
+lemma coeff {P : Prop}
+    (h : P := by exact Or.inl (by norm_num [resultantModulus])) : P := h
+
 lemma prime_avoids_resultant (p : ℕ) (hp : p.Prime) (h : 11<p)
     (h17 : p≠17) (h19 : p≠19) (h23 : p≠23) (h71 : p≠71) : ¬ p∣resultantModulus := by
   have small (q k : ℕ) (hq : 0<q) (hql : q≤11) : ¬ p∣q^k := by
@@ -617,39 +620,39 @@ lemma twoOpp (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : ℤ)
   have dInt : (3 : ℤ)∣d := quad_dvd 1 (-4) 6 x y 3 r s hx hy hdD
   have eInt : (3 : ℤ)∣e := quad_dvd 0 6 (-12) x y 3 r s hx hy heD
   have gInt : (3 : ℤ)∣g := quad_dvd (-1) (-2) 6 x y 3 r s hx hy hgD
-  have aNe0 : a ≠ 0 := hne 0 0 6 (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 3 (-12) 12 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne (-3) 12 (-18) (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne 1 (-4) 6 (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 0 6 (-12) (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne (-1) (-2) 6 (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne 0 0 6 coeff
+  have bNe0 : b ≠ 0 := hne 3 (-12) 12 coeff
+  have cNe0 : c ≠ 0 := hne (-3) 12 (-18) coeff
+  have dNe0 : d ≠ 0 := hne 1 (-4) 6 coeff
+  have eNe0 : e ≠ 0 := hne 0 6 (-12) coeff
+  have gNe0 : g ≠ 0 := hne (-1) (-2) 6 coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y 0 0 6 3 (-12) 12 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y 0 0 6 (-3) 12 (-18) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 3 (-12) 12 (-3) 12 (-18) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y 1 (-4) 6 0 6 (-12) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y 1 (-4) 6 (-1) (-2) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have eNeG : e ≠ g :=
     quad_diff_ne x y 0 6 (-12) (-1) (-2) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y 0 0 6 1 (-4) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y 0 0 6 0 6 (-12) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y 0 0 6 (-1) (-2) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 3 a b c d e g (by norm_num)
@@ -701,39 +704,39 @@ lemma twoPlus (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : ℤ
   have dInt : (3 : ℤ)∣d := quad_dvd 0 (-1) 4 x y 3 r s hx hy hdD
   have eInt : (3 : ℤ)∣e := quad_dvd 3 (-4) (-4) x y 3 r s hx hy heD
   have gInt : (3 : ℤ)∣g := quad_dvd (-3) 5 0 x y 3 r s hx hy hgD
-  have aNe0 : a ≠ 0 := hne 3 (-12) 12 (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne (-3) 15 (-12) (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne 0 (-3) 0 (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne 0 (-1) 4 (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 3 (-4) (-4) (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne (-3) 5 0 (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne 3 (-12) 12 coeff
+  have bNe0 : b ≠ 0 := hne (-3) 15 (-12) coeff
+  have cNe0 : c ≠ 0 := hne 0 (-3) 0 coeff
+  have dNe0 : d ≠ 0 := hne 0 (-1) 4 coeff
+  have eNe0 : e ≠ 0 := hne 3 (-4) (-4) coeff
+  have gNe0 : g ≠ 0 := hne (-3) 5 0 coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y 3 (-12) 12 (-3) 15 (-12) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y 3 (-12) 12 0 (-3) 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y (-3) 15 (-12) 0 (-3) 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y 0 (-1) 4 3 (-4) (-4) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y 0 (-1) 4 (-3) 5 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have eNeG : e ≠ g :=
     quad_diff_ne x y 3 (-4) (-4) (-3) 5 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y 3 (-12) 12 0 (-1) 4 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y 3 (-12) 12 3 (-4) (-4) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y 3 (-12) 12 (-3) 5 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 3 a b c d e g (by norm_num)
@@ -785,39 +788,39 @@ lemma twoMinus (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : �
   have dInt : (3 : ℤ)∣d := quad_dvd 1 (-5) 6 x y 3 r s hx hy hdD
   have eInt : (3 : ℤ)∣e := quad_dvd 0 8 (-10) x y 3 r s hx hy heD
   have gInt : (3 : ℤ)∣g := quad_dvd (-1) (-3) 4 x y 3 r s hx hy hgD
-  have aNe0 : a ≠ 0 := hne 0 0 6 (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 3 (-9) 0 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne (-3) 9 (-6) (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne 1 (-5) 6 (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 0 8 (-10) (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne (-1) (-3) 4 (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne 0 0 6 coeff
+  have bNe0 : b ≠ 0 := hne 3 (-9) 0 coeff
+  have cNe0 : c ≠ 0 := hne (-3) 9 (-6) coeff
+  have dNe0 : d ≠ 0 := hne 1 (-5) 6 coeff
+  have eNe0 : e ≠ 0 := hne 0 8 (-10) coeff
+  have gNe0 : g ≠ 0 := hne (-1) (-3) 4 coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y 0 0 6 3 (-9) 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y 0 0 6 (-3) 9 (-6) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 3 (-9) 0 (-3) 9 (-6) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y 1 (-5) 6 0 8 (-10) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y 1 (-5) 6 (-1) (-3) 4 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have eNeG : e ≠ g :=
     quad_diff_ne x y 0 8 (-10) (-1) (-3) 4 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y 0 0 6 1 (-5) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y 0 0 6 0 8 (-10) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y 0 0 6 (-1) (-3) 4 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 3 a b c d e g (by norm_num)
@@ -862,39 +865,39 @@ lemma threePos (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : �
   have dInt : (1 : ℤ)∣d := one_dvd _
   have eInt : (1 : ℤ)∣e := one_dvd _
   have gInt : (1 : ℤ)∣g := one_dvd _
-  have aNe0 : a ≠ 0 := hne 0 2 0 (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 1 (-4) 3 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne (-1) 2 (-3) (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne 0 1 (-3) (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 1 (-2) 3 (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne (-1) 1 0 (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne 0 2 0 coeff
+  have bNe0 : b ≠ 0 := hne 1 (-4) 3 coeff
+  have cNe0 : c ≠ 0 := hne (-1) 2 (-3) coeff
+  have dNe0 : d ≠ 0 := hne 0 1 (-3) coeff
+  have eNe0 : e ≠ 0 := hne 1 (-2) 3 coeff
+  have gNe0 : g ≠ 0 := hne (-1) 1 0 coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y 0 2 0 1 (-4) 3 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y 0 2 0 (-1) 2 (-3) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 1 (-4) 3 (-1) 2 (-3) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y 0 1 (-3) 1 (-2) 3 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y 0 1 (-3) (-1) 1 0 (by
       apply hne; exact Or.inr (by norm_num))
   have eNeG : e ≠ g :=
     quad_diff_ne x y 1 (-2) 3 (-1) 1 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y 0 2 0 0 1 (-3) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y 0 2 0 1 (-2) 3 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y 0 2 0 (-1) 1 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 1 a b c d e g (by norm_num)
@@ -938,39 +941,39 @@ lemma threeNeg (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : �
   have dInt : (1 : ℤ)∣d := one_dvd _
   have eInt : (1 : ℤ)∣e := one_dvd _
   have gInt : (1 : ℤ)∣g := one_dvd _
-  have aNe0 : a ≠ 0 := hne 0 2 0 (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 1 (-4) 3 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne (-1) 2 (-3) (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne (-1) 1 0 (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 1 (-2) 3 (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne 0 1 (-3) (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne 0 2 0 coeff
+  have bNe0 : b ≠ 0 := hne 1 (-4) 3 coeff
+  have cNe0 : c ≠ 0 := hne (-1) 2 (-3) coeff
+  have dNe0 : d ≠ 0 := hne (-1) 1 0 coeff
+  have eNe0 : e ≠ 0 := hne 1 (-2) 3 coeff
+  have gNe0 : g ≠ 0 := hne 0 1 (-3) coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y 0 2 0 1 (-4) 3 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y 0 2 0 (-1) 2 (-3) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 1 (-4) 3 (-1) 2 (-3) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y (-1) 1 0 1 (-2) 3 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y (-1) 1 0 0 1 (-3) (by
       apply hne; exact Or.inr (by norm_num))
   have eNeG : e ≠ g :=
     quad_diff_ne x y 1 (-2) 3 0 1 (-3) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y 0 2 0 (-1) 1 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y 0 2 0 1 (-2) 3 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y 0 2 0 0 1 (-3) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 1 a b c d e g (by norm_num)
@@ -1015,39 +1018,39 @@ lemma sixNegLow (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : �
   have dInt : (1 : ℤ)∣d := one_dvd _
   have eInt : (1 : ℤ)∣e := one_dvd _
   have gInt : (1 : ℤ)∣g := one_dvd _
-  have aNe0 : a ≠ 0 := hne (-3) 8 (-4) (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 1 (-4) 5 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne 2 (-4) (-1) (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne (-3) 11 (-6) (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 1 (-4) 0 (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne 2 (-7) 6 (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne (-3) 8 (-4) coeff
+  have bNe0 : b ≠ 0 := hne 1 (-4) 5 coeff
+  have cNe0 : c ≠ 0 := hne 2 (-4) (-1) coeff
+  have dNe0 : d ≠ 0 := hne (-3) 11 (-6) coeff
+  have eNe0 : e ≠ 0 := hne 1 (-4) 0 coeff
+  have gNe0 : g ≠ 0 := hne 2 (-7) 6 coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y (-3) 8 (-4) 1 (-4) 5 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y (-3) 8 (-4) 2 (-4) (-1) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 1 (-4) 5 2 (-4) (-1) (by
       apply hne; exact Or.inr (by norm_num))
   have dNeE : d ≠ e :=
     quad_diff_ne x y (-3) 11 (-6) 1 (-4) 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y (-3) 11 (-6) 2 (-7) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have eNeG : e ≠ g :=
     quad_diff_ne x y 1 (-4) 0 2 (-7) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y (-3) 8 (-4) (-3) 11 (-6) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y (-3) 8 (-4) 1 (-4) 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y (-3) 8 (-4) 2 (-7) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 1 a b c d e g (by norm_num)
@@ -1099,39 +1102,39 @@ lemma sixNegHigh (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : 
   have dInt : (2 : ℤ)∣d := quad_dvd (-5) 17 (-12) x y 2 r s hx hy hdD
   have eInt : (2 : ℤ)∣e := quad_dvd 2 (-10) 12 x y 2 r s hx hy heD
   have gInt : (2 : ℤ)∣g := quad_dvd 3 (-7) 0 x y 2 r s hx hy hgD
-  have aNe0 : a ≠ 0 := hne (-12) 55 (-63) (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 2 (-5) 3 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne 10 (-50) 60 (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne (-5) 17 (-12) (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 2 (-10) 12 (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne 3 (-7) 0 (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne (-12) 55 (-63) coeff
+  have bNe0 : b ≠ 0 := hne 2 (-5) 3 coeff
+  have cNe0 : c ≠ 0 := hne 10 (-50) 60 coeff
+  have dNe0 : d ≠ 0 := hne (-5) 17 (-12) coeff
+  have eNe0 : e ≠ 0 := hne 2 (-10) 12 coeff
+  have gNe0 : g ≠ 0 := hne 3 (-7) 0 coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y (-12) 55 (-63) 2 (-5) 3 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y (-12) 55 (-63) 10 (-50) 60 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 2 (-5) 3 10 (-50) 60 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y (-5) 17 (-12) 2 (-10) 12 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y (-5) 17 (-12) 3 (-7) 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have eNeG : e ≠ g :=
     quad_diff_ne x y 2 (-10) 12 3 (-7) 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y (-12) 55 (-63) (-5) 17 (-12) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y (-12) 55 (-63) 2 (-10) 12 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y (-12) 55 (-63) 3 (-7) 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 2 a b c d e g (by norm_num)
@@ -1176,39 +1179,39 @@ lemma sixPosMid (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : �
   have dInt : (1 : ℤ)∣d := one_dvd _
   have eInt : (1 : ℤ)∣e := one_dvd _
   have gInt : (1 : ℤ)∣g := one_dvd _
-  have aNe0 : a ≠ 0 := hne (-4) 25 (-36) (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 1 (-8) 12 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne 3 (-17) 24 (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne (-3) 20 (-32) (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 1 (-10) 19 (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne 2 (-10) 13 (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne (-4) 25 (-36) coeff
+  have bNe0 : b ≠ 0 := hne 1 (-8) 12 coeff
+  have cNe0 : c ≠ 0 := hne 3 (-17) 24 coeff
+  have dNe0 : d ≠ 0 := hne (-3) 20 (-32) coeff
+  have eNe0 : e ≠ 0 := hne 1 (-10) 19 coeff
+  have gNe0 : g ≠ 0 := hne 2 (-10) 13 coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y (-4) 25 (-36) 1 (-8) 12 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y (-4) 25 (-36) 3 (-17) 24 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 1 (-8) 12 3 (-17) 24 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y (-3) 20 (-32) 1 (-10) 19 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y (-3) 20 (-32) 2 (-10) 13 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have eNeG : e ≠ g :=
     quad_diff_ne x y 1 (-10) 19 2 (-10) 13 (by
       apply hne; exact Or.inr (by norm_num))
   have aNeD : a ≠ d :=
     quad_diff_ne x y (-4) 25 (-36) (-3) 20 (-32) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y (-4) 25 (-36) 1 (-10) 19 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y (-4) 25 (-36) 2 (-10) 13 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 1 a b c d e g (by norm_num)
@@ -1260,39 +1263,39 @@ lemma sixPosSame (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : 
   have dInt : (3 : ℤ)∣d := quad_dvd (-2) 2 6 x y 3 r s hx hy hdD
   have eInt : (3 : ℤ)∣e := quad_dvd 1 (-4) 6 x y 3 r s hx hy heD
   have gInt : (3 : ℤ)∣g := quad_dvd 1 2 (-12) x y 3 r s hx hy hgD
-  have aNe0 : a ≠ 0 := hne (-3) 12 (-18) (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 0 3 0 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne 3 (-15) 18 (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne (-2) 2 6 (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 1 (-4) 6 (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne 1 2 (-12) (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne (-3) 12 (-18) coeff
+  have bNe0 : b ≠ 0 := hne 0 3 0 coeff
+  have cNe0 : c ≠ 0 := hne 3 (-15) 18 coeff
+  have dNe0 : d ≠ 0 := hne (-2) 2 6 coeff
+  have eNe0 : e ≠ 0 := hne 1 (-4) 6 coeff
+  have gNe0 : g ≠ 0 := hne 1 2 (-12) coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y (-3) 12 (-18) 0 3 0 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y (-3) 12 (-18) 3 (-15) 18 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 0 3 0 3 (-15) 18 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y (-2) 2 6 1 (-4) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y (-2) 2 6 1 2 (-12) (by
       apply hne; exact Or.inr (by norm_num))
   have eNeG : e ≠ g :=
     quad_diff_ne x y 1 (-4) 6 1 2 (-12) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y (-3) 12 (-18) (-2) 2 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y (-3) 12 (-18) 1 (-4) 6 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y (-3) 12 (-18) 1 2 (-12) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 3 a b c d e g (by norm_num)
@@ -1344,39 +1347,39 @@ lemma sixPosZero (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : 
   have dInt : (3 : ℤ)∣d := quad_dvd (-3) 20 (-32) x y 3 r s hx hy hdD
   have eInt : (3 : ℤ)∣e := quad_dvd 0 5 (-10) x y 3 r s hx hy heD
   have gInt : (3 : ℤ)∣g := quad_dvd 3 (-25) 42 x y 3 r s hx hy hgD
-  have aNe0 : a ≠ 0 := hne (-3) 12 0 (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 0 3 (-18) (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne 3 (-15) 18 (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne (-3) 20 (-32) (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 0 5 (-10) (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne 3 (-25) 42 (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne (-3) 12 0 coeff
+  have bNe0 : b ≠ 0 := hne 0 3 (-18) coeff
+  have cNe0 : c ≠ 0 := hne 3 (-15) 18 coeff
+  have dNe0 : d ≠ 0 := hne (-3) 20 (-32) coeff
+  have eNe0 : e ≠ 0 := hne 0 5 (-10) coeff
+  have gNe0 : g ≠ 0 := hne 3 (-25) 42 coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y (-3) 12 0 0 3 (-18) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y (-3) 12 0 3 (-15) 18 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 0 3 (-18) 3 (-15) 18 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y (-3) 20 (-32) 0 5 (-10) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y (-3) 20 (-32) 3 (-25) 42 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have eNeG : e ≠ g :=
     quad_diff_ne x y 0 5 (-10) 3 (-25) 42 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y (-3) 12 0 (-3) 20 (-32) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y (-3) 12 0 0 5 (-10) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y (-3) 12 0 3 (-25) 42 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 3 a b c d e g (by norm_num)
@@ -1428,39 +1431,39 @@ lemma sixPosOpp (p : ℕ) (hp : p.Prime) (hpM : ¬p∣resultantModulus) (x y : �
   have dInt : (6 : ℤ)∣d := quad_dvd (-4) (-10) 24 x y 6 r s hx hy hdD
   have eInt : (6 : ℤ)∣e := quad_dvd 2 (-4) 12 x y 6 r s hx hy heD
   have gInt : (6 : ℤ)∣g := quad_dvd 2 14 (-36) x y 6 r s hx hy hgD
-  have aNe0 : a ≠ 0 := hne (-6) 12 (-36) (Or.inl (by norm_num [resultantModulus]))
-  have bNe0 : b ≠ 0 := hne 0 3 27 (Or.inl (by norm_num [resultantModulus]))
-  have cNe0 : c ≠ 0 := hne 6 (-15) 9 (Or.inl (by norm_num [resultantModulus]))
-  have dNe0 : d ≠ 0 := hne (-4) (-10) 24 (Or.inl (by norm_num [resultantModulus]))
-  have eNe0 : e ≠ 0 := hne 2 (-4) 12 (Or.inl (by norm_num [resultantModulus]))
-  have gNe0 : g ≠ 0 := hne 2 14 (-36) (Or.inl (by norm_num [resultantModulus]))
+  have aNe0 : a ≠ 0 := hne (-6) 12 (-36) coeff
+  have bNe0 : b ≠ 0 := hne 0 3 27 coeff
+  have cNe0 : c ≠ 0 := hne 6 (-15) 9 coeff
+  have dNe0 : d ≠ 0 := hne (-4) (-10) 24 coeff
+  have eNe0 : e ≠ 0 := hne 2 (-4) 12 coeff
+  have gNe0 : g ≠ 0 := hne 2 14 (-36) coeff
   have aNeB : a ≠ b :=
     quad_diff_ne x y (-6) 12 (-36) 0 3 27 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeC : a ≠ c :=
     quad_diff_ne x y (-6) 12 (-36) 6 (-15) 9 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have bNeC : b ≠ c :=
     quad_diff_ne x y 0 3 27 6 (-15) 9 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeE : d ≠ e :=
     quad_diff_ne x y (-4) (-10) 24 2 (-4) 12 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have dNeG : d ≠ g :=
     quad_diff_ne x y (-4) (-10) 24 2 14 (-36) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have eNeG : e ≠ g :=
     quad_diff_ne x y 2 (-4) 12 2 14 (-36) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeD : a ≠ d :=
     quad_diff_ne x y (-6) 12 (-36) (-4) (-10) 24 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeE : a ≠ e :=
     quad_diff_ne x y (-6) 12 (-36) 2 (-4) 12 (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have aNeG : a ≠ g :=
     quad_diff_ne x y (-6) 12 (-36) 2 14 (-36) (by
-      apply hne; exact Or.inl (by norm_num [resultantModulus]))
+      apply hne; exact coeff)
   have hs : a+b+c=0 := by dsimp [a,b,c,quad]; ring
   have ht : d+e+g=0 := by dsimp [d,e,g,quad]; ring
   refine scaledCollision p hp 6 a b c d e g (by norm_num)
