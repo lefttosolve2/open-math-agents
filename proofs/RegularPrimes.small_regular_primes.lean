@@ -1,5 +1,9 @@
 import FormalConjectures.Wikipedia.RegularPrimes
 import Mathlib
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 100000 in
+section
 /- Adapted from Brasca et al.,KummerCriterion (d6f2d561) and flt-regular (44c57d47),Apache-2.0. -/
 namespace SReg.Cert
 abbrev V:=List ℤ
@@ -59,23 +63,11 @@ end OneTable
 end SReg.Cert
 section
 namespace SReg.Cert.OneTable
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def digits (r w: ℕ) : ℕ → List ℤ | 0 => [] | n+1 => (w % r: ℕ) :: digits r (w/r) n
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def unpack (p: ℕ) (z: ℕ × ℕ × ℕ) : V:=let a:=digits z.2.1 z.2.2 ((p+1)/2); a ++ a.tail.reverse
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def rows17: List (ℕ × ℕ × ℕ):=[(16,3,19558),(17,5,20499)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def rows19: List (ℕ × ℕ × ℕ):=[(19,5,9663875),(37,3,7655),(113,2,468)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def rows23: List (ℕ × ℕ × ℕ):=[(23,3,226354),(47,3,239477),(137,2,13),(139,2,3721),(229,2,121),(277,2,3639),(367,3,205691),(461,3,262802),(599,4,9864539),(643,3,377985),(691,3,272011),(827,2,152),(829,3,264001)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def g0: List (ℕ × ℕ × ℕ):=[(16384,3,2),(289,3,7200696),(29,3,7174459),(1681,2,4270)]
 def g4: List (ℕ × ℕ × ℕ):=[(59,3,22964),(24649,5,28991206275),(173,2,16374),(233,3,2311704)]
 def g8: List (ℕ × ℕ × ℕ):=[(347,3,7234230),(349,2,12372),(463,3,7176560),(521,2,12141)]
@@ -182,8 +174,6 @@ def u49:=u46++u47
 def u50:=u48++u45
 def u51:=u49++u50
 def rows29:=u51
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 abbrev R31s:=List (ℕ × ℕ × ℕ)
 def c0: R31s:=[(32,2,15932),(125,9,322140808376),(31,3,21483994),(50653,2,5223)]
 def c4: R31s:=[(61,37,9526826812918556590350),(311,3,21347033),(373,3,35281777),(433,3,23117319)]
@@ -461,180 +451,64 @@ end SReg.Cert.OneTable
 end
 section
 namespace SReg.Cert.OneTable
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def valid (p: ℕ) (r: ℕ × ℕ × ℕ):=good p r.1 (unpack p r)
 lemma J {f : Row → Bool} {a b : List Row} (x : a.all f = true) (y : b.all f = true) : (a++b).all f = true:=by simp only [List.all_append,x,y,Bool.and_self]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem all17: rows17.all (valid 17):= by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem all19: rows19.all (valid 19):= by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem all23: rows23.all (valid 23):= by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg0:=show g0.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg4:=show g4.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg8:=show g8.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg12:=show g12.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg16:=show g16.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg20:=show g20.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg24:=show g24.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg28:=show g28.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg32:=show g32.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg36:=show g36.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg40:=show g40.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg44:=show g44.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg48:=show g48.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg52:=show g52.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg56:=show g56.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg60:=show g60.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg64:=show g64.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg68:=show g68.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg72:=show g72.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg76:=show g76.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg80:=show g80.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg84:=show g84.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg88:=show g88.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg92:=show g92.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg96:=show g96.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg100:=show g100.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg104:=show g104.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg108:=show g108.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg112:=show g112.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg116:=show g116.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg120:=show g120.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg124:=show g124.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg128:=show g128.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg132:=show g132.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg136:=show g136.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg140:=show g140.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg144:=show g144.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg148:=show g148.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg152:=show g152.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg156:=show g156.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg160:=show g160.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg164:=show g164.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg168:=show g168.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg172:=show g172.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg176:=show g176.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg180:=show g180.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg184:=show g184.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg188:=show g188.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg192:=show g192.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg196:=show g196.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg200:=show g200.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg204:=show g204.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def okg208:=show g208.all (valid 29) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def Hu0:=@J (valid 29) g0 g4 okg0 okg4
 def Hu1:=@J (valid 29) g8 g12 okg8 okg12
 def Hu2:=@J (valid 29) g16 g20 okg16 okg20
@@ -688,416 +562,142 @@ def Hu49:=@J (valid 29) u46 u47 Hu46 Hu47
 def Hu50:=@J (valid 29) u48 u45 Hu48 Hu45
 def Hu51:=@J (valid 29) u49 u50 Hu49 Hu50
 theorem all29: rows29.all (valid 29):=Hu51
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h0:=show c0.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h4:=show c4.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h8:=show c8.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h12:=show c12.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h16:=show c16.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h20:=show c20.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h24:=show c24.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h28:=show c28.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h32:=show c32.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h36:=show c36.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h40:=show c40.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h44:=show c44.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h48:=show c48.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h52:=show c52.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h56:=show c56.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h60:=show c60.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h64:=show c64.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h68:=show c68.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h72:=show c72.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h76:=show c76.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h80:=show c80.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h84:=show c84.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h88:=show c88.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h92:=show c92.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h96:=show c96.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h100:=show c100.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h104:=show c104.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h108:=show c108.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h112:=show c112.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h116:=show c116.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h120:=show c120.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h124:=show c124.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h128:=show c128.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h132:=show c132.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h136:=show c136.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h140:=show c140.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h144:=show c144.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h148:=show c148.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h152:=show c152.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h156:=show c156.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h160:=show c160.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h164:=show c164.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h168:=show c168.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h172:=show c172.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h176:=show c176.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h180:=show c180.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h184:=show c184.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h188:=show c188.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h192:=show c192.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h196:=show c196.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h200:=show c200.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h204:=show c204.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h208:=show c208.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h212:=show c212.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h216:=show c216.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h220:=show c220.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h224:=show c224.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h228:=show c228.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h232:=show c232.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h236:=show c236.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h240:=show c240.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h244:=show c244.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h248:=show c248.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h252:=show c252.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h256:=show c256.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h260:=show c260.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h264:=show c264.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h268:=show c268.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h272:=show c272.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h276:=show c276.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h280:=show c280.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h284:=show c284.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h288:=show c288.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h292:=show c292.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h296:=show c296.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h300:=show c300.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h304:=show c304.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h308:=show c308.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h312:=show c312.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h316:=show c316.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h320:=show c320.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h324:=show c324.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h328:=show c328.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h332:=show c332.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h336:=show c336.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h340:=show c340.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h344:=show c344.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h348:=show c348.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h352:=show c352.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h356:=show c356.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h360:=show c360.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h364:=show c364.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h368:=show c368.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h372:=show c372.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h376:=show c376.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h380:=show c380.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h384:=show c384.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h388:=show c388.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h392:=show c392.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h396:=show c396.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h400:=show c400.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h404:=show c404.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h408:=show c408.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h412:=show c412.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h416:=show c416.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h420:=show c420.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h424:=show c424.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h428:=show c428.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h432:=show c432.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h436:=show c436.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h440:=show c440.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h444:=show c444.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h448:=show c448.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h452:=show c452.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h456:=show c456.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h460:=show c460.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h464:=show c464.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h468:=show c468.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h472:=show c472.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h476:=show c476.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h480:=show c480.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h484:=show c484.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h488:=show c488.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h492:=show c492.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h496:=show c496.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h500:=show c500.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h504:=show c504.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h508:=show c508.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h512:=show c512.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h516:=show c516.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h520:=show c520.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h524:=show c524.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h528:=show c528.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h532:=show c532.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h536:=show c536.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def h540:=show c540.all (valid 31) from by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def Hw0:=@J (valid 31) c0 c4 h0 h4
 def Hw1:=@J (valid 31) c8 c12 h8 h12
 def Hw2:=@J (valid 31) c16 c20 h16 h20
@@ -1238,8 +838,6 @@ end SReg.Cert.OneTable
 end
 section
 namespace SReg.Cert.OneTable
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem cover17 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 49) (hh: q = 17 ∨ (q: ZMod 17)^(f*2)=1) : covers rows17 q (q^f):= by
   letI: Fact (Nat.Prime 17):=⟨by decide⟩
   have hle:=Nat.le_self_pow hf.ne' q
@@ -1262,8 +860,6 @@ theorem cover17 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 49) (hh: q = 17
     have hb: f < 6:= by by_contra! hh; have:=(Nat.pow_le_pow_left hq.two_le 6).trans (Nat.pow_le_pow_right hq.pos hh); omega
     have C: ∀ a: Fin 8,a.val.Prime → ∀ b: Fin 6,1 < b.val → a.val^b.val < 49 → (a.val: ZMod 17)^(b.val*2)=1 → covers rows17 a.val (a.val^b.val):= by decide +kernel
     exact C ⟨q,ha⟩ hq ⟨f,hb⟩ (by change 1 < f; omega) hlt hs
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem cover19 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 123) (hh: q = 19 ∨ (q: ZMod 19)^(f*2)=1) : covers rows19 q (q^f):= by
   letI: Fact (Nat.Prime 19):=⟨by decide⟩
   have hle:=Nat.le_self_pow hf.ne' q
@@ -1286,8 +882,6 @@ theorem cover19 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 123) (hh: q = 1
     have hb: f < 7:= by by_contra! hh; have:=(Nat.pow_le_pow_left hq.two_le 7).trans (Nat.pow_le_pow_right hq.pos hh); omega
     have C: ∀ a: Fin 12,a.val.Prime → ∀ b: Fin 7,1 < b.val → a.val^b.val < 123 → (a.val: ZMod 19)^(b.val*2)=1 → covers rows19 a.val (a.val^b.val):= by decide +kernel
     exact C ⟨q,ha⟩ hq ⟨f,hb⟩ (by change 1 < f; omega) hlt hs
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem cover23 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 901) (hh: q = 23 ∨ (q: ZMod 23)^(f*2)=1) : covers rows23 q (q^f):= by
   letI: Fact (Nat.Prime 23):=⟨by decide⟩
   have hle:=Nat.le_self_pow hf.ne' q
@@ -1310,8 +904,6 @@ theorem cover23 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 901) (hh: q = 2
     have hb: f < 10:= by by_contra! hh; have:=(Nat.pow_le_pow_left hq.two_le 10).trans (Nat.pow_le_pow_right hq.pos hh); omega
     have C: ∀ a: Fin 31,a.val.Prime → ∀ b: Fin 10,1 < b.val → a.val^b.val < 901 → (a.val: ZMod 23)^(b.val*2)=1 → covers rows23 a.val (a.val^b.val):= by decide +kernel
     exact C ⟨q,ha⟩ hq ⟨f,hb⟩ (by change 1 < f; omega) hlt hs
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def rp396 (rs: List Row) (i q n: ℕ) : Bool:=match rs[i]? with
   | some r => decide (q ∣ r.1 ∧ r.1 ≤ n)
   | none => false
@@ -1340,26 +932,17 @@ lemma rp398 {rs: List Row} {p B n: ℕ} {ds: List ℕ} (h: sieveOK rs p B n ds) 
       rw [Nat.mul_succ] at hp hb ⊢
       simpa only [Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using ih (n:=n+p) ht (j:=j) (by simpa using hj) (by simpa only [Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using hp) (by simpa only [Nat.add_assoc,Nat.add_left_comm,Nat.add_comm] using hb)
 def rp399: List ℕ:=[0,4,9,4,6,4,10,4,15,4,6,4,19,4,22,4,6,4,25,4,14,4,6,4,34,4,10,4,6,4,26,4,29,4,6,4,10,4,31,4,6,4,46,4,35,4,6,4,14,4,37,4,6,4,39,4,10,4,6,4,41,4,14,4,6,4,10,4,45,4,6,4,51,4,38,4,6,4,62,4,22,4,6,4,57,4,10,4,6,4,14,4,34,4,6,4,10,4,63,4,6,4,22,4,14,4,6,4,26,4,67,4,6,4,69,4,10,4,6,4,118,4,71,4,6,4,10,4,94,4,6,4,14,4,26,4,6,4,79,4,62,4,6,4,81,4,10,4,6,4,38,4,85,4,6,4,10,4,89,4,6,4,74,4,134,4,6,4,22,4,97,4,6,4,14,4,10,4,6,4,46,4,101,4,6,4,10,4,14,4,6,4,105,4,34,4,6,4,111,4,113,4,6,4,122,4,10,4,6,4,119,4,22,4,6,4,10,4,123,4,6,4,94,4,146,4,6,4,34,4,14,4,6,4,22,4,10,4,6,4,131,4,133,4,6,4,10,4,135,4,6,4,139,4,106,4,6,4,14,4,143,4,6,4,26,4,10,4,6,4,82,4,14,4,6,4,10,4,22,4,6,4,147,4,149,4,6,4,153,4,26,4,6,4,157,4,10,4,6,4,14,4,38,4,6,4,10,4,163,4,6,4,165,4,14,4,6,4,46,4,169,4,6,4,173,4,10,4,6,4,34,4,177,4,6,4,10,4,181,4,6,4,14,4,22,4,6,4,187,4,189,4,6,4,191,4,10,4,6,4,106,4,193,4,6,4,10,4,26,4,6,4,199,4,201,4,6,4,38,4,206,4,6,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp400: sieveOK rows29 29 25131 1 rp399:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp401 (j: ℕ) (lo: 0 ≤ j) (hi: j < 384) (hp: (29*j+1).Prime) (hb: 29*j+1 < 25131) : covers rows29 (29*j+1) (29*j+1):= by
   have he: 1+29*(j-0) = 29*j+1:= by omega
   exact he ▸ rp398 rp400 (j:=j-0) (by change j-0 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp402: List ℕ:=[14,4,10,4,6,4,207,4,209,4,6,4,10,4,14,4,6,4,178,4,215,4,6,4,219,4,22,4,6,4,221,4,10,4,6,4,26,4,223,4,6,4,10,4,225,4,6,4,22,4,82,4,6,4,229,4,14,4,6,4,158,4,10,4,6,4,62,4,233,4,6,4,10,4,74,4,6,4,239,4,241,4,6,4,14,4,86,4,6,4,118,4,10,4,6,4,247,4,14,4,6,4,10,4,249,4,6,4,38,4,251,4,6,4,22,4,34,4,6,4,94,4,10,4,6,4,14,4,62,4,6,4,10,4,166,4,6,4,259,4,14,4,6,4,261,4,38,4,6,4,34,4,10,4,6,4,267,4,22,4,6,4,10,4,46,4,6,4,14,4,271,4,6,4,273,4,218,4,6,4,22,4,10,4,6,4,122,4,106,4,6,4,10,4,279,4,6,4,281,4,283,4,6,4,287,4,142,4,6,4,14,4,10,4,6,4,293,4,26,4,6,4,10,4,14,4,6,4,299,4,301,4,6,4,307,4,309,4,6,4,311,4,10,4,6,4,22,4,317,4,6,4,10,4,321,4,6,4,86,4,38,4,6,4,325,4,14,4,6,4,26,4,10,4,6,4,331,4,146,4,6,4,10,4,333,4,6,4,337,4,22,4,6,4,14,4,26,4,6,4,166,4,10,4,6,4,345,4,14,4,6,4,10,4,62,4,6,4,351,4,34,4,6,4,353,4,118,4,6,4,355,4,10,4,6,4,14,4,359,4,6,4,10,4,86,4,6,4,26,4,14,4,6,4,34,4,22,4,6,4,369,4,10,4,6,4,371,4,226,4,6,4,10,4,26,4,6,4,14,4,375,4,6,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp403: sieveOK rows29 29 25131 11137 rp402:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp404 (j: ℕ) (lo: 384 ≤ j) (hi: j < 768) (hp: (29*j+1).Prime) (hb: 29*j+1 < 25131) : covers rows29 (29*j+1) (29*j+1):= by
   have he: 11137+29*(j-384) = 29*j+1:= by omega
   exact he ▸ rp398 rp403 (j:=j-384) (by change j-384 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp405: List ℕ:=[379,4,274,4,6,4,381,4,10,4,6,4,385,4,387,4,6,4,10,4,389,4,6,4,206,4,391,4,6,4,393,4,395,4,6,4,14,4,10,4,6,4,26,4,399,4,6,4,10,4,14,4,6,4,62,4,46,4,6,4,22,4,403,4,6,4,38,4,10,4,6,4,34,4,407,4,6,4,10,4,411,4,6,4,413,4,415,4,6,4,298,4,14,4,6,4,417,4,10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp406: sieveOK rows29 29 25131 22273 rp405:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp407 (j: ℕ) (lo: 768 ≤ j) (hi: j < 867) (hp: (29*j+1).Prime) (hb: 29*j+1 < 25131) : covers rows29 (29*j+1) (29*j+1):= by
   have he: 22273+29*(j-768) = 29*j+1:= by omega
   exact he ▸ rp398 rp406 (j:=j-768) (by change j-768 < 99; omega) (he.symm ▸ hp) (he.symm ▸ hb)
@@ -1372,26 +955,17 @@ theorem rp409 (j: ℕ) (lo: 0 ≤ j) (hi: j < 867) (hp: (29*j+1).Prime) (hb: 29*
   · exact rp408 j lo h hp hb
   · exact rp407 j (by omega) hi hp hb
 def rp410: List ℕ:=[4,6,4,10,4,13,4,6,4,34,4,17,4,6,4,21,4,23,4,6,4,14,4,10,4,6,4,27,4,22,4,6,4,10,4,14,4,6,4,38,4,33,4,6,4,62,4,26,4,6,4,22,4,10,4,6,4,82,4,74,4,6,4,10,4,43,4,6,4,47,4,49,4,6,4,53,4,14,4,6,4,55,4,10,4,6,4,59,4,61,4,6,4,10,4,22,4,6,4,26,4,65,4,6,4,14,4,62,4,6,4,34,4,10,4,6,4,22,4,14,4,6,4,10,4,26,4,6,4,73,4,86,4,6,4,75,4,77,4,6,4,46,4,10,4,6,4,14,4,83,4,6,4,10,4,87,4,6,4,91,4,14,4,6,4,93,4,95,4,6,4,99,4,10,4,6,4,26,4,34,4,6,4,10,4,103,4,6,4,14,4,38,4,6,4,107,4,109,4,6,4,115,4,10,4,6,4,74,4,117,4,6,4,10,4,121,4,6,4,125,4,82,4,6,4,127,4,22,4,6,4,14,4,10,4,6,4,134,4,129,4,6,4,10,4,14,4,6,4,22,4,137,4,6,4,26,4,141,4,6,4,142,4,10,4,6,4,38,4,145,4,6,4,10,4,106,4,6,4,46,4,26,4,6,4,151,4,14,4,6,4,155,4,10,4,6,4,159,4,161,4,6,4,10,4,38,4,6,4,178,4,166,4,6,4,14,4,167,4,6,4,171,4,10,4,6,4,175,4,14,4,6,4,10,4,179,4,6,4,183,4,94,4,6,4,158,4,185,4,6,4,118,4,10,4,6,4,14,4,22,4,6,4,10,4,195,4,6,4,197,4,14,4,6,4,203,4,194,4,6,4,22,4,10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp411: sieveOK rows29 29 25131 28 rp410:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp412 (j: ℕ) (lo: 0 ≤ j) (hi: j < 384) (hp: (29*j+28).Prime) (hb: 29*j+28 < 25131) : covers rows29 (29*j+28) (29*j+28):= by
   have he: 28+29*(j-0) = 29*j+28:= by omega
   exact he ▸ rp398 rp411 (j:=j-0) (by change j-0 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp413: List ℕ:=[4,6,4,205,4,86,4,6,4,10,4,211,4,6,4,14,4,213,4,6,4,122,4,217,4,6,4,26,4,10,4,6,4,34,4,38,4,6,4,10,4,22,4,6,4,74,4,227,4,6,4,94,4,26,4,6,4,14,4,10,4,6,4,22,4,231,4,6,4,10,4,14,4,6,4,235,4,237,4,6,4,243,4,82,4,6,4,245,4,10,4,6,4,166,4,62,4,6,4,10,4,34,4,6,4,26,4,22,4,6,4,38,4,14,4,6,4,253,4,10,4,6,4,255,4,46,4,6,4,10,4,26,4,6,4,34,4,257,4,6,4,14,4,122,4,6,4,263,4,10,4,6,4,265,4,14,4,6,4,10,4,142,4,6,4,82,4,269,4,6,4,46,4,22,4,6,4,86,4,10,4,6,4,14,4,275,4,6,4,10,4,277,4,6,4,22,4,14,4,6,4,285,4,34,4,6,4,289,4,10,4,6,4,291,4,254,4,6,4,10,4,295,4,6,4,14,4,297,4,6,4,303,4,305,4,6,4,34,4,10,4,6,4,313,4,315,4,6,4,10,4,319,4,6,4,134,4,323,4,6,4,22,4,38,4,6,4,14,4,10,4,6,4,327,4,329,4,6,4,10,4,14,4,6,4,335,4,26,4,6,4,339,4,341,4,6,4,343,4,10,4,6,4,142,4,22,4,6,4,10,4,347,4,6,4,106,4,349,4,6,4,118,4,14,4,6,4,22,4,10,4,6,4,94,4,357,4,6,4,10,4,74,4,6,4,361,4,363,4,6,4,14,4,365,4,6,4,367,4,10,4,6,4,218,4,14,4,6,4,10,4,22,4,6,4,373,4,38,4,6,4,194,4,377]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp414: sieveOK rows29 29 25131 11164 rp413:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp415 (j: ℕ) (lo: 384 ≤ j) (hi: j < 768) (hp: (29*j+28).Prime) (hb: 29*j+28 < 25131) : covers rows29 (29*j+28) (29*j+28):= by
   have he: 11164+29*(j-384) = 29*j+28:= by omega
   exact he ▸ rp398 rp414 (j:=j-384) (by change j-384 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp416: List ℕ:=[4,6,4,122,4,10,4,6,4,14,4,383,4,6,4,10,4,46,4,6,4,62,4,14,4,6,4,82,4,146,4,6,4,26,4,10,4,6,4,397,4,166,4,6,4,10,4,401,4,6,4,14,4,22,4,6,4,34,4,26,4,6,4,46,4,10,4,6,4,38,4,405,4,6,4,10,4,409,4,6,4,314,4,62,4,6,4,206,4,278,4,6,4,14,4,10,4,6,0]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp417: sieveOK rows29 29 25131 22300 rp416:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp418 (j: ℕ) (lo: 768 ≤ j) (hi: j < 867) (hp: (29*j+28).Prime) (hb: 29*j+28 < 25131) : covers rows29 (29*j+28) (29*j+28):= by
   have he: 22300+29*(j-768) = 29*j+28:= by omega
   exact he ▸ rp398 rp417 (j:=j-768) (by change j-768 < 99; omega) (he.symm ▸ hp) (he.symm ▸ hb)
@@ -1404,58 +978,37 @@ theorem rp420 (j: ℕ) (lo: 0 ≤ j) (hi: j < 867) (hp: (29*j+28).Prime) (hb: 29
   · exact rp419 j lo h hp hb
   · exact rp418 j (by omega) hi hp hb
 def rp421: List ℕ:=[0,4,6,4,10,4,22,4,6,4,11,4,13,4,6,4,14,4,26,4,6,4,21,4,10,4,6,4,22,4,14,4,6,4,10,4,29,4,6,4,34,4,33,4,6,4,35,4,39,4,6,4,43,4,10,4,6,4,14,4,45,4,6,4,10,4,46,4,6,4,26,4,14,4,6,4,49,4,82,4,6,4,53,4,10,4,6,4,55,4,59,4,6,4,10,4,26,4,6,4,14,4,65,4,6,4,38,4,34,4,6,4,46,4,10,4,6,4,71,4,122,4,6,4,10,4,75,4,6,4,58,4,81,4,6,4,85,4,22,4,6,4,14,4,10,4,6,4,26,4,93,4,6,4,10,4,14,4,6,4,22,4,97,4,6,4,99,4,101,4,6,4,103,4,10,4,6,4,107,4,109,4,6,4,10,4,146,4,6,4,86,4,115,4,6,4,118,4,14,4,6,4,119,4,10,4,6,4,123,4,34,4,6,4,10,4,74,4,6,4,38,4,127,4,6,4,14,4,129,4,6,4,133,4,10,4,6,4,94,4,14,4,6,4,10,4,58,4,6,4,46,4,26,4,6,4,141,4,38,4,6,4,145,4,10,4,6,4,14,4,22,4,6,4,10,4,86,4,6,4,151,4,14,4,6,4,157,4,159,4,6,4,22,4,10,4,6,4,161,4,142,4,6,4,10,4,106,4,6,4,14,4,34,4,6,4,194,4,169,4,6,4,134,4,10,4,6,4,171,4,26,4,6,4,10,4,22,4,6,4,166,4,46,4,6,4,34,4,179,4,6,4,14,4,10,4,6,4,22,4,185,4,6,4,10,4,14,4,6,4,187,4,38,4,6,4,191,4,195,4,6,4,26,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp422: sieveOK rows31 31 82161 1 rp421:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp423 (j: ℕ) (lo: 0 ≤ j) (hi: j < 384) (hp: (31*j+1).Prime) (hb: 31*j+1 < 82161) : covers rows31 (31*j+1) (31*j+1):= by
   have he: 1+31*(j-0) = 31*j+1:= by omega
   exact he ▸ rp398 rp422 (j:=j-0) (by change j-0 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp424: List ℕ:=[10,4,6,4,46,4,214,4,6,4,10,4,201,4,6,4,203,4,22,4,6,4,82,4,14,4,6,4,106,4,10,4,6,4,207,4,58,4,6,4,10,4,94,4,6,4,211,4,118,4,6,4,14,4,74,4,6,4,142,4,10,4,6,4,34,4,14,4,6,4,10,4,134,4,6,4,26,4,223,4,6,4,225,4,22,4,6,4,227,4,10,4,6,4,14,4,46,4,6,4,10,4,26,4,6,4,22,4,14,4,6,4,233,4,235,4,6,4,158,4,10,4,6,4,237,4,194,4,6,4,10,4,34,4,6,4,14,4,243,4,6,4,46,4,245,4,6,4,247,4,10,4,6,4,26,4,251,4,6,4,10,4,253,4,6,4,34,4,218,4,6,4,22,4,257,4,6,4,14,4,10,4,6,4,263,4,82,4,6,4,10,4,14,4,6,4,267,4,271,4,6,4,74,4,273,4,6,4,277,4,10,4,6,4,281,4,22,4,6,4,10,4,285,4,6,4,287,4,289,4,6,4,26,4,14,4,6,4,22,4,10,4,6,4,295,4,297,4,6,4,10,4,299,4,6,4,303,4,26,4,6,4,14,4,307,4,6,4,34,4,10,4,6,4,311,4,14,4,6,4,10,4,22,4,6,4,317,4,166,4,6,4,38,4,321,4,6,4,323,4,10,4,6,4,14,4,325,4,6,4,10,4,327,4,6,4,329,4,14,4,6,4,86,4,94,4,6,4,331,4,10,4,6,4,335,4,26,4,6,4,10,4,142,4,6,4,14,4,22,4,6,4,343,4,274,4,6,4,347,4,10,4,6,4,351,4,353,4,6,4,10,4,46,4,6,4,359,4,361,4,6,4,363,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp425: sieveOK rows31 31 82161 11905 rp424:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp426 (j: ℕ) (lo: 384 ≤ j) (hi: j < 768) (hp: (31*j+1).Prime) (hb: 31*j+1 < 82161) : covers rows31 (31*j+1) (31*j+1):= by
   have he: 11905+31*(j-384) = 31*j+1:= by omega
   exact he ▸ rp398 rp425 (j:=j-384) (by change j-384 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp427: List ℕ:=[58,4,6,4,14,4,10,4,6,4,178,4,371,4,6,4,10,4,14,4,6,4,38,4,86,4,6,4,375,4,22,4,6,4,46,4,10,4,6,4,74,4,381,4,6,4,10,4,82,4,6,4,22,4,34,4,6,4,58,4,14,4,6,4,389,4,10,4,6,4,166,4,391,4,6,4,10,4,393,4,6,4,26,4,122,4,6,4,14,4,134,4,6,4,397,4,10,4,6,4,142,4,14,4,6,4,10,4,26,4,6,4,403,4,74,4,6,4,22,4,407,4,6,4,409,4,10,4,6,4,14,4,411,4,6,4,10,4,415,4,6,4,417,4,14,4,6,4,146,4,298,4,6,4,202,4,10,4,6,4,26,4,22,4,6,4,10,4,421,4,6,4,14,4,38,4,6,4,427,4,431,4,6,4,22,4,10,4,6,4,34,4,437,4,6,4,10,4,439,4,6,4,441,4,443,4,6,4,158,4,445,4,6,4,14,4,10,4,6,4,218,4,94,4,6,4,10,4,14,4,6,4,58,4,451,4,6,4,26,4,457,4,6,4,274,4,10,4,6,4,22,4,206,4,6,4,10,4,34,4,6,4,74,4,26,4,6,4,461,4,14,4,6,4,463,4,10,4,6,4,106,4,86,4,6,4,10,4,38,4,6,4,34,4,22,4,6,4,14,4,226,4,6,4,334,4,10,4,6,4,46,4,14,4,6,4,10,4,262,4,6,4,477,4,194,4,6,4,122,4,481,4,6,4,254,4,10,4,6,4,14,4,26,4,6,4,10,4,58,4,6,4,485,4,14,4,6,4,134,4,22,4,6,4,38,4,10,4,6,4,493,4,118,4,6,4,10,4,499,4,6,4,14,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp428: sieveOK rows31 31 82161 23809 rp427:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp429 (j: ℕ) (lo: 768 ≤ j) (hi: j < 1152) (hp: (31*j+1).Prime) (hb: 31*j+1 < 82161) : covers rows31 (31*j+1) (31*j+1):= by
   have he: 23809+31*(j-768) = 31*j+1:= by omega
   exact he ▸ rp398 rp428 (j:=j-768) (by change j-768 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp430: List ℕ:=[142,4,6,4,501,4,505,4,6,4,26,4,10,4,6,4,509,4,38,4,6,4,10,4,513,4,6,4,314,4,515,4,6,4,517,4,26,4,6,4,14,4,10,4,6,4,521,4,525,4,6,4,10,4,14,4,6,4,529,4,533,4,6,4,22,4,122,4,6,4,86,4,10,4,6,4,537,4,34,4,6,4,10,4,539,4,6,4,26,4,278,4,6,4,38,4,14,4,6,4,74,4,10,4,6,4,118,4,22,4,6,4,10,4,26,4,6,4,549,4,94,4,6,4,14,4,551,4,6,4,22,4,10,4,6,4,555,4,14,4,6,4,10,4,559,4,6,4,382,4,362,4,6,4,567,4,46,4,6,4,178,4,10,4,6,4,14,4,302,4,6,4,10,4,22,4,6,4,571,4,14,4,6,4,166,4,573,4,6,4,577,4,10,4,6,4,22,4,581,4,6,4,10,4,254,4,6,4,14,4,587,4,6,4,34,4,593,4,6,4,595,4,10,4,6,4,597,4,358,4,6,4,10,4,601,4,6,4,82,4,22,4,6,4,26,4,38,4,6,4,14,4,10,4,6,4,607,4,609,4,6,4,10,4,14,4,6,4,611,4,26,4,6,4,613,4,617,4,6,4,206,4,10,4,6,4,621,4,623,4,6,4,10,4,46,4,6,4,158,4,629,4,6,4,631,4,14,4,6,4,122,4,10,4,6,4,34,4,398,4,6,4,10,4,641,4,6,4,22,4,645,4,6,4,14,4,326,4,6,4,46,4,10,4,6,4,647,4,14,4,6,4,10,4,651,4,6,4,655,4,38,4,6,4,659,4,663,4,6,4,58,4,10,4,6,4,14,4,667,4,6,4,10,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp431: sieveOK rows31 31 82161 35713 rp430:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp432 (j: ℕ) (lo: 1152 ≤ j) (hi: j < 1536) (hp: (31*j+1).Prime) (hb: 31*j+1 < 82161) : covers rows31 (31*j+1) (31*j+1):= by
   have he: 35713+31*(j-1152) = 31*j+1:= by omega
   exact he ▸ rp398 rp431 (j:=j-1152) (by change j-1152 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp433: List ℕ:=[34,4,6,4,671,4,14,4,6,4,22,4,74,4,6,4,26,4,10,4,6,4,675,4,274,4,6,4,10,4,86,4,6,4,14,4,679,4,6,4,681,4,26,4,6,4,683,4,10,4,6,4,38,4,22,4,6,4,10,4,687,4,6,4,386,4,691,4,6,4,693,4,158,4,6,4,14,4,10,4,6,4,697,4,699,4,6,4,10,4,14,4,6,4,26,4,703,4,6,4,82,4,34,4,6,4,218,4,10,4,6,4,94,4,709,4,6,4,10,4,22,4,6,4,711,4,134,4,6,4,715,4,14,4,6,4,34,4,10,4,6,4,22,4,721,4,6,4,10,4,723,4,6,4,725,4,727,4,6,4,14,4,729,4,6,4,38,4,10,4,6,4,26,4,14,4,6,4,10,4,731,4,6,4,142,4,22,4,6,4,735,4,737,4,6,4,741,4,10,4,6,4,14,4,34,4,6,4,10,4,226,4,6,4,747,4,14,4,6,4,751,4,755,4,6,4,759,4,10,4,6,4,46,4,74,4,6,4,10,4,763,4,6,4,14,4,767,4,6,4,26,4,22,4,6,4,146,4,10,4,6,4,278,4,82,4,6,4,10,4,771,4,6,4,22,4,26,4,6,4,38,4,775,4,6,4,14,4,10,4,6,4,122,4,779,4,6,4,10,4,14,4,6,4,781,4,34,4,6,4,178,4,118,4,6,4,789,4,10,4,6,4,478,4,46,4,6,4,10,4,791,4,6,4,58,4,262,4,6,4,22,4,14,4,6,4,82,4,10,4,6,4,214,4,26,4,6,4,10,4,106,4,6,4,799,4,801,4,6,4,14,4,805,4,6,4,809,4,10,4,6,4,74,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp434: sieveOK rows31 31 82161 47617 rp433:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp435 (j: ℕ) (lo: 1536 ≤ j) (hi: j < 1920) (hp: (31*j+1).Prime) (hb: 31*j+1 < 82161) : covers rows31 (31*j+1) (31*j+1):= by
   have he: 47617+31*(j-1536) = 31*j+1:= by omega
   exact he ▸ rp398 rp434 (j:=j-1536) (by change j-1536 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp436: List ℕ:=[14,4,6,4,10,4,815,4,6,4,38,4,202,4,6,4,817,4,146,4,6,4,22,4,10,4,6,4,14,4,122,4,6,4,10,4,825,4,6,4,827,4,14,4,6,4,118,4,26,4,6,4,226,4,10,4,6,4,34,4,835,4,6,4,10,4,22,4,6,4,14,4,74,4,6,4,86,4,46,4,6,4,106,4,10,4,6,4,22,4,845,4,6,4,10,4,847,4,6,4,26,4,849,4,6,4,362,4,853,4,6,4,14,4,10,4,6,4,857,4,859,4,6,4,10,4,14,4,6,4,206,4,22,4,6,4,865,4,867,4,6,4,194,4,10,4,6,4,869,4,871,4,6,4,10,4,278,4,6,4,34,4,38,4,6,4,875,4,14,4,6,4,877,4,10,4,6,4,26,4,881,4,6,4,10,4,883,4,6,4,298,4,466,4,6,4,14,4,22,4,6,4,314,4,10,4,6,4,82,4,14,4,6,4,10,4,46,4,6,4,22,4,893,4,6,4,142,4,34,4,6,4,899,4,10,4,6,4,14,4,58,4,6,4,10,4,166,4,6,4,905,4,14,4,6,4,26,4,502,4,6,4,34,4,10,4,6,4,909,4,911,4,6,4,10,4,38,4,6,4,14,4,26,4,6,4,22,4,917,4,6,4,94,4,10,4,6,4,58,4,923,4,6,4,10,4,302,4,6,4,146,4,931,4,6,4,933,4,935,4,6,4,14,4,10,4,6,4,454,4,22,4,6,4,10,4,14,4,6,4,941,4,945,4,6,4,398,4,949,4,6,4,22,4,10,4,6,4,951,4,26,4,6,4,10,4,953,4,6,4,955,4,82,4,6,4,218,4,14,4,6,4,959,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp437: sieveOK rows31 31 82161 59521 rp436:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp438 (j: ℕ) (lo: 1920 ≤ j) (hi: j < 2304) (hp: (31*j+1).Prime) (hb: 31*j+1 < 82161) : covers rows31 (31*j+1) (31*j+1):= by
   have he: 59521+31*(j-1920) = 31*j+1:= by omega
   exact he ▸ rp398 rp437 (j:=j-1920) (by change j-1920 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp439: List ℕ:=[10,4,6,4,961,4,38,4,6,4,10,4,22,4,6,4,46,4,965,4,6,4,14,4,971,4,6,4,26,4,10,4,6,4,22,4,14,4,6,4,10,4,977,4,6,4,526,4,34,4,6,4,983,4,26,4,6,4,74,4,10,4,6,4,14,4,985,4,6,4,10,4,146,4,6,4,178,4,14,4,6,4,34,4,362,4,6,4,58,4,10,4,6,4,158,4,94,4,6,4,10,4,989,4,6,4,14,4,46,4,6,4,993,4,995,4,6,4,997,4,10,4,6,4,999,4,142,4,6,4,10,4,26,4,6,4,1007,4,1009,4,6,4,382,4,22,4,6,4,14,4,10,4,6,4,46,4,1013,4,6,4,10,4,14,4,6,4,22,4,394,4,6,4,1019,4,1021,4,6,4,1023,4,10,4,6,4,26,4,1027,4,6,4,10,4,1029,4,6,4,38,4,1031,4,6,4,1033,4,14,4,6,4,86,4,10,4,6,4,1039,4,1041,4,6,4,10,4,1043,4,6,4,214,4,106,4,6,4,14,4,38,4,6,4,1049,4,10,4,6,4,1051,4,14,4,6,4,10,4,34,4,6,4,122,4,1055,4,6,4,26,4,1057,4,6,4,142,4,10,4,6,4,14,4,22,4,6,4,10,4,1063,4,6,4,34,4,14,4,6,4,46,4,86,4,6,4,22,4,10,4,6,4,1069,4,1073,4,6,4,10,4,1075,4,6,4,14,4,1081,4,6,4,254,4,514,4,6,4,278,4,10,4,6,4,106,4,446,4,6,4,10,4,22,4,6,4,226]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp440: sieveOK rows31 31 82161 71425 rp439:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp441 (j: ℕ) (lo: 2304 ≤ j) (hi: j < 2651) (hp: (31*j+1).Prime) (hb: 31*j+1 < 82161) : covers rows31 (31*j+1) (31*j+1):= by
   have he: 71425+31*(j-2304) = 31*j+1:= by omega
   exact he ▸ rp398 rp440 (j:=j-2304) (by change j-2304 < 347; omega) (he.symm ▸ hp) (he.symm ▸ hb)
@@ -1484,58 +1037,37 @@ theorem rp447 (j: ℕ) (lo: 0 ≤ j) (hi: j < 2651) (hp: (31*j+1).Prime) (hb: 31
   · exact rp445 j lo h hp hb
   · exact rp446 j (by omega) hi hp hb
 def rp448: List ℕ:=[4,9,4,6,4,10,4,26,4,6,4,14,4,15,4,6,4,17,4,19,4,6,4,23,4,10,4,6,4,25,4,27,4,6,4,10,4,22,4,6,4,31,4,58,4,6,4,37,4,41,4,6,4,14,4,10,4,6,4,22,4,34,4,6,4,10,4,14,4,6,4,46,4,47,4,6,4,51,4,74,4,6,4,38,4,10,4,6,4,57,4,61,4,6,4,10,4,63,4,6,4,58,4,22,4,6,4,67,4,14,4,6,4,69,4,10,4,6,4,73,4,38,4,6,4,10,4,77,4,6,4,79,4,83,4,6,4,14,4,87,4,6,4,89,4,10,4,6,4,91,4,14,4,6,4,10,4,118,4,6,4,95,4,26,4,6,4,82,4,22,4,6,4,105,4,10,4,6,4,14,4,111,4,6,4,10,4,113,4,6,4,22,4,14,4,6,4,34,4,117,4,6,4,121,4,10,4,6,4,46,4,125,4,6,4,10,4,58,4,6,4,14,4,106,4,6,4,74,4,131,4,6,4,135,4,10,4,6,4,86,4,26,4,6,4,10,4,137,4,6,4,146,4,139,4,6,4,22,4,143,4,6,4,14,4,10,4,6,4,147,4,149,4,6,4,10,4,14,4,6,4,153,4,155,4,6,4,158,4,178,4,6,4,26,4,10,4,6,4,34,4,22,4,6,4,10,4,163,4,6,4,38,4,165,4,6,4,167,4,14,4,6,4,22,4,10,4,6,4,106,4,82,4,6,4,10,4,173,4,6,4,175,4,177,4,6,4,14,4,38,4,6,4,181,4,10,4,6,4,183,4,14,4,6,4,10,4,22,4,6,4,26,4,189,4,6,4,193,4,197,4,6,4,199]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp449: sieveOK rows31 31 82161 30 rp448:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp450 (j: ℕ) (lo: 0 ≤ j) (hi: j < 384) (hp: (31*j+30).Prime) (hb: 31*j+30 < 82161) : covers rows31 (31*j+30) (31*j+30):= by
   have he: 30+31*(j-0) = 31*j+30:= by omega
   exact he ▸ rp398 rp449 (j:=j-0) (by change j-0 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp451: List ℕ:=[4,10,4,6,4,14,4,58,4,6,4,10,4,26,4,6,4,34,4,14,4,6,4,205,4,142,4,6,4,82,4,10,4,6,4,94,4,206,4,6,4,10,4,209,4,6,4,14,4,22,4,6,4,213,4,46,4,6,4,215,4,10,4,6,4,26,4,217,4,6,4,10,4,219,4,6,4,221,4,38,4,6,4,178,4,34,4,6,4,14,4,10,4,6,4,229,4,134,4,6,4,10,4,14,4,6,4,202,4,231,4,6,4,86,4,22,4,6,4,34,4,10,4,6,4,239,4,118,4,6,4,10,4,241,4,6,4,22,4,74,4,6,4,26,4,14,4,6,4,249,4,10,4,6,4,38,4,106,4,6,4,10,4,255,4,6,4,142,4,26,4,6,4,14,4,259,4,6,4,261,4,10,4,6,4,265,4,14,4,6,4,10,4,38,4,6,4,269,4,86,4,6,4,22,4,275,4,6,4,279,4,10,4,6,4,14,4,283,4,6,4,10,4,94,4,6,4,122,4,14,4,6,4,291,4,293,4,6,4,46,4,10,4,6,4,118,4,22,4,6,4,10,4,301,4,6,4,14,4,305,4,6,4,106,4,309,4,6,4,22,4,10,4,6,4,82,4,313,4,6,4,10,4,315,4,6,4,74,4,34,4,6,4,319,4,214,4,6,4,14,4,10,4,6,4,146,4,38,4,6,4,10,4,14,4,6,4,94,4,278,4,6,4,34,4,26,4,6,4,333,4,10,4,6,4,22,4,337,4,6,4,10,4,339,4,6,4,341,4,122,4,6,4,345,4,14,4,6,4,349,4,10,4,6,4,134,4,355,4,6,4,10,4,357,4,6,4,26,4,22,4,6,4,14]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp452: sieveOK rows31 31 82161 11934 rp451:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp453 (j: ℕ) (lo: 384 ≤ j) (hi: j < 768) (hp: (31*j+30).Prime) (hb: 31*j+30 < 82161) : covers rows31 (31*j+30) (31*j+30):= by
   have he: 11934+31*(j-384) = 31*j+30:= by omega
   exact he ▸ rp398 rp452 (j:=j-384) (by change j-384 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp454: List ℕ:=[4,365,4,6,4,367,4,10,4,6,4,369,4,14,4,6,4,10,4,26,4,6,4,373,4,302,4,6,4,58,4,377,4,6,4,379,4,10,4,6,4,14,4,383,4,6,4,10,4,385,4,6,4,166,4,14,4,6,4,387,4,22,4,6,4,206,4,10,4,6,4,26,4,86,4,6,4,10,4,194,4,6,4,14,4,46,4,6,4,395,4,106,4,6,4,399,4,10,4,6,4,298,4,401,4,6,4,10,4,34,4,6,4,38,4,134,4,6,4,405,4,94,4,6,4,14,4,10,4,6,4,46,4,413,4,6,4,10,4,14,4,6,4,34,4,58,4,6,4,22,4,38,4,6,4,419,4,10,4,6,4,254,4,334,4,6,4,10,4,423,4,6,4,425,4,26,4,6,4,429,4,14,4,6,4,433,4,10,4,6,4,435,4,22,4,6,4,10,4,74,4,6,4,58,4,218,4,6,4,14,4,34,4,6,4,22,4,10,4,6,4,447,4,14,4,6,4,10,4,449,4,6,4,178,4,453,4,6,4,455,4,262,4,6,4,34,4,10,4,6,4,14,4,26,4,6,4,10,4,22,4,6,4,459,4,14,4,6,4,46,4,206,4,6,4,465,4,10,4,6,4,22,4,467,4,6,4,10,4,469,4,6,4,14,4,471,4,6,4,473,4,82,4,6,4,26,4,10,4,6,4,475,4,34,4,6,4,10,4,58,4,6,4,479,4,22,4,6,4,202,4,26,4,6,4,14,4,10,4,6,4,38,4,483,4,6,4,10,4,14,4,6,4,487,4,489,4,6,4,146,4,46,4,6,4,491,4,10,4,6,4,495,4,497,4,6,4,10,4,38,4,6,4,26]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp455: sieveOK rows31 31 82161 23838 rp454:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp456 (j: ℕ) (lo: 768 ≤ j) (hi: j < 1152) (hp: (31*j+30).Prime) (hb: 31*j+30 < 82161) : covers rows31 (31*j+30) (31*j+30):= by
   have he: 23838+31*(j-768) = 31*j+30:= by omega
   exact he ▸ rp398 rp455 (j:=j-768) (by change j-768 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp457: List ℕ:=[4,166,4,6,4,503,4,14,4,6,4,507,4,10,4,6,4,511,4,94,4,6,4,10,4,26,4,6,4,22,4,34,4,6,4,14,4,74,4,6,4,519,4,10,4,6,4,523,4,14,4,6,4,10,4,527,4,6,4,531,4,535,4,6,4,34,4,118,4,6,4,38,4,10,4,6,4,14,4,362,4,6,4,10,4,541,4,6,4,543,4,14,4,6,4,22,4,545,4,6,4,547,4,10,4,6,4,278,4,38,4,6,4,10,4,46,4,6,4,14,4,146,4,6,4,346,4,553,4,6,4,106,4,10,4,6,4,557,4,22,4,6,4,10,4,561,4,6,4,563,4,565,4,6,4,26,4,569,4,6,4,14,4,10,4,6,4,34,4,214,4,6,4,10,4,14,4,6,4,314,4,26,4,6,4,38,4,575,4,6,4,122,4,10,4,6,4,579,4,583,4,6,4,10,4,22,4,6,4,585,4,589,4,6,4,591,4,14,4,6,4,382,4,10,4,6,4,22,4,599,4,6,4,10,4,34,4,6,4,603,4,158,4,6,4,14,4,605,4,6,4,142,4,10,4,6,4,218,4,14,4,6,4,10,4,226,4,6,4,34,4,22,4,6,4,615,4,194,4,6,4,619,4,10,4,6,4,14,4,625,4,6,4,10,4,627,4,6,4,38,4,14,4,6,4,633,4,635,4,6,4,26,4,10,4,6,4,637,4,639,4,6,4,10,4,643,4,6,4,14,4,358,4,6,4,386,4,22,4,6,4,58,4,10,4,6,4,649,4,202,4,6,4,10,4,653,4,6,4,22,4,657,4,6,4,661,4,665,4,6,4,14,4,10,4,6,4,86,4,669,4,6,4,10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp458: sieveOK rows31 31 82161 35742 rp457:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp459 (j: ℕ) (lo: 1152 ≤ j) (hi: j < 1536) (hp: (31*j+30).Prime) (hb: 31*j+30 < 82161) : covers rows31 (31*j+30) (31*j+30):= by
   have he: 35742+31*(j-1152) = 31*j+30:= by omega
   exact he ▸ rp398 rp458 (j:=j-1152) (by change j-1152 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp460: List ℕ:=[4,14,4,6,4,26,4,46,4,6,4,94,4,673,4,6,4,134,4,10,4,6,4,74,4,82,4,6,4,10,4,26,4,6,4,677,4,118,4,6,4,22,4,14,4,6,4,685,4,10,4,6,4,46,4,34,4,6,4,10,4,689,4,6,4,106,4,38,4,6,4,14,4,58,4,6,4,695,4,10,4,6,4,26,4,14,4,6,4,10,4,218,4,6,4,701,4,74,4,6,4,705,4,707,4,6,4,22,4,10,4,6,4,14,4,166,4,6,4,10,4,206,4,6,4,713,4,14,4,6,4,58,4,717,4,6,4,719,4,10,4,6,4,38,4,46,4,6,4,10,4,22,4,6,4,14,4,34,4,6,4,26,4,302,4,6,4,202,4,10,4,6,4,22,4,146,4,6,4,10,4,38,4,6,4,733,4,26,4,6,4,34,4,739,4,6,4,14,4,10,4,6,4,743,4,745,4,6,4,10,4,14,4,6,4,749,4,22,4,6,4,753,4,757,4,6,4,298,4,10,4,6,4,761,4,326,4,6,4,10,4,765,4,6,4,74,4,58,4,6,4,86,4,14,4,6,4,38,4,10,4,6,4,769,4,26,4,6,4,10,4,82,4,6,4,773,4,106,4,6,4,14,4,22,4,6,4,777,4,10,4,6,4,34,4,14,4,6,4,10,4,454,4,6,4,22,4,783,4,6,4,785,4,787,4,6,4,26,4,10,4,6,4,14,4,394,4,6,4,10,4,158,4,6,4,793,4,14,4,6,4,795,4,26,4,6,4,797,4,10,4,6,4,82,4,178,4,6,4,10,4,34,4,6,4,14,4,803,4,6,4,22,4,807,4,6,4,811,4,10,4,6,4,106]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp461: sieveOK rows31 31 82161 47646 rp460:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp462 (j: ℕ) (lo: 1536 ≤ j) (hi: j < 1920) (hp: (31*j+30).Prime) (hb: 31*j+30 < 82161) : covers rows31 (31*j+30) (31*j+30):= by
   have he: 47646+31*(j-1536) = 31*j+30:= by omega
   exact he ▸ rp398 rp461 (j:=j-1536) (by change j-1536 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp463: List ℕ:=[4,813,4,6,4,10,4,118,4,6,4,26,4,334,4,6,4,819,4,821,4,6,4,14,4,10,4,6,4,823,4,22,4,6,4,10,4,14,4,6,4,829,4,214,4,6,4,831,4,346,4,6,4,22,4,10,4,6,4,833,4,837,4,6,4,10,4,839,4,6,4,841,4,843,4,6,4,482,4,14,4,6,4,46,4,10,4,6,4,26,4,194,4,6,4,10,4,22,4,6,4,38,4,851,4,6,4,14,4,855,4,6,4,34,4,10,4,6,4,22,4,14,4,6,4,10,4,861,4,6,4,863,4,82,4,6,4,262,4,38,4,6,4,218,4,10,4,6,4,14,4,873,4,6,4,10,4,74,4,6,4,466,4,14,4,6,4,26,4,134,4,6,4,278,4,10,4,6,4,879,4,34,4,6,4,10,4,202,4,6,4,14,4,26,4,6,4,885,4,887,4,6,4,889,4,10,4,6,4,891,4,58,4,6,4,10,4,382,4,6,4,46,4,895,4,6,4,897,4,22,4,6,4,14,4,10,4,6,4,901,4,903,4,6,4,10,4,14,4,6,4,22,4,38,4,6,4,214,4,907,4,6,4,158,4,10,4,6,4,58,4,26,4,6,4,10,4,122,4,6,4,913,4,34,4,6,4,915,4,14,4,6,4,919,4,10,4,6,4,921,4,925,4,6,4,10,4,927,4,6,4,929,4,46,4,6,4,14,4,937,4,6,4,26,4,10,4,6,4,38,4,14,4,6,4,10,4,939,4,6,4,943,4,947,4,6,4,334,4,26,4,6,4,314,4,10,4,6,4,14,4,22,4,6,4,10,4,38,4,6,4,454,4,14,4,6,4,957,4,74,4,6,4,22]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp464: sieveOK rows31 31 82161 59550 rp463:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp465 (j: ℕ) (lo: 1920 ≤ j) (hi: j < 2304) (hp: (31*j+30).Prime) (hb: 31*j+30 < 82161) : covers rows31 (31*j+30) (31*j+30):= by
   have he: 59550+31*(j-1920) = 31*j+30:= by omega
   exact he ▸ rp398 rp464 (j:=j-1920) (by change j-1920 < 384; omega) (he.symm ▸ hp) (he.symm ▸ hb)
 def rp466: List ℕ:=[4,10,4,6,4,202,4,963,4,6,4,10,4,362,4,6,4,14,4,967,4,6,4,969,4,973,4,6,4,975,4,10,4,6,4,34,4,158,4,6,4,10,4,22,4,6,4,979,4,981,4,6,4,134,4,298,4,6,4,14,4,10,4,6,4,22,4,46,4,6,4,10,4,14,4,6,4,82,4,526,4,6,4,987,4,86,4,6,4,94,4,10,4,6,4,26,4,38,4,6,4,10,4,34,4,6,4,991,4,22,4,6,4,46,4,14,4,6,4,326,4,10,4,6,4,1001,4,1003,4,6,4,10,4,1005,4,6,4,34,4,478,4,6,4,14,4,106,4,6,4,254,4,10,4,6,4,1011,4,14,4,6,4,10,4,1015,4,6,4,1017,4,542,4,6,4,26,4,22,4,6,4,1025,4,10,4,6,4,14,4,134,4,6,4,10,4,422,4,6,4,22,4,14,4,6,4,1035,4,34,4,6,4,1037,4,10,4,6,4,382,4,74,4,6,4,10,4,1045,4,6,4,14,4,1047,4,6,4,58,4,142,4,6,4,34,4,10,4,6,4,274,4,1053,4,6,4,10,4,358,4,6,4,86,4,122,4,6,4,22,4,1059,4,6,4,14,4,10,4,6,4,1061,4,26,4,6,4,10,4,14,4,6,4,38,4,194,4,6,4,1065,4,1067,4,6,4,178,4,10,4,6,4,1071,4,22,4,6,4,10,4,1077,4,6,4,1079,4,1083,4,6,4,82,4,14,4,6,4,22,4,10,4,6,4,1085,4,1087,4,6,4,10,4,46,4,6,0]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem rp467: sieveOK rows31 31 82161 71454 rp466:= by decide +kernel
-set_option maxRecDepth 100000 in
 theorem rp468 (j: ℕ) (lo: 2304 ≤ j) (hi: j < 2651) (hp: (31*j+30).Prime) (hb: 31*j+30 < 82161) : covers rows31 (31*j+30) (31*j+30):= by
   have he: 71454+31*(j-2304) = 31*j+30:= by omega
   exact he ▸ rp398 rp467 (j:=j-2304) (by change j-2304 < 347; omega) (he.symm ▸ hp) (he.symm ▸ hb)
@@ -1564,11 +1096,9 @@ theorem rp474 (j: ℕ) (lo: 0 ≤ j) (hi: j < 2651) (hp: (31*j+30).Prime) (hb: 3
   · exact rp472 j lo h hp hb
   · exact rp473 j (by omega) hi hp hb
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def powOK (p B: ℕ) (rs: List Row) (q f: ℕ) : Bool :=
   decide (¬ q.Prime ∨ f ≤ 1 ∨ B ≤ q^f ∨ q^(f*2)%p ≠ 1) || covers rs q (q^f)
-lemma rp475 {p B q f: ℕ} {rs: List Row} [Fact p.Prime] (h: powOK p B rs q f) (hq: q.Prime) (hf: 1 < f) (hb: q^f < B) (hz: (q: ZMod p)^(f*2)=1) : covers rs q (q^f):= by
+lemma rp475 {p B q f: ℕ} {rs: List Row} [Fact p.Prime] (h: powOK p B rs q f) (hq: q.Prime) (hb: q^f < B) (hz: (q: ZMod p)^(f*2)=1) (hf: 1 < f := by omega) : covers rs q (q^f):= by
   rcases Bool.or_eq_true_iff.mp h with h|h
   · have he: (q^(f*2))%p=1:= by
       have hz' : ((q^(f*2) : ℕ) : ZMod p) = 1:= by simpa using hz
@@ -1580,15 +1110,9 @@ lemma rp475 {p B q f: ℕ} {rs: List Row} [Fact p.Prime] (h: powOK p B rs q f) (
     · omega
     · contradiction
   · exact h
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem powTab29: (List.range 159).all (fun q => (List.range 15).all (powOK 29 25131 rows29 q)):= by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem powTab31: (List.range 287).all (fun q => (List.range 17).all (powOK 31 82161 rows31 q)):= by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem cover29 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 25131) (hh: q = 29 ∨ (q: ZMod 29)^(f*2)=1) : covers rows29 q (q^f):= by
   letI: Fact (Nat.Prime 29):=⟨by decide⟩
   have hle:=Nat.le_self_pow hf.ne' q
@@ -1609,9 +1133,7 @@ theorem cover29 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 25131) (hh: q =
     have ha: q < 159:= by by_contra! hh; have:=Nat.pow_le_pow_left hh 2; omega
     have hb: f < 15:= by by_contra! hh; have:=(Nat.pow_le_pow_left hq.two_le 15).trans (Nat.pow_le_pow_right hq.pos hh); omega
     have hqtab:=List.all_eq_true.mp powTab29 q (List.mem_range.mpr ha)
-    exact rp475 (List.all_eq_true.mp hqtab f (List.mem_range.mpr hb)) hq (by omega) hlt hs
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
+    exact rp475 (List.all_eq_true.mp hqtab f (List.mem_range.mpr hb)) hq hlt hs
 theorem cover31 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 82161) (hh: q = 31 ∨ (q: ZMod 31)^(f*2)=1) : covers rows31 q (q^f):= by
   letI: Fact (Nat.Prime 31):=⟨by decide⟩
   have hle:=Nat.le_self_pow hf.ne' q
@@ -1632,7 +1154,7 @@ theorem cover31 (q f: ℕ) (hq: q.Prime) (hf: 0 < f) (hlt: q^f < 82161) (hh: q =
     have ha: q < 287:= by by_contra! hh; have:=Nat.pow_le_pow_left hh 2; omega
     have hb: f < 17:= by by_contra! hh; have:=(Nat.pow_le_pow_left hq.two_le 17).trans (Nat.pow_le_pow_right hq.pos hh); omega
     have hqtab:=List.all_eq_true.mp powTab31 q (List.mem_range.mpr ha)
-    exact rp475 (List.all_eq_true.mp hqtab f (List.mem_range.mpr hb)) hq (by omega) hlt hs
+    exact rp475 (List.all_eq_true.mp hqtab f (List.mem_range.mpr hb)) hq hlt hs
 end SReg.Cert.OneTable
 end
 
@@ -2910,7 +2432,6 @@ lemma exists_mulChar_lift {F : Type*} [Field F] [Fintype F]
   · change f x ^ d = 1
     simp only [f, dif_neg hx, pow_right_comm, hη.pow_eq_one, one_pow]
 
-set_option maxHeartbeats 800000 in
 /-- Valuation of a Jacobi sum at a prime ideal `𝔮` not over `p` in `CyclotomicField p ℚ`. -/
 lemma pval_jacobiSum_eq {p q f : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime]
     (hf_pos : 0 < f) (hp_dvd_qf1 : p ∣ q ^ f - 1)
@@ -3732,7 +3253,6 @@ theorem stickelberger_classGroup (p : ℕ) [hp : Fact p.Prime]
   rw [hI_eq]
   exact hind (normalizedFactors I) (fun P hP => ⟨Ideal.isPrime_of_prime (prime_of_normalized_factor P hP), hmem_ne P hP⟩)
 
-set_option maxHeartbeats 800000 in
 /-- Main theorem: `h^+(Q(ζ_p)) = 1` + finite Stickelberger check implies `p.Coprime (card (ClassGroup (𝓞 K)))`. -/
 theorem regular_of_real_pid (p : ℕ) [hp : Fact p.Prime] (ho : p ≠ 2)
     [IsCMField (CyclotomicField p ℚ)]
@@ -4120,7 +3640,6 @@ end Stickelberger
 
 end StickTest
 
-
 namespace StickTest
 
 def stickSumAux (p k r s : ℕ) : ℕ → ℕ
@@ -4195,9 +3714,6 @@ end
 
 section
 namespace SReg.Cert
-def mul (a: V) : V → V
-| [] => []
-| b::bs => add (scale b a) (0 :: mul a bs)
 variable {R: Type*} [CommRing R] (x: R)
 theorem ev_add (a b: V) : ev x (add a b) = ev x a + ev x b:= by
   induction a generalizing b with
@@ -4207,12 +3723,6 @@ theorem ev_scale (n: ℤ) (a: V) : ev x (scale n a) = n * ev x a:= by
   induction a with
   | nil => simp [scale,ev]
   | cons c cs ih => simp [scale,ev] at ih ⊢; rw [ih]; ring
-theorem ev_mul (a b: V) : ev x (mul a b) = ev x a * ev x b:= by
-  induction b with
-  | nil => simp [ev,mul]
-  | cons c cs ih => simp [mul,ev_add,ev_scale,ev,ih]; ring
-theorem step (a b r q phi: V) (h: mul a b = add (mul q phi) r) (hp: ev x phi = 0) : ev x a * ev x b = ev x r:= by
-  rw [← ev_mul,h,ev_add,ev_mul,hp]; ring
 end SReg.Cert
 end
 
@@ -4290,42 +3800,6 @@ open scoped NumberField
 namespace SReg.Cert
 lemma ev_map {R S: Type*} [CommRing R] [CommRing S] (e: R →+* S) (x: R) (b: V) : e (ev x b) = ev (e x) b:= by induction b with | nil => simp [ev] | cons a b ih => simp [ev,ih]
 variable {p N: ℕ} [hp: Fact p.Prime] (K: Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K]
-lemma principalCert (b: V) (hpos: 0 < N)
-    (hK: ∏ i ∈ Finset.range (p-1),ev ((zeta p ℚ K)^(i+1)) b = (N: K))
-    (hO: ∏ i ∈ Finset.range (p-1),ev ((zeta_spec p ℚ K).toInteger^(i+1)) b = (N: 𝓞 K))
-    (P: Ideal (𝓞 K)) [P.IsPrime] (hm: (N: 𝓞 K) ∈ P) (hN: absNorm P = N) : Submodule.IsPrincipal P:= by
-  have hp':=hp.out
-  have hc (i) (hi: i ∈ Finset.range (p-1)) : (i+1).Coprime p:= by
-    rw [Nat.coprime_comm,Nat.Prime.coprime_iff_not_dvd hp']; exact Nat.not_dvd_of_pos_of_lt (by omega) (by have:=Finset.mem_range.mp hi; omega)
-  have he (k) (hk: k.Coprime p) : Algebra.norm ℚ (ev ((zeta p ℚ K)^k) b) = Algebra.norm ℚ (ev (zeta p ℚ K) b):= by
-    let h:=(zeta_spec p ℚ K).pow_of_coprime k hk
-    let hir:=cyclotomic.irreducible_rat hp'.pos
-    let e:=fromZetaAut h hir
-    have hz: e (zeta p ℚ K) = (zeta p ℚ K)^k:=fromZetaAut_spec h hir
-    have hg:=ev_map e.toRingEquiv.toRingHom (zeta p ℚ K) b
-    change e (ev (zeta p ℚ K) b) = ev (e (zeta p ℚ K)) b at hg
-    rw [← hz,← hg]; exact Algebra.norm_eq_of_algEquiv e _
-  have h:=congrArg (Algebra.norm ℚ) hK
-  rw [map_prod,Finset.prod_congr rfl (fun k hk => he _ (hc k hk)),Finset.prod_const,Finset.card_range] at h
-  have hr: finrank ℚ K = p-1:= by rw [IsCyclotomicExtension.finrank (n:=p) K (cyclotomic.irreducible_rat hp'.pos),Nat.totient_prime hp']
-  rw [Algebra.norm_natCast,hr] at h
-  have hn: |Algebra.norm ℚ (ev (zeta p ℚ K) b)| = (N:ℚ):=(pow_left_inj₀ (abs_nonneg _) (by positivity) (by have:=hp'.two_le; omega: p-1 ≠ 0)).mp (by simpa [abs_pow] using congrArg abs h)
-  rw [← hO] at hm
-  obtain ⟨k,hk,hmem⟩:=IsPrime.prod_mem_iff.mp hm
-  let a:=ev ((zeta_spec p ℚ K).toInteger^(k+1)) b
-  rw [← he _ (hc k hk)] at hn
-  have hn' : |Algebra.norm ℚ (algebraMap (𝓞 K) K a)| = N:= by rw [show a = _ from rfl,ev_map,map_pow]; exact hn
-  rw [Algebra.norm_localization ℤ (nonZeroDivisors ℤ)] at hn'
-  change |((Algebra.norm ℤ a: ℤ) : ℚ)| = N at hn'
-  have ha: (Algebra.norm ℤ a).natAbs = N:= by
-    have h: |(Algebra.norm ℤ a: ℤ)| = N:= by exact_mod_cast hn'
-    exact_mod_cast (Int.natCast_natAbs _).trans h
-  have hs: span {a} ≤ P:=(span_singleton_le_iff_mem _).mpr hmem
-  obtain ⟨J,hJ⟩:=dvd_iff_le.mpr hs
-  have ht:=congrArg absNorm hJ
-  rw [absNorm_span_singleton,ha,map_mul,hN] at ht
-  have htop: J = ⊤:=absNorm_eq_one_iff.mp (by nlinarith only [ht,hpos])
-  exact ⟨a,by simpa [htop] using hJ.symm⟩
 end SReg.Cert
 end
 
@@ -4675,7 +4149,6 @@ theorem sound {p N: ℕ} [hp: Fact p.Prime] (K: Type*) [Field K] [NumberField K]
 end SReg.Cert.OneTable
 end
 
-
 section
 /-! Descend signed norm certificates to a quadratic subfield. -/
 open NumberField IsCyclotomicExtension Polynomial Module Nat Ideal
@@ -4784,7 +4257,6 @@ theorem pid {p B: ℕ} [hp: Fact p.Prime] (K: Type*) [Field K] [NumberField K] [
   simpa using this
 end SReg.Cert.OneTable
 end
-
 
 section
 open NumberField NumberField.InfinitePlace IsCyclotomicExtension Module Nat Real
@@ -4985,56 +4457,56 @@ local instance (p : ℕ) [NeZero p] : IsCyclotomicExtension {p} ℚ (CyclotomicF
   CyclotomicField.isCyclotomicExtension p ℚ
 
 namespace SReg
-lemma cm_field (p : ℕ) [hp : Fact p.Prime] (ho : p ≠ 2)
-    (K : Type*) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K] :
+lemma cm_field (p : ℕ) [hp : Fact p.Prime]
+    (K : Type*) (ho : p ≠ 2 := by decide) [Field K] [NumberField K] [IsCyclotomicExtension {p} ℚ K] :
     IsCMField K :=
   IsCyclotomicExtension.Rat.isCMField K (S := {p}) ⟨p, rfl, by have := hp.out.two_le; omega⟩
 
-lemma rp483 (p : ℕ) [hp : Fact p.Prime] (ho : p ≠ 2) (hp3 : 3 < p)
+lemma rp483 (p : ℕ) [hp : Fact p.Prime]
     (hchk : StickTest.stickCheckAux p (p - 1) = true)
-    (hr : IsPrincipalIdealRing (𝓞 (maximalRealSubfield (CyclotomicField p ℚ)))) :
+    (hr : IsPrincipalIdealRing (𝓞 (maximalRealSubfield (CyclotomicField p ℚ)))) (ho : p ≠ 2 := by decide) (hp3 : 3 < p := by decide) :
     p ∈ RegularPrimes.regularPrimes := by
-  letI : IsCMField (CyclotomicField p ℚ) := cm_field p ho _
+  letI : IsCMField (CyclotomicField p ℚ) := cm_field p _ ho
   exact ⟨hp.out, StickTest.regular_of_real_pid p ho hr (StickTest.hstick_of_stickCheck hp3 hchk)⟩
 end SReg
 
 theorem SReg.regular11 : 11 ∈ RegularPrimes.regularPrimes := by
   letI : Fact (Nat.Prime 11) := ⟨by decide⟩
-  exact rp483 11 (by decide) (by decide) rfl (rp480 _)
+  exact rp483 11 rfl (rp480 _)
 
 theorem SReg.regular13 : 13 ∈ RegularPrimes.regularPrimes := by
   letI : Fact (Nat.Prime 13) := ⟨by decide⟩
-  exact rp483 13 (by decide) (by decide) rfl (rp482 _)
+  exact rp483 13 rfl (rp482 _)
 
 theorem SReg.regular17 : 17 ∈ RegularPrimes.regularPrimes := by
   letI : Fact (Nat.Prime 17) := ⟨by decide⟩
   let K := CyclotomicField 17 ℚ
-  letI : IsCMField K := cm_field 17 (by decide) K
-  exact rp483 17 (by decide) (by decide) rfl (pid K rows17 all17 (rp477 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover17)
+  letI : IsCMField K := cm_field 17 K
+  exact rp483 17 rfl (pid K rows17 all17 (rp477 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover17)
 
 theorem SReg.regular19 : 19 ∈ RegularPrimes.regularPrimes := by
   letI : Fact (Nat.Prime 19) := ⟨by decide⟩
   let K := CyclotomicField 19 ℚ
-  letI : IsCMField K := cm_field 19 (by decide) K
-  exact rp483 19 (by decide) (by decide) rfl (pid K rows19 all19 (rp478 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover19)
+  letI : IsCMField K := cm_field 19 K
+  exact rp483 19 rfl (pid K rows19 all19 (rp478 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover19)
 
 theorem SReg.regular23 : 23 ∈ RegularPrimes.regularPrimes := by
   letI : Fact (Nat.Prime 23) := ⟨by decide⟩
   let K := CyclotomicField 23 ℚ
-  letI : IsCMField K := cm_field 23 (by decide) K
-  exact rp483 23 (by decide) (by decide) rfl (pid K rows23 all23 (rp386 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover23)
+  letI : IsCMField K := cm_field 23 K
+  exact rp483 23 rfl (pid K rows23 all23 (rp386 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover23)
 
 theorem SReg.regular29 : 29 ∈ RegularPrimes.regularPrimes := by
   letI : Fact (Nat.Prime 29) := ⟨by decide⟩
   let K := CyclotomicField 29 ℚ
-  letI : IsCMField K := cm_field 29 (by decide) K
-  exact rp483 29 (by decide) (by decide) rfl (pid K rows29 all29 (rp387 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover29)
+  letI : IsCMField K := cm_field 29 K
+  exact rp483 29 rfl (pid K rows29 all29 (rp387 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover29)
 
 theorem SReg.regular31 : 31 ∈ RegularPrimes.regularPrimes := by
   letI : Fact (Nat.Prime 31) := ⟨by decide⟩
   let K := CyclotomicField 31 ℚ
-  letI : IsCMField K := cm_field 31 (by decide) K
-  exact rp483 31 (by decide) (by decide) rfl (pid K rows31 all31 (rp476 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover31)
+  letI : IsCMField K := cm_field 31 K
+  exact rp483 31 rfl (pid K rows31 all31 (rp476 K _ (Algebra.IsQuadraticExtension.finrank_eq_two _ _)) cover31)
 
 theorem OMA.solution : type_of% @RegularPrimes.small_regular_primes := by
   intro p hp
