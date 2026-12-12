@@ -1,0 +1,19 @@
+{
+  "id": "ternary-deleted-cell-cycle-entry-conjecture-in-dimension-5",
+  "title": "Ternary Deleted-Cell Cycle-Entry Conjecture in Dimension 5",
+  "statement": "Write each positive integer as $n=mq+r$, with $0\\le r\\lt m$. Fix $d=5$, $m=3^d$ and $h=(m-1)/2$. Let $H_d$ consist of residues whose padded $d$-digit base-three expansion has at least two digits equal to $1$. Define $T(mq)=q$, $T(mq+r)=(m+1)q+r+1$ for $r\\in H_d$, and $T(mq+r)=q+h$ for other nonzero residues. The designated cycle starts at $h$, increases by one through $5\\cdot3^{d-2}$, and then returns to $h$. Does every positive starting value have a finite iterate in the designated cycle?",
+  "why_open": "The specified cycle has least period 15. The December 2026 exact-integer audit in GitHub Codespaces checked every start from 1 through 1,000,000 and excluded competing positive cycles of least period at most 1,331. Universal entry is open. The finite evidence leaves open longer cycles and divergent trajectories.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/fifty-nine-fractal-cycle-entry-conjectures",
+    "https://sci-layer.vercel.app/papers/fifty-nine-fractal-cycle-entry-conjectures/maps.json"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
