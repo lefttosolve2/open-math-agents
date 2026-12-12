@@ -1,5 +1,6 @@
 import OMAReductions.R_HardyLittlewood_first_hardy_littlewood_conjecture_R2_H2_R1
 
+-- Shortened from @csjune, retaining the original chord lemma and dilation argument.
 /-!
 # Recover linear growth from a quadratic primitive
 
@@ -48,34 +49,22 @@ theorem OMA.solution : OMA.R_HardyLittlewood_first_hardy_littlewood_conjecture_R
   have heps : c * h / 2 < ε := by
     have haux : h * (c + 1) ≤ ε := (le_div_iff₀ hc1).mp (min_le_right _ _)
     nlinarith [mul_nonneg hc hh.le]
-  have upper : Tendsto (fun x : ℝ => (B ((1 + h) * x) / x ^ 2 - B x / x ^ 2) / h)
-      atTop (𝓝 (c + c * h / 2)) := by
-    have ht := ((scaled (1 + h) (by linarith)).sub hB).div_const h
-    convert ht using 2
-    field_simp
-    ring
-  have lower : Tendsto (fun x : ℝ => (B x / x ^ 2 - B ((1 - h) * x) / x ^ 2) / h)
-      atTop (𝓝 (c - c * h / 2)) := by
-    have ht := (hB.sub (scaled (1 - h) (by linarith))).div_const h
-    convert ht using 2
-    field_simp
-    ring
-  filter_upwards [eventually_gt_atTop (0 : ℝ),
-    lower.eventually_const_lt (show c - ε < c - c * h / 2 by linarith),
-    upper.eventually_lt_const (show c + c * h / 2 < c + ε by linarith)] with x hx hl hu
-  have hneg : (1 - h) * x ≤ x := by nlinarith [mul_nonneg hh.le hx.le]
-  have hpos : x ≤ (1 + h) * x := by nlinarith [mul_nonneg hh.le hx.le]
-  have hx2 : 0 < x ^ 2 := sq_pos_of_pos hx
-  have ident : F x / x * h * x ^ 2 = h * x * F x := by field_simp
-  have hlow : (B x / x ^ 2 - B ((1 - h) * x) / x ^ 2) / h ≤ F x / x := by
-    rw [div_le_iff₀ hh, ← sub_div, div_le_iff₀ hx2, ident]
-    calc
-      _ ≤ (x - (1 - h) * x) * F x := (primitive_chord hF hneg).2
-      _ = _ := by ring
-  have hupp : F x / x ≤ (B ((1 + h) * x) / x ^ 2 - B x / x ^ 2) / h := by
-    rw [le_div_iff₀ hh, ← sub_div, le_div_iff₀ hx2, ident]
-    calc
-      _ = ((1 + h) * x - x) * F x := by ring
-      _ ≤ _ := (primitive_chord hF hpos).1
-  rw [Real.dist_eq, abs_lt]
-  exact ⟨by linarith [lt_of_lt_of_le hl hlow], by linarith [lt_of_le_of_lt hupp hu]⟩
+  have hgap := mul_lt_mul_of_pos_right heps hh
+  have lo := (hB.sub (scaled (1-h) (by linarith))).eventually_const_lt
+    (show (c-ε)*h < c/2 - c/2*(1-h)^2 by linarith)
+  have hi := ((scaled (1+h) (by linarith)).sub hB).eventually_lt_const
+    (show c/2*(1+h)^2 - c/2 < (c+ε)*h by linarith)
+  filter_upwards [eventually_gt_atTop (0 : ℝ), lo, hi] with x hx hl hu
+  have hp := mul_pos hh hx
+  have ha := (primitive_chord hF (show (1-h)*x ≤ x by linarith)).2
+  have hb := (primitive_chord hF (show x ≤ (1+h)*x by linarith)).1
+  change (c-ε)*h < B x / x^2 - B ((1-h)*x) / x^2 at hl
+  change B ((1+h)*x) / x^2 - B x / x^2 < (c+ε)*h at hu
+  rw [← sub_div, lt_div_iff₀ (sq_pos_of_pos hx)] at hl
+  rw [← sub_div, div_lt_iff₀ (sq_pos_of_pos hx)] at hu
+  rw [Real.dist_eq, abs_lt, lt_sub_iff_add_lt, sub_lt_iff_lt_add,
+    lt_div_iff₀ hx, div_lt_iff₀ hx]
+  constructor <;> apply lt_of_mul_lt_mul_left _ hp.le
+  · linarith only [hl.trans_le ha]
+  · linarith only [hb.trans_lt hu]
+
