@@ -10,71 +10,71 @@ section Cyclic
 
 variable {ι : Type} [DecidableEq ι]
 
-def gen (d : ι → ℕ) (i : ι) : (j : ι) → ZMod (d j) :=
+def q0 (d : ι → ℕ) (i : ι) : (j : ι) → ZMod (d j) :=
   Pi.single i 1
 
-def intVector (d : ι → ℕ) (x : ι → ℤ) : (j : ι) → ZMod (d j) :=
+def q1 (d : ι → ℕ) (x : ι → ℤ) : (j : ι) → ZMod (d j) :=
   fun i => x i
 
-lemma gen_order (d : ι → ℕ) (i : ι) : d i • gen d i = 0 := by
+lemma q2 (d : ι → ℕ) (i : ι) : d i • q0 d i = 0 := by
   ext j
   by_cases h : j = i
   · subst j
-    simp [gen, nsmul_eq_mul]
-  · simp [gen, Pi.single_eq_of_ne h]
+    simp [q0, nsmul_eq_mul]
+  · simp [q0, Pi.single_eq_of_ne h]
 
-lemma intVector_eq_sum [Fintype ι] (d : ι → ℕ) (x : ι → ℤ) :
-    intVector d x = ∑ j, x j • gen d j := by
+lemma q3 [Fintype ι] (d : ι → ℕ) (x : ι → ℤ) :
+    q1 d x = ∑ j, x j • q0 d j := by
   ext i
-  simp only [intVector, Finset.sum_apply, Pi.smul_apply]
+  simp only [q1, Finset.sum_apply, Pi.smul_apply]
   rw [Finset.sum_eq_single i]
-  · simp [gen, zsmul_eq_mul]
+  · simp [q0, zsmul_eq_mul]
   · intro j _ hj
-    simp [gen, Pi.single_eq_of_ne (Ne.symm hj)]
+    simp [q0, Pi.single_eq_of_ne (Ne.symm hj)]
   · simp
 
-lemma circle_zero_iff (x : ℚ) : (x : RationalCircle) = 0 ↔ ∃ m : ℤ, (m : ℚ) = x := by
+lemma q4 (x : ℚ) : (x : RationalCircle) = 0 ↔ ∃ m : ℤ, (m : ℚ) = x := by
   rw [QuotientAddGroup.eq_zero_iff]
   simp only [AddSubgroup.mem_zmultiples_iff, zsmul_eq_mul, mul_one]
 
-lemma circle_eq_iff (a b : ℚ) :
+lemma q5 (a b : ℚ) :
     (a : RationalCircle) = (b : RationalCircle) ↔ ∃ m : ℤ, (m : ℚ) = a - b := by
-  rw [← sub_eq_zero, ← AddCircle.coe_sub, circle_zero_iff]
+  rw [← sub_eq_zero, ← AddCircle.coe_sub, q4]
 
-noncomputable def intFrac (n : ℕ) : ℤ →+ RationalCircle where
+noncomputable def q6 (n : ℕ) : ℤ →+ RationalCircle where
   toFun x := (((x : ℚ) / n : ℚ) : RationalCircle)
   map_zero' := by simp
   map_add' x y := by
     simp only [Int.cast_add, add_div, AddCircle.coe_add]
 
-noncomputable def cyclicChar (n : ℕ) (hn : n ≠ 0) : ZMod n →+ RationalCircle :=
-  ZMod.lift n ⟨intFrac n, by
+noncomputable def q7 (n : ℕ) (hn : n ≠ 0) : ZMod n →+ RationalCircle :=
+  ZMod.lift n ⟨q6 n, by
     change ((((n : ℤ) : ℚ) / n : ℚ) : RationalCircle) = 0
     rw [Int.cast_natCast, div_self (by exact_mod_cast hn), AddCircle.coe_period]⟩
 
-lemma cyclicChar_int (n : ℕ) (hn : n ≠ 0) (a : ℤ) :
-    cyclicChar n hn a = ((((a : ℚ) / n) : ℚ) : RationalCircle) :=
+lemma q8 (n : ℕ) (hn : n ≠ 0) (a : ℤ) :
+    q7 n hn a = ((((a : ℚ) / n) : ℚ) : RationalCircle) :=
   ZMod.lift_coe _ _ a
 
-noncomputable def coordChar (d : ι → ℕ) (hd : ∀ i, d i ≠ 0) (i : ι) :
+noncomputable def q9 (d : ι → ℕ) (hd : ∀ i, d i ≠ 0) (i : ι) :
     ((j : ι) → ZMod (d j)) →+ RationalCircle :=
-  (cyclicChar (d i) (hd i)).comp (Pi.evalAddMonoidHom (fun j => ZMod (d j)) i)
+  (q7 (d i) (hd i)).comp (Pi.evalAddMonoidHom (fun j => ZMod (d j)) i)
 
-lemma coordChar_gen (d : ι → ℕ) (hd : ∀ i, d i ≠ 0) (i j : ι) :
-    coordChar d hd j (gen d i) =
+lemma q10 (d : ι → ℕ) (hd : ∀ i, d i ≠ 0) (i j : ι) :
+    q9 d hd j (q0 d i) =
       (((if i = j then 1 / (d j : ℚ) else 0) : ℚ) : RationalCircle) := by
   by_cases h : i = j
   · subst j
-    simpa [coordChar, gen] using (cyclicChar_int (d i) (hd i) 1)
-  · simp [coordChar, gen, h]
+    simpa [q9, q0] using (q8 (d i) (hd i) 1)
+  · simp [q9, q0, h]
 
-lemma char_on_int_vector [Fintype ι] (d : ι → ℕ)
+lemma q11 [Fintype ι] (d : ι → ℕ)
     (δ : ((j : ι) → ZMod (d j)) →+ ((j : ι) → ZMod (d j)) →+ RationalCircle)
-    (M : Matrix ι ι ℚ) (hM : ∀ i j, (M i j : RationalCircle) = δ (gen d i) (gen d j))
+    (M : Matrix ι ι ℚ) (hM : ∀ i j, (M i j : RationalCircle) = δ (q0 d i) (q0 d j))
     (i : ι) (y : ι → ℤ) :
-    δ (gen d i) (intVector d y) =
+    δ (q0 d i) (q1 d y) =
       ((M *ᵥ (fun j => (y j : ℚ))) i : RationalCircle) := by
-  rw [intVector_eq_sum, map_sum, Matrix.mulVec, dotProduct]
+  rw [q3, map_sum, Matrix.mulVec, dotProduct]
   change _ = (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℚ))) _
   rw [map_sum]
   apply Finset.sum_congr rfl
@@ -83,26 +83,26 @@ lemma char_on_int_vector [Fintype ι] (d : ι → ℕ)
   rw [← zsmul_eq_mul, map_zsmul]
   rfl
 
-lemma pairing_on_int_vectors [Fintype ι] (d : ι → ℕ)
+lemma q12 [Fintype ι] (d : ι → ℕ)
     (δ : ((j : ι) → ZMod (d j)) →+ ((j : ι) → ZMod (d j)) →+ RationalCircle)
-    (M : Matrix ι ι ℚ) (hM : ∀ i j, (M i j : RationalCircle) = δ (gen d i) (gen d j))
+    (M : Matrix ι ι ℚ) (hM : ∀ i j, (M i j : RationalCircle) = δ (q0 d i) (q0 d j))
     (x y : ι → ℤ) :
-    δ (intVector d x) (intVector d y) =
+    δ (q1 d x) (q1 d y) =
       ↑((fun i => (x i : ℚ)) ⬝ᵥ (M *ᵥ (fun i => (y i : ℚ)))) := by
-  have hmap : (∑ i, x i • δ (gen d i)) (intVector d y) =
-      ∑ i, x i • δ (gen d i) (intVector d y) := by simp
-  rw [intVector_eq_sum d x, map_sum]
+  have hmap : (∑ i, x i • δ (q0 d i)) (q1 d y) =
+      ∑ i, x i • δ (q0 d i) (q1 d y) := by simp
+  rw [q3 d x, map_sum]
   simp only [map_zsmul]
   rw [hmap, dotProduct]
   change _ = (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℚ))) _
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  rw [char_on_int_vector d δ M hM]
+  rw [q11 d δ M hM]
   rw [← zsmul_eq_mul, map_zsmul]
   rfl
 
-lemma cyclic_decomposition (p : ℕ) [Fact p.Prime] (G : Type) [AddCommGroup G] [Finite G]
+lemma q13 (p : ℕ) [Fact p.Prime] (G : Type) [AddCommGroup G] [Finite G]
     (hG : ∀ g : G, ∃ k : ℕ, p ^ k • g = 0) :
     ∃ (ι : Type) (_ : Fintype ι) (a : ι → ℕ), (∀ i, 0 < a i) ∧
       Nonempty (G ≃+ ((i : ι) → ZMod (p ^ a i))) := by
@@ -110,12 +110,12 @@ lemma cyclic_decomposition (p : ℕ) [Fact p.Prime] (G : Type) [AddCommGroup G] 
   obtain ⟨ι, inst, d, hd, ⟨e⟩⟩ := AddCommGroup.equiv_directSum_zmod_of_finite' G
   let f := e.trans (DirectSum.addEquivProd _)
   have hdiv (i : ι) : ∃ k : ℕ, d i ∣ p ^ k := by
-    obtain ⟨k, hk⟩ := hG (f.symm (gen d i))
+    obtain ⟨k, hk⟩ := hG (f.symm (q0 d i))
     use k
     have h := congrArg f hk
     simp only [map_nsmul, AddEquiv.apply_symm_apply, map_zero] at h
     have h' := congrFun h i
-    simp only [Pi.smul_apply, Pi.zero_apply, gen, Pi.single_eq_same, nsmul_eq_mul, mul_one] at h'
+    simp only [Pi.smul_apply, Pi.zero_apply, q0, Pi.single_eq_same, nsmul_eq_mul, mul_one] at h'
     exact (ZMod.natCast_eq_zero_iff _ _).mp h'
   have he (i : ι) : ∃ a : ℕ, d i = p ^ a ∧ 0 < a := by
     obtain ⟨k, hk⟩ := hdiv i
@@ -134,50 +134,50 @@ section IntegralLift
 
 variable {ι : Type} [DecidableEq ι]
 
-lemma rational_lift (d : ι → ℕ)
+lemma q14 (d : ι → ℕ)
     (δ : ((j : ι) → ZMod (d j)) →+ ((j : ι) → ZMod (d j)) →+ RationalCircle)
     (hδ : ∀ x y, δ x y = δ y x) :
-    ∃ M : Matrix ι ι ℚ, M.IsSymm ∧ ∀ i j, (M i j : RationalCircle) = δ (gen d i) (gen d j) := by
+    ∃ M : Matrix ι ι ℚ, M.IsSymm ∧ ∀ i j, (M i j : RationalCircle) = δ (q0 d i) (q0 d j) := by
   choose f hf using (QuotientAddGroup.mk_surjective (s := AddSubgroup.zmultiples (1 : ℚ)))
-  let M : Matrix ι ι ℚ := fun i j => f (δ (gen d i) (gen d j))
+  let M : Matrix ι ι ℚ := fun i j => f (δ (q0 d i) (q0 d j))
   refine ⟨M, ?_, fun i j => hf _⟩
   ext i j
   exact congrArg f (hδ _ _)
 
-lemma scaled_integral (d : ι → ℕ)
+lemma q15 (d : ι → ℕ)
     (δ : ((j : ι) → ZMod (d j)) →+ ((j : ι) → ZMod (d j)) →+ RationalCircle)
-    (M : Matrix ι ι ℚ) (hM : ∀ i j, (M i j : RationalCircle) = δ (gen d i) (gen d j)) :
+    (M : Matrix ι ι ℚ) (hM : ∀ i j, (M i j : RationalCircle) = δ (q0 d i) (q0 d j)) :
     ∃ K : Matrix ι ι ℤ, ∀ i j, (K i j : ℚ) = (d i : ℚ) * M i j := by
   have h (i j : ι) : ∃ k : ℤ, (k : ℚ) = (d i : ℚ) * M i j := by
-    apply (circle_zero_iff _).mp
+    apply (q4 _).mp
     rw [← nsmul_eq_mul, AddCircle.coe_nsmul, hM]
-    have he := congrArg (fun f : ((j : ι) → ZMod (d j)) →+ RationalCircle => f (gen d j))
-      (δ.map_nsmul (d i) (gen d i))
-    rw [gen_order, map_zero] at he
+    have he := congrArg (fun f : ((j : ι) → ZMod (d j)) →+ RationalCircle => f (q0 d j))
+      (δ.map_nsmul (d i) (q0 d i))
+    rw [q2, map_zero] at he
     exact he.symm
   choose K hK using h
   exact ⟨K, hK⟩
 
-lemma scaled_map_has_right_inv [Fintype ι] (p : ℕ) (d : ι → ℕ)
+lemma q16 [Fintype ι] (p : ℕ) (d : ι → ℕ)
     (hd : ∀ i, d i ≠ 0) (hp : ∀ i, p ∣ d i)
     (δ : ((j : ι) → ZMod (d j)) →+ ((j : ι) → ZMod (d j)) →+ RationalCircle)
     (hδ : ∀ x y, δ x y = δ y x) (hs : Function.Surjective δ)
-    (M : Matrix ι ι ℚ) (hM : ∀ i j, (M i j : RationalCircle) = δ (gen d i) (gen d j))
+    (M : Matrix ι ι ℚ) (hM : ∀ i j, (M i j : RationalCircle) = δ (q0 d i) (q0 d j))
     (K : Matrix ι ι ℤ) (hK : ∀ i j, (K i j : ℚ) = (d i : ℚ) * M i j) :
     ∃ L : Matrix ι ι ℤ,
       (K.map (Int.castRingHom (ZMod p))) * (L.map (Int.castRingHom (ZMod p))) = 1 := by
-  choose y hy using fun j => hs (coordChar d hd j)
+  choose y hy using fun j => hs (q9 d hd j)
   let L : Matrix ι ι ℤ := fun i j => ZMod.cast (y j i)
   refine ⟨L, ?_⟩
   have hrow (i j : ι) :
       (((M *ᵥ (fun k => (L k j : ℚ))) i : ℚ) : RationalCircle) =
         (((if i = j then 1 / (d j : ℚ) else 0) : ℚ) : RationalCircle) := by
-    rw [← char_on_int_vector d δ M hM]
-    have he : intVector d (fun k => L k j) = y j := by
+    rw [← q11 d δ M hM]
+    have he : q1 d (fun k => L k j) = y j := by
       funext k
       exact ZMod.intCast_zmod_cast _
     rw [he, hδ, hy]
-    exact coordChar_gen d hd i j
+    exact q10 d hd i j
   have hprod (i j : ι) :
       ((K * L) i j : ℚ) = (d i : ℚ) * (M *ᵥ (fun k => (L k j : ℚ))) i := by
     simp only [Matrix.mul_apply, Matrix.mulVec, dotProduct, Int.cast_sum, Int.cast_mul, hK,
@@ -191,7 +191,7 @@ lemma scaled_map_has_right_inv [Fintype ι] (p : ℕ) (d : ι → ℕ)
   have hcast :
       (K * L).map (Int.castRingHom (ZMod p)) = (1 : Matrix ι ι (ZMod p)) := by
     ext i j
-    obtain ⟨m, hm⟩ := (circle_eq_iff _ _).mp (hrow i j)
+    obtain ⟨m, hm⟩ := (q5 _ _).mp (hrow i j)
     have heq : (K * L) i j = (1 : Matrix ι ι ℤ) i j + (d i : ℤ) * m := by
       have h := congrArg (fun t : ℚ => (d i : ℚ) * t) hm
       rw [mul_sub, ← hprod, hdiag] at h
@@ -205,7 +205,7 @@ lemma scaled_map_has_right_inv [Fintype ι] (p : ℕ) (d : ι → ℕ)
 
 end IntegralLift
 
-lemma cast_matrix_injective {ι : Type} (p : ℕ) [Fact p.Prime] :
+lemma q17 {ι : Type} (p : ℕ) [Fact p.Prime] :
     Function.Injective (fun A : Matrix ι ι ℤ_[p] => A.map (algebraMap ℤ_[p] ℚ_[p])) := by
   intro A B h
   ext i j
@@ -217,7 +217,7 @@ section PadicMatrix
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 variable (p : ℕ) [Fact p.Prime]
 
-lemma int_matrix_unit (K L : Matrix ι ι ℤ)
+lemma q18 (K L : Matrix ι ι ℤ)
     (h : K.map (Int.castRingHom (ZMod p)) * L.map (Int.castRingHom (ZMod p)) = 1) :
     IsUnit (K.map (Int.castRingHom ℤ_[p])).det := by
   apply (IsLocalRing.residue_ne_zero_iff_isUnit _).mp
@@ -231,7 +231,7 @@ lemma int_matrix_unit (K L : Matrix ι ι ℤ)
   rw [Matrix.det_mul, he, zero_mul, Matrix.det_one] at hdet
   exact zero_ne_one hdet
 
-lemma scaled_padic (d : ι → ℕ) (M : Matrix ι ι ℚ) (K : Matrix ι ι ℤ)
+lemma q19 (d : ι → ℕ) (M : Matrix ι ι ℚ) (K : Matrix ι ι ℤ)
     (hK : ∀ i j, (K i j : ℚ) = (d i : ℚ) * M i j) :
     (Matrix.diagonal (fun i => (d i : ℤ_[p]))).map (algebraMap ℤ_[p] ℚ_[p]) *
       M.map (algebraMap ℚ ℚ_[p]) = (K.map (Int.castRingHom ℤ_[p])).map (algebraMap ℤ_[p] ℚ_[p]) := by
@@ -241,7 +241,7 @@ lemma scaled_padic (d : ι → ℕ) (M : Matrix ι ι ℚ) (K : Matrix ι ι ℤ
   simpa only [map_intCast, map_mul, map_natCast] using
     (congrArg (algebraMap ℚ ℚ_[p]) (hK i j)).symm
 
-lemma matrix_presentation (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M.IsSymm)
+lemma q20 (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M.IsSymm)
     (K : Matrix ι ι ℤ) (hK : ∀ i j, (K i j : ℚ) = (d i : ℚ) * M i j)
     (hunit : IsUnit (K.map (Int.castRingHom ℤ_[p])).det) :
     ∃ A : Matrix ι ι ℤ_[p],
@@ -253,7 +253,7 @@ lemma matrix_presentation (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M.IsSymm
   let Kp := K.map (Int.castRingHom ℤ_[p])
   let Mp := M.map (algebraMap ℚ ℚ_[p])
   let A := Kp⁻¹ * D
-  have hDK : D.map Q * Mp = Kp.map Q := scaled_padic p d M K hK
+  have hDK : D.map Q * Mp = Kp.map Q := q19 p d M K hK
   have hMp : Mpᵀ = Mp := hM.map (algebraMap ℚ ℚ_[p])
   have hAM : A.map Q * Mp = 1 := by
     change (Kp⁻¹ * D).map Q * Mp = 1
@@ -262,7 +262,7 @@ lemma matrix_presentation (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M.IsSymm
   have hMA : Mp * A.map Q = 1 := mul_eq_one_comm.mp hAM
   have hsym : A.IsSymm := by
     change Aᵀ = A
-    apply cast_matrix_injective p
+    apply q17 p
     change Aᵀ.map Q = A.map Q
     rw [Matrix.transpose_map]
     apply Matrix.left_inv_eq_left_inv (A := Mp)
@@ -283,7 +283,7 @@ lemma matrix_presentation (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M.IsSymm
     simpa only [Matrix.transpose_mul, hMp, hDt, Matrix.transpose_map] using
       congrArg Matrix.transpose hDK
   have hD : A * Kpᵀ = D := by
-    apply cast_matrix_injective p
+    apply q17 p
     change (A * Kpᵀ).map Q = D.map Q
     rw [Matrix.map_mul, ← hMD, ← Matrix.mul_assoc, hAM, one_mul]
   have htunit : IsUnit Kpᵀ.det := by simpa only [Matrix.det_transpose] using hunit
@@ -309,25 +309,25 @@ section Reduction
 variable {ι : Type}
 variable (p : ℕ) [Fact p.Prime]
 
-noncomputable def reduceVec (a : ι → ℕ) : (ι → ℤ_[p]) →+ ((i : ι) → ZMod (p ^ a i)) :=
+noncomputable def q21 (a : ι → ℕ) : (ι → ℤ_[p]) →+ ((i : ι) → ZMod (p ^ a i)) :=
   AddMonoidHom.piMap (fun i => (PadicInt.toZModPow (a i)).toAddMonoidHom)
 
-lemma reduce_int (a : ι → ℕ) (x : ι → ℤ) :
-    reduceVec p a (fun i => (x i : ℤ_[p])) = intVector (fun i => p ^ a i) x := by
+lemma q22 (a : ι → ℕ) (x : ι → ℤ) :
+    q21 p a (fun i => (x i : ℤ_[p])) = q1 (fun i => p ^ a i) x := by
   funext i
   exact map_intCast (PadicInt.toZModPow (a i)) (x i)
 
-lemma reduce_surjective (a : ι → ℕ) : Function.Surjective (reduceVec p a) := by
+lemma q23 (a : ι → ℕ) : Function.Surjective (q21 p a) := by
   intro x
   use fun i => ((ZMod.cast (x i) : ℤ) : ℤ_[p])
-  rw [reduce_int]
+  rw [q22]
   funext i
   exact ZMod.intCast_zmod_cast _
 
 variable [Fintype ι] [DecidableEq ι]
 
-lemma reduce_ker (a : ι → ℕ) :
-    matrixImage p (Matrix.diagonal fun i => ((p ^ a i : ℕ) : ℤ_[p])) = (reduceVec p a).ker := by
+lemma q24 (a : ι → ℕ) :
+    matrixImage p (Matrix.diagonal fun i => ((p ^ a i : ℕ) : ℤ_[p])) = (q21 p a).ker := by
   ext x
   have h (i : ι) : (PadicInt.toZModPow (a i)) (x i) = 0 ↔
       ∃ y : ℤ_[p], ((p ^ a i : ℕ) : ℤ_[p]) * y = x i := by
@@ -348,13 +348,13 @@ lemma reduce_ker (a : ι → ℕ) :
     funext i
     exact (Matrix.mulVec_diagonal _ _ _).trans (hy i)
 
-lemma padicClass_int (x : ℤ_[p]) : padicClass p (algebraMap ℤ_[p] ℚ_[p] x) = 0 :=
+lemma q25 (x : ℤ_[p]) : padicClass p (algebraMap ℤ_[p] ℚ_[p] x) = 0 :=
   (QuotientAddGroup.eq_zero_iff _).mpr ⟨x, rfl⟩
 
-lemma rationalToPadic_mk (x : ℚ) :
+lemma q26 (x : ℚ) :
     rationalToPadic p (x : RationalCircle) = padicClass p (algebraMap ℚ ℚ_[p] x) := rfl
 
-lemma dot_unchanged_mod_diagonal (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M.IsSymm)
+lemma q27 (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M.IsSymm)
     (K : Matrix ι ι ℤ) (hK : ∀ i j, (K i j : ℚ) = (d i : ℚ) * M i j)
     (x x' y y' u v : ι → ℤ_[p])
     (hx : x - x' = (Matrix.diagonal fun i => (d i : ℤ_[p])) *ᵥ u)
@@ -367,7 +367,7 @@ lemma dot_unchanged_mod_diagonal (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M
   let D : Matrix ι ι ℤ_[p] := Matrix.diagonal fun i => (d i : ℤ_[p])
   let Kp := K.map (Int.castRingHom ℤ_[p])
   let Mp := M.map (algebraMap ℚ ℚ_[p])
-  have hDK : D.map Q * Mp = Kp.map Q := scaled_padic p d M K hK
+  have hDK : D.map Q * Mp = Kp.map Q := q19 p d M K hK
   have hDt : (D.map Q)ᵀ = D.map Q := by
     rw [← Matrix.transpose_map]
     congr 1
@@ -399,45 +399,45 @@ lemma dot_unchanged_mod_diagonal (d : ι → ℕ) (M : Matrix ι ι ℚ) (hM : M
           rw [hDt, dotProduct_comm]
         _ = _ := by rw [Matrix.dotProduct_transpose_mulVec, Matrix.mulVec_mulVec]
       rw [← map_sub, ← sub_dotProduct, hcast x x' u hx, hfold, hDK, hcastDot]
-      exact padicClass_int p _
+      exact q25 p _
     _ = _ := by
       apply sub_eq_zero.mp
       rw [← map_sub, ← dotProduct_sub, ← Matrix.mulVec_sub, hcast y y' v hy,
         Matrix.mulVec_mulVec, hMD, hcastDot]
-      exact padicClass_int p _
+      exact q25 p _
 
-lemma lift_pairing (a : ι → ℕ)
+lemma q28 (a : ι → ℕ)
     (δ : ((j : ι) → ZMod (p ^ a j)) →+ ((j : ι) → ZMod (p ^ a j)) →+ RationalCircle)
     (M : Matrix ι ι ℚ) (hM : M.IsSymm)
     (hlift : ∀ i j, (M i j : RationalCircle) =
-      δ (gen (fun k => p ^ a k) i) (gen (fun k => p ^ a k) j))
+      δ (q0 (fun k => p ^ a k) i) (q0 (fun k => p ^ a k) j))
     (K : Matrix ι ι ℤ) (hK : ∀ i j, (K i j : ℚ) = ((p ^ a i : ℕ) : ℚ) * M i j)
     (x y : ι → ℤ_[p]) :
     padicClass p ((algebraMap ℤ_[p] ℚ_[p] ∘ x) ⬝ᵥ
       (M.map (algebraMap ℚ ℚ_[p]) *ᵥ (algebraMap ℤ_[p] ℚ_[p] ∘ y))) =
-      rationalToPadic p (δ (reduceVec p a x) (reduceVec p a y)) := by
-  let ix (i : ι) := (ZMod.cast (reduceVec p a x i) : ℤ)
-  let iy (i : ι) := (ZMod.cast (reduceVec p a y i) : ℤ)
+      rationalToPadic p (δ (q21 p a x) (q21 p a y)) := by
+  let ix (i : ι) := (ZMod.cast (q21 p a x i) : ℤ)
+  let iy (i : ι) := (ZMod.cast (q21 p a y i) : ℤ)
   let x' (i : ι) : ℤ_[p] := ix i
   let y' (i : ι) : ℤ_[p] := iy i
-  have hx' : reduceVec p a x' = reduceVec p a x := by
-    rw [reduce_int]
+  have hx' : q21 p a x' = q21 p a x := by
+    rw [q22]
     funext i
     exact ZMod.intCast_zmod_cast _
-  have hy' : reduceVec p a y' = reduceVec p a y := by
-    rw [reduce_int]
+  have hy' : q21 p a y' = q21 p a y := by
+    rw [q22]
     funext i
     exact ZMod.intCast_zmod_cast _
-  have hx : x - x' ∈ (reduceVec p a).ker := by
+  have hx : x - x' ∈ (q21 p a).ker := by
     rw [AddMonoidHom.mem_ker, map_sub, hx', sub_self]
-  have hy : y - y' ∈ (reduceVec p a).ker := by
+  have hy : y - y' ∈ (q21 p a).ker := by
     rw [AddMonoidHom.mem_ker, map_sub, hy', sub_self]
-  rw [← reduce_ker] at hx hy
+  rw [← q24] at hx hy
   obtain ⟨u, hu⟩ := hx
   obtain ⟨v, hv⟩ := hy
-  rw [dot_unchanged_mod_diagonal p _ M hM K hK x x' y y' u v hu.symm hv.symm,
-    ← hx', ← hy', reduce_int, reduce_int, pairing_on_int_vectors _ δ M hlift,
-    rationalToPadic_mk]
+  rw [q27 p _ M hM K hK x x' y y' u v hu.symm hv.symm,
+    ← hx', ← hy', q22, q22, q12 _ δ M hlift,
+    q26]
   congr 1
   rw [RingHom.map_dotProduct]
   apply congrArg₂ (· ⬝ᵥ ·)
@@ -447,7 +447,7 @@ lemma lift_pairing (a : ι → ℕ)
     rw [Function.comp_apply, RingHom.map_mulVec]
     congr 1
 
-lemma present_cyclic_product (a : ι → ℕ) (ha : ∀ i, 0 < a i)
+lemma q29 (a : ι → ℕ) (ha : ∀ i, 0 < a i)
     (δ : ((j : ι) → ZMod (p ^ a j)) →+ ((j : ι) → ZMod (p ^ a j)) →+ RationalCircle)
     (hδ : ∀ x y, δ x y = δ y x) (hs : Function.Surjective δ) :
     ∃ A : Matrix ι ι ℤ_[p], A.IsSymm ∧ (A.map (algebraMap ℤ_[p] ℚ_[p])).det ≠ 0 ∧
@@ -456,18 +456,18 @@ lemma present_cyclic_product (a : ι → ℕ) (ha : ∀ i, 0 < a i)
   let d (i : ι) := p ^ a i
   have hd (i : ι) : d i ≠ 0 := pow_ne_zero _ (Fact.out : p.Prime).ne_zero
   have hp (i : ι) : p ∣ d i := dvd_pow_self _ (ha i).ne'
-  obtain ⟨M, hM, hlift⟩ := rational_lift d δ hδ
-  obtain ⟨K, hK⟩ := scaled_integral d δ M hlift
-  obtain ⟨L, hL⟩ := scaled_map_has_right_inv p d hd hp δ hδ hs M hlift K hK
-  have hunit := int_matrix_unit p K L hL
-  obtain ⟨A, hA, hdet, hInv, hIm⟩ := matrix_presentation p d M hM K hK hunit
-  let kerEq : matrixImage p A = (reduceVec p a).ker := hIm.trans (reduce_ker p a)
+  obtain ⟨M, hM, hlift⟩ := q14 d δ hδ
+  obtain ⟨K, hK⟩ := q15 d δ M hlift
+  obtain ⟨L, hL⟩ := q16 p d hd hp δ hδ hs M hlift K hK
+  have hunit := q18 p K L hL
+  obtain ⟨A, hA, hdet, hInv, hIm⟩ := q20 p d M hM K hK hunit
+  let kerEq : matrixImage p A = (q21 p a).ker := hIm.trans (q24 p a)
   let e := (QuotientAddGroup.quotientAddEquivOfEq kerEq).trans
-    (QuotientAddGroup.quotientKerEquivOfSurjective (reduceVec p a) (reduce_surjective p a))
+    (QuotientAddGroup.quotientKerEquivOfSurjective (q21 p a) (q23 p a))
   refine ⟨A, hA, hdet, e, fun x y => ?_⟩
-  have he (z : ι → ℤ_[p]) : e z = reduceVec p a z := rfl
+  have he (z : ι → ℤ_[p]) : e z = q21 p a z := rfl
   rw [he, he, linkingValue, hInv]
-  exact lift_pairing p a δ M hM hlift K hK x y
+  exact q28 p a δ M hM hlift K hK x y
 
 end Reduction
 
@@ -476,21 +476,21 @@ section Transport
 variable (p : ℕ) [Fact p.Prime]
 variable {G H : Type} [AddCommGroup G] [AddCommGroup H]
 
-def transportPairing (e : G ≃+ H) (δ : G →+ G →+ RationalCircle) :
+def q30 (e : G ≃+ H) (δ : G →+ G →+ RationalCircle) :
     H →+ H →+ RationalCircle where
   toFun x := (δ (e.symm x)).comp e.symm.toAddMonoidHom
   map_zero' := by ext; simp
   map_add' x y := by ext; simp
 
-lemma transport_surj (e : G ≃+ H) (δ : G →+ G →+ RationalCircle) (hs : Function.Surjective δ) :
-    Function.Surjective (transportPairing e δ) := by
+lemma q31 (e : G ≃+ H) (δ : G →+ G →+ RationalCircle) (hs : Function.Surjective δ) :
+    Function.Surjective (q30 e δ) := by
   intro f
   obtain ⟨x, hx⟩ := hs (f.comp e.toAddMonoidHom)
   refine ⟨e x, ?_⟩
   ext y
-  simp [transportPairing, hx]
+  simp [q30, hx]
 
-lemma subsingleton_presentation [Subsingleton G] (δ : G →+ G →+ RationalCircle) :
+lemma q32 [Subsingleton G] (δ : G →+ G →+ RationalCircle) :
     ∃ A : Matrix (Fin 1) (Fin 1) ℤ_[p], A.IsSymm ∧ (A.map (algebraMap ℤ_[p] ℚ_[p])).det ≠ 0 ∧
       ∃ e : ((Fin 1 → ℤ_[p]) ⧸ matrixImage p A) ≃+ G,
         ∀ x y : Fin 1 → ℤ_[p], linkingValue p A x y = rationalToPadic p (δ (e x) (e y)) := by
@@ -511,9 +511,9 @@ lemma subsingleton_presentation [Subsingleton G] (δ : G →+ G →+ RationalCir
   simp only [linkingValue, hm, inv_one, Matrix.one_mulVec, map_zero]
   change padicClass p (((algebraMap ℤ_[p] ℚ_[p]) ∘ x) ⬝ᵥ ((algebraMap ℤ_[p] ℚ_[p]) ∘ y)) = 0
   rw [← RingHom.map_dotProduct]
-  exact padicClass_int p _
+  exact q25 p _
 
-lemma solve (G : Type) [AddCommGroup G] [Finite G]
+lemma q33 (G : Type) [AddCommGroup G] [Finite G]
     (hG : ∀ g : G, ∃ k : ℕ, p ^ k • g = 0)
     (δ : G →+ G →+ RationalCircle)
     (hδ : ∀ g h, δ g h = δ h g) (hbij : Function.Bijective δ) :
@@ -522,15 +522,15 @@ lemma solve (G : Type) [AddCommGroup G] [Finite G]
         ∃ e : ((ι → ℤ_[p]) ⧸ matrixImage p A) ≃+ G,
           ∀ x y : ι → ℤ_[p], linkingValue p A x y = rationalToPadic p (δ (e x) (e y)) := by
   classical
-  obtain ⟨ι, fi, a, ha, ⟨f⟩⟩ := cyclic_decomposition p G hG
+  obtain ⟨ι, fi, a, ha, ⟨f⟩⟩ := q13 p G hG
   by_cases hι : Nonempty ι
   · refine ⟨ι, fi, Classical.decEq ι, hι, ?_⟩
-    obtain ⟨A, hA, hdet, e, hp⟩ := present_cyclic_product p a ha (transportPairing f δ)
-      (fun x y => hδ (f.symm x) (f.symm y)) (transport_surj f δ hbij.surjective)
+    obtain ⟨A, hA, hdet, e, hp⟩ := q29 p a ha (q30 f δ)
+      (fun x y => hδ (f.symm x) (f.symm y)) (q31 f δ hbij.surjective)
     exact ⟨A, hA, hdet, e.trans f.symm, hp⟩
   · have : IsEmpty ι := not_nonempty_iff.mp hι
     have : Subsingleton G := ⟨fun x y => f.injective (Subsingleton.elim _ _)⟩
-    exact ⟨Fin 1, inferInstance, inferInstance, inferInstance, subsingleton_presentation p δ⟩
+    exact ⟨Fin 1, inferInstance, inferInstance, inferInstance, q32 p δ⟩
 
 end Transport
 
@@ -538,4 +538,4 @@ end PadicPairingAux
 
 theorem OMA.solution : type_of% @OMA.S_mo_194894.main := by
   intro p _ G _ _ hG δ hδ hbij
-  exact PadicPairingAux.solve p G hG δ hδ hbij
+  exact PadicPairingAux.q33 p G hG δ hδ hbij
