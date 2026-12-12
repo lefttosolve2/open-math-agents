@@ -51,8 +51,8 @@ lemma sup_mem (s : Multiset ℕ) (h : s ≠ 0) : s.sup ∈ s := by
     · have hm := ih hs
       rw [Multiset.sup_cons]
       by_cases ha : a ≤ s.sup
-      · simpa [max_eq_right ha] using Multiset.mem_cons_of_mem hm
-      · simp [max_eq_left (by omega : s.sup ≤ a)]
+      · grind
+      · grind
 
 lemma parts_ne_zero {n : ℕ} (hn : 0 < n) (a : Q n) : a.1.parts ≠ 0 := by
   intro h
@@ -60,13 +60,7 @@ lemma parts_ne_zero {n : ℕ} (hn : 0 < n) (a : Q n) : a.1.parts ≠ 0 := by
   simp [h] at this
   omega
 
-lemma two_le_part {n : ℕ} (a : Q n) {i : ℕ} (hi : i ∈ a.1.parts) : 2 ≤ i := by
-  have := a.1.parts_pos hi
-  have : i ≠ 1 := by intro h; subst i; exact a.2 hi
-  omega
-
-lemma sup_ge_two {n : ℕ} (hn : 0 < n) (a : Q n) : 2 ≤ a.1.parts.sup :=
-  two_le_part a (sup_mem _ (parts_ne_zero hn a))
+lemma two_le_part {n : ℕ} (a : Q n) {i : ℕ} (hi : i ∈ a.1.parts) : 2 ≤ i := by grind
 
 def raise {n : ℕ} (hn : 0 < n) (a : Q n) : Q (n + 1) := by
   let M := a.1.parts.sup
@@ -129,10 +123,7 @@ lemma q_lt_of_repeat {n : ℕ} (hn : 0 < n) (b : Q (n + 1))
 
 lemma repeated_sup (a : ℕ) (r : Multiset ℕ) (hr : r.sup ≤ a) :
     (a ::ₘ a ::ₘ r).sup ∈ (a ::ₘ a ::ₘ r).erase (a ::ₘ a ::ₘ r).sup := by
-  have hs : (a ::ₘ a ::ₘ r).sup = a := by
-    simp only [Multiset.sup_cons]
-    change max a (max a r.sup) = a
-    rw [max_eq_left hr, max_self]
+  have hs : (a ::ₘ a ::ₘ r).sup = a := by simp_all
   rw [hs, Multiset.erase_cons_head]
   exact Multiset.mem_cons_self _ _
 
@@ -198,10 +189,7 @@ lemma mem_enumParts (n : ℕ) (s : Multiset ℕ) :
         obtain ⟨hs, hp⟩ := (ih (n - i) (by omega) r).mp hr
         constructor
         · simp only [Multiset.sum_cons]; omega
-        · intro j hj
-          rcases Multiset.mem_cons.mp hj with rfl | hj
-          · omega
-          · exact hp j hj
+        · grind
       · rintro ⟨hs, hp⟩
         have hne : s ≠ 0 := by intro h; simp [h] at hs
         obtain ⟨a, ha⟩ : ∃ a, a ∈ s := ⟨s.sup, sup_mem s hne⟩
@@ -210,7 +198,7 @@ lemma mem_enumParts (n : ℕ) (s : Multiset ℕ) :
         have hsum : a + r.sum = n + 1 := by simpa using hs
         refine ⟨a - 1, by omega, r, ?_, by congr 1; omega⟩
         apply (ih (n - (a - 1)) (by omega) r).mpr
-        exact ⟨by omega, fun i hi => hp i (Multiset.mem_cons_of_mem hi)⟩
+        grind
 
 lemma q_enum (n : ℕ) : q n = ((enumParts n).filter fun s => 1 ∉ s).card := by
   let e : Q n ≃ ↥((enumParts n).filter fun s => 1 ∉ s) :=
@@ -242,11 +230,11 @@ lemma strict_step (m : ℕ) (hm : 0 < m) :
     · intro _; omega
     · intro _; exact q_strict_large h
   · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := q_small
-    interval_cases m <;> norm_num [h1, h2, h3, h4, h5, h6, h7, h8]
+    grind
 
 lemma flat_step (m : ℕ) (hm : m = 2 ∨ m = 4 ∨ m = 6) : q (m + 1) = q m := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := q_small
-  rcases hm with rfl | rfl | rfl <;> norm_num [h1, h2, h3, h4, h5, h6, h7, h8]
+  grind
 
 end OMA.A360635Proof
 
@@ -261,14 +249,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a360635.main := by
     have hmpos : 0 < m := by omega
     have hprev : p (m - 1) + n ≤ p (m - 1 + 1) := by
       apply (OMA.A360635Proof.qualifies _ _).mpr
-      simpa [Nat.sub_add_cancel hmpos] using hflat ▸ hb
+      grind
     have := hmin hprev
     omega
   · intro hm
     by_cases hz : m = 0
     · subst m
       refine ⟨0, ?_, ?_⟩
-      · exact (OMA.A360635Proof.qualifies _ _).mpr (Nat.zero_le _)
+      · tauto
       · intro k _; exact Nat.zero_le _
     · have hpos : 0 < m := by omega
       have hstrict := (OMA.A360635Proof.strict_step m hpos).mpr hm

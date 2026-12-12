@@ -18,10 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_346888.main := by
   · rintro hP ⟨s, hs⟩
     classical
     let f : ℕ → A → ℝ := fun n a => if n ∈ s a then 1 else 0
-    have hfin : ∀ a, (range fun n => f n a) ⊆ ({0, 1} : Set ℝ) := by
-      rintro a x ⟨n, rfl⟩
-      simp only [f]
-      split_ifs <;> simp
+    have hfin : ∀ a, (range fun n => f n a) ⊆ ({0, 1} : Set ℝ) := by grind
     obtain ⟨σ, g, hσ, hg⟩ := hP ℝ f (fun a => ((Set.toFinite _).subset (hfin a)).totallyBounded)
     obtain ⟨a, h1, h0⟩ := hs σ hσ
     have e1 : g a ∈ ({1} : Set ℝ) := isClosed_singleton.mem_of_frequently_of_tendsto
@@ -37,9 +34,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_346888.main := by
     have : Nonempty X := ⟨f 0 a0⟩
     let d := TopologicalSpace.denseSeq X
     have hd : DenseRange d := TopologicalSpace.denseRange_denseSeq X
-    have hcard : Cardinal.mk (A × ℕ) = Cardinal.mk A := by
-      rw [Cardinal.mk_prod, Cardinal.lift_id, Cardinal.lift_id, Cardinal.mk_nat]
-      exact Cardinal.mul_aleph0_eq (Cardinal.aleph0_le_mk A)
+    have hcard : Cardinal.mk (A × ℕ) = Cardinal.mk A := by simp
     obtain ⟨e⟩ := Cardinal.eq.mp hcard
     let s : A → Set ℕ := fun b =>
       {n | f n (e.symm b).1 ∈ Metric.ball (d (Nat.unpair (e.symm b).2).1)

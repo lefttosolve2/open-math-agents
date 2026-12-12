@@ -14,9 +14,7 @@ lemma arith1 (x y W : ℤ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hW : 0 ≤ W)
     (a2 : 3*x*x < (y+1)*(y+1)) (b2 : 3*y*y < W*W) (hc : W + 2 ≤ 3*x) : False := by
   have hx1 : 1 ≤ x := by omega
   have h1 : W * W ≤ (3*x-2)*(3*x-2) := mul_le_mul (by omega) (by omega) hW (by omega)
-  have h2 : 2 * x ≤ y + 1 := by
-    have : 12 * x < 6 * y + 7 := by nlinarith
-    omega
+  have h2 : 2 * x ≤ y + 1 := by grind
   have h3 : (2*x-1)*(2*x-1) ≤ y*y := mul_le_mul (by omega) (by omega) (by omega) hy
   nlinarith
 
@@ -33,11 +31,7 @@ lemma G_step {x : ℕ} (h : G x) : G (step x) := by
   show 2 ≤ step x ∧ step x % 3 ≠ 0 ∧ step (step x) % 3 ≠ 0
   generalize step (step x) = w at b1 b2 hy3 ⊢
   generalize step x = y at a1 a2 b1 b2 h4 ⊢
-  have hxy : x ≤ y := by
-    by_contra hc
-    push_neg at hc
-    have := Nat.mul_le_mul (show y + 1 ≤ x by omega) (show y + 1 ≤ x by omega)
-    nlinarith
+  have hxy : x ≤ y := by nlinarith
   refine ⟨by omega, h4, ?_⟩
   have hw1 : w < 3 * x := by
     by_contra hc
@@ -73,9 +67,9 @@ def Min (t n : ℕ) : Prop := step^[t] n = 1 ∧ ∀ j, j < t → step^[j] n ≠
 lemma Min_step {t n : ℕ} (h : Min (t+1) n) : Min t (step n) := by
   refine ⟨?_, fun j hj => ?_⟩
   · have := h.1
-    rwa [Function.iterate_succ_apply] at this
+    tauto
   · have := h.2 (j+1) (by omega)
-    rwa [Function.iterate_succ_apply] at this
+    tauto
 
 lemma Min_of_step {t n : ℕ} (h : Min t (step n)) (hn : n ≠ 1) : Min (t+1) n := by
   refine ⟨?_, fun j hj => ?_⟩
@@ -126,11 +120,7 @@ lemma key : ∀ t n, Min t n →
     rw [Nat.mul_div_cancel_left m (by norm_num)] at hm
     rcases ih t (by omega) m hm with ⟨rfl, rfl⟩ | ⟨p, hp, l, u⟩
     · exact ⟨2, by norm_num, by norm_num, by norm_num⟩
-    · refine ⟨p+2, by omega, ?_, ?_⟩
-      · have e : 3^(p+2) = 9 * 3^p := by ring
-        rw [e]; nlinarith
-      · have e : 3^(p+2+1) = 9 * 3^(p+1) := by ring
-        rw [e]; nlinarith
+    · grind
   · rw [step_not n h3] at hm
     obtain ⟨a1, a2⟩ := sqrt_spec n
     generalize hy : Nat.sqrt (3*n*n) = y at hm a1 a2
@@ -163,10 +153,8 @@ lemma key : ∀ t n, Min t n →
         have := Nat.mul_le_mul (show 2 * z + 1 ≤ n by omega) (show 2 * z + 1 ≤ n by omega)
         nlinarith
       refine ⟨p+1, by omega, ?_, ?_⟩
-      · have e : 3^(p+1) = 3 * 3^p := by ring
-        rw [e]; nlinarith
-      · have e : 3^(p+1+1) = 3 * 3^(p+1) := by ring
-        rw [e]; nlinarith
+      · grind
+      · grind
 
 lemma Min_three_mul {r t : ℕ} (hr : 1 ≤ r) (h : Min t r) : Min (t+1) (3*r) := by
   apply Min_of_step _ (by omega)
@@ -178,18 +166,14 @@ lemma next_record {r : ℕ} (hr : IsRecord r) : ∃ m, IsRecord m ∧ r < m ∧ 
   obtain ⟨h1, h0, hall⟩ := hr
   obtain ⟨t, ht, hmin⟩ := Min_of_iters h0
   have h3 : iters (3*r) = ((t+1 : ℕ) : ℤ) := iters_of_Min (Min_three_mul h1 hmin)
-  have h3' : iters r < iters (3*r) := by rw [h3, ht]; push_cast; omega
+  have h3' : iters r < iters (3*r) := by omega
   have hex : ∃ m, r < m ∧ iters r < iters m := ⟨3*r, by omega, h3'⟩
   have hs1 := (Nat.find_spec hex).1
   have hs2 := (Nat.find_spec hex).2
   refine ⟨Nat.find hex, ⟨by omega, by omega, ?_⟩, hs1, Nat.find_min' hex ⟨by omega, h3'⟩⟩
   intro q hq1 hq2
   by_cases hqr : q ≤ r
-  · rcases Nat.lt_or_ge q r with h | h
-    · have := hall q hq1 h
-      omega
-    · have hqe : q = r := by omega
-      rw [hqe]; exact hs2
+  · grind
   · have hmn := Nat.find_min hex hq2
     push_neg at hmn
     have := hmn (by omega)
@@ -232,11 +216,7 @@ lemma gap {r r' : ℕ} (hr : IsRecord r) (hr' : IsRecord r') (hlt : r < r') :
   · rw [step_mul _ h3] at hm
     obtain ⟨m, rfl⟩ : ∃ m, r' = 3 * m := ⟨r'/3, by omega⟩
     rw [Nat.mul_div_cancel_left m (by norm_num)] at hm
-    have hmr : m < r := by
-      by_contra h
-      push_neg at h
-      have := Nat.mul_le_mul h h
-      nlinarith
+    have hmr : m < r := by nlinarith
     have hlt2 := hall m (by omega) hmr
     rw [iters_of_Min hm, ht] at hlt2
     have : s < t := by exact_mod_cast hlt2
@@ -259,16 +239,8 @@ lemma gap {r r' : ℕ} (hr : IsRecord r) (hr' : IsRecord r') (hlt : r < r') :
     rw [step_mul y hy3] at hz
     obtain ⟨z, rfl⟩ : ∃ z, y = 3 * z := ⟨y/3, by omega⟩
     rw [Nat.mul_div_cancel_left z (by norm_num)] at hz
-    have hz1 : 1 ≤ z := by
-      by_contra h
-      have hz0 : z = 0 := by omega
-      subst hz0
-      nlinarith
-    have hzr' : z ≤ r := by
-      by_contra h
-      push_neg at h
-      have := Nat.mul_le_mul (show r + 1 ≤ z by omega) (show r + 1 ≤ z by omega)
-      nlinarith
+    have hz1 : 1 ≤ z := by grind
+    have hzr' : z ≤ r := by nlinarith
     have hzne : z ≠ r := by
       rintro rfl
       have he : r' * r' = 3 * (z * z) := by nlinarith
@@ -307,8 +279,7 @@ lemma final (r r' : ℕ) (h1 : 1 ≤ r) (hgap : 3*r*r < r'*r') (hle : r' ≤ 3*r
     push_neg at hc
     have hr'0 : (0:ℝ) ≤ r' := Nat.cast_nonneg _
     have h2 := mul_le_mul hc hc hr'0 (by positivity)
-    have e : Real.sqrt 3 * (r:ℝ) * (Real.sqrt 3 * (r:ℝ)) = 3 * r * r := by
-      rw [show Real.sqrt 3 * (r:ℝ) * (Real.sqrt 3 * (r:ℝ)) = Real.sqrt 3 ^ 2 * r * r by ring, hs]
+    have e : Real.sqrt 3 * (r:ℝ) * (Real.sqrt 3 * (r:ℝ)) = 3 * r * r := by grind
     rw [e] at h2
     linarith
   · rw [div_le_iff₀ hr0]
@@ -320,12 +291,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a306978.main := by
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n-2, by omega⟩
   have hinf := OMA.Aux306978.rec_infinite
-  have e1 : OMA.S_oeis_a306978.a (k+2) = Nat.nth OMA.S_oeis_a306978.IsRecord (k+1) := by
-    unfold OMA.S_oeis_a306978.a
-    rw [show k + 2 - 1 = k + 1 by omega]
-  have e2 : OMA.S_oeis_a306978.a (k+2-1) = Nat.nth OMA.S_oeis_a306978.IsRecord k := by
-    unfold OMA.S_oeis_a306978.a
-    rw [show k + 2 - 1 - 1 = k by omega]
+  have e1 : OMA.S_oeis_a306978.a (k+2) = Nat.nth OMA.S_oeis_a306978.IsRecord (k+1) := by rfl
+  have e2 : OMA.S_oeis_a306978.a (k+2-1) = Nat.nth OMA.S_oeis_a306978.IsRecord k := by rfl
   have hr : OMA.S_oeis_a306978.IsRecord (Nat.nth OMA.S_oeis_a306978.IsRecord k) :=
     Nat.nth_mem_of_infinite hinf k
   have hr' : OMA.S_oeis_a306978.IsRecord (Nat.nth OMA.S_oeis_a306978.IsRecord (k+1)) :=

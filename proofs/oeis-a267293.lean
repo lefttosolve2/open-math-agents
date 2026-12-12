@@ -38,8 +38,7 @@ lemma state_iff (m : ℕ) : ∀ x : ℤ, state 121 (m + 7) x = true ↔
     intro x; show state 121 ((m + 7) + 1) x = true ↔ _
     rw [state, step, bit_iff]
     rcases (by omega : m % 4 = 0 ∨ m % 4 = 1 ∨ m % 4 = 2 ∨ m % 4 = 3) with hm | hm | hm | hm
-    · have h1 : (m + 1) % 4 = 1 := by omega
-      simp [Bool.eq_false_iff, ih, hm, h1]; omega
+    · grind
     · have h1 : (m + 1) % 4 = 2 := by omega
       simp [Bool.eq_false_iff, ih, hm, h1]; omega
     · have h1 : (m + 1) % 4 = 3 := by omega
@@ -76,7 +75,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267293.main := by
     have s0 := a_step4 m; have s2 := a_step4 (m + 2)
     rw [show (m + 2) % 2 = m % 2 by omega, show m + 2 + 11 = m + 13 by ring, show m + 2 + 7 = m + 9 by ring] at s2
     show (a (m + 13) : ℤ) = a (m + 11) + 100000000 * a (m + 9) - 100000000 * a (m + 7)
-    rcases Nat.mod_two_eq_zero_or_one m with hm | hm <;> simp [hm] at s0 s2 <;> omega
+    omega
   refine ⟨P, ?_⟩
   have e : ∀ B : ℚ⟦X⟧, B * ((1 - X) * (1 + X) * (1 - 100 * X) * (1 + 100 * X) * (1 + 10000 * X ^ 2)) =
       B - B * X ^ 2 - C 100000000 * (B * X ^ 4) + C 100000000 * (B * X ^ 6) :=
@@ -112,12 +111,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267293.main := by
       have a0 : a 0 = 1 := by decide
       have a1 : a 1 = 1 := by decide
       have a2 : a 2 = 11010 := by decide
-      have a3 : a 3 = 111011 := by norm_num [a, rowDigits, Finset.sum_range_succ, s3]
-      have a4 : a 4 = 111011100 := by norm_num [a, rowDigits, Finset.sum_range_succ, s4]
-      have a5 : a 5 = 1011101111 := by norm_num [a, rowDigits, Finset.sum_range_succ, s5]
-      have a6 : a 6 = 1101101110000 := by norm_num [a, rowDigits, Finset.sum_range_succ, s6]
-      have a7 : a 7 = 11111110111111 := by norm_num [a, rowDigits, Finset.sum_range_succ, s7]
-      have a8 : a 8 = 11100000111000000 := by norm_num [a, rowDigits, Finset.sum_range_succ, s8]
+      have a3 : a 3 = 111011 := by rfl
+      have a4 : a 4 = 111011100 := by rfl
+      have a5 : a 5 = 1011101111 := by rfl
+      have a6 : a 6 = 1101101110000 := by rfl
+      have a7 : a 7 = 11111110111111 := by rfl
+      have a8 : a 8 = 11100000111000000 := by rfl
       have a9 : a 9 = 101111101011111111 := by norm_num [a, rowDigits, Finset.sum_range_succ, s9]
       have a10 : a 10 = 110110001101100000000 := by norm_num [a, rowDigits, Finset.sum_range_succ, s10]
       have a11 : a 11 = 1111111011111111111111 := by have h := a_step4 0; simp [a7] at h; exact h

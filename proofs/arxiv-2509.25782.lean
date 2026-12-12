@@ -25,13 +25,8 @@ lemma core {d : ℕ} (H M X Y : Matrix (Fin d) (Fin d) ℝ) (g : Fin d → ℝ) 
   set g := H *ᵥ y with hgdef
   set s := g ⬝ᵥ (X *ᵥ g)
   set c := a + b * s with hcdef
-  have hc' : c ≠ 0 := by
-    have : c = a * (1 + b / a * s) := by rw [hcdef]; field_simp
-    rw [this]; exact mul_ne_zero ha hc
-  have hMs : Mᵀ = M := by
-    rw [hM, transpose_add, transpose_smul, transpose_smul, hHs]
-    congr 2
-    ext i j; simp [vecMulVec, mul_comm]
+  have hc' : c ≠ 0 := by grind
+  have hMs : Mᵀ = M := by simp_all
   -- H X g = g
   have hHXg : H *ᵥ (X *ᵥ g) = g := by
     rw [hgdef, mulVec_mulVec, mulVec_mulVec, hX1]
@@ -42,12 +37,10 @@ lemma core {d : ℕ} (H M X Y : Matrix (Fin d) (Fin d) ℝ) (g : Fin d → ℝ) 
   have hYMM : Y * M * M = M := by
     have h1 : (M * Y * M)ᵀ = M := by rw [hY1, hMs]
     rw [transpose_mul, transpose_mul, hMs] at h1
-    have h2 : M * Yᵀ = Y * M := by rw [← hY4, transpose_mul, hMs]
+    have h2 : M * Yᵀ = Y * M := by simp_all
     rw [← h2]; simpa [Matrix.mul_assoc] using h1
   -- X g lies in the range of H
-  have hXg : X *ᵥ g = H *ᵥ (Xᵀ *ᵥ y) := by
-    have : X * H = H * Xᵀ := by rw [← hX4, transpose_mul, hHs]
-    rw [hgdef, mulVec_mulVec, this, ← mulVec_mulVec]
+  have hXg : X *ᵥ g = H *ᵥ (Xᵀ *ᵥ y) := by simp_all
   -- the range of H lies in the range of M
   set u := c⁻¹ • (X *ᵥ g) with hu
   have hMu : M *ᵥ u = g := by
@@ -87,11 +80,7 @@ lemma hess_comp {d : ℕ} {f : (Fin d → ℝ) → ℝ} {ϕ : ℝ → ℝ}
       + deriv ϕ (f x) • hess f x := by
   have hf1 : Differentiable ℝ f := hf.differentiable (by norm_num)
   have hϕ1 : Differentiable ℝ ϕ := hϕ.differentiable (by norm_num)
-  have hϕ2 : Differentiable ℝ (deriv ϕ) := by
-    have h2 : ContDiff ℝ (1 + 1) ϕ := by
-      rw [show ((1 : WithTop ℕ∞) + 1) = 2 by norm_num]; exact hϕ
-    have h := (contDiff_succ_iff_deriv (n := 1)).mp h2
-    exact h.2.2.differentiable one_ne_zero
+  have hϕ2 : Differentiable ℝ (deriv ϕ) := by fun_prop
   have hdf : Differentiable ℝ (fderiv ℝ f) :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero
   ext i j

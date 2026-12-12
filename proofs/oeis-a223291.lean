@@ -39,12 +39,7 @@ lemma a_eq (n : ℕ) : a n = ((univ : Finset (Fin n → S)).filter Valid).card :
     · exact this.2
   · intro g hg
     refine ⟨fun i j => if j = 0 then (g i).1 else (g i).2, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
-      obtain ⟨h1, h2⟩ := hg
-      refine ⟨fun i => by simpa [rowOK] using h1 i, fun i i' hii j => ?_⟩
-      fin_cases j
-      · simpa using (h2 i i' hii).1
-      · simpa using (h2 i i' hii).2
+    · aesop
     · funext i
       simp
 
@@ -118,10 +113,7 @@ lemma W_zero (s : S) : W 0 s = if rowOK s then 1 else 0 := by
 /-- Prepending the row s to a sequence of n + 1 rows. -/
 def consEmb (n : ℕ) (s : S) : (Fin (n + 1) → S) ↪ (Fin (n + 2) → S) where
   toFun g := Fin.cons s g
-  inj' g g' h := by
-    funext i
-    have := congrFun h i.succ
-    simpa using this
+  inj' g g' h := by simp_all
 
 lemma consEmb_apply (n : ℕ) (s : S) (g : Fin (n + 1) → S) :
     consEmb n s g = Fin.cons s g := rfl
@@ -140,7 +132,7 @@ lemma W_succ (n : ℕ) (s : S) :
           rw [← h0]; exact (Fin.cons_self_tail g).symm
         rw [hg, valid_cons] at hv
         exact hv
-      · rw [← h0]; exact Fin.cons_self_tail g
+      · aesop
     · rintro ⟨g', hg', rfl⟩
       exact ⟨(valid_cons s g').2 hg', by simp⟩
   unfold W
@@ -153,20 +145,10 @@ lemma W_succ (n : ℕ) (s : S) :
       ext g
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       constructor
-      · rintro ⟨⟨_, _, hg⟩, h0⟩
-        exact ⟨hg, h0⟩
-      · rintro ⟨hg, h0⟩
-        exact ⟨⟨hs, h0 ▸ hst, hg⟩, h0⟩
-    · rw [Finset.card_eq_zero]
-      ext g
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
-      rintro ⟨⟨_, hst', _⟩, h0⟩
-      exact hst (h0 ▸ hst')
-  · rw [Finset.card_eq_zero]
-    ext g
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
-    rintro ⟨hs', _⟩
-    exact hs hs'
+      · grind
+      · grind
+    · aesop
+  · simp_all
 
 /-- W(0), W(1), W(2) as tables indexed by the two entries of the first row. -/
 def d0 (s : S) : ℕ :=
@@ -280,9 +262,7 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
   have H1 : H 1 = 24 * s := by
     simp only [hH]
     ring
-  have H2 : H 2 = 168 * s := by
-    simp only [hH]
-    linear_combination (2 * s) * s57
+  have H2 : H 2 = 168 * s := by grind
   have r1 : ∀ m : ℕ, ((9 - s) / 2) ^ (m + 3) =
       9 * ((9 - s) / 2) ^ (m + 2) - 6 * ((9 - s) / 2) ^ (m + 1) := by
     intro m
@@ -297,11 +277,7 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
       linear_combination (1 / 4) * s57
     calc ((9 + s) / 2) ^ (m + 3) = ((9 + s) / 2) ^ (m + 1) * ((9 + s) / 2) ^ 2 := by ring
       _ = _ := by rw [this]; ring
-  have Hrec : ∀ m, H (m + 3) = 9 * H (m + 2) - 6 * H (m + 1) := by
-    intro m
-    simp only [hH]
-    rw [r1, r2]
-    ring
+  have Hrec : ∀ m, H (m + 3) = 9 * H (m + 2) - 6 * H (m + 1) := by grind
   have key : ∀ m, (a (m + 1) : ℝ) * s = H (m + 1) := by
     intro m
     induction m using Nat.strong_induction_on with

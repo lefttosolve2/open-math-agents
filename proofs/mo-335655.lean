@@ -23,4 +23,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_335655.main := by
     by_cases ha : (0, 0) = a <;>
       simp [Finsupp.mul_apply, Finsupp.single_apply, ha]
   have hz := (hbad ⟨-1, by norm_num, hJ⟩).2
-  exact (Finsupp.single_ne_zero.mpr (one_ne_zero : (1 : ℂ) ≠ 0)) hz
+  aesop

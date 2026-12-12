@@ -12,9 +12,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_64383.main := by
     have h (i : ℕ) : (i.rec s fun _ => f : V) ∈ T := i.rec b fun _ => g _
     exact ⟨(·.rec s fun _ => f), rfl, fun i => t _ (h i), fun i => a (h i)⟩
   refine ⟨fun ⟨s, E, h, r⟩ => ?_, fun ⟨u, s, c, k, h, q⟩ => ⟨s, _, h, fun X => ⟨B ∘ q X, fun ⟨p, b, e, m⟩ => u _ (not_not.1 fun h => let ⟨i, j⟩ := k ⟨range p, ⟨0, b⟩, h⟩; e i ⟨_, j.symm, i+1, rfl⟩) X (range_subset_iff.2 m)⟩⟩⟩
-  have (U : Rejected N s) : ∃ v ∈ U.1, ∀ w ∈ U.1, ¬E v w := by
-    by_contra! h
-    exact U.2.2 ((r _).2 (B ⟨_, le_rfl, U.2.1, h⟩))
+  have (U : Rejected N s) : ∃ v ∈ U.1, ∀ w ∈ U.1, ¬E v w := by grind
   choose c k t using this
   have A {v w} (e : E v w) : w ∉ forbidden c v := fun ⟨U, h, g⟩ => t U _ g (h ▸ e)
   refine ⟨fun X x Y y => ?_, s, c, k, fun v => (h v).imp fun _ => A, fun X x => ?_⟩ <;>
