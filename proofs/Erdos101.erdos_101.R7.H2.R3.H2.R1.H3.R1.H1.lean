@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos101_erdos_101_R7_H2_R3_H2_R1_H3_R1
+open Finset
 
 open scoped Classical in
 theorem OMAtr_main (ε : ℝ) (hε : 0 < ε) : ∃ δ : ℝ, 0 < δ ∧ ∃ M : ℕ,
@@ -29,49 +30,49 @@ theorem OMAtr_main (ε : ℝ) (hε : 0 < ε) : ∃ δ : ℝ, 0 < δ ∧ ∃ M : 
   have hc : ∀ a : β, ∃ t : Finset α, a ∈ T → (t ⊆ e a ∧ t.card = 3) := by
     intro a
     by_cases ha : a ∈ T
-    · obtain ⟨t, ht, htc⟩ := Finset.exists_subset_card_eq (s := e a) (n := 3)
+    · obtain ⟨t, ht, htc⟩ := exists_subset_card_eq (s := e a) (n := 3)
         (by rw [(h4 a ha).2]; norm_num)
       exact ⟨t, fun _ => ⟨ht, htc⟩⟩
     · exact ⟨∅, fun h => absurd h ha⟩
   choose c hc using hc
   have hinj : Set.InjOn (fun a => (c a).subtype (· ∈ W)) (T : Set β) := by
     intro a ha b hb hab
-    have ha' : a ∈ T := Finset.mem_coe.1 ha
-    have hb' : b ∈ T := Finset.mem_coe.1 hb
-    obtain ⟨p, hp, q, hq, hpq⟩ := Finset.one_lt_card.1
+    have ha' : a ∈ T := mem_coe.1 ha
+    have hb' : b ∈ T := mem_coe.1 hb
+    obtain ⟨p, hp, q, hq, hpq⟩ := one_lt_card.1
       (by rw [(hc a ha').2]; norm_num : 1 < (c a).card)
     have hpW : p ∈ W := (h4 a ha').1 ((hc a ha').1 hp)
     have hqW : q ∈ W := (h4 a ha').1 ((hc a ha').1 hq)
     have hab' : (c a).subtype (· ∈ W) = (c b).subtype (· ∈ W) := hab
     have hp2 : (⟨p, hpW⟩ : W) ∈ (c b).subtype (· ∈ W) := by
-      rw [← hab']; exact Finset.mem_subtype.2 hp
+      rw [← hab']; exact mem_subtype.2 hp
     have hq2 : (⟨q, hqW⟩ : W) ∈ (c b).subtype (· ∈ W) := by
-      rw [← hab']; exact Finset.mem_subtype.2 hq
+      rw [← hab']; exact mem_subtype.2 hq
     exact hlin a ha' b hb' p ((hc a ha').1 hp) q ((hc a ha').1 hq) hpq
-      ((hc b hb').1 (Finset.mem_subtype.1 hp2)) ((hc b hb').1 (Finset.mem_subtype.1 hq2))
+      ((hc b hb').1 (mem_subtype.1 hp2)) ((hc b hb').1 (mem_subtype.1 hq2))
   have hfar : G.FarFromTriangleFree ε := by
     apply SimpleGraph.farFromTriangleFree_of_disjoint_triangles
       (T.image (fun a => (c a).subtype (· ∈ W)))
     · intro s hs
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hs
+      obtain ⟨a, ha, rfl⟩ := mem_image.1 hs
       rw [SimpleGraph.mem_cliqueFinset_iff, SimpleGraph.isNClique_iff]
       constructor
       · intro x hx y hy hxy
-        rw [Finset.mem_coe, Finset.mem_subtype] at hx hy
+        rw [mem_coe, mem_subtype] at hx hy
         exact (hadj x y).2 ⟨hxy, a, ha, (hc a ha).1 hx, (hc a ha).1 hy⟩
-      · rw [Finset.card_subtype, Finset.filter_true_of_mem, (hc a ha).2]
+      · rw [card_subtype, filter_true_of_mem, (hc a ha).2]
         intro x hx
         exact (h4 a ha).1 ((hc a ha).1 hx)
     · intro s hs s' hs' hne
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hs)
-      obtain ⟨b, hb, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hs')
+      obtain ⟨a, ha, rfl⟩ := mem_image.1 (mem_coe.1 hs)
+      obtain ⟨b, hb, rfl⟩ := mem_image.1 (mem_coe.1 hs')
       intro x hx y hy
       by_contra hxy
-      simp only [Set.mem_inter_iff, Finset.mem_coe, Finset.mem_subtype] at hx hy
+      simp only [Set.mem_inter_iff, mem_coe, mem_subtype] at hx hy
       have hab : a = b := hlin a ha b hb x ((hc a ha).1 hx.1) y ((hc a ha).1 hy.1)
         (fun h => hxy (Subtype.ext h)) ((hc b hb).1 hx.2) ((hc b hb).1 hy.2)
       exact hne (by rw [hab])
-    · rw [Finset.card_image_of_injOn hinj, Fintype.card_coe]
+    · rw [card_image_of_injOn hinj, Fintype.card_coe]
       push_cast
       exact hbig
   have hB : τ * (W.card : ℝ) ^ 3 ≤ ((G.cliqueFinset 3).card : ℝ) := by
@@ -79,15 +80,15 @@ theorem OMAtr_main (ε : ℝ) (hε : 0 < ε) : ∃ δ : ℝ, 0 < δ ∧ ∃ M : 
     rwa [hτe, Fintype.card_coe] at h
   -- ordered triangles
   let O : Finset (W × W × W) :=
-    Finset.univ.filter (fun t => G.Adj t.1 t.2.1 ∧ G.Adj t.1 t.2.2 ∧ G.Adj t.2.1 t.2.2)
+    univ.filter (fun t => G.Adj t.1 t.2.1 ∧ G.Adj t.1 t.2.2 ∧ G.Adj t.2.1 t.2.2)
   have hC : (G.cliqueFinset 3).card ≤ O.card := by
     have hsub : G.cliqueFinset 3 ⊆ O.image (fun t => ({t.1, t.2.1, t.2.2} : Finset W)) := by
       intro s hs
       obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ :=
         SimpleGraph.is3Clique_iff.1 (SimpleGraph.mem_cliqueFinset_iff.1 hs)
-      exact Finset.mem_image.2
-        ⟨(x, y, z), Finset.mem_filter.2 ⟨Finset.mem_univ _, hxy, hxz, hyz⟩, rfl⟩
-    exact (Finset.card_le_card hsub).trans Finset.card_image_le
+      exact mem_image.2
+        ⟨(x, y, z), mem_filter.2 ⟨mem_univ _, hxy, hxz, hyz⟩, rfl⟩
+    exact (card_le_card hsub).trans card_image_le
   let f : W × W × W → α × α × α := fun t => ((t.1 : α), (t.2.1 : α), (t.2.2 : α))
   have hf : Function.Injective f := by
     rintro ⟨x1, y1, z1⟩ ⟨x2, y2, z2⟩ h
@@ -101,50 +102,50 @@ theorem OMAtr_main (ε : ℝ) (hε : 0 < ε) : ∃ δ : ℝ, 0 < δ ∧ ∃ M : 
   have hDsub : (O.image f).filter (fun v => ¬ P v) ⊆
       T.biUnion (fun a => e a ×ˢ e a ×ˢ e a) := by
     intro v hv
-    obtain ⟨hvO, hnP⟩ := Finset.mem_filter.1 hv
-    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hvO
-    obtain ⟨_, h12, h13, h23⟩ := Finset.mem_filter.1 ht
+    obtain ⟨hvO, hnP⟩ := mem_filter.1 hv
+    obtain ⟨t, ht, rfl⟩ := mem_image.1 hvO
+    obtain ⟨_, h12, h13, h23⟩ := mem_filter.1 ht
     obtain ⟨n12, a, ha, ha1, ha2⟩ := (hadj _ _).1 h12
     obtain ⟨n13, d, hd, hd1, hd3⟩ := (hadj _ _).1 h13
     obtain ⟨n23, b, hb, hb2, hb3⟩ := (hadj _ _).1 h23
-    rw [Finset.mem_biUnion]
+    rw [mem_biUnion]
     by_cases hab : a = b
     · subst hab
-      exact ⟨a, ha, Finset.mem_product.2 ⟨ha1, Finset.mem_product.2 ⟨ha2, hb3⟩⟩⟩
+      exact ⟨a, ha, mem_product.2 ⟨ha1, mem_product.2 ⟨ha2, hb3⟩⟩⟩
     by_cases hbd : b = d
     · subst hbd
-      exact ⟨b, hb, Finset.mem_product.2 ⟨hd1, Finset.mem_product.2 ⟨hb2, hb3⟩⟩⟩
+      exact ⟨b, hb, mem_product.2 ⟨hd1, mem_product.2 ⟨hb2, hb3⟩⟩⟩
     by_cases hda : d = a
     · subst hda
-      exact ⟨d, hd, Finset.mem_product.2 ⟨ha1, Finset.mem_product.2 ⟨ha2, hd3⟩⟩⟩
+      exact ⟨d, hd, mem_product.2 ⟨ha1, mem_product.2 ⟨ha2, hd3⟩⟩⟩
     exfalso
     apply hnP
     exact ⟨a, ha, b, hb, d, hd, hab, hbd, hda, fun h => n12 (Subtype.ext h),
       fun h => n23 (Subtype.ext h), fun h => n13 (Subtype.ext h.symm),
       ha1, ha2, hb2, hb3, hd3, hd1⟩
   have hD : ((O.image f).filter (fun v => ¬ P v)).card ≤ T.card * 64 := by
-    refine (Finset.card_le_card hDsub).trans (Finset.card_biUnion_le_card_mul _ _ 64 ?_)
+    refine (card_le_card hDsub).trans (card_biUnion_le_card_mul _ _ 64 ?_)
     intro a ha
-    rw [Finset.card_product, Finset.card_product, (h4 a ha).2]
+    rw [card_product, card_product, (h4 a ha).2]
   have hE : T.card ≤ W.card * W.card := by
     have hpq : ∀ a : T, ∃ pq : α × α, pq.1 ∈ e a ∧ pq.2 ∈ e a ∧ pq.1 ≠ pq.2 := by
       intro a
-      obtain ⟨p, hp, q, hq, hne⟩ := Finset.one_lt_card.1
+      obtain ⟨p, hp, q, hq, hne⟩ := one_lt_card.1
         (by rw [(h4 a a.2).2]; norm_num : 1 < (e a).card)
       exact ⟨(p, q), hp, hq, hne⟩
     choose g hg using hpq
-    rw [← Finset.card_attach, ← Finset.card_product]
-    apply Finset.card_le_card_of_injOn g
+    rw [← card_attach, ← card_product]
+    apply card_le_card_of_injOn g
     · intro a _
-      exact Finset.mem_product.2 ⟨(h4 a a.2).1 (hg a).1, (h4 a a.2).1 (hg a).2.1⟩
+      exact mem_product.2 ⟨(h4 a a.2).1 (hg a).1, (h4 a a.2).1 (hg a).2.1⟩
     · intro a _ b _ hab
       apply Subtype.ext
       exact hlin a a.2 b b.2 _ (hg a).1 _ (hg a).2.1 (hg a).2.2
         (by rw [hab]; exact (hg b).1) (by rw [hab]; exact (hg b).2.1)
   refine ⟨(O.image f).filter P, ?_, ?_⟩
   · have hsplit : ((O.image f).filter P).card + ((O.image f).filter (fun v => ¬ P v)).card
-        = (O.image f).card := Finset.card_filter_add_card_filter_not _
-    have hOc : (O.image f).card = O.card := Finset.card_image_of_injective _ hf
+        = (O.image f).card := card_filter_add_card_filter_not _
+    have hOc : (O.image f).card = O.card := card_image_of_injective _ hf
     have hn : 128 / τ ≤ (W.card : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hM)
     have hn' : 128 ≤ (W.card : ℝ) * τ := by rwa [div_le_iff₀ hτ] at hn
     have e1 : ((G.cliqueFinset 3).card : ℝ) ≤ (O.card : ℝ) := by exact_mod_cast hC
@@ -159,7 +160,7 @@ theorem OMAtr_main (ε : ℝ) (hε : 0 < ε) : ∃ δ : ℝ, 0 < δ ∧ ∃ M : 
       nlinarith [mul_nonneg h0 (sub_nonneg.2 hn')]
     linarith
   · intro v hv
-    exact (Finset.mem_filter.1 hv).2
+    exact (mem_filter.1 hv).2
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R7_H2_R3_H2_R1_H3_R1.H1 := by
   intro ε hε
