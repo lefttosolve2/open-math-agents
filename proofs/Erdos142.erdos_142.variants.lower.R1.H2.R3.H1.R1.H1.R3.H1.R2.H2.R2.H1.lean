@@ -1,5 +1,5 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R3_H1_R2_H2_R2
-import Mathlib
+open Finset
 
 /-!
 # Two-block interval submultiplicativity of `r k`
@@ -20,13 +20,13 @@ private lemma empty_isAPFree {k : ℕ} (hk : 2 ≤ k) :
   simp at this
 
 private lemma card_le_r_aux {k M : ℕ} {U : Finset ℕ}
-    (hU : U ⊆ Finset.Icc 1 M) (hfree : (U : Set ℕ).IsAPOfLengthFree k) :
+    (hU : U ⊆ Icc 1 M) (hfree : (U : Set ℕ).IsAPOfLengthFree k) :
     U.card ≤ r k M := by
   unfold r Set.IsAPOfLengthFree.maxCard
   refine le_csSup ?_ ⟨U, hU, hfree, rfl⟩
   refine ⟨M, ?_⟩
   rintro _ ⟨V, hV, -, rfl⟩
-  simpa using Finset.card_le_card hV
+  simpa using card_le_card hV
 
 private lemma shift_sub_isAPFree {k M : ℕ} {S : Finset ℕ}
     (hSfree : (S : Set ℕ).IsAPOfLengthFree k) :
@@ -35,13 +35,13 @@ private lemma shift_sub_isAPFree {k M : ℕ} {S : Finset ℕ}
   have hinj_add : Function.Injective (fun x : ℕ => x + M) := fun _ _ h => Nat.add_right_cancel h
   have hshift_sub : ((fun x => x + M) '' T : Set ℕ) ⊆ (S : Set ℕ) := by
     rintro _ ⟨y, hy, rfl⟩
-    have hy' := Finset.mem_coe.mp (hsub hy)
-    rcases Finset.mem_image.mp hy' with ⟨x, hx, rfl⟩
-    have hxS := (Finset.mem_filter.mp hx).1
-    have hxM := (Finset.mem_filter.mp hx).2
+    have hy' := mem_coe.mp (hsub hy)
+    rcases mem_image.mp hy' with ⟨x, hx, rfl⟩
+    have hxS := (mem_filter.mp hx).1
+    have hxM := (mem_filter.mp hx).2
     dsimp only
     rw [Nat.sub_add_cancel (le_of_lt hxM)]
-    exact Finset.mem_coe.mpr hxS
+    exact mem_coe.mpr hxS
   have hshift_ap : ((fun x => x + M) '' T : Set ℕ).IsAPOfLength k := by
     refine ⟨a + M, d, ?_, ?_⟩
     · rw [ENat.card_congr (Equiv.Set.image (fun x => x + M) T hinj_add).symm]
@@ -61,13 +61,13 @@ private lemma shift_sub_isAPFree {k M : ℕ} {S : Finset ℕ}
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1_R3_H1_R2_H2_R2.H1 := by
   intro k M N hk hN
   unfold r Set.IsAPOfLengthFree.maxCard
-  refine csSup_le ⟨0, ∅, Finset.empty_subset _, empty_isAPFree hk, rfl⟩ ?_
+  refine csSup_le ⟨0, ∅, empty_subset _, empty_isAPFree hk, rfl⟩ ?_
   rintro _ ⟨S, hS, hSfree, rfl⟩
   let S₁ := S.filter (fun x => x ≤ M)
   let S₂ := S.filter (fun x => M < x)
   have hunion : S₁ ∪ S₂ = S := by
     ext x
-    simp only [S₁, S₂, Finset.mem_union, Finset.mem_filter]
+    simp only [S₁, S₂, mem_union, mem_filter]
     constructor
     · rintro (⟨hx, _⟩ | ⟨hx, _⟩) <;> exact hx
     · intro hx
@@ -75,33 +75,33 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R1_H1
       · exact Or.inl ⟨hx, h⟩
       · exact Or.inr ⟨hx, by omega⟩
   have hdisj : Disjoint S₁ S₂ := by
-    refine Finset.disjoint_filter.mpr ?_
+    refine disjoint_filter.mpr ?_
     intro x _ h1 h2
     omega
   have hpart : S₁.card + S₂.card = S.card := by
-    rw [← Finset.card_union_of_disjoint hdisj, hunion]
-  have hS₁_sub : S₁ ⊆ Finset.Icc 1 M := by
+    rw [← card_union_of_disjoint hdisj, hunion]
+  have hS₁_sub : S₁ ⊆ Icc 1 M := by
     intro x hx
-    have hxS := (Finset.mem_filter.mp hx).1
-    have hxM := (Finset.mem_filter.mp hx).2
-    have hxI := Finset.mem_Icc.mp (hS hxS)
-    exact Finset.mem_Icc.mpr ⟨hxI.1, hxM⟩
+    have hxS := (mem_filter.mp hx).1
+    have hxM := (mem_filter.mp hx).2
+    have hxI := mem_Icc.mp (hS hxS)
+    exact mem_Icc.mpr ⟨hxI.1, hxM⟩
   have hS₁_free : (S₁ : Set ℕ).IsAPOfLengthFree k :=
-    fun T hT => hSfree T (hT.trans (Finset.coe_subset.mpr (Finset.filter_subset _ _)))
+    fun T hT => hSfree T (hT.trans (coe_subset.mpr (filter_subset _ _)))
   let B₂ := S₂.image (· - M)
   have hinj : Set.InjOn (· - M) (S₂ : Set ℕ) := by
     intro x hx y hy hxy
-    simp only [Finset.mem_coe, S₂, Finset.mem_filter] at hx hy
+    simp only [mem_coe, S₂, mem_filter] at hx hy
     dsimp only at hxy
     omega
-  have hB₂_card : B₂.card = S₂.card := Finset.card_image_of_injOn hinj
-  have hB₂_sub : B₂ ⊆ Finset.Icc 1 M := by
+  have hB₂_card : B₂.card = S₂.card := card_image_of_injOn hinj
+  have hB₂_sub : B₂ ⊆ Icc 1 M := by
     intro y hy
-    rcases Finset.mem_image.mp hy with ⟨x, hx, rfl⟩
-    have hxS := (Finset.mem_filter.mp hx).1
-    have hxM := (Finset.mem_filter.mp hx).2
-    have hxI := Finset.mem_Icc.mp (hS hxS)
-    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+    rcases mem_image.mp hy with ⟨x, hx, rfl⟩
+    have hxS := (mem_filter.mp hx).1
+    have hxM := (mem_filter.mp hx).2
+    have hxI := mem_Icc.mp (hS hxS)
+    exact mem_Icc.mpr ⟨by omega, by omega⟩
   have hB₂_free : (B₂ : Set ℕ).IsAPOfLengthFree k := shift_sub_isAPFree hSfree
   have h1 : S₁.card ≤ r k M := card_le_r_aux hS₁_sub hS₁_free
   have h2 : B₂.card ≤ r k M := card_le_r_aux hB₂_sub hB₂_free
