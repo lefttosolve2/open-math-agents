@@ -14,11 +14,10 @@ private theorem flat_frobenius_atPrime {A : Type*} [CommRing A] (p : ℕ) [Fact 
     [CharP A p] (Q : Ideal A) [Q.IsPrime] [CharP (Localization.AtPrime Q) p]
     (hFlat : (frobenius A p).Flat) :
     (frobenius (Localization.AtPrime Q) p).Flat := by
-  have hPrime : Nat.Prime p := Fact.out
   have hQ : Q = Q.comap (frobenius A p) := by
     ext x
     change x ∈ Q ↔ x ^ p ∈ Q
-    exact ⟨fun hx ↦ Q.pow_mem_of_mem hx p hPrime.pos,
+    exact ⟨fun hx ↦ Q.pow_mem_of_mem hx p (Fact.out : p.Prime).pos,
       fun hx ↦ ‹Q.IsPrime›.mem_of_pow_mem p hx⟩
   have hLoc : Localization.localRingHom Q Q (frobenius A p) hQ =
       frobenius (Localization.AtPrime Q) p := by
@@ -27,8 +26,7 @@ private theorem flat_frobenius_atPrime {A : Type*} [CommRing A] (p : ℕ) [Fact 
     intro x
     exact (Localization.localRingHom_to_map Q Q (frobenius A p) hQ x).trans
       ((algebraMap A (Localization.AtPrime Q)).map_frobenius p x)
-  rw [← hLoc]
-  exact hFlat.localRingHom Q Q hQ
+  exact hLoc ▸ hFlat.localRingHom Q Q hQ
 
 private theorem mem_map_of_mul_mem_flat {A B : Type*} [CommRing A] [CommRing B]
     [Algebra A B] [Module.Flat A B] (Q : Ideal A) [Q.IsPrime]
@@ -41,29 +39,17 @@ private theorem mem_map_of_mul_mem_flat {A B : Type*} [CommRing A] [CommRing B]
     exact mul_right_injective₀ (fun h ↦ hs (Ideal.Quotient.eq_zero_iff_mem.mp h))
   let e := Algebra.TensorProduct.quotIdealMapEquivTensorQuot B Q
   have hTensor : f.lTensor B (e (Ideal.Quotient.mk _ x)) = f.lTensor B 0 := by
-    rw [map_zero]
     apply e.symm.injective
-    rw [map_zero]
+    rw [map_zero, map_zero]
     have hfOne : f 1 = Ideal.Quotient.mk Q s := by
       change s • (1 : A ⧸ Q) = Ideal.Quotient.mk Q s
       rw [Algebra.smul_def, mul_one, Ideal.Quotient.algebraMap_eq]
-    have heX : e (Ideal.Quotient.mk _ x) = x ⊗ₜ[A] (1 : A ⧸ Q) := rfl
-    rw [heX, LinearMap.lTensor_tmul, hfOne]
+    change e.symm (f.lTensor B (x ⊗ₜ[A] (1 : A ⧸ Q))) = 0
+    rw [LinearMap.lTensor_tmul, hfOne]
     change Ideal.Quotient.mk (Q.map (algebraMap A B)) (s • x) = 0
-    rw [Algebra.smul_def]
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr hx
+    exact Ideal.Quotient.eq_zero_iff_mem.mpr (by simpa [Algebra.smul_def] using hx)
   have hz := Module.Flat.lTensor_preserves_injective_linearMap f hf hTensor
   exact Ideal.Quotient.eq_zero_iff_mem.mp (e.injective (hz.trans e.map_zero.symm))
-
-private theorem mem_frobeniusPower_of_mul_mem {A : Type*} [CommRing A] (p : ℕ)
-    [Fact p.Prime] [CharP A p] (hFlat : (frobenius A p).Flat)
-    (Q : Ideal A) [Q.IsPrime] {s x : A} (hs : s ∉ Q)
-    (hx : s * x ∈ frobeniusPower p Q) : x ∈ frobeniusPower p Q := by
-  let F := (frobenius A p).toAlgebra
-  have hFlat' : @Module.Flat A A _ _ (@Algebra.toModule A A _ _ F) := hFlat
-  have hPow : s ^ p * x ∈ frobeniusPower p Q := (frobeniusPower p Q).mem_of_dvd
-    (mul_dvd_mul_right (dvd_pow_self s (Fact.out : p.Prime).ne_zero) x) hx
-  exact @mem_map_of_mul_mem_flat A A _ _ F hFlat' Q _ s hs x hPow
 
 private theorem map_colon_localization {A B : Type*} [CommRing A] [CommRing B]
     [Algebra A B] (M : Submonoid A) [IsLocalization M B] (I J : Ideal A) (hI : I.FG) :
@@ -116,23 +102,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_475238.main := by
   let f := algebraMap S S_Q
   let : CharP S_Q p := (CharP.charP_iff_prime_eq_zero hp.out).mpr (by
     rw [← map_natCast f p, CharP.cast_eq_zero S p, map_zero])
-  have hIProper : I.map f ≠ ⊤ := by
-    have hle : I.map f ≤ IsLocalRing.maximalIdeal S_Q := by
+  have hIProper : I.map f ≠ ⊤ :=
+    ne_top_of_le_ne_top (IsLocalRing.maximalIdeal.isMaximal S_Q).ne_top (by
       rw [← Localization.AtPrime.map_eq_maximalIdeal (I := Q)]
-      exact Ideal.map_mono hIQ
-    exact fun h ↦ (IsLocalRing.maximalIdeal.isMaximal S_Q).ne_top
-      (top_le_iff.mp (h ▸ hle))
+      exact Ideal.map_mono hIQ)
   have hLocal := localFedder S_Q (flat_frobenius_atPrime p Q hFlat) (I.map f) hIProper
   rw [← Localization.AtPrime.map_eq_maximalIdeal (I := Q),
     ← frobeniusPower_map p f, ← frobeniusPower_map p f,
     ← map_colon_localization Q.primeCompl I (frobeniusPower p I)
       (IsNoetherian.noetherian I)] at hLocal
   refine hLocal.trans (not_congr ?_)
-  constructor
-  · intro h x hx
-    have hx' := h (Ideal.mem_map_of_mem f hx)
-    obtain ⟨s, hs, hsx⟩ :=
-      (IsLocalization.algebraMap_mem_map_algebraMap_iff Q.primeCompl S_Q
-        (frobeniusPower p Q) x).mp hx'
-    exact mem_frobeniusPower_of_mul_mem p hFlat Q hs hsx
-  · exact Ideal.map_mono
+  refine ⟨?_, Ideal.map_mono⟩
+  intro h x hx
+  obtain ⟨s, hs, hsx⟩ := (IsLocalization.algebraMap_mem_map_algebraMap_iff Q.primeCompl S_Q
+    (frobeniusPower p Q) x).mp (h (Ideal.mem_map_of_mem f hx))
+  exact @mem_map_of_mul_mem_flat S S _ _ (frobenius S p).toAlgebra hFlat Q _ s hs x
+    ((frobeniusPower p Q).mem_of_dvd (mul_dvd_mul_right (dvd_pow_self s hp.out.ne_zero) x) hsx)

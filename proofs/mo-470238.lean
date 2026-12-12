@@ -110,28 +110,19 @@ private lemma cant_bernstein_perm {X : Type*} (σ τ : Equiv.Perm X)
   have hf_inj : Function.Injective f := by
     intro x₁ x₂ hfeq
     by_cases hx₁ : InA g h ⟦x₁⟧ <;> by_cases hx₂ : InA g h ⟦x₂⟧
-    · rw [hf_in hx₁, hf_in hx₂] at hfeq
-      exact hinj₁ hfeq
+    · exact hinj₁ (by simpa [hf_in hx₁, hf_in hx₂] using hfeq)
     · exfalso
-      have hq : g ⟦x₁⟧ = ⟦f x₁⟧ := by
-        rw [hf_in hx₁]
-        rfl
-      have hq2 : h ⟦f x₂⟧ = ⟦x₂⟧ := by
-        change orbitMap π₂ h₂ ⟦f x₂⟧ = ⟦x₂⟧
-        simp only [orbitMap, Quotient.map_mk, hf_not hx₂]
-      have hstep : InA g h (h (g ⟦x₁⟧)) := InA.step hx₁
-      rw [hq, hfeq, hq2] at hstep
-      exact hx₂ hstep
+      apply hx₂
+      have hh := InA.step hx₁
+      change InA g h ⟦π₂ (π₁ x₁)⟧ at hh
+      rw [← hf_in hx₁, hfeq, hf_not hx₂] at hh
+      exact hh
     · exfalso
-      have hq : g ⟦x₂⟧ = ⟦f x₂⟧ := by
-        rw [hf_in hx₂]
-        rfl
-      have hq1 : h ⟦f x₁⟧ = ⟦x₁⟧ := by
-        change orbitMap π₂ h₂ ⟦f x₁⟧ = ⟦x₁⟧
-        simp only [orbitMap, Quotient.map_mk, hf_not hx₁]
-      have hstep : InA g h (h (g ⟦x₂⟧)) := InA.step hx₂
-      rw [hq, ← hfeq, hq1] at hstep
-      exact hx₁ hstep
+      apply hx₁
+      have hh := InA.step hx₂
+      change InA g h ⟦π₂ (π₁ x₂)⟧ at hh
+      rw [← hf_in hx₂, ← hfeq, hf_not hx₁] at hh
+      exact hh
     · rw [← hf_not hx₁, hfeq, hf_not hx₂]
   have hf_surj : Function.Surjective f := by
     intro y
