@@ -36,6 +36,8 @@ jobs:
           node-version: 22
       - name: Verify group merge commits
         run: python3 -I tests/test_group_commits.py && python3 -I tests/test_group_receipt.py && python3 -I tests/test_publication_guard.py
+      - name: Review ledger audit (unit test)
+        run: python3 -I tests/test_review_ledger.py
       - name: Submission gate (lint)
         id: lint
         run: python3 -I tests/test_lint.py
@@ -168,6 +170,8 @@ jobs:
       - name: Type check and build (Cloudflare Workers, vinext)
         id: build
         run: node scripts/build_statements.mjs && node scripts/build_data.mjs && npx tsc --noEmit && npx vite build
+      - name: Review ledger audit (a known problem is never open)
+        run: python3 -I tools/audit_review_ledger.py --cards data/gen/cards.json
       - name: Start the Worker locally and load the catalogue into its D1 (desk offline in CI)
         run: |
           (npx vite preview --port 3123 > preview.log 2>&1 &)

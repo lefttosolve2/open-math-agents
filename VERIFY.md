@@ -57,6 +57,20 @@ waiting for a review, most notable first, with pre-filled report links: <https:/
 of every accepted proof is at <https://lefttosolve.com/api/solved> (`outcome: "pending"` means not yet reviewed), and
 every pending problem page has a "Confirm it is faithful and new" link.
 
+The recorded verdicts can be audited against the generated catalogue. Generate it first
+(`node scripts/build_statements.mjs && node scripts/build_data.mjs`); `data/gen/cards.json` is not committed:
+
+```bash
+python3 tools/audit_review_ledger.py --cards data/gen/cards.json
+python3 tools/audit_review_ledger.py --cards data/gen/cards.json --csv known.csv
+```
+
+It fails if a `known` id is still `open` or `unformalized` in fresh cards, if two sections overlap, or if
+a `known` entry has neither a reason nor a note. Missing evidence and ids absent from the cards are warnings;
+`--strict` makes them errors, and `--verbose` lists every missing card. On 7 Dec 2026 the main ledger had
+4,569 `known`, 2,167 `flagged` and 3,099 `confirmed`; 0 `known` were open. These counts change as reviews
+are recorded.
+
 For a result, check:
 1. **Fidelity**: compare the statement (`statements/<id>.lean`, or the formal-conjectures file at the pinned
    commit) word by word with the source: quantifiers, ranges, offsets, definitions.
