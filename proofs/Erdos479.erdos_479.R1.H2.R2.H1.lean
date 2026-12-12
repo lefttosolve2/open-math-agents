@@ -1,135 +1,98 @@
 import OMAReductions.R_Erdos479_erdos_479_R1_H2_R2
-import Mathlib
 
--- Adapted from the Apache-2.0 open batch PR #187111 by xor2k.
+-- Credit: @tibbar213
+-- The old proof assumes D divides x+1. It suffices that D divides x^D+1.
+-- Primes common to x+1 and D are handled by LTE. All moduli are odd.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/8df6f28cd623aca72b421b19bb423a7ec48b3e2e/proofs/Erdos479.erdos_479.R1.H2.R2.H1.lean#L58-L113 (via LTS Wiki)
+-- Seed construction adapted from the previous proof and PR 6618.
+namespace E479
 
-/-!
-# Infinitely many solutions for the seed residues
 
-Lehmer's seed recurrence and a geometric sum give infinitely many moduli for each residue.
--/
+lemma jointLift (x D : ℕ) (h : Odd D) (hd : D ∣ x^D+1) :
+    (x+1)*D ∣ x^D+1 := by
+  have hD := h.pos
+  apply (UniqueFactorizationMonoid.dvd_iff_emultiplicity_le (by positivity)).mpr
+  intro p hp
+  rw [emultiplicity_mul hp]
+  by_cases hx : p ∣ x+1
+  · by_cases hpd : p ∣ D
+    · have ho : Odd p := by
+        obtain ⟨d, e⟩ := hpd
+        rw [e] at h
+        exact (Nat.odd_mul.mp h).1
+      have hn : ¬p ∣ x := by
+        intro he
+        exact hp.not_dvd_one (by simpa using Nat.dvd_sub hx he)
+      simpa using (Nat.emultiplicity_pow_add_pow (Nat.prime_iff.mpr hp) ho hx hn h).symm.le
+    · rw [emultiplicity_eq_zero.mpr hpd, add_zero]
+      exact emultiplicity_le_emultiplicity_of_dvd_right (by simpa using h.nat_add_dvd_pow_add_pow x 1)
+  · rw [emultiplicity_eq_zero.mpr hx, zero_add]
+    exact emultiplicity_le_emultiplicity_of_dvd_right hd
 
-namespace OMA.Erdos479SeedResidues
-
-private def IsSeed (L : ℕ) : Prop :=
-  L % 4 = 2 ∧ L ∣ 2 ^ L + 2 ∧ L - 1 ∣ 2 ^ L + 1
-
-private lemma two_pow_mod_four {L : ℕ} (hL : 2 ≤ L) : (2 : ℕ) ^ L % 4 = 0 :=
-  Nat.mod_eq_zero_of_dvd (pow_dvd_pow 2 hL)
-
-private lemma odd_seed_quotient {L : ℕ} (hmod : L % 4 = 2) (hdiv : L ∣ 2 ^ L + 2) :
-    ∃ t : ℕ, Odd t ∧ 2 ^ L + 2 = L * t := by
-  obtain ⟨t, ht⟩ := hdiv
-  refine ⟨t, Nat.odd_iff.mpr ?_, ht⟩
-  have hp := two_pow_mod_four (show 2 ≤ L by omega)
-  have hm := Nat.mul_mod L t 4
-  rw [← ht, hmod] at hm
-  omega
-
-private lemma seed_square {L : ℕ} (hmod : L % 4 = 2) (hdiv : L ∣ 2 ^ L + 2) :
-    ∃ q : ℕ, Odd q ∧ 2 ^ (2 * L) = 4 + (2 * L) * q := by
-  obtain ⟨t, htodd, ht⟩ := odd_seed_quotient hmod hdiv
-  let y : ℕ := (2 ^ L - 2) / 2
-  have hp := two_pow_mod_four (show 2 ≤ L by omega)
-  have hpos : 0 < (2 : ℕ) ^ L := by positivity
-  have hy : 2 ^ L = 2 * y + 2 := by
-    dsimp [y]
-    omega
-  have hyodd : Odd y := by
-    rw [Nat.odd_iff]
-    dsimp [y]
-    omega
-  refine ⟨t * y, htodd.mul hyodd, ?_⟩
-  calc
-    2 ^ (2 * L) = (2 ^ L) ^ 2 := by rw [mul_comm 2 L, pow_mul]
-    _ = 4 + 2 * (2 ^ L + 2) * y := by rw [hy]; ring
-    _ = 4 + (2 * L) * (t * y) := by rw [ht]; ring
-
-/-- If `D ∣ x + 1`, the geometric sum with bases `x` and `-1` has `D` equal terms modulo `D`. -/
-private lemma mul_dvd_odd_pow_add_one {x : ℤ} {D : ℕ} (hodd : Odd D)
-    (hD : (D : ℤ) ∣ x + 1) : (x + 1) * (D : ℤ) ∣ x ^ D + 1 := by
-  have hsub : (D : ℤ) ∣ x - (-1) := by simpa only [sub_neg_eq_add] using hD
-  have h := mul_dvd_mul (dvd_geom_sum₂_self hsub) (dvd_refl (x - (-1)))
-  rw [geom_sum₂_mul] at h
-  simpa only [hodd.neg_pow, one_pow, sub_neg_eq_add, mul_comm (D : ℤ)] using h
-
-private lemma two_pow_add_one_dvd {a t : ℕ} (ht : Odd t) :
-    2 ^ a + 1 ∣ 2 ^ (a * t) + 1 := by
-  rw [pow_mul]
-  simpa only [one_pow] using ht.nat_add_dvd_pow_add_pow (2 ^ a) 1
-
--- Seed preservation uses Lehmer's step from @ivillar's proof `Erdos479.erdos_479.R1.H1`.
-private lemma seed_step {L : ℕ} (hL : IsSeed L) :
-    IsSeed (2 ^ L + 2) ∧ (2 ^ (2 * L) + 1 ∣ 2 ^ (2 * (2 ^ L + 2)) + 1) := by
-  obtain ⟨hmod, hdiv, hprev⟩ := hL
-  obtain ⟨t, htodd, ht⟩ := odd_seed_quotient hmod hdiv
-  have hp := two_pow_mod_four (show 2 ≤ L by omega)
-  have hindex : 2 ^ L + 2 - 1 = 2 ^ L + 1 := by omega
-  have hfactor (a : ℕ) (ha : 1 ≤ a) : 2 ^ a + 2 = 2 * (2 ^ (a - 1) + 1) := by
-    obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
-    rw [Nat.add_sub_cancel, pow_succ]
-    ring
-  refine ⟨⟨by omega, ?_, ?_⟩, ?_⟩
-  · obtain ⟨s, hs⟩ := hprev
-    have hproduct : Odd ((L - 1) * s) := by
-      rw [← hs, Nat.odd_iff]
+lemma seeds {L D : ℕ} (hl : L%4 = 2) (ha : L ∣ 2^L+2) (hb : L-1 ∣ 2^L+1)
+    (hd : D ∣ 2^(2*L*D)+1) (a : ℕ) :
+    ∃ n : ℕ, a < n ∧ n%4 = 2 ∧ n ∣ 2^n+2 ∧ n-1 ∣ 2^n+1 ∧ D ∣ 2^(2*n*D)+1 := by
+  induction a with
+  | zero => exact ⟨L, by omega, hl, ha, hb, hd⟩
+  | succ a ih =>
+    obtain ⟨n, hn, h4, ⟨t, ht⟩, ⟨s, hs⟩, hD⟩ := ih
+    have h : n < 2^n := Nat.lt_two_pow_self
+    have hp : 4 ∣ 2^n := pow_dvd_pow 2 (by omega : 2 ≤ n)
+    have ho : Odd t := by
+      have e := Nat.mul_mod n t 4
+      rw [← ht, h4] at e
+      rw [Nat.odd_iff]
       omega
-    have hsodd := (Nat.odd_mul.mp hproduct).2
-    rw [hfactor (2 ^ L + 2) (by omega), hindex, hfactor L (by omega), hs]
-    exact mul_dvd_mul_left 2 (two_pow_add_one_dvd hsodd)
-  · rw [hindex, ht]
-    exact two_pow_add_one_dvd htodd
-  · have hindex' : 2 * (2 ^ L + 2) = (2 * L) * t := by
-      rw [ht]
-      ring
-    rw [hindex']
-    exact two_pow_add_one_dvd htodd
+    have os : Odd s := (Nat.odd_mul.mp (show Odd ((n-1)*s) by
+      rw [← hs, Nat.odd_iff]; omega)).2
+    refine ⟨2^n+2, by omega, by omega, ?_, ?_, ?_⟩
+    · have key : 2^(n-1)+1 ∣ 2^(2^n+1)+1 := by
+        rw [hs, pow_mul]
+        simpa using os.nat_add_dvd_pow_add_pow (2^(n-1)) 1
+      have e : 2^n = 2^(n-1)*2 := by rw [← pow_succ, Nat.sub_add_cancel (by omega)]
+      convert mul_dvd_mul_right key 2 using 1 <;> first | rfl | omega | (rw [pow_succ]; omega)
+    · rw [show 2^n+2-1 = 2^n+1 by omega, ht, pow_mul]
+      simpa using ho.nat_add_dvd_pow_add_pow (2^n) 1
+    · rw [ht, show 2*(n*t)*D = 2*n*D*t by ring, pow_mul]
+      exact hD.trans (by simpa using ho.nat_add_dvd_pow_add_pow (2^(2*n*D)) 1)
 
-private lemma seed_congruence {L D : ℕ} (hL : IsSeed L) (hDodd : Odd D)
-    (hD : D ∣ 2 ^ (2 * L) + 1) :
-    let m := D * (2 ^ (2 * L) + 1)
-    (2 : ℤ) ^ m ≡ -(2 ^ (5 * D)) [ZMOD (m : ℤ)] := by
-  intro m
-  obtain ⟨q, hqodd, hq⟩ := seed_square hL.1 hL.2.1
-  let x := (2 : ℤ) ^ (2 * L)
-  have hDx : (D : ℤ) ∣ x + 1 := by
-    dsimp [x]
-    exact_mod_cast hD
-  have hm : m = 5 * D + ((2 * L) * D) * q := by
-    dsimp [m]
-    rw [hq]
-    ring
-  have hmcast : (m : ℤ) = (x + 1) * D := by
-    dsimp [m, x]
-    ring
-  have hpow : (2 : ℤ) ^ m + 2 ^ (5 * D) = 2 ^ (5 * D) * ((x ^ D) ^ q + 1) := by
-    rw [hm, pow_add, pow_mul _ (2 * L * D) q, pow_mul _ (2 * L) D, mul_add, mul_one]
-  apply Int.modEq_iff_dvd.mpr
-  rw [dvd_sub_comm, sub_neg_eq_add, hpow, hmcast]
-  calc
-    (x + 1) * (D : ℤ) ∣ x ^ D + 1 := mul_dvd_odd_pow_add_one hDodd hDx
-    _ ∣ (x ^ D) ^ q + 1 := by
-      simpa only [one_pow] using hqodd.add_dvd_pow_add_pow (x ^ D) 1
-    _ ∣ 2 ^ (5 * D) * ((x ^ D) ^ q + 1) := dvd_mul_left _ _
+lemma extended {L D : ℕ} (hl : L%4 = 2) (ha : L ∣ 2^L+2) (hb : L-1 ∣ 2^L+1)
+    (ho : Odd D) (hd : D ∣ 2^(2*L*D)+1) :
+    {m : ℕ | Odd m ∧ (2 : ℤ)^m ≡ -(2^(5*D)) [ZMOD (m : ℤ)]}.Infinite := by
+  apply Set.infinite_of_forall_exists_gt
+  intro a
+  obtain ⟨n, hn, h4, ⟨t, ht⟩, _, hD⟩ := seeds hl ha hb hd a
+  have hp : 4 ∣ 2^n := pow_dvd_pow 2 (by omega : 2 ≤ n)
+  have ht' := Nat.mul_mod n t 4
+  rw [← ht, h4] at ht'
+  obtain ⟨y, hy⟩ : ∃ y : ℕ, 2^n = 2*y+2 := ⟨(2^n-2)/2, by
+    have : n < 2^n := Nat.lt_two_pow_self
+    omega⟩
+  have hq : Odd (t*y) := (Nat.odd_iff.mpr (by omega : t%2 = 1)).mul (Nat.odd_iff.mpr (by omega))
+  let x := 2^(2*n)
+  have ex : x = 4+2*n*(t*y) := by
+    calc
+      x = (2^n)^2 := by unfold x; rw [mul_comm, pow_mul]
+      _ = 4+2*(2^n+2)*y := by rw [hy]; ring
+      _ = _ := by rw [ht]; ring
+  have hx : 2*n < x := Nat.lt_two_pow_self
+  have big := Nat.le_mul_of_pos_right (x+1) ho.pos
+  refine ⟨(x+1)*D, ⟨(even_two.pow_of_ne_zero (by omega : 2*n ≠ 0)).add_one.mul ho, ?_⟩, by omega⟩
+  rw [Int.modEq_iff_dvd, dvd_sub_comm, sub_neg_eq_add]
+  suffices (x+1)*D ∣ 2^((x+1)*D)+2^(5*D) by exact_mod_cast this
+  have he : (x+1)*D = 5*D+2*n*D*(t*y) := by rw [ex]; ring
+  rw [pow_mul _ (2*n)] at hD
+  have hh := (jointLift x D ho hD).trans (show x^D+1 ∣ (x^D)^(t*y)+1 by
+    simpa using hq.nat_add_dvd_pow_add_pow (x^D) 1)
+  conv_rhs => rw [he, pow_add, pow_mul _ (2*n*D), pow_mul _ (2*n) D, ← mul_add_one]
+  exact hh.mul_left _
 
-end OMA.Erdos479SeedResidues
+end E479
 
-open OMA.Erdos479SeedResidues in
 theorem OMA.solution : OMA.R_Erdos479_erdos_479_R1_H2_R2.H1 := by
-  intro L D hLmod hLdiv hLprev hDmod hD
-  have hDodd : Odd D := Nat.odd_iff.mpr hDmod
-  have large_seed (a : ℕ) : ∃ s, a < s ∧ IsSeed s ∧ D ∣ 2 ^ (2 * s) + 1 := by
-    induction a with
-    | zero => exact ⟨L, by omega, ⟨hLmod, hLdiv, hLprev⟩, hD⟩
-    | succ a ih =>
-      obtain ⟨s, hsa, hs, hsD⟩ := ih
-      obtain ⟨hs', hstep⟩ := seed_step hs
-      have hgt : s < 2 ^ s := Nat.lt_two_pow_self
-      exact ⟨2 ^ s + 2, by omega, hs', hsD.trans hstep⟩
-  refine Set.infinite_of_forall_exists_gt fun a => ?_
-  obtain ⟨s, hsa, hs, hsD⟩ := large_seed a
-  refine ⟨D * (2 ^ (2 * s) + 1), seed_congruence hs hDodd hsD, ?_⟩
-  have hp : 2 * s < 2 ^ (2 * s) := Nat.lt_two_pow_self
-  have hm : 2 ^ (2 * s) + 1 ≤ D * (2 ^ (2 * s) + 1) :=
-    Nat.le_mul_of_pos_left _ hDodd.pos
-  omega
+  intro L D hl ha hb h hd
+  have ho := Nat.odd_iff.mpr h
+  have he : D ∣ 2^(2*L*D)+1 := by
+    rw [pow_mul]
+    exact hd.trans (by simpa using ho.nat_add_dvd_pow_add_pow (2^(2*L)) 1)
+  exact (E479.extended hl ha hb ho he).mono fun _ h => h.2
