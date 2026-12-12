@@ -91,57 +91,57 @@ private instance : CommRing (A.{u}) where
       exact (DFunLike.congr_fun (h T) a).symm
     exact DFunLike.congr_fun e c
 
-private def variableMonomial (i : ℕ) : (A.{u}) := b.{u} {i}
+private def q3 (i : ℕ) : (A.{u}) := b.{u} {i}
 
 private lemma var_mul_b (i : ℕ) (S : Finset ℕ) :
-    variableMonomial.{u} i * b.{u} S = if i ∈ S then 0 else b.{u} (insert i S) := by
-  simp [variableMonomial, b_mul.{u}, Finset.singleton_union]
+    q3.{u} i * b.{u} S = if i ∈ S then 0 else b.{u} (insert i S) := by
+  simp [q3, b_mul.{u}, Finset.singleton_union]
 
-private lemma var_square (i : ℕ) : variableMonomial.{u} i * variableMonomial.{u} i = 0 := by
-  rw [variableMonomial, b_mul.{u}]
+private lemma var_square (i : ℕ) : q3.{u} i * q3.{u} i = 0 := by
+  rw [q3, b_mul.{u}]
   simp
 
-private def augmentation : (A.{u}) →ₐ[F] F :=
+private def q11 : (A.{u}) →ₐ[F] F :=
   ExteriorAlgebra.algebraMapInv
 
-private lemma sq_eq_aug (r : (A.{u})) : r ^ 2 = algebraMap F (A.{u}) (augmentation.{u} r) := by
+private lemma sq_eq_aug (r : (A.{u})) : r ^ 2 = algebraMap F (A.{u}) (q11.{u} r) := by
   refine ExteriorAlgebra.induction (R := F) (M := V.{u}) ?_ ?_ ?_ ?_ r
   · intro c
     rw [← map_pow, AlgHom.commutes]
     congr 1
     fin_cases c <;> decide
   · intro x
-    simp [pow_two, augmentation, ExteriorAlgebra.algebraMapInv]
+    simp [pow_two, q11, ExteriorAlgebra.algebraMapInv]
   · intro x y hx hy
     rw [mul_pow, hx, hy, ← map_mul]
     congr 1
-    exact (map_mul augmentation.{u} x y).symm
+    exact (map_mul q11.{u} x y).symm
   · intro x y hx hy
     have ht : (2 : (A.{u})) = 0 := CharP.cast_eq_zero (A.{u}) 2
     rw [add_sq, ht, zero_mul, zero_mul, add_zero, hx, hy, ← map_add]
     congr 1
-    exact (map_add augmentation.{u} x y).symm
+    exact (map_add q11.{u} x y).symm
 
 private instance : IsLocalRing (A.{u}) where
   isUnit_or_isUnit_of_add_one {a c} he := by
-    have hu (x : (A.{u})) (hx : augmentation.{u} x ≠ 0) : IsUnit x := by
-      have hx' : augmentation.{u} x = 1 := by
-        have hval := ZMod.val_lt (augmentation.{u} x)
-        have hr := ZMod.natCast_zmod_val (augmentation.{u} x)
-        have hh : (augmentation.{u} x).val = 0 ∨ (augmentation.{u} x).val = 1 := by omega
+    have hu (x : (A.{u})) (hx : q11.{u} x ≠ 0) : IsUnit x := by
+      have hx' : q11.{u} x = 1 := by
+        have hval := ZMod.val_lt (q11.{u} x)
+        have hr := ZMod.natCast_zmod_val (q11.{u} x)
+        have hh : (q11.{u} x).val = 0 ∨ (q11.{u} x).val = 1 := by omega
         rcases hh with h | h
         · exact (hx (by simpa [h] using hr.symm)).elim
         · simpa [h] using hr.symm
       exact isUnit_iff_exists_inv.mpr ⟨x, by simpa [pow_two, hx'] using sq_eq_aug.{u} x⟩
-    by_cases ha : augmentation.{u} a = 0
+    by_cases ha : q11.{u} a = 0
     · right
       apply hu
-      have he' := congrArg augmentation.{u} he
-      have hh : augmentation.{u} c = 1 := by simpa [ha] using he'
+      have he' := congrArg q11.{u} he
+      have hh : q11.{u} c = 1 := by simpa [ha] using he'
       simp [hh]
     · exact Or.inl (hu a ha)
 
-private lemma residue_var (i : ℕ) : IsLocalRing.residue (A.{u}) (variableMonomial.{u} i) = 0 := by
+private lemma residue_var (i : ℕ) : IsLocalRing.residue (A.{u}) (q3.{u} i) = 0 := by
   have h := congrArg (IsLocalRing.residue (A.{u})) (var_square.{u} i)
   simpa using h
 
@@ -149,13 +149,13 @@ open CategoryTheory Limits
 
 /- Each stage uses the first `n` variables. Configurations enumerate the terms in the
    tensor product of the first `n` finite complexes. -/
-private structure Configuration (n : ℕ) (q : ℤ) where
+private structure q1 (n : ℕ) (q : ℤ) where
   value : ℕ → ℕ
   outside : ∀ i, n ≤ i → value i = 0
   bounded : ∀ i, value i ≤ i + 1
   degree : ((∑ i ∈ Finset.range n, value i : ℕ) : ℤ) = q
 
-private lemma Configuration.ext' {n q} {a c : Configuration n q}
+private lemma q10 {n q} {a c : q1 n q}
     (h : ∀ i, a.value i = c.value i) : a = c := by
   cases a
   cases c
@@ -163,9 +163,9 @@ private lemma Configuration.ext' {n q} {a c : Configuration n q}
   funext i
   exact h i
 
-private def changeAt {n p q} (a : Configuration n p) (i : ℕ) (v : ℕ)
+private def changeAt {n p q} (a : q1 n p) (i : ℕ) (v : ℕ)
     (hi : i < n) (hv : v ≤ i + 1)
-    (hdegree : p + (v : ℤ) - (a.value i : ℤ) = q) : Configuration n q where
+    (hdegree : p + (v : ℤ) - (a.value i : ℤ) = q) : q1 n q where
   value := Function.update a.value i v
   outside j hj := by
     have hji : j ≠ i := by omega
@@ -190,45 +190,45 @@ private def changeAt {n p q} (a : Configuration n p) (i : ℕ) (v : ℕ)
     rw [Nat.cast_add]
     omega
 
-private def upAt {n p q} (a : Configuration n p) (i : ℕ) (hi : i < n)
-    (ha : a.value i < i + 1) (h : p + 1 = q) : Configuration n q :=
+private def upAt {n p q} (a : q1 n p) (i : ℕ) (hi : i < n)
+    (ha : a.value i < i + 1) (h : p + 1 = q) : q1 n q :=
   changeAt a i (a.value i + 1) hi (by omega) (by omega)
 
-private def downAt {n p q} (a : Configuration n q) (i : ℕ) (hi : i < n)
-    (ha : 0 < a.value i) (h : p + 1 = q) : Configuration n p :=
+private def downAt {n p q} (a : q1 n q) (i : ℕ) (hi : i < n)
+    (ha : 0 < a.value i) (h : p + 1 = q) : q1 n p :=
   changeAt a i (a.value i - 1) hi (by have := a.bounded i; omega) (by omega)
 
-@[simp] private lemma upAt_value_self {n p q} (a : Configuration n p) (i hi ha)
+@[simp] private lemma upAt_value_self {n p q} (a : q1 n p) (i hi ha)
     (h : p + 1 = q) : (upAt a i hi ha h).value i = a.value i + 1 := by
   simp [upAt, changeAt]
 
-@[simp] private lemma upAt_value_ne {n p q} (a : Configuration n p) (i hi ha)
+@[simp] private lemma upAt_value_ne {n p q} (a : q1 n p) (i hi ha)
     (h : p + 1 = q) {j : ℕ} (hne : j ≠ i) :
     (upAt a i hi ha h).value j = a.value j := by
   simp [upAt, changeAt, Function.update_of_ne hne]
 
-@[simp] private lemma downAt_value_self {n p q} (a : Configuration n q) (i hi ha)
+@[simp] private lemma downAt_value_self {n p q} (a : q1 n q) (i hi ha)
     (h : p + 1 = q) : (downAt a i hi ha h).value i = a.value i - 1 := by
   simp [downAt, changeAt]
 
-@[simp] private lemma downAt_value_ne {n p q} (a : Configuration n q) (i hi ha)
+@[simp] private lemma downAt_value_ne {n p q} (a : q1 n q) (i hi ha)
     (h : p + 1 = q) {j : ℕ} (hne : j ≠ i) :
     (downAt a i hi ha h).value j = a.value j := by
   simp [downAt, changeAt, Function.update_of_ne hne]
 
-private def includeConfiguration {n q} (a : Configuration n q) : Configuration (n + 1) q where
+private def q5 {n q} (a : q1 n q) : q1 (n + 1) q where
   value := a.value
   outside i hi := a.outside i (by omega)
   bounded := a.bounded
   degree := by simpa [Finset.sum_range_succ, a.outside n le_rfl] using a.degree
 
-private abbrev Term (n : ℕ) (q : ℤ) := Configuration n q →₀ (A.{u})
+private abbrev Term (n : ℕ) (q : ℤ) := q1 n q →₀ (A.{u})
 
-private def monomial {n q} (a : Configuration n q) (S : Finset ℕ) : Term.{u} n q :=
+private def q9 {n q} (a : q1 n q) (S : Finset ℕ) : Term.{u} n q :=
   Finsupp.single a (b.{u} S)
 
 private lemma term_ext {n q} {M : Type*} [AddCommMonoid M] [Module F M]
-    (f g : Term.{u} n q →ₗ[F] M) (h : ∀ a S, f (monomial.{u} a S) = g (monomial.{u} a S)) : f = g := by
+    (f g : Term.{u} n q →ₗ[F] M) (h : ∀ a S, f (q9.{u} a S) = g (q9.{u} a S)) : f = g := by
   apply Finsupp.lhom_ext'
   intro a
   apply (b.{u}).ext
@@ -239,29 +239,29 @@ private def dAxis (n : ℕ) {p q : ℤ} (h : p + 1 = q) (i : ℕ) :
   Finsupp.lsum (A.{u}) fun a =>
     if hi : i < n ∧ a.value i < i + 1 then
       (Finsupp.lsingle (upAt a i hi.1 hi.2 h)).comp
-        (LinearMap.mulLeft (A.{u}) (variableMonomial.{u} i))
+        (LinearMap.mulLeft (A.{u}) (q3.{u} i))
     else 0
 
 private lemma dAxis_single (n : ℕ) {p q : ℤ} (h : p + 1 = q) (i : ℕ)
-    (a : Configuration n p) (c : (A.{u})) :
+    (a : q1 n p) (c : (A.{u})) :
     dAxis.{u} n h i (Finsupp.single a c) =
       if hi : i < n ∧ a.value i < i + 1 then
-        Finsupp.single (upAt a i hi.1 hi.2 h) (variableMonomial.{u} i * c)
+        Finsupp.single (upAt a i hi.1 hi.2 h) (q3.{u} i * c)
       else 0 := by
   rw [dAxis, Finsupp.lsum_single]
   split <;> rfl
 
 private lemma dAxis_monomial (n : ℕ) {p q : ℤ} (h : p + 1 = q) (i : ℕ)
-    (a : Configuration n p) (S : Finset ℕ) :
-    dAxis.{u} n h i (monomial.{u} a S) =
+    (a : q1 n p) (S : Finset ℕ) :
+    dAxis.{u} n h i (q9.{u} a S) =
       if hi : i < n ∧ a.value i < i + 1 ∧ i ∉ S then
-        monomial.{u} (upAt a i hi.1 hi.2.1 h) (insert i S)
+        q9.{u} (upAt a i hi.1 hi.2.1 h) (insert i S)
       else 0 := by
-  rw [monomial, dAxis_single.{u}, var_mul_b.{u}]
+  rw [q9, dAxis_single.{u}, var_mul_b.{u}]
   split <;> rename_i he
   · by_cases hm : i ∈ S
     · rw [if_pos hm, Finsupp.single_zero, dif_neg (fun hh => hh.2.2 hm)]
-    · simp only [he.1, he.2, hm, not_false_eq_true, and_self, dite_true, if_false, monomial]
+    · simp only [he.1, he.2, hm, not_false_eq_true, and_self, dite_true, if_false, q9]
   · rw [dif_neg (fun hh => he ⟨hh.1, hh.2.1⟩)]
 
 private lemma dAxis_sq (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 = r) (i : ℕ) :
@@ -291,7 +291,7 @@ private lemma dAxis_comm (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 = r
         dif_pos (show j < n ∧ (upAt a i hi.1 hi.2 h).value j < j + 1 by simpa only [upAt_value_ne _ _ _ _ _ hji] using hj),
         dif_pos (show i < n ∧ (upAt a j hj.1 hj.2 h).value i < i + 1 by simpa only [upAt_value_ne _ _ _ _ _ hij] using hi)]
       congr 1
-      · apply Configuration.ext'
+      · apply q10
         intro k
         by_cases hki : k = i
         · subst k
@@ -323,7 +323,7 @@ private lemma sum_comp_aux {K M N P ι : Type*} [Semiring K]
   ext x
   simp
 
-private def differential (n : ℕ) {p q : ℤ} (h : p + 1 = q) :
+private def q2 (n : ℕ) {p q : ℤ} (h : p + 1 = q) :
     Term.{u} n p →ₗ[(A.{u})] Term.{u} n q :=
   ∑ i ∈ Finset.range n, dAxis.{u} n h i
 
@@ -332,8 +332,8 @@ private lemma term_add_self {n q} (x : Term.{u} n q) : x + x = 0 := by
   exact CharTwo.add_self_eq_zero (x a)
 
 private lemma differential_sq (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 = r) :
-    (differential.{u} n h').comp (differential.{u} n h) = 0 := by
-  unfold differential
+    (q2.{u} n h').comp (q2.{u} n h) = 0 := by
+  unfold q2
   generalize Finset.range n = s
   induction s using Finset.induction_on with
   | empty => simp
@@ -352,36 +352,36 @@ private lemma differential_sq (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 
 
 private abbrev stage (n : ℕ) : CochainComplex (ModuleCat.{u} (A.{u})) ℤ :=
   CochainComplex.of (fun q => ModuleCat.of (A.{u}) (Term.{u} n q))
-    (fun _ => ModuleCat.ofHom (differential.{u} n rfl))
+    (fun _ => ModuleCat.ofHom (q2.{u} n rfl))
     (fun _ => ModuleCat.hom_ext (differential_sq.{u} n rfl rfl))
 
 private lemma stage_d (n : ℕ) {p q : ℤ} (h : p + 1 = q) :
-    (stage.{u} n).d p q = ModuleCat.ofHom (differential.{u} n h) := by
+    (stage.{u} n).d p q = ModuleCat.ofHom (q2.{u} n h) := by
   subst q
   exact CochainComplex.of_d (fun j : ℤ => ModuleCat.of (A.{u}) (Term.{u} n j))
-    (fun j => ModuleCat.ofHom (differential.{u} n (p := j) rfl)) p
+    (fun j => ModuleCat.ofHom (q2.{u} n (p := j) rfl)) p
 
-private def transitionTerm (n : ℕ) (q : ℤ) : Term.{u} n q →ₗ[(A.{u})] Term.{u} (n + 1) q :=
+private def q6 (n : ℕ) (q : ℤ) : Term.{u} n q →ₗ[(A.{u})] Term.{u} (n + 1) q :=
   Finsupp.lsum (A.{u}) fun a =>
-    (Finsupp.lsingle (includeConfiguration a)).comp (LinearMap.mulLeft (A.{u}) (variableMonomial.{u} n))
+    (Finsupp.lsingle (q5 a)).comp (LinearMap.mulLeft (A.{u}) (q3.{u} n))
 
-@[simp] private lemma transitionTerm_single (n : ℕ) {q : ℤ} (a : Configuration n q) (c : (A.{u})) :
-    transitionTerm.{u} n q (Finsupp.single a c) =
-      Finsupp.single (includeConfiguration a) (variableMonomial.{u} n * c) := by
-  rw [transitionTerm, Finsupp.lsum_single]
+@[simp] private lemma transitionTerm_single (n : ℕ) {q : ℤ} (a : q1 n q) (c : (A.{u})) :
+    q6.{u} n q (Finsupp.single a c) =
+      Finsupp.single (q5 a) (q3.{u} n * c) := by
+  rw [q6, Finsupp.lsum_single]
   rfl
 
-private lemma transitionTerm_monomial (n : ℕ) {q : ℤ} (a : Configuration n q) (S : Finset ℕ) :
-    transitionTerm.{u} n q (monomial.{u} a S) =
-      if n ∈ S then 0 else monomial.{u} (includeConfiguration a) (insert n S) := by
-  by_cases hh : n ∈ S <;> simp [monomial, var_mul_b.{u}, hh]
+private lemma transitionTerm_monomial (n : ℕ) {q : ℤ} (a : q1 n q) (S : Finset ℕ) :
+    q6.{u} n q (q9.{u} a S) =
+      if n ∈ S then 0 else q9.{u} (q5 a) (insert n S) := by
+  by_cases hh : n ∈ S <;> simp [q9, var_mul_b.{u}, hh]
 
 private lemma transition_comm (n : ℕ) {p q : ℤ} (h : p + 1 = q) :
-    (differential.{u} (n + 1) h).comp (transitionTerm.{u} n p) =
-      (transitionTerm.{u} n q).comp (differential.{u} n h) := by
-  unfold differential
+    (q2.{u} (n + 1) h).comp (q6.{u} n p) =
+      (q6.{u} n q).comp (q2.{u} n h) := by
+  unfold q2
   rw [Finset.sum_range_succ, LinearMap.add_comp, sum_comp_aux, comp_sum_aux]
-  have hz : (dAxis.{u} (n + 1) h n).comp (transitionTerm.{u} n p) = 0 := by
+  have hz : (dAxis.{u} (n + 1) h n).comp (q6.{u} n p) = 0 := by
     apply Finsupp.lhom_ext
     intro a c
     simp only [LinearMap.comp_apply, transitionTerm_single.{u}, dAxis_single.{u}, LinearMap.zero_apply]
@@ -395,16 +395,16 @@ private lemma transition_comm (n : ℕ) {p q : ℤ} (h : p + 1 = q) :
   simp only [LinearMap.comp_apply, transitionTerm_single.{u}, dAxis_single.{u}]
   by_cases ha : a.value i < i + 1
   · have hin' : i < n + 1 := by omega
-    rw [dif_pos (show i < n + 1 ∧ (includeConfiguration a).value i < i + 1 from ⟨hin', ha⟩),
+    rw [dif_pos (show i < n + 1 ∧ (q5 a).value i < i + 1 from ⟨hin', ha⟩),
       dif_pos ⟨hin, ha⟩, transitionTerm_single.{u}]
     congr 1
     ac_rfl
-  · have hz : ¬ (i < n + 1 ∧ (includeConfiguration a).value i < i + 1) := by
-      simpa only [includeConfiguration] using fun hh : i < n + 1 ∧ a.value i < i + 1 => ha hh.2
+  · have hz : ¬ (i < n + 1 ∧ (q5 a).value i < i + 1) := by
+      simpa only [q5] using fun hh : i < n + 1 ∧ a.value i < i + 1 => ha hh.2
     rw [dif_neg hz, dif_neg (fun hh => ha hh.2), map_zero]
 
 private def transition (n : ℕ) : stage.{u} n ⟶ stage.{u} (n + 1) where
-  f q := ModuleCat.ofHom (transitionTerm.{u} n q)
+  f q := ModuleCat.ofHom (q6.{u} n q)
   comm' p q hpq := by
     change p + 1 = q at hpq
     rw [stage_d.{u} _ hpq, stage_d.{u} _ hpq]
@@ -413,7 +413,7 @@ private def transition (n : ℕ) : stage.{u} n ⟶ stage.{u} (n + 1) where
 private lemma term_induction {n q} {P : Term.{u} n q → Prop}
     (zero : P 0) (add : ∀ x y, P x → P y → P (x + y))
     (smul : ∀ (k : F) x, P x → P (k • x))
-    (basis : ∀ a S, P (monomial.{u} a S)) (z : Term.{u} n q) : P z := by
+    (basis : ∀ a S, P (q9.{u} a S)) (z : Term.{u} n q) : P z := by
   induction z using Finsupp.induction_linear with
   | zero => exact zero
   | add x y hx hy => exact add _ _ hx hy
@@ -424,52 +424,52 @@ private lemma term_induction {n q} {P : Term.{u} n q → Prop}
     | add x y hx hy => simpa only [map_add, Finsupp.single_add] using add _ _ hx hy
     | single S k =>
       rw [Module.Basis.repr_symm_single]
-      simpa only [monomial, Finsupp.smul_single] using smul k _ (basis a S)
+      simpa only [q9, Finsupp.smul_single] using smul k _ (basis a S)
 
 /- In the vector-space basis, multiplication by a variable inserts it into the
-   coefficient monomial. The reverse step in that coordinate gives a homotopy.
+   coefficient q9. The reverse step in that coordinate gives a homotopy.
    The only surviving configurations are the endpoint monomials. -/
 private def downAxis (n : ℕ) {p q : ℤ} (h : p + 1 = q) (i : ℕ) :
     Term.{u} n q →ₗ[F] Term.{u} n p :=
   Finsupp.lsum F fun a =>
     (b.{u}).constr F fun S =>
       if hi : i < n ∧ 0 < a.value i ∧ i ∈ S then
-        monomial.{u} (downAt a i hi.1 hi.2.1 h) (S.erase i)
+        q9.{u} (downAt a i hi.1 hi.2.1 h) (S.erase i)
       else 0
 
 private lemma downAxis_monomial (n : ℕ) {p q : ℤ} (h : p + 1 = q) (i : ℕ)
-    (a : Configuration n q) (S : Finset ℕ) :
-    downAxis.{u} n h i (monomial.{u} a S) =
+    (a : q1 n q) (S : Finset ℕ) :
+    downAxis.{u} n h i (q9.{u} a S) =
       if hi : i < n ∧ 0 < a.value i ∧ i ∈ S then
-        monomial.{u} (downAt a i hi.1 hi.2.1 h) (S.erase i)
+        q9.{u} (downAt a i hi.1 hi.2.1 h) (S.erase i)
       else 0 := by
-  rw [downAxis, monomial, Finsupp.lsum_single, Module.Basis.constr_basis]
+  rw [downAxis, q9, Finsupp.lsum_single, Module.Basis.constr_basis]
 
-private def goodAt {n q} (a : Configuration n q) (S : Finset ℕ) (i : ℕ) : Prop :=
+private def goodAt {n q} (a : q1 n q) (S : Finset ℕ) (i : ℕ) : Prop :=
   (a.value i = 0 ∧ i ∈ S) ∨ (a.value i = i + 1 ∧ i ∉ S)
 
 open scoped Classical in
-private def projection (n : ℕ) (q : ℤ) (s : Finset ℕ) :
+private def q14 (n : ℕ) (q : ℤ) (s : Finset ℕ) :
     Term.{u} n q →ₗ[F] Term.{u} n q := by
   classical
   exact Finsupp.lsum F fun a =>
-    (b.{u}).constr F fun S => if ∀ i ∈ s, goodAt a S i then monomial.{u} a S else 0
+    (b.{u}).constr F fun S => if ∀ i ∈ s, goodAt a S i then q9.{u} a S else 0
 
 open scoped Classical in
 private lemma projection_monomial (n : ℕ) {q : ℤ} (s : Finset ℕ)
-    (a : Configuration n q) (S : Finset ℕ) :
-    projection.{u} n q s (monomial.{u} a S) =
-      if ∀ i ∈ s, goodAt a S i then monomial.{u} a S else 0 := by
+    (a : q1 n q) (S : Finset ℕ) :
+    q14.{u} n q s (q9.{u} a S) =
+      if ∀ i ∈ s, goodAt a S i then q9.{u} a S else 0 := by
   classical
-  rw [projection, monomial, Finsupp.lsum_single, Module.Basis.constr_basis]
+  rw [q14, q9, Finsupp.lsum_single, Module.Basis.constr_basis]
   rfl
 
-private lemma projection_empty (n : ℕ) (q : ℤ) : projection.{u} n q ∅ = LinearMap.id := by
+private lemma projection_empty (n : ℕ) (q : ℤ) : q14.{u} n q ∅ = LinearMap.id := by
   apply term_ext
   simp [projection_monomial.{u}]
 
 private lemma projection_insert (n : ℕ) (q : ℤ) (s : Finset ℕ) (i : ℕ) :
-    (projection.{u} n q {i}).comp (projection.{u} n q s) = projection.{u} n q (insert i s) := by
+    (q14.{u} n q {i}).comp (q14.{u} n q s) = q14.{u} n q (insert i s) := by
   apply term_ext
   intro a S
   classical
@@ -494,10 +494,10 @@ private lemma projection_insert (n : ℕ) (q : ℤ) (s : Finset ℕ) (i : ℕ) :
 private lemma axis_contract (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 = r)
     (i : ℕ) (hin : i < n) (z : Term.{u} n q) :
     dAxis.{u} n h i (downAxis.{u} n h i z) + downAxis.{u} n h' i (dAxis.{u} n h' i z) +
-      projection.{u} n q {i} z = z := by
+      q14.{u} n q {i} z = z := by
   have he : ((dAxis.{u} n h i).restrictScalars F).comp (downAxis.{u} n h i) +
       (downAxis.{u} n h' i).comp ((dAxis.{u} n h' i).restrictScalars F) +
-      projection.{u} n q {i} = LinearMap.id := by
+      q14.{u} n q {i} = LinearMap.id := by
     apply term_ext
     intro a S
     simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
@@ -517,7 +517,7 @@ private lemma axis_contract (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 
           ⟨hin, hdown, Finset.notMem_erase _ _⟩
         rw [dif_pos hh]
         have ha : upAt (downAt a i hin hv h) i hin hdown h = a := by
-          apply Configuration.ext'
+          apply q10
           intro j
           by_cases hji : j = i
           · subst j
@@ -540,7 +540,7 @@ private lemma axis_contract (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 
           ⟨hin, hup, Finset.mem_insert_self _ _⟩
         rw [dif_pos hh]
         have ha : downAt (upAt a i hin hv h') i hin hup h' = a := by
-          apply Configuration.ext'
+          apply q10
           intro j
           by_cases hji : j = i
           · subst j
@@ -575,7 +575,7 @@ private lemma axis_cross (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 = r
             i ∈ insert j S := by simpa [hij] using hlow
         rw [dif_pos he₂, Finset.erase_insert_of_ne hji]
         congr 1
-        apply Configuration.ext'
+        apply q10
         intro k
         by_cases hki : k = i
         · subst k
@@ -596,9 +596,9 @@ private lemma axis_cross (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 = r
 
 private lemma differential_contract (n : ℕ) {p q r : ℤ}
     (h : p + 1 = q) (h' : q + 1 = r) (i : ℕ) (hi : i ∈ Finset.range n) (z : Term.{u} n q) :
-    differential.{u} n h (downAxis.{u} n h i z) + downAxis.{u} n h' i (differential.{u} n h' z) +
-      projection.{u} n q {i} z = z := by
-  unfold differential
+    q2.{u} n h (downAxis.{u} n h i z) + downAxis.{u} n h' i (q2.{u} n h' z) +
+      q14.{u} n q {i} z = z := by
+  unfold q2
   simp only [LinearMap.sum_apply, map_sum]
   rw [← Finset.sum_add_distrib, ← Finset.sum_erase_add _ _ hi]
   have hz : (∑ j ∈ (Finset.range n).erase i,
@@ -611,21 +611,21 @@ private lemma differential_contract (n : ℕ) {p q r : ℤ}
   exact axis_contract.{u} n h h' i (Finset.mem_range.mp hi) z
 
 private lemma project_cycle (n : ℕ) {p q r : ℤ} (h : p + 1 = q) (h' : q + 1 = r)
-    (s : Finset ℕ) (hs : s ⊆ Finset.range n) (z : Term.{u} n q) (hz : differential.{u} n h' z = 0) :
-    ∃ w, differential.{u} n h w + projection.{u} n q s z = z := by
+    (s : Finset ℕ) (hs : s ⊆ Finset.range n) (z : Term.{u} n q) (hz : q2.{u} n h' z = 0) :
+    ∃ w, q2.{u} n h w + q14.{u} n q s z = z := by
   induction s using Finset.induction_on with
   | empty => exact ⟨0, by simp [projection_empty.{u}]⟩
   | @insert i s hi ih =>
     obtain ⟨w, hw⟩ := ih (fun j hj => hs (Finset.mem_insert_of_mem hj))
-    have hcycle : differential.{u} n h' (projection.{u} n q s z) = 0 := by
-      have he := congrArg (differential.{u} n h') hw
+    have hcycle : q2.{u} n h' (q14.{u} n q s z) = 0 := by
+      have he := congrArg (q2.{u} n h') hw
       have hh := DFunLike.congr_fun (differential_sq.{u} n h h') w
       simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hh
       simpa [map_add, hh, hz] using he
     have hc := differential_contract.{u} n h h' i (hs (Finset.mem_insert_self _ _))
-      (projection.{u} n q s z)
+      (q14.{u} n q s z)
     rw [hcycle, map_zero, add_zero] at hc
-    refine ⟨w + downAxis.{u} n h i (projection.{u} n q s z), ?_⟩
+    refine ⟨w + downAxis.{u} n h i (q14.{u} n q s z), ?_⟩
     rw [map_add, add_assoc, ← projection_insert.{u}]
     rw [LinearMap.comp_apply, hc, hw]
 
@@ -638,7 +638,7 @@ private abbrev stages : ℕ ⥤ Complex.{u} := Functor.ofSequence transition.{u}
 private def limitCocone : Cocone stages.{u} :=
   HomologicalComplex.coconeOfHasColimitEval stages.{u}
 
-private def limitCoconeIsColimit : IsColimit limitCocone.{u} :=
+private def q8 : IsColimit limitCocone.{u} :=
   HomologicalComplex.isColimitCoconeOfHasColimitEval stages.{u}
 
 private abbrev X : Complex.{u} := (limitCocone.{u}).pt
@@ -653,7 +653,7 @@ private def evalIsColimit (q : ℤ) : IsColimit (evalCocone.{u} q) := by
   let G := forget (ModuleCat.{u} (A.{u}))
   letI : PreservesFilteredColimitsOfSize.{0, 0} G :=
     preservesSmallestFilteredColimits_of_preservesFilteredColimits G
-  exact isColimitOfPreserves _ limitCoconeIsColimit.{u}
+  exact isColimitOfPreserves _ q8.{u}
 
 private lemma into_represent (q : ℤ) (x : (X.{u}).X q) :
     ∃ (n : ℕ) (z : Term.{u} n q), (into.{u} n).f q z = x :=
@@ -680,7 +680,7 @@ private lemma into_comm (n : ℕ) (p q : ℤ) (z : Term.{u} n p) :
 
 private lemma cyclic_represent (q : ℤ) (N : ℕ) (x : (X.{u}).X q) (hx : (X.{u}).d q (q + 1) x = 0) :
     ∃ (n : ℕ) (_ : N ≤ n) (z : Term.{u} n q), (into.{u} n).f q z = x ∧
-      differential.{u} n (p := q) rfl z = 0 := by
+      q2.{u} n (p := q) rfl z = 0 := by
   obtain ⟨n, z, hz⟩ := into_represent.{u} q x
   have he : (into.{u} n).f (q + 1) ((stage.{u} n).d q (q + 1) z) = 0 := by
     rw [← into_comm.{u}, hz, hx]
@@ -693,7 +693,7 @@ private lemma cyclic_represent (q : ℤ) (N : ℕ) (x : (X.{u}).X q) (hx : (X.{u
   let g : m ⟶ l := homOfLE (le_max_left _ _)
   let z'' : Term.{u} l q := ((stages.{u}).map g).f q z'
   refine ⟨l, le_max_right _ _, z'', (into_w.{u} g q z').trans ((into_w.{u} f q z).trans hz), ?_⟩
-  change (ModuleCat.ofHom (differential.{u} l (p := q) rfl)) z'' = 0
+  change (ModuleCat.ofHom (q2.{u} l (p := q) rfl)) z'' = 0
   rw [← stage_d.{u}]
   have h : (stage.{u} l).d q (q + 1) z'' =
       ((stages.{u}).map g).f (q + 1) ((stage.{u} m).d q (q + 1) z') :=
@@ -702,14 +702,14 @@ private lemma cyclic_represent (q : ℤ) (N : ℕ) (x : (X.{u}).X q) (hx : (X.{u
   exact ((stages.{u}).map g).f (q + 1) |>.hom.map_zero
 
 private def Ends (n : ℕ) (q : ℤ) :=
-  { a : Configuration n q // ∀ i < n, a.value i = 0 ∨ a.value i = i + 1 }
+  { a : q1 n q // ∀ i < n, a.value i = 0 ∨ a.value i = i + 1 }
 
 private def seed {n q} (a : Ends n q) : Term.{u} n q :=
-  monomial.{u} a.val ((Finset.range n).filter fun i => a.val.value i = 0)
+  q9.{u} a.val ((Finset.range n).filter fun i => a.val.value i = 0)
 
 private lemma seed_cycle {n q} (a : Ends n q) :
-    differential.{u} n (p := q) rfl (seed.{u} a) = 0 := by
-  simp only [differential, LinearMap.sum_apply]
+    q2.{u} n (p := q) rfl (seed.{u} a) = 0 := by
+  simp only [q2, LinearMap.sum_apply]
   apply Finset.sum_eq_zero
   intro i hi
   rw [seed, dAxis_monomial.{u}, dif_neg]
@@ -719,26 +719,26 @@ private lemma seed_cycle {n q} (a : Ends n q) :
   · omega
 
 private def includeEnds {n q} (a : Ends n q) : Ends (n + 1) q :=
-  ⟨includeConfiguration a.val, fun i hi => by
+  ⟨q5 a.val, fun i hi => by
     change a.val.value i = 0 ∨ a.val.value i = i + 1
     by_cases h : i < n
     · exact a.property i h
     · exact Or.inl (a.val.outside i (Nat.le_of_not_gt h))⟩
 
 private lemma transition_seed {n q} (a : Ends n q) :
-    transitionTerm.{u} n q (seed.{u} a) = seed.{u} (includeEnds a) := by
+    q6.{u} n q (seed.{u} a) = seed.{u} (includeEnds a) := by
   rw [seed, transitionTerm_monomial.{u}, if_neg]
   · unfold seed
-    simp [includeEnds, includeConfiguration, Finset.range_add_one,
+    simp [includeEnds, q5, Finset.range_add_one,
       Finset.filter_insert, a.val.outside n le_rfl]
   · simp
 
-private lemma finite_configuration (n : ℕ) (q : ℤ) : Finite (Configuration n q) := by
-  let f (a : Configuration n q) (i : Fin n) : Fin (i.val + 2) :=
+private lemma finite_configuration (n : ℕ) (q : ℤ) : Finite (q1 n q) := by
+  let f (a : q1 n q) (i : Fin n) : Fin (i.val + 2) :=
     ⟨a.value i, by have := a.bounded i; omega⟩
   apply Finite.of_injective f
   intro a c he
-  apply Configuration.ext'
+  apply q10
   intro i
   by_cases hi : i < n
   · exact congrArg Fin.val (congrFun he ⟨i, hi⟩)
@@ -786,7 +786,7 @@ private lemma stages_seed {n m q} (a : Ends n q) (h : n ≤ m) :
       exact (stages.{u}).map_id n
     have ha : pushEnds a n (le_refl n) = a := by
       apply Subtype.ext
-      exact Configuration.ext' (fun _ => rfl)
+      exact q10 (fun _ => rfl)
     rw [he, ha]
     rfl
   | succ m hm ih =>
@@ -802,7 +802,7 @@ private lemma stages_seed {n m q} (a : Ends n q) (h : n ≤ m) :
     rw [hval, ih]
     have ha : includeEnds (pushEnds a m hm) = pushEnds a (m + 1) (Nat.le.step hm) := by
       apply Subtype.ext
-      exact Configuration.ext' (fun _ => rfl)
+      exact q10 (fun _ => rfl)
     exact (transition_seed.{u} _).trans (congrArg seed.{u} ha)
 
 private lemma seed_origin {n m q} (a : Ends m q) (h : n ≤ m) (hq : q < (n : ℤ)) :
@@ -810,7 +810,7 @@ private lemma seed_origin {n m q} (a : Ends m q) (h : n ≤ m) (hq : q < (n : �
   let a' := restrictEnds a h hq
   have he : pushEnds a' m h = a := by
     apply Subtype.ext
-    apply Configuration.ext'
+    apply q10
     intro i
     rfl
   have hh := into_w.{u} (homOfLE h) q (seed.{u} a')
@@ -818,9 +818,9 @@ private lemma seed_origin {n m q} (a : Ends m q) (h : n ≤ m) (hq : q < (n : �
   rw [stages_seed.{u}, he] at hh
   exact hh
 
-private lemma norm_monomial {n q} (a : Configuration n q) (S : Finset ℕ)
+private lemma norm_monomial {n q} (a : q1 n q) (S : Finset ℕ)
     (hg : ∀ i ∈ Finset.range n, goodAt a S i) :
-    ∃ (c : (A.{u})) (a' : Ends n q), monomial.{u} a S = c • seed.{u} a' := by
+    ∃ (c : (A.{u})) (a' : Ends n q), q9.{u} a S = c • seed.{u} a' := by
   let a' : Ends n q := ⟨a, fun i hi => by
     rcases hg i (Finset.mem_range.mpr hi) with h | h
     · exact Or.inl h.1
@@ -851,7 +851,7 @@ private lemma norm_monomial {n q} (a : Configuration n q) (S : Finset ℕ)
   have hUT : Disjoint U T := Finset.disjoint_left.mpr fun _ hU hT =>
     (Finset.mem_sdiff.mp hU).2 (Finset.mem_filter.mp hT).1
   refine ⟨b.{u} U, a', ?_⟩
-  rw [seed, monomial, monomial, Finsupp.smul_single]
+  rw [seed, q9, q9, Finsupp.smul_single]
   change Finsupp.single a (b.{u} S) = Finsupp.single a (b.{u} U * b.{u} T)
   rw [b_mul.{u}, if_pos hUT, hST]
 
@@ -881,16 +881,16 @@ private def seedCycle {n : ℕ} {q : ℤ} (a : Ends n q) : Cycle.{u} q :=
   ⟨(into.{u} n).f q (seed.{u} a), by
     change (X.{u}).d q (q + 1) ((into.{u} n).f q (seed.{u} a)) = 0
     rw [into_comm.{u}, stage_d.{u} _ (rfl : q + 1 = q + 1)]
-    change (into.{u} n).f (q + 1) (differential.{u} n rfl (seed.{u} a)) = 0
+    change (into.{u} n).f (q + 1) (q2.{u} n rfl (seed.{u} a)) = 0
     rw [seed_cycle.{u}, map_zero]⟩
 
 private lemma shortAt_finite (q : ℤ) : Module.Finite (A.{u}) (shortAt.{u} q).homology := by
   let N := q.toNat + 1
   have hq : q < (N : ℤ) := by dsimp [N]; omega
-  let _ : Finite (Configuration N q) := finite_configuration N q
+  let _ : Finite (q1 N q) := finite_configuration N q
   let gens : Ends N q → (shortAt.{u} q).homology := fun a => homologyClass.{u} q (seedCycle.{u} a)
   have : Finite (Ends N q) := inferInstanceAs
-    (Finite { a : Configuration N q // ∀ i < N, a.value i = 0 ∨ a.value i = i + 1 })
+    (Finite { a : q1 N q // ∀ i < N, a.value i = 0 ∨ a.value i = i + 1 })
   let H := Submodule.span (A.{u}) (Set.range gens)
   let W : Submodule (A.{u}) ((X.{u}).X q) :=
     ((Submodule.comap (homologyClass.{u} q) H).map (LinearMap.ker (shortAt.{u} q).g.hom).subtype)
@@ -902,7 +902,7 @@ private lemma shortAt_finite (q : ℤ) : Module.Finite (A.{u}) (shortAt.{u} q).h
   obtain ⟨n, hn, v, hv, hcycle⟩ := cyclic_represent.{u} q N z.val z.property
   let hp : q - 1 + 1 = q := by omega
   obtain ⟨w, hw⟩ := project_cycle.{u} n hp rfl (Finset.range n) (fun _ h => h) v hcycle
-  have hbd : (into.{u} n).f q (differential.{u} n hp w) ∈ W := by
+  have hbd : (into.{u} n).f q (q2.{u} n hp w) ∈ W := by
     let y := (into.{u} n).f (q - 1) w
     refine ⟨(shortAt.{u} q).moduleCatToCycles y, ?_, ?_⟩
     · change homologyClass.{u} q ((shortAt.{u} q).moduleCatToCycles y) ∈ H
@@ -911,9 +911,9 @@ private lemma shortAt_finite (q : ℤ) : Module.Finite (A.{u}) (shortAt.{u} q).h
     · change (X.{u}).d (q - 1) q ((into.{u} n).f (q - 1) w) = _
       rw [into_comm.{u}, stage_d.{u} _ hp]
       rfl
-  have hgood : (into.{u} n).f q (projection.{u} n q (Finset.range n) v) ∈ W := by
+  have hgood : (into.{u} n).f q (q14.{u} n q (Finset.range n) v) ∈ W := by
     apply term_induction.{u} (P := fun t =>
-      (into.{u} n).f q (projection.{u} n q (Finset.range n) t) ∈ W) _ _ _ _ v
+      (into.{u} n).f q (q14.{u} n q (Finset.range n) t) ∈ W) _ _ _ _ v
     · simp
     · intro x y hx hy
       simp only [map_add]
@@ -951,7 +951,7 @@ private lemma X_finite (q : ℤ) : Module.Finite (A.{u}) ((X.{u}).homology q) :=
 private lemma seed_nonzero {n q} (a : Ends n q) : seed.{u} a ≠ 0 := by
   intro h
   have he : b.{u} ((Finset.range n).filter fun i => a.val.value i = 0) = 0 := by
-    simpa [seed, monomial] using congrArg (fun f : Term.{u} n q => f a.val) h
+    simpa [seed, q9] using congrArg (fun f : Term.{u} n q => f a.val) h
   exact (b.{u}).ne_zero _ he
 
 private lemma X_not_acyclic : ¬ (X.{u}).Acyclic := by
@@ -1010,7 +1010,7 @@ private def sumD (p q : ℤ) : SumTerm.{u} p →ₗ[(A.{u})] SumTerm.{u} q :=
     sumD.{u} p q (lof.{u} p n x) = lof.{u} q n ((stage.{u} n).d p q x) := by
   simp [sumD]
 
-private abbrev sumStages : Complex.{u} where
+private abbrev q13 : Complex.{u} where
   X q := ModuleCat.of (A.{u}) (SumTerm.{u} q)
   d p q := ModuleCat.ofHom (sumD.{u} p q)
   shape p q h := by
@@ -1034,7 +1034,7 @@ private abbrev sumStages : Complex.{u} where
     change (stage.{u} n).d q r ((stage.{u} n).d p q x) = 0 at h
     rw [h, map_zero]
 
-private def sumInto (n : ℕ) : stage.{u} n ⟶ sumStages.{u} where
+private def q15 (n : ℕ) : stage.{u} n ⟶ q13.{u} where
   f q := ModuleCat.ofHom (lof.{u} q n)
   comm' p q _ := by
     apply ModuleCat.hom_ext
@@ -1042,7 +1042,7 @@ private def sumInto (n : ℕ) : stage.{u} n ⟶ sumStages.{u} where
     intro x
     exact sumD_lof.{u} p q n x
 
-private def sumCocone : Cofan stage.{u} := Cofan.mk sumStages.{u} sumInto.{u}
+private def sumCocone : Cofan stage.{u} := Cofan.mk q13.{u} q15.{u}
 
 private def sumCoconeIsColimit : IsColimit sumCocone.{u} := by
   apply HomologicalComplex.isColimitOfEval
@@ -1057,16 +1057,16 @@ private def sumCoconeIsColimit : IsColimit sumCocone.{u} := by
       fac := fun s j => hc.fac (convert s) j
       uniq := fun s m hm => hc.uniq (convert s) m hm }
 
-private lemma sum_hom_ext {Y : Complex.{u}} {f g : sumStages.{u} ⟶ Y}
-    (h : ∀ n, sumInto.{u} n ≫ f = sumInto.{u} n ≫ g) : f = g :=
+private lemma sum_hom_ext {Y : Complex.{u}} {f g : q13.{u} ⟶ Y}
+    (h : ∀ n, q15.{u} n ≫ f = q15.{u} n ≫ g) : f = g :=
   (sumCoconeIsColimit.{u}).hom_ext fun ⟨n⟩ => h n
 
-private lemma sum_Kprojective : (sumStages.{u}).IsKProjective where
+private lemma sum_Kprojective : (q13.{u}).IsKProjective where
   nonempty_homotopy_zero {L} f hL := by
-    let h (n : ℕ) : Homotopy (sumInto.{u} n ≫ f) (0 : stage.{u} n ⟶ L) :=
+    let h (n : ℕ) : Homotopy (q15.{u} n ≫ f) (0 : stage.{u} n ⟶ L) :=
       (@CochainComplex.IsKProjective.nonempty_homotopy_zero _ _ _ _
-        (stage_Kprojective.{u} n) L (sumInto.{u} n ≫ f) hL).some
-    let H (p q : ℤ) : (sumStages.{u}).X p ⟶ L.X q :=
+        (stage_Kprojective.{u} n) L (q15.{u} n ≫ f) hL).some
+    let H (p q : ℤ) : (q13.{u}).X p ⟶ L.X q :=
       ModuleCat.ofHom (DirectSum.toModule (A.{u}) ℕ _ fun n => ((h n).hom p q).hom)
     have hf (p q : ℤ) (n : ℕ) (x : Term.{u} n p) :
         H p q (lof.{u} p n x) = (h n).hom p q x := by
@@ -1100,49 +1100,49 @@ private lemma sum_Kprojective : (sumStages.{u}).IsKProjective where
       rw [sumD_lof.{u}, hf, hf]
       exact eh
 
-private def shiftStages : sumStages.{u} ⟶ sumStages.{u} :=
-  (sumCoconeIsColimit.{u}).desc (Cofan.mk sumStages.{u} fun n => transition.{u} n ≫ sumInto.{u} (n + 1))
+private def q12 : q13.{u} ⟶ q13.{u} :=
+  (sumCoconeIsColimit.{u}).desc (Cofan.mk q13.{u} fun n => transition.{u} n ≫ q15.{u} (n + 1))
 
 private lemma sumInto_shift (n : ℕ) :
-    sumInto.{u} n ≫ shiftStages.{u} = transition.{u} n ≫ sumInto.{u} (n + 1) :=
+    q15.{u} n ≫ q12.{u} = transition.{u} n ≫ q15.{u} (n + 1) :=
   (sumCoconeIsColimit.{u}).fac _ ⟨n⟩
 
-private lemma sumInto_shift_assoc (n : ℕ) {Y : Complex.{u}} (g : sumStages.{u} ⟶ Y) :
-    sumInto.{u} n ≫ shiftStages.{u} ≫ g =
-      transition.{u} n ≫ sumInto.{u} (n + 1) ≫ g := by
+private lemma sumInto_shift_assoc (n : ℕ) {Y : Complex.{u}} (g : q13.{u} ⟶ Y) :
+    q15.{u} n ≫ q12.{u} ≫ g =
+      transition.{u} n ≫ q15.{u} (n + 1) ≫ g := by
   rw [← Category.assoc, sumInto_shift.{u}, Category.assoc]
 
 private lemma shift_lof (q : ℤ) (n : ℕ) (x : Term.{u} n q) :
-    (shiftStages.{u}).f q (lof.{u} q n x) = lof.{u} q (n + 1) (transitionTerm.{u} n q x) :=
+    (q12.{u}).f q (lof.{u} q n x) = lof.{u} q (n + 1) (q6.{u} n q x) :=
   DFunLike.congr_fun (congrArg (fun f => (f.f q).hom) (sumInto_shift.{u} n)) x
 
-private def subtraction : sumStages.{u} ⟶ sumStages.{u} := 𝟙 _ - shiftStages.{u}
+private def q4 : q13.{u} ⟶ q13.{u} := 𝟙 _ - q12.{u}
 
 private abbrev component (q : ℤ) (n : ℕ) : SumTerm.{u} q →ₗ[(A.{u})] Term.{u} n q :=
   DirectSum.component (A.{u}) ℕ (fun m => Term.{u} m q) n
 
 private lemma shift_coordinate_zero (q : ℤ) (x : SumTerm.{u} q) :
-    component.{u} q 0 ((shiftStages.{u}).f q x) = 0 := by
-  have h : (component.{u} q 0).comp ((shiftStages.{u}).f q).hom = 0 := by
+    component.{u} q 0 ((q12.{u}).f q x) = 0 := by
+  have h : (component.{u} q 0).comp ((q12.{u}).f q).hom = 0 := by
     apply DirectSum.linearMap_ext (A.{u})
     intro n
     apply LinearMap.ext
     intro y
-    change component.{u} q 0 ((shiftStages.{u}).f q (lof.{u} q n y)) = 0
+    change component.{u} q 0 ((q12.{u}).f q (lof.{u} q n y)) = 0
     rw [shift_lof.{u}]
     simp [DirectSum.component.of]
   exact DFunLike.congr_fun h x
 
 private lemma shift_coordinate_succ (q : ℤ) (n : ℕ) (x : SumTerm.{u} q) :
-    component.{u} q (n + 1) ((shiftStages.{u}).f q x) = transitionTerm.{u} n q (component.{u} q n x) := by
-  have h : (component.{u} q (n + 1)).comp ((shiftStages.{u}).f q).hom =
-      (transitionTerm.{u} n q).comp (component.{u} q n) := by
+    component.{u} q (n + 1) ((q12.{u}).f q x) = q6.{u} n q (component.{u} q n x) := by
+  have h : (component.{u} q (n + 1)).comp ((q12.{u}).f q).hom =
+      (q6.{u} n q).comp (component.{u} q n) := by
     apply DirectSum.linearMap_ext (A.{u})
     intro m
     apply LinearMap.ext
     intro y
-    change component.{u} q (n + 1) ((shiftStages.{u}).f q (lof.{u} q m y)) =
-      transitionTerm.{u} n q (component.{u} q n (lof.{u} q m y))
+    change component.{u} q (n + 1) ((q12.{u}).f q (lof.{u} q m y)) =
+      q6.{u} n q (component.{u} q n (lof.{u} q m y))
     rw [shift_lof.{u}]
     by_cases hm : m = n
     · subst m
@@ -1150,16 +1150,16 @@ private lemma shift_coordinate_succ (q : ℤ) (n : ℕ) (x : SumTerm.{u} q) :
     · simp [DirectSum.component.of, hm]
   exact DFunLike.congr_fun h x
 
-private instance subtraction_mono : Mono subtraction.{u} := by
+private instance subtraction_mono : Mono q4.{u} := by
   apply HomologicalComplex.mono_of_mono_f
   intro q
   apply (ModuleCat.mono_iff_injective _).mpr
-  change Function.Injective ((subtraction.{u}).f q).hom
+  change Function.Injective ((q4.{u}).f q).hom
   apply (LinearMap.ker_eq_bot.mp ?_)
   apply bot_unique
   intro x hx
-  change x - (shiftStages.{u}).f q x = 0 at hx
-  have he : x = (shiftStages.{u}).f q x := sub_eq_zero.mp hx
+  change x - (q12.{u}).f q x = 0 at hx
+  have he : x = (q12.{u}).f q x := sub_eq_zero.mp hx
   have hc (n : ℕ) : component.{u} q n x = 0 := by
     induction n with
     | zero =>
@@ -1172,85 +1172,85 @@ private instance subtraction_mono : Mono subtraction.{u} := by
   intro n
   simpa using hc n
 
-private def sumToLimit : sumStages.{u} ⟶ X.{u} :=
+private def sumToLimit : q13.{u} ⟶ X.{u} :=
   (sumCoconeIsColimit.{u}).desc (Cofan.mk X.{u} into.{u})
 
-private lemma sumInto_toLimit (n : ℕ) : sumInto.{u} n ≫ sumToLimit.{u} = into.{u} n :=
+private lemma sumInto_toLimit (n : ℕ) : q15.{u} n ≫ sumToLimit.{u} = into.{u} n :=
   (sumCoconeIsColimit.{u}).fac _ ⟨n⟩
 
 private lemma sumInto_toLimit_assoc (n : ℕ) {Y : Complex.{u}} (g : X.{u} ⟶ Y) :
-    sumInto.{u} n ≫ sumToLimit.{u} ≫ g = into.{u} n ≫ g := by
+    q15.{u} n ≫ sumToLimit.{u} ≫ g = into.{u} n ≫ g := by
   rw [← Category.assoc, sumInto_toLimit.{u}]
 
 private lemma into_step (n : ℕ) : transition.{u} n ≫ into.{u} (n + 1) = into.{u} n := by
   have h := (limitCocone.{u}).w (homOfLE (Nat.le_succ n))
   rwa [Functor.ofSequence_map_homOfLE_succ] at h
 
-private lemma subtraction_toLimit : subtraction.{u} ≫ sumToLimit.{u} = 0 := by
+private lemma subtraction_toLimit : q4.{u} ≫ sumToLimit.{u} = 0 := by
   apply sum_hom_ext.{u}
   intro n
-  simp [subtraction, Preadditive.sub_comp, Preadditive.comp_sub, sumInto_shift_assoc,
+  simp [q4, Preadditive.sub_comp, Preadditive.comp_sub, sumInto_shift_assoc,
     sumInto_toLimit.{u}, into_step.{u}]
 
-private def quotientCocone (s : Cofork subtraction.{u} (0 : sumStages.{u} ⟶ sumStages.{u})) :
+private def quotientCocone (s : Cofork q4.{u} (0 : q13.{u} ⟶ q13.{u})) :
     Cocone stages.{u} :=
-  ⟨s.pt, NatTrans.ofSequence (fun n => sumInto.{u} n ≫ s.π) (by
+  ⟨s.pt, NatTrans.ofSequence (fun n => q15.{u} n ≫ s.π) (by
     intro n
-    have hz : subtraction.{u} ≫ s.π = 0 := by simp [s.condition]
-    have hz' := congrArg (fun g => sumInto.{u} n ≫ g) hz
-    simp only [subtraction, Preadditive.sub_comp, Preadditive.comp_sub, Category.id_comp,
+    have hz : q4.{u} ≫ s.π = 0 := by simp [s.condition]
+    have hz' := congrArg (fun g => q15.{u} n ≫ g) hz
+    simp only [q4, Preadditive.sub_comp, Preadditive.comp_sub, Category.id_comp,
       sumInto_shift_assoc, comp_zero, sub_eq_zero] at hz'
     rw [Functor.ofSequence_map_homOfLE_succ]
     exact hz'.symm)⟩
 
 private def sumToLimitIsCokernel : IsColimit (CokernelCofork.ofπ sumToLimit.{u} subtraction_toLimit.{u}) := by
-  refine Cofork.IsColimit.mk _ (fun s => (limitCoconeIsColimit.{u}).desc (quotientCocone.{u} s)) ?_ ?_
+  refine Cofork.IsColimit.mk _ (fun s => (q8.{u}).desc (quotientCocone.{u} s)) ?_ ?_
   · intro s
-    change sumToLimit.{u} ≫ (limitCoconeIsColimit.{u}).desc (quotientCocone.{u} s) = s.π
+    change sumToLimit.{u} ≫ (q8.{u}).desc (quotientCocone.{u} s) = s.π
     apply sum_hom_ext.{u}
     intro n
-    exact (sumInto_toLimit_assoc n _).trans ((limitCoconeIsColimit.{u}).fac (quotientCocone.{u} s) n)
+    exact (sumInto_toLimit_assoc n _).trans ((q8.{u}).fac (quotientCocone.{u} s) n)
   · intro s m hm
-    apply (limitCoconeIsColimit.{u}).hom_ext
+    apply (q8.{u}).hom_ext
     intro n
-    change into.{u} n ≫ m = into.{u} n ≫ (limitCoconeIsColimit.{u}).desc (quotientCocone.{u} s)
+    change into.{u} n ≫ m = into.{u} n ≫ (q8.{u}).desc (quotientCocone.{u} s)
     have hm' : sumToLimit.{u} ≫ m = s.π := hm
-    have e₁ : into.{u} n ≫ m = (sumInto.{u} n ≫ sumToLimit.{u}) ≫ m :=
+    have e₁ : into.{u} n ≫ m = (q15.{u} n ≫ sumToLimit.{u}) ≫ m :=
       congrArg (fun f : stage.{u} n ⟶ X.{u} => f ≫ m) (sumInto_toLimit.{u} n).symm
-    have e₂ : (sumInto.{u} n ≫ sumToLimit.{u}) ≫ m = sumInto.{u} n ≫ (sumToLimit.{u} ≫ m) :=
+    have e₂ : (q15.{u} n ≫ sumToLimit.{u}) ≫ m = q15.{u} n ≫ (sumToLimit.{u} ≫ m) :=
       Category.assoc _ _ _
-    have e₃ : sumInto.{u} n ≫ (sumToLimit.{u} ≫ m) = sumInto.{u} n ≫ s.π :=
-      congrArg (fun f : sumStages.{u} ⟶ s.pt => sumInto.{u} n ≫ f) hm'
-    have e₄ : into.{u} n ≫ (limitCoconeIsColimit.{u}).desc (quotientCocone.{u} s) = sumInto.{u} n ≫ s.π :=
-      (limitCoconeIsColimit.{u}).fac (quotientCocone.{u} s) n
+    have e₃ : q15.{u} n ≫ (sumToLimit.{u} ≫ m) = q15.{u} n ≫ s.π :=
+      congrArg (fun f : q13.{u} ⟶ s.pt => q15.{u} n ≫ f) hm'
+    have e₄ : into.{u} n ≫ (q8.{u}).desc (quotientCocone.{u} s) = q15.{u} n ≫ s.π :=
+      (q8.{u}).fac (quotientCocone.{u} s) n
     exact e₁.trans (e₂.trans (e₃.trans e₄.symm))
 
-private def limitIso : cokernel subtraction.{u} ≅ X.{u} :=
-  IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel subtraction.{u}) sumToLimitIsCokernel.{u}
+private def limitIso : cokernel q4.{u} ≅ X.{u} :=
+  IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel q4.{u}) sumToLimitIsCokernel.{u}
 
-private abbrev P : Complex.{u} := CochainComplex.mappingCone subtraction.{u}
+private abbrev P : Complex.{u} := CochainComplex.mappingCone q4.{u}
 
 private lemma P_Kprojective : (P.{u}).IsKProjective := by
   let prop := (HomotopyCategory.subcategoryAcyclic (ModuleCat.{u} (A.{u}))).leftOrthogonal
   rw [CochainComplex.isKProjective_iff_leftOrthogonal]
-  have hsum := (CochainComplex.isKProjective_iff_leftOrthogonal sumStages.{u}).mp sum_Kprojective.{u}
+  have hsum := (CochainComplex.isKProjective_iff_leftOrthogonal q13.{u}).mp sum_Kprojective.{u}
   exact ObjectProperty.ext_of_isTriangulatedClosed₃ prop
-    (CochainComplex.mappingCone.triangleh subtraction.{u})
-    (HomotopyCategory.mappingCone_triangleh_distinguished subtraction.{u}) hsum hsum
+    (CochainComplex.mappingCone.triangleh q4.{u})
+    (HomotopyCategory.mappingCone_triangleh_distinguished q4.{u}) hsum hsum
 
 private def replacement : P.{u} ⟶ X.{u} :=
-  CochainComplex.mappingCone.descShortComplex (ShortComplex.cokernelSequence subtraction.{u}) ≫
+  CochainComplex.mappingCone.descShortComplex (ShortComplex.cokernelSequence q4.{u}) ≫
     (limitIso.{u}).hom
 
 private lemma replacement_quasiIso : QuasiIso replacement.{u} := by
-  have hs : (ShortComplex.cokernelSequence subtraction.{u}).ShortExact :=
+  have hs : (ShortComplex.cokernelSequence q4.{u}).ShortExact :=
     { exact := ShortComplex.cokernelSequence_exact _
-      mono_f := inferInstanceAs (Mono subtraction.{u})
+      mono_f := inferInstanceAs (Mono q4.{u})
       epi_g := inferInstance }
-  let g : P.{u} ⟶ cokernel subtraction.{u} :=
-    CochainComplex.mappingCone.descShortComplex (ShortComplex.cokernelSequence subtraction.{u})
+  let g : P.{u} ⟶ cokernel q4.{u} :=
+    CochainComplex.mappingCone.descShortComplex (ShortComplex.cokernelSequence q4.{u})
   have hg : QuasiIso g := CochainComplex.mappingCone.quasiIso_descShortComplex hs
-  let j : cokernel subtraction.{u} ⟶ X.{u} := (limitIso.{u}).hom
+  let j : cokernel q4.{u} ⟶ X.{u} := (limitIso.{u}).hom
   have hj : IsIso j := inferInstanceAs (IsIso (limitIso.{u}).hom)
   change QuasiIso (g ≫ j)
   exact quasiIso_comp g j
@@ -1273,52 +1273,52 @@ private instance : (residueModules.{u}).Additive where
       TensorProduct.tmul (A.{u}) unit (f x) + TensorProduct.tmul (A.{u}) unit (g x)
     simp [TensorProduct.tmul_add]
 
-private abbrev residueComplexes := (residueModules.{u}).mapHomologicalComplex (ComplexShape.up ℤ)
+private abbrev q7 := (residueModules.{u}).mapHomologicalComplex (ComplexShape.up ℤ)
 
 private def coordinateInclude (n : ℕ) (q : ℤ) : Term.{u} n q →ₗ[(A.{u})] Term.{u} (n + 1) q :=
-  Finsupp.lsum (A.{u}) fun a => Finsupp.lsingle (includeConfiguration a)
+  Finsupp.lsum (A.{u}) fun a => Finsupp.lsingle (q5 a)
 
 private lemma transition_smul (n : ℕ) (q : ℤ) (x : Term.{u} n q) :
-    transitionTerm.{u} n q x = variableMonomial.{u} n • coordinateInclude.{u} n q x := by
-  have he : transitionTerm.{u} n q = variableMonomial.{u} n • coordinateInclude.{u} n q := by
+    q6.{u} n q x = q3.{u} n • coordinateInclude.{u} n q x := by
+  have he : q6.{u} n q = q3.{u} n • coordinateInclude.{u} n q := by
     apply Finsupp.lhom_ext
     intro a r
     rw [transitionTerm_single.{u}, LinearMap.smul_apply, coordinateInclude, Finsupp.lsum_single]
-    exact (Finsupp.smul_single (variableMonomial.{u} n) (includeConfiguration a) r).symm
+    exact (Finsupp.smul_single (q3.{u} n) (q5 a) r).symm
   exact DFunLike.congr_fun he x
 
-private lemma residue_transition (n : ℕ) : (residueComplexes.{u}).map (transition.{u} n) = 0 := by
+private lemma residue_transition (n : ℕ) : (q7.{u}).map (transition.{u} n) = 0 := by
   ext q : 1
   change (residueModules.{u}).map ((transition.{u} n).f q) = 0
   apply ModuleCat.ExtendScalars.hom_ext
   intro x
   let kA := (ModuleCat.restrictScalars (IsLocalRing.residue (A.{u}))).obj (ModuleCat.of k.{u} k.{u})
   let unit : kA := (1 : k.{u})
-  change TensorProduct.tmul (A.{u}) unit (transitionTerm.{u} n q x) = 0
+  change TensorProduct.tmul (A.{u}) unit (q6.{u} n q x) = 0
   rw [transition_smul.{u} n q, ← TensorProduct.smul_tmul]
-  have he : variableMonomial.{u} n • unit = (0 : kA) := by
-    change IsLocalRing.residue (A.{u}) (variableMonomial.{u} n) * (1 : k.{u}) = 0
+  have he : q3.{u} n • unit = (0 : kA) := by
+    change IsLocalRing.residue (A.{u}) (q3.{u} n) * (1 : k.{u}) = 0
     rw [residue_var.{u}, zero_mul]
   rw [he, TensorProduct.zero_tmul]
 
-private lemma residue_shift : (residueComplexes.{u}).map shiftStages.{u} = 0 := by
-  have : PreservesColimitsOfShape (Discrete ℕ) residueComplexes.{u} := by
+private lemma residue_shift : (q7.{u}).map q12.{u} = 0 := by
+  have : PreservesColimitsOfShape (Discrete ℕ) q7.{u} := by
     apply HomologicalComplex.preservesColimitsOfShape_of_eval
     intro q
     change PreservesColimitsOfShape (Discrete ℕ)
       (HomologicalComplex.eval (ModuleCat.{u} (A.{u})) (ComplexShape.up ℤ) q ⋙ residueModules.{u})
     infer_instance
-  have he := isColimitOfPreserves residueComplexes.{u} sumCoconeIsColimit.{u}
+  have he := isColimitOfPreserves q7.{u} sumCoconeIsColimit.{u}
   apply he.hom_ext
   intro ⟨n⟩
-  change (residueComplexes.{u}).map (sumInto.{u} n) ≫ (residueComplexes.{u}).map shiftStages.{u} =
-    (residueComplexes.{u}).map (sumInto.{u} n) ≫ 0
+  change (q7.{u}).map (q15.{u} n) ≫ (q7.{u}).map q12.{u} =
+    (q7.{u}).map (q15.{u} n) ≫ 0
   rw [← Functor.map_comp, sumInto_shift.{u}, Functor.map_comp, residue_transition.{u}, zero_comp, comp_zero]
 
 private lemma residue_subtraction :
-    (residueComplexes.{u}).map subtraction.{u} = 𝟙 ((residueComplexes.{u}).obj sumStages.{u}) := by
-  rw [subtraction, Functor.map_sub, residue_shift.{u}, sub_zero]
-  exact (residueComplexes.{u}).map_id sumStages.{u}
+    (q7.{u}).map q4.{u} = 𝟙 ((q7.{u}).obj q13.{u}) := by
+  rw [q4, Functor.map_sub, residue_shift.{u}, sub_zero]
+  exact (q7.{u}).map_id q13.{u}
 
 private lemma identityCone_acyclic (Y : CochainComplex (ModuleCat.{u} k.{u}) ℤ) :
     (CochainComplex.mappingCone (𝟙 Y)).Acyclic := by
@@ -1332,9 +1332,9 @@ private lemma identityCone_acyclic (Y : CochainComplex (ModuleCat.{u} k.{u}) ℤ
   apply (exactAt_iff_of_quasiIsoAt f n).mpr
   exact HomologicalComplex.acyclic_of_isZero _ (isZero_cokernel_of_epi (𝟙 Y)) n
 
-private lemma P_residue_acyclic : ((residueComplexes.{u}).obj P.{u}).Acyclic := by
-  have e := CochainComplex.mappingCone.mapHomologicalComplexIso subtraction.{u} residueModules.{u}
-  have h : (CochainComplex.mappingCone ((residueComplexes.{u}).map subtraction.{u})).Acyclic := by
+private lemma P_residue_acyclic : ((q7.{u}).obj P.{u}).Acyclic := by
+  have e := CochainComplex.mappingCone.mapHomologicalComplexIso q4.{u} residueModules.{u}
+  have h : (CochainComplex.mappingCone ((q7.{u}).map q4.{u})).Acyclic := by
     rw [residue_subtraction.{u}]
     exact identityCone_acyclic.{u} _
   intro n
