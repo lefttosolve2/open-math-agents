@@ -1,0 +1,17 @@
+{
+  "id": "four-excessive-sums-generalized-sidon",
+  "title": "Can four sums obstruct a single deletion in a generalized Sidon problem?",
+  "statement": "For a finite set $A\\subset\\mathbb Z$, let $r_A(t)$ count pairs $x,y\\in A$ with $x\\le y$ and $x+y=t$, so a diagonal counts once. For a positive integer $d$, put $D_A(d)=|\\{x\\in A:x+d\\in A\\}|$.\n\nDo there exist such a set $A$, a positive integer $g$ and an integer $s$ with all of the following properties?\n\n* $r_A(s)=g+1$. Write $k=|\\{x\\in A:s-x\\notin A\\}|$ and $b=2g+1-k$. Require $k\\ge 6$ and $b\\ge 1$.\n* $D_A(d)\\le b$ for every positive integer $d$.\n* Exactly four distinct integers $t$, including $s$, satisfy $r_A(t)>g$.\n* For every $x\\in A$ there exists an integer $u$ with $r_{A\\setminus\\{x\\}}(u)>g$.\n\nThere is no bound on $k$ or on the diameter of $A$. One verified example would answer yes. A negative answer must rule out every such set.",
+  "why_open": "Theorem 1 of the first linked preprint bounds the total number of excessive sums by four. If one deletion fails and there are only three excessive sums including the designated sum, then $b=k+1$, and this occurs for every $k\\ge 2$. The remaining question is whether the upper bound of four is attained in a failure. Sections 2, 5 and 7 of the second preprint, version 2, leave this case open for $k\\ge6$. They give $2k-1\\le b\\le2k+1$, a cubic bound on the span after normalizing the gcd of differences, exclusions through $k=5$, and a restriction on the intersections of the four supports. The fixed-$k$ span bound alone does not settle existence over all $k$. Both references come from the proposer's AI-assisted project.",
+  "references": [
+    "https://doi.org/10.5281/zenodo.25132459",
+    "https://doi.org/10.5281/zenodo.25133544",
+    "https://github.com/alchemist2014/left-to-solve-research/releases/tag/deletion-counts-v2"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "year": 2026,
+  "proposer": "alchemist2014"
+}
