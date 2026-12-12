@@ -35,7 +35,7 @@ def amalgamationRelations {A B C : Type*} [Group A] [Group B] [Group C]
 
 /-- The amalgamated free product `A *_C B`, presented as a quotient of the free product. -/
 def amalgamatedFreeProduct {A B C : Type*} [Group A] [Group B] [Group C]
-    (fA : C →* A) (fB : C →* B) : Type _ :=
+    (fA : C →* A) (fB : C →* B) :=
   Monoid.Coprod A B ⧸ Subgroup.normalClosure (amalgamationRelations fA fB)
 deriving Group
 
