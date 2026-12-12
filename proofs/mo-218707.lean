@@ -6,31 +6,31 @@ open Filter Topology
 
 open Finset
 
-private theorem quotient_bounds {n k : ℕ} (hk : k ∈ properQuotients n) :
+theorem q1 {n k : ℕ} (hk : k ∈ properQuotients n) :
     2 ≤ n / (k + 2) ∧ n / (k + 2) < n ∧ n / (k + 2) * (k + 2) = n := by
   have hr := mem_filter.mp hk
   exact ⟨hr.2.2, Nat.div_lt_self (by have := mem_range.mp hr.1; omega) (by omega),
     Nat.div_mul_cancel hr.2.1⟩
 
-private noncomputable def coordinates (p : ℕ → ℝ) (n : ℕ) : ℝ :=
+noncomputable def q8 (p : ℕ → ℝ) (n : ℕ) : ℝ :=
   if hn : 2 ≤ n then
     (p n - 1 - ∑ k ∈ (properQuotients n).attach,
-      (↑(n / (k.val + 2)) : ℝ) * coordinates p (n / (k.val + 2)) ^ (k.val + 2)) / n
+      (↑(n / (k.val + 2)) : ℝ) * q8 p (n / (k.val + 2)) ^ (k.val + 2)) / n
   else if n = 1 then 1 else 0
 termination_by n
-decreasing_by exact (quotient_bounds k.property).2.1
+decreasing_by exact (q1 k.property).2.1
 
-private theorem existsUnique_coordinates (p : ℕ → ℝ) : ∃! u, WittCoordinates p u := by
-  have h : WittCoordinates p (coordinates p) := by
+theorem q12 (p : ℕ → ℝ) : ∃! u, WittCoordinates p u := by
+  have h : WittCoordinates p (q8 p) := by
     refine ⟨?_, ?_, ?_⟩
-    · rw [coordinates.eq_def]; norm_num
-    · rw [coordinates.eq_def]; norm_num
+    · rw [q8.eq_def]; norm_num
+    · rw [q8.eq_def]; norm_num
     · intro n hn
-      rw [coordinates.eq_def p n, dif_pos hn]
+      rw [q8.eq_def p n, dif_pos hn]
       rw [sum_attach (properQuotients n)
-        (fun k : ℕ => (↑(n / (k + 2)) : ℝ) * coordinates p (n / (k + 2)) ^ (k + 2))]
+        (fun k : ℕ => (↑(n / (k + 2)) : ℝ) * q8 p (n / (k + 2)) ^ (k + 2))]
       field_simp
-  refine ⟨coordinates p, h, ?_⟩
+  refine ⟨q8 p, h, ?_⟩
   intro v hv
   funext n
   induction n using Nat.strong_induction_on with
@@ -41,17 +41,17 @@ private theorem existsUnique_coordinates (p : ℕ → ℝ) : ∃! u, WittCoordin
       congr 1
       apply sum_congr rfl
       intro k hk
-      rw [ih _ (quotient_bounds hk).2.1]
+      rw [ih _ (q1 hk).2.1]
     · interval_cases n
       · exact hv.1.trans h.1.symm
       · exact hv.2.1.trans h.2.1.symm
 
-private theorem geometric_finset {r : ℝ} (hr : 0 ≤ r) (hr' : r < 1) (s : Finset ℕ) :
+theorem q14 {r : ℝ} (hr : 0 ≤ r) (hr' : r < 1) (s : Finset ℕ) :
     ∑ k ∈ s, r ^ k ≤ (1 - r)⁻¹ := by
   rw [← tsum_geometric_of_lt_one hr hr']
   exact (summable_geometric_of_lt_one hr hr').sum_le_tsum s (fun k _ => pow_nonneg hr k)
 
-private theorem normalized_rec {p u : ℕ → ℝ} (hu : WittCoordinates p u) {n : ℕ}
+theorem q5 {p u : ℕ → ℝ} (hu : WittCoordinates p u) {n : ℕ}
     (hn : 2 ≤ n) :
     u n = (p n - 1) / n -
       ∑ k ∈ properQuotients n, u (n / (k + 2)) ^ (k + 2) / ((k : ℝ) + 2) := by
@@ -65,16 +65,16 @@ private theorem normalized_rec {p u : ℕ → ℝ} (hu : WittCoordinates p u) {n
       congr 1
       apply sum_congr rfl
       intro k hk
-      have hmul := congrArg (fun m : ℕ => (m : ℝ)) (quotient_bounds hk).2.2
+      have hmul := congrArg (fun m : ℕ => (m : ℝ)) (q1 hk).2.2
       push_cast at hmul
       rw [← hmul]
       have hd : (↑(n / (k + 2)) : ℝ) ≠ 0 := by
-        have := (quotient_bounds hk).1
+        have := (q1 hk).1
         positivity
       have hk' : (k : ℝ) + 2 ≠ 0 := by positivity
       field_simp
 
-private theorem abs_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q3 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) 1) {n : ℕ} (hn : 2 ≤ n) :
     |u n| ≤ if n = 2 then 1 / 2 else 3 / 8 := by
   induction n using Nat.strong_induction_on with
@@ -93,7 +93,7 @@ private theorem abs_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordinates p
       let a : ℕ → ℝ := fun k => if k = 0 then 1 / 8 else (1 / 12) * (1 / 2) ^ k
       have hbound (k : ℕ) (hk : k ∈ properQuotients n) :
           |u (n / (k + 2)) ^ (k + 2) / ((k : ℝ) + 2)| ≤ a k := by
-        have hb := quotient_bounds hk
+        have hb := q1 hk
         have huv := ih _ hb.2.1 hb.1
         have huv' : |u (n / (k + 2))| ≤ 1 / 2 := by
           split_ifs at huv <;> linarith
@@ -116,7 +116,7 @@ private theorem abs_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordinates p
         have hle : ∑ k ∈ properQuotients n, a k ≤
             ∑ k ∈ insert 0 (properQuotients n), a k :=
           sum_le_sum_of_subset_of_nonneg (subset_insert _ _) (by intro k _ _; dsimp [a]; positivity)
-        have hgeom := geometric_finset (r := 1 / 2) (by norm_num) (by norm_num)
+        have hgeom := q14 (r := 1 / 2) (by norm_num) (by norm_num)
           (insert 0 (properQuotients n))
         have hzero : (0 : ℕ) ∈ insert 0 (properQuotients n) := mem_insert_self _ _
         rw [← insert_erase hzero, sum_insert (notMem_erase _ _), pow_zero] at hgeom
@@ -129,26 +129,26 @@ private theorem abs_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordinates p
         rw [hterm]
         norm_num [a] at *
         linarith
-      rw [if_neg (by omega), normalized_rec hu hn]
+      rw [if_neg (by omega), q5 hu hn]
       refine (abs_sub _ _).trans ?_
       have htail := (abs_sum_le_sum_abs
           (fun k => u (n / (k + 2)) ^ (k + 2) / ((k : ℝ) + 2)) (properQuotients n)).trans
           (sum_le_sum hbound)
       linarith [ha_sum]
     · interval_cases n
-      · have h := normalized_rec hu (n := 2) (by decide)
+      · have h := q5 hu (n := 2) (by decide)
         have hq : properQuotients 2 = ∅ := by decide
         simp [hq] at h
         rw [if_pos rfl, h, abs_div]
         norm_num
         linarith
-      · have h := normalized_rec hu (n := 3) (by decide)
+      · have h := q5 hu (n := 3) (by decide)
         have hq : properQuotients 3 = ∅ := by decide
         simp [hq] at h
         rw [if_neg (by decide), h, abs_div]
         norm_num
         linarith
-      · have h := normalized_rec hu (n := 4) (by decide)
+      · have h := q5 hu (n := 4) (by decide)
         have hq : properQuotients 4 = {0} := by decide
         simp [hq] at h
         have h₂ := ih 2 (by decide) (by decide)
@@ -161,13 +161,13 @@ private theorem abs_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordinates p
         have hp4 : p 4 ∈ Set.Icc (0 : ℝ) 1 := hp'
         rw [abs_of_nonpos (by linarith [hp4.2, sq_nonneg (u 2)])]
         linarith [hp4.1]
-      · have h := normalized_rec hu (n := 5) (by decide)
+      · have h := q5 hu (n := 5) (by decide)
         have hq : properQuotients 5 = ∅ := by decide
         simp [hq] at h
         rw [if_neg (by decide), h, abs_div]
         norm_num
         linarith
-private theorem exceptional_sum_le {n : ℕ} {s : Finset ℕ}
+theorem q19 {n : ℕ} {s : Finset ℕ}
     (hs : s ⊆ properQuotients n) (f : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C)
     (hf : ∀ k ∈ s, n / (k + 2) = 2 → f k ≤ C) :
     ∑ k ∈ s.filter (fun k => n / (k + 2) = 2), f k ≤ C := by
@@ -176,8 +176,8 @@ private theorem exceptional_sum_le {n : ℕ} {s : Finset ℕ}
     intro k hk l hl
     obtain ⟨hk, hdk⟩ := mem_filter.mp hk
     obtain ⟨hl, hdl⟩ := mem_filter.mp hl
-    have hkn := (quotient_bounds (hs hk)).2.2
-    have hln := (quotient_bounds (hs hl)).2.2
+    have hkn := (q1 (hs hk)).2.2
+    have hln := (q1 (hs hl)).2.2
     rw [hdk] at hkn
     rw [hdl] at hln
     omega
@@ -190,7 +190,7 @@ private theorem exceptional_sum_le {n : ℕ} {s : Finset ℕ}
     _ ≤ 1 * C := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hC
     _ = C := one_mul C
 
-private theorem weighted_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q6 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) 1) {n : ℕ} (hn : 2 ≤ n) :
     (n : ℝ) * |u n| ≤ 4 := by
   induction n using Nat.strong_induction_on with
@@ -200,9 +200,9 @@ private theorem weighted_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordina
       rw [← sum_filter_add_sum_filter_not (properQuotients n)
         (fun k => n / (k + 2) = 2) f]
       apply add_le_add
-      · refine exceptional_sum_le (subset_refl _) f (by norm_num) ?_
+      · refine q19 (subset_refl _) f (by norm_num) ?_
         intro k hk hd
-        have h₂ : |u 2| ≤ 1 / 2 := by simpa using abs_coordinate_bound hu hp (n := 2) (by decide)
+        have h₂ : |u 2| ≤ 1 / 2 := by simpa using q3 hu hp (n := 2) (by decide)
         dsimp [f]
         rw [hd]
         push_cast
@@ -219,9 +219,9 @@ private theorem weighted_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordina
             apply sum_le_sum
             intro k hk
             obtain ⟨hk, hd⟩ := mem_filter.mp hk
-            have hb := quotient_bounds hk
+            have hb := q1 hk
             have huw := ih _ hb.2.1 hb.1
-            have hua := abs_coordinate_bound hu hp hb.1
+            have hua := q3 hu hp hb.1
             rw [if_neg hd] at hua
             dsimp [f]
             rw [pow_succ', ← mul_assoc]
@@ -234,7 +234,7 @@ private theorem weighted_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordina
             rw [pow_succ]
             ring
           _ ≤ (4 * (3 / 8 : ℝ)) * (1 - 3 / 8)⁻¹ :=
-            mul_le_mul_of_nonneg_left (geometric_finset (by norm_num) (by norm_num) _) (by norm_num)
+            mul_le_mul_of_nonneg_left (q14 (by norm_num) (by norm_num) _) (by norm_num)
           _ = 12 / 5 := by norm_num
     have hmain : |p n - 1| ≤ 1 := by
       rw [abs_of_nonpos (sub_nonpos_of_le (hp n hn).2)]
@@ -248,7 +248,7 @@ private theorem weighted_coordinate_bound {p u : ℕ → ℝ} (hu : WittCoordina
           (properQuotients n)
     linarith
 
-private theorem linear_geometric_finset (s : Finset ℕ) :
+theorem q25 (s : Finset ℕ) :
     ∑ k ∈ s, ((k : ℝ) + 2) * (1 / 2 : ℝ) ^ k ≤ 6 := by
   have hr : ‖(1 / 2 : ℝ)‖ < 1 := by norm_num
   have ha := hasSum_coe_mul_geometric_of_norm_lt_one hr
@@ -261,10 +261,10 @@ private theorem linear_geometric_finset (s : Finset ℕ) :
       hs.summable.sum_le_tsum s (fun k _ => by positivity)
     _ = 6 := hs.tsum_eq
 
-private theorem coordinate_error {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q39 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) 1) {n : ℕ} (hn : 2 ≤ n) :
     |u n + (1 - p n) / n| ≤ 96 / (n : ℝ) ^ 2 := by
-  rw [normalized_rec hu hn]
+  rw [q5 hu hn]
   have heq : (p n - 1) / (n : ℝ) + (1 - p n) / n = 0 := by ring
   rw [sub_add_eq_add_sub, heq, zero_sub, abs_neg]
   refine (abs_sum_le_sum_abs _ _).trans ?_
@@ -273,14 +273,14 @@ private theorem coordinate_error {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     _ ≤ ∑ k ∈ properQuotients n, (16 / (n : ℝ) ^ 2) * (((k : ℝ) + 2) * (1 / 2 : ℝ) ^ k) := by
       apply sum_le_sum
       intro k hk
-      have hb := quotient_bounds hk
+      have hb := q1 hk
       let d : ℕ := n / (k + 2)
       have hd : 0 < (d : ℝ) := by
         exact_mod_cast (show 0 < d from lt_of_lt_of_le (by decide : 0 < 2) hb.1)
       have hq : 0 < (k : ℝ) + 2 := by positivity
       have hn' : (d : ℝ) * ((k : ℝ) + 2) = n := by exact_mod_cast hb.2.2
-      have h1 := weighted_coordinate_bound hu hp hb.1
-      have h2 := abs_coordinate_bound hu hp hb.1
+      have h1 := q6 hu hp hb.1
+      have h2 := q3 hu hp hb.1
       have h2' : |u d| ≤ 1 / 2 := by
         change |u d| ≤ _ at h2
         split_ifs at h2 <;> linarith
@@ -302,10 +302,10 @@ private theorem coordinate_error {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     _ = (16 / (n : ℝ) ^ 2) * ∑ k ∈ properQuotients n, ((k : ℝ) + 2) * (1 / 2 : ℝ) ^ k := by
       rw [mul_sum]
     _ ≤ (16 / (n : ℝ) ^ 2) * 6 :=
-      mul_le_mul_of_nonneg_left (linear_geometric_finset _) (by positivity)
+      mul_le_mul_of_nonneg_left (q25 _) (by positivity)
     _ = _ := by ring
 
-private theorem odd_geometric_finset (s : Finset ℕ) (hs : ∀ k ∈ s, k % 2 = 1) :
+theorem q29 (s : Finset ℕ) (hs : ∀ k ∈ s, k % 2 = 1) :
     ∑ k ∈ s, 4 * (3 / 8 : ℝ) ^ (k + 1) ≤ 36 / 55 := by
   have hi : Set.InjOn (fun k : ℕ => k / 2) s := by
     intro x hx y hy he
@@ -329,15 +329,15 @@ private theorem odd_geometric_finset (s : Finset ℕ) (hs : ∀ k ∈ s, k % 2 =
       rw [pow_add, pow_mul]
       ring
     _ ≤ (4 * (3 / 8 : ℝ) ^ 2) * (1 - (3 / 8 : ℝ) ^ 2)⁻¹ :=
-      mul_le_mul_of_nonneg_left (geometric_finset (by norm_num) (by norm_num) _) (by norm_num)
+      mul_le_mul_of_nonneg_left (q14 (by norm_num) (by norm_num) _) (by norm_num)
     _ = _ := by norm_num
 
-private theorem coordinates_negative {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q30 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) ((2 / 3) ^ (n - 1)))
     {n : ℕ} (hn : 2 ≤ n) : u n < 0 := by
   have hp₁ (n : ℕ) (hn : 2 ≤ n) : p n ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨(hp n hn).1, (hp n hn).2.trans (pow_le_one₀ (by norm_num) (by norm_num))⟩
-  have h₂ : |u 2| ≤ 1 / 2 := by simpa using abs_coordinate_bound hu hp₁ (n := 2) (by decide)
+  have h₂ : |u 2| ≤ 1 / 2 := by simpa using q3 hu hp₁ (n := 2) (by decide)
   have hy : - u 2 ^ 3 ≤ 1 / 8 := by
     calc
       _ ≤ |u 2 ^ 3| := neg_le_abs _
@@ -366,7 +366,7 @@ private theorem coordinates_negative {p u : ℕ → ℝ} (hu : WittCoordinates p
     have hodd : ∑ k ∈ s, f k ≤ 1 / 4 + 36 / 55 := by
       rw [← sum_filter_add_sum_filter_not s (fun k => n / (k + 2) = 2) f]
       apply add_le_add
-      · refine exceptional_sum_le hs f (by norm_num) ?_
+      · refine q19 hs f (by norm_num) ?_
         intro k hk hd
         dsimp [f]
         rw [hd]
@@ -381,12 +381,12 @@ private theorem coordinates_negative {p u : ℕ → ℝ} (hu : WittCoordinates p
               (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)) (by norm_num)
           _ = 1 / 4 := by norm_num
       · refine (sum_le_sum (g := fun k => 4 * (3 / 8 : ℝ) ^ (k + 1)) ?_).trans
-          (odd_geometric_finset _ fun k hk => hsodd k (mem_filter.mp hk).1)
+          (q29 _ fun k hk => hsodd k (mem_filter.mp hk).1)
         intro k hk
         obtain ⟨hk, hdk⟩ := mem_filter.mp hk
-        have hquot := quotient_bounds (hs hk)
-        have h₁ := weighted_coordinate_bound hu hp₁ hquot.1
-        have h₂' := abs_coordinate_bound hu hp₁ hquot.1
+        have hquot := q1 (hs hk)
+        have h₁ := q6 hu hp₁ hquot.1
+        have h₂' := q3 hu hp₁ hquot.1
         rw [if_neg hdk] at h₂'
         dsimp [f]
         refine (neg_le_abs _).trans ?_
@@ -420,7 +420,7 @@ private theorem coordinates_negative {p u : ℕ → ℝ} (hu : WittCoordinates p
       norm_num [hq]
       norm_num at hpn
       linarith [sq_nonneg (u 3)]
-private theorem re_lt_one {z : ℂ} (hz : ‖z‖ ≤ 1) (hz₁ : z ≠ 1) : z.re < 1 := by
+theorem q47 {z : ℂ} (hz : ‖z‖ ≤ 1) (hz₁ : z ≠ 1) : z.re < 1 := by
   have hr := (Complex.re_le_norm z).trans hz
   by_contra! h
   have hRe : z.re = 1 := le_antisymm hr h
@@ -431,7 +431,7 @@ private theorem re_lt_one {z : ℂ} (hz : ‖z‖ ≤ 1) (hz₁ : z ≠ 1) : z.r
   apply hz₁
   exact Complex.ext (by simpa using hRe) (by simpa using hIm)
 
-private theorem log_series_closed {z : ℂ} (hz : ‖z‖ ≤ 1) (hz₁ : z ≠ 1) :
+theorem q37 {z : ℂ} (hz : ‖z‖ ≤ 1) (hz₁ : z ≠ 1) :
     Tendsto (fun N => ∑ n ∈ range N, z ^ n / (n : ℂ)) atTop
       (𝓝 (-Complex.log (1 - z))) := by
   have hz0 : 1 - z ≠ 0 := sub_ne_zero.mpr hz₁.symm
@@ -473,7 +473,7 @@ private theorem log_series_closed {z : ℂ} (hz : ‖z‖ ≤ 1) (hz₁ : z ≠ 
       |>.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds : 𝓝[<] (1 : ℝ) ≤ 𝓝 1)
   have hslit : 1 - z ∈ Complex.slitPlane := by
     apply Complex.mem_slitPlane_iff.mpr ∘ Or.inl
-    simpa using sub_pos.mpr (re_lt_one hz hz₁)
+    simpa using sub_pos.mpr (q47 hz hz₁)
   have hlim : Tendsto (fun r : ℝ => -Complex.log (1 - z * (r : ℂ))) (𝓝[<] (1 : ℝ))
       (𝓝 (-Complex.log (1 - z))) :=
     ((continuousAt_clog hslit).tendsto.comp hq).neg
@@ -491,71 +491,71 @@ private theorem log_series_closed {z : ℂ} (hz : ‖z‖ ≤ 1) (hz₁ : z ≠ 
     rw [mul_pow]
     ring
   exact (tendsto_nhds_unique (hab'.congr' hh) hlim) ▸ hf
-private def degree (v : ℕ × ℕ) : ℕ := (v.1 + 2) * (v.2 + 2)
+def q27 (v : ℕ × ℕ) : ℕ := (v.1 + 2) * (v.2 + 2)
 
-private theorem mem_proper_of_degree {n : ℕ} (v : ℕ × ℕ) (hv : degree v = n) :
+theorem q31 {n : ℕ} (v : ℕ × ℕ) (hv : q27 v = n) :
     v.2 ∈ properQuotients n := by
   have hdiv : n / (v.2 + 2) = v.1 + 2 := by
-    rw [← hv, degree, Nat.mul_div_cancel _ (by omega : 0 < v.2 + 2)]
+    rw [← hv, q27, Nat.mul_div_cancel _ (by omega : 0 < v.2 + 2)]
   have hle : v.2 + 2 ≤ n := by
-    rw [← hv, degree]
+    rw [← hv, q27]
     exact Nat.le_mul_of_pos_left _ (by omega)
   refine mem_filter.mpr ⟨mem_range.mpr (by omega), ⟨?_, ?_⟩⟩
-  · exact ⟨v.1 + 2, by rw [← hv, degree, Nat.mul_comm]⟩
+  · exact ⟨v.1 + 2, by rw [← hv, q27, Nat.mul_comm]⟩
   · omega
 
-private def quotientFiber (n : ℕ) :
-    {v : ℕ × ℕ // degree v = n} ≃ {k // k ∈ properQuotients n} where
-  toFun v := ⟨v.val.2, mem_proper_of_degree v.val v.property⟩
+def q43 (n : ℕ) :
+    {v : ℕ × ℕ // q27 v = n} ≃ {k // k ∈ properQuotients n} where
+  toFun v := ⟨v.val.2, q31 v.val v.property⟩
   invFun k := ⟨(n / (k.val + 2) - 2, k.val), by
-    unfold degree
+    unfold q27
     dsimp
-    rw [Nat.sub_add_cancel (quotient_bounds k.property).1]
-    exact (quotient_bounds k.property).2.2⟩
+    rw [Nat.sub_add_cancel (q1 k.property).1]
+    exact (q1 k.property).2.2⟩
   left_inv v := by
     rcases v with ⟨⟨a, b⟩, hab⟩
     apply Subtype.ext
     apply Prod.ext
     · change n / (b + 2) - 2 = a
-      rw [← hab, degree, Nat.mul_div_cancel _ (by omega : 0 < b + 2)]
+      rw [← hab, q27, Nat.mul_div_cancel _ (by omega : 0 < b + 2)]
       omega
     · rfl
   right_inv _ := rfl
 
-private noncomputable def logPower (u : ℕ → ℝ) (z : ℂ) (v : ℕ × ℕ) : ℂ :=
+noncomputable def q9 (u : ℕ → ℝ) (z : ℂ) (v : ℕ × ℕ) : ℂ :=
   ((u (v.1 + 2) : ℂ) * z ^ (v.1 + 2)) ^ (v.2 + 2) / ((v.2 : ℂ) + 2)
 
-private noncomputable def logTailAt (u : ℕ → ℝ) (z : ℂ) (n : ℕ) : ℂ :=
+noncomputable def q15 (u : ℕ → ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   ∑ k ∈ properQuotients n, ((u (n / (k + 2)) : ℂ) ^ (k + 2) / ((k : ℂ) + 2)) * z ^ n
 
-private theorem logPower_fiber (u : ℕ → ℝ) (z : ℂ) (n : ℕ) :
-    (∑' v : {v : ℕ × ℕ // degree v = n}, logPower u z v) = logTailAt u z n := by
-  rw [← (quotientFiber n).symm.tsum_eq (fun v => logPower u z v), tsum_fintype]
-  unfold logTailAt
+theorem q42 (u : ℕ → ℝ) (z : ℂ) (n : ℕ) :
+    (∑' v : {v : ℕ × ℕ // q27 v = n}, q9 u z v) = q15 u z n := by
+  rw [← (q43 n).symm.tsum_eq (fun v => q9 u z v), tsum_fintype]
+  unfold q15
   conv_rhs => rw [← sum_coe_sort]
   apply sum_congr rfl
   intro k _
-  have hk := quotient_bounds k.property
+  have hk := q1 k.property
   change ((u (n / (k.val + 2) - 2 + 2) : ℂ) * z ^ (n / (k.val + 2) - 2 + 2)) ^
     (k.val + 2) / ((k.val : ℂ) + 2) =
     ((u (n / (k.val + 2)) : ℂ) ^ (k.val + 2) / ((k.val : ℂ) + 2)) * z ^ n
   rw [Nat.sub_add_cancel hk.1, mul_pow, ← pow_mul, hk.2.2]
   ring
 
-private theorem abs_le_half {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q40 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) 1) {n : ℕ} (hn : 2 ≤ n) :
     |u n| ≤ 1 / 2 := by
-  have h := abs_coordinate_bound hu hp hn
+  have h := q3 hu hp hn
   split_ifs at h <;> linarith
 
-private theorem norm_witt_argument (u : ℕ → ℝ) (n : ℕ) {z : ℂ} (hz : ‖z‖ ≤ 1) :
+theorem q20 (u : ℕ → ℝ) (n : ℕ) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     ‖(u n : ℂ) * z ^ n‖ ≤ |u n| := by
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_pow]
   exact mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ (norm_nonneg _) hz)
 
-private theorem summable_logPower {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q24 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) 1) {z : ℂ} (hz : ‖z‖ ≤ 1) :
-    Summable (logPower u z) := by
+    Summable (q9 u z) := by
   have hbase := (Real.summable_one_div_nat_pow (p := 2)).mpr (by decide)
   have ha : Summable (fun n : ℕ => 16 / ((n : ℝ) + 2) ^ 2) := by
     simpa [Nat.cast_add, div_eq_mul_inv] using
@@ -564,11 +564,11 @@ private theorem summable_logPower {p u : ℕ → ℝ} (hu : WittCoordinates p u)
   refine (ha.mul_of_nonneg hb (fun _ => by positivity) (fun _ => by positivity)).of_norm_bounded ?_
   rintro ⟨i, j⟩
   have hn : 2 ≤ i + 2 := by omega
-  have harg := norm_witt_argument u (i + 2) hz
-  have hhalf := harg.trans (abs_le_half hu hp hn)
+  have harg := q20 u (i + 2) hz
+  have hhalf := harg.trans (q40 hu hp hn)
   have h4 : ‖(u (i + 2) : ℂ) * z ^ (i + 2)‖ ≤ 4 / ((i : ℝ) + 2) := by
     refine harg.trans ((le_div_iff₀ (by positivity)).mpr ?_)
-    simpa [Nat.cast_add, mul_comm] using weighted_coordinate_bound hu hp hn
+    simpa [Nat.cast_add, mul_comm] using q6 hu hp hn
   have hd : 1 ≤ ‖((j : ℂ) + 2)‖ := by
     have hc : ((j : ℂ) + 2) = ((j : ℝ) + 2 : ℝ) := by push_cast; rfl
     rw [hc, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
@@ -586,13 +586,13 @@ private theorem summable_logPower {p u : ℕ → ℝ} (hu : WittCoordinates p u)
       rw [div_pow (4 : ℝ) ((i : ℝ) + 2) 2, show (4 : ℝ) ^ 2 = 16 by norm_num]
       exact mul_comm _ _
 
-private theorem logTail_sums {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q44 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) 1) {z : ℂ} (hz : ‖z‖ ≤ 1) :
-    HasSum (logTailAt u z) (∑' i : ℕ, ∑' j : ℕ, logPower u z (i, j)) := by
-  have h := summable_logPower hu hp hz
+    HasSum (q15 u z) (∑' i : ℕ, ∑' j : ℕ, q9 u z (i, j)) := by
+  have h := q24 hu hp hz
   rw [← h.tsum_prod]
-  exact (h.hasSum.tsum_fiberwise degree).congr_fun (fun n => (logPower_fiber u z n).symm)
-private theorem after_two {f : ℕ → ℂ} {a : ℂ}
+  exact (h.hasSum.tsum_fiberwise q27).congr_fun (fun n => (q42 u z n).symm)
+theorem q32 {f : ℕ → ℂ} {a : ℂ}
     (h : Tendsto (fun N => ∑ n ∈ range N, f n) atTop (𝓝 a)) :
     Tendsto (fun N => ∑ n ∈ range N, f (n + 2)) atTop (𝓝 (a - f 0 - f 1)) := by
   have h' := ((tendsto_add_atTop_iff_nat 2).mpr h).sub_const (f 0 + f 1)
@@ -604,12 +604,12 @@ private theorem after_two {f : ℕ → ℂ} {a : ℂ}
   · congr 1
     ring
 
-private noncomputable def ghostTerm (p : ℕ → ℝ) (z : ℂ) (n : ℕ) : ℂ :=
+noncomputable def q2 (p : ℕ → ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   (p n : ℂ) * z ^ n / (n : ℂ)
 
-private theorem ghostTerm_summable {p : ℕ → ℝ} (h1 : p 1 = 1)
+theorem q21 {p : ℕ → ℝ} (h1 : p 1 = 1)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) ((2 / 3) ^ (n - 1)))
-    {z : ℂ} (hz : ‖z‖ ≤ 1) : Summable (ghostTerm p z) := by
+    {z : ℂ} (hz : ‖z‖ ≤ 1) : Summable (q2 p z) := by
   apply (summable_nat_add_iff 1).mp
   refine (summable_geometric_of_lt_one (show 0 ≤ (2 / 3 : ℝ) by norm_num) (by norm_num)).of_norm_bounded ?_
   intro n
@@ -621,60 +621,60 @@ private theorem ghostTerm_summable {p : ℕ → ℝ} (h1 : p 1 = 1)
     norm_cast
     omega
   have hpow : ‖z ^ (n + 1)‖ ≤ 1 := by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) hz
-  unfold ghostTerm
+  unfold q2
   rw [norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp'.1]
   calc
     _ ≤ p (n + 1) * ‖z ^ (n + 1)‖ := div_le_self (mul_nonneg hp'.1 (norm_nonneg _)) hnorm
     _ ≤ p (n + 1) := mul_le_of_le_one_right hp'.1 hpow
     _ ≤ _ := hp'.2
 
-private theorem logPower_row (u : ℕ → ℝ) (z : ℂ) (i : ℕ)
+theorem q45 (u : ℕ → ℝ) (z : ℂ) (i : ℕ)
     (hv : ‖(u (i + 2) : ℂ) * z ^ (i + 2)‖ < 1) :
     Complex.log (1 - (u (i + 2) : ℂ) * z ^ (i + 2)) =
-      -((u (i + 2) : ℂ) * z ^ (i + 2)) - ∑' j : ℕ, logPower u z (i, j) := by
+      -((u (i + 2) : ℂ) * z ^ (i + 2)) - ∑' j : ℕ, q9 u z (i, j) := by
   let w := (u (i + 2) : ℂ) * z ^ (i + 2)
   have h := Complex.hasSum_taylorSeries_neg_log (z := w) hv
-  have hs := after_two h.tendsto_sum_nat
-  have ht : Tendsto (fun N => ∑ j ∈ range N, logPower u z (i, j)) atTop
+  have hs := q32 h.tendsto_sum_nat
+  have ht : Tendsto (fun N => ∑ j ∈ range N, q9 u z (i, j)) atTop
       (𝓝 (-Complex.log (1 - w) - w)) := by
-    simpa [logPower, w, Nat.cast_add] using hs
-  have hs' : Summable fun j : ℕ => logPower u z (i, j) := by
-    simpa [logPower, w, Nat.cast_add] using (summable_nat_add_iff 2).mpr h.summable
+    simpa [q9, w, Nat.cast_add] using hs
+  have hs' : Summable fun j : ℕ => q9 u z (i, j) := by
+    simpa [q9, w, Nat.cast_add] using (summable_nat_add_iff 2).mpr h.summable
   have he := tendsto_nhds_unique hs'.hasSum.tendsto_sum_nat ht
-  change Complex.log (1 - w) = -w - ∑' j : ℕ, logPower u z (i, j)
+  change Complex.log (1 - w) = -w - ∑' j : ℕ, q9 u z (i, j)
   rw [he]
   ring
 
-private theorem log_coefficient_add {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q33 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (z : ℂ) {n : ℕ} (hn : 2 ≤ n) :
-    (u n : ℂ) * z ^ n + z ^ n / (n : ℂ) + logTailAt u z n = ghostTerm p z n := by
+    (u n : ℂ) * z ^ n + z ^ n / (n : ℂ) + q15 u z n = q2 p z n := by
   have h : (u n : ℂ) = ((p n : ℂ) - 1) / (n : ℂ) -
         ∑ k ∈ properQuotients n, (u (n / (k + 2)) : ℂ) ^ (k + 2) / ((k : ℂ) + 2) := by
-    exact_mod_cast normalized_rec hu hn
-  rw [logTailAt, ← sum_mul, ghostTerm, h]
+    exact_mod_cast q5 hu hn
+  rw [q15, ← sum_mul, q2, h]
   ring
 
-private theorem witt_on_disk {p u : ℕ → ℝ} (hu : WittCoordinates p u) (h1 : p 1 = 1)
+theorem q38 {p u : ℕ → ℝ} (hu : WittCoordinates p u) (h1 : p 1 = 1)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) ((2 / 3) ^ (n - 1)))
     {z : ℂ} (hz : ‖z‖ ≤ 1) (hz₁ : z ≠ 1) :
-    Tendsto (wittPartial u z) atTop (𝓝 (Complex.exp (-(∑' n, ghostTerm p z n)))) := by
+    Tendsto (wittPartial u z) atTop (𝓝 (Complex.exp (-(∑' n, q2 p z n)))) := by
   have hp₁ (n : ℕ) (hn : 2 ≤ n) : p n ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨(hp n hn).1, (hp n hn).2.trans (pow_le_one₀ (by norm_num) (by norm_num))⟩
-  let R (i : ℕ) := ∑' j : ℕ, logPower u z (i, j)
-  let G := ∑' n : ℕ, ghostTerm p z n
+  let R (i : ℕ) := ∑' j : ℕ, q9 u z (i, j)
+  let G := ∑' n : ℕ, q2 p z n
   have hR : Tendsto (fun N => ∑ i ∈ range N, R i) atTop (𝓝 (∑' i, R i)) :=
-    (summable_logPower hu hp₁ hz).prod.hasSum.tendsto_sum_nat
-  have hT : Tendsto (fun N => ∑ i ∈ range N, logTailAt u z (i + 2)) atTop (𝓝 (∑' i, R i)) := by
+    (q24 hu hp₁ hz).prod.hasSum.tendsto_sum_nat
+  have hT : Tendsto (fun N => ∑ i ∈ range N, q15 u z (i + 2)) atTop (𝓝 (∑' i, R i)) := by
     have h₀ : properQuotients 0 = ∅ := by decide
     have h₁ : properQuotients 1 = ∅ := by decide
-    simpa [logTailAt, h₀, h₁] using after_two (logTail_sums hu hp₁ hz).tendsto_sum_nat
-  have hG : Tendsto (fun N => ∑ i ∈ range N, ghostTerm p z (i + 2)) atTop (𝓝 (G - z)) := by
-    simpa [ghostTerm, h1, G] using after_two (ghostTerm_summable h1 hp hz).hasSum.tendsto_sum_nat
+    simpa [q15, h₀, h₁] using q32 (q44 hu hp₁ hz).tendsto_sum_nat
+  have hG : Tendsto (fun N => ∑ i ∈ range N, q2 p z (i + 2)) atTop (𝓝 (G - z)) := by
+    simpa [q2, h1, G] using q32 (q21 h1 hp hz).hasSum.tendsto_sum_nat
   have hH : Tendsto (fun N => ∑ i ∈ range N, z ^ (i + 2) / ((i + 2 : ℕ) : ℂ)) atTop
       (𝓝 (-Complex.log (1 - z) - z)) := by
-    simpa using after_two (log_series_closed hz hz₁)
+    simpa using q32 (q37 hz hz₁)
   have harg (i : ℕ) : ‖(u (i + 2) : ℂ) * z ^ (i + 2)‖ < 1 :=
-    ((norm_witt_argument u (i + 2) hz).trans (abs_le_half hu hp₁ (by omega))).trans_lt
+    ((q20 u (i + 2) hz).trans (q40 hu hp₁ (by omega))).trans_lt
       (by norm_num)
   have hL : Tendsto (fun N => ∑ i ∈ range N, Complex.log (wittFactor u z (i + 1))) atTop
       (𝓝 (-Complex.log (1 - z) - G)) := by
@@ -685,8 +685,8 @@ private theorem witt_on_disk {p u : ℕ → ℝ} (hu : WittCoordinates p u) (h1 
       apply sum_congr rfl
       intro i _
       change Complex.log (1 - (u (i + 2) : ℂ) * z ^ (i + 2)) = _
-      rw [logPower_row u z i (harg i)]
-      have hbal := log_coefficient_add hu z (n := i + 2) (by omega)
+      rw [q45 u z i (harg i)]
+      have hbal := q33 hu z (n := i + 2) (by omega)
       dsimp [R]
       linear_combination -hbal
     · congr 1
@@ -711,14 +711,14 @@ private theorem witt_on_disk {p u : ℕ → ℝ} (hu : WittCoordinates p u) (h1 
     change Complex.exp (-G) = (1 - z) * Complex.exp (-Complex.log (1 - z) + (-G))
     rw [Complex.exp_add, Complex.exp_neg (Complex.log (1 - z)), Complex.exp_log hz0, ← mul_assoc,
       mul_inv_cancel₀ hz0, one_mul]
-private theorem witt_eventually_zero {u : ℕ → ℝ} {z : ℂ}
+theorem q16 {u : ℕ → ℝ} {z : ℂ}
     (h : ∃ i : ℕ, wittFactor u z i = 0) : Tendsto (wittPartial u z) atTop (𝓝 0) := by
   obtain ⟨i, hi⟩ := h
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [eventually_gt_atTop i] with N hN
   exact (prod_eq_zero (mem_range.mpr hN) hi).symm
 
-private theorem large_coordinate_lower {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q28 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) ((2 / 3) ^ (n - 1)))
     {n : ℕ} (hn : 384 ≤ n) : 1 / (2 * (n : ℝ)) ≤ |u n| := by
   have hp₁ (n : ℕ) (hn : 2 ≤ n) : p n ∈ Set.Icc (0 : ℝ) 1 :=
@@ -731,7 +731,7 @@ private theorem large_coordinate_lower {p u : ℕ → ℝ} (hu : WittCoordinates
   have hErr : 96 / (n : ℝ) ^ 2 ≤ (1 / 4) / n := by
     apply (div_le_div_iff₀ (by positivity) hn0).2
     nlinarith [mul_nonneg (sub_nonneg.mpr hnR) hn0.le]
-  have h := (abs_le.mp ((coordinate_error hu hp₁ (show 2 ≤ n by omega)).trans hErr)).2
+  have h := (abs_le.mp ((q39 hu hp₁ (show 2 ≤ n by omega)).trans hErr)).2
   have hP : (3 / 4 : ℝ) / n ≤ (1 - p n) / n := by
     exact div_le_div_of_nonneg_right (by linarith) hn0.le
   have hidentity : (3 / 4 : ℝ) / n = (1 / 4) / n + 1 / (2 * (n : ℝ)) := by
@@ -739,7 +739,7 @@ private theorem large_coordinate_lower {p u : ℕ → ℝ} (hu : WittCoordinates
     ring
   linarith [neg_le_abs (u n)]
 
-private theorem eventually_wittFactor_norm {p u : ℕ → ℝ} (hu : WittCoordinates p u)
+theorem q22 {p u : ℕ → ℝ} (hu : WittCoordinates p u)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) ((2 / 3) ^ (n - 1)))
     {z : ℂ} (hz : 1 < ‖z‖) : ∀ᶠ i in atTop, 2 ≤ ‖wittFactor u z i‖ := by
   have ht : Tendsto (fun n : ℕ => 2 * (n : ℝ) / ‖z‖ ^ n) atTop (𝓝 0) := by
@@ -756,7 +756,7 @@ private theorem eventually_wittFactor_norm {p u : ℕ → ℝ} (hu : WittCoordin
       rw [div_mul_eq_mul_div, one_mul, le_div_iff₀ (by positivity)]
       linarith
     rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_pow]
-    exact hh'.trans (mul_le_mul_of_nonneg_right (large_coordinate_lower hu hp hnlarge) (by positivity))
+    exact hh'.trans (mul_le_mul_of_nonneg_right (q28 hu hp hnlarge) (by positivity))
   have ht' : Tendsto (fun n : ℕ => n + 1) atTop atTop := by
     exact tendsto_add_atTop_nat 1
   filter_upwards [ht'.eventually hh] with i hi
@@ -768,7 +768,7 @@ private theorem eventually_wittFactor_norm {p u : ℕ → ℝ} (hu : WittCoordin
   change 2 ≤ ‖1 - w‖
   linarith
 
-private theorem product_norm_to_top (f : ℕ → ℂ) (h0 : ∀ i, f i ≠ 0)
+theorem q34 (f : ℕ → ℂ) (h0 : ∀ i, f i ≠ 0)
     (h : ∀ᶠ i in atTop, 2 ≤ ‖f i‖) :
     Tendsto (fun N => ‖∏ i ∈ range N, f i‖) atTop atTop := by
   obtain ⟨K, hK⟩ := eventually_atTop.mp h
@@ -789,7 +789,7 @@ private theorem product_norm_to_top (f : ℕ → ℂ) (h0 : ∀ i, f i ≠ 0)
     (fun n => by simpa [Nat.add_comm n K] using lower n)
   exact Tendsto.const_mul_atTop hc (tendsto_pow_atTop_atTop_of_one_lt (by norm_num))
 
-private theorem finite_limit_excludes_top {v : ℕ → ℂ} {a : ℂ}
+theorem q10 {v : ℕ → ℂ} {a : ℂ}
     (h : Tendsto v atTop (𝓝 a)) (ht : Tendsto (fun n => ‖v n‖) atTop atTop) : False := by
   have he := h.norm.eventually_lt_const (show ‖a‖ < ‖a‖ + 1 by linarith)
   have hg := ht.eventually_ge_atTop (‖a‖ + 1)
@@ -798,7 +798,7 @@ private theorem finite_limit_excludes_top {v : ℕ → ℂ} {a : ℂ}
   obtain ⟨N, hN⟩ := eventually_atTop.mp he'
   exact hN N le_rfl
 
-private theorem wittFactor_ne_zero_pos_real {u : ℕ → ℝ} (h1 : u 1 = 1)
+theorem q18 {u : ℕ → ℝ} (h1 : u 1 = 1)
     (hn : ∀ n : ℕ, 2 ≤ n → u n < 0) {x : ℝ} (hx : 1 < x) (i : ℕ) :
     wittFactor u x i ≠ 0 := by
   rcases i.eq_zero_or_pos with rfl | hi
@@ -808,46 +808,46 @@ private theorem wittFactor_ne_zero_pos_real {u : ℕ → ℝ} (h1 : u 1 = 1)
     have hne : (1 : ℝ) ≠ u (i + 1) * x ^ (i + 1) := by linarith
     exact sub_ne_zero.mpr (by exact_mod_cast hne)
 
-private theorem classify_witt {p u : ℕ → ℝ} {f : ℂ → ℂ} (hu : WittCoordinates p u)
+theorem q35 {p u : ℕ → ℝ} {f : ℂ → ℂ} (hu : WittCoordinates p u)
     (h1 : p 1 = 1)
     (hp : ∀ n : ℕ, 2 ≤ n → p n ∈ Set.Icc (0 : ℝ) ((2 / 3) ^ (n - 1)))
-    (hf : ∀ z, ‖z‖ ≤ 1 → f z = Complex.exp (-(∑' n, ghostTerm p z n)))
+    (hf : ∀ z, ‖z‖ ≤ 1 → f z = Complex.exp (-(∑' n, q2 p z n)))
     (hzeros : ∀ z, f z = 0 → ∃ x : ℝ, 1 < x ∧ z = x) : OrdinaryConvergence u f := by
-  have hneg : ∀ n : ℕ, 2 ≤ n → u n < 0 := fun _ h => coordinates_negative hu hp h
+  have hneg : ∀ n : ℕ, 2 ≤ n → u n < 0 := fun _ h => q30 hu hp h
   refine ⟨hneg, ?_⟩
   intro z
   have hout (h : 1 < ‖z‖) (h0 : ∀ i, wittFactor u z i ≠ 0) :
       Tendsto (fun N => ‖wittPartial u z N‖) atTop atTop :=
-    product_norm_to_top _ h0 (eventually_wittFactor_norm hu hp h)
-  refine ⟨⟨?_, ?_⟩, ⟨?_, witt_eventually_zero⟩, hout⟩
+    q34 _ h0 (q22 hu hp h)
+  refine ⟨⟨?_, ?_⟩, ⟨?_, q16⟩, hout⟩
   · intro ht
     have hfac0 : ∀ i, wittFactor u z i ≠ 0 := by
       intro i hi
-      have hz := tendsto_nhds_unique ht (witt_eventually_zero ⟨i, hi⟩)
+      have hz := tendsto_nhds_unique ht (q16 ⟨i, hi⟩)
       obtain ⟨x, hx, rfl⟩ := hzeros z hz
-      exact wittFactor_ne_zero_pos_real hu.2.1 hneg hx i hi
-    refine ⟨not_lt.mp (fun h => finite_limit_excludes_top ht (hout h hfac0)), ?_⟩
+      exact q18 hu.2.1 hneg hx i hi
+    refine ⟨not_lt.mp (fun h => q10 ht (hout h hfac0)), ?_⟩
     intro he
     exact hfac0 0 (by simp [wittFactor, he, hu.2.1])
   · rintro ⟨hz, hz1⟩
     rw [hf z hz]
-    exact witt_on_disk hu h1 hp hz hz1
+    exact q38 hu h1 hp hz hz1
   · intro ht
     by_contra! hfac
     by_cases hz : 1 < ‖z‖
-    · exact finite_limit_excludes_top ht (hout hz hfac)
+    · exact q10 ht (hout hz hfac)
     have hz1 : z ≠ 1 := fun he => hfac 0 (by simp [wittFactor, he, hu.2.1])
-    have hh := witt_on_disk hu h1 hp (not_lt.mp hz) hz1
+    have hh := q38 hu h1 hp (not_lt.mp hz) hz1
     exact Complex.exp_ne_zero _ (tendsto_nhds_unique hh ht)
-private theorem squareScale_pos : 0 < squareScale := by
+theorem q13 : 0 < squareScale := by
   unfold squareScale
   positivity
 
-private theorem reciprocalSquare_pos (j : ℕ) : 0 < reciprocalSquare j := by
+theorem q0 (j : ℕ) : 0 < reciprocalSquare j := by
   unfold reciprocalSquare
-  exact inv_pos.mpr (mul_pos squareScale_pos (by positivity))
+  exact inv_pos.mpr (mul_pos q13 (by positivity))
 
-private theorem reciprocalSquare_le (j : ℕ) : reciprocalSquare j ≤ 2 / 3 := by
+theorem q11 (j : ℕ) : reciprocalSquare j ≤ 2 / 3 := by
   have hscale : (3 / 2 : ℝ) ≤ squareScale := by
     unfold squareScale
     have h := mul_nonneg (sub_nonneg.mpr Real.pi_gt_three.le)
@@ -857,75 +857,75 @@ private theorem reciprocalSquare_le (j : ℕ) : reciprocalSquare j ≤ 2 / 3 := 
     have hj0 : (0 : ℝ) ≤ j := Nat.cast_nonneg j
     nlinarith [sq_nonneg (j : ℝ)]
   rw [reciprocalSquare, ← one_div]
-  apply (div_le_iff₀ (mul_pos squareScale_pos (by positivity))).mpr
-  have hmul := mul_le_mul hscale hj (by norm_num : (0 : ℝ) ≤ 1) squareScale_pos.le
+  apply (div_le_iff₀ (mul_pos q13 (by positivity))).mpr
+  have hmul := mul_le_mul hscale hj (by norm_num : (0 : ℝ) ≤ 1) q13.le
   nlinarith
 
-private theorem reciprocalSquare_sum : HasSum reciprocalSquare 1 := by
+theorem q4 : HasSum reciprocalSquare 1 := by
   have hb : HasSum (fun j : ℕ => 1 / ((j : ℝ) + 1) ^ 2) squareScale := by
     have h := (hasSum_nat_add_iff (f := fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2)
       (g := squareScale) 1).2 (by simpa [squareScale] using hasSum_zeta_two)
     simpa [Nat.cast_add] using h
   have hmul : HasSum (fun j : ℕ => squareScale⁻¹ * (1 / ((j : ℝ) + 1) ^ 2)) 1 := by
-    simpa only [inv_mul_cancel₀ squareScale_pos.ne'] using hb.mul_left squareScale⁻¹
+    simpa only [inv_mul_cancel₀ q13.ne'] using hb.mul_left squareScale⁻¹
   apply hmul.congr_fun
   intro j
   unfold reciprocalSquare
   rw [mul_inv_rev, div_eq_mul_inv, one_mul, mul_comm]
 
-private theorem reciprocalSquare_power_le {n : ℕ} (hn : 1 ≤ n) (j : ℕ) :
+theorem q7 {n : ℕ} (hn : 1 ≤ n) (j : ℕ) :
     reciprocalSquare j ^ n ≤ reciprocalSquare j * (2 / 3 : ℝ) ^ (n - 1) := by
   calc
     _ = reciprocalSquare j * reciprocalSquare j ^ (n - 1) := by
       rw [← pow_succ', Nat.sub_add_cancel hn]
     _ ≤ _ := mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (reciprocalSquare_pos j).le (reciprocalSquare_le j) _) (reciprocalSquare_pos j).le
+      (pow_le_pow_left₀ (q0 j).le (q11 j) _) (q0 j).le
 
-private theorem reciprocalSquare_power_sum {n : ℕ} (hn : 1 ≤ n) :
+theorem q23 {n : ℕ} (hn : 1 ≤ n) :
     Summable (fun j : ℕ => reciprocalSquare j ^ n) :=
-  (reciprocalSquare_sum.summable.mul_right ((2 / 3 : ℝ) ^ (n - 1))).of_norm_bounded
+  (q4.summable.mul_right ((2 / 3 : ℝ) ^ (n - 1))).of_norm_bounded
     (fun j => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (reciprocalSquare_pos j).le _)]
-      exact reciprocalSquare_power_le hn j)
+      rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (q0 j).le _)]
+      exact q7 hn j)
 
-private theorem squaresGhost_one : squaresGhost 1 = 1 := by
-  simpa [squaresGhost] using reciprocalSquare_sum.tsum_eq
+theorem q26 : squaresGhost 1 = 1 := by
+  simpa [squaresGhost] using q4.tsum_eq
 
-private theorem squaresGhost_bounds (n : ℕ) (hn : 2 ≤ n) :
+theorem q17 (n : ℕ) (hn : 2 ≤ n) :
     squaresGhost n ∈ Set.Icc (0 : ℝ) ((2 / 3) ^ (n - 1)) := by
-  refine ⟨tsum_nonneg (fun j => pow_nonneg (reciprocalSquare_pos j).le _), ?_⟩
+  refine ⟨tsum_nonneg (fun j => pow_nonneg (q0 j).le _), ?_⟩
   unfold squaresGhost
-  have h := (reciprocalSquare_power_sum (by omega : 1 ≤ n)).tsum_le_tsum
-    (reciprocalSquare_power_le (by omega))
-    (reciprocalSquare_sum.summable.mul_right ((2 / 3 : ℝ) ^ (n - 1)))
-  simpa [tsum_mul_right, reciprocalSquare_sum.tsum_eq] using h
+  have h := (q23 (by omega : 1 ≤ n)).tsum_le_tsum
+    (q7 (by omega))
+    (q4.summable.mul_right ((2 / 3 : ℝ) ^ (n - 1)))
+  simpa [tsum_mul_right, q4.tsum_eq] using h
 
 set_option maxHeartbeats 800000 in
-private theorem sine_ghost {z : ℂ} (hz : ‖z‖ ≤ 1) :
-    sineValue z = Complex.exp (-(∑' n, ghostTerm squaresGhost z n)) := by
+theorem q46 {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    sineValue z = Complex.exp (-(∑' n, q2 squaresGhost z n)) := by
   let a (j : ℕ) := (reciprocalSquare j : ℂ) * z
   let B (v : ℕ × ℕ) := a v.1 ^ (v.2 + 1) / ((v.2 + 1 : ℕ) : ℂ)
   have ha (j : ℕ) : ‖a j‖ ≤ reciprocalSquare j := by
     dsimp [a]
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (reciprocalSquare_pos j)]
-    exact mul_le_of_le_one_right (reciprocalSquare_pos j).le hz
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (q0 j)]
+    exact mul_le_of_le_one_right (q0 j).le hz
   have hbpos (n : ℕ) : 1 ≤ ‖((n + 1 : ℕ) : ℂ)‖ := by norm_cast; omega
   have hb : Summable B := by
     have hg := summable_geometric_of_lt_one (show 0 ≤ (2 / 3 : ℝ) by norm_num) (by norm_num)
-    refine (reciprocalSquare_sum.summable.mul_of_nonneg hg
-      (fun j => (reciprocalSquare_pos j).le) (fun _ => by positivity)).of_norm_bounded ?_
+    refine (q4.summable.mul_of_nonneg hg
+      (fun j => (q0 j).le) (fun _ => by positivity)).of_norm_bounded ?_
     rintro ⟨j, n⟩
     change ‖a j ^ (n + 1) / ((n + 1 : ℕ) : ℂ)‖ ≤ reciprocalSquare j * (2 / 3 : ℝ) ^ n
     rw [norm_div, norm_pow]
     calc
       _ ≤ ‖a j‖ ^ (n + 1) := div_le_self (by positivity) (hbpos n)
       _ ≤ reciprocalSquare j ^ (n + 1) := pow_le_pow_left₀ (norm_nonneg _) (ha j) _
-      _ ≤ _ := by simpa using reciprocalSquare_power_le (n := n + 1) (by omega) j
+      _ ≤ _ := by simpa using q7 (n := n + 1) (by omega) j
   have harg (j : ℕ) : ‖a j‖ < 1 :=
-    ((ha j).trans (reciprocalSquare_le j)).trans_lt (by norm_num)
+    ((ha j).trans (q11 j)).trans_lt (by norm_num)
   have hr (j : ℕ) : (∑' n : ℕ, B (j, n)) = -Complex.log (1 - a j) := by
     simpa [B, Nat.cast_add] using (Complex.hasSum_taylorSeries_neg_log' (harg j)).tsum_eq
-  have hc (n : ℕ) : (∑' j : ℕ, B (j, n)) = ghostTerm squaresGhost z (n + 1) := by
+  have hc (n : ℕ) : (∑' j : ℕ, B (j, n)) = q2 squaresGhost z (n + 1) := by
     calc
       _ = ∑' j : ℕ, ((reciprocalSquare j ^ (n + 1) : ℝ) : ℂ) *
           (z ^ (n + 1) / ((n + 1 : ℕ) : ℂ)) := by
@@ -933,15 +933,15 @@ private theorem sine_ghost {z : ℂ} (hz : ‖z‖ ≤ 1) :
         intro j
         simp only [B, a, mul_pow, Complex.ofReal_pow]
         ring
-      _ = _ := by rw [tsum_mul_right, ← Complex.ofReal_tsum, ghostTerm, squaresGhost, mul_div_assoc]
-  have hs : (∑' n : ℕ, ghostTerm squaresGhost z (n + 1)) = ∑' n : ℕ, ghostTerm squaresGhost z n := by
-    simpa [ghostTerm] using (ghostTerm_summable squaresGhost_one squaresGhost_bounds hz).sum_add_tsum_nat_add 1
-  have hlog_eq : (∑' j : ℕ, -Complex.log (1 - a j)) = ∑' n : ℕ, ghostTerm squaresGhost z n := by
+      _ = _ := by rw [tsum_mul_right, ← Complex.ofReal_tsum, q2, squaresGhost, mul_div_assoc]
+  have hs : (∑' n : ℕ, q2 squaresGhost z (n + 1)) = ∑' n : ℕ, q2 squaresGhost z n := by
+    simpa [q2] using (q21 q26 q17 hz).sum_add_tsum_nat_add 1
+  have hlog_eq : (∑' j : ℕ, -Complex.log (1 - a j)) = ∑' n : ℕ, q2 squaresGhost z n := by
     calc
       _ = ∑' j : ℕ, ∑' n : ℕ, B (j, n) := tsum_congr (fun j => (hr j).symm)
       _ = ∑' n : ℕ, ∑' j : ℕ, B (j, n) :=
         (Summable.tsum_comm (f := fun j n => B (j, n)) hb).symm
-      _ = ∑' n : ℕ, ghostTerm squaresGhost z (n + 1) := tsum_congr hc
+      _ = ∑' n : ℕ, q2 squaresGhost z (n + 1) := tsum_congr hc
       _ = _ := hs
   have hlog_summable : Summable (fun j : ℕ => Complex.log (1 - a j)) := by
     exact ((hb.prod.congr hr).neg.congr fun j => neg_neg _)
@@ -955,10 +955,10 @@ private theorem sine_ghost {z : ℂ} (hz : ‖z‖ ≤ 1) :
       (Complex.cexp_tsum_eq_tprod hfac hlog_summable).symm
     _ = _ := congrArg Complex.exp (neg_eq_iff_eq_neg.mp hlog_eq)
 
-private theorem sine_zero_positive (z : ℂ) (hz : sineValue z = 0) :
+theorem q36 (z : ℂ) (hz : sineValue z = 0) :
     ∃ x : ℝ, 1 < x ∧ z = x := by
   have hs : Summable (fun j : ℕ => -((reciprocalSquare j : ℂ) * z)) :=
-    ((Complex.summable_ofReal.mpr reciprocalSquare_sum.summable).mul_right z).neg
+    ((Complex.summable_ofReal.mpr q4.summable).mul_right z).neg
   have hlog : Summable (fun j : ℕ => Complex.log (1 - (reciprocalSquare j : ℂ) * z)) := by
     simpa [sub_eq_add_neg] using Complex.summable_log_one_add_of_summable hs
   have hzero : ∃ j : ℕ, 1 - (reciprocalSquare j : ℂ) * z = 0 := by
@@ -968,34 +968,34 @@ private theorem sine_zero_positive (z : ℂ) (hz : sineValue z = 0) :
     exact Complex.exp_ne_zero _ hz
   obtain ⟨j, hj⟩ := hzero
   refine ⟨(reciprocalSquare j)⁻¹, ?_, ?_⟩
-  · exact (one_lt_inv₀ (reciprocalSquare_pos j)).mpr ((reciprocalSquare_le j).trans_lt (by norm_num))
+  · exact (one_lt_inv₀ (q0 j)).mpr ((q11 j).trans_lt (by norm_num))
   · push_cast
-    apply mul_left_cancel₀ (show (reciprocalSquare j : ℂ) ≠ 0 by exact_mod_cast (reciprocalSquare_pos j).ne')
-    rw [mul_inv_cancel₀ (by exact_mod_cast (reciprocalSquare_pos j).ne')]
+    apply mul_left_cancel₀ (show (reciprocalSquare j : ℂ) ≠ 0 by exact_mod_cast (q0 j).ne')
+    rw [mul_inv_cancel₀ (by exact_mod_cast (q0 j).ne')]
     exact (sub_eq_zero.mp hj).symm
 
-private theorem expGhost_bounds (n : ℕ) (hn : 2 ≤ n) :
+theorem q41 (n : ℕ) (hn : 2 ≤ n) :
     expGhost n ∈ Set.Icc (0 : ℝ) ((2 / 3) ^ (n - 1)) := by
   simp [expGhost, show n ≠ 1 by omega, pow_nonneg (by norm_num : 0 ≤ (2 / 3 : ℝ))]
 
-private theorem exp_ghost (z : ℂ) :
-    Complex.exp (-z) = Complex.exp (-(∑' n, ghostTerm expGhost z n)) := by
+theorem q48 (z : ℂ) :
+    Complex.exp (-z) = Complex.exp (-(∑' n, q2 expGhost z n)) := by
   rw [tsum_eq_single 1]
-  · simp [expGhost, ghostTerm]
+  · simp [expGhost, q2]
   · intro n hn
-    simp [expGhost, ghostTerm, hn]
+    simp [expGhost, q2, hn]
 
 theorem solution :
     (∃! u : ℕ → ℝ, WittCoordinates squaresGhost u) ∧
     (∀ u, WittCoordinates squaresGhost u → OrdinaryConvergence u sineValue) ∧
     (∃! u : ℕ → ℝ, WittCoordinates expGhost u) ∧
     (∀ u, WittCoordinates expGhost u → OrdinaryConvergence u (fun z => Complex.exp (-z))) := by
-  refine ⟨existsUnique_coordinates _, ?_, existsUnique_coordinates _, ?_⟩
+  refine ⟨q12 _, ?_, q12 _, ?_⟩
   · intro u hu
-    exact classify_witt hu squaresGhost_one squaresGhost_bounds (fun _ => sine_ghost) sine_zero_positive
+    exact q35 hu q26 q17 (fun _ => q46) q36
   · intro u hu
-    exact classify_witt hu (by simp [expGhost]) expGhost_bounds
-      (fun z _ => exp_ghost z) (fun z hz => (Complex.exp_ne_zero _ hz).elim)
+    exact q35 hu (by simp [expGhost]) q41
+      (fun z _ => q48 z) (fun z hz => (Complex.exp_ne_zero _ hz).elim)
 
 end OMA.S_mo_218707
 
