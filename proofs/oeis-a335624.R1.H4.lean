@@ -14,16 +14,10 @@ theorem sq_mod_eight (X : ℕ) :
   interval_cases r <;> simp
 
 set_option synthInstance.maxSize 1000 in
-theorem search_small (N : ℕ) (hN : N = 2 ∨ N = 6 ∨ N = 10) :
-    ∀ x < 4, ∀ y < 4, ∀ z < 4, ∀ w < 4, x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = N →
+theorem search (N : ℕ) (hN : N = 2 ∨ N = 6 ∨ N = 10 ∨ N = 86) :
+    ∀ x < 10, ∀ y < 10, ∀ z < 10, ∀ w < 10, x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = N →
       ∀ u < 7, x + 3 * y + 4 * z ≠ 2 * u ^ 2 := by
-  rcases hN with rfl | rfl | rfl <;> decide +kernel
-
-set_option synthInstance.maxSize 1000 in
-theorem search_large :
-    ∀ x < 10, ∀ y < 10, ∀ z < 10, ∀ w < 10, x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = 86 →
-      ∀ u < 7, x + 3 * y + 4 * z ≠ 2 * u ^ 2 := by
-  decide +kernel
+  rcases hN with rfl | rfl | rfl | rfl <;> decide +kernel
 
 theorem lt_of_sq_lt {x B C : ℕ} (hC : B ^ 2 = C) (h : x ^ 2 < C) : x < B := by
   by_contra hc
@@ -32,31 +26,12 @@ theorem lt_of_sq_lt {x B C : ℕ} (hC : B ^ 2 = C) (h : x ^ 2 < C) : x < B := by
 
 theorem no_rep (m : ℕ) (hm : m = 1 ∨ m = 3 ∨ m = 5 ∨ m = 43) (x y z w u : ℕ)
     (hsum : x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = 2 * m) (hlin : x + 3 * y + 4 * z = 2 * u ^ 2) : False := by
-  rcases hm with rfl | rfl | rfl | rfl
-  · have bx : x < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have by' : y < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bz : z < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bw : w < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bu : u < 7 := lt_of_sq_lt (C := 49) (by norm_num) (by omega)
-    exact search_small 2 (Or.inl rfl) x bx y by' z bz w bw hsum u bu hlin
-  · have bx : x < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have by' : y < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bz : z < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bw : w < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bu : u < 7 := lt_of_sq_lt (C := 49) (by norm_num) (by omega)
-    exact search_small 6 (Or.inr (Or.inl rfl)) x bx y by' z bz w bw hsum u bu hlin
-  · have bx : x < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have by' : y < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bz : z < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bw : w < 4 := lt_of_sq_lt (C := 16) (by norm_num) (by omega)
-    have bu : u < 7 := lt_of_sq_lt (C := 49) (by norm_num) (by omega)
-    exact search_small 10 (Or.inr (Or.inr rfl)) x bx y by' z bz w bw hsum u bu hlin
-  · have bx : x < 10 := lt_of_sq_lt (C := 100) (by norm_num) (by omega)
-    have by' : y < 10 := lt_of_sq_lt (C := 100) (by norm_num) (by omega)
-    have bz : z < 10 := lt_of_sq_lt (C := 100) (by norm_num) (by omega)
-    have bw : w < 10 := lt_of_sq_lt (C := 100) (by norm_num) (by omega)
-    have bu : u < 7 := lt_of_sq_lt (C := 49) (by norm_num) (by omega)
-    exact search_large x bx y by' z bz w bw hsum u bu hlin
+  have b (t : ℕ) (h : t ^ 2 ≤ 2 * m) : t < 10 := lt_of_sq_lt (C := 100) (by norm_num) (by omega)
+  have bx := b x (by omega)
+  have by' := b y (by omega)
+  have bz := b z (by omega)
+  exact search _ (by omega) x bx y by' z bz w (b w (by omega)) hsum u
+    (lt_of_sq_lt (C := 49) (by norm_num) (by omega)) hlin
 
 theorem empty_of (m : ℕ) (hm : m = 1 ∨ m = 3 ∨ m = 5 ∨ m = 43) :
     {t : ℕ × ℕ × ℕ × ℕ | P (8 * m) t.1 t.2.1 t.2.2.1 t.2.2.2} = ∅ := by
