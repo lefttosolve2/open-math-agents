@@ -8,12 +8,7 @@ theorem countPerms_cons_fresh (x : ℕ) (m : Multiset ℕ) (hx : x ∉ m) :
     (x ::ₘ m).countPerms = (card m + 1) * m.countPerms := by
   rw [countPerms_filter_ne x]
   rw [count_cons_self, count_eq_zero_of_notMem hx, card_cons]
-  have hf : filter (fun y => x ≠ y) (x ::ₘ m) = m := by
-    rw [filter_cons]
-    simp only [ne_eq, not_true_eq_false, if_false, zero_add]
-    rw [filter_eq_self]
-    intro y hy h
-    exact hx (h ▸ hy)
+  have hf : filter (fun y => x ≠ y) (x ::ₘ m) = m := by aesop
   rw [hf]
   simp
 

@@ -23,9 +23,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_266731.main := by
       have hB : 0 ≤ defect Φ Ψ := (norm_nonneg _).trans habs
       have hgt (a : Fin N) : defect Φ Ψ < (score Φ Ψ (Equiv.addRight a)).re := by
         have ha := (hσ (Equiv.addRight a)).2
-        have hp : 0 < (score Φ Ψ (Equiv.addRight a)).re := by
-          by_contra! hn; exact (hB.trans_lt ha).not_ge (mul_nonpos_of_nonneg_of_nonpos hε hn)
-        exact ha.trans_le (mul_le_of_le_one_left hp.le hε1.le)
+        have hp : 0 < (score Φ Ψ (Equiv.addRight a)).re := by nlinarith
+        nlinarith
       have hsum : (∑ a : Fin N, score Φ Ψ (Equiv.addRight a)) = ∑ j, score Φ Ψ (c j) := by
         unfold score
         exact Finset.sum_comm.trans ((Finset.sum_congr rfl fun i _ =>
@@ -40,4 +39,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_266731.main := by
     refine ⟨hm, 1 / 2, by norm_num, by norm_num, fun _ => 1, fun _ => 1, fun σ => ?_⟩
     have ht : score (m := m) (fun _ => 1) (fun _ => 1) σ = (m : ℂ) := by simp [score, Matrix.trace_one]
     simp [ht, defect, he]
-    exact Nat.cast_pos.mpr (by omega)
+    omega
