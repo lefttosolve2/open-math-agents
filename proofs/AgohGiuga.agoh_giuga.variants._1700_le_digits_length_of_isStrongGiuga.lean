@@ -1,6 +1,7 @@
 import FormalConjectures.Wikipedia.AgohGiuga
 
-/-!
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/857317f8ff235edc167ac585df4013b58ff6970c/proofs/AgohGiuga.agoh_giuga.variants._1700_le_digits_length_of_isStrongGiuga.lean
+/-
 The elementary characterization below is adapted from the previous proof on main,
 commit e865cf52eeab6a0faf5a5b7e6da1a576eec03b8d by futurum-dev (Claude Opus 5.5).
 The original proof was contributed by Minimisthupper in PR #1359.
@@ -14,49 +15,21 @@ open scoped Nat
 
 /- ### Part 1: Giuga's elementary characterization of strong Giuga numbers -/
 
-private lemma sum_pow_zmod_eq_zero_of_not_dvd {p k : ℕ} [Fact p.Prime] (hk : ¬ (p - 1 ∣ k)) :
-    ∑ x : ZMod p, x ^ k = 0 := by
-  have hp : p.Prime := Fact.out
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (ZMod p)ˣ)
-  have hord : orderOf g = p - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card,
-      ZMod.card_units_eq_totient, Nat.totient_prime hp]
-  have hgk_ne : (g : ZMod p) ^ k ≠ 1 := by
-    intro h
-    have h1 : g ^ k = 1 := by
-      ext
-      simpa [Units.val_pow_eq_pow_val] using h
-    rw [← orderOf_dvd_iff_pow_eq_one, hord] at h1
-    exact hk h1
-  have hmul : (g : ZMod p) ^ k * ∑ x : ZMod p, x ^ k = ∑ x : ZMod p, x ^ k := by
-    rw [Finset.mul_sum]
-    have hbij : ∑ x : ZMod p, ((g : ZMod p) * x) ^ k = ∑ x : ZMod p, x ^ k := by
-      refine Fintype.sum_bijective (fun x : ZMod p => (g : ZMod p) * x) ?_ _ _ (fun _ => rfl)
-      exact (Units.mulLeft g).bijective
-    simpa [mul_pow] using hbij
-  have hsub : ((g : ZMod p) ^ k - 1) * ∑ x : ZMod p, x ^ k = 0 := by
-    rw [sub_mul, one_mul, hmul, sub_self]
-  exact (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr hgk_ne)
-
-private lemma sum_pow_zmod_eq_neg_one_of_dvd {p k : ℕ} [Fact p.Prime] (hk0 : 0 < k)
-    (hk : p - 1 ∣ k) :
-    ∑ x : ZMod p, x ^ k = -1 := by
-  have hp : p.Prime := Fact.out
-  obtain ⟨m, rfl⟩ := hk
-  have hterm : ∀ x : ZMod p, x ^ ((p - 1) * m) = if x = 0 then 0 else 1 := by
-    intro x
-    split_ifs with hx
-    · subst hx
-      exact zero_pow (Nat.ne_of_gt hk0)
-    · rw [pow_mul, ZMod.pow_card_sub_one_eq_one hx, one_pow]
-  simp_rw [hterm, Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const, nsmul_eq_mul,
-    mul_one]
-  have hcard : (Finset.univ.filter (fun x : ZMod p => ¬ x = 0)).card = p - 1 := by
-    have h1 : Finset.univ.filter (fun x : ZMod p => ¬ x = 0) = Finset.univ.erase (0 : ZMod p) := by
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true]
-    rw [h1, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card]
-  rw [hcard, Nat.cast_sub hp.one_lt.le, ZMod.natCast_self, Nat.cast_one, zero_sub]
+-- Remove just the zero term before applying the finite-field power sum identity.
+-- Source: https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/FieldTheory/Finite/Basic.lean
+open Finset in
+private lemma sum_pow_zmod {p k : ℕ} [Fact p.Prime] (hk : k ≠ 0) :
+    ∑ x : ZMod p, x ^ k = if p - 1 ∣ k then -1 else 0 := by
+  let embedUnits : (ZMod p)ˣ ↪ ZMod p := ⟨fun x ↦ x, Units.val_injective⟩
+  have hmap : univ.map embedUnits = univ \ {(0 : ZMod p)} := by
+    ext x
+    simpa only [mem_map, mem_univ, Function.Embedding.coeFn_mk, true_and, mem_sdiff,
+      mem_singleton, embedUnits] using! isUnit_iff_ne_zero
+  calc
+    ∑ x : ZMod p, x ^ k = ∑ x ∈ univ \ {(0 : ZMod p)}, x ^ k := by
+      rw [← sum_sdiff ({0} : Finset (ZMod p)).subset_univ, sum_singleton, zero_pow hk, add_zero]
+    _ = ∑ x : (ZMod p)ˣ, (x : ZMod p) ^ k := by simp [embedUnits, ← hmap, univ.sum_map embedUnits]
+    _ = _ := by rw [FiniteField.sum_pow_units, ZMod.card]
 
 private lemma sum_Ioo_zmod_eq {a p : ℕ} (ha : 1 < a) (hp : p ∣ a) :
     ((∑ i ∈ Finset.Ioo 0 a, i ^ (a - 1) : ℕ) : ZMod p) =
@@ -72,12 +45,9 @@ private lemma sum_Ioo_zmod_eq {a p : ℕ} (ha : 1 < a) (hp : p ∣ a) :
     have h0 : (0 : ℕ) ∈ Finset.Ico 0 a := by simp; omega
     rw [← Finset.add_sum_erase _ _ h0, zero_pow ha1, zero_add]
   rw [hIoo, Nat.cast_sum]
+  have hp0 := Nat.pos_of_dvd_of_pos hp (show 0 < a by omega)
   obtain ⟨m, hm⟩ := hp
-  have hm_eq : a / p = m := by
-    by_cases hp0 : p = 0
-    · subst hp0; simp at hm; omega
-    · rw [hm, Nat.mul_div_cancel_left m (Nat.pos_of_ne_zero hp0)]
-  rw [hm_eq]
+  rw [show a / p = m by rw [hm, Nat.mul_div_cancel_left _ hp0]]
   have hsum : ∀ n : ℕ,
       ∑ i ∈ Finset.range (p * n), ((i : ℕ) : ZMod p) ^ (a - 1) =
         (n : ZMod p) * ∑ r ∈ Finset.range p, (r : ZMod p) ^ (a - 1) := by
@@ -118,13 +88,14 @@ private lemma strongGiuga_props {a : ℕ} (ha : AgohGiuga.IsStrongGiuga a) :
     have : Fact p.Prime := ⟨hp⟩
     have hzero : ((1 + ∑ i ∈ Finset.Ioo 0 a, i ^ (a - 1) : ℕ) : ZMod p) = 0 :=
       (ZMod.natCast_eq_zero_iff _ _).mpr (hpa.trans hdvd_sum)
-    rw [Nat.cast_add, Nat.cast_one, sum_Ioo_zmod_eq ha1 hpa, sum_range_zmod_eq_univ] at hzero
+    rw [Nat.cast_add, Nat.cast_one, sum_Ioo_zmod_eq ha1 hpa, sum_range_zmod_eq_univ,
+      sum_pow_zmod (p := p) (k := a - 1) (by omega)] at hzero
     have hpm1 : (p - 1) ∣ (a - 1) := by
       by_contra hnot
-      rw [sum_pow_zmod_eq_zero_of_not_dvd hnot, mul_zero, add_zero] at hzero
+      rw [if_neg hnot, mul_zero, add_zero] at hzero
       exact one_ne_zero hzero
     refine ⟨hpm1, ?_⟩
-    rw [sum_pow_zmod_eq_neg_one_of_dvd (by omega) hpm1] at hzero
+    rw [if_pos hpm1] at hzero
     have hap_pos : 1 ≤ a / p := Nat.div_pos (Nat.le_of_dvd (by omega) hpa) hp.pos
     have hcast : ((a / p - 1 : ℕ) : ZMod p) = 0 := by
       rw [Nat.cast_sub hap_pos, Nat.cast_one]
@@ -161,27 +132,6 @@ private lemma strongGiuga_props {a : ℕ} (ha : AgohGiuga.IsStrongGiuga a) :
       have hprime : p.Prime := Nat.prime_of_mem_primeFactors hmem
       rw [hp, Finset.prod_singleton] at hprod
       exact ha_not_prime (hprod ▸ hprime)
-  have hodd_all : ∀ p ∈ a.primeFactors, p % 2 = 1 ∧ 3 ≤ p := by
-    have h2not : 2 ∉ a.primeFactors := by
-      intro h2
-      obtain ⟨p, hp_mem, hp_ne⟩ := Finset.exists_mem_ne (by omega : 1 < a.primeFactors.card) 2
-      have hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem
-      have hp_odd : 2 ∣ p - 1 := by
-        rcases hp.eq_two_or_odd with rfl | hodd
-        · exact absurd rfl hp_ne
-        · omega
-      have h2_am1 : 2 ∣ a - 1 := hp_odd.trans (hpm1 p hp_mem)
-      have h2_a : 2 ∣ a := Nat.dvd_of_mem_primeFactors h2
-      have : 2 ∣ 1 := by
-        have := Nat.dvd_sub h2_a h2_am1
-        rwa [Nat.sub_sub_self (by omega)] at this
-      omega
-    intro p hp_mem
-    have hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem
-    have hp_ne2 : p ≠ 2 := fun h => h2not (h ▸ hp_mem)
-    rcases hp.eq_two_or_odd with rfl | hodd
-    · exact absurd rfl hp_ne2
-    · exact ⟨hodd, by have := hp.two_le; omega⟩
   have hnorm : ∀ p ∈ a.primeFactors, ∀ q ∈ a.primeFactors, ¬ (p ∣ q - 1) := by
     intro p hp q hq hpq
     have hp_prime : p.Prime := Nat.prime_of_mem_primeFactors hp
@@ -191,18 +141,23 @@ private lemma strongGiuga_props {a : ℕ} (ha : AgohGiuga.IsStrongGiuga a) :
       have := Nat.dvd_sub hp_a hp_am1
       rwa [Nat.sub_sub_self (by omega)] at this
     exact hp_prime.not_dvd_one this
+  have hodd_all : ∀ p ∈ a.primeFactors, p % 2 = 1 ∧ 3 ≤ p := by
+    intro p hp
+    have prime := Nat.prime_of_mem_primeFactors hp
+    have ne : p ≠ 2 := by
+      rintro rfl
+      obtain ⟨q, hq, hne⟩ := Finset.exists_mem_ne (show 1 < a.primeFactors.card from hcard2) 2
+      have := (Nat.prime_of_mem_primeFactors hq).eq_two_or_odd.resolve_left hne
+      exact hnorm 2 hp q hq (by omega)
+    exact ⟨prime.eq_two_or_odd.resolve_left ne, by have := prime.two_le; omega⟩
   have hsum_ge : a + 1 ≤ ∑ p ∈ a.primeFactors, a / p := by
     have hge2 : 2 ≤ ∑ p ∈ a.primeFactors, a / p := by
-      obtain ⟨p₁, hp₁, p₂, hp₂, hne⟩ := Finset.one_lt_card.mp (by omega : 1 < a.primeFactors.card)
-      have hpair : ({p₁, p₂} : Finset ℕ) ⊆ a.primeFactors := by
-        intro x hx; simp at hx; rcases hx with rfl | rfl <;> assumption
-      have hle := Finset.sum_le_sum_of_subset (f := fun p => a / p) hpair
-      rw [Finset.sum_pair hne] at hle
-      have hp1_le : 1 ≤ a / p₁ := Nat.div_pos (Nat.le_of_dvd (by omega) (Nat.dvd_of_mem_primeFactors hp₁))
-        (Nat.prime_of_mem_primeFactors hp₁).pos
-      have hp2_le : 1 ≤ a / p₂ := Nat.div_pos (Nat.le_of_dvd (by omega) (Nat.dvd_of_mem_primeFactors hp₂))
-        (Nat.prime_of_mem_primeFactors hp₂).pos
-      omega
+      calc
+        _ ≤ a.primeFactors.card := hcard2
+        _ = ∑ _ ∈ a.primeFactors, (1 : ℕ) := by simp
+        _ ≤ _ := Finset.sum_le_sum fun p hp =>
+          Nat.div_pos (Nat.le_of_dvd (by omega) (Nat.dvd_of_mem_primeFactors hp))
+            (Nat.prime_of_mem_primeFactors hp).pos
     set M := (∑ p ∈ a.primeFactors, a / p) - 1
     have hM_pos : 0 < M := by omega
     have hM_dvd : a ∣ M := by
@@ -232,57 +187,39 @@ private lemma strongGiuga_props {a : ℕ} (ha : AgohGiuga.IsStrongGiuga a) :
     omega
   exact ⟨ha1, hsq, hodd_all, hnorm, hsum_ge⟩
 
-private def chkDiv (n d : ℕ) (k : Bool) : Bool :=
-  match Nat.beq (Nat.mod n d) 0 with
-  | true => Nat.beq n d
-  | false => k
-
-private lemma chkDiv_eq_true_of_prime {p d : ℕ} (hp : p.Prime) (hd : 2 ≤ d) {k : Bool}
-    (hk : k = true) : chkDiv p d k = true := by
-  unfold chkDiv
-  cases h : Nat.beq (Nat.mod p d) 0 with
-  | false => exact hk
-  | true =>
-    have hmod : p % d = 0 := Nat.beq_eq.mp h
-    have hdvd : d ∣ p := Nat.dvd_of_mod_eq_zero hmod
-    have heq : p = d := ((hp.eq_one_or_self_of_dvd d hdvd).resolve_left (by omega)).symm
-    exact Nat.beq_eq.mpr heq
-
+-- A partial sieve suffices: extra composites can only enlarge the search bound.
 private def isCandOdd (n : ℕ) : Bool :=
-  chkDiv n 3 (chkDiv n 5 (chkDiv n 7 (chkDiv n 11 (chkDiv n 13 (chkDiv n 17 (chkDiv n 19
-  (chkDiv n 23 (chkDiv n 29 (chkDiv n 31 (chkDiv n 37 (chkDiv n 41 (chkDiv n 43 (chkDiv n 47
-  (chkDiv n 53 (chkDiv n 59 (chkDiv n 61 (chkDiv n 67 (chkDiv n 71 (chkDiv n 73 (chkDiv n 79
-  (chkDiv n 83 (chkDiv n 89 (chkDiv n 97 (chkDiv n 101 true))))))))))))))))))))))))
+  [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43].all fun d => n == d || n % d != 0
 
 private lemma isCandOdd_of_prime {p : ℕ} (hp : p.Prime) : isCandOdd p = true := by
-  unfold isCandOdd
-  repeat apply chkDiv_eq_true_of_prime hp (by omega)
-  rfl
+  rw [isCandOdd, List.all_eq_true]
+  intro d hd
+  have hd2 : 2 ≤ d := by simp at hd; omega
+  simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne]
+  by_cases h : p % d = 0
+  · exact Or.inl ((hp.eq_one_or_self_of_dvd d (Nat.dvd_of_mod_eq_zero h)).resolve_left
+      (by omega)).symm
+  · exact Or.inr h
 
+-- Charge each prime its integer binary logarithm. Scaling the reciprocal by
+-- the cutoff times its floor logarithm makes the residual weight vanish thereafter.
+private def LAM : ℕ := 55200
+private def TARGET_L : ℕ := 5670
+private def BUDGET : ℕ := LAM - TARGET_L
 
-private def LAM : ℕ := 1000000
-private def TARGET_L : ℕ := 90720
-private def BUDGET : ℕ := 909280
+private def weightOf (p : ℕ) : ℕ := (LAM + (p - 1)) / p - Nat.log 2 p
 
-private def logWeight (p : ℕ) : ℕ := 16 * Nat.log 2 p
-
-private lemma two_pow_eval_le (p : ℕ) (hp : 1 ≤ p) : 2 ^ logWeight p ≤ p ^ 16 := by
-  rw [logWeight, mul_comm, pow_mul]
-  exact Nat.pow_le_pow_left (Nat.pow_log_le_self _ (by omega)) _
-
-private def weightOf (p : ℕ) : ℕ := (LAM + (p - 1)) / p - logWeight p
-
-private lemma weightOf_eq_zero_of_ge {p : ℕ} (hp : 6000 ≤ p) : weightOf p = 0 := by
+private lemma weightOf_eq_zero_of_ge {p : ℕ} (hp : 4600 ≤ p) : weightOf p = 0 := by
   have hlog : 12 ≤ Nat.log 2 p := Nat.le_log_of_pow_le (by decide) (by omega)
-  have hc : (LAM + (p - 1)) / p < 168 := by
+  have hc : (LAM + (p - 1)) / p < 13 := by
     apply (Nat.div_lt_iff_lt_mul (by omega)).2
     unfold LAM
     omega
-  unfold weightOf logWeight
+  unfold weightOf
   omega
 
 private lemma lam_le_mul_eval_add_weight {p : ℕ} (hp : 1 ≤ p) :
-    LAM ≤ p * (logWeight p + weightOf p) := by
+    LAM ≤ p * (Nat.log 2 p + weightOf p) := by
   have hmod := Nat.div_add_mod (LAM + (p - 1)) p
   have hlt := Nat.mod_lt (LAM + (p - 1)) (by omega : 0 < p)
   apply le_trans (show LAM ≤ p * ((LAM + (p - 1)) / p) by omega)
@@ -290,70 +227,52 @@ private lemma lam_le_mul_eval_add_weight {p : ℕ} (hp : 1 ≤ p) :
 
 private lemma digits_of_weight_bound {a : ℕ}
     (ha : AgohGiuga.IsStrongGiuga a)
-    (hw : ∑ p ∈ a.primeFactors.filter (· < 6000), weightOf p ≤ BUDGET) :
+    (hw : ∑ p ∈ a.primeFactors.filter (· < 4600), weightOf p ≤ BUDGET) :
     1701 ≤ (Nat.digits 10 a).length := by
   obtain ⟨ha1, hsq, hodd, _, hsum_ge⟩ := strongGiuga_props ha
   set S := a.primeFactors
   have hprod : ∏ p ∈ S, p = a := Nat.prod_primeFactors_of_squarefree hsq
   have hw_all : ∑ p ∈ S, weightOf p ≤ BUDGET := by
-    have hsplit := (Finset.sum_filter_add_sum_filter_not S (· < 6000) weightOf).symm
-    have hzero : ∑ p ∈ S.filter (fun x => ¬ x < 6000), weightOf p = 0 :=
+    have hsplit := (Finset.sum_filter_add_sum_filter_not S (· < 4600) weightOf).symm
+    have hzero : ∑ p ∈ S.filter (fun x => ¬ x < 4600), weightOf p = 0 :=
       Finset.sum_eq_zero fun p hp => weightOf_eq_zero_of_ge (by
         have := (Finset.mem_filter.mp hp).2; omega)
     rw [hsplit, hzero, add_zero]
     exact hw
-  have hterm : ∀ p ∈ S, LAM * (a / p) ≤ a * (logWeight p + weightOf p) := by
+  have hterm : ∀ p ∈ S, LAM * (a / p) ≤ a * (Nat.log 2 p + weightOf p) := by
     intro p hp
     have hp3 : 3 ≤ p := (hodd p hp).2
     have hpa : p ∣ a := Nat.dvd_of_mem_primeFactors hp
     have hmul : p * (a / p) = a := Nat.mul_div_cancel' hpa
     calc
-      LAM * (a / p) ≤ (p * (logWeight p + weightOf p)) * (a / p) :=
+      LAM * (a / p) ≤ (p * (Nat.log 2 p + weightOf p)) * (a / p) :=
         Nat.mul_le_mul_right _ (lam_le_mul_eval_add_weight (by omega))
-      _ = (p * (a / p)) * (logWeight p + weightOf p) := by ring
-      _ = a * (logWeight p + weightOf p) := by rw [hmul]
-  have hsum_ineq : LAM * (a + 1) ≤ a * (∑ p ∈ S, logWeight p + ∑ p ∈ S, weightOf p) := by
+      _ = (p * (a / p)) * (Nat.log 2 p + weightOf p) := by ring
+      _ = a * (Nat.log 2 p + weightOf p) := by rw [hmul]
+  have htot : a * LAM ≤ a * (∑ p ∈ S, Nat.log 2 p + ∑ p ∈ S, weightOf p) := by
     calc
-      LAM * (a + 1) ≤ LAM * ∑ p ∈ S, a / p := Nat.mul_le_mul_left _ hsum_ge
-      _ = ∑ p ∈ S, LAM * (a / p) := Finset.mul_sum _ _ _
-      _ ≤ ∑ p ∈ S, a * (logWeight p + weightOf p) := Finset.sum_le_sum hterm
-      _ = a * ∑ p ∈ S, (logWeight p + weightOf p) := (Finset.mul_sum _ _ _).symm
-      _ = a * (∑ p ∈ S, logWeight p + ∑ p ∈ S, weightOf p) := by rw [Finset.sum_add_distrib]
-  have hlam_lt : LAM < ∑ p ∈ S, logWeight p + ∑ p ∈ S, weightOf p := by
-    have h1 : a * LAM < a * (∑ p ∈ S, logWeight p + ∑ p ∈ S, weightOf p) := by
-      have : LAM * (a + 1) = a * LAM + LAM := by ring
-      have : 0 < LAM := by decide
-      omega
-    exact Nat.lt_of_mul_lt_mul_left h1
-  have hL_ge : TARGET_L ≤ ∑ p ∈ S, logWeight p := by
-    have : LAM - BUDGET = TARGET_L := by decide
+      _ = LAM * a := Nat.mul_comm _ _
+      _ ≤ LAM * ∑ p ∈ S, a / p := Nat.mul_le_mul_left _ (Nat.le_of_succ_le hsum_ge)
+      _ ≤ _ := by
+        rw [← Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+        exact Finset.sum_le_sum hterm
+  have hlog : TARGET_L ≤ ∑ p ∈ S, Nat.log 2 p := by
+    have hbudget := Nat.le_of_mul_le_mul_left htot (by omega)
+    unfold BUDGET at hw_all
+    have htarget : TARGET_L ≤ LAM := by decide
     omega
-  have hpow2 : 2 ^ TARGET_L ≤ a ^ 16 := by
-    calc
-      2 ^ TARGET_L ≤ 2 ^ (∑ p ∈ S, logWeight p) := Nat.pow_le_pow_right (by norm_num) hL_ge
-      _ = ∏ p ∈ S, 2 ^ logWeight p := (Finset.prod_pow_eq_pow_sum _ _ _).symm
-      _ ≤ ∏ p ∈ S, p ^ 16 := Finset.prod_le_prod' fun p hp =>
-        two_pow_eval_le p (by have := (hodd p hp).2; omega)
-      _ = (∏ p ∈ S, p) ^ 16 := Finset.prod_pow S 16 (fun p => p)
-      _ = a ^ 16 := by rw [hprod]
-  have h10 : (10 ^ 1700) ^ 16 ≤ 2 ^ TARGET_L := by
-    have hstep : 10 ^ 1700 ≤ 2 ^ 5670 := by
-      calc
-        10 ^ 1700 ≤ 10 ^ 1701 := Nat.pow_le_pow_right (by decide) (by decide)
-        _ = (10 ^ 3) ^ 567 := (pow_mul 10 3 567)
-        _ ≤ (2 ^ 10) ^ 567 := Nat.pow_le_pow_left (by decide) _
-        _ = 2 ^ 5670 := (pow_mul 2 10 567).symm
-    rw [show TARGET_L = 5670 * 16 by rfl, pow_mul]
-    exact Nat.pow_le_pow_left hstep _
-  have ha_ge : 10 ^ 1700 ≤ a :=
-    (Nat.pow_le_pow_iff_left (by norm_num : 16 ≠ 0)).mp (h10.trans hpow2)
-  have hlt_dig : 1700 < (Nat.digits 10 a).length :=
-    (Nat.lt_digits_length_iff (by norm_num : 1 < 10) a).mpr ha_ge
-  omega
-
+  change 1700 < (Nat.digits 10 a).length
+  apply (Nat.lt_digits_length_iff (by decide : 1 < 10) a).mpr
+  calc
+    10 ^ 1700 ≤ 2 ^ TARGET_L := by decide +kernel
+    _ ≤ 2 ^ (∑ p ∈ S, Nat.log 2 p) := Nat.pow_le_pow_right (by decide) hlog
+    _ = ∏ p ∈ S, 2 ^ Nat.log 2 p := (Finset.prod_pow_eq_pow_sum _ _ _).symm
+    _ ≤ ∏ p ∈ S, p := Finset.prod_le_prod' fun p hp =>
+      Nat.pow_log_le_self _ (Nat.prime_of_mem_primeFactors hp).ne_zero
+    _ = a := hprod
 
 private def candidates : List ℕ :=
-  ((List.range 2999).map (fun i => 2 * i + 3)).filter isCandOdd
+  ((List.range 2299).map (fun i => 2 * i + 3)).filter isCandOdd
 
 private def branchBound : ℕ → List ℕ → ℕ
   | 0, ps => (ps.map weightOf).sum
