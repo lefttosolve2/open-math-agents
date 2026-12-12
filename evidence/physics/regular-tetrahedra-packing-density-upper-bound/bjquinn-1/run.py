@@ -1,5 +1,6 @@
 """Rational certificate for empty volume in regular tetrahedron packings."""
 import json
+from functools import lru_cache
 from fractions import Fraction as Q
 from math import factorial, isqrt
 
@@ -10,7 +11,7 @@ def require(condition):
 
 
 A, B = Q("0.1959132"), Q("0.1959133")
-P, U = Q("3.14159265"), Q("3.14159266")
+P, U = Q("3.1415926535897"), Q("3.1415926535899")
 
 
 def angles():
@@ -29,94 +30,196 @@ def angles():
     require((6*U*Q(75, 1000))**2 < 2)
 
 
-# (caps, wedges) -> (inner radius in thousandths, samples with weights).
-# The radii are in billionths. Integer weights are normalized per row.
-DATA = {
-    (1, 2): (435, [(541364131, 1000000000)]),
-    (0, 3): (749, [(825175359, 777602409),
-                   (830402460, 222397591)]),
-    (3, 1): (715, [(1000000000, 1000000000)]),
-    (2, 2): (820, [(1000000000, 1000000000)]),
-    (1, 3): (633, [(644700901, 327787419),
-                   (1000000000, 672212581)]),
-    (0, 4): (768, [(768000000, 1172601),
-                   (873601840, 998827399)]),
-    (4, 1): (840, [(1000000000, 1000000000)]),
-    (3, 2): (909, [(1000000000, 1000000000)]),
-    (2, 3): (906, [(906000000, 293499966),
-                   (1000000000, 706500034)]),
-    (1, 4): (850, [(860616340, 304842424),
-                   (862407006, 127303724),
-                   (1000000000, 567853853)]),
-    (0, 5): (555, [(586495143, 111288954),
-                   (591807451, 76897288),
-                   (836693198, 573915123),
-                   (846256281, 237898635)]),
-}
-
-
-def kernel_bound(h, atoms):
-    """Uniform bound by linear interpolation with a second derivative cap."""
-    N, T = 16384, 10**15
-    # Terms c * (linear*u + 1/(1+u)), u=sqrt(1-l + l*v^2).
-    terms = [(h*h, Q(1), True), (Q(1), -h, True)]
-    terms += [((h/r)**2, -weight/(r*r), False) for r, weight in atoms]
-    curvature = error = Q(0)
-    data = []
-    for l, c, linear in terms:
-        require(0 < l <= 1)
-        second = Q(0)
-        if l < 1:
-            floor = isqrt(int(T*T*(1-l)))
-            require(floor > 0)
-            second = l*T/floor
-        curvature += abs(c)*(2+second)
-        error += (1+abs(c))/T
-        n, d = l.numerator, l.denominator
-        data.append(((d-n)*N*N, n, d*N*N, c.numerator, c.denominator, linear))
-
+def three():
+    require(B < Q(".195914"))
+    require(3*Q(".57")**2 < 1 and 24 < 25)
+    def cap(a):
+        return (2-3*a+a**3)/4
+    require(cap(Q(".57")) < Q(".224"))
+    plus, minus = Q(".16882"), Q(".04220")
+    require((2*P*plus)**2*8 > 9)
+    require((8*U*minus)**2*8 < 9)
+    require(1-Q(16,25)-Q(16,25)/8 > Q(1,4))
+    # Increase the positive strip width over each interval, decrease loss.
+    N = 10000
     worst = 0
-    for j in range(N+1):
-        total = 0
-        for z, n, d, a, b, linear in data:
-            u = isqrt((z+n*j*j)*T*T//d)
-            numerator = T*T + (u*(T+u) if linear else 0)
-            total += a*numerator//(b*(T+u))
-        worst = max(worst, abs(total))
-    return h*h*(Q(worst, T) + error + curvature/(8*N*N))
+    for j in range(N//2):
+        a, b = Q(j,N),Q(j+1,N)
+        stop=min(1,5*b)
+        def F(t):
+            return 5*b*t-t*t/2-5*b*t**3/6+t**4/8
+        M=cap(a)/2+plus*(F(stop)-F(a))-minus*max(0,Q(4,5)-5*b)**2
+        worst=max(worst,M)
+    require(cap(Q(1,2)) < Q(".224"))
+    print("Upper bound on tilted wedge, millionths",int(worst*10**6)+1)
+    require(worst<Q(".224"))
+    require(1-B-Q(1,2)-Q(".224")>Q(".08"))
+    print("At most three pieces leave at least 8 percent empty")
+
+
+C=10**8
+S=10**12
+PI=3141592653590
+
+
+def angle_table():
+    tab=[]
+    for k in range(33):
+        z=Q(k,32)
+        base=0
+        if z>Q(1,2):
+            z=(z-1)/(1+z)
+            base=Q(PI,4*S)
+        a=sum((-1)**j*z**(2*j+1)/(2*j+1) for j in range(24))
+        require(abs(z)**49*S<1)
+        tab.append(int((a+base)*S))
+    return tab
+
+TAB=angle_table()
+require(S < 9*32**9)
+
+
+def atan_scaled(t):
+    # t/S belongs to [0,1]. Subtract arctan(k/32) before Taylor.
+    k=32*t//S
+    r=(32*t-k*S)*S//(32*S+k*t)
+    z=r*r//S
+    return TAB[k]+r-r*z//(3*S)+r*z*z//(5*S**2)-r*z**3//(7*S**3)
+
+
+@lru_cache(maxsize=98304)
+def parts(n,m):
+    # Clipped arccos(n/sqrt(m)) and its circular segment factor.
+    if n*n>=m:
+        v=PI if n<0 else 0
+        return v,v
+    if n==0:
+        return PI//2,PI//2
+    k=m-n*n
+    if k<=n*n:
+        a=atan_scaled(isqrt(k*S*S)//abs(n))
+    else:
+        a=PI//2-atan_scaled(isqrt(n*n*S*S//k))
+    if n<0:
+        a=PI-a
+    return a,a-n*isqrt(k*S*S)//m
+
+
+def evaluate(x,y,r,solid):
+    # Return 2*pi*S times either sphere fraction or unnormalized solid.
+    if x<=-r or y<=-r:
+        return 0
+    if x>=r or y>=r:
+        u=min(x,y,r)
+        if not solid:
+            return PI*(r+u)//r
+        return PI*(2*r**3+3*u*r*r-u**3)//(2*C**3)
+    H=r*r-x*x
+    K=r*r-y*y
+    a,b=parts(-x-3*y,8*H)
+    c,d=parts(-y-3*x,8*K)
+    g=parts(-r*r-3*x*y,9*H*K)[0]
+    surf=PI-g+(x*a+y*c)//r
+    if not solid:
+        return surf
+    return (2*r**3*surf+x*H*b+y*K*d)//(2*C**3)
+
+
+def derivative(x0,x1,y0,y1,r,solid):
+    # Range for the partial in x, with the 2*pi multiplier included.
+    if x0>=r or x1<=-r:
+        return 0,0
+    x0=max(-r,x0)
+    x1=min(r,x1)
+    H0=r*r-max(x0*x0,x1*x1)
+    H1=r*r-(0 if x0<=0<=x1 else min(x0*x0,x1*x1))
+    lo=-x1-3*y1
+    hi=-x0-3*y0
+    a,b=parts(hi,8*(H0 if hi>=0 else H1))
+    c,d=parts(lo,8*(H0 if lo<0 else H1))
+    if solid:
+        return max(0,b-100)*3*H0//(2*C*C),(d+100)*3*H1//(2*C*C)+1
+    return (max(0,a-100)*C//r if H0 else 0),(c+100)*C//r+1
+
+
+def prove(h,L,atoms,limits):
+    # Check the full rank strip in the two plane thresholds.
+    H=h*C//1000
+    l=L*C//1000
+    atoms=[(r*C//10000,p) for r,p in atoms]
+    last=0
+    count=0
+    for t,bnd in limits:
+        stack=[(-t*C//1000,-last*C//1000,-t*C//1000,H)]
+        last=t
+        while stack:
+            x0,x1,y0,y1=stack.pop()
+            y0=max(y0,x0)
+            x1=min(x1,y1)
+            if x0>x1 or y0>y1:
+                continue
+            y2=0 if y0<=0<=y1 else min(y0*y0,y1*y1)
+            if 9*(x1*x1+y2)+6*min(x0*y1,x1*y1)>8*H*H:
+                continue
+            x=(x0+x1)//2
+            y=(y0+y1)//2
+            val=evaluate(x,y,C,True)-evaluate(x,y,l,True)
+            for r,p in atoms:
+                val-=p*evaluate(x,y,r,False)//10000
+            val+=1000
+            count+=1
+            for i,j,k,m,z in ((x0,x1,y0,y1,x),(y0,y1,x0,x1,y)):
+                a,b=derivative(i,j,k,m,C,True)
+                c,d=derivative(i,j,k,m,l,True)
+                a-=d
+                b-=c
+                for r,p in atoms:
+                    c,d=derivative(i,j,k,m,r,False)
+                    a-=p*d//10000+1
+                    b-=p*c//10000
+                val+=max(a*(i-z),b*(j-z),0)//C+1
+            if val*10**6<=2*(PI-1)*bnd:
+                continue
+            if max(x1-x0,y1-y0)<4:
+                print('unresolved',h,t,bnd,x/C,y/C,val/(2*PI))
+                require(False)
+            if x1-x0>=y1-y0:
+                stack.extend([(x0,x,y0,y1),(x,x1,y0,y1)])
+            else:
+                stack.extend([(x0,x1,y0,y),(x0,x1,y,y1)])
+    print(h,'boxes',count,flush=True)
 
 
 def local_bounds():
-    # Two caps and one centered wedge. At least one cap is displaced,
-    # with the sharp endpoint estimate from the angular separation argument.
-    require(Q("0.5773")**2 < Q(1, 3))
-    require(Q(2, 3)*Q("0.5773")-B > Q("0.188"))
-    bounds = {(0, 1): 1-B, (0, 2): Q(1, 2)-B,
-              (1, 1): Q(1, 2)-B, (2, 1): Q("0.188")}
-    for n in range(3, 6):
-        for w in range(1, n+1):
-            c = n-w
-            if (c, w) in bounds:
-                continue
-            inner, samples = DATA[c, w]
-            h = Q(inner, 1000)
-            norm = sum(m for r, m in samples)
-            atoms = [(Q(r, 10**9), Q(3, 2)*(1-h*h)*Q(r, 10**9)*m/norm)
-                     for r, m in samples]
-            require(all(h <= r <= 1 and a > 0 for r, a in atoms))
-            require(sum(a/r for r, a in atoms) == Q(3, 2)*(1-h*h))
-            j0 = 1-h**3-sum(a for r, a in atoms)
-            near = min((1-Q(c, 2)-w*ang)*j0 for ang in (A, B))
-            if w > 1:
-                near -= (w-1)*kernel_bound(h, atoms)/(2*P)
-            # Fewer pieces, or same number with fewer wedge edges.
-            prev = min(value for (i, j), value in bounds.items()
-                       if i+j <= n and j <= w)
-            far = h**3*prev
-            bounds[c, w] = min(near, far)
-            require(bounds[c, w] > 0)
-    return [min(b for (c, w), b in bounds.items() if c+w <= n)
-            for n in range(1, 6)]
+    three()
+    require(abs(PI-P*S)<1 and abs(PI-U*S)<1)
+    require(A < B < Q(".195914"))
+    d = [Q(".804"), Q(".304"), Q(".08")]
+    require(1-B >= d[0] and Q(1, 2)-B >= d[1])
+    data = [(810,660,[(7750,2510),(8000,4200)],
+             [(165,8850),(228,9100),(356,10700)],Q(".0036")),
+            (560,450,[(7012,8400)],
+             [(73,13580),(101,13600),(158,13730),(442,14075)],Q(".00031"))]
+    for h,l,atoms,limits,eps in data:
+        t = [Q(s,1000) for s,b in limits]
+        H = Q(h,1000)
+        require(0 < t[0] and t == sorted(t) and t[-1] < H <= 1)
+        require(len(d)==len(t) and all(u**3*x>=eps for u,x in zip(t,d)))
+        # The far case preserves all required pieces after cap replacement.
+        for j in range(len(t)):
+            score=A/3+(1-(t[j]/H)**3)/6
+            score+=sum(max(0,min(Q(".0648"),edge_score(u/H)))
+                       for i,u in enumerate(t) if i!=j)
+            require(score>Q(1,3)+2*eps/(3*H**3))
+        # Near case. Check the shell bound for every rank.
+        require(0<l<1000 and all(l*10<=r<=10000 and p>0 for r,p in atoms))
+        require(len(atoms)<=2 and C%10000==0 and all(b>0 for t,b in limits))
+        require(all(u[1]<=v[1] for u,v in zip(limits,limits[1:])))
+        prove(h,l,atoms,limits)
+        coeff=1-Q(l,1000)**3-sum(Q(p,10000) for r,p in atoms)
+        require(coeff>0 and (1-B)*coeff-sum(Q(b,10**6) for s,b in limits)>eps)
+        d.append(eps)
+    return d
 
 
 def edge_score(t):
@@ -194,7 +297,7 @@ def local_score(scale):
     d = local_bounds()
     print("Local void fractions, rounded down in units of 1e-9:",
           [int(x*10**9) for x in d])
-    display = (80400000, 30400000, 650200, 74700, 7843)
+    display = (80400000, 30400000, 8000000, 360000, 31000)
     require(all(x >= Q(v, 10**8) for x, v in zip(d, display)))
     require((Q(".05002")*9*P)**2 > 2)
     require((Q(".0321")*18)**2*3 > 1)
@@ -205,9 +308,9 @@ def local_score(scale):
     require(1-Q(9, 8)*(k*k+(k/3)**2) > Q(".96")**2)
     require(U*k/3 < Q(8, 3)*Q(".96"))
     require(A/3-k**3/24 > Q(".0648"))
-    t = [Q(x, 10000) for x in (341, 471, 1696, 3489, 7394)]
-    small = Q(".0000317")
-    large = Q(".0017")
+    t = [Q(x, 10000) for x in (548, 758, 1182, 3323, 7524)]
+    small = Q(".000132")
+    large = Q(".0028")
     require(len(t) == len(d) == 5 and t == sorted(t))
     require(all(x*u**3 >= small for x, u in zip(d, t)))
     excess = (A-1)/3 + sum(min(Q(".0648"), edge_score(u)) for u in t)
@@ -265,7 +368,7 @@ def packing():
     beta = total*(4*P/3)*small*12/(Q("1.415")*mult)
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
-    ceiling = Q(1999999, 2000000)
+    ceiling = Q(499999, 500000)
     require(1/(1+beta) <= ceiling)
     print(json.dumps({"interval": ["4000/4671", str(ceiling)]}))
 

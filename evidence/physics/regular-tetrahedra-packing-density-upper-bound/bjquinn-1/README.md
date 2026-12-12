@@ -3,18 +3,18 @@
 I get the following interval for the supremal upper density, allowing arbitrary rotations and translations.
 
 $$
-\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{1999999}{2000000}.
+\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{499999}{500000}.
 $$
 
-The contribution is the upper endpoint. It gives a minimum void fraction of $5\times10^{-7}$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
+The contribution is the upper endpoint. It gives a minimum void fraction of $2\times10^{-6}$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
 
 ## Method and sources
 
-I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemmas 3.3 and 3.5 and the reduction in the proof of Lemma 4.2. I replace the close-edge estimate by integration over a shell **minus** a positive combination of sphere samples. This cancels the linear effect of displacing each edge. An integral representation bounds the nonlinear remainder uniformly over orientations. I then combine the covered fractions of a sphere and its ball, proving a lower bound for their weighted difference by angular comparison on a disk. This gives a choice between two void estimates. A separate argument treats the case of three cutting planes so we can use larger balls. Finally I integrate over edge length, with a cancellation that allows an additional face to cut the sphere used to bound multiplicity.
+I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemmas 3.3 and 3.5 and the reduction in the proof of Lemma 4.2. For three pieces I couple the displacements of the two neighbors and reduce the problem to a single-variable slice estimate. For four and five pieces, I rank the neighbors by their nearest distances. I use the covered fractions of a sphere and its ball together to treat distant edge lines. For nearby lines I integrate over a shell and subtract sphere samples. A two-variable interval calculation covers all possible orientations and offsets. A separate argument treats the case of three cutting planes so we can use larger balls. Finally I integrate over edge length, with a cancellation that allows an additional face to cut the sphere used to bound multiplicity.
 
 I credit prior desk notes on this problem, in particular #2224709 for the two-cap angle argument, #2373995 for charging bad edge samples by distance and #2377889 for using shells. For comparison, a separate [Lean receipt by truth-mines](https://isitsolved.com/lean/receipts/181c1f86f2ae) reports an unrestricted result with [empty fraction 3 times 10 to the power −12](https://github.com/truth-mines/tetrahedron-packing-density/blob/256f8aef23/TetrahedronPackingDensity/ChallengeDefs.lean). The proof here does not use that result or provide a Lean formalization.
 
-Run `python -I run.py` with standard Python 3.12. All numerical inequalities use exact integers, rational numbers, or specified outward rounding. The finite list of test measures is part of the certificate. No optimization, geometric search, or random sampling runs in the checker.
+Run `python -I run.py` with standard Python 3.12. All numerical inequalities use exact integers, rational numbers, or specified outward rounding. The finite list of test measures is part of the certificate. The checker subdivides threshold rectangles deterministically. No numerical optimizer or random sampling is used in verification.
 
 ## 1. Geometry in a ball
 
@@ -26,9 +26,75 @@ Work in the unit ball with $w\ge1$ wedges, one centered, and $c$ caps, all with 
 
 One piece leaves $1-\alpha$. With two pieces, the second lies in a halfspace excluding the origin from its interior, so the void is at least $1/2-\alpha$.
 
-For two caps and the centered wedge, let the caps have unit axes $u_i$ and equations $u_i\cdot x\ge\sin t_i$ with $0\le t_i<\pi/2$. Their spherical disks have radii $\pi/2-t_i$, so the axes are separated by at least $\pi-t_1-t_2$. For the infinite centered wedge cone $C$, each axis is within angular distance $t_i$ of its polar cone $C^\circ$. Indeed, the maximum of $u_i\cdot x$ over $C$ intersected with the unit ball is at most $\sin t_i$ by disjointness and continuity. This maximum equals the length of the orthogonal projection onto the closed convex cone $C$, by the orthogonal decomposition into projections onto $C$ and $C^\circ$. Normalizing the nonzero polar component proves the angular assertion.
+Write $\alpha=\theta/(2\pi)<0.195914$ for the centered fraction and $C(a)=(2-3a+a^3)/4$ for a cap whose plane is a distance $a\in[0,1]$ from zero on the side excluding the origin. With just one neighbor its volume fraction is at most $1/2$, so suppose there are two. No neighbor contains the origin in its interior.
 
-The unit directions of the polar form a circular arc of length $\pi-\theta$. The triangle inequality now gives $t_1+t_2\ge\theta/2$. Each cap occupies fraction $1/2-f(t)$ with $f(t)=(3\sin t-\sin^3 t)/4$. Its derivative $3\cos^3(t)/4$ is nonnegative and decreasing. Thus $f(t_1)+f(t_2)\ge f(\theta/2)$, by first decreasing the sum to $\theta/2$ and then using concavity. The void is at least $2/(3\sqrt3)-\alpha>0.188$.
+### 1.1. The two-cap constraint
+
+In a ball of radius $s$ with a centered wedge and two caps at plane distances $a_1,a_2<s$, write $t_i=\arcsin(a_i/s)$. Then
+
+$$
+ t_1+t_2\ge \theta/2.
+$$
+
+Indeed, the two axes into the caps have separation at least $\pi-t_1-t_2$ because their spherical disks have radii $\pi/2-t_i$. Both axes are within angular distance $t_i$ of the polar cone of the centered wedge. To see this, project the unit axis orthogonally to the infinite closed wedge cone. The projection length is the supremum of the axis dot product over that cone in the unit ball, at most $\sin t_i$ by disjointness. The residual is in the polar cone and perpendicular to the projection. Its direction therefore gives the claimed angle bound. These projection facts follow by testing the closest-point inequality against zero, twice the projection and arbitrary points of the cone. The unit directions of the polar cone form an arc of length $\pi-\theta$. Apply the triangle inequality. In particular at least one cap pays its necessary part of a positive displacement.
+
+### 1.2. A constraint coupling two wedges
+
+For each neighbor choose its first supporting inequality $n_1\cdot x\le-a$ with $0\le a<1$, taking the smaller of its two signed thresholds if it is a wedge. The other inequality, when present, is $n_2\cdot x\le b$, with $b\ge-a$, $n_1\cdot n_2=-1/3$. Let $d$ be the distance to the infinite edge line, or infinity for a cap. For a wedge
+
+$$
+ d^2=a^2+(b-a/3)^2/(8/9).
+$$
+
+Let $s=\min(1,d_1,d_2)$ for the two neighbors. When $s=1$, a wedge can have an edge outside the ball while still clipping it. In the argument below a plane distance of at least $s/\sqrt3$ is already sufficient, without any enlargement.
+
+First suppose that $a_i<s/\sqrt3$ for both. At radius $s$, any wedge among these two can be replaced by its first cap and the two resulting caps still have disjoint interiors from one another and from the centered wedge. Here is why.
+
+For such a wedge $d_i\ge s$ and $b_i\ge-a_i$. The negative root for $b_i$ in the displayed formula would be less than $-a_i$, since $a_i<s/\sqrt3$. Thus
+
+$$
+ b_i=a_i/3+\sqrt{8/9}\sqrt{d_i^2-a_i^2}>s/\sqrt3 .
+$$
+
+On $n_1\cdot x=-a_i$ inside the open ball of radius $s$ one has $n_2\cdot x<b_i$ by maximizing on that disk. Consequently the extra region added when dropping the second inequality, if nonempty, is separated by the wedge from the region outside its first cap. The other neighbor has an interior point at distance less than $s/\sqrt3$, since its first normal foot lies at distance $a_j$ and satisfies any second inequality strictly. This point cannot be in the extra region. Nor can any part of that neighbor's interior reach the extra region, since the interior in the ball is convex and a segment crossing into the first cap would meet the wedge interior. The centered wedge has interior points arbitrarily close to zero and the same argument applies. Replace one wedge and then the other, still keeping the near point of each. This proves the assertion.
+
+If $s=1$ and either $a_i\ge1/\sqrt3$ then the neighbors together use at most $1/2+C(1/\sqrt3)$. Otherwise both enlarge to caps, and the same upper bound follows from Section 1. In fact $1/2-C(\sin t)$ is increasing and concave on $[0,\pi/2]$ with zero initial value, so the sum of losses is at least the loss at $\theta/2$. This suffices since $C(1/\sqrt3)<0.224$.
+
+For $s<1$, choose the wedge whose line realizes $s$ and write its thresholds as $-a,b$. Denote by $q$ the first plane distance of the other neighbor. We claim
+
+$$
+ b\le \frac53 a+\sqrt{8/3}\,q. \tag{1}
+$$
+
+If $a\ge s/\sqrt3$ this follows from the formula for $d=s$, including $s=0$. Otherwise
+
+$$
+ q\ge\frac1{\sqrt3}\sqrt{s^2-a^2}-\sqrt{2/3}\,a.
+$$
+
+Indeed this is immediate if $q\ge s/\sqrt3$. In the remaining case take the sine of the bound on the second angle from Section 1. Substituting in $b\le a/3+\sqrt{8/9}\sqrt{s^2-a^2}$ proves (1).
+
+### 1.3. Pay for the extra coverage
+
+Let $M(z)$ denote the volume fraction cut by thresholds $-z,5z/3$ for these normals, zero for $z\ge1$. Put $z=a+(\sqrt{24}/5)q$. By (1) the second threshold of $M(z)$ is at least $b$. Allowing the first threshold to increase from $-z$ to $-a$ adds no more than the whole slice between these planes, of fraction at most $C(0)-C(q)$, since $z-a\le q$ and slice area decreases with distance from the center. The other neighbor has fraction at most $C(q)$. Adding gives
+
+$$
+ V_1+V_2\le M(z)+1/2 .
+$$
+
+Thus moving the second neighbor away may let the first one cover more of the ball, but their combined gain above $M(z)$ is bounded by one hemisphere.
+
+### 1.4. A single variable estimate for $M$
+
+At coordinate $n_1\cdot x=-u$ for $z\le u\le1$, the disk radius is $\sqrt{1-u^2}$. In transverse coordinates the second inequality cuts at $(5z-u)/\sqrt8$ measured from its center. Start with half the disk. For $u\le5z$ bound the added strip by its width times the diameter, using $\sqrt{1-u^2}\le1-u^2/2$. For $5z<u\le4/5$ the strip lost has chord length at least 1 throughout, since $1-u^2-(u-5z)^2/8\ge1/4$. Ignore any further losses. Dividing by $4\pi/3$ gives
+
+$$
+ M(z)\le \frac{C(z)}2+
+ \frac{3}{2\pi\sqrt8}\int_z^{\min(5z,1)} (5z-u)(1-u^2/2)\,du
+ -\frac{3}{8\pi\sqrt8}(4/5-5z)_+^2 .
+$$
+
+For $z\ge1/2$, $M(z)\le C(1/2)<0.224$. The checker covers $[0,1/2]$ by 5,000 intervals. In each it takes the lower endpoint for $C$ and for the integral's lower limit, the upper endpoint for every other occurrence of $z$. Increasing the coefficient of the positive term to $0.16882$ and decreasing the subtracted coefficient to $0.04220$ gives $M(z)<0.224$. Hence the centered wedge and two neighbors together use less than $0.195914+0.224+1/2<0.92$.
 
 ## 2. Area of a displaced wedge
 
@@ -64,52 +130,103 @@ $$
 
 The interchange is valid first for $z<1$, with continuous integrands. The final formula extends to $z=1$ by bounded convergence and continuity of spherical area. We have $\sum_i |a_i b_i|\le1$. A centered wedge simply has constant area fraction. A cap at plane distance $d\le s$ has fraction $(1-d/s)/2$.
 
-## 3. The finite shell tests
+## 3. Four and five pieces
 
-For each remaining pair $(c,w)$ with $c+w\le5$, the checker specifies an inner radius $h$ and sample radii $r_i\in[h,1]$ with positive normalized weights $p_i$. Set $a'_i=\tfrac32(1-h^2)r_i p_i$. Use the signed functional
-
-$$
- L(f)=\int_h^1 3s^2 f(s)\,ds-\sum_i a'_i f(r_i),
- \qquad J_j=L((h/s)^j).
-$$
-
-The void fraction is at least $L(D)$ because $D$ is nonnegative. By construction $J_1=0$.
-
-**Near case.** All cap planes and wedge edges are within $h$ of the origin. Section 2 applies on the whole shell. Constants contribute $(1-c/2-w\alpha)J_0$, and all linear terms cancel. To bound the rest, set
+We show that for at most $1,2,3,4,5$ pieces, respectively, the uncovered volume fractions in a unit ball are at least
 
 $$
- K(v)=L\left(\frac{(h/s)^2}{1+\sqrt{1-(1-v^2)(h/s)^2}}\right),\qquad 0\le v\le1 .
+  (\delta_1,\delta_2,\delta_3,\delta_4,\delta_5)=
+  (0.804,\ 0.304,\ 0.08,\ 0.0036,\ 0.00031).
 $$
 
-In the last integral of Section 2 take $1-v^2=\lambda_i(u)(d/h)^2$. The remaining factor $(d/h)^2$ is at most 1. The sum of the absolute coefficients is at most $1/(2\pi)$ per displaced wedge. Thus the void fraction is at least
+Sections 1 and 2 describe the setting. We will also use the single-piece estimate (4), proved independently in Sections 4.1–4.3 below. It does not depend on this induction.
+
+### 3.1. Order the pieces by nearest distance
+
+Use induction for $n=4,5$. Assume a configuration of at most $n$ pieces leaves volume fraction less than $\delta_n$. It must have exactly $n$ pieces by the previous bound. Order the other $n-1$ pieces by distance from the origin after setting aside the centered wedge. Ties may be broken arbitrarily. The following parameters are rational.
+
+| $n$ | $t_1,\ldots,t_{n-1}$ | $h$ | $l$ | $(r_i,p_i)$ |
+|---|---|---|---|---|
+| 4 | 0.165, 0.228, 0.356 | 0.81 | 0.66 | (0.775, 0.251), (0.8, 0.42) |
+| 5 | 0.073, 0.101, 0.158, 0.442 | 0.56 | 0.45 | (0.7012, 0.84) |
+
+Piece $j$ in the ordering must enter the open ball of radius $t_j$. Otherwise that ball contains at most $j$ positive-volume pieces, forcing at least $\delta_j t_j^3\ge\delta_n$ in units of the full ball volume. In particular every piece meets the ball of radius $h$.
+
+### 3.2. A cap or a distant edge line
+
+If any neighbor is a cap or has its edge line farther than $h$, restrict to radius $h$. In the latter case replace that wedge by a cap as in GEK Lemma 4.2. Here are details to account for the other pieces. If one of the two defining planes does not cut this ball or is redundant, the wedge is already a cap there. Otherwise the two plane disks are disjoint, since the edge misses. Both disks must have relative interior on the boundary of the surviving wedge, so the two regions excluded by its planes inside the ball are disjoint. Retain the exclusion containing the origin in its closure, and fill the opposite excluded region. Any other piece lies on just one side, since its connected interior is disjoint from the wedge. Delete pieces swallowed by the enlargement. The centered wedge stays because its closure contains zero.
+
+This cannot remove any piece in the configuration under consideration. If it did, the void in the original ball would be at least the void in the enlarged configuration at radius $h$, at least $\delta_{n-1} h^3>\delta_n$. The cap in the new configuration thus has some original rank $j$, with plane distance at most $t_j$. All other pieces retain their proximity bounds, without reordering.
+
+Use units of $h$ and the quantity $Q=F-2V/3$ of Section 4. The cap has score at least $(1-(t_j/h)^3)/6$. For every possible cap rank the verifier checks
 
 $$
- (1-c/2-w\alpha)J_0-\frac{w-1}{2\pi}\max_{0\le v\le1}|K(v)|.
+ \alpha/3+\frac{1-(t_j/h)^3}{6}
+ +\sum_{i\ne j}\max\{0,\min(0.0648,E(t_i/h))\}
+ >1/3+\frac{2\delta_n}{3h^3}.
 $$
 
-The checker takes the worse endpoint of the enclosure for $\alpha$, according to the sign of $J_0$.
+By (4) the left side bounds the score sum from below. The assumed small void and Section 4's first inequality bound it from above by the right side. This excludes the case.
 
-**Enclosing a continuum of poses.** Write $q_l(v)=\sqrt{1-l+lv^2}$ and $f(q)=q+1/(1+q)$. The shell integral can be evaluated explicitly. Rationalize the integrand and integrate $3s\sqrt{s^2-(1-v^2)h^2}$ to obtain, with the endpoint $v=1$ understood by continuity,
+### 3.3. All edge lines within $h$
 
-$$
- \frac{K(v)}{h^2}
- =f(q_{h^2}(v))-h f(v)
-   -\sum_i\frac{a'_i}{r_i^2}\frac{1}{1+q_{(h/r_i)^2}(v)} .
-$$
-
-Each outer function $f(q)$ or $1/(1+q)$ has first derivative bounded in absolute value by 1 and second derivative by 2 on $[0,1]$. Also $|q_l'|\le1$. For $l<1$, $q_l''=l(1-l)/q_l^3\le l/\sqrt{1-l}$. For $l=1$ use $q_l(v)=v$ and second derivative zero. Summing the absolute coefficients times $2+\sup|q_l''|$ gives a second derivative bound $M$ for $K/h^2$.
-
-The grid is $v=j/N$ with $N=16384$. Between neighboring nodes the error from linear interpolation is at most $M/(8N^2)$ by the two-point interpolation remainder. At each node integer square root gives $\lfloor Tq_l\rfloor$ for $T=10^{15}$. For a term with coefficient $c$, using the rounded argument and then flooring the signed value in units of $1/T$ costs at most $(|c|+1)/T$. The checker adds these errors and the interpolation remainder to the maximum absolute grid value, then multiplies by $h^2$. Thus no possible offset or orientation is omitted.
-
-**Far case.** Restrict to the concentric ball of radius $h$. A far cap disappears. If a wedge edge is farther than $h$, its two boundary planes have disjoint cuts inside the small ball. A nonempty surviving wedge can be enlarged to a cap without losing any covered volume, as in GEK Lemma 4.2. To see this for two active planes, the two portions excluded by the planes are disjoint caps inside the small ball. Retain the exclusion on the side containing the origin, allowing equality on its boundary, and fill the opposite excluded cap. Every other piece has connected interior disjoint from the wedge interior, so it lies on just one of these sides. Discard pieces swallowed by the enlargement. The centered wedge stays, since its closure contains zero. A redundant plane can simply be dropped. Only one such operation is needed.
-
-After rescaling there are fewer pieces with no more wedges, or the same number with fewer wedges. The computed lower bound is $h^3$ times the smallest bound over these earlier cases. The code takes the smaller of the near and far estimates. This covers arbitrary continuous offsets and orientations with no discretization of poses.
-
-For at most $1,2,3,4,5$ pieces, respectively, the resulting void fractions exceed or equal
+For one wedge write $F_r$ for its covered area fraction of the sphere of radius $r$ and $V_r$ for its volume inside radius $r$ **divided by the volume of the unit ball**. Use the test
 
 $$
- (0.804,\ 0.304,\ 0.006502,\ 0.000747,\ 0.00007843).
+ J=V_1-V_l-\sum_i p_i F_{r_i},\qquad K=1-l^3-\sum_i p_i.
 $$
+
+The centered wedge contributes $\alpha K$. Since uncovered surface fractions are nonnegative, the whole ball's void fraction is at least $K-\sum J$ where the sum now ranges over all pieces. The checker proves the following upper bounds on $J$ for the ranked neighbors, expressed in millionths.
+
+| $n$ | Rank 1 | Rank 2 | Rank 3 | Rank 4 |
+|---|---:|---:|---:|---:|
+| 4 | 8850 | 9100 | 10700 | |
+| 5 | 13580 | 13600 | 13730 | 14075 |
+
+Subtracting the sum of each row in actual units from $(1-\alpha)K$ gives more than $\delta_n$. This concludes the induction once the table is proved.
+
+### 3.4. Formulas valid for the whole search region
+
+A wedge has inequalities $n_1\cdot X\le x$, $n_2\cdot X\le y$, with $n_1\cdot n_2=-1/3$. Order them with $x\le y$. Because the origin is outside the interior and the wedge meets the specified ball, $-t_j\le x\le0$. Because the line distance is at most $h$ we have $|y|\le h$ and $9(x^2+y^2)+6xy\le 8h^2$ by the inverse Gram matrix. Rotating the whole wedge about the origin leaves $J$ invariant, so these two thresholds suffice.
+
+With $|x|,|y|<r$ put $H=r^2-x^2$, $L=r^2-y^2$. Let $\operatorname{ac}$ be arccosine with argument clipped to $[-1,1]$. Define
+
+$$
+ b=\operatorname{ac}\frac{-x-3y}{\sqrt{8H}},\quad
+ c=\operatorname{ac}\frac{-y-3x}{\sqrt{8L}},\quad
+ g=\operatorname{ac}\frac{-r^2-3xy}{3\sqrt{HL}},\qquad
+ B(v)=v-\sin v\cos v .
+$$
+
+Then
+
+$$
+ \begin{aligned}
+ 2\pi F_r &= \pi-g+(xb+yc)/r,\\
+ 2\pi V_r &= r^3(2\pi F_r)+(xH B(b)+yL B(c))/2,\\
+ 2\pi\,\partial_x F_r &= b/r,\qquad
+ 2\pi\,\partial_x V_r=3H B(b)/2.
+ \end{aligned}
+$$
+
+Swap $x,y$ for the other partials. To see the area formula when the two circles cross, apply Gauss–Bonnet on the sphere. The two latitude arcs have half-angles $b,c$ by direct projection. Their signed geodesic curvature integrals are $-2xb/r,-2yc/r$ for the retained sides. The two exterior turns are each $g$ by the dot product of the outward normals projected onto the tangent plane. Subtract these curvature and turn terms from $2\pi$ to get the solid angle. With no crossings the formula reduces by clipping to the empty set, one cap, or the sphere minus two disjoint excluded caps. In the first case $b=c=0,g=\pi$, in the second $b,c$ are $0,\pi$ in some order and $g=0$, and in the third $b=c=g=\pi$. Tangencies follow by continuity.
+
+The volume formula is the divergence theorem for the field $X$ with divergence 3. The two planar areas are circular segments $H B(b)$ and $L B(c)$ with signed distances $x,y$. The derivatives follow from the area within a latitude strip and the area of a planar slice. If either threshold is at most $-r$ the intersection has zero volume and surface fraction. A threshold at least $r$ drops out, leaving the cap formulas or the full ball. Derivatives need hold only almost everywhere on segments parallel to the axes. Both measures are Lipschitz in each threshold by the full strip and disk bounds. The formulas for the $x$ derivatives when $|x|<r$ apply also when $|y|\ge r$ by the same clipping of $b$.
+
+### 3.5. Certification of the table
+
+The routine `prove` visits closed rectangles in $(x,y)$. Each column checks the additional strip from the preceding $t$ to the new $t$, beginning at zero, in the coordinate $-x$. The bounds are nondecreasing, so earlier strips are covered as well. Rectangles are trimmed using $x\le y$. For $x\le0$ the lower bound on $xy$ is the lesser of the two products at the top corners. Together with separate lower bounds on the squares this permits rejecting rectangles entirely outside the line-distance ellipse.
+
+At each surviving rectangle evaluate $2\pi J$ at a central grid point. Bound both partial derivatives throughout the rectangle and add the maximum possible increase along the two coordinate segments from that point. If the upper bound does not yet pass, split the longer coordinate and repeat on both closed halves. Open gaps between grid points are covered by the derivative bounds. An unresolved rectangle below the minimum subdivision size causes rejection.
+
+For the $x$ partial intersect the $x$ interval with $[-r,r]$. The function $B$ is increasing because $B'(v)=2\sin^2 v$. Evaluate the lower and upper angle bounds by maximizing and minimizing the cosine argument for $b$. For a positive numerator its maximum uses the smallest denominator, and for a negative numerator its maximum uses the largest. The minimum follows the reverse rule. Using the full range of $H$ with these bounds encloses both derivatives. Include zero if the interval touches the exterior. When the denominator bound is zero, use the appropriate clipped endpoint according to sign, including zero angle for a zero numerator in the lower bound. The $y$ partial is handled symmetrically.
+
+**Integer rounding.** Coordinates use units of $1/C$, $C=10^8$, so every input endpoint and probe radius is exact. Angles, $2\pi$ times the measures, and their scaled derivative bounds use units of $1/S$, $S=10^{12}$. The integer PI differs from $\pi S$ by less than 1 as checked via the alternating series in the program.
+
+- For an unclipped cosine $n/\sqrt m$, compute the acute reference angle from an arctangent of the smaller of $\sqrt{m-n^2}/|n|$ and its reciprocal. Square roots and divisions round this argument down within one unit using integer square root. The zero numerator and the clipped cases are treated directly.
+- The arctangent table on $k/32$ is computed with 24 terms, after subtracting $\pi/4$ by the addition formula if the argument exceeds $1/2$. The omitted term is below one unit, so the rounded table error is below 3 units. The residual tangent after subtracting the closest lower tabulated angle has size at most $1/32$. It is rounded down within one unit. The degree-7 alternating series has error at most $S/(9\cdot32^9)<1$ in scaled units. Rounding its squared argument costs less than one further unit because the polynomial in that square has derivative bounded by 1 there. The three integer term divisions cost at most three units. Using the unit Lipschitz bound for arctangent and allowing for quadrant changes gives less than 20 units total.
+- For an unclipped argument, $\sin b\cos b=n\sqrt{m-n^2}/m$. The rounded radical and signed integer division together cost at most two units since $|n|/m\le1$. Thus 25 units cover the angle or segment factor. Derivative endpoints are padded by 100 units before scaling by the remaining nonnegative factors. All subsequent divisions for bounds round outwards, including when a signed term is subtracted.
+- Each surface value costs less than 80 units from the formula since $|x|/r,|y|/r\le1$. Each solid value costs less than 110 since $r\le1$ and the coefficients of the two segment factors have absolute value at most $1/2$ each. Two solid values and the surface samples with total weight below 1, plus integer divisions, are covered by the added 1,000 units. The final comparison uses PI minus one as a lower bound on $\pi S$.
 
 ## 4. A joint bound on surface coverage and volume
 
@@ -219,15 +336,15 @@ Consequently the value is always at least $\min(Q_*(a),0.0648)$, using Section 4
 Take a ball of radius $R$ cut only by wedges and caps, with one centered wedge. Use units of $R$. Put
 
 $$
- (t_1,\ldots,t_5)=(0.0341,0.0471,0.1696,0.3489,0.7394),
- \quad \varepsilon=0.0000317,\quad \eta=0.0017 .
+ (t_1,\ldots,t_5)=(0.0548,0.0758,0.1182,0.3323,0.7524),
+ \quad \varepsilon=0.000132,\quad \eta=0.0028 .
 $$
 
 Write $U(s)$ for the void volume in the ball of radius $s$ divided by the volume of the **unit** ball. Suppose $U(t_5)<\varepsilon$. More than $j$ pieces must meet the open ball of radius $t_j$ for each $j=1,\dots,5$. Otherwise the at-most-$j$ bound $\delta_j$ of Section 3 would give $U(t_j)\ge\delta_j t_j^3\ge\varepsilon$. Starting with the centered wedge, select one new piece at each radius. These six pieces have total $Q$ at least
 
 $$
  \alpha/3+\sum_{j=1}^5\min(0.0648,E(t_j))
- >1/3+0.0011699>1/3+2\eta/3.
+ >1/3+0.0019178>1/3+2\eta/3.
 $$
 
 Every other piece contributes nonnegatively. The upper bound at the start of Section 4 forces $U(1)>\eta$. With $\lambda=\varepsilon/\eta$ we have in either case
@@ -395,12 +512,12 @@ $$
  M=2(1-\lambda)\rho_*/g_s+2\lambda R_*/g_l .
 $$
 
-Integrate (6) in original units over edge points and exchange the integrals. All sets are measurable, with finitely many levels. The void in the $R_*$-neighborhood of the edges has volume at least $NS\varepsilon(4\pi/3)/M$. Dividing by the occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio. The corresponding fraction of all space that must be empty, $\beta/(1+\beta)$, is greater than $0.0000005$.
+Integrate (6) in original units over edge points and exchange the integrals. All sets are measurable, with finitely many levels. The void in the $R_*$-neighborhood of the edges has volume at least $NS\varepsilon(4\pi/3)/M$. Dividing by the occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio. The corresponding fraction of all space that must be empty, $\beta/(1+\beta)$, is greater than $0.000002$.
 
 For an infinite packing take the finite subfamily meeting a ball of radius $L$. Finiteness follows from positive volume and bounded diameter. Its whole volume and all the void charged for this subfamily lie inside radius $L+1+R_*$. Only emptiness relative to the finite subfamily is needed for this comparison. Thus the original occupied volume inside radius $L$ is at most the enlarged ball's volume divided by $1+\beta$. The enlargement factor tends to 1 uniformly in the center. The same argument works for cubes. Taking the upper limit and supremum gives the claimed upper bound.
 
 ## 6. Reproduction and rounding
 
-The small-shell test measures were selected by floating-point optimization. The verifier takes these as rational witnesses and checks them against the entire kernel domain with interpolation error included. It then checks the derivative estimates, the five radii, the joint surface and volume inequality, the three-plane cases, every trimming level, both multiplicity estimates and the final ratio. The only transcendental constants used numerically are enclosed by alternating series for Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$ and cosine at the two test angles. Square roots are bounded by integer square roots or by squaring nonnegative bounds. The upper endpoint is rounded outward.
+I selected the test measures by floating-point numerical optimization. The verifier takes them as rational witnesses and checks the two-variable inequalities over the entire threshold regions. It then checks the derivative estimates, the five radii, the joint surface and volume inequality, the three-plane cases, every trimming level, both multiplicity estimates and the final ratio. In addition to the arctangent calculation of Section 3.5, I use alternating series for Machin's formula $\pi=16\arctan(1/5)-4\arctan(1/239)$ and cosine at the two test angles. Square roots are bounded by integer square roots or by squaring nonnegative bounds. The upper endpoint is rounded outward.
 
 The program checks the arithmetic. The continuum arguments, geometry and passage to arbitrary packings require mathematical review.
