@@ -1,31 +1,18 @@
 import Mathlib
 
 /-!
-# A uniform polynomial starting range for simultaneous squarefree almost primes
+# A polynomial threshold for simultaneous squarefree almost primes
 
 Source: https://mathoverflow.net/questions/163405 (112358)
 Credit: @asternberg
 
-The question allows a similar almost-prime result. We give a finite
-lower estimate with all dependence on the coefficients visible. The
-number of allowed prime factors grows with k. No optimization of the
-Heath-Brown sieve weights is intended.
-
-Use the standard preliminary progression avoiding primes ≤ k. Thus
-the forms in the theorem are the positive linear functions of the new
-variable after the substitution. The shifts, congruences, sieve limit,
-block length and number of allowed factors may all vary. The condition
-on cross products makes a common prime above y impossible. U bounds
-the square root of every value in the block.
-
-For example write B=k!. For admissible shifts |bᵢ|≤M, choose a residue
-r modulo B avoiding all small primes and add a multiple of B to make
-M ≤ r < M+B. Use Aᵢ=B and bᵢ+r as intercepts. Take a block length X,
-D=2(E(k)+1), y=floor(X^(1/D)), R=2D and U=ceil(sqrt(2BX)).
-It suffices to have y ≥ B(2M+B) and X sufficiently large in k. The
-subtracted terms are o(X/log(X)^k), uniformly, giving a polynomial
-threshold in M. The explicit finite product bound also permits using
-a numerical cutoff without asymptotics.
+For k nonproportional admissible integral linear forms with positive
+leading coefficients and all coefficients bounded in absolute value by M,
+the count up to x is at least c(k) x / (log x)^k once x is at least
+C(k) (M+1)^(3(E(k)+4)). The product is squarefree and each factor has
+at most E(k)+5 prime factors. The question explicitly allows analogous
+results. These constants are not optimized. The special case of unit
+slopes permits arbitrary distinct admissible shifts of either sign.
 -/
 
 namespace OMA.S_mo_163405
@@ -49,13 +36,32 @@ def admissible (A B : Fin k → ℕ) (X y U R : ℕ) :=
   (∀ p : ℕ, p.Prime → k < p → ∀ i, p ∣ A i → ¬p ∣ B i) ∧
   (∀ i, val A B i X ≤ U^2 ∧ val A B i X ≤ y^R)
 
-theorem main :
-    ∀ k : ℕ, 0 < k → ∃ c : ℝ, 0 < c ∧
-      ∀ y : ℕ, 2 ≤ y → k ≤ y →
-        c / (log (y:ℝ))^k ≤ V k y ∧
-        ∀ (A B : Fin k → ℕ) (X U R : ℕ), y ≤ U → admissible A B X y U R →
-          (X:ℝ)/2 * V k y - (y:ℝ)^(E k) - k*((X:ℝ)/y + U) ≤
-            ((good A B X R).card:ℝ) := by
+/-- The original affine forms, with arbitrary signed shifts. -/
+def form (a : Fin k → ℕ) (b : Fin k → ℤ) (i : Fin k) (n : ℕ) : ℤ :=
+  (a i : ℤ) * n + b i
+
+/-- Count positive arguments up to x. All individual values must be positive.
+The product is squarefree, so counting distinct prime factors here is the
+same as counting prime factors with multiplicity. -/
+def solutions (a : Fin k → ℕ) (b : Fin k → ℤ) (x R : ℕ) :=
+  (Icc 1 x).filter fun n =>
+    (∀ i, 0 < form a b i n) ∧
+    Squarefree (∏ i, (form a b i n).toNat) ∧
+    ∀ i, (form a b i n).toNat.primeFactors.card ≤ R
+
+/-- A simultaneous local obstruction is forbidden at each prime. -/
+def localCondition (a : Fin k → ℕ) (b : Fin k → ℤ) : Prop :=
+  ∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ i, ¬ (p : ℤ) ∣ form a b i n
+
+/-- The constants depend only on k. A polynomial of degree 3(E(k)+4)
+in the height of the forms is a sufficient starting threshold. -/
+theorem main : ∀ k : ℕ, 0 < k →
+    ∃ C : ℕ, 0 < C ∧ ∃ c : ℝ, 0 < c ∧
+    ∀ (M x : ℕ) (a : Fin k → ℕ) (b : Fin k → ℤ),
+      (∀ i, 0 < a i ∧ a i ≤ M ∧ (b i).natAbs ≤ M) →
+      (∀ i j, i ≠ j → (a i : ℤ) * b j ≠ (a j : ℤ) * b i) →
+      localCondition a b → C * (M+1) ^ (3 * (E k + 4)) ≤ x →
+      c * (x : ℝ) / (log (x : ℝ))^k ≤ (solutions a b x (E k + 5)).card := by
   sorry
 
 end

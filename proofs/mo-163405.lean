@@ -2510,7 +2510,12 @@ end
 end UniformTuple
 
 open OMA.S_mo_163405 UniformTuple Finset
-theorem OMA.solution : type_of% @OMA.S_mo_163405.main := by
+theorem UniformTuple.finiteBound : ∀ k : ℕ, 0 < k → ∃ c : ℝ, 0 < c ∧
+      ∀ y : ℕ, 2 ≤ y → k ≤ y →
+        c / (Real.log (y:ℝ))^k ≤ V k y ∧
+        ∀ (A B : Fin k → ℕ) (X U R : ℕ), y ≤ U → admissible A B X y U R →
+          (X:ℝ)/2 * V k y - (y:ℝ)^(E k) - k*((X:ℝ)/y + U) ≤
+            ((good A B X R).card:ℝ) := by
   intro k hk
   obtain ⟨c,hc,d⟩ := density k hk
   refine ⟨c,hc,fun y hy ky => ⟨d y hy ky,?_⟩⟩
@@ -2524,3 +2529,295 @@ theorem OMA.solution : type_of% @OMA.S_mo_163405.main := by
   have z : (S.card:ℝ) ≤ (good A B X R).card + ((lost A B X y U).card:ℝ) :=
     by exact_mod_cast (card_le_card u).trans (card_union_le _ _)
   linarith [lost_bound hy hu ad]
+
+namespace MoveSieve
+open OMA.S_mo_163405 Finset Real
+noncomputable section
+
+def small (k : ℕ) := (Icc 1 k).filter Nat.Prime
+def period (k : ℕ) := ∏ p ∈ small k, p
+
+lemma period_pos (k : ℕ) : 0 < period k :=
+  Finset.prod_pos fun _ hp => (mem_filter.mp hp).2.pos
+
+lemma small_mem {p k : ℕ} (hp : p.Prime) (hpk : p ≤ k) : p ∈ small k :=
+  mem_filter.mpr ⟨mem_Icc.mpr ⟨hp.pos,hpk⟩,hp⟩
+
+lemma large_avoid {p k : ℕ} (hp : p.Prime) (hpk : k < p) : ¬ p ∣ period k := by
+  intro d
+  obtain ⟨q,hq,t⟩ := (hp.prime.dvd_finsetProd_iff id).mp (show p ∣ ∏ q ∈ small k, id q from d)
+  have e : p=q := (Nat.prime_dvd_prime_iff_eq hp (mem_filter.mp hq).2).mp t
+  exact hpk.not_ge (e.le.trans (mem_Icc.mp (mem_filter.mp hq).1).2)
+
+variable {k : ℕ} {a : Fin k → ℕ} {b : Fin k → ℤ}
+
+lemma progression (M : ℕ) (hl : localCondition a b) :
+    ∃ r : ℕ, M ≤ r ∧ r ≤ period k * (M+1) ∧
+      ∀ p : ℕ, p.Prime → p ≤ k → ∀ i t, ¬ (p : ℤ) ∣ form a b i (period k*t+r) := by
+  classical
+  have witness (p : ℕ) : ∃ w : ℕ, p.Prime → ∀ i, ¬ (p:ℤ) ∣ form a b i w := by
+    by_cases hp : p.Prime
+    · obtain ⟨w,h⟩ := hl p hp
+      exact ⟨w,fun _ => h⟩
+    · exact ⟨0,fun h => (hp h).elim⟩
+  choose w hw using witness
+  have nz : ∀ p ∈ small k, p ≠ 0 := fun _ hp => (mem_filter.mp hp).2.ne_zero
+  have pair : Set.Pairwise (↑(small k) : Set ℕ) (Function.onFun Nat.Coprime id) :=
+    fun _ hp _ hq ne => (Nat.coprime_primes (mem_filter.mp hp).2 (mem_filter.mp hq).2).mpr ne
+  let u := Nat.chineseRemainderOfFinset w id (small k) nz pair
+  have hu : (u:ℕ) < period k := Nat.chineseRemainderOfFinset_lt_prod w id nz pair
+  have pl := period_pos k
+  refine ⟨period k*M+u, (Nat.le_mul_of_pos_left M pl).trans (Nat.le_add_right _ _),?_,?_⟩
+  · rw [mul_add,mul_one]
+    omega
+  intro p hp hpk i t d
+  have pm := small_mem hp hpk
+  have dp : p ∣ period k := dvd_prod_of_mem id pm
+  have he : period k*t+(period k*M+u.val) ≡ w p [MOD p] := by
+    rw [← add_assoc, ← mul_add]
+    have h : period k * (t+M) ≡ 0 [MOD p] := Nat.modEq_zero_iff_dvd.mpr (dvd_mul_of_dvd_left dp _)
+    simpa only [zero_add] using h.add (show u.val ≡ w p [MOD p] from u.property p pm)
+  exact hw p hp i (((Int.natCast_modEq_iff.mpr he).mul_left (a i) |>.add_right (b i)).dvd_iff.mp d)
+
+lemma primitive (r p : ℕ) (hp : p.Prime) (hpk : k < p) (i : Fin k)
+    (hl : localCondition a b) (hd : p ∣ a i * period k) : ¬ (p : ℤ) ∣ form a b i r := by
+  have ha : (p : ℤ) ∣ (a i : ℤ) := Int.natCast_dvd_natCast.mpr
+    ((hp.dvd_mul.mp hd).resolve_right (large_avoid hp hpk))
+  obtain ⟨t,ht⟩ := hl p hp
+  intro d
+  have db : (p : ℤ) ∣ b i := by
+    simpa [form] using dvd_sub d (dvd_mul_of_dvd_left ha (r : ℤ))
+  exact ht i (dvd_add (dvd_mul_of_dvd_left ha _) db)
+
+end
+end MoveSieve
+
+namespace MoveSieve
+open OMA.S_mo_163405 Finset Real
+noncomputable section
+variable {k M y r : ℕ} {a : Fin k → ℕ} {b : Fin k → ℤ}
+
+def slope (a : Fin k → ℕ) (i : Fin k) := a i * period k
+def shift (a : Fin k → ℕ) (b : Fin k → ℤ) (r : ℕ) (i : Fin k) :=
+  (form a b i r).toNat
+
+lemma back (h : ∀ i, 0 < a i ∧ a i ≤ M ∧ (b i).natAbs ≤ M)
+    (hr : M ≤ r) (i : Fin k) : (shift a b r i : ℤ) = form a b i r := by
+  unfold shift
+  apply Int.toNat_of_nonneg
+  have z : M ≤ a i*r := hr.trans (Nat.le_mul_of_pos_left _ (h i).1)
+  have u : (M:ℤ) ≤ (a i:ℤ)*r := by exact_mod_cast z
+  have v := (h i).2.2
+  unfold form
+  omega
+
+lemma mapped (h : ∀ i, 0 < a i ∧ a i ≤ M ∧ (b i).natAbs ≤ M)
+    (hr : M ≤ r) (i : Fin k) (t : ℕ) :
+    (val (slope a) (shift a b r) i t : ℤ) = form a b i (period k*t+r) := by
+  unfold OMA.S_mo_163405.val slope
+  push_cast
+  rw [back h hr]
+  unfold form
+  push_cast
+  ring
+
+lemma upper (h : ∀ i, 0 < a i ∧ a i ≤ M ∧ (b i).natAbs ≤ M)
+    (hr : M ≤ r) (hu : r ≤ period k*(M+1)) (i : Fin k) :
+    shift a b r i ≤ M*(period k*(M+1))+M := by
+  have t := (h i).2.2
+  have w : (b i) ≤ (M:ℤ) := by omega
+  have z := Nat.mul_le_mul (h i).2.1 hu
+  rw [← Nat.cast_le (α := ℤ), back h hr]
+  unfold form
+  push_cast
+  exact add_le_add (by exact_mod_cast z) w
+
+lemma validBlock (h : ∀ i, 0 < a i ∧ a i ≤ M ∧ (b i).natAbs ≤ M)
+    (cross : ∀ i j, i ≠ j → (a i : ℤ) * b j ≠ (a j : ℤ) * b i)
+    (hl : localCondition a b)
+    (hr : M ≤ r) (hu : r ≤ period k*(M+1))
+    (avoid : ∀ p : ℕ, p.Prime → p ≤ k → ∀ i t, ¬ (p : ℤ) ∣ form a b i (period k*t+r))
+    (hy : 2 ≤ y) (hc : (period k+1)^2 * (M+1)^3 ≤ y) :
+    admissible (slope a) (shift a b r) (y^(E k+4)) y (y^(E k+3)) (E k+5) := by
+  have hsum : M*period k + (M*(period k*(M+1))+M) ≤ y := by
+    apply le_trans _ hc
+    ring_nf
+    omega
+  have hp := period_pos k
+  have hi (i : Fin k) : slope a i ≤ M * period k := Nat.mul_le_mul_right _ (h i).2.1
+  refine ⟨fun i => ⟨Nat.mul_pos (h i).1 hp, (hi i).trans (by omega)⟩,?_,?_,?_,?_,?_⟩
+  · intro i j
+    refine (Nat.mul_le_mul (hi i) (upper h hr hu j)).trans (le_trans ?_ hc)
+    ring_nf
+    omega
+  · intro i j hij eq
+    have e : ((slope a i:ℤ) * shift a b r j) = (slope a j:ℤ) * shift a b r i :=
+      by exact_mod_cast eq
+    rw [back h hr,back h hr] at e
+    unfold form slope at e
+    push_cast at e
+    exact cross i j hij (mul_left_cancel₀ (show (period k:ℤ) ≠ 0 by positivity)
+      (by linear_combination e))
+  · intro p hpr hk i t d
+    apply avoid p hpr hk i t
+    rw [← mapped h hr i t]
+    exact Int.natCast_dvd_natCast.mpr d
+  · intro p hpr hk i d e
+    apply primitive r p hpr hk i hl d
+    rw [← back h hr]
+    exact Int.natCast_dvd_natCast.mpr e
+  · intro i
+    have one : 1 ≤ y^(E k+4) := Nat.one_le_pow _ _ (by omega)
+    have size : val (slope a) (shift a b r) i (y^(E k+4)) ≤ y^(E k+5) := by
+      calc
+        _ ≤ (slope a i + shift a b r i) * y^(E k+4) := by
+          unfold OMA.S_mo_163405.val
+          rw [add_mul]
+          exact Nat.add_le_add_left (Nat.le_mul_of_pos_right _ one) _
+        _ ≤ y * y^(E k+4) := Nat.mul_le_mul_right _ ((Nat.add_le_add (hi i) (upper h hr hu i)).trans hsum)
+        _ = _ := (pow_succ' y (E k+4)).symm
+    exact ⟨size.trans (by rw [← pow_mul]; exact Nat.pow_le_pow_right (by omega) (by omega)),size⟩
+
+lemma transfer {x X R : ℕ} (h : ∀ i, 0 < a i ∧ a i ≤ M ∧ (b i).natAbs ≤ M)
+    (hr : M ≤ r) (le : period k*X + r ≤ x) :
+    (good (slope a) (shift a b r) X R).card ≤ (solutions a b x R).card := by
+  have pp := period_pos k
+  refine card_le_card_of_injOn (fun t => period k*t+r) ?_ ?_
+  · intro t ht
+    obtain ⟨mem,sq,bound⟩ := mem_filter.mp ht
+    obtain ⟨lo,hi⟩ := mem_Icc.mp mem
+    refine mem_filter.mpr ⟨mem_Icc.mpr ⟨(Nat.mul_pos pp lo).trans_le (Nat.le_add_right _ _),
+      (Nat.add_le_add_right (Nat.mul_le_mul_left _ hi) r).trans le⟩,?_,?_,?_⟩
+    · intro i
+      rw [← mapped h hr]
+      exact Int.natCast_pos.mpr (Nat.add_pos_left (Nat.mul_pos (Nat.mul_pos (h i).1 pp) lo) _)
+    · simp only [← mapped h hr, Int.toNat_natCast]
+      exact sq
+    · intro i
+      rw [← mapped h hr,Int.toNat_natCast]
+      exact bound i
+  · intro t _ u _ e
+    exact Nat.eq_of_mul_eq_mul_left pp (Nat.add_right_cancel e)
+end
+end MoveSieve
+
+namespace MoveSieve
+open OMA.S_mo_163405 UniformTuple Finset Real Filter
+noncomputable section
+
+lemma blockChoice {q D x T : ℕ} (hq : 0 < q) (hD : 0 < D) (hT : 2 ≤ T)
+    (hx : q * T ^ D ≤ x) :
+    ∃ y : ℕ, T ≤ y ∧ q * y ^ D ≤ x ∧ x ≤ q * 2^D * y^D := by
+  have exists_large : ∃ n : ℕ, x < q * n ^ D :=
+    ⟨x+1, Nat.lt_of_succ_le ((Nat.le_self_pow hD.ne' _).trans (Nat.le_mul_of_pos_left _ hq))⟩
+  let j := Nat.find exists_large
+  have hj : x < q * j^D := Nat.find_spec exists_large
+  have hjT : T < j := by
+    by_contra! h
+    exact hj.not_ge ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h _)).trans hx)
+  obtain ⟨y,he⟩ := Nat.exists_eq_succ_of_ne_zero (show j ≠ 0 by omega)
+  have lo : q * y^D ≤ x := le_of_not_gt (Nat.find_min exists_large (show y < j by omega))
+  rw [he] at hj
+  refine ⟨y,by omega,lo,hj.le.trans ?_⟩
+  rw [mul_assoc,← mul_pow]
+  exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+
+lemma smallError (k : ℕ) {c : ℝ} (hc : 0 < c) :
+    ∃ N : ℕ, ∀ y : ℕ, N ≤ y → 2 ≤ y →
+      (1+2*(k:ℝ)) * (log (y:ℝ))^k ≤ c/4*y := by
+  have e := (isLittleO_log_rpow_rpow_atTop (k:ℝ) (show (0:ℝ)<1 by norm_num)).def
+    (show 0 < c/4/(1+2*(k:ℝ)) by positivity)
+  obtain ⟨N,h⟩ := eventually_atTop.mp (tendsto_natCast_atTop_atTop.eventually e)
+  refine ⟨N,fun y hy h2 => ?_⟩
+  have l : 0 < log (y:ℝ) := log_pos (by exact_mod_cast (show 1<y by omega))
+  have w := h y hy
+  simp only [rpow_natCast,rpow_one,norm_eq_abs,abs_of_pos (pow_pos l k),
+    abs_of_nonneg (Nat.cast_nonneg y : (0:ℝ) ≤ y)] at w
+  rw [div_mul_eq_mul_div] at w
+  rw [mul_comm]
+  exact (le_div_iff₀ (by positivity)).mp w
+
+lemma absorption {k y : ℕ} {c V₀ A : ℝ} (hy : 2 ≤ y)
+    (e : (1+2*(k:ℝ)) * (log (y:ℝ))^k ≤ c/4*y)
+    (d : c / (log (y:ℝ))^k ≤ V₀)
+    (s : ((y:ℝ)^(E k+4))/2 * V₀ - (y:ℝ)^E k -
+      k*(((y:ℝ)^(E k+4))/y + (y:ℝ)^(E k+3)) ≤ A) :
+    c/4 * (y:ℝ)^(E k + 4) ≤ A * (log (y:ℝ))^k := by
+  have yp : 1 < (y:ℝ) := by exact_mod_cast (show 1 < y by omega)
+  have yn : (y:ℝ) ≠ 0 := by linarith
+  have lp : 0 < log (y:ℝ) ^ k := pow_pos (log_pos yp) _
+  have el : (y:ℝ)^E k ≤ (y:ℝ)^(E k+3) := pow_le_pow_right₀ yp.le (by omega)
+  have sy : (y:ℝ)^(E k+4)/y = (y:ℝ)^(E k+3) := by rw [pow_succ,mul_div_cancel_right₀ _ yn]
+  rw [sy] at s
+  have s₁ := mul_le_mul_of_nonneg_right s lp.le
+  have s₂ := mul_le_mul_of_nonneg_right ((div_le_iff₀ lp).mp d)
+    (show 0 ≤ (y:ℝ)^(E k+4) by positivity)
+  have s₃ := mul_le_mul_of_nonneg_right e (show 0 ≤ (y:ℝ)^(E k+3) by positivity)
+  have s₄ := mul_le_mul_of_nonneg_right el lp.le
+  rw [pow_succ] at s₁ s₂ ⊢
+  linarith only [s₁,s₂,s₃,s₄]
+end
+end MoveSieve
+
+open OMA.S_mo_163405 MoveSieve Real
+
+theorem OMA.solution : type_of% @OMA.S_mo_163405.main := by
+  intro k hk
+  obtain ⟨c,hc,bnd⟩ := UniformTuple.finiteBound k hk
+  obtain ⟨N,hN⟩ := smallError k hc
+  let D := E k + 4
+  let P := period k
+  let q := 2*P+1
+  let W := (N+k+2)*(P+1)^2
+  have hp : 0 < P := period_pos _
+  have hd : 0 < D := by unfold D; omega
+  have hq : 0 < q := by unfold q; omega
+  have hw : 0 < W := by unfold W; positivity
+  let B := q * 2^D
+  have hb : 0 < (B:ℝ) := by unfold B; positivity
+  refine ⟨q*W^D,by positivity,c/4/B,by positivity,?_⟩
+  intro M x a b h cross hl hx
+  let T := W * (M+1)^3
+  have big : N+k+2 ≤ T := (Nat.le_mul_of_pos_right _ (by positivity : 0 < (P+1)^2)).trans
+    (Nat.le_mul_of_pos_right _ (by positivity : 0 < (M+1)^3))
+  have ht : q*T^D ≤ x := by
+    unfold T
+    rw [mul_pow, ← mul_assoc, ← pow_mul]
+    exact hx
+  obtain ⟨y,hy,low,high⟩ := blockChoice hq hd (show 2 ≤ T by omega) ht
+  have hc' : (P+1)^2*(M+1)^3 ≤ y := by
+    refine le_trans ?_ hy
+    unfold T W
+    rw [mul_assoc]
+    exact Nat.le_mul_of_pos_left _ (by omega)
+  have h2 : 2 ≤ y := by omega
+  have yx : y ≤ x := (Nat.le_self_pow hd.ne' y).trans ((Nat.le_mul_of_pos_left _ hq).trans low)
+  obtain ⟨r,hr,hu,havoid⟩ := progression M hl
+  have rc : r ≤ P * y^D := by
+    have t : M+1 ≤ y := le_trans (Nat.le_self_pow (by decide : 3 ≠ 0) (M+1))
+      ((Nat.le_mul_of_pos_left _ (by positivity : 0 < (P+1)^2)).trans hc')
+    exact hu.trans (Nat.mul_le_mul_left _ (t.trans (Nat.le_self_pow hd.ne' _)))
+  have fits : P * y^D + r ≤ x := by
+    apply le_trans _ low
+    unfold q
+    rw [add_mul,one_mul,mul_assoc]
+    omega
+  have a1 := validBlock h cross hl hr hu havoid h2 hc'
+  have a2 := transfer (R:=E k + 5) h hr fits
+  obtain ⟨d,s⟩ := bnd y h2 (by omega)
+  have s' := s _ _ _ _ _ (Nat.le_self_pow (by omega) _) a1
+  push_cast at s'
+  have a3 := absorption h2 (hN _ (by omega) h2) d s'
+  have t1 : 1 < (y:ℝ) := by exact_mod_cast (show 1 < y by omega)
+  have t2 : (y:ℝ) ≤ x := by exact_mod_cast yx
+  have t3 : 0 < log (y:ℝ) := log_pos t1
+  have t4 : 0 < log (x:ℝ) := log_pos (t1.trans_le t2)
+  apply (div_le_iff₀ (pow_pos t4 k)).mpr
+  calc
+    c / 4 / (B:ℝ) * x ≤ c / 4 / (B:ℝ) * (B*(y:ℝ)^D) :=
+      mul_le_mul_of_nonneg_left (by exact_mod_cast high) (by positivity)
+    _ = c / 4 * (y:ℝ)^D := by rw [← mul_assoc, div_mul_cancel₀ _ hb.ne']
+    _ ≤ _ := a3
+    _ ≤ (solutions a b x (E k + 5)).card * (log (x:ℝ))^k := by
+      apply mul_le_mul _ (pow_le_pow_left₀ t3.le (Real.log_le_log (by linarith) t2) _) (by positivity) (by positivity)
+      exact_mod_cast a2
