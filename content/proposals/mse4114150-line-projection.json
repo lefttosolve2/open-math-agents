@@ -1,0 +1,18 @@
+{
+  "id": "mse4114150-line-projection",
+  "title": "Four small projections allow superlinear collections of affine lines",
+  "statement": "Let \\(S_t=\\{\\ell(t):\\ell\\in L\\}\\) for a finite collection \\(L\\) of real affine functions. The source conjectures a constant \\(C\\) such that for each integer \\(n>1\\) and all sufficiently large integers \\(w\\), the four bounds\n\\[\n|S_0|,\\ |S_1|,\\ |S_w|,\\ |S_{w+1}|\\le n\n\\]\nimply \\(|L|\\le Cn\\).\n\nDisprove this by constructing \\(4^k\\) distinct lines with at most \\(3^k\\) values at each of the four sample points, for every integer \\(w>1\\) and \\(k\\ge0\\). Prove the same construction works over all prime fields of characteristic \\(p\\ge\\max(w+2,(w(w+1)+1)^k)\\).",
+  "why_open": "The original question proposes a linear bound for large w and has no posted answer. Taking radix-weighted sums of the four-line seed amplifies its fixed ratio and gives a uniform counterexample.",
+  "references": [
+    "https://math.stackexchange.com/questions/4114150"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "JJYYY-JJY",
+  "authors": [
+    "AAA"
+  ],
+  "year": 2021
+}
