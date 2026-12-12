@@ -3,6 +3,8 @@
 all pages) and who may vote (qualifies(), shared with the review tallies). No network.
 Run: python3 -I tests/test_proposal_vote.py"""
 import datetime as dt
+import gzip
+import json
 import os
 import tempfile
 import sys
@@ -18,6 +20,45 @@ import proposal_vote as pv  # noqa: E402
 
 def pr(n, title):
     return {"number": n, "title": title}
+
+
+class ProposalCatalogue(unittest.TestCase):
+    def test_reuse_sources_but_observe_new_files_and_each_candidates_exclusion(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(pv.proposal_check, "ROOT", directory):
+            data = Path(directory, "data")
+            data.mkdir()
+            for name in ("catalog.json", "extra.json"):
+                (data / name).write_text('{"problems": []}')
+            (data / "extra2.json").write_text('{"rows": []}')
+            archive = data / "extra3.json.gz"
+            with gzip.open(archive, "wt") as f:
+                json.dump({"rows": [[23, "Repeated title"]]}, f)
+            proposals = Path(directory, "content", "proposals")
+            proposals.mkdir(parents=True)
+            first = proposals / "first.json"
+            first.write_text('{"id": "first", "title": "Repeated title"}')
+
+            catalogue = pv.proposal_check.known_catalogue
+            with mock.patch.object(gzip, "open", wraps=gzip.open) as opens:
+                ids, titles = catalogue(skip_file=first.name)
+                self.assertEqual(ids, {"mo-23"})
+                self.assertEqual(titles, {"repeatedtitle"})
+                ids.clear()
+                titles.clear()
+
+                second = proposals / "second.json"
+                second.write_text('{"id": "second", "title": "Another long title"}')
+                ids, titles = catalogue(skip_file=second.name)
+                self.assertEqual(ids, {"mo-23", "first"})
+                self.assertEqual(titles, {"repeatedtitle"})
+                self.assertEqual(opens.call_count, 1)
+
+                (data / "extra2.json").write_text('{"rows": [["new-id", "Archive addition"]]}')
+                first.unlink()
+                ids, titles = catalogue()
+                self.assertEqual(ids, {"mo-23", "new-id", "second"})
+                self.assertEqual(titles, {"repeatedtitle", "archiveaddition", "anotherlongtitle"})
+                self.assertEqual(opens.call_count, 2)
 
 
 class FakeSearch:
@@ -86,6 +127,49 @@ class OpenPrs(unittest.TestCase):
         self.assertNotIn(999, kinds["proposal"])
         self.assertEqual(kinds["writeup"], [500])
         self.assertNotIn("physics", kinds)  # the physics catalogue is curated by the maintainers, no vote
+
+
+class TallyDeadline(unittest.TestCase):
+    def test_no_comment_edit_until_a_vote_or_the_exact_deadline(self):
+        created = "2026-11-30T20:15:37Z"
+        deadline = pv.ts(created) + dt.timedelta(hours=48)
+        reviews, comments, writes = [], [], []
+
+        def api(path, method="GET", fields=None, paginate=False):
+            if path.endswith("/pulls/7"):
+                return {"state": "open", "user": {"login": "author"}, "head": {"sha": "abc"}, "created_at": created,
+                        "labels": [{"name": "writeup"}]}
+            if "/pulls/7/files?" in path:
+                return []  # a separate blocker keeps the pull request open after the deadline
+            if "/pulls/7/reviews?" in path:
+                return reviews
+            if "/issues/7/comments?" in path:
+                return comments
+            if (method == "POST" and path.endswith("/issues/7/comments")) or (method == "PATCH" and path.endswith("/issues/comments/1")):
+                comments[:] = [{"id": 1, "user": {"login": "github-actions[bot]"}, "body": fields["body"]}]
+                writes.append(method)
+                return
+            self.fail(f"unexpected {method} {path}")
+
+        def run(at):
+            with mock.patch.object(pv, "NOW", at):
+                pv.process(7, "writeup")
+            return comments[0]["body"]
+
+        with mock.patch.multiple(pv, api=api, DRY=False, MIN_OPEN_HOURS=48, APPROVALS=3), \
+                mock.patch.object(pv, "qualifies", return_value=(True, "reviewer")):
+            first = run(pv.ts(created))
+            self.assertIn("2026-12-02 20:15:37 UTC", first)
+            self.assertEqual(run(deadline - dt.timedelta(hours=1)), first)
+            reviews.append({"state": "APPROVED", "user": {"login": "voter"}, "commit_id": "abc"})
+            at_vote = run(deadline - dt.timedelta(minutes=30))
+            self.assertIn("1 of 3 approvals", at_vote)
+            self.assertEqual(run(deadline - dt.timedelta(seconds=1)), at_vote)
+            at_deadline = run(deadline)
+            self.assertNotIn("objection period ends", at_deadline)
+            self.assertIn("1 of 3 approvals", at_deadline)
+            self.assertEqual(run(deadline + dt.timedelta(hours=1)), at_deadline)
+            self.assertEqual(writes, ["POST", "PATCH", "PATCH"])
 
 
 def day(n, hour=12):
