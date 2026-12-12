@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_404727
+open Polynomial
 
 /-!
 Proof of MathOverflow 404727:
@@ -13,38 +14,38 @@ private lemma lin_indep_roots {K : Type} [Field K] [CharZero K] {p : ℕ}
     (hsum : ∑ i ∈ Finset.range (p - 1), (d i : K) * ζ ^ i = 0) :
     ∀ i < p - 1, d i = 0 := by
   let P : Polynomial ℚ :=
-    ∑ i ∈ Finset.range (p - 1), Polynomial.C (d i : ℚ) * Polynomial.X ^ i
-  have hP_aeval : Polynomial.aeval ζ P = 0 := by
-    simp only [P, map_sum, map_mul, map_pow, Polynomial.aeval_C, Polynomial.aeval_X,
+    ∑ i ∈ Finset.range (p - 1), C (d i : ℚ) * X ^ i
+  have hP_aeval : aeval ζ P = 0 := by
+    simp only [P, map_sum, map_mul, map_pow, aeval_C, aeval_X,
       eq_ratCast, Rat.cast_intCast]
     exact hsum
-  have hcyc_aeval : Polynomial.aeval ζ (Polynomial.cyclotomic p ℚ) = 0 := by
-    rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map, Polynomial.map_cyclotomic]
+  have hcyc_aeval : aeval ζ (cyclotomic p ℚ) = 0 := by
+    rw [aeval_def, eval₂_eq_eval_map, map_cyclotomic]
     exact hζ.isRoot_cyclotomic hp.pos
-  have hmin : minpoly ℚ ζ = Polynomial.cyclotomic p ℚ :=
-    (minpoly.eq_of_irreducible_of_monic (Polynomial.cyclotomic.irreducible_rat hp.pos)
-      hcyc_aeval (Polynomial.cyclotomic.monic p ℚ)).symm
-  have hdvd : Polynomial.cyclotomic p ℚ ∣ P := by
+  have hmin : minpoly ℚ ζ = cyclotomic p ℚ :=
+    (minpoly.eq_of_irreducible_of_monic (cyclotomic.irreducible_rat hp.pos)
+      hcyc_aeval (cyclotomic.monic p ℚ)).symm
+  have hdvd : cyclotomic p ℚ ∣ P := by
     rw [← hmin]
     exact minpoly.dvd ℚ ζ hP_aeval
   have hP_zero : P = 0 := by
     by_contra hne
-    have hdeg_le : (Polynomial.cyclotomic p ℚ).natDegree ≤ P.natDegree :=
-      Polynomial.natDegree_le_of_dvd hdvd hne
-    have hcyc_deg : (Polynomial.cyclotomic p ℚ).natDegree = p - 1 := by
-      rw [Polynomial.natDegree_cyclotomic, Nat.totient_prime hp]
+    have hdeg_le : (cyclotomic p ℚ).natDegree ≤ P.natDegree :=
+      natDegree_le_of_dvd hdvd hne
+    have hcyc_deg : (cyclotomic p ℚ).natDegree = p - 1 := by
+      rw [natDegree_cyclotomic, Nat.totient_prime hp]
     have hP_deg : P.natDegree ≤ p - 2 := by
-      refine Polynomial.natDegree_sum_le_of_forall_le _ _ ?_
+      refine natDegree_sum_le_of_forall_le _ _ ?_
       intro i hi
       have hi_lt : i < p - 1 := Finset.mem_range.mp hi
       have hi_le : i ≤ p - 2 := by omega
-      exact (Polynomial.natDegree_C_mul_X_pow_le (d i : ℚ) i).trans hi_le
+      exact (natDegree_C_mul_X_pow_le (d i : ℚ) i).trans hi_le
     have hp2 : 2 ≤ p := hp.two_le
     omega
   intro i hi
-  have hcoeff : P.coeff i = 0 := by rw [hP_zero, Polynomial.coeff_zero]
+  have hcoeff : P.coeff i = 0 := by rw [hP_zero, coeff_zero]
   have hci : P.coeff i = (d i : ℚ) := by
-    simp only [P, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]
+    simp only [P, finsetSum_coeff, coeff_C_mul_X_pow]
     rw [Finset.sum_eq_single i]
     · simp
     · intro j _ hji
