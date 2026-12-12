@@ -1,5 +1,5 @@
 import OMAReductions.R_mo_209029_R1
-import Mathlib
+open Finset
 
 /-!
 # MathOverflow 209029, step H3: every positive integer occurs among the values
@@ -141,55 +141,55 @@ theorem values (h0 : a 0 = 0) (hd0 : d 0 = 0) (hr : Rule a d) :
   choose! g hg using hblock
   -- many negative differences
   have hnegcard : ∀ N, K + 1 ≤ N →
-      N + 1 - (K + 1) ≤ ((Finset.range (N + 1)).filter (fun i => d i < 0)).card := by
+      N + 1 - (K + 1) ≤ ((range (N + 1)).filter (fun i => d i < 0)).card := by
     intro N hN
-    have hmaps : ∀ k ∈ Finset.Icc (K + 1) N,
-        g k ∈ (Finset.range (N + 1)).filter (fun i => d i < 0) := by
+    have hmaps : ∀ k ∈ Icc (K + 1) N,
+        g k ∈ (range (N + 1)).filter (fun i => d i < 0) := by
       intro k hk
-      rw [Finset.mem_Icc] at hk
+      rw [mem_Icc] at hk
       obtain ⟨h1, h2⟩ := hg k hk.1
-      rw [Finset.mem_filter, Finset.mem_range]
+      rw [mem_filter, mem_range]
       refine ⟨by omega, ?_⟩
       rw [h2]
       have := hlarge k hk.1
       linarith
-    have hinj : Set.InjOn g (Finset.Icc (K + 1) N : Set ℕ) := by
+    have hinj : Set.InjOn g (Icc (K + 1) N : Set ℕ) := by
       intro k hk k' hk' hgg
-      rw [Finset.mem_coe, Finset.mem_Icc] at hk hk'
+      rw [mem_coe, mem_Icc] at hk hk'
       have e1 := (hg k hk.1).2
       have e2 := (hg k' hk'.1).2
       rw [hgg] at e1
       have e3 : a k = a k' := by linarith
       exact a_inj hr e3
-    have hcard := Finset.card_le_card_of_injOn g
-      (fun k hk => hmaps k (Finset.mem_coe.1 hk)) hinj
+    have hcard := card_le_card_of_injOn g
+      (fun k hk => hmaps k (mem_coe.1 hk)) hinj
     rw [Nat.card_Icc] at hcard
     exact hcard
   -- negative and positive differences share the indices `1, ..., N`
-  have hsum : ∀ N, ((Finset.range (N + 1)).filter (fun i => d i < 0)).card +
-      ((Finset.range (N + 1)).filter (fun i => 0 < d i)).card ≤ N := by
+  have hsum : ∀ N, ((range (N + 1)).filter (fun i => d i < 0)).card +
+      ((range (N + 1)).filter (fun i => 0 < d i)).card ≤ N := by
     intro N
-    have hdisj : Disjoint ((Finset.range (N + 1)).filter (fun i => d i < 0))
-        ((Finset.range (N + 1)).filter (fun i => 0 < d i)) := by
-      rw [Finset.disjoint_filter]
+    have hdisj : Disjoint ((range (N + 1)).filter (fun i => d i < 0))
+        ((range (N + 1)).filter (fun i => 0 < d i)) := by
+      rw [disjoint_filter]
       intro i _ h1 h2
       linarith
-    rw [← Finset.card_union_of_disjoint hdisj]
-    have hsub : (Finset.range (N + 1)).filter (fun i => d i < 0) ∪
-        (Finset.range (N + 1)).filter (fun i => 0 < d i) ⊆ Finset.Icc 1 N := by
+    rw [← card_union_of_disjoint hdisj]
+    have hsub : (range (N + 1)).filter (fun i => d i < 0) ∪
+        (range (N + 1)).filter (fun i => 0 < d i) ⊆ Icc 1 N := by
       intro i hi
-      rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter, Finset.mem_range] at hi
-      rw [Finset.mem_Icc]
+      rw [mem_union, mem_filter, mem_filter, mem_range] at hi
+      rw [mem_Icc]
       have hi0 : i ≠ 0 := by
         rintro rfl
         rw [hd0] at hi
         rcases hi with ⟨_, h⟩ | ⟨_, h⟩ <;> exact lt_irrefl _ h
       rcases hi with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
-    have hcard := Finset.card_le_card hsub
+    have hcard := card_le_card hsub
     rw [Nat.card_Icc] at hcard
     omega
   -- but there are arbitrarily many positive differences
-  have hposcard : ∀ m, ∃ N, m ≤ ((Finset.range (N + 1)).filter (fun i => 0 < d i)).card := by
+  have hposcard : ∀ m, ∃ N, m ≤ ((range (N + 1)).filter (fun i => 0 < d i)).card := by
     intro m
     induction m with
     | zero => exact ⟨0, Nat.zero_le _⟩
@@ -197,28 +197,28 @@ theorem values (h0 : a 0 = 0) (hd0 : d 0 = 0) (hr : Rule a d) :
       obtain ⟨N, hN⟩ := ihm
       obtain ⟨i, hi, hdi⟩ := exists_pos_after h0 hd0 hr N
       refine ⟨i, ?_⟩
-      have hsub : insert i ((Finset.range (N + 1)).filter (fun i => 0 < d i)) ⊆
-          (Finset.range (i + 1)).filter (fun i => 0 < d i) := by
+      have hsub : insert i ((range (N + 1)).filter (fun i => 0 < d i)) ⊆
+          (range (i + 1)).filter (fun i => 0 < d i) := by
         intro j hj
-        rw [Finset.mem_insert] at hj
-        rw [Finset.mem_filter, Finset.mem_range]
+        rw [mem_insert] at hj
+        rw [mem_filter, mem_range]
         rcases hj with rfl | hj
         · exact ⟨by omega, hdi⟩
-        · rw [Finset.mem_filter, Finset.mem_range] at hj
+        · rw [mem_filter, mem_range] at hj
           exact ⟨by omega, hj.2⟩
-      have hnotin : i ∉ (Finset.range (N + 1)).filter (fun i => 0 < d i) := by
+      have hnotin : i ∉ (range (N + 1)).filter (fun i => 0 < d i) := by
         intro h
-        rw [Finset.mem_filter, Finset.mem_range] at h
+        rw [mem_filter, mem_range] at h
         omega
-      have hcard := Finset.card_le_card hsub
-      rw [Finset.card_insert_of_notMem hnotin] at hcard
+      have hcard := card_le_card hsub
+      rw [card_insert_of_notMem hnotin] at hcard
       omega
   obtain ⟨N₀, hN₀⟩ := hposcard (K + 1)
-  have hmono : ((Finset.range (N₀ + 1)).filter (fun i => 0 < d i)).card ≤
-      ((Finset.range (max N₀ (K + 1) + 1)).filter (fun i => 0 < d i)).card := by
-    apply Finset.card_le_card
+  have hmono : ((range (N₀ + 1)).filter (fun i => 0 < d i)).card ≤
+      ((range (max N₀ (K + 1) + 1)).filter (fun i => 0 < d i)).card := by
+    apply card_le_card
     intro j hj
-    rw [Finset.mem_filter, Finset.mem_range] at hj ⊢
+    rw [mem_filter, mem_range] at hj ⊢
     have := le_max_left N₀ (K + 1)
     exact ⟨by omega, hj.2⟩
   have h1 := hnegcard (max N₀ (K + 1)) (le_max_right _ _)
