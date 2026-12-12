@@ -12,7 +12,7 @@ import { getProblem, settledEntry } from "@/lib/catalog";
 import { computeBadges } from "@/lib/badges";
 import { parseStep } from "@/lib/steps";
 import { profileStats } from "@/lib/profilestats";
-import { SITE } from "@/lib/site";
+import { REPO_URL, SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
 import type { Social } from "@/lib/authcore";
 import ShareX from "@/components/ShareX";
@@ -146,6 +146,9 @@ export default function ProfileView({ h, p, board, records, supporter, subs, oth
                 </details>
                 <ShareX text={xText} url={url} small />
               </>}
+              <a className="btn" href={`${REPO_URL}/pulls?q=${encodeURIComponent(`is:pr is:open author:${h}`)}`} target="_blank" rel="noreferrer">
+                Open PRs on GitHub
+              </a>
               <CopyPrompt text={url} label="Copy link" />
             </div>
           </div>

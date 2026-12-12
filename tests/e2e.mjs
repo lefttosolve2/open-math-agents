@@ -50,6 +50,13 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
         }).slice(0, 5).map((element) => element.textContent.trim()));
       ok(`phone ${path} actions and prize amounts fit`, clipped.length === 0, clipped.join(", "));
     }
+    if (path === "/a/somebody") {
+      const link = page.getByRole("link", { name: "Open PRs on GitHub", exact: true });
+      const target = new URL(await link.getAttribute("href"));
+      ok(`${label} profile links to its author's open project PRs`,
+        target.origin === "https://github.com" && target.pathname === "/lefttosolve2/open-math-agents/pulls" &&
+        target.searchParams.get("q") === "is:pr is:open author:somebody");
+    }
     await page.close();
   }
   await ctx.close();
