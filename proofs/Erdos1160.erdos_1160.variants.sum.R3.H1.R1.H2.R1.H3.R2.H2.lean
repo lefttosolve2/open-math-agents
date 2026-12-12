@@ -1,47 +1,8 @@
 import OMAReductions.R_Erdos1160_erdos_1160_variants_sum_R3_H1_R1_H2_R1_H3_R2
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.GroupExtension.Basic
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.GroupTheory.Sylow
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Tactic.Abel
-import Mathlib.RingTheory.Artinian.Algebra
-import Mathlib.RingTheory.Jacobson.Semiprimary
-import Mathlib.RingTheory.SimpleModule.Isotypic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Algebra.Module.ZMod
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.GroupTheory.Solvable
-import Mathlib.GroupTheory.PGroup
-import Mathlib.GroupTheory.Commutator.Basic
-import Mathlib.Algebra.Group.Subgroup.Finite
-import Mathlib.Order.WellFounded
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic.Ring
-import Mathlib.GroupTheory.Index
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Algebra.Category.Grp.FiniteGrp
-import Mathlib.Algebra.Group.Subgroup.Ker
-import Mathlib.FieldTheory.Finiteness
-import Mathlib.CategoryTheory.IsomorphismClasses
-import Mathlib.Algebra.Group.TransferInstance
-import Mathlib.Data.Set.Finite.Range
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finite.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.Linarith
+import Mathlib
+
+open Multiplicative
+
 
 /-
 The prescribed-Sylow bound follows by counting groups with marked Sylow
@@ -54,6 +15,7 @@ are adapted from @wispiANt's work in PR #18023.
 open scoped BigOperators
 
 namespace Erdos1160ChiefSeries
+
 
 variable {G M : Type*} [Group G] [AddCommGroup M] [DistribMulAction G M]
 
@@ -287,7 +249,7 @@ section Extensions
 variable {X : Type*} [Group X]
 variable (S : GroupExtension (Multiplicative M) X G) (σ : S.Section)
 
-private def normalForm (a : M × G) : X := S.inl (Multiplicative.ofAdd a.1) * σ a.2
+private def normalForm (a : M × G) : X := S.inl (ofAdd a.1) * σ a.2
 
 omit [DistribMulAction G M] in
 private theorem normalForm_bijective : Function.Bijective (normalForm S σ) := by
@@ -296,7 +258,7 @@ private theorem normalForm_bijective : Function.Bijective (normalForm S σ) := b
     have eq' := congrArg S.rightHom eq
     have hg : g = h := by simpa [normalForm] using eq'
     subst h
-    have ab : S.inl (Multiplicative.ofAdd a) = S.inl (Multiplicative.ofAdd b) :=
+    have ab : S.inl (ofAdd a) = S.inl (ofAdd b) :=
       mul_right_cancel eq
     exact Prod.ext (congrArg Multiplicative.toAdd (S.inl_injective ab)) rfl
   · intro x
@@ -311,34 +273,34 @@ noncomputable def factorSet (g h : G) : M :=
 
 omit [DistribMulAction G M] in
 private theorem factorSet_spec (g h : G) :
-    S.inl (Multiplicative.ofAdd (factorSet S σ g h)) * σ (g*h) = σ g * σ h := by
+    S.inl (ofAdd (factorSet S σ g h)) * σ (g*h) = σ g * σ h := by
   have h₀ := Classical.choose_spec (σ.mul_mul_mul_inv_mem_range_inl g h)
-  change S.inl (Multiplicative.ofAdd (factorSet S σ g h)) = _ at h₀
+  change S.inl (ofAdd (factorSet S σ g h)) = _ at h₀
   simp [h₀]
 
 private theorem normalForm_mul
-    (action : ∀ g a, σ g * S.inl (Multiplicative.ofAdd a) =
-      S.inl (Multiplicative.ofAdd (g • a)) * σ g)
+    (action : ∀ g a, σ g * S.inl (ofAdd a) =
+      S.inl (ofAdd (g • a)) * σ g)
     (a b : M) (g h : G) :
     normalForm S σ (a,g) * normalForm S σ (b,h) =
       normalForm S σ (a + g • b + factorSet S σ g h, g*h) := by
-  change (S.inl (Multiplicative.ofAdd a) * σ g) *
-    (S.inl (Multiplicative.ofAdd b) * σ h) = _
+  change (S.inl (ofAdd a) * σ g) *
+    (S.inl (ofAdd b) * σ h) = _
   calc
-    _ = S.inl (Multiplicative.ofAdd a) * (σ g * S.inl (Multiplicative.ofAdd b)) * σ h := by
+    _ = S.inl (ofAdd a) * (σ g * S.inl (ofAdd b)) * σ h := by
       simp [mul_assoc]
-    _ = (S.inl (Multiplicative.ofAdd a) * S.inl (Multiplicative.ofAdd (g • b))) *
+    _ = (S.inl (ofAdd a) * S.inl (ofAdd (g • b))) *
         (σ g * σ h) := by rw [action]; simp [mul_assoc]
     _ = _ := by
       rw [← factorSet_spec S σ]
       unfold normalForm
-      rw [← mul_assoc (S.inl (Multiplicative.ofAdd a) *
-        S.inl (Multiplicative.ofAdd (g • b))), ← map_mul, ← map_mul]
+      rw [← mul_assoc (S.inl (ofAdd a) *
+        S.inl (ofAdd (g • b))), ← map_mul, ← map_mul]
       rfl
 
 private theorem factorSet_cocycle
-    (action : ∀ g a, σ g * S.inl (Multiplicative.ofAdd a) =
-      S.inl (Multiplicative.ofAdd (g • a)) * σ g) (x y z : G) :
+    (action : ∀ g a, σ g * S.inl (ofAdd a) =
+      S.inl (ofAdd (g • a)) * σ g) (x y z : G) :
     x • factorSet S σ y z - factorSet S σ (x*y) z +
       factorSet S σ x (y*z) - factorSet S σ x y = 0 := by
   have eq := mul_assoc (normalForm S σ (0,x)) (normalForm S σ (0,y)) (normalForm S σ (0,z))
@@ -350,8 +312,8 @@ private theorem factorSet_cocycle
     _ = 0 := sub_eq_zero.mpr h.symm
 
 private theorem coord_mul
-    (action : ∀ g a, σ g * S.inl (Multiplicative.ofAdd a) =
-      S.inl (Multiplicative.ofAdd (g • a)) * σ g)
+    (action : ∀ g a, σ g * S.inl (ofAdd a) =
+      S.inl (ofAdd (g • a)) * σ g)
     (x y : X) :
     let coord := (Equiv.ofBijective (normalForm S σ) (normalForm_bijective S σ)).symm
     coord (x*y) = let a := coord x; let b := coord y;
@@ -380,10 +342,10 @@ private theorem coord_inl (a : Multiplicative M) :
   change e.symm (S.inl a) = _
   apply e.injective
   rw [Equiv.apply_symm_apply]
-  have h : S.inl (Multiplicative.ofAdd (factorSet S σ 1 1)) = σ 1 := by
+  have h : S.inl (ofAdd (factorSet S σ 1 1)) = σ 1 := by
     apply mul_right_cancel (b := σ 1)
     simpa using factorSet_spec S σ 1 1
-  change _ = S.inl (Multiplicative.ofAdd (a.toAdd - factorSet S σ 1 1)) * σ 1
+  change _ = S.inl (ofAdd (a.toAdd - factorSet S σ 1 1)) * σ 1
   rw [← h, ← map_mul, ← ofAdd_add, sub_add_cancel]
   rfl
 
@@ -393,10 +355,10 @@ theorem extensions_equiv_of_restriction {Y : Type*} [Group Y]
     (T : GroupExtension (Multiplicative M) Y G) (τ : T.Section)
     (P : Subgroup G) [Fintype (G ⧸ P)]
     (index_invertible : Function.Bijective (fun z : M => Fintype.card (G ⧸ P) • z))
-    (actionS : ∀ g a, σ g * S.inl (Multiplicative.ofAdd a) =
-      S.inl (Multiplicative.ofAdd (g • a)) * σ g)
-    (actionT : ∀ g a, τ g * T.inl (Multiplicative.ofAdd a) =
-      T.inl (Multiplicative.ofAdd (g • a)) * τ g)
+    (actionS : ∀ g a, σ g * S.inl (ofAdd a) =
+      S.inl (ofAdd (g • a)) * σ g)
+    (actionT : ∀ g a, τ g * T.inl (ofAdd a) =
+      T.inl (ofAdd (g • a)) * τ g)
     (b : P → M)
     (same : ∀ g h : P, (g : G) • b h - b (g*h) + b g =
       factorSet S σ g h - factorSet T τ g h) : Nonempty (S.Equiv T) := by
@@ -425,10 +387,10 @@ theorem extensions_equiv_of_local_map {Y : Type*} [Group Y]
     (T : GroupExtension (Multiplicative M) Y G) (τ : T.Section)
     (P : Subgroup G) [Fintype (G ⧸ P)]
     (index_invertible : Function.Bijective (fun z : M => Fintype.card (G ⧸ P) • z))
-    (actionS : ∀ g a, σ g * S.inl (Multiplicative.ofAdd a) =
-      S.inl (Multiplicative.ofAdd (g • a)) * σ g)
-    (actionT : ∀ g a, τ g * T.inl (Multiplicative.ofAdd a) =
-      T.inl (Multiplicative.ofAdd (g • a)) * τ g)
+    (actionS : ∀ g a, σ g * S.inl (ofAdd a) =
+      S.inl (ofAdd (g • a)) * σ g)
+    (actionT : ∀ g a, τ g * T.inl (ofAdd a) =
+      T.inl (ofAdd (g • a)) * τ g)
     (f : P.comap S.rightHom →* Y)
     (f_inl : ∀ a : Multiplicative M, f ⟨S.inl a, by
       change S.rightHom (S.inl a) ∈ P
@@ -453,19 +415,19 @@ theorem extensions_equiv_of_local_map {Y : Type*} [Group Y]
     change S.rightHom (S.inl a) ∈ P
     rw [S.rightHom_inl]
     exact P.one_mem⟩
-  have law : kern (Multiplicative.ofAdd (factorSet S σ g h)) * s (g*h) = s g * s h := by
+  have law : kern (ofAdd (factorSet S σ g h)) * s (g*h) = s g * s h := by
     apply Subtype.ext
     exact factorSet_spec S σ g h
   have law' := congrArg f law
   rw [map_mul, map_mul] at law'
   change f _ * f (s (g*h)) = f (s g) * f (s h) at law'
-  rw [show f (kern (Multiplicative.ofAdd (factorSet S σ g h))) = _ from f_inl _,
+  rw [show f (kern (ofAdd (factorSet S σ g h))) = _ from f_inl _,
     ← hb, ← hb, ← hb, normalForm_mul T τ actionT] at law'
   have same : normalForm T τ (factorSet S σ g h + b (g*h), (g:G)*(h:G)) =
       normalForm T τ (b g + (g:G) • b h + factorSet T τ g h, (g:G)*(h:G)) := by
     unfold normalForm
-    rw [show Multiplicative.ofAdd (factorSet S σ g h + b (g*h)) =
-      Multiplicative.ofAdd (factorSet S σ g h) * Multiplicative.ofAdd (b (g*h)) from rfl,
+    rw [show ofAdd (factorSet S σ g h + b (g*h)) =
+      ofAdd (factorSet S σ g h) * ofAdd (b (g*h)) from rfl,
       map_mul, mul_assoc]
     exact law'
   have he := congrArg Prod.fst ((normalForm_bijective T τ).1 same)
@@ -540,9 +502,7 @@ theorem sylow_index_invertible {p : ℕ} [Fact p.Prime] [Module (ZMod p) M]
   have hu := (isUnit_iff_ne_zero.mpr hn).smul_bijective (β := M)
   simpa only [Nat.cast_smul_eq_nsmul] using hu
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
 
 /-- At most `finrank F U` simple summands of a semisimple finite-dimensional module
 are needed to represent all its simple quotients. -/
@@ -711,9 +671,7 @@ theorem irreducible_actions_card_bound (F Q V : Type) [Field F] [Group Q] [Finit
     rw [Nat.card_eq_zero.mpr (.inl h)]
     exact Nat.zero_le _
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
 
 variable {M G Q : Type} [AddCommGroup M] [Group G] [Group Q]
 
@@ -741,9 +699,9 @@ noncomputable def quotientConjugation (S : GroupExtension (Multiplicative M) G Q
   rw [MonoidHom.liftOfRightInverse_comp_apply]
 
 private def addMap (f : MulAut (Multiplicative M)) : M →+ M where
-  toFun x := (f (Multiplicative.ofAdd x)).toAdd
+  toFun x := (f (ofAdd x)).toAdd
   map_zero' := congrArg Multiplicative.toAdd (map_one f)
-  map_add' x y := congrArg Multiplicative.toAdd (map_mul f (Multiplicative.ofAdd x) (Multiplicative.ofAdd y))
+  map_add' x y := congrArg Multiplicative.toAdd (map_mul f (ofAdd x) (ofAdd y))
 
 variable {p : ℕ} [Module (ZMod p) M]
 
@@ -763,14 +721,14 @@ noncomputable def kernelRepresentation (S : GroupExtension (Multiplicative M) G 
 /-- The associated action is exactly conjugation by a lift of the quotient element. -/
 theorem kernelRepresentation_section (S : GroupExtension (Multiplicative M) G Q) (σ : S.Section)
     (q : Q) (a : M) :
-    σ q * S.inl (Multiplicative.ofAdd a) =
-      S.inl (Multiplicative.ofAdd (kernelRepresentation (p := p) S q a)) * σ q := by
-  have eq := kernelRepresentation_projection (p := p) S (σ q) (Multiplicative.ofAdd a)
+    σ q * S.inl (ofAdd a) =
+      S.inl (ofAdd (kernelRepresentation (p := p) S q a)) * σ q := by
+  have eq := kernelRepresentation_projection (p := p) S (σ q) (ofAdd a)
   rw [σ.rightHom_section] at eq
   change (kernelRepresentation (p := p) S) q a = _ at eq
   rw [eq]
-  change σ q * S.inl (Multiplicative.ofAdd a) =
-    S.inl (S.conjAct (σ q) (Multiplicative.ofAdd a)) * σ q
+  change σ q * S.inl (ofAdd a) =
+    S.inl (S.conjAct (σ q) (ofAdd a)) * σ q
   rw [S.inl_conjAct_comm, inv_mul_cancel_right]
 
 /-- The action on a minimal nontrivial normal elementary abelian kernel is simple. -/
@@ -811,7 +769,7 @@ theorem kernelRepresentation_simple (S : GroupExtension (Multiplicative M) G Q) 
   · left
     apply le_antisymm ?_ bot_le
     intro v hv
-    let a := Multiplicative.ofAdd (ρ.asModuleEquiv v)
+    let a := ofAdd (ρ.asModuleEquiv v)
     have ha : a ∈ K := by change ρ.asModuleEquiv.symm (ρ.asModuleEquiv v) ∈ W; simpa using hv
     have h := Subgroup.mem_map_of_mem S.inl ha
     change S.inl a ∈ B at h
@@ -823,7 +781,7 @@ theorem kernelRepresentation_simple (S : GroupExtension (Multiplicative M) G Q) 
   · right
     apply le_antisymm le_top ?_
     intro v _
-    let a := Multiplicative.ofAdd (ρ.asModuleEquiv v)
+    let a := ofAdd (ρ.asModuleEquiv v)
     have h : S.inl a ∈ B := full.symm ▸ (show S.inl a ∈ S.inl.range from ⟨a,rfl⟩)
     obtain ⟨a',ha',eq⟩ := h
     have eq' : a' = a := S.inl_injective eq
@@ -831,11 +789,9 @@ theorem kernelRepresentation_simple (S : GroupExtension (Multiplicative M) G Q) 
     change ρ.asModuleEquiv.symm (ρ.asModuleEquiv v) ∈ W at ha'
     simpa using ha'
 
-end Erdos1160ChiefSeries
 
-open scoped BigOperators
 
-namespace Erdos1160ChiefSeries
+
 
 /-- In a fixed extension class, transport all markings to one representative.
 The product of the cardinalities of the spaces of possible markings bounds the fiber. -/
@@ -878,9 +834,7 @@ theorem marked_extension_fiber_bound {A Q ι J : Type*} [Group A] [Group Q]
     let _ : IsEmpty ι := empty
     exact ⟨inferInstance, by rw [Nat.card_eq_zero.mpr (.inl empty)]; exact Nat.zero_le _⟩
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
 
 /-- A finite nontrivial solvable group has a minimal nontrivial normal
 subgroup that is elementary abelian. -/
@@ -945,11 +899,9 @@ theorem exists_elementary_chief_kernel (G : Type*) [Group G] [Finite G] [Nontriv
   have hx : (x:G) ∈ T := eq.symm ▸ x.property
   exact Subtype.ext hx.2
 
-open scoped BigOperators
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
+
 
 /-- Build a generating tuple using at most one generator per doubling of subgroup order. -/
 theorem subgroup_generating_tuple (G : Type*) [Group G] [Finite G] (S : Subgroup G) :
@@ -1026,9 +978,7 @@ theorem subgroup_choices_card (G : Type*) [Group G] [Finite G] (k : ℕ) :
     exact eq
   simpa only [Nat.card_fun, Nat.card_fin] using Nat.card_le_card_of_injective code inj
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
 
 variable {P G : Type*} [Group P] [Group G]
 
@@ -1076,9 +1026,7 @@ theorem chief_kernel_contained_in_mark [Finite G] {p : ℕ} [Fact p.Prime]
   have pgroup : IsPGroup p A := fun a => ⟨1, by simpa using elem a⟩
   exact pgroup.le_sylow_of_normal (sylowOfMark f hf size)
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
 
 /-- A chief kernel changes exactly one abstract Sylow model. Keeping the full
 subgroup tuple avoids transporting the other coordinates. -/
@@ -1168,10 +1116,8 @@ theorem single_changed_sylow {J : Type} {G : Type} [Group G] [Finite G]
     exact quotient_mark_ker_eq_bot (mark i) (injective i) A co
   exact ⟨j,hjp,contain,⟨K,fun _ => inferInstance,size,trivial⟩,fun _ => rfl⟩
 
-end Erdos1160ChiefSeries
 
-open scoped BigOperators
-namespace Erdos1160ChiefSeries
+
 
 section ChiefStep
 
@@ -1230,13 +1176,13 @@ theorem fixed_chief_step_bound [Finite Q] [Finite M] [Nontrivial M]
       apply extensions_equiv_of_local_map (S a.val) σ (S b.val) τ (L : Subgroup Q)
         (sylow_index_invertible L) _ _ f k red
       · intro g x
-        change σ g * (S a.val).inl (Multiplicative.ofAdd x) =
-          (S a.val).inl (Multiplicative.ofAdd (q.val g x)) * σ g
+        change σ g * (S a.val).inl (ofAdd x) =
+          (S a.val).inl (ofAdd (q.val g x)) * σ g
         rw [← eq_a]
         exact kernelRepresentation_section (S a.val) σ g x
       · intro g x
-        change τ g * (S b.val).inl (Multiplicative.ofAdd x) =
-          (S b.val).inl (Multiplicative.ofAdd (q.val g x)) * τ g
+        change τ g * (S b.val).inl (ofAdd x) =
+          (S b.val).inl (ofAdd (q.val g x)) * τ g
         rw [← eq_b]
         exact kernelRepresentation_section (S b.val) τ g x
     exact marked_extension_fiber_bound (fun i : F q => E i.val) P (fun i : F q => S i.val)
@@ -1260,10 +1206,8 @@ theorem fixed_chief_step_bound [Finite Q] [Finite M] [Nontrivial M]
 
 end ChiefStep
 
-end Erdos1160ChiefSeries
 
-open scoped BigOperators
-namespace Erdos1160ChiefSeries
+
 
 section CoprimeLifts
 variable {G M : Type*} [Group G] [AddCommGroup M] [DistribMulAction G M]
@@ -1275,8 +1219,8 @@ theorem lifts_conjugate_of_invertible_card {X Q : Type*} [Group X] [Group Q] [Fi
     (index_invertible : Function.Bijective (fun z : M => Fintype.card G • z))
     (ψ : G →* Q) (f t : G →* X)
     (hf : ∀ x, S.rightHom (f x) = ψ x) (ht : ∀ x, S.rightHom (t x) = ψ x)
-    (action : ∀ x a, t x * S.inl (Multiplicative.ofAdd a) =
-      S.inl (Multiplicative.ofAdd (x • a)) * t x) :
+    (action : ∀ x a, t x * S.inl (ofAdd a) =
+      S.inl (ofAdd (x • a)) * t x) :
     ∃ a : Multiplicative M, ∀ x, f x = S.inl a * t x * (S.inl a)⁻¹ := by
   have lift (x : G) : ∃ a : Multiplicative M, f x = S.inl a * t x := by
     have mem : f x * (t x)⁻¹ ∈ S.inl.range := by
@@ -1285,23 +1229,23 @@ theorem lifts_conjugate_of_invertible_card {X Q : Type*} [Group X] [Group Q] [Fi
     exact ⟨a, by simp [ha]⟩
   choose d hd using lift
   let b (x : G) := (d x).toAdd
-  have hb (x : G) : f x = S.inl (Multiplicative.ofAdd (b x)) * t x := hd x
+  have hb (x : G) : f x = S.inl (ofAdd (b x)) * t x := hd x
   have crossed (x y : G) : b (x*y) = b x + x • b y := by
-    have h : S.inl (Multiplicative.ofAdd (b (x*y))) * t (x*y) =
-        S.inl (Multiplicative.ofAdd (b x + x • b y)) * t (x*y) := by
+    have h : S.inl (ofAdd (b (x*y))) * t (x*y) =
+        S.inl (ofAdd (b x + x • b y)) * t (x*y) := by
       calc
         _ = f x * f y := by rw [← hb, map_mul]
-        _ = (S.inl (Multiplicative.ofAdd (b x)) * (t x *
-            S.inl (Multiplicative.ofAdd (b y)))) * t y := by rw [hb x, hb y]; simp [mul_assoc]
+        _ = (S.inl (ofAdd (b x)) * (t x *
+            S.inl (ofAdd (b y)))) * t y := by rw [hb x, hb y]; simp [mul_assoc]
         _ = _ := by
           rw [action, ofAdd_add, map_mul, map_mul]
           simp [mul_assoc]
     exact congrArg Multiplicative.toAdd (S.inl_injective (mul_right_cancel h))
   obtain ⟨a,ha⟩ := crossed_hom_principal index_invertible b crossed
-  refine ⟨Multiplicative.ofAdd a, fun x => ?_⟩
+  refine ⟨ofAdd a, fun x => ?_⟩
   rw [hb, ha]
   calc
-    _ = S.inl (Multiplicative.ofAdd a) * (S.inl (Multiplicative.ofAdd (x • (-a))) * t x) := by
+    _ = S.inl (ofAdd a) * (S.inl (ofAdd (x • (-a))) * t x) := by
       simp [sub_eq_add_neg, smul_neg, ofAdd_add, mul_assoc]
     _ = _ := by rw [← action]; simp [mul_assoc]
 
@@ -1328,16 +1272,16 @@ theorem coprime_quotient_lifts_card_le {L E : Type} [Group L] [Finite L] [Group 
       exact coprime (by simpa only [Nat.card_eq_fintype_card (α := L)] using hdiv)
     have invertible : Function.Bijective (fun a : M => Fintype.card L • a) := by
       simpa only [Nat.cast_smul_eq_nsmul] using (isUnit_iff_ne_zero.mpr nz).smul_bijective (β := M)
-    have action (x : L) (a : M) : t.val x * S.inl (Multiplicative.ofAdd a) =
-        S.inl (Multiplicative.ofAdd (x • a)) * t.val x := by
-      change t.val x * S.inl (Multiplicative.ofAdd a) =
-        S.inl (Multiplicative.ofAdd ((kernelRepresentation (p := p) S) (ψ x) a)) * t.val x
-      have eq := kernelRepresentation_projection (p := p) S (t.val x) (Multiplicative.ofAdd a)
+    have action (x : L) (a : M) : t.val x * S.inl (ofAdd a) =
+        S.inl (ofAdd (x • a)) * t.val x := by
+      change t.val x * S.inl (ofAdd a) =
+        S.inl (ofAdd ((kernelRepresentation (p := p) S) (ψ x) a)) * t.val x
+      have eq := kernelRepresentation_projection (p := p) S (t.val x) (ofAdd a)
       rw [t.property x] at eq
       change (kernelRepresentation (p := p) S) (ψ x) a = _ at eq
       rw [eq]
-      change t.val x * S.inl (Multiplicative.ofAdd a) =
-        S.inl (S.conjAct (t.val x) (Multiplicative.ofAdd a)) * t.val x
+      change t.val x * S.inl (ofAdd a) =
+        S.inl (S.conjAct (t.val x) (ofAdd a)) * t.val x
       rw [S.inl_conjAct_comm, inv_mul_cancel_right]
     have ex (f : I) : ∃ a : Multiplicative M, ∀ x, f.val x = S.inl a * t.val x * (S.inl a)⁻¹ :=
       lifts_conjugate_of_invertible_card S invertible ψ f.val t.val f.property t.property action
@@ -1403,9 +1347,7 @@ theorem chief_mark_lift_budget {J E : Type} [Fintype J] [DecidableEq J] [Group E
 
 end QuotientLifts
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
 
 variable {P E F Q : Type*} [Group P] [Group E] [Group F] [Group Q]
 
@@ -1469,10 +1411,8 @@ theorem chief_factor_log_drop {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
   rw [pow_add]
   exact Nat.mul_le_mul (Nat.pow_log_le_self _ ha) (Nat.pow_log_le_self _ hb)
 
-end Erdos1160ChiefSeries
 
-open scoped BigOperators
-namespace Erdos1160ChiefSeries
+
 
 /-- Count a family with the same recorded kernel tuple and marked quotient.
 The bound charges the possible actions and all choices of marked Sylow lifts. -/
@@ -1601,12 +1541,10 @@ theorem fixed_label_quotient_family_bound {J : Type} {I : Type*} [Fintype J] [De
       rw [cardM, mul_assoc, ← pow_add]
     _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) (by omega))
 
-end Erdos1160ChiefSeries
 
 open CategoryTheory Erdos1160
-open scoped BigOperators
 
-namespace Erdos1160ChiefSeries
+
 
 abbrev IsoClass := Quotient (isIsomorphicSetoid FiniteGrp.{0})
 
@@ -1731,9 +1669,7 @@ theorem project_bound_of_marked_fibers (E : ℕ)
       rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm, ← Nat.card_eq_fintype_card, profile_card]
       rfl
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
 
 structure PrescribedSylowSizes {J : Type} (prime : J → ℕ) (n : ℕ) (P : J → FiniteGrp.{0}) : Prop where
   positive : 0 < n
@@ -1851,9 +1787,7 @@ theorem exists_chief_packet {J : Type} {n : ℕ} {P : J → FiniteGrp.{0}} (prim
       QuotientGroup.kerLift (π.comp (M.mark j)) (transport j (QuotientGroup.mk a))
     rw [QuotientGroup.quotientMulEquivOfEq_mk, QuotientGroup.kerLift_mk]
 
-end Erdos1160ChiefSeries
 
-namespace Erdos1160ChiefSeries
 
 /-- Transport all quotient projections in a packet fiber to one common marked quotient. -/
 theorem marked_packet_fiber_bound {J : Type} {I : Type*} [Fintype J] [DecidableEq J]
@@ -1922,10 +1856,8 @@ theorem marked_packet_fiber_bound {J : Type} {I : Type*} [Fintype J] [DecidableE
     (fun i => (same_ker i).symm ▸ (packet i).minimal) ψ projecting unique
   exact ⟨fi, by simpa only [Q.size] using count⟩
 
-end Erdos1160ChiefSeries
 
-open scoped BigOperators
-namespace Erdos1160ChiefSeries
+
 
 /-- Cardinality is the sum of the finite fibers of a map into a finite type. -/
 private theorem count_by_fibers {X Y : Type*} [Fintype Y] (f : X → Y)
@@ -2107,10 +2039,8 @@ theorem marked_profile_recursive_bound {J : Type} [Fintype J] [DecidableEq J]
         _ ≤ _ := Nat.mul_le_mul_left _ nout
     exact Nat.le_of_mul_le_mul_right hmul (Nat.two_pow_pos _)
 
-end Erdos1160ChiefSeries
 
-open scoped BigOperators
-namespace Erdos1160ChiefSeries
+
 
 private theorem prime_indices_bound {q r : ℕ} (hq : 0 < q) (hqr : q < 2^r) :
     Fintype.card q.primeFactors ≤ r := by
@@ -2126,6 +2056,7 @@ private theorem prime_indices_bound {q r : ℕ} (hq : 0 < q) (hqr : q < 2^r) :
       _ = q := Nat.prod_factorization_pow_eq_self hq.ne'
   simpa only [Fintype.card_coe] using
     (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp (h.trans hqr.le)
+
 
 end Erdos1160ChiefSeries
 
