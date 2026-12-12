@@ -7,11 +7,6 @@ private def sigmaPE (p : ℕ) : ℕ → ℕ
   | 0 => 1
   | e + 1 => sigmaPE p e + p ^ (e + 1)
 
-private lemma sigmaPE_pos (p e : ℕ) : 0 < sigmaPE p e := by
-  induction e with
-  | zero => simp [sigmaPE]
-  | succ e ih => simp only [sigmaPE]; exact Nat.add_pos_left ih _
-
 private lemma sigmaPE_ge_pow (p e : ℕ) : p ^ e ≤ sigmaPE p e := by
   cases e with
   | zero => simp [sigmaPE]
@@ -174,31 +169,11 @@ private lemma validIvs_subsetSumIvs : ∀ (l : List ℕ), l.Nodup → ValidIvs l
     have hstep := validIvs_stepIvs hnot ih
     simpa [subsetSumIvs, List.toFinset_cons] using hstep
 
-private def nodupBool : List ℕ → Bool
-  | [] => true
-  | x :: xs => !(xs.contains x) && nodupBool xs
-
-private lemma nodup_of_nodupBool : ∀ {l : List ℕ}, nodupBool l = true → l.Nodup
-  | [], _ => List.nodup_nil
-  | x :: xs, h => by
-    simp only [nodupBool, Bool.and_eq_true, Bool.not_eq_true'] at h
-    refine List.nodup_cons.mpr ⟨?_, nodup_of_nodupBool h.2⟩
-    intro hmem
-    have : xs.contains x = true := List.contains_iff_mem.mpr hmem
-    rw [h.1] at this; cases this
-
 private lemma validIvs_sub {A B : Finset ℕ} {ivs : List (ℕ × ℕ)} (hAB : A ⊆ B) (h : ValidIvs A ivs) :
     ValidIvs B ivs := by
   intro iv hiv t h1 h2
   obtain ⟨T, hT, hs⟩ := h iv hiv t h1 h2
   exact ⟨T, hT.trans hAB, hs⟩
-
-private def insD (x : ℕ) : List ℕ → List ℕ
-  | [] => [x]
-  | y :: ys => bif Nat.ble y x then x :: y :: ys else y :: insD x ys
-
-private def divsD (fs : List (ℕ × ℕ)) : List ℕ :=
-  (fs.foldr (fun pe acc => acc.flatMap (fun d => (List.range (pe.2 + 1)).map (fun i => d * pe.1 ^ i))) [1]).foldr insD []
 
 private def containedB (ivs' ivs : List (ℕ × ℕ)) : Bool :=
   ivs'.all (fun iv => ivs.any (fun iv0 => decide (iv0.1 ≤ iv.1) && decide (iv.2 ≤ iv0.2)))
@@ -240,12 +215,11 @@ private lemma combine {A q B : ℕ} (hA : 0 < A) (hq : q.Prime) (hqA : ¬ q ∣ 
     rw [Finset.sum_union hdisj, Finset.sum_image
       (fun a _ b _ h => Nat.eq_of_mul_eq_mul_left hq.pos h), Finset.mul_sum]
 
-private lemma sig_mul_pow {A q : ℕ} (hq : q.Prime) (hqA : ¬ q ∣ A) (j : ℕ) :
+private lemma sig_mul_pow {A q : ℕ} (hqA : ¬ q ∣ A) (j : ℕ) (hq : q.Prime := by norm_num) :
     ∑ d ∈ (A * q ^ j).divisors, d = (∑ d ∈ A.divisors, d) * sigmaPE q j := by
   rw [sum_divisors_mul_coprime
     (Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hq).mpr hqA).symm),
     sum_divisors_prime_pow_eq_sigmaPE hq]
-
 
 private lemma sigmaPE_one (q : ℕ) : sigmaPE q 1 = q + 1 := by
   simp only [sigmaPE]; ring
@@ -367,10 +341,10 @@ private lemma step {A q : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 ∣ A) (hq : q.Pr
     have hBpos : 0 < A * q ^ j := Nat.mul_pos (by omega) (by omega)
     have hAleB : A ≤ A * q ^ j := Nat.le_mul_of_pos_right A hX
     have hN : A * q ^ (j + 1) = q * (A * q ^ j) := by rw [pow_succ]; ring
-    have hσB := sig_mul_pow hq hqA j
+    have hσB := sig_mul_pow hqA j hq
     have hσN : ∑ d ∈ (A * q ^ (j + 1)).divisors, d =
         (∑ d ∈ A.divisors, d) + q * ∑ d ∈ (A * q ^ j).divisors, d := by
-      rw [sig_mul_pow hq hqA (j + 1), sigmaPE_succ_eq, hσB]; ring
+      rw [sig_mul_pow hqA (j + 1) hq, sigmaPE_succ_eq, hσB]; ring
     have hsA := sum_div_split (show 0 < A by omega)
     have hAσ : A ≤ ∑ d ∈ A.divisors, d := by omega
     have hmono : (∑ d ∈ A.divisors, d) + A * q ^ j ≤ (∑ d ∈ (A * q ^ j).divisors, d) + A := by
@@ -400,8 +374,8 @@ private lemma step {A q : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 ∣ A) (hq : q.Pr
 
 private lemma grow' {A q : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 ∣ A) (hP : PP A)
     (hr : 1940 * A ≤ 1000 * ∑ d ∈ A.divisors, d)
-    (hq : q.Prime) (hqA : ¬ q ∣ A) (hlo : 39 ≤ q)
-    (h1 : 2 * q + 35 + A ≤ ∑ d ∈ A.divisors, d) (e : ℕ) :
+    (hq : q.Prime) (hqA : ¬ q ∣ A)
+    (h1 : 2 * q + 35 + A ≤ ∑ d ∈ A.divisors, d) (e : ℕ) (hlo : 39 ≤ q := by omega) :
     PP (A * q ^ e) ∧ 1940 * (A * q ^ e) ≤ 1000 * ∑ d ∈ (A * q ^ e).divisors, d := by
   have h2 : (∑ d ∈ A.divisors, d) + 36 * q + q * A ≤ q * ∑ d ∈ A.divisors, d := by
     have k1 : q * (1940 * A) ≤ q * (1000 * ∑ d ∈ A.divisors, d) := Nat.mul_le_mul_left q hr
@@ -412,7 +386,7 @@ private lemma grow' {A q : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 ∣ A) (hP : PP 
     rw [e1, e2] at k1
     omega
   refine ⟨step hA hP0 hq hqA hP h1 h2 e, ?_⟩
-  rw [sig_mul_pow hq hqA e]
+  rw [sig_mul_pow hqA e hq]
   calc 1940 * (A * q ^ e) = (1940 * A) * q ^ e := by ring
     _ ≤ (1000 * ∑ d ∈ A.divisors, d) * q ^ e := Nat.mul_le_mul_right _ hr
     _ ≤ (1000 * ∑ d ∈ A.divisors, d) * sigmaPE q e := Nat.mul_le_mul_left _ (sigmaPE_ge_pow q e)
@@ -422,7 +396,7 @@ private lemma grow {A q : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 ∣ A) (hP : PP A
     (hr : 1940 * A ≤ 1000 * ∑ d ∈ A.divisors, d)
     (hq : q.Prime) (hqA : ¬ q ∣ A) (hlo : 39 ≤ q) (hs : 3 * q + 38 ≤ A) (e : ℕ) :
     PP (A * q ^ e) ∧ 1940 * (A * q ^ e) ≤ 1000 * ∑ d ∈ (A * q ^ e).divisors, d :=
-  grow' hA hP0 hP hr hq hqA hlo (by omega) e
+  grow' hA hP0 hP hr hq hqA (by omega) e hlo
 
 private lemma size_ok {A q k M : ℕ} (QB : ℕ) (h : A * q ^ k < 10 ^ 21) (hM : M ≤ A)
     (hc : 3 * QB + 38 ≤ M + 3) (hbig : 10 ^ 21 ≤ M * QB ^ k) : 3 * q + 38 ≤ A := by
@@ -433,17 +407,17 @@ private lemma size_ok {A q k M : ℕ} (QB : ℕ) (h : A * q ^ k < 10 ^ 21) (hM :
 
 private lemma carry {A q g e : ℕ} (hq : q.Prime) (hqA : ¬ q ∣ A) (h1 : g ∣ ∑ d ∈ A.divisors, d)
     (h2 : g ∣ 2 * A) : g ∣ ∑ d ∈ (A * q ^ e).divisors, d ∧ g ∣ 2 * (A * q ^ e) :=
-  ⟨by rw [sig_mul_pow hq hqA e]; exact Dvd.dvd.mul_right h1 _,
+  ⟨by rw [sig_mul_pow hqA e hq]; exact Dvd.dvd.mul_right h1 _,
    by rw [← mul_assoc]; exact Dvd.dvd.mul_right h2 _⟩
 
 /- ### The last prime: g divides sigma(n) - 2n and 2b - sigma(b) for b = n/r -/
 
 private lemma finish {A r e g : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 ∣ A) (hP : PP A)
     (hr0 : 1940 * A ≤ 1000 * ∑ d ∈ A.divisors, d)
-    (hr : r.Prime) (hrA : ¬ r ∣ A) (hlo : 45 ≤ r) (he : 0 < e)
+    (hr : r.Prime) (hrA : ¬ r ∣ A) (he : 0 < e)
     (hg1 : g ∣ ∑ d ∈ A.divisors, d) (hg2 : g ∣ 2 * A) (hgm : 6 ≤ g) (hho : holesOK g = true)
     (hab : (A * r ^ e).Abundant)
-    (hdef : ∀ d ∈ (A * r ^ e).properDivisors, d.Deficient) :
+    (hdef : ∀ d ∈ (A * r ^ e).properDivisors, d.Deficient) (hlo : 45 ≤ r := by omega) :
     (A * r ^ e).Pseudoperfect := by
   obtain ⟨k, rfl⟩ : ∃ k, e = k + 1 := ⟨e - 1, by omega⟩
   have hr2 := hr.two_le
@@ -462,10 +436,10 @@ private lemma finish {A r e g : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 ∣ A) (hP 
   unfold Nat.Abundant at hab
   have hsB := sum_div_split hBpos
   have hsN := sum_div_split hNpos
-  have hσB := sig_mul_pow hr hrA k
+  have hσB := sig_mul_pow hrA k hr
   have hσN : ∑ d ∈ (A * r ^ (k + 1)).divisors, d =
       (∑ d ∈ A.divisors, d) + r * ∑ d ∈ (A * r ^ k).divisors, d := by
-    rw [sig_mul_pow hr hrA (k + 1), sigmaPE_succ_eq, hσB]; ring
+    rw [sig_mul_pow hrA (k + 1) hr, sigmaPE_succ_eq, hσB]; ring
   have gB := carry (e := k) hr hrA hg1 hg2
   have gN := carry (e := k + 1) hr hrA hg1 hg2
   have gD : g ∣ 2 * (A * r ^ k) - ∑ d ∈ (A * r ^ k).divisors, d := Nat.dvd_sub gB.2 gB.1
@@ -480,7 +454,7 @@ private lemma finish {A r e g : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 ∣ A) (hP 
   have k3 : r * 6 ≤ r * g := Nat.mul_le_mul_left r hgm
   have k4 : r * (2 * (A * r ^ k)) = 2 * (r * (A * r ^ k)) := by ring
   have h1 : 2 * r + 35 + A ≤ ∑ d ∈ A.divisors, d := by omega
-  obtain ⟨hPN, -⟩ := grow' hA hP0 hP hr0 hr hrA (by omega) h1 (k + 1)
+  obtain ⟨hPN, -⟩ := grow' hA hP0 hP hr0 hr hrA h1 (k + 1)
   have hP0N : 19425 ∣ A * r ^ (k + 1) := Dvd.dvd.mul_right hP0 _
   have hP0le : 19425 ≤ A * r ^ (k + 1) := by rw [hN]; nlinarith
   have K1 : 2 * (A * r ^ (k + 1)) < ∑ d ∈ (A * r ^ (k + 1)).divisors, d := by omega
@@ -571,10 +545,10 @@ private lemma smallDiv_false {q : ℕ} (hq : q.Prime) : smallDiv q = false := by
   have hdq : d ∣ q := Nat.dvd_of_mod_eq_zero hm
   rcases hq.eq_one_or_self_of_dvd d hdq with h1 | h1 <;> omega
 
-private lemma ndvd_mul2 {q a b : ℕ} (hq : q.Prime) (h1 : ¬ q ∣ a) (h2 : ¬ q ∣ b) : ¬ q ∣ a * b :=
+private lemma ndvd_mul2 {q a b : ℕ} (h1 : ¬ q ∣ a) (h2 : ¬ q ∣ b) (hq : q.Prime := by norm_num) : ¬ q ∣ a * b :=
   fun h => ((Nat.Prime.dvd_mul hq).mp h).elim h1 h2
 
-private lemma ndvd_pow {q p e : ℕ} (hq : q.Prime) (hp : p.Prime) (hne : q ≠ p) : ¬ q ∣ p ^ e :=
+private lemma ndvd_pow {q p e : ℕ} (hq : q.Prime) (hp : p.Prime) (hne : q ≠ p := by omega) : ¬ q ∣ p ^ e :=
   fun h => hne ((Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow h))
 
 /- ### s199: small-gcd cases by a tree over the middle primes and a direct check on the last prime -/
@@ -690,7 +664,7 @@ private lemma gcd_tail : ∀ (k lo A N g : ℕ), tailC k lo A N → 19425 ≤ A 
     N.Abundant → (∀ d ∈ N.properDivisors, d.Deficient) → N.Pseudoperfect
   | 0, lo, A, N, g, h, hA, hP0, hlo, hg1, hg2, hgm, hho, hab, hdef => by
     obtain ⟨r, f, rfl, hr, hrlo, hrA, hf, hPP, hr0⟩ := h
-    exact finish hA hP0 hPP hr0 hr hrA (by omega) hf hg1 hg2 hgm hho hab hdef
+    exact finish hA hP0 hPP hr0 hr hrA hf hg1 hg2 hgm hho hab hdef
   | k + 1, lo, A, N, g, h, hA, hP0, hlo, hg1, hg2, hgm, hho, hab, hdef => by
     obtain ⟨q, e, hq, hqlo, hqA, he, ht⟩ := h
     have c := carry (e := e) hq hqA hg1 hg2
@@ -816,7 +790,7 @@ private lemma leaf_sound {lo cap A r f : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 �
   have hAdef := hdef _ hAmem
   unfold Nat.Deficient at hAdef
   have hsA := sum_div_split hApos
-  have hσN := sig_mul_pow hr hrA f
+  have hσN := sig_mul_pow hrA f hr
   unfold Nat.Abundant at hab
   have hsN := sum_div_split hNpos
   have K1 : 2 * (A * r ^ f) < ∑ d ∈ (A * r ^ f).divisors, d := by omega
@@ -834,12 +808,12 @@ private lemma leaf_sound {lo cap A r f : ℕ} (hA : 19425 ≤ A) (hP0 : 19425 �
     have hBdef := hdef _ hBmem
     unfold Nat.Deficient at hBdef
     have hsB := sum_div_split hBpos
-    have hσB := sig_mul_pow hr hrA 1
+    have hσB := sig_mul_pow hrA 1 hr
     rw [pow_one, sigmaPE_one] at hσB
     omega
   rw [hσN] at K1
   obtain ⟨h1, hbad⟩ := leaf_bad hr2 hlo hf hcap (by omega) K1 K2 hok
-  obtain ⟨hPN, -⟩ := grow' hA hP0 hP hr0 hr hrA (by omega) h1 f
+  obtain ⟨hPN, -⟩ := grow' hA hP0 hP hr0 hr hrA h1 f
   have hP0N : 19425 ∣ A * r ^ f := Dvd.dvd.mul_right hP0 _
   have hP0le : 19425 ≤ A * r ^ f := le_trans hA (Nat.le_mul_of_pos_right A (by omega))
   have K1' : 2 * (A * r ^ f) < ∑ d ∈ (A * r ^ f).divisors, d := by rw [hσN]; exact K1
@@ -877,7 +851,7 @@ private lemma tail_sig : ∀ (k lo A N : ℕ), tailC k lo A N → 0 < A → ∀ 
     (∑ d ∈ N.divisors, d) * (A * tD l k) ≤ (∑ d ∈ A.divisors, d) * (N * tN l k)
   | 0, lo, A, N, h, hA, l, hl, hllo => by
     obtain ⟨r, f, rfl, hr, hlo, hrA, hf, -, -⟩ := h
-    rw [sig_mul_pow hr hrA f]
+    rw [sig_mul_pow hrA f hr]
     have kr := sig_ratio f hl (hllo.trans hlo)
     simp only [tD, tN]
     calc (∑ d ∈ A.divisors, d) * sigmaPE r f * (A * (l - 1))
@@ -888,7 +862,7 @@ private lemma tail_sig : ∀ (k lo A N : ℕ), tailC k lo A N → 0 < A → ∀ 
     obtain ⟨q, e, hq, hqlo, hqA, he, ht⟩ := h
     have hpos : 0 < q ^ e := pow_pos hq.pos e
     have ih := tail_sig k (q + 2) (A * q ^ e) N ht (Nat.mul_pos hA hpos) (l + 2) (by omega) (by omega)
-    rw [sig_mul_pow hq hqA e] at ih
+    rw [sig_mul_pow hqA e hq] at ih
     have kr := sig_ratio e hl (hllo.trans hqlo)
     simp only [tD, tN]
     have k1 : (∑ d ∈ N.divisors, d) * (A * ((l - 1) * tD (l + 2) k)) * q ^ e ≤
@@ -925,7 +899,7 @@ private lemma tail_sigA : ∀ (k lo A N : ℕ), tailA k lo A N → 0 < A → ∀
     (∑ d ∈ N.divisors, d) * (A * tD l k) ≤ (∑ d ∈ A.divisors, d) * (N * tN l k)
   | 0, lo, A, N, h, hA, l, hl, hllo => by
     obtain ⟨r, f, rfl, hr, hlo, hrA, hf⟩ := h
-    rw [sig_mul_pow hr hrA f]
+    rw [sig_mul_pow hrA f hr]
     have kr := sig_ratio f hl (hllo.trans hlo)
     simp only [tD, tN]
     calc (∑ d ∈ A.divisors, d) * sigmaPE r f * (A * (l - 1))
@@ -936,7 +910,7 @@ private lemma tail_sigA : ∀ (k lo A N : ℕ), tailA k lo A N → 0 < A → ∀
     obtain ⟨q, e, hq, hqlo, hqA, he, ht⟩ := h
     have hpos : 0 < q ^ e := pow_pos hq.pos e
     have ih := tail_sigA k (q + 2) (A * q ^ e) N ht (Nat.mul_pos hA hpos) (l + 2) (by omega) (by omega)
-    rw [sig_mul_pow hq hqA e] at ih
+    rw [sig_mul_pow hqA e hq] at ih
     have kr := sig_ratio e hl (hllo.trans hqlo)
     simp only [tD, tN]
     have k1 : (∑ d ∈ N.divisors, d) * (A * ((l - 1) * tD (l + 2) k)) * q ^ e ≤
@@ -987,7 +961,7 @@ private lemma gBB_sound : ∀ (k lo cap A N : ℕ), gBB k lo cap (∑ d ∈ A.di
     rw [hNdiv] at hcap
     have hqk : q ^ (k + 1) ≤ M := le_trans (Nat.pow_le_pow_left (by omega) _) hM
     have hM2 : 2 ≤ M := le_trans (by omega) (le_trans (Nat.le_self_pow (Nat.succ_ne_zero k) (q + 2)) hM)
-    have hσq := sig_mul_pow hq hqA e
+    have hσq := sig_mul_pow hqA e hq
     have hdvN : A * q ^ e ∣ N := ⟨M, hNM⟩
     have hltN : A * q ^ e < N := by
       have := Nat.mul_le_mul_left (A * q ^ e) hM2
@@ -1066,14 +1040,14 @@ private def SF (b1 b2 b3 : ℕ) : ℕ := sigmaPE 3 1 * sigmaPE 5 b1 * sigmaPE 7 
 
 private lemma sigPF (b1 b2 b3 : ℕ) : ∑ d ∈ (PF b1 b2 b3).divisors, d = SF b1 b2 b3 := by
   unfold PF SF
-  rw [sig_mul_pow (A := 3 ^ 1 * 5 ^ b1 * 7 ^ b2) (q := 37) (by norm_num) (ndvd_mul2 (by norm_num) (ndvd_mul2 (by norm_num) (ndvd_pow (by norm_num) (by norm_num) (by norm_num)) (ndvd_pow (by norm_num) (by norm_num) (by norm_num))) (ndvd_pow (by norm_num) (by norm_num) (by norm_num))) b3,
-    sig_mul_pow (A := 3 ^ 1 * 5 ^ b1) (q := 7) (by norm_num) (ndvd_mul2 (by norm_num) (ndvd_pow (by norm_num) (by norm_num) (by norm_num)) (ndvd_pow (by norm_num) (by norm_num) (by norm_num))) b2,
-    sig_mul_pow (A := 3 ^ 1) (q := 5) (by norm_num) (ndvd_pow (by norm_num) (by norm_num) (by norm_num)) b1,
+  rw [sig_mul_pow (A := 3 ^ 1 * 5 ^ b1 * 7 ^ b2) (q := 37) (ndvd_mul2 (ndvd_mul2 (ndvd_pow (by norm_num) (by norm_num) (by norm_num)) (ndvd_pow (by norm_num) (by norm_num) (by norm_num))) (ndvd_pow (by norm_num) (by norm_num) (by norm_num))) b3,
+    sig_mul_pow (A := 3 ^ 1 * 5 ^ b1) (q := 7) (ndvd_mul2 (ndvd_pow (by norm_num) (by norm_num) (by norm_num)) (ndvd_pow (by norm_num) (by norm_num) (by norm_num))) b2,
+    sig_mul_pow (A := 3 ^ 1) (q := 5) (ndvd_pow (by norm_num) (by norm_num) (by norm_num)) b1,
     sum_divisors_prime_pow_eq_sigmaPE (by norm_num)]
 
-private lemma ndvdPF {b1 b2 b3 q : ℕ} (hq : q.Prime) (h : 37 < q) : ¬ q ∣ PF b1 b2 b3 := by
+private lemma ndvdPF {b1 b2 b3 q : ℕ} (hq : q.Prime) (h : 37 < q := by omega) : ¬ q ∣ PF b1 b2 b3 := by
   unfold PF
-  exact (ndvd_mul2 hq (ndvd_mul2 hq (ndvd_mul2 hq (ndvd_pow hq (by norm_num) (by omega)) (ndvd_pow hq (by norm_num) (by omega))) (ndvd_pow hq (by norm_num) (by omega))) (ndvd_pow hq (by norm_num) (by omega)))
+  exact (ndvd_mul2 (ndvd_mul2 (ndvd_mul2 (ndvd_pow hq (by norm_num)) (ndvd_pow hq (by norm_num)) hq) (ndvd_pow hq (by norm_num)) hq) (ndvd_pow hq (by norm_num)) hq)
 
 private lemma P0_le {b1 b2 b3 : ℕ} (hb1 : 2 ≤ b1) (hb2 : 1 ≤ b2) (hb3 : 1 ≤ b3) : 19425 ≤ PF b1 b2 b3 := by
   unfold PF
@@ -1114,8 +1088,8 @@ private def boxOK (b1 b2 b3 : ℕ) : Bool :=
   !decide (PF b1 b2 b3 * 3094065 < 10 ^ 21) || decide (2 * PF b1 b2 b3 ≤ SF b1 b2 b3) ||
     (baseOK (PF b1 b2 b3) (SF b1 b2 b3) [(3, 1), (5, b1), (7, b2), (37, b3)] && qsOK b1 b2 b3)
 
-private lemma qs_cut {b1 b2 b3 : ℕ} (c : ℕ) (h1 : qsR b1 b2 b3 39 c = true)
-    (hout : 10 ^ 21 ≤ PF b1 b2 b3 * (39 + 2 * c) * RQ (39 + 2 * c)) : qsOK b1 b2 b3 = true := by
+private lemma qs_cut {b1 b2 b3 : ℕ} (c : ℕ) (h1 : qsR b1 b2 b3 39 c = true := by decide +kernel)
+    (hout : 10 ^ 21 ≤ PF b1 b2 b3 * (39 + 2 * c) * RQ (39 + 2 * c) := by decide +kernel) : qsOK b1 b2 b3 = true := by
   unfold qsOK qsR at *
   rw [List.all_eq_true] at h1 ⊢
   intro q hq
@@ -1133,7 +1107,7 @@ private lemma qs_cut {b1 b2 b3 : ℕ} (c : ℕ) (h1 : qsR b1 b2 b3 39 c = true)
 
 private def baseB (b1 b2 b3 : ℕ) : Bool := baseOK (PF b1 b2 b3) (SF b1 b2 b3) [(3, 1), (5, b1), (7, b2), (37, b3)]
 
-private lemma box_of {b1 b2 b3 : ℕ} (hb : baseB b1 b2 b3 = true) (hq : qsOK b1 b2 b3 = true) : boxOK b1 b2 b3 = true := by
+private lemma box_of {b1 b2 b3 : ℕ} (hq : qsOK b1 b2 b3 = true) (hb : baseB b1 b2 b3 = true := by decide +kernel) : boxOK b1 b2 b3 = true := by
   simp only [baseB] at hb
   simp only [boxOK, hb, hq, Bool.and_self, Bool.or_true]
 
@@ -1141,7 +1115,7 @@ private lemma qs_split {b1 b2 b3 : ℕ} (lo a c : ℕ) (h1 : qsR b1 b2 b3 lo a =
   unfold qsR at *
   rw [← List.range'_append, List.all_append, h1, h2, Bool.and_self]
 
-private lemma caseOK_of {b1 b2 b3 q e : ℕ} (hk : 3 * q + 38 ≤ PF b1 b2 b3) (h : gBB 2 (q + 2) ((10 ^ 21 - 1) / (PF b1 b2 b3 * q ^ e)) (SF b1 b2 b3 * sigmaPE q e) (PF b1 b2 b3 * q ^ e) = true) : caseOK b1 b2 b3 q e = true := by
+private lemma caseOK_of {b1 b2 b3 q e : ℕ} (h : gBB 2 (q + 2) ((10 ^ 21 - 1) / (PF b1 b2 b3 * q ^ e)) (SF b1 b2 b3 * sigmaPE q e) (PF b1 b2 b3 * q ^ e) = true) (hk : 3 * q + 38 ≤ PF b1 b2 b3 := by norm_num [PF]) : caseOK b1 b2 b3 q e = true := by
   unfold caseOK
   simp only [h, decide_eq_true hk, Bool.or_true, Bool.and_true]
 
@@ -1169,7 +1143,7 @@ private lemma QH14 : qsR 2 1 1 47 1 = true := by
     · exact C3.down
     · exact C4.down
     · exact C5.down
-    · exact (caseOK_of (q := 47) (e := 4) (by norm_num [PF]) O10)
+    · exact (caseOK_of (q := 47) (e := 4) O10)
     · exact C11.down
     · exact C12.down
     · exact C13.down
@@ -1193,7 +1167,7 @@ private def QS27 : PLift (qsR 2 1 1 12049 500 = true) := ⟨by decide +kernel⟩
 private def QS28 : PLift (qsR 2 1 1 13049 500 = true) := ⟨by decide +kernel⟩
 private def QS29 : PLift (qsR 2 1 1 14049 500 = true) := ⟨by decide +kernel⟩
 private def QS30 : PLift (qsR 2 1 1 15049 6 = true) := ⟨by decide +kernel⟩
-private def X0 : PLift (boxOK 2 1 1 = true) := ⟨box_of XB1.down (qs_split 39 4 7507 QS2.down (qs_split 47 1 7506 QH14 (qs_split 49 500 7006 QS15.down (qs_split 1049 500 6506 QS16.down (qs_split 2049 500 6006 QS17.down (qs_split 3049 500 5506 QS18.down (qs_split 4049 500 5006 QS19.down (qs_split 5049 500 4506 QS20.down (qs_split 6049 500 4006 QS21.down (qs_split 7049 500 3506 QS22.down (qs_split 8049 500 3006 QS23.down (qs_split 9049 500 2506 QS24.down (qs_split 10049 500 2006 QS25.down (qs_split 11049 500 1506 QS26.down (qs_split 12049 500 1006 QS27.down (qs_split 13049 500 506 QS28.down (qs_split 14049 500 6 QS29.down QS30.down)))))))))))))))))⟩
+private def X0 : PLift (boxOK 2 1 1 = true) := ⟨box_of (qs_split 39 4 7507 QS2.down (qs_split 47 1 7506 QH14 (qs_split 49 500 7006 QS15.down (qs_split 1049 500 6506 QS16.down (qs_split 2049 500 6006 QS17.down (qs_split 3049 500 5506 QS18.down (qs_split 4049 500 5006 QS19.down (qs_split 5049 500 4506 QS20.down (qs_split 6049 500 4006 QS21.down (qs_split 7049 500 3506 QS22.down (qs_split 8049 500 3006 QS23.down (qs_split 9049 500 2506 QS24.down (qs_split 10049 500 2006 QS25.down (qs_split 11049 500 1506 QS26.down (qs_split 12049 500 1006 QS27.down (qs_split 13049 500 506 QS28.down (qs_split 14049 500 6 QS29.down QS30.down))))))))))))))))) XB1.down⟩
 
 private def XB31 : PLift (baseB 2 1 2 = true) := ⟨by decide +kernel⟩
 private def QS32 : PLift (qsR 2 1 2 39 500 = true) := ⟨by decide +kernel⟩
@@ -1203,18 +1177,18 @@ private def QS35 : PLift (qsR 2 1 2 3039 500 = true) := ⟨by decide +kernel⟩
 private def QS36 : PLift (qsR 2 1 2 4039 500 = true) := ⟨by decide +kernel⟩
 private def QS37 : PLift (qsR 2 1 2 5039 500 = true) := ⟨by decide +kernel⟩
 private def QS38 : PLift (qsR 2 1 2 6039 33 = true) := ⟨by decide +kernel⟩
-private def X1 : PLift (boxOK 2 1 2 = true) := ⟨box_of XB31.down (qs_cut 3033 (qs_split 39 500 2533 QS32.down (qs_split 1039 500 2033 QS33.down (qs_split 2039 500 1533 QS34.down (qs_split 3039 500 1033 QS35.down (qs_split 4039 500 533 QS36.down (qs_split 5039 500 33 QS37.down QS38.down)))))) (by decide +kernel))⟩
+private def X1 : PLift (boxOK 2 1 2 = true) := ⟨box_of (qs_cut 3033 (qs_split 39 500 2533 QS32.down (qs_split 1039 500 2033 QS33.down (qs_split 2039 500 1533 QS34.down (qs_split 3039 500 1033 QS35.down (qs_split 4039 500 533 QS36.down (qs_split 5039 500 33 QS37.down QS38.down))))))) XB31.down⟩
 
 private def XB39 : PLift (baseB 2 1 3 = true) := ⟨by decide +kernel⟩
 private def QS40 : PLift (qsR 2 1 3 39 500 = true) := ⟨by decide +kernel⟩
 private def QS41 : PLift (qsR 2 1 3 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS42 : PLift (qsR 2 1 3 2039 218 = true) := ⟨by decide +kernel⟩
-private def X2 : PLift (boxOK 2 1 3 = true) := ⟨box_of XB39.down (qs_cut 1218 (qs_split 39 500 718 QS40.down (qs_split 1039 500 218 QS41.down QS42.down)) (by decide +kernel))⟩
+private def X2 : PLift (boxOK 2 1 3 = true) := ⟨box_of (qs_cut 1218 (qs_split 39 500 718 QS40.down (qs_split 1039 500 218 QS41.down QS42.down))) XB39.down⟩
 
-private def X3 : PLift (boxOK 2 1 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 482 (by decide +kernel) (by decide +kernel))⟩
-private def X4 : PLift (boxOK 2 1 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 183 (by decide +kernel) (by decide +kernel))⟩
-private def X5 : PLift (boxOK 2 1 6 = true) := ⟨box_of (by decide +kernel) (qs_cut 62 (by decide +kernel) (by decide +kernel))⟩
-private def X6 : PLift (boxOK 2 1 7 = true) := ⟨box_of (by decide +kernel) (qs_cut 13 (by decide +kernel) (by decide +kernel))⟩
+private def X3 : PLift (boxOK 2 1 4 = true) := ⟨box_of (qs_cut 482)⟩
+private def X4 : PLift (boxOK 2 1 5 = true) := ⟨box_of (qs_cut 183)⟩
+private def X5 : PLift (boxOK 2 1 6 = true) := ⟨box_of (qs_cut 62)⟩
+private def X6 : PLift (boxOK 2 1 7 = true) := ⟨box_of (qs_cut 13)⟩
 private def XB43 : PLift (baseB 2 2 1 = true) := ⟨by decide +kernel⟩
 private def QS44 : PLift (qsR 2 2 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS45 : PLift (qsR 2 2 1 1039 500 = true) := ⟨by decide +kernel⟩
@@ -1226,23 +1200,23 @@ private def QS50 : PLift (qsR 2 2 1 6039 500 = true) := ⟨by decide +kernel⟩
 private def QS51 : PLift (qsR 2 2 1 7039 500 = true) := ⟨by decide +kernel⟩
 private def QS52 : PLift (qsR 2 2 1 8039 500 = true) := ⟨by decide +kernel⟩
 private def QS53 : PLift (qsR 2 2 1 9039 110 = true) := ⟨by decide +kernel⟩
-private def X7 : PLift (boxOK 2 2 1 = true) := ⟨box_of XB43.down (qs_cut 4610 (qs_split 39 500 4110 QS44.down (qs_split 1039 500 3610 QS45.down (qs_split 2039 500 3110 QS46.down (qs_split 3039 500 2610 QS47.down (qs_split 4039 500 2110 QS48.down (qs_split 5039 500 1610 QS49.down (qs_split 6039 500 1110 QS50.down (qs_split 7039 500 610 QS51.down (qs_split 8039 500 110 QS52.down QS53.down))))))))) (by decide +kernel))⟩
+private def X7 : PLift (boxOK 2 2 1 = true) := ⟨box_of (qs_cut 4610 (qs_split 39 500 4110 QS44.down (qs_split 1039 500 3610 QS45.down (qs_split 2039 500 3110 QS46.down (qs_split 3039 500 2610 QS47.down (qs_split 4039 500 2110 QS48.down (qs_split 5039 500 1610 QS49.down (qs_split 6039 500 1110 QS50.down (qs_split 7039 500 610 QS51.down (qs_split 8039 500 110 QS52.down QS53.down)))))))))) XB43.down⟩
 
 private def XB54 : PLift (baseB 2 2 2 = true) := ⟨by decide +kernel⟩
 private def QS55 : PLift (qsR 2 2 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS56 : PLift (qsR 2 2 2 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS57 : PLift (qsR 2 2 2 2039 500 = true) := ⟨by decide +kernel⟩
 private def QS58 : PLift (qsR 2 2 2 3039 357 = true) := ⟨by decide +kernel⟩
-private def X8 : PLift (boxOK 2 2 2 = true) := ⟨box_of XB54.down (qs_cut 1857 (qs_split 39 500 1357 QS55.down (qs_split 1039 500 857 QS56.down (qs_split 2039 500 357 QS57.down QS58.down))) (by decide +kernel))⟩
+private def X8 : PLift (boxOK 2 2 2 = true) := ⟨box_of (qs_cut 1857 (qs_split 39 500 1357 QS55.down (qs_split 1039 500 857 QS56.down (qs_split 2039 500 357 QS57.down QS58.down)))) XB54.down⟩
 
 private def XB59 : PLift (baseB 2 2 3 = true) := ⟨by decide +kernel⟩
 private def QS60 : PLift (qsR 2 2 3 39 500 = true) := ⟨by decide +kernel⟩
 private def QS61 : PLift (qsR 2 2 3 1039 241 = true) := ⟨by decide +kernel⟩
-private def X9 : PLift (boxOK 2 2 3 = true) := ⟨box_of XB59.down (qs_cut 741 (qs_split 39 500 241 QS60.down QS61.down) (by decide +kernel))⟩
+private def X9 : PLift (boxOK 2 2 3 = true) := ⟨box_of (qs_cut 741 (qs_split 39 500 241 QS60.down QS61.down)) XB59.down⟩
 
-private def X10 : PLift (boxOK 2 2 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 288 (by decide +kernel) (by decide +kernel))⟩
-private def X11 : PLift (boxOK 2 2 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 105 (by decide +kernel) (by decide +kernel))⟩
-private def X12 : PLift (boxOK 2 2 6 = true) := ⟨box_of (by decide +kernel) (qs_cut 30 (by decide +kernel) (by decide +kernel))⟩
+private def X10 : PLift (boxOK 2 2 4 = true) := ⟨box_of (qs_cut 288)⟩
+private def X11 : PLift (boxOK 2 2 5 = true) := ⟨box_of (qs_cut 105)⟩
+private def X12 : PLift (boxOK 2 2 6 = true) := ⟨box_of (qs_cut 30)⟩
 private def XB62 : PLift (baseB 2 3 1 = true) := ⟨by decide +kernel⟩
 private def QS63 : PLift (qsR 2 3 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS64 : PLift (qsR 2 3 1 1039 500 = true) := ⟨by decide +kernel⟩
@@ -1250,18 +1224,18 @@ private def QS65 : PLift (qsR 2 3 1 2039 500 = true) := ⟨by decide +kernel⟩
 private def QS66 : PLift (qsR 2 3 1 3039 500 = true) := ⟨by decide +kernel⟩
 private def QS67 : PLift (qsR 2 3 1 4039 500 = true) := ⟨by decide +kernel⟩
 private def QS68 : PLift (qsR 2 3 1 5039 326 = true) := ⟨by decide +kernel⟩
-private def X13 : PLift (boxOK 2 3 1 = true) := ⟨box_of XB62.down (qs_cut 2826 (qs_split 39 500 2326 QS63.down (qs_split 1039 500 1826 QS64.down (qs_split 2039 500 1326 QS65.down (qs_split 3039 500 826 QS66.down (qs_split 4039 500 326 QS67.down QS68.down))))) (by decide +kernel))⟩
+private def X13 : PLift (boxOK 2 3 1 = true) := ⟨box_of (qs_cut 2826 (qs_split 39 500 2326 QS63.down (qs_split 1039 500 1826 QS64.down (qs_split 2039 500 1326 QS65.down (qs_split 3039 500 826 QS66.down (qs_split 4039 500 326 QS67.down QS68.down)))))) XB62.down⟩
 
 private def XB69 : PLift (baseB 2 3 2 = true) := ⟨by decide +kernel⟩
 private def QS70 : PLift (qsR 2 3 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS71 : PLift (qsR 2 3 2 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS72 : PLift (qsR 2 3 2 2039 134 = true) := ⟨by decide +kernel⟩
-private def X14 : PLift (boxOK 2 3 2 = true) := ⟨box_of XB69.down (qs_cut 1134 (qs_split 39 500 634 QS70.down (qs_split 1039 500 134 QS71.down QS72.down)) (by decide +kernel))⟩
+private def X14 : PLift (boxOK 2 3 2 = true) := ⟨box_of (qs_cut 1134 (qs_split 39 500 634 QS70.down (qs_split 1039 500 134 QS71.down QS72.down))) XB69.down⟩
 
-private def X15 : PLift (boxOK 2 3 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 447 (by decide +kernel) (by decide +kernel))⟩
-private def X16 : PLift (boxOK 2 3 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 169 (by decide +kernel) (by decide +kernel))⟩
-private def X17 : PLift (boxOK 2 3 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 56 (by decide +kernel) (by decide +kernel))⟩
-private def X18 : PLift (boxOK 2 3 6 = true) := ⟨box_of (by decide +kernel) (qs_cut 11 (by decide +kernel) (by decide +kernel))⟩
+private def X15 : PLift (boxOK 2 3 3 = true) := ⟨box_of (qs_cut 447)⟩
+private def X16 : PLift (boxOK 2 3 4 = true) := ⟨box_of (qs_cut 169)⟩
+private def X17 : PLift (boxOK 2 3 5 = true) := ⟨box_of (qs_cut 56)⟩
+private def X18 : PLift (boxOK 2 3 6 = true) := ⟨box_of (qs_cut 11)⟩
 private def XB73 : PLift (baseB 2 4 1 = true) := ⟨by decide +kernel⟩
 private def QS74 : PLift (qsR 2 4 1 39 10 = true) := ⟨by decide +kernel⟩
 private def QS75 : PLift (qsR 2 4 1 59 1 = true) := ⟨by decide +kernel⟩
@@ -1284,7 +1258,7 @@ private lemma QH87 : qsR 2 4 1 61 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 61) (e := 1) (by norm_num [PF]) O80)
+    · exact (caseOK_of (q := 61) (e := 1) O80)
     · exact C81.down
     · exact C82.down
     · exact C83.down
@@ -1315,7 +1289,7 @@ private lemma QH100 : qsR 2 4 1 67 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 67) (e := 1) (by norm_num [PF]) O93)
+    · exact (caseOK_of (q := 67) (e := 1) O93)
     · exact C94.down
     · exact C95.down
     · exact C96.down
@@ -1348,7 +1322,7 @@ private lemma QH115 : qsR 2 4 1 103 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 103) (e := 1) (by norm_num [PF]) O108)
+    · exact (caseOK_of (q := 103) (e := 1) O108)
     · exact C109.down
     · exact C110.down
     · exact C111.down
@@ -1384,7 +1358,7 @@ private lemma QH132 : qsR 2 4 1 113 1 = true := by
     obtain ⟨h1, h2⟩ := he
     interval_cases e
     · exact C117.down
-    · exact (caseOK_of (q := 113) (e := 2) (by norm_num [PF]) O126)
+    · exact (caseOK_of (q := 113) (e := 2) O126)
     · exact C127.down
     · exact C128.down
     · exact C129.down
@@ -1535,7 +1509,7 @@ private lemma QH246 : qsR 2 4 1 127 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 127) (e := 1) (by norm_num [PF]) O239)
+    · exact (caseOK_of (q := 127) (e := 1) O239)
     · exact C240.down
     · exact C241.down
     · exact C242.down
@@ -1587,7 +1561,7 @@ private lemma QH279 : qsR 2 4 1 131 1 = true := by
     obtain ⟨h1, h2⟩ := he
     interval_cases e
     · exact C248.down
-    · exact (caseOK_of (q := 131) (e := 2) (by norm_num [PF]) O273)
+    · exact (caseOK_of (q := 131) (e := 2) O273)
     · exact C274.down
     · exact C275.down
     · exact C276.down
@@ -1625,7 +1599,7 @@ private lemma QH299 : qsR 2 4 1 149 1 = true := by
     obtain ⟨h1, h2⟩ := he
     interval_cases e
     · exact C281.down
-    · exact (caseOK_of (q := 149) (e := 2) (by norm_num [PF]) O293)
+    · exact (caseOK_of (q := 149) (e := 2) O293)
     · exact C294.down
     · exact C295.down
     · exact C296.down
@@ -1701,7 +1675,7 @@ private lemma QH352 : qsR 2 4 1 151 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 151) (e := 1) (by norm_num [PF]) O345)
+    · exact (caseOK_of (q := 151) (e := 1) O345)
     · exact C346.down
     · exact C347.down
     · exact C348.down
@@ -1764,7 +1738,7 @@ private lemma QH393 : qsR 2 4 1 157 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 157) (e := 1) (by norm_num [PF]) O386)
+    · exact (caseOK_of (q := 157) (e := 1) O386)
     · exact C387.down
     · exact C388.down
     · exact C389.down
@@ -1779,26 +1753,26 @@ private def QS394 : PLift (qsR 2 4 1 159 500 = true) := ⟨by decide +kernel⟩
 private def QS395 : PLift (qsR 2 4 1 1159 500 = true) := ⟨by decide +kernel⟩
 private def QS396 : PLift (qsR 2 4 1 2159 500 = true) := ⟨by decide +kernel⟩
 private def QS397 : PLift (qsR 2 4 1 3159 170 = true) := ⟨by decide +kernel⟩
-private def X19 : PLift (boxOK 2 4 1 = true) := ⟨box_of XB73.down (qs_cut 1730 (qs_split 39 10 1720 QS74.down (qs_split 59 1 1719 QS75.down (qs_split 61 1 1718 QH87 (qs_split 63 2 1716 QS88.down (qs_split 67 1 1715 QH100 (qs_split 69 7 1708 QS101.down (qs_split 83 3 1705 QS102.down (qs_split 89 6 1699 QS103.down (qs_split 101 1 1698 QS104.down (qs_split 103 1 1697 QH115 (qs_split 105 4 1693 QS116.down (qs_split 113 1 1692 QH132 (qs_split 115 6 1686 QS133.down (qs_split 127 1 1685 QH246 (qs_split 129 1 1684 QS247.down (qs_split 131 1 1683 QH279 (qs_split 133 8 1675 QS280.down (qs_split 149 1 1674 QH299 (qs_split 151 1 1673 QH352 (qs_split 153 2 1671 QS353.down (qs_split 157 1 1670 QH393 (qs_split 159 500 1170 QS394.down (qs_split 1159 500 670 QS395.down (qs_split 2159 500 170 QS396.down QS397.down)))))))))))))))))))))))) (by decide +kernel))⟩
+private def X19 : PLift (boxOK 2 4 1 = true) := ⟨box_of (qs_cut 1730 (qs_split 39 10 1720 QS74.down (qs_split 59 1 1719 QS75.down (qs_split 61 1 1718 QH87 (qs_split 63 2 1716 QS88.down (qs_split 67 1 1715 QH100 (qs_split 69 7 1708 QS101.down (qs_split 83 3 1705 QS102.down (qs_split 89 6 1699 QS103.down (qs_split 101 1 1698 QS104.down (qs_split 103 1 1697 QH115 (qs_split 105 4 1693 QS116.down (qs_split 113 1 1692 QH132 (qs_split 115 6 1686 QS133.down (qs_split 127 1 1685 QH246 (qs_split 129 1 1684 QS247.down (qs_split 131 1 1683 QH279 (qs_split 133 8 1675 QS280.down (qs_split 149 1 1674 QH299 (qs_split 151 1 1673 QH352 (qs_split 153 2 1671 QS353.down (qs_split 157 1 1670 QH393 (qs_split 159 500 1170 QS394.down (qs_split 1159 500 670 QS395.down (qs_split 2159 500 170 QS396.down QS397.down))))))))))))))))))))))))) XB73.down⟩
 
 private def XB398 : PLift (baseB 2 4 2 = true) := ⟨by decide +kernel⟩
 private def QS399 : PLift (qsR 2 4 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS400 : PLift (qsR 2 4 2 1039 189 = true) := ⟨by decide +kernel⟩
-private def X20 : PLift (boxOK 2 4 2 = true) := ⟨box_of XB398.down (qs_cut 689 (qs_split 39 500 189 QS399.down QS400.down) (by decide +kernel))⟩
+private def X20 : PLift (boxOK 2 4 2 = true) := ⟨box_of (qs_cut 689 (qs_split 39 500 189 QS399.down QS400.down)) XB398.down⟩
 
-private def X21 : PLift (boxOK 2 4 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 267 (by decide +kernel) (by decide +kernel))⟩
-private def X22 : PLift (boxOK 2 4 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 96 (by decide +kernel) (by decide +kernel))⟩
-private def X23 : PLift (boxOK 2 4 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 27 (by decide +kernel) (by decide +kernel))⟩
+private def X21 : PLift (boxOK 2 4 3 = true) := ⟨box_of (qs_cut 267)⟩
+private def X22 : PLift (boxOK 2 4 4 = true) := ⟨box_of (qs_cut 96)⟩
+private def X23 : PLift (boxOK 2 4 5 = true) := ⟨box_of (qs_cut 27)⟩
 private def XB401 : PLift (baseB 2 5 1 = true) := ⟨by decide +kernel⟩
 private def QS402 : PLift (qsR 2 5 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS403 : PLift (qsR 2 5 1 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS404 : PLift (qsR 2 5 1 2039 55 = true) := ⟨by decide +kernel⟩
-private def X24 : PLift (boxOK 2 5 1 = true) := ⟨box_of XB401.down (qs_cut 1055 (qs_split 39 500 555 QS402.down (qs_split 1039 500 55 QS403.down QS404.down)) (by decide +kernel))⟩
+private def X24 : PLift (boxOK 2 5 1 = true) := ⟨box_of (qs_cut 1055 (qs_split 39 500 555 QS402.down (qs_split 1039 500 55 QS403.down QS404.down))) XB401.down⟩
 
-private def X25 : PLift (boxOK 2 5 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 416 (by decide +kernel) (by decide +kernel))⟩
-private def X26 : PLift (boxOK 2 5 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 156 (by decide +kernel) (by decide +kernel))⟩
-private def X27 : PLift (boxOK 2 5 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 51 (by decide +kernel) (by decide +kernel))⟩
-private def X28 : PLift (boxOK 2 5 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 9 (by decide +kernel) (by decide +kernel))⟩
+private def X25 : PLift (boxOK 2 5 2 = true) := ⟨box_of (qs_cut 416)⟩
+private def X26 : PLift (boxOK 2 5 3 = true) := ⟨box_of (qs_cut 156)⟩
+private def X27 : PLift (boxOK 2 5 4 = true) := ⟨box_of (qs_cut 51)⟩
+private def X28 : PLift (boxOK 2 5 5 = true) := ⟨box_of (qs_cut 9)⟩
 private def XB405 : PLift (baseB 2 6 1 = true) := ⟨by decide +kernel⟩
 private def QS406 : PLift (qsR 2 6 1 39 11 = true) := ⟨by decide +kernel⟩
 private def QS407 : PLift (qsR 2 6 1 61 3 = true) := ⟨by decide +kernel⟩
@@ -1896,7 +1870,7 @@ private lemma QH478 : qsR 2 6 1 127 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 127) (e := 1) (by norm_num [PF]) O471)
+    · exact (caseOK_of (q := 127) (e := 1) O471)
     · exact C472.down
     · exact C473.down
     · exact C474.down
@@ -1950,7 +1924,7 @@ private lemma QH510 : qsR 2 6 1 151 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 151) (e := 1) (by norm_num [PF]) O503)
+    · exact (caseOK_of (q := 151) (e := 1) O503)
     · exact C504.down
     · exact C505.down
     · exact C506.down
@@ -2003,7 +1977,7 @@ private lemma QH541 : qsR 2 6 1 157 1 = true := by
     rw [List.mem_range'_1] at he
     obtain ⟨h1, h2⟩ := he
     interval_cases e
-    · exact (caseOK_of (q := 157) (e := 1) (by norm_num [PF]) O534)
+    · exact (caseOK_of (q := 157) (e := 1) O534)
     · exact C535.down
     · exact C536.down
     · exact C537.down
@@ -2016,27 +1990,27 @@ private lemma QH541 : qsR 2 6 1 157 1 = true := by
 
 private def QS542 : PLift (qsR 2 6 1 159 500 = true) := ⟨by decide +kernel⟩
 private def QS543 : PLift (qsR 2 6 1 1159 81 = true) := ⟨by decide +kernel⟩
-private def X29 : PLift (boxOK 2 6 1 = true) := ⟨box_of XB405.down (qs_cut 641 (qs_split 39 11 630 QS406.down (qs_split 61 3 627 QS407.down (qs_split 67 8 619 QS408.down (qs_split 83 10 609 QS409.down (qs_split 103 12 597 QS410.down (qs_split 127 1 596 QH478 (qs_split 129 11 585 QS479.down (qs_split 151 1 584 QH510 (qs_split 153 2 582 QS511.down (qs_split 157 1 581 QH541 (qs_split 159 500 81 QS542.down QS543.down))))))))))) (by decide +kernel))⟩
+private def X29 : PLift (boxOK 2 6 1 = true) := ⟨box_of (qs_cut 641 (qs_split 39 11 630 QS406.down (qs_split 61 3 627 QS407.down (qs_split 67 8 619 QS408.down (qs_split 83 10 609 QS409.down (qs_split 103 12 597 QS410.down (qs_split 127 1 596 QH478 (qs_split 129 11 585 QS479.down (qs_split 151 1 584 QH510 (qs_split 153 2 582 QS511.down (qs_split 157 1 581 QH541 (qs_split 159 500 81 QS542.down QS543.down)))))))))))) XB405.down⟩
 
-private def X30 : PLift (boxOK 2 6 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 248 (by decide +kernel) (by decide +kernel))⟩
-private def X31 : PLift (boxOK 2 6 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 88 (by decide +kernel) (by decide +kernel))⟩
-private def X32 : PLift (boxOK 2 6 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 24 (by decide +kernel) (by decide +kernel))⟩
-private def X33 : PLift (boxOK 2 7 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 386 (by decide +kernel) (by decide +kernel))⟩
-private def X34 : PLift (boxOK 2 7 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 144 (by decide +kernel) (by decide +kernel))⟩
-private def X35 : PLift (boxOK 2 7 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 46 (by decide +kernel) (by decide +kernel))⟩
-private def X36 : PLift (boxOK 2 7 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 7 (by decide +kernel) (by decide +kernel))⟩
-private def X37 : PLift (boxOK 2 8 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 230 (by decide +kernel) (by decide +kernel))⟩
-private def X38 : PLift (boxOK 2 8 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 81 (by decide +kernel) (by decide +kernel))⟩
-private def X39 : PLift (boxOK 2 8 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 21 (by decide +kernel) (by decide +kernel))⟩
-private def X40 : PLift (boxOK 2 9 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 133 (by decide +kernel) (by decide +kernel))⟩
-private def X41 : PLift (boxOK 2 9 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 42 (by decide +kernel) (by decide +kernel))⟩
-private def X42 : PLift (boxOK 2 9 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 5 (by decide +kernel) (by decide +kernel))⟩
-private def X43 : PLift (boxOK 2 10 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 74 (by decide +kernel) (by decide +kernel))⟩
-private def X44 : PLift (boxOK 2 10 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 18 (by decide +kernel) (by decide +kernel))⟩
-private def X45 : PLift (boxOK 2 11 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 38 (by decide +kernel) (by decide +kernel))⟩
-private def X46 : PLift (boxOK 2 11 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 3 (by decide +kernel) (by decide +kernel))⟩
-private def X47 : PLift (boxOK 2 12 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 15 (by decide +kernel) (by decide +kernel))⟩
-private def X48 : PLift (boxOK 2 13 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 1 (by decide +kernel) (by decide +kernel))⟩
+private def X30 : PLift (boxOK 2 6 2 = true) := ⟨box_of (qs_cut 248)⟩
+private def X31 : PLift (boxOK 2 6 3 = true) := ⟨box_of (qs_cut 88)⟩
+private def X32 : PLift (boxOK 2 6 4 = true) := ⟨box_of (qs_cut 24)⟩
+private def X33 : PLift (boxOK 2 7 1 = true) := ⟨box_of (qs_cut 386)⟩
+private def X34 : PLift (boxOK 2 7 2 = true) := ⟨box_of (qs_cut 144)⟩
+private def X35 : PLift (boxOK 2 7 3 = true) := ⟨box_of (qs_cut 46)⟩
+private def X36 : PLift (boxOK 2 7 4 = true) := ⟨box_of (qs_cut 7)⟩
+private def X37 : PLift (boxOK 2 8 1 = true) := ⟨box_of (qs_cut 230)⟩
+private def X38 : PLift (boxOK 2 8 2 = true) := ⟨box_of (qs_cut 81)⟩
+private def X39 : PLift (boxOK 2 8 3 = true) := ⟨box_of (qs_cut 21)⟩
+private def X40 : PLift (boxOK 2 9 1 = true) := ⟨box_of (qs_cut 133)⟩
+private def X41 : PLift (boxOK 2 9 2 = true) := ⟨box_of (qs_cut 42)⟩
+private def X42 : PLift (boxOK 2 9 3 = true) := ⟨box_of (qs_cut 5)⟩
+private def X43 : PLift (boxOK 2 10 1 = true) := ⟨box_of (qs_cut 74)⟩
+private def X44 : PLift (boxOK 2 10 2 = true) := ⟨box_of (qs_cut 18)⟩
+private def X45 : PLift (boxOK 2 11 1 = true) := ⟨box_of (qs_cut 38)⟩
+private def X46 : PLift (boxOK 2 11 2 = true) := ⟨box_of (qs_cut 3)⟩
+private def X47 : PLift (boxOK 2 12 1 = true) := ⟨box_of (qs_cut 15)⟩
+private def X48 : PLift (boxOK 2 13 1 = true) := ⟨box_of (qs_cut 1)⟩
 private def XB544 : PLift (baseB 3 1 1 = true) := ⟨by decide +kernel⟩
 private def QS545 : PLift (qsR 3 1 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS546 : PLift (qsR 3 1 1 1039 500 = true) := ⟨by decide +kernel⟩
@@ -2049,7 +2023,7 @@ private def QS552 : PLift (qsR 3 1 1 7039 500 = true) := ⟨by decide +kernel⟩
 private def QS553 : PLift (qsR 3 1 1 8039 500 = true) := ⟨by decide +kernel⟩
 private def QS554 : PLift (qsR 3 1 1 9039 500 = true) := ⟨by decide +kernel⟩
 private def QS555 : PLift (qsR 3 1 1 10039 16 = true) := ⟨by decide +kernel⟩
-private def X49 : PLift (boxOK 3 1 1 = true) := ⟨box_of XB544.down (qs_cut 5016 (qs_split 39 500 4516 QS545.down (qs_split 1039 500 4016 QS546.down (qs_split 2039 500 3516 QS547.down (qs_split 3039 500 3016 QS548.down (qs_split 4039 500 2516 QS549.down (qs_split 5039 500 2016 QS550.down (qs_split 6039 500 1516 QS551.down (qs_split 7039 500 1016 QS552.down (qs_split 8039 500 516 QS553.down (qs_split 9039 500 16 QS554.down QS555.down)))))))))) (by decide +kernel))⟩
+private def X49 : PLift (boxOK 3 1 1 = true) := ⟨box_of (qs_cut 5016 (qs_split 39 500 4516 QS545.down (qs_split 1039 500 4016 QS546.down (qs_split 2039 500 3516 QS547.down (qs_split 3039 500 3016 QS548.down (qs_split 4039 500 2516 QS549.down (qs_split 5039 500 2016 QS550.down (qs_split 6039 500 1516 QS551.down (qs_split 7039 500 1016 QS552.down (qs_split 8039 500 516 QS553.down (qs_split 9039 500 16 QS554.down QS555.down))))))))))) XB544.down⟩
 
 private def XB556 : PLift (baseB 3 1 2 = true) := ⟨by decide +kernel⟩
 private def QS557 : PLift (qsR 3 1 2 39 500 = true) := ⟨by decide +kernel⟩
@@ -2057,17 +2031,17 @@ private def QS558 : PLift (qsR 3 1 2 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS559 : PLift (qsR 3 1 2 2039 500 = true) := ⟨by decide +kernel⟩
 private def QS560 : PLift (qsR 3 1 2 3039 500 = true) := ⟨by decide +kernel⟩
 private def QS561 : PLift (qsR 3 1 2 4039 22 = true) := ⟨by decide +kernel⟩
-private def X50 : PLift (boxOK 3 1 2 = true) := ⟨box_of XB556.down (qs_cut 2022 (qs_split 39 500 1522 QS557.down (qs_split 1039 500 1022 QS558.down (qs_split 2039 500 522 QS559.down (qs_split 3039 500 22 QS560.down QS561.down)))) (by decide +kernel))⟩
+private def X50 : PLift (boxOK 3 1 2 = true) := ⟨box_of (qs_cut 2022 (qs_split 39 500 1522 QS557.down (qs_split 1039 500 1022 QS558.down (qs_split 2039 500 522 QS559.down (qs_split 3039 500 22 QS560.down QS561.down))))) XB556.down⟩
 
 private def XB562 : PLift (baseB 3 1 3 = true) := ⟨by decide +kernel⟩
 private def QS563 : PLift (qsR 3 1 3 39 500 = true) := ⟨by decide +kernel⟩
 private def QS564 : PLift (qsR 3 1 3 1039 308 = true) := ⟨by decide +kernel⟩
-private def X51 : PLift (boxOK 3 1 3 = true) := ⟨box_of XB562.down (qs_cut 808 (qs_split 39 500 308 QS563.down QS564.down) (by decide +kernel))⟩
+private def X51 : PLift (boxOK 3 1 3 = true) := ⟨box_of (qs_cut 808 (qs_split 39 500 308 QS563.down QS564.down)) XB562.down⟩
 
-private def X52 : PLift (boxOK 3 1 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 315 (by decide +kernel) (by decide +kernel))⟩
-private def X53 : PLift (boxOK 3 1 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 116 (by decide +kernel) (by decide +kernel))⟩
-private def X54 : PLift (boxOK 3 1 6 = true) := ⟨box_of (by decide +kernel) (qs_cut 35 (by decide +kernel) (by decide +kernel))⟩
-private def X55 : PLift (boxOK 3 1 7 = true) := ⟨box_of (by decide +kernel) (qs_cut 2 (by decide +kernel) (by decide +kernel))⟩
+private def X52 : PLift (boxOK 3 1 4 = true) := ⟨box_of (qs_cut 315)⟩
+private def X53 : PLift (boxOK 3 1 5 = true) := ⟨box_of (qs_cut 116)⟩
+private def X54 : PLift (boxOK 3 1 6 = true) := ⟨box_of (qs_cut 35)⟩
+private def X55 : PLift (boxOK 3 1 7 = true) := ⟨box_of (qs_cut 2)⟩
 private def XB565 : PLift (baseB 3 2 1 = true) := ⟨by decide +kernel⟩
 private def QS566 : PLift (qsR 3 2 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS567 : PLift (qsR 3 2 1 1039 500 = true) := ⟨by decide +kernel⟩
@@ -2076,67 +2050,67 @@ private def QS569 : PLift (qsR 3 2 1 3039 500 = true) := ⟨by decide +kernel⟩
 private def QS570 : PLift (qsR 3 2 1 4039 500 = true) := ⟨by decide +kernel⟩
 private def QS571 : PLift (qsR 3 2 1 5039 500 = true) := ⟨by decide +kernel⟩
 private def QS572 : PLift (qsR 3 2 1 6039 76 = true) := ⟨by decide +kernel⟩
-private def X56 : PLift (boxOK 3 2 1 = true) := ⟨box_of XB565.down (qs_cut 3076 (qs_split 39 500 2576 QS566.down (qs_split 1039 500 2076 QS567.down (qs_split 2039 500 1576 QS568.down (qs_split 3039 500 1076 QS569.down (qs_split 4039 500 576 QS570.down (qs_split 5039 500 76 QS571.down QS572.down)))))) (by decide +kernel))⟩
+private def X56 : PLift (boxOK 3 2 1 = true) := ⟨box_of (qs_cut 3076 (qs_split 39 500 2576 QS566.down (qs_split 1039 500 2076 QS567.down (qs_split 2039 500 1576 QS568.down (qs_split 3039 500 1076 QS569.down (qs_split 4039 500 576 QS570.down (qs_split 5039 500 76 QS571.down QS572.down))))))) XB565.down⟩
 
 private def XB573 : PLift (baseB 3 2 2 = true) := ⟨by decide +kernel⟩
 private def QS574 : PLift (qsR 3 2 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS575 : PLift (qsR 3 2 2 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS576 : PLift (qsR 3 2 2 2039 235 = true) := ⟨by decide +kernel⟩
-private def X57 : PLift (boxOK 3 2 2 = true) := ⟨box_of XB573.down (qs_cut 1235 (qs_split 39 500 735 QS574.down (qs_split 1039 500 235 QS575.down QS576.down)) (by decide +kernel))⟩
+private def X57 : PLift (boxOK 3 2 2 = true) := ⟨box_of (qs_cut 1235 (qs_split 39 500 735 QS574.down (qs_split 1039 500 235 QS575.down QS576.down))) XB573.down⟩
 
-private def X58 : PLift (boxOK 3 2 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 489 (by decide +kernel) (by decide +kernel))⟩
-private def X59 : PLift (boxOK 3 2 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 186 (by decide +kernel) (by decide +kernel))⟩
-private def X60 : PLift (boxOK 3 2 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 63 (by decide +kernel) (by decide +kernel))⟩
-private def X61 : PLift (boxOK 3 2 6 = true) := ⟨box_of (by decide +kernel) (qs_cut 13 (by decide +kernel) (by decide +kernel))⟩
+private def X58 : PLift (boxOK 3 2 3 = true) := ⟨box_of (qs_cut 489)⟩
+private def X59 : PLift (boxOK 3 2 4 = true) := ⟨box_of (qs_cut 186)⟩
+private def X60 : PLift (boxOK 3 2 5 = true) := ⟨box_of (qs_cut 63)⟩
+private def X61 : PLift (boxOK 3 2 6 = true) := ⟨box_of (qs_cut 13)⟩
 private def XB577 : PLift (baseB 3 3 1 = true) := ⟨by decide +kernel⟩
 private def QS578 : PLift (qsR 3 3 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS579 : PLift (qsR 3 3 1 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS580 : PLift (qsR 3 3 1 2039 500 = true) := ⟨by decide +kernel⟩
 private def QS581 : PLift (qsR 3 3 1 3039 383 = true) := ⟨by decide +kernel⟩
-private def X62 : PLift (boxOK 3 3 1 = true) := ⟨box_of XB577.down (qs_cut 1883 (qs_split 39 500 1383 QS578.down (qs_split 1039 500 883 QS579.down (qs_split 2039 500 383 QS580.down QS581.down))) (by decide +kernel))⟩
+private def X62 : PLift (boxOK 3 3 1 = true) := ⟨box_of (qs_cut 1883 (qs_split 39 500 1383 QS578.down (qs_split 1039 500 883 QS579.down (qs_split 2039 500 383 QS580.down QS581.down)))) XB577.down⟩
 
 private def XB582 : PLift (baseB 3 3 2 = true) := ⟨by decide +kernel⟩
 private def QS583 : PLift (qsR 3 3 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS584 : PLift (qsR 3 3 2 1039 251 = true) := ⟨by decide +kernel⟩
-private def X63 : PLift (boxOK 3 3 2 = true) := ⟨box_of XB582.down (qs_cut 751 (qs_split 39 500 251 QS583.down QS584.down) (by decide +kernel))⟩
+private def X63 : PLift (boxOK 3 3 2 = true) := ⟨box_of (qs_cut 751 (qs_split 39 500 251 QS583.down QS584.down)) XB582.down⟩
 
-private def X64 : PLift (boxOK 3 3 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 292 (by decide +kernel) (by decide +kernel))⟩
-private def X65 : PLift (boxOK 3 3 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 106 (by decide +kernel) (by decide +kernel))⟩
-private def X66 : PLift (boxOK 3 3 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 31 (by decide +kernel) (by decide +kernel))⟩
+private def X64 : PLift (boxOK 3 3 3 = true) := ⟨box_of (qs_cut 292)⟩
+private def X65 : PLift (boxOK 3 3 4 = true) := ⟨box_of (qs_cut 106)⟩
+private def X66 : PLift (boxOK 3 3 5 = true) := ⟨box_of (qs_cut 31)⟩
 private def XB585 : PLift (baseB 3 4 1 = true) := ⟨by decide +kernel⟩
 private def QS586 : PLift (qsR 3 4 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS587 : PLift (qsR 3 4 1 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS588 : PLift (qsR 3 4 1 2039 150 = true) := ⟨by decide +kernel⟩
-private def X67 : PLift (boxOK 3 4 1 = true) := ⟨box_of XB585.down (qs_cut 1150 (qs_split 39 500 650 QS586.down (qs_split 1039 500 150 QS587.down QS588.down)) (by decide +kernel))⟩
+private def X67 : PLift (boxOK 3 4 1 = true) := ⟨box_of (qs_cut 1150 (qs_split 39 500 650 QS586.down (qs_split 1039 500 150 QS587.down QS588.down))) XB585.down⟩
 
-private def X68 : PLift (boxOK 3 4 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 454 (by decide +kernel) (by decide +kernel))⟩
-private def X69 : PLift (boxOK 3 4 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 172 (by decide +kernel) (by decide +kernel))⟩
-private def X70 : PLift (boxOK 3 4 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 58 (by decide +kernel) (by decide +kernel))⟩
-private def X71 : PLift (boxOK 3 4 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 11 (by decide +kernel) (by decide +kernel))⟩
+private def X68 : PLift (boxOK 3 4 2 = true) := ⟨box_of (qs_cut 454)⟩
+private def X69 : PLift (boxOK 3 4 3 = true) := ⟨box_of (qs_cut 172)⟩
+private def X70 : PLift (boxOK 3 4 4 = true) := ⟨box_of (qs_cut 58)⟩
+private def X71 : PLift (boxOK 3 4 5 = true) := ⟨box_of (qs_cut 11)⟩
 private def XB589 : PLift (baseB 3 5 1 = true) := ⟨by decide +kernel⟩
 private def QS590 : PLift (qsR 3 5 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS591 : PLift (qsR 3 5 1 1039 199 = true) := ⟨by decide +kernel⟩
-private def X72 : PLift (boxOK 3 5 1 = true) := ⟨box_of XB589.down (qs_cut 699 (qs_split 39 500 199 QS590.down QS591.down) (by decide +kernel))⟩
+private def X72 : PLift (boxOK 3 5 1 = true) := ⟨box_of (qs_cut 699 (qs_split 39 500 199 QS590.down QS591.down)) XB589.down⟩
 
-private def X73 : PLift (boxOK 3 5 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 271 (by decide +kernel) (by decide +kernel))⟩
-private def X74 : PLift (boxOK 3 5 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 98 (by decide +kernel) (by decide +kernel))⟩
-private def X75 : PLift (boxOK 3 5 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 27 (by decide +kernel) (by decide +kernel))⟩
-private def X76 : PLift (boxOK 3 6 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 422 (by decide +kernel) (by decide +kernel))⟩
-private def X77 : PLift (boxOK 3 6 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 159 (by decide +kernel) (by decide +kernel))⟩
-private def X78 : PLift (boxOK 3 6 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 52 (by decide +kernel) (by decide +kernel))⟩
-private def X79 : PLift (boxOK 3 6 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 9 (by decide +kernel) (by decide +kernel))⟩
-private def X80 : PLift (boxOK 3 7 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 251 (by decide +kernel) (by decide +kernel))⟩
-private def X81 : PLift (boxOK 3 7 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 90 (by decide +kernel) (by decide +kernel))⟩
-private def X82 : PLift (boxOK 3 7 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 24 (by decide +kernel) (by decide +kernel))⟩
-private def X83 : PLift (boxOK 3 8 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 147 (by decide +kernel) (by decide +kernel))⟩
-private def X84 : PLift (boxOK 3 8 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 47 (by decide +kernel) (by decide +kernel))⟩
-private def X85 : PLift (boxOK 3 8 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 7 (by decide +kernel) (by decide +kernel))⟩
-private def X86 : PLift (boxOK 3 9 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 82 (by decide +kernel) (by decide +kernel))⟩
-private def X87 : PLift (boxOK 3 9 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 21 (by decide +kernel) (by decide +kernel))⟩
-private def X88 : PLift (boxOK 3 10 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 43 (by decide +kernel) (by decide +kernel))⟩
-private def X89 : PLift (boxOK 3 10 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 5 (by decide +kernel) (by decide +kernel))⟩
-private def X90 : PLift (boxOK 3 11 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 18 (by decide +kernel) (by decide +kernel))⟩
-private def X91 : PLift (boxOK 3 12 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 3 (by decide +kernel) (by decide +kernel))⟩
+private def X73 : PLift (boxOK 3 5 2 = true) := ⟨box_of (qs_cut 271)⟩
+private def X74 : PLift (boxOK 3 5 3 = true) := ⟨box_of (qs_cut 98)⟩
+private def X75 : PLift (boxOK 3 5 4 = true) := ⟨box_of (qs_cut 27)⟩
+private def X76 : PLift (boxOK 3 6 1 = true) := ⟨box_of (qs_cut 422)⟩
+private def X77 : PLift (boxOK 3 6 2 = true) := ⟨box_of (qs_cut 159)⟩
+private def X78 : PLift (boxOK 3 6 3 = true) := ⟨box_of (qs_cut 52)⟩
+private def X79 : PLift (boxOK 3 6 4 = true) := ⟨box_of (qs_cut 9)⟩
+private def X80 : PLift (boxOK 3 7 1 = true) := ⟨box_of (qs_cut 251)⟩
+private def X81 : PLift (boxOK 3 7 2 = true) := ⟨box_of (qs_cut 90)⟩
+private def X82 : PLift (boxOK 3 7 3 = true) := ⟨box_of (qs_cut 24)⟩
+private def X83 : PLift (boxOK 3 8 1 = true) := ⟨box_of (qs_cut 147)⟩
+private def X84 : PLift (boxOK 3 8 2 = true) := ⟨box_of (qs_cut 47)⟩
+private def X85 : PLift (boxOK 3 8 3 = true) := ⟨box_of (qs_cut 7)⟩
+private def X86 : PLift (boxOK 3 9 1 = true) := ⟨box_of (qs_cut 82)⟩
+private def X87 : PLift (boxOK 3 9 2 = true) := ⟨box_of (qs_cut 21)⟩
+private def X88 : PLift (boxOK 3 10 1 = true) := ⟨box_of (qs_cut 43)⟩
+private def X89 : PLift (boxOK 3 10 2 = true) := ⟨box_of (qs_cut 5)⟩
+private def X90 : PLift (boxOK 3 11 1 = true) := ⟨box_of (qs_cut 18)⟩
+private def X91 : PLift (boxOK 3 12 1 = true) := ⟨box_of (qs_cut 3)⟩
 private def XB592 : PLift (baseB 4 1 1 = true) := ⟨by decide +kernel⟩
 private def QS593 : PLift (qsR 4 1 1 39 423 = true) := ⟨by decide +kernel⟩
 private def QS594 : PLift (qsR 4 1 1 885 500 = true) := ⟨by decide +kernel⟩
@@ -2145,49 +2119,49 @@ private def QS596 : PLift (qsR 4 1 1 2885 500 = true) := ⟨by decide +kernel⟩
 private def QS597 : PLift (qsR 4 1 1 3885 500 = true) := ⟨by decide +kernel⟩
 private def QS598 : PLift (qsR 4 1 1 4885 500 = true) := ⟨by decide +kernel⟩
 private def QS599 : PLift (qsR 4 1 1 5885 425 = true) := ⟨by decide +kernel⟩
-private def X92 : PLift (boxOK 4 1 1 = true) := ⟨box_of XB592.down (qs_cut 3348 (qs_split 39 423 2925 QS593.down (qs_split 885 500 2425 QS594.down (qs_split 1885 500 1925 QS595.down (qs_split 2885 500 1425 QS596.down (qs_split 3885 500 925 QS597.down (qs_split 4885 500 425 QS598.down QS599.down)))))) (by decide +kernel))⟩
+private def X92 : PLift (boxOK 4 1 1 = true) := ⟨box_of (qs_cut 3348 (qs_split 39 423 2925 QS593.down (qs_split 885 500 2425 QS594.down (qs_split 1885 500 1925 QS595.down (qs_split 2885 500 1425 QS596.down (qs_split 3885 500 925 QS597.down (qs_split 4885 500 425 QS598.down QS599.down))))))) XB592.down⟩
 
 private def XB600 : PLift (baseB 4 1 2 = true) := ⟨by decide +kernel⟩
 private def QS601 : PLift (qsR 4 1 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS602 : PLift (qsR 4 1 2 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS603 : PLift (qsR 4 1 2 2039 345 = true) := ⟨by decide +kernel⟩
-private def X93 : PLift (boxOK 4 1 2 = true) := ⟨box_of XB600.down (qs_cut 1345 (qs_split 39 500 845 QS601.down (qs_split 1039 500 345 QS602.down QS603.down)) (by decide +kernel))⟩
+private def X93 : PLift (boxOK 4 1 2 = true) := ⟨box_of (qs_cut 1345 (qs_split 39 500 845 QS601.down (qs_split 1039 500 345 QS602.down QS603.down))) XB600.down⟩
 
 private def XB604 : PLift (baseB 4 1 3 = true) := ⟨by decide +kernel⟩
 private def QS605 : PLift (qsR 4 1 3 39 500 = true) := ⟨by decide +kernel⟩
 private def QS606 : PLift (qsR 4 1 3 1039 33 = true) := ⟨by decide +kernel⟩
-private def X94 : PLift (boxOK 4 1 3 = true) := ⟨box_of XB604.down (qs_cut 533 (qs_split 39 500 33 QS605.down QS606.down) (by decide +kernel))⟩
+private def X94 : PLift (boxOK 4 1 3 = true) := ⟨box_of (qs_cut 533 (qs_split 39 500 33 QS605.down QS606.down)) XB604.down⟩
 
-private def X95 : PLift (boxOK 4 1 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 204 (by decide +kernel) (by decide +kernel))⟩
-private def X96 : PLift (boxOK 4 1 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 71 (by decide +kernel) (by decide +kernel))⟩
-private def X97 : PLift (boxOK 4 1 6 = true) := ⟨box_of (by decide +kernel) (qs_cut 16 (by decide +kernel) (by decide +kernel))⟩
+private def X95 : PLift (boxOK 4 1 4 = true) := ⟨box_of (qs_cut 204)⟩
+private def X96 : PLift (boxOK 4 1 5 = true) := ⟨box_of (qs_cut 71)⟩
+private def X97 : PLift (boxOK 4 1 6 = true) := ⟨box_of (qs_cut 16)⟩
 private def XB607 : PLift (baseB 4 2 1 = true) := ⟨by decide +kernel⟩
 private def QS608 : PLift (qsR 4 2 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS609 : PLift (qsR 4 2 1 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS610 : PLift (qsR 4 2 1 2039 500 = true) := ⟨by decide +kernel⟩
 private def QS611 : PLift (qsR 4 2 1 3039 500 = true) := ⟨by decide +kernel⟩
 private def QS612 : PLift (qsR 4 2 1 4039 50 = true) := ⟨by decide +kernel⟩
-private def X98 : PLift (boxOK 4 2 1 = true) := ⟨box_of XB607.down (qs_cut 2050 (qs_split 39 500 1550 QS608.down (qs_split 1039 500 1050 QS609.down (qs_split 2039 500 550 QS610.down (qs_split 3039 500 50 QS611.down QS612.down)))) (by decide +kernel))⟩
+private def X98 : PLift (boxOK 4 2 1 = true) := ⟨box_of (qs_cut 2050 (qs_split 39 500 1550 QS608.down (qs_split 1039 500 1050 QS609.down (qs_split 2039 500 550 QS610.down (qs_split 3039 500 50 QS611.down QS612.down))))) XB607.down⟩
 
 private def XB613 : PLift (baseB 4 2 2 = true) := ⟨by decide +kernel⟩
 private def QS614 : PLift (qsR 4 2 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS615 : PLift (qsR 4 2 2 1039 319 = true) := ⟨by decide +kernel⟩
-private def X99 : PLift (boxOK 4 2 2 = true) := ⟨box_of XB613.down (qs_cut 819 (qs_split 39 500 319 QS614.down QS615.down) (by decide +kernel))⟩
+private def X99 : PLift (boxOK 4 2 2 = true) := ⟨box_of (qs_cut 819 (qs_split 39 500 319 QS614.down QS615.down)) XB613.down⟩
 
-private def X100 : PLift (boxOK 4 2 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 320 (by decide +kernel) (by decide +kernel))⟩
-private def X101 : PLift (boxOK 4 2 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 118 (by decide +kernel) (by decide +kernel))⟩
-private def X102 : PLift (boxOK 4 2 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 35 (by decide +kernel) (by decide +kernel))⟩
-private def X103 : PLift (boxOK 4 2 6 = true) := ⟨box_of (by decide +kernel) (qs_cut 2 (by decide +kernel) (by decide +kernel))⟩
+private def X100 : PLift (boxOK 4 2 3 = true) := ⟨box_of (qs_cut 320)⟩
+private def X101 : PLift (boxOK 4 2 4 = true) := ⟨box_of (qs_cut 118)⟩
+private def X102 : PLift (boxOK 4 2 5 = true) := ⟨box_of (qs_cut 35)⟩
+private def X103 : PLift (boxOK 4 2 6 = true) := ⟨box_of (qs_cut 2)⟩
 private def XB616 : PLift (baseB 4 3 1 = true) := ⟨by decide +kernel⟩
 private def QS617 : PLift (qsR 4 3 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS618 : PLift (qsR 4 3 1 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS619 : PLift (qsR 4 3 1 2039 253 = true) := ⟨by decide +kernel⟩
-private def X104 : PLift (boxOK 4 3 1 = true) := ⟨box_of XB616.down (qs_cut 1253 (qs_split 39 500 753 QS617.down (qs_split 1039 500 253 QS618.down QS619.down)) (by decide +kernel))⟩
+private def X104 : PLift (boxOK 4 3 1 = true) := ⟨box_of (qs_cut 1253 (qs_split 39 500 753 QS617.down (qs_split 1039 500 253 QS618.down QS619.down))) XB616.down⟩
 
-private def X105 : PLift (boxOK 4 3 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 496 (by decide +kernel) (by decide +kernel))⟩
-private def X106 : PLift (boxOK 4 3 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 189 (by decide +kernel) (by decide +kernel))⟩
-private def X107 : PLift (boxOK 4 3 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 64 (by decide +kernel) (by decide +kernel))⟩
-private def X108 : PLift (boxOK 4 3 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 14 (by decide +kernel) (by decide +kernel))⟩
+private def X105 : PLift (boxOK 4 3 2 = true) := ⟨box_of (qs_cut 496)⟩
+private def X106 : PLift (boxOK 4 3 3 = true) := ⟨box_of (qs_cut 189)⟩
+private def X107 : PLift (boxOK 4 3 4 = true) := ⟨box_of (qs_cut 64)⟩
+private def X108 : PLift (boxOK 4 3 5 = true) := ⟨box_of (qs_cut 14)⟩
 private def XB620 : PLift (baseB 4 4 1 = true) := ⟨by decide +kernel⟩
 private def QS621 : PLift (qsR 4 4 1 39 11 = true) := ⟨by decide +kernel⟩
 private def QS622 : PLift (qsR 4 4 1 61 3 = true) := ⟨by decide +kernel⟩
@@ -2196,256 +2170,256 @@ private def QS624 : PLift (qsR 4 4 1 83 10 = true) := ⟨by decide +kernel⟩
 private def QS625 : PLift (qsR 4 4 1 103 5 = true) := ⟨by decide +kernel⟩
 private def QS626 : PLift (qsR 4 4 1 113 431 = true) := ⟨by decide +kernel⟩
 private def QS627 : PLift (qsR 4 4 1 975 294 = true) := ⟨by decide +kernel⟩
-private def X109 : PLift (boxOK 4 4 1 = true) := ⟨box_of XB620.down (qs_cut 762 (qs_split 39 11 751 QS621.down (qs_split 61 3 748 QS622.down (qs_split 67 8 740 QS623.down (qs_split 83 10 730 QS624.down (qs_split 103 5 725 QS625.down (qs_split 113 431 294 QS626.down QS627.down)))))) (by decide +kernel))⟩
+private def X109 : PLift (boxOK 4 4 1 = true) := ⟨box_of (qs_cut 762 (qs_split 39 11 751 QS621.down (qs_split 61 3 748 QS622.down (qs_split 67 8 740 QS623.down (qs_split 83 10 730 QS624.down (qs_split 103 5 725 QS625.down (qs_split 113 431 294 QS626.down QS627.down))))))) XB620.down⟩
 
-private def X110 : PLift (boxOK 4 4 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 297 (by decide +kernel) (by decide +kernel))⟩
-private def X111 : PLift (boxOK 4 4 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 108 (by decide +kernel) (by decide +kernel))⟩
-private def X112 : PLift (boxOK 4 4 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 32 (by decide +kernel) (by decide +kernel))⟩
-private def X113 : PLift (boxOK 4 4 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 1 (by decide +kernel) (by decide +kernel))⟩
-private def X114 : PLift (boxOK 4 5 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 461 (by decide +kernel) (by decide +kernel))⟩
-private def X115 : PLift (boxOK 4 5 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 175 (by decide +kernel) (by decide +kernel))⟩
-private def X116 : PLift (boxOK 4 5 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 59 (by decide +kernel) (by decide +kernel))⟩
-private def X117 : PLift (boxOK 4 5 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 12 (by decide +kernel) (by decide +kernel))⟩
+private def X110 : PLift (boxOK 4 4 2 = true) := ⟨box_of (qs_cut 297)⟩
+private def X111 : PLift (boxOK 4 4 3 = true) := ⟨box_of (qs_cut 108)⟩
+private def X112 : PLift (boxOK 4 4 4 = true) := ⟨box_of (qs_cut 32)⟩
+private def X113 : PLift (boxOK 4 4 5 = true) := ⟨box_of (qs_cut 1)⟩
+private def X114 : PLift (boxOK 4 5 1 = true) := ⟨box_of (qs_cut 461)⟩
+private def X115 : PLift (boxOK 4 5 2 = true) := ⟨box_of (qs_cut 175)⟩
+private def X116 : PLift (boxOK 4 5 3 = true) := ⟨box_of (qs_cut 59)⟩
+private def X117 : PLift (boxOK 4 5 4 = true) := ⟨box_of (qs_cut 12)⟩
 private def XB628 : PLift (baseB 4 6 1 = true) := ⟨by decide +kernel⟩
 private def QS629 : PLift (qsR 4 6 1 39 34 = true) := ⟨by decide +kernel⟩
 private def QS630 : PLift (qsR 4 6 1 107 241 = true) := ⟨by decide +kernel⟩
-private def X118 : PLift (boxOK 4 6 1 = true) := ⟨box_of XB628.down (qs_cut 275 (qs_split 39 34 241 QS629.down QS630.down) (by decide +kernel))⟩
+private def X118 : PLift (boxOK 4 6 1 = true) := ⟨box_of (qs_cut 275 (qs_split 39 34 241 QS629.down QS630.down)) XB628.down⟩
 
-private def X119 : PLift (boxOK 4 6 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 99 (by decide +kernel) (by decide +kernel))⟩
-private def X120 : PLift (boxOK 4 6 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 28 (by decide +kernel) (by decide +kernel))⟩
-private def X121 : PLift (boxOK 4 7 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 161 (by decide +kernel) (by decide +kernel))⟩
-private def X122 : PLift (boxOK 4 7 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 53 (by decide +kernel) (by decide +kernel))⟩
-private def X123 : PLift (boxOK 4 7 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 9 (by decide +kernel) (by decide +kernel))⟩
-private def X124 : PLift (boxOK 4 8 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 91 (by decide +kernel) (by decide +kernel))⟩
-private def X125 : PLift (boxOK 4 8 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 25 (by decide +kernel) (by decide +kernel))⟩
-private def X126 : PLift (boxOK 4 9 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 48 (by decide +kernel) (by decide +kernel))⟩
-private def X127 : PLift (boxOK 4 9 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 7 (by decide +kernel) (by decide +kernel))⟩
-private def X128 : PLift (boxOK 4 10 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 22 (by decide +kernel) (by decide +kernel))⟩
-private def X129 : PLift (boxOK 4 11 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 6 (by decide +kernel) (by decide +kernel))⟩
+private def X119 : PLift (boxOK 4 6 2 = true) := ⟨box_of (qs_cut 99)⟩
+private def X120 : PLift (boxOK 4 6 3 = true) := ⟨box_of (qs_cut 28)⟩
+private def X121 : PLift (boxOK 4 7 1 = true) := ⟨box_of (qs_cut 161)⟩
+private def X122 : PLift (boxOK 4 7 2 = true) := ⟨box_of (qs_cut 53)⟩
+private def X123 : PLift (boxOK 4 7 3 = true) := ⟨box_of (qs_cut 9)⟩
+private def X124 : PLift (boxOK 4 8 1 = true) := ⟨box_of (qs_cut 91)⟩
+private def X125 : PLift (boxOK 4 8 2 = true) := ⟨box_of (qs_cut 25)⟩
+private def X126 : PLift (boxOK 4 9 1 = true) := ⟨box_of (qs_cut 48)⟩
+private def X127 : PLift (boxOK 4 9 2 = true) := ⟨box_of (qs_cut 7)⟩
+private def X128 : PLift (boxOK 4 10 1 = true) := ⟨box_of (qs_cut 22)⟩
+private def X129 : PLift (boxOK 4 11 1 = true) := ⟨box_of (qs_cut 6)⟩
 private def XB631 : PLift (baseB 5 1 1 = true) := ⟨by decide +kernel⟩
 private def QS632 : PLift (qsR 5 1 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS633 : PLift (qsR 5 1 1 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS634 : PLift (qsR 5 1 1 2039 500 = true) := ⟨by decide +kernel⟩
 private def QS635 : PLift (qsR 5 1 1 3039 500 = true) := ⟨by decide +kernel⟩
 private def QS636 : PLift (qsR 5 1 1 4039 232 = true) := ⟨by decide +kernel⟩
-private def X130 : PLift (boxOK 5 1 1 = true) := ⟨box_of XB631.down (qs_cut 2232 (qs_split 39 500 1732 QS632.down (qs_split 1039 500 1232 QS633.down (qs_split 2039 500 732 QS634.down (qs_split 3039 500 232 QS635.down QS636.down)))) (by decide +kernel))⟩
+private def X130 : PLift (boxOK 5 1 1 = true) := ⟨box_of (qs_cut 2232 (qs_split 39 500 1732 QS632.down (qs_split 1039 500 1232 QS633.down (qs_split 2039 500 732 QS634.down (qs_split 3039 500 232 QS635.down QS636.down))))) XB631.down⟩
 
 private def XB637 : PLift (baseB 5 1 2 = true) := ⟨by decide +kernel⟩
 private def QS638 : PLift (qsR 5 1 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS639 : PLift (qsR 5 1 2 1039 393 = true) := ⟨by decide +kernel⟩
-private def X131 : PLift (boxOK 5 1 2 = true) := ⟨box_of XB637.down (qs_cut 893 (qs_split 39 500 393 QS638.down QS639.down) (by decide +kernel))⟩
+private def X131 : PLift (boxOK 5 1 2 = true) := ⟨box_of (qs_cut 893 (qs_split 39 500 393 QS638.down QS639.down)) XB637.down⟩
 
-private def X132 : PLift (boxOK 5 1 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 350 (by decide +kernel) (by decide +kernel))⟩
-private def X133 : PLift (boxOK 5 1 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 130 (by decide +kernel) (by decide +kernel))⟩
-private def X134 : PLift (boxOK 5 1 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 40 (by decide +kernel) (by decide +kernel))⟩
-private def X135 : PLift (boxOK 5 1 6 = true) := ⟨box_of (by decide +kernel) (qs_cut 4 (by decide +kernel) (by decide +kernel))⟩
+private def X132 : PLift (boxOK 5 1 3 = true) := ⟨box_of (qs_cut 350)⟩
+private def X133 : PLift (boxOK 5 1 4 = true) := ⟨box_of (qs_cut 130)⟩
+private def X134 : PLift (boxOK 5 1 5 = true) := ⟨box_of (qs_cut 40)⟩
+private def X135 : PLift (boxOK 5 1 6 = true) := ⟨box_of (qs_cut 4)⟩
 private def XB640 : PLift (baseB 5 2 1 = true) := ⟨by decide +kernel⟩
 private def QS641 : PLift (qsR 5 2 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS642 : PLift (qsR 5 2 1 1039 500 = true) := ⟨by decide +kernel⟩
 private def QS643 : PLift (qsR 5 2 1 2039 364 = true) := ⟨by decide +kernel⟩
-private def X136 : PLift (boxOK 5 2 1 = true) := ⟨box_of XB640.down (qs_cut 1364 (qs_split 39 500 864 QS641.down (qs_split 1039 500 364 QS642.down QS643.down)) (by decide +kernel))⟩
+private def X136 : PLift (boxOK 5 2 1 = true) := ⟨box_of (qs_cut 1364 (qs_split 39 500 864 QS641.down (qs_split 1039 500 364 QS642.down QS643.down))) XB640.down⟩
 
 private def XB644 : PLift (baseB 5 2 2 = true) := ⟨by decide +kernel⟩
 private def QS645 : PLift (qsR 5 2 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS646 : PLift (qsR 5 2 2 1039 41 = true) := ⟨by decide +kernel⟩
-private def X137 : PLift (boxOK 5 2 2 = true) := ⟨box_of XB644.down (qs_cut 541 (qs_split 39 500 41 QS645.down QS646.down) (by decide +kernel))⟩
+private def X137 : PLift (boxOK 5 2 2 = true) := ⟨box_of (qs_cut 541 (qs_split 39 500 41 QS645.down QS646.down)) XB644.down⟩
 
-private def X138 : PLift (boxOK 5 2 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 207 (by decide +kernel) (by decide +kernel))⟩
-private def X139 : PLift (boxOK 5 2 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 72 (by decide +kernel) (by decide +kernel))⟩
-private def X140 : PLift (boxOK 5 2 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 17 (by decide +kernel) (by decide +kernel))⟩
+private def X138 : PLift (boxOK 5 2 3 = true) := ⟨box_of (qs_cut 207)⟩
+private def X139 : PLift (boxOK 5 2 4 = true) := ⟨box_of (qs_cut 72)⟩
+private def X140 : PLift (boxOK 5 2 5 = true) := ⟨box_of (qs_cut 17)⟩
 private def XB647 : PLift (baseB 5 3 1 = true) := ⟨by decide +kernel⟩
 private def QS648 : PLift (qsR 5 3 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS649 : PLift (qsR 5 3 1 1039 331 = true) := ⟨by decide +kernel⟩
-private def X141 : PLift (boxOK 5 3 1 = true) := ⟨box_of XB647.down (qs_cut 831 (qs_split 39 500 331 QS648.down QS649.down) (by decide +kernel))⟩
+private def X141 : PLift (boxOK 5 3 1 = true) := ⟨box_of (qs_cut 831 (qs_split 39 500 331 QS648.down QS649.down)) XB647.down⟩
 
-private def X142 : PLift (boxOK 5 3 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 325 (by decide +kernel) (by decide +kernel))⟩
-private def X143 : PLift (boxOK 5 3 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 119 (by decide +kernel) (by decide +kernel))⟩
-private def X144 : PLift (boxOK 5 3 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 36 (by decide +kernel) (by decide +kernel))⟩
-private def X145 : PLift (boxOK 5 3 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 3 (by decide +kernel) (by decide +kernel))⟩
+private def X142 : PLift (boxOK 5 3 2 = true) := ⟨box_of (qs_cut 325)⟩
+private def X143 : PLift (boxOK 5 3 3 = true) := ⟨box_of (qs_cut 119)⟩
+private def X144 : PLift (boxOK 5 3 4 = true) := ⟨box_of (qs_cut 36)⟩
+private def X145 : PLift (boxOK 5 3 5 = true) := ⟨box_of (qs_cut 3)⟩
 private def XB650 : PLift (baseB 5 4 1 = true) := ⟨by decide +kernel⟩
 private def QS651 : PLift (qsR 5 4 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS652 : PLift (qsR 5 4 1 1039 3 = true) := ⟨by decide +kernel⟩
-private def X146 : PLift (boxOK 5 4 1 = true) := ⟨box_of XB650.down (qs_cut 503 (qs_split 39 500 3 QS651.down QS652.down) (by decide +kernel))⟩
+private def X146 : PLift (boxOK 5 4 1 = true) := ⟨box_of (qs_cut 503 (qs_split 39 500 3 QS651.down QS652.down)) XB650.down⟩
 
-private def X147 : PLift (boxOK 5 4 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 192 (by decide +kernel) (by decide +kernel))⟩
-private def X148 : PLift (boxOK 5 4 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 66 (by decide +kernel) (by decide +kernel))⟩
-private def X149 : PLift (boxOK 5 4 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 14 (by decide +kernel) (by decide +kernel))⟩
-private def X150 : PLift (boxOK 5 5 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 301 (by decide +kernel) (by decide +kernel))⟩
-private def X151 : PLift (boxOK 5 5 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 110 (by decide +kernel) (by decide +kernel))⟩
-private def X152 : PLift (boxOK 5 5 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 32 (by decide +kernel) (by decide +kernel))⟩
-private def X153 : PLift (boxOK 5 5 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 1 (by decide +kernel) (by decide +kernel))⟩
-private def X154 : PLift (boxOK 5 6 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 177 (by decide +kernel) (by decide +kernel))⟩
-private def X155 : PLift (boxOK 5 6 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 60 (by decide +kernel) (by decide +kernel))⟩
-private def X156 : PLift (boxOK 5 6 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 12 (by decide +kernel) (by decide +kernel))⟩
-private def X157 : PLift (boxOK 5 7 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 101 (by decide +kernel) (by decide +kernel))⟩
-private def X158 : PLift (boxOK 5 7 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 29 (by decide +kernel) (by decide +kernel))⟩
-private def X159 : PLift (boxOK 5 8 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 54 (by decide +kernel) (by decide +kernel))⟩
-private def X160 : PLift (boxOK 5 8 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 10 (by decide +kernel) (by decide +kernel))⟩
-private def X161 : PLift (boxOK 5 9 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 25 (by decide +kernel) (by decide +kernel))⟩
-private def X162 : PLift (boxOK 5 10 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 8 (by decide +kernel) (by decide +kernel))⟩
+private def X147 : PLift (boxOK 5 4 2 = true) := ⟨box_of (qs_cut 192)⟩
+private def X148 : PLift (boxOK 5 4 3 = true) := ⟨box_of (qs_cut 66)⟩
+private def X149 : PLift (boxOK 5 4 4 = true) := ⟨box_of (qs_cut 14)⟩
+private def X150 : PLift (boxOK 5 5 1 = true) := ⟨box_of (qs_cut 301)⟩
+private def X151 : PLift (boxOK 5 5 2 = true) := ⟨box_of (qs_cut 110)⟩
+private def X152 : PLift (boxOK 5 5 3 = true) := ⟨box_of (qs_cut 32)⟩
+private def X153 : PLift (boxOK 5 5 4 = true) := ⟨box_of (qs_cut 1)⟩
+private def X154 : PLift (boxOK 5 6 1 = true) := ⟨box_of (qs_cut 177)⟩
+private def X155 : PLift (boxOK 5 6 2 = true) := ⟨box_of (qs_cut 60)⟩
+private def X156 : PLift (boxOK 5 6 3 = true) := ⟨box_of (qs_cut 12)⟩
+private def X157 : PLift (boxOK 5 7 1 = true) := ⟨box_of (qs_cut 101)⟩
+private def X158 : PLift (boxOK 5 7 2 = true) := ⟨box_of (qs_cut 29)⟩
+private def X159 : PLift (boxOK 5 8 1 = true) := ⟨box_of (qs_cut 54)⟩
+private def X160 : PLift (boxOK 5 8 2 = true) := ⟨box_of (qs_cut 10)⟩
+private def X161 : PLift (boxOK 5 9 1 = true) := ⟨box_of (qs_cut 25)⟩
+private def X162 : PLift (boxOK 5 10 1 = true) := ⟨box_of (qs_cut 8)⟩
 private def XB653 : PLift (baseB 6 1 1 = true) := ⟨by decide +kernel⟩
 private def QS654 : PLift (qsR 6 1 1 39 476 = true) := ⟨by decide +kernel⟩
 private def QS655 : PLift (qsR 6 1 1 991 500 = true) := ⟨by decide +kernel⟩
 private def QS656 : PLift (qsR 6 1 1 1991 500 = true) := ⟨by decide +kernel⟩
 private def QS657 : PLift (qsR 6 1 1 2991 10 = true) := ⟨by decide +kernel⟩
-private def X163 : PLift (boxOK 6 1 1 = true) := ⟨box_of XB653.down (qs_cut 1486 (qs_split 39 476 1010 QS654.down (qs_split 991 500 510 QS655.down (qs_split 1991 500 10 QS656.down QS657.down))) (by decide +kernel))⟩
+private def X163 : PLift (boxOK 6 1 1 = true) := ⟨box_of (qs_cut 1486 (qs_split 39 476 1010 QS654.down (qs_split 991 500 510 QS655.down (qs_split 1991 500 10 QS656.down QS657.down)))) XB653.down⟩
 
 private def XB658 : PLift (baseB 6 1 2 = true) := ⟨by decide +kernel⟩
 private def QS659 : PLift (qsR 6 1 2 39 500 = true) := ⟨by decide +kernel⟩
 private def QS660 : PLift (qsR 6 1 2 1039 90 = true) := ⟨by decide +kernel⟩
-private def X164 : PLift (boxOK 6 1 2 = true) := ⟨box_of XB658.down (qs_cut 590 (qs_split 39 500 90 QS659.down QS660.down) (by decide +kernel))⟩
+private def X164 : PLift (boxOK 6 1 2 = true) := ⟨box_of (qs_cut 590 (qs_split 39 500 90 QS659.down QS660.down)) XB658.down⟩
 
-private def X165 : PLift (boxOK 6 1 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 227 (by decide +kernel) (by decide +kernel))⟩
-private def X166 : PLift (boxOK 6 1 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 80 (by decide +kernel) (by decide +kernel))⟩
-private def X167 : PLift (boxOK 6 1 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 20 (by decide +kernel) (by decide +kernel))⟩
+private def X165 : PLift (boxOK 6 1 3 = true) := ⟨box_of (qs_cut 227)⟩
+private def X166 : PLift (boxOK 6 1 4 = true) := ⟨box_of (qs_cut 80)⟩
+private def X167 : PLift (boxOK 6 1 5 = true) := ⟨box_of (qs_cut 20)⟩
 private def XB661 : PLift (baseB 6 2 1 = true) := ⟨by decide +kernel⟩
 private def QS662 : PLift (qsR 6 2 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS663 : PLift (qsR 6 2 1 1039 406 = true) := ⟨by decide +kernel⟩
-private def X168 : PLift (boxOK 6 2 1 = true) := ⟨box_of XB661.down (qs_cut 906 (qs_split 39 500 406 QS662.down QS663.down) (by decide +kernel))⟩
+private def X168 : PLift (boxOK 6 2 1 = true) := ⟨box_of (qs_cut 906 (qs_split 39 500 406 QS662.down QS663.down)) XB661.down⟩
 
-private def X169 : PLift (boxOK 6 2 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 355 (by decide +kernel) (by decide +kernel))⟩
-private def X170 : PLift (boxOK 6 2 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 132 (by decide +kernel) (by decide +kernel))⟩
-private def X171 : PLift (boxOK 6 2 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 41 (by decide +kernel) (by decide +kernel))⟩
-private def X172 : PLift (boxOK 6 2 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 5 (by decide +kernel) (by decide +kernel))⟩
+private def X169 : PLift (boxOK 6 2 2 = true) := ⟨box_of (qs_cut 355)⟩
+private def X170 : PLift (boxOK 6 2 3 = true) := ⟨box_of (qs_cut 132)⟩
+private def X171 : PLift (boxOK 6 2 4 = true) := ⟨box_of (qs_cut 41)⟩
+private def X172 : PLift (boxOK 6 2 5 = true) := ⟨box_of (qs_cut 5)⟩
 private def XB664 : PLift (baseB 6 3 1 = true) := ⟨by decide +kernel⟩
 private def QS665 : PLift (qsR 6 3 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS666 : PLift (qsR 6 3 1 1039 49 = true) := ⟨by decide +kernel⟩
-private def X173 : PLift (boxOK 6 3 1 = true) := ⟨box_of XB664.down (qs_cut 549 (qs_split 39 500 49 QS665.down QS666.down) (by decide +kernel))⟩
+private def X173 : PLift (boxOK 6 3 1 = true) := ⟨box_of (qs_cut 549 (qs_split 39 500 49 QS665.down QS666.down)) XB664.down⟩
 
-private def X174 : PLift (boxOK 6 3 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 210 (by decide +kernel) (by decide +kernel))⟩
-private def X175 : PLift (boxOK 6 3 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 73 (by decide +kernel) (by decide +kernel))⟩
-private def X176 : PLift (boxOK 6 3 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 17 (by decide +kernel) (by decide +kernel))⟩
+private def X174 : PLift (boxOK 6 3 2 = true) := ⟨box_of (qs_cut 210)⟩
+private def X175 : PLift (boxOK 6 3 3 = true) := ⟨box_of (qs_cut 73)⟩
+private def X176 : PLift (boxOK 6 3 4 = true) := ⟨box_of (qs_cut 17)⟩
 private def XB667 : PLift (baseB 6 4 1 = true) := ⟨by decide +kernel⟩
 private def QS668 : PLift (qsR 6 4 1 39 25 = true) := ⟨by decide +kernel⟩
 private def QS669 : PLift (qsR 6 4 1 89 295 = true) := ⟨by decide +kernel⟩
 private def QS670 : PLift (qsR 6 4 1 679 10 = true) := ⟨by decide +kernel⟩
-private def X177 : PLift (boxOK 6 4 1 = true) := ⟨box_of XB667.down (qs_cut 330 (qs_split 39 25 305 QS668.down (qs_split 89 295 10 QS669.down QS670.down)) (by decide +kernel))⟩
+private def X177 : PLift (boxOK 6 4 1 = true) := ⟨box_of (qs_cut 330 (qs_split 39 25 305 QS668.down (qs_split 89 295 10 QS669.down QS670.down))) XB667.down⟩
 
-private def X178 : PLift (boxOK 6 4 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 121 (by decide +kernel) (by decide +kernel))⟩
-private def X179 : PLift (boxOK 6 4 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 37 (by decide +kernel) (by decide +kernel))⟩
-private def X180 : PLift (boxOK 6 4 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 3 (by decide +kernel) (by decide +kernel))⟩
-private def X181 : PLift (boxOK 6 5 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 195 (by decide +kernel) (by decide +kernel))⟩
-private def X182 : PLift (boxOK 6 5 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 67 (by decide +kernel) (by decide +kernel))⟩
-private def X183 : PLift (boxOK 6 5 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 15 (by decide +kernel) (by decide +kernel))⟩
-private def X184 : PLift (boxOK 6 6 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 112 (by decide +kernel) (by decide +kernel))⟩
-private def X185 : PLift (boxOK 6 6 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 33 (by decide +kernel) (by decide +kernel))⟩
-private def X186 : PLift (boxOK 6 6 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 1 (by decide +kernel) (by decide +kernel))⟩
-private def X187 : PLift (boxOK 6 7 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 61 (by decide +kernel) (by decide +kernel))⟩
-private def X188 : PLift (boxOK 6 7 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 12 (by decide +kernel) (by decide +kernel))⟩
-private def X189 : PLift (boxOK 6 8 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 30 (by decide +kernel) (by decide +kernel))⟩
-private def X190 : PLift (boxOK 6 9 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 10 (by decide +kernel) (by decide +kernel))⟩
+private def X178 : PLift (boxOK 6 4 2 = true) := ⟨box_of (qs_cut 121)⟩
+private def X179 : PLift (boxOK 6 4 3 = true) := ⟨box_of (qs_cut 37)⟩
+private def X180 : PLift (boxOK 6 4 4 = true) := ⟨box_of (qs_cut 3)⟩
+private def X181 : PLift (boxOK 6 5 1 = true) := ⟨box_of (qs_cut 195)⟩
+private def X182 : PLift (boxOK 6 5 2 = true) := ⟨box_of (qs_cut 67)⟩
+private def X183 : PLift (boxOK 6 5 3 = true) := ⟨box_of (qs_cut 15)⟩
+private def X184 : PLift (boxOK 6 6 1 = true) := ⟨box_of (qs_cut 112)⟩
+private def X185 : PLift (boxOK 6 6 2 = true) := ⟨box_of (qs_cut 33)⟩
+private def X186 : PLift (boxOK 6 6 3 = true) := ⟨box_of (qs_cut 1)⟩
+private def X187 : PLift (boxOK 6 7 1 = true) := ⟨box_of (qs_cut 61)⟩
+private def X188 : PLift (boxOK 6 7 2 = true) := ⟨box_of (qs_cut 12)⟩
+private def X189 : PLift (boxOK 6 8 1 = true) := ⟨box_of (qs_cut 30)⟩
+private def X190 : PLift (boxOK 6 9 1 = true) := ⟨box_of (qs_cut 10)⟩
 private def XB671 : PLift (baseB 7 1 1 = true) := ⟨by decide +kernel⟩
 private def QS672 : PLift (qsR 7 1 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS673 : PLift (qsR 7 1 1 1039 487 = true) := ⟨by decide +kernel⟩
-private def X191 : PLift (boxOK 7 1 1 = true) := ⟨box_of XB671.down (qs_cut 987 (qs_split 39 500 487 QS672.down QS673.down) (by decide +kernel))⟩
+private def X191 : PLift (boxOK 7 1 1 = true) := ⟨box_of (qs_cut 987 (qs_split 39 500 487 QS672.down QS673.down)) XB671.down⟩
 
-private def X192 : PLift (boxOK 7 1 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 388 (by decide +kernel) (by decide +kernel))⟩
-private def X193 : PLift (boxOK 7 1 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 145 (by decide +kernel) (by decide +kernel))⟩
-private def X194 : PLift (boxOK 7 1 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 47 (by decide +kernel) (by decide +kernel))⟩
-private def X195 : PLift (boxOK 7 1 5 = true) := ⟨box_of (by decide +kernel) (qs_cut 7 (by decide +kernel) (by decide +kernel))⟩
+private def X192 : PLift (boxOK 7 1 2 = true) := ⟨box_of (qs_cut 388)⟩
+private def X193 : PLift (boxOK 7 1 3 = true) := ⟨box_of (qs_cut 145)⟩
+private def X194 : PLift (boxOK 7 1 4 = true) := ⟨box_of (qs_cut 47)⟩
+private def X195 : PLift (boxOK 7 1 5 = true) := ⟨box_of (qs_cut 7)⟩
 private def XB674 : PLift (baseB 7 2 1 = true) := ⟨by decide +kernel⟩
 private def QS675 : PLift (qsR 7 2 1 39 500 = true) := ⟨by decide +kernel⟩
 private def QS676 : PLift (qsR 7 2 1 1039 99 = true) := ⟨by decide +kernel⟩
-private def X196 : PLift (boxOK 7 2 1 = true) := ⟨box_of XB674.down (qs_cut 599 (qs_split 39 500 99 QS675.down QS676.down) (by decide +kernel))⟩
+private def X196 : PLift (boxOK 7 2 1 = true) := ⟨box_of (qs_cut 599 (qs_split 39 500 99 QS675.down QS676.down)) XB674.down⟩
 
-private def X197 : PLift (boxOK 7 2 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 231 (by decide +kernel) (by decide +kernel))⟩
-private def X198 : PLift (boxOK 7 2 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 81 (by decide +kernel) (by decide +kernel))⟩
-private def X199 : PLift (boxOK 7 2 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 21 (by decide +kernel) (by decide +kernel))⟩
-private def X200 : PLift (boxOK 7 3 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 360 (by decide +kernel) (by decide +kernel))⟩
-private def X201 : PLift (boxOK 7 3 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 134 (by decide +kernel) (by decide +kernel))⟩
-private def X202 : PLift (boxOK 7 3 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 42 (by decide +kernel) (by decide +kernel))⟩
-private def X203 : PLift (boxOK 7 3 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 5 (by decide +kernel) (by decide +kernel))⟩
-private def X204 : PLift (boxOK 7 4 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 214 (by decide +kernel) (by decide +kernel))⟩
-private def X205 : PLift (boxOK 7 4 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 74 (by decide +kernel) (by decide +kernel))⟩
-private def X206 : PLift (boxOK 7 4 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 18 (by decide +kernel) (by decide +kernel))⟩
-private def X207 : PLift (boxOK 7 5 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 123 (by decide +kernel) (by decide +kernel))⟩
-private def X208 : PLift (boxOK 7 5 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 38 (by decide +kernel) (by decide +kernel))⟩
-private def X209 : PLift (boxOK 7 5 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 3 (by decide +kernel) (by decide +kernel))⟩
-private def X210 : PLift (boxOK 7 6 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 68 (by decide +kernel) (by decide +kernel))⟩
-private def X211 : PLift (boxOK 7 6 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 15 (by decide +kernel) (by decide +kernel))⟩
-private def X212 : PLift (boxOK 7 7 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 34 (by decide +kernel) (by decide +kernel))⟩
-private def X213 : PLift (boxOK 7 7 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 2 (by decide +kernel) (by decide +kernel))⟩
-private def X214 : PLift (boxOK 7 8 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 13 (by decide +kernel) (by decide +kernel))⟩
+private def X197 : PLift (boxOK 7 2 2 = true) := ⟨box_of (qs_cut 231)⟩
+private def X198 : PLift (boxOK 7 2 3 = true) := ⟨box_of (qs_cut 81)⟩
+private def X199 : PLift (boxOK 7 2 4 = true) := ⟨box_of (qs_cut 21)⟩
+private def X200 : PLift (boxOK 7 3 1 = true) := ⟨box_of (qs_cut 360)⟩
+private def X201 : PLift (boxOK 7 3 2 = true) := ⟨box_of (qs_cut 134)⟩
+private def X202 : PLift (boxOK 7 3 3 = true) := ⟨box_of (qs_cut 42)⟩
+private def X203 : PLift (boxOK 7 3 4 = true) := ⟨box_of (qs_cut 5)⟩
+private def X204 : PLift (boxOK 7 4 1 = true) := ⟨box_of (qs_cut 214)⟩
+private def X205 : PLift (boxOK 7 4 2 = true) := ⟨box_of (qs_cut 74)⟩
+private def X206 : PLift (boxOK 7 4 3 = true) := ⟨box_of (qs_cut 18)⟩
+private def X207 : PLift (boxOK 7 5 1 = true) := ⟨box_of (qs_cut 123)⟩
+private def X208 : PLift (boxOK 7 5 2 = true) := ⟨box_of (qs_cut 38)⟩
+private def X209 : PLift (boxOK 7 5 3 = true) := ⟨box_of (qs_cut 3)⟩
+private def X210 : PLift (boxOK 7 6 1 = true) := ⟨box_of (qs_cut 68)⟩
+private def X211 : PLift (boxOK 7 6 2 = true) := ⟨box_of (qs_cut 15)⟩
+private def X212 : PLift (boxOK 7 7 1 = true) := ⟨box_of (qs_cut 34)⟩
+private def X213 : PLift (boxOK 7 7 2 = true) := ⟨box_of (qs_cut 2)⟩
+private def X214 : PLift (boxOK 7 8 1 = true) := ⟨box_of (qs_cut 13)⟩
 private def XB677 : PLift (baseB 8 1 1 = true) := ⟨by decide +kernel⟩
 private def QS678 : PLift (qsR 8 1 1 39 495 = true) := ⟨by decide +kernel⟩
 private def QS679 : PLift (qsR 8 1 1 1029 158 = true) := ⟨by decide +kernel⟩
-private def X215 : PLift (boxOK 8 1 1 = true) := ⟨box_of XB677.down (qs_cut 653 (qs_split 39 495 158 QS678.down QS679.down) (by decide +kernel))⟩
+private def X215 : PLift (boxOK 8 1 1 = true) := ⟨box_of (qs_cut 653 (qs_split 39 495 158 QS678.down QS679.down)) XB677.down⟩
 
-private def X216 : PLift (boxOK 8 1 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 253 (by decide +kernel) (by decide +kernel))⟩
-private def X217 : PLift (boxOK 8 1 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 90 (by decide +kernel) (by decide +kernel))⟩
-private def X218 : PLift (boxOK 8 1 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 24 (by decide +kernel) (by decide +kernel))⟩
-private def X219 : PLift (boxOK 8 2 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 394 (by decide +kernel) (by decide +kernel))⟩
-private def X220 : PLift (boxOK 8 2 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 147 (by decide +kernel) (by decide +kernel))⟩
-private def X221 : PLift (boxOK 8 2 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 48 (by decide +kernel) (by decide +kernel))⟩
-private def X222 : PLift (boxOK 8 2 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 7 (by decide +kernel) (by decide +kernel))⟩
-private def X223 : PLift (boxOK 8 3 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 234 (by decide +kernel) (by decide +kernel))⟩
-private def X224 : PLift (boxOK 8 3 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 83 (by decide +kernel) (by decide +kernel))⟩
-private def X225 : PLift (boxOK 8 3 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 21 (by decide +kernel) (by decide +kernel))⟩
-private def X226 : PLift (boxOK 8 4 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 136 (by decide +kernel) (by decide +kernel))⟩
-private def X227 : PLift (boxOK 8 4 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 43 (by decide +kernel) (by decide +kernel))⟩
-private def X228 : PLift (boxOK 8 4 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 5 (by decide +kernel) (by decide +kernel))⟩
-private def X229 : PLift (boxOK 8 5 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 76 (by decide +kernel) (by decide +kernel))⟩
-private def X230 : PLift (boxOK 8 5 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 19 (by decide +kernel) (by decide +kernel))⟩
-private def X231 : PLift (boxOK 8 6 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 39 (by decide +kernel) (by decide +kernel))⟩
-private def X232 : PLift (boxOK 8 6 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 4 (by decide +kernel) (by decide +kernel))⟩
-private def X233 : PLift (boxOK 8 7 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 16 (by decide +kernel) (by decide +kernel))⟩
-private def X234 : PLift (boxOK 8 8 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 2 (by decide +kernel) (by decide +kernel))⟩
-private def X235 : PLift (boxOK 9 1 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 430 (by decide +kernel) (by decide +kernel))⟩
-private def X236 : PLift (boxOK 9 1 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 162 (by decide +kernel) (by decide +kernel))⟩
-private def X237 : PLift (boxOK 9 1 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 54 (by decide +kernel) (by decide +kernel))⟩
-private def X238 : PLift (boxOK 9 1 4 = true) := ⟨box_of (by decide +kernel) (qs_cut 10 (by decide +kernel) (by decide +kernel))⟩
-private def X239 : PLift (boxOK 9 2 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 256 (by decide +kernel) (by decide +kernel))⟩
-private def X240 : PLift (boxOK 9 2 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 92 (by decide +kernel) (by decide +kernel))⟩
-private def X241 : PLift (boxOK 9 2 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 25 (by decide +kernel) (by decide +kernel))⟩
-private def X242 : PLift (boxOK 9 3 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 150 (by decide +kernel) (by decide +kernel))⟩
-private def X243 : PLift (boxOK 9 3 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 49 (by decide +kernel) (by decide +kernel))⟩
-private def X244 : PLift (boxOK 9 3 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 8 (by decide +kernel) (by decide +kernel))⟩
-private def X245 : PLift (boxOK 9 4 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 84 (by decide +kernel) (by decide +kernel))⟩
-private def X246 : PLift (boxOK 9 4 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 22 (by decide +kernel) (by decide +kernel))⟩
-private def X247 : PLift (boxOK 9 5 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 44 (by decide +kernel) (by decide +kernel))⟩
-private def X248 : PLift (boxOK 9 5 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 6 (by decide +kernel) (by decide +kernel))⟩
-private def X249 : PLift (boxOK 9 6 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 19 (by decide +kernel) (by decide +kernel))⟩
-private def X250 : PLift (boxOK 9 7 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 4 (by decide +kernel) (by decide +kernel))⟩
-private def X251 : PLift (boxOK 10 1 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 281 (by decide +kernel) (by decide +kernel))⟩
-private def X252 : PLift (boxOK 10 1 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 102 (by decide +kernel) (by decide +kernel))⟩
-private def X253 : PLift (boxOK 10 1 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 29 (by decide +kernel) (by decide +kernel))⟩
-private def X254 : PLift (boxOK 10 2 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 165 (by decide +kernel) (by decide +kernel))⟩
-private def X255 : PLift (boxOK 10 2 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 55 (by decide +kernel) (by decide +kernel))⟩
-private def X256 : PLift (boxOK 10 2 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 10 (by decide +kernel) (by decide +kernel))⟩
-private def X257 : PLift (boxOK 10 3 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 93 (by decide +kernel) (by decide +kernel))⟩
-private def X258 : PLift (boxOK 10 3 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 26 (by decide +kernel) (by decide +kernel))⟩
-private def X259 : PLift (boxOK 10 4 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 50 (by decide +kernel) (by decide +kernel))⟩
-private def X260 : PLift (boxOK 10 4 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 8 (by decide +kernel) (by decide +kernel))⟩
-private def X261 : PLift (boxOK 10 5 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 23 (by decide +kernel) (by decide +kernel))⟩
-private def X262 : PLift (boxOK 10 6 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 6 (by decide +kernel) (by decide +kernel))⟩
-private def X263 : PLift (boxOK 11 1 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 181 (by decide +kernel) (by decide +kernel))⟩
-private def X264 : PLift (boxOK 11 1 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 61 (by decide +kernel) (by decide +kernel))⟩
-private def X265 : PLift (boxOK 11 1 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 13 (by decide +kernel) (by decide +kernel))⟩
-private def X266 : PLift (boxOK 11 2 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 103 (by decide +kernel) (by decide +kernel))⟩
-private def X267 : PLift (boxOK 11 2 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 30 (by decide +kernel) (by decide +kernel))⟩
-private def X268 : PLift (boxOK 11 3 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 56 (by decide +kernel) (by decide +kernel))⟩
-private def X269 : PLift (boxOK 11 3 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 10 (by decide +kernel) (by decide +kernel))⟩
-private def X270 : PLift (boxOK 11 4 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 26 (by decide +kernel) (by decide +kernel))⟩
-private def X271 : PLift (boxOK 11 5 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 8 (by decide +kernel) (by decide +kernel))⟩
-private def X272 : PLift (boxOK 12 1 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 114 (by decide +kernel) (by decide +kernel))⟩
-private def X273 : PLift (boxOK 12 1 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 34 (by decide +kernel) (by decide +kernel))⟩
-private def X274 : PLift (boxOK 12 1 3 = true) := ⟨box_of (by decide +kernel) (qs_cut 2 (by decide +kernel) (by decide +kernel))⟩
-private def X275 : PLift (boxOK 12 2 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 62 (by decide +kernel) (by decide +kernel))⟩
-private def X276 : PLift (boxOK 12 2 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 13 (by decide +kernel) (by decide +kernel))⟩
-private def X277 : PLift (boxOK 12 3 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 30 (by decide +kernel) (by decide +kernel))⟩
-private def X278 : PLift (boxOK 12 4 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 11 (by decide +kernel) (by decide +kernel))⟩
-private def X279 : PLift (boxOK 13 1 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 70 (by decide +kernel) (by decide +kernel))⟩
-private def X280 : PLift (boxOK 13 1 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 16 (by decide +kernel) (by decide +kernel))⟩
-private def X281 : PLift (boxOK 13 2 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 35 (by decide +kernel) (by decide +kernel))⟩
-private def X282 : PLift (boxOK 13 2 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 2 (by decide +kernel) (by decide +kernel))⟩
-private def X283 : PLift (boxOK 13 3 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 14 (by decide +kernel) (by decide +kernel))⟩
-private def X284 : PLift (boxOK 14 1 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 40 (by decide +kernel) (by decide +kernel))⟩
-private def X285 : PLift (boxOK 14 1 2 = true) := ⟨box_of (by decide +kernel) (qs_cut 4 (by decide +kernel) (by decide +kernel))⟩
-private def X286 : PLift (boxOK 14 2 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 17 (by decide +kernel) (by decide +kernel))⟩
-private def X287 : PLift (boxOK 14 3 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 2 (by decide +kernel) (by decide +kernel))⟩
-private def X288 : PLift (boxOK 15 1 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 20 (by decide +kernel) (by decide +kernel))⟩
-private def X289 : PLift (boxOK 15 2 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 4 (by decide +kernel) (by decide +kernel))⟩
-private def X290 : PLift (boxOK 16 1 1 = true) := ⟨box_of (by decide +kernel) (qs_cut 6 (by decide +kernel) (by decide +kernel))⟩
+private def X216 : PLift (boxOK 8 1 2 = true) := ⟨box_of (qs_cut 253)⟩
+private def X217 : PLift (boxOK 8 1 3 = true) := ⟨box_of (qs_cut 90)⟩
+private def X218 : PLift (boxOK 8 1 4 = true) := ⟨box_of (qs_cut 24)⟩
+private def X219 : PLift (boxOK 8 2 1 = true) := ⟨box_of (qs_cut 394)⟩
+private def X220 : PLift (boxOK 8 2 2 = true) := ⟨box_of (qs_cut 147)⟩
+private def X221 : PLift (boxOK 8 2 3 = true) := ⟨box_of (qs_cut 48)⟩
+private def X222 : PLift (boxOK 8 2 4 = true) := ⟨box_of (qs_cut 7)⟩
+private def X223 : PLift (boxOK 8 3 1 = true) := ⟨box_of (qs_cut 234)⟩
+private def X224 : PLift (boxOK 8 3 2 = true) := ⟨box_of (qs_cut 83)⟩
+private def X225 : PLift (boxOK 8 3 3 = true) := ⟨box_of (qs_cut 21)⟩
+private def X226 : PLift (boxOK 8 4 1 = true) := ⟨box_of (qs_cut 136)⟩
+private def X227 : PLift (boxOK 8 4 2 = true) := ⟨box_of (qs_cut 43)⟩
+private def X228 : PLift (boxOK 8 4 3 = true) := ⟨box_of (qs_cut 5)⟩
+private def X229 : PLift (boxOK 8 5 1 = true) := ⟨box_of (qs_cut 76)⟩
+private def X230 : PLift (boxOK 8 5 2 = true) := ⟨box_of (qs_cut 19)⟩
+private def X231 : PLift (boxOK 8 6 1 = true) := ⟨box_of (qs_cut 39)⟩
+private def X232 : PLift (boxOK 8 6 2 = true) := ⟨box_of (qs_cut 4)⟩
+private def X233 : PLift (boxOK 8 7 1 = true) := ⟨box_of (qs_cut 16)⟩
+private def X234 : PLift (boxOK 8 8 1 = true) := ⟨box_of (qs_cut 2)⟩
+private def X235 : PLift (boxOK 9 1 1 = true) := ⟨box_of (qs_cut 430)⟩
+private def X236 : PLift (boxOK 9 1 2 = true) := ⟨box_of (qs_cut 162)⟩
+private def X237 : PLift (boxOK 9 1 3 = true) := ⟨box_of (qs_cut 54)⟩
+private def X238 : PLift (boxOK 9 1 4 = true) := ⟨box_of (qs_cut 10)⟩
+private def X239 : PLift (boxOK 9 2 1 = true) := ⟨box_of (qs_cut 256)⟩
+private def X240 : PLift (boxOK 9 2 2 = true) := ⟨box_of (qs_cut 92)⟩
+private def X241 : PLift (boxOK 9 2 3 = true) := ⟨box_of (qs_cut 25)⟩
+private def X242 : PLift (boxOK 9 3 1 = true) := ⟨box_of (qs_cut 150)⟩
+private def X243 : PLift (boxOK 9 3 2 = true) := ⟨box_of (qs_cut 49)⟩
+private def X244 : PLift (boxOK 9 3 3 = true) := ⟨box_of (qs_cut 8)⟩
+private def X245 : PLift (boxOK 9 4 1 = true) := ⟨box_of (qs_cut 84)⟩
+private def X246 : PLift (boxOK 9 4 2 = true) := ⟨box_of (qs_cut 22)⟩
+private def X247 : PLift (boxOK 9 5 1 = true) := ⟨box_of (qs_cut 44)⟩
+private def X248 : PLift (boxOK 9 5 2 = true) := ⟨box_of (qs_cut 6)⟩
+private def X249 : PLift (boxOK 9 6 1 = true) := ⟨box_of (qs_cut 19)⟩
+private def X250 : PLift (boxOK 9 7 1 = true) := ⟨box_of (qs_cut 4)⟩
+private def X251 : PLift (boxOK 10 1 1 = true) := ⟨box_of (qs_cut 281)⟩
+private def X252 : PLift (boxOK 10 1 2 = true) := ⟨box_of (qs_cut 102)⟩
+private def X253 : PLift (boxOK 10 1 3 = true) := ⟨box_of (qs_cut 29)⟩
+private def X254 : PLift (boxOK 10 2 1 = true) := ⟨box_of (qs_cut 165)⟩
+private def X255 : PLift (boxOK 10 2 2 = true) := ⟨box_of (qs_cut 55)⟩
+private def X256 : PLift (boxOK 10 2 3 = true) := ⟨box_of (qs_cut 10)⟩
+private def X257 : PLift (boxOK 10 3 1 = true) := ⟨box_of (qs_cut 93)⟩
+private def X258 : PLift (boxOK 10 3 2 = true) := ⟨box_of (qs_cut 26)⟩
+private def X259 : PLift (boxOK 10 4 1 = true) := ⟨box_of (qs_cut 50)⟩
+private def X260 : PLift (boxOK 10 4 2 = true) := ⟨box_of (qs_cut 8)⟩
+private def X261 : PLift (boxOK 10 5 1 = true) := ⟨box_of (qs_cut 23)⟩
+private def X262 : PLift (boxOK 10 6 1 = true) := ⟨box_of (qs_cut 6)⟩
+private def X263 : PLift (boxOK 11 1 1 = true) := ⟨box_of (qs_cut 181)⟩
+private def X264 : PLift (boxOK 11 1 2 = true) := ⟨box_of (qs_cut 61)⟩
+private def X265 : PLift (boxOK 11 1 3 = true) := ⟨box_of (qs_cut 13)⟩
+private def X266 : PLift (boxOK 11 2 1 = true) := ⟨box_of (qs_cut 103)⟩
+private def X267 : PLift (boxOK 11 2 2 = true) := ⟨box_of (qs_cut 30)⟩
+private def X268 : PLift (boxOK 11 3 1 = true) := ⟨box_of (qs_cut 56)⟩
+private def X269 : PLift (boxOK 11 3 2 = true) := ⟨box_of (qs_cut 10)⟩
+private def X270 : PLift (boxOK 11 4 1 = true) := ⟨box_of (qs_cut 26)⟩
+private def X271 : PLift (boxOK 11 5 1 = true) := ⟨box_of (qs_cut 8)⟩
+private def X272 : PLift (boxOK 12 1 1 = true) := ⟨box_of (qs_cut 114)⟩
+private def X273 : PLift (boxOK 12 1 2 = true) := ⟨box_of (qs_cut 34)⟩
+private def X274 : PLift (boxOK 12 1 3 = true) := ⟨box_of (qs_cut 2)⟩
+private def X275 : PLift (boxOK 12 2 1 = true) := ⟨box_of (qs_cut 62)⟩
+private def X276 : PLift (boxOK 12 2 2 = true) := ⟨box_of (qs_cut 13)⟩
+private def X277 : PLift (boxOK 12 3 1 = true) := ⟨box_of (qs_cut 30)⟩
+private def X278 : PLift (boxOK 12 4 1 = true) := ⟨box_of (qs_cut 11)⟩
+private def X279 : PLift (boxOK 13 1 1 = true) := ⟨box_of (qs_cut 70)⟩
+private def X280 : PLift (boxOK 13 1 2 = true) := ⟨box_of (qs_cut 16)⟩
+private def X281 : PLift (boxOK 13 2 1 = true) := ⟨box_of (qs_cut 35)⟩
+private def X282 : PLift (boxOK 13 2 2 = true) := ⟨box_of (qs_cut 2)⟩
+private def X283 : PLift (boxOK 13 3 1 = true) := ⟨box_of (qs_cut 14)⟩
+private def X284 : PLift (boxOK 14 1 1 = true) := ⟨box_of (qs_cut 40)⟩
+private def X285 : PLift (boxOK 14 1 2 = true) := ⟨box_of (qs_cut 4)⟩
+private def X286 : PLift (boxOK 14 2 1 = true) := ⟨box_of (qs_cut 17)⟩
+private def X287 : PLift (boxOK 14 3 1 = true) := ⟨box_of (qs_cut 2)⟩
+private def X288 : PLift (boxOK 15 1 1 = true) := ⟨box_of (qs_cut 20)⟩
+private def X289 : PLift (boxOK 15 2 1 = true) := ⟨box_of (qs_cut 4)⟩
+private def X290 : PLift (boxOK 16 1 1 = true) := ⟨box_of (qs_cut 6)⟩
 
 private def boxL : List ℕ → Bool
   | [b1, b2, b3] => boxOK b1 b2 b3
@@ -2454,9 +2428,6 @@ private def boxL : List ℕ → Bool
 private def liveP : List ℕ → Bool
   | [b1, b2, b3] => decide (PF b1 b2 b3 * 3094065 < 10 ^ 21) && !decide (2 * PF b1 b2 b3 ≤ SF b1 b2 b3)
   | _ => false
-
-private lemma cov_mem {l : List ℕ} {A G : List (List ℕ)} (hc : A.filter liveP = G) (hm : l ∈ A) (hl : liveP l = true) : l ∈ G :=
-  hc ▸ List.mem_filter.mpr ⟨hm, hl⟩
 
 private def liveL0 : List (List ℕ) :=
   [[2, 1, 1], [2, 1, 2], [2, 1, 3], [2, 1, 4], [2, 1, 5], [2, 1, 6], [2, 1, 7], [2, 2, 1], [2, 2, 2], [2, 2, 3], [2, 2, 4], [2, 2, 5], [2, 2, 6], [2, 3, 1], [2, 3, 2], [2, 3, 3], [2, 3, 4], [2, 3, 5], [2, 3, 6], [2, 4, 1], [2, 4, 2], [2, 4, 3], [2, 4, 4], [2, 4, 5], [2, 5, 1], [2, 5, 2], [2, 5, 3], [2, 5, 4], [2, 5, 5], [2, 6, 1], [2, 6, 2], [2, 6, 3], [2, 6, 4], [2, 7, 1], [2, 7, 2], [2, 7, 3], [2, 7, 4], [2, 8, 1], [2, 8, 2], [2, 8, 3]]
@@ -3055,10 +3026,10 @@ private lemma mainC {b1 b2 b3 q1 q2 q3 q4 f1 f2 f3 f4 : ℕ} (hb1 : 2 ≤ b1) (h
   have M1 : 19425 * 39 ≤ PF b1 b2 b3 * q1 ^ f1 := Nat.mul_le_mul hP (show 39 ≤ q1 ^ f1 by omega)
   have M2 : 19425 * 39 * 41 ≤ PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 := Nat.mul_le_mul M1 (show 41 ≤ q2 ^ f2 by omega)
   have M3 : 19425 * 39 * 41 * 43 ≤ PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 * q3 ^ f3 := Nat.mul_le_mul M2 (show 43 ≤ q3 ^ f3 by omega)
-  have nd1 : ¬ q1 ∣ PF b1 b2 b3 := ndvdPF hp1 (by omega)
-  have nd2 : ¬ q2 ∣ PF b1 b2 b3 * q1 ^ f1 := ndvd_mul2 hp2 (ndvdPF hp2 (by omega)) (ndvd_pow hp2 hp1 (by omega))
-  have nd3 : ¬ q3 ∣ PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 := ndvd_mul2 hp3 (ndvd_mul2 hp3 (ndvdPF hp3 (by omega)) (ndvd_pow hp3 hp1 (by omega))) (ndvd_pow hp3 hp2 (by omega))
-  have nd4 : ¬ q4 ∣ PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 * q3 ^ f3 := ndvd_mul2 hp4 (ndvd_mul2 hp4 (ndvd_mul2 hp4 (ndvdPF hp4 (by omega)) (ndvd_pow hp4 hp1 (by omega))) (ndvd_pow hp4 hp2 (by omega))) (ndvd_pow hp4 hp3 (by omega))
+  have nd1 : ¬ q1 ∣ PF b1 b2 b3 := ndvdPF hp1
+  have nd2 : ¬ q2 ∣ PF b1 b2 b3 * q1 ^ f1 := ndvd_mul2 (ndvdPF hp2) (ndvd_pow hp2 hp1) hp2
+  have nd3 : ¬ q3 ∣ PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 := ndvd_mul2 (ndvd_mul2 (ndvdPF hp3) (ndvd_pow hp3 hp1) hp3) (ndvd_pow hp3 hp2) hp3
+  have nd4 : ¬ q4 ∣ PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 * q3 ^ f3 := ndvd_mul2 (ndvd_mul2 (ndvd_mul2 (ndvdPF hp4) (ndvd_pow hp4 hp1) hp4) (ndvd_pow hp4 hp2) hp4) (ndvd_pow hp4 hp3) hp4
   have hApos : 0 < PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 * q3 ^ f3 := Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (hPpos) (pow_pos z1 _)) (pow_pos z2 _)) (pow_pos z3 _)
   have hlt2 : PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 * q3 ^ f3 * 2 ≤ PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 * q3 ^ f3 * q4 ^ f4 := Nat.mul_le_mul_left _ (by omega)
   have hPA : PF b1 b2 b3 ∣ PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 * q3 ^ f3 := Dvd.dvd.mul_right (Dvd.dvd.mul_right (Dvd.dvd.mul_right (dvd_refl _) _) _) _
@@ -3067,7 +3038,7 @@ private lemma mainC {b1 b2 b3 q1 q2 q3 q4 f1 f2 f3 f4 : ℕ} (hb1 : 2 ≤ b1) (h
     exact nd_contra hdef (d := PF b1 b2 b3) (Dvd.dvd.mul_right hPA _) (by omega) (by rw [sigPF]; exact hab0)
   obtain ⟨PB, RB⟩ := pp_of_baseOK (sigPF b1 b2 b3) hbase
   have hcase := case_dec (qs_dec hqs hp1 l1 hodd hf1 s1 hP) s1 hcov
-  have hσ1 : ∑ d ∈ (PF b1 b2 b3 * q1 ^ f1).divisors, d = SF b1 b2 b3 * sigmaPE q1 f1 := by rw [sig_mul_pow hp1 nd1 f1, sigPF]
+  have hσ1 : ∑ d ∈ (PF b1 b2 b3 * q1 ^ f1).divisors, d = SF b1 b2 b3 * sigmaPE q1 f1 := by rw [sig_mul_pow nd1 f1 hp1, sigPF]
   rcases hcase with hcut | ⟨hk1, hcase⟩
   · have ht : tailA 2 (q1 + 2) (PF b1 b2 b3 * q1 ^ f1) (PF b1 b2 b3 * q1 ^ f1 * q2 ^ f2 * q3 ^ f3 * q4 ^ f4) := by
       simp only [tailA]
@@ -3085,7 +3056,7 @@ private lemma mainC {b1 b2 b3 q1 q2 q3 q4 f1 f2 f3 f4 : ℕ} (hb1 : 2 ≤ b1) (h
     have c2 := carry (e := f3) hp3 nd3 c1.1 c1.2
     have G3 := grow (by omega) (Dvd.dvd.mul_right (Dvd.dvd.mul_right (hPd) _) _) G2.1 G2.2 hp3 nd3 (by omega)
       (size_ok (QB := 5674078) sz2 M2 (by norm_num) (by norm_num)) f3
-    exact hw.2 (finish (by omega) (Dvd.dvd.mul_right (Dvd.dvd.mul_right (Dvd.dvd.mul_right (hPd) _) _) _) G3.1 G3.2 hp4 nd4 (by omega) hf4 c2.1 c2.2 hgm hho hw.1 hdef)
+    exact hw.2 (finish (by omega) (Dvd.dvd.mul_right (Dvd.dvd.mul_right (Dvd.dvd.mul_right (hPd) _) _) _) G3.1 G3.2 hp4 nd4 hf4 c2.1 c2.2 hgm hho hw.1 hdef)
   · have G1 := grow (by omega) hPd PB RB hp1 nd1 l1 hk1 f1
     have G2 := grow (by omega) (Dvd.dvd.mul_right (hPd) _) G1.1 G1.2 hp2 nd2 (by omega)
       (size_ok (QB := 109697) sz1 M1 (by norm_num) (by norm_num)) f2

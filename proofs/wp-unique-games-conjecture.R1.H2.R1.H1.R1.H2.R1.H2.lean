@@ -1,7 +1,6 @@
 import OMAReductions.R_wp_unique_games_conjecture_R1_H2_R1_H1_R1_H2_R1
 import Mathlib
 
--- Credit: @dzako
 
 /- Proof of wp-unique-games-conjecture.R1.H2.R1.H1.R1.H2.R1.H2
 (polynomial-time gap amplification from binary-translation multigraph Unique Games
@@ -300,14 +299,6 @@ structure NPVerifier where
   computation : Turing.TM2ComputableInPolyTime pairBits (fun bit => [bit]) verify
   finiteAlphabet : (k : computation.tm.K) → Fintype (computation.tm.Γ k)
 
-def NPVerifier.Accepts (verifier : NPVerifier) (input : List Bool) : Prop :=
-  ∃ witness : List Bool,
-    witness.length ≤ verifier.witnessBound.eval input.length ∧
-    verifier.verify (input, witness) = true
-
-def InNP (language : List Bool → Prop) : Prop :=
-  ∃ verifier : NPVerifier, ∀ input, language input ↔ verifier.Accepts input
-
 end BinPackingGames.Foundations.Complexity.CookLevin
 
 end
@@ -363,17 +354,6 @@ def encodeWords : List Nat → List Bool
 
 open Target
 
-def literalWords {n : Nat} (literal : Literal n) : List Nat :=
-  [literal.variableIndex.val, if literal.positive then 1 else 0]
-
-def clauseWords {n : Nat} (clause : Clause n) : List Nat :=
-  literalWords clause[0] ++ literalWords clause[1] ++ literalWords clause[2]
-
-def formulaWords (formula : Formula) : List Nat :=
-  [formula.variables, formula.clauses.length] ++ formula.clauses.flatMap clauseWords
-
-def formulaBits (formula : Formula) : List Bool := encodeWords (formulaWords formula)
-
 end
 end BinPackingGames.Foundations.Complexity
 end OAI
@@ -412,40 +392,7 @@ noncomputable def reverseRun {i o : K} (h : i ≠ o) (s : Store K) (xs ys : List
 
 -- Emit a unary word without consuming the counter that supplied its length.
 def spread (i o w : K) : Cmd K := .loop i Option.isSome (.seq (.pop i) (.seq (.push o true) (.push w true)))
-private def at3 (s : Store K) (i o w : K) (xs ys zs : List Bool) := upd (upd (upd s i xs) o ys) w zs
-noncomputable def spreadRun {i o w : K} (hi : i ≠ o) (hw : i ≠ w) (ho : o ≠ w) (s : Store K) (xs ys zs : List Bool) :
- Run (spread i o w) (at3 s i o w xs ys zs) (at3 s i o w [] (List.replicate xs.length true ++ ys) (List.replicate xs.length true ++ zs)) (4*xs.length+1) := by
- induction xs generalizing ys zs with
- | nil => exact Run.stop (by simp [at3,upd,hi,hw])
- | cons b xs ih =>
-   let t := at3 s i o w (b::xs) ys zs
-   have m := Run.seq (Run.pop (s := t) (k := i)) (Run.seq (Run.push (k := o) (b := true)) (Run.push (k := w) (b := true)))
-   have e : ∀ {n} {u : Store K}, Run (.seq (.pop i) (.seq (.push o true) (.push w true))) t u n → u = at3 s i o w xs (true::ys) (true::zs) := by
-     intro n u r; cases r with | seq a d => cases a; cases d with | seq b c => cases b; cases c; funext j; by_cases H : j = i <;> by_cases J : j = o <;> by_cases T : j = w <;> simp_all [upd,at3,t,Function.update]
-   have m' : Run (.seq (.pop i) (.seq (.push o true) (.push w true))) t (at3 s i o w xs (true::ys) (true::zs)) 3 := e m ▸ m
-   have r := Run.more (k := i) (f := Option.isSome) (by simp [t,at3,upd,hi,hw]) m' (ih (true::ys) (true::zs))
-   simpa [spread,t,Nat.mul_add,Nat.add_assoc,List.replicate_succ',List.append_assoc] using r
-
 def word (i o w : K) : Cmd K := .seq (.push o false) (.seq (spread i o w) (reverseOnto w i))
-noncomputable def wordRun {i o w : K} (hi : i ≠ o) (hw : i ≠ w) (ho : o ≠ w) (s : Store K) (n : Nat) (ys : List Bool) :
- Run (word i o w) (at3 s i o w (List.replicate n true) ys []) (at3 s i o w (List.replicate n true) (encodeWord n ++ ys) []) (8*n+3) := by
-   let xs := List.replicate n true
-   have swap (j : K) (a b c : List Bool) : at3 s i o w a b c j = (upd (upd (upd s o b) i a) w c) j := by
-     by_cases I : j = i <;> by_cases O : j = o <;> by_cases W : j = w <;> simp_all [at3,upd,Function.update]
-   have hpush : upd (at3 s i o w xs ys []) o (false :: at3 s i o w xs ys [] o) = at3 s i o w xs (false::ys) [] := by
-     funext j; by_cases I : j = i <;> by_cases O : j = o <;> by_cases W : j = w <;> simp_all [at3,upd,Function.update]
-   have a := Run.push (s := at3 s i o w xs ys []) (k := o) (b := false)
-   change Run _ _ (upd _ _ _) _ at a; rw [hpush] at a
-   have b := spreadRun hi hw ho s xs (false::ys) []
-   let out := encodeWord n ++ ys
-   have c := reverseRun hw.symm (upd s o out) xs []
-   have ec (a c : List Bool) : upd (upd (upd s o out) i a) w c = at3 s i o w a out c := (funext (fun j => swap j a out c)).symm
-   simp only [ec,List.reverse_replicate,List.append_nil,xs,List.length_replicate] at c
-   simp only [xs,List.length_replicate,List.append_nil] at b
-   have outEq : out = List.replicate n true ++ false :: ys := by simp [out,encodeWord,List.append_assoc]
-   rw [outEq] at c
-   have d := Run.seq a (Run.seq b c)
-   convert d using 1 <;> simp [out,word,xs,encodeWord,List.append_assoc] <;> omega
 end Compact.Emit
 end
 
@@ -563,7 +510,6 @@ noncomputable def cloneRun (f : Bool → Bool) {d i w : J} (di : d ≠ i) (dw : 
  · omega
 
 def len (d i w : J) := clone (fun _ => true) d i w
-abbrev copyLen (d src w : J) := len d src w
 noncomputable def lenRun {d i w : J} (di : d ≠ i) (dw : d ≠ w) (iw : i ≠ w) (s : Store J) (empty : s w = []) :
  Run (len d i w) s (U s d (List.replicate (s i).length true)) (2*(s d).length+9*(s i).length+3) := by
  simpa [len,List.map_const'] using cloneRun (fun _ => true) di dw iw s empty
@@ -643,11 +589,6 @@ noncomputable def readRun {d idx input : J} {w : Fin 3 → J} (inj : Function.In
  convert allr using 1
  · rfl
  · simp [t,u,v,U,hn.symm,(hd 1).symm,hd 1,(hx 0).symm,empty,ys,xs,ns]; omega
-
-noncomputable def copyLenRun {d src w : J} (ds : d ≠ src) (dw : d ≠ w) (sw : src ≠ w) (s : Store J) (empty : s w = []) :
- Run (copyLen d src w) s (U s d (List.replicate (s src).length true)) (2*(s d).length+9*(s src).length+3) := lenRun ds dw sw s empty
-
-theorem readCost_le (d i x : Nat) : 12*i+9*x+2*d+2*(x-i)+11 ≤ 12*(1+d+i+x) := by omega
 
 end Compact.Prim
 end
@@ -762,37 +703,6 @@ section
 namespace Compact.Reg
 open Cmd Phys Polynomial Turing OAI.BinPackingGames.Foundations.Complexity
 variable {K : Type} [DecidableEq K] [Fintype K]
-noncomputable def realize (p : P K) (F : List Bool → A) (enc : A → List Bool) (T : Polynomial Nat)
- (words : ∀ x, encodeWords (p.exec x S.init).words = enc (F x))
- (cost : ∀ x, (p.exec x S.init).work ≤ T.eval x.length) : TM2ComputableInPolyTime id enc F := by
- let N := p.depth
- let B := compile (Phys.base K N) p N le_rfl le_rfl
- let i : J K N := io 0
- let a : J K N := io 1
- let o : J K N := io 2
- let q := Cleanup.finish B.code a o
- let z : Polynomial Nat := 20*T
- let v : Polynomial Nat := X+z
- let u : Polynomial Nat := z+C ((Cleanup.others a).length+1)*(2*v+1)+(4*v+1)
- apply Cmd.realizes q i o id enc F u
- intro x
- obtain ⟨n,r,hn⟩ := B.sound x (fun _ => 0) S.init (by simp)
- have start : Phys.repr x (fun _ : Fin N => 0) (S.init : S K) = singleStack i x := by
-   funext j; rcases j with k|(l|(u|v))
-   · rfl
-   · rfl
-   · fin_cases u <;> rfl
-   · rfl
- change Run _ (Phys.repr x (fun _ : Fin N => 0) S.init) (Phys.repr x (fun _ : Fin N => 0) (p.exec x S.init)) _ at r
- rw [start] at r
- have out : Phys.repr x (fun _ : Fin N => 0) (p.exec x S.init) a = (enc (F x)).reverse := by change (encodeWords _).reverse = _; rw [words]
- obtain ⟨m,r',hm⟩ := Cleanup.finishRun (o:=o) (by simp [a,o] : a ≠ o) r out
- refine ⟨m,r',hm.trans ?_⟩
- have nle : n ≤ z.eval x.length := by
-   change 0*20+n ≤ (p.exec x S.init).work*20 at hn
-   simp [z]; have := cost x; omega
- simp only [u,eval_add,eval_mul,eval_C,eval_ofNat,eval_one,v,eval_X,id_eq]
- gcongr
 end Compact.Reg
 end
 
@@ -1294,7 +1204,6 @@ theorem E.bound (e : E α) : ∃ p, ELim e p := by
    have mS := mono (sumK pn pb) (show a ≤ a+m by omega)
    simp only [sumP,eval_add,eval_mul,eval_comp,eval_X,eval_ofNat] at cN ⊢
    refine ⟨by omega,fun j => (mr j).trans (by omega),by omega⟩
-
 
 theorem W.bound (w : W α) : ∃ p, WLim w p := by
  induction w with
@@ -1802,30 +1711,8 @@ theorem cntW_words (ws : List Nat) (k : Nat) : cntW (ugWords ws) k = ws.getD k 0
    | zero => simp
    | succ k => simp [ih]
 
-/-- Finite lookup table indexed by an expression. -/
-def tabAux (i : E α) : Nat → List Nat → E α
- | _, [] => .const 0
- | off, a :: r => .cond (E.eqE i (.const off)) (.const a) (tabAux i (off+1) r)
-def tab (l : List Nat) (i : E α) : E α := tabAux i 0 l
-
-theorem val_tabAux (i : E α) (x v) (l : List Nat) (off : Nat) (h : off ≤ i.val x v) :
-  (tabAux i off l).val x v = l.getD (i.val x v - off) 0 := by
- induction l generalizing off with
- | nil => simp [tabAux, E.val]
- | cons a r ih =>
-   simp only [tabAux, E.val, E.val_eqE]
-   by_cases e : i.val x v = off
-   · simp [e]
-   · rw [if_neg (by simp [e]), ih (off+1) (by omega)]
-     obtain ⟨d, hd⟩ : ∃ d, i.val x v - off = d + 1 := ⟨i.val x v - off - 1, by omega⟩
-     rw [hd, show i.val x v - (off+1) = d by omega]; simp
-
-theorem val_tab (l : List Nat) (i : E α) (x v) : (tab l i).val x v = l.getD (i.val x v) 0 := by
- unfold tab; simpa using val_tabAux i x v l 0 (Nat.zero_le _)
-
 end Compact.WS
 end
-
 
 private lemma ite_eq_left {α : Sort*} {P : Prop} [Decidable P] (h : P) {a b : α} :
     (if P then a else b) = a := if_pos h
@@ -1833,9 +1720,6 @@ private lemma ite_eq_right {α : Sort*} {P : Prop} [Decidable P] (h : ¬P) {a b 
     (if P then a else b) = b := if_neg h
 private lemma dite_eq_left {α : Sort*} {P : Prop} [Decidable P] (h : P) {a : P → α} {b : ¬P → α} :
     (if hp : P then a hp else b hp) = a h := dif_pos h
-private lemma dite_eq_right {α : Sort*} {P : Prop} [Decidable P] (h : ¬P) {a : P → α} {b : ¬P → α} :
-    (if hp : P then a hp else b hp) = b h := dif_neg h
-
 -- OAI.Computability.UniqueGames.Foundations.Basic
 section
 
@@ -1887,110 +1771,9 @@ theorem first_union_common {σ : Type*} (left right : σ → Bool)
             simpa [firstAccepted, hl, hr] using hfirst
           simpa [firstAccepted, hl, hr] using ih htail
 
-/-- Finite integer-threshold rejection sampling. A mass table can be sampled
-using shared proposals `(label, height)` drawn from a finite rectangle. -/
-def thresholdSample {α : Type*} (mass : α → Nat) (proposals : List (α × Nat)) :
-    Option α :=
-  (firstAccepted (fun s => decide (s.2 < mass s.1)) proposals).map Prod.fst
-
-theorem thresholdSample_agreement {α : Type*} (left right : α → Nat)
-    (proposals : List (α × Nat)) (a : α) (height : Nat)
-    (hfirst : firstAccepted
-      (fun s => decide (s.2 < left s.1) || decide (s.2 < right s.1)) proposals =
-      some (a, height))
-    (hcommon : height < min (left a) (right a)) :
-    thresholdSample left proposals = some a ∧
-      thresholdSample right proposals = some a := by
-  have h := first_union_common
-    (fun s : α × Nat => decide (s.2 < left s.1))
-    (fun s : α × Nat => decide (s.2 < right s.1)) proposals (a, height) hfirst
-    (by simpa using (lt_min_iff.mp hcommon).1)
-    (by simpa using (lt_min_iff.mp hcommon).2)
-  simp [thresholdSample, h.1, h.2]
-
 noncomputable section FiniteWeights
 
 variable {α : Type*} [Fintype α]
-
-/-- Total variation for real-valued finite mass functions. Distribution
-normalization is supplied explicitly in theorems that need it. -/
-def totalVariation (p q : α → ℝ) : ℝ := (∑ a, |p a - q a|) / 2
-
-def overlapMass (p q : α → ℝ) : ℝ := ∑ a, min (p a) (q a)
-
-def unionMass (p q : α → ℝ) : ℝ := ∑ a, max (p a) (q a)
-
-theorem totalVariation_nonneg (p q : α → ℝ) : 0 ≤ totalVariation p q := by
-  unfold totalVariation
-  exact div_nonneg (Finset.sum_nonneg (fun _ _ => abs_nonneg _)) (by norm_num)
-
-theorem overlapMass_nonneg (p q : α → ℝ) (hp : ∀ a, 0 ≤ p a)
-    (hq : ∀ a, 0 ≤ q a) : 0 ≤ overlapMass p q := by
-  exact Finset.sum_nonneg (fun a _ => le_min (hp a) (hq a))
-
-private theorem min_abs_identity (x y : ℝ) : 2 * min x y + |x - y| = x + y := by
-  rcases le_total x y with h | h
-  · rw [min_eq_left h, abs_of_nonpos (sub_nonpos.mpr h)]
-    ring
-  · rw [min_eq_right h, abs_of_nonneg (sub_nonneg.mpr h)]
-    ring
-
-private theorem max_abs_identity (x y : ℝ) : 2 * max x y - |x - y| = x + y := by
-  rcases le_total x y with h | h
-  · rw [max_eq_right h, abs_of_nonpos (sub_nonpos.mpr h)]
-    ring
-  · rw [max_eq_left h, abs_of_nonneg (sub_nonneg.mpr h)]
-    ring
-
-/-- The overlap of two probability masses is exactly one minus their TV. -/
-theorem overlapMass_eq (p q : α → ℝ) (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) :
-    overlapMass p q = 1 - totalVariation p q := by
-  have h := Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl
-    (fun a _ => min_abs_identity (p a) (q a))
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hp, hq] at h
-  unfold overlapMass totalVariation
-  linarith
-
-/-- The union of two probability masses is exactly one plus their TV. -/
-theorem unionMass_eq (p q : α → ℝ) (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) :
-    unionMass p q = 1 + totalVariation p q := by
-  have h := Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl
-    (fun a _ => max_abs_identity (p a) (q a))
-  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, hp, hq] at h
-  unfold unionMass totalVariation
-  linarith
-
-theorem totalVariation_le_one (p q : α → ℝ) (hp : ∀ a, 0 ≤ p a)
-    (hq : ∀ a, 0 ≤ q a) (hpsum : ∑ a, p a = 1) (hqsum : ∑ a, q a = 1) :
-    totalVariation p q ≤ 1 := by
-  have h := overlapMass_nonneg p q hp hq
-  rw [overlapMass_eq p q hpsum hqsum] at h
-  linarith
-
-/-- The first-union-point agreement ratio appearing in Holenstein Lemma 5.2. -/
-theorem overlap_union_ratio (p q : α → ℝ)
-    (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) :
-    overlapMass p q / unionMass p q =
-      (1 - totalVariation p q) / (1 + totalVariation p q) := by
-  rw [overlapMass_eq p q hp hq, unionMass_eq p q hp hq]
-
-/-- Exact algebra behind the linear agreement estimate. This is a proved
-bound on the overlap/union ratio, not an assumed sampler law. -/
-theorem overlap_union_ratio_lower_bound (p q : α → ℝ)
-    (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) :
-    1 - 2 * totalVariation p q ≤ overlapMass p q / unionMass p q := by
-  rw [overlap_union_ratio p q hp hq]
-  have htv := totalVariation_nonneg p q
-  have hden : 0 < 1 + totalVariation p q := by linarith
-  apply (le_div_iff₀ hden).2
-  nlinarith [sq_nonneg (totalVariation p q)]
-
-/-- Equivalent upper bound on the probability of the first union point
-belonging to just one density. -/
-theorem first_union_disagreement_upper_bound (p q : α → ℝ)
-    (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) :
-    1 - overlapMass p q / unionMass p q ≤ 2 * totalVariation p q := by
-  linarith [overlap_union_ratio_lower_bound p q hp hq]
 
 end FiniteWeights
 
@@ -2049,12 +1832,6 @@ def geometricMass (r : ℝ) : Nat → ℝ
   | 0 => 0
   | n + 1 => 1 + r * geometricMass r n
 
-theorem geometricMass_nonneg (r : ℝ) (hr : 0 ≤ r) (n : Nat) :
-    0 ≤ geometricMass r n := by
-  induction n with
-  | zero => simp [geometricMass]
-  | succ n ih => exact add_nonneg (by norm_num) (mul_nonneg hr ih)
-
 theorem geometricMass_identity (r : ℝ) (n : Nat) :
     (1 - r) * geometricMass r n = 1 - r ^ n := by
   induction n with
@@ -2077,26 +1854,6 @@ def firstHitWeight (w : σ → ℝ) (accept : σ → Bool) : Nat → Option σ �
       (if accept s then w s else 0) +
         eventMass w (fun s => !(accept s)) * firstHitWeight w accept n (some s)
 
-theorem firstHitWeight_nonneg (w : σ → ℝ) (accept : σ → Bool)
-    (hw : ∀ s, 0 ≤ w s) (n : Nat) (output : Option σ) :
-    0 ≤ firstHitWeight w accept n output := by
-  induction n generalizing output with
-  | zero => cases output <;> simp [firstHitWeight]
-  | succ n ih =>
-      have hr := eventMass_nonneg w (fun s => !(accept s)) hw
-      cases output with
-      | none => exact mul_nonneg hr (ih none)
-      | some s =>
-          apply add_nonneg
-          · split <;> simp_all
-          · exact mul_nonneg hr (ih (some s))
-
-theorem firstHitWeight_none (w : σ → ℝ) (accept : σ → Bool) (n : Nat) :
-    firstHitWeight w accept n none = eventMass w (fun s => !(accept s)) ^ n := by
-  induction n with
-  | zero => simp [firstHitWeight]
-  | succ n ih => simp [firstHitWeight, ih, pow_succ, mul_comm]
-
 theorem firstHitWeight_some (w : σ → ℝ) (accept : σ → Bool) (n : Nat) (s : σ) :
     firstHitWeight w accept n (some s) =
       (if accept s then w s else 0) *
@@ -2106,19 +1863,6 @@ theorem firstHitWeight_some (w : σ → ℝ) (accept : σ → Bool) (n : Nat) (s
   | succ n ih =>
       rw [firstHitWeight, geometricMass, ih]
       ring
-
-theorem firstHitWeight_normalized (w : σ → ℝ) (accept : σ → Bool)
-    (hw : ∑ s, w s = 1) (n : Nat) : ∑ output, firstHitWeight w accept n output = 1 := by
-  rw [Fintype.sum_option, firstHitWeight_none]
-  simp_rw [firstHitWeight_some]
-  rw [← Finset.sum_mul]
-  change eventMass w (fun s => !(accept s)) ^ n +
-    eventMass w accept * geometricMass (eventMass w (fun s => !(accept s))) n = 1
-  have hc := eventMass_complement w accept hw
-  have hg := geometricMass_identity (eventMass w (fun s => !(accept s))) n
-  have ha : eventMass w accept = 1 - eventMass w (fun s => !(accept s)) := by linarith
-  rw [ha, hg]
-  ring
 
 /-- Probability that the first accepted proposal satisfies an additional test.
 For two threshold samplers, take `accept = left || right` and `good = left && right`.
@@ -2662,37 +2406,6 @@ theorem success_le_one (G : Game Q₁ Q₂ A₁ A₂)
     (strategy : Strategy Q₁ Q₂ A₁ A₂) : G.success strategy ≤ 1 :=
   G.questions.probability_le_one _
 
-/-- Local question reconstruction and answer decoding never expose the other
-player's question to a strategy. Any fixed advice is an ordinary fixed parameter
-of these functions. -/
-def simulatedStrategy {R₁ R₂ B₁ B₂ : Type*}
-    (questionMap₁ : Q₁ → R₁) (questionMap₂ : Q₂ → R₂)
-    (answerMap₁ : Q₁ → B₁ → A₁) (answerMap₂ : Q₂ → B₂ → A₂)
-    (strategy : Strategy R₁ R₂ B₁ B₂) : Strategy Q₁ Q₂ A₁ A₂ :=
-  (fun x => answerMap₁ x (strategy.1 (questionMap₁ x)),
-   fun y => answerMap₂ y (strategy.2 (questionMap₂ y)))
-
-/-- An acceptance implication under an exact question-law pushforward gives an
-actual success-probability comparison for every pair of local strategies. -/
-theorem success_le_of_localSimulation {R₁ R₂ B₁ B₂ : Type*}
-    [Fintype R₁] [Fintype R₂] [Fintype B₁] [Fintype B₂]
-    (G : Game Q₁ Q₂ A₁ A₂) (H : Game R₁ R₂ B₁ B₂)
-    (questionMap₁ : Q₁ → R₁) (questionMap₂ : Q₂ → R₂)
-    (answerMap₁ : Q₁ → B₁ → A₁) (answerMap₂ : Q₂ → B₂ → A₂)
-    (questionLaw : H.questions =
-      G.questions.pushforward (fun q => (questionMap₁ q.1, questionMap₂ q.2)))
-    (acceptance : ∀ x y a b,
-      H.accepts (questionMap₁ x) (questionMap₂ y) a b = true →
-      G.accepts x y (answerMap₁ x a) (answerMap₂ y b) = true)
-    (strategy : Strategy R₁ R₂ B₁ B₂) :
-    H.success strategy ≤
-      G.success (simulatedStrategy questionMap₁ questionMap₂ answerMap₁ answerMap₂ strategy) := by
-  unfold success
-  rw [questionLaw, FiniteDistribution.probability_pushforward]
-  apply FiniteDistribution.probability_mono
-  intro questions h
-  exact acceptance questions.1 questions.2 _ _ h
-
 def tupleQuestionEquiv (n : Nat) :
     (Fin n → Q₁ × Q₂) ≃ (Fin n → Q₁) × (Fin n → Q₂) where
   toFun questions := (fun i => (questions i).1, fun i => (questions i).2)
@@ -2747,29 +2460,11 @@ def selectedWins (G : Game Q₁ Q₂ A₁ A₂) {n : Nat}
   classical
   exact decide (∀ i ∈ selected, G.coordinateWin strategy i questions = true)
 
-theorem selectedWins_mono (G : Game Q₁ Q₂ A₁ A₂) {n : Nat}
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    {selected selected' : Finset (Fin n)} (h : selected ⊆ selected') :
-    (G.repetition n).questions.probability (G.selectedWins strategy selected') ≤
-      (G.repetition n).questions.probability (G.selectedWins strategy selected) := by
-  apply FiniteDistribution.probability_mono
-  intro questions hwin
-  simp only [selectedWins, decide_eq_true_eq] at hwin ⊢
-  intro i hi
-  exact hwin i (h hi)
-
 @[simp] theorem selectedWins_empty (G : Game Q₁ Q₂ A₁ A₂) {n : Nat}
     (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
     (questions : (Fin n → Q₁) × (Fin n → Q₂)) :
     G.selectedWins strategy ∅ questions = true := by
   simp [selectedWins]
-
-theorem selectedWins_univ (G : Game Q₁ Q₂ A₁ A₂) {n : Nat}
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂)) :
-    G.selectedWins strategy Finset.univ = (G.repetition n).wins strategy := by
-  classical
-  funext questions
-  simp [selectedWins, coordinateWin, repetition, wins]
 
 end Game
 
@@ -2862,23 +2557,6 @@ theorem rectangle_acceptance_mass (thresholds : List ℝ) (density : α → ℝ)
   simp_rw [rectangle_row_mass thresholds density _ (hm _) (h0 _) (h1 _)]
   rw [sum_div_const]
 
-theorem rectangle_label_mass [DecidableEq α] (thresholds : List ℝ) (density : α → ℝ) (a : α)
-    (hm : ∀ x, density x ∈ thresholds) (h0 : ∀ x, 0 ≤ density x)
-    (h1 : ∀ x, density x ≤ 1) :
-    eventMass (rectangleWeight thresholds)
-      (fun seed => rectangleAccept thresholds density seed && decide (seed.1 = a)) =
-      density a / (Fintype.card α : ℝ) := by
-  unfold eventMass
-  rw [Fintype.sum_prod_type]
-  calc
-    _ = ∑ x : α, if x = a then density x / (Fintype.card α : ℝ) else 0 := by
-      apply Finset.sum_congr rfl
-      intro x _
-      by_cases hx : x = a
-      · simpa [hx] using rectangle_row_mass thresholds density x (hm x) (h0 x) (h1 x)
-      · simp [hx]
-    _ = density a / (Fintype.card α : ℝ) := by simp
-
 omit [Fintype α] in theorem rectangle_and (thresholds : List ℝ) (p q : α → ℝ) :
     (fun seed => rectangleAccept thresholds p seed && rectangleAccept thresholds q seed) =
       rectangleAccept thresholds (fun a => min (p a) (q a)) := by
@@ -2894,36 +2572,6 @@ omit [Fintype α] in theorem rectangle_or (thresholds : List ℝ) (p q : α → 
 theorem min_mem_thresholds (thresholds : List ℝ) {x y : ℝ} (hx : x ∈ thresholds)
     (hy : y ∈ thresholds) : min x y ∈ thresholds := by
   by_cases h : x ≤ y <;> simp [min_def, h, hx, hy]
-
-theorem max_mem_thresholds (thresholds : List ℝ) {x y : ℝ} (hx : x ∈ thresholds)
-    (hy : y ∈ thresholds) : max x y ∈ thresholds := by
-  by_cases h : x ≤ y <;> simp [max_def, h, hx, hy]
-
-theorem rectangle_union_mass (thresholds : List ℝ) (p q : α → ℝ)
-    (hpm : ∀ a, p a ∈ thresholds) (hqm : ∀ a, q a ∈ thresholds)
-    (hp0 : ∀ a, 0 ≤ p a) (_hq0 : ∀ a, 0 ≤ q a)
-    (hp1 : ∀ a, p a ≤ 1) (hq1 : ∀ a, q a ≤ 1) :
-    eventMass (rectangleWeight thresholds)
-      (fun seed => rectangleAccept thresholds p seed || rectangleAccept thresholds q seed) =
-      unionMass p q / (Fintype.card α : ℝ) := by
-  rw [rectangle_or]
-  exact rectangle_acceptance_mass thresholds _
-    (fun a => max_mem_thresholds thresholds (hpm a) (hqm a))
-    (fun a => (hp0 a).trans (le_max_left _ _)) (fun a => max_le (hp1 a) (hq1 a))
-
-theorem rectangle_common_label_mass [DecidableEq α] (thresholds : List ℝ)
-    (p q : α → ℝ) (a : α)
-    (hpm : ∀ x, p x ∈ thresholds) (hqm : ∀ x, q x ∈ thresholds)
-    (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
-    (hp1 : ∀ x, p x ≤ 1) (_hq1 : ∀ x, q x ≤ 1) :
-    eventMass (rectangleWeight thresholds)
-      (fun seed => (rectangleAccept thresholds p seed && rectangleAccept thresholds q seed) &&
-        decide (seed.1 = a)) = min (p a) (q a) / (Fintype.card α : ℝ) := by
-  have hand := congrFun (rectangle_and thresholds p q)
-  simp_rw [hand]
-  exact rectangle_label_mass thresholds _ a
-    (fun x => min_mem_thresholds thresholds (hpm x) (hqm x))
-    (fun x => le_min (hp0 x) (hq0 x)) (fun x => (min_le_left _ _).trans (hp1 x))
 
 end
 
@@ -2955,34 +2603,8 @@ def localSample (accept : σ → Bool) (decode : σ → α) (fallback : α)
     (proposals : List σ) : α :=
   ((firstAccepted accept proposals).map decode).getD fallback
 
-def localDiagonal (left right : σ → Bool) (decode : σ → α) (fallback a : α)
-    (proposals : List σ) : ℝ :=
-  if localSample left decode fallback proposals = a ∧
-      localSample right decode fallback proposals = a then 1 else 0
-
 def goodLabel (left right : σ → Bool) (decode : σ → α) (a : α) (s : σ) : Bool :=
   (left s && right s) && decide (decode s = a)
-
-omit [Fintype σ] [DecidableEq σ] in
-theorem common_first_label_lower (left right : σ → Bool) (decode : σ → α)
-    (fallback a : α) (proposals : List σ) :
-    goodFirstIndicator (fun s => left s || right s) (goodLabel left right decode a) proposals ≤
-      localDiagonal left right decode fallback a proposals := by
-  cases hfirst : firstAccepted (fun s => left s || right s) proposals with
-  | none =>
-      simp only [goodFirstIndicator, hfirst]
-      unfold localDiagonal
-      split_ifs <;> norm_num
-  | some s =>
-      by_cases hc : goodLabel left right decode a s = true
-      · have hparts : (left s = true ∧ right s = true) ∧ decode s = a := by
-          simpa [goodLabel] using hc
-        have h := first_union_common left right proposals s hfirst hparts.1.1 hparts.1.2
-        simp [goodFirstIndicator, hfirst, hc, localDiagonal, localSample, h.1, h.2, hparts.2]
-      · have hn : 0 ≤ localDiagonal left right decode fallback a proposals := by
-          unfold localDiagonal
-          split_ifs <;> norm_num
-        simpa [goodFirstIndicator, hfirst, hc] using hn
 
 omit [DecidableEq σ] in theorem union_goodLabel_mass
     (w : σ → ℝ) (left right : σ → Bool) (decode : σ → α) (a : α) :
@@ -2992,61 +2614,6 @@ omit [DecidableEq σ] in theorem union_goodLabel_mass
   apply Finset.sum_congr rfl
   intro s _
   cases hl : left s <;> cases hr : right s <;> simp [goodLabel, hl, hr]
-
-/-- The finite shared-list sampler's mass on the particular diagonal output
-(a,a) is at least the common-first-label mass. Exhaustion uses a fixed local
-fallback; its contribution is nonnegative and is not counted in this bound. -/
-theorem finite_label_diagonal_bound (w : σ → ℝ) (left right : σ → Bool)
-    (decode : σ → α) (fallback a : α) (hw : ∀ s, 0 ≤ w s)
-    (hw_sum : ∑ s, w s = 1) (hu : 0 < eventMass w (fun s => left s || right s)) (n : Nat) :
-    eventMass w (goodLabel left right decode a) / eventMass w (fun s => left s || right s) *
-        (1 - eventMass w (fun s => !(left s || right s)) ^ n) ≤
-      traceAverage w n (localDiagonal left right decode fallback a) := by
-  have h := traceAverage_mono w hw n _ _ (common_first_label_lower left right decode fallback a)
-  rw [goodFirstIndicator_law w _ _ hw_sum n,
-    goodFirstMass_exact w _ _ hw_sum (ne_of_gt hu) n,
-    union_goodLabel_mass] at h
-  exact h
-
-section Rectangle
-
-variable [Fintype α] [Nonempty α]
-
-/-- Concrete normalized-density instance of the per-label bound. All random
-proposals come from the finite rectangle constructed from `thresholds`. -/
-theorem rectangle_label_diagonal_bound (thresholds : List ℝ) (p q : α → ℝ)
-    (fallback a : α)
-    (hpm : ∀ x, p x ∈ thresholds) (hqm : ∀ x, q x ∈ thresholds)
-    (hp0 : ∀ x, 0 ≤ p x) (hq0 : ∀ x, 0 ≤ q x)
-    (hp1 : ∀ x, p x ≤ 1) (hq1 : ∀ x, q x ≤ 1)
-    (hpsum : ∑ x, p x = 1) (hqsum : ∑ x, q x = 1) (n : Nat) :
-    min (p a) (q a) / (1 + totalVariation p q) *
-        (1 - eventMass (rectangleWeight thresholds)
-          (fun s => !(rectangleAccept thresholds p s || rectangleAccept thresholds q s)) ^ n) ≤
-      traceAverage (rectangleWeight thresholds) n
-        (localDiagonal (rectangleAccept thresholds p) (rectangleAccept thresholds q)
-          Prod.fst fallback a) := by
-  have hc : 0 < (Fintype.card α : ℝ) := by exact_mod_cast Fintype.card_pos
-  have hU : 0 < unionMass p q := by
-    rw [unionMass_eq p q hpsum hqsum]
-    linarith [totalVariation_nonneg p q]
-  have hmass := rectangle_union_mass thresholds p q hpm hqm hp0 hq0 hp1 hq1
-  have hu : 0 < eventMass (rectangleWeight thresholds)
-      (fun s => rectangleAccept thresholds p s || rectangleAccept thresholds q s) := by
-    rw [hmass]
-    exact div_pos hU hc
-  have h := finite_label_diagonal_bound (rectangleWeight thresholds)
-    (rectangleAccept thresholds p) (rectangleAccept thresholds q) Prod.fst fallback a
-    (rectangleWeight_nonnegative thresholds) (rectangleWeight_normalized thresholds) hu n
-  unfold goodLabel at h
-  rw [rectangle_common_label_mass thresholds p q a hpm hqm hp0 hq0 hp1 hq1, hmass] at h
-  have hratio : (min (p a) (q a) / (Fintype.card α : ℝ)) /
-      (unionMass p q / (Fintype.card α : ℝ)) = min (p a) (q a) / unionMass p q := by
-    field_simp
-  rw [hratio, unionMass_eq p q hpsum hqsum] at h
-  exact h
-
-end Rectangle
 
 end
 
@@ -3076,162 +2643,7 @@ open scoped BigOperators
 
 noncomputable section
 
-def profileThresholds {κ S : Type*} [Fintype κ] [Fintype S]
-    (P : κ → S → ℝ) : List ℝ := by
-  classical
-  exact (Finset.univ.toList : List (κ × S)).map (fun ks => P ks.1 ks.2)
-
-theorem mem_profileThresholds {κ S : Type*} [Fintype κ] [Fintype S]
-    (P : κ → S → ℝ) (k : κ) (s : S) : P k s ∈ profileThresholds P := by
-  classical
-  exact List.mem_map.mpr ⟨(k, s), by simp, rfl⟩
-
-theorem distribution_weight_le_one {S : Type*} [Fintype S]
-    (μ : Games.FiniteDistribution S) (s : S) : μ.weight s ≤ 1 := by
-  calc
-    μ.weight s ≤ ∑ t, μ.weight t :=
-      Finset.single_le_sum (fun t _ => μ.nonnegative t) (Finset.mem_univ s)
-    _ = 1 := μ.normalized
-
 variable {Q₁ Q₂ S : Type*} [Fintype Q₁] [Fintype Q₂] [Fintype S]
-
-def sharedProfileThresholds (L : Q₁ → Games.FiniteDistribution S)
-    (R : Q₂ → Games.FiniteDistribution S) : List ℝ :=
-  profileThresholds (fun (k : Q₁ ⊕ Q₂) s => (Sum.elim L R k).weight s)
-
-theorem left_mem_sharedProfileThresholds (L : Q₁ → Games.FiniteDistribution S)
-    (R : Q₂ → Games.FiniteDistribution S) (x : Q₁) (s : S) :
-    (L x).weight s ∈ sharedProfileThresholds L R := by
-  exact mem_profileThresholds _ (Sum.inl x) s
-
-theorem right_mem_sharedProfileThresholds (L : Q₁ → Games.FiniteDistribution S)
-    (R : Q₂ → Games.FiniteDistribution S) (y : Q₂) (s : S) :
-    (R y).weight s ∈ sharedProfileThresholds L R := by
-  exact mem_profileThresholds _ (Sum.inr y) s
-
-abbrev SharedProfileSeed (L : Q₁ → Games.FiniteDistribution S)
-    (R : Q₂ → Games.FiniteDistribution S) :=
-  RectangleSeed (sharedProfileThresholds L R) S
-
-def sharedProfileLeft (L : Q₁ → Games.FiniteDistribution S)
-    (R : Q₂ → Games.FiniteDistribution S) (x : Q₁) : SharedProfileSeed L R → Bool :=
-  rectangleAccept (sharedProfileThresholds L R) (L x).weight
-
-def sharedProfileRight (L : Q₁ → Games.FiniteDistribution S)
-    (R : Q₂ → Games.FiniteDistribution S) (y : Q₂) : SharedProfileSeed L R → Bool :=
-  rectangleAccept (sharedProfileThresholds L R) (R y).weight
-
-def sharedProfileReject (L : Q₁ → Games.FiniteDistribution S)
-    (R : Q₂ → Games.FiniteDistribution S) (x : Q₁) (y : Q₂) : ℝ :=
-  eventMass (rectangleWeight (sharedProfileThresholds L R))
-    (fun s => !(sharedProfileLeft L R x s || sharedProfileRight L R y s))
-
-def uniformRejectionRate (S : Type*) [Fintype S] : ℝ :=
-  1 - 1 / (Fintype.card S : ℝ)
-
-theorem uniformRejectionRate_nonnegative (S : Type*) [Fintype S] [Nonempty S] :
-    0 ≤ uniformRejectionRate S := by
-  have hc : (0 : ℝ) < Fintype.card S := by
-    exact_mod_cast (Fintype.card_pos : 0 < Fintype.card S)
-  have hc₁ : (1 : ℝ) ≤ Fintype.card S := by
-    exact_mod_cast (Nat.succ_le_of_lt (Fintype.card_pos : 0 < Fintype.card S))
-  apply sub_nonneg.mpr
-  exact (div_le_iff₀ hc).2 (by simpa using hc₁)
-
-theorem uniformRejectionRate_lt_one (S : Type*) [Fintype S] [Nonempty S] :
-    uniformRejectionRate S < 1 := by
-  have hc : (0 : ℝ) < Fintype.card S := by
-    exact_mod_cast (Fintype.card_pos : 0 < Fintype.card S)
-  have hp : (0 : ℝ) < 1 / (Fintype.card S : ℝ) := div_pos (by norm_num) hc
-  dsimp [uniformRejectionRate]
-  linarith
-
-theorem sharedProfileReject_nonnegative [Nonempty S]
-    (L : Q₁ → Games.FiniteDistribution S) (R : Q₂ → Games.FiniteDistribution S)
-    (x : Q₁) (y : Q₂) : 0 ≤ sharedProfileReject L R x y := by
-  exact eventMass_nonneg _ _
-    (rectangleDistribution (α := S) (sharedProfileThresholds L R)).nonnegative
-
-theorem sharedProfile_reject_le_rate [Nonempty S]
-    (L : Q₁ → Games.FiniteDistribution S) (R : Q₂ → Games.FiniteDistribution S)
-    (x : Q₁) (y : Q₂) : sharedProfileReject L R x y ≤ uniformRejectionRate S := by
-  let thresholds := sharedProfileThresholds L R
-  have hsum : (∑ s : RectangleSeed thresholds S, rectangleWeight thresholds s) = 1 :=
-    (rectangleDistribution (α := S) thresholds).normalized
-  have hcomp := eventMass_complement (rectangleWeight thresholds)
-    (fun s => sharedProfileLeft L R x s || sharedProfileRight L R y s) hsum
-  have hu : eventMass (rectangleWeight thresholds)
-      (fun s => sharedProfileLeft L R x s || sharedProfileRight L R y s) =
-      (1 + totalVariation (L x).weight (R y).weight) / (Fintype.card S : ℝ) := by
-    change eventMass (rectangleWeight thresholds)
-      (fun s => rectangleAccept thresholds (L x).weight s ||
-        rectangleAccept thresholds (R y).weight s) = _
-    rw [rectangle_union_mass thresholds (L x).weight (R y).weight
-      (left_mem_sharedProfileThresholds L R x)
-      (right_mem_sharedProfileThresholds L R y)
-      (L x).nonnegative (R y).nonnegative
-      (distribution_weight_le_one (L x)) (distribution_weight_le_one (R y))]
-    rw [unionMass_eq (L x).weight (R y).weight (L x).normalized (R y).normalized]
-  have hc : (0 : ℝ) < Fintype.card S := by
-    exact_mod_cast (Fintype.card_pos : 0 < Fintype.card S)
-  have htv := totalVariation_nonneg (L x).weight (R y).weight
-  have hquot : 1 / (Fintype.card S : ℝ) ≤
-      (1 + totalVariation (L x).weight (R y).weight) / (Fintype.card S : ℝ) :=
-    (div_le_div_iff_of_pos_right hc).2 (by linarith)
-  rw [hu] at hcomp
-  change eventMass (rectangleWeight thresholds)
-    (fun s => !(sharedProfileLeft L R x s || sharedProfileRight L R y s)) ≤
-      1 - 1 / (Fintype.card S : ℝ)
-  linarith
-
-private theorem nonnegative_powers_mono (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b)
-    (n : ℕ) : a ^ n ≤ b ^ n := by
-  have hb : 0 ≤ b := le_trans ha hab
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, pow_succ]
-      exact mul_le_mul ih hab ha (pow_nonneg hb n)
-
-theorem sharedProfile_label_diagonal_bound [Nonempty S] [DecidableEq S]
-    (L : Q₁ → Games.FiniteDistribution S) (R : Q₂ → Games.FiniteDistribution S)
-    (x : Q₁) (y : Q₂) (fallback a : S) (n : ℕ) :
-    min ((L x).weight a) ((R y).weight a) /
-        (1 + totalVariation (L x).weight (R y).weight) *
-        (1 - uniformRejectionRate S ^ n) ≤
-      traceAverage (rectangleWeight (sharedProfileThresholds L R)) n
-        (localDiagonal (sharedProfileLeft L R x) (sharedProfileRight L R y)
-          Prod.fst fallback a) := by
-  have hp := nonnegative_powers_mono (sharedProfileReject L R x y)
-    (uniformRejectionRate S) (sharedProfileReject_nonnegative L R x y)
-    (sharedProfile_reject_le_rate L R x y) n
-  have htv := totalVariation_nonneg (L x).weight (R y).weight
-  have hm : 0 ≤ min ((L x).weight a) ((R y).weight a) /
-      (1 + totalVariation (L x).weight (R y).weight) :=
-    div_nonneg (le_min ((L x).nonnegative a) ((R y).nonnegative a)) (by linarith)
-  have hsurv :
-      min ((L x).weight a) ((R y).weight a) /
-          (1 + totalVariation (L x).weight (R y).weight) *
-          (1 - uniformRejectionRate S ^ n) ≤
-        min ((L x).weight a) ((R y).weight a) /
-          (1 + totalVariation (L x).weight (R y).weight) *
-          (1 - sharedProfileReject L R x y ^ n) :=
-    mul_le_mul_of_nonneg_left (by linarith) hm
-  refine hsurv.trans ?_
-  simpa only [sharedProfileReject, sharedProfileLeft, sharedProfileRight] using
-    rectangle_label_diagonal_bound (sharedProfileThresholds L R)
-      (L x).weight (R y).weight fallback a
-      (left_mem_sharedProfileThresholds L R x)
-      (right_mem_sharedProfileThresholds L R y)
-      (L x).nonnegative (R y).nonnegative
-      (distribution_weight_le_one (L x)) (distribution_weight_le_one (R y))
-      (L x).normalized (R y).normalized n
-
-theorem exists_uniformRejectionRate_pow_lt (S : Type*) [Fintype S] [Nonempty S]
-    (η : ℝ) (hη : 0 < η) : ∃ n : ℕ, uniformRejectionRate S ^ n < η := by
-  have ht := tendsto_pow_atTop_nhds_zero_of_lt_one
-    (uniformRejectionRate_nonnegative S) (uniformRejectionRate_lt_one S)
-  exact (ht.eventually (gt_mem_nhds hη)).exists
 
 end
 
@@ -3283,27 +2695,8 @@ theorem exists_optimal_strategy (G : Game Q₁ Q₂ A₁ A₂) :
     (s := (Finset.univ : Finset (Strategy Q₁ Q₂ A₁ A₂))) Finset.univ_nonempty G.success
   exact ⟨strategy, h.symm⟩
 
-theorem value_nonnegative (G : Game Q₁ Q₂ A₁ A₂) : 0 ≤ G.value := by
-  obtain ⟨strategy, h⟩ := G.exists_optimal_strategy
-  rw [← h]
-  exact G.success_nonnegative strategy
-
 theorem value_le_one (G : Game Q₁ Q₂ A₁ A₂) : G.value ≤ 1 :=
   (G.value_le_iff 1).2 G.success_le_one
-
-/-- Any fixed finite random seed merely chooses a deterministic strategy pair.
-Separate private seeds are covered by taking their pair as `Seed`. -/
-theorem randomized_success_le_value (G : Game Q₁ Q₂ A₁ A₂)
-    {Seed : Type*} [Fintype Seed] (seedLaw : FiniteDistribution Seed)
-    (strategies : Seed → Strategy Q₁ Q₂ A₁ A₂) :
-    seedLaw.expectation (fun seed => G.success (strategies seed)) ≤ G.value := by
-  unfold FiniteDistribution.expectation
-  calc
-    _ ≤ ∑ seed, seedLaw.weight seed * G.value := by
-      apply Finset.sum_le_sum
-      intro seed _
-      exact mul_le_mul_of_nonneg_left (G.success_le_value _) (seedLaw.nonnegative seed)
-    _ = G.value := by rw [← Finset.sum_mul, seedLaw.normalized, one_mul]
 
 omit [Nonempty A₁] [Nonempty A₂] in
 theorem success_repetition_zero (G : Game Q₁ Q₂ A₁ A₂)
@@ -3320,31 +2713,6 @@ theorem success_repetition_zero (G : Game Q₁ Q₂ A₁ A₂)
   obtain ⟨strategy, h⟩ := (G.repetition 0).exists_optimal_strategy
   rw [← h]
   exact G.success_repetition_zero strategy
-
-/-- The product strategy supplies a lower bound, not an upper bound, for
-parallel repetition. A genuine decay upper bound needs a separate theorem. -/
-theorem pow_value_le_repetition_value (G : Game Q₁ Q₂ A₁ A₂) (n : Nat) :
-    G.value ^ n ≤ (G.repetition n).value := by
-  obtain ⟨strategy, h⟩ := G.exists_optimal_strategy
-  rw [← h, ← G.success_repeatStrategy strategy n]
-  exact (G.repetition n).success_le_value (repeatStrategy strategy n)
-
-theorem value_le_of_localSimulation {R₁ R₂ B₁ B₂ : Type*}
-    [Fintype R₁] [Fintype R₂] [Fintype B₁] [Fintype B₂]
-    [Nonempty B₁] [Nonempty B₂]
-    (G : Game Q₁ Q₂ A₁ A₂) (H : Game R₁ R₂ B₁ B₂)
-    (questionMap₁ : Q₁ → R₁) (questionMap₂ : Q₂ → R₂)
-    (answerMap₁ : Q₁ → B₁ → A₁) (answerMap₂ : Q₂ → B₂ → A₂)
-    (questionLaw : H.questions =
-      G.questions.pushforward (fun q => (questionMap₁ q.1, questionMap₂ q.2)))
-    (acceptance : ∀ x y a b,
-      H.accepts (questionMap₁ x) (questionMap₂ y) a b = true →
-      G.accepts x y (answerMap₁ x a) (answerMap₂ y b) = true) :
-    H.value ≤ G.value := by
-  apply (H.value_le_iff _).2
-  intro strategy
-  exact (G.success_le_of_localSimulation H questionMap₁ questionMap₂
-    answerMap₁ answerMap₂ questionLaw acceptance strategy).trans (G.success_le_value _)
 
 end Game
 
@@ -3420,20 +2788,6 @@ theorem expectation_table_eval [DecidableEq Q] (responses : Q → FiniteDistribu
       · simp [hq, (responses q).normalized]
     _ = _ := by simp
 
-theorem table_eval_pushforward [DecidableEq Q]
-    (responses : Q → FiniteDistribution A) (q₀ : Q) :
-    (table responses).pushforward (fun answers => answers q₀) = responses q₀ := by
-  classical
-  apply eq_of_weight_eq
-  intro a
-  calc
-    _ = (table responses).expectation
-        (fun answers => if answers q₀ = a then 1 else 0) := by
-      simp [pushforward, expectation, mul_ite]
-    _ = (responses q₀).expectation (fun b => if b = a then 1 else 0) :=
-      expectation_table_eval responses q₀ (fun b => if b = a then (1 : ℝ) else 0)
-    _ = _ := by simp [expectation, mul_ite]
-
 def product (μ : FiniteDistribution Ω) (ν : FiniteDistribution Γ) :
     FiniteDistribution (Ω × Γ) where
   weight x := μ.weight x.1 * ν.weight x.2
@@ -3475,83 +2829,8 @@ variable {Q₁ Q₂ A₁ A₂ : Type*}
   [Fintype Q₁] [Fintype Q₂] [Fintype A₁] [Fintype A₂]
   [DecidableEq Q₁] [DecidableEq Q₂]
 
-def responseTableLaw (responses₁ : Q₁ → FiniteDistribution A₁)
-    (responses₂ : Q₂ → FiniteDistribution A₂) :
-    FiniteDistribution (Strategy Q₁ Q₂ A₁ A₂) := by
-  classical
-  exact (FiniteDistribution.table responses₁).product (FiniteDistribution.table responses₂)
-
-def stochasticSuccess (G : Game Q₁ Q₂ A₁ A₂)
-    (responses₁ : Q₁ → FiniteDistribution A₁)
-    (responses₂ : Q₂ → FiniteDistribution A₂) : ℝ :=
-  G.questions.expectation (fun q =>
-    (responses₁ q.1).expectation (fun a =>
-      (responses₂ q.2).expectation (fun b =>
-        if G.accepts q.1 q.2 a b then 1 else 0)))
-
-omit [DecidableEq Q₁] [DecidableEq Q₂] in
-theorem success_eq_question_expectation (G : Game Q₁ Q₂ A₁ A₂)
-    (strategy : Strategy Q₁ Q₂ A₁ A₂) :
-    G.success strategy = G.questions.expectation
-      (fun q => if G.wins strategy q then 1 else 0) := by
-  simp [success, FiniteDistribution.probability,
-    FiniteDistribution.expectation, mul_ite]
-
-theorem table_success_eq_stochastic (G : Game Q₁ Q₂ A₁ A₂)
-    (responses₁ : Q₁ → FiniteDistribution A₁)
-    (responses₂ : Q₂ → FiniteDistribution A₂) :
-    (responseTableLaw responses₁ responses₂).expectation G.success =
-      G.stochasticSuccess responses₁ responses₂ := by
-  classical
-  unfold stochasticSuccess
-  calc
-    _ = (responseTableLaw responses₁ responses₂).expectation
-        (fun strategy => G.questions.expectation
-          (fun q => if G.wins strategy q then 1 else 0)) :=
-      FiniteDistribution.expectation_congr _ (G.success_eq_question_expectation)
-    _ = G.questions.expectation (fun q =>
-        (responseTableLaw responses₁ responses₂).expectation
-          (fun strategy => if G.wins strategy q then 1 else 0)) :=
-      FiniteDistribution.expectation_comm _ _ _
-    _ = _ := by
-      apply FiniteDistribution.expectation_congr
-      intro q
-      rw [responseTableLaw, FiniteDistribution.expectation_product]
-      change (FiniteDistribution.table responses₁).expectation
-        (fun answers₁ => (FiniteDistribution.table responses₂).expectation
-          (fun answers₂ =>
-            if G.accepts q.1 q.2 (answers₁ q.1) (answers₂ q.2) then 1 else 0)) = _
-      calc
-        _ = (FiniteDistribution.table responses₁).expectation
-            (fun answers₁ => (responses₂ q.2).expectation
-              (fun b => if G.accepts q.1 q.2 (answers₁ q.1) b then 1 else 0)) := by
-          apply FiniteDistribution.expectation_congr
-          intro answers₁
-          exact FiniteDistribution.expectation_table_eval responses₂ q.2
-            (fun b => if G.accepts q.1 q.2 (answers₁ q.1) b then (1 : ℝ) else 0)
-        _ = _ := FiniteDistribution.expectation_table_eval responses₁ q.1
-          (fun a => (responses₂ q.2).expectation
-            (fun b => if G.accepts q.1 q.2 a b then (1 : ℝ) else 0))
-
 variable [Nonempty A₁] [Nonempty A₂]
 
-theorem stochasticSuccess_le_value (G : Game Q₁ Q₂ A₁ A₂)
-    (responses₁ : Q₁ → FiniteDistribution A₁)
-    (responses₂ : Q₂ → FiniteDistribution A₂) :
-    G.stochasticSuccess responses₁ responses₂ ≤ G.value := by
-  classical
-  rw [← G.table_success_eq_stochastic]
-  exact G.randomized_success_le_value (responseTableLaw responses₁ responses₂) id
-
-theorem exists_deterministic_ge_stochastic (G : Game Q₁ Q₂ A₁ A₂)
-    (responses₁ : Q₁ → FiniteDistribution A₁)
-    (responses₂ : Q₂ → FiniteDistribution A₂) :
-    ∃ strategy : Strategy Q₁ Q₂ A₁ A₂,
-      G.stochasticSuccess responses₁ responses₂ ≤ G.success strategy := by
-  obtain ⟨strategy, h⟩ := G.exists_optimal_strategy
-  refine ⟨strategy, ?_⟩
-  rw [h]
-  exact G.stochasticSuccess_le_value responses₁ responses₂
 end Game
 end
 end UniqueGamesTheorem.Foundations.Games
@@ -3595,13 +2874,6 @@ def gatedMinimum (w f g : ι → ℝ) (gate : ι → Bool) : ℝ :=
 def gatedMaximum (w f g : ι → ℝ) (gate : ι → Bool) : ℝ :=
   ∑ i, if gate i then w i * max ((f i) ^ 2) ((g i) ^ 2) else 0
 
-theorem quadraticMass_nonnegative (w f g : ι → ℝ) (hw : ∀ i, 0 ≤ w i) :
-    0 ≤ quadraticMass w f g := by
-  apply Finset.sum_nonneg
-  intro i _
-  exact div_nonneg (mul_nonneg (hw i) (add_nonneg (sq_nonneg _) (sq_nonneg _)))
-    (by norm_num)
-
 theorem gatedCorrelation_nonnegative (w f g : ι → ℝ) (gate : ι → Bool)
     (hw : ∀ i, 0 ≤ w i) (hf : ∀ i, 0 ≤ f i) (hg : ∀ i, 0 ≤ g i) :
     0 ≤ gatedCorrelation w f g gate := by
@@ -3629,19 +2901,6 @@ theorem gatedMinimum_nonnegative (w f g : ι → ℝ) (gate : ι → Bool)
   split
   · exact mul_nonneg (hw i) (le_min (sq_nonneg _) (sq_nonneg _))
   · exact le_rfl
-
-theorem gatedMinimum_le_mass (w f g : ι → ℝ) (gate : ι → Bool)
-    (hw : ∀ i, 0 ≤ w i) : gatedMinimum w f g gate ≤ quadraticMass w f g := by
-  apply Finset.sum_le_sum
-  intro i _
-  split
-  · have hmin : min ((f i) ^ 2) ((g i) ^ 2) ≤ ((f i) ^ 2 + (g i) ^ 2) / 2 := by
-      have h₁ := min_le_left ((f i) ^ 2) ((g i) ^ 2)
-      have h₂ := min_le_right ((f i) ^ 2) ((g i) ^ 2)
-      linarith
-    simpa only [mul_div_assoc] using mul_le_mul_of_nonneg_left hmin (hw i)
-  · exact div_nonneg (mul_nonneg (hw i) (add_nonneg (sq_nonneg _) (sq_nonneg _)))
-      (by norm_num)
 
 theorem gatedMinimum_add_maximum_le (w f g : ι → ℝ) (gate : ι → Bool)
     (hw : ∀ i, 0 ≤ w i) :
@@ -3696,20 +2955,6 @@ theorem gatedCorrelation_sq_le_min_quadratic (w f g : ι → ℝ) (gate : ι →
   have hmin := gatedMinimum_nonnegative w f g gate hw
   exact (gatedCorrelation_sq_le_min_mul_max w f g gate hw).trans
     (mul_le_mul_of_nonneg_left (by linarith) hmin)
-
-/-- Sharp homogeneous Cheeger form. The expression under the square root
-is nonnegative by the preceding proved inequality. -/
-theorem gatedMinimum_cheeger (w f g : ι → ℝ) (gate : ι → Bool)
-    (hw : ∀ i, 0 ≤ w i) :
-    quadraticMass w f g -
-        Real.sqrt (quadraticMass w f g ^ 2 - gatedCorrelation w f g gate ^ 2) ≤
-      gatedMinimum w f g gate := by
-  have h := gatedCorrelation_sq_le_min_quadratic w f g gate hw
-  have hsq : (quadraticMass w f g - gatedMinimum w f g gate) ^ 2 ≤
-      quadraticMass w f g ^ 2 - gatedCorrelation w f g gate ^ 2 := by
-    nlinarith
-  have hsqrt := Real.le_sqrt_of_sq_le hsq
-  linarith
 
 /-- The near-perfect form suffices for alphabet-independent repetition.
 The total squared mass may be at most one, rather than exactly one. -/
@@ -3792,7 +3037,7 @@ theorem exists_positive_power_lt {rate error : ℝ}
 
 /-- Select the repetition count before choosing any alphabet. -/
 theorem exists_dsRate_pow_le {gap error : ℝ}
-    (hgap₀ : 0 < gap) (hgap₁ : gap < 1) (herror : 0 < error) :
+    (herror : 0 < error) (hgap₀ : 0 < gap := by norm_num) (hgap₁ : gap < 1 := by norm_num) :
     ∃ n : ℕ, 1 ≤ n ∧ dsRate gap ^ n ≤ error := by
   obtain ⟨n, hn, hbound⟩ := exists_positive_power_lt
     (dsRate_nonneg hgap₀.le hgap₁.le) (dsRate_lt_one hgap₀) herror
@@ -3802,22 +3047,12 @@ theorem dsRate_one_div_eight_hundred :
     dsRate (1 / 800) = 1 - (1 : ℝ) / 10240000 := by
   norm_num [dsRate]
 
-theorem dsRate_one_div_fifteen :
-    dsRate (1 / 15) = 1 - (1 : ℝ) / 3600 := by
-  norm_num [dsRate]
-
 /-- The final soundness exponent depends only on `error`, even when the later
 construction chooses its alphabet after this exponent. -/
 theorem exists_final_repetition_count {error : ℝ} (herror : 0 < error) :
     ∃ n : ℕ, 1 ≤ n ∧ (1 - (1 : ℝ) / 10240000) ^ n ≤ error := by
   simpa only [dsRate_one_div_eight_hundred] using
-    exists_dsRate_pow_le (gap := (1 / 800 : ℝ)) (by norm_num) (by norm_num) herror
-
-/-- The preliminary constant-gap specialization of the same scalar rate. -/
-theorem exists_preliminary_repetition_count {error : ℝ} (herror : 0 < error) :
-    ∃ n : ℕ, 1 ≤ n ∧ (1 - (1 : ℝ) / 3600) ^ n ≤ error := by
-  simpa only [dsRate_one_div_fifteen] using
-    exists_dsRate_pow_le (gap := (1 / 15 : ℝ)) (by norm_num) (by norm_num) herror
+    exists_dsRate_pow_le (gap := (1 / 800 : ℝ)) herror
 
 end UniqueGamesTheorem.Repetition
 
@@ -3840,59 +3075,6 @@ they do not assume or assert any repetition theorem for games.
 -/
 
 namespace UniqueGamesTheorem.Repetition
-
-/-- The squared DS expression loses at least one eighth of the squared gap. -/
-theorem dsRatio_le_one_sub_gap_sq_div_eight {gap : ℝ}
-    (hgap₀ : 0 ≤ gap) (hgap₁ : gap ≤ 1) :
-    2 * Real.sqrt (1 - gap) / (2 - gap) ≤ 1 - gap ^ 2 / 8 := by
-  let s := Real.sqrt (1 - gap)
-  have hs₀ : 0 ≤ s := Real.sqrt_nonneg _
-  have hs₂ : s ^ 2 = 1 - gap := Real.sq_sqrt (by linarith)
-  have hs₁ : s ≤ 1 := by
-    exact Real.sqrt_le_iff.mpr ⟨by norm_num, by nlinarith⟩
-  have hgap : gap = 1 - s ^ 2 := by linarith
-  have hpoly : 0 ≤ s ^ 3 + 3 * s ^ 2 + 5 * s + 7 := by positivity
-  have hcert := mul_nonneg (pow_nonneg (show 0 ≤ 1 - s by linarith) 3) hpoly
-  change 2 * s / (2 - gap) ≤ 1 - gap ^ 2 / 8
-  apply (div_le_iff₀ (show 0 < 2 - gap by linarith)).mpr
-  rw [hgap]
-  nlinarith only [hcert]
-
-/-- Passing from a squared contraction to the designated scalar rate. -/
-theorem le_dsRate_of_sq_le {gap c : ℝ}
-    (hgap₀ : 0 ≤ gap) (hgap₁ : gap ≤ 1)
-    (hc : c ^ 2 ≤ 1 - gap ^ 2 / 8) : c ≤ dsRate gap := by
-  have hrate₀ := dsRate_nonneg hgap₀ hgap₁
-  have hrate₂ : 1 - gap ^ 2 / 8 ≤ dsRate gap ^ 2 := by
-    dsimp [dsRate]
-    nlinarith only [sq_nonneg (gap ^ 2)]
-  exact le_of_sq_le_sq (hc.trans hrate₂) hrate₀
-
-/-- A squared DS bound implies the repetition rate directly. -/
-theorem le_dsRate_of_sq_le_dsRatio {gap c : ℝ}
-    (hgap₀ : 0 ≤ gap) (hgap₁ : gap ≤ 1)
-    (hc : c ^ 2 ≤ 2 * Real.sqrt (1 - gap) / (2 - gap)) :
-    c ≤ dsRate gap :=
-  le_dsRate_of_sq_le hgap₀ hgap₁
-    (hc.trans (dsRatio_le_one_sub_gap_sq_div_eight hgap₀ hgap₁))
-
-/-- The full DS scalar expression lies below the repetition rate. -/
-theorem sqrt_dsRatio_le_dsRate {gap : ℝ}
-    (hgap₀ : 0 ≤ gap) (hgap₁ : gap ≤ 1) :
-    Real.sqrt (2 * Real.sqrt (1 - gap) / (2 - gap)) ≤ dsRate gap := by
-  apply le_dsRate_of_sq_le_dsRatio hgap₀ hgap₁
-  have hden₀ : 0 ≤ 2 - gap := by linarith
-  exact (Real.sq_sqrt (by positivity)).le
-
-/-- The near-one rounding estimate forces a quadratic loss in the gap. -/
-theorem gap_sq_div_eight_le_of_le_two_sqrt {gap η : ℝ}
-    (hgap₀ : 0 ≤ gap) (hη₀ : 0 ≤ η)
-    (hgap : gap ≤ 2 * Real.sqrt (2 * η)) : gap ^ 2 / 8 ≤ η := by
-  have hs₀ := Real.sqrt_nonneg (2 * η)
-  have hs₂ := Real.sq_sqrt (show 0 ≤ 2 * η by positivity)
-  have hsq : gap ^ 2 ≤ (2 * Real.sqrt (2 * η)) ^ 2 :=
-    (sq_le_sq₀ hgap₀ (by positivity)).mpr hgap
-  nlinarith only [hs₂, hsq]
 
 end UniqueGamesTheorem.Repetition
 
@@ -3967,13 +3149,6 @@ def IsProjection (G : Game Q₁ Q₂ A₁ A₂) : Prop :=
   ∀ x y a b b', G.accepts x y a b = true →
     G.accepts x y a b' = true → b = b'
 
-theorem IsProjection.of_accepts_iff (G : Game Q₁ Q₂ A₁ A₂)
-    (project : Q₁ → Q₂ → A₁ → A₂)
-    (h : ∀ x y a b, G.accepts x y a b = true ↔ project x y a = b) :
-    IsProjection G := by
-  intro x y a b b' hb hb'
-  exact ((h x y a b).mp hb).symm.trans ((h x y a b').mp hb')
-
 /-- Parallel repetition preserves projection constraints, including at n = 0.
 There is no restriction that a repeated strategy act coordinatewise. -/
 theorem IsProjection.repetition {G : Game Q₁ Q₂ A₁ A₂}
@@ -3997,10 +3172,6 @@ def ofProjection (questions : FiniteDistribution (Q₁ × Q₂))
     (ofProjection questions project).accepts x y a b = true ↔ project x y a = b := by
   classical
   simp [ofProjection]
-
-theorem ofProjection_isProjection (questions : FiniteDistribution (Q₁ × Q₂))
-    (project : Q₁ → Q₂ → A₁ → A₂) : IsProjection (ofProjection questions project) :=
-  IsProjection.of_accepts_iff _ project (ofProjection_accepts_iff questions project)
 
 /-- Regroup independently sampled question pairs into the two local questions. -/
 def productQuestionEquiv :
@@ -4037,38 +3208,6 @@ theorem IsProjection.product {G : Game Q₁ Q₂ A₁ A₂} {H : Game R₁ R₂ 
   have h₂ := (product_accepts_iff G H x y a b').mp hb'
   exact Prod.ext (hG _ _ _ _ _ h₁.1 h₂.1) (hH _ _ _ _ _ h₁.2 h₂.2)
 
-def productStrategy (s : Strategy Q₁ Q₂ A₁ A₂) (t : Strategy R₁ R₂ B₁ B₂) :
-    Strategy (Q₁ × R₁) (Q₂ × R₂) (A₁ × B₁) (A₂ × B₂) :=
-  (fun q => (s.1 q.1, t.1 q.2), fun q => (s.2 q.1, t.2 q.2))
-
-/-- The independent product of two strategies has exactly multiplicative
-success. This gives a lower bound for the maximum, not a decay upper bound. -/
-theorem success_productStrategy (G : Game Q₁ Q₂ A₁ A₂) (H : Game R₁ R₂ B₁ B₂)
-    (s : Strategy Q₁ Q₂ A₁ A₂) (t : Strategy R₁ R₂ B₁ B₂) :
-    (product G H).success (productStrategy s t) = G.success s * H.success t := by
-  unfold Game.success
-  change ((G.questions.product H.questions).transport productQuestionEquiv).probability _ = _
-  rw [FiniteDistribution.probability_transport]
-  change (G.questions.product H.questions).probability
-    (fun q => G.wins s q.1 && H.wins t q.2) = _
-  simp only [FiniteDistribution.probability, FiniteDistribution.product]
-  rw [Fintype.sum_prod_type, Finset.sum_mul_sum]
-  apply Finset.sum_congr rfl
-  intro q _
-  apply Finset.sum_congr rfl
-  intro r _
-  by_cases hq : G.wins s q = true <;>
-    by_cases hr : H.wins t r = true <;> simp [hq, hr]
-
-theorem mul_value_le_product_value [Nonempty A₁] [Nonempty A₂]
-    [Nonempty B₁] [Nonempty B₂]
-    (G : Game Q₁ Q₂ A₁ A₂) (H : Game R₁ R₂ B₁ B₂) :
-    G.value * H.value ≤ (product G H).value := by
-  obtain ⟨s, hs⟩ := G.exists_optimal_strategy
-  obtain ⟨t, ht⟩ := H.exists_optimal_strategy
-  rw [← hs, ← ht, ← success_productStrategy]
-  exact (product G H).success_le_value (productStrategy s t)
-
 end
 end UniqueGamesTheorem.Repetition
 
@@ -4093,44 +3232,6 @@ noncomputable section
 
 variable {Seed Ω : Type*} [Fintype Seed] [Fintype Ω]
 
-def mixture (seedLaw : FiniteDistribution Seed)
-    (laws : Seed → FiniteDistribution Ω) : FiniteDistribution Ω where
-  weight x := ∑ seed, seedLaw.weight seed * (laws seed).weight x
-  nonnegative x := Finset.sum_nonneg fun seed _ =>
-    mul_nonneg (seedLaw.nonnegative seed) ((laws seed).nonnegative x)
-  normalized := by
-    rw [Finset.sum_comm]
-    simp_rw [← Finset.mul_sum, (laws _).normalized, mul_one]
-    exact seedLaw.normalized
-
-theorem probability_mixture (seedLaw : FiniteDistribution Seed)
-    (laws : Seed → FiniteDistribution Ω) (event : Ω → Bool) :
-    (seedLaw.mixture laws).probability event =
-      ∑ seed, seedLaw.weight seed * (laws seed).probability event := by
-  unfold probability mixture
-  calc
-    _ = ∑ x, ∑ seed,
-        seedLaw.weight seed * (if event x then (laws seed).weight x else 0) := by
-      apply Finset.sum_congr rfl
-      intro x _
-      cases event x <;> simp
-    _ = _ := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro seed _
-      rw [Finset.mul_sum]
-
-theorem probability_mixture_le (seedLaw : FiniteDistribution Seed)
-    (laws : Seed → FiniteDistribution Ω) (event : Ω → Bool) (bound : ℝ)
-    (h : ∀ seed, (laws seed).probability event ≤ bound) :
-    (seedLaw.mixture laws).probability event ≤ bound := by
-  rw [probability_mixture]
-  calc
-    _ ≤ ∑ seed, seedLaw.weight seed * bound :=
-      Finset.sum_le_sum fun seed _ =>
-        mul_le_mul_of_nonneg_left (h seed) (seedLaw.nonnegative seed)
-    _ = bound := by rw [← Finset.sum_mul, seedLaw.normalized, one_mul]
-
 end
 end UniqueGamesTheorem.Foundations.Games.FiniteDistribution
 
@@ -4146,56 +3247,6 @@ open scoped BigOperators
 noncomputable section
 
 variable {Ω : Type*} [Fintype Ω]
-
-def totalVariation (μ ν : FiniteDistribution Ω) : ℝ :=
-  (∑ x, |μ.weight x - ν.weight x|) / 2
-
-theorem totalVariation_nonnegative (μ ν : FiniteDistribution Ω) :
-    0 ≤ μ.totalVariation ν :=
-  div_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) (by norm_num)
-
-theorem totalVariation_comm (μ ν : FiniteDistribution Ω) :
-    μ.totalVariation ν = ν.totalVariation μ := by
-  unfold totalVariation
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  exact abs_sub_comm _ _
-
-/-- A one-sided event difference is bounded by half the total absolute mass
-difference. Normalization is used; the full absolute-mass sum would lose a
-factor of two needed in the repetition argument. -/
-theorem probability_sub_le_totalVariation (μ ν : FiniteDistribution Ω)
-    (event : Ω → Bool) :
-    μ.probability event - ν.probability event ≤ μ.totalVariation ν := by
-  have pointwise (x : Ω) :
-      2 * ((if event x then μ.weight x else 0) -
-        (if event x then ν.weight x else 0)) ≤
-      |μ.weight x - ν.weight x| + (μ.weight x - ν.weight x) := by
-    have h₁ := le_abs_self (μ.weight x - ν.weight x)
-    have h₂ := neg_le_abs (μ.weight x - ν.weight x)
-    cases event x <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> linarith
-  have summed := Finset.sum_le_sum (s := Finset.univ) fun x _ => pointwise x
-  simp only [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-    μ.normalized, ν.normalized, sub_self, add_zero] at summed
-  unfold probability totalVariation
-  linarith
-
-theorem probability_abs_sub_le_totalVariation (μ ν : FiniteDistribution Ω)
-    (event : Ω → Bool) :
-    |μ.probability event - ν.probability event| ≤ μ.totalVariation ν := by
-  apply abs_le.mpr
-  constructor
-  · have h := ν.probability_sub_le_totalVariation μ event
-    rw [totalVariation_comm] at h
-    linarith
-  · exact μ.probability_sub_le_totalVariation ν event
-
-theorem probability_le_add_totalVariation (μ ν : FiniteDistribution Ω)
-    (event : Ω → Bool) :
-    μ.probability event ≤ ν.probability event + μ.totalVariation ν := by
-  have h := μ.probability_sub_le_totalVariation ν event
-  linarith
 
 end
 end UniqueGamesTheorem.Foundations.Games.FiniteDistribution
@@ -4253,35 +3304,6 @@ theorem probability_condition (μ : FiniteDistribution Ω) (given event : Ω →
   intro x _
   by_cases hg : given x = true <;> by_cases he : event x = true <;> simp [hg, he]
 
-theorem probability_inter_eq_mul_conditional (μ : FiniteDistribution Ω)
-    (given event : Ω → Bool) (positive : 0 < μ.probability given) :
-    μ.probability (fun x => given x && event x) =
-      μ.probability given * (μ.condition given positive).probability event := by
-  have h := (eq_div_iff (ne_of_gt positive)).mp
-    (μ.probability_condition given event positive)
-  simpa only [mul_comm] using h.symm
-
-theorem probability_and_le_left (μ : FiniteDistribution Ω) (event event' : Ω → Bool) :
-    μ.probability (fun x => event x && event' x) ≤ μ.probability event := by
-  apply μ.probability_mono
-  intro x hx
-  have h : event x = true ∧ event' x = true := by simpa using hx
-  exact h.1
-
-theorem probability_and_le_right (μ : FiniteDistribution Ω) (event event' : Ω → Bool) :
-    μ.probability (fun x => event x && event' x) ≤ μ.probability event' := by
-  apply μ.probability_mono
-  intro x hx
-  have h : event x = true ∧ event' x = true := by simpa using hx
-  exact h.2
-
-theorem probability_and_eq_zero_of_probability_eq_zero (μ : FiniteDistribution Ω)
-    (given event : Ω → Bool) (zero : μ.probability given = 0) :
-    μ.probability (fun x => given x && event x) = 0 := by
-  apply le_antisymm
-  · exact (μ.probability_and_le_left given event).trans_eq zero
-  · exact μ.probability_nonnegative _
-
 @[simp] theorem probability_condition_given (μ : FiniteDistribution Ω)
     (given : Ω → Bool) (positive : 0 < μ.probability given) :
     (μ.condition given positive).probability given = 1 := by
@@ -4296,31 +3318,10 @@ variable {Q₁ Q₂ A₁ A₂ : Type*}
   [Fintype Q₁] [Fintype Q₂] [Fintype A₁] [Fintype A₂]
   {n : Nat}
 
-theorem selectedWins_insert (G : Game Q₁ Q₂ A₁ A₂)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (selected : Finset (Fin n)) (coordinate : Fin n) :
-    G.selectedWins strategy (insert coordinate selected) =
-      fun questions =>
-        G.selectedWins strategy selected questions && G.coordinateWin strategy coordinate questions := by
-  classical
-  funext questions
-  apply Bool.eq_iff_iff.mpr
-  simp [selectedWins, and_comm]
-
 def selectedSuccess (G : Game Q₁ Q₂ A₁ A₂)
     (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
     (selected : Finset (Fin n)) : ℝ :=
   (G.repetition n).questions.probability (G.selectedWins strategy selected)
-
-theorem selectedSuccess_nonnegative (G : Game Q₁ Q₂ A₁ A₂)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (selected : Finset (Fin n)) : 0 ≤ G.selectedSuccess strategy selected :=
-  (G.repetition n).questions.probability_nonnegative _
-
-theorem selectedSuccess_le_one (G : Game Q₁ Q₂ A₁ A₂)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (selected : Finset (Fin n)) : G.selectedSuccess strategy selected ≤ 1 :=
-  (G.repetition n).questions.probability_le_one _
 
 @[simp] theorem selectedSuccess_empty (G : Game Q₁ Q₂ A₁ A₂)
     (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂)) :
@@ -4328,39 +3329,6 @@ theorem selectedSuccess_le_one (G : Game Q₁ Q₂ A₁ A₂)
   have h : G.selectedWins strategy ∅ = fun _ => true :=
     funext (G.selectedWins_empty strategy)
   rw [selectedSuccess, h, FiniteDistribution.probability_true]
-
-theorem selectedSuccess_univ (G : Game Q₁ Q₂ A₁ A₂)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂)) :
-    G.selectedSuccess strategy Finset.univ = (G.repetition n).success strategy := by
-  rw [selectedSuccess, G.selectedWins_univ]
-  rfl
-
-theorem selectedSuccess_antitone (G : Game Q₁ Q₂ A₁ A₂)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂)) :
-    Antitone (G.selectedSuccess strategy) := by
-  intro selected selected' h
-  exact G.selectedWins_mono strategy h
-
-theorem selectedSuccess_insert (G : Game Q₁ Q₂ A₁ A₂)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (selected : Finset (Fin n)) (coordinate : Fin n)
-    (positive : 0 < G.selectedSuccess strategy selected) :
-    G.selectedSuccess strategy (insert coordinate selected) =
-      G.selectedSuccess strategy selected *
-        ((G.repetition n).questions.condition (G.selectedWins strategy selected) positive).probability
-          (G.coordinateWin strategy coordinate) := by
-  unfold selectedSuccess
-  rw [G.selectedWins_insert]
-  exact (G.repetition n).questions.probability_inter_eq_mul_conditional _ _ positive
-
-theorem selectedSuccess_insert_eq_zero (G : Game Q₁ Q₂ A₁ A₂)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (selected : Finset (Fin n)) (coordinate : Fin n)
-    (zero : G.selectedSuccess strategy selected = 0) :
-    G.selectedSuccess strategy (insert coordinate selected) = 0 := by
-  apply le_antisymm
-  · exact (G.selectedSuccess_antitone strategy (Finset.subset_insert coordinate selected)).trans_eq zero
-  · exact G.selectedSuccess_nonnegative _ _
 
 end Game
 
@@ -4427,12 +3395,6 @@ theorem iid_uniform {Ω : Type*} [Fintype Ω] [Nonempty Ω] (n : Nat) :
   intro x
   simp [iid, uniform, Nat.cast_pow, one_div]
 
-theorem expectation_uniform {Ω : Type*} [Fintype Ω] [Nonempty Ω] (f : Ω → ℝ) :
-    (uniform Ω).expectation f = (∑ x, f x) / (Fintype.card Ω : ℝ) := by
-  unfold expectation uniform
-  rw [← Finset.mul_sum]
-  simp [div_eq_mul_inv, mul_comm]
-
 end
 end UniqueGamesTheorem.Foundations.Games.FiniteDistribution
 
@@ -4453,187 +3415,6 @@ namespace UniqueGamesTheorem.Foundations.Games
 
 open scoped BigOperators
 
-namespace FiniteDistribution
-
-def reindexEquiv {ι κ Ω : Type*} (e : κ ≃ ι) : (ι → Ω) ≃ (κ → Ω) where
-  toFun f := f ∘ e
-  invFun g := g ∘ e.symm
-  left_inv f := by funext i; simp
-  right_inv g := by funext i; simp
-
-theorem pushforward_equiv {Ω Γ : Type*} [Fintype Ω] [Fintype Γ]
-    (μ : FiniteDistribution Ω) (e : Ω ≃ Γ) :
-    μ.pushforward e = μ.transport e := by
-  classical
-  apply eq_of_weight_eq
-  intro y
-  simp only [pushforward, transport]
-  have he : ∀ x : Ω, (e x = y) = (x = e.symm y) := by
-    intro x
-    apply propext
-    constructor
-    · intro h
-      simpa using congrArg e.symm h
-    · intro h
-      rw [h, e.apply_symm_apply]
-  simp_rw [he]
-  simp
-
-theorem table_const_reindex {ι κ Ω : Type*}
-    [Fintype ι] [Fintype κ] [Fintype Ω] [DecidableEq ι] [DecidableEq κ]
-    (μ : FiniteDistribution Ω) (e : κ ≃ ι) :
-    (table (fun _ : ι => μ)).pushforward (fun f => f ∘ e) =
-      table (fun _ : κ => μ) := by
-  classical
-  change (table (fun _ : ι => μ)).pushforward (reindexEquiv e) = _
-  rw [pushforward_equiv]
-  apply eq_of_weight_eq
-  intro g
-  change (∏ i : ι, μ.weight (g (e.symm i))) = ∏ k : κ, μ.weight (g k)
-  exact e.symm.prod_comp (fun k => μ.weight (g k))
-
-theorem iid_reindex {Ω : Type*} [Fintype Ω]
-    (μ : FiniteDistribution Ω) {n m : Nat} (e : Fin m ≃ Fin n) :
-    (μ.iid n).pushforward (fun f => f ∘ e) = μ.iid m := by
-  classical
-  change (μ.iid n).pushforward (reindexEquiv e) = _
-  rw [pushforward_equiv]
-  apply eq_of_weight_eq
-  intro g
-  change (∏ i : Fin n, μ.weight (g (e.symm i))) = ∏ k : Fin m, μ.weight (g k)
-  exact e.symm.prod_comp (fun k => μ.weight (g k))
-
-/-- Weighted finite change of variables; no independence hypothesis. -/
-theorem probability_reindex_of_weight {Ω Γ : Type*} [Fintype Ω] [Fintype Γ]
-    (μ : FiniteDistribution Ω) (ν : FiniteDistribution Γ) (e : Ω ≃ Γ)
-    (hweight : ∀ x, ν.weight (e x) = μ.weight x) (event : Γ → Bool) :
-    ν.probability event = μ.probability (fun x => event (e x)) := by
-  classical
-  change (∑ y, if event y then ν.weight y else 0) =
-    ∑ x, if event (e x) then μ.weight x else 0
-  rw [← e.sum_comp (fun y => if event y then ν.weight y else 0)]
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [hweight]
-
-end FiniteDistribution
-
-namespace Game
-
-variable {Q₁ Q₂ A₁ A₂ : Type*}
-variable [Fintype Q₁] [Fintype Q₂] [Fintype A₁] [Fintype A₂]
-
-def questionReindexEquiv {n m : Nat} (e : Fin m ≃ Fin n) :
-    ((Fin n → Q₁) × (Fin n → Q₂)) ≃ ((Fin m → Q₁) × (Fin m → Q₂)) :=
-  Equiv.prodCongr (FiniteDistribution.reindexEquiv e)
-    (FiniteDistribution.reindexEquiv e)
-
-/-- Each player only permutes that player's own questions and answers. -/
-def reindexStrategy {n m : Nat} (e : Fin m ≃ Fin n)
-    (s : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂)) :
-    Strategy (Fin m → Q₁) (Fin m → Q₂) (Fin m → A₁) (Fin m → A₂) :=
-  (fun x i => s.1 (x ∘ e.symm) (e i),
-   fun y i => s.2 (y ∘ e.symm) (e i))
-
-/-- Simultaneous coordinate permutation preserves the actual joint question weight. -/
-theorem repetition_question_weight_reindex (G : Game Q₁ Q₂ A₁ A₂)
-    {n m : Nat} (e : Fin m ≃ Fin n)
-    (q : (Fin n → Q₁) × (Fin n → Q₂)) :
-    (G.repetition m).questions.weight (questionReindexEquiv e q) =
-      (G.repetition n).questions.weight q := by
-  classical
-  rw [repetition_question_weight, repetition_question_weight]
-  change (∏ i : Fin m, G.questions.weight (q.1 (e i), q.2 (e i))) =
-    ∏ j : Fin n, G.questions.weight (q.1 j, q.2 j)
-  exact e.prod_comp (fun j => G.questions.weight (q.1 j, q.2 j))
-
-theorem repetition_questions_reindex (G : Game Q₁ Q₂ A₁ A₂)
-    {n m : Nat} (e : Fin m ≃ Fin n) :
-    (G.repetition n).questions.pushforward (questionReindexEquiv e) =
-      (G.repetition m).questions := by
-  classical
-  rw [FiniteDistribution.pushforward_equiv]
-  apply FiniteDistribution.eq_of_weight_eq
-  intro q
-  change (G.repetition n).questions.weight ((questionReindexEquiv e).symm q) =
-    (G.repetition m).questions.weight q
-  have h := repetition_question_weight_reindex G e ((questionReindexEquiv e).symm q)
-  simpa only [Equiv.apply_symm_apply] using h.symm
-
-/-- Coordinate successes transform pointwise; they are not assumed independent. -/
-theorem coordinateWin_reindex (G : Game Q₁ Q₂ A₁ A₂)
-    {n m : Nat} (e : Fin m ≃ Fin n)
-    (s : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (i : Fin m) (q : (Fin n → Q₁) × (Fin n → Q₂)) :
-    G.coordinateWin (reindexStrategy e s) i (questionReindexEquiv e q) =
-      G.coordinateWin s (e i) q := by
-  have h₁ : (fun j : Fin n => q.1 (e (e.symm j))) = q.1 := by
-    funext j
-    rw [e.apply_symm_apply]
-  have h₂ : (fun j : Fin n => q.2 (e (e.symm j))) = q.2 := by
-    funext j
-    rw [e.apply_symm_apply]
-  change G.accepts (q.1 (e i)) (q.2 (e i))
-      (s.1 (fun j => q.1 (e (e.symm j))) (e i))
-      (s.2 (fun j => q.2 (e (e.symm j))) (e i)) =
-    G.accepts (q.1 (e i)) (q.2 (e i)) (s.1 q.1 (e i)) (s.2 q.2 (e i))
-  rw [h₁, h₂]
-
-theorem selectedWins_reindex (G : Game Q₁ Q₂ A₁ A₂)
-    {n m : Nat} (e : Fin m ≃ Fin n)
-    (s : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (S : Finset (Fin m)) (q : (Fin n → Q₁) × (Fin n → Q₂)) :
-    G.selectedWins (reindexStrategy e s) S (questionReindexEquiv e q) =
-      G.selectedWins s (S.map e.toEmbedding) q := by
-  classical
-  unfold selectedWins
-  congr 1
-  apply propext
-  constructor
-  · intro h j hj
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
-    have hw := h i hi
-    rw [coordinateWin_reindex] at hw
-    exact hw
-  · intro h i hi
-    rw [coordinateWin_reindex]
-    exact h (e i) (Finset.mem_map.mpr ⟨i, hi, rfl⟩)
-
-/-- The actual selected-success probability is invariant under the same relabeling. -/
-theorem selectedSuccess_reindex (G : Game Q₁ Q₂ A₁ A₂)
-    {n m : Nat} (e : Fin m ≃ Fin n)
-    (s : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (S : Finset (Fin m)) :
-    G.selectedSuccess (reindexStrategy e s) S =
-      G.selectedSuccess s (S.map e.toEmbedding) := by
-  classical
-  unfold selectedSuccess
-  rw [FiniteDistribution.probability_reindex_of_weight
-    (G.repetition n).questions (G.repetition m).questions (questionReindexEquiv e)
-    (repetition_question_weight_reindex G e)]
-  congr 1
-  funext q
-  exact selectedWins_reindex G e s S q
-
-/-- Full repetition success is a special case, including zero repetitions. -/
-theorem repetition_success_reindex (G : Game Q₁ Q₂ A₁ A₂)
-    {n m : Nat} (e : Fin m ≃ Fin n)
-    (s : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂)) :
-    (G.repetition m).success (reindexStrategy e s) =
-      (G.repetition n).success s := by
-  classical
-  have huniv : (Finset.univ : Finset (Fin m)).map e.toEmbedding = Finset.univ := by
-    ext j
-    constructor
-    · intro _
-      exact Finset.mem_univ j
-    · intro _
-      exact Finset.mem_map.mpr ⟨e.symm j, Finset.mem_univ _, e.apply_symm_apply j⟩
-  have h := selectedSuccess_reindex G e s Finset.univ
-  rw [huniv, selectedSuccess_univ, selectedSuccess_univ] at h
-  exact h
-
-end Game
 end UniqueGamesTheorem.Foundations.Games
 
 end
@@ -4656,120 +3437,6 @@ open scoped BigOperators
 
 variable {α : Type*} [Fintype α]
 
-def IsProbability (p : α → ℝ) : Prop :=
-  (∀ a, 0 ≤ p a) ∧ ∑ a, p a = 1
-
-def SupportedBy (p q : α → ℝ) : Prop := ∀ a, p a ≠ 0 → q a ≠ 0
-
-noncomputable def relativeEntropy (p q : α → ℝ) : ℝ :=
-  ∑ a, p a * Real.log (p a / q a)
-
-noncomputable def totalVariation (p q : α → ℝ) : ℝ :=
-  (∑ a, |p a - q a|) / 2
-
-noncomputable def posterior (p w : α → ℝ) (z : ℝ) : α → ℝ :=
-  fun a => p a * w a / z
-
-theorem posterior_isProbability (p w : α → ℝ) (hp : IsProbability p)
-    (hw : ∀ a, 0 ≤ w a) {z : ℝ} (hz : 0 < z)
-    (hmass : ∑ a, p a * w a = z) : IsProbability (posterior p w z) := by
-  constructor
-  · intro a
-    exact div_nonneg (mul_nonneg (hp.1 a) (hw a)) hz.le
-  · simp only [posterior, div_eq_mul_inv, ← Finset.sum_mul, hmass,
-      mul_inv_cancel₀ hz.ne']
-
-omit [Fintype α] in
-theorem posterior_supportedBy (p w : α → ℝ) (z : ℝ) :
-    SupportedBy (posterior p w z) p := by
-  intro a ha hp
-  exact ha (by simp [posterior, hp])
-
-theorem mul_log_div_ge_sub {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
-    x - y ≤ x * Real.log (x / y) := by
-  have h := Real.one_sub_inv_le_log_of_pos (div_pos hx hy)
-  have hm := mul_le_mul_of_nonneg_left h hx.le
-  have he : x * (1 - (x / y)⁻¹) = x - y := by
-    field_simp [hx.ne', hy.ne']
-  rwa [he] at hm
-
-theorem relativeEntropy_nonneg (p q : α → ℝ) (hp : IsProbability p)
-    (hq : IsProbability q) (hs : SupportedBy p q) : 0 ≤ relativeEntropy p q := by
-  have hpoint : ∀ a, p a - q a ≤ p a * Real.log (p a / q a) := by
-    intro a
-    by_cases hpa : p a = 0
-    · simp only [hpa, zero_sub, zero_div, zero_mul]
-      exact neg_nonpos.mpr (hq.1 a)
-    · exact mul_log_div_ge_sub (lt_of_le_of_ne (hp.1 a) (Ne.symm hpa))
-        (lt_of_le_of_ne (hq.1 a) (Ne.symm (hs a hpa)))
-  have hsum := Finset.sum_le_sum (fun a (_ : a ∈ (Finset.univ : Finset α)) => hpoint a)
-  simpa [relativeEntropy, Finset.sum_sub_distrib, hp.2, hq.2] using hsum
-
-theorem posterior_relativeEntropy_le (p w : α → ℝ) (hp : IsProbability p)
-    (hw : ∀ a, 0 ≤ w a) (hw_one : ∀ a, w a ≤ 1) {z : ℝ} (hz : 0 < z)
-    (hmass : ∑ a, p a * w a = z) :
-    relativeEntropy (posterior p w z) p ≤ Real.log (1 / z) := by
-  have hpost := posterior_isProbability p w hp hw hz hmass
-  have hpoint : ∀ a, posterior p w z a * Real.log (posterior p w z a / p a) ≤
-      posterior p w z a * Real.log (1 / z) := by
-    intro a
-    by_cases hpa : posterior p w z a = 0
-    · simp [hpa]
-    have hpne := posterior_supportedBy p w z a hpa
-    have hppos : 0 < p a := lt_of_le_of_ne (hp.1 a) (Ne.symm hpne)
-    have hpostpos : 0 < posterior p w z a :=
-      lt_of_le_of_ne (hpost.1 a) (Ne.symm hpa)
-    have hr : posterior p w z a / p a = w a / z := by
-      dsimp [posterior]
-      field_simp [hpne, hz.ne']
-    apply mul_le_mul_of_nonneg_left _ (hpost.1 a)
-    apply Real.log_le_log (div_pos hpostpos hppos)
-    rw [hr]
-    exact div_le_div_of_nonneg_right (hw_one a) hz.le
-  have hsum := Finset.sum_le_sum (fun a (_ : a ∈ (Finset.univ : Finset α)) => hpoint a)
-  simpa only [relativeEntropy, ← Finset.sum_mul, hpost.2, one_mul] using hsum
-
-theorem totalVariation_nonneg (p q : α → ℝ) : 0 ≤ totalVariation p q := by
-  exact div_nonneg (Finset.sum_nonneg (fun a _ => abs_nonneg (p a - q a))) (by norm_num)
-
-theorem totalVariation_symm (p q : α → ℝ) : totalVariation p q = totalVariation q p := by
-  simp only [totalVariation, abs_sub_comm]
-
-theorem totalVariation_le_one (p q : α → ℝ) (hp : IsProbability p)
-    (hq : IsProbability q) : totalVariation p q ≤ 1 := by
-  have hpoint : ∀ a, |p a - q a| ≤ p a + q a := by
-    intro a
-    rw [abs_le]
-    constructor <;> linarith [hp.1 a, hq.1 a]
-  have hsum := Finset.sum_le_sum (fun a (_ : a ∈ (Finset.univ : Finset α)) => hpoint a)
-  simp only [Finset.sum_add_distrib, hp.2, hq.2] at hsum
-  dsimp [totalVariation]
-  linarith
-
-theorem le_binaryLog_of_le_log {r x : ℝ} (hr : 0 ≤ r) (h : r ≤ Real.log x) :
-    r ≤ Real.log x / Real.log 2 := by
-  have htwo : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have htwo_one : Real.log 2 ≤ 1 := by
-    have ht := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
-    norm_num at ht ⊢
-    exact ht
-  apply (le_div_iff₀ htwo).2
-  exact (mul_le_mul_of_nonneg_left htwo_one hr).trans (by simpa using h)
-
-/-- Finite weighted Cauchy–Schwarz for probability weights. The summands
-need not be nonnegative. -/
-theorem weighted_sum_sq_le (w x : α → ℝ) (hw : IsProbability w) :
-    (∑ a, w a * x a)^2 ≤ ∑ a, w a * (x a)^2 := by
-  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset α)
-    (fun a => Real.sqrt (w a)) (fun a => Real.sqrt (w a) * x a)
-  have hfirst : ∀ a, Real.sqrt (w a) * (Real.sqrt (w a) * x a) = w a * x a := by
-    intro a
-    rw [← mul_assoc, Real.mul_self_sqrt (hw.1 a)]
-  have hsecond : ∀ a, (Real.sqrt (w a) * x a)^2 = w a * (x a)^2 := by
-    intro a
-    rw [mul_pow, Real.sq_sqrt (hw.1 a)]
-  simpa only [hfirst, hsecond, Real.sq_sqrt (hw.1 _), hw.2, one_mul] using hcs
-
 end UniqueGamesTheorem.Foundations.Information
 
 end
@@ -4784,97 +3451,7 @@ open scoped BigOperators
 
 variable {α β : Type*} [Fintype α] [Fintype β]
 
-noncomputable def firstMarginal (p : α × β → ℝ) (a : α) : ℝ := ∑ b, p (a, b)
-
-noncomputable def secondMarginal (p : α × β → ℝ) (b : β) : ℝ := ∑ a, p (a, b)
-
 def product (p : α → ℝ) (q : β → ℝ) : α × β → ℝ := fun ab => p ab.1 * q ab.2
-
-theorem firstMarginal_isProbability (p : α × β → ℝ) (hp : IsProbability p) :
-    IsProbability (firstMarginal p) := by
-  constructor
-  · intro a
-    exact Finset.sum_nonneg (fun b _ => hp.1 (a, b))
-  · simpa only [firstMarginal, Fintype.sum_prod_type] using hp.2
-
-theorem secondMarginal_isProbability (p : α × β → ℝ) (hp : IsProbability p) :
-    IsProbability (secondMarginal p) := by
-  constructor
-  · intro b
-    exact Finset.sum_nonneg (fun a _ => hp.1 (a, b))
-  · change (∑ b, ∑ a, p (a, b)) = 1
-    rw [Finset.sum_comm]
-    exact (firstMarginal_isProbability p hp).2
-
-theorem product_isProbability (p : α → ℝ) (q : β → ℝ)
-    (hp : IsProbability p) (hq : IsProbability q) : IsProbability (product p q) := by
-  constructor
-  · intro ab
-    exact mul_nonneg (hp.1 ab.1) (hq.1 ab.2)
-  · simp only [product, Fintype.sum_prod_type, ← Finset.mul_sum, hq.2, mul_one, hp.2]
-
-theorem point_le_firstMarginal (p : α × β → ℝ) (hp : IsProbability p) (a : α) (b : β) :
-    p (a, b) ≤ firstMarginal p a := by
-  classical
-  exact Finset.single_le_sum (fun b _ => hp.1 (a, b)) (Finset.mem_univ b)
-
-theorem point_le_secondMarginal (p : α × β → ℝ) (hp : IsProbability p) (a : α) (b : β) :
-    p (a, b) ≤ secondMarginal p b := by
-  classical
-  exact Finset.single_le_sum (fun a _ => hp.1 (a, b)) (Finset.mem_univ a)
-
-theorem joint_supportedBy_product_marginals (p : α × β → ℝ) (hp : IsProbability p) :
-    SupportedBy p (product (firstMarginal p) (secondMarginal p)) := by
-  intro ab hpne
-  have hpos : 0 < p ab := lt_of_le_of_ne (hp.1 ab) (Ne.symm hpne)
-  exact mul_ne_zero
-    (ne_of_gt (hpos.trans_le (point_le_firstMarginal p hp ab.1 ab.2)))
-    (ne_of_gt (hpos.trans_le (point_le_secondMarginal p hp ab.1 ab.2)))
-
-theorem relativeEntropy_product_reference (p : α × β → ℝ) (u : α → ℝ) (v : β → ℝ)
-    (hp : IsProbability p) (_hu : IsProbability u) (_hv : IsProbability v)
-    (hsu : SupportedBy (firstMarginal p) u) (hsv : SupportedBy (secondMarginal p) v) :
-    relativeEntropy p (product u v) =
-      relativeEntropy p (product (firstMarginal p) (secondMarginal p)) +
-        relativeEntropy (firstMarginal p) u + relativeEntropy (secondMarginal p) v := by
-  have hpoint : ∀ ab : α × β, p ab * Real.log (p ab / product u v ab) =
-      p ab * Real.log (p ab / product (firstMarginal p) (secondMarginal p) ab) +
-      p ab * Real.log (firstMarginal p ab.1 / u ab.1) +
-      p ab * Real.log (secondMarginal p ab.2 / v ab.2) := by
-    intro ab
-    by_cases hzero : p ab = 0
-    · simp [hzero]
-    have hpos : 0 < p ab := lt_of_le_of_ne (hp.1 ab) (Ne.symm hzero)
-    have hleft := ne_of_gt (hpos.trans_le (point_le_firstMarginal p hp ab.1 ab.2))
-    have hright := ne_of_gt (hpos.trans_le (point_le_secondMarginal p hp ab.1 ab.2))
-    have hune := hsu ab.1 hleft
-    have hvne := hsv ab.2 hright
-    simp only [product, Real.log_div hzero (mul_ne_zero hune hvne),
-      Real.log_div hzero (mul_ne_zero hleft hright), Real.log_mul hune hvne,
-      Real.log_mul hleft hright, Real.log_div hleft hune, Real.log_div hright hvne]
-    ring
-  have hleftSum : (∑ ab : α × β, p ab * Real.log (firstMarginal p ab.1 / u ab.1)) =
-      relativeEntropy (firstMarginal p) u := by
-    simp only [Fintype.sum_prod_type, ← Finset.sum_mul, relativeEntropy, firstMarginal]
-  have hrightSum : (∑ ab : α × β, p ab * Real.log (secondMarginal p ab.2 / v ab.2)) =
-      relativeEntropy (secondMarginal p) v := by
-    rw [Fintype.sum_prod_type, Finset.sum_comm]
-    simp only [← Finset.sum_mul, relativeEntropy, secondMarginal]
-  unfold relativeEntropy
-  simp_rw [hpoint]
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hleftSum, hrightSum]
-  rfl
-
-theorem marginal_relativeEntropy_sum_le (p : α × β → ℝ) (u : α → ℝ) (v : β → ℝ)
-    (hp : IsProbability p) (hu : IsProbability u) (hv : IsProbability v)
-    (hsu : SupportedBy (firstMarginal p) u) (hsv : SupportedBy (secondMarginal p) v) :
-    relativeEntropy (firstMarginal p) u + relativeEntropy (secondMarginal p) v ≤
-      relativeEntropy p (product u v) := by
-  rw [relativeEntropy_product_reference p u v hp hu hv hsu hsv]
-  have hn := relativeEntropy_nonneg p (product (firstMarginal p) (secondMarginal p)) hp
-    (product_isProbability _ _ (firstMarginal_isProbability p hp)
-      (secondMarginal_isProbability p hp)) (joint_supportedBy_product_marginals p hp)
-  linarith
 
 end UniqueGamesTheorem.Foundations.Information
 
@@ -4894,71 +3471,6 @@ open scoped BigOperators
 
 variable {α β : Type*} [Fintype α] [Fintype β]
 
-noncomputable def conditionalKernel
-    (p : α × β → ℝ) (fallback : β → ℝ) (a : α) (b : β) : ℝ := by
-  classical
-  exact if firstMarginal p a = 0 then fallback b
-    else p (a, b) / firstMarginal p a
-
-theorem conditionalKernel_isProbability
-    (p : α × β → ℝ) (fallback : β → ℝ)
-    (hp : IsProbability p) (hf : IsProbability fallback) (a : α) :
-    IsProbability (conditionalKernel p fallback a) := by
-  classical
-  by_cases hm : firstMarginal p a = 0
-  · simpa only [IsProbability, conditionalKernel, ite_eq_left hm] using hf
-  · constructor
-    · intro b
-      simp only [conditionalKernel, ite_eq_right hm]
-      exact div_nonneg (hp.1 (a, b))
-        ((firstMarginal_isProbability p hp).1 a)
-    · simp only [conditionalKernel, ite_eq_right hm, div_eq_mul_inv, ← Finset.sum_mul]
-      change firstMarginal p a * (firstMarginal p a)⁻¹ = 1
-      exact mul_inv_cancel₀ hm
-
-theorem marginal_mul_conditionalKernel
-    (p : α × β → ℝ) (fallback : β → ℝ)
-    (hp : IsProbability p) (a : α) (b : β) :
-    firstMarginal p a * conditionalKernel p fallback a b = p (a, b) := by
-  classical
-  by_cases hm : firstMarginal p a = 0
-  · have hpoint := point_le_firstMarginal p hp a b
-    rw [hm] at hpoint
-    have hz : p (a, b) = 0 := le_antisymm hpoint (hp.1 (a, b))
-    simp [conditionalKernel, hm, hz]
-  · simp only [conditionalKernel, ite_eq_right hm]
-    calc
-      firstMarginal p a * (p (a, b) / firstMarginal p a)
-          = p (a, b) *
-              (firstMarginal p a / firstMarginal p a) := by ring
-      _ = p (a, b) := by rw [div_self hm, mul_one]
-
-theorem law_of_total_probability
-    (p : α × β → ℝ) (fallback : β → ℝ)
-    (hp : IsProbability p) (b : β) :
-    (∑ a, firstMarginal p a * conditionalKernel p fallback a b) =
-      secondMarginal p b := by
-  simp only [marginal_mul_conditionalKernel p fallback hp, secondMarginal]
-
-theorem kernelProduct_isProbability
-    (r : α → ℝ) (k : α → β → ℝ)
-    (hr : IsProbability r) (hk : ∀ a, IsProbability (k a)) :
-    IsProbability (fun ab : α × β => r ab.1 * k ab.1 ab.2) := by
-  constructor
-  · intro ab
-    exact mul_nonneg (hr.1 ab.1) ((hk ab.1).1 ab.2)
-  · simp only [Fintype.sum_prod_type, ← Finset.mul_sum,
-      (hk _).2, mul_one, hr.2]
-
-theorem alternativeInput_conditionalProduct_isProbability
-    (p : α × β → ℝ) (fallback : β → ℝ) (r : α → ℝ)
-    (hp : IsProbability p) (hf : IsProbability fallback)
-    (hr : IsProbability r) :
-    IsProbability
-      (fun ab : α × β => r ab.1 * conditionalKernel p fallback ab.1 ab.2) :=
-  kernelProduct_isProbability r (conditionalKernel p fallback) hr
-    (conditionalKernel_isProbability p fallback hp hf)
-
 end UniqueGamesTheorem.Foundations.Information
 
 end
@@ -4972,72 +3484,6 @@ namespace UniqueGamesTheorem.Foundations.Information
 open scoped BigOperators
 
 variable {α β : Type*} [Fintype α] [Fintype β]
-
-theorem gameLaw_isProbability (μ : Games.FiniteDistribution α) : IsProbability μ.weight :=
-  ⟨μ.nonnegative, μ.normalized⟩
-
-def toGameLaw (p : α → ℝ) (hp : IsProbability p) : Games.FiniteDistribution α where
-  weight := p
-  nonnegative := hp.1
-  normalized := hp.2
-
-def gameLawEquiv : Games.FiniteDistribution α ≃ {p : α → ℝ // IsProbability p} where
-  toFun μ := ⟨μ.weight, gameLaw_isProbability μ⟩
-  invFun p := toGameLaw p.1 p.2
-  left_inv μ := by cases μ; rfl
-  right_inv p := by cases p; rfl
-
-theorem totalVariation_gameLaw (μ ν : Games.FiniteDistribution α) :
-    totalVariation μ.weight ν.weight = μ.totalVariation ν := rfl
-
-noncomputable def gameConditionalKernel (μ : Games.FiniteDistribution (α × β))
-    (fallback : Games.FiniteDistribution β) (a : α) : Games.FiniteDistribution β :=
-  toGameLaw (conditionalKernel μ.weight fallback.weight a)
-    (conditionalKernel_isProbability μ.weight fallback.weight
-      (gameLaw_isProbability μ) (gameLaw_isProbability fallback) a)
-
-theorem gameConditionalKernel_recombine (μ : Games.FiniteDistribution (α × β))
-    (fallback : Games.FiniteDistribution β) (a : α) (b : β) :
-    firstMarginal μ.weight a * (gameConditionalKernel μ fallback a).weight b =
-      μ.weight (a, b) :=
-  marginal_mul_conditionalKernel μ.weight fallback.weight (gameLaw_isProbability μ) a b
-
-noncomputable def gameConditionalProduct (μ : Games.FiniteDistribution (α × β))
-    (fallback : Games.FiniteDistribution β) (newInput : Games.FiniteDistribution α) :
-    Games.FiniteDistribution (α × β) :=
-  toGameLaw (fun ab => newInput.weight ab.1 * conditionalKernel μ.weight fallback.weight ab.1 ab.2)
-    (alternativeInput_conditionalProduct_isProbability μ.weight fallback.weight newInput.weight
-      (gameLaw_isProbability μ) (gameLaw_isProbability fallback) (gameLaw_isProbability newInput))
-
-theorem gameConditionalProduct_weight (μ : Games.FiniteDistribution (α × β))
-    (fallback : Games.FiniteDistribution β) (newInput : Games.FiniteDistribution α)
-    (a : α) (b : β) :
-    (gameConditionalProduct μ fallback newInput).weight (a, b) =
-      newInput.weight a * (gameConditionalKernel μ fallback a).weight b := rfl
-
-theorem gameCondition_weight (μ : Games.FiniteDistribution α) (event : α → Bool)
-    (positive : 0 < μ.probability event) :
-    (μ.condition event positive).weight =
-      posterior μ.weight (fun a => if event a then 1 else 0) (μ.probability event) := by
-  funext a
-  cases he : event a <;> simp [Games.FiniteDistribution.condition, posterior, he]
-
-theorem gameCondition_relativeEntropy_le (μ : Games.FiniteDistribution α) (event : α → Bool)
-    (positive : 0 < μ.probability event) :
-    relativeEntropy (μ.condition event positive).weight μ.weight ≤
-      Real.log (1 / μ.probability event) := by
-  rw [gameCondition_weight]
-  apply posterior_relativeEntropy_le μ.weight (fun a => if event a then 1 else 0)
-    (gameLaw_isProbability μ)
-  · intro a
-    cases event a <;> norm_num
-  · intro a
-    cases event a <;> norm_num
-  · exact positive
-  · unfold Games.FiniteDistribution.probability
-    apply Finset.sum_congr rfl
-    intro a _
-    cases event a <;> simp
 
 end UniqueGamesTheorem.Foundations.Information
 
@@ -5053,78 +3499,6 @@ open scoped BigOperators
 
 variable {α β : Type*} [Fintype α] [Fintype β]
 
-theorem totalVariation_joint_common_weights (w : α → ℝ) (p q : α → β → ℝ)
-    (hw : ∀ a, 0 ≤ w a) :
-    totalVariation (fun ab : α × β => w ab.1 * p ab.1 ab.2)
-      (fun ab : α × β => w ab.1 * q ab.1 ab.2) =
-        ∑ a, w a * totalVariation (p a) (q a) := by
-  have hpoint : ∀ a b, |w a * p a b - w a * q a b| = w a * |p a b - q a b| := by
-    intro a b
-    rw [← mul_sub, abs_mul, abs_of_nonneg (hw a)]
-  simp only [totalVariation, Fintype.sum_prod_type, hpoint, ← Finset.mul_sum,
-    div_eq_mul_inv, Finset.sum_mul, mul_assoc]
-
-theorem totalVariation_joint_common_kernel (p q : α → ℝ) (k : α → β → ℝ)
-    (hk : ∀ a, IsProbability (k a)) :
-    totalVariation (fun ab : α × β => p ab.1 * k ab.1 ab.2)
-      (fun ab : α × β => q ab.1 * k ab.1 ab.2) = totalVariation p q := by
-  have hpoint : ∀ a b, |p a * k a b - q a * k a b| = |p a - q a| * k a b := by
-    intro a b
-    rw [← sub_mul, abs_mul, abs_of_nonneg ((hk a).1 b)]
-  simp only [totalVariation, Fintype.sum_prod_type, hpoint, ← Finset.mul_sum,
-    (hk _).2, mul_one]
-
-theorem totalVariation_condition_le (p q : α → ℝ) (event : α → Prop)
-    [DecidablePred event] {c : ℝ} (hc : 0 < c) :
-    totalVariation (fun a => if event a then p a / c else 0)
-      (fun a => if event a then q a / c else 0) ≤ totalVariation p q / c := by
-  have hpoint : ∀ a, |(if event a then p a / c else 0) -
-      (if event a then q a / c else 0)| ≤ |p a - q a| / c := by
-    intro a
-    by_cases he : event a
-    · simp only [ite_eq_left he, ← sub_div, abs_div, abs_of_pos hc, le_refl]
-    · simp only [ite_eq_right he, sub_self, abs_zero]
-      exact div_nonneg (abs_nonneg _) hc.le
-  have hsum := Finset.sum_le_sum (fun a (_ : a ∈ (Finset.univ : Finset α)) => hpoint a)
-  simp only [div_eq_mul_inv, ← Finset.sum_mul] at hsum
-  have hd := div_le_div_of_nonneg_right hsum (show (0 : ℝ) ≤ 2 by norm_num)
-  have hreorder : ((∑ a, |p a - q a|) * c⁻¹) / 2 =
-      ((∑ a, |p a - q a|) / 2) / c := by ring
-  rw [hreorder] at hd
-  simpa only [totalVariation, div_eq_mul_inv] using hd
-
-theorem weighted_coordinate_sum_sq_le
-    (w : α → ℝ) (d : α → β → ℝ) (C : α → ℝ)
-    (hw : IsProbability w)
-    (hbudget : ∀ a, w a * (∑ b, d a b ^ 2) ≤ w a * C a) :
-    (∑ b, ∑ a, w a * d a b)^2 ≤
-      (Fintype.card β : ℝ) * (∑ a, w a * C a) := by
-  have hv := Finset.sum_le_sum
-    (fun b (_ : b ∈ (Finset.univ : Finset β)) =>
-      weighted_sum_sq_le w (fun a => d a b) hw)
-  have he :
-      (∑ b, ∑ a, w a * d a b ^ 2) =
-        ∑ a, w a * (∑ b, d a b ^ 2) := by
-    rw [Finset.sum_comm]
-    simp only [Finset.mul_sum]
-  rw [he] at hv
-  have hb := Finset.sum_le_sum
-    (fun a (_ : a ∈ (Finset.univ : Finset α)) => hbudget a)
-  have hs := hv.trans hb
-  have hcs := Finset.sum_mul_sq_le_sq_mul_sq
-    (Finset.univ : Finset β)
-    (fun b => ∑ a, w a * d a b) (fun _ => (1 : ℝ))
-  simp only [mul_one, one_pow, Finset.sum_const,
-    Finset.card_univ, nsmul_eq_mul, mul_one] at hcs
-  calc
-    (∑ b, ∑ a, w a * d a b)^2
-        ≤ (∑ b, (∑ a, w a * d a b)^2) *
-            (Fintype.card β : ℝ) := hcs
-    _ = (Fintype.card β : ℝ) *
-          (∑ b, (∑ a, w a * d a b)^2) := mul_comm _ _
-    _ ≤ (Fintype.card β : ℝ) * (∑ a, w a * C a) :=
-      mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)
-
 end UniqueGamesTheorem.Foundations.Information
 
 end
@@ -5138,73 +3512,6 @@ namespace UniqueGamesTheorem.Foundations.Information
 open scoped BigOperators
 
 variable {α : Type*} [Fintype α]
-
-theorem normalize_isProbability (b : α → ℝ) (hb : ∀ a, 0 ≤ b a)
-    {B : ℝ} (hB : 0 < B) (hmass : ∑ a, b a = B) :
-    IsProbability (fun a => b a / B) := by
-  constructor
-  · intro a
-    exact div_nonneg (hb a) hB.le
-  · simp only [div_eq_mul_inv, ← Finset.sum_mul, hmass, mul_inv_cancel₀ hB.ne']
-
-theorem relativeEntropy_normalize_right (p b : α → ℝ) (hp : IsProbability p)
-    (hs : SupportedBy p b) {B : ℝ} (hB : 0 < B) :
-    relativeEntropy p (fun a => b a / B) = relativeEntropy p b + Real.log B := by
-  have hpoint : ∀ a, p a * Real.log (p a / (b a / B)) =
-      p a * Real.log (p a / b a) + p a * Real.log B := by
-    intro a
-    by_cases hpa : p a = 0
-    · simp [hpa]
-    have hbne := hs a hpa
-    rw [Real.log_div hpa (div_ne_zero hbne hB.ne'), Real.log_div hbne hB.ne',
-      Real.log_div hpa hbne]
-    ring
-  simp only [relativeEntropy, hpoint, Finset.sum_add_distrib, ← Finset.sum_mul, hp.2, one_mul]
-
-theorem neg_relativeEntropy_le_log_mass (p b : α → ℝ) (hp : IsProbability p)
-    (hb : ∀ a, 0 ≤ b a) (hs : SupportedBy p b) {B : ℝ} (hB : 0 < B)
-    (hmass : ∑ a, b a = B) : -relativeEntropy p b ≤ Real.log B := by
-  have hs' : SupportedBy p (fun a => b a / B) :=
-    fun a ha => div_ne_zero (hs a ha) hB.ne'
-  have hnonneg := relativeEntropy_nonneg p (fun a => b a / B) hp
-    (normalize_isProbability b hb hB hmass) hs'
-  rw [relativeEntropy_normalize_right p b hp hs hB] at hnonneg
-  linarith
-
-/-- Entropy budget for a finite posterior indexed by side information.
-The baseline masses `b` may have total mass `B`, rather than one. In the
-application, `b(t,v)=P_T(t)` and `B` is the number of possible side labels. -/
-theorem posterior_weighted_log_inverse_le (p b c : α → ℝ) (hp : IsProbability p)
-    (hb : ∀ a, 0 ≤ b a) {z B : ℝ} (hz : 0 < z) (hB : 0 < B)
-    (hmass : ∑ a, b a = B) (hpost : ∀ a, p a = b a * c a / z) :
-    (∑ a, p a * Real.log (1 / c a)) ≤ Real.log (B / z) := by
-  have hs : SupportedBy p b := by
-    intro a ha hba
-    apply ha
-    rw [hpost, hba, zero_mul, zero_div]
-  have hpoint : ∀ a, p a * Real.log (1 / c a) =
-      p a * Real.log (1 / z) - p a * Real.log (p a / b a) := by
-    intro a
-    by_cases hpa : p a = 0
-    · simp [hpa]
-    have hbne := hs a hpa
-    have hcne : c a ≠ 0 := by
-      intro hca
-      apply hpa
-      rw [hpost, hca, mul_zero, zero_div]
-    have hratio : p a / b a = c a / z := by
-      rw [hpost]
-      field_simp [hbne, hz.ne']
-    rw [hratio, Real.log_div hcne hz.ne', Real.log_div one_ne_zero hcne,
-      Real.log_div one_ne_zero hz.ne', Real.log_one]
-    ring
-  have hid : (∑ a, p a * Real.log (1 / c a)) =
-      Real.log (1 / z) - relativeEntropy p b := by
-    simp only [hpoint, Finset.sum_sub_distrib, ← Finset.sum_mul, hp.2, one_mul,
-      relativeEntropy]
-  have hkl := neg_relativeEntropy_le_log_mass p b hp hb hs hB hmass
-  rw [hid, Real.log_div hB.ne' hz.ne', Real.log_div one_ne_zero hz.ne', Real.log_one]
-  linarith
 
 end UniqueGamesTheorem.Foundations.Information
 
@@ -5238,59 +3545,7 @@ noncomputable section
 
 variable {ι α β : Type*} [Fintype ι] [DecidableEq α] [DecidableEq β]
 
-/-- `mask i = false` reveals the first question, and `true` the second. -/
-def revealedProductWeight (weight : ι → α → β → ℝ) (mask : ι → Bool)
-    (fixedLeft : ι → α) (fixedRight : ι → β) (x : ι → α) (y : ι → β) : ℝ :=
-  ∏ i, weight i (x i) (y i) *
-    (if mask i then (if y i = fixedRight i then 1 else 0)
-     else (if x i = fixedLeft i then 1 else 0))
-
-def revealedLeftWeight (weight : ι → α → β → ℝ) (mask : ι → Bool)
-    (fixedLeft : ι → α) (fixedRight : ι → β) (x : ι → α) : ℝ :=
-  ∏ i, if mask i then weight i (x i) (fixedRight i)
-    else (if x i = fixedLeft i then 1 else 0)
-
-def revealedRightWeight (weight : ι → α → β → ℝ) (mask : ι → Bool)
-    (fixedLeft : ι → α) (fixedRight : ι → β) (y : ι → β) : ℝ :=
-  ∏ i, if mask i then (if y i = fixedRight i then 1 else 0)
-    else weight i (fixedLeft i) (y i)
-
-/-- Exact factorization after fixing the selected endpoint at every position.
-No assumption on coordinate alphabets or probabilities is needed for this
-identity, so it applies separately at every fixed outside question tuple. -/
-theorem revealedProductWeight_factorizes (weight : ι → α → β → ℝ) (mask : ι → Bool)
-    (fixedLeft : ι → α) (fixedRight : ι → β) (x : ι → α) (y : ι → β) :
-    revealedProductWeight weight mask fixedLeft fixedRight x y =
-      revealedLeftWeight weight mask fixedLeft fixedRight x *
-        revealedRightWeight weight mask fixedLeft fixedRight y := by
-  unfold revealedProductWeight revealedLeftWeight revealedRightWeight
-  rw [← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
-  intro i _
-  by_cases hm : mask i = true
-  · by_cases hy : y i = fixedRight i <;> simp [hm, hy]
-  · by_cases hx : x i = fixedLeft i <;> simp [hm, hx]
-
-/-- Local answer tests are separate functions of the complete local question
-vectors. Multiplying by both tests leaves a product of two local weights. -/
-theorem revealedProductWeight_local_restrictions
-    (weight : ι → α → β → ℝ) (mask : ι → Bool)
-    (fixedLeft : ι → α) (fixedRight : ι → β)
-    (leftTest : (ι → α) → ℝ) (rightTest : (ι → β) → ℝ)
-    (x : ι → α) (y : ι → β) :
-    revealedProductWeight weight mask fixedLeft fixedRight x y * leftTest x * rightTest y =
-      (revealedLeftWeight weight mask fixedLeft fixedRight x * leftTest x) *
-      (revealedRightWeight weight mask fixedLeft fixedRight y * rightTest y) := by
-  rw [revealedProductWeight_factorizes]
-  ring
-
 variable {X Y : Type*} [Fintype X] [Fintype Y]
-
-theorem productWeight_mass (left : X → ℝ) (right : Y → ℝ) :
-    (∑ xy : X × Y, left xy.1 * right xy.2) =
-      (∑ x, left x) * (∑ y, right y) := by
-  rw [Fintype.sum_prod_type]
-  simp only [← Finset.mul_sum, ← Finset.sum_mul]
 
 def normalizedWeight (weight : X → ℝ) : X → ℝ :=
   fun x => weight x / ∑ x', weight x'
@@ -5302,33 +3557,6 @@ theorem normalizedWeight_isProbability (weight : X → ℝ)
   · intro x
     exact div_nonneg (hweight x) hmass.le
   · simp only [normalizedWeight, div_eq_mul_inv, ← Finset.sum_mul, mul_inv_cancel₀ hmass.ne']
-
-/-- Normalizing an actual product weight gives the product of its separately
-normalized marginals. This is the finite conditional-independence identity. -/
-theorem normalized_productWeight (left : X → ℝ) (right : Y → ℝ)
-    (hleft : 0 < ∑ x, left x) (hright : 0 < ∑ y, right y) (xy : X × Y) :
-    normalizedWeight (fun z : X × Y => left z.1 * right z.2) xy =
-      normalizedWeight left xy.1 * normalizedWeight right xy.2 := by
-  unfold normalizedWeight
-  rw [productWeight_mass]
-  field_simp
-
-/-- Conditioning a product law on separate local events keeps the two factors
-independent, with each conditioned on its own event. -/
-theorem normalized_rectangle_restriction
-    (left : X → ℝ) (right : Y → ℝ) (leftTest : X → ℝ) (rightTest : Y → ℝ)
-    (hleft : 0 < ∑ x, left x * leftTest x)
-    (hright : 0 < ∑ y, right y * rightTest y) (xy : X × Y) :
-    normalizedWeight
-      (fun z : X × Y => left z.1 * right z.2 * leftTest z.1 * rightTest z.2) xy =
-      normalizedWeight (fun x => left x * leftTest x) xy.1 *
-      normalizedWeight (fun y => right y * rightTest y) xy.2 := by
-  have hfun : (fun z : X × Y => left z.1 * right z.2 * leftTest z.1 * rightTest z.2) =
-      (fun z : X × Y => (left z.1 * leftTest z.1) * (right z.2 * rightTest z.2)) := by
-    funext z
-    ring
-  rw [hfun]
-  exact normalized_productWeight _ _ hleft hright xy
 
 end
 
@@ -5373,38 +3601,6 @@ theorem sum_mul_normalizeOr (w : X → ℝ) (hw : ∀ x, 0 ≤ w x)
       simpa only [hz] using hl
     simp [normalizeOr, hz, hx]
 
-/-- Exact reconstruction from two separately normalized local completion
-laws, valid even when either unnormalized row has mass zero. -/
-theorem local_completion_recombination
-    (left : X → ℝ) (right : Y → ℝ)
-    (hl : ∀ x, 0 ≤ left x) (hr : ∀ y, 0 ≤ right y)
-    (defaultLeft : FiniteDistribution X) (defaultRight : FiniteDistribution Y)
-    (c : ℝ) (x : X) (y : Y) :
-    (c * (∑ z, left z) * (∑ z, right z)) *
-      ((normalizeOr left hl defaultLeft).weight x *
-        (normalizeOr right hr defaultRight).weight y) = c * left x * right y := by
-  calc
-    _ = c * ((∑ z, left z) * (normalizeOr left hl defaultLeft).weight x) *
-        ((∑ z, right z) * (normalizeOr right hr defaultRight).weight y) := by ring
-    _ = _ := by rw [sum_mul_normalizeOr, sum_mul_normalizeOr]
-
-/-- The row mass appearing in reconstruction is the actual sum of product
-weights, not an assumed marginal identity. -/
-theorem factorized_completion_row
-    (left : X → ℝ) (right : Y → ℝ)
-    (hl : ∀ x, 0 ≤ left x) (hr : ∀ y, 0 ≤ right y)
-    (defaultLeft : FiniteDistribution X) (defaultRight : FiniteDistribution Y)
-    (c : ℝ) (xy : X × Y) :
-    (∑ z : X × Y, c * left z.1 * right z.2) *
-      ((normalizeOr left hl defaultLeft).product
-        (normalizeOr right hr defaultRight)).weight xy = c * left xy.1 * right xy.2 := by
-  have hm : (∑ z : X × Y, c * left z.1 * right z.2) =
-      c * (∑ z, left z) * (∑ z, right z) := by
-    simp_rw [mul_assoc, ← Finset.mul_sum]
-    rw [productWeight_mass]
-  rw [hm]
-  exact local_completion_recombination left right hl hr defaultLeft defaultRight c xy.1 xy.2
-
 end
 end UniqueGamesTheorem.Foundations.Repetition
 
@@ -5429,98 +3625,6 @@ variable {Q₁ Q₂ A₁ A₂ R₁ R₂ B₁ B₂ Seed : Type*}
   [Fintype R₁] [Fintype R₂] [Fintype B₁] [Fintype B₂] [Fintype Seed]
   [Nonempty A₁] [Nonempty A₂]
 
-def localEmbeddingLaw (G : Game Q₁ Q₂ A₁ A₂)
-    (seedLaw : FiniteDistribution Seed)
-    (left : Seed → Q₁ → R₁) (right : Seed → Q₂ → R₂) :
-    FiniteDistribution (R₁ × R₂) :=
-  seedLaw.mixture fun seed =>
-    G.questions.pushforward fun q => (left seed q.1, right seed q.2)
-
-/-- Any finite shared-randomness local embedding yields a valid base-game
-strategy after the seed is fixed. Total variation pays exactly for changing
-the resulting question distribution to the desired one. -/
-theorem success_le_value_add_embedding_distance
-    (G : Game Q₁ Q₂ A₁ A₂) (H : Game R₁ R₂ B₁ B₂)
-    (seedLaw : FiniteDistribution Seed)
-    (left : Seed → Q₁ → R₁) (right : Seed → Q₂ → R₂)
-    (answerLeft : Seed → Q₁ → B₁ → A₁)
-    (answerRight : Seed → Q₂ → B₂ → A₂)
-    (acceptance : ∀ seed x y a b,
-      H.accepts (left seed x) (right seed y) a b = true →
-      G.accepts x y (answerLeft seed x a) (answerRight seed y b) = true)
-    (strategy : Strategy R₁ R₂ B₁ B₂) :
-    H.success strategy ≤ G.value +
-      H.questions.totalVariation (G.localEmbeddingLaw seedLaw left right) := by
-  have localBound (seed : Seed) :
-      (G.questions.pushforward (fun q => (left seed q.1, right seed q.2))).probability
-        (H.wins strategy) ≤ G.value := by
-    let embedded : Game R₁ R₂ B₁ B₂ :=
-      { questions := G.questions.pushforward fun q => (left seed q.1, right seed q.2)
-        accepts := H.accepts }
-    change embedded.success strategy ≤ G.value
-    exact (G.success_le_of_localSimulation embedded (left seed) (right seed)
-      (answerLeft seed) (answerRight seed) rfl (acceptance seed) strategy).trans
-      (G.success_le_value _)
-  have mixtureBound :
-      (G.localEmbeddingLaw seedLaw left right).probability (H.wins strategy) ≤ G.value :=
-    seedLaw.probability_mixture_le _ _ _ localBound
-  exact (H.questions.probability_le_add_totalVariation
-    (G.localEmbeddingLaw seedLaw left right) (H.wins strategy)).trans
-    (add_le_add mixtureBound (le_refl _))
-
-/-- A single tested coordinate under an arbitrary full-tuple question law. -/
-def coordinateGame (G : Game Q₁ Q₂ A₁ A₂) {n : Nat} (coordinate : Fin n)
-    (law : FiniteDistribution ((Fin n → Q₁) × (Fin n → Q₂))) :
-    Game (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂) where
-  questions := law
-  accepts x y a b := G.accepts (x coordinate) (y coordinate) (a coordinate) (b coordinate)
-
-/-- The strategy-extraction step used for a surviving coordinate after
-conditioning on successes at other coordinates. It preserves full local
-question dependence and uses no independence assumption on the target law. -/
-theorem coordinate_probability_le_value_add_embedding_distance
-    (G : Game Q₁ Q₂ A₁ A₂) {n : Nat} (coordinate : Fin n)
-    (law : FiniteDistribution ((Fin n → Q₁) × (Fin n → Q₂)))
-    (seedLaw : FiniteDistribution Seed)
-    (left : Seed → Q₁ → Fin n → Q₁) (right : Seed → Q₂ → Fin n → Q₂)
-    (left_preserves : ∀ seed x, left seed x coordinate = x)
-    (right_preserves : ∀ seed y, right seed y coordinate = y)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂)) :
-    law.probability (G.coordinateWin strategy coordinate) ≤ G.value +
-      law.totalVariation (G.localEmbeddingLaw seedLaw left right) := by
-  apply G.success_le_value_add_embedding_distance (G.coordinateGame coordinate law)
-    seedLaw left right (fun _ _ a => a coordinate) (fun _ _ b => b coordinate)
-  intro seed x y a b h
-  simpa only [coordinateGame, left_preserves, right_preserves] using h
-
-/-- Finite samplers may have an arbitrarily small exhaustion error. Passing
-to the limit in the numerical bound does not require an infinite seed or a
-claim that any finite sampler terminates with probability one. -/
-theorem coordinate_probability_le_value_of_approximate_embeddings
-    {SeedFamily : Nat → Type*} [∀ t, Fintype (SeedFamily t)]
-    (G : Game Q₁ Q₂ A₁ A₂) {n : Nat} (coordinate : Fin n)
-    (law : FiniteDistribution ((Fin n → Q₁) × (Fin n → Q₂)))
-    (seedLaw : (t : Nat) → FiniteDistribution (SeedFamily t))
-    (left : (t : Nat) → SeedFamily t → Q₁ → Fin n → Q₁)
-    (right : (t : Nat) → SeedFamily t → Q₂ → Fin n → Q₂)
-    (left_preserves : ∀ t seed x, left t seed x coordinate = x)
-    (right_preserves : ∀ t seed y, right t seed y coordinate = y)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂))
-    (distance : ℝ)
-    (close : ∀ η : ℝ, 0 < η → ∃ t,
-      law.totalVariation (G.localEmbeddingLaw (seedLaw t) (left t) (right t)) ≤
-        distance + η) :
-    law.probability (G.coordinateWin strategy coordinate) ≤ G.value + distance := by
-  by_contra h
-  have gap : 0 < law.probability (G.coordinateWin strategy coordinate) -
-      (G.value + distance) := sub_pos.mpr (lt_of_not_ge h)
-  obtain ⟨t, ht⟩ := close
-    ((law.probability (G.coordinateWin strategy coordinate) - (G.value + distance)) / 2)
-    (by linarith)
-  have bound := G.coordinate_probability_le_value_add_embedding_distance coordinate law
-    (seedLaw t) (left t) (right t) (left_preserves t) (right_preserves t) strategy
-  linarith
-
 end
 end UniqueGamesTheorem.Foundations.Games.Game
 
@@ -5535,78 +3639,6 @@ open UniqueGamesTheorem.Foundations.Information
 noncomputable section
 variable {S X Y : Type*} [Fintype S] [Fintype X] [Fintype Y]
 
-def seedQuestionMarginal (p : X × (S × Y) → ℝ) : X × S → ℝ :=
-  firstMarginal (fun z : (X × S) × Y => p (z.1.1, (z.1.2, z.2)))
-
-theorem seedQuestionMarginal_isProbability (p : X × (S × Y) → ℝ)
-    (hp : IsProbability p) : IsProbability (seedQuestionMarginal p) := by
-  apply firstMarginal_isProbability
-  constructor
-  · intro z
-    exact hp.1 _
-  · have h := hp.2
-    simp only [Fintype.sum_prod_type] at h ⊢
-    exact h
-
-omit [Fintype X] in
-theorem seedQuestionMarginal_first (p : X × (S × Y) → ℝ) :
-    firstMarginal (seedQuestionMarginal p) = firstMarginal p := by
-  funext x
-  simp only [seedQuestionMarginal, firstMarginal, Fintype.sum_prod_type]
-
-theorem totalVariation_triangle {Ω : Type*} [Fintype Ω]
-    (p c d : Ω → ℝ) :
-    totalVariation p d ≤ totalVariation p c + totalVariation c d := by
-  unfold totalVariation
-  have h := Finset.sum_le_sum (s := Finset.univ)
-    (fun x _ => abs_sub_le (p x) (c x) (d x))
-  rw [Finset.sum_add_distrib] at h
-  linarith
-
-theorem left_profile_correction
-    (p : X × (S × Y) → ℝ) (μ : X × Y → ℝ)
-    (fallbackS : S → ℝ) (fallbackY : Y → ℝ)
-    (hp : IsProbability p) (hμ : IsProbability μ)
-    (hS : IsProbability fallbackS) (hY : IsProbability fallbackY) :
-    totalVariation p (fun z => μ (z.1, z.2.2) *
-      conditionalKernel (seedQuestionMarginal p) fallbackS z.1 z.2.1) ≤
-    totalVariation p (fun z => seedQuestionMarginal p (z.1, z.2.1) *
-      conditionalKernel μ fallbackY z.1 z.2.2) +
-    totalVariation (firstMarginal p) (firstMarginal μ) := by
-  let σ := seedQuestionMarginal p
-  let L := conditionalKernel σ fallbackS
-  let M := conditionalKernel μ fallbackY
-  let k : X → S × Y → ℝ := fun x sy => L x sy.1 * M x sy.2
-  let c : X × (S × Y) → ℝ := fun z => σ (z.1,z.2.1) * M z.1 z.2.2
-  let d : X × (S × Y) → ℝ := fun z => μ (z.1,z.2.2) * L z.1 z.2.1
-  have hσ : IsProbability σ := seedQuestionMarginal_isProbability p hp
-  have hk : ∀ x, IsProbability (k x) := by
-    intro x
-    exact kernelProduct_isProbability (L x) (fun _ : S => M x)
-      (conditionalKernel_isProbability σ fallbackS hσ hS x)
-      (fun _ => conditionalKernel_isProbability μ fallbackY hμ hY x)
-  have hc : c = fun z => firstMarginal σ z.1 * k z.1 z.2 := by
-    funext z
-    change σ (z.1,z.2.1) * M z.1 z.2.2 =
-      firstMarginal σ z.1 * (L z.1 z.2.1 * M z.1 z.2.2)
-    rw [← mul_assoc, marginal_mul_conditionalKernel σ fallbackS hσ]
-  have hd : d = fun z => firstMarginal μ z.1 * k z.1 z.2 := by
-    funext z
-    change μ (z.1,z.2.2) * L z.1 z.2.1 =
-      firstMarginal μ z.1 * (L z.1 z.2.1 * M z.1 z.2.2)
-    calc
-      _ = (firstMarginal μ z.1 * M z.1 z.2.2) * L z.1 z.2.1 := by
-        rw [marginal_mul_conditionalKernel μ fallbackY hμ]
-      _ = _ := by ring
-  have hmiddle : totalVariation c d =
-      totalVariation (firstMarginal σ) (firstMarginal μ) := by
-    rw [hc, hd]
-    exact totalVariation_joint_common_kernel _ _ k hk
-  have result := totalVariation_triangle p c d
-  rw [hmiddle] at result
-  have hmarg : firstMarginal σ = firstMarginal p := seedQuestionMarginal_first p
-  rw [hmarg] at result
-  exact result
 end
 end UniqueGamesTheorem.Foundations.Repetition.ProfileCorrection
 
@@ -5633,16 +3665,6 @@ def revealLaw (μ : FiniteDistribution (X × Y)) :
   (μ.product (FiniteDistribution.uniform Bool)).pushforward
     (fun z => (z.1, revealEndpoint z.1 z.2))
 
-theorem revealLaw_weight (μ : FiniteDistribution (X × Y)) (q : X × Y) (r : X ⊕ Y) :
-    (revealLaw μ).weight (q,r) =
-      (if r = Sum.inl q.1 then μ.weight q / 2 else 0) +
-      (if r = Sum.inr q.2 then μ.weight q / 2 else 0) := by
-  classical
-  rcases q with ⟨x,y⟩
-  simp only [revealLaw, FiniteDistribution.pushforward, FiniteDistribution.product,
-    Fintype.sum_prod_type, Prod.mk.injEq, ite_and]
-  simp [revealEndpoint, FiniteDistribution.uniform, div_eq_mul_inv, add_comm, eq_comm]
-
 def revealFirstLaw (μ : FiniteDistribution (X × Y)) :
     FiniteDistribution ((X ⊕ Y) × (X × Y)) :=
   (revealLaw μ).transport (Equiv.prodComm _ _)
@@ -5651,202 +3673,6 @@ omit [DecidableEq X] [DecidableEq Y] in
 @[simp] theorem revealFirstLaw_weight (μ : FiniteDistribution (X × Y))
     (r : X ⊕ Y) (q : X × Y) :
     (revealFirstLaw μ).weight (r,q) = (revealLaw μ).weight (q,r) := rfl
-
-/-- The default row still preserves the displayed endpoint if that endpoint
-has zero probability in the base question law. -/
-def revealFallback (μ : FiniteDistribution (X × Y)) (r : X ⊕ Y) :
-    FiniteDistribution (X × Y) :=
-  match r with
-  | Sum.inl x => μ.pushforward (fun q => (x,q.2))
-  | Sum.inr y => μ.pushforward (fun q => (q.1,y))
-
-def revealProfile (μ : FiniteDistribution (X × Y)) (r : X ⊕ Y) :
-    FiniteDistribution (X × Y) :=
-  gameConditionalKernel (revealFirstLaw μ) (revealFallback μ r) r
-
-theorem revealProfile_inl_support (μ : FiniteDistribution (X × Y))
-    (x : X) (q : X × Y) (h : q.1 ≠ x) :
-    (revealProfile μ (Sum.inl x)).weight q = 0 := by
-  classical
-  rcases q with ⟨x',y⟩
-  dsimp at h
-  simp only [revealProfile, gameConditionalKernel, toGameLaw, conditionalKernel]
-  split
-  · simp [revealFallback, FiniteDistribution.pushforward, Fintype.sum_prod_type,
-      Prod.mk.injEq, Ne.symm h]
-  · simp [revealLaw_weight, Ne.symm h]
-
-theorem revealProfile_inr_support (μ : FiniteDistribution (X × Y))
-    (y : Y) (q : X × Y) (h : q.2 ≠ y) :
-    (revealProfile μ (Sum.inr y)).weight q = 0 := by
-  classical
-  rcases q with ⟨x,y'⟩
-  dsimp at h
-  simp only [revealProfile, gameConditionalKernel, toGameLaw, conditionalKernel]
-  split
-  · simp [revealFallback, FiniteDistribution.pushforward, Fintype.sum_prod_type,
-      Prod.mk.injEq, Ne.symm h]
-  · simp [revealLaw_weight, Ne.symm h]
-
-def revealInputLaw (μ : FiniteDistribution (X × Y)) : FiniteDistribution (X ⊕ Y) :=
-  (revealLaw μ).pushforward Prod.snd
-
-theorem revealInputLaw_weight (μ : FiniteDistribution (X × Y)) (r : X ⊕ Y) :
-    (revealInputLaw μ).weight r = firstMarginal (revealFirstLaw μ).weight r := by
-  classical
-  cases r <;>
-    simp [revealInputLaw, FiniteDistribution.pushforward, firstMarginal, Fintype.sum_prod_type]
-
-/-- The conditional product representation is proved from the sampled law,
-including reveal values with zero probability. -/
-theorem reveal_profile_recombination (μ : FiniteDistribution (X × Y))
-    (r : X ⊕ Y) (q : X × Y) :
-    (revealInputLaw μ).weight r * (revealProfile μ r).weight q =
-      (revealLaw μ).weight (q,r) := by
-  rw [revealInputLaw_weight]
-  exact gameConditionalKernel_recombine (revealFirstLaw μ) (revealFallback μ r) r q
-
-theorem reveal_profile_inl_recombination (μ : FiniteDistribution (X × Y))
-    (x : X) (q : X × Y) :
-    (revealInputLaw μ).weight (Sum.inl x) * (revealProfile μ (Sum.inl x)).weight q =
-      if x = q.1 then μ.weight q / 2 else 0 := by
-  rw [reveal_profile_recombination, revealLaw_weight]
-  simp
-
-theorem reveal_profile_inr_recombination (μ : FiniteDistribution (X × Y))
-    (y : Y) (q : X × Y) :
-    (revealInputLaw μ).weight (Sum.inr y) * (revealProfile μ (Sum.inr y)).weight q =
-      if y = q.2 then μ.weight q / 2 else 0 := by
-  rw [reveal_profile_recombination, revealLaw_weight]
-  simp
-
-theorem revealInputLaw_inl (μ : FiniteDistribution (X × Y)) (x : X) :
-    (revealInputLaw μ).weight (Sum.inl x) = (∑ y, μ.weight (x,y)) / 2 := by
-  classical
-  rw [revealInputLaw_weight]
-  simp [firstMarginal, Fintype.sum_prod_type, revealLaw_weight, div_eq_mul_inv]
-  rw [Finset.sum_comm]
-  simp [← Finset.sum_mul]
-
-theorem revealInputLaw_inr (μ : FiniteDistribution (X × Y)) (y : Y) :
-    (revealInputLaw μ).weight (Sum.inr y) = (∑ x, μ.weight (x,y)) / 2 := by
-  classical
-  rw [revealInputLaw_weight]
-  simp [firstMarginal, Fintype.sum_prod_type, revealLaw_weight,
-    div_eq_mul_inv, ← Finset.sum_mul]
-
-theorem revealProfile_inl_diagonal (μ : FiniteDistribution (X × Y)) (x : X) (y : Y) :
-    (revealProfile μ (Sum.inl x)).weight (x,y) =
-      conditionalKernel μ.weight (μ.pushforward Prod.snd).weight x y := by
-  classical
-  have hm : firstMarginal (revealFirstLaw μ).weight (Sum.inl x) =
-      firstMarginal μ.weight x / 2 := by
-    rw [← revealInputLaw_weight, revealInputLaw_inl]
-    rfl
-  have hf : (revealFallback μ (Sum.inl x)).weight (x,y) =
-      (μ.pushforward Prod.snd).weight y := by
-    simp [revealFallback, FiniteDistribution.pushforward, Prod.mk.injEq]
-    apply Finset.sum_congr rfl
-    intro q _
-    by_cases hq : q.2 = y <;> simp [hq]
-  simp only [revealProfile, gameConditionalKernel, toGameLaw, conditionalKernel, hm]
-  by_cases h : firstMarginal μ.weight x = 0
-  · simpa [h] using hf
-  · have hh : firstMarginal μ.weight x / 2 ≠ 0 := div_ne_zero h (by norm_num)
-    simp only [ite_eq_right h, ite_eq_right hh, revealFirstLaw_weight, revealLaw_weight,
-      ite_true, Sum.inl_ne_inr, ite_false, add_zero]
-    field_simp
-
-theorem revealProfile_inr_diagonal (μ : FiniteDistribution (X × Y)) (x : X) (y : Y) :
-    (revealProfile μ (Sum.inr y)).weight (x,y) =
-      conditionalKernel (μ.transport (Equiv.prodComm X Y)).weight
-        (μ.pushforward Prod.fst).weight y x := by
-  classical
-  have hm : firstMarginal (revealFirstLaw μ).weight (Sum.inr y) =
-      firstMarginal (μ.transport (Equiv.prodComm X Y)).weight y / 2 := by
-    rw [← revealInputLaw_weight, revealInputLaw_inr]
-    rfl
-  have hf : (revealFallback μ (Sum.inr y)).weight (x,y) =
-      (μ.pushforward Prod.fst).weight x := by
-    simp [revealFallback, FiniteDistribution.pushforward, Prod.mk.injEq]
-    apply Finset.sum_congr rfl
-    intro q _
-    by_cases hq : q.1 = x <;> simp [hq]
-  simp only [revealProfile, gameConditionalKernel, toGameLaw, conditionalKernel, hm]
-  by_cases h : firstMarginal (μ.transport (Equiv.prodComm X Y)).weight y = 0
-  · simpa [h] using hf
-  · have hh : firstMarginal (μ.transport (Equiv.prodComm X Y)).weight y / 2 ≠ 0 :=
-      div_ne_zero h (by norm_num)
-    simp only [ite_eq_right h, ite_eq_right hh, revealFirstLaw_weight, revealLaw_weight,
-      ite_true, Sum.inr_ne_inl, ite_false, zero_add]
-    change (μ.weight (x,y) / 2) / (firstMarginal (μ.transport (Equiv.prodComm X Y)).weight y / 2) =
-      μ.weight (x,y) / firstMarginal (μ.transport (Equiv.prodComm X Y)).weight y
-    field_simp
-
-theorem revealLaw_sum_left (μ : FiniteDistribution (X × Y)) (q : X × Y) :
-    (∑ x, (revealLaw μ).weight (q, Sum.inl x)) = μ.weight q / 2 := by
-  classical
-  simp [revealLaw_weight]
-
-theorem revealLaw_sum_right (μ : FiniteDistribution (X × Y)) (q : X × Y) :
-    (∑ y, (revealLaw μ).weight (q, Sum.inr y)) = μ.weight q / 2 := by
-  classical
-  simp [revealLaw_weight]
-
-theorem revealLaw_forget (μ : FiniteDistribution (X × Y)) :
-    (revealLaw μ).pushforward Prod.fst = μ := by
-  classical
-  apply FiniteDistribution.eq_of_weight_eq
-  intro q
-  rcases q with ⟨x,y⟩
-  simp [FiniteDistribution.pushforward, Fintype.sum_prod_type,
-    Finset.sum_ite_irrel, revealLaw_weight]
-
-/-- A conditional product of independently revealed coordinates has its
-exact point weight. This is the product identity used by the information
-bound, derived from the single-coordinate sampled distribution. -/
-theorem reveal_product_factorization {ι : Type*} [Fintype ι]
-    (μ : FiniteDistribution (X × Y)) (r : ι → X ⊕ Y) (q : ι → X × Y) :
-    (∏ i, (revealInputLaw μ).weight (r i)) *
-      (∏ i, (revealProfile μ (r i)).weight (q i)) =
-        ∏ i, (revealLaw μ).weight (q i,r i) := by
-  rw [← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
-  intro i _
-  exact reveal_profile_recombination μ (r i) (q i)
-
-theorem reveal_product_forget {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (μ : FiniteDistribution (X × Y)) (q : ι → X × Y) :
-    (∑ r : ι → X ⊕ Y,
-      (∏ i, (revealInputLaw μ).weight (r i)) *
-        (∏ i, (revealProfile μ (r i)).weight (q i))) =
-      ∏ i, μ.weight (q i) := by
-  classical
-  simp_rw [reveal_product_factorization]
-  calc
-    _ = ∏ i, ∑ r : X ⊕ Y, (revealLaw μ).weight (q i,r) :=
-      (Fintype.prod_sum (fun (i : ι) (r : X ⊕ Y) => (revealLaw μ).weight (q i,r))).symm
-    _ = _ := by
-      apply Finset.prod_congr rfl
-      intro i _
-      rw [Fintype.sum_sum_type, revealLaw_sum_left, revealLaw_sum_right]
-      ring
-
-/-- Marginalizing the reveal variables restores the original independent
-question law for every observable, including the selected-win likelihood. -/
-theorem reveal_product_expectation {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (μ : FiniteDistribution (X × Y)) (f : (ι → X × Y) → ℝ) :
-    (∑ r : ι → X ⊕ Y,
-      (∏ i, (revealInputLaw μ).weight (r i)) *
-        ∑ q : ι → X × Y, (∏ i, (revealProfile μ (r i)).weight (q i)) * f q) =
-      ∑ q : ι → X × Y, (∏ i, μ.weight (q i)) * f q := by
-  classical
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro q _
-  simp_rw [← mul_assoc, ← Finset.sum_mul]
-  rw [reveal_product_forget]
 
 end
 end UniqueGamesTheorem.Foundations.Repetition
@@ -5872,198 +3698,6 @@ theorem logTwo_inv_le_of_half_pow_le {p : ℝ} (m : ℕ)
   rw [one_div, Real.log_inv]
   apply (div_le_iff₀ (Real.log_pos (by norm_num : (1 : ℝ) < 2))).2
   nlinarith
-
-/-- A nonzero step below the cutoff contracts by `(1+v)/2`. -/
-theorem contraction_step {v ell : ℝ} {n m : ℕ} {p next : ℝ}
-    (hv0 : 0 ≤ v) (hv1 : v < 1) (hell : 1 ≤ ell)
-    (hm : 1 ≤ m) (hmn : m < n) (hp : 0 ≤ p)
-    (hmono : next ≤ p)
-    (hprev : p ≤ ((1 + v) / 2) ^ m)
-    (hcut : 2700 * (m : ℝ) * ell ≤ (1 - v) ^ 2 * ((n : ℝ) - m))
-    (hstep : next ≤ p * (v + 15 * Real.sqrt
-      (((m : ℝ) * ell + logTwo (1 / p)) / ((n : ℝ) - m)))) :
-    next ≤ ((1 + v) / 2) ^ (m + 1) := by
-  by_cases hsmall : p ≤ ((1 + v) / 2) ^ (m + 1)
-  · exact hmono.trans hsmall
-  have hq : (1 / 2 : ℝ) ≤ (1 + v) / 2 := by linarith
-  have hhalf : (1 / 2 : ℝ) ^ (m + 1) ≤ p :=
-    (pow_le_pow_left₀ (by norm_num) hq (m + 1)).trans (le_of_not_ge hsmall)
-  have hlog := logTwo_inv_le_of_half_pow_le (m + 1) hhalf
-  have hmreal : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hden : 0 < (n : ℝ) - m := by
-    have hmnreal : (m : ℝ) < n := by exact_mod_cast hmn
-    linarith
-  have hmell : (m : ℝ) ≤ (m : ℝ) * ell := by nlinarith
-  have hbudget : (m : ℝ) * ell + logTwo (1 / p) ≤ 3 * (m : ℝ) * ell := by
-    simp only [Nat.cast_add, Nat.cast_one] at hlog
-    nlinarith
-  have hsqrt : Real.sqrt
-      (((m : ℝ) * ell + logTwo (1 / p)) / ((n : ℝ) - m)) ≤ (1 - v) / 30 := by
-    apply (Real.sqrt_le_left (by linarith : 0 ≤ (1 - v) / 30)).2
-    apply (div_le_iff₀ hden).2
-    nlinarith
-  have hfactor : v + 15 * Real.sqrt
-      (((m : ℝ) * ell + logTwo (1 / p)) / ((n : ℝ) - m)) ≤ (1 + v) / 2 := by
-    linarith
-  calc
-    next ≤ p * (v + 15 * Real.sqrt
-        (((m : ℝ) * ell + logTwo (1 / p)) / ((n : ℝ) - m))) := hstep
-    _ ≤ p * ((1 + v) / 2) := mul_le_mul_of_nonneg_left hfactor hp
-    _ ≤ ((1 + v) / 2) ^ m * ((1 + v) / 2) :=
-      mul_le_mul_of_nonneg_right hprev (by linarith)
-    _ = ((1 + v) / 2) ^ (m + 1) := (pow_succ _ _).symm
-
-/-- The `m=0` case does not use the estimate `m+1 ≤ 2*m*ell`. -/
-theorem initial_step {v ell next : ℝ} {n : ℕ}
-    (hstep : next ≤ 1 * (v + 15 * Real.sqrt
-      (((0 : ℝ) * ell + logTwo (1 / 1)) / ((n : ℝ) - 0)))) :
-    next ≤ v := by simpa using hstep
-
-/-- A real cutoff gives a valid step at every integer strictly below it. -/
-theorem cutoff_step {v ell : ℝ} {n m : ℕ}
-    (hv0 : 0 ≤ v) (hv1 : v < 1) (hell : 1 ≤ ell)
-    (hm : (m : ℝ) < (n : ℝ) * (1 - v) ^ 2 / (2925 * ell)) :
-    2700 * (m : ℝ) * ell ≤ (1 - v) ^ 2 * ((n : ℝ) - m) := by
-  have hell0 : 0 < ell := by linarith
-  have hd : (1 - v) ^ 2 ≤ 1 := by nlinarith
-  have hmul : (m : ℝ) * (2925 * ell) < (n : ℝ) * (1 - v) ^ 2 :=
-    (lt_div_iff₀ (by positivity : 0 < 2925 * ell)).1 hm
-  have hdell : (1 - v) ^ 2 ≤ 225 * ell := by linarith
-  have hprod := mul_le_mul_of_nonneg_left hdell (Nat.cast_nonneg m : (0 : ℝ) ≤ m)
-  nlinarith
-
-theorem cutoff_le_length {v ell : ℝ} (n : ℕ)
-    (hv0 : 0 ≤ v) (hv1 : v < 1) (hell : 1 ≤ ell) :
-    (n : ℝ) * (1 - v) ^ 2 / (2925 * ell) ≤ n := by
-  have hell0 : 0 < ell := by linarith
-  apply (div_le_iff₀ (by positivity : 0 < 2925 * ell)).2
-  have hd : (1 - v) ^ 2 ≤ 2925 * ell := by nlinarith
-  nlinarith [mul_le_mul_of_nonneg_left hd (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-
-/-- The explicit recurrence obtained from a `15*sqrt` embedding error. -/
-def ScalarRecurrence (p : ℕ → ℝ) (n : ℕ) (v ell : ℝ) : Prop :=
-  ∀ m, m < n → p (m + 1) ≤ p m * (v + 15 * Real.sqrt
-    (((m : ℝ) * ell + logTwo (1 / p m)) / ((n : ℝ) - m)))
-
-/-- Induction to the ceiling of the real cutoff repairs the integer-rounding
-omission in the printed scalar proof. -/
-theorem decay_to_cutoff (p : ℕ → ℝ) (n : ℕ) {v ell : ℝ}
-    (hv0 : 0 ≤ v) (hv1 : v < 1) (hell : 1 ≤ ell)
-    (hp0 : p 0 = 1) (hpnonneg : ∀ m, 0 ≤ p m)
-    (hpmono : Antitone p) (hrec : ScalarRecurrence p n v ell) :
-    p n ≤ ((1 + v) / 2) ^
-      ((n : ℝ) * (1 - v) ^ 2 / (2925 * ell)) := by
-  let T : ℝ := (n : ℝ) * (1 - v) ^ 2 / (2925 * ell)
-  let M : ℕ := Nat.ceil T
-  have hMn : M ≤ n := Nat.ceil_le.mpr (cutoff_le_length n hv0 hv1 hell)
-  have hind : ∀ m, m ≤ M → p m ≤ ((1 + v) / 2) ^ m := by
-    intro m
-    induction m with
-    | zero => intro _; simp [hp0]
-    | succ m ih =>
-        intro hmM
-        have hmM' : m < M := Nat.lt_of_succ_le hmM
-        have hmn : m < n := hmM'.trans_le hMn
-        have hprev := ih (Nat.le_of_lt hmM')
-        by_cases hm0 : m = 0
-        · subst m
-          have hinit : p 1 ≤ v := by
-            have hs := hrec 0 hmn
-            simpa [hp0] using hs
-          simpa using hinit.trans (by linarith : v ≤ (1 + v) / 2)
-        · have hmT : (m : ℝ) < T := Nat.lt_ceil.mp hmM'
-          exact contraction_step hv0 hv1 hell (Nat.one_le_iff_ne_zero.mpr hm0)
-            hmn (hpnonneg m) (hpmono (Nat.le_succ m)) hprev
-            (cutoff_step hv0 hv1 hell hmT) (hrec m hmn)
-  have hq0 : 0 < (1 + v) / 2 := by linarith
-  have hq1 : (1 + v) / 2 ≤ 1 := by linarith
-  calc
-    p n ≤ p M := hpmono hMn
-    _ ≤ ((1 + v) / 2) ^ M := hind M le_rfl
-    _ = ((1 + v) / 2) ^ (M : ℝ) := (Real.rpow_natCast _ _).symm
-    _ ≤ ((1 + v) / 2) ^ T :=
-      Real.rpow_le_rpow_of_exponent_ge hq0 hq1 (Nat.le_ceil T)
-
-/-- The loss in one real-power block is cubic in the initial gap. -/
-theorem block_contraction {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v < 1) :
-    ((1 + v) / 2) ^ ((1 - v) ^ 2 / 2925 : ℝ) ≤
-      1 - (1 - v) ^ 3 / 5850 := by
-  have hd : (1 - v) ^ 2 ≤ 1 := by nlinarith
-  have hb := rpow_one_add_le_one_add_mul_self
-    (s := -(1 - v) / 2) (p := (1 - v) ^ 2 / 2925)
-    (by linarith) (by positivity) (by nlinarith)
-  have hbase : 1 + -(1 - v) / 2 = (1 + v) / 2 := by ring
-  have hrhs : 1 + (1 - v) ^ 2 / 2925 * (-(1 - v) / 2) =
-      1 - (1 - v) ^ 3 / 5850 := by ring
-  rwa [hbase, hrhs] at hb
-
-/-- Numerical endpoint of Holenstein's recurrence, with the published constant
-6000. This theorem assumes only a concrete scalar recurrence, not any game
-value bound. The derivation of that recurrence for games is separate. -/
-theorem scalar_bound_6000 (p : ℕ → ℝ) (n : ℕ) {v ell : ℝ}
-    (hv0 : 0 ≤ v) (hv1 : v < 1) (hell : 1 ≤ ell)
-    (hp0 : p 0 = 1) (hpnonneg : ∀ m, 0 ≤ p m)
-    (hpmono : Antitone p) (hrec : ScalarRecurrence p n v ell) :
-    p n ≤ (1 - (1 - v) ^ 3 / 6000) ^ ((n : ℝ) / ell) := by
-  have hell0 : 0 < ell := by linarith
-  have hq0 : 0 ≤ (1 + v) / 2 := by linarith
-  have hexp : 0 ≤ (n : ℝ) / ell := by positivity
-  have hblock := block_contraction hv0 hv1
-  have hweak : 1 - (1 - v) ^ 3 / 5850 ≤ 1 - (1 - v) ^ 3 / 6000 := by
-    have : 0 ≤ (1 - v) ^ 3 := by positivity
-    nlinarith
-  calc
-    p n ≤ ((1 + v) / 2) ^
-        ((n : ℝ) * (1 - v) ^ 2 / (2925 * ell)) :=
-      decay_to_cutoff p n hv0 hv1 hell hp0 hpnonneg hpmono hrec
-    _ = (((1 + v) / 2) ^ ((1 - v) ^ 2 / 2925 : ℝ)) ^ ((n : ℝ) / ell) := by
-      rw [← Real.rpow_mul hq0]
-      congr 1
-      ring
-    _ ≤ (1 - (1 - v) ^ 3 / 6000) ^ ((n : ℝ) / ell) :=
-      Real.rpow_le_rpow (Real.rpow_nonneg hq0 _) (hblock.trans hweak) hexp
-
-noncomputable def incidenceRate : ℝ := 1 - 1 / (100000 * 192 ^ 3)
-
-theorem incidenceRate_pos : 0 < incidenceRate := by norm_num [incidenceRate]
-
-theorem incidenceRate_lt_one : incidenceRate < 1 := by norm_num [incidenceRate]
-
-/-- Exact rational arithmetic verifies the fourth-power comparison. -/
-theorem incidenceRate_fourth :
-    1 - (1 / 192 : ℝ) ^ 3 / 6000 ≤ incidenceRate ^ 4 := by
-  norm_num [incidenceRate]
-
-/-- Converting the real exponent `n/4` to an integral power loses only the
-explicit slack already built into `incidenceRate`. -/
-theorem incidence_rate_comparison (n : ℕ) :
-    (1 - (1 / 192 : ℝ) ^ 3 / 6000) ^ ((n : ℝ) / 4) ≤ incidenceRate ^ n := by
-  calc
-    (1 - (1 / 192 : ℝ) ^ 3 / 6000) ^ ((n : ℝ) / 4)
-        ≤ (incidenceRate ^ 4) ^ ((n : ℝ) / 4) :=
-      Real.rpow_le_rpow (by norm_num) incidenceRate_fourth (by positivity)
-    _ = incidenceRate ^ ((4 : ℝ) * ((n : ℝ) / 4)) :=
-      (Real.rpow_natCast_mul incidenceRate_pos.le 4 ((n : ℝ) / 4)).symm
-    _ = incidenceRate ^ (n : ℝ) := by congr 1; ring
-    _ = incidenceRate ^ n := Real.rpow_natCast _ _
-
-/-- The incidence-game rate follows from its concrete scalar recurrence.
-The game-to-recurrence proof is deliberately not hidden in this statement. -/
-theorem scalar_incidence_bound (p : ℕ → ℝ) (n : ℕ) {v : ℝ}
-    (hv : v ≤ 1 - (1 / 192 : ℝ))
-    (hp0 : p 0 = 1) (hpnonneg : ∀ m, 0 ≤ p m)
-    (hpmono : Antitone p) (hrec : ScalarRecurrence p n v 4) :
-    p n ≤ incidenceRate ^ n := by
-  have hrec' : ScalarRecurrence p n (1 - (1 / 192 : ℝ)) 4 := by
-    intro m hm
-    exact (hrec m hm).trans (mul_le_mul_of_nonneg_left (by linarith) (hpnonneg m))
-  have hbound := scalar_bound_6000 p n
-    (v := 1 - (1 / 192 : ℝ)) (ell := 4)
-    (by norm_num) (by norm_num) (by norm_num) hp0 hpnonneg hpmono hrec'
-  norm_num only [sub_sub_cancel] at hbound
-  have hcomparison := incidence_rate_comparison n
-  norm_num at hcomparison
-  exact hbound.trans hcomparison
 
 end UniqueGamesTheorem.Foundations.Repetition
 
@@ -6420,96 +4054,9 @@ open UniqueGamesTheorem.Foundations.Games
 open scoped BigOperators
 noncomputable section
 
-namespace FiniteLaw
-
-variable {Ω Γ : Type*} [Fintype Ω] [Fintype Γ]
-
-theorem probability_product_eq_left_expectation
-    (μ : FiniteDistribution Ω) (ν : FiniteDistribution Γ) (event : Ω × Γ → Bool) :
-    (μ.product ν).probability event =
-      μ.expectation (fun x => ν.probability (fun y => event (x, y))) := by
-  simp only [FiniteDistribution.probability, FiniteDistribution.product,
-    FiniteDistribution.expectation, Fintype.sum_prod_type, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  apply Finset.sum_congr rfl
-  intro y _
-  by_cases h : event (x, y) = true <;> simp [h]
-
-theorem probability_product_eq_right_expectation
-    (μ : FiniteDistribution Ω) (ν : FiniteDistribution Γ) (event : Ω × Γ → Bool) :
-    (μ.product ν).probability event =
-      ν.expectation (fun y => μ.probability (fun x => event (x, y))) := by
-  simp only [FiniteDistribution.probability, FiniteDistribution.product,
-    FiniteDistribution.expectation, Fintype.sum_prod_type, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro y _
-  apply Finset.sum_congr rfl
-  intro x _
-  by_cases h : event (x, y) = true <;> simp [h, mul_comm]
-
-theorem expectation_mono (μ : FiniteDistribution Ω) {f g : Ω → ℝ}
-    (h : ∀ x, f x ≤ g x) : μ.expectation f ≤ μ.expectation g := by
-  apply Finset.sum_le_sum
-  intro x _
-  exact mul_le_mul_of_nonneg_left (h x) (μ.nonnegative x)
-
-end FiniteLaw
-
 variable {Q₁ Q₂ A₁ A₂ R₁ R₂ B₁ B₂ : Type*}
   [Fintype Q₁] [Fintype Q₂] [Fintype A₁] [Fintype A₂]
   [Fintype R₁] [Fintype R₂] [Fintype B₁] [Fintype B₂]
-
-def leftFactorStrategy
-    (s : Strategy (Q₁ × R₁) (Q₂ × R₂) (A₁ × B₁) (A₂ × B₂))
-    (r : R₁ × R₂) : Strategy Q₁ Q₂ A₁ A₂ :=
-  (fun x => (s.1 (x, r.1)).1, fun y => (s.2 (y, r.2)).1)
-
-def rightFactorStrategy
-    (s : Strategy (Q₁ × R₁) (Q₂ × R₂) (A₁ × B₁) (A₂ × B₂))
-    (q : Q₁ × Q₂) : Strategy R₁ R₂ B₁ B₂ :=
-  (fun x => (s.1 (q.1, x)).2, fun y => (s.2 (q.2, y)).2)
-
-theorem success_product_le_left [Nonempty A₁] [Nonempty A₂]
-    (G : Game Q₁ Q₂ A₁ A₂) (H : Game R₁ R₂ B₁ B₂)
-    (s : Strategy (Q₁ × R₁) (Q₂ × R₂) (A₁ × B₁) (A₂ × B₂)) :
-    (product G H).success s ≤ G.value := by
-  change ((G.questions.product H.questions).transport productQuestionEquiv).probability _ ≤ _
-  rw [FiniteDistribution.probability_transport,
-    FiniteLaw.probability_product_eq_right_expectation]
-  calc
-    _ ≤ H.questions.expectation (fun r => G.success (leftFactorStrategy s r)) := by
-      apply FiniteLaw.expectation_mono
-      intro r
-      apply FiniteDistribution.probability_mono
-      intro q h
-      exact (Bool.and_eq_true_iff.mp h).1
-    _ ≤ G.value := G.randomized_success_le_value H.questions (leftFactorStrategy s)
-
-theorem success_product_le_right [Nonempty B₁] [Nonempty B₂]
-    (G : Game Q₁ Q₂ A₁ A₂) (H : Game R₁ R₂ B₁ B₂)
-    (s : Strategy (Q₁ × R₁) (Q₂ × R₂) (A₁ × B₁) (A₂ × B₂)) :
-    (product G H).success s ≤ H.value := by
-  change ((G.questions.product H.questions).transport productQuestionEquiv).probability _ ≤ _
-  rw [FiniteDistribution.probability_transport,
-    FiniteLaw.probability_product_eq_left_expectation]
-  calc
-    _ ≤ G.questions.expectation (fun q => H.success (rightFactorStrategy s q)) := by
-      apply FiniteLaw.expectation_mono
-      intro q
-      apply FiniteDistribution.probability_mono
-      intro r h
-      exact (Bool.and_eq_true_iff.mp h).2
-    _ ≤ H.value := H.randomized_success_le_value G.questions (rightFactorStrategy s)
-
-theorem product_value_le_min [Nonempty A₁] [Nonempty A₂]
-    [Nonempty B₁] [Nonempty B₂]
-    (G : Game Q₁ Q₂ A₁ A₂) (H : Game R₁ R₂ B₁ B₂) :
-    (product G H).value ≤ min G.value H.value := by
-  apply ((product G H).value_le_iff _).2
-  intro s
-  exact le_min (success_product_le_left G H s) (success_product_le_right G H s)
 
 end
 end UniqueGamesTheorem.Repetition
@@ -6944,19 +4491,6 @@ def pairOverlap (ν : FiniteDistribution E) (left right : E → V)
     if R e (a (left e) ω) (a (right e) ω)
       then min ((f (left e) ω) ^ 2) ((f (right e) ω) ^ 2) else 0
 
-omit [Fintype V] in
-theorem pairEnergy_nonnegative (ν : FiniteDistribution E) (left right : E → V)
-    (R : E → A → A → Bool) (a : V → Ω → A) (f : V → Ω → ℝ)
-    (hf : ∀ v ω, 0 ≤ f v ω) : 0 ≤ pairEnergy ν left right R a f := by
-  apply Finset.sum_nonneg
-  intro e _
-  apply mul_nonneg (ν.nonnegative e)
-  apply Finset.sum_nonneg
-  intro ω _
-  split
-  · exact mul_nonneg (hf (left e) ω) (hf (right e) ω)
-  · exact le_rfl
-
 theorem pairEnergy_le_padded [DecidableEq V] (ν : FiniteDistribution E)
     (left right : E → V) (R : E → A → A → Bool)
     (a : V → Ω → A) (f : V → Ω → ℝ)
@@ -7358,19 +4892,6 @@ theorem exists_vectorEnergy_le_singleLabelVector [Nonempty A₁]
     · simp [deterministicVector, singleLabelVector, ha, Ne.symm ha]
   exact heq ▸ hlabels ω
 
-/-- Package the deterministic labels, amplitudes, exact mass preservation, and
-energy inequality for use by the finite threshold-rounding construction. -/
-theorem exists_mass_preserving_singleLabelVector [Nonempty A₁]
-    (K : ProjectionKernel Q₁ Q₂ A₁ A₂)
-    (h : Ω → Q₁ → A₁ → ℝ) (hh : ∀ ω x a, 0 ≤ h ω x a) :
-    ∃ (labels : Q₁ → Ω → A₁) (f : Q₁ → Ω → ℝ),
-      (∀ x ω, 0 ≤ f x ω) ∧
-      (∀ x, rowSquareMass f x = vectorMass h x) ∧
-      K.vectorEnergy h ≤ K.vectorEnergy (singleLabelVector labels f) := by
-  obtain ⟨labels, hlabels⟩ := K.exists_vectorEnergy_le_singleLabelVector h hh
-  exact ⟨labels, vectorAmplitude h, vectorAmplitude_nonnegative h hh,
-    rowSquareMass_vectorAmplitude h, hlabels⟩
-
 end
 
 end UniqueGamesTheorem.Repetition.ProjectionKernel
@@ -7379,7 +4900,6 @@ end
 
 end OAI
 end
-
 
 section
 namespace OAI.UniqueGamesTheorem.Foundations.Repetition
@@ -7719,14 +5239,6 @@ abbrev ThresholdSeed (f : V → Ω → ℝ) := RectangleSeed (thresholdLevels f)
 def thresholdDistribution [Nonempty Ω] (f : V → Ω → ℝ) :
     FiniteDistribution (ThresholdSeed f) := rectangleDistribution (thresholdLevels f)
 
-theorem thresholdSeed_nonempty [Nonempty Ω] (f : V → Ω → ℝ) :
-    Nonempty (ThresholdSeed f) := by
-  have hsum : (∑ seed, (thresholdDistribution f).weight seed) ≠ 0 := by
-    rw [(thresholdDistribution f).normalized]
-    norm_num
-  obtain ⟨seed, _, _⟩ := Finset.exists_ne_zero_of_sum_ne_zero hsum
-  exact ⟨seed⟩
-
 def thresholdAccept (f : V → Ω → ℝ) (x : V) : ThresholdSeed f → Bool :=
   rectangleAccept (thresholdLevels f) (fun ω => f x ω ^ 2)
 
@@ -8062,16 +5574,6 @@ theorem kernelApply_tensor
   intro a _
   simp only [Finset.mul_sum, mul_assoc]
 
-theorem kernelApply_nonnegative
-    (K : Y → B → X → A → ℝ) (f : X → A → ℝ)
-    (hK : ∀ y b x a, 0 ≤ K y b x a) (hf : ∀ x a, 0 ≤ f x a)
-    (y : Y) (b : B) : 0 ≤ kernelApply K f y b := by
-  apply Finset.sum_nonneg
-  intro x _
-  apply Finset.sum_nonneg
-  intro a _
-  exact mul_nonneg (hK y b x a) (hf x a)
-
 /-- Summing a family of input functions commutes with the finite operator. -/
 theorem kernelApply_sum
     (K : Y → B → X → A → ℝ) (f : I → X → A → ℝ) (y : Y) (b : B) :
@@ -8096,17 +5598,6 @@ theorem kernelApply_smul
   apply Finset.sum_congr rfl
   intro a _
   exact mul_left_comm _ _ _
-
-omit [Fintype X] in
-/-- Marginalizing the first answer of a joint input strategy after applying
-the second kernel is the same as applying the kernel to the answer marginal. -/
-theorem kernelApply_slice_mass
-    (L : Z → C → U → D → ℝ) (f : (X × U) → (A × D) → ℝ)
-    (x : X) (z : Z) (c : C) :
-    (∑ a, kernelApply L (fun u d => f (x,u) (a,d)) z c) =
-      kernelApply L (fun u d => ∑ a, f (x,u) (a,d)) z c := by
-  symm
-  exact kernelApply_sum L (fun a u d => f (x,u) (a,d)) z c
 
 end
 end UniqueGamesTheorem.Repetition
@@ -8200,26 +5691,6 @@ theorem apply_product (K : ProjectionKernel Q₁ Q₂ A₁ A₂)
   simp_rw [apply_eq_kernelApply]
   rw [coefficients_product]
   exact kernelApply_tensor _ _ _ _ _ _ _
-
-/-- The kernel tensor realizes the ordinary independent conjunction game. -/
-theorem toGame_product (K : ProjectionKernel Q₁ Q₂ A₁ A₂)
-    (H : ProjectionKernel R₁ R₂ B₁ B₂) :
-    (K.product H).toGame = UniqueGamesTheorem.Repetition.product K.toGame H.toGame := by
-  have hquestions : (K.product H).toGame.questions =
-      (UniqueGamesTheorem.Repetition.product K.toGame H.toGame).questions := by
-    apply FiniteDistribution.eq_of_weight_eq
-    intro q
-    change (K.outer.weight q.2.1 * H.outer.weight q.2.2) *
-      ((K.inner q.2.1).weight q.1.1 * (H.inner q.2.2).weight q.1.2) =
-      (K.outer.weight q.2.1 * (K.inner q.2.1).weight q.1.1) *
-        (H.outer.weight q.2.2 * (H.inner q.2.2).weight q.1.2)
-    ring
-  exact congrArg
-    (fun questions : FiniteDistribution ((Q₁ × R₁) × (Q₂ × R₂)) =>
-      ({ questions := questions
-         accepts := fun x y a b =>
-           K.accepts x.1 y.1 a.1 b.1 && H.accepts x.2 y.2 a.2 b.2 } :
-        Game (Q₁ × R₁) (Q₂ × R₂) (A₁ × B₁) (A₂ × B₂))) hquestions
 
 end ProjectionKernel
 end
@@ -8650,40 +6121,19 @@ variable {Q₁ Q₂ A₁ A₂ : Type*}
 The repetition exponent is independent of all question and answer cardinalities. -/
 theorem projection_repetition_value
     (G : Game Q₁ Q₂ A₁ A₂) (hG : IsProjection G) (n : ℕ)
-    {gap : ℝ} (hgap₀ : 0 < gap) (hgap₁ : gap < 1)
-    (hvalue : G.value ≤ 1 - gap) :
+    {gap : ℝ} (hgap₀ : 0 < gap)
+    (hvalue : G.value ≤ 1 - gap) (hgap₁ : gap < 1 := by norm_num) :
     (G.repetition n).value ≤ (1 - gap ^ 2 / 16) ^ n := by
   have h := (kernelOfGame G hG).repetition_value_le_dsRate hgap₀.le hgap₁.le
     (by simpa only [kernelOfGame_value] using hvalue) n
   simpa only [toGame_kernelOfGame, dsRate] using h
-
-theorem projection_repetition_success
-    (G : Game Q₁ Q₂ A₁ A₂) (hG : IsProjection G) (n : ℕ)
-    {gap : ℝ} (hgap₀ : 0 < gap) (hgap₁ : gap < 1)
-    (hvalue : G.value ≤ 1 - gap)
-    (strategy : Strategy (Fin n → Q₁) (Fin n → Q₂) (Fin n → A₁) (Fin n → A₂)) :
-    (G.repetition n).success strategy ≤ (1 - gap ^ 2 / 16) ^ n :=
-  ((G.repetition n).success_le_value strategy).trans
-    (projection_repetition_value G hG n hgap₀ hgap₁ hvalue)
-
-theorem clean_repetition_value
-    (G : Game Q₁ Q₂ A₁ A₂) (hG : IsProjection G) (n : ℕ)
-    (hvalue : G.value ≤ (14 : ℝ) / 15) :
-    (G.repetition n).value ≤ (1 - (1 : ℝ) / 3600) ^ n := by
-  have hv : G.value ≤ 1 - (1 : ℝ) / 15 := by
-    convert hvalue using 1
-    norm_num
-  have h := projection_repetition_value G hG n
-    (gap := (1 : ℝ) / 15) (by norm_num) (by norm_num) hv
-  norm_num at h ⊢
-  exact h
 
 theorem final_repetition_value
     (G : Game Q₁ Q₂ A₁ A₂) (hG : IsProjection G) (n : ℕ)
     (hvalue : G.value ≤ 1 - (1 : ℝ) / 800) :
     (G.repetition n).value ≤ (1 - (1 : ℝ) / 10240000) ^ n := by
   have h := projection_repetition_value G hG n
-    (gap := (1 : ℝ) / 800) (by norm_num) (by norm_num) hvalue
+    (gap := (1 : ℝ) / 800) (by norm_num) hvalue
   norm_num at h ⊢
   exact h
 
@@ -8715,68 +6165,6 @@ namespace UniqueGamesTheorem.Foundations.Games
 open scoped BigOperators
 noncomputable section
 
-namespace FiniteDistribution
-
-theorem pushforward_eq_of_agree_on_support
-    {Ω Γ : Type*} [Fintype Ω] [Fintype Γ]
-    (μ : FiniteDistribution Ω) (f g : Ω → Γ)
-    (h : ∀ x, μ.weight x ≠ 0 → f x = g x) :
-    μ.pushforward f = μ.pushforward g := by
-  classical
-  apply eq_of_weight_eq
-  intro y
-  simp only [pushforward]
-  apply Finset.sum_congr rfl
-  intro x _
-  by_cases hx : μ.weight x = 0
-  · simp [hx]
-  · rw [h x hx]
-
-/-- Applying separate maps to independent samples preserves their independence. -/
-theorem product_pushforward
-    {Ω Γ A B : Type*} [Fintype Ω] [Fintype Γ] [Fintype A] [Fintype B]
-    (μ : FiniteDistribution Ω) (ν : FiniteDistribution Γ)
-    (f : Ω → A) (g : Γ → B) :
-    (μ.product ν).pushforward (fun z => (f z.1, g z.2)) =
-      (μ.pushforward f).product (ν.pushforward g) := by
-  classical
-  apply eq_of_weight_eq
-  rintro ⟨a, b⟩
-  simp only [pushforward, product]
-  rw [Fintype.sum_prod_type, Finset.sum_mul_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  apply Finset.sum_congr rfl
-  intro y _
-  by_cases hx : f x = a <;> by_cases hy : g y = b <;> simp [hx, hy]
-
-/-- A full response table of nonzero weight uses a supported answer in every row. -/
-theorem table_row_weight_ne_zero
-    {Q A : Type*} [Fintype Q] [Fintype A] [DecidableEq Q]
-    (responses : Q → FiniteDistribution A) (answers : Q → A)
-    (h : (table responses).weight answers ≠ 0) (q : Q) :
-    (responses q).weight (answers q) ≠ 0 := by
-  intro hq
-  apply h
-  change (∏ r, (responses r).weight (answers r)) = 0
-  exact Finset.prod_eq_zero (Finset.mem_univ q) hq
-
-/-- Repairing table entries only off each row's support leaves its exact law intact. -/
-theorem table_repair_pushforward
-    {Q A : Type*} [Fintype Q] [Fintype A] [DecidableEq Q]
-    (responses : Q → FiniteDistribution A) (repair : Q → A → A)
-    (hrepair : ∀ q a, (responses q).weight a ≠ 0 → repair q a = a) (q : Q) :
-    (table responses).pushforward (fun answers => repair q (answers q)) =
-      responses q := by
-  calc
-    _ = (table responses).pushforward (fun answers => answers q) := by
-      apply pushforward_eq_of_agree_on_support
-      intro answers h
-      exact hrepair q (answers q) (table_row_weight_ne_zero responses answers h q)
-    _ = responses q := table_eval_pushforward responses q
-
-end FiniteDistribution
-
 namespace KernelSampling
 
 /-- A single seed supplies a full local table to each side. -/
@@ -8784,47 +6172,6 @@ abbrev Seed (Q₁ Q₂ A B : Type*) := (Q₁ → A) × (Q₂ → B)
 
 def readLeft {Q₁ Q₂ A B : Type*} (seed : Seed Q₁ Q₂ A B) (q : Q₁) : A := seed.1 q
 def readRight {Q₁ Q₂ A B : Type*} (seed : Seed Q₁ Q₂ A B) (q : Q₂) : B := seed.2 q
-
-/-- The fixed weighted seed law; it does not depend on the sampled questions. -/
-def seedLaw {Q₁ Q₂ A B : Type*}
-    [Fintype Q₁] [Fintype Q₂] [Fintype A] [Fintype B]
-    [DecidableEq Q₁] [DecidableEq Q₂]
-    (left : Q₁ → FiniteDistribution A) (right : Q₂ → FiniteDistribution B) :
-    FiniteDistribution (Seed Q₁ Q₂ A B) :=
-  (FiniteDistribution.table left).product (FiniteDistribution.table right)
-
-/-- The two reads have exactly the product of the requested conditional laws. -/
-theorem read_joint_pushforward {Q₁ Q₂ A B : Type*}
-    [Fintype Q₁] [Fintype Q₂] [Fintype A] [Fintype B]
-    [DecidableEq Q₁] [DecidableEq Q₂]
-    (left : Q₁ → FiniteDistribution A) (right : Q₂ → FiniteDistribution B)
-    (x : Q₁) (y : Q₂) :
-    (seedLaw left right).pushforward (fun seed => (readLeft seed x, readRight seed y)) =
-      (left x).product (right y) := by
-  unfold seedLaw readLeft readRight
-  rw [FiniteDistribution.product_pushforward
-      (FiniteDistribution.table left) (FiniteDistribution.table right)
-      (fun answers => answers x) (fun answers => answers y),
-    FiniteDistribution.table_eval_pushforward, FiniteDistribution.table_eval_pushforward]
-
-/-- Separate supported repairs retain the exact joint product law. -/
-theorem repaired_joint_pushforward {Q₁ Q₂ A B : Type*}
-    [Fintype Q₁] [Fintype Q₂] [Fintype A] [Fintype B]
-    [DecidableEq Q₁] [DecidableEq Q₂]
-    (left : Q₁ → FiniteDistribution A) (right : Q₂ → FiniteDistribution B)
-    (repairLeft : Q₁ → A → A) (repairRight : Q₂ → B → B)
-    (hleft : ∀ x a, (left x).weight a ≠ 0 → repairLeft x a = a)
-    (hright : ∀ y b, (right y).weight b ≠ 0 → repairRight y b = b)
-    (x : Q₁) (y : Q₂) :
-    (seedLaw left right).pushforward (fun seed =>
-      (repairLeft x (readLeft seed x), repairRight y (readRight seed y))) =
-      (left x).product (right y) := by
-  unfold seedLaw readLeft readRight
-  rw [FiniteDistribution.product_pushforward
-      (FiniteDistribution.table left) (FiniteDistribution.table right)
-      (fun answers => repairLeft x (answers x)) (fun answers => repairRight y (answers y)),
-    FiniteDistribution.table_repair_pushforward left repairLeft hleft,
-    FiniteDistribution.table_repair_pushforward right repairRight hright]
 
 section Completion
 
@@ -8847,32 +6194,6 @@ def completedRight (j : I)
 @[simp] theorem completedRight_coordinate (j : I)
     (seed : Seed (A × S) (B × S) (I → A) (I → B)) (q : B × S) :
     completedRight j seed q j = q.1 := by simp [completedRight]
-
-private theorem update_eq_of_coordinate (xs : I → A) (j : I) (a : A)
-    (h : xs j = a) : Function.update xs j a = xs := by
-  funext i
-  by_cases hi : i = j <;> simp [Function.update, hi, h]
-
-/-- Exact conditional completion from a finite weighted shared seed. The reads
-always restore the specified coordinates, including on seeds of weight zero;
-the support hypotheses ensure that this repair preserves the requested laws. -/
-theorem completed_joint_pushforward
-    [Fintype I] [Fintype A] [Fintype B] [Fintype S]
-    [DecidableEq A] [DecidableEq B] [DecidableEq S]
-    (left : (A × S) → FiniteDistribution (I → A))
-    (right : (B × S) → FiniteDistribution (I → B)) (j : I)
-    (hleft : ∀ q xs, (left q).weight xs ≠ 0 → xs j = q.1)
-    (hright : ∀ q ys, (right q).weight ys ≠ 0 → ys j = q.1)
-    (x : A × S) (y : B × S) :
-    (seedLaw left right).pushforward
-        (fun seed => (completedLeft j seed x, completedRight j seed y)) =
-      (left x).product (right y) := by
-  apply repaired_joint_pushforward left right
-    (fun q xs => Function.update xs j q.1) (fun q ys => Function.update ys j q.1)
-  · intro q xs h
-    exact update_eq_of_coordinate xs j q.1 (hleft q xs h)
-  · intro q ys h
-    exact update_eq_of_coordinate ys j q.1 (hright q ys h)
 
 end Completion
 
@@ -8897,57 +6218,6 @@ Scalar estimates for the construction. These lemmas
 only perform the stated rounding/subdivision/repetition arithmetic; they do
 not assume or assert an unproved repetition theorem or hardness result.
 -/
-
-namespace UniqueGamesTheorem.Explicit.FinishBounds
-
-theorem exists_reciprocal_tolerance (ε : ℚ) (hε : 0 < ε) (t : Nat) (ht : 0 < t) :
-    ∃ C : Nat, 200 ≤ C ∧ (0 : ℚ) < 1 / C ∧
-      1 / (C : ℚ) ≤ 1 / 200 ∧ 1 / (C : ℚ) ≤ ε / t := by
-  obtain ⟨n, hn⟩ := exists_nat_gt ((t : ℚ) / ε)
-  let C := n + 200
-  have hC : (0 : ℚ) < C := by dsimp [C]; positivity
-  have ht' : (0 : ℚ) < t := by exact_mod_cast ht
-  have hCn : (n : ℚ) ≤ C := by dsimp [C]; exact_mod_cast Nat.le_add_right n 200
-  have hbound : (t : ℚ) / ε < C := lt_of_lt_of_le hn hCn
-  have hbudget : (t : ℚ) ≤ ε * C := by
-    have he := (div_lt_iff₀ hε).mp hbound
-    nlinarith
-  refine ⟨C, by dsimp [C]; omega, one_div_pos.mpr hC, ?_, ?_⟩
-  · apply one_div_le_one_div_of_le (by norm_num : (0 : ℚ) < 200)
-    dsimp [C]
-    exact_mod_cast Nat.le_add_left 200 n
-  · apply (div_le_div_iff₀ hC ht').mpr
-    simpa [mul_comm] using hbudget
-
-theorem subdivision_completeness (vH vB d τ : ℝ)
-    (hH : 1 - d ≤ vH)
-    (hround : |vB - (1 - (1 - vH) / 4)| ≤ τ / 4) :
-    1 - (d + τ) / 4 ≤ vB := by
-  have h := (abs_le.mp hround).1
-  linarith
-
-theorem subdivision_soundness (vH vB τ : ℝ)
-    (hH : vH ≤ 99 / 100) (hτ : τ ≤ 1 / 200)
-    (hround : |vB - (1 - (1 - vH) / 4)| ≤ τ / 4) :
-    vB ≤ 1 - 1 / 800 := by
-  have h := (abs_le.mp hround).2
-  linarith
-
-/-- The full completeness loss after the coordinatewise product labeling. -/
-theorem final_completeness (vB vG d τ ε₀ ε : ℝ) (t : Nat) (ht : 0 < t)
-    (hB : 1 - (d + τ) / 4 ≤ vB)
-    (hG : 1 - (t : ℝ) * (1 - vB) ≤ vG)
-    (hd : d ≤ ε₀ / t) (hτ : τ ≤ ε₀ / t)
-    (hε₀ : 0 ≤ ε₀) (hε : ε₀ ≤ ε) :
-    1 - ε ≤ vG := by
-  have ht' : (0 : ℝ) < t := by exact_mod_cast ht
-  have hd' := (le_div_iff₀ ht').mp hd
-  have hτ' := (le_div_iff₀ ht').mp hτ
-  have hB' : (t : ℝ) * (1 - vB) ≤ t * ((d + τ) / 4) :=
-    mul_le_mul_of_nonneg_left (by linarith) ht'.le
-  nlinarith
-
-end UniqueGamesTheorem.Explicit.FinishBounds
 
 end
 
@@ -8984,9 +6254,6 @@ instance satisfiedDecidable {V E A : Type*} [DecidableEq A]
     (G : OccurrenceGame V E A) (labeling : V → A) (e : E) :
     Decidable (G.Satisfied labeling e) := inferInstanceAs (Decidable (_ = _))
 
-def IsTranslation {V E A : Type*} [Add A] (G : OccurrenceGame V E A) : Prop :=
-  ∃ offset : E → A, ∀ e a, G.permutation e a = a + offset e
-
 end OccurrenceGame
 
 namespace BipartiteGame
@@ -8998,9 +6265,6 @@ def Satisfied {L R E A : Type*} (G : BipartiteGame L R E A)
 instance satisfiedDecidable {L R E A : Type*} [DecidableEq A]
     (G : BipartiteGame L R E A) (a : L → A) (b : R → A) (e : E) :
     Decidable (G.Satisfied a b e) := inferInstanceAs (Decidable (_ = _))
-
-def IsTranslation {L R E A : Type*} [Add A] (G : BipartiteGame L R E A) : Prop :=
-  ∃ offset : E → A, ∀ e a, G.permutation e a = a + offset e
 
 end BipartiteGame
 
@@ -9148,32 +6412,6 @@ def game (g : OccurrenceGame V E A) :
   permutation := permutation g
   simple := endpoints_injective g
 
-/-- Reversing the last edge negates its translation offset. -/
-theorem isTranslation [AddGroup A] (g : OccurrenceGame V E A)
-    (hg : g.IsTranslation) : (game g).IsTranslation := by
-  obtain ⟨c, hc⟩ := hg
-  refine ⟨fun ei => if ei.2 = 3 then -(c ei.1) else 0, ?_⟩
-  intro ei a
-  by_cases hi : ei.2 = 3
-  · simp only [game, permutation, hi, ite_eq_left]
-    apply (g.permutation ei.1).injective
-    rw [(g.permutation ei.1).apply_symm_apply, hc]
-    simp
-  · simp [game, permutation, hi]
-
-/-- In a binary additive alphabet the inverse offset is the original offset. -/
-theorem binary_translation_offsets [AddGroup A]
-    (hbinary : ∀ a : A, a + a = 0) (g : OccurrenceGame V E A)
-    (c : E → A) (hc : ∀ e a, g.permutation e a = a + c e) :
-    ∀ ei a, (game g).permutation ei a =
-      a + (if ei.2 = 3 then c ei.1 else 0) := by
-  intro ei a
-  by_cases hi : ei.2 = 3
-  · simp only [game, permutation, hi, ite_eq_left]
-    apply (g.permutation ei.1).injective
-    rw [(g.permutation ei.1).apply_symm_apply, hc, add_assoc, hbinary, add_zero]
-  · simp [game, permutation, hi]
-
 /-- Restrict any output labeling to the original vertices. -/
 def restrict (a : Left V E → A) : V → A := fun v => a (Sum.inl v)
 
@@ -9185,13 +6423,6 @@ def extendRight (g : OccurrenceGame V E A) (a : V → A) : Right E → A :=
 
 @[simp] theorem restrict_extendLeft (g : OccurrenceGame V E A) (a : V → A) :
     restrict (extendLeft g a) = a := rfl
-
-/-- All four equations along the path force the original permutation equation. -/
-theorem four_satisfied_implies_original (ρ : Equiv.Perm A) (u p q r v : A)
-    (h₀ : u = p) (h₁ : q = p) (h₂ : q = r) (h₃ : ρ.symm v = r) :
-    ρ u = v := by
-  have h : u = r := h₀.trans (h₁.symm.trans h₂)
-  rw [h, ← h₃, ρ.apply_symm_apply]
 
 variable [DecidableEq A]
 
@@ -9308,45 +6539,6 @@ open scoped BigOperators
 noncomputable section
 variable {A B C : Type*} [Fintype A] [Fintype B] [Fintype C]
 
-theorem weight_eq_probability_singleton [DecidableEq A] (μ : FiniteDistribution A) (a : A) :
-    μ.weight a = μ.probability (fun x => decide (x = a)) := by
-  classical
-  simp [probability]
-
-theorem pushforward_comp (μ : FiniteDistribution A) (f : A → B) (g : B → C) :
-    (μ.pushforward f).pushforward g = μ.pushforward (fun a => g (f a)) := by
-  classical
-  apply eq_of_weight_eq
-  intro c
-  rw [weight_eq_probability_singleton, weight_eq_probability_singleton]
-  simp only [probability_pushforward]
-
-theorem transport_eq_pushforward (μ : FiniteDistribution A) (e : A ≃ B) :
-    μ.transport e = μ.pushforward e := by
-  classical
-  apply eq_of_weight_eq
-  intro b
-  rw [weight_eq_probability_singleton, weight_eq_probability_singleton,
-    probability_transport, probability_pushforward]
-
-theorem expectation_pushforward (μ : FiniteDistribution A) (f : A → B) (h : B → ℝ) :
-    (μ.pushforward f).expectation h = μ.expectation (fun a => h (f a)) := by
-  classical
-  simp only [expectation, pushforward, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro a _
-  simp [ite_mul]
-
-theorem pushforward_mixture (μ : FiniteDistribution A) (ν : A → FiniteDistribution B)
-    (f : B → C) :
-    (μ.mixture ν).pushforward f = μ.mixture (fun a => (ν a).pushforward f) := by
-  classical
-  apply eq_of_weight_eq
-  intro c
-  rw [weight_eq_probability_singleton, weight_eq_probability_singleton]
-  simp only [probability_pushforward, probability_mixture]
-
 end
 end UniqueGamesTheorem.Foundations.Games.FiniteDistribution
 
@@ -9407,26 +6599,6 @@ def product (G : BipartiteGame L R E A) (t : ℕ) :
 @[simp] theorem product_permutation (G : BipartiteGame L R E A) (t : ℕ)
     (e : Fin t → E) (a : Fin t → A) (i : Fin t) :
     (G.product t).permutation e a i = G.permutation (e i) (a i) := rfl
-
-theorem product_isTranslation [Add A] (G : BipartiteGame L R E A)
-    (hG : G.IsTranslation) (t : ℕ) : (G.product t).IsTranslation := by
-  obtain ⟨offset, hoffset⟩ := hG
-  refine ⟨fun e i => offset (e i), ?_⟩
-  intro e a
-  funext i
-  exact hoffset (e i) (a i)
-
-theorem product_edge_card [Fintype E] (t : ℕ) :
-    Fintype.card (Fin t → E) = Fintype.card E ^ t := by simp
-
-theorem product_left_card [Fintype L] (t : ℕ) :
-    Fintype.card (Fin t → L) = Fintype.card L ^ t := by simp
-
-theorem product_right_card [Fintype R] (t : ℕ) :
-    Fintype.card (Fin t → R) = Fintype.card R ^ t := by simp
-
-theorem product_edges_nonempty [Nonempty E] (t : ℕ) :
-    Nonempty (Fin t → E) := inferInstance
 
 section
 
@@ -9508,13 +6680,6 @@ theorem toGame_success_eq_satisfiedCount [DecidableEq A]
   apply Finset.sum_congr rfl
   intro e _
   by_cases h : G.Satisfied strategy.1 strategy.2 e <;> simp [h]
-
-/-- Independent uniform draws of base edges are exactly the uniform product
-edge law, without reweighting or collapsing occurrences. -/
-theorem product_uniform_edge_law (t : ℕ) :
-    (FiniteDistribution.uniform E).iid t =
-      FiniteDistribution.uniform (Fin t → E) :=
-  FiniteDistribution.iid_uniform t
 
 /-- The graph construction agrees with the ordinary independent repeated
 game for arbitrary local tuple strategies. This is the soundness interface. -/
@@ -9627,15 +6792,6 @@ def relabel {B : Type*} (G : BipartiteGame L R E A) (e : A ≃ B) :
   permutation f := e.symm.trans ((G.permutation f).trans e)
   simple := G.simple
 
-theorem relabel_isTranslation {B : Type*} [Add A] [Add B]
-    (G : BipartiteGame L R E A) (e : A ≃+ B) (hG : G.IsTranslation) :
-    (G.relabel e.toEquiv).IsTranslation := by
-  obtain ⟨offset, hoffset⟩ := hG
-  refine ⟨fun f => e (offset f), ?_⟩
-  intro f b
-  change e (G.permutation f (e.symm b)) = b + e (offset f)
-  rw [hoffset, map_add, e.apply_symm_apply]
-
 section
 
 variable {B : Type*} [Fintype L] [Fintype R] [Fintype E]
@@ -9707,7 +6863,6 @@ The only input soundness premise is the base graph's actual finite maximum.
 
 namespace UniqueGamesTheorem.Explicit.BipartiteGame
 
-
 open UniqueGamesTheorem.Foundations.Games
 
 noncomputable section
@@ -9728,15 +6883,6 @@ theorem product_soundness (G : BipartiteGame L R E A) (t : ℕ) {δ : ℝ}
     (hvalue : G.toGame.value ≤ 1 - (1 : ℝ) / 800) :
     (G.product t).toGame.value ≤ δ :=
   (G.product_soundness_rate t hvalue).trans hcount
-
-theorem product_explicit_soundness [DecidableEq A]
-    (G : BipartiteGame L R E A) (t : ℕ) {δ : ℝ}
-    (hcount : (1 - (1 : ℝ) / 10240000) ^ t ≤ δ)
-    (hvalue : G.value ≤ 1 - (1 : ℝ) / 800) :
-    (G.product t).value ≤ δ := by
-  classical
-  rw [← toGame_value]
-  exact G.product_soundness t hcount (by simpa only [toGame_value] using hvalue)
 
 end
 end UniqueGamesTheorem.Explicit.BipartiteGame
@@ -10145,7 +7291,7 @@ lemma getD_cons3 (a b c : ℕ) (xs : List ℕ) (k : ℕ) :
   rw [h]
   simp [List.getD_eq_getElem?_getD]
 
-lemma matWords_edge_getD {q : ℕ} (G : Mat q) (i : Fin G.2.val.length) (r : ℕ) (hr : r < q + 2) :
+lemma matWords_edge_getD {q : ℕ} (G : Mat q) (i : Fin G.2.val.length) (r : ℕ) (hr : r < q + 2 := by omega) :
     cntW (mb G) (3 + (q + 2) * i.val + r) =
       ([G.2.val[i].1.val, G.2.val[i].2.1.val] ++
         (List.finRange q).map fun j => (G.2.val[i].2.2 j).val).getD r 0 := by
@@ -10160,15 +7306,15 @@ lemma matWords_edge_getD {q : ℕ} (G : Mat q) (i : Fin G.2.val.length) (r : ℕ
 
 lemma cntW_mb_u {q : ℕ} (G : Mat q) (i : Fin G.2.val.length) :
     cntW (mb G) (3 + (q + 2) * i.val) = G.2.val[i].1.val := by
-  simpa using matWords_edge_getD G i 0 (by omega)
+  simpa using matWords_edge_getD G i 0
 
 lemma cntW_mb_v {q : ℕ} (G : Mat q) (i : Fin G.2.val.length) :
     cntW (mb G) (3 + (q + 2) * i.val + 1) = G.2.val[i].2.1.val := by
-  simpa using matWords_edge_getD G i 1 (by omega)
+  simpa using matWords_edge_getD G i 1
 
 lemma cntW_mb_perm {q : ℕ} (G : Mat q) (i : Fin G.2.val.length) (j : Fin q) :
     cntW (mb G) (3 + (q + 2) * i.val + (2 + j.val)) = (G.2.val[i].2.2 j).val := by
-  have h := matWords_edge_getD G i (2 + j.val) (by omega)
+  have h := matWords_edge_getD G i (2 + j.val)
   rw [h]
   have h2 : 2 + j.val = j.val + 1 + 1 := by omega
   rw [h2]

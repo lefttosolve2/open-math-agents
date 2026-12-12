@@ -1,12 +1,14 @@
 import OMAReductions.R_opg_exact_colorings_of_graphs_R2_H1_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 65536 in
+section
 
--- Credit: @tharunekam
 
 /-!
 Erickson's three boundary lines for the palette sizes of infinite complete graphs.
 
 The parent reduction and the marked-bipartite necessary condition are due to
-@i-qedaudit. @ordinarybob previously checked all finite pairs with c ≤ 512.
 Stacey and Weidl and Ranđelović established asymptotic results for this problem.
 The rainbow bipartition with marker colors follows Ranđelović's approach.
 We implement the forced markers using the classical cyclic Latin squares of
@@ -63,7 +65,6 @@ def FourSmallPrimes (p a b c d : Nat) : Prop :=
   a.Prime ∧ b.Prime ∧ c.Prime ∧ d.Prime ∧ 5 ≤ a ∧ a < b ∧ b < c ∧ c < d ∧
   d < p ∧ 48*p^2 ≤ a*b*c*d
 
-set_option maxRecDepth 8192 in
 theorem four_small_primes {p : Nat} (hp : 29 ≤ p) :
     ∃ a b c d, FourSmallPrimes p a b c d := by
   by_cases first : p ≤ 44
@@ -228,7 +229,6 @@ theorem bad_unique {q p M r m h n : Nat} (prime : q.Prime) (size : n ≤ q)
   have residue := Nat.ModEq.cancel_left_of_coprime (prime.coprime_iff_not_dvd.mpr qM) strip₂
   exact Fin.ext (residue.eq_of_lt_of_lt (lt_of_lt_of_le i.isLt size) (lt_of_lt_of_le j.isLt size))
 
-
 /-- Pick a short arithmetic progression representative. Primes already
 dividing M are controlled by the shared base congruence. -/
 theorem sieve_candidates {p M k : Nat} (pos : 0 < M) (cop : p.Coprime M)
@@ -251,7 +251,6 @@ theorem sieve_candidates {p M k : Nat} (pos : 0 < M) (cop : p.Coprime M)
       rw [Nat.add_comm]
       exact Nat.ModEq.modulus_mul_add
     exact (((shift.mul_left p).add_left r).add_right 2).trans base
-
 
 end OMA.EricksonBoundary
 
@@ -538,7 +537,6 @@ theorem triangle_sizes {c m g p N d b L e : Nat}
     omega
   omega
 
-
 /-- Recover the triangle division directly from the quotient and the chosen
 sieve index. This statement contains all natural-number input expected by the
 finite graph transfer apart from the independent divisor exclusions. -/
@@ -592,7 +590,6 @@ theorem realize_sieved_marker {c m g p N h : Nat} (hp : 3 ≤ p)
   have extra : e ≤ 5 := by dsimp [e,L]; omega
   obtain ⟨markers,fewL,fewR⟩ := triangle_sizes hp large dN g_to_c c_to_m g_to_m palette divn extra
   exact ⟨b,L,e,by dsimp [L]; omega,odd,extra,markers,dm,⟨b,by omega⟩,divn,palette,fewL,fewR⟩
-
 
 end OMA.EricksonBoundary
 
@@ -672,400 +669,310 @@ private theorem joinRanges {f : Nat → Bool} {lo mid hi : Nat}
 private abbrev VerifiedRange (f : Nat → Bool) (l h : Nat) := ∀ i, l ≤ i → i < h → f i=true
 
 private theorem verifyBlock (f : Nat → Bool) (lo len : Nat)
-    (checked : checkBlock f lo len = true) : VerifiedRange f lo (lo+len) :=
+    (checked : checkBlock f lo len = true := by decide +kernel) : VerifiedRange f lo (lo+len) :=
   fun _ low high => blockSound checked low high
 
 def codes3 (i : Nat) : Nat := packedCode 0x283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030183010300830000000000000283020301830003028302030000000000000103008300030184010400840000000000000283020301830003028302030000000000000103008300030183010300830000000000000000000000000003000000000000000000000000008d000d018401040084000000000000000000000183000300000000000000000000010300830003000000000088000000000000000000000000000700000000000000000000000000850005000000000084000000000000000000000000000000000000000000000000000000000000000000000000000000000000 i
 private def rows3 (i : Nat) := finiteRow 3 1 i (codes3 i)
 
-set_option maxRecDepth 4096 in
 private theorem block3_0 : VerifiedRange rows3 0 24 :=
-  verifyBlock rows3 0 24 (by decide +kernel)
+  verifyBlock rows3 0 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_24 : VerifiedRange rows3 24 48 :=
-  verifyBlock rows3 24 24 (by decide +kernel)
+  verifyBlock rows3 24 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_48 : VerifiedRange rows3 48 72 :=
-  verifyBlock rows3 48 24 (by decide +kernel)
+  verifyBlock rows3 48 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_72 : VerifiedRange rows3 72 96 :=
-  verifyBlock rows3 72 24 (by decide +kernel)
+  verifyBlock rows3 72 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_96 : VerifiedRange rows3 96 120 :=
-  verifyBlock rows3 96 24 (by decide +kernel)
+  verifyBlock rows3 96 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_120 : VerifiedRange rows3 120 144 :=
-  verifyBlock rows3 120 24 (by decide +kernel)
+  verifyBlock rows3 120 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_144 : VerifiedRange rows3 144 168 :=
-  verifyBlock rows3 144 24 (by decide +kernel)
+  verifyBlock rows3 144 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_168 : VerifiedRange rows3 168 192 :=
-  verifyBlock rows3 168 24 (by decide +kernel)
+  verifyBlock rows3 168 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_192 : VerifiedRange rows3 192 216 :=
-  verifyBlock rows3 192 24 (by decide +kernel)
+  verifyBlock rows3 192 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_216 : VerifiedRange rows3 216 240 :=
-  verifyBlock rows3 216 24 (by decide +kernel)
+  verifyBlock rows3 216 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_240 : VerifiedRange rows3 240 264 :=
-  verifyBlock rows3 240 24 (by decide +kernel)
+  verifyBlock rows3 240 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_264 : VerifiedRange rows3 264 288 :=
-  verifyBlock rows3 264 24 (by decide +kernel)
+  verifyBlock rows3 264 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_288 : VerifiedRange rows3 288 312 :=
-  verifyBlock rows3 288 24 (by decide +kernel)
+  verifyBlock rows3 288 24
 
-set_option maxRecDepth 4096 in
 private theorem block3_312 : VerifiedRange rows3 312 324 :=
-  verifyBlock rows3 312 12 (by decide +kernel)
+  verifyBlock rows3 312 12
 
 theorem small_prime_3 : ∀ i : Fin 324, finiteRow 3 1 i.val (codes3 i.val) = true := by
   intro i
   exact (joinRanges (joinRanges (joinRanges (joinRanges block3_0 block3_24) (joinRanges block3_48 block3_72)) (joinRanges (joinRanges block3_96 block3_120) (joinRanges block3_144 block3_168))) (joinRanges (joinRanges (joinRanges block3_192 block3_216) (joinRanges block3_240 block3_264)) (joinRanges block3_288 block3_312))) i.val (Nat.zero_le _) i.isLt
 
-
 def codes5 (i : Nat) : Nat := packedCode 0x485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005098509050485040503850405038503050885080507850000000000000285020501850705068506050185010500850105008500050000000000000005028702070485040503850405038503050184010407850000000000000285020501850000068506050185010500850105008500050000000000000005008700070485040503850405038503050184010400840000000000000285020501850000000000000185010500850105008500050000000000000005008d000d018401040385000703850305018401040084000000000000028502050185000000000000018401040084010500850005000000000000000500000000018401040084000000000000018401040084000000000000000000000185000000000000018401040084000000000000000000000000000000000000000000000000000000000000000000000000000000000000 i
 private def rows5 (i : Nat) := finiteRow 5 3 i (codes5 i)
 
-set_option maxRecDepth 4096 in
 private theorem block5_0 : VerifiedRange rows5 0 24 :=
-  verifyBlock rows5 0 24 (by decide +kernel)
+  verifyBlock rows5 0 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_24 : VerifiedRange rows5 24 48 :=
-  verifyBlock rows5 24 24 (by decide +kernel)
+  verifyBlock rows5 24 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_48 : VerifiedRange rows5 48 72 :=
-  verifyBlock rows5 48 24 (by decide +kernel)
+  verifyBlock rows5 48 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_72 : VerifiedRange rows5 72 96 :=
-  verifyBlock rows5 72 24 (by decide +kernel)
+  verifyBlock rows5 72 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_96 : VerifiedRange rows5 96 120 :=
-  verifyBlock rows5 96 24 (by decide +kernel)
+  verifyBlock rows5 96 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_120 : VerifiedRange rows5 120 144 :=
-  verifyBlock rows5 120 24 (by decide +kernel)
+  verifyBlock rows5 120 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_144 : VerifiedRange rows5 144 168 :=
-  verifyBlock rows5 144 24 (by decide +kernel)
+  verifyBlock rows5 144 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_168 : VerifiedRange rows5 168 192 :=
-  verifyBlock rows5 168 24 (by decide +kernel)
+  verifyBlock rows5 168 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_192 : VerifiedRange rows5 192 216 :=
-  verifyBlock rows5 192 24 (by decide +kernel)
+  verifyBlock rows5 192 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_216 : VerifiedRange rows5 216 240 :=
-  verifyBlock rows5 216 24 (by decide +kernel)
+  verifyBlock rows5 216 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_240 : VerifiedRange rows5 240 264 :=
-  verifyBlock rows5 240 24 (by decide +kernel)
+  verifyBlock rows5 240 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_264 : VerifiedRange rows5 264 288 :=
-  verifyBlock rows5 264 24 (by decide +kernel)
+  verifyBlock rows5 264 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_288 : VerifiedRange rows5 288 312 :=
-  verifyBlock rows5 288 24 (by decide +kernel)
+  verifyBlock rows5 288 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_312 : VerifiedRange rows5 312 336 :=
-  verifyBlock rows5 312 24 (by decide +kernel)
+  verifyBlock rows5 312 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_336 : VerifiedRange rows5 336 360 :=
-  verifyBlock rows5 336 24 (by decide +kernel)
+  verifyBlock rows5 336 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_360 : VerifiedRange rows5 360 384 :=
-  verifyBlock rows5 360 24 (by decide +kernel)
+  verifyBlock rows5 360 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_384 : VerifiedRange rows5 384 408 :=
-  verifyBlock rows5 384 24 (by decide +kernel)
+  verifyBlock rows5 384 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_408 : VerifiedRange rows5 408 432 :=
-  verifyBlock rows5 408 24 (by decide +kernel)
+  verifyBlock rows5 408 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_432 : VerifiedRange rows5 432 456 :=
-  verifyBlock rows5 432 24 (by decide +kernel)
+  verifyBlock rows5 432 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_456 : VerifiedRange rows5 456 480 :=
-  verifyBlock rows5 456 24 (by decide +kernel)
+  verifyBlock rows5 456 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_480 : VerifiedRange rows5 480 504 :=
-  verifyBlock rows5 480 24 (by decide +kernel)
+  verifyBlock rows5 480 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_504 : VerifiedRange rows5 504 528 :=
-  verifyBlock rows5 504 24 (by decide +kernel)
+  verifyBlock rows5 504 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_528 : VerifiedRange rows5 528 552 :=
-  verifyBlock rows5 528 24 (by decide +kernel)
+  verifyBlock rows5 528 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_552 : VerifiedRange rows5 552 576 :=
-  verifyBlock rows5 552 24 (by decide +kernel)
+  verifyBlock rows5 552 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_576 : VerifiedRange rows5 576 600 :=
-  verifyBlock rows5 576 24 (by decide +kernel)
+  verifyBlock rows5 576 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_600 : VerifiedRange rows5 600 624 :=
-  verifyBlock rows5 600 24 (by decide +kernel)
+  verifyBlock rows5 600 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_624 : VerifiedRange rows5 624 648 :=
-  verifyBlock rows5 624 24 (by decide +kernel)
+  verifyBlock rows5 624 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_648 : VerifiedRange rows5 648 672 :=
-  verifyBlock rows5 648 24 (by decide +kernel)
+  verifyBlock rows5 648 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_672 : VerifiedRange rows5 672 696 :=
-  verifyBlock rows5 672 24 (by decide +kernel)
+  verifyBlock rows5 672 24
 
-set_option maxRecDepth 4096 in
 private theorem block5_696 : VerifiedRange rows5 696 702 :=
-  verifyBlock rows5 696 6 (by decide +kernel)
+  verifyBlock rows5 696 6
 
 theorem small_prime_5 : ∀ i : Fin 702, finiteRow 5 3 i.val (codes5 i.val) = true := by
   intro i
   exact (joinRanges (joinRanges (joinRanges (joinRanges (joinRanges block5_0 block5_24) (joinRanges block5_48 block5_72)) (joinRanges (joinRanges block5_96 block5_120) (joinRanges block5_144 block5_168))) (joinRanges (joinRanges (joinRanges block5_192 block5_216) (joinRanges block5_240 block5_264)) (joinRanges (joinRanges block5_288 block5_312) (joinRanges block5_336 block5_360)))) (joinRanges (joinRanges (joinRanges (joinRanges block5_384 block5_408) (joinRanges block5_432 block5_456)) (joinRanges (joinRanges block5_480 block5_504) (joinRanges block5_528 block5_552))) (joinRanges (joinRanges (joinRanges block5_576 block5_600) (joinRanges block5_624 block5_648)) (joinRanges block5_672 block5_696)))) i.val (Nat.zero_le _) i.isLt
 
-
 def codes7 (i : Nat) : Nat := packedCode 0x187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a07098709071387130712870107008700071187110710870607058705070187010700870000000000000d870d070c870907088708070487040703870007068706070287020701870c070b870b070000000000000a0709870907018401040084010700870007018401040084060705870507018701070087000000000000018401040084001300000000048704070387000706870607028702070187000000000000000000000000000000000000018401040084010700870007018401040084000000000000000000000000000000000000 i
 private def rows7 (i : Nat) := finiteRow 7 15 i (codes7 i)
 
-set_option maxRecDepth 4096 in
 private theorem block7_0 : VerifiedRange rows7 0 24 :=
-  verifyBlock rows7 0 24 (by decide +kernel)
+  verifyBlock rows7 0 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_24 : VerifiedRange rows7 24 48 :=
-  verifyBlock rows7 24 24 (by decide +kernel)
+  verifyBlock rows7 24 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_48 : VerifiedRange rows7 48 72 :=
-  verifyBlock rows7 48 24 (by decide +kernel)
+  verifyBlock rows7 48 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_72 : VerifiedRange rows7 72 96 :=
-  verifyBlock rows7 72 24 (by decide +kernel)
+  verifyBlock rows7 72 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_96 : VerifiedRange rows7 96 120 :=
-  verifyBlock rows7 96 24 (by decide +kernel)
+  verifyBlock rows7 96 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_120 : VerifiedRange rows7 120 144 :=
-  verifyBlock rows7 120 24 (by decide +kernel)
+  verifyBlock rows7 120 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_144 : VerifiedRange rows7 144 168 :=
-  verifyBlock rows7 144 24 (by decide +kernel)
+  verifyBlock rows7 144 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_168 : VerifiedRange rows7 168 192 :=
-  verifyBlock rows7 168 24 (by decide +kernel)
+  verifyBlock rows7 168 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_192 : VerifiedRange rows7 192 216 :=
-  verifyBlock rows7 192 24 (by decide +kernel)
+  verifyBlock rows7 192 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_216 : VerifiedRange rows7 216 240 :=
-  verifyBlock rows7 216 24 (by decide +kernel)
+  verifyBlock rows7 216 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_240 : VerifiedRange rows7 240 264 :=
-  verifyBlock rows7 240 24 (by decide +kernel)
+  verifyBlock rows7 240 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_264 : VerifiedRange rows7 264 288 :=
-  verifyBlock rows7 264 24 (by decide +kernel)
+  verifyBlock rows7 264 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_288 : VerifiedRange rows7 288 312 :=
-  verifyBlock rows7 288 24 (by decide +kernel)
+  verifyBlock rows7 288 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_312 : VerifiedRange rows7 312 336 :=
-  verifyBlock rows7 312 24 (by decide +kernel)
+  verifyBlock rows7 312 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_336 : VerifiedRange rows7 336 360 :=
-  verifyBlock rows7 336 24 (by decide +kernel)
+  verifyBlock rows7 336 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_360 : VerifiedRange rows7 360 384 :=
-  verifyBlock rows7 360 24 (by decide +kernel)
+  verifyBlock rows7 360 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_384 : VerifiedRange rows7 384 408 :=
-  verifyBlock rows7 384 24 (by decide +kernel)
+  verifyBlock rows7 384 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_408 : VerifiedRange rows7 408 432 :=
-  verifyBlock rows7 408 24 (by decide +kernel)
+  verifyBlock rows7 408 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_432 : VerifiedRange rows7 432 456 :=
-  verifyBlock rows7 432 24 (by decide +kernel)
+  verifyBlock rows7 432 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_456 : VerifiedRange rows7 456 480 :=
-  verifyBlock rows7 456 24 (by decide +kernel)
+  verifyBlock rows7 456 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_480 : VerifiedRange rows7 480 504 :=
-  verifyBlock rows7 480 24 (by decide +kernel)
+  verifyBlock rows7 480 24
 
-set_option maxRecDepth 4096 in
 private theorem block7_504 : VerifiedRange rows7 504 510 :=
-  verifyBlock rows7 504 6 (by decide +kernel)
+  verifyBlock rows7 504 6
 
 theorem small_prime_7 : ∀ i : Fin 510, finiteRow 7 15 i.val (codes7 i.val) = true := by
   intro i
   exact (joinRanges (joinRanges (joinRanges (joinRanges (joinRanges block7_0 block7_24) (joinRanges block7_48 block7_72)) (joinRanges (joinRanges block7_96 block7_120) (joinRanges block7_144 block7_168))) (joinRanges (joinRanges (joinRanges block7_192 block7_216) (joinRanges block7_240 block7_264)) (joinRanges (joinRanges block7_288 block7_312) (joinRanges block7_336 block7_360)))) (joinRanges (joinRanges (joinRanges block7_384 block7_408) (joinRanges block7_432 block7_456)) (joinRanges block7_480 block7_504))) i.val (Nat.zero_le _) i.isLt
 
-
 def codes11 (i : Nat) : Nat := packedCode 0x108b100b0f8b100b0f8b0f0b048b040b038b0f0b0e8b0e0b2f8b2f0b2e8b240b238b230b028b020b018b180b178b170b018b010b008b010b008b000b000000000000000b158b150b208b200b1f8b0a0b098b090b1f8b1f0b1e8b090b088b080b088b080b078b130b128b120b1d8b1d0b1c8b070b068b060b118b110b108b000000000000108b100b0f8b100b0f8b0f0b048b040b038b0f0b0e8b0e0b2f8b2f0b2e8b240b238b230b028b020b018b180b178b170b018b010b008b010b008b000b000000000000000b158b150b208b200b1f8b0a0b098b090b1f8b1f0b1e8b090b088b080b088b080b078b130b128b120b1d8b1d0b1c8b070b068b060b118b110b108b000000000000108b100b0f8b100b0f8b0f0b048b040b038b0f0b0e8b0e0b2f8b2f0b2e8b240b238b230b028b020b018b180b178b170b018b010b008b010b008b000b000000000000000b158b150b208b200b1f8b0a0b098b090b1f8b1f0b1e8b090b088b080b088b080b078b130b128b120b1d8b1d0b1c8b070b068b060b118b110b108b000000000000108b100b0f8b100b0f8b0f0b048b040b038b0f0b0e8b0e0b2f8b2f0b2e8b240b238b230b028b020b018b180b178b170b018b010b008b010b008b000b000000000000000b158b150b0184010400840a0b098b090b018401040084090b088b080b088b080b078b001d00000000018401040084000000000000018401040084000000000000 i
 private def rows11 (i : Nat) := finiteRow 11 105 i (codes11 i)
 
-set_option maxRecDepth 4096 in
 private theorem block11_0 : VerifiedRange rows11 0 24 :=
-  verifyBlock rows11 0 24 (by decide +kernel)
+  verifyBlock rows11 0 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_24 : VerifiedRange rows11 24 48 :=
-  verifyBlock rows11 24 24 (by decide +kernel)
+  verifyBlock rows11 24 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_48 : VerifiedRange rows11 48 72 :=
-  verifyBlock rows11 48 24 (by decide +kernel)
+  verifyBlock rows11 48 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_72 : VerifiedRange rows11 72 96 :=
-  verifyBlock rows11 72 24 (by decide +kernel)
+  verifyBlock rows11 72 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_96 : VerifiedRange rows11 96 120 :=
-  verifyBlock rows11 96 24 (by decide +kernel)
+  verifyBlock rows11 96 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_120 : VerifiedRange rows11 120 144 :=
-  verifyBlock rows11 120 24 (by decide +kernel)
+  verifyBlock rows11 120 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_144 : VerifiedRange rows11 144 168 :=
-  verifyBlock rows11 144 24 (by decide +kernel)
+  verifyBlock rows11 144 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_168 : VerifiedRange rows11 168 192 :=
-  verifyBlock rows11 168 24 (by decide +kernel)
+  verifyBlock rows11 168 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_192 : VerifiedRange rows11 192 216 :=
-  verifyBlock rows11 192 24 (by decide +kernel)
+  verifyBlock rows11 192 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_216 : VerifiedRange rows11 216 240 :=
-  verifyBlock rows11 216 24 (by decide +kernel)
+  verifyBlock rows11 216 24
 
-set_option maxRecDepth 4096 in
 private theorem block11_240 : VerifiedRange rows11 240 264 :=
-  verifyBlock rows11 240 24 (by decide +kernel)
+  verifyBlock rows11 240 24
 
 theorem small_prime_11 : ∀ i : Fin 264, finiteRow 11 105 i.val (codes11 i.val) = true := by
   intro i
   exact (joinRanges (joinRanges (joinRanges (joinRanges block11_0 block11_24) (joinRanges block11_48 block11_72)) (joinRanges (joinRanges block11_96 block11_120) (joinRanges block11_144 block11_168))) (joinRanges (joinRanges block11_192 block11_216) block11_240)) i.val (Nat.zero_le _) i.isLt
 
-
 def codes13 (i : Nat) : Nat := packedCode 0x1f0d1e8d1e0d000000000000090d088d080d048d040d038d000d338d330d088d080d078d1e0d1d8d1d0d268d260d258d150d148d140d108d100d0f8d0c0d0b8d0b0d2e8d2e0d2d8d100d0f8d0f0d018401040084000000000000 i
 private def rows13 (i : Nat) := finiteRow 13 1155 i (codes13 i)
 
-set_option maxRecDepth 4096 in
 private theorem block13_0 : VerifiedRange rows13 0 24 :=
-  verifyBlock rows13 0 24 (by decide +kernel)
+  verifyBlock rows13 0 24
 
-set_option maxRecDepth 4096 in
 private theorem block13_24 : VerifiedRange rows13 24 45 :=
-  verifyBlock rows13 24 21 (by decide +kernel)
+  verifyBlock rows13 24 21
 
 theorem small_prime_13 : ∀ i : Fin 45, finiteRow 13 1155 i.val (codes13 i.val) = true := by
   intro i
   exact (joinRanges block13_0 block13_24) i.val (Nat.zero_le _) i.isLt
 
-
 def codes17 (i : Nat) : Nat := packedCode 0x1121912111049104110391000000000000 i
 private def rows17 (i : Nat) := finiteRow 17 15015 i (codes17 i)
 
-set_option maxRecDepth 4096 in
 private theorem block17_0 : VerifiedRange rows17 0 9 :=
-  verifyBlock rows17 0 9 (by decide +kernel)
+  verifyBlock rows17 0 9
 
 theorem small_prime_17 : ∀ i : Fin 9, finiteRow 17 15015 i.val (codes17 i.val) = true := by
   intro i
   exact block17_0 i.val (Nat.zero_le _) i.isLt
 
-
 def codes19 (i : Nat) : Nat := packedCode 0x0 i
 private def rows19 (i : Nat) := finiteRow 19 255255 i (codes19 i)
 
-set_option maxRecDepth 4096 in
 private theorem block19_0 : VerifiedRange rows19 0 3 :=
-  verifyBlock rows19 0 3 (by decide +kernel)
+  verifyBlock rows19 0 3
 
 theorem small_prime_19 : ∀ i : Fin 3, finiteRow 19 255255 i.val (codes19 i.val) = true := by
   intro i
   exact block19_0 i.val (Nat.zero_le _) i.isLt
 
-
 def codes23 (i : Nat) : Nat := packedCode 0x0 i
 private def rows23 (i : Nat) := finiteRow 23 4849845 i (codes23 i)
 
-set_option maxRecDepth 4096 in
 private theorem block23_0 : VerifiedRange rows23 0 3 :=
-  verifyBlock rows23 0 3 (by decide +kernel)
+  verifyBlock rows23 0 3
 
 theorem small_prime_23 : ∀ i : Fin 3, finiteRow 23 4849845 i.val (codes23 i.val) = true := by
   intro i
   exact block23_0 i.val (Nat.zero_le _) i.isLt
-
 
 end OMA.EricksonBoundary
 
@@ -1416,8 +1323,7 @@ theorem avoid_by_triangles {p L e d c m : ℕ} (hp : 0 < p) (odd : L%2=1) (hd : 
 end Erickson.TriangleDirections
 
 /-! Exact marked-rectangle and homogeneous-class checks remaining after FiniteTriangle.
-The marked arithmetic comes from @i-qedaudit's parent. The homogeneous
-coloring modes come from @ordinarybob's finite construction, note 1154903. -/
+coloring modes come from 's finite construction, note 1154903. -/
 namespace OMA.EricksonBoundary
 
 structure MarkedCase where
@@ -1499,8 +1405,6 @@ def markedCases : Array MarkedCase := #[
   ⟨840, 420, 9, 93, 0, 2, false, false⟩,
   ⟨841, 421, 9, 93, 1, 2, true, false⟩]
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem marked_cases_checked : ∀ i : Fin 51, markedEntry (markedCases[i.val]!) = true := by
   decide +kernel
 
@@ -1515,19 +1419,6 @@ structure HomogeneousCase where
   tailB : Nat
   between : Nat
 deriving Inhabited
-
-def pickMode (mode count : Nat) : Nat :=
-  if mode=0 then 0 else if mode=1 then min 1 count else count
-
-def homogeneousColors (w : HomogeneousCase) (i j : Nat) : Nat :=
-  1 + pickMode w.innerA (i*(i-1)/2) + pickMode w.tailA i +
-  pickMode w.innerB (j*(j-1)/2) + pickMode w.tailB j + pickMode w.between (i*j)
-
-def homogeneousEntry (w : HomogeneousCase) : Bool :=
-  decide (homogeneousColors w w.a w.b = w.c) &&
-  (List.range (w.a+1)).all fun i =>
-    (List.range (w.b+1)).all fun j =>
-      decide (homogeneousColors w i j ≠ w.m)
 
 def homogeneousCases : Array HomogeneousCase := #[
   ⟨11, 6, 2, 2, 1, 2, 1, 2, 2⟩,
@@ -1550,20 +1441,12 @@ def homogeneousCases : Array HomogeneousCase := #[
   ⟨181, 91, 10, 9, 2, 0, 2, 2, 2⟩,
   ⟨420, 210, 16, 13, 2, 0, 2, 2, 2⟩]
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-theorem homogeneous_cases_checked : ∀ i : Fin 19,
-    homogeneousEntry (homogeneousCases[i.val]!) = true := by decide +kernel
-
-
 end OMA.EricksonBoundary
 
 namespace OMA.EricksonBoundary
 
 /- Every entry of the finite exception list is handled by the signed
 parent's marked construction or one of the explicit two-class palettes. -/
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
 theorem residual_coverage : ∀ i : Fin 70,
     (∃ j : Fin 51, let w := markedCases[j.val]!
        (w.c,w.m) = finiteExceptions[i.val]!) ∨
@@ -1993,117 +1876,78 @@ theorem homogeneous {a b c m : Nat} (g : Modes) (hn : a+b ≤ 2*c)
     have hr : (rightSet U).card ≤ b := by simpa using (Finset.card_le_univ (rightSet U))
     exact ok ⟨_,Nat.lt_succ_of_le hl⟩ ⟨_,Nat.lt_succ_of_le hr⟩
 
-
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_11_6 : ¬ P 11 6 :=
   homogeneous (a := 2) (b := 2) ⟨.shared,.unique,.shared,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_12_6 : ¬ P 12 6 :=
   homogeneous (a := 3) (b := 2) ⟨.shared,.unique,.off,.shared,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_13_7 : ¬ P 13 7 :=
   homogeneous (a := 3) (b := 2) ⟨.unique,.off,.shared,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_14_8 : ¬ P 14 8 :=
   homogeneous (a := 3) (b := 2) ⟨.shared,.unique,.shared,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_20_10 : ¬ P 20 10 :=
   homogeneous (a := 3) (b := 3) ⟨.shared,.unique,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_22_11 : ¬ P 22 11 :=
   homogeneous (a := 5) (b := 3) ⟨.off,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_23_12 : ¬ P 23 12 :=
   homogeneous (a := 4) (b := 3) ⟨.off,.unique,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_24_12 : ¬ P 24 12 :=
   homogeneous (a := 4) (b := 3) ⟨.shared,.unique,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_35_18 : ¬ P 35 18 :=
   homogeneous (a := 5) (b := 3) ⟨.unique,.unique,.shared,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_48_24 : ¬ P 48 24 :=
   homogeneous (a := 6) (b := 4) ⟨.unique,.unique,.shared,.shared,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_60_30 : ¬ P 60 30 :=
   homogeneous (a := 6) (b := 6) ⟨.shared,.shared,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_61_31 : ¬ P 61 31 :=
   homogeneous (a := 11) (b := 2) ⟨.unique,.shared,.shared,.unique,.shared⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_74_38 : ¬ P 74 38 :=
   homogeneous (a := 6) (b := 6) ⟨.unique,.shared,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_109_55 : ¬ P 109 55 :=
   homogeneous (a := 12) (b := 3) ⟨.unique,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_110_56 : ¬ P 110 56 :=
   homogeneous (a := 12) (b := 3) ⟨.unique,.shared,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_168_84 : ¬ P 168 84 :=
   homogeneous (a := 13) (b := 5) ⟨.unique,.unique,.unique,.shared,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_180_90 : ¬ P 180 90 :=
   homogeneous (a := 11) (b := 8) ⟨.unique,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_181_91 : ¬ P 181 91 :=
   homogeneous (a := 10) (b := 9) ⟨.unique,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 12000000 in
 theorem case_420_210 : ¬ P 420 210 :=
   homogeneous (a := 16) (b := 13) ⟨.unique,.off,.unique,.unique,.unique⟩
     (by decide) (by decide) (by decide)

@@ -19,16 +19,6 @@ private def sigmaPE (p : ℕ) : ℕ → ℕ
   | 0 => 1
   | e + 1 => sigmaPE p e + p ^ (e + 1)
 
-private lemma sigmaPE_pos (p e : ℕ) : 0 < sigmaPE p e := by
-  induction e with
-  | zero => simp [sigmaPE]
-  | succ e ih => simp only [sigmaPE]; exact Nat.add_pos_left ih _
-
-private lemma sigmaPE_ge_pow (p e : ℕ) : p ^ e ≤ sigmaPE p e := by
-  cases e with
-  | zero => simp [sigmaPE]
-  | succ e => simp only [sigmaPE]; exact Nat.le_add_left _ _
-
 private lemma sigmaPE_eq_sum (p e : ℕ) :
     sigmaPE p e = ∑ i ∈ Finset.range (e + 1), p ^ i := by
   induction e with
@@ -124,7 +114,6 @@ private lemma sum_divisors_eq_prod_sigmaPE : ∀ (l : List (ℕ × ℕ)),
     rw [sum_divisors_mul_coprime hcop, sum_divisors_prime_pow_eq_sigmaPE hp e,
       sum_divisors_eq_prod_sigmaPE tl htl_primes hpw'.2]
 
-
 private lemma pseudoperfect_of_complement {n : ℕ} (hn : 0 < n)
     (hAb : 2 * n < ∑ d ∈ n.divisors, d)
     {T : Finset ℕ} (hT : T ⊆ n.properDivisors)
@@ -135,9 +124,6 @@ private lemma pseudoperfect_of_complement {n : ℕ} (hn : 0 < n)
   refine ⟨hn, n.properDivisors \ T, Finset.sdiff_subset, ?_⟩
   have hsdiff := Finset.sum_sdiff (f := fun d : ℕ => d) hT
   omega
-
-
-
 
 /- ### Part 2a: verified subset-sum interval lists (from the s156 box files of `bdolan02`) -/
 
@@ -287,12 +273,6 @@ private lemma validIvs_sub {A B : Finset ℕ} {ivs : List (ℕ × ℕ)} (hAB : A
   intro iv hiv t h1 h2
   obtain ⟨T, hT, hs⟩ := h iv hiv t h1 h2
   exact ⟨T, hT.trans hAB, hs⟩
-
-private lemma validIvs_mul {N : ℕ} {ivs : List (ℕ × ℕ)} (hv : ValidIvs N.divisors ivs) {m : ℕ}
-    (hm : m ≠ 0) : ValidIvs (N * m).divisors ivs := by
-  by_cases hN0 : N = 0
-  · rw [hN0, zero_mul]; rw [hN0] at hv; exact hv
-  · exact validIvs_sub (Nat.divisors_subset_of_dvd (mul_ne_zero hN0 hm) (dvd_mul_right N m)) hv
 
 /- ### Part 2: products over factor lists, the search and its soundness (s165) -/
 
@@ -1076,9 +1056,9 @@ private lemma go_sound : ∀ k, Sound (go k) k
 
 private lemma run_sound {k : ℕ} {fs : List (ℕ × ℕ)} {N S start U : ℕ} {dl : List ℕ}
     {ws : List (List ℕ)} {ivs : List (ℕ × ℕ)} (h : (go k fs N S start U ivs ws).isSome = true)
-    (hI : subsetSumIvs dl = ivs) (hdl : nodupBool dl = true) (hdv : dl.all (fun d => decide (N % d = 0)) = true)
-    (hN : N = pp fs) (hS : S = ps fs) (hpos : ∀ x ∈ fs, 0 < x.2) (hodd : start % 2 = 1)
-    (h3 : 3 ≤ start) (hN0 : 0 < N) : Ext fs start U k := by
+    (hI : subsetSumIvs dl = ivs) (hdl : nodupBool dl = true := by decide +kernel) (hdv : dl.all (fun d => decide (N % d = 0)) = true := by decide +kernel)
+    (hN : N = pp fs := by decide +kernel) (hS : S = ps fs := by decide +kernel) (hpos : ∀ x ∈ fs, 0 < x.2 := by decide) (hodd : start % 2 = 1 := by decide)
+    (h3 : 3 ≤ start := by decide) (hN0 : 0 < N := by norm_num) : Ext fs start U k := by
   obtain ⟨ws', h'⟩ := Option.isSome_iff_exists.mp h
   have hv : ValidIvs N.divisors ivs := by
     rw [← hI]
@@ -1101,10 +1081,10 @@ theorem ext_split {fs : List (ℕ × ℕ)} {s m U k : ℕ} (h1 : Ext fs s m k) (
       simp only [List.foldr_cons, F] at hF ⊢
       exact ⟨by omega, hF.2⟩
 
-theorem ext_peel {fs : List (ℕ × ℕ)} {s U k p E : ℕ} (hp : p.Prime) (hodd : p % 2 = 1)
+theorem ext_peel {fs : List (ℕ × ℕ)} {s U k p E : ℕ}
     (h1 : Ext fs s p (k + 1)) (h2 : Ext fs (p + 2) U (k + 1))
-    (h3 : ∀ e, 0 < e → e ≤ E → Ext (fs ++ [(p, e)]) (p + 2) 0 k)
-    (hE : 10 ^ 21 ≤ pp fs * p ^ (E + 1) * (p + 2) ^ k) : Ext fs s U (k + 1) := by
+    (h3 : ∀ e, 0 < e → e ≤ E → Ext (fs ++ [(p, e)]) (p + 2) 0 k) (hp : p.Prime := by norm_num) (hodd : p % 2 = 1 := by decide)
+    (hE : 10 ^ 21 ≤ pp fs * p ^ (E + 1) * (p + 2) ^ k := by decide) : Ext fs s U (k + 1) := by
   intro ys hU hF hlen hpr hpw hlt hW hD
   rcases ys with _ | ⟨⟨q, a⟩, ys⟩
   · simp at hlen
@@ -1151,9 +1131,9 @@ theorem ext_all_e {fs : List (ℕ × ℕ)} {p s U k E : ℕ} (hp : 0 < p)
   have h8 : pp fs * (p ^ e * 1) * pp ys = pp fs * p ^ e * pp ys := by ring
   exact lt_irrefl _ (lt_of_le_of_lt (hE.trans (h7.trans h8.symm.le)) hlt)
 
-theorem ext_peel' {fs : List (ℕ × ℕ)} {s U k p : ℕ} (hodd : p % 2 = 1)
+theorem ext_peel' {fs : List (ℕ × ℕ)} {s U k p : ℕ}
     (h1 : Ext fs s p (k + 1)) (h2 : Ext fs (p + 2) U (k + 1))
-    (h3 : ∀ e, 0 < e → Ext (fs ++ [(p, e)]) (p + 2) 0 k) : Ext fs s U (k + 1) := by
+    (h3 : ∀ e, 0 < e → Ext (fs ++ [(p, e)]) (p + 2) 0 k) (hodd : p % 2 = 1 := by decide) : Ext fs s U (k + 1) := by
   intro ys hU hF hlen hpr hpw hlt hW hD
   rcases ys with _ | ⟨⟨q, a⟩, ys⟩
   · simp at hlen
@@ -1171,7 +1151,6 @@ theorem ext_peel' {fs : List (ℕ × ℕ)} {s U k p : ℕ} (hodd : p % 2 = 1)
     refine h2 _ hU ?_ hlen hpr hpw hlt hW hD
     simp only [List.foldr_cons, F]
     exact ⟨hge, h2q, hqp, hqodd, ha, hF'⟩
-
 
 private def Closes (slots : List (ℕ × ℕ × Bool)) (next remaining bound : ℕ) : Prop :=
   ∀ xs ys : List (ℕ × ℕ),
@@ -1204,530 +1183,530 @@ private def Facts : Prop :=
 
 private def c_w0 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 1)] 13518733095 27010234368 369 993 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w0 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 1)] 369 993 2 :=
-  run_sound c_w0.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w0.down iv0.down
 
 private def c_w1 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 2)] 4961375045865 9912829410432 369 993 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w1 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 2)] 369 993 2 :=
-  run_sound c_w1.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w1.down iv0.down
 
 private def c_w2 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 3)] 1820824641832455 3638008467025920 369 993 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w2 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 3)] 369 993 2 :=
-  run_sound c_w2.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w2.down iv0.down
 
 private def c_w3 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 1)] 13739747805 27450618624 375 951 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w3 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 1)] 375 951 2 :=
-  run_sound c_w3.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w3.down iv0.down
 
 private def c_w4 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 2)] 5124925931265 10239154144128 375 951 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w4 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 2)] 375 951 2 :=
-  run_sound c_w4.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w4.down iv0.down
 
 private def c_w5 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 3)] 1911597372361845 3819204569157120 375 951 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w5 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 3)] 375 951 2 :=
-  run_sound c_w5.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w5.down iv0.down
 
 private def c_w6 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 1)] 13960762515 27891002880 381 915 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w6 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 1)] 381 915 2 :=
-  run_sound c_w6.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w6.down iv0.down
 
 private def c_w7 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 2)] 5291128993185 10570763488896 381 915 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w7 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 2)] 381 915 2 :=
-  run_sound c_w7.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w7.down iv0.down
 
 private def c_w8 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 3)] 2005337888417115 4006319435688960 381 915 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w8 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 3)] 381 915 2 :=
-  run_sound c_w8.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w8.down iv0.down
 
 private def c_w9 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 36835785 73397376 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w9 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 349 349 3 :=
-  run_sound c_w9.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w9.down iv0.down
 
 private def c_w10 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 36835785 73397376 351 353 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w10 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 351 353 3 :=
-  run_sound c_w10.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w10.down iv0.down
 
 private def c_w11 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 36835785 73397376 355 359 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w11 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 355 359 3 :=
-  run_sound c_w11.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w11.down iv0.down
 
 private def c_w12 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 36835785 73397376 361 367 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w12 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 361 367 3 :=
-  run_sound c_w12.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w12.down iv0.down
 
 private def c_w13 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 36835785 73397376 369 373 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w13 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 369 373 3 :=
-  run_sound c_w13.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w13.down iv0.down
 
 private def c_w14 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 36835785 73397376 375 379 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w14 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 375 379 3 :=
-  run_sound c_w14.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w14.down iv0.down
 
 private def c_w15 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 36835785 73397376 381 381 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w15 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 381 381 3 :=
-  run_sound c_w15.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w15.down iv0.down
 
 private def c_w16 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (367, 1)] 4691000383965 9372628941312 369 993 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w16 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (367, 1)] 369 993 2 :=
-  run_sound c_w16.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w16.down iv0.down
 
 private def c_w17 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (367, 2)] 1721597140915155 3439780290561888 369 993 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w17 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (367, 2)] 369 993 2 :=
-  run_sound c_w17.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w17.down iv0.down
 
 private def c_w18 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (373, 1)] 4767692488335 9525443543616 375 951 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w18 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (373, 1)] 375 951 2 :=
-  run_sound c_w18.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w18.down iv0.down
 
 private def c_w19 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (373, 2)] 1778349298148955 3553015910869152 375 951 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w19 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (373, 2)] 375 951 2 :=
-  run_sound c_w19.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w19.down iv0.down
 
 private def c_w20 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (379, 1)] 4844384592705 9678258145920 381 915 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w20 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (379, 1)] 381 915 2 :=
-  run_sound c_w20.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w20.down iv0.down
 
 private def c_w21 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (379, 2)] 1836021760635195 3668085306404064 381 915 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w21 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (379, 2)] 381 915 2 :=
-  run_sound c_w21.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w21.down iv0.down
 
 private def c_w22 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 12782017395 25469100384 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w22 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 349 349 3 :=
-  run_sound c_w22.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w22.down iv0.down
 
 private def c_w23 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 12782017395 25469100384 351 353 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w23 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 351 353 3 :=
-  run_sound c_w23.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w23.down iv0.down
 
 private def c_w24 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 12782017395 25469100384 355 359 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w24 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 355 359 3 :=
-  run_sound c_w24.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w24.down iv0.down
 
 private def c_w25 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 12782017395 25469100384 361 367 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w25 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 361 367 3 :=
-  run_sound c_w25.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w25.down iv0.down
 
 private def c_w26 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 12782017395 25469100384 369 373 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w26 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 369 373 3 :=
-  run_sound c_w26.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w26.down iv0.down
 
 private def c_w27 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 12782017395 25469100384 375 379 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w27 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 375 379 3 :=
-  run_sound c_w27.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w27.down iv0.down
 
 private def c_w28 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 12782017395 25469100384 381 381 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w28 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 381 381 3 :=
-  run_sound c_w28.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w28.down iv0.down
 
 private def c_w29 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (367, 1)] 1627777133235855 3252302320250880 369 993 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w29 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (367, 1)] 369 993 2 :=
-  run_sound c_w29.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w29.down iv0.down
 
 private def c_w30 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (373, 1)] 1654389293452245 3305328988515840 375 951 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w30 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (373, 1)] 375 951 2 :=
-  run_sound c_w30.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w30.down iv0.down
 
 private def c_w31 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (379, 1)] 1681001453668635 3358355656780800 381 915 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w31 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (379, 1)] 381 915 2 :=
-  run_sound c_w31.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w31.down iv0.down
 
 private def c_w32 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 4435360036065 8837778044160 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w32 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 349 349 3 :=
-  run_sound c_w32.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w32.down iv0.down
 
 private def c_w33 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 4435360036065 8837778044160 351 353 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w33 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 351 353 3 :=
-  run_sound c_w33.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w33.down iv0.down
 
 private def c_w34 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 4435360036065 8837778044160 355 359 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w34 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 355 359 3 :=
-  run_sound c_w34.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w34.down iv0.down
 
 private def c_w35 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 4435360036065 8837778044160 361 367 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w35 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 361 367 3 :=
-  run_sound c_w35.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w35.down iv0.down
 
 private def c_w36 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 4435360036065 8837778044160 369 373 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w36 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 369 373 3 :=
-  run_sound c_w36.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w36.down iv0.down
 
 private def c_w37 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 4435360036065 8837778044160 375 379 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w37 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 375 379 3 :=
-  run_sound c_w37.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w37.down iv0.down
 
 private def c_w38 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 4435360036065 8837778044160 381 381 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w38 : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 381 381 3 :=
-  run_sound c_w38.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w38.down iv0.down
 
 private def c_w39 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (337, 1)] 106155 210912 339 347 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w39 : Ext [(3, 2), (5, 1), (7, 1), (337, 1)] 339 347 4 :=
-  run_sound c_w39.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w39.down iv0.down
 
 private def c_w40 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (337, 1)] 106155 210912 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w40 : Ext [(3, 2), (5, 1), (7, 1), (337, 1)] 349 349 4 :=
-  run_sound c_w40.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w40.down iv0.down
 
 private def iv_w41 : PLift (subsetSumIvs [4555813053015, 1518604351005, 911162610603, 650830436145, 506201450335, 303720870201, 216943478715, 130166087229, 101240290067, 72314492905, 43388695743, 14462898581, 13518733095, 13129144245, 12413659545, 4506244365, 4376381415, 4137886515, 2703746619, 2625828849, 2482731909, 1931247585, 1875592035, 1773379935, 1502081455, 1458793805, 1379295505, 901248873, 875276283, 827577303, 643749195, 625197345, 591126645, 386249517, 375118407, 354675987, 300416291, 291758761, 275859101, 214583065, 208399115, 197042215, 128749839, 125039469, 118225329, 42916613, 41679823, 40114935, 39408443, 38958885, 36835785, 35774235, 13371645, 12986295, 12278595, 11924745, 8022987, 7791777, 7367157, 7154847, 5730705, 5565555, 5262255, 5110605, 4457215, 4328765, 4092865, 3974915, 2674329, 2597259, 2455719, 2384949, 1910235, 1855185, 1754085, 1703535, 1146141, 1113111, 1052451, 1022121, 891443, 865753, 818573, 794983, 636745, 618395, 584695, 567845, 382047, 371037, 350817, 340707, 127349, 123679, 116939, 115605, 113569, 109305, 106155, 38535, 36435, 35385, 23121, 21861, 21231, 16515, 15615, 15165, 12845, 12145, 11795, 7707, 7287, 7077, 5505, 5205, 5055, 3303, 3123, 3033, 2569, 2429, 2359, 1835, 1735, 1685, 1101, 1041, 1011, 367, 347, 337, 315, 105, 63, 45, 35, 21, 15, 9, 7, 5, 3, 1] = [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)]) := ⟨by decide +kernel⟩
 private def c_w41_0 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 369 1001 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_0 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 369 1001 2 :=
-  run_sound c_w41_0.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_0.down iv_w41.down
 private def c_w41_1 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1001 1101 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_1 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1001 1101 2 :=
-  run_sound c_w41_1.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_1.down iv_w41.down
 private def c_w41_2 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1101 1201 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_2 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1101 1201 2 :=
-  run_sound c_w41_2.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_2.down iv_w41.down
 private def c_w41_3 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1201 1301 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_3 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1201 1301 2 :=
-  run_sound c_w41_3.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_3.down iv_w41.down
 private def c_w41_4 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1301 1401 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_4 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1301 1401 2 :=
-  run_sound c_w41_4.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_4.down iv_w41.down
 private def c_w41_5 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1401 1501 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_5 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1401 1501 2 :=
-  run_sound c_w41_5.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_5.down iv_w41.down
 private def c_w41_6 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1501 1601 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_6 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1501 1601 2 :=
-  run_sound c_w41_6.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_6.down iv_w41.down
 private def c_w41_7 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1601 1701 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_7 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1601 1701 2 :=
-  run_sound c_w41_7.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_7.down iv_w41.down
 private def c_w41_8 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1701 1801 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_8 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1701 1801 2 :=
-  run_sound c_w41_8.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_8.down iv_w41.down
 private def c_w41_9 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1801 1901 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_9 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1801 1901 2 :=
-  run_sound c_w41_9.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_9.down iv_w41.down
 private def c_w41_10 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 1901 2001 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_10 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 1901 2001 2 :=
-  run_sound c_w41_10.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_10.down iv_w41.down
 private def c_w41_11 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 4555813053015 9102528893952 2001 0 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4546715840619), (4546715840621, 4546715840622), (4546715840628, 4546715840629), (4546715840631, 4546715840934), (4546715840936, 4546715840937), (4555813053015, 4555813053016), (4555813053018, 4555813053321), (4555813053323, 4555813053324), (4555813053330, 4555813053331), (4555813053333, 9102528893634), (9102528893636, 9102528893637), (9102528893643, 9102528893644), (9102528893646, 9102528893949), (9102528893951, 9102528893952)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w41_11 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 2001 0 2 :=
-  run_sound c_w41_11.down iv_w41.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w41_11.down iv_w41.down
 private lemma w41 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 1)] 369 0 2 :=
   (ext_split w41_0 (ext_split w41_1 (ext_split w41_2 (ext_split w41_3 (ext_split w41_4 (ext_split w41_5 (ext_split w41_6 (ext_split w41_7 (ext_split w41_8 (ext_split w41_9 (ext_split w41_10 w41_11)))))))))))
 
 private def c_w42 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 2)] 1671983390456505 3340652839213248 369 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w42 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (367, 2)] 369 0 2 :=
-  run_sound c_w42.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w42.down iv0.down
 
 private def iv_w43 : PLift (subsetSumIvs [4630295010285, 1543431670095, 926059002057, 661470715755, 514477223365, 308686334019, 220490238585, 132294143151, 102895444673, 73496746195, 44098047717, 14699349239, 13739747805, 13343789655, 12413659545, 4579915935, 4447929885, 4137886515, 2747949561, 2668757931, 2482731909, 1962821115, 1906255665, 1773379935, 1526638645, 1482643295, 1379295505, 915983187, 889585977, 827577303, 654273705, 635418555, 591126645, 392564223, 381251133, 354675987, 305327729, 296528659, 275859101, 218091235, 211806185, 197042215, 130854741, 127083711, 118225329, 43618247, 42361237, 40770765, 39595815, 39408443, 36835785, 35774235, 13590255, 13198605, 12278595, 11924745, 8154153, 7919163, 7367157, 7154847, 5824395, 5656545, 5262255, 5110605, 4530085, 4399535, 4092865, 3974915, 2718051, 2639721, 2455719, 2384949, 1941465, 1885515, 1754085, 1703535, 1164879, 1131309, 1052451, 1022121, 906017, 879907, 818573, 794983, 647155, 628505, 584695, 567845, 388293, 377103, 350817, 340707, 129431, 125701, 117495, 116939, 113569, 109305, 106155, 39165, 36435, 35385, 23499, 21861, 21231, 16785, 15615, 15165, 13055, 12145, 11795, 7833, 7287, 7077, 5595, 5205, 5055, 3357, 3123, 3033, 2611, 2429, 2359, 1865, 1735, 1685, 1119, 1041, 1011, 373, 347, 337, 315, 105, 63, 45, 35, 21, 15, 9, 7, 5, 3, 1] = [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)]) := ⟨by decide +kernel⟩
 private def c_w43_0 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 375 1001 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_0 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 375 1001 2 :=
-  run_sound c_w43_0.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_0.down iv_w43.down
 private def c_w43_1 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1001 1101 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_1 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1001 1101 2 :=
-  run_sound c_w43_1.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_1.down iv_w43.down
 private def c_w43_2 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1101 1201 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_2 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1101 1201 2 :=
-  run_sound c_w43_2.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_2.down iv_w43.down
 private def c_w43_3 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1201 1301 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_3 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1201 1301 2 :=
-  run_sound c_w43_3.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_3.down iv_w43.down
 private def c_w43_4 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1301 1401 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_4 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1301 1401 2 :=
-  run_sound c_w43_4.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_4.down iv_w43.down
 private def c_w43_5 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1401 1501 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_5 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1401 1501 2 :=
-  run_sound c_w43_5.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_5.down iv_w43.down
 private def c_w43_6 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1501 1601 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_6 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1501 1601 2 :=
-  run_sound c_w43_6.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_6.down iv_w43.down
 private def c_w43_7 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1601 1701 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_7 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1601 1701 2 :=
-  run_sound c_w43_7.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_7.down iv_w43.down
 private def c_w43_8 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1701 1801 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_8 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1701 1801 2 :=
-  run_sound c_w43_8.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_8.down iv_w43.down
 private def c_w43_9 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1801 1901 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_9 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1801 1901 2 :=
-  run_sound c_w43_9.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_9.down iv_w43.down
 private def c_w43_10 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 1901 2001 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_10 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 1901 2001 2 :=
-  run_sound c_w43_10.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_10.down iv_w43.down
 private def c_w43_11 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 4630295010285 9250939691136 2001 0 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4620644680533), (4620644680535, 4620644680536), (4620644680542, 4620644680543), (4620644680545, 4620644680848), (4620644680850, 4620644680851), (4630295010285, 4630295010286), (4630295010288, 4630295010591), (4630295010593, 4630295010594), (4630295010600, 4630295010601), (4630295010603, 9250939690818), (9250939690820, 9250939690821), (9250939690827, 9250939690828), (9250939690830, 9250939691133), (9250939691135, 9250939691136)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w43_11 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 2001 0 2 :=
-  run_sound c_w43_11.down iv_w43.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w43_11.down iv_w43.down
 private lemma w43 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 1)] 375 0 2 :=
   (ext_split w43_0 (ext_split w43_1 (ext_split w43_2 (ext_split w43_3 (ext_split w43_4 (ext_split w43_5 (ext_split w43_6 (ext_split w43_7 (ext_split w43_8 (ext_split w43_9 (ext_split w43_10 w43_11)))))))))))
 
 private def c_w44 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 2)] 1727100038836305 3450625239926592 375 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w44 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (373, 2)] 375 0 2 :=
-  run_sound c_w44.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w44.down iv0.down
 
 private def iv_w45 : PLift (subsetSumIvs [4704776967555, 1568258989185, 940955393511, 672110995365, 522752996395, 313651797837, 224036998455, 134422199073, 104550599279, 74678999485, 44807399691, 14935799897, 13960762515, 13558435065, 12413659545, 4653587505, 4519478355, 4137886515, 2792152503, 2711687013, 2482731909, 1994394645, 1936919295, 1773379935, 1551195835, 1506492785, 1379295505, 930717501, 903895671, 827577303, 664798215, 645639765, 591126645, 398878929, 387383859, 354675987, 310239167, 301298557, 275859101, 221599405, 215213255, 197042215, 132959643, 129127953, 118225329, 44319881, 43042651, 41426595, 40232745, 39408443, 36835785, 35774235, 13808865, 13410915, 12278595, 11924745, 8285319, 8046549, 7367157, 7154847, 5918085, 5747535, 5262255, 5110605, 4602955, 4470305, 4092865, 3974915, 2761773, 2682183, 2455719, 2384949, 1972695, 1915845, 1754085, 1703535, 1183617, 1149507, 1052451, 1022121, 920591, 894061, 818573, 794983, 657565, 638615, 584695, 567845, 394539, 383169, 350817, 340707, 131513, 127723, 119385, 116939, 113569, 109305, 106155, 39795, 36435, 35385, 23877, 21861, 21231, 17055, 15615, 15165, 13265, 12145, 11795, 7959, 7287, 7077, 5685, 5205, 5055, 3411, 3123, 3033, 2653, 2429, 2359, 1895, 1735, 1685, 1137, 1041, 1011, 379, 347, 337, 315, 105, 63, 45, 35, 21, 15, 9, 7, 5, 3, 1] = [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)]) := ⟨by decide +kernel⟩
 private def c_w45_0 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 381 1001 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_0 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 381 1001 2 :=
-  run_sound c_w45_0.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_0.down iv_w45.down
 private def c_w45_1 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1001 1101 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_1 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1001 1101 2 :=
-  run_sound c_w45_1.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_1.down iv_w45.down
 private def c_w45_2 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1101 1201 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_2 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1101 1201 2 :=
-  run_sound c_w45_2.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_2.down iv_w45.down
 private def c_w45_3 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1201 1301 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_3 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1201 1301 2 :=
-  run_sound c_w45_3.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_3.down iv_w45.down
 private def c_w45_4 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1301 1401 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_4 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1301 1401 2 :=
-  run_sound c_w45_4.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_4.down iv_w45.down
 private def c_w45_5 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1401 1501 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_5 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1401 1501 2 :=
-  run_sound c_w45_5.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_5.down iv_w45.down
 private def c_w45_6 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1501 1601 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_6 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1501 1601 2 :=
-  run_sound c_w45_6.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_6.down iv_w45.down
 private def c_w45_7 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1601 1701 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_7 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1601 1701 2 :=
-  run_sound c_w45_7.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_7.down iv_w45.down
 private def c_w45_8 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1701 1801 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_8 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1701 1801 2 :=
-  run_sound c_w45_8.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_8.down iv_w45.down
 private def c_w45_9 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1801 1901 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_9 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1801 1901 2 :=
-  run_sound c_w45_9.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_9.down iv_w45.down
 private def c_w45_10 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 1901 2001 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_10 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 1901 2001 2 :=
-  run_sound c_w45_10.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_10.down iv_w45.down
 private def c_w45_11 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 4704776967555 9399350488320 2001 0 [(0, 1), (3, 306), (308, 309), (315, 316), (318, 4694573520447), (4694573520449, 4694573520450), (4694573520456, 4694573520457), (4694573520459, 4694573520762), (4694573520764, 4694573520765), (4704776967555, 4704776967556), (4704776967558, 4704776967861), (4704776967863, 4704776967864), (4704776967870, 4704776967871), (4704776967873, 9399350488002), (9399350488004, 9399350488005), (9399350488011, 9399350488012), (9399350488014, 9399350488317), (9399350488319, 9399350488320)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w45_11 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 2001 0 2 :=
-  run_sound c_w45_11.down iv_w45.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w45_11.down iv_w45.down
 private lemma w45 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 1)] 381 0 2 :=
   (ext_split w45_0 (ext_split w45_1 (ext_split w45_2 (ext_split w45_3 (ext_split w45_4 (ext_split w45_5 (ext_split w45_6 (ext_split w45_7 (ext_split w45_8 (ext_split w45_9 (ext_split w45_10 w45_11)))))))))))
 
 private def c_w46 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 2)] 1783110470703345 3562378570206144 381 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w46 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (379, 2)] 381 0 2 :=
-  run_sound c_w46.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w46.down iv0.down
 
 private def c_w47 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 12413659545 24735132864 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w47 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 349 349 3 :=
-  run_sound c_w47.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w47.down iv0.down
 
 private def c_w48 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 12413659545 24735132864 351 353 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w48 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 351 353 3 :=
-  run_sound c_w48.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w48.down iv0.down
 
 private def c_w49 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 12413659545 24735132864 355 359 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w49 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 355 359 3 :=
-  run_sound c_w49.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w49.down iv0.down
 
 private def c_w50 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 12413659545 24735132864 361 367 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w50 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 361 367 3 :=
-  run_sound c_w50.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w50.down iv0.down
 
 private def c_w51 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 12413659545 24735132864 369 373 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w51 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 369 373 3 :=
-  run_sound c_w51.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w51.down iv0.down
 
 private def c_w52 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 12413659545 24735132864 375 379 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w52 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 375 379 3 :=
-  run_sound c_w52.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w52.down iv0.down
 
 private def c_w53 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 12413659545 24735132864 381 381 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w53 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 381 381 3 :=
-  run_sound c_w53.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w53.down iv0.down
 
 private def c_w54 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (367, 1)] 1580867129396205 3158603682893568 369 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w54 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (367, 1)] 369 0 2 :=
-  run_sound c_w54.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w54.down iv0.down
 
 private def c_w55 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (373, 1)] 1606712368568895 3210102655984224 375 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w55 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (373, 1)] 375 0 2 :=
-  run_sound c_w55.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w55.down iv0.down
 
 private def c_w56 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (379, 1)] 1632557607741585 3261601629074880 381 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w56 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (379, 1)] 381 0 2 :=
-  run_sound c_w56.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w56.down iv0.down
 
 private def c_w57 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 4307539862115 8583162181776 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w57 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 349 349 3 :=
-  run_sound c_w57.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w57.down iv0.down
 
 private def c_w58 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 4307539862115 8583162181776 351 353 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w58 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 351 353 3 :=
-  run_sound c_w58.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w58.down iv0.down
 
 private def c_w59 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 4307539862115 8583162181776 355 359 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w59 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 355 359 3 :=
-  run_sound c_w59.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w59.down iv0.down
 
 private def c_w60 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 4307539862115 8583162181776 361 367 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w60 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 361 367 3 :=
-  run_sound c_w60.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w60.down iv0.down
 
 private def c_w61 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 4307539862115 8583162181776 369 373 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w61 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 369 373 3 :=
-  run_sound c_w61.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w61.down iv0.down
 
 private def c_w62 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 4307539862115 8583162181776 375 379 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w62 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 375 379 3 :=
-  run_sound c_w62.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w62.down iv0.down
 
 private def c_w63 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 4307539862115 8583162181776 381 381 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w63 : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 381 381 3 :=
-  run_sound c_w63.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w63.down iv0.down
 
 private def c_w64 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (337, 2)] 35774235 71077968 339 347 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w64 : Ext [(3, 2), (5, 1), (7, 1), (337, 2)] 339 347 4 :=
-  run_sound c_w64.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w64.down iv0.down
 
 private def c_w65 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (337, 2)] 35774235 71077968 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w65 : Ext [(3, 2), (5, 1), (7, 1), (337, 2)] 349 349 4 :=
-  run_sound c_w65.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w65.down iv0.down
 
 private def c_w66 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (367, 1)] 1535308998866055 3067552317173760 369 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w66 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (367, 1)] 369 0 2 :=
-  run_sound c_w66.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w66.down iv0.down
 
 private def c_w67 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (373, 1)] 1560409418466045 3117566757127680 375 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w67 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (373, 1)] 375 0 2 :=
-  run_sound c_w67.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w67.down iv0.down
 
 private def c_w68 : PLift ((go 2 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (379, 1)] 1585509838066035 3167581197081600 381 0 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w68 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (379, 1)] 381 0 2 :=
-  run_sound c_w68.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w68.down iv0.down
 
 private def c_w69 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 4183403266665 8335739992320 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w69 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 349 349 3 :=
-  run_sound c_w69.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w69.down iv0.down
 
 private def c_w70 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 4183403266665 8335739992320 351 353 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w70 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 351 353 3 :=
-  run_sound c_w70.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w70.down iv0.down
 
 private def c_w71 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 4183403266665 8335739992320 355 359 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w71 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 355 359 3 :=
-  run_sound c_w71.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w71.down iv0.down
 
 private def c_w72 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 4183403266665 8335739992320 361 367 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w72 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 361 367 3 :=
-  run_sound c_w72.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w72.down iv0.down
 
 private def c_w73 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 4183403266665 8335739992320 369 373 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w73 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 369 373 3 :=
-  run_sound c_w73.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w73.down iv0.down
 
 private def c_w74 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 4183403266665 8335739992320 375 379 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w74 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 375 379 3 :=
-  run_sound c_w74.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w74.down iv0.down
 
 private def c_w75 : PLift ((go 3 [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 4183403266665 8335739992320 381 381 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w75 : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 381 381 3 :=
-  run_sound c_w75.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w75.down iv0.down
 
 private def c_w76 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (337, 3)] 12055917195 23953275840 339 347 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w76 : Ext [(3, 2), (5, 1), (7, 1), (337, 3)] 339 347 4 :=
-  run_sound c_w76.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w76.down iv0.down
 
 private def c_w77 : PLift ((go 4 [(3, 2), (5, 1), (7, 1), (337, 3)] 12055917195 23953275840 349 349 [(0, 0)] []).isSome = true) := ⟨by decide +kernel⟩
 private lemma w77 : Ext [(3, 2), (5, 1), (7, 1), (337, 3)] 349 349 4 :=
-  run_sound c_w77.down iv0.down (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide) (by decide) (by decide) (by norm_num)
+  run_sound c_w77.down iv0.down
 
 private lemma B_1_1 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)] 349 0 3 :=
-  ext_peel' (p := 349) (by decide) w9
-    (ext_peel' (p := 353) (by decide) w10
-      (ext_peel' (p := 359) (by decide) w11
+  ext_peel' (p := 349) w9
+    (ext_peel' (p := 353) w10
+      (ext_peel' (p := 359) w11
         (ext_split
-          (ext_peel (p := 367) (E := 3) (by norm_num) (by decide) w12
-            (ext_peel (p := 373) (E := 3) (by norm_num) (by decide) w13
-              (ext_peel (p := 379) (E := 3) (by norm_num) (by decide) w14 w15
-                (fun c hc0 hcE => by interval_cases c; exacts [ext_split w6 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 1)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w7 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 2)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w8 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 3)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
-              (fun c hc0 hcE => by interval_cases c; exacts [ext_split w3 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 1)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w4 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 2)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w5 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 3)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
-            (fun c hc0 hcE => by interval_cases c; exacts [ext_split w0 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 1)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w1 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 2)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w2 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 3)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
+          (ext_peel (p := 367) (E := 3) w12
+            (ext_peel (p := 373) (E := 3) w13
+              (ext_peel (p := 379) (E := 3) w14 w15
+                (fun c hc0 hcE => by interval_cases c; exacts [ext_split w6 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 1)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w7 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 2)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w8 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (379, 3)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
+              (fun c hc0 hcE => by interval_cases c; exacts [ext_split w3 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 1)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w4 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 2)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w5 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (373, 3)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
+            (fun c hc0 hcE => by interval_cases c; exacts [ext_split w0 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 1)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w1 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 2)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w2 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (367, 3)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
           (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1)]) hf.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))
         (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (359, c)]) hf.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
       (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (353, c)]) hf.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
     (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 1), (349, c)]) hf.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))))
 
 private lemma B_1_2 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)] 349 0 3 :=
-  ext_peel' (p := 349) (by decide) w22
-    (ext_peel' (p := 353) (by decide) w23
-      (ext_peel' (p := 359) (by decide) w24
+  ext_peel' (p := 349) w22
+    (ext_peel' (p := 353) w23
+      (ext_peel' (p := 359) w24
         (ext_split
-          (ext_peel (p := 367) (E := 2) (by norm_num) (by decide) w25
-            (ext_peel (p := 373) (E := 2) (by norm_num) (by decide) w26
-              (ext_peel (p := 379) (E := 2) (by norm_num) (by decide) w27 w28
-                (fun c hc0 hcE => by interval_cases c; exacts [ext_split w20 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (379, 1)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w21 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (379, 2)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
-              (fun c hc0 hcE => by interval_cases c; exacts [ext_split w18 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (373, 1)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w19 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (373, 2)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
-            (fun c hc0 hcE => by interval_cases c; exacts [ext_split w16 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (367, 1)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w17 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (367, 2)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
+          (ext_peel (p := 367) (E := 2) w25
+            (ext_peel (p := 373) (E := 2) w26
+              (ext_peel (p := 379) (E := 2) w27 w28
+                (fun c hc0 hcE => by interval_cases c; exacts [ext_split w20 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (379, 1)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w21 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (379, 2)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
+              (fun c hc0 hcE => by interval_cases c; exacts [ext_split w18 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (373, 1)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w19 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (373, 2)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
+            (fun c hc0 hcE => by interval_cases c; exacts [ext_split w16 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (367, 1)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))), ext_split w17 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (367, 2)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
           (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2)]) hf.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))
         (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (359, c)]) hf.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
       (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (353, c)]) hf.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
     (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 2), (349, c)]) hf.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))))
 
 private lemma B_1_3 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)] 349 0 3 :=
-  ext_peel' (p := 349) (by decide) w32
-    (ext_peel' (p := 353) (by decide) w33
-      (ext_peel' (p := 359) (by decide) w34
+  ext_peel' (p := 349) w32
+    (ext_peel' (p := 353) w33
+      (ext_peel' (p := 359) w34
         (ext_split
-          (ext_peel (p := 367) (E := 1) (by norm_num) (by decide) w35
-            (ext_peel (p := 373) (E := 1) (by norm_num) (by decide) w36
-              (ext_peel (p := 379) (E := 1) (by norm_num) (by decide) w37 w38
-                (fun c hc0 hcE => by interval_cases c; exacts [ext_split w31 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (379, 1)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
-              (fun c hc0 hcE => by interval_cases c; exacts [ext_split w30 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (373, 1)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
-            (fun c hc0 hcE => by interval_cases c; exacts [ext_split w29 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (367, 1)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]) (by decide))
+          (ext_peel (p := 367) (E := 1) w35
+            (ext_peel (p := 373) (E := 1) w36
+              (ext_peel (p := 379) (E := 1) w37 w38
+                (fun c hc0 hcE => by interval_cases c; exacts [ext_split w31 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (379, 1)]) hf.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
+              (fun c hc0 hcE => by interval_cases c; exacts [ext_split w30 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (373, 1)]) hf.2.2.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
+            (fun c hc0 hcE => by interval_cases c; exacts [ext_split w29 (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (367, 1)]) hf.2.2.2.2.2.2.2 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))]))
           (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3)]) hf.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))
         (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (359, c)]) hf.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
       (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (353, c)]) hf.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
     (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1), (347, 3), (349, c)]) hf.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))))
 
 private lemma A_1 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 1)] 339 0 4 :=
-  ext_split (ext_peel (p := 347) (E := 3) (by norm_num) (by decide) w39 w40 (fun e he0 heE => by interval_cases e; exacts [B_1_1 hf, B_1_2 hf, B_1_3 hf]) (by decide))
+  ext_split (ext_peel (p := 347) (E := 3) w39 w40 (fun e he0 heE => by interval_cases e; exacts [B_1_1 hf, B_1_2 hf, B_1_3 hf]))
     (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 1)]) hf.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))
 
 private lemma B_2_1 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)] 349 0 3 :=
-  ext_peel' (p := 349) (by decide) w47
-    (ext_peel' (p := 353) (by decide) w48
-      (ext_peel' (p := 359) (by decide) w49
+  ext_peel' (p := 349) w47
+    (ext_peel' (p := 353) w48
+      (ext_peel' (p := 359) w49
         (ext_split
-          (ext_peel (p := 367) (E := 2) (by norm_num) (by decide) w50
-            (ext_peel (p := 373) (E := 2) (by norm_num) (by decide) w51
-              (ext_peel (p := 379) (E := 2) (by norm_num) (by decide) w52 w53
-                (fun c hc0 hcE => by interval_cases c; exacts [w45, w46]) (by decide))
-              (fun c hc0 hcE => by interval_cases c; exacts [w43, w44]) (by decide))
-            (fun c hc0 hcE => by interval_cases c; exacts [w41, w42]) (by decide))
+          (ext_peel (p := 367) (E := 2) w50
+            (ext_peel (p := 373) (E := 2) w51
+              (ext_peel (p := 379) (E := 2) w52 w53
+                (fun c hc0 hcE => by interval_cases c; exacts [w45, w46]))
+              (fun c hc0 hcE => by interval_cases c; exacts [w43, w44]))
+            (fun c hc0 hcE => by interval_cases c; exacts [w41, w42]))
           (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1)]) hf.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))
         (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (359, c)]) hf.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
       (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (353, c)]) hf.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
     (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2), (347, 1), (349, c)]) hf.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))))
 
 private lemma B_2_2 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)] 349 0 3 :=
-  ext_peel' (p := 349) (by decide) w57
-    (ext_peel' (p := 353) (by decide) w58
-      (ext_peel' (p := 359) (by decide) w59
+  ext_peel' (p := 349) w57
+    (ext_peel' (p := 353) w58
+      (ext_peel' (p := 359) w59
         (ext_split
-          (ext_peel (p := 367) (E := 1) (by norm_num) (by decide) w60
-            (ext_peel (p := 373) (E := 1) (by norm_num) (by decide) w61
-              (ext_peel (p := 379) (E := 1) (by norm_num) (by decide) w62 w63
-                (fun c hc0 hcE => by interval_cases c; exacts [w56]) (by decide))
-              (fun c hc0 hcE => by interval_cases c; exacts [w55]) (by decide))
-            (fun c hc0 hcE => by interval_cases c; exacts [w54]) (by decide))
+          (ext_peel (p := 367) (E := 1) w60
+            (ext_peel (p := 373) (E := 1) w61
+              (ext_peel (p := 379) (E := 1) w62 w63
+                (fun c hc0 hcE => by interval_cases c; exacts [w56]))
+              (fun c hc0 hcE => by interval_cases c; exacts [w55]))
+            (fun c hc0 hcE => by interval_cases c; exacts [w54]))
           (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2)]) hf.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))
         (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (359, c)]) hf.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
       (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (353, c)]) hf.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
     (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2), (347, 2), (349, c)]) hf.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))))
 
 private lemma A_2 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 2)] 339 0 4 :=
-  ext_split (ext_peel (p := 347) (E := 2) (by norm_num) (by decide) w64 w65 (fun e he0 heE => by interval_cases e; exacts [B_2_1 hf, B_2_2 hf]) (by decide))
+  ext_split (ext_peel (p := 347) (E := 2) w64 w65 (fun e he0 heE => by interval_cases e; exacts [B_2_1 hf, B_2_2 hf]))
     (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 2)]) hf.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))
 
 private lemma B_3_1 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)] 349 0 3 :=
-  ext_peel' (p := 349) (by decide) w69
-    (ext_peel' (p := 353) (by decide) w70
-      (ext_peel' (p := 359) (by decide) w71
+  ext_peel' (p := 349) w69
+    (ext_peel' (p := 353) w70
+      (ext_peel' (p := 359) w71
         (ext_split
-          (ext_peel (p := 367) (E := 1) (by norm_num) (by decide) w72
-            (ext_peel (p := 373) (E := 1) (by norm_num) (by decide) w73
-              (ext_peel (p := 379) (E := 1) (by norm_num) (by decide) w74 w75
-                (fun c hc0 hcE => by interval_cases c; exacts [w68]) (by decide))
-              (fun c hc0 hcE => by interval_cases c; exacts [w67]) (by decide))
-            (fun c hc0 hcE => by interval_cases c; exacts [w66]) (by decide))
+          (ext_peel (p := 367) (E := 1) w72
+            (ext_peel (p := 373) (E := 1) w73
+              (ext_peel (p := 379) (E := 1) w74 w75
+                (fun c hc0 hcE => by interval_cases c; exacts [w68]))
+              (fun c hc0 hcE => by interval_cases c; exacts [w67]))
+            (fun c hc0 hcE => by interval_cases c; exacts [w66]))
           (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1)]) hf.2.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))
         (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (359, c)]) hf.2.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
       (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (353, c)]) hf.2.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))))))
     (fun c hc => (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 3), (347, 1), (349, c)]) hf.2.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by show 1 ≤ c; omega), (fun h => absurd h (by decide))⟩ List.Forall₂.nil))))))))
 
 private lemma A_3 (hf : Facts) : Ext [(3, 2), (5, 1), (7, 1), (337, 3)] 339 0 4 :=
-  ext_split (ext_peel (p := 347) (E := 1) (by norm_num) (by decide) w76 w77 (fun e he0 heE => by interval_cases e; exacts [B_3_1 hf]) (by decide))
+  ext_split (ext_peel (p := 347) (E := 1) w76 w77 (fun e he0 heE => by interval_cases e; exacts [B_3_1 hf]))
     (closes_ext (xs := [(3, 2), (5, 1), (7, 1), (337, 3)]) hf.1 (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun _ => rfl)⟩ (List.Forall₂.cons ⟨(by norm_num), rfl, (by norm_num), (fun h => absurd h (by decide))⟩ List.Forall₂.nil)))))
 
 private lemma mainAll (hf : Facts) : ∀ e, 0 < e → Ext ([(3, 2), (5, 1), (7, 1)] ++ [(337, e)]) 339 0 4 :=
