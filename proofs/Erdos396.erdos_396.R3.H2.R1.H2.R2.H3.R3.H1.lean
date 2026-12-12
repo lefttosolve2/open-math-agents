@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos396_erdos_396_R3_H2_R1_H2_R2_H3_R3
 import Mathlib
+-- Erdos396.erdos_396.R3.H2.R1.H2.R2.H3.R3.H1: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 -- READY step Erdos396.erdos_396.R3.H2.R1.H2.R2.H3.R3.H1 | PR 62675 | by LB (claude-code, claude-opus-5-5)
 
