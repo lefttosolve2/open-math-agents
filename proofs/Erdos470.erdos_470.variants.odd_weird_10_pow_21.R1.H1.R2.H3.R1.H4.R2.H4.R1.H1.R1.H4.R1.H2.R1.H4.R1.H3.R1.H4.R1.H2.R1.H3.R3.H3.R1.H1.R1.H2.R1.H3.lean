@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos470_erdos_470_variants_odd_weird_10_pow_21_R1_H1_R2_H3_R1_H4_R2_H4_R1_H1_R1_H4_R1_H2_R1_H4_R1_H3_R1_H4_R1_H2_R1_H3_R3_H3_R1_H1_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 16000 in
+section
 
 /-!
 # Seven further prime factors after 3^4 and 5^b
@@ -48,21 +52,6 @@ def PrimeCoordinates (xs : Coordinates) : Prop :=
 
 theorem number_cons (x : ℕ × ℕ) (xs : Coordinates) :
     number (x :: xs) = x.1 ^ x.2 * number xs := rfl
-
-theorem number_append (xs ys : Coordinates) : number (xs ++ ys) = number xs * number ys := by
-  simp [number, List.prod_append]
-
-theorem divisorSum_append (xs ys : Coordinates) :
-    divisorSum (xs ++ ys) = divisorSum xs * divisorSum ys := by
-  simp [divisorSum, List.prod_append]
-
-theorem number_pos {xs : Coordinates} (h : ∀ x ∈ xs, Nat.Prime x.1) : 0 < number xs := by
-  induction xs with
-  | nil => decide
-  | cons x xs ih =>
-    rw [number_cons]
-    exact Nat.mul_pos (pow_pos (h x (by simp)).pos _)
-      (ih (fun y hy => h y (List.mem_cons_of_mem _ hy)))
 
 theorem divisorSum_eq {xs : Coordinates} (hs : PrimeCoordinates xs) :
     divisorSum xs = ∑ d ∈ (number xs).divisors, d := by
@@ -666,7 +655,6 @@ theorem sigma2025 : (∑ d ∈ Nat.divisors 2025, d) = 3751 := by
 def CentralSix (n : ℕ) : Prop :=
   Covered n.properDivisors 23 ((∑ d ∈ n.properDivisors, d) - 23)
 
-set_option maxRecDepth 10000 in
 theorem core_cover : CentralSix 2025 := by
   have h := sigma2025
   rw [Nat.sum_divisors_eq_sum_properDivisors_add_self] at h
@@ -972,8 +960,8 @@ theorem tail_sigma_gt {xs : Coordinates} {c : ℕ} (ht : tailSix xs c)
     exact (Nat.mul_lt_mul_of_pos_right (ps_gt hp.pos he) hn).trans_le (Nat.mul_le_mul_left _ h)
 
 theorem prefix_short {xs : Coordinates} {m s c : ℕ} (ht : tailSix xs c)
-    (hl : 0 < xs.length) (hs : 2 < s)
-    (heq : s * divisorSum xs = 2 * (m * number xs) + 2) : s < 2*m := by
+    (hs : 2 < s)
+    (heq : s * divisorSum xs = 2 * (m * number xs) + 2) (hl : 0 < xs.length := by omega) : s < 2*m := by
   by_contra! h
   have hle := Nat.mul_le_mul_left s (show number xs + 1 ≤ divisorSum xs from tail_sigma_gt ht hl)
   rw [Nat.mul_add, Nat.mul_one] at hle
@@ -1150,7 +1138,7 @@ theorem scanSix_sound {cuts : List SixKey} {r m s c : ℕ} (hcuts : SixChecked c
   | zero => simp [scanSix] at htest
   | succ r ih =>
     intro xs ht hl hc hs hb hcop heq
-    have hsm := prefix_short ht (by omega) hs heq
+    have hsm := prefix_short ht hs heq
     cases xs with
     | nil => simp at hl
     | cons x xs =>
@@ -1201,7 +1189,7 @@ theorem scanSix_sound {cuts : List SixKey} {r m s c : ℕ} (hcuts : SixChecked c
             (tail_lower htail))).trans_lt hb
         have hs' := lt_of_lt_of_le hs (Nat.le_mul_of_pos_right s
           ((pow_pos hprime.pos e).trans_le (ps_ge p e)))
-        have hsmall := prefix_short htail (by omega) hs' heq
+        have hsmall := prefix_short htail hs' heq
         have hh := next_base_bound hprime.pos he hsmall
         have hd := (Nat.div_lt_iff_lt_mul (by omega : 0 < 2*m-s)).mpr hh
         let a := max c (s/(2*m-s)+1)
@@ -1220,364 +1208,184 @@ end OddWeirdSubproblems
 -- Each key records the number of remaining primes, the prefix, its divisor sum and the next cutoff.
 namespace OddWeirdSubproblems
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest0 : scanSix [] 3 999654349725 1992148417952 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest1 : scanSix [] 3 1089175634775 2167926219536 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest2 : scanSix [] 3 1536782060025 3046815227456 105 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest3 : scanSix [] 3 1447260774975 2871037425872 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest4 : scanSix [(3,999654349725,1992148417952,69), (3,1089175634775,2167926219536,75), (3,1536782060025,3046815227456,105), (3,1447260774975,2871037425872,99)] 4 14920214175 29296300264 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest5 : scanSix [] 3 1196307664425 2377725531104 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest6 : scanSix [(3,1196307664425,2377725531104,75)] 4 16387776225 32131426096 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest7 : scanSix [] 4 17855338275 34966551928 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest8 : scanSix [(4,14920214175,29296300264,63), (4,16387776225,32131426096,69), (4,17855338275,34966551928,75)] 5 244593675 472520972 55 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest9 : scanSix [] 3 25978913325 51491087296 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest10 : scanSix [] 3 1793968521525 3557755801952 73 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest11 : scanSix [] 3 34519925925 68190899392 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest12 : scanSix [] 3 2818890033525 5574258112544 91 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest13 : scanSix [] 3 2451626491725 4851991239392 85 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest14 : scanSix [] 3 36655179075 72365852416 105 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest15 : scanSix [(3,25978913325,51491087296,75), (3,1793968521525,3557755801952,73), (3,34519925925,68190899392,99), (3,2818890033525,5574258112544,91), (3,2451626491725,4851991239392,85), (3,36655179075,72365852416,105)] 4 355875525 695825504 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest16 : scanSix [] 3 2671175132775 5280108113456 85 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest17 : scanSix [] 3 37611262575 74207743456 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest18 : scanSix [(3,2671175132775,5280108113456,85), (3,37611262575,74207743456,99)] 4 387744975 757221872 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest19 : scanSix [] 4 26775649575 52319938264 73 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest20 : scanSix [(4,355875525,695825504,69), (4,387744975,757221872,75), (4,26775649575,52319938264,73)] 5 5311575 10232728 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest21 : scanSix [] 3 940777369425 1874441677856 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest22 : scanSix [] 3 1250074038825 2482368708512 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest23 : scanSix [] 3 1327398206175 2634350466176 105 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest24 : scanSix [(3,940777369425,1874441677856,75), (3,1250074038825,2482368708512,99), (3,1327398206175,2634350466176,105)] 4 12887361225 25330292944 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest25 : scanSix [] 3 1362020967675 2701401241616 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest26 : scanSix [] 3 1446269687325 2866793154368 105 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest27 : scanSix [(3,1362020967675,2701401241616,99), (3,1446269687325,2866793154368,105)] 4 14041453275 27565318792 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest28 : scanSix [(4,12887361225,25330292944,69), (4,14041453275,27565318792,75)] 5 192348675 372504308 49 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest29 : scanSix [] 3 1238802702525 2463918109664 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest30 : scanSix [] 3 1349740257975 2681322648752 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest31 : scanSix [(3,1238802702525,2463918109664,69), (3,1349740257975,2681322648752,75)] 4 18489592575 36234089848 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest32 : scanSix [] 3 1482501594825 2940805485728 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest33 : scanSix [(3,1482501594825,2940805485728,75)] 4 20308241025 39740614672 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest34 : scanSix [(4,18489592575,36234089848,63), (4,20308241025,39740614672,69)] 5 303108075 584420804 61 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest35 : scanSix [] 3 41310731025 81389137984 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest36 : scanSix [(3,41310731025,81389137984,99)] 4 425883825 830501408 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest37 : scanSix [] 4 29409320025 57383158096 73 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest38 : scanSix [(4,425883825,830501408,75), (4,29409320025,57383158096,73)] 5 5834025 11222992 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest39 : scanSix [] 5 438945075 843869972 73 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest40 : scanSix [(5,244593675,472520972,55), (5,5311575,10232728,63), (5,192348675,372504308,49), (5,303108075,584420804,61), (5,5834025,11222992,69), (5,438945075,843869972,73)] 6 87075 165044 45 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest41 : scanSix [] 4 23247775575 45276100408 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest42 : scanSix [(4,23247775575,45276100408,69)] 5 346981725 665825006 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest43 : scanSix [] 5 19800711225 38027199133 61 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest44 : scanSix [(5,346981725,665825006,63), (5,19800711225,38027199133,61)] 6 5688225 10739113 55 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest45 : scanSix [] 5 299706075 575688476 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest46 : scanSix [] 5 12565289025 24238178041 55 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest47 : scanSix [(5,299706075,575688476,69), (5,12565289025,24238178041,55)] 6 4473225 8466007 49 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest48 : scanSix [] 5 429990525 823502042 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest49 : scanSix [(5,429990525,823502042,63)] 6 7049025 13282291 61 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest50 : scanSix [] 6 123525 232562 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest51 : scanSix [(6,87075,165044,45), (6,5688225,10739113,55), (6,4473225,8466007,49), (6,7049025,13282291,61), (6,123525,232562,63)] 7 2025 3751 43 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest52 : scanSix [] 3 862998148125 1717970723392 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest53 : scanSix [] 3 916379476875 1823152604416 105 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest54 : scanSix [] 3 1129904791875 2243880128512 129 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest55 : scanSix [] 3 1343430106875 2664607652608 153 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest56 : scanSix [] 3 1396811435625 2769789533632 159 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest57 : scanSix [(3,862998148125,1717970723392,99), (3,916379476875,1823152604416,105), (3,1129904791875,2243880128512,129), (3,1343430106875,2664607652608,153), (3,1396811435625,2769789533632,159)] 4 8896888125 17530313504 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest58 : scanSix [] 3 940281564375 1869556375456 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest59 : scanSix [] 3 998443310625 1984019010688 105 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest60 : scanSix [] 3 1231090295625 2441869551616 129 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest61 : scanSix [(3,940281564375,1869556375456,99), (3,998443310625,1984019010688,105), (3,1231090295625,2441869551616,129)] 4 9693624375 19077105872 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest62 : scanSix [] 4 12880569375 25264275344 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest63 : scanSix [(4,8896888125,17530313504,69), (4,9693624375,19077105872,75), (4,12880569375,25264275344,99)] 5 132789375 257798728 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest64 : scanSix [] 3 1032768275625 2050481185984 99 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest65 : scanSix [] 3 1096650849375 2176020850432 105 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest66 : scanSix [(3,1032768275625,2050481185984,99), (3,1096650849375,2176020850432,105)] 4 10647095625 20923277408 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest67 : scanSix [(4,10647095625,20923277408,75)] 5 145850625 282746992 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest68 : scanSix [] 5 158911875 307695256 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest69 : scanSix [] 5 7577701875 14723633804 61 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest70 : scanSix [] 5 6114841875 11904479972 55 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest71 : scanSix [(5,132789375,257798728,63), (5,145850625,282746992,69), (5,158911875,307695256,75), (5,7577701875,14723633804,61), (5,6114841875,11904479972,55)] 6 2176875 4158044 45 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest72 : scanSix [] 5 8674543125 16774494506 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest73 : scanSix [(5,8674543125,16774494506,63)] 6 142205625 270556363 55 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest74 : scanSix [] 4 15104019375 29482799984 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest75 : scanSix [(4,15104019375,29482799984,75)] 5 206904375 398416216 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest76 : scanSix [(5,206904375,398416216,69)] 6 3088125 5859062 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest77 : scanSix [] 5 10749763125 20746938542 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest78 : scanSix [(5,10749763125,20746938542,63)] 6 176225625 334628041 61 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest79 : scanSix [] 6 111830625 213288757 49 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest80 : scanSix [(6,2176875,4158044,45), (6,142205625,270556363,55), (6,3088125,5859062,63), (6,176225625,334628041,61), (6,111830625,213288757,49)] 7 50625 94501 43 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest81 : scanSix [] 4 242340609375 477074205872 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest82 : scanSix [] 4 222422203125 438392513504 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest83 : scanSix [(4,242340609375,477074205872,75), (4,222422203125,438392513504,69)] 5 3319734375 6446948728 63 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest84 : scanSix [] 4 266177390625 523242677408 75 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest85 : scanSix [(4,266177390625,523242677408,75)] 5 3646265625 7070846992 69 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest86 : scanSix [(5,3319734375,6446948728,63), (5,3646265625,7070846992,69)] 6 54421875 103983044 45 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest87 : scanSix [(6,54421875,103983044,45)] 7 1265625 2363251 43 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest88 : scanSix [] 7 31640625 59082001 43 = true := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 8000000 in
 theorem blockTest89 : scanSix [] 7 791015625 1477050751 43 = true := by decide +kernel
 
 end OddWeirdSubproblems

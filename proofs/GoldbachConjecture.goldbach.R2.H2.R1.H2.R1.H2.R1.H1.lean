@@ -1,5 +1,9 @@
 import OMAReductions.R_GoldbachConjecture_goldbach_R2_H2_R1_H2_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 5000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
 /-!
 Finite theta mesh in the R2 reduction of the binary Goldbach problem.
@@ -48,8 +52,6 @@ certificates in the source have been adapted to the present theta ranges.
 -/
 
 namespace GoldbachTheta
-
-
 
 /- ## Bitmask of the multiples of `d` -/
 
@@ -304,7 +306,6 @@ theorem dsum_swar {w : ℕ} (hw : 0 < w) (L : ℕ) :
       Nat.add_comm (2 ^ (2 * w) * _), Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr,
       Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt hr, zero_add, ih, hdiv, add_assoc]
 
-
 theorem dsum_one_eq_count (L : ℕ) :
     ∀ x : ℕ, dsum 1 L x = Nat.count (fun i => x.testBit i = true) L := by
   induction L with
@@ -329,7 +330,6 @@ theorem count_lt_and {len M : ℕ} (q : ℕ → Prop) [DecidablePred q] (h : len
   | succ M hM ih =>
     rw [Nat.count_succ, ih]
     simp only [show ¬ M < len by omega, false_and, if_false, add_zero]
-
 
 /- ## Certified tables of prime counts -/
 
@@ -364,8 +364,6 @@ theorem testBit_smallSieve {i : ℕ} (hi : i < 1900) : smallSieve.testBit i = tr
     omega
   rw [smallSieve, testBit_sieveW hi _ hpos,
     sieve_cond_iff_prime (by omega : 0 + i < 1900) _ hall h2, zero_add]
-
-
 
 /-- The primes below `1900`. -/
 def ds : List ℕ := (List.range 1900).filter (fun p => smallSieve.testBit p)
@@ -480,7 +478,7 @@ lemma pow_bound {n : ℕ} (h : n < 2^32) (e : ℕ) (he : e ≠ 0) :
     n^e < 2^(32 * e) :=
   lt_of_lt_of_eq (Nat.pow_lt_pow_left h he) (pow_mul 2 32 e).symm
 
-lemma log_bracket (n : ℕ) (hn : 0 < n) (hn' : n ≤ 3610000) :
+lemma log_bracket (n : ℕ) (hn' : n ≤ 3610000) (hn : 0 < n := by omega) :
     (lower n : ℝ) ≤ scale * log n ∧ scale * log n ≤ upper n := by
   have bound : n^1024 < 2^(2^15) := by
     have h : n < 2^32 := by omega
@@ -524,8 +522,8 @@ theorem encl_step {a w c l u : ℕ} (hw : 0 < w) (ha : a+w ≤ 3610000)
     Encl (a+w) (l + c * lower (a+1)) (u + c * upper (a+w)) := by
   let S := (range w).filter (fun t => (a+1+t).Prime)
   have hcard : c = S.card := hc.trans (Nat.count_eq_card_filter_range _ _)
-  have hl := (log_bracket (a+1) (by omega) (by omega)).1
-  have hu := (log_bracket (a+w) (by omega) ha).2
+  have hl := (log_bracket (a+1) (by omega)).1
+  have hu := (log_bracket (a+w) ha).2
   have hs : (0:ℝ) ≤ scale := by positivity
   have hl' : (∑ _t ∈ S, (lower (a+1) : ℝ)) ≤ ∑ t ∈ S, (scale : ℝ)*log (a+1+t : ℕ) := by
     refine sum_le_sum fun t _ => hl.trans (mul_le_mul_of_nonneg_left
@@ -670,9 +668,9 @@ theorem sweep_sound {step : Update} {b L w m k : ℕ} (hp : Good step b L w)
         exact hy x hx' (by omega) hu
 
 theorem block_sound {b k l u l' u' : ℕ} (n m w : ℕ)
-    (hN : b+n*(m*w)+1 ≤ NMax) (hw : 0 < w) (hw' : w ≤ 1024)
-    (hd : m*w ∣ b)
-    (hc : sweep (update (mask b (n*(m*w))) b w) b w m k n 0 l u = some (l',u')) :
+    (hN : b+n*(m*w)+1 ≤ NMax := by decide) (hw : 0 < w := by decide) (hw' : w ≤ 1024 := by decide)
+    (hd : m*w ∣ b := by decide)
+    (hc : sweep (update (mask b (n*(m*w))) b w) b w m k n 0 l u = some (l',u') := by decide +kernel) :
     Block b (b+n*(m*w)) (m*w) k l u l' u' := by
   have hp := update_good hN hw hw'
   simpa only [Nat.add_zero] using
@@ -682,287 +680,146 @@ end GoldbachTheta
 
 namespace GoldbachTheta
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part0 : Block 0 1024 4 0 0 0 1004165524635 1011223913128 := by
-  exact block_sound 256 1 4 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 4
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part1 : Block 1024 2048 4 0 1004165524635 1011223913128 2029627990845 2037069783316 := by
-  exact block_sound 256 1 4 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 4
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part2 : Block 2048 3072 4 0 2029627990845 2037069783316 3072999989241 3080692820260 := by
-  exact block_sound 256 1 4 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 4
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part3 : Block 3072 4096 4 0 3072999989241 3080692820260 4120357582887 4128245313216 := by
-  exact block_sound 256 1 4 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 4
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part4 : Block 4096 5120 4 0 4120357582887 4128245313216 5165547705864 5173601220160 := by
-  exact block_sound 256 1 4 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 4
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part5 : Block 5120 6144 4 0 5165547705864 5173601220160 6191482898328 6199679294928 := by
-  exact block_sound 256 1 4 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 4
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part6 : Block 6144 7168 4 0 6191482898328 6199679294928 7227858964053 7236189940244 := by
-  exact block_sound 256 1 4 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 4
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part7 : Block 7168 8192 4 0 7227858964053 7236189940244 8253734545875 8262190382436 := by
-  exact block_sound 256 1 4 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 4
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part8 : Block 8192 16384 32 0 8253734545875 8262190382436 16639851157839 16651278141824 := by
-  exact block_sound 256 1 32 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 32
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part9 : Block 16384 24576 32 0 16639851157839 16651278141824 25020139096680 25033448977320 := by
-  exact block_sound 256 1 32 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 32
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part10 : Block 24576 32768 32 0 25020139096680 25033448977320 33288225944337 33302962468376 := by
-  exact block_sound 256 1 32 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 32
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part11 : Block 32768 40960 32 0 33288225944337 33302962468376 41640018610008 41655979498992 := by
-  exact block_sound 256 1 32 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 32
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part12 : Block 40960 49152 32 0 41640018610008 41655979498992 50009720114718 50026760526552 := by
-  exact block_sound 256 1 32 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 32
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part13 : Block 49152 49984 32 0 50009720114718 50026760526552 50884219323210 50901366355176 := by
-  exact block_sound 26 1 32 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 26 1 32
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part14 : Block 49984 65536 64 114 50884219323210 50901366355176 66729041269254 66748795216216 := by
-  exact block_sound 243 1 64 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 243 1 64
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part15 : Block 65536 81920 64 132 66729041269254 66748795216216 83561275376943 83583338223500 := by
-  exact block_sound 256 1 64 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 64
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part16 : Block 81920 98304 64 132 83561275376943 83583338223500 100263938129628 100288041440572 := by
-  exact block_sound 256 1 64 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 64
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part17 : Block 98304 114688 64 132 100263938129628 100288041440572 116938776575439 116964742171592 := by
-  exact block_sound 256 1 64 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 64
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part18 : Block 114688 131072 64 132 116938776575439 116964742171592 133796958641073 133824666872340 := by
-  exact block_sound 256 1 64 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 64
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part19 : Block 131072 196608 256 144 133796958641073 133824666872340 200790619867929 200831027567580 := by
-  exact block_sound 256 1 256 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 256
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part20 : Block 196608 262144 256 144 200790619867929 200831027567580 267700591912299 267750850814464 := by
-  exact block_sound 256 1 256 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 256
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part21 : Block 262144 393216 512 162 267700591912299 267750850814464 402007777446366 402082197091288 := by
-  exact block_sound 256 1 512 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 512
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part22 : Block 393216 524288 512 162 402007777446366 402082197091288 536187685248852 536280797901484 := by
-  exact block_sound 256 1 512 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 256 1 512
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part23 : Block 524288 655360 2048 174 536187685248852 536280797901484 670012229754231 670129850413612 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part24 : Block 655360 786432 2048 174 670012229754231 670129850413612 804211524185160 804350295089880 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part25 : Block 786432 917504 2048 174 804211524185160 804350295089880 938441104287960 938598535694096 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part26 : Block 917504 1048576 2048 174 938441104287960 938598535694096 1072344504661794 1072518860456176 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part27 : Block 1048576 1179648 2048 192 1072344504661794 1072518860456176 1206925619810820 1207115574979060 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part28 : Block 1179648 1310720 2048 192 1206925619810820 1207115574979060 1340871340967886 1341075706537632 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part29 : Block 1310720 1441792 2048 192 1340871340967886 1341075706537632 1475036731499604 1475254786913852 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part30 : Block 1441792 1572864 2048 192 1475036731499604 1475254786913852 1609220351104275 1609451428887800 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part31 : Block 1572864 1703936 2048 192 1609220351104275 1609451428887800 1743210885601185 1743454342234080 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part32 : Block 1703936 1835008 2048 192 1743210885601185 1743454342234080 1877422582511385 1877677924791344 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part33 : Block 1835008 1966080 2048 192 1877422582511385 1877677924791344 2011855801578168 2012122662456340 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part34 : Block 1966080 2097152 2048 192 2011855801578168 2012122662456340 2145794013180636 2146071996155368 := by
-  exact block_sound 64 2 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 64 2 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part35 : Block 2097152 2228224 8192 210 2145794013180636 2146071996155368 2280024775099071 2280313496588432 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part36 : Block 2228224 2359296 8192 210 2280024775099071 2280313496588432 2413732544436213 2414031761083884 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part37 : Block 2359296 2490368 8192 210 2413732544436213 2414031761083884 2547797872267011 2548107259502428 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part38 : Block 2490368 2621440 8192 210 2547797872267011 2548107259502428 2682071491464456 2682390875607972 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part39 : Block 2621440 2752512 8192 210 2682071491464456 2682390875607972 2816360465947392 2816689642542500 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part40 : Block 2752512 2883584 8192 210 2816360465947392 2816689642542500 2950899431520495 2951238259525664 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part41 : Block 2883584 3014656 8192 210 2950899431520495 2951238259525664 3085027798991502 3085376071949408 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part42 : Block 3014656 3145728 8192 210 3085027798991502 3085376071949408 3218767815606525 3219125375612300 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part43 : Block 3145728 3276800 8192 210 3218767815606525 3219125375612300 3354091743124395 3354458461458168 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part44 : Block 3276800 3407872 8192 210 3354091743124395 3354458461458168 3487901300405340 3488276957927012 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part45 : Block 3407872 3538944 8192 210 3487901300405340 3488276957927012 3620803001471565 3621187446458260 := by
-  exact block_sound 16 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 16 8 1024
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 5000000 in
 theorem part46 : Block 3538944 3596288 8192 210 3620803001471565 3621187446458260 3679292913495381 3679681138730340 := by
-  exact block_sound 7 8 1024 (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
+  exact block_sound 7 8 1024
 
 theorem band0 : Block 0 8192 4 0 0 0 8253734545875 8262190382436 :=
   (join (join (join part0 part1) (join part2 part3)) (join (join part4 part5) (join part6 part7)))

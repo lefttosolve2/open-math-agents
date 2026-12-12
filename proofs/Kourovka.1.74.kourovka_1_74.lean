@@ -6,7 +6,6 @@ import Mathlib.Topology.Algebra.Group.Pointwise
 /-!
 # An algebraic parametrization by sequences of generating sets
 
-Credit: @Ethant35
 
 The parameters below are attached to an abstract group. Each individual
 sequence consists of symmetric generating sets, shrinks under squaring and
@@ -401,102 +400,6 @@ theorem Code.realize (D : Code G) :
   have : IsTopologicalGroup G := D.basis.isTopologicalGroup
   exact ⟨this, D.hausdorff, D.nondiscrete,
     discrete_of_distinguished D.family (fun U => (D.neighborhood U).symm) D.distinguish⟩
-
-section Isomorphisms
-
-variable {K : Type} [Group K]
-
-/-- Change of coordinates on a sequence of generating sets. -/
-def pull (e : G ≃* K) (b : ℕ → Set K) : ℕ → Set G :=
-  fun n => e ⁻¹' b n
-
-lemma Scale.pullback {b : ℕ → Set K} (h : Scale b) (e : G ≃* K) : Scale (pull e b) := by
-  constructor
-  · intro n
-    change e 1 ∈ b n
-    rw [map_one]
-    exact h.unit n
-  · intro n x hx
-    change e x⁻¹ ∈ b n
-    rw [map_inv]
-    exact h.symm n (e x) hx
-  · intro n x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := Set.mem_mul.mp hx
-    change e (y * z) ∈ b n
-    rw [map_mul]
-    exact h.square n (Set.mul_mem_mul hy hz)
-  · intro x hx
-    exact e.injective ((h.separates (e x) hx).trans (map_one e).symm)
-  · intro n
-    let L := Subgroup.closure (pull e b n)
-    have hl : Subgroup.closure (b n) ≤ L.comap e.symm.toMonoidHom := by
-      apply (Subgroup.closure_le _).mpr
-      intro y hy
-      change e.symm y ∈ L
-      apply Subgroup.subset_closure
-      change e (e.symm y) ∈ b n
-      rwa [e.apply_symm_apply]
-    rw [h.generates n] at hl
-    apply (Subgroup.eq_top_iff' L).mpr
-    intro x
-    have hx : e.symm (e x) ∈ L := hl (Subgroup.mem_top _)
-    rwa [e.symm_apply_apply] at hx
-  · intro n
-    obtain ⟨y, hy, hn⟩ := h.moves n
-    refine ⟨e.symm y, ?_, ?_⟩
-    · change e (e.symm y) ∈ b n
-      rwa [e.apply_symm_apply]
-    · intro he
-      exact hn (e.symm.injective (he.trans (map_one e.symm).symm))
-
-lemma Code.continuous_iff (D : Code G) (E : Code K) (e : G ≃* K) :
-    @Continuous G K D.basis.topology E.basis.topology e ↔
-      ∀ b ∈ E.family, pull e b ∈ D.family := by
-  let : TopologicalSpace G := D.basis.topology
-  let : TopologicalSpace K := E.basis.topology
-  have : IsTopologicalGroup G := D.basis.isTopologicalGroup
-  have : IsTopologicalGroup K := E.basis.isTopologicalGroup
-  constructor
-  · intro h b hb
-    refine (D.full _).mpr ⟨(E.scale hb).pullback e, fun n => ?_⟩
-    apply (D.neighborhood _).mp
-    apply h.continuousAt.preimage_mem_nhds
-    rw [map_one]
-    exact (E.neighborhood _).mpr (E.level hb n)
-  · intro h
-    apply continuous_of_tendsto_nhds_one e
-    apply tendsto_def.mpr
-    intro U hu
-    obtain ⟨b, hb, n, hn⟩ := (E.neighborhood U).mp hu
-    exact (D.neighborhood _).mpr ⟨pull e b, h b hb, n, fun _ hx => hn hx⟩
-
-/-- Complete invariant up to isomorphism. An abstract group isomorphism
-is a topological isomorphism exactly when it identifies the two families
-by taking inverse images, with no further continuity test on the data. -/
-theorem Code.isomorphism_iff (D : Code G) (E : Code K) (e : G ≃* K) :
-    (@Continuous G K D.basis.topology E.basis.topology e ∧
-      @Continuous K G E.basis.topology D.basis.topology e.symm) ↔
-      ∀ b, b ∈ E.family ↔ pull e b ∈ D.family := by
-  rw [D.continuous_iff E e, E.continuous_iff D e.symm]
-  constructor
-  · rintro ⟨h, k⟩ b
-    refine ⟨h b, fun hb => ?_⟩
-    have he : pull e.symm (pull e b) = b := by
-      ext n x
-      change e (e.symm x) ∈ b n ↔ x ∈ b n
-      rw [e.apply_symm_apply]
-    rw [← he]
-    exact k _ hb
-  · intro h
-    refine ⟨fun b => (h b).mp, fun a ha => ?_⟩
-    apply (h _).mpr
-    have he : pull e (pull e.symm a) = a := by
-      ext n x
-      change e.symm (e x) ∈ a n ↔ x ∈ a n
-      rw [e.symm_apply_apply]
-    rwa [he]
-
-end Isomorphisms
 
 end OMA.Platonov
 
