@@ -239,75 +239,75 @@ instance : Ring (SkewDual K σ) where
   npow := @npowRec _ ⟨⟨1, 0⟩⟩ ⟨fun x y => ⟨x.fst * y.fst, x.fst * y.snd + x.snd * σ y.fst⟩⟩
   npow_zero _ := rfl
   npow_succ _ _ := rfl
-  add_assoc a b c := by apply SkewDual.ext <;> exact add_assoc _ _ _
-  zero_add a := by apply SkewDual.ext <;> exact zero_add _
-  add_zero a := by apply SkewDual.ext <;> exact add_zero _
-  nsmul_zero a := by apply SkewDual.ext <;> exact zero_nsmul _
-  nsmul_succ n a := by apply SkewDual.ext <;> exact succ_nsmul _ _
-  zsmul_zero' a := by apply SkewDual.ext <;> exact zero_zsmul _
+  add_assoc a b c := by apply ext <;> exact add_assoc _ _ _
+  zero_add a := by apply ext <;> exact zero_add _
+  add_zero a := by apply ext <;> exact add_zero _
+  nsmul_zero a := by apply ext <;> exact zero_nsmul _
+  nsmul_succ n a := by apply ext <;> exact succ_nsmul _ _
+  zsmul_zero' a := by apply ext <;> exact zero_zsmul _
   zsmul_succ' n a := by
-    apply SkewDual.ext
+    apply ext
     · exact show Int.ofNat n.succ • a.fst = Int.ofNat n • a.fst + a.fst by
         rw [Int.ofNat_eq_natCast, Int.ofNat_eq_natCast, Nat.cast_succ, add_zsmul, one_zsmul]
     · exact show Int.ofNat n.succ • a.snd = Int.ofNat n • a.snd + a.snd by
         rw [Int.ofNat_eq_natCast, Int.ofNat_eq_natCast, Nat.cast_succ, add_zsmul, one_zsmul]
   zsmul_neg' n a := by
-    apply SkewDual.ext
+    apply ext
     · exact show Int.negSucc n • a.fst = -((↑n.succ : ℤ) • a.fst) by
         rw [Int.negSucc_eq, neg_zsmul, Nat.cast_succ, add_zsmul, one_zsmul]
     · exact show Int.negSucc n • a.snd = -((↑n.succ : ℤ) • a.snd) by
         rw [Int.negSucc_eq, neg_zsmul, Nat.cast_succ, add_zsmul, one_zsmul]
-  neg_add_cancel a := by apply SkewDual.ext <;> exact neg_add_cancel _
-  add_comm a b := by apply SkewDual.ext <;> exact add_comm _ _
-  sub_eq_add_neg a b := by apply SkewDual.ext <;> exact sub_eq_add_neg _ _
+  neg_add_cancel a := by apply ext <;> exact neg_add_cancel _
+  add_comm a b := by apply ext <;> exact add_comm _ _
+  sub_eq_add_neg a b := by apply ext <;> exact sub_eq_add_neg _ _
   mul_assoc a b c := by
-    apply SkewDual.ext
+    apply ext
     · exact mul_assoc _ _ _
     · change (a.fst * b.fst) * c.snd + (a.fst * b.snd + a.snd * σ b.fst) * σ c.fst =
         a.fst * (b.fst * c.snd + b.snd * σ c.fst) + a.snd * σ (b.fst * c.fst)
       rw [map_mul]; ring
   one_mul a := by
-    apply SkewDual.ext
+    apply ext
     · exact one_mul _
     · change 1 * a.snd + 0 * σ a.fst = a.snd; ring
   mul_one a := by
-    apply SkewDual.ext
+    apply ext
     · exact mul_one _
     · change a.fst * 0 + a.snd * σ 1 = a.snd; rw [map_one]; ring
   zero_mul a := by
-    apply SkewDual.ext
+    apply ext
     · exact zero_mul _
     · change 0 * a.snd + 0 * σ a.fst = 0; ring
   mul_zero a := by
-    apply SkewDual.ext
+    apply ext
     · exact mul_zero _
     · change a.fst * 0 + a.snd * σ 0 = 0; rw [map_zero]; ring
   left_distrib a b c := by
-    apply SkewDual.ext
+    apply ext
     · exact left_distrib _ _ _
     · change a.fst * (b.snd + c.snd) + a.snd * σ (b.fst + c.fst) =
         (a.fst * b.snd + a.snd * σ b.fst) + (a.fst * c.snd + a.snd * σ c.fst)
       rw [map_add]; ring
   right_distrib a b c := by
-    apply SkewDual.ext
+    apply ext
     · exact right_distrib _ _ _
     · change (a.fst + b.fst) * c.snd + (a.snd + b.snd) * σ c.fst =
         (a.fst * c.snd + a.snd * σ c.fst) + (b.fst * c.snd + b.snd * σ c.fst)
       ring
   natCast_zero := by
-    apply SkewDual.ext
+    apply ext
     · exact Nat.cast_zero
     · rfl
   natCast_succ n := by
-    apply SkewDual.ext
+    apply ext
     · exact Nat.cast_succ n
     · exact (add_zero (0 : K)).symm
   intCast_ofNat n := by
-    apply SkewDual.ext
+    apply ext
     · exact Int.cast_natCast n
     · rfl
   intCast_negSucc n := by
-    apply SkewDual.ext
+    apply ext
     · exact Int.cast_negSucc n
     · exact neg_zero.symm
 
@@ -363,8 +363,8 @@ private lemma radIdealOp_ne_top : radIdealOp K σ ≠ ⊤ := by
 
 private lemma isUnit_of_fst_ne_zero {x : SkewDual K σ} (hx : x.fst ≠ 0) : IsUnit x := by
   refine ⟨⟨x, ⟨x.fst⁻¹, -(x.fst⁻¹ * x.snd * σ x.fst⁻¹)⟩, ?_, ?_⟩, rfl⟩
-  · apply SkewDual.ext <;> simp [hx, mul_assoc]
-  · apply SkewDual.ext <;> simp [hx, mul_assoc]
+  · apply ext <;> simp [hx, mul_assoc]
+  · apply ext <;> simp [hx, mul_assoc]
 
 private lemma ideal_trichotomy (I : Ideal (SkewDual K σ)) :
     I = ⊥ ∨ I = radIdeal K σ ∨ I = ⊤ := by
@@ -383,7 +383,7 @@ private lemma ideal_trichotomy (I : Ideal (SkewDual K σ)) :
         have hyf : y.fst = 0 := hy
         have hsmul : (⟨y.snd * x.snd⁻¹, 0⟩ : SkewDual K σ) • x = y := by
           rw [smul_eq_mul]
-          apply SkewDual.ext
+          apply ext
           · simp only [mul_fst, hxf, hyf, mul_zero]
           · simp only [mul_snd, hxf, map_zero, mul_zero, add_zero, inv_mul_cancel_right₀ hxs]
         rw [← hsmul]
@@ -393,7 +393,7 @@ private lemma ideal_trichotomy (I : Ideal (SkewDual K σ)) :
       rw [eq_bot_iff]
       intro x hx
       rw [Submodule.mem_bot]
-      apply SkewDual.ext
+      apply ext
       · exact h1 x hx
       · exact h2 x hx
 
@@ -416,7 +416,7 @@ private lemma idealOp_trichotomy (I : Ideal (SkewDual K σ)ᵐᵒᵖ) :
             x = y := by
           rw [smul_eq_mul]
           apply MulOpposite.unop_injective
-          apply SkewDual.ext
+          apply ext
           · simp only [MulOpposite.unop_mul, MulOpposite.unop_op, mul_fst, hxf, hyf, zero_mul]
           · simp only [MulOpposite.unop_mul, MulOpposite.unop_op, mul_snd, hxf, zero_mul, zero_add,
               RingEquiv.apply_symm_apply, ← mul_assoc, mul_inv_cancel₀ hxs, one_mul]
@@ -428,7 +428,7 @@ private lemma idealOp_trichotomy (I : Ideal (SkewDual K σ)ᵐᵒᵖ) :
       intro x hx
       rw [Submodule.mem_bot]
       apply MulOpposite.unop_injective
-      apply SkewDual.ext
+      apply ext
       · exact h1 x hx
       · exact h2 x hx
 
@@ -462,7 +462,7 @@ private lemma injective_self : Module.Injective (SkewDual K σ) (SkewDual K σ) 
   · set w : SkewDual K σ := f ⟨⟨0, 1⟩, rfl⟩
     have hw0 : (⟨0, 1⟩ : SkewDual K σ) • w = 0 := by
       have hmul : (⟨0, 1⟩ : SkewDual K σ) • (⟨⟨0, 1⟩, rfl⟩ : radIdeal K σ) = 0 := by
-        apply Subtype.ext; apply SkewDual.ext <;> simp [smul_eq_mul]
+        apply Subtype.ext; apply ext <;> simp [smul_eq_mul]
       rw [← LinearMap.map_smul, hmul, map_zero]
     have hwf : w.fst = 0 := by
       have h := congr_arg snd hw0
@@ -475,10 +475,10 @@ private lemma injective_self : Module.Injective (SkewDual K σ) (SkewDual K σ) 
     have hxf : x.fst = 0 := hx
     have hx_eq : (⟨x, hx⟩ : radIdeal K σ) =
         (⟨x.snd, 0⟩ : SkewDual K σ) • (⟨⟨0, 1⟩, rfl⟩ : radIdeal K σ) := by
-      apply Subtype.ext; apply SkewDual.ext <;> simp [smul_eq_mul, hxf]
+      apply Subtype.ext; apply ext <;> simp [smul_eq_mul, hxf]
     have hw_def : f ⟨⟨0, 1⟩, rfl⟩ = w := rfl
     rw [hx_eq, LinearMap.map_smul, hw_def, smul_eq_mul]
-    apply SkewDual.ext
+    apply ext
     · simp only [LinearMap.coe_mk, AddHom.coe_mk, mul_fst, hxf, zero_mul, hwf, mul_zero]
     · simp only [LinearMap.coe_mk, AddHom.coe_mk, mul_snd, hxf, zero_mul,
         RingEquiv.apply_symm_apply, zero_add, add_zero, mul_zero]
@@ -500,7 +500,7 @@ private lemma injective_self_op :
     have hw0 : MulOpposite.op (⟨0, 1⟩ : SkewDual K σ) • w = 0 := by
       have hmul : MulOpposite.op (⟨0, 1⟩ : SkewDual K σ) •
           (⟨MulOpposite.op ⟨0, 1⟩, rfl⟩ : radIdealOp K σ) = 0 := by
-        apply Subtype.ext; apply MulOpposite.unop_injective; apply SkewDual.ext <;> simp [smul_eq_mul]
+        apply Subtype.ext; apply MulOpposite.unop_injective; apply ext <;> simp [smul_eq_mul]
       rw [← LinearMap.map_smul, hmul, map_zero]
     have hwf : w.unop.fst = 0 := by
       have h := congr_arg (fun z : (SkewDual K σ)ᵐᵒᵖ => z.unop.snd) hw0
@@ -508,20 +508,20 @@ private lemma injective_self_op :
       exact h
     refine ⟨{
       toFun := fun x => MulOpposite.op (⟨w.unop.snd, 0⟩ * x.unop)
-      map_add' := fun x y => by apply MulOpposite.unop_injective; apply SkewDual.ext <;> simp [mul_add]
+      map_add' := fun x y => by apply MulOpposite.unop_injective; apply ext <;> simp [mul_add]
       map_smul' := fun r x => by
-        apply MulOpposite.unop_injective; apply SkewDual.ext <;> simp [smul_eq_mul, mul_assoc] },
+        apply MulOpposite.unop_injective; apply ext <;> simp [smul_eq_mul, mul_assoc] },
       fun x hx => ?_⟩
     have hxf : x.unop.fst = 0 := hx
     have hx_eq : (⟨x, hx⟩ : radIdealOp K σ) =
         MulOpposite.op (⟨σ.symm x.unop.snd, 0⟩ : SkewDual K σ) •
           (⟨MulOpposite.op ⟨0, 1⟩, rfl⟩ : radIdealOp K σ) := by
-      apply Subtype.ext; apply MulOpposite.unop_injective; apply SkewDual.ext <;>
+      apply Subtype.ext; apply MulOpposite.unop_injective; apply ext <;>
         simp [smul_eq_mul, hxf]
     have hw_def : f ⟨MulOpposite.op ⟨0, 1⟩, rfl⟩ = w := rfl
     rw [hx_eq, LinearMap.map_smul, hw_def, smul_eq_mul]
     apply MulOpposite.unop_injective
-    apply SkewDual.ext
+    apply ext
     · simp only [LinearMap.coe_mk, AddHom.coe_mk, MulOpposite.unop_op, MulOpposite.unop_mul,
         mul_fst, hxf, hwf, zero_mul, mul_zero]
     · simp only [LinearMap.coe_mk, AddHom.coe_mk, MulOpposite.unop_op, MulOpposite.unop_mul,
@@ -536,13 +536,13 @@ private noncomputable def quotRadEquiv :
     (SkewDual K σ ⧸ radIdeal K σ) ≃ₗ[SkewDual K σ] radIdeal K σ := by
   let ψ : SkewDual K σ →ₗ[SkewDual K σ] radIdeal K σ :=
     { toFun := fun x => ⟨x * ⟨0, 1⟩, by simp [radIdeal]⟩
-      map_add' := fun x y => by apply Subtype.ext; apply SkewDual.ext <;> simp [add_mul]
+      map_add' := fun x y => by apply Subtype.ext; apply ext <;> simp [add_mul]
       map_smul' := fun r x => by
-        apply Subtype.ext; apply SkewDual.ext <;> simp [smul_eq_mul, mul_assoc] }
+        apply Subtype.ext; apply ext <;> simp [smul_eq_mul, mul_assoc] }
   have hsurj : Function.Surjective ψ := fun ⟨y, hy⟩ => by
     have hyf : y.fst = 0 := hy
     refine ⟨⟨y.snd, 0⟩, ?_⟩
-    apply Subtype.ext; apply SkewDual.ext <;> simp [ψ, hyf]
+    apply Subtype.ext; apply ext <;> simp [ψ, hyf]
   have hker : LinearMap.ker ψ = radIdeal K σ := by
     ext x
     simp only [LinearMap.mem_ker, Subtype.ext_iff]
@@ -553,7 +553,7 @@ private noncomputable def quotRadEquiv :
       simpa [ψ] using h0
     · intro hx
       have hxf : x.fst = 0 := hx
-      apply SkewDual.ext <;> simp [ψ, hxf]
+      apply ext <;> simp [ψ, hxf]
   exact (Submodule.quotEquivOfEq (LinearMap.ker ψ) (radIdeal K σ) hker).symm.trans
     (ψ.quotKerEquivOfSurjective hsurj)
 
@@ -562,14 +562,14 @@ private noncomputable def quotRadOpEquiv :
   let ψ : (SkewDual K σ)ᵐᵒᵖ →ₗ[(SkewDual K σ)ᵐᵒᵖ] radIdealOp K σ :=
     { toFun := fun x => ⟨MulOpposite.op (⟨0, 1⟩ * x.unop), by simp [radIdealOp]⟩
       map_add' := fun x y => by
-        apply Subtype.ext; apply MulOpposite.unop_injective; apply SkewDual.ext <;> simp [mul_add]
+        apply Subtype.ext; apply MulOpposite.unop_injective; apply ext <;> simp [mul_add]
       map_smul' := fun r x => by
-        apply Subtype.ext; apply MulOpposite.unop_injective; apply SkewDual.ext <;>
+        apply Subtype.ext; apply MulOpposite.unop_injective; apply ext <;>
           simp [smul_eq_mul, mul_assoc] }
   have hsurj : Function.Surjective ψ := fun ⟨y, hy⟩ => by
     have hyf : y.unop.fst = 0 := hy
     refine ⟨MulOpposite.op ⟨σ.symm y.unop.snd, 0⟩, ?_⟩
-    apply Subtype.ext; apply MulOpposite.unop_injective; apply SkewDual.ext <;> simp [ψ, hyf]
+    apply Subtype.ext; apply MulOpposite.unop_injective; apply ext <;> simp [ψ, hyf]
   have hker : LinearMap.ker ψ = radIdealOp K σ := by
     ext x
     simp only [LinearMap.mem_ker, Subtype.ext_iff]
@@ -581,7 +581,7 @@ private noncomputable def quotRadOpEquiv :
     · intro hx
       have hxf : x.unop.fst = 0 := hx
       apply MulOpposite.unop_injective
-      apply SkewDual.ext <;> simp [ψ, hxf]
+      apply ext <;> simp [ψ, hxf]
   exact (Submodule.quotEquivOfEq (LinearMap.ker ψ) (radIdealOp K σ) hker).symm.trans
     (ψ.quotKerEquivOfSurjective hsurj)
 
@@ -664,47 +664,23 @@ private lemma center_subset_rat {σ : RatFunc ℚ ≃+* RatFunc ℚ}
     simpa using h.symm
   obtain ⟨q, hq⟩ := hfix (z : SkewDual (RatFunc ℚ) σ).fst hfst_fix
   refine ⟨q, ?_⟩
-  apply SkewDual.ext
+  apply ext
   · exact hq
   · exact hsnd_zero
 
 open scoped Polynomial in
 private lemma not_finite_rat_ratFunc : ¬ Module.Finite ℚ (RatFunc ℚ) := by
-  intro hfin
-  have : Module.Finite ℚ (RatFunc ℚ) := hfin
-  have : IsNoetherian ℚ (RatFunc ℚ) := isNoetherian_of_isNoetherianRing_of_finite ℚ (RatFunc ℚ)
-  let f : ℚ[X] →ₗ[ℚ] RatFunc ℚ := Algebra.linearMap ℚ[X] (RatFunc ℚ)
-  have hfg : (LinearMap.range f).FG := IsNoetherian.noetherian _
-  obtain ⟨s, hs⟩ := hfg
-  classical
-  have hlift : ∀ x : RatFunc ℚ, ∃ p : ℚ[X], x ∈ LinearMap.range f → f p = x := fun x =>
-    by_cases (fun hx : x ∈ LinearMap.range f => let ⟨p, hp⟩ := hx; ⟨p, fun _ => hp⟩)
-      (fun hx => ⟨0, fun h => (hx h).elim⟩)
-  let t : Finset ℚ[X] := s.image fun x => (hlift x).choose
-  set N := t.sup Polynomial.natDegree + 1
-  have hspan : ∀ y ∈ Submodule.span ℚ (s : Set (RatFunc ℚ)),
-      ∃ p : ℚ[X], p.natDegree < N ∧ f p = y := by
-    intro y hy
-    induction hy using Submodule.span_induction with
-    | mem x hx =>
-      have hx_mem : x ∈ LinearMap.range f := by rw [← hs]; exact Submodule.subset_span hx
-      refine ⟨(hlift x).choose, Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_image_of_mem _ hx)),
-        (hlift x).choose_spec hx_mem⟩
-    | zero => exact ⟨0, by simp [N], map_zero f⟩
-    | add _ _ _ _ hx hy =>
-      obtain ⟨p₁, hp₁, hfp₁⟩ := hx
-      obtain ⟨p₂, hp₂, hfp₂⟩ := hy
-      exact ⟨p₁ + p₂, (Polynomial.natDegree_add_le p₁ p₂).trans_lt (max_lt hp₁ hp₂),
-        by simp [hfp₁, hfp₂]⟩
-    | smul c _ _ hx =>
-      obtain ⟨p, hp, hfp⟩ := hx
-      exact ⟨c • p, (Polynomial.natDegree_smul_le c p).trans_lt hp, by simp [hfp]⟩
-  have hfx : f (Polynomial.X ^ N) ∈ Submodule.span ℚ (s : Set (RatFunc ℚ)) := by
-    rw [hs]; exact ⟨Polynomial.X ^ N, rfl⟩
-  obtain ⟨p, hp_deg, hfp⟩ := hspan _ hfx
-  have heq : p = Polynomial.X ^ N := (@RatFunc.algebraMap_injective ℚ _) hfp
-  rw [heq, Polynomial.natDegree_X_pow] at hp_deg
-  exact (lt_irrefl N) hp_deg
+  intro h
+  letI := h
+  let φ : ℚ[X] →ₗ[ℚ] RatFunc ℚ :=
+    { toFun := fun p => algebraMap ℚ[X] (RatFunc ℚ) p
+      map_add' := fun p q => map_add (algebraMap ℚ[X] (RatFunc ℚ)) p q
+      map_smul' := fun q p => by
+        simp only [Algebra.smul_def, map_mul, RingHom.id_apply]
+        congr 1
+        simp [RatFunc.algebraMap_C] }
+  exact Polynomial.not_finite (R := ℚ)
+    (Module.Finite.of_injective φ (RatFunc.algebraMap_injective ℚ))
 
 end SkewDual
 
