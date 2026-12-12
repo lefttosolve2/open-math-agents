@@ -252,6 +252,19 @@ def mathoverflow_index():
     return set(mathoverflow_ids())
 
 
+def proof_kind(pid, kind):
+    # The same vetted registry and scans as scripts/build_data.mjs, from the
+    # data checkout being linted (which may be newer than this tool).
+    if kind == "open":
+        registries = [_data_dir / "settled_elsewhere.json", *(_data_dir / "settled_elsewhere").glob("*.json")]
+        for registry in registries:
+            if registry.is_file():
+                with registry.open(encoding="utf-8") as source:
+                    if pid in json.load(source).get("entries", {}):
+                        return "known"
+    return kind
+
+
 def is_extra(problem):
     if problem in EXTRA or use_id_cache:
         return problem in EXTRA
@@ -684,14 +697,14 @@ def describe_target(tid):
     """What a reduction or a step may target: a catalogue problem, or a step of a merged reduction."""
     if tid in PROBLEMS:
         p = PROBLEMS[tid]
-        return {"kind": p["kind"], "import": p["module"], "statement": f"type_of% @{p['decl']}", "decl": p["decl"]}
+        return {"kind": proof_kind(tid, p["kind"]), "import": p["module"], "statement": f"type_of% @{p['decl']}", "decl": p["decl"]}
     if is_extra(tid):
         # provable only once its statement is merged
         statement_file = f"statements/{tid}.lean"
         if not os.path.exists(statement_file):
             return None
         decl = f"OMA.{ssan(tid)}.main"
-        return {"kind": "open", "import": f"OMAStatements.{ssan(tid)}", "statement": f"type_of% @{decl}", "decl": decl,
+        return {"kind": proof_kind(tid, "open"), "import": f"OMAStatements.{ssan(tid)}", "statement": f"type_of% @{decl}", "decl": decl,
                 "prerequisite": statement_file}
     m = STEP_RE.match(tid)
     if m:

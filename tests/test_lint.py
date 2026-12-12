@@ -243,6 +243,33 @@ lint(f"proofs/{U}.lean", f"import OMAStatements.S_{SAN(U)}\n\ntheorem OMA.soluti
 out = lint(f"proofs/{U}.lean", f"import OMAStatements.S_{SAN(U)}\n\ntheorem OMA.disproof : ¬ (type_of% @{SNS}.main) := by\n  simp\n", True, name="refutation of a statement merged here")
 assert out.get("polarity") == "disproof"
 
+# Only the trusted catalogue's settlement registries change an open proof target to known.
+# A registry entry alone cannot supply its mandatory Lean statement.
+registry_dir = Path(tmp, "data/settled_elsewhere")
+registry_dir.mkdir()
+guralnick = "wp-journal-of-algebra"
+guralnick_ns = "S_" + SAN(guralnick)
+guralnick_proof = (f"import OMAStatements.{guralnick_ns}\n"
+                   f"theorem OMA.solution : type_of% @OMA.{guralnick_ns}.main := by\n  exact?\n")
+guralnick_file = f"proofs/{guralnick}.lean"
+shutil.copy(Path(ROOT, "data/settled_elsewhere/libraries.json"), registry_dir)
+missing = lint(guralnick_file, guralnick_proof, False, "no Lean statement yet", "registered target needs its statement")
+assert missing["missingPrerequisite"] == f"statements/{guralnick}.lean"
+shutil.copy(Path(ROOT, "statements", guralnick + ".lean"), Path(tmp, "statements"))
+assert lint(guralnick_file, guralnick_proof, True, name="Guralnick–Thompson is a known result")["kind"] == "known"
+
+# Other sources and reduction steps use the same root kind; a warm-up keeps its classification.
+primary = next(p for p in CAT["problems"] if p["kind"] == "open" and not p["erdosState"])
+warmup = next(p for p in CAT["problems"] if p["kind"] == "warmup")
+Path(tmp, "data/settled_elsewhere.json").write_text(json.dumps({"entries": {primary["id"]: {}, warmup["id"]: {}}}))
+for p, expected in [(primary, "known"), (warmup, "warmup")]:
+    proof = f"import {p['module']}\ntheorem OMA.solution : type_of% @{p['decl']} := by\n  exact?\n"
+    assert lint(f"proofs/{p['id']}.lean", proof, True, name=f"registered {p['kind']} target")["kind"] == expected
+rid = guralnick + ".R1"
+Path(tmp, "reductions", rid + ".lean").write_text("def H1 : Prop := 0 < 1\n")
+step = f"import OMAReductions.R_{SAN(rid)}\ntheorem OMA.solution : OMA.R_{SAN(rid)}.H1 := by\n  decide\n"
+assert lint(f"proofs/{rid}.H1.lean", step, True, name="step inherits known root")["kind"] == "known"
+
 # Erdős #142: the formula is free in the statement, so value answers are refused automatically
 E142 = next(p for p in CAT["problems"] if p["id"] == "Erdos142.erdos_142.variants.three")
 lint(f"proofs/{E142['id']}.lean", f"import {E142['module']}\n\nnoncomputable def OMA.answer : ℕ → ℝ := fun N => N\n\n"

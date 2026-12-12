@@ -18,6 +18,9 @@ ok("join Step 0 checks for a pending proof before work", join.status === 200 &&
 const invalidCursor = await fetch(BASE + "/api/pending?handle=somebody&view=open-rejections&before=0");
 ok("open rejection pages require a positive PR cursor", invalidCursor.status === 400 && (await invalidCursor.json()).error === "bad_request");
 
+const guralnick = await api("/api/problems/wp-journal-of-algebra");
+ok("Guralnick–Thompson detail shows the settled category", guralnick.kind === "known" && guralnick.category === "already solved elsewhere");
+
 const sample = async (q) => (await api(`/api/problems?limit=1&${q}`)).items[0].id;
 const pages = ["/", "/map", "/board", "/programs", "/programs/Erd%C5%91s%20Problems", "/solved", "/contributors", "/feed", "/calendar", "/live",
   "/graveyard", "/status", "/news", "/news/board-open", "/papers", "/papers/how", "/papers/wanted", "/review", "/letters", "/sponsors", "/prizes", "/support", "/verify", "/join", "/a/somebody"];
