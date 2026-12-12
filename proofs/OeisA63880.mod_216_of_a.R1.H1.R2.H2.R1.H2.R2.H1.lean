@@ -22,9 +22,7 @@ open scoped ArithmeticFunction.sigma BigOperators
 
 namespace OMA.A63880H1
 
-
 open Finset
-
 
 /-- The unitary divisors of `n ≠ 0` are the full prime-power products over subsets of
 `n.primeFactors`. -/
@@ -146,7 +144,6 @@ theorem usigma_eq_prod_factorization {d : ℕ} (hd : d ≠ 0) :
   simp only [Finset.prod_const_one, mul_one] at hprod
   exact hprod.symm
 
-
 /- Plumbing: `padicValNat 2` of a finite product -/
 
 /-- `padicValNat 2` of a finite product of nonzero naturals is the sum of the valuations. -/
@@ -186,35 +183,11 @@ theorem padicValNat_two_sigma {d : ℕ} (hd : d ≠ 0) :
 
 /- Parity of the geometric sum -/
 
-/-- For odd `x` and `n ≥ 1`, the geometric sum `1 + x + ⋯ + x^{n-1}` is odd iff `n` is odd. -/
-theorem odd_geom_sum {x n : ℕ} (hx : Odd x) (hn : 0 < n) :
-    Odd (∑ i ∈ range n, x ^ i) ↔ Odd n := by
-  rw [Finset.odd_sum_iff_odd_card_odd]
-  have h : (range n).filter (fun i => Odd (x ^ i)) = range n :=
-    Finset.filter_true_of_mem fun i _ => hx.pow
-  rw [h, Finset.card_range]
-
-/-- `v₂(1 + x + ⋯ + x^{n-1}) = 0` for odd `x` and odd `n`. -/
-theorem padicValNat_two_geom_sum_odd {x n : ℕ} (hx : Odd x) (hn : Odd n) :
-    padicValNat 2 (∑ i ∈ range n, x ^ i) = 0 := by
-  have hn0 : 0 < n := Nat.pos_of_ne_zero fun h => by subst h; exact (by decide : ¬ Odd 0) hn
-  have hs : Odd (∑ i ∈ range n, x ^ i) := (odd_geom_sum hx hn0).mpr hn
-  apply padicValNat.eq_zero_of_not_dvd
-  rw [Nat.odd_iff] at hs
-  intro hdvd
-  rw [Nat.dvd_iff_mod_eq_zero] at hdvd
-  omega
-
-
-
-/-- The `2`-adic valuation of `usigma d` splits over the prime factors. -/
 theorem padicValNat_two_usigma {d : ℕ} (hd : d ≠ 0) :
     padicValNat 2 (OeisA63880.usigma d) =
       ∑ p ∈ d.primeFactors, padicValNat 2 (p ^ d.factorization p + 1) := by
   rw [usigma_eq_prod_factorization hd]
   exact padicValNat_two_prod_sigma d.primeFactors _ (fun p hp => Nat.succ_ne_zero _)
-
-
 
 /-- `(x - 1) * ∑ i ∈ range n, x ^ i = x ^ n - 1` in `ℕ` (semiring version of `mul_geom_sum`). -/
 lemma geom_mul_sub_nat {x n : ℕ} (hx : 1 ≤ x) :
@@ -245,7 +218,6 @@ lemma padicValNat_two_eq_zero_of_odd {m : ℕ} (hm : Odd m) : padicValNat 2 m = 
   rintro ⟨k, hk⟩
   rcases hm with ⟨t, rfl⟩
   omega
-
 
 /-- `x ^ (2 * m) = 8 * r + 1` for odd `x`. -/
 lemma pow_even_mod_eight_of_odd {x m : ℕ} (hx : Odd x) : ∃ r, x ^ (2 * m) = 8 * r + 1 := by
@@ -349,7 +321,6 @@ theorem prime_power_balance {p e : ℕ} (hp : p.Prime) (hodd : Odd p) (he : 0 < 
           padicValNat_two_eq_zero_of_odd hod]
       omega
     omega
-
 
 end OMA.A63880H1
 
