@@ -4880,14 +4880,16 @@ def active_index_vertex (i : Fin 16) :
   rw [vertexPosition, activeIndex_toPlane]
   exact active_z_vertices i
 
+
+def gone {α : Sort _} {n : ℕ} (a b : Fin n) (hk : a < b) (hn : ¬ a < b := by decide +kernel) : α := False.elim (hn hk)
 set_option maxHeartbeats 1000000 in
 def dispatch_0_1 (x : PlanePoint) (k : Fin 13) (hk : (1 : Fin 13) < k)
     (ha : minimumAt 0 x) (hb : minimumAt 1 x) (hc : minimumAt k x) :
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((1 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((1 : Fin 13) < 1)) hk)
+    | ⟨0, _⟩, hk, hc => gone (1 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (1 : Fin 13) 1 hk
     | ⟨2, _⟩, hk, hc => False.elim (min_triple_0_1_2 x ha hb hc)
     | ⟨3, _⟩, hk, hc => False.elim (min_triple_0_1_3 x ha hb hc)
     | ⟨4, _⟩, hk, hc => False.elim (min_triple_0_1_4 x ha hb hc)
@@ -4907,9 +4909,9 @@ def dispatch_0_2 (x : PlanePoint) (k : Fin 13) (hk : (2 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 2)) hk)
+    | ⟨0, _⟩, hk, hc => gone (2 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (2 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (2 : Fin 13) 2 hk
     | ⟨3, _⟩, hk, hc => False.elim (min_triple_0_2_3 x ha hb hc)
     | ⟨4, _⟩, hk, hc => False.elim (min_triple_0_2_4 x ha hb hc)
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_0_2_5 x ha hb hc)
@@ -4928,10 +4930,10 @@ def dispatch_0_3 (x : PlanePoint) (k : Fin 13) (hk : (3 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 3)) hk)
+    | ⟨0, _⟩, hk, hc => gone (3 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (3 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (3 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (3 : Fin 13) 3 hk
     | ⟨4, _⟩, hk, hc => False.elim (min_triple_0_3_4 x ha hb hc)
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_0_3_5 x ha hb hc)
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_0_3_6 x ha hb hc)
@@ -4949,11 +4951,11 @@ def dispatch_0_4 (x : PlanePoint) (k : Fin 13) (hk : (4 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 4)) hk)
+    | ⟨0, _⟩, hk, hc => gone (4 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (4 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (4 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (4 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (4 : Fin 13) 4 hk
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_0_4_5 x ha hb hc)
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_0_4_6 x ha hb hc)
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_0_4_7 x ha hb hc)
@@ -4970,12 +4972,12 @@ def dispatch_0_5 (x : PlanePoint) (k : Fin 13) (hk : (5 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 5)) hk)
+    | ⟨0, _⟩, hk, hc => gone (5 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (5 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (5 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (5 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (5 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (5 : Fin 13) 5 hk
     | ⟨6, _⟩, hk, hc => ⟨1, min_triple_0_5_6 x ha hb hc⟩
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_0_5_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => ⟨2, min_triple_0_5_8 x ha hb hc⟩
@@ -4991,13 +4993,13 @@ def dispatch_0_6 (x : PlanePoint) (k : Fin 13) (hk : (6 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 6)) hk)
+    | ⟨0, _⟩, hk, hc => gone (6 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (6 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (6 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (6 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (6 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (6 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (6 : Fin 13) 6 hk
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_0_6_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_0_6_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_0_6_9 x ha hb hc)
@@ -5012,14 +5014,14 @@ def dispatch_0_7 (x : PlanePoint) (k : Fin 13) (hk : (7 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 7)) hk)
+    | ⟨0, _⟩, hk, hc => gone (7 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (7 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (7 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (7 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (7 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (7 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (7 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (7 : Fin 13) 7 hk
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_0_7_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_0_7_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_0_7_10 x ha hb hc)
@@ -5033,15 +5035,15 @@ def dispatch_0_8 (x : PlanePoint) (k : Fin 13) (hk : (8 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hk)
+    | ⟨0, _⟩, hk, hc => gone (8 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (8 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (8 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (8 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (8 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (8 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (8 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (8 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (8 : Fin 13) 8 hk
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_0_8_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_0_8_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_0_8_11 x ha hb hc)
@@ -5054,16 +5056,16 @@ def dispatch_0_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_0_9_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_0_9_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_0_9_12 x ha hb hc)
@@ -5075,17 +5077,17 @@ def dispatch_0_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_0_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_0_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -5096,18 +5098,18 @@ def dispatch_0_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_0_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -5117,9 +5119,9 @@ def dispatch_1_2 (x : PlanePoint) (k : Fin 13) (hk : (2 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 2)) hk)
+    | ⟨0, _⟩, hk, hc => gone (2 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (2 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (2 : Fin 13) 2 hk
     | ⟨3, _⟩, hk, hc => False.elim (min_triple_1_2_3 x ha hb hc)
     | ⟨4, _⟩, hk, hc => False.elim (min_triple_1_2_4 x ha hb hc)
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_1_2_5 x ha hb hc)
@@ -5138,10 +5140,10 @@ def dispatch_1_3 (x : PlanePoint) (k : Fin 13) (hk : (3 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 3)) hk)
+    | ⟨0, _⟩, hk, hc => gone (3 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (3 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (3 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (3 : Fin 13) 3 hk
     | ⟨4, _⟩, hk, hc => False.elim (min_triple_1_3_4 x ha hb hc)
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_1_3_5 x ha hb hc)
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_1_3_6 x ha hb hc)
@@ -5159,11 +5161,11 @@ def dispatch_1_4 (x : PlanePoint) (k : Fin 13) (hk : (4 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 4)) hk)
+    | ⟨0, _⟩, hk, hc => gone (4 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (4 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (4 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (4 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (4 : Fin 13) 4 hk
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_1_4_5 x ha hb hc)
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_1_4_6 x ha hb hc)
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_1_4_7 x ha hb hc)
@@ -5180,12 +5182,12 @@ def dispatch_1_5 (x : PlanePoint) (k : Fin 13) (hk : (5 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 5)) hk)
+    | ⟨0, _⟩, hk, hc => gone (5 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (5 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (5 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (5 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (5 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (5 : Fin 13) 5 hk
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_1_5_6 x ha hb hc)
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_1_5_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_1_5_8 x ha hb hc)
@@ -5201,13 +5203,13 @@ def dispatch_1_6 (x : PlanePoint) (k : Fin 13) (hk : (6 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 6)) hk)
+    | ⟨0, _⟩, hk, hc => gone (6 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (6 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (6 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (6 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (6 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (6 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (6 : Fin 13) 6 hk
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_1_6_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_1_6_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_1_6_9 x ha hb hc)
@@ -5222,14 +5224,14 @@ def dispatch_1_7 (x : PlanePoint) (k : Fin 13) (hk : (7 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 7)) hk)
+    | ⟨0, _⟩, hk, hc => gone (7 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (7 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (7 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (7 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (7 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (7 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (7 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (7 : Fin 13) 7 hk
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_1_7_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_1_7_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_1_7_10 x ha hb hc)
@@ -5243,15 +5245,15 @@ def dispatch_1_8 (x : PlanePoint) (k : Fin 13) (hk : (8 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hk)
+    | ⟨0, _⟩, hk, hc => gone (8 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (8 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (8 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (8 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (8 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (8 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (8 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (8 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (8 : Fin 13) 8 hk
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_1_8_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_1_8_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_1_8_11 x ha hb hc)
@@ -5264,16 +5266,16 @@ def dispatch_1_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_1_9_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_1_9_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_1_9_12 x ha hb hc)
@@ -5285,17 +5287,17 @@ def dispatch_1_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_1_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_1_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -5306,18 +5308,18 @@ def dispatch_1_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_1_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -5327,10 +5329,10 @@ def dispatch_2_3 (x : PlanePoint) (k : Fin 13) (hk : (3 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 3)) hk)
+    | ⟨0, _⟩, hk, hc => gone (3 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (3 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (3 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (3 : Fin 13) 3 hk
     | ⟨4, _⟩, hk, hc => False.elim (min_triple_2_3_4 x ha hb hc)
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_2_3_5 x ha hb hc)
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_2_3_6 x ha hb hc)
@@ -5348,11 +5350,11 @@ def dispatch_2_4 (x : PlanePoint) (k : Fin 13) (hk : (4 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 4)) hk)
+    | ⟨0, _⟩, hk, hc => gone (4 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (4 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (4 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (4 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (4 : Fin 13) 4 hk
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_2_4_5 x ha hb hc)
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_2_4_6 x ha hb hc)
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_2_4_7 x ha hb hc)
@@ -5369,12 +5371,12 @@ def dispatch_2_5 (x : PlanePoint) (k : Fin 13) (hk : (5 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 5)) hk)
+    | ⟨0, _⟩, hk, hc => gone (5 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (5 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (5 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (5 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (5 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (5 : Fin 13) 5 hk
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_2_5_6 x ha hb hc)
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_2_5_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_2_5_8 x ha hb hc)
@@ -5390,13 +5392,13 @@ def dispatch_2_6 (x : PlanePoint) (k : Fin 13) (hk : (6 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 6)) hk)
+    | ⟨0, _⟩, hk, hc => gone (6 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (6 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (6 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (6 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (6 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (6 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (6 : Fin 13) 6 hk
     | ⟨7, _⟩, hk, hc => ⟨5, min_triple_2_6_7 x ha hb hc⟩
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_2_6_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_2_6_9 x ha hb hc)
@@ -5411,14 +5413,14 @@ def dispatch_2_7 (x : PlanePoint) (k : Fin 13) (hk : (7 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 7)) hk)
+    | ⟨0, _⟩, hk, hc => gone (7 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (7 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (7 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (7 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (7 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (7 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (7 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (7 : Fin 13) 7 hk
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_2_7_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_2_7_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_2_7_10 x ha hb hc)
@@ -5432,15 +5434,15 @@ def dispatch_2_8 (x : PlanePoint) (k : Fin 13) (hk : (8 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hk)
+    | ⟨0, _⟩, hk, hc => gone (8 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (8 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (8 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (8 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (8 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (8 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (8 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (8 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (8 : Fin 13) 8 hk
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_2_8_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_2_8_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_2_8_11 x ha hb hc)
@@ -5453,16 +5455,16 @@ def dispatch_2_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_2_9_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_2_9_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_2_9_12 x ha hb hc)
@@ -5474,17 +5476,17 @@ def dispatch_2_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_2_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_2_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -5495,18 +5497,18 @@ def dispatch_2_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_2_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -5516,11 +5518,11 @@ def dispatch_3_4 (x : PlanePoint) (k : Fin 13) (hk : (4 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 4)) hk)
+    | ⟨0, _⟩, hk, hc => gone (4 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (4 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (4 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (4 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (4 : Fin 13) 4 hk
     | ⟨5, _⟩, hk, hc => False.elim (min_triple_3_4_5 x ha hb hc)
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_3_4_6 x ha hb hc)
     | ⟨7, _⟩, hk, hc => ⟨6, min_triple_3_4_7 x ha hb hc⟩
@@ -5537,12 +5539,12 @@ def dispatch_3_5 (x : PlanePoint) (k : Fin 13) (hk : (5 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 5)) hk)
+    | ⟨0, _⟩, hk, hc => gone (5 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (5 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (5 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (5 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (5 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (5 : Fin 13) 5 hk
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_3_5_6 x ha hb hc)
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_3_5_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_3_5_8 x ha hb hc)
@@ -5558,13 +5560,13 @@ def dispatch_3_6 (x : PlanePoint) (k : Fin 13) (hk : (6 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 6)) hk)
+    | ⟨0, _⟩, hk, hc => gone (6 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (6 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (6 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (6 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (6 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (6 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (6 : Fin 13) 6 hk
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_3_6_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_3_6_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_3_6_9 x ha hb hc)
@@ -5579,14 +5581,14 @@ def dispatch_3_7 (x : PlanePoint) (k : Fin 13) (hk : (7 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 7)) hk)
+    | ⟨0, _⟩, hk, hc => gone (7 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (7 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (7 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (7 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (7 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (7 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (7 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (7 : Fin 13) 7 hk
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_3_7_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_3_7_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_3_7_10 x ha hb hc)
@@ -5600,15 +5602,15 @@ def dispatch_3_8 (x : PlanePoint) (k : Fin 13) (hk : (8 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hk)
+    | ⟨0, _⟩, hk, hc => gone (8 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (8 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (8 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (8 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (8 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (8 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (8 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (8 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (8 : Fin 13) 8 hk
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_3_8_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_3_8_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_3_8_11 x ha hb hc)
@@ -5621,16 +5623,16 @@ def dispatch_3_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_3_9_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_3_9_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_3_9_12 x ha hb hc)
@@ -5642,17 +5644,17 @@ def dispatch_3_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_3_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_3_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -5663,18 +5665,18 @@ def dispatch_3_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_3_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -5684,12 +5686,12 @@ def dispatch_4_5 (x : PlanePoint) (k : Fin 13) (hk : (5 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 5)) hk)
+    | ⟨0, _⟩, hk, hc => gone (5 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (5 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (5 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (5 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (5 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (5 : Fin 13) 5 hk
     | ⟨6, _⟩, hk, hc => False.elim (min_triple_4_5_6 x ha hb hc)
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_4_5_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_4_5_8 x ha hb hc)
@@ -5705,13 +5707,13 @@ def dispatch_4_6 (x : PlanePoint) (k : Fin 13) (hk : (6 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 6)) hk)
+    | ⟨0, _⟩, hk, hc => gone (6 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (6 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (6 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (6 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (6 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (6 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (6 : Fin 13) 6 hk
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_4_6_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_4_6_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_4_6_9 x ha hb hc)
@@ -5726,14 +5728,14 @@ def dispatch_4_7 (x : PlanePoint) (k : Fin 13) (hk : (7 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 7)) hk)
+    | ⟨0, _⟩, hk, hc => gone (7 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (7 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (7 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (7 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (7 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (7 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (7 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (7 : Fin 13) 7 hk
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_4_7_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_4_7_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => ⟨7, min_triple_4_7_10 x ha hb hc⟩
@@ -5747,15 +5749,15 @@ def dispatch_4_8 (x : PlanePoint) (k : Fin 13) (hk : (8 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hk)
+    | ⟨0, _⟩, hk, hc => gone (8 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (8 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (8 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (8 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (8 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (8 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (8 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (8 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (8 : Fin 13) 8 hk
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_4_8_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_4_8_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_4_8_11 x ha hb hc)
@@ -5768,16 +5770,16 @@ def dispatch_4_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_4_9_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_4_9_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_4_9_12 x ha hb hc)
@@ -5789,17 +5791,17 @@ def dispatch_4_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_4_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_4_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -5810,18 +5812,18 @@ def dispatch_4_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_4_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -5831,13 +5833,13 @@ def dispatch_5_6 (x : PlanePoint) (k : Fin 13) (hk : (6 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 6)) hk)
+    | ⟨0, _⟩, hk, hc => gone (6 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (6 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (6 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (6 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (6 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (6 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (6 : Fin 13) 6 hk
     | ⟨7, _⟩, hk, hc => False.elim (min_triple_5_6_7 x ha hb hc)
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_5_6_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_5_6_9 x ha hb hc)
@@ -5852,14 +5854,14 @@ def dispatch_5_7 (x : PlanePoint) (k : Fin 13) (hk : (7 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 7)) hk)
+    | ⟨0, _⟩, hk, hc => gone (7 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (7 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (7 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (7 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (7 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (7 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (7 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (7 : Fin 13) 7 hk
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_5_7_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_5_7_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_5_7_10 x ha hb hc)
@@ -5873,15 +5875,15 @@ def dispatch_5_8 (x : PlanePoint) (k : Fin 13) (hk : (8 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hk)
+    | ⟨0, _⟩, hk, hc => gone (8 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (8 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (8 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (8 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (8 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (8 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (8 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (8 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (8 : Fin 13) 8 hk
     | ⟨9, _⟩, hk, hc => ⟨9, min_triple_5_8_9 x ha hb hc⟩
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_5_8_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_5_8_11 x ha hb hc)
@@ -5894,16 +5896,16 @@ def dispatch_5_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => ⟨10, min_triple_5_9_10 x ha hb hc⟩
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_5_9_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_5_9_12 x ha hb hc)
@@ -5915,17 +5917,17 @@ def dispatch_5_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_5_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_5_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -5936,18 +5938,18 @@ def dispatch_5_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_5_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -5957,14 +5959,14 @@ def dispatch_6_7 (x : PlanePoint) (k : Fin 13) (hk : (7 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 7)) hk)
+    | ⟨0, _⟩, hk, hc => gone (7 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (7 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (7 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (7 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (7 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (7 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (7 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (7 : Fin 13) 7 hk
     | ⟨8, _⟩, hk, hc => False.elim (min_triple_6_7_8 x ha hb hc)
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_6_7_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => ⟨11, min_triple_6_7_10 x ha hb hc⟩
@@ -5978,15 +5980,15 @@ def dispatch_6_8 (x : PlanePoint) (k : Fin 13) (hk : (8 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hk)
+    | ⟨0, _⟩, hk, hc => gone (8 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (8 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (8 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (8 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (8 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (8 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (8 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (8 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (8 : Fin 13) 8 hk
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_6_8_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_6_8_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_6_8_11 x ha hb hc)
@@ -5999,16 +6001,16 @@ def dispatch_6_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_6_9_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_6_9_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_6_9_12 x ha hb hc)
@@ -6020,17 +6022,17 @@ def dispatch_6_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_6_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_6_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -6041,18 +6043,18 @@ def dispatch_6_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_6_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -6062,15 +6064,15 @@ def dispatch_7_8 (x : PlanePoint) (k : Fin 13) (hk : (8 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hk)
+    | ⟨0, _⟩, hk, hc => gone (8 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (8 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (8 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (8 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (8 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (8 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (8 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (8 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (8 : Fin 13) 8 hk
     | ⟨9, _⟩, hk, hc => False.elim (min_triple_7_8_9 x ha hb hc)
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_7_8_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_7_8_11 x ha hb hc)
@@ -6083,16 +6085,16 @@ def dispatch_7_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_7_9_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_7_9_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_7_9_12 x ha hb hc)
@@ -6104,17 +6106,17 @@ def dispatch_7_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_7_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_7_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -6125,18 +6127,18 @@ def dispatch_7_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_7_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -6146,16 +6148,16 @@ def dispatch_8_9 (x : PlanePoint) (k : Fin 13) (hk : (9 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hk)
+    | ⟨0, _⟩, hk, hc => gone (9 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (9 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (9 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (9 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (9 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (9 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (9 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (9 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (9 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (9 : Fin 13) 9 hk
     | ⟨10, _⟩, hk, hc => False.elim (min_triple_8_9_10 x ha hb hc)
     | ⟨11, _⟩, hk, hc => ⟨12, min_triple_8_9_11 x ha hb hc⟩
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_8_9_12 x ha hb hc)
@@ -6167,17 +6169,17 @@ def dispatch_8_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => False.elim (min_triple_8_10_11 x ha hb hc)
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_8_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -6188,18 +6190,18 @@ def dispatch_8_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => ⟨13, min_triple_8_11_12 x ha hb hc⟩
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -6209,17 +6211,17 @@ def dispatch_9_10 (x : PlanePoint) (k : Fin 13) (hk : (10 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hk)
+    | ⟨0, _⟩, hk, hc => gone (10 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (10 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (10 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (10 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (10 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (10 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (10 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (10 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (10 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (10 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (10 : Fin 13) 10 hk
     | ⟨11, _⟩, hk, hc => ⟨14, min_triple_9_10_11 x ha hb hc⟩
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_9_10_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
@@ -6230,18 +6232,18 @@ def dispatch_9_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => False.elim (min_triple_9_11_12 x ha hb hc)
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -6251,18 +6253,18 @@ def dispatch_10_11 (x : PlanePoint) (k : Fin 13) (hk : (11 : Fin 13) < k)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert k
   exact fun
-    | ⟨0, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 0)) hk)
-    | ⟨1, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 1)) hk)
-    | ⟨2, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 2)) hk)
-    | ⟨3, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 3)) hk)
-    | ⟨4, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 4)) hk)
-    | ⟨5, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 5)) hk)
-    | ⟨6, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 6)) hk)
-    | ⟨7, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 7)) hk)
-    | ⟨8, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 8)) hk)
-    | ⟨9, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 9)) hk)
-    | ⟨10, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 10)) hk)
-    | ⟨11, _⟩, hk, hc => False.elim ((by decide +kernel : ¬ ((11 : Fin 13) < 11)) hk)
+    | ⟨0, _⟩, hk, hc => gone (11 : Fin 13) 0 hk
+    | ⟨1, _⟩, hk, hc => gone (11 : Fin 13) 1 hk
+    | ⟨2, _⟩, hk, hc => gone (11 : Fin 13) 2 hk
+    | ⟨3, _⟩, hk, hc => gone (11 : Fin 13) 3 hk
+    | ⟨4, _⟩, hk, hc => gone (11 : Fin 13) 4 hk
+    | ⟨5, _⟩, hk, hc => gone (11 : Fin 13) 5 hk
+    | ⟨6, _⟩, hk, hc => gone (11 : Fin 13) 6 hk
+    | ⟨7, _⟩, hk, hc => gone (11 : Fin 13) 7 hk
+    | ⟨8, _⟩, hk, hc => gone (11 : Fin 13) 8 hk
+    | ⟨9, _⟩, hk, hc => gone (11 : Fin 13) 9 hk
+    | ⟨10, _⟩, hk, hc => gone (11 : Fin 13) 10 hk
+    | ⟨11, _⟩, hk, hc => gone (11 : Fin 13) 11 hk
     | ⟨12, _⟩, hk, hc => ⟨15, min_triple_10_11_12 x ha hb hc⟩
     | ⟨n + 13, hn⟩, _, _ => by omega
 
@@ -6273,7 +6275,7 @@ def dispatch_0 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((0 : Fin 13) < 0)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (0 : Fin 13) 0 hj
     | ⟨1, _⟩, hj, hk, hb => dispatch_0_1 x k hk ha hb hc
     | ⟨2, _⟩, hj, hk, hb => dispatch_0_2 x k hk ha hb hc
     | ⟨3, _⟩, hj, hk, hb => dispatch_0_3 x k hk ha hb hc
@@ -6295,8 +6297,8 @@ def dispatch_1 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((1 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((1 : Fin 13) < 1)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (1 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (1 : Fin 13) 1 hj
     | ⟨2, _⟩, hj, hk, hb => dispatch_1_2 x k hk ha hb hc
     | ⟨3, _⟩, hj, hk, hb => dispatch_1_3 x k hk ha hb hc
     | ⟨4, _⟩, hj, hk, hb => dispatch_1_4 x k hk ha hb hc
@@ -6317,9 +6319,9 @@ def dispatch_2 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((2 : Fin 13) < 2)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (2 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (2 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (2 : Fin 13) 2 hj
     | ⟨3, _⟩, hj, hk, hb => dispatch_2_3 x k hk ha hb hc
     | ⟨4, _⟩, hj, hk, hb => dispatch_2_4 x k hk ha hb hc
     | ⟨5, _⟩, hj, hk, hb => dispatch_2_5 x k hk ha hb hc
@@ -6339,10 +6341,10 @@ def dispatch_3 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 2)) hj)
-    | ⟨3, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((3 : Fin 13) < 3)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (3 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (3 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (3 : Fin 13) 2 hj
+    | ⟨3, _⟩, hj, hk, hb => gone (3 : Fin 13) 3 hj
     | ⟨4, _⟩, hj, hk, hb => dispatch_3_4 x k hk ha hb hc
     | ⟨5, _⟩, hj, hk, hb => dispatch_3_5 x k hk ha hb hc
     | ⟨6, _⟩, hj, hk, hb => dispatch_3_6 x k hk ha hb hc
@@ -6361,11 +6363,11 @@ def dispatch_4 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 2)) hj)
-    | ⟨3, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 3)) hj)
-    | ⟨4, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((4 : Fin 13) < 4)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (4 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (4 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (4 : Fin 13) 2 hj
+    | ⟨3, _⟩, hj, hk, hb => gone (4 : Fin 13) 3 hj
+    | ⟨4, _⟩, hj, hk, hb => gone (4 : Fin 13) 4 hj
     | ⟨5, _⟩, hj, hk, hb => dispatch_4_5 x k hk ha hb hc
     | ⟨6, _⟩, hj, hk, hb => dispatch_4_6 x k hk ha hb hc
     | ⟨7, _⟩, hj, hk, hb => dispatch_4_7 x k hk ha hb hc
@@ -6383,12 +6385,12 @@ def dispatch_5 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 2)) hj)
-    | ⟨3, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 3)) hj)
-    | ⟨4, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 4)) hj)
-    | ⟨5, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((5 : Fin 13) < 5)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (5 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (5 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (5 : Fin 13) 2 hj
+    | ⟨3, _⟩, hj, hk, hb => gone (5 : Fin 13) 3 hj
+    | ⟨4, _⟩, hj, hk, hb => gone (5 : Fin 13) 4 hj
+    | ⟨5, _⟩, hj, hk, hb => gone (5 : Fin 13) 5 hj
     | ⟨6, _⟩, hj, hk, hb => dispatch_5_6 x k hk ha hb hc
     | ⟨7, _⟩, hj, hk, hb => dispatch_5_7 x k hk ha hb hc
     | ⟨8, _⟩, hj, hk, hb => dispatch_5_8 x k hk ha hb hc
@@ -6405,13 +6407,13 @@ def dispatch_6 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 2)) hj)
-    | ⟨3, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 3)) hj)
-    | ⟨4, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 4)) hj)
-    | ⟨5, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 5)) hj)
-    | ⟨6, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((6 : Fin 13) < 6)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (6 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (6 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (6 : Fin 13) 2 hj
+    | ⟨3, _⟩, hj, hk, hb => gone (6 : Fin 13) 3 hj
+    | ⟨4, _⟩, hj, hk, hb => gone (6 : Fin 13) 4 hj
+    | ⟨5, _⟩, hj, hk, hb => gone (6 : Fin 13) 5 hj
+    | ⟨6, _⟩, hj, hk, hb => gone (6 : Fin 13) 6 hj
     | ⟨7, _⟩, hj, hk, hb => dispatch_6_7 x k hk ha hb hc
     | ⟨8, _⟩, hj, hk, hb => dispatch_6_8 x k hk ha hb hc
     | ⟨9, _⟩, hj, hk, hb => dispatch_6_9 x k hk ha hb hc
@@ -6427,14 +6429,14 @@ def dispatch_7 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 2)) hj)
-    | ⟨3, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 3)) hj)
-    | ⟨4, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 4)) hj)
-    | ⟨5, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 5)) hj)
-    | ⟨6, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 6)) hj)
-    | ⟨7, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((7 : Fin 13) < 7)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (7 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (7 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (7 : Fin 13) 2 hj
+    | ⟨3, _⟩, hj, hk, hb => gone (7 : Fin 13) 3 hj
+    | ⟨4, _⟩, hj, hk, hb => gone (7 : Fin 13) 4 hj
+    | ⟨5, _⟩, hj, hk, hb => gone (7 : Fin 13) 5 hj
+    | ⟨6, _⟩, hj, hk, hb => gone (7 : Fin 13) 6 hj
+    | ⟨7, _⟩, hj, hk, hb => gone (7 : Fin 13) 7 hj
     | ⟨8, _⟩, hj, hk, hb => dispatch_7_8 x k hk ha hb hc
     | ⟨9, _⟩, hj, hk, hb => dispatch_7_9 x k hk ha hb hc
     | ⟨10, _⟩, hj, hk, hb => dispatch_7_10 x k hk ha hb hc
@@ -6449,15 +6451,15 @@ def dispatch_8 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 2)) hj)
-    | ⟨3, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 3)) hj)
-    | ⟨4, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 4)) hj)
-    | ⟨5, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 5)) hj)
-    | ⟨6, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 6)) hj)
-    | ⟨7, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 7)) hj)
-    | ⟨8, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((8 : Fin 13) < 8)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (8 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (8 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (8 : Fin 13) 2 hj
+    | ⟨3, _⟩, hj, hk, hb => gone (8 : Fin 13) 3 hj
+    | ⟨4, _⟩, hj, hk, hb => gone (8 : Fin 13) 4 hj
+    | ⟨5, _⟩, hj, hk, hb => gone (8 : Fin 13) 5 hj
+    | ⟨6, _⟩, hj, hk, hb => gone (8 : Fin 13) 6 hj
+    | ⟨7, _⟩, hj, hk, hb => gone (8 : Fin 13) 7 hj
+    | ⟨8, _⟩, hj, hk, hb => gone (8 : Fin 13) 8 hj
     | ⟨9, _⟩, hj, hk, hb => dispatch_8_9 x k hk ha hb hc
     | ⟨10, _⟩, hj, hk, hb => dispatch_8_10 x k hk ha hb hc
     | ⟨11, _⟩, hj, hk, hb => dispatch_8_11 x k hk ha hb hc
@@ -6471,16 +6473,16 @@ def dispatch_9 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 2)) hj)
-    | ⟨3, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 3)) hj)
-    | ⟨4, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 4)) hj)
-    | ⟨5, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 5)) hj)
-    | ⟨6, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 6)) hj)
-    | ⟨7, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 7)) hj)
-    | ⟨8, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 8)) hj)
-    | ⟨9, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((9 : Fin 13) < 9)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (9 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (9 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (9 : Fin 13) 2 hj
+    | ⟨3, _⟩, hj, hk, hb => gone (9 : Fin 13) 3 hj
+    | ⟨4, _⟩, hj, hk, hb => gone (9 : Fin 13) 4 hj
+    | ⟨5, _⟩, hj, hk, hb => gone (9 : Fin 13) 5 hj
+    | ⟨6, _⟩, hj, hk, hb => gone (9 : Fin 13) 6 hj
+    | ⟨7, _⟩, hj, hk, hb => gone (9 : Fin 13) 7 hj
+    | ⟨8, _⟩, hj, hk, hb => gone (9 : Fin 13) 8 hj
+    | ⟨9, _⟩, hj, hk, hb => gone (9 : Fin 13) 9 hj
     | ⟨10, _⟩, hj, hk, hb => dispatch_9_10 x k hk ha hb hc
     | ⟨11, _⟩, hj, hk, hb => dispatch_9_11 x k hk ha hb hc
     | ⟨12, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ∀ z : Fin 13, ¬ ((12 : Fin 13) < z)) k hk)
@@ -6493,17 +6495,17 @@ def dispatch_10 (x : PlanePoint) (j k : Fin 13)
     ∃ i : Fin 16, x = vertexPosition i := by
   revert j
   exact fun
-    | ⟨0, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 0)) hj)
-    | ⟨1, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 1)) hj)
-    | ⟨2, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 2)) hj)
-    | ⟨3, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 3)) hj)
-    | ⟨4, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 4)) hj)
-    | ⟨5, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 5)) hj)
-    | ⟨6, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 6)) hj)
-    | ⟨7, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 7)) hj)
-    | ⟨8, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 8)) hj)
-    | ⟨9, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 9)) hj)
-    | ⟨10, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ¬ ((10 : Fin 13) < 10)) hj)
+    | ⟨0, _⟩, hj, hk, hb => gone (10 : Fin 13) 0 hj
+    | ⟨1, _⟩, hj, hk, hb => gone (10 : Fin 13) 1 hj
+    | ⟨2, _⟩, hj, hk, hb => gone (10 : Fin 13) 2 hj
+    | ⟨3, _⟩, hj, hk, hb => gone (10 : Fin 13) 3 hj
+    | ⟨4, _⟩, hj, hk, hb => gone (10 : Fin 13) 4 hj
+    | ⟨5, _⟩, hj, hk, hb => gone (10 : Fin 13) 5 hj
+    | ⟨6, _⟩, hj, hk, hb => gone (10 : Fin 13) 6 hj
+    | ⟨7, _⟩, hj, hk, hb => gone (10 : Fin 13) 7 hj
+    | ⟨8, _⟩, hj, hk, hb => gone (10 : Fin 13) 8 hj
+    | ⟨9, _⟩, hj, hk, hb => gone (10 : Fin 13) 9 hj
+    | ⟨10, _⟩, hj, hk, hb => gone (10 : Fin 13) 10 hj
     | ⟨11, _⟩, hj, hk, hb => dispatch_10_11 x k hk ha hb hc
     | ⟨12, _⟩, hj, hk, hb => False.elim ((by decide +kernel : ∀ z : Fin 13, ¬ ((12 : Fin 13) < z)) k hk)
     | ⟨n + 13, hn⟩, _, _, _ => by omega
