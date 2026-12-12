@@ -2,7 +2,6 @@ import OMAReductions.R_Erdos461_erdos_461_R2
 import Mathlib
 
 /-! The theta form of the prime number theorem is adapted from the merged
-Erdős 30 proof by @ldy985 and its standalone extraction by @marcusbuffett.
 Partial summation in Mathlib gives an error of smaller order than x/log x. -/
 -- ATTRIBUTION. The proof of θ(x) ~ x (sections PNTX_Base … PNTX_Conseq below, the weak prime number
 -- theorem via the Wiener–Ikehara tauberian theorem) is ported from the PrimeNumberTheoremAnd project,
@@ -15,13 +14,6 @@ Partial summation in Mathlib gives an error of smaller order than x/log x. -/
 -- limiting_cor_aux rewritten; four unproved and unused lemmas of Wiener.lean deleted.
 
 section PNTX_Base
-
-namespace Function
-
-variable {α : Type*} [Zero α]
-
-end Function
-
 
 open Filter Topology
 
@@ -37,7 +29,6 @@ variable [SeminormedAddCommGroup E'] [SeminormedAddCommGroup F'] [SeminormedAddC
   [NormedAddCommGroup E''] [NormedAddCommGroup F''] [NormedAddCommGroup G''] [SeminormedRing R]
   [SeminormedRing R']
 
-
 theorem _root_.Filter.Eventually.natCast {f : ℝ → Prop} (hf : ∀ᶠ x in atTop, f x) :
     ∀ᶠ n : ℕ in atTop, f n :=
   tendsto_natCast_atTop_atTop.eventually hf
@@ -47,7 +38,6 @@ theorem IsBigO.natCast {f g : ℝ → E} (h : f =O[atTop] g) :
   h.comp_tendsto tendsto_natCast_atTop_atTop
 
 end Asymptotics
-
 
 open Filter Real
 
@@ -525,8 +515,6 @@ lemma smooth_urysohn_support_Ioo {a b c d : ℝ} (h1 : a < b) (h3 : c < d) :
   · ext x
     simp only [Function.mem_support, ne_eq, mem_Ioo, ← hΨ0, not_or, not_le]
 
-
-
 end PNTX_Smooth
 
 -- Ported from PrimeNumberTheoremAnd: Wiener.lean (up to and including theorem WeakPNT)
@@ -545,8 +533,6 @@ open scoped ComplexConjugate
 
 variable {n : ℕ} {A a b c d u x y t σ' : ℝ} {ψ Ψ : ℝ → ℂ} {F G : ℂ → ℂ} {f : ℕ → ℂ} {𝕜 : Type}
   [RCLike 𝕜]
-
-
 
 noncomputable
 def nterm (f : ℕ → ℂ) (σ' : ℝ) (n : ℕ) : ℝ := if n = 0 then 0 else ‖f n‖ / n ^ σ'
@@ -574,7 +560,6 @@ instance instMeasurableSpace : MeasurableSpace Circle :=
   inferInstanceAs <| MeasurableSpace <| Subtype _
 instance instBorelSpace : BorelSpace Circle :=
   inferInstanceAs <| BorelSpace <| Subtype (· ∈ Metric.sphere (0 : ℂ) 1)
-
 
 lemma first_fourier_aux1 (hψ : AEMeasurable ψ) {x : ℝ} (n : ℕ) : AEMeasurable fun (u : ℝ) ↦
     (‖fourierChar (-(u * ((1 : ℝ) / ((2 : ℝ) * π) * (n / x).log))) • ψ u‖ₑ : ENNReal) := by
@@ -649,8 +634,6 @@ lemma first_fourier (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
         convert hf σ' hσ with n
         rw [norm_term_eq_nterm_re]
         simp
-
-
 
 lemma second_fourier_integrable_aux1a (hσ : 1 < σ') :
     IntegrableOn (fun (x : ℝ) ↦ cexp (-((x : ℂ) * ((σ' : ℂ) - 1)))) (Ici (-Real.log x)) := by
@@ -743,8 +726,6 @@ lemma second_fourier (hcont : Measurable ψ) (hsupp : Integrable ψ)
     integral_Ioi_of_hasDerivAt_of_tendsto' hderiv (second_fourier_integrable_aux2 hσ) hf]
   simpa [f, f'] using second_fourier_aux hx
 
-
-
 lemma one_add_sq_pos (u : ℝ) : 0 < 1 + u ^ 2 := zero_lt_one.trans_le (by simpa using sq_nonneg u)
 
 lemma decay_bounds_key (f : W21) (u : ℝ) : ‖𝓕 (f : ℝ → ℂ) u‖ ≤ ‖f‖ * (1 + u ^ 2)⁻¹ := by
@@ -779,10 +760,6 @@ lemma W21.integrable_fourier (ψ : W21) (hc : c ≠ 0) :
   obtain ⟨C, h⟩ := decay_bounds_cor ψ
   apply @Integrable.mono' ℝ ℂ _ volume _ _ (fun u => C / (1 + (u / c) ^ 2)) (l1 C) l2 ?_
   apply Eventually.of_forall (fun x => h _)
-
-
-
-
 
 lemma continuous_LSeries_aux (hf : Summable (nterm f σ')) :
     Continuous fun x : ℝ => LSeries f (σ' + x * I) := by
@@ -1413,9 +1390,6 @@ lemma limiting_fourier (hcheby : cheby f)
   apply tendsto_nhds_unique_of_eventuallyEq (l1.sub l2) l3
   simpa [eventuallyEq_nhdsWithin_iff] using! Eventually.of_forall (limiting_fourier_aux hG' hf ψ hx)
 
-
-
-
 lemma limiting_cor_aux {f : ℝ → ℂ} : Tendsto (fun x : ℝ ↦ ∫ t, f t * x ^ (t * I)) atTop (𝓝 0) := by
 
   have l1 : ∀ᶠ x : ℝ in atTop, ∀ t : ℝ, x ^ (t * I) = exp (log x * t * I) := by
@@ -1448,18 +1422,12 @@ lemma limiting_cor (ψ : CS 2 ℂ) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (
   filter_upwards [eventually_ge_atTop 1] with x hx using
     limiting_fourier hcheby hG hG' hf ψ hx |>.symm
 
-
-
-
-
 lemma smooth_urysohn (a b c d : ℝ) (h1 : a < b) (h3 : c < d) : ∃ Ψ : ℝ → ℝ,
     (ContDiff ℝ ∞ Ψ) ∧ (HasCompactSupport Ψ) ∧
       Set.indicator (Set.Icc b c) 1 ≤ Ψ ∧ Ψ ≤ Set.indicator (Set.Ioo a d) 1 := by
 
   obtain ⟨ψ, l1, l2, l3, l4, -⟩ := smooth_urysohn_support_Ioo h1 h3
   refine ⟨ψ, l1, l2, l3, l4⟩
-
-
 
 noncomputable def exists_trunc : trunc := by
   choose ψ h1 h2 h3 h4 using smooth_urysohn (-2) (-1) (1) (2) (by linarith) (by linarith)
@@ -1904,7 +1872,6 @@ lemma bound_main {C : ℝ} (A : ℂ) (x : ℝ) (hx : 1 ≤ x) (ψ : W21)
   apply norm_sub_le _ _ |>.trans ; rw [norm_mul]
   convert _root_.add_le_add l1 l2 using 1 ; ring
 
-
 lemma limiting_cor_W21 (ψ : W21) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
     (hcheby : cheby f) (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re}) :
@@ -1981,19 +1948,12 @@ lemma limiting_cor_schwartz (ψ : 𝓢(ℝ, ℂ)) (hf : ∀ (σ' : ℝ), 1 < σ'
       A * ∫ u in Set.Ici (-log x), 𝓕 (ψ : ℝ → ℂ) (u / (2 * π))) atTop (𝓝 0) :=
   limiting_cor_W21 ψ hf hcheby hG hG'
 
-
-
-
-
 -- just the surjectivity is stated here, as this is all that is needed for the current
 -- application, but perhaps one should state and prove bijectivity instead
 
 lemma fourier_surjection_on_schwartz (f : 𝓢(ℝ, ℂ)) : ∃ g : 𝓢(ℝ, ℂ), 𝓕 g = f := by
   refine ⟨𝓕⁻ f, ?_⟩
   exact FourierTransform.fourier_fourierInv_eq f
-
-
-
 
 noncomputable def toSchwartz (f : ℝ → ℂ) (h1 : ContDiff ℝ ∞ f)
     (h2 : HasCompactSupport f) : 𝓢(ℝ, ℂ) where
@@ -2089,8 +2049,6 @@ theorem wiener_ikehara_smooth_sub (h1 : Integrable Ψ)
     rw [abs_le] ; constructor <;> linarith
   simp [ht]
 
-
-
 lemma wiener_ikehara_smooth (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ')) (hcheby : cheby f)
     (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re})
@@ -2144,8 +2102,6 @@ lemma wiener_ikehara_smooth (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f
     exact wiener_ikehara_smooth_sub (hsmooth.continuous.integrable_of_hasCompactSupport hsupp) hplus
 
   simpa [tsum_div_const] using (key.congr' <| EventuallyEq.sub l2 l3) |>.add l4
-
-
 
 lemma wiener_ikehara_smooth' (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ')) (hcheby : cheby f)
     (hG : ContinuousOn G {s | 1 ≤ s.re})
@@ -2346,8 +2302,6 @@ theorem residue_nonneg {f : ℕ → ℝ} (hpos : 0 ≤ f)
     simpa [setIntegral_pos_iff_support_of_nonneg_ae r1 r2] using! zero_lt_one.trans_le r5
   have := div_nonneg l3 l4.le ; field_simp at this ; exact this
 
-
-
 lemma WienerIkeharaInterval {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
     (hcheby : cheby f) (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re}) (ha : 0 < a) (hb : a ≤ b) :
@@ -2415,8 +2369,6 @@ lemma WienerIkeharaInterval {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : ∀ (σ' : 
   have : liminf (S Iab) atTop ≤ limsup (S Iab) atTop := liminf_le_limsup Iab2 Iab3
   refine tendsto_of_liminf_eq_limsup ?_ ?_ Iab2 Iab3 <;> linarith
 
-
-
 lemma lt_ceil_mul_iff (hx : 0 < x) : n < ⌈b * x⌉₊ ↔ n / x < b := by
   rw [div_lt_iff₀ hx, Nat.lt_ceil]
 
@@ -2447,8 +2399,6 @@ lemma WienerIkeharaInterval_discrete' {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : �
   WienerIkeharaInterval_discrete hpos hf hcheby hG hG' ha hb |>.comp tendsto_natCast_atTop_atTop
 
 -- TODO with `Ico`
-
-
 
 /-- A version of the *Wiener-Ikehara Tauberian Theorem*: If `f` is a nonnegative arithmetic
 function whose L-series has a simple pole at `s = 1` with residue `A` and otherwise extends
@@ -2527,8 +2477,6 @@ theorem vonMangoldt_cheby : cheby Λ := by
   grw [Chebyshev.psi_le_const_mul_self <| sub_nonneg_of_le <| Nat.one_le_cast_iff_ne_zero.mpr h]
   gcongr
   linarith
-
-
 
 -- Proof extracted from the `EulerProducts` project so we can adapt it to the
 -- version of the Wiener-Ikehara theorem proved above (with the `cheby`
@@ -3124,13 +3072,8 @@ noncomputable def corr (z : ℕ → ℂ) (N h : ℕ) : ℂ :=
 noncomputable def pad (z : ℕ → ℂ) (N H : ℕ) : ℕ → ℂ :=
   fun k => if H ≤ k ∧ k < N + H then z (k - H) else 0
 
-lemma pad_zero {z : ℕ → ℂ} {N H k : ℕ} (hk : ¬ (H ≤ k ∧ k < N + H)) : pad z N H k = 0 := by
+lemma pad_zero {z : ℕ → ℂ} {N H k : ℕ} (hk : ¬ (H ≤ k ∧ k < N + H) := by omega) : pad z N H k = 0 := by
   simp [pad, hk]
-
-lemma norm_pad_le {z : ℕ → ℂ} (hz : ∀ m, ‖z m‖ ≤ 1) (N H k : ℕ) : ‖pad z N H k‖ ≤ 1 := by
-  unfold pad; split_ifs
-  · exact hz _
-  · simp
 
 /-- Shifted sums of the padded sequence all equal `∑ z`. -/
 lemma pad_shift_sum (z : ℕ → ℂ) (N H r : ℕ) (hr : r ≤ H) :
@@ -3147,7 +3090,7 @@ lemma pad_shift_sum (z : ℕ → ℂ) (N H r : ℕ) (hr : r ≤ H) :
       omega
     · intro k _ hk
       rw [Finset.mem_Ico] at hk
-      exact pad_zero (by omega)
+      exact pad_zero
   rw [e1, e2, Finset.sum_Ico_eq_sum_range]
   simp only [add_tsub_cancel_left]
   apply Finset.sum_congr rfl
@@ -3180,7 +3123,7 @@ lemma pad_corr (z : ℕ → ℂ) (N H r r' : ℕ) (hr : r' ≤ r) (hrH : r ≤ H
     · intro k _ hk
       rw [Finset.mem_Ico] at hk
       by_cases h1 : H ≤ k ∧ k < N + H
-      · rw [pad_zero (z := z) (N := N) (H := H) (k := k + h) (by omega), zero_mul]
+      · rw [pad_zero (z := z) (N := N) (H := H) (k := k + h), zero_mul]
       · rw [pad_zero h1, map_zero, mul_zero]
   rw [e1, e2, Finset.sum_Ico_eq_sum_range]
   simp only [add_tsub_cancel_left, corr]
@@ -3345,7 +3288,7 @@ lemma two_pow_ge (q : ℕ) (hq : 2 ≤ q) : (4 : ℝ) ≤ 2 ^ q := by
   have : (2 : ℝ) ^ 2 ≤ 2 ^ q := pow_le_pow_right₀ (by norm_num) hq
   norm_num at this; linarith
 
-lemma αq_pos (q : ℕ) (hq : 2 ≤ q) : 0 < αq q := by
+lemma αq_pos (q : ℕ) (hq : 2 ≤ q := by omega) : 0 < αq q := by
   unfold αq; have := two_pow_ge q hq; apply div_pos one_pos; linarith
 
 lemma αq_le (q : ℕ) (hq : 2 ≤ q) : αq q ≤ 1 / 2 := by
@@ -3773,13 +3716,6 @@ private lemma dirichlet_mul (L : ℕ) (x : ℝ) :
     rw [hd, mul_add, ih, he]
     ring
 
-private lemma norm_dirichlet_le (L : ℕ) (x : ℝ) : ‖dirichlet L x‖ ≤ (L : ℝ) := by
-  calc
-    ‖dirichlet L x‖ ≤ ∑ j ∈ range L, ‖ee ((j : ℝ) * x)‖ := by
-      unfold dirichlet
-      exact norm_sum_le _ _ -- CHECK
-    _ = (L : ℝ) := by simp [norm_ee]
-
 /-- The chord lower bound, including the integer case. -/
 private lemma chord_bound (x : ℝ) : 4 * distZ x ≤ ‖1 - ee x‖ := by
   let y : ℝ := x - (round x : ℝ)
@@ -3838,15 +3774,6 @@ private lemma geometric_norm_le (L : ℕ) (x : ℝ) (hx : 0 < distZ x) :
 private lemma kernel_nonneg (L : ℕ) (x : ℝ) : 0 ≤ kernel L x := by
   unfold kernel
   positivity
-
-private lemma kernel_le (L : ℕ) (hL : 0 < L) (x : ℝ) : kernel L x ≤ (L : ℝ) := by
-  have hl : 0 < (L : ℝ) := by exact_mod_cast hL
-  have hn := norm_dirichlet_le L x
-  have hm := mul_nonneg (sub_nonneg.mpr hn)
-    (show 0 ≤ (L : ℝ) + ‖dirichlet L x‖ by positivity)
-  unfold kernel
-  apply (div_le_iff₀ hl).2
-  nlinarith
 
 private lemma kernel_tail (L : ℕ) (hL : 0 < L) (x : ℝ) (hx : 0 < distZ x) :
     kernel L x ≤ 1 / (4 * (L : ℝ) * distZ x ^ 2) := by
@@ -4833,12 +4760,6 @@ lemma recipBlockLam_eq
   rw [show (V : ℝ) + 1 + (V : ℝ) + (q : ℝ) =
       2 * (V : ℝ) + 1 + (q : ℝ) by ring]
 
-lemma recipBlockLam_pos
-    (q V : ℕ) (C : ℝ) (hC : C ≠ 0) :
-    0 < recipBlockLam q V C := by
-  unfold recipBlockLam
-  exact recipLam_pos q V C _ hC (by positivity)
-
 /-- Uniform bound for all sufficiently long dyadic blocks.
 
 The constant K depends only on q because A=3^(q+1).
@@ -4906,7 +4827,7 @@ lemma recip_sum_Ioc_eq_range
 
 /-- Public interface for the subsequent bilinear estimates. -/
 theorem recip_Ioc_vdc
-    (q : ℕ) (hq : 2 ≤ q) :
+    (q : ℕ) (hq : 2 ≤ q := by omega) :
     ∃ K : ℝ, 1 ≤ K ∧
       ∀ (V : ℕ) (C : ℝ),
         q ≤ V →
@@ -5240,11 +5161,6 @@ def bilinearCorr
   ‖∑ v ∈ Ioc V (2 * V),
     ee (bilinearPairCoeff Y r₁ r₂ / (v : ℝ))‖
 
-lemma bilinearCorr_nonneg
-    (V : ℕ) (Y : ℝ) (r₁ r₂ : ℕ) :
-    0 ≤ bilinearCorr V Y r₁ r₂ :=
-  norm_nonneg _
-
 /-- The pair coefficient does not vanish off the diagonal
 when the rows and Y are positive/nonzero. -/
 lemma bilinearPairCoeff_ne_zero
@@ -5489,174 +5405,7 @@ theorem bilinearBlock_sq_bound
 
 /-! ## Uniform application of the reciprocal test -/
 
-/-- Apply the reciprocal exponential-sum estimate
-simultaneously to all off-diagonal pairs.
-
-K is chosen before Rs, V, Y and the pair of rows.
-This uniformity is essential for Layer.lean.
--/
-theorem bilinear_offdiag_vdc
-    (q : ℕ) (hq : 2 ≤ q) :
-    ∃ K : ℝ, 1 ≤ K ∧
-      ∀ (Rs : Finset ℕ) (V : ℕ) (Y : ℝ),
-        q ≤ V →
-        Y ≠ 0 →
-        (∀ r ∈ Rs, 0 < r) →
-        ∀ r₁ ∈ Rs, ∀ r₂ ∈ Rs,
-          r₁ ≠ r₂ →
-          bilinearCorr V Y r₁ r₂ ≤
-            K * ((V : ℝ) *
-              (recipBlockLam q V
-                (bilinearPairCoeff Y r₁ r₂)) ^ (αq q) +
-              (V : ℝ) ^ (1 - βq q) *
-                (recipBlockLam q V
-                  (bilinearPairCoeff Y r₁ r₂)) ^ (-(αq q))) := by
-  obtain ⟨K, hK, htest⟩ := recip_Ioc_vdc q hq
-
-  refine ⟨K, hK, ?_⟩
-
-  intro Rs V Y hqV hY hR r₁ hr₁ r₂ hr₂ hne
-
-  have hC :
-      bilinearPairCoeff Y r₁ r₂ ≠ 0 :=
-    bilinearPairCoeff_ne_zero Y hY r₁ r₂
-      (hR r₁ hr₁) (hR r₂ hr₂) hne
-
-  unfold bilinearCorr
-
-  exact htest V (bilinearPairCoeff Y r₁ r₂) hqV hC
-
 /-! ## Extracting a square-root saving -/
-
-/-- Abstract final step.
-
-If 1/R ≤ d and eps ≤ E*d, the second moment gives
-
-  |S|² ≤ D² (1+E) R² V² d.
-
-This separates the analytic exponent calculations from
-the finite-sum arguments.
--/
-theorem bilinearBlock_sq_saving
-    (Rs : Finset ℕ)
-    (R V : ℕ)
-    (A : ℕ → ℝ)
-    (D Y eps d E : ℝ)
-    (hD : 0 ≤ D)
-    (heps : 0 ≤ eps)
-    (hd : 0 ≤ d)
-    (hE : 0 ≤ E)
-    (hRpos : 0 < R)
-    (hcard : Rs.card ≤ R)
-    (hR : ∀ r ∈ Rs, 0 < r)
-    (hA :
-      ∀ v ∈ Ioc V (2 * V),
-        0 ≤ A v ∧ A v ≤ D)
-    (hoff :
-      ∀ r₁ ∈ Rs, ∀ r₂ ∈ Rs,
-        r₁ ≠ r₂ →
-          bilinearCorr V Y r₁ r₂ ≤ (V : ℝ) * eps)
-    (hdiag : 1 / (R : ℝ) ≤ d)
-    (herr : eps ≤ E * d) :
-    ‖bilinearBlock Rs V A Y‖ ^ 2 ≤
-      D ^ 2 * (1 + E) *
-        (R : ℝ) ^ 2 * (V : ℝ) ^ 2 * d := by
-  have hmain :=
-    bilinearBlock_sq_bound Rs R V A D Y eps
-      hD heps hcard hR hA hoff
-
-  have hRp : 0 < (R : ℝ) := by
-    exact_mod_cast hRpos
-
-  have hfactor :
-      0 ≤ (R : ℝ) ^ 2 * (V : ℝ) ^ 2 := by
-    positivity
-
-  have hrewrite :
-      (R : ℝ) * (V : ℝ) ^ 2 =
-        ((R : ℝ) ^ 2 * (V : ℝ) ^ 2) *
-          (1 / (R : ℝ)) := by
-    field_simp [hRp.ne'] <;> ring
-
-  have hdiag' :
-      (R : ℝ) * (V : ℝ) ^ 2 ≤
-        ((R : ℝ) ^ 2 * (V : ℝ) ^ 2) * d := by
-    rw [hrewrite]
-    exact mul_le_mul_of_nonneg_left hdiag hfactor
-
-  have hoff' :
-      (R : ℝ) ^ 2 * (V : ℝ) ^ 2 * eps ≤
-        ((R : ℝ) ^ 2 * (V : ℝ) ^ 2) * (E * d) :=
-    mul_le_mul_of_nonneg_left herr hfactor
-
-  calc
-    ‖bilinearBlock Rs V A Y‖ ^ 2 ≤
-        D ^ 2 *
-          ((R : ℝ) * (V : ℝ) ^ 2 +
-            (R : ℝ) ^ 2 * (V : ℝ) ^ 2 * eps) := hmain
-    _ ≤ D ^ 2 *
-        (((R : ℝ) ^ 2 * (V : ℝ) ^ 2) * d +
-          ((R : ℝ) ^ 2 * (V : ℝ) ^ 2) * (E * d)) :=
-      mul_le_mul_of_nonneg_left
-        (add_le_add hdiag' hoff') (sq_nonneg D)
-    _ = D ^ 2 * (1 + E) *
-        (R : ℝ) ^ 2 * (V : ℝ) ^ 2 * d := by
-      ring
-
-/-- Extract the square root without losing any additional
-power beyond the usual factor 1/2 in the exponent. -/
-theorem bilinearBlock_norm_saving
-    (Rs : Finset ℕ)
-    (R V : ℕ)
-    (A : ℕ → ℝ)
-    (D Y eps d E : ℝ)
-    (hD : 0 ≤ D)
-    (heps : 0 ≤ eps)
-    (hd : 0 ≤ d)
-    (hE : 0 ≤ E)
-    (hRpos : 0 < R)
-    (hcard : Rs.card ≤ R)
-    (hR : ∀ r ∈ Rs, 0 < r)
-    (hA :
-      ∀ v ∈ Ioc V (2 * V),
-        0 ≤ A v ∧ A v ≤ D)
-    (hoff :
-      ∀ r₁ ∈ Rs, ∀ r₂ ∈ Rs,
-        r₁ ≠ r₂ →
-          bilinearCorr V Y r₁ r₂ ≤ (V : ℝ) * eps)
-    (hdiag : 1 / (R : ℝ) ≤ d)
-    (herr : eps ≤ E * d) :
-    ‖bilinearBlock Rs V A Y‖ ≤
-      D * Real.sqrt (1 + E) *
-        (R : ℝ) * (V : ℝ) * Real.sqrt d := by
-  have hmain :=
-    bilinearBlock_sq_saving Rs R V A D Y eps d E
-      hD heps hd hE hRpos hcard hR hA hoff hdiag herr
-
-  have hE1 : 0 ≤ 1 + E := by
-    linarith
-
-  have hsqE : Real.sqrt (1 + E) ^ 2 = 1 + E :=
-    Real.sq_sqrt hE1
-
-  have hsqd : Real.sqrt d ^ 2 = d :=
-    Real.sq_sqrt hd
-
-  have hrewrite :
-      (D * Real.sqrt (1 + E) *
-        (R : ℝ) * (V : ℝ) * Real.sqrt d) ^ 2 =
-          D ^ 2 * (1 + E) *
-            (R : ℝ) ^ 2 * (V : ℝ) ^ 2 * d := by
-    calc
-      _ = D ^ 2 * Real.sqrt (1 + E) ^ 2 *
-          (R : ℝ) ^ 2 * (V : ℝ) ^ 2 *
-            Real.sqrt d ^ 2 := by ring
-      _ = _ := by rw [hsqE, hsqd]
-
-  rw [← hrewrite] at hmain
-
-  exact le_of_pow_le_pow_left₀
-    two_ne_zero (by positivity) hmain
 
 end
 
@@ -5987,11 +5736,6 @@ lemma sum_words_succ {G : Type*} [AddCommMonoid G] (P : Finset ℕ) (k : ℕ)
   rw [words, Finset.sum_map, Finset.sum_product]
   rfl
 
-lemma words_mono {P Q : Finset ℕ} (h : P ⊆ Q) (k : ℕ) : words P k ⊆ words Q k := by
-  intro w hw
-  obtain ⟨hl,ha⟩ := mem_words.mp hw
-  exact mem_words.mpr ⟨hl,fun p hp => h (ha p hp)⟩
-
 lemma list_prod_pos' (w : List ℕ) (h : ∀ p ∈ w, 0 < p) : 0 < w.prod := by
   induction w with
   | nil => simp
@@ -6023,9 +5767,9 @@ lemma list_prod_bounds (w : List ℕ) (lo hi : ℝ) (hlo : 0 ≤ lo)
     · simpa [mul_comm] using mul_le_mul hwL hpL hlo (by positivity : 0 ≤ (w.prod : ℝ))
     · simpa [mul_comm] using mul_le_mul hwU hpU (by positivity : 0 ≤ (p : ℝ)) (by positivity : 0 ≤ hi ^ w.length)
 
-lemma words_prod_bounds (P : Finset ℕ) (k : ℕ) (lo hi : ℝ) (hlo : 0 ≤ lo)
+lemma words_prod_bounds (P : Finset ℕ) (k : ℕ) (lo hi : ℝ)
     (hP : ∀ p ∈ P, lo ≤ (p : ℝ) ∧ (p : ℝ) ≤ hi)
-    (w : List ℕ) (hw : w ∈ words P k) :
+    (w : List ℕ) (hw : w ∈ words P k) (hlo : 0 ≤ lo := by positivity) :
     lo ^ k ≤ (w.prod : ℝ) ∧ (w.prod : ℝ) ≤ hi ^ k := by
   obtain ⟨hl,ha⟩ := mem_words.mp hw
   simpa [hl] using list_prod_bounds w lo hi hlo (fun p hp => hP p (ha p hp))
@@ -6475,7 +6219,7 @@ lemma blockMain_le (Rs : Finset ℕ) (W : Finset (List ℕ)) (t R V : ℕ)
 /-- A block minorant with a uniform positive-frequency bound H. -/
 lemma block_minorization (Rs : Finset ℕ) (W : Finset (List ℕ)) (n t R V M : ℕ)
     (C0 s H : ℝ) (c : ℤ → ℂ)
-    (ht : 0 < t) (hR : 0 < R) (hV : 0 < V)
+    (hR : 0 < R) (hV : 0 < V)
     (hC : 1 ≤ C0) (hs : 0 < s) (hH : 0 ≤ H)
     (hsdef : s = (t:ℝ)/(4*(R:ℝ)*(V:ℝ)))
     (hr : ∀ r ∈ Rs, R < r ∧ r ≤ 2*R)
@@ -6485,7 +6229,7 @@ lemma block_minorization (Rs : Finset ℕ) (W : Finset (List ℕ)) (n t R V M : 
     (hc0 : s/C0 ≤ (c 0).re) (hc : ∀ h, ‖c h‖ ≤ s)
     (hminor : ∀ u : ℝ, (∑ h ∈ Icc (-(M:ℤ)) M, c h * ee (h*u)).re ≤
       (if 1-s ≤ Int.fract u then 1 else 0))
-    (hexp : ∀ h : ℤ, 0 < h → h ≤ (M:ℤ) → ‖blockS Rs W n h‖ ≤ H) :
+    (hexp : ∀ h : ℤ, 0 < h → h ≤ (M:ℤ) → ‖blockS Rs W n h‖ ≤ H) (ht : 0 < t := by omega) :
     blockInc Rs W n t ≥ blockMain Rs W t/(4*C0) - 2*C0*H/s := by
   classical
   have hCpos : 0 < C0 := by linarith
@@ -6569,129 +6313,11 @@ lemma block_minorization (Rs : Finset ℕ) (W : Finset (List ℕ)) (n t R V M : 
 def bandXi (q : ℕ) : ℝ := αq q / 100
 def bandA (q : ℕ) : ℝ := (1+bandXi q)/(2*(q:ℝ))
 def bandB (q : ℕ) : ℝ := (1+2*bandXi q)/(2*(q:ℝ))
-def bandEta (q : ℕ) : ℝ := αq q/5
 def tailLength (q : ℕ) : ℕ := 2*q-1
-
-private lemma q_two_pow (q : ℕ) (hq : 3 ≤ q) : 2*(q:ℝ)+2 ≤ (2:ℝ)^q := by
-  induction q with
-  | zero => omega
-  | succ q ih =>
-    by_cases h : 3 ≤ q
-    · have hh := ih h
-      rw [pow_succ]
-      push_cast
-      have hqR : 0 ≤ (q:ℝ) := by positivity
-      linarith
-    · have hq2 : q=2 := by omega
-      subst q
-      norm_num
-
-private lemma alpha_bounds3 (q : ℕ) (hq : 3 ≤ q) :
-    0 < αq q ∧ αq q ≤ 1/6 ∧ (q:ℝ)*αq q ≤ 1/2 ∧ 3*αq q ≤ βq q := by
-  have hqp : (3:ℝ) ≤ q := by exact_mod_cast hq
-  have hpow : (8:ℝ) ≤ 2^q := by
-    have hh := q_two_pow q hq
-    linarith
-  have hden : 0 < (2:ℝ)^q-2 := by linarith
-  have hden2 : 0 < (2:ℝ)^q := by positivity
-  refine ⟨αq_pos q (by omega), ?_, ?_, ?_⟩
-  · unfold αq
-    apply (div_le_div_iff₀ hden (by norm_num : (0:ℝ)<6)).2
-    linarith
-  · unfold αq
-    rw [mul_one_div]
-    apply (div_le_iff₀ hden).2
-    linarith only [q_two_pow q hq]
-  · unfold αq βq
-    rw [mul_one_div]
-    apply (div_le_div_iff₀ hden hden2).2
-    linarith
-
-lemma tailLength_cast (q : ℕ) (hq : 3 ≤ q) : (tailLength q:ℝ) = 2*(q:ℝ)-1 := by
-  unfold tailLength
-  rw [Nat.cast_sub (by omega : 1 ≤ 2*q)]
-  push_cast
-  ring
-
-lemma layer_exponents (q : ℕ) (hq : 3 ≤ q) :
-    let a := bandA q; let b := bandB q; let xi := bandXi q
-    let k : ℝ := tailLength q
-    0 < a ∧ a < b ∧ b < 1 ∧ 0 < xi ∧
-      (k+1)*a = 1+xi ∧ (k+1)*b = 1+2*xi ∧
-      αq q ≤ a ∧ 5/6 ≤ k*a ∧
-      (q:ℝ)+4*xi-a-((q:ℝ)+1)*(k*a) ≤ -9/20 ∧
-      -7/4 ≤ (q:ℝ)-1-2*b-((q:ℝ)+1)*(k*b) ∧
-      2*αq q/5 ≤ (k*a)*βq q-2*αq q ∧
-      4*xi < bandEta q := by
-  dsimp only
-  let Q : ℝ := q
-  let xi := bandXi q
-  let a := bandA q
-  let b := bandB q
-  let k : ℝ := tailLength q
-  obtain ⟨hα,hα6,hqα,hβα⟩ := alpha_bounds3 q hq
-  have hQ3 : 3 ≤ Q := by show (3:ℝ) ≤ (q:ℝ); exact_mod_cast hq
-  have hQ0 : 0 < Q := by linarith
-  have hk : k=2*Q-1 := tailLength_cast q hq
-  have hxi : 0 < xi := by dsimp [xi,bandXi]; positivity
-  have hxi6 : xi ≤ 1/600 := by dsimp [xi,bandXi]; linarith
-  have haDef : a=(1+xi)/(2*Q) := rfl
-  have hbDef : b=(1+2*xi)/(2*Q) := rfl
-  have ha : 0 < a := by rw [haDef]; positivity
-  have hab : a < b := by
-    rw [haDef,hbDef]
-    exact div_lt_div_of_pos_right (by linarith) (by positivity)
-  have hb : b < 1 := by
-    rw [hbDef,div_lt_one (by positivity)]
-    linarith
-  have hka : (k+1)*a=1+xi := by
-    rw [hk,haDef]; field_simp [hQ0.ne'] <;> ring
-  have hkb : (k+1)*b=1+2*xi := by
-    rw [hk,hbDef]; field_simp [hQ0.ne'] <;> ring
-  have hαa : αq q ≤ a := by
-    rw [haDef]
-    apply (le_div_iff₀ (by positivity : 0<2*Q)).2
-    change Q*αq q ≤ 1/2 at hqα
-    linarith only [hxi,hqα,show αq q*(2*Q)=2*(Q*αq q) by ring]
-  have hhalf : (1:ℝ)/(2*Q) ≤ 1/6 := by
-    apply (div_le_div_iff₀ (by positivity) (by norm_num : (0:ℝ)<6)).2
-    linarith
-  have hkpos : 0 ≤ k := by rw [hk]; linarith
-  have hka0 : 5/6 ≤ k*a := by
-    have h1 : 1/(2*Q) ≤ a := by rw [haDef]; exact div_le_div_of_nonneg_right (by linarith) (by positivity)
-    have he : k*(1/(2*Q))=1-1/(2*Q) := by rw [hk]; field_simp [hQ0.ne'] <;> ring
-    have hh := mul_le_mul_of_nonneg_left h1 hkpos
-    rw [he] at hh
-    linarith
-  have hEplus : Q+4*xi-a-(Q+1)*(k*a) = -1/2+(7/2-Q)*xi := by
-    rw [hk,haDef]
-    field_simp [hQ0.ne'] <;> ring
-  have hEminus : Q-1-2*b-(Q+1)*(k*b) =
-      -3/2-1/(2*Q)-2*xi*(Q+1/2+1/(2*Q)) := by
-    rw [hk,hbDef]
-    field_simp [hQ0.ne'] <;> ring
-  have hEplus_le : Q+4*xi-a-(Q+1)*(k*a) ≤ -9/20 := by
-    rw [hEplus]
-    have hh := mul_le_mul_of_nonneg_right (show 7/2-Q ≤ (1:ℝ)/2 by linarith) hxi.le
-    linarith
-  have hEminus_ge : -7/4 ≤ Q-1-2*b-(Q+1)*(k*b) := by
-    rw [hEminus]
-    have h1 : Q*xi ≤ 1/200 := by
-      change Q*αq q ≤ 1/2 at hqα
-      dsimp [xi,bandXi]
-      linarith only [hqα,show Q*(αq q/100)=Q*αq q/100 by ring]
-    have h2 := mul_le_mul_of_nonneg_left (show 1/2+1/(2*Q) ≤ (2:ℝ)/3 by linarith) hxi.le
-    linarith only [h1,h2,hxi6,hhalf,
-      show 2*xi*(Q+1/2+1/(2*Q))=2*(Q*xi)+2*(xi*(1/2+1/(2*Q))) by ring]
-  have hgamma : 2*αq q/5 ≤ (k*a)*βq q-2*αq q := by
-    have h1 := mul_le_mul_of_nonneg_right hka0 (βq_pos q).le
-    linarith only [h1,hβα,hα]
-  have hη : 4*xi < bandEta q := by dsimp [xi,bandXi,bandEta]; linarith
-  exact ⟨ha,hab,hb,hxi,hka,hkb,hαa,hka0,hEplus_le,hEminus_ge,hgamma,hη⟩
 
 /-! Real-power utilities. Keep the conversions explicit. -/
 
-lemma eventually_rpow_ge (e : ℝ) (he : 0 < e) (C : ℝ) :
+lemma eventually_rpow_ge (e : ℝ) (C : ℝ) (he : 0 < e := by norm_num) :
     ∀ᶠ t : ℕ in atTop, C ≤ (t:ℝ)^e := by
   have hcast : Tendsto (fun t : ℕ => (t:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   exact ((tendsto_rpow_atTop he).comp hcast).eventually_ge_atTop C -- CHECK
@@ -6699,202 +6325,6 @@ lemma eventually_rpow_ge (e : ℝ) (he : 0 < e) (C : ℝ) :
 private lemma rp_mul_nat (T a : ℝ) (m : ℕ) (hT : 0 < T) :
     (T^a)^m = T^(a*(m:ℝ)) := by
   rw [← Real.rpow_natCast, Real.rpow_mul hT.le]
-
-private lemma rp_div (T a b : ℝ) (hT : 0 < T) : T^a / T^b = T^(a-b) := by
-  rw [Real.rpow_sub hT]
-
-private lemma rp_one_div (T a : ℝ) (hT : 0 < T) : 1/T^a = T^(-a) := by
-  rw [Real.rpow_neg hT.le, one_div]
-
-private lemma rp_add (T a b : ℝ) (hT : 0 < T) : T^a*T^b = T^(a+b) :=
-  (Real.rpow_add hT a b).symm
-
-private lemma rp_mono (T a b : ℝ) (hT : 1 ≤ T) (hab : a ≤ b) : T^a ≤ T^b :=
-  Real.rpow_le_rpow_of_exponent_le hT hab
-
-private lemma rp_pos (T e : ℝ) (hT : 0 < T) : 0 < T^e := Real.rpow_pos_of_pos hT _
-
-/-- Upper and lower reciprocal derivative bounds for one pair, with all
-constant absorption hypotheses made explicit. -/
-lemma block_lam_bounds (q V r₁ r₂ n : ℕ) (h : ℤ) (M : ℕ) (T a b xi C0 : ℝ)
-    (hq : 3 ≤ q) (hT : 1 < T)
-    (ha : 0 < a) (hb : 0 < b) (hxi : 0 < xi) (hC : 1 ≤ C0)
-    (hVq : q ≤ V)
-    (hVlo : T^((tailLength q:ℝ)*a)/2 ≤ (V:ℝ))
-    (hVhi : (V:ℝ) ≤ T^((tailLength q:ℝ)*b))
-    (hr₁ : T^a ≤ (r₁:ℝ) ∧ (r₁:ℝ) ≤ T^b)
-    (hr₂ : T^a ≤ (r₂:ℝ) ∧ (r₂:ℝ) ≤ T^b)
-    (hne : r₁ ≠ r₂)
-    (hn : T^((q:ℝ)-1) ≤ (n:ℝ) ∧ (n:ℝ) ≤ T^(q:ℝ))
-    (hh : 0 < h) (hhM : h ≤ (M:ℤ)) (hM : (M:ℝ) ≤ 16*C0*T^(4*xi))
-    (hEplus : (q:ℝ)+4*xi-a-((q:ℝ)+1)*((tailLength q:ℝ)*a) ≤ -9/20)
-    (hEminus : -7/4 ≤ (q:ℝ)-1-2*b-((q:ℝ)+1)*((tailLength q:ℝ)*b))
-    (hAbsU : 16*C0*(q.factorial:ℝ) ≤ T^((1:ℝ)/20))
-    (hAbsL : (4:ℝ)^(q+1)/(q.factorial:ℝ) ≤ T^((1:ℝ)/4)) :
-    T^(-2:ℝ) ≤ recipBlockLam q V (bilinearPairCoeff ((h:ℝ)*(n:ℝ)) r₁ r₂) ∧
-      recipBlockLam q V (bilinearPairCoeff ((h:ℝ)*(n:ℝ)) r₁ r₂) ≤ T^(-2/5:ℝ) := by
-  have hT0 : 0 < T := by linarith
-  have hCpos : 0 < C0 := by linarith
-  let u := (tailLength q:ℝ)*a
-  let v := (tailLength q:ℝ)*b
-  let Q : ℝ := q
-  let N : ℝ := n
-  let H : ℝ := h
-  let r : ℝ := r₁
-  let r' : ℝ := r₂
-  let U : ℝ := 2*(V:ℝ)+1+Q
-  let F : ℝ := q.factorial
-  let L : ℝ := recipBlockLam q V (bilinearPairCoeff (H*N) r₁ r₂)
-  have hf : 0 < F := by dsimp [F]; exact_mod_cast Nat.factorial_pos q
-  have hr : 0 < r := (rp_pos T a hT0).trans_le hr₁.1
-  have hr' : 0 < r' := (rp_pos T a hT0).trans_le hr₂.1
-  have hH : 1 ≤ H := by dsimp [H]; exact_mod_cast (show (1:ℤ) ≤ h by omega)
-  have hHM : H ≤ (M:ℝ) := by dsimp [H]; exact_mod_cast hhM
-  have hN : 0 < N := (rp_pos T (Q-1) hT0).trans_le hn.1
-  have hQ : 3 ≤ Q := by show (3:ℝ) ≤ (q:ℝ); exact_mod_cast hq
-  have hV : Q ≤ (V:ℝ) := by show (q:ℝ) ≤ (V:ℝ); exact_mod_cast hVq
-  have hU : 0 < U := by dsimp [U]; positivity
-  have hUlo : T^u ≤ U := by dsimp [U,u] at *; linarith only [hVlo,hQ]
-  have hUhi : U ≤ 4*T^v := by dsimp [U,v] at *; linarith only [hVhi,hV,hQ]
-  have hdiffU : |1/r-1/r'| ≤ 1/T^a := by
-    have h₁ := div_le_div_of_nonneg_left (by norm_num : (0:ℝ)≤1) (rp_pos T a hT0) hr₁.1
-    have h₂ := div_le_div_of_nonneg_left (by norm_num : (0:ℝ)≤1) (rp_pos T a hT0) hr₂.1
-    exact abs_le.mpr ⟨by linarith only [h₂,show 0≤1/r by positivity],
-      by linarith only [h₁,show 0≤1/r' by positivity]⟩
-  have hgap : (1:ℝ) ≤ |r'-r| := by
-    rcases lt_or_gt_of_ne hne with hh | hh
-    · have hhR : r+1 ≤ r' := by dsimp [r,r']; exact_mod_cast (show r₁+1≤r₂ by omega)
-      rw [abs_of_nonneg (by linarith)]
-      linarith
-    · have hhR : r'+1 ≤ r := by dsimp [r,r']; exact_mod_cast (show r₂+1≤r₁ by omega)
-      rw [abs_of_nonpos (by linarith)]
-      linarith
-  have hdiffL : 1/T^(2*b) ≤ |1/r-1/r'| := by
-    have he : 1/r-1/r'=(r'-r)/(r*r') := by field_simp [hr.ne',hr'.ne'] <;> ring
-    rw [he,abs_div,abs_of_pos (mul_pos hr hr')]
-    calc
-      _ = 1/(T^b*T^b) := by rw [rp_add T b b hT0,show b+b=2*b by ring]
-      _ ≤ 1/(r*r') := div_le_div_of_nonneg_left (by norm_num) (mul_pos hr hr')
-        (mul_le_mul hr₁.2 hr₂.2 hr'.le (by positivity))
-      _ ≤ _ := div_le_div_of_nonneg_right hgap (by positivity)
-  have hLdef : L = F*(H*N*|1/r-1/r'|)/U^(q+1) := by
-    dsimp [L,F,H,N,r,r',U,Q]
-    rw [recipBlockLam_eq]
-    unfold bilinearPairCoeff
-    rw [abs_mul,abs_mul,abs_of_nonneg (by exact_mod_cast hh.le : (0:ℝ)≤(h:ℝ)),
-      abs_of_nonneg (Nat.cast_nonneg n)]
-  have hUpperPow : T^(u*(Q+1)) ≤ U^(q+1) := by
-    have hh := pow_le_pow_left₀ (rp_pos T u hT0).le hUlo (q+1)
-    rw [rp_mul_nat T u (q+1) hT0] at hh
-    push_cast at hh
-    exact hh
-  have hLowerPow : U^(q+1) ≤ (4:ℝ)^(q+1)*T^(v*(Q+1)) := by
-    have hh := pow_le_pow_left₀ hU.le hUhi (q+1)
-    rw [mul_pow,rp_mul_nat T v (q+1) hT0] at hh
-    push_cast at hh
-    exact hh
-  have hnumU : F*(H*N*|1/r-1/r'|) ≤ 16*C0*F*T^(Q+4*xi-a) := by
-    have he : 16*C0*F*T^(Q+4*xi-a) = F*((16*C0*T^(4*xi))*T^Q*(1/T^a)) := by
-      rw [rp_one_div T a hT0]
-      calc
-        _ = 16*C0*F*((T^Q*T^(4*xi))*T^(-a)) := by
-          rw [rp_add T Q (4*xi) hT0,rp_add T (Q+4*xi) (-a) hT0]
-          rw [show Q+4*xi+(-a)=Q+4*xi-a by ring]
-        _ = _ := by ring
-    rw [he]
-    apply mul_le_mul_of_nonneg_left _ hf.le
-    apply mul_le_mul _ hdiffU (abs_nonneg _) (by positivity)
-    exact mul_le_mul (hHM.trans hM) hn.2 hN.le (by positivity)
-  have hnumL : F*T^(Q-1-2*b) ≤ F*(H*N*|1/r-1/r'|) := by
-    have he : T^(Q-1-2*b) = (1:ℝ)*T^(Q-1)*(1/T^(2*b)) := by
-      rw [one_mul, rp_one_div T (2*b) hT0, rp_add T (Q-1) (-(2*b)) hT0]
-      congr 1 <;> ring
-    rw [he]
-    apply mul_le_mul_of_nonneg_left _ hf.le
-    apply mul_le_mul _ hdiffL (by positivity) (by positivity)
-    exact mul_le_mul hH hn.1 (by positivity) (by linarith)
-  show T^(-2:ℝ) ≤ L ∧ L ≤ T^(-2/5:ℝ)
-  constructor
-  · rw [hLdef]
-    calc
-      T^(-2:ℝ) ≤ F/(4:ℝ)^(q+1)*T^(-7/4:ℝ) := by
-        have hInv : 1/T^((1:ℝ)/4) ≤ F/(4:ℝ)^(q+1) := by
-          have hp : 0 < (4:ℝ)^(q+1) := by positivity
-          apply (div_le_div_iff₀ (rp_pos T _ hT0) hp).2
-          have hh := (div_le_iff₀ hf).mp hAbsL
-          linarith only [hh,show T^((1:ℝ)/4)*F=F*T^((1:ℝ)/4) by ring]
-        calc
-          _ = (1/T^((1:ℝ)/4))*T^(-7/4:ℝ) := by
-            rw [rp_one_div T _ hT0,rp_add T _ _ hT0]; congr 1 <;> norm_num
-          _ ≤ _ := mul_le_mul_of_nonneg_right hInv (by positivity)
-      _ ≤ F/(4:ℝ)^(q+1)*T^(Q-1-2*b-v*(Q+1)) := by
-        apply mul_le_mul_of_nonneg_left (rp_mono T _ _ hT.le _) (by positivity)
-        dsimp [Q,v]
-        linarith only [hEminus,show ((tailLength q:ℝ)*b)*((q:ℝ)+1)=((q:ℝ)+1)*((tailLength q:ℝ)*b) by ring]
-      _ = (F*T^(Q-1-2*b))/((4:ℝ)^(q+1)*T^(v*(Q+1))) := by
-        rw [← rp_div T _ _ hT0]
-        ring
-      _ ≤ _ := by
-        exact div_le_div_of_nonneg_left (by positivity) (pow_pos hU _) hLowerPow |>.trans
-          (div_le_div_of_nonneg_right hnumL (by positivity))
-  · rw [hLdef]
-    calc
-      _ ≤ (16*C0*F*T^(Q+4*xi-a))/U^(q+1) := div_le_div_of_nonneg_right hnumU (by positivity)
-      _ ≤ (16*C0*F*T^(Q+4*xi-a))/T^(u*(Q+1)) :=
-        div_le_div_of_nonneg_left (by positivity) (rp_pos T _ hT0) hUpperPow
-      _ = 16*C0*F*T^(Q+4*xi-a-u*(Q+1)) := by rw [mul_div_assoc, rp_div T _ _ hT0]
-      _ ≤ 16*C0*F*T^(-9/20:ℝ) := by
-        apply mul_le_mul_of_nonneg_left (rp_mono T _ _ hT.le _) (by positivity)
-        dsimp [Q,u]
-        linarith only [hEplus,show ((tailLength q:ℝ)*a)*((q:ℝ)+1)=((q:ℝ)+1)*((tailLength q:ℝ)*a) by ring]
-      _ ≤ T^((1:ℝ)/20)*T^(-9/20:ℝ) := mul_le_mul_of_nonneg_right hAbsU (by positivity)
-      _ = _ := by rw [rp_add T _ _ hT0]; congr 1 <;> norm_num
-
-/-- The two terms in the reciprocal test are at most 3 V t^(-2 alpha/5). -/
-lemma derivative_terms (q V : ℕ) (T u lam : ℝ) (hq : 3 ≤ q) (hV : 0 < V)
-    (hT : 1 < T) (hVlo : T^u/2 ≤ (V:ℝ))
-    (hLamLo : T^(-2:ℝ) ≤ lam) (hLamHi : lam ≤ T^(-2/5:ℝ))
-    (hgamma : 2*αq q/5 ≤ u*βq q-2*αq q) :
-    (V:ℝ)*lam^(αq q)+(V:ℝ)^(1-βq q)*lam^(-(αq q)) ≤
-      3*(V:ℝ)*T^(-2*αq q/5) := by
-  have hT0 : 0 < T := by linarith
-  have hV0 : 0 < (V:ℝ) := by exact_mod_cast hV
-  have hα := αq_pos q (by omega)
-  have hβ := βq_pos q
-  have hβ1 := βq_le q (by omega)
-  have hlam : 0 < lam := (rp_pos T _ hT0).trans_le hLamLo
-  have h1 : lam^(αq q) ≤ T^(-2*αq q/5) := by
-    calc
-      _ ≤ (T^(-2/5:ℝ))^(αq q) := Real.rpow_le_rpow hlam.le hLamHi hα.le
-      _ = _ := by rw [← Real.rpow_mul hT0.le]; congr 1 <;> ring
-  have h2 : lam^(-(αq q)) ≤ T^(2*αq q) := by
-    calc
-      _ ≤ (T^(-2:ℝ))^(-(αq q)) := Real.rpow_le_rpow_of_nonpos (rp_pos T _ hT0) hLamLo (by linarith)
-      _ = _ := by rw [← Real.rpow_mul hT0.le]; congr 1 <;> ring
-  have hvb : (V:ℝ)^(-(βq q)) ≤ 2*T^(-u*βq q) := by
-    calc
-      _ ≤ (T^u/2)^(-(βq q)) := Real.rpow_le_rpow_of_nonpos (by positivity) hVlo (by linarith)
-      _ = (2:ℝ)^(βq q)*T^(-u*βq q) := by
-        rw [Real.div_rpow (by positivity) (by norm_num : (0:ℝ)≤2), ← Real.rpow_mul hT0.le,
-          Real.rpow_neg (by norm_num : (0:ℝ)≤2)]
-        rw [show u*(-βq q)=-u*βq q by ring]
-        field_simp [(rp_pos 2 (βq q) (by norm_num)).ne'] <;> ring
-      _ ≤ 2*T^(-u*βq q) := by
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ)≤2) hβ1
-  have hp : (V:ℝ)^(1-βq q) = (V:ℝ)*(V:ℝ)^(-βq q) := by
-    rw [sub_eq_add_neg, Real.rpow_add hV0, Real.rpow_one]
-  have h3 : (V:ℝ)^(1-βq q)*lam^(-αq q) ≤ 2*(V:ℝ)*T^(-2*αq q/5) := by
-    rw [hp]
-    calc
-      _ ≤ ((V:ℝ)*(2*T^(-u*βq q)))*T^(2*αq q) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hvb hV0.le) h2 (by positivity) (by positivity)
-      _ = 2*(V:ℝ)*T^(-u*βq q+2*αq q) := by
-        rw [← rp_add T _ _ hT0]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (rp_mono T _ _ hT.le (by linarith)) (by positivity)
-  have h4 := mul_le_mul_of_nonneg_left h1 hV0.le
-  linarith only [h3,h4,show 3*(V:ℝ)*T^(-2*αq q/5)=
-    (V:ℝ)*T^(-2*αq q/5)+2*(V:ℝ)*T^(-2*αq q/5) by ring]
 
 /-- Convert the second-moment bound into the desired uniform norm bound. -/
 lemma block_norm_from_corr (Rs : Finset ℕ) (R V : ℕ) (W : Finset (List ℕ))
@@ -6954,13 +6384,13 @@ lemma all_blockInc (P : Finset ℕ) (k n t : ℕ) :
 /-- Abstract assembly over all occupied dyadic blocks. -/
 lemma assemble_blocks (P : Finset ℕ) (k n t : ℕ) (C0 B T eta U Wmax : ℝ)
     (hC : 1 ≤ C0) (hB : 0 ≤ B) (hT : 0 < T) (hTt : T=(t:ℝ))
-    (hU : 0 ≤ U) (hWmax : 0 ≤ Wmax)
+    
     (hI : ∀ i ∈ blockIndices P id, (blockBase i:ℝ) ≤ U)
     (hJ : ∀ j ∈ blockIndices (words P k) List.prod, (blockBase j:ℝ) ≤ Wmax)
     (hblock : ∀ i ∈ blockIndices P id, ∀ j ∈ blockIndices (words P k) List.prod,
       blockMain (blockSlice P id i) (blockSlice (words P k) List.prod j) t/(4*C0) -
         (8*C0*B*T^(-eta)/T)*((blockBase i:ℝ)*(blockBase j:ℝ))^2 ≤
-      blockInc (blockSlice P id i) (blockSlice (words P k) List.prod j) n t) :
+      blockInc (blockSlice P id i) (blockSlice (words P k) List.prod j) n t) (hU : 0 ≤ U := by positivity) (hWmax : 0 ≤ Wmax := by positivity) :
     (t:ℝ)*reciprocalMass P^(k+1)/(4*C0) -
       (32*C0*B*T^(-eta)/T)*U^2*Wmax^2 ≤ (incidence P (k+1) n t:ℝ) := by
   classical
@@ -6993,357 +6423,7 @@ lemma assemble_blocks (P : Finset ℕ) (k n t : ℕ) (C0 B T eta U Wmax : ℝ)
   rw [hmain,hinc] at hsum
   linarith only [hsum,herror]
 
-/-- One analytic block. The finite-set data and all exponent inequalities
-are hypotheses here; the final theorem supplies them uniformly. -/
-lemma analytic_block (q n t R V : ℕ) (P Rs : Finset ℕ) (W : Finset (List ℕ))
-    (C0 K : ℝ) (hq : 3 ≤ q) (hC : 1 ≤ C0) (hK : 1 ≤ K)
-    (hminor : ∀ s : ℝ, 0 < s → s ≤ 1/2 →
-      ∃ M : ℕ, (M:ℝ) ≤ C0/s^2 ∧ ∃ c : ℤ → ℂ,
-        s/C0 ≤ (c 0).re ∧ (∀ h, ‖c h‖ ≤ s) ∧
-        ∀ u : ℝ, (∑ h ∈ Icc (-(M:ℤ)) M, c h * ee (h*u)).re ≤
-          (if 1-s ≤ Int.fract u then 1 else 0))
-    (htest : ∀ (V : ℕ) (C : ℝ), q ≤ V → C ≠ 0 →
-      ‖∑ v ∈ Ioc V (2*V), ee (C/(v:ℝ))‖ ≤
-        K*((V:ℝ)*(recipBlockLam q V C)^(αq q)+
-          (V:ℝ)^(1-βq q)*(recipBlockLam q V C)^(-(αq q))))
-    (ht : 2 ≤ t) (hnlo : t^(q-1) ≤ n) (hnhi : n ≤ t^q)
-    (hP : P = primeBand t (bandA q) (bandB q))
-    (hRs : Rs ⊆ P) (hWs : W ⊆ words P (tailLength q))
-    (hRpos : 0 < R) (hVpos : q ≤ V)
-    (hr : ∀ r ∈ Rs, R < r ∧ r ≤ 2*R)
-    (hw : ∀ w ∈ W, V < w.prod ∧ w.prod ≤ 2*V)
-    (hRlo : (t:ℝ)^(bandA q)/2 ≤ (R:ℝ))
-    (hRhi : (R:ℝ) ≤ (t:ℝ)^(bandB q))
-    (hVlo : (t:ℝ)^((tailLength q:ℝ)*bandA q)/2 ≤ (V:ℝ))
-    (hVhi : (V:ℝ) ≤ (t:ℝ)^((tailLength q:ℝ)*bandB q))
-    (hXi : 2 ≤ (t:ℝ)^(bandXi q))
-    (hAbsU : 16*C0*(q.factorial:ℝ) ≤ (t:ℝ)^((1:ℝ)/20))
-    (hAbsL : (4:ℝ)^(q+1)/(q.factorial:ℝ) ≤ (t:ℝ)^((1:ℝ)/4)) :
-    let B : ℝ := ((tailLength q ^ tailLength q:ℕ):ℝ)*Real.sqrt (2+3*K)
-    blockMain Rs W t/(4*C0) -
-      (8*C0*B*(t:ℝ)^(-bandEta q)/(t:ℝ))*((R:ℝ)*(V:ℝ))^2 ≤ blockInc Rs W n t := by
-  dsimp only
-  have hCpos : 0 < C0 := by linarith
-  have hKpos : 0 < K := by linarith
-  let a := bandA q
-  let b := bandB q
-  let xi := bandXi q
-  let eta := bandEta q
-  let k := tailLength q
-  let D : ℝ := (k^k:ℕ)
-  let B := D*Real.sqrt (2+3*K)
-  let u := (k:ℝ)*a
-  let v := (k:ℝ)*b
-  obtain ⟨ha,hab,hb,hxi,hka,hkb,hαa,hka0,hEplus,hEminus,hgamma,hη⟩ := layer_exponents q hq
-  have hT : 1 < (t:ℝ) := by exact_mod_cast (show 1<t by omega)
-  have hT0 : 0 < (t:ℝ) := by linarith
-  have hV : 0 < V := by omega
-  have hRp : 0 < (R:ℝ) := by exact_mod_cast hRpos
-  have hVp : 0 < (V:ℝ) := by exact_mod_cast hV
-  have hα := αq_pos q (by omega)
-  have hB : 0 ≤ B := by dsimp [B,D]; positivity
-  have hD : 0 ≤ D := by dsimp [D]; positivity
-  have hPbound : ∀ r ∈ P, Nat.Prime r ∧ (t:ℝ)^a ≤ (r:ℝ) ∧ (r:ℝ) ≤ (t:ℝ)^b := by
-    intro r hr'
-    rw [hP] at hr'
-    obtain ⟨hp,hl,hu⟩ := mem_primeBand.mp hr'
-    exact ⟨hp,hl.le,hu.le⟩
-  have hWbounds : ∀ w ∈ W, (t:ℝ)^u ≤ (w.prod:ℝ) ∧ (w.prod:ℝ) ≤ (t:ℝ)^v := by
-    intro w hw'
-    have hh := words_prod_bounds P k ((t:ℝ)^a) ((t:ℝ)^b) (by positivity)
-      (fun p hp => (hPbound p hp).2) w (hWs hw')
-    rw [rp_mul_nat (t:ℝ) a k hT0, rp_mul_nat (t:ℝ) b k hT0] at hh
-    simpa [u,v,mul_comm] using hh
-  have ha_u : a+u=1+xi := by
-    change ((k:ℝ)+1)*a=1+xi at hka
-    dsimp [u]; linarith only [hka,show ((k:ℝ)+1)*a=a+(k:ℝ)*a by ring]
-  have hb_v : b+v=1+2*xi := by
-    change ((k:ℝ)+1)*b=1+2*xi at hkb
-    dsimp [v]; linarith only [hkb,show ((k:ℝ)+1)*b=b+(k:ℝ)*b by ring]
-  have hRVlo : (t:ℝ)^(1+xi) ≤ 4*(R:ℝ)*(V:ℝ) := by
-    calc
-      _ = (t:ℝ)^a*(t:ℝ)^u := by rw [rp_add (t:ℝ) a u hT0,ha_u]
-      _ ≤ (2*(R:ℝ))*(2*(V:ℝ)) := mul_le_mul (by linarith only [hRlo]) (by linarith only [hVlo]) (by positivity) (by positivity)
-      _ = _ := by ring
-  have hRVhi : (R:ℝ)*(V:ℝ) ≤ (t:ℝ)^(1+2*xi) := by
-    calc
-      _ ≤ (t:ℝ)^b*(t:ℝ)^v := mul_le_mul hRhi hVhi hVp.le (by positivity)
-      _ = _ := by rw [rp_add (t:ℝ) b v hT0,hb_v]
-  let s := (t:ℝ)/(4*(R:ℝ)*(V:ℝ))
-  have hs : 0 < s := by dsimp [s]; positivity
-  have hs2 : s ≤ 1/2 := by
-    have hh : (t:ℝ)*2 ≤ 4*(R:ℝ)*(V:ℝ) := by
-      calc
-        _ ≤ (t:ℝ)*(t:ℝ)^xi := mul_le_mul_of_nonneg_left hXi hT0.le
-        _ = (t:ℝ)^(1+xi) := by rw [Real.rpow_add hT0,Real.rpow_one]
-        _ ≤ _ := hRVlo
-    dsimp [s]
-    apply (div_le_iff₀ (by positivity : 0<4*(R:ℝ)*(V:ℝ))).2
-    linarith only [hh]
-  obtain ⟨M,hM,c,hc0,hc,hmi⟩ := hminor s hs hs2
-  have hInvs : 1/s ≤ 4*(t:ℝ)^(2*xi) := by
-    calc
-      _ = 4*((R:ℝ)*(V:ℝ))/(t:ℝ) := by dsimp [s]; field_simp [hT0.ne',hRp.ne',hVp.ne']
-      _ ≤ 4*(t:ℝ)^(1+2*xi)/(t:ℝ) := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hRVhi (by norm_num)) hT0.le
-      _ = _ := by
-        rw [Real.rpow_add hT0,Real.rpow_one]
-        field_simp [hT0.ne']
-  have hMbound : (M:ℝ) ≤ 16*C0*(t:ℝ)^(4*xi) := by
-    calc
-      _ ≤ C0/s^2 := hM
-      _ = C0*(1/s)^2 := by ring
-      _ ≤ C0*(4*(t:ℝ)^(2*xi))^2 := by gcongr
-      _ = _ := by
-        rw [mul_pow,rp_mul_nat (t:ℝ) (2*xi) 2 hT0]
-        have he : 2*xi*((2:ℕ):ℝ)=4*xi := by push_cast; ring
-        rw [he]; ring
-  have hd : ∀ r ∈ Rs, ∀ w ∈ W, t < r*w.prod := by
-    intro r hr' w hw'
-    have hh : (t:ℝ)^(1+xi) ≤ (r:ℝ)*(w.prod:ℝ) := by
-      rw [← ha_u,Real.rpow_add hT0]
-      exact mul_le_mul (hPbound r (hRs hr')).2.1 (hWbounds w hw').1 (by positivity) (Nat.cast_nonneg _)
-    have hh2 : 2*(t:ℝ) ≤ (t:ℝ)^(1+xi) := by
-      rw [Real.rpow_add hT0,Real.rpow_one]
-      calc
-        _ = (t:ℝ)*2 := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hXi hT0.le
-    have hh3 : (t:ℝ) < (r:ℝ)*(w.prod:ℝ) := lt_of_lt_of_le (by linarith) (hh2.trans hh)
-    exact_mod_cast hh3
-  have hcard : Rs.card ≤ R := by
-    have hh : Rs ⊆ Ioc R (2*R) := fun r hr' => mem_Ioc.mpr (hr r hr')
-    simpa only [card_dyadic_Ioc] using card_le_card hh
-  have hrowpos : ∀ r ∈ Rs, 0 < r := fun r hr' => lt_trans hRpos (hr r hr').1
-  have hweights : ∀ z ∈ Ioc V (2*V), tupleWeight W z ≤ D := by
-    intro z hz
-    exact tupleWeight_le P k W hWs (fun p hp => (hPbound p hp).1) z
-  have hdiag : 1/(R:ℝ) ≤ 2*(t:ℝ)^(-2*eta) := by
-    calc
-      _ ≤ 1/((t:ℝ)^a/2) := div_le_div_of_nonneg_left (by norm_num) (by positivity) hRlo
-      _ = 2*(t:ℝ)^(-a) := by rw [Real.rpow_neg hT0.le]; ring
-      _ ≤ _ := by
-        apply mul_le_mul_of_nonneg_left (rp_mono (t:ℝ) _ _ hT.le _) (by norm_num)
-        dsimp [eta,bandEta]
-        linarith only [hαa,hα]
-  have hnl : (t:ℝ)^((q:ℝ)-1) ≤ (n:ℝ) := by
-    have hcast : ((q-1:ℕ):ℝ)=(q:ℝ)-1 := by rw [Nat.cast_sub (by omega : 1 ≤ q)]; norm_num
-    rw [← hcast,Real.rpow_natCast]
-    exact_mod_cast hnlo
-  have hnh : (n:ℝ) ≤ (t:ℝ)^(q:ℝ) := by rw [Real.rpow_natCast]; exact_mod_cast hnhi
-  have hnpos : 0 < (n:ℝ) := (rp_pos (t:ℝ) _ hT0).trans_le hnl
-  have hexp : ∀ h : ℤ, 0 < h → h ≤ (M:ℤ) →
-      ‖blockS Rs W n h‖ ≤ B*(R:ℝ)*(V:ℝ)*(t:ℝ)^(-eta) := by
-    intro h hh hhM
-    let Y : ℝ := (h:ℝ)*(n:ℝ)
-    have hY : Y ≠ 0 := by
-      have hhR : 0 < (h:ℝ) := by exact_mod_cast hh
-      dsimp [Y]; positivity
-    have hoff : ∀ r₁ ∈ Rs, ∀ r₂ ∈ Rs, r₁ ≠ r₂ →
-        bilinearCorr V Y r₁ r₂ ≤ (V:ℝ)*(3*K*(t:ℝ)^(-2*eta)) := by
-      intro r₁ hr₁ r₂ hr₂ hne
-      let C := bilinearPairCoeff Y r₁ r₂
-      have hCne : C ≠ 0 := bilinearPairCoeff_ne_zero Y hY r₁ r₂ (hrowpos r₁ hr₁) (hrowpos r₂ hr₂) hne
-      have htest' := htest V C hVpos hCne
-      have hlam := block_lam_bounds q V r₁ r₂ n h M (t:ℝ) a b xi C0 hq hT
-        ha (ha.trans hab) hxi hC hVpos hVlo hVhi (hPbound r₁ (hRs hr₁)).2 (hPbound r₂ (hRs hr₂)).2
-        hne ⟨hnl,hnh⟩ hh hhM hMbound hEplus hEminus hAbsU hAbsL
-      have hterms := derivative_terms q V (t:ℝ) u (recipBlockLam q V C) hq hV hT hVlo hlam.1 hlam.2 hgamma
-      have hbound := mul_le_mul_of_nonneg_left hterms (show 0≤K by linarith)
-      calc
-        _ ≤ K*((V:ℝ)*(recipBlockLam q V C)^(αq q)+(V:ℝ)^(1-βq q)*(recipBlockLam q V C)^(-(αq q))) := htest'
-        _ ≤ K*(3*(V:ℝ)*(t:ℝ)^(-2*αq q/5)) := hbound
-        _ = _ := by
-          have he : -2*αq q/5 = -2*eta := by dsimp [eta,bandEta]; ring
-          rw [he]; ring
-    rw [blockS_bilinear Rs W V n h (fun w hw' => mem_Ioc.mpr (hw w hw'))]
-    exact block_norm_from_corr Rs R V W D K (t:ℝ) eta Y hD hK hT hRpos hcard hrowpos hweights hdiag hoff
-  let H := B*(R:ℝ)*(V:ℝ)*(t:ℝ)^(-eta)
-  have hH : 0 ≤ H := by dsimp [H]; positivity
-  have hfin := block_minorization Rs W n t R V M C0 s H c (by omega) hRpos hV hC hs hH rfl hr hw hd hM hc0 hc hmi hexp
-  have herr : 2*C0*H/s = (8*C0*B*(t:ℝ)^(-eta)/(t:ℝ))*((R:ℝ)*(V:ℝ))^2 := by
-    dsimp [H,s]
-    field_simp [hT0.ne',hRp.ne',hVp.ne'] <;> ring
-  rw [herr] at hfin
-  exact hfin
-
 /-! Final theorem. PNT is a hypothesis, never an additional axiom. -/
-
-theorem layer (hθ : ThetaPNT) (q : ℕ) (hq : 3 ≤ q) :
-    ∃ c : ℝ, 0 < c ∧ ∀ᶠ t : ℕ in Filter.atTop,
-      ∀ n : ℕ, t^(q-1) ≤ n → n ≤ t^q → c*(t:ℝ) ≤ (f n t:ℝ) := by
-  classical
-  let a := bandA q
-  let b := bandB q
-  let xi := bandXi q
-  let eta := bandEta q
-  let k := tailLength q
-  let u := (k:ℝ)*a
-  let v := (k:ℝ)*b
-  obtain ⟨ha,hab,hb,hxi,hka,hkb,hαa,hka0,hEplus,hEminus,hgamma,hη⟩ := layer_exponents q hq
-  obtain ⟨C0,hC,hminor⟩ := fejer_minorant
-  obtain ⟨K,hK,htest⟩ := recip_Ioc_vdc q (by omega)
-  have hCpos : 0 < C0 := by linarith
-  have hKpos : 0 < K := by linarith
-  obtain ⟨mu,hmu,hmass⟩ := primes_band_mass hθ a b ha hab hb
-  let B : ℝ := ((k^k:ℕ):ℝ)*Real.sqrt (2+3*K)
-  have hB : 0 ≤ B := by dsimp [B]; positivity
-  have hu : 0 < u := by change 5/6 ≤ u at hka0; linarith
-  have hδ : 0 < eta-4*xi := by change 4*xi<eta at hη; linarith
-  obtain ⟨J,hJ⟩ := exists_nat_gt (((q:ℝ)+1)/a)
-  have hJ' : (q:ℝ)+1 < a*((J:ℝ)+1) := by
-    have hh := (div_lt_iff₀ ha).mp hJ
-    have hh' : 0 < a := ha
-    linarith only [hh,hh',show a*((J:ℝ)+1)=(J:ℝ)*a+a by ring]
-  have hJpos : 0 < J := by
-    by_contra! h
-    have hz : J=0 := by omega
-    rw [hz] at hJ
-    have hpos : 0 < ((q:ℝ)+1)/a := by positivity
-    simp at hJ
-    linarith
-  let c : ℝ := mu^(k+1)/(8*C0*(J:ℝ)^(k+1))
-  refine ⟨c, by dsimp [c]; positivity, ?_⟩
-  filter_upwards [eventually_ge_atTop (2:ℕ), hmass,
-    eventually_rpow_ge xi hxi 2,
-    eventually_rpow_ge u hu (2*(q:ℝ)),
-    eventually_rpow_ge (1/20) (by norm_num) (16*C0*(q.factorial:ℝ)),
-    eventually_rpow_ge (1/4) (by norm_num) ((4:ℝ)^(q+1)/(q.factorial:ℝ)),
-    eventually_rpow_ge (eta-4*xi) hδ (256*C0^2*B/mu^(k+1))]
-    with t ht hmassT hXi hU hAbsU hAbsL hErr
-  intro n hnlo hnhi
-  let P := primeBand t a b
-  let W := words P k
-  have hT : 1 < (t:ℝ) := by exact_mod_cast (show 1<t by omega)
-  have hT0 : 0 < (t:ℝ) := by linarith
-  have hP : ∀ p ∈ P, Nat.Prime p ∧ (t:ℝ)^a ≤ (p:ℝ) ∧ (p:ℝ) ≤ (t:ℝ)^b := by
-    intro p hp
-    obtain ⟨hpr,hlo,hhi⟩ := mem_primeBand.mp hp
-    exact ⟨hpr,hlo.le,hhi.le⟩
-  have hPsmall : ∀ p ∈ P, Nat.Prime p ∧ p < t ∧ (t:ℝ)^a ≤ (p:ℝ) := by
-    intro p hp
-    obtain ⟨hpr,hlo,hhi⟩ := mem_primeBand.mp hp
-    have hh : (p:ℝ)<(t:ℝ) := hhi.trans (by simpa using Real.rpow_lt_rpow_of_exponent_lt hT hb)
-    exact ⟨hpr,by exact_mod_cast hh,hlo.le⟩
-  have hPblock : ∀ p ∈ P, 2≤p ∧ (t:ℝ)^a ≤ (p:ℝ) ∧ (p:ℝ) ≤ (t:ℝ)^b := by
-    intro p hp
-    exact ⟨(hP p hp).1.two_le,(hP p hp).2⟩
-  have hWblock : ∀ w ∈ W, 2≤w.prod ∧ (t:ℝ)^u ≤ (w.prod:ℝ) ∧ (w.prod:ℝ) ≤ (t:ℝ)^v := by
-    intro w hw
-    have hh := words_prod_bounds P k ((t:ℝ)^a) ((t:ℝ)^b) (by positivity) (fun p hp => (hP p hp).2) w hw
-    rw [rp_mul_nat (t:ℝ) a k hT0,rp_mul_nat (t:ℝ) b k hT0] at hh
-    have hlow : (t:ℝ)^u ≤ (w.prod:ℝ) := by simpa [u,mul_comm] using hh.1
-    have hhigh : (w.prod:ℝ) ≤ (t:ℝ)^v := by simpa [v,mul_comm] using hh.2
-    have htwo : (2:ℝ) ≤ (w.prod:ℝ) := by
-      have hqR : (3:ℝ)≤q := by exact_mod_cast hq
-      exact (show (2:ℝ)≤2*(q:ℝ) by linarith).trans (hU.trans hlow)
-    exact ⟨by exact_mod_cast htwo,hlow,hhigh⟩
-  have hI : ∀ i ∈ blockIndices P id, (blockBase i:ℝ) ≤ (t:ℝ)^b :=
-    fun i hi => (block_bounds P id i ((t:ℝ)^a) ((t:ℝ)^b) hPblock hi).2
-  have hW : ∀ j ∈ blockIndices W List.prod, (blockBase j:ℝ) ≤ (t:ℝ)^v :=
-    fun j hj => (block_bounds W List.prod j ((t:ℝ)^u) ((t:ℝ)^v) hWblock hj).2
-  have hblock : ∀ i ∈ blockIndices P id, ∀ j ∈ blockIndices W List.prod,
-      blockMain (blockSlice P id i) (blockSlice W List.prod j) t/(4*C0) -
-        (8*C0*B*(t:ℝ)^(-eta)/(t:ℝ))*((blockBase i:ℝ)*(blockBase j:ℝ))^2 ≤
-      blockInc (blockSlice P id i) (blockSlice W List.prod j) n t := by
-    intro i hi j hj
-    let R := blockBase i
-    let V := blockBase j
-    let Rs := blockSlice P id i
-    let Ws := blockSlice W List.prod j
-    have hRb := block_bounds P id i ((t:ℝ)^a) ((t:ℝ)^b) hPblock hi
-    have hVb := block_bounds W List.prod j ((t:ℝ)^u) ((t:ℝ)^v) hWblock hj
-    have hqV : q ≤ V := by
-      have hh : (q:ℝ)≤(V:ℝ) := by linarith only [hU,hVb.1]
-      exact_mod_cast hh
-    have hr : ∀ r ∈ Rs, R < r ∧ r ≤ 2*R := by
-      intro r hr'
-      exact mem_Ioc.mp (slice_mem_Ioc P id i (fun r hr'' => (hPblock r hr'').1) r hr')
-    have hw : ∀ w ∈ Ws, V < w.prod ∧ w.prod ≤ 2*V := by
-      intro w hw'
-      exact mem_Ioc.mp (slice_mem_Ioc W List.prod j (fun w hw'' => (hWblock w hw'').1) w hw')
-    exact analytic_block q n t R V P Rs Ws C0 K hq hC hK hminor htest ht hnlo hnhi rfl
-      (filter_subset _ _) (filter_subset _ _) (blockBase_pos i) hqV hr hw hRb.1 hRb.2 hVb.1 hVb.2 hXi hAbsU hAbsL
-  have hinc := assemble_blocks P k n t C0 B (t:ℝ) eta ((t:ℝ)^b) ((t:ℝ)^v)
-    hC hB hT0 rfl (by positivity) (by positivity) hI hW hblock
-  have hbv : b+v=1+2*xi := by
-    change ((k:ℝ)+1)*b=1+2*xi at hkb
-    dsimp [v]
-    linarith only [hkb,show ((k:ℝ)+1)*b=b+(k:ℝ)*b by ring]
-  have hpower : ((t:ℝ)^b)^2*((t:ℝ)^v)^2 = (t:ℝ)^(2+4*xi) := by
-    rw [← mul_pow,rp_add (t:ℝ) b v hT0,hbv,rp_mul_nat (t:ℝ) (1+2*xi) 2 hT0]
-    congr 1 <;> push_cast <;> ring
-  have he : (32*C0*B*(t:ℝ)^(-eta)/(t:ℝ))*((t:ℝ)^b)^2*((t:ℝ)^v)^2 =
-      32*C0*B*(t:ℝ)*(t:ℝ)^(-(eta-4*xi)) := by
-    calc
-      _ = (32*C0*B/(t:ℝ))*((t:ℝ)^(-eta)*(((t:ℝ)^b)^2*((t:ℝ)^v)^2)) := by ring
-      _ = (32*C0*B/(t:ℝ))*(t:ℝ)^(-eta+(2+4*xi)) := by rw [hpower,rp_add (t:ℝ) _ _ hT0]
-      _ = _ := by
-        have he' : -eta+(2+4*xi) = 2+(-(eta-4*xi)) := by ring
-        rw [he',Real.rpow_add hT0,Real.rpow_two]
-        field_simp [hT0.ne']
-  rw [he] at hinc
-  have herr : 32*C0*B*(t:ℝ)*(t:ℝ)^(-(eta-4*xi)) ≤ mu^(k+1)*(t:ℝ)/(8*C0) := by
-    have hm : 0 < mu^(k+1) := pow_pos hmu _
-    have hCpos : 0 < C0 := by linarith
-    have hp : 0 < (t:ℝ)^(eta-4*xi) := rp_pos (t:ℝ) _ hT0
-    have hh := (div_le_iff₀ hm).mp hErr
-    have hh' : 32*C0*B / (t:ℝ)^(eta-4*xi) ≤ mu^(k+1)/(8*C0) := by
-      apply (div_le_div_iff₀ hp (by positivity : 0<8*C0)).2
-      calc
-        _ = 256*C0^2*B := by ring
-        _ ≤ (t:ℝ)^(eta-4*xi)*mu^(k+1) := hh
-        _ = _ := by ring
-    rw [Real.rpow_neg hT0.le]
-    calc
-      _ = (t:ℝ)*(32*C0*B/(t:ℝ)^(eta-4*xi)) := by ring
-      _ ≤ (t:ℝ)*(mu^(k+1)/(8*C0)) := mul_le_mul_of_nonneg_left hh' hT0.le
-      _ = _ := by ring
-  have hmasspow : mu^(k+1) ≤ reciprocalMass P^(k+1) := pow_le_pow_left₀ hmu.le hmassT _
-  have hmain : (t:ℝ)*mu^(k+1)/(4*C0) ≤ (t:ℝ)*reciprocalMass P^(k+1)/(4*C0) :=
-    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hmasspow hT0.le) (by positivity)
-  have hincLo : mu^(k+1)*(t:ℝ)/(8*C0) ≤ (incidence P (k+1) n t:ℝ) := by
-    change (t:ℝ)*reciprocalMass P^(k+1)/(4*C0) - _ ≤ _ at hinc
-    linarith only [hinc,herr,hmain,
-      show (t:ℝ)*mu^(k+1)/(4*C0)=2*(mu^(k+1)*(t:ℝ)/(8*C0)) by ring]
-  have haK : a*((k+1:ℕ):ℝ)=1+xi := by
-    push_cast
-    change ((k:ℝ)+1)*a=1+xi at hka
-    linarith only [hka,show a*((k:ℝ)+1)=((k:ℝ)+1)*a by ring]
-  have hprod : ∀ w ∈ words P (k+1), t < w.prod := by
-    intro w hw
-    have hh := (words_prod_bounds P (k+1) ((t:ℝ)^a) ((t:ℝ)^b) (by positivity)
-      (fun p hp => (hP p hp).2) w hw).1
-    rw [rp_mul_nat (t:ℝ) a (k+1) hT0,haK,Real.rpow_add hT0,Real.rpow_one] at hh
-    have htwo : 2*(t:ℝ) ≤ (w.prod:ℝ) := by
-      exact (show 2*(t:ℝ) ≤ (t:ℝ)*(t:ℝ)^xi by rw [mul_comm 2 (t:ℝ)]; exact mul_le_mul_of_nonneg_left hXi hT0.le).trans hh
-    exact_mod_cast (show (t:ℝ) < (w.prod:ℝ) by linarith)
-  have hsize : ((n+t:ℕ):ℝ) < ((t:ℝ)^a)^(J+1) := by
-    have hnR : (n:ℝ) ≤ (t:ℝ)^q := by exact_mod_cast hnhi
-    have hTq : (t:ℝ) ≤ (t:ℝ)^q := by
-      calc
-        (t:ℝ) = (t:ℝ)^(1:ℝ) := (Real.rpow_one (t:ℝ)).symm
-        _ ≤ (t:ℝ)^(q:ℝ) := rp_mono (t:ℝ) 1 (q:ℝ) hT.le (by exact_mod_cast (show 1≤q by omega))
-        _ = (t:ℝ)^q := Real.rpow_natCast (t:ℝ) q
-    have hsum : ((n+t:ℕ):ℝ) ≤ 2*(t:ℝ)^q := by push_cast; linarith
-    calc
-      _ ≤ 2*(t:ℝ)^q := hsum
-      _ ≤ (t:ℝ)*(t:ℝ)^q := mul_le_mul_of_nonneg_right (by exact_mod_cast ht : (2:ℝ)≤(t:ℝ)) (by positivity)
-      _ = (t:ℝ)^((q:ℝ)+1) := by rw [Real.rpow_add hT0,Real.rpow_one,Real.rpow_natCast]; ring
-      _ < ((t:ℝ)^a)^(J+1) := by
-        rw [rp_mul_nat (t:ℝ) a (J+1) hT0]
-        apply Real.rpow_lt_rpow_of_exponent_lt hT
-        push_cast
-        exact hJ'
-  have hL : 1 < (t:ℝ)^a := by simpa using Real.rpow_lt_rpow_of_exponent_lt hT ha
-  have hcount := incidence_le_f P (k+1) n t J ((t:ℝ)^a) hL hPsmall hprod hsize
-  have hcountR : (incidence P (k+1) n t:ℝ) ≤ (J:ℝ)^(k+1)*(f n t:ℝ) := by exact_mod_cast hcount
-  have hJpow : 0 < (J:ℝ)^(k+1) := by positivity
-  have hmul := hincLo.trans hcountR
-  apply le_of_mul_le_mul_left ?_ hJpow
-  calc
-    (J:ℝ)^(k+1)*(c*(t:ℝ)) = mu^(k+1)*(t:ℝ)/(8*C0) := by
-      dsimp [c]
-      field_simp [hJpow.ne',show C0≠0 by linarith] <;> ring
-    _ ≤ _ := hmul
 
 end
 end ThmA
@@ -7911,7 +6991,7 @@ lemma analytic_block_two (q n t R V : ℕ) (P Rs : Finset ℕ) (W : Finset (List
     exact ⟨hp,hl.le,hu.le⟩
   have hWbounds : ∀ w ∈ W, (t:ℝ)^u ≤ (w.prod:ℝ) ∧ (w.prod:ℝ) ≤ (t:ℝ)^v := by
     intro w hw'
-    have hh := words_prod_bounds P k ((t:ℝ)^a) ((t:ℝ)^b) (by positivity)
+    have hh := words_prod_bounds P k ((t:ℝ)^a) ((t:ℝ)^b)
       (fun p hp => (hPbound p hp).2) w (hWs hw')
     rw [rp_mul_nat_two (t:ℝ) a k hT0, rp_mul_nat_two (t:ℝ) b k hT0] at hh
     simpa [u,v,mul_comm] using hh
@@ -8019,7 +7099,7 @@ lemma analytic_block_two (q n t R V : ℕ) (P Rs : Finset ℕ) (W : Finset (List
     exact block_norm_from_corr Rs R V W D K (t:ℝ) eta Y hD hK hT hRpos hcard hrowpos hweights hdiag hoff
   let H := B*(R:ℝ)*(V:ℝ)*(t:ℝ)^(-eta)
   have hH : 0 ≤ H := by dsimp [H]; positivity
-  have hfin := block_minorization Rs W n t R V M C0 s H c (by omega) hRpos hV hC hs hH rfl hr hw hd hM hc0 hc hmi hexp
+  have hfin := block_minorization Rs W n t R V M C0 s H c hRpos hV hC hs hH rfl hr hw hd hM hc0 hc hmi hexp
   have herr : 2*C0*H/s = (8*C0*B*(t:ℝ)^(-eta)/(t:ℝ))*((R:ℝ)*(V:ℝ))^2 := by
     dsimp [H,s]
     field_simp [hT0.ne',hRp.ne',hVp.ne'] <;> ring
@@ -8039,7 +7119,7 @@ private theorem layer_two_aux (hθ : ThetaPNT) (q : ℕ) (hq : q = 2) :
   let v := (k:ℝ)*b
   obtain ⟨ha,hab,hb,hxi,hka,hkb,hαa,hka0,hEplus,hEminus,hη⟩ := layer_exponents_two q hq
   obtain ⟨C0,hC,hminor⟩ := fejer_minorant
-  obtain ⟨K,hK,htest⟩ := recip_Ioc_vdc q (by omega)
+  obtain ⟨K,hK,htest⟩ := recip_Ioc_vdc q
   have hCpos : 0 < C0 := by linarith
   have hKpos : 0 < K := by linarith
   obtain ⟨mu,hmu,hmass⟩ := primes_band_mass hθ a b ha hab hb
@@ -8056,11 +7136,11 @@ private theorem layer_two_aux (hθ : ThetaPNT) (q : ℕ) (hq : q = 2) :
   let c : ℝ := mu^(k+1)/(8*C0*(J:ℝ)^(k+1))
   refine ⟨c, by dsimp [c]; positivity, ?_⟩
   filter_upwards [eventually_ge_atTop (2:ℕ), hmass,
-    eventually_rpow_ge xi hxi 2,
-    eventually_rpow_ge u hu (2*(q:ℝ)),
-    eventually_rpow_ge (37/400) (by norm_num) (16*C0*(q.factorial:ℝ)),
-    eventually_rpow_ge (9/400) (by norm_num) ((4:ℝ)^(q+1)/(q.factorial:ℝ)),
-    eventually_rpow_ge (eta-4*xi) hδ (256*C0^2*B/mu^(k+1))]
+    eventually_rpow_ge xi 2 hxi,
+    eventually_rpow_ge u (2*(q:ℝ)) hu,
+    eventually_rpow_ge (37/400) (16*C0*(q.factorial:ℝ)),
+    eventually_rpow_ge (9/400) ((4:ℝ)^(q+1)/(q.factorial:ℝ)),
+    eventually_rpow_ge (eta-4*xi) (256*C0^2*B/mu^(k+1)) hδ]
     with t ht hmassT hXi hU hAbsU hAbsL hErr
   intro n hnlo hnhi
   let P := primeBand t a b
@@ -8081,7 +7161,7 @@ private theorem layer_two_aux (hθ : ThetaPNT) (q : ℕ) (hq : q = 2) :
     exact ⟨(hP p hp).1.two_le,(hP p hp).2⟩
   have hWblock : ∀ w ∈ W, 2≤w.prod ∧ (t:ℝ)^u ≤ (w.prod:ℝ) ∧ (w.prod:ℝ) ≤ (t:ℝ)^v := by
     intro w hw
-    have hh := words_prod_bounds P k ((t:ℝ)^a) ((t:ℝ)^b) (by positivity) (fun p hp => (hP p hp).2) w hw
+    have hh := words_prod_bounds P k ((t:ℝ)^a) ((t:ℝ)^b) (fun p hp => (hP p hp).2) w hw
     rw [rp_mul_nat_two (t:ℝ) a k hT0,rp_mul_nat_two (t:ℝ) b k hT0] at hh
     have hlow : (t:ℝ)^u ≤ (w.prod:ℝ) := by simpa [u,mul_comm] using hh.1
     have hhigh : (w.prod:ℝ) ≤ (t:ℝ)^v := by simpa [v,mul_comm] using hh.2
@@ -8116,7 +7196,7 @@ private theorem layer_two_aux (hθ : ThetaPNT) (q : ℕ) (hq : q = 2) :
     exact analytic_block_two q n t R V P Rs Ws C0 K hq hC hK hminor htest ht hnlo hnhi rfl
       (filter_subset _ _) (filter_subset _ _) (blockBase_pos i) hqV hr hw hRb.1 hRb.2 hVb.1 hVb.2 hXi hAbsU hAbsL
   have hinc := assemble_blocks P k n t C0 B (t:ℝ) eta ((t:ℝ)^b) ((t:ℝ)^v)
-    hC hB hT0 rfl (by positivity) (by positivity) hI hW hblock
+    hC hB hT0 rfl hI hW hblock
   have hbv : b+v=1+2*xi := by
     change ((k:ℝ)+1)*b=1+2*xi at hkb
     dsimp [v]
@@ -8163,7 +7243,7 @@ private theorem layer_two_aux (hθ : ThetaPNT) (q : ℕ) (hq : q = 2) :
     linarith only [hka,show a*((k:ℝ)+1)=((k:ℝ)+1)*a by ring]
   have hprod : ∀ w ∈ words P (k+1), t < w.prod := by
     intro w hw
-    have hh := (words_prod_bounds P (k+1) ((t:ℝ)^a) ((t:ℝ)^b) (by positivity)
+    have hh := (words_prod_bounds P (k+1) ((t:ℝ)^a) ((t:ℝ)^b)
       (fun p hp => (hP p hp).2) w hw).1
     rw [rp_mul_nat_two (t:ℝ) a (k+1) hT0,haK,Real.rpow_add hT0,Real.rpow_one] at hh
     have htwo : 2*(t:ℝ) ≤ (w.prod:ℝ) := by
@@ -8197,7 +7277,6 @@ private theorem layer_two_aux (hθ : ThetaPNT) (q : ℕ) (hq : q = 2) :
       dsimp [c]
       field_simp [hJpow.ne',show C0≠0 by linarith] <;> ring
     _ ≤ _ := hmul
-
 
 /-- Linear estimate on the upper part of the quadratic range. -/
 theorem layer_two (hθ : ThetaPNT) : ∃ c : ℝ, 0 < c ∧ ∀ᶠ t : ℕ in Filter.atTop,
