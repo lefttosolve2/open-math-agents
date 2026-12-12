@@ -536,41 +536,41 @@ theorem OMA.solution : OMA.R_oeis_a039825_R1.H2 := by
     simp [map_sub, map_pow, PowerSeries.constantCoeff_X, zero_pow (by omega : 2 * j + 1 ≠ 0)]
   have hPinv : P * P⁻¹ = 1 := PowerSeries.mul_inv_cancel P (by rw [hP0]; norm_num)
   have hQinv : Q * Q⁻¹ = 1 := PowerSeries.mul_inv_cancel Q (by rw [hQ0]; norm_num)
-  have hqFact_eq : OeisA039825H2.qFact D = P * Q := OeisA039825H2.qFact_two_mul m
-  have hEqF_eq : E * OeisA039825H2.qFact D =
+  have hqFact_eq : qFact D = P * Q := qFact_two_mul m
+  have hEqF_eq : E * qFact D =
       ∏ j ∈ Finset.range D, (1 - X ^ (2 * (j + 1)) : ℚ⟦X⟧) := by
-    unfold E OeisA039825H2.qFact
+    unfold E qFact
     rw [← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [show 2 * (j + 1) = (j + 1) + (j + 1) by omega, pow_add]
     ring
-  have hEqF_mod : OeisA039825H2.ModEq D (E * OeisA039825H2.qFact D) P := by
+  have hEqF_mod : ModEq D (E * qFact D) P := by
     rw [hEqF_eq]
     have hsplit : D = m + m := by omega
     conv_lhs => rw [hsplit, Finset.prod_range_add]
-    have htail : OeisA039825H2.ModEq D
+    have htail : ModEq D
         (∏ x ∈ Finset.range m, (1 - X ^ (2 * (m + x + 1)) : ℚ⟦X⟧)) 1 := by
-      have := OeisA039825H2.ModEq.finset_prod (Finset.range m) D
+      have := ModEq.finset_prod (Finset.range m) D
         (fun x => (1 - X ^ (2 * (m + x + 1)) : ℚ⟦X⟧)) (fun _ => 1)
-        (fun x _ => OeisA039825H2.modEq_one_sub_X_pow (by omega))
+        (fun x _ => modEq_one_sub_X_pow (by omega))
       simpa using this
-    simpa [P] using OeisA039825H2.ModEq.mul (OeisA039825H2.ModEq.refl D P) htail
-  have hE_mod : OeisA039825H2.ModEq D E Q⁻¹ := by
-    have hmul := OeisA039825H2.ModEq.mul hEqF_mod (OeisA039825H2.ModEq.refl D (P⁻¹ * Q⁻¹))
-    have hL : E * OeisA039825H2.qFact D * (P⁻¹ * Q⁻¹) = E := by
+    simpa [P] using ModEq.mul (ModEq.refl D P) htail
+  have hE_mod : ModEq D E Q⁻¹ := by
+    have hmul := ModEq.mul hEqF_mod (ModEq.refl D (P⁻¹ * Q⁻¹))
+    have hL : E * qFact D * (P⁻¹ * Q⁻¹) = E := by
       rw [hqFact_eq]
       calc E * (P * Q) * (P⁻¹ * Q⁻¹) = E * (P * P⁻¹) * (Q * Q⁻¹) := by ring
         _ = E := by rw [hPinv, hQinv, mul_one, mul_one]
     have hR : P * (P⁻¹ * Q⁻¹) = Q⁻¹ := by rw [← mul_assoc, hPinv, one_mul]
     rw [hL, hR] at hmul
     exact hmul
-  have hLHS_mod : OeisA039825H2.ModEq D
+  have hLHS_mod : ModEq D
       (((∏ j ∈ Finset.range N, (1 + X ^ (j + 1) : ℚ⟦X⟧)) *
-        (∏ t ∈ Finset.range N, (1 + X ^ t : ℚ⟦X⟧))) * OeisA039825H2.qFact D)
+        (∏ t ∈ Finset.range N, (1 + X ^ t : ℚ⟦X⟧))) * qFact D)
       ((2 : ℚ⟦X⟧) * (P * Q⁻¹)) := by
-    have hprod1 : OeisA039825H2.ModEq D
+    have hprod1 : ModEq D
         (∏ j ∈ Finset.range N, (1 + X ^ (j + 1) : ℚ⟦X⟧)) E :=
-      OeisA039825H2.modEq_plusProd_of_le (by omega)
+      modEq_plusProd_of_le (by omega)
     have hprod2_eq : (∏ t ∈ Finset.range N, (1 + X ^ t : ℚ⟦X⟧)) =
         (2 : ℚ⟦X⟧) * ∏ j ∈ Finset.range (N - 1), (1 + X ^ (j + 1) : ℚ⟦X⟧) := by
       have hN1 : N = (N - 1) + 1 := by omega
@@ -578,78 +578,78 @@ theorem OMA.solution : OMA.R_oeis_a039825_R1.H2 := by
       rw [pow_zero]
       have h2 : (1 : ℚ⟦X⟧) + 1 = 2 := by ring
       rw [h2, mul_comm]
-    have hprod2 : OeisA039825H2.ModEq D
+    have hprod2 : ModEq D
         (∏ t ∈ Finset.range N, (1 + X ^ t : ℚ⟦X⟧)) ((2 : ℚ⟦X⟧) * E) := by
       rw [hprod2_eq]
-      exact OeisA039825H2.ModEq.mul (OeisA039825H2.ModEq.refl D 2)
-        (OeisA039825H2.modEq_plusProd_of_le (by omega))
-    have hstep1 := OeisA039825H2.ModEq.mul
-      (OeisA039825H2.ModEq.mul hprod1 hprod2)
-      (OeisA039825H2.ModEq.refl D (OeisA039825H2.qFact D))
-    have hstep2 : OeisA039825H2.ModEq D
-        (E * ((2 : ℚ⟦X⟧) * E) * OeisA039825H2.qFact D)
+      exact ModEq.mul (ModEq.refl D 2)
+        (modEq_plusProd_of_le (by omega))
+    have hstep1 := ModEq.mul
+      (ModEq.mul hprod1 hprod2)
+      (ModEq.refl D (qFact D))
+    have hstep2 : ModEq D
+        (E * ((2 : ℚ⟦X⟧) * E) * qFact D)
         ((2 : ℚ⟦X⟧) * (P * Q⁻¹)) := by
-      have hre : E * ((2 : ℚ⟦X⟧) * E) * OeisA039825H2.qFact D =
-          (2 : ℚ⟦X⟧) * ((E * OeisA039825H2.qFact D) * E) := by ring
+      have hre : E * ((2 : ℚ⟦X⟧) * E) * qFact D =
+          (2 : ℚ⟦X⟧) * ((E * qFact D) * E) := by ring
       rw [hre]
-      exact OeisA039825H2.ModEq.mul (OeisA039825H2.ModEq.refl D 2)
-        (OeisA039825H2.ModEq.mul hEqF_mod hE_mod)
+      exact ModEq.mul (ModEq.refl D 2)
+        (ModEq.mul hEqF_mod hE_mod)
     exact hstep1.trans hstep2
-  have hRHS_mod : OeisA039825H2.ModEq D
+  have hRHS_mod : ModEq D
       ((∑ r ∈ Finset.range (2 * N + 1),
-          OeisA039825H2.qBinom (2 * N) r * X ^ (OeisA039825H2.triDist N r)) *
-        OeisA039825H2.qFact D)
-      (∑ r ∈ Finset.range (2 * N + 1), (X ^ (OeisA039825H2.triDist N r) : ℚ⟦X⟧)) := by
+          qBinom (2 * N) r * X ^ (triDist N r)) *
+        qFact D)
+      (∑ r ∈ Finset.range (2 * N + 1), (X ^ (triDist N r) : ℚ⟦X⟧)) := by
     rw [Finset.sum_mul]
-    refine OeisA039825H2.ModEq.finset_sum _ D _ _ fun r hr => ?_
-    by_cases hle : OeisA039825H2.triDist N r ≤ D
+    refine ModEq.finset_sum _ D _ _ fun r hr => ?_
+    by_cases hle : triDist N r ≤ D
     · have hrD : D ≤ r ∧ D ≤ 2 * N - r := by
         have htr := hle
-        unfold OeisA039825H2.triDist at htr
+        unfold triDist at htr
         split_ifs at htr with h
-        · have hge := OeisA039825H2.tri_ge_self (N - r)
+        · have hge := tri_ge_self (N - r)
           omega
-        · have hge := OeisA039825H2.tri_ge_self (r - N - 1)
+        · have hge := tri_ge_self (r - N - 1)
           rw [show r - N - 1 + 1 = r - N by omega] at hge
           omega
-      have hq1 : OeisA039825H2.ModEq D (OeisA039825H2.qFact (2 * N)) (OeisA039825H2.qFact D) :=
-        OeisA039825H2.modEq_qFact_of_le (by omega)
-      have hq2 : OeisA039825H2.ModEq D (OeisA039825H2.qFact r)⁻¹ (OeisA039825H2.qFact D)⁻¹ :=
-        (OeisA039825H2.modEq_qFact_of_le hrD.1).inv (by rw [OeisA039825H2.constantCoeff_qFact]; norm_num)
-      have hq3 : OeisA039825H2.ModEq D (OeisA039825H2.qFact (2 * N - r))⁻¹
-          (OeisA039825H2.qFact D)⁻¹ :=
-        (OeisA039825H2.modEq_qFact_of_le hrD.2).inv (by rw [OeisA039825H2.constantCoeff_qFact]; norm_num)
-      have hqb : OeisA039825H2.ModEq D
-          (OeisA039825H2.qBinom (2 * N) r * OeisA039825H2.qFact D) 1 := by
-        unfold OeisA039825H2.qBinom
-        have h1 := OeisA039825H2.ModEq.mul
-          (OeisA039825H2.ModEq.mul (OeisA039825H2.ModEq.mul hq1 hq2) hq3)
-          (OeisA039825H2.ModEq.refl D (OeisA039825H2.qFact D))
-        have hsimp : OeisA039825H2.qFact D * (OeisA039825H2.qFact D)⁻¹ *
-            (OeisA039825H2.qFact D)⁻¹ * OeisA039825H2.qFact D = 1 := by
-          rw [OeisA039825H2.qFact_mul_inv, one_mul, mul_comm, OeisA039825H2.qFact_mul_inv]
+      have hq1 : ModEq D (qFact (2 * N)) (qFact D) :=
+        modEq_qFact_of_le (by omega)
+      have hq2 : ModEq D (qFact r)⁻¹ (qFact D)⁻¹ :=
+        (modEq_qFact_of_le hrD.1).inv (by rw [constantCoeff_qFact]; norm_num)
+      have hq3 : ModEq D (qFact (2 * N - r))⁻¹
+          (qFact D)⁻¹ :=
+        (modEq_qFact_of_le hrD.2).inv (by rw [constantCoeff_qFact]; norm_num)
+      have hqb : ModEq D
+          (qBinom (2 * N) r * qFact D) 1 := by
+        unfold qBinom
+        have h1 := ModEq.mul
+          (ModEq.mul (ModEq.mul hq1 hq2) hq3)
+          (ModEq.refl D (qFact D))
+        have hsimp : qFact D * (qFact D)⁻¹ *
+            (qFact D)⁻¹ * qFact D = 1 := by
+          rw [qFact_mul_inv, one_mul, mul_comm, qFact_mul_inv]
         rw [hsimp] at h1
         exact h1
-      have hre : OeisA039825H2.qBinom (2 * N) r * X ^ (OeisA039825H2.triDist N r) *
-          OeisA039825H2.qFact D =
-          (OeisA039825H2.qBinom (2 * N) r * OeisA039825H2.qFact D) *
-            X ^ (OeisA039825H2.triDist N r) := by ring
+      have hre : qBinom (2 * N) r * X ^ (triDist N r) *
+          qFact D =
+          (qBinom (2 * N) r * qFact D) *
+            X ^ (triDist N r) := by ring
       rw [hre]
-      simpa using OeisA039825H2.ModEq.mul hqb (OeisA039825H2.ModEq.refl D _)
+      simpa using ModEq.mul hqb (ModEq.refl D _)
     · push Not at hle
-      have h0 : OeisA039825H2.ModEq D (X ^ (OeisA039825H2.triDist N r) : ℚ⟦X⟧) 0 :=
-        OeisA039825H2.modEq_X_pow_zero hle
-      have hL0 : OeisA039825H2.ModEq D
-          (OeisA039825H2.qBinom (2 * N) r * X ^ (OeisA039825H2.triDist N r) *
-            OeisA039825H2.qFact D) 0 := by
-        have := OeisA039825H2.ModEq.mul
-          (OeisA039825H2.ModEq.mul (OeisA039825H2.ModEq.refl D (OeisA039825H2.qBinom (2 * N) r)) h0)
-          (OeisA039825H2.ModEq.refl D (OeisA039825H2.qFact D))
+      have h0 : ModEq D (X ^ (triDist N r) : ℚ⟦X⟧) 0 :=
+        modEq_X_pow_zero hle
+      have hL0 : ModEq D
+          (qBinom (2 * N) r * X ^ (triDist N r) *
+            qFact D) 0 := by
+        have := ModEq.mul
+          (ModEq.mul (ModEq.refl D (qBinom (2 * N) r)) h0)
+          (ModEq.refl D (qFact D))
         simpa using this
       exact hL0.trans h0.symm
-  have hcomb : OeisA039825H2.ModEq D ((2 : ℚ⟦X⟧) * (P * Q⁻¹))
-      (∑ r ∈ Finset.range (2 * N + 1), (X ^ (OeisA039825H2.triDist N r) : ℚ⟦X⟧)) := by
-    have hjac := congrArg (fun f => f * OeisA039825H2.qFact D) (OeisA039825H2.jacobi_finite N)
+  have hcomb : ModEq D ((2 : ℚ⟦X⟧) * (P * Q⁻¹))
+      (∑ r ∈ Finset.range (2 * N + 1), (X ^ (triDist N r) : ℚ⟦X⟧)) := by
+    have hjac := congrArg (fun f => f * qFact D) (jacobi_finite N)
     exact (hLHS_mod.symm.trans (by rw [hjac]; exact hRHS_mod))
   have hci := hcomb i hi
   have hL_coeff : PowerSeries.coeff i ((2 : ℚ⟦X⟧) * (P * Q⁻¹)) =
@@ -657,19 +657,19 @@ theorem OMA.solution : OMA.R_oeis_a039825_R1.H2 := by
     have h2 : (2 : ℚ⟦X⟧) = PowerSeries.C (2 : ℚ) := (map_ofNat (PowerSeries.C : ℚ →+* ℚ⟦X⟧) 2).symm
     rw [h2, PowerSeries.coeff_C_mul]
   have hR_coeff : PowerSeries.coeff i
-      (∑ r ∈ Finset.range (2 * N + 1), (X ^ (OeisA039825H2.triDist N r) : ℚ⟦X⟧)) =
+      (∑ r ∈ Finset.range (2 * N + 1), (X ^ (triDist N r) : ℚ⟦X⟧)) =
       if ∃ n : ℕ, n * (n + 1) / 2 = i then (2 : ℚ) else 0 := by
     rw [map_sum]
     have heq : (∑ r ∈ Finset.range (2 * N + 1),
-        PowerSeries.coeff i (X ^ (OeisA039825H2.triDist N r) : ℚ⟦X⟧)) =
+        PowerSeries.coeff i (X ^ (triDist N r) : ℚ⟦X⟧)) =
         ∑ r ∈ Finset.range (2 * N + 1),
-          if OeisA039825H2.triDist N r = i then (1 : ℚ) else 0 := by
+          if triDist N r = i then (1 : ℚ) else 0 := by
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [PowerSeries.coeff_X_pow]
-      by_cases h : OeisA039825H2.triDist N r = i
+      by_cases h : triDist N r = i
       · rw [if_pos h.symm, if_pos h]
       · rw [if_neg (Ne.symm h), if_neg h]
     rw [heq]
-    exact OeisA039825H2.sum_triDist_eq m i hi
+    exact sum_triDist_eq m i hi
   rw [hL_coeff, hR_coeff] at hci
   split_ifs at hci ⊢ <;> linarith
