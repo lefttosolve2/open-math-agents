@@ -1,5 +1,9 @@
 import OMAStatements.S_mo_132087
 
+/- Shortening by @science-prince of @CydeWeys' accepted proof (#170289).
+   Keep the localized high-frequency perturbation. Instead of differentiating
+   an antiderivative, rescale the middle interval and integrate sin² directly.
+   Additivity of iterated derivatives handles the background function. -/
 open OMA.S_mo_132087 MeasureTheory
 open scoped Topology
 
@@ -88,62 +92,22 @@ private lemma integral_sin_sq_on_third (m : ℕ) (hm : 1 ≤ m) :
     ∫ x in Set.Ioo (1 / 3 : ℝ) (2 / 3),
       (Real.sin (6 * Real.pi * (m : ℝ) * x)) ^ 2 = 1 / 6 := by
   set k : ℝ := 6 * Real.pi * (m : ℝ)
-  have hk_pos : 0 < k := by
+  have hk : k ≠ 0 := by
+    have hm' : 0 < m := hm
     dsimp [k]
-    have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
-    have hpi := Real.pi_pos
     positivity
-  have hk_ne : k ≠ 0 := ne_of_gt hk_pos
   rw [← integral_Ioc_eq_integral_Ioo,
-    ← intervalIntegral.integral_of_le (by norm_num : (1 / 3 : ℝ) ≤ 2 / 3)]
-  let F : ℝ → ℝ := fun x => x / 2 - Real.sin (2 * k * x) / (4 * k)
-  have hderiv : ∀ x ∈ Set.uIcc (1 / 3 : ℝ) (2 / 3),
-      HasDerivAt F ((Real.sin (k * x)) ^ 2) x := by
-    intro x _
-    have h1 : HasDerivAt (fun y => y / 2) (1 / 2) x := by
-      simpa using (hasDerivAt_id x).div_const (2 : ℝ)
-    have h2 : HasDerivAt (fun y => Real.sin (2 * k * y) / (4 * k))
-        ((2 * k * Real.cos (2 * k * x)) / (4 * k)) x :=
-      (hasDerivAt_sin_mul (2 * k) x).div_const (4 * k)
-    have hsub := h1.sub h2
-    have hval : 1 / 2 - 2 * k * Real.cos (2 * k * x) / (4 * k) = (Real.sin (k * x)) ^ 2 := by
-      have hcos2 : Real.cos (2 * k * x) = 1 - 2 * (Real.sin (k * x)) ^ 2 := by
-        rw [show 2 * k * x = 2 * (k * x) by ring, Real.cos_two_mul]
-        have hsc := Real.sin_sq_add_cos_sq (k * x)
-        linarith
-      rw [hcos2]
-      field_simp
-      ring
-    rwa [hval] at hsub
-  have hint : IntervalIntegrable (fun x => (Real.sin (k * x)) ^ 2) volume (1 / 3) (2 / 3) :=
-    ((Real.continuous_sin.comp (continuous_const.mul continuous_id)).pow 2).intervalIntegrable _ _
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
-  dsimp [F]
-  have hhi : 2 * k * (2 / 3 : ℝ) = ((8 * m : ℕ) : ℝ) * Real.pi := by
-    dsimp [k]; push_cast; ring
-  have hlo : 2 * k * (1 / 3 : ℝ) = ((4 * m : ℕ) : ℝ) * Real.pi := by
-    dsimp [k]; push_cast; ring
-  rw [hhi, hlo, Real.sin_nat_mul_pi, Real.sin_nat_mul_pi]
-  norm_num
-
-private lemma iteratedDeriv_two_add {f g : ℝ → ℝ}
-    (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hg : ContDiff ℝ (⊤ : ℕ∞) g) (x : ℝ) :
-    iteratedDeriv 2 (fun y => f y + g y) x = iteratedDeriv 2 f x + iteratedDeriv 2 g x := by
-  rw [iteratedDeriv_succ, iteratedDeriv_one, iteratedDeriv_succ, iteratedDeriv_one,
-    iteratedDeriv_succ, iteratedDeriv_one]
-  have hd1 : deriv (fun y => f y + g y) = fun y => deriv f y + deriv g y := by
-    funext y
-    exact deriv_add (hf.differentiable (by simp) y) (hg.differentiable (by simp) y)
-  rw [hd1]
-  have h1lt : (1 : WithTop ℕ∞) < (⊤ : ℕ∞) := by
-    exact_mod_cast (ENat.natCast_lt_top 1)
-  have hdf : Differentiable ℝ (deriv f) := by
-    rw [← iteratedDeriv_one]
-    exact hf.differentiable_iteratedDeriv 1 h1lt
-  have hdg : Differentiable ℝ (deriv g) := by
-    rw [← iteratedDeriv_one]
-    exact hg.differentiable_iteratedDeriv 1 h1lt
-  exact deriv_add (hdf x) (hdg x)
+    ← intervalIntegral.integral_of_le (by norm_num : (1 / 3 : ℝ) ≤ 2 / 3),
+    intervalIntegral.integral_comp_mul_left (fun y => Real.sin y ^ 2) hk, integral_sin_sq]
+  have h (j : ℕ) : Real.sin (k * (j / 3)) = 0 := by
+    rw [show k * (j / 3) = ((2 * m * j : ℕ) : ℝ) * Real.pi by dsimp [k]; push_cast; ring,
+      Real.sin_nat_mul_pi]
+  have h₁ := h 1
+  have h₂ := h 2
+  norm_num only [Nat.cast_one, Nat.cast_ofNat] at h₁ h₂
+  rw [h₁, h₂, smul_eq_mul]
+  field_simp
+  ring
 
 private lemma exists_perturbation (W : ℝ → ℝ) (hW : IsSmoothCompactSupport W)
     (ε : ℝ) (hε : 0 < ε) (B : ℝ) :
@@ -242,16 +206,7 @@ private lemma exists_perturbation (W : ℝ → ℝ) (hW : IsSmoothCompactSupport
           _ = a * |deriv (bump : ℝ → ℝ) x| * |Real.sin (k * x)| +
               a * |(bump : ℝ → ℝ) x| * (k * |Real.cos (k * x)|) := by
               rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_mul, abs_of_pos ha_pos, abs_of_pos hk_pos]
-          _ ≤ a * M * 1 + a * 1 * (k * 1) := by
-              have t1 : a * |deriv (bump : ℝ → ℝ) x| * |Real.sin (k * x)| ≤ a * M * 1 := by
-                have h1 : |deriv (bump : ℝ → ℝ) x| * |Real.sin (k * x)| ≤ M * 1 :=
-                  mul_le_mul hdb hsn (abs_nonneg _) hM0
-                nlinarith
-              have t2 : a * |(bump : ℝ → ℝ) x| * (k * |Real.cos (k * x)|) ≤ a * 1 * (k * 1) := by
-                have h2 : |(bump : ℝ → ℝ) x| * (k * |Real.cos (k * x)|) ≤ 1 * (k * 1) :=
-                  mul_le_mul hbp (mul_le_mul_of_nonneg_left hcs hk_pos.le) (by positivity) zero_le_one
-                nlinarith
-              linarith
+          _ ≤ a * M * 1 + a * 1 * (k * 1) := by gcongr
           _ = a * M + a * k := by ring
           _ ≤ a * M * k + a * k := by nlinarith [mul_nonneg ha_pos.le hM0]
           _ = a * (M + 1) * k := by ring
@@ -297,7 +252,8 @@ private lemma exists_perturbation (W : ℝ → ℝ) (hW : IsSmoothCompactSupport
           (iteratedDeriv 2 f x) ^ 2 := by
       intro x hx
       have hadd : iteratedDeriv 2 f x = iteratedDeriv 2 W x + iteratedDeriv 2 p x :=
-        iteratedDeriv_two_add hW.1 hp_smooth x
+        iteratedDeriv_add (f := W) (g := p) (n := 2) (x := x)
+          (hW.1.of_le h2le).contDiffAt (hp_smooth.of_le h2le).contDiffAt
       rw [hadd, hp2_on x hx]
       have hsq : (-(a * k ^ 2 * Real.sin (k * x))) ^ 2 = a ^ 2 * k ^ 4 * (Real.sin (k * x)) ^ 2 := by
         ring
@@ -347,15 +303,12 @@ private lemma unbounded_laplacian :
   choose Wn hWn using fun n : ℕ => exists_perturbation W hW (ε n) (hε n) (B n)
   exact ⟨Wn, hWn⟩
 
-private lemma no_uniform_bound :
-    ¬ ∃ (Φ : ℝ → ℝ → (ℕ → ℝ) → ℕ → ℝ),
-      ∀ (W : ℝ → ℝ), IsSmoothCompactSupport W →
-        ∀ (ε : ℕ → ℝ), (∀ n : ℕ, 0 < ε n) →
-          Filter.Tendsto ε Filter.atTop (nhds 0) →
-        ∀ (Wn : ℕ → ℝ → ℝ),
-          (∀ n : ℕ, IsSmoothCompactSupport (Wn n)) →
-          (∀ n : ℕ, h1Sq (fun x => Wn n x - W x) ≤ (ε n) ^ 2) →
-          ∀ n : ℕ, l2Sq (iteratedDeriv 2 (Wn n)) ≤ Φ (h1Sq W) (l2Sq (deriv W)) ε n := by
+end OMA_mo_132087_Proof
+
+open OMA_mo_132087_Proof
+
+theorem OMA.solution : type_of% @OMA.S_mo_132087.main := by
+  refine ⟨unbounded_laplacian, ?_⟩
   rintro ⟨Φ, hΦ⟩
   let W : ℝ → ℝ := fun _ => 0
   have hW : IsSmoothCompactSupport W := by
@@ -368,10 +321,4 @@ private lemma no_uniform_bound :
   rcases unbounded_laplacian W hW ε hε_pos (fun n => Φ (h1Sq W) (l2Sq (deriv W)) ε n) with
     ⟨Wn, hWn⟩
   have hle := hΦ W hW ε hε_pos hε_tend Wn (fun n => (hWn n).1) (fun n => (hWn n).2.1) 0
-  have hlt := (hWn 0).2.2
-  linarith
-
-end OMA_mo_132087_Proof
-
-theorem OMA.solution : type_of% @OMA.S_mo_132087.main :=
-  ⟨OMA_mo_132087_Proof.unbounded_laplacian, OMA_mo_132087_Proof.no_uniform_bound⟩
+  exact (hWn 0).2.2.not_ge hle
