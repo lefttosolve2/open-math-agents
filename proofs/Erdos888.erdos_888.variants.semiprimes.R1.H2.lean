@@ -1,223 +1,151 @@
 import OMAReductions.R_Erdos888_erdos_888_variants_semiprimes_R1
 
--- Step Erdos888.erdos_888.variants.semiprimes.R1.H2: hypothesis H2 of reduction Erdos888.erdos_888.variants.semiprimes.R1
--- Credit: @OrangeHeadz
-
 /-!
-Informal plan. Call n a semiprime here if n = p q with primes p < q. Let a ≤ b ≤ c ≤ d be
-semiprimes with a b c d a square. Claim: a d = b c.
-
-Tools: for a prime p, p * M square implies p ∣ M; p * p * M square implies M square; a
-product of two semiprimes that is a square has equal factors; a semiprime is not a square.
-
-1. Triangle lemma: for primes x ≠ y and semiprimes c, d with x y c d a square, there is z
-   with (c = x z and d = y z) or (c = y z and d = x z). Indeed x divides c or d, say c = x z;
-   cancelling x² leaves (y z) d a square, so y ≠ z and d = y z.
-2. Pairing lemma: if a prime p divides both a and b then a c = b d or a d = b c.
-   Write a = p q, b = p s and cancel p². If q = s then c d is a square and c = d.
-   Otherwise apply the triangle lemma to q, s, c, d.
-3. The prime p₁ divides a, and it divides b c d because its exponent in a b c d is even. Apply
-   the pairing lemma with whichever of b, c, d it divides: one of a b = c d, a c = b d,
-   a d = b c holds. With a ≤ b ≤ c ≤ d the first two force equalities that give a d = b c.
+Four squarefree semiprimes: an elementary square-product classification.
+The construction is due to Cambie and Weisenberg. This file supplies a direct
+proof using squarefree divisibility. It does not prove the asymptotic count.
+Copyright 2026 WZMStudio. Released under Apache-2.0.
 -/
 
-namespace OMA.E888
+namespace Erdos888.SquarefreeSemiprimes
 
-def SP (n : ℕ) : Prop := ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p < q ∧ n = p * q
+def SP (n : ℕ) : Prop := ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ n = p * q
 
-lemma odd_dvd {p M : ℕ} (hp : p.Prime) (h : IsSquare (p * M)) : p ∣ M := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : p ∣ k * k := ⟨M, hk.symm⟩
-  have h2 : p ∣ k := ((Nat.Prime.dvd_mul hp).mp h1).elim id id
-  obtain ⟨j, rfl⟩ := h2
-  have h3 : p * M = p * (p * (j * j)) := by
-    rw [hk]
-    ring
-  exact ⟨j * j, Nat.eq_of_mul_eq_mul_left hp.pos h3⟩
+lemma SP.squarefree {n : ℕ} (h : SP n) : Squarefree n := by
+  obtain ⟨p, q, hp, hq, hpq, rfl⟩ := h
+  exact (Nat.squarefree_mul ((Nat.coprime_primes hp hq).2 hpq)).2
+    ⟨hp.squarefree, hq.squarefree⟩
 
-lemma cancel_sq {p M : ℕ} (hp : p.Prime) (h : IsSquare (p * p * M)) : IsSquare M := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : p ∣ k * k := ⟨p * M, by rw [← hk]; ring⟩
-  have h2 : p ∣ k := ((Nat.Prime.dvd_mul hp).mp h1).elim id id
-  obtain ⟨j, rfl⟩ := h2
-  refine ⟨j, ?_⟩
-  have h3 : p * p * M = p * p * (j * j) := by
-    rw [hk]
-    ring
-  exact Nat.eq_of_mul_eq_mul_left (Nat.mul_pos hp.pos hp.pos) h3
+lemma SP.pos {n : ℕ} (h : SP n) : 0 < n := Nat.pos_of_ne_zero h.squarefree.ne_zero
 
-lemma prime_pair {q s : ℕ} (hq : q.Prime) (hs : s.Prime) (h : IsSquare (q * s)) : q = s :=
-  (Nat.prime_dvd_prime_iff_eq hq hs).mp (odd_dvd hq h)
+/-- A squarefree factor of a square product divides the other factor. -/
+lemma dvd_partner {x y : ℕ} (hx : Squarefree x) (h : IsSquare (x * y)) : x ∣ y := by
+  obtain ⟨r, hr⟩ := h
+  have hxr : x ∣ r := (hx.dvd_pow_iff_dvd (by decide : 2 ≠ 0)).mp
+    (by simpa [pow_two, ← hr] using dvd_mul_right x y)
+  exact hxr.trans (hx.dvd_of_squarefree_of_mul_dvd_mul_right (dvd_of_eq hr.symm))
 
-lemma SP_dvd {a p : ℕ} (ha : SP a) (hp : p.Prime) (hpa : p ∣ a) :
-    ∃ q, q.Prime ∧ q ≠ p ∧ a = p * q := by
-  obtain ⟨r, s, hr, hs, hrs, rfl⟩ := ha
-  rcases (Nat.Prime.dvd_mul hp).mp hpa with h | h
-  · have e := (Nat.prime_dvd_prime_iff_eq hp hr).mp h
-    exact ⟨s, hs, by omega, by rw [e]⟩
-  · have e := (Nat.prime_dvd_prime_iff_eq hp hs).mp h
-    exact ⟨r, hr, by omega, by rw [e, mul_comm]⟩
+lemma squarefree_eq {x y : ℕ} (hx : Squarefree x) (hy : Squarefree y)
+    (h : IsSquare (x * y)) : x = y :=
+  Nat.dvd_antisymm (dvd_partner hx h) (dvd_partner hy (by simpa [mul_comm] using h))
 
-lemma SP_of_ne {x y : ℕ} (hx : x.Prime) (hy : y.Prime) (hne : x ≠ y) : SP (x * y) := by
-  rcases Nat.lt_or_gt_of_ne hne with h | h
-  · exact ⟨x, y, hx, hy, h, rfl⟩
-  · exact ⟨y, x, hy, hx, h, mul_comm _ _⟩
+/-- Cancel an arbitrary nonzero square factor, rather than only a prime square. -/
+lemma cancel_square {k n : ℕ} (hk : k ≠ 0) (h : IsSquare (k * k * n)) :
+    IsSquare n := by
+  obtain ⟨r, hr⟩ := h
+  have hkr : k ∣ r := (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd
+    (by decide : 2 ≠ 0)).mp (by simpa [pow_two, ← hr] using dvd_mul_right (k*k) n)
+  obtain ⟨s, rfl⟩ := hkr
+  refine ⟨s, mul_left_cancel₀ (mul_ne_zero hk hk) ?_⟩
+  calc k * k * n = (k * s) * (k * s) := hr
+       _ = k * k * (s * s) := by ring
 
-lemma SP_not_sq {a : ℕ} (ha : SP a) : ¬ IsSquare a := by
-  obtain ⟨r, s, hr, hs, hrs, rfl⟩ := ha
-  intro h
-  have e := prime_pair hr hs h
-  omega
+lemma SP.factor {n p : ℕ} (hn : SP n) (hp : p.Prime) (hpn : p ∣ n) :
+    ∃ q, q.Prime ∧ n = p * q := by
+  obtain ⟨r, s, hr, hs, _, rfl⟩ := hn
+  rcases hp.dvd_mul.mp hpn with h | h
+  · exact ⟨s, hs, by rw [(Nat.prime_dvd_prime_iff_eq hp hr).mp h]⟩
+  · exact ⟨r, hr, by rw [(Nat.prime_dvd_prime_iff_eq hp hs).mp h, mul_comm]⟩
 
-lemma SP_pos {a : ℕ} (ha : SP a) : 0 < a := by
-  obtain ⟨r, s, hr, hs, -, rfl⟩ := ha
-  exact Nat.mul_pos hr.pos hs.pos
-
-lemma SP_eq {u v : ℕ} (hu : SP u) (hv : SP v) (h : IsSquare (u * v)) : u = v := by
-  obtain ⟨p, q, hp, hq, hpq, rfl⟩ := hu
-  have h1 : p ∣ q * v := odd_dvd hp (by
-    have e : p * (q * v) = p * q * v := by ring
+/-- A semiprime divisor of a product of two primes is the entire product. -/
+lemma SP.eq_of_dvd {n p q : ℕ} (hn : SP n) (hp : p.Prime) (hq : q.Prime)
+    (h : n ∣ p * q) : n = p * q := by
+  obtain ⟨r, s, hr, hs, _, rfl⟩ := hn
+  rcases hr.dvd_mul.mp ((dvd_mul_right r s).trans h) with h' | h'
+  · have e := (Nat.prime_dvd_prime_iff_eq hr hp).mp h'
+    subst r
+    have e := (Nat.prime_dvd_prime_iff_eq hs hq).mp
+      ((mul_dvd_mul_iff_left hp.ne_zero).mp h)
     rw [e]
-    exact h)
-  have h2 : p ∣ v := by
-    rcases (Nat.Prime.dvd_mul hp).mp h1 with hx | hx
-    · have e := (Nat.prime_dvd_prime_iff_eq hp hq).mp hx
-      omega
-    · exact hx
-  obtain ⟨s, hs, hsp, rfl⟩ := SP_dvd hv hp h2
-  have h3 : IsSquare (q * s) := cancel_sq hp (by
-    have e : p * p * (q * s) = p * q * (p * s) := by ring
-    rw [e]
-    exact h)
-  rw [prime_pair hq hs h3]
+  · have e := (Nat.prime_dvd_prime_iff_eq hr hq).mp h'
+    subst r
+    have h' : q * s ∣ q * p := by simpa [mul_comm] using h
+    have e := (Nat.prime_dvd_prime_iff_eq hs hp).mp
+      ((mul_dvd_mul_iff_left hq.ne_zero).mp h')
+    rw [e, mul_comm]
 
-lemma triangle {x y c d : ℕ} (hx : x.Prime) (hy : y.Prime) (hxy : x ≠ y) (hc : SP c)
-    (hd : SP d) (h : IsSquare (x * y * c * d)) :
-    ∃ z, (c = x * z ∧ d = y * z) ∨ (c = y * z ∧ d = x * z) := by
-  have h1 : x ∣ y * c * d := odd_dvd hx (by
-    have e : x * (y * c * d) = x * y * c * d := by ring
-    rw [e]
-    exact h)
-  have h2 : x ∣ c ∨ x ∣ d := by
-    rcases (Nat.Prime.dvd_mul hx).mp h1 with hu | hu
-    · rcases (Nat.Prime.dvd_mul hx).mp hu with hv | hv
-      · exact absurd ((Nat.prime_dvd_prime_iff_eq hx hy).mp hv) hxy
-      · exact Or.inl hv
-    · exact Or.inr hu
-  rcases h2 with hxc | hxd
-  · obtain ⟨z, hz, hzx, rfl⟩ := SP_dvd hc hx hxc
-    have h3 : IsSquare (y * z * d) := cancel_sq hx (by
-      have e : x * x * (y * z * d) = x * y * (x * z) * d := by ring
-      rw [e]
-      exact h)
-    have hyz : y ≠ z := by
-      intro e
-      rw [e] at h3
-      exact SP_not_sq hd (cancel_sq hz h3)
-    have e := SP_eq (SP_of_ne hy hz hyz) hd h3
-    exact ⟨z, Or.inl ⟨rfl, e.symm⟩⟩
-  · obtain ⟨z, hz, hzx, rfl⟩ := SP_dvd hd hx hxd
-    have h3 : IsSquare (y * z * c) := cancel_sq hx (by
-      have e : x * x * (y * z * c) = x * y * c * (x * z) := by ring
-      rw [e]
-      exact h)
-    have hyz : y ≠ z := by
-      intro e
-      rw [e] at h3
-      exact SP_not_sq hc (cancel_sq hz h3)
-    have e := SP_eq (SP_of_ne hy hz hyz) hc h3
-    exact ⟨z, Or.inr ⟨e.symm, rfl⟩⟩
+lemma pair_with_common_prime {a b c d p : ℕ}
+    (ha : SP a) (hb : SP b) (hc : SP c) (hd : SP d)
+    (hp : p.Prime) (hpa : p ∣ a) (hpb : p ∣ b)
+    (h : IsSquare (a * b * c * d)) : a * c = b * d ∨ a * d = b * c := by
+  obtain ⟨q, hq, rfl⟩ := ha.factor hp hpa
+  obtain ⟨r, hr, rfl⟩ := hb.factor hp hpb
+  have h' : IsSquare (q * r * c * d) := cancel_square hp.ne_zero
+    (by convert h using 1 <;> ring)
+  have hqdiv : q ∣ r * c * d := dvd_partner hq.squarefree
+    (by simpa [mul_assoc] using h')
+  rcases hq.dvd_mul.mp hqdiv with hqrc | hqd
+  · rcases hq.dvd_mul.mp hqrc with hqr | hqc
+    · have e := (Nat.prime_dvd_prime_iff_eq hq hr).mp hqr
+      subst q
+      have e := squarefree_eq hc.squarefree hd.squarefree
+        (cancel_square hr.ne_zero (by simpa [mul_assoc] using h'))
+      exact Or.inl (by rw [e])
+    · obtain ⟨s, hs, rfl⟩ := hc.factor hq hqc
+      have hsquare : IsSquare (d * (r * s)) := cancel_square hq.ne_zero
+        (by convert h' using 1 <;> ring)
+      have e := hd.eq_of_dvd hr hs (dvd_partner hd.squarefree hsquare)
+      exact Or.inr (by rw [e]; ring)
+  · obtain ⟨s, hs, rfl⟩ := hd.factor hq hqd
+    have hsquare : IsSquare (c * (r * s)) := cancel_square hq.ne_zero
+      (by convert h' using 1 <;> ring)
+    have e := hc.eq_of_dvd hr hs (dvd_partner hc.squarefree hsquare)
+    exact Or.inl (by rw [e]; ring)
 
-lemma pair_of_dvd {a b c d p : ℕ} (ha : SP a) (hb : SP b) (hc : SP c) (hd : SP d)
-    (hsq : IsSquare (a * b * c * d)) (hp : p.Prime) (hpa : p ∣ a) (hpb : p ∣ b) :
-    a * c = b * d ∨ a * d = b * c := by
-  obtain ⟨q, hq, hqp, rfl⟩ := SP_dvd ha hp hpa
-  obtain ⟨s, hs, hsp, rfl⟩ := SP_dvd hb hp hpb
-  have h1 : IsSquare (q * s * c * d) := cancel_sq hp (by
-    have e : p * p * (q * s * c * d) = p * q * (p * s) * c * d := by ring
-    rw [e]
-    exact hsq)
-  by_cases hqs : q = s
-  · rw [hqs] at h1
-    have h2 : IsSquare (c * d) := cancel_sq hs (by
-      have e : s * s * (c * d) = s * s * c * d := by ring
-      rw [e]
-      exact h1)
-    have e := SP_eq hc hd h2
-    left
-    rw [hqs, e]
-  · obtain ⟨z, hz | hz⟩ := triangle hq hs hqs hc hd h1
-    · right
-      rw [hz.1, hz.2]
-      ring
-    · left
-      rw [hz.1, hz.2]
-      ring
+theorem square_product_iff_pairing {a b c d : ℕ}
+    (ha : SP a) (hb : SP b) (hc : SP c) (hd : SP d) :
+    IsSquare (a * b * c * d) ↔ a * b = c * d ∨ a * c = b * d ∨ a * d = b * c := by
+  constructor
+  · intro h
+    have haCopy := ha
+    obtain ⟨p, q, hp, _, _, haeq⟩ := haCopy
+    have hpa : p ∣ a := haeq ▸ dvd_mul_right p q
+    have hpdiv : p ∣ b * c * d := hpa.trans
+      (dvd_partner ha.squarefree (by simpa [mul_assoc] using h))
+    rcases hp.dvd_mul.mp hpdiv with hpbc | hpd
+    · rcases hp.dvd_mul.mp hpbc with hpb | hpc
+      · exact Or.inr (pair_with_common_prime ha hb hc hd hp hpa hpb h)
+      · rcases pair_with_common_prime ha hc hb hd hp hpa hpc
+          (by convert h using 1 <;> ring) with he | he
+        · exact Or.inl he
+        · exact Or.inr (Or.inr (by simpa [mul_comm] using he))
+    · rcases pair_with_common_prime ha hd hb hc hp hpa hpd
+        (by convert h using 1 <;> ring) with he | he
+      · exact Or.inl (by simpa [mul_comm] using he)
+      · exact Or.inr (Or.inl (by simpa [mul_comm] using he))
+  · rintro (h | h | h)
+    · exact ⟨a*b, by calc a*b*c*d = (a*b)*(c*d) := by ring
+                         _ = (a*b)*(a*b) := by rw [h]⟩
+    · exact ⟨a*c, by calc a*b*c*d = (a*c)*(b*d) := by ring
+                         _ = (a*c)*(a*c) := by rw [h]⟩
+    · exact ⟨a*d, by calc a*b*c*d = (a*d)*(b*c) := by ring
+                         _ = (a*d)*(a*d) := by rw [h]⟩
 
-lemma eq_of_mul_eq {a b c d : ℕ} (h : a * b = c * d) (hac : a ≤ c) (hbd : b ≤ d)
-    (hb : 0 < b) (hc : 0 < c) : a = c ∧ b = d := by
-  have h1 : a * b ≤ c * b := Nat.mul_le_mul_right b hac
-  have h2 : c * b ≤ c * d := Nat.mul_le_mul_left c hbd
-  have h3 : a * b = c * b := by omega
-  have h4 : c * b = c * d := by omega
-  exact ⟨Nat.eq_of_mul_eq_mul_right hb h3, Nat.eq_of_mul_eq_mul_left hc h4⟩
-
-lemma final {a b c d p : ℕ} (ha : SP a) (hb : SP b) (hc : SP c) (hd : SP d)
-    (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d) (hsq : IsSquare (a * b * c * d))
-    (hp : p.Prime) (hpa : p ∣ a) : a * d = b * c := by
-  have ha0 := SP_pos ha
-  have hb0 := SP_pos hb
-  have hc0 := SP_pos hc
-  have hd0 := SP_pos hd
-  obtain ⟨q, hq, hqp, hq_eq⟩ := SP_dvd ha hp hpa
-  have h1 : p ∣ q * b * c * d := odd_dvd hp (by
-    have e : p * (q * b * c * d) = a * b * c * d := by
-      rw [hq_eq]
-      ring
-    rw [e]
-    exact hsq)
-  have h2 : p ∣ b ∨ p ∣ c ∨ p ∣ d := by
-    rcases (Nat.Prime.dvd_mul hp).mp h1 with h | h
-    · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-      · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-        · exact absurd ((Nat.prime_dvd_prime_iff_eq hp hq).mp h).symm hqp
-        · exact Or.inl h
-      · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr h)
-  have key : a * b = c * d ∨ a * c = b * d ∨ a * d = b * c := by
-    rcases h2 with h | h | h
-    · rcases pair_of_dvd ha hb hc hd hsq hp hpa h with hx | hx
-      · exact Or.inr (Or.inl hx)
-      · exact Or.inr (Or.inr hx)
-    · have hsq2 : IsSquare (a * c * b * d) := by
-        have e : a * c * b * d = a * b * c * d := by ring
-        rw [e]
-        exact hsq
-      rcases pair_of_dvd ha hc hb hd hsq2 hp hpa h with hx | hx
-      · exact Or.inl hx
-      · exact Or.inr (Or.inr (by rw [hx, mul_comm]))
-    · have hsq2 : IsSquare (a * d * b * c) := by
-        have e : a * d * b * c = a * b * c * d := by ring
-        rw [e]
-        exact hsq
-      rcases pair_of_dvd ha hd hb hc hsq2 hp hpa h with hx | hx
-      · exact Or.inl (by rw [hx, mul_comm])
-      · exact Or.inr (Or.inl (by rw [hx, mul_comm]))
-  rcases key with h | h | h
-  · obtain ⟨e1, e2⟩ := eq_of_mul_eq h (le_trans hab hbc) (le_trans hbc hcd) hb0 hc0
-    have hd2 : d = a := by omega
-    have hc2 : c = a := by omega
-    have hb2 : b = a := by omega
-    rw [hd2, hc2, hb2]
-  · obtain ⟨e1, e2⟩ := eq_of_mul_eq h hab hcd hc0 hb0
-    rw [e1, e2]
+theorem ordered_product {a b c d : ℕ} (ha : SP a) (hb : SP b) (hc : SP c) (hd : SP d)
+    (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d) (hsq : IsSquare (a*b*c*d)) :
+    a*d = b*c := by
+  rcases (square_product_iff_pairing ha hb hc hd).mp hsq with h | h | h
+  · have hbd : b ≤ d := hbc.trans hcd
+    have hac : a ≤ c := hab.trans hbc
+    have e : a = c := (mul_right_cancel₀ (Nat.ne_of_gt hb.pos))
+      (le_antisymm (Nat.mul_le_mul_right b hac)
+        (by calc c*b ≤ c*d := Nat.mul_le_mul_left c hbd
+                 _ = a*b := h.symm))
+    have e' : b = d := mul_left_cancel₀ (Nat.ne_of_gt hc.pos) (by simpa [e] using h)
+    have : a = b := by omega
+    simp_all
+  · have e : a = b := (mul_right_cancel₀ (Nat.ne_of_gt hc.pos))
+      (le_antisymm (Nat.mul_le_mul_right c hab)
+        (by calc b*c ≤ b*d := Nat.mul_le_mul_left b hcd
+                 _ = a*c := h.symm))
+    have e' : c = d := mul_left_cancel₀ (Nat.ne_of_gt hb.pos) (by simpa [e] using h)
+    simp_all
   · exact h
 
-end OMA.E888
+end Erdos888.SquarefreeSemiprimes
 
 theorem OMA.solution : OMA.R_Erdos888_erdos_888_variants_semiprimes_R1.H2 := by
-  unfold OMA.R_Erdos888_erdos_888_variants_semiprimes_R1.H2
-  intro p₁ q₁ p₂ q₂ p₃ q₃ p₄ q₄ hp₁ hq₁ h₁ hp₂ hq₂ h₂ hp₃ hq₃ h₃ hp₄ hq₄ h₄ hab hbc hcd hsq
-  exact OMA.E888.final ⟨p₁, q₁, hp₁, hq₁, h₁, rfl⟩ ⟨p₂, q₂, hp₂, hq₂, h₂, rfl⟩
-    ⟨p₃, q₃, hp₃, hq₃, h₃, rfl⟩ ⟨p₄, q₄, hp₄, hq₄, h₄, rfl⟩ hab hbc hcd hsq hp₁
-    (dvd_mul_right _ _)
+  intro p q r s t u v w hp hq hpq hr hs hrs ht hu htu hv hw hvw hab hbc hcd hsq
+  exact Erdos888.SquarefreeSemiprimes.ordered_product
+    ⟨p,q,hp,hq,hpq.ne,rfl⟩ ⟨r,s,hr,hs,hrs.ne,rfl⟩
+    ⟨t,u,ht,hu,htu.ne,rfl⟩ ⟨v,w,hv,hw,hvw.ne,rfl⟩ hab hbc hcd hsq
