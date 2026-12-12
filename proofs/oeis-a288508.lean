@@ -292,122 +292,40 @@ theorem w_rep : ∀ n : ℕ, w (n + 6) = word (st n)
     show step (w (n + 6)) = word (nx (st n))
     rw [w_rep n, keyW]
 
-theorem len_flat : ∀ Y : List Rn, (flat Y).length = 2 * cP Y + 3 * cQ Y + 4 * cR Y
-  | [] => rfl
-  | x :: Y => by
-    have ih := len_flat Y
-    have e : (flat (x :: Y)).length = (flatR x).length + (flat Y).length := by
-      rw [show flat (x :: Y) = flatR x ++ flat Y from rfl, List.length_append]
-    rw [e, ih]
-    cases x with
-    | P =>
-      have hl : (flatR Rn.P).length = 2 := rfl
-      show (flatR Rn.P).length + (2 * cP Y + 3 * cQ Y + 4 * cR Y) = 2 * (cP Y + 1) + 3 * cQ Y + 4 * cR Y
-      omega
-    | Q =>
-      have hl : (flatR Rn.Q).length = 3 := rfl
-      show (flatR Rn.Q).length + (2 * cP Y + 3 * cQ Y + 4 * cR Y) = 2 * cP Y + 3 * (cQ Y + 1) + 4 * cR Y
-      omega
-    | R =>
-      have hl : (flatR Rn.R).length = 4 := rfl
-      show (flatR Rn.R).length + (2 * cP Y + 3 * cQ Y + 4 * cR Y) = 2 * cP Y + 3 * cQ Y + 4 * (cR Y + 1)
-      omega
+theorem len_flat (Y : List Rn) : (flat Y).length = 2 * cP Y + 3 * cQ Y + 4 * cR Y := by
+  induction Y with
+  | nil => rfl
+  | cons x Y ih => cases x <;> simp [flat, flatR, cP, cQ, cR, ih] <;> omega
 
-theorem cP_app : ∀ a b : List Rn, cP (a ++ b) = cP a + cP b
-  | [], b => by
-    show cP b = 0 + cP b
-    omega
-  | x :: a, b => by
-    have ih := cP_app a b
-    cases x with
-    | P =>
-      show cP (a ++ b) + 1 = cP a + 1 + cP b
-      omega
-    | Q =>
-      show cP (a ++ b) = cP a + cP b
-      omega
-    | R =>
-      show cP (a ++ b) = cP a + cP b
-      omega
+theorem cP_app (a b : List Rn) : cP (a ++ b) = cP a + cP b := by
+  induction a with
+  | nil => simp [cP]
+  | cons x a ih => cases x <;> simp [cP, ih] <;> omega
 
-theorem cQ_app : ∀ a b : List Rn, cQ (a ++ b) = cQ a + cQ b
-  | [], b => by
-    show cQ b = 0 + cQ b
-    omega
-  | x :: a, b => by
-    have ih := cQ_app a b
-    cases x with
-    | P =>
-      show cQ (a ++ b) = cQ a + cQ b
-      omega
-    | Q =>
-      show cQ (a ++ b) + 1 = cQ a + 1 + cQ b
-      omega
-    | R =>
-      show cQ (a ++ b) = cQ a + cQ b
-      omega
+theorem cQ_app (a b : List Rn) : cQ (a ++ b) = cQ a + cQ b := by
+  induction a with
+  | nil => simp [cQ]
+  | cons x a ih => cases x <;> simp [cQ, ih] <;> omega
 
-theorem cR_app : ∀ a b : List Rn, cR (a ++ b) = cR a + cR b
-  | [], b => by
-    show cR b = 0 + cR b
-    omega
-  | x :: a, b => by
-    have ih := cR_app a b
-    cases x with
-    | P =>
-      show cR (a ++ b) = cR a + cR b
-      omega
-    | Q =>
-      show cR (a ++ b) = cR a + cR b
-      omega
-    | R =>
-      show cR (a ++ b) + 1 = cR a + 1 + cR b
-      omega
+theorem cR_app (a b : List Rn) : cR (a ++ b) = cR a + cR b := by
+  induction a with
+  | nil => simp [cR]
+  | cons x a ih => cases x <;> simp [cR, ih] <;> omega
 
-theorem cP_mu : ∀ ts : List Rn, cP (mu ts) = 2 * cR ts
-  | [] => rfl
-  | x :: ts => by
-    have ih := cP_mu ts
-    cases x with
-    | P =>
-      show cP (mu ts) = 2 * cR ts
-      omega
-    | Q =>
-      show cP (mu ts) = 2 * cR ts
-      omega
-    | R =>
-      show cP (mu ts) + 1 + 1 = 2 * (cR ts + 1)
-      omega
+theorem cP_mu (ts : List Rn) : cP (mu ts) = 2 * cR ts := by
+  induction ts with
+  | nil => rfl
+  | cons x ts ih => cases x <;> simp [mu, cP, cR, ih] <;> omega
 
-theorem cQ_mu : ∀ ts : List Rn, cQ (mu ts) = cP ts + cR ts
-  | [] => rfl
-  | x :: ts => by
-    have ih := cQ_mu ts
-    cases x with
-    | P =>
-      show cQ (mu ts) + 1 = (cP ts + 1) + cR ts
-      omega
-    | Q =>
-      show cQ (mu ts) = cP ts + cR ts
-      omega
-    | R =>
-      show cQ (mu ts) + 1 = cP ts + (cR ts + 1)
-      omega
+theorem cQ_mu (ts : List Rn) : cQ (mu ts) = cP ts + cR ts := by
+  induction ts with
+  | nil => rfl
+  | cons x ts ih => cases x <;> simp [mu, cP, cQ, cR, ih] <;> omega
 
-theorem cR_mu : ∀ ts : List Rn, cR (mu ts) = cQ ts
-  | [] => rfl
-  | x :: ts => by
-    have ih := cR_mu ts
-    cases x with
-    | P =>
-      show cR (mu ts) = cQ ts
-      omega
-    | Q =>
-      show cR (mu ts) + 1 = (cQ ts + 1)
-      omega
-    | R =>
-      show cR (mu ts) = cQ ts
-      omega
+theorem cR_mu (ts : List Rn) : cR (mu ts) = cQ ts := by
+  induction ts with
+  | nil => rfl
+  | cons x ts ih => cases x <;> simp [mu, cQ, cR, ih] <;> omega
 
 theorem hz_len : ∀ b : Bool, (hz b).length = hzl b
   | true => rfl
