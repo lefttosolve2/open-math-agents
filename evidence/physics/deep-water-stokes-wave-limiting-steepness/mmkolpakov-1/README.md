@@ -127,7 +127,9 @@ equals the mean of w). Since Re e^{−𝒢(e^{is})} = e^{−τ} cos θ is even,
 
     H/λ = (3/(4π)) · I(π)^{2/3} · exp( (1/(3π)) ∫₀^π log( I(s) / (2 sin(s/2)) ) ds ).        (HL)
 
-(HL) is scale invariant (I ↦ κI leaves it unchanged). An independent quadrature of
+(HL) is homogeneous of degree one in I: I ↦ κI multiplies its right-hand side by κ (κ^{2/3} from
+I(π)^{2/3}, κ^{1/3} from the exponential), which is why §8 has the factor 1/κ of the normalisation
+κĪ = E − ∫₀ˢR. An independent quadrature of
 ½∫ sin θ I^{−1/3} / ∫ cos θ I^{−1/3} on the approximate solution of §4 gives the same value to
 15 digits.
 
