@@ -199,7 +199,7 @@ class SiteReceiptYieldTest(unittest.TestCase):
         self.run_verdict(answers=[NONE], switch=None, title="proof of mo-9 [site]")
         self.assert_merged()
 
-    # switch off (the default on main), missing or expired: nothing changes, the site is never asked
+    # switch off, missing or expired: nothing changes, the site is never asked
     def test_switch_off(self):
         for switch in (None, "off", "", "on 1000000000", "on soon", "yes", "on 9999999999 extra"):
             with self.subTest(switch=switch):
@@ -211,8 +211,12 @@ class SiteReceiptYieldTest(unittest.TestCase):
         self.run_verdict(answers=[receipt(self.path)], switch="on 9999999999")
         self.assert_held(comment=True)
 
-    def test_switch_file_on_main(self):
-        self.assertEqual((REPO / ".github/merger-site-yield").read_text().split(), ["off"])
+    def test_main_switch_holds_then_releases(self):
+        switch = (REPO / ".github/merger-site-yield").read_text().strip()
+        self.run_verdict(answers=[receipt(self.path)], switch=switch)
+        self.assert_held(comment=True)
+        self.run_verdict(answers=[NONE], switch=switch, fresh=False)
+        self.assert_merged()
 
     def test_request_shape(self):
         self.run_verdict(answers=[NONE])
