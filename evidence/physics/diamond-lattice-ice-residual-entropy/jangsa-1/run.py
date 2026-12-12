@@ -154,6 +154,34 @@ def trail_census(coords, neighbors):
     return census
 
 
+def long_splices():
+    """Count longer partners after deleting the fixed short side."""
+    counts = Counter()
+    # A closed partner of length K lies in the ball of radius K/2.
+    minimum = 22
+    coords, adj = diamond_ball((LIMIT-6)//2)
+    short = side_trails(coords, adj, LIMIT-minimum)
+    start, end = adj[0][0][0], adj[0][1][0]
+    distances = [max(sum(abs(x-y) for x,y in zip(v,coords[u]))
+                     for u in (start,end)) for v in coords]
+    for (l, a), paths in short.items():
+        for edges in paths:
+            forbidden = set(edges) | {2, 3}
+            available = [[(w,e) for w,e in row if e not in forbidden]
+                         for row in adj]
+            left = target_table(coords, available, start)
+            right = target_table(coords, available, end)
+            for k in range(minimum, LIMIT-l+1, 2):
+                steps = k//2-1
+                for mid, distance in enumerate(distances):
+                    if steps < distance or (steps-distance)%2:
+                        continue
+                    for b,n in count_at_midpoint(mid,steps,left,right).items():
+                        if a+b:
+                            counts[l,a,k,b] += 12*n
+    return counts
+
+
 def gap_windows(adj, depth):
     """All edge-simple windows starting with bond zero, up to label symmetry."""
     path = [0]
@@ -233,7 +261,7 @@ def short_conflicts(coords, neighbors, density):
     from array import array
     limit = 20
     windows = list(gap_windows(neighbors, 6))
-    lengths = range(8, 43, 2)
+    lengths = range(8, 47, 2)
     sides = side_trails(coords, neighbors, LIMIT//2)
     splices, discounts = {}, {}
     first, anchor = neighbors[0][0]
@@ -612,7 +640,7 @@ def halfspace_paths(max_length):
     ups = [0]*(spare+1)
     visits[0] = 1
     pitch = max_length+2
-    def walk(v, depth, repeats):
+    def walk(v, depth, repeats, paired):
         if not height[v]:
             remaining = depth
             far_code = 0
@@ -623,18 +651,26 @@ def halfspace_paths(max_length):
                     break
                 if remaining == 0:
                     break
-            bins[depth][(v*pitch+repeats)*pitch+far_code] += 1
+            key = (v*pitch+repeats)*pitch+far_code
+            bins[depth][2*key+paired] += 1
         if depth == max_length//2:
             return
         for u,w,e,f,first,second in layers[depth][v]:
             if used[e] or used[f]:
                 continue
+            # Until 2 or 3 first occurs, keep only 2 at that first use.
+            branch = paired
+            if not paired:
+                label = e%4 if e%4 >= 2 else f%4
+                if label == 3:
+                    continue
+                branch = label == 2
             used[e] = used[f] = 1
             r,s = visits[w],visits[u]
             visits[w],visits[u] = r+1,s+1
             ups[first] += 1
             ups[second] += 1
-            walk(u,depth+1,repeats+(r>0)+(s>0))
+            walk(u,depth+1,repeats+(r>0)+(s>0),branch)
             ups[first] -= 1
             ups[second] -= 1
             visits[w],visits[u] = r,s
@@ -643,23 +679,27 @@ def halfspace_paths(max_length):
     # A first upward crossing can use either direction 0 or 1. Enumerate
     # the former and reflect its endpoint to account for the latter.
     for u,w,e,f,first,second in layers[0][0]:
-        if e != 0:
+        if e != 0 or f%4 == 3:
             continue
         used[e] = used[f] = visits[w] = visits[u] = 1
         ups[first] += 1
         ups[second] += 1
-        walk(u,1,0)
+        walk(u,1,0,f%4 == 2)
         ups[first] -= 1
         ups[second] -= 1
         used[e] = used[f] = visits[w] = visits[u] = 0
     for depth, entries in enumerate(bins):
         for key, n in entries.items():
+            key, paired = divmod(key, 2)
             site_and_repeats, code = divmod(key,pitch)
             site, repeats = divmod(site_and_repeats,pitch)
             a,b,c,d = coords[site]
             far = 2*(code-1) if code else -1
             result[2*depth][(a,b,c,d),repeats,far] += n
             result[2*depth][(b,a,c,d),repeats,far] += n
+            if paired:
+                result[2*depth][(a,b,d,c),repeats,far] += n
+                result[2*depth][(b,a,d,c),repeats,far] += n
     return result
 
 
@@ -717,7 +757,9 @@ def main():
     density = trail_census(coords,adj)
     overlaps, discounts, splices = short_conflicts(coords,adj,density)
     print('Short overlap table complete',flush=True)
-    split = two_crossing_census(halfspace_paths(20))
+    splices.update(long_splices())
+    print('Marked splice census complete',flush=True)
+    split = two_crossing_census(halfspace_paths(22))
     masses, caps = tour_masses(density,split)
     print('Two-crossing census complete',flush=True)
     edge_mass = sum(mass*Fraction(l,2) for (l,j),mass in masses.items())
