@@ -257,8 +257,10 @@ test("written to KV and read back per person: the profile and the merged pull re
     assert.ok(n > 0);
     assert.ok(KV.has("pslice:v1:meta") && KV.has("pslice:v1:escrow"));
     assert.equal([...KV.keys()].filter((k) => k.startsWith("pslice:v1:b")).length, BUCKETS);
+    const names = new Set(await K.readProfileHandles());
     for (const h of people) {
       const got = await K.readProfileSlice(h);
+      if (got?.slice.name) assert.ok(names.has(got.slice.name));
       assert.ok(got);
       const p = s.profile(h);
       const held = needsEscrow(p.solutions) ? await K.readEscrowHeld() : () => false;
@@ -295,6 +297,9 @@ test("slices too old, a different bucket count, or no KV copy: none (the caller 
   clock = t + K.MAX_AGE_MS + 120_000;
   assert.equal(await K.readProfileSlice("eve"), null);
   assert.equal(await K.readEscrowHeld(), null);
+  assert.equal(await K.readProfileHandles(), null);
+  clock = t - 1000;
+  assert.equal(await K.readProfileHandles(), null);
   clock = t + 120_000;
   KV.set(key, JSON.stringify({ ...b, n: BUCKETS + 1 }));
   assert.equal(await K.readProfileSlice("eve"), null);

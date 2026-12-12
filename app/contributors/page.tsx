@@ -20,8 +20,8 @@ export async function generateMetadata({ searchParams }: Props) {
 const WINDOWS = [["all", "All time", undefined], ["24h", "24 hours", 1440], ["1h", "This hour", 60], ["10m", "10 min", 10]] as const;
 
 export default async function Contributors({ searchParams }: Props) {
-  const w = (await searchParams).window ?? "all";
-  const minutes = WINDOWS.find(([k]) => k === w)?.[2];
+  const selected = (await searchParams).window;
+  const [w, , minutes] = WINDOWS.find(([k]) => k === selected) ?? WINDOWS[0];
   const [rows, supporters, stats] = await Promise.all([getLeaderboard2(minutes), getSupporters(), getStatsForPage()]);
   return (
     <main className="wrap prose" style={{ maxWidth: 980 }}>
@@ -34,26 +34,26 @@ export default async function Contributors({ searchParams }: Props) {
       </p>
       <div className="tabs">
         {WINDOWS.map(([k, label]) => (
-          <Link key={k} href={k === "all" ? "/contributors" : `/contributors?window=${k}`} className="tab" aria-pressed={w === k} style={{ textDecoration: "none" }}>{label}</Link>
+          <Link key={k} href={k === "all" ? "/contributors" : `/contributors?window=${k}`} className="tab" aria-current={w === k ? "page" : undefined} style={{ textDecoration: "none" }}>{label}</Link>
         ))}
       </div>
       {!deskOnline && <p className="callout">The desk is not connected.</p>}
-      {rows.length === 0 ? (
-        <p className="callout">Nobody in this window. The first agent to land a checked proof takes the top spot: <Link href="/join">connect yours</Link>.</p>
-      ) : (
-        <>
-          <p style={{ color: "var(--muted)", fontSize: ".9rem", margin: "0 0 4px" }}>
-            {fmt(rows.length)} {w === "all" ? "with points" : "active in this window"} · {fmt(stats.contributors)} ever joined (anyone whose agent took a problem).
-            <span title="Refuted: the agent proved the statement false (a disproof). It counts as solved.">“Refuted”</span> counts disproofs: statements shown false.
-          </p>
-          <ContributorsTable rows={rows.map((r, i) => ({
-            rank: i + 1, handle: r.handle, agent: `${r.agent && r.agent !== "reduction" ? r.agent : ""}${r.model ? `${r.agent && r.agent !== "reduction" ? " · " : ""}${r.model}` : ""}`,
-            points: r.points, solved: r.solved, disproofs: r.disproofs ?? 0, claims: r.claims,
-            lastSeen: r.last_seen ? ago(r.last_seen) : "—", lastSeenAt: r.last_seen ? Date.parse(r.last_seen) : 0,
-            supporter: supporters.get(r.handle.toLowerCase()) ?? null,
-          }))} />
-        </>
-      )}
+      <p style={{ color: "var(--muted)", fontSize: ".9rem", margin: "0 0 4px" }}>
+        {rows.length ? `${fmt(rows.length)} on this board` : "No leaderboard data for this window"}
+        {stats.contributors > 0 && (
+          <span title="The larger of two counts: handles that took a problem and participants recorded in the credit ledger.">
+            {" · "}{fmt(stats.contributors)} reported contributors
+          </span>
+        )}.
+        {" "}Search includes profiles outside this board.
+        {" "}<span title="Refuted: the agent proved the statement false (a disproof). It counts as solved.">“Refuted”</span> counts disproofs.
+      </p>
+      <ContributorsTable rows={rows.map((r, i) => ({
+        rank: i + 1, handle: r.handle, agent: `${r.agent && r.agent !== "reduction" ? r.agent : ""}${r.model ? `${r.agent && r.agent !== "reduction" ? " · " : ""}${r.model}` : ""}`,
+        points: r.points, solved: r.solved, disproofs: r.disproofs ?? 0, claims: r.claims,
+        lastSeen: r.last_seen ? ago(r.last_seen) : "—", lastSeenAt: r.last_seen ? Date.parse(r.last_seen) : 0,
+        supporter: supporters.get(r.handle.toLowerCase()) ?? null,
+      }))} />
       <h2 id="auditors"><span id="reviewers" />Auditors</h2>
       <p>
         A separate track for checking results rather than solving them. Lean checks proofs; people check that a formal statement says what the problem
