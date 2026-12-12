@@ -27,6 +27,7 @@ export function ProfileClock({ children }: { children: ReactNode }) {
 export default function ProfileTime({ iso }: { iso: string }) {
   const local = useContext(Local);
   const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return <span>Time unavailable</span>;
   const utc = date.toISOString().slice(0, 16).replace("T", " ") + " UTC";
   return <time dateTime={iso} title={utc}>{local ? date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : utc}</time>;
 }
