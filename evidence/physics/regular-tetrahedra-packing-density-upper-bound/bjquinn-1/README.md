@@ -3,14 +3,14 @@
 I get the following interval for the supremal upper density, allowing arbitrary rotations and translations.
 
 $$
-\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{59999}{60000}.
+\frac{4000}{4671}\ \le\ \phi_T\ \le\ \frac{44999}{45000}.
 $$
 
-The contribution is the upper endpoint. It gives a minimum void fraction of $1/60000$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
+The contribution is the upper endpoint. It gives a minimum void fraction of $1/45000$. This falls well short of the requested milestone of $0.01$. The lower endpoint is the published [Chen–Engel–Glotzer packing, Theorem 1](https://arxiv.org/abs/1001.0586), expressly allowed in the brief. No claim of optimality is made.
 
 ## Method and sources
 
-I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemma 3.3 and the reduction in the proof of Lemma 4.2. For three pieces I couple the displacements of the two neighbors and reduce the problem to a single-variable slice estimate. For four and five pieces, I rank the neighbors by their nearest distances. I use the covered fractions of a sphere and its ball together to treat distant edge lines. For nearby lines I subdivide by the farthest line distance and combine weighted tests on several concentric balls and spheres. Each inner ball receives credit for the void in the region that the final neighbor cannot reach. A two-variable interval calculation covers all possible orientations and offsets. I move the regions excluded around the vertices toward the interiors of their tetrahedra. A separate argument for the three-plane case allows larger measuring balls with that shifted clearance. Finally I integrate over edge length, using cancellation of transverse displacements and a separate cone of directions to handle spheres cut by a face at the end of an edge.
+I use the edge-ball framework of [Gravel, Elser and Kallus, arXiv:1008.2830](https://arxiv.org/pdf/1008.2830), abbreviated GEK. In particular I use their Lemma 3.3 and the reduction in the proof of Lemma 4.2. For three pieces I couple the displacements of the two neighbors and reduce the problem to a single-variable slice estimate. For four and five pieces, I rank the neighbors by their nearest distances. I use the covered fractions of a sphere and its ball together to treat distant edge lines. I couple the neighbors to the one with the farthest edge line and use binary subdivisions with weighted tests on several concentric balls and spheres. When little void remains in an inner ball, the closer ranks give a quantitative gain in the outer ball. Each inner ball receives credit for the void in the region that the final neighbor cannot reach. A two-variable interval calculation covers all possible orientations and offsets. I move the regions excluded around the vertices toward the interiors of their tetrahedra. A separate argument for the three-plane case allows larger measuring balls with that shifted clearance. Finally I integrate over edge length, using cancellation of transverse displacements and a separate cone of directions to handle spheres cut by a face at the end of an edge.
 
 I credit prior desk notes on this problem, in particular #2224709 for the two-cap angle argument, #2373995 for charging bad edge samples by distance and #2377889 for using shells. For comparison, a separate [Lean receipt by truth-mines](https://isitsolved.com/lean/receipts/181c1f86f2ae) reports an unrestricted result with [empty fraction 3 times 10 to the power −12](https://github.com/truth-mines/tetrahedron-packing-density/blob/256f8aef23/TetrahedronPackingDensity/ChallengeDefs.lean). The proof here does not use that result or provide a Lean formalization.
 
@@ -136,7 +136,7 @@ The uncovered volume fractions in a unit ball with a centered wedge and at most 
 
 $$
   (\delta_1,\delta_2,\delta_3,\delta_4,\delta_5)=
-  (0.804,\ 0.304,\ 0.08,\ 0.013,\ 0.001725).
+  (0.804,\ 0.304,\ 0.08,\ 0.0159,\ 0.002020).
 $$
 
 Throughout this section pieces are caps and wedges as in Section 1.
@@ -147,8 +147,8 @@ Use induction for $n=4,5$. Suppose the void is smaller than $\delta_n$. There mu
 
 | $n$ | $t_1,\ldots,t_{n-1}$ | $h$ | $u_1,\ldots,u_{n-1}$ |
 |---|---|---|---|
-| 4 | 0.253, 0.350, 0.546 | 0.965 | 0.263, 0.363, 0.566 |
-| 5 | 0.129, 0.179, 0.279, 0.511 | 0.670 | 0.193, 0.268, 0.417, 0.763 |
+| 4 | 0.271, 0.374, 0.584 | 1 | 0.271, 0.374, 0.584 |
+| 5 | 0.136, 0.189, 0.294, 0.503 | 0.640 | 0.213, 0.296, 0.460, 0.786 |
 
 Piece $j$ in the ordering must meet the open ball of radius $t_j$. Otherwise that ball contains at most $j$ positive-volume pieces, forcing void at least $\delta_j t_j^3\ge\delta_n$ in units of the full ball volume. All pieces thus meet the open ball of radius $h$. The $u_j$ are rounded up from $t_j/h$.
 
@@ -172,35 +172,42 @@ The full void fraction is at least $(1-\alpha)K-\sum_{j=1}^{n-1}J'_j$. To see th
 
 ### 3.2. A cap or a distant edge line
 
-If a neighbor is a cap or has its edge line farther than $h$, restrict to radius $h$. Enlarge **every** such distant wedge to a cap there as in GEK Lemma 4.2. If one of its defining planes misses the open ball or is redundant, the wedge is already a cap there. Otherwise the two plane disks are disjoint, since the edge misses. Both disks must have relative interior on the boundary of the surviving wedge, so the two regions excluded by its planes inside the ball are disjoint. Retain the exclusion containing the origin in its closure, and fill the opposite excluded region. Any other piece lies on just one side, since its connected interior is disjoint from the wedge. Delete pieces swallowed by the enlargement. The centered wedge stays because its closure contains zero.
+If a neighbor is a cap or has its edge line farther than $h$, restrict to radius $h$. Enlarge every such distant wedge to a cap as in GEK Lemma 4.2. If one defining plane misses the open ball or is redundant, the wedge is already a cap there. Otherwise the two plane disks are disjoint since the edge misses. Both disks must have relative interior on the boundary of the surviving wedge, so the two regions excluded by its planes inside the ball are disjoint. Retain the exclusion containing the origin in its closure, and fill the opposite excluded region. Any other piece lies on just one side, since its connected interior is disjoint from the wedge. Delete pieces swallowed by the enlargement. The centered wedge stays because its closure contains zero.
 
-Proceed one wedge at a time. A deletion would leave at most $n-1$ pieces, so the void of the original unit ball would be at least $\delta_{n-1}h^3>\delta_n$, a contradiction. Every piece retains its original slot and its distance can only decrease. In units of $h$ each distance is thus at most $u_j$. At least one slot is a cap. The other slots can be caps or wedges with edge lines within unit distance. Apply Section 3.1 to the enlarged configuration with the new distance of the final slot. The test is repeated for every possible choice of the designated cap. For each choice the checker verifies
+Proceed one wedge at a time. A deletion would leave at most $n-1$ pieces, so the void of the original unit ball would be at least $\delta_{n-1}h^3>\delta_n$, a contradiction. The enlarged configuration has no more void and the individual distances can only decrease. Sort again by these distances. Each rank distance can only decrease as well. In units of $h$ the distances are at most $u_j$.
 
+For five pieces, if this reduction was needed, there is a designated cap. Each other neighbor can be a cap or a wedge with line distance at most one. Apply Section 3.1 to the enlarged configuration with the new distance of the final slot. The table `CAPS` covers all four choices of designated cap and verifies
 $$
- h^3\left((1-\alpha)K-\sum_j J'_j\right)>\delta_n .
+ h^3\left((1-\alpha)K-\sum_j J'_j\right)>\delta_5.
 $$
+For four pieces we use $h=1$ and include caps in the main test below. Thus all four-piece tests use the full unit radius.
 
-### 3.3. All edge lines within $h$
+### 3.3. Coupling the nearest distances to the farthest line
 
-The remaining case has only wedges, in the original unit ball. Let $D$ be the **largest distance to an edge line** among the neighbors. This differs from the largest nearest-point distance $s$. A piece can have a face almost through the origin while its edge line is far away. We use both distances to bound what the neighbors can cover together.
+Use the thresholds $x_i=-a_i\le0$, $y_i\ge x_i$ of Section 1.2 for each neighbor. For a cap take $y_i=1$. Let $D_i$ be its line distance if a wedge, and assign $D_i=1$ for a cap. These distances are now at most one.
 
-For four pieces divide the possible values of $D$ at
-
+For four pieces designate a neighbor $j$ having largest $D_j$, with ties arbitrary. For each other neighbor $i$, we have
 $$
- 0,\ 0.735,\ 0.790,\ 0.830,\ 0.862,\ 0.890,\ 0.910,\ 0.930,\ 0.950,\ 0.965.
+ y_i+1.733(x_i+x_j)\le0. \tag{2}
 $$
+Indeed, $y_i\le D_i$. Write $s=D_i$. For $s=0$ or $\max(a_i,a_j)\ge s/\sqrt3$ the result follows at once. Otherwise the two neighbors may both be replaced by caps in the open ball of radius $s$ for the three-piece comparison with the centered wedge, by Section 1.2. Section 1.1 gives $\arcsin(a_i/s)+\arcsin(a_j/s)\ge\theta/2$. For two angles in $[0,\pi/2]$ with this property the sum of their sines is at least $\sin(\theta/2)=1/\sqrt3$. One can first decrease them until their sum is exactly $\theta/2$ and use concavity. This proves (2) since $1.733>\sqrt3$.
 
-For a band $[g,H]$, every line is within $H$ and one specified neighbor has line distance at least $g$. When $g>0$, test each of the three choices for this neighbor and divide the possible $s$ at $0,0.290,0.390,0.470,0.546$. In the first band $g=0$ neither extra restriction is needed. These are $1+8\cdot3\cdot4=97$ cases.
+To upper-bound $\sum_i J'_i$ we may subtract the left sides of (2) with nonnegative coefficients $\tau_i$ for $i\ne j$. This increases the sum or leaves it unchanged. The new summands still depend on only one neighbor each. For $i\ne j$ subtract $\tau_i(1.733x_i+y_i)$, and for $j$ subtract $1.733x_j\sum_{i\ne j}\tau_i$. The five-piece test uses no such terms.
 
-For five pieces simply use $[g,H]=[0,0.670]$ and divide the possible $s$ at
-
+For four pieces, `FOUR` contains one binary subdivision tree for each choice of $j$. For five pieces with all lines within $h=0.640$ and no designated cap, `FIVE` is a single tree. Each node describes ranges
 $$
- 0,\ 0.330,\ 0.360,\ 0.380,\ 0.400,\ 0.415,\ 0.430,\ 0.445,\ 0.460,\ 0.475,\ 0.490,\ 0.511 .
+ [g,H]\text{ for }\max_i D_i,\qquad
+ [u,v]\text{ for }s_{n-1},\qquad
+ [l,w]\text{ for }s_2.
 $$
+Here $s_i$ is the actual nearest distance in increasing order. Start with $[0,h],[0,t_{n-1}],[0,t_2]$. A four-entry node splits one of the three intervals, numbered from zero, at the given interior point and includes both closed halves. A leaf tests the full remaining domain for each neighbor. In particular use
+$$
+ s_i\le\min(t_i,H,v),\quad s_i\le w\ \text{if }i\le2,\quad
+ s_2\ge l,\qquad s_{n-1}\ge u .
+$$
+Also require $D_i\le H$ and, for the designated farthest neighbor, $D_j\ge g$. The five-piece tree splits only the last distance $s_4$, so it needs no designated farthest neighbor. For the four-piece tree a cap is allowed as an additional option in each slot whenever $H=1$. Empty interiors with $l\ge v$, $u\ge H$ or $l\ge H$ may be skipped. At equality in such a skipped branch its boundary is already in an adjoining closed branch. Equivalently the closed leaves cover by taking limits from strict orders of the three scalar distances in their initial ranges subject to $s_2\le s_{n-1}\le\max_i D_i$. The scalar range of the first two distances has positive length and these strict orders are dense there.
 
-For a band $[u,v]$ of $s$, use $s_j\le\min(t_j,v)$ by ordering and $s_{n-1}\ge u$. Each row now proves $(1-\alpha)K-\sum_j J'_j>\delta_n$. This proves the induction, subject to the table checks below.
-
-The tables `FOUR` and `FIVE` in `run.py` encode all 115 tests, including the seven designated-cap tests. Each row gives $(g,H,j,u,v)$ with distances in thousandths and a zero-based slot index ($-1$ if none), followed by the list of measures and the rank bounds. $H=0$ denotes a designated cap as in Section 3.2. A pair $(a,b)$ means radius $|a|/10000$ and weight $b/10^7$, using a surface fraction for $a>0$ and a volume for $a<0$. Bounds on $J'_j$ are in units of $10^{-7}$. The checker constructs the required rows independently, verifies the bounds on each slot and checks that all required cases have been covered.
+The four-piece trees yield 103 tests, and the five-piece trees and designated caps give 11. All range coordinates are in thousandths. In each three-entry leaf, the first list contains measures $(a,b)$ with radius $|a|/10000$ and coefficient $b/10^7$, for a surface when $a>0$ and a volume when $a<0$. The second list contains the coefficients $\tau_i$ of (2) scaled by $10^7$ with a zero in position $j$. The third contains the upper bounds for the modified summands in the same units. The separate designated-cap table omits the second list. The verifier traverses every branch and checks that the sum of bounds gives a strict improvement over $\delta_n$ in the test at hand.
 
 ### 3.4. Formulas valid for the whole search region
 
@@ -210,7 +217,7 @@ $$
  s_j^2=x^2+\max(0,-x-3y)^2/8 .
 $$
 
-In Section 3.2 use $T=u_j$ and $y=1$ for a cap. For a wedge the squared line distance is $D_j^2=x^2+(x+3y)^2/8$ by the inverse Gram matrix. Use $D_j\le1$ in Section 3.2 and $D_j\le H$ in Section 3.3, with $D_j\ge g$ for the designated wedge. Thus $y\le D_j$ for each wedge. In Section 3.3 take $T=\min(t_j,v)$ and enforce also the lower bound $u$ for the final slot. Rotating the whole piece about the origin leaves its contribution invariant, so these two thresholds suffice.
+In the designated-cap test use $T=u_j$ and line bound one. For a cap put $y=1$. For an actual wedge the squared line distance is $D_j^2=x^2+(x+3y)^2/8$ by the inverse Gram matrix. Thus $y\le D_j$. In the tree tests take $T$ equal to the slot's upper bound from Section 3.3 and impose the indicated lower bounds as well. Rotating the whole piece about the origin leaves its contribution invariant, so these two thresholds suffice.
 
 With $|x|,|y|<r$ put $H=r^2-x^2$, $L=r^2-y^2$. Let $\operatorname{ac}$ be arccosine with argument clipped to $[-1,1]$. Define
 
@@ -240,7 +247,7 @@ The volume formula is the divergence theorem for the field $X$ with divergence 3
 
 The verifier visits closed rectangles in $(x,y)$ for each rank. Use $x\in[-T,0]$, $y\in[-T,H]$ for a wedge (take $H=1$ in Section 3.2), or the single value $y=1$ for a cap. Trim using $x\le y$. For a rectangle $[x_0,x_1]\times[y_0,y_1]$, the nearest-distance formula is decreasing in both variables on $x\le0$, so its extrema are bounded by evaluation at $(x_1,y_1)$ and $(x_0,y_0)$. Reject rectangles outside the required distance range. For a wedge bound the two squares in $D_j^2$ separately, using the interval $[x_0+3y_0,x_1+3y_1]$ for the second linear form. Reject only if the resulting interval misses the allowed range.
 
-At each surviving rectangle evaluate $2\pi J$ at a central grid point. Bound both partial derivatives throughout the rectangle and add the maximum possible increase along the two coordinate segments from that point. For each volume weight in the final slot subtract a lower bound for its core term multiplied by $2\pi$, using the larger of the band minimum and the nearest distance at $(x_1,y_1)$ rounded down to the coordinate grid, capped at its radius $l_k$. If the upper bound does not yet pass, split the longer coordinate and repeat on both closed halves. Open gaps between grid points are covered by the derivative bounds. An unresolved rectangle below the minimum subdivision size causes rejection.
+At each surviving rectangle evaluate $2\pi J$ at a central grid point and include the linear correction of Section 3.3 when present. For clarity, with integer grid coordinates $X,Y$, the additional term to subtract in scaled units is $2\pi S (a_x X+a_y Y)/(1000 W C)$, where $W=10^7$ and the program uses `ax` and `ay` for $a_x,a_y$. It rounds down the subtrahend by replacing $\pi S z$ by $\mathrm{PI}\,z-|z|$ for the signed numerator $z=a_x X+a_y Y$. The constant gradient terms are enclosed in the same manner using $\mathrm{PI}\pm1$ and outward integer divisions. Bound both partial derivatives throughout the rectangle and add the maximum possible increase along the two coordinate segments from that point. For each volume weight in the final slot subtract a lower bound for its core term multiplied by $2\pi$, using the larger of the band minimum and the nearest distance at $(x_1,y_1)$ rounded down to the coordinate grid, capped at its radius $l_k$. If the upper bound does not yet pass, split the longer coordinate and repeat on both closed halves. Open gaps between grid points are covered by the derivative bounds. An unresolved rectangle below the minimum subdivision size causes rejection.
 
 For the $x$ partial intersect the $x$ interval with $[-r,r]$. The function $B$ is increasing because $B'(v)=2\sin^2 v$. Evaluate the lower and upper angle bounds by maximizing and minimizing the cosine argument for $b$. For a positive numerator its maximum uses the smallest denominator, and for a negative numerator its maximum uses the largest. The minimum follows the reverse rule. Using the full range of $H$ with these bounds encloses both derivatives. Include zero if the interval touches the exterior. When the denominator bound is zero, use the appropriate clipped endpoint according to sign, including zero angle for a zero numerator in the lower bound. The $y$ partial is handled symmetrically.
 
@@ -354,29 +361,32 @@ $$
 
 Consequently the value is always at least $\min(Q_*(a),0.0648)$, using Section 4.1 at $y=a/3$. A cap alone is included by taking $y=1$. This proves the claim.
 
-### 4.4. Forcing a choice between two void volumes
+### 4.4. Tradeoff between two void volumes
 
-Take a ball of radius $R$ cut only by wedges and caps, with one centered wedge. Use units of $R$. Put
-
+First take a ball of radius $R$ cut only by wedges and caps, with one centered wedge. Use units of $R$. Put
 $$
- (t_1,\ldots,t_5)=(0.0914,0.1263,0.1971,0.3611,0.7081),
- \quad \varepsilon=0.000612,\quad \eta=0.003075 .
+ (t_1,\ldots,t_5)=(0.0974,0.1346,0.2101,0.3600,0.7160),
+ \qquad \varepsilon=0.0007413,\qquad \lambda=0.014 .
 $$
-
-Write $U(s)$ for the void volume in the ball of radius $s$ divided by the volume of the **unit** ball. Suppose $U(t_5)<\varepsilon$. More than $j$ pieces must meet the open ball of radius $t_j$ for each $j=1,\dots,5$. Otherwise the at-most-$j$ bound $\delta_j$ of Section 3 would give $U(t_j)\ge\delta_j t_j^3\ge\varepsilon$. Starting with the centered wedge, select one new piece at each radius. These six pieces have total $Q$ at least
-
-$$
- \alpha/3+\sum_{j=1}^5\min(0.0648,E(t_j))
- >1/3+0.0020542>1/3+2\eta/3.
-$$
-
-Every other piece contributes nonnegatively. The upper bound at the start of Section 4 forces $U(1)>\eta$. With $\lambda=\varepsilon/\eta$ we have in either case
-
+Write $U(s)$ for the void volume in the ball of radius $s$ divided by the volume of the **unit** ball. We will prove
 $$
  (1-\lambda)U(t_5)+\lambda U(1)\ge\varepsilon. \tag{6}
 $$
+This follows by monotonicity if $U(t_5)\ge\varepsilon$. Otherwise take any $z$ with $U(t_5)/\varepsilon<z\le1$. More than $j$ pieces must meet the open ball of radius $t_j z^{1/3}$ for each $j=1,\ldots,5$. Otherwise Section 3 gives $U(t_5)\ge\delta_j t_j^3 z\ge\varepsilon z$. Starting with the centered wedge, select one new piece at each radius. The smaller $z$ is, the closer these pieces come to the center.
 
-If $U(t_5)\ge\varepsilon$, use monotonicity. Otherwise the second term suffices.
+Here is the quantitative gain. Write $E_0$ for (4) with $\alpha$ replaced by its lower bound $0.1959132$, and put
+$$
+ d_j=\min(0.0648,E_0(t_j)),\quad
+ b_j=0.05002t_j^2\sqrt{1-t_j^2}+0.0321t_j^3-\tfrac43\,0.01249t_j^4 .
+$$
+Then $E_0(t_j z^{1/3})\ge E_0(t_j)+b_j(1-z)$. Indeed the increment of the power $3/2$ in $(1-t_j^2 z^{2/3})^{3/2}$ is at least $\frac32\sqrt{1-t_j^2}\,t_j^2(1-z^{2/3})$, and $1-z^{2/3}\ge\frac23(1-z)$. For the quartic term use $1-z^{4/3}\le\frac43(1-z)$. All $b_j$ are nonnegative. The score after taking the minimum with $0.0648$ is therefore at least $d_j+\min(0.0648-d_j,b_j)(1-z)$.
+
+The checker bounds $d_j$ and $b_j$ from below by rounding the radical down. Denote the rounded values by $\tilde d_j,\tilde b_j$. The same score bound holds with these values, since its right hand side is nondecreasing in both arguments. The checker finds
+$$
+ C=0.1959132/3+\sum_j\tilde d_j-1/3>0.00058647>2\varepsilon/3,\qquad
+ G=\sum_j\min(0.0648-\tilde d_j,\tilde b_j)>0.03615 .
+$$
+Every other piece has nonnegative score. Hence $2U(1)/3\ge C+G(1-z)$ by summing the six scores. Let $z$ decrease to $U(t_5)/\varepsilon$. Since $3\lambda G/2>(1-\lambda)\varepsilon$, this gives (6). Only the outer ball incurs the larger overlap cost below, so the small value of $\lambda$ helps in counting.
 
 ### 4.5. Shift the vertex exclusion regions
 
@@ -420,7 +430,7 @@ $$
  t^2+\tfrac32(1-w/2)^2-2d(1-w)+d^2.
 $$
 
-This convex expression is less than $k^2$ at $w=0$ and $0.82$, which bracket $0\le w\le 2t/\sqrt3$. Thus every three-plane piece meeting the inner ball has $s=a$, $b\ge a/3$.
+This convex expression is less than $k^2$ at $w=0$ and $0.83$, which bracket $0\le w\le 2t/\sqrt3$. Thus every three-plane piece meeting the inner ball has $s=a$, $b\ge a/3$.
 
 Moreover $c>t$. Otherwise $0\le a\le t$ and $b,c\in[a/3,t]$. Each pair of endpoint choices for $b,c$ is affine in $a$, so test the convex quadratic at those choices and $a=0,t$. All eight values are less than $k^2$. Every ball of radius at most $t$ therefore contains only wedges and caps, so the rank argument of Section 4.4 works there.
 
@@ -454,7 +464,7 @@ $$
 0.65&0.490&0.324\\
 0.68&0.460&0.300\\
 0.70&0.440&0.285\\
-0.71&0.430&0.275
+0.716&0.430&0.275
 \end{array}
 $$
 
@@ -472,7 +482,7 @@ $$
  (1-h^3)/6 - f(2-b-c)/2 \ \ge\ (1-h^3)/6-f(1-B_0)/2 .
 $$
 
-The checker bounds this below by $E(l)>0$ in each row. A piece chosen at radius $t_j$ has $l\le s=a\le t_j$ so $E(l)\ge E(t_j)$. These are the required bounds for the selected pieces.
+The checker bounds this below by $E(l)>0$ in each row. A piece chosen at radius $t_j z^{1/3}$ has $l\le s=a\le t_j z^{1/3}$ so $E(l)\ge E(t_j z^{1/3})$. These are the required bounds for the selected pieces.
 
 ### 4.7. Three-plane pieces that miss the inner ball
 
@@ -522,7 +532,7 @@ Trim $m$ from both ends of each unit edge. We will use three tests indexed by $(
 | Test | $M$ | $t$ | $g$ |
 |---|---:|---:|---:|
 | Shifted vertex | 2.40 | 2.59 | 0.164934 |
-| Inner void ball | 2.98 | 3.19 | 0.175350 |
+| Inner void ball | 2.94 | 3.15 | 0.174833 |
 | Outer void ball | 2.11 | 2.24 | 0.154695 |
 
 Then $2r<m<1/2$, $r<H$, $2H+2r<0.816$. Two trimmed adjacent edges on the same tetrahedron are separated by at least $m$ by the angle of $60^\circ$. Opposite edges have separation $1/\sqrt2$. Hence at most one trimmed edge per body comes within $r$ of a fixed point $v$.
@@ -634,7 +644,7 @@ $$
  M=2(1-\lambda)\rho_*/g_s+2\lambda R_*/g_l .
 $$
 
-Integrate (6) in original units over edge points and exchange the integrals. All sets are measurable, with finitely many levels. The void in the $R_*$-neighborhood of the edges has volume at least $NS\varepsilon(4\pi/3)/M$. Dividing by the occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio. The corresponding fraction of all space that must be empty, $\beta/(1+\beta)$, is greater than $1/60000$.
+Integrate (6) in original units over edge points and exchange the integrals. All sets are measurable, with finitely many levels. The void in the $R_*$-neighborhood of the edges has volume at least $NS\varepsilon(4\pi/3)/M$. Dividing by the occupied volume $N\sqrt2/12$ gives a lower bound $\beta$ on the void-to-occupied ratio. The corresponding fraction of all space that must be empty, $\beta/(1+\beta)$, is greater than $1/45000$.
 
 For an infinite packing take the finite subfamily meeting a ball of radius $L$. Finiteness follows from positive volume and bounded diameter. Its whole volume and all the void charged for this subfamily lie inside radius $L+1+R_*$. Only emptiness relative to the finite subfamily is needed for this comparison. Thus the original occupied volume inside radius $L$ is at most the enlarged ball's volume divided by $1+\beta$. The enlargement factor tends to 1 uniformly in the center. The same argument works for cubes. Taking the upper limit and supremum gives the claimed upper bound.
 
