@@ -3,7 +3,6 @@ import Mathlib
 
 /-!
 Step OeisA38098.conjecture2.R2.H1: hypothesis H1 of reduction OeisA38098.conjecture2.R2.
-Credit: @RGerhardt-Pressmind
 
 Claim: the numbers `pi (m ^ 2) / m ^ 2` for the non-coprime pairs `m < n < 15648` are distinct (`pi` counts the primes up to its argument).
 
@@ -21,7 +20,6 @@ The table then gives `pi (m ^ 2)` as a sum (`pi_sq`), and the claim is a last co
 -/
 
 namespace OMA.A38098
-
 
 /-- `ones w m = 1 + 2^w + ... + 2^(w(m-1))`. -/
 def ones (w m : ℕ) : ℕ := (2 ^ (w * m) - 1) / (2 ^ w - 1)
@@ -225,7 +223,6 @@ theorem up1_spec (h m D P : ℕ) (hh : 0 < h) (hD : D < 2 ^ h) (hP : P < (2 ^ (2
   · have := Nat.ofDigits_lt_base_pow_length hB1 hlt
     rwa [hlen] at this
   · rw [chunks_ofDigits' _ hlen hlt, ← ofDigits_flatMap_pair, hl, hBB, ← chunks_sq]
-
 
 /-- Sum of the base `2 ^ h` digits of `x`, by combining neighbouring fields `j` times. -/
 def popL : ℕ → ℕ → ℕ → ℕ
@@ -738,7 +735,7 @@ def Upto (n : ℕ) : Prop :=
 
 theorem upto3 : Upto 3 := fun m h1 h2 => by omega
 
-theorem us (lo hi : ℕ) (h : Upto lo) (hs : segOK lo hi = true) : Upto hi := by
+theorem us (lo hi : ℕ) (h : Upto lo) (hs : segOK lo hi = true := by decide +kernel) : Upto hi := by
   intro m h3 hm
   by_cases hlt : m < lo
   · exact h m h3 hlt
@@ -750,1140 +747,1137 @@ def ps (m : ℕ) : ℕ := ∑ j ∈ Finset.range m, tbl j
 theorem ps_succ (m : ℕ) : ps (m + 1) = ps m + tbl m := Finset.sum_range_succ _ _
 
 def p0 : PLift (Upto 5) :=
-  ⟨us 3 5 upto3 (by decide +kernel)⟩
+  ⟨us 3 5 upto3⟩
 
 def p1 : PLift (Upto 13) :=
-  ⟨us 5 13 p0.down (by decide +kernel)⟩
+  ⟨us 5 13 p0.down⟩
 
 def p2 : PLift (Upto 85) :=
-  ⟨us 13 85 p1.down (by decide +kernel)⟩
+  ⟨us 13 85 p1.down⟩
 
 def p3 : PLift (Upto 1763) :=
-  ⟨us 85 1763 p2.down (by decide +kernel)⟩
+  ⟨us 85 1763 p2.down⟩
 
 def p4 : PLift (Upto 2354) :=
-  ⟨us 1763 2354 p3.down (by decide +kernel)⟩
+  ⟨us 1763 2354 p3.down⟩
 
 def p5 : PLift (Upto 2766) :=
-  ⟨us 2354 2766 p4.down (by decide +kernel)⟩
+  ⟨us 2354 2766 p4.down⟩
 
 def p6 : PLift (Upto 3094) :=
-  ⟨us 2766 3094 p5.down (by decide +kernel)⟩
+  ⟨us 2766 3094 p5.down⟩
 
 def p7 : PLift (Upto 3370) :=
-  ⟨us 3094 3370 p6.down (by decide +kernel)⟩
+  ⟨us 3094 3370 p6.down⟩
 
 def p8 : PLift (Upto 3611) :=
-  ⟨us 3370 3611 p7.down (by decide +kernel)⟩
+  ⟨us 3370 3611 p7.down⟩
 
 def p9 : PLift (Upto 3826) :=
-  ⟨us 3611 3826 p8.down (by decide +kernel)⟩
+  ⟨us 3611 3826 p8.down⟩
 
 def p10 : PLift (Upto 4020) :=
-  ⟨us 3826 4020 p9.down (by decide +kernel)⟩
+  ⟨us 3826 4020 p9.down⟩
 
 def p11 : PLift (Upto 4200) :=
-  ⟨us 4020 4200 p10.down (by decide +kernel)⟩
+  ⟨us 4020 4200 p10.down⟩
 
 def p12 : PLift (Upto 4366) :=
-  ⟨us 4200 4366 p11.down (by decide +kernel)⟩
+  ⟨us 4200 4366 p11.down⟩
 
 def p13 : PLift (Upto 4521) :=
-  ⟨us 4366 4521 p12.down (by decide +kernel)⟩
+  ⟨us 4366 4521 p12.down⟩
 
 def p14 : PLift (Upto 4667) :=
-  ⟨us 4521 4667 p13.down (by decide +kernel)⟩
+  ⟨us 4521 4667 p13.down⟩
 
 def p15 : PLift (Upto 4805) :=
-  ⟨us 4667 4805 p14.down (by decide +kernel)⟩
+  ⟨us 4667 4805 p14.down⟩
 
 def p16 : PLift (Upto 4937) :=
-  ⟨us 4805 4937 p15.down (by decide +kernel)⟩
+  ⟨us 4805 4937 p15.down⟩
 
 def p17 : PLift (Upto 5062) :=
-  ⟨us 4937 5062 p16.down (by decide +kernel)⟩
+  ⟨us 4937 5062 p16.down⟩
 
 def p18 : PLift (Upto 5182) :=
-  ⟨us 5062 5182 p17.down (by decide +kernel)⟩
+  ⟨us 5062 5182 p17.down⟩
 
 def p19 : PLift (Upto 5297) :=
-  ⟨us 5182 5297 p18.down (by decide +kernel)⟩
+  ⟨us 5182 5297 p18.down⟩
 
 def p20 : PLift (Upto 5408) :=
-  ⟨us 5297 5408 p19.down (by decide +kernel)⟩
+  ⟨us 5297 5408 p19.down⟩
 
 def p21 : PLift (Upto 5514) :=
-  ⟨us 5408 5514 p20.down (by decide +kernel)⟩
+  ⟨us 5408 5514 p20.down⟩
 
 def p22 : PLift (Upto 5617) :=
-  ⟨us 5514 5617 p21.down (by decide +kernel)⟩
+  ⟨us 5514 5617 p21.down⟩
 
 def p23 : PLift (Upto 5716) :=
-  ⟨us 5617 5716 p22.down (by decide +kernel)⟩
+  ⟨us 5617 5716 p22.down⟩
 
 def p24 : PLift (Upto 5812) :=
-  ⟨us 5716 5812 p23.down (by decide +kernel)⟩
+  ⟨us 5716 5812 p23.down⟩
 
 def p25 : PLift (Upto 5905) :=
-  ⟨us 5812 5905 p24.down (by decide +kernel)⟩
+  ⟨us 5812 5905 p24.down⟩
 
 def p26 : PLift (Upto 5996) :=
-  ⟨us 5905 5996 p25.down (by decide +kernel)⟩
+  ⟨us 5905 5996 p25.down⟩
 
 def p27 : PLift (Upto 6084) :=
-  ⟨us 5996 6084 p26.down (by decide +kernel)⟩
+  ⟨us 5996 6084 p26.down⟩
 
 def p28 : PLift (Upto 6170) :=
-  ⟨us 6084 6170 p27.down (by decide +kernel)⟩
+  ⟨us 6084 6170 p27.down⟩
 
 def p29 : PLift (Upto 6254) :=
-  ⟨us 6170 6254 p28.down (by decide +kernel)⟩
+  ⟨us 6170 6254 p28.down⟩
 
 def p30 : PLift (Upto 6335) :=
-  ⟨us 6254 6335 p29.down (by decide +kernel)⟩
+  ⟨us 6254 6335 p29.down⟩
 
 def p31 : PLift (Upto 6414) :=
-  ⟨us 6335 6414 p30.down (by decide +kernel)⟩
+  ⟨us 6335 6414 p30.down⟩
 
 def p32 : PLift (Upto 6492) :=
-  ⟨us 6414 6492 p31.down (by decide +kernel)⟩
+  ⟨us 6414 6492 p31.down⟩
 
 def p33 : PLift (Upto 6568) :=
-  ⟨us 6492 6568 p32.down (by decide +kernel)⟩
+  ⟨us 6492 6568 p32.down⟩
 
 def p34 : PLift (Upto 6643) :=
-  ⟨us 6568 6643 p33.down (by decide +kernel)⟩
+  ⟨us 6568 6643 p33.down⟩
 
 def p35 : PLift (Upto 6716) :=
-  ⟨us 6643 6716 p34.down (by decide +kernel)⟩
+  ⟨us 6643 6716 p34.down⟩
 
 def p36 : PLift (Upto 6788) :=
-  ⟨us 6716 6788 p35.down (by decide +kernel)⟩
+  ⟨us 6716 6788 p35.down⟩
 
 def p37 : PLift (Upto 6858) :=
-  ⟨us 6788 6858 p36.down (by decide +kernel)⟩
+  ⟨us 6788 6858 p36.down⟩
 
 def p38 : PLift (Upto 6927) :=
-  ⟨us 6858 6927 p37.down (by decide +kernel)⟩
+  ⟨us 6858 6927 p37.down⟩
 
 def p39 : PLift (Upto 6994) :=
-  ⟨us 6927 6994 p38.down (by decide +kernel)⟩
+  ⟨us 6927 6994 p38.down⟩
 
 def p40 : PLift (Upto 7060) :=
-  ⟨us 6994 7060 p39.down (by decide +kernel)⟩
+  ⟨us 6994 7060 p39.down⟩
 
 def p41 : PLift (Upto 7125) :=
-  ⟨us 7060 7125 p40.down (by decide +kernel)⟩
+  ⟨us 7060 7125 p40.down⟩
 
 def p42 : PLift (Upto 7189) :=
-  ⟨us 7125 7189 p41.down (by decide +kernel)⟩
+  ⟨us 7125 7189 p41.down⟩
 
 def p43 : PLift (Upto 7252) :=
-  ⟨us 7189 7252 p42.down (by decide +kernel)⟩
+  ⟨us 7189 7252 p42.down⟩
 
 def p44 : PLift (Upto 7314) :=
-  ⟨us 7252 7314 p43.down (by decide +kernel)⟩
+  ⟨us 7252 7314 p43.down⟩
 
 def p45 : PLift (Upto 7375) :=
-  ⟨us 7314 7375 p44.down (by decide +kernel)⟩
+  ⟨us 7314 7375 p44.down⟩
 
 def p46 : PLift (Upto 7435) :=
-  ⟨us 7375 7435 p45.down (by decide +kernel)⟩
+  ⟨us 7375 7435 p45.down⟩
 
 def p47 : PLift (Upto 7494) :=
-  ⟨us 7435 7494 p46.down (by decide +kernel)⟩
+  ⟨us 7435 7494 p46.down⟩
 
 def p48 : PLift (Upto 7552) :=
-  ⟨us 7494 7552 p47.down (by decide +kernel)⟩
+  ⟨us 7494 7552 p47.down⟩
 
 def p49 : PLift (Upto 7609) :=
-  ⟨us 7552 7609 p48.down (by decide +kernel)⟩
+  ⟨us 7552 7609 p48.down⟩
 
 def p50 : PLift (Upto 7666) :=
-  ⟨us 7609 7666 p49.down (by decide +kernel)⟩
+  ⟨us 7609 7666 p49.down⟩
 
 def p51 : PLift (Upto 7722) :=
-  ⟨us 7666 7722 p50.down (by decide +kernel)⟩
+  ⟨us 7666 7722 p50.down⟩
 
 def p52 : PLift (Upto 7777) :=
-  ⟨us 7722 7777 p51.down (by decide +kernel)⟩
+  ⟨us 7722 7777 p51.down⟩
 
 def p53 : PLift (Upto 7832) :=
-  ⟨us 7777 7832 p52.down (by decide +kernel)⟩
+  ⟨us 7777 7832 p52.down⟩
 
 def p54 : PLift (Upto 7886) :=
-  ⟨us 7832 7886 p53.down (by decide +kernel)⟩
+  ⟨us 7832 7886 p53.down⟩
 
 def p55 : PLift (Upto 7939) :=
-  ⟨us 7886 7939 p54.down (by decide +kernel)⟩
+  ⟨us 7886 7939 p54.down⟩
 
 def p56 : PLift (Upto 7992) :=
-  ⟨us 7939 7992 p55.down (by decide +kernel)⟩
+  ⟨us 7939 7992 p55.down⟩
 
 def p57 : PLift (Upto 8044) :=
-  ⟨us 7992 8044 p56.down (by decide +kernel)⟩
+  ⟨us 7992 8044 p56.down⟩
 
 def p58 : PLift (Upto 8095) :=
-  ⟨us 8044 8095 p57.down (by decide +kernel)⟩
+  ⟨us 8044 8095 p57.down⟩
 
 def p59 : PLift (Upto 8146) :=
-  ⟨us 8095 8146 p58.down (by decide +kernel)⟩
+  ⟨us 8095 8146 p58.down⟩
 
 def p60 : PLift (Upto 8196) :=
-  ⟨us 8146 8196 p59.down (by decide +kernel)⟩
+  ⟨us 8146 8196 p59.down⟩
 
 def p61 : PLift (Upto 8245) :=
-  ⟨us 8196 8245 p60.down (by decide +kernel)⟩
+  ⟨us 8196 8245 p60.down⟩
 
 def p62 : PLift (Upto 8294) :=
-  ⟨us 8245 8294 p61.down (by decide +kernel)⟩
+  ⟨us 8245 8294 p61.down⟩
 
 def p63 : PLift (Upto 8342) :=
-  ⟨us 8294 8342 p62.down (by decide +kernel)⟩
+  ⟨us 8294 8342 p62.down⟩
 
 def p64 : PLift (Upto 8390) :=
-  ⟨us 8342 8390 p63.down (by decide +kernel)⟩
+  ⟨us 8342 8390 p63.down⟩
 
 def p65 : PLift (Upto 8437) :=
-  ⟨us 8390 8437 p64.down (by decide +kernel)⟩
+  ⟨us 8390 8437 p64.down⟩
 
 def p66 : PLift (Upto 8484) :=
-  ⟨us 8437 8484 p65.down (by decide +kernel)⟩
+  ⟨us 8437 8484 p65.down⟩
 
 def p67 : PLift (Upto 8530) :=
-  ⟨us 8484 8530 p66.down (by decide +kernel)⟩
+  ⟨us 8484 8530 p66.down⟩
 
 def p68 : PLift (Upto 8576) :=
-  ⟨us 8530 8576 p67.down (by decide +kernel)⟩
+  ⟨us 8530 8576 p67.down⟩
 
 def p69 : PLift (Upto 8622) :=
-  ⟨us 8576 8622 p68.down (by decide +kernel)⟩
+  ⟨us 8576 8622 p68.down⟩
 
 def p70 : PLift (Upto 8667) :=
-  ⟨us 8622 8667 p69.down (by decide +kernel)⟩
+  ⟨us 8622 8667 p69.down⟩
 
 def p71 : PLift (Upto 8712) :=
-  ⟨us 8667 8712 p70.down (by decide +kernel)⟩
+  ⟨us 8667 8712 p70.down⟩
 
 def p72 : PLift (Upto 8756) :=
-  ⟨us 8712 8756 p71.down (by decide +kernel)⟩
+  ⟨us 8712 8756 p71.down⟩
 
 def p73 : PLift (Upto 8800) :=
-  ⟨us 8756 8800 p72.down (by decide +kernel)⟩
+  ⟨us 8756 8800 p72.down⟩
 
 def p74 : PLift (Upto 8843) :=
-  ⟨us 8800 8843 p73.down (by decide +kernel)⟩
+  ⟨us 8800 8843 p73.down⟩
 
 def p75 : PLift (Upto 8886) :=
-  ⟨us 8843 8886 p74.down (by decide +kernel)⟩
+  ⟨us 8843 8886 p74.down⟩
 
 def p76 : PLift (Upto 8928) :=
-  ⟨us 8886 8928 p75.down (by decide +kernel)⟩
+  ⟨us 8886 8928 p75.down⟩
 
 def p77 : PLift (Upto 8970) :=
-  ⟨us 8928 8970 p76.down (by decide +kernel)⟩
+  ⟨us 8928 8970 p76.down⟩
 
 def p78 : PLift (Upto 9012) :=
-  ⟨us 8970 9012 p77.down (by decide +kernel)⟩
+  ⟨us 8970 9012 p77.down⟩
 
 def p79 : PLift (Upto 9053) :=
-  ⟨us 9012 9053 p78.down (by decide +kernel)⟩
+  ⟨us 9012 9053 p78.down⟩
 
 def p80 : PLift (Upto 9094) :=
-  ⟨us 9053 9094 p79.down (by decide +kernel)⟩
+  ⟨us 9053 9094 p79.down⟩
 
 def p81 : PLift (Upto 9135) :=
-  ⟨us 9094 9135 p80.down (by decide +kernel)⟩
+  ⟨us 9094 9135 p80.down⟩
 
 def p82 : PLift (Upto 9175) :=
-  ⟨us 9135 9175 p81.down (by decide +kernel)⟩
+  ⟨us 9135 9175 p81.down⟩
 
 def p83 : PLift (Upto 9215) :=
-  ⟨us 9175 9215 p82.down (by decide +kernel)⟩
+  ⟨us 9175 9215 p82.down⟩
 
 def p84 : PLift (Upto 9255) :=
-  ⟨us 9215 9255 p83.down (by decide +kernel)⟩
+  ⟨us 9215 9255 p83.down⟩
 
 def p85 : PLift (Upto 9294) :=
-  ⟨us 9255 9294 p84.down (by decide +kernel)⟩
+  ⟨us 9255 9294 p84.down⟩
 
 def p86 : PLift (Upto 9333) :=
-  ⟨us 9294 9333 p85.down (by decide +kernel)⟩
+  ⟨us 9294 9333 p85.down⟩
 
 def p87 : PLift (Upto 9372) :=
-  ⟨us 9333 9372 p86.down (by decide +kernel)⟩
+  ⟨us 9333 9372 p86.down⟩
 
 def p88 : PLift (Upto 9410) :=
-  ⟨us 9372 9410 p87.down (by decide +kernel)⟩
+  ⟨us 9372 9410 p87.down⟩
 
 def p89 : PLift (Upto 9448) :=
-  ⟨us 9410 9448 p88.down (by decide +kernel)⟩
+  ⟨us 9410 9448 p88.down⟩
 
 def p90 : PLift (Upto 9486) :=
-  ⟨us 9448 9486 p89.down (by decide +kernel)⟩
+  ⟨us 9448 9486 p89.down⟩
 
 def p91 : PLift (Upto 9523) :=
-  ⟨us 9486 9523 p90.down (by decide +kernel)⟩
+  ⟨us 9486 9523 p90.down⟩
 
 def p92 : PLift (Upto 9560) :=
-  ⟨us 9523 9560 p91.down (by decide +kernel)⟩
+  ⟨us 9523 9560 p91.down⟩
 
 def p93 : PLift (Upto 9597) :=
-  ⟨us 9560 9597 p92.down (by decide +kernel)⟩
+  ⟨us 9560 9597 p92.down⟩
 
 def p94 : PLift (Upto 9634) :=
-  ⟨us 9597 9634 p93.down (by decide +kernel)⟩
+  ⟨us 9597 9634 p93.down⟩
 
 def p95 : PLift (Upto 9670) :=
-  ⟨us 9634 9670 p94.down (by decide +kernel)⟩
+  ⟨us 9634 9670 p94.down⟩
 
 def p96 : PLift (Upto 9706) :=
-  ⟨us 9670 9706 p95.down (by decide +kernel)⟩
+  ⟨us 9670 9706 p95.down⟩
 
 def p97 : PLift (Upto 9742) :=
-  ⟨us 9706 9742 p96.down (by decide +kernel)⟩
+  ⟨us 9706 9742 p96.down⟩
 
 def p98 : PLift (Upto 9778) :=
-  ⟨us 9742 9778 p97.down (by decide +kernel)⟩
+  ⟨us 9742 9778 p97.down⟩
 
 def p99 : PLift (Upto 9813) :=
-  ⟨us 9778 9813 p98.down (by decide +kernel)⟩
+  ⟨us 9778 9813 p98.down⟩
 
 def p100 : PLift (Upto 9848) :=
-  ⟨us 9813 9848 p99.down (by decide +kernel)⟩
+  ⟨us 9813 9848 p99.down⟩
 
 def p101 : PLift (Upto 9883) :=
-  ⟨us 9848 9883 p100.down (by decide +kernel)⟩
+  ⟨us 9848 9883 p100.down⟩
 
 def p102 : PLift (Upto 9918) :=
-  ⟨us 9883 9918 p101.down (by decide +kernel)⟩
+  ⟨us 9883 9918 p101.down⟩
 
 def p103 : PLift (Upto 9952) :=
-  ⟨us 9918 9952 p102.down (by decide +kernel)⟩
+  ⟨us 9918 9952 p102.down⟩
 
 def p104 : PLift (Upto 9986) :=
-  ⟨us 9952 9986 p103.down (by decide +kernel)⟩
+  ⟨us 9952 9986 p103.down⟩
 
 def p105 : PLift (Upto 10020) :=
-  ⟨us 9986 10020 p104.down (by decide +kernel)⟩
+  ⟨us 9986 10020 p104.down⟩
 
 def p106 : PLift (Upto 10054) :=
-  ⟨us 10020 10054 p105.down (by decide +kernel)⟩
+  ⟨us 10020 10054 p105.down⟩
 
 def p107 : PLift (Upto 10088) :=
-  ⟨us 10054 10088 p106.down (by decide +kernel)⟩
+  ⟨us 10054 10088 p106.down⟩
 
 def p108 : PLift (Upto 10121) :=
-  ⟨us 10088 10121 p107.down (by decide +kernel)⟩
+  ⟨us 10088 10121 p107.down⟩
 
 def p109 : PLift (Upto 10154) :=
-  ⟨us 10121 10154 p108.down (by decide +kernel)⟩
+  ⟨us 10121 10154 p108.down⟩
 
 def p110 : PLift (Upto 10187) :=
-  ⟨us 10154 10187 p109.down (by decide +kernel)⟩
+  ⟨us 10154 10187 p109.down⟩
 
 def p111 : PLift (Upto 10220) :=
-  ⟨us 10187 10220 p110.down (by decide +kernel)⟩
+  ⟨us 10187 10220 p110.down⟩
 
 def p112 : PLift (Upto 10253) :=
-  ⟨us 10220 10253 p111.down (by decide +kernel)⟩
+  ⟨us 10220 10253 p111.down⟩
 
 def p113 : PLift (Upto 10285) :=
-  ⟨us 10253 10285 p112.down (by decide +kernel)⟩
+  ⟨us 10253 10285 p112.down⟩
 
 def p114 : PLift (Upto 10317) :=
-  ⟨us 10285 10317 p113.down (by decide +kernel)⟩
+  ⟨us 10285 10317 p113.down⟩
 
 def p115 : PLift (Upto 10349) :=
-  ⟨us 10317 10349 p114.down (by decide +kernel)⟩
+  ⟨us 10317 10349 p114.down⟩
 
 def p116 : PLift (Upto 10381) :=
-  ⟨us 10349 10381 p115.down (by decide +kernel)⟩
+  ⟨us 10349 10381 p115.down⟩
 
 def p117 : PLift (Upto 10413) :=
-  ⟨us 10381 10413 p116.down (by decide +kernel)⟩
+  ⟨us 10381 10413 p116.down⟩
 
 def p118 : PLift (Upto 10444) :=
-  ⟨us 10413 10444 p117.down (by decide +kernel)⟩
+  ⟨us 10413 10444 p117.down⟩
 
 def p119 : PLift (Upto 10475) :=
-  ⟨us 10444 10475 p118.down (by decide +kernel)⟩
+  ⟨us 10444 10475 p118.down⟩
 
 def p120 : PLift (Upto 10506) :=
-  ⟨us 10475 10506 p119.down (by decide +kernel)⟩
+  ⟨us 10475 10506 p119.down⟩
 
 def p121 : PLift (Upto 10537) :=
-  ⟨us 10506 10537 p120.down (by decide +kernel)⟩
+  ⟨us 10506 10537 p120.down⟩
 
 def p122 : PLift (Upto 10568) :=
-  ⟨us 10537 10568 p121.down (by decide +kernel)⟩
+  ⟨us 10537 10568 p121.down⟩
 
 def p123 : PLift (Upto 10599) :=
-  ⟨us 10568 10599 p122.down (by decide +kernel)⟩
+  ⟨us 10568 10599 p122.down⟩
 
 def p124 : PLift (Upto 10629) :=
-  ⟨us 10599 10629 p123.down (by decide +kernel)⟩
+  ⟨us 10599 10629 p123.down⟩
 
 def p125 : PLift (Upto 10659) :=
-  ⟨us 10629 10659 p124.down (by decide +kernel)⟩
+  ⟨us 10629 10659 p124.down⟩
 
 def p126 : PLift (Upto 10689) :=
-  ⟨us 10659 10689 p125.down (by decide +kernel)⟩
+  ⟨us 10659 10689 p125.down⟩
 
 def p127 : PLift (Upto 10719) :=
-  ⟨us 10689 10719 p126.down (by decide +kernel)⟩
+  ⟨us 10689 10719 p126.down⟩
 
 def p128 : PLift (Upto 10749) :=
-  ⟨us 10719 10749 p127.down (by decide +kernel)⟩
+  ⟨us 10719 10749 p127.down⟩
 
 def p129 : PLift (Upto 10779) :=
-  ⟨us 10749 10779 p128.down (by decide +kernel)⟩
+  ⟨us 10749 10779 p128.down⟩
 
 def p130 : PLift (Upto 10808) :=
-  ⟨us 10779 10808 p129.down (by decide +kernel)⟩
+  ⟨us 10779 10808 p129.down⟩
 
 def p131 : PLift (Upto 10837) :=
-  ⟨us 10808 10837 p130.down (by decide +kernel)⟩
+  ⟨us 10808 10837 p130.down⟩
 
 def p132 : PLift (Upto 10866) :=
-  ⟨us 10837 10866 p131.down (by decide +kernel)⟩
+  ⟨us 10837 10866 p131.down⟩
 
 def p133 : PLift (Upto 10895) :=
-  ⟨us 10866 10895 p132.down (by decide +kernel)⟩
+  ⟨us 10866 10895 p132.down⟩
 
 def p134 : PLift (Upto 10924) :=
-  ⟨us 10895 10924 p133.down (by decide +kernel)⟩
+  ⟨us 10895 10924 p133.down⟩
 
 def p135 : PLift (Upto 10953) :=
-  ⟨us 10924 10953 p134.down (by decide +kernel)⟩
+  ⟨us 10924 10953 p134.down⟩
 
 def p136 : PLift (Upto 10982) :=
-  ⟨us 10953 10982 p135.down (by decide +kernel)⟩
+  ⟨us 10953 10982 p135.down⟩
 
 def p137 : PLift (Upto 11010) :=
-  ⟨us 10982 11010 p136.down (by decide +kernel)⟩
+  ⟨us 10982 11010 p136.down⟩
 
 def p138 : PLift (Upto 11038) :=
-  ⟨us 11010 11038 p137.down (by decide +kernel)⟩
+  ⟨us 11010 11038 p137.down⟩
 
 def p139 : PLift (Upto 11066) :=
-  ⟨us 11038 11066 p138.down (by decide +kernel)⟩
+  ⟨us 11038 11066 p138.down⟩
 
 def p140 : PLift (Upto 11094) :=
-  ⟨us 11066 11094 p139.down (by decide +kernel)⟩
+  ⟨us 11066 11094 p139.down⟩
 
 def p141 : PLift (Upto 11122) :=
-  ⟨us 11094 11122 p140.down (by decide +kernel)⟩
+  ⟨us 11094 11122 p140.down⟩
 
 def p142 : PLift (Upto 11150) :=
-  ⟨us 11122 11150 p141.down (by decide +kernel)⟩
+  ⟨us 11122 11150 p141.down⟩
 
 def p143 : PLift (Upto 11178) :=
-  ⟨us 11150 11178 p142.down (by decide +kernel)⟩
+  ⟨us 11150 11178 p142.down⟩
 
 def p144 : PLift (Upto 11206) :=
-  ⟨us 11178 11206 p143.down (by decide +kernel)⟩
+  ⟨us 11178 11206 p143.down⟩
 
 def p145 : PLift (Upto 11233) :=
-  ⟨us 11206 11233 p144.down (by decide +kernel)⟩
+  ⟨us 11206 11233 p144.down⟩
 
 def p146 : PLift (Upto 11260) :=
-  ⟨us 11233 11260 p145.down (by decide +kernel)⟩
+  ⟨us 11233 11260 p145.down⟩
 
 def p147 : PLift (Upto 11287) :=
-  ⟨us 11260 11287 p146.down (by decide +kernel)⟩
+  ⟨us 11260 11287 p146.down⟩
 
 def p148 : PLift (Upto 11314) :=
-  ⟨us 11287 11314 p147.down (by decide +kernel)⟩
+  ⟨us 11287 11314 p147.down⟩
 
 def p149 : PLift (Upto 11341) :=
-  ⟨us 11314 11341 p148.down (by decide +kernel)⟩
+  ⟨us 11314 11341 p148.down⟩
 
 def p150 : PLift (Upto 11368) :=
-  ⟨us 11341 11368 p149.down (by decide +kernel)⟩
+  ⟨us 11341 11368 p149.down⟩
 
 def p151 : PLift (Upto 11395) :=
-  ⟨us 11368 11395 p150.down (by decide +kernel)⟩
+  ⟨us 11368 11395 p150.down⟩
 
 def p152 : PLift (Upto 11422) :=
-  ⟨us 11395 11422 p151.down (by decide +kernel)⟩
+  ⟨us 11395 11422 p151.down⟩
 
 def p153 : PLift (Upto 11448) :=
-  ⟨us 11422 11448 p152.down (by decide +kernel)⟩
+  ⟨us 11422 11448 p152.down⟩
 
 def p154 : PLift (Upto 11474) :=
-  ⟨us 11448 11474 p153.down (by decide +kernel)⟩
+  ⟨us 11448 11474 p153.down⟩
 
 def p155 : PLift (Upto 11500) :=
-  ⟨us 11474 11500 p154.down (by decide +kernel)⟩
+  ⟨us 11474 11500 p154.down⟩
 
 def p156 : PLift (Upto 11526) :=
-  ⟨us 11500 11526 p155.down (by decide +kernel)⟩
+  ⟨us 11500 11526 p155.down⟩
 
 def p157 : PLift (Upto 11552) :=
-  ⟨us 11526 11552 p156.down (by decide +kernel)⟩
+  ⟨us 11526 11552 p156.down⟩
 
 def p158 : PLift (Upto 11578) :=
-  ⟨us 11552 11578 p157.down (by decide +kernel)⟩
+  ⟨us 11552 11578 p157.down⟩
 
 def p159 : PLift (Upto 11604) :=
-  ⟨us 11578 11604 p158.down (by decide +kernel)⟩
+  ⟨us 11578 11604 p158.down⟩
 
 def p160 : PLift (Upto 11630) :=
-  ⟨us 11604 11630 p159.down (by decide +kernel)⟩
+  ⟨us 11604 11630 p159.down⟩
 
 def p161 : PLift (Upto 11656) :=
-  ⟨us 11630 11656 p160.down (by decide +kernel)⟩
+  ⟨us 11630 11656 p160.down⟩
 
 def p162 : PLift (Upto 11681) :=
-  ⟨us 11656 11681 p161.down (by decide +kernel)⟩
+  ⟨us 11656 11681 p161.down⟩
 
 def p163 : PLift (Upto 11706) :=
-  ⟨us 11681 11706 p162.down (by decide +kernel)⟩
+  ⟨us 11681 11706 p162.down⟩
 
 def p164 : PLift (Upto 11731) :=
-  ⟨us 11706 11731 p163.down (by decide +kernel)⟩
+  ⟨us 11706 11731 p163.down⟩
 
 def p165 : PLift (Upto 11756) :=
-  ⟨us 11731 11756 p164.down (by decide +kernel)⟩
+  ⟨us 11731 11756 p164.down⟩
 
 def p166 : PLift (Upto 11781) :=
-  ⟨us 11756 11781 p165.down (by decide +kernel)⟩
+  ⟨us 11756 11781 p165.down⟩
 
 def p167 : PLift (Upto 11806) :=
-  ⟨us 11781 11806 p166.down (by decide +kernel)⟩
+  ⟨us 11781 11806 p166.down⟩
 
 def p168 : PLift (Upto 11831) :=
-  ⟨us 11806 11831 p167.down (by decide +kernel)⟩
+  ⟨us 11806 11831 p167.down⟩
 
 def p169 : PLift (Upto 11856) :=
-  ⟨us 11831 11856 p168.down (by decide +kernel)⟩
+  ⟨us 11831 11856 p168.down⟩
 
 def p170 : PLift (Upto 11881) :=
-  ⟨us 11856 11881 p169.down (by decide +kernel)⟩
+  ⟨us 11856 11881 p169.down⟩
 
 def p171 : PLift (Upto 11906) :=
-  ⟨us 11881 11906 p170.down (by decide +kernel)⟩
+  ⟨us 11881 11906 p170.down⟩
 
 def p172 : PLift (Upto 11930) :=
-  ⟨us 11906 11930 p171.down (by decide +kernel)⟩
+  ⟨us 11906 11930 p171.down⟩
 
 def p173 : PLift (Upto 11954) :=
-  ⟨us 11930 11954 p172.down (by decide +kernel)⟩
+  ⟨us 11930 11954 p172.down⟩
 
 def p174 : PLift (Upto 11978) :=
-  ⟨us 11954 11978 p173.down (by decide +kernel)⟩
+  ⟨us 11954 11978 p173.down⟩
 
 def p175 : PLift (Upto 12002) :=
-  ⟨us 11978 12002 p174.down (by decide +kernel)⟩
+  ⟨us 11978 12002 p174.down⟩
 
 def p176 : PLift (Upto 12026) :=
-  ⟨us 12002 12026 p175.down (by decide +kernel)⟩
+  ⟨us 12002 12026 p175.down⟩
 
 def p177 : PLift (Upto 12050) :=
-  ⟨us 12026 12050 p176.down (by decide +kernel)⟩
+  ⟨us 12026 12050 p176.down⟩
 
 def p178 : PLift (Upto 12074) :=
-  ⟨us 12050 12074 p177.down (by decide +kernel)⟩
+  ⟨us 12050 12074 p177.down⟩
 
 def p179 : PLift (Upto 12098) :=
-  ⟨us 12074 12098 p178.down (by decide +kernel)⟩
+  ⟨us 12074 12098 p178.down⟩
 
 def p180 : PLift (Upto 12122) :=
-  ⟨us 12098 12122 p179.down (by decide +kernel)⟩
+  ⟨us 12098 12122 p179.down⟩
 
 def p181 : PLift (Upto 12146) :=
-  ⟨us 12122 12146 p180.down (by decide +kernel)⟩
+  ⟨us 12122 12146 p180.down⟩
 
 def p182 : PLift (Upto 12169) :=
-  ⟨us 12146 12169 p181.down (by decide +kernel)⟩
+  ⟨us 12146 12169 p181.down⟩
 
 def p183 : PLift (Upto 12192) :=
-  ⟨us 12169 12192 p182.down (by decide +kernel)⟩
+  ⟨us 12169 12192 p182.down⟩
 
 def p184 : PLift (Upto 12215) :=
-  ⟨us 12192 12215 p183.down (by decide +kernel)⟩
+  ⟨us 12192 12215 p183.down⟩
 
 def p185 : PLift (Upto 12238) :=
-  ⟨us 12215 12238 p184.down (by decide +kernel)⟩
+  ⟨us 12215 12238 p184.down⟩
 
 def p186 : PLift (Upto 12261) :=
-  ⟨us 12238 12261 p185.down (by decide +kernel)⟩
+  ⟨us 12238 12261 p185.down⟩
 
 def p187 : PLift (Upto 12284) :=
-  ⟨us 12261 12284 p186.down (by decide +kernel)⟩
+  ⟨us 12261 12284 p186.down⟩
 
 def p188 : PLift (Upto 12307) :=
-  ⟨us 12284 12307 p187.down (by decide +kernel)⟩
+  ⟨us 12284 12307 p187.down⟩
 
 def p189 : PLift (Upto 12330) :=
-  ⟨us 12307 12330 p188.down (by decide +kernel)⟩
+  ⟨us 12307 12330 p188.down⟩
 
 def p190 : PLift (Upto 12353) :=
-  ⟨us 12330 12353 p189.down (by decide +kernel)⟩
+  ⟨us 12330 12353 p189.down⟩
 
 def p191 : PLift (Upto 12376) :=
-  ⟨us 12353 12376 p190.down (by decide +kernel)⟩
+  ⟨us 12353 12376 p190.down⟩
 
 def p192 : PLift (Upto 12399) :=
-  ⟨us 12376 12399 p191.down (by decide +kernel)⟩
+  ⟨us 12376 12399 p191.down⟩
 
 def p193 : PLift (Upto 12422) :=
-  ⟨us 12399 12422 p192.down (by decide +kernel)⟩
+  ⟨us 12399 12422 p192.down⟩
 
 def p194 : PLift (Upto 12445) :=
-  ⟨us 12422 12445 p193.down (by decide +kernel)⟩
+  ⟨us 12422 12445 p193.down⟩
 
 def p195 : PLift (Upto 12467) :=
-  ⟨us 12445 12467 p194.down (by decide +kernel)⟩
+  ⟨us 12445 12467 p194.down⟩
 
 def p196 : PLift (Upto 12489) :=
-  ⟨us 12467 12489 p195.down (by decide +kernel)⟩
+  ⟨us 12467 12489 p195.down⟩
 
 def p197 : PLift (Upto 12511) :=
-  ⟨us 12489 12511 p196.down (by decide +kernel)⟩
+  ⟨us 12489 12511 p196.down⟩
 
 def p198 : PLift (Upto 12533) :=
-  ⟨us 12511 12533 p197.down (by decide +kernel)⟩
+  ⟨us 12511 12533 p197.down⟩
 
 def p199 : PLift (Upto 12555) :=
-  ⟨us 12533 12555 p198.down (by decide +kernel)⟩
+  ⟨us 12533 12555 p198.down⟩
 
 def p200 : PLift (Upto 12577) :=
-  ⟨us 12555 12577 p199.down (by decide +kernel)⟩
+  ⟨us 12555 12577 p199.down⟩
 
 def p201 : PLift (Upto 12599) :=
-  ⟨us 12577 12599 p200.down (by decide +kernel)⟩
+  ⟨us 12577 12599 p200.down⟩
 
 def p202 : PLift (Upto 12621) :=
-  ⟨us 12599 12621 p201.down (by decide +kernel)⟩
+  ⟨us 12599 12621 p201.down⟩
 
 def p203 : PLift (Upto 12643) :=
-  ⟨us 12621 12643 p202.down (by decide +kernel)⟩
+  ⟨us 12621 12643 p202.down⟩
 
 def p204 : PLift (Upto 12665) :=
-  ⟨us 12643 12665 p203.down (by decide +kernel)⟩
+  ⟨us 12643 12665 p203.down⟩
 
 def p205 : PLift (Upto 12687) :=
-  ⟨us 12665 12687 p204.down (by decide +kernel)⟩
+  ⟨us 12665 12687 p204.down⟩
 
 def p206 : PLift (Upto 12709) :=
-  ⟨us 12687 12709 p205.down (by decide +kernel)⟩
+  ⟨us 12687 12709 p205.down⟩
 
 def p207 : PLift (Upto 12730) :=
-  ⟨us 12709 12730 p206.down (by decide +kernel)⟩
+  ⟨us 12709 12730 p206.down⟩
 
 def p208 : PLift (Upto 12751) :=
-  ⟨us 12730 12751 p207.down (by decide +kernel)⟩
+  ⟨us 12730 12751 p207.down⟩
 
 def p209 : PLift (Upto 12772) :=
-  ⟨us 12751 12772 p208.down (by decide +kernel)⟩
+  ⟨us 12751 12772 p208.down⟩
 
 def p210 : PLift (Upto 12793) :=
-  ⟨us 12772 12793 p209.down (by decide +kernel)⟩
+  ⟨us 12772 12793 p209.down⟩
 
 def p211 : PLift (Upto 12814) :=
-  ⟨us 12793 12814 p210.down (by decide +kernel)⟩
+  ⟨us 12793 12814 p210.down⟩
 
 def p212 : PLift (Upto 12835) :=
-  ⟨us 12814 12835 p211.down (by decide +kernel)⟩
+  ⟨us 12814 12835 p211.down⟩
 
 def p213 : PLift (Upto 12856) :=
-  ⟨us 12835 12856 p212.down (by decide +kernel)⟩
+  ⟨us 12835 12856 p212.down⟩
 
 def p214 : PLift (Upto 12877) :=
-  ⟨us 12856 12877 p213.down (by decide +kernel)⟩
+  ⟨us 12856 12877 p213.down⟩
 
 def p215 : PLift (Upto 12898) :=
-  ⟨us 12877 12898 p214.down (by decide +kernel)⟩
+  ⟨us 12877 12898 p214.down⟩
 
 def p216 : PLift (Upto 12919) :=
-  ⟨us 12898 12919 p215.down (by decide +kernel)⟩
+  ⟨us 12898 12919 p215.down⟩
 
 def p217 : PLift (Upto 12940) :=
-  ⟨us 12919 12940 p216.down (by decide +kernel)⟩
+  ⟨us 12919 12940 p216.down⟩
 
 def p218 : PLift (Upto 12961) :=
-  ⟨us 12940 12961 p217.down (by decide +kernel)⟩
+  ⟨us 12940 12961 p217.down⟩
 
 def p219 : PLift (Upto 12982) :=
-  ⟨us 12961 12982 p218.down (by decide +kernel)⟩
+  ⟨us 12961 12982 p218.down⟩
 
 def p220 : PLift (Upto 13003) :=
-  ⟨us 12982 13003 p219.down (by decide +kernel)⟩
+  ⟨us 12982 13003 p219.down⟩
 
 def p221 : PLift (Upto 13024) :=
-  ⟨us 13003 13024 p220.down (by decide +kernel)⟩
+  ⟨us 13003 13024 p220.down⟩
 
 def p222 : PLift (Upto 13044) :=
-  ⟨us 13024 13044 p221.down (by decide +kernel)⟩
+  ⟨us 13024 13044 p221.down⟩
 
 def p223 : PLift (Upto 13064) :=
-  ⟨us 13044 13064 p222.down (by decide +kernel)⟩
+  ⟨us 13044 13064 p222.down⟩
 
 def p224 : PLift (Upto 13084) :=
-  ⟨us 13064 13084 p223.down (by decide +kernel)⟩
+  ⟨us 13064 13084 p223.down⟩
 
 def p225 : PLift (Upto 13104) :=
-  ⟨us 13084 13104 p224.down (by decide +kernel)⟩
+  ⟨us 13084 13104 p224.down⟩
 
 def p226 : PLift (Upto 13124) :=
-  ⟨us 13104 13124 p225.down (by decide +kernel)⟩
+  ⟨us 13104 13124 p225.down⟩
 
 def p227 : PLift (Upto 13144) :=
-  ⟨us 13124 13144 p226.down (by decide +kernel)⟩
+  ⟨us 13124 13144 p226.down⟩
 
 def p228 : PLift (Upto 13164) :=
-  ⟨us 13144 13164 p227.down (by decide +kernel)⟩
+  ⟨us 13144 13164 p227.down⟩
 
 def p229 : PLift (Upto 13184) :=
-  ⟨us 13164 13184 p228.down (by decide +kernel)⟩
+  ⟨us 13164 13184 p228.down⟩
 
 def p230 : PLift (Upto 13204) :=
-  ⟨us 13184 13204 p229.down (by decide +kernel)⟩
+  ⟨us 13184 13204 p229.down⟩
 
 def p231 : PLift (Upto 13224) :=
-  ⟨us 13204 13224 p230.down (by decide +kernel)⟩
+  ⟨us 13204 13224 p230.down⟩
 
 def p232 : PLift (Upto 13244) :=
-  ⟨us 13224 13244 p231.down (by decide +kernel)⟩
+  ⟨us 13224 13244 p231.down⟩
 
 def p233 : PLift (Upto 13264) :=
-  ⟨us 13244 13264 p232.down (by decide +kernel)⟩
+  ⟨us 13244 13264 p232.down⟩
 
 def p234 : PLift (Upto 13284) :=
-  ⟨us 13264 13284 p233.down (by decide +kernel)⟩
+  ⟨us 13264 13284 p233.down⟩
 
 def p235 : PLift (Upto 13304) :=
-  ⟨us 13284 13304 p234.down (by decide +kernel)⟩
+  ⟨us 13284 13304 p234.down⟩
 
 def p236 : PLift (Upto 13324) :=
-  ⟨us 13304 13324 p235.down (by decide +kernel)⟩
+  ⟨us 13304 13324 p235.down⟩
 
 def p237 : PLift (Upto 13344) :=
-  ⟨us 13324 13344 p236.down (by decide +kernel)⟩
+  ⟨us 13324 13344 p236.down⟩
 
 def p238 : PLift (Upto 13364) :=
-  ⟨us 13344 13364 p237.down (by decide +kernel)⟩
+  ⟨us 13344 13364 p237.down⟩
 
 def p239 : PLift (Upto 13384) :=
-  ⟨us 13364 13384 p238.down (by decide +kernel)⟩
+  ⟨us 13364 13384 p238.down⟩
 
 def p240 : PLift (Upto 13403) :=
-  ⟨us 13384 13403 p239.down (by decide +kernel)⟩
+  ⟨us 13384 13403 p239.down⟩
 
 def p241 : PLift (Upto 13422) :=
-  ⟨us 13403 13422 p240.down (by decide +kernel)⟩
+  ⟨us 13403 13422 p240.down⟩
 
 def p242 : PLift (Upto 13441) :=
-  ⟨us 13422 13441 p241.down (by decide +kernel)⟩
+  ⟨us 13422 13441 p241.down⟩
 
 def p243 : PLift (Upto 13460) :=
-  ⟨us 13441 13460 p242.down (by decide +kernel)⟩
+  ⟨us 13441 13460 p242.down⟩
 
 def p244 : PLift (Upto 13479) :=
-  ⟨us 13460 13479 p243.down (by decide +kernel)⟩
+  ⟨us 13460 13479 p243.down⟩
 
 def p245 : PLift (Upto 13498) :=
-  ⟨us 13479 13498 p244.down (by decide +kernel)⟩
+  ⟨us 13479 13498 p244.down⟩
 
 def p246 : PLift (Upto 13517) :=
-  ⟨us 13498 13517 p245.down (by decide +kernel)⟩
+  ⟨us 13498 13517 p245.down⟩
 
 def p247 : PLift (Upto 13536) :=
-  ⟨us 13517 13536 p246.down (by decide +kernel)⟩
+  ⟨us 13517 13536 p246.down⟩
 
 def p248 : PLift (Upto 13555) :=
-  ⟨us 13536 13555 p247.down (by decide +kernel)⟩
+  ⟨us 13536 13555 p247.down⟩
 
 def p249 : PLift (Upto 13574) :=
-  ⟨us 13555 13574 p248.down (by decide +kernel)⟩
+  ⟨us 13555 13574 p248.down⟩
 
 def p250 : PLift (Upto 13593) :=
-  ⟨us 13574 13593 p249.down (by decide +kernel)⟩
+  ⟨us 13574 13593 p249.down⟩
 
 def p251 : PLift (Upto 13612) :=
-  ⟨us 13593 13612 p250.down (by decide +kernel)⟩
+  ⟨us 13593 13612 p250.down⟩
 
 def p252 : PLift (Upto 13631) :=
-  ⟨us 13612 13631 p251.down (by decide +kernel)⟩
+  ⟨us 13612 13631 p251.down⟩
 
 def p253 : PLift (Upto 13650) :=
-  ⟨us 13631 13650 p252.down (by decide +kernel)⟩
+  ⟨us 13631 13650 p252.down⟩
 
 def p254 : PLift (Upto 13669) :=
-  ⟨us 13650 13669 p253.down (by decide +kernel)⟩
+  ⟨us 13650 13669 p253.down⟩
 
 def p255 : PLift (Upto 13688) :=
-  ⟨us 13669 13688 p254.down (by decide +kernel)⟩
+  ⟨us 13669 13688 p254.down⟩
 
 def p256 : PLift (Upto 13707) :=
-  ⟨us 13688 13707 p255.down (by decide +kernel)⟩
+  ⟨us 13688 13707 p255.down⟩
 
 def p257 : PLift (Upto 13726) :=
-  ⟨us 13707 13726 p256.down (by decide +kernel)⟩
+  ⟨us 13707 13726 p256.down⟩
 
 def p258 : PLift (Upto 13745) :=
-  ⟨us 13726 13745 p257.down (by decide +kernel)⟩
+  ⟨us 13726 13745 p257.down⟩
 
 def p259 : PLift (Upto 13763) :=
-  ⟨us 13745 13763 p258.down (by decide +kernel)⟩
+  ⟨us 13745 13763 p258.down⟩
 
 def p260 : PLift (Upto 13781) :=
-  ⟨us 13763 13781 p259.down (by decide +kernel)⟩
+  ⟨us 13763 13781 p259.down⟩
 
 def p261 : PLift (Upto 13799) :=
-  ⟨us 13781 13799 p260.down (by decide +kernel)⟩
+  ⟨us 13781 13799 p260.down⟩
 
 def p262 : PLift (Upto 13817) :=
-  ⟨us 13799 13817 p261.down (by decide +kernel)⟩
+  ⟨us 13799 13817 p261.down⟩
 
 def p263 : PLift (Upto 13835) :=
-  ⟨us 13817 13835 p262.down (by decide +kernel)⟩
+  ⟨us 13817 13835 p262.down⟩
 
 def p264 : PLift (Upto 13853) :=
-  ⟨us 13835 13853 p263.down (by decide +kernel)⟩
+  ⟨us 13835 13853 p263.down⟩
 
 def p265 : PLift (Upto 13871) :=
-  ⟨us 13853 13871 p264.down (by decide +kernel)⟩
+  ⟨us 13853 13871 p264.down⟩
 
 def p266 : PLift (Upto 13889) :=
-  ⟨us 13871 13889 p265.down (by decide +kernel)⟩
+  ⟨us 13871 13889 p265.down⟩
 
 def p267 : PLift (Upto 13907) :=
-  ⟨us 13889 13907 p266.down (by decide +kernel)⟩
+  ⟨us 13889 13907 p266.down⟩
 
 def p268 : PLift (Upto 13925) :=
-  ⟨us 13907 13925 p267.down (by decide +kernel)⟩
+  ⟨us 13907 13925 p267.down⟩
 
 def p269 : PLift (Upto 13943) :=
-  ⟨us 13925 13943 p268.down (by decide +kernel)⟩
+  ⟨us 13925 13943 p268.down⟩
 
 def p270 : PLift (Upto 13961) :=
-  ⟨us 13943 13961 p269.down (by decide +kernel)⟩
+  ⟨us 13943 13961 p269.down⟩
 
 def p271 : PLift (Upto 13979) :=
-  ⟨us 13961 13979 p270.down (by decide +kernel)⟩
+  ⟨us 13961 13979 p270.down⟩
 
 def p272 : PLift (Upto 13997) :=
-  ⟨us 13979 13997 p271.down (by decide +kernel)⟩
+  ⟨us 13979 13997 p271.down⟩
 
 def p273 : PLift (Upto 14015) :=
-  ⟨us 13997 14015 p272.down (by decide +kernel)⟩
+  ⟨us 13997 14015 p272.down⟩
 
 def p274 : PLift (Upto 14033) :=
-  ⟨us 14015 14033 p273.down (by decide +kernel)⟩
+  ⟨us 14015 14033 p273.down⟩
 
 def p275 : PLift (Upto 14051) :=
-  ⟨us 14033 14051 p274.down (by decide +kernel)⟩
+  ⟨us 14033 14051 p274.down⟩
 
 def p276 : PLift (Upto 14069) :=
-  ⟨us 14051 14069 p275.down (by decide +kernel)⟩
+  ⟨us 14051 14069 p275.down⟩
 
 def p277 : PLift (Upto 14087) :=
-  ⟨us 14069 14087 p276.down (by decide +kernel)⟩
+  ⟨us 14069 14087 p276.down⟩
 
 def p278 : PLift (Upto 14105) :=
-  ⟨us 14087 14105 p277.down (by decide +kernel)⟩
+  ⟨us 14087 14105 p277.down⟩
 
 def p279 : PLift (Upto 14123) :=
-  ⟨us 14105 14123 p278.down (by decide +kernel)⟩
+  ⟨us 14105 14123 p278.down⟩
 
 def p280 : PLift (Upto 14141) :=
-  ⟨us 14123 14141 p279.down (by decide +kernel)⟩
+  ⟨us 14123 14141 p279.down⟩
 
 def p281 : PLift (Upto 14159) :=
-  ⟨us 14141 14159 p280.down (by decide +kernel)⟩
+  ⟨us 14141 14159 p280.down⟩
 
 def p282 : PLift (Upto 14176) :=
-  ⟨us 14159 14176 p281.down (by decide +kernel)⟩
+  ⟨us 14159 14176 p281.down⟩
 
 def p283 : PLift (Upto 14193) :=
-  ⟨us 14176 14193 p282.down (by decide +kernel)⟩
+  ⟨us 14176 14193 p282.down⟩
 
 def p284 : PLift (Upto 14210) :=
-  ⟨us 14193 14210 p283.down (by decide +kernel)⟩
+  ⟨us 14193 14210 p283.down⟩
 
 def p285 : PLift (Upto 14227) :=
-  ⟨us 14210 14227 p284.down (by decide +kernel)⟩
+  ⟨us 14210 14227 p284.down⟩
 
 def p286 : PLift (Upto 14244) :=
-  ⟨us 14227 14244 p285.down (by decide +kernel)⟩
+  ⟨us 14227 14244 p285.down⟩
 
 def p287 : PLift (Upto 14261) :=
-  ⟨us 14244 14261 p286.down (by decide +kernel)⟩
+  ⟨us 14244 14261 p286.down⟩
 
 def p288 : PLift (Upto 14278) :=
-  ⟨us 14261 14278 p287.down (by decide +kernel)⟩
+  ⟨us 14261 14278 p287.down⟩
 
 def p289 : PLift (Upto 14295) :=
-  ⟨us 14278 14295 p288.down (by decide +kernel)⟩
+  ⟨us 14278 14295 p288.down⟩
 
 def p290 : PLift (Upto 14312) :=
-  ⟨us 14295 14312 p289.down (by decide +kernel)⟩
+  ⟨us 14295 14312 p289.down⟩
 
 def p291 : PLift (Upto 14329) :=
-  ⟨us 14312 14329 p290.down (by decide +kernel)⟩
+  ⟨us 14312 14329 p290.down⟩
 
 def p292 : PLift (Upto 14346) :=
-  ⟨us 14329 14346 p291.down (by decide +kernel)⟩
+  ⟨us 14329 14346 p291.down⟩
 
 def p293 : PLift (Upto 14363) :=
-  ⟨us 14346 14363 p292.down (by decide +kernel)⟩
+  ⟨us 14346 14363 p292.down⟩
 
 def p294 : PLift (Upto 14380) :=
-  ⟨us 14363 14380 p293.down (by decide +kernel)⟩
+  ⟨us 14363 14380 p293.down⟩
 
 def p295 : PLift (Upto 14397) :=
-  ⟨us 14380 14397 p294.down (by decide +kernel)⟩
+  ⟨us 14380 14397 p294.down⟩
 
 def p296 : PLift (Upto 14414) :=
-  ⟨us 14397 14414 p295.down (by decide +kernel)⟩
+  ⟨us 14397 14414 p295.down⟩
 
 def p297 : PLift (Upto 14431) :=
-  ⟨us 14414 14431 p296.down (by decide +kernel)⟩
+  ⟨us 14414 14431 p296.down⟩
 
 def p298 : PLift (Upto 14448) :=
-  ⟨us 14431 14448 p297.down (by decide +kernel)⟩
+  ⟨us 14431 14448 p297.down⟩
 
 def p299 : PLift (Upto 14465) :=
-  ⟨us 14448 14465 p298.down (by decide +kernel)⟩
+  ⟨us 14448 14465 p298.down⟩
 
 def p300 : PLift (Upto 14482) :=
-  ⟨us 14465 14482 p299.down (by decide +kernel)⟩
+  ⟨us 14465 14482 p299.down⟩
 
 def p301 : PLift (Upto 14499) :=
-  ⟨us 14482 14499 p300.down (by decide +kernel)⟩
+  ⟨us 14482 14499 p300.down⟩
 
 def p302 : PLift (Upto 14516) :=
-  ⟨us 14499 14516 p301.down (by decide +kernel)⟩
+  ⟨us 14499 14516 p301.down⟩
 
 def p303 : PLift (Upto 14533) :=
-  ⟨us 14516 14533 p302.down (by decide +kernel)⟩
+  ⟨us 14516 14533 p302.down⟩
 
 def p304 : PLift (Upto 14550) :=
-  ⟨us 14533 14550 p303.down (by decide +kernel)⟩
+  ⟨us 14533 14550 p303.down⟩
 
 def p305 : PLift (Upto 14567) :=
-  ⟨us 14550 14567 p304.down (by decide +kernel)⟩
+  ⟨us 14550 14567 p304.down⟩
 
 def p306 : PLift (Upto 14584) :=
-  ⟨us 14567 14584 p305.down (by decide +kernel)⟩
+  ⟨us 14567 14584 p305.down⟩
 
 def p307 : PLift (Upto 14601) :=
-  ⟨us 14584 14601 p306.down (by decide +kernel)⟩
+  ⟨us 14584 14601 p306.down⟩
 
 def p308 : PLift (Upto 14618) :=
-  ⟨us 14601 14618 p307.down (by decide +kernel)⟩
+  ⟨us 14601 14618 p307.down⟩
 
 def p309 : PLift (Upto 14634) :=
-  ⟨us 14618 14634 p308.down (by decide +kernel)⟩
+  ⟨us 14618 14634 p308.down⟩
 
 def p310 : PLift (Upto 14650) :=
-  ⟨us 14634 14650 p309.down (by decide +kernel)⟩
+  ⟨us 14634 14650 p309.down⟩
 
 def p311 : PLift (Upto 14666) :=
-  ⟨us 14650 14666 p310.down (by decide +kernel)⟩
+  ⟨us 14650 14666 p310.down⟩
 
 def p312 : PLift (Upto 14682) :=
-  ⟨us 14666 14682 p311.down (by decide +kernel)⟩
+  ⟨us 14666 14682 p311.down⟩
 
 def p313 : PLift (Upto 14698) :=
-  ⟨us 14682 14698 p312.down (by decide +kernel)⟩
+  ⟨us 14682 14698 p312.down⟩
 
 def p314 : PLift (Upto 14714) :=
-  ⟨us 14698 14714 p313.down (by decide +kernel)⟩
+  ⟨us 14698 14714 p313.down⟩
 
 def p315 : PLift (Upto 14730) :=
-  ⟨us 14714 14730 p314.down (by decide +kernel)⟩
+  ⟨us 14714 14730 p314.down⟩
 
 def p316 : PLift (Upto 14746) :=
-  ⟨us 14730 14746 p315.down (by decide +kernel)⟩
+  ⟨us 14730 14746 p315.down⟩
 
 def p317 : PLift (Upto 14762) :=
-  ⟨us 14746 14762 p316.down (by decide +kernel)⟩
+  ⟨us 14746 14762 p316.down⟩
 
 def p318 : PLift (Upto 14778) :=
-  ⟨us 14762 14778 p317.down (by decide +kernel)⟩
+  ⟨us 14762 14778 p317.down⟩
 
 def p319 : PLift (Upto 14794) :=
-  ⟨us 14778 14794 p318.down (by decide +kernel)⟩
+  ⟨us 14778 14794 p318.down⟩
 
 def p320 : PLift (Upto 14810) :=
-  ⟨us 14794 14810 p319.down (by decide +kernel)⟩
+  ⟨us 14794 14810 p319.down⟩
 
 def p321 : PLift (Upto 14826) :=
-  ⟨us 14810 14826 p320.down (by decide +kernel)⟩
+  ⟨us 14810 14826 p320.down⟩
 
 def p322 : PLift (Upto 14842) :=
-  ⟨us 14826 14842 p321.down (by decide +kernel)⟩
+  ⟨us 14826 14842 p321.down⟩
 
 def p323 : PLift (Upto 14858) :=
-  ⟨us 14842 14858 p322.down (by decide +kernel)⟩
+  ⟨us 14842 14858 p322.down⟩
 
 def p324 : PLift (Upto 14874) :=
-  ⟨us 14858 14874 p323.down (by decide +kernel)⟩
+  ⟨us 14858 14874 p323.down⟩
 
 def p325 : PLift (Upto 14890) :=
-  ⟨us 14874 14890 p324.down (by decide +kernel)⟩
+  ⟨us 14874 14890 p324.down⟩
 
 def p326 : PLift (Upto 14906) :=
-  ⟨us 14890 14906 p325.down (by decide +kernel)⟩
+  ⟨us 14890 14906 p325.down⟩
 
 def p327 : PLift (Upto 14922) :=
-  ⟨us 14906 14922 p326.down (by decide +kernel)⟩
+  ⟨us 14906 14922 p326.down⟩
 
 def p328 : PLift (Upto 14938) :=
-  ⟨us 14922 14938 p327.down (by decide +kernel)⟩
+  ⟨us 14922 14938 p327.down⟩
 
 def p329 : PLift (Upto 14954) :=
-  ⟨us 14938 14954 p328.down (by decide +kernel)⟩
+  ⟨us 14938 14954 p328.down⟩
 
 def p330 : PLift (Upto 14970) :=
-  ⟨us 14954 14970 p329.down (by decide +kernel)⟩
+  ⟨us 14954 14970 p329.down⟩
 
 def p331 : PLift (Upto 14986) :=
-  ⟨us 14970 14986 p330.down (by decide +kernel)⟩
+  ⟨us 14970 14986 p330.down⟩
 
 def p332 : PLift (Upto 15002) :=
-  ⟨us 14986 15002 p331.down (by decide +kernel)⟩
+  ⟨us 14986 15002 p331.down⟩
 
 def p333 : PLift (Upto 15018) :=
-  ⟨us 15002 15018 p332.down (by decide +kernel)⟩
+  ⟨us 15002 15018 p332.down⟩
 
 def p334 : PLift (Upto 15034) :=
-  ⟨us 15018 15034 p333.down (by decide +kernel)⟩
+  ⟨us 15018 15034 p333.down⟩
 
 def p335 : PLift (Upto 15050) :=
-  ⟨us 15034 15050 p334.down (by decide +kernel)⟩
+  ⟨us 15034 15050 p334.down⟩
 
 def p336 : PLift (Upto 15066) :=
-  ⟨us 15050 15066 p335.down (by decide +kernel)⟩
+  ⟨us 15050 15066 p335.down⟩
 
 def p337 : PLift (Upto 15082) :=
-  ⟨us 15066 15082 p336.down (by decide +kernel)⟩
+  ⟨us 15066 15082 p336.down⟩
 
 def p338 : PLift (Upto 15097) :=
-  ⟨us 15082 15097 p337.down (by decide +kernel)⟩
+  ⟨us 15082 15097 p337.down⟩
 
 def p339 : PLift (Upto 15112) :=
-  ⟨us 15097 15112 p338.down (by decide +kernel)⟩
+  ⟨us 15097 15112 p338.down⟩
 
 def p340 : PLift (Upto 15127) :=
-  ⟨us 15112 15127 p339.down (by decide +kernel)⟩
+  ⟨us 15112 15127 p339.down⟩
 
 def p341 : PLift (Upto 15142) :=
-  ⟨us 15127 15142 p340.down (by decide +kernel)⟩
+  ⟨us 15127 15142 p340.down⟩
 
 def p342 : PLift (Upto 15157) :=
-  ⟨us 15142 15157 p341.down (by decide +kernel)⟩
+  ⟨us 15142 15157 p341.down⟩
 
 def p343 : PLift (Upto 15172) :=
-  ⟨us 15157 15172 p342.down (by decide +kernel)⟩
+  ⟨us 15157 15172 p342.down⟩
 
 def p344 : PLift (Upto 15187) :=
-  ⟨us 15172 15187 p343.down (by decide +kernel)⟩
+  ⟨us 15172 15187 p343.down⟩
 
 def p345 : PLift (Upto 15202) :=
-  ⟨us 15187 15202 p344.down (by decide +kernel)⟩
+  ⟨us 15187 15202 p344.down⟩
 
 def p346 : PLift (Upto 15217) :=
-  ⟨us 15202 15217 p345.down (by decide +kernel)⟩
+  ⟨us 15202 15217 p345.down⟩
 
 def p347 : PLift (Upto 15232) :=
-  ⟨us 15217 15232 p346.down (by decide +kernel)⟩
+  ⟨us 15217 15232 p346.down⟩
 
 def p348 : PLift (Upto 15247) :=
-  ⟨us 15232 15247 p347.down (by decide +kernel)⟩
+  ⟨us 15232 15247 p347.down⟩
 
 def p349 : PLift (Upto 15262) :=
-  ⟨us 15247 15262 p348.down (by decide +kernel)⟩
+  ⟨us 15247 15262 p348.down⟩
 
 def p350 : PLift (Upto 15277) :=
-  ⟨us 15262 15277 p349.down (by decide +kernel)⟩
+  ⟨us 15262 15277 p349.down⟩
 
 def p351 : PLift (Upto 15292) :=
-  ⟨us 15277 15292 p350.down (by decide +kernel)⟩
+  ⟨us 15277 15292 p350.down⟩
 
 def p352 : PLift (Upto 15307) :=
-  ⟨us 15292 15307 p351.down (by decide +kernel)⟩
+  ⟨us 15292 15307 p351.down⟩
 
 def p353 : PLift (Upto 15322) :=
-  ⟨us 15307 15322 p352.down (by decide +kernel)⟩
+  ⟨us 15307 15322 p352.down⟩
 
 def p354 : PLift (Upto 15337) :=
-  ⟨us 15322 15337 p353.down (by decide +kernel)⟩
+  ⟨us 15322 15337 p353.down⟩
 
 def p355 : PLift (Upto 15352) :=
-  ⟨us 15337 15352 p354.down (by decide +kernel)⟩
+  ⟨us 15337 15352 p354.down⟩
 
 def p356 : PLift (Upto 15367) :=
-  ⟨us 15352 15367 p355.down (by decide +kernel)⟩
+  ⟨us 15352 15367 p355.down⟩
 
 def p357 : PLift (Upto 15382) :=
-  ⟨us 15367 15382 p356.down (by decide +kernel)⟩
+  ⟨us 15367 15382 p356.down⟩
 
 def p358 : PLift (Upto 15397) :=
-  ⟨us 15382 15397 p357.down (by decide +kernel)⟩
+  ⟨us 15382 15397 p357.down⟩
 
 def p359 : PLift (Upto 15412) :=
-  ⟨us 15397 15412 p358.down (by decide +kernel)⟩
+  ⟨us 15397 15412 p358.down⟩
 
 def p360 : PLift (Upto 15427) :=
-  ⟨us 15412 15427 p359.down (by decide +kernel)⟩
+  ⟨us 15412 15427 p359.down⟩
 
 def p361 : PLift (Upto 15442) :=
-  ⟨us 15427 15442 p360.down (by decide +kernel)⟩
+  ⟨us 15427 15442 p360.down⟩
 
 def p362 : PLift (Upto 15457) :=
-  ⟨us 15442 15457 p361.down (by decide +kernel)⟩
+  ⟨us 15442 15457 p361.down⟩
 
 def p363 : PLift (Upto 15472) :=
-  ⟨us 15457 15472 p362.down (by decide +kernel)⟩
+  ⟨us 15457 15472 p362.down⟩
 
 def p364 : PLift (Upto 15487) :=
-  ⟨us 15472 15487 p363.down (by decide +kernel)⟩
+  ⟨us 15472 15487 p363.down⟩
 
 def p365 : PLift (Upto 15502) :=
-  ⟨us 15487 15502 p364.down (by decide +kernel)⟩
+  ⟨us 15487 15502 p364.down⟩
 
 def p366 : PLift (Upto 15517) :=
-  ⟨us 15502 15517 p365.down (by decide +kernel)⟩
+  ⟨us 15502 15517 p365.down⟩
 
 def p367 : PLift (Upto 15532) :=
-  ⟨us 15517 15532 p366.down (by decide +kernel)⟩
+  ⟨us 15517 15532 p366.down⟩
 
 def p368 : PLift (Upto 15547) :=
-  ⟨us 15532 15547 p367.down (by decide +kernel)⟩
+  ⟨us 15532 15547 p367.down⟩
 
 def p369 : PLift (Upto 15562) :=
-  ⟨us 15547 15562 p368.down (by decide +kernel)⟩
+  ⟨us 15547 15562 p368.down⟩
 
 def p370 : PLift (Upto 15577) :=
-  ⟨us 15562 15577 p369.down (by decide +kernel)⟩
+  ⟨us 15562 15577 p369.down⟩
 
 def p371 : PLift (Upto 15592) :=
-  ⟨us 15577 15592 p370.down (by decide +kernel)⟩
+  ⟨us 15577 15592 p370.down⟩
 
 def p372 : PLift (Upto 15606) :=
-  ⟨us 15592 15606 p371.down (by decide +kernel)⟩
+  ⟨us 15592 15606 p371.down⟩
 
 def p373 : PLift (Upto 15620) :=
-  ⟨us 15606 15620 p372.down (by decide +kernel)⟩
+  ⟨us 15606 15620 p372.down⟩
 
 def p374 : PLift (Upto 15634) :=
-  ⟨us 15620 15634 p373.down (by decide +kernel)⟩
+  ⟨us 15620 15634 p373.down⟩
 
 def p375 : PLift (Upto 15648) :=
-  ⟨us 15634 15648 p374.down (by decide +kernel)⟩
+  ⟨us 15634 15648 p374.down⟩
 
 theorem allD (m : ℕ) (hm : m < 15648) :
     Nat.count (fun k => Nat.Prime (m ^ 2 + 1 + k)) (2 * m + 1) = tbl m := by
   by_cases h0 : m < 3
-  · interval_cases m
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
+  · interval_cases m <;> decide +kernel
   · exact p375.down m (by omega) hm
 
 theorem pi_sq : ∀ m, m ≤ 15648 → Nat.primeCounting (m ^ 2) = ps m := by

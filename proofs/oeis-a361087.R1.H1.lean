@@ -1,7 +1,11 @@
 import OMAReductions.R_oeis_a361087_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-! Exact upper bounds and attaining hypercube sections in dimensions six and seven.
-The finite certificates use ordinary kernel reduction. Owner: @mikkolaaks0. -/
+The finite certificates use ordinary kernel reduction. Owner: . -/
 
 namespace A361087Det
 open Matrix
@@ -60,8 +64,8 @@ theorem real_bound {n : ℕ} (hn : 0 < n) (M : Matrix (Fin n) (Fin n) ℝ)
   rw [det]
   simpa [← Real.rpow_natCast, ← Real.rpow_mul (Finset.prod_nonneg (fun i _ => he i)), hn'.ne'] using pw
 
-theorem int_bound {n : ℕ} (hn : 0 < n) (M : Matrix (Fin n) (Fin n) ℤ)
-    (h : ∀ i j, M i j = 1 ∨ M i j = -1) : M.det^2 ≤ (n : ℤ)^n := by
+theorem int_bound {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ)
+    (h : ∀ i j, M i j = 1 ∨ M i j = -1) (hn : 0 < n := by decide) : M.det^2 ≤ (n : ℤ)^n := by
   let H : Matrix (Fin n) (Fin n) ℝ := (Int.castRingHom ℝ).mapMatrix M
   have hh (i j) : H i j = 1 ∨ H i j = -1 := by
     rcases h i j with p | p
@@ -76,7 +80,7 @@ theorem int_bound {n : ℕ} (hn : 0 < n) (M : Matrix (Fin n) (Fin n) ℤ)
 theorem profile6 (M : Matrix (Fin 6) (Fin 6) ℤ)
     (h : ∀ i j, M i j = 1 ∨ M i j = -1) : ∃ q : ℤ, M.det = 32*q ∧ |q| ≤ 6 := by
   obtain ⟨q, hq⟩ := divisible (n := 5) M h
-  have hb := int_bound (by decide) M h
+  have hb := int_bound M h
   norm_num [hq] at hb
   refine ⟨q, by simpa using hq, ?_⟩
   rw [abs_le]
@@ -85,7 +89,7 @@ theorem profile6 (M : Matrix (Fin 6) (Fin 6) ℤ)
 theorem profile7 (M : Matrix (Fin 7) (Fin 7) ℤ)
     (h : ∀ i j, M i j = 1 ∨ M i j = -1) : ∃ q : ℤ, M.det = 64*q ∧ |q| ≤ 14 := by
   obtain ⟨q, hq⟩ := divisible (n := 6) M h
-  have hb := int_bound (by decide) M h
+  have hb := int_bound M h
   norm_num [hq] at hb
   refine ⟨q, by simpa using hq, ?_⟩
   rw [abs_le]
@@ -94,7 +98,6 @@ theorem profile7 (M : Matrix (Fin 7) (Fin 7) ℤ)
 end A361087Det
 
 namespace A361087Cert
-
 
 def dot {n : ℕ} (a : Fin n → ℤ) (r : Fin n → Bool) : ℤ :=
   ∑ i, if r i then a i else -a i
@@ -200,7 +203,6 @@ theorem obstruction_of_validates {n : ℕ} (w : Fin n → ℕ) (c K : ℕ)
   rw [input,Bool.and_true] at hh
   exact (list_dot _ _).symm.trans ((mask_spec _ _ (by simp) _).mp hh)
 
-
 def menu6 : List ((Fin 6 → ℤ) × ℕ) := [
     (![0,0,1,1,1,1], 0x1668166816681668),
     (![0,0,0,0,1,1], 0x6666666666666666),
@@ -218,8 +220,6 @@ theorem menu6_sound : ∀ p ∈ menu6, (∃ i, p.1 i ≠ 0) ∧ p.2 = mask (List
 def all6 : Bool :=
   checked (6+1) fun f => checked (f+1) fun e => checked (e+1) fun d => checked (d+1) fun c => checked (c+1) fun b => checked (b+1) fun a => validates [a, b, c, d, e, f] 1 59 menu6
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem certify6 : all6 = true := by decide +kernel
 
 theorem upper6 (w : Fin 6 → ℕ) (c : ℕ) (hm : Monotone w)
@@ -245,7 +245,6 @@ theorem upper6 (w : Fin 6 → ℕ) (c : ℕ) (hm : Monotone w)
   rw [val]
   obtain rfl : c = 1 := by omega
   exact check
-
 
 /-- The bit at 128 times the vertex index plus its positive-coordinate weight is set. -/
 def packed : List ℕ → ℕ
@@ -586,512 +585,272 @@ theorem menu7_sound : ∀ p ∈ menu7, (∃ i, p.1 i ≠ 0) ∧ ∀ j : ℕ, j <
 private def block7 (g f : ℕ) : Bool :=
   checked (f+1) fun e => checked (e+1) fun d => checked (d+1) fun c => checked (c+1) fun b => checked (b+1) fun a => fastValidates [a,b,c,d,e,f,g] 1 203 menu7 && fastValidates [a,b,c,d,e,f,g] 2 203 menu7
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_0_0 : block7 0 0 = true := by decide +kernel
 
 private theorem piece7_0 : checked 1 (block7 0) = true := by simp [checked,sub7_0_0]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_1_0 : block7 1 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_1_1 : block7 1 1 = true := by decide +kernel
 
 private theorem piece7_1 : checked 2 (block7 1) = true := by simp [checked,sub7_1_0,sub7_1_1]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_2_0 : block7 2 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_2_1 : block7 2 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_2_2 : block7 2 2 = true := by decide +kernel
 
 private theorem piece7_2 : checked 3 (block7 2) = true := by simp [checked,sub7_2_0,sub7_2_1,sub7_2_2]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_3_0 : block7 3 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_3_1 : block7 3 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_3_2 : block7 3 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_3_3 : block7 3 3 = true := by decide +kernel
 
 private theorem piece7_3 : checked 4 (block7 3) = true := by simp [checked,sub7_3_0,sub7_3_1,sub7_3_2,sub7_3_3]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_4_0 : block7 4 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_4_1 : block7 4 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_4_2 : block7 4 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_4_3 : block7 4 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_4_4 : block7 4 4 = true := by decide +kernel
 
 private theorem piece7_4 : checked 5 (block7 4) = true := by simp [checked,sub7_4_0,sub7_4_1,sub7_4_2,sub7_4_3,sub7_4_4]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_5_0 : block7 5 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_5_1 : block7 5 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_5_2 : block7 5 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_5_3 : block7 5 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_5_4 : block7 5 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_5_5 : block7 5 5 = true := by decide +kernel
 
 private theorem piece7_5 : checked 6 (block7 5) = true := by simp [checked,sub7_5_0,sub7_5_1,sub7_5_2,sub7_5_3,sub7_5_4,sub7_5_5]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_6_0 : block7 6 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_6_1 : block7 6 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_6_2 : block7 6 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_6_3 : block7 6 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_6_4 : block7 6 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_6_5 : block7 6 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_6_6 : block7 6 6 = true := by decide +kernel
 
 private theorem piece7_6 : checked 7 (block7 6) = true := by simp [checked,sub7_6_0,sub7_6_1,sub7_6_2,sub7_6_3,sub7_6_4,sub7_6_5,sub7_6_6]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_7_0 : block7 7 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_7_1 : block7 7 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_7_2 : block7 7 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_7_3 : block7 7 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_7_4 : block7 7 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_7_5 : block7 7 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_7_6 : block7 7 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_7_7 : block7 7 7 = true := by decide +kernel
 
 private theorem piece7_7 : checked 8 (block7 7) = true := by simp [checked,sub7_7_0,sub7_7_1,sub7_7_2,sub7_7_3,sub7_7_4,sub7_7_5,sub7_7_6,sub7_7_7]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_0 : block7 8 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_1 : block7 8 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_2 : block7 8 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_3 : block7 8 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_4 : block7 8 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_5 : block7 8 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_6 : block7 8 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_7 : block7 8 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_8_8 : block7 8 8 = true := by decide +kernel
 
 private theorem piece7_8 : checked 9 (block7 8) = true := by simp [checked,sub7_8_0,sub7_8_1,sub7_8_2,sub7_8_3,sub7_8_4,sub7_8_5,sub7_8_6,sub7_8_7,sub7_8_8]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_0 : block7 9 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_1 : block7 9 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_2 : block7 9 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_3 : block7 9 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_4 : block7 9 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_5 : block7 9 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_6 : block7 9 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_7 : block7 9 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_8 : block7 9 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_9_9 : block7 9 9 = true := by decide +kernel
 
 private theorem piece7_9 : checked 10 (block7 9) = true := by simp [checked,sub7_9_0,sub7_9_1,sub7_9_2,sub7_9_3,sub7_9_4,sub7_9_5,sub7_9_6,sub7_9_7,sub7_9_8,sub7_9_9]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_0 : block7 10 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_1 : block7 10 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_2 : block7 10 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_3 : block7 10 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_4 : block7 10 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_5 : block7 10 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_6 : block7 10 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_7 : block7 10 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_8 : block7 10 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_9 : block7 10 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_10_10 : block7 10 10 = true := by decide +kernel
 
 private theorem piece7_10 : checked 11 (block7 10) = true := by simp [checked,sub7_10_0,sub7_10_1,sub7_10_2,sub7_10_3,sub7_10_4,sub7_10_5,sub7_10_6,sub7_10_7,sub7_10_8,sub7_10_9,sub7_10_10]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_0 : block7 11 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_1 : block7 11 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_2 : block7 11 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_3 : block7 11 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_4 : block7 11 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_5 : block7 11 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_6 : block7 11 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_7 : block7 11 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_8 : block7 11 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_9 : block7 11 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_10 : block7 11 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_11_11 : block7 11 11 = true := by decide +kernel
 
 private theorem piece7_11 : checked 12 (block7 11) = true := by simp [checked,sub7_11_0,sub7_11_1,sub7_11_2,sub7_11_3,sub7_11_4,sub7_11_5,sub7_11_6,sub7_11_7,sub7_11_8,sub7_11_9,sub7_11_10,sub7_11_11]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_0 : block7 12 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_1 : block7 12 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_2 : block7 12 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_3 : block7 12 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_4 : block7 12 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_5 : block7 12 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_6 : block7 12 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_7 : block7 12 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_8 : block7 12 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_9 : block7 12 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_10 : block7 12 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_11 : block7 12 11 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_12_12 : block7 12 12 = true := by decide +kernel
 
 private theorem piece7_12 : checked 13 (block7 12) = true := by simp [checked,sub7_12_0,sub7_12_1,sub7_12_2,sub7_12_3,sub7_12_4,sub7_12_5,sub7_12_6,sub7_12_7,sub7_12_8,sub7_12_9,sub7_12_10,sub7_12_11,sub7_12_12]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_0 : block7 13 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_1 : block7 13 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_2 : block7 13 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_3 : block7 13 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_4 : block7 13 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_5 : block7 13 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_6 : block7 13 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_7 : block7 13 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_8 : block7 13 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_9 : block7 13 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_10 : block7 13 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_11 : block7 13 11 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_12 : block7 13 12 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_13_13 : block7 13 13 = true := by decide +kernel
 
 private theorem piece7_13 : checked 14 (block7 13) = true := by simp [checked,sub7_13_0,sub7_13_1,sub7_13_2,sub7_13_3,sub7_13_4,sub7_13_5,sub7_13_6,sub7_13_7,sub7_13_8,sub7_13_9,sub7_13_10,sub7_13_11,sub7_13_12,sub7_13_13]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_0 : block7 14 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_1 : block7 14 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_2 : block7 14 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_3 : block7 14 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_4 : block7 14 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_5 : block7 14 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_6 : block7 14 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_7 : block7 14 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_8 : block7 14 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_9 : block7 14 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_10 : block7 14 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_11 : block7 14 11 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_12 : block7 14 12 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_13 : block7 14 13 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 private theorem sub7_14_14 : block7 14 14 = true := by decide +kernel
 
 private theorem piece7_14 : checked 15 (block7 14) = true := by simp [checked,sub7_14_0,sub7_14_1,sub7_14_2,sub7_14_3,sub7_14_4,sub7_14_5,sub7_14_6,sub7_14_7,sub7_14_8,sub7_14_9,sub7_14_10,sub7_14_11,sub7_14_12,sub7_14_13,sub7_14_14]
@@ -1139,7 +898,6 @@ theorem upper7 (w : Fin 7 → ℕ) (c : ℕ) (hm : Monotone w)
   rcases (by omega : c = 1 ∨ c = 2) with rfl | rfl
   · exact h.1
   · exact h.2
-
 
 end A361087Cert
 namespace A361087Bridge
@@ -1305,7 +1063,6 @@ theorem val_upper {n B K : ℕ} {D : ℤ} (hD : D ≠ 0)
   simp only [val, hqQ, mul_ne_zero hdQ hq0Q, if_false, hzQ, mul_div_mul_left _ _ hdQ, div_pow,
     ← Finset.sum_div]
   exact (div_le_iff₀ (sq_pos_of_ne_zero hq0Q)).mpr hnormQ
-
 
 theorem attained6 : ∃ f : Fin 6 × Fin 6 → Bool, val (matOf f) = 59 := by
   let f : Fin 6 × Fin 6 → Bool := fun p => (![23, 26, 28, 38, 41, 48] : Fin 6 → ℕ) p.1 |>.testBit p.2

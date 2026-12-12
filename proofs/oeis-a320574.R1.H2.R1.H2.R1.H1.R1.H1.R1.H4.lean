@@ -16,8 +16,11 @@ import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
--- Credit: @mathceo
 
 noncomputable section
 /-! Arithmetic underlying the exact H2 interval test. This file only imports
@@ -39,16 +42,6 @@ def step (s : State) (a : Nat) : State :=
 def scan : Nat → State
   | 0 => ⟨0,0,0⟩
   | k+1 => step (scan k) (k+1)
-
-def advance (start : Nat) (s : State) : Nat → State
-  | 0 => s
-  | k+1 => step (advance start s k) (start+k+1)
-
-theorem advance_scan (start width : Nat) :
-    advance start (scan start) width = scan (start+width) := by
-  induction width with
-  | zero => rfl
-  | succ w ih => exact congrArg (fun z => step z (start+w+1)) ih
 
 def pattern (L : Nat) : Nat := ((1 <<< (16*L))-1)/65535
 
@@ -90,8 +83,6 @@ end
 noncomputable section
 namespace H2SwapBounds85
 def rows : Array Nat := #[38,30,23,23,40,13,18,13,15,18,3,0,7,0,12,0,0,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 85 85 1 rows = true := by decide +kernel
 end H2SwapBounds85
 end
@@ -99,8 +90,6 @@ end
 noncomputable section
 namespace H2SwapBounds86
 def rows : Array Nat := #[38,38,24,23,19,37,9,19,9,14,13,3,0,7,0,12]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 86 86 1 rows = true := by decide +kernel
 end H2SwapBounds86
 end
@@ -108,8 +97,6 @@ end
 noncomputable section
 namespace H2SwapBounds87
 def rows : Array Nat := #[33,37,35,25,18,19,34,7,15,9,10,13,0,0,4,0,9]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 87 87 1 rows = true := by decide +kernel
 end H2SwapBounds87
 end
@@ -117,8 +104,6 @@ end
 noncomputable section
 namespace H2SwapBounds88
 def rows : Array Nat := #[35,33,33,34,19,19,16,35,4,14,6,11,10,0,0,4,0,10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 88 88 1 rows = true := by decide +kernel
 end H2SwapBounds88
 end
@@ -126,8 +111,6 @@ end
 noncomputable section
 namespace H2SwapBounds89
 def rows : Array Nat := #[32,33,28,34,31,15,13,17,26,5,11,5,8,10,0,0,1,0,6]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 89 89 1 rows = true := by decide +kernel
 end H2SwapBounds89
 end
@@ -135,8 +118,6 @@ end
 noncomputable section
 namespace H2SwapBounds90
 def rows : Array Nat := #[29,31,30,25,31,32,12,14,12,27,0,12,2,7,7,0,0,2,0,7]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 90 90 1 rows = true := by decide +kernel
 end H2SwapBounds90
 end
@@ -144,8 +125,6 @@ end
 noncomputable section
 namespace H2SwapBounds91
 def rows : Array Nat := #[48,30,27,31,19,31,28,12,10,13,21,0,7,3,5,7,0,0,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 91 91 1 rows = true := by decide +kernel
 end H2SwapBounds91
 end
@@ -153,8 +132,6 @@ end
 noncomputable section
 namespace H2SwapBounds92
 def rows : Array Nat := #[32,49,22,28,27,18,26,29,7,11,10,22,0,7,0,5,4,0,0,0,0,4]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 92 92 1 rows = true := by decide +kernel
 end H2SwapBounds92
 end
@@ -162,8 +139,6 @@ end
 noncomputable section
 namespace H2SwapBounds93
 def rows : Array Nat := #[33,31,46,22,18,27,15,26,26,5,6,10,19,0,3,0,1,5,0,0,0,0,1]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 93 93 1 rows = true := by decide +kernel
 end H2SwapBounds93
 end
@@ -171,8 +146,6 @@ end
 noncomputable section
 namespace H2SwapBounds94
 def rows : Array Nat := #[36,34,27,47,19,18,18,15,23,27,0,6,6,19,0,3,0,2,2,0,0,0,0,2]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 94 94 1 rows = true := by decide +kernel
 end H2SwapBounds94
 end
@@ -180,8 +153,6 @@ end
 noncomputable section
 namespace H2SwapBounds95
 def rows : Array Nat := #[37,37,30,28,43,18,15,19,6,24,23,0,2,6,16,0,0,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 95 95 1 rows = true := by decide +kernel
 end H2SwapBounds95
 end
@@ -189,8 +160,6 @@ end
 noncomputable section
 namespace H2SwapBounds96
 def rows : Array Nat := #[48,38,33,29,24,43,13,15,14,6,18,24,0,2,3,16,0,1]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 96 96 1 rows = true := by decide +kernel
 end H2SwapBounds96
 end
@@ -198,8 +167,6 @@ end
 noncomputable section
 namespace H2SwapBounds97
 def rows : Array Nat := #[41,49,32,34,25,23,40,12,12,13,3,19,19,0,0,3,13]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 97 97 1 rows = true := by decide +kernel
 end H2SwapBounds97
 end
@@ -207,8 +174,6 @@ end
 noncomputable section
 namespace H2SwapBounds98
 def rows : Array Nat := #[34,41,41,33,29,22,19,41,7,12,7,3,14,19,0,0,0,14]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 98 98 1 rows = true := by decide +kernel
 end H2SwapBounds98
 end
@@ -216,8 +181,6 @@ end
 noncomputable section
 namespace H2SwapBounds99
 def rows : Array Nat := #[39,26,36,37,27,23,19,14,35,3,9,3,0,10,15,0,0,0,10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 99 100 1 rows = true := by decide +kernel
 end H2SwapBounds99
 end
@@ -225,8 +188,6 @@ end
 noncomputable section
 namespace H2SwapBounds101
 def rows : Array Nat := #[43,33,34,21,31,29,22,20,14,6,31,0,5,0,0,7,10,0,0,0,7]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 101 102 1 rows = true := by decide +kernel
 end H2SwapBounds101
 end
@@ -234,8 +195,6 @@ end
 noncomputable section
 namespace H2SwapBounds103
 def rows : Array Nat := #[39,29,41,35,27,22,27,30,18,17,11,7,27,0,1,1,0,7,7,0,0,0,5]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 103 103 1 rows = true := by decide +kernel
 end H2SwapBounds103
 end
@@ -243,8 +202,6 @@ end
 noncomputable section
 namespace H2SwapBounds104
 def rows : Array Nat := #[38,40,25,40,31,28,13,28,24,19,14,10,4,27,0,2,0,0,4,8,0,0,0,6]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 104 104 1 rows = true := by decide +kernel
 end H2SwapBounds104
 end
@@ -252,8 +209,6 @@ end
 noncomputable section
 namespace H2SwapBounds105
 def rows : Array Nat := #[41,36,37,25,35,32,25,11,20,25,14,15,7,5,23,0,0,0,0,4,5,0,0,0,2]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 105 105 1 rows = true := by decide +kernel
 end H2SwapBounds105
 end
@@ -261,8 +216,6 @@ end
 noncomputable section
 namespace H2SwapBounds106
 def rows : Array Nat := #[46,33,30,31,17,29,26,20,8,17,21,7,11,3,1,20,0,0,0,0,1,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 106 107 1 rows = true := by decide +kernel
 end H2SwapBounds106
 end
@@ -270,8 +223,6 @@ end
 noncomputable section
 namespace H2SwapBounds108
 def rows : Array Nat := #[35,36,42,34,24,29,14,31,24,19,1,18,18,7,7,4,0,21,0,0,0,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 108 108 1 rows = true := by decide +kernel
 end H2SwapBounds108
 end
@@ -279,8 +230,6 @@ end
 noncomputable section
 namespace H2SwapBounds109
 def rows : Array Nat := #[48,29,31,39,31,20,22,7,24,17,13,0,13,14,3,2,0,0,18]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 109 110 1 rows = true := by decide +kernel
 end H2SwapBounds109
 end
@@ -288,8 +237,6 @@ end
 noncomputable section
 namespace H2SwapBounds111
 def rows : Array Nat := #[54,36,45,26,25,32,28,17,18,4,19,11,7,0,10,11,0,0,0,0,15]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 111 112 1 rows = true := by decide +kernel
 end H2SwapBounds111
 end
@@ -297,8 +244,6 @@ end
 noncomputable section
 namespace H2SwapBounds113
 def rows : Array Nat := #[47,41,51,32,41,19,20,30,23,10,15,1,16,8,3,0,7,8,0,0,0,0,11]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 113 114 1 rows = true := by decide +kernel
 end H2SwapBounds113
 end
@@ -306,8 +251,6 @@ end
 noncomputable section
 namespace H2SwapBounds115
 def rows : Array Nat := #[39,29,45,32,45,25,39,17,12,25,21,7,9,0,14,5,1,0,4,5,0,0,0,0,9]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 115 116 1 rows = true := by decide +kernel
 end H2SwapBounds115
 end
@@ -315,8 +258,6 @@ end
 noncomputable section
 namespace H2SwapBounds117
 def rows : Array Nat := #[44,44,35,26,40,26,42,18,33,12,9,22,18,2,6,0,10,1,0,0,1,1,0,0,0,0,6]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 117 118 1 rows = true := by decide +kernel
 end H2SwapBounds117
 end
@@ -324,8 +265,6 @@ end
 noncomputable section
 namespace H2SwapBounds119
 def rows : Array Nat := #[45,43,38,40,31,21,33,24,39,13,29,8,3,19,13,0,3,0,8,0,0,0,0,0,0,0,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 119 120 1 rows = true := by decide +kernel
 end H2SwapBounds119
 end
@@ -333,8 +272,6 @@ end
 noncomputable section
 namespace H2SwapBounds121
 def rows : Array Nat := #[58,34,31,40,29,35,20,18,20,18,27,8,20,5,0,17,5,0,0,0,1]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 121 123 1 rows = true := by decide +kernel
 end H2SwapBounds121
 end
@@ -342,8 +279,6 @@ end
 noncomputable section
 namespace H2SwapBounds124
 def rows : Array Nat := #[38,38,35,54,29,27,23,20,23,18,8,18,9,23,1,18,0,0,10,2]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 124 126 1 rows = true := by decide +kernel
 end H2SwapBounds124
 end
@@ -351,8 +286,6 @@ end
 noncomputable section
 namespace H2SwapBounds127
 def rows : Array Nat := #[49,43,41,32,29,29,46,24,18,19,13,21,5,4,10,5,16,0,11,0,0,8]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 127 129 1 rows = true := by decide +kernel
 end H2SwapBounds127
 end
@@ -360,8 +293,6 @@ end
 noncomputable section
 namespace H2SwapBounds130
 def rows : Array Nat := #[47,42,30,41,31,35,24,21,16,44,16,12,11,9,15,3,0,7,0,11,0,8,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 130 132 1 rows = true := by decide +kernel
 end H2SwapBounds130
 end
@@ -369,8 +300,6 @@ end
 noncomputable section
 namespace H2SwapBounds133
 def rows : Array Nat := #[48,37,49,42,27,25,31,29,26,17,9,12,34,12,3,7,2,11,0,0,0,0,4,0,1,0,0,1]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 133 135 1 rows = true := by decide +kernel
 end H2SwapBounds133
 end
@@ -378,8 +307,6 @@ end
 noncomputable section
 namespace H2SwapBounds136
 def rows : Array Nat := #[64,39,39,38,29,41,30,19,14,23,16,15,10,4,5,27,5,0,0,0,5]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 136 139 1 rows = true := by decide +kernel
 end H2SwapBounds136
 end
@@ -387,8 +314,6 @@ end
 noncomputable section
 namespace H2SwapBounds140
 def rows : Array Nat := #[36,42,35,38,55,30,30,29,13,33,22,9,9,15,9,6,3,0,0,21]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 140 143 1 rows = true := by decide +kernel
 end H2SwapBounds140
 end
@@ -396,8 +321,6 @@ end
 noncomputable section
 namespace H2SwapBounds144
 def rows : Array Nat := #[36,38,39,55,28,34,23,25,46,20,17,22,4,26,11,2,0,8,4,0,0,0,0,14]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 144 147 1 rows = true := by decide +kernel
 end H2SwapBounds144
 end
@@ -405,8 +328,6 @@ end
 noncomputable section
 namespace H2SwapBounds148
 def rows : Array Nat := #[55,43,53,40,28,31,29,45,15,23,17,14,38,13,7,12,0,19,3,0,0,1,0,0,0,0,0,8]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 148 151 1 rows = true := by decide +kernel
 end H2SwapBounds148
 end
@@ -414,8 +335,6 @@ end
 noncomputable section
 namespace H2SwapBounds152
 def rows : Array Nat := #[35,64,34,39,39,24,38,33,15,21,15,37,0,16,4,6,25,4,0,5,0,13,0,0,0,0,0,0,0,0,0,2]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 152 156 1 rows = true := by decide +kernel
 end H2SwapBounds152
 end
@@ -423,8 +342,6 @@ end
 noncomputable section
 namespace H2SwapBounds157
 def rows : Array Nat := #[52,55,46,38,40,27,49,26,25,33,14,30,17,5,5,5,26,0,6,0,0,20,0,0,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 157 161 1 rows = true := by decide +kernel
 end H2SwapBounds157
 end
@@ -432,8 +349,6 @@ end
 noncomputable section
 namespace H2SwapBounds162
 def rows : Array Nat := #[47,69,40,42,22,42,40,36,24,32,7,38,12,18,17,5,17,9,0,0,0,21,0,1,0,0,10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 162 166 1 rows = true := by decide +kernel
 end H2SwapBounds162
 end
@@ -441,8 +356,6 @@ end
 noncomputable section
 namespace H2SwapBounds167
 def rows : Array Nat := #[41,74,39,32,35,32,54,29,27,15,30,27,19,18,18,1,27,1,6,10,0,9,0,0,0,0,11,0,0,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 167 171 1 rows = true := by decide +kernel
 end H2SwapBounds167
 end
@@ -450,8 +363,6 @@ end
 noncomputable section
 namespace H2SwapBounds172
 def rows : Array Nat := #[61,60,40,59,39,24,54,22,15,26,19,35,13,14,0,18,15,8,5,6,0,18,0,0,0,0,2,0,0,0,0,3]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 172 177 1 rows = true := by decide +kernel
 end H2SwapBounds172
 end
@@ -459,8 +370,6 @@ end
 noncomputable section
 namespace H2SwapBounds178
 def rows : Array Nat := #[52,53,56,55,29,34,43,47,23,45,22,13,41,10,2,14,6,23,0,3,0,7,6,0,0,0,0,8]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 178 183 1 rows = true := by decide +kernel
 end H2SwapBounds178
 end
@@ -468,8 +377,6 @@ end
 noncomputable section
 namespace H2SwapBounds184
 def rows : Array Nat := #[49,55,39,66,29,31,31,32,38,34,13,19,19,37,7,32,0,0,25,0,0,4,0,14]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 184 190 1 rows = true := by decide +kernel
 end H2SwapBounds184
 end
@@ -477,8 +384,6 @@ end
 noncomputable section
 namespace H2SwapBounds191
 def rows : Array Nat := #[71,47,51,38,46,45,29,23,33,19,49,13,10,10,17,21,16,0,4,5,21,0,18,0,0,12,0,0,0,0,1]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 191 198 1 rows = true := by decide +kernel
 end H2SwapBounds191
 end
@@ -486,8 +391,6 @@ end
 noncomputable section
 namespace H2SwapBounds199
 def rows : Array Nat := #[85,62,73,78,59,43,60,43,72,46,53,35,41,47,29,24,32,18,47,13,7,9,16,20,15,0,3,3,19,0,18,0,0,11]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 theorem checked : H2SwapIntervalCore.valid 199 200 1 rows = true := by decide +kernel
 end H2SwapBounds199
 end
@@ -598,122 +501,11 @@ def label {n : ℕ} (p : Equiv.Perm (Fin n)) (e : Edge n) : ℤ :=
 
 def colors {n : ℕ} (p : Equiv.Perm (Fin n)) := (edges n).image (label p)
 
-/-- The extra copy of an antipodal edge pays for its singleton half-turn orbit. -/
-def rowFee {n : ℕ} (w : ℕ → ℕ) (e : Edge n) : ℕ :=
-  if e.1.val + e.2.val + 1 = n then 2 * w (gap e.1 e.2) else w (gap e.1 e.2)
-
-def rowBudget (n : ℕ) (w : ℕ → ℕ) := ∑ e : Edge n, rowFee w e
-
-private def cost {n : ℕ} (p : Equiv.Perm (Fin n)) (w : ℕ → ℕ) (e : Edge n) :=
-  rowFee w e + rowFee w (p e.1, p e.2)
-
 private theorem commutes {n : ℕ} {p : Equiv.Perm (Fin n)}
     (h : Fin.revPerm * p * Fin.revPerm = p) (i : Fin n) : p i.rev = (p i).rev := by
   have a := DFunLike.congr_fun h i.rev
   change (p i.rev.rev).rev = p i.rev at a
   simpa only [Fin.rev_rev] using a.symm
-
-private theorem opposite {n : ℕ} (i j : Fin n) :
-    i.val + j.val + 1 = n ↔ j = i.rev := by
-  rw [Fin.ext_iff, Fin.val_rev]
-  have := i.isLt
-  omega
-
-private theorem gap_rev {n : ℕ} (i j : Fin n) : gap j.rev i.rev = gap i j := by
-  unfold gap
-  rw [Fin.val_rev, Fin.val_rev]
-  have := i.isLt
-  have := j.isLt
-  omega
-
-private theorem fee_swap {n : ℕ} (w : ℕ → ℕ) (i j : Fin n) :
-    rowFee w (j,i) = rowFee w (i,j) := by simp [rowFee, gap, Nat.add_comm]
-
-private theorem fee_rev {n : ℕ} (w : ℕ → ℕ) (i j : Fin n) :
-    rowFee w (j.rev,i.rev) = rowFee w (i,j) := by
-  simp only [rowFee, gap_rev, opposite, Fin.rev_rev]
-  by_cases h : j = i.rev <;> simp [h, eq_comm]
-
-private theorem label_rev {n : ℕ} {p : Equiv.Perm (Fin n)}
-    (h : Fin.revPerm * p * Fin.revPerm = p) (i j : Fin n) :
-    label p (j.rev,i.rev) = label p (i,j) := by
-  have rev (a : Fin n) : ((a.rev : ℕ) : ℤ) = (n : ℤ) - 1 - a := by
-    have := a.isLt
-    rw [Fin.val_rev]
-    omega
-  simp only [label, commutes h, rev]
-  ring
-
-private theorem oriented_budget {n : ℕ} (p : Equiv.Perm (Fin n)) (w : ℕ → ℕ) :
-    (∑ e ∈ edges n, cost p w e) ≤ rowBudget n w := by
-  let E := edges n
-  let R := E.image Prod.swap
-  have dis : Disjoint E R := by
-    rw [Finset.disjoint_left]
-    intro e he hr
-    obtain ⟨⟨i,j⟩, h, rfl⟩ := mem_image.mp hr
-    exact (mem_filter.mp he).2.not_gt (mem_filter.mp h).2
-  have same : (∑ e ∈ R, cost p w e) = ∑ e ∈ E, cost p w e := by
-    rw [show R = E.image Prod.swap from rfl, sum_image (fun _ _ _ _ eq => Prod.swap_injective eq)]
-    apply sum_congr rfl
-    rintro ⟨i,j⟩ _
-    simp only [cost, Prod.swap, fee_swap w j i, fee_swap w (p j) (p i)]
-  have le : (∑ e ∈ E ∪ R, cost p w e) ≤ ∑ e : Edge n, cost p w e :=
-    sum_le_sum_of_subset (subset_univ _)
-  rw [sum_union dis, same] at le
-  have perm := (p.prodCongr p).sum_comp (rowFee w)
-  change (∑ e : Edge n, rowFee w (p e.1,p e.2)) = rowBudget n w at perm
-  simp only [cost, sum_add_distrib, perm] at le
-  change (∑ e ∈ E, (rowFee w e + rowFee w (p e.1,p e.2))) ≤ rowBudget n w
-  rw [sum_add_distrib]
-  change _ ≤ (∑ e : Edge n, rowFee w e) + rowBudget n w at le
-  unfold rowBudget at *
-  omega
-
-/-- Sum of the prices of distinct distances in the actual OMA board.
-The kernel checks the budget uniformly in the board size and all weights. -/
-theorem price_bound {n : ℕ} (p : Equiv.Perm (Fin n))
-    (h : Fin.revPerm * p * Fin.revPerm = p) (w : ℕ → ℕ) (price : ℤ → ℕ)
-    (valid : ∀ i j : Fin n, i < j →
-      price (label p (i,j)) ≤ w (gap i j) + w (gap (p i) (p j))) :
-    2 * (∑ d ∈ colors p, price d) ≤ rowBudget n w := by
-  have paid (d : ℤ) (hd : d ∈ colors p) :
-      2 * price d ≤ ∑ e ∈ (edges n).filter (fun e => label p e = d), cost p w e := by
-    obtain ⟨⟨i,j⟩, he, rfl⟩ := mem_image.mp hd
-    have ij : i < j := (mem_filter.mp he).2
-    let S := (edges n).filter (fun e => label p e = label p (i,j))
-    have mem : (i,j) ∈ S := mem_filter.mpr ⟨he,rfl⟩
-    have lower := valid i j ij
-    by_cases anti : j = i.rev
-    · change 2 * price (label p (i,j)) ≤ ∑ e ∈ S, cost p w e
-      have c : cost p w (i,j) = 2*w (gap i j) + 2*w (gap (p i) (p j)) := by
-        simp only [cost,rowFee,opposite,anti,commutes h,if_true]
-      exact (by omega : 2 * price (label p (i,j)) ≤ cost p w (i,j)) |>.trans
-        (single_le_sum (f := cost p w) (fun a _ => Nat.zero_le _) mem)
-    · have mirror : (j.rev,i.rev) ∈ S := mem_filter.mpr
-          ⟨mem_filter.mpr ⟨mem_univ _,Fin.rev_lt_rev.mpr ij⟩,label_rev h i j⟩
-      have ne : (i,j) ≠ (j.rev,i.rev) := fun eq => anti (congrArg Prod.snd eq)
-      have sub : {(i,j),(j.rev,i.rev)} ⊆ S := by
-        intro e he'
-        rcases mem_insert.mp he' with rfl | tail
-        · exact mem
-        · simp only [mem_singleton] at tail
-          exact tail ▸ mirror
-      have two := sum_le_sum_of_subset (f := cost p w) sub
-      rw [sum_insert (by simpa using ne), sum_singleton] at two
-      have mc : cost p w (j.rev,i.rev) = cost p w (i,j) := by
-        simp only [cost,commutes h,fee_rev]
-      rw [mc] at two
-      have pn : p j ≠ (p i).rev := fun eq => anti (p.injective (eq.trans (commutes h i).symm))
-      have c : cost p w (i,j) = w (gap i j) + w (gap (p i) (p j)) := by
-        simp only [cost,rowFee,opposite,anti,pn,if_false]
-      rw [c] at two
-      change 2 * price (label p (i,j)) ≤ ∑ e ∈ S, cost p w e
-      omega
-  have bound := sum_le_sum paid
-  rw [sum_fiberwise_of_maps_to (s := edges n) (t := colors p)
-    (fun e he => mem_image_of_mem (label p) he) (cost p w)] at bound
-  simpa only [two_mul, sum_add_distrib] using bound.trans (oriented_budget p w)
 
 theorem label_eq {n : ℕ} (p : Equiv.Perm (Fin n)) (i j : Fin n) :
     label p (i,j) = ((gap i j ^ 2 + gap (p i) (p j) ^ 2 : ℕ) : ℤ) := by
@@ -725,49 +517,6 @@ theorem label_eq {n : ℕ} (p : Equiv.Perm (Fin n)) (i j : Fin n) :
       rw [e]
   simp only [label, Nat.cast_add, Nat.cast_pow, sq]
 
-/-- A finite certificate consists of a penalty on length labels. Every pair of
-gaps must pay the threshold from its two weights and its label penalty. Only
-the sum of the penalties enters the board-independent upper bound. -/
-theorem certificate_bound {n : ℕ} (p : Equiv.Perm (Fin n))
-    (h : Fin.revPerm * p * Fin.revPerm = p) (w : ℕ → ℕ)
-    (T : ℕ) (penalty : ℤ → ℕ) (bins : Finset ℤ)
-    (supported : ∀ d, d ∉ bins → penalty d = 0)
-    (valid : ∀ a b : Fin n, 0 < a.val → 0 < b.val →
-      T ≤ w a.val + w b.val + penalty ((a.val^2+b.val^2 : ℕ) : ℤ)) :
-    2 * (numD n p * T) ≤ rowBudget n w + 2 * ∑ d ∈ bins, penalty d := by
-  let price (d : ℤ) := T - penalty d
-  have positive (a b : Fin n) (ne : a ≠ b) : 0 < gap a b ∧ gap a b < n := by
-    have va := a.isLt
-    have vb := b.isLt
-    have ve : a.val ≠ b.val := fun eq => ne (Fin.ext eq)
-    unfold gap
-    omega
-  have bound := price_bound p h w price (by
-    intro i j ij
-    have x := positive i j ij.ne
-    have y := positive (p i) (p j) (p.injective.ne ij.ne)
-    have cap := valid ⟨_,x.2⟩ ⟨_,y.2⟩ x.1 y.1
-    dsimp only at cap
-    simp only [price,label_eq]
-    omega)
-  let ds := colors p
-  have cap : ds.card * T ≤ (∑ d ∈ ds, price d) + ∑ d ∈ ds, penalty d := by
-    rw [← sum_add_distrib]
-    have each (d : ℤ) (_ : d ∈ ds) : T ≤ price d + penalty d := by dsimp [price]; omega
-    simpa only [sum_const,smul_eq_mul] using sum_le_sum each
-  have ext : (∑ d ∈ ds, penalty d) ≤ ∑ d ∈ bins, penalty d := by
-    calc
-      _ = ∑ d ∈ ds ∩ bins, penalty d := by
-        symm
-        exact sum_subset inter_subset_left (by
-          intro d hd hn
-          exact supported d (fun hb => hn (mem_inter.mpr ⟨hd,hb⟩)))
-      _ ≤ _ := sum_le_sum_of_subset inter_subset_right
-  change 2 * (ds.card * T) ≤ _
-  change 2 * (∑ d ∈ ds, price d) ≤ _ at bound
-  omega
-
-
 end OMAHalfTurnPrice
 end
 
@@ -776,39 +525,6 @@ namespace H1Exceptional
 
 def gap {n : Nat} (u v : Fin n) : Nat :=
   (u.val - v.val) + (v.val - u.val)
-
-def Fits (N a j c L S : Nat) : Prop :=
-  L + a + c = N ∧ S + j + c = N
-
-theorem recover {N a j c L S : Nat} (h : Fits N a j c L S) :
-    j = a + L - S ∧ c = N - L - a := by
-  obtain ⟨hl, hs⟩ := h
-  constructor <;> omega
-
-theorem orient {N a j c : Nat} (p : Fin (N+1) → Fin (N+1))
-    (hp : ∀ i, p (p i) = i) (aj : a < j)
-    (r s : Fin (N+1)) (mr : p r ≠ r) (ms : p s ≠ s)
-    (old : Fits N a j c (gap r s) (gap (p r) (p s)) ∨
-           Fits N a j c (gap (p r) (p s)) (gap r s)) :
-    ∃ u v : Fin (N+1), p u ≠ u ∧ p v ≠ v ∧ u.val < v.val ∧
-      u.val + (N - v.val) = a + c ∧
-      Fits N a j c (gap u v) (gap (p u) (p v)) := by
-  obtain ⟨u, v, mu, mv, h⟩ : ∃ u v, p u ≠ u ∧ p v ≠ v ∧
-      Fits N a j c (gap u v) (gap (p u) (p v)) := by
-    rcases old with h | h
-    · exact ⟨r, s, mr, ms, h⟩
-    · exact ⟨p r, p s, by simpa only [hp] using Ne.symm mr,
-        by simpa only [hp] using Ne.symm ms, by simpa only [hp] using h⟩
-  have hl := h.1
-  have hs := h.2
-  have pos : 0 < gap u v := by omega
-  unfold gap at pos hl
-  have bu := u.isLt
-  have bv := v.isLt
-  by_cases z : u.val < v.val
-  · exact ⟨u, v, mu, mv, z, by omega, h⟩
-  · exact ⟨v, u, mv, mu, by omega, by omega,
-      by simpa only [gap, Nat.add_comm] using h⟩
 
 end H1Exceptional
 end
@@ -836,27 +552,6 @@ theorem in_row_image {n g : ℕ} (p : Fin n → Fin n) (r s : Fin n)
   · exact sorted r s order hg
   · simpa only [gap, Nat.add_comm] using
       sorted s r (by omega) (by simpa only [gap, Nat.add_comm] using hg)
-
-/-- Each old protected length can be charged to one of the n-g actual
-row pairs of gap g, even when its original witness had column gap g. -/
-theorem old_capacity {n g : ℕ} (p : Fin n → Fin n) (inv : ∀ i, p (p i) = i)
-    (B : Finset ℕ)
-    (protectedLeg : ∀ b ∈ B, ∀ u v : Fin n,
-      gap u v ^ 2 + gap (p u) (p v) ^ 2 = g^2 + b^2 →
-      (gap u v = g ∧ gap (p u) (p v) = b) ∨
-      (gap u v = b ∧ gap (p u) (p v) = g))
-    (old : ∀ b ∈ B, ∃ u v : Fin n,
-      gap u v ^ 2 + gap (p u) (p v) ^ 2 = g^2 + b^2) :
-    B.card ≤ n-g := by
-  classical
-  have sub : B ⊆ (univ : Finset (Fin (n-g))).image (colLeg p g) := by
-    intro b hb
-    obtain ⟨u,v,eq⟩ := old b hb
-    rcases protectedLeg b hb u v eq with ⟨h,k⟩ | ⟨h,k⟩
-    · simpa only [k] using in_row_image p u v h
-    · simpa only [inv, h] using in_row_image p (p u) (p v) k
-  simpa using (card_le_card sub).trans card_image_le
-
 
 /-- A half-turn identifies the row pair starting at i with the one
 starting at n-g-1-i. This also applies to columns of the inverse board. -/
@@ -979,7 +674,6 @@ theorem sum_gains {G J C : Type*} [DecidableEq G] [DecidableEq J] [DecidableEq C
         exact distinct j hj g (mem_filter.mp hg).1 k (mem_filter.mp hk).1
           (mem_filter.mp hg).2 (mem_filter.mp hk).2 eq
 
-
 def legal {n : ℕ} (x y : Fin n) : Prop :=
   x ≠ y ∧ ∀ i : Fin n, (i = x ∨ i = y) → ¬ (i.rev = x ∨ i.rev = y)
 
@@ -1035,156 +729,6 @@ end H2LongRows
 end
 
 noncomputable section
-namespace H2PrimeLegs
-
-private theorem split_prime {p : ℕ} (hp : Nat.Prime p) {u v : ℤ}
-    (h : (p : ℤ) ∣ u*v) : (p : ℤ) ∣ u ∨ (p : ℤ) ∣ v := by
-  simpa only [Int.natCast_dvd, Int.natAbs_mul, hp.dvd_mul] using h
-
-private theorem squares_zero {x y : ℤ} (h : x^2+y^2=0) : x=0 ∧ y=0 := by
-  have hx : x^2=0 := by nlinarith only [h,sq_nonneg x,sq_nonneg y]
-  have hy : y^2=0 := by nlinarith only [h,sq_nonneg x,sq_nonneg y]
-  simpa using And.intro hx hy
-
-private theorem positive_reps {a b c d m : ℤ}
-    (ha : 0< a) (hb : 0< b) (hc : 0< c) (hd : 0< d)
-    (A : a^2+b^2=m) (C : c^2+d^2=m)
-    (divisor : m ∣ a*d-b*c ∨ m ∣ a*d+b*c) :
-    (a=c ∧ b=d) ∨ (a=d ∧ b=c) := by
-  have ad := mul_pos ha hd
-  have bc := mul_pos hb hc
-  have dot_le : a*d+b*c ≤ m := by nlinarith only [A,C,sq_nonneg (a-d),sq_nonneg (b-c)]
-  have hm : 0< m := by omega
-  rcases divisor with hu | hv
-  · have zero := Int.eq_zero_of_abs_lt_dvd hu (abs_lt.mpr (by constructor <;> omega))
-    have det : (a*c+b*d)^2 + (a*d-b*c)^2 = m*m := by
-      calc _ = (a^2+b^2)*(c^2+d^2) := by ring
-           _ = _ := by rw [A,C]
-    rw [zero] at det
-    have prod : (a*c+b*d-m)*(a*c+b*d+m)=0 := by nlinarith only [det]
-    have dot : a*c+b*d=m := by
-      rcases mul_eq_zero.mp prod with h | h
-      · omega
-      · have := mul_pos ha hc
-        have := mul_pos hb hd
-        omega
-    have z := squares_zero (x := a-c) (y := b-d) (by nlinarith only [A,C,dot])
-    exact Or.inl (by omega)
-  · have dot : a*d+b*c=m := by
-      by_contra ne
-      have zero := Int.eq_zero_of_dvd_of_nonneg_of_lt (by omega) (lt_of_le_of_ne dot_le ne) hv
-      omega
-    have z := squares_zero (x := a-d) (y := b-c) (by nlinarith only [A,C,dot])
-    exact Or.inr (by omega)
-
-private theorem product_identity {a b c d m : ℤ} (A : a^2+b^2=m) (C : c^2+d^2=m) :
-    (a*d-b*c)*(a*d+b*c)=m*(d^2-b^2) := by
-  calc _ = (a^2+b^2)*d^2 - b^2*(c^2+d^2) := by ring
-       _ = _ := by rw [A,C]; ring
-
-/-- A prime norm has at most one unordered pair of positive legs. -/
-theorem prime {a b c d p : ℕ} (hp : Nat.Prime p)
-    (ha : 0< a) (hb : 0< b) (hc : 0< c) (hd : 0< d)
-    (A : a^2+b^2=p) (C : c^2+d^2=p) :
-    (a=c ∧ b=d) ∨ (a=d ∧ b=c) := by
-  have A' : (a:ℤ)^2+(b:ℤ)^2=p := by exact_mod_cast A
-  have C' : (c:ℤ)^2+(d:ℤ)^2=p := by exact_mod_cast C
-  have split := split_prime hp ⟨_,product_identity A' C'⟩
-  have eq := positive_reps (by exact_mod_cast ha) (by exact_mod_cast hb)
-    (by exact_mod_cast hc) (by exact_mod_cast hd) A' C' split
-  exact_mod_cast eq
-
-private theorem even_factors {a b c d m : ℤ} (A : a^2+b^2=2*m) (C : c^2+d^2=2*m) :
-    (a*d-b*c)%2=0 ∧ (a*d+b*c)%2=0 := by
-  have square (x : ℤ) : x^2%2 = x%2 := by
-    rw [pow_two,Int.mul_emod]
-    rcases Int.emod_two_eq_zero_or_one x with h | h <;> simp [h]
-  have eqA : (a%2+b%2)%2=0 := by
-    rw [← square a,← square b,← Int.add_emod,A]; omega
-  have eqC : (c%2+d%2)%2=0 := by
-    rw [← square c,← square d,← Int.add_emod,C]; omega
-  rw [Int.sub_emod, Int.add_emod (a*d), Int.mul_emod a, Int.mul_emod b]
-  have bb : b%2 = a%2 := by omega
-  have dd : d%2 = c%2 := by omega
-  rw [bb, dd]
-  rcases Int.emod_two_eq_zero_or_one a with aa | aa <;>
-    rcases Int.emod_two_eq_zero_or_one c with cc | cc <;> simp [aa,cc]
-
-private theorem double_divides {p : ℕ} (odd : p%2=1) {x : ℤ}
-    (hx : x%2=0) (div : (p:ℤ) ∣ x) : 2*(p:ℤ) ∣ x := by
-  obtain ⟨k,rfl⟩ := div
-  have odd' : (p:ℤ)%2=1 := by exact_mod_cast odd
-  rw [Int.mul_emod,odd',one_mul,Int.emod_emod] at hx
-  obtain ⟨l,hl⟩ := Int.dvd_of_emod_eq_zero hx
-  exact ⟨l,by rw [hl]; ring⟩
-
-/-- The odd prime factor in a twice-prime norm also forces uniqueness.
-The determinant and the companion sum are even, so divisibility by p
-lifts to divisibility by the complete norm. -/
-theorem twice_prime {a b c d p : ℕ} (hp : Nat.Prime p) (odd : p%2=1)
-    (ha : 0< a) (hb : 0< b) (hc : 0< c) (hd : 0< d)
-    (A : a^2+b^2=2*p) (C : c^2+d^2=2*p) :
-    (a=c ∧ b=d) ∨ (a=d ∧ b=c) := by
-  have A' : (a:ℤ)^2+(b:ℤ)^2=2*p := by exact_mod_cast A
-  have C' : (c:ℤ)^2+(d:ℤ)^2=2*p := by exact_mod_cast C
-  have prod := product_identity A' C'
-  have split := split_prime hp (u := (a:ℤ)*d-b*c) (v := (a:ℤ)*d+b*c)
-    ⟨2*((d:ℤ)^2-b^2),by rw [prod]; ring⟩
-  have even := even_factors A' C'
-  have eq := positive_reps (by exact_mod_cast ha) (by exact_mod_cast hb)
-    (by exact_mod_cast hc) (by exact_mod_cast hd) A' C'
-    (split.imp (double_divides odd even.1) (double_divides odd even.2))
-  exact_mod_cast eq
-
-
-private theorem mod_four_cases (z : ℕ) : z%4=0 ∨ z%4=1 ∨ z%4=2 ∨ z%4=3 := by omega
-
-/-- Certificate obligation for a surviving entry of the odd-divisor sieve.
-Excluding odd prime factors up to sqrt(2*g^2) suffices; no primality test
-on the norm itself is assumed. -/
-theorem sieve {g b a c : ℕ} (godd : g%2=1) (bp : 0< b) (bg : b< g)
-    (survives : ∀ q : ℕ, Nat.Prime q → q≠2 → q^2 ≤ 2*g^2 → ¬q ∣ g^2+b^2)
-    (ap : 0< a) (cp : 0< c) (eq : a^2+c^2=g^2+b^2) :
-    (a=g ∧ c=b) ∨ (a=b ∧ c=g) := by
-  let m := g^2+b^2
-  have gp : 0< g := by omega
-  have gm : 2 ≤ g := by omega
-  have big : 4< m := by
-    unfold m
-    nlinarith [Nat.mul_self_le_mul_self gm, Nat.mul_self_le_mul_self bp]
-  have lim : m ≤ 2*g^2 := by
-    unfold m
-    nlinarith [Nat.mul_self_le_mul_self bg.le]
-  have primeCore (u : ℕ) (hu : 1< u) (odd : u%2=1) (dv : u∣m) (ub : u≤ m) :
-      Nat.Prime u := by
-    by_contra composite
-    have qp := Nat.minFac_prime (by omega : u≠1)
-    have qd := Nat.minFac_dvd u
-    have ne : u.minFac ≠ 2 := by
-      intro two
-      rw [two] at qd
-      have := Nat.mod_eq_zero_of_dvd qd
-      omega
-    exact survives u.minFac qp ne ((Nat.minFac_sq_le_self (by omega) composite).trans
-      (ub.trans lim)) (dvd_trans qd dv)
-  by_cases even : m%2=0
-  · have g4 : g^2%4=1 := by
-      rw [pow_two,Nat.mul_mod]
-      rcases mod_four_cases g with h | h | h | h <;> simp [h] <;> omega
-    have b4 : b^2%4=0 ∨ b^2%4=1 := by
-      rw [pow_two,Nat.mul_mod]
-      rcases mod_four_cases b with h | h | h | h <;> simp [h]
-    have m4 : m%4=2 := by
-      have e : m%4=(g^2%4+b^2%4)%4 := Nat.add_mod _ _ _
-      omega
-    have half : m=2*(m/2) := by omega
-    have odd : (m/2)%2=1 := by omega
-    have hp := primeCore (m/2) (by omega) odd ⟨2,by omega⟩ (by omega)
-    exact twice_prime hp odd ap cp gp bp (eq.trans half) half
-  · have hp := primeCore m (by omega) (by omega) (dvd_refl _) (le_refl _)
-    exact prime hp ap cp gp bp eq rfl
-
-end H2PrimeLegs
 end
 
 noncomputable section
@@ -1354,7 +898,6 @@ theorem certified {n : ℕ} [NeZero n] (hn : 3 < n)
   · have tc : trials.card ≤ n := (card_le_card (subset_univ trials)).trans (by simp)
     exact (Nat.mul_le_mul_left 3 tc).trans_lt (surplus.trans_le (sum_le_sum counts))
 
-
 /-- A single table works across an interval. Unique representations are
 checked only in the box below Y. The two prefix counts use an X-column
 subinterval containing the anchor, and the budget uses the upper endpoint. -/
@@ -1402,36 +945,6 @@ theorem interval {X Y n : ℕ} [NeZero n] (start : 3 < X) (lo : X ≤ n) (hi : n
     omega
   · rw [total]
     exact (Nat.mul_le_mul_left 3 hi).trans_lt surplus
-
-
-/-- Odd-divisor sieving certifies the uniqueness premise independently of the
-upper coordinate bound. The remaining interval inputs are integer counts. -/
-theorem sieved_interval {X Y n : ℕ} [NeZero n] (start : 3 < X) (lo : X ≤ n) (hi : n ≤ Y)
-    (G : Finset ℕ) (B : ℕ → Finset ℕ) (floor : ℕ → ℕ)
-    (gsmall : ∀ g ∈ G, g < X) (odd : ∀ g ∈ G, g%2=1)
-    (legs : ∀ g ∈ G, ∀ b ∈ B g, 0 < b ∧ b < g)
-    (sieved : ∀ g ∈ G, ∀ b ∈ B g, ∀ q : ℕ, Nat.Prime q → q≠2 →
-      q^2 ≤ 2*g^2 → ¬q ∣ g^2+b^2)
-    (lower : ∀ g ∈ G, ∀ k < X, floor g ≤
-      (((B g).filter (fun b => b ≤ k)).card - 2*((Y-g+1)/2)
-       + (((B g).filter (fun b => b ≤ X-1-k)).card - 2*((Y-g+1)/2))) - 3)
-    (surplus : 3*Y < ∑ g ∈ G, floor g)
-    (p : Equiv.Perm (Fin n)) (turn : Fin.revPerm * p * Fin.revPerm = p) :
-    ∃ x : Fin n, ∃ s : Finset (Fin n), (∀ y ∈ s, legal x y) ∧
-      3*s.card < ∑ y ∈ s, (colors (p * Equiv.swap x y) \ colors p).card := by
-  apply interval start lo hi G B floor gsmall legs _ lower surplus p turn
-  intro g hg b hb a c ap _ cp _ eq
-  obtain ⟨bp,bg⟩ := legs g hg b hb
-  exact H2PrimeLegs.sieve (odd g hg) bp bg (sieved g hg b hb) ap cp eq
-
-
-/-- The conservative floor used in the 201–1,000,000 interval certificate
-fits the half-turn floor even when rounding adds one old length per side. -/
-theorem old_floor_le {L R mid both q excluded : ℕ}
-    (oneSide : mid ≤ max L R) (twoSides : both ≤ L+R) (reserve : 4 ≤ excluded) :
-    max (mid-q) (both-2*q) - (excluded+1) ≤
-      ((L-2*((q+1)/2)) + (R-2*((q+1)/2))) - 3 := by
-  omega
 
 end H2IntervalCertificate
 end
@@ -1568,9 +1081,6 @@ private theorem cut_prefix {X k : ℕ} (m : ℕ) (hk : k< X) :
   constructor
   · rintro ⟨⟨_,bit⟩,le⟩; exact ⟨by omega,bit⟩
   · rintro ⟨lt,bit⟩; exact ⟨⟨by omega,bit⟩,by omega⟩
-
-theorem lengths_le_card {X k : ℕ} (m : ℕ) (hk : k< X) :
-    ((lengths X m).filter (fun b => b≤ k)).card = prefixCount m (k+1) := cut_prefix m hk
 
 private theorem prefix_mono (m : ℕ) {a b : ℕ} (h : a≤ b) : prefixCount m a ≤ prefixCount m b := by
   rw [← prefix_card,← prefix_card]
@@ -1919,8 +1429,8 @@ theorem class_count_fiber {A L : ℕ} (S : Finset ℕ) (r : ℕ) (hr : r<16)
     have e : r+i=d := by omega
     exact ⟨e ▸ ins,⟨d/16,mem_range.mpr (by omega),eq⟩⟩
 
-theorem class_count {A L : ℕ} (S : Finset ℕ) (r : ℕ) (hr : r<16)
-    (bits : ∀ i, A.testBit i=true ↔ i∈S) (bound : ∀ i∈S, i<16*L) (few : S.card<65535) :
+theorem class_count {A L : ℕ} (S : Finset ℕ) (r : ℕ)
+    (bits : ∀ i, A.testBit i=true ↔ i∈S) (bound : ∀ i∈S, i<16*L) (few : S.card<65535) (hr : r<16 := by decide) :
     classWord A L r%65535=(S.filter fun i => i%16=r).card :=
   class_count_fiber S r hr bits bound ((card_le_card (filter_subset _ _)).trans_lt few)
 
@@ -1951,8 +1461,8 @@ theorem four_count {A L : ℕ} (S : Finset ℕ) (bits : ∀ i, A.testBit i=true 
     (bound : ∀ i∈S, i<16*L) (few : S.card<65535)
     (sq : ∀ i∈S, ∃ b : ℕ, b^2=i) : four A L=S.card := by
   unfold four
-  rw [class_count S 0 (by decide) bits bound few,class_count S 1 (by decide) bits bound few,
-    class_count S 4 (by decide) bits bound few,class_count S 9 (by decide) bits bound few]
+  rw [class_count S 0 bits bound few,class_count S 1 bits bound few,
+    class_count S 4 bits bound few,class_count S 9 bits bound few]
   apply partition
   intro i hi
   obtain ⟨b,rfl⟩ := sq i hi
@@ -2362,85 +1872,6 @@ open Finset
 
 variable {X A C : Type*} [LinearOrder A] [DecidableEq C]
 
-def pairs (a : Finset A) := (a ×ˢ a).filter (fun p => p.1 < p.2)
-
-def ties (a : Finset A) (f : A → C) :=
-  (pairs a).filter (fun p => f p.1 = f p.2)
-
-theorem distinct_plus_ties (a : Finset A) (f : A → C) :
-    a.card ≤ (a.image f).card + (ties a f).card := by
-  induction a using Finset.induction_on with
-  | empty => simp
-  | @insert x a hx ih =>
-    have mono : ties a f ⊆ ties (insert x a) f := by
-      intro p h
-      simp only [ties, pairs, mem_filter, mem_product, mem_insert] at *
-      exact ⟨⟨⟨Or.inr h.1.1.1, Or.inr h.1.1.2⟩, h.1.2⟩, h.2⟩
-    rw [card_insert_of_notMem hx, image_insert]
-    by_cases ex : f x ∈ a.image f
-    · rw [insert_eq_of_mem ex]
-      obtain ⟨y, hy, eq⟩ := mem_image.mp ex
-      have hxy : x ≠ y := fun e => hx (e.symm ▸ hy)
-      have strict : ties a f ⊂ ties (insert x a) f := by
-        refine ⟨mono, ?_⟩
-        intro sub
-        rcases lt_or_gt_of_ne hxy with lt | gt
-        · have h := sub (show (x,y) ∈ ties (insert x a) f by simp [ties, pairs, lt, hy, eq])
-          exact hx (mem_product.mp (mem_filter.mp (mem_filter.mp h).1).1).1
-        · have h := sub (show (y,x) ∈ ties (insert x a) f by simp [ties, pairs, gt, hy, eq])
-          exact hx (mem_product.mp (mem_filter.mp (mem_filter.mp h).1).1).2
-      have := card_lt_card strict
-      omega
-    · rw [card_insert_of_notMem ex]
-      have := card_le_card mono
-      omega
-
-private theorem count_by_columns {Y : Type*} (s : Finset X) (t : Finset Y)
-    (p : X → Y → Prop) [DecidableRel' : ∀ x y, Decidable (p x y)]
-    (b : ℕ) (cap : ∀ y ∈ t, (s.filter (fun x => p x y)).card ≤ b) :
-    ∑ x ∈ s, (t.filter (p x)).card ≤ t.card * b := by
-  calc
-    _ = ∑ x ∈ s, ∑ y ∈ t, if p x y then 1 else 0 := by simp
-    _ = ∑ y ∈ t, (s.filter (fun x => p x y)).card := by rw [sum_comm]; simp
-    _ ≤ ∑ _y ∈ t, b := sum_le_sum cap
-    _ = _ := by simp
-
-/-- At a candidate cell x, f x gives the color of each anchor.
-    A fixed anchor sees any one old color at most B times. A fixed pair
-    of anchors ties at most L times. The budget forces four fresh colors. -/
-theorem exists_four (s : Finset X) (a : Finset A) (old : Finset C)
-    (f : X → A → C) (B L : ℕ)
-    (circle : ∀ i ∈ a, ∀ c ∈ old, (s.filter (fun x => f x i = c)).card ≤ B)
-    (line : ∀ p ∈ pairs a, (s.filter (fun x => f x p.1 = f x p.2)).card ≤ L)
-    (budget : 3 * s.card + a.card * (old.card * B) + a.card.choose 2 * L < a.card * s.card) :
-    ∃ x ∈ s, 4 ≤ (a.image (f x) \ old).card := by
-  have oldCap (i : A) (hi : i ∈ a) :
-      (s.filter (fun x => f x i ∈ old)).card ≤ old.card * B := by
-    rw [← sum_card_fiberwise_eq_card_filter s old (fun x => f x i)]
-    exact (sum_le_sum (circle i hi)).trans (by simp)
-  have totalOld := count_by_columns s a (fun x i => f x i ∈ old) (old.card * B) oldCap
-  have totalTies : ∑ x ∈ s, (ties a (f x)).card ≤ a.card.choose 2 * L := by
-    have h := count_by_columns s (pairs a) (fun x p => f x p.1 = f x p.2) L line
-    rw [show (pairs a).card = a.card.choose 2 from card_product_filter_lt] at h
-    exact h
-  by_contra! bad
-  have one (x : X) (hx : x ∈ s) :
-      a.card ≤ 3 + (a.filter (fun i => f x i ∈ old)).card + (ties a (f x)).card := by
-    have hsub : a.image (f x) ∩ old ⊆ (a.filter (fun i => f x i ∈ old)).image (f x) := by
-      intro c hc
-      obtain ⟨hmem, hold⟩ := mem_inter.mp hc
-      obtain ⟨i, hi, eq⟩ := mem_image.mp hmem
-      exact mem_image.mpr ⟨i, mem_filter.mpr ⟨hi, eq.symm ▸ hold⟩, eq⟩
-    have hm := (card_le_card hsub).trans card_image_le
-    have he := card_sdiff_add_card_inter (a.image (f x)) old
-    have hd := distinct_plus_ties a (f x)
-    have hb := bad x hx
-    omega
-  have tot := sum_le_sum one
-  rw [sum_const, smul_eq_mul, sum_add_distrib, sum_add_distrib, sum_const, smul_eq_mul,
-    Nat.mul_comm s.card a.card, Nat.mul_comm s.card 3] at tot
-  omega
-
 end H2Counting
 end
 
@@ -2455,46 +1886,6 @@ def colors {n : ℕ} (σ : Equiv.Perm (Fin n)) : Finset ℤ :=
 
 def view {n : ℕ} (σ : Equiv.Perm (Fin n)) (p : Fin n × Fin n) (i : Fin n) : ℤ :=
   ((p.1 : ℤ) - i)^2 + ((σ p.2 : ℤ) - σ i)^2
-
-/-- Two different anchors can tie at most once in each candidate row. -/
-theorem bisector_unique {n : ℕ} (σ : Equiv.Perm (Fin n)) {x y z i j : Fin n}
-    (hne : i ≠ j) (h : view σ (x,y) i = view σ (x,y) j)
-    (h' : view σ (x,z) i = view σ (x,z) j) : y = z := by
-  dsimp only [view] at h h'
-  have eq : ((σ y : ℤ) - σ z) * ((σ i : ℤ) - σ j) = 0 := by
-    nlinarith only [h, h']
-  rcases mul_eq_zero.mp eq with e | e
-  · apply σ.injective
-    apply Fin.ext
-    exact_mod_cast (sub_eq_zero.mp e)
-  · apply False.elim
-    apply hne
-    apply σ.injective
-    apply Fin.ext
-    exact_mod_cast (sub_eq_zero.mp e)
-
-theorem bisector_bound {n : ℕ} (σ : Equiv.Perm (Fin n))
-    (s : Finset (Fin n × Fin n)) {i j : Fin n} (hne : i ≠ j) :
-    (s.filter (fun p => view σ p i = view σ p j)).card ≤ (s.image Prod.fst).card := by
-  apply card_le_card_of_injOn Prod.fst
-  · intro p hp
-    exact mem_image_of_mem _ (mem_filter.mp hp).1
-  · rintro ⟨x,y⟩ hp ⟨x',z⟩ hq he
-    change x = x' at he
-    subst x'
-    exact Prod.ext rfl (bisector_unique σ hne (mem_filter.mp hp).2 (mem_filter.mp hq).2)
-
-/-- The hypotheses still to be instantiated by the geometry. A cell (x,σ y)
-    is encoded by (x,y). Only old colors seen from the candidate cells matter. -/
-def certificate {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
-  ∃ (s : Finset (Fin n × Fin n)) (a : Finset (Fin n)) (old : Finset ℤ) (B L : ℕ),
-    (∀ p ∈ s, p.1 ≠ p.2 ∧
-      (∀ i : Fin n, (i = p.1 ∨ i = p.2) → ¬ (i.rev = p.1 ∨ i.rev = p.2))) ∧
-    (∀ p ∈ s, ∀ i ∈ a, i ≠ p.1 ∧ i ≠ p.2) ∧
-    (∀ p ∈ s, ∀ i ∈ a, view σ p i ∈ colors σ → view σ p i ∈ old) ∧
-    (∀ i ∈ a, ∀ c ∈ old, (s.filter (fun p => view σ p i = c)).card ≤ B) ∧
-    (s.image Prod.fst).card ≤ L ∧
-    3 * s.card + a.card * (old.card * B) + a.card.choose 2 * L < a.card * s.card
 
 theorem visible {n : ℕ} (σ : Equiv.Perm (Fin n)) (x y i : Fin n)
     (hx : i ≠ x) (hy : i ≠ y) :
@@ -2512,30 +1903,6 @@ theorem visible {n : ℕ} (σ : Equiv.Perm (Fin n)) (x y i : Fin n)
   · refine ⟨(x,i), by simp [h], ?_⟩
     dsimp only [view]
     rw [ex, e]
-
-theorem certified_swap {n : ℕ} (σ : Equiv.Perm (Fin n)) (h : certificate σ) :
-    ∃ x y : Fin n, x ≠ y ∧
-      (∀ i : Fin n, (i = x ∨ i = y) → ¬ (i.rev = x ∨ i.rev = y)) ∧
-      4 ≤ (colors (σ * Equiv.swap x y) \ colors σ).card := by
-  obtain ⟨s, a, old, B, L, good, fixed, cover, circle, line, budget⟩ := h
-  have tiesCap (ij : Fin n × Fin n) (hij : ij ∈ pairs a) :
-      (s.filter (fun p => view σ p ij.1 = view σ p ij.2)).card ≤ L :=
-    (bisector_bound σ s (mem_filter.mp hij).2.ne).trans line
-  obtain ⟨⟨x,y⟩, hv, gain⟩ := exists_four s a old (view σ) B L circle tiesCap budget
-  refine ⟨x, y, (good _ hv).1, (good _ hv).2, gain.trans (card_le_card ?_)⟩
-  intro c hc
-  obtain ⟨hm, hn⟩ := mem_sdiff.mp hc
-  obtain ⟨i, hi, rfl⟩ := mem_image.mp hm
-  obtain ⟨hx, hy⟩ := fixed _ hv i hi
-  exact mem_sdiff.mpr ⟨visible σ x y i hx hy, fun hold => hn (cover _ hv i hi hold)⟩
-
-/-- This is an implication, not an unconditional proof of the target. -/
-theorem to_submitted_step
-    (geometry : ∀ n : ℕ, 6 ≤ n → ∀ σ : Equiv.Perm (Fin n),
-      Fin.revPerm * σ * Fin.revPerm = σ → certificate σ) :
-    OMA.R_oeis_a320574_R1_H2_R1.H2 := by
-  intro n hn σ hσ
-  exact certified_swap σ (geometry n hn σ hσ)
 
 end H2Bridge
 end
@@ -2565,7 +1932,6 @@ theorem of_average {n : ℕ} (σ : Equiv.Perm (Fin n))
     omega
   obtain ⟨y, hy, gain⟩ := hit
   exact ⟨x, y, (legal y hy).1, (legal y hy).2, gain⟩
-
 
 end H2SwapTailCore
 
