@@ -1,0 +1,18 @@
+{
+  "id": "17-of-35-cantor-cycle-entry-conjecture",
+  "title": "17-of-35 Cantor Cycle-Entry Conjecture",
+  "statement": "For each positive integer $n=17q+r$ with $0\\le r<17$, set $T(n)=a_rq+b_r$ using $a=(1, 21, 4, 15, 12, 7, 8, 8, 2, 4, 4, 7, 3, 15, 7, 14, 5)$, $b=(0, 16, 14, 34, 28, 2, 19, 6, 5, 33, 28, 14, 7, 4, 28, 3, 11)$, and zero-based indices. Does every positive starting value have a finite iterate in the cycle $18\\to 37\\to 64\\to 49\\to 31\\to 35\\to 58\\to 30\\to 19\\to 18$?",
+  "why_open": "The designated cycle has least period 9. Exact Codespaces enumeration rules out positive cycles of least period at most 6, and all 1,000,000 tested starts entered the designated cycle. Longer cycles and unbounded trajectories remain open.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/17-of-35-cantor-cycle-entry"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
