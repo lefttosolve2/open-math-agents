@@ -139,10 +139,7 @@ lemma digits (n : ℕ) (hn : 3 ≤ n) (k : ℕ) (hk : k ≤ n) :
     exact decide_eq_decide.mpr (by
       unfold ring; simp only
       constructor
-      · intro hh
-        by_contra hc
-        push_neg at hc
-        exact hh ⟨by omega, by omega, by norm_num, by norm_num, fun h0 => by omega⟩
+      · omega
       · intro hh hr
         rcases hh with hh | ⟨rfl, _⟩
         · omega
@@ -158,14 +155,11 @@ lemma a_closed (n : ℕ) (hn : 3 ≤ n) :
     have hk' := Finset.mem_range.mp hk
     rw [digits n hn k (by omega)]
     by_cases h1 : k + 2 ≤ n
-    · rw [if_pos (decide_eq_true (Or.inl h1)), if_pos h1, if_neg (by omega)]; ring
-    · by_cases h2 : k = n ∧ n % 2 = 1
-      · rw [if_pos (decide_eq_true (Or.inr h2)), if_neg h1, if_pos h2, h2.1]; simp
-      · rw [if_neg (by rw [decide_eq_true_iff]; tauto), if_neg h1, if_neg h2]; ring
+    · grind
+    · grind
   rw [hsum, Finset.sum_add_distrib, Finset.sum_ite, Finset.sum_ite]
   simp only [Finset.sum_const_zero, add_zero, Finset.sum_const, smul_eq_mul, mul_one]
-  have hf1 : (Finset.range (n + 1)).filter (fun k => k + 2 ≤ n) = Finset.range (n - 1) := by
-    ext k; simp only [Finset.mem_filter, Finset.mem_range]; omega
+  have hf1 : (Finset.range (n + 1)).filter (fun k => k + 2 ≤ n) = Finset.range (n - 1) := by grind
   rw [hf1]
   have hgeom : (9 : ℤ) * ∑ k ∈ Finset.range (n - 1), (10 : ℤ) ^ (n - k) = 10 ^ (n + 1) - 100 := by
     have e : ∀ k ∈ Finset.range (n - 1), (10 : ℤ) ^ (n - k) = 100 * 10 ^ (n - 2 - k) := by
@@ -173,10 +167,7 @@ lemma a_closed (n : ℕ) (hn : 3 ≤ n) :
       have hk' := Finset.mem_range.mp hk
       rw [show n - k = (n - 2 - k) + 2 by omega, pow_add]; ring
     rw [Finset.sum_congr rfl e, ← Finset.mul_sum, ← Finset.sum_range_reflect]
-    have e2 : ∀ k ∈ Finset.range (n - 1), (10 : ℤ) ^ (n - 2 - (n - 1 - 1 - k)) = 10 ^ k := by
-      intro k hk
-      have hk' := Finset.mem_range.mp hk
-      rw [show n - 2 - (n - 1 - 1 - k) = k by omega]
+    have e2 : ∀ k ∈ Finset.range (n - 1), (10 : ℤ) ^ (n - 2 - (n - 1 - 1 - k)) = 10 ^ k := by grind
     rw [Finset.sum_congr rfl e2]
     have := geom_sum_mul (10 : ℤ) (n - 1)
     rw [show n + 1 = (n - 1) + 2 by omega, pow_add]
@@ -221,15 +212,7 @@ theorem recurrence (n : ℕ) (hn : 5 < n) :
   have h3 := a_closed (m + 3) (by omega)
   simp only [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega,
     show m + 6 - 3 = m + 3 by omega]
-  have hp : (9 : ℤ) * (a (m + 6) - (10 * a (m + 5) + a (m + 4) - 10 * a (m + 3))) = 0 := by
-    have e : (9 : ℤ) * (a (m + 6) - (10 * a (m + 5) + a (m + 4) - 10 * a (m + 3))) =
-        9 * a (m + 6) - 10 * (9 * a (m + 5)) - 9 * a (m + 4) + 10 * (9 * a (m + 3)) := by ring
-    rw [e, h0, h1, h2, h3]
-    rcases Nat.mod_two_eq_zero_or_one m with h | h
-    · rw [if_neg (by omega), if_pos (by omega), if_neg (by omega), if_pos (by omega)]
-      ring
-    · rw [if_pos (by omega), if_neg (by omega), if_pos (by omega), if_neg (by omega)]
-      ring
+  have hp : (9 : ℤ) * (a (m + 6) - (10 * a (m + 5) + a (m + 4) - 10 * a (m + 3))) = 0 := by grind
   linarith
 
 open PowerSeries in

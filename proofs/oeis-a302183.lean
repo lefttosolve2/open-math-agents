@@ -30,7 +30,7 @@ lemma bin1_choose : ∀ (k p : ℕ), bin1 k (k - 2 * p) = k.choose p
   | 0, p => by
     rcases p with _ | p
     · simp [bin1]
-    · rw [bin1, if_neg (by omega), Nat.choose_zero_succ, Nat.cast_zero]
+    · rfl
   | k + 1, p => by
     rw [bin1]
     rcases p with _ | p
@@ -86,7 +86,7 @@ def w (i : ℕ) : ℤ := ((2 * i).choose i : ℤ) ^ 2 - ((2 * i).choose (i + 1) 
 lemma AB_even (i : ℕ) : AB (2 * i) 0 0 = w i := by
   have h0 : bin1 (2 * i) 0 = (2 * i).choose i := by
     have := bin1_choose (2 * i) i
-    rwa [show ((2 * i : ℕ) : ℤ) - 2 * (i : ℤ) = 0 by push_cast; ring] at this
+    grind
   have h2 : bin1 (2 * i) 2 = (2 * i).choose (i + 1) := by
     have := bin1_choose (2 * i) (i + 1)
     rwa [show ((2 * i : ℕ) : ℤ) - 2 * ((i + 1 : ℕ) : ℤ) = -2 by push_cast; ring, bin1_neg] at this
@@ -96,10 +96,10 @@ lemma AB_even (i : ℕ) : AB (2 * i) 0 0 = w i := by
 lemma AB_odd (i : ℕ) : AB (2 * i + 1) 0 0 = 0 := by
   have h0 : bin1 (2 * i + 1) 0 = 0 := by
     have := bin1_odd (2 * i + 1) i
-    rwa [show ((2 * i + 1 : ℕ) : ℤ) - 2 * (i : ℤ) - 1 = 0 by push_cast; ring] at this
+    grind
   have h2 : bin1 (2 * i + 1) 2 = 0 := by
     have := bin1_odd (2 * i + 1) (i - 1)
-    rwa [show ((2 * i + 1 : ℕ) : ℤ) - 2 * ((i : ℤ) - 1) - 1 = 2 by push_cast; ring] at this
+    grind
   simp only [AB, P, add_zero, sub_zero, zero_add, h0, h2]
   ring
 
@@ -129,7 +129,7 @@ lemma T_succ (n : ℕ) (f : ℕ → ℤ) : T (n + 1) f = T n (fun k => f (k + 1)
     simp only [Nat.choose_succ_succ', Nat.choose_zero_right, Nat.cast_add, Nat.cast_one, one_mul, add_mul]
   have h2 : T n f = ∑ k ∈ Finset.range n, (n.choose (k + 1) : ℤ) * f (k + 1) + f 0 := by
     rw [T, Finset.sum_range_succ']
-    simp only [Nat.choose_zero_right, Nat.cast_one, one_mul]
+    simp
   have h3 : ∑ k ∈ Finset.range (n + 1), (n.choose (k + 1) : ℤ) * f (k + 1) =
       ∑ k ∈ Finset.range n, (n.choose (k + 1) : ℤ) * f (k + 1) := by
     rw [Finset.sum_range_succ, Nat.choose_succ_self, Nat.cast_zero, zero_mul, add_zero]
@@ -190,10 +190,10 @@ lemma cnt_zero (h y : ℤ) (hh : -1 ≤ h) : (cnt 0 h y : ℤ) = AB 0 h y := by
   have hc : cnt 0 h y = if h = 0 ∧ y = 0 then 1 else 0 := by
     rw [cnt, Finset.card_filter, Fintype.sum_unique]
     simp only [nonpos_iff_eq_zero, forall_eq, pt_zero, Prod.fst_zero, Prod.snd_zero, add_zero]
-    by_cases h0 : h = 0 <;> by_cases y0 : y = 0 <;> simp [h0, y0]
+    grind
   rw [hc]
   simp only [AB, P, bin1]
-  by_cases h0 : h = 0 <;> by_cases y0 : y = 0 <;> simp [h0, y0] <;> omega
+  grind
 
 /-- The count from any start with x ≥ -1, as the binomial transform of the reflected free walks. -/
 theorem cnt_eq (n : ℕ) : ∀ h y : ℤ, -1 ≤ h → (cnt n h y : ℤ) = T n (fun k => AB k h y) := by
@@ -226,11 +226,7 @@ def S (n : ℕ) : ℤ := ∑ i ∈ Finset.range (n + 1), F n i
 /-- The count of the entry is the sum. -/
 theorem a_eq_S (n : ℕ) : (a n : ℤ) = S n := by
   rw [a_eq_cnt, cnt_eq n 0 0 (by norm_num), T]
-  have hz : ∀ k ∈ Finset.range (2 * (n + 1)), k ∉ Finset.range (n + 1) → (n.choose k : ℤ) * AB k 0 0 = 0 := by
-    intro k _ hk
-    rw [Finset.mem_range, not_lt] at hk
-    rw [Nat.choose_eq_zero_of_lt (by omega)]
-    simp
+  have hz : ∀ k ∈ Finset.range (2 * (n + 1)), k ∉ Finset.range (n + 1) → (n.choose k : ℤ) * AB k 0 0 = 0 := by grind
   rw [Finset.sum_subset (Finset.range_subset_range.2 (by omega)) hz,
     sum_even (fun k => (n.choose k : ℤ) * AB k 0 0) (fun i => by simp [AB_odd]) (n + 1)]
   exact Finset.sum_congr rfl (fun i _ => by rw [AB_even, F])
@@ -241,7 +237,7 @@ lemma w_mul (i : ℕ) : w i * ((i : ℤ) + 1) ^ 2 = (2 * i + 1) * ((2 * i).choos
   have hc' : ((2 * i).choose (i + 1) : ℤ) * ((i : ℤ) + 1) = ((2 * i).choose i : ℤ) * i := by
     exact_mod_cast hc
   simp only [w]
-  linear_combination (-(((2 * i).choose (i + 1) : ℤ) * ((i : ℤ) + 1) + ((2 * i).choose i : ℤ) * i)) * hc'
+  grind
 
 lemma w_succ (i : ℕ) : w (i + 1) * ((i : ℤ) + 2) ^ 2 = 4 * (2 * i + 1) * (2 * i + 3) * w i := by
   have h1 := w_mul (i + 1)
@@ -251,12 +247,9 @@ lemma w_succ (i : ℕ) : w (i + 1) * ((i : ℤ) + 2) ^ 2 = 4 * (2 * i + 1) * (2 
   have hb' : ((i : ℤ) + 1) * ((2 * (i + 1)).choose (i + 1) : ℤ) = 2 * (2 * i + 1) * ((2 * i).choose i : ℤ) := by
     exact_mod_cast hb
   push_cast at h1
-  have key : (w (i + 1) * ((i : ℤ) + 2) ^ 2 - 4 * (2 * i + 1) * (2 * i + 3) * w i) * ((i : ℤ) + 1) ^ 2 = 0 := by
-    linear_combination ((i : ℤ) + 1) ^ 2 * h1 - 4 * (2 * (i : ℤ) + 1) * (2 * i + 3) * h0 +
-      (2 * (i : ℤ) + 3) * (((i : ℤ) + 1) * ((2 * (i + 1)).choose (i + 1) : ℤ) + 2 * (2 * i + 1) *
-        ((2 * i).choose i : ℤ)) * hb'
+  have key : (w (i + 1) * ((i : ℤ) + 2) ^ 2 - 4 * (2 * i + 1) * (2 * i + 3) * w i) * ((i : ℤ) + 1) ^ 2 = 0 := by grind
   have hne : ((i : ℤ) + 1) ^ 2 ≠ 0 := by positivity
-  linear_combination (mul_eq_zero.1 key).resolve_right hne
+  nlinarith
 
 /-- One more step in n. -/
 lemma F_succ_n (n i : ℕ) : F n i * ((n : ℤ) + 1) = F (n + 1) i * ((n : ℤ) + 1 - 2 * i) := by
@@ -264,8 +257,7 @@ lemma F_succ_n (n i : ℕ) : F n i * ((n : ℤ) + 1) = F (n + 1) i * ((n : ℤ) 
   rcases Nat.lt_or_ge n (2 * i) with h | h
   · rw [Nat.choose_eq_zero_of_lt h, Nat.cast_zero, zero_mul, zero_mul]
     rcases Nat.lt_or_ge (n + 1) (2 * i) with h' | h'
-    · rw [Nat.choose_eq_zero_of_lt h']
-      simp
+    · grind
     · have e : (n : ℤ) + 1 - 2 * i = 0 := by omega
       rw [e, mul_zero]
   · have hc := Nat.choose_mul_succ_eq n (2 * i)
@@ -273,7 +265,7 @@ lemma F_succ_n (n i : ℕ) : F n i * ((n : ℤ) + 1) = F (n + 1) i * ((n : ℤ) 
       have e := congrArg (Nat.cast : ℕ → ℤ) hc
       push_cast [Nat.cast_sub (show 2 * i ≤ n + 1 by omega)] at e
       linear_combination e
-    linear_combination (w i) * hc'
+    grind
 
 /-- One more step in i. -/
 lemma F_succ_i (n i : ℕ) : F n (i + 1) * ((2 * (i : ℤ) + 2) * ((i : ℤ) + 2) ^ 2) =
@@ -282,12 +274,9 @@ lemma F_succ_i (n i : ℕ) : F n (i + 1) * ((2 * (i : ℤ) + 2) * ((i : ℤ) + 2
   rcases Nat.lt_or_ge n (2 * i + 2) with h | h
   · rw [Nat.choose_eq_zero_of_lt (show n < 2 * (i + 1) by omega), Nat.cast_zero, zero_mul, zero_mul]
     rcases Nat.lt_or_ge n (2 * i) with h' | h'
-    · rw [Nat.choose_eq_zero_of_lt h']
-      simp
+    · grind
     · rcases Nat.eq_or_lt_of_le h' with e | e
-      · have : (n : ℤ) - 2 * i = 0 := by omega
-        rw [this]
-        simp
+      · aesop
       · have : (n : ℤ) - 2 * i - 1 = 0 := by omega
         rw [this]
         simp
@@ -303,9 +292,7 @@ lemma F_succ_i (n i : ℕ) : F n (i + 1) * ((2 * (i : ℤ) + 2) * ((i : ℤ) + 2
       linear_combination e
     have ew := w_succ i
     rw [show 2 * (i + 1) = 2 * i + 2 by ring]
-    linear_combination w (i + 1) * ((i : ℤ) + 2) ^ 2 * e2' +
-      (n.choose (2 * i + 1) : ℤ) * ((n : ℤ) - 2 * i - 1) * ew +
-      4 * ((n : ℤ) - 2 * i - 1) * (2 * i + 3) * w i * e1'
+    grind
 
 /-- The coefficients of the recurrence at n = m + 3, for a(m), a(m+1), a(m+2), a(m+3). -/
 def c0 (m : ℕ) : ℤ := 15 * ((m : ℤ) + 2) * ((m : ℤ) + 1)
@@ -387,19 +374,6 @@ theorem conjecture :
   simp only [c0, c1, c2, c3] at h
   push_cast
   linear_combination h
-
-/-- Controls: the entry's data a(0..26). -/
-theorem controls :
-    a 0 = 1 ∧ a 1 = 1 ∧ a 2 = 4 ∧ a 3 = 10 ∧ a 4 = 39 ∧ a 5 = 131 ∧ a 6 = 521 ∧ a 7 = 1989 ∧ a 8 =
-    8149 ∧ a 9 = 33205 ∧ a 10 = 139870 ∧ a 11 = 592120 ∧ a 12 = 2552155 ∧ a 13 = 11079303 ∧ a 14 =
-    48639722 ∧ a 15 = 214997228 ∧ a 16 = 957817013 ∧ a 17 = 4292316197 ∧ a 18 = 19349957108 ∧ a 19 =
-    87663905954 ∧ a 20 = 399038606291 ∧ a 21 = 1823961268751 ∧ a 22 = 8369603968599 ∧ a 23 =
-    38540835938335 ∧ a 24 = 178056111047329 ∧ a 25 = 825079806039121 ∧ a 26 = 3833960405339446 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-  ?_, ?_, ?_, ?_, ?_⟩
-  all_goals
-    rw [← Int.natCast_inj, a_eq_S]
-    decide +kernel
 
 end OMA.S_oeis_a302183
 

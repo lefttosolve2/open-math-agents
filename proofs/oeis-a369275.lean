@@ -28,8 +28,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a369275.main := by
   intro k hk hk1
   obtain ⟨h0, -, h2, -⟩ := hk
   obtain ⟨-, -, -, g3⟩ := hk1
-  have g4 : sin ((k : ℝ) + 4) < sin ((k : ℝ) + 5) := by
-    rw [show ((k : ℝ) + 4) = ((k + 1 : ℕ) : ℝ) + 3 by push_cast; ring,
-      show ((k : ℝ) + 5) = ((k + 1 : ℕ) : ℝ) + 4 by push_cast; ring]
-    exact g3
+  have g4 : sin ((k : ℝ) + 4) < sin ((k : ℝ) + 5) := by grind
   exact A369275aux.key (k : ℝ) h0 h2 g4

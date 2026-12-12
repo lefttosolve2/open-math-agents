@@ -14,13 +14,9 @@ private def assemble {R : Type u} [Ring R] {E B : Type u} [AddCommGroup E] [Modu
   over_add t := by
     have ht : p t.val.1 = p t.val.2 := sub_eq_zero.mp t.property
     change p (t.val.1 + t.val.2 - s (p t.val.1)) = p t.val.1
-    rw [map_sub, map_add, hs, ← ht]; abel
-  over_neg x := by
-    change p (s (p x) + s (p x) - x) = p x
-    rw [map_sub, map_add, hs]; abel
-  left_unit x := by
-    change s (p x) + x - s (p (s (p x))) = x
-    rw [hs]; abel
+    grind
+  over_neg x := by simp_all
+  left_unit x := by simp_all
   right_unit x := by
     change x + s (p x) - s (p x) = x
     abel
@@ -35,10 +31,8 @@ private def assemble {R : Type u} [Ring R] {E B : Type u} [AddCommGroup E] [Modu
   comm t := by
     have ht : p t.val.1 = p t.val.2 := sub_eq_zero.mp t.property
     change t.val.2 + t.val.1 - s (p t.val.2) = t.val.1 + t.val.2 - s (p t.val.1)
-    rw [← ht, add_comm t.val.2 t.val.1]
-  inverse x := by
-    change x + (s (p x) + s (p x) - x) - s (p x) = s (p x)
-    abel
+    grind
+  inverse x := by simp
 
 private def chain {E : ℕ → Type*} [∀ n, AddCommGroup (E n)]
     (s : ∀ n, E n → E (n+1)) (b : E 0) (k : ∀ n, E (n+1)) : ∀ n, E n
@@ -64,22 +58,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_131399.main := by
           change (g.zero (p t.val.1), g.zero (p t.val.1)) =
             (g.zero (p t.val.1), g.zero (p (g.zero (p t.val.1))))
           rw [g.over_zero]
-        have he : t = a + b - c := by
-          apply Subtype.ext
-          change t.val = (t.val.1 + g.zero (p t.val.2) - g.zero (p t.val.1),
-            g.zero (p t.val.1) + t.val.2 - g.zero (p t.val.1))
-          rw [← ht]; apply Prod.ext <;> dsimp <;> abel
+        have he : t = a + b - c := by aesop
         calc
-          g.add t = g.add a + g.add b - g.add c := by conv_lhs => rw [he, map_sub, map_add]
+          g.add t = g.add a + g.add b - g.add c := by grind
           _ = _ := by rw [g.right_unit t.val.1, g.left_unit t.val.2, hc]
       refine ⟨ha, ?_⟩
       intro x
       have h := ha ⟨(x, g.neg x), sub_eq_zero.mpr (g.over_neg x).symm⟩
       rw [g.inverse] at h
       change g.zero (p x) = x + g.neg x - g.zero (p x) at h
-      calc
-        g.neg x = (x + g.neg x - g.zero (p x)) + g.zero (p x) - x := by abel
-        _ = _ := by rw [← h]
+      grind
     · intro s hs
       refine ⟨⟨assemble p s hs, rfl⟩, ?_⟩
       let F : E →ₗ[R] B × p.ker := p.prod ((LinearMap.id - s.comp p).codRestrict p.ker (fun x => by
@@ -108,7 +96,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_131399.main := by
     refine ⟨{ toFun := fun f => ⟨(LinearMap.fst R B K).prod (f.comp (LinearMap.snd R B K)),
                       fun _ => rfl, fun b => by change (b, f 0) = (b, 0); rw [map_zero]⟩
               invFun := fun f => (LinearMap.snd R B L).comp (f.val.comp (LinearMap.inr R B K))
-              left_inv := fun f => by apply LinearMap.ext; intro x; rfl
+              left_inv := fun f => by rfl
               right_inv := ?_ }, fun _ _ => rfl⟩
     intro f
     apply Subtype.ext
