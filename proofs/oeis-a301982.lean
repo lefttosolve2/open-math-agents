@@ -91,7 +91,6 @@ theorem phase_tail {B t x : ℝ} (hB : 0 < B) (ht : 0 < t)
   rw [← root_sq hx0]
   nlinarith [root_cube hx0]
 
-
 end Saddle
 
 open Filter Finset
@@ -134,16 +133,6 @@ theorem global_majorant {a w : ℕ → ℝ} {c : ℝ} (hc : 0 < c) (hw : ∀ n, 
     linarith [le_abs_self (a n / w n)]
   · linarith [(div_le_iff₀ (hw n)).mpr (hN n (Nat.le_of_not_gt hn))]
 
-theorem coefficient_upper {a : ℕ → ℝ} {K B b : ℝ} (hK : 0 < K) (hb : 0 ≤ b)
-    (h : a ~[atTop] model K B b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, a n ≤ C * Real.exp (B*(n:ℝ)^(2/3:ℝ)) := by
-  apply global_majorant (c := 2*K) (by positivity) (fun n => Real.exp_pos _)
-  filter_upwards [coefficient_sandwich hK h, eventually_ge_atTop 1] with n hn hn1
-  have hpow := Real.rpow_le_one_of_one_le_of_nonpos
-    (show (1:ℝ) ≤ n by exact_mod_cast hn1) (neg_nonpos.mpr hb)
-  exact hn.2.trans (mul_le_mul_of_nonneg_right
-    (mul_le_of_le_one_right (by positivity) hpow) (Real.exp_pos _).le)
-
 theorem coefficient_poly_upper {a : ℕ → ℝ} {K B b : ℝ} (hK : 0 < K)
     (h : a ~[atTop] model K B b) :
     ∃ p : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
@@ -160,7 +149,6 @@ theorem coefficient_poly_upper {a : ℕ → ℝ} {K B b : ℝ} (hK : 0 < K)
     a n ≤ _ := hn.2
     _ ≤ (2*K) * ((n:ℝ)+1)^p * Real.exp (B*(n:ℝ)^(2/3:ℝ)) := by gcongr; exact hpow.trans hcmp
     _ = _ := by ring
-
 
 end Saddle
 
@@ -277,7 +265,6 @@ theorem peak_tilt_bound {B t : ℝ} (hB : 0 < B) (ht : 0 < t) (hsmall : t ≤ 1/
   rw [heq, div_le_iff₀ (sq_pos_of_pos h1)]
   nlinarith [mul_le_mul_of_nonneg_left hsq (show 0 ≤ 2*B^3 by positivity),
     mul_nonneg (show 0 ≤ B^3 by positivity) (sq_nonneg t)]
-
 
 end Saddle
 
@@ -504,7 +491,6 @@ theorem eventually_log_sum_lower {a : ℕ → ℝ} {K b B : ℝ} (hK : 0 < K) (h
   dsimp [C] at hC' ⊢
   nlinarith [neg_abs_le (Real.log (K/2)), abs_nonneg b]
 
-
 end Saddle
 
 open Filter
@@ -536,21 +522,12 @@ theorem log_error_of_bounds (L M : ℝ → ℝ)
   · linarith [mul_le_mul_of_nonneg_right hAD hr']
   · linarith [mul_le_mul_of_nonneg_right hCD hr']
 
-/- The two registered exponential rates yield these exact leading Mellin residues. -/
-theorem peak_first (t : ℝ) :
-    peak (((3*Real.pi)^(2/3:ℝ))/2) t = Real.pi^2/(6*t^2) := by
-  unfold peak
-  rw [div_pow, ← Real.rpow_mul_natCast (by positivity : 0 ≤ 3*Real.pi)]
-  norm_num
-  ring
-
 theorem peak_second (t : ℝ) :
     peak (3*Real.pi^(2/3:ℝ)/(2:ℝ)^(5/3:ℝ)) t = Real.pi^2/(8*t^2) := by
   unfold peak
   rw [div_pow,mul_pow,← Real.rpow_mul_natCast Real.pi_pos.le, ← Real.rpow_mul_natCast (by norm_num : 0 ≤ (2:ℝ))]
   norm_num
   ring
-
 
 end Saddle
 
@@ -572,7 +549,6 @@ theorem discrete_saddle {a : ℕ → ℝ} {K B b : ℝ}
   · exact eventually_log_sum_lower hK hB ha ((coefficient_sandwich hK h).mono fun _ hn => hn.1) hs
   · exact eventually_log_sum_upper p hB hC ha hmajor
 
-
 end Saddle
 
 end
@@ -584,7 +560,6 @@ open scoped Asymptotics Topology
 
 namespace UnitaryPartition
 
-
 noncomputable def logCoefficientSeries (a : ℕ → ℕ) (t : ℝ) : ℝ :=
   Real.log (∑' n : ℕ, (a n : ℝ) * Real.exp (-(n:ℝ)*t))
 
@@ -595,7 +570,6 @@ theorem complex_log_remainder {S : ℝ → ℝ} {A : ℝ}
     simpa only [one_div, Real.log_inv, Asymptotics.isBigO_neg_right] using h
   simpa only [Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_pow] using
     (Complex.isBigO_ofReal_left.mpr hr)
-
 
 end UnitaryPartition
 
@@ -638,9 +612,6 @@ theorem second_coefficient_estimates (h : type_of% @OMA.S_oeis_a301982.main) :
 theorem second_coefficient_remainder (h : type_of% @OMA.S_oeis_a301982.main) :
     (fun t : ℝ => (logCoefficientSeries OMA.S_oeis_a301982.a t:ℂ) -
       ((Real.pi^2/8:ℝ):ℂ)/(t:ℂ)^2) =O[𝓝[>] 0] Real.log := (second_coefficient_estimates h).2
-
-theorem second_initial : OMA.S_oeis_a301982.a 0 = 1 := by simp [OMA.S_oeis_a301982.a]
-
 
 end UnitaryPartition
 
@@ -698,9 +669,6 @@ namespace UnitaryCoeff
 
 noncomputable section
 
-def geomFactor (k : ℕ) : PowerSeries ℕ :=
-  PowerSeries.mk fun m ↦ if k ∣ m then 1 else 0
-
 def plusFactor (k : ℕ) : PowerSeries ℕ := 1 + PowerSeries.X ^ k
 
 def row (f : ℕ → PowerSeries ℕ) (u : ℕ → ℕ) (N n : ℕ) : ℕ :=
@@ -727,14 +695,6 @@ private theorem pow_unitBelow {g : PowerSeries ℕ} {k : ℕ} (hg : UnitBelow g 
   induction e with
   | zero => simp
   | succ e ih => rw [pow_succ, coeff_mul_of_unitBelow hg hn, ih]
-
-private theorem geom_unitBelow (k : ℕ) : UnitBelow (geomFactor k) k := by
-  intro i hi
-  by_cases h : i = 0
-  · subst i
-    simp [geomFactor, coeff_one]
-  · have hd : ¬ k ∣ i := fun hi' ↦ (Nat.not_le_of_gt hi) (Nat.le_of_dvd (Nat.pos_of_ne_zero h) hi')
-    simp [geomFactor, coeff_one, h, hd]
 
 private theorem plus_unitBelow (k : ℕ) : UnitBelow (plusFactor k) k := by
   intro i hi
@@ -768,14 +728,8 @@ private theorem row_stable (f : ℕ → PowerSeries ℕ) (u : ℕ → ℕ)
         exact coeff_mul_of_unitBelow (pow_unitBelow (hf (N + 1)) _) (Nat.lt_succ_of_le h) _
       _ = _ := ih
 
-theorem geom_monotone (u : ℕ → ℕ) (n : ℕ) : Monotone (fun N ↦ row geomFactor u N n) :=
-  row_monotone _ _ geom_unitBelow _
-
 theorem plus_monotone (u : ℕ → ℕ) (n : ℕ) : Monotone (fun N ↦ row plusFactor u N n) :=
   row_monotone _ _ plus_unitBelow _
-
-theorem geom_stable (u : ℕ → ℕ) {n N : ℕ} (h : n ≤ N) :
-    row geomFactor u N n = row geomFactor u n n := row_stable _ _ geom_unitBelow h
 
 theorem plus_stable (u : ℕ → ℕ) {n N : ℕ} (h : n ≤ N) :
     row plusFactor u N n = row plusFactor u n n := row_stable _ _ plus_unitBelow h
@@ -800,21 +754,6 @@ section
 open Finset Polynomial
 
 namespace UnitaryRadial
-
-/- Radial evaluation of the divisibility-indicator series, supported on multiples of k. -/
-theorem geom_hasSum {x : ℝ} (hx : 0 ≤ x) (h1 : x < 1) {k : ℕ} (hk : 0 < k) :
-    HasSum (fun n : ℕ ↦
-      ((PowerSeries.coeff n (PowerSeries.mk (fun m : ℕ ↦ if k ∣ m then (1 : ℕ) else 0)) : ℕ) : ℝ) *
-        x ^ n) ((1 - x ^ k)⁻¹) := by
-  let f (n : ℕ) : ℝ := (if k ∣ n then 1 else 0) * x ^ n
-  have hinj : Function.Injective (fun j : ℕ ↦ k * j) := fun _ _ h ↦ Nat.eq_of_mul_eq_mul_left hk h
-  have hzero (n : ℕ) (hn : n ∉ Set.range (fun j : ℕ ↦ k * j)) : f n = 0 := by
-    have hnd : ¬ k ∣ n := fun ⟨j, hj⟩ ↦ hn ⟨j, hj.symm⟩
-    simp [f, hnd]
-  have h : HasSum f ((1 - x ^ k)⁻¹) := (hinj.hasSum_iff hzero).mp (by
-    simpa [f, Function.comp_def, pow_mul] using
-      hasSum_geometric_of_lt_one (pow_nonneg hx k) (pow_lt_one₀ hx h1 hk.ne'))
-  simpa [f, PowerSeries.coeff_mk, apply_ite Nat.cast] using h
 
 /- Radial evaluation of an arbitrary polynomial with natural coefficients. -/
 theorem polynomial_hasSum (p : ℕ[X]) (x : ℝ) :
@@ -865,97 +804,10 @@ end
 
 section
 
-open Finset PowerSeries
-
-namespace UnitaryRadial
-
-noncomputable def natRadialTerm (F : PowerSeries ℕ) (x : ℝ) (n : ℕ) : ℝ :=
-  ((coeff n F : ℕ) : ℝ) * x^n
-
-theorem natRadialTerm_nonneg (F : PowerSeries ℕ) {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
-    0 ≤ natRadialTerm F x n := mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hx _)
-
-theorem hasSum_radial_mul {F G : PowerSeries ℕ} {x a b : ℝ} (hx : 0 ≤ x)
-    (hf : HasSum (natRadialTerm F x) a) (hg : HasSum (natRadialTerm G x) b) :
-    HasSum (natRadialTerm (F*G) x) (a*b) := by
-  have hprod := Summable.mul_of_nonneg hf.summable hg.summable
-    (natRadialTerm_nonneg F hx) (natRadialTerm_nonneg G hx)
-  have heq (n : ℕ) : natRadialTerm (F*G) x n =
-      ∑ p ∈ antidiagonal n, natRadialTerm F x p.1 * natRadialTerm G x p.2 := by
-    simp only [natRadialTerm, coeff_mul, Nat.cast_sum, Nat.cast_mul, sum_mul]
-    apply Finset.sum_congr rfl
-    intro p hp
-    rw [← Finset.HasAntidiagonal.mem_antidiagonal.mp hp, pow_add]
-    ring
-  rw [show natRadialTerm (F*G) x = _ from funext heq]
-  rw [← hf.tsum_eq, ← hg.tsum_eq, hf.summable.tsum_mul_tsum_eq_tsum_sum_antidiagonal
-    hg.summable hprod]
-  exact (summable_sum_mul_antidiagonal_of_summable_mul hprod).hasSum
-
-theorem hasSum_radial_one (x : ℝ) : HasSum (natRadialTerm 1 x) 1 := by
-  convert! (hasSum_ite_eq (0 : ℕ) (1 : ℝ)) using 1
-  funext n
-  by_cases hn : n = 0 <;> simp [natRadialTerm, hn]
-
-theorem hasSum_radial_pow {F : PowerSeries ℕ} {x a : ℝ} (hx : 0 ≤ x)
-    (hf : HasSum (natRadialTerm F x) a) (k : ℕ) :
-    HasSum (natRadialTerm (F^k) x) (a^k) := by
-  induction k with
-  | zero => simpa using hasSum_radial_one x
-  | succ k ih => simpa only [pow_succ] using hasSum_radial_mul hx ih hf
-
-theorem hasSum_radial_prod {ι : Type*} (s : Finset ι) (F : ι → PowerSeries ℕ) (b : ι → ℝ)
-    {x : ℝ} (hx : 0 ≤ x) (hf : ∀ i ∈ s, HasSum (natRadialTerm (F i) x) (b i)) :
-    HasSum (natRadialTerm (∏ i ∈ s, F i) x) (∏ i ∈ s, b i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using hasSum_radial_one x
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact hasSum_radial_mul hx (hf i (mem_insert_self ..))
-      (ih (fun j hj ↦ hf j (mem_insert_of_mem hj)))
-
-
-end UnitaryRadial
-
-end
-
-section
-
-open Finset
-
-namespace UnitaryRadial
-
-theorem finite_minus_hasSum (u : ℕ → ℕ) (N : ℕ) {x : ℝ} (hx : 0 ≤ x) (h1 : x < 1) :
-    HasSum (fun n : ℕ ↦ ((PowerSeries.coeff n
-      (∏ k ∈ Icc 1 N, (PowerSeries.mk (fun m : ℕ ↦ if k ∣ m then (1 : ℕ) else 0))^u k)
-      : ℕ) : ℝ) * x^n) (∏ k ∈ Icc 1 N, ((1-x^k)⁻¹)^u k) := by
-  apply hasSum_radial_prod (Icc 1 N) _ _ hx
-  intro k hk
-  exact hasSum_radial_pow hx (geom_hasSum hx h1 (Finset.mem_Icc.mp hk).1) (u k)
-
-
-end UnitaryRadial
-
-end
-
-section
-
 open Filter Finset
 open scoped Topology
 
 namespace UnitaryRadial
-
-/- The degreewise truncations in the registered A301981 definition evaluate to the
-limit of the finite inverse products inside the unit interval. -/
-theorem minus_hasSum (u : ℕ → ℕ) {x P : ℝ} (hx : 0 ≤ x) (h1 : x < 1)
-    (hP : Tendsto (fun N : ℕ ↦ ∏ k ∈ Icc 1 N, ((1-x^k)⁻¹)^(u k)) atTop (𝓝 P)) :
-    HasSum (fun n : ℕ ↦ ((PowerSeries.coeff n (∏ k ∈ Icc 1 n,
-      (PowerSeries.mk (fun m : ℕ ↦ if k ∣ m then (1 : ℕ) else 0))^(u k)) : ℕ) : ℝ)
-        * x^n) P := by
-  exact hasSum_diagonal_of_tendsto_rows (UnitaryCoeff.row UnitaryCoeff.geomFactor u) hx
-    (UnitaryCoeff.geom_monotone u) (UnitaryCoeff.geom_stable u)
-    (fun N ↦ finite_minus_hasSum u N hx h1) hP
 
 end UnitaryRadial
 
@@ -1027,7 +879,6 @@ theorem hasProd_tendsto_Icc {f : ℕ → ℝ} {P : ℝ} (h : HasProd (fun k => f
   | zero => simp
   | succ N ih => rw [prod_range_succ, prod_Icc_succ_top (by omega), ih]
 
-
 end UnitaryRadial
 
 end
@@ -1087,10 +938,6 @@ theorem summable_term {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht 
   exact (hM.mul_left (Real.exp (-t))).of_nonneg_of_le
     (fun p => term_nonneg u t p.1 p.2) (fun p => term_le_majorant hu ht.le le_rfl p.1 p.2)
 
-theorem summable_norm_term {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht : 0<t) :
-    Summable (fun p : ℕ × ℕ => ‖term u t p.1 p.2‖) := by
-  simpa only [Real.norm_eq_abs, abs_of_nonneg (term_nonneg _ _ _ _)] using summable_term hu ht
-
 /- The same positive constant works for every weight bounded by the square function. -/
 theorem uniform_tsum_term_bound : ∃ C : ℝ, 0 < C ∧
     ∀ (u : ℕ → ℕ), (∀ n, u n ≤ n^2) → ∀ t : ℝ, 1 ≤ t →
@@ -1110,15 +957,6 @@ theorem uniform_tsum_term_bound : ∃ C : ℝ, 0 < C ∧
 
 open Filter Asymptotics
 
-theorem radialLog_isBigO_exp {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) :
-    radialLog u =O[atTop] (fun t : ℝ => Real.exp (-t)) := by
-  obtain ⟨C, _, h⟩ := uniform_tsum_term_bound
-  refine isBigO_iff.mpr ⟨C, ?_⟩
-  filter_upwards [eventually_ge_atTop (1:ℝ)] with t ht
-  have hp : 0 ≤ radialLog u t := tsum_nonneg (fun p => term_nonneg u t p.1 p.2)
-  rw [Real.norm_of_nonneg hp, Real.norm_of_nonneg (Real.exp_pos _).le]
-  exact h u hu t ht
-
 end UnitaryRadial
 
 end
@@ -1137,22 +975,6 @@ theorem hasSum_minus_logs {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} 
 theorem hasProd_minus {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht : 0<t) :
     HasProd (minusFactor u t) (Real.exp (radialLog u t)) :=
   Real.hasProd_of_hasSum_log (minusFactor_pos u ht) (hasSum_minus_logs hu ht)
-
-theorem log_tprod_minus {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht : 0<t) :
-    Real.log (∏' k, minusFactor u t k) = radialLog u t := by
-  rw [(hasProd_minus hu ht).tprod_eq, Real.log_exp]
-
-theorem radialLog_eq_iterated {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht : 0<t) :
-    radialLog u t = ∑' k, ∑' j, term u t k j :=
-  (summable_term hu ht).tsum_prod' (fun k => (hasSum_row u ht k).summable)
-
-theorem tendsto_minus_Icc {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht : 0<t) :
-    Tendsto (fun N : ℕ => ∏ k ∈ Icc 1 N, ((1-(Real.exp (-t))^k)⁻¹)^(u k)) atTop
-      (𝓝 (Real.exp (radialLog u t))) := by
-  apply hasProd_tendsto_Icc
-  simp only [exp_neg_pow]
-  exact hasProd_minus hu ht
-
 
 end UnitaryRadial
 
@@ -1188,13 +1010,6 @@ theorem hasProd_plus_of_minus {u : ℕ → ℕ} {t : ℝ} (ht : 0 < t)
     HasProd (plusFactor u t) (Real.exp (radialLog u t - radialLog u (2*t))) := by
   rw [Real.exp_sub]
   exact (h₁.div₀ h₂ (Real.exp_pos _).ne').congr_fun (plusFactor_identity u ht)
-
-theorem log_tprod_plus_of_minus {u : ℕ → ℕ} {t : ℝ} (ht : 0 < t)
-    (h₁ : HasProd (minusFactor u t) (Real.exp (radialLog u t)))
-    (h₂ : HasProd (minusFactor u (2*t)) (Real.exp (radialLog u (2*t)))) :
-    Real.log (∏' k, plusFactor u t k) = radialLog u t - radialLog u (2*t) := by
-  rw [(hasProd_plus_of_minus ht h₁ h₂).tprod_eq, Real.log_exp]
-
 
 end UnitaryRadial
 
@@ -1271,17 +1086,12 @@ theorem hasProd_plus {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht :
     HasProd (plusFactor u t) (Real.exp (radialLog u t-radialLog u (2*t))) :=
   hasProd_plus_of_minus ht (hasProd_minus hu ht) (hasProd_minus hu (by positivity))
 
-theorem log_tprod_plus {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht : 0<t) :
-    Real.log (∏' k, plusFactor u t k) = radialLog u t-radialLog u (2*t) := by
-  rw [(hasProd_plus hu ht).tprod_eq, Real.log_exp]
-
 theorem tendsto_plus_Icc {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2) {t : ℝ} (ht : 0<t) :
     Tendsto (fun N : ℕ => ∏ k ∈ Icc 1 N, (1+(Real.exp (-t))^k)^(u k)) atTop
       (𝓝 (Real.exp (radialLog u t-radialLog u (2*t)))) := by
   apply hasProd_tendsto_Icc
   simp only [exp_neg_pow]
   exact hasProd_plus hu ht
-
 
 end UnitaryRadial
 
@@ -1405,10 +1215,6 @@ theorem unitarySigma_le_sq (n : ℕ) : unitarySigma n ≤ n^2 := by
        _ = d.card*n := by simp
        _ ≤ n^2 := by simpa [pow_two] using Nat.mul_le_mul_right n hcard
 
-theorem unitarySigma_def (n : ℕ) : unitarySigma n =
-    ∑ d ∈ n.divisors.filter (fun d ↦ Nat.Coprime d (n/d)), d := rfl
-
-
 end UnitaryPartitions
 
 end
@@ -1440,7 +1246,6 @@ theorem native_plus_log_eq {t : ℝ} (ht : 0 < t) :
     Real.log (∑' n : ℕ, (OMA.S_oeis_a301982.a n : ℝ) * Real.exp (-(n:ℝ)*t)) =
       radialLog (fun n ↦ unitarySigma n) t - radialLog (fun n ↦ unitarySigma n) (2*t) := by
   rw [(native_plus_exp_hasSum ht).tsum_eq, Real.log_exp]
-
 
 end UnitaryPartition
 
@@ -1509,7 +1314,6 @@ theorem mellin_of_log_coefficients (u : ArithmeticFunction ℂ) (L : ℝ → ℂ
   rw [LSeries.term_of_ne_zero' hs0]
   simp [c,mul_div_assoc]
 
-
 end UnitaryPartition
 
 end
@@ -1577,7 +1381,6 @@ theorem hasSum_radialLog_coefficients {u : ℕ → ℕ} {uC : ArithmeticFunction
       (UnitaryRadial.radialLog u t : ℂ) :=
   hasSum_radialLog_regroup huC (UnitaryRadial.summable_term hu ht).hasSum
 
-
 end UnitaryPartition
 
 end
@@ -1618,7 +1421,6 @@ theorem hasSum_sigma_one (s : ℂ) (hs : 2 < s.re) :
   rw [← ArithmeticFunction.zeta_mul_pow_eq_sigma, ArithmeticFunction.natCoe_mul]
   apply ArithmeticFunction.LSeriesHasSum_mul _ (hasSum_pow_one s hs)
   exact ArithmeticFunction.LSeriesHasSum_zeta (by linarith)
-
 
 end UnitaryPartition
 
@@ -1675,7 +1477,6 @@ theorem lseries_unitary_mul_zeta {s : ℂ} (hs : 3 < s.re) :
   rw [complex_convolution] at hcon
   exact (mul_comm ..).trans hcon.LSeries_eq.symm
 
-
 end UnitaryPartitions
 
 end
@@ -1700,7 +1501,6 @@ theorem unitary_mellin_far (s : ℂ) (hs : 3 < s.re) :
   change mellin L s * _ = _
   rw [h]
   linear_combination (Gamma s * riemannZeta (s+1)) * hdir
-
 
 end UnitaryPartition
 
@@ -1755,7 +1555,6 @@ theorem mellin_sub_double_zeta_far {L : ℝ → ℂ} {s : ℂ} (hs : 3 < s.re)
     · exact riemannZeta_ne_zero_of_one_lt_re (by linarith)
   · exact riemannZeta_ne_zero_of_one_lt_re (by simp [Complex.sub_re]; linarith)
 
-
 end UnitaryPartition
 
 end
@@ -1770,12 +1569,6 @@ namespace UnitaryRadial
 variable {u : ℕ → ℕ} (hu : ∀ n, u n ≤ n^2)
 include hu
 
-/- The ordinary logarithm defines a locally integrable Mellin kernel. -/
-theorem locallyIntegrableOn_log :
-    LocallyIntegrableOn (fun t : ℝ ↦ (radialLog u t : ℂ)) (Ioi 0) :=
-  (Complex.continuous_ofReal.comp_continuousOn (continuousOn_radialLog hu)).locallyIntegrableOn
-    measurableSet_Ioi
-
 /- Replacing the ordinary Euler factors by distinct-part factors subtracts the
 ordinary logarithm at twice the radius. -/
 theorem locallyIntegrableOn_log_sub_double :
@@ -1784,16 +1577,11 @@ theorem locallyIntegrableOn_log_sub_double :
     (Complex.continuous_ofReal.comp_continuousOn (radialLog_sub_double_continuousOn hu)
       ).locallyIntegrableOn measurableSet_Ioi
 
-theorem isBigO_log :
-    (fun t : ℝ ↦ (radialLog u t : ℂ)) =O[atTop] (fun t ↦ Real.exp (-t)) :=
-  Complex.isBigO_ofReal_left.mpr (radialLog_isBigO_exp hu)
-
 theorem isBigO_log_sub_double :
     (fun t : ℝ ↦ (radialLog u t : ℂ) - (radialLog u (2*t) : ℂ)) =O[atTop]
       (fun t ↦ Real.exp (-t)) := by
   simpa only [Complex.ofReal_sub] using
     Complex.isBigO_ofReal_left.mpr (radialLog_sub_double_isBigO_exp hu)
-
 
 end UnitaryRadial
 
@@ -1839,7 +1627,6 @@ theorem no_midpoint_propagation
   obtain ⟨n,hn⟩ := (limit.eventually riemannZeta_eventually_ne_zero_nhds_one).exists
   exact hn (all n).2.2.2
 
-
 /- The functional equation and the Euler product rule out nonreal
 zeros at negative real parts. -/
 theorem zeta_ne_zero_negative_nonreal {w : ℂ} (hr : w.re<0) (hi : w.im≠0) :
@@ -1879,7 +1666,6 @@ theorem exists_mellin_obstruction
   · simp only [Complex.add_re,Complex.one_re];linarith
   · simp only [Complex.sub_re,Complex.one_re];linarith
   · simpa only [Complex.sub_im,Complex.one_im,sub_zero] using hsi
-
 
 end UnitaryPartition
 
@@ -1926,16 +1712,6 @@ theorem eq_of_nonreal_continuation {f g : ℂ → ℂ} {R : ℝ}
     exact hfar z hz
   exact hfU.eqOn_of_preconnected_of_eventuallyEq hgU cv.isPreconnected zU he ⟨hs,rfl⟩
 
-/- A right-half-plane identity cannot extend holomorphically across an uncancelled zero. -/
-theorem no_holomorphic_quotient {H D P : ℂ → ℂ} {R : ℝ}
-    (hHD : ∀ s : ℂ, 0 < s.re → s.im ≠ 0 → AnalyticAt ℂ (fun z => H z * D z) s)
-    (hP : ∀ s : ℂ, 0 < s.re → s.im ≠ 0 → AnalyticAt ℂ P s)
-    (hfar : ∀ s : ℂ, R < s.re → H s * D s = P s)
-    (hz : ∃ s : ℂ, 0 < s.re ∧ s.im ≠ 0 ∧ D s = 0 ∧ P s ≠ 0) : False := by
-  obtain ⟨s,hs,hi,hd,hp⟩ := hz
-  have he := eq_of_nonreal_continuation hHD hP hfar s hs hi
-  exact hp (by simpa [hd] using he.symm)
-
 /- The Mellin remainder only needs to be holomorphic to the right of an arbitrary
 nonnegative abscissa b strictly to the left of the obstruction. -/
 theorem eq_of_nonreal_continuation_above {f g : ℂ → ℂ} {R b : ℝ} (hb : 0 ≤ b)
@@ -1955,7 +1731,6 @@ theorem eq_of_nonreal_continuation_above {f g : ℂ → ℂ} {R b : ℝ} (hb : 0
     (fun z hz him => (hg (T z) (hdom z hz) (by simpa [T] using him)).comp (hT z))
     hfar' (s-(b:ℂ)) (by simpa using sub_pos.mpr hs) (by simpa using hi)
   simpa [Function.comp_def, T] using he
-
 
 end UnitaryPartition
 
@@ -2023,7 +1798,6 @@ theorem mellin_continuation_of_power_remainder (L : ℝ → ℂ) (A : ℂ) (b : 
   have hadd := (hasMellin_add hc.1 hr).2
   simpa only [R,add_sub_cancel, hc.2] using hadd
 
-
 /- A logarithmic radial remainder gives the same continuation for every positive cutoff b. -/
 theorem mellin_continuation_of_log_remainder (L : ℝ → ℂ) (A : ℂ) (b : ℝ) (hb : 0 < b)
     (hlocal : LocallyIntegrableOn L (Ioi 0))
@@ -2033,7 +1807,6 @@ theorem mellin_continuation_of_log_remainder (L : ℝ → ℂ) (A : ℂ) (b : �
       ∀ s : ℂ, max b 2 < s.re → mellin L s = A/(s-2) + H s :=
   mellin_continuation_of_power_remainder L A b hlocal htop
     (hrem.trans (isLittleO_log_rpow_nhdsGT_zero (neg_lt_zero.mpr hb)).isBigO)
-
 
 end UnitaryPartition
 
@@ -2076,7 +1849,6 @@ theorem incompatible_mellin_identity {L : ℝ → ℂ} {A : ℂ} {D P : ℂ → 
   obtain ⟨s,hs,hi,hd,hp⟩ := hz
   have hh := eq_of_nonreal_continuation_above (by norm_num : (0:ℝ)≤1/2) ha hP he s hs hi
   exact hp (by simpa only [F,hd,mul_zero] using hh.symm)
-
 
 end UnitaryPartition
 
@@ -2201,25 +1973,6 @@ lemma abs_hardyZ_eq_abs_zeta (t : ℝ) : ‖hardyZ t‖ = ‖riemannZeta (1/2 + 
   rw [norm_ne_zero_iff]
   exact Gammaℝ_ne_zero_of_re_pos hs_re
 
-/- `Z t` is an even function. -/
-lemma hardyZ_even (t : ℝ) : hardyZ (-t) = hardyZ t := by
-  unfold hardyZ
-  push_cast
-  have H_num : completedRiemannZeta (1/2 + -(t:ℂ) * I) = completedRiemannZeta (1/2 + t * I) := by
-    have H : 1/2 + -(t:ℂ) * I = 1 - (1/2 + (t:ℂ) * I) := by ring
-    rw [H, completedRiemannZeta_one_sub]
-  rw [H_num]
-  congr 1
-  congr 1
-  have H_den : 1/4 + -(t:ℂ) / 2 * I = conj (1/4 + (t:ℂ) / 2 * I) := by
-    apply Complex.ext_iff.mpr
-    constructor
-    · rw [Complex.conj_re]
-      simp
-    · rw [Complex.conj_im]
-      simp; ring
-  rw [H_den, Gamma_conj, Complex.norm_conj]
-
 /- `Z t` is zero if and only if `ζ(1/2 + it)` is zero. -/
 lemma hardyZ_zero_iff (t : ℝ) : hardyZ t = 0 ↔ riemannZeta (1/2 + t * I) = 0 := by
   have h1 : hardyZ t = 0 ↔ ‖hardyZ t‖ = 0 := norm_eq_zero.symm
@@ -2312,18 +2065,6 @@ lemma hardyZReal_eq_hardyZ (t : ℝ) : (hardyZReal t : ℂ) = hardyZ t := by
   obtain ⟨r, hr⟩ := hardyZ_is_real t
   unfold hardyZReal
   rw [hr, Complex.ofReal_re]
-
-/- The real-valued Z has the same magnitude as `ζ(1/2 + it)`. -/
-lemma abs_hardyZReal_eq_abs_zeta (t : ℝ) :
-    |hardyZReal t| = ‖riemannZeta (1/2 + t * I)‖ := by
-  rw [← abs_hardyZ_eq_abs_zeta t, ← hardyZReal_eq_hardyZ t, Complex.norm_real,
-    Real.norm_eq_abs]
-
-/- `hardyZReal` is even. -/
-lemma hardyZReal_even (t : ℝ) : hardyZReal (-t) = hardyZReal t := by
-  have h : (hardyZReal (-t) : ℂ) = (hardyZReal t : ℂ) := by
-    rw [hardyZReal_eq_hardyZ, hardyZReal_eq_hardyZ, hardyZ_even]
-  exact_mod_cast h
 
 /- `hardyZReal t = 0` iff `ζ(1/2 + it) = 0`. -/
 lemma hardyZReal_zero_iff (t : ℝ) :
@@ -3677,12 +3418,6 @@ reduced the Davenport-Heilbronn theorem to two interval inequalities about
 real elementary functions that evaluation is made of, on the `Interval`
 layer of `ZetaLean/Rigor.lean`:
 
-* `Interval.exp1`, certified `exp` on intervals inside `[-1, 1]`: Taylor
-  partial sums at the rational endpoints, inflated by the Lagrange remainder
-  of Mathlib's `Real.exp_bound`, tightened by monotonicity (endpoints
-  suffice; no interval Taylor needed).
-* `Interval.expI`: `exp` on intervals inside `[-2^k, 2^k]`, by `k`
-  halvings and certified squarings (`exp t = exp(t/2)²`).
 * `Interval.log1`: certified `log` on intervals inside `(0, 2)`, from the
   alternating series bound `Real.abs_log_sub_add_sum_range_le`, again
   tightened by monotonicity.
@@ -3690,86 +3425,12 @@ layer of `ZetaLean/Rigor.lean`:
   extending `log1` to all positive rationals by binary reduction
   (`log q = k·log 2 + log(q/2^k)`, future work).
 
-Every operation returns an interval together with a containment theorem; the
-smoke tests at the bottom (`exp_one_gt`, …) kernel-check concrete digits of
-`e` and `log 2` end-to-end, which is the point: the same pipeline, pointed
-at `DH`, is what will eventually discharge the two hypotheses of
-`davenport_heilbronn_of_certified_disk`.
+Every operation returns an interval together with a containment theorem.
 -/
 
 namespace ZetaLean.Interval
 
 open Finset
-
-/- ### Certified `exp` on `[-1, 1]` -/
-
-/- Rational Taylor partial sum of `exp`. -/
-def expSum (n : ℕ) (q : ℚ) : ℚ :=
-  ∑ i ∈ Finset.range n, q ^ i / i.factorial
-
-/- Rational Lagrange remainder bound, matching `Real.exp_bound`. -/
-def expRem (n : ℕ) (q : ℚ) : ℚ :=
-  |q| ^ n * ((n + 1) / (n.factorial * n))
-
-private lemma expSum_cast (n : ℕ) (q : ℚ) :
-    ((expSum n q : ℚ) : ℝ) = ∑ i ∈ Finset.range n, (q : ℝ) ^ i / i.factorial := by
-  unfold expSum
-  push_cast
-  rfl
-
-private lemma expRem_cast (n : ℕ) (q : ℚ) :
-    ((expRem n q : ℚ) : ℝ) = |(q : ℝ)| ^ n * ((n + 1) / (n.factorial * n)) := by
-  unfold expRem
-  push_cast
-  rfl
-
-/- Taylor lower bound for `exp` at a rational point. -/
-theorem exp_lower {n : ℕ} (hn : 0 < n) {q : ℚ} (hq : |q| ≤ 1) :
-    ((expSum n q - expRem n q : ℚ) : ℝ) ≤ Real.exp q := by
-  have hq' : |(q : ℝ)| ≤ 1 := by exact_mod_cast hq
-  have h := Real.exp_bound hq' hn
-  have h1 := (abs_sub_le_iff.mp h).1
-  have h2 := (abs_sub_le_iff.mp h).2
-  push_cast
-  rw [expSum_cast, expRem_cast]
-  have hsucc : (n.succ : ℝ) = (n : ℝ) + 1 := by push_cast; ring
-  rw [hsucc] at h1 h2
-  linarith
-
-/- Taylor upper bound for `exp` at a rational point. -/
-theorem exp_upper {n : ℕ} (hn : 0 < n) {q : ℚ} (hq : |q| ≤ 1) :
-    Real.exp q ≤ ((expSum n q + expRem n q : ℚ) : ℝ) := by
-  have hq' : |(q : ℝ)| ≤ 1 := by exact_mod_cast hq
-  have h := Real.exp_bound hq' hn
-  have h1 := (abs_sub_le_iff.mp h).1
-  have h2 := (abs_sub_le_iff.mp h).2
-  push_cast
-  rw [expSum_cast, expRem_cast]
-  have hsucc : (n.succ : ℝ) = (n : ℝ) + 1 := by push_cast; ring
-  rw [hsucc] at h1 h2
-  linarith
-
-/- Certified `exp` on an interval inside `[-1, 1]`: Taylor at the two
-endpoints plus monotonicity.  The `max` in `hi` only discharges the
-`lo ≤ hi` obligation; soundness never routes through it. -/
-def exp1 (n : ℕ) (x : Interval) : Interval :=
-  { lo := expSum n x.lo - expRem n x.lo,
-    hi := max (expSum n x.hi + expRem n x.hi) (expSum n x.lo - expRem n x.lo),
-    le := le_max_right _ _ }
-
-theorem contains_exp1 {n : ℕ} (hn : 0 < n) {x : Interval} {t : ℝ}
-    (hx : x.contains t) (hlo : -1 ≤ x.lo) (hhi : x.hi ≤ 1) :
-    (exp1 n x).contains (Real.exp t) := by
-  have hqlo : |x.lo| ≤ 1 := abs_le.mpr ⟨hlo, x.le.trans hhi⟩
-  have hqhi : |x.hi| ≤ 1 := abs_le.mpr ⟨hlo.trans x.le, hhi⟩
-  refine ⟨?_, ?_⟩
-  · exact (exp_lower hn hqlo).trans (Real.exp_le_exp.mpr hx.1)
-  · have h2 : Real.exp t ≤ ((expSum n x.hi + expRem n x.hi : ℚ) : ℝ) :=
-      (Real.exp_le_exp.mpr hx.2).trans (exp_upper hn hqhi)
-    refine h2.trans ?_
-    change ((expSum n x.hi + expRem n x.hi : ℚ) : ℝ) ≤ ((exp1 n x).hi : ℝ)
-    rw [exp1, Rat.cast_max]
-    exact le_max_left _ _
 
 /- ### Range extension by halving and squaring -/
 
@@ -3782,33 +3443,6 @@ theorem contains_halve {x : Interval} {t : ℝ} (hx : x.contains t) :
     x.halve.contains (t / 2) := by
   obtain ⟨h1, h2⟩ := hx
   refine ⟨?_, ?_⟩ <;> simp only [halve] <;> push_cast <;> linarith
-
-/- Certified `exp` on an interval inside `[-2^k, 2^k]`: halve `k` times
-into `[-1, 1]`, take `exp1`, square back up (`exp t = exp(t/2)²`). -/
-def expI (n : ℕ) : ℕ → Interval → Interval
-  | 0, x => exp1 n x
-  | k + 1, x =>
-    let y := expI n k x.halve
-    y.mul y
-
-theorem contains_expI (n : ℕ) (hn : 0 < n) :
-    ∀ (k : ℕ) (x : Interval) (t : ℝ), x.contains t →
-      -(2 ^ k : ℚ) ≤ x.lo → x.hi ≤ (2 ^ k : ℚ) →
-      (expI n k x).contains (Real.exp t)
-  | 0, x, t, hx, hlo, hhi => by
-    refine contains_exp1 hn hx ?_ ?_
-    · simpa using hlo
-    · simpa using hhi
-  | k + 1, x, t, hx, hlo, hhi => by
-    rw [pow_succ] at hlo hhi
-    have hy : (expI n k x.halve).contains (Real.exp (t / 2)) := by
-      refine contains_expI n hn k x.halve (t / 2) (contains_halve hx) ?_ ?_
-      · simp only [halve]; linarith
-      · simp only [halve]; linarith
-    have hmul := Interval.contains_mul hy hy
-    rw [show Real.exp (t / 2) * Real.exp (t / 2) = Real.exp t by
-      rw [← Real.exp_add]; ring_nf] at hmul
-    exact hmul
 
 /- ### Certified `log` on `(0, 2)` -/
 
@@ -3926,61 +3560,6 @@ theorem contains_logQ {n k : ℕ} {q : ℚ} (h0 : 0 < q / 2 ^ k) (h2 : q / 2 ^ k
   rw [hid, show ((k : ℝ)) = (((k : ℚ) : ℝ)) by push_cast; rfl]
   exact hC
 
-/- ### Smoke tests: kernel-checked digits of `e` and `log 2`
-
-These are the end-to-end proof that the pipeline computes: the same
-machinery, pointed at `DH`'s Dirichlet terms, is what will discharge the
-hypotheses of `davenport_heilbronn_of_certified_disk`. -/
-
-theorem exp_one_gt : (2.71828 : ℝ) < Real.exp 1 := by
-  obtain ⟨h1, -⟩ := contains_exp1 (n := 10) (by norm_num) (x := Interval.exact 1)
-    (Interval.contains_exact 1) (by norm_num [Interval.exact]) (by norm_num [Interval.exact])
-  push_cast at h1
-  refine lt_of_lt_of_le ?_ h1
-  norm_num [exp1, Interval.exact, expSum, expRem, Finset.sum_range_succ, Nat.factorial]
-
-theorem exp_one_lt : Real.exp 1 < (2.71829 : ℝ) := by
-  obtain ⟨-, h2⟩ := contains_exp1 (n := 10) (by norm_num) (x := Interval.exact 1)
-    (Interval.contains_exact 1) (by norm_num [Interval.exact]) (by norm_num [Interval.exact])
-  push_cast at h2
-  refine lt_of_le_of_lt h2 ?_
-  norm_num [exp1, Interval.exact, expSum, expRem, Finset.sum_range_succ, Nat.factorial]
-
-theorem exp_four_lt : Real.exp 4 < (54.6 : ℝ) := by
-  have h := contains_expI 8 (by norm_num) 2 (Interval.exact 4) ((4 : ℚ) : ℝ)
-    (Interval.contains_exact 4) (by norm_num [Interval.exact]) (by norm_num [Interval.exact])
-  obtain ⟨-, h2⟩ := h
-  push_cast at h2
-  refine lt_of_le_of_lt h2 ?_
-  norm_num [expI, exp1, halve, Interval.exact, Interval.mul, expSum, expRem,
-    Finset.sum_range_succ, Nat.factorial]
-
-theorem log_two_gt : (0.6931 : ℝ) < Real.log 2 := by
-  obtain ⟨h1, -⟩ := contains_log2I 20
-  refine lt_of_lt_of_le ?_ h1
-  norm_num [log2I, log1, Interval.exact, Interval.neg, logSum, logRem,
-    Finset.sum_range_succ]
-
-theorem log_two_lt : Real.log 2 < (0.6932 : ℝ) := by
-  obtain ⟨-, h2⟩ := contains_log2I 20
-  refine lt_of_le_of_lt h2 ?_
-  norm_num [log2I, log1, Interval.exact, Interval.neg, logSum, logRem,
-    Finset.sum_range_succ]
-
-theorem log_ten_gt : (2.30257 : ℝ) < Real.log 10 := by
-  obtain ⟨h1, -⟩ := contains_logQ (n := 20) (k := 3) (q := 10)
-    (by norm_num) (by norm_num)
-  refine lt_of_lt_of_le ?_ h1
-  norm_num [logQ, log2I, log1, Interval.exact, Interval.neg, Interval.mul,
-    Interval.add, logSum, logRem, Finset.sum_range_succ]
-
-theorem log_ten_lt : Real.log 10 < (2.30259 : ℝ) := by
-  obtain ⟨-, h2⟩ := contains_logQ (n := 20) (k := 3) (q := 10)
-    (by norm_num) (by norm_num)
-  refine lt_of_le_of_lt h2 ?_
-  norm_num [logQ, log2I, log1, Interval.exact, Interval.neg, Interval.mul,
-    Interval.add, logSum, logRem, Finset.sum_range_succ]
-
 end ZetaLean.Interval
 
 end
@@ -3992,7 +3571,6 @@ Copyright (c) 2026 Thomas Lince. All rights reserved.
 Released under MIT license as described in the file LICENSE.
 Authors: Thomas Lince
 -/
-
 
 /-
 # Certified complex `exp`, and the Dirichlet term `n^{-s}`
@@ -4011,23 +3589,12 @@ term `n^{-s} = exp(-s · log n)` to a kernel-checked enclosure, the gap
   `Complex.exp_bound`.  Since `exp(it)` has real part `cos t` and imaginary
   part `sin t`, this is simultaneously certified sin/cos, no separate
   trigonometric development is needed.
-* `ComplexInterval.expC`: `exp` on a box with `normBound ≤ 2^k`, by `k`
-  halvings and certified squarings (`exp z = exp(z/2)²`), mirroring
-  `Interval.expI`.
-* `ComplexInterval.dirichletTerm`: the enclosure of `m^{-s}` for natural
-  `m ≥ 1` and rational `s`, composed from `Interval.logQ` and `expC` through
-  Mathlib's `cpow_def_of_ne_zero` bridge.  `contains_dirichletTerm` is the
-  theorem the oracle could not fake: the box is computed by kernel-reducible
-  rational arithmetic and provably contains `(m : ℂ) ^ (-s)`.
 
 What remains open of rung 3 Phase B after this file: the tail bound for the
 analytic continuation (the series does not converge absolutely at
 `Re s ≈ 0.808`; see the note at the bottom of `OracleDH.lean`), and the
 assembly of the two disk inequalities of
 `davenport_heilbronn_of_certified_disk` from term enclosures.
-
-The smoke tests kernel-check digits of `cos 1`, `sin 1` and `cos 2`
-end-to-end through the complex pipeline.
 -/
 
 namespace ZetaLean
@@ -4181,77 +3748,6 @@ theorem normBound_halveC (x : ComplexInterval) :
     max_div_div_right (by norm_num : (0 : ℚ) ≤ 2)]
   ring
 
-/- Certified `exp` on a box with `normBound ≤ 2^k`: halve `k` times into
-the domain of `expSmall`, square back up (`exp z = exp(z/2)²`). -/
-def expC (n : ℕ) : ℕ → ComplexInterval → ComplexInterval
-  | 0, x => expSmall n x
-  | k + 1, x =>
-    let y := expC n k (halveC x)
-    y.mul y
-
-theorem contains_expC (n : ℕ) (hn : 0 < n) :
-    ∀ (k : ℕ) (x : ComplexInterval) (z : ℂ), x.contains z →
-      normBound x ≤ 2 ^ k → (expC n k x).contains (Complex.exp z)
-  | 0, x, z, hx, hb => by
-    exact contains_expSmall hn hx (by simpa using hb)
-  | k + 1, x, z, hx, hb => by
-    have hy : (expC n k (halveC x)).contains (Complex.exp (z / 2)) := by
-      refine contains_expC n hn k (halveC x) (z / 2) (contains_halveC hx) ?_
-      rw [normBound_halveC]
-      rw [pow_succ] at hb
-      linarith
-    have h := contains_mul hy hy
-    rwa [show Complex.exp (z / 2) * Complex.exp (z / 2) = Complex.exp z by
-      rw [← Complex.exp_add]; ring_nf] at h
-
-/- ### The Dirichlet term `m^{-s}` -/
-
-/- The enclosure of `m^{-s}`: `logQ` for `log m`, a corner product with the
-exact rectangle for `-s`, and `expC` on the result.  `kL` steers the log
-reduction (`m / 2^kL ∈ (0, 2)`), `kE` the exp range reduction
-(`normBound ≤ 2^kE`); both side conditions are hypotheses of the containment
-theorem, decidable by `norm_num` at any concrete call site. -/
-def dirichletTerm (n kL kE : ℕ) (m : ℕ) (sre sim : ℚ) : ComplexInterval :=
-  expC n kE ((exact (-sre) (-sim)).mul
-    { re := Interval.logQ n kL (m : ℚ), im := Interval.exact 0 })
-
-/- **The oracle gap, closed for individual terms**: the box computed by
-`dirichletTerm` provably contains `(m : ℂ) ^ (-s)`.  Every arithmetic step
-is kernel-reducible rational interval arithmetic; the analytic inputs are
-Mathlib's `Complex.exp_bound`, the `log` series bound, and the `cpow`
-definition, no step is an oracle claim. -/
-theorem contains_dirichletTerm {n kL kE : ℕ} (hn : 0 < n) {m : ℕ} (hm : 0 < m)
-    {sre sim : ℚ}
-    (h0 : 0 < (m : ℚ) / 2 ^ kL) (h2 : (m : ℚ) / 2 ^ kL < 2)
-    (hb : normBound ((exact (-sre) (-sim)).mul
-      { re := Interval.logQ n kL (m : ℚ), im := Interval.exact 0 }) ≤ 2 ^ kE) :
-    (dirichletTerm n kL kE m sre sim).contains
-      ((m : ℂ) ^ (-(⟨(sre : ℝ), (sim : ℝ)⟩ : ℂ))) := by
-  -- the log box contains `log m`, viewed in `ℂ`
-  have hlogQ := Interval.contains_logQ (n := n) (k := kL) (q := (m : ℚ)) h0 h2
-  rw [show (((m : ℚ) : ℝ)) = ((m : ℕ) : ℝ) by push_cast; rfl] at hlogQ
-  have hL : ({ re := Interval.logQ n kL (m : ℚ), im := Interval.exact 0 } :
-      ComplexInterval).contains ((Real.log m : ℝ) : ℂ) := by
-    constructor
-    · rw [Complex.ofReal_re]; exact hlogQ
-    · rw [Complex.ofReal_im]; norm_num [Interval.contains, Interval.exact]
-  -- the exact rectangle contains `-s`
-  have hs : (exact (-sre) (-sim)).contains (-(⟨(sre : ℝ), (sim : ℝ)⟩ : ℂ)) := by
-    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-      norm_num [exact, Interval.exact, Interval.contains, Complex.neg_re, Complex.neg_im]
-  -- multiply and exponentiate
-  have hexp := contains_expC n hn kE _ _ (contains_mul hs hL) hb
-  -- bridge to `cpow`
-  have hm0 : ((m : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
-  rw [show ((m : ℂ) ^ (-(⟨(sre : ℝ), (sim : ℝ)⟩ : ℂ))) =
-      Complex.exp (-(⟨(sre : ℝ), (sim : ℝ)⟩ : ℂ) * ((Real.log m : ℝ) : ℂ)) by
-    rw [Complex.cpow_def_of_ne_zero hm0,
-      show Complex.log ((m : ℕ) : ℂ) = ((Real.log m : ℝ) : ℂ) by
-        rw [show ((m : ℕ) : ℂ) = (((m : ℕ) : ℝ) : ℂ) by push_cast; rfl,
-          Complex.ofReal_log (by positivity : (0 : ℝ) ≤ ((m : ℕ) : ℝ))]
-    , mul_comm]]
-  exact hexp
-
 /- ### Outward rounding
 
 Exact rational interval arithmetic doubles digit counts at every squaring:
@@ -4331,38 +3827,9 @@ The square-contour boundary segments range over sets of `s`, so the
 enclosure must accept a rectangle for `s`, not only an exact point.  Same
 pipeline; only the `-s` factor changes from an exact rectangle to `S.neg`. -/
 
-/- The enclosure of `m^{-s}` for every `s` in the box `S`, computed with
-outward rounding to `p` bits (`expCr`) so endpoints stay `p`-bit dyadics
-instead of doubling digits at every squaring. -/
-def dirichletTermBox (n p kL kE : ℕ) (m : ℕ) (S : ComplexInterval) : ComplexInterval :=
-  expCr n p kE (S.neg.mul { re := Interval.logQ n kL (m : ℚ), im := Interval.exact 0 })
-
-theorem contains_dirichletTermBox {n p kL kE : ℕ} (hn : 0 < n) {m : ℕ} (hm : 0 < m)
-    {S : ComplexInterval} {s : ℂ} (hS : S.contains s)
-    (h0 : 0 < (m : ℚ) / 2 ^ kL) (h2 : (m : ℚ) / 2 ^ kL < 2)
-    (hb : normBound (S.neg.mul
-      { re := Interval.logQ n kL (m : ℚ), im := Interval.exact 0 }) ≤ 2 ^ kE) :
-    (dirichletTermBox n p kL kE m S).contains ((m : ℂ) ^ (-s)) := by
-  have hlogQ := Interval.contains_logQ (n := n) (k := kL) (q := (m : ℚ)) h0 h2
-  rw [show (((m : ℚ) : ℝ)) = ((m : ℕ) : ℝ) by push_cast; rfl] at hlogQ
-  have hL : ({ re := Interval.logQ n kL (m : ℚ), im := Interval.exact 0 } :
-      ComplexInterval).contains ((Real.log m : ℝ) : ℂ) := by
-    constructor
-    · rw [Complex.ofReal_re]; exact hlogQ
-    · rw [Complex.ofReal_im]; norm_num [Interval.contains, Interval.exact]
-  have hexp := contains_expCr n p hn kE _ _ (contains_mul (contains_neg hS) hL) hb
-  have hm0 : ((m : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
-  rw [show ((m : ℂ) ^ (-s)) = Complex.exp (-s * ((Real.log m : ℝ) : ℂ)) by
-    rw [Complex.cpow_def_of_ne_zero hm0,
-      show Complex.log ((m : ℕ) : ℂ) = ((Real.log m : ℝ) : ℂ) by
-        rw [show ((m : ℕ) : ℂ) = (((m : ℕ) : ℝ) : ℂ) by push_cast; rfl,
-          Complex.ofReal_log (by positivity : (0 : ℝ) ≤ ((m : ℕ) : ℝ))]
-    , mul_comm]]
-  exact hexp
-
 /- ### Separating the two Taylor orders
 
-`dirichletTermBox` uses one order `n` for both series it runs: the logarithm
+A single-order Dirichlet term box uses one order `n` for both series it runs: the logarithm
 `Interval.logQ n kL m` and the exponential `expCr n p kE`.  Measured on plan v2's
 worst grid site, that coupling is what makes the plan infeasible, and the two
 orders want opposite things:
@@ -4385,8 +3852,8 @@ So the orders are split.  `nLog` is raised until the width fits; `nExp` stays
 small so the generated literals stay evaluable.  Nothing else changes: the two
 series are independent and the containment proof is the same argument. -/
 
-/- `dirichletTermBox` with the logarithm's Taylor order separated from the
-exponential's.  `dirichletTermBox n p kL kE m S` is the `nLog = nExp = n` case. -/
+/- The Dirichlet term box `m^{-s}` with the logarithm's Taylor order separated from the
+exponential's. -/
 def dirichletTermBox2 (nLog nExp p kL kE : ℕ) (m : ℕ) (S : ComplexInterval) :
     ComplexInterval :=
   expCr nExp p kE (S.neg.mul { re := Interval.logQ nLog kL (m : ℚ), im := Interval.exact 0 })
@@ -4413,135 +3880,6 @@ theorem contains_dirichletTermBox2 {nLog nExp p kL kE : ℕ} (hnL : 0 < nLog)
           Complex.ofReal_log (by positivity : (0 : ℝ) ≤ ((m : ℕ) : ℝ))]
     , mul_comm]]
   exact hexp
-
-theorem dirichletTermBox2_self (n p kL kE m : ℕ) (S : ComplexInterval) :
-    dirichletTermBox2 n n p kL kE m S = dirichletTermBox n p kL kE m S := rfl
-
-/- ### Reading a norm lower bound off a computed box -/
-
-/- The distance from `0` to an interval, `0` when the interval straddles
-the origin, otherwise the nearer endpoint's magnitude. -/
-def _root_.ZetaLean.Interval.distToZero (x : Interval) : ℚ :=
-  max 0 (max x.lo (-x.hi))
-
-theorem _root_.ZetaLean.Interval.distToZero_le_abs {x : Interval} {t : ℝ}
-    (hx : x.contains t) : ((x.distToZero : ℚ) : ℝ) ≤ |t| := by
-  obtain ⟨h1, h2⟩ := hx
-  have ha : t ≤ |t| := le_abs_self t
-  have hb : -t ≤ |t| := neg_le_abs t
-  rw [Interval.distToZero]
-  push_cast
-  refine max_le (abs_nonneg t) (max_le ?_ ?_) <;> linarith
-
-/- The rational lower bound on `‖v‖` a rectangle certifies: the larger of
-the two componentwise distances from zero. -/
-def normLower (B : ComplexInterval) : ℚ :=
-  max B.re.distToZero B.im.distToZero
-
-/- Reading the bound off the box: if `B` contains `v`, then
-`normLower B ≤ ‖v‖`.  Together with `contains_dirichletTermBox` and the
-tail bound this is how a boundary segment certifies `ε ≤ ‖DH z‖`. -/
-theorem normLower_le_norm {B : ComplexInterval} {v : ℂ} (hB : B.contains v) :
-    ((normLower B : ℚ) : ℝ) ≤ ‖v‖ := by
-  have hre : ((B.re.distToZero : ℚ) : ℝ) ≤ ‖v‖ :=
-    (Interval.distToZero_le_abs hB.1).trans (Complex.abs_re_le_norm v)
-  have him : ((B.im.distToZero : ℚ) : ℝ) ≤ ‖v‖ :=
-    (Interval.distToZero_le_abs hB.2).trans (Complex.abs_im_le_norm v)
-  rw [normLower]
-  push_cast
-  exact max_le hre him
-
-/- ### Smoke tests: kernel-checked digits of `cos 1`, `sin 1`, `cos 2`
-
-`exp(it)` has real part `cos t` and imaginary part `sin t`, so the complex
-pipeline certifies trigonometric digits with no trigonometric code.  `cos 2`
-routes through one halving-and-squaring step, exercising `expC`'s recursion
-end-to-end. -/
-
-private lemma exact01_contains_I : (exact 0 1).contains Complex.I := by
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-    norm_num [exact, Interval.exact, Interval.contains, Complex.I_re, Complex.I_im]
-
-theorem cos_one_gt : (0.5402 : ℝ) < Real.cos 1 := by
-  obtain ⟨⟨h1, -⟩, -⟩ := contains_expSmall (n := 8) (by norm_num)
-    exact01_contains_I (by norm_num [normBound, exact, Interval.exact])
-  rw [show (Complex.exp Complex.I).re = Real.cos 1 by
-    rw [Complex.exp_re]; norm_num [Complex.I_re, Complex.I_im]] at h1
-  refine lt_of_lt_of_le ?_ h1
-  norm_num [expSmall, expSumC, smulQ, powI, inflate, normBound, mul, add, exact,
-    Interval.exact, Interval.mul, Interval.add, Interval.neg, Interval.sub,
-    Nat.factorial]
-
-theorem cos_one_lt : Real.cos 1 < (0.5404 : ℝ) := by
-  obtain ⟨⟨-, h2⟩, -⟩ := contains_expSmall (n := 8) (by norm_num)
-    exact01_contains_I (by norm_num [normBound, exact, Interval.exact])
-  rw [show (Complex.exp Complex.I).re = Real.cos 1 by
-    rw [Complex.exp_re]; norm_num [Complex.I_re, Complex.I_im]] at h2
-  refine lt_of_le_of_lt h2 ?_
-  norm_num [expSmall, expSumC, smulQ, powI, inflate, normBound, mul, add, exact,
-    Interval.exact, Interval.mul, Interval.add, Interval.neg, Interval.sub,
-    Nat.factorial]
-
-theorem sin_one_gt : (0.8414 : ℝ) < Real.sin 1 := by
-  obtain ⟨-, h1, -⟩ := contains_expSmall (n := 8) (by norm_num)
-    exact01_contains_I (by norm_num [normBound, exact, Interval.exact])
-  rw [show (Complex.exp Complex.I).im = Real.sin 1 by
-    rw [Complex.exp_im]; norm_num [Complex.I_re, Complex.I_im]] at h1
-  refine lt_of_lt_of_le ?_ h1
-  norm_num [expSmall, expSumC, smulQ, powI, inflate, normBound, mul, add, exact,
-    Interval.exact, Interval.mul, Interval.add, Interval.neg, Interval.sub,
-    Nat.factorial]
-
-theorem sin_one_lt : Real.sin 1 < (0.8415 : ℝ) := by
-  obtain ⟨-, -, h2⟩ := contains_expSmall (n := 8) (by norm_num)
-    exact01_contains_I (by norm_num [normBound, exact, Interval.exact])
-  rw [show (Complex.exp Complex.I).im = Real.sin 1 by
-    rw [Complex.exp_im]; norm_num [Complex.I_re, Complex.I_im]] at h2
-  refine lt_of_le_of_lt h2 ?_
-  norm_num [expSmall, expSumC, smulQ, powI, inflate, normBound, mul, add, exact,
-    Interval.exact, Interval.mul, Interval.add, Interval.neg, Interval.sub,
-    Nat.factorial]
-
-private lemma exact02_contains_2I : (exact 0 2).contains ((2 : ℂ) * Complex.I) := by
-  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-    norm_num [exact, Interval.exact, Interval.contains, Complex.mul_re, Complex.mul_im,
-      Complex.I_re, Complex.I_im]
-
-theorem cos_two_gt : (-0.4163 : ℝ) < Real.cos 2 := by
-  obtain ⟨⟨h1, -⟩, -⟩ := contains_expC 8 (by norm_num) 1 (exact 0 2)
-    ((2 : ℂ) * Complex.I) exact02_contains_2I
-    (by norm_num [normBound, exact, Interval.exact])
-  rw [show (Complex.exp ((2 : ℂ) * Complex.I)).re = Real.cos 2 by
-    rw [Complex.exp_re]
-    norm_num [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]] at h1
-  refine lt_of_lt_of_le ?_ h1
-  norm_num [expC, expSmall, expSumC, smulQ, powI, inflate, normBound, halveC, mul,
-    add, exact, Interval.exact, Interval.mul, Interval.add, Interval.neg,
-    Interval.sub, Interval.halve, Nat.factorial]
-
-theorem cos_two_lt : Real.cos 2 < (-0.4159 : ℝ) := by
-  obtain ⟨⟨-, h2⟩, -⟩ := contains_expC 8 (by norm_num) 1 (exact 0 2)
-    ((2 : ℂ) * Complex.I) exact02_contains_2I
-    (by norm_num [normBound, exact, Interval.exact])
-  rw [show (Complex.exp ((2 : ℂ) * Complex.I)).re = Real.cos 2 by
-    rw [Complex.exp_re]
-    norm_num [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]] at h2
-  refine lt_of_le_of_lt h2 ?_
-  norm_num [expC, expSmall, expSumC, smulQ, powI, inflate, normBound, halveC, mul,
-    add, exact, Interval.exact, Interval.mul, Interval.add, Interval.neg,
-    Interval.sub, Interval.halve, Nat.factorial]
-
-/- `1^{-s} = 1` runs the whole `dirichletTerm` pipeline and lands on the
-exact value, so the enclosure must contain `1`. -/
-example : (dirichletTerm 8 0 1 1 (1 / 2) 1).contains 1 := by
-  have h := contains_dirichletTerm (n := 8) (kL := 0) (kE := 1)
-    (by norm_num) (by norm_num : 0 < 1) (sre := 1 / 2) (sim := 1)
-    (by norm_num) (by norm_num)
-    (by norm_num [normBound, mul, exact, Interval.logQ, Interval.log2I,
-      Interval.log1, Interval.exact, Interval.mul, Interval.add, Interval.neg,
-      Interval.sub, Interval.logSum, Interval.logRem, Finset.sum_range_succ])
-  rwa [show ((1 : ℕ) : ℂ) ^ (-(⟨((1 / 2 : ℚ) : ℝ), ((1 : ℚ) : ℝ)⟩ : ℂ)) = 1 by
-    rw [Nat.cast_one, Complex.one_cpow]] at h
 
 end ComplexInterval
 
@@ -4686,7 +4024,6 @@ length of `m`.
 open Complex ZetaLean ZetaLean.ComplexInterval
 
 namespace HardyFirstZero
-
 
 /- Term boxes `m^(-s)` at `s = 1/2 + i · 1413/100`, `1 ≤ m ≤ 30`. -/
 set_option maxRecDepth 100000 in
@@ -5652,7 +4989,6 @@ open scoped ComplexConjugate
 
 namespace HardyFirstZero
 
-
 /- The rectangle for the order-4 main term at `t = 1413/100`. -/
 set_option maxRecDepth 100000 in
 def MA : ComplexInterval := (sumBoxes tA 30).add ((tA 30).mul cA)
@@ -5751,22 +5087,6 @@ namespace EulerZetaZero
 def PositiveStripZero (s : ℂ) : Prop :=
   0 < s.re ∧ s.re < 1 ∧ 0 < s.im ∧ riemannZeta s = 0
 
-theorem exists_least_positive_ordinate (hex : ∃ s, PositiveStripZero s) :
-    ∃ ρ, PositiveStripZero ρ ∧ ∀ s, PositiveStripZero s → ρ.im ≤ s.im := by
-  obtain ⟨w, hw⟩ := hex
-  let candidates : Set ℂ := {s | PositiveStripZero s ∧ s.im ≤ w.im}
-  have hK := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).reProdIm
-    (isCompact_Icc (a := (0 : ℝ)) (b := w.im))
-  have hfinite : candidates.Finite := by
-    apply hK.inter_riemannZetaZeros_finite.subset
-    rintro z ⟨hz, hle⟩
-    exact ⟨⟨⟨hz.1.le, hz.2.1.le⟩, hz.2.2.1.le, hle⟩, hz.2.2.2⟩
-  obtain ⟨ρ, hρ, hmin⟩ := Set.exists_min_image candidates Complex.im hfinite ⟨w, hw, le_rfl⟩
-  refine ⟨ρ, hρ.1, fun s hs ↦ ?_⟩
-  rcases le_total s.im w.im with hle | hle
-  · exact hmin s ⟨hs, hle⟩
-  · exact hρ.2.trans hle
-
 end EulerZetaZero
 
 end
@@ -5782,15 +5102,6 @@ theorem exists_positive_strip_zero : ∃ s, PositiveStripZero s := by
   · norm_num
   · norm_num
   · simpa using (show 0 < t by linarith [ht.1])
-
-theorem exists_strip_zero : ∃ s : ℂ, 0 < s.re ∧ s.re < 1 ∧ riemannZeta s = 0 := by
-  obtain ⟨s, hs⟩ := exists_positive_strip_zero
-  exact ⟨s, hs.1, hs.2.1, hs.2.2.2⟩
-
-theorem exists_least_strip_zero :
-    ∃ ρ, PositiveStripZero ρ ∧ ∀ s, PositiveStripZero s → ρ.im ≤ s.im :=
-  exists_least_positive_ordinate exists_positive_strip_zero
-
 
 end EulerZetaZero
 
@@ -5861,7 +5172,6 @@ theorem plus_factor_ne_zero {s : ℂ} (hr : 0 < s.re) :
   rw [← sub_eq_zero.mp h, norm_one] at hn
   exact lt_irrefl _ hn
 
-
 end UnitaryPartition
 
 end
@@ -5876,20 +5186,6 @@ namespace UnitaryPartition
 noncomputable def zetaNumerator (s : ℂ) : ℂ :=
   Gamma s * riemannZeta (s+1) * riemannZeta s * riemannZeta (s-1)
 
-/- The full Mellin identity of the unrestricted unitary partition product
-excludes a logarithmic remainder of any residue A. -/
-theorem minus_radial_contradiction {L : ℝ → ℂ} {A : ℂ}
-    (hlocal : LocallyIntegrableOn L (Ioi 0))
-    (htop : L =O[atTop] (fun t : ℝ => Real.exp (-t)))
-    (hrem : (fun t : ℝ => L t - A/(t:ℂ)^2) =O[𝓝[>] 0] Real.log)
-    (hfar : ∀ s : ℂ, 3 < s.re → mellin L s * riemannZeta (2*s-1) = zetaNumerator s) :
-    False := by
-  apply incompatible_mellin_identity hlocal htop hrem
-    (fun _ _ hi => analyticAt_zeta_denominator hi)
-    (fun _ _ hi => analyticAt_zeta_numerator hi) hfar
-  obtain ⟨s,hs,_,hi,hd,hp⟩ := unconditional_mellin_obstruction
-  exact ⟨s,hs,hi,hd,hp⟩
-
 /- The distinct-parts multiplier also preserves the uncancelled zeta zero. -/
 theorem plus_radial_contradiction {L : ℝ → ℂ} {A : ℂ}
     (hlocal : LocallyIntegrableOn L (Ioi 0))
@@ -5902,7 +5198,6 @@ theorem plus_radial_contradiction {L : ℝ → ℂ} {A : ℂ}
     (fun s _ hi => (analyticAt_plus_factor s).mul (analyticAt_zeta_numerator hi)) hfar
   obtain ⟨s,hs,_,hi,hd,hp⟩ := unconditional_mellin_obstruction
   exact ⟨s,hs,hi,hd,mul_ne_zero (plus_factor_ne_zero (by linarith : 0 < s.re)) hp⟩
-
 
 end UnitaryPartition
 
