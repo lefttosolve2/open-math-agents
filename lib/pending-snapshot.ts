@@ -1,5 +1,6 @@
 /** Overflow pages are immutable. The legacy root is replaced only after every page is stored. */
 export type PendingKv = {
+  order?: ReturnType<typeof import("./pending-order").publicationOrder>;
   get(key: string, options: { type: "json"; cacheTtl?: number }): Promise<unknown>;
   put(key: string, value: string, options: { expirationTtl: number }): Promise<void>;
 };
@@ -66,8 +67,9 @@ export function validPendingPacket(items: unknown[], prs: unknown, states: Reado
  */
 export async function writePublication(
   kv: PendingKv, statusKey: string, deskKey: string, desk: Desk,
-  metadata: { at: string; [k: string]: unknown }, prs: unknown[],
+  metadata: { at: string; [k: string]: unknown }, prs: unknown[], ticket?: string,
 ) {
+  if (!!kv.order !== !!ticket) throw new Error("Pending publication mode mismatch");
   if (desk.at !== metadata.at) throw new Error("Different publication times");
   const publication = crypto.randomUUID();
   const part: Desk = { ...desk, items: desk.items.slice(0, PAGE_ROWS) };
@@ -77,6 +79,12 @@ export async function writePublication(
   await writeSnapshot(kv, statusKey, "prs", {
     ...metadata, publication, statusCount: prs.length, desk: { ...part, key: deskKey, count: desk.items.length },
   }, prs);
+  if (kv.order) {
+    // All pages and the root are immutable. Publish only by changing the
+    // authoritative pointer. No delayed mirror write can affect this mode.
+    if (!await kv.order.commit(ticket!, publication, metadata.at)) throw new SupersededPublication();
+    return { publication, ordered: true };
+  }
   // A legacy copy can lag. It must never determine the success of the
   // authoritative commit, nor be paired with a versioned status snapshot.
   let mirrored = true;
@@ -88,6 +96,12 @@ export async function writePublication(
     await kv.put(deskKey, JSON.stringify({ ...part, publication }), { expirationTtl: ROOT_TTL });
   } catch { mirrored = false; }
   return { publication, mirrored };
+}
+
+export class SupersededPublication extends Error {}
+
+function rootKey(key: string, id: string) {
+  return `${key}:${id}:root`;
 }
 
 export async function writeSnapshot<T>(
@@ -117,18 +131,19 @@ export async function writeSnapshot<T>(
   const id = typeof metadata.publication === "string" ? metadata.publication : undefined;
   const overflow = rows.length > first.length ? await writePages(kv, key, rows, first.length, id) : undefined;
   const generation = overflow?.generation ?? (field === "prs" ? id : undefined);
-  if (generation) {
+  if (generation && !kv.order) {
     // Even a small status list may depend on several required desk pages.
     const previous = await kv.get(key, { type: "json", cacheTtl: 60 });
     // Refuse an overtaken request when a newer commit is already visible.
     // KV has no compare-and-swap. Writers still need external serialization.
     if (id && previous && Date.parse((previous as { at: string }).at) > Date.parse(metadata.at)) {
-      throw new Error("Superseded pending publication");
+      throw new SupersededPublication("Superseded pending publication");
     }
     if (previous) await kv.put(`${key}:${generation}:previous`, JSON.stringify(previous), { expirationTtl: ROOT_TTL });
   }
   if (overflow) root = JSON.stringify({ ...metadata, [field]: first, overflow });
-  await kv.put(key, root, { expirationTtl: ROOT_TTL });
+  if (kv.order && !id) throw new Error("Missing publication ID");
+  await kv.put(kv.order ? rootKey(key, id!) : key, root, { expirationTtl: ROOT_TTL });
 }
 
 async function writePages<T>(kv: PendingKv, key: string, rows: T[], prefix: number, generation: string = crypto.randomUUID()) {
@@ -147,9 +162,31 @@ async function* extras<T>(kv: PendingKv, key: string, root: { at: string; extra?
   yield* overflowPages<T, "extra">(kv, key, "extra", { at: root.at, extra: root.extra, overflow: root.extraOverflow }, 1);
 }
 
+async function orderedRoot<S extends { publication?: string; at: string }>(kv: PendingKv, key: string, id: string): Promise<S> {
+  const root = await kv.get(rootKey(key, id), { type: "json", cacheTtl: 60 }) as S | null;
+  const age = root && Date.now() - Date.parse(root.at);
+  if (!root || root.publication !== id || age === null || !(age >= 0 && age < ROOT_TTL * 1000)) {
+    throw new Error("Unavailable pending publication");
+  }
+  return root;
+}
+
 export async function readSnapshot<T, F extends Feed, S extends Snapshot<T, F>>(
   kv: PendingKv, key: string, field: F, mode: "paired" | "display" = "paired",
 ): Promise<S | null> {
+  if (kv.order) {
+    // Ordered readers never consult mutable legacy roots. The preceding
+    // pointer was captured in the same commit, even if the new root is late.
+    if (field === "items") return null;
+    const { current_id, previous_id } = await kv.order.head();
+    if (!current_id) return null;
+    try {
+      return await loadPages(kv, key, field, await orderedRoot<S>(kv, key, current_id), mode);
+    } catch (error) {
+      if (!previous_id || field !== "prs") throw error;
+      return loadPages(kv, key, field, await orderedRoot<S>(kv, key, previous_id), mode);
+    }
+  }
   const root = await kv.get(key, { type: "json", cacheTtl: 60 }) as S | null;
   if (!root) return null;
   try {
@@ -206,7 +243,12 @@ async function loadPages<T, F extends Feed, S extends Snapshot<T, F>>(kv: Pendin
 
 /** Walk one complete published generation without retaining its overflow pages in memory. */
 export async function* snapshotPages<T, F extends Feed>(kv: PendingKv, key: string, field: F): AsyncGenerator<T[]> {
-  const root = await kv.get(key, { type: "json", cacheTtl: 60 }) as Snapshot<T, F> | null;
+  const pointer = await kv.order?.head();
+  // An uninitialized handover cannot certify a complete, empty journal.
+  if (pointer && !pointer.current_id) throw new Error("No ordered publication to recover");
+  const root = pointer?.current_id
+    ? await orderedRoot<Snapshot<T, F>>(kv, key, pointer.current_id)
+    : await kv.get(key, { type: "json", cacheTtl: 60 }) as Snapshot<T, F> | null;
   if (!root) return;
   validateRows(root, field);
   if (root.extraUnavailable) throw new Error("Missing profile supplement");

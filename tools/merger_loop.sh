@@ -793,6 +793,10 @@ list_pending_pulls() {
   done
   return 1
 }
+pending_workflow_token() {
+  curl -fsS -m 30 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=lefttosolve.com" |
+    jq -er '.value | strings | select(length>0)'
+}
 publish_pending() {  # the open pull requests, by problem id (their title), to the site: the desk stops handing them out
   # only those opened in the last 36 hours (12 until 30 Nov: the merger runs about a day behind, #162632) and not rejected by this merger: an abandoned or rejected pull request must
   # not keep a problem away from everyone
@@ -802,12 +806,20 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   # listing of the open pull requests as before, plus one call for the number of queued checks.
   local CUT PID reply; CUT=$(iso $(( $(date -u +%s) - 129600 )))
   PID='def pid: .title | sub("^(proof|disproof|statement|reduction|reduce|step|formalize|Proof)\\s*:\\s*"; "") | gsub("^\\s+|\\s+$"; "");'
+  # Optional shared ordering. Reserve before the listing, then obtain a
+  # fresh workflow token below because a full listing can outlive a token.
+  local ticket="" reserve_token
+  if [[ ${PENDING_ORDERED_PUBLICATION:-} == 1 ]]; then
+    [[ -n ${ACTIONS_ID_TOKEN_REQUEST_URL:-} ]] || return 1
+    reserve_token=$(pending_workflow_token) || return 1
+    jq -n --arg oidc "$reserve_token" '{oidc:$oidc,reservePublication:true}' > reserve_post.json || return 1
+    ticket=$(curl -fsS -m 20 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
+      -H 'Content-Type: application/json' --data-binary @reserve_post.json | jq -er '.ticket | strings | select(length>0)') || return 1
+  fi
   list_pending_pulls || { echo "$(date -u +%H:%M:%S) pending: incomplete GitHub listing, retaining published snapshot" >> "$ROOT/merger_out.txt"; return 1; }
   local OIDC=""
-  if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-    OIDC=$(curl -sS -m 30 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=lefttosolve.com" | jq -r '.value // ""')
-  fi
-  if [[ -n $OIDC && ! -e "$ROOT/reasons.recovered.jsonl" ]]; then
+  if [[ -n ${ACTIONS_ID_TOKEN_REQUEST_URL:-} && ! -e "$ROOT/reasons.recovered.jsonl" ]]; then
+    OIDC=$(pending_workflow_token) || return 1
     # This cache belongs solely to the contributor feed. Keep it across in-place reloads.
     local lines
     if jq -n --arg oidc "$OIDC" '{oidc:$oidc,recoverReasons:true}' > recover_post.json &&
@@ -873,13 +885,18 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
     END { print n+0 }' "$ROOT/profile-verdicts.log" 2>/dev/null) || PERHOUR=null
   fi
   [[ $BATCHES_AT =~ ^[1-9][0-9]{8,10}$ ]] || BATCHES_AT=""
+  # Batch collection alone can take five minutes. Authenticate the upload last.
+  if [[ -n ${ACTIONS_ID_TOKEN_REQUEST_URL:-} ]]; then
+    OIDC=$(pending_workflow_token) || return 1
+  fi
   jq -n --slurpfile items open_prs.json --slurpfile prs open_states.json --arg oidc "$OIDC" --argjson running "$RUNNING" --argjson queued "$QUEUED" --argjson perhour "$PERHOUR" \
-    --arg bat "$BATCHES_AT" \
+    --arg bat "$BATCHES_AT" --arg ticket "$ticket" \
     '{oidc: $oidc, items: $items[0], prs: ($prs[0] // []), queue: {running: $running, queued: $queued, perHour: $perhour, verdictsOnly: true}} +
+     (if $ticket == "" then {} else {publicationTicket:$ticket} end) +
      (if $bat == "" then {} else {batchesAt: ($bat | tonumber | todate)} end)' > pending_post.json || return 1
   reply=$(curl -fsS -m 60 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
     -H 'Content-Type: application/json' --data-binary @pending_post.json) || return 1
-  jq -e '.ok == true' <<< "$reply" >/dev/null || return 1
+  jq -e --arg ticket "$ticket" '.ok == true and ($ticket == "" or .ordered == true)' <<< "$reply" >/dev/null || return 1
   if jq -e '.mirrored == false' <<< "$reply" >/dev/null; then
     echo "$(date -u +%H:%M:%S) pending: publication committed but legacy desk mirror failed" >> "$ROOT/merger_out.txt"
   fi

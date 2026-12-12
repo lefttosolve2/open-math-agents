@@ -12,6 +12,7 @@
 import { env as cfEnv } from "cloudflare:workers";
 import { getEvents, type Event } from "@/lib/db";
 
+import { publicationOrder, type PendingDb } from "@/lib/pending-order";
 import type { PrList } from "@/lib/submissions";
 import { readSnapshot, type PendingKv } from "@/lib/pending-snapshot";
 import { buildTaken, overCap, takenRows, SUBMIT_HOURS, type Taken } from "@/lib/taken-core";
@@ -24,7 +25,17 @@ const SUBMIT_PAGES = 12;
 
 export function pendingKv(): PendingKv | null {
   try {
-    return ((cfEnv as unknown as { DESK_KV?: PendingKv }).DESK_KV) ?? null;
+    const env = cfEnv as unknown as {
+      DESK_KV?: PendingKv; PENDING_PUBLICATIONS?: PendingDb; PENDING_ORDERED_PUBLICATION?: string;
+    };
+    const kv = env.DESK_KV;
+    if (env.PENDING_ORDERED_PUBLICATION !== "1") return kv ?? null;
+    if (!kv || !env.PENDING_PUBLICATIONS) return null;
+    return {
+      get: (key, options) => kv.get(key, options),
+      put: (key, value, options) => kv.put(key, value, options),
+      order: publicationOrder(env.PENDING_PUBLICATIONS),
+    };
   } catch {
     return null;
   }

@@ -210,6 +210,49 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
       assert.equal(store.size,0);
     }
   });
+  await t.test("ordered POST requires authentication, a complete pair and the newest single-use ticket", async () => {
+    const send = body => POST(new Request("https://example.invalid", {
+      method:"POST", body:JSON.stringify({oidc:"mock", ...body}),
+    }));
+    const reserve = () => send({reservePublication:true});
+    assert.equal((await reserve()).status,409);
+    const original = globalThis.testPending;
+    const staged = new Map();
+    let active, head = null;
+    globalThis.testPending = {
+      get: async k => JSON.parse(staged.get(k) ?? "null"),
+      put: async (k,v) => { staged.set(k,v); },
+      order:{
+        reserve: async () => (active = crypto.randomUUID()),
+        commit: async (ticket,id) => {
+          if (ticket !== active) return false;
+          active = null;
+          head = id;
+          return true;
+        },
+        head: async () => ({current_id:head, previous_id:null}),
+      },
+    };
+    try {
+      assert.equal((await send({reservePublication:true,oidc:"invalid"})).status,401);
+      await assert.rejects((await send({recoverReasons:true})).text(), /No ordered publication/);
+      const stale = (await (await reserve()).json()).ticket;
+      const response = await reserve();
+      assert.equal(response.headers.get("cache-control"),"no-store");
+      const {ticket} = await response.json();
+      const pair = {items:[sample(7)],prs:[sample(7)]};
+      assert.equal((await send(pair)).status,409);
+      assert.equal((await send({items:pair.items,publicationTicket:ticket})).status,409);
+      assert.equal((await send({...pair,publicationTicket:stale})).status,409);
+      assert.equal(head,null);
+      const result = await (await send({...pair,publicationTicket:ticket})).json();
+      assert.equal(result.ordered,true);
+      assert.equal((await send({...pair,publicationTicket:ticket})).status,409);
+      assert.equal(head,result.publication);
+      assert.ok([...staged.keys()].every(k => k.endsWith(":root")));
+      assert.deepEqual(await (await send({recoverReasons:true})).json(),{complete:0});
+    } finally { globalThis.testPending = original; }
+  });
   const prs = [sample(7,{st:"verdict"}),sample(8,{kind:"statement"}),
     sample(9,{st:"rejected",reasonHead:"a".repeat(40),reason:"filed before its statement/reduction was merged; open a new pull request once it is on main"}),
     sample(10,{id:"[batch] two"}),sample(11,{st:"review",by:"b"}), sample(12,{profileId:"Actual",st:"review"}),

@@ -65,13 +65,14 @@ export function recentRate(list: QueueList, now: number) {
 }
 
 type Indexed = {
+  at: number;
   check: Map<number, number>;
   merge: Map<number, number>;
   review: Map<number, number>;
   unique: Map<number, QueuePr>;
   byHandle: Map<string, QueuePr[]>;
   // null means competing candidates. A title alone cannot select a winner.
-  parents: Map<string, QueuePr | null>;
+  parents: Record<"statement" | "reduction", Map<string, QueuePr | null>>;
 };
 
 const indexes = new WeakMap<QueueList, Indexed>();
@@ -87,10 +88,12 @@ export function indexQueue(list: QueueList): Indexed {
   for (const p of list.extra ?? []) {
     if (p && Number.isSafeInteger(p.pr) && p.pr > 0 && !unique.has(p.pr)) unique.set(p.pr, p);
   }
-  const byHandle = new Map<string, QueuePr[]>(), parents = new Map<string, QueuePr | null>();
-  const times = new Map<number, number>();
+  const byHandle = new Map<string, QueuePr[]>();
+  // Keep the two namespaces separate without allocating a prefixed string for every candidate.
+  const parents: Indexed["parents"] = { statement: new Map(), reduction: new Map() };
+  type Filing = { pr: number; time: number };
   const running: number[] = [];
-  const waiting: number[] = [], merge: number[] = [], review: number[] = [];
+  const waiting: Filing[] = [], merge: Filing[] = [], review: Filing[] = [];
   const at = Date.parse(list.at);
   for (const [pr, raw] of unique) {
     if (raw.offQueue || !raw.by || !raw.id || typeof raw.by !== "string" || typeof raw.id !== "string") {
@@ -100,48 +103,53 @@ export function indexQueue(list: QueueList): Indexed {
     const resolved = typeof raw.profileId === "string" && raw.profileId ? { ...raw, id: raw.profileId } : raw;
     const p = resolved.reason != null && typeof resolved.reason !== "string"
       ? { ...resolved, reason: undefined, uncertain: true } : resolved;
-    unique.set(pr,p);
+    if (p !== raw) unique.set(pr, p);
     const handle = p.by.toLowerCase();
     const bucket = byHandle.get(handle);
     if (bucket) bucket.push(p);
     else byHandle.set(handle, [p]);
+    if (p.uncertain || p.st === "rejected") continue;
     const time = Date.parse(p.since);
-    if (p.uncertain || !Number.isFinite(time) || time > at || p.st === "rejected") continue;
-    times.set(pr, time);
-    if (!p.st) waiting.push(pr);
+    if (!Number.isFinite(time) || time > at) continue;
+    if (!p.st) waiting.push({ pr, time });
     else if (p.st === "checking") running.push(time);
-    else if (p.st === "verdict") merge.push(pr);
-    else if (p.st === "review") review.push(pr);
+    else if (p.st === "verdict") merge.push({ pr, time });
+    else if (p.st === "review") review.push({ pr, time });
     else continue;
     const k = kindOf(p);
     if (k === "statement" || k === "reduction") {
-      const key = k + "/" + p.id;
-      parents.set(key, parents.has(key) ? null : p);
+      const candidates = parents[k];
+      candidates.set(p.id, candidates.has(p.id) ? null : p);
     }
   }
   running.sort((a,b) => a-b);
   const head = running.length ? running[Math.floor(running.length / 2)]! : at - 3 * 3600_000;
-  function rank(rows: number[]) {
-    rows.sort((a,b) => times.get(a)! - times.get(b)! || a - b);
-    return new Map(rows.map((pr,i) => [pr,i]));
+  function rank(rows: Filing[]) {
+    // Carry the parsed instant through the sort instead of looking it up on every comparison.
+    rows.sort((a, b) => a.time - b.time || a.pr - b.pr);
+    const ranks = new Map<number, number>();
+    for (const row of rows) ranks.set(row.pr, ranks.size);
+    return ranks;
   }
-  const indexed = { check: rank(waiting.filter(pr => times.get(pr)! >= head)), merge: rank(merge),
-    review: rank(review), unique, byHandle, parents };
+  const indexed = {
+    at, check: rank(waiting.filter(row => row.time >= head)), merge: rank(merge),
+    review: rank(review), unique, byHandle, parents,
+  };
   indexes.set(list, indexed);
   return indexed;
 }
 
 // tools/lint.py describe_target resolves a hypothesis through the reduction declaring it.
 // A proof of that hypothesis is never the prerequisite of a nested reduction.
-function prerequisite(p: QueuePr, statementRequired: (id: string) => boolean) {
+function prerequisite(p: QueuePr, statementRequired: (id: string) => boolean, parents: Indexed["parents"]) {
   const kind = kindOf(p);
   if (!kind || kind === "statement") return null;
   const target = kind === "reduction" ? /^(.+)\.R(?!0+$)[0-9]{1,2}$/.exec(p.id)?.[1] : p.id;
   if (!target) return null;
   const step = /^(.+\.R[0-9]{1,2})\.H[1-4]$/.exec(target);
-  if (step) return "reduction/" + step[1];
+  if (step) return parents.reduction.get(step[1]);
   if (kind === "step" || !statementRequired(target)) return null;
-  return "statement/" + target;
+  return parents.statement.get(target);
 }
 
 // Both forms emitted by verdict_one.sh, including an existing filed-early label.
@@ -157,9 +165,10 @@ export function queuePlace(
   now = Date.now(),
   statementRequired: (id: string) => boolean = () => true,
 ): QueuePlace {
-  const age = now - Date.parse(list.at);
+  const prior = indexes.get(list);
+  const age = now - (prior?.at ?? Date.parse(list.at));
   if (!(age >= 0 && age < 7200_000)) return {};
-  const idx = indexQueue(list);
+  const idx = prior ?? indexQueue(list);
   const row = idx.unique.get(p.pr);
   if (!row || row.st !== p.st || row.by !== p.by || row.since !== p.since) return {};
   p = row;
@@ -169,12 +178,11 @@ export function queuePlace(
   const early = rejected && filedEarly(p.reason);
   const missing = rejected && /has no Lean statement yet: send statements\/|a step needs its reduction merged first/.test(p.reason ?? "");
   if (!rejected || early || missing) {
-    const pre = prerequisite(p, statementRequired);
-    const parent = pre ? idx.parents.get(pre) : undefined;
+    const parent = prerequisite(p, statementRequired, idx.parents);
     const decision = early ? `Rejected because this pull request was filed before its prerequisite merged. ${FILED_ACTION}` : "";
     if (parent && parent.pr !== p.pr) {
       const label = kindOf(parent) === "reduction" ? "reduction" : "Lean statement";
-      const elapsed = pendingFor(parent.since, Date.parse(list.at));
+      const elapsed = pendingFor(parent.since, idx.at);
       const where = parent.st === "review" ? "labelled for manual review" : parent.st === "checking" ? "check in progress"
         : parent.st === "verdict" ? "awaiting a verdict" : "open";
       const hint = `Possible prerequisite · ${label} PR #${parent.pr}${elapsed ? ", open for "+elapsed : ""} (${where} at the snapshot). Check main for the required file.`;

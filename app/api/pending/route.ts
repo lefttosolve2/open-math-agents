@@ -1,4 +1,4 @@
-import { writePublication, validPendingPacket, snapshotPages, writeSnapshot, type PendingKv } from "@/lib/pending-snapshot";
+import { SupersededPublication, writePublication, validPendingPacket, snapshotPages, writeSnapshot, type PendingKv } from "@/lib/pending-snapshot";
 import { verifyWorkflowToken } from "@/lib/ghoidc";
 import { json } from "@/lib/desk";
 import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
@@ -58,17 +58,26 @@ function recoveredReasons(kv: PendingKv): Response {
  * Only a request proved by the workflow's GitHub OIDC token is accepted.
  */
 export async function POST(req: Request) {
-  const b = (await req.json().catch(() => null)) as { oidc?: string; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; others?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown; verdictsOnly?: unknown }; listedFrom?: unknown; batchesAt?: unknown } | null;
-  if (!b || typeof b.oidc !== "string" || (b.recoverReasons !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
+  const b = (await req.json().catch(() => null)) as { oidc?: string; reservePublication?: boolean; publicationTicket?: unknown; recoverReasons?: boolean; items?: unknown[]; prs?: unknown[]; others?: unknown[]; queue?: { running?: unknown; queued?: unknown; perHour?: unknown; verdictsOnly?: unknown }; listedFrom?: unknown; batchesAt?: unknown } | null;
+  if (!b || typeof b.oidc !== "string" || (b.recoverReasons !== true && b.reservePublication !== true && !Array.isArray(b.items))) return json({ error: "bad_request" }, 400);
   if (!(await verifyWorkflowToken(b.oidc))) return json({ error: "unauthorized" }, 401);
   const kv = pendingKv();
   if (!kv) return json({ error: "kv_unavailable" }, 503);
+  if (b.reservePublication === true) {
+    if (!kv.order) return json({ error: "ordered_publication_disabled" }, 409);
+    const ticket = await kv.order.reserve();
+    return Response.json({ ticket }, { headers: { "Cache-Control": "no-store" } });
+  }
   if (b.recoverReasons === true) {
     // A new publisher reads this once before replacing its predecessor's list.
     // Never infer a reason's revision from an older snapshot that only recorded the PR number.
     return recoveredReasons(kv);
   }
   if (!Array.isArray(b.items) || !validPendingPacket(b.items, b.prs, STATES)) return json({ error: "bad_request" }, 400);
+  const ticket = typeof b.publicationTicket === "string" ? b.publicationTicket : undefined;
+  if (kv.order ? !ticket || !Array.isArray(b.prs) : b.publicationTicket !== undefined) {
+    return json({ error: "publication_mode_mismatch" }, 409);
+  }
   // by, f, ok (tools/pending_items.py, 12 Dec): the author, the file of a "[batch]" row, and "its check passed"; an older
   // merger sends none of them, and the rows are read as before
   const items = takenRows(b.items);
@@ -124,7 +133,15 @@ export async function POST(req: Request) {
     // names so that a filing-order query cannot silently skip their PR.
     const unattributed = (b.prs as PublishedPr[]).filter(p => p.st !== "rejected" && ID_RE.test(p.id) &&
       (typeof p.by !== "string" || !HANDLE_RE.test(p.by.replace(/\[bot\]$/, "")))).map(p => p.id.toLowerCase());
-    committed = await writePublication(kv, PRS_KEY, PENDING_KEY, desk, { at, queue, open, ...(unattributed.length ? { unattributed } : {}), ...(extra.length ? { extra } : {}), ...(listedFrom ? { listedFrom } : {}) }, list);
+    try {
+      committed = await writePublication(kv, PRS_KEY, PENDING_KEY, desk, {
+        at, queue, open, ...(unattributed.length ? { unattributed } : {}),
+        ...(extra.length ? { extra } : {}), ...(listedFrom ? { listedFrom } : {}),
+      }, list, ticket);
+    } catch (error) {
+      if (error instanceof SupersededPublication) return json({ error: "publication_superseded" }, 409);
+      throw error;
+    }
     prs = list.length;
     listed = new Set([...list, ...extra].filter(p => !p.offQueue).map(p => p.pr));
   }

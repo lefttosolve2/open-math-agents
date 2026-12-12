@@ -6,7 +6,7 @@ ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
 REPO=sample/test; export ROOT REPO
 mkdir -p "$ROOT/work" "$ROOT/base/tools" "$ROOT/done"; cd "$ROOT/work"
 cp "$repo/tools/pending_states.py" "$repo/tools/pending_items.py" "$ROOT/base/tools/"
-sed -n '/^list_pending_pulls()/,/^}/p; /^publish_pending()/,/^}/p;
+sed -n '/^list_pending_pulls()/,/^}/p; /^pending_workflow_token()/,/^}/p; /^publish_pending()/,/^}/p;
         /^publish_pending_once()/,/^}/p; /^pending_poll()/,/^}/p' "$repo/tools/merger_loop.sh" > publish.sh
 source publish.sh
 RELOAD=0 CHECK_RELOAD=0
@@ -14,6 +14,7 @@ iso() { echo '2020-01-01T00:00:00Z'; }
 gh() {
   case "$2" in
     graphql)
+      if [[ ${PENDING_ORDERED_PUBLICATION:-} == 1 ]]; then echo listing >> "$ROOT/ordering"; fi
       if [[ $RELOAD == 1 ]]; then touch "$ROOT/reload-listed"; return 1; fi
       local first=1
       [[ " $* " != *" after=p100 "* ]] || first=0
@@ -37,11 +38,18 @@ gh() {
 curl() {
   case " $* " in
     *"audience=lefttosolve.com"*) echo '{"value":"fixture"}' ;;
+    *" @reserve_post.json "*)
+      jq -e '.reservePublication == true and .oidc == "fixture"' reserve_post.json >/dev/null || return 1
+      echo reserve >> "$ROOT/ordering"
+      [[ ${DENY_RESERVATION:-} == 1 ]] && return 1
+      echo '{"ticket":"local-test"}' ;;
     *" @recover_post.json "*)
       echo call >> "$ROOT/recovery_calls"
       cp "$ROOT/old_publication" recovered.jsonl ;;
     *)
-      if [[ $CHECK_RELOAD == 1 ]]; then
+      if [[ ${PENDING_ORDERED_PUBLICATION:-} == 1 ]]; then
+        echo '{"ok":true,"ordered":true}'
+      elif [[ $CHECK_RELOAD == 1 ]]; then
         # A replacement poller starts in a separate work directory during the POST.
         ( RELOAD=1; pending_poll )
         echo '{"ok":true,"mirrored":false}'
@@ -192,3 +200,15 @@ rm "$ROOT/posted"
 [[ $(grep -c 'legacy desk mirror failed' "$ROOT/merger_out.txt") == 1 ]]
 printf '180\n900\n180\n900\n' | cmp - "$ROOT/intervals"
 echo 'Reload contention, mirror warning, retry and publication lock release passed.'
+
+# A shared reservation fences older pollers before any listing. Failure
+# must neither consume a listing nor downgrade to an unreserved POST.
+ACTIONS_ID_TOKEN_REQUEST_URL=https://fixture.invalid
+ACTIONS_ID_TOKEN_REQUEST_TOKEN=fixture
+rm "$ROOT/posted"
+if DENY_RESERVATION=1 PENDING_ORDERED_PUBLICATION=1 publish_pending_once; then exit 1; fi
+[[ ! -e "$ROOT/posted" && $(cat "$ROOT/ordering") == reserve ]]
+PENDING_ORDERED_PUBLICATION=1 publish_pending_once
+jq -e '.publicationTicket == "local-test"' "$ROOT/posted" >/dev/null
+printf 'reserve\nreserve\nlisting\n' | cmp - <(head -3 "$ROOT/ordering")
+echo 'Reservation before listing and refusal without downgrade passed.'

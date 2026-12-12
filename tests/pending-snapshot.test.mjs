@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validPendingPacket, readSnapshot, snapshotPages, writePublication, writeSnapshot } from "../lib/pending-snapshot.ts";
+import { SupersededPublication, validPendingPacket, readSnapshot, snapshotPages, writePublication, writeSnapshot } from "../lib/pending-snapshot.ts";
 import { takenRows } from "../lib/taken-core.ts";
 
 function memoryKv() {
@@ -278,4 +278,87 @@ test("display reads never fetch desk overflow or expose a partial desk", async (
   const pair = await readSnapshot(reader, "status", "prs");
   assert.equal(display.publication, pair.publication);
   assert.equal(pair.desk.items.length, 4001);
+});
+
+// Exercise the actual single-row SQL with two callers and independent KV reads.
+async function orderedStore(t) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readFileSync } = await import("node:fs");
+  const { publicationOrder } = await import("../lib/pending-order.ts");
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  db.exec(readFileSync(new URL("../migrations/pending-publications/0001.sql", import.meta.url), "utf8"));
+  const connection = { prepare(sql) {
+    const stmt = db.prepare(sql);
+    return { first: async () => stmt.get(), bind: (...args) => ({ first: async () => stmt.get(...args) }) };
+  }};
+  const kv = memoryKv();
+  return { db, access: () => ({ ...kv, order: publicationOrder(connection) }) };
+}
+
+const orderedPublish = (kv, ticket, rows) =>
+  writePublication(kv, "status", "desk", {at, items: rows}, {at}, rows, ticket);
+
+test("a delayed cross-runner commit and replay cannot replace the winning pair", async t => {
+  const { access } = await orderedStore(t);
+  const a = access(), b = access();
+  const first = await orderedPublish(a, await a.order.reserve(), [1]);
+  const ticket = await a.order.reserve();
+  const staged = Promise.withResolvers(), resume = Promise.withResolvers();
+  const slow = orderedPublish({ ...a, order: { ...a.order, async commit(...args) {
+    staged.resolve();
+    await resume.promise;
+    return a.order.commit(...args);
+  }}}, ticket, [2]);
+  await staged.promise;
+  assert.equal((await readSnapshot(b, "status", "prs")).publication, first.publication);
+  const winner = await b.order.reserve();
+  const last = await orderedPublish(b, winner, [3]);
+  resume.resolve();
+  await assert.rejects(slow, SupersededPublication);
+  await assert.rejects(orderedPublish(b, winner, [4]), SupersededPublication);
+  const read = await readSnapshot(access(), "status", "prs");
+  assert.deepEqual([read.prs, read.desk.items], [[3],[3]]);
+  assert.equal(read.publication, last.publication);
+  assert.equal(a.values.has("status"), false);
+  assert.equal(a.values.has("desk"), false);
+  assert.equal((await a.order.head()).previous_id, first.publication);
+});
+
+test("ordered fallback uses the prior pair even if the entire root arrives late", async t => {
+  const { access } = await orderedStore(t);
+  const kv = access();
+  const old = await orderedPublish(kv, await kv.order.reserve(), [1]);
+  const current = await orderedPublish(kv, await kv.order.reserve(), Array(20_001).fill(2));
+  for (const missing of ["status:" + current.publication + ":root", "status:" + current.publication + ":0",
+      "desk:" + current.publication + ":0"]) {
+    const next = { ...access(), get: k => k === missing ? null : kv.get(k) };
+    const pair = await readSnapshot(next, "status", "prs");
+    assert.equal(pair.publication, old.publication);
+    assert.deepEqual(pair.desk.items, [1]);
+    const display = await readSnapshot(next, "status", "prs", "display");
+    assert.equal(display.publication, missing.startsWith("desk:") ? current.publication : old.publication);
+    if (missing.startsWith("status:")) {
+      await assert.rejects(async () => { for await (const _ of snapshotPages(next, "status", "prs")) {} });
+    }
+  }
+  await writeSnapshot(kv, "notes", "others", { at, publication: current.publication }, [2]);
+  await writeSnapshot(kv, "notes", "others", { at, publication: old.publication }, [1]);
+  assert.deepEqual((await readSnapshot(kv, "notes", "others")).others, [2]);
+});
+
+test("expired or missing reservations and unavailable ordering never downgrade to mutable roots", async t => {
+  const { access, db } = await orderedStore(t);
+  const kv = access();
+  await publish({ ...kv, order: undefined }, [9]);
+  assert.equal(await readSnapshot(kv, "status", "prs"), null);
+  assert.equal(await readSnapshot(kv, "desk", "items"), null);
+  await assert.rejects(orderedPublish(kv, undefined, [1]), /mode mismatch/);
+  const ticket = await kv.order.reserve();
+  db.exec("UPDATE pending_head SET expires = 0");
+  await assert.rejects(orderedPublish(kv, ticket, [2]), SupersededPublication);
+  await assert.rejects(orderedPublish({ ...kv, order: undefined }, ticket, [3]), /mode mismatch/);
+  db.exec("DELETE FROM pending_head");
+  await assert.rejects(readSnapshot(kv, "status", "prs"), /Missing pending publication state/);
+  await assert.rejects(kv.order.reserve(), /Missing pending publication state/);
 });
