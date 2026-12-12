@@ -49,8 +49,8 @@ lemma linind : LinearIndependent ℂ p := by
   have e1 := congrArg (MvPolynomial.eval ![(1 : ℂ), 1]) hg
   have e2 := congrArg (MvPolynomial.eval ![(1 : ℂ), 2]) hg
   simp [Fin.sum_univ_two, p, MvPolynomial.smul_eval] at e1 e2
-  have h0 : g 0 = 0 := by linear_combination 2 * e1 - e2 / 2
-  have h1 : g 1 = 0 := by linear_combination (e2 - 2 * e1) / 2
+  have h0 : g 0 = 0 := by grind
+  have h1 : g 1 = 0 := by grind
   fin_cases i
   · exact h0
   · exact h1
@@ -82,19 +82,7 @@ lemma no_zero (k : ℕ) (Q : Projectivization ℂ (Fin (1 + 1) → ℂ))
   have e1 : Q.rep 0 * Q.rep 1 ^ 2 + c k * (Q.rep 0 + Q.rep 1) ^ 3 = 0 := by
     simpa [q] using hQ' 1
   have hc : c k ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
-  have key : Q.rep 0 = 0 ∧ Q.rep 1 = 0 := by
-    rcases mul_eq_zero.mp e0 with h | h
-    · have h0 : Q.rep 0 = 0 := (pow_eq_zero_iff two_ne_zero).mp h
-      rw [h0] at e1
-      have : c k * Q.rep 1 ^ 3 = 0 := by linear_combination e1
-      rcases mul_eq_zero.mp this with h' | h'
-      · exact absurd h' hc
-      · exact ⟨h0, (pow_eq_zero_iff (by norm_num : (3 : ℕ) ≠ 0)).mp h'⟩
-    · rw [h] at e1
-      have : c k * Q.rep 0 ^ 3 = 0 := by linear_combination e1
-      rcases mul_eq_zero.mp this with h' | h'
-      · exact absurd h' hc
-      · exact ⟨(pow_eq_zero_iff (by norm_num : (3 : ℕ) ≠ 0)).mp h', h⟩
+  have key : Q.rep 0 = 0 ∧ Q.rep 1 = 0 := by grind
   apply Q.rep_nonzero
   funext j
   fin_cases j <;> first | exact key.1 | exact key.2 | simp [key.1, key.2]

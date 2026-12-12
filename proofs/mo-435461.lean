@@ -48,8 +48,8 @@ lemma M_mul (a b c a' b' c' : ZMod 4) :
     by_cases h : l = k + (a + a')
     · rw [if_pos (by rw [h, add_assoc]), if_pos h, ← e_add]
       congr 1; ring
-    · rw [if_neg (by rw [add_assoc]; exact h), if_neg h, mul_zero]
-  · intro j _ hj; rw [if_neg hj, zero_mul]
+    · grind
+  · grind
   · simp
 
 lemma M_unitary (a b c : ZMod 4) : M a b c ∈ Matrix.unitaryGroup (ZMod 4) ℂ := by
@@ -61,9 +61,8 @@ lemma M_unitary (a b c : ZMod 4) : M a b c ∈ Matrix.unitaryGroup (ZMod 4) ℂ 
     rw [if_pos hk]
     by_cases h : k = l
     · subst h; rw [if_pos hk, if_pos rfl]; exact star_e_mul _
-    · rw [if_neg (fun h' => h (hk.trans h'.symm)), if_neg h, mul_zero]
-  · intro j _ hj
-    rw [if_neg (fun h1 => hj (by rw [h1]; ring)), star_zero, zero_mul]
+    · grind
+  · aesop
   · simp
 
 /-- The representation of `H(ZMod 4)`. -/
@@ -153,9 +152,7 @@ lemma irreducible : IsIrreducible ρ := by
         have h2 : e (j - k0) = 1 := by
           have h3 : e j = e (j - k0) * e k0 := by rw [← e_add]; ring_nf
           have h4 : e k0 * star (e k0) = 1 := by rw [mul_comm]; exact star_e_mul k0
-          calc e (j - k0) = e (j - k0) * (e k0 * star (e k0)) := by rw [h4, mul_one]
-            _ = star (e k0) * e j := by rw [h3]; ring
-            _ = 1 := h1
+          grind
         have := e_eq_one h2
         exact sub_eq_zero.mp this
       rw [geom_sum_eq hne, mul_pow, e_pow_four, mul_one]
@@ -166,15 +163,12 @@ lemma irreducible : IsIrreducible ρ := by
       funext j
       rw [Pi.smul_apply, hPval, smul_eq_mul]
       by_cases hj : j = k0
-      · subst hj
-        rw [if_pos rfl, Pi.single_eq_same, inv_mul_cancel₀]
-        exact mul_ne_zero (by norm_num) hk0
-      · rw [if_neg hj, Pi.single_eq_of_ne hj, mul_zero]
-    rw [this]; exact Submodule.smul_mem _ _ hPW
+      · grind
+      · grind
+    aesop
   have hall : ∀ j, Pi.single j (1 : ℂ) ∈ W := by
     intro j
-    have hx : (((k0 - j : ZMod 4).val : ℤ) : ZMod 4) = k0 - j := by
-      rw [Int.cast_natCast, ZMod.natCast_zmod_val]
+    have hx : (((k0 - j : ZMod 4).val : ℤ) : ZMod 4) = k0 - j := by simp
     have := hW ⟨((k0 - j : ZMod 4).val : ℤ), 0, 0⟩ _ hsingle
     rw [ρ_apply] at this
     dsimp only at this
@@ -184,15 +178,14 @@ lemma irreducible : IsIrreducible ρ := by
     rw [shift_mulVec]
     by_cases hij : i = j
     · subst hij; simp
-    · rw [Pi.single_eq_of_ne hij, if_neg]
-      intro h; apply hij; linear_combination -h
+    · grind
   rw [Submodule.eq_top_iff']
   intro w
   rw [pi_eq_sum_univ w]
   refine Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ ?_
   convert hall j using 1
   funext i
-  simp [Pi.single_apply, eq_comm]
+  grind
 
 end OMA.P_mo_435461
 
@@ -212,8 +205,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_435461.main) := by
     rw [hcp]
     change OMA.S_mo_435461.Heis.mk _ _ _ = OMA.S_mo_435461.Heis.mk 0 0 0
     simp
-  have h2 : OMA.P_mo_435461.ρ (c ^ p) = 1 := by
-    rw [hσ, MonoidHom.comp_apply, h1, map_one]
+  have h2 : OMA.P_mo_435461.ρ (c ^ p) = 1 := by simp_all
   have h3 := congrArg
     (fun U : Matrix.unitaryGroup (ZMod 4) ℂ => (U : Matrix (ZMod 4) (ZMod 4) ℂ) 0 0) h2
   simp only [OMA.P_mo_435461.ρ_apply, hcp] at h3

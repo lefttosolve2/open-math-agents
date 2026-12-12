@@ -41,7 +41,7 @@ private lemma basis_columns {K : Type*} [Field K] {n : ℕ} (U : Submodule K (Fi
     funext l
     change (b (f (j i))) l = v i l
     simp only [b,Module.Basis.reindex_apply,Equiv.symm_apply_apply]
-    exact congrFun (Module.Basis.extend_apply_self hv.linearIndepOn_id (j i)) l
+    aesop
   rw [he];exact (Module.finBasis K U i).property
 
 /-- A specialized kernel of dimension g forces g powers of the linear factor in the determinant. -/
@@ -66,7 +66,7 @@ private lemma local_divisibility {K : Type*} [Field K] {n : ℕ} (H : Matrix (Fi
     apply Finset.prod_dvd_prod_of_dvd
     intro i _
     by_cases hi : i∈S
-    · simpa only [if_pos hi] using col_dvd i hi (σ i)
+    · grind
     · simp [hi]
   have det_dvd : (X-C z)^Module.finrank K U ∣ (H*P).det := by
     rw [Matrix.det_apply'];apply Finset.dvd_sum;intro σ _;exact dvd_mul_of_dvd_right (product σ) _
@@ -89,7 +89,7 @@ private lemma cramer_membership {K : Type*} [Field K] {n : ℕ} (G : Matrix (Fin
   choose b hb using div
   have e : G.transpose.mulVec (G.det • b)=G.det • r := by
     rw [show G.det • b = Matrix.cramer G.transpose r from (funext hb).symm]
-    simpa only [Matrix.det_transpose] using Matrix.mulVec_cramer G.transpose r
+    simp
   rw [Matrix.mulVec_smul,Matrix.mulVec_transpose] at e
   exact ⟨b,funext fun i => mul_left_cancel₀ hg (congrFun e i)⟩
 
@@ -125,8 +125,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_84148.main := by
       ext j k
       change (extendPoly (G.updateRow i r j k)).eval z = (specialized G z).updateRow i _ j k
       by_cases hj : j=i
-      · subst j;rw [Matrix.updateRow_self,Matrix.updateRow_self]
-      · rw [Matrix.updateRow_ne hj,Matrix.updateRow_ne hj];rfl
+      · simp_all
+      · aesop
     rw [evalH]
     funext j
     by_cases hj : j=i

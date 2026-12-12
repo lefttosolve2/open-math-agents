@@ -8,13 +8,9 @@ private lemma natDegree_derivative_zmod {p : ℕ} [Fact p.Prime] {f : Polynomial
   refine le_antisymm (natDegree_derivative_le _) (le_natDegree_of_ne_zero ?_)
   rw [coeff_derivative, Nat.sub_add_cancel h2]
   apply mul_ne_zero
-  · apply leadingCoeff_ne_zero.mpr
-    intro h
-    simp [h] at h2
+  · aesop
   · intro h
-    have hcast : (↑(f.natDegree - 1) : ZMod p) + 1 = ↑f.natDegree := by
-      simpa only [Nat.cast_add, Nat.cast_one] using
-        congrArg (fun n : ℕ => (n : ZMod p)) (Nat.sub_add_cancel h2)
+    have hcast : (↑(f.natDegree - 1) : ZMod p) + 1 = ↑f.natDegree := by simp_all
     rw [hcast] at h
     exact (not_le_of_gt hp) (Nat.le_of_dvd h2 ((ZMod.natCast_eq_zero_iff _ _).mp h))
 
@@ -33,11 +29,11 @@ private lemma compare_reduced {K : Type} [Field K] {f P S : Polynomial K}
   · by_contra! hlt
     have hsp : S ≠ P := fun he => (not_lt_of_ge (congrArg Polynomial.natDegree he).ge) hlt
     rw [natDegree_sub_eq_right_of_natDegree_lt hlt] at hd
-    exact (not_lt_of_ge (hd hsp)) hred
+    grind
   · intro hSred
     by_contra hsp
     have hl := (natDegree_sub_le S P).trans_lt (max_lt hSred hred)
-    exact (not_lt_of_ge (hd hsp)) hl
+    grind
 
 theorem OMA.solution : type_of% @OMA.S_mo_332957.main := by
   constructor
@@ -68,14 +64,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_332957.main := by
         have hd0 : P.natDegree = 0 := by omega
         exact ⟨P,⟨Q,h⟩,by simp [hd0],fun _ _ => by simp [hd0],fun hh => (hdegree hh).elim⟩
       · have he : C (f.derivative.coeff 0) = f.derivative := (eq_C_of_natDegree_eq_zero hz).symm
-        have hcoeff : f.derivative.coeff 0 ≠ 0 := by
-          intro hc
-          exact hder (by rw [← he, hc, map_zero])
+        have hcoeff : f.derivative.coeff 0 ≠ 0 := by grind
         have hp0 : BezoutCofactor f 0 := by
           use C (f.derivative.coeff 0)⁻¹
           nth_rewrite 2 [← he]
           simp [← map_mul, inv_mul_cancel₀ hcoeff]
-        exact ⟨0,hp0,by simp,fun _ _ => by simp,fun hh => (hdegree hh).elim⟩
+        grind
   · intro p k _ hk
     let f : Polynomial (ZMod p) := X^(k+2)-X
     let a : ZMod p := ((k+2 : ℕ) : ZMod p)
@@ -89,19 +83,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_332957.main := by
     let P := C (-a*a*b) * X^k
     let Q := C (a*b) * X^(k+1) - 1
     let r : Polynomial (ZMod p) := X^(k+1)
-    have hab : a * b = b + 1 := by
-      have he : a = ((k+1 : ℕ) : ZMod p) + 1 := by norm_num [a, Nat.cast_add, add_assoc]
-      rw [he, add_mul, one_mul, show ((k+1 : ℕ) : ZMod p) * b = 1 from mul_inv_cancel₀ hb0, add_comm]
-    have hpa : C a * C (a*b) = C (a*b) + C a := by
-      calc
-        C a * C (a*b) = C a * (C b + 1) := by rw [hab, map_add, map_one]
-        _ = C (a*b) + C a := by rw [mul_add, mul_one, ← map_mul]
+    have hab : a * b = b + 1 := by grind
+    have hpa : C a * C (a*b) = C (a*b) + C a := by grind
     have hder : f.derivative = C a * r - 1 := by
       rw [show f = _ from rfl, derivative_sub, derivative_X_pow, derivative_X]
       rfl
-    have hprod : P*f = -(C a * C (a*b)) * r * (r-1) := by
-      simp only [P, f, r, map_mul, map_neg, pow_succ]
-      ring
+    have hprod : P*f = -(C a * C (a*b)) * r * (r-1) := by grind
     have hP : BezoutCofactor f P := by
       use Q
       rw [hprod,hder]

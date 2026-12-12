@@ -13,4 +13,4 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2309_01170.main := by
         = -s * ∑ x, (-(a x * b' x) + a' x * b x) := by
       rw [← Finset.sum_sub_distrib, Finset.mul_sum]
       exact Finset.sum_congr rfl (fun x _ => by ring)
-    linear_combination 2 * e + (s ^ 2 - s) * h
+    grind

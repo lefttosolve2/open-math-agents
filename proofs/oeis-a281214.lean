@@ -19,12 +19,8 @@ private theorem rp (x y : ℤ) :
     R (x + 1) y = if 0 ≤ x then R x y + 1 else R x y - 1 := by
   unfold R
   split_ifs with hx
-  · have h := Int.natAbs_of_nonneg hx
-    have h' := Int.natAbs_of_nonneg (show 0 ≤ x + 1 by omega)
-    omega
-  · have h := Int.ofNat_natAbs_of_nonpos (show x ≤ 0 by omega)
-    have h' := Int.ofNat_natAbs_of_nonpos (show x + 1 ≤ 0 by omega)
-    omega
+  · omega
+  · omega
 
 private theorem rm (x y : ℤ) :
     R (x - 1) y = if x ≤ 0 then R x y + 1 else R x y - 1 := by
@@ -56,7 +52,7 @@ private theorem near (n : ℕ) (x y : ℤ) :
       obtain ⟨rfl, rfl⟩ := h
       exact hr (by decide)
     simp only [hp, true_and]
-    split_ifs <;> first | tauto | omega
+    grind
 
 private theorem rule : ∀ c d e f g : Bool,
     (342 : ℕ).testBit (c.toNat + 2 * (d.toNat + e.toNat + f.toNat + g.toNat)) =

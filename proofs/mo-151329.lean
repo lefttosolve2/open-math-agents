@@ -10,11 +10,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_151329.main := by
   · intro hz
     rw [hz, inner_zero_left] at h
     have hn : 0 ≤ w * (‖B x‖ ^ 2 + ‖C x‖ ^ 2) := by positivity
-    have ha : ‖A' x‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖A' x‖]
+    have ha : ‖A' x‖ ^ 2 = 0 := by nlinarith
     have hs : w * (‖B x‖ ^ 2 + ‖C x‖ ^ 2) = 0 := by linarith
     have hh := (mul_eq_zero.mp hs).resolve_left hw.ne'
-    have hb : ‖B x‖ = 0 := by nlinarith [sq_nonneg ‖C x‖]
-    have hc : ‖C x‖ = 0 := by nlinarith [sq_nonneg ‖B x‖]
+    have hb : ‖B x‖ = 0 := by nlinarith
+    have hc : ‖C x‖ = 0 := by grind
     exact ⟨norm_eq_zero.mp (by simpa using ha), norm_eq_zero.mp hb, norm_eq_zero.mp hc⟩
   · rintro ⟨ha, hb, hc⟩
     simp [ha, hb, hc]

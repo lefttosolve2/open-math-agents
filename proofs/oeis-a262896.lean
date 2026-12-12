@@ -14,11 +14,7 @@ lemma OMA.bound (k : ℕ) : k ≤ 2 * f k + 2 := by
       have h1 : 0 < d := Nat.pos_of_mem_divisors hd
       have h2 : d < k := lt_of_le_of_ne (Nat.divisor_le hd) hdk
       obtain ⟨c, hc⟩ := hd'.1
-      have hc2 : 2 ≤ c := by
-        by_contra hcon
-        have h5 : c ≤ 1 := by omega
-        have h8 := Nat.mul_le_mul_left d h5
-        omega
+      have hc2 : 2 ≤ c := by aesop
       have h6 : d * 2 ≤ k := le_trans (Nat.mul_le_mul_left d hc2) (le_of_eq hc.symm)
       omega
   have h2 := le_trans (Finset.card_le_card h) (Finset.card_insert_le _ _)
@@ -50,12 +46,12 @@ lemma OMA.step (A : ℕ → Prop) (x : ℕ)
   induction j using Nat.strong_induction_on with
   | _ j ih =>
     by_cases hk : k = x
-    · exact Set.mem_insert_iff.2 (Or.inl hk)
+    · grind
     cases j with
     | zero => exact absurd hj hk
     | succ p =>
       by_cases hp : f^[p] k = x
-      · exact ih p (Nat.lt_succ_self p) hp (fun i hi => hA i (by omega))
+      · grind
       apply Set.mem_insert_of_mem
       have hfy : f (f^[p] k) = x := by
         rw [Function.iterate_succ_apply'] at hj
@@ -81,10 +77,7 @@ lemma OMA.reach (k : ℕ) : ∃ j, f^[j] k = 0 := by
 
 open OMA.S_oeis_a262896 in
 lemma OMA.grow (x : ℕ) (h : Inf' x) : ∃ y, x < y ∧ f y = x ∧ Inf' y := by
-  have h' : {k : ℕ | ∃ j, f^[j] k = x ∧ ∀ i < j, (fun _ => True) (f^[i] k)}.Infinite := by
-    refine Set.Infinite.mono ?_ h
-    rintro k ⟨j, hj⟩
-    exact ⟨j, hj, fun _ _ => trivial⟩
+  have h' : {k : ℕ | ∃ j, f^[j] k = x ∧ ∀ i < j, (fun _ => True) (f^[i] k)}.Infinite := by aesop
   obtain ⟨y, hy, hi⟩ := OMA.step (fun _ => True) x h'
   refine ⟨y, hy.1, hy.2.1, Set.Infinite.mono ?_ hi⟩
   rintro k ⟨j, hj, _⟩
@@ -125,7 +118,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262896.main := by
   have h0 : P (OMA.S_oeis_a262896.t n) := by
     refine Set.Infinite.mono ?_ hinf
     rintro k ⟨_, j, hj, h⟩
-    exact ⟨j, hj, fun i hi => h i (le_of_lt hi)⟩
+    grind
   have hnext : ∀ p : {y // P y}, ∃ q : {y // P y},
       p.1 < q.1 ∧ OMA.S_oeis_a262896.f q.1 = p.1 ∧ A q.1 := by
     intro p
@@ -144,8 +137,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262896.main := by
     by_cases hd : d = 0
     · subst hd
       simp [hs0]
-    · have h7 : ¬ n + d ≤ n := by omega
-      simp only [if_neg h7, Nat.add_sub_cancel_left]
+    · grind
   have hu : u = OMA.S_oeis_a262896.t := by
     apply huniq
     · rw [hlow 0 (Nat.zero_le n), OMA.t0]
@@ -158,4 +150,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a262896.main := by
         exact ⟨(hs d).1, (hs d).2.1⟩
   have h1 := hhigh 1
   rw [hu] at h1
-  exact (hs 0).2.2 (n + 1) (Nat.lt_succ_self n) h1.symm
+  grind

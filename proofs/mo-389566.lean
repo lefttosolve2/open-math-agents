@@ -48,12 +48,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_389566.main := by
             by_cases hj : y j = true
             · have hr := hready j rfl hj
               omega
-            · have hjf : y j = false := by simpa using hj
-              have hz : z (j + 1) = true := by
-                rw [hstart j (by omega), hy, hjf]
-                rfl
-              simp [extra, hz]
-              omega
+            · grind
         have hx1 : x k ≤ 1 := by simpa [hy] using hx
         by_cases he : k < p
         · have hcost : cost k = 1 + extra := by
@@ -84,6 +79,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_389566.main := by
           exact (hy (hjk ▸ hjy)).elim
   obtain ⟨h | h, _⟩ := budget n le_rfl
   · exact h
-  · have hb := balance n le_rfl
-    change periodSum d n ≤ s 0 + periodSum cost n
-    omega
+  · grind

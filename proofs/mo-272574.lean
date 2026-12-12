@@ -22,10 +22,7 @@ lemma exists_list {G : Type} [Group G] (S : Finset G) (hS : ∀ s ∈ S, s⁻¹ 
   | inv x _ hx =>
     obtain ⟨l, h, p⟩ := hx
     refine ⟨(l.map (fun t => t⁻¹)).reverse, ?_, ?_⟩
-    · intro s hs
-      simp only [List.mem_reverse, List.mem_map] at hs
-      obtain ⟨t, ht, rfl⟩ := hs
-      exact hS t (h t ht)
+    · grind
     · rw [← p, List.prod_inv_reverse]
 
 lemma wordLen_spec {G : Type} [Group G] (S : Finset G) (hS : ∀ s ∈ S, s⁻¹ ∈ S)
@@ -47,8 +44,7 @@ lemma ball_finite {G : Type} [Group G] (S : Finset G) (hS : ∀ s ∈ S, s⁻¹ 
   intro h hh
   obtain ⟨l, hl, h1, h2⟩ := wordLen_spec S hS hc h
   refine ⟨l.pmap Subtype.mk h1, ?_, ?_⟩
-  · show (l.pmap Subtype.mk h1).length ≤ k
-    rw [List.length_pmap, hl]; exact hh
+  · aesop
   · simp only
     rw [List.map_pmap]
     simp [h2]
@@ -70,7 +66,7 @@ lemma decomp {G : Type} [Group G] (S : Finset G) (hS : ∀ s ∈ S, s⁻¹ ∈ S
   · apply le_antisymm
     · calc wordLen S (l.take q).prod ≤ (l.take q).length :=
             wordLen_le S _ _ (fun s hs => h1 s (List.mem_of_mem_take hs)) rfl
-        _ = q := by rw [List.length_take]; omega
+        _ = q := by grind
     · by_contra hlt
       rw [not_le] at hlt
       obtain ⟨la, hla, ha1, ha2⟩ := wordLen_spec S hS hc (l.take q).prod
@@ -85,9 +81,9 @@ lemma decomp {G : Type} [Group G] (S : Finset G) (hS : ∀ s ∈ S, s⁻¹ ∈ S
       omega
   · calc wordLen S (l.drop q).prod ≤ (l.drop q).length :=
           wordLen_le S _ _ (fun s hs => h1 s (List.mem_of_mem_drop hs)) rfl
-      _ = r - q := by rw [List.length_drop, hl]
+      _ = r - q := by grind
       _ ≤ m - 1 := hrq
-  · rw [List.prod_take_mul_prod_drop, h2]
+  · simp_all
 
 end W270A
 
