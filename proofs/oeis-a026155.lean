@@ -539,115 +539,115 @@ theorem disproof :¬ ((∀ n : ℕ, 15 < n →
   have v13 : a 13 = 59124 := by decide +kernel
   have v14 : a 14 = 180726 := by
     have h := rec10 14 (by norm_num)
-    rw [show (14 : ℕ) - 1 = 13 from rfl, show (14 : ℕ) - 2 = 12 from rfl, show (14 : ℕ) - 3 = 11 from rfl, show (14 : ℕ) - 4 = 10 from rfl, show (14 : ℕ) - 5 = 9 from rfl, show (14 : ℕ) - 6 = 8 from rfl, show (14 : ℕ) - 7 = 7 from rfl, show (14 : ℕ) - 8 = 6 from rfl, show (14 : ℕ) - 9 = 5 from rfl, show (14 : ℕ) - 10 = 4 from rfl, v13, v12, v11, v10, v9, v8, v7, v6, v5, v4] at h
+    simp only [Nat.reduceSub, v13, v12, v11, v10, v9, v8, v7, v6, v5, v4] at h
     generalize a 14 = x at h ⊢
     push_cast at h
     omega
   have v15 : a 15 = 549276 := by
     have h := rec10 15 (by norm_num)
-    rw [show (15 : ℕ) - 1 = 14 from rfl, show (15 : ℕ) - 2 = 13 from rfl, show (15 : ℕ) - 3 = 12 from rfl, show (15 : ℕ) - 4 = 11 from rfl, show (15 : ℕ) - 5 = 10 from rfl, show (15 : ℕ) - 6 = 9 from rfl, show (15 : ℕ) - 7 = 8 from rfl, show (15 : ℕ) - 8 = 7 from rfl, show (15 : ℕ) - 9 = 6 from rfl, show (15 : ℕ) - 10 = 5 from rfl, v14, v13, v12, v11, v10, v9, v8, v7, v6, v5] at h
+    simp only [Nat.reduceSub, v14, v13, v12, v11, v10, v9, v8, v7, v6, v5] at h
     generalize a 15 = x at h ⊢
     push_cast at h
     omega
   have v16 : a 16 = 1661646 := by
     have h := rec10 16 (by norm_num)
-    rw [show (16 : ℕ) - 1 = 15 from rfl, show (16 : ℕ) - 2 = 14 from rfl, show (16 : ℕ) - 3 = 13 from rfl, show (16 : ℕ) - 4 = 12 from rfl, show (16 : ℕ) - 5 = 11 from rfl, show (16 : ℕ) - 6 = 10 from rfl, show (16 : ℕ) - 7 = 9 from rfl, show (16 : ℕ) - 8 = 8 from rfl, show (16 : ℕ) - 9 = 7 from rfl, show (16 : ℕ) - 10 = 6 from rfl, v15, v14, v13, v12, v11, v10, v9, v8, v7, v6] at h
+    simp only [Nat.reduceSub, v15, v14, v13, v12, v11, v10, v9, v8, v7, v6] at h
     generalize a 16 = x at h ⊢
     push_cast at h
     omega
   have v17 : a 17 = 5007520 := by
     have h := rec10 17 (by norm_num)
-    rw [show (17 : ℕ) - 1 = 16 from rfl, show (17 : ℕ) - 2 = 15 from rfl, show (17 : ℕ) - 3 = 14 from rfl, show (17 : ℕ) - 4 = 13 from rfl, show (17 : ℕ) - 5 = 12 from rfl, show (17 : ℕ) - 6 = 11 from rfl, show (17 : ℕ) - 7 = 10 from rfl, show (17 : ℕ) - 8 = 9 from rfl, show (17 : ℕ) - 9 = 8 from rfl, show (17 : ℕ) - 10 = 7 from rfl, v16, v15, v14, v13, v12, v11, v10, v9, v8, v7] at h
+    simp only [Nat.reduceSub, v16, v15, v14, v13, v12, v11, v10, v9, v8, v7] at h
     generalize a 17 = x at h ⊢
     push_cast at h
     omega
   have v18 : a 18 = 15042722 := by
     have h := rec10 18 (by norm_num)
-    rw [show (18 : ℕ) - 1 = 17 from rfl, show (18 : ℕ) - 2 = 16 from rfl, show (18 : ℕ) - 3 = 15 from rfl, show (18 : ℕ) - 4 = 14 from rfl, show (18 : ℕ) - 5 = 13 from rfl, show (18 : ℕ) - 6 = 12 from rfl, show (18 : ℕ) - 7 = 11 from rfl, show (18 : ℕ) - 8 = 10 from rfl, show (18 : ℕ) - 9 = 9 from rfl, show (18 : ℕ) - 10 = 8 from rfl, v17, v16, v15, v14, v13, v12, v11, v10, v9, v8] at h
+    simp only [Nat.reduceSub, v17, v16, v15, v14, v13, v12, v11, v10, v9, v8] at h
     generalize a 18 = x at h ⊢
     push_cast at h
     omega
   have v19 : a 19 = 45068836 := by
     have h := rec10 19 (by norm_num)
-    rw [show (19 : ℕ) - 1 = 18 from rfl, show (19 : ℕ) - 2 = 17 from rfl, show (19 : ℕ) - 3 = 16 from rfl, show (19 : ℕ) - 4 = 15 from rfl, show (19 : ℕ) - 5 = 14 from rfl, show (19 : ℕ) - 6 = 13 from rfl, show (19 : ℕ) - 7 = 12 from rfl, show (19 : ℕ) - 8 = 11 from rfl, show (19 : ℕ) - 9 = 10 from rfl, show (19 : ℕ) - 10 = 9 from rfl, v18, v17, v16, v15, v14, v13, v12, v11, v10, v9] at h
+    simp only [Nat.reduceSub, v18, v17, v16, v15, v14, v13, v12, v11, v10, v9] at h
     generalize a 19 = x at h ⊢
     push_cast at h
     omega
   have v20 : a 20 = 134727499 := by
     have h := rec10 20 (by norm_num)
-    rw [show (20 : ℕ) - 1 = 19 from rfl, show (20 : ℕ) - 2 = 18 from rfl, show (20 : ℕ) - 3 = 17 from rfl, show (20 : ℕ) - 4 = 16 from rfl, show (20 : ℕ) - 5 = 15 from rfl, show (20 : ℕ) - 6 = 14 from rfl, show (20 : ℕ) - 7 = 13 from rfl, show (20 : ℕ) - 8 = 12 from rfl, show (20 : ℕ) - 9 = 11 from rfl, show (20 : ℕ) - 10 = 10 from rfl, v19, v18, v17, v16, v15, v14, v13, v12, v11, v10] at h
+    simp only [Nat.reduceSub, v19, v18, v17, v16, v15, v14, v13, v12, v11, v10] at h
     generalize a 20 = x at h ⊢
     push_cast at h
     omega
   have v21 : a 21 = 401991436 := by
     have h := rec10 21 (by norm_num)
-    rw [show (21 : ℕ) - 1 = 20 from rfl, show (21 : ℕ) - 2 = 19 from rfl, show (21 : ℕ) - 3 = 18 from rfl, show (21 : ℕ) - 4 = 17 from rfl, show (21 : ℕ) - 5 = 16 from rfl, show (21 : ℕ) - 6 = 15 from rfl, show (21 : ℕ) - 7 = 14 from rfl, show (21 : ℕ) - 8 = 13 from rfl, show (21 : ℕ) - 9 = 12 from rfl, show (21 : ℕ) - 10 = 11 from rfl, v20, v19, v18, v17, v16, v15, v14, v13, v12, v11] at h
+    simp only [Nat.reduceSub, v20, v19, v18, v17, v16, v15, v14, v13, v12, v11] at h
     generalize a 21 = x at h ⊢
     push_cast at h
     omega
   have v22 : a 22 = 1197519631 := by
     have h := rec10 22 (by norm_num)
-    rw [show (22 : ℕ) - 1 = 21 from rfl, show (22 : ℕ) - 2 = 20 from rfl, show (22 : ℕ) - 3 = 19 from rfl, show (22 : ℕ) - 4 = 18 from rfl, show (22 : ℕ) - 5 = 17 from rfl, show (22 : ℕ) - 6 = 16 from rfl, show (22 : ℕ) - 7 = 15 from rfl, show (22 : ℕ) - 8 = 14 from rfl, show (22 : ℕ) - 9 = 13 from rfl, show (22 : ℕ) - 10 = 12 from rfl, v21, v20, v19, v18, v17, v16, v15, v14, v13, v12] at h
+    simp only [Nat.reduceSub, v21, v20, v19, v18, v17, v16, v15, v14, v13, v12] at h
     generalize a 22 = x at h ⊢
     push_cast at h
     omega
   have v23 : a 23 = 3562523314 := by
     have h := rec10 23 (by norm_num)
-    rw [show (23 : ℕ) - 1 = 22 from rfl, show (23 : ℕ) - 2 = 21 from rfl, show (23 : ℕ) - 3 = 20 from rfl, show (23 : ℕ) - 4 = 19 from rfl, show (23 : ℕ) - 5 = 18 from rfl, show (23 : ℕ) - 6 = 17 from rfl, show (23 : ℕ) - 7 = 16 from rfl, show (23 : ℕ) - 8 = 15 from rfl, show (23 : ℕ) - 9 = 14 from rfl, show (23 : ℕ) - 10 = 13 from rfl, v22, v21, v20, v19, v18, v17, v16, v15, v14, v13] at h
+    simp only [Nat.reduceSub, v22, v21, v20, v19, v18, v17, v16, v15, v14, v13] at h
     generalize a 23 = x at h ⊢
     push_cast at h
     omega
   have v24 : a 24 = 10585937404 := by
     have h := rec10 24 (by norm_num)
-    rw [show (24 : ℕ) - 1 = 23 from rfl, show (24 : ℕ) - 2 = 22 from rfl, show (24 : ℕ) - 3 = 21 from rfl, show (24 : ℕ) - 4 = 20 from rfl, show (24 : ℕ) - 5 = 19 from rfl, show (24 : ℕ) - 6 = 18 from rfl, show (24 : ℕ) - 7 = 17 from rfl, show (24 : ℕ) - 8 = 16 from rfl, show (24 : ℕ) - 9 = 15 from rfl, show (24 : ℕ) - 10 = 14 from rfl, v23, v22, v21, v20, v19, v18, v17, v16, v15, v14] at h
+    simp only [Nat.reduceSub, v23, v22, v21, v20, v19, v18, v17, v16, v15, v14] at h
     generalize a 24 = x at h ⊢
     push_cast at h
     omega
   have v25 : a 25 = 31424706800 := by
     have h := rec10 25 (by norm_num)
-    rw [show (25 : ℕ) - 1 = 24 from rfl, show (25 : ℕ) - 2 = 23 from rfl, show (25 : ℕ) - 3 = 22 from rfl, show (25 : ℕ) - 4 = 21 from rfl, show (25 : ℕ) - 5 = 20 from rfl, show (25 : ℕ) - 6 = 19 from rfl, show (25 : ℕ) - 7 = 18 from rfl, show (25 : ℕ) - 8 = 17 from rfl, show (25 : ℕ) - 9 = 16 from rfl, show (25 : ℕ) - 10 = 15 from rfl, v24, v23, v22, v21, v20, v19, v18, v17, v16, v15] at h
+    simp only [Nat.reduceSub, v24, v23, v22, v21, v20, v19, v18, v17, v16, v15] at h
     generalize a 25 = x at h ⊢
     push_cast at h
     omega
   have v26 : a 26 = 93206486620 := by
     have h := rec10 26 (by norm_num)
-    rw [show (26 : ℕ) - 1 = 25 from rfl, show (26 : ℕ) - 2 = 24 from rfl, show (26 : ℕ) - 3 = 23 from rfl, show (26 : ℕ) - 4 = 22 from rfl, show (26 : ℕ) - 5 = 21 from rfl, show (26 : ℕ) - 6 = 20 from rfl, show (26 : ℕ) - 7 = 19 from rfl, show (26 : ℕ) - 8 = 18 from rfl, show (26 : ℕ) - 9 = 17 from rfl, show (26 : ℕ) - 10 = 16 from rfl, v25, v24, v23, v22, v21, v20, v19, v18, v17, v16] at h
+    simp only [Nat.reduceSub, v25, v24, v23, v22, v21, v20, v19, v18, v17, v16] at h
     generalize a 26 = x at h ⊢
     push_cast at h
     omega
   have v27 : a 27 = 276253350360 := by
     have h := rec10 27 (by norm_num)
-    rw [show (27 : ℕ) - 1 = 26 from rfl, show (27 : ℕ) - 2 = 25 from rfl, show (27 : ℕ) - 3 = 24 from rfl, show (27 : ℕ) - 4 = 23 from rfl, show (27 : ℕ) - 5 = 22 from rfl, show (27 : ℕ) - 6 = 21 from rfl, show (27 : ℕ) - 7 = 20 from rfl, show (27 : ℕ) - 8 = 19 from rfl, show (27 : ℕ) - 9 = 18 from rfl, show (27 : ℕ) - 10 = 17 from rfl, v26, v25, v24, v23, v22, v21, v20, v19, v18, v17] at h
+    simp only [Nat.reduceSub, v26, v25, v24, v23, v22, v21, v20, v19, v18, v17] at h
     generalize a 27 = x at h ⊢
     push_cast at h
     omega
   have v28 : a 28 = 818278951035 := by
     have h := rec10 28 (by norm_num)
-    rw [show (28 : ℕ) - 1 = 27 from rfl, show (28 : ℕ) - 2 = 26 from rfl, show (28 : ℕ) - 3 = 25 from rfl, show (28 : ℕ) - 4 = 24 from rfl, show (28 : ℕ) - 5 = 23 from rfl, show (28 : ℕ) - 6 = 22 from rfl, show (28 : ℕ) - 7 = 21 from rfl, show (28 : ℕ) - 8 = 20 from rfl, show (28 : ℕ) - 9 = 19 from rfl, show (28 : ℕ) - 10 = 18 from rfl, v27, v26, v25, v24, v23, v22, v21, v20, v19, v18] at h
+    simp only [Nat.reduceSub, v27, v26, v25, v24, v23, v22, v21, v20, v19, v18] at h
     generalize a 28 = x at h ⊢
     push_cast at h
     omega
   have v29 : a 29 = 2422518642516 := by
     have h := rec10 29 (by norm_num)
-    rw [show (29 : ℕ) - 1 = 28 from rfl, show (29 : ℕ) - 2 = 27 from rfl, show (29 : ℕ) - 3 = 26 from rfl, show (29 : ℕ) - 4 = 25 from rfl, show (29 : ℕ) - 5 = 24 from rfl, show (29 : ℕ) - 6 = 23 from rfl, show (29 : ℕ) - 7 = 22 from rfl, show (29 : ℕ) - 8 = 21 from rfl, show (29 : ℕ) - 9 = 20 from rfl, show (29 : ℕ) - 10 = 19 from rfl, v28, v27, v26, v25, v24, v23, v22, v21, v20, v19] at h
+    simp only [Nat.reduceSub, v28, v27, v26, v25, v24, v23, v22, v21, v20, v19] at h
     generalize a 29 = x at h ⊢
     push_cast at h
     omega
   have v30 : a 30 = 7168675672389 := by
     have h := rec10 30 (by norm_num)
-    rw [show (30 : ℕ) - 1 = 29 from rfl, show (30 : ℕ) - 2 = 28 from rfl, show (30 : ℕ) - 3 = 27 from rfl, show (30 : ℕ) - 4 = 26 from rfl, show (30 : ℕ) - 5 = 25 from rfl, show (30 : ℕ) - 6 = 24 from rfl, show (30 : ℕ) - 7 = 23 from rfl, show (30 : ℕ) - 8 = 22 from rfl, show (30 : ℕ) - 9 = 21 from rfl, show (30 : ℕ) - 10 = 20 from rfl, v29, v28, v27, v26, v25, v24, v23, v22, v21, v20] at h
+    simp only [Nat.reduceSub, v29, v28, v27, v26, v25, v24, v23, v22, v21, v20] at h
     generalize a 30 = x at h ⊢
     push_cast at h
     omega
   have v31 : a 31 = 21205395371566 := by
     have h := rec10 31 (by norm_num)
-    rw [show (31 : ℕ) - 1 = 30 from rfl, show (31 : ℕ) - 2 = 29 from rfl, show (31 : ℕ) - 3 = 28 from rfl, show (31 : ℕ) - 4 = 27 from rfl, show (31 : ℕ) - 5 = 26 from rfl, show (31 : ℕ) - 6 = 25 from rfl, show (31 : ℕ) - 7 = 24 from rfl, show (31 : ℕ) - 8 = 23 from rfl, show (31 : ℕ) - 9 = 22 from rfl, show (31 : ℕ) - 10 = 21 from rfl, v30, v29, v28, v27, v26, v25, v24, v23, v22, v21] at h
+    simp only [Nat.reduceSub, v30, v29, v28, v27, v26, v25, v24, v23, v22, v21] at h
     generalize a 31 = x at h ⊢
     push_cast at h
     omega
   have v32 : a 32 = 62706875413576 := by
     have h := rec10 32 (by norm_num)
-    rw [show (32 : ℕ) - 1 = 31 from rfl, show (32 : ℕ) - 2 = 30 from rfl, show (32 : ℕ) - 3 = 29 from rfl, show (32 : ℕ) - 4 = 28 from rfl, show (32 : ℕ) - 5 = 27 from rfl, show (32 : ℕ) - 6 = 26 from rfl, show (32 : ℕ) - 7 = 25 from rfl, show (32 : ℕ) - 8 = 24 from rfl, show (32 : ℕ) - 9 = 23 from rfl, show (32 : ℕ) - 10 = 22 from rfl, v31, v30, v29, v28, v27, v26, v25, v24, v23, v22] at h
+    simp only [Nat.reduceSub, v31, v30, v29, v28, v27, v26, v25, v24, v23, v22] at h
     generalize a 32 = x at h ⊢
     push_cast at h
     omega
