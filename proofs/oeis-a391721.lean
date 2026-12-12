@@ -151,114 +151,88 @@ private def makePath {k : ℕ} (side : Bool) (c : List V) (hlen : c.length = k +
     have h := List.all_eq_true.mp he i (List.mem_finRange i)
     exact hostAdj_sound _ _ (by simpa [hi] using h)
 
+private def route {k : ℕ} (side : Bool) (c : List V)
+    (hlen : c.length = k + 1 := by decide)
+    (hd : c.Nodup := by decide +kernel)
+    (h0 : vertexAt (k := k) c 0 = 0 := by decide)
+    (h1 : vertexAt (k := k) c 1 = 1 := by decide)
+    (hs : (List.finRange (k + 1)).all (fun i => decide (inside side (vertexAt c i))) := by decide +kernel)
+    (he : (List.finRange (k + 1)).all (fun i => i == 0 || hostAdj (vertexAt c i) (vertexAt c (i + 1))) := by decide +kernel) :
+    PathData k side host :=
+  makePath side c hlen hd h0 h1 hs he
+
 private def leftRoute0 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 2, 4, 10, 7, 6, 5, 8, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 2, 4, 10, 7, 6, 5, 8, 9, 11])
 private def leftRoute1 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 2, 4, 10, 7, 6, 9, 11, 5, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 2, 4, 10, 7, 6, 9, 11, 5, 8])
 private def leftRoute2 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 10, 4, 2, 7, 6, 9, 11, 5, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 10, 4, 2, 7, 6, 9, 11, 5, 8])
 private def leftRoute3 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 10, 4, 2, 7, 8, 5, 6, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 10, 4, 2, 7, 8, 5, 6, 9, 11])
 private def leftRoute4 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 10, 7, 2, 4, 11, 9, 6, 5, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 10, 7, 2, 4, 11, 9, 6, 5, 8])
 private def leftRoute5 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 7, 10, 3, 6, 9, 11, 5, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 7, 10, 3, 6, 9, 11, 5, 8])
 private def leftRoute6 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 3, 2, 7, 6, 9, 11, 5, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 3, 2, 7, 6, 9, 11, 5, 8])
 private def leftRoute7 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 3, 2, 7, 8, 5, 6, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 3, 2, 7, 8, 5, 6, 9, 11])
 private def leftRoute8 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 2, 4, 10, 7, 8, 5, 6, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 2, 4, 10, 7, 8, 5, 6, 9, 11])
 private def leftRoute9 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 3, 10, 7, 8, 5, 6, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 3, 10, 7, 8, 5, 6, 9, 11])
 private def leftRoute10 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 2, 7, 10, 4, 11, 9, 6, 5, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 2, 7, 10, 4, 11, 9, 6, 5, 8])
 private def leftRoute11 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 3, 10, 7, 6, 9, 11, 5, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 3, 10, 7, 6, 9, 11, 5, 8])
 private def leftRoute12 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 7, 2, 3, 6, 9, 11, 5, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 7, 2, 3, 6, 9, 11, 5, 8])
 private def leftRoute13 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 10, 4, 2, 7, 6, 5, 8, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 10, 4, 2, 7, 6, 5, 8, 9, 11])
 private def leftRoute14 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 10, 4, 2, 7, 6, 9, 8, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 10, 4, 2, 7, 6, 9, 8, 5, 11])
 private def leftRoute15 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 7, 10, 3, 6, 9, 8, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 7, 10, 3, 6, 9, 8, 5, 11])
 private def leftRoute16 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 10, 4, 2, 7, 6, 5, 11, 9, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 10, 4, 2, 7, 6, 5, 11, 9, 8])
 private def leftRoute17 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 10, 4, 2, 7, 8, 9, 6, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 10, 4, 2, 7, 8, 9, 6, 5, 11])
 private def leftRoute18 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 10, 7, 2, 4, 11, 5, 6, 9, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 10, 7, 2, 4, 11, 5, 6, 9, 8])
 private def leftRoute19 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 7, 10, 3, 6, 5, 11, 9, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 7, 10, 3, 6, 5, 11, 9, 8])
 private def leftRoute20 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 7, 10, 3, 6, 5, 8, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 7, 10, 3, 6, 5, 8, 9, 11])
 private def leftRoute21 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 2, 4, 10, 7, 6, 9, 8, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 2, 4, 10, 7, 6, 9, 8, 5, 11])
 private def leftRoute22 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 3, 2, 7, 6, 9, 8, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 3, 2, 7, 6, 9, 8, 5, 11])
 private def leftRoute23 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 3, 10, 7, 6, 9, 8, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 3, 10, 7, 6, 9, 8, 5, 11])
 private def leftRoute24 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 7, 2, 3, 6, 9, 8, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 7, 2, 3, 6, 9, 8, 5, 11])
 private def leftRoute25 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 2, 4, 10, 7, 6, 5, 11, 9, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 2, 4, 10, 7, 6, 5, 11, 9, 8])
 private def leftRoute26 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 3, 2, 7, 6, 5, 11, 9, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 3, 2, 7, 6, 5, 11, 9, 8])
 private def leftRoute27 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 3, 2, 7, 8, 9, 6, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 3, 2, 7, 8, 9, 6, 5, 11])
 private def leftRoute28 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 2, 4, 10, 7, 8, 9, 6, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 2, 4, 10, 7, 8, 9, 6, 5, 11])
 private def leftRoute29 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 3, 10, 7, 8, 9, 6, 5, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 3, 10, 7, 8, 9, 6, 5, 11])
 private def leftRoute30 : Cert 11 false host :=
-  .done (makePath false [0, 1, 3, 2, 7, 10, 4, 11, 5, 6, 9, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 3, 2, 7, 10, 4, 11, 5, 6, 9, 8])
 private def leftRoute31 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 3, 10, 7, 6, 5, 11, 9, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 3, 10, 7, 6, 5, 11, 9, 8])
 private def leftRoute32 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 7, 2, 3, 6, 5, 11, 9, 8]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 7, 2, 3, 6, 5, 11, 9, 8])
 private def leftRoute33 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 3, 2, 7, 6, 5, 8, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 3, 2, 7, 6, 5, 8, 9, 11])
 private def leftRoute34 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 2, 3, 10, 7, 6, 5, 8, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 2, 3, 10, 7, 6, 5, 8, 9, 11])
 private def leftRoute35 : Cert 11 false host :=
-  .done (makePath false [0, 1, 4, 10, 7, 2, 3, 6, 5, 8, 9, 11]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route false [0, 1, 4, 10, 7, 2, 3, 6, 5, 8, 9, 11])
 private def leftBranch0 : Cert 11 false host := .split (4, 10) leftRoute3 leftRoute4
 private def leftBranch1 : Cert 11 false host := .split (0, 11) leftRoute3 leftRoute4
 private def leftBranch2 : Cert 11 false host := .split (6, 7) leftRoute2 leftBranch1
@@ -354,50 +328,35 @@ private theorem leftPath {R : SimpleGraph V} (h : ¬ HasP3 R) :
     Nonempty (PathData 11 false (host \ R)) :=
   check_sound h leftBranch89 (by simp) (by simp) leftChecked
 private def rightRoute0 : Cert 7 true host :=
-  .done (makePath true [0, 1, 12, 13, 15, 16, 17, 14]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 12, 13, 15, 16, 17, 14])
 private def rightRoute1 : Cert 7 true host :=
-  .done (makePath true [0, 1, 12, 16, 17, 13, 15, 14]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 12, 16, 17, 13, 15, 14])
 private def rightRoute2 : Cert 7 true host :=
-  .done (makePath true [0, 1, 17, 16, 12, 13, 15, 14]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 17, 16, 12, 13, 15, 14])
 private def rightRoute3 : Cert 7 true host :=
-  .done (makePath true [0, 1, 17, 16, 12, 14, 15, 13]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 17, 16, 12, 14, 15, 13])
 private def rightRoute4 : Cert 7 true host :=
-  .done (makePath true [0, 1, 12, 16, 17, 14, 15, 13]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 12, 16, 17, 14, 15, 13])
 private def rightRoute5 : Cert 7 true host :=
-  .done (makePath true [0, 1, 12, 16, 15, 13, 17, 14]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 12, 16, 15, 13, 17, 14])
 private def rightRoute6 : Cert 7 true host :=
-  .done (makePath true [0, 1, 17, 14, 15, 16, 12, 13]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 17, 14, 15, 16, 12, 13])
 private def rightRoute7 : Cert 7 true host :=
-  .done (makePath true [0, 1, 17, 13, 15, 16, 12, 14]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 17, 13, 15, 16, 12, 14])
 private def rightRoute8 : Cert 7 true host :=
-  .done (makePath true [0, 1, 17, 14, 12, 16, 15, 13]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 17, 14, 12, 16, 15, 13])
 private def rightRoute9 : Cert 7 true host :=
-  .done (makePath true [0, 1, 12, 16, 15, 14, 17, 13]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 12, 16, 15, 14, 17, 13])
 private def rightRoute10 : Cert 7 true host :=
-  .done (makePath true [0, 1, 12, 13, 17, 16, 15, 14]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 12, 13, 17, 16, 15, 14])
 private def rightRoute11 : Cert 7 true host :=
-  .done (makePath true [0, 1, 17, 16, 15, 14, 12, 13]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 17, 16, 15, 14, 12, 13])
 private def rightRoute12 : Cert 7 true host :=
-  .done (makePath true [0, 1, 12, 14, 15, 16, 17, 13]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 12, 14, 15, 16, 17, 13])
 private def rightRoute13 : Cert 7 true host :=
-  .done (makePath true [0, 1, 17, 16, 15, 13, 12, 14]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 17, 16, 15, 13, 12, 14])
 private def rightRoute14 : Cert 7 true host :=
-  .done (makePath true [0, 1, 12, 14, 17, 16, 15, 13]
-    (by decide) (by decide +kernel) (by decide) (by decide) (by decide +kernel) (by decide +kernel))
+  .done (route true [0, 1, 12, 14, 17, 16, 15, 13])
 private def rightBranch0 : Cert 7 true host := .split (0, 14) rightRoute2 rightRoute3
 private def rightBranch1 : Cert 7 true host := .split (13, 17) rightRoute1 rightRoute4
 private def rightBranch2 : Cert 7 true host := .split (0, 14) rightBranch1 rightRoute4
