@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_303976
-import Mathlib
 
 /-!
 Counterexample with n = 2, K = ℝ, E = F = ℂ, where ℂ is sent to the matrices a + b J and
@@ -19,45 +18,21 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_303976.main) := by
   have key := h 2 ℝ ℂ ℂ (Complex.liftAux _ hJ) (Complex.liftAux _ hJ')
   have hle : OMA.S_mo_303976.aut (Set.range (Complex.liftAux _ hJ)) ⊔
       OMA.S_mo_303976.aut (Set.range (Complex.liftAux _ hJ')) ≤ Matrix.GLPos (Fin 2) ℝ := by
-    refine sup_le (fun g hg => ?_) (fun g hg => ?_)
-    · have hg' : ∀ x ∈ Set.range (Complex.liftAux _ hJ),
-          Commute (g : Matrix (Fin 2) (Fin 2) ℝ) x := hg
-      have hc := (hg' _ ⟨Complex.I, rfl⟩).eq
+    refine sup_le (fun g hg => ?_) (fun g hg => ?_) <;>
+    · have hc := (hg _ ⟨Complex.I, rfl⟩).eq
       rw [Complex.liftAux_apply_I] at hc
       have h1 := congrFun (congrFun hc 0) 0
       have h2 := congrFun (congrFun hc 0) 1
       simp [Matrix.mul_apply, Fin.sum_univ_two] at h1 h2
-      have hd : Matrix.det (g : Matrix (Fin 2) (Fin 2) ℝ) ≠ 0 :=
-        ((Matrix.isUnit_iff_isUnit_det _).1 g.isUnit).ne_zero
+      have hd := ((Matrix.isUnit_iff_isUnit_det _).1 g.isUnit).ne_zero
       rw [Matrix.mem_glpos]
       show 0 < Matrix.det (g : Matrix (Fin 2) (Fin 2) ℝ)
-      have ha : (g : Matrix (Fin 2) (Fin 2) ℝ) 1 1 = (g : Matrix (Fin 2) (Fin 2) ℝ) 0 0 := by
-        linarith
-      have hb : (g : Matrix (Fin 2) (Fin 2) ℝ) 0 1 = -(g : Matrix (Fin 2) (Fin 2) ℝ) 1 0 := by
-        linarith
-      rw [Matrix.det_fin_two, ha, hb] at hd ⊢
-      refine lt_of_le_of_ne ?_ (Ne.symm hd)
+      rw [Matrix.det_fin_two] at hd ⊢
+      refine lt_of_le_of_ne ?_ hd.symm
       nlinarith [sq_nonneg ((g : Matrix (Fin 2) (Fin 2) ℝ) 0 0),
-        sq_nonneg ((g : Matrix (Fin 2) (Fin 2) ℝ) 1 0)]
-    · have hg' : ∀ x ∈ Set.range (Complex.liftAux _ hJ'),
-          Commute (g : Matrix (Fin 2) (Fin 2) ℝ) x := hg
-      have hc := (hg' _ ⟨Complex.I, rfl⟩).eq
-      rw [Complex.liftAux_apply_I] at hc
-      have h1 := congrFun (congrFun hc 0) 0
-      have h2 := congrFun (congrFun hc 0) 1
-      simp [Matrix.mul_apply, Fin.sum_univ_two] at h1 h2
-      have hd : Matrix.det (g : Matrix (Fin 2) (Fin 2) ℝ) ≠ 0 :=
-        ((Matrix.isUnit_iff_isUnit_det _).1 g.isUnit).ne_zero
-      rw [Matrix.mem_glpos]
-      show 0 < Matrix.det (g : Matrix (Fin 2) (Fin 2) ℝ)
-      have ha : (g : Matrix (Fin 2) (Fin 2) ℝ) 1 1 = (g : Matrix (Fin 2) (Fin 2) ℝ) 0 0 := by
-        linarith
-      have hb : (g : Matrix (Fin 2) (Fin 2) ℝ) 0 1 = -4 * (g : Matrix (Fin 2) (Fin 2) ℝ) 1 0 := by
-        linarith
-      rw [Matrix.det_fin_two, ha, hb] at hd ⊢
-      refine lt_of_le_of_ne ?_ (Ne.symm hd)
-      nlinarith [sq_nonneg ((g : Matrix (Fin 2) (Fin 2) ℝ) 0 0),
-        sq_nonneg ((g : Matrix (Fin 2) (Fin 2) ℝ) 1 0)]
+        sq_nonneg ((g : Matrix (Fin 2) (Fin 2) ℝ) 1 0),
+        congrArg (· * (g : Matrix (Fin 2) (Fin 2) ℝ) 1 0) h1,
+        congrArg (· * (g : Matrix (Fin 2) (Fin 2) ℝ) 0 0) h2]
   have hD : (!![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℝ) * !![1, 0; 0, -1] = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
