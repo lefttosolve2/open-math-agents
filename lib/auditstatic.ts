@@ -215,3 +215,71 @@ export function summarize(checks: StaticCheck[]): string {
   const n = (s: Severity) => checks.filter((c) => c.severity === s).length;
   return (["high", "medium", "low"] as Severity[]).filter((s) => n(s) > 0).map((s) => `${n(s)} ${s}`).join(", ");
 }
+
+/** Source excerpts for the named reduction only. Earlier reductions can be embedded verbatim. */
+export function reductionHypotheses(src: string, namespace: string): string[] {
+  const { code } = splitLean(src, "reduction");
+  const out: string[] = [];
+  const scopes: { name: string; namespace: boolean }[] = [];
+  // Reserved commands may follow another command on the same line. A section
+  // can carry modifiers (e.g. public noncomputable section).
+  const lines = /(?<!\S)(?:namespace\s+(\S+)|(mutual|section|end)(?=\s|$)(?=\s*(\S*))|def\s+H([1-4])\s*:\s*Prop\s*:=)/gm;
+  // Require a complete command name. An ASCII word boundary also matches inside end₁.
+  const command = /(?:def|theorem|end|namespace|mutual|section|variable|public|private|protected|noncomputable|abbrev|instance|example|universe|attribute|opaque|axiom|structure|inductive|class|notation|syntax|macro|export|include|omit|local|scoped|open|set_option)(?=\s|$)|lemma(?=\s+[^\s:=]+\s*[:({⦃\[])|#(?:check|print|eval|reduce)(?=\s)|@\[|\/--/;
+  // An imported extension can reserve lemma. Keep it usable as a binder
+  // in core Lean and require the same declaration shape as at line start.
+  const lemma = /(?:^|\s)import\s+(?!(?:Init|Lean|Std)(?:\.|\s|$))/.test(code)
+    ? /(?<!\S)lemma(?=\s+[^\s:=]+\s*[:({⦃\[])/
+    : null;
+  const inline = /(?<!\S)(?:def|theorem|abbrev|example|public|private|protected|noncomputable|namespace|section|mutual|end|instance|inductive|structure|class|open|set_option)(?=\s|$)|\/--/;
+  const end = new RegExp(`^[ \\t]*(?:${command.source})|${inline.source}${lemma ? "|" + lemma.source : ""}`, "gm");
+  const afterIn = new RegExp(`^(?:${command.source})`);
+  // Whitespace can separate the directive, its arguments and the final "in".
+  // Stop at another command so a later "in" cannot absorb declarations.
+  const directive = new RegExp(`^(?:open(?:\\s+scoped)?|set_option)(?:\\s+(?!(?:${command.source}))(?!in(?=\\s))\\S+)+\\s+in\\s+`);
+  for (const m of code.matchAll(lines)) {
+    if (m[1]) scopes.push({ name: m[1], namespace: true });
+    else if (m[2] === "end") {
+      // A single end A.B may close two namespace commands, and end B
+      // can close only the final component of namespace A.B.
+      let remaining = m[3];
+      let current = scopes.pop();
+      while (current?.name && remaining && remaining.endsWith("." + current.name)) {
+        remaining = remaining.slice(0, -current.name.length - 1);
+        current = scopes.pop();
+      }
+      if (current && remaining && current.name.endsWith("." + remaining)) {
+        scopes.push({ ...current, name: current.name.slice(0, -remaining.length - 1) });
+      }
+    } else if (m[2]) {
+      // Named sections contribute to qualified ends, but never to the declaration namespace.
+      scopes.push({ name: m[2] === "section" ? m[3] : "", namespace: false });
+    } else if (scopes.filter(s => s.namespace).map(s => s.name).join(".") === namespace) {
+      const start = m.index! + m[0].length;
+      end.lastIndex = start;
+      const k = Number(m[4]) - 1;
+      if (out[k] !== undefined) return [];
+      let next;
+      while ((next = end.exec(code))) {
+        if (!/^(open|set_option)$/.test(next[0].trim())) break;
+        // Directives may wrap either a command or a term. Look through the whole
+        // chain before deciding which one the first directive belongs to.
+        let rest = code.slice(next.index).trimStart();
+        let wrapper;
+        while ((wrapper = directive.exec(rest))) rest = rest.slice(wrapper[0].length);
+        if (afterIn.test(rest)) break;
+        end.lastIndex = code.length - rest.length;
+      }
+      // Only comments and whitespace are blank in the mask. Preserve literals,
+      // leading notes and comments between tokens, excluding later commentary.
+      // An inline attribute belongs to the following declaration. Only peel
+      // it at a known boundary: let rec and where can also carry attributes.
+      const body = code.slice(start, next?.index).trimEnd();
+      const length = next && /^(?:def|theorem|lemma|abbrev|instance|example|public|private|protected|noncomputable)$/.test(next[0].trim())
+        ? body.replace(/@\[\s*(?:local\s+)?simp\s*\]$/, "").trimEnd().length
+        : body.length;
+      out[k] = src.slice(start, start + length).trimStart();
+    }
+  }
+  return out.filter(Boolean).length === out.length ? out : [];
+}
