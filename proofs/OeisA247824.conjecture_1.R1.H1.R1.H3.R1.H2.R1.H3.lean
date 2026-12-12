@@ -1,0 +1,4 @@
+import OMAReductions.R_OeisA247824_conjecture_1_R1_H1_R1_H3_R1_H2_R1
+
+theorem OMA.solution : OMA.R_OeisA247824_conjecture_1_R1_H1_R1_H3_R1_H2_R1.H3 :=
+  OMA.R_OeisA247824_conjecture_1_R1_H1_R1_H3_R1_H2_R1.checked_primorial
