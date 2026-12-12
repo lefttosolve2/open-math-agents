@@ -274,7 +274,7 @@ for line in items.splitlines():
             title = pre.removeprefix("The ").strip()
         pid = "wp-" + slug(title)
     elif first_link(body)[0] or pre == "Closed curve problem":
-        # Keep the closed-curve question if its citation later uses only a DOI.
+        # Preserve the curation key if the closed-curve citation later uses only a DOI.
         # For a bibliographic link, use the question and its list section.
         title = pre
         pid = "wp-" + slug(title)
@@ -394,7 +394,7 @@ for e in entries.values():
 # An absent ID stays absent, so curation can never introduce a row into a new import.
 with open(os.path.join(HERE, "..", "data", "sources", "wikipedia_curation.json"), encoding="utf-8") as f:
     wiki_curation = json.load(f)
-for problem_id in wiki_curation["removed"]:
+for problem_id in [*wiki_curation["removed"], *wiki_curation["held"]]:
     entries.pop(problem_id, None)
 for problem_id, fields in wiki_curation["overrides"].items():
     if problem_id in entries:

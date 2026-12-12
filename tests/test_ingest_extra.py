@@ -24,6 +24,9 @@ class WikipediaImportTest(unittest.TestCase):
             ], check=True, stdout=subprocess.DEVNULL)
             generated = json.loads(output.read_text())["problems"]
         published = json.loads((ROOT / "data" / "extra.json").read_text())["problems"]
+        markov = next(p for p in generated if p["id"] == "wp-uniqueness-conjecture-for-markov-numbers")
+        self.assertIn("largest number in exactly one normalized solution", markov["statement"])
+        self.assertNotIn("wp-closed-curve-problem", {p["id"] for p in generated})
         # The other three sources are fully checked in. Preserve their order and all fields.
         self.assertEqual(generated, [row for row in published if not row["id"].startswith("erdos-")])
 
@@ -54,14 +57,14 @@ class WikipediaImportTest(unittest.TestCase):
             ], check=True, stdout=subprocess.DEVNULL)
             problems = {p["id"]: p for p in json.loads(output.read_text())["problems"] if p["id"].startswith("wp-")}
         self.assertEqual(set(problems), {
-            "wp-advances-in-mathematics", "wp-fresh-question", "wp-example-subject", "wp-closed-curve-problem",
+            "wp-advances-in-mathematics", "wp-fresh-question", "wp-example-subject",
         })
         self.assertEqual(problems["wp-advances-in-mathematics"]["title"], "Structure of Keisler's order")
         self.assertEqual(problems["wp-fresh-question"]["statement"], "Does the example hold?")
         self.assertTrue(problems["wp-fresh-question"]["ref"].endswith("List_of_unsolved_problems_in_mathematics#Logic"))
         self.assertEqual(problems["wp-example-subject"]["statement"], "Can X be constructed?")
         self.assertEqual(problems["wp-example-subject"]["ref"], "https://en.wikipedia.org/wiki/Example_subject")
-        self.assertEqual(problems["wp-closed-curve-problem"]["statement"], "When is the integral curve closed?")
+        self.assertNotIn("wp-closed-curve-problem", problems)
 
 
 if __name__ == "__main__":

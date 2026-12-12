@@ -301,5 +301,8 @@
       "statement": "For every dimension $d \\ge 2$ there is a SIC-POVM in $\\mathbb{C}^d$ ($d^2$ unit vectors $\\psi_j$ with $|\\langle \\psi_j, \\psi_k \\rangle|^2 = 1/(d+1)$ for $j \\ne k$) that is an orbit of the Weyl–Heisenberg group $H_d$, with a fiducial vector that commutes with an element of the Jacobi group $H_d \\rtimes SL(2, \\mathbb{Z}_d)$ whose action on $H_d$ modulo its center has order three (Zauner symmetry). Exact solutions are known for all $d \\le 53$ and some larger $d$.",
       "ref": "https://en.wikipedia.org/wiki/SIC-POVM#Zauner's_conjecture"
     }
+  },
+  "held": {
+    "wp-closed-curve-problem": "Specify curvature, torsion and what counts as an explicit criterion before listing this as open. Compare Hwang (1981), https://doi.org/10.1090/S0002-9939-1981-0624931-0 and Grinevich–Schmidt (1997), https://arxiv.org/abs/dg-ga/9703020."
   }
 }
