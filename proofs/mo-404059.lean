@@ -1,16 +1,13 @@
 import OMAStatements.S_mo_404059
-import Mathlib
 
 open OMA.S_mo_404059
 
-namespace OMA.P_mo_404059
 
 /-- An infinite-dimensional space has linearly independent families of any finite size. -/
 lemma exists_linInd (V : Type*) [AddCommGroup V] [Module ℂ V] (hV : ¬ FiniteDimensional ℂ V)
     (m : ℕ) : ∃ f : Fin m → V, LinearIndependent ℂ f := by
-  apply exists_linearIndependent_of_le_rank
-  have h1 : ¬ Module.rank ℂ V < Cardinal.aleph0 := fun h => hV (Module.rank_lt_aleph0_iff.1 h)
-  exact Cardinal.natCast_lt_aleph0.le.trans (not_lt.1 h1)
+  exact exists_linearIndependent_of_le_rank
+    (Cardinal.natCast_lt_aleph0.le.trans (not_lt.1 fun h => hV (Module.rank_lt_aleph0_iff.1 h)))
 
 /-- An infinite-dimensional space with an inner product core has orthonormal families of any
 finite size. -/
@@ -20,9 +17,8 @@ lemma exists_orthonormal (V : Type*) [AddCommGroup V] [Module ℂ V]
   let _i1 : NormedAddCommGroup V := c.toNormedAddCommGroup
   let _i2 : InnerProductSpace ℂ V := InnerProductSpace.ofCore c.toCore
   obtain ⟨f, hf⟩ := exists_linInd V hV m
-  refine ⟨InnerProductSpace.gramSchmidtNormed ℂ f, ?_⟩
-  have := orthonormal_iff_ite.1 (InnerProductSpace.gramSchmidtNormed_orthonormal hf)
-  exact this
+  exact ⟨InnerProductSpace.gramSchmidtNormed ℂ f,
+    orthonormal_iff_ite.1 (InnerProductSpace.gramSchmidtNormed_orthonormal hf)⟩
 
 section
 
@@ -49,17 +45,13 @@ variable {G : Type*} [Group G] [Fintype G] (σ : G →* (M ≃⋆ₐ[ℂ] M))
 omit [Nontrivial M] in
 /-- The sum over the group of a nonnegative element dominates it. -/
 lemma le_sum (x : M) (hx : 0 ≤ x) : x ≤ ∑ g, σ g x := by
-  have h1 : σ 1 x = x := by simp
-  calc x = σ 1 x := h1.symm
-    _ ≤ ∑ g, σ g x :=
-      Finset.single_le_sum (f := fun g => σ g x) (fun g _ => map_nonneg (σ g) hx)
-        (Finset.mem_univ 1)
+  exact (by simp : σ 1 x = x).ge.trans
+    (Finset.single_le_sum (fun g _ => map_nonneg (σ g) hx) (Finset.mem_univ 1))
 
 omit [Nontrivial M] in
 /-- The norm of the group sum is at most the group order times the norm. -/
 lemma norm_sum_le' (x : M) : ‖∑ g, σ g x‖ ≤ Fintype.card G * ‖x‖ := by
-  calc ‖∑ g, σ g x‖ ≤ ∑ g : G, ‖σ g x‖ := norm_sum_le _ _
-    _ = Fintype.card G * ‖x‖ := by simp [StarAlgEquiv.norm_map]
+  exact (norm_sum_le _ _).trans_eq (by simp [StarAlgEquiv.norm_map])
 
 variable (hfix : ∀ x : M, ∃ c : ℂ, ∑ g, σ g x = algebraMap ℂ M c)
 include hfix
@@ -114,7 +106,6 @@ lemma bound (m : ℕ) (e : Fin m → M)
       CStarAlgebra.norm_le_norm_of_nonneg_of_le
         (by simpa [hys] using star_mul_self_nonneg y) hyy
     by_contra hc
-    have hc' := not_le.1 hc
     nlinarith [norm_nonneg y]
   have hr : ∀ i, 1 / n ≤ ‖∑ g, σ g (e i * star (e i))‖ := by
     intro i
@@ -124,8 +115,7 @@ lemma bound (m : ℕ) (e : Fin m → M)
         (le_sum σ _ (mul_star_self_nonneg _))
     have h2 : (1 : ℝ) ≤ n * (‖e i‖ * ‖e i‖) := by
       have := norm_sum_le' σ (star (e i) * e i)
-      rw [he i i, if_pos rfl, norm_one, CStarRing.norm_star_mul_self] at this
-      exact this
+      rwa [he i i, if_pos rfl, norm_one, CStarRing.norm_star_mul_self] at this
     have h3 : 1 / n ≤ ‖e i‖ * ‖e i‖ := by
       rw [div_le_iff₀ (by linarith)]
       linarith
@@ -146,13 +136,11 @@ lemma bound (m : ℕ) (e : Fin m → M)
     calc (m : ℝ) * (1 / n) = ∑ _i : Fin m, (1 / n) := by simp
       _ ≤ _ := Finset.sum_le_sum fun i _ => hr i
   have h7 : (m : ℝ) * (1 / n) ≤ n := h6.trans h4
-  have hnpos : (0 : ℝ) < n := by linarith
-  rw [mul_one_div, div_le_iff₀ hnpos] at h7
+  rw [mul_one_div, div_le_iff₀ (by linarith)] at h7
   nlinarith
 
 end
 
-end OMA.P_mo_404059
 
 theorem OMA.solution : type_of% @OMA.S_mo_404059.main := by
   intro M _ _ G _ _ σ h
@@ -168,13 +156,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_404059.main := by
     rw [map_sum]
     exact Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun k => by simp [map_mul])
   choose φ hφ using hfix
-  have hfix' : ∀ x : M, ∃ c : ℂ, ∑ g, σ g x = algebraMap ℂ M c := fun x => ⟨φ x, hφ x⟩
   have hinj := FaithfulSMul.algebraMap_injective ℂ M
   have hpos : ∀ x : M, 0 ≤ x → φ x = ((‖∑ g, σ g x‖ : ℝ) : ℂ) := by
     intro x hx
     apply hinj
     rw [← hφ]
-    exact (OMA.P_mo_404059.sum_eq_norm σ hfix' x hx).trans
+    exact (sum_eq_norm σ (fun x => ⟨φ x, hφ x⟩) x hx).trans
       (IsScalarTower.algebraMap_apply ℝ ℂ M _)
   by_contra hfin
   let c : InnerProductSpace.Core ℂ M :=
@@ -209,12 +196,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_404059.main := by
       definite := by
         intro x hx
         change φ (star x * x) = 0 at hx
-        have h1 := OMA.P_mo_404059.le_sum σ _ (star_mul_self_nonneg x)
+        have h1 := le_sum σ _ (star_mul_self_nonneg x)
         rw [hφ, hx, map_zero] at h1
         have h2 := le_antisymm h1 (star_mul_self_nonneg x)
         exact (CStarRing.star_mul_self_eq_zero_iff x).1 h2 }
-  obtain ⟨e, he⟩ := OMA.P_mo_404059.exists_orthonormal M c hfin (Fintype.card G ^ 2 + 1)
-  have hb := OMA.P_mo_404059.bound σ hfix' _ e (fun i j => by
+  obtain ⟨e, he⟩ := exists_orthonormal M c hfin (Fintype.card G ^ 2 + 1)
+  have hb := bound σ (fun x => ⟨φ x, hφ x⟩) _ e (fun i j => by
     have he' : φ (star (e i) * e j) = if i = j then 1 else 0 := he i j
     rw [hφ, he']
     split_ifs <;> simp)
