@@ -1,7 +1,5 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R1_H2_R1_H2_R2_H2_R1_H2_R1
 
-/- Same statement as a step proved earlier (reuse-library: e396-carry-of-digit). -/
-
 /-- A base-`p` digit of `n` that is at least `p / 2` gives a carry at the next position. -/
 lemma carry_of_digit : ∀ p n : ℕ, p.Prime → (∃ r : ℕ, p ≤ 2 * (n / p ^ r % p)) →
     ∃ j : ℕ, 1 ≤ j ∧ p ^ j ≤ 2 * (n % p ^ j) := by
