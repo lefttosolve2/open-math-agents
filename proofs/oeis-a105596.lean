@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a105596
-import Mathlib
+open Finset
 
 /-! Proof. Every term `b n` of A105595 is odd: modulo 2 the n-th row sum is
 `Sum_j |mu(C(n,j))| * 2^j = |mu 1| = 1` (the argument of the merged proof of oeis-a105595,
@@ -15,51 +15,51 @@ open OMA.S_oeis_a105596
 
 lemma odd_b (n : ℕ) : Odd (b n) := by
   have hsum : ∀ j : ℕ, j ≤ n →
-      ∑ k ∈ Finset.range (n + 1), ((j.choose k : ℕ) : ZMod 2) = (2 : ZMod 2) ^ j := by
+      ∑ k ∈ range (n + 1), ((j.choose k : ℕ) : ZMod 2) = (2 : ZMod 2) ^ j := by
     intro j hj
     rw [← Nat.cast_sum]
-    have h2 : ∑ k ∈ Finset.range (n + 1), j.choose k = 2 ^ j := by
+    have h2 : ∑ k ∈ range (n + 1), j.choose k = 2 ^ j := by
       rw [← Nat.sum_range_choose j]
-      exact (Finset.sum_subset (s₁ := Finset.range (j + 1)) (s₂ := Finset.range (n + 1))
+      exact (sum_subset (s₁ := range (j + 1)) (s₂ := range (n + 1))
         (by
           intro x hx
-          exact Finset.mem_range.mpr (by have := Finset.mem_range.mp hx; omega))
+          exact mem_range.mpr (by have := mem_range.mp hx; omega))
         (by
           intro x hx hx2
           exact Nat.choose_eq_zero_of_lt (by
-            have h2 : ¬ x < j + 1 := fun h => hx2 (Finset.mem_range.mpr h)
+            have h2 : ¬ x < j + 1 := fun h => hx2 (mem_range.mpr h)
             omega))).symm
     rw [h2]
     simp
   have hmain : ((b n : ℕ) : ZMod 2) = 1 := by
     rw [b, Nat.cast_sum]
-    have step1 : ∀ k ∈ Finset.range (n + 1),
+    have step1 : ∀ k ∈ range (n + 1),
         ((T n k : ℕ) : ZMod 2) =
-          ∑ j ∈ Finset.range (n + 1),
+          ∑ j ∈ range (n + 1),
             (((ArithmeticFunction.moebius (n.choose j)).natAbs : ℕ) : ZMod 2) *
               ((j.choose k : ℕ) : ZMod 2) := by
       intro k _
       rw [T, ZMod.natCast_mod, Nat.cast_sum]
-      exact Finset.sum_congr rfl fun j _ => by rw [Nat.cast_mul, ZMod.natCast_mod]
-    rw [Finset.sum_congr rfl step1]
-    rw [Finset.sum_comm]
-    have step3 : ∀ j ∈ Finset.range (n + 1),
-        ∑ k ∈ Finset.range (n + 1),
+      exact sum_congr rfl fun j _ => by rw [Nat.cast_mul, ZMod.natCast_mod]
+    rw [sum_congr rfl step1]
+    rw [sum_comm]
+    have step3 : ∀ j ∈ range (n + 1),
+        ∑ k ∈ range (n + 1),
             (((ArithmeticFunction.moebius (n.choose j)).natAbs : ℕ) : ZMod 2) *
               ((j.choose k : ℕ) : ZMod 2)
           = (((ArithmeticFunction.moebius (n.choose j)).natAbs : ℕ) : ZMod 2) *
               (2 : ZMod 2) ^ j := by
       intro j hj
-      rw [← Finset.mul_sum]
-      rw [hsum j (by simpa [Finset.mem_range] using hj)]
-    rw [Finset.sum_congr rfl step3]
-    rw [Finset.sum_eq_single 0]
+      rw [← mul_sum]
+      rw [hsum j (by simpa [mem_range] using hj)]
+    rw [sum_congr rfl step3]
+    rw [sum_eq_single 0]
     · simp
     · intro j _ hj
       have h2 : (2 : ZMod 2) = 0 := by decide
       rw [h2, zero_pow hj, mul_zero]
     · intro h
-      exact absurd (Finset.mem_range.mpr (Nat.succ_pos n)) h
+      exact absurd (mem_range.mpr (Nat.succ_pos n)) h
   exact ZMod.natCast_eq_one_iff_odd.mp hmain
 
 lemma neg_one_pow_sub {m j : ℕ} (h : j ≤ m) : (-1 : ℤ) ^ (m - j) = (-1) ^ m * (-1) ^ j := by
@@ -69,12 +69,12 @@ lemma neg_one_pow_sub {m j : ℕ} (h : j ≤ m) : (-1 : ℤ) ^ (m - j) = (-1) ^ 
   rw [Nat.add_sub_cancel_left, pow_add]
   linear_combination (-(-1 : ℤ) ^ t) * hjj
 
-lemma alt_sum (n : ℕ) : ∑ k ∈ Finset.range (2 * n + 1), (-1 : ℤ) ^ k = 1 := by
+lemma alt_sum (n : ℕ) : ∑ k ∈ range (2 * n + 1), (-1 : ℤ) ^ k = 1 := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [show 2 * (n + 1) + 1 = 2 * n + 1 + 1 + 1 by ring, Finset.sum_range_succ,
-      Finset.sum_range_succ, ih, (show Odd (2 * n + 1) from ⟨n, rfl⟩).neg_one_pow,
+    rw [show 2 * (n + 1) + 1 = 2 * n + 1 + 1 + 1 by ring, sum_range_succ,
+      sum_range_succ, ih, (show Odd (2 * n + 1) from ⟨n, rfl⟩).neg_one_pow,
       (show Even (2 * n + 1 + 1) from ⟨n + 1, by ring⟩).neg_one_pow]
     norm_num
 
@@ -83,17 +83,17 @@ lemma c_odd (n : ℕ) : c (2 * n + 1) = 0 := by
   set m := 2 * n + 1 with hm
   have hm1 : (-1 : ℤ) ^ m = -1 := by
     rw [hm]; exact (show Odd (2 * n + 1) from ⟨n, rfl⟩).neg_one_pow
-  have hrefl := Finset.sum_range_reflect
+  have hrefl := sum_range_reflect
     (fun k => (b k : ℤ) * (-1 : ℤ) ^ k * (b (m - k) : ℤ)) (m + 1)
-  have hneg : ∀ k ∈ Finset.range (m + 1),
+  have hneg : ∀ k ∈ range (m + 1),
       (b (m + 1 - 1 - k) : ℤ) * (-1 : ℤ) ^ (m + 1 - 1 - k) * (b (m - (m + 1 - 1 - k)) : ℤ) =
         -((b k : ℤ) * (-1 : ℤ) ^ k * (b (m - k) : ℤ)) := by
     intro k hk
-    have hk' : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    have hk' : k ≤ m := Nat.lt_succ_iff.mp (mem_range.mp hk)
     have e : m + 1 - 1 - k = m - k := by omega
     rw [e, Nat.sub_sub_self hk', neg_one_pow_sub hk', hm1]
     ring
-  rw [Finset.sum_congr rfl hneg, Finset.sum_neg_distrib] at hrefl
+  rw [sum_congr rfl hneg, sum_neg_distrib] at hrefl
   linarith
 
 lemma c_even (n : ℕ) : c (2 * n) % 4 = 1 := by
@@ -105,20 +105,20 @@ lemma c_even (n : ℕ) : c (2 * n) % 4 = 1 := by
     obtain ⟨u, hu⟩ := odd_b k
     exact ⟨u, by rw [hu]; push_cast; ring⟩
   choose u hu using hodd
-  have hterm : ∀ k ∈ Finset.range (m + 1),
+  have hterm : ∀ k ∈ range (m + 1),
       (b k : ℤ) * (-1 : ℤ) ^ k * (b (m - k) : ℤ) =
         4 * ((-1 : ℤ) ^ k * (u k * u (m - k))) + 2 * ((-1 : ℤ) ^ k * u k) +
           2 * ((-1 : ℤ) ^ k * u (m - k)) + (-1 : ℤ) ^ k := by
     intro k _
     rw [hu k, hu (m - k)]
     ring
-  rw [Finset.sum_congr rfl hterm]
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-  have hB : ∑ k ∈ Finset.range (m + 1), (-1 : ℤ) ^ k * u (m - k) =
-      ∑ k ∈ Finset.range (m + 1), (-1 : ℤ) ^ k * u k := by
-    rw [← Finset.sum_range_reflect (fun k => (-1 : ℤ) ^ k * u k) (m + 1)]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    have hk' : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+  rw [sum_congr rfl hterm]
+  simp only [sum_add_distrib, ← mul_sum]
+  have hB : ∑ k ∈ range (m + 1), (-1 : ℤ) ^ k * u (m - k) =
+      ∑ k ∈ range (m + 1), (-1 : ℤ) ^ k * u k := by
+    rw [← sum_range_reflect (fun k => (-1 : ℤ) ^ k * u k) (m + 1)]
+    refine sum_congr rfl fun k hk => ?_
+    have hk' : k ≤ m := Nat.lt_succ_iff.mp (mem_range.mp hk)
     have e : m + 1 - 1 - k = m - k := by omega
     rw [e, neg_one_pow_sub hk', hm1]
     ring
