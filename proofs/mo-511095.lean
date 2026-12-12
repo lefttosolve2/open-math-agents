@@ -1,118 +1,101 @@
 import OMAStatements.S_mo_511095
+import Mathlib
 
-namespace OMA.D511095
+/-!
+Source: https://mathoverflow.net/questions/511095
+Carlyle gave an earlier counterexample with eventually rational sequences after Emil Jeřábek’s observation. This file uses the successor structure on the integers.
+From the November 2026 asternberg proof archive. Submitted for the length comparison only.
+-/
 
-open FirstOrder FirstOrder.Language
+/-!
+The language has just successor on the integers. Take the substructure of integer sequences
+that are eventually nonnegative. It projects onto every finite set of coordinates.
+The constant one sequence has a predecessor in this substructure, whereas the constant zero
+sequence does not. In every finite direct power, translation by one is an automorphism
+taking the constant zero tuple to the constant one tuple. The formula-invariance step
+uses Mathlib's `StrongHomClass.realize_formula`, also used in the proof of MO 211562.
+-/
+namespace SubdirectCounterexample
 
-/-- One binary relation symbol. -/
-inductive Rel : ℕ → Type
-  | e : Rel 2
+open FirstOrder FirstOrder.Language OMA.S_mo_511095
 
-/-- The language: no function symbols, one binary relation. -/
-abbrev Lang : FirstOrder.Language.{0, 0} := ⟨fun _ => Empty, Rel⟩
+private inductive Unary : ℕ → Type
+  | succ : Unary 1
 
-/-- Interpretation on `Bool`: `E(a, b)` iff `a ≠ b`. -/
-def relB : ∀ {n : ℕ}, Rel n → (Fin n → Bool) → Prop
-  | _, .e, xs => xs 0 ≠ xs 1
+private abbrev L : FirstOrder.Language := ⟨Unary, fun _ => Empty⟩
 
-instance strB : Lang.Structure Bool where
-  funMap f _ := Empty.elim f
-  RelMap r xs := relB r xs
+private instance : L.Structure ℤ where
+  funMap := fun {n} f => match n, f with
+    | _, Unary.succ => fun x => x 0 + 1
+  RelMap := fun r => nomatch r
 
-/-- Finitely supported sequences together with the constant `true` sequence. -/
-def Yset : Set (ℕ → Bool) := {y | {i | y i = true}.Finite ∨ y = fun _ => true}
+private def Y : L.Substructure (ℕ → ℤ) where
+  carrier := {v | ∃ N : ℕ, ∀ i ≥ N, 0 ≤ v i}
+  fun_mem := by
+    intro n f
+    cases f
+    intro x hx
+    obtain ⟨N, hN⟩ := hx 0
+    exact ⟨N, fun i hi => by
+      change 0 ≤ (x 0) i + 1
+      have := hN i hi
+      omega⟩
 
-def Ysub : Lang.Substructure (ℕ → Bool) where
-  carrier := Yset
-  fun_mem f := Empty.elim f
-
-theorem dense : ∀ (F : Finset ℕ) (g : ℕ → Bool), ∃ y ∈ Ysub, ∀ i ∈ F, y i = g i := by
-  intro F g
-  refine ⟨fun i => decide (i ∈ F) && g i, ?_, ?_⟩
-  · left
-    refine (F.finite_toSet).subset ?_
-    intro i hi
-    simp only [Set.mem_ofPred_eq, Bool.and_eq_true, decide_eq_true_eq] at hi
-    exact hi.1
-  · intro i hi
-    simp [hi]
-
-/-- `φ(x) := ∃ z, E(x, z)`. -/
-def φ : Lang.Formula Unit :=
-  BoundedFormula.ex (Relations.boundedFormula₂ (Rel.e : Lang.Relations 2)
-    (Term.var (Sum.inl ())) (Term.var (Sum.inr 0)))
-
-theorem realize_φ (y : Ysub) :
-    φ.Realize (fun _ => y) ↔ ∃ a : Ysub, ∀ k, (y : ℕ → Bool) k ≠ (a : ℕ → Bool) k := by
-  unfold φ
-  rw [Formula.Realize, BoundedFormula.realize_ex]
-  apply exists_congr
-  intro a
-  rw [BoundedFormula.realize_rel₂]
-  exact Iff.rfl
-
-def y0 : Ysub := ⟨fun _ => false, Or.inl (by simp)⟩
-
-def y1 : Ysub := ⟨fun i => decide (i = 0), Or.inl (by
-  refine (Set.finite_singleton 0).subset ?_
-  intro i hi
-  simpa using hi)⟩
-
-theorem φ_y0 : φ.Realize (fun _ => y0) := by
-  rw [realize_φ]
-  exact ⟨⟨fun _ => true, Or.inr rfl⟩, fun _ => Bool.false_ne_true⟩
-
-theorem not_φ_y1 : ¬ φ.Realize (fun _ => y1) := by
-  rw [realize_φ]
-  rintro ⟨⟨a, ha⟩, hk⟩
-  have hpos : ∀ k, k ≠ 0 → a k = true := by
-    intro k hk0
-    have := hk k
-    simp only [y1, hk0, decide_false] at this
-    simpa using this.symm
-  rcases ha with ha | ha
-  · obtain ⟨M, hM⟩ := ha.bddAbove
-    have : M + 1 ∈ {i | a i = true} := hpos (M + 1) (Nat.succ_ne_zero M)
-    have := hM this
+private theorem ontoFinite (F : Finset ℕ) (g : ℕ → ℤ) :
+    ∃ y ∈ Y, ∀ i ∈ F, y i = g i := by
+  classical
+  refine ⟨fun i => if i ∈ F then g i else 0, ?_, fun i hi => if_pos hi⟩
+  refine ⟨F.sup id + 1, fun i hi => ?_⟩
+  have hn : i ∉ F := fun h => by
+    have hle : i ≤ F.sup id := Finset.le_sup (f := id) h
     omega
-  · have := hk 0
-    simp [y1, ha] at this
+  simp [hn]
 
-theorem xor_ne_iff : ∀ a b c : Bool, (xor a c ≠ xor b c) ↔ a ≠ b := by decide
+private def seqZero : Y := ⟨fun _ => 0, 0, fun _ _ => le_rfl⟩
+private def seqOne : Y := ⟨fun _ => 1, 0, fun _ _ => (show (0 : ℤ) ≤ 1 by decide)⟩
 
-theorem xor_xor_self : ∀ a c : Bool, xor (xor a c) c = a := by decide
+private def predFormula : L.Formula Unit :=
+  ((Functions.apply₁ (L := L) Unary.succ (.var (.inr 0))).bdEqual (.var (.inl ()))).ex
 
-/-- Translation by `w` is an automorphism of `Fin n → Bool`. -/
-def xorEquiv (n : ℕ) (w : Fin n → Bool) : (Fin n → Bool) ≃[Lang] (Fin n → Bool) where
-  toFun u := fun j => xor (u j) (w j)
-  invFun u := fun j => xor (u j) (w j)
-  left_inv u := funext fun j => xor_xor_self (u j) (w j)
-  right_inv u := funext fun j => xor_xor_self (u j) (w j)
-  map_fun' f _ := Empty.elim f
-  map_rel' r x := by
-    cases r
-    exact forall_congr' fun k => xor_ne_iff (x 0 k) (x 1 k) (w k)
+private theorem pred_iff (y : Y) :
+    predFormula.Realize (fun _ => y) ↔ ∃ z : Y, (∀ i, (z : ℕ → ℤ) i + 1 = (y : ℕ → ℤ) i) := by
+  change (predFormula.Realize (fun _ => y)) ↔ _
+  simp only [predFormula, Formula.Realize, BoundedFormula.realize_ex,
+    BoundedFormula.realize_bdEqual, Term.realize_functions_apply₁, Term.realize_var,
+    Sum.elim_inr, Sum.elim_inl]
+  constructor
+  · rintro ⟨z, hz⟩
+    exact ⟨z, fun i => congrArg (fun v : Y => (v : ℕ → ℤ) i) hz⟩
+  · rintro ⟨z, hz⟩
+    exact ⟨z, Subtype.ext (funext hz)⟩
 
-theorem xorEquiv_apply (n : ℕ) (w u : Fin n → Bool) :
-    xorEquiv n w u = fun j => xor (u j) (w j) := rfl
+private def translate (n : ℕ) : (Fin n → ℤ) ≃[L] (Fin n → ℤ) where
+  toFun v := fun i => v i + 1
+  invFun v := fun i => v i - 1
+  left_inv := by intro v; ext i; simp
+  right_inv := by intro v; ext i; simp
+  map_fun' := by intro m f; cases f; intro x; rfl
+  map_rel' := by intro m r; cases r
 
-theorem key (n : ℕ) (u : Fin n → Bool) (ψ : Lang.Formula Unit)
-    (hψ : ψ.Realize (M := Fin n → Bool) (fun _ => fun _ => false)) :
-    ψ.Realize (M := Fin n → Bool) (fun _ => u) := by
-  have hcomp : (fun _ : Unit => u) = (xorEquiv n u) ∘ (fun _ : Unit => fun _ : Fin n => false) := by
-    funext _ j
-    simp [xorEquiv_apply]
-  rw [hcomp]
-  exact (StrongHomClass.realize_formula (xorEquiv n u) ψ).2 hψ
-
-end OMA.D511095
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_511095.main) := by
+theorem disproof : ¬ (type_of% @OMA.S_mo_511095.main) := by
   intro h
-  obtain ⟨φ', n, hφ'⟩ :=
-    h OMA.D511095.Lang Bool ℕ OMA.D511095.Ysub OMA.D511095.dense OMA.D511095.φ
-  obtain ⟨i0, h0⟩ := hφ' OMA.D511095.y0
-  obtain ⟨i1, h1⟩ := hφ' OMA.D511095.y1
-  have A := h0.1 OMA.D511095.φ_y0
-  have B := mt h1.2 OMA.D511095.not_φ_y1
-  exact B (OMA.D511095.key n _ φ' A)
+  obtain ⟨ψ, n, hψ⟩ := h L ℤ ℕ Y ontoFinite predFormula
+  obtain ⟨i₀, hi₀⟩ := hψ seqZero
+  obtain ⟨i₁, hi₁⟩ := hψ seqOne
+  have h₁ : predFormula.Realize (fun _ => seqOne) :=
+    (pred_iff _).2 ⟨seqZero, fun _ => rfl⟩
+  have h₀ : ¬ predFormula.Realize (fun _ => seqZero) := by
+    intro hz
+    obtain ⟨z, he⟩ := (pred_iff _).1 hz
+    obtain ⟨N, hN⟩ := z.property
+    have hnonneg := hN N le_rfl
+    have hx := he N
+    change (z : ℕ → ℤ) N + 1 = 0 at hx
+    omega
+  have hinv := StrongHomClass.realize_formula (translate n) ψ
+    (v := fun _ => (fun _ : Fin n => (0 : ℤ)))
+  exact h₀ (hi₀.2 (hinv.mp (hi₁.1 h₁)))
+
+end SubdirectCounterexample
+
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_511095.main) := SubdirectCounterexample.disproof

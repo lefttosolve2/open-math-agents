@@ -1,313 +1,250 @@
 import OMAStatements.S_mo_194573
 import Mathlib
 
-namespace OMA.S_mo_194573_Proof
+/-!
+Source: https://mathoverflow.net/questions/194573
+The SL(2,8) example is due to Robert Guralnick, as reported in the question's edit. This file formalizes it, using contributions by jaredwilder and gdyan2022 identified below.
+From the November 2026 asternberg proof archive. Submitted for the length comparison only.
+-/
 
-open OMA.S_mo_194573
-open Matrix Matrix.SpecialLinearGroup
-open scoped MatrixGroups
+/-!
+# MathOverflow 194573
 
-abbrev F8 : Type := GaloisField 2 3
-abbrev SL2F8 : Type := Matrix.SpecialLinearGroup (Fin 2) F8
-abbrev PSL2F8 : Type := Matrix.ProjectiveSpecialLinearGroup (Fin 2) F8
+Use SL(2,8). The matrix X with rows (0,1) and (1,1) has order three.
+If X normalized a nontrivial 2-subgroup, that subgroup would contain an
+involution U and its conjugate by X. Their product would have 2-power
+order and therefore trace zero. The trace calculation below forces U = I.
 
-noncomputable instance instFintypeF8 : Fintype F8 := Fintype.ofFinite _
+The prime_order lemma is from LTS1052S4D in the Erdős 1052 reduction.
+The Cauchy argument for an involution adapts the ConjugacyClassSizes
+reduction. Source files in lefttosolve2/open-math-agents at c3b023867e:
+* reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H3.R1.H1.R2.H1.R1.lean
+* reductions/ConjugacyClassSizes.conjClassSizes_iff_sym_three_solvable.R1.H1.R1.lean
+Credit: @asternberg, with Codex. Reused contributions are Apache-2.0.
+-/
 
-private lemma card_F8 : Nat.card F8 = 8 := by
-  rw [GaloisField.card 2 3 (by norm_num)]
-  norm_num
+open MatrixGroups
 
-private lemma two_eq_zero_F8 : (2 : F8) = 0 := by
-  have hchar : CharP F8 2 := inferInstance
-  simpa using CharP.cast_eq_zero F8 2
+namespace MO194573
 
-private lemma neg_eq_self_F8 (a : F8) : -a = a := by
-  have h : (2 : F8) * a = 0 := by rw [two_eq_zero_F8, zero_mul]
-  have h2 : a + a = 0 := by simpa [two_mul] using h
-  exact eq_neg_of_add_eq_zero_left h2 |>.symm
+variable (K : Type) [Field K] [CharP K 2]
 
-private def mkSL2 (a b c d : F8) (h : a * d - b * c = 1) : SL2F8 :=
-  ⟨!![a, b; c, d], by rw [Matrix.det_fin_two]; exact h⟩
-
-private lemma sl2_det_eq (A : SL2F8) : A.1 0 0 * A.1 1 1 - A.1 0 1 * A.1 1 0 = 1 := by
-  have h := A.2
-  rw [Matrix.det_fin_two] at h
-  exact h
-
-private lemma center_SL2F8_eq_bot : Subgroup.center SL2F8 = ⊥ := by
-  rw [eq_bot_iff]
+theorem center_sl2 : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
+  apply le_antisymm _ bot_le
   intro A hA
-  rw [Subgroup.mem_center_iff] at hA
-  let E12 : SL2F8 := mkSL2 1 1 0 1 (by ring)
-  let E21 : SL2F8 := mkSL2 1 0 1 1 (by ring)
-  have h12 := congr_arg (fun X : SL2F8 => X.1) (hA E12)
-  have h21 := congr_arg (fun X : SL2F8 => X.1) (hA E21)
-  have c1 : A.1 1 0 = 0 := by
-    have := congr_fun (congr_fun h12 0) 0
-    change (E12.1 * A.1) 0 0 = (A.1 * E12.1) 0 0 at this
-    simp [E12, mkSL2, Matrix.mul_apply, Fin.sum_univ_two] at this
-    exact this
-  have c2 : A.1 0 0 = A.1 1 1 := by
-    have := congr_fun (congr_fun h12 0) 1
-    change (E12.1 * A.1) 0 1 = (A.1 * E12.1) 0 1 at this
-    simp [E12, mkSL2, Matrix.mul_apply, Fin.sum_univ_two] at this
-    linear_combination -this
-  have c3 : A.1 0 1 = 0 := by
-    have := congr_fun (congr_fun h21 0) 0
-    change (E21.1 * A.1) 0 0 = (A.1 * E21.1) 0 0 at this
-    simp [E21, mkSL2, Matrix.mul_apply, Fin.sum_univ_two] at this
-    exact this
-  have hdet := sl2_det_eq A
-  rw [c1, c3, ← c2] at hdet
-  have hsq : (A.1 0 0 - 1) ^ 2 = 0 := by
-    calc (A.1 0 0 - 1) ^ 2 = A.1 0 0 * A.1 0 0 - (2 : F8) * A.1 0 0 + 1 := by ring
-      _ = 1 - 0 * A.1 0 0 + 1 := by rw [two_eq_zero_F8]; linear_combination hdet
-      _ = (2 : F8) := by ring
-      _ = 0 := two_eq_zero_F8
-  have ha00 : A.1 0 0 = 1 := sub_eq_zero.mp (sq_eq_zero_iff.mp hsq)
-  rw [Subgroup.mem_bot]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ha00, ← c2, c1, c3]
+  obtain ⟨r, hr, hA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
+  have hr' : r ^ 2 = 1 := by simpa using hr
+  have hneg : (-1 : K) = 1 := neg_one_eq_one_iff.mpr (ringChar.eq K 2)
+  have : r = 1 := by rcases sq_eq_one_iff.mp hr' with h | h <;> simpa [hneg] using h
+  subst r
+  change A = 1
+  apply Subtype.ext
+  simpa using hA.symm
 
-private lemma simple_PSL2F8 : IsSimpleGroup PSL2F8 := by
-  apply Matrix.ProjectiveSpecialLinearGroup.rank_two_simple
-  rw [card_F8]
-  norm_num
+theorem simple_sl2 (hK : 4 ≤ Nat.card K) : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := by
+  haveI : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) :=
+    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hK
+  let e : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
+    (QuotientGroup.quotientMulEquivOfEq (center_sl2 K)).trans QuotientGroup.quotientBot
+  exact e.symm.isSimpleGroup
 
-private lemma simple_SL2F8 : IsSimpleGroup SL2F8 := by
-  have := simple_PSL2F8
-  have hc := center_SL2F8_eq_bot
-  let φ : SL2F8 →* PSL2F8 := QuotientGroup.mk' (Subgroup.center SL2F8)
-  have hbij : Function.Bijective φ := by
-    refine ⟨(MonoidHom.ker_eq_bot_iff φ).mp (by simp [φ, hc]), QuotientGroup.mk'_surjective _⟩
-  exact (MulEquiv.ofBijective φ hbij).isSimpleGroup
-
-private lemma almostSimple_SL2F8 : IsAlmostSimple SL2F8 := by
-  have := simple_SL2F8
-  refine ⟨⊤, inferInstance, ?_, ?_, ?_, ?_⟩
-  · intro hbot
-    let E12 : SL2F8 := mkSL2 1 1 0 1 (by ring)
-    have hmem : E12 ∈ (⊥ : Subgroup SL2F8) := by rw [← hbot]; trivial
-    rw [Subgroup.mem_bot] at hmem
-    have h01 := congr_fun (congr_fun (congr_arg Subtype.val hmem) 0) 1
-    simp [E12, mkSL2] at h01
-  · intro N hN hNne
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N hN with rfl | rfl
-    · exact absurd rfl hNne
-    · exact le_rfl
-  · exact Subgroup.topEquiv.isSimpleGroup
-  · intro hcomm
-    let E12 : SL2F8 := mkSL2 1 1 0 1 (by ring)
-    let E21 : SL2F8 := mkSL2 1 0 1 1 (by ring)
-    have h := congr_arg Subtype.val (hcomm ⟨E12, trivial⟩ ⟨E21, trivial⟩)
-    have h00 := congr_fun (congr_fun (congr_arg Subtype.val h) 0) 0
-    change (E12.1 * E21.1) 0 0 = (E21.1 * E12.1) 0 0 at h00
-    simp only [E12, E21, mkSL2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one] at h00
-    have h21 : (2 : F8) = 1 := by linear_combination h00
-    rw [two_eq_zero_F8] at h21
-    exact zero_ne_one h21
-
-private noncomputable def xMat : SL2F8 :=
-  mkSL2 0 1 1 1 (by
-    calc (0 : F8) * 1 - 1 * 1 = -(1 : F8) := by ring
-      _ = 1 := neg_eq_self_F8 1)
-
-private lemma orderOf_xMat : orderOf xMat = 3 := by
-  have hx3 : xMat ^ 3 = 1 := by
-    have h11 : (1 : F8) + 1 = 0 := by linear_combination two_eq_zero_F8
-    rw [pow_three]
-    ext i j
-    change (xMat.1 * (xMat.1 * xMat.1)) i j = (1 : Matrix (Fin 2) (Fin 2) F8) i j
-    fin_cases i <;> fin_cases j <;>
-      simp [xMat, mkSL2, Matrix.mul_apply, Fin.sum_univ_two, h11]
-  have hx1 : xMat ≠ 1 := by
+theorem almost_simple_sl2 (hK : 4 ≤ Nat.card K) :
+    OMA.S_mo_194573.IsAlmostSimple (Matrix.SpecialLinearGroup (Fin 2) K) := by
+  let G := Matrix.SpecialLinearGroup (Fin 2) K
+  haveI : IsSimpleGroup G := simple_sl2 K hK
+  have hnon : ¬ ∀ a b : G, a * b = b * a := by
     intro h
-    have h00 := congr_fun (congr_fun (congr_arg Subtype.val h) 0) 0
-    simp [xMat, mkSL2] at h00
-  have hdvd : orderOf xMat ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have hne1 : orderOf xMat ≠ 1 := by
-    intro h1
-    exact hx1 (orderOf_eq_one_iff.mp h1)
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
-  · exact absurd h1 hne1
-  · exact h3
+    have hc : Subgroup.center G = ⊤ := Subgroup.center_eq_top_iff.mpr ⟨⟨h⟩⟩
+    have hb : Subgroup.center G = ⊥ := center_sl2 K
+    have : (⊥ : Subgroup G) = ⊤ := hb.symm.trans hc
+    exact bot_ne_top this
+  refine ⟨⊤, inferInstance, bot_ne_top.symm, ?_, ?_, ?_⟩
+  · intro N hN hn
+    rcases hN.eq_bot_or_eq_top with h | h
+    · exact (hn h).elim
+    · simp [h]
+  · exact Subgroup.topEquiv.isSimpleGroup
+  · intro h
+    apply hnon
+    intro a b
+    exact congrArg Subtype.val (h ⟨a, by simp⟩ ⟨b, by simp⟩)
+end MO194573
 
-private noncomputable instance instMulActionSL2 : MulAction SL2F8 (Fin 2 → F8) where
-  smul A v := A.1 *ᵥ v
-  one_smul v := by change (1 : Matrix (Fin 2) (Fin 2) F8) *ᵥ v = v; simp
-  mul_smul A B v := by
-    change (A.1 * B.1) *ᵥ v = A.1 *ᵥ (B.1 *ᵥ v)
-    rw [Matrix.mulVec_mulVec]
+namespace MO194573
 
-private lemma smul_ne_zero (A : SL2F8) {v : Fin 2 → F8} (hv : v ≠ 0) : A • v ≠ 0 := by
+/-- A nontrivial finite 2-group contains an involution. -/
+theorem exists_involution_of_nontrivial_two_group (H : Type*) [Group H] [Finite H]
+    (hH : IsPGroup 2 H) (hHnt : Nontrivial H) :
+    ∃ u : H, orderOf u = 2 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  obtain ⟨k, hk, hcard⟩ := hH.nontrivial_iff_card.mp hHnt
+  have hdiv : 2 ∣ Nat.card H := by
+    rw [hcard]
+    exact dvd_pow_self 2 hk.ne'
+  exact exists_prime_orderOf_dvd_card' 2 hdiv
+
+/-- If a nontrivial 2-subgroup is normalized by `x`, its involution and its `x`-conjugate
+have a product of 2-power order. -/
+theorem normalized_two_group_has_involution_product_power
+    {G : Type*} [Group G] [Finite G] (P : Subgroup G)
+    (hP : IsPGroup 2 P) (hPne : P ≠ ⊥) (x : G)
+    (hx : x ∈ Subgroup.normalizer (P : Set G)) :
+    ∃ u : G, u ∈ P ∧ u ≠ 1 ∧ u ^ 2 = 1 ∧
+      ∃ k : ℕ, (u * (x * u * x⁻¹)) ^ (2 ^ k) = 1 := by
+  haveI : Finite P := Finite.of_injective (fun u : P => (u : G)) Subtype.val_injective
+  have hPnt : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).2 hPne
+  obtain ⟨u, huord⟩ := exists_involution_of_nontrivial_two_group P hP hPnt
+  have hu_mem : (u : G) ∈ P := u.property
+  have hu_ne : (u : G) ≠ 1 := by
+    intro he
+    have : (u : P) = 1 := Subtype.ext he
+    rw [this, orderOf_one] at huord
+    norm_num at huord
+  have hu_sq : (u : G) ^ 2 = 1 := by
+    have hu_sq' : (u : P) ^ 2 = 1 := by
+      apply orderOf_dvd_iff_pow_eq_one.mp
+      rw [huord]
+    have hc := congrArg (fun v : P => (v : G)) hu_sq'
+    simpa using hc
+  have hx_conj : x * (u : G) * x⁻¹ ∈ P :=
+    ((Subgroup.mem_set_normalizer_iff.mp hx) (u : G)).mp hu_mem
+  have hprod : (u : G) * (x * (u : G) * x⁻¹) ∈ P := P.mul_mem hu_mem hx_conj
+  obtain ⟨k, hk⟩ := hP ⟨(u : G) * (x * (u : G) * x⁻¹), hprod⟩
+  refine ⟨u, hu_mem, hu_ne, hu_sq, k, ?_⟩
+  have hc := congrArg (fun v : P => (v : G)) hk
+  simpa using hc
+
+end MO194573
+
+namespace MO194573
+
+open Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+private abbrev SL (K : Type) [Field K] := SpecialLinearGroup (Fin 2) K
+
+private def tr (u : SL K) : K := u 0 0 + u 1 1
+
+private theorem tr_square (u : SL K) : tr (u ^ 2) = tr u ^ 2 := by
+  rw [pow_two u]
+  let U := (u : Matrix (Fin 2) (Fin 2) K)
+  change (U * U) 0 0 + (U * U) 1 1 = (U 0 0 + U 1 1) ^ 2
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
+  ring_nf
+  simp [CharTwo.two_eq_zero]
+
+private theorem tr_zero (u : SL K) (k : ℕ) (h : u ^ (2 ^ k) = 1) : tr u = 0 := by
+  have hpow : ∀ j : ℕ, tr (u ^ (2 ^ j)) = tr u ^ (2 ^ j) := by
+    intro j
+    induction j with
+    | zero => simp
+    | succ j ih => rw [pow_succ, pow_mul, tr_square, ih, pow_mul]
+  have hz := hpow k
+  rw [h] at hz
+  have one : tr (1 : SL K) = 0 := by simp [tr, CharTwo.add_self_eq_zero]
+  rw [one] at hz
+  by_contra hn
+  exact pow_ne_zero _ hn hz.symm
+
+def cycleMatrix (K : Type) [Field K] [CharP K 2] : SL K :=
+  ⟨!![0, 1; 1, 1], by simp [Matrix.det_fin_two, CharTwo.neg_eq]⟩
+
+private theorem cycle_cube : cycleMatrix K ^ 3 = 1 := by
+  apply Subtype.ext
+  change (!![(0:K), 1; 1, 1] : Matrix (Fin 2) (Fin 2) K) ^ 3 = 1
+  rw [pow_succ, pow_two, Matrix.mul_fin_two, Matrix.mul_fin_two]
+  simp [CharTwo.add_self_eq_zero, Matrix.one_fin_two]
+
+/-- From the reduction of Erdős 1052, `LTS1052S4D.prime_order`. -/
+private lemma prime_order {M : Type*} [Monoid M] {x : M} {r : ℕ}
+    (hr : r.Prime) (hx : x^r = 1) (hne : x ≠ 1) : orderOf x = r := by
+  rcases (Nat.dvd_prime hr).mp (orderOf_dvd_of_pow_eq_one hx) with h | h
+  · exact False.elim (hne (orderOf_eq_one_iff.mp h))
+  · exact h
+
+theorem cycle_order : orderOf (cycleMatrix K) = 3 := by
+  apply prime_order (by decide) cycle_cube
   intro h
-  have h2 : A⁻¹ • (A • v) = 0 := by rw [h]; change (A⁻¹).1 *ᵥ 0 = 0; simp
-  rw [← mul_smul, inv_mul_cancel, one_smul] at h2
-  exact hv h2
+  have e := congrArg (fun u : SL K => u 0 1) h
+  simp [cycleMatrix] at e
 
-private lemma no_normal_two_group (P : Subgroup SL2F8) (hP2 : IsPGroup 2 P) (hPne : P ≠ ⊥) :
-    xMat ∉ Subgroup.normalizer (P : Set SL2F8) := by
-  classical
-  intro hx
-  let V := {v : Fin 2 → F8 // v ≠ 0}
-  let _ : MulAction P V :=
-    { smul := fun p v => ⟨p.1 • v.1, smul_ne_zero p.1 v.2⟩
-      one_smul := fun v => Subtype.ext (one_smul SL2F8 v.1)
-      mul_smul := fun p q v => Subtype.ext (mul_smul p.1 q.1 v.1) }
-  have hcardV : Nat.card V = 63 := by
-    rw [Nat.card_eq_fintype_card]
-    have hcomp := Fintype.card_subtype_compl (fun v : Fin 2 → F8 => v = 0)
-    have h0 : Fintype.card {v : Fin 2 → F8 // v = 0} = 1 := Fintype.card_subtype_eq 0
-    have hall : Fintype.card (Fin 2 → F8) = 64 := by
-      rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_eq_nat_card, card_F8]
-      norm_num
-    have hV : Fintype.card V = 63 := by
-      have : Fintype.card {v : Fin 2 → F8 // ¬ v = 0} = 63 := by omega
-      exact this
-    exact hV
-  have hmod := hP2.card_modEq_card_fixedPoints V
-  rw [hcardV] at hmod
-  have hne_fix : Nonempty (MulAction.fixedPoints P V) := by
-    by_contra hempty
-    rw [not_nonempty_iff] at hempty
-    have h0 : Nat.card (MulAction.fixedPoints P V) = 0 := Nat.card_of_isEmpty
-    rw [h0] at hmod
-    exact absurd hmod (by decide)
-  obtain ⟨⟨⟨v, hv_ne⟩, hv_fix⟩⟩ := hne_fix
-  have hv_all : ∀ q ∈ P, q.1 *ᵥ v = v := by
-    intro q hq
-    have := congr_arg Subtype.val (hv_fix ⟨q, hq⟩)
-    exact this
-  let w : Fin 2 → F8 := xMat.1 *ᵥ v
-  have hw_all : ∀ q ∈ P, q.1 *ᵥ w = w := by
-    intro q hq
-    have hconj : xMat⁻¹ * q * xMat ∈ P := by
-      have hm := (Subgroup.mem_normalizer_iff.mp hx) (xMat⁻¹ * q * xMat)
-      have hgroup : xMat * (xMat⁻¹ * q * xMat) * xMat⁻¹ = q := by group
-      rw [hgroup] at hm
-      exact hm.mpr hq
-    have hqv : (xMat⁻¹ * q * xMat) • v = v := hv_all (xMat⁻¹ * q * xMat) hconj
-    have hleft : xMat • ((xMat⁻¹ * q * xMat) • v) = xMat • v := congr_arg (xMat • ·) hqv
-    have hgx : xMat * (xMat⁻¹ * q * xMat) = q * xMat := by group
-    rw [← mul_smul, hgx, mul_smul] at hleft
-    exact hleft
-  by_cases hdep : ∃ c : F8, w = c • v
-  · obtain ⟨c, hc⟩ := hdep
-    have h0 : v 1 = c * v 0 := by
-      have := congr_fun hc 0
-      simpa [w, xMat, mkSL2, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using this
-    have h1 : v 0 + v 1 = c * v 1 := by
-      have := congr_fun hc 1
-      simpa [w, xMat, mkSL2, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using this
-    have hv0 : v 0 ≠ 0 := by
-      intro hv0z
-      have hv1z : v 1 = 0 := by rw [h0, hv0z, mul_zero]
-      apply hv_ne
-      ext i
-      fin_cases i <;> assumption
-    have hquad : (c ^ 2 + c + 1) * v 0 = 0 := by
-      have hsub : c * (c * v 0) = v 0 + c * v 0 := by rw [← h0, h1]
-      calc (c ^ 2 + c + 1) * v 0 = c * (c * v 0) + c * v 0 + v 0 := by ring
-        _ = (v 0 + c * v 0) + c * v 0 + v 0 := by rw [hsub]
-        _ = (2 : F8) * (v 0 + c * v 0) := by ring
-        _ = 0 := by rw [two_eq_zero_F8, zero_mul]
-    have hc2 : c ^ 2 + c + 1 = 0 := (mul_eq_zero.mp hquad).resolve_right hv0
-    have hc3 : c ^ 3 = 1 := by
-      have : c ^ 3 - 1 = 0 := by
-        calc c ^ 3 - 1 = (c - 1) * (c ^ 2 + c + 1) := by ring
-          _ = 0 := by rw [hc2, mul_zero]
-      exact sub_eq_zero.mp this
-    have hc_ne : c ≠ 0 := by
-      intro hcz
-      rw [hcz] at hc3
-      norm_num at hc3
-    let u : F8ˣ := Units.mk0 c hc_ne
-    have hu7 : u ^ 7 = 1 := by
-      have hcardU : Fintype.card F8ˣ = 7 := by
-        rw [Fintype.card_units, Fintype.card_eq_nat_card, card_F8]
-      rw [← hcardU]
-      exact pow_card_eq_one
-    have hc7 : c ^ 7 = 1 := congr_arg Units.val hu7
-    have hc1 : c = 1 := by
-      calc c = c * (c ^ 3) ^ 2 := by rw [hc3]; ring
-        _ = c ^ 7 := by ring
-        _ = 1 := hc7
-    rw [hc1] at hc2
-    have h3 : (1 : F8) = 0 := by
-      calc (1 : F8) = (2 : F8) + 1 := by rw [two_eq_zero_F8, zero_add]
-        _ = 1 ^ 2 + 1 + 1 := by ring
-        _ = 0 := hc2
-    exact one_ne_zero h3
-  · have hdet : v 0 * w 1 - v 1 * w 0 ≠ 0 := by
-      intro hd
-      apply hdep
-      by_cases hv0 : v 0 = 0
-      · have hv1 : v 1 ≠ 0 := by
-          intro hv1z
-          apply hv_ne
-          ext i
-          fin_cases i <;> assumption
-        have hw0 : w 0 = 0 := by
-          rw [hv0, zero_mul, zero_sub] at hd
-          have : v 1 * w 0 = 0 := neg_eq_zero.mp hd
-          exact (mul_eq_zero.mp this).resolve_left hv1
-        refine ⟨w 1 * (v 1)⁻¹, ?_⟩
-        ext i
-        fin_cases i
-        · simp [hv0, hw0]
-        · simp [mul_assoc, inv_mul_cancel₀ hv1]
-      · refine ⟨w 0 * (v 0)⁻¹, ?_⟩
-        ext i
-        fin_cases i
-        · simp [mul_assoc, inv_mul_cancel₀ hv0]
-        · have hmul : v 0 * w 1 = v 1 * w 0 := sub_eq_zero.mp hd
-          calc w 1 = (v 0)⁻¹ * (v 0 * w 1) := by rw [← mul_assoc, inv_mul_cancel₀ hv0, one_mul]
-            _ = (v 0)⁻¹ * (v 1 * w 0) := by rw [hmul]
-            _ = (w 0 * (v 0)⁻¹) * v 1 := by ring
-    have hne_bot : ∃ q : SL2F8, q ∈ P ∧ q ≠ 1 := by
-      by_contra hall
-      push Not at hall
-      apply hPne
-      rw [eq_bot_iff]
-      intro q hq
-      exact hall q hq
-    obtain ⟨q, hqP, hq1⟩ := hne_bot
-    have hq_fix : ∀ u : Fin 2 → F8, q.1 *ᵥ u = u := by
-      intro u
-      let d := v 0 * w 1 - v 1 * w 0
-      let a := (u 0 * w 1 - u 1 * w 0) * d⁻¹
-      let b := (v 0 * u 1 - v 1 * u 0) * d⁻¹
-      have hu : u = a • v + b • w := by
-        ext i
-        fin_cases i
-        · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, a, b]
-          have hd : d ≠ 0 := hdet
-          calc u 0 = ((u 0 * w 1 - u 1 * w 0) * v 0 + (v 0 * u 1 - v 1 * u 0) * w 0) * d⁻¹ := by
-                have hnum : (u 0 * w 1 - u 1 * w 0) * v 0 + (v 0 * u 1 - v 1 * u 0) * w 0 =
-                    u 0 * d := by dsimp [d]; ring
-                rw [hnum, mul_assoc, mul_inv_cancel₀ hd, mul_one]
-            _ = (u 0 * w 1 - u 1 * w 0) * d⁻¹ * v 0 + (v 0 * u 1 - v 1 * u 0) * d⁻¹ * w 0 := by ring
-        · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, a, b]
-          have hd : d ≠ 0 := hdet
-          calc u 1 = ((u 0 * w 1 - u 1 * w 0) * v 1 + (v 0 * u 1 - v 1 * u 0) * w 1) * d⁻¹ := by
-                have hnum : (u 0 * w 1 - u 1 * w 0) * v 1 + (v 0 * u 1 - v 1 * u 0) * w 1 =
-                    u 1 * d := by dsimp [d]; ring
-                rw [hnum, mul_assoc, mul_inv_cancel₀ hd, mul_one]
-            _ = (u 0 * w 1 - u 1 * w 0) * d⁻¹ * v 1 + (v 0 * u 1 - v 1 * u 0) * d⁻¹ * w 1 := by ring
-      rw [hu, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul,
-        hv_all q hqP, hw_all q hqP]
-    apply hq1
-    ext i j
-    fin_cases i <;> fin_cases j
-    · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congr_fun (hq_fix (Pi.single 0 1)) 0
-    · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congr_fun (hq_fix (Pi.single 1 1)) 0
-    · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congr_fun (hq_fix (Pi.single 0 1)) 1
-    · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congr_fun (hq_fix (Pi.single 1 1)) 1
+private theorem cycle_inv : (cycleMatrix K)⁻¹ = cycleMatrix K ^ 2 := by
+  apply inv_eq_of_mul_eq_one_right
+  rw [← pow_succ', cycle_cube]
 
-end OMA.S_mo_194573_Proof
+theorem no_pair (hK : ∀ z : K, z ^ 8 = z) (u : SL K)
+    (hu : u ≠ 1) (hu2 : u ^ 2 = 1) (k : ℕ) :
+    (u * (cycleMatrix K * u * (cycleMatrix K)⁻¹)) ^ (2 ^ k) ≠ 1 := by
+  intro hp
+  have htr := tr_zero u 1 (by simpa using hu2)
+  have he : u 1 1 = u 0 0 := by
+    have e := eq_neg_of_add_eq_zero_left htr
+    simpa [tr, CharTwo.neg_eq] using e.symm
+  have hprod := tr_zero _ k hp
+  rw [cycle_inv] at hprod
+  let b := u 0 1
+  let c := u 1 0
+  have hquad : b ^ 2 + b * c + c ^ 2 = 0 := by
+    let a := u 0 0
+    have mat : (u : Matrix (Fin 2) (Fin 2) K) = !![a,b;c,a] := by
+      ext i j; fin_cases i <;> fin_cases j <;> first | rfl | exact he
+    let X : Matrix (Fin 2) (Fin 2) K := !![0,1;1,1]
+    let U := (u : Matrix (Fin 2) (Fin 2) K)
+    rw [pow_two] at hprod
+    simp only [tr, SpecialLinearGroup.coe_mul] at hprod
+    change (U * (X * U * (X * X))) 0 0 + (U * (X * U * (X * X))) 1 1 = 0 at hprod
+    dsimp only [U, X] at hprod
+    rw [mat] at hprod
+    simp only [Matrix.mul_fin_two] at hprod
+    dsimp at hprod
+    ring_nf at hprod ⊢
+    have four : (4 : K) = 0 := by
+      calc (4 : K) = 2 + 2 := by norm_num
+           _ = 0 := CharTwo.add_self_eq_zero _
+    simpa [four] using hprod
+  have cubes : b ^ 3 = c ^ 3 := by
+    linear_combination (b - c) * hquad
+  have p15 (z : K) : z ^ 15 = z := by
+    calc z ^ 15 = z ^ 8 * z ^ 7 := by ring
+         _ = z ^ 8 := by calc
+           _ = z * z ^ 7 := by rw [hK]
+           _ = _ := by ring
+         _ = z := hK z
+  have eqbc : b = c := by
+    have e := congrArg (fun z : K => z ^ 5) cubes
+    simpa only [← pow_mul, p15, show 3 * 5 = 15 by decide] using e
+  rw [eqbc] at hquad
+  have hc : c = 0 := by
+    rw [← pow_two, CharTwo.add_self_eq_zero, zero_add] at hquad
+    by_contra hn
+    exact pow_ne_zero _ hn hquad
+  have hb : u 0 1 = 0 := eqbc.trans hc
+  have hd := u.property
+  rw [Matrix.det_fin_two, he, hb, zero_mul, sub_zero] at hd
+  have ha : u 0 0 = 1 := by
+    have sq : (u 0 0 - 1) ^ 2 = 0 := by
+      rw [sub_sq, ← pow_two] at *
+      simp [CharTwo.two_eq_zero, hd, CharTwo.add_self_eq_zero]
+    exact sub_eq_zero.mp (by by_contra hn; exact pow_ne_zero _ hn sq)
+  apply hu
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [he, ha, hb, show u 1 0 = 0 from hc]
 
+end MO194573
+
+open MO194573 in
 theorem OMA.solution : type_of% @OMA.S_mo_194573.main := by
-  refine ⟨OMA.S_mo_194573_Proof.SL2F8, inferInstance, inferInstance,
-    OMA.S_mo_194573_Proof.almostSimple_SL2F8, OMA.S_mo_194573_Proof.xMat,
-    OMA.S_mo_194573_Proof.orderOf_xMat, OMA.S_mo_194573_Proof.no_normal_two_group⟩
+  classical
+  let K := GaloisField 2 3
+  have cardK : Nat.card K = 8 := by
+    simpa [K] using GaloisField.card 2 3 (by decide)
+  letI : Fintype K := Fintype.ofFinite K
+  have power (z : K) : z ^ 8 = z := by
+    have c : Fintype.card K = 8 := Nat.card_eq_fintype_card.symm.trans cardK
+    simpa only [c] using FiniteField.pow_card z
+  let G := Matrix.SpecialLinearGroup (Fin 2) K
+  refine ⟨G, inferInstance, inferInstance, almost_simple_sl2 K (by omega), cycleMatrix K, cycle_order, ?_⟩
+  intro P hP hn hx
+  obtain ⟨u, _, hu, hs, k, hk⟩ :=
+    normalized_two_group_has_involution_product_power P hP hn (cycleMatrix K) hx
+  exact no_pair power u hu hs k hk
