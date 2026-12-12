@@ -1,7 +1,14 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R50_H2_R1_H1_R2
-import Mathlib
 
--- Copied from the accepted proof of step Erdos142.erdos_142.variants.lower.R50.H2.R1.H1.R1.H2.
+/-!
+# exp((2 + log q)^C) ≤ N for q ≤ (log N)^4
+
+Step H2 of reduction R50.H2.R1.H1.R1 of Erdős 142 (reduction by @bennybuoy): for every C,
+eventually in N, every q ≥ 1 with q ≤ (log N)^4 has exp((2 + log q)^C) ≤ N. Elementary.
+
+Proof. log q ≤ 4 log log N, and (2 + 4 log y)^C ≤ (6 log y)^C ≤ y for large y because (log y)^C =
+o(y) (Mathlib's Real.isLittleO_pow_log_id_atTop); apply this with y = log N and exponentiate.
+-/
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R50_H2_R1_H1_R2.H2 := by
   intro C
@@ -16,11 +23,8 @@ theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R50_H2_R1_H1_R2.H
     rw [Real.norm_eq_abs, Real.norm_eq_abs, id, abs_of_pos hy0,
       abs_of_nonneg (pow_nonneg (by linarith) C)] at hy1
     rw [mul_pow] at h6
-    have h6pos : (0 : ℝ) < 6 ^ C := by positivity
-    have h7 : (6 : ℝ) ^ C * Real.log y ^ C ≤ 6 ^ C * (1 / 6 ^ C * y) :=
-      mul_le_mul_of_nonneg_left hy1 h6pos.le
-    have h8 : (6 : ℝ) ^ C * (1 / 6 ^ C * y) = y := by field_simp
-    linarith
+    linarith [mul_le_mul_of_nonneg_left hy1 (by positivity : (0 : ℝ) ≤ 6 ^ C),
+      show (6 : ℝ) ^ C * (1 / 6 ^ C * y) = y by field_simp]
   have hlog : Filter.Tendsto (fun N : ℕ => Real.log (N : ℝ)) Filter.atTop Filter.atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   filter_upwards [hlog.eventually hy, hlog.eventually (Filter.eventually_gt_atTop 0),
