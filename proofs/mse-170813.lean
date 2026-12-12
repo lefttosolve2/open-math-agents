@@ -1,0 +1,7 @@
+import OMAStatements.S_mse_170813
+import Mathlib
+
+theorem OMA.solution : type_of% @OMA.S_mse_170813.main := by
+  intro a b c ha hb hc
+  rcases le_total a b with h1 | h1 <;> rcases le_total b c with h2 | h2 <;> rcases le_total a c with h3 | h3 <;>
+  nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h2)) ha.le, mul_nonneg (mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h2)) hb.le, mul_nonneg (mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h2)) hc.le, mul_nonneg (mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h3)) ha.le, mul_nonneg (mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h3)) hb.le, mul_nonneg (mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h3)) hc.le, mul_nonneg (mul_nonneg (sub_nonneg.2 h2) (sub_nonneg.2 h3)) ha.le, mul_nonneg (mul_nonneg (sub_nonneg.2 h2) (sub_nonneg.2 h3)) hb.le, mul_nonneg (mul_nonneg (sub_nonneg.2 h2) (sub_nonneg.2 h3)) hc.le, mul_nonneg (sq_nonneg (a - b)) ha.le, mul_nonneg (sq_nonneg (a - b)) hb.le, mul_nonneg (sq_nonneg (a - b)) hc.le, mul_nonneg (sq_nonneg (b - c)) ha.le, mul_nonneg (sq_nonneg (b - c)) hb.le, mul_nonneg (sq_nonneg (b - c)) hc.le, mul_nonneg (sq_nonneg (a - c)) ha.le, mul_nonneg (sq_nonneg (a - c)) hb.le, mul_nonneg (sq_nonneg (a - c)) hc.le, mul_nonneg (sq_nonneg (a - b)) (sub_nonneg.2 h2), mul_nonneg (sq_nonneg (a - b)) (sub_nonneg.2 h3), mul_nonneg (sq_nonneg (b - c)) (sub_nonneg.2 h1), mul_nonneg (sq_nonneg (b - c)) (sub_nonneg.2 h3), mul_nonneg (sq_nonneg (a - c)) (sub_nonneg.2 h1), mul_nonneg (sq_nonneg (a - c)) (sub_nonneg.2 h2)]
