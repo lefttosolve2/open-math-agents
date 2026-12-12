@@ -14,6 +14,11 @@ The displaced first edges concatenate to one path.
 More generally, odd_rows allows missing first edges and only requires the
 displaced present edges to form a suffix of the row indices.
 
+Theorem odd_gap extends this to an arbitrary vertex added to a clique
+missing one edge. Temporarily ignoring a spoke lets us put the gap at
+the start of a row. If the opposite spoke is missing we can use the
+otherwise empty extra path for the ignored spoke.
+
 The interval construction and modular arithmetic are adapted from the
 R3 reduction by @aptimass under Apache-2.0.
 -/
@@ -67,7 +72,7 @@ private theorem segment {V : Type*} {G : SimpleGraph V} (f : ℕ → V) (a k : �
 
 set_option maxHeartbeats 6000000 in
 /-- A cyclic construction on an even set with an extra vertex x. -/
-theorem odd_rows {V : Type*} (G : SimpleGraph V) (x : V) (m : ℕ) (hm : 0 < m)
+private theorem rows_spare {V : Type*} (G : SimpleGraph V) (x : V) (m : ℕ) (hm : 0 < m)
     (v : ℕ → V) (hne : ∀ j, j < 2*m → v j ≠ x)
     (hinj : ∀ j k, j < 2*m → k < 2*m → v j = v k → j = k)
     (hall : ∀ y, y ≠ x → ∃ j, j < 2*m ∧ v j = y)
@@ -80,7 +85,7 @@ theorem odd_rows {V : Type*} (G : SimpleGraph V) (x : V) (m : ℕ) (hm : 0 < m)
   (∀ i, i < m → (t ≤ i ↔ G.Adj x (v i) ∧ G.Adj (f i 0) (f i 1))) →
   (∀ i j, i < m → 0 < j → j+1 < 2*m → G.Adj (f i j) (f i (j+1))) →
   ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
-    D.card ≤ m+1 := by
+    D.card ≤ m+1 ∧ (t = m → ∃ B ∈ D, ∀ w, w ∉ B.edgeSet) := by
   classical
   intro vertex f spokes spill core
   let position (m i x : ℕ) : ℕ :=
@@ -332,7 +337,7 @@ theorem odd_rows {V : Type*} (G : SimpleGraph V) (x : V) (m : ℕ) (hm : 0 < m)
       exact ⟨i,j,hi,hj,eq⟩
     · obtain ⟨j,hj,eq⟩ := step hb ha h
       exact ⟨i,j,hi,hj,by rwa [Sym2.eq_swap]⟩
-  refine ⟨D, ?_, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨D, ?_, ⟨?_, ?_⟩, ?_, ?_⟩
   · intro A hA
     rcases splitD hA with rfl | ⟨i,rfl⟩
     · exact ⟨_,_,p,hp,rfl⟩
@@ -367,6 +372,32 @@ theorem odd_rows {V : Type*} (G : SimpleGraph V) (x : V) (m : ℕ) (hm : 0 < m)
         exact ⟨p.toSubgraph,Finset.mem_insert_self ..,(extra _).mpr ⟨i,h0.2,hi,by rwa [← h0.1]⟩⟩
   · exact (Finset.card_insert_le ..).trans (Nat.add_le_add_right
       (Finset.card_image_le.trans (by simp)) _)
+
+  · intro ht'
+    refine ⟨p.toSubgraph,Finset.mem_insert_self ..,?_⟩
+    intro w hw
+    obtain ⟨i,hi,hi',_⟩ := (extra w).mp hw
+    omega
+
+
+/-- A cyclic construction on an even set with an extra vertex x. -/
+theorem odd_rows {V : Type*} (G : SimpleGraph V) (x : V) (m : ℕ) (hm : 0 < m)
+    (v : ℕ → V) (hne : ∀ j, j < 2*m → v j ≠ x)
+    (hinj : ∀ j k, j < 2*m → k < 2*m → v j = v k → j = k)
+    (hall : ∀ y, y ≠ x → ∃ j, j < 2*m ∧ v j = y)
+    (t : ℕ) (ht : t ≤ m) :
+  let vertex (m i j : ℕ) : ℕ :=
+    if j % 2 = 0 then i + j / 2
+    else if j / 2 < i then i - (j / 2 + 1) else i + 2 * m - (j / 2 + 1)
+  let f (i j : ℕ) := v (vertex m i j)
+  (∀ i, i < m → G.Adj x (v i) → G.Adj x (v (i+m))) →
+  (∀ i, i < m → (t ≤ i ↔ G.Adj x (v i) ∧ G.Adj (f i 0) (f i 1))) →
+  (∀ i j, i < m → 0 < j → j+1 < 2*m → G.Adj (f i j) (f i (j+1))) →
+  ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
+    D.card ≤ m+1 := by
+  intro vertex f h1 h2 h3
+  obtain ⟨D,hp,hd,hc,_⟩ := rows_spare G x m hm v hne hinj hall t ht h1 h2 h3
+  exact ⟨D,hp,hd,hc⟩
 
 /-- Order the other vertices by whether they have a spoke to x. -/
 private theorem sorted_spokes {V : Type*} [Fintype V] (G : SimpleGraph V)
@@ -481,12 +512,247 @@ theorem intersecting_complement {V : Type*} [Fintype V] (G : SimpleGraph V)
     by_contra h
     split_ifs at h <;> have := near (by omega) (by omega) (by omega) h <;> omega
 
-/-- The complement has matching number exactly two. -/
+/-- A permutation fixing x can move an ordered pair to any pair with the
+same two adjacency flags at x. -/
+private theorem perm_pair {V : Type*} (P : V → Prop) (x u v a b : V)
+    (ux : u ≠ x) (vx : v ≠ x) (uv : u ≠ v)
+    (ax : a ≠ x) (bx : b ≠ x) (ab : a ≠ b)
+    (ha : P u ↔ P a) (hb : P v ↔ P b) :
+    ∃ σ : Equiv.Perm V, σ x = x ∧ σ u = a ∧ σ v = b ∧ ∀ w, P (σ w) ↔ P w := by
+  classical
+  have sw {i j : V} (h : P i ↔ P j) (w : V) : P (Equiv.swap i j w) ↔ P w := by
+    by_cases hi : w = i
+    · subst w; simpa using h.symm
+    by_cases hj : w = j
+    · subst w; simpa using h
+    rw [Equiv.swap_apply_of_ne_of_ne hi hj]
+  let τ := Equiv.swap u a
+  have hτ : τ x = x := Equiv.swap_apply_of_ne_of_ne ux.symm ax.symm
+  have hτu : τ u = a := Equiv.swap_apply_left .. 
+  have hv : τ v ≠ x := fun h => vx (τ.injective (h.trans hτ.symm))
+  have hv' : τ v ≠ a := fun h => uv (τ.injective (hτu.trans h.symm))
+  refine ⟨τ.trans (Equiv.swap (τ v) b),?_,?_,?_,fun w => ?_⟩
+  · simp only [Equiv.trans_apply,hτ,Equiv.swap_apply_of_ne_of_ne hv.symm bx.symm]
+  · simp only [Equiv.trans_apply,hτu,Equiv.swap_apply_of_ne_of_ne hv'.symm ab]
+  · exact Equiv.swap_apply_left ..
+  · exact (sw ((sw ha v).trans hb) (τ w)).trans (sw ha w)
+
+/-- Replace a path having no edges by the one missing spoke. -/
+private theorem restore {V : Type*} (G H : SimpleGraph V) (x a : V)
+    (edge : G.Adj x a) (diff : ∀ w, w ∈ H.edgeSet ↔ w ∈ G.edgeSet ∧ w ≠ s(x,a))
+    (D : Finset H.Subgraph) (hp : ∀ T ∈ D, IsPathSubgraph T) (hd : IsDecomposition H D)
+    (B : H.Subgraph) (hb : B ∈ D) (he : ∀ w, w ∉ B.edgeSet) :
+    ∃ E : Finset G.Subgraph, (∀ U ∈ E, IsPathSubgraph U) ∧ IsDecomposition G E ∧
+      E.card ≤ D.card := by
+  classical
+  have one (U : D) : ∃ S : G.Subgraph, IsPathSubgraph S ∧
+      ∀ w, w ∈ S.edgeSet ↔ w ∈ U.val.edgeSet ∨ (U.val = B ∧ w = s(x,a)) := by
+    by_cases h : U.val = B
+    · refine ⟨edge.toWalk.toSubgraph,⟨_,_,_,edge.isPath_toWalk,rfl⟩,fun w => ?_⟩
+      simp [h,he]
+    obtain ⟨u,v,p,hpp,eq⟩ := hp _ U.property
+    have sub : ∀ w ∈ p.edges, w ∈ G.edgeSet := by
+      intro w hw
+      exact ((diff w).mp (p.toSubgraph.edgeSet_subset ((Walk.mem_edges_toSubgraph _).mpr hw))).1
+    exact ⟨(p.transfer G sub).toSubgraph,⟨_,_,_,hpp.transfer sub,rfl⟩,
+      fun w => by simp only [h,false_and,or_false]; simp only [eq,Walk.mem_edges_toSubgraph,Walk.edges_transfer]⟩
+  choose F path mem using one
+  refine ⟨Finset.univ.image F,?_,⟨?_,?_⟩,Finset.card_image_le.trans (by simp)⟩
+  · intro U hU
+    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hU
+    exact path i
+  · intro U hU W hW hn
+    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hU
+    obtain ⟨k,_,rfl⟩ := Finset.mem_image.mp hW
+    have ne : i.val ≠ k.val := fun eq => hn (congrArg F (Subtype.ext eq))
+    apply Set.disjoint_left.mpr
+    intro w hw hw'
+    rcases (mem i w).mp hw with hi|hi <;> rcases (mem k w).mp hw' with hk|hk
+    · exact Set.disjoint_left.mp (hd.1 i.property k.property ne) hi hk
+    · exact ((diff w).mp (i.val.edgeSet_subset hi)).2 hk.2
+    · exact ((diff w).mp (k.val.edgeSet_subset hk)).2 hi.2
+    · exact ne (hi.1.trans hk.1.symm)
+  · ext w
+    simp only [Set.mem_iUnion,exists_prop,Finset.mem_image,Finset.mem_univ,true_and]
+    constructor
+    · rintro ⟨S,_,hw⟩
+      exact S.edgeSet_subset hw
+    intro hw
+    by_cases h : w = s(x,a)
+    · exact ⟨_,⟨⟨B,hb⟩,rfl⟩,(mem ⟨B,hb⟩ _).mpr (Or.inr ⟨rfl,h⟩)⟩
+    have hh := (diff w).mpr ⟨hw,h⟩
+    rw [← hd.2] at hh
+    simp only [Set.mem_iUnion,exists_prop] at hh
+    obtain ⟨S,hs,hw'⟩ := hh
+    exact ⟨_,⟨⟨S,hs⟩,rfl⟩,(mem ⟨S,hs⟩ _).mpr (Or.inl hw')⟩
+
+set_option maxHeartbeats 2000000 in
+/-- The unique gap is the first edge of row zero or row one. In the
+former case an additional spoke at position zero can be used directly
+when the opposite spoke exists. -/
+private theorem gap_rows {V : Type*} (G : SimpleGraph V) (x : V) (m : ℕ) (hm : 0 < m)
+    (v : ℕ → V) (hne : ∀ j, j < 2*m → v j ≠ x)
+    (hinj : ∀ j k, j < 2*m → k < 2*m → v j = v k → j = k)
+    (hall : ∀ y, y ≠ x → ∃ j, j < 2*m ∧ v j = y)
+    (d l : ℕ) (hd : 0 < d)
+    (loc : l = 2*m-1 ∨ (l = 1 ∧ 1 < m ∧ 1 < d))
+    (sp : ∀ i, i < 2*m → (G.Adj x (v i) ↔ d ≤ i ∨ (i = 0 ∧ G.Adj x (v 0))))
+    (at0 : G.Adj x (v 0) → d < m ∧ l = 2*m-1)
+    (hole : ¬ G.Adj (v 0) (v l))
+    (gap : ∀ y z, y ≠ x → z ≠ x → y ≠ z → ¬ G.Adj y z → s(y,z) = s(v 0,v l)) :
+    ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
+      D.card ≤ m+1 ∧ (d ≥ m → ∃ B ∈ D, ∀ w, w ∉ B.edgeSet) := by
+  let vertex (i j : ℕ) : ℕ :=
+    if j % 2 = 0 then i + j / 2
+    else if j / 2 < i then i - (j / 2 + 1) else i + 2 * m - (j / 2 + 1)
+  have bad (i j : ℕ) (hi : i < m) (hj : j+1 < 2*m)
+      (h : ¬ G.Adj (v (vertex i j)) (v (vertex i (j+1)))) : j = 0 ∧ i < d := by
+    have h1 : vertex i j < 2*m := by unfold vertex; split_ifs <;> omega
+    have h2 : vertex i (j+1) < 2*m := by unfold vertex; split_ifs <;> omega
+    have ne : v (vertex i j) ≠ v (vertex i (j+1)) := by
+      intro eq
+      have := hinj _ _ h1 h2 eq
+      unfold vertex at this
+      split_ifs at this <;> omega
+    have hl : l < 2*m := by omega
+    have h0 : 0 < 2*m := by omega
+    rcases Sym2.eq_iff.mp (gap _ _ (hne _ h1) (hne _ h2) ne h) with ⟨u,w⟩|⟨u,w⟩
+    · have e := hinj _ _ h1 h0 u
+      have f := hinj _ _ h2 hl w
+      unfold vertex at e f
+      split_ifs at e f <;> omega
+    · have e := hinj _ _ h1 hl u
+      have f := hinj _ _ h2 h0 w
+      unfold vertex at e f
+      split_ifs at e f <;> omega
+  suffices H : ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
+      D.card ≤ m+1 ∧ (min d m = m → ∃ B ∈ D, ∀ w, w ∉ B.edgeSet) by
+    obtain ⟨D,hp,he,hc,hb⟩ := H
+    exact ⟨D,hp,he,hc,fun h => hb (min_eq_right h)⟩
+  apply rows_spare G x m hm v hne hinj hall (min d m) (min_le_right ..)
+  · intro i hi h
+    apply (sp _ (by omega)).mpr
+    left
+    rcases (sp _ (by omega : i < 2*m)).mp h with h'|⟨_,h'⟩
+    · omega
+    · have := at0 h'; omega
+  · intro i hi
+    constructor
+    · intro ht
+      exact ⟨(sp _ (by omega)).mpr (Or.inl (by omega)),by
+        by_contra h
+        have := bad i 0 hi (by omega) h
+        omega⟩
+    rintro ⟨hu,hv⟩
+    rcases (sp _ (by omega : i < 2*m)).mp hu with hh|⟨rfl,hh⟩
+    · omega
+    · rw [(at0 hh).2] at hole
+      exact (hole (by simpa using hv)).elim
+  · intro i j hi hj hj'
+    exact Classical.byContradiction fun h => (Nat.ne_of_gt hj) (bad i j hi hj' h).1
+
+set_option maxHeartbeats 1500000 in
+/-- Sort the spokes after temporarily ignoring xa. Order the gap so
+that if xa exists then xb does too. -/
+private theorem odd_gap_aux {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (x a b : V) (m : ℕ) (hm : 0 < m) (hn : Fintype.card V = 2*m+1)
+    (ax : a ≠ x) (bx : b ≠ x) (ab : a ≠ b) (hab : ¬ G.Adj a b)
+    (gap : ∀ y z, y ≠ x → z ≠ x → y ≠ z → ¬ G.Adj y z → s(y,z) = s(a,b))
+    (order : G.Adj x a → G.Adj x b) :
+    ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
+      D.card ≤ m+1 := by
+  classical
+  let H := G.deleteEdges {s(x,a)}
+  have diff (w) : w ∈ H.edgeSet ↔ w ∈ G.edgeSet ∧ w ≠ s(x,a) := by
+    induction w using Sym2.inductionOn with
+    | _ y z => simp [H]
+  have hs (y) : H.Adj x y ↔ G.Adj x y ∧ y ≠ a := by simp [H,Ne.symm ax]
+  have ha : ¬ H.Adj x a := by simp [hs]
+  have hb : H.Adj x b ↔ G.Adj x b := by simp [hs,ab.symm]
+  obtain ⟨w,d,wn,wi,wa,ws⟩ := sorted_spokes H x (2*m) hn
+  obtain ⟨i,hi,ei⟩ := wa a ax
+  obtain ⟨j,hj,ej⟩ := wa b bx
+  have ia : i < d := lt_of_not_ge (fun h => ha (ei ▸ (ws i hi).mpr h))
+  have ij : i ≠ j := fun h => ab (ei.symm.trans ((congrArg w h).trans ej))
+  have jb : d ≤ j ↔ G.Adj x b := by rw [← ws j hj,ej,hb]
+  obtain ⟨l,hl,loc,hb',hl'⟩ : ∃ l : ℕ, 0 < l ∧ l < 2*m ∧
+      (H.Adj x (w l) ↔ H.Adj x b) ∧ (l = 2*m-1 ∨ (l = 1 ∧ 1 < m ∧ 1 < d)) ∧
+      (G.Adj x a → l = 2*m-1) := by
+    by_cases h : G.Adj x b
+    · refine ⟨2*m-1,by omega,by omega,?_,Or.inl rfl,fun _ => rfl⟩
+      rw [ws _ (by omega),hb,iff_true_intro h]
+      have := jb.mpr h
+      simp only [iff_true]; omega
+    · have jn : ¬ d ≤ j := mt jb.mp h
+      refine ⟨1,by omega,by omega,?_,by omega,fun he => (h (order he)).elim⟩
+      rw [ws _ (by omega),hb,iff_false_intro h]
+      simp only [iff_false]; omega
+  have lt : 0 < 2*m := by omega
+  have h0 : H.Adj x (w 0) ↔ H.Adj x a := by
+    rw [ws 0 lt,iff_false_intro ha]; simp only [iff_false]; omega
+  obtain ⟨σ,sx,sa,sb,ps⟩ := perm_pair (H.Adj x) x (w 0) (w l) a b
+    (wn 0 lt) (wn l loc) (fun h => (Nat.ne_of_lt hl) (wi 0 l lt loc h)) ax bx ab h0 hb'
+  let v := fun k => σ (w k)
+  have vn (k) (hk : k < 2*m) : v k ≠ x :=
+    fun h => wn k hk (σ.injective (h.trans sx.symm))
+  have vi (k r) (hk : k < 2*m) (hr : r < 2*m) (h : v k = v r) : k = r :=
+    wi k r hk hr (σ.injective h)
+  have va (y) (hy : y ≠ x) : ∃ k, k < 2*m ∧ v k = y := by
+    obtain ⟨k,hk,ek⟩ := wa (σ.symm y) (fun h => hy (by rw [← σ.apply_symm_apply y,h,sx]))
+    exact ⟨k,hk,by simp [v,ek]⟩
+  have vs (k) (hk : k < 2*m) : H.Adj x (v k) ↔ d ≤ k := (ps _).trans (ws k hk)
+  change v 0 = a at sa
+  change v l = b at sb
+  have hole : ¬ G.Adj (v 0) (v l) := by rwa [sa,sb]
+  have miss : ∀ y z, y ≠ x → z ≠ x → y ≠ z → ¬ G.Adj y z → s(y,z) = s(v 0,v l) := by
+    rwa [sa,sb]
+  by_cases low : G.Adj x a ∧ m ≤ d
+  · have hmiss : ∀ y z, y ≠ x → z ≠ x → y ≠ z → ¬ H.Adj y z → s(y,z) = s(v 0,v l) := by
+      intro y z hy hz ne he
+      apply miss y z hy hz ne
+      intro hh
+      exact he ((diff s(y,z)).mpr ⟨hh,by simp [hy,hz]⟩)
+    have h0' : ¬ H.Adj x (v 0) := sa.symm ▸ ha
+    obtain ⟨D,hp,hd,hc,spare⟩ := gap_rows H x m hm v vn vi va d l (by omega) hl'.1
+      (fun k hk => by simp only [h0',and_false,or_false,vs k hk])
+      (fun h => (h0' h).elim) (fun h => hole h.1) hmiss
+    obtain ⟨B,hB,emp⟩ := spare low.2
+    obtain ⟨E,hp',hd',hc'⟩ := restore G H x a low.1 diff D hp hd B hB emp
+    exact ⟨E,hp',hd',hc'.trans hc⟩
+  have sp (k) (hk : k < 2*m) : G.Adj x (v k) ↔ d ≤ k ∨ (k = 0 ∧ G.Adj x (v 0)) := by
+    by_cases h : k = 0
+    · subst k
+      simp [show ¬ d ≤ 0 by omega]
+    have ne : v k ≠ a := fun he => h (vi k 0 hk lt (he.trans sa.symm))
+    simpa [h,ne,hs] using vs k hk
+  have at0 : G.Adj x (v 0) → d < m ∧ l = 2*m-1 := by
+    rw [sa]
+    exact fun h => ⟨lt_of_not_ge (fun he => low ⟨h,he⟩),hl'.2 h⟩
+  obtain ⟨D,hp,hd,hc,_⟩ := gap_rows G x m hm v vn vi va d l (by omega) hl'.1 sp at0 hole miss
+  exact ⟨D,hp,hd,hc⟩
+
+/-- Odd order, with one missing edge outside x. -/
+theorem odd_gap {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (x a b : V) (m : ℕ) (hm : 0 < m) (hn : Fintype.card V = 2*m+1)
+    (ax : a ≠ x) (bx : b ≠ x) (ab : a ≠ b) (hab : ¬ G.Adj a b)
+    (gap : ∀ y z, y ≠ x → z ≠ x → y ≠ z → ¬ G.Adj y z → s(y,z) = s(a,b)) :
+    ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
+      D.card ≤ m+1 := by
+  by_cases h : G.Adj x a → G.Adj x b
+  · exact odd_gap_aux G x a b m hm hn ax bx ab hab gap h
+  push Not at h
+  exact odd_gap_aux G x b a m hm hn bx ax ab.symm (fun hh => hab hh.symm)
+    (fun y z hy hz hne he => (gap y z hy hz hne he).trans (Sym2.eq_swap ..)) (fun _ => h.1)
+
+/-- The complement has matching number two, and deleting any vertex
+leaves at least two nonedges. -/
 def H1 : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected → Odd n →
     (∃ a b c d : Fin n, [a,b,c,d].Nodup ∧ ¬ G.Adj a b ∧ ¬ G.Adj c d) →
     (¬ ∃ a b c d u v : Fin n, [a,b,c,d,u,v].Nodup ∧
       ¬ G.Adj a b ∧ ¬ G.Adj c d ∧ ¬ G.Adj u v) →
+    (∀ x a b, a ≠ x → b ≠ x → a ≠ b → ¬ G.Adj a b →
+        ∃ y z, y ≠ x ∧ z ≠ x ∧ y ≠ z ∧ ¬ G.Adj y z ∧ s(y,z) ≠ s(a,b)) →
     ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
       D.card ≤ ⌈(n : ℚ) / 2⌉₊
 
@@ -505,7 +771,16 @@ theorem main : H1 → H2 → OMA.R_Erdos583_erdos_583_R3.H1 := by
       ¬ G.Adj a b ∧ ¬ G.Adj c d ∧ ¬ G.Adj u v
   · exact h2 n G hG ho h3
   by_cases h : ∃ a b c d : Fin n, [a,b,c,d].Nodup ∧ ¬ G.Adj a b ∧ ¬ G.Adj c d
-  · exact h1 n G hG ho h h3
+  · by_cases holes : (∀ x a b, a ≠ x → b ≠ x → a ≠ b → ¬ G.Adj a b →
+        ∃ y z, y ≠ x ∧ z ≠ x ∧ y ≠ z ∧ ¬ G.Adj y z ∧ s(y,z) ≠ s(a,b))
+    · exact h1 n G hG ho h h3 holes
+    push Not at holes
+    obtain ⟨x,a,b,ax,bx,ab,hab,gap⟩ := holes
+    obtain ⟨m,rfl⟩ := ho
+    obtain ⟨D,hp,hd,hc⟩ := odd_gap G x a b m (by omega) (Fintype.card_fin _) ax bx ab hab gap
+    refine ⟨D,hp,hd,hc.trans ?_⟩
+    rw [show ⌈((2*m+1 : ℕ) : ℚ) / 2⌉₊ = m+1 from
+      Nat.ceil_eq_iff (by omega) |>.mpr ⟨by push_cast; linarith, by push_cast; linarith⟩]
   obtain ⟨m,rfl⟩ := ho
   by_cases hm : m = 0
   · subst m

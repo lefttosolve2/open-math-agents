@@ -14,7 +14,7 @@ A second construction covers each even clique extension. Cut one edge
 from each Walecki cycle and replace selected antipodal edges by pairs
 of spokes. An extra path collects all cut and replaced edges.
 
-The two remaining cases exclude clique extensions and complete
+The two remaining cases exclude one-edge deletions from clique extensions and complete
 multipartite graphs. They distinguish whether the best ordering costs exactly
 one extra path or at least two. Neither case includes graphs with at most m starts.
 
@@ -441,6 +441,224 @@ private theorem cut_cycle {V : Type*} {G : SimpleGraph V} (x : V)
       refine ⟨i,hi.1,hi.2,?_⟩
       rw [step (by omega),show g i = F j from congrArg F hr,hr]
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/Erdos583.erdos_583.R3.lean
+private theorem transportBound {V W : Type*} [Fintype V] [Fintype W] {G : SimpleGraph V}
+    {J : SimpleGraph W} (N : ℕ) (e : G ≃g J) (D : Finset G.Subgraph)
+    (hp : ∀ H ∈ D, IsPathSubgraph H) (hd : IsDecomposition G D)
+    (hc : D.card ≤ N) :
+    ∃ E : Finset J.Subgraph, (∀ H ∈ E, IsPathSubgraph H) ∧ IsDecomposition J E ∧
+      E.card ≤ N := by
+  classical
+  let g := Subgraph.map e.toHom
+  have inj : Function.Injective (Sym2.map e.toHom) := Sym2.map.injective e.injective
+  refine ⟨D.image g, ?_, ⟨?_, ?_⟩, ?_⟩
+  · intro K hK
+    obtain ⟨H, hH, rfl⟩ := Finset.mem_image.mp hK
+    obtain ⟨u, v, p, h, rfl⟩ := hp _ hH
+    exact ⟨_, _, p.map e.toHom, h.map e.injective, (Walk.toSubgraph_map ..).symm⟩
+  · intro K hK L hL hn
+    obtain ⟨A, hA, rfl⟩ := Finset.mem_image.mp hK
+    obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hL
+    change Disjoint ((A.map e.toHom).edgeSet) ((B.map e.toHom).edgeSet)
+    rw [Subgraph.edgeSet_map, Subgraph.edgeSet_map]
+    apply Set.disjoint_left.2
+    rintro _ ⟨a, ha, rfl⟩ ⟨b, hb, hab⟩
+    exact Set.disjoint_left.1 (hd.1 hA hB (fun h ↦ hn (congrArg g h))) ha (inj hab ▸ hb)
+  · ext z
+    induction z using Sym2.inductionOn with
+    | _ x y =>
+      simp only [Set.mem_iUnion, exists_prop, Finset.mem_image, SimpleGraph.mem_edgeSet]
+      constructor
+      · rintro ⟨K, _, h⟩
+        exact K.adj_sub h
+      · intro h
+        have hm : s(e.symm x, e.symm y) ∈ G.edgeSet := e.symm.toHom.map_adj h
+        rw [← hd.2] at hm
+        obtain ⟨A, hA, ha⟩ := (show ∃ A ∈ D, s(e.symm x, e.symm y) ∈ A.edgeSet by simpa using hm)
+        refine ⟨g A, ⟨A, hA, rfl⟩, ?_⟩
+        change _ ∈ (A.map e.toHom).edgeSet
+        rw [Subgraph.edgeSet_map]
+        exact ⟨_, ha, by simp [Sym2.map_mk]⟩
+  · exact Finset.card_image_le.trans hc
+
+
+/-- Delete an edge incident to a degree-one vertex of the path. -/
+private theorem clip {V : Type*} {H : SimpleGraph V} {T : H.Subgraph}
+    (hp : IsPathSubgraph T) (e : Sym2 V) (a : V) (ha : a ∈ e)
+    (leaf : ∀ w ∈ T.edgeSet, a ∈ w → w = e) :
+    ∃ S : H.Subgraph, IsPathSubgraph S ∧ ∀ w, w ∈ S.edgeSet ↔ w ∈ T.edgeSet ∧ w ≠ e := by
+  by_cases he : e ∈ T.edgeSet
+  · obtain ⟨u,v,p,hp,rfl⟩ := hp
+    rw [Walk.mem_edges_toSubgraph] at he
+    obtain ⟨c,d,h,l,r,rfl,rfl⟩ := walk_split_at_edge p he
+    have nd := hp.isTrail.edges_nodup
+    rw [Walk.edges_append, Walk.edges_cons] at nd
+    have hn1 : s(c,d) ∉ l.edges := fun ht =>
+      (List.nodup_append.mp nd).2.2 _ ht _ (List.mem_cons_self ..) rfl
+    have hn2 := (List.nodup_cons.mp (List.nodup_append.mp nd).2.1).1
+    rw [Walk.isPath_def, Walk.support_append, Walk.support_cons, List.tail_cons] at hp
+    obtain ⟨hl,hr,_⟩ := List.nodup_append.mp hp
+    simp only [Walk.mem_edges_toSubgraph,Walk.edges_append,Walk.edges_cons,
+      List.mem_append,List.mem_cons] at leaf ⊢
+    rcases Sym2.mem_iff.mp ha with hca|hda
+    · subst a
+      have empty : l.edges = [] := by
+        by_contra hne
+        have hmem := (Walk.mem_support_iff_exists_mem_edges_of_not_nil
+          (mt Walk.edges_eq_nil.mpr hne)).mp l.end_mem_support
+        obtain ⟨w,hw,hwc⟩ := hmem
+        exact hn1 ((leaf w (Or.inl hw) hwc) ▸ hw)
+      refine ⟨r.toSubgraph,⟨_,_,r,(Walk.isPath_def _).mpr hr,rfl⟩,fun w => ?_⟩
+      rw [Walk.mem_edges_toSubgraph,empty]
+      by_cases eq : w = s(c,d)
+      · subst w; simp [hn2]
+      · simp [eq]
+    · subst a
+      have empty : r.edges = [] := by
+        by_contra hne
+        obtain ⟨w,hw,hwc⟩ := (Walk.mem_support_iff_exists_mem_edges_of_not_nil
+          (mt Walk.edges_eq_nil.mpr hne)).mp r.start_mem_support
+        exact hn2 ((leaf w (Or.inr (Or.inr hw)) hwc) ▸ hw)
+      refine ⟨l.toSubgraph,⟨_,_,l,(Walk.isPath_def _).mpr hl,rfl⟩,fun w => ?_⟩
+      rw [Walk.mem_edges_toSubgraph,empty]
+      by_cases eq : w = s(c,d)
+      · subst w; simp [hn1]
+      · simp [eq]
+  · exact ⟨T,hp,fun w => ⟨fun hw => ⟨hw,by rintro rfl; contradiction⟩,And.left⟩⟩
+
+/-- Removing an exposed edge costs no additional paths. -/
+private theorem erase_exposed {V : Type*} (H J : SimpleGraph V)
+    (D : Finset H.Subgraph) (hp : ∀ T ∈ D, IsPathSubgraph T) (hd : IsDecomposition H D)
+    (e : Sym2 V) (hj : ∀ w, w ∈ J.edgeSet ↔ w ∈ H.edgeSet ∧ w ≠ e)
+    (T : H.Subgraph) (ht : T ∈ D) (he : e ∈ T.edgeSet) (a : V) (ha : a ∈ e)
+    (leaf : ∀ w ∈ T.edgeSet, a ∈ w → w = e) :
+    ∃ E : Finset J.Subgraph, (∀ U ∈ E, IsPathSubgraph U) ∧ IsDecomposition J E ∧
+      E.card ≤ D.card := by
+  classical
+  have one (U : D) : ∃ S : J.Subgraph, IsPathSubgraph S ∧
+      ∀ w, w ∈ S.edgeSet ↔ w ∈ U.val.edgeSet ∧ w ≠ e := by
+    have hl (w) (hw : w ∈ U.val.edgeSet) (h : a ∈ w) : w = e ∨ e ∉ U.val.edgeSet := by
+      by_cases he' : e ∈ U.val.edgeSet
+      · have eq : U.val = T := by
+          by_contra hn
+          exact Set.disjoint_left.mp (hd.1 U.property ht hn) he' he
+        exact Or.inl (leaf w (eq ▸ hw) h)
+      exact Or.inr he'
+    obtain ⟨S,hs,mem⟩ : ∃ S : H.Subgraph, IsPathSubgraph S ∧
+        ∀ w, w ∈ S.edgeSet ↔ w ∈ U.val.edgeSet ∧ w ≠ e := by
+      by_cases h : e ∈ U.val.edgeSet
+      · exact clip (hp _ U.property) e a ha (fun w hw hx => (hl _ hw hx).resolve_right (not_not.mpr h))
+      exact ⟨_,hp _ U.property,fun w => ⟨fun hw => ⟨hw,by rintro rfl; contradiction⟩,And.left⟩⟩
+    obtain ⟨u,v,p,hpp,rfl⟩ := hs
+    have sub : ∀ w ∈ p.edges, w ∈ J.edgeSet := by
+      intro w hw
+      have hw' := (mem w).mp ((Walk.mem_edges_toSubgraph _).mpr hw)
+      exact (hj w).mpr ⟨U.val.edgeSet_subset hw'.1,hw'.2⟩
+    exact ⟨(p.transfer J sub).toSubgraph,⟨_,_,_,hpp.transfer sub,rfl⟩,
+      fun w => by simpa only [Walk.mem_edges_toSubgraph,Walk.edges_transfer] using mem w⟩
+  choose F path mem using one
+  refine ⟨Finset.univ.image F,?_,⟨?_,?_⟩,Finset.card_image_le.trans (by simp)⟩
+  · intro U hU
+    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hU
+    exact path i
+  · intro U hU W hW hn
+    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hU
+    obtain ⟨k,_,rfl⟩ := Finset.mem_image.mp hW
+    exact Set.disjoint_left.mpr fun w hw hw' => Set.disjoint_left.mp
+      (hd.1 i.property k.property (fun eq => hn (congrArg F (Subtype.ext eq))))
+      ((mem i w).mp hw).1 ((mem k w).mp hw').1
+  · ext w
+    rw [hj,←hd.2]
+    simp only [Set.mem_iUnion,exists_prop,Finset.mem_image,Finset.mem_univ,true_and]
+    constructor
+    · rintro ⟨_,⟨i,rfl⟩,hw⟩
+      exact ⟨⟨_,i.property,((mem i _).mp hw).1⟩,((mem i _).mp hw).2⟩
+    · rintro ⟨⟨T,hT,hw⟩,hne⟩
+      exact ⟨_,⟨⟨T,hT⟩,rfl⟩,(mem ⟨T,hT⟩ _).mpr ⟨hw,hne⟩⟩
+
+private theorem complete_hub {V : Type*} (G : SimpleGraph V) (x a b : V)
+    (hab : ¬ G.Adj a b)
+    (gap : ∀ y z, y ≠ x → z ≠ x → y ≠ z → ¬ G.Adj y z → s(y,z) = s(a,b)) :
+    ∃ H : SimpleGraph V, (∀ y, H.Adj x y ↔ G.Adj x y) ∧
+      (∀ y z, y ≠ x → z ≠ x → y ≠ z → H.Adj y z) ∧
+      (∀ y z, G.Adj y z ↔ H.Adj y z ∧ s(y,z) ≠ s(a,b)) := by
+  let H : SimpleGraph V := {
+    Adj := fun y z => G.Adj y z ∨ (y ≠ x ∧ z ≠ x ∧ y ≠ z)
+    symm := ⟨fun _ _ h => h.imp (fun h => h.symm) (fun h => ⟨h.2.1,h.1,h.2.2.symm⟩)⟩
+    loopless := ⟨fun _ h => h.elim (fun h => h.ne rfl) (fun h => h.2.2 rfl)⟩ }
+  refine ⟨H,fun y => by simp [H],fun y z hy hz h => Or.inr ⟨hy,hz,h⟩,fun y z => ?_⟩
+  constructor
+  · exact fun h => ⟨Or.inl h,fun he => hab (show s(a,b) ∈ G.edgeSet by rw [← he]; exact h)⟩
+  · rintro ⟨h,hn⟩
+    rcases h with h|⟨hy,hz,h⟩
+    · exact h
+    · exact of_not_not fun he => hn (gap y z hy hz h he)
+
+/-- A permutation fixing x can move an ordered pair to any pair with the
+same two adjacency flags at x. -/
+private theorem perm_pair {V : Type*} (P : V → Prop) (x u v a b : V)
+    (ux : u ≠ x) (vx : v ≠ x) (uv : u ≠ v)
+    (ax : a ≠ x) (bx : b ≠ x) (ab : a ≠ b)
+    (ha : P u ↔ P a) (hb : P v ↔ P b) :
+    ∃ σ : Equiv.Perm V, σ x = x ∧ σ u = a ∧ σ v = b ∧ ∀ w, P (σ w) ↔ P w := by
+  classical
+  have sw {i j : V} (h : P i ↔ P j) (w : V) : P (Equiv.swap i j w) ↔ P w := by
+    by_cases hi : w = i
+    · subst w; simpa using h.symm
+    by_cases hj : w = j
+    · subst w; simpa using h
+    rw [Equiv.swap_apply_of_ne_of_ne hi hj]
+  let τ := Equiv.swap u a
+  have hτ : τ x = x := Equiv.swap_apply_of_ne_of_ne ux.symm ax.symm
+  have hτu : τ u = a := Equiv.swap_apply_left .. 
+  have hv : τ v ≠ x := fun h => vx (τ.injective (h.trans hτ.symm))
+  have hv' : τ v ≠ a := fun h => uv (τ.injective (hτu.trans h.symm))
+  refine ⟨τ.trans (Equiv.swap (τ v) b),?_,?_,?_,fun w => ?_⟩
+  · simp only [Equiv.trans_apply,hτ,Equiv.swap_apply_of_ne_of_ne hv.symm bx.symm]
+  · simp only [Equiv.trans_apply,hτu,Equiv.swap_apply_of_ne_of_ne hv'.symm ab]
+  · exact Equiv.swap_apply_left ..
+  · exact (sw ((sw ha v).trans hb) (τ w)).trans (sw ha w)
+
+set_option maxHeartbeats 1000000 in
+private theorem realize_gap {V : Type*} [Fintype V] {H G : SimpleGraph V} {x a b : V}
+    (ax : a ≠ x) (bx : b ≠ x) (ab : a ≠ b)
+    (cl : ∀ y z, y ≠ x → z ≠ x → y ≠ z → H.Adj y z)
+    (gap : ∀ y z, G.Adj y z ↔ H.Adj y z ∧ s(y,z) ≠ s(a,b))
+    {N : ℕ} {D : Finset H.Subgraph} (hp : ∀ T ∈ D, IsPathSubgraph T)
+    (hd : IsDecomposition H D) (hc : D.card ≤ N)
+    {T : H.Subgraph} (ht : T ∈ D) (u v : V) (ux : u ≠ x) (vx : v ≠ x)
+    (he : s(u,v) ∈ T.edgeSet)
+    (leaf : ∀ w ∈ T.edgeSet, u ∈ w → w = s(u,v))
+    (flags : ((H.Adj x u ↔ H.Adj x a) ∧ (H.Adj x v ↔ H.Adj x b)) ∨
+             ((H.Adj x u ↔ H.Adj x b) ∧ (H.Adj x v ↔ H.Adj x a))) :
+    ∃ E : Finset G.Subgraph, (∀ U ∈ E, IsPathSubgraph U) ∧ IsDecomposition G E ∧ E.card ≤ N := by
+  have uv : u ≠ v := (show H.Adj u v from T.adj_sub he).ne
+  obtain ⟨σ,fix,pair,sp⟩ : ∃ σ : Equiv.Perm V, σ x = x ∧ s(σ u,σ v) = s(a,b) ∧
+      ∀ w, H.Adj x (σ w) ↔ H.Adj x w := by
+    rcases flags with h|h
+    · obtain ⟨σ,hx,hu,hv,hw⟩ := perm_pair (H.Adj x) x u v a b ux vx uv ax bx ab h.1 h.2
+      exact ⟨σ,hx,by rw [hu,hv],hw⟩
+    · obtain ⟨σ,hx,hu,hv,hw⟩ := perm_pair (H.Adj x) x u v b a ux vx uv bx ax ab.symm h.1 h.2
+      exact ⟨σ,hx,by rw [hu,hv,Sym2.eq_swap],hw⟩
+  have same (y z : V) : H.Adj (σ y) (σ z) ↔ H.Adj y z := by
+    by_cases hy : y = x
+    · subst y; rw [fix,sp]
+    by_cases hz : z = x
+    · subst z; rw [fix,adj_comm,sp,adj_comm]
+    by_cases h : y = z
+    · subst z; simp
+    exact iff_of_true (cl _ _ (fix ▸ σ.injective.ne hy) (fix ▸ σ.injective.ne hz)
+      (σ.injective.ne h)) (cl _ _ hy hz h)
+  have hj (w) : w ∈ (G.comap σ).edgeSet ↔ w ∈ H.edgeSet ∧ w ≠ s(u,v) := by
+    induction w using Sym2.inductionOn with
+    | _ y z =>
+      change G.Adj (σ y) (σ z) ↔ H.Adj y z ∧ _
+      rw [gap,same,←pair]
+      have h := Sym2.map.injective σ.injective
+      exact and_congr_right fun _ => not_congr (h.eq_iff (a := s(y,z)) (b := s(u,v)))
+  obtain ⟨E,hp',hd',hc'⟩ := erase_exposed H _ D hp hd _ hj T ht he u (by simp) leaf
+  exact transportBound N (Iso.comap σ G) E hp' hd' (hc'.trans hc)
+
 set_option maxHeartbeats 6000000 in
 /-- Walecki cycles with prescribed cuts. Each antipodal pair occurs in a
 different cycle. The cuts may lie at either end of the original row. -/
@@ -460,6 +678,7 @@ private theorem cycle_system {V : Type*} (G : SimpleGraph V) (X x : V)
       (∀ y z, G.Adj y z → y ≠ X → z ≠ X → ∃ i, s(y,z) ∈ C i) ∧
       (∀ i : Fin m, K i ∈ C i) ∧
       (∀ i a b, a < m → b < m → s(v a,v (a+m)) ∈ C i → s(v b,v (b+m)) ∈ C i → a = b) ∧
+      (s(x,v m) ∈ C ⟨0,hm⟩ ∧ ∀ w ∈ C ⟨0,hm⟩, x ∈ w → w ≠ K 0 → w = s(x,v m)) ∧
       (∀ i : Fin m, ∃ (u w : V) (p : G.Walk u w), p.IsPath ∧ X ∉ p.support ∧
         ∀ e, e ∈ p.edges ↔ e ∈ C i ∧ e ≠ K i) := by
   classical
@@ -619,7 +838,7 @@ private theorem cycle_system {V : Type*} (G : SimpleGraph V) (X x : V)
       exact ⟨j,hj,eq⟩
     · obtain ⟨j,hj,eq⟩ := step hb ha h
       exact ⟨j,hj,by rwa [Sym2.eq_swap]⟩
-  refine ⟨C,fun _ _ _ => uniq,?_,?_,cut,?_,?_⟩
+  refine ⟨C,fun _ _ _ => uniq,?_,?_,cut,?_,?_,?_⟩
   · rintro i w ⟨j,hj,rfl⟩
     simp only [E,Sym2.mem_iff]
     exact not_or.mpr ⟨(outside i.isLt (by omega)).symm,(outside i.isLt (by omega)).symm⟩
@@ -643,6 +862,17 @@ private theorem cycle_system {V : Type*} (G : SimpleGraph V) (X x : V)
       (uniq hb' (pairs (by omega) (by omega) (by omega))))
     dsimp only [color] at hh
     split_ifs at hh <;> omega
+  · constructor
+    · refine ⟨2*m-1,by omega,?_⟩
+      change s(x,v m) = E 0 (2*m-1)
+      rw [edgeLast hm,zero_add,Sym2.eq_swap]
+    · rintro w ⟨j,hj,rfl⟩ h hn
+      change x ∈ E 0 j at h
+      have := (contains hm hj).mp h
+      rcases show j = 2*m-1 ∨ j = 2*m by omega with rfl|rfl
+      · change E 0 (2*m-1) = _
+        rw [edgeLast hm,zero_add,Sym2.eq_swap]
+      · exact (hn ((edgeBack 0).trans hK0.symm)).elim
   · intro i
     obtain ⟨c,hc,he⟩ := cut i
     have hi := i.isLt
@@ -676,10 +906,10 @@ set_option maxHeartbeats 5000000 in
 /-- Assemble the paths. B receives all cuts and all selected antipodes.
 Each affected cycle gets both spokes in exchange for its antipode. -/
 private theorem assemble {V : Type*} (G : SimpleGraph V) (x z : V)
-    (m q : ℕ) (hq : q ≤ m) (v : ℕ → V)
+    (m q lo : ℕ) (hq : lo+q ≤ m) (v : ℕ → V)
     (hinj : ∀ a b, a < 2*m → b < 2*m → v a = v b → a = b)
     (hnz : ∀ a, a < 2*m → v a ≠ z)
-    (hs : ∀ a, a < 2*m → (G.Adj x (v a) ↔ a < q ∨ m ≤ a ∧ a < m+q))
+    (hs : ∀ a, a < 2*m → (G.Adj x (v a) ↔ (lo ≤ a ∧ a < lo+q) ∨ m+lo ≤ a ∧ a < m+lo+q))
     (hall : ∀ y, y ≠ x → y ≠ z → ∃ a, a < 2*m ∧ v a = y)
     (C : Fin m → Set (Sym2 V)) (K : ℕ → Sym2 V)
     (uniq : ∀ i k w, w ∈ C i → w ∈ C k → i = k)
@@ -689,17 +919,21 @@ private theorem assemble {V : Type*} (G : SimpleGraph V) (x z : V)
     (rainbow : ∀ i a b, a < m → b < m → s(v a,v (a+m)) ∈ C i → s(v b,v (b+m)) ∈ C i → a = b)
     (rows : ∀ i : Fin m, ∃ (u w : V) (p : G.Walk u w), p.IsPath ∧ x ∉ p.support ∧
         ∀ e, e ∈ p.edges ↔ e ∈ C i ∧ e ≠ K i)
-    (avoid : ∀ i r, i < m → r < q → K i ≠ s(v r,v (r+m)))
+    (avoid : ∀ i r, i < m → (lo ≤ r ∧ r < lo+q) → K i ≠ s(v r,v (r+m)))
+    (hm0 : 0 < m) (L : V) (zx : z ≠ x)
+    (side : s(z,L) ∈ C ⟨0,hm0⟩ ∧ ∀ w ∈ C ⟨0,hm0⟩, z ∈ w → w ≠ K 0 → w = s(z,L))
+    (diff : s(z,L) ≠ K 0)
     (B : G.Subgraph) (hB : IsPathSubgraph B)
     (extra : ∀ w, w ∈ B.edgeSet ↔ (∃ i : Fin m, w = K i) ∨
-      (∃ r, r < q ∧ w = s(v r,v (r+m))) ∨ (G.Adj x z ∧ w = s(x,z))) :
+      (∃ r, (lo ≤ r ∧ r < lo+q) ∧ w = s(v r,v (r+m))) ∨ (G.Adj x z ∧ w = s(x,z))) :
     ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
-      D.card ≤ m+1 := by
+      D.card ≤ m+1 ∧ B ∈ D ∧ ∃ T ∈ D, s(z,L) ∈ T.edgeSet ∧
+        ∀ w ∈ T.edgeSet, z ∈ w → w = s(z,L) := by
   classical
   let A (r : ℕ) := s(v r,v (r+m))
   let S (r : ℕ) (w : Sym2 V) := w = s(x,v r) ∨ w = s(x,v (r+m))
-  have ax (r : ℕ) (hr : r < q) : G.Adj x (v r) := (hs _ (by omega)).mpr (by omega)
-  have bx (r : ℕ) (hr : r < q) : G.Adj x (v (r+m)) := (hs _ (by omega)).mpr (by omega)
+  have ax (r : ℕ) (hr : (lo ≤ r ∧ r < lo+q)) : G.Adj x (v r) := (hs _ (by omega)).mpr (by omega)
+  have bx (r : ℕ) (hr : (lo ≤ r ∧ r < lo+q)) : G.Adj x (v (r+m)) := (hs _ (by omega)).mpr (by omega)
   have sx {r w} (h : S r w) : x ∈ w := by rcases h with rfl|rfl <;> simp
   have same {a b : ℕ} (ha : a < 2*m) (hb : b < 2*m)
       (h : s(x,v a) = s(x,v b)) : a = b := by
@@ -708,14 +942,14 @@ private theorem assemble {V : Type*} (G : SimpleGraph V) (x z : V)
     · exact h
     · exact h'.trans h
   have one (i : Fin m) : ∃ H : G.Subgraph, IsPathSubgraph H ∧ ∀ w, w ∈ H.edgeSet ↔
-      (w ∈ C i ∧ w ≠ K i ∧ ¬ ∃ r, r < q ∧ w = A r) ∨
-      ∃ r, r < q ∧ A r ∈ C i ∧ S r w := by
+      (w ∈ C i ∧ w ≠ K i ∧ ¬ ∃ r, (lo ≤ r ∧ r < lo+q) ∧ w = A r) ∨
+      ∃ r, (lo ≤ r ∧ r < lo+q) ∧ A r ∈ C i ∧ S r w := by
     obtain ⟨u,w,p,hp,hx,mem⟩ := rows i
-    by_cases h : ∃ r, r < q ∧ A r ∈ C i
+    by_cases h : ∃ r, (lo ≤ r ∧ r < lo+q) ∧ A r ∈ C i
     · obtain ⟨r,hr,ha⟩ := h
       obtain ⟨H,hH,hm⟩ := insert_vertex p hp hx
         ((mem _).mpr ⟨ha,(avoid _ _ i.isLt hr).symm⟩) (ax r hr) (bx r hr)
-      have only {k} (hk : k < q) (hh : A k ∈ C i) : k = r :=
+      have only {k} (hk : (lo ≤ k ∧ k < lo+q)) (hh : A k ∈ C i) : k = r :=
         rainbow i k r (by omega) (by omega) hh ha
       refine ⟨H,hH,fun e => ?_⟩
       rw [hm,mem]
@@ -767,7 +1001,7 @@ private theorem assemble {V : Type*} (G : SimpleGraph V) (x z : V)
     by_cases hy : y = z
     · subst y; exact ⟨B,Finset.mem_insert_self ..,(extra _).mpr (Or.inr (Or.inr ⟨h,rfl⟩))⟩
     obtain ⟨j,hj,rfl⟩ := hall y h.ne.symm hy
-    obtain ⟨r,hr,hj'⟩ : ∃ r, r < q ∧ (j = r ∨ j = r+m) := by
+    obtain ⟨r,hr,hj'⟩ : ∃ r, (lo ≤ r ∧ r < lo+q) ∧ (j = r ∨ j = r+m) := by
       rcases (hs j hj).mp h with h|h
       · exact ⟨j,h,Or.inl rfl⟩
       · exact ⟨j-m,by omega,Or.inr (by omega)⟩
@@ -781,7 +1015,7 @@ private theorem assemble {V : Type*} (G : SimpleGraph V) (x z : V)
     rcases hj' with rfl|rfl
     · exact Or.inl rfl
     · exact Or.inr rfl
-  refine ⟨D,?_,⟨?_,?_⟩,?_⟩
+  refine ⟨D,?_,⟨?_,?_⟩,?_,Finset.mem_insert_self ..,?_⟩
   · intro T ht
     rcases splitD ht with rfl|⟨i,rfl⟩
     · exact hB
@@ -826,6 +1060,17 @@ private theorem assemble {V : Type*} (G : SimpleGraph V) (x z : V)
         fun hh => he ((extra _).mpr (Or.inr (Or.inl hh)))⟩)⟩
   · exact (Finset.card_insert_le ..).trans (Nat.add_le_add_right
       (Finset.card_image_le.trans (by simp)) _)
+
+  · let i : Fin m := ⟨0,hm0⟩
+    refine ⟨H i,hm i,(mem i _).mpr (Or.inl ⟨side.1,diff,?_⟩),?_⟩
+    · rintro ⟨r,hr,h⟩
+      rcases Sym2.eq_iff.mp h with ⟨he,_⟩|⟨he,_⟩ <;> exact hnz _ (by omega) he.symm
+    · intro w hw hz
+      rcases (mem i _).mp hw with ⟨ha,hk,_⟩|⟨r,hr,_,hh⟩
+      · exact side.2 w ha hz hk
+      · rcases hh with rfl|rfl <;> simp only [Sym2.mem_iff] at hz <;>
+          exact (hz.elim zx (hnz _ (by omega)).symm).elim
+
 /-- Order the other vertices by whether they have a spoke to x. -/
 private theorem sorted_spokes {V : Type*} [Fintype V] (G : SimpleGraph V)
     (x : V) (n : ℕ) (hn : Fintype.card V = n + 1) :
@@ -902,21 +1147,56 @@ private theorem paired_labels {V : Type*} [Fintype V] (G : SimpleGraph V)
     unfold r q
     split_ifs <;> omega
 
-set_option maxHeartbeats 8000000 in
-/-- The even clique extension. An arbitrary vertex x is added to a clique
-on 2m+1 vertices. Match its neighbors into antipodal pairs and, if needed,
-one exceptional vertex. Switch sides at every selected pair. -/
-theorem even_clique_extension {V : Type*} [Fintype V] (G : SimpleGraph V)
-    (x : V) (m : ℕ) (hm : 0 < m) (hn : Fintype.card V = 2*m+2)
-    (cl : ∀ y z, y ≠ x → z ≠ x → y ≠ z → G.Adj y z) :
+
+/-- Move the neighbor block to start immediately after index lo. -/
+private theorem offset_labels {V : Type*} (G : SimpleGraph V) (x : V) (m q lo : ℕ)
+    (hq : lo+q ≤ m) (w : ℕ → V) (hw : ∀ j, j ≤ 2*m → w j ≠ x)
+    (hi : ∀ j k, j ≤ 2*m → k ≤ 2*m → w j = w k → j = k)
+    (ha : ∀ y, y ≠ x → ∃ j, j ≤ 2*m ∧ w j = y)
+    (hs : ∀ j, 0 < j → j ≤ 2*m → (G.Adj x (w j) ↔ j ≤ 2*q)) :
+    ∃ u : ℕ → V, u 0 = w 0 ∧ (∀ j, j ≤ 2*m → u j ≠ x) ∧
+      (∀ j k, j ≤ 2*m → k ≤ 2*m → u j = u k → j = k) ∧
+      (∀ y, y ≠ x → ∃ j, j ≤ 2*m ∧ u j = y) ∧
+      (∀ j, 0 < j → j ≤ 2*m → (G.Adj x (u j) ↔ lo < j ∧ j ≤ lo+2*q)) := by
+  let r (j : ℕ) := if j = 0 then 0 else if j ≤ lo then 2*m-lo+j else j-lo
+  have lt {j} (h : j ≤ 2*m) : r j ≤ 2*m := by unfold r; split_ifs <;> omega
+  refine ⟨fun j => w (r j),by simp [r],fun j h => hw _ (lt h),?_,?_,?_⟩
+  · intro j k hj hk eq
+    have := hi _ _ (lt hj) (lt hk) eq
+    unfold r at this
+    split_ifs at this <;> omega
+  · intro y hy
+    obtain ⟨j,hj,h⟩ := ha y hy
+    let k := if j = 0 then 0 else if j+lo ≤ 2*m then j+lo else j+lo-2*m
+    have hk : r k = j := by unfold r k; split_ifs <;> omega
+    exact ⟨k,by unfold k; split_ifs <;> omega,by dsimp; rw [hk,h]⟩
+  · intro j hj hj'
+    dsimp
+    rw [hs _ (by unfold r; split_ifs <;> omega) (lt hj')]
+    unfold r
+    split_ifs <;> omega
+
+set_option maxHeartbeats 12000000 in
+/-- Select the consecutive block of q antipodal pairs beginning at lo.
+Return the two exposed ends needed for subsequent edge deletion. -/
+private theorem even_paths {V : Type*} (G : SimpleGraph V)
+    (x : V) (m q lo : ℕ) (hm : 0 < m) (hq : lo+q ≤ m)
+    (cl : ∀ y z, y ≠ x → z ≠ x → y ≠ z → G.Adj y z)
+    (u : ℕ → V) (hu : ∀ j, j ≤ 2*m → u j ≠ x)
+    (inj : ∀ j k, j ≤ 2*m → k ≤ 2*m → u j = u k → j = k)
+    (all : ∀ y, y ≠ x → ∃ j, j ≤ 2*m ∧ u j = y)
+    (adj : ∀ j, 0 < j → j ≤ 2*m → (G.Adj x (u j) ↔ lo < j ∧ j ≤ lo+2*q)) :
     ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
-      D.card ≤ m+1 := by
+      D.card ≤ m+1 ∧
+      (∃ B ∈ D, ∀ w, w ∈ B.edgeSet ↔
+        (∃ i, i < m+q ∧ w = s(u i,u (i+1))) ∨ (G.Adj x (u 0) ∧ w = s(x,u 0))) ∧
+      (∃ T ∈ D, ∃ L, L ≠ x ∧ (G.Adj x L ↔ lo = 0 ∧ 0 < q) ∧
+        s(u 0,L) ∈ T.edgeSet ∧ ∀ w ∈ T.edgeSet, u 0 ∈ w → w = s(u 0,L)) := by
   classical
-  obtain ⟨u,q,hq,hu,inj,all,adj⟩ := paired_labels G x m hn
   let z := u 0
-  let a (i : ℕ) := i + min i q + 1
-  let b (i : ℕ) := if i < q then 2*i+2 else m+i+1
-  let side (i : ℕ) := min i q % 2
+  let a (i : ℕ) := i + min (i-lo) q + 1
+  let b (i : ℕ) := if i < lo then m+q+i+1 else if i < lo+q then 2*i-lo+2 else m+i+1
+  let side (i : ℕ) := min (i-lo) q % 2
   let idx (i : ℕ) := if i < m then i else i-m
   let slot (i : ℕ) := if (i < m ↔ side (idx i) = 0) then a (idx i) else b (idx i)
   let v (i : ℕ) := u (slot i)
@@ -937,7 +1217,7 @@ theorem even_clique_extension {V : Type*} [Fintype V] (G : SimpleGraph V)
       split_ifs at he <;> omega
     unfold slot at he
     rw [same] at he
-    have ab : a (idx j) ≠ b (idx j) := by unfold a b; split <;> omega
+    have ab : a (idx j) ≠ b (idx j) := by unfold a b; split_ifs <;> omega
     unfold idx at same
     split_ifs at same he <;> omega
   have order {i} (hi : i < m) :
@@ -949,13 +1229,17 @@ theorem even_clique_extension {V : Type*} [Fintype V] (G : SimpleGraph V)
     obtain ⟨j,hj,rfl⟩ := all y hy
     have hj0 : j ≠ 0 := fun h => hz (congrArg u h)
     obtain ⟨i,hi,h⟩ : ∃ i, i < m ∧ (a i = j ∨ b i = j) := by
-      by_cases h : j ≤ 2*q
-      · refine ⟨(j-1)/2,by omega,?_⟩
+      by_cases hl : j ≤ lo
+      · exact ⟨j-1,by omega,Or.inl (by unfold a; omega)⟩
+      by_cases h : j ≤ lo+2*q
+      · refine ⟨(j+lo-1)/2,by omega,?_⟩
         unfold a b
-        split <;> omega
+        split_ifs <;> omega
       by_cases h' : j ≤ m+q
       · exact ⟨j-q-1,by omega,Or.inl (by unfold a; omega)⟩
-      · exact ⟨j-m-1,by omega,Or.inr (by unfold b; split <;> omega)⟩
+      by_cases h'' : j ≤ m+q+lo
+      · exact ⟨j-m-q-1,by omega,Or.inr (by unfold b; split_ifs <;> omega)⟩
+      · exact ⟨j-m-1,by omega,Or.inr (by unfold b; split_ifs <;> omega)⟩
     by_cases s : side i = 0
     · obtain ⟨l,r⟩ := (order hi).1 s
       rcases h with h|h
@@ -965,17 +1249,17 @@ theorem even_clique_extension {V : Type*} [Fintype V] (G : SimpleGraph V)
       rcases h with h|h
       · exact ⟨i+m,by omega,by rw [r,h]⟩
       · exact ⟨i,by omega,by rw [l,h]⟩
-  have hs (i) (hi : i < 2*m) : G.Adj x (v i) ↔ i < q ∨ m ≤ i ∧ i < m+q := by
+  have hs (i) (hi : i < 2*m) : G.Adj x (v i) ↔ (lo ≤ i ∧ i < lo+q) ∨ m+lo ≤ i ∧ i < m+lo+q := by
     unfold v
     rw [adj _ (bound hi).1 (bound hi).2]
     have h := ix hi
-    have step : slot i ≤ 2*q ↔ idx i < q := by
+    have step : (lo < slot i ∧ slot i ≤ lo+2*q) ↔ lo ≤ idx i ∧ idx i < lo+q := by
       unfold slot a b
       split_ifs <;> omega
     rw [step]
     unfold idx
     split <;> omega
-  let K (i : ℕ) := s(u (i+min i q),u (i+min i q+1))
+  let K (i : ℕ) := s(u (i+min (i-lo) q),u (i+min (i-lo) q+1))
   have k0 : K 0 = s(z,v 0) := by
     rw [((order hm).1 (by simp [side])).1]
     simp [K,z,a]
@@ -985,37 +1269,34 @@ theorem even_clique_extension {V : Type*} [Fintype V] (G : SimpleGraph V)
     have t := order hi'
     have e : i+m-1 = i-1+m := by omega
     rw [e]
-    change s(u (i+min i q),u (a i)) = _ ∨ _
+    change s(u (i+min (i-lo) q),u (a i)) = _ ∨ _
     by_cases s : side i = 0
     · left
       rw [(t.1 s).1]
       by_cases h : side (i-1) = 0
-      · rw [(p.1 h).1,show a (i-1) = i+min i q by unfold side at s h; unfold a; omega]
-      · rw [(p.2 h).1,show b (i-1) = i+min i q by unfold side at s h; unfold b; split <;> omega]
+      · rw [(p.1 h).1,show a (i-1) = i+min (i-lo) q by unfold side at s h; unfold a; omega]
+      · rw [(p.2 h).1,show b (i-1) = i+min (i-lo) q by unfold side at s h; unfold b; split_ifs <;> omega]
     · right
       rw [(t.2 s).2]
       by_cases h : side (i-1) = 0
-      · rw [(p.1 h).2,show b (i-1) = i+min i q by unfold side at s h; unfold b; split <;> omega]
-      · rw [(p.2 h).2,show a (i-1) = i+min i q by unfold side at s h; unfold a; omega]
-  obtain ⟨C,uniq,noX,cov,cut,rain,rows⟩ := cycle_system G x z m hm (hu _ (by omega : 0 ≤ 2*m))
+      · rw [(p.1 h).2,show b (i-1) = i+min (i-lo) q by unfold side at s h; unfold b; split_ifs <;> omega]
+      · rw [(p.2 h).2,show a (i-1) = i+min (i-lo) q by unfold side at s h; unfold a; omega]
+  obtain ⟨C,uniq,noX,cov,cut,rain,side0,rows⟩ := cycle_system G x z m hm (hu _ (by omega : 0 ≤ 2*m))
     cl v nz out vi va K k0 ki
-  have anti (r) (hr : r < q) : s(v r,v (r+m)) = s(u (2*r+1),u (2*r+2)) := by
+  have anti (r) (hr : lo ≤ r ∧ r < lo+q) : s(v r,v (r+m)) = s(u (2*r-lo+1),u (2*r-lo+2)) := by
     have p := order (by omega : r < m)
-    have ha : a r = 2*r+1 := by unfold a; omega
-    have hb : b r = 2*r+2 := by unfold b; split <;> omega
+    have ha : a r = 2*r-lo+1 := by unfold a; omega
+    have hb : b r = 2*r-lo+2 := by unfold b; split_ifs <;> omega
     by_cases s : side r = 0
     · rw [(p.1 s).1,(p.1 s).2,ha,hb]
     · rw [(p.2 s).1,(p.2 s).2,ha,hb,Sym2.eq_swap]
-  have avoid (i r) (hi : i < m) (hr : r < q) : K i ≠ s(v r,v (r+m)) := by
+  have avoid (i r) (hi : i < m) (hr : lo ≤ r ∧ r < lo+q) : K i ≠ s(v r,v (r+m)) := by
     rw [anti r hr]
     intro he
-    rcases Sym2.eq_iff.mp he with ⟨h,_⟩ | ⟨h,_⟩
+    rcases Sym2.eq_iff.mp he with ⟨h,_⟩ | ⟨h,h'⟩
     · have := inj _ _ (by omega) (by omega) h; omega
-    · have h' := Sym2.eq_iff.mp he
-      rcases h' with ⟨h1,_⟩|⟨_,h2⟩
-      · have := inj _ _ (by omega) (by omega) h1; omega
-      have := inj _ _ (by omega) (by omega) h
-      have := inj _ _ (by omega) (by omega) h2
+    · have := inj _ _ (by omega) (by omega) h
+      have := inj _ _ (by omega) (by omega) h'
       omega
   let start := if G.Adj x z then 0 else 1
   let g (j : ℕ) := if j = 0 then x else u (j-1)
@@ -1047,35 +1328,213 @@ theorem even_clique_extension {V : Type*} [Fintype V] (G : SimpleGraph V)
         intro eq
         have := inj _ _ (by omega) (by omega) eq
         omega)
-  apply assemble G x z m q hq v vi nz hs va C K uniq noX cov cut rain rows avoid
-    p.toSubgraph ⟨_,_,p,hp,rfl⟩
-  intro w
-  rw [Walk.edgeSet_toSubgraph,he,end_eq]
-  constructor
-  · rintro ⟨j,hj,hj',rfl⟩
-    cases j with
-    | zero =>
-      refine Or.inr (Or.inr ⟨?_,by rw [g0,gs]⟩)
-      by_contra h; simp [start,h] at hj
-    | succ j =>
-      rw [gs,gs]
-      by_cases h : j < 2*q
-      · by_cases h' : j%2 = 0
-        · left
-          refine ⟨⟨j/2,by omega⟩,?_⟩
-          change _ = s(u (j/2+min (j/2) q),u (j/2+min (j/2) q+1))
-          rw [show j/2+min (j/2) q = j by omega]
-        · right; left
-          refine ⟨j/2,by omega,?_⟩
-          rw [anti _ (by omega),show 2*(j/2)+1 = j by omega,show 2*(j/2)+2 = j+1 by omega]
-      · left
-        refine ⟨⟨j-q,by omega⟩,?_⟩
-        change _ = s(u (j-q+min (j-q) q),u (j-q+min (j-q) q+1))
-        rw [show j-q+min (j-q) q = j by omega]
-  · rintro (⟨i,rfl⟩|⟨r,hr,rfl⟩|⟨h,rfl⟩)
-    · exact ⟨i.val+min i.val q+1,by omega,by omega,by rw [gs,gs]⟩
-    · exact ⟨2*r+1+1,by omega,by omega,by rw [gs,gs,anti _ hr]⟩
-    · exact ⟨0,by simp [start,h],by omega,by rw [g0,gs]⟩
+  have membership (w : Sym2 V) : w ∈ p.toSubgraph.edgeSet ↔
+      (∃ i, i < m+q ∧ w = s(u i,u (i+1))) ∨ (G.Adj x (u 0) ∧ w = s(x,u 0)) := by
+    rw [Walk.edgeSet_toSubgraph,he,end_eq]
+    constructor
+    · rintro ⟨j,hj,hj',rfl⟩
+      cases j with
+      | zero =>
+        refine Or.inr ⟨?_,by rw [g0,gs]⟩
+        change G.Adj x z
+        by_contra h; simp [start,h] at hj
+      | succ j =>
+        exact Or.inl ⟨j,by omega,by rw [gs,gs]⟩
+    · rintro (⟨i,hi,rfl⟩|⟨h,rfl⟩)
+      · exact ⟨i+1,by omega,by omega,by rw [gs,gs]⟩
+      · change G.Adj x z at h
+        exact ⟨0,by simp [start,h],by omega,by rw [g0,gs]⟩
+  have diff : s(z,v m) ≠ K 0 := by
+    rw [k0]
+    intro eq
+    rcases Sym2.eq_iff.mp eq with ⟨_,h⟩ | ⟨h,_⟩
+    · have := vi _ _ (by omega) (by omega) h; omega
+    · exact nz _ (by omega) h.symm
+  obtain ⟨D,hp',hd,hc,hB,T,hT,hL,hl⟩ := assemble G x z m q lo hq v vi nz hs va C K
+    uniq noX cov cut rain rows avoid hm (v m) (hu 0 (by omega)) side0 diff
+    p.toSubgraph ⟨_,_,p,hp,rfl⟩ (by
+      intro w
+      rw [membership]
+      constructor
+      · rintro (⟨j,hj,rfl⟩|h)
+        · by_cases h : j < lo
+          · exact Or.inl ⟨⟨j,by omega⟩,by
+              change _ = s(u (j+min (j-lo) q),u (j+min (j-lo) q+1))
+              rw [show j+min (j-lo) q = j by omega]⟩
+          by_cases h' : j < lo+2*q
+          · by_cases h'' : (j-lo)%2 = 0
+            · let k := (j+lo)/2
+              have hk : k+min (k-lo) q = j := by unfold k; omega
+              refine Or.inl ⟨⟨k,by unfold k; omega⟩,?_⟩
+              change _ = s(u (k+min (k-lo) q),u (k+min (k-lo) q+1))
+              rw [hk]
+            · let k := (j+lo)/2
+              have hk : lo ≤ k ∧ k < lo+q := by unfold k; omega
+              refine Or.inr (Or.inl ⟨k,hk,?_⟩)
+              rw [anti _ hk,show 2*k-lo+1 = j by unfold k; omega,show 2*k-lo+2 = j+1 by unfold k; omega]
+          · refine Or.inl ⟨⟨j-q,by omega⟩,?_⟩
+            change _ = s(u (j-q+min (j-q-lo) q),u (j-q+min (j-q-lo) q+1))
+            rw [show j-q+min (j-q-lo) q = j by omega]
+        · exact Or.inr (Or.inr h)
+      · rintro (⟨i,rfl⟩|⟨r,hr,rfl⟩|h)
+        · exact Or.inl ⟨i.val+min (i.val-lo) q,by omega,rfl⟩
+        · exact Or.inl ⟨2*r-lo+1,by omega,anti r hr⟩
+        · exact Or.inr h)
+  exact ⟨D,hp',hd,hc,⟨_,hB,membership⟩,T,hT,v m,out m (by omega),
+    (hs m (by omega)).trans (by omega),hL,hl⟩
+
+/-- Arbitrary spokes over a clique. -/
+theorem even_clique_extension {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (x : V) (m : ℕ) (hm : 0 < m) (hn : Fintype.card V = 2*m+2)
+    (cl : ∀ y z, y ≠ x → z ≠ x → y ≠ z → G.Adj y z) :
+    ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
+      D.card ≤ m+1 := by
+  obtain ⟨u,q,hq,hu,inj,all,adj⟩ := paired_labels G x m hn
+  obtain ⟨D,hp,hd,hc,_⟩ := even_paths G x m q 0 hm (by omega) cl u hu inj all
+    (fun j hj h => by rw [adj j hj h]; omega)
+  exact ⟨D,hp,hd,hc⟩
+
+set_option maxHeartbeats 3000000 in
+/-- Delete a single clique edge. The extra nonneighbor c excludes a
+triangle of missing edges, handled by the intersecting case. -/
+theorem even_gap {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (x a b c : V) (m : ℕ) (hm : 0 < m) (hn : Fintype.card V = 2*m+2)
+    (ax : a ≠ x) (bx : b ≠ x) (ab : a ≠ b) (hab : ¬ G.Adj a b)
+    (cx : c ≠ x) (ca : c ≠ a) (cb : c ≠ b) (hc : ¬ G.Adj x c)
+    (gap : ∀ y z, y ≠ x → z ≠ x → y ≠ z → ¬ G.Adj y z → s(y,z) = s(a,b)) :
+    ∃ D : Finset G.Subgraph, (∀ H ∈ D, IsPathSubgraph H) ∧ IsDecomposition G D ∧
+      D.card ≤ m+1 := by
+  classical
+  obtain ⟨H,sp,cl,del⟩ := complete_hub G x a b hab gap
+  obtain ⟨w,q,hq,hw,wi,wa,hs⟩ := paired_labels H x m hn
+  let P := H.Adj x
+  have hnc : ¬ P c := fun h => hc ((sp _).mp h)
+  have nonzero (h : P a ∧ P b) : 0 < q := by
+    obtain ⟨i,hi,eq⟩ := wa _ ax
+    obtain ⟨j,hj,eq'⟩ := wa _ bx
+    have neq : i ≠ j := fun e => ab (eq.symm.trans ((congrArg w e).trans eq'))
+    by_cases h0 : i = 0
+    · exact Nat.pos_of_ne_zero fun hz => by
+        have := (hs j (by omega) hj).mp (eq'.symm ▸ h.2)
+        omega
+    have := (hs i (by omega) hi).mp (eq.symm ▸ h.1)
+    omega
+  have lower (hy : ¬ P (w 0)) (y) (hyx : y ≠ x) (h : P y) : 0 < q := by
+    obtain ⟨j,hj,rfl⟩ := wa _ hyx
+    have hj' : j ≠ 0 := by rintro rfl; contradiction
+    have := (hs _ (by omega) hj).mp h
+    omega
+  have upper (hy : P (w 0)) : q < m := by
+    obtain ⟨j,hj,h⟩ := wa _ cx
+    have hj' : j ≠ 0 := by rintro rfl; exact hnc (h ▸ hy)
+    have h' : ¬ H.Adj x (w j) := by rw [h]; exact hnc
+    have := mt (hs _ (by omega) hj).mpr h'
+    omega
+  have lowerB (h : ¬ P a ∧ ¬ P b) : q < m := by
+    obtain ⟨i,hi,eq⟩ := wa _ ax
+    obtain ⟨j,hj,eq'⟩ := wa _ bx
+    have neq : i ≠ j := fun e => ab (eq.symm.trans ((congrArg w e).trans eq'))
+    by_cases h0 : i = 0
+    · have := mt (hs j (by omega) hj).mpr (show ¬ H.Adj x (w j) by rw [eq']; exact h.2)
+      omega
+    have := mt (hs i (by omega) hi).mpr (show ¬ H.Adj x (w i) by rw [eq]; exact h.1)
+    omega
+  have room (hz : P (w 0)) (ha : ¬ P a) (hb : ¬ P b) : q+2 ≤ m := by
+    have aux (y) (hy : y ≠ x) (hy' : ¬ P y) : ∃ i, 2*q < i ∧ i ≤ 2*m ∧ w i = y := by
+      obtain ⟨i,hi,h⟩ := wa _ hy
+      have hi' : i ≠ 0 := by rintro rfl; exact hy' (h ▸ hz)
+      have := mt (hs _ (by omega) hi).mpr (show ¬ H.Adj x (w i) by rw [h]; exact hy')
+      exact ⟨i,by omega,hi,h⟩
+    obtain ⟨i,h1,h2,hi⟩ := aux a ax ha
+    obtain ⟨j,h3,h4,hj⟩ := aux b bx hb
+    obtain ⟨k,h5,h6,hk⟩ := aux c cx hnc
+    have ij : i ≠ j := fun e => ab (hi.symm.trans ((congrArg w e).trans hj))
+    have ki : k ≠ i := fun e => ca (hk.symm.trans ((congrArg w e).trans hi))
+    have kj : k ≠ j := fun e => cb (hk.symm.trans ((congrArg w e).trans hj))
+    omega
+  let lo := if P (w 0) then (if P a ∨ P b then m-q else 0) else
+    (if (P a ↔ P b) then m-q else 0)
+  have hlo : lo+q ≤ m := by unfold lo; split_ifs <;> omega
+  obtain ⟨u,uz,hu,ui,ua,adj⟩ := offset_labels H x m q lo hlo w hw wi wa hs
+  obtain ⟨D,hp,hd,hcard,⟨B,hB,mem⟩,T,hT,L,hL,hl,he,leaf⟩ :=
+    even_paths H x m q lo hm hlo cl u hu ui ua adj
+  have ends : s(u (m+q),u (m+q-1)) ∈ B.edgeSet := by
+    rw [Sym2.eq_swap]
+    exact (mem _).mpr (Or.inl ⟨m+q-1,by omega,by rw [Nat.sub_add_cancel (by omega)]⟩)
+  have leaf' (e) (h : e ∈ B.edgeSet) (hh : u (m+q) ∈ e) :
+      e = s(u (m+q),u (m+q-1)) := by
+    rcases (mem _).mp h with ⟨i,hi,rfl⟩|⟨_,rfl⟩
+    · rcases Sym2.mem_iff.mp hh with h|h
+      · have := ui _ _ (by omega) (by omega) h; omega
+      · have := ui _ _ (by omega) (by omega) h
+        rw [show i+1 = m+q by omega,show i = m+q-1 by omega,Sym2.eq_swap]
+    · rcases Sym2.mem_iff.mp hh with h|h
+      · exact (hu _ (by omega) h).elim
+      · have := ui _ _ (by omega) (by omega) h; omega
+  by_cases both : (P a ∧ P b) ∨ (P (w 0) ∧ ¬ P a ∧ ¬ P b)
+  · apply realize_gap ax bx ab cl del hp hd hcard hB _ _ (hu _ (by omega)) (hu _ (by omega)) ends leaf'
+    left
+    rcases both with h|⟨hz,ha,hb⟩
+    · have hq' := nonzero h
+      have heq : lo = m-q := by simp [lo,h.1,h.2]
+      exact ⟨iff_of_true ((adj _ (by omega) (by omega)).mpr (by omega)) h.1,
+        iff_of_true ((adj _ (by omega) (by omega)).mpr (by omega)) h.2⟩
+    · have hq' := room hz ha hb
+      have heq : lo = 0 := by simp [lo,hz,ha,hb]
+      exact ⟨iff_of_false (mt (adj _ (by omega) (by omega)).mp (by omega)) ha,
+        iff_of_false (mt (adj _ (by omega) (by omega)).mp (by omega)) hb⟩
+  · apply realize_gap ax bx ab cl del hp hd hcard hT _ _ (hu _ (by omega)) hL he leaf
+    rw [uz,hl]
+    change ((P (w 0) ↔ P a) ∧ ((lo = 0 ∧ 0 < q) ↔ P b)) ∨
+      ((P (w 0) ↔ P b) ∧ ((lo = 0 ∧ 0 < q) ↔ P a))
+    by_cases hz : P (w 0)
+    · have hq' := upper hz
+      have h : P a ∨ P b := by
+        by_contra! h; exact both (Or.inr ⟨hz,h⟩)
+      have hne : lo ≠ 0 := by simp [lo,hz,h]; omega
+      rcases h with ha|hb
+      · have hb : ¬ P b := fun hb => both (Or.inl ⟨ha,hb⟩)
+        simp [hz,ha,hb,hne]
+      · have ha : ¬ P a := fun ha => both (Or.inl ⟨ha,hb⟩)
+        simp [hz,ha,hb,hne]
+    · by_cases h : P a ↔ P b
+      · have ha : ¬ P a := fun h1 => both (Or.inl ⟨h1,h.mp h1⟩)
+        have hb : ¬ P b := mt h.mpr ha
+        have hq' := lowerB ⟨ha,hb⟩
+        have hne : lo ≠ 0 := by simp [lo,hz,h]; omega
+        simp [hz,ha,hb,hne]
+      · have hq' : 0 < q := by
+          have hh : P a ∨ P b := by
+            by_contra! hn; exact h (iff_of_false hn.1 hn.2)
+          rcases hh with ha|hb
+          · exact lower hz _ ax ha
+          · exact lower hz _ bx hb
+        have heq : lo = 0 := by simp [lo,hz,h]
+        by_cases ha : P a <;> by_cases hb : P b <;> simp [hz,ha,hb,heq,hq'] at h ⊢
+
+/-- When there are two disjoint nonedges and only one avoids x, there
+must be a nonneighbor of x outside the endpoints of that one. -/
+private theorem outside_pair {V : Type*} (G : SimpleGraph V)
+    (two : ∃ p q r s, [p,q,r,s].Nodup ∧ ¬ G.Adj p q ∧ ¬ G.Adj r s)
+    (x a b : V)
+    (gap : ∀ y z, y ≠ x → z ≠ x → y ≠ z → ¬ G.Adj y z → s(y,z) = s(a,b)) :
+    ∃ c, c ≠ x ∧ c ≠ a ∧ c ≠ b ∧ ¬ G.Adj x c := by
+  by_contra! hn
+  have ends (y z) (hy : y ≠ z) (h : ¬ G.Adj y z) : y = x ∨ y = a ∨ y = b := by
+    by_cases hx : y = x
+    · exact Or.inl hx
+    by_cases hz : z = x
+    · subst z
+      by_contra! hg
+      exact h (hn y hx hg.2.1 hg.2.2).symm
+    exact Or.inr ((Sym2.eq_iff.mp (gap y z hx hz hy h)).imp And.left And.left)
+  obtain ⟨p,q,r,s,h,h1,h2⟩ := two
+  simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil,or_false,not_or] at h
+  have hp := ends p q h.1.1 h1
+  have hq := ends q p (Ne.symm h.1.1) (fun h => h1 h.symm)
+  have hr := ends r s h.2.2.1 h2
+  have hs := ends s r (Ne.symm h.2.2.1) (fun h => h2 h.symm)
+  grind
 
 
 set_option maxHeartbeats 2000000 in
@@ -1165,6 +1624,8 @@ def H1 : Prop :=
       (∃ v : Fin (2*m), 3 ≤ G.degree v) →
       (∃ a b c d, [a,b,c,d].Nodup ∧ ¬ G.Adj a b ∧ ¬ G.Adj c d) →
       (∃ x a b, ¬ G.Adj x a ∧ ¬ G.Adj x b ∧ G.Adj a b) →
+      (∀ x a b, a ≠ x → b ≠ x → a ≠ b → ¬ G.Adj a b →
+        ∃ y z, y ≠ x ∧ z ≠ x ∧ y ≠ z ∧ ¬ G.Adj y z ∧ s(y,z) ≠ s(a,b)) →
       let cost := fun e : Fin (2*m) ≃ Fin (2*m) =>
         let vertex (m i j : ℕ) : ℕ :=
           if j % 2 = 0 then i + j / 2
@@ -1188,6 +1649,8 @@ def H2 : Prop :=
       (∃ v : Fin (2*m), 3 ≤ G.degree v) →
       (∃ a b c d, [a,b,c,d].Nodup ∧ ¬ G.Adj a b ∧ ¬ G.Adj c d) →
       (∃ x a b, ¬ G.Adj x a ∧ ¬ G.Adj x b ∧ G.Adj a b) →
+      (∀ x a b, a ≠ x → b ≠ x → a ≠ b → ¬ G.Adj a b →
+        ∃ y z, y ≠ x ∧ z ≠ x ∧ y ≠ z ∧ ¬ G.Adj y z ∧ s(y,z) ≠ s(a,b)) →
       let cost := fun e : Fin (2*m) ≃ Fin (2*m) =>
         let vertex (m i j : ℕ) : ℕ :=
           if j % 2 = 0 then i + j / 2
@@ -1218,6 +1681,15 @@ theorem main : H1 → H2 → OMA.R_Erdos583_erdos_583_R3_H2_R1.H3 := by
   · obtain ⟨D,hp,hd,hc⟩ := multipartite_bound m hm G ht
     exact ⟨D,hp,hd,hc.trans (by simp)⟩
   push Not at ht
+  by_cases holes : ∀ x a b, a ≠ x → b ≠ x → a ≠ b → ¬ G.Adj a b →
+        ∃ y z, y ≠ x ∧ z ≠ x ∧ y ≠ z ∧ ¬ G.Adj y z ∧ s(y,z) ≠ s(a,b)
+  swap
+  · push Not at holes
+    obtain ⟨x,a,b,ax,bx,ab,hab,gap⟩ := holes
+    obtain ⟨c,cx,ca,cb,hc⟩ := outside_pair G hh x a b gap
+    obtain ⟨D,hp,hd,hc'⟩ := even_gap G x a b c (m-1) (by omega)
+      (by rw [Fintype.card_fin]; omega) ax bx ab hab cx ca cb hc gap
+    exact ⟨D,hp,hd,(hc'.trans (by omega : m-1+1 ≤ m)).trans (by simp)⟩
   let cost := fun e : Fin (2*m) ≃ Fin (2*m) =>
     let vertex (m i j : ℕ) : ℕ :=
       if j % 2 = 0 then i + j / 2
@@ -1229,8 +1701,8 @@ theorem main : H1 → H2 → OMA.R_Erdos583_erdos_583_R3_H2_R1.H3 := by
     S.card
   by_cases h : ∀ e, m < cost e
   · by_cases hex : ∃ e, cost e = m + 1
-    · exact h1 m hm hn G hG hmiss hdeg hh ht h hex
-    · apply h2 m hm hn G hG hmiss hdeg hh ht
+    · exact h1 m hm hn G hG hmiss hdeg hh ht holes h hex
+    · apply h2 m hm hn G hG hmiss hdeg hh ht holes
       intro e
       change m + 2 ≤ cost e
       have he : cost e ≠ m+1 := fun he => hex ⟨e, he⟩
