@@ -3,6 +3,12 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
 
 namespace A334503Proof
+theorem ifYes {α : Sort _} {p : Prop} [Decidable p] {a b : α}
+    (h : p := by omega) : ite p a b = a := if_pos h
+
+theorem ifNo {α : Sort _} {p : Prop} [Decidable p] {a b : α}
+    (h : ¬p := by omega) : ite p a b = b := if_neg h
+
 
 open OMA.S_oeis_a334503 PowerSeries
 
@@ -572,10 +578,10 @@ lemma preBit_frontier_val (n q s d : ℕ) (hs : s < 4) (hgap : 4 * q + d + (4 * 
     rw [hdiv, hmod, htm]
     by_cases hs3 : s = 3
     · subst hs3
-      rw [if_pos (by omega), if_pos rfl]
+      rw [ifYes, if_pos rfl]
       exact leftBlock_eq_zero (by omega)
-    · rw [if_neg (by omega), if_neg hs3]
-  · rw [if_neg (by omega), if_neg (by omega), if_neg hds]
+    · rw [ifNo, if_neg hs3]
+  · rw [ifNo, ifNo, if_neg hds]
 
 lemma preBit_frontier_next (n q s d : ℕ) (hs : s < 4) (hd : d ≤ 4)
     (hgap : 4 * q + d + (4 * q + s + 1) + 3 < n) :
@@ -585,7 +591,7 @@ lemma preBit_frontier_next (n q s d : ℕ) (hs : s < 4) (hd : d ≤ 4)
     unfold frontierNext
     by_cases hd4 : d < 4
     · unfold preBit leftCone
-      rw [if_pos (by omega), if_pos (by omega), if_pos (by omega),
+      rw [ifYes, ifYes, ifYes,
         if_neg (by decide), if_pos rfl, if_pos hd4]
       unfold leftBlock
       have h1 : (4 * q + 3 + 1 + 2 * ((4 * q + d) / 4)) % 3 = (4 + 2 * (d / 4)) % 3 := by omega
@@ -594,7 +600,7 @@ lemma preBit_frontier_next (n q s d : ℕ) (hs : s < 4) (hd : d ≤ 4)
     · have hd_eq4 : d = 4 := by omega
       subst hd_eq4
       unfold preBit leftCone
-      rw [if_pos (by omega), if_neg (by omega), if_pos (by omega),
+      rw [ifYes, ifNo, ifYes,
         if_neg (by decide), if_pos rfl, if_neg (by decide)]
       have hm1 : (4 * q + 3 + 1) % 4 = 0 := by omega
       simp [hm1]
@@ -610,13 +616,13 @@ lemma preBit_prev_block (n q s : ℕ) (hq : 0 < q) (hs : s < 4) :
     preBit n (4 * q + s) (4 * q - 2) = leftBlock (s + 1) 2 := by
   constructor
   · unfold preBit leftCone
-    rw [if_pos (by omega), if_pos (by omega)]
+    rw [ifYes, ifYes]
     unfold leftBlock
     have : (4 * q + s + 2 * ((4 * q - 1) / 4)) % 3 = (s + 1 + 2 * (3 / 4)) % 3 := by omega
     have hm : (4 * q - 1) % 4 = 3 := by omega
     rw [this, hm]
   · unfold preBit leftCone
-    rw [if_pos (by omega), if_pos (by omega)]
+    rw [ifYes, ifYes]
     unfold leftBlock
     have : (4 * q + s + 2 * ((4 * q - 2) / 4)) % 3 = (s + 1 + 2 * (2 / 4)) % 3 := by omega
     have hm : (4 * q - 2) % 4 = 2 := by omega
@@ -637,32 +643,32 @@ lemma preBit_step {n t : ℕ} (hgap : 2 * t + 7 ≤ n) :
     rw [hm, hp]
     by_cases ht3 : 3 ≤ t
     · have hl : preBit n t (n - 1) = bg110 (t + 2 * n) (n - 1) := by
-        unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+        unfold preBit; rw [ifNo, ifYes]
       have hc : preBit n t 0 = leftBlock t 0 := by
-        unfold preBit; rw [if_pos (by omega)]; exact leftCone_zero t
+        unfold preBit; rw [ifYes]; exact leftCone_zero t
       have hr : preBit n t 1 = leftBlock t 1 := by
-        unfold preBit leftCone; rw [if_pos (by omega), if_pos (by omega)]
+        unfold preBit leftCone; rw [ifYes, ifYes]
       have hg : preBit n (t + 1) 0 = leftBlock (t + 1) 0 := by
-        unfold preBit; rw [if_pos (by omega)]; exact leftCone_zero (t + 1)
+        unfold preBit; rw [ifYes]; exact leftCone_zero (t + 1)
       rw [hl, hc, hr, hg]
       exact rule62_wrap_zero n t (t + 2 * n) (by omega) rfl
     · interval_cases t
       · have p1 : preBit n 0 (n - 1) = false := by
-          unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+          unfold preBit; rw [ifNo, ifYes]
           exact bg110_eq_false (by omega)
         have p2 : preBit n 0 0 = true := by unfold preBit leftCone; simp
-        have p3 : preBit n 0 1 = false := by unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+        have p3 : preBit n 0 1 = false := by unfold preBit; rw [ifNo, ifNo]
         have p4 : preBit n 1 0 = true := by unfold preBit leftCone; simp
         rw [p1, p2, p3, p4]; rfl
       · have p1 : preBit n 1 (n - 1) = true := by
-          unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+          unfold preBit; rw [ifNo, ifYes]
           exact bg110_eq_true (by omega)
         have p2 : preBit n 1 0 = true := by unfold preBit leftCone; simp
         have p3 : preBit n 1 1 = true := by unfold preBit leftCone; simp
         have p4 : preBit n 2 0 = false := by unfold preBit leftCone; simp
         rw [p1, p2, p3, p4]; rfl
       · have p1 : preBit n 2 (n - 1) = true := by
-          unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+          unfold preBit; rw [ifNo, ifYes]
           exact bg110_eq_true (by omega)
         have p2 : preBit n 2 0 = false := by unfold preBit leftCone; simp
         have p3 : preBit n 2 1 = false := by unfold preBit leftCone; simp
@@ -677,13 +683,13 @@ lemma preBit_step {n t : ℕ} (hgap : 2 * t + 7 ≤ n) :
       have hR : (n - 1 + 1) % n = 0 := by rw [Nat.sub_add_cancel (by omega), Nat.mod_self]
       rw [hL, hR]
       have h1 : preBit n t (n - 2) = bg110 (t + 2 * n) (n - 2) := by
-        unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+        unfold preBit; rw [ifNo, ifYes]
       have h2 : preBit n t (n - 1) = bg110 (t + 2 * n) (n - 1) := by
-        unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+        unfold preBit; rw [ifNo, ifYes]
       have h3 : preBit n t 0 = leftBlock t 0 := by
-        unfold preBit; rw [if_pos (by omega)]; exact leftCone_zero t
+        unfold preBit; rw [ifYes]; exact leftCone_zero t
       have h4 : preBit n (t + 1) (n - 1) = bg110 (t + 1 + 2 * n) (n - 1) := by
-        unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+        unfold preBit; rw [ifNo, ifYes]
       rw [h1, h2, h3, h4]
       have hadd : t + 1 + 2 * n = (t + 2 * n) + 1 := by omega
       rw [hadd]
@@ -697,13 +703,13 @@ lemma preBit_step {n t : ℕ} (hgap : 2 * t + 7 ≤ n) :
         ⟨t / 4, t % 4, Nat.mod_lt _ (by decide), by omega⟩
       by_cases h1 : i + 1 < 4 * q
       · have hle_l : preBit n t (i - 1) = leftBlock t (i - 1) := by
-          unfold preBit leftCone; rw [if_pos (by omega), if_pos (by omega)]
+          unfold preBit leftCone; rw [ifYes, ifYes]
         have hle_c : preBit n t i = leftBlock t i := by
-          unfold preBit leftCone; rw [if_pos (by omega), if_pos (by omega)]
+          unfold preBit leftCone; rw [ifYes, ifYes]
         have hle_r : preBit n t (i + 1) = leftBlock t (i + 1) := by
-          unfold preBit leftCone; rw [if_pos (by omega), if_pos (by omega)]
+          unfold preBit leftCone; rw [ifYes, ifYes]
         have hle_g : preBit n (t + 1) i = leftBlock (t + 1) i := by
-          unfold preBit leftCone; rw [if_pos (by omega), if_pos (by omega)]
+          unfold preBit leftCone; rw [ifYes, ifYes]
         rw [hle_l, hle_c, hle_r, hle_g]
         exact rule62_leftBlock t i (by omega)
       · by_cases h2 : i ≤ t + 1
@@ -717,7 +723,7 @@ lemma preBit_step {n t : ℕ} (hgap : 2 * t + 7 ≤ n) :
             have hfr := preBit_frontier_val n q s 0 hs (by omega)
             have hnext : preBit n (4 * q + s + 1) (4 * q - 1) = leftBlock (s + 2) 3 := by
               unfold preBit leftCone
-              rw [if_pos (by omega), if_pos (by omega)]
+              rw [ifYes, ifYes]
               unfold leftBlock
               have : (4 * q + s + 1 + 2 * ((4 * q - 1) / 4)) % 3 = (s + 2 + 2 * (3 / 4)) % 3 := by omega
               have hm : (4 * q - 1) % 4 = 3 := by omega
@@ -746,47 +752,47 @@ lemma preBit_step {n t : ℕ} (hgap : 2 * t + 7 ≤ n) :
               interval_cases s <;> interval_cases d <;> decide
         · by_cases h3 : i + t + 4 < n
           · have h1' : preBit n t (i - 1) = false := by
-              unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+              unfold preBit; rw [ifNo, ifNo]
             have h2' : preBit n t i = false := by
-              unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+              unfold preBit; rw [ifNo, ifNo]
             have h3' : preBit n t (i + 1) = false := by
-              unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+              unfold preBit; rw [ifNo, ifNo]
             have h4' : preBit n (t + 1) i = false := by
-              unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+              unfold preBit; rw [ifNo, ifNo]
             rw [h1', h2', h3', h4']
             rfl
           · by_cases h4 : i + t + 4 = n
             · have h1' : preBit n t (i - 1) = false := by
-                unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+                unfold preBit; rw [ifNo, ifNo]
               have h2' : preBit n t i = false := by
-                unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+                unfold preBit; rw [ifNo, ifNo]
               have h3' : preBit n t (i + 1) = true := by
-                unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                unfold preBit; rw [ifNo, ifYes]
                 exact bg110_eq_true (by omega)
               have h4' : preBit n (t + 1) i = true := by
-                unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                unfold preBit; rw [ifNo, ifYes]
                 exact bg110_eq_true (by omega)
               rw [h1', h2', h3', h4']
               rfl
             · by_cases h5 : i + t + 3 = n
               · have h1' : preBit n t (i - 1) = false := by
-                  unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+                  unfold preBit; rw [ifNo, ifNo]
                 have h2' : preBit n t i = true := by
-                  unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                  unfold preBit; rw [ifNo, ifYes]
                   exact bg110_eq_true (by omega)
                 have h4' : preBit n (t + 1) i = true := by
-                  unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                  unfold preBit; rw [ifNo, ifYes]
                   exact bg110_eq_true (by omega)
                 rw [h1', h2', h4']
                 cases preBit n t (i + 1) <;> rfl
               · have h1' : preBit n t (i - 1) = bg110 (t + 2 * n) (i - 1) := by
-                  unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                  unfold preBit; rw [ifNo, ifYes]
                 have h2' : preBit n t i = bg110 (t + 2 * n) i := by
-                  unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                  unfold preBit; rw [ifNo, ifYes]
                 have h3' : preBit n t (i + 1) = bg110 (t + 2 * n) (i + 1) := by
-                  unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                  unfold preBit; rw [ifNo, ifYes]
                 have h4' : preBit n (t + 1) i = bg110 (t + 1 + 2 * n) i := by
-                  unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                  unfold preBit; rw [ifNo, ifYes]
                 rw [h1', h2', h3', h4']
                 have hadd : t + 1 + 2 * n = (t + 2 * n) + 1 := by omega
                 rw [hadd]
@@ -881,7 +887,7 @@ lemma matches_rowM_zero {n : ℕ} (hn : 5 ≤ n) :
         rw [this, Nat.mod_eq_of_lt (by omega)]
       rw [hL, hR]
       have hpre : preBit n 0 (n - 3) = true := by
-        unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+        unfold preBit; rw [ifNo, ifYes]
         exact bg110_eq_true (by omega)
       simp [hpre, show n - 4 ≠ n - 2 by omega, show n - 4 ≠ n - 1 by omega,
         show n - 3 ≠ n - 2 by omega, show n - 3 ≠ n - 1 by omega]
@@ -896,7 +902,7 @@ lemma matches_rowM_zero {n : ℕ} (hn : 5 ≤ n) :
           rw [this, Nat.mod_eq_of_lt (by omega)]
         rw [hL, hR]
         have hpre : preBit n 0 (n - 2) = true := by
-          unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+          unfold preBit; rw [ifNo, ifYes]
           exact bg110_eq_true (by omega)
         simp [hpre, show n - 3 ≠ n - 2 by omega, show n - 3 ≠ n - 1 by omega]
         rfl
@@ -908,7 +914,7 @@ lemma matches_rowM_zero {n : ℕ} (hn : 5 ≤ n) :
           have hR : (n - 1 + 1) % n = 0 := by rw [Nat.sub_add_cancel (by omega), Nat.mod_self]
           rw [hL, hR]
           have hpre : preBit n 0 (n - 1) = false := by
-            unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+            unfold preBit; rw [ifNo, ifYes]
             exact bg110_eq_false (by omega)
           simp [hpre, show (0 : ℕ) ≠ n - 2 by omega, show (0 : ℕ) ≠ n - 1 by omega]
           rfl
@@ -918,7 +924,7 @@ lemma matches_rowM_zero {n : ℕ} (hn : 5 ≤ n) :
           have hR : (i + 1) % n = i + 1 := Nat.mod_eq_of_lt (by omega)
           rw [hL, hR]
           have hpre : preBit n 0 i = false := by
-            unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+            unfold preBit; rw [ifNo, ifNo]
           simp [hpre, show i - 1 ≠ n - 2 by omega, show i - 1 ≠ n - 1 by omega,
             hi2, hi1, show i + 1 ≠ n - 2 by omega, show i + 1 ≠ n - 1 by omega]
           rfl
@@ -1001,13 +1007,13 @@ lemma seamModel_eq {B t p : ℕ} (hB : 0 < B) (ov : List (ℕ × Bool)) (d : ℕ
     simp only [patchAt]
     unfold baseBit
     by_cases hd4 : d < 4
-    · rw [if_pos (by omega), if_pos hd4]
+    · rw [ifYes, if_pos hd4]
       unfold leftBlock
       have h1 : (t + 2 * ((4 * B - 4 + d) / 4)) % 3 =
           ((t + 2 * (B - 1)) % 3 + 2 * (d / 4)) % 3 := by omega
       have h2 : (4 * B - 4 + d) % 4 = d % 4 := by omega
       rw [h1, h2]
-    · rw [if_neg (by omega), if_neg hd4]
+    · rw [ifNo, if_neg hd4]
       unfold bg110
       have h1 : (4 * B - 4 + d + p) % 3 = (d + (p + (4 * B - 4)) % 3) % 3 := by omega
       rw [h1]
@@ -1062,7 +1068,7 @@ lemma step_seam {n B t p lo hi : ℕ} {ov1 ov2 : List (ℕ × Bool)}
     rw [patchAt_outside _ _ _ _ h_out1, patchAt_outside _ _ _ _ h_out2,
       patchAt_outside _ _ _ _ h_out3, patchAt_outside _ _ _ _ h_out4]
     unfold baseBit
-    rw [if_neg (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega)]
+    rw [ifNo, ifYes, ifYes, ifYes]
     exact rule62_wrap_zero n t p (by omega) hp
   · by_cases hil : i = n - 1
     · subst hil
@@ -1082,7 +1088,7 @@ lemma step_seam {n B t p lo hi : ℕ} {ov1 ov2 : List (ℕ × Bool)}
       rw [patchAt_outside _ _ _ _ h_o1, patchAt_outside _ _ _ _ h_o2,
         patchAt_outside _ _ _ _ h_o3, patchAt_outside _ _ _ _ h_o4]
       unfold baseBit
-      rw [if_neg (by omega), if_neg (by omega), if_pos (by omega), if_neg (by omega)]
+      rw [ifNo, ifNo, ifYes, ifNo]
       exact rule62_wrap_last n t p (by omega) hp
     · have hL : (i + n - 1) % n = i - 1 := by
         have : i + n - 1 = (i - 1) + n := by omega
@@ -1113,7 +1119,7 @@ lemma step_seam {n B t p lo hi : ℕ} {ov1 ov2 : List (ℕ × Bool)}
             have h_out : ∀ q ∈ ov1, i - 1 ≠ a + q.1 := fun q hq => by have := hlo_ov1 q hq; omega
             rw [patchAt_outside _ _ _ _ h_out]
             unfold baseBit
-            rw [if_pos (by omega)]
+            rw [ifYes]
             unfold leftBlock
             have hdiv : (i - 1) / 4 = B - 2 := by omega
             have h2 : (i - 1) % 4 = 3 := by omega
@@ -1138,10 +1144,10 @@ lemma step_seam {n B t p lo hi : ℕ} {ov1 ov2 : List (ℕ × Bool)}
           patchAt_outside _ _ _ _ h_o3, patchAt_outside _ _ _ _ h_o4]
         by_cases hlt : i < a + lo
         · unfold baseBit
-          rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega)]
+          rw [ifYes, ifYes, ifYes, ifYes]
           exact rule62_leftBlock t i (by omega)
         · unfold baseBit
-          rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+          rw [ifNo, ifNo, ifNo, ifNo]
           exact rule62_bg110 p i (by omega)
 
 def wrapModelL (tm : ℕ) (ovL : List (ℕ × Bool)) (i : ℕ) : Bool :=
@@ -1186,7 +1192,7 @@ lemma patchWrap_eq_L {n B t p W : ℕ} {ovL ovR : List (ℕ × Bool)}
       omega
     rw [hR]
     unfold baseBit
-    rw [if_pos (by omega)]
+    rw [ifYes]
     rw [leftBlock_mod t i, leftBlock_mod (t % 3) i, Nat.mod_mod]
 
 lemma patchWrap_eq_R {n B t p W : ℕ} {ovL ovR : List (ℕ × Bool)}
@@ -1222,7 +1228,7 @@ lemma patchWrap_eq_R {n B t p W : ℕ} {ovL ovR : List (ℕ × Bool)}
   | some v => rfl
   | none =>
     unfold baseBit
-    rw [if_neg (by omega)]
+    rw [ifNo]
     unfold bg110
     have : (n - d + p) % 3 = ((p + n) % 3 + 3 - d % 3) % 3 := by omega
     rw [this]
@@ -1305,13 +1311,13 @@ lemma step_wrap {n B t p W : ℕ} {ovL1 ovR1 ovL2 ovR2 : List (ℕ × Bool)}
         patchWrap_outside _ _ _ _ _ (fun q hq => by have := hovL2 q hq; omega) (fun q hq => by have := hovR2 q hq; omega)]
       by_cases hlt1 : i + 1 < 4 * B
       · unfold baseBit
-        rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega)]
+        rw [ifYes, ifYes, ifYes, ifYes]
         exact rule62_leftBlock t i (by omega)
       · by_cases heq1 : i + 1 = 4 * B
         · have hi_eq : i = 4 * B - 1 := by omega
           subst hi_eq
           unfold baseBit
-          rw [if_pos (by omega), if_pos (by omega), if_neg (by omega), if_pos (by omega)]
+          rw [ifYes, ifYes, ifNo, ifYes]
           have hsub : 4 * B - 1 - 1 = 4 * B - 2 := by omega
           have hadd : 4 * B - 1 + 1 = 4 * B := by omega
           rw [hsub, hadd]
@@ -1319,10 +1325,10 @@ lemma step_wrap {n B t p W : ℕ} {ovL1 ovR1 ovL2 ovR2 : List (ℕ × Bool)}
         · by_cases heq2 : i = 4 * B
           · subst heq2
             unfold baseBit
-            rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+            rw [ifYes, ifNo, ifNo, ifNo]
             exact rule62_seam_right B t p hB hrel
           · unfold baseBit
-            rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+            rw [ifNo, ifNo, ifNo, ifNo]
             exact rule62_bg110 p i (by omega)
 
 lemma wallBit_step {n B m t p : ℕ}
@@ -1343,7 +1349,7 @@ lemma wallBit_step {n B m t p : ℕ}
     have hR : (0 + 1) % n = 1 := Nat.mod_eq_of_lt (by omega)
     rw [hL, hR]
     unfold wallBit
-    rw [if_neg (by omega), if_neg (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega)]
+    rw [ifNo, ifNo, ifYes, ifYes, ifYes]
     exact rule62_wrap_zero n t p (by omega) hp
   · by_cases hil : i = n - 1
     · subst hil
@@ -1356,42 +1362,42 @@ lemma wallBit_step {n B m t p : ℕ}
       · subst hmn1
         rcases hmp with h0 | h2
         · have vL : wallBit B (n - 1) t p (n - 2) = true := by
-            unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+            unfold wallBit; rw [ifNo, ifYes]
             exact bg110_eq_true (by omega)
           have vC : wallBit B (n - 1) t p (n - 1) = true := by
-            unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+            unfold wallBit; rw [ifNo, ifNo]
             exact bg110_eq_true (by omega)
           have vR : wallBit B (n - 1) t p 0 = true := by
-            unfold wallBit; rw [if_pos (by omega)]
+            unfold wallBit; rw [ifYes]
             rw [leftBlock_eq_one (by omega)]; decide
           have vG : wallBit B (if (n - 1 + p) % 3 = 0 then n - 1 + 1 else n - 1) (t + 1) (p + 1) (n - 1) = false := by
-            unfold wallBit; rw [if_pos h0, if_neg (by omega), if_pos (by omega)]
+            unfold wallBit; rw [if_pos h0, ifNo, ifYes]
             exact bg110_eq_false (by omega)
           rw [vL, vC, vR, vG]; rfl
         · have hne0 : (n - 1 + p) % 3 ≠ 0 := by omega
           have vL : wallBit B (n - 1) t p (n - 2) = false := by
-            unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+            unfold wallBit; rw [ifNo, ifYes]
             exact bg110_eq_false (by omega)
           have vC : wallBit B (n - 1) t p (n - 1) = false := by
-            unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+            unfold wallBit; rw [ifNo, ifNo]
             exact bg110_eq_false (by omega)
           have vR : wallBit B (n - 1) t p 0 = true := by
-            unfold wallBit; rw [if_pos (by omega)]
+            unfold wallBit; rw [ifYes]
             exact leftBlock_eq_zero (by omega)
           have vG : wallBit B (if (n - 1 + p) % 3 = 0 then n - 1 + 1 else n - 1) (t + 1) (p + 1) (n - 1) = true := by
-            unfold wallBit; rw [if_neg hne0, if_neg (by omega), if_neg (by omega)]
+            unfold wallBit; rw [if_neg hne0, ifNo, ifNo]
             exact bg110_eq_true (by omega)
           rw [vL, vC, vR, vG]; rfl
       · have vL : wallBit B m t p (n - 2) = bg110 p (n - 2) := by
-          unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+          unfold wallBit; rw [ifNo, ifNo]
         have vC : wallBit B m t p (n - 1) = bg110 p (n - 1) := by
-          unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+          unfold wallBit; rw [ifNo, ifNo]
         have vR : wallBit B m t p 0 = leftBlock t 0 := by
-          unfold wallBit; rw [if_pos (by omega)]
+          unfold wallBit; rw [ifYes]
         have vG : wallBit B (if (m + p) % 3 = 0 then m + 1 else m) (t + 1) (p + 1) (n - 1) = bg110 (p + 1) (n - 1) := by
           unfold wallBit
           have hnot : ¬ (n - 1 < if (m + p) % 3 = 0 then m + 1 else m) := by split <;> omega
-          rw [if_neg (by omega), if_neg hnot]
+          rw [ifNo, if_neg hnot]
         rw [vL, vC, vR, vG]
         exact rule62_wrap_last n t p (by omega) hp
     · have hL : (i + n - 1) % n = i - 1 := by
@@ -1401,19 +1407,19 @@ lemma wallBit_step {n B m t p : ℕ}
       rw [hL, hR]
       by_cases h1 : i + 1 < 4 * B
       · unfold wallBit
-        rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega)]
+        rw [ifYes, ifYes, ifYes, ifYes]
         exact rule62_leftBlock t i (by omega)
       · by_cases h2 : i + 1 = 4 * B
         · have hi_eq : i = 4 * B - 1 := by omega
           subst hi_eq
           have vL : wallBit B m t p (4 * B - 1 - 1) = leftBlock t (4 * B - 2) := by
             have : 4 * B - 1 - 1 = 4 * B - 2 := by omega
-            rw [this]; unfold wallBit; rw [if_pos (by omega)]
+            rw [this]; unfold wallBit; rw [ifYes]
           have vC : wallBit B m t p (4 * B - 1) = leftBlock t (4 * B - 1) := by
-            unfold wallBit; rw [if_pos (by omega)]
+            unfold wallBit; rw [ifYes]
           have vR : wallBit B m t p (4 * B - 1 + 1) = bg110 (p + 1) (4 * B) := by
             have : 4 * B - 1 + 1 = 4 * B := by omega
-            rw [this]; unfold wallBit; rw [if_neg (by omega)]
+            rw [this]; unfold wallBit; rw [ifNo]
             by_cases hmeq : 4 * B < m
             · rw [if_pos hmeq]
             · rw [if_neg hmeq]
@@ -1421,7 +1427,7 @@ lemma wallBit_step {n B m t p : ℕ}
               rw [bg110_eq_true (by omega), bg110_eq_true (by omega)]
           have vG : wallBit B (if (m + p) % 3 = 0 then m + 1 else m) (t + 1) (p + 1) (4 * B - 1) =
               leftBlock (t + 1) (4 * B - 1) := by
-            unfold wallBit; rw [if_pos (by omega)]
+            unfold wallBit; rw [ifYes]
           rw [vL, vC, vR, vG]
           exact rule62_seam_left B t (p + 1) hB (by omega)
         · by_cases h3 : i = 4 * B
@@ -1430,18 +1436,18 @@ lemma wallBit_step {n B m t p : ℕ}
             · subst hmeq
               have h0 := hm_edge rfl
               have vL : wallBit B (4 * B) t p (4 * B - 1) = true := by
-                unfold wallBit; rw [if_pos (by omega)]
+                unfold wallBit; rw [ifYes]
                 rw [leftBlock_eq_two (by omega)]
                 have hm4 : (4 * B - 1) % 4 = 3 := by omega
                 simp [hm4]
               have vC : wallBit B (4 * B) t p (4 * B) = true := by
-                unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                unfold wallBit; rw [ifNo, ifNo]
                 exact bg110_eq_true (by omega)
               have vR : wallBit B (4 * B) t p (4 * B + 1) = true := by
-                unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                unfold wallBit; rw [ifNo, ifNo]
                 exact bg110_eq_true (by omega)
               have vG : wallBit B (if (4 * B + p) % 3 = 0 then 4 * B + 1 else 4 * B) (t + 1) (p + 1) (4 * B) = false := by
-                unfold wallBit; rw [if_pos h0, if_neg (by omega), if_pos (by omega)]
+                unfold wallBit; rw [if_pos h0, ifNo, ifYes]
                 exact bg110_eq_false (by omega)
               rw [vL, vC, vR, vG]; rfl
             · by_cases hm1 : 4 * B + 1 = m
@@ -1449,108 +1455,108 @@ lemma wallBit_step {n B m t p : ℕ}
                 have hlt_n : 4 * B < if (4 * B + 1 + p) % 3 = 0 then 4 * B + 1 + 1 else 4 * B + 1 := by split <;> omega
                 rcases hmp with h0 | h2'
                 · have vL : wallBit B (4 * B + 1) t p (4 * B - 1) = false := by
-                    unfold wallBit; rw [if_pos (by omega)]
+                    unfold wallBit; rw [ifYes]
                     rw [leftBlock_eq_one (by omega)]
                     have hm4 : (4 * B - 1) % 4 = 3 := by omega
                     simp [hm4]
                   have vC : wallBit B (4 * B + 1) t p (4 * B) = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wallBit; rw [ifNo, ifYes]
                     exact bg110_eq_true (by omega)
                   have vR : wallBit B (4 * B + 1) t p (4 * B + 1) = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                    unfold wallBit; rw [ifNo, ifNo]
                     exact bg110_eq_true (by omega)
                   have vG : wallBit B (if (4 * B + 1 + p) % 3 = 0 then 4 * B + 1 + 1 else 4 * B + 1) (t + 1) (p + 1) (4 * B) = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos hlt_n]
+                    unfold wallBit; rw [ifNo, if_pos hlt_n]
                     exact bg110_eq_true (by omega)
                   rw [vL, vC, vR, vG]; rfl
                 · have vL : wallBit B (4 * B + 1) t p (4 * B - 1) = true := by
-                    unfold wallBit; rw [if_pos (by omega)]
+                    unfold wallBit; rw [ifYes]
                     exact leftBlock_eq_zero (by omega)
                   have vC : wallBit B (4 * B + 1) t p (4 * B) = false := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wallBit; rw [ifNo, ifYes]
                     exact bg110_eq_false (by omega)
                   have vR : wallBit B (4 * B + 1) t p (4 * B + 1) = false := by
-                    unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                    unfold wallBit; rw [ifNo, ifNo]
                     exact bg110_eq_false (by omega)
                   have vG : wallBit B (if (4 * B + 1 + p) % 3 = 0 then 4 * B + 1 + 1 else 4 * B + 1) (t + 1) (p + 1) (4 * B) = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos hlt_n]
+                    unfold wallBit; rw [ifNo, if_pos hlt_n]
                     exact bg110_eq_true (by omega)
                   rw [vL, vC, vR, vG]; rfl
               · have hlt_n : 4 * B < if (m + p) % 3 = 0 then m + 1 else m := by split <;> omega
                 unfold wallBit
-                rw [if_pos (by omega), if_neg (by omega), if_pos (by omega), if_neg (by omega),
-                  if_pos (by omega), if_neg (by omega), if_pos hlt_n]
+                rw [ifYes, ifNo, ifYes, ifNo,
+                  ifYes, ifNo, if_pos hlt_n]
                 exact rule62_seam_right B t (p + 1) hB (by omega)
           · by_cases h4 : i + 1 < m
             · have hlt_n : i < if (m + p) % 3 = 0 then m + 1 else m := by split <;> omega
               unfold wallBit
-              rw [if_neg (by omega), if_pos (by omega), if_neg (by omega), if_pos (by omega),
-                if_neg (by omega), if_pos (by omega), if_neg (by omega), if_pos hlt_n]
+              rw [ifNo, ifYes, ifNo, ifYes,
+                ifNo, ifYes, ifNo, if_pos hlt_n]
               exact rule62_bg110 (p + 1) i (by omega)
             · by_cases h5 : i + 1 = m
               · subst h5
                 have hlt_n : i < if (i + 1 + p) % 3 = 0 then i + 1 + 1 else i + 1 := by split <;> omega
                 rcases hmp with h0 | h2'
                 · have vL : wallBit B (i + 1) t p (i - 1) = false := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wallBit; rw [ifNo, ifYes]
                     exact bg110_eq_false (by omega)
                   have vC : wallBit B (i + 1) t p i = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wallBit; rw [ifNo, ifYes]
                     exact bg110_eq_true (by omega)
                   have vR : wallBit B (i + 1) t p (i + 1) = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                    unfold wallBit; rw [ifNo, ifNo]
                     exact bg110_eq_true (by omega)
                   have vG : wallBit B (if (i + 1 + p) % 3 = 0 then i + 1 + 1 else i + 1) (t + 1) (p + 1) i = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos hlt_n]
+                    unfold wallBit; rw [ifNo, if_pos hlt_n]
                     exact bg110_eq_true (by omega)
                   rw [vL, vC, vR, vG]; rfl
                 · have vL : wallBit B (i + 1) t p (i - 1) = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wallBit; rw [ifNo, ifYes]
                     exact bg110_eq_true (by omega)
                   have vC : wallBit B (i + 1) t p i = false := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wallBit; rw [ifNo, ifYes]
                     exact bg110_eq_false (by omega)
                   have vR : wallBit B (i + 1) t p (i + 1) = false := by
-                    unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                    unfold wallBit; rw [ifNo, ifNo]
                     exact bg110_eq_false (by omega)
                   have vG : wallBit B (if (i + 1 + p) % 3 = 0 then i + 1 + 1 else i + 1) (t + 1) (p + 1) i = true := by
-                    unfold wallBit; rw [if_neg (by omega), if_pos hlt_n]
+                    unfold wallBit; rw [ifNo, if_pos hlt_n]
                     exact bg110_eq_true (by omega)
                   rw [vL, vC, vR, vG]; rfl
               · by_cases h6 : i = m
                 · subst h6
                   rcases hmp with h0 | h2'
                   · have vL : wallBit B i t p (i - 1) = true := by
-                      unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+                      unfold wallBit; rw [ifNo, ifYes]
                       exact bg110_eq_true (by omega)
                     have vC : wallBit B i t p i = true := by
-                      unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                      unfold wallBit; rw [ifNo, ifNo]
                       exact bg110_eq_true (by omega)
                     have vR : wallBit B i t p (i + 1) = true := by
-                      unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                      unfold wallBit; rw [ifNo, ifNo]
                       exact bg110_eq_true (by omega)
                     have vG : wallBit B (if (i + p) % 3 = 0 then i + 1 else i) (t + 1) (p + 1) i = false := by
-                      unfold wallBit; rw [if_pos h0, if_neg (by omega), if_pos (by omega)]
+                      unfold wallBit; rw [if_pos h0, ifNo, ifYes]
                       exact bg110_eq_false (by omega)
                     rw [vL, vC, vR, vG]; rfl
                   · have hne0 : (i + p) % 3 ≠ 0 := by omega
                     have vL : wallBit B i t p (i - 1) = false := by
-                      unfold wallBit; rw [if_neg (by omega), if_pos (by omega)]
+                      unfold wallBit; rw [ifNo, ifYes]
                       exact bg110_eq_false (by omega)
                     have vC : wallBit B i t p i = false := by
-                      unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                      unfold wallBit; rw [ifNo, ifNo]
                       exact bg110_eq_false (by omega)
                     have vR : wallBit B i t p (i + 1) = true := by
-                      unfold wallBit; rw [if_neg (by omega), if_neg (by omega)]
+                      unfold wallBit; rw [ifNo, ifNo]
                       exact bg110_eq_true (by omega)
                     have vG : wallBit B (if (i + p) % 3 = 0 then i + 1 else i) (t + 1) (p + 1) i = true := by
-                      unfold wallBit; rw [if_neg hne0, if_neg (by omega), if_neg (by omega)]
+                      unfold wallBit; rw [if_neg hne0, ifNo, ifNo]
                       exact bg110_eq_true (by omega)
                     rw [vL, vC, vR, vG]; rfl
                 · have hnot : ¬ (i < if (m + p) % 3 = 0 then m + 1 else m) := by split <;> omega
                   unfold wallBit
-                  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-                    if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg hnot]
+                  rw [ifNo, ifNo, ifNo, ifNo,
+                    ifNo, ifNo, ifNo, if_neg hnot]
                   exact rule62_bg110 p i (by omega)
 
 lemma wallBit_reach_end {n B : ℕ} (hB : 0 < B) (hBn : 4 * B + 2 ≤ n)
@@ -1567,18 +1573,18 @@ lemma wallBit_reach_end {n B : ℕ} (hB : 0 < B) (hBn : 4 * B + 2 ≤ n)
     · subst hd0
       have h1 := matches_step (by omega) hmatch
         (wallBit_step hB hBn hBm (by omega) (fun _ => by omega) (hrel t) rfl (Or.inl (by omega)))
-      rw [← rowM_succ, if_pos (by omega)] at h1
+      rw [← rowM_succ, ifYes] at h1
       refine ⟨t + 1, by omega, matches_congr h1 ?_⟩
       intro i hi
       unfold wallBit baseBit
       by_cases hlt : i < 4 * B
       · rw [if_pos hlt, if_pos hlt]
-      · rw [if_neg hlt, if_neg hlt, if_pos (by omega)]
+      · rw [if_neg hlt, if_neg hlt, ifYes]
         have : t + 2 * n + 1 + 1 = t + 1 + 2 * n + 1 := by omega
         rw [this]
     · have h1 := matches_step (by omega) hmatch
         (wallBit_step hB hBn hBm (by omega) (fun _ => by omega) (hrel t) rfl (Or.inl (by omega)))
-      rw [← rowM_succ, if_pos (by omega)] at h1
+      rw [← rowM_succ, ifYes] at h1
       have h1' : Matches n (rowM n (t + 1)) (wallBit B (m + 1) (t + 1) (t + 1 + 2 * n)) := by
         refine matches_congr h1 ?_
         intro i _
@@ -1586,7 +1592,7 @@ lemma wallBit_reach_end {n B : ℕ} (hB : 0 < B) (hBn : 4 * B + 2 ≤ n)
         rw [this]
       have h2 := matches_step (by omega) h1'
         (wallBit_step hB hBn (by omega) (by omega) (fun _ => by omega) (hrel (t + 1)) rfl (Or.inr (by omega)))
-      rw [← rowM_succ, if_neg (by omega)] at h2
+      rw [← rowM_succ, ifNo] at h2
       have h2' : Matches n (rowM n (t + 2)) (wallBit B (m + 1) (t + 2) (t + 2 + 2 * n)) := by
         refine matches_congr h2 ?_
         intro i _
@@ -1615,8 +1621,8 @@ lemma wall2Bit_step {n B m1 m2 t p : ℕ}
     have hR : (0 + 1) % n = 1 := Nat.mod_eq_of_lt (by omega)
     rw [hL, hR]
     unfold wall2Bit
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega),
-      if_pos (by omega), if_pos (by omega)]
+    rw [ifNo, ifNo, ifNo, ifYes,
+      ifYes, ifYes]
     exact rule62_wrap_zero n t p (by omega) hp
   · by_cases hil : i = n - 1
     · subst hil
@@ -1630,45 +1636,45 @@ lemma wall2Bit_step {n B m1 m2 t p : ℕ}
         have hnot1 : ¬ (n - 1 < if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1) := by split <;> omega
         rcases h2p with h0 | h2
         · have vL : wall2Bit B m1 (n - 1) t p (n - 2) = true := by
-            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+            unfold wall2Bit; rw [ifNo, ifNo, ifYes]
             exact bg110_eq_true (by omega)
           have vC : wall2Bit B m1 (n - 1) t p (n - 1) = true := by
-            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+            unfold wall2Bit; rw [ifNo, ifNo, ifNo]
             exact bg110_eq_true (by omega)
           have vR : wall2Bit B m1 (n - 1) t p 0 = true := by
-            unfold wall2Bit; rw [if_pos (by omega)]
+            unfold wall2Bit; rw [ifYes]
             rw [leftBlock_eq_one (by omega)]; decide
           have vG : wall2Bit B (if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1)
               (if (n - 1 + p) % 3 = 0 then n - 1 + 1 else n - 1) (t + 1) (p + 1) (n - 1) = false := by
-            unfold wall2Bit; rw [if_pos h0, if_neg (by omega), if_neg hnot1, if_pos (by omega)]
+            unfold wall2Bit; rw [if_pos h0, ifNo, if_neg hnot1, ifYes]
             exact bg110_eq_false (by omega)
           rw [vL, vC, vR, vG]; rfl
         · have hne0 : (n - 1 + p) % 3 ≠ 0 := by omega
           have vL : wall2Bit B m1 (n - 1) t p (n - 2) = false := by
-            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+            unfold wall2Bit; rw [ifNo, ifNo, ifYes]
             exact bg110_eq_false (by omega)
           have vC : wall2Bit B m1 (n - 1) t p (n - 1) = false := by
-            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+            unfold wall2Bit; rw [ifNo, ifNo, ifNo]
             exact bg110_eq_false (by omega)
           have vR : wall2Bit B m1 (n - 1) t p 0 = true := by
-            unfold wall2Bit; rw [if_pos (by omega)]
+            unfold wall2Bit; rw [ifYes]
             exact leftBlock_eq_zero (by omega)
           have vG : wall2Bit B (if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1)
               (if (n - 1 + p) % 3 = 0 then n - 1 + 1 else n - 1) (t + 1) (p + 1) (n - 1) = true := by
-            unfold wall2Bit; rw [if_neg hne0, if_neg (by omega), if_neg hnot1, if_neg (by omega)]
+            unfold wall2Bit; rw [if_neg hne0, ifNo, if_neg hnot1, ifNo]
             exact bg110_eq_true (by omega)
           rw [vL, vC, vR, vG]; rfl
       · have hnot1 : ¬ (n - 1 < if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1) := by split <;> omega
         have hnot2 : ¬ (n - 1 < if (m2 + p) % 3 = 0 then m2 + 1 else m2) := by split <;> omega
         have vL : wall2Bit B m1 m2 t p (n - 2) = bg110 p (n - 2) := by
-          unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+          unfold wall2Bit; rw [ifNo, ifNo, ifNo]
         have vC : wall2Bit B m1 m2 t p (n - 1) = bg110 p (n - 1) := by
-          unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+          unfold wall2Bit; rw [ifNo, ifNo, ifNo]
         have vR : wall2Bit B m1 m2 t p 0 = leftBlock t 0 := by
-          unfold wall2Bit; rw [if_pos (by omega)]
+          unfold wall2Bit; rw [ifYes]
         have vG : wall2Bit B (if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1)
             (if (m2 + p) % 3 = 0 then m2 + 1 else m2) (t + 1) (p + 1) (n - 1) = bg110 (p + 1) (n - 1) := by
-          unfold wall2Bit; rw [if_neg (by omega), if_neg hnot1, if_neg hnot2]
+          unfold wall2Bit; rw [ifNo, if_neg hnot1, if_neg hnot2]
         rw [vL, vC, vR, vG]
         exact rule62_wrap_last n t p (by omega) hp
     · have hL : (i + n - 1) % n = i - 1 := by
@@ -1678,7 +1684,7 @@ lemma wall2Bit_step {n B m1 m2 t p : ℕ}
       rw [hL, hR]
       by_cases h1 : i + 1 < 4 * B
       · unfold wall2Bit
-        rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega)]
+        rw [ifYes, ifYes, ifYes, ifYes]
         exact rule62_leftBlock t i (by omega)
       · by_cases h2 : i + 1 = 4 * B
         · have hi_eq : i = 4 * B - 1 := by omega
@@ -1687,7 +1693,7 @@ lemma wall2Bit_step {n B m1 m2 t p : ℕ}
           have hadd : 4 * B - 1 + 1 = 4 * B := by omega
           rw [hsub, hadd]
           unfold wall2Bit
-          rw [if_pos (by omega), if_pos (by omega), if_neg (by omega), if_pos (by omega), if_pos (by omega)]
+          rw [ifYes, ifYes, ifNo, ifYes, ifYes]
           exact rule62_seam_left B t (p + 2) hB (by omega)
         · by_cases h3 : i = 4 * B
           · subst h3
@@ -1696,46 +1702,46 @@ lemma wall2Bit_step {n B m1 m2 t p : ℕ}
               have hlt1 : 4 * B < if (4 * B + 1 + p + 1) % 3 = 0 then 4 * B + 1 + 1 else 4 * B + 1 := by split <;> omega
               rcases h1p with h0 | h2'
               · have vL : wall2Bit B (4 * B + 1) m2 t p (4 * B - 1) = false := by
-                  unfold wall2Bit; rw [if_pos (by omega), leftBlock_eq_one (by omega)]
+                  unfold wall2Bit; rw [ifYes, leftBlock_eq_one (by omega)]
                   have hm4 : (4 * B - 1) % 4 = 3 := by omega
                   simp [hm4]
                 have vC : wall2Bit B (4 * B + 1) m2 t p (4 * B) = true := by
-                  unfold wall2Bit; rw [if_neg (by omega), if_pos (by omega)]
+                  unfold wall2Bit; rw [ifNo, ifYes]
                   exact bg110_eq_true (by omega)
                 have vR : wall2Bit B (4 * B + 1) m2 t p (4 * B + 1) = true := by
-                  unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                  unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                   exact bg110_eq_true (by omega)
                 have vG : wall2Bit B (if (4 * B + 1 + p + 1) % 3 = 0 then 4 * B + 1 + 1 else 4 * B + 1)
                     (if (m2 + p) % 3 = 0 then m2 + 1 else m2) (t + 1) (p + 1) (4 * B) = true := by
-                  unfold wall2Bit; rw [if_neg (by omega), if_pos hlt1]
+                  unfold wall2Bit; rw [ifNo, if_pos hlt1]
                   exact bg110_eq_true (by omega)
                 rw [vL, vC, vR, vG]; rfl
               · have vL : wall2Bit B (4 * B + 1) m2 t p (4 * B - 1) = true := by
-                  unfold wall2Bit; rw [if_pos (by omega)]
+                  unfold wall2Bit; rw [ifYes]
                   exact leftBlock_eq_zero (by omega)
                 have vC : wall2Bit B (4 * B + 1) m2 t p (4 * B) = false := by
-                  unfold wall2Bit; rw [if_neg (by omega), if_pos (by omega)]
+                  unfold wall2Bit; rw [ifNo, ifYes]
                   exact bg110_eq_false (by omega)
                 have vR : wall2Bit B (4 * B + 1) m2 t p (4 * B + 1) = false := by
-                  unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                  unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                   exact bg110_eq_false (by omega)
                 have vG : wall2Bit B (if (4 * B + 1 + p + 1) % 3 = 0 then 4 * B + 1 + 1 else 4 * B + 1)
                     (if (m2 + p) % 3 = 0 then m2 + 1 else m2) (t + 1) (p + 1) (4 * B) = true := by
-                  unfold wall2Bit; rw [if_neg (by omega), if_pos hlt1]
+                  unfold wall2Bit; rw [ifNo, if_pos hlt1]
                   exact bg110_eq_true (by omega)
                 rw [vL, vC, vR, vG]; rfl
             · have hlt1 : 4 * B < if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1 := by split <;> omega
               unfold wall2Bit
-              rw [if_pos (by omega), if_neg (by omega), if_pos (by omega),
-                if_neg (by omega), if_pos (by omega), if_neg (by omega), if_pos hlt1]
+              rw [ifYes, ifNo, ifYes,
+                ifNo, ifYes, ifNo, if_pos hlt1]
               have hadd : p + 1 + 2 = (p + 2) + 1 := by omega
               rw [hadd]
               exact rule62_seam_right B t (p + 2) hB (by omega)
           · by_cases h4 : i + 1 < m1
             · have hlt1 : i < if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1 := by split <;> omega
               unfold wall2Bit
-              rw [if_neg (by omega), if_pos (by omega), if_neg (by omega), if_pos (by omega),
-                if_neg (by omega), if_pos (by omega), if_neg (by omega), if_pos hlt1]
+              rw [ifNo, ifYes, ifNo, ifYes,
+                ifNo, ifYes, ifNo, if_pos hlt1]
               have hadd : p + 1 + 2 = (p + 2) + 1 := by omega
               rw [hadd]
               exact rule62_bg110 (p + 2) i (by omega)
@@ -1744,74 +1750,74 @@ lemma wall2Bit_step {n B m1 m2 t p : ℕ}
                 have hlt1 : i < if (i + 1 + p + 1) % 3 = 0 then i + 1 + 1 else i + 1 := by split <;> omega
                 rcases h1p with h0 | h2'
                 · have vL : wall2Bit B (i + 1) m2 t p (i - 1) = false := by
-                    unfold wall2Bit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wall2Bit; rw [ifNo, ifYes]
                     exact bg110_eq_false (by omega)
                   have vC : wall2Bit B (i + 1) m2 t p i = true := by
-                    unfold wall2Bit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wall2Bit; rw [ifNo, ifYes]
                     exact bg110_eq_true (by omega)
                   have vR : wall2Bit B (i + 1) m2 t p (i + 1) = true := by
-                    unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                    unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                     exact bg110_eq_true (by omega)
                   have vG : wall2Bit B (if (i + 1 + p + 1) % 3 = 0 then i + 1 + 1 else i + 1)
                       (if (m2 + p) % 3 = 0 then m2 + 1 else m2) (t + 1) (p + 1) i = true := by
-                    unfold wall2Bit; rw [if_neg (by omega), if_pos hlt1]
+                    unfold wall2Bit; rw [ifNo, if_pos hlt1]
                     exact bg110_eq_true (by omega)
                   rw [vL, vC, vR, vG]; rfl
                 · have vL : wall2Bit B (i + 1) m2 t p (i - 1) = true := by
-                    unfold wall2Bit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wall2Bit; rw [ifNo, ifYes]
                     exact bg110_eq_true (by omega)
                   have vC : wall2Bit B (i + 1) m2 t p i = false := by
-                    unfold wall2Bit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold wall2Bit; rw [ifNo, ifYes]
                     exact bg110_eq_false (by omega)
                   have vR : wall2Bit B (i + 1) m2 t p (i + 1) = false := by
-                    unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                    unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                     exact bg110_eq_false (by omega)
                   have vG : wall2Bit B (if (i + 1 + p + 1) % 3 = 0 then i + 1 + 1 else i + 1)
                       (if (m2 + p) % 3 = 0 then m2 + 1 else m2) (t + 1) (p + 1) i = true := by
-                    unfold wall2Bit; rw [if_neg (by omega), if_pos hlt1]
+                    unfold wall2Bit; rw [ifNo, if_pos hlt1]
                     exact bg110_eq_true (by omega)
                   rw [vL, vC, vR, vG]; rfl
               · by_cases h6 : i = m1
                 · subst h6
                   rcases h1p with h0 | h2'
                   · have vL : wall2Bit B i m2 t p (i - 1) = true := by
-                      unfold wall2Bit; rw [if_neg (by omega), if_pos (by omega)]
+                      unfold wall2Bit; rw [ifNo, ifYes]
                       exact bg110_eq_true (by omega)
                     have vC : wall2Bit B i m2 t p i = true := by
-                      unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                      unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                       exact bg110_eq_true (by omega)
                     have vR : wall2Bit B i m2 t p (i + 1) = true := by
-                      unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                      unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                       exact bg110_eq_true (by omega)
                     have vG : wall2Bit B (if (i + p + 1) % 3 = 0 then i + 1 else i)
                         (if (m2 + p) % 3 = 0 then m2 + 1 else m2) (t + 1) (p + 1) i = false := by
-                      unfold wall2Bit; rw [if_pos h0, if_neg (by omega), if_pos (by omega)]
+                      unfold wall2Bit; rw [if_pos h0, ifNo, ifYes]
                       exact bg110_eq_false (by omega)
                     rw [vL, vC, vR, vG]; rfl
                   · have hne0 : (i + p + 1) % 3 ≠ 0 := by omega
                     have hlt2 : i < if (m2 + p) % 3 = 0 then m2 + 1 else m2 := by split <;> omega
                     have vL : wall2Bit B i m2 t p (i - 1) = false := by
-                      unfold wall2Bit; rw [if_neg (by omega), if_pos (by omega)]
+                      unfold wall2Bit; rw [ifNo, ifYes]
                       exact bg110_eq_false (by omega)
                     have vC : wall2Bit B i m2 t p i = false := by
-                      unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                      unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                       exact bg110_eq_false (by omega)
                     have vR : wall2Bit B i m2 t p (i + 1) = true := by
-                      unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                      unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                       exact bg110_eq_true (by omega)
                     have vG : wall2Bit B (if (i + p + 1) % 3 = 0 then i + 1 else i)
                         (if (m2 + p) % 3 = 0 then m2 + 1 else m2) (t + 1) (p + 1) i = true := by
-                      unfold wall2Bit; rw [if_neg hne0, if_neg (by omega), if_neg (by omega), if_pos hlt2]
+                      unfold wall2Bit; rw [if_neg hne0, ifNo, ifNo, if_pos hlt2]
                       exact bg110_eq_true (by omega)
                     rw [vL, vC, vR, vG]; rfl
                 · by_cases h7 : i + 1 < m2
                   · have hnot1 : ¬ (i < if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1) := by split <;> omega
                     have hlt2 : i < if (m2 + p) % 3 = 0 then m2 + 1 else m2 := by split <;> omega
                     unfold wall2Bit
-                    rw [if_neg (by omega), if_neg (by omega), if_pos (by omega),
-                      if_neg (by omega), if_neg (by omega), if_pos (by omega),
-                      if_neg (by omega), if_neg (by omega), if_pos (by omega),
-                      if_neg (by omega), if_neg hnot1, if_pos hlt2]
+                    rw [ifNo, ifNo, ifYes,
+                      ifNo, ifNo, ifYes,
+                      ifNo, ifNo, ifYes,
+                      ifNo, if_neg hnot1, if_pos hlt2]
                     exact rule62_bg110 (p + 1) i (by omega)
                   · by_cases h8 : i + 1 = m2
                     · subst h8
@@ -1827,31 +1833,31 @@ lemma wall2Bit_step {n B m1 m2 t p : ℕ}
                       have hlt2 : i < if (i + 1 + p) % 3 = 0 then i + 1 + 1 else i + 1 := by split <;> omega
                       rcases h2p with h0 | h2'
                       · have vL : wall2Bit B m1 (i + 1) t p (i - 1) = false := by
-                          unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                          unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                           exact bg110_eq_false (by omega)
                         have vC : wall2Bit B m1 (i + 1) t p i = true := by
-                          unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                          unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                           exact bg110_eq_true (by omega)
                         have vR : wall2Bit B m1 (i + 1) t p (i + 1) = true := by
-                          unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+                          unfold wall2Bit; rw [ifNo, ifNo, ifNo]
                           exact bg110_eq_true (by omega)
                         have vG : wall2Bit B (if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1)
                             (if (i + 1 + p) % 3 = 0 then i + 1 + 1 else i + 1) (t + 1) (p + 1) i = true := by
-                          unfold wall2Bit; rw [if_neg (by omega), if_neg hnot1, if_pos hlt2]
+                          unfold wall2Bit; rw [ifNo, if_neg hnot1, if_pos hlt2]
                           exact bg110_eq_true (by omega)
                         rw [vL, vC, vR, vG]; rfl
                       · have vL : wall2Bit B m1 (i + 1) t p (i - 1) = true := by
-                          unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                          unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                           exact bg110_eq_true (by omega)
                         have vC : wall2Bit B m1 (i + 1) t p i = false := by
-                          unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                          unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                           exact bg110_eq_false (by omega)
                         have vR : wall2Bit B m1 (i + 1) t p (i + 1) = false := by
-                          unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+                          unfold wall2Bit; rw [ifNo, ifNo, ifNo]
                           exact bg110_eq_false (by omega)
                         have vG : wall2Bit B (if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1)
                             (if (i + 1 + p) % 3 = 0 then i + 1 + 1 else i + 1) (t + 1) (p + 1) i = true := by
-                          unfold wall2Bit; rw [if_neg (by omega), if_neg hnot1, if_pos hlt2]
+                          unfold wall2Bit; rw [ifNo, if_neg hnot1, if_pos hlt2]
                           exact bg110_eq_true (by omega)
                         rw [vL, vC, vR, vG]; rfl
                     · by_cases h9 : i = m2
@@ -1859,41 +1865,41 @@ lemma wall2Bit_step {n B m1 m2 t p : ℕ}
                         have hnot1 : ¬ (i < if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1) := by split <;> omega
                         rcases h2p with h0 | h2'
                         · have vL : wall2Bit B m1 i t p (i - 1) = true := by
-                            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                            unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                             exact bg110_eq_true (by omega)
                           have vC : wall2Bit B m1 i t p i = true := by
-                            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+                            unfold wall2Bit; rw [ifNo, ifNo, ifNo]
                             exact bg110_eq_true (by omega)
                           have vR : wall2Bit B m1 i t p (i + 1) = true := by
-                            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+                            unfold wall2Bit; rw [ifNo, ifNo, ifNo]
                             exact bg110_eq_true (by omega)
                           have vG : wall2Bit B (if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1)
                               (if (i + p) % 3 = 0 then i + 1 else i) (t + 1) (p + 1) i = false := by
-                            unfold wall2Bit; rw [if_pos h0, if_neg (by omega), if_neg hnot1, if_pos (by omega)]
+                            unfold wall2Bit; rw [if_pos h0, ifNo, if_neg hnot1, ifYes]
                             exact bg110_eq_false (by omega)
                           rw [vL, vC, vR, vG]; rfl
                         · have hne0 : (i + p) % 3 ≠ 0 := by omega
                           have vL : wall2Bit B m1 i t p (i - 1) = false := by
-                            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+                            unfold wall2Bit; rw [ifNo, ifNo, ifYes]
                             exact bg110_eq_false (by omega)
                           have vC : wall2Bit B m1 i t p i = false := by
-                            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+                            unfold wall2Bit; rw [ifNo, ifNo, ifNo]
                             exact bg110_eq_false (by omega)
                           have vR : wall2Bit B m1 i t p (i + 1) = true := by
-                            unfold wall2Bit; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+                            unfold wall2Bit; rw [ifNo, ifNo, ifNo]
                             exact bg110_eq_true (by omega)
                           have vG : wall2Bit B (if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1)
                               (if (i + p) % 3 = 0 then i + 1 else i) (t + 1) (p + 1) i = true := by
-                            unfold wall2Bit; rw [if_neg hne0, if_neg (by omega), if_neg hnot1, if_neg (by omega)]
+                            unfold wall2Bit; rw [if_neg hne0, ifNo, if_neg hnot1, ifNo]
                             exact bg110_eq_true (by omega)
                           rw [vL, vC, vR, vG]; rfl
                       · have hnot1 : ¬ (i < if (m1 + p + 1) % 3 = 0 then m1 + 1 else m1) := by split <;> omega
                         have hnot2 : ¬ (i < if (m2 + p) % 3 = 0 then m2 + 1 else m2) := by split <;> omega
                         unfold wall2Bit
-                        rw [if_neg (by omega), if_neg (by omega), if_neg (by omega),
-                          if_neg (by omega), if_neg (by omega), if_neg (by omega),
-                          if_neg (by omega), if_neg (by omega), if_neg (by omega),
-                          if_neg (by omega), if_neg hnot1, if_neg hnot2]
+                        rw [ifNo, ifNo, ifNo,
+                          ifNo, ifNo, ifNo,
+                          ifNo, ifNo, ifNo,
+                          ifNo, if_neg hnot1, if_neg hnot2]
                         exact rule62_bg110 p i (by omega)
 
 lemma wall2Bit_reach_end {n B : ℕ} (hB : 0 < B) (hBn : 4 * B + 4 ≤ n)
@@ -1912,7 +1918,7 @@ lemma wall2Bit_reach_end {n B : ℕ} (hB : 0 < B) (hBn : 4 * B + 4 ≤ n)
     · subst hd0
       have h1 := matches_step (by omega) hmatch
         (wall2Bit_step hB hBn hBm1 (by omega) (by omega) (hrel t) rfl (Or.inr (by omega)) (Or.inl (by omega)))
-      rw [← rowM_succ, if_neg (by omega), if_pos (by omega)] at h1
+      rw [← rowM_succ, ifNo, ifYes] at h1
       refine ⟨t + 1, by omega, matches_congr h1 ?_⟩
       intro i hi
       unfold wall2Bit patchWrap baseBit
@@ -1931,7 +1937,7 @@ lemma wall2Bit_reach_end {n B : ℕ} (hB : 0 < B) (hBn : 4 * B + 4 ≤ n)
           unfold bg110
           have : (i + (t + 2 * n + 1 + 2)) % 3 = (i + (t + 1 + 2 * n + 2)) % 3 := by omega
           rw [this]
-        · rw [if_neg hlt1, if_pos (by omega)]
+        · rw [if_neg hlt1, ifYes]
           by_cases hi2 : i = n - 2
           · subst hi2
             simp only [beq_self_eq_true]
@@ -1949,7 +1955,7 @@ lemma wall2Bit_reach_end {n B : ℕ} (hB : 0 < B) (hBn : 4 * B + 4 ≤ n)
               rw [bg110_eq_true (by omega), bg110_eq_true (by omega)]
     · have h1 := matches_step (by omega) hmatch
         (wall2Bit_step hB hBn hBm1 (by omega) (by omega) (hrel t) rfl (Or.inr (by omega)) (Or.inl (by omega)))
-      rw [← rowM_succ, if_neg (by omega), if_pos (by omega)] at h1
+      rw [← rowM_succ, ifNo, ifYes] at h1
       have h1' : Matches n (rowM n (t + 1)) (wall2Bit B m1 (m1 + 3) (t + 1) (t + 1 + 2 * n)) := by
         refine matches_congr h1 ?_
         intro i _
@@ -1958,7 +1964,7 @@ lemma wall2Bit_reach_end {n B : ℕ} (hB : 0 < B) (hBn : 4 * B + 4 ≤ n)
         rw [hm3, hp1]
       have h2 := matches_step (by omega) h1'
         (wall2Bit_step hB hBn hBm1 (by omega) (by omega) (hrel (t + 1)) rfl (Or.inl (by omega)) (Or.inr (by omega)))
-      rw [← rowM_succ, if_pos (by omega), if_neg (by omega)] at h2
+      rw [← rowM_succ, ifYes, ifNo] at h2
       have h2' : Matches n (rowM n (t + 2)) (wall2Bit B (m1 + 1) (m1 + 1 + 2) (t + 2) (t + 2 + 2 * n)) := by
         refine matches_congr h2 ?_
         intro i _
@@ -2043,45 +2049,45 @@ lemma preBit_as_patch_B_succ {k r : ℕ} (hk : 1 ≤ k) (hr1 : 6 ≤ r) (hr2 : r
     · subst hi4k
       have hL : preBit n t (4 * k) = false := by
         unfold preBit leftCone
-        rw [if_pos (by omega), if_neg (by omega)]
+        rw [ifYes, ifNo]
         have ht4 : (4 * k + 2) % 4 = 2 := by omega
         have hi4 : (4 * k) % 4 = 0 := by omega
         rw [ht4, hi4]; rfl
       have hR : baseBit B t (t + 2 * n) (4 * k) = false := by
         unfold baseBit
-        rw [if_pos (by omega), leftBlock_eq_two (by omega)]
+        rw [ifYes, leftBlock_eq_two (by omega)]
         have hi4 : (4 * k) % 4 = 0 := by omega
         rw [hi4]; rfl
       rw [hL, hR]
     · unfold preBit baseBit leftCone
-      rw [if_pos (by omega), if_pos (by omega), if_pos (by omega)]
+      rw [ifYes, ifYes, ifYes]
   · by_cases hgt : 4 * k + r - 3 < i
     · have hout : ∀ q ∈ prePatchList r, i ≠ 4 * B - 4 + q.1 := fun q hq => by have := hov_range q hq; omega
       rw [patchAt_outside _ _ _ _ hout]
       unfold preBit baseBit
-      rw [if_neg (by omega), if_pos (by omega), if_neg (by omega)]
+      rw [ifNo, ifYes, ifNo]
     · obtain ⟨j, hj_lt, hi_eq⟩ : ∃ j, j < r - 3 ∧ i = 4 * k + (j + 1) := ⟨i - 4 * k - 1, by omega, by omega⟩
       have hpre : preBit n t i = preWant (j + 1) := by
         subst hi_eq
         unfold preBit preWant
         by_cases hj2 : j + 1 ≤ 2
-        · rw [if_pos (by omega), if_pos hj2]
+        · rw [ifYes, if_pos hj2]
           unfold leftCone
-          rw [if_neg (by omega)]
+          rw [ifNo]
           have ht4 : (4 * k + 2) % 4 = 2 := by omega
           have hm4 : (4 * k + (j + 1)) % 4 = j + 1 := by omega
           rw [ht4, hm4]; rfl
-        · rw [if_neg (by omega), if_neg (by omega), if_neg hj2]
+        · rw [ifNo, ifNo, if_neg hj2]
       have hbase : baseBit B t (t + 2 * n) i = preBase r (j + 1) := by
         subst hi_eq
         unfold baseBit preBase
         by_cases h4 : j + 1 < 4
-        · rw [if_pos (by omega), if_pos h4]
+        · rw [ifYes, if_pos h4]
           unfold leftBlock
           have h1 : (4 * k + 2 + 2 * ((4 * k + (j + 1)) / 4)) % 3 = (2 + 2 * ((j + 1) / 4)) % 3 := by omega
           have h2 : (4 * k + (j + 1)) % 4 = (j + 1) % 4 := by omega
           rw [h1, h2]
-        · rw [if_neg (by omega), if_neg h4]
+        · rw [ifNo, if_neg h4]
           unfold bg110
           have h1 : (4 * k + (j + 1) + (4 * k + 2 + 2 * (8 * k + r + 3))) % 3 =
               (j + 1 + (2 * r + 2) % 3) % 3 := by omega
@@ -2240,12 +2246,12 @@ lemma a_eq_3_of_ge_17 {n : ℕ} (hn : 17 ≤ n) : a n = 3 := by
           patchAt (baseBit B t (t + 2 * n)) (4 * B - 4) ov 0 = leftBlock t 0 := by
         intro t ov hov
         rw [patchAt_outside _ _ _ _ (fun p hp => by have := hov p hp; omega)]
-        unfold baseBit; rw [if_pos (by omega)]
+        unfold baseBit; rw [ifYes]
       have h1 : ∀ (t : ℕ) (ov : List (ℕ × Bool)), (∀ q ∈ ov, 1 ≤ q.1) →
           patchAt (baseBit B t (t + 2 * n)) (4 * B - 4) ov 1 = leftBlock t 1 := by
         intro t ov hov
         rw [patchAt_outside _ _ _ _ (fun p hp => by have := hov p hp; omega)]
-        unfold baseBit; rw [if_pos (by omega)]
+        unfold baseBit; rw [ifYes]
       have hdist : ∀ (t : ℕ), (leftBlock (t + 1) 0 ≠ leftBlock t 0 ∨ leftBlock (t + 1) 1 ≠ leftBlock t 1) ∧
           (leftBlock (t + 2) 0 ≠ leftBlock t 0 ∨ leftBlock (t + 2) 1 ≠ leftBlock t 1) := by
         intro t
@@ -2299,7 +2305,7 @@ lemma a_eq_3_of_ge_17 {n : ℕ} (hn : 17 ≤ n) : a n = 3 := by
       intro i hi
       by_cases hlt : i < 4 * k
       · have hL : preBit n (4 * k + 2) i = leftBlock (4 * k + 2) i := by
-          unfold preBit leftCone; rw [if_pos (by omega), if_pos (by omega)]
+          unfold preBit leftCone; rw [ifYes, ifYes]
         have hR : patchAt (baseBit k (4 * k + 2) (4 * k + 2 + 2 * n)) (4 * k - 4) [(4, false), (7, false)] i =
             leftBlock (4 * k + 2) i := by
           rw [patchAt_outside _ _ _ _ (by intro p hp; simp at hp; rcases hp with rfl | rfl <;> omega)]
@@ -2308,58 +2314,58 @@ lemma a_eq_3_of_ge_17 {n : ℕ} (hn : 17 ≤ n) : a n = 3 := by
       · by_cases hi0 : i = 4 * k
         · subst hi0
           have hL : preBit n (4 * k + 2) (4 * k) = false := by
-            unfold preBit leftCone; rw [if_pos (by omega), if_neg (by omega)]
+            unfold preBit leftCone; rw [ifYes, ifNo]
             have a1 : (4 * k + 2) % 4 = 2 := by omega
             have a2 : (4 * k) % 4 = 0 := by omega
             rw [a1, a2]; rfl
           have hR : patchAt (baseBit k (4 * k + 2) (4 * k + 2 + 2 * n)) (4 * k - 4) [(4, false), (7, false)] (4 * k) = false := by
-            unfold patchAt; rw [if_pos (by omega)]
+            unfold patchAt; rw [ifYes]
           rw [hL, hR]
         · by_cases hi1 : i = 4 * k + 1
           · subst hi1
             have hL : preBit n (4 * k + 2) (4 * k + 1) = false := by
-              unfold preBit leftCone; rw [if_pos (by omega), if_neg (by omega)]
+              unfold preBit leftCone; rw [ifYes, ifNo]
               have a1 : (4 * k + 2) % 4 = 2 := by omega
               have a2 : (4 * k + 1) % 4 = 1 := by omega
               rw [a1, a2]; rfl
             have hR : patchAt (baseBit k (4 * k + 2) (4 * k + 2 + 2 * n)) (4 * k - 4) [(4, false), (7, false)] (4 * k + 1) = false := by
               rw [patchAt_outside _ _ _ _ (by intro p hp; simp at hp; rcases hp with rfl | rfl <;> omega)]
-              unfold baseBit; rw [if_neg (by omega)]
+              unfold baseBit; rw [ifNo]
               exact bg110_eq_false (by omega)
             rw [hL, hR]
           · by_cases hi2 : i = 4 * k + 2
             · subst hi2
               have hL : preBit n (4 * k + 2) (4 * k + 2) = true := by
-                unfold preBit leftCone; rw [if_pos (by omega), if_neg (by omega)]
+                unfold preBit leftCone; rw [ifYes, ifNo]
                 have a1 : (4 * k + 2) % 4 = 2 := by omega
                 rw [a1]; rfl
               have hR : patchAt (baseBit k (4 * k + 2) (4 * k + 2 + 2 * n)) (4 * k - 4) [(4, false), (7, false)] (4 * k + 2) = true := by
                 rw [patchAt_outside _ _ _ _ (by intro p hp; simp at hp; rcases hp with rfl | rfl <;> omega)]
-                unfold baseBit; rw [if_neg (by omega)]
+                unfold baseBit; rw [ifNo]
                 exact bg110_eq_true (by omega)
               rw [hL, hR]
             · by_cases hi3 : i = 4 * k + 3
               · subst hi3
                 have hL : preBit n (4 * k + 2) (4 * k + 3) = false := by
-                  unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+                  unfold preBit; rw [ifNo, ifNo]
                 have hR : patchAt (baseBit k (4 * k + 2) (4 * k + 2 + 2 * n)) (4 * k - 4) [(4, false), (7, false)] (4 * k + 3) = false := by
-                  simp only [patchAt]; rw [if_neg (by omega), if_pos (by omega)]
+                  simp only [patchAt]; rw [ifNo, ifYes]
                 rw [hL, hR]
               · by_cases hi4 : i = 4 * k + 4
                 · subst hi4
                   have hL : preBit n (4 * k + 2) (4 * k + 4) = false := by
-                    unfold preBit; rw [if_neg (by omega), if_neg (by omega)]
+                    unfold preBit; rw [ifNo, ifNo]
                   have hR : patchAt (baseBit k (4 * k + 2) (4 * k + 2 + 2 * n)) (4 * k - 4) [(4, false), (7, false)] (4 * k + 4) = false := by
                     rw [patchAt_outside _ _ _ _ (by intro p hp; simp at hp; rcases hp with rfl | rfl <;> omega)]
-                    unfold baseBit; rw [if_neg (by omega)]
+                    unfold baseBit; rw [ifNo]
                     exact bg110_eq_false (by omega)
                   rw [hL, hR]
                 · have hL : preBit n (4 * k + 2) i = bg110 (4 * k + 2 + 2 * n) i := by
-                    unfold preBit; rw [if_neg (by omega), if_pos (by omega)]
+                    unfold preBit; rw [ifNo, ifYes]
                   have hR : patchAt (baseBit k (4 * k + 2) (4 * k + 2 + 2 * n)) (4 * k - 4) [(4, false), (7, false)] i =
                       bg110 (4 * k + 2 + 2 * n) i := by
                     rw [patchAt_outside _ _ _ _ (by intro p hp; simp at hp; rcases hp with rfl | rfl <;> omega)]
-                    unfold baseBit; rw [if_neg (by omega)]
+                    unfold baseBit; rw [ifNo]
                   rw [hL, hR]
     have h1 := step_seam_apply_gen (t' := 4 * k + 3) (lo := 3) (hi := 9) (tb := 0) (pb := 0) (ov2 := [(4, true), (7, true)])
       (by omega) (by omega) (by omega) (by simp) (by simp) (by decide) (by omega) (by decide) (by decide)
@@ -2379,12 +2385,12 @@ lemma a_eq_3_of_ge_17 {n : ℕ} (hn : 17 ≤ n) : a n = 3 := by
       simp only [patchAt, baseBit, wallBit]
       by_cases hi4 : i = 4 * k
       · subst hi4
-        rw [if_pos (by omega), if_neg (by omega), if_pos (by omega)]
+        rw [ifYes, ifNo, ifYes]
         exact (bg110_eq_true (by omega)).symm
-      · rw [if_neg (by omega)]
+      · rw [ifNo]
         by_cases hlt : i < 4 * k
         · rw [if_pos hlt, if_pos hlt]
-        · rw [if_neg hlt, if_neg hlt, if_neg (by omega)]
+        · rw [if_neg hlt, if_neg hlt, ifNo]
     obtain ⟨T, hT, hTm⟩ := wallBit_reach_end (n := n) (B := k) (by omega) (by omega) (fun t => by omega)
       (4 * k + 9) (4 * k + 1) (4 * k + 6) (by omega) (by omega) (by omega) (by omega) hw
     exact absorb_cycle_r7_9_12 (by omega) (by omega) hT (fun t => by omega) hTm
@@ -2413,15 +2419,15 @@ lemma a_eq_3_of_ge_17 {n : ℕ} (hn : 17 ≤ n) : a n = 3 := by
       simp only [patchAt, baseBit, wallBit]
       by_cases hi4 : i = 4 * (k + 1)
       · subst hi4
-        rw [if_pos (by omega), if_neg (by omega), if_pos (by omega)]
+        rw [ifYes, ifNo, ifYes]
         exact (bg110_eq_false (by omega)).symm
-      · rw [if_neg (by omega)]
+      · rw [ifNo]
         by_cases hlt : i < 4 * (k + 1)
         · rw [if_pos hlt, if_pos hlt]
-        · rw [if_neg hlt, if_neg hlt, if_neg (by omega)]
+        · rw [if_neg hlt, if_neg hlt, ifNo]
     have hw1 := matches_step (by omega) hw0
       (wallBit_step (by omega) (by omega) (by omega) (by omega) (fun _ => by omega) (by omega) rfl (Or.inr (by omega)))
-    rw [← rowM_succ, if_neg (by omega)] at hw1
+    rw [← rowM_succ, ifNo] at hw1
     have hw1' : Matches n (rowM n (4 * k + 4)) (wallBit (k + 1) (4 * (k + 1) + 1) (4 * k + 4) (4 * k + 4 + 2 * n)) := by
       refine matches_congr hw1 ?_; intro i _
       have : 4 * k + 3 + 2 * n + 1 = 4 * k + 4 + 2 * n := by omega
@@ -2498,18 +2504,18 @@ lemma a_eq_3_of_ge_17 {n : ℕ} (hn : 17 ≤ n) : a n = 3 := by
       intro i hi
       simp only [patchAt, baseBit, wall2Bit]
       by_cases hi4 : i = 4 * (k + 1)
-      · subst hi4; rw [if_pos (by omega), if_neg (by omega), if_pos (by omega)]
+      · subst hi4; rw [ifYes, ifNo, ifYes]
         exact (bg110_eq_false (by omega)).symm
       · by_cases hi5 : i = 4 * (k + 1) + 1
-        · subst hi5; rw [if_neg (by omega), if_pos (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+        · subst hi5; rw [ifNo, ifYes, ifNo, ifNo, ifYes]
           exact (bg110_eq_false (by omega)).symm
         · by_cases hi6 : i = 4 * (k + 1) + 2
-          · subst hi6; rw [if_neg (by omega), if_neg (by omega), if_pos (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+          · subst hi6; rw [ifNo, ifNo, ifYes, ifNo, ifNo, ifYes]
             exact (bg110_eq_true (by omega)).symm
-          · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+          · rw [ifNo, ifNo, ifNo]
             by_cases hlt : i < 4 * (k + 1)
             · rw [if_pos hlt, if_pos hlt]
-            · rw [if_neg hlt, if_neg hlt, if_neg (by omega), if_neg (by omega)]
+            · rw [if_neg hlt, if_neg hlt, ifNo, ifNo]
     obtain ⟨T, hT, hm0⟩ := wall2Bit_reach_end (n := n) (B := k + 1) (by omega) (by omega) (fun t => by omega)
       (4 * k + 9) (4 * (k + 1) + 1) (4 * k + 6) (by omega) (by omega) (by omega) (by omega) (by omega) hw
     have s1 := step_wrap_apply_gen (t' := T + 1) (W := 7) (tm := 2) (pn := 1) (ovL2 := []) (ovR2 := [(2, false)])
@@ -2629,9 +2635,9 @@ lemma gf_identity :
   · interval_cases n <;>
       simp [a_0, a_1, a_2, a_3, a_4, a_5, a_6, a_7, a_8, a_9, a_10, a_11, a_12, a_13,
         a_14, a_15, a_16, a_eq_3_of_ge_17]
-  · rw [if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-      if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-      if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  · rw [ifYes, ifNo, ifNo, ifNo,
+      ifNo, ifNo, ifNo, ifNo,
+      ifNo, ifNo, ifNo, ifNo]
     rw [recurrence n (by omega)]
     simp
 
