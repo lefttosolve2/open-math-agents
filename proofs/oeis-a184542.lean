@@ -247,101 +247,42 @@ theorem sum_clsf (f : R → ℕ) (hf : ∀ t, f t < 14) (g : ℕ → ℕ) (P : R
 /-- The lines, numbered by their base-2 digits. -/
 abbrev E : R ≃ Fin (2 ^ 5) := finFunctionFinEquiv
 
-theorem cntN_0 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 0 → ∀ c < 14,
+def cntAt (k : ℕ) (h : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = k → ∀ c < 14,
     (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
       (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+      Mt (cls2 (E.symm a) (E.symm b)) c := by decide +kernel) := h
 
-theorem cntN_1 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 1 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_0 := cntAt 0
 
-theorem cntN_2 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 2 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_1 := cntAt 1
 
-theorem cntN_3 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 3 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_2 := cntAt 2
 
-theorem cntN_4 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 4 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_3 := cntAt 3
 
-theorem cntN_5 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 5 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_4 := cntAt 4
 
-theorem cntN_6 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 6 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_5 := cntAt 5
 
-theorem cntN_7 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 7 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_6 := cntAt 6
 
-theorem cntN_8 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 8 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_7 := cntAt 7
 
-theorem cntN_9 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 9 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_8 := cntAt 8
 
-theorem cntN_10 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 10 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_9 := cntAt 9
 
-theorem cntN_11 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 11 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_10 := cntAt 10
 
-theorem cntN_12 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 12 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_11 := cntAt 11
 
-theorem cntN_13 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 13 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_12 := cntAt 12
 
-theorem cntN_14 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 14 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_13 := cntAt 13
 
-theorem cntN_15 : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 = 15 → ∀ c < 14,
-    (Finset.univ.filter (fun x : Fin (2 ^ 5) => cls2 (E.symm b) (E.symm x) = c ∧
-      (ok (E.symm a) ∧ compat (E.symm a) (E.symm b) ∧ tri (E.symm a) (E.symm b) (E.symm x)))).card =
-      Mt (cls2 (E.symm a) (E.symm b)) c := by
-  decide +kernel
+def cntN_14 := cntAt 14
+
+def cntN_15 := cntAt 15
 
 theorem chunk_lt : ∀ a b : Fin (2 ^ 5), ((a : ℕ) * 32 + (b : ℕ)) / 66 < 16 := by decide +kernel
 
