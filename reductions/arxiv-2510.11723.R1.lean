@@ -210,8 +210,7 @@ theorem main : H1 → H2 → type_of% @OMA.S_arxiv_2510_11723.main := by
       (visits p q x k N r : ℝ) - N * (1 / (Q : ℝ)) := by
     dsimp only [z, f, y]
     rw [sum_sub_distrib, ← sum_filter, sum_const, sum_const, card_range,
-      nsmul_eq_mul, nsmul_eq_mul, mul_one]
-    rfl
+      nsmul_eq_mul, nsmul_eq_mul, mul_one] <;> rfl
   rw [hv] at h
   rw [Real.dist_eq]
   have hrw : (visits p q x k N r : ℝ) / N - 1 / (Q : ℝ) =
