@@ -1,14 +1,4 @@
 import OMAStatements.S_oeis_a315741
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Sigma
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Set.Card
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 namespace OeisA315741Proof
 
@@ -29,6 +19,10 @@ private def siteParams : Fin 12 → ℤ × ℤ × ℤ
   | ⟨9, _⟩ => (-3, -2, -1)
   | ⟨10, _⟩ => (-1, -1, 0)
   | ⟨11, _⟩ => (-2, -1, -1)
+
+private def c₀ (s : Fin 12) : ℤ := (siteParams s).1
+private def c₁ (s : Fin 12) : ℤ := (siteParams s).2.1
+private def c₂ (s : Fin 12) : ℤ := (siteParams s).2.2
 
 private def absI (z : ℤ) : ℤ := max z (-z)
 
@@ -132,6 +126,16 @@ private lemma adj_of_edge {x y : ℤ} {s t : Fin 12} {dx dy : ℤ}
   rw [G, SimpleGraph.fromRel_adj]
   exact ⟨hne.symm, Or.inr ⟨(s, t, dx, dy), he, rfl, rfl, rfl, rfl⟩⟩
 
+private lemma ne_of_three {x y : ℤ} {s t : Fin 12} {dx dy : ℤ}
+    (h : t ≠ s ∨ dx ≠ 0 ∨ dy ≠ 0) :
+    (x, y, s) ≠ (x + dx, y + dy, t) := by
+  rintro hxy
+  simp only [Prod.mk.injEq] at hxy
+  rcases h with ht | hdx | hdy
+  · exact ht hxy.2.2.symm
+  · omega
+  · omega
+
 private def upEdges : Fin 12 → (ℤ × ℤ × Fin 12) × (ℤ × ℤ × Fin 12)
   | ⟨0, _⟩ => ((0, -1, 1), (0, -1, 1))
   | ⟨1, _⟩ => ((0, 0, 2), (0, 0, 2))
@@ -181,60 +185,60 @@ private lemma dn_in_E : ∀ s : Fin 12,
   decide
 
 private lemma site_cone_pos (x y : ℤ) (s : Fin 12)
-    (h0 : 0 < 12 * y + (siteParams s).1) :
-    (x + 8 * y + (siteParams s).2.1) + (-x + 7 * y + (siteParams s).2.2) ≤ 2 * (12 * y + (siteParams s).1) ∧
-    0 < (x + 8 * y + (siteParams s).2.1) + (-x + 7 * y + (siteParams s).2.2) := by
-  fin_cases s <;> dsimp only [siteParams] at h0 ⊢ <;> omega
+    (h0 : 0 < 12 * y + c₀ s) :
+    (x + 8 * y + c₁ s) + (-x + 7 * y + c₂ s) ≤ 2 * (12 * y + c₀ s) ∧
+    0 < (x + 8 * y + c₁ s) + (-x + 7 * y + c₂ s) := by
+  fin_cases s <;> dsimp only [c₀, c₁, c₂, siteParams] at h0 ⊢ <;> omega
 
 private lemma site_cone_neg (x y : ℤ) (s : Fin 12)
-    (h0 : 12 * y + (siteParams s).1 < 0) :
-    2 * (12 * y + (siteParams s).1) ≤ (x + 8 * y + (siteParams s).2.1) + (-x + 7 * y + (siteParams s).2.2) ∧
-    (x + 8 * y + (siteParams s).2.1) + (-x + 7 * y + (siteParams s).2.2) < 0 := by
-  fin_cases s <;> dsimp only [siteParams] at h0 ⊢ <;> omega
+    (h0 : 12 * y + c₀ s < 0) :
+    2 * (12 * y + c₀ s) ≤ (x + 8 * y + c₁ s) + (-x + 7 * y + c₂ s) ∧
+    (x + 8 * y + c₁ s) + (-x + 7 * y + c₂ s) < 0 := by
+  fin_cases s <;> dsimp only [c₀, c₁, c₂, siteParams] at h0 ⊢ <;> omega
 
 private lemma up_step1_lt (x y : ℤ) (s : Fin 12)
-    (h0 : 0 < 12 * y + (siteParams s).1)
-    (h1 : x + 8 * y + (siteParams s).2.1 ≤ 12 * y + (siteParams s).1)
-    (h2 : -x + 7 * y + (siteParams s).2.2 ≤ 12 * y + (siteParams s).1)
-    (h12 : -x + 7 * y + (siteParams s).2.2 ≤ x + 8 * y + (siteParams s).2.1) :
+    (h0 : 0 < 12 * y + c₀ s)
+    (h1 : x + 8 * y + c₁ s ≤ 12 * y + c₀ s)
+    (h2 : -x + 7 * y + c₂ s ≤ 12 * y + c₀ s)
+    (h12 : -x + 7 * y + c₂ s ≤ x + 8 * y + c₁ s) :
     let u := (upEdges s).1
     fdist (x + u.1, y + u.2.1, u.2.2) < fdist (x, y, s) := by
   have hgf := fdist_ge_forms x y s
   dsimp only [fdist, absI] at hgf ⊢
-  fin_cases s <;> simp only [upEdges, siteParams, max_lt_iff] at h0 h1 h2 h12 hgf ⊢ <;> omega
+  fin_cases s <;> simp only [upEdges, siteParams, c₀, c₁, c₂, max_lt_iff] at h0 h1 h2 h12 hgf ⊢ <;> omega
 
 private lemma up_step2_lt (x y : ℤ) (s : Fin 12)
-    (h0 : 0 < 12 * y + (siteParams s).1)
-    (h1 : x + 8 * y + (siteParams s).2.1 ≤ 12 * y + (siteParams s).1)
-    (h2 : -x + 7 * y + (siteParams s).2.2 ≤ 12 * y + (siteParams s).1)
-    (h12 : x + 8 * y + (siteParams s).2.1 < -x + 7 * y + (siteParams s).2.2) :
+    (h0 : 0 < 12 * y + c₀ s)
+    (h1 : x + 8 * y + c₁ s ≤ 12 * y + c₀ s)
+    (h2 : -x + 7 * y + c₂ s ≤ 12 * y + c₀ s)
+    (h12 : x + 8 * y + c₁ s < -x + 7 * y + c₂ s) :
     let u := (upEdges s).2
     fdist (x + u.1, y + u.2.1, u.2.2) < fdist (x, y, s) := by
   have hgf := fdist_ge_forms x y s
   dsimp only [fdist, absI] at hgf ⊢
-  fin_cases s <;> simp only [upEdges, siteParams, max_lt_iff] at h0 h1 h2 h12 hgf ⊢ <;> omega
+  fin_cases s <;> simp only [upEdges, siteParams, c₀, c₁, c₂, max_lt_iff] at h0 h1 h2 h12 hgf ⊢ <;> omega
 
 private lemma dn_step1_lt (x y : ℤ) (s : Fin 12)
-    (h0 : 12 * y + (siteParams s).1 < 0)
-    (h1 : -(x + 8 * y + (siteParams s).2.1) ≤ -(12 * y + (siteParams s).1))
-    (h2 : -(-x + 7 * y + (siteParams s).2.2) ≤ -(12 * y + (siteParams s).1))
-    (h12 : -(x + 8 * y + (siteParams s).2.1) ≤ -(-x + 7 * y + (siteParams s).2.2)) :
+    (h0 : 12 * y + c₀ s < 0)
+    (h1 : -(x + 8 * y + c₁ s) ≤ -(12 * y + c₀ s))
+    (h2 : -(-x + 7 * y + c₂ s) ≤ -(12 * y + c₀ s))
+    (h12 : -(x + 8 * y + c₁ s) ≤ -(-x + 7 * y + c₂ s)) :
     let u := (dnEdges s).1
     fdist (x + u.1, y + u.2.1, u.2.2) < fdist (x, y, s) := by
   have hgf := fdist_ge_forms x y s
   dsimp only [fdist, absI] at hgf ⊢
-  fin_cases s <;> simp only [dnEdges, siteParams, max_lt_iff] at h0 h1 h2 h12 hgf ⊢ <;> omega
+  fin_cases s <;> simp only [dnEdges, siteParams, c₀, c₁, c₂, max_lt_iff] at h0 h1 h2 h12 hgf ⊢ <;> omega
 
 private lemma dn_step2_lt (x y : ℤ) (s : Fin 12)
-    (h0 : 12 * y + (siteParams s).1 < 0)
-    (h1 : -(x + 8 * y + (siteParams s).2.1) ≤ -(12 * y + (siteParams s).1))
-    (h2 : -(-x + 7 * y + (siteParams s).2.2) ≤ -(12 * y + (siteParams s).1))
-    (h12 : -(-x + 7 * y + (siteParams s).2.2) < -(x + 8 * y + (siteParams s).2.1)) :
+    (h0 : 12 * y + c₀ s < 0)
+    (h1 : -(x + 8 * y + c₁ s) ≤ -(12 * y + c₀ s))
+    (h2 : -(-x + 7 * y + c₂ s) ≤ -(12 * y + c₀ s))
+    (h12 : -(-x + 7 * y + c₂ s) < -(x + 8 * y + c₁ s)) :
     let u := (dnEdges s).2
     fdist (x + u.1, y + u.2.1, u.2.2) < fdist (x, y, s) := by
   have hgf := fdist_ge_forms x y s
   dsimp only [fdist, absI] at hgf ⊢
-  fin_cases s <;> simp only [dnEdges, siteParams, max_lt_iff] at h0 h1 h2 h12 hgf ⊢ <;> omega
+  fin_cases s <;> simp only [dnEdges, siteParams, c₀, c₁, c₂, max_lt_iff] at h0 h1 h2 h12 hgf ⊢ <;> omega
 
 private lemma exists_adj_lt (v : Vertex) (hv : 0 < fdist v) :
     ∃ w : Vertex, G.Adj w v ∧ fdist w < fdist v := by
@@ -245,71 +249,47 @@ private lemma exists_adj_lt (v : Vertex) (hv : 0 < fdist v) :
     intro h; simp only [Prod.mk.injEq] at h; omega
   have hneR : (x, y, s) ≠ (x + 1, y + 0, s) := by
     intro h; simp only [Prod.mk.injEq] at h; omega
-  by_cases hf0p : 0 < 12 * y + (siteParams s).1
+  by_cases hf0p : 0 < 12 * y + c₀ s
   · have hcone := site_cone_pos x y s hf0p
-    by_cases hL : 12 * y + (siteParams s).1 < x + 8 * y + (siteParams s).2.1
+    by_cases hL : 12 * y + c₀ s < x + 8 * y + c₁ s
     · refine ⟨(x + (-1), y + 0, s), adj_of_edge (lr_in_E s).1 hneL, ?_⟩
       simp only [fdist, absI, max_lt_iff]
-      rcases hsp : siteParams s with ⟨c0, c1, c2⟩
-      simp only [hsp] at hf0p hcone hL hgf ⊢
+      rcases hsp : siteParams s with ⟨d0, d1, d2⟩
+      simp only [hsp, c₀, c₁, c₂] at hf0p hcone hL hgf ⊢
       omega
-    · by_cases hR : 12 * y + (siteParams s).1 < -x + 7 * y + (siteParams s).2.2
+    · by_cases hR : 12 * y + c₀ s < -x + 7 * y + c₂ s
       · refine ⟨(x + 1, y + 0, s), adj_of_edge (lr_in_E s).2 hneR, ?_⟩
         simp only [fdist, absI, max_lt_iff]
-        rcases hsp : siteParams s with ⟨c0, c1, c2⟩
-        simp only [hsp] at hf0p hcone hL hR hgf ⊢
+        rcases hsp : siteParams s with ⟨d0, d1, d2⟩
+        simp only [hsp, c₀, c₁, c₂] at hf0p hcone hL hR hgf ⊢
         omega
-      · by_cases h12 : -x + 7 * y + (siteParams s).2.2 ≤ x + 8 * y + (siteParams s).2.1
+      · by_cases h12 : -x + 7 * y + c₂ s ≤ x + 8 * y + c₁ s
         · have hu := up_in_E s
-          have hne : (x, y, s) ≠ (x + (upEdges s).1.1, y + (upEdges s).1.2.1, (upEdges s).1.2.2) := by
-            intro h; simp only [Prod.mk.injEq] at h
-            rcases hu.2.2.1 with ht | hdx | hdy
-            · exact ht h.2.2.symm
-            · omega
-            · omega
-          exact ⟨_, adj_of_edge hu.1 hne, up_step1_lt x y s hf0p (by omega) (by omega) h12⟩
+          exact ⟨_, adj_of_edge hu.1 (ne_of_three hu.2.2.1), up_step1_lt x y s hf0p (by omega) (by omega) h12⟩
         · have hu := up_in_E s
-          have hne : (x, y, s) ≠ (x + (upEdges s).2.1, y + (upEdges s).2.2.1, (upEdges s).2.2.2) := by
-            intro h; simp only [Prod.mk.injEq] at h
-            rcases hu.2.2.2 with ht | hdx | hdy
-            · exact ht h.2.2.symm
-            · omega
-            · omega
-          exact ⟨_, adj_of_edge hu.2.1 hne, up_step2_lt x y s hf0p (by omega) (by omega) (by omega)⟩
-  · by_cases hf0n : 12 * y + (siteParams s).1 < 0
+          exact ⟨_, adj_of_edge hu.2.1 (ne_of_three hu.2.2.2), up_step2_lt x y s hf0p (by omega) (by omega) (by omega)⟩
+  · by_cases hf0n : 12 * y + c₀ s < 0
     · have hcone := site_cone_neg x y s hf0n
-      by_cases hR : -(12 * y + (siteParams s).1) < -(x + 8 * y + (siteParams s).2.1)
+      by_cases hR : -(12 * y + c₀ s) < -(x + 8 * y + c₁ s)
       · refine ⟨(x + 1, y + 0, s), adj_of_edge (lr_in_E s).2 hneR, ?_⟩
         simp only [fdist, absI, max_lt_iff]
-        rcases hsp : siteParams s with ⟨c0, c1, c2⟩
-        simp only [hsp] at hf0n hcone hR hgf ⊢
+        rcases hsp : siteParams s with ⟨d0, d1, d2⟩
+        simp only [hsp, c₀, c₁, c₂] at hf0n hcone hR hgf ⊢
         omega
-      · by_cases hL : -(12 * y + (siteParams s).1) < -(-x + 7 * y + (siteParams s).2.2)
+      · by_cases hL : -(12 * y + c₀ s) < -(-x + 7 * y + c₂ s)
         · refine ⟨(x + (-1), y + 0, s), adj_of_edge (lr_in_E s).1 hneL, ?_⟩
           simp only [fdist, absI, max_lt_iff]
-          rcases hsp : siteParams s with ⟨c0, c1, c2⟩
-          simp only [hsp] at hf0n hcone hR hL hgf ⊢
+          rcases hsp : siteParams s with ⟨d0, d1, d2⟩
+          simp only [hsp, c₀, c₁, c₂] at hf0n hcone hR hL hgf ⊢
           omega
-        · by_cases h12 : -(x + 8 * y + (siteParams s).2.1) ≤ -(-x + 7 * y + (siteParams s).2.2)
+        · by_cases h12 : -(x + 8 * y + c₁ s) ≤ -(-x + 7 * y + c₂ s)
           · have hd := dn_in_E s
-            have hne : (x, y, s) ≠ (x + (dnEdges s).1.1, y + (dnEdges s).1.2.1, (dnEdges s).1.2.2) := by
-              intro h; simp only [Prod.mk.injEq] at h
-              rcases hd.2.2.1 with ht | hdx | hdy
-              · exact ht h.2.2.symm
-              · omega
-              · omega
-            exact ⟨_, adj_of_edge hd.1 hne, dn_step1_lt x y s hf0n (by omega) (by omega) h12⟩
+            exact ⟨_, adj_of_edge hd.1 (ne_of_three hd.2.2.1), dn_step1_lt x y s hf0n (by omega) (by omega) h12⟩
           · have hd := dn_in_E s
-            have hne : (x, y, s) ≠ (x + (dnEdges s).2.1, y + (dnEdges s).2.2.1, (dnEdges s).2.2.2) := by
-              intro h; simp only [Prod.mk.injEq] at h
-              rcases hd.2.2.2 with ht | hdx | hdy
-              · exact ht h.2.2.symm
-              · omega
-              · omega
-            exact ⟨_, adj_of_edge hd.2.1 hne, dn_step2_lt x y s hf0n (by omega) (by omega) (by omega)⟩
-    · have hc0_eq : 12 * y + (siteParams s).1 = 0 := by omega
+            exact ⟨_, adj_of_edge hd.2.1 (ne_of_three hd.2.2.2), dn_step2_lt x y s hf0n (by omega) (by omega) (by omega)⟩
+    · have hc0_eq : 12 * y + c₀ s = 0 := by omega
       have hs0 : s = 8 ∧ y = 0 := by
-        fin_cases s <;> dsimp only [siteParams] at hc0_eq
+        fin_cases s <;> dsimp only [c₀, c₁, c₂, siteParams] at hc0_eq
         all_goals first | omega | exact ⟨rfl, by omega⟩
       rcases hs0 with ⟨rfl, rfl⟩
       have hxne : x ≠ 0 := by
@@ -318,12 +298,12 @@ private lemma exists_adj_lt (v : Vertex) (hv : 0 < fdist v) :
         omega
       by_cases hxp : x > 0
       · refine ⟨(x + (-1), 0 + 0, 8), adj_of_edge (lr_in_E 8).1 hneL, ?_⟩
-        simp only [fdist, absI, siteParams, max_lt_iff] at hv ⊢
-        dsimp only [siteParams] at hgf
+        simp only [fdist, absI, siteParams, c₀, c₁, c₂, max_lt_iff] at hv ⊢
+        dsimp only [c₀, c₁, c₂, siteParams] at hgf
         omega
       · refine ⟨(x + 1, 0 + 0, 8), adj_of_edge (lr_in_E 8).2 hneR, ?_⟩
-        simp only [fdist, absI, siteParams, max_lt_iff] at hv ⊢
-        dsimp only [siteParams] at hgf
+        simp only [fdist, absI, siteParams, c₀, c₁, c₂, max_lt_iff] at hv ⊢
+        dsimp only [c₀, c₁, c₂, siteParams] at hgf
         omega
 
 private lemma exists_walk_le_aux (k : ℕ) :
@@ -374,7 +354,7 @@ private lemma fdist_le_iff_bounds (s : Fin 12) (n : ℕ) (x y : ℤ) :
     fdist (x, y, s) ≤ (n : ℤ) ↔
       (yLow s n ≤ y ∧ y ≤ yHigh s n) ∧ (-vBound s n y ≤ x ∧ x ≤ uBound s n y) := by
   simp only [fdist, absI, yLow, yHigh, uBound, vBound, max_le_iff, le_min_iff, neg_le]
-  fin_cases s <;> dsimp only [siteParams] <;> omega
+  fin_cases s <;> dsimp only [c₀, c₁, c₂, siteParams] <;> omega
 
 private noncomputable def siteSlice (s : Fin 12) (n : ℕ) : Finset Vertex :=
   ((Finset.Icc (yLow s n) (yHigh s n)).sigma (fun y =>
@@ -496,23 +476,21 @@ private lemma twice_card_siteSlice_eq (s : Fin 12) (n : ℕ) :
   rw [sum_Icc_split (yLow s n) (yBreak s) (yHigh s n) hord1 hord2, mul_add]
   have hp1 : ∑ y ∈ Finset.Icc (yLow s n) (yBreak s), (uBound s n y + vBound s n y + 1) =
       ∑ y ∈ Finset.Icc (yLow s n) (yBreak s),
-        ((2 * (n : ℤ) + (siteParams s).2.1 + (siteParams s).2.2 + 1) + 15 * y) := by
+        ((2 * (n : ℤ) + c₁ s + c₂ s + 1) + 15 * y) := by
     refine Finset.sum_congr rfl fun y hy => ?_
     rw [Finset.mem_Icc] at hy
-    fin_cases s <;> dsimp [uBound, vBound, yBreak, siteParams] at hy ⊢ <;> omega
+    fin_cases s <;> dsimp [uBound, vBound, yBreak, c₁, c₂, siteParams] at hy ⊢ <;> omega
   have hp2 : ∑ y ∈ Finset.Icc (yBreak s + 1) (yHigh s n), (uBound s n y + vBound s n y + 1) =
       ∑ y ∈ Finset.Icc (yBreak s + 1) (yHigh s n),
-        ((2 * (n : ℤ) - (siteParams s).2.1 - (siteParams s).2.2 + 1) + (-15) * y) := by
+        ((2 * (n : ℤ) - c₁ s - c₂ s + 1) + (-15) * y) := by
     refine Finset.sum_congr rfl fun y hy => ?_
     rw [Finset.mem_Icc] at hy
-    fin_cases s <;> dsimp [uBound, vBound, yBreak, siteParams] at hy ⊢ <;> omega
+    fin_cases s <;> dsimp [uBound, vBound, yBreak, c₁, c₂, siteParams] at hy ⊢ <;> omega
   rw [hp1, hp2, twice_sum_Icc_linear _ _ _ _ hord1, twice_sum_Icc_linear _ _ _ _ (by omega)]
   rfl
 
-private def ballB (r : ℕ) : ℤ :=
-  match r with
-  | 0 => 33 | 1 => 99 | 2 => 165 | 3 => 231 | 4 => 297 | 5 => 363 | 6 => 429 | 7 => 495 | 8 => 561 | 9 => 627 | 10 => 693 | 11 => 759
-  | _ => 0
+private def ballB (r : ℕ) : ℤ := 33 + 66 * r
+
 
 private def ballC (r : ℕ) : ℤ :=
   match r with
@@ -750,19 +728,9 @@ private lemma gf_proof :
   · have hgt : 8 < n := by omega
     have hrecQ : (a n : ℚ) = 2 * (a (n - 1) : ℚ) - (a (n - 2) : ℚ) - (a (n - 6) : ℚ) + 2 * (a (n - 7) : ℚ) - (a (n - 8) : ℚ) := by
       exact_mod_cast a_rec n hgt
-    have hn0 : n ≠ 0 := by omega
-    have hn1 : n ≠ 1 := by omega
-    have hn2 : n ≠ 2 := by omega
-    have hn4 : n ≠ 4 := by omega
-    have hn6 : n ≠ 6 := by omega
-    have hn7 : n ≠ 7 := by omega
-    have hn8 : n ≠ 8 := by omega
-    have hl1 : 1 ≤ n := by omega
-    have hl2 : 2 ≤ n := by omega
-    have hl6 : 6 ≤ n := by omega
-    have hl7 : 7 ≤ n := by omega
-    have hl8 : 8 ≤ n := by omega
-    simp only [hn0, hn1, hn2, hn4, hn6, hn7, hn8, hl1, hl2, hl6, hl7, hl8, ↓reduceIte]
+    simp only [show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 4 by omega,
+      show n ≠ 6 by omega, show n ≠ 7 by omega, show n ≠ 8 by omega, show 1 ≤ n by omega,
+      show 2 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega, show 8 ≤ n by omega, ↓reduceIte]
     linarith
 
 theorem main_proof :
