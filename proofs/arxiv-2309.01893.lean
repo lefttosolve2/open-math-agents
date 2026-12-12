@@ -14,11 +14,9 @@ theorem inc_case (f : ℝ × ℝ → ℝ) (g₁ g₂ : ℝ → ℝ) (x₁ x₂ y
   have hyr : y₂ ∈ Icc y₁ y₂ := right_mem_Icc.2 hy
   have hxl : x₁ ∈ Icc x₁ x₂ := left_mem_Icc.2 hx
   have hxr : x₂ ∈ Icc x₁ x₂ := right_mem_Icc.2 hx
-  have mem1 : ∀ y : Icc y₁ y₂, g₁ y ∈ Icc (g₁ y₁) (g₁ y₂) := fun y =>
-    ⟨hm1.monotoneOn hyl y.2 y.2.1, hm1.monotoneOn y.2 hyr y.2.2⟩
-  have mem2 : ∀ x : Icc x₁ x₂, g₂ x ∈ Icc (g₁ y₁) (g₁ y₂) := fun x => by
-    rw [e1, e2]
-    exact ⟨hm2.monotoneOn hxl x.2 x.2.1, hm2.monotoneOn x.2 hxr x.2.2⟩
+  have mem1 (y : Icc y₁ y₂) := hm1.monotoneOn.mapsTo_Icc y.2
+  have mem2 (x : Icc x₁ x₂) : g₂ x ∈ Icc (g₁ y₁) (g₁ y₂) := by
+    simpa only [e1, e2] using hm2.monotoneOn.mapsTo_Icc x.2
   let F1 : Icc y₁ y₂ → Icc (g₁ y₁) (g₁ y₂) := fun y => ⟨g₁ y, mem1 y⟩
   let F2 : Icc x₁ x₂ → Icc (g₁ y₁) (g₁ y₂) := fun x => ⟨g₂ x, mem2 x⟩
   have sm1 : StrictMono F1 := fun a b hab => hm1 a.2 b.2 hab
@@ -43,14 +41,8 @@ theorem inc_case (f : ℝ × ℝ → ℝ) (g₁ g₂ : ℝ → ℝ) (x₁ x₂ y
     exact congrArg Subtype.val this
   let a : Icc x₁ x₂ := ⟨x₁, hxl⟩
   let b : Icc x₁ x₂ := ⟨x₂, hxr⟩
-  have Ha : H a = ⟨y₁, hyl⟩ := by
-    have : G2 a = G1 ⟨y₁, hyl⟩ := Subtype.ext e1.symm
-    show G1.symm (G2 a) = _
-    rw [this, OrderIso.symm_apply_apply]
-  have Hb : H b = ⟨y₂, hyr⟩ := by
-    have : G2 b = G1 ⟨y₂, hyr⟩ := Subtype.ext e2.symm
-    show G1.symm (G2 b) = _
-    rw [this, OrderIso.symm_apply_apply]
+  have Ha : H a = ⟨y₁, hyl⟩ := G1.injective (Subtype.ext ((HG a).trans e1.symm))
+  have Hb : H b = ⟨y₂, hyr⟩ := G1.injective (Subtype.ext ((HG b).trans e2.symm))
   let φ : Icc x₁ x₂ → ℝ := fun t => f ((t : ℝ), ((H t) : ℝ))
   have φc : Continuous φ :=
     hf.comp (continuous_subtype_val.prodMk (continuous_subtype_val.comp Hc))
@@ -93,34 +85,22 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2309_01893.main := by
   have hxr : x₂ ∈ Icc x₁ x₂ := right_mem_Icc.2 hx
   rcases hm1 with hm1 | hm1 <;> rcases hm2 with hm2 | hm2
   · exact inc_case f g₁ g₂ x₁ x₂ y₁ y₂ hx hy hf hc1 hc2 hm1 hm2 e1 e2 hs
-  · exfalso
-    rcases eq_or_lt_of_le hx with hxe | hxlt
-    · subst hxe
-      rcases eq_or_lt_of_le hy with hye | hylt
-      · subst hye
-        nlinarith [mul_self_nonneg (f (x₁, y₁))]
-      · have := hm1 hyl hyr hylt
-        linarith
-    · have h2 := hm2 hxl hxr hxlt
-      rcases eq_or_lt_of_le hy with hye | hylt
-      · subst hye
-        linarith
-      · have := hm1 hyl hyr hylt
-        linarith
-  · exfalso
-    rcases eq_or_lt_of_le hx with hxe | hxlt
-    · subst hxe
-      rcases eq_or_lt_of_le hy with hye | hylt
-      · subst hye
-        nlinarith [mul_self_nonneg (f (x₁, y₁))]
-      · have := hm1 hyl hyr hylt
-        linarith
-    · have h2 := hm2 hxl hxr hxlt
-      rcases eq_or_lt_of_le hy with hye | hylt
-      · subst hye
-        linarith
-      · have := hm1 hyl hyr hylt
-        linarith
+  rotate_left 2
   · obtain ⟨x, hx', y, hy', h1, h2⟩ := inc_case f (fun y => -g₁ y) (fun x => -g₂ x)
       x₁ x₂ y₁ y₂ hx hy hf hc1.neg hc2.neg hm1.neg hm2.neg (by simp [e1]) (by simp [e2]) hs
     exact ⟨x, hx', y, hy', h1, by linarith⟩
+  all_goals
+    exfalso
+    rcases eq_or_lt_of_le hx with hxe | hxlt <;> rcases eq_or_lt_of_le hy with hye | hylt
+    · subst hxe
+      subst hye
+      nlinarith [mul_self_nonneg (f (x₁, y₁))]
+    · subst hxe
+      have := hm1 hyl hyr hylt
+      linarith
+    · subst hye
+      have := hm2 hxl hxr hxlt
+      linarith
+    · have := hm1 hyl hyr hylt
+      have := hm2 hxl hxr hxlt
+      linarith
