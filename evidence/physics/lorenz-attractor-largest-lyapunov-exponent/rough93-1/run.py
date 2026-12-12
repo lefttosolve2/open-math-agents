@@ -6457,6 +6457,24 @@ def certify_ulam_and_lyapunov(rib, core, ly):
     lam_hi = iv.up(lam0 + iv.up(num_hi / I_tau_lo)) if num_hi >= 0.0 else lam0
     lam_lo = iv.down(lam0 + iv.down(num_lo / I_tau_lo)) if num_lo <= 0.0 else lam0
 
+    # Reuse the same certified density and return-time bounds. The midpoint
+    # between the first residual center and either bound merely proposes a
+    # new center; every residual estimate below remains outward rounded.
+    center_lo = 0.5 * (lam0 + lam_lo)
+    center_hi = 0.5 * (lam0 + lam_hi)
+    test_lo = iv.down(phi_lo_b - iv.up(center_lo * tau_hi_b))
+    test_hi = iv.up(phi_hi_b - iv.down(center_hi * tau_lo_b))
+    lo_l, _, lo_osc, lo_rem = _run_iv_adjoint(test_lo, k_steps=60)
+    _, hi_h, hi_osc, hi_rem = _run_iv_adjoint(test_hi, k_steps=60)
+    lo_err = iv.up(lo_rem + iv.up(lo_osc * delta_1_cert))
+    hi_err = iv.up(hi_rem + iv.up(hi_osc * delta_1_cert))
+    lo_num = iv.down(iv.down(lo_l - lo_err) - iv.up(center_lo * T_tau_cert))
+    hi_num = iv.up(iv.up(hi_h + hi_err) + T_phi_cert)
+    lo_new = iv.down(center_lo + iv.down(lo_num / I_tau_lo)) if lo_num <= 0.0 else center_lo
+    hi_new = iv.up(center_hi + iv.up(hi_num / I_tau_lo)) if hi_num >= 0.0 else center_hi
+    lam_lo = max(lam_lo, lo_new)
+    lam_hi = min(lam_hi, hi_new)
+
     return {
         "lam_lo": lam_lo, "lam_hi": lam_hi, "width": lam_hi - lam_lo, "lam0": lam0,
         "Var_cert": V_cur, "I_tau_lo": I_tau_lo, "num_lo": num_lo, "num_hi": num_hi,
