@@ -1,0 +1,22 @@
+{
+  "id": "kpz-fixed-point-uniqueness-remark-4-12",
+  "title": "KPZ fixed-point uniqueness under the 2021 axioms",
+  "statement": "Is the KPZ fixed point unique in law among nonzero space-time fields indexed by initial profiles in the class UC of Matetski, Quastel and Remenik (2021), subject to their locality condition (4.11) and exactly the distributional symmetries in Theorem 4.5(i), (iii) and (iv)? These are 1:2:3 scaling, skew time reversibility and spatial stationarity. Locality compares the finite-dimensional distribution functions from initial profiles agreeing in neighborhoods of all the observation points, requiring their difference to be $o(t)$ as $t$ decreases to zero. The target is the uniqueness sentence of Remark 4.12, not its separate universality assertion or a later strengthened formulation.",
+  "why_open": "Remark 4.12 of the 2021 paper states the original uniqueness conjecture. Ábel Czupor’s manuscript supplies explicit counterexamples to that wording, with a pinned Lean build; specialist adjudication is pending. This proposes a record of the historical statement and the claimed disproof, not a fresh unsolved problem or a claim about any strengthened version.",
+  "references": [
+    "https://intlpress.com/site/pub/files/_fulltext/journals/acta/2021/0227/0001/ACTA-2021-0227-0001-a003.pdf",
+    "https://czupor.me/research/problem-449/",
+    "https://github.com/AbelCz/kpz-fixed-point-uniqueness/tree/f2898818976379b3c86f65e1a569a669d7bc6a37"
+  ],
+  "fields": [
+    "Probability",
+    "PDEs"
+  ],
+  "authors": [
+    "Konstantin Matetski",
+    "Jeremy Quastel",
+    "Daniel Remenik"
+  ],
+  "year": 2021,
+  "proposer": "AbelCz"
+}
