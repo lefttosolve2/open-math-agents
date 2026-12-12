@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_435493
 import Mathlib
+open OMA.S_mo_435493
 
 noncomputable def OMA.t : ℝ := (1 + Real.sqrt 5) / 2
 
@@ -67,29 +68,29 @@ theorem OMA.hX8 : OMA.X 8 = !₂[-OMA.t, 0, -1] := rfl
 theorem OMA.hX9 : OMA.X 9 = !₂[-OMA.t, 0, 1] := rfl
 
 theorem OMA.vel {k : ℕ} (Z : Fin k → EuclideanSpace ℝ (Fin 3)) (j : Fin k) (c : ℝ) (hc : 0 < c)
-    (hn : ‖Z (OMA.S_mo_435493.next j) - Z j‖ ^ 2 * c ^ 2 = 1) :
-    OMA.S_mo_435493.velocity Z j = c • (Z (OMA.S_mo_435493.next j) - Z j) := by
-  unfold OMA.S_mo_435493.velocity
+    (hn : ‖Z (next j) - Z j‖ ^ 2 * c ^ 2 = 1) :
+    velocity Z j = c • (Z (next j) - Z j) := by
+  unfold velocity
   congr 1
-  have h0 : 0 ≤ ‖Z (OMA.S_mo_435493.next j) - Z j‖ * c := mul_nonneg (norm_nonneg _) hc.le
-  have h1 : (‖Z (OMA.S_mo_435493.next j) - Z j‖ * c) ^ 2 = 1 := by rw [mul_pow]; exact hn
-  have h2 : ‖Z (OMA.S_mo_435493.next j) - Z j‖ * c = 1 := by
+  have h0 : 0 ≤ ‖Z (next j) - Z j‖ * c := mul_nonneg (norm_nonneg _) hc.le
+  have h1 : (‖Z (next j) - Z j‖ * c) ^ 2 = 1 := by rw [mul_pow]; exact hn
+  have h2 : ‖Z (next j) - Z j‖ * c = 1 := by
     rwa [pow_eq_one_iff_of_nonneg h0 two_ne_zero] at h1
   exact inv_eq_of_mul_eq_one_right h2
 
 theorem OMA.seg (Z : Fin 10 → EuclideanSpace ℝ (Fin 3)) (hZ : Function.Injective Z) (R : ℝ)
     (hR : ∀ m, ‖Z m‖ = R) :
-    ∀ j m : Fin 10, Z m ∉ openSegment ℝ (Z j) (Z (OMA.S_mo_435493.next j)) := by
-  have hj : ∀ j : Fin 10, j ≠ OMA.S_mo_435493.next j := by decide
+    ∀ j m : Fin 10, Z m ∉ openSegment ℝ (Z j) (Z (next j)) := by
+  have hj : ∀ j : Fin 10, j ≠ next j := by decide
   intro j m hm
   obtain ⟨a, b, ha, hb, hab, h⟩ := hm
-  have hne : Z j ≠ Z (OMA.S_mo_435493.next j) := fun h' => hj j (hZ h')
-  have := norm_combo_lt_of_ne (le_of_eq (hR j)) (le_of_eq (hR (OMA.S_mo_435493.next j))) hne ha hb hab
+  have hne : Z j ≠ Z (next j) := fun h' => hj j (hZ h')
+  have := norm_combo_lt_of_ne (le_of_eq (hR j)) (le_of_eq (hR (next j))) hne ha hb hab
   rw [h, hR m] at this
   exact lt_irrefl _ this
 
-theorem OMA.vX0 : OMA.S_mo_435493.velocity OMA.X 0 = !₂[(-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
-  have hn : OMA.S_mo_435493.next (0 : Fin 10) = 1 := by decide
+theorem OMA.vX0 : velocity OMA.X 0 = !₂[(-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
+  have hn : next (0 : Fin 10) = 1 := by decide
   rw [OMA.vel OMA.X 0 (1/2 : ℝ) (by norm_num) (by rw [hn, OMA.hX1, OMA.hX0, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ)) * OMA.t_sq)]
   rw [hn, OMA.hX1, OMA.hX0, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -97,8 +98,8 @@ theorem OMA.vX0 : OMA.S_mo_435493.velocity OMA.X 0 = !₂[(-1/2 : ℝ) + (1/2 : 
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX1 : OMA.S_mo_435493.velocity OMA.X 1 = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (1 : Fin 10) = 2 := by decide
+theorem OMA.vX1 : velocity OMA.X 1 = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
+  have hn : next (1 : Fin 10) = 2 := by decide
   rw [OMA.vel OMA.X 1 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by rw [hn, OMA.hX2, OMA.hX1, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ) + (1/2 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
   rw [hn, OMA.hX2, OMA.hX1, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -106,8 +107,8 @@ theorem OMA.vX1 : OMA.S_mo_435493.velocity OMA.X 1 = !₂[(-1/2 : ℝ), (-1/2 : 
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((-1/2 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX2 : OMA.S_mo_435493.velocity OMA.X 2 = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (2 : Fin 10) = 3 := by decide
+theorem OMA.vX2 : velocity OMA.X 2 = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
+  have hn : next (2 : Fin 10) = 3 := by decide
   rw [OMA.vel OMA.X 2 (1/2 : ℝ) (by norm_num) (by rw [hn, OMA.hX3, OMA.hX2, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ)) * OMA.t_sq)]
   rw [hn, OMA.hX3, OMA.hX2, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -115,8 +116,8 @@ theorem OMA.vX2 : OMA.S_mo_435493.velocity OMA.X 2 = !₂[(-1/2 : ℝ), (-1/2 : 
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX3 : OMA.S_mo_435493.velocity OMA.X 3 = !₂[(0 : ℝ), (-1 : ℝ), (0 : ℝ)] := by
-  have hn : OMA.S_mo_435493.next (3 : Fin 10) = 4 := by decide
+theorem OMA.vX3 : velocity OMA.X 3 = !₂[(0 : ℝ), (-1 : ℝ), (0 : ℝ)] := by
+  have hn : next (3 : Fin 10) = 4 := by decide
   rw [OMA.vel OMA.X 3 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by rw [hn, OMA.hX4, OMA.hX3, OMA.sub2, OMA.nsq]; linear_combination ((1 : ℝ) + (-1 : ℝ) * OMA.t + (1 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
   rw [hn, OMA.hX4, OMA.hX3, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -124,8 +125,8 @@ theorem OMA.vX3 : OMA.S_mo_435493.velocity OMA.X 3 = !₂[(0 : ℝ), (-1 : ℝ),
   · linear_combination ((-1 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX4 : OMA.S_mo_435493.velocity OMA.X 4 = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (4 : Fin 10) = 5 := by decide
+theorem OMA.vX4 : velocity OMA.X 4 = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
+  have hn : next (4 : Fin 10) = 5 := by decide
   rw [OMA.vel OMA.X 4 (1/2 : ℝ) (by norm_num) (by rw [hn, OMA.hX5, OMA.hX4, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ)) * OMA.t_sq)]
   rw [hn, OMA.hX5, OMA.hX4, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -133,8 +134,8 @@ theorem OMA.vX4 : OMA.S_mo_435493.velocity OMA.X 4 = !₂[(1/2 : ℝ), (-1/2 : �
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX5 : OMA.S_mo_435493.velocity OMA.X 5 = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (5 : Fin 10) = 6 := by decide
+theorem OMA.vX5 : velocity OMA.X 5 = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
+  have hn : next (5 : Fin 10) = 6 := by decide
   rw [OMA.vel OMA.X 5 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by rw [hn, OMA.hX6, OMA.hX5, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ) + (1/2 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
   rw [hn, OMA.hX6, OMA.hX5, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -142,8 +143,8 @@ theorem OMA.vX5 : OMA.S_mo_435493.velocity OMA.X 5 = !₂[(1/2 : ℝ), (-1/2 : �
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((-1/2 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX6 : OMA.S_mo_435493.velocity OMA.X 6 = !₂[(1/2 : ℝ) + (-1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
-  have hn : OMA.S_mo_435493.next (6 : Fin 10) = 7 := by decide
+theorem OMA.vX6 : velocity OMA.X 6 = !₂[(1/2 : ℝ) + (-1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
+  have hn : next (6 : Fin 10) = 7 := by decide
   rw [OMA.vel OMA.X 6 (1/2 : ℝ) (by norm_num) (by rw [hn, OMA.hX7, OMA.hX6, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ)) * OMA.t_sq)]
   rw [hn, OMA.hX7, OMA.hX6, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -151,8 +152,8 @@ theorem OMA.vX6 : OMA.S_mo_435493.velocity OMA.X 6 = !₂[(1/2 : ℝ) + (-1/2 : 
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX7 : OMA.S_mo_435493.velocity OMA.X 7 = !₂[(-1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (7 : Fin 10) = 8 := by decide
+theorem OMA.vX7 : velocity OMA.X 7 = !₂[(-1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
+  have hn : next (7 : Fin 10) = 8 := by decide
   rw [OMA.vel OMA.X 7 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by rw [hn, OMA.hX8, OMA.hX7, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ) + (1/2 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
   rw [hn, OMA.hX8, OMA.hX7, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -160,8 +161,8 @@ theorem OMA.vX7 : OMA.S_mo_435493.velocity OMA.X 7 = !₂[(-1/2 : ℝ) * OMA.t, 
   · linear_combination ((-1/2 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX8 : OMA.S_mo_435493.velocity OMA.X 8 = !₂[(0 : ℝ), (0 : ℝ), (1 : ℝ)] := by
-  have hn : OMA.S_mo_435493.next (8 : Fin 10) = 9 := by decide
+theorem OMA.vX8 : velocity OMA.X 8 = !₂[(0 : ℝ), (0 : ℝ), (1 : ℝ)] := by
+  have hn : next (8 : Fin 10) = 9 := by decide
   rw [OMA.vel OMA.X 8 (1/2 : ℝ) (by norm_num) (by rw [hn, OMA.hX9, OMA.hX8, OMA.sub2, OMA.nsq]; linear_combination ((0 : ℝ)) * OMA.t_sq)]
   rw [hn, OMA.hX9, OMA.hX8, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -169,8 +170,8 @@ theorem OMA.vX8 : OMA.S_mo_435493.velocity OMA.X 8 = !₂[(0 : ℝ), (0 : ℝ), 
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vX9 : OMA.S_mo_435493.velocity OMA.X 9 = !₂[(1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (9 : Fin 10) = 0 := by decide
+theorem OMA.vX9 : velocity OMA.X 9 = !₂[(1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
+  have hn : next (9 : Fin 10) = 0 := by decide
   rw [OMA.vel OMA.X 9 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by rw [hn, OMA.hX0, OMA.hX9, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ) + (1/2 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
   rw [hn, OMA.hX0, OMA.hX9, OMA.sub2, OMA.smul2]
   refine OMA.eq2 ?_ ?_ ?_
@@ -178,8 +179,8 @@ theorem OMA.vX9 : OMA.S_mo_435493.velocity OMA.X 9 = !₂[(1/2 : ℝ) * OMA.t, (
   · linear_combination ((-1/2 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY0 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 0 = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (0 : Fin 10) = 1 := by decide
+theorem OMA.vY0 : velocity (OMA.X ∘ OMA.sg) 0 = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
+  have hn : next (0 : Fin 10) = 1 := by decide
   have h1 : OMA.sg 1 = 5 := by decide
   have h2 : OMA.sg 0 = 0 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 0 (1/2 : ℝ) (by norm_num) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX5, OMA.hX0, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ)) * OMA.t_sq)]
@@ -189,8 +190,8 @@ theorem OMA.vY0 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 0 = !₂[(-1/2 : �
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY1 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 1 = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (1 : Fin 10) = 2 := by decide
+theorem OMA.vY1 : velocity (OMA.X ∘ OMA.sg) 1 = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
+  have hn : next (1 : Fin 10) = 2 := by decide
   have h1 : OMA.sg 2 = 8 := by decide
   have h2 : OMA.sg 1 = 5 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 1 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX8, OMA.hX5, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ) + (1/2 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
@@ -200,8 +201,8 @@ theorem OMA.vY1 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 1 = !₂[(-1/2 : �
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((-1/2 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY2 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 2 = !₂[(-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
-  have hn : OMA.S_mo_435493.next (2 : Fin 10) = 3 := by decide
+theorem OMA.vY2 : velocity (OMA.X ∘ OMA.sg) 2 = !₂[(-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
+  have hn : next (2 : Fin 10) = 3 := by decide
   have h1 : OMA.sg 3 = 3 := by decide
   have h2 : OMA.sg 2 = 8 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 2 (1/2 : ℝ) (by norm_num) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX3, OMA.hX8, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ)) * OMA.t_sq)]
@@ -211,8 +212,8 @@ theorem OMA.vY2 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 2 = !₂[(-1/2 : �
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY3 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 3 = !₂[(1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (3 : Fin 10) = 4 := by decide
+theorem OMA.vY3 : velocity (OMA.X ∘ OMA.sg) 3 = !₂[(1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
+  have hn : next (3 : Fin 10) = 4 := by decide
   have h1 : OMA.sg 4 = 6 := by decide
   have h2 : OMA.sg 3 = 3 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 3 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX6, OMA.hX3, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ) + (1/2 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
@@ -222,8 +223,8 @@ theorem OMA.vY3 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 3 = !₂[(1/2 : �
   · linear_combination ((-1/2 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY4 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 4 = !₂[(0 : ℝ), (0 : ℝ), (1 : ℝ)] := by
-  have hn : OMA.S_mo_435493.next (4 : Fin 10) = 5 := by decide
+theorem OMA.vY4 : velocity (OMA.X ∘ OMA.sg) 4 = !₂[(0 : ℝ), (0 : ℝ), (1 : ℝ)] := by
+  have hn : next (4 : Fin 10) = 5 := by decide
   have h1 : OMA.sg 5 = 1 := by decide
   have h2 : OMA.sg 4 = 6 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 4 (1/2 : ℝ) (by norm_num) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX1, OMA.hX6, OMA.sub2, OMA.nsq]; linear_combination ((0 : ℝ)) * OMA.t_sq)]
@@ -233,8 +234,8 @@ theorem OMA.vY4 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 4 = !₂[(0 : ℝ)
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY5 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 5 = !₂[(-1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (5 : Fin 10) = 6 := by decide
+theorem OMA.vY5 : velocity (OMA.X ∘ OMA.sg) 5 = !₂[(-1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
+  have hn : next (5 : Fin 10) = 6 := by decide
   have h1 : OMA.sg 6 = 4 := by decide
   have h2 : OMA.sg 5 = 1 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 5 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX4, OMA.hX1, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ) + (1/2 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
@@ -244,8 +245,8 @@ theorem OMA.vY5 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 5 = !₂[(-1/2 : �
   · linear_combination ((-1/2 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY6 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 6 = !₂[(1/2 : ℝ) + (-1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
-  have hn : OMA.S_mo_435493.next (6 : Fin 10) = 7 := by decide
+theorem OMA.vY6 : velocity (OMA.X ∘ OMA.sg) 6 = !₂[(1/2 : ℝ) + (-1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
+  have hn : next (6 : Fin 10) = 7 := by decide
   have h1 : OMA.sg 7 = 9 := by decide
   have h2 : OMA.sg 6 = 4 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 6 (1/2 : ℝ) (by norm_num) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX9, OMA.hX4, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ)) * OMA.t_sq)]
@@ -255,8 +256,8 @@ theorem OMA.vY6 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 6 = !₂[(1/2 : �
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY7 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 7 = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (7 : Fin 10) = 8 := by decide
+theorem OMA.vY7 : velocity (OMA.X ∘ OMA.sg) 7 = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
+  have hn : next (7 : Fin 10) = 8 := by decide
   have h1 : OMA.sg 8 = 2 := by decide
   have h2 : OMA.sg 7 = 9 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 7 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX2, OMA.hX9, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ) + (1/2 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
@@ -266,8 +267,8 @@ theorem OMA.vY7 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 7 = !₂[(1/2 : �
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((-1/2 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY8 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 8 = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
-  have hn : OMA.S_mo_435493.next (8 : Fin 10) = 9 := by decide
+theorem OMA.vY8 : velocity (OMA.X ∘ OMA.sg) 8 = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
+  have hn : next (8 : Fin 10) = 9 := by decide
   have h1 : OMA.sg 9 = 7 := by decide
   have h2 : OMA.sg 8 = 2 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 8 (1/2 : ℝ) (by norm_num) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX7, OMA.hX2, OMA.sub2, OMA.nsq]; linear_combination ((1/2 : ℝ)) * OMA.t_sq)]
@@ -277,8 +278,8 @@ theorem OMA.vY8 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 8 = !₂[(1/2 : �
   · linear_combination ((0 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.vY9 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 9 = !₂[(0 : ℝ), (-1 : ℝ), (0 : ℝ)] := by
-  have hn : OMA.S_mo_435493.next (9 : Fin 10) = 0 := by decide
+theorem OMA.vY9 : velocity (OMA.X ∘ OMA.sg) 9 = !₂[(0 : ℝ), (-1 : ℝ), (0 : ℝ)] := by
+  have hn : next (9 : Fin 10) = 0 := by decide
   have h1 : OMA.sg 0 = 0 := by decide
   have h2 : OMA.sg 9 = 7 := by decide
   rw [OMA.vel (OMA.X ∘ OMA.sg) 9 ((OMA.t - 1)/2) (by linarith [OMA.t_lo]) (by simp only [Function.comp_apply]; rw [hn, h1, h2, OMA.hX0, OMA.hX7, OMA.sub2, OMA.nsq]; linear_combination ((1 : ℝ) + (-1 : ℝ) * OMA.t + (1 : ℝ) * OMA.t ^ 2) * OMA.t_sq)]
@@ -288,272 +289,272 @@ theorem OMA.vY9 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 9 = !₂[(0 : ℝ)
   · linear_combination ((-1 : ℝ)) * OMA.t_sq
   · linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.tX0 : OMA.S_mo_435493.velocity OMA.X 0 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 0) := by
-  rw [show OMA.S_mo_435493.prev (0 : Fin 10) = 9 by decide, OMA.vX0, OMA.vX9]
+theorem OMA.tX0 : velocity OMA.X 0 ≠ velocity OMA.X (prev 0) := by
+  rw [show prev (0 : Fin 10) = 9 by decide, OMA.vX0, OMA.vX9]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX1 : OMA.S_mo_435493.velocity OMA.X 1 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 1) := by
-  rw [show OMA.S_mo_435493.prev (1 : Fin 10) = 0 by decide, OMA.vX1, OMA.vX0]
+theorem OMA.tX1 : velocity OMA.X 1 ≠ velocity OMA.X (prev 1) := by
+  rw [show prev (1 : Fin 10) = 0 by decide, OMA.vX1, OMA.vX0]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX2 : OMA.S_mo_435493.velocity OMA.X 2 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 2) := by
-  rw [show OMA.S_mo_435493.prev (2 : Fin 10) = 1 by decide, OMA.vX2, OMA.vX1]
+theorem OMA.tX2 : velocity OMA.X 2 ≠ velocity OMA.X (prev 2) := by
+  rw [show prev (2 : Fin 10) = 1 by decide, OMA.vX2, OMA.vX1]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX3 : OMA.S_mo_435493.velocity OMA.X 3 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 3) := by
-  rw [show OMA.S_mo_435493.prev (3 : Fin 10) = 2 by decide, OMA.vX3, OMA.vX2]
+theorem OMA.tX3 : velocity OMA.X 3 ≠ velocity OMA.X (prev 3) := by
+  rw [show prev (3 : Fin 10) = 2 by decide, OMA.vX3, OMA.vX2]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX4 : OMA.S_mo_435493.velocity OMA.X 4 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 4) := by
-  rw [show OMA.S_mo_435493.prev (4 : Fin 10) = 3 by decide, OMA.vX4, OMA.vX3]
+theorem OMA.tX4 : velocity OMA.X 4 ≠ velocity OMA.X (prev 4) := by
+  rw [show prev (4 : Fin 10) = 3 by decide, OMA.vX4, OMA.vX3]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX5 : OMA.S_mo_435493.velocity OMA.X 5 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 5) := by
-  rw [show OMA.S_mo_435493.prev (5 : Fin 10) = 4 by decide, OMA.vX5, OMA.vX4]
+theorem OMA.tX5 : velocity OMA.X 5 ≠ velocity OMA.X (prev 5) := by
+  rw [show prev (5 : Fin 10) = 4 by decide, OMA.vX5, OMA.vX4]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX6 : OMA.S_mo_435493.velocity OMA.X 6 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 6) := by
-  rw [show OMA.S_mo_435493.prev (6 : Fin 10) = 5 by decide, OMA.vX6, OMA.vX5]
+theorem OMA.tX6 : velocity OMA.X 6 ≠ velocity OMA.X (prev 6) := by
+  rw [show prev (6 : Fin 10) = 5 by decide, OMA.vX6, OMA.vX5]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX7 : OMA.S_mo_435493.velocity OMA.X 7 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 7) := by
-  rw [show OMA.S_mo_435493.prev (7 : Fin 10) = 6 by decide, OMA.vX7, OMA.vX6]
+theorem OMA.tX7 : velocity OMA.X 7 ≠ velocity OMA.X (prev 7) := by
+  rw [show prev (7 : Fin 10) = 6 by decide, OMA.vX7, OMA.vX6]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX8 : OMA.S_mo_435493.velocity OMA.X 8 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 8) := by
-  rw [show OMA.S_mo_435493.prev (8 : Fin 10) = 7 by decide, OMA.vX8, OMA.vX7]
+theorem OMA.tX8 : velocity OMA.X 8 ≠ velocity OMA.X (prev 8) := by
+  rw [show prev (8 : Fin 10) = 7 by decide, OMA.vX8, OMA.vX7]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tX9 : OMA.S_mo_435493.velocity OMA.X 9 ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev 9) := by
-  rw [show OMA.S_mo_435493.prev (9 : Fin 10) = 8 by decide, OMA.vX9, OMA.vX8]
+theorem OMA.tX9 : velocity OMA.X 9 ≠ velocity OMA.X (prev 9) := by
+  rw [show prev (9 : Fin 10) = 8 by decide, OMA.vX9, OMA.vX8]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY0 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 0 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 0) := by
-  rw [show OMA.S_mo_435493.prev (0 : Fin 10) = 9 by decide, OMA.vY0, OMA.vY9]
+theorem OMA.tY0 : velocity (OMA.X ∘ OMA.sg) 0 ≠ velocity (OMA.X ∘ OMA.sg) (prev 0) := by
+  rw [show prev (0 : Fin 10) = 9 by decide, OMA.vY0, OMA.vY9]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY1 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 1 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 1) := by
-  rw [show OMA.S_mo_435493.prev (1 : Fin 10) = 0 by decide, OMA.vY1, OMA.vY0]
+theorem OMA.tY1 : velocity (OMA.X ∘ OMA.sg) 1 ≠ velocity (OMA.X ∘ OMA.sg) (prev 1) := by
+  rw [show prev (1 : Fin 10) = 0 by decide, OMA.vY1, OMA.vY0]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY2 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 2 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 2) := by
-  rw [show OMA.S_mo_435493.prev (2 : Fin 10) = 1 by decide, OMA.vY2, OMA.vY1]
+theorem OMA.tY2 : velocity (OMA.X ∘ OMA.sg) 2 ≠ velocity (OMA.X ∘ OMA.sg) (prev 2) := by
+  rw [show prev (2 : Fin 10) = 1 by decide, OMA.vY2, OMA.vY1]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY3 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 3 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 3) := by
-  rw [show OMA.S_mo_435493.prev (3 : Fin 10) = 2 by decide, OMA.vY3, OMA.vY2]
+theorem OMA.tY3 : velocity (OMA.X ∘ OMA.sg) 3 ≠ velocity (OMA.X ∘ OMA.sg) (prev 3) := by
+  rw [show prev (3 : Fin 10) = 2 by decide, OMA.vY3, OMA.vY2]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY4 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 4 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 4) := by
-  rw [show OMA.S_mo_435493.prev (4 : Fin 10) = 3 by decide, OMA.vY4, OMA.vY3]
+theorem OMA.tY4 : velocity (OMA.X ∘ OMA.sg) 4 ≠ velocity (OMA.X ∘ OMA.sg) (prev 4) := by
+  rw [show prev (4 : Fin 10) = 3 by decide, OMA.vY4, OMA.vY3]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY5 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 5 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 5) := by
-  rw [show OMA.S_mo_435493.prev (5 : Fin 10) = 4 by decide, OMA.vY5, OMA.vY4]
+theorem OMA.tY5 : velocity (OMA.X ∘ OMA.sg) 5 ≠ velocity (OMA.X ∘ OMA.sg) (prev 5) := by
+  rw [show prev (5 : Fin 10) = 4 by decide, OMA.vY5, OMA.vY4]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY6 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 6 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 6) := by
-  rw [show OMA.S_mo_435493.prev (6 : Fin 10) = 5 by decide, OMA.vY6, OMA.vY5]
+theorem OMA.tY6 : velocity (OMA.X ∘ OMA.sg) 6 ≠ velocity (OMA.X ∘ OMA.sg) (prev 6) := by
+  rw [show prev (6 : Fin 10) = 5 by decide, OMA.vY6, OMA.vY5]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY7 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 7 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 7) := by
-  rw [show OMA.S_mo_435493.prev (7 : Fin 10) = 6 by decide, OMA.vY7, OMA.vY6]
+theorem OMA.tY7 : velocity (OMA.X ∘ OMA.sg) 7 ≠ velocity (OMA.X ∘ OMA.sg) (prev 7) := by
+  rw [show prev (7 : Fin 10) = 6 by decide, OMA.vY7, OMA.vY6]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY8 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 8 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 8) := by
-  rw [show OMA.S_mo_435493.prev (8 : Fin 10) = 7 by decide, OMA.vY8, OMA.vY7]
+theorem OMA.tY8 : velocity (OMA.X ∘ OMA.sg) 8 ≠ velocity (OMA.X ∘ OMA.sg) (prev 8) := by
+  rw [show prev (8 : Fin 10) = 7 by decide, OMA.vY8, OMA.vY7]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.tY9 : OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) 9 ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev 9) := by
-  rw [show OMA.S_mo_435493.prev (9 : Fin 10) = 8 by decide, OMA.vY9, OMA.vY8]
+theorem OMA.tY9 : velocity (OMA.X ∘ OMA.sg) 9 ≠ velocity (OMA.X ∘ OMA.sg) (prev 9) := by
+  rw [show prev (9 : Fin 10) = 8 by decide, OMA.vY9, OMA.vY8]
   intro h; obtain ⟨h1, h2, h3⟩ := OMA.inj2 h; linarith [OMA.t_lo, OMA.t_hi]
 
-theorem OMA.nm0 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 0 = OMA.S_mo_435493.normal OMA.X (OMA.sg 0) := by
-  have hp : OMA.S_mo_435493.prev (0 : Fin 10) = 9 := by decide
+theorem OMA.nm0 : normal (OMA.X ∘ OMA.sg) 0 = normal OMA.X (OMA.sg 0) := by
+  have hp : prev (0 : Fin 10) = 9 := by decide
   have hs : OMA.sg 0 = 0 := by decide
-  have hps : OMA.S_mo_435493.prev (0 : Fin 10) = 9 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (0 : Fin 10) = 9 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY0, OMA.vY9, OMA.vX0, OMA.vX9]
   have key : (!₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] : EuclideanSpace ℝ (Fin 3)) - !₂[(0 : ℝ), (-1 : ℝ), (0 : ℝ)] = !₂[(-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] - !₂[(1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an0 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 0 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 0) := by
-  have hp : OMA.S_mo_435493.prev (0 : Fin 10) = 9 := by decide
+theorem OMA.an0 : reflectionAngle (OMA.X ∘ OMA.sg) 0 = reflectionAngle OMA.X (OMA.sg 0) := by
+  have hp : prev (0 : Fin 10) = 9 := by decide
   have hs : OMA.sg 0 = 0 := by decide
-  have hps : OMA.S_mo_435493.prev (0 : Fin 10) = 9 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (0 : Fin 10) = 9 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY0, OMA.vY9, OMA.vX0, OMA.vX9, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((1/4 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm1 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 1 = OMA.S_mo_435493.normal OMA.X (OMA.sg 1) := by
-  have hp : OMA.S_mo_435493.prev (1 : Fin 10) = 0 := by decide
+theorem OMA.nm1 : normal (OMA.X ∘ OMA.sg) 1 = normal OMA.X (OMA.sg 1) := by
+  have hp : prev (1 : Fin 10) = 0 := by decide
   have hs : OMA.sg 1 = 5 := by decide
-  have hps : OMA.S_mo_435493.prev (5 : Fin 10) = 4 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (5 : Fin 10) = 4 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY1, OMA.vY0, OMA.vX5, OMA.vX4]
   have key : (!₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] : EuclideanSpace ℝ (Fin 3)) - !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] - !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an1 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 1 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 1) := by
-  have hp : OMA.S_mo_435493.prev (1 : Fin 10) = 0 := by decide
+theorem OMA.an1 : reflectionAngle (OMA.X ∘ OMA.sg) 1 = reflectionAngle OMA.X (OMA.sg 1) := by
+  have hp : prev (1 : Fin 10) = 0 := by decide
   have hs : OMA.sg 1 = 5 := by decide
-  have hps : OMA.S_mo_435493.prev (5 : Fin 10) = 4 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (5 : Fin 10) = 4 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY1, OMA.vY0, OMA.vX5, OMA.vX4, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm2 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 2 = OMA.S_mo_435493.normal OMA.X (OMA.sg 2) := by
-  have hp : OMA.S_mo_435493.prev (2 : Fin 10) = 1 := by decide
+theorem OMA.nm2 : normal (OMA.X ∘ OMA.sg) 2 = normal OMA.X (OMA.sg 2) := by
+  have hp : prev (2 : Fin 10) = 1 := by decide
   have hs : OMA.sg 2 = 8 := by decide
-  have hps : OMA.S_mo_435493.prev (8 : Fin 10) = 7 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (8 : Fin 10) = 7 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY2, OMA.vY1, OMA.vX8, OMA.vX7]
   have key : (!₂[(-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] : EuclideanSpace ℝ (Fin 3)) - !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] = !₂[(0 : ℝ), (0 : ℝ), (1 : ℝ)] - !₂[(-1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an2 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 2 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 2) := by
-  have hp : OMA.S_mo_435493.prev (2 : Fin 10) = 1 := by decide
+theorem OMA.an2 : reflectionAngle (OMA.X ∘ OMA.sg) 2 = reflectionAngle OMA.X (OMA.sg 2) := by
+  have hp : prev (2 : Fin 10) = 1 := by decide
   have hs : OMA.sg 2 = 8 := by decide
-  have hps : OMA.S_mo_435493.prev (8 : Fin 10) = 7 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (8 : Fin 10) = 7 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY2, OMA.vY1, OMA.vX8, OMA.vX7, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((-1/4 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm3 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 3 = OMA.S_mo_435493.normal OMA.X (OMA.sg 3) := by
-  have hp : OMA.S_mo_435493.prev (3 : Fin 10) = 2 := by decide
+theorem OMA.nm3 : normal (OMA.X ∘ OMA.sg) 3 = normal OMA.X (OMA.sg 3) := by
+  have hp : prev (3 : Fin 10) = 2 := by decide
   have hs : OMA.sg 3 = 3 := by decide
-  have hps : OMA.S_mo_435493.prev (3 : Fin 10) = 2 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (3 : Fin 10) = 2 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY3, OMA.vY2, OMA.vX3, OMA.vX2]
   have key : (!₂[(1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] : EuclideanSpace ℝ (Fin 3)) - !₂[(-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] = !₂[(0 : ℝ), (-1 : ℝ), (0 : ℝ)] - !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an3 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 3 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 3) := by
-  have hp : OMA.S_mo_435493.prev (3 : Fin 10) = 2 := by decide
+theorem OMA.an3 : reflectionAngle (OMA.X ∘ OMA.sg) 3 = reflectionAngle OMA.X (OMA.sg 3) := by
+  have hp : prev (3 : Fin 10) = 2 := by decide
   have hs : OMA.sg 3 = 3 := by decide
-  have hps : OMA.S_mo_435493.prev (3 : Fin 10) = 2 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (3 : Fin 10) = 2 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY3, OMA.vY2, OMA.vX3, OMA.vX2, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((-1/4 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm4 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 4 = OMA.S_mo_435493.normal OMA.X (OMA.sg 4) := by
-  have hp : OMA.S_mo_435493.prev (4 : Fin 10) = 3 := by decide
+theorem OMA.nm4 : normal (OMA.X ∘ OMA.sg) 4 = normal OMA.X (OMA.sg 4) := by
+  have hp : prev (4 : Fin 10) = 3 := by decide
   have hs : OMA.sg 4 = 6 := by decide
-  have hps : OMA.S_mo_435493.prev (6 : Fin 10) = 5 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (6 : Fin 10) = 5 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY4, OMA.vY3, OMA.vX6, OMA.vX5]
   have key : (!₂[(0 : ℝ), (0 : ℝ), (1 : ℝ)] : EuclideanSpace ℝ (Fin 3)) - !₂[(1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] = !₂[(1/2 : ℝ) + (-1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] - !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an4 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 4 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 4) := by
-  have hp : OMA.S_mo_435493.prev (4 : Fin 10) = 3 := by decide
+theorem OMA.an4 : reflectionAngle (OMA.X ∘ OMA.sg) 4 = reflectionAngle OMA.X (OMA.sg 4) := by
+  have hp : prev (4 : Fin 10) = 3 := by decide
   have hs : OMA.sg 4 = 6 := by decide
-  have hps : OMA.S_mo_435493.prev (6 : Fin 10) = 5 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (6 : Fin 10) = 5 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY4, OMA.vY3, OMA.vX6, OMA.vX5, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((1/4 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm5 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 5 = OMA.S_mo_435493.normal OMA.X (OMA.sg 5) := by
-  have hp : OMA.S_mo_435493.prev (5 : Fin 10) = 4 := by decide
+theorem OMA.nm5 : normal (OMA.X ∘ OMA.sg) 5 = normal OMA.X (OMA.sg 5) := by
+  have hp : prev (5 : Fin 10) = 4 := by decide
   have hs : OMA.sg 5 = 1 := by decide
-  have hps : OMA.S_mo_435493.prev (1 : Fin 10) = 0 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (1 : Fin 10) = 0 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY5, OMA.vY4, OMA.vX1, OMA.vX0]
   have key : (!₂[(-1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] : EuclideanSpace ℝ (Fin 3)) - !₂[(0 : ℝ), (0 : ℝ), (1 : ℝ)] = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] - !₂[(-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an5 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 5 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 5) := by
-  have hp : OMA.S_mo_435493.prev (5 : Fin 10) = 4 := by decide
+theorem OMA.an5 : reflectionAngle (OMA.X ∘ OMA.sg) 5 = reflectionAngle OMA.X (OMA.sg 5) := by
+  have hp : prev (5 : Fin 10) = 4 := by decide
   have hs : OMA.sg 5 = 1 := by decide
-  have hps : OMA.S_mo_435493.prev (1 : Fin 10) = 0 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (1 : Fin 10) = 0 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY5, OMA.vY4, OMA.vX1, OMA.vX0, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((1/4 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm6 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 6 = OMA.S_mo_435493.normal OMA.X (OMA.sg 6) := by
-  have hp : OMA.S_mo_435493.prev (6 : Fin 10) = 5 := by decide
+theorem OMA.nm6 : normal (OMA.X ∘ OMA.sg) 6 = normal OMA.X (OMA.sg 6) := by
+  have hp : prev (6 : Fin 10) = 5 := by decide
   have hs : OMA.sg 6 = 4 := by decide
-  have hps : OMA.S_mo_435493.prev (4 : Fin 10) = 3 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (4 : Fin 10) = 3 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY6, OMA.vY5, OMA.vX4, OMA.vX3]
   have key : (!₂[(1/2 : ℝ) + (-1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] : EuclideanSpace ℝ (Fin 3)) - !₂[(-1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] = !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] - !₂[(0 : ℝ), (-1 : ℝ), (0 : ℝ)] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an6 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 6 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 6) := by
-  have hp : OMA.S_mo_435493.prev (6 : Fin 10) = 5 := by decide
+theorem OMA.an6 : reflectionAngle (OMA.X ∘ OMA.sg) 6 = reflectionAngle OMA.X (OMA.sg 6) := by
+  have hp : prev (6 : Fin 10) = 5 := by decide
   have hs : OMA.sg 6 = 4 := by decide
-  have hps : OMA.S_mo_435493.prev (4 : Fin 10) = 3 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (4 : Fin 10) = 3 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY6, OMA.vY5, OMA.vX4, OMA.vX3, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((-1/4 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm7 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 7 = OMA.S_mo_435493.normal OMA.X (OMA.sg 7) := by
-  have hp : OMA.S_mo_435493.prev (7 : Fin 10) = 6 := by decide
+theorem OMA.nm7 : normal (OMA.X ∘ OMA.sg) 7 = normal OMA.X (OMA.sg 7) := by
+  have hp : prev (7 : Fin 10) = 6 := by decide
   have hs : OMA.sg 7 = 9 := by decide
-  have hps : OMA.S_mo_435493.prev (9 : Fin 10) = 8 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (9 : Fin 10) = 8 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY7, OMA.vY6, OMA.vX9, OMA.vX8]
   have key : (!₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] : EuclideanSpace ℝ (Fin 3)) - !₂[(1/2 : ℝ) + (-1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] = !₂[(1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] - !₂[(0 : ℝ), (0 : ℝ), (1 : ℝ)] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an7 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 7 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 7) := by
-  have hp : OMA.S_mo_435493.prev (7 : Fin 10) = 6 := by decide
+theorem OMA.an7 : reflectionAngle (OMA.X ∘ OMA.sg) 7 = reflectionAngle OMA.X (OMA.sg 7) := by
+  have hp : prev (7 : Fin 10) = 6 := by decide
   have hs : OMA.sg 7 = 9 := by decide
-  have hps : OMA.S_mo_435493.prev (9 : Fin 10) = 8 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (9 : Fin 10) = 8 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY7, OMA.vY6, OMA.vX9, OMA.vX8, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((-1/4 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm8 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 8 = OMA.S_mo_435493.normal OMA.X (OMA.sg 8) := by
-  have hp : OMA.S_mo_435493.prev (8 : Fin 10) = 7 := by decide
+theorem OMA.nm8 : normal (OMA.X ∘ OMA.sg) 8 = normal OMA.X (OMA.sg 8) := by
+  have hp : prev (8 : Fin 10) = 7 := by decide
   have hs : OMA.sg 8 = 2 := by decide
-  have hps : OMA.S_mo_435493.prev (2 : Fin 10) = 1 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (2 : Fin 10) = 1 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY8, OMA.vY7, OMA.vX2, OMA.vX1]
   have key : (!₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] : EuclideanSpace ℝ (Fin 3)) - !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] = !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] - !₂[(-1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (-1/2 : ℝ) * OMA.t] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an8 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 8 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 8) := by
-  have hp : OMA.S_mo_435493.prev (8 : Fin 10) = 7 := by decide
+theorem OMA.an8 : reflectionAngle (OMA.X ∘ OMA.sg) 8 = reflectionAngle OMA.X (OMA.sg 8) := by
+  have hp : prev (8 : Fin 10) = 7 := by decide
   have hs : OMA.sg 8 = 2 := by decide
-  have hps : OMA.S_mo_435493.prev (2 : Fin 10) = 1 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (2 : Fin 10) = 1 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY8, OMA.vY7, OMA.vX2, OMA.vX1, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((0 : ℝ)) * OMA.t_sq
 
-theorem OMA.nm9 : OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) 9 = OMA.S_mo_435493.normal OMA.X (OMA.sg 9) := by
-  have hp : OMA.S_mo_435493.prev (9 : Fin 10) = 8 := by decide
+theorem OMA.nm9 : normal (OMA.X ∘ OMA.sg) 9 = normal OMA.X (OMA.sg 9) := by
+  have hp : prev (9 : Fin 10) = 8 := by decide
   have hs : OMA.sg 9 = 7 := by decide
-  have hps : OMA.S_mo_435493.prev (7 : Fin 10) = 6 := by decide
-  unfold OMA.S_mo_435493.normal
+  have hps : prev (7 : Fin 10) = 6 := by decide
+  unfold normal
   rw [hp, hs, hps, OMA.vY9, OMA.vY8, OMA.vX7, OMA.vX6]
   have key : (!₂[(0 : ℝ), (-1 : ℝ), (0 : ℝ)] : EuclideanSpace ℝ (Fin 3)) - !₂[(1/2 : ℝ), (-1/2 : ℝ) + (1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t] = !₂[(-1/2 : ℝ) * OMA.t, (-1/2 : ℝ), (1/2 : ℝ) + (-1/2 : ℝ) * OMA.t] - !₂[(1/2 : ℝ) + (-1/2 : ℝ) * OMA.t, (1/2 : ℝ) * OMA.t, (1/2 : ℝ)] := by
     rw [OMA.sub2, OMA.sub2]; refine OMA.eq2 ?_ ?_ ?_ <;> ring
   rw [key]
 
-theorem OMA.an9 : OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) 9 = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg 9) := by
-  have hp : OMA.S_mo_435493.prev (9 : Fin 10) = 8 := by decide
+theorem OMA.an9 : reflectionAngle (OMA.X ∘ OMA.sg) 9 = reflectionAngle OMA.X (OMA.sg 9) := by
+  have hp : prev (9 : Fin 10) = 8 := by decide
   have hs : OMA.sg 9 = 7 := by decide
-  have hps : OMA.S_mo_435493.prev (7 : Fin 10) = 6 := by decide
-  unfold OMA.S_mo_435493.reflectionAngle
+  have hps : prev (7 : Fin 10) = 6 := by decide
+  unfold reflectionAngle
   rw [hp, hs, hps, OMA.vY9, OMA.vY8, OMA.vX7, OMA.vX6, OMA.inn, OMA.inn]
   congr 1
   linear_combination ((1/4 : ℝ)) * OMA.t_sq
@@ -831,24 +832,24 @@ theorem OMA.injX : Function.Injective OMA.X := by
   · exact absurd h (Ne.symm OMA.d8_9)
   · rfl
 
-theorem OMA.turnX : ∀ j : Fin 10, OMA.S_mo_435493.velocity OMA.X j ≠ OMA.S_mo_435493.velocity OMA.X (OMA.S_mo_435493.prev j) := by
+theorem OMA.turnX : ∀ j : Fin 10, velocity OMA.X j ≠ velocity OMA.X (prev j) := by
   intro j; fin_cases j
   exacts [OMA.tX0, OMA.tX1, OMA.tX2, OMA.tX3, OMA.tX4, OMA.tX5, OMA.tX6, OMA.tX7, OMA.tX8, OMA.tX9]
 
-theorem OMA.turnY : ∀ j : Fin 10, OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) j ≠ OMA.S_mo_435493.velocity (OMA.X ∘ OMA.sg) (OMA.S_mo_435493.prev j) := by
+theorem OMA.turnY : ∀ j : Fin 10, velocity (OMA.X ∘ OMA.sg) j ≠ velocity (OMA.X ∘ OMA.sg) (prev j) := by
   intro j; fin_cases j
   exacts [OMA.tY0, OMA.tY1, OMA.tY2, OMA.tY3, OMA.tY4, OMA.tY5, OMA.tY6, OMA.tY7, OMA.tY8, OMA.tY9]
 
-theorem OMA.allN : ∀ i : Fin 10, OMA.S_mo_435493.normal (OMA.X ∘ OMA.sg) i = OMA.S_mo_435493.normal OMA.X (OMA.sg i) := by
+theorem OMA.allN : ∀ i : Fin 10, normal (OMA.X ∘ OMA.sg) i = normal OMA.X (OMA.sg i) := by
   intro i; fin_cases i
   exacts [OMA.nm0, OMA.nm1, OMA.nm2, OMA.nm3, OMA.nm4, OMA.nm5, OMA.nm6, OMA.nm7, OMA.nm8, OMA.nm9]
 
-theorem OMA.allA : ∀ i : Fin 10, OMA.S_mo_435493.reflectionAngle (OMA.X ∘ OMA.sg) i = OMA.S_mo_435493.reflectionAngle OMA.X (OMA.sg i) := by
+theorem OMA.allA : ∀ i : Fin 10, reflectionAngle (OMA.X ∘ OMA.sg) i = reflectionAngle OMA.X (OMA.sg i) := by
   intro i; fin_cases i
   exacts [OMA.an0, OMA.an1, OMA.an2, OMA.an3, OMA.an4, OMA.an5, OMA.an6, OMA.an7, OMA.an8, OMA.an9]
 
-theorem OMA.ntriv : ¬ OMA.S_mo_435493.IsTrivialPerm OMA.sg := by
-  unfold OMA.S_mo_435493.IsTrivialPerm; decide
+theorem OMA.ntriv : ¬ IsTrivialPerm OMA.sg := by
+  unfold IsTrivialPerm; decide
 
 theorem OMA.solution : type_of% @OMA.S_mo_435493.main := by
   refine ⟨10, OMA.X, OMA.sg, ⟨OMA.injX, OMA.turnX, OMA.seg OMA.X OMA.injX _ OMA.nXall⟩,

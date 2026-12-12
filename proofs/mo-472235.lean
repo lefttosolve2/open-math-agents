@@ -3,48 +3,49 @@ import OMAStatements.S_mo_472235
 namespace OMA.P_mo_472235
 
 open CategoryTheory Limits Module
+open OMA.S_mo_472235
 
 section AlgebraPrelims
 
 private lemma x_pow_n_eq_zero (k : Type*) [Field k] (n : ℕ) :
-    OMA.S_mo_472235.x k n ^ n = 0 := by
+    x k n ^ n = 0 := by
   simpa only [map_pow, AdjoinRoot.mk_X] using
     (AdjoinRoot.mk_self (f := (Polynomial.X : Polynomial k) ^ n))
 
 private noncomputable def basisA (k : Type*) [Field k] (n : ℕ) :
-    Basis (Fin n) k (OMA.S_mo_472235.A k n) :=
+    Basis (Fin n) k (A k n) :=
   (AdjoinRoot.powerBasis' (Polynomial.monic_X_pow n)).basis.reindex
     (finCongr (Polynomial.natDegree_X_pow n))
 
 private lemma basisA_apply (k : Type*) [Field k] (n : ℕ) (i : Fin n) :
-    basisA k n i = OMA.S_mo_472235.x k n ^ (i : ℕ) := by
+    basisA k n i = x k n ^ (i : ℕ) := by
   dsimp [basisA]
   rw [Basis.reindex_apply, PowerBasis.basis_eq_pow]
   rfl
 
 private lemma finite_A (k : Type*) [Field k] (n : ℕ) :
-    Module.Finite k (OMA.S_mo_472235.A k n) :=
+    Module.Finite k (A k n) :=
   Module.Finite.of_basis (basisA k n)
 
 private lemma finrank_A (k : Type*) [Field k] (n : ℕ) :
-    Module.finrank k (OMA.S_mo_472235.A k n) = n := by
+    Module.finrank k (A k n) = n := by
   rw [Module.finrank_eq_card_basis (basisA k n), Fintype.card_fin]
 
 private noncomputable def aug (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n) :
-    OMA.S_mo_472235.A k n →ₐ[k] k :=
+    A k n →ₐ[k] k :=
   AdjoinRoot.liftAlgHom ((Polynomial.X : Polynomial k) ^ n) (Algebra.ofId k k) (0 : k)
     (by simp [zero_pow (show n ≠ 0 by omega)])
 
 private lemma aug_algebraMap {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n) (c : k) :
-    aug k hn (algebraMap k (OMA.S_mo_472235.A k n) c) = c :=
+    aug k hn (algebraMap k (A k n) c) = c :=
   (aug k hn).commutes c
 
 private lemma aug_x {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n) :
-    aug k hn (OMA.S_mo_472235.x k n) = 0 := by
-  simp [aug, OMA.S_mo_472235.x]
+    aug k hn (x k n) = 0 := by
+  simp [aug, x]
 
 private lemma aug_eq_repr_zero {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    (u : OMA.S_mo_472235.A k n) :
+    (u : A k n) :
     aug k hn u = (basisA k n).repr u ⟨0, by omega⟩ := by
   have hu : u = ∑ i : Fin n, (basisA k n).repr u i • basisA k n i :=
     ((basisA k n).sum_repr u).symm
@@ -58,12 +59,12 @@ private lemma aug_eq_repr_zero {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
   · simp
 
 private lemma repr_mul_x {k : Type*} [Field k] {n : ℕ}
-    (u : OMA.S_mo_472235.A k n) (m : ℕ) (hm : m + 1 < n) :
-    (basisA k n).repr (OMA.S_mo_472235.x k n * u) ⟨m + 1, hm⟩ =
+    (u : A k n) (m : ℕ) (hm : m + 1 < n) :
+    (basisA k n).repr (x k n * u) ⟨m + 1, hm⟩ =
       (basisA k n).repr u ⟨m, by omega⟩ := by
   have hu : u = ∑ i : Fin n, (basisA k n).repr u i • basisA k n i :=
     ((basisA k n).sum_repr u).symm
-  have hxu : OMA.S_mo_472235.x k n * u =
+  have hxu : x k n * u =
       ∑ i : Fin n, if h : (i : ℕ) + 1 < n then
         (basisA k n).repr u i • basisA k n ⟨i + 1, h⟩
       else 0 := by
@@ -91,13 +92,13 @@ private lemma repr_mul_x {k : Type*} [Field k] {n : ℕ}
   · simp
 
 private lemma repr_one_mul_x {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    (u : OMA.S_mo_472235.A k n) :
-    (basisA k n).repr (OMA.S_mo_472235.x k n * u) ⟨1, by omega⟩ = aug k hn u := by
+    (u : A k n) :
+    (basisA k n).repr (x k n * u) ⟨1, by omega⟩ = aug k hn u := by
   rw [repr_mul_x u 0 (by omega), aug_eq_repr_zero hn u]
 
 private lemma repr_last_mul_x {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    (u : OMA.S_mo_472235.A k n) :
-    (basisA k n).repr (OMA.S_mo_472235.x k n * u) ⟨n - 1, by omega⟩ =
+    (u : A k n) :
+    (basisA k n).repr (x k n * u) ⟨n - 1, by omega⟩ =
       (basisA k n).repr u ⟨n - 2, by omega⟩ := by
   have h := repr_mul_x u (n - 2) (by omega)
   convert h using 2
@@ -106,8 +107,8 @@ private lemma repr_last_mul_x {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
   omega
 
 private lemma mul_b_eq_smul {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    (u : OMA.S_mo_472235.A k n) :
-    OMA.S_mo_472235.b k n * u = aug k hn u • OMA.S_mo_472235.b k n := by
+    (u : A k n) :
+    b k n * u = aug k hn u • b k n := by
   have hu : u = ∑ i : Fin n, (basisA k n).repr u i • basisA k n i :=
     ((basisA k n).sum_repr u).symm
   conv_lhs => rw [hu, Finset.mul_sum]
@@ -117,17 +118,17 @@ private lemma mul_b_eq_smul {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
     have hi0 : 1 ≤ (i : ℕ) := Nat.pos_of_ne_zero fun h => hi (Fin.ext h)
     rw [mul_smul_comm, basisA_apply]
     change (basisA k n).repr u i •
-      (OMA.S_mo_472235.x k n ^ (n - 1) * OMA.S_mo_472235.x k n ^ (i : ℕ)) = 0
+      (x k n ^ (n - 1) * x k n ^ (i : ℕ)) = 0
     rw [← pow_add, show n - 1 + (i : ℕ) = n + ((i : ℕ) - 1) by omega, pow_add,
       x_pow_n_eq_zero, zero_mul, smul_zero]
   · simp
 
 private lemma repr_mul_b {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    (u : OMA.S_mo_472235.A k n) (i : Fin n) :
-    (basisA k n).repr (OMA.S_mo_472235.b k n * u) i =
+    (u : A k n) (i : Fin n) :
+    (basisA k n).repr (b k n * u) i =
       if (i : ℕ) = n - 1 then aug k hn u else 0 := by
   rw [mul_b_eq_smul hn u, map_smul, Finsupp.smul_apply, smul_eq_mul]
-  have hb : OMA.S_mo_472235.b k n = basisA k n ⟨n - 1, by omega⟩ := by
+  have hb : b k n = basisA k n ⟨n - 1, by omega⟩ := by
     rw [basisA_apply]
   rw [hb, Basis.repr_self, Finsupp.single_apply]
   split_ifs with h1 h2 h2
@@ -137,43 +138,43 @@ private lemma repr_mul_b {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
   · simp
 
 private lemma repr_one_mul_b {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    (u : OMA.S_mo_472235.A k n) :
-    (basisA k n).repr (OMA.S_mo_472235.b k n * u) ⟨1, by omega⟩ = 0 := by
+    (u : A k n) :
+    (basisA k n).repr (b k n * u) ⟨1, by omega⟩ = 0 := by
   rw [repr_mul_b hn u ⟨1, by omega⟩]
   simp [show (1 : ℕ) ≠ n - 1 by omega]
 
 private lemma repr_last_mul_b {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    (u : OMA.S_mo_472235.A k n) :
-    (basisA k n).repr (OMA.S_mo_472235.b k n * u) ⟨n - 1, by omega⟩ = aug k hn u := by
+    (u : A k n) :
+    (basisA k n).repr (b k n * u) ⟨n - 1, by omega⟩ = aug k hn u := by
   rw [repr_mul_b hn u ⟨n - 1, by omega⟩]
   simp
 
 private lemma eq_zero_of_mul_x_eq_zero {k : Type*} [Field k] {n : ℕ}
-    {u : OMA.S_mo_472235.A k n} (h : OMA.S_mo_472235.x k n * u = 0)
+    {u : A k n} (h : x k n * u = 0)
     (m : ℕ) (hm : m + 1 < n) :
     (basisA k n).repr u ⟨m, by omega⟩ = 0 := by
   rw [← repr_mul_x u m hm, h, map_zero, Finsupp.coe_zero, Pi.zero_apply]
 
 private lemma aug_eq_zero_of_mul_x_eq_zero {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    {u : OMA.S_mo_472235.A k n} (h : OMA.S_mo_472235.x k n * u = 0) :
+    {u : A k n} (h : x k n * u = 0) :
     aug k hn u = 0 := by
   rw [aug_eq_repr_zero hn u]
   exact eq_zero_of_mul_x_eq_zero h 0 (by omega)
 
 private lemma repr_pred_last_eq_zero_of_mul_x_eq_zero {k : Type*} [Field k] {n : ℕ}
-    (hn : 3 ≤ n) {u : OMA.S_mo_472235.A k n} (h : OMA.S_mo_472235.x k n * u = 0) :
+    (hn : 3 ≤ n) {u : A k n} (h : x k n * u = 0) :
     (basisA k n).repr u ⟨n - 2, by omega⟩ = 0 :=
   eq_zero_of_mul_x_eq_zero h (n - 2) (by omega)
 
 private lemma exists_x_mul_of_aug_eq_zero {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    {u : OMA.S_mo_472235.A k n} (hu : aug k hn u = 0) :
-    ∃ v, OMA.S_mo_472235.x k n * v = u := by
+    {u : A k n} (hu : aug k hn u = 0) :
+    ∃ v, x k n * v = u := by
   refine ⟨∑ i : Fin n, if _h : 0 < (i : ℕ) then
-      (basisA k n).repr u i • OMA.S_mo_472235.x k n ^ ((i : ℕ) - 1) else 0, ?_⟩
+      (basisA k n).repr u i • x k n ^ ((i : ℕ) - 1) else 0, ?_⟩
   rw [Finset.mul_sum]
-  have hsum : (∑ i : Fin n, OMA.S_mo_472235.x k n *
+  have hsum : (∑ i : Fin n, x k n *
       if _h : 0 < (i : ℕ) then
-        (basisA k n).repr u i • OMA.S_mo_472235.x k n ^ ((i : ℕ) - 1) else 0) =
+        (basisA k n).repr u i • x k n ^ ((i : ℕ) - 1) else 0) =
       ∑ i : Fin n, (basisA k n).repr u i • basisA k n i := by
     refine Finset.sum_congr rfl fun i _ => ?_
     by_cases hi : 0 < (i : ℕ)
@@ -188,9 +189,9 @@ end AlgebraPrelims
 section Part1And2
 
 private def restrictFinEquiv (k : Type u) [Field k] (n : ℕ) (r : ℕ) :
-    (Fin r → OMA.S_mo_472235.A k n) ≃ₗ[k]
-      (ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj
-        (ModuleCat.of (OMA.S_mo_472235.A k n) (Fin r → OMA.S_mo_472235.A k n)) where
+    (Fin r → A k n) ≃ₗ[k]
+      (ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj
+        (ModuleCat.of (A k n) (Fin r → A k n)) where
   toFun := id
   invFun := id
   left_inv _ := rfl
@@ -198,45 +199,45 @@ private def restrictFinEquiv (k : Type u) [Field k] (n : ℕ) (r : ℕ) :
   map_add' _ _ := rfl
   map_smul' c v := by
     dsimp only [RingHom.id_apply, id_eq]
-    let v' : (ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj
-        (ModuleCat.of (OMA.S_mo_472235.A k n) (Fin r → OMA.S_mo_472235.A k n)) := v
-    change (c • v : Fin r → OMA.S_mo_472235.A k n) = c • v'
-    rw [ModuleCat.restrictScalars.smul_def (algebraMap k (OMA.S_mo_472235.A k n)) c v']
+    let v' : (ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj
+        (ModuleCat.of (A k n) (Fin r → A k n)) := v
+    change (c • v : Fin r → A k n) = c • v'
+    rw [ModuleCat.restrictScalars.smul_def (algebraMap k (A k n)) c v']
     funext i
     simp only [Pi.smul_apply, Algebra.smul_def]
     rfl
 
 private lemma finiteDimensional_X {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) (j : ℤ) :
     FiniteDimensional k
-      ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj
-        ((OMA.S_mo_472235.P hn a).X j)) := by
-  have hfin : Module.Finite k (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) :=
-    @FiniteDimensional.finiteDimensional_pi' k _ (Fin (OMA.S_mo_472235.termRank j)) _
-      (fun _ => OMA.S_mo_472235.A k n) _ _ (fun _ => finite_A k n)
-  exact (Module.Finite.equiv_iff (restrictFinEquiv k n (OMA.S_mo_472235.termRank j))).mp hfin
+      ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj
+        ((P hn a).X j)) := by
+  have hfin : Module.Finite k (Fin (termRank j) → A k n) :=
+    @FiniteDimensional.finiteDimensional_pi' k _ (Fin (termRank j)) _
+      (fun _ => A k n) _ _ (fun _ => finite_A k n)
+  exact (Module.Finite.equiv_iff (restrictFinEquiv k n (termRank j))).mp hfin
 
 private lemma finrank_X {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) (j : ℤ) :
     Module.finrank k
-      ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj
-        ((OMA.S_mo_472235.P hn a).X j)) =
-      OMA.S_mo_472235.termRank j * n := by
-  have : Module.Finite k (OMA.S_mo_472235.A k n) := finite_A k n
+      ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj
+        ((P hn a).X j)) =
+      termRank j * n := by
+  have : Module.Finite k (A k n) := finite_A k n
   change Module.finrank k
-      ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj
-        (ModuleCat.of (OMA.S_mo_472235.A k n)
-          (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n))) = _
-  rw [← (restrictFinEquiv k n (OMA.S_mo_472235.termRank j)).finrank_eq]
+      ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj
+        (ModuleCat.of (A k n)
+          (Fin (termRank j) → A k n))) = _
+  rw [← (restrictFinEquiv k n (termRank j)).finrank_eq]
   rw [Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     smul_eq_mul, finrank_A]
 
 private lemma isZero_X {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) (j : ℤ)
     (hj : j < 0 ∨ 5 < j) :
-    Limits.IsZero ((OMA.S_mo_472235.P hn a).X j) := by
-  have hr : OMA.S_mo_472235.termRank j = 0 := by
-    simp only [OMA.S_mo_472235.termRank]
+    Limits.IsZero ((P hn a).X j) := by
+  have hr : termRank j = 0 := by
+    simp only [termRank]
     split_ifs <;> omega
-  have : Subsingleton ((OMA.S_mo_472235.P hn a).X j) := by
-    change Subsingleton (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n)
+  have : Subsingleton ((P hn a).X j) := by
+    change Subsingleton (Fin (termRank j) → A k n)
     rw [hr]
     infer_instance
   exact ModuleCat.isZero_of_subsingleton _
@@ -246,14 +247,14 @@ end Part1And2
 section Part3Homology
 
 private noncomputable def mulXMap (k : Type*) [Field k] (n : ℕ) :
-    OMA.S_mo_472235.A k n →ₗ[k] OMA.S_mo_472235.A k n where
-  toFun u := OMA.S_mo_472235.x k n * u
+    A k n →ₗ[k] A k n where
+  toFun u := x k n * u
   map_add' u v := mul_add _ _ _
   map_smul' c u := by simp [Algebra.smul_def, mul_left_comm]
 
 private noncomputable def mulBMap (k : Type*) [Field k] (n : ℕ) :
-    OMA.S_mo_472235.A k n →ₗ[k] OMA.S_mo_472235.A k n where
-  toFun u := OMA.S_mo_472235.b k n * u
+    A k n →ₗ[k] A k n where
+  toFun u := b k n * u
   map_add' u v := mul_add _ _ _
   map_smul' c u := by simp [Algebra.smul_def, mul_left_comm]
 
@@ -263,7 +264,7 @@ private lemma range_mulXMap (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n) :
   simp only [LinearMap.mem_range, LinearMap.mem_ker, AlgHom.toLinearMap_apply]
   constructor
   · rintro ⟨v, rfl⟩
-    change aug k hn (OMA.S_mo_472235.x k n * v) = 0
+    change aug k hn (x k n * v) = 0
     rw [map_mul, aug_x, zero_mul]
   · intro hu
     exact exists_x_mul_of_aug_eq_zero hn hu
@@ -271,50 +272,50 @@ private lemma range_mulXMap (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n) :
 private lemma finrank_range_mulXMap (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n) :
     Module.finrank k (LinearMap.range (mulXMap k n)) = n - 1 := by
   rw [range_mulXMap k hn]
-  have : FiniteDimensional k (OMA.S_mo_472235.A k n) := finite_A k n
+  have : FiniteDimensional k (A k n) := finite_A k n
   have hrk := LinearMap.finrank_range_add_finrank_ker (aug k hn).toLinearMap
   have hrange : LinearMap.range (aug k hn).toLinearMap = ⊤ := by
     rw [eq_top_iff]
     intro c _
-    exact ⟨algebraMap k (OMA.S_mo_472235.A k n) c, aug_algebraMap hn c⟩
+    exact ⟨algebraMap k (A k n) c, aug_algebraMap hn c⟩
   rw [hrange, finrank_top, Module.finrank_self, finrank_A] at hrk
   omega
 
 private lemma range_mulBMap (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n) :
-    LinearMap.range (mulBMap k n) = Submodule.span k {OMA.S_mo_472235.b k n} := by
+    LinearMap.range (mulBMap k n) = Submodule.span k {b k n} := by
   ext u
   simp only [LinearMap.mem_range, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨v, rfl⟩
     exact ⟨aug k hn v, (mul_b_eq_smul hn v).symm⟩
   · rintro ⟨c, rfl⟩
-    refine ⟨algebraMap k (OMA.S_mo_472235.A k n) c, ?_⟩
-    change OMA.S_mo_472235.b k n * algebraMap k (OMA.S_mo_472235.A k n) c =
-      c • OMA.S_mo_472235.b k n
+    refine ⟨algebraMap k (A k n) c, ?_⟩
+    change b k n * algebraMap k (A k n) c =
+      c • b k n
     rw [mul_comm, Algebra.smul_def]
 
 private lemma finrank_range_mulBMap (k : Type*) [Field k] {n : ℕ} (hn : 3 ≤ n) :
     Module.finrank k (LinearMap.range (mulBMap k n)) = 1 := by
   rw [range_mulBMap k hn]
-  have hb : OMA.S_mo_472235.b k n ≠ 0 := by
+  have hb : b k n ≠ 0 := by
     have h := (basisA k n).ne_zero ⟨n - 1, by omega⟩
     rwa [basisA_apply] at h
   exact finrank_span_singleton hb
 
 private lemma finrank_homology_add_ranges {k : Type u} [Field k] {n : ℕ}
-    (S : ShortComplex (ModuleCat.{u} (OMA.S_mo_472235.A k n)))
-    [FiniteDimensional k ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj S.X₁)]
-    [FiniteDimensional k ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj S.X₂)]
-    [FiniteDimensional k ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj S.X₃)] :
+    (S : ShortComplex (ModuleCat.{u} (A k n)))
+    [FiniteDimensional k ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj S.X₁)]
+    [FiniteDimensional k ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj S.X₂)]
+    [FiniteDimensional k ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj S.X₃)] :
     Module.finrank k
-        ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj S.homology) +
+        ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj S.homology) +
       Module.finrank k
-        (LinearMap.range ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).map S.f).hom) +
+        (LinearMap.range ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).map S.f).hom) +
       Module.finrank k
-        (LinearMap.range ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).map S.g).hom) =
+        (LinearMap.range ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).map S.g).hom) =
       Module.finrank k
-        ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj S.X₂) := by
-  let res := ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))
+        ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj S.X₂) := by
+  let res := ModuleCat.restrictScalars.{u} (algebraMap k (A k n))
   have eH : res.obj S.homology ≃ₗ[k] res.obj S.moduleCatLeftHomologyData.H :=
     (res.mapIso S.moduleCatHomologyIso).toLinearEquiv
   rw [eH.finrank_eq]
@@ -328,23 +329,23 @@ private lemma finrank_homology_add_ranges {k : Type u} [Field k] {n : ℕ}
         let x : LinearMap.ker S.g.hom := ⟨(v.1 : S.X₂), v.2⟩
         let y : LinearMap.ker S.g.hom := ⟨((c • v).1 : S.X₂), (c • v).2⟩
         have hsm : (y : S.X₂) =
-            algebraMap k (OMA.S_mo_472235.A k n) c • (x : S.X₂) :=
+            algebraMap k (A k n) c • (x : S.X₂) :=
           ModuleCat.restrictScalars.smul_def
-            (algebraMap k (OMA.S_mo_472235.A k n)) c (v.1 : res.obj S.X₂)
-        have h1 : y = algebraMap k (OMA.S_mo_472235.A k n) c • x :=
+            (algebraMap k (A k n)) c (v.1 : res.obj S.X₂)
+        have h1 : y = algebraMap k (A k n) c • x :=
           Subtype.ext hsm
         have h2 : (Submodule.Quotient.mk y : S.moduleCatLeftHomologyData.H) =
-            algebraMap k (OMA.S_mo_472235.A k n) c •
+            algebraMap k (A k n) c •
               (Submodule.Quotient.mk x : S.moduleCatLeftHomologyData.H) :=
           (congrArg (Submodule.Quotient.mk : LinearMap.ker S.g.hom →
               S.moduleCatLeftHomologyData.H) h1).trans
-            (Submodule.Quotient.mk_smul _ (algebraMap k (OMA.S_mo_472235.A k n) c) x)
+            (Submodule.Quotient.mk_smul _ (algebraMap k (A k n) c) x)
         let q : res.obj S.moduleCatLeftHomologyData.H := Submodule.Quotient.mk x
         have h3 : c • q =
-            algebraMap k (OMA.S_mo_472235.A k n) c •
+            algebraMap k (A k n) c •
               (Submodule.Quotient.mk x : S.moduleCatLeftHomologyData.H) :=
           ModuleCat.restrictScalars.smul_def
-            (algebraMap k (OMA.S_mo_472235.A k n)) (M := S.moduleCatLeftHomologyData.H) c q
+            (algebraMap k (A k n)) (M := S.moduleCatLeftHomologyData.H) c q
         exact h2.trans h3.symm }
   have hsurj : LinearMap.range φ = ⊤ := by
     rw [eq_top_iff]
@@ -389,12 +390,12 @@ private lemma finrank_homology_add_ranges {k : Type u} [Field k] {n : ℕ}
     _ = Module.finrank k (res.obj S.X₂) := hrk2
 
 private lemma finrank_restrict_range_matrix {k : Type u} [Field k] {n : ℕ}
-    {r m : ℕ} (M : Matrix (Fin r) (Fin m) (OMA.S_mo_472235.A k n)) :
+    {r m : ℕ} (M : Matrix (Fin r) (Fin m) (A k n)) :
     Module.finrank k
       (LinearMap.range
-        ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).map
-          (ModuleCat.ofHom (X := ModuleCat.of (OMA.S_mo_472235.A k n) (Fin m → OMA.S_mo_472235.A k n))
-            (Y := ModuleCat.of (OMA.S_mo_472235.A k n) (Fin r → OMA.S_mo_472235.A k n))
+        ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).map
+          (ModuleCat.ofHom (X := ModuleCat.of (A k n) (Fin m → A k n))
+            (Y := ModuleCat.of (A k n) (Fin r → A k n))
             (Matrix.toLin' M))).hom) =
       Module.finrank k (LinearMap.range ((Matrix.toLin' M).restrictScalars k)) := by
   let e := (LinearMap.range ((Matrix.toLin' M).restrictScalars k)).equivMapOfInjective
@@ -411,11 +412,11 @@ private lemma finrank_restrict_range_matrix {k : Type u} [Field k] {n : ℕ}
     exact ⟨Matrix.toLin' M ((restrictFinEquiv k n m).symm v), ⟨_, rfl⟩, rfl⟩
 
 private lemma finrank_range_d0 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) :
-    Module.finrank k (LinearMap.range ((Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 0)).restrictScalars k)) = n - 1 := by
-  let M : Matrix (Fin 2) (Fin 1) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 0
-  have hM : M = !![OMA.S_mo_472235.x k n; 0] := by
-    simp [M, OMA.S_mo_472235.differentialMatrix]
+    Module.finrank k (LinearMap.range ((Matrix.toLin' (differentialMatrix (k := k) (n := n) a 0)).restrictScalars k)) = n - 1 := by
+  let M : Matrix (Fin 2) (Fin 1) (A k n) :=
+    differentialMatrix (k := k) (n := n) a 0
+  have hM : M = !![x k n; 0] := by
+    simp [M, differentialMatrix]
   change Module.finrank k (LinearMap.range ((Matrix.toLin' M).restrictScalars k)) = n - 1
   rw [hM, ← finrank_range_mulXMap k hn]
   refine LinearEquiv.finrank_eq ?_
@@ -440,11 +441,11 @@ private lemma finrank_range_d0 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (
       map_smul' := fun _ _ => rfl }
 
 private lemma finrank_range_d4 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) :
-    Module.finrank k (LinearMap.range ((Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 4)).restrictScalars k)) = n - 1 := by
-  let M : Matrix (Fin 1) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 4
-  have hM : M = !![0, OMA.S_mo_472235.x k n] := by
-    simp [M, OMA.S_mo_472235.differentialMatrix]
+    Module.finrank k (LinearMap.range ((Matrix.toLin' (differentialMatrix (k := k) (n := n) a 4)).restrictScalars k)) = n - 1 := by
+  let M : Matrix (Fin 1) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) a 4
+  have hM : M = !![0, x k n] := by
+    simp [M, differentialMatrix]
   change Module.finrank k (LinearMap.range ((Matrix.toLin' M).restrictScalars k)) = n - 1
   rw [hM, ← finrank_range_mulXMap k hn]
   refine LinearEquiv.finrank_eq ?_
@@ -468,15 +469,15 @@ private lemma finrank_range_d4 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (
       map_smul' := fun _ _ => rfl }
 
 private lemma finrank_range_fin2_prod {k : Type u} [Field k] {n : ℕ}
-    (M : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n))
-    (S₁ S₂ : Submodule k (OMA.S_mo_472235.A k n))
-    (hmem : ∀ v : Fin 2 → OMA.S_mo_472235.A k n,
+    (M : Matrix (Fin 2) (Fin 2) (A k n))
+    (S₁ S₂ : Submodule k (A k n))
+    (hmem : ∀ v : Fin 2 → A k n,
       Matrix.mulVec M v 0 ∈ S₁ ∧ Matrix.mulVec M v 1 ∈ S₂)
-    (hsurj : ∀ u₁ ∈ S₁, ∀ u₂ ∈ S₂, ∃ v : Fin 2 → OMA.S_mo_472235.A k n,
+    (hsurj : ∀ u₁ ∈ S₁, ∀ u₂ ∈ S₂, ∃ v : Fin 2 → A k n,
       Matrix.mulVec M v 0 = u₁ ∧ Matrix.mulVec M v 1 = u₂) :
     Module.finrank k (LinearMap.range ((Matrix.toLin' M).restrictScalars k)) =
       Module.finrank k S₁ + Module.finrank k S₂ := by
-  have : FiniteDimensional k (OMA.S_mo_472235.A k n) := finite_A k n
+  have : FiniteDimensional k (A k n) := finite_A k n
   rw [← Module.finrank_prod]
   refine LinearEquiv.finrank_eq ?_
   refine
@@ -499,14 +500,14 @@ private lemma finrank_range_fin2_prod {k : Type u} [Field k] {n : ℕ}
       map_smul' := fun _ _ => rfl }
 
 private lemma finrank_range_d1 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) :
-    Module.finrank k (LinearMap.range ((Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 1)).restrictScalars k)) = n := by
-  let M : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 1
-  have hM : M = !![0, OMA.S_mo_472235.x k n; OMA.S_mo_472235.b k n, 0] := by
-    simp [M, OMA.S_mo_472235.differentialMatrix]
+    Module.finrank k (LinearMap.range ((Matrix.toLin' (differentialMatrix (k := k) (n := n) a 1)).restrictScalars k)) = n := by
+  let M : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) a 1
+  have hM : M = !![0, x k n; b k n, 0] := by
+    simp [M, differentialMatrix]
   change Module.finrank k (LinearMap.range ((Matrix.toLin' M).restrictScalars k)) = n
   rw [hM]
-  have h := finrank_range_fin2_prod !![0, OMA.S_mo_472235.x k n; OMA.S_mo_472235.b k n, 0]
+  have h := finrank_range_fin2_prod !![0, x k n; b k n, 0]
     (LinearMap.range (mulXMap k n)) (LinearMap.range (mulBMap k n))
     (fun v => by
       simp [Matrix.mulVec, dotProduct, mulXMap, mulBMap])
@@ -519,15 +520,15 @@ private lemma finrank_range_d1 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (
   omega
 
 private lemma finrank_range_d2 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) :
-    Module.finrank k (LinearMap.range ((Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 2)).restrictScalars k)) = 2 := by
-  let M : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 2
-  have hM : M = !![OMA.S_mo_472235.b k n, 0; OMA.S_mo_472235.b k n, OMA.S_mo_472235.b k n] := by
-    simp [M, OMA.S_mo_472235.differentialMatrix]
+    Module.finrank k (LinearMap.range ((Matrix.toLin' (differentialMatrix (k := k) (n := n) a 2)).restrictScalars k)) = 2 := by
+  let M : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) a 2
+  have hM : M = !![b k n, 0; b k n, b k n] := by
+    simp [M, differentialMatrix]
   change Module.finrank k (LinearMap.range ((Matrix.toLin' M).restrictScalars k)) = 2
   rw [hM]
   have h := finrank_range_fin2_prod
-    !![OMA.S_mo_472235.b k n, 0; OMA.S_mo_472235.b k n, OMA.S_mo_472235.b k n]
+    !![b k n, 0; b k n, b k n]
     (LinearMap.range (mulBMap k n)) (LinearMap.range (mulBMap k n))
     (fun v => by
       constructor
@@ -543,29 +544,29 @@ private lemma finrank_range_d2 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (
   rw [h, finrank_range_mulBMap k hn]
 
 private lemma finrank_range_d3 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) :
-    Module.finrank k (LinearMap.range ((Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 3)).restrictScalars k)) = n := by
-  let M : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 3
-  have hM : M = !![0, OMA.S_mo_472235.x k n; OMA.S_mo_472235.b k n,
-      algebraMap k (OMA.S_mo_472235.A k n) a * OMA.S_mo_472235.b k n] := by
-    simp [M, OMA.S_mo_472235.differentialMatrix]
+    Module.finrank k (LinearMap.range ((Matrix.toLin' (differentialMatrix (k := k) (n := n) a 3)).restrictScalars k)) = n := by
+  let M : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) a 3
+  have hM : M = !![0, x k n; b k n,
+      algebraMap k (A k n) a * b k n] := by
+    simp [M, differentialMatrix]
   change Module.finrank k (LinearMap.range ((Matrix.toLin' M).restrictScalars k)) = n
   rw [hM]
   have h := finrank_range_fin2_prod
-    !![0, OMA.S_mo_472235.x k n; OMA.S_mo_472235.b k n,
-      algebraMap k (OMA.S_mo_472235.A k n) a * OMA.S_mo_472235.b k n]
+    !![0, x k n; b k n,
+      algebraMap k (A k n) a * b k n]
     (LinearMap.range (mulXMap k n)) (LinearMap.range (mulBMap k n))
     (fun v => by
       constructor
       · refine ⟨v 1, ?_⟩
         simp [Matrix.mulVec, dotProduct, mulXMap]
-      · refine ⟨v 0 + algebraMap k (OMA.S_mo_472235.A k n) a * v 1, ?_⟩
+      · refine ⟨v 0 + algebraMap k (A k n) a * v 1, ?_⟩
         simp [Matrix.mulVec, dotProduct, mulBMap]
         ring)
     (fun u₁ hu₁ u₂ hu₂ => by
       obtain ⟨t₁, rfl⟩ := hu₁
       obtain ⟨t₂, rfl⟩ := hu₂
-      refine ⟨![t₂ - algebraMap k (OMA.S_mo_472235.A k n) a * t₁, t₁], ?_⟩
+      refine ⟨![t₂ - algebraMap k (A k n) a * t₁, t₁], ?_⟩
       constructor
       · simp [Matrix.mulVec, dotProduct, mulXMap]
       · simp [Matrix.mulVec, dotProduct, mulBMap]
@@ -574,60 +575,60 @@ private lemma finrank_range_d3 {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (
   omega
 
 private lemma P_d_succ {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) (j : ℤ) :
-    (OMA.S_mo_472235.P hn a).d j (j + 1) =
-      ModuleCat.ofHom (Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a j)) := by
-  dsimp only [OMA.S_mo_472235.P]
+    (P hn a).d j (j + 1) =
+      ModuleCat.ofHom (Matrix.toLin' (differentialMatrix (k := k) (n := n) a j)) := by
+  dsimp only [P]
   exact CochainComplex.of_d _ _ j
 
 private lemma finrank_restrict_range_P_d {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) (j : ℤ) :
     Module.finrank k
       (LinearMap.range
-        ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).map
-          ((OMA.S_mo_472235.P hn a).d j (j + 1))).hom) =
-      Module.finrank k (LinearMap.range ((Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a j)).restrictScalars k)) := by
+        ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).map
+          ((P hn a).d j (j + 1))).hom) =
+      Module.finrank k (LinearMap.range ((Matrix.toLin' (differentialMatrix (k := k) (n := n) a j)).restrictScalars k)) := by
   rw [P_d_succ hn a j]
   exact finrank_restrict_range_matrix _
 
 private lemma finrank_homology_step {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k)
     (i j l : ℤ) (hi : i + 1 = j) (hl : j + 1 = l) :
     Module.finrank k
-        ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj
-          ((OMA.S_mo_472235.P hn a).homology j)) +
-      Module.finrank k (LinearMap.range ((Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a i)).restrictScalars k)) +
-      Module.finrank k (LinearMap.range ((Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a j)).restrictScalars k)) =
-      OMA.S_mo_472235.termRank j * n := by
+        ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj
+          ((P hn a).homology j)) +
+      Module.finrank k (LinearMap.range ((Matrix.toLin' (differentialMatrix (k := k) (n := n) a i)).restrictScalars k)) +
+      Module.finrank k (LinearMap.range ((Matrix.toLin' (differentialMatrix (k := k) (n := n) a j)).restrictScalars k)) =
+      termRank j * n := by
   subst hi
   subst hl
-  let res := ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))
-  have hsc : ((OMA.S_mo_472235.P hn a).sc (i + 1)) ≅
-      ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)) :=
-    (OMA.S_mo_472235.P hn a).isoSc' i (i + 1) (i + 1 + 1)
+  let res := ModuleCat.restrictScalars.{u} (algebraMap k (A k n))
+  have hsc : ((P hn a).sc (i + 1)) ≅
+      ((P hn a).sc' i (i + 1) (i + 1 + 1)) :=
+    (P hn a).isoSc' i (i + 1) (i + 1 + 1)
       ((ComplexShape.up ℤ).prev_eq' (show (ComplexShape.up ℤ).Rel i (i + 1) from rfl))
       ((ComplexShape.up ℤ).next_eq' (show (ComplexShape.up ℤ).Rel (i + 1) (i + 1 + 1) from rfl))
-  have eH : res.obj ((OMA.S_mo_472235.P hn a).homology (i + 1)) ≃ₗ[k]
-      res.obj ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)).homology :=
+  have eH : res.obj ((P hn a).homology (i + 1)) ≃ₗ[k]
+      res.obj ((P hn a).sc' i (i + 1) (i + 1 + 1)).homology :=
     (res.mapIso (ShortComplex.homologyMapIso hsc)).toLinearEquiv
   have hd := @finrank_homology_add_ranges k _ n
-    ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1))
+    ((P hn a).sc' i (i + 1) (i + 1 + 1))
     (finiteDimensional_X hn a i)
     (finiteDimensional_X hn a (i + 1))
     (finiteDimensional_X hn a (i + 1 + 1))
   have hf'' : Module.finrank k
-      (LinearMap.range (res.map ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)).f).hom) =
-      Module.finrank k (LinearMap.range (res.map ((OMA.S_mo_472235.P hn a).d i (i + 1))).hom) :=
+      (LinearMap.range (res.map ((P hn a).sc' i (i + 1) (i + 1 + 1)).f).hom) =
+      Module.finrank k (LinearMap.range (res.map ((P hn a).d i (i + 1))).hom) :=
     rfl
   have hg'' : Module.finrank k
-      (LinearMap.range (res.map ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)).g).hom) =
-      Module.finrank k (LinearMap.range (res.map ((OMA.S_mo_472235.P hn a).d (i + 1) (i + 1 + 1))).hom) :=
+      (LinearMap.range (res.map ((P hn a).sc' i (i + 1) (i + 1 + 1)).g).hom) =
+      Module.finrank k (LinearMap.range (res.map ((P hn a).d (i + 1) (i + 1 + 1))).hom) :=
     rfl
   have hx2'' : Module.finrank k
-      (res.obj ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)).X₂) =
-      Module.finrank k (res.obj ((OMA.S_mo_472235.P hn a).X (i + 1))) :=
+      (res.obj ((P hn a).sc' i (i + 1) (i + 1 + 1)).X₂) =
+      Module.finrank k (res.obj ((P hn a).X (i + 1))) :=
     rfl
-  change Module.finrank k (res.obj ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)).homology) +
-      Module.finrank k (LinearMap.range (res.map ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)).f).hom) +
-      Module.finrank k (LinearMap.range (res.map ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)).g).hom) =
-      Module.finrank k (res.obj ((OMA.S_mo_472235.P hn a).sc' i (i + 1) (i + 1 + 1)).X₂) at hd
+  change Module.finrank k (res.obj ((P hn a).sc' i (i + 1) (i + 1 + 1)).homology) +
+      Module.finrank k (LinearMap.range (res.map ((P hn a).sc' i (i + 1) (i + 1 + 1)).f).hom) +
+      Module.finrank k (LinearMap.range (res.map ((P hn a).sc' i (i + 1) (i + 1 + 1)).g).hom) =
+      Module.finrank k (res.obj ((P hn a).sc' i (i + 1) (i + 1 + 1)).X₂) at hd
   rw [hf'', hg'', hx2''] at hd
   dsimp only [res] at hd eH
   rw [finrank_restrict_range_P_d hn a i, finrank_restrict_range_P_d hn a (i + 1),
@@ -636,49 +637,49 @@ private lemma finrank_homology_step {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤
 
 private lemma finrank_homology_eq {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) (j : ℤ) :
     Module.finrank k
-        ((ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))).obj
-          ((OMA.S_mo_472235.P hn a).homology j)) =
+        ((ModuleCat.restrictScalars.{u} (algebraMap k (A k n))).obj
+          ((P hn a).homology j)) =
       if j = 2 ∨ j = 3 then n - 2 else if 0 ≤ j ∧ j ≤ 5 then 1 else 0 := by
-  let res := ModuleCat.restrictScalars.{u} (algebraMap k (OMA.S_mo_472235.A k n))
+  let res := ModuleCat.restrictScalars.{u} (algebraMap k (A k n))
   by_cases hj : 0 ≤ j ∧ j ≤ 5
   · have hcases : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 := by omega
     rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl
     · have hs := finrank_homology_step hn a (-1) 0 1 (by omega) (by omega)
-      have hm1 : OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a (-1) = 0 := by
-        simp [OMA.S_mo_472235.differentialMatrix]
+      have hm1 : differentialMatrix (k := k) (n := n) a (-1) = 0 := by
+        simp [differentialMatrix]
       rw [hm1, map_zero, LinearMap.restrictScalars_zero, LinearMap.range_zero, finrank_bot,
         finrank_range_d0 hn a] at hs
-      simp [OMA.S_mo_472235.termRank] at hs ⊢
+      simp [termRank] at hs ⊢
       omega
     · have hs := finrank_homology_step hn a 0 1 2 (by omega) (by omega)
       rw [finrank_range_d0 hn a, finrank_range_d1 hn a] at hs
-      simp [OMA.S_mo_472235.termRank] at hs ⊢
+      simp [termRank] at hs ⊢
       omega
     · have hs := finrank_homology_step hn a 1 2 3 (by omega) (by omega)
       rw [finrank_range_d1 hn a, finrank_range_d2 hn a] at hs
-      simp [OMA.S_mo_472235.termRank] at hs ⊢
+      simp [termRank] at hs ⊢
       omega
     · have hs := finrank_homology_step hn a 2 3 4 (by omega) (by omega)
       rw [finrank_range_d2 hn a, finrank_range_d3 hn a] at hs
-      simp [OMA.S_mo_472235.termRank] at hs ⊢
+      simp [termRank] at hs ⊢
       omega
     · have hs := finrank_homology_step hn a 3 4 5 (by omega) (by omega)
       rw [finrank_range_d3 hn a, finrank_range_d4 hn a] at hs
-      simp [OMA.S_mo_472235.termRank] at hs ⊢
+      simp [termRank] at hs ⊢
       omega
     · have hs := finrank_homology_step hn a 4 5 6 (by omega) (by omega)
-      have h5 : OMA.S_mo_472235.differentialMatrix (k := k) (n := n) a 5 = 0 := by
-        simp [OMA.S_mo_472235.differentialMatrix]
+      have h5 : differentialMatrix (k := k) (n := n) a 5 = 0 := by
+        simp [differentialMatrix]
       rw [h5, map_zero, LinearMap.restrictScalars_zero, LinearMap.range_zero, finrank_bot,
         finrank_range_d4 hn a] at hs
-      simp [OMA.S_mo_472235.termRank] at hs ⊢
+      simp [termRank] at hs ⊢
       omega
-  · have hzero : IsZero ((OMA.S_mo_472235.P hn a).X j) := isZero_X hn a j (by omega)
-    have hsubX : Subsingleton ((OMA.S_mo_472235.P hn a).X j) :=
+  · have hzero : IsZero ((P hn a).X j) := isZero_X hn a j (by omega)
+    have hsubX : Subsingleton ((P hn a).X j) :=
       ModuleCat.subsingleton_of_isZero hzero
-    have hsubK : Subsingleton (LinearMap.ker ((OMA.S_mo_472235.P hn a).sc j).g.hom) :=
+    have hsubK : Subsingleton (LinearMap.ker ((P hn a).sc j).g.hom) :=
       ⟨fun x y => Subtype.ext (hsubX.elim x.1 y.1)⟩
-    have hsubH : Subsingleton (res.obj ((OMA.S_mo_472235.P hn a).sc j).moduleCatLeftHomologyData.H) :=
+    have hsubH : Subsingleton (res.obj ((P hn a).sc j).moduleCatLeftHomologyData.H) :=
       ⟨fun x y => by
         induction x using Submodule.Quotient.induction_on with
         | H vx =>
@@ -687,11 +688,11 @@ private lemma finrank_homology_eq {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n
             have hv : vx = vy := hsubK.elim vx vy
             subst hv
             rfl⟩
-    have eH : res.obj ((OMA.S_mo_472235.P hn a).homology j) ≃ₗ[k]
-        res.obj ((OMA.S_mo_472235.P hn a).sc j).moduleCatLeftHomologyData.H :=
-      (res.mapIso ((OMA.S_mo_472235.P hn a).sc j).moduleCatHomologyIso).toLinearEquiv
+    have eH : res.obj ((P hn a).homology j) ≃ₗ[k]
+        res.obj ((P hn a).sc j).moduleCatLeftHomologyData.H :=
+      (res.mapIso ((P hn a).sc j).moduleCatHomologyIso).toLinearEquiv
     rw [eH.finrank_eq]
-    have : Subsingleton (res.obj ((OMA.S_mo_472235.P hn a).sc j).moduleCatLeftHomologyData.H) :=
+    have : Subsingleton (res.obj ((P hn a).sc j).moduleCatLeftHomologyData.H) :=
       hsubH
     rw [Module.finrank_zero_of_subsingleton]
     split_ifs <;> omega
@@ -700,33 +701,33 @@ end Part3Homology
 
 section Part4LiftingAndMatrixChase
 
-private def idx0 {j : ℤ} (h : 0 < OMA.S_mo_472235.termRank j := by decide) :
-    Fin (OMA.S_mo_472235.termRank j) := ⟨0, h⟩
+private def idx0 {j : ℤ} (h : 0 < termRank j := by decide) :
+    Fin (termRank j) := ⟨0, h⟩
 
-private def idx1 {j : ℤ} (h : 1 < OMA.S_mo_472235.termRank j := by decide) :
-    Fin (OMA.S_mo_472235.termRank j) := ⟨1, h⟩
+private def idx1 {j : ℤ} (h : 1 < termRank j := by decide) :
+    Fin (termRank j) := ⟨1, h⟩
 
 private lemma isKProjective_P {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) :
-    (OMA.S_mo_472235.P hn a).IsKProjective := by
-  have : (OMA.S_mo_472235.P hn a).IsStrictlyLE 5 := by
+    (P hn a).IsKProjective := by
+  have : (P hn a).IsStrictlyLE 5 := by
     rw [CochainComplex.isStrictlyLE_iff]
     intro i hi
     exact isZero_X hn a i (Or.inr hi)
-  have : ∀ j : ℤ, Projective ((OMA.S_mo_472235.P hn a).X j) := fun j =>
-    ModuleCat.projective_of_free (Pi.basisFun (OMA.S_mo_472235.A k n) (Fin (OMA.S_mo_472235.termRank j)))
+  have : ∀ j : ℤ, Projective ((P hn a).X j) := fun j =>
+    ModuleCat.projective_of_free (Pi.basisFun (A k n) (Fin (termRank j)))
   exact CochainComplex.isKProjective_of_projective _ 5
 
 private lemma lift_derived_mor {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    [HasDerivedCategory.{w} (ModuleCat.{u} (OMA.S_mo_472235.A k n))]
+    [HasDerivedCategory.{w} (ModuleCat.{u} (A k n))]
     (α β : k)
-    (φ : DerivedCategory.Q.obj (OMA.S_mo_472235.P hn α) ⟶
-      DerivedCategory.Q.obj (OMA.S_mo_472235.P hn β)) :
-    ∃ f : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β,
+    (φ : DerivedCategory.Q.obj (P hn α) ⟶
+      DerivedCategory.Q.obj (P hn β)) :
+    ∃ f : P hn α ⟶ P hn β,
       DerivedCategory.Q.map f = φ := by
-  let C := ModuleCat.{u} (OMA.S_mo_472235.A k n)
-  have : (OMA.S_mo_472235.P hn α).IsKProjective := isKProjective_P hn α
-  let K := OMA.S_mo_472235.P hn α
-  let L := OMA.S_mo_472235.P hn β
+  let C := ModuleCat.{u} (A k n)
+  have : (P hn α).IsKProjective := isKProjective_P hn α
+  let K := P hn α
+  let L := P hn β
   let ψ : DerivedCategory.Qh.obj ((HomotopyCategory.quotient C (.up ℤ)).obj K) ⟶
       DerivedCategory.Qh.obj ((HomotopyCategory.quotient C (.up ℤ)).obj L) :=
     (DerivedCategory.quotientCompQhIso C).hom.app K ≫ φ ≫
@@ -743,53 +744,53 @@ private lemma lift_derived_mor {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
   exact ⟨f, hq⟩
 
 private lemma homotopy_of_Q_map_eq {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    [HasDerivedCategory.{w} (ModuleCat.{u} (OMA.S_mo_472235.A k n))]
-    (α β : k) {f g : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β}
+    [HasDerivedCategory.{w} (ModuleCat.{u} (A k n))]
+    (α β : k) {f g : P hn α ⟶ P hn β}
     (h : DerivedCategory.Q.map f = DerivedCategory.Q.map g) :
     Nonempty (Homotopy f g) := by
-  let C := ModuleCat.{u} (OMA.S_mo_472235.A k n)
-  have : (OMA.S_mo_472235.P hn α).IsKProjective := isKProjective_P hn α
+  let C := ModuleCat.{u} (A k n)
+  have : (P hn α).IsKProjective := isKProjective_P hn α
   have hQh : DerivedCategory.Qh.map ((HomotopyCategory.quotient C (.up ℤ)).map f) =
       DerivedCategory.Qh.map ((HomotopyCategory.quotient C (.up ℤ)).map g) := by
-    rw [← cancel_mono ((DerivedCategory.quotientCompQhIso C).hom.app (OMA.S_mo_472235.P hn β))]
+    rw [← cancel_mono ((DerivedCategory.quotientCompQhIso C).hom.app (P hn β))]
     simp [h]
-  have hq := (CochainComplex.IsKProjective.Qh_map_bijective (OMA.S_mo_472235.P hn α) _).injective hQh
+  have hq := (CochainComplex.IsKProjective.Qh_map_bijective (P hn α) _).injective hQh
   exact ⟨HomotopyCategory.homotopyOfEq _ _ hq⟩
 
 private noncomputable def augScalar {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    {α β : k} (f : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β) : k :=
+    {α β : k} (f : P hn α ⟶ P hn β) : k :=
   aug k hn ((f.f 0 (fun _ => 1)) idx0)
 
 private lemma augScalar_id {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) :
-    augScalar hn (𝟙 (OMA.S_mo_472235.P hn a)) = 1 := by
+    augScalar hn (𝟙 (P hn a)) = 1 := by
   unfold augScalar
-  let v0 : (OMA.S_mo_472235.P hn a).X 0 := fun _ => 1
-  change aug k hn (((𝟙 ((OMA.S_mo_472235.P hn a).X 0)) v0) idx0) = 1
+  let v0 : (P hn a).X 0 := fun _ => 1
+  change aug k hn (((𝟙 ((P hn a).X 0)) v0) idx0) = 1
   rw [ModuleCat.id_apply]
   simp [v0]
 
 private lemma augScalar_zero {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (α β : k) :
-    augScalar hn (0 : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β) = 0 := by
+    augScalar hn (0 : P hn α ⟶ P hn β) = 0 := by
   unfold augScalar
-  let v0 : (OMA.S_mo_472235.P hn α).X 0 := fun _ => 1
-  change aug k hn (((0 : (OMA.S_mo_472235.P hn α).X 0 ⟶
-    (OMA.S_mo_472235.P hn β).X 0) v0) idx0) = 0
+  let v0 : (P hn α).X 0 := fun _ => 1
+  change aug k hn (((0 : (P hn α).X 0 ⟶
+    (P hn β).X 0) v0) idx0) = 0
   simp
   exact map_zero (aug k hn)
 
 private lemma augScalar_comp {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
     {α β γ : k}
-    (f : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β)
-    (g : OMA.S_mo_472235.P hn β ⟶ OMA.S_mo_472235.P hn γ) :
+    (f : P hn α ⟶ P hn β)
+    (g : P hn β ⟶ P hn γ) :
     augScalar hn (f ≫ g) = augScalar hn f * augScalar hn g := by
   unfold augScalar
-  let v0 : (OMA.S_mo_472235.P hn α).X 0 := fun _ => 1
-  let v0' : (OMA.S_mo_472235.P hn β).X 0 := fun _ => 1
+  let v0 : (P hn α).X 0 := fun _ => 1
+  let v0' : (P hn β).X 0 := fun _ => 1
   have hv : f.f 0 v0 = ((f.f 0 v0) idx0) • v0' := by
     funext i
     have hi : (i : ℕ) = 0 := by
       have := i.isLt
-      simp only [OMA.S_mo_472235.termRank] at this
+      simp only [termRank] at this
       dsimp at this
       omega
     have hidx : i = idx0 := Fin.ext hi
@@ -799,65 +800,65 @@ private lemma augScalar_comp {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
   change aug k hn ((g.f 0 (f.f 0 v0)) idx0) = aug k hn ((f.f 0 v0) idx0) * aug k hn ((g.f 0 v0') idx0)
   conv_lhs => rw [hv, map_smul]
   have hsm : ((f.f 0 v0 idx0 • g.f 0 v0') :
-      Fin (OMA.S_mo_472235.termRank 0) → OMA.S_mo_472235.A k n) idx0 =
+      Fin (termRank 0) → A k n) idx0 =
       f.f 0 v0 idx0 * g.f 0 v0' idx0 := rfl
   rw [hsm, map_mul]
 
 private lemma augScalar_eq_of_homotopy {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    {α β : k} {f g : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β}
+    {α β : k} {f g : P hn α ⟶ P hn β}
     (h : Homotopy f g) :
     augScalar hn f = augScalar hn g := by
   unfold augScalar
   have hcomm := h.comm 0
   have h1 : dNext (0 : ℤ) h.hom =
-      (OMA.S_mo_472235.P hn α).d 0 1 ≫ h.hom 1 0 :=
+      (P hn α).d 0 1 ≫ h.hom 1 0 :=
     dNext_eq h.hom (show (ComplexShape.up ℤ).Rel 0 1 from rfl)
   have h2 : prevD (0 : ℤ) h.hom =
-      h.hom 0 (-1) ≫ (OMA.S_mo_472235.P hn β).d (-1) 0 :=
+      h.hom 0 (-1) ≫ (P hn β).d (-1) 0 :=
     prevD_eq h.hom (show (ComplexShape.up ℤ).Rel (-1) 0 from rfl)
-  have hd0 : (OMA.S_mo_472235.P hn α).d 0 1 =
-      ModuleCat.ofHom (Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 0)) :=
+  have hd0 : (P hn α).d 0 1 =
+      ModuleCat.ofHom (Matrix.toLin' (differentialMatrix (k := k) (n := n) α 0)) :=
     P_d_succ hn α 0
-  have hdneg : (OMA.S_mo_472235.P hn β).d (-1) 0 = 0 := by
-    dsimp only [OMA.S_mo_472235.P]
-    simp [CochainComplex.of.d, OMA.S_mo_472235.differentialMatrix]
+  have hdneg : (P hn β).d (-1) 0 = 0 := by
+    dsimp only [P]
+    simp [CochainComplex.of.d, differentialMatrix]
     rfl
-  have hf0 : f.f 0 = (OMA.S_mo_472235.P hn α).d 0 1 ≫ h.hom 1 0 + g.f 0 := by
+  have hf0 : f.f 0 = (P hn α).d 0 1 ≫ h.hom 1 0 + g.f 0 := by
     rw [hcomm, h1, h2, hdneg, comp_zero, add_zero]
-  have happ := congrArg (fun (m : (OMA.S_mo_472235.P hn α).X 0 ⟶ (OMA.S_mo_472235.P hn β).X 0) =>
+  have happ := congrArg (fun (m : (P hn α).X 0 ⟶ (P hn β).X 0) =>
     (m (fun _ => 1)) idx0) hf0
   change (f.f 0 (fun _ => 1)) idx0 =
-    ((h.hom 1 0) (((OMA.S_mo_472235.P hn α).d 0 1) (fun _ => 1))) idx0 +
+    ((h.hom 1 0) (((P hn α).d 0 1) (fun _ => 1))) idx0 +
       (g.f 0 (fun _ => 1)) idx0 at happ
-  let e1 : (OMA.S_mo_472235.P hn α).X 1 := ![1, 0]
-  have hv : ((OMA.S_mo_472235.P hn α).d 0 1) (fun _ => 1) =
-      OMA.S_mo_472235.x k n • e1 := by
+  let e1 : (P hn α).X 1 := ![1, 0]
+  have hv : ((P hn α).d 0 1) (fun _ => 1) =
+      x k n • e1 := by
     rw [hd0]
     funext i
-    change (Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 0)
+    change (Matrix.toLin' (differentialMatrix (k := k) (n := n) α 0)
       (fun _ => 1)) i = _
     have hi : (i : ℕ) = 0 ∨ (i : ℕ) = 1 := by
       have := i.isLt
-      simp only [OMA.S_mo_472235.termRank] at this
+      simp only [termRank] at this
       dsimp at this
       omega
     rcases hi with hi0 | hi1
     · have : i = idx0 := Fin.ext hi0
       rw [this]
-      change (Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 0)
-        (fun _ => 1)) idx0 = OMA.S_mo_472235.x k n * 1
-      simp [idx0, OMA.S_mo_472235.differentialMatrix, Matrix.toLin'_apply, Matrix.mulVec,
+      change (Matrix.toLin' (differentialMatrix (k := k) (n := n) α 0)
+        (fun _ => 1)) idx0 = x k n * 1
+      simp [idx0, differentialMatrix, Matrix.toLin'_apply, Matrix.mulVec,
         dotProduct]
     · have : i = idx1 := Fin.ext hi1
       rw [this]
-      change (Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 0)
-        (fun _ => 1)) idx1 = OMA.S_mo_472235.x k n * 0
-      simp [idx1, OMA.S_mo_472235.differentialMatrix, Matrix.toLin'_apply, Matrix.mulVec,
+      change (Matrix.toLin' (differentialMatrix (k := k) (n := n) α 0)
+        (fun _ => 1)) idx1 = x k n * 0
+      simp [idx1, differentialMatrix, Matrix.toLin'_apply, Matrix.mulVec,
         dotProduct]
   rw [hv, map_smul] at happ
-  have hsm : ((OMA.S_mo_472235.x k n • (h.hom 1 0) e1) :
-      Fin (OMA.S_mo_472235.termRank 0) → OMA.S_mo_472235.A k n) idx0 =
-      OMA.S_mo_472235.x k n * ((h.hom 1 0) e1) idx0 := rfl
+  have hsm : ((x k n • (h.hom 1 0) e1) :
+      Fin (termRank 0) → A k n) idx0 =
+      x k n * ((h.hom 1 0) e1) idx0 := rfl
   rw [hsm] at happ
   rw [happ, map_add, map_mul, aug_x, zero_mul, zero_add]
 
@@ -865,29 +866,29 @@ private noncomputable def basisVec {A : Type*} [Ring A] (r : ℕ) (l : Fin r) : 
   fun t => if l = t then 1 else 0
 
 private noncomputable def matOf {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    {α β : k} (f : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β) (j : ℤ) :
-    Matrix (Fin (OMA.S_mo_472235.termRank j)) (Fin (OMA.S_mo_472235.termRank j))
-      (OMA.S_mo_472235.A k n) :=
-  Matrix.of fun i l => ((f.f j).hom (basisVec (OMA.S_mo_472235.termRank j) l)) i
+    {α β : k} (f : P hn α ⟶ P hn β) (j : ℤ) :
+    Matrix (Fin (termRank j)) (Fin (termRank j))
+      (A k n) :=
+  Matrix.of fun i l => ((f.f j).hom (basisVec (termRank j) l)) i
 
 private lemma matOf_id {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) (a : k) (j : ℤ) :
-    matOf hn (𝟙 (OMA.S_mo_472235.P hn a)) j = 1 := by
+    matOf hn (𝟙 (P hn a)) j = 1 := by
   ext i l
-  change basisVec (OMA.S_mo_472235.termRank j) l i = (1 : Matrix _ _ _) i l
+  change basisVec (termRank j) l i = (1 : Matrix _ _ _) i l
   simp [basisVec, Matrix.one_apply, eq_comm]
 
 private lemma matOf_comp {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) {α β γ : k}
-    (f : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β)
-    (g : OMA.S_mo_472235.P hn β ⟶ OMA.S_mo_472235.P hn γ) (j : ℤ) :
+    (f : P hn α ⟶ P hn β)
+    (g : P hn β ⟶ P hn γ) (j : ℤ) :
     matOf hn (f ≫ g) j = matOf hn g j * matOf hn f j := by
   ext i l
-  let fL : (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) →ₗ[OMA.S_mo_472235.A k n]
-      (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) := (f.f j).hom
-  let gL : (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) →ₗ[OMA.S_mo_472235.A k n]
-      (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) := (g.f j).hom
-  change gL (fL (basisVec (OMA.S_mo_472235.termRank j) l)) i =
+  let fL : (Fin (termRank j) → A k n) →ₗ[A k n]
+      (Fin (termRank j) → A k n) := (f.f j).hom
+  let gL : (Fin (termRank j) → A k n) →ₗ[A k n]
+      (Fin (termRank j) → A k n) := (g.f j).hom
+  change gL (fL (basisVec (termRank j) l)) i =
     (matOf hn g j * matOf hn f j) i l
-  have hpi := congrFun (LinearMap.pi_apply_eq_sum_univ gL (fL (basisVec (OMA.S_mo_472235.termRank j) l))) i
+  have hpi := congrFun (LinearMap.pi_apply_eq_sum_univ gL (fL (basisVec (termRank j) l))) i
   rw [hpi, Finset.sum_apply]
   simp only [matOf, Matrix.mul_apply, Matrix.of_apply]
   refine Finset.sum_congr rfl fun m _ => ?_
@@ -895,12 +896,12 @@ private lemma matOf_comp {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) {α β 
   exact mul_comm _ _
 
 private lemma hom_eq_zero_of_matOf_eq_zero {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) {a : k}
-    {f : OMA.S_mo_472235.P hn a ⟶ OMA.S_mo_472235.P hn a} {j : ℤ}
+    {f : P hn a ⟶ P hn a} {j : ℤ}
     (h : matOf hn f j = 0) :
     f.f j = 0 := by
   apply ModuleCat.hom_ext
-  let fL : (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) →ₗ[OMA.S_mo_472235.A k n]
-      (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) := (f.f j).hom
+  let fL : (Fin (termRank j) → A k n) →ₗ[A k n]
+      (Fin (termRank j) → A k n) := (f.f j).hom
   change fL = 0
   apply LinearMap.ext
   intro v
@@ -908,56 +909,56 @@ private lemma hom_eq_zero_of_matOf_eq_zero {k : Type u} [Field k] {n : ℕ} (hn 
   rw [LinearMap.pi_apply_eq_sum_univ fL v, Finset.sum_apply, LinearMap.zero_apply, Pi.zero_apply]
   apply Finset.sum_eq_zero
   intro l _
-  have hl : fL (basisVec (OMA.S_mo_472235.termRank j) l) i = 0 :=
+  have hl : fL (basisVec (termRank j) l) i = 0 :=
     congrFun (congrFun h i) l
-  change v l * fL (basisVec (OMA.S_mo_472235.termRank j) l) i = 0
+  change v l * fL (basisVec (termRank j) l) i = 0
   rw [hl, mul_zero]
 
 private lemma matOf_comm {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    {α β : k} (f : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β) (j : ℤ) :
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) β j * matOf hn f j =
-      matOf hn f (j + 1) * OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α j := by
+    {α β : k} (f : P hn α ⟶ P hn β) (j : ℤ) :
+    differentialMatrix (k := k) (n := n) β j * matOf hn f j =
+      matOf hn f (j + 1) * differentialMatrix (k := k) (n := n) α j := by
   have hc := f.comm j (j + 1)
   rw [P_d_succ hn α j, P_d_succ hn β j] at hc
   ext i l
-  let fL : (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) →ₗ[OMA.S_mo_472235.A k n]
-      (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) := (f.f j).hom
-  let fL' : (Fin (OMA.S_mo_472235.termRank (j + 1)) → OMA.S_mo_472235.A k n) →ₗ[OMA.S_mo_472235.A k n]
-      (Fin (OMA.S_mo_472235.termRank (j + 1)) → OMA.S_mo_472235.A k n) := (f.f (j + 1)).hom
-  let dα : (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) →ₗ[OMA.S_mo_472235.A k n]
-      (Fin (OMA.S_mo_472235.termRank (j + 1)) → OMA.S_mo_472235.A k n) :=
-    Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α j)
-  let dβ : (Fin (OMA.S_mo_472235.termRank j) → OMA.S_mo_472235.A k n) →ₗ[OMA.S_mo_472235.A k n]
-      (Fin (OMA.S_mo_472235.termRank (j + 1)) → OMA.S_mo_472235.A k n) :=
-    Matrix.toLin' (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) β j)
-  have hfc : dβ (fL (basisVec (OMA.S_mo_472235.termRank j) l)) i =
-      fL' (dα (basisVec (OMA.S_mo_472235.termRank j) l)) i := by
-    have hcomp := congrArg (fun (m : (OMA.S_mo_472235.P hn α).X j ⟶
-        (OMA.S_mo_472235.P hn β).X (j + 1)) =>
-      (m.hom (basisVec (OMA.S_mo_472235.termRank j) l)) i) hc
+  let fL : (Fin (termRank j) → A k n) →ₗ[A k n]
+      (Fin (termRank j) → A k n) := (f.f j).hom
+  let fL' : (Fin (termRank (j + 1)) → A k n) →ₗ[A k n]
+      (Fin (termRank (j + 1)) → A k n) := (f.f (j + 1)).hom
+  let dα : (Fin (termRank j) → A k n) →ₗ[A k n]
+      (Fin (termRank (j + 1)) → A k n) :=
+    Matrix.toLin' (differentialMatrix (k := k) (n := n) α j)
+  let dβ : (Fin (termRank j) → A k n) →ₗ[A k n]
+      (Fin (termRank (j + 1)) → A k n) :=
+    Matrix.toLin' (differentialMatrix (k := k) (n := n) β j)
+  have hfc : dβ (fL (basisVec (termRank j) l)) i =
+      fL' (dα (basisVec (termRank j) l)) i := by
+    have hcomp := congrArg (fun (m : (P hn α).X j ⟶
+        (P hn β).X (j + 1)) =>
+      (m.hom (basisVec (termRank j) l)) i) hc
     exact hcomp
-  have hL : (OMA.S_mo_472235.differentialMatrix (k := k) (n := n) β j * matOf hn f j) i l =
-      dβ (fL (basisVec (OMA.S_mo_472235.termRank j) l)) i := by
+  have hL : (differentialMatrix (k := k) (n := n) β j * matOf hn f j) i l =
+      dβ (fL (basisVec (termRank j) l)) i := by
     simp [matOf, dβ, fL, Matrix.mul_apply, Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
     rfl
-  have hR : (matOf hn f (j + 1) * OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α j) i l =
-      fL' (dα (basisVec (OMA.S_mo_472235.termRank j) l)) i := by
-    have hvec : dα (basisVec (OMA.S_mo_472235.termRank j) l) =
-        fun m => OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α j m l := by
+  have hR : (matOf hn f (j + 1) * differentialMatrix (k := k) (n := n) α j) i l =
+      fL' (dα (basisVec (termRank j) l)) i := by
+    have hvec : dα (basisVec (termRank j) l) =
+        fun m => differentialMatrix (k := k) (n := n) α j m l := by
       funext m
       simp [dα, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, basisVec]
     have hpi := congrFun (LinearMap.pi_apply_eq_sum_univ fL'
-      (dα (basisVec (OMA.S_mo_472235.termRank j) l))) i
+      (dα (basisVec (termRank j) l))) i
     rw [hpi, Finset.sum_apply, hvec]
     simp only [matOf, Matrix.mul_apply, Matrix.of_apply]
     refine Finset.sum_congr rfl fun m _ => ?_
-    change fL' (basisVec _ m) i * OMA.S_mo_472235.differentialMatrix α j m l =
-      OMA.S_mo_472235.differentialMatrix α j m l * fL' (basisVec _ m) i
+    change fL' (basisVec _ m) i * differentialMatrix α j m l =
+      differentialMatrix α j m l * fL' (basisVec _ m) i
     exact mul_comm _ _
   rw [hL, hR, hfc]
 
 private lemma matrix_chase {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    {α β : k} (f : OMA.S_mo_472235.P hn α ⟶ OMA.S_mo_472235.P hn β) :
+    {α β : k} (f : P hn α ⟶ P hn β) :
     let c := augScalar hn f
     (aug k hn (matOf hn f 0 idx0 idx0) = c) ∧
     (aug k hn (matOf hn f 1 idx0 idx0) = c ∧ aug k hn (matOf hn f 1 idx1 idx0) = 0 ∧
@@ -970,80 +971,80 @@ private lemma matrix_chase {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
       aug k hn (matOf hn f 4 idx1 idx1) = c) ∧
     (aug k hn (matOf hn f 5 idx0 idx0) = c) ∧
     (β * c = α * c) := by
-  let M0 : Matrix (Fin 1) (Fin 1) (OMA.S_mo_472235.A k n) := matOf hn f 0
-  let M1 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) := matOf hn f 1
-  let M2 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) := matOf hn f 2
-  let M3 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) := matOf hn f 3
-  let M4 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) := matOf hn f 4
-  let M5 : Matrix (Fin 1) (Fin 1) (OMA.S_mo_472235.A k n) := matOf hn f 5
+  let M0 : Matrix (Fin 1) (Fin 1) (A k n) := matOf hn f 0
+  let M1 : Matrix (Fin 2) (Fin 2) (A k n) := matOf hn f 1
+  let M2 : Matrix (Fin 2) (Fin 2) (A k n) := matOf hn f 2
+  let M3 : Matrix (Fin 2) (Fin 2) (A k n) := matOf hn f 3
+  let M4 : Matrix (Fin 2) (Fin 2) (A k n) := matOf hn f 4
+  let M5 : Matrix (Fin 1) (Fin 1) (A k n) := matOf hn f 5
   have hc0 : aug k hn (M0 0 0) = augScalar hn f := by
     change aug k hn (((f.f 0).hom (basisVec 1 0)) (0 : Fin 1)) =
       aug k hn ((f.f 0 (fun _ => 1)) idx0)
-    have h1 : (basisVec 1 (0 : Fin 1) : Fin 1 → OMA.S_mo_472235.A k n) = fun _ => 1 := by
+    have h1 : (basisVec 1 (0 : Fin 1) : Fin 1 → A k n) = fun _ => 1 := by
       ext i; fin_cases i; simp [basisVec]
     rw [h1]
     rfl
-  let Dβ0 : Matrix (Fin 2) (Fin 1) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) β 0
-  let Dα0 : Matrix (Fin 2) (Fin 1) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 0
-  let Dβ1 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) β 1
-  let Dα1 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 1
-  let Dβ2 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) β 2
-  let Dα2 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 2
-  let Dβ3 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) β 3
-  let Dα3 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 3
-  let Dβ4 : Matrix (Fin 1) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) β 4
-  let Dα4 : Matrix (Fin 1) (Fin 2) (OMA.S_mo_472235.A k n) :=
-    OMA.S_mo_472235.differentialMatrix (k := k) (n := n) α 4
+  let Dβ0 : Matrix (Fin 2) (Fin 1) (A k n) :=
+    differentialMatrix (k := k) (n := n) β 0
+  let Dα0 : Matrix (Fin 2) (Fin 1) (A k n) :=
+    differentialMatrix (k := k) (n := n) α 0
+  let Dβ1 : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) β 1
+  let Dα1 : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) α 1
+  let Dβ2 : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) β 2
+  let Dα2 : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) α 2
+  let Dβ3 : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) β 3
+  let Dα3 : Matrix (Fin 2) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) α 3
+  let Dβ4 : Matrix (Fin 1) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) β 4
+  let Dα4 : Matrix (Fin 1) (Fin 2) (A k n) :=
+    differentialMatrix (k := k) (n := n) α 4
   have e0 : Dβ0 * M0 = M1 * Dα0 := matOf_comm hn f 0
   have e1 : Dβ1 * M1 = M2 * Dα1 := matOf_comm hn f 1
   have e2 : Dβ2 * M2 = M3 * Dα2 := matOf_comm hn f 2
   have e3 : Dβ3 * M3 = M4 * Dα3 := matOf_comm hn f 3
   have e4 : Dβ4 * M4 = M5 * Dα4 := matOf_comm hn f 4
-  have e0_00 : OMA.S_mo_472235.x k n * M0 0 0 = M1 0 0 * OMA.S_mo_472235.x k n := by
+  have e0_00 : x k n * M0 0 0 = M1 0 0 * x k n := by
     have h := congrFun (congrFun e0 0) 0
-    simpa [Dβ0, Dα0, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply] using h
-  have e0_10 : 0 = M1 1 0 * OMA.S_mo_472235.x k n := by
+    simpa [Dβ0, Dα0, differentialMatrix, Matrix.mul_apply] using h
+  have e0_10 : 0 = M1 1 0 * x k n := by
     have h := congrFun (congrFun e0 1) 0
-    simpa [Dβ0, Dα0, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply] using h
-  have h_M1_10_x : OMA.S_mo_472235.x k n * M1 1 0 = 0 := by
+    simpa [Dβ0, Dα0, differentialMatrix, Matrix.mul_apply] using h
+  have h_M1_10_x : x k n * M1 1 0 = 0 := by
     rw [mul_comm]; exact e0_10.symm
   have ha_M1_00 : aug k hn (M1 0 0) = augScalar hn f := by
-    have hx : OMA.S_mo_472235.x k n * (M1 0 0 - M0 0 0) = 0 := by
-      rw [mul_sub, mul_comm (OMA.S_mo_472235.x k n) (M1 0 0), ← e0_00, sub_self]
+    have hx : x k n * (M1 0 0 - M0 0 0) = 0 := by
+      rw [mul_sub, mul_comm (x k n) (M1 0 0), ← e0_00, sub_self]
     have ha := aug_eq_zero_of_mul_x_eq_zero hn hx
     rw [map_sub, sub_eq_zero] at ha
     rw [ha, hc0]
   have ha_M1_10 : aug k hn (M1 1 0) = 0 :=
     aug_eq_zero_of_mul_x_eq_zero hn h_M1_10_x
-  have e1_00 : OMA.S_mo_472235.x k n * M1 1 0 = M2 0 1 * OMA.S_mo_472235.b k n := by
+  have e1_00 : x k n * M1 1 0 = M2 0 1 * b k n := by
     have h := congrFun (congrFun e1 0) 0
-    simpa [Dβ1, Dα1, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e1_01 : OMA.S_mo_472235.x k n * M1 1 1 = M2 0 0 * OMA.S_mo_472235.x k n := by
+    simpa [Dβ1, Dα1, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have e1_01 : x k n * M1 1 1 = M2 0 0 * x k n := by
     have h := congrFun (congrFun e1 0) 1
-    simpa [Dβ1, Dα1, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e1_10 : OMA.S_mo_472235.b k n * M1 0 0 = M2 1 1 * OMA.S_mo_472235.b k n := by
+    simpa [Dβ1, Dα1, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have e1_10 : b k n * M1 0 0 = M2 1 1 * b k n := by
     have h := congrFun (congrFun e1 1) 0
-    simpa [Dβ1, Dα1, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e1_11 : OMA.S_mo_472235.b k n * M1 0 1 = M2 1 0 * OMA.S_mo_472235.x k n := by
+    simpa [Dβ1, Dα1, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have e1_11 : b k n * M1 0 1 = M2 1 0 * x k n := by
     have h := congrFun (congrFun e1 1) 1
-    simpa [Dβ1, Dα1, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+    simpa [Dβ1, Dα1, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
   have ha_M2_01 : aug k hn (M2 0 1) = 0 := by
-    have hb : OMA.S_mo_472235.b k n * M2 0 1 = 0 := by
+    have hb : b k n * M2 0 1 = 0 := by
       rw [mul_comm, ← e1_00, h_M1_10_x]
     have hr := congrArg (fun z => (basisA k n).repr z ⟨n - 1, by omega⟩) hb
     simpa [repr_last_mul_b hn] using hr
   have ha_M2_00_M1_11 : aug k hn (M2 0 0) = aug k hn (M1 1 1) := by
-    have hx : OMA.S_mo_472235.x k n * (M2 0 0 - M1 1 1) = 0 := by
-      rw [mul_sub, mul_comm (OMA.S_mo_472235.x k n) (M2 0 0), ← e1_01, sub_self]
+    have hx : x k n * (M2 0 0 - M1 1 1) = 0 := by
+      rw [mul_sub, mul_comm (x k n) (M2 0 0), ← e1_01, sub_self]
     have ha := aug_eq_zero_of_mul_x_eq_zero hn hx
     rwa [map_sub, sub_eq_zero] at ha
   have ha_M2_11 : aug k hn (M2 1 1) = augScalar hn f := by
@@ -1054,23 +1055,23 @@ private lemma matrix_chase {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
     have hr := congrArg (fun z => (basisA k n).repr z ⟨1, by omega⟩) e1_11
     rw [mul_comm (M2 1 0), repr_one_mul_b hn, repr_one_mul_x hn] at hr
     exact hr.symm
-  have e2_00 : OMA.S_mo_472235.b k n * M2 0 0 =
-      (M3 0 0 + M3 0 1) * OMA.S_mo_472235.b k n := by
+  have e2_00 : b k n * M2 0 0 =
+      (M3 0 0 + M3 0 1) * b k n := by
     have h := congrFun (congrFun e2 0) 0
-    simpa [Dβ2, Dα2, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two,
+    simpa [Dβ2, Dα2, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two,
       add_mul] using h
-  have e2_01 : OMA.S_mo_472235.b k n * M2 0 1 = M3 0 1 * OMA.S_mo_472235.b k n := by
+  have e2_01 : b k n * M2 0 1 = M3 0 1 * b k n := by
     have h := congrFun (congrFun e2 0) 1
-    simpa [Dβ2, Dα2, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e2_10 : OMA.S_mo_472235.b k n * (M2 0 0 + M2 1 0) =
-      (M3 1 0 + M3 1 1) * OMA.S_mo_472235.b k n := by
+    simpa [Dβ2, Dα2, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have e2_10 : b k n * (M2 0 0 + M2 1 0) =
+      (M3 1 0 + M3 1 1) * b k n := by
     have h := congrFun (congrFun e2 1) 0
-    simpa [Dβ2, Dα2, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two, mul_add,
+    simpa [Dβ2, Dα2, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two, mul_add,
       add_mul] using h
-  have e2_11 : OMA.S_mo_472235.b k n * (M2 0 1 + M2 1 1) =
-      M3 1 1 * OMA.S_mo_472235.b k n := by
+  have e2_11 : b k n * (M2 0 1 + M2 1 1) =
+      M3 1 1 * b k n := by
     have h := congrFun (congrFun e2 1) 1
-    simpa [Dβ2, Dα2, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two,
+    simpa [Dβ2, Dα2, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two,
       mul_add] using h
   have ha_M3_01 : aug k hn (M3 0 1) = 0 := by
     have hr := congrArg (fun z => (basisA k n).repr z ⟨n - 1, by omega⟩) e2_01
@@ -1091,25 +1092,25 @@ private lemma matrix_chase {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
     rw [mul_comm (M3 1 0 + M3 1 1), repr_last_mul_b hn, repr_last_mul_b hn, map_add, map_add,
       ha_M2_10, ha_M3_11, add_zero] at hr
     exact hr.symm
-  have e3_00 : OMA.S_mo_472235.x k n * M3 1 0 = M4 0 1 * OMA.S_mo_472235.b k n := by
+  have e3_00 : x k n * M3 1 0 = M4 0 1 * b k n := by
     have h := congrFun (congrFun e3 0) 0
-    simpa [Dβ3, Dα3, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e3_01 : OMA.S_mo_472235.x k n * M3 1 1 =
-      M4 0 0 * OMA.S_mo_472235.x k n +
-        M4 0 1 * (algebraMap k (OMA.S_mo_472235.A k n) α * OMA.S_mo_472235.b k n) := by
+    simpa [Dβ3, Dα3, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have e3_01 : x k n * M3 1 1 =
+      M4 0 0 * x k n +
+        M4 0 1 * (algebraMap k (A k n) α * b k n) := by
     have h := congrFun (congrFun e3 0) 1
-    simpa [Dβ3, Dα3, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e3_10 : OMA.S_mo_472235.b k n * M3 0 0 +
-        (algebraMap k (OMA.S_mo_472235.A k n) β * OMA.S_mo_472235.b k n) * M3 1 0 =
-      M4 1 1 * OMA.S_mo_472235.b k n := by
+    simpa [Dβ3, Dα3, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have e3_10 : b k n * M3 0 0 +
+        (algebraMap k (A k n) β * b k n) * M3 1 0 =
+      M4 1 1 * b k n := by
     have h := congrFun (congrFun e3 1) 0
-    simpa [Dβ3, Dα3, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e3_11 : OMA.S_mo_472235.b k n * M3 0 1 +
-        (algebraMap k (OMA.S_mo_472235.A k n) β * OMA.S_mo_472235.b k n) * M3 1 1 =
-      M4 1 0 * OMA.S_mo_472235.x k n +
-        M4 1 1 * (algebraMap k (OMA.S_mo_472235.A k n) α * OMA.S_mo_472235.b k n) := by
+    simpa [Dβ3, Dα3, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have e3_11 : b k n * M3 0 1 +
+        (algebraMap k (A k n) β * b k n) * M3 1 1 =
+      M4 1 0 * x k n +
+        M4 1 1 * (algebraMap k (A k n) α * b k n) := by
     have h := congrFun (congrFun e3 1) 1
-    simpa [Dβ3, Dα3, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+    simpa [Dβ3, Dα3, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
   have ha_M3_10_zero : aug k hn (M3 1 0) = 0 := by
     have hr := congrArg (fun z => (basisA k n).repr z ⟨1, by omega⟩) e3_00
     rw [repr_one_mul_x hn, mul_comm (M4 0 1), repr_one_mul_b hn] at hr
@@ -1123,51 +1124,51 @@ private lemma matrix_chase {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
   have ha_M4_00 : aug k hn (M4 0 0) = augScalar hn f := by
     have hr := congrArg (fun z => (basisA k n).repr z ⟨1, by omega⟩) e3_01
     rw [map_add, Finsupp.add_apply, repr_one_mul_x hn, mul_comm (M4 0 0), repr_one_mul_x hn,
-      show M4 0 1 * (algebraMap k (OMA.S_mo_472235.A k n) α * OMA.S_mo_472235.b k n) =
-        OMA.S_mo_472235.b k n * (M4 0 1 * algebraMap k (OMA.S_mo_472235.A k n) α) by ring,
+      show M4 0 1 * (algebraMap k (A k n) α * b k n) =
+        b k n * (M4 0 1 * algebraMap k (A k n) α) by ring,
       repr_one_mul_b hn, add_zero, ha_M3_11] at hr
     exact hr.symm
   have ha_M4_11 : aug k hn (M4 1 1) = augScalar hn f := by
     have hr := congrArg (fun z => (basisA k n).repr z ⟨n - 1, by omega⟩) e3_10
     rw [map_add, Finsupp.add_apply, repr_last_mul_b hn,
-      show (algebraMap k (OMA.S_mo_472235.A k n) β * OMA.S_mo_472235.b k n) * M3 1 0 =
-        OMA.S_mo_472235.b k n * (algebraMap k (OMA.S_mo_472235.A k n) β * M3 1 0) by ring,
+      show (algebraMap k (A k n) β * b k n) * M3 1 0 =
+        b k n * (algebraMap k (A k n) β * M3 1 0) by ring,
       repr_last_mul_b hn, map_mul, ha_M3_10_zero, mul_zero, add_zero,
       mul_comm (M4 1 1), repr_last_mul_b hn, ha_M3_00'] at hr
     exact hr.symm
   have ha_M4_10 : aug k hn (M4 1 0) = 0 := by
     have hr := congrArg (fun z => (basisA k n).repr z ⟨1, by omega⟩) e3_11
     rw [map_add, map_add, Finsupp.add_apply, Finsupp.add_apply, repr_one_mul_b hn,
-      show (algebraMap k (OMA.S_mo_472235.A k n) β * OMA.S_mo_472235.b k n) * M3 1 1 =
-        OMA.S_mo_472235.b k n * (algebraMap k (OMA.S_mo_472235.A k n) β * M3 1 1) by ring,
+      show (algebraMap k (A k n) β * b k n) * M3 1 1 =
+        b k n * (algebraMap k (A k n) β * M3 1 1) by ring,
       repr_one_mul_b hn, zero_add,
       mul_comm (M4 1 0), repr_one_mul_x hn,
-      show M4 1 1 * (algebraMap k (OMA.S_mo_472235.A k n) α * OMA.S_mo_472235.b k n) =
-        OMA.S_mo_472235.b k n * (M4 1 1 * algebraMap k (OMA.S_mo_472235.A k n) α) by ring,
+      show M4 1 1 * (algebraMap k (A k n) α * b k n) =
+        b k n * (M4 1 1 * algebraMap k (A k n) α) by ring,
       repr_one_mul_b hn, add_zero] at hr
     exact hr.symm
-  have e4_00 : OMA.S_mo_472235.x k n * M4 1 0 = 0 := by
+  have e4_00 : x k n * M4 1 0 = 0 := by
     have h := congrFun (congrFun e4 0) 0
-    simpa [Dβ4, Dα4, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have e4_01 : OMA.S_mo_472235.x k n * M4 1 1 = M5 0 0 * OMA.S_mo_472235.x k n := by
+    simpa [Dβ4, Dα4, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+  have e4_01 : x k n * M4 1 1 = M5 0 0 * x k n := by
     have h := congrFun (congrFun e4 0) 1
-    simpa [Dβ4, Dα4, OMA.S_mo_472235.differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
+    simpa [Dβ4, Dα4, differentialMatrix, Matrix.mul_apply, Fin.sum_univ_two] using h
   have ha_M5_00 : aug k hn (M5 0 0) = augScalar hn f := by
-    have hx : OMA.S_mo_472235.x k n * (M5 0 0 - M4 1 1) = 0 := by
-      rw [mul_sub, mul_comm (OMA.S_mo_472235.x k n) (M5 0 0), ← e4_01, sub_self]
+    have hx : x k n * (M5 0 0 - M4 1 1) = 0 := by
+      rw [mul_sub, mul_comm (x k n) (M5 0 0), ← e4_01, sub_self]
     have ha := aug_eq_zero_of_mul_x_eq_zero hn hx
     rwa [map_sub, sub_eq_zero, ha_M4_11] at ha
   have hscalar : β * augScalar hn f = α * augScalar hn f := by
     have hr := congrArg (fun z => (basisA k n).repr z ⟨n - 1, by omega⟩) e3_11
     rw [map_add, map_add, Finsupp.add_apply, Finsupp.add_apply, repr_last_mul_b hn,
       ha_M3_01, zero_add,
-      show (algebraMap k (OMA.S_mo_472235.A k n) β * OMA.S_mo_472235.b k n) * M3 1 1 =
-        OMA.S_mo_472235.b k n * (algebraMap k (OMA.S_mo_472235.A k n) β * M3 1 1) by ring,
+      show (algebraMap k (A k n) β * b k n) * M3 1 1 =
+        b k n * (algebraMap k (A k n) β * M3 1 1) by ring,
       repr_last_mul_b hn, map_mul, aug_algebraMap, ha_M3_11,
       mul_comm (M4 1 0), repr_last_mul_x hn,
       repr_pred_last_eq_zero_of_mul_x_eq_zero hn e4_00, zero_add,
-      show M4 1 1 * (algebraMap k (OMA.S_mo_472235.A k n) α * OMA.S_mo_472235.b k n) =
-        OMA.S_mo_472235.b k n * (M4 1 1 * algebraMap k (OMA.S_mo_472235.A k n) α) by ring,
+      show M4 1 1 * (algebraMap k (A k n) α * b k n) =
+        b k n * (M4 1 1 * algebraMap k (A k n) α) by ring,
       repr_last_mul_b hn, map_mul, aug_algebraMap, ha_M4_11, mul_comm _ α] at hr
     exact hr
   exact ⟨hc0, ⟨ha_M1_00, ha_M1_10, ha_M1_11⟩,
@@ -1180,14 +1181,14 @@ end Part4LiftingAndMatrixChase
 section Part5PairwiseAndIndecomposable
 
 private lemma pairwise_non_iso {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    [HasDerivedCategory.{w} (ModuleCat.{u} (OMA.S_mo_472235.A k n))] :
+    [HasDerivedCategory.{w} (ModuleCat.{u} (A k n))] :
     Pairwise (fun α β : k =>
-      ¬ Nonempty (DerivedCategory.Q.obj (OMA.S_mo_472235.P hn α) ≅
-        DerivedCategory.Q.obj (OMA.S_mo_472235.P hn β))) := by
+      ¬ Nonempty (DerivedCategory.Q.obj (P hn α) ≅
+        DerivedCategory.Q.obj (P hn β))) := by
   intro α β hne ⟨iso⟩
   obtain ⟨f, hf⟩ := lift_derived_mor hn α β iso.hom
   obtain ⟨g, hg⟩ := lift_derived_mor hn β α iso.inv
-  have hfg : DerivedCategory.Q.map (f ≫ g) = DerivedCategory.Q.map (𝟙 (OMA.S_mo_472235.P hn α)) := by
+  have hfg : DerivedCategory.Q.map (f ≫ g) = DerivedCategory.Q.map (𝟙 (P hn α)) := by
     simp [hf, hg]
   obtain ⟨h⟩ := homotopy_of_Q_map_eq hn α α hfg
   have h1 := augScalar_eq_of_homotopy hn h
@@ -1222,7 +1223,7 @@ private lemma compPow_idem {C : Type*} [Category* C] {X : C} (e : X ⟶ X)
       rw [compPow, ih (by omega), he]
 
 private lemma matOf_compPow {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) {a : k}
-    (f : OMA.S_mo_472235.P hn a ⟶ OMA.S_mo_472235.P hn a) (j : ℤ) (m : ℕ) :
+    (f : P hn a ⟶ P hn a) (j : ℤ) (m : ℕ) :
     matOf hn (compPow f m) j = (matOf hn f j) ^ m := by
   induction m with
   | zero =>
@@ -1231,11 +1232,11 @@ private lemma matOf_compPow {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n) {a :
     rw [compPow, matOf_comp, ih, pow_succ']
 
 private lemma matrix_pow_n_eq_zero_of_aug {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    {r : ℕ} (M : Matrix (Fin r) (Fin r) (OMA.S_mo_472235.A k n))
+    {r : ℕ} (M : Matrix (Fin r) (Fin r) (A k n))
     (hM : ∀ i l, aug k hn (M i l) = 0) :
     M ^ n = 0 := by
-  have hfac : ∃ N : Matrix (Fin r) (Fin r) (OMA.S_mo_472235.A k n),
-      M = OMA.S_mo_472235.x k n • N := by
+  have hfac : ∃ N : Matrix (Fin r) (Fin r) (A k n),
+      M = x k n • N := by
     choose N hN using fun i l => exists_x_mul_of_aug_eq_zero hn (hM i l)
     refine ⟨Matrix.of N, ?_⟩
     ext i l
@@ -1244,11 +1245,11 @@ private lemma matrix_pow_n_eq_zero_of_aug {k : Type*} [Field k] {n : ℕ} (hn : 
   rw [smul_pow, x_pow_n_eq_zero, zero_smul]
 
 private lemma end_eq_zero_of_idem_of_augScalar_zero {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    [HasDerivedCategory.{w} (ModuleCat.{u} (OMA.S_mo_472235.A k n))]
-    (a : k) (e : DerivedCategory.Q.obj (OMA.S_mo_472235.P hn a) ⟶
-      DerivedCategory.Q.obj (OMA.S_mo_472235.P hn a))
+    [HasDerivedCategory.{w} (ModuleCat.{u} (A k n))]
+    (a : k) (e : DerivedCategory.Q.obj (P hn a) ⟶
+      DerivedCategory.Q.obj (P hn a))
     (he : e ≫ e = e)
-    (f : OMA.S_mo_472235.P hn a ⟶ OMA.S_mo_472235.P hn a)
+    (f : P hn a ⟶ P hn a)
     (hf : DerivedCategory.Q.map f = e)
     (hc : augScalar hn f = 0) :
     e = 0 := by
@@ -1269,7 +1270,7 @@ private lemma end_eq_zero_of_idem_of_augScalar_zero {k : Type u} [Field k] {n : 
           rw [hc] at h00
           exact h00
         rw [show 2 * n = n + n by omega, pow_add, h0, zero_mul]
-      · let M1 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) := matOf hn f 1
+      · let M1 : Matrix (Fin 2) (Fin 2) (A k n) := matOf hn f 1
         have h1 : (M1 ^ 2) ^ n = 0 := by
           apply matrix_pow_n_eq_zero_of_aug hn
           intro i l
@@ -1304,7 +1305,7 @@ private lemma end_eq_zero_of_idem_of_augScalar_zero {k : Type u} [Field k] {n : 
           · exact ha.2.2.1
           · exact ha.2.2.2
         rw [show 2 * n = n + n by omega, pow_add, h3, zero_mul]
-      · let M4 : Matrix (Fin 2) (Fin 2) (OMA.S_mo_472235.A k n) := matOf hn f 4
+      · let M4 : Matrix (Fin 2) (Fin 2) (A k n) := matOf hn f 4
         have h4 : (M4 ^ 2) ^ n = 0 := by
           apply matrix_pow_n_eq_zero_of_aug hn
           intro i l
@@ -1334,19 +1335,19 @@ private lemma end_eq_zero_of_idem_of_augScalar_zero {k : Type u} [Field k] {n : 
     _ = 0 := by simp
 
 private lemma indecomposable_P {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
-    [HasDerivedCategory.{w} (ModuleCat.{u} (OMA.S_mo_472235.A k n))] (a : k) :
-    Indecomposable (DerivedCategory.Q.obj (OMA.S_mo_472235.P hn a)) := by
+    [HasDerivedCategory.{w} (ModuleCat.{u} (A k n))] (a : k) :
+    Indecomposable (DerivedCategory.Q.obj (P hn a)) := by
   refine ⟨?_, ?_⟩
   · intro hz
-    have hid : DerivedCategory.Q.map (𝟙 (OMA.S_mo_472235.P hn a)) =
-        DerivedCategory.Q.map (0 : OMA.S_mo_472235.P hn a ⟶ OMA.S_mo_472235.P hn a) := by
+    have hid : DerivedCategory.Q.map (𝟙 (P hn a)) =
+        DerivedCategory.Q.map (0 : P hn a ⟶ P hn a) := by
       simpa using hz.eq_of_src _ _
     obtain ⟨h⟩ := homotopy_of_Q_map_eq hn a a hid
     have h1 := augScalar_eq_of_homotopy hn h
     rw [augScalar_id, augScalar_zero] at h1
     exact one_ne_zero h1
   · intro Y Z iso
-    let X := DerivedCategory.Q.obj (OMA.S_mo_472235.P hn a)
+    let X := DerivedCategory.Q.obj (P hn a)
     let e : X ⟶ X := iso.hom ≫ biprod.fst ≫ biprod.inl ≫ iso.inv
     have he : e ≫ e = e := by
       simp [e, Category.assoc]
@@ -1378,15 +1379,15 @@ private lemma indecomposable_P {k : Type u} [Field k] {n : ℕ} (hn : 3 ≤ n)
       let e' : X ⟶ X := 𝟙 X - e
       have he' : e' ≫ e' = e' := by
         simp [e', Preadditive.sub_comp, Preadditive.comp_sub, he]
-      let f' : OMA.S_mo_472235.P hn a ⟶ OMA.S_mo_472235.P hn a :=
-        𝟙 (OMA.S_mo_472235.P hn a) - f
+      let f' : P hn a ⟶ P hn a :=
+        𝟙 (P hn a) - f
       have hf' : DerivedCategory.Q.map f' = e' := by
-        change DerivedCategory.Q.map (𝟙 (OMA.S_mo_472235.P hn a) - f) = 𝟙 X - e
+        change DerivedCategory.Q.map (𝟙 (P hn a) - f) = 𝟙 X - e
         rw [CategoryTheory.Functor.map_sub, CategoryTheory.Functor.map_id, hf]
       have hc' : augScalar hn f' = 0 := by
         unfold augScalar
-        change aug k hn (((𝟙 ((OMA.S_mo_472235.P hn a).X 0) - f.f 0) (fun _ => 1)) idx0) = 0
-        have hsub : (((𝟙 ((OMA.S_mo_472235.P hn a).X 0) - f.f 0) (fun _ => 1)) idx0) =
+        change aug k hn (((𝟙 ((P hn a).X 0) - f.f 0) (fun _ => 1)) idx0) = 0
+        have hsub : (((𝟙 ((P hn a).X 0) - f.f 0) (fun _ => 1)) idx0) =
             1 - ((f.f 0 (fun _ => 1)) idx0) := rfl
         rw [hsub, map_sub, map_one]
         change 1 - augScalar hn f = 0

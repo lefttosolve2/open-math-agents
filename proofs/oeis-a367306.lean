@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a367306
+open OMA.S_oeis_a367306
 
 /-!
 Complete proof of the A367306 conjecture for every nonnegative integer.
@@ -291,7 +292,7 @@ end FibonacciComplement
 
 namespace StolarskyBlock
 
-def err (s : ℕ × ℕ) : ℝ := s.2 - OMA.S_oeis_a367306.phi * s.1
+def err (s : ℕ × ℕ) : ℝ := s.2 - phi * s.1
 
 def step (b : Bool) (s : ℕ × ℕ) : ℕ × ℕ :=
   if b then (s.2, s.1+s.2+1) else (s.1+s.2, s.1+2*s.2)
@@ -299,24 +300,24 @@ def step (b : Bool) (s : ℕ × ℕ) : ℕ × ℕ :=
 def zeros (k : ℕ) (s : ℕ × ℕ) : ℕ × ℕ := (step false)^[k] s
 
 def Good (s : ℕ × ℕ) : Prop := 0 < s.1 ∧
-  (OMA.S_oeis_a367306.phi-1)/2 < err s ∧ err s < OMA.S_oeis_a367306.phi/2
+  (phi-1)/2 < err s ∧ err s < phi/2
 
-lemma phi_bounds : 3/2 < OMA.S_oeis_a367306.phi ∧ OMA.S_oeis_a367306.phi < 2 := by
+lemma phi_bounds : 3/2 < phi ∧ phi < 2 := by
   have h := Real.one_lt_goldenRatio
   have hs := Real.goldenRatio_sq
   refine ⟨?_, Real.goldenRatio_lt_two⟩
-  dsimp [OMA.S_oeis_a367306.phi]
+  dsimp [phi]
   nlinarith
 
-lemma phi_sq : OMA.S_oeis_a367306.phi^2 = OMA.S_oeis_a367306.phi+1 := Real.goldenRatio_sq
+lemma phi_sq : phi^2 = phi+1 := Real.goldenRatio_sq
 
-lemma err_one (s : ℕ × ℕ) : err (step true s) = 1-(OMA.S_oeis_a367306.phi-1)*err s := by
+lemma err_one (s : ℕ × ℕ) : err (step true s) = 1-(phi-1)*err s := by
   dsimp [step, err]
   push_cast
   have h := congrArg (fun z : ℝ => z * s.1) phi_sq
   nlinarith
 
-lemma err_zero (s : ℕ × ℕ) : err (step false s) = (2-OMA.S_oeis_a367306.phi)*err s := by
+lemma err_zero (s : ℕ × ℕ) : err (step false s) = (2-phi)*err s := by
   dsimp [step, err]
   push_cast
   have h := congrArg (fun z : ℝ => z * s.1) phi_sq
@@ -333,42 +334,42 @@ lemma step_pos (b : Bool) (s : ℕ × ℕ) (hx : 0 < s.1) (he : 0 < err s) :
   cases b <;> simp [step] <;> omega
 
 lemma far_normal (s : ℕ × ℕ) (hx : 0 < s.1)
-    (he0 : 0 < err s) (he1 : err s < OMA.S_oeis_a367306.phi/2) :
-    OMA.S_oeis_a367306.far (s.1+1) = s.1+s.2+1 := by
+    (he0 : 0 < err s) (he1 : err s < phi/2) :
+    far (s.1+1) = s.1+s.2+1 := by
   have hp := phi_bounds
   have hx' : (0:ℝ) < s.1 := by exact_mod_cast hx
-  unfold OMA.S_oeis_a367306.far
+  unfold far
   apply (Nat.floor_eq_iff (by push_cast; nlinarith)).mpr
   dsimp [err] at *
   push_cast
   constructor <;> nlinarith
 
 lemma far_large (s : ℕ × ℕ) (hx : 0 < s.1)
-    (he0 : OMA.S_oeis_a367306.phi/2 < err s) (he1 : err s < 1) :
-    OMA.S_oeis_a367306.far (s.1+1) = s.1+s.2 := by
+    (he0 : phi/2 < err s) (he1 : err s < 1) :
+    far (s.1+1) = s.1+s.2 := by
   have hp := phi_bounds
   have hx' : (0:ℝ) < s.1 := by exact_mod_cast hx
-  unfold OMA.S_oeis_a367306.far
+  unfold far
   apply (Nat.floor_eq_iff (by push_cast; nlinarith)).mpr
   dsimp [err] at *
   push_cast
   constructor <;> nlinarith
 
 lemma near_normal (s : ℕ × ℕ)
-    (he0 : OMA.S_oeis_a367306.phi-3/2 < err s) (he1 : err s < 1) :
-    OMA.S_oeis_a367306.near (s.1+1) = s.2+1 := by
+    (he0 : phi-3/2 < err s) (he1 : err s < 1) :
+    near (s.1+1) = s.2+1 := by
   have hp := phi_bounds
-  unfold OMA.S_oeis_a367306.near
+  unfold near
   apply (Nat.floor_eq_iff (by positivity [phi_bounds.1])).mpr
   dsimp [err] at *
   push_cast
   constructor <;> nlinarith
 
 lemma near_small (s : ℕ × ℕ)
-    (he0 : 0 < err s) (he1 : err s < OMA.S_oeis_a367306.phi-3/2) :
-    OMA.S_oeis_a367306.near (s.1+1) = s.2+2 := by
+    (he0 : 0 < err s) (he1 : err s < phi-3/2) :
+    near (s.1+1) = s.2+2 := by
   have hp := phi_bounds
-  unfold OMA.S_oeis_a367306.near
+  unfold near
   apply (Nat.floor_eq_iff (by positivity [phi_bounds.1])).mpr
   dsimp [err] at *
   push_cast
@@ -386,7 +387,7 @@ lemma zeros_succ (k : ℕ) (s : ℕ × ℕ) :
   exact Function.iterate_succ_apply' _ _ _
 
 lemma zeros_range (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
-    0 < (zeros k s).1 ∧ 0 < err (zeros k s) ∧ err (zeros k s) < OMA.S_oeis_a367306.phi/2 := by
+    0 < (zeros k s).1 ∧ 0 < err (zeros k s) ∧ err (zeros k s) < phi/2 := by
   have hp := phi_bounds
   induction k with
   | zero => simpa [zeros] using And.intro h.1 (And.intro (by linarith [h.2.1]) h.2.2)
@@ -394,11 +395,11 @@ lemma zeros_range (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
     rw [zeros_succ]
     refine ⟨step_pos false _ ih.1 ih.2.1, ?_, ?_⟩ <;> rw [err_zero]
     · exact mul_pos (by linarith) ih.2.1
-    · nlinarith [ih.2.2, mul_pos (show 0 < OMA.S_oeis_a367306.phi-1 by linarith) ih.2.1]
+    · nlinarith [ih.2.2, mul_pos (show 0 < phi-1 by linarith) ih.2.1]
 
 lemma zeros_one_bounds (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
     0 < (step true (zeros (k+1) s)).1 ∧
-    OMA.S_oeis_a367306.phi/2 < err (step true (zeros (k+1) s)) ∧
+    phi/2 < err (step true (zeros (k+1) s)) ∧
     err (step true (zeros (k+1) s)) < 1 := by
   have hp := phi_bounds
   have hs := phi_sq
@@ -406,69 +407,69 @@ lemma zeros_one_bounds (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
   obtain ⟨hx',he0',he1'⟩ := zeros_range (k+1) s h
   refine ⟨step_pos true _ hx' he0', ?_, ?_⟩
   · rw [err_one, zeros_succ, err_zero]
-    have hm : (OMA.S_oeis_a367306.phi-1)*(2-OMA.S_oeis_a367306.phi)*(OMA.S_oeis_a367306.phi/2-err (zeros k s)) > 0 := by
+    have hm : (phi-1)*(2-phi)*(phi/2-err (zeros k s)) > 0 := by
       apply mul_pos
       · exact mul_pos (by linarith) (by linarith)
       · linarith
     have hm2 := congrArg (fun z : ℝ => z * err (zeros k s)) hs
     nlinarith
   · rw [err_one]
-    have := mul_pos (show 0 < OMA.S_oeis_a367306.phi-1 by linarith) he0'
+    have := mul_pos (show 0 < phi-1 by linarith) he0'
     linarith
 
 lemma zeros_lt_lower (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
-    err (zeros (k+1) s) < (OMA.S_oeis_a367306.phi-1)/2 := by
+    err (zeros (k+1) s) < (phi-1)/2 := by
   have hp := phi_bounds
   have hs := phi_sq
   have he := (zeros_range k s h).2.2
   rw [zeros_succ, err_zero]
-  have := mul_pos (show 0 < 2-OMA.S_oeis_a367306.phi by linarith) (show 0 < OMA.S_oeis_a367306.phi/2-err (zeros k s) by linarith)
+  have := mul_pos (show 0 < 2-phi by linarith) (show 0 < phi/2-err (zeros k s) by linarith)
   nlinarith
 
 lemma zeros_small (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
-    err (zeros (k+2) s) < OMA.S_oeis_a367306.phi-3/2 := by
+    err (zeros (k+2) s) < phi-3/2 := by
   have hp := phi_bounds
   have hs := phi_sq
   have he := zeros_lt_lower k s h
   rw [show k+2 = (k+1)+1 by omega, zeros_succ, err_zero]
-  have := mul_pos (show 0 < 2-OMA.S_oeis_a367306.phi by linarith)
-    (show 0 < (OMA.S_oeis_a367306.phi-1)/2-err (zeros (k+1) s) by linarith)
+  have := mul_pos (show 0 < 2-phi by linarith)
+    (show 0 < (phi-1)/2-err (zeros (k+1) s) by linarith)
   nlinarith
 
 lemma zero_above_small (s : ℕ × ℕ) (h : Good s) :
-    OMA.S_oeis_a367306.phi-3/2 < err (zeros 1 s) := by
+    phi-3/2 < err (zeros 1 s) := by
   have hp := phi_bounds
   have hs := phi_sq
   have he := h.2.1
-  change OMA.S_oeis_a367306.phi-3/2 < err (step false s)
+  change phi-3/2 < err (step false s)
   rw [err_zero]
-  have := mul_pos (show 0 < 2-OMA.S_oeis_a367306.phi by linarith)
-    (show 0 < err s-(OMA.S_oeis_a367306.phi-1)/2 by linarith)
+  have := mul_pos (show 0 < 2-phi by linarith)
+    (show 0 < err s-(phi-1)/2 by linarith)
   nlinarith
 
 lemma high_next_good (b : Bool) (s : ℕ × ℕ) (hx : 0 < s.1)
-    (he0 : OMA.S_oeis_a367306.phi/2 < err s) (he1 : err s < 1) : Good (step b s) := by
+    (he0 : phi/2 < err s) (he1 : err s < 1) : Good (step b s) := by
   have hp := phi_bounds
   have hs := phi_sq
   have he : 0 < err s := by linarith
   refine ⟨step_pos b s hx he, ?_, ?_⟩
   · cases b
     · rw [err_zero]
-      have := mul_pos (show 0 < 2-OMA.S_oeis_a367306.phi by linarith) (show 0 < err s-OMA.S_oeis_a367306.phi/2 by linarith)
+      have := mul_pos (show 0 < 2-phi by linarith) (show 0 < err s-phi/2 by linarith)
       nlinarith
     · rw [err_one]
-      have := mul_pos (show 0 < OMA.S_oeis_a367306.phi-1 by linarith) (show 0 < 1-err s by linarith)
+      have := mul_pos (show 0 < phi-1 by linarith) (show 0 < 1-err s by linarith)
       nlinarith
   · cases b
     · rw [err_zero]
-      have := mul_pos (show 0 < 2-OMA.S_oeis_a367306.phi by linarith) (show 0 < 1-err s by linarith)
+      have := mul_pos (show 0 < 2-phi by linarith) (show 0 < 1-err s by linarith)
       nlinarith
     · rw [err_one]
-      have := mul_pos (show 0 < OMA.S_oeis_a367306.phi-1 by linarith) (show 0 < err s-OMA.S_oeis_a367306.phi/2 by linarith)
+      have := mul_pos (show 0 < phi-1 by linarith) (show 0 < err s-phi/2 by linarith)
       nlinarith
 
 lemma far_iterate (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
-    OMA.S_oeis_a367306.far^[k] (s.1+1) = (zeros k s).1+1 := by
+    far^[k] (s.1+1) = (zeros k s).1+1 := by
   induction k with
   | zero => rfl
   | succ k ih =>
@@ -477,7 +478,7 @@ lemma far_iterate (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
     exact far_normal _ hx he0 he1
 
 lemma move_one_across_zero (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
-    OMA.S_oeis_a367306.far ((step true (zeros (k+1) s)).1+1) =
+    far ((step true (zeros (k+1) s)).1+1) =
       (step true (zeros (k+2) s)).1+1 := by
   obtain ⟨hx,he0,he1⟩ := zeros_one_bounds k s h
   rw [far_large _ hx he0 he1, show zeros (k+2) s = step false (zeros (k+1) s) from
@@ -486,12 +487,12 @@ lemma move_one_across_zero (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
   omega
 
 lemma block_end_one (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
-    OMA.S_oeis_a367306.far^[k] (OMA.S_oeis_a367306.near (OMA.S_oeis_a367306.far (s.1+1))) = (step true (zeros (k+1) s)).1+1 := by
+    far^[k] (near (far (s.1+1))) = (step true (zeros (k+1) s)).1+1 := by
   induction k with
   | zero =>
     obtain ⟨hx,he0,he1⟩ := zeros_range 0 s h
     rw [Function.iterate_zero_apply, far_normal s h.1 he0 h.2.2]
-    change OMA.S_oeis_a367306.near ((zeros 1 s).1+1) = (step true (zeros 1 s)).1+1
+    change near ((zeros 1 s).1+1) = (step true (zeros 1 s)).1+1
     have hh := (zeros_range 1 s h).2.2
     exact near_normal _ (zero_above_small s h) (by linarith [phi_bounds.2])
   | succ k ih =>
@@ -499,7 +500,7 @@ lemma block_end_one (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
     exact move_one_across_zero k s h
 
 lemma block_end_zero (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
-    OMA.S_oeis_a367306.near (OMA.S_oeis_a367306.far^[k+2] (s.1+1)) =
+    near (far^[k+2] (s.1+1)) =
       (step false (step true (zeros (k+1) s))).1+1 := by
   rw [far_iterate _ _ h]
   have he0 := (zeros_range (k+2) s h).2.1
@@ -511,12 +512,12 @@ lemma block_end_zero (k : ℕ) (s : ℕ × ℕ) (h : Good s) :
 def wEval (w : List Bool) (s : ℕ × ℕ) : ℕ × ℕ := w.foldl (fun s b => step b s) s
 
 lemma sEval_cons (b : Bool) (w : List Bool) (n : ℕ) :
-    OMA.S_oeis_a367306.sEval (b::w) n = OMA.S_oeis_a367306.sEval w (OMA.S_oeis_a367306.stolStep b n) := rfl
+    sEval (b::w) n = sEval w (stolStep b n) := rfl
 
 lemma sEval_append (w v : List Bool) (n : ℕ) :
-    OMA.S_oeis_a367306.sEval (w++v) n = OMA.S_oeis_a367306.sEval v (OMA.S_oeis_a367306.sEval w n) := List.foldl_append
+    sEval (w++v) n = sEval v (sEval w n) := List.foldl_append
 
-lemma sEval_zeros (k n : ℕ) : OMA.S_oeis_a367306.sEval (List.replicate k false) n = OMA.S_oeis_a367306.far^[k] n := by
+lemma sEval_zeros (k n : ℕ) : sEval (List.replicate k false) n = far^[k] n := by
   induction k generalizing n with
   | zero => rfl
   | succ k ih =>
@@ -527,50 +528,50 @@ lemma wEval_cons (b : Bool) (w : List Bool) (s : ℕ × ℕ) :
     wEval (b::w) s = wEval w (step b s) := rfl
 
 theorem parser_correct (w : List Bool) :
-    (∀ s, Good s → OMA.S_oeis_a367306.sEval (OMA.S_oeis_a367306.moveAux 0 w) (s.1+1) = (wEval w s).1+1) ∧
-    (∀ k s, Good s → OMA.S_oeis_a367306.sEval (OMA.S_oeis_a367306.moveAux (k+1) w) (s.1+1) =
+    (∀ s, Good s → sEval (moveAux 0 w) (s.1+1) = (wEval w s).1+1) ∧
+    (∀ k s, Good s → sEval (moveAux (k+1) w) (s.1+1) =
       (wEval w (zeros (k+1) s)).1+1) := by
   induction w using (measure List.length).wf.induction with
   | h w ih =>
     constructor
     · intro s hs
       cases w with
-      | nil => simp [OMA.S_oeis_a367306.moveAux, OMA.S_oeis_a367306.sEval, wEval]
+      | nil => simp [moveAux, sEval, wEval]
       | cons b w =>
         have hw := ih w (by exact Nat.lt_succ_self w.length)
         cases b
-        · simpa only [OMA.S_oeis_a367306.moveAux, wEval_cons, zeros, Nat.zero_add, Function.iterate_one] using hw.2 0 s hs
-        · rw [OMA.S_oeis_a367306.moveAux, sEval_cons]
-          change OMA.S_oeis_a367306.sEval (OMA.S_oeis_a367306.moveAux 0 w) (OMA.S_oeis_a367306.near (s.1+1)) = (wEval w (step true s)).1+1
-          have he0 : OMA.S_oeis_a367306.phi-3/2 < err s := by linarith [hs.2.1, phi_bounds.2]
+        · simpa only [moveAux, wEval_cons, zeros, Nat.zero_add, Function.iterate_one] using hw.2 0 s hs
+        · rw [moveAux, sEval_cons]
+          change sEval (moveAux 0 w) (near (s.1+1)) = (wEval w (step true s)).1+1
+          have he0 : phi-3/2 < err s := by linarith [hs.2.1, phi_bounds.2]
           have he1 : err s < 1 := by linarith [hs.2.2, phi_bounds.2]
           rw [near_normal s he0 he1]
           exact hw.1 (step true s) (good_one s hs)
     · intro k s hs
       cases w with
-      | nil => simpa only [OMA.S_oeis_a367306.moveAux, sEval_zeros, wEval, List.foldl_nil] using far_iterate (k+1) s hs
+      | nil => simpa only [moveAux, sEval_zeros, wEval, List.foldl_nil] using far_iterate (k+1) s hs
       | cons b w =>
         cases b
         · have hw := ih w (by exact Nat.lt_succ_self w.length)
-          simpa only [OMA.S_oeis_a367306.moveAux, wEval_cons, zeros_succ] using hw.2 (k+1) s hs
+          simpa only [moveAux, wEval_cons, zeros_succ] using hw.2 (k+1) s hs
         · cases w with
           | nil =>
-            simpa only [OMA.S_oeis_a367306.moveAux, List.replicate_zero, List.append_nil,
-              sEval_cons, sEval_zeros, OMA.S_oeis_a367306.stolStep, Bool.false_eq_true, ↓reduceIte,
+            simpa only [moveAux, List.replicate_zero, List.append_nil,
+              sEval_cons, sEval_zeros, stolStep, Bool.false_eq_true, ↓reduceIte,
               wEval, List.foldl_cons, List.foldl_nil]
               using block_end_one k s hs
           | cons c w =>
             have hw := ih w (by change w.length < w.length+2; omega)
             obtain ⟨hx,he0,he1⟩ := zeros_one_bounds k s hs
             cases c
-            · simp only [OMA.S_oeis_a367306.moveAux, sEval_append, sEval_cons, sEval_zeros,
-                OMA.S_oeis_a367306.stolStep, Bool.false_eq_true, ↓reduceIte, wEval_cons]
+            · simp only [moveAux, sEval_append, sEval_cons, sEval_zeros,
+                stolStep, Bool.false_eq_true, ↓reduceIte, wEval_cons]
               rw [block_end_zero k s hs]
               exact hw.1 _ (high_next_good false _ hx he0 he1)
-            · simp only [OMA.S_oeis_a367306.moveAux, sEval_append, sEval_cons, sEval_zeros,
-                OMA.S_oeis_a367306.stolStep, Bool.false_eq_true, ↓reduceIte, wEval_cons]
+            · simp only [moveAux, sEval_append, sEval_cons, sEval_zeros,
+                stolStep, Bool.false_eq_true, ↓reduceIte, wEval_cons]
               rw [block_end_one k s hs]
-              have he : OMA.S_oeis_a367306.phi-3/2 < err (step true (zeros (k+1) s)) := by
+              have he : phi-3/2 < err (step true (zeros (k+1) s)) := by
                 linarith [phi_bounds.2]
               rw [near_normal _ he he1]
               exact hw.1 _ (high_next_good true _ hx he0 he1)
@@ -580,17 +581,17 @@ lemma initial_good : Good (1,2) := by
   have hs := phi_sq
   refine ⟨by decide, ?_, ?_⟩ <;> norm_num [err] <;> nlinarith
 
-lemma near_one : OMA.S_oeis_a367306.near 1 = 2 := by
+lemma near_one : near 1 = 2 := by
   have hp := phi_bounds
-  unfold OMA.S_oeis_a367306.near
+  unfold near
   apply (Nat.floor_eq_iff (by positivity [phi_bounds.1])).mpr
   norm_num
   constructor <;> linarith
 
 theorem word_identity (w : List Bool) :
-    OMA.S_oeis_a367306.sEval (OMA.S_oeis_a367306.moveAux 0 (true::w)) 1 = (wEval w (1,2)).1+1 := by
-  rw [OMA.S_oeis_a367306.moveAux, sEval_cons]
-  change OMA.S_oeis_a367306.sEval (OMA.S_oeis_a367306.moveAux 0 w) (OMA.S_oeis_a367306.near 1) = _
+    sEval (moveAux 0 (true::w)) 1 = (wEval w (1,2)).1+1 := by
+  rw [moveAux, sEval_cons]
+  change sEval (moveAux 0 w) (near 1) = _
   rw [near_one]
   exact (parser_correct w).1 (1,2) initial_good
 
@@ -603,29 +604,29 @@ open FibonacciComplement
 def cost (w : List Bool) : ℕ := w.length + w.count false
 def rank (w : List Bool) : ℕ := label (w.reverse.map Bool.not)
 
-lemma val_append (w v : List Bool) : OMA.S_oeis_a367306.val (w++v) = OMA.S_oeis_a367306.val w * 2^v.length + OMA.S_oeis_a367306.val v := by
-  simp only [OMA.S_oeis_a367306.val, List.reverse_append, List.map_append, Nat.ofDigits_append,
+lemma val_append (w v : List Bool) : val (w++v) = val w * 2^v.length + val v := by
+  simp only [val, List.reverse_append, List.map_append, Nat.ofDigits_append,
     List.length_map, List.length_reverse]
   ring
 
 lemma val_cons (b : Bool) (w : List Bool) :
-    OMA.S_oeis_a367306.val (b::w) = b.toNat * 2^w.length + OMA.S_oeis_a367306.val w := by
-  simpa [OMA.S_oeis_a367306.val, Nat.ofDigits] using val_append [b] w
+    val (b::w) = b.toNat * 2^w.length + val w := by
+  simpa [val, Nat.ofDigits] using val_append [b] w
 
-lemma val_lt (w : List Bool) : OMA.S_oeis_a367306.val w < 2^w.length := by
+lemma val_lt (w : List Bool) : val w < 2^w.length := by
   have h := Nat.ofDigits_lt_base_pow_length (b := 2) (l := w.reverse.map Bool.toNat)
     (by norm_num) (by intro d hd; obtain ⟨b,_,rfl⟩ := List.mem_map.mp hd; cases b <;> decide)
-  simpa [OMA.S_oeis_a367306.val] using h
+  simpa [val] using h
 
-lemma val_replicate (k : ℕ) : OMA.S_oeis_a367306.val (List.replicate k false) = 0 := by
+lemma val_replicate (k : ℕ) : val (List.replicate k false) = 0 := by
   induction k with
   | zero => rfl
   | succ k ih => simp [List.replicate_succ, val_cons, ih]
 
-lemma bits_val (w : List Bool) (hc : OMA.S_oeis_a367306.Canon w) : OMA.S_oeis_a367306.bits (OMA.S_oeis_a367306.val w) = w := by
+lemma bits_val (w : List Bool) (hc : Canon w) : bits (val w) = w := by
   rcases hc with rfl | hc
-  · simp [OMA.S_oeis_a367306.bits,OMA.S_oeis_a367306.val,Nat.ofDigits]
-  · unfold OMA.S_oeis_a367306.bits OMA.S_oeis_a367306.val
+  · simp [bits,val,Nat.ofDigits]
+  · unfold bits val
     rw [Nat.digits_ofDigits 2 (by norm_num) _]
     · simp only [← List.map_reverse, List.reverse_reverse, List.map_map]
       convert List.map_id w using 1
@@ -643,8 +644,8 @@ lemma bits_val (w : List Bool) (hc : OMA.S_oeis_a367306.Canon w) : OMA.S_oeis_a3
         subst b
         simp
 
-lemma val_bits (n : ℕ) : OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.bits n) = n := by
-  unfold OMA.S_oeis_a367306.val OMA.S_oeis_a367306.bits
+lemma val_bits (n : ℕ) : val (bits n) = n := by
+  unfold val bits
   simp only [← List.map_reverse, List.reverse_reverse, List.map_map]
   rw [show (Nat.digits 2 n).map (Bool.toNat ∘ fun n => n == 1) = Nat.digits 2 n from ?_]
   · exact Nat.ofDigits_digits 2 n
@@ -656,9 +657,9 @@ lemma val_bits (n : ℕ) : OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.bits n) = 
       rcases this with rfl | rfl <;> rfl
     · exact List.map_id _
 
-lemma bits_canon (n : ℕ) : OMA.S_oeis_a367306.Canon (OMA.S_oeis_a367306.bits n) := by
+lemma bits_canon (n : ℕ) : Canon (bits n) := by
   by_cases hn : n = 0
-  · subst n; left; simp [OMA.S_oeis_a367306.bits]
+  · subst n; left; simp [bits]
   · right
     have hne : Nat.digits 2 n ≠ [] := by
       intro he
@@ -668,19 +669,19 @@ lemma bits_canon (n : ℕ) : OMA.S_oeis_a367306.Canon (OMA.S_oeis_a367306.bits n
     have hd := Nat.getLast_digit_ne_zero 2 hn
     have hb := Nat.digits_lt_base (b := 2) (m := n) (by norm_num) (List.getLast_mem hne)
     have he : (Nat.digits 2 n).getLast hne = 1 := by omega
-    simp [OMA.S_oeis_a367306.bits, List.head?_reverse]
+    simp [bits, List.head?_reverse]
     exact (List.getLast?_eq_getLast hne).trans (congrArg some he)
 
-lemma T_len (w : List Bool) : (OMA.S_oeis_a367306.T w).length = cost w+1 := by simp [OMA.S_oeis_a367306.T,cost]; omega
+lemma T_len (w : List Bool) : (T w).length = cost w+1 := by simp [T,cost]; omega
 lemma T_cons (b : Bool) (w : List Bool) :
-    OMA.S_oeis_a367306.T (b::w) = b :: (OMA.S_oeis_a367306.T w ++ List.replicate (if b then 0 else 1) false) := by
-  cases b <;> simp [OMA.S_oeis_a367306.T, List.count_cons, List.replicate_add, List.append_assoc]
+    T (b::w) = b :: (T w ++ List.replicate (if b then 0 else 1) false) := by
+  cases b <;> simp [T, List.count_cons, List.replicate_add, List.append_assoc]
 
-lemma val_T (w : List Bool) : OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T w) = (2*OMA.S_oeis_a367306.val w+1)*2^(w.count false) := by
-  unfold OMA.S_oeis_a367306.T
+lemma val_T (w : List Bool) : val (T w) = (2*val w+1)*2^(w.count false) := by
+  unfold T
   rw [val_append, val_append, val_replicate]
   simp only [List.length_replicate, List.length_singleton]
-  have h1 : OMA.S_oeis_a367306.val [true] = 1 := by decide
+  have h1 : val [true] = 1 := by decide
   rw [h1]
   norm_num only [pow_one]
   ring
@@ -737,14 +738,14 @@ lemma rank_pair (w : List Bool) :
       congr 1 <;> omega
 
 lemma T_cross (w v : List Bool) (hc : cost w+2 = cost v+1) :
-    OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T (false::w)) < OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T (true::v)) := by
-  have hh := val_lt (OMA.S_oeis_a367306.T w ++ [false])
-  have hlen : (OMA.S_oeis_a367306.T w ++ [false]).length = cost v+1 := by simp [T_len]; omega
+    val (T (false::w)) < val (T (true::v)) := by
+  have hh := val_lt (T w ++ [false])
+  have hlen : (T w ++ [false]).length = cost v+1 := by simp [T_len]; omega
   rw [hlen] at hh
   simpa only [T_cons, Bool.false_eq_true, ↓reduceIte, List.replicate_one,
     List.replicate_zero, List.append_nil, val_cons, Bool.toNat_false, Bool.toNat_true,
     zero_mul, zero_add, one_mul, T_len] using
-    lt_of_lt_of_le hh (Nat.le_add_right _ (OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T v)))
+    lt_of_lt_of_le hh (Nat.le_add_right _ (val (T v)))
 
 lemma rank_cross (w v : List Bool) (hc : cost w+2 = cost v+1) :
     rank (false::w) < rank (true::v) := by
@@ -757,7 +758,7 @@ lemma rank_cross (w v : List Bool) (hc : cost w+2 = cost v+1) :
   omega
 
 lemma order_same_cost (w v : List Bool) (hc : cost w = cost v) :
-    OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T w) < OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T v) ↔ rank w < rank v := by
+    val (T w) < val (T v) ↔ rank w < rank v := by
   induction w generalizing v with
   | nil =>
     have hv : v = [] := by
@@ -776,7 +777,7 @@ lemma order_same_cost (w v : List Bool) (hc : cost w = cost v) :
         have hh := ih v he
         simpa only [T_cons, Bool.false_eq_true, ↓reduceIte, List.replicate_one,
           val_cons, Bool.toNat_false, zero_mul, zero_add, val_append,
-          List.length_singleton, pow_one, show OMA.S_oeis_a367306.val [false] = 0 from rfl,
+          List.length_singleton, pow_one, show val [false] = 0 from rfl,
           Nat.add_zero, rank_cons, he, Nat.add_lt_add_iff_right,
           Nat.mul_lt_mul_right (by decide : 0 < (2:ℕ))] using hh
       · exact iff_of_true (T_cross w v (by simpa using hc)) (rank_cross w v (by simpa using hc))
@@ -791,10 +792,10 @@ lemma order_same_cost (w v : List Bool) (hc : cost w = cost v) :
           Nat.add_lt_add_iff_left, rank_cons, Nat.add_lt_add_iff_right] using hh
 
 lemma order_by_cost (w v : List Bool) (hc : cost w < cost v) :
-    OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T (true::w)) < OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T (true::v)) ∧ rank w < rank v := by
-  have hl := val_lt (OMA.S_oeis_a367306.T (true::w))
-  have ht : OMA.S_oeis_a367306.T (true::v) = true::OMA.S_oeis_a367306.T v := by simp [T_cons]
-  have he : (OMA.S_oeis_a367306.T (true::w)).length = cost w+2 := by simp [T_len,cost_cons]
+    val (T (true::w)) < val (T (true::v)) ∧ rank w < rank v := by
+  have hl := val_lt (T (true::w))
+  have ht : T (true::v) = true::T v := by simp [T_cons]
+  have he : (T (true::w)).length = cost w+2 := by simp [T_len,cost_cons]
   rw [he] at hl
   have hp := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) (show cost w+2 ≤ cost v+1 by omega)
   have hrw := (rank_bounds w).2
@@ -806,7 +807,7 @@ lemma order_by_cost (w v : List Bool) (hc : cost w < cost v) :
   omega
 
 lemma order_iff (w v : List Bool) :
-    OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T (true::w)) < OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T (true::v)) ↔ rank w < rank v := by
+    val (T (true::w)) < val (T (true::v)) ↔ rank w < rank v := by
   rcases lt_trichotomy (cost w) (cost v) with hc | hc | hc
   · exact iff_of_true (order_by_cost w v hc).1 (order_by_cost w v hc).2
   · simpa only [T_cons, ↓reduceIte, List.replicate_zero,List.append_nil,
@@ -815,9 +816,9 @@ lemma order_iff (w v : List Bool) :
   · exact iff_of_false (not_lt_of_gt (order_by_cost v w hc).1)
       (not_lt_of_gt (order_by_cost v w hc).2)
 
-def rankNat (n : ℕ) : ℕ := match OMA.S_oeis_a367306.bits n with | [] => 0 | _::w => rank w
+def rankNat (n : ℕ) : ℕ := match bits n with | [] => 0 | _::w => rank w
 def atRank (n : ℕ) : List Bool := Function.invFun rank n
-def g (n : ℕ) : ℕ := if n=0 then 1 else OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T (true::atRank n))
+def g (n : ℕ) : ℕ := if n=0 then 1 else val (T (true::atRank n))
 
 lemma atRank_eq (n : ℕ) (hn : 0 < n) : rank (atRank n) = n :=
   Function.invFun_eq (rank_surjective n hn)
@@ -825,14 +826,14 @@ lemma atRank_eq (n : ℕ) (hn : 0 < n) : rank (atRank n) = n :=
 lemma atRank_rank (w : List Bool) : atRank (rank w) = w :=
   Function.leftInverse_invFun rank_injective w
 
-lemma T_gt_one (w : List Bool) : 1 < OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T (true::w)) := by
+lemma T_gt_one (w : List Bool) : 1 < val (T (true::w)) := by
   rw [val_T, val_cons]
   simp only [Bool.toNat_true,one_mul]
   have hp : 0 < 2^w.length := by positivity
   have hq : 0 < 2^((true::w).count false) := by positivity
   nlinarith
 
-lemma g_maps (n : ℕ) : OMA.S_oeis_a367306.balanced (g n) := by
+lemma g_maps (n : ℕ) : balanced (g n) := by
   by_cases hn : n=0
   · subst n
     exact ⟨[],Or.inl rfl,rfl⟩
@@ -849,7 +850,7 @@ lemma g_strictMono : StrictMono g := by
     rw [atRank_eq n (by omega),atRank_eq m (by omega)]
     exact hnm
 
-lemma g_surjective {n : ℕ} (hn : OMA.S_oeis_a367306.balanced n) : ∃ k, g k = n := by
+lemma g_surjective {n : ℕ} (hn : balanced n) : ∃ k, g k = n := by
   obtain ⟨w,hc,he⟩ := hn
   rcases hc with rfl | hc
   · exact ⟨0,he⟩
@@ -862,11 +863,11 @@ lemma g_surjective {n : ℕ} (hn : OMA.S_oeis_a367306.balanced n) : ∃ k, g k =
       simp only [g,ne_of_gt (rank_pos w),if_false,atRank_rank]
       exact he
 
-lemma balanced_infinite : (Set.ofPred OMA.S_oeis_a367306.balanced).Infinite :=
+lemma balanced_infinite : (Set.ofPred balanced).Infinite :=
   Set.infinite_of_injective_forall_mem g_strictMono.injective g_maps
 
-lemma g_nth (n : ℕ) : g n = Nat.nth OMA.S_oeis_a367306.balanced n := by
-  have hs : ∀m:ℕ, m ∈ {n:ℕ | ∀hf : (Set.ofPred OMA.S_oeis_a367306.balanced).Finite, n < hf.toFinset.card} :=
+lemma g_nth (n : ℕ) : g n = Nat.nth balanced n := by
+  have hs : ∀m:ℕ, m ∈ {n:ℕ | ∀hf : (Set.ofPred balanced).Finite, n < hf.toFinset.card} :=
     fun m hf => absurd hf balanced_infinite
   apply Nat.eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn g _ _ _ (hs n)
   · intro x hx
@@ -877,41 +878,41 @@ lemma g_nth (n : ℕ) : g n = Nat.nth OMA.S_oeis_a367306.balanced n := by
   · intro a _ b _ hab
     exact g_strictMono hab
 
-lemma strip_encoded (n k : ℕ) : OMA.S_oeis_a367306.strip ((2*n+1)*2^k-1) = n := by
+lemma strip_encoded (n k : ℕ) : strip ((2*n+1)*2^k-1) = n := by
   induction k with
-  | zero => rw [OMA.S_oeis_a367306.strip]; simp
+  | zero => rw [strip]; simp
   | succ k ih =>
     have hp : 1 ≤ (2*n+1)*2^k := Nat.one_le_iff_ne_zero.mpr (by positivity)
     have he : (2*n+1)*2^(k+1)-1 = 2*((2*n+1)*2^k-1)+1 := by
       have : (2*n+1)*2^(k+1) = 2*((2*n+1)*2^k) := by ring
       omega
-    rw [he,OMA.S_oeis_a367306.strip,dif_neg (by omega)]
+    rw [he,strip,dif_neg (by omega)]
     rw [show (2*((2*n+1)*2^k-1)+1)/2 = (2*n+1)*2^k-1 by omega,ih]
 
-lemma strip_T (w : List Bool) : OMA.S_oeis_a367306.strip (OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.T w)-1) = OMA.S_oeis_a367306.val w := by
+lemma strip_T (w : List Bool) : strip (val (T w)-1) = val w := by
   rw [val_T,strip_encoded]
 
-lemma sourceA_zero : OMA.S_oeis_a367306.sourceA 0 = 0 := by
-  unfold OMA.S_oeis_a367306.sourceA
+lemma sourceA_zero : sourceA 0 = 0 := by
+  unfold sourceA
   rw [← g_nth]
-  change OMA.S_oeis_a367306.strip (1-1) = 0
-  rw [OMA.S_oeis_a367306.strip]
+  change strip (1-1) = 0
+  rw [strip]
   rfl
 
-lemma sourceA_pos (n : ℕ) (hn : 0 < n) : OMA.S_oeis_a367306.sourceA n = OMA.S_oeis_a367306.val (true::atRank n) := by
-  unfold OMA.S_oeis_a367306.sourceA
+lemma sourceA_pos (n : ℕ) (hn : 0 < n) : sourceA n = val (true::atRank n) := by
+  unfold sourceA
   rw [← g_nth]
   simp only [g,ne_of_gt hn,if_false]
   exact strip_T _
 
-lemma sourceA_rankNat (n : ℕ) : OMA.S_oeis_a367306.sourceA (rankNat n) = n := by
+lemma sourceA_rankNat (n : ℕ) : sourceA (rankNat n) = n := by
   have hc := bits_canon n
   have hv := val_bits n
-  cases he : OMA.S_oeis_a367306.bits n with
+  cases he : bits n with
   | nil =>
     have hn : n=0 := by rw [he] at hv; exact hv.symm
     subst n
-    simpa [rankNat,OMA.S_oeis_a367306.bits] using sourceA_zero
+    simpa [rankNat,bits] using sourceA_zero
   | cons b w =>
     have hb : b=true := by
       rw [he] at hc
@@ -923,18 +924,18 @@ lemma sourceA_rankNat (n : ℕ) : OMA.S_oeis_a367306.sourceA (rankNat n) = n := 
     rw [sourceA_pos _ (rank_pos w),atRank_rank]
     simpa only [he] using hv
 
-lemma rankNat_sourceA (n : ℕ) : rankNat (OMA.S_oeis_a367306.sourceA n) = n := by
+lemma rankNat_sourceA (n : ℕ) : rankNat (sourceA n) = n := by
   by_cases hn : n=0
-  · subst n; rw [sourceA_zero]; simp [rankNat,OMA.S_oeis_a367306.bits]
+  · subst n; rw [sourceA_zero]; simp [rankNat,bits]
   · rw [sourceA_pos n (by omega)]
     unfold rankNat
     rw [bits_val _ (Or.inr rfl)]
     exact atRank_eq n (by omega)
 
-lemma sourceA_injective : Function.Injective OMA.S_oeis_a367306.sourceA :=
+lemma sourceA_injective : Function.Injective sourceA :=
   Function.LeftInverse.injective rankNat_sourceA
 
-lemma inverseA_eq (n : ℕ) : OMA.S_oeis_a367306.inverseA n = rankNat n := by
+lemma inverseA_eq (n : ℕ) : inverseA n = rankNat n := by
   have he := Function.leftInverse_invFun sourceA_injective (rankNat n)
   rw [sourceA_rankNat] at he
   exact he
@@ -944,26 +945,26 @@ end StolarskyRank
 namespace StolarskyBlock
 
 lemma near_bounds (n : ℕ) :
-    (OMA.S_oeis_a367306.near n : ℝ) ≤ OMA.S_oeis_a367306.phi*n+1/2 ∧ OMA.S_oeis_a367306.phi*n+1/2 < OMA.S_oeis_a367306.near n+1 := by
+    (near n : ℝ) ≤ phi*n+1/2 ∧ phi*n+1/2 < near n+1 := by
   exact ⟨Nat.floor_le (by positivity [phi_bounds.1]), Nat.lt_floor_add_one _⟩
 
 lemma far_bounds (n : ℕ) (hn : 0 < n) :
-    (OMA.S_oeis_a367306.far n : ℝ) ≤ (OMA.S_oeis_a367306.phi+1)*n-OMA.S_oeis_a367306.phi/2 ∧ (OMA.S_oeis_a367306.phi+1)*n-OMA.S_oeis_a367306.phi/2 < OMA.S_oeis_a367306.far n+1 := by
+    (far n : ℝ) ≤ (phi+1)*n-phi/2 ∧ (phi+1)*n-phi/2 < far n+1 := by
   have hp := phi_bounds
   have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
   exact ⟨Nat.floor_le (by nlinarith), Nat.lt_floor_add_one _⟩
 
-lemma near_injective : Function.Injective OMA.S_oeis_a367306.near := by
-  suffices StrictMono OMA.S_oeis_a367306.near from this.injective
+lemma near_injective : Function.Injective near := by
+  suffices StrictMono near from this.injective
   intro n m hnm
   have h : (n:ℝ)+1 ≤ m := by exact_mod_cast hnm
   have hp := phi_bounds
   have h1 := (near_bounds n).1
   have h2 := (near_bounds m).2
-  have : (OMA.S_oeis_a367306.near n:ℝ) < OMA.S_oeis_a367306.near m := by nlinarith
+  have : (near n:ℝ) < near m := by nlinarith
   exact_mod_cast this
 
-lemma far_injective {n m : ℕ} (hn : 0 < n) (hm : 0 < m) (he : OMA.S_oeis_a367306.far n = OMA.S_oeis_a367306.far m) : n = m := by
+lemma far_injective {n m : ℕ} (hn : 0 < n) (hm : 0 < m) (he : far n = far m) : n = m := by
   have hp := phi_bounds
   obtain ⟨hn1,hn2⟩ := far_bounds n hn
   obtain ⟨hm1,hm2⟩ := far_bounds m hm
@@ -978,11 +979,11 @@ lemma far_injective {n m : ℕ} (hn : 0 < n) (hm : 0 < m) (he : OMA.S_oeis_a3673
     nlinarith
   omega
 
-lemma far_ne_near {n m : ℕ} (hn : 0 < n) (hm : 0 < m) : OMA.S_oeis_a367306.far n ≠ OMA.S_oeis_a367306.near m := by
+lemma far_ne_near {n m : ℕ} (hn : 0 < n) (hm : 0 < m) : far n ≠ near m := by
   intro he
-  let k := OMA.S_oeis_a367306.near m
-  let a : ℝ := OMA.S_oeis_a367306.phi*m+1/2-k
-  let b : ℝ := (OMA.S_oeis_a367306.phi+1)*n-OMA.S_oeis_a367306.phi/2-k
+  let k := near m
+  let a : ℝ := phi*m+1/2-k
+  let b : ℝ := (phi+1)*n-phi/2-k
   have hp := phi_bounds
   obtain ⟨ha0,ha1⟩ : 0 ≤ a ∧ a < 1 := by
     dsimp [a,k]
@@ -992,18 +993,18 @@ lemma far_ne_near {n m : ℕ} (hn : 0 < n) (hm : 0 < m) : OMA.S_oeis_a367306.far
     rw [he] at h
     dsimp [b,k]
     constructor <;> linarith [h.1,h.2]
-  have hid : (OMA.S_oeis_a367306.phi-1)*a+(2-OMA.S_oeis_a367306.phi)*b = (m:ℝ)+n-k := by
+  have hid : (phi-1)*a+(2-phi)*b = (m:ℝ)+n-k := by
     have hs1 := congrArg (fun z : ℝ => z*(n:ℝ)) phi_sq
     have hs2 := congrArg (fun z : ℝ => z*(m:ℝ)) phi_sq
     dsimp [a,b]
     nlinarith [phi_sq]
   have hlo : (k:ℝ) ≤ m+n := by
-    have h1 := mul_nonneg (show 0 ≤ OMA.S_oeis_a367306.phi-1 by linarith) ha0
-    have h2 := mul_nonneg (show 0 ≤ 2-OMA.S_oeis_a367306.phi by linarith) hb0
+    have h1 := mul_nonneg (show 0 ≤ phi-1 by linarith) ha0
+    have h2 := mul_nonneg (show 0 ≤ 2-phi by linarith) hb0
     linarith
   have hhi : (m:ℝ)+n < k+1 := by
-    have h1 := mul_pos (show 0 < OMA.S_oeis_a367306.phi-1 by linarith) (show 0 < 1-a by linarith)
-    have h2 := mul_pos (show 0 < 2-OMA.S_oeis_a367306.phi by linarith) (show 0 < 1-b by linarith)
+    have h1 := mul_pos (show 0 < phi-1 by linarith) (show 0 < 1-a by linarith)
+    have h2 := mul_pos (show 0 < 2-phi by linarith) (show 0 < 1-b by linarith)
     linarith
   have heq : m+n = k := by
     have hl : k ≤ m+n := by exact_mod_cast hlo
@@ -1011,35 +1012,35 @@ lemma far_ne_near {n m : ℕ} (hn : 0 < n) (hm : 0 < m) : OMA.S_oeis_a367306.far
     omega
   have heq' : (m:ℝ)+n = k := by exact_mod_cast heq
   have ha : a = 0 := by
-    have hb := mul_nonneg (show 0 ≤ 2-OMA.S_oeis_a367306.phi by linarith) hb0
+    have hb := mul_nonneg (show 0 ≤ 2-phi by linarith) hb0
     nlinarith
-  have hi : Irrational (OMA.S_oeis_a367306.phi*m+1/2) := by
-    simpa [OMA.S_oeis_a367306.phi] using
+  have hi : Irrational (phi*m+1/2) := by
+    simpa [phi] using
       (Real.goldenRatio_irrational.mul_natCast (show m ≠ 0 by omega)).add_ratCast (q := 1/2)
   apply hi.ne_nat k
   dsimp [a] at ha
   linarith
 
-lemma near_ge (n : ℕ) (hn : 0 < n) : n+1 ≤ OMA.S_oeis_a367306.near n := by
+lemma near_ge (n : ℕ) (hn : 0 < n) : n+1 ≤ near n := by
   have hp := phi_bounds
   have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
   have hh := (near_bounds n).2
-  have he : (n:ℝ) < OMA.S_oeis_a367306.near n := by nlinarith
+  have he : (n:ℝ) < near n := by nlinarith
   exact_mod_cast he
 
-lemma far_ge (n : ℕ) (hn : 0 < n) : n ≤ OMA.S_oeis_a367306.far n := by
+lemma far_ge (n : ℕ) (hn : 0 < n) : n ≤ far n := by
   have hp := phi_bounds
   have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
   have hh := (far_bounds n hn).2
-  have he : (n:ℝ) < OMA.S_oeis_a367306.far n+1 := by nlinarith
-  have : n < OMA.S_oeis_a367306.far n+1 := by exact_mod_cast he
+  have he : (n:ℝ) < far n+1 := by nlinarith
+  have : n < far n+1 := by exact_mod_cast he
   omega
 
-lemma sEval_ge (w : List Bool) (n : ℕ) (hn : 0 < n) : n ≤ OMA.S_oeis_a367306.sEval w n := by
+lemma sEval_ge (w : List Bool) (n : ℕ) (hn : 0 < n) : n ≤ sEval w n := by
   induction w generalizing n with
   | nil => rfl
   | cons b w ih =>
-    have hh : n ≤ OMA.S_oeis_a367306.stolStep b n := by
+    have hh : n ≤ stolStep b n := by
       cases b
       · exact far_ge n hn
       · exact le_trans (by omega) (near_ge n hn)
@@ -1053,10 +1054,10 @@ namespace StolarskyMain
 open StolarskyBlock StolarskyRank
 
 lemma bits_append (n : ℕ) (b : Bool) (h : 0 < n ∨ b=true) :
-    OMA.S_oeis_a367306.bits (2*n+b.toNat) = OMA.S_oeis_a367306.bits n ++ [b] := by
-  have hv : OMA.S_oeis_a367306.val (OMA.S_oeis_a367306.bits n++[b]) = 2*n+b.toNat := by
+    bits (2*n+b.toNat) = bits n ++ [b] := by
+  have hv : val (bits n++[b]) = 2*n+b.toNat := by
     rw [val_append,val_bits]
-    have hb : OMA.S_oeis_a367306.val [b] = b.toNat := by cases b <;> rfl
+    have hb : val [b] = b.toNat := by cases b <;> rfl
     rw [hb]
     simp
     omega
@@ -1066,39 +1067,39 @@ lemma bits_append (n : ℕ) (b : Bool) (h : 0 < n ∨ b=true) :
   rcases hc with he | he
   · have hn : n=0 := by have hh := val_bits n; rw [he] at hh; exact hh.symm
     have hb : b=true := by rcases h with h | h; omega; exact h
-    simp [he,hb,OMA.S_oeis_a367306.Canon]
+    simp [he,hb,Canon]
   · right
-    cases hh : OMA.S_oeis_a367306.bits n with
+    cases hh : bits n with
     | nil => simp [hh] at he
     | cons a w => simpa [hh] using he
 
-lemma decode_zero : OMA.S_oeis_a367306.decode 0 = 1 := by simp [OMA.S_oeis_a367306.decode,OMA.S_oeis_a367306.bits,OMA.S_oeis_a367306.sEval]
+lemma decode_zero : decode 0 = 1 := by simp [decode,bits,sEval]
 
-lemma decode_ge_two (n : ℕ) (hn : 0 < n) : 2 ≤ OMA.S_oeis_a367306.decode n := by
+lemma decode_ge_two (n : ℕ) (hn : 0 < n) : 2 ≤ decode n := by
   have hc := bits_canon n
   rcases hc with he | he
   · have hh := val_bits n
     rw [he] at hh
     have : n=0 := hh.symm
     omega
-  · cases hh : OMA.S_oeis_a367306.bits n with
+  · cases hh : bits n with
     | nil => simp [hh] at he
     | cons b w =>
       have hb : b=true := by simpa [hh] using he
       subst b
-      simp only [OMA.S_oeis_a367306.decode,hh,sEval_cons,OMA.S_oeis_a367306.stolStep,↓reduceIte,near_one]
+      simp only [decode,hh,sEval_cons,stolStep,↓reduceIte,near_one]
       exact sEval_ge w 2 (by decide)
 
-lemma decode_pos (n : ℕ) : 0 < OMA.S_oeis_a367306.decode n := by
+lemma decode_pos (n : ℕ) : 0 < decode n := by
   by_cases hn : n=0
   · subst n; rw [decode_zero]; decide
   · have := decode_ge_two n (by omega); omega
 
 lemma decode_append (n : ℕ) (b : Bool) (h : 0 < n ∨ b=true) :
-    OMA.S_oeis_a367306.decode (2*n+b.toNat) = OMA.S_oeis_a367306.stolStep b (OMA.S_oeis_a367306.decode n) := by
-  simp [OMA.S_oeis_a367306.decode,bits_append n b h,OMA.S_oeis_a367306.sEval,List.foldl_append]
+    decode (2*n+b.toNat) = stolStep b (decode n) := by
+  simp [decode,bits_append n b h,sEval,List.foldl_append]
 
-lemma decode_injective : Function.Injective OMA.S_oeis_a367306.decode := by
+lemma decode_injective : Function.Injective decode := by
   intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -1132,15 +1133,15 @@ lemma decode_injective : Function.Injective OMA.S_oeis_a367306.decode := by
       by_cases hc : c=true
       · exact Or.inr hc
       · left; have hc' : c=false := Bool.eq_false_iff.mpr hc; rw [hc'] at hem; simp at hem; omega
-    have hdn : OMA.S_oeis_a367306.decode n = OMA.S_oeis_a367306.stolStep b (OMA.S_oeis_a367306.decode (n/2)) := by
-      calc OMA.S_oeis_a367306.decode n = OMA.S_oeis_a367306.decode (2*(n/2)+b.toNat) := congrArg OMA.S_oeis_a367306.decode hen
+    have hdn : decode n = stolStep b (decode (n/2)) := by
+      calc decode n = decode (2*(n/2)+b.toNat) := congrArg decode hen
            _ = _ := decode_append _ _ hbn
-    have hdm : OMA.S_oeis_a367306.decode m = OMA.S_oeis_a367306.stolStep c (OMA.S_oeis_a367306.decode (m/2)) := by
-      calc OMA.S_oeis_a367306.decode m = OMA.S_oeis_a367306.decode (2*(m/2)+c.toNat) := congrArg OMA.S_oeis_a367306.decode hem
+    have hdm : decode m = stolStep c (decode (m/2)) := by
+      calc decode m = decode (2*(m/2)+c.toNat) := congrArg decode hem
            _ = _ := decode_append _ _ hcm
     rw [hdn,hdm] at he
-    have haux : ∀ b c, OMA.S_oeis_a367306.stolStep b (OMA.S_oeis_a367306.decode (n/2)) = OMA.S_oeis_a367306.stolStep c (OMA.S_oeis_a367306.decode (m/2)) →
-        b=c ∧ OMA.S_oeis_a367306.decode (n/2) = OMA.S_oeis_a367306.decode (m/2) := by
+    have haux : ∀ b c, stolStep b (decode (n/2)) = stolStep c (decode (m/2)) →
+        b=c ∧ decode (n/2) = decode (m/2) := by
       intro b c he
       cases b <;> cases c
       · exact ⟨rfl,far_injective (decode_pos _) (decode_pos _) he⟩
@@ -1152,25 +1153,25 @@ lemma decode_injective : Function.Injective OMA.S_oeis_a367306.decode := by
     have hr : n%2 = m%2 := by rw [← hb,← hc,hpair.1]
     omega
 
-lemma moved_canon (n : ℕ) : OMA.S_oeis_a367306.Canon (OMA.S_oeis_a367306.moveAux 0 (OMA.S_oeis_a367306.bits n)) := by
+lemma moved_canon (n : ℕ) : Canon (moveAux 0 (bits n)) := by
   have hc := bits_canon n
   rcases hc with he | he
-  · left; simp [he,OMA.S_oeis_a367306.moveAux]
+  · left; simp [he,moveAux]
   · right
-    cases hh : OMA.S_oeis_a367306.bits n with
+    cases hh : bits n with
     | nil => simp [hh] at he
     | cons b w =>
       have hb : b=true := by simpa [hh] using he
       subst b
-      simp [OMA.S_oeis_a367306.moveAux]
+      simp [moveAux]
 
-lemma decode_rearrange (n : ℕ) : OMA.S_oeis_a367306.decode (OMA.S_oeis_a367306.rearrange n) = OMA.S_oeis_a367306.inverseA n+1 := by
-  unfold OMA.S_oeis_a367306.decode OMA.S_oeis_a367306.rearrange
+lemma decode_rearrange (n : ℕ) : decode (rearrange n) = inverseA n+1 := by
+  unfold decode rearrange
   rw [bits_val _ (moved_canon n),inverseA_eq]
   have hc := bits_canon n
   rcases hc with he | he
-  · simp [he,OMA.S_oeis_a367306.moveAux,OMA.S_oeis_a367306.sEval,rankNat]
-  · cases hh : OMA.S_oeis_a367306.bits n with
+  · simp [he,moveAux,sEval,rankNat]
+  · cases hh : bits n with
     | nil => simp [hh] at he
     | cons b w =>
       have hb : b=true := by simpa [hh] using he
@@ -1178,47 +1179,47 @@ lemma decode_rearrange (n : ℕ) : OMA.S_oeis_a367306.decode (OMA.S_oeis_a367306
       rw [word_identity,rank_pair]
       simp only [rankNat,hh]
 
-theorem complete_solution (n : ℕ) : OMA.S_oeis_a367306.rearrange n = OMA.S_oeis_a367306.stolarsky (OMA.S_oeis_a367306.inverseA n+1) := by
+theorem complete_solution (n : ℕ) : rearrange n = stolarsky (inverseA n+1) := by
   rw [← decode_rearrange]
-  exact (Function.leftInverse_invFun decode_injective (OMA.S_oeis_a367306.rearrange n)).symm
+  exact (Function.leftInverse_invFun decode_injective (rearrange n)).symm
 
-lemma decode_surjective_pos (n : ℕ) (hn : 0 < n) : ∃ k, OMA.S_oeis_a367306.decode k = n := by
-  refine ⟨OMA.S_oeis_a367306.rearrange (OMA.S_oeis_a367306.sourceA (n-1)),?_⟩
+lemma decode_surjective_pos (n : ℕ) (hn : 0 < n) : ∃ k, decode k = n := by
+  refine ⟨rearrange (sourceA (n-1)),?_⟩
   rw [decode_rearrange,inverseA_eq,rankNat_sourceA]
   omega
 
-lemma stolarsky_spec (n : ℕ) (hn : 0 < n) : OMA.S_oeis_a367306.decode (OMA.S_oeis_a367306.stolarsky n) = n :=
+lemma stolarsky_spec (n : ℕ) (hn : 0 < n) : decode (stolarsky n) = n :=
   Function.invFun_eq (decode_surjective_pos n hn)
 
-lemma stolarsky_decode (n : ℕ) : OMA.S_oeis_a367306.stolarsky (OMA.S_oeis_a367306.decode n) = n :=
+lemma stolarsky_decode (n : ℕ) : stolarsky (decode n) = n :=
   Function.leftInverse_invFun decode_injective n
 
-lemma stolarsky_one : OMA.S_oeis_a367306.stolarsky 1 = 0 := by
+lemma stolarsky_one : stolarsky 1 = 0 := by
   rw [← decode_zero,stolarsky_decode]
 
 lemma stolarsky_near (n : ℕ) (hn : 0 < n) :
-    OMA.S_oeis_a367306.stolarsky (OMA.S_oeis_a367306.near n) = 2*OMA.S_oeis_a367306.stolarsky n+1 := by
-  have he := decode_append (OMA.S_oeis_a367306.stolarsky n) true (Or.inr rfl)
+    stolarsky (near n) = 2*stolarsky n+1 := by
+  have he := decode_append (stolarsky n) true (Or.inr rfl)
   rw [stolarsky_spec n hn] at he
-  change OMA.S_oeis_a367306.decode (2*OMA.S_oeis_a367306.stolarsky n+1) = OMA.S_oeis_a367306.near n at he
+  change decode (2*stolarsky n+1) = near n at he
   rw [← he,stolarsky_decode]
 
 lemma stolarsky_far (n : ℕ) (hn : 0 < n) :
-    OMA.S_oeis_a367306.stolarsky (OMA.S_oeis_a367306.far n) = 2*OMA.S_oeis_a367306.stolarsky n := by
-  by_cases he : OMA.S_oeis_a367306.stolarsky n = 0
+    stolarsky (far n) = 2*stolarsky n := by
+  by_cases he : stolarsky n = 0
   · have hh := stolarsky_spec n hn
     rw [he,decode_zero] at hh
     subst n
-    have hf : OMA.S_oeis_a367306.far 1 = 1 := by
+    have hf : far 1 = 1 := by
       have hp := phi_bounds
-      unfold OMA.S_oeis_a367306.far
+      unfold far
       apply (Nat.floor_eq_iff (by norm_num; linarith)).mpr
       norm_num
       constructor <;> linarith
     rw [hf,stolarsky_one]
-  · have hh := decode_append (OMA.S_oeis_a367306.stolarsky n) false (Or.inl (by omega))
+  · have hh := decode_append (stolarsky n) false (Or.inl (by omega))
     rw [stolarsky_spec n hn] at hh
-    change OMA.S_oeis_a367306.decode (2*OMA.S_oeis_a367306.stolarsky n+0) = OMA.S_oeis_a367306.far n at hh
+    change decode (2*stolarsky n+0) = far n at hh
     simp only [Nat.add_zero] at hh
     rw [← hh,stolarsky_decode]
 

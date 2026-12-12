@@ -22,6 +22,7 @@ uniform backward exponential decay on `Eu`:
 
 open Metric Filter
 open scoped Topology
+open OMA.S_mo_299381
 
 namespace MO299381
 
@@ -35,7 +36,7 @@ private lemma flow_continuous_fderiv {E : Type} [NormedAddCommGroup E] [NormedSp
 
 private lemma flowDeriv_eq {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : ℝ × E → E} (hΦ_cd : ContDiff ℝ 1 Φ) (t : ℝ) (x : E) :
-    OMA.S_mo_299381.flowDeriv Φ t x =
+    flowDeriv Φ t x =
       (fderiv ℝ Φ (t, x)).comp ((0 : E →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ E)) := by
   have hf : HasFDerivAt Φ (fderiv ℝ Φ (t, x)) (t, x) :=
     (flow_differentiable hΦ_cd (t, x)).hasFDerivAt
@@ -46,7 +47,7 @@ private lemma flowDeriv_eq {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private lemma flowVec_eq {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : ℝ × E → E} (hΦ_cd : ContDiff ℝ 1 Φ) (x : E) :
-    OMA.S_mo_299381.flowVec Φ x = fderiv ℝ Φ (0, x) (1, 0) := by
+    flowVec Φ x = fderiv ℝ Φ (0, x) (1, 0) := by
   have hf : HasFDerivAt Φ (fderiv ℝ Φ (0, x)) (0, x) :=
     (flow_differentiable hΦ_cd (0, x)).hasFDerivAt
   have hg : HasDerivAt (fun s : ℝ => (s, x)) (1, (0 : E)) 0 :=
@@ -55,7 +56,7 @@ private lemma flowVec_eq {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private lemma continuous_flowDeriv {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : ℝ × E → E} (hΦ_cd : ContDiff ℝ 1 Φ) :
-    Continuous (fun p : ℝ × E => OMA.S_mo_299381.flowDeriv Φ p.1 p.2) := by
+    Continuous (fun p : ℝ × E => flowDeriv Φ p.1 p.2) := by
   have hc : Continuous (fun p : ℝ × E =>
       (fderiv ℝ Φ p).comp ((0 : E →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ E))) :=
     ((ContinuousLinearMap.compL ℝ E (ℝ × E) E).continuous.comp
@@ -64,7 +65,7 @@ private lemma continuous_flowDeriv {E : Type} [NormedAddCommGroup E] [NormedSpac
 
 private lemma continuous_flowVec {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : ℝ × E → E} (hΦ_cd : ContDiff ℝ 1 Φ) :
-    Continuous (OMA.S_mo_299381.flowVec Φ) := by
+    Continuous (flowVec Φ) := by
   have hc : Continuous (fun x : E => fderiv ℝ Φ (0, x) (1, 0)) :=
     ((flow_continuous_fderiv hΦ_cd).comp (continuous_const.prodMk continuous_id)).clm_apply
       continuous_const
@@ -74,21 +75,21 @@ private lemma flowDeriv_comp {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ 
     {Φ : ℝ × E → E} (hΦ_cd : ContDiff ℝ 1 Φ)
     (hΦ_add : ∀ s t x, Φ (s + t, x) = Φ (s, Φ (t, x)))
     (s t : ℝ) (x : E) :
-    OMA.S_mo_299381.flowDeriv Φ (s + t) x =
-      (OMA.S_mo_299381.flowDeriv Φ s (Φ (t, x))).comp (OMA.S_mo_299381.flowDeriv Φ t x) := by
+    flowDeriv Φ (s + t) x =
+      (flowDeriv Φ s (Φ (t, x))).comp (flowDeriv Φ t x) := by
   have hd : ∀ r : ℝ, Differentiable ℝ (fun y : E => Φ (r, y)) := fun r y =>
     (flow_differentiable hΦ_cd (r, y)).comp y ((differentiableAt_const r).prodMk differentiableAt_id)
   have hfun : (fun y : E => Φ (s + t, y)) = (fun z => Φ (s, z)) ∘ (fun y => Φ (t, y)) := by
     ext y; exact hΦ_add s t y
-  dsimp [OMA.S_mo_299381.flowDeriv]
+  dsimp [flowDeriv]
   rw [hfun]
   exact fderiv_comp x (hd s (Φ (t, x))) (hd t x)
 
 private lemma flowDeriv_zero {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (Φ : ℝ × E → E) (hΦ_zero : ∀ x, Φ (0, x) = x) (x : E) :
-    OMA.S_mo_299381.flowDeriv Φ 0 x = ContinuousLinearMap.id ℝ E := by
+    flowDeriv Φ 0 x = ContinuousLinearMap.id ℝ E := by
   have hfun : (fun y : E => Φ (0, y)) = id := by ext y; exact hΦ_zero y
-  dsimp [OMA.S_mo_299381.flowDeriv]
+  dsimp [flowDeriv]
   rw [hfun]
   exact fderiv_id
 
@@ -96,7 +97,7 @@ private lemma flowDeriv_inv {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E
     {Φ : ℝ × E → E} (hΦ_cd : ContDiff ℝ 1 Φ)
     (hΦ_zero : ∀ x, Φ (0, x) = x) (hΦ_add : ∀ s t x, Φ (s + t, x) = Φ (s, Φ (t, x)))
     (t : ℝ) (x : E) (v : E) :
-    OMA.S_mo_299381.flowDeriv Φ (-t) (Φ (t, x)) (OMA.S_mo_299381.flowDeriv Φ t x v) = v := by
+    flowDeriv Φ (-t) (Φ (t, x)) (flowDeriv Φ t x v) = v := by
   have h := congrArg (fun f : E →L[ℝ] E => f v) (flowDeriv_comp hΦ_cd hΦ_add (-t) t x)
   rw [neg_add_cancel, flowDeriv_zero Φ hΦ_zero] at h
   exact h.symm
@@ -105,20 +106,20 @@ private lemma flowDeriv_flowVec {E : Type} [NormedAddCommGroup E] [NormedSpace �
     {Φ : ℝ × E → E} (hΦ_cd : ContDiff ℝ 1 Φ)
     (hΦ_zero : ∀ x, Φ (0, x) = x) (hΦ_add : ∀ s t x, Φ (s + t, x) = Φ (s, Φ (t, x)))
     (t : ℝ) (x : E) :
-    OMA.S_mo_299381.flowDeriv Φ t x (OMA.S_mo_299381.flowVec Φ x) =
-      OMA.S_mo_299381.flowVec Φ (Φ (t, x)) := by
+    flowDeriv Φ t x (flowVec Φ x) =
+      flowVec Φ (Φ (t, x)) := by
   have hd_t : HasFDerivAt (fun y : E => Φ (t, y))
-      (OMA.S_mo_299381.flowDeriv Φ t (Φ (0, x))) (Φ (0, x)) :=
+      (flowDeriv Φ t (Φ (0, x))) (Φ (0, x)) :=
     ((flow_differentiable hΦ_cd (t, Φ (0, x))).comp (Φ (0, x))
       ((differentiableAt_const t).prodMk differentiableAt_id)).hasFDerivAt
-  have hd_s : HasDerivAt (fun s : ℝ => Φ (s, x)) (OMA.S_mo_299381.flowVec Φ x) 0 :=
+  have hd_s : HasDerivAt (fun s : ℝ => Φ (s, x)) (flowVec Φ x) 0 :=
     ((flow_differentiable hΦ_cd ((0 : ℝ), x)).comp (0 : ℝ)
       (differentiableAt_id.prodMk (differentiableAt_const x))).hasDerivAt
   have h1 : HasDerivAt (fun s : ℝ => Φ (t, Φ (s, x)))
-      (OMA.S_mo_299381.flowDeriv Φ t x (OMA.S_mo_299381.flowVec Φ x)) 0 := by
+      (flowDeriv Φ t x (flowVec Φ x)) 0 := by
     simpa [Function.comp_def, hΦ_zero x] using hd_t.comp_hasDerivAt 0 hd_s
   have h2 : HasDerivAt (fun s : ℝ => Φ (s, Φ (t, x)))
-      (OMA.S_mo_299381.flowVec Φ (Φ (t, x))) 0 :=
+      (flowVec Φ (Φ (t, x))) 0 :=
     ((flow_differentiable hΦ_cd ((0 : ℝ), Φ (t, x))).comp (0 : ℝ)
       (differentiableAt_id.prodMk (differentiableAt_const (Φ (t, x))))).hasDerivAt
   have heq : (fun s : ℝ => Φ (t, Φ (s, x))) = (fun s : ℝ => Φ (s, Φ (t, x))) := by
@@ -291,12 +292,12 @@ private lemma span_flowVec_norm_bounds {E : Type} [NormedAddCommGroup E] [Normed
     (hΦ_zero : ∀ x, Φ (0, x) = x) (hΦ_add : ∀ s t x, Φ (s + t, x) = Φ (s, Φ (t, x)))
     {Λ : Set E} (hΛ_inv : ∀ t : ℝ, ∀ x ∈ Λ, Φ (t, x) ∈ Λ)
     {δ M : ℝ} (hδ : 0 < δ)
-    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖OMA.S_mo_299381.flowVec Φ x‖ ∧
-      ‖OMA.S_mo_299381.flowVec Φ x‖ ≤ M)
+    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖flowVec Φ x‖ ∧
+      ‖flowVec Φ x‖ ≤ M)
     {x : E} (hx : x ∈ Λ) (t : ℝ) {a : E}
-    (ha : a ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) :
-    ‖OMA.S_mo_299381.flowDeriv Φ t x a‖ ≤ (M / δ) * ‖a‖ ∧
-      (δ / M) * ‖a‖ ≤ ‖OMA.S_mo_299381.flowDeriv Φ t x a‖ := by
+    (ha : a ∈ Submodule.span ℝ {flowVec Φ x}) :
+    ‖flowDeriv Φ t x a‖ ≤ (M / δ) * ‖a‖ ∧
+      (δ / M) * ‖a‖ ≤ ‖flowDeriv Φ t x a‖ := by
   rcases Submodule.mem_span_singleton.mp ha with ⟨c, rfl⟩
   have hx' := hX_bounds x hx
   have htx' := hX_bounds (Φ (t, x)) (hΛ_inv t x hx)
@@ -304,18 +305,18 @@ private lemma span_flowVec_norm_bounds {E : Type} [NormedAddCommGroup E] [Normed
   rw [map_smul, flowDeriv_flowVec hΦ_cd hΦ_zero hΦ_add, norm_smul, norm_smul, Real.norm_eq_abs]
   constructor
   · calc
-      |c| * ‖OMA.S_mo_299381.flowVec Φ (Φ (t, x))‖ ≤ |c| * M :=
+      |c| * ‖flowVec Φ (Φ (t, x))‖ ≤ |c| * M :=
         mul_le_mul_of_nonneg_left htx'.2 (abs_nonneg c)
       _ = (M / δ) * (|c| * δ) := by field_simp [hδ.ne']
-      _ ≤ (M / δ) * (|c| * ‖OMA.S_mo_299381.flowVec Φ x‖) :=
+      _ ≤ (M / δ) * (|c| * ‖flowVec Φ x‖) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hx'.1 (abs_nonneg c))
           (div_nonneg hM.le hδ.le)
   · calc
-      (δ / M) * (|c| * ‖OMA.S_mo_299381.flowVec Φ x‖) ≤ (δ / M) * (|c| * M) :=
+      (δ / M) * (|c| * ‖flowVec Φ x‖) ≤ (δ / M) * (|c| * M) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hx'.2 (abs_nonneg c))
           (div_nonneg hδ.le hM.le)
       _ = |c| * δ := by field_simp [hM.ne']
-      _ ≤ |c| * ‖OMA.S_mo_299381.flowVec Φ (Φ (t, x))‖ :=
+      _ ≤ |c| * ‖flowVec Φ (Φ (t, x))‖ :=
         mul_le_mul_of_nonneg_left htx'.1 (abs_nonneg c)
 
 private lemma mem_Es_of_decay {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -323,26 +324,26 @@ private lemma mem_Es_of_decay {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ
     (hΦ_zero : ∀ x, Φ (0, x) = x) (hΦ_add : ∀ s t x, Φ (s + t, x) = Φ (s, Φ (t, x)))
     {Λ : Set E} (hΛ_inv : ∀ t : ℝ, ∀ x ∈ Λ, Φ (t, x) ∈ Λ)
     {Es Eu : E → Submodule ℝ E}
-    (h_span : ∀ x ∈ Λ, (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x) ⊔ Eu x = ⊤)
-    (h_d0 : ∀ x ∈ Λ, Disjoint (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x))
+    (h_span : ∀ x ∈ Λ, (Submodule.span ℝ {flowVec Φ x} ⊔ Es x) ⊔ Eu x = ⊤)
+    (h_d0 : ∀ x ∈ Λ, Disjoint (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x))
     (h_d12 : ∀ x ∈ Λ, Disjoint (Es x) (Eu x))
     (hEu_inv : ∀ (t : ℝ), ∀ x ∈ Λ, ∀ v ∈ Eu x,
-      OMA.S_mo_299381.flowDeriv Φ t x v ∈ Eu (Φ (t, x)))
+      flowDeriv Φ t x v ∈ Eu (Φ (t, x)))
     {C lam δ M : ℝ} (hC : 0 < C) (hlam : 0 < lam) (hδ : 0 < δ)
-    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖OMA.S_mo_299381.flowVec Φ x‖ ∧
-      ‖OMA.S_mo_299381.flowVec Φ x‖ ≤ M)
+    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖flowVec Φ x‖ ∧
+      ‖flowVec Φ x‖ ≤ M)
     (hEs_bound : ∀ x ∈ Λ, ∀ t : ℝ, 0 ≤ t → ∀ v ∈ Es x,
-      ‖OMA.S_mo_299381.flowDeriv Φ t x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
+      ‖flowDeriv Φ t x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
     (hEu_bound : ∀ x ∈ Λ, ∀ t : ℝ, 0 ≤ t → ∀ v ∈ Eu x,
-      ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
+      ‖flowDeriv Φ (-t) x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
     {x : E} (hx : x ∈ Λ) {v : E} {K' : ℝ} (hK'_nn : 0 ≤ K')
-    (hdec : ∀ t : ℝ, 0 ≤ t → ‖OMA.S_mo_299381.flowDeriv Φ t x v‖ ≤ K' * Real.exp (-lam * t)) :
+    (hdec : ∀ t : ℝ, 0 ≤ t → ‖flowDeriv Φ t x v‖ ≤ K' * Real.exp (-lam * t)) :
     v ∈ Es x := by
   let hs := split_isCompl_pairs (h_span x hx) (h_d0 x hx) (h_d12 x hx)
-  let a := clmProj (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x) hs.1 v
-  let b := clmProj (Es x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Eu x) hs.2.1 v
-  let c := clmProj (Eu x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x) hs.2.2 v
-  have ha : a ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} := clmProj_mem _ _ _ v
+  let a := clmProj (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x) hs.1 v
+  let b := clmProj (Es x) (Submodule.span ℝ {flowVec Φ x} ⊔ Eu x) hs.2.1 v
+  let c := clmProj (Eu x) (Submodule.span ℝ {flowVec Φ x} ⊔ Es x) hs.2.2 v
+  have ha : a ∈ Submodule.span ℝ {flowVec Φ x} := clmProj_mem _ _ _ v
   have hb : b ∈ Es x := clmProj_mem _ _ _ v
   have hc : c ∈ Eu x := clmProj_mem _ _ _ v
   have hv_sum : a + b + c = v := clmProj_sum_eq (h_span x hx) (h_d0 x hx) (h_d12 x hx) v
@@ -355,43 +356,43 @@ private lemma mem_Es_of_decay {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ
       mul_nonneg hC.le (add_nonneg (add_nonneg hK'_nn
         (mul_nonneg (div_nonneg hM.le hδ.le) (norm_nonneg a))) (mul_nonneg hC.le (norm_nonneg b)))
     refine exp_decay_contradiction hlam hA_nn hpos fun t ht => ?_
-    have hinv : OMA.S_mo_299381.flowDeriv Φ (-t) (Φ (t, x))
-        (OMA.S_mo_299381.flowDeriv Φ t x c) = c :=
+    have hinv : flowDeriv Φ (-t) (Φ (t, x))
+        (flowDeriv Φ t x c) = c :=
       flowDeriv_inv hΦ_cd hΦ_zero hΦ_add t x c
-    have h_eu_t : OMA.S_mo_299381.flowDeriv Φ t x c ∈ Eu (Φ (t, x)) :=
+    have h_eu_t : flowDeriv Φ t x c ∈ Eu (Φ (t, x)) :=
       hEu_inv t x hx c hc
     have hc_le := hEu_bound (Φ (t, x)) (hΛ_inv t x hx) t ht _ h_eu_t
     rw [hinv] at hc_le
-    have hceq : OMA.S_mo_299381.flowDeriv Φ t x c =
-        OMA.S_mo_299381.flowDeriv Φ t x v - OMA.S_mo_299381.flowDeriv Φ t x a -
-          OMA.S_mo_299381.flowDeriv Φ t x b := by
+    have hceq : flowDeriv Φ t x c =
+        flowDeriv Φ t x v - flowDeriv Φ t x a -
+          flowDeriv Φ t x b := by
       have : c = v - a - b := by rw [← hv_sum]; abel
       rw [this, map_sub, map_sub]
     have hexp1 : Real.exp (-lam * t) ≤ 1 :=
       Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hlam.le) ht)
-    have h_norm_c : ‖OMA.S_mo_299381.flowDeriv Φ t x c‖ ≤ K' + (M / δ) * ‖a‖ + C * ‖b‖ := by
+    have h_norm_c : ‖flowDeriv Φ t x c‖ ≤ K' + (M / δ) * ‖a‖ + C * ‖b‖ := by
       rw [hceq]
-      have h1 : ‖OMA.S_mo_299381.flowDeriv Φ t x v‖ ≤ K' := by
-        calc ‖OMA.S_mo_299381.flowDeriv Φ t x v‖ ≤ K' * Real.exp (-lam * t) := hdec t ht
+      have h1 : ‖flowDeriv Φ t x v‖ ≤ K' := by
+        calc ‖flowDeriv Φ t x v‖ ≤ K' * Real.exp (-lam * t) := hdec t ht
         _ ≤ K' * 1 := mul_le_mul_of_nonneg_left hexp1 hK'_nn
         _ = K' := mul_one _
       have h2 := (span_flowVec_norm_bounds hΦ_cd hΦ_zero hΦ_add hΛ_inv hδ hX_bounds hx t ha).1
-      have h3 : ‖OMA.S_mo_299381.flowDeriv Φ t x b‖ ≤ C * ‖b‖ := by
-        calc ‖OMA.S_mo_299381.flowDeriv Φ t x b‖ ≤ C * Real.exp (-lam * t) * ‖b‖ :=
+      have h3 : ‖flowDeriv Φ t x b‖ ≤ C * ‖b‖ := by
+        calc ‖flowDeriv Φ t x b‖ ≤ C * Real.exp (-lam * t) * ‖b‖ :=
           hEs_bound x hx t ht b hb
         _ ≤ C * 1 * ‖b‖ :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp1 hC.le) (norm_nonneg b)
         _ = C * ‖b‖ := by ring
       calc
-        ‖OMA.S_mo_299381.flowDeriv Φ t x v - OMA.S_mo_299381.flowDeriv Φ t x a -
-            OMA.S_mo_299381.flowDeriv Φ t x b‖
-            ≤ ‖OMA.S_mo_299381.flowDeriv Φ t x v - OMA.S_mo_299381.flowDeriv Φ t x a‖ +
-              ‖OMA.S_mo_299381.flowDeriv Φ t x b‖ := norm_sub_le _ _
-        _ ≤ (‖OMA.S_mo_299381.flowDeriv Φ t x v‖ + ‖OMA.S_mo_299381.flowDeriv Φ t x a‖) +
-            ‖OMA.S_mo_299381.flowDeriv Φ t x b‖ := add_le_add (norm_sub_le _ _) le_rfl
+        ‖flowDeriv Φ t x v - flowDeriv Φ t x a -
+            flowDeriv Φ t x b‖
+            ≤ ‖flowDeriv Φ t x v - flowDeriv Φ t x a‖ +
+              ‖flowDeriv Φ t x b‖ := norm_sub_le _ _
+        _ ≤ (‖flowDeriv Φ t x v‖ + ‖flowDeriv Φ t x a‖) +
+            ‖flowDeriv Φ t x b‖ := add_le_add (norm_sub_le _ _) le_rfl
         _ ≤ K' + (M / δ) * ‖a‖ + C * ‖b‖ := by linarith
     calc
-      ‖c‖ ≤ C * Real.exp (-lam * t) * ‖OMA.S_mo_299381.flowDeriv Φ t x c‖ := hc_le
+      ‖c‖ ≤ C * Real.exp (-lam * t) * ‖flowDeriv Φ t x c‖ := hc_le
       _ ≤ C * Real.exp (-lam * t) * (K' + (M / δ) * ‖a‖ + C * ‖b‖) :=
         mul_le_mul_of_nonneg_left h_norm_c (mul_nonneg hC.le (Real.exp_pos _).le)
       _ = A * Real.exp (-lam * t) := by dsimp [A]; ring
@@ -402,14 +403,14 @@ private lemma mem_Es_of_decay {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ
     have hA_nn : 0 ≤ A := add_nonneg hK'_nn (mul_nonneg hC.le (norm_nonneg b))
     refine exp_decay_contradiction hlam hA_nn hpos fun t ht => ?_
     have ha_low := (span_flowVec_norm_bounds hΦ_cd hΦ_zero hΦ_add hΛ_inv hδ hX_bounds hx t ha).2
-    have haeq : OMA.S_mo_299381.flowDeriv Φ t x a =
-        OMA.S_mo_299381.flowDeriv Φ t x v - OMA.S_mo_299381.flowDeriv Φ t x b := by
+    have haeq : flowDeriv Φ t x a =
+        flowDeriv Φ t x v - flowDeriv Φ t x b := by
       have : a = v - b := by rw [← hv_sum, hc0, add_zero]; abel
       rw [this, map_sub]
     calc
-      (δ / M) * ‖a‖ ≤ ‖OMA.S_mo_299381.flowDeriv Φ t x a‖ := ha_low
-      _ = ‖OMA.S_mo_299381.flowDeriv Φ t x v - OMA.S_mo_299381.flowDeriv Φ t x b‖ := by rw [haeq]
-      _ ≤ ‖OMA.S_mo_299381.flowDeriv Φ t x v‖ + ‖OMA.S_mo_299381.flowDeriv Φ t x b‖ :=
+      (δ / M) * ‖a‖ ≤ ‖flowDeriv Φ t x a‖ := ha_low
+      _ = ‖flowDeriv Φ t x v - flowDeriv Φ t x b‖ := by rw [haeq]
+      _ ≤ ‖flowDeriv Φ t x v‖ + ‖flowDeriv Φ t x b‖ :=
         norm_sub_le _ _
       _ ≤ K' * Real.exp (-lam * t) + C * Real.exp (-lam * t) * ‖b‖ :=
         add_le_add (hdec t ht) (hEs_bound x hx t ht b hb)
@@ -423,27 +424,27 @@ private lemma mem_Eu_of_decay {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ
     (hΦ_zero : ∀ x, Φ (0, x) = x) (hΦ_add : ∀ s t x, Φ (s + t, x) = Φ (s, Φ (t, x)))
     {Λ : Set E} (hΛ_inv : ∀ t : ℝ, ∀ x ∈ Λ, Φ (t, x) ∈ Λ)
     {Es Eu : E → Submodule ℝ E}
-    (h_span : ∀ x ∈ Λ, (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x) ⊔ Eu x = ⊤)
-    (h_d0 : ∀ x ∈ Λ, Disjoint (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x))
+    (h_span : ∀ x ∈ Λ, (Submodule.span ℝ {flowVec Φ x} ⊔ Es x) ⊔ Eu x = ⊤)
+    (h_d0 : ∀ x ∈ Λ, Disjoint (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x))
     (h_d12 : ∀ x ∈ Λ, Disjoint (Es x) (Eu x))
     (hEs_inv : ∀ (t : ℝ), ∀ x ∈ Λ, ∀ v ∈ Es x,
-      OMA.S_mo_299381.flowDeriv Φ t x v ∈ Es (Φ (t, x)))
+      flowDeriv Φ t x v ∈ Es (Φ (t, x)))
     {C lam δ M : ℝ} (hC : 0 < C) (hlam : 0 < lam) (hδ : 0 < δ)
-    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖OMA.S_mo_299381.flowVec Φ x‖ ∧
-      ‖OMA.S_mo_299381.flowVec Φ x‖ ≤ M)
+    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖flowVec Φ x‖ ∧
+      ‖flowVec Φ x‖ ≤ M)
     (hEs_bound : ∀ x ∈ Λ, ∀ t : ℝ, 0 ≤ t → ∀ v ∈ Es x,
-      ‖OMA.S_mo_299381.flowDeriv Φ t x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
+      ‖flowDeriv Φ t x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
     (hEu_bound : ∀ x ∈ Λ, ∀ t : ℝ, 0 ≤ t → ∀ v ∈ Eu x,
-      ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
+      ‖flowDeriv Φ (-t) x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
     {x : E} (hx : x ∈ Λ) {v : E} {K' : ℝ} (hK'_nn : 0 ≤ K')
     (hdec : ∀ t : ℝ, 0 ≤ t →
-      ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ ≤ K' * Real.exp (-lam * t)) :
+      ‖flowDeriv Φ (-t) x v‖ ≤ K' * Real.exp (-lam * t)) :
     v ∈ Eu x := by
   let hs := split_isCompl_pairs (h_span x hx) (h_d0 x hx) (h_d12 x hx)
-  let a := clmProj (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x) hs.1 v
-  let b := clmProj (Es x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Eu x) hs.2.1 v
-  let c := clmProj (Eu x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x) hs.2.2 v
-  have ha : a ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} := clmProj_mem _ _ _ v
+  let a := clmProj (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x) hs.1 v
+  let b := clmProj (Es x) (Submodule.span ℝ {flowVec Φ x} ⊔ Eu x) hs.2.1 v
+  let c := clmProj (Eu x) (Submodule.span ℝ {flowVec Φ x} ⊔ Es x) hs.2.2 v
+  have ha : a ∈ Submodule.span ℝ {flowVec Φ x} := clmProj_mem _ _ _ v
   have hb : b ∈ Es x := clmProj_mem _ _ _ v
   have hc : c ∈ Eu x := clmProj_mem _ _ _ v
   have hv_sum : a + b + c = v := clmProj_sum_eq (h_span x hx) (h_d0 x hx) (h_d12 x hx) v
@@ -456,43 +457,43 @@ private lemma mem_Eu_of_decay {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ
       mul_nonneg hC.le (add_nonneg (add_nonneg hK'_nn
         (mul_nonneg (div_nonneg hM.le hδ.le) (norm_nonneg a))) (mul_nonneg hC.le (norm_nonneg c)))
     refine exp_decay_contradiction hlam hA_nn hpos fun t ht => ?_
-    have hinv : OMA.S_mo_299381.flowDeriv Φ t (Φ (-t, x))
-        (OMA.S_mo_299381.flowDeriv Φ (-t) x b) = b := by
+    have hinv : flowDeriv Φ t (Φ (-t, x))
+        (flowDeriv Φ (-t) x b) = b := by
       simpa only [neg_neg] using flowDeriv_inv hΦ_cd hΦ_zero hΦ_add (-t) x b
-    have h_es_t : OMA.S_mo_299381.flowDeriv Φ (-t) x b ∈ Es (Φ (-t, x)) :=
+    have h_es_t : flowDeriv Φ (-t) x b ∈ Es (Φ (-t, x)) :=
       hEs_inv (-t) x hx b hb
     have hb_le := hEs_bound (Φ (-t, x)) (hΛ_inv (-t) x hx) t ht _ h_es_t
     rw [hinv] at hb_le
-    have hbeq : OMA.S_mo_299381.flowDeriv Φ (-t) x b =
-        OMA.S_mo_299381.flowDeriv Φ (-t) x v - OMA.S_mo_299381.flowDeriv Φ (-t) x a -
-          OMA.S_mo_299381.flowDeriv Φ (-t) x c := by
+    have hbeq : flowDeriv Φ (-t) x b =
+        flowDeriv Φ (-t) x v - flowDeriv Φ (-t) x a -
+          flowDeriv Φ (-t) x c := by
       have : b = v - a - c := by rw [← hv_sum]; abel
       rw [this, map_sub, map_sub]
     have hexp1 : Real.exp (-lam * t) ≤ 1 :=
       Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hlam.le) ht)
-    have h_norm_b : ‖OMA.S_mo_299381.flowDeriv Φ (-t) x b‖ ≤ K' + (M / δ) * ‖a‖ + C * ‖c‖ := by
+    have h_norm_b : ‖flowDeriv Φ (-t) x b‖ ≤ K' + (M / δ) * ‖a‖ + C * ‖c‖ := by
       rw [hbeq]
-      have h1 : ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ ≤ K' := by
-        calc ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ ≤ K' * Real.exp (-lam * t) := hdec t ht
+      have h1 : ‖flowDeriv Φ (-t) x v‖ ≤ K' := by
+        calc ‖flowDeriv Φ (-t) x v‖ ≤ K' * Real.exp (-lam * t) := hdec t ht
         _ ≤ K' * 1 := mul_le_mul_of_nonneg_left hexp1 hK'_nn
         _ = K' := mul_one _
       have h2 := (span_flowVec_norm_bounds hΦ_cd hΦ_zero hΦ_add hΛ_inv hδ hX_bounds hx (-t) ha).1
-      have h3 : ‖OMA.S_mo_299381.flowDeriv Φ (-t) x c‖ ≤ C * ‖c‖ := by
-        calc ‖OMA.S_mo_299381.flowDeriv Φ (-t) x c‖ ≤ C * Real.exp (-lam * t) * ‖c‖ :=
+      have h3 : ‖flowDeriv Φ (-t) x c‖ ≤ C * ‖c‖ := by
+        calc ‖flowDeriv Φ (-t) x c‖ ≤ C * Real.exp (-lam * t) * ‖c‖ :=
           hEu_bound x hx t ht c hc
         _ ≤ C * 1 * ‖c‖ :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp1 hC.le) (norm_nonneg c)
         _ = C * ‖c‖ := by ring
       calc
-        ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v - OMA.S_mo_299381.flowDeriv Φ (-t) x a -
-            OMA.S_mo_299381.flowDeriv Φ (-t) x c‖
-            ≤ ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v - OMA.S_mo_299381.flowDeriv Φ (-t) x a‖ +
-              ‖OMA.S_mo_299381.flowDeriv Φ (-t) x c‖ := norm_sub_le _ _
-        _ ≤ (‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ + ‖OMA.S_mo_299381.flowDeriv Φ (-t) x a‖) +
-            ‖OMA.S_mo_299381.flowDeriv Φ (-t) x c‖ := add_le_add (norm_sub_le _ _) le_rfl
+        ‖flowDeriv Φ (-t) x v - flowDeriv Φ (-t) x a -
+            flowDeriv Φ (-t) x c‖
+            ≤ ‖flowDeriv Φ (-t) x v - flowDeriv Φ (-t) x a‖ +
+              ‖flowDeriv Φ (-t) x c‖ := norm_sub_le _ _
+        _ ≤ (‖flowDeriv Φ (-t) x v‖ + ‖flowDeriv Φ (-t) x a‖) +
+            ‖flowDeriv Φ (-t) x c‖ := add_le_add (norm_sub_le _ _) le_rfl
         _ ≤ K' + (M / δ) * ‖a‖ + C * ‖c‖ := by linarith
     calc
-      ‖b‖ ≤ C * Real.exp (-lam * t) * ‖OMA.S_mo_299381.flowDeriv Φ (-t) x b‖ := hb_le
+      ‖b‖ ≤ C * Real.exp (-lam * t) * ‖flowDeriv Φ (-t) x b‖ := hb_le
       _ ≤ C * Real.exp (-lam * t) * (K' + (M / δ) * ‖a‖ + C * ‖c‖) :=
         mul_le_mul_of_nonneg_left h_norm_b (mul_nonneg hC.le (Real.exp_pos _).le)
       _ = A * Real.exp (-lam * t) := by dsimp [A]; ring
@@ -503,15 +504,15 @@ private lemma mem_Eu_of_decay {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ
     have hA_nn : 0 ≤ A := add_nonneg hK'_nn (mul_nonneg hC.le (norm_nonneg c))
     refine exp_decay_contradiction hlam hA_nn hpos fun t ht => ?_
     have ha_low := (span_flowVec_norm_bounds hΦ_cd hΦ_zero hΦ_add hΛ_inv hδ hX_bounds hx (-t) ha).2
-    have haeq : OMA.S_mo_299381.flowDeriv Φ (-t) x a =
-        OMA.S_mo_299381.flowDeriv Φ (-t) x v - OMA.S_mo_299381.flowDeriv Φ (-t) x c := by
+    have haeq : flowDeriv Φ (-t) x a =
+        flowDeriv Φ (-t) x v - flowDeriv Φ (-t) x c := by
       have : a = v - c := by rw [← hv_sum, hb0, add_zero]; abel
       rw [this, map_sub]
     calc
-      (δ / M) * ‖a‖ ≤ ‖OMA.S_mo_299381.flowDeriv Φ (-t) x a‖ := ha_low
-      _ = ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v - OMA.S_mo_299381.flowDeriv Φ (-t) x c‖ := by
+      (δ / M) * ‖a‖ ≤ ‖flowDeriv Φ (-t) x a‖ := ha_low
+      _ = ‖flowDeriv Φ (-t) x v - flowDeriv Φ (-t) x c‖ := by
         rw [haeq]
-      _ ≤ ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ + ‖OMA.S_mo_299381.flowDeriv Φ (-t) x c‖ :=
+      _ ≤ ‖flowDeriv Φ (-t) x v‖ + ‖flowDeriv Φ (-t) x c‖ :=
         norm_sub_le _ _
       _ ≤ K' * Real.exp (-lam * t) + C * Real.exp (-lam * t) * ‖c‖ :=
         add_le_add (hdec t ht) (hEu_bound x hx t ht c hc)
@@ -525,33 +526,33 @@ private lemma uniform_proj_bound {E : Type} [NormedAddCommGroup E] [NormedSpace 
     (hΦ_zero : ∀ x, Φ (0, x) = x) (hΦ_add : ∀ s t x, Φ (s + t, x) = Φ (s, Φ (t, x)))
     {Λ : Set E} (hΛ_cpct : IsCompact Λ) (hΛ_inv : ∀ t : ℝ, ∀ x ∈ Λ, Φ (t, x) ∈ Λ)
     {Es Eu : E → Submodule ℝ E}
-    (h_span : ∀ x ∈ Λ, (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x) ⊔ Eu x = ⊤)
-    (h_d0 : ∀ x ∈ Λ, Disjoint (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x))
+    (h_span : ∀ x ∈ Λ, (Submodule.span ℝ {flowVec Φ x} ⊔ Es x) ⊔ Eu x = ⊤)
+    (h_d0 : ∀ x ∈ Λ, Disjoint (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x))
     (h_d12 : ∀ x ∈ Λ, Disjoint (Es x) (Eu x))
     (hEs_inv : ∀ (t : ℝ), ∀ x ∈ Λ, ∀ v ∈ Es x,
-      OMA.S_mo_299381.flowDeriv Φ t x v ∈ Es (Φ (t, x)))
+      flowDeriv Φ t x v ∈ Es (Φ (t, x)))
     (hEu_inv : ∀ (t : ℝ), ∀ x ∈ Λ, ∀ v ∈ Eu x,
-      OMA.S_mo_299381.flowDeriv Φ t x v ∈ Eu (Φ (t, x)))
+      flowDeriv Φ t x v ∈ Eu (Φ (t, x)))
     {C lam δ M : ℝ} (hC : 0 < C) (hlam : 0 < lam) (hδ : 0 < δ)
-    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖OMA.S_mo_299381.flowVec Φ x‖ ∧
-      ‖OMA.S_mo_299381.flowVec Φ x‖ ≤ M)
+    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖flowVec Φ x‖ ∧
+      ‖flowVec Φ x‖ ≤ M)
     (hEs_bound : ∀ x ∈ Λ, ∀ t : ℝ, 0 ≤ t → ∀ v ∈ Es x,
-      ‖OMA.S_mo_299381.flowDeriv Φ t x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
+      ‖flowDeriv Φ t x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
     (hEu_bound : ∀ x ∈ Λ, ∀ t : ℝ, 0 ≤ t → ∀ v ∈ Eu x,
-      ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖) :
+      ‖flowDeriv Φ (-t) x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ x (hx : x ∈ Λ) (v : E),
       let hs := split_isCompl_pairs (h_span x hx) (h_d0 x hx) (h_d12 x hx)
-      ‖clmProj (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x) hs.1 v‖ ≤ B * ‖v‖ ∧
-      ‖clmProj (Es x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Eu x) hs.2.1 v‖ ≤ B * ‖v‖ ∧
-      ‖clmProj (Eu x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x) hs.2.2 v‖ ≤ B * ‖v‖ := by
+      ‖clmProj (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x) hs.1 v‖ ≤ B * ‖v‖ ∧
+      ‖clmProj (Es x) (Submodule.span ℝ {flowVec Φ x} ⊔ Eu x) hs.2.1 v‖ ≤ B * ‖v‖ ∧
+      ‖clmProj (Eu x) (Submodule.span ℝ {flowVec Φ x} ⊔ Es x) hs.2.2 v‖ ≤ B * ‖v‖ := by
   classical
   by_contra h_unbd
   have hstep : ∀ n : ℕ, ∃ x : E, ∃ hx : x ∈ Λ, ∃ v : E,
       let hs := split_isCompl_pairs (h_span x hx) (h_d0 x hx) (h_d12 x hx)
       ((n : ℝ) + 1) * ‖v‖ <
-        max ‖clmProj (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x) hs.1 v‖
-          (max ‖clmProj (Es x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Eu x) hs.2.1 v‖
-            ‖clmProj (Eu x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x) hs.2.2 v‖) := by
+        max ‖clmProj (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x) hs.1 v‖
+          (max ‖clmProj (Es x) (Submodule.span ℝ {flowVec Φ x} ⊔ Eu x) hs.2.1 v‖
+            ‖clmProj (Eu x) (Submodule.span ℝ {flowVec Φ x} ⊔ Es x) hs.2.2 v‖) := by
     intro n
     by_contra hno
     apply h_unbd
@@ -560,11 +561,11 @@ private lemma uniform_proj_bound {E : Type} [NormedAddCommGroup E] [NormedSpace 
     apply hno
     refine ⟨x, hx, v, ?_⟩
     by_contra hle
-    have hle' : max ‖clmProj (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x)
+    have hle' : max ‖clmProj (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x)
           (split_isCompl_pairs (h_span x hx) (h_d0 x hx) (h_d12 x hx)).1 v‖
-        (max ‖clmProj (Es x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Eu x)
+        (max ‖clmProj (Es x) (Submodule.span ℝ {flowVec Φ x} ⊔ Eu x)
           (split_isCompl_pairs (h_span x hx) (h_d0 x hx) (h_d12 x hx)).2.1 v‖
-        ‖clmProj (Eu x) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x)
+        ‖clmProj (Eu x) (Submodule.span ℝ {flowVec Φ x} ⊔ Es x)
           (split_isCompl_pairs (h_span x hx) (h_d0 x hx) (h_d12 x hx)).2.2 v‖) ≤
         ((n : ℝ) + 1) * ‖v‖ := le_of_not_gt hle
     exact hbad ⟨le_trans (le_max_left _ _) hle',
@@ -573,21 +574,21 @@ private lemma uniform_proj_bound {E : Type} [NormedAddCommGroup E] [NormedSpace 
   choose x hx v hv using hstep
   let R : ℕ → ℝ := fun n =>
     let hs := split_isCompl_pairs (h_span (x n) (hx n)) (h_d0 (x n) (hx n)) (h_d12 (x n) (hx n))
-    max ‖clmProj (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ (x n)}) (Es (x n) ⊔ Eu (x n)) hs.1 (v n)‖
-      (max ‖clmProj (Es (x n)) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ (x n)} ⊔ Eu (x n)) hs.2.1 (v n)‖
-        ‖clmProj (Eu (x n)) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ (x n)} ⊔ Es (x n)) hs.2.2 (v n)‖)
+    max ‖clmProj (Submodule.span ℝ {flowVec Φ (x n)}) (Es (x n) ⊔ Eu (x n)) hs.1 (v n)‖
+      (max ‖clmProj (Es (x n)) (Submodule.span ℝ {flowVec Φ (x n)} ⊔ Eu (x n)) hs.2.1 (v n)‖
+        ‖clmProj (Eu (x n)) (Submodule.span ℝ {flowVec Φ (x n)} ⊔ Es (x n)) hs.2.2 (v n)‖)
   have hR_pos : ∀ n, 0 < R n := fun n =>
     lt_of_le_of_lt (mul_nonneg (by positivity) (norm_nonneg (v n))) (hv n)
   let a : ℕ → E := fun n =>
     let hs := split_isCompl_pairs (h_span (x n) (hx n)) (h_d0 (x n) (hx n)) (h_d12 (x n) (hx n))
-    (R n)⁻¹ • clmProj (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ (x n)}) (Es (x n) ⊔ Eu (x n)) hs.1 (v n)
+    (R n)⁻¹ • clmProj (Submodule.span ℝ {flowVec Φ (x n)}) (Es (x n) ⊔ Eu (x n)) hs.1 (v n)
   let b : ℕ → E := fun n =>
     let hs := split_isCompl_pairs (h_span (x n) (hx n)) (h_d0 (x n) (hx n)) (h_d12 (x n) (hx n))
-    (R n)⁻¹ • clmProj (Es (x n)) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ (x n)} ⊔ Eu (x n)) hs.2.1 (v n)
+    (R n)⁻¹ • clmProj (Es (x n)) (Submodule.span ℝ {flowVec Φ (x n)} ⊔ Eu (x n)) hs.2.1 (v n)
   let c : ℕ → E := fun n =>
     let hs := split_isCompl_pairs (h_span (x n) (hx n)) (h_d0 (x n) (hx n)) (h_d12 (x n) (hx n))
-    (R n)⁻¹ • clmProj (Eu (x n)) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ (x n)} ⊔ Es (x n)) hs.2.2 (v n)
-  have ha_mem : ∀ n, a n ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ (x n)} := fun n =>
+    (R n)⁻¹ • clmProj (Eu (x n)) (Submodule.span ℝ {flowVec Φ (x n)} ⊔ Es (x n)) hs.2.2 (v n)
+  have ha_mem : ∀ n, a n ∈ Submodule.span ℝ {flowVec Φ (x n)} := fun n =>
     Submodule.smul_mem _ _ (clmProj_mem _ _ _ _)
   have hb_mem : ∀ n, b n ∈ Es (x n) := fun n => Submodule.smul_mem _ _ (clmProj_mem _ _ _ _)
   have hc_mem : ∀ n, c n ∈ Eu (x n) := fun n => Submodule.smul_mem _ _ (clmProj_mem _ _ _ _)
@@ -613,7 +614,7 @@ private lemma uniform_proj_bound {E : Type} [NormedAddCommGroup E] [NormedSpace 
   have hα_bound : ∀ n, α n ∈ Set.Icc (-(1 / δ)) (1 / δ) := fun n => by
     have h1 : |α n| * δ ≤ 1 := by
       calc
-        |α n| * δ ≤ |α n| * ‖OMA.S_mo_299381.flowVec Φ (x n)‖ :=
+        |α n| * δ ≤ |α n| * ‖flowVec Φ (x n)‖ :=
           mul_le_mul_of_nonneg_left (hX_bounds (x n) (hx n)).1 (abs_nonneg _)
         _ = ‖a n‖ := by rw [← hα_eq n, norm_smul, Real.norm_eq_abs]
         _ ≤ 1 := ha_norm n
@@ -670,11 +671,11 @@ private lemma uniform_proj_bound {E : Type} [NormedAddCommGroup E] [NormedSpace 
       exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h_nat
         (fun k => norm_nonneg _) hbd
     exact norm_eq_zero.mp (tendsto_nhds_unique h1.norm hnorm0)
-  have ha₀_mem : a₀ ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x₀} := by
-    have hsmul : Tendsto (fun k => α (φ k) • OMA.S_mo_299381.flowVec Φ (x (φ k))) atTop
-        (𝓝 (α₀ • OMA.S_mo_299381.flowVec Φ x₀)) :=
+  have ha₀_mem : a₀ ∈ Submodule.span ℝ {flowVec Φ x₀} := by
+    have hsmul : Tendsto (fun k => α (φ k) • flowVec Φ (x (φ k))) atTop
+        (𝓝 (α₀ • flowVec Φ x₀)) :=
       hlim_α.smul ((continuous_flowVec hΦ_cd).continuousAt.tendsto.comp hlim_x)
-    have heq : (fun k => α (φ k) • OMA.S_mo_299381.flowVec Φ (x (φ k))) = fun k => a (φ k) := by
+    have heq : (fun k => α (φ k) • flowVec Φ (x (φ k))) = fun k => a (φ k) := by
       ext k; exact hα_eq (φ k)
     rw [heq] at hsmul
     rw [tendsto_nhds_unique hlim_a hsmul]
@@ -682,14 +683,14 @@ private lemma uniform_proj_bound {E : Type} [NormedAddCommGroup E] [NormedSpace 
   have hb₀_mem : b₀ ∈ Es x₀ := by
     refine mem_Es_of_decay hΦ_cd hΦ_zero hΦ_add hΛ_inv h_span h_d0 h_d12 hEu_inv hC hlam hδ
       hX_bounds hEs_bound hEu_bound hx₀ hC.le fun t ht => ?_
-    have hflim : Tendsto (fun k => ‖OMA.S_mo_299381.flowDeriv Φ t (x (φ k)) (b (φ k))‖) atTop
-        (𝓝 ‖OMA.S_mo_299381.flowDeriv Φ t x₀ b₀‖) := by
-      have hc : Continuous (fun p : E × E => OMA.S_mo_299381.flowDeriv Φ t p.1) :=
+    have hflim : Tendsto (fun k => ‖flowDeriv Φ t (x (φ k)) (b (φ k))‖) atTop
+        (𝓝 ‖flowDeriv Φ t x₀ b₀‖) := by
+      have hc : Continuous (fun p : E × E => flowDeriv Φ t p.1) :=
         (continuous_flowDeriv hΦ_cd).comp (continuous_const.prodMk continuous_fst)
       have hfd := ((hc.clm_apply continuous_snd).continuousAt (x := (x₀, b₀))).tendsto
       exact (hfd.comp (hlim_x.prodMk_nhds hlim_b)).norm
     refine le_of_tendsto hflim (Eventually.of_forall fun k => ?_)
-    calc ‖OMA.S_mo_299381.flowDeriv Φ t (x (φ k)) (b (φ k))‖
+    calc ‖flowDeriv Φ t (x (φ k)) (b (φ k))‖
         ≤ C * Real.exp (-lam * t) * ‖b (φ k)‖ := hEs_bound (x (φ k)) (hx (φ k)) t ht _ (hb_mem _)
       _ ≤ C * Real.exp (-lam * t) * 1 :=
         mul_le_mul_of_nonneg_left (hb_norm _) (mul_nonneg hC.le (Real.exp_pos _).le)
@@ -697,14 +698,14 @@ private lemma uniform_proj_bound {E : Type} [NormedAddCommGroup E] [NormedSpace 
   have hc₀_mem : c₀ ∈ Eu x₀ := by
     refine mem_Eu_of_decay hΦ_cd hΦ_zero hΦ_add hΛ_inv h_span h_d0 h_d12 hEs_inv hC hlam hδ
       hX_bounds hEs_bound hEu_bound hx₀ hC.le fun t ht => ?_
-    have hflim : Tendsto (fun k => ‖OMA.S_mo_299381.flowDeriv Φ (-t) (x (φ k)) (c (φ k))‖) atTop
-        (𝓝 ‖OMA.S_mo_299381.flowDeriv Φ (-t) x₀ c₀‖) := by
-      have hc : Continuous (fun p : E × E => OMA.S_mo_299381.flowDeriv Φ (-t) p.1) :=
+    have hflim : Tendsto (fun k => ‖flowDeriv Φ (-t) (x (φ k)) (c (φ k))‖) atTop
+        (𝓝 ‖flowDeriv Φ (-t) x₀ c₀‖) := by
+      have hc : Continuous (fun p : E × E => flowDeriv Φ (-t) p.1) :=
         (continuous_flowDeriv hΦ_cd).comp (continuous_const.prodMk continuous_fst)
       have hfd := ((hc.clm_apply continuous_snd).continuousAt (x := (x₀, c₀))).tendsto
       exact (hfd.comp (hlim_x.prodMk_nhds hlim_c)).norm
     refine le_of_tendsto hflim (Eventually.of_forall fun k => ?_)
-    calc ‖OMA.S_mo_299381.flowDeriv Φ (-t) (x (φ k)) (c (φ k))‖
+    calc ‖flowDeriv Φ (-t) (x (φ k)) (c (φ k))‖
         ≤ C * Real.exp (-lam * t) * ‖c (φ k)‖ := hEu_bound (x (φ k)) (hx (φ k)) t ht _ (hc_mem _)
       _ ≤ C * Real.exp (-lam * t) * 1 :=
         mul_le_mul_of_nonneg_left (hc_norm _) (mul_nonneg hC.le (Real.exp_pos _).le)
@@ -727,22 +728,22 @@ private lemma proj_pointwise_continuous {E : Type} [NormedAddCommGroup E] [Norme
     (hΦ_zero : ∀ x, Φ (0, x) = x) (hΦ_add : ∀ s t x, Φ (s + t, x) = Φ (s, Φ (t, x)))
     {Λ : Set E} (hΛ_inv : ∀ t : ℝ, ∀ x ∈ Λ, Φ (t, x) ∈ Λ)
     {Es Eu : E → Submodule ℝ E}
-    (h_span : ∀ x ∈ Λ, (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x} ⊔ Es x) ⊔ Eu x = ⊤)
-    (h_d0 : ∀ x ∈ Λ, Disjoint (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x}) (Es x ⊔ Eu x))
+    (h_span : ∀ x ∈ Λ, (Submodule.span ℝ {flowVec Φ x} ⊔ Es x) ⊔ Eu x = ⊤)
+    (h_d0 : ∀ x ∈ Λ, Disjoint (Submodule.span ℝ {flowVec Φ x}) (Es x ⊔ Eu x))
     (h_d12 : ∀ x ∈ Λ, Disjoint (Es x) (Eu x))
     (hEs_inv : ∀ (t : ℝ), ∀ x ∈ Λ, ∀ v ∈ Es x,
-      OMA.S_mo_299381.flowDeriv Φ t x v ∈ Es (Φ (t, x)))
+      flowDeriv Φ t x v ∈ Es (Φ (t, x)))
     (hEu_inv : ∀ (t : ℝ), ∀ x ∈ Λ, ∀ v ∈ Eu x,
-      OMA.S_mo_299381.flowDeriv Φ t x v ∈ Eu (Φ (t, x)))
+      flowDeriv Φ t x v ∈ Eu (Φ (t, x)))
     {C lam δ M B : ℝ} (hC : 0 < C) (hlam : 0 < lam) (hδ : 0 < δ) (hB : 0 ≤ B)
-    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖OMA.S_mo_299381.flowVec Φ x‖ ∧
-      ‖OMA.S_mo_299381.flowVec Φ x‖ ≤ M)
+    (hX_bounds : ∀ x ∈ Λ, δ ≤ ‖flowVec Φ x‖ ∧
+      ‖flowVec Φ x‖ ≤ M)
     (hEs_bound : ∀ x ∈ Λ, ∀ t : ℝ, 0 ≤ t → ∀ v ∈ Es x,
-      ‖OMA.S_mo_299381.flowDeriv Φ t x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
+      ‖flowDeriv Φ t x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
     (hEu_bound : ∀ x ∈ Λ, ∀ t : ℝ, 0 ≤ t → ∀ v ∈ Eu x,
-      ‖OMA.S_mo_299381.flowDeriv Φ (-t) x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
+      ‖flowDeriv Φ (-t) x v‖ ≤ C * Real.exp (-lam * t) * ‖v‖)
     (π0 πs πu : Λ → E →L[ℝ] E)
-    (hπ0_mem : ∀ x : Λ, ∀ v, π0 x v ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x.1})
+    (hπ0_mem : ∀ x : Λ, ∀ v, π0 x v ∈ Submodule.span ℝ {flowVec Φ x.1})
     (hπs_mem : ∀ x : Λ, ∀ v, πs x v ∈ Es x.1)
     (hπu_mem : ∀ x : Λ, ∀ v, πu x v ∈ Eu x.1)
     (hπ_sum : ∀ x : Λ, ∀ v, π0 x v + πs x v + πu x v = v)
@@ -786,14 +787,14 @@ private lemma proj_pointwise_continuous {E : Type} [NormedAddCommGroup E] [Norme
   let a : ℕ → E := fun k => π0 (y (next k)) v
   let b : ℕ → E := fun k => πs (y (next k)) v
   let c : ℕ → E := fun k => πu (y (next k)) v
-  have ha_mem : ∀ k, a k ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ (x' k)} := fun k =>
+  have ha_mem : ∀ k, a k ∈ Submodule.span ℝ {flowVec Φ (x' k)} := fun k =>
     hπ0_mem _ v
   choose α hα_eq using fun k => Submodule.mem_span_singleton.mp (ha_mem k)
   let Rα : ℝ := B * ‖v‖ / δ
   let Rv : ℝ := B * ‖v‖
   have hα_bd : ∀ k, α k ∈ Set.Icc (-Rα) Rα := fun k => by
     have h1 : |α k| * δ ≤ Rv := by
-      calc |α k| * δ ≤ |α k| * ‖OMA.S_mo_299381.flowVec Φ (x' k)‖ :=
+      calc |α k| * δ ≤ |α k| * ‖flowVec Φ (x' k)‖ :=
             mul_le_mul_of_nonneg_left (hX_bounds (x' k) (hx' k)).1 (abs_nonneg _)
         _ = ‖a k‖ := by rw [← hα_eq k, norm_smul, Real.norm_eq_abs]
         _ ≤ B * ‖v‖ := (hπ_bound (y (next k)) v).1
@@ -830,11 +831,11 @@ private lemma proj_pointwise_continuous {E : Type} [NormedAddCommGroup E] [Norme
     have hlim_sum := (hlim_a.add hlim_b).add hlim_c
     rw [hconst] at hlim_sum
     exact tendsto_nhds_unique hlim_sum tendsto_const_nhds
-  have ha₀_mem : a₀ ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x₀.1} := by
-    have hsmul : Tendsto (fun j => α (ψ j) • OMA.S_mo_299381.flowVec Φ (x' (ψ j))) atTop
-        (𝓝 (α₀ • OMA.S_mo_299381.flowVec Φ x₀.1)) :=
+  have ha₀_mem : a₀ ∈ Submodule.span ℝ {flowVec Φ x₀.1} := by
+    have hsmul : Tendsto (fun j => α (ψ j) • flowVec Φ (x' (ψ j))) atTop
+        (𝓝 (α₀ • flowVec Φ x₀.1)) :=
       hlim_α.smul ((continuous_flowVec hΦ_cd).continuousAt.tendsto.comp hlim_y)
-    have heq : (fun j => α (ψ j) • OMA.S_mo_299381.flowVec Φ (x' (ψ j))) =
+    have heq : (fun j => α (ψ j) • flowVec Φ (x' (ψ j))) =
         fun j => a (ψ j) := by ext j; exact hα_eq (ψ j)
     rw [heq] at hsmul
     rw [tendsto_nhds_unique hlim_a hsmul]
@@ -843,14 +844,14 @@ private lemma proj_pointwise_continuous {E : Type} [NormedAddCommGroup E] [Norme
     refine mem_Es_of_decay hΦ_cd hΦ_zero hΦ_add hΛ_inv h_span h_d0 h_d12 hEu_inv hC hlam hδ
       hX_bounds hEs_bound hEu_bound x₀.2 (mul_nonneg hC.le (mul_nonneg hB (norm_nonneg v)))
       fun t ht => ?_
-    have hflim : Tendsto (fun j => ‖OMA.S_mo_299381.flowDeriv Φ t (x' (ψ j)) (b (ψ j))‖) atTop
-        (𝓝 ‖OMA.S_mo_299381.flowDeriv Φ t x₀.1 b₀‖) := by
-      have hc : Continuous (fun p : E × E => OMA.S_mo_299381.flowDeriv Φ t p.1) :=
+    have hflim : Tendsto (fun j => ‖flowDeriv Φ t (x' (ψ j)) (b (ψ j))‖) atTop
+        (𝓝 ‖flowDeriv Φ t x₀.1 b₀‖) := by
+      have hc : Continuous (fun p : E × E => flowDeriv Φ t p.1) :=
         (continuous_flowDeriv hΦ_cd).comp (continuous_const.prodMk continuous_fst)
       have hfd := ((hc.clm_apply continuous_snd).continuousAt (x := (x₀.1, b₀))).tendsto
       exact (hfd.comp (hlim_y.prodMk_nhds hlim_b)).norm
     refine le_of_tendsto hflim (Eventually.of_forall fun j => ?_)
-    calc ‖OMA.S_mo_299381.flowDeriv Φ t (x' (ψ j)) (b (ψ j))‖
+    calc ‖flowDeriv Φ t (x' (ψ j)) (b (ψ j))‖
         ≤ C * Real.exp (-lam * t) * ‖b (ψ j)‖ :=
           hEs_bound (x' (ψ j)) (hx' (ψ j)) t ht _ (hπs_mem _ v)
       _ ≤ C * Real.exp (-lam * t) * (B * ‖v‖) :=
@@ -860,14 +861,14 @@ private lemma proj_pointwise_continuous {E : Type} [NormedAddCommGroup E] [Norme
     refine mem_Eu_of_decay hΦ_cd hΦ_zero hΦ_add hΛ_inv h_span h_d0 h_d12 hEs_inv hC hlam hδ
       hX_bounds hEs_bound hEu_bound x₀.2 (mul_nonneg hC.le (mul_nonneg hB (norm_nonneg v)))
       fun t ht => ?_
-    have hflim : Tendsto (fun j => ‖OMA.S_mo_299381.flowDeriv Φ (-t) (x' (ψ j)) (c (ψ j))‖) atTop
-        (𝓝 ‖OMA.S_mo_299381.flowDeriv Φ (-t) x₀.1 c₀‖) := by
-      have hc : Continuous (fun p : E × E => OMA.S_mo_299381.flowDeriv Φ (-t) p.1) :=
+    have hflim : Tendsto (fun j => ‖flowDeriv Φ (-t) (x' (ψ j)) (c (ψ j))‖) atTop
+        (𝓝 ‖flowDeriv Φ (-t) x₀.1 c₀‖) := by
+      have hc : Continuous (fun p : E × E => flowDeriv Φ (-t) p.1) :=
         (continuous_flowDeriv hΦ_cd).comp (continuous_const.prodMk continuous_fst)
       have hfd := ((hc.clm_apply continuous_snd).continuousAt (x := (x₀.1, c₀))).tendsto
       exact (hfd.comp (hlim_y.prodMk_nhds hlim_c)).norm
     refine le_of_tendsto hflim (Eventually.of_forall fun j => ?_)
-    calc ‖OMA.S_mo_299381.flowDeriv Φ (-t) (x' (ψ j)) (c (ψ j))‖
+    calc ‖flowDeriv Φ (-t) (x' (ψ j)) (c (ψ j))‖
         ≤ C * Real.exp (-lam * t) * ‖c (ψ j)‖ :=
           hEu_bound (x' (ψ j)) (hx' (ψ j)) t ht _ (hπu_mem _ v)
       _ ≤ C * Real.exp (-lam * t) * (B * ‖v‖) :=
@@ -980,24 +981,24 @@ theorem OMA.solution : type_of% @OMA.S_mo_299381.main := by
       hΛ_cpct.exists_isMinOn hΛ (MO299381.continuous_flowVec hΦ_cd).norm.continuousOn
     obtain ⟨x_max, hx_max, h_isMax⟩ :=
       hΛ_cpct.exists_isMaxOn hΛ (MO299381.continuous_flowVec hΦ_cd).norm.continuousOn
-    let δ : ℝ := ‖OMA.S_mo_299381.flowVec Φ x_min‖
-    let M : ℝ := ‖OMA.S_mo_299381.flowVec Φ x_max‖
+    let δ : ℝ := ‖flowVec Φ x_min‖
+    let M : ℝ := ‖flowVec Φ x_max‖
     have hδ : 0 < δ := norm_pos_iff.mpr (hX_ne x_min hx_min)
-    have hX_bounds : ∀ x ∈ Λ, δ ≤ ‖OMA.S_mo_299381.flowVec Φ x‖ ∧
-        ‖OMA.S_mo_299381.flowVec Φ x‖ ≤ M := fun x hx =>
+    have hX_bounds : ∀ x ∈ Λ, δ ≤ ‖flowVec Φ x‖ ∧
+        ‖flowVec Φ x‖ ≤ M := fun x hx =>
       ⟨h_isMin hx, h_isMax hx⟩
     obtain ⟨B, hB, h_unif⟩ := MO299381.uniform_proj_bound hΦ_cd hΦ_zero hΦ_add
       hΛ_cpct hΛ_inv h_span h_d0 h_d12 hEs_inv hEu_inv hC hlam hδ hX_bounds hEs_bound hEu_bound
     let π0 : Λ → E →L[ℝ] E := fun x =>
       let hs := MO299381.split_isCompl_pairs (h_span x.1 x.2) (h_d0 x.1 x.2) (h_d12 x.1 x.2)
-      MO299381.clmProj (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x.1}) (Es x.1 ⊔ Eu x.1) hs.1
+      MO299381.clmProj (Submodule.span ℝ {flowVec Φ x.1}) (Es x.1 ⊔ Eu x.1) hs.1
     let πs : Λ → E →L[ℝ] E := fun x =>
       let hs := MO299381.split_isCompl_pairs (h_span x.1 x.2) (h_d0 x.1 x.2) (h_d12 x.1 x.2)
-      MO299381.clmProj (Es x.1) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x.1} ⊔ Eu x.1) hs.2.1
+      MO299381.clmProj (Es x.1) (Submodule.span ℝ {flowVec Φ x.1} ⊔ Eu x.1) hs.2.1
     let πu : Λ → E →L[ℝ] E := fun x =>
       let hs := MO299381.split_isCompl_pairs (h_span x.1 x.2) (h_d0 x.1 x.2) (h_d12 x.1 x.2)
-      MO299381.clmProj (Eu x.1) (Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x.1} ⊔ Es x.1) hs.2.2
-    have hπ0_mem : ∀ x : Λ, ∀ v, π0 x v ∈ Submodule.span ℝ {OMA.S_mo_299381.flowVec Φ x.1} :=
+      MO299381.clmProj (Eu x.1) (Submodule.span ℝ {flowVec Φ x.1} ⊔ Es x.1) hs.2.2
+    have hπ0_mem : ∀ x : Λ, ∀ v, π0 x v ∈ Submodule.span ℝ {flowVec Φ x.1} :=
       fun x v => MO299381.clmProj_mem _ _ _ v
     have hπs_mem : ∀ x : Λ, ∀ v, πs x v ∈ Es x.1 :=
       fun x v => MO299381.clmProj_mem _ _ _ v
