@@ -1,8 +1,9 @@
 import OMAStatements.S_oeis_a002735
 
-open OMA.S_oeis_a002735 in
+-- Shorter proof. Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a002735.lean (via LTS Wiki)
+open OMA.S_oeis_a002735
 theorem OMA.solution : type_of% @OMA.S_oeis_a002735.main := by
-  intro n hn
-  rw [a, a, show 2 * n + 1 = 2 * n - 1 + 2 by omega, B, if_neg (by omega),
-    show 2 * n - 1 + 1 = 2 * n by omega]
-  norm_num
+  rintro (_|n) h
+  · omega
+  rw [a, a, Nat.mul_succ, B, if_neg (by omega)]
+  rfl
