@@ -1,0 +1,19 @@
+{
+  "id": "three-of-four-cantor-product-collatz-cycle-conjecture",
+  "title": "Three-of-Four Cantor Product Collatz Cycle Conjecture",
+  "statement": "For a positive integer $n$ let $r$ be the unique remainder in $0,1,\\ldots,8$ when dividing $n$ by 9. Define $T(n)=(a_r n+b_r)/9$ with $a=(1,2,17,2,7,10,11,16,1)$ and $b=(0,25,11,48,53,13,51,14,37)$, indexed starting at residue zero. Write $T^0(n)=n$ and $T^{k+1}(n)=T(T^k(n))$ for nonnegative integers $k$. Does every positive integer $n$ admit a nonnegative integer $k$ with $T^k(n)=5$? Equivalently, does every positive orbit enter the cycle $5\\to 7\\to 14\\to 17\\to 6\\to 13\\to 16\\to 30\\to 12\\to 8\\to 5$?",
+  "why_open": "Ilakkuvaselvi Manoharan posed the universal-entry claim for the Three-of-four Cantor product row in Section 1 of Seven Fractal-Inspired Collatz Maps (2026). The listed cycle has least period 10 by direct substitution. Section 3 reports exact entry for all starts from 1 through 1,000,000 and excludes all other positive cycles of period at most six by residue-word enumeration. It remains open whether every positive orbit enters the listed cycle.",
+  "references": [
+    "https://sci-layer.vercel.app/articles/seven-fractal-inspired-collatz-maps",
+    "https://doi.org/10.5281/zenodo.25025064"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
