@@ -26,39 +26,32 @@ def Covered {V : Type*} (R : V → V → Prop) : Prop :=
 def Balanced {V : Type*} [Fintype V] (R : V → V → Prop) : Prop :=
   ∀ w : V → ℤ, (∀ x y, R x y → w x + w y ≤ 0) → ∑ x, w x ≤ 0
 
-theorem balanced_of_covered {V : Type*} [Fintype V] {R : V → V → Prop}
-    (h : Covered R) : Balanced R := by
-  obtain ⟨π,hπ⟩ := h
-  intro w hw
-  have hs := Finset.sum_le_sum (s := Finset.univ) (fun x _ => hw x _ (hπ x))
-  simp only [Finset.sum_add_distrib, Finset.sum_const_zero, Equiv.sum_comp π] at hs
-  omega
 
 theorem covered_of_balanced {V : Type*} [Fintype V] {R : V → V → Prop}
     (hsymm : ∀ {x y}, R x y → R y x) (h : Balanced R) : Covered R := by
   classical
   let N (x : V) := Finset.univ.filter (R x)
-  have hall (P : Finset V) : P.card ≤ (P.biUnion N).card := by
+  have e (P : Finset V) : P.card ≤ (P.biUnion N).card := by
     let T := P.biUnion N
-    let mark (S : Finset V) (x : V) : ℤ := if x ∈ S then 1 else 0
-    have edge {x y : V} (hxy : R x y) : mark P x ≤ mark T y := by
+    let a (S : Finset V) (x : V) : ℤ := if x ∈ S then 1 else 0
+    have b {x y : V} (hxy : R x y) : a P x ≤ a T y := by
       by_cases hx : x ∈ P
       · have hy : y ∈ T := Finset.mem_biUnion.mpr ⟨x,hx,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hxy⟩⟩
-        simp [mark,hx,hy]
-      · simp [mark,hx]
+        simp [a,hx,hy]
+      · simp [a,hx]
         split <;> omega
-    have hs := h (fun x => mark P x - mark T x) (by
+    have hs := h (fun x => a P x - a T x) (by
       intro x y hxy
-      have h₁ := edge hxy
-      have h₂ := edge (hsymm hxy)
+      have h₁ := b hxy
+      have h₂ := b (hsymm hxy)
       omega)
-    have eval (S : Finset V) : ∑ x, mark S x = (S.card : ℤ) := by
-      simp [mark]
-    simp only [Finset.sum_sub_distrib, eval] at hs
+    have d (S : Finset V) : ∑ x, a S x = (S.card : ℤ) := by
+      simp [a]
+    simp only [Finset.sum_sub_distrib, d] at hs
     change P.card ≤ T.card
     omega
-  obtain ⟨f,hinj,hf⟩ := (Finset.all_card_le_biUnion_card_iff_existsInjective' N).mp hall
-  refine ⟨Equiv.ofBijective f ⟨hinj,Finite.surjective_of_injective hinj⟩,fun x => ?_⟩
+  obtain ⟨f,c,hf⟩ := (Finset.all_card_le_biUnion_card_iff_existsInjective' N).mp e
+  refine ⟨Equiv.ofBijective f ⟨c,Finite.surjective_of_injective c⟩,fun x => ?_⟩
   exact (Finset.mem_filter.mp (hf x)).2
 
 /-- Two copies of a block are counted separately, including a loop of the permutation. -/
@@ -68,13 +61,6 @@ theorem sum_blocks_nonpos {I : Type*} [Fintype I] (π : Equiv.Perm I) (mass : I 
   simp only [Finset.sum_add_distrib, Finset.sum_const_zero, Equiv.sum_comp π] at hs
   omega
 
-/-- Partition a set into the fibers of its block index. -/
-theorem sum_by_block {V I : Type*} [Fintype I] [DecidableEq I] (S : Finset V)
-    (index : V → I) (w : V → ℤ) :
-    ∑ i, ∑ x ∈ S.filter (fun x => index x = i), w x = ∑ x ∈ S, w x := by
-  simp_rw [Finset.sum_filter]
-  rw [Finset.sum_comm]
-  simp
 
 end ProbeCover
 
@@ -124,9 +110,6 @@ theorem move_symm {Q : Finset (Label A m)} {x y} (h : F.Move Q x y) : F.Move Q y
   · exact ⟨q,hq,by simpa using ha, Or.inr (by simp)⟩
   · exact ⟨q,hq,by simpa using ha, Or.inl (by simp)⟩
 
-theorem live_of_move {Q : Finset (Label A m)} {x y} (h : F.Move Q x y) : F.Live Q x := by
-  obtain ⟨q,hq,ha,_⟩ := h
-  exact ⟨q,hq,ha⟩
 
 def FixedOrMove (Q : Finset (Label A m)) (x y : A) : Prop :=
   F.Move Q x y ∨ (¬F.Live Q x ∧ y = x)
@@ -238,56 +221,56 @@ theorem process_classes (s : A) (w : A → ℤ) (start R : Finset (Label A m))
     (W : Set A) (outside : ∀ x ∈ W, w x + w (x+s) ≤ 0)
     (stable : ∀ x, x+s ∈ W ↔ x ∈ W)
     (available : ∀ q ∈ R, cloud s (F.zeroSet start) q ⊆ W)
-    (take : ∀ seen rem : Finset (Label A m), start ⊆ seen → rem ⊆ R →
-      (F.zeroSet seen).Nonempty → rem.Nonempty → Nonempty (F.ClassBound s seen rem w)) :
+    (take : ∀ d rem : Finset (Label A m), start ⊆ d → rem ⊆ R →
+      (F.zeroSet d).Nonempty → rem.Nonempty → Nonempty (F.ClassBound s d rem w)) :
     mass w (F.zeroSet start ∩ {x | F.Live R x}) + mass w W ≤ 0 := by
   classical
-  suffices loop : ∀ (n : ℕ) (seen rem : Finset (Label A m)) (Z : Set A),
-      rem.card = n → start ⊆ seen → rem ⊆ R → Z ⊆ W →
-      (∀ x, x+s ∈ Z ↔ x ∈ Z) → (∀ q ∈ rem, cloud s (F.zeroSet seen) q ⊆ Z) →
-      mass w (F.zeroSet seen ∩ {x | F.Live rem x}) + mass w Z ≤ 0 by
+  suffices loop : ∀ (n : ℕ) (d rem : Finset (Label A m)) (Z : Set A),
+      rem.card = n → start ⊆ d → rem ⊆ R → Z ⊆ W →
+      (∀ x, x+s ∈ Z ↔ x ∈ Z) → (∀ q ∈ rem, cloud s (F.zeroSet d) q ⊆ Z) →
+      mass w (F.zeroSet d ∩ {x | F.Live rem x}) + mass w Z ≤ 0 by
     exact loop R.card start R W rfl (fun _ h => h) (fun _ h => h) (fun _ h => h) stable available
   intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
-    intro seen rem Z hcard hs hr hZ hstable hav
-    by_cases work : (F.zeroSet seen).Nonempty ∧ rem.Nonempty
-    · obtain ⟨g⟩ := take seen rem hs hr work.1 work.2
-      let K := cloud s (F.zeroSet seen) g.q
+    intro d rem Z hcard hs hr hZ hstable hav
+    by_cases work : (F.zeroSet d).Nonempty ∧ rem.Nonempty
+    · obtain ⟨g⟩ := take d rem hs hr work.1 work.2
+      let K := cloud s (F.zeroSet d) g.q
       have hK : K ⊆ Z := hav _ (g.sub g.member)
       have hlt : (rem \ g.group).card < n := by
         rw [← hcard]
         apply Finset.card_lt_card
         exact Finset.sdiff_ssubset g.sub g.nonempty
-      have hDom : F.zeroSet (seen ∪ g.group) ⊆ F.zeroSet seen := by
+      have e : F.zeroSet (d ∪ g.group) ⊆ F.zeroSet d := by
         intro x hx q hq
         exact hx q (Finset.mem_union_left _ hq)
-      have htail := ih _ hlt (seen ∪ g.group) (rem \ g.group) (Z \ K) rfl
+      have htail := ih _ hlt (d ∪ g.group) (rem \ g.group) (Z \ K) rfl
         (hs.trans Finset.subset_union_left) (Finset.sdiff_subset.trans hr)
         (fun _ hx => hZ hx.1)
         (by intro x; simp only [Set.mem_sdiff,hstable,K,cloud_shift])
         (by
           intro q hq x hx
-          have old := cloud_mono s hDom q hx
+          have old := cloud_mono s e q hx
           exact ⟨hav q (Finset.mem_sdiff.mp hq).1 old,
             fun hi => Set.disjoint_left.mp (g.apart q hq) hi old⟩)
-      let D := F.zeroSet seen ∩ {x | F.Live rem x}
-      let G := F.zeroSet seen ∩ {x | F.Live g.group x}
-      have subG : G ⊆ D := by
+      let D := F.zeroSet d ∩ {x | F.Live rem x}
+      let G := F.zeroSet d ∩ {x | F.Live g.group x}
+      have f : G ⊆ D := by
         rintro x ⟨hx,q,hq,h⟩
         exact ⟨hx,q,g.sub hq,h⟩
-      have heq : D \ G = F.zeroSet (seen ∪ g.group) ∩ {x | F.Live (rem \ g.group) x} := by
+      have heq : D \ G = F.zeroSet (d ∪ g.group) ∩ {x | F.Live (rem \ g.group) x} := by
         ext x
         simp only [D,G,Set.mem_sdiff,Set.mem_inter_iff,Set.mem_ofPred_eq,zeroSet,
           Live,Finset.mem_union,Finset.mem_sdiff]
         aesop
-      have a := mass_split w D G subG
+      have a := mass_split w D G f
       have b := mass_split w Z K hK
       rw [heq] at a
       have c : mass w G + mass w K ≤ 0 := g.bound
       change mass w D + mass w Z ≤ 0
       omega
-    · have hempty : F.zeroSet seen ∩ {x | F.Live rem x} = ∅ := by
+    · have hempty : F.zeroSet d ∩ {x | F.Live rem x} = ∅ := by
         apply Set.eq_empty_iff_forall_notMem.mpr
         rintro x ⟨hx,q,hq,_⟩
         exact work ⟨⟨x,hx⟩,q,hq⟩
@@ -338,16 +321,13 @@ theorem orbitAt_translate (s x : A) (k : ℤ) : orbitAt s (x+k • s) = orbitAt 
   · rintro ⟨j,rfl⟩
     exact ⟨j-k,by rw [sub_zsmul]; abel⟩
 
-theorem orbitAt_eq_of_mem {s x y : A} (h : y ∈ orbitAt s x) : orbitAt s y = orbitAt s x := by
-  obtain ⟨k,rfl⟩ := h
-  exact orbitAt_translate _ _ _
 
 theorem mass_image_of_inj {V I : Type*} [Fintype V] [Fintype I] (f : I → V)
     (hf : Function.Injective f) (w : V → ℤ) :
     mass w (Set.range f) = ∑ i, w (f i) := by
   classical
   unfold mass
-  have set_eq : Finset.univ.filter (fun x : V => x ∈ Set.range f) = Finset.univ.image f := by
+  have a : Finset.univ.filter (fun x : V => x ∈ Set.range f) = Finset.univ.image f := by
     ext x
     simp
   calc
@@ -356,7 +336,7 @@ theorem mass_image_of_inj {V I : Type*} [Fintype V] [Fintype I] (f : I → V)
       apply Finset.sum_congr rfl
       intro x _
       by_cases h : x ∈ Set.range f <;> simp [h]
-    _ = _ := by rw [set_eq,Finset.sum_image hf.injOn]
+    _ = _ := by rw [a,Finset.sum_image hf.injOn]
 
 theorem mass_orbitAt [Fintype A] (s x : A) [NeZero (addOrderOf s)] (w : A → ℤ) :
     mass w (orbitAt s x) = ∑ i : ZMod (addOrderOf s), w (x+circular s i) := by
@@ -530,10 +510,10 @@ theorem class_apart (E R : Finset (Label A m)) (s : A) {o : A} (ho : o ∈ F.zer
   refine Set.disjoint_left.mpr ?_
   intro y hy hy'
   let H := F.orbitGroup s E
-  have contra : ¬(r.dir-q.dir ∈ H ∨ r.dir+q.dir ∈ H) := by
+  have c : ¬(r.dir-q.dir ∈ H ∨ r.dir+q.dir ∈ H) := by
     intro h
     exact (Finset.mem_sdiff.mp hr).2 (Finset.mem_filter.mpr ⟨(Finset.mem_sdiff.mp hr).1,h⟩)
-  apply contra
+  apply c
   rcases (F.cloud_iff s E ho q y).mp hy with a|a <;>
     rcases (F.cloud_iff s E ho r y).mp hy' with b|b
   · exact Or.inl (by convert H.sub_mem a b using 1 <;> abel)
@@ -699,45 +679,9 @@ theorem coarse_delta (B : A →+ A →+ R) (H : AddSubgroup A) (N : AddSubgroup 
   simp [hs]
   abel
 
-/-- Encoding the inactive case by zero displacement permits an empty index type. -/
-def step {W : Type*} [AddCommGroup W] (d : I → W) (label : Option (I × Bool)) : W :=
-  match label with
-  | none => 0
-  | some (i, true) => d i
-  | some (i, false) => -d i
 
-@[simp] theorem map_step {W V : Type*} [AddCommGroup W] [AddCommGroup V]
-    (F : W →+ V) (d : I → W) (l : Option (I × Bool)) :
-    F (step d l) = step (fun i => F (d i)) l := by
-  rcases l with _|⟨i,b⟩
-  · simp [step]
-  · cases b <;> simp [step]
 
-/-- A permutation prescribed on affine signatures lifts along its signed translation labels. -/
-def liftSignaturePerm {W V : Type*} [AddCommGroup W] [AddCommGroup V]
-    (F : W →+ V) (offset : V) (d : I → W) (label : V → Option (I × Bool))
-    (p : Equiv.Perm V)
-    (hp : ∀ y, p y = y + step (fun i => F (d i)) (label y)) : Equiv.Perm W where
-  toFun x := x + step d (label (offset + F x))
-  invFun y := y - step d (label (p.symm (offset + F y)))
-  left_inv x := by
-    have h : offset + F (x + step d (label (offset + F x))) = p (offset + F x) := by
-      rw [hp, map_add, map_step, add_assoc]
-    dsimp only
-    rw [h, Equiv.symm_apply_apply, add_sub_cancel_right]
-  right_inv y := by
-    let z := p.symm (offset + F y)
-    have h₁ : z + F (step d (label z)) = offset + F y := by
-      rw [map_step, ← hp, Equiv.apply_symm_apply]
-    have h₂ : offset + F (y - step d (label z)) = z := by
-      rw [map_sub, ← add_sub_assoc, ← h₁, add_sub_cancel_right]
-    change y - step d (label z) + step d (label (offset + F (y - step d (label z)))) = y
-    rw [h₂, sub_add_cancel]
 
-@[simp] theorem liftSignaturePerm_apply {W V : Type*} [AddCommGroup W] [AddCommGroup V]
-    (F : W →+ V) (offset : V) (d : I → W) (l : V → Option (I × Bool))
-    (p : Equiv.Perm V) (hp : ∀ y, p y = y + step (fun i => F (d i)) (l y)) (x : W) :
-    liftSignaturePerm F offset d l p hp x = x + step d (l (offset + F x)) := rfl
 
 end MatchingResearch.GroupStage
 
@@ -749,7 +693,7 @@ namespace ProbeCover.Form
 
 variable {A : Type*} [AddCommGroup A] {m : ℕ}
 
-private def innerLift (F : Form A m) (H : AddSubgroup A) (N : AddSubgroup H)
+def innerLift (F : Form A m) (H : AddSubgroup A) (N : AddSubgroup H)
     (rad : ∀ z ∈ N, ∀ x : H, F.B (z : A) (x : A) = 0) (x : H) :
     H ⧸ N →+ ZMod m :=
   QuotientAddGroup.lift N ((F.B (x : A)).comp H.subtype) (by
@@ -757,7 +701,7 @@ private def innerLift (F : Form A m) (H : AddSubgroup A) (N : AddSubgroup H)
     change F.B (x : A) (z : A) = 0
     rw [F.skew, rad z hz x, neg_zero])
 
-private def innerFamily (F : Form A m) (H : AddSubgroup A) (N : AddSubgroup H)
+def innerFamily (F : Form A m) (H : AddSubgroup A) (N : AddSubgroup H)
     (rad : ∀ z ∈ N, ∀ x : H, F.B (z : A) (x : A) = 0) :
     H →+ ((H ⧸ N) →+ ZMod m) where
   toFun := innerLift F H N rad
@@ -938,7 +882,7 @@ def restrictForm (F : Form A m) (H : AddSubgroup A) : Form H m where
   }
   alternating x := F.alternating x
 
-private theorem affine_sum [Fintype A] (H : AddSubgroup A) [Fintype H] (o : A)
+theorem affine_sum [Fintype A] (H : AddSubgroup A) [Fintype H] (o : A)
     (D U : Set A) (hD : ∀ x, x ∈ D ↔ x-o ∈ H) (w : A → ℤ) :
     mass w (D ∩ U) = ∑ h : H, if o+(h:A) ∈ U then w (o+(h:A)) else 0 := by
   classical
@@ -961,7 +905,7 @@ private theorem affine_sum [Fintype A] (H : AddSubgroup A) [Fintype H] (o : A)
   intro x _
   by_cases xd : x ∈ D <;> simp [g,xd]
 
-private theorem internal_mass [Fintype A] (F : Form A m) (Q T : Finset (Label A m))
+theorem internal_mass [Fintype A] (F : Form A m) (Q T : Finset (Label A m))
     (s : Label A m) (ann : ∀ x : A, m • x = 0) (ih : SmallerScore m Q.card)
     (hT : T ⊆ Q) (lt : T.card < Q.card) (inside : ∀ q ∈ T, F.B q.dir s.dir = 0)
     (w : A → ℤ) (hw : ∀ x y, F.Move Q x y → w x + w y ≤ 0) :
@@ -981,7 +925,7 @@ private theorem internal_mass [Fintype A] (F : Form A m) (Q T : Finset (Label A 
       simp [gate,add_assoc]
     have he : E.card < Q.card := lt_of_le_of_lt
       (Finset.card_image_le.trans (le_of_eq (Finset.card_attach (s:=T)))) lt
-    have alive (x : H) : G.Live E x ↔ F.Live T (o+(x:A)) := by
+    have b (x : H) : G.Live E x ↔ F.Live T (o+(x:A)) := by
       constructor
       · rintro ⟨l,hl',ha⟩
         obtain ⟨r,_,rfl⟩ := Finset.mem_image.mp hl'
@@ -989,8 +933,8 @@ private theorem internal_mass [Fintype A] (F : Form A m) (Q T : Finset (Label A 
       · rintro ⟨r,hr,ha⟩
         exact ⟨label ⟨r,hr⟩, Finset.mem_image.mpr ⟨⟨r,hr⟩,Finset.mem_attach _ _,rfl⟩,
           (hl ⟨r,hr⟩ x).symm ▸ ha⟩
-    have hscore := ih H (fun x => Subtype.ext (by simpa using ann (x:A))) G E he
-    have bound := hscore (fun x => w (o+(x:A))) (by
+    have a := ih H (fun x => Subtype.ext (by simpa using ann (x:A))) G E he
+    have c := a (fun x => w (o+(x:A))) (by
       rintro x y ⟨l,hl',hg,hmove⟩
       obtain ⟨r,_,rfl⟩ := Finset.mem_image.mp hl'
       apply hw
@@ -999,7 +943,7 @@ private theorem internal_mass [Fintype A] (F : Form A m) (Q T : Finset (Label A 
       · left; change o+((x:A)+r.val.dir)=o+(x:A)+r.val.dir; abel
       · right; change o+((x:A)-r.val.dir)=o+(x:A)-r.val.dir; abel)
     rw [affine_sum H o _ _ (F.zero_iff_sub {s} ho) w]
-    simpa only [Set.mem_ofPred_eq,←alive] using bound
+    simpa only [Set.mem_ofPred_eq,←b] using c
   · have he := Set.not_nonempty_iff_eq_empty.mp existsO
     simp [he,mass_empty]
 
@@ -1020,7 +964,7 @@ theorem score_of_engine_step [Fintype A] (F : Form A m) (Q : Finset (Label A m))
     have hc (q) (hq : q ∈ R) : F.B q.dir s.dir ≠ 0 := (Finset.mem_filter.mp hq).2
     have hl : T.card < Q.card := lt_of_le_of_lt (Finset.card_filter_le _ _) (Finset.card_erase_lt_of_mem hs)
     have bin := F.internal_mass Q T s ann ih hT hl ht w hw
-    have bout := F.process_classes s.dir w (insert s T) R W
+    have f := F.process_classes s.dir w (insert s T) R W
       (by intro x hx; exact hw x _ ⟨s,hs,hx,Or.inl rfl⟩)
       (by intro x; change F.gate s (x+s.dir) ≠ 0 ↔ F.gate s x ≠ 0; rw [F.gate_add_self])
       (by
@@ -1036,12 +980,12 @@ theorem score_of_engine_step [Fintype A] (F : Form A m) (Q : Finset (Label A m))
           rw [g,hz,zero_sub,neg_ne_zero]
           exact hc r hr)
       (by
-        intro seen rem hseen hrem hO hq
+        intro e rem hseen hrem hO hq
         obtain ⟨o,ho⟩ := hO
         obtain ⟨q,hq⟩ := hq
-        exact engine A ann F Q ih s hs w hw seen rem (hseen (Finset.mem_insert_self _ _))
+        exact engine A ann F Q ih s hs w hw e rem (hseen (Finset.mem_insert_self _ _))
           (hrem.trans hR) (fun r hr => hc r (hrem hr)) o ho q hq)
-    have whole : (∑ x, if F.Live Q x then w x else 0) =
+    have d : (∑ x, if F.Live Q x then w x else 0) =
         mass w (D ∩ {x | F.Live T x}) +
         (mass w (F.zeroSet (insert s T) ∩ {x | F.Live R x}) + mass w W) := by
       unfold mass
@@ -1051,12 +995,12 @@ theorem score_of_engine_step [Fintype A] (F : Form A m) (Q : Finset (Label A m))
       by_cases s0 : F.gate s x=0
       · have xd : x ∈ D := by simpa [D,zeroSet] using s0
         by_cases xt : F.Live T x
-        · have xall : F.Live Q x := by obtain ⟨q,hq,h⟩ := xt; exact ⟨q,hT hq,h⟩
-          have xseen : x ∉ F.zeroSet (insert s T) := by
+        · have b : F.Live Q x := by obtain ⟨q,hq,h⟩ := xt; exact ⟨q,hT hq,h⟩
+          have a : x ∉ F.zeroSet (insert s T) := by
             obtain ⟨q,hq,h⟩ := xt
             exact fun z => h (z q (Finset.mem_insert_of_mem hq))
-          simp [xd,xt,xall,xseen,W,s0]
-        · have xseen : x ∈ F.zeroSet (insert s T) := by
+          simp [xd,xt,b,a,W,s0]
+        · have a : x ∈ F.zeroSet (insert s T) := by
             intro q hq
             rcases Finset.mem_insert.mp hq with rfl|hq
             · exact s0
@@ -1065,17 +1009,17 @@ theorem score_of_engine_step [Fintype A] (F : Form A m) (Q : Finset (Label A m))
             constructor
             · rintro ⟨q,hq,h⟩
               have hqs : q≠s := by rintro rfl; exact h s0
-              have hcross : F.B q.dir s.dir≠0 := by
+              have c : F.B q.dir s.dir≠0 := by
                 intro hz
                 exact xt ⟨q,Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hqs,hq⟩,hz⟩,h⟩
-              exact ⟨q,Finset.mem_filter.mpr ⟨hq,hcross⟩,h⟩
+              exact ⟨q,Finset.mem_filter.mpr ⟨hq,c⟩,h⟩
             · rintro ⟨q,hq,h⟩; exact ⟨q,hR hq,h⟩
-          simp [xd,xt,xseen,W,s0,all]
+          simp [xd,xt,a,W,s0,all]
       · have xd : x ∉ D := fun z => s0 (z s (Finset.mem_singleton_self _))
-        have xall : F.Live Q x := ⟨s,hs,s0⟩
-        have xseen : x ∉ F.zeroSet (insert s T) := fun z => s0 (z s (Finset.mem_insert_self _ _))
-        simp [xd,xall,xseen,W,s0]
-    exact whole ▸ add_nonpos bin bout
+        have b : F.Live Q x := ⟨s,hs,s0⟩
+        have a : x ∉ F.zeroSet (insert s T) := fun z => s0 (z s (Finset.mem_insert_self _ _))
+        simp [xd,b,a,W,s0]
+    exact d ▸ add_nonpos bin f
   · have he := Finset.not_nonempty_iff_eq_empty.mp hn
     simp [he,Live]
 
@@ -1131,22 +1075,22 @@ theorem classLocalSum (F : Form A m) (H : AddSubgroup A) (x₀ : A)
   have hC : C.card ≤ bound := by
     have := Finset.card_erase_add_one hq
     omega
-  have qAnn (y : Circles.W H s.dir) : m • y = 0 := by
+  have e (y : Circles.W H s.dir) : m • y = 0 := by
     obtain ⟨a,rfl⟩ := QuotientAddGroup.mk'_surjective N y
     rw [←map_nsmul]
     have h : m • a = 0 := Subtype.ext (by simpa using ann (a:A))
     rw [h,map_zero]
-  obtain ⟨π,step⟩ := F.circlePerm_of_smaller H N rad x₀ s.dir q (C.erase q) C d u hr hs
+  obtain ⟨π,c⟩ := F.circlePerm_of_smaller H N rad x₀ s.dir q (C.erase q) C d u hr hs
     (Finset.erase_subset _ _) hq (Finset.notMem_erase _ _)
-    (fun T h => ih _ qAnn _ T (lt_of_lt_of_le h hC))
+    (fun T h => ih _ e _ T (lt_of_lt_of_le h hC))
   apply sum_blocks_nonpos π
   intro i
   let x := Circles.rep H s.dir i
   have xi : Circles.idx H s.dir x = i := Circles.idx_rep _ _ _
-  specialize step x
-  change ((_) ∧ π (Circles.idx H s.dir x) = Circles.idx H s.dir x) ∨ _ at step
-  rw [xi] at step
-  rcases step with ⟨same,hfix⟩|⟨r,diff,hpos|hneg⟩
+  specialize c x
+  change ((_) ∧ π (Circles.idx H s.dir x) = Circles.idx H s.dir x) ∨ _ at c
+  rw [xi] at c
+  rcases c with ⟨same,hfix⟩|⟨r,diff,hpos|hneg⟩
   · rw [hfix]
     exact add_nonpos (noneCase x same) (noneCase x same)
   · change π i = Circles.idx H s.dir (x+d r) at hpos
@@ -1189,7 +1133,7 @@ theorem all_periods (f : ℤ → ℤ) (p t : ℤ) (h : ∀ j, f (j+p) = f j+t)
     rw [show j+(-↑k-1)*p+p=j+(-↑k)*p by ring, ih] at hh
     linarith
 
-private theorem bracket {L : ℕ} [NeZero L] (cut : ℤ → ℤ) (p : ℤ)
+theorem bracket {L : ℕ} [NeZero L] (cut : ℤ → ℤ) (p : ℤ)
     (hs : StrictMono cut) (hp : ∀ i k, cut (i+k*p)=cut i+k*(L:ℤ))
     (x : ℤ) : ∃ i, cut i ≤ x ∧ x < cut (i+1) := by
   let k := (x-cut 0)/(L:ℤ)
@@ -1197,22 +1141,22 @@ private theorem bracket {L : ℕ} [NeZero L] (cut : ℤ → ℤ) (p : ℤ)
   have hmod := Int.emod_add_ediv_mul (x-cut 0) (L:ℤ)
   have hm0 := Int.emod_nonneg (x-cut 0) (ne_of_gt hl)
   have hm1 := Int.emod_lt_of_pos (x-cut 0) hl
-  have bounds : cut (k*p) ≤ x ∧ x < cut ((k+1)*p) := by
+  have a : cut (k*p) ≤ x ∧ x < cut ((k+1)*p) := by
     rw [← zero_add (k*p), hp, ← zero_add ((k+1)*p), hp]
     dsimp [k]
     constructor <;> nlinarith
-  obtain ⟨i, hi, hmax⟩ := Int.exists_greatest_of_bdd (P := fun j => cut j ≤ x)
-    (Hbdd := ⟨(k+1)*p, fun j h => (hs.lt_iff_lt.mp (h.trans_lt bounds.2)).le⟩)
-    (Hinh := ⟨k*p,bounds.1⟩)
+  obtain ⟨i, hi, b⟩ := Int.exists_greatest_of_bdd (P := fun j => cut j ≤ x)
+    (Hbdd := ⟨(k+1)*p, fun j h => (hs.lt_iff_lt.mp (h.trans_lt a.2)).le⟩)
+    (Hinh := ⟨k*p,a.1⟩)
   refine ⟨i,hi,?_⟩
   by_contra! hh
-  have := hmax (i+1) hh
+  have := b (i+1) hh
   omega
 
-private def segMate (a x : ℤ) : ℤ :=
+def segMate (a x : ℤ) : ℤ :=
   if x=a then x else if (x-a)%2=1 then x+1 else x-1
 
-private theorem seg_spec (a b x : ℤ) (ha : a ≤ x) (hb : x < b) (hg : (b-a)%2=1) :
+theorem seg_spec (a b x : ℤ) (ha : a ≤ x) (hb : x < b) (hg : (b-a)%2=1) :
     a ≤ segMate a x ∧ segMate a x < b ∧ segMate a (segMate a x) = x := by
   unfold segMate
   split_ifs <;> omega
@@ -1230,20 +1174,20 @@ theorem exists_cover {L : ℕ} [NeZero L] (cut : ℤ → ℤ) (p : ℤ)
   let idx (x : ℤ) := (bracket cut p hs hp x).choose
   have hb (x : ℤ) : cut (idx x) ≤ x ∧ x < cut (idx x+1) :=
     (bracket cut p hs hp x).choose_spec
-  have unique (x i : ℤ) (lo : cut i ≤ x) (hi : x < cut (i+1)) : idx x = i := by
+  have d (x i : ℤ) (lo : cut i ≤ x) (hi : x < cut (i+1)) : idx x = i := by
     have a := hs.lt_iff_lt.mp ((hb x).1.trans_lt hi)
     have b := hs.lt_iff_lt.mp (lo.trans_lt (hb x).2)
     omega
   let f (x : ℤ) := segMate (cut (idx x)) x
-  have finv (x : ℤ) : f (f x) = x := by
+  have l (x : ℤ) : f (f x) = x := by
     obtain ⟨lo,hi,inv⟩ := seg_spec _ _ x (hb x).1 (hb x).2 (hg _)
     change segMate (cut (idx (f x))) (f x) = x
-    rw [unique _ _ lo hi]
+    rw [d _ _ lo hi]
     exact inv
   have fp (x k : ℤ) : f (x+k*(L:ℤ)) = f x+k*(L:ℤ) := by
     have b := hb x
     have idp : idx (x+k*(L:ℤ)) = idx x+k*p := by
-      apply unique
+      apply d
       · rw [hp]; omega
       · rw [show idx x+k*p+1=(idx x+1)+k*p by ring,hp]; omega
     dsimp only [f]
@@ -1251,29 +1195,29 @@ theorem exists_cover {L : ℕ} [NeZero L] (cut : ℤ → ℤ) (p : ℤ)
     unfold segMate
     split_ifs <;> omega
   let g (x : ZMod L) : ZMod L := (f (x.val : ℤ) : ZMod L)
-  have castg (x : ℤ) : g (x : ZMod L) = (f x : ZMod L) := by
+  have c (x : ℤ) : g (x : ZMod L) = (f x : ZMod L) := by
     change ((f (((x : ZMod L).val : ℤ))) : ZMod L) = _
     rw [ZMod.val_intCast]
-    have part : x % (L:ℤ) = x + (-(x/(L:ℤ)))*(L:ℤ) := by
+    have j : x % (L:ℤ) = x + (-(x/(L:ℤ)))*(L:ℤ) := by
       have := Int.emod_add_ediv_mul x (L:ℤ)
       nlinarith
-    rw [part,fp]
+    rw [j,fp]
     simp
   have gi : Function.Involutive g := by
     intro z
     obtain ⟨x,rfl⟩ := ZMod.intCast_surjective z
-    rw [castg x,castg (f x),finv]
+    rw [c x,c (f x),l]
   refine ⟨⟨g,g,gi,gi⟩,gi,?_,?_⟩
   · intro i
     change g _ = _
-    rw [castg]
-    have hi := unique (cut i) i le_rfl (hs (show i < i + 1 by omega))
+    rw [c]
+    have hi := d (cut i) i le_rfl (hs (show i < i + 1 by omega))
     simp [f,hi,segMate]
   · intro z hz
     obtain ⟨x,rfl⟩ := ZMod.intCast_surjective z
     have hne : x ≠ cut (idx x) := fun h => hz _ (congrArg (fun z : ℤ => (z : ZMod L)) h)
     change g _ = _ ∨ g _ = _
-    rw [castg]
+    rw [c]
     dsimp only [f]
     unfold segMate
     rw [if_neg hne]
@@ -1397,9 +1341,9 @@ def single (r T : ℤ) (ht : 0<T) (odd : Odd T) : Cuts (fun k => k ≡ r [ZMOD T
   step_odd i := by convert odd using 1; ring
   periodic i := by ring
 
-private def block (r T i : ℤ) := r + 2 + i + 2*(i/(T-2))
+def block (r T i : ℤ) := r + 2 + i + 2*(i/(T-2))
 
-private theorem block_range (r T k : ℤ) (hT : 2<T) :
+theorem block_range (r T k : ℤ) (hT : 2<T) :
     (¬k ≡ r [ZMOD T]) ∧ (¬k ≡ r+1 [ZMOD T]) ↔ ∃ i, block r T i=k := by
   have ht : 0 < T := by omega
   have hq : 0 < T-2 := by omega
@@ -1525,12 +1469,7 @@ def Plan.Legal {m : ℕ} (p : Plan) (a e d : ZMod m) : Prop :=
 
 def Plan.Hits (p : Plan) (s : Bank) : Prop := p.left=s ∨ p.right=s
 
-theorem Plan.separate (p : Plan) : p.left ≠ p.right := by cases p <;> decide
 
-theorem Plan.correct_banks (p : Plan) :
-    (if p.leftR then p.left = .UR else p.left = .UL ∨ p.left = .VL) ∧
-    (if p.rightR then p.right = .VL else p.right = .UR ∨ p.right = .VR) := by
-  cases p <;> decide
 
 inductive Profile (R : Type*) | empty | full | one (a : R) | exceptTwo (a b : R)
 
@@ -1540,15 +1479,15 @@ def Profile.member {R : Type*} (z : R) : Profile R → Prop
   | .one a => z=a
   | .exceptTwo a b => z ≠ a ∧ z ≠ b
 
-private def primary {m : ℕ} (a e : ZMod m) : Plan :=
+def primary {m : ℕ} (a e : ZMod m) : Plan :=
   if a ≠ 0 ∧ a+e ≠ 0 then .bothQ else .bothR
 
-private theorem primary_hits {m : ℕ} (a e : ZMod m) (s : Bank) :
+theorem primary_hits {m : ℕ} (a e : ZMod m) (s : Bank) :
     (primary a e).Hits s ↔ s=.VL ∨ s=.UR := by
   unfold primary
   split <;> cases s <;> simp [Plan.Hits,Plan.left,Plan.right]
 
-private theorem primary_legal {m : ℕ} (a e d : ZMod m) (hd : d ≠ 0)
+theorem primary_legal {m : ℕ} (a e d : ZMod m) (hd : d ≠ 0)
     (safe : ¬((e=d ∧ a= -d) ∨ (e= -d ∧ a=0))) : (primary a e).Legal a e d := by
   unfold primary
   split
@@ -1567,10 +1506,10 @@ private theorem primary_legal {m : ℕ} (a e d : ZMod m) (hd : d ≠ 0)
       have az : a+e=0 := by by_contra hn; exact h ⟨z,hn⟩
       exact hd (by linear_combination eq-az)
 
-private def plusPlan {m : ℕ} (a d j : ZMod m) : Plan :=
+def plusPlan {m : ℕ} (a d j : ZMod m) : Plan :=
   if a= -d then .plusBad else if a= -d+j then .plusNear else primary a d
 
-private def minusPlan {m : ℕ} (a d j : ZMod m) : Plan :=
+def minusPlan {m : ℕ} (a d j : ZMod m) : Plan :=
   if a=0 then .minusBad else if a=j then .minusNear else primary a (-d)
 
 def plusProfile {m : ℕ} (d j : ZMod m) : Bank → Profile (ZMod m)
@@ -1589,7 +1528,7 @@ def primaryProfile {m : ℕ} : Bank → Profile (ZMod m)
   | .VL | .UR => .full
   | .UL | .VR => .empty
 
-private theorem plus_legal {m : ℕ} (a d j : ZMod m) (odd : Odd m)
+theorem plus_legal {m : ℕ} (a d j : ZMod m) (odd : Odd m)
     (hd : d ≠ 0) (hj : j ≠ 0) (hjd : j ≠ d) : (plusPlan a d j).Legal a d d := by
   unfold plusPlan
   split
@@ -1606,7 +1545,7 @@ private theorem plus_legal {m : ℕ} (a d j : ZMod m) (odd : Odd m)
     · contradiction
     · exact ZMod.ne_neg_self odd hd e
 
-private theorem minus_legal {m : ℕ} (a d j : ZMod m) (odd : Odd m)
+theorem minus_legal {m : ℕ} (a d j : ZMod m) (odd : Odd m)
     (hd : d ≠ 0) (hj : j ≠ 0) (hjd : j ≠ d) : (minusPlan a d j).Legal a (-d) d := by
   unfold minusPlan
   split
@@ -1623,7 +1562,7 @@ private theorem minus_legal {m : ℕ} (a d j : ZMod m) (odd : Odd m)
     · exact ZMod.ne_neg_self odd hd e.symm
     · contradiction
 
-private theorem plus_hits {m : ℕ} (a d j : ZMod m) (hj : j ≠ 0) (s : Bank) :
+theorem plus_hits {m : ℕ} (a d j : ZMod m) (hj : j ≠ 0) (s : Bank) :
     (plusPlan a d j).Hits s ↔ (plusProfile d j s).member a := by
   have sep : -d ≠ -d+j := fun e => hj (add_eq_left.mp e.symm)
   unfold plusPlan
@@ -1636,7 +1575,7 @@ private theorem plus_hits {m : ℕ} (a d j : ZMod m) (hj : j ≠ 0) (s : Bank) :
   · rw [primary_hits]
     cases s <;> simp_all [plusProfile,Profile.member]
 
-private theorem minus_hits {m : ℕ} (a d j : ZMod m) (hj : j ≠ 0) (s : Bank) :
+theorem minus_hits {m : ℕ} (a d j : ZMod m) (hj : j ≠ 0) (s : Bank) :
     (minusPlan a d j).Hits s ↔ (minusProfile j s).member a := by
   unfold minusPlan
   split
@@ -1657,11 +1596,11 @@ theorem schedule {m : ℕ} (odd : Odd m) (b e d : ZMod m) (hb : b ≠ 0) (hd : d
           ((if e=d then plusProfile d j else if e= -d then minusProfile j
             else primaryProfile) s).member a := by
   classical
-  obtain ⟨j,step,hj,hjd⟩ : ∃ j : ZMod m, (j=b ∨ j= -b) ∧ j≠0 ∧ j≠d := by
+  obtain ⟨j,c,hj,hjd⟩ : ∃ j : ZMod m, (j=b ∨ j= -b) ∧ j≠0 ∧ j≠d := by
     by_cases he : b=d
     · exact ⟨-b,Or.inr rfl,neg_ne_zero.mpr hb,he ▸ (ZMod.ne_neg_self odd hb).symm⟩
     · exact ⟨b,Or.inl rfl,hb,he⟩
-  refine ⟨j,step,hj,hjd,?_⟩
+  refine ⟨j,c,hj,hjd,?_⟩
   by_cases hp : e=d
   · subst e
     exact ⟨fun a => plusPlan a d j,fun a => plus_legal a d j odd hd hj hjd,
@@ -1722,7 +1661,7 @@ theorem regular {m N : ℕ} (odd : Odd m) (hm : 0 < m) (_hN : 0<N)
   intro i j
   simpa using (zsmul_eq_zsmul_iff_modEq (x:=b) (m:=i) (n:=j))
 
-private theorem multiple_cuts {P : ℤ → Prop} {H N : ℕ} (hn : 0<N) (h : H ∣ N)
+theorem multiple_cuts {P : ℤ → Prop} {H N : ℕ} (hn : 0<N) (h : H ∣ N)
     (cut : SixCuts.Cuts P H) : Spaced P N := by
   obtain ⟨n,hn'⟩ := h
   have np : 0<n := by
@@ -1783,21 +1722,21 @@ theorem cyclic_schedule {m N : ℕ} (odd : Odd m) (hm : 0 < m) (hN : 0<N)
   · let gate (k : ℤ) := a+k • b
     let H := addOrderOf b
     obtain ⟨ht,ho,dvd,eq⟩ := regular odd hm hN a b bz cycle
-    obtain ⟨j,side,_,_,plan,hp,profile⟩ := schedule odd b e d bz hd
-    refine ⟨fun k => plan (gate k),fun k => hp _,?_,?_⟩
+    obtain ⟨j,i,_,_,l,hp,c⟩ := schedule odd b e d bz hd
+    refine ⟨fun k => l (gate k),fun k => hp _,?_,?_⟩
     · intro k
       have hz : ((N : ℤ) • b)=0 := by exact_mod_cast cycle
       simp only [gate,add_zsmul,hz,add_zero]
     · intro s
       have full : Spaced (fun _ => True) N := Or.inr ⟨SixCuts.full N (by omega)⟩
-      have empty : Spaced (fun _ => False) N := Or.inl (fun _ => id)
+      have h : Spaced (fun _ => False) N := Or.inl (fun _ => id)
       have one (x : ZMod m) : Spaced (fun k => gate k=x) N := level_spaced hN ht ho dvd gate eq x
-      have succ (k : ℤ) : gate (k+1)=gate k+b := by simp only [gate,add_zsmul,one_zsmul,add_assoc]
+      have g (k : ℤ) : gate (k+1)=gate k+b := by simp only [gate,add_zsmul,one_zsmul,add_assoc]
       have two (x : ZMod m) : Spaced (fun k => gate k≠x ∧ gate k≠x+j) N := by
-        rcases side with fwd | back
-        · rw [fwd]; exact except_spaced hN ht dvd gate eq x b succ
+        rcases i with fwd | back
+        · rw [fwd]; exact except_spaced hN ht dvd gate eq x b g
         · rw [back]
-          apply (except_spaced hN ht dvd gate eq (x+ -b) b succ).congr
+          apply (except_spaced hN ht dvd gate eq (x+ -b) b g).congr
           intro k
           simp [and_comm]
       have X : Spaced (fun k => ((if e=d then plusProfile d j else if e= -d then minusProfile j
@@ -1818,9 +1757,9 @@ theorem cyclic_schedule {m N : ℕ} (odd : Odd m) (hm : 0 < m) (hN : 0<N)
           | VR => exact one _
         · simp only [if_neg pos,if_neg neg]
           cases s with
-          | UL | VR => exact empty
+          | UL | VR => exact h
           | VL | UR => exact full
-      exact X.congr (fun k => profile (gate k) s)
+      exact X.congr (fun k => c (gate k) s)
 
 end SixSlots
 
@@ -1866,10 +1805,10 @@ theorem slots_le {N L : ℕ} [NeZero N] [NeZero L] (P : ZMod N → Prop) [Decida
   classical
   let K := Finset.univ.filter P
   let E := K.image (slot (L:=L) origin ell)
-  have sumE : ∑ x ∈ E, w x = ∑ k ∈ K, w (slot (L:=L) origin ell k) :=
+  have c : ∑ x ∈ E, w x = ∑ k ∈ K, w (slot (L:=L) origin ell k) :=
     Finset.sum_image (fun _ _ _ _ h => slot_inj origin ell hel size h)
   change _ ≤ ∑ k ∈ K, _
-  rw [← sumE]
+  rw [← c]
   change (∀ k : ℤ, ¬P (k:ZMod N)) ∨ Nonempty (SixCuts.Cuts _ _) at sp
   rcases sp with none|hc
   · have empty : K = ∅ := by
@@ -1887,12 +1826,12 @@ theorem slots_le {N L : ℕ} [NeZero N] [NeZero L] (P : ZMod N → Prop) [Decida
       unfold point
       rw [cut.periodic,add_mul,size]
       ring
-    have oddgap (i) : (point (i+1)-point i)%2=1 := by
+    have a (i) : (point (i+1)-point i)%2=1 := by
       obtain ⟨z,hz⟩ := cut.step_odd i
       have eq : point (i+1)-point i = (2*z+1)*ell := by dsimp [point]; linear_combination ell*hz
       rw [eq,Int.mul_emod,hoe]; omega
-    obtain ⟨e,_,fix,away⟩ := OddSpacing.exists_cover point cut.period inc per oddgap
-    have iffE (x : ZMod L) : x ∈ E ↔ ∃ i : ℤ, (point i : ZMod L)=x := by
+    obtain ⟨e,_,fix,d⟩ := OddSpacing.exists_cover point cut.period inc per a
+    have b (x : ZMod L) : x ∈ E ↔ ∃ i : ℤ, (point i : ZMod L)=x := by
       simp only [E,K,Finset.mem_image,Finset.mem_filter,Finset.mem_univ,true_and]
       constructor
       · rintro ⟨k,hk,hx⟩
@@ -1903,10 +1842,10 @@ theorem slots_le {N L : ℕ} [NeZero N] [NeZero L] (P : ZMod N → Prop) [Decida
         exact ⟨(cut.point i : ZMod N),(cut.exact_range _).mpr ⟨i,rfl⟩,slot_cast _ _ size _⟩
     apply OddMass.cycle_le_hits E w edge e
     · intro x hx
-      obtain ⟨i,rfl⟩ := (iffE _).mp hx
+      obtain ⟨i,rfl⟩ := (b _).mp hx
       exact fix _
     · intro x hx
-      exact away x (fun i h => hx ((iffE _).mpr ⟨i,h.symm⟩))
+      exact d x (fun i h => hx ((b _).mpr ⟨i,h.symm⟩))
 
 /-- A single gate on a center circle; the two adjacent healthy circles contain all physical
 slots, while an inactive center slot contributes zero. -/
@@ -1923,7 +1862,7 @@ theorem three_mass {m N L : ℕ} [NeZero N] [NeZero L] (hm : 0 < m) (hmOdd : Odd
   let P (k : ZMod N) := gate k ≠ 0 ∧ (b=0 ∨ gate k=b)
   let M (k : ZMod N) := gate k ≠ 0 ∧ ¬(b=0 ∨ gate k=b)
   have hn : 0<N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have spacing : SixSlots.Spaced (fun k : ℤ => P (k : ZMod N)) N ∧
+  have c : SixSlots.Spaced (fun k : ℤ => P (k : ZMod N)) N ∧
       SixSlots.Spaced (fun k : ℤ => M (k : ZMod N)) N := by
     by_cases bz : b=0
     · have hf (k : ℤ) : gate (k:ZMod N)=a := by simp [formula,bz]
@@ -1933,19 +1872,19 @@ theorem three_mass {m N L : ℕ} [NeZero N] [NeZero L] (hm : 0 < m) (hmOdd : Odd
         · exact SixSlots.Spaced.congr (P := fun _ => True) (Or.inr ⟨SixCuts.full N (by omega)⟩) (fun k => by simp [P,bz,hf,az])
       · exact Or.inl (by intro k; simp [M,bz])
     · obtain ⟨ht,ho,dvd,eq⟩ := SixSlots.regular hmOdd hm hn a b bz cycle
-      have post (k : ℤ) : a+(k+1) • b = a+k • b+b := by simp [add_smul,add_assoc]
+      have e (k : ℤ) : a+(k+1) • b = a+k • b+b := by simp [add_smul,add_assoc]
       constructor
       · apply (SixSlots.level_spaced hn ht ho dvd (fun k : ℤ => a+k • b) eq b).congr
         intro k
         change (gate (k:ZMod N) ≠ 0 ∧ (_ ∨ gate (k:ZMod N)=b)) ↔ _
         rw [formula]
         exact ⟨fun h => h.2.resolve_left bz, fun h => ⟨ne_of_eq_of_ne h bz, Or.inr h⟩⟩
-      · apply (SixSlots.except_spaced hn ht dvd (fun k : ℤ => a+k • b) eq 0 b post).congr
+      · apply (SixSlots.except_spaced hn ht dvd (fun k : ℤ => a+k • b) eq 0 b e).congr
         intro k
         simp [M,formula,bz]
-  have su := slots_le P origin ell hel hoe size spacing.1 U hU
-  have sv := slots_le M origin ell hel hoe size spacing.2 V hV
-  have upper := Finset.sum_le_sum (s:=Finset.univ) (fun k _ =>
+  have su := slots_le P origin ell hel hoe size c.1 U hU
+  have sv := slots_le M origin ell hel hoe size c.2 V hV
+  have d := Finset.sum_le_sum (s:=Finset.univ) (fun k _ =>
     show (if gate k ≠ 0 then C k else 0) +
       (if P k then U (slot origin ell k) else 0) +
       (if M k then V (slot origin ell k) else 0) ≤ (0:ℤ) by
@@ -1958,9 +1897,9 @@ theorem three_mass {m N L : ℕ} [NeZero N] [NeZero L] (hm : 0 < m) (hmOdd : Odd
           have hm : M k := ⟨hz,ty⟩
           simpa only [if_pos hz,if_neg hp,if_pos hm,add_zero] using neg k hz
       · simp [P,M,hz])
-  simp only [Finset.sum_add_distrib,Finset.sum_const_zero] at upper
+  simp only [Finset.sum_add_distrib,Finset.sum_const_zero] at d
   rw [Finset.sum_filter] at su sv
-  dsimp only [P,M] at upper
+  dsimp only [P,M] at d
   omega
 
 end SingleCircle
@@ -2020,11 +1959,11 @@ theorem singlePhysical [Fintype A] (F : Form A m) (w : A → ℤ) (s q : Label A
   let t := ell • s.dir
   let b := F.B t q.dir
   let gate (k : ZMod (addOrderOf t)) := F.gate q (x+circular t k)
-  have cycle : addOrderOf t • b=0 := by
+  have c : addOrderOf t • b=0 := by
     calc
       _ = F.B (addOrderOf t • t) q.dir := by rw [map_nsmul,AddMonoidHom.nsmul_apply]
       _ = 0 := by rw [addOrderOf_nsmul_eq_zero]; simp
-  have calcGate (k : ℤ) : gate (k : ZMod (addOrderOf t))=F.gate q x+k • b := by
+  have a (k : ℤ) : gate (k : ZMod (addOrderOf t))=F.gate q x+k • b := by
     simp [gate,Form.gate,b,add_assoc]
   have su : F.gate s (x+q.dir) ≠ 0 := by
     change s.bias+F.B x s.dir=0 at center
@@ -2033,7 +1972,7 @@ theorem singlePhysical [Fintype A] (F : Form A m) (w : A → ℤ) (s q : Label A
     change s.bias+F.B x s.dir=0 at center
     simpa [Form.gate,sub_eq_add_neg,← add_assoc,center] using cross
   rw [mass_filter_orbit,mass_orbitAt,mass_orbitAt]
-  apply SingleCircle.three_mass hm hmOdd 0 ell hel hodd size (F.gate q x) b cycle gate calcGate
+  apply SingleCircle.three_mass hm hmOdd 0 ell hel hodd size (F.gate q x) b c gate a
     (fun k => w (x+circular t k)) (fun z => w (x+q.dir+circular s.dir z))
     (fun z => w (x-q.dir+circular s.dir z))
   · intro z
@@ -2105,7 +2044,7 @@ theorem loc_cast_iff {N L : ℕ} (f : ℤ → Plan) (s : Bank) (O ell u : ℤ) (
     (x y : ℤ) : ((loc f s O ell u x : ℤ) : ZMod L)=((loc f s O ell u y : ℤ) : ZMod L) ↔
       (x : ZMod N)=(y : ZMod N) := by
   let g := loc f s O ell u
-  have mono := loc_strict f s O ell u he hsmall
+  have a := loc_strict f s O ell u he hsmall
   have shift := OddSpacing.all_periods g N L (loc_periodic f s O ell u hp size)
   rw [ZMod.intCast_eq_intCast_iff, ZMod.intCast_eq_intCast_iff,
       Int.modEq_iff_dvd,Int.modEq_iff_dvd]
@@ -2113,7 +2052,7 @@ theorem loc_cast_iff {N L : ℕ} (f : ℤ → Plan) (s : Bank) (O ell u : ℤ) (
   constructor
   · rintro ⟨k,hk⟩
     have e : g y=g (x+k*N) := by rw [shift]; linear_combination hk
-    have ex := mono.injective e
+    have ex := a.injective e
     exact ⟨k,by linear_combination ex⟩
   · rintro ⟨k,hk⟩
     have e : y=x+k*N := by linear_combination hk
@@ -2132,23 +2071,23 @@ instance : Fintype Bank := ⟨{.UL,.VL,.UR,.VR},by intro s; cases s <;> simp⟩
 
 instance (p : Plan) (s : Bank) : Decidable (p.Hits s) := by unfold Plan.Hits; infer_instance
 
-private theorem bank_sum (p : Plan) (w : Bank → ℤ) :
+theorem bank_sum (p : Plan) (w : Bank → ℤ) :
     (∑ s, if p.Hits s then w s else 0) = w p.left + w p.right := by
   classical
   change (∑ s ∈ ({.UL,.VL,.UR,.VR}:Finset Bank), if p.Hits s then w s else 0) = _
   cases p <;> simp [Plan.Hits,Plan.left,Plan.right,add_comm]
 
-private theorem int_rep {N : ℕ} [NeZero N] (f : ℤ → Plan) (p : ∀ k, f (k+N)=f k)
+theorem int_rep {N : ℕ} [NeZero N] (f : ℤ → Plan) (p : ∀ k, f (k+N)=f k)
     (k : ℤ) : f (((k : ZMod N).val : ℕ) : ℤ)=f k := by
   rw [ZMod.val_intCast]
   have eq : k%N=k+(-(k/N))*(N:ℤ) := by
-    have part := Int.emod_add_ediv_mul k (N:ℤ)
-    linear_combination part
+    have a := Int.emod_add_ediv_mul k (N:ℤ)
+    linear_combination a
   rw [eq,periodic_multiple _ p]
 
 /-- One bank's total weight is bounded by the weights at the positions used by
 the selected centers. The injection of shifted coarse slots is proved internally. -/
-private theorem bank_mass {N L : ℕ} [NeZero N] [NeZero L]
+theorem bank_mass {N L : ℕ} [NeZero N] [NeZero L]
     (f : ℤ → Plan) (s : Bank) (O ell u : ℤ) (w : ZMod L → ℤ)
     (he : 0<ell) (ho : ell%2=1) (hu : u%2=0) (small : -ell<u ∧ u<ell)
     (size : (N:ℤ)*ell=L) (per : ∀ k, f (k+N)=f k)
@@ -2160,9 +2099,9 @@ private theorem bank_mass {N L : ℕ} [NeZero N] [NeZero L]
     intro x y h
     have eq := (loc_cast_iff f s O ell u he small per size (x.val : ℤ) (y.val : ℤ)).mp h
     simpa using eq
-  let used := (Finset.univ : Finset (ZMod N)).filter (fun i => (f (i.val : ℤ)).Hits s)
-  let S := used.image pos
-  have hits (x : ZMod L) : x ∈ S ↔ ∃ k : ℤ, (f k).Hits s ∧ x=(loc f s O ell u k : ZMod L) := by
+  let a := (Finset.univ : Finset (ZMod N)).filter (fun i => (f (i.val : ℤ)).Hits s)
+  let S := a.image pos
+  have b (x : ZMod L) : x ∈ S ↔ ∃ k : ℤ, (f k).Hits s ∧ x=(loc f s O ell u k : ZMod L) := by
     constructor
     · intro hx
       obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hx
@@ -2172,35 +2111,35 @@ private theorem bank_mass {N L : ℕ} [NeZero N] [NeZero L]
       · simpa only [int_rep _ per] using hk
       · apply (loc_cast_iff f s O ell u he small per size _ k).mpr
         simp
-  have bound : ∑ z, w z ≤ ∑ z ∈ S, w z := by
+  have d : ∑ z, w z ≤ ∑ z ∈ S, w z := by
     rcases space with empty | cuts
     · have hs : S=∅ := by
         apply Finset.eq_empty_iff_forall_notMem.mpr
         intro x hx
-        obtain ⟨k,hk,_⟩ := (hits x).mp hx
+        obtain ⟨k,hk,_⟩ := (b x).mp hx
         exact empty k hk
       simpa [hs] using OddMass.cycle_le_zero w edges
     · obtain ⟨cut⟩ := cuts
       let off (j : ℤ) := (f (cut.point j)).offset s u
       have hs : -ell<s.shift u ∧ s.shift u<ell := by cases s <;> simp [Bank.shift] <;> omega
       have hu' : (s.shift u)%2=0 := by cases s <;> simp [Bank.shift] <;> omega
-      obtain ⟨g,_,fixed,other⟩ := OddSpacing.exists_shifted_cover (L:=L)
+      obtain ⟨g,_,l,c⟩ := OddSpacing.exists_shifted_cover (L:=L)
         ell (s.shift u) cut.period N O cut.point off he ho hu' hs size cut.step_pos
         (fun i => by obtain ⟨t,ht⟩ := cut.step_odd i; omega) cut.periodic
         (fun i => (f _).offset_cases s u) (fun i => by simp only [off,cut.periodic,per])
       apply OddMass.cycle_le_hits S w edges g
       · intro x hx
-        obtain ⟨k,hk,rfl⟩ := (hits _).mp hx
+        obtain ⟨k,hk,rfl⟩ := (b _).mp hx
         obtain ⟨i,rfl⟩ := (cut.exact_range k).mp hk
-        exact fixed i
+        exact l i
       · intro x hx
-        apply other
+        apply c
         intro i e
-        exact hx ((hits _).mpr ⟨cut.point i,(cut.exact_range _).mpr ⟨i,rfl⟩,e⟩)
+        exact hx ((b _).mpr ⟨cut.point i,(cut.exact_range _).mpr ⟨i,rfl⟩,e⟩)
   calc
-    ∑ z, w z ≤ ∑ z ∈ S, w z := bound
-    _ = ∑ i ∈ used, w (pos i) := Finset.sum_image (fun _ _ _ _ e => inj e)
-    _ = _ := by unfold used pos; rw [Finset.sum_filter]
+    ∑ z, w z ≤ ∑ z ∈ S, w z := d
+    _ = ∑ i ∈ a, w (pos i) := Finset.sum_image (fun _ _ _ _ e => inj e)
+    _ = _ := by unfold a pos; rw [Finset.sum_filter]
 
 /-- Six-circle inequality. O supplies an independent integer origin on each
 healthy circle. Each plan edge at a coarse index has its actual offset built in. -/
@@ -2215,22 +2154,22 @@ theorem six_mass {m N L : ℕ} [NeZero N] [NeZero L]
       right (k : ZMod N)+w p.right ((O p.right+k*ell+p.offset p.right u : ℤ) : ZMod L)≤0) :
     (∑ i, left i)+(∑ i, right i)+(∑ s, ∑ z, w s z)≤0 := by
   classical
-  obtain ⟨f,legal,per,spaces⟩ := cyclic_schedule odd hm (Nat.pos_of_ne_zero (NeZero.ne N)) a b e d hd cycle
+  obtain ⟨f,n,per,g⟩ := cyclic_schedule odd hm (Nat.pos_of_ne_zero (NeZero.ne N)) a b e d hd cycle
   let mass (s : Bank) (i : ZMod N) :=
     if (f (i.val : ℤ)).Hits s then w s (loc f s (O s) ell u i.val : ZMod L) else 0
-  have hbank (s : Bank) : ∑ z, w s z ≤ ∑ i, mass s i :=
-    bank_mass f s (O s) ell u (w s) he ho hu small size per (spaces s) (edges s)
-  have hcenter (i : ZMod N) : left i+right i+∑ s, mass s i ≤0 := by
+  have j (s : Bank) : ∑ z, w s z ≤ ∑ i, mass s i :=
+    bank_mass f s (O s) ell u (w s) he ho hu small size per (g s) (edges s)
+  have c (i : ZMod N) : left i+right i+∑ s, mass s i ≤0 := by
     have eq := bank_sum (f (i.val : ℤ)) (fun s => w s (loc f s (O s) ell u i.val : ZMod L))
-    have h := center i.val (f (i.val : ℤ)) (legal _)
+    have h := center i.val (f (i.val : ℤ)) (n _)
     simp only [Int.cast_natCast,ZMod.natCast_zmod_val] at h
     dsimp only [mass]
     rw [eq]
     dsimp only [loc]
     omega
-  have total := Finset.sum_nonpos (s:=Finset.univ) (fun i _ => hcenter i)
-  simp only [Finset.sum_add_distrib] at total
-  have bnd := Finset.sum_le_sum (s:=Finset.univ) (fun s _ => hbank s)
+  have l := Finset.sum_nonpos (s:=Finset.univ) (fun i _ => c i)
+  simp only [Finset.sum_add_distrib] at l
+  have bnd := Finset.sum_le_sum (s:=Finset.univ) (fun s _ => j s)
   rw [Finset.sum_comm (f:=mass)] at bnd
   omega
 
@@ -2288,14 +2227,14 @@ namespace ProbeCover.Form
 
 variable {A : Type*} [AddCommGroup A] [Fintype A] {m : ℕ}
 
-private def bankOrigin (x D q : A) : SixSlots.Bank → A
+def bankOrigin (x D q : A) : SixSlots.Bank → A
   | .UL => x+q
   | .VL => x-q
   | .UR => x+D+q
   | .VR => x+D-q
 
 omit [Fintype A] in
-private theorem bil_shift (F : Form A m) (s q : Label A m) (x : A) (z : ℤ) :
+theorem bil_shift (F : Form A m) (s q : Label A m) (x : A) (z : ℤ) :
     F.gate q (x+z • s.dir) = F.gate q x+z • F.B s.dir q.dir := by
   simp only [gate,map_add,map_zsmul,AddMonoidHom.add_apply,AddMonoidHom.zsmul_apply]
   abel
@@ -2329,7 +2268,7 @@ theorem six_physical (F : Form A m) (odd : Odd m) (hm : 0 < m)
   let l (i : ZMod N) := w (x+circular t i)
   let rr (i : ZMod N) := w (x+D+circular t i)
   let W (S : SixSlots.Bank) (z : ZMod L) := w (bankOrigin x D q.dir S + circular s.dir z)
-  have cycle : N • b=0 := by
+  have v : N • b=0 := by
     dsimp only [N,b]
     have h := congrArg (fun y => F.B y q.dir) (addOrderOf_nsmul_eq_zero t)
     simpa only [map_nsmul,AddMonoidHom.nsmul_apply,map_zero,AddMonoidHom.zero_apply] using h
@@ -2339,7 +2278,7 @@ theorem six_physical (F : Form A m) (odd : Odd m) (hm : 0 < m)
   have rd : F.B D r.dir = F.B D q.dir := by
     rw [rel,map_add,map_add,map_zsmul,F.alternating,perp]
     simp
-  have gates (k : ℤ) :
+  have c (k : ℤ) :
       F.gate q (x+k • t) = a+k • b ∧
       F.gate q (x+D+k • t) = a+k • b+e ∧
       F.gate r (x+k • t) = a+k • b+d ∧
@@ -2355,58 +2294,58 @@ theorem six_physical (F : Form A m) (odd : Odd m) (hm : 0 < m)
   have C (n : ℤ) : n • t=(n*ell) • s.dir := by simp [t,mul_smul]
   have cS (k : ℤ) : circular s.dir (k : ZMod L) = k • s.dir := circular_cast _ _
   have cT (k : ℤ) : circular t (k : ZMod N) = k • t := circular_cast _ _
-  have healthy (S : SixSlots.Bank) : F.gate s (bankOrigin x D q.dir S) ≠ 0 := by
+  have j (S : SixSlots.Bank) : F.gate s (bankOrigin x D q.dir S) ≠ 0 := by
     have z : s.bias+F.B x s.dir=0 := zero
     cases S <;>
       simp only [bankOrigin,gate,map_add,map_sub,AddMonoidHom.add_apply,AddMonoidHom.sub_apply,
         perp,add_zero] <;>
       first | (intro hh; apply external; linear_combination hh-z)
             | (intro hh; apply external; linear_combination z-hh)
-  have plus (p : Label A m) (hp : p∈Q) (y : A) (hy : F.gate p y ≠ 0) :
+  have g (p : Label A m) (hp : p∈Q) (y : A) (hy : F.gate p y ≠ 0) :
       w y+w (y+p.dir) ≤ 0 := hw _ _ ⟨p,hp,hy,Or.inl rfl⟩
-  have minus (p : Label A m) (hp : p∈Q) (y : A) (hy : F.gate p y ≠ 0) :
+  have f (p : Label A m) (hp : p∈Q) (y : A) (hy : F.gate p y ≠ 0) :
       w y+w (y-p.dir) ≤ 0 := hw _ _ ⟨p,hp,hy,Or.inr rfl⟩
-  have edges (S : SixSlots.Bank) (z : ZMod L) : W S z + W S (z+1)≤0 := by
+  have aa (S : SixSlots.Bank) (z : ZMod L) : W S z + W S (z+1)≤0 := by
     obtain ⟨k,rfl⟩ := ZMod.intCast_surjective z
-    have h := plus s hs (bankOrigin x D q.dir S+k • s.dir) (by
+    have h := g s hs (bankOrigin x D q.dir S+k • s.dir) (by
       rw [bil_shift,F.alternating,zsmul_zero,add_zero]
-      exact healthy S)
+      exact j S)
     simpa only [W,map_add,circular_one,cS,add_assoc] using h
-  have bound := SixSlots.six_mass_edges (N:=N) (L:=L) odd hm a b e d hd cycle ell u
-    (fun _ => 0) he ho hu small size l rr W edges
-  have base := bound (by
+  have ab := SixSlots.six_mass_edges (N:=N) (L:=L) odd hm a b e d hd v ell u
+    (fun _ => 0) he ho hu small size l rr W aa
+  have o := ab (by
     intro k hk
-    have h : F.gate q (x+k • t) ≠ 0 := by rwa [(gates k).1]
+    have h : F.gate q (x+k • t) ≠ 0 := by rwa [(c k).1]
     constructor
-    · convert plus q hq (x+k • t) h using 1 <;>
+    · convert g q hq (x+k • t) h using 1 <;>
         simp only [l,W,bankOrigin,cS,cT,zero_add,C] <;> abel
-    · convert minus q hq (x+k • t) h using 1 <;>
+    · convert f q hq (x+k • t) h using 1 <;>
         simp only [l,W,bankOrigin,cS,cT,zero_add,C] <;> abel)
     (by
     intro k hk
-    have h : F.gate q (x+D+k • t) ≠ 0 := by rwa [(gates k).2.1]
+    have h : F.gate q (x+D+k • t) ≠ 0 := by rwa [(c k).2.1]
     constructor
-    · convert plus q hq (x+D+k • t) h using 1 <;>
+    · convert g q hq (x+D+k • t) h using 1 <;>
         simp only [rr,W,bankOrigin,cS,cT,zero_add,C] <;> abel
-    · convert minus q hq (x+D+k • t) h using 1 <;>
+    · convert f q hq (x+D+k • t) h using 1 <;>
         simp only [rr,W,bankOrigin,cS,cT,zero_add,C] <;> abel)
     (by
     intro k hk
-    have h : F.gate r (x+k • t) ≠ 0 := by rwa [(gates k).2.2.1]
-    convert plus r hr (x+k • t) h using 1 <;>
+    have h : F.gate r (x+k • t) ≠ 0 := by rwa [(c k).2.2.1]
+    convert g r hr (x+k • t) h using 1 <;>
       simp only [l,W,bankOrigin,cS,cT,zero_add,C,rel,add_smul] <;> abel)
     (by
     intro k hk
-    have h : F.gate r (x+D+k • t) ≠ 0 := by rwa [(gates k).2.2.2]
-    convert minus r hr (x+D+k • t) h using 1 <;>
+    have h : F.gate r (x+D+k • t) ≠ 0 := by rwa [(c k).2.2.2]
+    convert f r hr (x+D+k • t) h using 1 <;>
       simp only [rr,W,bankOrigin,cS,cT,zero_add,C,rel,sub_smul] <;> abel)
-  have bsum : (∑ S, ∑ z, W S z) =
+  have ac : (∑ S, ∑ z, W S z) =
       (∑ z, W .UL z)+(∑ z, W .VL z)+(∑ z, W .UR z)+(∑ z, W .VR z) := by
     change (∑ S ∈ ({.UL,.VL,.UR,.VR} : Finset SixSlots.Bank), ∑ z, W S z) = _
     simp; abel
-  rw [bsum] at base
+  rw [ac] at o
   simp only [mass_orbitAt]
-  dsimp only [W,l,rr,bankOrigin,L,N,t] at base
+  dsimp only [W,l,rr,bankOrigin,L,N,t] at o
   omega
 
 end ProbeCover.Form
@@ -2436,14 +2375,14 @@ theorem physical_slopes (F : Form A m) (s q r : Label A m) (d : A) (u : ℤ)
     simp
 
 omit [Fintype A] in
-private theorem delta_move (F : Form A m) (q r : Label A m) (x v : A)
+theorem delta_move (F : Form A m) (q r : Label A m) (x v : A)
     (h : F.B v r.dir = F.B v q.dir) :
     F.gate r (x+v)-F.gate q (x+v)=F.gate r x-F.gate q x := by
   simp only [gate,map_add,AddMonoidHom.add_apply,h]
   abel
 
 omit [Fintype A] in
-private theorem delta_orbit (F : Form A m) (s q r : Label A m) (ell : ℤ) {x y : A}
+theorem delta_orbit (F : Form A m) (s q r : Label A m) (ell : ℤ) {x y : A}
     (h : F.B s.dir r.dir=F.B s.dir q.dir) (hy : y ∈ orbitAt (ell • s.dir) x) :
     F.gate r y - F.gate q y = F.gate r x - F.gate q x := by
   obtain ⟨k,rfl⟩ := hy
@@ -2451,7 +2390,7 @@ private theorem delta_orbit (F : Form A m) (s q r : Label A m) (ell : ℤ) {x y 
   simp only [map_zsmul,AddMonoidHom.zsmul_apply,h]
 
 omit [Fintype A] in
-private theorem all_live (F : Form A m) (C : Finset (Label A m)) (s q r : Label A m)
+theorem all_live (F : Form A m) (C : Finset (Label A m)) (s q r : Label A m)
     (hq : q∈C) (hr : r∈C) (ell : ℤ) (x : A)
     (slope : F.B s.dir r.dir=F.B s.dir q.dir)
     (active : F.gate r x-F.gate q x≠0) :
@@ -2481,7 +2420,7 @@ theorem physBlock_inactive (F : Form A m) (w : A → ℤ) (C : Finset (Label A m
   classical
   let _ : NeZero (addOrderOf s.dir) := ⟨(addOrderOf_pos _).ne'⟩
   let _ : NeZero (addOrderOf (ell • s.dir)) := ⟨(addOrderOf_pos _).ne'⟩
-  have support : orbitAt (ell • s.dir) x ∩ {y | F.Live C y} =
+  have a : orbitAt (ell • s.dir) x ∩ {y | F.Live C y} =
       orbitAt (ell • s.dir) x ∩ {y | F.gate q y≠0} := by
     ext y
     constructor
@@ -2494,7 +2433,7 @@ theorem physBlock_inactive (F : Form A m) (w : A → ℤ) (C : Finset (Label A m
     · rintro ⟨hy,act⟩
       exact ⟨hy,q,hq,act⟩
   unfold physBlock
-  rw [support]
+  rw [a]
   exact F.singlePhysical w s q x ell hm odd he ho size zero cross
     (fun y h => hw _ _ ⟨s,Finset.mem_insert_self _ _,h,Or.inl rfl⟩)
     (fun y h => hw _ _ ⟨q,Finset.mem_insert_of_mem hq,h,Or.inl rfl⟩)
@@ -2518,25 +2457,6 @@ theorem physBlock_forward (F : Form A m) (w : A → ℤ) (C : Finset (Label A m)
     (Finset.mem_insert_of_mem hq) (Finset.mem_insert_of_mem hr) x d ell u he ho hu small
     rel perp zero cross active size
 
-theorem physBlock_backward (F : Form A m) (w : A → ℤ) (C : Finset (Label A m))
-    (s q r : Label A m) (hq : q∈C) (hr : r∈C)
-    (hw : ∀ x y, F.Move (insert s C) x y → w x+w y≤0)
-    (ell u : ℤ) (x d : A) (odd : Odd m) (hm : 0 < m)
-    (he : 0<ell) (ho : ell%2=1) (hu : u%2=0) (small : -ell<u ∧ u<ell)
-    (size : (addOrderOf (ell • s.dir):ℤ)*ell=addOrderOf s.dir)
-    (rel : r.dir=q.dir+d+u • s.dir) (perp : F.B d s.dir=0)
-    (zero : F.gate s x=0) (cross : F.B q.dir s.dir≠0)
-    (active : F.gate r x-F.gate q x≠0) :
-    F.physBlock w C s q ell x + F.physBlock w C s q ell (x-d) ≤ 0 := by
-  have dl := (F.physical_slopes s q r d u rel perp).2
-  have a' : F.gate r (x-d)-F.gate q (x-d) ≠ 0 := by
-    rw [show x-d=x+(-d) from sub_eq_add_neg _ _,F.delta_move q r x (-d) (by simp only [map_neg,AddMonoidHom.neg_apply,dl])]
-    exact active
-  have z' : F.gate s (x-d)=0 := by simpa [gate,perp] using zero
-  have bound := F.physBlock_forward w C s q r hq hr hw ell u (x-d) d odd hm he ho hu small
-    size rel perp z' cross a'
-  rw [sub_add_cancel] at bound
-  omega
 
 end ProbeCover.Form
 
@@ -2570,9 +2490,9 @@ theorem classLocal {A : Type} [AddCommGroup A] [Fintype A] {m : ℕ}
   classical
   let ell : ℤ := Circles.fineIndex H s.dir
   let block (z : H) := F.physBlock w C s q ell (x₀+(z:A))
-  have base (z : H) : F.gate s (x₀+(z:A))=0 := by
+  have c (z : H) : F.gate s (x₀+(z:A))=0 := by
     simpa [gate,perp] using zero
-  have slopes (r : Label A m) (hr : r∈C) : F.B s.dir r.dir=F.B s.dir q.dir := by
+  have a (r : Label A m) (hr : r∈C) : F.B s.dir r.dir=F.B s.dir q.dir := by
     by_cases eq : r=q
     · rw [eq]
     · let j : C.erase q := ⟨r,Finset.mem_erase.mpr ⟨eq,hr⟩⟩
@@ -2584,7 +2504,7 @@ theorem classLocal {A : Type} [AddCommGroup A] [Fintype A] {m : ℕ}
     change orbitAt (Circles.fineIndex H s.dir • s.dir) _ = orbitAt _ _ at hco
     simp only [ell,natCast_zsmul,hco,Circles.orbit_fine_rebase,sub_eq_add_neg] <;> rfl
   · intro z same
-    apply F.physBlock_inactive w C s q hq hw ell _ odd hm he ho size (base z) cross slopes
+    apply F.physBlock_inactive w C s q hq hw ell _ odd hm he ho size (c z) cross a
     intro r hr
     by_cases e : r=q
     · rw [e]
@@ -2592,7 +2512,7 @@ theorem classLocal {A : Type} [AddCommGroup A] [Fintype A] {m : ℕ}
   · intro z r diff
     have b := F.physBlock_forward w C s q r.val hq (Finset.mem_of_mem_erase r.property)
       hw ell (u r) (x₀+(z:A)) (d r:A) odd hm he ho (by obtain ⟨i,hi⟩ := hu r; omega)
-      (small r) size (rel r) (perp _) (base z) cross (sub_ne_zero.mpr diff)
+      (small r) size (rel r) (perp _) (c z) cross (sub_ne_zero.mpr diff)
     simpa only [block,AddSubgroup.coe_add,add_assoc] using b
 
 end ProbeCover.Form
@@ -2698,20 +2618,7 @@ theorem index_size (H : AddSubgroup A) (s : A) :
     addOrderOf_nsmul_of_dvd (index_pos H s).ne' (index_dvd H s)
   exact_mod_cast h ▸ Nat.div_mul_cancel (index_dvd H s)
 
-theorem inner_rad {m : ℕ} (F : Form A m) (H : AddSubgroup A) (s : A)
-    (ort : ∀ x : H, F.B (x:A) s = 0) :
-    ∀ z ∈ inner H s, ∀ x : H, F.B (z:A) (x:A)=0 := by
-  rintro z ⟨k,rfl⟩ x
-  change F.B (k • (fineIndex H s • s)) (x:A) = 0
-  have hz : F.B s (x:A) = 0 := by rw [F.skew,ort,neg_zero]
-  simp [hz]
 
-theorem quotient_exp {m : ℕ} (ann : ∀ x : A, m • x = 0) (H : AddSubgroup A) (s : A)
-    (v : W H s) : m • v = 0 := by
-  obtain ⟨x,rfl⟩ := QuotientAddGroup.mk'_surjective (inner H s) v
-  rw [← map_nsmul]
-  have hx : m•x=0 := Subtype.ext (ann x)
-  simp [hx]
 
 end ProbeCover.Circles
 
@@ -2742,10 +2649,10 @@ theorem side_gate (E : Finset (Label A m)) {s : Label A m} (hs : s∈E) {o : A}
     (hy : y ∈ Circles.fineSide (F.zeroGroup E) s.dir o d) :
     F.gate s y = F.B d s.dir := by
   obtain ⟨h,k,rfl⟩ := hy
-  have base := ho s hs
-  change s.bias+F.B o s.dir=0 at base
+  have a := ho s hs
+  change s.bias+F.B o s.dir=0 at a
   have ort : F.B (h:A) s.dir=0 := h.2 s hs
-  simp [gate,map_zsmul,AddMonoidHom.zsmul_apply,F.alternating,ort,← add_assoc,base]
+  simp [gate,map_zsmul,AddMonoidHom.zsmul_apply,F.alternating,ort,← add_assoc,a]
 
 theorem cloud_sides (E : Finset (Label A m)) {o : A} (ho : o∈F.zeroSet E) (s : A)
     (q : Label A m) : cloud s (F.zeroSet E) q =
@@ -2806,30 +2713,30 @@ theorem classEngine_of_odd {m : ℕ} (hm : 0 < m) (odd : Odd m) : ClassEngine m 
   have hqc : q ∈ C := F.oriented_q seen rem s.dir hq
   have sub : G ⊆ rem := Finset.filter_subset _ _
   refine ⟨⟨G,⟨q,hqg⟩,sub,q,hqg,fun r hr => F.class_apart seen rem s.dir ho q hr,?_⟩⟩
-  have cards : (C.erase q).card < Q.card := by
+  have c : (C.erase q).card < Q.card := by
     exact (Finset.card_erase_lt_of_mem hqc).trans_le
       (Finset.card_image_le.trans (Finset.card_le_card (sub.trans hrem)))
   have pos : 0 < ell := Circles.index_pos H s.dir
-  have oell : Odd ell := Circles.index_odd odd ann H s.dir
-  have oellZ : Odd (ell:ℤ) := by exact_mod_cast oell
-  have little (r : C.erase q) : ∃ d : H, ∃ u : ℤ, Even u ∧
+  have g : Odd ell := Circles.index_odd odd ann H s.dir
+  have a : Odd (ell:ℤ) := by exact_mod_cast g
+  have b (r : C.erase q) : ∃ d : H, ∃ u : ℤ, Even u ∧
       -(ell : ℤ)<u ∧ u<ell ∧ r.val.dir=q.dir+(d:A)+u • s.dir := by
-    apply Form.normalized_difference H s.dir r.val.dir q.dir ell pos oellZ (Form.coarse_period_mem H s.dir)
+    apply Form.normalized_difference H s.dir r.val.dir q.dir ell pos a (Form.coarse_period_mem H s.dir)
     exact F.oriented_gap seen rem s.dir q (Finset.mem_of_mem_erase r.2)
-  choose d u hu lo hi eq using little
-  have edge : ∀ x y, F.Move (insert s C) x y → w x+w y≤0 := by
+  choose d u hu lo hi eq using b
+  have f : ∀ x y, F.Move (insert s C) x y → w x+w y≤0 := by
     rintro x y ⟨r,hr,ha,hxy⟩
     rcases Finset.mem_insert.mp hr with rfl|h
     · exact hw x y ⟨r,hs,ha,hxy⟩
     · exact F.oriented_edge seen rem Q hrem s.dir q w hw r h x y ha hxy
-  have pair := F.classLocal H o s q C hqc ann Q.card cards ih w edge d u eq hu
+  have e := F.classLocal H o s q C hqc ann Q.card c ih w f d u eq hu
     (fun r => ⟨lo r,hi r⟩) (fun z => z.2 s hss) (ho s hss) (crosses q hq)
-    hm odd (by exact_mod_cast pos) (Int.odd_iff.mp oellZ) (Circles.index_size H s.dir)
+    hm odd (by exact_mod_cast pos) (Int.odd_iff.mp a) (Circles.index_size H s.dir)
   have dom : {x | F.Live G x} = {x | F.Live C x} := by
     ext x
     exact (F.oriented_live seen rem s.dir q x).symm
   rw [dom,F.cloud_mass_eq odd seen hss o ho q (crosses _ hq) C w]
-  simpa only [Form.physBlock, Circles.gen,natCast_zsmul] using pair
+  simpa only [Form.physBlock, Circles.gen,natCast_zsmul] using e
 
 end ProbeCover
 
@@ -2842,7 +2749,7 @@ open scoped BigOperators
 
 namespace OfficialTarget
 
-private theorem pairing_skew {m n : ℕ} (p q : Vec m n) : pairing p q = -pairing q p := by
+theorem pairing_skew {m n : ℕ} (p q : Vec m n) : pairing p q = -pairing q p := by
   unfold pairing
   rw [Finset.sum_comm (f:=fun i j => q i * _ * p j)]
   simp only [← Finset.sum_neg_distrib]
@@ -2884,8 +2791,6 @@ noncomputable def labels {m n : ℕ} (Q : Finset (Vec m n)) : Finset (ProbeCover
 @[simp] theorem gate_label {m n : ℕ} (odd : Odd m) (p q : Vec m n) :
     (form odd).gate (label q) p = pairing p q := zero_add _
 
-theorem odd_card {m n : ℕ} [NeZero m] (odd : Odd m) : Odd (Fintype.card (Vec m n)) := by
-  simpa [Vec,Fintype.card_fun] using odd.pow (n:=n)
 
 /-- Convert a proved score for the actual finite set of zero-bias directions
 straight into the exact set-cardinality conclusion in the repository statement. -/
