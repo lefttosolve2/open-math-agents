@@ -1,14 +1,14 @@
 import OMAStatements.S_mo_302277
 
 open OMA.S_mo_302277
-open Matrix MeasureTheory Filter Set
+open Matrix MeasureTheory Filter Set Real
 open scoped ComplexConjugate
 
 namespace OMA.S_mo_302277_Proof
 
 /-! ### Section 1: Rayleigh-Quotient Optimality and Robertson–Heisenberg Obstruction -/
 
-private lemma symmetric_inner_im_zero {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma q0 {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {S : H →L[ℂ] H} (hS : S.toLinearMap.IsSymmetric) (x : H) :
     (inner ℂ x (S x)).im = 0 := by
   have hconj : starRingEnd ℂ (inner ℂ x (S x)) = inner ℂ x (S x) := by
@@ -18,14 +18,7 @@ private lemma symmetric_inner_im_zero {H : Type} [NormedAddCommGroup H] [InnerPr
   simp only [Complex.conj_im] at him
   linarith
 
-private lemma symmetric_inner_eq_real {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    {S : H →L[ℂ] H} (hS : S.toLinearMap.IsSymmetric) (x : H) :
-    inner ℂ x (S x) = ((inner ℂ x (S x)).re : ℂ) := by
-  apply Complex.ext
-  · simp
-  · simp [symmetric_inner_im_zero hS x]
-
-private lemma norm_sub_real_smul_sq {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma q1 {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S : H →L[ℂ] H) (x : H) (μ : ℝ) :
     ‖S x - (μ : ℂ) • x‖ ^ 2 =
       ‖S x‖ ^ 2 - 2 * μ * (inner ℂ x (S x)).re + μ ^ 2 * ‖x‖ ^ 2 := by
@@ -38,11 +31,11 @@ private lemma norm_sub_real_smul_sq {H : Type} [NormedAddCommGroup H] [InnerProd
       exact Complex.conj_re _
     rw [hsym]
   have hnorm : ‖(μ : ℂ) • x‖ ^ 2 = μ ^ 2 * ‖x‖ ^ 2 := by
-    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+    rw [norm_smul, Complex.norm_real, norm_eq_abs, mul_pow, sq_abs]
   rw [hre, hnorm] at hsub
   nlinarith
 
-private lemma rayleigh_optimality {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma q2 {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {S : H →L[ℂ] H} (hS : S.toLinearMap.IsSymmetric) {x : H} (hx : x ≠ 0) :
     (inner ℂ x (S x)).im = 0 ∧
     ‖S x - (rayleigh S x : ℂ) • x‖ ^ 2 = ‖S x‖ ^ 2 - (rayleigh S x) ^ 2 * ‖x‖ ^ 2 ∧
@@ -52,21 +45,21 @@ private lemma rayleigh_optimality {H : Type} [NormedAddCommGroup H] [InnerProduc
     unfold rayleigh
     exact (div_mul_cancel₀ _ hx2).symm
   have hopt_val : ‖S x - (rayleigh S x : ℂ) • x‖ ^ 2 = ‖S x‖ ^ 2 - (rayleigh S x) ^ 2 * ‖x‖ ^ 2 := by
-    rw [norm_sub_real_smul_sq, hre]
+    rw [q1, hre]
     ring
-  refine ⟨symmetric_inner_im_zero hS x, hopt_val, fun μ => ?_⟩
-  rw [hopt_val, norm_sub_real_smul_sq, hre]
+  refine ⟨q0 hS x, hopt_val, fun μ => ?_⟩
+  rw [hopt_val, q1, hre]
   nlinarith [sq_nonneg (μ - rayleigh S x), sq_nonneg ‖x‖]
 
-private lemma dispersion_le_of_real {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma q3 {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {S : H →L[ℂ] H} (hS : S.toLinearMap.IsSymmetric) {x : H} (hx : x ≠ 0) (μ : ℝ) :
     dispersion S x ≤ ‖S x - (μ : ℂ) • x‖ / ‖x‖ := by
   unfold dispersion
   refine div_le_div_of_nonneg_right ?_ (norm_nonneg x)
-  have hsq := (rayleigh_optimality hS hx).2.2 μ
+  have hsq := (q2 hS hx).2.2 μ
   nlinarith [norm_nonneg (S x - (rayleigh S x : ℂ) • x), norm_nonneg (S x - (μ : ℂ) • x)]
 
-private lemma robertson_uncertainty {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma q4 {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {S₁ S₂ : H →L[ℂ] H} (hS₁ : S₁.toLinearMap.IsSymmetric) (hS₂ : S₂.toLinearMap.IsSymmetric)
     {x : H} (hx : x ≠ 0) :
     ‖inner ℂ x ((S₁.comp S₂ - S₂.comp S₁) x)‖ / (2 * ‖x‖ ^ 2) ≤
@@ -113,9 +106,9 @@ private lemma robertson_uncertainty {H : Type} [NormedAddCommGroup H] [InnerProd
   rw [div_le_div_iff₀ h2x2 (by positivity)]
   nlinarith
 
-private lemma part1_rayleighAndRobertson : RayleighAndRobertsonObstruction := by
-  refine ⟨fun _ _ _ _ hS _ hx => rayleigh_optimality hS hx,
-    fun _ _ _ _ _ hS₁ hS₂ _ hx => robertson_uncertainty hS₁ hS₂ hx, ?_⟩
+lemma q5 : RayleighAndRobertsonObstruction := by
+  refine ⟨fun _ _ _ _ hS _ hx => q2 hS hx,
+    fun _ _ _ _ _ hS₁ hS₂ _ hx => q4 hS₁ hS₂ hx, ?_⟩
   intro H _ _ _ S₁ S₂ hS₁ hS₂ c ε₁ ε₂ hc hε₁ hε₂ hprod hlow
   have hno : ∀ x : H, ¬ (IsApproxEigenvector S₁ ε₁ x ∧ IsApproxEigenvector S₂ ε₂ x) := by
     rintro x ⟨⟨hx, h1⟩, ⟨_, h2⟩⟩
@@ -134,7 +127,7 @@ private lemma part1_rayleighAndRobertson : RayleighAndRobertsonObstruction := by
             ≤ ‖Complex.I⁻¹ * inner ℂ x ((S₁.comp S₂ - S₂.comp S₁) x)‖ := Complex.re_le_norm _
         _ = ‖inner ℂ x ((S₁.comp S₂ - S₂.comp S₁) x)‖ := by
             rw [norm_mul, norm_inv, Complex.norm_I, inv_one, one_mul]
-    have hrob := robertson_uncertainty hS₁ hS₂ hx
+    have hrob := q4 hS₁ hS₂ hx
     have h2x2 : 0 < 2 * ‖x‖ ^ 2 := by positivity
     have hclow : c / 2 ≤ ‖inner ℂ x ((S₁.comp S₂ - S₂.comp S₁) x)‖ / (2 * ‖x‖ ^ 2) := by
       rw [div_le_div_iff₀ (by norm_num) h2x2]
@@ -152,50 +145,50 @@ private lemma part1_rayleighAndRobertson : RayleighAndRobertsonObstruction := by
 
 /-! ### Section 2: Simultaneous Diagonalization and Perturbation Sufficiency -/
 
-private lemma matOp_apply {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) (x : EuclideanSpace ℂ (Fin d))
+lemma q6 {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) (x : EuclideanSpace ℂ (Fin d))
     (i : Fin d) : (matOp M x).ofLp i = ∑ j : Fin d, M i j * x.ofLp j := by
-  change ((Matrix.toLpLin 2 2 M) x).ofLp i = _
-  rw [Matrix.ofLp_toLpLin]
+  change ((toLpLin 2 2 M) x).ofLp i = _
+  rw [ofLp_toLpLin]
   rfl
 
-private lemma matOp_isSymmetric {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) :
+lemma q7 {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) :
     (matOp M).toLinearMap.IsSymmetric :=
-  Matrix.isSymmetric_toEuclideanLin_iff.symm.mp hM
+  isSymmetric_toEuclideanLin_iff.symm.mp hM
 
-private lemma matOp_symm_inner {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian)
+lemma q8 {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian)
     (x y : EuclideanSpace ℂ (Fin d)) :
     inner ℂ (matOp M x) y = inner ℂ x (matOp M y) :=
-  matOp_isSymmetric hM x y
+  q7 hM x y
 
-private lemma matOp_mul {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) (x : EuclideanSpace ℂ (Fin d)) :
+lemma q9 {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) (x : EuclideanSpace ℂ (Fin d)) :
     matOp (A * B) x = matOp A (matOp B x) := by
   ext i
-  simp only [matOp_apply, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
+  simp only [q6, mul_apply, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => by ring
 
-private lemma matOp_sub {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) :
+lemma q10 {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) :
     matOp (A - B) = matOp A - matOp B := by
   ext x i
-  simp only [_root_.sub_apply, PiLp.sub_apply, matOp_apply, Matrix.sub_apply, sub_mul,
+  simp only [_root_.sub_apply, PiLp.sub_apply, q6, Matrix.sub_apply, sub_mul,
     Finset.sum_sub_distrib]
 
-private lemma matOp_one {d : ℕ} (x : EuclideanSpace ℂ (Fin d)) :
+lemma q11 {d : ℕ} (x : EuclideanSpace ℂ (Fin d)) :
     matOp (1 : Matrix (Fin d) (Fin d) ℂ) x = x := by
   ext i
-  simp [matOp_apply, Matrix.one_apply]
+  simp [q6, one_apply]
 
-private lemma matOp_adjoint {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ)
+lemma q12 {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ)
     (x y : EuclideanSpace ℂ (Fin d)) :
     inner ℂ (matOp M x) y = inner ℂ x (matOp Mᴴ y) := by
-  have hadj := Matrix.toEuclideanLin_conjTranspose_eq_adjoint M
-  have h1 : inner ℂ ((Matrix.toEuclideanLin M) x) y =
-      inner ℂ x (LinearMap.adjoint (Matrix.toEuclideanLin M) y) :=
-    (LinearMap.adjoint_inner_right (Matrix.toEuclideanLin M) x y).symm
+  have hadj := toEuclideanLin_conjTranspose_eq_adjoint M
+  have h1 : inner ℂ ((toEuclideanLin M) x) y =
+      inner ℂ x (LinearMap.adjoint (toEuclideanLin M) y) :=
+    (LinearMap.adjoint_inner_right (toEuclideanLin M) x y).symm
   rw [← hadj] at h1
   exact h1
 
-private lemma exists_unit_joint_eigenvector :
+lemma q13 :
     ∀ (n : ℕ) (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
       [FiniteDimensional ℂ H] [Nontrivial H]
       (T : Fin n → (H →ₗ[ℂ] H)),
@@ -208,7 +201,7 @@ private lemma exists_unit_joint_eigenvector :
     intro H _ _ _ _ _ _ _
     obtain ⟨x, hx⟩ := exists_ne (0 : H)
     refine ⟨(‖x‖⁻¹ : ℂ) • x, ?_, fun k => Fin.elim0 k⟩
-    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg x),
+    rw [norm_smul, norm_inv, Complex.norm_real, norm_of_nonneg (norm_nonneg x),
       inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]
   | succ m ih =>
     intro H _ _ _ _ T hsym hcomm
@@ -249,7 +242,7 @@ private lemma exists_unit_joint_eigenvector :
       obtain ⟨μ, hμ⟩ := hv_eig k'
       exact ⟨μ, congr_arg Subtype.val hμ⟩
 
-private lemma exists_joint_orthonormalBasis :
+lemma q14 :
     ∀ (d : ℕ) (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
       [FiniteDimensional ℂ H], Module.finrank ℂ H = d →
       ∀ (n : ℕ) (T : Fin n → (H →ₗ[ℂ] H)),
@@ -272,7 +265,7 @@ private lemma exists_joint_orthonormalBasis :
   | succ m ih =>
     intro H _ _ _ hfin n T hsym hcomm
     have : Nontrivial H := Module.finrank_pos_iff.mp (by rw [hfin]; exact Nat.succ_pos m)
-    obtain ⟨v, hv_norm, hv_eig⟩ := exists_unit_joint_eigenvector n H T hsym hcomm
+    obtain ⟨v, hv_norm, hv_eig⟩ := q13 n H T hsym hcomm
     have hv_ne : v ≠ 0 := by
       intro h0; rw [h0, norm_zero] at hv_norm; norm_num at hv_norm
     set L : Submodule ℂ H := Submodule.span ℂ {v}
@@ -333,7 +326,7 @@ private lemma exists_joint_orthonormalBasis :
       obtain ⟨μ, hμ⟩ := hb' k j
       exact ⟨μ, congr_arg Subtype.val hμ⟩
 
-private lemma part2_commutingPerturbation : CommutingPerturbationClassicality := by
+lemma q15 : CommutingPerturbationClassicality := by
   have hdiag : ∀ (d n : ℕ) (S : Fin n → Matrix (Fin d) (Fin d) ℂ),
       (∀ k : Fin n, (S k).IsHermitian) →
       (∀ j k : Fin n, S j * S k = S k * S j) →
@@ -344,13 +337,13 @@ private lemma part2_commutingPerturbation : CommutingPerturbationClassicality :=
       simp
     let T : Fin n → (EuclideanSpace ℂ (Fin d) →ₗ[ℂ] EuclideanSpace ℂ (Fin d)) :=
       fun k => (matOp (S k)).toLinearMap
-    have hsym : ∀ k : Fin n, (T k).IsSymmetric := fun k => matOp_isSymmetric (hH k)
+    have hsym : ∀ k : Fin n, (T k).IsSymmetric := fun k => q7 (hH k)
     have hcomm' : ∀ j k : Fin n, T j ∘ₗ T k = T k ∘ₗ T j := by
       intro j k
       ext x
       simp only [T, LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
-      rw [← matOp_mul, ← matOp_mul, hcomm j k]
-    exact exists_joint_orthonormalBasis d (EuclideanSpace ℂ (Fin d)) hfin n T hsym hcomm'
+      rw [← q9, ← q9, hcomm j k]
+    exact q14 d (EuclideanSpace ℂ (Fin d)) hfin n T hsym hcomm'
   have hpert : ∀ (d n : ℕ) (S T : Fin n → Matrix (Fin d) (Fin d) ℂ) (ε : Fin n → ℝ),
       (∀ k : Fin n, (S k).IsHermitian) →
       (∀ k : Fin n, (T k).IsHermitian) →
@@ -367,7 +360,7 @@ private lemma part2_commutingPerturbation : CommutingPerturbationClassicality :=
       intro v hv heig k
       obtain ⟨μ, hμ⟩ := heig k
       refine ⟨hv, ?_⟩
-      have hopt := dispersion_le_of_real (matOp_isSymmetric (hS k)) hv μ
+      have hopt := q3 (q7 (hS k)) hv μ
       have hvpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
       have h1 : ‖matOp (S k) v - (rayleigh (matOp (S k)) v : ℂ) • v‖ ≤
           ‖matOp (S k) v - (μ : ℂ) • v‖ := by
@@ -397,16 +390,16 @@ private lemma part2_commutingPerturbation : CommutingPerturbationClassicality :=
 
 /-! ### Section 3: Spectral-Cluster Compression and Commutator-to-Classicality Theorem -/
 
-private lemma matOp_opNorm_le_hsNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) :
+lemma q16 {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) :
     ‖matOp M‖ ≤ hsNorm M := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun x => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (sqrt_nonneg _) fun x => ?_
   have hsq : ‖matOp M x‖ ^ 2 ≤ (∑ i : Fin d, ∑ j : Fin d, ‖M i j‖ ^ 2) * ‖x‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
     have hrow : ∀ i : Fin d, ‖(matOp M x).ofLp i‖ ^ 2 ≤
         (∑ j : Fin d, ‖M i j‖ ^ 2) * ∑ j : Fin d, ‖x.ofLp j‖ ^ 2 := by
       intro i
       have happly : (matOp M x).ofLp i = ∑ j : Fin d, M i j * x.ofLp j :=
-        matOp_apply M x i
+        q6 M x i
       rw [happly]
       have htri : ‖∑ j : Fin d, M i j * x.ofLp j‖ ≤ ∑ j : Fin d, ‖M i j‖ * ‖x.ofLp j‖ := by
         calc
@@ -428,11 +421,11 @@ private lemma matOp_opNorm_le_hsNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) 
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg _
   have hrhs_sq : (hsNorm M * ‖x‖) ^ 2 = (∑ i : Fin d, ∑ j : Fin d, ‖M i j‖ ^ 2) * ‖x‖ ^ 2 := by
     unfold hsNorm
-    rw [mul_pow, Real.sq_sqrt hsum_nn]
-  have hprod_nn : 0 ≤ hsNorm M * ‖x‖ := mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg x)
+    rw [mul_pow, sq_sqrt hsum_nn]
+  have hprod_nn : 0 ≤ hsNorm M * ‖x‖ := mul_nonneg (sqrt_nonneg _) (norm_nonneg x)
   nlinarith [norm_nonneg (matOp M x), hprod_nn, hsq, hrhs_sq]
 
-private lemma hsNorm_sq_eq_sum_inner_basis {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ)
+lemma q17 {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ)
     (u : OrthonormalBasis (Fin d) ℂ (EuclideanSpace ℂ (Fin d))) :
     ∑ i : Fin d, ∑ j : Fin d, ‖M i j‖ ^ 2 =
       ∑ a : Fin d, ∑ b : Fin d, ‖inner ℂ (u a) (matOp M (u b))‖ ^ 2 := by
@@ -443,7 +436,7 @@ private lemma hsNorm_sq_eq_sum_inner_basis {d : ℕ} (M : Matrix (Fin d) (Fin d)
     rw [EuclideanSpace.norm_sq_eq]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hev : (matOp M (e j)).ofLp i = M i j := by
-      rw [matOp_apply]
+      rw [q6]
       simp [e, EuclideanSpace.basisFun_apply]
     rw [hev]
   have hstep1 : ∑ j : Fin d, ∑ i : Fin d, ‖M i j‖ ^ 2 =
@@ -462,28 +455,28 @@ private lemma hsNorm_sq_eq_sum_inner_basis {d : ℕ} (M : Matrix (Fin d) (Fin d)
       ∑ j : Fin d, ‖inner ℂ (u a) (matOp M (e j))‖ ^ 2
           = ∑ j : Fin d, ‖inner ℂ (e j) (matOp Mᴴ (u a))‖ ^ 2 := by
         refine Finset.sum_congr rfl fun j _ => ?_
-        rw [← matOp_adjoint, norm_inner_symm]
+        rw [← q12, norm_inner_symm]
       _ = ‖matOp Mᴴ (u a)‖ ^ 2 := e.sum_sq_norm_inner_right (matOp Mᴴ (u a))
       _ = ∑ b : Fin d, ‖inner ℂ (u b) (matOp Mᴴ (u a))‖ ^ 2 :=
         (u.sum_sq_norm_inner_right (matOp Mᴴ (u a))).symm
       _ = ∑ b : Fin d, ‖inner ℂ (u a) (matOp M (u b))‖ ^ 2 := by
         refine Finset.sum_congr rfl fun b _ => ?_
-        rw [← matOp_adjoint, norm_inner_symm]
+        rw [← q12, norm_inner_symm]
   rw [Finset.sum_comm, hstep1]
   exact Finset.sum_congr rfl fun a _ => hstep2 a
 
-private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := by
+lemma q18 : SpectralClusterCommutatorClassicality := by
   intro d M S₁ S₂ hS₁ hS₂ u ev cluster center r δ hev hr hδ hrad hgap
-  let U : Matrix (Fin d) (Fin d) ℂ := Matrix.of fun i a => (u a).ofLp i
+  let U : Matrix (Fin d) (Fin d) ℂ := of fun i a => (u a).ofLp i
   have hU_mul_vec : ∀ a : Fin d,
       matOp U (EuclideanSpace.basisFun (Fin d) ℂ a) = u a := by
     intro a
     ext i
-    rw [matOp_apply]
+    rw [q6]
     simp [U, EuclideanSpace.basisFun_apply]
   have hU_unitary_left : Uᴴ * U = 1 := by
     ext a b
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, U, Matrix.of_apply, Matrix.one_apply]
+    simp only [mul_apply, conjTranspose_apply, U, of_apply, one_apply]
     have hinner : inner ℂ (u a) (u b) = ∑ i : Fin d, star ((u a).ofLp i) * (u b).ofLp i := by
       rw [EuclideanSpace.inner_eq_star_dotProduct]
       simp [dotProduct, mul_comm]
@@ -495,36 +488,36 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
     · rw [if_neg hab, u.orthonormal.2 hab]
   have hUh_u : ∀ a : Fin d, matOp Uᴴ (u a) = EuclideanSpace.basisFun (Fin d) ℂ a := by
     intro a
-    rw [← hU_mul_vec a, ← matOp_mul, hU_unitary_left, matOp_one]
+    rw [← hU_mul_vec a, ← q9, hU_unitary_left, q11]
   let A : Matrix (Fin d) (Fin d) ℂ := Uᴴ * S₂ * U
   have hA_entry : ∀ a b : Fin d, A a b = inner ℂ (u a) (matOp S₂ (u b)) := by
     intro a b
     have h1 : inner ℂ (u a) (matOp S₂ (u b)) =
         inner ℂ (EuclideanSpace.basisFun (Fin d) ℂ a)
           (matOp A (EuclideanSpace.basisFun (Fin d) ℂ b)) := by
-      simp only [A, matOp_mul, hU_mul_vec b]
-      rw [← matOp_adjoint U, hU_mul_vec a]
+      simp only [A, q9, hU_mul_vec b]
+      rw [← q12 U, hU_mul_vec a]
     rw [h1, EuclideanSpace.inner_eq_star_dotProduct]
-    simp [dotProduct, matOp_apply, EuclideanSpace.basisFun_apply, Pi.single_apply]
+    simp [dotProduct, q6, EuclideanSpace.basisFun_apply, Pi.single_apply]
   have hA_herm : A.IsHermitian := by
     show (Uᴴ * S₂ * U)ᴴ = Uᴴ * S₂ * U
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+    rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
       hS₂.eq, Matrix.mul_assoc]
   let Atilde : Matrix (Fin d) (Fin d) ℂ :=
-    Matrix.of fun a b => if cluster a = cluster b then A a b else 0
+    of fun a b => if cluster a = cluster b then A a b else 0
   have hAtilde_herm : Atilde.IsHermitian := by
     ext a b
-    simp only [Matrix.conjTranspose_apply, Atilde, Matrix.of_apply]
+    simp only [conjTranspose_apply, Atilde, of_apply]
     by_cases h : cluster b = cluster a
     · rw [if_pos h, if_pos h.symm]
       exact congr_fun (congr_fun hA_herm.eq a) b
     · have h' : cluster a ≠ cluster b := fun heq => h heq.symm
       rw [if_neg h, if_neg h', star_zero]
   let Cdiag : Matrix (Fin d) (Fin d) ℂ :=
-    Matrix.diagonal fun a => ((cluster a : ℕ) : ℂ)
+    diagonal fun a => ((cluster a : ℕ) : ℂ)
   have hCdiag_herm : Cdiag.IsHermitian := by
     ext a b
-    simp only [Matrix.conjTranspose_apply, Cdiag, Matrix.diagonal_apply]
+    simp only [conjTranspose_apply, Cdiag, diagonal_apply]
     by_cases h : b = a
     · subst h; simp
     · have h' : a ≠ b := fun heq => h heq.symm
@@ -533,16 +526,16 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
   let S₂tilde : Matrix (Fin d) (Fin d) ℂ := U * Atilde * Uᴴ
   have hCmat_herm : Cmat.IsHermitian := by
     show (U * Cdiag * Uᴴ)ᴴ = U * Cdiag * Uᴴ
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+    rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
       hCdiag_herm.eq, Matrix.mul_assoc]
   have hS₂tilde_herm : S₂tilde.IsHermitian := by
     show (U * Atilde * Uᴴ)ᴴ = U * Atilde * Uᴴ
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+    rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
       hAtilde_herm.eq, Matrix.mul_assoc]
   have hcomm_CS : Cmat * S₂tilde = S₂tilde * Cmat := by
     have hdiag_comm : Cdiag * Atilde = Atilde * Cdiag := by
       ext a b
-      simp only [Cdiag, Matrix.diagonal_mul, Matrix.mul_diagonal, Atilde, Matrix.of_apply]
+      simp only [Cdiag, diagonal_mul, mul_diagonal, Atilde, of_apply]
       by_cases h : cluster a = cluster b
       · rw [if_pos h, h]; ring
       · rw [if_neg h, mul_zero, zero_mul]
@@ -550,19 +543,19 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
       Cmat * S₂tilde = U * Cdiag * ((Uᴴ * U) * (Atilde * Uᴴ)) := by
         simp only [Cmat, S₂tilde, Matrix.mul_assoc]
       _ = U * (Cdiag * Atilde) * Uᴴ := by
-        rw [hU_unitary_left, Matrix.one_mul]; simp only [Matrix.mul_assoc]
+        rw [hU_unitary_left, one_mul]; simp only [Matrix.mul_assoc]
       _ = U * (Atilde * Cdiag) * Uᴴ := by rw [hdiag_comm]
       _ = U * Atilde * ((Uᴴ * U) * (Cdiag * Uᴴ)) := by
-        rw [hU_unitary_left, Matrix.one_mul]; simp only [Matrix.mul_assoc]
+        rw [hU_unitary_left, one_mul]; simp only [Matrix.mul_assoc]
       _ = S₂tilde * Cmat := by simp only [Cmat, S₂tilde, Matrix.mul_assoc]
   have hCmat_u : ∀ a : Fin d, matOp Cmat (u a) = (((cluster a : ℕ) : ℂ)) • u a := by
     intro a
-    simp only [Cmat, matOp_mul, hUh_u a]
+    simp only [Cmat, q9, hUh_u a]
     have hd_e : matOp Cdiag (EuclideanSpace.basisFun (Fin d) ℂ a) =
         (((cluster a : ℕ) : ℂ)) • EuclideanSpace.basisFun (Fin d) ℂ a := by
       ext i
-      rw [matOp_apply]
-      simp only [Cdiag, Matrix.diagonal_apply, EuclideanSpace.basisFun_apply, PiLp.smul_apply,
+      rw [q6]
+      simp only [Cdiag, diagonal_apply, EuclideanSpace.basisFun_apply, PiLp.smul_apply,
         smul_eq_mul, ite_mul, zero_mul]
       by_cases h : i = a
       · subst h; simp
@@ -571,19 +564,19 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
   have hS₂tilde_entry : ∀ a b : Fin d,
       inner ℂ (u a) (matOp S₂tilde (u b)) = Atilde a b := by
     intro a b
-    simp only [S₂tilde, matOp_mul, hUh_u b]
+    simp only [S₂tilde, q9, hUh_u b]
     have hU_adj : inner ℂ (u a) (matOp U (matOp Atilde (EuclideanSpace.basisFun (Fin d) ℂ b))) =
         inner ℂ (matOp Uᴴ (u a)) (matOp Atilde (EuclideanSpace.basisFun (Fin d) ℂ b)) := by
-      rw [matOp_adjoint Uᴴ, Matrix.conjTranspose_conjTranspose]
+      rw [q12 Uᴴ, conjTranspose_conjTranspose]
     rw [hU_adj, hUh_u a, EuclideanSpace.inner_eq_star_dotProduct]
-    simp [dotProduct, matOp_apply, EuclideanSpace.basisFun_apply, Pi.single_apply]
+    simp [dotProduct, q6, EuclideanSpace.basisFun_apply, Pi.single_apply]
   have hcomm_entry : ∀ a b : Fin d,
       inner ℂ (u a) (matOp (S₁ * S₂ - S₂ * S₁) (u b)) =
         ((ev a : ℂ) - (ev b : ℂ)) * A a b := by
     intro a b
-    rw [matOp_sub, _root_.sub_apply, matOp_mul, matOp_mul, inner_sub_right]
+    rw [q10, _root_.sub_apply, q9, q9, inner_sub_right]
     have h1 : inner ℂ (u a) (matOp S₁ (matOp S₂ (u b))) = (ev a : ℂ) * A a b := by
-      rw [← matOp_symm_inner hS₁, hev a, inner_smul_left, Complex.conj_ofReal, hA_entry a b]
+      rw [← q8 hS₁, hev a, inner_smul_left, Complex.conj_ofReal, hA_entry a b]
     have h2 : inner ℂ (u a) (matOp S₂ (matOp S₁ (u b))) = (ev b : ℂ) * A a b := by
       rw [hev b, map_smul, inner_smul_right, hA_entry a b]
     rw [h1, h2]
@@ -596,36 +589,36 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
       have hnn2 : 0 ≤ ∑ i : Fin d, ∑ j : Fin d, ‖(S₁ * S₂ - S₂ * S₁) i j‖ ^ 2 :=
         Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
       unfold hsNorm
-      rw [mul_pow, Real.sq_sqrt hnn1, Real.sq_sqrt hnn2]
-      rw [hsNorm_sq_eq_sum_inner_basis (S₂ - S₂tilde) u,
-        hsNorm_sq_eq_sum_inner_basis (S₁ * S₂ - S₂ * S₁) u]
+      rw [mul_pow, sq_sqrt hnn1, sq_sqrt hnn2]
+      rw [q17 (S₂ - S₂tilde) u,
+        q17 (S₁ * S₂ - S₂ * S₁) u]
       rw [Finset.sum_mul]
       refine Finset.sum_le_sum fun a _ => ?_
       rw [Finset.sum_mul]
       refine Finset.sum_le_sum fun b _ => ?_
       have hlhs : inner ℂ (u a) (matOp (S₂ - S₂tilde) (u b)) = A a b - Atilde a b := by
-        rw [matOp_sub, _root_.sub_apply, inner_sub_right, hA_entry a b,
+        rw [q10, _root_.sub_apply, inner_sub_right, hA_entry a b,
           hS₂tilde_entry a b]
       rw [hlhs, hcomm_entry a b]
       by_cases hcl : cluster a = cluster b
-      · simp only [Atilde, Matrix.of_apply, if_pos hcl, sub_self, norm_zero, zero_pow two_ne_zero,
+      · simp only [Atilde, of_apply, if_pos hcl, sub_self, norm_zero, zero_pow two_ne_zero,
           zero_mul]
         exact sq_nonneg _
-      · simp only [Atilde, Matrix.of_apply, if_neg hcl, sub_zero]
+      · simp only [Atilde, of_apply, if_neg hcl, sub_zero]
         rw [norm_mul, mul_pow]
         have hgap_ab : δ ≤ ‖(ev a : ℂ) - (ev b : ℂ)‖ := by
-          rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+          rw [← Complex.ofReal_sub, Complex.norm_real, norm_eq_abs]
           exact hgap a b hcl
         have hgap_sq : δ ^ 2 ≤ ‖(ev a : ℂ) - (ev b : ℂ)‖ ^ 2 :=
           pow_le_pow_left₀ hδ.le hgap_ab 2
         nlinarith [sq_nonneg ‖A a b‖]
-    have hhs1 : 0 ≤ hsNorm (S₂ - S₂tilde) := Real.sqrt_nonneg _
-    have hhs2 : 0 ≤ hsNorm (S₁ * S₂ - S₂ * S₁) := Real.sqrt_nonneg _
+    have hhs1 : 0 ≤ hsNorm (S₂ - S₂tilde) := sqrt_nonneg _
+    have hhs2 : 0 ≤ hsNorm (S₁ * S₂ - S₂ * S₁) := sqrt_nonneg _
     nlinarith [hsq, mul_nonneg hhs1 hδ.le, hhs2]
   have hop_bound : ‖matOp S₂ - matOp S₂tilde‖ ≤ hsNorm (S₁ * S₂ - S₂ * S₁) / δ := by
-    rw [← matOp_sub]
-    exact (matOp_opNorm_le_hsNorm (S₂ - S₂tilde)).trans hHS_bound
-  have hjoint := (part2_commutingPerturbation.1 d 2 ![Cmat, S₂tilde]
+    rw [← q10]
+    exact (q16 (S₂ - S₂tilde)).trans hHS_bound
+  have hjoint := (q15.1 d 2 ![Cmat, S₂tilde]
     (fun k => by fin_cases k; exact hCmat_herm; exact hS₂tilde_herm)
     (fun j k => by
       fin_cases j <;> fin_cases k
@@ -643,7 +636,7 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
       intro h0; rw [h0, norm_zero] at hwi_norm; norm_num at hwi_norm
     obtain ⟨μC, hμC⟩ := hw 0 i
     obtain ⟨μS, hμS⟩ := hw 1 i
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hμC hμS
+    simp only [cons_val_zero, cons_val_one] at hμC hμS
     have hex_a₀ : ∃ a₀ : Fin d, inner ℂ (u a₀) (w i) ≠ 0 := by
       by_contra hall
       push Not at hall
@@ -660,7 +653,7 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
             = inner ℂ ((((cluster a : ℕ) : ℂ)) • u a) (w i) := by
               rw [inner_smul_left]; simp
         _ = inner ℂ (matOp Cmat (u a)) (w i) := by rw [hCmat_u a]
-        _ = inner ℂ (u a) (matOp Cmat (w i)) := matOp_isSymmetric hCmat_herm (u a) (w i)
+        _ = inner ℂ (u a) (matOp Cmat (w i)) := q7 hCmat_herm (u a) (w i)
         _ = inner ℂ (u a) ((μC : ℂ) • w i) := by rw [hμC]
         _ = (μC : ℂ) * inner ℂ (u a) (w i) := by rw [inner_smul_right]
     have hμC_val : (μC : ℂ) = ((cluster a₀ : ℕ) : ℂ) :=
@@ -679,7 +672,7 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
         linear_combination h1
       exact (mul_eq_zero.mp hmul0).resolve_left hdiff_ne
     have hdisp1 : dispersion (matOp S₁) (w i) ≤ r := by
-      have hopt := dispersion_le_of_real (matOp_isSymmetric hS₁) hwi_ne (center (cluster a₀))
+      have hopt := q3 (q7 hS₁) hwi_ne (center (cluster a₀))
       rw [hwi_norm, div_one] at hopt
       have hnorm_sq : ‖matOp S₁ (w i) - (center (cluster a₀) : ℂ) • w i‖ ^ 2 ≤ r ^ 2 := by
         rw [← u.sum_sq_norm_inner_right]
@@ -690,10 +683,10 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
           have hinner :
               inner ℂ (u a) (matOp S₁ (w i) - (center (cluster a₀) : ℂ) • w i) =
                 ((ev a - center (cluster a₀) : ℝ) : ℂ) * inner ℂ (u a) (w i) := by
-            rw [inner_sub_right, inner_smul_right, ← matOp_symm_inner hS₁, hev a,
+            rw [inner_sub_right, inner_smul_right, ← q8 hS₁, hev a,
               inner_smul_left, Complex.conj_ofReal, Complex.ofReal_sub]
             ring
-          rw [hinner, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs]
+          rw [hinner, norm_mul, mul_pow, Complex.norm_real, norm_eq_abs]
           by_cases hcl : cluster a = cluster a₀
           · have hrab : |ev a - center (cluster a₀)| ≤ r := by rw [← hcl]; exact hrad a
             have hsq := pow_le_pow_left₀ (abs_nonneg _) hrab 2
@@ -710,7 +703,7 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
         nlinarith [norm_nonneg (matOp S₁ (w i) - (center (cluster a₀) : ℂ) • w i)]
       exact hopt.trans hle
     have hdisp2 : dispersion (matOp S₂) (w i) ≤ hsNorm (S₁ * S₂ - S₂ * S₁) / δ := by
-      have hopt := dispersion_le_of_real (matOp_isSymmetric hS₂) hwi_ne μS
+      have hopt := q3 (q7 hS₂) hwi_ne μS
       rw [hwi_norm, div_one] at hopt
       have hle : ‖matOp S₂ (w i) - (μS : ℂ) • w i‖ ≤ hsNorm (S₁ * S₂ - S₂ * S₁) / δ := by
         rw [← hμS, ← _root_.sub_apply]
@@ -750,49 +743,49 @@ private lemma part3_spectralCluster : SpectralClusterCommutatorClassicality := b
 
 /-! ### Section 4: Exact Pauli Matrix Threshold -/
 
-private lemma pauliX_herm : pauliX.IsHermitian := by
+lemma q19 : pauliX.IsHermitian := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [pauliX]
 
-private lemma pauliY_herm : pauliY.IsHermitian := by
+lemma q20 : pauliY.IsHermitian := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [pauliY]
 
-private lemma pauliX_apply (v : EuclideanSpace ℂ (Fin 2)) :
+lemma q21 (v : EuclideanSpace ℂ (Fin 2)) :
     (matOp pauliX v).ofLp 0 = v.ofLp 1 ∧ (matOp pauliX v).ofLp 1 = v.ofLp 0 := by
-  constructor <;> simp [matOp_apply, pauliX, Fin.sum_univ_two]
+  constructor <;> simp [q6, pauliX, Fin.sum_univ_two]
 
-private lemma pauliY_apply (v : EuclideanSpace ℂ (Fin 2)) :
+lemma q22 (v : EuclideanSpace ℂ (Fin 2)) :
     (matOp pauliY v).ofLp 0 = -Complex.I * v.ofLp 1 ∧
     (matOp pauliY v).ofLp 1 = Complex.I * v.ofLp 0 := by
-  constructor <;> simp [matOp_apply, pauliY, Fin.sum_univ_two]
+  constructor <;> simp [q6, pauliY, Fin.sum_univ_two]
 
-private lemma norm_pauliX (v : EuclideanSpace ℂ (Fin 2)) : ‖matOp pauliX v‖ = ‖v‖ := by
+lemma q23 (v : EuclideanSpace ℂ (Fin 2)) : ‖matOp pauliX v‖ = ‖v‖ := by
   have hsq : ‖matOp pauliX v‖ ^ 2 = ‖v‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two,
-      (pauliX_apply v).1, (pauliX_apply v).2]
+      (q21 v).1, (q21 v).2]
     ring
   nlinarith [norm_nonneg (matOp pauliX v), norm_nonneg v]
 
-private lemma norm_pauliY (v : EuclideanSpace ℂ (Fin 2)) : ‖matOp pauliY v‖ = ‖v‖ := by
+lemma q24 (v : EuclideanSpace ℂ (Fin 2)) : ‖matOp pauliY v‖ = ‖v‖ := by
   have hsq : ‖matOp pauliY v‖ ^ 2 = ‖v‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two,
-      (pauliY_apply v).1, (pauliY_apply v).2, norm_mul, norm_mul, norm_neg, Complex.norm_I, one_mul]
+      (q22 v).1, (q22 v).2, norm_mul, norm_mul, norm_neg, Complex.norm_I, one_mul]
     ring
   nlinarith [norm_nonneg (matOp pauliY v), norm_nonneg v]
 
-private lemma pauli_inner_re (v : EuclideanSpace ℂ (Fin 2)) :
+lemma q25 (v : EuclideanSpace ℂ (Fin 2)) :
     (inner ℂ v (matOp pauliX v)).re = 2 * (star (v.ofLp 0) * v.ofLp 1).re ∧
     (inner ℂ v (matOp pauliY v)).re = 2 * (star (v.ofLp 0) * v.ofLp 1).im := by
   have hX : inner ℂ v (matOp pauliX v) =
       star (v.ofLp 0) * v.ofLp 1 + star (v.ofLp 1) * v.ofLp 0 := by
     rw [EuclideanSpace.inner_eq_star_dotProduct]
-    simp only [dotProduct, Pi.star_apply, Fin.sum_univ_two, (pauliX_apply v).1, (pauliX_apply v).2]
+    simp only [dotProduct, Pi.star_apply, Fin.sum_univ_two, (q21 v).1, (q21 v).2]
     ring
   have hY : inner ℂ v (matOp pauliY v) =
       -Complex.I * (star (v.ofLp 0) * v.ofLp 1) + Complex.I * (star (v.ofLp 1) * v.ofLp 0) := by
     rw [EuclideanSpace.inner_eq_star_dotProduct]
-    simp only [dotProduct, Pi.star_apply, Fin.sum_univ_two, (pauliY_apply v).1, (pauliY_apply v).2]
+    simp only [dotProduct, Pi.star_apply, Fin.sum_univ_two, (q22 v).1, (q22 v).2]
     ring
   have hconj : star (v.ofLp 1) * v.ofLp 0 = star (star (v.ofLp 0) * v.ofLp 1) := by
     simp [mul_comm]
@@ -805,31 +798,31 @@ private lemma pauli_inner_re (v : EuclideanSpace ℂ (Fin 2)) :
       Complex.I_re, Complex.I_im, Complex.conj_re, Complex.conj_im]
     ring
 
-private lemma pauli_dispersion_formulas {v : EuclideanSpace ℂ (Fin 2)} (hv : v ≠ 0) :
+lemma q26 {v : EuclideanSpace ℂ (Fin 2)} (hv : v ≠ 0) :
     dispersion (matOp pauliX) v ^ 2 =
       1 - (2 * (star (v.ofLp 0) * v.ofLp 1).re / ‖v‖ ^ 2) ^ 2 ∧
     dispersion (matOp pauliY) v ^ 2 =
       1 - (2 * (star (v.ofLp 0) * v.ofLp 1).im / ‖v‖ ^ 2) ^ 2 := by
   have hv2 : ‖v‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hv)
-  have hoptX := (rayleigh_optimality (matOp_isSymmetric pauliX_herm) hv).2.1
-  have hoptY := (rayleigh_optimality (matOp_isSymmetric pauliY_herm) hv).2.1
-  rw [norm_pauliX] at hoptX
-  rw [norm_pauliY] at hoptY
+  have hoptX := (q2 (q7 q19) hv).2.1
+  have hoptY := (q2 (q7 q20) hv).2.1
+  rw [q23] at hoptX
+  rw [q24] at hoptY
   constructor
   · unfold dispersion
     rw [div_pow, hoptX]
     unfold rayleigh
-    rw [(pauli_inner_re v).1]
+    rw [(q25 v).1]
     field_simp [hv2]
   · unfold dispersion
     rw [div_pow, hoptY]
     unfold rayleigh
-    rw [(pauli_inner_re v).2]
+    rw [(q25 v).2]
     field_simp [hv2]
 
-private lemma pauli_sum_sq_ge_one {v : EuclideanSpace ℂ (Fin 2)} (hv : v ≠ 0) :
+lemma q27 {v : EuclideanSpace ℂ (Fin 2)} (hv : v ≠ 0) :
     1 ≤ dispersion (matOp pauliX) v ^ 2 + dispersion (matOp pauliY) v ^ 2 := by
-  rw [(pauli_dispersion_formulas hv).1, (pauli_dispersion_formulas hv).2]
+  rw [(q26 hv).1, (q26 hv).2]
   set w : ℂ := star (v.ofLp 0) * v.ofLp 1
   have hnorm_v : ‖v‖ ^ 2 = ‖v.ofLp 0‖ ^ 2 + ‖v.ofLp 1‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
@@ -850,20 +843,20 @@ private lemma pauli_sum_sq_ge_one {v : EuclideanSpace ℂ (Fin 2)} (hv : v ≠ 0
     exact hnum
   linarith
 
-private lemma part4_pauliThreshold : PauliExactThreshold := by
+lemma q28 : PauliExactThreshold := by
   have hcomm_norm : ‖matOp (pauliX * pauliY - pauliY * pauliX)‖ = 2 := by
     have hcomm_apply : ∀ v : EuclideanSpace ℂ (Fin 2),
         ‖matOp (pauliX * pauliY - pauliY * pauliX) v‖ = 2 * ‖v‖ := by
       intro v
       have h0 : (matOp (pauliX * pauliY - pauliY * pauliX) v).ofLp 0 = 2 * Complex.I * v.ofLp 0 := by
-        rw [matOp_sub, _root_.sub_apply, matOp_mul, matOp_mul]
-        simp only [PiLp.sub_apply, (pauliX_apply _).1, (pauliY_apply _).1, (pauliY_apply _).2,
-          (pauliX_apply _).2]
+        rw [q10, _root_.sub_apply, q9, q9]
+        simp only [PiLp.sub_apply, (q21 _).1, (q22 _).1, (q22 _).2,
+          (q21 _).2]
         ring
       have h1 : (matOp (pauliX * pauliY - pauliY * pauliX) v).ofLp 1 = -2 * Complex.I * v.ofLp 1 := by
-        rw [matOp_sub, _root_.sub_apply, matOp_mul, matOp_mul]
-        simp only [PiLp.sub_apply, (pauliX_apply _).1, (pauliY_apply _).1, (pauliY_apply _).2,
-          (pauliX_apply _).2]
+        rw [q10, _root_.sub_apply, q9, q9]
+        simp only [PiLp.sub_apply, (q21 _).1, (q22 _).1, (q22 _).2,
+          (q21 _).2]
         ring
       have hsq : ‖matOp (pauliX * pauliY - pauliY * pauliX) v‖ ^ 2 = (2 * ‖v‖) ^ 2 := by
         rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two,
@@ -883,31 +876,31 @@ private lemma part4_pauliThreshold : PauliExactThreshold := by
       1 ≤ dispersion (matOp pauliX) v ^ 2 + dispersion (matOp pauliY) v ^ 2 := by
     intro v hv
     have hvne : v ≠ 0 := by intro h0; rw [h0, norm_zero] at hv; norm_num at hv
-    exact pauli_sum_sq_ge_one hvne
+    exact q27 hvne
   have heq1 : ∃ v : EuclideanSpace ℂ (Fin 2), ‖v‖ = 1 ∧
       dispersion (matOp pauliX) v ^ 2 + dispersion (matOp pauliY) v ^ 2 = 1 := by
     let v : EuclideanSpace ℂ (Fin 2) :=
-      WithLp.toLp 2 ![((Real.sqrt 2)⁻¹ : ℂ), ((Real.sqrt 2)⁻¹ : ℂ)]
+      WithLp.toLp 2 ![((sqrt 2)⁻¹ : ℂ), ((sqrt 2)⁻¹ : ℂ)]
     have hv_norm : ‖v‖ = 1 := by
       have hsq : ‖v‖ ^ 2 = 1 := by
         rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-        simp only [v, Matrix.cons_val_zero, Matrix.cons_val_one, norm_inv, Complex.norm_real,
-          Real.norm_of_nonneg (Real.sqrt_nonneg 2), inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+        simp only [v, cons_val_zero, cons_val_one, norm_inv, Complex.norm_real,
+          norm_of_nonneg (sqrt_nonneg 2), inv_pow, sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
         norm_num
       nlinarith [norm_nonneg v]
     have hv_ne : v ≠ 0 := by intro h0; rw [h0, norm_zero] at hv_norm; norm_num at hv_norm
     refine ⟨v, hv_norm, ?_⟩
-    rw [(pauli_dispersion_formulas hv_ne).1, (pauli_dispersion_formulas hv_ne).2, hv_norm, one_pow,
+    rw [(q26 hv_ne).1, (q26 hv_ne).2, hv_norm, one_pow,
       div_one, div_one]
     have hw : star (v.ofLp 0) * v.ofLp 1 = ((1 / 2 : ℝ) : ℂ) := by
-      simp only [v, Matrix.cons_val_zero, Matrix.cons_val_one]
-      have hreal : star ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ := by simp
-      rw [hreal, ← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
+      simp only [v, cons_val_zero, cons_val_one]
+      have hreal : star ((sqrt 2 : ℂ)⁻¹) = (sqrt 2 : ℂ)⁻¹ := by simp
+      rw [hreal, ← mul_inv, ← Complex.ofReal_mul, mul_self_sqrt (by norm_num)]
       push_cast; norm_num
     rw [hw]
     simp only [Complex.ofReal_re, Complex.ofReal_im]
     norm_num
-  refine ⟨pauliX_herm, pauliY_herm, hcomm_norm, hge1, heq1, ?_⟩
+  refine ⟨q19, q20, hcomm_norm, hge1, heq1, ?_⟩
   intro ε₁ ε₂ hε₁ hε₂
   constructor
   · intro hclass
@@ -920,7 +913,7 @@ private lemma part4_pauliThreshold : PauliExactThreshold := by
       intro hall
       have ⟨hx, h1⟩ := hall 0
       have ⟨_, h2⟩ := hall 1
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h1 h2
+      simp only [cons_val_zero, cons_val_one] at h1 h2
       have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
       have hd1 : dispersion (matOp pauliX) x < ε₁ := (div_lt_iff₀ hxpos).mpr h1
       have hd2 : dispersion (matOp pauliY) x < ε₂ := (div_lt_iff₀ hxpos).mpr h2
@@ -928,7 +921,7 @@ private lemma part4_pauliThreshold : PauliExactThreshold := by
         pow_lt_pow_left₀ hd1 (div_nonneg (norm_nonneg _) hxpos.le) two_ne_zero
       have hsq2 : dispersion (matOp pauliY) x ^ 2 < ε₂ ^ 2 :=
         pow_lt_pow_left₀ hd2 (div_nonneg (norm_nonneg _) hxpos.le) two_ne_zero
-      linarith [pauli_sum_sq_ge_one hx]
+      linarith [q27 hx]
     unfold IsEpsClassical at hclass
     rw [hempty, Submodule.span_empty] at hclass
     have : Nontrivial (EuclideanSpace ℂ (Fin 2)) := inferInstance
@@ -952,10 +945,10 @@ private lemma part4_pauliThreshold : PauliExactThreshold := by
     have h1t_lt_e2 : 1 - t < ε₂ ^ 2 := by
       have : 1 - ε₂ ^ 2 ≤ lo := le_max_right _ _
       linarith [hlo_lt_hi, ht_def]
-    set s := Real.sqrt t
-    set c := Real.sqrt (1 - t)
-    have hs_sq : s ^ 2 = t := Real.sq_sqrt ht0.le
-    have hc_sq : c ^ 2 = 1 - t := Real.sq_sqrt (by linarith)
+    set s := sqrt t
+    set c := sqrt (1 - t)
+    have hs_sq : s ^ 2 = t := sq_sqrt ht0.le
+    have hc_sq : c ^ 2 = 1 - t := sq_sqrt (by linarith)
     set ζ : ℂ := (c : ℂ) + (s : ℂ) * Complex.I
     have hζ_norm_sq : ‖ζ‖ ^ 2 = 1 := by
       rw [Complex.sq_norm, Complex.normSq_apply]
@@ -972,7 +965,7 @@ private lemma part4_pauliThreshold : PauliExactThreshold := by
       intro sgn hsgn v hv0 hv1 k
       have hv_norm_sq : ‖v‖ ^ 2 = 2 := by
         rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, hv0, hv1, norm_one, norm_mul,
-          Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs, hsgn, one_mul, hζ_norm_sq]
+          Complex.norm_real, norm_eq_abs, mul_pow, sq_abs, hsgn, one_mul, hζ_norm_sq]
         norm_num
       have hv_ne : v ≠ 0 := by
         intro h0; rw [h0, norm_zero, zero_pow two_ne_zero] at hv_norm_sq; norm_num at hv_norm_sq
@@ -989,8 +982,8 @@ private lemma part4_pauliThreshold : PauliExactThreshold := by
         ring
       refine Fin.cases ?_ (fun k' => ?_) k
       · refine ⟨hv_ne, ?_⟩
-        simp only [Matrix.cons_val_zero]
-        have hdisp := (pauli_dispersion_formulas hv_ne).1
+        simp only [cons_val_zero]
+        have hdisp := (q26 hv_ne).1
         rw [hv_norm_sq, hw_re] at hdisp
         have hsq_eq : dispersion (matOp pauliX) v ^ 2 = t := by
           rw [hdisp]
@@ -1003,7 +996,7 @@ private lemma part4_pauliThreshold : PauliExactThreshold := by
       · fin_cases k'
         refine ⟨hv_ne, ?_⟩
         change ‖matOp pauliY v - (rayleigh (matOp pauliY) v : ℂ) • v‖ < ε₂ * ‖v‖
-        have hdisp := (pauli_dispersion_formulas hv_ne).2
+        have hdisp := (q26 hv_ne).2
         rw [hv_norm_sq, hw_im] at hdisp
         have hsq_eq : dispersion (matOp pauliY) v ^ 2 = 1 - t := by
           rw [hdisp]
@@ -1035,7 +1028,7 @@ private lemma part4_pauliThreshold : PauliExactThreshold := by
 
 /-! ### Section 5: Gaussian Wave-Packet Minimum-Uncertainty Identities -/
 
-private lemma hasDerivAt_wavePacket (a b σ t : ℝ) :
+lemma q29 (a b σ t : ℝ) :
     HasDerivAt (wavePacket a b σ)
       ((Complex.I * (a : ℂ) - (((t - b) / σ ^ 2 : ℝ) : ℂ)) * wavePacket a b σ t) t := by
   unfold wavePacket
@@ -1063,47 +1056,47 @@ private lemma hasDerivAt_wavePacket (a b σ t : ℝ) :
     · subst hσ; simp
     · have hσ2 : σ ^ 2 ≠ 0 := pow_ne_zero 2 hσ
       field_simp [hσ2]
-  have h2_real : HasDerivAt (fun s : ℝ => Real.exp (-((s - b) ^ 2) / (2 * σ ^ 2)))
-      (Real.exp (-((t - b) ^ 2) / (2 * σ ^ 2)) * (-((t - b) / σ ^ 2))) t := h2_arg.exp
-  have h2 : HasDerivAt (fun s : ℝ => ((Real.exp (-((s - b) ^ 2) / (2 * σ ^ 2)) : ℝ) : ℂ))
-      (((Real.exp (-((t - b) ^ 2) / (2 * σ ^ 2)) * (-((t - b) / σ ^ 2)) : ℝ) : ℂ)) t :=
+  have h2_real : HasDerivAt (fun s : ℝ => exp (-((s - b) ^ 2) / (2 * σ ^ 2)))
+      (exp (-((t - b) ^ 2) / (2 * σ ^ 2)) * (-((t - b) / σ ^ 2))) t := h2_arg.exp
+  have h2 : HasDerivAt (fun s : ℝ => ((exp (-((s - b) ^ 2) / (2 * σ ^ 2)) : ℝ) : ℂ))
+      (((exp (-((t - b) ^ 2) / (2 * σ ^ 2)) * (-((t - b) / σ ^ 2)) : ℝ) : ℂ)) t :=
     h2_real.ofReal_comp
   refine (h1.mul h2).congr_deriv ?_
   push_cast
   ring
 
-private lemma norm_sq_wavePacket (a b σ t : ℝ) :
-    ‖wavePacket a b σ t‖ ^ 2 = Real.exp (-((t - b) ^ 2) / σ ^ 2) := by
+lemma q30 (a b σ t : ℝ) :
+    ‖wavePacket a b σ t‖ ^ 2 = exp (-((t - b) ^ 2) / σ ^ 2) := by
   unfold wavePacket
   rw [norm_mul]
   have h1 : ‖Complex.exp (Complex.I * ((a * t : ℝ) : ℂ))‖ = 1 := by
     rw [mul_comm]
     exact Complex.norm_exp_ofReal_mul_I (a * t)
-  rw [h1, one_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, ← Real.exp_nat_mul]
+  rw [h1, one_mul, Complex.norm_real, norm_of_nonneg (exp_pos _).le, ← exp_nat_mul]
   congr 1
   push_cast
   ring
 
-private lemma integral_gauss_zero (c : ℝ) :
-    (∫ u : ℝ, Real.exp (-c * u ^ 2)) = Real.sqrt (Real.pi / c) :=
+lemma q31 (c : ℝ) :
+    (∫ u : ℝ, exp (-c * u ^ 2)) = sqrt (Real.pi / c) :=
   integral_gaussian c
 
-private lemma integral_gauss_one (c : ℝ) :
-    (∫ u : ℝ, u * Real.exp (-c * u ^ 2)) = 0 := by
+lemma q32 (c : ℝ) :
+    (∫ u : ℝ, u * exp (-c * u ^ 2)) = 0 := by
   have h := MeasureTheory.integral_neg_eq_self (μ := (volume : Measure ℝ))
-    (fun u : ℝ => u * Real.exp (-c * u ^ 2))
-  have hneg : (fun u : ℝ => -u * Real.exp (-c * (-u) ^ 2)) =
-      fun u : ℝ => -(u * Real.exp (-c * u ^ 2)) := by
+    (fun u : ℝ => u * exp (-c * u ^ 2))
+  have hneg : (fun u : ℝ => -u * exp (-c * (-u) ^ 2)) =
+      fun u : ℝ => -(u * exp (-c * u ^ 2)) := by
     funext u; rw [neg_sq]; ring
   rw [hneg, MeasureTheory.integral_neg] at h
   linarith
 
-private lemma integral_gauss_two' {c : ℝ} (hc : 0 < c) :
-    (∫ u : ℝ, u ^ 2 * Real.exp (-c * u ^ 2)) = (1 / (2 * c)) * Real.sqrt (Real.pi / c) := by
+lemma q33 {c : ℝ} (hc : 0 < c) :
+    (∫ u : ℝ, u ^ 2 * exp (-c * u ^ 2)) = (1 / (2 * c)) * sqrt (Real.pi / c) := by
   let u : ℝ → ℝ := id
   let u' : ℝ → ℝ := fun _ => 1
-  let v : ℝ → ℝ := fun x => -(1 / (2 * c)) * Real.exp (-c * x ^ 2)
-  let v' : ℝ → ℝ := fun x => x * Real.exp (-c * x ^ 2)
+  let v : ℝ → ℝ := fun x => -(1 / (2 * c)) * exp (-c * x ^ 2)
+  let v' : ℝ → ℝ := fun x => x * exp (-c * x ^ 2)
   have hu : ∀ x : ℝ, HasDerivAt u (u' x) x := fun x => hasDerivAt_id x
   have hv : ∀ x : ℝ, HasDerivAt v (v' x) x := by
     intro x
@@ -1114,91 +1107,91 @@ private lemma integral_gauss_two' {c : ℝ} (hc : 0 < c) :
     dsimp only [v']
     field_simp [hc.ne']
   have huv' : Integrable (u * v') := by
-    have hfun : (u * v') = fun x : ℝ => x ^ 2 * Real.exp (-c * x ^ 2) := by
+    have hfun : (u * v') = fun x : ℝ => x ^ 2 * exp (-c * x ^ 2) := by
       funext x; simp only [Pi.mul_apply, u, v', id_eq]; ring
     rw [hfun]
-    have hdom : Integrable (fun x : ℝ => (2 / c) * Real.exp (-(c / 2) * x ^ 2)) :=
+    have hdom : Integrable (fun x : ℝ => (2 / c) * exp (-(c / 2) * x ^ 2)) :=
       (integrable_exp_neg_mul_sq (by linarith)).const_mul (2 / c)
     refine hdom.mono'
-      ((by fun_prop : Continuous fun x : ℝ => x ^ 2 * Real.exp (-c * x ^ 2)).aestronglyMeasurable)
+      ((by fun_prop : Continuous fun x : ℝ => x ^ 2 * exp (-c * x ^ 2)).aestronglyMeasurable)
       (Eventually.of_forall fun x => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg x) (Real.exp_pos _).le)]
-    have hexp : (c / 2) * x ^ 2 ≤ Real.exp ((c / 2) * x ^ 2) := by
-      linarith [Real.add_one_le_exp ((c / 2) * x ^ 2)]
-    have hstep : (c / 2) * x ^ 2 * Real.exp (-c * x ^ 2) ≤
-        Real.exp ((c / 2) * x ^ 2) * Real.exp (-c * x ^ 2) :=
-      mul_le_mul_of_nonneg_right hexp (Real.exp_pos _).le
-    rw [← Real.exp_add, show (c / 2) * x ^ 2 + -c * x ^ 2 = -(c / 2) * x ^ 2 by ring] at hstep
+    rw [norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg x) (exp_pos _).le)]
+    have hexp : (c / 2) * x ^ 2 ≤ exp ((c / 2) * x ^ 2) := by
+      linarith [add_one_le_exp ((c / 2) * x ^ 2)]
+    have hstep : (c / 2) * x ^ 2 * exp (-c * x ^ 2) ≤
+        exp ((c / 2) * x ^ 2) * exp (-c * x ^ 2) :=
+      mul_le_mul_of_nonneg_right hexp (exp_pos _).le
+    rw [← exp_add, show (c / 2) * x ^ 2 + -c * x ^ 2 = -(c / 2) * x ^ 2 by ring] at hstep
     have hpos : 0 < c / 2 := by linarith
     have hle := (le_div_iff₀ hpos).mpr
-      (by linarith : x ^ 2 * Real.exp (-c * x ^ 2) * (c / 2) ≤ Real.exp (-(c / 2) * x ^ 2))
-    have heq : Real.exp (-(c / 2) * x ^ 2) / (c / 2) = (2 / c) * Real.exp (-(c / 2) * x ^ 2) := by
+      (by linarith : x ^ 2 * exp (-c * x ^ 2) * (c / 2) ≤ exp (-(c / 2) * x ^ 2))
+    have heq : exp (-(c / 2) * x ^ 2) / (c / 2) = (2 / c) * exp (-(c / 2) * x ^ 2) := by
       field_simp [hc.ne']
     linarith
   have hu'v : Integrable (u' * v) := by
-    have hfun : (u' * v) = fun x : ℝ => -(1 / (2 * c)) * Real.exp (-c * x ^ 2) := by
+    have hfun : (u' * v) = fun x : ℝ => -(1 / (2 * c)) * exp (-c * x ^ 2) := by
       funext x; simp [u', v]
     rw [hfun]
     exact (integrable_exp_neg_mul_sq hc).const_mul _
   have huv : Integrable (u * v) := by
-    have hfun : (u * v) = fun x : ℝ => -(1 / (2 * c)) * (x * Real.exp (-c * x ^ 2)) := by
+    have hfun : (u * v) = fun x : ℝ => -(1 / (2 * c)) * (x * exp (-c * x ^ 2)) := by
       funext x; simp only [Pi.mul_apply, u, v, id_eq]; ring
     rw [hfun]
     exact (integrable_mul_exp_neg_mul_sq hc).const_mul _
   have hibp := MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
     (fun x _ => hu x) (fun x _ => hv x) huv' hu'v huv
-  have hlhs : (∫ x : ℝ, u x * v' x) = ∫ x : ℝ, x ^ 2 * Real.exp (-c * x ^ 2) := by
+  have hlhs : (∫ x : ℝ, u x * v' x) = ∫ x : ℝ, x ^ 2 * exp (-c * x ^ 2) := by
     congr 1; funext x; simp only [u, v', id_eq]; ring
-  have hrhs : -(∫ x : ℝ, u' x * v x) = (1 / (2 * c)) * ∫ x : ℝ, Real.exp (-c * x ^ 2) := by
+  have hrhs : -(∫ x : ℝ, u' x * v x) = (1 / (2 * c)) * ∫ x : ℝ, exp (-c * x ^ 2) := by
     rw [← MeasureTheory.integral_neg, ← MeasureTheory.integral_const_mul]
     congr 1; funext x; simp only [u', v]; ring
   rw [hlhs, hrhs, integral_gaussian c] at hibp
   exact hibp
 
-private lemma part5_gaussianWavePacket : GaussianWavePacketMinUncertainty := by
+lemma q34 : GaussianWavePacketMinUncertainty := by
   intro a b σ hσ
   dsimp only
   set c : ℝ := 1 / σ ^ 2
   have hc : 0 < c := by positivity
-  have hsqrt_val : Real.sqrt (Real.pi / c) = σ * Real.sqrt Real.pi := by
+  have hsqrt_val : sqrt (Real.pi / c) = σ * sqrt Real.pi := by
     have hdiv : Real.pi / c = σ ^ 2 * Real.pi := by simp only [c]; field_simp [hσ.ne']
-    rw [hdiv, Real.sqrt_mul (sq_nonneg σ), Real.sqrt_sq hσ.le]
-  have hnorm_eq : ∀ t : ℝ, ‖wavePacket a b σ t‖ ^ 2 = Real.exp (-c * (t - b) ^ 2) := by
+    rw [hdiv, sqrt_mul (sq_nonneg σ), sqrt_sq hσ.le]
+  have hnorm_eq : ∀ t : ℝ, ‖wavePacket a b σ t‖ ^ 2 = exp (-c * (t - b) ^ 2) := by
     intro t
-    rw [norm_sq_wavePacket]
+    rw [q30]
     congr 1
     simp only [c]
     field_simp [hσ.ne']
-  have hnormSq : (∫ t : ℝ, ‖wavePacket a b σ t‖ ^ 2) = σ * Real.sqrt Real.pi := by
+  have hnormSq : (∫ t : ℝ, ‖wavePacket a b σ t‖ ^ 2) = σ * sqrt Real.pi := by
     simp_rw [hnorm_eq]
-    rw [MeasureTheory.integral_sub_right_eq_self (fun u : ℝ => Real.exp (-c * u ^ 2)) b,
-      integral_gauss_zero c, hsqrt_val]
-  have hnorm_pos : 0 < σ * Real.sqrt Real.pi := by positivity
+    rw [MeasureTheory.integral_sub_right_eq_self (fun u : ℝ => exp (-c * u ^ 2)) b,
+      q31 c, hsqrt_val]
+  have hnorm_pos : 0 < σ * sqrt Real.pi := by positivity
   have hmeanX : (∫ t : ℝ, t * ‖wavePacket a b σ t‖ ^ 2) / (∫ t : ℝ, ‖wavePacket a b σ t‖ ^ 2) = b := by
     rw [hnormSq]
     have hshift :
         (∫ t : ℝ, t * ‖wavePacket a b σ t‖ ^ 2) =
-          ∫ u : ℝ, (u + b) * Real.exp (-c * u ^ 2) := by
+          ∫ u : ℝ, (u + b) * exp (-c * u ^ 2) := by
       simp_rw [hnorm_eq]
       have hsub := MeasureTheory.integral_add_right_eq_self (μ := (volume : Measure ℝ))
-        (fun t : ℝ => t * Real.exp (-c * (t - b) ^ 2)) b
+        (fun t : ℝ => t * exp (-c * (t - b) ^ 2)) b
       simpa [add_sub_cancel_right] using hsub.symm
     rw [hshift]
-    have hsplit : (fun u : ℝ => (u + b) * Real.exp (-c * u ^ 2)) =
-        fun u : ℝ => u * Real.exp (-c * u ^ 2) + b * Real.exp (-c * u ^ 2) := by
+    have hsplit : (fun u : ℝ => (u + b) * exp (-c * u ^ 2)) =
+        fun u : ℝ => u * exp (-c * u ^ 2) + b * exp (-c * u ^ 2) := by
       funext u; ring
     rw [hsplit, MeasureTheory.integral_add (integrable_mul_exp_neg_mul_sq hc)
       ((integrable_exp_neg_mul_sq hc).const_mul b),
-      integral_gauss_one c, zero_add, MeasureTheory.integral_const_mul,
-      integral_gauss_zero c, hsqrt_val]
+      q32 c, zero_add, MeasureTheory.integral_const_mul,
+      q31 c, hsqrt_val]
     exact mul_div_cancel_right₀ b hnorm_pos.ne'
   have hvarX :
       (∫ t : ℝ, (t - b) ^ 2 * ‖wavePacket a b σ t‖ ^ 2) / (∫ t : ℝ, ‖wavePacket a b σ t‖ ^ 2) =
         σ ^ 2 / 2 := by
     rw [hnormSq]
     simp_rw [hnorm_eq]
-    rw [MeasureTheory.integral_sub_right_eq_self (fun u : ℝ => u ^ 2 * Real.exp (-c * u ^ 2)) b,
-      integral_gauss_two' hc, hsqrt_val]
+    rw [MeasureTheory.integral_sub_right_eq_self (fun u : ℝ => u ^ 2 * exp (-c * u ^ 2)) b,
+      q33 hc, hsqrt_val]
     have h1 : 1 / (2 * c) = σ ^ 2 / 2 := by simp only [c]; field_simp [hσ.ne']
     rw [h1]
     exact mul_div_cancel_right₀ _ hnorm_pos.ne'
@@ -1207,7 +1200,7 @@ private lemma part5_gaussianWavePacket : GaussianWavePacketMinUncertainty := by
         ((a : ℂ) + Complex.I * (((t - b) / σ ^ 2 : ℝ) : ℂ)) * wavePacket a b σ t := by
     intro t
     unfold momAction
-    rw [(hasDerivAt_wavePacket a b σ t).deriv]
+    rw [(q29 a b σ t).deriv]
     have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
     linear_combination -((a : ℂ) * wavePacket a b σ t) * hI2
   have hmeanP :
@@ -1248,26 +1241,26 @@ private lemma part5_gaussianWavePacket : GaussianWavePacketMinUncertainty := by
       have hsub : ((a : ℂ) + Complex.I * (((t - b) / σ ^ 2 : ℝ) : ℂ)) * wavePacket a b σ t -
           (a : ℂ) * wavePacket a b σ t =
           Complex.I * (((t - b) / σ ^ 2 : ℝ) : ℂ) * wavePacket a b σ t := by ring
-      rw [hsub, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+      rw [hsub, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, norm_eq_abs,
         mul_pow, sq_abs, div_pow]
       ring
     simp_rw [hintegrand]
     rw [MeasureTheory.integral_const_mul, mul_div_assoc, hvarX]
     field_simp [hσ.ne']
-  have hsat : Real.sqrt (σ ^ 2 / 2) * Real.sqrt (1 / (2 * σ ^ 2)) = 1 / 2 := by
-    rw [← Real.sqrt_mul (by positivity)]
+  have hsat : sqrt (σ ^ 2 / 2) * sqrt (1 / (2 * σ ^ 2)) = 1 / 2 := by
+    rw [← sqrt_mul (by positivity)]
     have hprod : (σ ^ 2 / 2) * (1 / (2 * σ ^ 2)) = (1 / 2 : ℝ) ^ 2 := by
       field_simp [hσ.ne']
-    rw [hprod, Real.sqrt_sq (by norm_num)]
-  refine ⟨hasDerivAt_wavePacket a b σ, hnormSq, hmeanX, hvarX, hmeanP, hvarP, ?_⟩
+    rw [hprod, sqrt_sq (by norm_num)]
+  refine ⟨q29 a b σ, hnormSq, hmeanX, hvarX, hmeanP, hvarP, ?_⟩
   rw [hvarX, hvarP]
   exact hsat
 
 end OMA.S_mo_302277_Proof
 
 theorem OMA.solution : type_of% @OMA.S_mo_302277.main :=
-  ⟨OMA.S_mo_302277_Proof.part1_rayleighAndRobertson,
-   OMA.S_mo_302277_Proof.part2_commutingPerturbation,
-   OMA.S_mo_302277_Proof.part3_spectralCluster,
-   OMA.S_mo_302277_Proof.part4_pauliThreshold,
-   OMA.S_mo_302277_Proof.part5_gaussianWavePacket⟩
+  ⟨OMA.S_mo_302277_Proof.q5,
+   OMA.S_mo_302277_Proof.q15,
+   OMA.S_mo_302277_Proof.q18,
+   OMA.S_mo_302277_Proof.q28,
+   OMA.S_mo_302277_Proof.q34⟩
