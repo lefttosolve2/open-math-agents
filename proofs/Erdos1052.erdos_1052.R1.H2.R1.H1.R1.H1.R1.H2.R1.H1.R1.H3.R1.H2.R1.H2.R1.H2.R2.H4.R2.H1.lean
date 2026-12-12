@@ -14,10 +14,7 @@ private theorem incompatible_classes {m e : ℕ} {P : Finset ℕ}
       2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)
     (hclass : ∃ k ∈ ({277, 317, 331, 353} : Finset ℕ), m % (16 * k) = 8 * k) :
     False := by
-  have supported : ∀ q : ℕ, q.Prime → q ∣ 3 ^ e → q ∈ ({3} : Finset ℕ) :=
-    prime_dvd_prime_pow Nat.prime_three
-  obtain ⟨fromParent, fromSeed, uniqueParent, _⟩ := facts hP supported hbalance
-  have outsideThree : ∀ {q : ℕ}, q ≠ 3 → q ∉ ({3} : Finset ℕ) := by simp
+  obtain ⟨fromParent, fromSeed, uniqueParent, _⟩ := facts hP (prime_dvd_prime_pow (e := e) Nat.prime_three) hbalance
   obtain ⟨k, hk, hresidue⟩ := hclass
   have seedDivisor : 2 ^ (8 * k) + 1 ∣ 2 ^ m + 1 := by
     have h : m % (2 * (8 * k)) = 8 * k := by simpa [← Nat.mul_assoc] using hresidue
@@ -25,42 +22,28 @@ private theorem incompatible_classes {m e : ℕ} {P : Finset ℕ}
   simp only [Finset.mem_insert, Finset.mem_singleton] at hk
   rcases hk with rfl | rfl | rfl | rfl
   · -- The residue class k = 277.
-    have h124097 : 124097 ∈ P := fromSeed _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num))
+    have h124097 : 124097 ∈ P := fromSeed _ (by norm_num) (by norm_num) (by simp)
       (seed_dvd (by reduce_mod_char : (2 : ZMod 124097) ^ (8 * 277) = -1) |>.trans seedDivisor)
-    have h257 : 257 ∈ P := fromSeed _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num))
+    have h257 : 257 ∈ P := fromSeed _ (by norm_num) (by norm_num) (by simp)
       (seed_dvd (by reduce_mod_char : (2 : ZMod 257) ^ (8 * 277) = -1) |>.trans seedDivisor)
-    exact (by norm_num : 124097 ≠ 257) (uniqueParent 43 (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h124097 _ h257 (by norm_num) (by norm_num))
+    exact (by norm_num : 124097 ≠ 257) (uniqueParent 43 (by norm_num) (by norm_num) (by simp) _ h124097 _ h257 (by norm_num) (by norm_num))
   · -- The residue class k = 317.
-    have h40577 : 40577 ∈ P := fromSeed _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num))
+    have h40577 : 40577 ∈ P := fromSeed _ (by norm_num) (by norm_num) (by simp)
       (seed_dvd (by reduce_mod_char : (2 : ZMod 40577) ^ (8 * 317) = -1) |>.trans seedDivisor)
-    have h6763 : 6763 ∈ P := fromParent _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h40577 (by norm_num)
-    have h19 : 19 ∈ P := fromParent _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h6763 (by norm_num)
-    have h89 : 89 ∈ P := fromParent _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h6763 (by norm_num)
-    exact (by norm_num : 19 ≠ 89) (uniqueParent 5 (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h19 _ h89 (by norm_num) (by norm_num))
+    have h6763 : 6763 ∈ P := fromParent _ (by norm_num) (by norm_num) (by simp) _ h40577 (by norm_num)
+    have h19 : 19 ∈ P := fromParent _ (by norm_num) (by norm_num) (by simp) _ h6763 (by norm_num)
+    have h89 : 89 ∈ P := fromParent _ (by norm_num) (by norm_num) (by simp) _ h6763 (by norm_num)
+    exact (by norm_num : 19 ≠ 89) (uniqueParent 5 (by norm_num) (by norm_num) (by simp) _ h19 _ h89 (by norm_num) (by norm_num))
   · -- The residue class k = 331.
-    have h275393 : 275393 ∈ P := fromSeed _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num))
+    have h275393 : 275393 ∈ P := fromSeed _ (by norm_num) (by norm_num) (by simp)
       (seed_dvd (by reduce_mod_char : (2 : ZMod 275393) ^ (8 * 331) = -1) |>.trans seedDivisor)
-    have h83 : 83 ∈ P := fromParent _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h275393 (by norm_num)
-    exact (by norm_num : 275393 ≠ 83) (uniqueParent 7 (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h275393 _ h83 (by norm_num) (by norm_num))
+    have h83 : 83 ∈ P := fromParent _ (by norm_num) (by norm_num) (by simp) _ h275393 (by norm_num)
+    exact (by norm_num : 275393 ≠ 83) (uniqueParent 7 (by norm_num) (by norm_num) (by simp) _ h275393 _ h83 (by norm_num) (by norm_num))
   · -- The residue class k = 353.
-    have h33889 : 33889 ∈ P := fromSeed _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num))
+    have h33889 : 33889 ∈ P := fromSeed _ (by norm_num) (by norm_num) (by simp)
       (seed_dvd (by reduce_mod_char : (2 : ZMod 33889) ^ (8 * 353) = -1) |>.trans seedDivisor)
-    have h3389 : 3389 ∈ P := fromParent _ (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h33889 (by norm_num)
-    exact (by norm_num : 33889 ≠ 3389) (uniqueParent 5 (by norm_num) (by norm_num)
-      (outsideThree (by norm_num)) _ h33889 _ h3389 (by norm_num) (by norm_num))
+    have h3389 : 3389 ∈ P := fromParent _ (by norm_num) (by norm_num) (by simp) _ h33889 (by norm_num)
+    exact (by norm_num : 33889 ≠ 3389) (uniqueParent 5 (by norm_num) (by norm_num) (by simp) _ h33889 _ h3389 (by norm_num) (by norm_num))
 
 theorem OMA.solution :
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H2_R1_H2_R1_H2_R2_H4_R2.H1 := by

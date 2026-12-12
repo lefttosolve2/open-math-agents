@@ -19,18 +19,19 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lc {p : ℕ} (a : ZMod p) (L : List ℕ) (hL : ∀ q ∈ L, q.Prime := by norm_num) (h : p - 1 = L.prod := by norm_num)
+    (h1 : a ^ (p - 1) = 1 := by reduce_mod_char)
+    (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
-theorem prime_231388057 : Nat.Prime 231388057 :=
-  lcert 5 [2, 2, 2, 3, 3, 3, 1071241] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+theorem c1 : Nat.Prime 231388057 :=
+  lc 5 [2, 2, 2, 3, 3, 3, 1071241]
 
-theorem prime_25342605037666235678081 : Nat.Prime 25342605037666235678081 :=
-  lcert 3 [2, 2, 2, 2, 2, 2, 2, 5, 59, 41771, 69439, 231388057] (by norm_num) (by reduce_mod_char) (by simp [prime_231388057] <;> norm_num) (by simp; reduce_mod_char; decide)
+theorem c2 : Nat.Prime 25342605037666235678081 :=
+  lc 3 [2, 2, 2, 2, 2, 2, 2, 5, 59, 41771, 69439, 231388057] (by simp [c1] <;> norm_num)
 
 /-- `a` is not an odd multiple of `472` when a power of `3` is the only repeated odd prime power:
 the prime `q = 25342605037666235678081` of `2 ^ 472 + 1` forces `29` and `73 -> 37 -> 19`, and `5`
@@ -45,7 +46,7 @@ theorem k_d472 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   rw [show (2 : ℕ) ^ 472 = (2 ^ 200) ^ 2 * 2 ^ 72 by rw [← pow_mul, ← pow_add]] at hd
   have R : ∀ x : ℕ, x ∣ (2 ^ 200) ^ 2 * 2 ^ 72 + 1 → x ∣ 2 ^ m + 1 := fun x hx => hx.trans hd
   have gq : 25342605037666235678081 ∈ P :=
-    S2 25342605037666235678081 prime_25342605037666235678081 (by norm_num) (hnz (by norm_num))
+    S2 25342605037666235678081 c2 (by norm_num) (hnz (by norm_num))
       (R 25342605037666235678081 (by norm_num))
   have g29 : 29 ∈ P :=
     S1 29 (by norm_num) (by norm_num) (hnz (by norm_num)) 25342605037666235678081 gq (by norm_num)

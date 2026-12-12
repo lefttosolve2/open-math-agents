@@ -56,16 +56,6 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R3_H1_R1
 
-namespace Child1
-
-
--- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R3.H1.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R3.H1.R1
--- Credit: @ReSparkOS
--- The class is empty, so A = 0 works: a is an odd multiple of 3544, so 2^3544 + 1 divides 2^a + 1.
--- Forced simple primes of n: 149 <- 99233 (prime factor of 2^3544 + 1).
--- Contradiction: 5 ^ 2 divides 149 + 1, while every odd prime other than 3 occurs
--- exactly once on the left of the balance equation.
-
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one facts prime_dvd_prime_pow zmod_ne_one)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd_mul)
 
@@ -87,46 +77,6 @@ theorem k_d3544 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
     S1 149 (by norm_num) (by norm_num) (hnz (by norm_num)) 99233 g99233 (by norm_num)
   exact S6 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 149 g149 (by norm_num)
 
-end OMA.Helpers
-
-theorem child1_solution :
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R3_H1_R1.H1 := by
-  refine ⟨0, fun n h hiff hcls => ?_⟩
-  exfalso
-  have hn0 : n ≠ 0 := h.2.ne'
-  have hsimple : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
-    intro r hr hr2 hr3
-    have hrp := Nat.prime_of_mem_primeFactors hr
-    have hpos := hrp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
-    have : ¬ 2 ≤ n.factorization r := fun he' =>
-      hr3 ((hiff r).mp ⟨hrp, hr2, (hrp.pow_dvd_iff_le_factorization hn0).mpr he'⟩)
-    omega
-  have h3n : 3 ∣ n := (dvd_pow_self 3 (by norm_num : 2 ≠ 0)).trans ((hiff 3).mpr rfl).2.2
-  have h3pf : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
-  have ha : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
-  obtain ⟨hP, E⟩ := kernel_balance_one h h3pf (by norm_num) hsimple
-  have hD : n.factorization 2 % (2 * 3544) = 3544 := by
-    rw [ha]
-    exact hcls
-  exact OMA.Helpers.k_d3544 hP E (two_pow_add_one_dvd_of_odd_mul (d := 3544) hD)
-
-end Child1
-
-namespace Child2
-
-
--- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R3.H1.R1.H2: hypothesis H2 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R3.H1.R1
--- Credit: @ReSparkOS
--- The class is empty, so A = 0 works: a is an odd multiple of 3592, so 2^3592 + 1 divides 2^a + 1.
--- Forced simple primes of n: 41 <- 129313 (prime factor of 2^3592 + 1); 83 <- 129313 (prime factor of 2^3592 + 1).
--- Contradiction: 7 divides both 41 + 1 and 83 + 1, while every odd prime other than 3 occurs
--- exactly once on the left of the balance equation.
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one facts prime_dvd_prime_pow zmod_ne_one)
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd_mul)
-
-namespace OMA.Helpers
-
 /-- `a` is not an odd multiple of `3592` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d3592 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)
@@ -146,46 +96,6 @@ theorem k_d3592 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
   exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 41 g41 83 g83 (by norm_num)
     (by norm_num)) (by norm_num)
 
-end OMA.Helpers
-
-theorem child2_solution :
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R3_H1_R1.H2 := by
-  refine ⟨0, fun n h hiff hcls => ?_⟩
-  exfalso
-  have hn0 : n ≠ 0 := h.2.ne'
-  have hsimple : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
-    intro r hr hr2 hr3
-    have hrp := Nat.prime_of_mem_primeFactors hr
-    have hpos := hrp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
-    have : ¬ 2 ≤ n.factorization r := fun he' =>
-      hr3 ((hiff r).mp ⟨hrp, hr2, (hrp.pow_dvd_iff_le_factorization hn0).mpr he'⟩)
-    omega
-  have h3n : 3 ∣ n := (dvd_pow_self 3 (by norm_num : 2 ≠ 0)).trans ((hiff 3).mpr rfl).2.2
-  have h3pf : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
-  have ha : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
-  obtain ⟨hP, E⟩ := kernel_balance_one h h3pf (by norm_num) hsimple
-  have hD : n.factorization 2 % (2 * 3592) = 3592 := by
-    rw [ha]
-    exact hcls
-  exact OMA.Helpers.k_d3592 hP E (two_pow_add_one_dvd_of_odd_mul (d := 3592) hD)
-
-end Child2
-
-namespace Child3
-
-
--- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R3.H1.R1.H3: hypothesis H3 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R3.H1.R1
--- Credit: @ReSparkOS
--- The class is empty, so A = 0 works: a is an odd multiple of 3704, so 2^3704 + 1 divides 2^a + 1.
--- Forced simple primes of n: 118529 (prime factor of 2^3704 + 1); 439 <- 118529 (prime factor of 2^3704 + 1).
--- Contradiction: 5 divides both 118529 + 1 and 439 + 1, while every odd prime other than 3 occurs
--- exactly once on the left of the balance equation.
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one facts prime_dvd_prime_pow zmod_ne_one)
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd_mul)
-
-namespace OMA.Helpers
-
 /-- `a` is not an odd multiple of `3704` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d3704 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)
@@ -202,46 +112,6 @@ theorem k_d3704 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
     S1 439 (by norm_num) (by norm_num) (hnz (by norm_num)) 118529 g118529 (by norm_num)
   exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 118529 g118529 439 g439 (by norm_num)
     (by norm_num)) (by norm_num)
-
-end OMA.Helpers
-
-theorem child3_solution :
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R3_H1_R1.H3 := by
-  refine ⟨0, fun n h hiff hcls => ?_⟩
-  exfalso
-  have hn0 : n ≠ 0 := h.2.ne'
-  have hsimple : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
-    intro r hr hr2 hr3
-    have hrp := Nat.prime_of_mem_primeFactors hr
-    have hpos := hrp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
-    have : ¬ 2 ≤ n.factorization r := fun he' =>
-      hr3 ((hiff r).mp ⟨hrp, hr2, (hrp.pow_dvd_iff_le_factorization hn0).mpr he'⟩)
-    omega
-  have h3n : 3 ∣ n := (dvd_pow_self 3 (by norm_num : 2 ≠ 0)).trans ((hiff 3).mpr rfl).2.2
-  have h3pf : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
-  have ha : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
-  obtain ⟨hP, E⟩ := kernel_balance_one h h3pf (by norm_num) hsimple
-  have hD : n.factorization 2 % (2 * 3704) = 3704 := by
-    rw [ha]
-    exact hcls
-  exact OMA.Helpers.k_d3704 hP E (two_pow_add_one_dvd_of_odd_mul (d := 3704) hD)
-
-end Child3
-
-namespace Child4
-
-
--- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R3.H1.R1.H4: hypothesis H4 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H1.R1.H2.R1.H2.R2.H4.R1.H4.R3.H1.R1
--- Credit: @ReSparkOS
--- The class is empty, so A = 0 works: a is an odd multiple of 3832, so 2^3832 + 1 divides 2^a + 1.
--- Forced simple primes of n: 15329 (prime factor of 2^3832 + 1); 22225601 (prime factor of 2^3832 + 1).
--- Contradiction: 7 divides both 15329 + 1 and 22225601 + 1, while every odd prime other than 3 occurs
--- exactly once on the left of the balance equation.
-
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one facts prime_dvd_prime_pow zmod_ne_one)
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd_mul)
-
-namespace OMA.Helpers
 
 /-- `a` is not an odd multiple of `3832` when a power of `3` is the only repeated odd prime power. -/
 theorem k_d3832 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
@@ -260,10 +130,12 @@ theorem k_d3832 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p �
   exact absurd (S3 7 (by norm_num) (by norm_num) (hnz (by norm_num)) 15329 g15329 22225601 g22225601 (by norm_num)
     (by norm_num)) (by norm_num)
 
-end OMA.Helpers
-
-theorem child4_solution :
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R3_H1_R1.H4 := by
+theorem red {d : ℕ} (k : ∀ {m e : ℕ} {P : Finset ℕ}, (∀ p ∈ P, p.Prime ∧ p ≠ 2) →
+    (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p →
+    2 ^ d + 1 ∣ 2 ^ m + 1 → False) :
+    ∃ A : ℕ, ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
+    (∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3) →
+    padicValNat 2 n % (2 * d) = d → padicValNat 2 n ≤ A := by
   refine ⟨0, fun n h hiff hcls => ?_⟩
   exfalso
   have hn0 : n ≠ 0 := h.2.ne'
@@ -276,16 +148,11 @@ theorem child4_solution :
     omega
   have h3n : 3 ∣ n := (dvd_pow_self 3 (by norm_num : 2 ≠ 0)).trans ((hiff 3).mpr rfl).2.2
   have h3pf : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
-  have ha : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
   obtain ⟨hP, E⟩ := kernel_balance_one h h3pf (by norm_num) hsimple
-  have hD : n.factorization 2 % (2 * 3832) = 3832 := by
-    rw [ha]
-    exact hcls
-  exact OMA.Helpers.k_d3832 hP E (two_pow_add_one_dvd_of_odd_mul (d := 3832) hD)
+  exact k hP E (two_pow_add_one_dvd_of_odd_mul (d := d) (by rwa [Nat.factorization_def n Nat.prime_two]))
 
-end Child4
-
+end OMA.Helpers
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R3.H1 :=
   OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H1_R1_H2_R1_H2_R2_H4_R1_H4_R3_H1_R1.main
-    Child1.child1_solution Child2.child2_solution Child3.child3_solution Child4.child4_solution
+    (OMA.Helpers.red OMA.Helpers.k_d3544) (OMA.Helpers.red OMA.Helpers.k_d3592) (OMA.Helpers.red OMA.Helpers.k_d3704) (OMA.Helpers.red OMA.Helpers.k_d3832)
