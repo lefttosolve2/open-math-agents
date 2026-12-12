@@ -1,133 +1,115 @@
 import OMAReductions.R_oeis_a288530_R1
 
--- Step oeis-a288530.R1.H2: T(n, n) = n. Term tri n + j (tri n = n(n+1)/2, j ≤ n) sits at cell
--- (n, n - j). When (n, n) is filled, the earlier cells are (m, m - j) with m < n, and the only ones on
--- a line through (n, n) are the diagonal cells (m, m), m < n, carrying T(m, m) = m by induction; so
--- T(n, n) = mex {0, ..., n - 1} = n.
-
-namespace OMA.A288530
+-- Step oeis-a288530.R1.H2: hypothesis H2 of reduction oeis-a288530.R1
+-- Credit: @manolosake
+-- H2 := ∀ n : ℕ, T n n = n
 
 open OMA.S_oeis_a288530
 
-def tri (n : ℕ) : ℕ := n * (n + 1) / 2
+private def tri (n : ℕ) : ℕ := n * (n + 1) / 2
 
-lemma tri_succ (n : ℕ) : tri (n + 1) = tri n + (n + 1) := by
+private lemma tri_step (n : ℕ) : tri (n+1) = tri n + n + 1 := by
+  have h : (n+1)*(n+1+1) = n*(n+1) + 2*(n+1) := by ring
   unfold tri
-  have h : (n + 1) * (n + 1 + 1) = n * (n + 1) + (n + 1) * 2 := by ring
-  rw [h, Nat.add_mul_div_right _ _ (by norm_num : 0 < 2)]
-
-lemma tri_mono {m n : ℕ} (h : m ≤ n) : tri m ≤ tri n := by
-  unfold tri
-  exact Nat.div_le_div_right (Nat.mul_le_mul h (by omega))
-
-lemma tri_lt {m n : ℕ} (h : m < n) : tri m < tri n := by
-  have h1 := tri_mono (show m + 1 ≤ n by omega)
-  rw [tri_succ] at h1
+  rw [h]
   omega
 
-lemma pos_succ (t : ℕ) : pos (t + 1) =
-    if 0 < (pos t).2 then ((pos t).1, (pos t).2 - 1) else ((pos t).1 + 1, (pos t).1 + 1) := rfl
+private lemma tri_inc : StrictMono tri := by
+  apply strictMono_nat_of_lt_succ
+  intro n
+  rw [tri_step]
+  omega
 
-lemma pos_row (n : ℕ) : ∀ j ≤ n, pos (tri n + j) = (n, n - j) := by
-  induction n with
-  | zero =>
-    intro j hj
-    obtain rfl : j = 0 := by omega
-    rfl
-  | succ n ih =>
-    have h0 : pos (tri (n + 1)) = (n + 1, n + 1) := by
-      rw [tri_succ, show tri n + (n + 1) = (tri n + n) + 1 by ring, pos_succ, ih n le_rfl]
-      simp
-    intro j hj
-    induction j with
-    | zero => simpa using h0
-    | succ j ihj =>
-      have hprev := ihj (by omega)
-      rw [show tri (n + 1) + (j + 1) = (tri (n + 1) + j) + 1 by ring, pos_succ, hprev]
-      simp only
-      rw [if_pos (by omega)]
-      congr 1
-
-lemma decomp (s : ℕ) : ∃ m j, j ≤ m ∧ s = tri m + j := by
-  induction s with
-  | zero => exact ⟨0, 0, le_rfl, rfl⟩
-  | succ s ih =>
-    obtain ⟨m, j, hj, rfl⟩ := ih
-    rcases Nat.lt_or_ge j m with h | h
-    · exact ⟨m, j + 1, h, by ring⟩
-    · refine ⟨m + 1, 0, Nat.zero_le _, ?_⟩
-      rw [tri_succ]
+private lemma clock_cell (i : ℕ) :
+    (pos i).2 ≤ (pos i).1 ∧ i + (pos i).2 = tri (pos i).1 + (pos i).1 := by
+  induction i with
+  | zero => simp [pos, tri]
+  | succ i ih =>
+    rw [pos]
+    split
+    · simp only
+      omega
+    · simp only [tri_step]
       omega
 
-lemma mem_terms (t : ℕ) (e : (ℕ × ℕ) × ℕ) : e ∈ terms t ↔ ∃ s < t, e = (pos s, a s) := by
+private lemma cell_at (n k : ℕ) (hk : k ≤ n) :
+    pos (tri n + (n-k)) = (n,k) := by
+  let i := tri n + (n-k)
+  have h := clock_cell i
+  have e : (pos i).1 = n := by
+    rcases lt_trichotomy (pos i).1 n with hr | hr | hr
+    · have hle := tri_inc.monotone (Nat.succ_le_of_lt hr)
+      rw [tri_step] at hle
+      omega
+    · exact hr
+    · have hle := tri_inc.monotone (Nat.succ_le_of_lt hr)
+      rw [tri_step] at hle
+      omega
+  rw [e] at h
+  exact Prod.ext e (show (pos i).2 = k by omega)
+
+private lemma earlier (t : ℕ) (e : (ℕ × ℕ) × ℕ) :
+    e ∈ terms t ↔ ∃ i < t, e = (pos i,a i) := by
   induction t with
   | zero => simp [terms]
   | succ t ih =>
-    rw [show terms (t + 1) = (pos t, a t) :: terms t from rfl, List.mem_cons, ih]
+    change e ∈ (pos t, a t) :: terms t ↔ _
+    rw [List.mem_cons, ih]
     constructor
-    · rintro (h | ⟨s, hs, h⟩)
-      · exact ⟨t, by omega, h⟩
-      · exact ⟨s, by omega, h⟩
-    · rintro ⟨s, hs, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hs with hlt | heq
-      · exact Or.inr ⟨s, hlt, h⟩
-      · subst heq
-        exact Or.inl h
+    · rintro (he | ⟨i, hi, he⟩)
+      · exact ⟨t, by omega, he⟩
+      · exact ⟨i, by omega, he⟩
+    · rintro ⟨i, hi, he⟩
+      by_cases h : i = t
+      · subst i; exact Or.inl he
+      · exact Or.inr ⟨i, by omega, he⟩
 
-lemma mex_range (n : ℕ) : mex (Finset.range n) = n := by
-  unfold mex
-  rw [Nat.find_eq_iff]
-  simp
+private def excluded (t : ℕ) : Finset ℕ :=
+  ((terms t |>.filter fun e => onLine e.1 (pos t)).map Prod.snd).toFinset
 
-lemma T_diag_eq (m : ℕ) : T m m = a (tri m) := by
-  simp [T, tri]
+private lemma excluded_iff (t v : ℕ) :
+    v ∈ excluded t ↔ ∃ i < t, onLine (pos i) (pos t) ∧ a i = v := by
+  simp only [excluded, List.mem_toFinset, List.mem_map, List.mem_filter, earlier,
+    decide_eq_true_eq]
+  constructor
+  · rintro ⟨e, ⟨⟨i, hi, rfl⟩, hl⟩, hv⟩
+    exact ⟨i, hi, hl, hv⟩
+  · rintro ⟨i, hi, hl, hv⟩
+    exact ⟨(pos i, a i), ⟨⟨i, hi, rfl⟩, hl⟩, hv⟩
 
-lemma diag (n : ℕ) : T n n = n := by
+private lemma fresh_at (t : ℕ) : a t ∉ excluded t :=
+  Nat.find_spec (Infinite.exists_notMem_finset (excluded t))
+
+private lemma place (t v : ℕ) (h : v ∉ excluded t) (lo : ∀ w < v, w ∈ excluded t) :
+    a t = v := by
+  have le : a t ≤ v := Nat.find_min' (Infinite.exists_notMem_finset (excluded t)) h
+  exact le.antisymm (le_of_not_gt fun lt => fresh_at t (lo _ lt))
+
+private lemma border (n : ℕ) : a (tri n) = n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
-    rw [T_diag_eq]
-    show next (terms (tri n)) (pos (tri n)) = n
-    have hp : pos (tri n) = (n, n) := by simpa using pos_row n 0 (Nat.zero_le _)
-    rw [hp]
-    unfold next
-    have hset : (((terms (tri n)).filter fun e => decide (onLine e.1 (n, n))).map
-        Prod.snd).toFinset = Finset.range n := by
-      ext x
-      rw [List.mem_toFinset, List.mem_map, Finset.mem_range]
-      constructor
-      · rintro ⟨e, he, rfl⟩
-        rw [List.mem_filter, mem_terms, decide_eq_true_eq] at he
-        obtain ⟨⟨s, hs, rfl⟩, hon⟩ := he
-        obtain ⟨m, j, hj, rfl⟩ := decomp s
-        have hmn : m < n := by
-          by_contra hc
-          push_neg at hc
-          have := tri_mono hc
-          omega
-        rw [pos_row m j hj] at hon
-        simp only [onLine] at hon
-        have hj0 : j = 0 := by omega
-        subst hj0
-        have hm := ih m hmn
-        rw [T_diag_eq] at hm
-        show a (tri m + 0) < n
-        rw [add_zero, hm]
-        exact hmn
-      · intro hx
-        refine ⟨(pos (tri x), a (tri x)), ?_, ?_⟩
-        · rw [List.mem_filter, mem_terms, decide_eq_true_eq]
-          refine ⟨⟨tri x, tri_lt hx, rfl⟩, ?_⟩
-          have hpx : pos (tri x) = (x, x) := by simpa using pos_row x 0 (Nat.zero_le _)
-          rw [hpx]
-          simp only [onLine]
-          omega
-        · have hx' := ih x hx
-          rw [T_diag_eq] at hx'
-          exact hx'
-    rw [hset, mex_range]
-
-end OMA.A288530
+    have pn : pos (tri n) = (n,n) := by simpa using cell_at n n le_rfl
+    apply place
+    · intro hv
+      obtain ⟨i, hi, hl, he⟩ := (excluded_iff _ _).mp hv
+      have hc := clock_cell i
+      have hr : (pos i).1 < n := by
+        apply lt_of_not_ge
+        intro h
+        have := tri_inc.monotone h
+        omega
+      rw [pn] at hl
+      simp only [onLine] at hl
+      have eq : i = tri (pos i).1 := by omega
+      have hv' := ih _ hr
+      rw [← eq] at hv'
+      omega
+    · intro w hw
+      refine (excluded_iff _ _).mpr ⟨tri w, tri_inc hw, ?_, ih w hw⟩
+      have pw : pos (tri w) = (w,w) := by simpa using cell_at w w le_rfl
+      rw [pn, pw]
+      simp [onLine, Nat.add_comm]
 
 theorem OMA.solution : OMA.R_oeis_a288530_R1.H2 := by
-  unfold OMA.R_oeis_a288530_R1.H2
-  exact OMA.A288530.diag
+  intro n
+  simpa only [T, Nat.sub_self, Nat.add_zero, tri] using border n
