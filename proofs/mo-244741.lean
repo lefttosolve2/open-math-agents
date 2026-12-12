@@ -13,10 +13,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_244741.main := by
       Subtype.val_injective
   let φ : SL2Z →* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3) :=
     Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod 3))
-  have h2 : φ.ker.FiniteIndex := by
-    first
-      | exact inferInstance
-      | exact ⟨by rw [Subgroup.index_ker]; exact Nat.card_pos.ne'⟩
+  have h2 : φ.ker.FiniteIndex := inferInstance
   have hn : (-1 : SL2Z) ∉ φ.ker := by
     intro h
     rw [MonoidHom.mem_ker] at h
@@ -35,10 +32,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_244741.main := by
   refine ⟨φ.ker ⊔ Subgroup.center SL2Z, φ.ker, Subgroup.finiteIndex_of_le le_sup_left, h2, ?_,
     hm, hn, ?_⟩
   · rw [Subgroup.map_sup]
-    have hb : (Subgroup.center SL2Z).map (QuotientGroup.mk' (Subgroup.center SL2Z)) = ⊥ := by
-      first
-        | exact QuotientGroup.map_mk'_self _
-        | exact (Subgroup.map_eq_bot_iff _).mpr (by rw [QuotientGroup.ker_mk'])
+    have hb : (Subgroup.center SL2Z).map (QuotientGroup.mk' (Subgroup.center SL2Z)) = ⊥ :=
+      QuotientGroup.map_mk'_self _
     rw [hb, sup_bot_eq]
   · intro g h
     have hmem : (-1 : SL2Z) ∈ (φ.ker ⊔ Subgroup.center SL2Z).map (MulAut.conj g).toMonoidHom := by
