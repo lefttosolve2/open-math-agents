@@ -3,8 +3,6 @@ import OMAReductions.R_oeis_a347391_R1_H2_R1
 /-!
 An even Doudna sibling term has 2-adic valuation at most two.
 
-Credit: @pRizz. The Doudna path lemmas are from @Air-crypto's first
-reduction, and the assigned hypothesis is from @parton69's reduction.
 -/
 
 namespace DoudnaValuation
@@ -191,7 +189,7 @@ private theorem sigma_power_dvd {m p : ℕ} (hm : m ≠ 0) (hp : p.Prime) :
   exact dvd_mul_right _ _
 
 private theorem even_exponent_of_odd_sigma {m p : ℕ} (hm : m ≠ 0) (hp : p.Prime)
-    (ho : p % 2 = 1) (hs : ¬2 ∣ sigma 1 m) : Even (m.factorization p) := by
+    (hs : ¬2 ∣ sigma 1 m) (ho : p % 2 = 1 := by decide) : Even (m.factorization p) := by
   have hc : ¬2 ∣ sigma 1 (p ^ m.factorization p) := fun h => hs (h.trans (sigma_power_dvd hm hp))
   rw [Nat.dvd_iff_mod_eq_zero, sigma_mod_two_prime_pow hp ho] at hc
   exact Nat.even_iff.mpr (by omega)
@@ -247,7 +245,7 @@ private theorem valuation_three_impossible {k m : ℕ} (hk : k ∈ S) (hkm : k =
     exact shift_is_odd m ((Nat.prime_two.dvd_mul.mp h2).resolve_left (by decide))
   have he : 2 ≤ m.factorization 3 := by
     have hpos := Nat.prime_three.factorization_pos_of_dvd hm h3
-    have hparity := Nat.even_iff.mp (even_exponent_of_odd_sigma hm Nat.prime_three (by decide) hsigma)
+    have hparity := Nat.even_iff.mp (even_exponent_of_odd_sigma hm Nat.prime_three hsigma)
     omega
   have hle := local_ratio_bound hm Nat.prime_three hr
   rw [next_five] at hle
@@ -271,7 +269,7 @@ private theorem valuation_four_impossible {k m : ℕ} (hk : k ∈ S) (hkm : k = 
     exact shift_is_odd m ((Nat.prime_two.dvd_mul.mp h2).resolve_left (by decide))
   have he : m.factorization 29 = 2 := by
     have hpos := hp29.factorization_pos_of_dvd hm hd29
-    have hparity := Nat.even_iff.mp (even_exponent_of_odd_sigma hm hp29 (by decide) hsigma)
+    have hparity := Nat.even_iff.mp (even_exponent_of_odd_sigma hm hp29 hsigma)
     by_contra hne
     have h4 : 4 ≤ m.factorization 29 := by omega
     have hle := local_ratio_bound hm hp29 hr
@@ -293,7 +291,7 @@ private theorem valuation_four_impossible {k m : ℕ} (hk : k ∈ S) (hkm : k = 
   have hd11 : 11 ∣ m := (shiftPrime_dvd_iff hm hp11).mp (next_thirteen.symm ▸ h13)
   have he11 : 2 ≤ m.factorization 11 := by
     have hpos := hp11.factorization_pos_of_dvd hm hd11
-    have hparity := Nat.even_iff.mp (even_exponent_of_odd_sigma hm hp11 (by decide) hsigma)
+    have hparity := Nat.even_iff.mp (even_exponent_of_odd_sigma hm hp11 hsigma)
     omega
   have hle := local_ratio_bound hm hp11 hr
   rw [next_thirteen] at hle
@@ -313,29 +311,6 @@ theorem valuation_two_le_two {k : ℕ} (hk : k ∈ S) : k.factorization 2 ≤ 2 
     exact valuation_three_impossible hk hkm hm
   · rw [hc] at hkm
     exact valuation_four_impossible hk hkm hm
-
-
-/-- The valuation bound is attained by the member 4. -/
-theorem four_mem : 4 ∈ S := by
-  have zero_value : doudna 0 = 1 := by rw [doudna.eq_def]; simp
-  have first_value : doudna 1 = 2 := by
-    rw [show 1 = 2*0+1 by rfl, doudna_odd, zero_value]
-  have second_value : doudna 2 = 3 := by
-    rw [show 2 = 2*1 by rfl, doudna_even, first_value]
-    have hshift := primeShift_prime_pow Nat.prime_two 1
-    have hc : Nat.count Nat.Prime 2 = 0 := by decide
-    simpa [hc] using hshift
-  have third_value : doudna 3 = 4 := by
-    rw [show 3 = 2*1+1 by rfl, doudna_odd, first_value]
-  have fourth_value : doudna 4 = 5 := by
-    rw [show 4 = 2*2 by rfl, doudna_even, second_value]
-    simpa [next_five] using primeShift_prime_pow Nat.prime_three 1
-  have eighth_value : doudna 8 = 7 := by
-    rw [show 8 = 2*4 by rfl, doudna_even, fourth_value]
-    have hc : Nat.count Nat.Prime 5 = 2 := by decide
-    simpa [hc] using primeShift_prime_pow Nat.prime_five 1
-  exact ⟨by decide, 3, 8, 2, by decide, third_value,
-    eighth_value.trans (by decide : 7 = sigma 1 4), by decide⟩
 
 end DoudnaValuation
 

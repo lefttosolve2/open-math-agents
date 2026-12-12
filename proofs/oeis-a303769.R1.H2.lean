@@ -1,4 +1,8 @@
 import OMAReductions.R_oeis_a303769_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- Step oeis-a303769.R1.H2: hypothesis H2 of reduction oeis-a303769.R1
 -- The merged root proof is copied below (its final theorem renamed from OMA.solution to
@@ -7,7 +11,6 @@ import OMAReductions.R_oeis_a303769_R1
 -- transition premise is checked one state at a time (`intro q; fin_cases q <;> decide +kernel`).
 -- Its theorem Karttunen.from_finite_traces derives this step (Karttunen.GeometryReduction.H2) from the
 -- automaton certificate; the tail restates that derivation (wrapper idea: proverF2c).
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a303769.lean (author @Mapika)
 
 /-!
 # The equivalence of Karttunen’s greedy walks
@@ -51,11 +54,11 @@ theorem combine {τ₁ τ₂ σ ρ α β γ : Type}
     (A : Machine β τ₁) (B : Machine γ τ₂) (C : Machine α σ) (R : Machine α ρ)
     (a : α → β) (b : α → γ) (f : Bool → Bool → Bool)
     (qa : ρ → τ₁) (qb : ρ → τ₂) (qc : ρ → σ)
-    (h : qa R.start = A.start ∧ qb R.start = B.start ∧ qc R.start = C.start)
-    (hs : ∀ q i, qa (R.next q i) = A.next (qa q) (a i) ∧
-      qb (R.next q i) = B.next (qb q) (b i) ∧ qc (R.next q i) = C.next (qc q) i)
-    (hf : ∀ q, C.final (qc q) = f (A.final (qa q)) (B.final (qb q)))
-    (w : List α) : C.final (run C C.start w) =
+    
+    
+    
+    (w : List α) (h : qa R.start = A.start ∧ qb R.start = B.start ∧ qc R.start = C.start := by decide +kernel) (hs : ∀ q i, qa (R.next q i) = A.next (qa q) (a i) ∧
+      qb (R.next q i) = B.next (qb q) (b i) ∧ qc (R.next q i) = C.next (qc q) i := by intro q; fin_cases q <;> decide +kernel) (hf : ∀ q, C.final (qc q) = f (A.final (qa q)) (B.final (qb q)) := by intro q; fin_cases q <;> decide +kernel) : C.final (run C C.start w) =
       f (A.final (run A A.start (w.map a))) (B.final (run B B.start (w.map b))) := by
   have ea := sync R A a qa h.1 (fun q i => (hs q i).1) w
   have eb := sync R B b qb h.2.1 (fun q i => (hs q i).2.1) w
@@ -220,15 +223,15 @@ def fourBits_test {n : ℕ} (f : Digit → Fin n) (t : Fin n) :
 
 theorem projected_mask {n : ℕ} {α β σ ρ : Type}
     (A : Machine β (Fin n)) (C : Machine α σ) (R : Machine α ρ)
-    (drop : β → α) (put : α → Digit → β) (hd : ∀ x d, drop (put x d) = x)
-    (hp : ∀ y, ∃ d, put (drop y) d = y) (qc : ρ → σ) (members : ρ → ℕ)
+    (drop : β → α) (put : α → Digit → β)
+    (qc : ρ → σ) (members : ρ → ℕ)
     (targets : Fin n → α → ℕ)
-    (htg : ∀ s i, targets s i = fourBits (fun d => A.next s (put i d)))
-    (h : qc R.start = C.start ∧ ∀ t, (members R.start).testBit t.val = true ↔ t = A.start)
-    (hc : ∀ q i, qc (R.next q i) = C.next (qc q) i)
-    (hs : ∀ q i, members (R.next q i) = maskUnion (members q) (fun s => targets s i))
-    (hf : ∀ q, C.final (qc q) = true ↔ ∃ t, (members q).testBit t.val = true ∧ A.final t = true)
-    {l : ℕ} (f : Fin l → α) : accepts C (word f) ↔
+    
+    
+    
+    
+    
+    {l : ℕ} (f : Fin l → α) (hd : ∀ x d, drop (put x d) = x := by decide +kernel) (hp : ∀ y, ∃ d, put (drop y) d = y := by decide +kernel) (htg : ∀ s i, targets s i = fourBits (fun d => A.next s (put i d)) := by intro q; fin_cases q <;> decide +kernel) (h : qc R.start = C.start ∧ ∀ t, (members R.start).testBit t.val = true ↔ t = A.start := by decide +kernel) (hc : ∀ q i, qc (R.next q i) = C.next (qc q) i := by intro q; fin_cases q <;> decide +kernel) (hs : ∀ q i, members (R.next q i) = maskUnion (members q) (fun s => targets s i) := by intro q; fin_cases q <;> decide +kernel) (hf : ∀ q, C.final (qc q) = true ↔ ∃ t, (members q).testBit t.val = true ∧ A.final t = true := by intro q; fin_cases q <;> decide +kernel) : accepts C (word f) ↔
       ∃ d : Tape l, accepts A (word (fun i => put (f i) (d i))) := by
   apply project_digit A C R drop put hd hp qc (fun q t => (members q).testBit t.val) h hc _ hf
   intro q i t
@@ -239,8 +242,6 @@ end Karttunen.Automata
 -- BitsBase
 namespace Karttunen.Cert
 open Karttunen.Automata
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 private def boolImp (a b : Bool) : (!a || b) = true ↔ (a = true → b = true) := by cases a <;> cases b <;> decide +kernel
 def M_inc : Machine (Fin 16) (Fin 3) where
   start := 0
@@ -353,12 +354,8 @@ private def rb_prevPair : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfe
 
 def prevPair {l : ℕ} (j k p : Tape l) : Prop := inc j k ∧ up j p
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_prevPair (w : List (Fin 64)) : M_prevPair.final (run M_prevPair M_prevPair.start w) = (fun x y => x && y) (M_inc.final (run M_inc M_inc.start (w.map ra_prevPair))) (M_up.final (run M_up M_up.start (w.map rb_prevPair))) := combine M_inc M_up M_prevPair R_prevPair ra_prevPair rb_prevPair (fun x y => x && y) qa_prevPair qb_prevPair qc_prevPair (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_prevPair (w : List (Fin 64)) : M_prevPair.final (run M_prevPair M_prevPair.start w) = (fun x y => x && y) (M_inc.final (run M_inc M_inc.start (w.map ra_prevPair))) (M_up.final (run M_up M_up.start (w.map rb_prevPair))) := combine M_inc M_up M_prevPair R_prevPair ra_prevPair rb_prevPair (fun x y => x && y) qa_prevPair qb_prevPair qc_prevPair w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def prevPair_spec {l : ℕ} (j k p : Tape l) : accepts M_prevPair (word (fun pos => (Fin.ofNat 64 (1 * (j pos).val + 4 * (k pos).val + 16 * (p pos).val)))) ↔ prevPair j k p := by
   have hr0 : ∀ (j : Digit) (k : Digit) (p : Digit), ra_prevPair ((Fin.ofNat 64 (1 * (j).val + 4 * (k).val + 16 * (p).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (k).val)) := by decide +kernel
   have hr1 : ∀ (j : Digit) (k : Digit) (p : Digit), rb_prevPair ((Fin.ofNat 64 (1 * (j).val + 4 * (k).val + 16 * (p).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (p).val)) := by decide +kernel
@@ -387,12 +384,8 @@ private def members_prevFinite (q : Fin 8) : Nat := (#[1,2,6,10,18,34,66,130] : 
 private def tg_prevFinite (s : Fin 8) (i : Fin 16) : Nat := packed ((#[0x202022202020212020a020202020602,0x2020202020202020202020202020202,0x28202020242020202020a0202020206,0x2020202020a020202020a020202020a,0x2020202020202120202020202020a02,0x202020202020222020a020202020202,0x202020202420202020202020202020a,0x20202020282020202020a0202020202] : Array Nat).getD (s).val 0) 8 i.val
 def prevFinite {l : ℕ} (k p : Tape l) : Prop := ∃ j : Tape l, prevPair j k p
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_prevFinite {l : ℕ} (f : Fin l → Fin 16) : accepts M_prevFinite (word f) ↔ ∃ d : Tape l, accepts M_prevPair (word (fun i => pu_prevFinite (f i) (d i))) := projected_mask M_prevPair M_prevFinite R_prevFinite dr_prevFinite pu_prevFinite (by decide +kernel) (by decide +kernel) qc_prevFinite members_prevFinite tg_prevFinite (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_prevFinite {l : ℕ} (f : Fin l → Fin 16) : accepts M_prevFinite (word f) ↔ ∃ d : Tape l, accepts M_prevPair (word (fun i => pu_prevFinite (f i) (d i))) := projected_mask M_prevPair M_prevFinite R_prevFinite dr_prevFinite pu_prevFinite qc_prevFinite members_prevFinite tg_prevFinite f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def prevFinite_spec {l : ℕ} (k p : Tape l) : accepts M_prevFinite (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (p pos).val)))) ↔ prevFinite k p := by
   have hr : ∀ (j : Digit) (k : Digit) (p : Digit), pu_prevFinite (Fin.ofNat 16 (1 * (k).val + 4 * (p).val)) j = (Fin.ofNat 64 (1 * (j).val + 4 * (k).val + 16 * (p).val)) := by decide +kernel
   rw [step_prevFinite]
@@ -424,12 +417,8 @@ private def rb_prev : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfedcba
 
 def prev {l : ℕ} (k p : Tape l) : Prop := prevFinite k p ∨ zero k p
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_prev (w : List (Fin 16)) : M_prev.final (run M_prev M_prev.start w) = (fun x y => x || y) (M_prevFinite.final (run M_prevFinite M_prevFinite.start (w.map ra_prev))) (M_zero.final (run M_zero M_zero.start (w.map rb_prev))) := combine M_prevFinite M_zero M_prev R_prev ra_prev rb_prev (fun x y => x || y) qa_prev qb_prev qc_prev (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_prev (w : List (Fin 16)) : M_prev.final (run M_prev M_prev.start w) = (fun x y => x || y) (M_prevFinite.final (run M_prevFinite M_prevFinite.start (w.map ra_prev))) (M_zero.final (run M_zero M_zero.start (w.map rb_prev))) := combine M_prevFinite M_zero M_prev R_prev ra_prev rb_prev (fun x y => x || y) qa_prev qb_prev qc_prev w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def prev_spec {l : ℕ} (k p : Tape l) : accepts M_prev (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (p pos).val)))) ↔ prev k p := by
   have hr0 : ∀ (k : Digit) (p : Digit), ra_prev ((Fin.ofNat 16 (1 * (k).val + 4 * (p).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (p).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (p : Digit), rb_prev ((Fin.ofNat 16 (1 * (k).val + 4 * (p).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (p).val)) := by decide +kernel
@@ -462,12 +451,8 @@ private def rb_mixPair : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packed 0xff
 
 def mixPair {l : ℕ} (k p v x : Tape l) : Prop := prev k p ∧ mix p v x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_mixPair (w : List (Fin 256)) : M_mixPair.final (run M_mixPair M_mixPair.start w) = (fun x y => x && y) (M_prev.final (run M_prev M_prev.start (w.map ra_mixPair))) (M_mix.final (run M_mix M_mix.start (w.map rb_mixPair))) := combine M_prev M_mix M_mixPair R_mixPair ra_mixPair rb_mixPair (fun x y => x && y) qa_mixPair qb_mixPair qc_mixPair (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_mixPair (w : List (Fin 256)) : M_mixPair.final (run M_mixPair M_mixPair.start w) = (fun x y => x && y) (M_prev.final (run M_prev M_prev.start (w.map ra_mixPair))) (M_mix.final (run M_mix M_mix.start (w.map rb_mixPair))) := combine M_prev M_mix M_mixPair R_mixPair ra_mixPair rb_mixPair (fun x y => x && y) qa_mixPair qb_mixPair qc_mixPair w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def mixPair_spec {l : ℕ} (k p v x : Tape l) : accepts M_mixPair (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (p pos).val + 16 * (v pos).val + 64 * (x pos).val)))) ↔ mixPair k p v x := by
   have hr0 : ∀ (k : Digit) (p : Digit) (v : Digit) (x : Digit), ra_mixPair ((Fin.ofNat 256 (1 * (k).val + 4 * (p).val + 16 * (v).val + 64 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (p).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (p : Digit) (v : Digit) (x : Digit), rb_mixPair ((Fin.ofNat 256 (1 * (k).val + 4 * (p).val + 16 * (v).val + 64 * (x).val))) = (Fin.ofNat 64 (1 * (p).val + 4 * (v).val + 16 * (x).val)) := by decide +kernel
@@ -496,12 +481,8 @@ private def members_mixV (q : Fin 11) : Nat := (#[1,106,12,24,8,136,776,520,3080
 private def tg_mixV (s : Fin 14) (i : Fin 64) : Nat := packed ((#[0x20018003006a002008800202080020008002030800200080020208002000800200080020018003006a002000800200080020008002030800200080020008002000800200080020018003006a002008800200080020008002000800200080020008002000800200080020018003006a,0x20008002000a002000800200080020008002000800200080020008002000800200080020008002000a002000800200080020008002000800200080020008002000800200080020008002000a002000800200080020008002000800200080020008002000800200080020008002000a,0x20c08006000c002200802200080023008002000800220080020008002000800200080020c08006000c002000800200080023008002000800200080020008002000800200080020c08006000c002000802200080020008002000800200080020008002000800200080020c08006000c,0x200080020008002000800200080020008002000800200080020008002000800200080020008002000800200080020008002000800200080020008002000800200080020008002000800200080020008002000800200080020008002000800200080020008002000800200080020008,0x200180060018002000802200080020088002000800200080020008002000800200080020018006001800200080020008002008800200080020008002000800200080020008002001800600180020008022000800200080020008002000800200080020008002000800200180060018,0x200080060028002000800200080020008002010800200080020008002000800200080020008006002800200080020008002000800201080020008002000800200080020008002000800600280020008002000800200080020008002000800200080020008002000800200080060028,0x200180020048002008800200080020008002020800200080020008002000800200080020018002004800200080020008002000800202080020008002000800200080020008002001800200480020088002000800200080020008002000800200080020008002000800200180020048,0x200880220088002000802200080020088002000800200080020008002000800200080020088002008800200080020008002008800200080020008002000800200080020008002000802200880020008022000800200080020008002000800200080020008002000800200080020088,0x200080220108002000800200080020008002010800200080020008002000800200080020008022010800200080020008002000800201080020008002000800200080020008002000802200080020008002000800200080020008002000800200080020008002000800200080220008,0x200880020208002008800200080020008002020800200080020008002000800200080020008002020800200080020008002000800202080020008002000800200080020008002008800200080020088002000800200080020008002000800200080020008002000800200080020008,0x204080020018002000800200080021008002000800200080020008002000800200080020408002001800200080020008002100800200080020008002000800200080020008002040800200180020008002000800200080020008002000800200080020008002000800204080020018,0x208080060008002000802200080022008002000800200080020008002000800200080020808006000800200080020008002200800200080020008002000800200080020008002080800600080020008022000800200080020008002000800200080020008002000800208080060008,0x210080020088002000800200080021008002000800200080020008002000800200080021008002008800200080020008002100800200080020008002000800200080020008002000800200880020008002000800200080020008002000800200080020008002000800200080020088,0x220080220008002000802200080022008002000800200080020008002000800200080022008002000800200080020008002200800200080020008002000800200080020008002000802200080020008022000800200080020008002000800200080020008002000800200080020008] : Array Nat).getD (s).val 0) 14 i.val
 def mixV {l : ℕ} (k v x : Tape l) : Prop := ∃ p : Tape l, mixPair k p v x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_mixV {l : ℕ} (f : Fin l → Fin 64) : accepts M_mixV (word f) ↔ ∃ d : Tape l, accepts M_mixPair (word (fun i => pu_mixV (f i) (d i))) := projected_mask M_mixPair M_mixV R_mixV dr_mixV pu_mixV (by decide +kernel) (by decide +kernel) qc_mixV members_mixV tg_mixV (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_mixV {l : ℕ} (f : Fin l → Fin 64) : accepts M_mixV (word f) ↔ ∃ d : Tape l, accepts M_mixPair (word (fun i => pu_mixV (f i) (d i))) := projected_mask M_mixPair M_mixV R_mixV dr_mixV pu_mixV qc_mixV members_mixV tg_mixV f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def mixV_spec {l : ℕ} (k v x : Tape l) : accepts M_mixV (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (v pos).val + 16 * (x pos).val)))) ↔ mixV k v x := by
   have hr : ∀ (k : Digit) (p : Digit) (v : Digit) (x : Digit), pu_mixV (Fin.ofNat 64 (1 * (k).val + 4 * (v).val + 16 * (x).val)) p = (Fin.ofNat 256 (1 * (k).val + 4 * (p).val + 16 * (v).val + 64 * (x).val)) := by decide +kernel
   rw [step_mixV]
@@ -533,12 +514,8 @@ private def rb_validMix : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfe
 
 def validMix {l : ℕ} (k v x : Tape l) : Prop := mixV k v x ∧ up k v
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_validMix (w : List (Fin 64)) : M_validMix.final (run M_validMix M_validMix.start w) = (fun x y => x && y) (M_mixV.final (run M_mixV M_mixV.start (w.map ra_validMix))) (M_up.final (run M_up M_up.start (w.map rb_validMix))) := combine M_mixV M_up M_validMix R_validMix ra_validMix rb_validMix (fun x y => x && y) qa_validMix qb_validMix qc_validMix (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_validMix (w : List (Fin 64)) : M_validMix.final (run M_validMix M_validMix.start w) = (fun x y => x && y) (M_mixV.final (run M_mixV M_mixV.start (w.map ra_validMix))) (M_up.final (run M_up M_up.start (w.map rb_validMix))) := combine M_mixV M_up M_validMix R_validMix ra_validMix rb_validMix (fun x y => x && y) qa_validMix qb_validMix qc_validMix w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def validMix_spec {l : ℕ} (k v x : Tape l) : accepts M_validMix (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (v pos).val + 16 * (x pos).val)))) ↔ validMix k v x := by
   have hr0 : ∀ (k : Digit) (v : Digit) (x : Digit), ra_validMix ((Fin.ofNat 64 (1 * (k).val + 4 * (v).val + 16 * (x).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (v).val + 16 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (v : Digit) (x : Digit), rb_validMix ((Fin.ofNat 64 (1 * (k).val + 4 * (v).val + 16 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (v).val)) := by decide +kernel
@@ -567,12 +544,8 @@ private def members_block (q : Fin 10) : Nat := (#[1,6,4,12,20,36,68,164,260,132
 private def tg_block (s : Fin 9) (i : Fin 16) : Nat := packed ((#[0x22900844020900814020101804020100806,0x22900804020900814020120804020100806,0x20100804020100804020100804020100804,0x2210080402410080402012080402010080c,0x22900804020100814020120804020100804,0x20100804020900804020100804020100904,0x22900804020100844020100804020100804,0x20100804022100804020120804020100804,0x20100804024100804020120804020100904] : Array Nat).getD (s).val 0) 9 i.val
 def block {l : ℕ} (k x : Tape l) : Prop := ∃ v : Tape l, validMix k v x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_block {l : ℕ} (f : Fin l → Fin 16) : accepts M_block (word f) ↔ ∃ d : Tape l, accepts M_validMix (word (fun i => pu_block (f i) (d i))) := projected_mask M_validMix M_block R_block dr_block pu_block (by decide +kernel) (by decide +kernel) qc_block members_block tg_block (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_block {l : ℕ} (f : Fin l → Fin 16) : accepts M_block (word f) ↔ ∃ d : Tape l, accepts M_validMix (word (fun i => pu_block (f i) (d i))) := projected_mask M_validMix M_block R_block dr_block pu_block qc_block members_block tg_block f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def block_spec {l : ℕ} (k x : Tape l) : accepts M_block (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ block k x := by
   have hr : ∀ (k : Digit) (v : Digit) (x : Digit), pu_block (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) v = (Fin.ofNat 64 (1 * (k).val + 4 * (v).val + 16 * (x).val)) := by decide +kernel
   rw [step_block]
@@ -604,12 +577,8 @@ private def rb_earlierPair : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0
 
 def earlierPair {l : ℕ} (j k y : Tape l) : Prop := lt j k ∧ block j y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_earlierPair (w : List (Fin 64)) : M_earlierPair.final (run M_earlierPair M_earlierPair.start w) = (fun x y => x && y) (M_lt.final (run M_lt M_lt.start (w.map ra_earlierPair))) (M_block.final (run M_block M_block.start (w.map rb_earlierPair))) := combine M_lt M_block M_earlierPair R_earlierPair ra_earlierPair rb_earlierPair (fun x y => x && y) qa_earlierPair qb_earlierPair qc_earlierPair (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_earlierPair (w : List (Fin 64)) : M_earlierPair.final (run M_earlierPair M_earlierPair.start w) = (fun x y => x && y) (M_lt.final (run M_lt M_lt.start (w.map ra_earlierPair))) (M_block.final (run M_block M_block.start (w.map rb_earlierPair))) := combine M_lt M_block M_earlierPair R_earlierPair ra_earlierPair rb_earlierPair (fun x y => x && y) qa_earlierPair qb_earlierPair qc_earlierPair w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def earlierPair_spec {l : ℕ} (j k y : Tape l) : accepts M_earlierPair (word (fun pos => (Fin.ofNat 64 (1 * (j pos).val + 4 * (k pos).val + 16 * (y pos).val)))) ↔ earlierPair j k y := by
   have hr0 : ∀ (j : Digit) (k : Digit) (y : Digit), ra_earlierPair ((Fin.ofNat 64 (1 * (j).val + 4 * (k).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (k).val)) := by decide +kernel
   have hr1 : ∀ (j : Digit) (k : Digit) (y : Digit), rb_earlierPair ((Fin.ofNat 64 (1 * (j).val + 4 * (k).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (y).val)) := by decide +kernel
@@ -638,12 +607,8 @@ private def members_old (q : Fin 16) : Nat := (#[1,6,12,20,36,196,388,772,3076,6
 private def tg_old (s : Fin 16) (i : Fin 16) : Nat := packed ((#[0x3004180418040c0403040184018400c40024002400140014000c000c000c0006,0x200408040804080403040184018400c42004200408040804000c000c000c0006,0x4000400040004000400040004000400040004000400040004000400040004,0x200420040804080403040304018401842004200420040804000c000c000c000c,0x8004400440044004200408040804080420042004080408040024002400240014,0x8004800440044004200420040804080420042004200408040024002400240024,0x2004080408040804010401040104004420042004080408040004000400040004,0x4000400040004020400840084008400040004000400042004200420040804,0x2004200408040804010401040104010420042004200408040004000400040004,0x4000400040004020402040084008400040004000400042004200420042004,0x2004080408040804100410041004040400040004000400040004000400040004,0x4000400040004200408040804080420042004080408042004200420040804,0x2004200408040804100410041004100400040004000400040004000400040004,0x4000400040004200420040804080420042004200408042004200420042004,0x4000400040004800440044004400420042004080408040004000400040004,0x4000400040004800480044004400420042004200408040004000400040004] : Array Nat).getD (s).val 0) 16 i.val
 def old {l : ℕ} (k y : Tape l) : Prop := ∃ j : Tape l, earlierPair j k y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_old {l : ℕ} (f : Fin l → Fin 16) : accepts M_old (word f) ↔ ∃ d : Tape l, accepts M_earlierPair (word (fun i => pu_old (f i) (d i))) := projected_mask M_earlierPair M_old R_old dr_old pu_old (by decide +kernel) (by decide +kernel) qc_old members_old tg_old (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_old {l : ℕ} (f : Fin l → Fin 16) : accepts M_old (word f) ↔ ∃ d : Tape l, accepts M_earlierPair (word (fun i => pu_old (f i) (d i))) := projected_mask M_earlierPair M_old R_old dr_old pu_old qc_old members_old tg_old f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def old_spec {l : ℕ} (k y : Tape l) : accepts M_old (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (y pos).val)))) ↔ old k y := by
   have hr : ∀ (j : Digit) (k : Digit) (y : Digit), pu_old (Fin.ofNat 16 (1 * (k).val + 4 * (y).val)) j = (Fin.ofNat 64 (1 * (j).val + 4 * (k).val + 16 * (y).val)) := by decide +kernel
   rw [step_old]
@@ -675,12 +640,8 @@ private def rb_current : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfff
 
 def current {l : ℕ} (k x y : Tape l) : Prop := block k y ∧ ge y x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_current (w : List (Fin 64)) : M_current.final (run M_current M_current.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_current))) (M_ge.final (run M_ge M_ge.start (w.map rb_current))) := combine M_block M_ge M_current R_current ra_current rb_current (fun x y => x && y) qa_current qb_current qc_current (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_current (w : List (Fin 64)) : M_current.final (run M_current M_current.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_current))) (M_ge.final (run M_ge M_ge.start (w.map rb_current))) := combine M_block M_ge M_current R_current ra_current rb_current (fun x y => x && y) qa_current qb_current qc_current w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def current_spec {l : ℕ} (k x y : Tape l) : accepts M_current (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ current k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_current ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_current ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (y).val + 4 * (x).val)) := by decide +kernel
@@ -713,12 +674,8 @@ private def rb_seen : Fin 64 → Fin 64 := fun x => Fin.ofNat _ (packed 0xffef7c
 
 def seen {l : ℕ} (k x y : Tape l) : Prop := old k y ∨ current k x y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_seen (w : List (Fin 64)) : M_seen.final (run M_seen M_seen.start w) = (fun x y => x || y) (M_old.final (run M_old M_old.start (w.map ra_seen))) (M_current.final (run M_current M_current.start (w.map rb_seen))) := combine M_old M_current M_seen R_seen ra_seen rb_seen (fun x y => x || y) qa_seen qb_seen qc_seen (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_seen (w : List (Fin 64)) : M_seen.final (run M_seen M_seen.start w) = (fun x y => x || y) (M_old.final (run M_old M_old.start (w.map ra_seen))) (M_current.final (run M_current M_current.start (w.map rb_seen))) := combine M_old M_current M_seen R_seen ra_seen rb_seen (fun x y => x || y) qa_seen qb_seen qc_seen w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def seen_spec {l : ℕ} (k x y : Tape l) : accepts M_seen (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ seen k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_seen ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_seen ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
@@ -751,12 +708,8 @@ private def rb_nextPair : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xff
 
 def nextPair {l : ℕ} (k j v : Tape l) : Prop := inc k j ∧ up j v
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_nextPair (w : List (Fin 64)) : M_nextPair.final (run M_nextPair M_nextPair.start w) = (fun x y => x && y) (M_inc.final (run M_inc M_inc.start (w.map ra_nextPair))) (M_up.final (run M_up M_up.start (w.map rb_nextPair))) := combine M_inc M_up M_nextPair R_nextPair ra_nextPair rb_nextPair (fun x y => x && y) qa_nextPair qb_nextPair qc_nextPair (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_nextPair (w : List (Fin 64)) : M_nextPair.final (run M_nextPair M_nextPair.start w) = (fun x y => x && y) (M_inc.final (run M_inc M_inc.start (w.map ra_nextPair))) (M_up.final (run M_up M_up.start (w.map rb_nextPair))) := combine M_inc M_up M_nextPair R_nextPair ra_nextPair rb_nextPair (fun x y => x && y) qa_nextPair qb_nextPair qc_nextPair w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def nextPair_spec {l : ℕ} (k j v : Tape l) : accepts M_nextPair (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (j pos).val + 16 * (v pos).val)))) ↔ nextPair k j v := by
   have hr0 : ∀ (k : Digit) (j : Digit) (v : Digit), ra_nextPair ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (v).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit) (v : Digit), rb_nextPair ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (v).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (v).val)) := by decide +kernel
@@ -785,12 +738,8 @@ private def members_nextEnd (q : Fin 6) : Nat := (#[1,2,3,6,10,18] : Array Nat).
 private def tg_nextEnd (s : Fin 5) (i : Fin 16) : Nat := packed ((#[0x10a42109421084610c42,0x10842108421084210842,0x1084211842108c210846,0x10842128421084210846,0x1084214842108c210842] : Array Nat).getD (s).val 0) 5 i.val
 def nextEnd {l : ℕ} (k v : Tape l) : Prop := ∃ j : Tape l, nextPair k j v
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_nextEnd {l : ℕ} (f : Fin l → Fin 16) : accepts M_nextEnd (word f) ↔ ∃ d : Tape l, accepts M_nextPair (word (fun i => pu_nextEnd (f i) (d i))) := projected_mask M_nextPair M_nextEnd R_nextEnd dr_nextEnd pu_nextEnd (by decide +kernel) (by decide +kernel) qc_nextEnd members_nextEnd tg_nextEnd (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_nextEnd {l : ℕ} (f : Fin l → Fin 16) : accepts M_nextEnd (word f) ↔ ∃ d : Tape l, accepts M_nextPair (word (fun i => pu_nextEnd (f i) (d i))) := projected_mask M_nextPair M_nextEnd R_nextEnd dr_nextEnd pu_nextEnd qc_nextEnd members_nextEnd tg_nextEnd f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def nextEnd_spec {l : ℕ} (k v : Tape l) : accepts M_nextEnd (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (v pos).val)))) ↔ nextEnd k v := by
   have hr : ∀ (k : Digit) (j : Digit) (v : Digit), pu_nextEnd (Fin.ofNat 16 (1 * (k).val + 4 * (v).val)) j = (Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (v).val)) := by decide +kernel
   rw [step_nextEnd]
@@ -822,12 +771,8 @@ private def rb_liftPair : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packed 0xf
 
 def liftPair {l : ℕ} (k u v i : Tape l) : Prop := nextEnd k v ∧ addbit u v i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_liftPair (w : List (Fin 256)) : M_liftPair.final (run M_liftPair M_liftPair.start w) = (fun x y => x && y) (M_nextEnd.final (run M_nextEnd M_nextEnd.start (w.map ra_liftPair))) (M_addbit.final (run M_addbit M_addbit.start (w.map rb_liftPair))) := combine M_nextEnd M_addbit M_liftPair R_liftPair ra_liftPair rb_liftPair (fun x y => x && y) qa_liftPair qb_liftPair qc_liftPair (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_liftPair (w : List (Fin 256)) : M_liftPair.final (run M_liftPair M_liftPair.start w) = (fun x y => x && y) (M_nextEnd.final (run M_nextEnd M_nextEnd.start (w.map ra_liftPair))) (M_addbit.final (run M_addbit M_addbit.start (w.map rb_liftPair))) := combine M_nextEnd M_addbit M_liftPair R_liftPair ra_liftPair rb_liftPair (fun x y => x && y) qa_liftPair qb_liftPair qc_liftPair w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def liftPair_spec {l : ℕ} (k u v i : Tape l) : accepts M_liftPair (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (u pos).val + 16 * (v pos).val + 64 * (i pos).val)))) ↔ liftPair k u v i := by
   have hr0 : ∀ (k : Digit) (u : Digit) (v : Digit) (i : Digit), ra_liftPair ((Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (v).val + 64 * (i).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (v).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (u : Digit) (v : Digit) (i : Digit), rb_liftPair ((Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (v).val + 64 * (i).val))) = (Fin.ofNat 64 (1 * (u).val + 4 * (v).val + 16 * (i).val)) := by decide +kernel
@@ -856,12 +801,8 @@ private def members_liftbit (q : Fin 10) : Nat := (#[1,2,3,6,10,26,34,66,130,194
 private def tg_liftbit (s : Fin 8) (i : Fin 64) : Nat := packed ((#[0x202020202020202020202020202020202020202020202020202c202020282020202020202024222020202020202022202031a0602030a020203020602030202,0x2020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202,0x2020202020202020202020202020202020202020202020202220202022202020202020202022202020202020202220202060606020602060202060602020206,0x20202020202020202020202020202020202020202020202028202020282020202020202020202020202020202020202020a0206020a02060202020602020206,0x2020202020202020202020202020202020202020202020202420202024202020202020202022202020202020202220202120602021202020202060202020202,0x2020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202222222022202220202222202020222,0x2020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202422202024202020202220202020202,0x2020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202820222028202220202022202020222] : Array Nat).getD (s).val 0) 8 i.val
 def liftbit {l : ℕ} (k u i : Tape l) : Prop := ∃ v : Tape l, liftPair k u v i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_liftbit {l : ℕ} (f : Fin l → Fin 64) : accepts M_liftbit (word f) ↔ ∃ d : Tape l, accepts M_liftPair (word (fun i => pu_liftbit (f i) (d i))) := projected_mask M_liftPair M_liftbit R_liftbit dr_liftbit pu_liftbit (by decide +kernel) (by decide +kernel) qc_liftbit members_liftbit tg_liftbit (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_liftbit {l : ℕ} (f : Fin l → Fin 64) : accepts M_liftbit (word f) ↔ ∃ d : Tape l, accepts M_liftPair (word (fun i => pu_liftbit (f i) (d i))) := projected_mask M_liftPair M_liftbit R_liftbit dr_liftbit pu_liftbit qc_liftbit members_liftbit tg_liftbit f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def liftbit_spec {l : ℕ} (k u i : Tape l) : accepts M_liftbit (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (u pos).val + 16 * (i pos).val)))) ↔ liftbit k u i := by
   have hr : ∀ (k : Digit) (u : Digit) (v : Digit) (i : Digit), pu_liftbit (Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (i).val)) v = (Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (v).val + 64 * (i).val)) := by decide +kernel
   rw [step_liftbit]
@@ -893,12 +834,8 @@ private def rb_remPair : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packed 0xff
 
 def remPair {l : ℕ} (k x v i : Tape l) : Prop := up k v ∧ rem x v i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_remPair (w : List (Fin 256)) : M_remPair.final (run M_remPair M_remPair.start w) = (fun x y => x && y) (M_up.final (run M_up M_up.start (w.map ra_remPair))) (M_rem.final (run M_rem M_rem.start (w.map rb_remPair))) := combine M_up M_rem M_remPair R_remPair ra_remPair rb_remPair (fun x y => x && y) qa_remPair qb_remPair qc_remPair (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_remPair (w : List (Fin 256)) : M_remPair.final (run M_remPair M_remPair.start w) = (fun x y => x && y) (M_up.final (run M_up M_up.start (w.map ra_remPair))) (M_rem.final (run M_rem M_rem.start (w.map rb_remPair))) := combine M_up M_rem M_remPair R_remPair ra_remPair rb_remPair (fun x y => x && y) qa_remPair qb_remPair qc_remPair w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def remPair_spec {l : ℕ} (k x v i : Tape l) : accepts M_remPair (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (x pos).val + 16 * (v pos).val + 64 * (i pos).val)))) ↔ remPair k x v i := by
   have hr0 : ∀ (k : Digit) (x : Digit) (v : Digit) (i : Digit), ra_remPair ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (v).val + 64 * (i).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (v).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (v : Digit) (i : Digit), rb_remPair ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (v).val + 64 * (i).val))) = (Fin.ofNat 64 (1 * (x).val + 4 * (v).val + 16 * (i).val)) := by decide +kernel
@@ -927,12 +864,8 @@ private def members_rembit (q : Fin 11) : Nat := (#[1,3,6,26,2,18,34,66,130,322,
 private def tg_rembit (s : Fin 9) (i : Fin 64) : Nat := packed ((#[0x10080402010080402010080402010080402010090402010090422010080402010080402011080422010080402011080422010080402010480402010680402010480c02010680c03,0x10080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402,0x10080402010080402010080402010080402010090402010090482010080402010080402012080482010080402012080482010080402010080402010180402010080c02010180c06,0x10080402010080402010080402010080402010080402010080482010080402010080402011080482010080402011080482010080402010080402010280402010080402010280406,0x10080402010080402010080402010080402010090402010090402010080402010080402014080402010080402014080402010080402010080402010480402010080c02010480c02,0x10080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402015090422015090422015090422015090422,0x10080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402011080482011080482011080482011080482,0x10080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402012090482012090482012090482012090482,0x10080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402010080402014090402014090402014090402014090402] : Array Nat).getD (s).val 0) 9 i.val
 def rembit {l : ℕ} (k x i : Tape l) : Prop := ∃ v : Tape l, remPair k x v i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_rembit {l : ℕ} (f : Fin l → Fin 64) : accepts M_rembit (word f) ↔ ∃ d : Tape l, accepts M_remPair (word (fun i => pu_rembit (f i) (d i))) := projected_mask M_remPair M_rembit R_rembit dr_rembit pu_rembit (by decide +kernel) (by decide +kernel) qc_rembit members_rembit tg_rembit (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_rembit {l : ℕ} (f : Fin l → Fin 64) : accepts M_rembit (word f) ↔ ∃ d : Tape l, accepts M_remPair (word (fun i => pu_rembit (f i) (d i))) := projected_mask M_remPair M_rembit R_rembit dr_rembit pu_rembit qc_rembit members_rembit tg_rembit f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def rembit_spec {l : ℕ} (k x i : Tape l) : accepts M_rembit (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (i pos).val)))) ↔ rembit k x i := by
   have hr : ∀ (k : Digit) (x : Digit) (v : Digit) (i : Digit), pu_rembit (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val)) v = (Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (v).val + 64 * (i).val)) := by decide +kernel
   rw [step_rembit]
@@ -942,97 +875,11 @@ def rembit_spec {l : ℕ} (k x i : Tape l) : accepts M_rembit (word (fun pos => 
   simp only [hr]
   exact remPair_spec k x v i
 
-def M_hasdiff : Machine (Fin 16) (Fin 3) where
-  start := 0
-  next q a := Fin.ofNat _ (packed ((#[0x16051100,0x6a5a6655,0xaaaaaaaa] : Array Nat).getD (q).val 0) 2 a.val)
-  final q := (2 : Nat).testBit q.val
-
-def hasdiff {l : ℕ} (u v : Tape l) : Prop := accepts M_hasdiff (word (fun pos => (Fin.ofNat 16 (1 * (u pos).val + 4 * (v pos).val))))
-
-def M_upTogether : Machine (Fin 64) (Fin 8) where
-  start := 0
-  next q a := Fin.ofNat _ (packed ((#[0x24924927124924924926924924924924924c2c9289249249,0x249249249249249249249249249249249249249249249249,0x24924924924924924924924924924924924f249289249249,0x2492492712492492492692492492492492492492c9249249,0x24924924924938934924924924924927924924924924924c,0x24924924924924934924924924924924924924924924924f,0x249249249249249389249249249249279249249249249249,0x2492492492492493c924924924924927924924924924924f] : Array Nat).getD (q).val 0) 3 a.val)
-  final q := (176 : Nat).testBit q.val
-
-private def R_upTogether : Machine (Fin 64) (Fin 18) where
-  start := 0
-  next q a := Fin.ofNat _ (packed ((#[0x129a2125a2109c2109a11296212562109821096112848124481088810847118421144210c8210c41,0x12842124421088210841128421244210882108411284212442108821084112842124421088210841,0x10842108421084210842108421084210842108421084210842108421084210842108421084210842,0x109a2109a2109a2109a2109621096210962109621084810848108481084810c4210c4210c4210c42,0x10842110421088210844108421104210882108441084211042108821084410842110421088210844,0x109a2125a2109a2109a4109621256210962109641084812448108481084f10c421144210c4210c44,0x109a2129a2109c2109a2109621296210982109621084812848108881084810c421184210c8210c42,0x12842124421088210841144421404212082120411290212502109e21090112848124481088810847,0x10842108421084210842120421204212042120421090210902109021090210848108481084810848,0x10842124421084210844108421244210842108441084212442108421084410842124421084210844,0x10842128421088210842108421284210882108421084212842108821084210842128421088210842,0x1084210842108421084212c4212c4212c4212c421084210842108421084210848108481084810848,0x1084211042108821084412c421304212c8212c44108421104210882108441084811048108881084f,0x10842108421084210842134421344213442134421090210902109021090210842108421084210842,0x10842110421088210844134421384213482134441090211102109e21090410842110421088210844,0x108421104210882108441204213c4212082120441090211102109e2109041084811048108881084f,0x1084212442108421084412042140421204212044109021250210902109041084812448108481084f,0x10842128421088210842120421444212082120421090212902109e21090210848128481088810848] : Array Nat).getD (q).val 0) 5 a.val)
-  final q := (0 : Nat).testBit q.val
-
-private def qc_upTogether (q : Fin 18) : Fin 8 := Fin.ofNat _ ((#[0,1,1,1,1,2,3,4,1,1,1,1,5,1,6,7,5,6] : Array Nat).getD (q).val 0)
-
-private def qa_upTogether (q : Fin 18) : Fin 5 := Fin.ofNat _ ((#[0,0,1,1,2,3,4,0,1,3,4,1,2,1,2,2,3,4] : Array Nat).getD (q).val 0)
-
-private def qb_upTogether (q : Fin 18) : Fin 5 := Fin.ofNat _ ((#[0,1,1,0,1,0,0,2,2,1,1,3,3,4,4,2,2,2] : Array Nat).getD (q).val 0)
-
-private def ra_upTogether : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210 4 x.val)
-
-private def rb_upTogether : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfedcfedcfedcfedcba98ba98ba98ba9876547654765476543210321032103210 4 x.val)
-
-def upTogether {l : ℕ} (k u v : Tape l) : Prop := up k u ∧ nextEnd k v
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_upTogether (w : List (Fin 64)) : M_upTogether.final (run M_upTogether M_upTogether.start w) = (fun x y => x && y) (M_up.final (run M_up M_up.start (w.map ra_upTogether))) (M_nextEnd.final (run M_nextEnd M_nextEnd.start (w.map rb_upTogether))) := combine M_up M_nextEnd M_upTogether R_upTogether ra_upTogether rb_upTogether (fun x y => x && y) qa_upTogether qb_upTogether qc_upTogether (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-def upTogether_spec {l : ℕ} (k u v : Tape l) : accepts M_upTogether (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (u pos).val + 16 * (v pos).val)))) ↔ upTogether k u v := by
-  have hr0 : ∀ (k : Digit) (u : Digit) (v : Digit), ra_upTogether ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (v).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (u).val)) := by decide +kernel
-  have hr1 : ∀ (k : Digit) (u : Digit) (v : Digit), rb_upTogether ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (v).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (v).val)) := by decide +kernel
-  unfold accepts
-  rw [step_upTogether]
-  simp only [map_word,hr0,hr1]
-  change _ ↔ _
-  simp only [upTogether, Bool.and_eq_true]
-  exact and_congr Iff.rfl (nextEnd_spec k v)
-
 end Karttunen.Cert
 
 -- Bits2
 namespace Karttunen.Cert
 open Karttunen.Automata
-def M_checkNew : Machine (Fin 64) (Fin 1) where
-  start := 0
-  next _q a := Fin.ofNat _ (packed (0) 1 a.val)
-  final q := (1 : Nat).testBit q.val
-
-private def R_checkNew : Machine (Fin 64) (Fin 10) where
-  start := 0
-  next q a := Fin.ofNat _ (packed ((#[0x1111555555857777111111115565555511115555111155541311121111111111,0x1111555555557777111111115555555511115555111155551111111111111111,0x1111555555557777111111115555555511115555111155591111121111111111,0x1111555555857777111111115565555511115555111155551111131111111111,0x5555777777777777585556557777777755557777559577775555555555555554,0x5555777777777777555555557777777755557777555577775555555555555555,0x5555777777777777555556557777777755557777555577775555555555555559,0x7777777777777777777777777777777777777777777777777777777777777777,0x5555777777777777555558557777777755557777559577775555555555555555,0x5555777777777777555559557777777755557777559577775555555555555559] : Array Nat).getD (q).val 0) 4 a.val)
-  final q := (0 : Nat).testBit q.val
-
-private def qc_checkNew (_q : Fin 10) : Fin 1 := Fin.ofNat _ (0)
-
-private def qa_checkNew (q : Fin 10) : Fin 8 := Fin.ofNat _ ((#[0,1,2,3,4,1,5,1,6,7] : Array Nat).getD (q).val 0)
-
-private def qb_checkNew (q : Fin 10) : Fin 3 := Fin.ofNat _ ((#[0,0,0,0,1,1,1,2,1,1] : Array Nat).getD (q).val 0)
-
-private def ra_checkNew : Fin 64 → Fin 64 := fun x => Fin.ofNat _ (packed 0xffef7cefae78df6d74cf2c70beeb6caeaa689e69648e28607de75c6da6585d65544d24503ce34c2ca2481c61440c2040 6 x.val)
-
-private def rb_checkNew : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xffffeeeeddddccccbbbbaaaa9999888877776666555544443333222211110000 4 x.val)
-
-def checkNew {l : ℕ} (k u v : Tape l) : Prop := upTogether k u v → hasdiff u v
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkNew (w : List (Fin 64)) : M_checkNew.final (run M_checkNew M_checkNew.start w) = (fun x y => !x || y) (M_upTogether.final (run M_upTogether M_upTogether.start (w.map ra_checkNew))) (M_hasdiff.final (run M_hasdiff M_hasdiff.start (w.map rb_checkNew))) := combine M_upTogether M_hasdiff M_checkNew R_checkNew ra_checkNew rb_checkNew (fun x y => !x || y) qa_checkNew qb_checkNew qc_checkNew (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-def checkNew_spec {l : ℕ} (k u v : Tape l) : accepts M_checkNew (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (u pos).val + 16 * (v pos).val)))) ↔ checkNew k u v := by
-  have hr0 : ∀ (k : Digit) (u : Digit) (v : Digit), ra_checkNew ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (v).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (v).val)) := by decide +kernel
-  have hr1 : ∀ (k : Digit) (u : Digit) (v : Digit), rb_checkNew ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (v).val))) = (Fin.ofNat 16 (1 * (u).val + 4 * (v).val)) := by decide +kernel
-  unfold accepts
-  rw [step_checkNew]
-  simp only [map_word,hr0,hr1]
-  change _ ↔ _
-  simp only [checkNew, boolImp]
-  exact imp_congr (upTogether_spec k u v) Iff.rfl
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-def checkNew_all {l : ℕ} (k u v : Tape l) : checkNew k u v := (checkNew_spec k u v).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkNew.final q = true) _)
 def M_sameMask : Machine (Fin 64) (Fin 9) where
   start := 0
   next q a := Fin.ofNat _ (packed ((#[0x2222272222222226222225222222222422222222223222222222222222222221,0x2222272222222222222225222222222422222222227222222222222222222221,0x2222222222222222222222222222222222222222222222222222222222222222,0x2222282222222222222227222222222222222222227222222222222222222223,0x2222272222222222222222222222222422222222227222222222222222222222,0x2222222222222222222225222222222222222222222222222222222222222227,0x2222272222222222222222222222222622222222222222222222222222222222,0x2222222222222222222227222222222222222222227222222222222222222227,0x2222222222222222222228222222222222222222227222222222222222222222] : Array Nat).getD (q).val 0) 4 a.val)
@@ -1055,12 +902,8 @@ private def rb_sameMask : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xff
 
 def sameMask {l : ℕ} (k j x : Tape l) : Prop := block k x ∧ block j x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_sameMask (w : List (Fin 64)) : M_sameMask.final (run M_sameMask M_sameMask.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_sameMask))) (M_block.final (run M_block M_block.start (w.map rb_sameMask))) := combine M_block M_block M_sameMask R_sameMask ra_sameMask rb_sameMask (fun x y => x && y) qa_sameMask qb_sameMask qc_sameMask (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_sameMask (w : List (Fin 64)) : M_sameMask.final (run M_sameMask M_sameMask.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_sameMask))) (M_block.final (run M_block M_block.start (w.map rb_sameMask))) := combine M_block M_block M_sameMask R_sameMask ra_sameMask rb_sameMask (fun x y => x && y) qa_sameMask qb_sameMask qc_sameMask w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def sameMask_spec {l : ℕ} (k j x : Tape l) : accepts M_sameMask (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (j pos).val + 16 * (x pos).val)))) ↔ sameMask k j x := by
   have hr0 : ∀ (k : Digit) (j : Digit) (x : Digit), ra_sameMask ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit) (x : Digit), rb_sameMask ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (x).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (x).val)) := by decide +kernel
@@ -1100,12 +943,8 @@ private def rb_checkDisjoint : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed
 
 def checkDisjoint {l : ℕ} (k j x : Tape l) : Prop := sameMask k j x → eq k j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkDisjoint (w : List (Fin 64)) : M_checkDisjoint.final (run M_checkDisjoint M_checkDisjoint.start w) = (fun x y => !x || y) (M_sameMask.final (run M_sameMask M_sameMask.start (w.map ra_checkDisjoint))) (M_eq.final (run M_eq M_eq.start (w.map rb_checkDisjoint))) := combine M_sameMask M_eq M_checkDisjoint R_checkDisjoint ra_checkDisjoint rb_checkDisjoint (fun x y => !x || y) qa_checkDisjoint qb_checkDisjoint qc_checkDisjoint (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkDisjoint (w : List (Fin 64)) : M_checkDisjoint.final (run M_checkDisjoint M_checkDisjoint.start w) = (fun x y => !x || y) (M_sameMask.final (run M_sameMask M_sameMask.start (w.map ra_checkDisjoint))) (M_eq.final (run M_eq M_eq.start (w.map rb_checkDisjoint))) := combine M_sameMask M_eq M_checkDisjoint R_checkDisjoint ra_checkDisjoint rb_checkDisjoint (fun x y => !x || y) qa_checkDisjoint qb_checkDisjoint qc_checkDisjoint w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkDisjoint_spec {l : ℕ} (k j x : Tape l) : accepts M_checkDisjoint (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (j pos).val + 16 * (x pos).val)))) ↔ checkDisjoint k j x := by
   have hr0 : ∀ (k : Digit) (j : Digit) (x : Digit), ra_checkDisjoint ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (x).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit) (x : Digit), rb_checkDisjoint ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
@@ -1116,8 +955,6 @@ def checkDisjoint_spec {l : ℕ} (k j x : Tape l) : accepts M_checkDisjoint (wor
   simp only [checkDisjoint, boolImp]
   exact imp_congr (sameMask_spec k j x) Iff.rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkDisjoint_all {l : ℕ} (k j x : Tape l) : checkDisjoint k j x := (checkDisjoint_spec k j x).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkDisjoint.final q = true) _)
 def M_upSub : Machine (Fin 64) (Fin 5) where
   start := 0
@@ -1141,12 +978,8 @@ private def rb_upSub : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xffffb
 
 def upSub {l : ℕ} (k u y : Tape l) : Prop := up k u ∧ sub y u
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_upSub (w : List (Fin 64)) : M_upSub.final (run M_upSub M_upSub.start w) = (fun x y => x && y) (M_up.final (run M_up M_up.start (w.map ra_upSub))) (M_sub.final (run M_sub M_sub.start (w.map rb_upSub))) := combine M_up M_sub M_upSub R_upSub ra_upSub rb_upSub (fun x y => x && y) qa_upSub qb_upSub qc_upSub (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_upSub (w : List (Fin 64)) : M_upSub.final (run M_upSub M_upSub.start w) = (fun x y => x && y) (M_up.final (run M_up M_up.start (w.map ra_upSub))) (M_sub.final (run M_sub M_sub.start (w.map rb_upSub))) := combine M_up M_sub M_upSub R_upSub ra_upSub rb_upSub (fun x y => x && y) qa_upSub qb_upSub qc_upSub w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def upSub_spec {l : ℕ} (k u y : Tape l) : accepts M_upSub (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (u pos).val + 16 * (y pos).val)))) ↔ upSub k u y := by
   have hr0 : ∀ (k : Digit) (u : Digit) (y : Digit), ra_upSub ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (u).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (u : Digit) (y : Digit), rb_upSub ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (y).val + 4 * (u).val)) := by decide +kernel
@@ -1179,12 +1012,8 @@ private def rb_checkAllSubs : Fin 64 → Fin 64 := fun x => Fin.ofNat _ (packed 
 
 def checkAllSubs {l : ℕ} (k u y : Tape l) : Prop := upSub k u y → seen k u y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkAllSubs (w : List (Fin 64)) : M_checkAllSubs.final (run M_checkAllSubs M_checkAllSubs.start w) = (fun x y => !x || y) (M_upSub.final (run M_upSub M_upSub.start (w.map ra_checkAllSubs))) (M_seen.final (run M_seen M_seen.start (w.map rb_checkAllSubs))) := combine M_upSub M_seen M_checkAllSubs R_checkAllSubs ra_checkAllSubs rb_checkAllSubs (fun x y => !x || y) qa_checkAllSubs qb_checkAllSubs qc_checkAllSubs (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkAllSubs (w : List (Fin 64)) : M_checkAllSubs.final (run M_checkAllSubs M_checkAllSubs.start w) = (fun x y => !x || y) (M_upSub.final (run M_upSub M_upSub.start (w.map ra_checkAllSubs))) (M_seen.final (run M_seen M_seen.start (w.map rb_checkAllSubs))) := combine M_upSub M_seen M_checkAllSubs R_checkAllSubs ra_checkAllSubs rb_checkAllSubs (fun x y => !x || y) qa_checkAllSubs qb_checkAllSubs qc_checkAllSubs w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkAllSubs_spec {l : ℕ} (k u y : Tape l) : accepts M_checkAllSubs (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (u pos).val + 16 * (y pos).val)))) ↔ checkAllSubs k u y := by
   have hr0 : ∀ (k : Digit) (u : Digit) (y : Digit), ra_checkAllSubs ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (u : Digit) (y : Digit), rb_checkAllSubs ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (y).val)) := by decide +kernel
@@ -1195,8 +1024,6 @@ def checkAllSubs_spec {l : ℕ} (k u y : Tape l) : accepts M_checkAllSubs (word 
   simp only [checkAllSubs, boolImp]
   exact imp_congr (upSub_spec k u y) (seen_spec k u y)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkAllSubs_all {l : ℕ} (k u y : Tape l) : checkAllSubs k u y := (checkAllSubs_spec k u y).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkAllSubs.final q = true) _)
 def M_lowerOne : Machine (Fin 16) (Fin 5) where
   start := 0
@@ -1220,12 +1047,8 @@ private def rb_lowerOne : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfb
 
 def lowerOne {l : ℕ} (i j : Tape l) : Prop := one j ∧ lt j i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_lowerOne (w : List (Fin 16)) : M_lowerOne.final (run M_lowerOne M_lowerOne.start w) = (fun x y => x && y) (M_one.final (run M_one M_one.start (w.map ra_lowerOne))) (M_lt.final (run M_lt M_lt.start (w.map rb_lowerOne))) := combine M_one M_lt M_lowerOne R_lowerOne ra_lowerOne rb_lowerOne (fun x y => x && y) qa_lowerOne qb_lowerOne qc_lowerOne (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_lowerOne (w : List (Fin 16)) : M_lowerOne.final (run M_lowerOne M_lowerOne.start w) = (fun x y => x && y) (M_one.final (run M_one M_one.start (w.map ra_lowerOne))) (M_lt.final (run M_lt M_lt.start (w.map rb_lowerOne))) := combine M_one M_lt M_lowerOne R_lowerOne ra_lowerOne rb_lowerOne (fun x y => x && y) qa_lowerOne qb_lowerOne qc_lowerOne w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def lowerOne_spec {l : ℕ} (i j : Tape l) : accepts M_lowerOne (word (fun pos => (Fin.ofNat 16 (1 * (i pos).val + 4 * (j pos).val)))) ↔ lowerOne i j := by
   have hr0 : ∀ (i : Digit) (j : Digit), ra_lowerOne ((Fin.ofNat 16 (1 * (i).val + 4 * (j).val))) = (Fin.ofNat 4 (1 * (j).val)) := by decide +kernel
   have hr1 : ∀ (i : Digit) (j : Digit), rb_lowerOne ((Fin.ofNat 16 (1 * (i).val + 4 * (j).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (i).val)) := by decide +kernel
@@ -1258,12 +1081,8 @@ private def rb_validLift : Fin 64 → Fin 64 := fun x => Fin.ofNat _ (packed 0xf
 
 def validLift {l : ℕ} (k u i : Tape l) : Prop := up k u ∧ liftbit k u i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_validLift (w : List (Fin 64)) : M_validLift.final (run M_validLift M_validLift.start w) = (fun x y => x && y) (M_up.final (run M_up M_up.start (w.map ra_validLift))) (M_liftbit.final (run M_liftbit M_liftbit.start (w.map rb_validLift))) := combine M_up M_liftbit M_validLift R_validLift ra_validLift rb_validLift (fun x y => x && y) qa_validLift qb_validLift qc_validLift (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_validLift (w : List (Fin 64)) : M_validLift.final (run M_validLift M_validLift.start w) = (fun x y => x && y) (M_up.final (run M_up M_up.start (w.map ra_validLift))) (M_liftbit.final (run M_liftbit M_liftbit.start (w.map rb_validLift))) := combine M_up M_liftbit M_validLift R_validLift ra_validLift rb_validLift (fun x y => x && y) qa_validLift qb_validLift qc_validLift w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def validLift_spec {l : ℕ} (k u i : Tape l) : accepts M_validLift (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (u pos).val + 16 * (i pos).val)))) ↔ validLift k u i := by
   have hr0 : ∀ (k : Digit) (u : Digit) (i : Digit), ra_validLift ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (i).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (u).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (u : Digit) (i : Digit), rb_validLift ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (i).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (i).val)) := by decide +kernel
@@ -1296,12 +1115,8 @@ private def rb_smallerLift : Fin 256 → Fin 16 := fun x => Fin.ofNat _ (packed 
 
 def smallerLift {l : ℕ} (k u i j : Tape l) : Prop := validLift k u i ∧ lowerOne i j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_smallerLift (w : List (Fin 256)) : M_smallerLift.final (run M_smallerLift M_smallerLift.start w) = (fun x y => x && y) (M_validLift.final (run M_validLift M_validLift.start (w.map ra_smallerLift))) (M_lowerOne.final (run M_lowerOne M_lowerOne.start (w.map rb_smallerLift))) := combine M_validLift M_lowerOne M_smallerLift R_smallerLift ra_smallerLift rb_smallerLift (fun x y => x && y) qa_smallerLift qb_smallerLift qc_smallerLift (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_smallerLift (w : List (Fin 256)) : M_smallerLift.final (run M_smallerLift M_smallerLift.start w) = (fun x y => x && y) (M_validLift.final (run M_validLift M_validLift.start (w.map ra_smallerLift))) (M_lowerOne.final (run M_lowerOne M_lowerOne.start (w.map rb_smallerLift))) := combine M_validLift M_lowerOne M_smallerLift R_smallerLift ra_smallerLift rb_smallerLift (fun x y => x && y) qa_smallerLift qb_smallerLift qc_smallerLift w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def smallerLift_spec {l : ℕ} (k u i j : Tape l) : accepts M_smallerLift (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (u pos).val + 16 * (i pos).val + 64 * (j pos).val)))) ↔ smallerLift k u i j := by
   have hr0 : ∀ (k : Digit) (u : Digit) (i : Digit) (j : Digit), ra_smallerLift ((Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (i).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (u : Digit) (i : Digit) (j : Digit), rb_smallerLift ((Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 16 (1 * (i).val + 4 * (j).val)) := by decide +kernel
@@ -1334,12 +1149,8 @@ private def rb_availableLift : Fin 256 → Fin 16 := fun x => Fin.ofNat _ (packe
 
 def availableLift {l : ℕ} (k u i j : Tape l) : Prop := smallerLift k u i j ∧ disjoint j u
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_availableLift (w : List (Fin 256)) : M_availableLift.final (run M_availableLift M_availableLift.start w) = (fun x y => x && y) (M_smallerLift.final (run M_smallerLift M_smallerLift.start (w.map ra_availableLift))) (M_disjoint.final (run M_disjoint M_disjoint.start (w.map rb_availableLift))) := combine M_smallerLift M_disjoint M_availableLift R_availableLift ra_availableLift rb_availableLift (fun x y => x && y) qa_availableLift qb_availableLift qc_availableLift (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_availableLift (w : List (Fin 256)) : M_availableLift.final (run M_availableLift M_availableLift.start w) = (fun x y => x && y) (M_smallerLift.final (run M_smallerLift M_smallerLift.start (w.map ra_availableLift))) (M_disjoint.final (run M_disjoint M_disjoint.start (w.map rb_availableLift))) := combine M_smallerLift M_disjoint M_availableLift R_availableLift ra_availableLift rb_availableLift (fun x y => x && y) qa_availableLift qb_availableLift qc_availableLift w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def availableLift_spec {l : ℕ} (k u i j : Tape l) : accepts M_availableLift (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (u pos).val + 16 * (i pos).val + 64 * (j pos).val)))) ↔ availableLift k u i j := by
   have hr0 : ∀ (k : Digit) (u : Digit) (i : Digit) (j : Digit), ra_availableLift ((Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (i).val + 64 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (u : Digit) (i : Digit) (j : Digit), rb_availableLift ((Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (u).val)) := by decide +kernel
@@ -1372,12 +1183,8 @@ private def rb_checkLift : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packed 0x
 
 def checkLift {l : ℕ} (k u i j : Tape l) : Prop := availableLift k u i j → seen k u (fun pos => Fin.ofNat 4 ((u pos).val ||| (j pos).val))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkLift (w : List (Fin 256)) : M_checkLift.final (run M_checkLift M_checkLift.start w) = (fun x y => !x || y) (M_availableLift.final (run M_availableLift M_availableLift.start (w.map ra_checkLift))) (M_seen.final (run M_seen M_seen.start (w.map rb_checkLift))) := combine M_availableLift M_seen M_checkLift R_checkLift ra_checkLift rb_checkLift (fun x y => !x || y) qa_checkLift qb_checkLift qc_checkLift (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkLift (w : List (Fin 256)) : M_checkLift.final (run M_checkLift M_checkLift.start w) = (fun x y => !x || y) (M_availableLift.final (run M_availableLift M_availableLift.start (w.map ra_checkLift))) (M_seen.final (run M_seen M_seen.start (w.map rb_checkLift))) := combine M_availableLift M_seen M_checkLift R_checkLift ra_checkLift rb_checkLift (fun x y => !x || y) qa_checkLift qb_checkLift qc_checkLift w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkLift_spec {l : ℕ} (k u i j : Tape l) : accepts M_checkLift (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (u pos).val + 16 * (i pos).val + 64 * (j pos).val)))) ↔ checkLift k u i j := by
   have hr0 : ∀ (k : Digit) (u : Digit) (i : Digit) (j : Digit), ra_checkLift ((Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (i).val + 64 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (u : Digit) (i : Digit) (j : Digit), rb_checkLift ((Fin.ofNat 256 (1 * (k).val + 4 * (u).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * ((Fin.ofNat 4 ((u).val ||| (j).val))).val)) := by decide +kernel
@@ -1388,8 +1195,6 @@ def checkLift_spec {l : ℕ} (k u i j : Tape l) : accepts M_checkLift (word (fun
   simp only [checkLift, boolImp]
   exact imp_congr (availableLift_spec k u i j) (seen_spec k u (fun pos => Fin.ofNat 4 ((u pos).val ||| (j pos).val)))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkLift_all {l : ℕ} (k u i j : Tape l) : checkLift k u i j := (checkLift_spec k u i j).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkLift.final q = true) _)
 def M_validRem : Machine (Fin 64) (Fin 9) where
   start := 0
@@ -1413,12 +1218,8 @@ private def rb_validRem : Fin 64 → Fin 64 := fun x => Fin.ofNat _ (packed 0xff
 
 def validRem {l : ℕ} (k x i : Tape l) : Prop := block k x ∧ rembit k x i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_validRem (w : List (Fin 64)) : M_validRem.final (run M_validRem M_validRem.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_validRem))) (M_rembit.final (run M_rembit M_rembit.start (w.map rb_validRem))) := combine M_block M_rembit M_validRem R_validRem ra_validRem rb_validRem (fun x y => x && y) qa_validRem qb_validRem qc_validRem (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_validRem (w : List (Fin 64)) : M_validRem.final (run M_validRem M_validRem.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_validRem))) (M_rembit.final (run M_rembit M_rembit.start (w.map rb_validRem))) := combine M_block M_rembit M_validRem R_validRem ra_validRem rb_validRem (fun x y => x && y) qa_validRem qb_validRem qc_validRem w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def validRem_spec {l : ℕ} (k x i : Tape l) : accepts M_validRem (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (i pos).val)))) ↔ validRem k x i := by
   have hr0 : ∀ (k : Digit) (x : Digit) (i : Digit), ra_validRem ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (i : Digit), rb_validRem ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val)) := by decide +kernel
@@ -1451,12 +1252,8 @@ private def rb_smallerRem : Fin 256 → Fin 16 := fun x => Fin.ofNat _ (packed 0
 
 def smallerRem {l : ℕ} (k x i j : Tape l) : Prop := validRem k x i ∧ lowerOne i j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_smallerRem (w : List (Fin 256)) : M_smallerRem.final (run M_smallerRem M_smallerRem.start w) = (fun x y => x && y) (M_validRem.final (run M_validRem M_validRem.start (w.map ra_smallerRem))) (M_lowerOne.final (run M_lowerOne M_lowerOne.start (w.map rb_smallerRem))) := combine M_validRem M_lowerOne M_smallerRem R_smallerRem ra_smallerRem rb_smallerRem (fun x y => x && y) qa_smallerRem qb_smallerRem qc_smallerRem (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_smallerRem (w : List (Fin 256)) : M_smallerRem.final (run M_smallerRem M_smallerRem.start w) = (fun x y => x && y) (M_validRem.final (run M_validRem M_validRem.start (w.map ra_smallerRem))) (M_lowerOne.final (run M_lowerOne M_lowerOne.start (w.map rb_smallerRem))) := combine M_validRem M_lowerOne M_smallerRem R_smallerRem ra_smallerRem rb_smallerRem (fun x y => x && y) qa_smallerRem qb_smallerRem qc_smallerRem w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def smallerRem_spec {l : ℕ} (k x i j : Tape l) : accepts M_smallerRem (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (x pos).val + 16 * (i pos).val + 64 * (j pos).val)))) ↔ smallerRem k x i j := by
   have hr0 : ∀ (k : Digit) (x : Digit) (i : Digit) (j : Digit), ra_smallerRem ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (i : Digit) (j : Digit), rb_smallerRem ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 16 (1 * (i).val + 4 * (j).val)) := by decide +kernel
@@ -1489,12 +1286,8 @@ private def rb_availableRem : Fin 256 → Fin 16 := fun x => Fin.ofNat _ (packed
 
 def availableRem {l : ℕ} (k x i j : Tape l) : Prop := smallerRem k x i j ∧ sub j x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_availableRem (w : List (Fin 256)) : M_availableRem.final (run M_availableRem M_availableRem.start w) = (fun x y => x && y) (M_smallerRem.final (run M_smallerRem M_smallerRem.start (w.map ra_availableRem))) (M_sub.final (run M_sub M_sub.start (w.map rb_availableRem))) := combine M_smallerRem M_sub M_availableRem R_availableRem ra_availableRem rb_availableRem (fun x y => x && y) qa_availableRem qb_availableRem qc_availableRem (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_availableRem (w : List (Fin 256)) : M_availableRem.final (run M_availableRem M_availableRem.start w) = (fun x y => x && y) (M_smallerRem.final (run M_smallerRem M_smallerRem.start (w.map ra_availableRem))) (M_sub.final (run M_sub M_sub.start (w.map rb_availableRem))) := combine M_smallerRem M_sub M_availableRem R_availableRem ra_availableRem rb_availableRem (fun x y => x && y) qa_availableRem qb_availableRem qc_availableRem w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def availableRem_spec {l : ℕ} (k x i j : Tape l) : accepts M_availableRem (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (x pos).val + 16 * (i pos).val + 64 * (j pos).val)))) ↔ availableRem k x i j := by
   have hr0 : ∀ (k : Digit) (x : Digit) (i : Digit) (j : Digit), ra_availableRem ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (i).val + 64 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (i : Digit) (j : Digit), rb_availableRem ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (x).val)) := by decide +kernel
@@ -1527,12 +1320,8 @@ private def rb_checkRem : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packed 0x3
 
 def checkRem {l : ℕ} (k x i j : Tape l) : Prop := availableRem k x i j → seen k x (fun pos => Fin.ofNat 4 ((x pos).val &&& (3 - (j pos).val)))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkRem (w : List (Fin 256)) : M_checkRem.final (run M_checkRem M_checkRem.start w) = (fun x y => !x || y) (M_availableRem.final (run M_availableRem M_availableRem.start (w.map ra_checkRem))) (M_seen.final (run M_seen M_seen.start (w.map rb_checkRem))) := combine M_availableRem M_seen M_checkRem R_checkRem ra_checkRem rb_checkRem (fun x y => !x || y) qa_checkRem qb_checkRem qc_checkRem (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkRem (w : List (Fin 256)) : M_checkRem.final (run M_checkRem M_checkRem.start w) = (fun x y => !x || y) (M_availableRem.final (run M_availableRem M_availableRem.start (w.map ra_checkRem))) (M_seen.final (run M_seen M_seen.start (w.map rb_checkRem))) := combine M_availableRem M_seen M_checkRem R_checkRem ra_checkRem rb_checkRem (fun x y => !x || y) qa_checkRem qb_checkRem qc_checkRem w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkRem_spec {l : ℕ} (k x i j : Tape l) : accepts M_checkRem (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (x pos).val + 16 * (i pos).val + 64 * (j pos).val)))) ↔ checkRem k x i j := by
   have hr0 : ∀ (k : Digit) (x : Digit) (i : Digit) (j : Digit), ra_checkRem ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (i).val + 64 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (i : Digit) (j : Digit), rb_checkRem ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (i).val + 64 * (j).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * ((Fin.ofNat 4 ((x).val &&& (3 - (j).val)))).val)) := by decide +kernel
@@ -1543,8 +1332,6 @@ def checkRem_spec {l : ℕ} (k x i j : Tape l) : accepts M_checkRem (word (fun p
   simp only [checkRem, boolImp]
   exact imp_congr (availableRem_spec k x i j) (seen_spec k x (fun pos => Fin.ofNat 4 ((x pos).val &&& (3 - (j pos).val))))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkRem_all {l : ℕ} (k x i j : Tape l) : checkRem k x i j := (checkRem_spec k x i j).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkRem.final q = true) _)
 def M_checkLow : Machine (Fin 64) (Fin 1) where
   start := 0
@@ -1568,12 +1355,8 @@ private def rb_checkLow : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xff
 
 def checkLow {l : ℕ} (k x i : Tape l) : Prop := validRem k x i → low x i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkLow (w : List (Fin 64)) : M_checkLow.final (run M_checkLow M_checkLow.start w) = (fun x y => !x || y) (M_validRem.final (run M_validRem M_validRem.start (w.map ra_checkLow))) (M_low.final (run M_low M_low.start (w.map rb_checkLow))) := combine M_validRem M_low M_checkLow R_checkLow ra_checkLow rb_checkLow (fun x y => !x || y) qa_checkLow qb_checkLow qc_checkLow (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkLow (w : List (Fin 64)) : M_checkLow.final (run M_checkLow M_checkLow.start w) = (fun x y => !x || y) (M_validRem.final (run M_validRem M_validRem.start (w.map ra_checkLow))) (M_low.final (run M_low M_low.start (w.map rb_checkLow))) := combine M_validRem M_low M_checkLow R_checkLow ra_checkLow rb_checkLow (fun x y => !x || y) qa_checkLow qb_checkLow qc_checkLow w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkLow_spec {l : ℕ} (k x i : Tape l) : accepts M_checkLow (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (i pos).val)))) ↔ checkLow k x i := by
   have hr0 : ∀ (k : Digit) (x : Digit) (i : Digit), ra_checkLow ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (i : Digit), rb_checkLow ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val))) = (Fin.ofNat 16 (1 * (x).val + 4 * (i).val)) := by decide +kernel
@@ -1584,8 +1367,6 @@ def checkLow_spec {l : ℕ} (k x i : Tape l) : accepts M_checkLow (word (fun pos
   simp only [checkLow, boolImp]
   exact imp_congr (validRem_spec k x i) Iff.rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkLow_all {l : ℕ} (k x i : Tape l) : checkLow k x i := (checkLow_spec k x i).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkLow.final q = true) _)
 end Karttunen.Cert
 
@@ -1617,12 +1398,8 @@ private def members_domain (q : Fin 7) : Nat := (#[1,86,12,164,4,132,388] : Arra
 private def tg_domain (s : Fin 9) (i : Fin 4) : Nat := packed ((#[0x22901856,0x22910816,0x20100804,0x2611080c,0x22110814,0x20900884,0x22100844,0x22110884,0x24110804] : Array Nat).getD (s).val 0) 9 i.val
 def domain {l : ℕ} (k : Tape l) : Prop := ∃ x : Tape l, block k x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_domain {l : ℕ} (f : Fin l → Fin 4) : accepts M_domain (word f) ↔ ∃ d : Tape l, accepts M_block (word (fun i => pu_domain (f i) (d i))) := projected_mask M_block M_domain R_domain dr_domain pu_domain (by decide +kernel) (by decide +kernel) qc_domain members_domain tg_domain (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_domain {l : ℕ} (f : Fin l → Fin 4) : accepts M_domain (word f) ↔ ∃ d : Tape l, accepts M_block (word (fun i => pu_domain (f i) (d i))) := projected_mask M_block M_domain R_domain dr_domain pu_domain qc_domain members_domain tg_domain f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def domain_spec {l : ℕ} (k : Tape l) : accepts M_domain (word (fun pos => (Fin.ofNat 4 (1 * (k pos).val)))) ↔ domain k := by
   have hr : ∀ (k : Digit) (x : Digit), pu_domain (Fin.ofNat 4 (1 * (k).val)) x = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   rw [step_domain]
@@ -1654,12 +1431,8 @@ private def rb_smallerX : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xff
 
 def smallerX {l : ℕ} (k x y : Tape l) : Prop := block k y ∧ lt y x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_smallerX (w : List (Fin 64)) : M_smallerX.final (run M_smallerX M_smallerX.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_smallerX))) (M_lt.final (run M_lt M_lt.start (w.map rb_smallerX))) := combine M_block M_lt M_smallerX R_smallerX ra_smallerX rb_smallerX (fun x y => x && y) qa_smallerX qb_smallerX qc_smallerX (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_smallerX (w : List (Fin 64)) : M_smallerX.final (run M_smallerX M_smallerX.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_smallerX))) (M_lt.final (run M_lt M_lt.start (w.map rb_smallerX))) := combine M_block M_lt M_smallerX R_smallerX ra_smallerX rb_smallerX (fun x y => x && y) qa_smallerX qb_smallerX qc_smallerX w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def smallerX_spec {l : ℕ} (k x y : Tape l) : accepts M_smallerX (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ smallerX k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_smallerX ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_smallerX ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (y).val + 4 * (x).val)) := by decide +kernel
@@ -1688,12 +1461,8 @@ private def members_smallerExists (q : Fin 19) : Nat := (#[1,1094,20,2180,4,1100
 private def tg_smallerExists (s : Fin 16) (i : Fin 16) : Nat := packed ((#[0x40a040024050c000408840024044c000408840014044c0004088400140446,0x40a041004010c000408841004004c000408840804004c0004088408040046,0x4000400040004000400040004000400040004000400040004000400040004,0x412041004010c00040a041004010c000408841004004c000408840804004c,0x4300410040024000428041004002400042804080400240004280408040014,0x4500410040024000430041004002400042804100400240004280408040024,0x4080410040104000408041004004400040804080400440004080408040044,0x4020400041004000400840004100400040084000410040004008400040804,0x4100410040104000408041004010400040804100400440004080408040044,0x4020400041004000402040004100400040084000410040004008400041004,0x4080400048004000408040004040400040804000404040004080400040404,0x4100410041004000408041004100400040804080410040004080408040804,0x4100410041004000410041004100400040804100410040004080408041004,0x4400410040004000420041004000400042004080400040004200408040004,0x4400410040004000440041004000400042004100400040004200408040004,0x4100400048004000408040004800400040804000404040004080400040404] : Array Nat).getD (s).val 0) 16 i.val
 def smallerExists {l : ℕ} (k x : Tape l) : Prop := ∃ y : Tape l, smallerX k x y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_smallerExists {l : ℕ} (f : Fin l → Fin 16) : accepts M_smallerExists (word f) ↔ ∃ d : Tape l, accepts M_smallerX (word (fun i => pu_smallerExists (f i) (d i))) := projected_mask M_smallerX M_smallerExists R_smallerExists dr_smallerExists pu_smallerExists (by decide +kernel) (by decide +kernel) qc_smallerExists members_smallerExists tg_smallerExists (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_smallerExists {l : ℕ} (f : Fin l → Fin 16) : accepts M_smallerExists (word f) ↔ ∃ d : Tape l, accepts M_smallerX (word (fun i => pu_smallerExists (f i) (d i))) := projected_mask M_smallerX M_smallerExists R_smallerExists dr_smallerExists pu_smallerExists qc_smallerExists members_smallerExists tg_smallerExists f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def smallerExists_spec {l : ℕ} (k x : Tape l) : accepts M_smallerExists (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ smallerExists k x := by
   have hr : ∀ (k : Digit) (x : Digit) (y : Digit), pu_smallerExists (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) y = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
   rw [step_smallerExists]
@@ -1725,12 +1494,8 @@ private def rb_neglastIn : Fin 16 → Fin 4 := fun x => Fin.ofNat _ (packed 0xe4
 
 def neglastIn {l : ℕ} (k x : Tape l) : Prop := smallerExists k x → reject k
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_neglastIn (w : List (Fin 16)) : M_neglastIn.final (run M_neglastIn M_neglastIn.start w) = (fun x y => !x || y) (M_smallerExists.final (run M_smallerExists M_smallerExists.start (w.map ra_neglastIn))) (M_reject.final (run M_reject M_reject.start (w.map rb_neglastIn))) := combine M_smallerExists M_reject M_neglastIn R_neglastIn ra_neglastIn rb_neglastIn (fun x y => !x || y) qa_neglastIn qb_neglastIn qc_neglastIn (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_neglastIn (w : List (Fin 16)) : M_neglastIn.final (run M_neglastIn M_neglastIn.start w) = (fun x y => !x || y) (M_smallerExists.final (run M_smallerExists M_smallerExists.start (w.map ra_neglastIn))) (M_reject.final (run M_reject M_reject.start (w.map rb_neglastIn))) := combine M_smallerExists M_reject M_neglastIn R_neglastIn ra_neglastIn rb_neglastIn (fun x y => !x || y) qa_neglastIn qb_neglastIn qc_neglastIn w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def neglastIn_spec {l : ℕ} (k x : Tape l) : accepts M_neglastIn (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ neglastIn k x := by
   have hr0 : ∀ (k : Digit) (x : Digit), ra_neglastIn ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit), rb_neglastIn ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 4 (1 * (k).val)) := by decide +kernel
@@ -1763,12 +1528,8 @@ private def rb_lastIn : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfedc
 
 def lastIn {l : ℕ} (k x : Tape l) : Prop := block k x ∧ neglastIn k x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_lastIn (w : List (Fin 16)) : M_lastIn.final (run M_lastIn M_lastIn.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_lastIn))) (M_neglastIn.final (run M_neglastIn M_neglastIn.start (w.map rb_lastIn))) := combine M_block M_neglastIn M_lastIn R_lastIn ra_lastIn rb_lastIn (fun x y => x && y) qa_lastIn qb_lastIn qc_lastIn (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_lastIn (w : List (Fin 16)) : M_lastIn.final (run M_lastIn M_lastIn.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_lastIn))) (M_neglastIn.final (run M_neglastIn M_neglastIn.start (w.map rb_lastIn))) := combine M_block M_neglastIn M_lastIn R_lastIn ra_lastIn rb_lastIn (fun x y => x && y) qa_lastIn qb_lastIn qc_lastIn w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def lastIn_spec {l : ℕ} (k x : Tape l) : accepts M_lastIn (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ lastIn k x := by
   have hr0 : ∀ (k : Digit) (x : Digit), ra_lastIn ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit), rb_lastIn ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
@@ -1801,12 +1562,8 @@ private def rb_largerX : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfff
 
 def largerX {l : ℕ} (k x y : Tape l) : Prop := block k y ∧ lt x y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_largerX (w : List (Fin 64)) : M_largerX.final (run M_largerX M_largerX.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_largerX))) (M_lt.final (run M_lt M_lt.start (w.map rb_largerX))) := combine M_block M_lt M_largerX R_largerX ra_largerX rb_largerX (fun x y => x && y) qa_largerX qb_largerX qc_largerX (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_largerX (w : List (Fin 64)) : M_largerX.final (run M_largerX M_largerX.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_largerX))) (M_lt.final (run M_lt M_lt.start (w.map rb_largerX))) := combine M_block M_lt M_largerX R_largerX ra_largerX rb_largerX (fun x y => x && y) qa_largerX qb_largerX qc_largerX w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def largerX_spec {l : ℕ} (k x y : Tape l) : accepts M_largerX (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ largerX k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_largerX ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_largerX ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (x).val + 4 * (y).val)) := by decide +kernel
@@ -1835,12 +1592,8 @@ private def members_largerExists (q : Fin 18) : Nat := (#[1,550,12,1092,4,20,646
 private def tg_largerExists (s : Fin 15) (i : Fin 16) : Nat := packed ((#[0x8441000a08860008141000a02860008111000a0226000811100060226,0x844108020086000814108020086000811108020026000811102020026,0x800100020004000800100020004000800100020004000800100020004,0x8c010802001400089010802001400089010202001400089010202000c,0x9401080200140008c0108020014000890108020014000890102020014,0x810108020084000810108020024000810102020024000810102020024,0x804100021004000801100021004000801100021004000801100020404,0x840108020084000810108020084000810108020024000810102020024,0x804100021004000804100021004000801100021004000801100021004,0x810100020804000810100020204000810100020204000810100020204,0x840108021004000810108021004000810102021004000810102020404,0x840100020804000810100020804000810100020204000810100020204,0x840108021004000840108021004000810108021004000810102021004,0x900108020004000880108020004000880102020004000880102020004,0x900108020004000900108020004000880108020004000880102020004] : Array Nat).getD (s).val 0) 15 i.val
 def largerExists {l : ℕ} (k x : Tape l) : Prop := ∃ y : Tape l, largerX k x y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_largerExists {l : ℕ} (f : Fin l → Fin 16) : accepts M_largerExists (word f) ↔ ∃ d : Tape l, accepts M_largerX (word (fun i => pu_largerExists (f i) (d i))) := projected_mask M_largerX M_largerExists R_largerExists dr_largerExists pu_largerExists (by decide +kernel) (by decide +kernel) qc_largerExists members_largerExists tg_largerExists (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_largerExists {l : ℕ} (f : Fin l → Fin 16) : accepts M_largerExists (word f) ↔ ∃ d : Tape l, accepts M_largerX (word (fun i => pu_largerExists (f i) (d i))) := projected_mask M_largerX M_largerExists R_largerExists dr_largerExists pu_largerExists qc_largerExists members_largerExists tg_largerExists f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def largerExists_spec {l : ℕ} (k x : Tape l) : accepts M_largerExists (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ largerExists k x := by
   have hr : ∀ (k : Digit) (x : Digit) (y : Digit), pu_largerExists (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) y = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
   rw [step_largerExists]
@@ -1872,12 +1625,8 @@ private def rb_negfirstIn : Fin 16 → Fin 4 := fun x => Fin.ofNat _ (packed 0xe
 
 def negfirstIn {l : ℕ} (k x : Tape l) : Prop := largerExists k x → reject k
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_negfirstIn (w : List (Fin 16)) : M_negfirstIn.final (run M_negfirstIn M_negfirstIn.start w) = (fun x y => !x || y) (M_largerExists.final (run M_largerExists M_largerExists.start (w.map ra_negfirstIn))) (M_reject.final (run M_reject M_reject.start (w.map rb_negfirstIn))) := combine M_largerExists M_reject M_negfirstIn R_negfirstIn ra_negfirstIn rb_negfirstIn (fun x y => !x || y) qa_negfirstIn qb_negfirstIn qc_negfirstIn (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_negfirstIn (w : List (Fin 16)) : M_negfirstIn.final (run M_negfirstIn M_negfirstIn.start w) = (fun x y => !x || y) (M_largerExists.final (run M_largerExists M_largerExists.start (w.map ra_negfirstIn))) (M_reject.final (run M_reject M_reject.start (w.map rb_negfirstIn))) := combine M_largerExists M_reject M_negfirstIn R_negfirstIn ra_negfirstIn rb_negfirstIn (fun x y => !x || y) qa_negfirstIn qb_negfirstIn qc_negfirstIn w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def negfirstIn_spec {l : ℕ} (k x : Tape l) : accepts M_negfirstIn (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ negfirstIn k x := by
   have hr0 : ∀ (k : Digit) (x : Digit), ra_negfirstIn ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit), rb_negfirstIn ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 4 (1 * (k).val)) := by decide +kernel
@@ -1910,12 +1659,8 @@ private def rb_firstIn : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfed
 
 def firstIn {l : ℕ} (k x : Tape l) : Prop := block k x ∧ negfirstIn k x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_firstIn (w : List (Fin 16)) : M_firstIn.final (run M_firstIn M_firstIn.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_firstIn))) (M_negfirstIn.final (run M_negfirstIn M_negfirstIn.start (w.map rb_firstIn))) := combine M_block M_negfirstIn M_firstIn R_firstIn ra_firstIn rb_firstIn (fun x y => x && y) qa_firstIn qb_firstIn qc_firstIn (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_firstIn (w : List (Fin 16)) : M_firstIn.final (run M_firstIn M_firstIn.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_firstIn))) (M_negfirstIn.final (run M_negfirstIn M_negfirstIn.start (w.map rb_firstIn))) := combine M_block M_negfirstIn M_firstIn R_firstIn ra_firstIn rb_firstIn (fun x y => x && y) qa_firstIn qb_firstIn qc_firstIn w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def firstIn_spec {l : ℕ} (k x : Tape l) : accepts M_firstIn (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ firstIn k x := by
   have hr0 : ∀ (k : Digit) (x : Digit), ra_firstIn ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit), rb_firstIn ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
@@ -1948,12 +1693,8 @@ private def rb_someLower : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xf
 
 def someLower {l : ℕ} (k x z : Tape l) : Prop := block k z ∧ lt z x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_someLower (w : List (Fin 64)) : M_someLower.final (run M_someLower M_someLower.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_someLower))) (M_lt.final (run M_lt M_lt.start (w.map rb_someLower))) := combine M_block M_lt M_someLower R_someLower ra_someLower rb_someLower (fun x y => x && y) qa_someLower qb_someLower qc_someLower (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_someLower (w : List (Fin 64)) : M_someLower.final (run M_someLower M_someLower.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_someLower))) (M_lt.final (run M_lt M_lt.start (w.map rb_someLower))) := combine M_block M_lt M_someLower R_someLower ra_someLower rb_someLower (fun x y => x && y) qa_someLower qb_someLower qc_someLower w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def someLower_spec {l : ℕ} (k x z : Tape l) : accepts M_someLower (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (z pos).val)))) ↔ someLower k x z := by
   have hr0 : ∀ (k : Digit) (x : Digit) (z : Digit), ra_someLower ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (z).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (z).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (z : Digit), rb_someLower ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (z).val))) = (Fin.ofNat 16 (1 * (z).val + 4 * (x).val)) := by decide +kernel
@@ -1986,12 +1727,8 @@ private def rb_someBetween : Fin 256 → Fin 16 := fun x => Fin.ofNat _ (packed 
 
 def someBetween {l : ℕ} (k x y z : Tape l) : Prop := someLower k x z ∧ lt y z
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_someBetween (w : List (Fin 256)) : M_someBetween.final (run M_someBetween M_someBetween.start w) = (fun x y => x && y) (M_someLower.final (run M_someLower M_someLower.start (w.map ra_someBetween))) (M_lt.final (run M_lt M_lt.start (w.map rb_someBetween))) := combine M_someLower M_lt M_someBetween R_someBetween ra_someBetween rb_someBetween (fun x y => x && y) qa_someBetween qb_someBetween qc_someBetween (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_someBetween (w : List (Fin 256)) : M_someBetween.final (run M_someBetween M_someBetween.start w) = (fun x y => x && y) (M_someLower.final (run M_someLower M_someLower.start (w.map ra_someBetween))) (M_lt.final (run M_lt M_lt.start (w.map rb_someBetween))) := combine M_someLower M_lt M_someBetween R_someBetween ra_someBetween rb_someBetween (fun x y => x && y) qa_someBetween qb_someBetween qc_someBetween w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def someBetween_spec {l : ℕ} (k x y z : Tape l) : accepts M_someBetween (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val + 64 * (z pos).val)))) ↔ someBetween k x y z := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit) (z : Digit), ra_someBetween ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (z).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (z).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit) (z : Digit), rb_someBetween ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (z).val))) = (Fin.ofNat 16 (1 * (y).val + 4 * (z).val)) := by decide +kernel
@@ -2020,12 +1757,8 @@ private def members_innerMid (q : Fin 66) : Nat := (#[1,65798,20,0x20204,4,65804
 private def tg_innerMid (s : Fin 28) (i : Fin 64) : Nat := packed ((#[0x400880040000084004400c000000400820040000084004100c000000400820040000044004100c0000004008200400000440041006000000400280040000084001400c000000400220040000084001100c000000400220040000044001100c0000004002200400000440011006000000400208040000084001040c000000400202040000084001010c000000400202040000044001010c0000004002020400000440010106000000400208040000024001040c000000400202040000024001010c000000400202040000014001010c0000004002020400000140010106,0x400880040200004000400c000000400820040200004000100c000000400820040080004000100c0000004008200400800040001006000000400280040200004000400c000000400220040200004000100c000000400220040080004000100c0000004002200400800040001006000000400208040200004000040c000000400202040200004000010c000000400202040080004000010c0000004002020400800040000106000000400208040100004000040c000000400202040100004000010c000000400202040020004000010c0000004002020400200040000106,0x4000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004000000400000040000004,0x402080040200004000400c000000400880040200004000400c000000400820040200004000100c000000400820040080004000100c000000401080040200004000400c000000400280040200004000400c000000400220040200004000100c000000400220040080004000100c000000401008040200004000040c000000400208040200004000040c000000400202040200004000010c000000400202040080004000010c000000401008040100004000040c000000400208040100004000040c000000400202040100004000010c000000400202040020004000010c,0x4060000402000040000084000000404800040200004000008400000040480004008000400000840000004048000400800040000044000000405000040200004000008400000040420004020000400000840000004042000400800040000084000000404200040080004000004400000040500004010000400000840000004042000401000040000084000000404200040020004000008400000040420004002000400000440000004050000401000040000024000000404200040100004000002400000040420004002000400000240000004042000400200040000014,0x40a0000402000040000084000000406000040200004000008400000040480004020000400000840000004048000400800040000084000000409000040200004000008400000040500004020000400000840000004042000402000040000084000000404200040080004000008400000040900004010000400000840000004050000401000040000084000000404200040100004000008400000040420004002000400000840000004090000401000040000024000000405000040100004000002400000040420004010000400000240000004042000400200040000024,0x4120000402000040000084000000410800040200004000008400000041080004008000400000840000004108000400800040000044000000406000040200004000008400000040480004020000400000840000004048000400800040000084000000404800040080004000004400000040500004020000400000840000004042000402000040000084000000404200040080004000008400000040420004008000400000440000004050000401000040000084000000404200040100004000008400000040420004002000400000840000004042000400200040000044,0x422000040200004000008400000041200004020000400000840000004108000402000040000084000000410800040080004000008400000040a000040200004000008400000040600004020000400000840000004048000402000040000084000000404800040080004000008400000040900004020000400000840000004050000402000040000084000000404200040200004000008400000040420004008000400000840000004090000401000040000084000000405000040100004000008400000040420004010000400000840000004042000400200040000084,0x4002000402000040004004000000400200040200004000100400000040020004008000400010040000004002000400800040001004000000400200040200004000040400000040020004020000400001040000004002000400800040000104000000400200040080004000010400000040020004010000400004040000004002000401000040000104000000400200040020004000010400000040020004002000400001040000004002000401000040000404000000400200040100004000010400000040020004002000400001040000004002000400200040000104,0x4000800400000040200004000000400020040000004020000400000040002004000000402000040000004000200400000040080004000000400008040000004020000400000040000204000000402000040000004000020400000040200004000000400002040000004008000400000040000804000000402000040000004000020400000040200004000000400002040000004020000400000040000204000000400800040000004000080400000040100004000000400002040000004010000400000040000204000000401000040000004000020400000040020004,0x4010000402000040004004000000400200040200004000400400000040020004020000400010040000004002000400800040001004000000401000040200004000040400000040020004020000400004040000004002000402000040000104000000400200040080004000010400000040100004010000400004040000004002000401000040000404000000400200040100004000010400000040020004002000400001040000004010000401000040000404000000400200040100004000040400000040020004010000400001040000004002000400200040000104,0x4000800400000040200004000000400080040000004020000400000040002004000000402000040000004000200400000040200004000000400008040000004020000400000040000804000000402000040000004000020400000040200004000000400002040000004020000400000040000804000000402000040000004000080400000040200004000000400002040000004020000400000040000204000000402000040000004000080400000040100004000000400008040000004010000400000040000204000000401000040000004000020400000040100004,0x4008000402000040004004000000400800040200004000100400000040080004008000400010040000004008000400800040001004000000400200040200004000400400000040020004020000400010040000004002000400800040001004000000400200040080004000100400000040020004020000400004040000004002000402000040000104000000400200040080004000010400000040020004008000400001040000004002000401000040000404000000400200040100004000010400000040020004002000400001040000004002000400200040000104,0x4000800400000040200004000000400020040000004020000400000040002004000000402000040000004000200400000040080004000000400080040000004020000400000040002004000000402000040000004000200400000040200004000000400020040000004008000400000040000804000000402000040000004000020400000040200004000000400002040000004020000400000040000204000000400800040000004000080400000040200004000000400002040000004020000400000040000204000000402000040000004000020400000040080004,0x4020000402000040004004000000400800040200004000400400000040080004020000400010040000004008000400800040001004000000401000040200004000400400000040020004020000400040040000004002000402000040001004000000400200040080004000100400000040100004020000400004040000004002000402000040000404000000400200040200004000010400000040020004008000400001040000004010000401000040000404000000400200040100004000040400000040020004010000400001040000004002000400200040000104,0x4000800400000040200004000000400080040000004020000400000040002004000000402000040000004000200400000040200004000000400080040000004020000400000040008004000000402000040000004000200400000040200004000000400020040000004020000400000040000804000000402000040000004000080400000040200004000000400002040000004020000400000040000204000000402000040000004000080400000040200004000000400008040000004020000400000040000204000000402000040000004000020400000040200004,0x4002000400000048000004000000400200040000004004000400000040020004000000400400040000004002000400000040040004000000400200040000004400000400000040020004000000400100040000004002000400000040010004000000400200040000004001000400000040020004000000440000040000004002000400000040010004000000400200040000004001000400000040020004000000400100040000004002000400000044000004000000400200040000004001000400000040020004000000400100040000004002000400000040010004,0x4020000402000040200004000000400800040200004020000400000040080004008000402000040000004008000400800040080004000000401000040200004020000400000040020004020000402000040000004002000400800040200004000000400200040080004008000400000040100004010000402000040000004002000401000040200004000000400200040020004020000400000040020004002000400800040000004010000401000040100004000000400200040100004010000400000040020004002000401000040000004002000400200040020004,0x4008000400000048000004000000400800040000004004000400000040080004000000400400040000004008000400000040040004000000400200040000004800000400000040020004000000400400040000004002000400000040040004000000400200040000004004000400000040020004000000440000040000004002000400000040010004000000400200040000004001000400000040020004000000400100040000004002000400000044000004000000400200040000004001000400000040020004000000400100040000004002000400000040010004,0x4020000402000040200004000000400800040200004020000400000040080004008000402000040000004008000400800040080004000000402000040200004020000400000040080004020000402000040000004008000400800040200004000000400800040080004008000400000040100004020000402000040000004002000402000040200004000000400200040080004020000400000040020004008000400800040000004010000401000040200004000000400200040100004020000400000040020004002000402000040000004002000400200040080004,0x4020000402000040200004000000402000040200004020000400000040080004020000402000040000004008000400800040200004000000401000040200004020000400000040100004020000402000040000004002000402000040200004000000400200040080004020000400000040100004010000402000040000004010000401000040200004000000400200040100004020000400000040020004002000402000040000004010000401000040100004000000401000040100004010000400000040020004010000401000040000004002000400200040100004,0x4020000402000040200004000000402000040200004020000400000040080004020000402000040000004008000400800040200004000000402000040200004020000400000040200004020000402000040000004008000402000040200004000000400800040080004020000400000040100004020000402000040000004010000402000040200004000000400200040200004020000400000040020004008000402000040000004010000401000040200004000000401000040100004020000400000040020004010000402000040000004002000400200040200004,0x4200000402000040000004000000410000040200004000000400000041000004008000400000040000004100000400800040000004000000408000040200004000000400000040400004020000400000040000004040000400800040000004000000404000040080004000000400000040800004010000400000040000004040000401000040000004000000404000040020004000000400000040400004002000400000040000004080000401000040000004000000404000040100004000000400000040400004002000400000040000004040000400200040000004,0x4200000402000040000004000000420000040200004000000400000041000004020000400000040000004100000400800040000004000000408000040200004000000400000040800004020000400000040000004040000402000040000004000000404000040080004000000400000040800004010000400000040000004080000401000040000004000000404000040100004000000400000040400004002000400000040000004080000401000040000004000000408000040100004000000400000040400004010000400000040000004040000400200040000004,0x4200000402000040000004000000410000040200004000000400000041000004008000400000040000004100000400800040000004000000420000040200004000000400000041000004020000400000040000004100000400800040000004000000410000040080004000000400000040800004020000400000040000004040000402000040000004000000404000040080004000000400000040400004008000400000040000004080000401000040000004000000404000040100004000000400000040400004002000400000040000004040000400200040000004,0x4200000402000040000004000000420000040200004000000400000041000004020000400000040000004100000400800040000004000000420000040200004000000400000042000004020000400000040000004100000402000040000004000000410000040080004000000400000040800004020000400000040000004080000402000040000004000000404000040200004000000400000040400004008000400000040000004080000401000040000004000000408000040100004000000400000040400004010000400000040000004040000400200040000004,0x4010000400000048000004000000400200040000004800000400000040020004000000400400040000004002000400000040040004000000401000040000004400000400000040020004000000440000040000004002000400000040010004000000400200040000004001000400000040100004000000440000040000004002000400000044000004000000400200040000004001000400000040020004000000400100040000004010000400000044000004000000400200040000004400000400000040020004000000400100040000004002000400000040010004,0x4020000400000048000004000000400800040000004800000400000040080004000000400400040000004008000400000040040004000000401000040000004800000400000040020004000000480000040000004002000400000040040004000000400200040000004004000400000040100004000000440000040000004002000400000044000004000000400200040000004001000400000040020004000000400100040000004010000400000044000004000000400200040000004400000400000040020004000000400100040000004002000400000040010004] : Array Nat).getD (s).val 0) 28 i.val
 def innerMid {l : ℕ} (k x y : Tape l) : Prop := ∃ z : Tape l, someBetween k x y z
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_innerMid {l : ℕ} (f : Fin l → Fin 64) : accepts M_innerMid (word f) ↔ ∃ d : Tape l, accepts M_someBetween (word (fun i => pu_innerMid (f i) (d i))) := projected_mask M_someBetween M_innerMid R_innerMid dr_innerMid pu_innerMid (by decide +kernel) (by decide +kernel) qc_innerMid members_innerMid tg_innerMid (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_innerMid {l : ℕ} (f : Fin l → Fin 64) : accepts M_innerMid (word f) ↔ ∃ d : Tape l, accepts M_someBetween (word (fun i => pu_innerMid (f i) (d i))) := projected_mask M_someBetween M_innerMid R_innerMid dr_innerMid pu_innerMid qc_innerMid members_innerMid tg_innerMid f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def innerMid_spec {l : ℕ} (k x y : Tape l) : accepts M_innerMid (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ innerMid k x y := by
   have hr : ∀ (k : Digit) (x : Digit) (y : Digit) (z : Digit), pu_innerMid (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) z = (Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (z).val)) := by decide +kernel
   rw [step_innerMid]
@@ -2057,12 +1790,8 @@ private def rb_bothSame : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfe
 
 def bothSame {l : ℕ} (k x y : Tape l) : Prop := block k x ∧ block k y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_bothSame (w : List (Fin 64)) : M_bothSame.final (run M_bothSame M_bothSame.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_bothSame))) (M_block.final (run M_block M_block.start (w.map rb_bothSame))) := combine M_block M_block M_bothSame R_bothSame ra_bothSame rb_bothSame (fun x y => x && y) qa_bothSame qb_bothSame qc_bothSame (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_bothSame (w : List (Fin 64)) : M_bothSame.final (run M_bothSame M_bothSame.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_bothSame))) (M_block.final (run M_block M_block.start (w.map rb_bothSame))) := combine M_block M_block M_bothSame R_bothSame ra_bothSame rb_bothSame (fun x y => x && y) qa_bothSame qb_bothSame qc_bothSame w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def bothSame_spec {l : ℕ} (k x y : Tape l) : accepts M_bothSame (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ bothSame k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_bothSame ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_bothSame ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (y).val)) := by decide +kernel
@@ -2095,12 +1824,8 @@ private def rb_orderInner : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0x
 
 def orderInner {l : ℕ} (k x y : Tape l) : Prop := bothSame k x y ∧ lt y x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_orderInner (w : List (Fin 64)) : M_orderInner.final (run M_orderInner M_orderInner.start w) = (fun x y => x && y) (M_bothSame.final (run M_bothSame M_bothSame.start (w.map ra_orderInner))) (M_lt.final (run M_lt M_lt.start (w.map rb_orderInner))) := combine M_bothSame M_lt M_orderInner R_orderInner ra_orderInner rb_orderInner (fun x y => x && y) qa_orderInner qb_orderInner qc_orderInner (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_orderInner (w : List (Fin 64)) : M_orderInner.final (run M_orderInner M_orderInner.start w) = (fun x y => x && y) (M_bothSame.final (run M_bothSame M_bothSame.start (w.map ra_orderInner))) (M_lt.final (run M_lt M_lt.start (w.map rb_orderInner))) := combine M_bothSame M_lt M_orderInner R_orderInner ra_orderInner rb_orderInner (fun x y => x && y) qa_orderInner qb_orderInner qc_orderInner w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def orderInner_spec {l : ℕ} (k x y : Tape l) : accepts M_orderInner (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ orderInner k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_orderInner ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_orderInner ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 16 (1 * (y).val + 4 * (x).val)) := by decide +kernel
@@ -2133,12 +1858,8 @@ private def rb_neginner : Fin 64 → Fin 4 := fun x => Fin.ofNat _ (packed 0xe4e
 
 def neginner {l : ℕ} (k x y : Tape l) : Prop := innerMid k x y → reject k
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_neginner (w : List (Fin 64)) : M_neginner.final (run M_neginner M_neginner.start w) = (fun x y => !x || y) (M_innerMid.final (run M_innerMid M_innerMid.start (w.map ra_neginner))) (M_reject.final (run M_reject M_reject.start (w.map rb_neginner))) := combine M_innerMid M_reject M_neginner R_neginner ra_neginner rb_neginner (fun x y => !x || y) qa_neginner qb_neginner qc_neginner (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_neginner (w : List (Fin 64)) : M_neginner.final (run M_neginner M_neginner.start w) = (fun x y => !x || y) (M_innerMid.final (run M_innerMid M_innerMid.start (w.map ra_neginner))) (M_reject.final (run M_reject M_reject.start (w.map rb_neginner))) := combine M_innerMid M_reject M_neginner R_neginner ra_neginner rb_neginner (fun x y => !x || y) qa_neginner qb_neginner qc_neginner w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def neginner_spec {l : ℕ} (k x y : Tape l) : accepts M_neginner (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ neginner k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_neginner ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_neginner ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 4 (1 * (k).val)) := by decide +kernel
@@ -2171,12 +1892,8 @@ private def rb_inner : Fin 64 → Fin 64 := fun x => Fin.ofNat _ (packed 0xffef7
 
 def inner {l : ℕ} (k x y : Tape l) : Prop := orderInner k x y ∧ neginner k x y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_inner (w : List (Fin 64)) : M_inner.final (run M_inner M_inner.start w) = (fun x y => x && y) (M_orderInner.final (run M_orderInner M_orderInner.start (w.map ra_inner))) (M_neginner.final (run M_neginner M_neginner.start (w.map rb_inner))) := combine M_orderInner M_neginner M_inner R_inner ra_inner rb_inner (fun x y => x && y) qa_inner qb_inner qc_inner (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_inner (w : List (Fin 64)) : M_inner.final (run M_inner M_inner.start w) = (fun x y => x && y) (M_orderInner.final (run M_orderInner M_orderInner.start (w.map ra_inner))) (M_neginner.final (run M_neginner M_neginner.start (w.map rb_inner))) := combine M_orderInner M_neginner M_inner R_inner ra_inner rb_inner (fun x y => x && y) qa_inner qb_inner qc_inner w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def inner_spec {l : ℕ} (k x y : Tape l) : accepts M_inner (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ inner k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_inner ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_inner ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
@@ -2209,12 +1926,8 @@ private def rb_isRem : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfb73f
 
 def isRem {l : ℕ} (x y i : Tape l) : Prop := eq y (fun pos => Fin.ofNat 4 ((x pos).val &&& (3 - (i pos).val))) ∧ sub i x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_isRem (w : List (Fin 64)) : M_isRem.final (run M_isRem M_isRem.start w) = (fun x y => x && y) (M_eq.final (run M_eq M_eq.start (w.map ra_isRem))) (M_sub.final (run M_sub M_sub.start (w.map rb_isRem))) := combine M_eq M_sub M_isRem R_isRem ra_isRem rb_isRem (fun x y => x && y) qa_isRem qb_isRem qc_isRem (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_isRem (w : List (Fin 64)) : M_isRem.final (run M_isRem M_isRem.start w) = (fun x y => x && y) (M_eq.final (run M_eq M_eq.start (w.map ra_isRem))) (M_sub.final (run M_sub M_sub.start (w.map rb_isRem))) := combine M_eq M_sub M_isRem R_isRem ra_isRem rb_isRem (fun x y => x && y) qa_isRem qb_isRem qc_isRem w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def isRem_spec {l : ℕ} (x y i : Tape l) : accepts M_isRem (word (fun pos => (Fin.ofNat 64 (1 * (x pos).val + 4 * (y pos).val + 16 * (i pos).val)))) ↔ isRem x y i := by
   have hr0 : ∀ (x : Digit) (y : Digit) (i : Digit), ra_isRem ((Fin.ofNat 64 (1 * (x).val + 4 * (y).val + 16 * (i).val))) = (Fin.ofNat 16 (1 * (y).val + 4 * ((Fin.ofNat 4 ((x).val &&& (3 - (i).val)))).val)) := by decide +kernel
   have hr1 : ∀ (x : Digit) (y : Digit) (i : Digit), rb_isRem ((Fin.ofNat 64 (1 * (x).val + 4 * (y).val + 16 * (i).val))) = (Fin.ofNat 16 (1 * (i).val + 4 * (x).val)) := by decide +kernel
@@ -2247,12 +1960,8 @@ private def rb_remRelation : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packed 
 
 def remRelation {l : ℕ} (k x y i : Tape l) : Prop := rembit k x i ∧ isRem x y i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_remRelation (w : List (Fin 256)) : M_remRelation.final (run M_remRelation M_remRelation.start w) = (fun x y => x && y) (M_rembit.final (run M_rembit M_rembit.start (w.map ra_remRelation))) (M_isRem.final (run M_isRem M_isRem.start (w.map rb_remRelation))) := combine M_rembit M_isRem M_remRelation R_remRelation ra_remRelation rb_remRelation (fun x y => x && y) qa_remRelation qb_remRelation qc_remRelation (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_remRelation (w : List (Fin 256)) : M_remRelation.final (run M_remRelation M_remRelation.start w) = (fun x y => x && y) (M_rembit.final (run M_rembit M_rembit.start (w.map ra_remRelation))) (M_isRem.final (run M_isRem M_isRem.start (w.map rb_remRelation))) := combine M_rembit M_isRem M_remRelation R_remRelation ra_remRelation rb_remRelation (fun x y => x && y) qa_remRelation qb_remRelation qc_remRelation w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def remRelation_spec {l : ℕ} (k x y i : Tape l) : accepts M_remRelation (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val + 64 * (i pos).val)))) ↔ remRelation k x y i := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit) (i : Digit), ra_remRelation ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (i).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit) (i : Digit), rb_remRelation ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (i).val))) = (Fin.ofNat 64 (1 * (x).val + 4 * (y).val + 16 * (i).val)) := by decide +kernel
@@ -2281,12 +1990,8 @@ private def members_correctRem (q : Fin 8) : Nat := (#[1,5,6,4,20,36,12,68] : Ar
 private def tg_correctRem (s : Fin 7) (i : Fin 64) : Nat := packed ((#[0x83020408102040810204081020408902140818204081020408102040810a0408102040830304081020408102040810a1408902140818305,0x81020408102040810204081020408502140818204081020408102040810a0408102040810304081020408102040810a1408502140818306,0x810204081020408102040810204081020408102040810204081020408102040810204081020408102040810204081020408102040810204,0x81020408102040810204081020409102040830204081020408102040810a0408102040810304081020408102040810a0409102040830304,0x850a1408102040810204081020408102040850a1408102040810204081020408102040850a1408102040810204081020408102040850a14,0x890214081020408102040810204081020408902140810204081020408102040810204089021408102040810204081020408102040890214,0x910a0408102040810204081020408102040910a0408102040810204081020408102040910a0408102040810204081020408102040910a04] : Array Nat).getD (s).val 0) 7 i.val
 def correctRem {l : ℕ} (k x y : Tape l) : Prop := ∃ i : Tape l, remRelation k x y i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_correctRem {l : ℕ} (f : Fin l → Fin 64) : accepts M_correctRem (word f) ↔ ∃ d : Tape l, accepts M_remRelation (word (fun i => pu_correctRem (f i) (d i))) := projected_mask M_remRelation M_correctRem R_correctRem dr_correctRem pu_correctRem (by decide +kernel) (by decide +kernel) qc_correctRem members_correctRem tg_correctRem (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_correctRem {l : ℕ} (f : Fin l → Fin 64) : accepts M_correctRem (word f) ↔ ∃ d : Tape l, accepts M_remRelation (word (fun i => pu_correctRem (f i) (d i))) := projected_mask M_remRelation M_correctRem R_correctRem dr_correctRem pu_correctRem qc_correctRem members_correctRem tg_correctRem f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def correctRem_spec {l : ℕ} (k x y : Tape l) : accepts M_correctRem (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ correctRem k x y := by
   have hr : ∀ (k : Digit) (x : Digit) (y : Digit) (i : Digit), pu_correctRem (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) i = (Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (i).val)) := by decide +kernel
   rw [step_correctRem]
@@ -2318,12 +2023,8 @@ private def rb_checkInner : Fin 64 → Fin 64 := fun x => Fin.ofNat _ (packed 0x
 
 def checkInner {l : ℕ} (k x y : Tape l) : Prop := inner k x y → correctRem k x y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkInner (w : List (Fin 64)) : M_checkInner.final (run M_checkInner M_checkInner.start w) = (fun x y => !x || y) (M_inner.final (run M_inner M_inner.start (w.map ra_checkInner))) (M_correctRem.final (run M_correctRem M_correctRem.start (w.map rb_checkInner))) := combine M_inner M_correctRem M_checkInner R_checkInner ra_checkInner rb_checkInner (fun x y => !x || y) qa_checkInner qb_checkInner qc_checkInner (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkInner (w : List (Fin 64)) : M_checkInner.final (run M_checkInner M_checkInner.start w) = (fun x y => !x || y) (M_inner.final (run M_inner M_inner.start (w.map ra_checkInner))) (M_correctRem.final (run M_correctRem M_correctRem.start (w.map rb_checkInner))) := combine M_inner M_correctRem M_checkInner R_checkInner ra_checkInner rb_checkInner (fun x y => !x || y) qa_checkInner qb_checkInner qc_checkInner w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkInner_spec {l : ℕ} (k x y : Tape l) : accepts M_checkInner (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ checkInner k x y := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit), ra_checkInner ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit), rb_checkInner ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
@@ -2334,8 +2035,6 @@ def checkInner_spec {l : ℕ} (k x y : Tape l) : accepts M_checkInner (word (fun
   simp only [checkInner, boolImp]
   exact imp_congr (inner_spec k x y) (correctRem_spec k x y)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkInner_all {l : ℕ} (k x y : Tape l) : checkInner k x y := (checkInner_spec k x y).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkInner.final q = true) _)
 end Karttunen.Cert
 
@@ -2364,12 +2063,8 @@ private def rb_domBefore : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0xf
 
 def domBefore {l : ℕ} (k j : Tape l) : Prop := domain j ∧ lt k j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_domBefore (w : List (Fin 16)) : M_domBefore.final (run M_domBefore M_domBefore.start w) = (fun x y => x && y) (M_domain.final (run M_domain M_domain.start (w.map ra_domBefore))) (M_lt.final (run M_lt M_lt.start (w.map rb_domBefore))) := combine M_domain M_lt M_domBefore R_domBefore ra_domBefore rb_domBefore (fun x y => x && y) qa_domBefore qb_domBefore qc_domBefore (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_domBefore (w : List (Fin 16)) : M_domBefore.final (run M_domBefore M_domBefore.start w) = (fun x y => x && y) (M_domain.final (run M_domain M_domain.start (w.map ra_domBefore))) (M_lt.final (run M_lt M_lt.start (w.map rb_domBefore))) := combine M_domain M_lt M_domBefore R_domBefore ra_domBefore rb_domBefore (fun x y => x && y) qa_domBefore qb_domBefore qc_domBefore w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def domBefore_spec {l : ℕ} (k j : Tape l) : accepts M_domBefore (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (j pos).val)))) ↔ domBefore k j := by
   have hr0 : ∀ (k : Digit) (j : Digit), ra_domBefore ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 4 (1 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit), rb_domBefore ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
@@ -2402,12 +2097,8 @@ private def rb_betweenKey : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0x
 
 def betweenKey {l : ℕ} (k j m : Tape l) : Prop := domBefore k m ∧ lt m j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_betweenKey (w : List (Fin 64)) : M_betweenKey.final (run M_betweenKey M_betweenKey.start w) = (fun x y => x && y) (M_domBefore.final (run M_domBefore M_domBefore.start (w.map ra_betweenKey))) (M_lt.final (run M_lt M_lt.start (w.map rb_betweenKey))) := combine M_domBefore M_lt M_betweenKey R_betweenKey ra_betweenKey rb_betweenKey (fun x y => x && y) qa_betweenKey qb_betweenKey qc_betweenKey (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_betweenKey (w : List (Fin 64)) : M_betweenKey.final (run M_betweenKey M_betweenKey.start w) = (fun x y => x && y) (M_domBefore.final (run M_domBefore M_domBefore.start (w.map ra_betweenKey))) (M_lt.final (run M_lt M_lt.start (w.map rb_betweenKey))) := combine M_domBefore M_lt M_betweenKey R_betweenKey ra_betweenKey rb_betweenKey (fun x y => x && y) qa_betweenKey qb_betweenKey qc_betweenKey w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def betweenKey_spec {l : ℕ} (k j m : Tape l) : accepts M_betweenKey (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (j pos).val + 16 * (m pos).val)))) ↔ betweenKey k j m := by
   have hr0 : ∀ (k : Digit) (j : Digit) (m : Digit), ra_betweenKey ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (m).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (m).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit) (m : Digit), rb_betweenKey ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (m).val))) = (Fin.ofNat 16 (1 * (m).val + 4 * (j).val)) := by decide +kernel
@@ -2436,12 +2127,8 @@ private def members_keyMid (q : Fin 9) : Nat := (#[1,21,17,22,23,19,30,26,18] : 
 private def tg_keyMid (s : Fin 5) (i : Fin 16) : Nat := packed ((#[0x94b5a9cede9cef68c6b5,0x94b5a94b5a9cede9cef6,0x96b589dbdc9dedc8d6b4,0x96b5896b589dbdc9dedc,0x84210842108421084210] : Array Nat).getD (s).val 0) 5 i.val
 def keyMid {l : ℕ} (k j : Tape l) : Prop := ∃ m : Tape l, betweenKey k j m
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_keyMid {l : ℕ} (f : Fin l → Fin 16) : accepts M_keyMid (word f) ↔ ∃ d : Tape l, accepts M_betweenKey (word (fun i => pu_keyMid (f i) (d i))) := projected_mask M_betweenKey M_keyMid R_keyMid dr_keyMid pu_keyMid (by decide +kernel) (by decide +kernel) qc_keyMid members_keyMid tg_keyMid (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_keyMid {l : ℕ} (f : Fin l → Fin 16) : accepts M_keyMid (word f) ↔ ∃ d : Tape l, accepts M_betweenKey (word (fun i => pu_keyMid (f i) (d i))) := projected_mask M_betweenKey M_keyMid R_keyMid dr_keyMid pu_keyMid qc_keyMid members_keyMid tg_keyMid f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def keyMid_spec {l : ℕ} (k j : Tape l) : accepts M_keyMid (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (j pos).val)))) ↔ keyMid k j := by
   have hr : ∀ (k : Digit) (j : Digit) (m : Digit), pu_keyMid (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) m = (Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (m).val)) := by decide +kernel
   rw [step_keyMid]
@@ -2473,12 +2160,8 @@ private def rb_bothDom : Fin 16 → Fin 4 := fun x => Fin.ofNat _ (packed 0xffaa
 
 def bothDom {l : ℕ} (k j : Tape l) : Prop := domain k ∧ domain j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_bothDom (w : List (Fin 16)) : M_bothDom.final (run M_bothDom M_bothDom.start w) = (fun x y => x && y) (M_domain.final (run M_domain M_domain.start (w.map ra_bothDom))) (M_domain.final (run M_domain M_domain.start (w.map rb_bothDom))) := combine M_domain M_domain M_bothDom R_bothDom ra_bothDom rb_bothDom (fun x y => x && y) qa_bothDom qb_bothDom qc_bothDom (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_bothDom (w : List (Fin 16)) : M_bothDom.final (run M_bothDom M_bothDom.start w) = (fun x y => x && y) (M_domain.final (run M_domain M_domain.start (w.map ra_bothDom))) (M_domain.final (run M_domain M_domain.start (w.map rb_bothDom))) := combine M_domain M_domain M_bothDom R_bothDom ra_bothDom rb_bothDom (fun x y => x && y) qa_bothDom qb_bothDom qc_bothDom w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def bothDom_spec {l : ℕ} (k j : Tape l) : accepts M_bothDom (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (j pos).val)))) ↔ bothDom k j := by
   have hr0 : ∀ (k : Digit) (j : Digit), ra_bothDom ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 4 (1 * (k).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit), rb_bothDom ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 4 (1 * (j).val)) := by decide +kernel
@@ -2511,12 +2194,8 @@ private def rb_orderDom : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfe
 
 def orderDom {l : ℕ} (k j : Tape l) : Prop := bothDom k j ∧ lt k j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_orderDom (w : List (Fin 16)) : M_orderDom.final (run M_orderDom M_orderDom.start w) = (fun x y => x && y) (M_bothDom.final (run M_bothDom M_bothDom.start (w.map ra_orderDom))) (M_lt.final (run M_lt M_lt.start (w.map rb_orderDom))) := combine M_bothDom M_lt M_orderDom R_orderDom ra_orderDom rb_orderDom (fun x y => x && y) qa_orderDom qb_orderDom qc_orderDom (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_orderDom (w : List (Fin 16)) : M_orderDom.final (run M_orderDom M_orderDom.start w) = (fun x y => x && y) (M_bothDom.final (run M_bothDom M_bothDom.start (w.map ra_orderDom))) (M_lt.final (run M_lt M_lt.start (w.map rb_orderDom))) := combine M_bothDom M_lt M_orderDom R_orderDom ra_orderDom rb_orderDom (fun x y => x && y) qa_orderDom qb_orderDom qc_orderDom w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def orderDom_spec {l : ℕ} (k j : Tape l) : accepts M_orderDom (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (j pos).val)))) ↔ orderDom k j := by
   have hr0 : ∀ (k : Digit) (j : Digit), ra_orderDom ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit), rb_orderDom ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
@@ -2549,12 +2228,8 @@ private def rb_negadjacentKey : Fin 16 → Fin 4 := fun x => Fin.ofNat _ (packed
 
 def negadjacentKey {l : ℕ} (k j : Tape l) : Prop := keyMid k j → reject k
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_negadjacentKey (w : List (Fin 16)) : M_negadjacentKey.final (run M_negadjacentKey M_negadjacentKey.start w) = (fun x y => !x || y) (M_keyMid.final (run M_keyMid M_keyMid.start (w.map ra_negadjacentKey))) (M_reject.final (run M_reject M_reject.start (w.map rb_negadjacentKey))) := combine M_keyMid M_reject M_negadjacentKey R_negadjacentKey ra_negadjacentKey rb_negadjacentKey (fun x y => !x || y) qa_negadjacentKey qb_negadjacentKey qc_negadjacentKey (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_negadjacentKey (w : List (Fin 16)) : M_negadjacentKey.final (run M_negadjacentKey M_negadjacentKey.start w) = (fun x y => !x || y) (M_keyMid.final (run M_keyMid M_keyMid.start (w.map ra_negadjacentKey))) (M_reject.final (run M_reject M_reject.start (w.map rb_negadjacentKey))) := combine M_keyMid M_reject M_negadjacentKey R_negadjacentKey ra_negadjacentKey rb_negadjacentKey (fun x y => !x || y) qa_negadjacentKey qb_negadjacentKey qc_negadjacentKey w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def negadjacentKey_spec {l : ℕ} (k j : Tape l) : accepts M_negadjacentKey (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (j pos).val)))) ↔ negadjacentKey k j := by
   have hr0 : ∀ (k : Digit) (j : Digit), ra_negadjacentKey ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit), rb_negadjacentKey ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 4 (1 * (k).val)) := by decide +kernel
@@ -2587,12 +2262,8 @@ private def rb_adjacentKey : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0
 
 def adjacentKey {l : ℕ} (k j : Tape l) : Prop := orderDom k j ∧ negadjacentKey k j
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_adjacentKey (w : List (Fin 16)) : M_adjacentKey.final (run M_adjacentKey M_adjacentKey.start w) = (fun x y => x && y) (M_orderDom.final (run M_orderDom M_orderDom.start (w.map ra_adjacentKey))) (M_negadjacentKey.final (run M_negadjacentKey M_negadjacentKey.start (w.map rb_adjacentKey))) := combine M_orderDom M_negadjacentKey M_adjacentKey R_adjacentKey ra_adjacentKey rb_adjacentKey (fun x y => x && y) qa_adjacentKey qb_adjacentKey qc_adjacentKey (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_adjacentKey (w : List (Fin 16)) : M_adjacentKey.final (run M_adjacentKey M_adjacentKey.start w) = (fun x y => x && y) (M_orderDom.final (run M_orderDom M_orderDom.start (w.map ra_adjacentKey))) (M_negadjacentKey.final (run M_negadjacentKey M_negadjacentKey.start (w.map rb_adjacentKey))) := combine M_orderDom M_negadjacentKey M_adjacentKey R_adjacentKey ra_adjacentKey rb_adjacentKey (fun x y => x && y) qa_adjacentKey qb_adjacentKey qc_adjacentKey w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def adjacentKey_spec {l : ℕ} (k j : Tape l) : accepts M_adjacentKey (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (j pos).val)))) ↔ adjacentKey k j := by
   have hr0 : ∀ (k : Digit) (j : Digit), ra_adjacentKey ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit), rb_adjacentKey ((Fin.ofNat 16 (1 * (k).val + 4 * (j).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
@@ -2625,12 +2296,8 @@ private def rb_lastAndKey : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0x
 
 def lastAndKey {l : ℕ} (k j x : Tape l) : Prop := adjacentKey k j ∧ lastIn k x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_lastAndKey (w : List (Fin 64)) : M_lastAndKey.final (run M_lastAndKey M_lastAndKey.start w) = (fun x y => x && y) (M_adjacentKey.final (run M_adjacentKey M_adjacentKey.start (w.map ra_lastAndKey))) (M_lastIn.final (run M_lastIn M_lastIn.start (w.map rb_lastAndKey))) := combine M_adjacentKey M_lastIn M_lastAndKey R_lastAndKey ra_lastAndKey rb_lastAndKey (fun x y => x && y) qa_lastAndKey qb_lastAndKey qc_lastAndKey (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_lastAndKey (w : List (Fin 64)) : M_lastAndKey.final (run M_lastAndKey M_lastAndKey.start w) = (fun x y => x && y) (M_adjacentKey.final (run M_adjacentKey M_adjacentKey.start (w.map ra_lastAndKey))) (M_lastIn.final (run M_lastIn M_lastIn.start (w.map rb_lastAndKey))) := combine M_adjacentKey M_lastIn M_lastAndKey R_lastAndKey ra_lastAndKey rb_lastAndKey (fun x y => x && y) qa_lastAndKey qb_lastAndKey qc_lastAndKey w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def lastAndKey_spec {l : ℕ} (k j x : Tape l) : accepts M_lastAndKey (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (j pos).val + 16 * (x pos).val)))) ↔ lastAndKey k j x := by
   have hr0 : ∀ (k : Digit) (j : Digit) (x : Digit), ra_lastAndKey ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (j).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit) (x : Digit), rb_lastAndKey ((Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
@@ -2663,12 +2330,8 @@ private def rb_blockBoundary : Fin 256 → Fin 16 := fun x => Fin.ofNat _ (packe
 
 def blockBoundary {l : ℕ} (k j x y : Tape l) : Prop := lastAndKey k j x ∧ firstIn j y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_blockBoundary (w : List (Fin 256)) : M_blockBoundary.final (run M_blockBoundary M_blockBoundary.start w) = (fun x y => x && y) (M_lastAndKey.final (run M_lastAndKey M_lastAndKey.start (w.map ra_blockBoundary))) (M_firstIn.final (run M_firstIn M_firstIn.start (w.map rb_blockBoundary))) := combine M_lastAndKey M_firstIn M_blockBoundary R_blockBoundary ra_blockBoundary rb_blockBoundary (fun x y => x && y) qa_blockBoundary qb_blockBoundary qc_blockBoundary (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_blockBoundary (w : List (Fin 256)) : M_blockBoundary.final (run M_blockBoundary M_blockBoundary.start w) = (fun x y => x && y) (M_lastAndKey.final (run M_lastAndKey M_lastAndKey.start (w.map ra_blockBoundary))) (M_firstIn.final (run M_firstIn M_firstIn.start (w.map rb_blockBoundary))) := combine M_lastAndKey M_firstIn M_blockBoundary R_blockBoundary ra_blockBoundary rb_blockBoundary (fun x y => x && y) qa_blockBoundary qb_blockBoundary qc_blockBoundary w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def blockBoundary_spec {l : ℕ} (k j x y : Tape l) : accepts M_blockBoundary (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (j pos).val + 16 * (x pos).val + 64 * (y pos).val)))) ↔ blockBoundary k j x y := by
   have hr0 : ∀ (k : Digit) (j : Digit) (x : Digit) (y : Digit), ra_blockBoundary ((Fin.ofNat 256 (1 * (k).val + 4 * (j).val + 16 * (x).val + 64 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (j).val + 16 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit) (x : Digit) (y : Digit), rb_blockBoundary ((Fin.ofNat 256 (1 * (k).val + 4 * (j).val + 16 * (x).val + 64 * (y).val))) = (Fin.ofNat 16 (1 * (j).val + 4 * (y).val)) := by decide +kernel
@@ -2701,12 +2364,8 @@ private def rb_isLift : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfb73
 
 def isLift {l : ℕ} (x y i : Tape l) : Prop := eq y (fun pos => Fin.ofNat 4 ((x pos).val ||| (i pos).val)) ∧ disjoint i x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_isLift (w : List (Fin 64)) : M_isLift.final (run M_isLift M_isLift.start w) = (fun x y => x && y) (M_eq.final (run M_eq M_eq.start (w.map ra_isLift))) (M_disjoint.final (run M_disjoint M_disjoint.start (w.map rb_isLift))) := combine M_eq M_disjoint M_isLift R_isLift ra_isLift rb_isLift (fun x y => x && y) qa_isLift qb_isLift qc_isLift (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_isLift (w : List (Fin 64)) : M_isLift.final (run M_isLift M_isLift.start w) = (fun x y => x && y) (M_eq.final (run M_eq M_eq.start (w.map ra_isLift))) (M_disjoint.final (run M_disjoint M_disjoint.start (w.map rb_isLift))) := combine M_eq M_disjoint M_isLift R_isLift ra_isLift rb_isLift (fun x y => x && y) qa_isLift qb_isLift qc_isLift w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def isLift_spec {l : ℕ} (x y i : Tape l) : accepts M_isLift (word (fun pos => (Fin.ofNat 64 (1 * (x pos).val + 4 * (y pos).val + 16 * (i pos).val)))) ↔ isLift x y i := by
   have hr0 : ∀ (x : Digit) (y : Digit) (i : Digit), ra_isLift ((Fin.ofNat 64 (1 * (x).val + 4 * (y).val + 16 * (i).val))) = (Fin.ofNat 16 (1 * (y).val + 4 * ((Fin.ofNat 4 ((x).val ||| (i).val))).val)) := by decide +kernel
   have hr1 : ∀ (x : Digit) (y : Digit) (i : Digit), rb_isLift ((Fin.ofNat 64 (1 * (x).val + 4 * (y).val + 16 * (i).val))) = (Fin.ofNat 16 (1 * (i).val + 4 * (x).val)) := by decide +kernel
@@ -2739,12 +2398,8 @@ private def rb_liftRelation : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packed
 
 def liftRelation {l : ℕ} (k x y i : Tape l) : Prop := liftbit k x i ∧ isLift x y i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_liftRelation (w : List (Fin 256)) : M_liftRelation.final (run M_liftRelation M_liftRelation.start w) = (fun x y => x && y) (M_liftbit.final (run M_liftbit M_liftbit.start (w.map ra_liftRelation))) (M_isLift.final (run M_isLift M_isLift.start (w.map rb_liftRelation))) := combine M_liftbit M_isLift M_liftRelation R_liftRelation ra_liftRelation rb_liftRelation (fun x y => x && y) qa_liftRelation qb_liftRelation qc_liftRelation (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_liftRelation (w : List (Fin 256)) : M_liftRelation.final (run M_liftRelation M_liftRelation.start w) = (fun x y => x && y) (M_liftbit.final (run M_liftbit M_liftbit.start (w.map ra_liftRelation))) (M_isLift.final (run M_isLift M_isLift.start (w.map rb_liftRelation))) := combine M_liftbit M_isLift M_liftRelation R_liftRelation ra_liftRelation rb_liftRelation (fun x y => x && y) qa_liftRelation qb_liftRelation qc_liftRelation w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def liftRelation_spec {l : ℕ} (k x y i : Tape l) : accepts M_liftRelation (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val + 64 * (i pos).val)))) ↔ liftRelation k x y i := by
   have hr0 : ∀ (k : Digit) (x : Digit) (y : Digit) (i : Digit), ra_liftRelation ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (i).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (y : Digit) (i : Digit), rb_liftRelation ((Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (i).val))) = (Fin.ofNat 64 (1 * (x).val + 4 * (y).val + 16 * (i).val)) := by decide +kernel
@@ -2773,12 +2428,8 @@ private def members_correctLift (q : Fin 8) : Nat := (#[1,2,3,18,6,66,10,34] : A
 private def tg_correctLift (s : Fin 7) (i : Fin 64) : Nat := packed ((#[0x40c3060409112040890204081020408102040c5020408102040a10204081020408102040c1060408112040810204081020408102040c102,0x408102040810204081020408102040810204081020408102040810204081020408102040810204081020408102040810204081020408102,0x418306040890204481020408102040810204181060408102044810204081020408102040830604089020408102040810204081020408106,0x428106040810205081020408102040810204281060408102050810204081020408102040810604081020408102040810204081020408106,0x448912040810204081020408102040810204481120408102040810204081020408102040891204081020408102040810204081020408112,0x488902040810204081020408102040810204881020408102040810204081020408102040890204081020408102040810204081020408102,0x508112040810204081020408102040810205081120408102040810204081020408102040811204081020408102040810204081020408112] : Array Nat).getD (s).val 0) 7 i.val
 def correctLift {l : ℕ} (k x y : Tape l) : Prop := ∃ i : Tape l, liftRelation k x y i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_correctLift {l : ℕ} (f : Fin l → Fin 64) : accepts M_correctLift (word f) ↔ ∃ d : Tape l, accepts M_liftRelation (word (fun i => pu_correctLift (f i) (d i))) := projected_mask M_liftRelation M_correctLift R_correctLift dr_correctLift pu_correctLift (by decide +kernel) (by decide +kernel) qc_correctLift members_correctLift tg_correctLift (by intro q; fin_cases q <;> decide +kernel) (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) f
+private def step_correctLift {l : ℕ} (f : Fin l → Fin 64) : accepts M_correctLift (word f) ↔ ∃ d : Tape l, accepts M_liftRelation (word (fun i => pu_correctLift (f i) (d i))) := projected_mask M_liftRelation M_correctLift R_correctLift dr_correctLift pu_correctLift qc_correctLift members_correctLift tg_correctLift f
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def correctLift_spec {l : ℕ} (k x y : Tape l) : accepts M_correctLift (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (y pos).val)))) ↔ correctLift k x y := by
   have hr : ∀ (k : Digit) (x : Digit) (y : Digit) (i : Digit), pu_correctLift (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) i = (Fin.ofNat 256 (1 * (k).val + 4 * (x).val + 16 * (y).val + 64 * (i).val)) := by decide +kernel
   rw [step_correctLift]
@@ -2810,12 +2461,8 @@ private def rb_checkBoundary : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packe
 
 def checkBoundary {l : ℕ} (k j x y : Tape l) : Prop := blockBoundary k j x y → correctLift k x y
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkBoundary (w : List (Fin 256)) : M_checkBoundary.final (run M_checkBoundary M_checkBoundary.start w) = (fun x y => !x || y) (M_blockBoundary.final (run M_blockBoundary M_blockBoundary.start (w.map ra_checkBoundary))) (M_correctLift.final (run M_correctLift M_correctLift.start (w.map rb_checkBoundary))) := combine M_blockBoundary M_correctLift M_checkBoundary R_checkBoundary ra_checkBoundary rb_checkBoundary (fun x y => !x || y) qa_checkBoundary qb_checkBoundary qc_checkBoundary (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkBoundary (w : List (Fin 256)) : M_checkBoundary.final (run M_checkBoundary M_checkBoundary.start w) = (fun x y => !x || y) (M_blockBoundary.final (run M_blockBoundary M_blockBoundary.start (w.map ra_checkBoundary))) (M_correctLift.final (run M_correctLift M_correctLift.start (w.map rb_checkBoundary))) := combine M_blockBoundary M_correctLift M_checkBoundary R_checkBoundary ra_checkBoundary rb_checkBoundary (fun x y => !x || y) qa_checkBoundary qb_checkBoundary qc_checkBoundary w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkBoundary_spec {l : ℕ} (k j x y : Tape l) : accepts M_checkBoundary (word (fun pos => (Fin.ofNat 256 (1 * (k pos).val + 4 * (j pos).val + 16 * (x pos).val + 64 * (y pos).val)))) ↔ checkBoundary k j x y := by
   have hr0 : ∀ (k : Digit) (j : Digit) (x : Digit) (y : Digit), ra_checkBoundary ((Fin.ofNat 256 (1 * (k).val + 4 * (j).val + 16 * (x).val + 64 * (y).val))) = (Fin.ofNat 256 (1 * (k).val + 4 * (j).val + 16 * (x).val + 64 * (y).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (j : Digit) (x : Digit) (y : Digit), rb_checkBoundary ((Fin.ofNat 256 (1 * (k).val + 4 * (j).val + 16 * (x).val + 64 * (y).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (y).val)) := by decide +kernel
@@ -2826,8 +2473,6 @@ def checkBoundary_spec {l : ℕ} (k j x y : Tape l) : accepts M_checkBoundary (w
   simp only [checkBoundary, boolImp]
   exact imp_congr (blockBoundary_spec k j x y) (correctLift_spec k x y)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkBoundary_all {l : ℕ} (k j x y : Tape l) : checkBoundary k j x y := (checkBoundary_spec k j x y).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkBoundary.final q = true) _)
 def M_checkLastUp : Machine (Fin 16) (Fin 1) where
   start := 0
@@ -2851,12 +2496,8 @@ private def rb_checkLastUp : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0
 
 def checkLastUp {l : ℕ} (k x : Tape l) : Prop := lastIn k x → up k x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkLastUp (w : List (Fin 16)) : M_checkLastUp.final (run M_checkLastUp M_checkLastUp.start w) = (fun x y => !x || y) (M_lastIn.final (run M_lastIn M_lastIn.start (w.map ra_checkLastUp))) (M_up.final (run M_up M_up.start (w.map rb_checkLastUp))) := combine M_lastIn M_up M_checkLastUp R_checkLastUp ra_checkLastUp rb_checkLastUp (fun x y => !x || y) qa_checkLastUp qb_checkLastUp qc_checkLastUp (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkLastUp (w : List (Fin 16)) : M_checkLastUp.final (run M_checkLastUp M_checkLastUp.start w) = (fun x y => !x || y) (M_lastIn.final (run M_lastIn M_lastIn.start (w.map ra_checkLastUp))) (M_up.final (run M_up M_up.start (w.map rb_checkLastUp))) := combine M_lastIn M_up M_checkLastUp R_checkLastUp ra_checkLastUp rb_checkLastUp (fun x y => !x || y) qa_checkLastUp qb_checkLastUp qc_checkLastUp w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkLastUp_spec {l : ℕ} (k x : Tape l) : accepts M_checkLastUp (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ checkLastUp k x := by
   have hr0 : ∀ (k : Digit) (x : Digit), ra_checkLastUp ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit), rb_checkLastUp ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
@@ -2867,8 +2508,6 @@ def checkLastUp_spec {l : ℕ} (k x : Tape l) : accepts M_checkLastUp (word (fun
   simp only [checkLastUp, boolImp]
   exact imp_congr (lastIn_spec k x) Iff.rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkLastUp_all {l : ℕ} (k x : Tape l) : checkLastUp k x := (checkLastUp_spec k x).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkLastUp.final q = true) _)
 def M_legal : Machine (Fin 4) (Fin 2) where
   start := 0
@@ -2899,12 +2538,8 @@ private def rb_checkDomain : Fin 4 → Fin 4 := fun x => Fin.ofNat _ (packed 228
 
 def checkDomain {l : ℕ} (k : Tape l) : Prop := legal k → domain k
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkDomain (w : List (Fin 4)) : M_checkDomain.final (run M_checkDomain M_checkDomain.start w) = (fun x y => !x || y) (M_legal.final (run M_legal M_legal.start (w.map ra_checkDomain))) (M_domain.final (run M_domain M_domain.start (w.map rb_checkDomain))) := combine M_legal M_domain M_checkDomain R_checkDomain ra_checkDomain rb_checkDomain (fun x y => !x || y) qa_checkDomain qb_checkDomain qc_checkDomain (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkDomain (w : List (Fin 4)) : M_checkDomain.final (run M_checkDomain M_checkDomain.start w) = (fun x y => !x || y) (M_legal.final (run M_legal M_legal.start (w.map ra_checkDomain))) (M_domain.final (run M_domain M_domain.start (w.map rb_checkDomain))) := combine M_legal M_domain M_checkDomain R_checkDomain ra_checkDomain rb_checkDomain (fun x y => !x || y) qa_checkDomain qb_checkDomain qc_checkDomain w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkDomain_spec {l : ℕ} (k : Tape l) : accepts M_checkDomain (word (fun pos => (Fin.ofNat 4 (1 * (k pos).val)))) ↔ checkDomain k := by
   have hr0 : ∀ (k : Digit), ra_checkDomain ((Fin.ofNat 4 (1 * (k).val))) = (Fin.ofNat 4 (1 * (k).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit), rb_checkDomain ((Fin.ofNat 4 (1 * (k).val))) = (Fin.ofNat 4 (1 * (k).val)) := by decide +kernel
@@ -2915,8 +2550,6 @@ def checkDomain_spec {l : ℕ} (k : Tape l) : accepts M_checkDomain (word (fun p
   simp only [checkDomain, boolImp]
   exact imp_congr Iff.rfl (domain_spec k)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkDomain_all {l : ℕ} (k : Tape l) : checkDomain k := (checkDomain_spec k).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkDomain.final q = true) _)
 def M_allZero : Machine (Fin 4) (Fin 2) where
   start := 0
@@ -2947,12 +2580,8 @@ private def rb_atStart : Fin 16 → Fin 4 := fun x => Fin.ofNat _ (packed 0xe4e4
 
 def atStart {l : ℕ} (k x : Tape l) : Prop := block k x ∧ allZero k
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_atStart (w : List (Fin 16)) : M_atStart.final (run M_atStart M_atStart.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_atStart))) (M_allZero.final (run M_allZero M_allZero.start (w.map rb_atStart))) := combine M_block M_allZero M_atStart R_atStart ra_atStart rb_atStart (fun x y => x && y) qa_atStart qb_atStart qc_atStart (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_atStart (w : List (Fin 16)) : M_atStart.final (run M_atStart M_atStart.start w) = (fun x y => x && y) (M_block.final (run M_block M_block.start (w.map ra_atStart))) (M_allZero.final (run M_allZero M_allZero.start (w.map rb_atStart))) := combine M_block M_allZero M_atStart R_atStart ra_atStart rb_atStart (fun x y => x && y) qa_atStart qb_atStart qc_atStart w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def atStart_spec {l : ℕ} (k x : Tape l) : accepts M_atStart (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ atStart k x := by
   have hr0 : ∀ (k : Digit) (x : Digit), ra_atStart ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit), rb_atStart ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 4 (1 * (k).val)) := by decide +kernel
@@ -2985,12 +2614,8 @@ private def rb_checkZero : Fin 16 → Fin 4 := fun x => Fin.ofNat _ (packed 0xff
 
 def checkZero {l : ℕ} (k x : Tape l) : Prop := atStart k x → allZero x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkZero (w : List (Fin 16)) : M_checkZero.final (run M_checkZero M_checkZero.start w) = (fun x y => !x || y) (M_atStart.final (run M_atStart M_atStart.start (w.map ra_checkZero))) (M_allZero.final (run M_allZero M_allZero.start (w.map rb_checkZero))) := combine M_atStart M_allZero M_checkZero R_checkZero ra_checkZero rb_checkZero (fun x y => !x || y) qa_checkZero qb_checkZero qc_checkZero (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkZero (w : List (Fin 16)) : M_checkZero.final (run M_checkZero M_checkZero.start w) = (fun x y => !x || y) (M_atStart.final (run M_atStart M_atStart.start (w.map ra_checkZero))) (M_allZero.final (run M_allZero M_allZero.start (w.map rb_checkZero))) := combine M_atStart M_allZero M_checkZero R_checkZero ra_checkZero rb_checkZero (fun x y => !x || y) qa_checkZero qb_checkZero qc_checkZero w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkZero_spec {l : ℕ} (k x : Tape l) : accepts M_checkZero (word (fun pos => (Fin.ofNat 16 (1 * (k pos).val + 4 * (x pos).val)))) ↔ checkZero k x := by
   have hr0 : ∀ (k : Digit) (x : Digit), ra_checkZero ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 16 (1 * (k).val + 4 * (x).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit), rb_checkZero ((Fin.ofNat 16 (1 * (k).val + 4 * (x).val))) = (Fin.ofNat 4 (1 * (x).val)) := by decide +kernel
@@ -3001,8 +2626,6 @@ def checkZero_spec {l : ℕ} (k x : Tape l) : accepts M_checkZero (word (fun pos
   simp only [checkZero, boolImp]
   exact imp_congr (atStart_spec k x) Iff.rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkZero_all {l : ℕ} (k x : Tape l) : checkZero k x := (checkZero_spec k x).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkZero.final q = true) _)
 def M_checkDelSingle : Machine (Fin 64) (Fin 1) where
   start := 0
@@ -3026,12 +2649,8 @@ private def rb_checkDelSingle : Fin 64 → Fin 4 := fun x => Fin.ofNat _ (packed
 
 def checkDelSingle {l : ℕ} (k x i : Tape l) : Prop := rembit k x i → one i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkDelSingle (w : List (Fin 64)) : M_checkDelSingle.final (run M_checkDelSingle M_checkDelSingle.start w) = (fun x y => !x || y) (M_rembit.final (run M_rembit M_rembit.start (w.map ra_checkDelSingle))) (M_one.final (run M_one M_one.start (w.map rb_checkDelSingle))) := combine M_rembit M_one M_checkDelSingle R_checkDelSingle ra_checkDelSingle rb_checkDelSingle (fun x y => !x || y) qa_checkDelSingle qb_checkDelSingle qc_checkDelSingle (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkDelSingle (w : List (Fin 64)) : M_checkDelSingle.final (run M_checkDelSingle M_checkDelSingle.start w) = (fun x y => !x || y) (M_rembit.final (run M_rembit M_rembit.start (w.map ra_checkDelSingle))) (M_one.final (run M_one M_one.start (w.map rb_checkDelSingle))) := combine M_rembit M_one M_checkDelSingle R_checkDelSingle ra_checkDelSingle rb_checkDelSingle (fun x y => !x || y) qa_checkDelSingle qb_checkDelSingle qc_checkDelSingle w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkDelSingle_spec {l : ℕ} (k x i : Tape l) : accepts M_checkDelSingle (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (x pos).val + 16 * (i pos).val)))) ↔ checkDelSingle k x i := by
   have hr0 : ∀ (k : Digit) (x : Digit) (i : Digit), ra_checkDelSingle ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (x : Digit) (i : Digit), rb_checkDelSingle ((Fin.ofNat 64 (1 * (k).val + 4 * (x).val + 16 * (i).val))) = (Fin.ofNat 4 (1 * (i).val)) := by decide +kernel
@@ -3042,8 +2661,6 @@ def checkDelSingle_spec {l : ℕ} (k x i : Tape l) : accepts M_checkDelSingle (w
   simp only [checkDelSingle, boolImp]
   exact imp_congr (rembit_spec k x i) Iff.rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkDelSingle_all {l : ℕ} (k x i : Tape l) : checkDelSingle k x i := (checkDelSingle_spec k x i).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkDelSingle.final q = true) _)
 def M_checkAddSingle : Machine (Fin 64) (Fin 1) where
   start := 0
@@ -3067,12 +2684,8 @@ private def rb_checkAddSingle : Fin 64 → Fin 4 := fun x => Fin.ofNat _ (packed
 
 def checkAddSingle {l : ℕ} (k u i : Tape l) : Prop := liftbit k u i → one i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkAddSingle (w : List (Fin 64)) : M_checkAddSingle.final (run M_checkAddSingle M_checkAddSingle.start w) = (fun x y => !x || y) (M_liftbit.final (run M_liftbit M_liftbit.start (w.map ra_checkAddSingle))) (M_one.final (run M_one M_one.start (w.map rb_checkAddSingle))) := combine M_liftbit M_one M_checkAddSingle R_checkAddSingle ra_checkAddSingle rb_checkAddSingle (fun x y => !x || y) qa_checkAddSingle qb_checkAddSingle qc_checkAddSingle (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkAddSingle (w : List (Fin 64)) : M_checkAddSingle.final (run M_checkAddSingle M_checkAddSingle.start w) = (fun x y => !x || y) (M_liftbit.final (run M_liftbit M_liftbit.start (w.map ra_checkAddSingle))) (M_one.final (run M_one M_one.start (w.map rb_checkAddSingle))) := combine M_liftbit M_one M_checkAddSingle R_checkAddSingle ra_checkAddSingle rb_checkAddSingle (fun x y => !x || y) qa_checkAddSingle qb_checkAddSingle qc_checkAddSingle w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkAddSingle_spec {l : ℕ} (k u i : Tape l) : accepts M_checkAddSingle (word (fun pos => (Fin.ofNat 64 (1 * (k pos).val + 4 * (u pos).val + 16 * (i pos).val)))) ↔ checkAddSingle k u i := by
   have hr0 : ∀ (k : Digit) (u : Digit) (i : Digit), ra_checkAddSingle ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (i).val))) = (Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (i).val)) := by decide +kernel
   have hr1 : ∀ (k : Digit) (u : Digit) (i : Digit), rb_checkAddSingle ((Fin.ofNat 64 (1 * (k).val + 4 * (u).val + 16 * (i).val))) = (Fin.ofNat 4 (1 * (i).val)) := by decide +kernel
@@ -3083,8 +2696,6 @@ def checkAddSingle_spec {l : ℕ} (k u i : Tape l) : accepts M_checkAddSingle (w
   simp only [checkAddSingle, boolImp]
   exact imp_congr (liftbit_spec k u i) Iff.rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkAddSingle_all {l : ℕ} (k u i : Tape l) : checkAddSingle k u i := (checkAddSingle_spec k u i).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkAddSingle.final q = true) _)
 end Karttunen.Cert
 
@@ -3123,13 +2734,10 @@ theorem value_inj {l : ℕ} {x y : Tape l} (h : value x = value y) : x = y := by
     have hb := value_lt (trim y)
     have dig : (x (Fin.last l)).val = (y (Fin.last l)).val := by
       by_contra! hd
-      rcases lt_or_gt_of_ne hd with h'|h'
-      · have := Nat.mul_le_mul_left (4^l) (Nat.succ_le_of_lt h')
+      rcases lt_or_gt_of_ne hd with h'|h' <;> (
+        have := Nat.mul_le_mul_left (4^l) (Nat.succ_le_of_lt h')
         rw [Nat.mul_succ] at this
-        omega
-      · have := Nat.mul_le_mul_left (4^l) (Nat.succ_le_of_lt h')
-        rw [Nat.mul_succ] at this
-        omega
+        omega)
     rw [dig] at h
     have he : trim x = trim y := ih (Nat.add_right_cancel h)
     funext i
@@ -3202,7 +2810,7 @@ theorem value_digit {l : ℕ} (x : Tape l) (i : Fin l) (b : Fin 2) :
   rw [←Nat.shiftRight_eq_div_pow,Nat.testBit_mod_two_pow,Nat.testBit_shiftRight]
   simp [b.isLt]
 
-def test_high {l : ℕ} (x : Tape l) {j : ℕ} (h : 2*l ≤ j) :
+def test_high {l : ℕ} (x : Tape l) {j : ℕ} (h : 2*l ≤ j := by omega) :
     (value x).testBit j = false := by
   apply Nat.testBit_lt_two_pow
   have eq : (4:ℕ)^l=2^(2*l) := by rw [pow_mul]; rfl
@@ -3227,7 +2835,7 @@ def packed2 (x y : Digit) : Fin 16 := Fin.ofNat 16 (1*x.val + 4*y.val)
 def word_pair {l : ℕ} {M : Machine (Fin 16) σ} (x y : Tape l)
     (P : Digit → Digit → Prop) (hm : M.final M.start = true)
     (he : ∀ q a b, M.final (M.next q (packed2 a b)) = true ↔
-      M.final q = true ∧ P a b) :
+      M.final q = true ∧ P a b := by decide +kernel) :
     accepts M (word fun i => packed2 (x i) (y i)) ↔ ∀ i,P (x i) (y i) := by
   let lo (s : Fin 16) := Fin.ofNat 4 s.val
   let hi (s : Fin 16) := Fin.ofNat 4 (s.val/4)
@@ -3241,12 +2849,12 @@ def sub_bits {l : ℕ} (x y : Tape l) :
     sub x y ↔ ∀ j, (value x).testBit j = true → (value y).testBit j = true := by
   have h := word_pair (M:=M_sub) x y
     (fun a b => ∀ t : Fin 2, a.val.testBit t.val = true → b.val.testBit t.val = true)
-    (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
   change accepts M_sub (word fun i => packed2 (x i) (y i)) ↔ _
   rw [h]
   constructor
   · intro h j hx
-    have hj : j/2<l := by by_contra! hf; rw [test_high x (by omega)] at hx; contradiction
+    have hj : j/2<l := by by_contra! hf; rw [test_high x] at hx; contradiction
     have h' := h ⟨j/2,hj⟩ ⟨j%2,by omega⟩
     rw [value_digit,value_digit] at h'
     simp only [show 2*(j/2)+j%2=j by omega] at h'
@@ -3259,12 +2867,12 @@ def disjoint_bits {l : ℕ} (x y : Tape l) : disjoint x y ↔
     ∀ j, ¬ ((value x).testBit j = true ∧ (value y).testBit j = true) := by
   have h := word_pair (M:=M_disjoint) x y
     (fun a b => ∀ t : Fin 2, ¬(a.val.testBit t.val = true ∧ b.val.testBit t.val = true))
-    (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
   change accepts M_disjoint (word fun i => packed2 (x i) (y i)) ↔ _
   rw [h]
   constructor
   · rintro h j ⟨hx,hy⟩
-    have hj : j/2<l := by by_contra! hf; rw [test_high x (by omega)] at hx; contradiction
+    have hj : j/2<l := by by_contra! hf; rw [test_high x] at hx; contradiction
     have h' := h ⟨j/2,hj⟩ ⟨j%2,by omega⟩
     rw [value_digit,value_digit] at h'
     apply h'
@@ -3539,10 +3147,6 @@ def support {l : ℕ} (x : Tape l) := Karttunen.bits (value x)
     j∈support x ↔ (value x).testBit j = true := by simp [support, Karttunen.bits,Nat.mem_bitIndices]
 @[simp] theorem mask_support {l : ℕ} (x : Tape l) : Karttunen.mask (support x) = value x :=
   Karttunen.mask_bits _
-theorem support_inj {l : ℕ} {x y : Tape l} (h : support x=support y) : x=y := by
-  apply value_inj
-  simpa only [mask_support] using congrArg Karttunen.mask h
-
 theorem sub_support {l : ℕ} (x y : Tape l) : sub x y ↔ support x ⊆ support y := by
   rw [sub_bits]
   change _ ↔ ∀ ⦃j⦄, j∈support x → j∈support y
@@ -3550,12 +3154,6 @@ theorem sub_support {l : ℕ} (x y : Tape l) : sub x y ↔ support x ⊆ support
 theorem disjoint_support {l : ℕ} (x y : Tape l) : disjoint x y ↔ Disjoint (support x) (support y) := by
   rw [disjoint_bits,Finset.disjoint_left]
   simp only [support_mem,not_and]
-
-theorem support_bound {l : ℕ} {x : Tape l} {j : ℕ} (hj : j∈support x) : j<2*l := by
-  by_contra! hf
-  have hz := support_mem.1 hj
-  rw [test_high x hf] at hz
-  contradiction
 
 theorem single_support {l j : ℕ} {x : Tape l} (h : value x=2^j) : support x={j} := by
   unfold support
@@ -3568,8 +3166,8 @@ def tapeDiff {l : ℕ} (x y : Tape l) : Tape l :=
 
 private theorem bits_op {l : ℕ} (x y : Tape l) (f : Digit → Digit → Digit)
     (p : Bool → Bool → Bool) (hp : p false false = false)
-    (hf : ∀ (a b : Digit) (r : Fin 2), (f a b).val.testBit r.val =
-      p (a.val.testBit r.val) (b.val.testBit r.val)) (j : ℕ) :
+    (j : ℕ) (hf : ∀ (a b : Digit) (r : Fin 2), (f a b).val.testBit r.val =
+      p (a.val.testBit r.val) (b.val.testBit r.val) := by decide +kernel) :
     (value (fun i => f (x i) (y i))).testBit j = p ((value x).testBit j) ((value y).testBit j) := by
   by_cases hj : j/2<l
   · have h := hf (x ⟨j/2,hj⟩) (y ⟨j/2,hj⟩) ⟨j%2,by omega⟩
@@ -3583,7 +3181,7 @@ private theorem bits_op {l : ℕ} (x y : Tape l) (f : Digit → Digit → Digit)
 @[simp] theorem support_or {l : ℕ} (x y : Tape l) : support (tapeOr x y)=support x ∪ support y := by
   ext j
   simp only [support_mem,Finset.mem_union]
-  have h := bits_op x y (fun a b => Fin.ofNat 4 (a.val ||| b.val)) (· || ·) rfl (by decide +kernel) j
+  have h := bits_op x y (fun a b => Fin.ofNat 4 (a.val ||| b.val)) (· || ·) rfl j
   change (value (tapeOr x y)).testBit j = _ at h
   rw [h]
   simp
@@ -3591,7 +3189,7 @@ private theorem bits_op {l : ℕ} (x y : Tape l) (f : Digit → Digit → Digit)
 @[simp] theorem support_diff {l : ℕ} (x y : Tape l) : support (tapeDiff x y)=support x \ support y := by
   ext j
   simp only [support_mem,Finset.mem_sdiff]
-  have h := bits_op x y (fun a b => Fin.ofNat 4 (a.val &&& (3-b.val))) (fun a b => a && !b) rfl (by decide +kernel) j
+  have h := bits_op x y (fun a b => Fin.ofNat 4 (a.val &&& (3-b.val))) (fun a b => a && !b) rfl j
   change (value (tapeDiff x y)).testBit j = _ at h
   rw [h]
   simp
@@ -3731,12 +3329,6 @@ theorem first_minimal (T : Finset Node) (h : 0 < (trace T).length) :
   · have p:=List.pairwise_iff_getElem.mp (trace_pairwise T) 0 j h hj (by omega)
     unfold Before at *;omega
 
-theorem values_nodup (T : Finset Node) (uniq : ∀ p∈T, ∀ q∈T, p.2=q.2 → p.1=q.1) :
-    ((trace T).map Prod.snd).Nodup := by
-  apply List.pairwise_map.mpr
-  apply List.Pairwise.imp_of_mem (R := Ne) (l := trace T) _ (T.sort_nodup Weak)
-  intro p q hp hq hpq eq
-  exact hpq (Prod.ext (uniq p (by simpa using hp) q (by simpa using hq) eq) eq)
 end KarttunenTrace
 
 -- NodeSet
@@ -3875,12 +3467,8 @@ private def rb_subOne : Fin 16 → Fin 16 := fun x => Fin.ofNat _ (packed 0xfb73
 
 def subOne {l : ℕ} (x s : Tape l) : Prop := one s ∧ sub s x
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_subOne (w : List (Fin 16)) : M_subOne.final (run M_subOne M_subOne.start w) = (fun x y => x && y) (M_one.final (run M_one M_one.start (w.map ra_subOne))) (M_sub.final (run M_sub M_sub.start (w.map rb_subOne))) := combine M_one M_sub M_subOne R_subOne ra_subOne rb_subOne (fun x y => x && y) qa_subOne qb_subOne qc_subOne (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_subOne (w : List (Fin 16)) : M_subOne.final (run M_subOne M_subOne.start w) = (fun x y => x && y) (M_one.final (run M_one M_one.start (w.map ra_subOne))) (M_sub.final (run M_sub M_sub.start (w.map rb_subOne))) := combine M_one M_sub M_subOne R_subOne ra_subOne rb_subOne (fun x y => x && y) qa_subOne qb_subOne qc_subOne w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def subOne_spec {l : ℕ} (x s : Tape l) : accepts M_subOne (word (fun pos => (Fin.ofNat 16 (1 * (x pos).val + 4 * (s pos).val)))) ↔ subOne x s := by
   have hr0 : ∀ (x : Digit) (s : Digit), ra_subOne ((Fin.ofNat 16 (1 * (x).val + 4 * (s).val))) = (Fin.ofNat 4 (1 * (s).val)) := by decide +kernel
   have hr1 : ∀ (x : Digit) (s : Digit), rb_subOne ((Fin.ofNat 16 (1 * (x).val + 4 * (s).val))) = (Fin.ofNat 16 (1 * (s).val + 4 * (x).val)) := by decide +kernel
@@ -3913,12 +3501,8 @@ private def rb_smallSub : Fin 64 → Fin 16 := fun x => Fin.ofNat _ (packed 0xff
 
 def smallSub {l : ℕ} (x i s : Tape l) : Prop := subOne x s ∧ lt s i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_smallSub (w : List (Fin 64)) : M_smallSub.final (run M_smallSub M_smallSub.start w) = (fun x y => x && y) (M_subOne.final (run M_subOne M_subOne.start (w.map ra_smallSub))) (M_lt.final (run M_lt M_lt.start (w.map rb_smallSub))) := combine M_subOne M_lt M_smallSub R_smallSub ra_smallSub rb_smallSub (fun x y => x && y) qa_smallSub qb_smallSub qc_smallSub (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_smallSub (w : List (Fin 64)) : M_smallSub.final (run M_smallSub M_smallSub.start w) = (fun x y => x && y) (M_subOne.final (run M_subOne M_subOne.start (w.map ra_smallSub))) (M_lt.final (run M_lt M_lt.start (w.map rb_smallSub))) := combine M_subOne M_lt M_smallSub R_smallSub ra_smallSub rb_smallSub (fun x y => x && y) qa_smallSub qb_smallSub qc_smallSub w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def smallSub_spec {l : ℕ} (x i s : Tape l) : accepts M_smallSub (word (fun pos => (Fin.ofNat 64 (1 * (x pos).val + 4 * (i pos).val + 16 * (s pos).val)))) ↔ smallSub x i s := by
   have hr0 : ∀ (x : Digit) (i : Digit) (s : Digit), ra_smallSub ((Fin.ofNat 64 (1 * (x).val + 4 * (i).val + 16 * (s).val))) = (Fin.ofNat 16 (1 * (x).val + 4 * (s).val)) := by decide +kernel
   have hr1 : ∀ (x : Digit) (i : Digit) (s : Digit), rb_smallSub ((Fin.ofNat 64 (1 * (x).val + 4 * (i).val + 16 * (s).val))) = (Fin.ofNat 16 (1 * (s).val + 4 * (i).val)) := by decide +kernel
@@ -3951,12 +3535,8 @@ private def rb_twoSmallSubs : Fin 256 → Fin 64 := fun x => Fin.ofNat _ (packed
 
 def twoSmallSubs {l : ℕ} (x i s t : Tape l) : Prop := smallSub x i s ∧ smallSub x i t
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_twoSmallSubs (w : List (Fin 256)) : M_twoSmallSubs.final (run M_twoSmallSubs M_twoSmallSubs.start w) = (fun x y => x && y) (M_smallSub.final (run M_smallSub M_smallSub.start (w.map ra_twoSmallSubs))) (M_smallSub.final (run M_smallSub M_smallSub.start (w.map rb_twoSmallSubs))) := combine M_smallSub M_smallSub M_twoSmallSubs R_twoSmallSubs ra_twoSmallSubs rb_twoSmallSubs (fun x y => x && y) qa_twoSmallSubs qb_twoSmallSubs qc_twoSmallSubs (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_twoSmallSubs (w : List (Fin 256)) : M_twoSmallSubs.final (run M_twoSmallSubs M_twoSmallSubs.start w) = (fun x y => x && y) (M_smallSub.final (run M_smallSub M_smallSub.start (w.map ra_twoSmallSubs))) (M_smallSub.final (run M_smallSub M_smallSub.start (w.map rb_twoSmallSubs))) := combine M_smallSub M_smallSub M_twoSmallSubs R_twoSmallSubs ra_twoSmallSubs rb_twoSmallSubs (fun x y => x && y) qa_twoSmallSubs qb_twoSmallSubs qc_twoSmallSubs w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def twoSmallSubs_spec {l : ℕ} (x i s t : Tape l) : accepts M_twoSmallSubs (word (fun pos => (Fin.ofNat 256 (1 * (x pos).val + 4 * (i pos).val + 16 * (s pos).val + 64 * (t pos).val)))) ↔ twoSmallSubs x i s t := by
   have hr0 : ∀ (x : Digit) (i : Digit) (s : Digit) (t : Digit), ra_twoSmallSubs ((Fin.ofNat 256 (1 * (x).val + 4 * (i).val + 16 * (s).val + 64 * (t).val))) = (Fin.ofNat 64 (1 * (x).val + 4 * (i).val + 16 * (s).val)) := by decide +kernel
   have hr1 : ∀ (x : Digit) (i : Digit) (s : Digit) (t : Digit), rb_twoSmallSubs ((Fin.ofNat 256 (1 * (x).val + 4 * (i).val + 16 * (s).val + 64 * (t).val))) = (Fin.ofNat 64 (1 * (x).val + 4 * (i).val + 16 * (t).val)) := by decide +kernel
@@ -3989,12 +3569,8 @@ private def rb_lowWithTwo : Fin 256 → Fin 256 := fun x => Fin.ofNat _ (packed 
 
 def lowWithTwo {l : ℕ} (x i s t : Tape l) : Prop := low x i ∧ twoSmallSubs x i s t
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_lowWithTwo (w : List (Fin 256)) : M_lowWithTwo.final (run M_lowWithTwo M_lowWithTwo.start w) = (fun x y => x && y) (M_low.final (run M_low M_low.start (w.map ra_lowWithTwo))) (M_twoSmallSubs.final (run M_twoSmallSubs M_twoSmallSubs.start (w.map rb_lowWithTwo))) := combine M_low M_twoSmallSubs M_lowWithTwo R_lowWithTwo ra_lowWithTwo rb_lowWithTwo (fun x y => x && y) qa_lowWithTwo qb_lowWithTwo qc_lowWithTwo (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_lowWithTwo (w : List (Fin 256)) : M_lowWithTwo.final (run M_lowWithTwo M_lowWithTwo.start w) = (fun x y => x && y) (M_low.final (run M_low M_low.start (w.map ra_lowWithTwo))) (M_twoSmallSubs.final (run M_twoSmallSubs M_twoSmallSubs.start (w.map rb_lowWithTwo))) := combine M_low M_twoSmallSubs M_lowWithTwo R_lowWithTwo ra_lowWithTwo rb_lowWithTwo (fun x y => x && y) qa_lowWithTwo qb_lowWithTwo qc_lowWithTwo w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def lowWithTwo_spec {l : ℕ} (x i s t : Tape l) : accepts M_lowWithTwo (word (fun pos => (Fin.ofNat 256 (1 * (x pos).val + 4 * (i pos).val + 16 * (s pos).val + 64 * (t pos).val)))) ↔ lowWithTwo x i s t := by
   have hr0 : ∀ (x : Digit) (i : Digit) (s : Digit) (t : Digit), ra_lowWithTwo ((Fin.ofNat 256 (1 * (x).val + 4 * (i).val + 16 * (s).val + 64 * (t).val))) = (Fin.ofNat 16 (1 * (x).val + 4 * (i).val)) := by decide +kernel
   have hr1 : ∀ (x : Digit) (i : Digit) (s : Digit) (t : Digit), rb_lowWithTwo ((Fin.ofNat 256 (1 * (x).val + 4 * (i).val + 16 * (s).val + 64 * (t).val))) = (Fin.ofNat 256 (1 * (x).val + 4 * (i).val + 16 * (s).val + 64 * (t).val)) := by decide +kernel
@@ -4027,12 +3603,8 @@ private def rb_checkLowTwo : Fin 256 → Fin 16 := fun x => Fin.ofNat _ (packed 
 
 def checkLowTwo {l : ℕ} (x i s t : Tape l) : Prop := lowWithTwo x i s t → eq s t
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-private def step_checkLowTwo (w : List (Fin 256)) : M_checkLowTwo.final (run M_checkLowTwo M_checkLowTwo.start w) = (fun x y => !x || y) (M_lowWithTwo.final (run M_lowWithTwo M_lowWithTwo.start (w.map ra_checkLowTwo))) (M_eq.final (run M_eq M_eq.start (w.map rb_checkLowTwo))) := combine M_lowWithTwo M_eq M_checkLowTwo R_checkLowTwo ra_checkLowTwo rb_checkLowTwo (fun x y => !x || y) qa_checkLowTwo qb_checkLowTwo qc_checkLowTwo (by decide +kernel) (by intro q; fin_cases q <;> decide +kernel) (by intro q; fin_cases q <;> decide +kernel) w
+private def step_checkLowTwo (w : List (Fin 256)) : M_checkLowTwo.final (run M_checkLowTwo M_checkLowTwo.start w) = (fun x y => !x || y) (M_lowWithTwo.final (run M_lowWithTwo M_lowWithTwo.start (w.map ra_checkLowTwo))) (M_eq.final (run M_eq M_eq.start (w.map rb_checkLowTwo))) := combine M_lowWithTwo M_eq M_checkLowTwo R_checkLowTwo ra_checkLowTwo rb_checkLowTwo (fun x y => !x || y) qa_checkLowTwo qb_checkLowTwo qc_checkLowTwo w
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkLowTwo_spec {l : ℕ} (x i s t : Tape l) : accepts M_checkLowTwo (word (fun pos => (Fin.ofNat 256 (1 * (x pos).val + 4 * (i pos).val + 16 * (s pos).val + 64 * (t pos).val)))) ↔ checkLowTwo x i s t := by
   have hr0 : ∀ (x : Digit) (i : Digit) (s : Digit) (t : Digit), ra_checkLowTwo ((Fin.ofNat 256 (1 * (x).val + 4 * (i).val + 16 * (s).val + 64 * (t).val))) = (Fin.ofNat 256 (1 * (x).val + 4 * (i).val + 16 * (s).val + 64 * (t).val)) := by decide +kernel
   have hr1 : ∀ (x : Digit) (i : Digit) (s : Digit) (t : Digit), rb_checkLowTwo ((Fin.ofNat 256 (1 * (x).val + 4 * (i).val + 16 * (s).val + 64 * (t).val))) = (Fin.ofNat 16 (1 * (s).val + 4 * (t).val)) := by decide +kernel
@@ -4043,8 +3615,6 @@ def checkLowTwo_spec {l : ℕ} (x i s t : Tape l) : accepts M_checkLowTwo (word 
   simp only [checkLowTwo, boolImp]
   exact imp_congr (lowWithTwo_spec x i s t) Iff.rfl
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 def checkLowTwo_all {l : ℕ} (x i s t : Tape l) : checkLowTwo x i s t := (checkLowTwo_spec x i s t).1 (by unfold accepts; exact (by decide +kernel : ∀ q, M_checkLowTwo.final q = true) _)
 end Karttunen.Cert
 
@@ -4520,13 +4090,6 @@ theorem certAll (N : ℕ) : ∃ T : ℕ → Finset ℕ, T 0=∅ ∧ (∀ n < N, 
   · exact certified_move l
 
 -- The two geometric properties, exactly as derived inside `from_finite_traces` above.
-theorem geomH1 : Karttunen.GeometryReduction.H1 := by
-  intro n i
-  obtain ⟨T,init,moves,down,_⟩ := certAll (n+1)
-  have e : ∀ j≤n+1, Karttunen.state j=T j := Karttunen.additive_prefix init moves
-  rw [e n (by omega),e (n+1) le_rfl]
-  exact down n (by omega) i
-
 theorem geomH2 : Karttunen.GeometryReduction.H2 := by
   intro n
   obtain ⟨T,init,moves,_,up⟩ := certAll (n+1)

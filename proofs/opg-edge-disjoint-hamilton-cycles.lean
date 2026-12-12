@@ -1,5 +1,8 @@
 import OMAStatements.S_opg_edge_disjoint_hamilton_cycles
-
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 4096 in
+section
 
 namespace Thomassen.Linkers
 
@@ -7,7 +10,7 @@ open OMA.S_opg_edge_disjoint_hamilton_cycles
 
 theorem neighborsOutside {V : Type} [Fintype V] [DecidableEq V] {T : V → V → Prop}
     {f : ℕ} (h : IsStronglyConnectedOfOrder T f) (v : V) (S : Finset V)
-    (hv : v ∉ S) (hs : S.card < f) :
+    (hs : S.card < f) (hv : v ∉ S := by simp [hloop v]) :
     (∃ w ∉ S, T v w) ∧ (∃ w ∉ S, T w v) := by
   have hlt : (insert v S).card < (Finset.univ : Finset V).card := by
     have hsize := h.1
@@ -17,11 +20,11 @@ theorem neighborsOutside {V : Type} [Fintype V] [DecidableEq V] {T : V → V →
   simp only [Finset.mem_insert, not_or] at hy
   constructor
   · rcases (h.2 S hs v y hv hy.2).cases_head with eq | ⟨w, hw, _⟩
-    · exact (hy.1 eq.symm).elim
-    · exact ⟨w, hw.2.2, hw.1⟩
+    · grind
+    · grind
   · rcases (h.2 S hs y v hy.2 hv).cases_tail with eq | ⟨w, _, hw⟩
-    · exact (hy.1 eq.symm).elim
-    · exact ⟨w, hw.2.1, hw.1⟩
+    · grind
+    · grind
 
 /-- Deleting all out-neighbors or all in-neighbors would isolate the vertex. -/
 theorem minimumSemidegree {V : Type} [Fintype V] [DecidableEq V] {T : V → V → Prop}
@@ -30,10 +33,10 @@ theorem minimumSemidegree {V : Type} [Fintype V] [DecidableEq V] {T : V → V �
     f ≤ (Finset.univ.filter (T v)).card ∧ f ≤ (Finset.univ.filter (fun w => T w v)).card := by
   constructor
   · by_contra! hs
-    obtain ⟨w, hw, hvo⟩ := (neighborsOutside h v _ (by simp [hloop v]) hs).1
+    obtain ⟨w, hw, hvo⟩ := (neighborsOutside h v _ hs).1
     exact hw (Finset.mem_filter.mpr ⟨Finset.mem_univ w, hvo⟩)
   · by_contra! hs
-    obtain ⟨w, hw, hvi⟩ := (neighborsOutside h v _ (by simp [hloop v]) hs).2
+    obtain ⟨w, hw, hvi⟩ := (neighborsOutside h v _ hs).2
     exact hw (Finset.mem_filter.mpr ⟨Finset.mem_univ w, hvi⟩)
 
 /-- A tournament with at least 2^s vertices has a transitive subtournament of order s. -/
@@ -56,28 +59,18 @@ theorem transitiveSubset {V : Type} [DecidableEq V] (T : V → V → Prop)
     · obtain ⟨p, hlen, hn, hm, hp⟩ := ih O hO
       have memB (x) (hx : x ∈ p) := Finset.mem_filter.mp (hm x hx)
       refine ⟨v :: p, by simp [hlen], List.nodup_cons.mpr ⟨?_, hn⟩, ?_, ?_⟩
-      · intro hx
-        exact (Finset.mem_erase.mp (memB v hx).1).1 rfl
-      · simpa using And.intro hv (fun x hx => (Finset.mem_erase.mp (memB x hx).1).2)
+      · grind
+      · grind
       · exact List.pairwise_cons.mpr ⟨fun x hx => (memB x hx).2, hp⟩
     · obtain ⟨p, hlen, hn, hm, hp⟩ := ih I (by omega)
       have memB (x) (hx : x ∈ p) := Finset.mem_filter.mp (hm x hx)
       have hnot : v ∉ p := fun hx => (Finset.mem_erase.mp (memB v hx).1).1 rfl
       refine ⟨p ++ [v], by simp [hlen], ?_, ?_, ?_⟩
-      · apply List.nodup_append.mpr
-        exact ⟨hn, by simp, fun x hx y hy hxy => hnot ((hxy.trans (List.mem_singleton.mp hy)) ▸ hx)⟩
-      · intro x hx
-        rcases List.mem_append.mp hx with h | h
-        · exact (Finset.mem_erase.mp (memB x h).1).2
-        · simpa [List.mem_singleton.mp h] using hv
-      · refine List.pairwise_append.mpr ⟨hp, by simp, ?_⟩
-        intro x hx y hy
-        have hy' : y = v := List.mem_singleton.mp hy
-        subst y
-        exact (ht x v (Finset.mem_erase.mp (memB x hx).1).1).mpr (memB x hx).2
+      · grind
+      · grind
+      · grind
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -107,8 +100,8 @@ theorem minimumOutdegree (A : Finset V) (hA : A.Nonempty) :
       have h₁ := (Finset.mem_filter.mp hw).2
       have h₂ := (Finset.mem_filter.mp hw').2
       by_cases he : x = w
-      · exact loopless w (he ▸ h₁)
-      · exact ((orient x w he).mp h₁) h₂
+      · grind
+      · grind
     have hs : out x + inn x ≤ A.card := by
       rw [← Finset.card_union_of_disjoint hdis]
       exact Finset.card_le_card (Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _))
@@ -116,59 +109,7 @@ theorem minimumOutdegree (A : Finset V) (hA : A.Nonempty) :
     omega
   exact (ne_of_lt (Finset.sum_lt_sum_of_nonempty hA hlt)) sumEq.symm
 
-/-- Pulling out one minimum-outdegree vertex per round leaves at most a 2^n fraction
-of the original set. Early termination occurs only with an empty uncovered set. -/
-theorem greedyRounds (n : ℕ) (A : Finset V) :
-    ∃ p : List V, ∃ E : Finset V,
-      p.length ≤ n ∧ (p.length = n ∨ E = ∅) ∧ p.Nodup ∧ p.Pairwise T ∧
-      (∀ x ∈ p, x ∈ A) ∧ (∀ y, y ∈ E ↔ y ∈ A ∧ ∀ x ∈ p, T x y) ∧
-      2^n * E.card ≤ A.card := by
-  induction n generalizing A with
-  | zero => exact ⟨[], A, by simp⟩
-  | succ n ih =>
-    rcases A.eq_empty_or_nonempty with rfl | hA
-    · exact ⟨[], ∅, by simp⟩
-    obtain ⟨v, hv, hhalf, _⟩ := minimumOutdegree T loopless orient A hA
-    let B := A.filter (T v)
-    obtain ⟨p, E, hlen, hearly, hn, hp, hm, hE, hsmall⟩ := ih B
-    have hB (w) (hw : w ∈ p) := Finset.mem_filter.mp (hm w hw)
-    refine ⟨v :: p, E, by simp [hlen], ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · simpa using hearly
-    · exact List.nodup_cons.mpr ⟨fun h => loopless v (hB v h).2, hn⟩
-    · exact List.pairwise_cons.mpr ⟨fun x hx => (hB x hx).2, hp⟩
-    · simpa using And.intro hv (fun x hx => (hB x hx).1)
-    · intro y
-      rw [hE]
-      simp [B, and_assoc]
-    · change 2 * B.card ≤ A.card at hhalf
-      rw [pow_succ]
-      calc 2^n * 2 * E.card = 2 * (2^n * E.card) := by ring
-           _ ≤ 2 * B.card := Nat.mul_le_mul_left _ hsmall
-           _ ≤ A.card := hhalf
-
-/-- Pokrovskiy's uncovered-set estimate after the first greedy choice and n further
-rounds. The out-degree bound is measured in the original set A. -/
-theorem greedyDominatingSet (n : ℕ) (A : Finset V) (hA : A.Nonempty) :
-    ∃ p : List V, ∃ E : Finset V, p.length ≤ n+1 ∧ (p.length = n+1 ∨ E = ∅) ∧
-      p.Nodup ∧ p.Pairwise T ∧ (∀ x ∈ p, x ∈ A) ∧
-      (∀ y, y ∈ E ↔ y ∈ A ∧ ∀ x ∈ p, T x y) ∧
-      ∀ y ∈ E, 2^n * E.card ≤ (A.filter (T y)).card := by
-  obtain ⟨v, hv, _, hmin⟩ := minimumOutdegree T loopless orient A hA
-  let B := A.filter (T v)
-  obtain ⟨p, E, hlen, hearly, hn, hp, hm, hE, hsmall⟩ := greedyRounds T loopless orient n B
-  have hB (w) (hw : w ∈ p) := Finset.mem_filter.mp (hm w hw)
-  refine ⟨v :: p, E, by simp [hlen], by simpa using hearly, ?_, ?_, ?_, ?_, ?_⟩
-  · exact List.nodup_cons.mpr ⟨fun h => loopless v (hB v h).2, hn⟩
-  · exact List.pairwise_cons.mpr ⟨fun x hx => (hB x hx).2, hp⟩
-  · simpa using And.intro hv (fun x hx => (hB x hx).1)
-  · intro y
-    rw [hE]
-    simp [B, and_assoc]
-  · intro y hy
-    exact hsmall.trans (hmin y (Finset.mem_filter.mp ((hE y).mp hy).1).1)
-
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -224,37 +165,18 @@ theorem predominatorExists {V : Type} [DecidableEq V] (T : V → V → Prop) [De
                  ordered := by rwa [hab], members := ?_, uncovered_sub := Finset.empty_subset _,
                  exceptional_sub := Finset.filter_subset _ _, exceptional_bound := ?_,
                  shrinks := by simp, degree := by simp, dominates := ?_}⟩
-        · rw [hab]
-          exact fun x hx => (Finset.mem_filter.mp (hm x hx)).1
-        · change (S.filter (T v)).card ≤ 8*t
-          omega
-        · intro y hy hX _ hya
-          have hyv : y ≠ v := by intro he; subst y; exact hya (by simp [a])
-          refine ⟨v, by simp [a], (hT y v hyv).mpr ?_⟩
-          exact fun h => hX (Finset.mem_filter.mpr ⟨hy, h⟩)
+        · grind
+        · grind
+        · grind
     · let C := S \ low
       have hlows : low ⊆ S := Finset.filter_subset _ _
-      have hC : C.Nonempty := by
-        apply Finset.card_pos.mp
-        change 0 < (S \ low).card
-        rw [Finset.card_sdiff_of_subset hlows]
-        change t ≤ S.card at hsize
-        omega
+      have hC : C.Nonempty := by grind
       obtain ⟨v, hv, hhalf, hmin⟩ := minimumOutdegree T hloop hT C hC
       let B := C.filter (T v)
       have hvS := (Finset.mem_sdiff.mp hv).1
-      have hdeg : 2*t ≤ (S.filter (T v)).card := by
-        by_contra! hl
-        exact (Finset.mem_sdiff.mp hv).2 (Finset.mem_filter.mpr ⟨hvS, hl⟩)
-      have hsplit : S.filter (T v) ⊆ B ∪ low := by
-        intro w hw
-        by_cases h : w ∈ low
-        · exact Finset.mem_union_right _ h
-        · obtain ⟨hwS, hvw⟩ := Finset.mem_filter.mp hw
-          exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hwS, h⟩, hvw⟩)
-      have ht : t = 2^(m+M) * 2 := by
-        change 2^(m+1+M) = _
-        rw [show m+1+M = m+M+1 by omega, pow_succ]
+      have hdeg : 2*t ≤ (S.filter (T v)).card := by grind
+      have hsplit : S.filter (T v) ⊆ B ∪ low := by grind
+      have ht : t = 2^(m+M) * 2 := by grind
       have hbig := (Finset.card_le_card hsplit).trans (Finset.card_union_le _ _)
       obtain ⟨q⟩ := ih B (by omega)
       have hBS (w) (hw : w ∈ B) : w ∈ S :=
@@ -282,10 +204,7 @@ theorem predominatorExists {V : Type} [DecidableEq V] (T : V → V → Prop) [De
              _ ≤ S.card := hhalf.trans hcard
       · intro y hy _
         have hyC := (Finset.mem_filter.mp (q.uncovered_sub hy)).1
-        have sub : C.filter (T y) ⊆ S.filter (T y) := by
-          intro z hz
-          obtain ⟨hzC, hyz⟩ := Finset.mem_filter.mp hz
-          exact Finset.mem_filter.mpr ⟨(Finset.mem_sdiff.mp hzC).1, hyz⟩
+        have sub : C.filter (T y) ⊆ S.filter (T y) := by grind
         exact q.shrinks.trans ((hmin y hyC).trans (Finset.card_le_card sub))
       · intro y hy hX hE hnot
         have hyC : y ∈ C := Finset.mem_sdiff.mpr ⟨hy, fun h => hX (Finset.mem_union_left _ h)⟩
@@ -293,11 +212,9 @@ theorem predominatorExists {V : Type} [DecidableEq V] (T : V → V → Prop) [De
         · obtain ⟨x, hx, hyx⟩ := q.dominates y (Finset.mem_filter.mpr ⟨hyC, hvy⟩)
               (fun h => hX (Finset.mem_union_right _ h)) hE (fun h => hnot (List.mem_cons_of_mem _ h))
           exact ⟨x, List.mem_cons_of_mem _ hx, hyx⟩
-        · have hyv : y ≠ v := by intro h; subst y; exact hnot List.mem_cons_self
-          exact ⟨v, List.mem_cons_self, (hT y v hyv).mpr hvy⟩
+        · grind
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -321,11 +238,7 @@ theorem manyHighlyRanked (score : V → ℕ) (Y : Finset V) (r : ℕ)
     let bad := Finset.univ \ G
     obtain ⟨v,hv,hmax⟩ := bad.exists_max_image score
       ⟨w,Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,hw⟩⟩
-    have sub : (Finset.univ.filter fun z => score v < score z) ⊆ G := by
-      intro z hz
-      by_contra hz'
-      exact (Nat.not_lt_of_ge (hmax z (Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,hz'⟩)))
-        (Finset.mem_filter.mp hz).2
+    have sub : (Finset.univ.filter fun z => score v < score z) ⊆ G := by grind
     have count := Finset.card_le_card sub
     exact (Finset.mem_sdiff.mp hv).2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _,by
       unfold HighlyRanked
@@ -351,24 +264,6 @@ structure Dominator (T : V → V → Prop) [DecidableRel T] (m M p : ℕ) where
     ∃ w ∈ b ++ c, T v w
   degree : ∀ v ∈ uncovered, p * uncovered.card ≤ (Finset.univ.filter (T v)).card
 
-/-- Enlarging the exception leaves half the degree guarantee outside it. -/
-theorem Dominator.robust {T : V → V → Prop} [DecidableRel T] {m M p}
-    (D : Dominator T m M p) (Y : Finset V) (hXY : D.exceptional ⊆ Y)
-    (hmin : ∀ v, 2 * Y.card ≤ (Finset.univ.filter (T v)).card) :
-    (∀ v, v ∉ Y → v ∉ D.uncovered \ Y → v ∉ D.a ++ D.b ++ D.c ++ D.d →
-      ∃ w ∈ D.b ++ D.c, T v w) ∧
-    ∀ v ∈ D.uncovered \ Y, p * (D.uncovered \ Y).card ≤
-      2 * ((Finset.univ.filter (T v)) \ Y).card := by
-  constructor
-  · intro v hv hu
-    exact D.covers v (fun h => hv (hXY h)) (fun h => hu (Finset.mem_sdiff.mpr ⟨h,hv⟩))
-  · intro v hv
-    have h := D.degree v (Finset.mem_sdiff.mp hv).1
-    have h' := Nat.mul_le_mul_left p (Finset.card_le_card (Finset.sdiff_subset (s := D.uncovered) (t := Y)))
-    have h'' := Finset.le_card_sdiff Y (Finset.univ.filter (T v))
-    specialize hmin v
-    omega
-
 omit [Fintype V] [DecidableEq V] in
 private theorem fourBlocks {T : V → V → Prop} {m M : ℕ} {s : List V}
     (hl : s.length = M + m + m + M) (ho : s.Pairwise T) :
@@ -386,13 +281,10 @@ private theorem fourBlocks {T : V → V → Prop} {m M : ℕ} {s : List V}
   rw [← eq] at ho
   simp only [List.pairwise_append] at ho
   refine ⟨a,b,c,d,eq.symm,?_,?_,?_,?_⟩
-  · simp [a,b,c,d,t,u,hl]
-    omega
-  · simpa only [List.pairwise_append] using ho.1.1
-  · exact List.pairwise_append.mpr ⟨ho.1.1.2.1,ho.1.2.1,
-      fun x hx => ho.1.2.2 x (List.mem_append_right _ hx)⟩
-  · exact List.pairwise_append.mpr ⟨ho.1.2.1,ho.2.1,
-      fun x hx => ho.2.2 x (List.mem_append_right _ hx)⟩
+  · grind
+  · grind
+  · grind
+  · grind
 
 /-- Select the first two blocks among vertices of large in-degree. The bound
 on the exceptional set depends only on the block sizes and the forbidden set. -/
@@ -414,8 +306,7 @@ theorem dominatorExists (T : V → V → Prop) [DecidableRel T] (hlp : ∀ v, ¬
   let R := Finset.univ.filter fun v => v ∉ Y ∧ v ∉ S ∧ ∀ w ∈ b, ¬ T v w
   have avoid (v) (hv : v ∈ R) := (Finset.mem_filter.mp hv).2
   let base := Y ∪ S
-  have baseSize : base.card ≤ Y.card + (M+m+m+M) := by
-    simpa [base,sizeS] using Finset.card_union_le Y S
+  have baseSize : base.card ≤ Y.card + (M+m+m+M) := by grind
   have high (x) (hx : x ∈ a) := (good x (by simp [hx])).2
   by_cases enough : 2^(m+M) ≤ R.card
   · obtain ⟨q⟩ := predominatorExists T hlp ht m M R enough
@@ -434,12 +325,10 @@ theorem dominatorExists (T : V → V → Prop) [DecidableRel T] (hlp : ∀ v, ¬
       middle := List.pairwise_append.mpr ⟨(List.pairwise_append.mp ab).2.1,
         (List.pairwise_append.mp q.ordered).1,cross⟩, last := q.ordered,
       covers := ?_,degree := ?_},?_,?_,?_,high⟩
-    · rw [List.append_assoc (a ++ b)]
-      exact List.nodup_append.mpr ⟨(List.nodup_append.mp (List.nodup_append.mp hnd).1).1,ndq,dis⟩
+    · grind
     · intro v hv he hn
       by_cases hit : ∃ w ∈ b, T v w
-      · obtain ⟨w,hw,e⟩ := hit
-        exact ⟨w,List.mem_append_left _ hw,e⟩
+      · grind
       · have out := fun h => hv (Finset.mem_union_left q.exceptional h)
         have hr : v ∈ R := Finset.mem_filter.mpr ⟨Finset.mem_univ _,
           fun h => out (Finset.mem_union_left S h),fun h => out (Finset.mem_union_right Y h),
@@ -449,7 +338,7 @@ theorem dominatorExists (T : V → V → Prop) [DecidableRel T] (hlp : ∀ v, ¬
         exact ⟨w,List.mem_append_right _ hw,e⟩
     · intro v hv
       exact (q.degree v hv hm).trans (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _)))
-    · exact fun v hv => Finset.mem_union_left _ (Finset.mem_union_left _ hv)
+    · grind
     · have := Finset.card_union_le base q.exceptional
       have := q.exceptional_bound
       change (base ∪ q.exceptional).card ≤ _
@@ -457,35 +346,17 @@ theorem dominatorExists (T : V → V → Prop) [DecidableRel T] (hlp : ∀ v, ¬
     · intro v hv
       rw [List.append_assoc (a ++ b)] at hv
       rcases List.mem_append.mp hv with h | h
-      · exact (good v (List.mem_append_left _ (List.mem_append_left _ h))).1
+      · grind
       · exact (avoid v (q.members v h)).1
   · refine ⟨{
       a := a,b := b,c := c,d := d,exceptional := base ∪ R,uncovered := ∅,
       lengths := lens,distinct := hnd,first := ab,middle := bc,last := cd,
       covers := ?_,degree := by simp},?_,?_,fun v hv => (good v hv).1,high⟩
-    · intro v hv _ hvS
-      by_contra! hn
-      apply hv
-      apply Finset.mem_union_right
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,fun h => hv (Finset.mem_union_left _ (Finset.mem_union_left _ h)),
-        by simpa [S] using hvS,fun w hw => hn w (List.mem_append_left _ hw)⟩
-    · exact fun v hv => Finset.mem_union_left _ (Finset.mem_union_left _ hv)
-    · have := Finset.card_union_le base R
-      change (base ∪ R).card ≤ _
-      omega
-
-/-- Outdominators use the same four blocks in the reversed tournament. -/
-theorem outdominatorExists (T : V → V → Prop) [DecidableRel T] (hlp : ∀ v, ¬ T v v)
-    (ht : ∀ x y, x ≠ y → (T x y ↔ ¬ T y x)) (m M : ℕ) (hm : 0 < m) (Y : Finset V)
-    (hsize : 25 * (2^(M+m+m+M) + Y.card) ≤ Fintype.card V) :
-    ∃ D : Dominator (fun x y => T y x) m M (2^(m-1)), Y ⊆ D.exceptional ∧
-      D.exceptional.card ≤ Y.card + (M+m+m+M) + 8 * 2^(m+M) ∧
-      (∀ x ∈ D.a ++ D.b ++ D.c ++ D.d, x ∉ Y) ∧
-      ∀ x ∈ D.a, HighlyRanked (fun v => (Finset.univ.filter (T v)).card) x :=
-  dominatorExists (fun x y => T y x) hlp (fun x y h => ht y x h.symm) m M hm Y hsize
+    · grind
+    · grind
+    · grind
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -544,10 +415,8 @@ private instance {q} (c : Fin q → Bool) : Decidable (LayoutGood c) := by
   unfold LayoutGood
   infer_instance
 
-set_option maxHeartbeats 4000000 in
 private theorem layoutsThree : ∀ c : Fin 3 → Bool, LayoutGood c := by decide
 
-set_option maxHeartbeats 4000000 in
 private theorem layoutsFour : ∀ c : Fin 4 → Bool, LayoutGood c := by decide
 
 theorem connectorFromRows {V : Type} {T : V → V → Prop} {q : ℕ} (hq : q = 3 ∨ q = 4)
@@ -568,9 +437,9 @@ theorem connectorFromRows {V : Type} {T : V → V → Prop} {q : ℕ} (hq : q = 
   refine ⟨{five := F, four := G, sizeFive := by simpa [F,f] using f₅,
            sizeFour := by simpa [G,g] using f₄, size := ?_, distinct := ?_, same := ?_,
            starts := ?_, ends := ?_, paths := ?_, terminals := ?_},?_⟩
-  · rw [show F.flatten = _ from flat f,List.length_map]; exact size
-  · exact (flat f) ▸ nd.map v.injective
-  · rw [show F.flatten = _ from flat f,show G.flatten = _ from flat g]; exact perm.map v
+  · grind
+  · grind
+  · grind
   · have h := congrArg (List.map (Option.map v)) starts
     simpa [F,G,f,g,List.map_take,List.map_map,Function.comp_def] using h
   · have h := congrArg (List.map (Option.map v)) ends
@@ -584,13 +453,9 @@ theorem connectorFromRows {V : Type} {T : V → V → Prop} {q : ℕ} (hq : q = 
     obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hp
     obtain ⟨x,_,y,_,hx,hy,x₀,y₀,ne⟩ := term r hr
     exact ⟨_,src _ x₀,_,snk _ y₀,by simp [hx],by simp [hy],v.injective.ne ne⟩
-  · intro z hz
-    rw [show F.flatten = _ from flat f] at hz
-    obtain ⟨x,_,rfl⟩ := List.mem_map.mp hz
-    exact ⟨x,rfl⟩
+  · grind
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -611,14 +476,7 @@ private theorem peak (S : Finset V) (hs : S.Nonempty) :
     (reverseOrientation T ht) S hs
   let I := S.filter fun w => T w v
   let O := S.filter (T v)
-  have sub : S ⊆ insert v (I ∪ O) := by
-    intro w hw
-    by_cases eq : w = v
-    · simp [eq]
-    · apply Finset.mem_insert_of_mem
-      by_cases e : T w v
-      · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hw,e⟩)
-      · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hw,(ht v w (Ne.symm eq)).2 e⟩)
+  have sub : S ⊆ insert v (I ∪ O) := by grind
   have := Finset.card_le_card sub
   have := Finset.card_insert_le v (I ∪ O)
   have := Finset.card_union_le I O
@@ -635,13 +493,10 @@ private theorem rankDegree (v : V) :
   let S := Finset.univ \ H
   have memS : v ∈ S := by simp [S,H]
   obtain ⟨w,hw,h⟩ := peak T hl ht S ⟨v,memS⟩
-  have hle : (O w).card ≤ (O v).card := by
-    by_contra! hg
-    exact (Finset.mem_sdiff.mp hw).2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hg⟩)
+  have hle : (O w).card ≤ (O v).card := by grind
   have count : (S.filter (T w)).card ≤ (O w).card :=
     Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))
-  have total : S.card + H.card = Fintype.card V := by
-    rw [← Finset.card_univ, ← Finset.card_sdiff_add_card_eq_card (Finset.subset_univ H)]
+  have total : S.card + H.card = Fintype.card V := by grind
   change Fintype.card V ≤ 2 * (O v).card + H.card + 2
   omega
 
@@ -677,46 +532,29 @@ theorem shortPathAvoiding (u v : V) (F : Finset V)
   have bU : O.card ≤ U.card + (O ∩ F).card + 1 := by
     have := Finset.card_sdiff_add_card_inter O F
     by_cases h : v ∈ O \ F
-    · rw [show U.card = _ from Finset.card_erase_of_mem h]; omega
+    · grind
     · simp [U,h]
   have bW : I.card ≤ W.card + (I ∩ F).card + 1 := by
     have := Finset.card_sdiff_add_card_inter I F
     by_cases h : u ∈ I \ F
-    · rw [show W.card = _ from Finset.card_erase_of_mem h]; omega
+    · grind
     · simp [W,h]
-  have um {x} (hx : x ∈ U) : x ∉ F ∧ x ≠ u ∧ x ≠ v ∧ T u x := by
-    obtain ⟨hne,h⟩ := Finset.mem_erase.mp hx
-    obtain ⟨ho,hf⟩ := Finset.mem_sdiff.mp h
-    have e := (Finset.mem_filter.mp ho).2
-    exact ⟨hf,fun eq => hl u (eq ▸ e),hne,e⟩
-  have wm {y} (hy : y ∈ W) : y ∉ F ∧ y ≠ u ∧ y ≠ v ∧ T y v := by
-    obtain ⟨hne,h⟩ := Finset.mem_erase.mp hy
-    obtain ⟨hi,hf⟩ := Finset.mem_sdiff.mp h
-    have e := (Finset.mem_filter.mp hi).2
-    exact ⟨hf,hne,fun eq => hl v (eq ▸ e),e⟩
+  have um {x} (hx : x ∈ U) : x ∉ F ∧ x ≠ u ∧ x ≠ v ∧ T u x := by grind
+  have wm {y} (hy : y ∈ W) : y ∉ F ∧ y ≠ u ∧ y ≠ v ∧ T y v := by grind
   by_cases common : ∃ w ∉ F, w ≠ u ∧ w ≠ v ∧ T u w ∧ T w v
   · exact Or.inl common
   right
-  have ux {x} (h : x ∈ U) : ¬ T x v := by
-    obtain ⟨hf,hu',hv',e⟩ := um h
-    exact fun e' => common ⟨x,hf,hu',hv',e,e'⟩
-  have wy {y} (h : y ∈ W) : ¬ T u y := by
-    obtain ⟨hf,hu',hv',e⟩ := wm h
-    exact fun e' => common ⟨y,hf,hu',hv',e',e⟩
+  have ux {x} (h : x ∈ U) : ¬ T x v := by grind
+  have wy {y} (h : y ∈ W) : ¬ T u y := by grind
   by_cases edge : ∃ x ∈ U, ∃ y ∈ W, T x y
-  · obtain ⟨x,hx,y,hy,e⟩ := edge
-    obtain ⟨fx,xu,xv,ex⟩ := um hx
-    obtain ⟨fy,yu,yv,ey⟩ := wm hy
-    exact ⟨x,fx,y,fy,xu,xv,yu,yv,fun eq => hl y (eq ▸ e),ex,e,ey,ux hx,wy hy⟩
+  · grind
   exfalso
   have aSize := Finset.le_card_sdiff H W
   change W.card - H.card ≤ A.card at aSize
   have nonempty : A.Nonempty := Finset.card_pos.mp (by omega)
   obtain ⟨z,hz,hzPeak⟩ := peak T hl ht A nonempty
   obtain ⟨hzW,hzH⟩ := Finset.mem_sdiff.mp hz
-  have low : (Finset.univ.filter (T z)).card ≤ O.card := by
-    by_contra! hg
-    exact hzH (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hg⟩)
+  have low : (Finset.univ.filter (T z)).card ≤ O.card := by grind
   have dis : Disjoint O W := Finset.disjoint_left.mpr fun y ho hw => wy hw (Finset.mem_filter.mp ho).2
   have upper : O.card + W.card ≤ Fintype.card V := by
     rw [← Finset.card_union_of_disjoint dis]
@@ -724,14 +562,7 @@ theorem shortPathAvoiding (u v : V) (F : Finset V)
   have dis' : Disjoint U (A.filter (T z)) := dis.mono
     (fun _ h => (Finset.mem_sdiff.mp (Finset.mem_erase.mp h).2).1)
     (fun _ h => (Finset.mem_sdiff.mp (Finset.mem_filter.mp h).1).1)
-  have sub : U ∪ A.filter (T z) ⊆ Finset.univ.filter (T z) := by
-    intro x hx
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_univ _,?_⟩
-    rcases Finset.mem_union.mp hx with hx | hx
-    · have ne : z ≠ x := by rintro rfl; exact wy hzW (um hx).2.2.2
-      exact (ht z x ne).2 (fun e => edge ⟨x,hx,z,hzW,e⟩)
-    · exact (Finset.mem_filter.mp hx).2
+  have sub : U ∪ A.filter (T z) ⊆ Finset.univ.filter (T z) := by grind
   have bound := (Finset.card_le_card sub).trans low
   rw [Finset.card_union_of_disjoint dis'] at bound
   change 25 * (Finset.univ.filter fun w => I.card < (Finset.univ.filter (fun z => T z w)).card).card < _ at hv
@@ -759,62 +590,23 @@ theorem selectShortRoute (u v : V) (hne : u ≠ v) (F : Finset V)
     · exact (Finset.card_le_card Finset.inter_subset_right).trans (by simp)
   · refine ⟨[x,y],?_,?_,?_,?_⟩
     · simp [ShortRoute,hne,xu.symm,xv,yu.symm,yv,xy,h₁,h₂,h₃,List.isChain_cons_cons]
-    · simpa using And.intro hx hy
+    · grind
     · have sub : (Finset.univ.filter (T u)) ∩ [x,y].toFinset ⊆ {x} := by
         intro z hz
         obtain ⟨h,hm⟩ := Finset.mem_inter.mp hz
         rcases (show z = x ∨ z = y by simpa using hm) with rfl | rfl
         · simp
-        · exact (h₅ (Finset.mem_filter.mp h).2).elim
+        · grind
       simpa using Finset.card_le_card sub
     · have sub : (Finset.univ.filter (fun z => T z v)) ∩ [x,y].toFinset ⊆ {y} := by
         intro z hz
         obtain ⟨h,hm⟩ := Finset.mem_inter.mp hz
         rcases (show z = x ∨ z = y by simpa using hm) with rfl | rfl
-        · exact (h₄ (Finset.mem_filter.mp h).2).elim
+        · grind
         · simp
       simpa using Finset.card_le_card sub
 
-include hl ht in
-/-- For a tournament of order at least 100, the two ranked endpoints support
-at least the ceiling of n/25 internally vertex-disjoint short paths. -/
-theorem largeDegreeShortPaths (u v : V) (hne : u ≠ v)
-    (hu : HighlyRanked (fun w => (Finset.univ.filter (T w)).card) u)
-    (hv : HighlyRanked (fun w => (Finset.univ.filter (fun z => T z w)).card) v)
-    (hn : 100 ≤ Fintype.card V) :
-    ∃ P : Fin ((Fintype.card V + 24)/25) → List V,
-      (∀ i, ShortRoute T u v (P i)) ∧
-      ∀ i j, i ≠ j → ∀ z ∈ P i, z ∉ P j := by
-  let O := Finset.univ.filter (T u)
-  let I := Finset.univ.filter (fun z => T z v)
-  have build (k) (hk : k ≤ (Fintype.card V + 24)/25) :
-      ∃ (P : Fin k → List V) (F : Finset V), (O ∩ F).card ≤ k ∧ (I ∩ F).card ≤ k ∧
-        (∀ i, ShortRoute T u v (P i)) ∧ (∀ i z, z ∈ P i → z ∈ F) ∧
-        ∀ i j, i ≠ j → ∀ z ∈ P i, z ∉ P j := by
-    induction k with
-    | zero => exact ⟨Fin.elim0,∅,by simp,by simp,fun i => i.elim0,fun i => i.elim0,fun i => i.elim0⟩
-    | succ k ih =>
-      obtain ⟨P,F,hO,hI,hr,hm,hd⟩ := ih (by omega)
-      obtain ⟨p,hp,avoid,cO,cI⟩ := selectShortRoute T hl ht u v hne F hu hv hn
-        (by change 25 * (O ∩ F).card ≤ _; omega) (by change 25 * (I ∩ F).card ≤ _; omega)
-      refine ⟨Fin.cons p P,F ∪ p.toFinset,?_,?_,Fin.forall_fin_succ.mpr ⟨hp,hr⟩,?_,?_⟩
-      · rw [Finset.inter_union_distrib_left]
-        exact (Finset.card_union_le _ _).trans (Nat.add_le_add hO cO)
-      · rw [Finset.inter_union_distrib_left]
-        exact (Finset.card_union_le _ _).trans (Nat.add_le_add hI cI)
-      · refine Fin.forall_fin_succ.mpr ⟨fun z hz => Finset.mem_union_right _ (List.mem_toFinset.mpr hz),
-          fun i z hz => Finset.mem_union_left _ (hm i z hz)⟩
-      · intro i j
-        refine Fin.cases ?_ (fun i => ?_) i <;> refine Fin.cases ?_ (fun j => ?_) j
-        · exact fun h => (h rfl).elim
-        · exact fun _ z hz hz' => avoid z hz (hm _ z hz')
-        · exact fun _ z hz hz' => avoid z hz' (hm _ z hz)
-        · exact fun h => hd _ _ (fun eq => h (congrArg Fin.succ eq))
-  obtain ⟨P,_,_,_,h,_,hd⟩ := build _ le_rfl
-  exact ⟨P,h,hd⟩
-
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -860,7 +652,7 @@ theorem prescribedPaths {V : Type} [Fintype V] [DecidableEq V]
           fun i => ⟨(hr i).1,fun z hz => ⟨Finset.mem_union_left _ ((hr i).2 z hz).1,((hr i).2 z hz).2⟩⟩⟩
       · intro i j
         refine Fin.cases ?_ (fun i => ?_) i <;> refine Fin.cases ?_ (fun j => ?_) j
-        · exact fun h => (h rfl).elim
+        · grind
         · exact fun _ z hz hz' => ha z hz ((hr _).2 z hz').1
         · exact fun _ z hz hz' => ha z hz' ((hr _).2 z hz).1
         · exact fun h => hd _ _ (fun eq => h (congrArg Fin.succ eq))
@@ -875,27 +667,11 @@ theorem prescribedPaths {V : Type} [Fintype V] [DecidableEq V]
     simp only [P,List.mem_cons,List.mem_append,List.not_mem_nil,or_false] at hz
     rcases hz with rfl | h | rfl
     · exact avoidY _
-    · exact fun hy' => (hf _ h).2 (Finset.mem_union_left _ hy')
+    · grind
     · exact avoidY _
-  · intro i j hne z hi hj
-    have outside (i : Fin N) (a : Fin N × Bool) : v a ∉ p i :=
-      fun h => ((hp i).2 _ h).2 (inBase a)
-    have diff (b c : Bool) : v (i,b) ≠ v (j,c) :=
-      fun h => hne (congrArg Prod.fst (v.injective h))
-    simp only [P,List.mem_cons,List.mem_append,List.not_mem_nil,or_false] at hi hj
-    rcases hi with rfl | hi | rfl <;> rcases hj with hj | hj | hj
-    · exact diff _ _ hj
-    · exact outside _ _ hj
-    · exact diff _ _ hj
-    · exact outside _ _ (hj ▸ hi)
-    · exact hd _ _ hne _ hi hj
-    · exact outside _ _ (hj ▸ hi)
-    · exact diff _ _ hj
-    · exact outside _ _ hj
-    · exact diff _ _ hj
+  · grind
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -924,9 +700,7 @@ theorem homogeneousPairs {C : Type} [Fintype C] [Nonempty C] (k : ℕ) :
         Finset.univ_nonempty (n := bound d) (by dsimp only [R]; rw [Finset.card_erase_of_mem hv,Finset.card_univ]; change r * bound d ≤ S.card - 1; omega)
       obtain ⟨e,col,hm,hc⟩ := ih _ hb
       have facts (i : Fin d) : e i ∈ R ∧ χ v (e i) = c := Finset.mem_filter.mp (hm i)
-      have no : v ∉ Set.range e := by
-        rintro ⟨i,hi⟩
-        exact (Finset.mem_erase.mp (facts i).1).1 hi
+      have no : v ∉ Set.range e := by grind
       refine ⟨⟨Fin.cons v e,Fin.cons_injective_of_injective no e.injective⟩,Fin.cons c col,?_,?_⟩
       · exact Fin.forall_fin_succ.mpr ⟨hv,fun i => (Finset.mem_erase.mp (facts i).1).2⟩
       · intro i j
@@ -964,40 +738,7 @@ theorem halfMatrix {m : ℕ} (hm : 0 < m) (M : Fin (2*m) → Fin (2*m) → Bool)
   exact (Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty
     (fun (i : W) _ => lt_trans (bad.2 i) (strong i))).ne heq
 
-/-- With disjoint blocks indexed by rows of a table, choose t blocks and l
-other rows. The same m positions in every chosen block point to the same
-single position in every target row. -/
-theorem linkerRamsey (m t l : ℕ) (hm : 0 < m) :
-    ∃ N : ℕ, ∀ {V : Type} (T : V → V → Prop)
-      (_ : ∀ x y, x ≠ y → (T x y ↔ ¬ T y x)) (v : Fin N → Fin (2*m) → V)
-      (_ : ∀ i j, i ≠ j → ∀ a b, v i a ≠ v j b),
-      ∃ (I : Fin t ↪ Fin N) (J : Fin l ↪ Fin N) (S : Finset (Fin (2*m))) (b : Fin (2*m)),
-        S.card = m ∧ (∀ i j, I i ≠ J j) ∧ ∀ i j a, a ∈ S → T (v (I i) a) (v (J j) b) := by
-  classical
-  obtain ⟨N,hN⟩ := homogeneousPairs (C := Fin (2*m) → Fin (2*m) → Bool) (t+l)
-  refine ⟨N,fun T ht v dis => ?_⟩
-  obtain ⟨e,M,hM⟩ := hN (fun i j a b => decide (T (v i a) (v j b)))
-  have pull {i j : Fin (t+l)} (h : i < j) (a b) :
-      decide (T (v (e i) a) (v (e j) b)) = M a b := congrFun (congrFun (hM i j h) a) b
-  rcases halfMatrix hm M with ⟨b,hb⟩ | ⟨b,hb⟩
-  · obtain ⟨S,hS,hs⟩ := Finset.exists_subset_card_eq hb
-    let left : Fin t ↪ Fin (t+l) := ⟨fun i => ⟨i,by omega⟩, fun _ _ h => Fin.ext (congrArg (fun z : Fin (t+l) => z.val) h)⟩
-    let right : Fin l ↪ Fin (t+l) := ⟨fun i => ⟨t+i,by omega⟩, fun _ _ h => Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)⟩
-    have hlt (i j) : left i < right j := by change i.val < t+j.val; omega
-    refine ⟨left.trans e,right.trans e,S,b,hs,fun i j => e.injective.ne (hlt i j).ne,?_⟩
-    exact fun i j a ha => of_decide_eq_true ((pull (hlt i j) a b).trans (Finset.mem_filter.mp (hS ha)).2)
-  · obtain ⟨S,hS,hs⟩ := Finset.exists_subset_card_eq hb
-    let left : Fin l ↪ Fin (t+l) := ⟨fun i => ⟨i,by omega⟩, fun _ _ h => Fin.ext (congrArg (fun z : Fin (t+l) => z.val) h)⟩
-    let right : Fin t ↪ Fin (t+l) := ⟨fun i => ⟨l+i,by omega⟩, fun _ _ h => Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)⟩
-    have hlt (i j) : left j < right i := by change j.val < l+i.val; omega
-    have ne (i j) := e.injective.ne (hlt i j).ne'
-    refine ⟨right.trans e,left.trans e,S,b,hs,ne,?_⟩
-    intro i j a ha
-    apply (ht _ _ (dis _ _ (ne i j) a b)).2
-    exact of_decide_eq_false ((pull (hlt i j) b a).trans (Finset.mem_filter.mp (hS ha)).2)
-
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -1033,7 +774,6 @@ private theorem connectorRowCount (q : ℕ) (hq : q = 3 ∨ q = 4) :
   obtain ⟨C,hC⟩ := connectorFromRows hq S Z g c arcs (fun x => src _ _) (fun x => snk _ _)
   exact ⟨C,fun z hz => by obtain ⟨x,rfl⟩ := hC z hz; exact ⟨_,rfl⟩⟩
 
-set_option maxHeartbeats 1200000 in
 /-- Pokrovskiy's connector with prescribed source and sink pools and a forbidden set.
 The order and forbidden-set margins are stated together to allow slack in constants. -/
 theorem connectorExists :
@@ -1107,7 +847,6 @@ theorem connectorExists :
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.Linkers
 
 variable {V : Type} [Fintype V] [DecidableEq V]
@@ -1157,13 +896,12 @@ theorem dominatorFamily (hl : ∀ v, ¬ T v v) (ht : ∀ x y, x ≠ y → (T x y
         exact ⟨(hD i).1.trans XZ,(hD i).2.1.trans XZ,(hD i).2.2⟩
     · intro i j
       refine Fin.cases ?_ (fun i => ?_) i <;> refine Fin.cases ?_ (fun j => ?_) j
-      · exact fun h => (h rfl).elim
+      · grind
       · exact fun _ => newDis.mono_right (hD _).2.1
       · exact fun _ => (newDis.mono_right (hD _).2.1).symm
       · exact fun h => dis _ _ (fun eq => h (congrArg Fin.succ eq))
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -1206,7 +944,6 @@ private instance (x : Option BlockVertex) : Decidable (validBlockCover x) := by
   unfold validBlockCover
   infer_instance
 
-set_option maxHeartbeats 4000000 in
 private theorem allBlockCovers : ∀ x, validBlockCover x := by decide
 
 theorem blockGrid_mem (x : BlockVertex) : x ∈ blockGrid := by
@@ -1293,7 +1030,6 @@ theorem Dominator.grid {V : Type} [Fintype V] [DecidableEq V] {T : V → V → P
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.Linkers
 
 variable {V : Type} [Fintype V] [DecidableEq V] {T : V → V → Prop} [DecidableRel T]
@@ -1352,7 +1088,6 @@ structure Linker (T : V → V → Prop) [DecidableRel T] (t : ℕ) (X : Finset V
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.DirectedMenger
 
 /- The Hall matching and trace argument is adapted from
@@ -1388,8 +1123,7 @@ theorem Route.prefixTo {T : V → V → Prop} {A : Set V} {u p} (h : Route T A u
     exact ⟨_, .start ha, fun _ => id⟩
   | extend h e fresh ih =>
     rcases List.mem_append.mp hv with h' | h'
-    · obtain ⟨q,hq,hs⟩ := ih h'
-      exact ⟨q,hq,fun z hz => List.mem_append_left _ (hs z hz)⟩
+    · grind
     · cases List.mem_singleton.mp h'
       exact ⟨_, .extend h e fresh, fun _ => id⟩
 
@@ -1513,7 +1247,6 @@ private theorem trace_end [Finite V] [Finite I] {f : V ⊕ I → V ⊕ I}
   obtain ⟨v, hv, _⟩ := all_iter m
   cases hv.symm.trans hp
 
-
 /-- Directed, vertex-disjoint set-to-set Menger, with cuts allowed to contain endpoints. -/
 theorem paths_of_cut_bound [Fintype V] (m : ℕ)
     (hmin : ∀ C, Cut T A B C → m ≤ C.card) :
@@ -1562,18 +1295,7 @@ theorem paths_avoiding [Fintype V] [DecidableEq V] {f m : ℕ}
   obtain ⟨v,hv,hvC⟩ := hcut b hb p hr
   exact hw v hv hvC
 
-/-- Strong connectivity supplies the cut lower bound, even for overlapping endpoint sets. -/
-theorem paths_of_connectivity [Fintype V] [DecidableEq V] {f m : ℕ}
-    (hc : OMA.S_opg_edge_disjoint_hamilton_cycles.IsStronglyConnectedOfOrder T f)
-    (hm : m ≤ f) (S Z : Finset V) (hS : m ≤ S.card) (hZ : m ≤ Z.card) :
-    ∃ (p : Fin m → List V) (b : Fin m → V),
-      (∀ i, b i ∈ Z ∧ Route T (↑S) (b i) (p i)) ∧
-      ∀ i j, i ≠ j → ∀ v ∈ p i, v ∉ p j := by
-  simpa using paths_avoiding T (f := f) (m := m) hc ∅ S Z (by simpa using hm)
-    (by simp) (by simp) hS hZ
-
 end Thomassen.DirectedMenger
-
 
 namespace Thomassen.Linkers
 
@@ -1636,7 +1358,6 @@ theorem routeTerminals {V : Type} [Fintype V] [DecidableEq V] {T : V → V → P
   exact outside R
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -1752,7 +1473,6 @@ theorem prelinkerFamily (k : ℕ) :
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.Linkers
 
 /-- Among one hundred disjoint groups there is one using at most a hundredth of the vertices. -/
@@ -1813,7 +1533,6 @@ theorem prelinkerClaim (r reserve : ℕ) :
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.Linkers
 
 /-- Order five roles along four constraints. Each successive step has its own binary
@@ -1872,7 +1591,6 @@ theorem singleLinkerPattern (h : ℕ) :
     simp [dir,even,hf,blockRole,terminalRole] at adj ⊢ <;> exact ordered adj _ _
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -1960,7 +1678,6 @@ theorem Prelinker.extendPath (H : Prelinker T) (x y : V) (hx : x ∈ H.indom.d) 
       exact Finset.mem_union_left _ (Finset.mem_union_right _ yo)
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -2072,7 +1789,6 @@ theorem scaffoldExists (h : ℕ) :
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.Linkers
 
 variable {V : Type} {T : V → V → Prop}
@@ -2169,7 +1885,6 @@ theorem connectorFamily :
   exact ⟨C,U,hU,hC,hd'⟩
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -2291,7 +2006,6 @@ theorem singleLinkerConstruction (t : ℕ) :
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.Linkers
 
 variable {V : Type} [Fintype V] [DecidableEq V] {T : V → V → Prop} [DecidableRel T]
@@ -2368,7 +2082,6 @@ theorem linkerExistence (k t : ℕ) :
   all_goals first | exact different _ _ collision | exact different _ _ (cast.injective collision)
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -2502,7 +2215,6 @@ theorem Connector.coverFive {A B : Set V} (C : Connector T A B) {y : V}
     exact hy
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -2716,7 +2428,6 @@ theorem oneLinkerHamiltonicity (L : Linker T 1 X) {x y : V} (hx : x ∈ (L.indom
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.Linkers
 
 variable {V : Type} [Fintype V] [DecidableEq V] {T : V → V → Prop} [DecidableRel T] {X : Finset V}
@@ -2820,7 +2531,6 @@ theorem linkerHamiltonicity {t : ℕ} (L : Linker T t X) (i j : Fin t) {x y : V}
 
 end Thomassen.Linkers
 
-
 namespace Thomassen.Linkers
 
 variable {V : Type} [Fintype V] [DecidableEq V] {T : V → V → Prop} [DecidableRel T] {X : Finset V} {t : ℕ}
@@ -2830,42 +2540,6 @@ theorem Linker.indom_subset (L : Linker T t X) (i : Fin t) : (L.indom i).vertice
 
 theorem Linker.outdom_subset (L : Linker T t X) (i : Fin t) : (L.outdom i).vertices ⊆ L.vertices :=
   Finset.subset_biUnion_of_mem L.part (Finset.mem_univ (α := LinkerIndex t) (.inl (.inr i)))
-
-/-- The base rerouting case: the linker joins two outside vertices using exactly
-its own vertices internally, so every disjoint external path can stay in place. -/
-theorem joinCovered (L : Linker T t X) (i j : Fin t) {x y : V}
-    (hne : x ≠ y) (hx : x ∉ L.vertices) (hy : y ∉ L.vertices)
-    (hxX : x ∉ X) (hyX : y ∉ X)
-    (hxE : x ∉ (L.indom i).uncovered) (hyE : y ∉ (L.outdom j).uncovered) :
-    ∃ p : List V, p.Nodup ∧ p.IsChain T ∧ p.head? = some x ∧ p.getLast? = some y ∧
-      ∀ z, z ∈ p ↔ z = x ∨ z = y ∨ z ∈ L.vertices := by
-  let A := L.indom i
-  let B := L.outdom j
-  obtain ⟨u,hu,e₁⟩ := A.covers x (by rwa [(L.inException i).1]) hxE
-    (fun h => hx (L.indom_subset i (List.mem_toFinset.mpr h)))
-  obtain ⟨v,hv,e₂⟩ := B.covers y (by rwa [(L.outException j).1]) hyE
-    (fun h => hy (L.outdom_subset j (List.mem_toFinset.mpr h)))
-  have inA : u ∈ A.vertices := by
-    apply List.mem_toFinset.mpr
-    rcases List.mem_append.mp hu with h | h
-    · exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))
-    · exact List.mem_append_left _ (List.mem_append_right _ h)
-  have inB : v ∈ B.vertices := by
-    apply List.mem_toFinset.mpr
-    rcases List.mem_append.mp hv with h | h
-    · exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))
-    · exact List.mem_append_left _ (List.mem_append_right _ h)
-  obtain ⟨p,nd,ch,head,last,hm⟩ := linkerHamiltonicity L i j inA inB
-  have xn : x ∉ p := fun h => hx ((hm _).1 h)
-  have yn : y ∉ x :: p := fun h => (List.mem_cons.mp h).elim (Ne.symm hne) (fun h => hy ((hm y).1 h))
-  have ch' : (x :: p).IsChain T := List.isChain_cons.mpr ⟨by simpa [head] using e₁,ch⟩
-  have pn : p ≠ [] := fun h => by simp [h] at head
-  refine ⟨(x :: p) ++ [y],List.nodup_append.mpr ⟨List.nodup_cons.mpr ⟨xn,nd⟩,by simp,
-    fun a ha b hb eq => yn ((eq.trans (List.mem_singleton.mp hb)) ▸ ha)⟩,
-    ch'.append (by simp) (by rw [List.getLast?_cons_of_ne_nil pn,last]; simpa using e₂),
-    rfl,List.getLast?_concat,?_⟩
-  intro z
-  simp [hm,or_comm]
 
 /-- The vertices where deleting arcs may destroy domination can be added to the
 common exception at a cost of at most one missing-neighbor bound per middle vertex. -/
@@ -2893,7 +2567,6 @@ theorem lostDomination {R : V → V → Prop} (hRT : ∀ x y, R x y → T x y)
     exact ⟨w,hw,(rest w v ne hn).resolve_left (fun e => ((ht v w ne).1 edge) (hRT _ _ e))⟩
 
 end Thomassen.Linkers
-
 
 namespace Thomassen.Linkers
 
@@ -3001,7 +2674,6 @@ theorem Linker.owned_vertices (L : Linker T t X) {x y : V} (h : L.owned x y) : x
     exact ⟨sub e.mem.1,sub e.mem.2⟩
 
 end Thomassen.Linkers
-
 
 namespace OMA.R_opg_edge_disjoint_hamilton_cycles_R1
 
@@ -3191,7 +2863,6 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_opg_edge_disjoint_hamilton_c
 
 end OMA.R_opg_edge_disjoint_hamilton_cycles_R1
 
-
 namespace Thomassen.Linkers
 
 open OMA.S_opg_edge_disjoint_hamilton_cycles
@@ -3324,7 +2995,6 @@ theorem H1_of_spanningRerouting (route : SpanningRerouting) : H1 := by
 
 end Thomassen.Linkers
 
-
 namespace ThomassenColoring
 
 private theorem greedy {V : Type} [DecidableEq V] {D : V → V → Prop} {r : ℕ}
@@ -3361,7 +3031,6 @@ private theorem provedColoring : OMA.R_opg_edge_disjoint_hamilton_cycles_R1.H2 :
   intro V _ _ D r h
   obtain ⟨c, hc⟩ := ThomassenColoring.greedy h (Finset.univ : Finset V)
   exact ⟨c, fun x y => hc x (Finset.mem_univ _) y (Finset.mem_univ _)⟩
-
 
 namespace ThomassenPath
 
@@ -4443,58 +4112,6 @@ theorem replaceSegment {a b p q : List V} (old : (a ++ p ++ b).IsChain T)
   · simp only [List.head?_append,head]
   · simp only [List.getLast?_append,last]
 
-/-- Actual path surgery at an internal vertex. The inserted path may contain
-new vertices, but may meet the old path only at the two splice endpoints. -/
-theorem patchSpot {P : I → List V} (s : Spot P) (nd : (P s.path).Nodup) (ch : (P s.path).IsChain T)
-    (repair : List V) (nr : repair.Nodup) (cr : repair.IsChain T)
-    (head : repair.head? = some s.left) (last : repair.getLast? = some s.right)
-    (isolated : ∀ z ∈ repair, z ∈ P s.path → z = s.left ∨ z = s.right) :
-    ∃ q : List V, q.Nodup ∧ q.IsChain T ∧ q.head? = (P s.path).head? ∧
-      q.getLast? = (P s.path).getLast? ∧ ∀ z, z ∈ q ↔ (z ∈ P s.path ∧ z ≠ s.center) ∨ z ∈ repair := by
-  let a := (P s.path).take s.pos
-  let b := (P s.path).drop (s.pos+3)
-  let m := [s.left,s.center,s.right]
-  have split : P s.path = a ++ m ++ b := s.split
-  have simple : (a ++ m ++ b).Nodup := split ▸ nd
-  obtain ⟨am,nb,disB⟩ := List.nodup_append.mp simple
-  obtain ⟨na,nm,disA⟩ := List.nodup_append.mp am
-  have avoidA {z} (hz : z ∈ a) (hr : z ∈ repair) : False := by
-    have orig : z ∈ P s.path := by rw [split]; exact List.mem_append_left _ (List.mem_append_left _ hz)
-    rcases isolated z hr orig with h | h <;> exact disA z hz z (by simp [m,h]) rfl
-  have avoidB {z} (hz : z ∈ b) (hr : z ∈ repair) : False := by
-    have orig : z ∈ P s.path := by rw [split]; exact List.mem_append_right _ hz
-    rcases isolated z hr orig with h | h <;> exact disB z (List.mem_append_right _ (by simp [m,h])) z hz rfl
-  obtain ⟨directed,first,final⟩ := replaceSegment (a := a) (p := m) (b := b) (split ▸ ch) cr head last
-  refine ⟨a ++ repair ++ b,List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨na,nr,fun z hz w hw eq =>
-    avoidA hz (eq.symm ▸ hw)⟩,nb,?_⟩,directed,first.trans (congrArg List.head? split.symm),
-    final.trans (congrArg List.getLast? split.symm),?_⟩
-  · intro z hz w hw eq
-    subst w
-    rcases List.mem_append.mp hz with ha | hr
-    · exact disB z (List.mem_append_left _ ha) z hw rfl
-    · exact avoidB hw hr
-  · intro z
-    have notA : s.center ∉ a := fun h => disA _ h _ (by simp [m]) rfl
-    have notB : s.center ∉ b := fun h => disB _ (List.mem_append_right _ (by simp [m])) _ h rfl
-    have hl : s.left ∈ repair := List.mem_of_head? head
-    have hr : s.right ∈ repair := List.mem_of_getLast? last
-    rw [split]
-    simp only [List.mem_append]
-    constructor
-    · rintro ((ha | h) | hb)
-      · exact Or.inl ⟨Or.inl (Or.inl ha),fun eq => notA (eq ▸ ha)⟩
-      · exact Or.inr h
-      · exact Or.inl ⟨Or.inr hb,fun eq => notB (eq ▸ hb)⟩
-    · rintro (⟨(ha | hm) | hb,ne⟩ | h)
-      · exact Or.inl (Or.inl ha)
-      · simp only [m,List.mem_cons,List.not_mem_nil,or_false] at hm
-        rcases hm with rfl | rfl | rfl
-        · exact Or.inl (Or.inr hl)
-        · exact (ne rfl).elim
-        · exact Or.inl (Or.inr hr)
-      · exact Or.inr hb
-      · exact Or.inl (Or.inr h)
-
 end Thomassen.Repair
 
 namespace Thomassen.Repair
@@ -4771,7 +4388,6 @@ private theorem transfer [DecidableEq V] (i : Fin n) (g : V → List V) (inside 
     exact congrArg move (one hp hq)
   · intro z
     exact ⟨fun ⟨_,h⟩ => let ⟨c,hc,_⟩ := backward h; ⟨c,hc⟩,fun ⟨b,hb⟩ => ⟨move b,forward hb⟩⟩
-
 
 variable {R : V → V → Prop}
 
@@ -5558,8 +5174,6 @@ private theorem pathOutsideCore {V : Type} [Fintype V] [DecidableEq V] {T : V �
     · exact sep (.inl (.inr i)) (by simp) h
   · exact sep (.inr (.inl i)) (by simp) h
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 theorem spanningReroutingProof : SpanningRerouting := by
   classical
   intro r M

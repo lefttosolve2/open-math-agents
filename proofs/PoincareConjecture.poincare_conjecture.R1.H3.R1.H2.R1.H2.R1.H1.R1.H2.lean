@@ -266,7 +266,6 @@ Apache License
    limitations under the License.
 -/
 
-
 -- Source: PoincareMT/Proofs/M76/Mathlib/OrthogonalKernelProjection.lean
 section
 
@@ -278,7 +277,6 @@ orthogonal-projector coordinates of planes. The projector is computed
 as `I - Q* (Q Q*)⁻¹ Q`. This is the topology calculation for Cairns
 1940, Section 4, p. 800, and Lemma 5.1, p. 801; see M76 derivation 28.
 -/
-
 
 open Set
 
@@ -369,7 +367,6 @@ continuously from the orthogonal projector onto its kernel. This is
 the inverse coordinate calculation in Cairns 1940, Lemma 5.1, p. 801;
 see M76 derivation 28. No orthonormality of the fixed frame is assumed.
 -/
-
 
 namespace ContinuousLinearMap
 
@@ -481,7 +478,6 @@ of any single frame. See Cairns 1940, pp. 800--801, 804--805 and
 M76 derivation 60.
 -/
 
-
 open Set
 open scoped ContDiff
 
@@ -548,7 +544,6 @@ topologies. This is the linear-coordinate calculation in Cairns 1940,
 pp. 799, 801; see M76 derivation 25.
 -/
 
-
 namespace Module.Basis
 
 variable {𝕜 ι E F : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
@@ -595,7 +590,6 @@ basis-independent version of direction-cosine coordinates. This is
 the plane topology of Cairns 1940, Section 4, p. 800; see M76 derivation
 28. No topology is transported from normalized projection operators.
 -/
-
 
 namespace Geometry
 
@@ -656,7 +650,6 @@ constancy is along the assigned affine planes. Thus local normalized
 operators supply the invariant without a global frame. See Cairns
 1940, pp. 800--801, 804--805 and M76 derivation 60.
 -/
-
 
 open Set Filter
 open scoped Topology ContDiff
@@ -749,7 +742,6 @@ spherical image. This is the simplex calculation in Cairns 1940,
 Sections 5--6, pp. 801--802. See M76 derivation 16.
 -/
 
-
 open Set NormedSpace
 
 section LinearExtension
@@ -829,7 +821,6 @@ when the convex hull avoids zero, its central projection to the sphere.
 This is the radial invariance in Cairns 1940, Lemma 5.3, pp. 801--802.
 See M76 derivation 16.
 -/
-
 
 open Set NormedSpace
 
@@ -935,7 +926,6 @@ See Cairns 1940, pp. 799--800, and M76 derivation 27. This supplies the
 closed secant-direction calculation for general-position stars.
 -/
 
-
 open Set
 open scoped BigOperators
 
@@ -962,7 +952,6 @@ every nonzero vector of these cones from the projection kernel.
 See Cairns 1940, pp. 799--800, and M76 derivation 27.
 -/
 
-
 open Set
 
 namespace Module.Basis
@@ -987,7 +976,6 @@ cone simplex preserves independence of all its position vectors.
 See Cairns 1940, p. 799, and M76 derivation 29.
 -/
 
-
 open Set
 
 namespace Module.Basis
@@ -1010,7 +998,6 @@ and Cairns 1940, pp. 797--798. Continuity follows by locally finite pasting
 on closed simplices. See M76 derivation 07. No smoothness across faces and
 no existence of a subdivision is asserted.
 -/
-
 
 open Set
 
@@ -1072,7 +1059,6 @@ Hamilton 1976, p. 64, and Cairns 1940, pp. 797--798. See M76 derivation 08.
 Existence of a subdivision for unaligned maps is a separate obligation.
 -/
 
-
 open Set
 
 namespace Geometry.SimplicialComplex
@@ -1112,7 +1098,6 @@ derivation 29. Neither global ambient injectivity nor a subdivision
 is required.
 -/
 
-
 open Set
 
 namespace Geometry.SimplicialComplex
@@ -1138,7 +1123,6 @@ directions from kernel vectors. See Cairns 1940, pp. 799--800, and
 M76 derivation 27.
 -/
 
-
 open Set NormedSpace
 
 namespace ContinuousLinearMap
@@ -1161,26 +1145,12 @@ that vertex; the link removes the vertex. These are the stars used by
 Cairns 1940, Sections 4--6, pp. 800--802. See M76 derivation 16.
 -/
 
-
 open Set
 
 namespace Geometry.SimplicialComplex
 
 variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
   [DecidableEq E]
-
-/-- The link contains the closed-star faces omitting its vertex.
-See Cairns pp. 800--802 and M76 derivation 16. -/
-def link (K : SimplicialComplex 𝕜 E) (p : E) : SimplicialComplex 𝕜 E where
-  faces := {s | s ∈ K.faces ∧ p ∉ s ∧ insert p s ∈ K.faces}
-  indep hs := K.indep hs.1
-  isRelLowerSet_faces := by
-    intro s hs
-    refine ⟨K.nonempty_of_mem_faces hs.1, ?_⟩
-    intro t hts ht
-    exact ⟨K.down_closed hs.1 hts ht, fun hp => hs.2.1 (hts hp),
-      K.down_closed hs.2.2 (Finset.insert_subset_insert p hts) (Finset.insert_nonempty p t)⟩
-  inter_subset_convexHull hs ht := K.inter_subset_convexHull hs.1 ht.1
 
 end Geometry.SimplicialComplex
 
@@ -1198,7 +1168,6 @@ the topological component of the PL maps in Hamilton 1976, pp. 64, 69, and
 Cairns 1940, pp. 797--798. See M76 derivation 08. No claim about an affine
 or PL inverse is made here.
 -/
-
 
 open Set
 
@@ -1221,7 +1190,6 @@ The simplicial intersection law makes radial projection injective on the
 link of the origin. For a finite star this gives a homeomorphism onto its
 spherical image. See Cairns 1940, Section 6, p. 802 and M76 derivation 16.
 -/
-
 
 open Set NormedSpace
 
@@ -1246,7 +1214,6 @@ complex. Its spherical image is unchanged. Links of straight stars
 satisfy these hypotheses. This is the geometric part of Cairns 1940,
 Lemma 5.3, pp. 801--802; see M76 derivation 17.
 -/
-
 
 open Set NormedSpace
 
@@ -1372,7 +1339,6 @@ simplex inverse maps used in Hamilton 1976, pp. 64, 69, and Cairns 1940,
 pp. 797--798. See M76 derivation 09 for the argument and hypotheses.
 -/
 
-
 open Set
 
 variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
@@ -1393,7 +1359,6 @@ affine interpolation and the common-face intersection axiom. This is the
 simplex-map construction used in Hamilton 1976, pp. 64, 69, and Cairns 1940,
 pp. 797--798. See M76 derivation 12.
 -/
-
 
 open Set
 
@@ -1420,7 +1385,6 @@ Hamilton 1976, pp. 64, 69, and Cairns 1940, pp. 797--798.
 See M76 derivation 12; the affine certificates in both directions are retained.
 -/
 
-
 open Set
 
 namespace Geometry.SimplicialComplex
@@ -1444,7 +1408,6 @@ hence a homeomorphism affine on every source and target simplex. This
 is the PL correspondence in Cairns 1940, Lemma 5.3, pp. 801--802.
 See M76 derivation 17.
 -/
-
 
 open Set NormedSpace
 
@@ -1486,7 +1449,6 @@ unquotiented vertex space used in Cairns 1940, Section 5, pp. 801--802.
 See M76 derivation 18; the star and coordinate-quotient identifications
 are separate assertions.
 -/
-
 
 open Set NormedSpace Geometry
 
@@ -1548,19 +1510,13 @@ theorem IsRadialEmbedding.pos_smul (hv : A.IsRadialEmbedding v)
   classical
   obtain ⟨L, hfaces, hlin, hinj⟩ := hv.2
   have hvertices := vertices_eq_range_of_faces hfaces
-  have hpos : ∀ x ∈ L.vertices, 0 < r x := by
-    intro x hx
-    rw [hvertices] at hx
-    obtain ⟨i, rfl⟩ := hx
-    exact hr i
+  have hpos : ∀ x ∈ L.vertices, 0 < r x := by grind
   have hvinj := SimplicialComplex.injOn_pos_smul_vertices hinj r hpos
   refine ⟨fun i j hij => hv.1 (hvinj ?_ ?_ hij), L.radialRescale hlin hinj r hpos, ?_,
     fun _ hs => SimplicialComplex.linearIndependent_radialRescale_face hlin hinj r hpos hs,
     SimplicialComplex.injOn_normalize_radialRescale hlin hinj r hpos⟩
-  · rw [hvertices]
-    exact mem_range_self i
-  · rw [hvertices]
-    exact mem_range_self j
+  · grind
+  · grind
   · ext t
     constructor
     · rintro ⟨u, hu, rfl⟩
@@ -1569,8 +1525,7 @@ theorem IsRadialEmbedding.pos_smul (hv : A.IsRadialEmbedding v)
       exact ⟨s, hs, by simp only [Finset.coe_image, hus, Set.image_image]⟩
     · rintro ⟨s, hs, hts⟩
       refine ⟨s.image v, ?_, ?_⟩
-      · rw [hfaces]
-        exact ⟨s, hs, Finset.coe_image⟩
+      · grind
       · apply Finset.coe_injective
         simpa only [Finset.coe_image, Set.image_image] using hts.symm
 
@@ -1596,21 +1551,12 @@ source of Cairns 1940, Section 3, pp. 798--799, and Lemma 5.1,
 p. 801. See M76 derivation 26.
 -/
 
-
 open Set Geometry
 
 namespace AbstractSimplicialComplex
 
 variable {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {v : ι → E}
-
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-private theorem image_face_subset_range {A : AbstractSimplicialComplex ι}
-    [DecidableEq E] {t : Finset E}
-    (ht : t ∈ (A.toPreAbstractSimplicialComplex.map v).faces) :
-    (t : Set E) ⊆ range v := by
-  obtain ⟨s, _, rfl⟩ := ht
-  simpa only [Finset.coe_image] using image_subset_range v s
 
 end AbstractSimplicialComplex
 
@@ -1627,48 +1573,9 @@ adjoining zero. Nonzero points of its cone hull lie on positive segments
 to the base. See Cairns 1940, pp. 799, 801--802 and M76 derivation 19.
 -/
 
-
 open Set NormedSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- Adjoining zero to independent position vectors gives an affinely
-independent set. See Cairns' conical stars on p. 799 and M76 derivation 19. -/
-theorem LinearIndependent.affineIndependent_insert_zero {s : Set E}
-    (hs : LinearIndependent ℝ ((↑) : s → E)) :
-    AffineIndependent ℝ ((↑) : ↥(insert (0 : E) s) → E) := by
-  have hnonzero : ∀ x ∈ s, x ≠ (0 : E) := fun x hx he =>
-    hs.zero_notMem_convexHull (he ▸ subset_convexHull ℝ s hx)
-  have h := (linearIndependent_set_iff_affineIndependent_vadd_union_singleton
-    ℝ hnonzero (0 : E)).mp hs
-  let f : ↥(insert (0 : E) s) →
-      ↥({(0 : E)} ∪ (fun v : E => v +ᵥ (0 : E)) '' s) :=
-    fun x => ⟨x.val, by
-      rcases x.property with hx | hx
-      · exact Or.inl hx
-      · exact Or.inr ⟨x.val, hx, by simp [vadd_eq_add]⟩⟩
-  exact h.comp_embedding ⟨f, fun x y hxy => Subtype.ext
-    (congrArg (fun z : ↥({(0 : E)} ∪ (fun v : E => v +ᵥ (0 : E)) '' s) => (z : E)) hxy)⟩
-
-/-- A nonzero point in the convex hull with zero adjoined lies on a
-positive segment to a base-hull point. The base may initially be empty.
-See Cairns pp. 799, 802 and M76 derivation 19. -/
-theorem exists_pos_smul_of_mem_convexHull_insert_zero {s : Set E} {x : E}
-    (hx : x ∈ convexHull ℝ (insert (0 : E) s)) (hx0 : x ≠ 0) :
-    ∃ y ∈ convexHull ℝ s, ∃ r ∈ Ioc (0 : ℝ) 1, x = r • y := by
-  have hs : s.Nonempty := by
-    by_contra hs
-    exact hx0 (by simpa [Set.not_nonempty_iff_eq_empty.mp hs] using hx)
-  rw [convexHull_insert hs, mem_convexJoin] at hx
-  obtain ⟨p, hp, y, hy, a, b, ha, hb, hab, heq⟩ := hx
-  rw [mem_singleton_iff] at hp
-  subst p
-  simp only [smul_zero, zero_add] at heq
-  have hb0 : b ≠ 0 := by
-    intro h
-    rw [h, zero_smul] at heq
-    exact hx0 heq.symm
-  exact ⟨y, hy, b, ⟨lt_of_le_of_ne hb hb0.symm, by linarith⟩, heq.symm⟩
 
 end
 
@@ -1683,117 +1590,12 @@ a geometric simplicial cone. This reconstructs closed stars from their
 links. See Cairns 1940, pp. 799, 801--802 and M76 derivation 19.
 -/
 
-
 open Set NormedSpace
 
 namespace Geometry.SimplicialComplex
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [DecidableEq E]
   {K : SimplicialComplex ℝ E}
-
-omit [NormedSpace ℝ E] in
-private theorem subset_insert_erased (s : Finset E) :
-    (s : Set E) ⊆ insert (0 : E) (s.erase 0 : Set E) := by
-  intro x hx
-  by_cases h : x = 0
-  · exact Or.inl h
-  · exact Or.inr (Finset.mem_erase.mpr ⟨h, hx⟩)
-
-private theorem cone_face_independent
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    {s : Finset E} (hs : s.erase 0 = ∅ ∨ s.erase 0 ∈ K.faces) :
-    AffineIndependent ℝ ((↑) : s → E) := by
-  rcases hs with he | hface
-  · apply (affineIndependent_of_subsingleton ℝ ((↑) : ↥({(0 : E)} : Set E) → E)).mono
-    intro x hx
-    change x = 0
-    by_contra hx0
-    have hmem : x ∈ s.erase 0 := Finset.mem_erase.mpr ⟨hx0, hx⟩
-    exact Finset.notMem_empty x (he ▸ hmem)
-  · exact (hlin _ hface).affineIndependent_insert_zero.mono (subset_insert_erased s)
-
-private theorem cone_face_zero_mem
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    {s : Finset E} (hs : s.erase 0 = ∅ ∨ s.erase 0 ∈ K.faces)
-    (hzero : (0 : E) ∈ convexHull ℝ (s : Set E)) : (0 : E) ∈ s := by
-  by_contra hs0
-  rw [Finset.erase_eq_of_notMem hs0] at hs
-  rcases hs with he | hface
-  · simp [he] at hzero
-  · exact (hlin _ hface).zero_notMem_convexHull hzero
-
-private theorem cone_face_base_point {s : Finset E}
-    (hs : s.erase 0 = ∅ ∨ s.erase 0 ∈ K.faces) {x : E}
-    (hx : x ∈ convexHull ℝ (s : Set E)) (hx0 : x ≠ 0) :
-    s.erase 0 ∈ K.faces ∧
-      ∃ y ∈ convexHull ℝ (s.erase 0 : Set E), ∃ r ∈ Ioc (0 : ℝ) 1, x = r • y := by
-  obtain ⟨y, hy, r, hr, he⟩ := exists_pos_smul_of_mem_convexHull_insert_zero
-    (convexHull_mono (subset_insert_erased s) hx) hx0
-  have hsK : s.erase 0 ∈ K.faces := hs.resolve_left (fun hempty => by simp [hempty] at hy)
-  exact ⟨hsK, y, hy, r, hr, he⟩
-
-private theorem cone_faces_inter_subset
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space)
-    {s t : Finset E} (hs : s.erase 0 = ∅ ∨ s.erase 0 ∈ K.faces)
-    (ht : t.erase 0 = ∅ ∨ t.erase 0 ∈ K.faces) :
-    convexHull ℝ (s : Set E) ∩ convexHull ℝ (t : Set E) ⊆
-      convexHull ℝ ((s : Set E) ∩ t) := by
-  rintro x ⟨hxs, hxt⟩
-  by_cases hx0 : x = 0
-  · subst x
-    exact subset_convexHull ℝ _ ⟨cone_face_zero_mem hlin hs hxs, cone_face_zero_mem hlin ht hxt⟩
-  obtain ⟨hsK, y, hy, a, ha, hxa⟩ := cone_face_base_point hs hxs hx0
-  obtain ⟨htK, z, hz, b, hb, hxb⟩ := cone_face_base_point ht hxt hx0
-  have hyx : NormedSpace.normalize y = NormedSpace.normalize x := by
-    rw [hxa, normalize_smul_of_pos ha.1]
-  have hzx : NormedSpace.normalize z = NormedSpace.normalize x := by
-    rw [hxb, normalize_smul_of_pos hb.1]
-  have hyz := hinj (convexHull_subset_space hsK hy) (convexHull_subset_space htK hz)
-    (hyx.trans hzx.symm)
-  have hyinter := K.inter_subset_convexHull hsK htK ⟨hy, hyz ▸ hz⟩
-  have hsubset : (s.erase 0 : Set E) ∩ (t.erase 0 : Set E) ⊆ (s : Set E) ∩ t :=
-    fun _ hv => ⟨Finset.erase_subset _ _ hv.1, Finset.erase_subset _ _ hv.2⟩
-  have hybase : y ∈ convexHull ℝ ((s : Set E) ∩ t) := convexHull_mono hsubset hyinter
-  by_cases hs0 : (0 : E) ∈ s
-  · by_cases ht0 : (0 : E) ∈ t
-    · rw [hxa]
-      exact (convex_convexHull ℝ ((s : Set E) ∩ t)).smul_mem_of_zero_mem
-        (subset_convexHull ℝ _ ⟨hs0, ht0⟩) hybase ⟨ha.1.le, ha.2⟩
-    · have hxt' : x ∈ convexHull ℝ (t.erase 0 : Set E) := by
-        simpa only [Finset.erase_eq_of_notMem ht0] using hxt
-      have hxy := hinj (convexHull_subset_space htK hxt')
-        (convexHull_subset_space hsK hy) hyx.symm
-      simpa only [hxy] using hybase
-  · have hxs' : x ∈ convexHull ℝ (s.erase 0 : Set E) := by
-      simpa only [Finset.erase_eq_of_notMem hs0] using hxs
-    have hxy := hinj (convexHull_subset_space hsK hxs')
-      (convexHull_subset_space hsK hy) hyx.symm
-    simpa only [hxy] using hybase
-
-/-- Cone a complex to zero. Independent faces and injective central
-projection ensure the geometric intersection law. The empty base has
-the one-point cone. See Cairns pp. 799, 802 and M76 derivation 19. -/
-def coneAtZero (K : SimplicialComplex ℝ E)
-    (hlin : ∀ s ∈ K.faces, LinearIndependent ℝ ((↑) : s → E))
-    (hinj : InjOn (NormedSpace.normalize : E → E) K.space) : SimplicialComplex ℝ E where
-  faces := {s | s.Nonempty ∧ (s.erase 0 = ∅ ∨ s.erase 0 ∈ K.faces)}
-  indep hs := cone_face_independent hlin hs.2
-  isRelLowerSet_faces := by
-    intro s hs
-    refine ⟨hs.1, ?_⟩
-    intro t hts ht
-    refine ⟨ht, ?_⟩
-    by_cases he : t.erase 0 = ∅
-    · exact Or.inl he
-    · right
-      rcases hs.2 with hs' | hs'
-      · have hsub := Finset.erase_subset_erase (0 : E) hts
-        rw [hs'] at hsub
-        exact (he (Finset.subset_empty.mp hsub)).elim
-      · exact K.down_closed hs' (Finset.erase_subset_erase _ hts)
-          (Finset.nonempty_iff_ne_empty.mpr he)
-  inter_subset_convexHull hs ht := cone_faces_inter_subset hlin hinj hs.2 ht.2
 
 end Geometry.SimplicialComplex
 
@@ -1809,7 +1611,6 @@ A geometric cone has precisely its base vertices and its center, remains
 finite when its base is finite, and reconstructs the closed star of a
 vertex from its link. See Cairns 1940, pp. 799, 801--802 and M76 derivation 19.
 -/
-
 
 open Set NormedSpace
 
@@ -1832,7 +1633,6 @@ Inverse face-preserving vertex maps fixing zero induce piecewise affine
 homeomorphisms of finite cones. See Cairns 1940, pp. 799, 801--802 and
 M76 derivation 20.
 -/
-
 
 open Set NormedSpace
 
@@ -1857,7 +1657,6 @@ restricts to a PL homeomorphism of the entire cones. Its inverse is
 affine on target faces. This is the projection construction of Cairns
 1940, Section 3, p. 799; see M76 derivation 26.
 -/
-
 
 open Set
 
@@ -1885,7 +1684,6 @@ uses one explicit interpolation formula. See Cairns 1940, Lemma 5.3,
 pp. 801--802 and M76 derivation 17. This treats a fixed embedded complex;
 dependence on varying original embeddings is a separate assertion.
 -/
-
 
 open Set NormedSpace
 open scoped unitInterval
@@ -1932,7 +1730,6 @@ and the original embedding and fixes that subspace. This is the radial
 deformation in Cairns 1940, Lemma 5.3, pp. 801--802 before taking any
 coordinate-change quotient. See M76 derivation 18.
 -/
-
 
 open Set NormedSpace
 open scoped unitInterval
@@ -2000,7 +1797,6 @@ unit-vertex subspace. This is the fixed-simplex version of Cairns 1940,
 Lemma 5.3, pp. 801--802; see M76 derivation 24.
 -/
 
-
 open Set NormedSpace
 open scoped unitInterval
 
@@ -2054,7 +1850,6 @@ the coordinate part of Cairns 1940, Lemma 5.1, p. 801, preceding the
 comparison with transverse kernels; see M76 derivation 25.
 -/
 
-
 open Set
 
 namespace AbstractSimplicialComplex
@@ -2062,13 +1857,6 @@ namespace AbstractSimplicialComplex
 variable {ι E F : Type*} [Fintype ι] [DecidableEq ι]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- Ambient linear maps whose basis images form a faithful radial
-realization. This is a coordinate model, prior to the transverse-kernel
-comparison. See Cairns p. 801 and M76 derivation 25. -/
-abbrev BasisRadialProjection (A : AbstractSimplicialComplex ι) (b : Module.Basis ι ℝ E)
-    (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] :=
-  {Q : E →L[ℝ] F // A.IsRadialEmbedding (fun i => Q (b i))}
 
 end AbstractSimplicialComplex
 
@@ -2086,35 +1874,12 @@ a homeomorphism of these cones. This connects the operator coordinates
 to the stars in Cairns 1940, pp. 799, 801; see M76 derivation 26.
 -/
 
-
 open Set Geometry
 
 namespace AbstractSimplicialComplex
 
 variable {ι E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] {A : AbstractSimplicialComplex ι}
-
-/-- The geometric complex certified by a faithful radial realization.
-Its faces are determined uniquely by the labelled data.
-See Cairns p. 801 and M76 derivation 26. -/
-noncomputable def RadialEmbedding.complex (v : A.RadialEmbedding E) :
-    SimplicialComplex ℝ E := v.property.2.choose
-
-theorem RadialEmbedding.complex_linearIndependent (v : A.RadialEmbedding E) :
-    ∀ s ∈ v.complex.faces, LinearIndependent ℝ ((↑) : s → E) :=
-  v.property.2.choose_spec.2.1
-
-/-- Central projection is injective on the realized link.
-See Cairns p. 801 and M76 derivation 26. -/
-theorem RadialEmbedding.complex_injOn_normalize (v : A.RadialEmbedding E) :
-    InjOn (NormedSpace.normalize : E → E) v.complex.space :=
-  v.property.2.choose_spec.2.2
-
-/-- Cone the realized radial link to the origin.
-See Cairns pp. 799, 801 and M76 derivation 26. -/
-noncomputable def RadialEmbedding.cone (v : A.RadialEmbedding E) : SimplicialComplex ℝ E := by
-  classical
-  exact v.complex.coneAtZero v.complex_linearIndependent v.complex_injOn_normalize
 
 end AbstractSimplicialComplex
 
@@ -2130,7 +1895,6 @@ The cone of a radial realization is the union of its labelled bounded
 cone simplices, with the empty labelled face supplying the center.
 See Cairns 1940, pp. 799--800, and M76 derivation 27.
 -/
-
 
 open Set Geometry
 
@@ -2154,7 +1918,6 @@ a uniform positive lower bound on all secants. In particular the
 radial operator-coordinate model supplies the geometric transversality
 estimate. See Cairns 1940, pp. 799--800, and M76 derivation 27.
 -/
-
 
 open Set
 
@@ -2189,7 +1952,6 @@ the operator-coordinate model has precisely the geometric projection
 domain. See Cairns 1940, pp. 799, 801, and M76 derivation 29.
 -/
 
-
 open Set Geometry NormedSpace
 
 namespace AbstractSimplicialComplex
@@ -2213,7 +1975,6 @@ by orthogonal projectors; continuity in both directions follows from
 the geometric kernel and frame formulas. See Cairns 1940, Lemma 5.1,
 p. 801, and M76 derivation 28.
 -/
-
 
 open Geometry
 
@@ -2348,7 +2109,6 @@ form of Cairns' angle condition is independent of projection coordinates.
 See Cairns 1940, pp. 799--800, and M76 derivation 30.
 -/
 
-
 open Set
 
 namespace Submodule
@@ -2444,7 +2204,6 @@ homeomorphism therefore gives the actual transverse-plane coordinates.
 See Cairns 1940, pp. 799--801, and M76 derivation 30.
 -/
 
-
 open Set Geometry
 
 namespace Submodule
@@ -2481,7 +2240,6 @@ frame with its own coordinate type, rather than the subtype of its
 image. Only a continuous linear change of target coordinates is used.
 See Cairns 1940, Lemma 5.1, p. 801, and M76 derivation 30.
 -/
-
 
 namespace ContinuousLinearMap
 
@@ -2568,7 +2326,6 @@ geometric kernels and local leaf constancy. See Cairns 1940,
 pp. 800--801, 804--805 and M76 derivation 60.
 -/
 
-
 open Set Filter Geometry
 open scoped Topology ContDiff
 
@@ -2619,8 +2376,7 @@ theorem IsSmoothLeafFieldOn.exists_frameRepresentation {P : E → EuclideanSubsp
   · intro x hx
     have hi := (Q x).injective_perpendicularFrame_of_rightInverse J (hspec x hx).1
     have hi' : Function.Injective (ContinuousLinearMap.perpendicularFrame J
-        (P x).subspace.starProjection) := by
-      simpa only [(hspec x hx).2] using hi
+        (P x).subspace.starProjection) := by grind
     exact (J.contDiffAt_frameProjectionFormula _ hi').comp_contDiffWithinAt x
       (hP.contDiffOn_projector x hx)
   · intro x hx
@@ -2645,7 +2401,6 @@ complement condition, so choosing a frame face does not restrict the
 geometric transverse-plane space. See Cairns 1940, pp. 799--801,
 and M76 derivation 31.
 -/
-
 
 open Set Geometry
 
@@ -2702,7 +2457,6 @@ so the field has one smooth normalized representative there.
 See Cairns 1940, pp. 800--801, 804--805 and M76 derivation 60.
 -/
 
-
 open Set Filter
 open scoped Topology ContDiff
 
@@ -2734,7 +2488,7 @@ theorem IsSmoothLeafFieldOn.exists_transverse_frame_neighborhood
   have hSV : S ⊆ V := fun x hx => ⟨hSU hx, htrans x hx⟩
   have hcompl (x : E) (hx : x ∈ V) : IsCompl J.range (P x).subspace := by
     apply (Submodule.isCompl_iff_disjoint J.range (P x).subspace ?_).mpr
-    · exact hdisjoint _ hx.2
+    · grind
     · have hfd : Module.finrank ℝ J.range = Module.finrank ℝ F :=
         LinearMap.finrank_range_of_inj hJ
       have hxd := hdim x hx.1
@@ -2763,7 +2517,6 @@ proper normed space it is a quotient map. This is the elementary
 cone construction used for Cairns' core extension, p. 804; see M76
 derivation 43.
 -/
-
 
 open Set Metric unitInterval
 
@@ -2814,7 +2567,7 @@ theorem unitSphereRadialMap_eq_iff (z w : I × sphere (0 : E) 1) :
       change (z.1 : ℝ) • (z.2 : E) = (w.1 : ℝ) • (w.2 : E)
       rw [← ht, hz]
       simp
-    · exact congrArg (unitSphereRadialMap E) (Prod.ext ht hu)
+    · grind
 
 variable [Nontrivial E]
 
@@ -2862,7 +2615,6 @@ space extends over the ball, including dimension zero. See Cairns
 1940, Section 8, p. 804, and M76 derivation 43.
 -/
 
-
 open Set Metric unitInterval NormedSpace
 
 namespace ContinuousMap
@@ -2895,7 +2647,7 @@ theorem Nullhomotopic.exists_closedBall_extension (f : C(sphere (0 : E) 1, Y))
         change H.symm (z.1, z.2) = H.symm (w.1, w.2)
         rw [hz, hw, H.symm.apply_zero, H.symm.apply_zero]
         rfl
-      · exact congrArg H.symm.toContinuousMap (Prod.ext ht hu)
+      · grind
     let g := hq.lift H.symm.toContinuousMap hfactor
     refine ⟨g, ?_⟩
     intro x
@@ -2932,7 +2684,6 @@ to the closed ball and sphere. Thus maps into a contractible target
 extend across the body with exact boundary agreement. See Cairns
 1940, Section 8, p. 804, and M76 derivation 43.
 -/
-
 
 open Set Metric
 
@@ -2982,7 +2733,6 @@ transverse-slice parameters in Cairns' core extension, pp. 804--805;
 see M76 derivation 56.
 -/
 
-
 open unitInterval
 
 namespace ContinuousMap
@@ -3026,7 +2776,6 @@ boundary data jointly in the core and parameter coordinates.
 See Cairns 1940, pp. 804--805 and M76 derivation 56.
 -/
 
-
 open Set
 
 namespace ContinuousMap
@@ -3064,7 +2813,6 @@ open neighborhood of the original frontier. The construction is
 an inward homothety about an interior point. See Cairns 1940,
 Section 8, p. 804, and M76 derivation 47.
 -/
-
 
 open Set Filter
 open scoped Topology
@@ -3119,9 +2867,7 @@ theorem IsCompact.exists_convex_innerCore {C U : Set E} (hC : IsCompact C)
   · rintro _ ⟨x, hx, rfl⟩
     exact hc.openSegment_interior_self_subset_interior hp hx
       (lineMap_mem_openSegment ℝ p x ⟨ht0, ht1⟩)
-  · intro x hx
-    by_contra hxu
-    exact hx.2 (hKD ⟨hx.1, hxu⟩)
+  · grind
 
 end
 
@@ -3136,7 +2882,6 @@ on the whole product space. A uniform boundary collar permits
 retaining a neighborhood of the original exterior for every
 parameter. See Cairns 1940, pp. 804--805 and M76 derivation 56.
 -/
-
 
 open Set Filter
 open scoped Topology
@@ -3172,7 +2917,7 @@ theorem exists_parametric_convexCore_replacement {D : Set E}
       change (if hx : z.1 ∈ D then (e (⟨z.1, hx⟩, z.2) : Z) else f z) = f z
       rw [dif_pos hzd]
       exact congrArg Subtype.val (he ⟨z.1, hzf⟩ z.2)
-    · simp only [g, dif_neg hzd]
+    · grind
   have hcontD : ContinuousOn g (Prod.fst ⁻¹' D) := by
     rw [continuousOn_iff_continuous_domRestrict]
     let k : (Prod.fst ⁻¹' D : Set (E × B)) → D × B :=
@@ -3250,7 +2995,6 @@ after this normalization, and secant transversality pulls back
 to an open operator condition. See Cairns 1940, pp. 801, 804,
 and M76 derivation 46.
 -/
-
 
 open Set
 open scoped ContDiff
@@ -3331,7 +3075,6 @@ retaining their exact values and fixed frame. See Cairns 1940,
 Section 8, p. 804, and M76 derivation 46.
 -/
 
-
 open Set ContinuousLinearMap
 
 namespace ContinuousMap
@@ -3373,7 +3116,6 @@ gives a field on the full slice, preserving the old germ over the
 interior of the parameter set. See Cairns 1940, pp. 804--805 and
 M76 derivation 57.
 -/
-
 
 open Set Filter ContinuousLinearMap ContinuousMap
 open scoped Topology ContDiff
@@ -3423,7 +3165,7 @@ theorem Continuous.exists_frameTransverse_parametric_coreExtension
       ⟨hframe (x, p), (hWeq (x, p)).mp (hx.2 (mem_univ p))⟩)
   have hgn (z : X × P) : Function.RightInverse J (g z) := by
     by_cases hx : z.1 ∈ C
-    · exact (hgt z.1 hx z.2).1
+    · grind
     · rw [show g z = fP z from
         heq.self_of_nhdsSet z.1 (fun hxi => hx (interior_subset hxi)) z.2]
       exact hframe (z.1, z.2)
@@ -3462,7 +3204,6 @@ on the compact set and agrees exactly with existing smooth data
 on a closed relative set. See Cairns 1940, Section 8, p. 804,
 and M76 derivation 46.
 -/
-
 
 open Set
 open scoped Topology ContDiff
@@ -3504,7 +3245,6 @@ space, followed by affine frame normalization, keeps the kernels
 transverse on the compact core and fixes existing smooth data.
 See Cairns 1940, Section 8, p. 804, and M76 derivation 46.
 -/
-
 
 open Set ContinuousLinearMap
 open scoped Topology ContDiff
@@ -3559,7 +3299,6 @@ agrees with the old field on a neighborhood of that set, as needed
 for Cairns' ambient gluing, pp. 804--805. See M76 derivation 57.
 -/
 
-
 open Set ContinuousLinearMap
 open scoped Topology ContDiff
 
@@ -3600,7 +3339,6 @@ slice, and smooth on a smaller compact parameter set while retaining
 the old germ near a closed part of the exterior. See Cairns 1940,
 pp. 804--805 and M76 derivation 57.
 -/
-
 
 open Set ContinuousLinearMap
 open scoped Topology ContDiff
@@ -3656,7 +3394,6 @@ local full-slice data for Cairns' recurrence, pp. 804--805; see
 M76 derivation 58.
 -/
 
-
 open Set ContinuousLinearMap
 open scoped Topology
 
@@ -3696,7 +3433,6 @@ derivative is invertible. Its inverse is then smooth at every
 point of its target, as needed for the affine-leaf neighborhoods
 in Cairns 1940, pp. 804--805. See M76 derivation 52.
 -/
-
 
 open Set
 open scoped Topology ContDiff
@@ -3755,7 +3491,6 @@ the inverse function theorem gives unique smooth coordinates.
 See Cairns 1940, pp. 804--805, and M76 derivation 52.
 -/
 
-
 open Set
 open scoped ContDiff
 
@@ -3813,7 +3548,6 @@ gives local constancy of the inverse base coordinate along each
 affine leaf, with the neighborhood supplied by the chart's open
 source. See Cairns 1940, pp. 804--805, and M76 derivation 52.
 -/
-
 
 open Set Filter
 open scoped Topology ContDiff
@@ -3909,7 +3643,6 @@ normal radius over every compact convex core. See Cairns 1940,
 pp. 804--805, and M76 derivation 54.
 -/
 
-
 open Set
 open scoped ContDiff NNReal
 
@@ -3927,9 +3660,7 @@ theorem projKer_affineLeafMap_sub_zero (a : F →ᴬ[ℝ] E) (Q : F → E →L[�
   have ha : a z.1 - a 0 = a.contLinear z.1 := by
     simpa using (a.contLinear_map_vsub z.1 0).symm
   have he : a.affineLeafMap Q x0 z - a 0 =
-      (a.affineLeafMap Q x0 z - a z.1) + a.contLinear z.1 := by
-    rw [← ha]
-    abel
+      (a.affineLeafMap Q x0 z - a z.1) + a.contLinear z.1 := by grind
   rw [he, map_add, a.projKer_affineLeafMap_sub Q x0 h0,
     ContinuousLinearMap.projKerOfRightInverse_comp_inv, add_zero]
 
@@ -3963,12 +3694,7 @@ theorem injOn_affineLeafMap_of_lipschitz (a : F →ᴬ[ℝ] E) (Q : F → E →L
   have hc := congrArg (fun w => Q x0 (w - a 0)) he
   rw [a.apply_affineLeafMap_sub_zero Q x0 h0,
     a.apply_affineLeafMap_sub_zero Q x0 h0, ← hz] at hc
-  have hd : u.1 - v.1 = (Q u.1 - Q v.1) (u.2 : E) := by
-    change u.1 - v.1 = Q u.1 (u.2 : E) - Q v.1 (u.2 : E)
-    calc
-      u.1 - v.1 = (Q u.1 (u.2 : E) + (u.1 - Q u.1 (u.2 : E))) - v.1 := by abel
-      _ = (Q u.1 (u.2 : E) + (v.1 - Q v.1 (u.2 : E))) - v.1 := by rw [hc]
-      _ = _ := by abel
+  have hd : u.1 - v.1 = (Q u.1 - Q v.1) (u.2 : E) := by grind
   have hbound : ‖Q u.1 - Q v.1‖ ≤ (K : ℝ) * ‖u.1 - v.1‖ := by
     simpa only [dist_eq_norm] using hQ.dist_le_mul u.1 hu.1 v.1 hv.1
   have hop := (Q u.1 - Q v.1).le_opNorm (u.2 : E)
@@ -4025,7 +3751,6 @@ derivative is an explicit complementary shear, with inverse given
 by the current projection and the fixed-kernel projection.
 See Cairns 1940, p. 805, and M76 derivation 54.
 -/
-
 
 namespace ContinuousLinearMap
 
@@ -4116,7 +3841,6 @@ the whole zero section over the core. See Cairns 1940, p. 805,
 and M76 derivation 54.
 -/
 
-
 open Set
 open scoped ContDiff
 
@@ -4174,7 +3898,6 @@ domain. This supplies the uniqueness step in matching the ambient
 fields of Cairns 1940, pp. 804--806; see M76 derivation 55.
 -/
 
-
 open Set Filter unitInterval
 open scoped Topology
 
@@ -4229,7 +3952,6 @@ transverse slice. The segment joining a point to its slice base
 stays in a small convex ball. See Cairns 1940, pp. 804--806 and
 M76 derivation 55. A proper face alone does not supply this datum.
 -/
-
 
 open Set Filter
 open scoped Topology
@@ -4291,7 +4013,6 @@ a designated part of the core. An open operator target can be
 retained. See Cairns 1940, pp. 804--805 and M76 derivation 55.
 -/
 
-
 open Set Filter
 open scoped Topology ContDiff
 
@@ -4342,7 +4063,7 @@ theorem exists_smooth_affineLeaf_extension_matching (a : F →ᴬ[ℝ] E)
     · change g (a x) ∈ W
       rw [(hbase x hx).self_of_nhds]
       exact hQW hx
-  · exact fun y hy => ⟨hnorm (e.symm y).1, hy.2⟩
+  · grind
   · intro y hy
     filter_upwards [a.eventually_affineLeaf_base_eq Q 0 hnorm e he hy.1] with w hw hwy
     exact congrArg Q (hw hwy)
@@ -4366,7 +4087,6 @@ coordinates retained as parameters, then use full-slice uniqueness
 to match the old ambient field. See Cairns 1940, pp. 804--805 and
 M76 derivation 59. The geometric finite recurrence is separate.
 -/
-
 
 open Set Filter ContinuousLinearMap
 open scoped Topology ContDiff
@@ -4460,13 +4180,13 @@ theorem exists_smooth_parametric_leafAttachment (a : F →ᴬ[ℝ] E)
     a.exists_smooth_affineLeaf_extension_matching hQ hQn hC' hS'C' hW hQW hV'
       hG.continuousOn hleaf hslice
   refine ⟨U, hU, ?_, g, hg, ?_, hgl, ?_⟩
-  · simpa only [C', image_image, Function.comp_def] using hCU
+  · grind
   · intro y hy
     obtain ⟨hgn, hgw⟩ := hgm y hy
     refine ⟨hgn, ?_⟩
     change (frameNormalize a.contLinear Q0 (g y)).ker.IsSecantTransverse A at hgw
     rwa [frameNormalize_eq_self a.contLinear Q0 (g y) hgn] at hgw
-  · simpa only [S', S, image_image, Function.comp_def] using hgeq
+  · grind
 
 end ContinuousAffineMap
 
@@ -4484,7 +4204,6 @@ This chooses the full-slice parameters in Cairns' recurrence,
 pp. 804--805; see M76 derivation 61.
 -/
 
-
 open Set
 open scoped Topology
 
@@ -4497,12 +4216,7 @@ theorem Continuous.exists_pos_closedBall_thickening {f : X × Y → Z} (hf : Con
     {C : Set X} (hC : IsCompact C) {U : Set Z} (hU : IsOpen U)
     (hzero : ∀ x ∈ C, f (x, 0) ∈ U) :
     ∃ r : ℝ, 0 < r ∧ MapsTo f (C ×ˢ Metric.closedBall (0 : Y) r) U := by
-  have hz : C ×ˢ ({0} : Set Y) ⊆ f ⁻¹' U := by
-    rintro ⟨x, y⟩ ⟨hx, hy⟩
-    rw [mem_singleton_iff] at hy
-    change y = 0 at hy
-    subst y
-    exact hzero x hx
+  have hz : C ×ˢ ({0} : Set Y) ⊆ f ⁻¹' U := by grind
   obtain ⟨O, V, _, hV, hCO, h0V, hOV⟩ :=
     generalized_tube_lemma hC isCompact_singleton (hU.preimage hf) hz
   obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (hV.mem_nhds (h0V (mem_singleton 0)))
@@ -4523,7 +4237,6 @@ attachment give a new geometric field near the core with the
 old boundary germ and the same codimension. See Cairns 1940,
 pp. 803--805 and M76 derivation 62.
 -/
-
 
 open Set Filter ContinuousLinearMap
 open scoped Topology ContDiff
@@ -4583,13 +4296,10 @@ theorem IsSmoothLeafFieldOn.exists_coreAttachment
   have hqsurj (y : E) (hy : y ∈ W) : Function.Surjective (q y) :=
     fun v => ⟨a.contLinear v, (hqn y hy).1 v⟩
   have hR : IsSmoothLeafFieldOn R W := IsSmoothLeafFieldOn.of_operator hq hqsurj hql
-  have hSsub : S ⊆ (a ∘ b) '' (frontier C ×ˢ ({0} : Set Y)) := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact ⟨(x, 0), ⟨hx, mem_singleton 0⟩, rfl⟩
+  have hSsub : S ⊆ (a ∘ b) '' (frontier C ×ˢ ({0} : Set Y)) := by grind
   have hGqS : G =ᶠ[𝓝ˢ S] q := hGq.filter_mono (nhdsSet_mono hSsub)
   refine ⟨W, hW, ?_, R, hR, ?_, ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    exact hCW ⟨(x, 0), ⟨hx, mem_singleton 0⟩, rfl⟩
+  · grind
   · intro y hy
     refine ⟨?_, (hqn y hy).2⟩
     have hdimq := (q y).toLinearMap.finrank_range_add_finrank_ker
@@ -4617,7 +4327,6 @@ carrier meeting only the original frontier remains disjoint from
 the new core. See Cairns 1940, pp. 803--805 and M76 derivation 61.
 -/
 
-
 open Set
 
 variable {X : Type*} [TopologicalSpace X]
@@ -4629,8 +4338,8 @@ theorem IsClosed.collar_inter_eq_frontier {C D : Set X} (hD : IsClosed D) (hDC :
   rw [frontier, hD.closure_eq]
   ext x
   constructor
-  · exact fun hx => ⟨hx.2, hx.1.2⟩
-  · exact fun hx => ⟨⟨hDC hx.1, hx.2⟩, hx.1⟩
+  · grind
+  · grind
 
 /-- The collar and its inner set cover the original body.
 See Cairns pp. 803--805 and M76 derivation 61. -/
@@ -4638,7 +4347,7 @@ theorem collar_union_inner_eq {C D : Set X} (hDC : D ⊆ C) :
     (C \ interior D) ∪ D = C := by
   ext x
   constructor
-  · exact fun hx => hx.elim And.left (fun h => hDC h)
+  · grind
   · intro hx
     by_cases hxd : x ∈ D
     · exact Or.inr hxd
@@ -4676,7 +4385,6 @@ domains. This prepares the pasting of Cairns' ambient fields,
 pp. 804--805; see M76 derivation 60.
 -/
 
-
 open Set
 
 variable {X : Type*} [TopologicalSpace X] [NormalSpace X]
@@ -4689,10 +4397,7 @@ theorem IsClosed.exists_open_neighborhoods_inter_subset {A B U V W : Set X}
     (hW : IsOpen W) (hAU : A ⊆ U) (hBV : B ⊆ V) (hAB : A ∩ B ⊆ W) :
     ∃ U' V' : Set X, IsOpen U' ∧ IsOpen V' ∧ A ⊆ U' ∧ B ⊆ V' ∧
       U' ⊆ U ∧ V' ⊆ V ∧ U' ∩ V' ⊆ W := by
-  have hd : Disjoint (A \ W) (B \ W) := by
-    apply disjoint_left.mpr
-    intro x hx hy
-    exact hx.2 (hAB ⟨hx.1, hy.1⟩)
+  have hd : Disjoint (A \ W) (B \ W) := by grind
   obtain ⟨U0, V0, hU0, hV0, hAU0, hBV0, hdisj⟩ :=
     normal_separation (hA.inter hW.isClosed_compl) (hB.inter hW.isClosed_compl) hd
   refine ⟨U ∩ (W ∪ U0), V ∩ (W ∪ V0), hU.inter (hW.union hU0),
@@ -4701,17 +4406,13 @@ theorem IsClosed.exists_open_neighborhoods_inter_subset {A B U V W : Set X}
     refine ⟨hAU hx, ?_⟩
     by_cases hxw : x ∈ W
     · exact Or.inl hxw
-    · exact Or.inr (hAU0 ⟨hx, hxw⟩)
+    · grind
   · intro x hx
     refine ⟨hBV hx, ?_⟩
     by_cases hxw : x ∈ W
     · exact Or.inl hxw
-    · exact Or.inr (hBV0 ⟨hx, hxw⟩)
-  · rintro x ⟨⟨_, hx | hx⟩, ⟨_, hy | hy⟩⟩
-    · exact hx
-    · exact hx
-    · exact hy
-    · exact (disjoint_left.mp hdisj hx hy).elim
+    · grind
+  · grind
 
 end
 
@@ -4726,7 +4427,6 @@ germ, then paste the geometric fields. Smoothness and local leaf
 constancy are retained on the union without choosing a global
 frame. See Cairns 1940, pp. 804--805 and M76 derivation 60.
 -/
-
 
 open Set Filter
 open scoped Topology
@@ -4756,14 +4456,12 @@ theorem IsSmoothLeafFieldOn.exists_gluing {P Q : E → EuclideanSubspace E}
   have hRQ : EqOn R Q V' := by
     intro x hx
     by_cases hxu : x ∈ U'
-    · exact (hRP hxu).trans (hOeq x (hUV'O ⟨hxu, hx⟩))
+    · grind
     · exact piecewise_eq_of_notMem U' P Q hxu
   refine ⟨U' ∪ V', hU'.union hV', union_subset_union hAU' hBV', R,
     ((hP.mono hU'U).congr hU' hRP).union ((hQ.mono hV'V).congr hV' hRQ) hU' hV',
     ?_, ?_, ?_⟩
-  · rintro x (hx | hx)
-    · exact Or.inl ⟨hU'U hx, hRP hx⟩
-    · exact Or.inr ⟨hV'V hx, hRQ hx⟩
+  · grind
   · filter_upwards [hU'.mem_nhdsSet.mpr hAU'] with x hx
     exact hRP hx
   · filter_upwards [hV'.mem_nhdsSet.mpr hBV'] with x hx
@@ -4784,7 +4482,6 @@ and glue the ambient fields while preserving both germs. This is
 the geometric cell step of Cairns' recurrence, pp. 803--805; see
 M76 derivation 63.
 -/
-
 
 open Set Filter
 open scoped Topology
@@ -4830,27 +4527,20 @@ theorem IsSmoothLeafFieldOn.exists_convexCellAttachment
     exact congrArg Prod.fst (b.injective (a.toAffineMap.linear_injective_iff.mp hJ hxy))
   let V := U ∩ P ⁻¹' {L : EuclideanSubspace E | L.subspace.IsSecantTransverse A}
   have hV : IsOpen V := hP.continuousOn.isOpen_inter_preimage hU (isOpen_isSecantTransverse A)
-  have hfrontC : frontier C ⊆ c ⁻¹' V := by
-    intro x hx
-    exact ⟨hboundary ⟨x, hx, rfl⟩, htrans x hx⟩
+  have hfrontC : frontier C ⊆ c ⁻¹' V := by grind
   obtain ⟨D, hD, hDc, hDi, hDC, hcollarCompact, hcollar, hinter, hcover⟩ :=
     hC.exists_convex_core_decomposition hc hi (hV.preimage hcc) hfrontC
   have hDC' : D ⊆ C := hDC.trans interior_subset
   have hfrontD : frontier D ⊆ C \ interior D := fun x hx =>
     ⟨hDC' (hD.isClosed.frontier_subset hx), hx.2⟩
-  have hfrontDV : c '' frontier D ⊆ V := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact hcollar (hfrontD hx)
+  have hfrontDV : c '' frontier D ⊆ V := by grind
   obtain ⟨N, hN, hDN, Q, hQ, hQdim, hPQ⟩ :=
     (hP.mono (show V ⊆ U from inter_subset_left)).exists_coreAttachment hV a b hJ
       hD hDc hDi hfrontDV (fun x hx => hdim x hx.1) A hdisjoint
       (fun x hx => (hcollar (hfrontD hx)).2)
   let B' := B ∪ c '' (C \ interior D)
   have hB' : IsClosed B' := hB.union (hcollarCompact.image hcc).isClosed
-  have hB'U : B' ⊆ U := by
-    rintro y (hy | ⟨x, hx, rfl⟩)
-    · exact hBU hy
-    · exact (hcollar hx).1
+  have hB'U : B' ⊆ U := by grind
   have hBD : Disjoint B (c '' D) := by
     apply disjoint_left.mpr
     rintro _ hyB ⟨x, hx, rfl⟩
@@ -4861,22 +4551,16 @@ theorem IsSmoothLeafFieldOn.exists_convexCellAttachment
   have hBDinter : B' ∩ c '' D = c '' frontier D := by
     dsimp only [B']
     rw [union_inter_distrib_right, hBD.inter_eq, empty_union, ← image_inter hci, hinter]
-  have hBcover : B' ∪ c '' D = B ∪ c '' C := by
-    dsimp only [B']
-    rw [union_assoc, ← image_union, hcover]
-  have hPQ' : P =ᶠ[𝓝ˢ (B' ∩ c '' D)] Q := by
-    rw [hBDinter]
-    exact hPQ
+  have hBcover : B' ∪ c '' D = B ∪ c '' C := by grind
+  have hPQ' : P =ᶠ[𝓝ˢ (B' ∩ c '' D)] Q := by grind
   obtain ⟨W, hW, hBW, R, hR, hsource, hRP, hRQ⟩ :=
     hP.exists_gluing hQ hU hN hB' (hD.image hcc).isClosed hB'U hDN hPQ'
   refine ⟨W, hW, ?_, R, hR, ?_, ?_, ?_⟩
   · rwa [hBcover] at hBW
   · intro y hy
     rcases hsource y hy with ⟨hyU, hRy⟩ | ⟨hyN, hRy⟩
-    · rw [hRy]
-      exact hdim y hyU
-    · rw [hRy]
-      exact (hQdim y hyN).1
+    · grind
+    · grind
   · exact hRP.filter_mono (nhdsSet_mono (show B ⊆ B' from subset_union_left))
   · intro x hx
     by_cases hxD : x ∈ D
@@ -4901,7 +4585,6 @@ the same secant directions after adding the face's tangent subspace.
 Consequently its geometric transverse-plane condition is unchanged.
 See Cairns 1940, pp. 799--800, and M76 derivation 34.
 -/
-
 
 open Set
 open scoped Pointwise Topology
@@ -4934,7 +4617,6 @@ of zero, the full star and its tangent saturation have exactly the
 same transverse planes. See Cairns 1940, pp. 799--800, and
 M76 derivation 34.
 -/
-
 
 open Set
 open scoped Pointwise Topology
@@ -4996,22 +4678,7 @@ the radial vertex-embedding space. See Cairns 1940, Section 5, pp. 801--802
 and M76 derivation 18.
 -/
 
-
 open Set
-
-namespace Geometry.SimplicialComplex
-
-section General
-
-variable {𝕜 E : Type*} [Ring 𝕜] [PartialOrder 𝕜] [AddCommGroup E] [Module 𝕜 E]
-
-end General
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-variable [DecidableEq E]
-
-end Geometry.SimplicialComplex
 
 end
 
@@ -5026,7 +4693,6 @@ star onto the union of the cones on the mapped link faces. The
 empty link is included and gives the one-point cone. See Cairns
 1940, Section 4, p. 800, and M76 derivation 37.
 -/
-
 
 open Set AbstractSimplicialComplex
 
@@ -5058,7 +4724,6 @@ This applies to the actual orthogonal projection used by Cairns
 1940, Section 4, p. 800. See M76 derivation 37.
 -/
 
-
 open Set
 
 section Algebraic
@@ -5088,7 +4753,6 @@ general position is the cone on its independently realized face link.
 See Cairns 1940, Section 4, p. 800, and M76 derivation 37.
 -/
 
-
 open Set AbstractSimplicialComplex
 
 namespace Submodule
@@ -5117,7 +4781,6 @@ Centered normal and tangent coordinates map the tangent saturation
 of any set exactly onto its normal image times the full tangent
 space. See Cairns 1940, pp. 800--801, and M76 derivation 38.
 -/
-
 
 open Set
 open scoped Pointwise
@@ -5167,7 +4830,6 @@ extension applies without an ambient-interior assumption. See
 Cairns 1940, Section 8, p. 804, and M76 derivation 43.
 -/
 
-
 open Set
 
 namespace ContinuousMap
@@ -5189,7 +4851,6 @@ Translation from its affine-span direction space makes a nonempty
 compact convex set into a full-dimensional convex body, with the
 correct frontier. See Cairns 1940, pp. 803--805 and M76 derivation 64.
 -/
-
 
 open Set
 
@@ -5257,9 +4918,7 @@ theorem convexBody_directionCoordinates {S : Set E} (hS : IsCompact S)
       (Subtype.val ∘ e.toHomeomorph) ''
           (e.toHomeomorph ⁻¹' frontier (Subtype.val ⁻¹' S : Set A)) =
         Subtype.val '' (e.toHomeomorph ''
-          (e.toHomeomorph ⁻¹' frontier (Subtype.val ⁻¹' S : Set A))) := by
-            rw [image_image]
-            rfl
+          (e.toHomeomorph ⁻¹' frontier (Subtype.val ⁻¹' S : Set A))) := by grind
       _ = _ := by rw [e.toHomeomorph.surjective.image_preimage]
 
 end AffineSubspace
@@ -5276,7 +4935,6 @@ Orthogonal decomposition inside a containing direction space supplies
 the extra slice parameters while retaining intrinsic cell coordinates.
 See Cairns 1940, pp. 803--805 and M76 derivation 64.
 -/
-
 
 open Set
 
@@ -5348,7 +5006,6 @@ A containing direction space supplies the full transverse frame.
 Intrinsic coordinates provide all cell and frontier hypotheses of
 the checked attachment. See Cairns 1940, pp. 803--805 and M76 derivation 64.
 -/
-
 
 open Set Filter
 open scoped Topology
@@ -5433,7 +5090,6 @@ coface frame can then transfer contractibility of the full plane
 space. See Cairns 1940, pp. 801, 804, and M76 derivation 48.
 -/
 
-
 open Set Geometry
 
 namespace ContinuousLinearMap
@@ -5491,7 +5147,6 @@ are exactly two singleton faces. See Cairns 1940, p. 807, and M76
 derivation 42.
 -/
 
-
 open Set
 
 namespace Geometry.SimplicialComplex
@@ -5534,7 +5189,6 @@ tangent direction. The rescaled secant calculation therefore applies
 to actual closed face stars without a separate neighborhood premise.
 See Cairns 1940, pp. 799--800, and M76 derivation 35.
 -/
-
 
 open Set
 open scoped Pointwise Topology
@@ -5585,7 +5239,6 @@ face to be rescaled to a face secant. Consequently geometric
 transversality implies disjointness from the full affine direction
 space. See Cairns 1940, pp. 799--801, and M76 derivation 38.
 -/
-
 
 open Set
 
@@ -5643,7 +5296,6 @@ A containing full-dimensional coface supplies the transverse frame.
 The geometric plane target supplies normalized contractibility.
 See Cairns 1940, pp. 803--805 and M76 derivation 64.
 -/
-
 
 open Set Filter Geometry
 open scoped Topology
@@ -5712,7 +5364,6 @@ frontier in finite dimension. Global injectivity is unnecessary for
 barycentric synthesis. See Cairns 1940, pp. 803--805 and M76 derivation 64.
 -/
 
-
 open Set
 
 namespace AffineMap
@@ -5773,7 +5424,6 @@ frontier into contractible targets extend across it. See Cairns
 derivation 44.
 -/
 
-
 open Set
 
 variable (ι : Type*) [Fintype ι]
@@ -5817,7 +5467,6 @@ explicit coordinates by a core point and a complementary cube.
 See Cairns 1940, Section 7(A), pp. 802--803, and M76 derivation 44.
 -/
 
-
 open Set
 
 namespace StdSimplexCore
@@ -5841,7 +5490,6 @@ See Cairns 1940, Section 7(B), p. 803, Section 8, pp. 804--805,
 and M76 derivation 45.
 -/
 
-
 namespace StdSimplexCore
 
 variable {ι : Type*} [DecidableEq ι]
@@ -5862,7 +5510,6 @@ back a core field gives the required constancy along boxes. See
 Cairns 1940, Section 7(A), p. 803, Section 8, p. 804, and M76
 derivation 44.
 -/
-
 
 open Set
 open scoped ContDiff
@@ -5887,7 +5534,6 @@ coordinate reaches the threshold. This includes the empty boundary
 of a one-vertex core. See Cairns 1940, Section 7(B), p. 803, and
 M76 derivation 44.
 -/
-
 
 open Set
 
@@ -5985,7 +5631,6 @@ See Cairns 1940, Section 7(A)--(B), pp. 802--803, and M76
 derivation 44.
 -/
 
-
 open Set
 
 namespace StdSimplexCore
@@ -6010,7 +5655,6 @@ condition in Cairns' recurrence, Section 7(B), p. 803; see M76
 derivation 44. Equality of the actual fields on these attachments
 is a subsequent gluing obligation.
 -/
-
 
 open Set
 
@@ -6037,7 +5681,6 @@ every region point. See Cairns 1940, pp. 803--805, and M76
 derivation 45.
 -/
 
-
 open Set
 open scoped ContDiff
 
@@ -6060,7 +5703,6 @@ the containing simplex. A positive threshold makes every region
 label an actual face. See Cairns 1940, Sections 7--8, pp. 802--805,
 and M76 derivation 49.
 -/
-
 
 open Set
 
@@ -6121,14 +5763,6 @@ theorem faceInclusion_mem_barycentricFace (s : Finset ι) {η : ℝ} (hη : 0 �
 
 end StdSimplexCore
 
-namespace PreAbstractSimplicialComplex
-
-open StdSimplexCore
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-end PreAbstractSimplicialComplex
-
 end
 
 -- Source: PoincareMT/Proofs/M76/Mathlib/BarycentricRealization.lean
@@ -6142,7 +5776,6 @@ barycentric carrier with an independent geometric complex in its
 original topology. See Cairns 1940, pp. 798--799, 804, and M76
 derivation 50.
 -/
-
 
 open Set Geometry
 
@@ -6227,14 +5860,6 @@ theorem image_barycentricFace (v : ι → E) (s : Finset ι) :
 
 end StdSimplexCore
 
-namespace Geometry.SimplicialComplex
-
-open StdSimplexCore
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-end Geometry.SimplicialComplex
-
 end
 
 -- Source: PoincareMT/Proofs/M76/Mathlib/SimplexIntrinsicFrontier.lean
@@ -6247,7 +5872,6 @@ Barycentric synthesis is injective on the affine span of the standard
 simplex. Transporting its frontier identifies the geometric frontier
 with the proper faces. See Cairns 1940, pp. 803--805 and M76 derivation 64.
 -/
-
 
 open Set
 
@@ -6372,7 +5996,6 @@ the geometric hypotheses of Cairns' finite recurrence, pp. 803--805;
 see M76 derivation 64.
 -/
 
-
 open Set
 
 namespace Geometry.SimplicialComplex
@@ -6430,7 +6053,6 @@ on the processed carrier. Full cofaces, nonempty vertex targets and
 contractible positive-face targets are explicit. See Cairns 1940,
 pp. 803--805 and M76 derivation 65.
 -/
-
 
 open Set Filter
 open scoped Topology

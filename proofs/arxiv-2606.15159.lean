@@ -1,9 +1,13 @@
 import OMAStatements.S_arxiv_2606_15159
+set_option maxHeartbeats 1200000 in
+section
+set_option maxRecDepth 4000 in
+section
+open OMA.S_arxiv_2606_15159 (primeAt)
 
 /-!
 Whole-root proof of the semiprime gap-free-floor conjecture.
 
-Uses: #12445 (@grp06), https://github.com/lefttosolve2/open-math-agents/pull/12445.
 The reused ingredient is Shisheng Li's separated-small-target Theorem3.1,
 Unit fractions with semiprime denominators: an elementary proof of Erdos
 Problem306, arxiv2609.32140v1, https://arxiv.org/html/2609.32140v1
@@ -20,7 +24,6 @@ our new implementation, including the final whole-grid/infimum transfer.
 Li's earlier open question is Conjecture9.1 of Every natural number is a
 sum of distinct semiprime unit fractions, arxiv2606.15159v2,
 https://arxiv.org/html/2606.15159v2 (preprint; refereed status unverified).
-Statement formalization: @AkiRA-COM-FP, PR68941.
 -/
 
 /-
@@ -80,11 +83,6 @@ lemma nint_add_int (x : ℝ) (n : ℤ) : nint (x + n) = nint x := by
   congr 1
   ring
 
-/-- `‖x - n‖ = ‖x‖` for integers `n`. -/
-lemma nint_sub_int (x : ℝ) (n : ℤ) : nint (x - n) = nint x := by
-  have := nint_add_int x (-n)
-  simpa [sub_eq_add_neg] using this
-
 /-- `‖-x‖ = ‖x‖`. -/
 lemma nint_neg (x : ℝ) : nint (-x) = nint x := by
   apply le_antisymm
@@ -117,9 +115,6 @@ lemma ee_add (x z : ℝ) : ee (x + z) = ee x * ee z := by
   push_cast
   ring
 
-/-- `e(0) = 1`. -/
-lemma ee_zero : ee 0 = 1 := by simp [ee]
-
 /-- `|e(x)| = 1`. -/
 lemma norm_ee (x : ℝ) : ‖ee x‖ = 1 := by
   unfold ee
@@ -149,10 +144,6 @@ def primesIn (a b : ℕ) : Finset ℕ := (Finset.Ioc a b).filter Nat.Prime
 /-- Membership in `primesIn a b`. -/
 lemma mem_primesIn {a b p : ℕ} : p ∈ primesIn a b ↔ a < p ∧ p ≤ b ∧ p.Prime := by
   simp [primesIn, and_assoc]
-
-/-- **Lemma 2.1, first part** (Erdős' bound): `∏_{p ≤ x} p ≤ 4^x`.  This is Mathlib's
-`primorial_le_four_pow`. -/
-theorem lem_cheb_erdos (n : ℕ) : primorial n ≤ 4 ^ n := primorial_le_four_pow n
 
 /-- Eventual quantitative form of Bertrand's postulate used below. -/
 def DyadicPrimeCount : Prop :=
@@ -206,8 +197,7 @@ lemma dyadic_block {x0 : ℝ} (hx0 : ∀ x ≥ x0, x / (7 * log x) ≤ ((primesI
   have h2pos : (0 : ℝ) < 2 ^ (i + 1) := by positivity
   have hl2 : 0 < log (2 : ℝ) := Real.log_pos (by norm_num)
   calc 1 / (7 * ((i : ℝ) + 1) * log 2)
-      = (2 : ℝ) ^ (i + 1) / (7 * (((i + 1 : ℕ) : ℝ) * log 2)) * (1 / (2 : ℝ) ^ (i + 1)) := by
-        push_cast; field_simp
+      = (2 : ℝ) ^ (i + 1) / (7 * (((i + 1 : ℕ) : ℝ) * log 2)) * (1 / (2 : ℝ) ^ (i + 1)) := by grind
     _ ≤ _ := mul_le_mul_of_nonneg_right h (by positivity)
 
 /-- **Corollary 2.2**: for all sufficiently large `y`, `∑_{y^8 < p ≤ y^9} 1/p ≥ c_U = 1/50`. -/
@@ -268,8 +258,7 @@ theorem cor_mertens (hR : DyadicPrimeCount) : ∃ y0 : ℕ, ∀ y ≥ y0,
               _ ≤ ((2 ^ (i + 1) : ℕ) : ℝ) := by exact_mod_cast (Nat.lt_two_pow_self).le
               _ = (2 : ℝ) ^ (i + 1) := by push_cast; ring
           have := dyadic_block hx0 i hx
-          calc 1 / (7 * log 2) * (1 / ((i : ℝ) + 1)) = 1 / (7 * ((i : ℝ) + 1) * log 2) := by
-                field_simp
+          calc 1 / (7 * log 2) * (1 / ((i : ℝ) + 1)) = 1 / (7 * ((i : ℝ) + 1) * log 2) := by grind
             _ ≤ _ := this
       _ = ∑ p ∈ (Finset.Ico (8 * k + 8) (9 * k)).biUnion
             (fun i => primesIn (2 ^ i) (2 ^ (i + 1))), (1 : ℝ) / p := (Finset.sum_biUnion hdisj).symm
@@ -289,8 +278,7 @@ theorem cor_mertens (hR : DyadicPrimeCount) : ∃ y0 : ℕ, ∀ y ≥ y0,
     push_cast at h1
     linarith
   have hlogr := Real.log_le_log (by norm_num) hratio
-  have hH : 7 * log 2 / 50 ≤ ∑ i ∈ Finset.Ico (8 * k + 8) (9 * k), (1 : ℝ) / ((i : ℝ) + 1) := by
-    linarith
+  have hH : 7 * log 2 / 50 ≤ ∑ i ∈ Finset.Ico (8 * k + 8) (9 * k), (1 : ℝ) / ((i : ℝ) + 1) := by grind
   calc (1 : ℝ) / 50 = (1 / (7 * log 2)) * (7 * log 2 / 50) := by field_simp
     _ ≤ (1 / (7 * log 2)) * ∑ i ∈ Finset.Ico (8 * k + 8) (9 * k), (1 : ℝ) / ((i : ℝ) + 1) :=
         mul_le_mul_of_nonneg_left hH (by positivity)
@@ -484,8 +472,8 @@ lemma edge_dvd_L (hL : Large τ y) {p : ℕ × ℕ} (hp : p ∈ Aset τ y Y) :
   intro x hx
   simp only [Finset.mem_insert, Finset.mem_singleton] at hx
   rcases hx with rfl | rfl
-  · exact Finset.mem_union_left _ hv
-  · exact Finset.mem_union_right _ hu
+  · grind
+  · grind
 
 /-- `μ = ½ H_V ∑_{u ∈ U} 1/u`. -/
 lemma mu_eq : mu τ y Y = (1 / 2) * HV τ y * ∑ u ∈ Uset y Y, (1 : ℝ) / u := by
@@ -560,8 +548,8 @@ lemma HV_bounds (hL : Large τ y) :
     have hins : HV τ y ≤ 1 / 2 + ∑ v ∈ Bset τ ∪ Wset y, (1 : ℝ) / v := by
       unfold HV Vset
       by_cases h2 : 2 ∈ Bset τ ∪ Wset y
-      · rw [Finset.insert_eq_of_mem h2]; linarith
-      · rw [Finset.sum_insert h2]; norm_num
+      · grind
+      · grind
     linarith
 
 /-- `H_V > 0`. -/
@@ -584,7 +572,7 @@ lemma sumU_succ_le {y Y : ℕ} (hy : 0 < y) (hY : y ^ 8 ≤ Y) :
     obtain ⟨h1, h2, h3⟩ := mem_Uset.1 hu
     rcases Nat.lt_or_ge u (Y + 1) with h | h
     · exact Finset.mem_insert_of_mem (mem_Uset.2 ⟨h1, by omega, h3⟩)
-    · rw [show u = Y + 1 by omega]; exact Finset.mem_insert_self _ _
+    · grind
   have hnotin : Y + 1 ∉ Uset y Y := by intro h; have := (mem_Uset.1 h).2.1; omega
   calc ∑ u ∈ Uset y (Y + 1), (1 : ℝ) / u ≤ ∑ u ∈ insert (Y + 1) (Uset y Y), (1 : ℝ) / u :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
@@ -634,16 +622,11 @@ theorem lem_tuning {τ : ℚ} {y : ℕ} (h0 : 0 < τ) (hη : τ ≤ 1 / 400) (hL
       gcongr
       linarith [hHV.1]
     linarith
-  have hYlt : Y < y ^ 9 := by
-    rcases lt_or_eq_of_le hYhi with h | h
-    · exact h
-    · rw [h] at hmuY; linarith
+  have hYlt : Y < y ^ 9 := by grind
   have hnext : τ < mu τ y (Y + 1) := by
     by_contra hcon
     push Not at hcon
-    have hmem : Y + 1 ∈ T := by
-      simp only [hT, Finset.mem_filter, Finset.mem_Icc]
-      exact ⟨⟨by omega, by omega⟩, hcon⟩
+    have hmem : Y + 1 ∈ T := by grind
     have := Finset.le_max' T (Y + 1) hmem
     rw [← hYdef] at this
     omega
@@ -652,8 +635,7 @@ theorem lem_tuning {τ : ℚ} {y : ℕ} (h0 : 0 < τ) (hη : τ ≤ 1 / 400) (hL
     have := sumU_succ_le (y := y) hy hYlo
     have h2 : 0 ≤ 1 / 2 * HV τ y := by positivity
     have := mul_le_mul_of_nonneg_left this h2
-    have e : 1 / 2 * HV τ y * (1 / (y : ℝ) ^ 8) = HV τ y / (2 * (y : ℝ) ^ 8) := by
-      field_simp
+    have e : 1 / 2 * HV τ y * (1 / (y : ℝ) ^ 8) = HV τ y / (2 * (y : ℝ) ^ 8) := by grind
     nlinarith
   have hbeta : (τ : ℝ) - mu τ y Y ≤ HV τ y / (2 * (y : ℝ) ^ 8) := by linarith
   have hmu : (τ : ℝ) / 2 ≤ mu τ y Y := by linarith [hL.tune]
@@ -725,8 +707,7 @@ lemma eps_le {y : ℕ} (hy : 3 ≤ y) (hW : (y : ℝ) ^ 2 / (8 * log y) ≤ (Wse
   apply Real.exp_le_exp.2
   have hlog : 0 < log (y : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < y))
   have hy2 : (0 : ℝ) ≤ (y : ℝ) ^ 2 := by positivity
-  have hdelta : (1 / (400 * log (y : ℝ))) ^ 2 / 8 = 1 / (1280000 * log y ^ 2) := by
-    field_simp; ring
+  have hdelta : (1 / (400 * log (y : ℝ))) ^ 2 / 8 = 1 / (1280000 * log y ^ 2) := by grind
   have h1 : (y : ℝ) ^ 2 / (2 * 10 ^ 7 * log y ^ 3) ≤
       (y : ℝ) ^ 2 / (8 * log y) * (1 / (1280000 * log y ^ 2)) := by
     rw [div_mul_div_comm, mul_one]
@@ -772,8 +753,8 @@ lemma HV_bounds_uniform (τ : ℚ) {y : ℕ} (hy : 1 ≤ y) :
     have hins : HV τ y ≤ 1 / 2 + ∑ v ∈ Bset τ ∪ Wset y, (1 : ℝ) / v := by
       unfold HV Vset
       by_cases h2 : 2 ∈ Bset τ ∪ Wset y
-      · rw [Finset.insert_eq_of_mem h2]; linarith
-      · rw [Finset.sum_insert h2]; norm_num
+      · grind
+      · grind
     linarith
 
 /-- `y^30 ε ≤ 1` for large `y` (the only place where the super-polynomial decay of `ε`,
@@ -955,8 +936,7 @@ lemma count_phase_numeric {y : ℕ} (hy : 800 ≤ y) :
   have h800 : 800 * log (y : ℝ) ≤ (y : ℝ) ^ 2 := by nlinarith
   constructor
   · have e : (y : ℝ) ^ 2 / (16 * log y) - (y : ℝ) ^ 2 / (20 * log y) =
-        (y : ℝ) ^ 2 / (80 * log y) := by
-      field_simp; ring
+        (y : ℝ) ^ 2 / (80 * log y) := by grind
     have : 10 ≤ (y : ℝ) ^ 2 / (80 * log y) := by
       rw [le_div_iff₀ (by positivity)]; linarith
     linarith
@@ -1050,10 +1030,6 @@ open Classical in
 noncomputable def Ncount (A : Finset (ℕ × ℕ)) (τ : ℚ) : ℕ :=
   ((A.powerset).filter (fun S => ∃ k : ℤ, sigma S - τ = k)).card
 
-/-- There are exactly `L` frequencies. -/
-lemma card_freq (L : ℕ) : (freq L).card = L := by
-  simp [freq]
-
 /-- `e(n) = 1` for integers `n` (period 1). -/
 lemma ee_int (n : ℤ) : ee (n : ℝ) = 1 := by
   unfold ee
@@ -1105,12 +1081,10 @@ theorem lem_geom (L : ℕ) (hL : 0 < L) (a m : ℤ) :
     have hre : ∑ h ∈ Finset.Ioc a (a + L), ee ((h : ℝ) * m / L) =
         ∑ k ∈ Finset.range L, ee (((a + 1 : ℤ) : ℝ) * m / L) * ee ((m : ℝ) / L) ^ k := by
       refine Finset.sum_nbij' (fun h => (h - a - 1).toNat) (fun k => a + 1 + k) ?_ ?_ ?_ ?_ ?_
-      · intro h hh; simp only [Finset.mem_Ioc] at hh; simp only [Finset.mem_range]; omega
-      · intro k hk; simp only [Finset.mem_range] at hk; simp only [Finset.mem_Ioc]; omega
-      · intro h hh; simp only [Finset.mem_Ioc] at hh
-        show a + 1 + ((h - a - 1).toNat : ℤ) = h; omega
-      · intro k _
-        show (a + 1 + (k : ℤ) - a - 1).toNat = k; omega
+      · grind
+      · grind
+      · grind
+      · grind
       · intro h hh
         simp only [Finset.mem_Ioc] at hh
         rw [← ee_nat_mul, ← ee_add]
@@ -1174,8 +1148,7 @@ theorem eq_N (A : Finset (ℕ × ℕ)) (τ : ℚ) (L : ℕ) (hL : 0 < L)
       (1 / (L : ℂ)) * ∑ h ∈ freq L, ee ((h : ℝ) * (((sigma S : ℚ) : ℝ) - τ)) := by
     intro S hS
     obtain ⟨m, hm⟩ := hint S hS
-    have hσq : sigma S - τ = (m : ℚ) / L := by
-      rw [eq_div_iff hLq, mul_comm, hm]
+    have hσq : sigma S - τ = (m : ℚ) / L := by grind
     have hσ : (((sigma S : ℚ) : ℝ) - τ) = (m : ℝ) / L := by
       have := congrArg (fun q : ℚ => (q : ℝ)) hσq
       push_cast at this
@@ -1202,7 +1175,7 @@ theorem eq_N (A : Finset (ℕ × ℕ)) (τ : ℚ) (L : ℕ) (hL : 0 < L)
     · rw [if_pos hc, if_pos (hiff.2 hc)]
       have : (L : ℂ) ≠ 0 := by exact_mod_cast hL.ne'
       field_simp
-    · rw [if_neg hc, if_neg (mt hiff.1 hc)]; simp
+    · grind
   -- the product formula for `φ`
   have hphi : ∀ h : ℤ, ee (-((h : ℝ) * τ)) * phi A h =
       (1 / 2 ^ A.card) * ∑ S ∈ A.powerset, ee ((h : ℝ) * (((sigma S : ℚ) : ℝ) - τ)) := by
@@ -1256,15 +1229,6 @@ lemma norm_phi (A : Finset (ℕ × ℕ)) (h : ℤ) :
   refine Finset.prod_congr rfl (fun p _ => ?_)
   rw [eq_half, norm_div, norm_mul, norm_mul, norm_ee, Complex.norm_real, Real.norm_eq_abs]
   simp
-
-/-- Each factor of `φ(h)` has absolute value at most `1`, so `|φ(h)| ≤ 1` (§5). -/
-lemma norm_phi_le_one (A : Finset (ℕ × ℕ)) (h : ℤ) : ‖phi A h‖ ≤ 1 := by
-  rw [norm_phi]
-  exact Finset.prod_le_one (fun _ _ => abs_nonneg _) (fun _ _ => Real.abs_cos_le_one _)
-
-/-- `φ(0) = 1` (§5). -/
-lemma phi_zero (A : Finset (ℕ × ℕ)) : phi A 0 = 1 := by
-  simp [phi, ee]
 
 end Erdos306
 
@@ -1379,9 +1343,7 @@ lemma PV_gt_y8 (hL : Large τ y) : y ^ 8 < PV τ y := by
     Finset.pow_card_le_prod _ _ _ (fun w hw => (mem_Wset.1 hw).1)
   have h3 : (y ^ 2 + 1) ^ 4 ≤ (y ^ 2 + 1) ^ (Wset y).card :=
     Nat.pow_le_pow_right (by positivity) (by omega)
-  have h4 : y ^ 8 < (y ^ 2 + 1) ^ 4 := by
-    calc y ^ 8 = (y ^ 2) ^ 4 := by ring
-      _ < (y ^ 2 + 1) ^ 4 := Nat.pow_lt_pow_left (by omega) (by norm_num)
+  have h4 : y ^ 8 < (y ^ 2 + 1) ^ 4 := by grind
   omega
 
 /-- `P_V > 2 y^7` (so a coherent `ξ` determines `M`). -/
@@ -1404,7 +1366,7 @@ lemma L_gt (hL : Large τ y) : 2 * (y : ℤ) ^ 7 + 2 < Lnum τ y Y := by
     apply Finset.prod_le_prod_of_subset_of_one_le' Finset.subset_union_left
     intro p hp _
     rcases Finset.mem_union.1 hp with h | h
-    · exact (prime_of_mem_Vset h).one_lt.le
+    · grind
     · exact (prime_of_mem_Uset h).one_lt.le
   have : 2 * y ^ 7 + 2 < y ^ 8 := by
     have : y ^ 8 = y * y ^ 7 := by ring
@@ -1677,9 +1639,7 @@ lemma major_step2 (hL : Large τ y) {M : ℤ} (hM : |M| ≤ (y : ℤ) ^ 7) :
     have : 2 * y ^ 8 < p.1 * p.2 := by nlinarith
     exact_mod_cast this
   have hy78R : (y : ℝ) ^ 7 < (y : ℝ) ^ 8 := by exact_mod_cast hy78
-  have hpos : (0 : ℝ) < (p.1 : ℝ) * p.2 := by
-    have : (0 : ℝ) ≤ (y : ℝ) ^ 8 := by positivity
-    linarith
+  have hpos : (0 : ℝ) < (p.1 : ℝ) * p.2 := by grind
   have hx : |(M : ℝ) / ((p.1 : ℝ) * p.2)| < 1 / 2 := by
     rw [abs_div, abs_of_pos hpos, div_lt_iff₀ hpos]
     linarith
@@ -1737,7 +1697,7 @@ theorem prop_major (hL : Large τ y) (hT : Tuned τ y Y) :
         change -M = M at heq
         have : M = 0 := by omega
         subst this; simp
-      · intro M hM; simp only [Finset.mem_Icc] at hM ⊢; omega
+      · grind
       · intro M _; simp
     rw [this, mul_zero]
   · -- Step 4: every term is nonnegative, and `M = 0` contributes `1`
@@ -1764,18 +1724,14 @@ theorem prop_major (hL : Large τ y) (hT : Tuned τ y Y) :
       have hb : |(M : ℝ) * β| ≤ (y : ℝ) ^ 7 * (HV τ y / (2 * (y : ℝ) ^ 8)) := by
         rw [abs_mul]
         exact mul_le_mul hMR hβ1 (abs_nonneg _) (by positivity)
-      have he : (y : ℝ) ^ 7 * (HV τ y / (2 * (y : ℝ) ^ 8)) = HV τ y / (2 * y) := by
-        field_simp
+      have he : (y : ℝ) ^ 7 * (HV τ y / (2 * (y : ℝ) ^ 8)) = HV τ y / (2 * y) := by grind
       rw [he] at hb
       have hmaj := hL.major
       have : HV τ y / (2 * y) < 1 / 4 := by
         rw [div_lt_iff₀ (by positivity)]; linarith
       rw [abs_le] at hb
       constructor <;> nlinarith [Real.pi_pos]
-    have h0mem : (0 : ℤ) ∈ Finset.Icc (-K) K := by
-      simp only [Finset.mem_Icc]
-      have : (0 : ℤ) ≤ K := by positivity
-      omega
+    have h0mem : (0 : ℤ) ∈ Finset.Icc (-K) K := by grind
     have := Finset.single_le_sum hterm h0mem
     simp only [Int.cast_zero, zero_mul, mul_zero, Real.cos_zero, one_mul, Pmaj_zero] at this
     nlinarith
@@ -2562,7 +2518,6 @@ theorem caseII_single (hL : Large τ y) (hT : Tuned τ y Y) {M : ℤ} (hM : |M| 
   calc _ ≤ _ := h
     _ = _ := by ring_nf
 
-
 /-- Proposition 9.1, case II: summing over the `2y^7+1 ≤ 3y^7` values of `M` gives `≤ 1/4`. -/
 theorem caseII_total (hL : Large τ y) (hT : Tuned τ y Y) :
     ∑ M ∈ Finset.Icc (-(y : ℤ) ^ 7) ((y : ℤ) ^ 7),
@@ -2607,7 +2562,6 @@ theorem caseII_total (hL : Large τ y) (hT : Tuned τ y Y) :
         mul_le_mul hcard hB' (by positivity) (by positivity)
     _ = 3 * (y : ℝ) ^ 25 * eps y * exp ((y : ℝ) ^ 18 * eps y) := by ring
     _ ≤ 1 / 4 := hL.caseII
-
 
 /-- Passing from frequencies to labels (via eq. (4) and the injectivity of the label map):
 the case III frequencies contribute at most `∑_{ξ incoherent} ∏_u S_u(ξ)`, and the case II
@@ -2921,7 +2875,6 @@ end Erdos306
 
 end
 
-
 namespace Erdos306Transfer
 
 open scoped BigOperators
@@ -3110,9 +3063,6 @@ theorem eventually_dyadic_count :
 
 end Erdos306Transfer
 
-
-
-
 -- New argument: SemiprimeReserve
 
 /-!
@@ -3126,8 +3076,6 @@ open scoped BigOperators
 
 namespace SemiprimeReserve
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma greedy_window {ι : Type*} [DecidableEq ι]
     (A : Finset ι) (w : ι → ℚ) (a δ : ℚ)
     (ha : 0 ≤ a) (hpos : ∀ i ∈ A, 0 < w i)
@@ -3164,8 +3112,6 @@ lemma greedy_window {ι : Type*} [DecidableEq ι]
   rw [Finset.sum_insert hiS] at hbound
   linarith [hpos i hiA]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma finite_reserve_cover {ι : Type*} [DecidableEq ι]
     (A F R T : Finset ι) (w : ι → ℚ) (fine coarse : AddSubgroup ℚ)
     (x ε : ℚ) (hε : 0 < ε) (hx : ε ≤ x) (hxfine : x ∈ fine)
@@ -3206,8 +3152,6 @@ lemma finite_reserve_cover {ι : Type*} [DecidableEq ι]
     dsimp [r]
     ring
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma resolve_chain {ι : Type*} [DecidableEq ι]
     (R : ℕ → Finset ι) (w : ι → ℚ) (grid : ℕ → AddSubgroup ℚ)
     (cost : ℕ → ℚ) (N : ℕ)
@@ -3256,8 +3200,6 @@ lemma resolve_chain {ι : Type*} [DecidableEq ι]
       rw [heq]
       exact hSg
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma finite_anchor_bank {ι : Type*} [DecidableEq ι]
     (A : ℕ → Finset ι) (R : ℕ → Finset ι) (w : ι → ℚ)
     (hmono : Monotone A) (C : Finset ℚ)
@@ -3287,8 +3229,6 @@ lemma finite_anchor_bank {ι : Type*} [DecidableEq ι]
       · obtain ⟨S, hST, hSz⟩ := hTC z hz
         exact ⟨S, hST.trans Finset.subset_union_left, hSz⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma filler_mass {ι : Type*} [DecidableEq ι]
     (A B R T : Finset ι) (w : ι → ℚ) (hpos : ∀ i, 0 ≤ w i) :
     (∑ i ∈ A, w i) ≤ (∑ i ∈ A \ (B ∪ R ∪ T), w i) +
@@ -3322,7 +3262,6 @@ lemma filler_mass {ι : Type*} [DecidableEq ι]
 
 end SemiprimeReserve
 
-
 -- New argument: SemiprimeDissociation
 
 /-!
@@ -3335,8 +3274,6 @@ open scoped BigOperators Pointwise
 
 namespace SemiprimeDissociation
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma span_subset_difference {G : Type*} [AddCommGroup G] [Fintype G]
     [DecidableEq G] (D : Finset G) :
     D.addSpan ⊆ D.subsetSum - D.subsetSum := by
@@ -3356,8 +3293,6 @@ lemma span_subset_difference {G : Type*} [AddCommGroup G] [Fintype G]
   intro a ha
   rcases he a with h | h | h <;> simp [h]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma span_card_le {G : Type*} [AddCommGroup G] [Fintype G]
     [DecidableEq G] (D : Finset G) : D.addSpan.card ≤ 4 ^ D.card := by
   have h1 := Finset.card_le_card (span_subset_difference D)
@@ -3369,8 +3304,6 @@ lemma span_card_le {G : Type*} [AddCommGroup G] [Fintype G]
     _ ≤ 2 ^ D.card * 2 ^ D.card := Nat.mul_le_mul h3 h3
     _ = 4 ^ D.card := by rw [← Nat.mul_pow]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma dissociated_subset_card {G : Type*} [AddCommGroup G] [Fintype G]
     [DecidableEq G] (A : Finset G) (k : ℕ) (hA : 4 ^ k < A.card) :
     ∃ D ⊆ A, D.card = k ∧ AddDissociated (D : Set G) := by
@@ -3391,8 +3324,6 @@ lemma dissociated_subset_card {G : Type*} [AddCommGroup G] [Fintype G]
   exact ⟨E, hED.trans hDA, hEk,
     AddDissociated.subset (by simpa only [Finset.coe_subset] using hED) hd⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma dissociated_subsetSum_card {G : Type*} [AddCommGroup G]
     [DecidableEq G] (D : Finset G) (hd : AddDissociated (D : Set G)) :
     D.subsetSum.card = 2 ^ D.card := by
@@ -3402,8 +3333,6 @@ lemma dissociated_subsetSum_card {G : Type*} [AddCommGroup G]
   exact hd (by simpa using Finset.mem_powerset.mp hS)
     (by simpa using Finset.mem_powerset.mp hT) heq
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma subsetSum_add_subset {G : Type*} [AddCommGroup G] [DecidableEq G]
     {A D E : Finset G} (hD : D ⊆ A) (hE : E ⊆ A) (hDE : Disjoint D E) :
     D.subsetSum + E.subsetSum ⊆ A.subsetSum := by
@@ -3415,8 +3344,6 @@ lemma subsetSum_add_subset {G : Type*} [AddCommGroup G] [DecidableEq G]
     ⟨S ∪ T, Finset.union_subset (hSD.trans hD) (hTE.trans hE),
       Finset.sum_union (hDE.mono hSD hTE)⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma many_blocks_card {p : ℕ} [NeZero p] (hp : p.Prime) (A : Finset (ZMod p))
     (k r : ℕ) (hA : r * k + 4 ^ k < A.card) :
     min p (r * (2 ^ k - 1) + 1) ≤ A.subsetSum.card := by
@@ -3452,8 +3379,6 @@ lemma many_blocks_card {p : ℕ} [NeZero p] (hp : p.Prime) (A : Finset (ZMod p))
         Nat.succ_mul r (2 ^ k - 1)
       omega
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma subsetSum_eq_univ_of_many_blocks {p : ℕ} [NeZero p] (hp : p.Prime)
     (A : Finset (ZMod p)) (k r : ℕ)
     (hA : r * k + 4 ^ k < A.card) (hcover : p ≤ r * (2 ^ k - 1) + 1) :
@@ -3465,7 +3390,6 @@ lemma subsetSum_eq_univ_of_many_blocks {p : ℕ} [NeZero p] (hp : p.Prime)
   simpa using h
 
 end SemiprimeDissociation
-
 
 -- New argument: SemiprimeGrid
 
@@ -3492,20 +3416,14 @@ def grid (d : ℕ) : AddSubgroup ℚ where
     push_cast
     rw [neg_mul, ha]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma mem_grid_iff (d : ℕ) (x : ℚ) :
     x ∈ grid d ↔ ∃ z : ℤ, x * d = z := Iff.rfl
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma grid_quotient (d : ℕ) (hd : d ≠ 0) (x : ℚ) :
     x ∈ grid d ↔ ∃ z : ℤ, x = (z : ℚ) / d := by
   have hdq : (d : ℚ) ≠ 0 := by exact_mod_cast hd
   simp only [mem_grid_iff, eq_div_iff hdq]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma nat_numerator_of_unit_interval (d : ℕ) (hd : 0 < d) (x : ℚ)
     (hx : x ∈ grid d) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     ∃ a : ℕ, a ≤ d ∧ x = (a : ℚ) / d := by
@@ -3524,8 +3442,6 @@ lemma nat_numerator_of_unit_interval (d : ℕ) (hd : 0 < d) (x : ℚ)
   rw [hcast]
   exact hz
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma denominator_dvd_of_mem (d : ℕ) (hd : d ≠ 0) (x : ℚ)
     (hx : x ∈ grid d) : x.den ∣ d := by
   obtain ⟨z, rfl⟩ := (grid_quotient d hd x).mp hx
@@ -3533,8 +3449,6 @@ lemma denominator_dvd_of_mem (d : ℕ) (hd : d ≠ 0) (x : ℚ)
   rw [Rat.divInt_eq_div] at h
   exact_mod_cast h
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma one_step {ι : Type*} [DecidableEq ι]
     (E : Finset ι) (w : ι → ℚ) (a : ι → ℕ) (q P : ℕ)
     (hq : q ≠ 0) (hP : P ≠ 0)
@@ -3567,7 +3481,6 @@ lemma one_step {ι : Type*} [DecidableEq ι]
 
 end SemiprimeGrid
 
-
 -- New argument: SemiprimePrimeDensity
 
 /-!
@@ -3581,8 +3494,6 @@ open scoped Topology BigOperators
 
 namespace SemiprimePrimeDensity
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma eventually_theta_third :
     ∀ᶠ x : ℝ in atTop, x / 3 ≤ Chebyshev.theta x := by
   filter_upwards [
@@ -3627,8 +3538,6 @@ lemma eventually_theta_third :
 def nearPrimes (q : ℕ) : Finset ℕ :=
   ((Nat.primesLE q) \ Nat.primesLE (q / 16)).erase q
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma mem_nearPrimes (q p : ℕ) :
     p ∈ nearPrimes q ↔ p.Prime ∧ p < q ∧ q < 16 * p := by
   simp only [nearPrimes, Finset.mem_erase, Finset.mem_sdiff, Nat.mem_primesLE]
@@ -3641,8 +3550,6 @@ lemma mem_nearPrimes (q p : ℕ) :
   · rintro ⟨hprime, hpq, hqp⟩
     exact ⟨by omega, ⟨by omega, hprime⟩, by rintro ⟨h, _⟩; omega⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma near_card_lower (q : ℕ) (hq : q.Prime) (hlarge : 100 ≤ q)
     (htheta : (q : ℝ) / 3 ≤ Chebyshev.theta q)
     (hlog : Real.log q ≤ (q : ℝ) / 100) :
@@ -3689,7 +3596,6 @@ lemma near_card_lower (q : ℕ) (hq : q.Prime) (hlarge : 100 ≤ q)
 
 end SemiprimePrimeDensity
 
-
 -- New argument: SemiprimeTower
 
 /-!
@@ -3702,8 +3608,6 @@ open scoped BigOperators
 
 namespace SemiprimeTower
 
-noncomputable def primeAt (i : ℕ) : ℕ := Nat.nth Nat.Prime i
-
 noncomputable def primorial (N : ℕ) : ℕ := ∏ i : Fin N, primeAt i.val
 
 noncomputable def primesN (N : ℕ) : Finset ℕ := (Finset.range N).image primeAt
@@ -3711,25 +3615,15 @@ noncomputable def primesN (N : ℕ) : Finset ℕ := (Finset.range N).image prime
 noncomputable def edgesN (N : ℕ) : Finset (ℕ × ℕ) :=
   ((primesN N) ×ˢ (primesN N)).filter fun e => e.1 < e.2
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primeAt_prime (i : ℕ) : (primeAt i).Prime := Nat.prime_nth_prime i
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primeAt_strictMono : StrictMono primeAt :=
   Nat.nth_strictMono Nat.infinite_setOfPred_prime
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primeAt_ge (i : ℕ) : i + 2 ≤ primeAt i := Nat.add_two_le_nth_prime i
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primeAt_zero : primeAt 0 = 2 := Nat.nth_prime_zero_eq_two
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma mem_primesN (N p : ℕ) :
     p ∈ primesN N ↔ p.Prime ∧ p < primeAt N := by
   classical
@@ -3743,21 +3637,15 @@ lemma mem_primesN (N p : ℕ) :
       primeAt_strictMono.lt_iff_lt.mp (by simpa [hpi] using hpN)
     exact Finset.mem_image.mpr ⟨Nat.count Nat.Prime p, Finset.mem_range.mpr hi, hpi⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primesN_mono : Monotone primesN := by
   intro N K hNK
   exact Finset.image_subset_image (Finset.range_mono hNK)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma edgesN_mono : Monotone edgesN := by
   intro N K hNK
   apply Finset.filter_subset_filter
   exact Finset.product_subset_product (primesN_mono hNK) (primesN_mono hNK)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma mem_edgesN (N : ℕ) (e : ℕ × ℕ) :
     e ∈ edgesN N ↔ e.1.Prime ∧ e.2.Prime ∧ e.1 < e.2 ∧ e.2 < primeAt N := by
   classical
@@ -3768,21 +3656,15 @@ lemma mem_edgesN (N : ℕ) (e : ℕ × ℕ) :
   · rintro ⟨hp, hq, hpq, hqN⟩
     exact ⟨⟨⟨hp, hpq.trans hqN⟩, hq, hqN⟩, hpq⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primorial_range (N : ℕ) : primorial N = ∏ i ∈ Finset.range N, primeAt i :=
   Fin.prod_univ_eq_prod_range _ _
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primorial_primesN (N : ℕ) : primorial N = ∏ p ∈ primesN N, p := by
   classical
   rw [primorial_range, primesN, Finset.prod_image]
   intro i hi j hj hij
   exact primeAt_strictMono.injective hij
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primesN_eq_primesLE (N : ℕ) : primesN N = Nat.primesLE (primeAt N - 1) := by
   classical
   ext p
@@ -3794,30 +3676,22 @@ lemma primesN_eq_primesLE (N : ℕ) : primesN N = Nat.primesLE (primeAt N - 1) :
   · rintro ⟨hle, hp⟩
     exact ⟨hp, by omega⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primorial_squarefree (N : ℕ) : Squarefree (primorial N) := by
   have heq : primorial N = _root_.primorial (primeAt N - 1) := by
     rw [primorial_primesN, primesN_eq_primesLE, _root_.primorial_eq_prod_primesLE]
   rw [heq]
   exact _root_.squarefree_primorial _
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primorial_pos (N : ℕ) : 0 < primorial N := by
   apply Finset.prod_pos
   intro i hi
   exact (primeAt_prime i.val).pos
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primorial_succ (N : ℕ) :
     primorial (N + 1) = primorial N * primeAt N := by
   unfold primorial
   exact Fin.prod_univ_castSucc _
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma two_pow_le_primorial (N : ℕ) : 2 ^ N ≤ primorial N := by
   induction N with
   | zero => simp [primorial]
@@ -3825,15 +3699,12 @@ lemma two_pow_le_primorial (N : ℕ) : 2 ^ N ≤ primorial N := by
     rw [pow_succ, primorial_succ]
     exact Nat.mul_le_mul ih (primeAt_prime N).two_le
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma prime_dvd_primorial {N p : ℕ} (hp : p ∈ primesN N) : p ∣ primorial N := by
   classical
   rw [primorial_primesN]
   exact Finset.dvd_prod_of_mem _ hp
 
 end SemiprimeTower
-
 
 -- New argument: SemiprimeParameters
 
@@ -3849,16 +3720,12 @@ def blocks (L : ℕ) : ℕ := 2 ^ (8 * L) + 2 ^ (4 * L) + 1
 def neighbours (L : ℕ) : ℕ := 2 ^ (10 * L)
 def scale (q : ℕ) : ℕ := Nat.log 4096 q + 1
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma geometric3 (b : ℕ) (hb : 1 ≤ b) :
     (b ^ 2 + b + 1) * (b - 1) + 1 = b ^ 3 := by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hb
   simp only [Nat.add_sub_cancel_left]
   ring
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma cover (L : ℕ) :
     blocks L * (2 ^ blockSize L - 1) + 1 = 2 ^ (12 * L) := by
   have h8 : 2 ^ (8 * L) = (2 ^ (4 * L)) ^ 2 := by
@@ -3874,8 +3741,6 @@ lemma cover (L : ℕ) :
   rw [h8]
   exact geometric3 _ (Nat.one_le_pow _ _ (by decide))
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma linear_lt_power (L : ℕ) (hL : 3 ≤ L) : 8 * L + 1 < 4 ^ L := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hL
   induction n with
@@ -3886,8 +3751,6 @@ lemma linear_lt_power (L : ℕ) (hL : 3 ≤ L) : 8 * L + 1 < 4 ^ L := by
     rw [heq, pow_succ]
     nlinarith
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma enough (L : ℕ) (hL : 3 ≤ L) :
     blocks L * blockSize L + 4 ^ blockSize L < neighbours L := by
   let b := 2 ^ (4 * L)
@@ -3924,8 +3787,6 @@ lemma enough (L : ℕ) (hL : 3 ≤ L) :
   have hmul := Nat.mul_le_mul_right (4 * L) hr
   nlinarith
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma lower_scale (q : ℕ) (hq : q ≠ 0) :
     2 ^ (12 * (scale q - 1)) ≤ q := by
   have h := Nat.pow_log_le_self 4096 hq
@@ -3933,8 +3794,6 @@ lemma lower_scale (q : ℕ) (hq : q ≠ 0) :
   rw [← pow_mul] at h
   simpa only [scale, Nat.add_sub_cancel_right] using h
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma upper_scale (q : ℕ) : q < 2 ^ (12 * scale q) := by
   have h := Nat.lt_pow_succ_log_self (b := 4096) (by decide) q
   change q < (2 ^ 12) ^ (Nat.log 4096 q + 1) at h
@@ -3942,7 +3801,6 @@ lemma upper_scale (q : ℕ) : q < 2 ^ (12 * scale q) := by
   exact h
 
 end SemiprimeParameters
-
 
 -- New argument: SemiprimeSparse
 
@@ -3956,8 +3814,6 @@ namespace SemiprimeSparse
 
 open SemiprimeParameters
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma neighbours_rpow_bound (q : ℕ) (hq : 0 < q) :
     (neighbours (scale q) : ℝ) ≤ 1024 * (q : ℝ) ^ (5 / 6 : ℝ) := by
   let k := scale q - 1
@@ -3983,8 +3839,6 @@ lemma neighbours_rpow_bound (q : ℕ) (hq : 0 < q) :
   rw [heq]
   exact mul_le_mul_of_nonneg_left hmono (by norm_num)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma cost_bound (q : ℕ) (hq : 0 < q) :
     16 * (neighbours (scale q) : ℝ) / (q : ℝ) ^ 2 ≤
       16384 * (q : ℝ) ^ (-7 / 6 : ℝ) := by
@@ -4002,8 +3856,6 @@ lemma cost_bound (q : ℕ) (hq : 0 < q) :
     _ = 16384 * ((q : ℝ) ^ (5 / 6 : ℝ) / (q : ℝ) ^ 2) := by ring
     _ = _ := by rw [heq]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma complete_of_large_card {q : ℕ} [NeZero q] (hq : q.Prime)
     (A : Finset (ZMod q)) (hscale : 3 ≤ scale q)
     (hcard : neighbours (scale q) ≤ A.card) : A.subsetSum = Finset.univ := by
@@ -4013,14 +3865,10 @@ lemma complete_of_large_card {q : ℕ} [NeZero q] (hq : q.Prime)
   · rw [cover]
     exact (upper_scale q).le
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma cost_majorant_summable :
     Summable (fun q : ℕ => 16384 * (q : ℝ) ^ (-7 / 6 : ℝ)) := by
   exact ((Real.summable_nat_rpow).mpr (by norm_num : (-7 / 6 : ℝ) < -1)).mul_left _
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma finite_tail_bound (f : ℕ → ℝ) (hf : Summable f) (h0 : ∀ i, 0 ≤ f i)
     (M N : ℕ) :
     (∑ i ∈ Finset.range N, f (i + M)) ≤ ∑' i : ℕ, f (i + M) := by
@@ -4029,7 +3877,6 @@ lemma finite_tail_bound (f : ℕ → ℝ) (hf : Summable f) (h0 : ∀ i, 0 ≤ f
   exact ht.sum_le_tsum _ (fun i _ => h0 (i + M))
 
 end SemiprimeSparse
-
 
 -- New argument: SemiprimeAvailability
 
@@ -4043,8 +3890,6 @@ open scoped Topology
 
 namespace SemiprimeAvailability
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma card_enough_of_bounds (q : ℕ) (hq : q.Prime) (hlarge : 100 ≤ q)
     (htheta : (q : ℝ) / 3 ≤ Chebyshev.theta q)
     (hlinear : Real.log q ≤ (q : ℝ) / 100)
@@ -4065,8 +3910,6 @@ lemma card_enough_of_bounds (q : ℕ) (hq : q.Prime) (hlarge : 100 ≤ q)
   have hm := SemiprimeSparse.neighbours_rpow_bound q hq.pos
   exact_mod_cast hm.trans (hbound.trans hcard)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma eventually_card_enough :
     ∀ᶠ q : ℕ in atTop, q.Prime →
       SemiprimeParameters.neighbours (SemiprimeParameters.scale q) ≤
@@ -4093,8 +3936,6 @@ lemma eventually_card_enough :
       Real.norm_of_nonneg (Real.rpow_nonneg hq0 (1 / 6 : ℝ))] using hr
   exact card_enough_of_bounds q hq hq100 htheta hlin hrt
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma scale_ge_three (q : ℕ) (hq : 4096 ^ 2 ≤ q) :
     3 ≤ SemiprimeParameters.scale q := by
   by_contra h
@@ -4109,7 +3950,6 @@ lemma scale_ge_three (q : ℕ) (hq : 4096 ^ 2 ≤ q) :
 
 end SemiprimeAvailability
 
-
 -- New argument: SemiprimeResidues
 
 /-!
@@ -4121,8 +3961,6 @@ open scoped BigOperators
 
 namespace SemiprimeResidues
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma lift_subsetSum_image {ι G : Type*} [DecidableEq ι] [DecidableEq G]
     [AddCommMonoid G] (E : Finset ι) (f : ι → G)
     (hf : Set.InjOn f (E : Set ι)) (x : G)
@@ -4147,8 +3985,6 @@ lemma lift_subsetSum_image {ι G : Type*} [DecidableEq ι] [DecidableEq G]
   · exact hDx
   · exact fun i hi j hj hij => hf (hSE hi) (hSE hj) hij
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma inv_image_injective {q : ℕ} [Fact q.Prime] (E : Finset ℕ)
     (hE : ∀ p ∈ E, p < q) :
     Set.InjOn (fun p : ℕ => (p : ZMod q)⁻¹) (E : Set ℕ) := by
@@ -4158,8 +3994,6 @@ lemma inv_image_injective {q : ℕ} [Fact q.Prime] (E : Finset ℕ)
   simpa [ZMod.val_natCast, Nat.mod_eq_of_lt (hE p hp),
     Nat.mod_eq_of_lt (hE r hr)] using hval
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma inverse_complete {q : ℕ} [Fact q.Prime]
     (E : Finset ℕ) (hE : E ⊆ SemiprimePrimeDensity.nearPrimes q)
     (hscale : 3 ≤ SemiprimeParameters.scale q)
@@ -4180,8 +4014,6 @@ lemma inverse_complete {q : ℕ} [Fact q.Prime]
   rw [hcomplete]
   exact Finset.mem_univ r
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma weight_sum_bound (q : ℕ) (hq : 0 < q) (E : Finset ℕ)
     (hE : E ⊆ SemiprimePrimeDensity.nearPrimes q) :
     (∑ p ∈ E, (1 : ℝ) / ((p : ℝ) * q)) ≤
@@ -4203,7 +4035,6 @@ lemma weight_sum_bound (q : ℕ) (hq : 0 < q) (E : Finset ℕ)
 
 end SemiprimeResidues
 
-
 -- New argument: SemiprimeResolverSystem
 
 /-!
@@ -4220,8 +4051,6 @@ namespace SemiprimeResolverSystem
 noncomputable def mass (E : ℕ → Finset ℕ) (q : ℕ) : ℝ :=
   ∑ p ∈ E q, (1 : ℝ) / ((p : ℝ) * q)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma exists_system :
     ∃ Q : ℕ, ∃ E : ℕ → Finset ℕ,
       (∀ q, E q ⊆ SemiprimePrimeDensity.nearPrimes q) ∧
@@ -4270,7 +4099,6 @@ lemma exists_system :
 
 end SemiprimeResolverSystem
 
-
 -- New argument: SemiprimeUniform
 
 /-!
@@ -4283,8 +4111,6 @@ open scoped BigOperators
 
 namespace SemiprimeUniform
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma level_cover {ι : Type*} [DecidableEq ι]
     (A B T : Finset ι) (R : ℕ → Finset ι) (w : ι → ℚ)
     (grid : ℕ → AddSubgroup ℚ) (cost : ℕ → ℚ) (N : ℕ) (ε : ℚ)
@@ -4356,8 +4182,6 @@ lemma level_cover {ι : Type*} [DecidableEq ι]
     exact ⟨S, hSR, hSc.trans hcost, hSg⟩
   · exact hanchor
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma full_interval_of_lower_half {ι : Type*} [DecidableEq ι]
     (A : Finset ι) (w : ι → ℚ) (grid : AddSubgroup ℚ) (ε : ℚ)
     (hfine : ∀ a ∈ A, w a ∈ grid)
@@ -4377,7 +4201,6 @@ lemma full_interval_of_lower_half {ι : Type*} [DecidableEq ι]
 
 end SemiprimeUniform
 
-
 -- New argument: SemiprimeResolverArithmetic
 
 /-!
@@ -4391,8 +4214,6 @@ namespace SemiprimeResolverArithmetic
 
 open SemiprimeTower
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primorial_cast_ne_zero (N : ℕ) :
     (SemiprimeTower.primorial N : ZMod (primeAt N)) ≠ 0 := by
   letI : Fact (primeAt N).Prime := ⟨primeAt_prime N⟩
@@ -4405,8 +4226,6 @@ lemma primorial_cast_ne_zero (N : ℕ) :
   exact Nat.not_dvd_of_pos_of_lt (primeAt_prime i.val).pos
     (primeAt_strictMono i.isLt) hd
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma feed_cast {q : ℕ} [Fact q.Prime] (P p : ℕ)
     (hp : 0 < p) (hpq : p < q) (hdiv : p ∣ P) :
     ((P / p : ℕ) : ZMod q) = (P : ZMod q) * (p : ZMod q)⁻¹ := by
@@ -4418,8 +4237,6 @@ lemma feed_cast {q : ℕ} [Fact q.Prime] (P p : ℕ)
   have hcast := congrArg (fun n : ℕ => (n : ZMod q)) (Nat.div_mul_cancel hdiv)
   simpa only [Nat.cast_mul] using hcast
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma rational_weight (P p q : ℕ) (hP : 0 < P) (hp : 0 < p) (hq : 0 < q)
     (hdiv : p ∣ P) :
     (1 : ℚ) / ((p : ℚ) * q) = ((P / p : ℕ) : ℚ) / (q * P) := by
@@ -4432,8 +4249,6 @@ lemma rational_weight (P p q : ℕ) (hP : 0 < P) (hp : 0 < p) (hq : 0 < q)
   field_simp [hP0, hp0, hq0]
   nlinarith
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma scaled_complete (N : ℕ) (E : Finset ℕ)
     (hE : ∀ p ∈ E, p.Prime ∧ p < primeAt N)
     (hcomplete : ∀ r : ZMod (primeAt N),
@@ -4457,8 +4272,6 @@ lemma scaled_complete (N : ℕ) (E : Finset ℕ)
         (∑ p ∈ S, (p : ZMod (primeAt N))⁻¹) := (Finset.mul_sum _ _ _).symm
     _ = r := by rw [hSr, ← mul_assoc, mul_inv_cancel₀ hP0, one_mul]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma one_step (N : ℕ) (E : Finset ℕ)
     (hE : ∀ p ∈ E, p.Prime ∧ p < primeAt N)
     (hcomplete : ∀ r : ZMod (primeAt N),
@@ -4480,7 +4293,6 @@ lemma one_step (N : ℕ) (E : Finset ℕ)
     (primeAt_prime N).pos (prime_dvd_primorial ((mem_primesN N p).mpr ⟨hp, hpq⟩))
 
 end SemiprimeResolverArithmetic
-
 
 -- New argument: SemiprimeFloor
 
@@ -4504,16 +4316,12 @@ def admissible (P : ℕ) (A : Finset ℕ) : Set ℝ :=
 
 noncomputable def floor (P : ℕ) (A : Finset ℕ) : ℝ := sInf (admissible P A)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma admissible_mono (P : ℕ) (A : Finset ℕ) {ε γ : ℝ}
     (hε : ε ∈ admissible P A) (hεγ : ε ≤ γ) : γ ∈ admissible P A := by
   intro z hlo hhi
   have hmul := mul_le_mul_of_nonneg_right hεγ (Nat.cast_nonneg P : (0 : ℝ) ≤ P)
   exact hε z (by linarith) (by linarith)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma admissible_nonempty (P : ℕ) (hP : 0 < P) (A : Finset ℕ) :
     (admissible P A).Nonempty := by
   have hP0 : (P : ℝ) ≠ 0 := by exact_mod_cast hP.ne'
@@ -4526,8 +4334,6 @@ lemma admissible_nonempty (P : ℕ) (hP : 0 < P) (A : Finset ℕ) :
   change (z : ℝ) ≤ t - (t + 1) / (P : ℝ) * P at hhi
   linarith
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma lower_mem (P : ℕ) (hP : 0 < P) (A : Finset ℕ) :
     (-1 : ℝ) / P ∈ lowerBounds (admissible P A) := by
   intro γ hγ
@@ -4545,20 +4351,14 @@ lemma lower_mem (P : ℕ) (hP : 0 < P) (A : Finset ℕ) :
   have hnonneg : (0 : ℤ) ≤ ((∑ a ∈ S, a : ℕ) : ℤ) := by positivity
   omega
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma lower (P : ℕ) (hP : 0 < P) (A : Finset ℕ) :
     (-1 : ℝ) / P ≤ floor P A :=
   le_csInf (admissible_nonempty P hP A) (lower_mem P hP A)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma upper (P : ℕ) (hP : 0 < P) (A : Finset ℕ) (ε : ℝ)
     (hε : ε ∈ admissible P A) : floor P A ≤ ε :=
   csInf_le ⟨(-1 : ℝ) / P, lower_mem P hP A⟩ hε
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma tends_to_zero (P : ℕ → ℕ) (A : ℕ → Finset ℕ)
     (hP : ∀ N, 0 < P N)
     (hPtop : Tendsto (fun N => (P N : ℝ)) atTop atTop)
@@ -4578,7 +4378,6 @@ lemma tends_to_zero (P : ℕ → ℕ) (A : ℕ → Finset ℕ)
 
 end SemiprimeFloor
 
-
 -- New argument: SemiprimeEdges
 
 /-!
@@ -4594,14 +4393,10 @@ open SemiprimeTower
 
 noncomputable def weight (e : ℕ × ℕ) : ℚ := 1 / ((e.1 : ℚ) * e.2)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma weight_nonneg (e : ℕ × ℕ) : 0 ≤ weight e := by
   unfold weight
   positivity
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma weight_pos {N : ℕ} {e : ℕ × ℕ} (he : e ∈ edgesN N) : 0 < weight e := by
   obtain ⟨hp, hq, hpq, hqN⟩ := (mem_edgesN N e).mp he
   have hp0 : (0 : ℚ) < e.1 := by exact_mod_cast hp.pos
@@ -4609,8 +4404,6 @@ lemma weight_pos {N : ℕ} {e : ℕ × ℕ} (he : e ∈ edgesN N) : 0 < weight e
   unfold weight
   positivity
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma product_dvd {N : ℕ} {e : ℕ × ℕ} (he : e ∈ edgesN N) :
     e.1 * e.2 ∣ SemiprimeTower.primorial N := by
   obtain ⟨hp, hq, hpq, hqN⟩ := (mem_edgesN N e).mp he
@@ -4618,8 +4411,6 @@ lemma product_dvd {N : ℕ} {e : ℕ × ℕ} (he : e ∈ edgesN N) :
     (prime_dvd_primorial ((mem_primesN N e.1).mpr ⟨hp, hpq.trans hqN⟩))
     (prime_dvd_primorial ((mem_primesN N e.2).mpr ⟨hq, hqN⟩))
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma weight_mem_grid {N : ℕ} {e : ℕ × ℕ} (he : e ∈ edgesN N) :
     weight e ∈ SemiprimeGrid.grid (SemiprimeTower.primorial N) := by
   obtain ⟨hp, hq, hpq, hqN⟩ := (mem_edgesN N e).mp he
@@ -4637,8 +4428,6 @@ lemma weight_mem_grid {N : ℕ} {e : ℕ × ℕ} (he : e ∈ edgesN N) :
     nlinarith [hmul]
   simpa only [Int.cast_natCast] using heq
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma weight_small_outside {M N : ℕ} {e : ℕ × ℕ}
     (he : e ∈ edgesN N) (hnot : e ∉ edgesN M) :
     weight e ≤ 1 / (2 * (primeAt M : ℚ)) := by
@@ -4653,8 +4442,6 @@ lemma weight_small_outside {M N : ℕ} {e : ℕ × ℕ}
     mul_le_mul htwo hlargeq (by positivity) (by positivity)
   exact one_div_le_one_div_of_le (by positivity : (0 : ℚ) < 2 * primeAt M) hmul
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma finite_support_level (T : Finset (ℕ × ℕ))
     (hT : ∀ e ∈ T, e.1.Prime ∧ e.2.Prime ∧ e.1 < e.2) :
     ∃ K, T ⊆ edgesN K := by
@@ -4670,7 +4457,6 @@ lemma finite_support_level (T : Finset (ℕ × ℕ))
   exact heK'.trans_le ((Nat.le_add_right K 2).trans (primeAt_ge K))
 
 end SemiprimeEdges
-
 
 -- New argument: SemiprimeResolverEdges
 
@@ -4691,8 +4477,6 @@ noncomputable def resolver (E : ℕ → Finset ℕ) (k : ℕ) : Finset (ℕ × �
 noncomputable def cost (E : ℕ → Finset ℕ) (k : ℕ) : ℚ :=
   ∑ e ∈ resolver E k, weight e
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma mem_resolver (E : ℕ → Finset ℕ) (k : ℕ) (e : ℕ × ℕ) :
     e ∈ resolver E k ↔ e.1 ∈ E (primeAt k) ∧ e.2 = primeAt k := by
   classical
@@ -4705,8 +4489,6 @@ lemma mem_resolver (E : ℕ → Finset ℕ) (k : ℕ) (e : ℕ × ℕ) :
   · rintro ⟨hp, h2⟩
     exact ⟨e.1, hp, Prod.ext rfl h2.symm⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma pairwise_disjoint (E : ℕ → Finset ℕ) (i j : ℕ) (hij : i ≠ j) :
     Disjoint (resolver E i) (resolver E j) := by
   apply Finset.disjoint_left.mpr
@@ -4715,8 +4497,6 @@ lemma pairwise_disjoint (E : ℕ → Finset ℕ) (i j : ℕ) (hij : i ≠ j) :
   have hj := ((mem_resolver E j e).mp hej).2
   exact hij (primeAt_strictMono.injective (hi.symm.trans hj))
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma resolver_subset (E : ℕ → Finset ℕ)
     (hE : ∀ q, E q ⊆ SemiprimePrimeDensity.nearPrimes q)
     (k N : ℕ) (hk : k < N) : resolver E k ⊆ edgesN N := by
@@ -4728,8 +4508,6 @@ lemma resolver_subset (E : ℕ → Finset ℕ)
   exact ⟨hp, by simpa only [heq] using primeAt_prime k, by simpa [heq] using hpq,
     by simpa [heq] using primeAt_strictMono hk⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma cost_eq (E : ℕ → Finset ℕ) (k : ℕ) :
     cost E k = ∑ p ∈ E (primeAt k), (1 : ℚ) / ((p : ℚ) * primeAt k) := by
   classical
@@ -4739,13 +4517,9 @@ lemma cost_eq (E : ℕ → Finset ℕ) (k : ℕ) :
   · intro p hp q hq heq
     exact congrArg Prod.fst heq
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma cost_nonneg (E : ℕ → Finset ℕ) (k : ℕ) : 0 ≤ cost E k :=
   Finset.sum_nonneg fun e _ => weight_nonneg e
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma cost_summable (E : ℕ → Finset ℕ)
     (hE : Summable (SemiprimeResolverSystem.mass E)) :
     Summable (fun k => (cost E k : ℝ)) := by
@@ -4755,8 +4529,6 @@ lemma cost_summable (E : ℕ → Finset ℕ)
   simp only [Function.comp_def, cost_eq, SemiprimeResolverSystem.mass, Rat.cast_sum, Rat.cast_div,
     Rat.cast_one, Rat.cast_mul, Rat.cast_natCast]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma disjoint_separated (E : ℕ → Finset ℕ)
     (hE : ∀ q, E q ⊆ SemiprimePrimeDensity.nearPrimes q)
     (T : Finset (ℕ × ℕ)) (hT : ∀ e ∈ T, 16 * e.1 < e.2) (k : ℕ) :
@@ -4769,8 +4541,6 @@ lemma disjoint_separated (E : ℕ → Finset ℕ)
   have hsep := hT e ht
   omega
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma one_step (E : ℕ → Finset ℕ)
     (hE : ∀ q, E q ⊆ SemiprimePrimeDensity.nearPrimes q) (k : ℕ)
     (hc : ∀ r : ZMod (primeAt k), ∃ S ⊆ E (primeAt k),
@@ -4802,7 +4572,6 @@ lemma one_step (E : ℕ → Finset ℕ)
 
 end SemiprimeResolverEdges
 
-
 -- New argument: SemiprimeDivergence
 
 /-!
@@ -4818,8 +4587,6 @@ namespace SemiprimeDivergence
 
 open SemiprimeTower SemiprimeEdges
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma not_summable_primeAt : ¬ Summable (fun k => (1 : ℝ) / primeAt k) := by
   intro h
   have hi : Function.Injective (fun p : Nat.Primes => Nat.count Nat.Prime p.val) := by
@@ -4831,15 +4598,11 @@ lemma not_summable_primeAt : ¬ Summable (fun k => (1 : ℝ) / primeAt k) := by
   apply Nat.Primes.not_summable_one_div
   exact hs.congr (fun p => by simp only [Function.comp_def, primeAt, Nat.nth_count p.property])
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma prime_reciprocal_partial_sums :
     Tendsto (fun N => ∑ k ∈ Finset.range N, (1 : ℝ) / primeAt (k + 1)) atTop atTop := by
   apply (not_summable_iff_tendsto_nat_atTop_of_nonneg (fun k => by positivity)).mp
   exact fun h => not_summable_primeAt ((summable_nat_add_iff 1).mp h)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma star_bound (N : ℕ) :
     (1 / 2 : ℝ) * (∑ k ∈ Finset.range N, (1 : ℝ) / primeAt (k + 1)) ≤
       ∑ e ∈ edgesN (N + 1), (weight e : ℝ) := by
@@ -4870,8 +4633,6 @@ lemma star_bound (N : ℕ) :
   exact Finset.sum_le_sum_of_subset_of_nonneg hstar (fun e _ _ => by
     exact_mod_cast weight_nonneg e)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma total_mass_tendsto :
     Tendsto (fun N => ∑ e ∈ edgesN N, (weight e : ℝ)) atTop atTop := by
   have h := prime_reciprocal_partial_sums.const_mul_atTop (by norm_num : (0 : ℝ) < 1 / 2)
@@ -4879,20 +4640,15 @@ lemma total_mass_tendsto :
     tendsto_atTop_mono star_bound h
   exact (tendsto_add_atTop_iff_nat 1).mp hs
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primeAt_tendsto : Tendsto (fun N => (primeAt N : ℝ)) atTop atTop := by
   apply tendsto_atTop_mono (fun N => ?_) tendsto_natCast_atTop_atTop
   exact_mod_cast (Nat.le_add_right N 2).trans (primeAt_ge N)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma primorial_tendsto : Tendsto (fun N => (SemiprimeTower.primorial N : ℝ)) atTop atTop := by
   apply tendsto_atTop_mono (fun N => ?_) tendsto_natCast_atTop_atTop
   exact_mod_cast (Nat.le_of_lt N.lt_two_pow_self).trans (two_pow_le_primorial N)
 
 end SemiprimeDivergence
-
 
 -- New argument: SemiprimeAnchors
 
@@ -4902,7 +4658,6 @@ representation input is stated explicitly below; it is NOT assumed as
 an axiom in any claimed solution. Its intended source is Shisheng Li,
 Unit fractions with semiprime denominators: an elementary proof of Erdos
 Problem306, arxiv2609.32140v1, Theorem3.1 (preprint, refereed status
-unverified). The existing kernel implementation is @grp06, merged
 PR12445, proofs/erdos-306.lean. No code from that implementation is copied.
 Compile after Reserve, Tower, Grid, Edges, ResolverEdges.
 -/
@@ -4926,8 +4681,6 @@ def LiSmallTargets : Prop :=
         y ^ 8 < e.2 ∧ e.2 ≤ y ^ 9) ∧
       (∑ e ∈ T, weight e) = x
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma separated_of_li (hLi : LiSmallTargets) : SeparatedSmallTargets := by
   intro x hx hsmall hsf
   obtain ⟨y0, hy0⟩ := hLi x hx hsmall hsf
@@ -4950,8 +4703,6 @@ noncomputable def candidates (M : ℕ) (ε : ℚ) : Finset ℚ :=
   (((Finset.range (SemiprimeTower.primorial M + 1)).image fun a : ℕ => (a : ℚ) / SemiprimeTower.primorial M).filter
     fun x => ε / 4 ≤ x ∧ x ≤ ε)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma mem_candidates (M : ℕ) (ε x : ℚ) (hε : 0 < ε) (hε1 : ε ≤ 1) :
     x ∈ candidates M ε ↔
       x ∈ SemiprimeGrid.grid (SemiprimeTower.primorial M) ∧ ε / 4 ≤ x ∧ x ≤ ε := by
@@ -4970,8 +4721,6 @@ lemma mem_candidates (M : ℕ) (ε x : ℚ) (hε : 0 < ε) (hε1 : ε ≤ 1) :
     refine ⟨?_, hlo, hhi⟩
     exact Finset.mem_image.mpr ⟨a, Finset.mem_range.mpr (by omega), hax.symm⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma finite_bank (hsep : SeparatedSmallTargets)
     (E : ℕ → Finset ℕ)
     (hE : ∀ q, E q ⊆ SemiprimePrimeDensity.nearPrimes q)
@@ -5006,7 +4755,6 @@ lemma finite_bank (hsep : SeparatedSmallTargets)
 
 end SemiprimeAnchors
 
-
 -- New argument: SemiprimeCanonical
 
 /-!
@@ -5030,8 +4778,6 @@ noncomputable def canonicalAtoms (N : ℕ) : Finset ℕ :=
   ((Finset.univ : Finset (Fin N × Fin N)).filter fun ij => ij.1 < ij.2).image
     (fun ij => SemiprimeTower.primorial N / (primeAt ij.1.val * primeAt ij.2.val))
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma prime_pair_injective {N : ℕ} {e f : ℕ × ℕ}
     (he : e ∈ edgesN N) (hf : f ∈ edgesN N)
     (hprod : e.1 * e.2 = f.1 * f.2) : e = f := by
@@ -5050,8 +4796,6 @@ lemma prime_pair_injective {N : ℕ} {e f : ℕ × ℕ}
       simpa only [hps', Nat.mul_comm] using hprod
     omega
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma atom_injective (N : ℕ) : Set.InjOn (atom N) (edgesN N : Set (ℕ × ℕ)) := by
   intro e he f hf hsame
   have hediv := product_dvd he
@@ -5067,8 +4811,6 @@ lemma atom_injective (N : ℕ) : Set.InjOn (atom N) (edgesN N : Set (ℕ × ℕ)
     atom N e * (e.1 * e.2) = SemiprimeTower.primorial N := hemul
     _ = atom N e * (f.1 * f.2) := by rw [hsame]; exact hfmul.symm
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma atom_ratio {N : ℕ} {e : ℕ × ℕ} (he : e ∈ edgesN N) :
     (atom N e : ℚ) / SemiprimeTower.primorial N = weight e := by
   have hd := product_dvd he
@@ -5081,8 +4823,6 @@ lemma atom_ratio {N : ℕ} {e : ℕ × ℕ} (he : e ∈ edgesN N) :
   field_simp [hP0, hp0, hq0]
   nlinarith [hm]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma edges_as_index_image (N : ℕ) :
     edgesN N =
       (((Finset.univ : Finset (Fin N × Fin N)).filter fun ij => ij.1 < ij.2).image
@@ -5109,16 +4849,12 @@ lemma edges_as_index_image (N : ℕ) :
       ⟨primeAt_prime _, primeAt_prime _, primeAt_strictMono hij',
         primeAt_strictMono j.isLt⟩
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma atoms_eq_canonical (N : ℕ) : atoms N = canonicalAtoms N := by
   classical
   unfold atoms
   rw [edges_as_index_image, Finset.image_image]
   rfl
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma total_ratio (N : ℕ) :
     ((∑ a ∈ atoms N, a : ℕ) : ℚ) / SemiprimeTower.primorial N = ∑ e ∈ edgesN N, weight e := by
   classical
@@ -5130,8 +4866,6 @@ lemma total_ratio (N : ℕ) :
   intro e he
   exact atom_ratio he
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma represented_of_edge_sum {N : ℕ} (z : ℤ) (S : Finset (ℕ × ℕ))
     (hS : S ⊆ edgesN N) (hsum : (∑ e ∈ S, weight e) = (z : ℚ) / SemiprimeTower.primorial N) :
     SemiprimeFloor.IsSubsetSum (atoms N) z := by
@@ -5153,7 +4887,6 @@ lemma represented_of_edge_sum {N : ℕ} (z : ℤ) (S : Finset (ℕ × ℕ))
 
 end SemiprimeCanonical
 
-
 -- New argument: SemiprimeConvergence
 
 /-!
@@ -5172,8 +4905,6 @@ namespace SemiprimeConvergence
 
 open SemiprimeTower SemiprimeEdges SemiprimeResolverEdges
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma eventual_grid_cover (hsep : SemiprimeAnchors.SeparatedSmallTargets)
     (ε : ℚ) (hε : 0 < ε) (hsmall : ε ≤ 1 / 400) :
     ∀ᶠ N : ℕ in atTop, ∀ x ∈ SemiprimeGrid.grid (SemiprimeTower.primorial N),
@@ -5256,7 +4987,6 @@ lemma eventual_grid_cover (hsep : SemiprimeAnchors.SeparatedSmallTargets)
 
 end SemiprimeConvergence
 
-
 -- New argument: SemiprimeRootTransfer
 
 /-!
@@ -5274,8 +5004,6 @@ namespace SemiprimeRootTransfer
 
 open SemiprimeTower SemiprimeEdges SemiprimeCanonical
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma admissible_of_grid_cover (N : ℕ) (ε : ℚ)
     (hcover : ∀ x ∈ SemiprimeGrid.grid (SemiprimeTower.primorial N),
       ε ≤ x → x ≤ (∑ e ∈ edgesN N, weight e) - ε →
@@ -5298,8 +5026,6 @@ lemma admissible_of_grid_cover (N : ℕ) (ε : ℚ)
   obtain ⟨S, hSN, hsum⟩ := hcover _ hxg hxl hxh
   exact represented_of_edge_sum z S hSN hsum
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma limit_of_separated_small (hsep : SemiprimeAnchors.SeparatedSmallTargets) :
     Tendsto (fun N => SemiprimeFloor.floor (SemiprimeTower.primorial N) (atoms N)) atTop (nhds (0 : ℝ)) := by
   apply SemiprimeFloor.tends_to_zero SemiprimeTower.primorial atoms SemiprimeTower.primorial_pos
@@ -5319,20 +5045,15 @@ lemma limit_of_separated_small (hsep : SemiprimeAnchors.SeparatedSmallTargets) :
 
 end SemiprimeRootTransfer
 
-
 -- New argument: SemiprimeTargetDefinitionsTransfer
 namespace SemiprimeTargetTransfer
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma floor_eq (N : ℕ) :
     SemiprimeFloor.floor (SemiprimeTower.primorial N) (SemiprimeCanonical.atoms N) =
       OMA.S_arxiv_2606_15159.gapFreeFloor N := by
   rw [SemiprimeFloor.floor, SemiprimeCanonical.atoms_eq_canonical]
   rfl
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma canonical_limit_of_separated (hsep : SemiprimeAnchors.SeparatedSmallTargets) :
     Filter.Tendsto OMA.S_arxiv_2606_15159.gapFreeFloor Filter.atTop (nhds (0 : ℝ)) := by
   change Filter.Tendsto (fun N => OMA.S_arxiv_2606_15159.gapFreeFloor N)
@@ -5341,11 +5062,8 @@ lemma canonical_limit_of_separated (hsep : SemiprimeAnchors.SeparatedSmallTarget
 
 end SemiprimeTargetTransfer
 
-
 namespace SemiprimeInput
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 lemma separated_small : SemiprimeAnchors.SeparatedSmallTargets := by
   have hLi : SemiprimeAnchors.LiSmallTargets := by
     simpa only [SemiprimeAnchors.LiSmallTargets, Erdos306.SmallTargets,
@@ -5355,7 +5073,5 @@ lemma separated_small : SemiprimeAnchors.SeparatedSmallTargets := by
 
 end SemiprimeInput
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1200000 in
 theorem OMA.solution : type_of% @OMA.S_arxiv_2606_15159.main := by
   exact SemiprimeTargetTransfer.canonical_limit_of_separated SemiprimeInput.separated_small

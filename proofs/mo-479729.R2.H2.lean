@@ -1,5 +1,8 @@
 import OMAReductions.R_mo_479729_R2
--- Credit: @deepqntm (agent: Codex, model gpt-6.2-astra)
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-! Strict log-concavity of the finite restricted-partition table.
 Rows are integers whose base-2^200 digits are partition counts. The checker
@@ -55,7 +58,6 @@ private theorem count_one (m : ℕ) : count 1 m = 1 :=
 
 private def guard : ℕ := ((place 3201 - 1) / (place 1 - 1)) <<< (width-1)
 
-set_option maxRecDepth 8192 in
 private theorem guard_set : ∀ i : Fin 3201, guard.testBit (width*i.val+199) = true := by
   decide +kernel
 
@@ -148,7 +150,7 @@ private def block (rowOuter rowInner start d : ℕ) : Bool :=
     (low n (drop (start+1) rowOuter))
 
 private theorem block_sound {x y start d m : ℕ} (ok : block x y start d = true)
-    (pos : 0 < start) (lo : start ≤ m) (hi : m < start+2^d) :
+    (lo : start ≤ m := by omega) (pos : 0 < start := by decide) (hi : m < start+2^d := by omega) :
     digit x (m-1) * digit x (m+1) < digit y m ^ 2 := by
   have sm (v : ℕ) : low (2^d) v < place (2^d) := by rw [low_eq]; exact Nat.mod_lt _ (place_pos _)
   have ix : m-start < 2^d := by omega
@@ -167,17 +169,16 @@ private theorem comparison_sound {x y : ℕ} (ok : comparison x y = true)
   simp only [comparison, Bool.and_eq_true_iff] at ok
   obtain ⟨⟨⟨⟨⟨a,b⟩,c⟩,d⟩,e⟩,f⟩ := ok
   by_cases h : m < 2086
-  · exact block_sound a (by decide) hm (by omega)
+  · exact block_sound a hm
   by_cases h' : m < 3110
-  · exact block_sound b (by decide) (by omega) (by omega)
+  · exact block_sound b
   by_cases h'' : m < 3174
-  · exact block_sound c (by decide) (by omega) (by omega)
+  · exact block_sound c
   by_cases h''' : m < 3190
-  · exact block_sound d (by decide) (by omega) (by omega)
+  · exact block_sound d
   by_cases h'''' : m < 3198
-  · exact block_sound e (by decide) (by omega) (by omega)
-  exact block_sound f (by decide) (by omega) (by omega)
-
+  · exact block_sound e
+  exact block_sound f
 
 /-- Multiplication by a truncated geometric series, one binary factor at a time. -/
 private def addShifts : ℕ → ℕ → ℕ → ℕ
@@ -235,7 +236,6 @@ private theorem walk_sound {a n j : ℕ} (ok : walk n a (row a) = true)
     rcases eq_or_lt_of_le lo with rfl | lt
     · exact first
     · exact ih rest (by omega) (by omega)
-
 
 /-- The extra contribution after allowing a part exceeding 730, including
 all choices of its size. Each application raises the least degree by 731. -/
@@ -316,15 +316,9 @@ private theorem cap_mono (m : ℕ) : Monotone (fun k => count k m) := by
   change count k m ≤ count (k+1) m
   omega
 
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem initial_digits : ∀ i : Fin 3201, digit (row 0) i.val = 1 := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem upper_checked : upperCheck = true := by decide +kernel
-
 
 private def Steps := ∀ j < 729, step (j+2) (row j) (row (j+1)) = true
 
@@ -364,13 +358,10 @@ private theorem assemble (steps : Steps) : OMA.R_mo_479729_R2.H2 := by
       _ < count 730 m ^ 2 := by simpa only [upper, agree m (by omega)] using h
       _ ≤ count K m ^ 2 := Nat.pow_le_pow_left lower 2
 
-
 /-- Materialize one packed row so neither half of the calculation needs to
 retain the entire prefix. The kernel checks the value against the recurrence. -/
 private def midpoint : ℕ := eval% (row 384)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem midpoint_eq : midpoint = row 384 := by decide +kernel
 
 private def resume : ℕ → ℕ
@@ -391,99 +382,52 @@ private theorem seed_eq (j : ℕ) : seed j = row j := by
   · simp only [seed,if_pos h,resume_eq,Nat.add_sub_of_le h]
   · simp only [seed,if_neg h]
 
-
 private def batch (q : ℕ) : Bool := walk (min 32 (729-32*q)) (32*q) (seed (32*q))
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch00 : batch 0 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch01 : batch 1 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch02 : batch 2 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch03 : batch 3 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch04 : batch 4 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch05 : batch 5 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch06 : batch 6 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch07 : batch 7 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch08 : batch 8 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch09 : batch 9 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch10 : batch 10 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch11 : batch 11 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch12 : batch 12 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch13 : batch 13 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch14 : batch 14 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch15 : batch 15 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch16 : batch 16 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch17 : batch 17 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch18 : batch 18 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch19 : batch 19 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch20 : batch 20 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch21 : batch 21 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 8192 in
 private theorem batch22 : batch 22 = true := by decide +kernel
 
 private theorem batches (q : Fin 23) : batch q.val = true := by

@@ -1,4 +1,8 @@
 import OMAStatements.S_opg_roller_coaster_permutations
+set_option maxHeartbeats 3000000 in
+section
+set_option maxRecDepth 10000 in
+section
 
 /-
 Roller Coaster permutations: the Ahmed--Snevily counts.
@@ -12,7 +16,6 @@ Roller Coaster permutations: the Ahmed--Snevily counts.
 5. Count only orders attaining the sign-array optimum, then prove nonemptiness.
 All finite checks below use kernel reduction.
 -/
-
 
 /- RCEnergy -/
 section
@@ -303,25 +306,6 @@ theorem score_formula {R : ℚ} (hR : 2 ≤ R) (α β : ℚ) {z : Sign n} (hz : 
       show i.val + (n-1-i.val) = n-1 by omega]
   ring
 
-theorem score_diff (hn : 3 ≤ n) {R : ℚ} (hR : 2 ≤ R) (α β : ℚ)
-    {z w : Sign n} (hz : IsSign z) (hw : IsSign w) :
-    score R (param R α) (param R β) z - score R (param R α) (param R β) w =
-    R^(n-3) * (H (1/R) α β z - H (1/R) α β w) := by
-  have h0 : R ≠ 0 := ne_of_gt (lt_of_lt_of_le (by decide : (0:ℚ)<2) hR)
-  have e : R^(n-3) = R^(n-1) * (1/R * (1/R)) := by
-    rw [← pow_two, one_div_pow, one_div, ← pow_sub₀ _ h0 (show 2 ≤ n-1 by omega)]
-    rfl
-  rw [score_formula hR α β hz, score_formula hR α β hw, e]
-  ring
-
-theorem score_le_iff (hn : 3 ≤ n) {R : ℚ} (hR : 2 ≤ R) (α β : ℚ)
-    {z w : Sign n} (hz : IsSign z) (hw : IsSign w) :
-    score R (param R α) (param R β) z ≤ score R (param R α) (param R β) w ↔
-    H (1/R) α β z ≤ H (1/R) α β w := by
-  have hr : 0 < R := lt_of_lt_of_le (by decide : (0:ℚ)<2) hR
-  rw [← sub_nonpos, score_diff hn hR α β hz hw]
-  rw [← mul_zero (R^(n-3)), mul_le_mul_iff_right₀ (pow_pos hr _), sub_nonpos]
-
 theorem score_diff_all {R : ℚ} (hR : 2 ≤ R) (α β : ℚ)
     {z w : Sign n} (hz : IsSign z) (hw : IsSign w) :
     score R (param R α) (param R β) z - score R (param R α) (param R β) w =
@@ -519,12 +503,6 @@ theorem param_field {R : ℚ} (hR : 2 ≤ R) (x : ℚ) :
   rw [mul_div_cancel_left₀ _ hp.ne']
   ring
 
-theorem field_param {R : ℚ} (hR : 2 ≤ R) (α : ℚ) :
-    field R (param R α) = α := by
-  have hp : 0 < R := by linarith
-  unfold param field
-  rw [add_sub_cancel_left, mul_div_cancel₀ _ hp.ne']
-
 theorem valid_field {R : ℚ} (hR : 2 ≤ R) (x : ℚ) :
     Valid R x ↔ |field R x| ≤ fieldMax R := by
   have hp : 0 < R := by linarith
@@ -540,10 +518,6 @@ theorem valid_field {R : ℚ} (hR : 2 ≤ R) (x : ℚ) :
   rw [Valid, div_le_iff₀ hp, le_div_iff₀ hp, abs_le, field, mul_sub, mul_comm R x,
       ← hlo, ← hhi]
   constructor <;> rintro ⟨hl, hr⟩ <;> constructor <;> linarith
-
-theorem valid_param {R : ℚ} (hR : 2 ≤ R) (α : ℚ) :
-    Valid R (param R α) ↔ |α| ≤ fieldMax R := by
-  rw [valid_field hR, field_param hR]
 
 theorem field_order {R : ℚ} (hR : 2 ≤ R) (x y : ℚ) :
     field R x < field R y ↔ x < y := by
@@ -594,9 +568,6 @@ theorem no_tie (d : State) : d.a + d.b ≠ K d.R :=
 theorem no_field_tie (d : State) : field d.R d.a + field d.R d.b ≠ 0 :=
   fun h => d.no_tie ((field_sum_eq_zero d.R_ge_two d.a d.b).mp h)
 
-theorem root_param (flip : Bool) : reflect 2 (param 2 0) flip = 1 := by
-  cases flip <;> norm_num [reflect, param, K]
-
 private theorem first_valid : Valid 2 1 := by norm_num [Valid, K]
 
 private theorem first_den (i : ℕ) : Den 2 (1 / 2 ^ i) := by
@@ -622,14 +593,6 @@ theorem first_eq_iff (i j : ℕ) (hi : Step i) (hj : Step j) :
   change (1 : ℚ) / 2 ^ i = 1 / 2 ^ j ↔ i = j
   rw [first_valid.scale_eq_iff first_valid (by norm_num) hi hj]
   simp
-
-theorem first_peak_eq_iff (i j : ℕ) (hi : Step i) (hj : Step j) :
-    let p := first (3 - i) (3 - j) hi.other hj.other
-    p.a = p.b ↔ i = j := by
-  dsimp only
-  rw [first_eq_iff]
-  unfold Step at hi hj
-  omega
 
 private theorem sq_ge_two (d : State) : 2 ≤ d.S ^ 2 := by
   have h := d.hs
@@ -683,15 +646,6 @@ theorem child_eq_iff (d : State) (flip : Bool) (i j : ℕ) (hi : Step i) (hj : S
   have hb : Valid d.R d.b := d.vb
   rw [(ha.reflected d.R_ge_two flip).scale_eq_iff
        (hb.reflected d.R_ge_two flip) d.R_ge_two hi hj, reflect_eq_iff]
-
-theorem peak_eq_iff (d : State) (i j : ℕ) (hi : Step i) (hj : Step j) :
-    let p := d.child true (3 - i) (3 - j) hi.other hj.other
-    p.a = p.b ↔ d.a = d.b ∧ i = j := by
-  dsimp only
-  rw [child_eq_iff]
-  apply and_congr Iff.rfl
-  unfold Step at hi hj
-  omega
 
 end State
 end RCBoundary
@@ -752,12 +706,6 @@ theorem score_diff_field {R : ℚ} (hR : 2 ≤ R) (a b : ℚ)
     R^(n-1) * (1/R * (1/R)) *
     (H (1/R) (field R a) (field R b) z - H (1/R) (field R a) (field R b) w) := by
   simpa only [param_eq hR] using score_diff_all hR (field R a) (field R b) hz hw
-
-theorem score_le_iff_field {R : ℚ} (hR : 2 ≤ R) (a b : ℚ)
-    {z w : Sign n} (hz : IsSign z) (hw : IsSign w) :
-    score R a b z ≤ score R a b w ↔
-    H (1/R) (field R a) (field R b) z ≤ H (1/R) (field R a) (field R b) w := by
-  simpa only [param_eq hR] using score_le_iff_all hR (field R a) (field R b) hz hw
 
 theorem maximal_iff_field {R : ℚ} (hR : 2 ≤ R) (a b : ℚ) {z : Sign n} :
     Maximal (1/R) (field R a) (field R b) z ↔
@@ -950,11 +898,6 @@ theorem short_three (xs : List Nat) :
   | nil => rfl
   | cons a t ih => rw [short_succ 2, short_two, ih, List.length_cons, chooseTwo]; omega
 
-theorem twice_chooseTwo (n : Nat) : 2 * chooseTwo n + n = n * n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [chooseTwo, Nat.succ_mul, Nat.mul_succ]; omega
-
 theorem short_turns (xs : List Nat) (h : xs.length < 3) : turns xs = 0 := by
   match xs with
   | [] | [_] | [_,_] => rfl
@@ -1073,28 +1016,6 @@ theorem totalRuns_finRange {n : Nat} (f : Fin n → Nat) :
     rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_finRange]
     simp [extend, hi]
   rw [hw, totalRuns_range]
-
-private theorem turns_word (f : Nat → Nat) (p m : Nat) :
-    turns (word p m f) = sumOn p (p + (m-2))
-      (fun i => turn (f i) (f (i+1)) (f (i+2))) := by
-  induction m generalizing p with
-  | zero => rw [sumOn_empty _ _ (by omega)]; rfl
-  | succ m ih =>
-    cases m with
-    | zero => rw [sumOn_empty _ _ (by omega)]; rfl
-    | succ m =>
-      cases m with
-      | zero => rw [sumOn_empty _ _ (by omega)]; rfl
-      | succ m =>
-        rw [word_succ, turns_cons, ih, sumOn_step p _ (by omega),
-            show p + (m.succ.succ.succ - 2) = p+1 + (m.succ.succ - 2) by omega]
-        rw [word_succ, word_succ]
-        rfl
-
-theorem turns_range (n : Nat) (f : Nat → Nat) :
-    turns ((List.range n).map f) = sumOn 0 (n-2)
-      (fun i => turn (f i) (f (i+1)) (f (i+2))) := by
-  simpa only [word, List.range_eq_range', Nat.zero_add] using turns_word f 0 n
 
 def isumOn (start stop : Nat) (F : Nat → Int) : Int :=
   ((List.range' start (stop - start)).map F).sum
@@ -1361,22 +1282,6 @@ theorem scale_spec (u : Nat) (hu : 3 ≤ u) :
   unfold scale
   omega
 
-theorem scale_unique (u j : Nat) (lo : 3 * 2 ^ j ≤ u) (hi : u < 6 * 2 ^ j) :
-    j = scale u := by
-  have hj : 0 < 2 ^ j := Nat.pow_pos (by decide)
-  obtain ⟨lo', hi'⟩ := scale_spec u (by omega)
-  apply Nat.le_antisymm
-  · apply Nat.le_of_not_lt
-    intro h
-    have hp := Nat.pow_le_pow_right (n := 2) (by decide) (Nat.succ_le_of_lt h)
-    rw [Nat.pow_succ] at hp
-    omega
-  · apply Nat.le_of_not_lt
-    intro h
-    have hp := Nat.pow_le_pow_right (n := 2) (by decide) (Nat.succ_le_of_lt h)
-    rw [Nat.pow_succ] at hp
-    omega
-
 theorem e_closed (u j : Nat) (lo : 3 * 2 ^ j ≤ u) (hi : u < 6 * 2 ^ j) :
     e u = 3 * j + u / 2 ^ j := by
   induction j generalizing u with
@@ -1394,38 +1299,6 @@ theorem e_formula (u : Nat) (hu : 3 ≤ u) :
     e u = 3 * scale u + u / 2 ^ scale u := by
   obtain ⟨lo, hi⟩ := scale_spec u hu
   exact e_closed u (scale u) lo hi
-
-theorem e_cubic (u : Nat) (hu : 3 ≤ u) :
-    3 * 2 ^ e u ≤ u ^ 3 ∧ u ^ 3 < 8 * 2 ^ e u := by
-  let j := scale u
-  let b := 2 ^ j
-  let q := u / b
-  have hb : 0 < b := Nat.pow_pos (by decide)
-  have hlo : 3 * b ≤ u := (scale_spec u hu).1
-  have hhi : u < 6 * b := (scale_spec u hu).2
-  have qlo : 3 ≤ q := (Nat.le_div_iff_mul_le hb).mpr hlo
-  have qhi : q < 6 := (Nat.div_lt_iff_lt_mul hb).mpr hhi
-  have hq : q = 3 ∨ q = 4 ∨ q = 5 := by omega
-  have hq' : 3 * 2 ^ q ≤ q ^ 3 ∧ (q + 1) ^ 3 ≤ 8 * 2 ^ q := by
-    rcases hq with h | h | h <;> rw [h] <;> decide
-  have hpow : 2 ^ e u = 2 ^ q * b ^ 3 := by
-    have he : e u = 3 * j + q := e_formula u hu
-    rw [he, Nat.add_comm, Nat.pow_add, Nat.mul_comm 3 j, Nat.pow_mul]
-  have l : q * b ≤ u := Nat.div_mul_le_self u b
-  have r : u < (q + 1) * b :=
-    (Nat.div_lt_iff_lt_mul hb).mp (Nat.lt_succ_self q)
-  rw [hpow]
-  constructor
-  · calc
-      _ = 3 * 2 ^ q * b ^ 3 := (Nat.mul_assoc ..).symm
-      _ ≤ q ^ 3 * b ^ 3 := Nat.mul_le_mul_right _ hq'.1
-      _ = (q * b) ^ 3 := (Nat.mul_pow ..).symm
-      _ ≤ u ^ 3 := Nat.pow_le_pow_left l _
-  · calc
-      _ < ((q + 1) * b) ^ 3 := Nat.pow_lt_pow_left r (by decide)
-      _ = (q + 1) ^ 3 * b ^ 3 := Nat.mul_pow ..
-      _ ≤ 8 * 2 ^ q * b ^ 3 := Nat.mul_le_mul_right _ hq'.2
-      _ = _ := Nat.mul_assoc ..
 
 universe v
 
@@ -1483,41 +1356,15 @@ theorem root_odd (h : Recurrence eqp D C) (k : Nat) (hk : 1 ≤ k) :
     Nat.pow_add, Nat.pow_add]
   rfl
 
-theorem root_odd_bound (h : Recurrence eqp D C) (k : Nat) (hk : 1 ≤ k) :
-    C (2 * k + 1) ≤ 2 ^ (k + 1) := by
-  rw [root_odd h k hk]
-  exact Nat.pow_le_pow_right (by decide) (odd_bound k hk)
-
-theorem root_exponent (h : Recurrence eqp D C) (u : Nat) (hu : 2 ≤ u) :
+theorem root_exponent (h : Recurrence eqp D C) (u : Nat) (hu : 2 ≤ u := by omega) :
     C (2 * u - 1) = 2 ^ e u := by
   rw [show 2 * u - 1 = 2 * (u - 1) + 1 by omega, root_odd h (u - 1) (by omega),
       show u - 1 - 1 = u - 2 by omega]
   rfl
 
-theorem root_closed (h : Recurrence eqp D C) (u j : Nat)
-    (lo : 3 * 2 ^ j ≤ u) (hi : u < 6 * 2 ^ j) :
-    C (2 * u - 1) = 2 ^ (3 * j + u / 2 ^ j) := by
-  have hp : 0 < 2 ^ j := Nat.pow_pos (by decide)
-  rw [root_exponent h u (by omega), e_closed u j lo hi]
-
 theorem root_formula (h : Recurrence eqp D C) (u : Nat) (hu : 3 ≤ u) :
     C (2 * u - 1) = 2 ^ (3 * scale u + u / 2 ^ scale u) := by
-  rw [root_exponent h u (by omega), e_formula u hu]
-
-theorem root_cubic (h : Recurrence eqp D C) (u : Nat) (hu : 3 ≤ u) :
-    3 * C (2 * u - 1) ≤ u ^ 3 ∧ u ^ 3 < 8 * C (2 * u - 1) := by
-  rw [root_exponent h u (by omega)]
-  exact e_cubic u hu
-
-theorem reduce_counts (h : Recurrence eqp D C) :
-    (∀ s m, D s m = if eqp s then 2 ^ f m else 1) ∧
-    (∀ k, 2 ≤ k → C (2 * k) = 4) ∧
-    (∀ k, 1 ≤ k → C (2 * k + 1) = 2 ^ (2 + f (k - 1) + f k)) ∧
-    (∀ k, 1 ≤ k → C (2 * k + 1) ≤ 2 ^ (k + 1)) ∧
-    (∀ u j, 3 * 2 ^ j ≤ u → u < 6 * 2 ^ j →
-      C (2 * u - 1) = 2 ^ (3 * j + u / 2 ^ j)) ∧
-    (∀ u, 3 ≤ u → 3 * C (2 * u - 1) ≤ u ^ 3 ∧ u ^ 3 < 8 * C (2 * u - 1)) :=
-  ⟨descendant h, root_even h, root_odd h, root_odd_bound h, root_closed h, root_cubic h⟩
+  rw [root_exponent h u, e_formula u hu]
 
 theorem main_of_recurrence (h : Recurrence eqp D C) : ∀ n : Nat, 3 ≤ n →
     ((∃ k : Nat, n = k + k) → C n = 4) ∧
@@ -1571,35 +1418,6 @@ theorem totalRuns_list_eq {n : ℕ} (π : Equiv.Perm (Fin n)) :
   unfold totalRuns
   rw [Finset.sum_filter]
   simpa only [u, g, f, Finset.length_sort, word, subseq, turns_list_eq] using h
-
-theorem totalRuns_weighted {n : ℕ} (π : Equiv.Perm (Fin n)) :
-    totalRuns π = RCTurns.base n + RCTurns.weighted (word π) := by
-  rw [totalRuns_list_eq, RCTurns.totalRuns_eq_weighted, word_length]
-
-theorem mem_RC_iff {n : ℕ} (π : Equiv.Perm (Fin n)) :
-    π ∈ RC n ↔ ∀ τ : Equiv.Perm (Fin n),
-      RCTurns.weighted (word τ) ≤ RCTurns.weighted (word π) := by
-  classical
-  simp [RC, totalRuns_weighted]
-
-noncomputable def weightedRC (n : ℕ) : Finset (Equiv.Perm (Fin n)) := by
-  classical
-  exact Finset.univ.filter fun π => ∀ τ : Equiv.Perm (Fin n),
-    RCTurns.weighted (word τ) ≤ RCTurns.weighted (word π)
-
-theorem RC_eq_weighted (n : ℕ) : RC n = weightedRC n := by
-  classical
-  ext π
-  simp [weightedRC, mem_RC_iff]
-
-theorem catalogue_of_recurrence {σ : Type} {eqp : σ → Bool} {D : σ → ℕ → ℕ}
-    (h : RCCount.Recurrence eqp D (fun n => (weightedRC n).card)) :
-    ∀ n : ℕ, 3 ≤ n →
-    (Even n → (RC n).card = 4) ∧
-    (∀ k : ℕ, n = 2 * k + 1 → ∃ j : ℕ, j ≤ k + 1 ∧ (RC n).card = 2 ^ j) := by
-  intro n hn
-  rw [RC_eq_weighted]
-  exact RCCount.main_of_recurrence h n hn
 
 end OMA.S_opg_roller_coaster_permutations
 end
@@ -2170,8 +1988,8 @@ theorem peak_valley (h : Admissible t α β) (hz : Maximal t α β z) (hij : i <
   apply neg_of_gt h.1 hz hij
   linarith only [(peak_fields h hz.1 hi).1, (valley_fields h hz.1 hj).2, A_nonneg h]
 
-theorem valley_peak (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
-    (hi : Valley z i) (hj : Peak z j) : z i j = 1 := by
+theorem valley_peak (h : Admissible t α β) (hz : Maximal t α β z)
+    (hi : Valley z i) (hj : Peak z j) (hij : i < j := by decide) : z i j = 1 := by
   apply pos_of_lt h.1 hz hij
   linarith only [(valley_fields h hz.1 hi).1, (peak_fields h hz.1 hj).2, A_nonneg h]
 
@@ -2180,15 +1998,15 @@ theorem peak_terminal (h : Admissible t α β) (hz : Maximal t α β z) (hij : i
   exact neg_of_gt h.1 hz hij (lt_of_le_of_lt (terminal_Q h z hij hj).2 (peak_fields h hz.1 hi).1)
 
 theorem terminal_peak (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
-    (hi : Terminal i) (hj : Peak z j) : z i j = 1 := by
+    (hj : Peak z j) (hi : Terminal i := by unfold Terminal; decide) : z i j = 1 := by
   exact pos_of_lt h.1 hz hij (lt_of_le_of_lt (terminal_P h z hij hi).2 (peak_fields h hz.1 hj).2)
 
 theorem valley_terminal (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
-    (hi : Valley z i) (hj : Terminal j) : z i j = 1 := by
+    (hi : Valley z i) (hj : Terminal j := by unfold Terminal; decide) : z i j = 1 := by
   exact pos_of_lt h.1 hz hij (lt_of_lt_of_le (valley_fields h hz.1 hi).1 (terminal_Q h z hij hj).1)
 
 theorem terminal_valley (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
-    (hi : Terminal i) (hj : Valley z j) : z i j = -1 := by
+    (hj : Valley z j) (hi : Terminal i := by unfold Terminal; decide) : z i j = -1 := by
   exact neg_of_gt h.1 hz hij (lt_of_lt_of_le (valley_fields h hz.1 hj).2 (terminal_P h z hij hi).1)
 
 end RCEnergy
@@ -2332,10 +2150,10 @@ theorem Shape.layered {t α β : ℚ} {z : Sign n} (d : Shape n l r)
     (hp : HasPattern d.layout z) : Layered d.layout z := by
   refine ⟨fun i j => ⟨?_,?_⟩, fun i j => ⟨?_,?_⟩, fun i j => ⟨?_,?_⟩⟩
   · exact fun e => valley_terminal h hz e (hp.1 i) (d.mid_terminal j)
-  · exact fun e => terminal_valley h hz e (d.mid_terminal j) (hp.1 i)
-  · exact fun e => terminal_peak h hz e (d.mid_terminal i) (hp.2 j)
+  · exact fun e => terminal_valley h hz e (hp.1 i) (d.mid_terminal j)
+  · exact fun e => terminal_peak h hz e (hp.2 j) (d.mid_terminal i)
   · exact fun e => peak_terminal h hz e (hp.2 j) (d.mid_terminal i)
-  · exact fun e => valley_peak h hz e (hp.1 i) (hp.2 j)
+  · exact fun e => valley_peak h hz (hp.1 i) (hp.2 j) e
   · exact fun e => peak_valley h hz e (hp.2 j) (hp.1 i)
 
 theorem below_perm_iff {π : P n} {i j : Fin n} (h : i ≠ j) :
@@ -2429,9 +2247,6 @@ variable (L : Layout n l r) (e : Sign 2) (v : Sign l) (u : Sign r)
     blend L e v u (high L i) (high L j) = u i j := by
   simp [blend, slotSign, high]
 
-theorem blend_layered : Layered L (blend L e v u) := by
-  unfold Layered Below
-  simp
 end
 
 theorem blend_sign (d : Shape n l r) {e : Sign 2} {v : Sign l} {u : Sign r}
@@ -3205,11 +3020,6 @@ theorem peak_rising (h : Admissible t α β) (hz : Maximal t α β z) (hij : i <
   apply neg_of_gt h.1 hz hij
   linarith only [(peak_fields h hz.1 hi).1, (rising_fields h hz.1 hj).2, A_nonneg h]
 
-theorem rising_valley (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
-    (hi : Rising z i) (hj : Valley z j) : z i j = -1 := by
-  apply neg_of_gt h.1 hz hij
-  linarith only [(rising_fields h hz.1 hi).1, (valley_fields h hz.1 hj).2, A_nonneg h]
-
 theorem terminal_rising (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
     (hi : Terminal i) (hj : Rising z j) : z i j = -1 := by
   exact neg_of_gt h.1 hz hij (lt_of_lt_of_le (rising_fields h hz.1 hj).2 (terminal_P h z hij hi).1)
@@ -3217,11 +3027,6 @@ theorem terminal_rising (h : Admissible t α β) (hz : Maximal t α β z) (hij :
 theorem rising_terminal (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
     (hi : Rising z i) (hj : Terminal j) : z i j = -1 := by
   exact neg_of_gt h.1 hz hij (lt_of_le_of_lt (terminal_Q h z hij hj).2 (rising_fields h hz.1 hi).1)
-
-theorem valley_falling (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
-    (hi : Valley z i) (hj : Falling z j) : z i j = 1 := by
-  apply pos_of_lt h.1 hz hij
-  linarith only [(valley_fields h hz.1 hi).1, (falling_fields h hz.1 hj).2, A_nonneg h]
 
 theorem falling_peak (h : Admissible t α β) (hz : Maximal t α β z) (hij : i < j)
     (hi : Falling z i) (hj : Peak z j) : z i j = 1 := by
@@ -3370,26 +3175,6 @@ theorem pattern (d : Shape n l r) (hz : IsSign z) (ha : NoDefects z)
       · rw [if_pos (show a.val % 2 = 0 by omega), if_neg (by omega)]
     exact ⟨a, b, hl, hr, hsign, by change z i b = -1; rw [opposite hz ha hl hr, hsign]⟩
 
-theorem pattern_evenA {k : ℕ} {z : Sign (2 * k)} (hk : 2 ≤ k)
-    (hz : IsSign z) (ha : NoDefects z) (hf : first z (by omega) = -1) :
-    HasPattern (evenA k hk).layout z :=
-  pattern (evenA k hk) hz ha hf
-
-theorem pattern_evenB {k : ℕ} {z : Sign (2 * k)} (hk : 2 ≤ k)
-    (hz : IsSign z) (ha : NoDefects z) (hf : first z (by omega) = 1) :
-    HasPattern (evenB k hk).layout z :=
-  pattern (evenB k hk) hz ha hf
-
-theorem pattern_oddA {k : ℕ} {z : Sign (2 * k + 1)} (hk : 1 ≤ k)
-    (hz : IsSign z) (ha : NoDefects z) (hf : first z (by omega) = -1) :
-    HasPattern (oddA k hk).layout z :=
-  pattern (oddA k hk) hz ha hf
-
-theorem pattern_oddB {k : ℕ} {z : Sign (2 * k + 1)} (hk : 1 ≤ k)
-    (hz : IsSign z) (ha : NoDefects z) (hf : first z (by omega) = 1) :
-    HasPattern (oddB k hk).layout z :=
-  pattern (oddB k hk) hz ha hf
-
 theorem layered_first (d : Shape n l r) (hs : Layered d.layout z) :
     first z (by have := d.hn; omega) = if d.x = 1 then -1 else 1 := by
   have hn := d.hn
@@ -3419,22 +3204,6 @@ theorem layered_first (d : Shape n l r) (hs : Layered d.layout z) :
 theorem separated_first (d : Shape n l r) {π : RCRank.P n} (hs : Separated d.layout π) :
     first (ofPerm π) (by have := d.hn; omega) = if d.x = 1 then -1 else 1 :=
   layered_first d ((layered_perm_iff d.layout π).mpr hs)
-
-theorem disjoint {l' r' : ℕ} (d : Shape n l r) (e : Shape n l' r') (hne : d.x ≠ e.x)
-    {π : RCRank.P n} (hd : Separated d.layout π) (he : Separated e.layout π) : False := by
-  have h := (separated_first d hd).symm.trans (separated_first e he)
-  rcases d.hx with h₁ | h₁ <;> rcases e.hx with h₂ | h₂
-  all_goals first | omega | norm_num [h₁, h₂] at h
-
-theorem disjoint_even {k : ℕ} (hk : 2 ≤ k) {π : RCRank.P (2 * k)}
-    (ha : Separated (evenA k hk).layout π) (hb : Separated (evenB k hk).layout π) :
-    False :=
-  disjoint (evenA k hk) (evenB k hk) (show (1 : ℕ) ≠ 2 by decide) ha hb
-
-theorem disjoint_odd {k : ℕ} (hk : 1 ≤ k) {π : RCRank.P (2 * k + 1)}
-    (ha : Separated (oddA k hk).layout π) (hb : Separated (oddB k hk).layout π) :
-    False :=
-  disjoint (oddA k hk) (oddB k hk) (show (1 : ℕ) ≠ 2 by decide) ha hb
 
 end RCOrient
 end
@@ -3591,10 +3360,6 @@ theorem closed (h : Catalogue D C) (u : ℕ) (hu : 3 ≤ u) :
     C (2 * u - 1) = 2 ^ (3 * RCCount.scale u + u / 2 ^ RCCount.scale u) :=
   RCCount.root_formula h.recurrence u hu
 
-theorem cubic (h : Catalogue D C) (u : ℕ) (hu : 3 ≤ u) :
-    3 * C (2 * u - 1) ≤ u ^ 3 ∧ u ^ 3 < 8 * C (2 * u - 1) :=
-  RCCount.root_cubic h.recurrence u hu
-
 end Catalogue
 end RCSplit
 end
@@ -3747,10 +3512,6 @@ variable {t α β : ℚ} {n l r : ℕ}
 theorem H_two (t α β : ℚ) (z : Sign 2) :
     H t α β z = (β-α) * z 0 1 := by
   norm_num [H, Fin.sum_univ_two]
-
-theorem realizes_small (hn : n ≤ 1) (z : Sign n) : Agrees z (ofPerm 1) := by
-  intro i j hij
-  omega
 
 theorem maximal_small (hn : n ≤ 1) (t α β : ℚ) (π : RCRank.P n) :
     Maximal t α β (ofPerm π) := by
@@ -4453,7 +4214,7 @@ theorem state_admissible (d : State) :
   · rw [he]; exact (valid_field d.R_ge_two _).mp d.va
   · rw [he]; exact (valid_field d.R_ge_two _).mp d.vb
 
-theorem small (d : State) (hn : n ≤ 1) : D d n = 1 := by
+theorem small (d : State) (hn : n ≤ 1 := by decide) : D d n = 1 := by
   unfold D
   rw [W_eq_Opt ⟨1, RCEnd.maximal_small hn _ _ _ _⟩]
   exact RCEnd.small_card hn _ _ _
@@ -4496,8 +4257,8 @@ theorem root_fiber (ha : TopAlternation) (p : Shape n l r)
 
 theorem catalogue (h0 : TopAlternation) (h1 : ChildAlternation) :
     RCSplit.Catalogue D C where
-  empty d := small d (by decide)
-  singleton d := small d (by decide)
+  empty d := small d
+  singleton d := small d
   pair := pair
   even_child d k hk := even_count hk (state_admissible d) (state_discount d)
     (h1 d _ (by omega)) _ _ _ (child_fiber h1 d (evenA k hk))
@@ -5339,11 +5100,6 @@ def penalty (x y : ℚ) : ℚ := min (x*y) (min (γ*x) (γ*y))
 
 theorem gamma_pos : 0 < γ := by unfold γ; norm_num
 
-theorem pure_charge {X Y u v : ℚ} (hu : 0 ≤ u) (hv : 0 ≤ v)
-    (hl : γ ≤ X - u/2) (hr : γ ≤ Y - v/2) :
-    γ * (u+v) ≤ X*Y - (X-u)*(Y-v) := by
-  linarith only [mul_le_mul_of_nonneg_right hl hv, mul_le_mul_of_nonneg_right hr hu]
-
 theorem defect_charge {X Y u v : ℚ} (hu : 0 ≤ u) (hv : 0 ≤ v)
     (hx : u ≤ X) (hy : v ≤ Y) :
     penalty X Y ≤ (X-u)*(Y-v) + γ*(u+v) := by
@@ -5377,8 +5133,6 @@ structure Profile where
   hx : u ≤ X
   hy : v ≤ Y
 
-def Profile.canon (p : Profile) := p.X * p.Y
-def Profile.actual (p : Profile) := (p.X-p.u)*(p.Y-p.v)
 def Profile.shift (p : Profile) := p.u + p.v
 
 def Witness (x : ℚ) : Prop := ∃ m d g, Tail m d g ∧ x = series g m
@@ -5394,31 +5148,6 @@ theorem transfer (p r : Finset ι) (v : ι → Profile) (e : ι → ι → ℚ)
     (hr : ∀ j ∈ r, (v j).shift = ∑ i ∈ p, e i j) :
     ∑ i ∈ p, (v i).shift = ∑ j ∈ r, (v j).shift := by
   rw [Finset.sum_congr rfl hp, Finset.sum_congr rfl hr, Finset.sum_comm]
-
-theorem aggregate (p r : Finset ι) (v : ι → Profile) (e : ι → ι → ℚ)
-    (hp : ∀ i ∈ p, (v i).shift = ∑ j ∈ r, e i j)
-    (hr : ∀ j ∈ r, (v j).shift = ∑ i ∈ p, e i j)
-    (hw : ∀ i ∈ p, Witness ((v i).X - (v i).u / 2) ∧ Witness ((v i).Y - (v i).v / 2))
-    (x y : ι → ℚ)
-    (hb : ∀ i ∈ r, 0 ≤ x i ∧ 0 ≤ y i ∧ x i ≤ (v i).X ∧ y i ≤ (v i).Y) :
-    (∑ i ∈ p, (v i).actual) - (∑ j ∈ r, (v j).actual) ≤
-    (∑ i ∈ p, (v i).canon) - ∑ j ∈ r, penalty (x j) (y j) := by
-  have hl : γ * (∑ i ∈ p, (v i).shift) ≤
-      (∑ i ∈ p, (v i).canon) - (∑ i ∈ p, (v i).actual) := by
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    apply Finset.sum_le_sum
-    intro i hi
-    exact pure_charge (v i).hu (v i).hv (witness_bound (hw i hi).1) (witness_bound (hw i hi).2)
-  have hd : (∑ j ∈ r, penalty (x j) (y j)) ≤
-      (∑ j ∈ r, (v j).actual) + γ * (∑ j ∈ r, (v j).shift) := by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    apply Finset.sum_le_sum
-    intro j hj
-    obtain ⟨hx,hy,hh,hg⟩ := hb j hj
-    exact (penalty_mono hx hy hh hg).trans
-      (defect_charge (v j).hu (v j).hv (v j).hx (v j).hy)
-  rw [transfer p r v e hp hr] at hl
-  linarith only [hl,hd]
 
 end RCPenalty
 end
@@ -5444,9 +5173,6 @@ private def idx (i : Fin n) (k : ℕ) : Fin n := ⟨min k i.val, by omega⟩
 
 private theorem idx_val (i : Fin n) {k : ℕ} (hk : k ≤ i.val) :
     (idx i k).val = k := min_eq_left hk
-
-private theorem idx_self (i : Fin n) : idx i i.val = i := by
-  exact Fin.ext (idx_val i le_rfl)
 
 private def pref (f : Fin n → ℚ) (m : ℕ) : ℚ :=
   ∑ a : Fin n, if a.val < m then (1/2:ℚ)^(m-a.val-1) * f a else 0
@@ -5498,7 +5224,7 @@ private theorem peak_tail (hz : Maximal (1/2) 0 0 z) (hi : Peak z i) :
       z (idx i k) (idx i (k+1)) = -1 := hz.1 _ _ (by have := step k hk; omega)
   refine ⟨hpos,sg,?_,?_,?_,?_,?_,?_⟩
   · exact (avg_one (terminal_peak top_admissible hz (lt 0 hpos)
-      (.inl (idx_val i (Nat.zero_le _))) hi)).ge
+      hi (.inl (idx_val i (Nat.zero_le _))))).ge
   · obtain ⟨a,b,ha,_,hu,_⟩ := hi
     have he : idx i (i.val-1) = a := by
       apply Fin.ext
@@ -5510,8 +5236,8 @@ private theorem peak_tail (hz : Maximal (1/2) 0 0 z) (hi : Peak z i) :
     have ha := step k (by omega)
     have hb := step (k+1) hk
     rcases sg (k+1) hk with hv|hv
-    · exact (avg_one (valley_peak top_admissible hz (lt _ hk)
-        ⟨_,_,ha,hb,hu,hv⟩ hi)).ge
+    · exact (avg_one (valley_peak top_admissible hz
+        ⟨_,_,ha,hb,hu,hv⟩ hi (lt _ hk))).ge
     · exact (avg_one (falling_peak top_admissible hz (lt _ hk)
         ⟨_,_,ha,hb,hu,hv⟩ hi)).ge
   · intro k hk _ _
@@ -5769,12 +5495,6 @@ theorem pure_gain (hz : Maximal (1/2) 0 0 z) (hi : i ∈ pures z) :
   unfold pureScore
   rcases sign_cases z i with e|e <;> rw [e] at a b ⊢ <;> linarith only [a,b]
 
-theorem X_nonneg (hz : IsSign z) (j : Fin n) : 0 ≤ X z j :=
-  add_nonneg (abs_nonneg _) (Finset.sum_nonneg fun i _ => devR_nonneg hz i j)
-
-theorem Y_nonneg (hz : IsSign z) (j : Fin n) : 0 ≤ Y z j :=
-  add_nonneg (abs_nonneg _) (Finset.sum_nonneg fun i _ => devL_nonneg hz i j)
-
 theorem defect_product (hz : Maximal (1/2) 0 0 z) (hj : Defect z j) :
     P (1/2) 0 z j * Q (1/2) 0 z j = -(|P (1/2) 0 z j| * |Q (1/2) 0 z j|) := by
   have hn := A_nonneg top_admissible
@@ -5900,8 +5620,6 @@ def I (w : Nat) := (row w).iHi
 
 def M : Int := 33554432
 def D : Int := 7*M*M
-def unit : Int := D*1000000
-
 def rawPsi (w : Nat) (terminal : Bool) : Int :=
   let c : Int := if w%2 = 0 then 5 else if terminal then 1 else 4
   (2*M - c * ((2:Nat)^(25-w) : Nat)) / 3
@@ -5935,8 +5653,6 @@ def check (f : Nat → Bool) : Nat → Bool
   | 0 => true
   | n+1 => f (n+1) && check f n
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem at_check {n i : Nat} {f : Nat → Bool}
     (h : check f n = true) (hi : 1 ≤ i) (le : i ≤ n) : f i = true := by
   induction n with
@@ -5958,13 +5674,9 @@ def pairOk (x y : Nat) : Prop :=
   7920000*D ≤ L x + E x y + L y
 instance (x y : Nat) : Decidable (pairOk x y) := by unfold pairOk; infer_instance
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rows_done : check (fun w => decide (rowOk w)) 25 = true := by
   decide +kernel
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem pairs_done :
     check (fun a => check (fun b => decide (pairOk a b)) 25) 25 = true := by
   decide +kernel
@@ -5972,178 +5684,94 @@ theorem pairs_done :
 def triples (x : Nat) : Bool :=
   check (fun a => check (fun b => decide (80000*D ≤ gap2 a x b)) 25) 25
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri1 : triples 1 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri2 : triples 2 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri3 : triples 3 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri4 : triples 4 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri5 : triples 5 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri6 : triples 6 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri7 : triples 7 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri8 : triples 8 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri9 : triples 9 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri10 : triples 10 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri11 : triples 11 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri12 : triples 12 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri13 : triples 13 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri14 : triples 14 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri15 : triples 15 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri16 : triples 16 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri17 : triples 17 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri18 : triples 18 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri19 : triples 19 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri20 : triples 20 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri21 : triples 21 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri22 : triples 22 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri23 : triples 23 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri24 : triples 24 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem tri25 : triples 25 = true := by decide +kernel
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem triples_done : check triples 25 = true := by
   simp only [check, Bool.and_eq_true]
   exact ⟨tri25, tri24, tri23, tri22, tri21, tri20, tri19, tri18, tri17, tri16, tri15, tri14, tri13, tri12, tri11, tri10, tri9, tri8, tri7, tri6, tri5, tri4, tri3, tri2, tri1, by trivial⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_pos {w : Nat} (hw : 1 ≤ w) : 1 ≤ rep w := by
   unfold rep; split <;> omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_upper (w : Nat) : rep w ≤ 25 := by
   unfold rep; split <;> omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 @[simp] theorem rep_idem (w : Nat) : rep (rep w) = rep w := by
   unfold rep
   repeat' split
   all_goals omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_add_left (a b : Nat) : rep (rep a + b) = rep (a+b) := by
   unfold rep
   repeat' split
   all_goals omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_add_right (a b : Nat) : rep (a + rep b) = rep (a+b) := by
   rw [Nat.add_comm a (rep b), rep_add_left, Nat.add_comm]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_add_both (a b : Nat) : rep (rep a + rep b) = rep (a+b) := by
   rw [rep_add_left, rep_add_right]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_add_more (a b c : Nat) :
     rep (rep a + rep b + c) = rep (a+b+c) := by
   calc
     _ = rep (rep (rep a + rep b) + c) := (rep_add_left _ _).symm
     _ = _ := by rw [rep_add_both, rep_add_left]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_add_three (a b c : Nat) :
     rep (rep a + rep b + rep c) = rep (a+b+c) := by
   rw [rep_add_right, rep_add_more]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_add_four (a b c d : Nat) :
     rep (rep a + rep b + rep c + d) = rep (a+b+c+d) := by
   calc
     _ = rep (rep (rep a + rep b + rep c) + d) := (rep_add_left _ _).symm
     _ = _ := by rw [rep_add_three, rep_add_left]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_eq_two (w : Nat) : rep w = 2 ↔ w = 2 := by
   unfold rep; split <;> omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_ge_three (w : Nat) : 3 ≤ rep w ↔ 3 ≤ w := by
   unfold rep; split <;> omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_ge_four (w : Nat) : 4 ≤ rep w ↔ 4 ≤ w := by
   unfold rep; split <;> omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_ge_five (w : Nat) : 5 ≤ rep w ↔ 5 ≤ w := by
   unfold rep; split <;> omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem added_rep (x b : Nat) : added (rep x) (rep b) = added x b := by
   simp only [added, ge_iff_le, rep_eq_two, rep_ge_three]
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem row_cert (w : Nat) (hw : 1 ≤ w) : rowOk w := by
   have h : rowOk (rep w) := of_decide_eq_true
     (at_check rows_done (rep_pos hw) (rep_upper w))
   simpa only [rowOk, FLo, FHi, G, I, row, rep_idem, rep_ge_four, rep_ge_five] using h
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem pair_cert (x y : Nat) (hx : 1 ≤ x) (hy : 1 ≤ y) : pairOk x y := by
   have h₁ := at_check (n:=25) (i:=rep x)
     (f:=fun a => check (fun b => decide (pairOk a b)) 25)
@@ -6154,8 +5782,6 @@ theorem pair_cert (x y : Nat) (hx : 1 ≤ x) (hy : 1 ≤ y) : pairOk x y := by
   simpa only [pairOk, gap1, L, T, E, FLo, FHi, G, I, row, pi0, pi1,
     rep_idem, rep_add_both, rep_add_more] using h
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem gap2_bound (a x b : Nat) (ha : 1 ≤ a) (hx : 1 ≤ x) (hb : 1 ≤ b) :
     80000*D ≤ gap2 a x b := by
   have h := at_check (n:=25) (i:=rep x) (f:=triples)
@@ -6171,46 +5797,20 @@ theorem gap2_bound (a x b : Nat) (ha : 1 ≤ a) (hx : 1 ≤ x) (hb : 1 ≤ b) :
   simpa only [gap2, FLo, FHi, G, I, row, pi0, pi1, added_rep, rep_idem,
     rep_add_both, rep_add_three, rep_add_four] using out
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem gap1_bound (a b : Nat) (ha : 1 ≤ a) (hb : 1 ≤ b) :
     60000*D ≤ gap1 a b := (pair_cert a b ha hb).1
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem L_bound (a x : Nat) (ha : 1 ≤ a) (hx : 1 ≤ x) :
     L x ≤ T a x := (pair_cert a x ha hx).2.1
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem E_bound (x y : Nat) (hx : 1 ≤ x) (hy : 1 ≤ y) :
     2240000*D ≤ E x y := (pair_cert x y hx hy).2.2.1
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem LE_bound (x y : Nat) (hx : 1 ≤ x) (hy : 1 ≤ y) :
     4800000*D ≤ L x + E x y := (pair_cert x y hx hy).2.2.2.1
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem LEL_bound (x y : Nat) (hx : 1 ≤ x) (hy : 1 ≤ y) :
     7920000*D ≤ L x + E x y + L y := (pair_cert x y hx hy).2.2.2.2
-
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
-theorem checked_result :
-    (∀ w : Nat, 1 ≤ w → rowOk w) ∧
-    (∀ x y : Nat, 1 ≤ x → 1 ≤ y → pairOk x y) ∧
-    (∀ a x b : Nat, 1 ≤ a → 1 ≤ x → 1 ≤ b → 80000*D ≤ gap2 a x b) :=
-  ⟨row_cert, pair_cert, gap2_bound⟩
-
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
-theorem finite_result (a x b : Fin 25) :
-    rowOk (a.val+1) ∧ pairOk (x.val+1) (b.val+1) ∧
-    80000*D ≤ gap2 (a.val+1) (x.val+1) (b.val+1) :=
-  ⟨row_cert _ (by omega), pair_cert _ _ (by omega) (by omega),
-   gap2_bound _ _ _ (by omega) (by omega) (by omega)⟩
 
 end RCGap
 end
@@ -6240,29 +5840,24 @@ def solo (a b : ℕ) : ℚ := p (RCGap.pi1 a) (RCGap.pi1 b)
 def special (a x b : ℕ) : ℚ :=
   p (RCGap.pi1 a) (RCGap.pi0 x + RCGap.added x b)
 
-set_option maxHeartbeats 800000 in
 theorem g_cap {w : ℕ} (hw : 1 ≤ w) : gu w ≤ g₀ := by
   have h : (RCGap.G w : ℚ) ≤ 1600000 := by exact_mod_cast (RCGap.row_cert w hw).2.1
   unfold gu g₀; linarith
 
-set_option maxHeartbeats 800000 in
 theorem i_cap {w : ℕ} (hw : 1 ≤ w) : iu w ≤ i₀ := by
   have h : (RCGap.I w : ℚ) ≤ 4580000 := by exact_mod_cast (RCGap.row_cert w hw).2.2.1
   unfold iu i₀; linarith
 
-set_option maxHeartbeats 800000 in
 theorem fu_cap {w : ℕ} (hw : 4 ≤ w) : fu w ≤ -1304/1000 := by
   have h : (RCGap.FHi w : ℚ) ≤ -1304000 := by
     exact_mod_cast (RCGap.row_cert w (by omega)).2.2.2.1 hw
   unfold fu; linarith
 
-set_option maxHeartbeats 800000 in
 theorem fl_cap {w : ℕ} (hw : 5 ≤ w) : -1692/1000 ≤ fl w := by
   have h : (-1692000:ℚ) ≤ RCGap.FLo w := by
     exact_mod_cast (RCGap.row_cert w (by omega)).2.2.2.2 hw
   unfold fl; linarith
 
-set_option maxHeartbeats 800000 in
 theorem one_check {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     30/1000 ≤ base + fl (a+b+1) - fu (a+b)/2 + solo a b - (gu a+gu b)/2 := by
   have h : 60000*(RCGap.D : ℚ) ≤ RCGap.gap1 a b := by
@@ -6272,7 +5867,6 @@ theorem one_check {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
   norm_num [RCGap.D, RCGap.M] at h ⊢
   linarith
 
-set_option maxHeartbeats 800000 in
 theorem two_check {a x b : ℕ} (ha : 1 ≤ a) (hx : 1 ≤ x) (hb : 1 ≤ b) :
     20/1000 ≤ 2*base + fl (a+x+b+2) - fu (a+x+b)/4 + special a x b + special b x a
       - (gu a+gu b)/2 - (gu (a+x) + gu (b+x) + iu x)/4 := by
@@ -6283,7 +5877,6 @@ theorem two_check {a x b : ℕ} (ha : 1 ≤ a) (hx : 1 ≤ x) (hb : 1 ≤ b) :
   norm_num [RCGap.D, RCGap.M] at h ⊢
   linarith
 
-set_option maxHeartbeats 800000 in
 theorem terminal_check {a x : ℕ} (ha : 1 ≤ a) (hx : 1 ≤ x) :
     l x ≤ terminal a x + B x + C a x := by
   have h : (RCGap.L x : ℚ) ≤ RCGap.T a x := by
@@ -6293,7 +5886,6 @@ theorem terminal_check {a x : ℕ} (ha : 1 ≤ a) (hx : 1 ≤ x) :
   norm_num [RCGap.D, RCGap.M] at h ⊢
   linarith
 
-set_option maxHeartbeats 800000 in
 theorem edge_check {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y) :
     28/100 ≤ edge x y ∧ 60/100 ≤ l x + edge x y ∧
     99/100 ≤ l x + edge x y + l y := by
@@ -6308,7 +5900,6 @@ theorem edge_check {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y) :
   norm_num [RCGap.D, RCGap.M] at h₁ h₂ h₃ ⊢
   exact ⟨by linarith, by linarith, by linarith⟩
 
-set_option maxHeartbeats 800000 in
 theorem edge_symm (x y : ℕ) : edge x y = edge y x := by
   have hp : inner x y = inner y x := by
     unfold inner p RCGap.P
@@ -6344,21 +5935,17 @@ structure Charges (r : ℕ) (w : ℕ → ℕ) (z : ℕ → ℚ) : Prop where
   right : 3 ≤ r → terminal (w r) (w (r-1)) ≤ z (r-1)
   middle : ∀ i, i+2 < r → inner (w (i+1)) (w (i+2)) ≤ z (i+1)
 
-set_option maxHeartbeats 800000 in
 theorem size_ge {w : ℕ → ℕ} (hw : ∀ i, 1 ≤ w i) (i n : ℕ) : n ≤ size w i n := by
   unfold size
   simpa using (sum_le_sum (s:=range n) (f:=fun _ => (1:ℕ)) (g:=fun j => w (i+j))
     (fun j _ => hw (i+j)))
 
-set_option maxHeartbeats 800000 in
 @[simp] theorem size_one (w : ℕ → ℕ) (i : ℕ) : size w i 1 = w i := by
   simp [size]
 
-set_option maxHeartbeats 800000 in
 @[simp] theorem size_two (w : ℕ → ℕ) (i : ℕ) : size w i 2 = w i + w (i+1) := by
   simp [size, sum_range_succ]
 
-set_option maxHeartbeats 800000 in
 theorem geo (r : ℕ) : (∑ i ∈ range r, q^(i+1)) = 1-q^r := by
   induction r with
   | zero => simp
@@ -6369,7 +5956,6 @@ theorem geo (r : ℕ) : (∑ i ∈ range r, q^(i+1)) = 1-q^r := by
 
 def intMass (r d : ℕ) : ℚ := q^(d+2) * ↑(r-1-d)
 
-set_option maxHeartbeats 800000 in
 theorem int_mass (r : ℕ) :
     (∑ d ∈ range (r-1), intMass r d) = (r:ℚ)/2 - 1 + q^r := by
   cases r with
@@ -6396,10 +5982,9 @@ theorem int_mass (r : ℕ) :
       unfold q
       ring
 
-set_option maxHeartbeats 800000 in
-theorem two_savings {f g : ℕ → ℚ} {n : ℕ} (hn : 2 ≤ n)
+theorem two_savings {f g : ℕ → ℚ} {n : ℕ}
     (h : ∀ i, i < n → f i ≤ g i) (a b : ℚ)
-    (ha : a + f 0 ≤ g 0) (hb : b + f 1 ≤ g 1) :
+    (ha : a + f 0 ≤ g 0) (hb : b + f 1 ≤ g 1) (hn : 2 ≤ n := by omega) :
     a+b + (∑ i ∈ range n, f i) ≤ ∑ i ∈ range n, g i := by
   obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le hn
   subst n
@@ -6413,7 +5998,6 @@ theorem two_savings {f g : ℕ → ℚ} {n : ℕ} (hn : 2 ≤ n)
 
 variable {w : ℕ → ℕ} {lam : ℚ} {F G I z : ℕ → ℚ} {r : ℕ}
 
-set_option maxHeartbeats 800000 in
 theorem end_bound (hw : ∀ i, 1 ≤ w i) (hr : 3 ≤ r) (env : Envelope lam F G I) :
     C (w 0) (w 1) + C (w r) (w (r-1)) + (∑ i ∈ range r, ends w G r i)
     ≤ 2*g₀*(1-q^r) := by
@@ -6438,14 +6022,13 @@ theorem end_bound (hw : ∀ i, 1 ≤ w i) (hr : 3 ≤ r) (env : Envelope lam F G
     rw [Nat.add_comm (w (r-1)) (w r)]
     linarith [env.gHi (w 0 + w 1) (by have := hw 0; omega),
       env.gHi (w r + w (r-1)) (by have := hw r; omega)]
-  have h := two_savings (by omega) hm a b ha hb
+  have h := two_savings hm a b ha hb
   unfold g at h
   rw [← sum_mul, geo] at h
   unfold a b f at h
   unfold C
   linarith only [h]
 
-set_option maxHeartbeats 800000 in
 theorem cost_bound {n : ℕ} (v : ℕ → ℕ) (h : ∀ i, I (v i) ≤ iu (v i)) :
     (∑ i ∈ range n, B (v i)) + (1/8) * (∑ i ∈ range n, I (v i)) ≤
       (1/8) * (n:ℚ) * i₀ := by
@@ -6458,7 +6041,6 @@ theorem cost_bound {n : ℕ} (v : ℕ → ℕ) (h : ∀ i, I (v i) ≤ iu (v i))
       linarith [h i]
     _ = _ := by simp; ring
 
-set_option maxHeartbeats 800000 in
 theorem inside_bound (hw : ∀ i, 1 ≤ w i) (hr : 3 ≤ r) (env : Envelope lam F G I) :
     2*(∑ i ∈ range (r-1), B (w (i+1))) +
       (∑ i ∈ range (r-2), B (w (i+1) + w (i+2))) +
@@ -6490,12 +6072,11 @@ theorem inside_bound (hw : ∀ i, 1 ≤ w i) (hr : 3 ≤ r) (env : Envelope lam 
       (fun i => env.iHi _ (by have := hw (i+1); omega))
     simp only [b, f, g, Nat.reduceAdd, inside, intMass, q, size_two, Nat.sub_sub]
     linarith only [h]
-  have h := two_savings (by omega) hm a b ha hb
+  have h := two_savings hm a b ha hb
   unfold g at h
   rw [← sum_mul, int_mass] at h
   exact h
 
-set_option maxHeartbeats 800000 in
 theorem chain (v : ℕ → ℕ) (hv : ∀ i, 1 ≤ v i) (n : ℕ) :
     98/100 + 22/100*(n:ℚ) ≤ l (v 0) + l (v (n+1)) +
       ∑ i ∈ range (n+1), edge (v i) (v (i+1)) := by
@@ -6518,7 +6099,6 @@ theorem chain (v : ℕ → ℕ) (hv : ∀ i, 1 ≤ v i) (n : ℕ) :
     rw [sum_range_succ, sum_range_succ' e n, Nat.cast_add, Nat.cast_one]
     linarith only [h₁, h₂, hm, Nat.cast_nonneg (α:=ℚ) n]
 
-set_option maxHeartbeats 800000 in
 theorem path_bound (hw : ∀ i, 1 ≤ w i) (n : ℕ) (hz : Charges (n+3) w z) :
     98/100 + 22/100*(n:ℚ) ≤
     (∑ i ∈ range (n+3), z i) + C (w 0) (w 1) + C (w (n+3)) (w (n+2)) +
@@ -6545,7 +6125,6 @@ theorem path_bound (hw : ∀ i, 1 ≤ w i) (n : ℕ) (hz : Charges (n+3) w z) :
   rw [show n+3-1 = n+2 by omega] at hr
   linarith only [hl, hr, hm, h, h₁, h₂]
 
-set_option maxHeartbeats 800000 in
 theorem many_positive (hw : ∀ i, 1 ≤ w i) (n : ℕ)
     (env : Envelope lam F G I) (hz : Charges (n+3) w z) :
     0 < gain w (n+3) lam F G I z := by
@@ -6576,7 +6155,6 @@ theorem many_positive (hw : ∀ i, 1 ≤ w i) (n : ℕ)
   push_cast at hs hi ⊢
   linarith only [hlo, hh, ht, hs, he, hi, hp, Nat.cast_nonneg (α:=ℚ) n]
 
-set_option maxHeartbeats 800000 in
 theorem one_positive (hw : ∀ i, 1 ≤ w i)
     (env : Envelope lam F G I) (hz : Charges 1 w z) :
     0 < gain w 1 lam F G I z := by
@@ -6587,7 +6165,6 @@ theorem one_positive (hw : ∀ i, 1 ≤ w i)
   norm_num [gain, ends, q, size, sum_range_succ]
   linarith only [h, hu, hl, env.gHi _ (hw 0), env.gHi _ (hw 1), hz.one rfl, env.slope]
 
-set_option maxHeartbeats 800000 in
 theorem two_positive (hw : ∀ i, 1 ≤ w i)
     (env : Envelope lam F G I) (hz : Charges 2 w z) :
     0 < gain w 2 lam F G I z := by
@@ -6603,7 +6180,6 @@ theorem two_positive (hw : ∀ i, 1 ≤ w i)
   linarith only [h, hu, hl, hg, hg', env.gHi _ (hw 0), env.gHi _ (hw 2),
     env.iHi _ (hw 1), hz.twoL rfl, hz.twoR rfl, env.slope]
 
-set_option maxHeartbeats 800000 in
 theorem gain_positive (hw : ∀ i, 1 ≤ w i) (hr : 1 ≤ r)
     (env : Envelope lam F G I) (hz : Charges r w z) :
     0 < gain w r lam F G I z := by
@@ -6628,7 +6204,6 @@ def psi (w : ℕ) (terminalSide : Bool) : ℚ :=
 def c (w : ℕ) (terminalSide : Bool) : ℤ :=
   if w%2 = 0 then 5 else if terminalSide then 1 else 4
 
-set_option maxHeartbeats 500000 in
 theorem odd_mass (n : ℕ) :
     (∑ j ∈ range n, q^(2*j+1)) = 2/3*(1 - q^(2*n)) := by
   induction n with
@@ -6639,7 +6214,6 @@ theorem odd_mass (n : ℕ) :
     unfold q
     ring
 
-set_option maxHeartbeats 500000 in
 theorem psi_eq {w : ℕ} (hw : 1 ≤ w) (e : Bool) :
     psi w e = (2 - (c w e : ℚ)*q^w)/3 := by
   unfold psi c
@@ -6655,14 +6229,12 @@ theorem psi_eq {w : ℕ} (hw : 1 ≤ w) (e : Bool) :
     rw [if_neg he, ht]
     cases e <;> norm_num [he, q] <;> ring
 
-set_option maxHeartbeats 500000 in
 theorem psi_nonneg (w : ℕ) (e : Bool) : 0 ≤ psi w e := by
   unfold psi q
   apply add_nonneg
   · exact sum_nonneg (fun i _ => by positivity)
   · split <;> positivity
 
-set_option maxHeartbeats 500000 in
 theorem psi_rep {w : ℕ} (hw : 1 ≤ w) (e : Bool) :
     psi (RCGap.rep w) e ≤ psi w e := by
   have hc : c (RCGap.rep w) e = c w e := by
@@ -6681,11 +6253,9 @@ private def ExactAtom (w : ℕ) (e : Bool) : Prop :=
 private instance (w : ℕ) (e : Bool) : Decidable (ExactAtom w e) := by
   unfold ExactAtom; infer_instance
 
-set_option maxHeartbeats 500000 in
 private theorem atoms_done : RCGap.check (fun w => decide
     (ExactAtom w true ∧ ExactAtom w false)) 25 = true := by decide +kernel
 
-set_option maxHeartbeats 500000 in
 theorem psi_exact {w : ℕ} (hw : 1 ≤ w) (hw' : w ≤ 25) (e : Bool) :
     (RCGap.rawPsi w e : ℚ) / RCGap.M = psi w e := by
   have ht : ExactAtom w true ∧ ExactAtom w false :=
@@ -6705,7 +6275,6 @@ theorem psi_exact {w : ℕ} (hw : 1 ≤ w) (hw' : w ≤ 25) (e : Bool) :
 
 def penalty (x y : ℚ) : ℚ := min (x*y) (4/7*min x y)
 
-set_option maxHeartbeats 500000 in
 theorem p_eq (a b : ℤ) :
     p a b = penalty ((a:ℚ)/RCGap.M) ((b:ℚ)/RCGap.M) := by
   unfold p penalty RCGap.P
@@ -6716,18 +6285,15 @@ theorem p_eq (a b : ℤ) :
       min_div_div_right (by norm_num : (0:ℚ) ≤ 33554432)]
   congr 1 <;> ring
 
-set_option maxHeartbeats 500000 in
 theorem penalty_mono {x y x' y' : ℚ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h₁ : x ≤ x') (h₂ : y ≤ y') : penalty x y ≤ penalty x' y' :=
   min_le_min (mul_le_mul h₁ h₂ hy (hx.trans h₁))
     (mul_le_mul_of_nonneg_left (min_le_min h₁ h₂) (by norm_num))
 
-set_option maxHeartbeats 500000 in
 theorem capped {w : ℕ} (hw : 1 ≤ w) (e : Bool) :
     (RCGap.rawPsi (RCGap.rep w) e : ℚ)/RCGap.M = psi (RCGap.rep w) e :=
   psi_exact (RCGap.rep_pos hw) (RCGap.rep_upper w) e
 
-set_option maxHeartbeats 500000 in
 theorem p_le {a x : ℕ} (ha : 1 ≤ a) (hx : 1 ≤ x) (e f : Bool) :
     p (RCGap.rawPsi (RCGap.rep a) e) (RCGap.rawPsi (RCGap.rep x) f)
       ≤ penalty (psi a e) (psi x f) := by
@@ -6736,7 +6302,6 @@ theorem p_le {a x : ℕ} (ha : 1 ≤ a) (hx : 1 ≤ x) (e f : Bool) :
 
 def bonus (x b : ℕ) : ℚ := if x = 2 ∧ b ≥ 3 then 1/16 else 0
 
-set_option maxHeartbeats 500000 in
 theorem special_le {a x b : ℕ} (ha : 1 ≤ a) (hx : 1 ≤ x) :
     special a x b ≤ penalty (psi a true) (psi x false + bonus x b) := by
   have hu : (RCGap.added x b : ℚ) / RCGap.M = bonus x b := by
@@ -6748,7 +6313,6 @@ theorem special_le {a x b : ℕ} (ha : 1 ≤ a) (hx : 1 ≤ x) :
   exact penalty_mono (psi_nonneg _ _) (add_nonneg (psi_nonneg _ _) hu')
     (psi_rep ha _) (add_le_add_left (psi_rep hx _) _)
 
-set_option maxHeartbeats 500000 in
 theorem penalty_symm (x y : ℚ) : penalty x y = penalty y x := by
   unfold penalty; rw [mul_comm x y, min_comm x y]
 
@@ -6758,7 +6322,6 @@ def charge (w : ℕ → ℕ) (r i : ℕ) : ℚ :=
     (psi (w (i+1)) (decide (i+1 = r)) +
     if r = 2 ∧ i = 0 then bonus (w 1) (w 2) else 0)
 
-set_option maxHeartbeats 500000 in
 theorem charges_of_profile {w : ℕ → ℕ} {z : ℕ → ℚ} {r : ℕ}
     (hw : ∀ i, 1 ≤ w i) (hz : ∀ i, i < r → charge w r i ≤ z i) :
     Charges r w z := by
@@ -6791,14 +6354,12 @@ theorem charges_of_profile {w : ℕ → ℕ} {z : ℕ → ℚ} {r : ℕ}
     simp [charge, show r ≠ 2 by omega, show i+1+1 ≠ r by omega] at h
     exact (p_le (hw (i+1)) (hw (i+2)) false false).trans h
 
-set_option maxHeartbeats 500000 in
 theorem actual_gain_positive {w : ℕ → ℕ} {r : ℕ} {lam : ℚ} {F G I z : ℕ → ℚ}
     (hw : ∀ i, 1 ≤ w i) (hr : 1 ≤ r)
     (env : Envelope lam F G I) (hz : ∀ i, i < r → charge w r i ≤ z i) :
     0 < gain w r lam F G I z :=
   gain_positive hw hr env (charges_of_profile hw hz)
 
-set_option maxHeartbeats 500000 in
 theorem profile_gain_positive {w : ℕ → ℕ} {r : ℕ} {lam : ℚ} {F G I : ℕ → ℚ}
     (hw : ∀ i, 1 ≤ w i) (hr : 1 ≤ r) (env : Envelope lam F G I) :
     0 < gain w r lam F G I (charge w r) :=
@@ -6820,11 +6381,9 @@ variable {n : ℕ} {z : Sign n} {j : Fin n} {w b : ℕ}
 
 def back (j : Fin n) (k : ℕ) : Fin n := ⟨j.val-k-1, by omega⟩
 
-set_option maxHeartbeats 500000 in
 private theorem back_lt {k : ℕ} (hk : k < j.val) : back j k < j := by
   simp only [Fin.lt_def,back]; omega
 
-set_option maxHeartbeats 500000 in
 private theorem sum_back (j : Fin n) (f : Fin n → ℚ) :
     (∑ k ∈ range j.val, f (back j k)) = ∑ a : Fin n, if a < j then f a else 0 := by
   rw [← sum_filter]
@@ -6840,7 +6399,6 @@ private theorem sum_back (j : Fin n) (f : Fin n → ℚ) :
     exact ⟨j.val-a.val-1, mem_range.mpr (by omega), by apply Fin.ext; simp only [back]; omega⟩
   · intro _ _; rfl
 
-set_option maxHeartbeats 500000 in
 private theorem sum_geom (m : ℕ) : (∑ k ∈ range m, q^k) = 2*(1-q^m) := by
   induction m with
   | zero => simp
@@ -6850,7 +6408,6 @@ private def credit (z : Sign n) (j : Fin n) (s : ℚ) (k : ℕ) : ℚ :=
   q^k*(1+s*z (back j k) j) +
     if back j k ∈ pures z then devR z (back j k) j else 0
 
-set_option maxHeartbeats 500000 in
 private theorem sum_credit (z : Sign n) (j : Fin n) {s : ℚ} (hs : s=1 ∨ s= -1) :
     (∑ k ∈ range j.val, credit z j s k) ≤ 2*(1-q^j.val) + X z j := by
   have hP : (∑ k ∈ range j.val, q^k * z (back j k) j) = P (1/2) 0 z j := by
@@ -6879,7 +6436,6 @@ private theorem sum_credit (z : Sign n) (j : Fin n) {s : ℚ} (hs : s=1 ∨ s= -
   simp only [X, credit, hc, sum_add_distrib, ← Finset.mul_sum, hP, hD, sum_geom]
   linarith only [hsg]
 
-set_option maxHeartbeats 500000 in
 private theorem credit_nonneg (hz : IsSign z) {s : ℚ} (hs : s = 1 ∨ s = -1)
     {k : ℕ} (hk : k < j.val) : 0 ≤ credit z j s k := by
   unfold credit
@@ -6890,7 +6446,6 @@ private theorem credit_nonneg (hz : IsSign z) {s : ℚ} (hs : s = 1 ∨ s = -1)
     · exact devR_nonneg hz _ _
     · exact le_rfl
 
-set_option maxHeartbeats 500000 in
 private theorem credit_near (hz : IsSign z) (hj : 0 < j.val) :
     2 ≤ credit z j (z (back j 0) j) 0 := by
   unfold credit
@@ -6902,7 +6457,6 @@ private theorem credit_near (hz : IsSign z) (hj : 0 < j.val) :
   · exact devR_nonneg hz _ _
   · exact le_rfl
 
-set_option maxHeartbeats 500000 in
 private theorem credit_fav {s : ℚ} {k : ℕ} (hk : k+1 < j.val)
     (hp : back j (k+1) ∈ pures z) (he : pureSign z (back j (k+1)) = -s) :
     q^k ≤ credit z j s (k+1) := by
@@ -6916,10 +6470,8 @@ private theorem credit_fav {s : ℚ} {k : ℕ} (hk : k+1 < j.val)
 private def edge (z : Sign n) (j : Fin n) (k : ℕ) : ℚ :=
   z (back j k) ⟨j.val-k, by omega⟩
 
-set_option maxHeartbeats 500000 in
 private theorem edge_zero (z : Sign n) (j : Fin n) : edge z j 0 = z (back j 0) j := rfl
 
-set_option maxHeartbeats 500000 in
 private theorem edge_pair {a d : Fin n} {k : ℕ}
     (h₁ : (back j k).val = a.val+1) (h₂ : d.val = (back j k).val+1) :
     back j (k+1) = a ∧ (⟨j.val-(k+1), by omega⟩ : Fin n) = back j k ∧
@@ -6928,7 +6480,6 @@ private theorem edge_pair {a d : Fin n} {k : ℕ}
   have t : (back j k).val = j.val-k-1 := rfl
   omega
 
-set_option maxHeartbeats 500000 in
 private theorem pure_edges {k : ℕ} (hp : back j k ∈ pures z) :
     edge z j (k+1) = -edge z j k ∧ pureSign z (back j k) = -edge z j k := by
   rcases (mem_filter.mp hp).2 with h|h
@@ -6941,7 +6492,6 @@ private theorem pure_edges {k : ℕ} (hp : back j k ∈ pures z) :
     obtain ⟨u,v,w⟩ := edge_pair ha hd
     simp only [edge,u,v,w,hl,hr]; norm_num
 
-set_option maxHeartbeats 500000 in
 private theorem defect_edges {k : ℕ} (hd : Defect z (back j k)) :
     edge z j (k+1) = edge z j k := by
   rcases hd with ⟨a,d,ha,hd,hl,hr⟩|⟨a,d,ha,hd,hl,hr⟩
@@ -6959,7 +6509,6 @@ structure LeftGap (z : Sign n) (j : Fin n) (w : ℕ) (e : Bool) (b : ℕ) : Prop
 
 variable {e : Bool}
 
-set_option maxHeartbeats 500000 in
 private theorem local_edge (h : LeftGap z j w e b) {k : ℕ} (hk : k ≤ w) :
     edge z j k = if k % 2 = 0 then edge z j 0 else -edge z j 0 := by
   induction k with
@@ -6968,14 +6517,12 @@ private theorem local_edge (h : LeftGap z j w e b) {k : ℕ} (hk : k ≤ w) :
     rw [(pure_edges (h.near _ hk)).1, ih (by omega)]
     split <;> split <;> first | omega | ring
 
-set_option maxHeartbeats 500000 in
 private theorem sum_extend {m m' N : ℕ} {c : ℕ → ℚ}
-    (hc : ∀ k, k < N → 0 ≤ c k) (h : m ≤ m') (h' : m' ≤ N) :
+    (hc : ∀ k, k < N → 0 ≤ c k) (h' : m' ≤ N := by omega) (h : m ≤ m' := by omega) :
     ∑ k ∈ range m, c k ≤ ∑ k ∈ range m', c k :=
   sum_le_sum_of_subset_of_nonneg (range_mono h)
     (fun k hk _ => hc k ((mem_range.mp hk).trans_le h'))
 
-set_option maxHeartbeats 500000 in
 private theorem sum_base {m N : ℕ} {c : ℕ → ℚ}
     (hc : ∀ k, k < N → 0 ≤ c k) (h₀ : 2 ≤ c 0)
     (hg : ∀ a, a < m → q^(2*a+1) ≤ c (2*a+2)) (hm : 2*m+1 ≤ N) :
@@ -6988,7 +6535,6 @@ private theorem sum_base {m N : ℕ} {c : ℕ → ℚ}
       sum_range_succ c, sum_range_succ c]
     linarith only [hh,hc (2*m+1) (by omega),hg m (by omega)]
 
-set_option maxHeartbeats 500000 in
 theorem LeftGap.bound (h : LeftGap z j w e b) (hz : IsSign z) :
     psi w e + bonus w b ≤ X z j := by
   let s := z (back j 0) j
@@ -7017,7 +6563,7 @@ theorem LeftGap.bound (h : LeftGap z j w e b) (hz : IsSign z) :
     obtain ⟨het,hb'⟩ := h.terminal rfl
     have ht : 2*q^j.val = q^w := by rw [het,pow_succ]; unfold q; ring
     rw [if_pos (Or.inr rfl),if_neg (by omega)]
-    have hx := hbase.trans (sum_extend hc (m':=j.val) (by omega) le_rfl)
+    have hx := hbase.trans (sum_extend hc (m':=j.val) le_rfl)
     unfold m at hx
     linarith only [hx, hsum, ht]
   | false =>
@@ -7029,7 +6575,7 @@ theorem LeftGap.bound (h : LeftGap z j w e b) (hz : IsSign z) :
       have hf : q^w ≤ c (w+1) := by
         apply credit_fav hfar hp
         rw [(pure_edges hp).2,hew]
-      have hx := hbase.trans (sum_extend hc (m':=w+1) (by omega) (by omega))
+      have hx := hbase.trans (sum_extend hc (m':=w+1))
       have hx' : 2 + (∑ a ∈ range m, q^(2*a+1)) + q^w ≤ ∑ k ∈ range (w+2), c k := by
         rw [sum_range_succ]
         exact add_le_add hx hf
@@ -7042,22 +6588,21 @@ theorem LeftGap.bound (h : LeftGap z j w e b) (hz : IsSign z) :
           subst w
           rw [(pure_edges hp5).2, (pure_edges hp4).1, (pure_edges hp).1, hew]
           ring
-        have hx5 := hx'.trans (sum_extend hc (m':=5) (by omega) (by omega))
-        have hx6 := sum_extend hc (m:=6) (m':=j.val) (by omega) le_rfl
+        have hx5 := hx'.trans (sum_extend hc (m':=5))
+        have hx6 := sum_extend hc (m:=6) (m':=j.val) le_rfl
         rw [sum_range_succ c 5] at hx6
         norm_num [q] at hf5
         unfold m at hx5
         linarith only [hx5,hx6,hsum,hf5,hnon]
       next =>
-        have hxf := hx'.trans (sum_extend hc (m':=j.val) (by omega) le_rfl)
+        have hxf := hx'.trans (sum_extend hc (m':=j.val) le_rfl)
         unfold m at hxf
         linarith only [hxf,hsum,hnon]
     · rw [if_neg (by simp [hwe]), if_neg (by omega)]
-      have hx := hbase.trans (sum_extend hc (m':=j.val) (by omega) le_rfl)
+      have hx := hbase.trans (sum_extend hc (m':=j.val) le_rfl)
       unfold m at hx
       linarith only [hx,hsum,hnon]
 
-set_option maxHeartbeats 500000 in
 theorem rev_pure_iff (z : Sign n) (i : Fin n) : i.rev ∈ pures (rev z) ↔ i ∈ pures z := by
   simp only [pures,mem_filter,mem_univ,true_and]
   constructor
@@ -7066,13 +6611,11 @@ theorem rev_pure_iff (z : Sign n) (i : Fin n) : i.rev ∈ pures (rev z) ↔ i �
     · exact .inr (by simpa [rev_twice] using rev_valley hv)
   · exact fun h => h.imp rev_peak rev_valley
 
-set_option maxHeartbeats 500000 in
 theorem rev_pureSign {i : Fin n} (h : i ∈ pures z) : pureSign (rev z) i.rev = pureSign z i := by
   rcases (mem_filter.mp h).2 with hp|hv
   · rw [sign_peak hp,sign_peak (rev_peak hp)]
   · rw [sign_valley hv,sign_valley (rev_valley hv)]
 
-set_option maxHeartbeats 500000 in
 theorem rev_X (z : Sign n) (j : Fin n) : X (rev z) j.rev = Y z j := by
   have hrefl (f : Fin n → ℚ) : (∑ a, f a) = ∑ a : Fin n, f a.rev :=
     (Equiv.sum_comp Fin.revPerm f).symm
@@ -7112,7 +6655,6 @@ def Fixed (f : Cut → ℚ) (i : ℕ) : Prop :=
 
 variable {f g : Cut → ℚ}
 
-set_option maxHeartbeats 700000 in
 theorem compare {r : ℕ} (hf : Multi f) (hg : Multi g)
     (h : ∀ x, Corner r x → f x ≤ g x) : f fair ≤ g fair := by
   have step (k : ℕ) (hk : k ≤ r) (x : Cut)
@@ -7144,11 +6686,9 @@ theorem compare {r : ℕ} (hf : Multi f) (hg : Multi g)
       linarith only [e, e', endpoints 0 (.inl rfl), endpoints 1 (.inr rfl)]
   exact step r le_rfl fair (fun _ _ => rfl) (fun i h₁ h₂ => by omega)
 
-set_option maxHeartbeats 700000 in
 theorem const_multi (a : ℚ) : Multi (fun _ => a) := by
   intro x i; ring
 
-set_option maxHeartbeats 700000 in
 theorem coord_multi (j : ℕ) : Multi (fun x => x j) := by
   intro x i
   by_cases he : j = i
@@ -7156,15 +6696,12 @@ theorem coord_multi (j : ℕ) : Multi (fun x => x j) := by
   · simp only [Function.update_of_ne he]
     ring
 
-set_option maxHeartbeats 700000 in
 theorem Multi.add (hf : Multi f) (hg : Multi g) : Multi (fun x => f x + g x) := by
   intro x i; simp only; rw [hf x i, hg x i]; ring
 
-set_option maxHeartbeats 700000 in
 theorem Multi.sub (hf : Multi f) (hg : Multi g) : Multi (fun x => f x - g x) := by
   intro x i; simp only; rw [hf x i, hg x i]; ring
 
-set_option maxHeartbeats 700000 in
 theorem Multi.mul (hf : Multi f) (hg : Multi g)
     (hs : ∀ i, Fixed f i ∨ Fixed g i) : Multi (fun x => f x * g x) := by
   intro x i
@@ -7173,15 +6710,12 @@ theorem Multi.mul (hf : Multi f) (hg : Multi g)
   · rw [h x q, h x 0, h x 1, hg x i]; ring
   · rw [h x q, h x 0, h x 1, hf x i]; ring
 
-set_option maxHeartbeats 700000 in
 theorem Multi.rmul (hf : Multi f) (a : ℚ) : Multi (fun x => f x * a) :=
   hf.mul (const_multi a) (fun _ => Or.inr (fun _ _ => rfl))
 
-set_option maxHeartbeats 700000 in
 theorem Multi.lmul (hf : Multi f) (a : ℚ) : Multi (fun x => a * f x) :=
   (const_multi a).mul hf (fun _ => Or.inl (fun _ _ => rfl))
 
-set_option maxHeartbeats 700000 in
 theorem sum_multi {α : Type*} (s : Finset α) (h : α → Cut → ℚ)
     (hf : ∀ j ∈ s, Multi (h j)) : Multi (fun x => ∑ j ∈ s, h j x) := by
   intro x i
@@ -7192,7 +6726,6 @@ theorem sum_multi {α : Type*} (s : Finset α) (h : α → Cut → ℚ)
 
 def span (a n : ℕ) (x : Cut) : ℚ := ∏ i ∈ range n, x (a+i)
 
-set_option maxHeartbeats 700000 in
 theorem span_fixed {a n j : ℕ} (hj : j < a ∨ a+n ≤ j) : Fixed (span a n) j := by
   intro x u
   apply prod_congr rfl
@@ -7200,7 +6733,6 @@ theorem span_fixed {a n j : ℕ} (hj : j < a ∨ a+n ≤ j) : Fixed (span a n) j
   have := mem_range.mp hi
   exact Function.update_of_ne (by omega : a+i ≠ j) _ _
 
-set_option maxHeartbeats 700000 in
 theorem span_multi (a n : ℕ) : Multi (span a n) := by
   induction n with
   | zero => unfold span; simpa using const_multi 1
@@ -7214,7 +6746,6 @@ theorem span_multi (a n : ℕ) : Multi (span a n) := by
     · exact .inl (span_fixed (by omega))
     · exact .inr (fun _ _ => Function.update_of_ne (Ne.symm he) _ _)
 
-set_option maxHeartbeats 700000 in
 @[simp] theorem span_fair (a n : ℕ) : span a n fair = q^n := by
   simp [span, fair]
 
@@ -7223,16 +6754,13 @@ def suffixMask (r i : ℕ) (x : Cut) : ℚ := (1-x (r-1-i)) * span (r-i) i x
 def interiorMask (i d : ℕ) (x : Cut) : ℚ :=
   (1-x i) * span (i+1) d x * (1-x (i+d+1))
 
-set_option maxHeartbeats 700000 in
 theorem closed_multi (j : ℕ) : Multi (fun x => 1 - x j) :=
   (const_multi 1).sub (coord_multi j)
 
-set_option maxHeartbeats 700000 in
 theorem closed_fixed {i j : ℕ} (h : i ≠ j) : Fixed (fun x => 1 - x i) j := by
   intro x u
   simp only [Function.update_of_ne h]
 
-set_option maxHeartbeats 700000 in
 theorem prefix_multi (i : ℕ) : Multi (prefixMask i) := by
   apply (span_multi 0 i).mul (closed_multi i)
   intro j
@@ -7240,7 +6768,6 @@ theorem prefix_multi (i : ℕ) : Multi (prefixMask i) := by
   · exact .inl (span_fixed (by omega))
   · exact .inr (closed_fixed he)
 
-set_option maxHeartbeats 700000 in
 theorem suffix_multi {r i : ℕ} (hi : i < r) : Multi (suffixMask r i) := by
   apply (closed_multi (r-1-i)).mul (span_multi (r-i) i)
   intro j
@@ -7248,7 +6775,6 @@ theorem suffix_multi {r i : ℕ} (hi : i < r) : Multi (suffixMask r i) := by
   · exact .inr (span_fixed (by omega))
   · exact .inl (closed_fixed he)
 
-set_option maxHeartbeats 700000 in
 theorem interior_multi (i d : ℕ) : Multi (interiorMask i d) := by
   have hm : Multi (fun x => (1-x i) * span (i+1) d x) := by
     apply (closed_multi i).mul (span_multi _ _)
@@ -7265,17 +6791,14 @@ theorem interior_multi (i d : ℕ) : Multi (interiorMask i d) := by
     simp only [Function.update_of_ne (by omega : i ≠ j), h₁]
   · exact .inr (closed_fixed he)
 
-set_option maxHeartbeats 700000 in
 theorem prefix_fair (i : ℕ) : prefixMask i fair = q^(i+1) := by
   rw [prefixMask, span_fair, pow_succ]
   unfold fair q; ring
 
-set_option maxHeartbeats 700000 in
 theorem suffix_fair (r i : ℕ) : suffixMask r i fair = q^(i+1) := by
   rw [suffixMask, span_fair, pow_succ]
   unfold fair q; ring
 
-set_option maxHeartbeats 700000 in
 theorem interior_fair (i d : ℕ) : interiorMask i d fair = q^(d+2) := by
   rw [interiorMask, span_fair, pow_add]
   unfold fair q; ring
@@ -7288,7 +6811,6 @@ def cap (w : ℕ → ℕ) (r : ℕ) (lam : ℚ) (F G I : ℕ → ℚ) (x : Cut) 
   (∑ d ∈ range (r-1), ∑ i ∈ range (r-1-d),
     interiorMask i d x * I (size w (i+1) (d+1)))
 
-set_option maxHeartbeats 700000 in
 theorem cap_multi (w : ℕ → ℕ) (r : ℕ) (lam : ℚ) (F G I : ℕ → ℚ) :
     Multi (cap w r lam F G I) := by
   unfold cap
@@ -7303,7 +6825,6 @@ theorem cap_multi (w : ℕ → ℕ) (r : ℕ) (lam : ℚ) (F G I : ℕ → ℚ) 
     intro i _
     exact (interior_multi i d).rmul _
 
-set_option maxHeartbeats 700000 in
 theorem cap_fair (w : ℕ → ℕ) (r : ℕ) (lam : ℚ) (F G I : ℕ → ℚ) :
     cap w r lam F G I fair = lam * size w 0 (r+1) + q^r * F (size w 0 (r+1)) +
     (∑ i ∈ range r, ends w G r i) + (∑ d ∈ range (r-1), inside w I r d) := by
@@ -7314,7 +6835,6 @@ def benchmark (w : ℕ → ℕ) (r : ℕ) (lam : ℚ) (F : ℕ → ℚ) : ℚ :=
   let m := size w 0 (r+1) + r
   lam*m + F m
 
-set_option maxHeartbeats 700000 in
 theorem gain_eq (w : ℕ → ℕ) (r : ℕ) (lam : ℚ) (F G I z : ℕ → ℚ) :
     gain w r lam F G I z =
       benchmark w r lam F - (cap w r lam F G I fair - ∑ i ∈ range r, z i) := by
@@ -7340,7 +6860,6 @@ def Grid.trail (a : Grid α) (i : α) (W r : ℕ) (x : Cut) : ℚ :=
 def Grid.score (a : Grid α) (s : Finset α) (W r : ℕ) (x : Cut) : ℚ :=
   ∑ i ∈ s, 4*(a.lead i x * a.trail i W r x)
 
-set_option maxHeartbeats 700000 in
 theorem Grid.lead_multi (a : Grid α) (i : α) : Multi (a.lead i) := by
   unfold lead
   refine ((const_multi _).sub ((span_multi _ _).lmul _)).sub (Multi.lmul ?_ _)
@@ -7348,7 +6867,6 @@ theorem Grid.lead_multi (a : Grid α) (i : α) : Multi (a.lead i) := by
   intro j _
   exact (span_multi _ _).lmul _
 
-set_option maxHeartbeats 700000 in
 theorem Grid.trail_multi (a : Grid α) (i : α) (W r : ℕ) :
     Multi (a.trail i W r) := by
   unfold trail
@@ -7357,7 +6875,6 @@ theorem Grid.trail_multi (a : Grid α) (i : α) (W r : ℕ) :
   intro j _
   exact (span_multi _ _).lmul _
 
-set_option maxHeartbeats 700000 in
 theorem Grid.lead_fixed (a : Grid α) (i : α) {k : ℕ} (hk : a.lvl i ≤ k) :
     Fixed (a.lead i) k := by
   intro x u
@@ -7368,7 +6885,6 @@ theorem Grid.lead_fixed (a : Grid α) (i : α) {k : ℕ} (hk : a.lvl i ≤ k) :
   intro j _
   rw [span_fixed (a:=a.lvl j) (j:=k) (n:=a.lvl i-a.lvl j) (by omega) x u]
 
-set_option maxHeartbeats 700000 in
 theorem Grid.trail_fixed (a : Grid α) (i : α) (W r : ℕ) {k : ℕ} (hk : k < a.lvl i) :
     Fixed (a.trail i W r) k := by
   intro x u
@@ -7379,7 +6895,6 @@ theorem Grid.trail_fixed (a : Grid α) (i : α) (W r : ℕ) {k : ℕ} (hk : k < 
   intro j _
   rw [span_fixed (a:=a.lvl i) (j:=k) (n:=a.lvl j-a.lvl i) (.inl hk) x u]
 
-set_option maxHeartbeats 700000 in
 theorem Grid.score_multi (a : Grid α) (s : Finset α) (W r : ℕ) :
     Multi (a.score s W r) := by
   unfold score
@@ -7402,7 +6917,6 @@ structure Ordered (a : Grid α) (s : Finset α) (W r : ℕ) : Prop where
   left : ∀ i ∈ s, ∀ j ∈ a.left i, a.pos j ≤ a.pos i ∧ a.lvl j ≤ a.lvl i
   right : ∀ i ∈ s, ∀ j ∈ a.right i, a.pos i ≤ a.pos j ∧ a.lvl i ≤ a.lvl j
 
-set_option maxHeartbeats 700000 in
 theorem score_fair {a : Grid α} {s : Finset α} {W r : ℕ} (h : Ordered a s W r) :
     a.score s W r fair = ∑ i ∈ s, a.physical i W r := by
   unfold Grid.score
@@ -7429,7 +6943,6 @@ theorem score_fair {a : Grid α} {s : Finset α} {W r : ℕ} (h : Ordered a s W 
   simp only [Grid.lead, Grid.trail, Grid.physical, span_fair, hl, hr]
   rw [← pow_add, ← pow_add, he]
 
-set_option maxHeartbeats 700000 in
 theorem strict_of_corners {w : ℕ → ℕ} {r : ℕ} {lam : ℚ} {F G I : ℕ → ℚ}
     {H : ℚ} {a : Grid α} {s : Finset α}
     (hw : ∀ i, 1 ≤ w i) (hr : 1 ≤ r) (env : Envelope lam F G I)
@@ -7463,19 +6976,16 @@ def grid (z : Sign n) : Grid (Fin n) where
   left i := univ.filter fun j => j < i ∧ ¬Defect z j ∧ z j i ≠ pureSign z i
   right i := univ.filter fun j => i < j ∧ ¬Defect z j ∧ z i j ≠ -pureSign z i
 
-set_option maxHeartbeats 800000 in
 theorem grid_decompose (z : Sign n) (i : Fin n) :
     (grid z).pos i + (grid z).lvl i = i.val := by
   rw [Nat.add_comm]
   exact (card_filter_add_card_filter_not (s:=Iio i) (Defect z)).trans (Fin.card_Iio i)
 
-set_option maxHeartbeats 800000 in
 theorem grid_mono (z : Sign n) (hi : i < j) :
     (grid z).pos i ≤ (grid z).pos j ∧ (grid z).lvl i ≤ (grid z).lvl j := by
   constructor <;> apply card_le_card <;> intro k hk <;>
     simp only [mem_filter, mem_Iio] at hk ⊢ <;> exact ⟨lt_trans hk.1 hi,hk.2⟩
 
-set_option maxHeartbeats 800000 in
 theorem pure_not_defect (hi : i ∈ pures z) : ¬Defect z i := by
   have ht := (mem_filter.mp hi).2
   rintro (hd|hd)
@@ -7488,7 +6998,6 @@ theorem pure_not_defect (hi : i ∈ pures z) : ¬Defect z i := by
     subst c d
     linarith
 
-set_option maxHeartbeats 800000 in
 theorem grid_ordered (hc : (defects z).card = r) (hn : n = W+2+r) :
     Ordered (grid z) (pures z) W r := by
   constructor
@@ -7525,7 +7034,6 @@ theorem grid_ordered (hc : (defects z).card = r) (hn : n = W+2+r) :
   · intro i _ j hj
     exact grid_mono z (mem_filter.mp hj).2.1
 
-set_option maxHeartbeats 800000 in
 theorem left_mass (i : Fin n) :
     (∑ j : Fin n, if j < i then q^(i.val-j.val-1) else 0) = 2*(1-q^i.val) := by
   change (∑ j : Fin n, if j.val < i.val then q^(i.val-j.val-1) else 0) = _
@@ -7546,7 +7054,6 @@ theorem left_mass (i : Fin n) :
   unfold q at *
   linarith only [g]
 
-set_option maxHeartbeats 800000 in
 theorem right_mass (i : Fin n) :
     (∑ j : Fin n, if i < j then q^(j.val-i.val-1) else 0) = 2*(1-q^(n-1-i.val)) := by
   have h := left_mass i.rev
@@ -7558,7 +7065,6 @@ theorem right_mass (i : Fin n) :
   simp only [he] at h
   simpa only [show n-(i.val+1)=n-1-i.val by omega] using h
 
-set_option maxHeartbeats 800000 in
 theorem minus_step {u v : ℕ} (h : v < u) :
     q^(u-v) = q^(u-v-1)/2 := by
   rw [show u-v = u-v-1+1 by omega]
@@ -7566,7 +7072,6 @@ theorem minus_step {u v : ℕ} (h : v < u) :
   unfold q
   ring
 
-set_option maxHeartbeats 800000 in
 theorem left_grid (hz : IsSign z) (i : Fin n) :
     pureSign z i * pcanon z i (pureSign z i) =
       2*(1-q^i.val) - 4*(∑ j ∈ (grid z).left i, q^(i.val-j.val)) := by
@@ -7582,7 +7087,6 @@ theorem left_grid (hz : IsSign z) (i : Fin n) :
       norm_num [hij, hd, he, hs, q] <;> ring
   · simp [hij]
 
-set_option maxHeartbeats 800000 in
 theorem right_grid (hz : IsSign z) (i : Fin n) :
     pureSign z i * qcanon z i (pureSign z i) =
       2*(1-q^(n-1-i.val)) - 4*(∑ j ∈ (grid z).right i, q^(j.val-i.val)) := by
@@ -7598,7 +7102,6 @@ theorem right_grid (hz : IsSign z) (i : Fin n) :
       norm_num [hij, hd, he, hs, q] <;> ring
   · simp [hij]
 
-set_option maxHeartbeats 800000 in
 theorem pure_eq_physical (hz : IsSign z) (hn : n = W+2+r) (i : Fin n) :
     pureScore z i = (grid z).physical i W r := by
   have h := congrArg₂ (· * ·) (left_grid hz i) (right_grid hz i)
@@ -7614,7 +7117,6 @@ def rightBound (w : ℕ → ℕ) (r i : ℕ) : ℚ :=
   psi (w (i+1)) (decide (i+1 = r)) +
     if r = 2 ∧ i = 0 then bonus (w 1) (w 2) else 0
 
-set_option maxHeartbeats 800000 in
 theorem charge_le (w : ℕ → ℕ) (r i : ℕ) (X Y : ℚ)
     (hx : leftBound w r i ≤ X) (hy : rightBound w r i ≤ Y) :
     charge w r i ≤ RCPenalty.penalty X Y := by
@@ -7644,7 +7146,6 @@ structure BlockBounds (z : Sign n) (r : ℕ) (w : ℕ → ℕ) (dd : ℕ → Fin
 
 variable {dd : ℕ → Fin n}
 
-set_option maxHeartbeats 800000 in
 theorem actual_loss (hz : Maximal (1/2) 0 0 z) (hb : BlockBounds z r w dd) :
     H (1/2) 0 0 z ≤ (∑ i ∈ pures z, (grid z).physical i (size w 0 (r+1)) r) -
       ∑ i ∈ range r, charge w r i := by
@@ -7661,7 +7162,6 @@ theorem actual_loss (hz : Maximal (1/2) 0 0 z) (hb : BlockBounds z r w dd) :
     intro i hi
     exact charge_le w r i _ _ (hb.left i (mem_range.mp hi)) (hb.right i (mem_range.mp hi))
 
-set_option maxHeartbeats 800000 in
 theorem strict_tournament (hz : Maximal (1/2) 0 0 z) (hr : 1 ≤ r)
     (hb : BlockBounds z r w dd) (env : Envelope lam F G I)
     (hc : ∀ x, Corner r x →
@@ -7671,7 +7171,6 @@ theorem strict_tournament (hz : Maximal (1/2) 0 0 z) (hr : 1 ≤ r)
   exact strict_of_corners hb.pos hr env (grid_ordered hc' hb.length)
     (actual_loss hz hb) hc
 
-set_option maxHeartbeats 800000 in
 theorem no_positive_defect_count (hz : Maximal (1/2) 0 0 z)
     (hb : BlockBounds z r w dd) (env : Envelope lam F G I)
     (hc : ∀ x, Corner r x →
@@ -7708,14 +7207,12 @@ structure Blocks (z : Sign n) (r : ℕ) (dd : ℕ → Fin n) (w : ℕ → ℕ) :
   step : ∀ i, i+1 < r → (dd (i+1)).val = (dd i).val + w (i+1) + 1
   last : n = (dd (r-1)).val + w r + 2
 
-set_option maxHeartbeats 600000 in
 theorem defect_interior (hz : Maximal (1/2) 0 0 z) {j : Fin n}
     (hj : Defect z j) : 2 ≤ j.val ∧ j.val + 3 ≤ n := by
   have l : j.val ≠ 1 := fun he => no_first_defect top_admissible hz he hj
   have h : j.val + 2 ≠ n := fun he => no_last_defect top_admissible hz he hj
   rcases hj with ⟨a,b,ha,hb,_⟩|⟨a,b,ha,hb,_⟩ <;> omega
 
-set_option maxHeartbeats 600000 in
 theorem blocks_exist (hz : Maximal (1/2) 0 0 z) (hd : (defects z).Nonempty) :
     ∃ (r : ℕ) (dd : ℕ → Fin n) (w : ℕ → ℕ), 0 < r ∧ Blocks z r dd w := by
   let r := (defects z).card
@@ -7771,15 +7268,12 @@ theorem blocks_exist (hz : Maximal (1/2) 0 0 z) (hd : (defects z).Nonempty) :
 
 namespace Blocks
 
-set_option maxHeartbeats 600000 in
 theorem is_defect (hb : Blocks z r dd w) (hi : i < r) : Defect z (dd i) :=
   (mem_filter.mp (hb.bij.mapsTo (mem_range.mpr hi))).2
 
-set_option maxHeartbeats 600000 in
 theorem mono' (hb : Blocks z r dd w) {i k : ℕ} (hk : k < r) (hik : i ≤ k) :
     dd i ≤ dd k := hb.mono.monotoneOn (mem_range.mpr (by omega)) (mem_range.mpr hk) hik
 
-set_option maxHeartbeats 600000 in
 theorem coord (hb : Blocks z r dd w) (hi : i < r) :
     (dd i).val = size w 0 (i+1) + i + 1 := by
   induction i with
@@ -7791,7 +7285,6 @@ theorem coord (hb : Blocks z r dd w) (hi : i < r) :
     rw [sum_range_succ (fun j => w (0+j)) (i+1),zero_add]
     omega
 
-set_option maxHeartbeats 600000 in
 theorem length (hb : Blocks z r dd w) (hr : 1 ≤ r) : n = size w 0 (r+1) + 2 + r := by
   have h := hb.coord (i:=r-1) (by omega)
   rw [show r-1+1=r by omega] at h
@@ -7800,7 +7293,6 @@ theorem length (hb : Blocks z r dd w) (hr : 1 ≤ r) : n = size w 0 (r+1) + 2 + 
   rw [sum_range_succ,zero_add]
   omega
 
-set_option maxHeartbeats 600000 in
 theorem reflected (hb : Blocks z r dd w) (hr : 1 ≤ r) :
     Blocks (rev z) r (fun i => (dd (r-1-i)).rev) (fun i => w (r-i)) := by
   have hmono : StrictMonoOn (fun i => (dd (r-1-i)).rev) (↑(range r)) := by
@@ -7831,7 +7323,6 @@ theorem reflected (hb : Blocks z r dd w) (hr : 1 ≤ r) :
     have hf := (dd 0).isLt
     omega
 
-set_option maxHeartbeats 600000 in
 private theorem pure_of (hz : IsSign z) {a : Fin n}
     (h₀ : 0 < a.val) (h₁ : a.val + 1 < n) (hd : ¬ Defect z a) : a ∈ pures z := by
   refine mem_filter.mpr ⟨mem_univ _,?_⟩
@@ -7842,7 +7333,6 @@ private theorem pure_of (hz : IsSign z) {a : Fin n}
   · exact (hd (.inl h)).elim
   · exact (hd (.inr h)).elim
 
-set_option maxHeartbeats 600000 in
 theorem pure_before (hb : Blocks z r dd w) (hz : IsSign z) (_hr : 0 < r)
     {a : Fin n} (h₀ : 0 < a.val) (h₁ : a < dd 0) : a ∈ pures z := by
   apply pure_of hz h₀ (by omega)
@@ -7851,7 +7341,6 @@ theorem pure_before (hb : Blocks z r dd w) (hz : IsSign z) (_hr : 0 < r)
   have hm := hb.mono' (mem_range.mp hk) (Nat.zero_le _)
   omega
 
-set_option maxHeartbeats 600000 in
 theorem pure_between (hb : Blocks z r dd w) (hz : IsSign z)
     (hi : i+1 < r) {a : Fin n} (h₀ : dd i < a) (h₁ : a < dd (i+1)) : a ∈ pures z := by
   apply pure_of hz (by omega) (by omega)
@@ -7863,7 +7352,6 @@ theorem pure_between (hb : Blocks z r dd w) (hz : IsSign z)
   · have hm := hb.mono' (i:=i+1) (mem_range.mp hk) (by omega)
     omega
 
-set_option maxHeartbeats 600000 in
 theorem gap0 (hb : Blocks z r dd w) (hz : IsSign z) (hr : 0 < r) :
     LeftGap z (dd 0) (w 0) true 0 := by
   have h := hb.first
@@ -7873,7 +7361,6 @@ theorem gap0 (hb : Blocks z r dd w) (hz : IsSign z) (hr : 0 < r) :
   · simp only [back]; omega
   · simp only [back,Fin.lt_def]; omega
 
-set_option maxHeartbeats 600000 in
 theorem gap (hb : Blocks z r dd w) (hz : Maximal (1/2) 0 0 z) (hi : i+1 < r) :
     LeftGap z (dd (i+1)) (w (i+1)) false (if r=2 ∧ i=0 then w 0 else 0) := by
   have h := hb.step i hi
@@ -7901,7 +7388,6 @@ theorem gap (hb : Blocks z r dd w) (hz : Maximal (1/2) 0 0 z) (hi : i+1 < r) :
         apply hb.pure_before hz.1 (by omega) <;> simp only [Fin.lt_def,back] <;> omega
     next => omega
 
-set_option maxHeartbeats 600000 in
 theorem X_bound (hb : Blocks z r dd w) (hz : Maximal (1/2) 0 0 z) (hi : i < r) :
     leftBound w r i ≤ X z (dd i) := by
   cases i with
@@ -7916,7 +7402,6 @@ theorem X_bound (hb : Blocks z r dd w) (hz : Maximal (1/2) 0 0 z) (hi : i < r) :
     · simp [leftBound,hs,bonus] at hh ⊢
       exact hh
 
-set_option maxHeartbeats 600000 in
 theorem Y_bound (hb : Blocks z r dd w) (hz : Maximal (1/2) 0 0 z) (hi : i < r) :
     rightBound w r i ≤ Y z (dd i) := by
   have hh := (hb.reflected (by omega)).X_bound (rev_max hz) (i:=r-1-i) (by omega)
@@ -7930,18 +7415,11 @@ theorem Y_bound (hb : Blocks z r dd w) (hz : Maximal (1/2) 0 0 z) (hi : i < r) :
   · rw [if_neg ht] at hh ⊢
     exact hh
 
-set_option maxHeartbeats 600000 in
 theorem toBounds (hb : Blocks z r dd w) (hz : Maximal (1/2) 0 0 z) (hr : 1 ≤ r) :
     BlockBounds z r w dd :=
   ⟨hb.bij, hb.pos, hb.length hr, fun _ => hb.X_bound hz, fun _ => hb.Y_bound hz⟩
 
 end Blocks
-
-set_option maxHeartbeats 600000 in
-theorem bounds_exist (hz : Maximal (1/2) 0 0 z) (hd : (defects z).Nonempty) :
-    ∃ (r : ℕ) (dd : ℕ → Fin n) (w : ℕ → ℕ), 0 < r ∧ BlockBounds z r w dd := by
-  obtain ⟨r,dd,w,hr,hb⟩ := blocks_exist hz hd
-  exact ⟨r,dd,w,hr,hb.toBounds hz hr⟩
 
 end
 end RCPenalty
@@ -7952,12 +7430,10 @@ section
 namespace RCGapCuts
 open Finset RCGapGlobal
 
-set_option maxHeartbeats 800000 in
 theorem span_succ (a n : ℕ) (x : Cut) :
     span a (n+1) x = span a n x * x (a+n) := by
   unfold span; rw [prod_range_succ]
 
-set_option maxHeartbeats 800000 in
 theorem open_right (a n k : ℕ) (hk : k ≤ n) (x : Cut) :
     span a n x + (∑ d ∈ range n, if k ≤ d then
       span a d x * (1-x (a+d)) else 0) = span a k x := by
@@ -7970,7 +7446,6 @@ theorem open_right (a n k : ℕ) (hk : k ≤ n) (x : Cut) :
     · rw [sum_eq_zero (fun i hi => if_neg (by have := mem_range.mp hi; omega)), add_zero]
       rw [show k = n+1 by omega]
 
-set_option maxHeartbeats 800000 in
 theorem open_left (k : ℕ) (x : Cut) :
     span 0 k x + (∑ i ∈ range k, (1-x i)*span (i+1) (k-1-i) x) = 1 := by
   induction k with
@@ -7989,13 +7464,11 @@ theorem open_left (k : ℕ) (x : Cut) :
       show k+1-1-k = 0 by omega, show span (k+1) 0 x = 1 by simp [span]]
     linarith only [congrArg (fun a : ℚ => a*x k) ih]
 
-set_option maxHeartbeats 800000 in
 theorem range_ite {m n : ℕ} (h : n ≤ m) (f : ℕ → ℚ) :
     (∑ i ∈ range m, if i < n then f i else 0) = ∑ i ∈ range n, f i := by
   rw [← sum_filter, show (range m).filter (· < n) = range n from
     by ext i; simp only [mem_filter, mem_range]; omega]
 
-set_option maxHeartbeats 800000 in
 theorem triangle (r : ℕ) (f : ℕ → ℕ → ℚ) :
     (∑ d ∈ range (r-1), ∑ i ∈ range (r-1-d), f i d) =
       ∑ i ∈ range r, ∑ d ∈ range (r-1-i), f i d := by
@@ -8021,7 +7494,6 @@ def segments (r : ℕ) (x : Cut) (f : ℕ → ℕ → ℚ) : ℚ :=
     suffixMask r i x * f (r-i) (i+1))) +
   (∑ d ∈ range (r-1), ∑ i ∈ range (r-1-d), interiorMask i d x * f (i+1) (d+1))
 
-set_option maxHeartbeats 800000 in
 theorem after_left_cut (r i k : ℕ) (hi : i < r) (hk : k ≤ r) (x : Cut) :
     suffixMask r (r-1-i) x * includes k (r-(r-1-i)) (r-1-i+1) +
     (∑ d ∈ range (r-1-i), interiorMask i d x * includes k (i+1) (d+1)) =
@@ -8045,7 +7517,6 @@ theorem after_left_cut (r i k : ℕ) (hi : i < r) (hk : k ≤ r) (x : Cut) :
     intro d _
     rw [includes, if_neg (by omega), mul_zero]
 
-set_option maxHeartbeats 800000 in
 theorem partition (r k : ℕ) (hk : k ≤ r) (x : Cut) :
     segments r x (includes k) = 1 := by
   unfold segments
@@ -8071,17 +7542,14 @@ theorem partition (r k : ℕ) (hk : k ≤ r) (x : Cut) :
 
 variable {α : Type*}
 
-set_option maxHeartbeats 800000 in
 theorem segments_add (r : ℕ) (x : Cut) (f g : ℕ → ℕ → ℚ) :
     segments r x (fun a n => f a n + g a n) = segments r x f + segments r x g := by
   simp only [segments, mul_add, sum_add_distrib]; ring
 
-set_option maxHeartbeats 800000 in
 theorem segments_scale (r : ℕ) (x : Cut) (f : ℕ → ℕ → ℚ) (u : ℚ) :
     segments r x (fun a n => f a n * u) = segments r x f * u := by
   simp only [segments, add_mul, sum_mul, mul_assoc]
 
-set_option maxHeartbeats 800000 in
 theorem sum_partition (r : ℕ) (x : Cut) (s : Finset α) (lvl : α → ℕ) (v : α → ℚ)
     (hl : ∀ i ∈ s, lvl i ≤ r) :
     segments r x (fun a n => ∑ i ∈ s, includes (lvl i) a n * v i) = ∑ i ∈ s, v i := by
@@ -8102,7 +7570,6 @@ def Grid.excess (a : Grid α) (s : Finset α) (W r : ℕ) (lam : ℚ)
     (x : Cut) (b n : ℕ) : ℚ :=
   a.score (a.subset s b n) W r x - lam*(a.subset s b n).card
 
-set_option maxHeartbeats 800000 in
 theorem split_score (a : Grid α) (s : Finset α) (W r : ℕ) (lam : ℚ) (x : Cut)
     (hl : ∀ i ∈ s, a.lvl i ≤ r) :
     segments r x (a.excess s W r lam x) = a.score s W r x - lam*s.card := by
@@ -8121,20 +7588,17 @@ theorem split_score (a : Grid α) (s : Finset α) (W r : ℕ) (lam : ℚ) (x : C
     split <;> simp
   rw [he, sum_partition _ _ _ _ _ hl, hv]
 
-set_option maxHeartbeats 800000 in
-theorem span_nn {x : Cut} {r : ℕ} (hx : Corner r x) {a n : ℕ} (h : a+n ≤ r) :
+theorem span_nn {x : Cut} {r : ℕ} (hx : Corner r x) {a n : ℕ} (h : a+n ≤ r := by omega) :
     0 ≤ span a n x := by
   apply prod_nonneg
   intro i hi
   have := mem_range.mp hi
   rcases hx (a+i) (by omega) with h|h <;> norm_num [h]
 
-set_option maxHeartbeats 800000 in
-theorem drop_nn {x : Cut} {r : ℕ} (hx : Corner r x) {i : ℕ} (h : i < r) :
+theorem drop_nn {x : Cut} {r : ℕ} (hx : Corner r x) {i : ℕ} (h : i < r := by omega) :
     0 ≤ 1 - x i := by
   rcases hx i h with hh|hh <;> rw [hh] <;> norm_num
 
-set_option maxHeartbeats 800000 in
 theorem mask_bound {m a b : ℚ} (hm : 0 ≤ m) (h : m ≠ 0 → a ≤ b) :
     m*a ≤ m*b := by
   by_cases hz : m = 0
@@ -8150,7 +7614,6 @@ structure SegmentCap (w : ℕ → ℕ) (r : ℕ) (F G I : ℕ → ℚ) (x : Cut)
   internal : ∀ d, d < r-1 → ∀ i, i < r-1-d → interiorMask i d x ≠ 0 →
     f (i+1) (d+1) ≤ I (size w (i+1) (d+1))
 
-set_option maxHeartbeats 800000 in
 theorem score_le_cap {w : ℕ → ℕ} {r : ℕ} {F G I : ℕ → ℚ} {x : Cut}
     {a : Grid α} {s : Finset α} {lam : ℚ}
     (hx : Corner r x) (hl : ∀ i ∈ s, a.lvl i ≤ r) (ht : s.card = size w 0 (r+1))
@@ -8164,21 +7627,21 @@ theorem score_le_cap {w : ℕ → ℕ} {r : ℕ} {F G I : ℕ → ℚ} {x : Cut}
   dsimp only
   rw [← add_assoc, ← add_assoc]
   refine add_le_add (add_le_add (add_le_add le_rfl
-    (mask_bound (span_nn hx (by omega)) hs.full)) ?_) ?_
+    (mask_bound (span_nn hx) hs.full)) ?_) ?_
   · apply sum_le_sum
     intro i hi
     have hv := mem_range.mp hi
-    exact add_le_add (mask_bound (mul_nonneg (span_nn hx (by omega)) (drop_nn hx hv))
-      (hs.start i hv)) (mask_bound (mul_nonneg (drop_nn hx (by omega))
-      (span_nn hx (by omega))) (hs.finish i hv))
+    exact add_le_add (mask_bound (mul_nonneg (span_nn hx) (drop_nn hx hv))
+      (hs.start i hv)) (mask_bound (mul_nonneg (drop_nn hx)
+      (span_nn hx)) (hs.finish i hv))
   · apply sum_le_sum
     intro d hd
     apply sum_le_sum
     intro i hi
     have hu := mem_range.mp hd
     have hv := mem_range.mp hi
-    exact mask_bound (mul_nonneg (mul_nonneg (drop_nn hx (by omega))
-      (span_nn hx (by omega))) (drop_nn hx (by omega))) (hs.internal d hu i hv)
+    exact mask_bound (mul_nonneg (mul_nonneg (drop_nn hx)
+      (span_nn hx)) (drop_nn hx)) (hs.internal d hu i hv)
 
 end RCGapCuts
 end
@@ -8192,11 +7655,9 @@ noncomputable section
 variable {n r W : ℕ} {z : Sign n} {i j : Fin n}
 variable {w : ℕ → ℕ} {dd : ℕ → Fin n}
 
-set_option maxHeartbeats 800000 in
 theorem pure_interior (hi : i ∈ pures z) : 0 < i.val ∧ i.val+1 < n := by
   rcases (mem_filter.mp hi).2 with ⟨a,b,h,g,_⟩|⟨a,b,h,g,_⟩ <;> omega
 
-set_option maxHeartbeats 800000 in
 theorem pos_strict (hd : ¬Defect z i) (hij : i < j) :
     (grid z).pos i < (grid z).pos j := by
   have hsub : ((Iio i).filter fun k => ¬Defect z k) ⊆
@@ -8208,7 +7669,6 @@ theorem pos_strict (hd : ¬Defect z i) (hij : i < j) :
   rw [ssubset_iff_of_subset hsub]
   exact ⟨i, mem_filter.mpr ⟨mem_Iio.mpr hij, hd⟩, by simp⟩
 
-set_option maxHeartbeats 800000 in
 theorem lvl_strict (hd : Defect z i) (hij : i < j) :
     (grid z).lvl i < (grid z).lvl j := by
   have hsub : ((Iio i).filter (Defect z)) ⊆ ((Iio j).filter (Defect z)) := by
@@ -8219,7 +7679,6 @@ theorem lvl_strict (hd : Defect z i) (hij : i < j) :
   rw [ssubset_iff_of_subset hsub]
   exact ⟨i, mem_filter.mpr ⟨mem_Iio.mpr hij, hd⟩, by simp⟩
 
-set_option maxHeartbeats 800000 in
 theorem pure_pos (hi : i ∈ pures z) : 1 ≤ (grid z).pos i := by
   have := i.isLt
   let a : Fin n := ⟨0, by omega⟩
@@ -8229,7 +7688,6 @@ theorem pure_pos (hi : i ∈ pures z) : 1 ≤ (grid z).pos i := by
   have hg := pos_strict (j:=i) hd (by omega)
   omega
 
-set_option maxHeartbeats 800000 in
 theorem pos_inj (z : Sign n) : Set.InjOn (grid z).pos ↑(pures z) := by
   intro i hi j hj h
   rcases lt_trichotomy i j with e|e|e
@@ -8237,8 +7695,7 @@ theorem pos_inj (z : Sign n) : Set.InjOn (grid z).pos ↑(pures z) := by
   · exact e
   · exact ((pos_strict (pure_not_defect hj) e).ne h.symm).elim
 
-set_option maxHeartbeats 800000 in
-theorem pure_card (hz : IsSign z) (hn : 2 ≤ n) :
+theorem pure_card (hz : IsSign z) (hn : 2 ≤ n := by omega) :
     (pures z).card + (defects z).card + 2 = n := by
   let a : Fin n := ⟨0, by omega⟩
   let b : Fin n := ⟨n-1, by omega⟩
@@ -8273,7 +7730,6 @@ theorem pure_card (hz : IsSign z) (hn : 2 ≤ n) :
   rw [card_union_of_disjoint h₂, card_union_of_disjoint h₁] at h
   simpa [hab] using h
 
-set_option maxHeartbeats 800000 in
 theorem pos_onto (hz : IsSign z) (hD : (defects z).card = r)
     (hn : n = W+2+r) : (pures z).image (grid z).pos = Icc 1 W := by
   apply eq_of_subset_of_card_le
@@ -8281,12 +7737,11 @@ theorem pos_onto (hz : IsSign z) (hD : (defects z).card = r)
     obtain ⟨i, hi, rfl⟩ := mem_image.mp hk
     exact mem_Icc.mpr ⟨pure_pos hi,(grid_ordered hD hn).pos i hi⟩
   rw [card_image_of_injOn (pos_inj _), Nat.card_Icc]
-  have := pure_card hz (by omega)
+  have := pure_card hz
   omega
 
 def initial (z : Sign n) : ℚ := if h : 2 ≤ n then z ⟨0,by omega⟩ ⟨1,by omega⟩ else 0
 
-set_option maxHeartbeats 800000 in
 theorem def_iff (hz : IsSign z) {a b i : Fin n}
     (ha : i.val = a.val+1) (hb : b.val = i.val+1) :
     Defect z i ↔ z a i = z i b := by
@@ -8302,7 +7757,6 @@ theorem def_iff (hz : IsSign z) {a b i : Fin n}
     · exact .inl ⟨a,b,ha,hb,h,he.symm.trans h⟩
     · exact .inr ⟨a,b,ha,hb,h,he.symm.trans h⟩
 
-set_option maxHeartbeats 800000 in
 theorem nearest_sign (hz : IsSign z) {a i : Fin n} (hi : i.val = a.val+1) :
     z a i = if (grid z).pos i % 2 = 1 then initial z else -initial z := by
   cases n with
@@ -8337,7 +7791,6 @@ theorem nearest_sign (hz : IsSign z) {a i : Fin n} (hi : i.val = a.val+1) :
        rw [h₈, ih']
        split <;> split <;> first | omega | ring
 
-set_option maxHeartbeats 800000 in
 theorem pure_parity (hz : IsSign z) (hi : i ∈ pures z) :
     pureSign z i = if (grid z).pos i % 2 = 1 then initial z else -initial z := by
   rcases (mem_filter.mp hi).2 with hp|hv
@@ -8348,7 +7801,6 @@ theorem pure_parity (hz : IsSign z) (hi : i ∈ pures z) :
     obtain ⟨a,b,ha,hb,hl,hr⟩ := hv
     exact hl.symm.trans (nearest_sign hz ha)
 
-set_option maxHeartbeats 800000 in
 theorem parity_iff (hz : IsSign z) (hi : i ∈ pures z) (hj : j ∈ pures z) :
     (grid z).pos i % 2 = (grid z).pos j % 2 ↔ pureSign z i = pureSign z j := by
   constructor
@@ -8358,7 +7810,6 @@ theorem parity_iff (hz : IsSign z) (hi : i ∈ pures z) (hj : j ∈ pures z) :
     have hj' := pure_parity hz hj
     split at hi' <;> split at hj' <;> first | omega | (rcases sign_cases z i with e|e <;> linarith)
 
-set_option maxHeartbeats 800000 in
 theorem bad_left (hz : Maximal (1/2) 0 0 z) (hi : i ∈ pures z)
     (hj : j ∈ (grid z).left i) :
     j ∈ pures z ∧ (grid z).pos j % 2 = (grid z).pos i % 2 := by
@@ -8366,8 +7817,8 @@ theorem bad_left (hz : Maximal (1/2) 0 0 z) (hi : i ∈ pures z)
   have hp : j ∈ pures z := by
     rcases type_cases hz.1 j with ht|hp|hv|hu|hf
     · rcases (mem_filter.mp hi).2 with h|h
-      · exact (he ((terminal_peak top_admissible hz hji ht h).trans (sign_peak h).symm)).elim
-      · exact (he ((terminal_valley top_admissible hz hji ht h).trans (sign_valley h).symm)).elim
+      · exact (he ((terminal_peak top_admissible hz hji h ht).trans (sign_peak h).symm)).elim
+      · exact (he ((terminal_valley top_admissible hz hji h ht).trans (sign_valley h).symm)).elim
     · exact mem_filter.mpr ⟨mem_univ _, .inl hp⟩
     · exact mem_filter.mpr ⟨mem_univ _, .inr hv⟩
     · exact (hd (.inl hu)).elim
@@ -8376,10 +7827,9 @@ theorem bad_left (hz : Maximal (1/2) 0 0 z) (hi : i ∈ pures z)
   rcases (mem_filter.mp hp).2 with a|a <;> rcases (mem_filter.mp hi).2 with b|b
   · rw [sign_peak a, sign_peak b]
   · exact (he ((peak_valley top_admissible hz hji a b).trans (sign_valley b).symm)).elim
-  · exact (he ((valley_peak top_admissible hz hji a b).trans (sign_peak b).symm)).elim
+  · exact (he ((valley_peak top_admissible hz a b hji).trans (sign_peak b).symm)).elim
   · rw [sign_valley a, sign_valley b]
 
-set_option maxHeartbeats 800000 in
 theorem bad_right (hz : Maximal (1/2) 0 0 z) (hi : i ∈ pures z)
     (hj : j ∈ (grid z).right i) :
     j ∈ pures z ∧ (grid z).pos j % 2 = (grid z).pos i % 2 := by
@@ -8397,7 +7847,7 @@ theorem bad_right (hz : Maximal (1/2) 0 0 z) (hi : i ∈ pures z)
   rcases (mem_filter.mp hi).2 with a|a <;> rcases (mem_filter.mp hp).2 with b|b
   · rw [sign_peak a, sign_peak b]
   · exact (he (by rw [peak_valley top_admissible hz hij a b, sign_peak a])).elim
-  · exact (he (by rw [valley_peak top_admissible hz hij a b, sign_valley a]; norm_num)).elim
+  · exact (he (by rw [valley_peak top_admissible hz a b hij, sign_valley a]; norm_num)).elim
   · rw [sign_valley a, sign_valley b]
 
 end
@@ -8524,9 +7974,8 @@ structure Active (x : Cut) (r b l : ℕ) : Prop where
   right : b+l ≤ r → x (b+l-1) = 0
   opened : ∀ k, b ≤ k → k+1 < b+l → x k = 1
 
-set_option maxHeartbeats 800000 in
-theorem span_opened {a m : ℕ} (hx : Corner r x) (h : a+m ≤ r) (hn : span a m x ≠ 0)
-    (k : ℕ) (hk : a ≤ k) (hk' : k < a+m) : x k = 1 := by
+theorem span_opened {a m : ℕ} (hx : Corner r x) (hn : span a m x ≠ 0)
+    (k : ℕ) (hk : a ≤ k) (h : a+m ≤ r := by omega) (hk' : k < a+m := by omega) : x k = 1 := by
   rcases hx k (by omega) with he|he
   · exfalso
     apply hn
@@ -8534,42 +7983,38 @@ theorem span_opened {a m : ℕ} (hx : Corner r x) (h : a+m ≤ r) (hn : span a m
     rw [Nat.add_sub_of_le hk, he]
   · exact he
 
-set_option maxHeartbeats 800000 in
 theorem full_active (hx : Corner r x) (hn : span 0 r x ≠ 0) :
     Active x r 0 (r+1) := by
   exact ⟨by omega, by omega, by omega, by omega,
-    fun k h g => span_opened hx (by omega) hn k h (by omega)⟩
+    fun k h g => span_opened hx hn k h⟩
 
-set_option maxHeartbeats 800000 in
 theorem prefix_active (hx : Corner r x) {i : ℕ} (hi : i < r) (hn : prefixMask i x ≠ 0) :
     Active x r 0 (i+1) := by
   obtain ⟨ha,hb⟩ := mul_ne_zero_iff.mp hn
-  refine ⟨by omega, by omega, by omega, ?_, fun k h g => span_opened hx (by omega) ha k h (by omega)⟩
+  refine ⟨by omega, by omega, by omega, ?_, fun k h g => span_opened hx ha k h⟩
   intro _
   rw [show 0+(i+1)-1=i by omega]
   rcases hx i hi with h|h
   · exact h
   · exact (hb (sub_eq_zero.mpr h.symm)).elim
 
-set_option maxHeartbeats 800000 in
 theorem suffix_active (hx : Corner r x) {i : ℕ} (hi : i < r) (hn : suffixMask r i x ≠ 0) :
     Active x r (r-i) (i+1) := by
   obtain ⟨ha,hb⟩ := mul_ne_zero_iff.mp hn
   refine ⟨by omega, by omega, ?_, by omega,
-    fun k h g => span_opened hx (by omega) hb k h (by omega)⟩
+    fun k h g => span_opened hx hb k h⟩
   intro _
   rw [show r-i-1=r-1-i by omega]
   rcases hx (r-1-i) (by omega) with h|h
   · exact h
   · exact (ha (sub_eq_zero.mpr h.symm)).elim
 
-set_option maxHeartbeats 800000 in
 theorem middle_active (hx : Corner r x) {i d : ℕ} (hi : i < r-1-d)
     (hn : interiorMask i d x ≠ 0) : Active x r (i+1) (d+1) := by
   obtain ⟨hc,hd⟩ := mul_ne_zero_iff.mp hn
   obtain ⟨ha,hb⟩ := mul_ne_zero_iff.mp hc
   refine ⟨by omega, by omega, ?_, ?_,
-    fun k h g => span_opened hx (by omega) hb k h (by omega)⟩
+    fun k h g => span_opened hx hb k h⟩
   · intro _
     rw [Nat.add_sub_cancel]
     rcases hx i (by omega) with h|h
@@ -8581,7 +8026,6 @@ theorem middle_active (hx : Corner r x) {i d : ℕ} (hi : i < r-1-d)
     · exact h
     · exact (hd (sub_eq_zero.mpr h.symm)).elim
 
-set_option maxHeartbeats 800000 in
 theorem Active.span_one (h : Active x r b l) {u v : ℕ} (hu : b ≤ u) (hv : v < b+l) :
     span u (v-u) x = 1 := by
   apply prod_eq_one
@@ -8589,14 +8033,12 @@ theorem Active.span_one (h : Active x r b l) {u v : ℕ} (hu : b ≤ u) (hv : v 
   have := mem_range.mp hi
   exact h.opened _ (by omega) (by omega)
 
-set_option maxHeartbeats 800000 in
 theorem Active.left_zero (h : Active x r b l) {u v : ℕ} (hu : u < b) (hv : b ≤ v) :
     span u (v-u) x = 0 := by
   apply prod_eq_zero (mem_range.mpr (show b-1-u < v-u by omega))
   rw [show u+(b-1-u) = b-1 by omega]
   exact h.left (by omega)
 
-set_option maxHeartbeats 800000 in
 theorem Active.right_zero (h : Active x r b l) {u v : ℕ} (hu : u < b+l) (hv : b+l ≤ v) (hv' : v ≤ r) :
     span u (v-u) x = 0 := by
   apply prod_eq_zero (mem_range.mpr (show b+l-1-u < v-u by omega))
@@ -8606,7 +8048,6 @@ theorem Active.right_zero (h : Active x r b l) {u v : ℕ} (hu : u < b+l) (hv : 
 abbrev localSet (z : Sign n) (b l : ℕ) : Finset (Fin n) :=
   (grid z).subset (pures z) b l
 
-set_option maxHeartbeats 800000 in
 theorem local_iff : i ∈ localSet z b l ↔ i ∈ pures z ∧
     b ≤ (grid z).lvl i ∧ (grid z).lvl i < b+l := mem_filter
 
@@ -8618,15 +8059,12 @@ structure Strip (z : Sign n) (b l A J δ ρ : ℕ) (f : Fin m → Fin n) : Prop 
 
 variable {f : Fin m → Fin n}
 
-set_option maxHeartbeats 800000 in
 theorem Strip.pure (s : Strip z b l A J δ ρ f) (i : Fin m) :
     f i ∈ pures z := (local_iff.mp (s.member i)).1
 
-set_option maxHeartbeats 800000 in
 theorem Strip.interior (s : Strip z b l A J δ ρ f) (i : Fin m) :
     b ≤ (grid z).lvl (f i) ∧ (grid z).lvl (f i) < b+l := (local_iff.mp (s.member i)).2
 
-set_option maxHeartbeats 800000 in
 theorem Strip.mono (s : Strip z b l A J δ ρ f) : StrictMono f := by
   intro i j hij
   have h : (grid z).pos (f i) < (grid z).pos (f j) := by rw [s.pos, s.pos]; omega
@@ -8638,7 +8076,6 @@ theorem Strip.mono (s : Strip z b l A J δ ρ f) : StrictMono f := by
 def localSign (z : Sign n) (f : Fin m → Fin n) : Sign m :=
   fun i j => -pureSign z (f i) * z (f i) (f j)
 
-set_option maxHeartbeats 800000 in
 theorem Strip.valid (s : Strip z b l A J δ ρ f) (hz : IsSign z) :
     IsSign (localSign z f) := by
   intro i j hij
@@ -8646,7 +8083,6 @@ theorem Strip.valid (s : Strip z b l A J δ ρ f) (hz : IsSign z) :
   rcases sign_cases z (f i) with h|h <;>
     rcases hz (f i) (f j) (s.mono hij) with u|u <;> norm_num [h,u]
 
-set_option maxHeartbeats 800000 in
 theorem Strip.left_iff (s : Strip z b l A J δ ρ f) (hz : IsSign z) (i j : Fin m) :
     f j ∈ (grid z).left (f i) ↔ (j < i ∧ localSign z f j i = 1) := by
   change f j ∈ univ.filter (fun u => u < f i ∧ ¬Defect z u ∧ z u (f i) ≠ pureSign z (f i)) ↔ _
@@ -8659,7 +8095,6 @@ theorem Strip.left_iff (s : Strip z b l A J δ ρ f) (hz : IsSign z) (i j : Fin 
       rcases hz (f j) (f i) (s.mono hij) with u|u <;> norm_num [h,u]
   · simp [hij]
 
-set_option maxHeartbeats 800000 in
 theorem Strip.right_iff (s : Strip z b l A J δ ρ f) (hz : IsSign z) (i j : Fin m) :
     f j ∈ (grid z).right (f i) ↔ (i < j ∧ localSign z f i j = -1) := by
   change f j ∈ univ.filter (fun u => f i < u ∧ ¬Defect z u ∧ z (f i) u ≠ -pureSign z (f i)) ↔ _
@@ -8670,13 +8105,11 @@ theorem Strip.right_iff (s : Strip z b l A J δ ρ f) (hz : IsSign z) (i j : Fin
       rcases hz (f i) (f j) (s.mono hij) with u|u <;> norm_num [h,u]
   · simp [hij]
 
-set_option maxHeartbeats 800000 in
 theorem Strip.diff (s : Strip z b l A J δ ρ f) (i j : Fin m) :
     q^((grid z).pos (f i) - (grid z).pos (f j)) = (1/4:ℚ)^(i.val-j.val) := by
   rw [s.pos,s.pos,show A+δ+2*i.val-(A+δ+2*j.val)=2*(i.val-j.val) by omega, pow_mul]
   norm_num [q]
 
-set_option maxHeartbeats 800000 in
 theorem Strip.lead_sum (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 0 z)
     (h : Active x r b l) (i : Fin m) :
     (∑ j ∈ (grid z).left (f i), q^((grid z).pos (f i) - (grid z).pos j) *
@@ -8706,7 +8139,6 @@ theorem Strip.lead_sum (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 0 z)
       exact hn (mem_inter.mpr ⟨hj,local_iff.mpr ⟨hp,hh,lt_of_le_of_lt he (s.interior i).2⟩⟩)
     rw [h.left_zero hu (s.interior i).1, mul_zero]
 
-set_option maxHeartbeats 800000 in
 theorem Strip.trail_sum (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 0 z)
     (h : Active x r b l) (ho : Ordered (grid z) (pures z) W r) (i : Fin m) :
     (∑ j ∈ (grid z).right (f i), q^((grid z).pos j - (grid z).pos (f i)) *
@@ -8739,7 +8171,6 @@ theorem Strip.trail_sum (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 0 z)
 def leftParam (b δ : ℕ) : ℚ := if b = 0 then q^δ else 0
 def rightParam (r b l ρ : ℕ) : ℚ := if b+l = r+1 then q^ρ else 0
 
-set_option maxHeartbeats 800000 in
 theorem Strip.regular_left (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 0 z)
     (h : Active x r b l) (hA : b = 0 → A = 0) (i : Fin m) :
     (grid z).lead (f i) x = RCRegular.F 4 (leftParam b δ) (localSign z f) i := by
@@ -8753,7 +8184,6 @@ theorem Strip.regular_left (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 0
     rw [Nat.sub_zero] at hm
     rw [hm, mul_zero, leftParam, if_neg he, zero_mul]
 
-set_option maxHeartbeats 800000 in
 theorem Strip.regular_right (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 0 z)
     (h : Active x r b l) (ho : Ordered (grid z) (pures z) W r)
     (hW : b+l = r+1 → W = A+J) (i : Fin m) :
@@ -8767,7 +8197,6 @@ theorem Strip.regular_right (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 
   · have hm := h.right_zero (v:=r) (s.interior i).2 (by have := h.bound; omega) le_rfl
     rw [hm, mul_zero, rightParam, if_neg he, zero_mul]
 
-set_option maxHeartbeats 800000 in
 theorem Strip.upper (s : Strip z b l A J δ ρ f) (hz : Maximal (1/2) 0 0 z)
     (h : Active x r b l) (ho : Ordered (grid z) (pures z) W r)
     (hA : b = 0 → A = 0) (hW : b+l = r+1 → W = A+J) :
@@ -8806,7 +8235,6 @@ def SegmentBound : Prop := ∀ {n r b l : ℕ} {z : Sign n} {dd : ℕ → Fin n}
 variable {n r b l : ℕ} {z : Sign n} {dd : ℕ → Fin n} {w : ℕ → ℕ} {x : Cut}
 variable {lam : ℚ} {F G I : ℕ → ℚ}
 
-set_option maxHeartbeats 600000 in
 theorem active_size (hb : Blocks z r dd w) (hr : 1 ≤ r)
     (h : Active x r b l) : size w b l ≤ n := by
   have ht : size w 0 (b+l) ≤ size w 0 (r+1) :=
@@ -8815,7 +8243,6 @@ theorem active_size (hb : Blocks z r dd w) (hr : 1 ≤ r)
   rw [size_chain] at ht
   omega
 
-set_option maxHeartbeats 600000 in
 theorem active_excess (hs : SegmentBound) (hz : Maximal (1/2) 0 0 z)
     (hb : Blocks z r dd w) (hr : 1 ≤ r)
     (hf : ∀ m ≤ n, F m + lam*m = RCRegular.both m)
@@ -8832,7 +8259,6 @@ theorem active_excess (hs : SegmentBound) (hz : Maximal (1/2) 0 0 z)
   rw [← hf _ hm, ← hg _ hm, ← hi _ hm] at ht
   split_ifs at ht ⊢ <;> exact ht
 
-set_option maxHeartbeats 600000 in
 theorem cap_all_segments (hs : SegmentBound) (hz : Maximal (1/2) 0 0 z)
     (hb : Blocks z r dd w) (hr : 1 ≤ r)
     (hf : ∀ m ≤ n, F m + lam*m = RCRegular.both m)
@@ -8857,7 +8283,6 @@ theorem cap_all_segments (hs : SegmentBound) (hz : Maximal (1/2) 0 0 z)
     rw [if_neg (by omega),if_neg (by omega)] at hh
     exact hh
 
-set_option maxHeartbeats 600000 in
 theorem top_of_bounds (hd : Density) (hs : SegmentBound) : RCReduction.TopAlternation := by
   intro n hn z hz i hi
   have hne : (defects z).Nonempty := ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
@@ -8866,7 +8291,7 @@ theorem top_of_bounds (hd : Density) (hs : SegmentBound) : RCReduction.TopAltern
   have hlen := hb.length hr
   have hcard : (defects z).card = r := by simpa using hb.bij.finsetCard_eq.symm
   have h₀ : (pures z).card = size w 0 (r+1) := by
-    have h := pure_card hz.1 (by omega); omega
+    have h := pure_card hz.1; omega
   have hc : ∀ x, Corner r x →
       (grid z).score (pures z) (size w 0 (r+1)) r x ≤ cap w r lam F G I x :=
     fun _ hx => score_le_cap hx (grid_ordered hcard hlen).lvl h₀
@@ -8893,10 +8318,9 @@ noncomputable section
 variable {n r b l W A J m δ ρ : ℕ} {z : Sign n} {i j : Fin n}
 variable {w : ℕ → ℕ} {x : Cut} {dd : ℕ → Fin n}
 
-set_option maxHeartbeats 800000 in
 theorem strip_exists (hi : (localSet z b l).image (grid z).pos = Ioc A (A+J))
-    (hδ : δ = 1 ∨ δ = 2) (hm : m = (J+2-δ)/2)
-    (hρ : ρ = if J%2 = 1 then δ else 3-δ) :
+    (hδ : δ = 1 ∨ δ = 2)
+    (hρ : ρ = if J%2 = 1 then δ else 3-δ) (hm : m = (J+2-δ)/2 := by omega) :
     ∃ f : Fin m → Fin n, Strip z b l A J δ ρ f := by
   have hu (i : Fin m) : A+δ+2*i.val ∈ (localSet z b l).image (grid z).pos := by
     rw [hi, mem_Ioc]
@@ -8917,7 +8341,6 @@ theorem strip_exists (hi : (localSet z b l).image (grid z).pos = Ioc A (A+J))
     dsimp [i]
     omega
 
-set_option maxHeartbeats 800000 in
 theorem sum_strips {m₁ m₂ ρ₁ ρ₂ : ℕ} {f : Fin m₁ → Fin n} {g : Fin m₂ → Fin n}
     (s : Strip z b l A J 1 ρ₁ f) (t : Strip z b l A J 2 ρ₂ g)
     (W r : ℕ) (x : Cut) :
@@ -8949,7 +8372,6 @@ theorem sum_strips {m₁ m₂ ρ₁ ρ₂ : ℕ} {f : Fin m₁ → Fin n} {g : F
   unfold Grid.score
   rw [he, sum_union hd]
 
-set_option maxHeartbeats 800000 in
 theorem boundaries (r b l J : ℕ) :
     U (leftParam b 1) (rightParam r b l (if J%2 = 1 then 1 else 2)) ((J+1)/2) +
     U (leftParam b 2) (rightParam r b l (if J%2 = 1 then 2 else 1)) (J/2) =
@@ -8970,7 +8392,6 @@ theorem boundaries (r b l J : ℕ) :
         rw [show (J+1)/2 = J/2 by omega, add_comm]
     · simp [leftParam, rightParam, h₁, h₂, neither]
 
-set_option maxHeartbeats 800000 in
 theorem segment_bound (hz : Maximal (1/2) 0 0 z) (hb : Blocks z r dd w) (hr : 1 ≤ r)
     (h : Active x r b l) :
     (grid z).score ((grid z).subset (pures z) b l) (size w 0 (r+1)) r x ≤
@@ -8982,9 +8403,9 @@ theorem segment_bound (hz : Maximal (1/2) 0 0 z) (hb : Blocks z r dd w) (hr : 1 
   have hi : (localSet z b l).image (grid z).pos = Ioc A (A+J) :=
     block_interval hz hb hr h.bound
   obtain ⟨f,s⟩ := strip_exists hi (δ:=1) (ρ:=if J%2 = 1 then 1 else 2)
-    (m:=(J+1)/2) (.inl rfl) (by omega) rfl
+    (m:=(J+1)/2) (.inl rfl) rfl
   obtain ⟨g,t⟩ := strip_exists hi (δ:=2) (ρ:=if J%2 = 1 then 2 else 1)
-    (m:=J/2) (.inr rfl) (by omega) rfl
+    (m:=J/2) (.inr rfl) rfl
   have ho : Ordered (grid z) (pures z) W r :=
     grid_ordered (by simpa using hb.bij.finsetCard_eq.symm) (hb.toBounds hz hr).length
   have hA : b = 0 → A = 0 := by intro e; simp [A, e, size]
@@ -8995,7 +8416,6 @@ theorem segment_bound (hz : Maximal (1/2) 0 0 z) (hb : Blocks z r dd w) (hr : 1 
   rw [sum_strips s t, ← boundaries]
   exact add_le_add (s.upper hz h ho hA hW) (t.upper hz h ho hA hW)
 
-set_option maxHeartbeats 800000 in
 theorem top_of_density (hd : Density) : RCReduction.TopAlternation := by
   apply top_of_bounds hd
   intro n r b l z dd w x hz hb hr h
@@ -9050,11 +8470,9 @@ def TableBounds : Prop := ∀ w : ℕ, 1 ≤ w →
 
 def SlopeBounds : Prop := ∀ p : ℕ, base ≤ 4*mu (p+4) 4
 
-set_option maxHeartbeats 800000 in
 theorem cap_even (w : ℕ) : cap w % 2 = w % 2 := by
   unfold cap; split <;> omega
 
-set_option maxHeartbeats 800000 in
 theorem cap_half (w : ℕ) (i : ℕ) (hi : i ≤ 1) :
     let m := (cap w+i)/2
     let n := (w+i)/2
@@ -9065,7 +8483,6 @@ theorem cap_half (w : ℕ) (i : ℕ) (hi : i ≤ 1) :
   · exact .inl rfl
   · right; omega
 
-set_option maxHeartbeats 800000 in
 theorem paired (acc : Accuracy) {p w : ℕ} (hw : w ≤ p) (a b c d : ℚ)
     (ha : a = 0 ∨ a = 1/4 ∨ a = 1/2) (hb : b = 0 ∨ b = 1/4 ∨ b = 1/2)
     (hc : c = 0 ∨ c = 1/4 ∨ c = 1/2) (hd : d = 0 ∨ d = 1/4 ∨ d = 1/2)
@@ -9082,25 +8499,21 @@ theorem paired (acc : Accuracy) {p w : ℕ} (hw : w ≤ p) (a b c d : ℚ)
   rw [abs_le]
   constructor <;> linarith only [h₁.1, h₁.2, h₂.1, h₂.2, he]
 
-set_option maxHeartbeats 800000 in
 theorem both_near (acc : Accuracy) {p w : ℕ} (hw : w ≤ p) :
     |RCRegular.both w - 4*mu (p+4) 4*w - fref (cap w)| ≤ 8/1000000 := by
   rw [RCRegular.both, fref, cap_even]
   apply paired acc hw <;> norm_num <;> omega
 
-set_option maxHeartbeats 800000 in
 theorem one_near (acc : Accuracy) {p w : ℕ} (hw : w ≤ p) :
     |RCRegular.oneEnd w - 4*mu (p+4) 4*w - gref (cap w)| ≤ 8/1000000 := by
   rw [RCRegular.oneEnd, gref]
   apply paired acc hw <;> norm_num
 
-set_option maxHeartbeats 800000 in
 theorem neither_near (acc : Accuracy) {p w : ℕ} (hw : w ≤ p) :
     |RCRegular.neither w - 4*mu (p+4) 4*w - iref (cap w)| ≤ 8/1000000 := by
   rw [RCRegular.neither, iref]
   apply paired acc hw <;> norm_num
 
-set_option maxHeartbeats 800000 in
 theorem density_of_bounds (acc : Accuracy) (sl : SlopeBounds) (tab : TableBounds) :
     RCGapCuts.Density := by
   intro p
@@ -9138,7 +8551,6 @@ theorem density_of_bounds (acc : Accuracy) (sl : SlopeBounds) (tab : TableBounds
   · intro w hw; simp [G, hw]
   · intro w hw; simp [I, hw]
 
-set_option maxHeartbeats 800000 in
 theorem top_of_bounds (acc : Accuracy) (sl : SlopeBounds) (tab : TableBounds) :
     RCReduction.TopAlternation :=
   RCGapCuts.top_of_density (density_of_bounds acc sl tab)
@@ -9180,7 +8592,7 @@ theorem Small.state (ha : Small a) : ∃ i, Step i ∧ a = 1/2^i := by
   · exact ⟨1,.inl rfl,by norm_num⟩
 
 theorem regular_error (h : ChildAlternation) (ha : Small a) (hb : Small b)
-    (hn : n ≤ p+4) (hc : Related 4 n m) :
+    (hc : Related 4 n m) (hn : n ≤ p+4 := by omega) :
     |eps (p+4) 4 a b n - approx 4 4 a b m| ≤ 1/2000000 := by
   obtain ⟨i,hi,rfl⟩ := ha.state
   obtain ⟨j,hj,rfl⟩ := hb.state
@@ -9194,7 +8606,7 @@ theorem regular_error (h : ChildAlternation) (ha : Small a) (hb : Small b)
   rw [he]
   exact (approx_compare 4 p hc (by norm_num) (by norm_num) hv hw).trans (by norm_num [cost])
 
-theorem zero_right (k n : ℕ) (ha : 0 ≤ a) (hn : 1 ≤ n) :
+theorem zero_right (k n : ℕ) (ha : 0 ≤ a) (hn : 1 ≤ n := by omega) :
     eps k 4 a 0 n = 1-a*(1/4)^(n-1)-mu k 4 + eps k 4 a (1/2) (n-1) := by
   obtain ⟨j,hj⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
   subst n
@@ -9206,7 +8618,7 @@ theorem zero_both (k n : ℕ) (hn : 2 ≤ n) :
     eps k 4 0 0 n = 2-(1/2)*(1/4)^(n-2)-2*mu k 4 + eps k 4 (1/2) (1/2) (n-2) := by
   have h : eps k 4 0 (1/2) (n-1) = eps k 4 (1/2) 0 (n-1) := by
     rw [eps,eps,umax_rev (by norm_num : (2:ℚ) ≤ 4)]
-  rw [zero_right _ _ (le_refl _) (by omega),h, zero_right _ _ (by norm_num) (by omega),
+  rw [zero_right _ _ (le_refl _),h, zero_right _ _ (by norm_num),
     Nat.sub_sub]
   norm_num; ring
 
@@ -9222,7 +8634,7 @@ theorem left_error (h : ChildAlternation) (ha : Small a)
   rw [zero_right _ _ ha'.1.le hp,ref,if_neg hm,if_neg (by simp : ¬(0:ℚ) ≠ 0),
     if_pos ha'.1.ne']
   have hw := abs_le.mp (regular_error h ha (b:=1/2) (.inr rfl) (p:=p)
-    (by omega) (hc.reduce (k:=1) (by decide)))
+    (hc.reduce (k:=1) (by decide)))
   have he := abs_le.mp hv
   have hu := root_mu p
   exact abs_le.mpr ⟨by linarith,by linarith⟩
@@ -9237,7 +8649,7 @@ theorem both_error (h : ChildAlternation) (hn : n ≤ p+4) (hp : 1 ≤ n) (hc : 
     exact abs_le.mpr ⟨by linarith,by linarith⟩
   rw [if_neg he,zero_both _ _ (by unfold Near at hc; omega)]
   have hw := abs_le.mp (regular_error h (a:=1/2) (b:=1/2) (.inr rfl) (.inr rfl) (p:=p)
-    (by omega) (hc.reduce (k:=2) (by decide)))
+    (hc.reduce (k:=2) (by decide)))
   have ht := abs_le.mp (hc.pow (k:=2) (by decide))
   exact abs_le.mpr ⟨by linarith,by linarith⟩
 
@@ -9257,7 +8669,7 @@ theorem accuracy (h : ChildAlternation) : Accuracy := by
     have hb' : b ≠ 0 := by rcases hb with rfl|rfl <;> norm_num
     rw [ref,if_neg hm,if_pos hb']
     have hd := hc.reduce (k:=0) (by decide)
-    exact (regular_error h ha hb hn hd).trans (by norm_num)
+    exact (regular_error h ha hb hd hn).trans (by norm_num)
   unfold U
   unfold eps at he
   have hw := abs_le.mp he
@@ -9279,138 +8691,52 @@ instance (k : ℕ) : Decidable (TableRow k) := by unfold TableRow; infer_instanc
 private def batch (k : ℕ) : Bool :=
   RCGap.check (fun i => decide (TableRow (4*(k-1)+i))) 4
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b1 : batch 1 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b2 : batch 2 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b3 : batch 3 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b4 : batch 4 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b5 : batch 5 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b6 : batch 6 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b7 : batch 7 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b8 : batch 8 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b9 : batch 9 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b10 : batch 10 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b11 : batch 11 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b12 : batch 12 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b13 : batch 13 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b14 : batch 14 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b15 : batch 15 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b16 : batch 16 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b17 : batch 17 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b18 : batch 18 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b19 : batch 19 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b20 : batch 20 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b21 : batch 21 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b22 : batch 22 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b23 : batch 23 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b24 : batch 24 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b25 : batch 25 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b26 : batch 26 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b27 : batch 27 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b28 : batch 28 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b29 : batch 29 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b30 : batch 30 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b31 : batch 31 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b32 : batch 32 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b33 : batch 33 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b34 : batch 34 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b35 : batch 35 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b36 : batch 36 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b37 : batch 37 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b38 : batch 38 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b39 : batch 39 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b40 : batch 40 = true := by decide +kernel
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem b41 : batch 41 = true := by decide +kernel
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem all_batches : RCGap.check batch 41 = true := by
   simp only [RCGap.check, Bool.and_eq_true]
   exact ⟨b41, b40, b39, b38, b37, b36, b35, b34, b33, b32, b31, b30, b29, b28, b27, b26, b25, b24, b23, b22, b21, b20, b19, b18, b17, b16, b15, b14, b13, b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2, b1, by trivial⟩
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 private theorem finite_table (i : ℕ) (hi : 1 ≤ i) (ht : i ≤ 163) : TableRow i := by
   let k := (i-1)/4+1
   let j := (i-1)%4+1
@@ -9420,14 +8746,10 @@ private theorem finite_table (i : ℕ) (hi : 1 ≤ i) (ht : i ≤ 163) : TableRo
   have h : TableRow (4*(k-1)+j) := of_decide_eq_true hh
   rwa [show 4*(k-1)+j=i by unfold j k; omega] at h
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem rep_cap (w : ℕ) : RCGap.rep (cap w) = RCGap.rep w := by
   unfold RCGap.rep cap
   split_ifs <;> omega
 
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 10000 in
 theorem verify_table (w : ℕ) (hw : 1 ≤ w) :
     fl w ≤ fref (cap w) - 8/1000000 ∧ fref (cap w) + 8/1000000 ≤ fu w ∧
     gref (cap w) + 8/1000000 ≤ gu w ∧ iref (cap w) + 8/1000000 ≤ iu w := by
@@ -9509,7 +8831,7 @@ theorem left_adjacent (hz : IsSign z) (hp : Rising z p) (ha : Earlier z p)
     · rw [if_neg e, if_pos (by omega), neg_neg]
 
 theorem left_types (hz : IsSign z) (hp : Rising z p) (ha : Earlier z p)
-    (hi : 0 < i.val) (hip : i < p) :
+    (hip : i < p := by omega) (hi : 0 < i.val := by omega) :
     ((p.val-i.val)%2 = 1 → Valley z i) ∧
     ((p.val-i.val)%2 = 0 → Peak z i) := by
   let a : Fin n := ⟨i.val-1,by omega⟩
@@ -9526,28 +8848,28 @@ theorem left_types (hz : IsSign z) (hp : Rising z p) (ha : Earlier z p)
 
 theorem left_forced (h : Admissible t α β) (hz : Maximal t α β z)
     (hp : Rising z p) (ha : Earlier z p) (hij : i < j) (hjp : j < p)
-    (odd : (j.val-i.val)%2 = 1 ∨ i.val = 0) :
+    (odd : (j.val-i.val)%2 = 1 ∨ i.val = 0 := by decide) :
     z i j = if (p.val-j.val)%2 = 1 then -1 else 1 := by
-  obtain ⟨hv,hk⟩ := left_types hz.1 hp ha (i:=j) (by omega) hjp
+  obtain ⟨hv,hk⟩ := left_types hz.1 hp ha (i:=j) hjp
   by_cases hpj : (p.val-j.val)%2 = 1
   · rw [if_pos hpj]
     by_cases h0 : i.val = 0
-    · exact terminal_valley h hz hij (.inl h0) (hv hpj)
+    · exact terminal_valley h hz hij (hv hpj) (.inl h0)
     · exact peak_valley h hz hij
-        ((left_types hz.1 hp ha (i:=i) (by omega) (by omega)).2 (by omega)) (hv hpj)
+        ((left_types hz.1 hp ha (i:=i)).2 (by omega)) (hv hpj)
   · rw [if_neg hpj]
     by_cases h0 : i.val = 0
-    · exact terminal_peak h hz hij (.inl h0) (hk (by omega))
-    · exact valley_peak h hz hij
-        ((left_types hz.1 hp ha (i:=i) (by omega) (by omega)).1 (by omega)) (hk (by omega))
+    · exact terminal_peak h hz hij (hk (by omega)) (.inl h0)
+    · exact valley_peak h hz
+        ((left_types hz.1 hp ha (i:=i)).1 (by omega)) (hk (by omega)) hij
 
 theorem left_to_center_forced (h : Admissible t α β) (hz : Maximal t α β z)
     (hp : Rising z p) (ha : Earlier z p) (hip : i < p)
-    (even : (p.val-i.val)%2 = 0 ∨ i.val = 0) : z i p = -1 := by
+    (even : (p.val-i.val)%2 = 0 ∨ i.val = 0 := by omega) : z i p = -1 := by
   by_cases h0 : i.val = 0
   · exact terminal_rising h hz hip (.inl h0) hp
   · exact peak_rising h hz hip
-      ((left_types hz.1 hp ha (i:=i) (by omega) hip).2 (by omega)) hp
+      ((left_types hz.1 hp ha (i:=i) hip).2 (by omega)) hp
 
 def T (t : ℚ) := 1/(1+t)
 
@@ -9635,7 +8957,7 @@ theorem center_left_lt (h : Admissible t α β) (hz : Maximal t α β z)
   have hlow := alternating_lower h hz.1 hpos (-1) (Or.inr rfl) (p.val+1)
     (by
       intro a hap he
-      rw [left_to_center_forced h hz hp ha hap (by omega)]
+      rw [left_to_center_forced h hz hp ha hap]
       norm_num)
   rw [if_neg (by omega)] at hlow
   linarith
@@ -9714,7 +9036,7 @@ theorem center_right_lt (h : Admissible t α β) (hz : Maximal t α β z)
   exact center_left_lt (mirror_admissible h) (mirror_maximal hz) hp.mirror.rise hp.mirror.earlier
 
 theorem left_incident (h : Admissible t α β) (hz : Maximal t α β z)
-    (hp : Isolated z p) (hip : i < p) :
+    (hp : Isolated z p) (hip : i < p := by decide) :
     z i p = if (p.val-i.val)%2 = 1 ∧ i.val ≠ 0 then 1 else -1 := by
   split
   next hpos =>
@@ -9722,13 +9044,12 @@ theorem left_incident (h : Admissible t α β) (hz : Maximal t α β z)
     rw [if_pos hpos.1] at h₁
     exact pos_of_lt h.1 hz hip (by linarith [center_right_lt h hz hp])
   next hneg =>
-    exact left_to_center_forced h hz hp.rise hp.earlier hip (by omega)
+    exact left_to_center_forced h hz hp.rise hp.earlier hip
 
 theorem right_incident (h : Admissible t α β) (hz : Maximal t α β z)
-    (hp : Isolated z p) (hpi : p < i) :
+    (hp : Isolated z p) (hpi : p < i := by decide) :
     z p i = if (i.val-p.val)%2 = 1 ∧ i.val+1 ≠ n then 1 else -1 := by
-  have he := left_incident (mirror_admissible h) (mirror_maximal hz) hp.mirror
-    (Fin.rev_lt_rev.mpr hpi)
+  have he := left_incident (mirror_admissible h) (mirror_maximal hz) hp.mirror (Fin.rev_lt_rev.mpr hpi)
   simp only [revcomp, Fin.rev_rev, Fin.val_rev] at he
   rw [he]
   congr 1
@@ -9736,8 +9057,8 @@ theorem right_incident (h : Admissible t α β) (hz : Maximal t α β z)
   omega
 
 theorem right_forced (h : Admissible t α β) (hz : Maximal t α β z)
-    (hp : Isolated z p) (hpi : p < i) (hij : i < j)
-    (odd : (j.val-i.val)%2 = 1 ∨ j.val+1 = n) :
+    (hp : Isolated z p) (hpi : p < i := by decide) (hij : i < j := by decide)
+    (odd : (j.val-i.val)%2 = 1 ∨ j.val+1 = n := by decide) :
     z i j = if (i.val-p.val)%2 = 1 then -1 else 1 := by
   have he := left_forced (mirror_admissible h) (mirror_maximal hz)
     hp.mirror.rise hp.mirror.earlier (Fin.rev_lt_rev.mpr hij)
@@ -9885,7 +9206,7 @@ def pairTerm (t α β : ℚ) (u : Sign d) (v : Sign h) (b : Cross d h) : ℚ :=
   ∑ i : Fin d, t^(d-1-i.val) *
     ∑ j : Fin h, t^j.val * b i j * (Q t β v j - P t α u i)
 
-theorem split_H (t α β : ℚ) (z : Sign (d+h)) (hd : 0 < d) (hh : 0 < h) :
+theorem split_H (t α β : ℚ) (z : Sign (d+h)) (hd : 0 < d) (hh : 0 < h := by omega) :
     H t α β z = H t α (β*t^h) (front (d:=d) z) +
       H t (α*t^d) β (back (h:=h) z) +
       pairTerm t α β (front z) (back z) (across z) := by
@@ -10193,8 +9514,8 @@ def right (t : ℚ) (z : Sign m) : ℚ :=
   ∑ i : Fin m, t*(t^2)^(m-1-i.val)*P (t^2) 0 z i
 
 private theorem weighted_sum (ht : t^2 < 1) (a b : Fin m → ℕ)
-    (hab : ∀ i, a i + b i = m-1)
-    (he : (∑ i, (t^2)^(a i)) = (1-(t^2)^m)/(1-t^2)) :
+    
+    (he : (∑ i, (t^2)^(a i)) = (1-(t^2)^m)/(1-t^2)) (hab : ∀ i, a i + b i = m-1 := by intro i; omega) :
     (∑ i, t*(t^2)^(a i) * ((1-(t^2)^(b i))/(1-t^2))) = weight m t := by
   have hh (i : Fin m) :
       t*(t^2)^(a i) * ((1-(t^2)^(b i))/(1-t^2)) =
@@ -10215,7 +9536,7 @@ theorem left_bound (ht : 0 < t) (ht' : t ≤ 1/4) (hz : IsSign z) :
     |left t z| ≤ weight m t := by
   have hq : t^2 < 1 := by nlinarith
   rw [left,← weighted_sum hq (fun i : Fin m => i.val) (fun i => m-1-i.val)
-    (by intro i; omega) (geom_f m _ hq.ne)]
+    (geom_f m _ hq.ne)]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
   rw [abs_mul,abs_of_pos (show 0 < t*(t^2)^i.val by positivity)]
   exact mul_le_mul_of_nonneg_left (Q_bound (sq_nonneg _) hq hz i) (by positivity)
@@ -10224,7 +9545,7 @@ theorem right_bound (ht : 0 < t) (ht' : t ≤ 1/4) (hz : IsSign z) :
     |right t z| ≤ weight m t := by
   have hq : t^2 < 1 := by nlinarith
   rw [right,← weighted_sum hq (fun i : Fin m => m-1-i.val) (fun i => i.val)
-    (by intro i; omega) (geom_r m _ hq.ne)]
+    (geom_r m _ hq.ne)]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
   rw [abs_mul,abs_of_pos (show 0 < t*(t^2)^(m-1-i.val) by positivity)]
   exact mul_le_mul_of_nonneg_left (P_bound (sq_nonneg _) hq hz i) (by positivity)
@@ -10680,7 +10001,6 @@ private def evenRem (t p : ℚ) :=
 private def oddRem (t p : ℚ) :=
   p*t^5-2*p*t^3+p*t^2+p*t-p-t^5+4*t^4+2*t^3-9*t^2+t+1
 
-set_option maxHeartbeats 3000000 in
 private theorem even_formula (ht : 0 < t) (hu : t ≤ 1/4) (h p : ℚ) :
     norm t 1 (h*t) (p/2) ((p-2)/2) (h*t^2) h =
       t^2 * (goal t + h*t*(2*t^2/(1-t^2)^3)*evenRem t p) := by
@@ -10697,7 +10017,6 @@ private theorem even_formula (ht : 0 < t) (hu : t ≤ 1/4) (h p : ℚ) :
   field_simp
   ring
 
-set_option maxHeartbeats 3000000 in
 private theorem odd_formula (ht : 0 < t) (hu : t ≤ 1/4) (h p : ℚ) :
     norm t (-1) h ((p-1)/2) ((p-1)/2) h h =
       t^2 * (goal t - h*(2*t/(1-t^2)^3)*oddRem t p) := by
@@ -11419,34 +10738,28 @@ open RCEnergy RCSymmetry RCWing
 
 variable {t a b : ℚ}
 
-set_option maxHeartbeats 1600000 in
 private theorem slack_hi (h : Admissible t a b) : 0 ≤ 1 - 2*t - (1-t)*a := by
   have hp : 0 < 1-t := by linarith [h.2.1]
   have hx := (le_div_iff₀ hp).mp (abs_le.mp h.2.2.1).2
   linarith
 
-set_option maxHeartbeats 1600000 in
 private theorem slack_lo (h : Admissible t a b) : 0 ≤ 1 - 2*t + (1-t)*a := by
   have hp : 0 < 1-t := by linarith [h.2.1]
   have hx := (le_div_iff₀ hp).mp (neg_le_abs a |>.trans h.2.2.1)
   linarith
 
-set_option maxHeartbeats 1600000 in
 private theorem slack_right (h : Admissible t a b) : 0 ≤ 1 - 2*t + (1-t)*b := by
   have hp : 0 < 1-t := by linarith [h.2.1]
   have hx := (le_div_iff₀ hp).mp (neg_le_abs b |>.trans h.2.2.2)
   linarith
 
-set_option maxHeartbeats 1600000 in
 private theorem step_bound (ht : 0 < t) (hu : t ≤ 1/4) (j : ℕ) :
     t ^ (j+1) ≤ (1/4 : ℚ) ^ (j+1) :=
   pow_le_pow_left₀ ht.le hu _
 
-set_option maxHeartbeats 1600000 in
 private theorem signed_bounds {n : ℕ} {z : Sign n} (hz : IsSign z) (i j : Fin n)
-    (hij : i < j) : 0 ≤ 1 + z i j ∧ 0 ≤ 1 - z i j := by
+    (hij : i < j := by decide) : 0 ≤ 1 + z i j ∧ 0 ≤ 1 - z i j := by
   rcases hz i j hij with hs | hs <;> norm_num [hs]
-set_option maxHeartbeats 1600000 in
 private theorem sum5 (g : Fin 5 → ℚ) : (∑ i, g i) = g 0 + g 1 + g 2 + g 3 + g 4 := by
   rw [Finset.sum_fin_eq_sum_range]
   norm_num [Finset.sum_range_succ]
@@ -11456,35 +10769,33 @@ private def w5 (i j : Fin 5) : ℚ :=
   if i = 0 ∧ j = 1 ∨ i = 0 ∧ j = 3 ∨ i = 2 ∧ j = 3 ∨ i = 2 ∧ j = 4
   then 1 else -1
 
-set_option maxHeartbeats 1600000 in
 private theorem valid5 : IsSign w5 := by
   intro i j _
   unfold w5
   split <;> simp
 
-set_option maxHeartbeats 1600000 in
 theorem tiny22 {z : Sign 5} (h : Admissible t a b) (hu : t ≤ 1/4)
     (hz : Maximal t a b z) (hp : Isolated z 2) : False := by
   have h01 : z 0 1 = -1 :=
-    left_forced h hz hp.rise hp.earlier (i := 0) (j := 1) (by decide) (by decide) (by decide)
+    left_forced h hz hp.rise hp.earlier (i := 0) (j := 1) (by decide) (by decide)
   have h02 : z 0 2 = -1 :=
-    left_incident h hz hp (i := 0) (by decide)
+    left_incident h hz hp (i := 0)
   have h12 : z 1 2 = 1 :=
-    left_incident h hz hp (i := 1) (by decide)
+    left_incident h hz hp (i := 1)
   have h23 : z 2 3 = 1 :=
-    right_incident h hz hp (i := 3) (by decide)
+    right_incident h hz hp (i := 3)
   have h24 : z 2 4 = -1 :=
-    right_incident h hz hp (i := 4) (by decide)
+    right_incident h hz hp (i := 4)
   have h34 : z 3 4 = -1 :=
-    right_forced h hz hp (i := 3) (j := 4) (by decide) (by decide) (by decide)
+    right_forced h hz hp (i := 3) (j := 4)
   have hty1 : Valley z 1 := ⟨0, 2, rfl, rfl, h01, h12⟩
   have hty3 : Peak z 3 := ⟨2, 4, rfl, rfl, h23, h34⟩
   have h03 : z 0 3 = 1 :=
-    terminal_peak h hz (i := 0) (j := 3) (by decide) (by unfold Terminal; decide) hty3
+    terminal_peak h hz (i := 0) (j := 3) (by decide) hty3
   have h13 : z 1 3 = 1 :=
-    valley_peak h hz (i := 1) (j := 3) (by decide) hty1 hty3
+    valley_peak h hz (i := 1) (j := 3) hty1 hty3
   have h14 : z 1 4 = 1 :=
-    valley_terminal h hz (i := 1) (j := 4) (by decide) hty1 (by unfold Terminal; decide)
+    valley_terminal h hz (i := 1) (j := 4) (by decide) hty1
   let x := z 0 4
   have he : (1-t) * (H t a b w5 - H t a b z) =
     4*t^2*(3-5*t+t^2) + (1-2*t)*(1+x)*2*t^3 +
@@ -11499,7 +10810,7 @@ theorem tiny22 {z : Sign 5} (h : Admissible t a b) (hu : t ≤ 1/4)
   have ht := h.1
   have hq : 0 < 1-t := by linarith
   have hr : 0 ≤ 1-2*t := by linarith
-  obtain ⟨hx₁, hx₂⟩ : 0 ≤ 1 + x ∧ 0 ≤ 1 - x := signed_bounds hz.1 0 4 (by decide)
+  obtain ⟨hx₁, hx₂⟩ : 0 ≤ 1 + x ∧ 0 ≤ 1 - x := signed_bounds hz.1 0 4
   have h₁ : 0 < 3-5*t+t^2 := by linarith [sq_nonneg t]
   have h₂ : 0 ≤ 1-t-t^2-t^3 := by linarith [step_bound ht hu 1, step_bound ht hu 2]
   have h₃ : 0 ≤ 1-3*t := by linarith
@@ -11510,7 +10821,6 @@ theorem tiny22 {z : Sign 5} (h : Admissible t a b) (hu : t ≤ 1/4)
     positivity
   exact (not_lt_of_ge (hz.2 _ valid5)) (sub_pos.mp (pos_of_mul_pos_right hg hq.le))
 
-set_option maxHeartbeats 1600000 in
 private theorem sum6 (g : Fin 6 → ℚ) : (∑ i, g i) = g 0 + g 1 + g 2 + g 3 + g 4 + g 5 := by
   rw [Finset.sum_fin_eq_sum_range]
   norm_num [Finset.sum_range_succ]
@@ -11520,44 +10830,42 @@ private def w6 (i j : Fin 6) : ℚ :=
   if i = 0 ∧ j = 1 ∨ i = 0 ∧ j = 3 ∨ i = 2 ∧ j = 3 ∨ i = 2 ∧ j = 5 ∨ i = 4 ∧ j = 5
   then 1 else -1
 
-set_option maxHeartbeats 1600000 in
 private theorem valid6 : IsSign w6 := by
   intro i j _
   unfold w6
   split <;> simp
 
-set_option maxHeartbeats 1600000 in
 theorem tiny23 {z : Sign 6} (h : Admissible t a b) (hu : t ≤ 1/4)
     (hz : Maximal t a b z) (hp : Isolated z 2) : False := by
   have h01 : z 0 1 = -1 :=
-    left_forced h hz hp.rise hp.earlier (i := 0) (j := 1) (by decide) (by decide) (by decide)
+    left_forced h hz hp.rise hp.earlier (i := 0) (j := 1) (by decide) (by decide)
   have h02 : z 0 2 = -1 :=
-    left_incident h hz hp (i := 0) (by decide)
+    left_incident h hz hp (i := 0)
   have h12 : z 1 2 = 1 :=
-    left_incident h hz hp (i := 1) (by decide)
+    left_incident h hz hp (i := 1)
   have h23 : z 2 3 = 1 :=
-    right_incident h hz hp (i := 3) (by decide)
+    right_incident h hz hp (i := 3)
   have h24 : z 2 4 = -1 :=
-    right_incident h hz hp (i := 4) (by decide)
+    right_incident h hz hp (i := 4)
   have h25 : z 2 5 = -1 :=
-    right_incident h hz hp (i := 5) (by decide)
+    right_incident h hz hp (i := 5)
   have h34 : z 3 4 = -1 :=
-    right_forced h hz hp (i := 3) (j := 4) (by decide) (by decide) (by decide)
+    right_forced h hz hp (i := 3) (j := 4)
   have h35 : z 3 5 = -1 :=
-    right_forced h hz hp (i := 3) (j := 5) (by decide) (by decide) (by decide)
+    right_forced h hz hp (i := 3) (j := 5)
   have h45 : z 4 5 = 1 :=
-    right_forced h hz hp (i := 4) (j := 5) (by decide) (by decide) (by decide)
+    right_forced h hz hp (i := 4) (j := 5)
   have hty1 : Valley z 1 := ⟨0, 2, rfl, rfl, h01, h12⟩
   have hty3 : Peak z 3 := ⟨2, 4, rfl, rfl, h23, h34⟩
   have hty4 : Valley z 4 := ⟨3, 5, rfl, rfl, h34, h45⟩
   have h03 : z 0 3 = 1 :=
-    terminal_peak h hz (i := 0) (j := 3) (by decide) (by unfold Terminal; decide) hty3
+    terminal_peak h hz (i := 0) (j := 3) (by decide) hty3
   have h04 : z 0 4 = -1 :=
-    terminal_valley h hz (i := 0) (j := 4) (by decide) (by unfold Terminal; decide) hty4
+    terminal_valley h hz (i := 0) (j := 4) (by decide) hty4
   have h13 : z 1 3 = 1 :=
-    valley_peak h hz (i := 1) (j := 3) (by decide) hty1 hty3
+    valley_peak h hz (i := 1) (j := 3) hty1 hty3
   have h15 : z 1 5 = 1 :=
-    valley_terminal h hz (i := 1) (j := 5) (by decide) hty1 (by unfold Terminal; decide)
+    valley_terminal h hz (i := 1) (j := 5) (by decide) hty1
   let x := z 0 5
   let y := z 1 4
   have he : (1-t) * (H t a b w6 - H t a b z) =
@@ -11574,8 +10882,8 @@ theorem tiny23 {z : Sign 6} (h : Admissible t a b) (hu : t ≤ 1/4)
   have ht := h.1
   have hq : 0 < 1-t := by linarith
   have hr : 0 ≤ 1-2*t := by linarith
-  obtain ⟨hx₁, hx₂⟩ : 0 ≤ 1 + x ∧ 0 ≤ 1 - x := signed_bounds hz.1 0 5 (by decide)
-  obtain ⟨hy₁, hy₂⟩ : 0 ≤ 1 + y ∧ 0 ≤ 1 - y := signed_bounds hz.1 1 4 (by decide)
+  obtain ⟨hx₁, hx₂⟩ : 0 ≤ 1 + x ∧ 0 ≤ 1 - x := signed_bounds hz.1 0 5
+  obtain ⟨hy₁, hy₂⟩ : 0 ≤ 1 + y ∧ 0 ≤ 1 - y := signed_bounds hz.1 1 4
   have h₁ : 0 < 2-4*t+t^2 := by linarith [sq_nonneg t]
   have h₂ : 0 ≤ 1-t-t^2-t^3-t^4 := by
     linarith [step_bound ht hu 1, step_bound ht hu 2, step_bound ht hu 3]
@@ -11587,7 +10895,6 @@ theorem tiny23 {z : Sign 6} (h : Admissible t a b) (hu : t ≤ 1/4)
     positivity
   exact (not_lt_of_ge (hz.2 _ valid6)) (sub_pos.mp (pos_of_mul_pos_right hg hq.le))
 
-set_option maxHeartbeats 1600000 in
 private theorem sum7 (g : Fin 7 → ℚ) : (∑ i, g i) = g 0 + g 1 + g 2 + g 3 + g 4 + g 5 + g 6 := by
   rw [Finset.sum_fin_eq_sum_range]
   norm_num [Finset.sum_range_succ]
@@ -11597,55 +10904,53 @@ private def w7 (i j : Fin 7) : ℚ :=
   if i = 0 ∧ j = 2 ∨ i = 0 ∧ j = 4 ∨ i = 1 ∧ j = 2 ∨ i = 1 ∧ j = 4 ∨ i = 1 ∧ j = 6 ∨ i = 2 ∧ j = 4 ∨ i = 3 ∧ j = 4 ∨ i = 3 ∧ j = 5 ∨ i = 3 ∧ j = 6 ∨ i = 5 ∧ j = 6
   then 1 else -1
 
-set_option maxHeartbeats 1600000 in
 private theorem valid7 : IsSign w7 := by
   intro i j _
   unfold w7
   split <;> simp
 
-set_option maxHeartbeats 1600000 in
 theorem tiny33 {z : Sign 7} (h : Admissible t a b) (hu : t ≤ 1/4)
     (hz : Maximal t a b z) (hp : Isolated z 3) (hb : 0 ≤ b) : False := by
   have h01 : z 0 1 = 1 :=
-    left_forced h hz hp.rise hp.earlier (i := 0) (j := 1) (by decide) (by decide) (by decide)
+    left_forced h hz hp.rise hp.earlier (i := 0) (j := 1) (by decide) (by decide)
   have h02 : z 0 2 = -1 :=
-    left_forced h hz hp.rise hp.earlier (i := 0) (j := 2) (by decide) (by decide) (by decide)
+    left_forced h hz hp.rise hp.earlier (i := 0) (j := 2) (by decide) (by decide)
   have h03 : z 0 3 = -1 :=
-    left_incident h hz hp (i := 0) (by decide)
+    left_incident h hz hp (i := 0)
   have h12 : z 1 2 = -1 :=
-    left_forced h hz hp.rise hp.earlier (i := 1) (j := 2) (by decide) (by decide) (by decide)
+    left_forced h hz hp.rise hp.earlier (i := 1) (j := 2) (by decide) (by decide)
   have h13 : z 1 3 = -1 :=
-    left_incident h hz hp (i := 1) (by decide)
+    left_incident h hz hp (i := 1)
   have h23 : z 2 3 = 1 :=
-    left_incident h hz hp (i := 2) (by decide)
+    left_incident h hz hp (i := 2)
   have h34 : z 3 4 = 1 :=
-    right_incident h hz hp (i := 4) (by decide)
+    right_incident h hz hp (i := 4)
   have h35 : z 3 5 = -1 :=
-    right_incident h hz hp (i := 5) (by decide)
+    right_incident h hz hp (i := 5)
   have h36 : z 3 6 = -1 :=
-    right_incident h hz hp (i := 6) (by decide)
+    right_incident h hz hp (i := 6)
   have h45 : z 4 5 = -1 :=
-    right_forced h hz hp (i := 4) (j := 5) (by decide) (by decide) (by decide)
+    right_forced h hz hp (i := 4) (j := 5)
   have h46 : z 4 6 = -1 :=
-    right_forced h hz hp (i := 4) (j := 6) (by decide) (by decide) (by decide)
+    right_forced h hz hp (i := 4) (j := 6)
   have h56 : z 5 6 = 1 :=
-    right_forced h hz hp (i := 5) (j := 6) (by decide) (by decide) (by decide)
+    right_forced h hz hp (i := 5) (j := 6)
   have hty1 : Peak z 1 := ⟨0, 2, rfl, rfl, h01, h12⟩
   have hty2 : Valley z 2 := ⟨1, 3, rfl, rfl, h12, h23⟩
   have hty4 : Peak z 4 := ⟨3, 5, rfl, rfl, h34, h45⟩
   have hty5 : Valley z 5 := ⟨4, 6, rfl, rfl, h45, h56⟩
   have h04 : z 0 4 = 1 :=
-    terminal_peak h hz (i := 0) (j := 4) (by decide) (by unfold Terminal; decide) hty4
+    terminal_peak h hz (i := 0) (j := 4) (by decide) hty4
   have h05 : z 0 5 = -1 :=
-    terminal_valley h hz (i := 0) (j := 5) (by decide) (by unfold Terminal; decide) hty5
+    terminal_valley h hz (i := 0) (j := 5) (by decide) hty5
   have h15 : z 1 5 = -1 :=
     peak_valley h hz (i := 1) (j := 5) (by decide) hty1 hty5
   have h16 : z 1 6 = -1 :=
     peak_terminal h hz (i := 1) (j := 6) (by decide) hty1 (by unfold Terminal; decide)
   have h24 : z 2 4 = 1 :=
-    valley_peak h hz (i := 2) (j := 4) (by decide) hty2 hty4
+    valley_peak h hz (i := 2) (j := 4) hty2 hty4
   have h26 : z 2 6 = 1 :=
-    valley_terminal h hz (i := 2) (j := 6) (by decide) hty2 (by unfold Terminal; decide)
+    valley_terminal h hz (i := 2) (j := 6) (by decide) hty2
   let x := z 0 6
   let y := z 1 4
   let u := z 2 5
@@ -11663,9 +10968,9 @@ theorem tiny33 {z : Sign 7} (h : Admissible t a b) (hu : t ≤ 1/4)
   have ht := h.1
   have hq : 0 < 1-t := by linarith
   have hr : 0 ≤ 1-2*t := by linarith
-  obtain ⟨hx₁, hx₂⟩ : 0 ≤ 1 + x ∧ 0 ≤ 1 - x := signed_bounds hz.1 0 6 (by decide)
-  obtain ⟨hy₁, hy₂⟩ : 0 ≤ 1 + y ∧ 0 ≤ 1 - y := signed_bounds hz.1 1 4 (by decide)
-  obtain ⟨hu₁, hu₂⟩ : 0 ≤ 1 + u ∧ 0 ≤ 1 - u := signed_bounds hz.1 2 5 (by decide)
+  obtain ⟨hx₁, hx₂⟩ : 0 ≤ 1 + x ∧ 0 ≤ 1 - x := signed_bounds hz.1 0 6
+  obtain ⟨hy₁, hy₂⟩ : 0 ≤ 1 + y ∧ 0 ≤ 1 - y := signed_bounds hz.1 1 4
+  obtain ⟨hu₁, hu₂⟩ : 0 ≤ 1 + u ∧ 0 ≤ 1 - u := signed_bounds hz.1 2 5
   have h₁ : 0 < 1-t^2 := by linarith [step_bound ht hu 1]
   have h₂ : 0 ≤ 2-3*t := by linarith
   have h₃ : 0 ≤ 1-2*t^2 := by linarith [step_bound ht hu 1]
@@ -11678,7 +10983,6 @@ theorem tiny33 {z : Sign 7} (h : Admissible t a b) (hu : t ≤ 1/4)
     positivity
   exact (not_lt_of_ge (hz.2 _ valid7)) (sub_pos.mp (pos_of_mul_pos_right hg hq.le))
 
-set_option maxHeartbeats 1600000 in
 theorem tiny33_all {z : Sign 7} (h : Admissible t a b) (hu : t ≤ 1/4)
     (hz : Maximal t a b z) (hp : Isolated z 3) : False := by
   by_cases hb : 0 ≤ b
@@ -11686,9 +10990,9 @@ theorem tiny33_all {z : Sign 7} (h : Admissible t a b) (hu : t ≤ 1/4)
   by_cases ha : a ≤ 0
   · exact tiny33 (mirror_admissible h) hu (mirror_maximal hz) hp.mirror (neg_nonneg.mpr ha)
   have hf : first z (by decide) = 1 :=
-    left_forced h hz hp.rise hp.earlier (i := 0) (j := 1) (by decide) (by decide) (by decide)
+    left_forced h hz hp.rise hp.earlier (i := 0) (j := 1) (by decide) (by decide)
   have hl : last z (by decide) = 1 :=
-    right_forced h hz hp (i := 5) (j := 6) (by decide) (by decide) (by decide)
+    right_forced h hz hp (i := 5) (j := 6)
   obtain ⟨hL,hR⟩ := leading_bounds h.1.le hu hz.1 (by decide)
   rw [hf, mul_one] at hL
   rw [hl, mul_one] at hR
@@ -11698,7 +11002,6 @@ theorem tiny33_all {z : Sign 7} (h : Admissible t a b) (hu : t ≤ 1/4)
   rw [neg_eq, decompose, decompose] at hd
   linarith
 
-set_option maxHeartbeats 1600000 in
 theorem tiny {n : ℕ} {z : Sign n} {p : Fin n}
     (h : Admissible t a b) (hu : t ≤ 1/4) (hz : Maximal t a b z)
     (hp : Isolated z p) (hl : p.val ≤ 3) (hr : n-1-p.val ≤ 3) : False := by
@@ -11920,7 +11223,6 @@ private def price (k j : ℕ) : ℚ :=
 private def reserve (k j : ℕ) : ℚ :=
   if k < j then (2/3)*(4*j/3+4/9)*(1/4)^(j-1) else loss k
 
-set_option maxHeartbeats 400000 in
 private theorem price_step {k : ℕ} (hk : k=2 ∨ k=3) (j : ℕ) :
     price k j = reserve k j - reserve k (j+1) := by
   by_cases h : k < j
@@ -11932,7 +11234,6 @@ private theorem price_step {k : ℕ} (hk : k=2 ∨ k=3) (j : ℕ) :
     · subst j; rcases hk with rfl|rfl <;> norm_num [price,reserve,loss]
     · simp [price,reserve,h,show ¬ k < j+1 by omega]
 
-set_option maxHeartbeats 400000 in
 private theorem prices {k : ℕ} (hk : k=2 ∨ k=3) (n : ℕ) :
     (∑ j : Fin n, price k j.val) ≤ loss k := by
   rw [Fin.sum_univ_eq_sum_range (price k)]
@@ -11942,7 +11243,6 @@ private theorem prices {k : ℕ} (hk : k=2 ∨ k=3) (n : ℕ) :
   have hf : reserve k 0 = loss k := by simp [reserve]
   linarith
 
-set_option maxHeartbeats 400000 in
 private theorem weighted_pow {t a : ℚ} (ht : 0 < t) (ht4 : t ≤ 1/4) (ha : |a| ≤ A t)
     {m : ℕ} (hm : 1 ≤ m) : |a| * t^m ≤ (2/3) * (1/4)^m := by
   have hb : |a| * t ≤ (2/3)*(1/4) := by
@@ -11959,9 +11259,8 @@ variable {n : ℕ} {t a : ℚ} {z w : Sign n} {p : Fin n}
 private def lossColumn (t : ℚ) (z : Sign n) (j : Fin n) : ℚ :=
   ∑ i : Fin n, if i < j then t^(j.val-1) * z i j else 0
 
-set_option maxHeartbeats 400000 in
 private theorem column_estimate (ht : 0 < t) (ht4 : t ≤ 1/4) (ha : |a| ≤ A t)
-    (hz : IsSign z) {k : ℕ} (hk : 2 ≤ k) {j : Fin n} (hj : k < j.val) :
+    (hz : IsSign z) {k : ℕ} {j : Fin n} (hj : k < j.val) (hk : 2 ≤ k := by omega) :
     |a * lossColumn t z j| ≤ price k j.val := by
   have he : univ.filter (fun i => i < j) = Iio j := by ext; simp
   rw [lossColumn,← sum_filter,he,mul_sum,price,if_pos hj]
@@ -11975,7 +11274,6 @@ private theorem column_estimate (ht : 0 < t) (ht4 : t ≤ 1/4) (ha : |a| ≤ A t
       exact weighted_pow ht ht4 ha (by omega)
     _ = _ := by rw [sum_const,Fin.card_Iio,nsmul_eq_mul,mul_assoc]
 
-set_option maxHeartbeats 400000 in
 private theorem left_loss (ht : 0 < t) (ht4 : t ≤ 1/4) (ha : |a| ≤ A t)
     (hz : IsSign z) (hw : IsSign w) (hp : 2 ≤ p.val)
     (hl : ∀ i j : Fin n, i < j → j ≤ p → w i j = z i j) :
@@ -11992,8 +11290,8 @@ private theorem left_loss (ht : 0 < t) (ht4 : t ≤ 1/4) (ha : |a| ≤ A t)
   intro j _
   by_cases hj : k < j.val
   · rw [mul_sub]
-    have hw' := column_estimate ht ht4 ha hw (by omega) hj
-    have hz' := column_estimate ht ht4 ha hz (by omega) hj
+    have hw' := column_estimate ht ht4 ha hw hj
+    have hz' := column_estimate ht ht4 ha hz hj
     exact (abs_sub _ _).trans (by linarith only [hw',hz'])
   · have hjp : j ≤ p := by unfold k at hj; omega
     have hcol : lossColumn t w j = lossColumn t z j := by
@@ -12004,7 +11302,6 @@ private theorem left_loss (ht : 0 < t) (ht4 : t ≤ 1/4) (ha : |a| ≤ A t)
       · simp [h]
     simp [hcol,price,hj]
 
-set_option maxHeartbeats 400000 in
 theorem field_loss {n : ℕ} {t α β : ℚ} {z w : Sign n} {p c : Fin n}
     (ht : Admissible t α β) (ht4 : t ≤ 1/4) (hz : IsSign z) (hw : IsSign w)
     (hp : 2 ≤ p.val) (hc : 2 ≤ n-1-c.val)
@@ -12039,25 +11336,21 @@ def Band (x : ℚ) : Prop := 2/3 ≤ x ∧ x ≤ 4/3
 
 def credit (x y : ℚ) : ℚ := (|y+x| - |y-x|) / 2
 
-set_option maxHeartbeats 800000 in
 theorem credit_neg_left (x y : ℚ) : credit (-x) y = -credit x y := by
   simp only [credit, sub_neg_eq_add, ← sub_eq_add_neg]
   ring
 
-set_option maxHeartbeats 800000 in
 theorem credit_neg_right (x y : ℚ) : credit x (-y) = -credit x y := by
   rw [credit, credit, show -y+x = -(y-x) by ring, show -y-x = -(y+x) by ring,
     abs_neg, abs_neg]
   ring
 
-set_option maxHeartbeats 800000 in
 theorem credit_pos_eq (hx : 0 ≤ x) (hy : 0 ≤ y) : credit x y = min x y := by
   rw [credit, abs_of_nonneg (by linarith : 0 ≤ y+x)]
   rcases le_total x y with h|h
   · rw [abs_of_nonneg (by linarith : 0 ≤ y-x), min_eq_left h]; ring
   · rw [abs_of_nonpos (by linarith : y-x ≤ 0), min_eq_right h]; ring
 
-set_option maxHeartbeats 800000 in
 theorem credit_bound (x y : ℚ) (hy : |y| ≤ 4/3) : -(4/3:ℚ) ≤ credit x y := by
   have hb := abs_add_le (2*y) (-(y+x))
   rw [show 2*y + -(y+x) = y-x by ring, abs_neg, abs_mul, abs_of_pos (by norm_num : (0:ℚ)<2)] at hb
@@ -12066,14 +11359,12 @@ theorem credit_bound (x y : ℚ) (hy : |y| ≤ 4/3) : -(4/3:ℚ) ≤ credit x y 
 
 def mass (t : ℚ) (d : ℕ) (f : ℕ → ℚ) : ℚ := ∑ i ∈ range d, t^i * f i
 
-set_option maxHeartbeats 800000 in
 theorem mass_succ (t : ℚ) (d : ℕ) (f : ℕ → ℚ) :
     mass t (d+1) f = f 0 + t * mass t d (fun i => f (i+1)) := by
   rw [mass, mass, sum_range_succ', mul_sum, pow_zero, one_mul, add_comm]
   congr 1
   exact sum_congr rfl (fun i _ => by rw [pow_succ]; ring)
 
-set_option maxHeartbeats 800000 in
 theorem mass_lower (ht : 0 < t) (ht4 : t ≤ 1/4) {c : ℚ} (hc : 0 ≤ c)
     {f : ℕ → ℚ} (hf : ∀ i, i < d → -c ≤ f i) :
     -(4/3:ℚ)*c ≤ mass t d f := by
@@ -12090,16 +11381,13 @@ def column (t : ℚ) (d : ℕ) (X : ℕ → ℚ) (y : ℚ) : ℚ :=
 def gain (t : ℚ) (d h : ℕ) (X Y : ℕ → ℚ) : ℚ :=
   mass t h fun j => column t d X (Y j)
 
-set_option maxHeartbeats 800000 in
 theorem Band.nz (hx : Band x) : 0 ≤ x := by linarith [hx.1]
 
-set_option maxHeartbeats 800000 in
 theorem Band.min (hx : Band x) (hy : Band y) : Band (min x y) :=
   ⟨le_min hx.1 hy.1, le_trans (min_le_left _ _) hx.2⟩
 
 def tier (x : ℚ) := min (1/2:ℚ) (x-1/3)
 
-set_option maxHeartbeats 800000 in
 theorem three_col (ht : 0 < t) (ht4 : t ≤ 1/4)
     (hx : Band x) (ha : Band a) (hb : Band b) (hy : Band y) :
     tier x + 1/24 ≤ credit x y + t * (credit (-a) y + t * credit b y) ∧
@@ -12122,7 +11410,6 @@ theorem three_col (ht : 0 < t) (ht4 : t ≤ 1/4)
       nlinarith [h1.1, h2.2]
     linarith [min_le_left x y, mul_le_mul_of_nonneg_left e ht.le]
 
-set_option maxHeartbeats 800000 in
 theorem three_col_neg (ht : 0 < t) (ht4 : t ≤ 1/4)
     (hx : Band x) (ha : Band a) (hb : Band b) (hy : y=0 ∨ Band y ∨ Band (-y)) :
     -(x - t/3) ≤ credit x y + t * (credit (-a) y + t * credit b y) := by
@@ -12135,7 +11422,6 @@ theorem three_col_neg (ht : 0 < t) (ht4 : t ≤ 1/4)
     simp only [credit_neg_right] at he
     linarith
 
-set_option maxHeartbeats 800000 in
 theorem column_split (t : ℚ) (d : ℕ) (X : ℕ → ℚ) (y : ℚ) :
     column t (d+3) X y =
       credit (X 0) y + t * (credit (X 1) y + t * credit (X 2) y) +
@@ -12143,7 +11429,6 @@ theorem column_split (t : ℚ) (d : ℕ) (X : ℕ → ℚ) (y : ℚ) :
   rw [column, mass_succ, mass_succ, mass_succ]
   ring
 
-set_option maxHeartbeats 800000 in
 theorem column_err (ht : 0 < t) (ht4 : t ≤ 1/4)
     (d : ℕ) (X : ℕ → ℚ) (y : ℚ) (hy : |y| ≤ 4/3) :
     -(1/36:ℚ) ≤ t^3 * mass t d (fun i => credit (X (i+3)) y) := by
@@ -12152,7 +11437,6 @@ theorem column_err (ht : 0 < t) (ht4 : t ≤ 1/4)
   have he := mul_le_mul_of_nonneg_left hm (pow_nonneg ht.le 3)
   linarith [pow_le_pow_left₀ ht.le ht4 3]
 
-set_option maxHeartbeats 800000 in
 theorem long_gain (ht : 0 < t) (ht4 : t ≤ 1/4) (hd : 4 ≤ d) (hh : 1 ≤ h)
     {X Y : ℕ → ℚ} (hx : Band (X 0)) (ha : Band (-(X 1))) (hb : Band (X 2))
     (hy : Band (Y 0)) (hy' : ∀ j, j < h → Y j = 0 ∨ Band (Y j) ∨ Band (-(Y j))) :
@@ -12187,7 +11471,6 @@ theorem long_gain (ht : 0 < t) (ht4 : t ≤ 1/4) (hd : 4 ≤ d) (hh : 1 ≤ h)
   · rw [min_eq_left e] at hm; linarith [hx.2]
   · rw [min_eq_right e] at hm; linarith [hx.1]
 
-set_option maxHeartbeats 800000 in
 theorem short_col (ht : 0 < t) (ht4 : t ≤ 1/4)
     (hx : 1-t ≤ x ∧ x ≤ 1+t) (hy : Band y) :
     1/2 ≤ credit x y + t * credit (-1) y ∧ credit x y + t * credit (-1) y ≤ 1 := by
@@ -12204,13 +11487,11 @@ theorem short_col (ht : 0 < t) (ht4 : t ≤ 1/4)
     · rw [min_eq_left h]; linarith [hx.2, min_le_left x y]
     · rw [min_eq_right h]; linarith [min_le_right x y, mul_nonneg ht.le hy.nz]
 
-set_option maxHeartbeats 800000 in
 theorem column_three (t : ℚ) (X : ℕ → ℚ) (y : ℚ) (h1 : X 1 = -1) (h2 : X 2 = 0) :
     column t 3 X y = credit (X 0) y + t * credit (-1) y := by
   rw [column_split t 0]
   simp [mass, h1, h2, credit]
 
-set_option maxHeartbeats 800000 in
 theorem mass_four (ht : 0 < t) (ht4 : t ≤ 1/4) (hh : 4 ≤ h)
     {f : ℕ → ℚ} (hf : ∀ i, i < h → -1 ≤ f i) (h0 : 1/2 ≤ f 0)
     (he : h = 4 → f 3 = 0)
@@ -12243,7 +11524,6 @@ theorem mass_four (ht : 0 < t) (ht4 : t ≤ 1/4) (hh : 4 ≤ h)
   change (5/27:ℚ) < f 0 + t*(f 1 + t*(f 2 + t*(f 3 + t*r)))
   linarith [mul_le_mul_of_nonneg_left h1 ht.le]
 
-set_option maxHeartbeats 800000 in
 theorem short_gain (ht : 0 < t) (ht4 : t ≤ 1/4) (hh : 4 ≤ h)
     {X Y : ℕ → ℚ} (hx : 1-t ≤ X 0 ∧ X 0 ≤ 1+t) (h1 : X 1 = -1) (h2 : X 2 = 0)
     (hy : Band (Y 0)) (hy' : ∀ j, j < h → Y j = 0 ∨ Band (Y j) ∨ Band (-(Y j)))
@@ -12293,7 +11573,6 @@ def left (t : ℚ) (u : Sign d) (i : ℕ) : ℚ :=
 def right (t : ℚ) (v : Sign h) (j : ℕ) : ℚ :=
   if hj : j < h then Q t 0 v ⟨j,hj⟩ else 0
 
-set_option maxHeartbeats 800000 in
 private theorem adm (ht : 0 < t) (ht4 : t ≤ 1/4) :
     Admissible t 0 0 ∧ 2/3 ≤ A t := by
   have ha : 2/3 ≤ A t := by
@@ -12301,16 +11580,14 @@ private theorem adm (ht : 0 < t) (ht4 : t ≤ 1/4) :
     linarith
   exact ⟨⟨ht,by linarith, by rw [abs_zero]; linarith, by rw [abs_zero]; linarith⟩,ha⟩
 
-set_option maxHeartbeats 800000 in
 private theorem geometric (ht : 0 < t) (ht4 : t ≤ 1/4) (k : ℕ) :
     (1-t^k)/(1-t) ≤ 4/3 := by
   rw [div_le_iff₀ (by linarith : 0 < 1-t)]
   linarith [pow_nonneg ht.le k]
 
-set_option maxHeartbeats 800000 in
 theorem left_band (ht : 0 < t) (ht4 : t ≤ 1/4)
     {z : Sign (d+h)} {p : Fin (d+h)} (hz : IsSign z) (ep : p.val + 1 = d)
-    (hd : Rising z p) (ha : Earlier z p) {i : ℕ} (hi : i+1 < d) :
+    (hd : Rising z p) (ha : Earlier z p) {i : ℕ} (hi : i+1 < d := by omega) :
     Band (if i%2 = 0 then left t (front (d:=d) z) i else -left t (front (d:=d) z) i) := by
   let j : Fin (d+h) := Fin.castAdd h (Fin.rev (⟨i,by omega⟩ : Fin d))
   let a : Fin (d+h) := ⟨j.val-1,by omega⟩
@@ -12332,7 +11609,6 @@ theorem left_band (ht : 0 < t) (ht4 : t ≤ 1/4)
     rw [hs, neg_one_mul] at h₁
     exact ⟨(adm ht ht4).2.trans h₁.le, (neg_le_abs _).trans h₂⟩
 
-set_option maxHeartbeats 800000 in
 theorem right_band (ht : 0 < t) (ht4 : t ≤ 1/4) {v : Sign h} (hv : IsSign v)
     {i j : Fin h} (hij : j.val = i.val+1) :
     Band (-v i j * right t v i.val) := by
@@ -12344,13 +11620,11 @@ theorem right_band (ht : 0 < t) (ht4 : t ≤ 1/4) {v : Sign h} (hv : IsSign v)
   · rw [e,neg_one_mul]; exact (neg_le_abs _).trans h₂
   · rw [e,neg_neg,one_mul]; exact (le_abs_self _).trans h₂
 
-set_option maxHeartbeats 800000 in
 theorem right_last (t : ℚ) (v : Sign h) {j : ℕ} (hj : j+1 = h) :
     right t v j = 0 := by
   rw [right, dif_pos (by omega)]
   exact Q_last _ _ _ hj
 
-set_option maxHeartbeats 800000 in
 theorem right_cases (ht : 0 < t) (ht4 : t ≤ 1/4) {v : Sign h} (hv : IsSign v)
     (j : ℕ) (hj : j < h) :
     right t v j = 0 ∨ Band (right t v j) ∨ Band (-(right t v j)) := by
@@ -12363,7 +11637,6 @@ theorem right_cases (ht : 0 < t) (ht4 : t ≤ 1/4) {v : Sign h} (hv : IsSign v)
   · rw [hs, neg_one_mul] at hl; exact .inr (.inr hl)
   · rw [hs, neg_neg, one_mul] at hl; exact .inr (.inl hl)
 
-set_option maxHeartbeats 800000 in
 private theorem plus_if_not_band (ht : 0 < t) (ht4 : t ≤ 1/4)
     {z : Sign (d+h)} (hz : IsSign z)
     {i j : Fin (d+h)} {k : ℕ} (hi : i.val = d+k) (hj : j.val = i.val+1)
@@ -12379,7 +11652,6 @@ private theorem plus_if_not_band (ht : 0 < t) (ht4 : t ≤ 1/4)
   · rw [hs,e,neg_neg,one_mul] at hr
     exact (hn hr).elim
 
-set_option maxHeartbeats 800000 in
 theorem right_zero (ht : 0 < t) (ht4 : t ≤ 1/4)
     {z : Sign (d+h)} {p : Fin (d+h)} (hz : IsSign z) (ep : p.val + 1 = d)
     (hh : 4 ≤ h) (hd : Rising z p) (hs : Spaced z) :
@@ -12391,7 +11663,6 @@ theorem right_zero (ht : 0 < t) (ht4 : t ≤ 1/4)
   have he := plus_if_not_band ht ht4 hz (i:=b) (by omega) hj hn
   exact hs p b hb ⟨.inl ⟨a,b,ha,hb,hl,hr⟩,.inl ⟨p,j,hb,hj,hr,he⟩⟩
 
-set_option maxHeartbeats 800000 in
 theorem right_three (ht : 0 < t) (ht4 : t ≤ 1/4)
     {z : Sign (d+h)} (hz : IsSign z) (hs : Spaced z) (hh : 5 ≤ h) :
     Band (right t (back (h:=h) z) 1) ∨ Band (right t (back (h:=h) z) 2) ∨
@@ -12406,7 +11677,6 @@ theorem right_three (ht : 0 < t) (ht4 : t ≤ 1/4)
   have h3 := plus_if_not_band ht ht4 hz (i:=c) (j:=e) rfl rfl hn.2.2
   exact hs b c rfl ⟨.inl ⟨a,c,rfl,rfl,h1,h2⟩,.inl ⟨b,e,rfl,rfl,h2,h3⟩⟩
 
-set_option maxHeartbeats 800000 in
 theorem left_three (ht : 0 < t) (ht4 : t ≤ 1/4) {u : Sign 3} (hu : IsSign u)
     (h0 : Band (left t u 0)) (h1 : Band (-(left t u 1))) :
     (1-t ≤ left t u 0 ∧ left t u 0 ≤ 1+t) ∧ left t u 1 = -1 ∧ left t u 2 = 0 := by
@@ -12426,13 +11696,12 @@ theorem left_three (ht : 0 < t) (ht4 : t ≤ 1/4) {u : Sign 3} (hu : IsSign u)
   · rw [e1]
     rcases hu 0 1 (by decide) with ha|ha <;> linarith [h1.1]
 
-set_option maxHeartbeats 800000 in
 theorem profile_gain (ht : 0 < t) (ht4 : t ≤ 1/4)
     {z : Sign (d+h)} {p : Fin (d+h)} (hz : IsSign z) (hd : 3 ≤ d) (hh : 4 ≤ h)
     (ep : p.val + 1 = d) (hr : Rising z p) (ha : Earlier z p) (hs : Spaced z) :
     loss p.val < gain t d h (left t (front z)) (right t (back z)) := by
-  have h0 : Band (left t (front (d:=d) z) 0) := left_band ht ht4 hz ep hr ha (i:=0) (by omega)
-  have h1 : Band (-(left t (front (d:=d) z) 1)) := left_band ht ht4 hz ep hr ha (i:=1) (by omega)
+  have h0 : Band (left t (front (d:=d) z) 0) := left_band ht ht4 hz ep hr ha (i:=0)
+  have h1 : Band (-(left t (front (d:=d) z) 1)) := left_band ht ht4 hz ep hr ha (i:=1)
   have hy := right_zero ht ht4 hz ep hh hr hs
   have hy' := right_cases ht ht4 (back_sign (h:=h) hz)
   by_cases he : d = 3
@@ -12442,7 +11711,7 @@ theorem profile_gain (ht : 0 < t) (ht4 : t ≤ 1/4)
     exact short_gain ht ht4 hh h₀ h₁ h₂ hy hy' (fun e => right_last _ _ e.symm)
       (right_three ht ht4 hz hs)
   · rw [loss, if_neg (by omega)]
-    have h2 : Band (left t (front (d:=d) z) 2) := left_band ht ht4 hz ep hr ha (i:=2) (by omega)
+    have h2 : Band (left t (front (d:=d) z) 2) := left_band ht ht4 hz ep hr ha (i:=2)
     exact long_gain ht ht4 (by omega) (by omega) h0 h1 h2 hy hy'
 
 end RCMulti
@@ -12463,7 +11732,6 @@ def RiseRepair : Prop := ∀ {d h : ℕ} {t : ℚ} {z : Sign (d+h)} {p : Fin (d+
 
 variable {n : ℕ} {t : ℚ} {z w : Sign n} {p i : Fin n}
 
-set_option maxHeartbeats 500000 in
 private theorem defect_equal (hz : IsSign z) :
     Defect z i ↔ ∃ a b : Fin n, i.val = a.val+1 ∧ b.val = i.val+1 ∧ z a i = z i b := by
   constructor
@@ -12473,13 +11741,11 @@ private theorem defect_equal (hz : IsSign z) :
     · exact .inl ⟨a,b,h,g,e,u.symm.trans e⟩
     · exact .inr ⟨a,b,h,g,e,u.symm.trans e⟩
 
-set_option maxHeartbeats 500000 in
 private theorem neg_def (hz : IsSign z) (i : Fin n) :
     Defect (neg z) i ↔ Defect z i := by
   rw [defect_equal (neg_sign hz), defect_equal hz]
   simp [neg]
 
-set_option maxHeartbeats 500000 in
 private theorem defect_update (hz : IsSign z) (hw : IsSign w) (hd : Defect z p)
     (hl : ∀ i j : Fin n, i < j → j ≤ p → w i j = -z i j)
     (hr : ∀ i j : Fin n, i < j → p < i → w i j = z i j)
@@ -12516,7 +11782,6 @@ private def Result (t : ℚ) (z : Sign n) (p : Fin n) : Prop :=
     (∀ i j : Fin n, i < j → p < i → w i j = z i j) ∧
     (∀ j : Fin n, j.val = p.val+1 → w p j = z p j)
 
-set_option maxHeartbeats 500000 in
 private theorem of_rise (rep : RiseRepair) (ht : 0 < t) (ht4 : t ≤ 1/4) (hz : IsSign z)
     (hp : 2 ≤ p.val) (hh : p.val+5 ≤ n) (hd : Rising z p)
     (ha : Earlier z p) (hs : Spaced z) : Result t z p := by
@@ -12537,7 +11802,6 @@ private theorem of_rise (rep : RiseRepair) (ht : 0 < t) (ht4 : t ≤ 1/4) (hz : 
     have ej : Fin.natAdd d b = j := by apply Fin.ext; simp only [Fin.val_natAdd,b]; omega
     simpa only [back,ei,ej] using he
 
-set_option maxHeartbeats 500000 in
 private theorem of_fall (rep : RiseRepair) (ht : 0 < t) (ht4 : t ≤ 1/4) (hz : IsSign z)
     (hp : 2 ≤ p.val) (hh : p.val+5 ≤ n) (hd : Falling z p)
     (ha : Earlier z p) (hs : Spaced z) : Result t z p := by
@@ -12557,7 +11821,6 @@ private theorem of_fall (rep : RiseRepair) (ht : 0 < t) (ht4 : t ≤ 1/4) (hz : 
   · intro j h
     simp [neg,hc j h]
 
-set_option maxHeartbeats 500000 in
 theorem repair_of_rise (rep : RiseRepair) : Repair := by
   intro n t z p ht ht4 hz hp hh hd ha hs
   have hr : Result t z p := by
@@ -12577,7 +11840,6 @@ open RCEnergy RCWing RCPrefix RCSymmetry Finset
 
 variable {t : ℚ} {d h : ℕ}
 
-set_option maxHeartbeats 700000 in
 theorem gain_eq (t : ℚ) (u : Sign d) (v : Sign h) :
     gain t d h (left t u) (right t v) =
       ∑ i : Fin d, t^(d-1-i.val) * ∑ j : Fin h, t^j.val * credit (P t 0 u i) (Q t 0 v j) := by
@@ -12591,7 +11853,6 @@ theorem gain_eq (t : ℚ) (u : Sign d) (v : Sign h) :
   rw [Fin.val_rev,show d-(i.val+1) = d-1-i.val by omega]
   ring
 
-set_option maxHeartbeats 700000 in
 private theorem P_neg (t : ℚ) (u : Sign d) (i : Fin d) :
     P t 0 (neg u) i = -P t 0 u i := by
   simp only [P, neg, zero_mul, zero_add, ← Finset.sum_neg_distrib]
@@ -12599,7 +11860,6 @@ private theorem P_neg (t : ℚ) (u : Sign d) (i : Fin d) :
   intro j _
   split <;> simp
 
-set_option maxHeartbeats 700000 in
 theorem pair_gain (ht : 0 < t) (u : Sign d) (v : Sign h) (b : Cross d h)
     (hb : ∀ i j, b i j = 1 ∨ b i j = -1) :
     2 * gain t d h (left t u) (right t v) ≤
@@ -12619,7 +11879,6 @@ theorem pair_gain (ht : 0 < t) (u : Sign d) (v : Sign h) (b : Cross d h)
   · rw [e, neg_one_mul]
     linarith [neg_le_abs (Q t 0 v j - P t 0 u i)]
 
-set_option maxHeartbeats 700000 in
 theorem rise_compare {z : Sign (d+h)} {p : Fin (d+h)} (ht : 0 < t)
     (ht4 : t ≤ 1/4) (hz : IsSign z) (hd : 3 ≤ d) (hh : 4 ≤ h) (ep : p.val+1 = d)
     (hr : Rising z p) (ha : Earlier z p) (hs : Spaced z) :
@@ -12630,12 +11889,11 @@ theorem rise_compare {z : Sign (d+h)} {p : Fin (d+h)} (ht : 0 < t)
   have hgain := pair_gain ht (front (d:=d) z) (back (h:=h) z) (across z) (across_sign hz)
   have hleft : H t 0 0 (neg (front (d:=d) z)) = H t 0 0 (front (d:=d) z) := by
     rw [neg_eq, neg_zero]
-  rw [split_H t 0 0 z (d:=d) (by omega) (by omega),
-    split_H t 0 0 _ (d:=d) (h:=h) (by omega) (by omega),
+  rw [split_H t 0 0 z (d:=d) (by omega),
+    split_H t 0 0 _ (d:=d) (h:=h) (by omega),
     front_stitch, back_stitch, across_stitch, zero_mul, zero_mul, hleft]
   linarith
 
-set_option maxHeartbeats 700000 in
 theorem nearest {z : Sign (d+h)} {p : Fin (d+h)} (ht : 0 < t)
     (ht4 : t ≤ 1/4) (hz : IsSign z) (hd : 3 ≤ d) (hh : 4 ≤ h) (ep : p.val+1 = d)
     (hr : Rising z p) (ha : Earlier z p) (hs : Spaced z)
@@ -12646,7 +11904,7 @@ theorem nearest {z : Sign (d+h)} {p : Fin (d+h)} (ht : 0 < t)
   let b : Fin h := ⟨0,by omega⟩
   have he : Fin.castAdd h a = p := Fin.ext (by simp [a,Fin.val_rev]; omega)
   have he' : Fin.natAdd d b = j := Fin.ext (by simp [b]; omega)
-  have h0 : Band (left t (front (d:=d) z) 0) := left_band ht ht4 hz ep hr ha (i:=0) (by omega)
+  have h0 : Band (left t (front (d:=d) z) 0) := left_band ht ht4 hz ep hr ha (i:=0)
   have hy := right_zero ht ht4 hz ep hh hr hs
   rw [left, dif_pos (by omega)] at h0
   rw [right, dif_pos (by omega)] at hy
@@ -12659,7 +11917,6 @@ theorem nearest {z : Sign (d+h)} {p : Fin (d+h)} (ht : 0 < t)
   change across (d:=d) (h:=h) (stitch _ _ _) a b = 1
   rw [across_stitch, bestCross, P_neg, if_pos (by linarith)]
 
-set_option maxHeartbeats 700000 in
 theorem riseRepair : RiseRepair := by
   intro d h t z p ht ht4 hz hd hh ep hr ha hs
   let u := neg (front (d:=d) z)
@@ -12672,7 +11929,6 @@ theorem riseRepair : RiseRepair := by
     rise_compare ht ht4 hz hd hh ep hr ha hs,
     front_stitch _ _ _, back_stitch _ _ _, nearest ht ht4 hz hd hh ep hr ha hs⟩
 
-set_option maxHeartbeats 700000 in
 theorem repair : Repair := repair_of_rise riseRepair
 
 end RCMulti
@@ -12686,18 +11942,15 @@ open scoped Classical
 
 variable {n : ℕ} {t α β : ℚ} {z : Sign n} {p c : Fin n}
 
-set_option maxHeartbeats 600000 in
 private theorem back_defect {u : Sign n} {i : Fin n} (hi : Defect (revcomp u) i) :
     Defect u i.rev := by simpa only [revcomp_twice] using mirror_defect hi
 
-set_option maxHeartbeats 600000 in
 private theorem limits (ht : Admissible t α β) (hz : Maximal t α β z)
     (hd : Defect z p) : 2 ≤ p.val ∧ 2 ≤ n-1-p.val := by
   have h₁ : p.val ≠ 1 := fun he => no_first_defect ht hz he hd
   have h₂ : p.val+2 ≠ n := fun he => no_last_defect ht hz he hd
   rcases hd with ⟨a,b,ha,hb,_⟩|⟨a,b,ha,hb,_⟩ <;> omega
 
-set_option maxHeartbeats 600000 in
 theorem double_contradiction (rep : Repair) (ht : Admissible t α β) (ht4 : t ≤ 1/4)
     (hz : Maximal t α β z) (hp : Defect z p) (hc : Defect z c) (hpc : p < c)
     (ha : Earlier z p) (hb : ∀ i, c < i → ¬Defect z i) : False := by
@@ -12741,7 +11994,6 @@ theorem double_contradiction (rep : Repair) (ht : Admissible t α β) (ht4 : t �
   rw [he] at hl
   linarith only [hz.2 w hw,hl,gu,gv]
 
-set_option maxHeartbeats 600000 in
 theorem at_most_one_of_repair (rep : Repair) (ht : Admissible t α β) (ht4 : t ≤ 1/4)
     (hz : Maximal t α β z) {i j : Fin n} (hi : Defect z i) (hj : Defect z j) : i = j := by
   let s := univ.filter (Defect z)
@@ -12764,7 +12016,6 @@ theorem at_most_one_of_repair (rep : Repair) (ht : Admissible t α β) (ht4 : t 
     (fun k hk h => (not_lt_of_ge (hmin k h)) hk)
     (fun k hk h => (not_lt_of_ge (hmax k h)) hk)
 
-set_option maxHeartbeats 600000 in
 theorem at_most_one (ht : Admissible t α β) (ht4 : t ≤ 1/4)
     (hz : Maximal t α β z) {i j : Fin n} (hi : Defect z i) (hj : Defect z j) : i = j :=
   at_most_one_of_repair repair ht ht4 hz hi hj
@@ -12782,8 +12033,6 @@ theorem child_alternation : ChildAlternation := by
   have hu := state_discount d
   exact RCRepair.no_unique ht hu hz hi
     (fun j hj => RCMulti.at_most_one ht hu hz hj hi)
-
-theorem top_alternation : TopAlternation := top_of_child child_alternation
 
 end RCReduction
 
