@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_423525
-
 namespace OMA.S_mo_423525
 
 open Set Topology
@@ -10,10 +9,10 @@ abbrev Code (R : Type*) := ∀ n, Box n → (Fin n → R) → Prop
 
 variable {R : Type*}
 
-def Covered (w : Code R) (p : R → ℝ) : Prop :=
+def q0 (w : Code R) (p : R → ℝ) : Prop :=
   ∃ n U a, w n U a ∧ ∀ i, p (a i) ∈ U i
 
-theorem open_covered (w : Code R) : IsOpen {p | Covered w p} := by
+theorem q1 (w : Code R) : IsOpen {p | q0 w p} := by
   apply isOpen_iff_forall_mem_open.2
   rintro p ⟨n, U, a, hw, hp⟩
   refine ⟨⋂ i, (fun q : R → ℝ => q (a i)) ⁻¹' (U i : Set ℝ), ?_, ?_, ?_⟩
@@ -21,8 +20,8 @@ theorem open_covered (w : Code R) : IsOpen {p | Covered w p} := by
   · exact isOpen_iInter_of_finite fun i => (U i).isOpen.preimage (continuous_apply _)
   · exact mem_iInter.mpr hp
 
-theorem code_for_open (s : Set (R → ℝ)) (hs : IsOpen s) :
-    ∃ w : Code R, ∀ p, Covered w p ↔ p ∈ s := by
+theorem q2 (s : Set (R → ℝ)) (hs : IsOpen s) :
+    ∃ w : Code R, ∀ p, q0 w p ↔ p ∈ s := by
   classical
   refine ⟨fun _ U a => ∀ q : R → ℝ, (∀ i, q (a i) ∈ U i) → q ∈ s, ?_⟩
   intro p
@@ -41,49 +40,49 @@ theorem code_for_open (s : Set (R → ℝ)) (hs : IsOpen s) :
     have hmem : q (e j).val ∈ u (e j).val := hq j
     simpa only [hj] using hmem
 
-def Matches (c : RO → Code R) (p : R → ℝ) (r : ℝ) : Prop :=
-  ∀ U : RO, Covered (c U) p ↔ r ∈ U
+def q3 (c : RO → Code R) (p : R → ℝ) (r : ℝ) : Prop :=
+  ∀ U : RO, q0 (c U) p ↔ r ∈ U
 
-def HomPoint [Ring R] (p : R → ℝ) : Prop :=
+def q4 [Ring R] (p : R → ℝ) : Prop :=
   p 0 = 0 ∧ p 1 = 1 ∧ (∀ a b, p (a+b) = p a + p b) ∧
     ∀ a b, p (a*b) = p a * p b
 
 def Good [Ring R] (w : Code R) : Prop :=
-  (∀ p, ¬ Covered w p → HomPoint p) ∧
-  (∀ a b : R, (∀ p, ¬ Covered w p → p a = p b) → a = b) ∧
-  (∀ c : RO → Code R, (∀ p, ¬ Covered w p → ∃ r, Matches c p r) →
-    ∃ a : R, ∀ p, ¬ Covered w p → Matches c p (p a))
+  (∀ p, ¬ q0 w p → q4 p) ∧
+  (∀ a b : R, (∀ p, ¬ q0 w p → p a = p b) → a = b) ∧
+  (∀ c : RO → Code R, (∀ p, ¬ q0 w p → ∃ r, q3 c p r) →
+    ∃ a : R, ∀ p, ¬ q0 w p → q3 c p (p a))
 
-theorem continuous_of_matches {S : Set (R → ℝ)} (c : RO → Code R) (f : S → ℝ)
-    (h : ∀ p : S, Matches c p.val (f p)) : Continuous f := by
+theorem q5 {S : Set (R → ℝ)} (c : RO → Code R) (f : S → ℝ)
+    (h : ∀ p : S, q3 c p.val (f p)) : Continuous f := by
   apply continuous_def.mpr
   intro U hU
   let V : RO := ⟨U, hU⟩
-  have heq : f ⁻¹' U = Subtype.val ⁻¹' {p | Covered (c V) p} :=
+  have heq : f ⁻¹' U = Subtype.val ⁻¹' {p | q0 (c V) p} :=
     Set.ext fun p => (h p V).symm
   rw [heq]
-  exact (open_covered _).preimage continuous_subtype_val
+  exact (q1 _).preimage continuous_subtype_val
 
-theorem matches_of_continuous {S : Set (R → ℝ)} (f : ContinuousMap S ℝ) :
-    ∃ c : RO → Code R, ∀ (p : S) (U : RO), Covered (c U) p.val ↔ f p ∈ U := by
+theorem q6 {S : Set (R → ℝ)} (f : ContinuousMap S ℝ) :
+    ∃ c : RO → Code R, ∀ (p : S) (U : RO), q0 (c U) p.val ↔ f p ∈ U := by
   classical
   have hop (U : RO) := U.isOpen.preimage f.continuous
   have hambient (U : RO) := isOpen_induced_iff.mp (hop U)
   choose t ht he using hambient
-  choose c hc using fun U => code_for_open (t U) (ht U)
+  choose c hc using fun U => q2 (t U) (ht U)
   refine ⟨c, fun p U => (hc U p.val).trans ?_⟩
   exact Set.ext_iff.mp (he U) p
 
-theorem matches_unique {c : RO → Code R} {p : R → ℝ} {r s : ℝ}
-    (hr : Matches c p r) (hs : Matches c p s) : r = s := by
+theorem q7 {c : RO → Code R} {p : R → ℝ} {r s : ℝ}
+    (hr : q3 c p r) (hs : q3 c p s) : r = s := by
   by_contra h
   let U : RO := ⟨{s}ᶜ, isOpen_compl_singleton⟩
   have hmem : r ∈ U := h
   exact ((hs U).mp ((hr U).mpr hmem) : s ≠ s) rfl
 
-theorem spatial_of_good [Ring R] (w : Code R) (hw : Good w) : Spatial R := by
+theorem q8 [Ring R] (w : Code R) (hw : Good w) : Spatial R := by
   classical
-  let S := {p : R → ℝ | ¬ Covered w p}
+  let S := {p : R → ℝ | ¬ q0 w p}
   let coord (a : R) : ContinuousMap S ℝ :=
     ⟨fun p => p.val a, (continuous_apply a).comp continuous_subtype_val⟩
   let E : R →+* ContinuousMap S ℝ :=
@@ -96,20 +95,18 @@ theorem spatial_of_good [Ring R] (w : Code R) (hw : Good w) : Spatial R := by
   · intro a b h
     exact hw.2.1 a b fun p hp => DFunLike.congr_fun h (⟨p, hp⟩ : S)
   · intro f
-    obtain ⟨c, hc⟩ := matches_of_continuous f
+    obtain ⟨c, hc⟩ := q6 f
     obtain ⟨a, ha⟩ := hw.2.2 c fun p hp => ⟨f ⟨p, hp⟩, hc ⟨p, hp⟩⟩
-    exact ⟨a, ContinuousMap.ext fun p => matches_unique (ha p.val p.property) (hc p)⟩
+    exact ⟨a, ContinuousMap.ext fun p => q7 (ha p.val p.property) (hc p)⟩
 
-/-- On the closure of the evaluation image, continuous real-valued functions
-are coordinates: pull them back to X and then use density. -/
-theorem good_of_representation [Ring R] {X : Type*} [TopologicalSpace X]
+theorem q9 [Ring R] {X : Type*} [TopologicalSpace X]
     (e : R ≃+* ContinuousMap X ℝ) : ∃ w : Code R, Good w := by
   classical
   let d (x : X) (a : R) : ℝ := e a x
   have hd : Continuous d := continuous_pi fun a => (e a).continuous
   let S := closure (range d)
-  obtain ⟨w, hw⟩ := code_for_open Sᶜ isClosed_closure.isOpen_compl
-  have hS (p : R → ℝ) : ¬ Covered w p ↔ p ∈ S := by
+  obtain ⟨w, hw⟩ := q2 Sᶜ isClosed_closure.isOpen_compl
+  have hS (p : R → ℝ) : ¬ q0 w p ↔ p ∈ S := by
     simp only [hw, mem_compl_iff, not_not]
   have hx (x : X) : d x ∈ S := subset_closure (mem_range_self x)
   let j (x : X) : S := ⟨d x, hx x⟩
@@ -143,56 +140,52 @@ theorem good_of_representation [Ring R] {X : Type*} [TopologicalSpace X]
     exact e.injective (ContinuousMap.ext fun x => hab (d x) ((hS _).mpr (hx x)))
   · intro c h
     choose f hf using fun y : S => h y.val ((hS _).mpr y.property)
-    have hcont := continuous_of_matches c f hf
+    have hcont := q5 c f hf
     let g : ContinuousMap X ℝ := ⟨f ∘ j, hcont.comp hj⟩
     obtain ⟨a, ha⟩ := e.surjective g
     have hfg : ev a = f := extS (hev a) hcont fun x => DFunLike.congr_fun ha x
     refine ⟨a, fun p hp => ?_⟩
     let y : S := ⟨p, (hS p).mp hp⟩
-    change Matches c p (ev a y)
+    change q3 c p (ev a y)
     rw [congrFun hfg y]
     exact hf y
 
-/- Compilation of the open-set description into formulas. Real numbers and
-real open sets occur only as indices of Boolean combinations or quantifier
-blocks. The only relations quantified on the model have finite arity. -/
-
-abbrev Assignment (P : ℕ → Type) (R : Type*) := ∀ n, P n → (Fin n → R) → Prop
-abbrev OpenNames (P : ℕ → Type) := ∀ n, Box n → P n
-abbrev PointNames (P : ℕ → Type) := ℝ → P 1
+abbrev qa (P : ℕ → Type) (R : Type*) := ∀ n, P n → (Fin n → R) → Prop
+abbrev qb (P : ℕ → Type) := ∀ n, Box n → P n
+abbrev qc (P : ℕ → Type) := ℝ → P 1
 
 variable {V : Type} {P : ℕ → Type} [Ring R]
 
-def interpCode (ρ : Assignment P R) (w : OpenNames P) : Code R :=
+def qd (ρ : qa P R) (w : qb P) : Code R :=
   fun n U => ρ n (w n U)
 
-def Reads (ρ : Assignment P R) (z : PointNames P) (p : R → ℝ) : Prop :=
+def Reads (ρ : qa P R) (z : qc P) (p : R → ℝ) : Prop :=
   ∀ a r, ρ 1 (z r) (fun _ => a) ↔ p a = r
 
-def atValue (z : PointNames P) (a : Term V) (r : ℝ) : Formula V P :=
+def qe (z : qc P) (a : Term V) (r : ℝ) : Formula V P :=
   .rel (z r) fun _ => a
 
-theorem atValue_spec {ρ : Assignment P R} {z : PointNames P} {p : R → ℝ}
+theorem qf {ρ : qa P R} {z : qc P} {p : R → ℝ}
     (h : Reads ρ z p) (x : V → R) (a : Term V) (r : ℝ) :
-    (atValue z a r).Realize x ρ ↔ p (a.eval x) = r := h _ _
+    (qe z a r).Realize x ρ ↔ p (a.eval x) = r := h _ _
 
-def literal (b : Prop) : Formula V P :=
+def qg (b : Prop) : Formula V P :=
   .anyOf fun _ : PLift b => .allOf fun i : Empty => i.elim
 
-theorem literal_spec (b : Prop) (x : V → R) (ρ : Assignment P R) :
-    (literal b).Realize x ρ ↔ b := by
-  simp [literal, Formula.Realize]
+theorem qh (b : Prop) (x : V → R) (ρ : qa P R) :
+    (qg b).Realize x ρ ↔ b := by
+  simp [qg, Formula.Realize]
 
-def pointOK (z : PointNames P) : Formula V P :=
+def qi (z : qc P) : Formula V P :=
   .allV Unit (.anyOf fun r : ℝ => .allOf fun s : ℝ =>
-    .iff' (atValue z (.var (.inl ())) s) (literal (r = s)))
+    .iff' (qe z (.var (.inl ())) s) (qg (r = s)))
 
-theorem pointOK_spec (z : PointNames P) (x : V → R) (ρ : Assignment P R) :
-    (pointOK z).Realize x ρ ↔ ∃ p, Reads ρ z p := by
+theorem qj (z : qc P) (x : V → R) (ρ : qa P R) :
+    (qi z).Realize x ρ ↔ ∃ p, Reads ρ z p := by
   classical
   change (∀ a : Unit → R, ∃ r : ℝ, ∀ s : ℝ,
-    (ρ 1 (z s) (fun _ => a ()) ↔ (literal (r = s)).Realize (Sum.elim a x) ρ)) ↔ _
-  simp only [literal_spec]
+    (ρ 1 (z s) (fun _ => a ()) ↔ (qg (r = s)).Realize (Sum.elim a x) ρ)) ↔ _
+  simp only [qh]
   constructor
   · intro h
     choose f hf using fun a : R => h (fun _ => a)
@@ -200,193 +193,193 @@ theorem pointOK_spec (z : PointNames P) (x : V → R) (ρ : Assignment P R) :
   · rintro ⟨p, h⟩ a
     exact ⟨p (a ()), h _⟩
 
-def inside (w : OpenNames P) (z : PointNames P) : Formula V P :=
+def qk (w : qb P) (z : qc P) : Formula V P :=
   .anyOf fun n : ℕ => .anyOf fun U : Box n => .exV (Fin n)
     (.conj (.rel (w n U) fun i => .var (.inl i))
       (.allOf fun i : Fin n => .anyOf fun r : (U i : Set ℝ) =>
-        atValue z (.var (.inl i)) r.val))
+        qe z (.var (.inl i)) r.val))
 
-theorem inside_spec {p : R → ℝ} (w : OpenNames P) {z : PointNames P} (x : V → R)
-    {ρ : Assignment P R} (h : Reads ρ z p) :
-    (inside w z).Realize x ρ ↔ Covered (interpCode ρ w) p := by
+theorem ql {p : R → ℝ} (w : qb P) {z : qc P} (x : V → R)
+    {ρ : qa P R} (h : Reads ρ z p) :
+    (qk w z).Realize x ρ ↔ q0 (qd ρ w) p := by
   change (∃ (n : ℕ) (U : Box n) (a : Fin n → R), ρ n (w n U) a ∧
     ∀ i, ∃ r : (U i : Set ℝ), ρ 1 (z r.val) (fun _ => a i)) ↔ _
   unfold Reads at h
-  simp [h, Covered, interpCode]
+  simp [h, q0, qd]
 
-abbrev WithPoint (P : ℕ → Type) := fun n => ℝ ⊕ P n
+abbrev qm (P : ℕ → Type) := fun n => ℝ ⊕ P n
 
-def onSpace (w : OpenNames P) (body : Formula V (WithPoint P)) : Formula V P :=
-  .allR (fun _ => ℝ) <| .imp (pointOK Sum.inl) <| .imp
-    (.neg (inside (fun n U => Sum.inr (w n U)) Sum.inl)) body
+def qn (w : qb P) (body : Formula V (qm P)) : Formula V P :=
+  .allR (fun _ => ℝ) <| .imp (qi Sum.inl) <| .imp
+    (.neg (qk (fun n U => Sum.inr (w n U)) Sum.inl)) body
 
-def extendR {I : ℕ → Type} (q : Assignment I R) (ρ : Assignment P R) :
-    Assignment (fun n => I n ⊕ P n) R := fun n => Sum.elim (q n) (ρ n)
+def qo {I : ℕ → Type} (q : qa I R) (ρ : qa P R) :
+    qa (fun n => I n ⊕ P n) R := fun n => Sum.elim (q n) (ρ n)
 
-theorem onSpace_spec (w : OpenNames P) (body : Formula V (WithPoint P))
-    (x : V → R) (ρ : Assignment P R) (A : (R → ℝ) → Prop)
-    (hb : ∀ (q : Assignment (fun _ => ℝ) R) (p : R → ℝ),
-      Reads (extendR q ρ) Sum.inl p → (body.Realize x (extendR q ρ) ↔ A p)) :
-    (onSpace w body).Realize x ρ ↔ ∀ p, ¬ Covered (interpCode ρ w) p → A p := by
-  change (∀ q : Assignment (fun _ => ℝ) R,
-    (pointOK Sum.inl).Realize x (extendR q ρ) →
-    ¬ (inside (fun n U => Sum.inr (w n U)) Sum.inl).Realize x (extendR q ρ) →
-    body.Realize x (extendR q ρ)) ↔ _
+theorem qp (w : qb P) (body : Formula V (qm P))
+    (x : V → R) (ρ : qa P R) (A : (R → ℝ) → Prop)
+    (hb : ∀ (q : qa (fun _ => ℝ) R) (p : R → ℝ),
+      Reads (qo q ρ) Sum.inl p → (body.Realize x (qo q ρ) ↔ A p)) :
+    (qn w body).Realize x ρ ↔ ∀ p, ¬ q0 (qd ρ w) p → A p := by
+  change (∀ q : qa (fun _ => ℝ) R,
+    (qi Sum.inl).Realize x (qo q ρ) →
+    ¬ (qk (fun n U => Sum.inr (w n U)) Sum.inl).Realize x (qo q ρ) →
+    body.Realize x (qo q ρ)) ↔ _
   constructor
   · intro h p hp
-    let q : Assignment (fun _ => ℝ) R := fun n r a =>
+    let q : qa (fun _ => ℝ) R := fun n r a =>
       ∀ i : Fin n, p (a i) = r
-    have hr : Reads (extendR q ρ) Sum.inl p := by
+    have hr : Reads (qo q ρ) Sum.inl p := by
       intro a r
       change (∀ _ : Fin 1, p a = r) ↔ p a = r
       simp
     apply (hb q p hr).mp
-    apply h q ((pointOK_spec _ _ _).mpr ⟨p, hr⟩)
-    exact fun hi => hp ((inside_spec _ _ hr).mp hi)
+    apply h q ((qj _ _ _).mpr ⟨p, hr⟩)
+    exact fun hi => hp ((ql _ _ hr).mp hi)
   · intro h q hok hn
-    obtain ⟨p, hr⟩ := (pointOK_spec _ _ _).mp hok
+    obtain ⟨p, hr⟩ := (qj _ _ _).mp hok
     apply (hb q p hr).mpr
-    exact h p fun hi => hn ((inside_spec _ _ hr).mpr hi)
+    exact h p fun hi => hn ((ql _ _ hr).mpr hi)
 
-def matchF (c : RO → OpenNames P) (z : PointNames P) (r : ℝ) : Formula V P :=
-  .allOf fun U : RO => .iff' (inside (c U) z) (literal (r ∈ U))
+def qq (c : RO → qb P) (z : qc P) (r : ℝ) : Formula V P :=
+  .allOf fun U : RO => .iff' (qk (c U) z) (qg (r ∈ U))
 
-theorem matchF_spec (c : RO → OpenNames P) {z : PointNames P} {p : R → ℝ} (r : ℝ)
-    (x : V → R) {ρ : Assignment P R} (h : Reads ρ z p) :
-    (matchF c z r).Realize x ρ ↔ Matches (fun U => interpCode ρ (c U)) p r := by
-  change (∀ U : RO, (inside (c U) z).Realize x ρ ↔ (literal (r ∈ U)).Realize x ρ) ↔ _
-  simp only [inside_spec _ _ h, literal_spec, Matches]
+theorem qr (c : RO → qb P) {z : qc P} {p : R → ℝ} (r : ℝ)
+    (x : V → R) {ρ : qa P R} (h : Reads ρ z p) :
+    (qq c z r).Realize x ρ ↔ q3 (fun U => qd ρ (c U)) p r := by
+  change (∀ U : RO, (qk (c U) z).Realize x ρ ↔ (qg (r ∈ U)).Realize x ρ) ↔ _
+  simp only [ql _ _ h, qh, q3]
 
-def equalValues (z : PointNames P) (a b : Term V) : Formula V P :=
-  .anyOf fun r : ℝ => .conj (atValue z a r) (atValue z b r)
+def qs (z : qc P) (a b : Term V) : Formula V P :=
+  .anyOf fun r : ℝ => .conj (qe z a r) (qe z b r)
 
-theorem equalValues_spec {z : PointNames P} {p : R → ℝ} (a b : Term V) (x : V → R)
-    {ρ : Assignment P R} (h : Reads ρ z p) :
-    (equalValues z a b).Realize x ρ ↔ p (a.eval x) = p (b.eval x) := by
-  change (∃ r, (atValue z a r).Realize x ρ ∧ (atValue z b r).Realize x ρ) ↔ _
-  simp [atValue_spec h, eq_comm]
+theorem qt {z : qc P} {p : R → ℝ} (a b : Term V) (x : V → R)
+    {ρ : qa P R} (h : Reads ρ z p) :
+    (qs z a b).Realize x ρ ↔ p (a.eval x) = p (b.eval x) := by
+  change (∃ r, (qe z a r).Realize x ρ ∧ (qe z b r).Realize x ρ) ↔ _
+  simp [qf h, eq_comm]
 
 omit [Ring R] in
-theorem allPairs {A : R → R → Prop} :
+theorem qu {A : R → R → Prop} :
     (∀ q : Bool → R, A (q false) (q true)) ↔ ∀ a b, A a b := by
   exact ⟨fun h a b => h (Bool.rec a b), fun h q => h _ _⟩
 
-def binaryF (z : PointNames P)
+def qv (z : qc P)
     (t : Term (Bool ⊕ V) → Term (Bool ⊕ V) → Term (Bool ⊕ V)) (op : ℝ → ℝ → ℝ) :
     Formula V P :=
   let a : Term (Bool ⊕ V) := .var (.inl false)
   let b : Term (Bool ⊕ V) := .var (.inl true)
   .allV Bool (.allOf fun r : ℝ => .allOf fun s : ℝ =>
-    .imp (atValue z a r) (.imp (atValue z b s) (atValue z (t a b) (op r s))))
+    .imp (qe z a r) (.imp (qe z b s) (qe z (t a b) (op r s))))
 
-def homF (z : PointNames P) : Formula V P :=
-  .conj (atValue z .zero 0) <| .conj (atValue z .one 1) <| .conj
-    (binaryF z Term.add (· + ·)) (binaryF z Term.mul (· * ·))
+def homF (z : qc P) : Formula V P :=
+  .conj (qe z .zero 0) <| .conj (qe z .one 1) <| .conj
+    (qv z Term.add (· + ·)) (qv z Term.mul (· * ·))
 
-theorem binaryF_spec {z : PointNames P} {p : R → ℝ} (x : V → R) {ρ : Assignment P R}
+theorem qw {z : qc P} {p : R → ℝ} (x : V → R) {ρ : qa P R}
     (h : Reads ρ z p) (t : Term (Bool ⊕ V) → Term (Bool ⊕ V) → Term (Bool ⊕ V))
     (op : ℝ → ℝ → ℝ) (opR : R → R → R)
     (ht : ∀ y a b, (t a b).eval y = opR (a.eval y) (b.eval y)) :
-    (binaryF z t op).Realize x ρ ↔ ∀ a b, p (opR a b) = op (p a) (p b) := by
+    (qv z t op).Realize x ρ ↔ ∀ a b, p (opR a b) = op (p a) (p b) := by
   change (∀ (q : Bool → R) (r s : ℝ),
-    (atValue z (.var (.inl false)) r).Realize (Sum.elim q x) ρ →
-    (atValue z (.var (.inl true)) s).Realize (Sum.elim q x) ρ →
-    (atValue z (t (.var (.inl false)) (.var (.inl true))) (op r s)).Realize (Sum.elim q x) ρ) ↔ _
-  simp only [atValue_spec h, ht, Term.eval, Sum.elim_inl]
-  simpa using (allPairs (A := fun a b => p (opR a b) = op (p a) (p b)))
+    (qe z (.var (.inl false)) r).Realize (Sum.elim q x) ρ →
+    (qe z (.var (.inl true)) s).Realize (Sum.elim q x) ρ →
+    (qe z (t (.var (.inl false)) (.var (.inl true))) (op r s)).Realize (Sum.elim q x) ρ) ↔ _
+  simp only [qf h, ht, Term.eval, Sum.elim_inl]
+  simpa using (qu (A := fun a b => p (opR a b) = op (p a) (p b)))
 
-theorem homF_spec {z : PointNames P} {p : R → ℝ} (x : V → R) {ρ : Assignment P R}
-    (h : Reads ρ z p) : (homF z).Realize x ρ ↔ HomPoint p := by
-  change ((atValue z .zero 0).Realize x ρ ∧ (atValue z .one 1).Realize x ρ ∧
-    (binaryF z Term.add (· + ·)).Realize x ρ ∧ (binaryF z Term.mul (· * ·)).Realize x ρ) ↔ _
-  rw [binaryF_spec x h _ _ (· + ·) (fun _ _ _ => rfl),
-      binaryF_spec x h _ _ (· * ·) (fun _ _ _ => rfl),
-      atValue_spec h, atValue_spec h]
+theorem qx {z : qc P} {p : R → ℝ} (x : V → R) {ρ : qa P R}
+    (h : Reads ρ z p) : (homF z).Realize x ρ ↔ q4 p := by
+  change ((qe z .zero 0).Realize x ρ ∧ (qe z .one 1).Realize x ρ ∧
+    (qv z Term.add (· + ·)).Realize x ρ ∧ (qv z Term.mul (· * ·)).Realize x ρ) ↔ _
+  rw [qw x h _ _ (· + ·) (fun _ _ _ => rfl),
+      qw x h _ _ (· * ·) (fun _ _ _ => rfl),
+      qf h, qf h]
   rfl
 
-def injectiveF (w : OpenNames P) : Formula V P :=
+def qy (w : qb P) : Formula V P :=
   let a : Term (Bool ⊕ V) := .var (.inl false)
   let b : Term (Bool ⊕ V) := .var (.inl true)
-  .allV Bool (.imp (onSpace w (equalValues Sum.inl a b)) (.equal a b))
+  .allV Bool (.imp (qn w (qs Sum.inl a b)) (.equal a b))
 
-theorem injectiveF_spec (w : OpenNames P) (x : V → R) (ρ : Assignment P R) :
-    (injectiveF w).Realize x ρ ↔
-    ∀ a b : R, (∀ p, ¬ Covered (interpCode ρ w) p → p a = p b) → a = b := by
-  rw [← allPairs]
+theorem qz (w : qb P) (x : V → R) (ρ : qa P R) :
+    (qy w).Realize x ρ ↔
+    ∀ a b : R, (∀ p, ¬ q0 (qd ρ w) p → p a = p b) → a = b := by
+  rw [← qu]
   apply forall_congr'
   intro q
-  change ((onSpace w (equalValues Sum.inl (.var (.inl false)) (.var (.inl true)))).Realize
+  change ((qn w (qs Sum.inl (.var (.inl false)) (.var (.inl true)))).Realize
       (Sum.elim q x) ρ → q false = q true) ↔ _
-  rw [onSpace_spec _ _ _ _ (fun p => p (q false) = p (q true))
-    (fun _ _ h => equalValues_spec _ _ _ h)]
+  rw [qp _ _ _ _ (fun p => p (q false) = p (q true))
+    (fun _ _ h => qt _ _ _ h)]
 
-abbrev WithFamily (P : ℕ → Type) := fun n => (RO × Box n) ⊕ P n
+abbrev qA (P : ℕ → Type) := fun n => (RO × Box n) ⊕ P n
 
-def oldOpen (w : OpenNames P) : OpenNames (WithFamily P) :=
+def qB (w : qb P) : qb (qA P) :=
   fun n U => .inr (w n U)
 
-def newFamily (U : RO) : OpenNames (WithPoint (WithFamily P)) :=
+def qC (U : RO) : qb (qm (qA P)) :=
   fun _ B => .inr (.inl (U, B))
 
-def totalF (w : OpenNames P) : Formula V (WithFamily P) :=
-  onSpace (oldOpen w) (.anyOf fun r : ℝ => matchF newFamily Sum.inl r)
+def qD (w : qb P) : Formula V (qA P) :=
+  qn (qB w) (.anyOf fun r : ℝ => qq qC Sum.inl r)
 
-def coordinateF (w : OpenNames P) : Formula V (WithFamily P) :=
-  .exV Unit <| onSpace (oldOpen w) <| .allOf fun r : ℝ =>
-    .imp (atValue Sum.inl (.var (.inl ())) r) (matchF newFamily Sum.inl r)
+def qE (w : qb P) : Formula V (qA P) :=
+  .exV Unit <| qn (qB w) <| .allOf fun r : ℝ =>
+    .imp (qe Sum.inl (.var (.inl ())) r) (qq qC Sum.inl r)
 
-def curriedCode (k : Assignment (fun n => RO × Box n) R) (U : RO) : Code R :=
+def qF (k : qa (fun n => RO × Box n) R) (U : RO) : Code R :=
   fun n B => k n (U, B)
 
-theorem totalF_spec (w : OpenNames P) (x : V → R) (ρ : Assignment P R)
-    (k : Assignment (fun n => RO × Box n) R) :
-    (totalF w).Realize x (extendR k ρ) ↔ ∀ p, ¬ Covered (interpCode ρ w) p →
-      ∃ r, Matches (curriedCode k) p r := by
-  apply onSpace_spec
+theorem qG (w : qb P) (x : V → R) (ρ : qa P R)
+    (k : qa (fun n => RO × Box n) R) :
+    (qD w).Realize x (qo k ρ) ↔ ∀ p, ¬ q0 (qd ρ w) p →
+      ∃ r, q3 (qF k) p r := by
+  apply qp
   intro q p h
   apply exists_congr
   intro r
-  exact matchF_spec _ r x h
+  exact qr _ r x h
 
-theorem coordinateF_spec (w : OpenNames P) (x : V → R) (ρ : Assignment P R)
-    (k : Assignment (fun n => RO × Box n) R) :
-    (coordinateF w).Realize x (extendR k ρ) ↔
-      ∃ a : R, ∀ p, ¬ Covered (interpCode ρ w) p → Matches (curriedCode k) p (p a) := by
-  let F : Formula (Unit ⊕ V) (WithPoint (WithFamily P)) := .allOf fun r : ℝ =>
-    .imp (atValue Sum.inl (.var (.inl ())) r) (matchF newFamily Sum.inl r)
-  have hh (a : Unit → R) : (onSpace (oldOpen w) F).Realize (Sum.elim a x) (extendR k ρ) ↔
-      ∀ p, ¬ Covered (interpCode ρ w) p → Matches (curriedCode k) p (p (a ())) := by
-    apply onSpace_spec
+theorem qH (w : qb P) (x : V → R) (ρ : qa P R)
+    (k : qa (fun n => RO × Box n) R) :
+    (qE w).Realize x (qo k ρ) ↔
+      ∃ a : R, ∀ p, ¬ q0 (qd ρ w) p → q3 (qF k) p (p a) := by
+  let F : Formula (Unit ⊕ V) (qm (qA P)) := .allOf fun r : ℝ =>
+    .imp (qe Sum.inl (.var (.inl ())) r) (qq qC Sum.inl r)
+  have hh (a : Unit → R) : (qn (qB w) F).Realize (Sum.elim a x) (qo k ρ) ↔
+      ∀ p, ¬ q0 (qd ρ w) p → q3 (qF k) p (p (a ())) := by
+    apply qp
     intro q p h
-    change (∀ r, (atValue Sum.inl (.var (.inl ())) r).Realize (Sum.elim a x) (extendR q (extendR k ρ)) →
-      (matchF newFamily Sum.inl r).Realize (Sum.elim a x) (extendR q (extendR k ρ))) ↔ _
-    simp only [atValue_spec h, matchF_spec _ _ _ h, Term.eval, Sum.elim_inl]
+    change (∀ r, (qe Sum.inl (.var (.inl ())) r).Realize (Sum.elim a x) (qo q (qo k ρ)) →
+      (qq qC Sum.inl r).Realize (Sum.elim a x) (qo q (qo k ρ))) ↔ _
+    simp only [qf h, qr _ _ _ h, Term.eval, Sum.elim_inl]
     exact ⟨fun hr => hr _ rfl, fun hr _ he => he ▸ hr⟩
-  change (∃ a : Unit → R, (onSpace (oldOpen w) F).Realize (Sum.elim a x) _) ↔ _
+  change (∃ a : Unit → R, (qn (qB w) F).Realize (Sum.elim a x) _) ↔ _
   simp only [hh]
   exact ⟨fun ⟨a, h⟩ => ⟨a (), h⟩, fun ⟨a, h⟩ => ⟨fun _ => a, h⟩⟩
 
-def surjectiveF (w : OpenNames P) : Formula V P :=
-  .allR (fun n => RO × Box n) (.imp (totalF w) (coordinateF w))
+def qI (w : qb P) : Formula V P :=
+  .allR (fun n => RO × Box n) (.imp (qD w) (qE w))
 
-theorem surjectiveF_spec (w : OpenNames P) (x : V → R) (ρ : Assignment P R) :
-    (surjectiveF w).Realize x ρ ↔
-    ∀ c : RO → Code R, (∀ p, ¬ Covered (interpCode ρ w) p → ∃ r, Matches c p r) →
-      ∃ a : R, ∀ p, ¬ Covered (interpCode ρ w) p → Matches c p (p a) := by
-  change (∀ k, (totalF w).Realize x (extendR k ρ) →
-    (coordinateF w).Realize x (extendR k ρ)) ↔ _
-  simp only [totalF_spec, coordinateF_spec]
-  exact ⟨fun h c => h (fun n v => c v.1 n v.2), fun h k => h (curriedCode k)⟩
+theorem qJ (w : qb P) (x : V → R) (ρ : qa P R) :
+    (qI w).Realize x ρ ↔
+    ∀ c : RO → Code R, (∀ p, ¬ q0 (qd ρ w) p → ∃ r, q3 c p r) →
+      ∃ a : R, ∀ p, ¬ q0 (qd ρ w) p → q3 c p (p a) := by
+  change (∀ k, (qD w).Realize x (qo k ρ) →
+    (qE w).Realize x (qo k ρ)) ↔ _
+  simp only [qG, qH]
+  exact ⟨fun h c => h (fun n v => c v.1 n v.2), fun h k => h (qF k)⟩
 
-def goodF (w : OpenNames P) : Formula V P :=
-  .conj (onSpace w (homF Sum.inl)) (.conj (injectiveF w) (surjectiveF w))
+def goodF (w : qb P) : Formula V P :=
+  .conj (qn w (homF Sum.inl)) (.conj (qy w) (qI w))
 
-theorem goodF_spec (w : OpenNames P) (x : V → R) (ρ : Assignment P R) :
-    (goodF w).Realize x ρ ↔ Good (interpCode ρ w) := by
-  change ((onSpace w (homF Sum.inl)).Realize x ρ ∧
-    (injectiveF w).Realize x ρ ∧ (surjectiveF w).Realize x ρ) ↔ _
-  rw [onSpace_spec _ _ _ _ HomPoint (fun _ _ h => homF_spec x h),
-    injectiveF_spec, surjectiveF_spec]
+theorem qK (w : qb P) (x : V → R) (ρ : qa P R) :
+    (goodF w).Realize x ρ ↔ Good (qd ρ w) := by
+  change ((qn w (homF Sum.inl)).Realize x ρ ∧
+    (qy w).Realize x ρ ∧ (qI w).Realize x ρ) ↔ _
+  rw [qp _ _ _ _ q4 (fun _ _ h => qx x h),
+    qz, qJ]
   rfl
 
 def spatialSentence : Sentence := .exR Box (goodF fun _ U => .inl U)
@@ -394,13 +387,13 @@ def spatialSentence : Sentence := .exR Box (goodF fun _ U => .inl U)
 theorem spatialSentence_spec (R : Type*) [Ring R] :
     spatialSentence.Holds R ↔ Spatial R := by
   change (∃ w : Code R, (goodF (fun _ U => Sum.inl U)).Realize
-    (Empty.elim : Empty → R) (extendR w (fun _ => Empty.elim))) ↔ _
-  simp only [goodF_spec]
+    (Empty.elim : Empty → R) (qo w (fun _ => Empty.elim))) ↔ _
+  simp only [qK]
   constructor
   · rintro ⟨w, hw⟩
-    exact spatial_of_good w hw
+    exact q8 w hw
   · rintro ⟨X, t, ⟨e⟩⟩
-    exact good_of_representation e
+    exact q9 e
 
 end OMA.S_mo_423525
 
