@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_448562
 import Mathlib
+open OMA.S_mo_448562
 
 open Polynomial NumberField
 
@@ -12,7 +13,7 @@ theorem OMA.aeval_f3 {L : Type} [Field L] {_i : Algebra ℚ L} (x : L) :
     aeval x (OMA.f3.map (Int.castRingHom ℚ)) = x ^ 2 + 3 := by
   rw [OMA.f3_map, map_add, map_pow, aeval_X, map_ofNat]
 
-theorem OMA.exists_root : ∃ β : OMA.S_mo_448562.SF OMA.f3, β ^ 2 + 3 = 0 := by
+theorem OMA.exists_root : ∃ β : SF OMA.f3, β ^ 2 + 3 = 0 := by
   have hs := SplittingField.splits (OMA.f3.map (Int.castRingHom ℚ))
   obtain ⟨x, hx⟩ := hs.exists_eval_eq_zero (by
     rw [Polynomial.degree_map, OMA.f3_map]
@@ -29,20 +30,20 @@ theorem OMA.omega_int {K : Type} [Field K] [CharZero K] (β : K) (hβ : β ^ 2 +
   field_simp
   linear_combination hβ
 
-theorem OMA.span_top (β : OMA.S_mo_448562.SF OMA.f3) (hβ : β ^ 2 + 3 = 0) :
-    Submodule.span ℚ ({1, β} : Set (OMA.S_mo_448562.SF OMA.f3)) = ⊤ := by
-  let V : Submodule ℚ (OMA.S_mo_448562.SF OMA.f3) := Submodule.span ℚ {1, β}
-  have hmul : ∀ x y : OMA.S_mo_448562.SF OMA.f3, x ∈ V → y ∈ V → x * y ∈ V := by
+theorem OMA.span_top (β : SF OMA.f3) (hβ : β ^ 2 + 3 = 0) :
+    Submodule.span ℚ ({1, β} : Set (SF OMA.f3)) = ⊤ := by
+  let V : Submodule ℚ (SF OMA.f3) := Submodule.span ℚ {1, β}
+  have hmul : ∀ x y : SF OMA.f3, x ∈ V → y ∈ V → x * y ∈ V := by
     intro x y hx hy
     obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hx
     obtain ⟨c, d, rfl⟩ := Submodule.mem_span_pair.mp hy
     refine Submodule.mem_span_pair.mpr ⟨a * c - 3 * b * d, a * d + b * c, ?_⟩
     simp only [Algebra.smul_def, mul_one, map_sub, map_mul, map_add, map_ofNat]
-    linear_combination (-(algebraMap ℚ (OMA.S_mo_448562.SF OMA.f3) b *
-      algebraMap ℚ (OMA.S_mo_448562.SF OMA.f3) d)) * hβ
-  have h1V : (1 : OMA.S_mo_448562.SF OMA.f3) ∈ V := Submodule.subset_span (by simp)
+    linear_combination (-(algebraMap ℚ (SF OMA.f3) b *
+      algebraMap ℚ (SF OMA.f3) d)) * hβ
+  have h1V : (1 : SF OMA.f3) ∈ V := Submodule.subset_span (by simp)
   have hβV : β ∈ V := Submodule.subset_span (by simp)
-  have htop : ∀ y : OMA.S_mo_448562.SF OMA.f3, y ∈ V := by
+  have htop : ∀ y : SF OMA.f3, y ∈ V := by
     intro y
     have h := SplittingField.adjoin_rootSet (OMA.f3.map (Int.castRingHom ℚ))
     have hy := (congrArg (fun S => y ∈ S) h).mpr trivial
@@ -66,13 +67,13 @@ theorem OMA.span_top (β : OMA.S_mo_448562.SF OMA.f3) (hβ : β ^ 2 + 3 = 0) :
     | mul x y _ _ hx hy => exact hmul x y hx hy
   exact eq_top_iff.mpr (fun y _ => htop y)
 
-theorem OMA.finrank_le (β : OMA.S_mo_448562.SF OMA.f3) (hβ : β ^ 2 + 3 = 0) :
-    Module.finrank ℚ (OMA.S_mo_448562.SF OMA.f3) ≤ 2 := by
+theorem OMA.finrank_le (β : SF OMA.f3) (hβ : β ^ 2 + 3 = 0) :
+    Module.finrank ℚ (SF OMA.f3) ≤ 2 := by
   classical
-  have h1 := finrank_span_finset_le_card (R := ℚ) ({1, β} : Finset (OMA.S_mo_448562.SF OMA.f3))
+  have h1 := finrank_span_finset_le_card (R := ℚ) ({1, β} : Finset (SF OMA.f3))
   rw [Set.finrank] at h1
-  have : Submodule.span ℚ (({1, β} : Finset (OMA.S_mo_448562.SF OMA.f3)) :
-        Set (OMA.S_mo_448562.SF OMA.f3)) = ⊤ := by
+  have : Submodule.span ℚ (({1, β} : Finset (SF OMA.f3)) :
+        Set (SF OMA.f3)) = ⊤ := by
     rw [← OMA.span_top β hβ]; simp
   rw [this, finrank_top] at h1
   exact h1.trans Finset.card_le_two
@@ -99,7 +100,7 @@ theorem OMA.aeval_f3z {L : Type} [Field L] {_i : Algebra ℤ L} (x : L) : aeval 
   rw [map_add, map_pow, aeval_X, aeval_C, map_ofNat]
 
 theorem OMA.unram {K : Type} [Field K] [NumberField K] (hK : Module.finrank ℚ K ≤ 2)
-    (β : K) (hβ : β ^ 2 + 3 = 0) : OMA.S_mo_448562.Unramified K 2 := by
+    (β : K) (hβ : β ^ 2 + 3 = 0) : Unramified K 2 := by
   intro P hP h2P h2P2
   have h2P' : (2 : 𝓞 K) ∈ P := by exact_mod_cast h2P
   have h2P2' : (2 : 𝓞 K) ∈ P ^ 2 := by exact_mod_cast h2P2
@@ -152,7 +153,7 @@ theorem OMA.unram {K : Type} [Field K] [NumberField K] (hK : Module.finrank ℚ 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_448562.main) := by
   intro h
   obtain ⟨β0, hβ0⟩ := OMA.exists_root
-  haveI : NumberField (OMA.S_mo_448562.SF OMA.f3) := ⟨⟩
+  haveI : NumberField (SF OMA.f3) := ⟨⟩
   have hunr := OMA.unram (OMA.finrank_le β0 hβ0) β0 hβ0
   have hmon : OMA.f3.Monic := by unfold OMA.f3; monicity!
   have hdeg : OMA.f3.natDegree = 2 := by unfold OMA.f3; compute_degree!
@@ -169,15 +170,15 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_448562.main) := by
     rw [OMA.aeval_f3z] at hβ
     exact hβ
   obtain ⟨y, hy, hyP⟩ := hfrob (OMA.om β hβ2)
-  have hσω : σ ((OMA.om β hβ2 : 𝓞 (OMA.S_mo_448562.SF OMA.f3)) : OMA.S_mo_448562.SF OMA.f3) =
-      ((OMA.om β hβ2 : 𝓞 (OMA.S_mo_448562.SF OMA.f3)) : OMA.S_mo_448562.SF OMA.f3) := by
+  have hσω : σ ((OMA.om β hβ2 : 𝓞 (SF OMA.f3)) : SF OMA.f3) =
+      ((OMA.om β hβ2 : 𝓞 (SF OMA.f3)) : SF OMA.f3) := by
     rw [OMA.om_coe, map_div₀, map_sub, map_one, map_ofNat, hσβ]
   have hyω : y = OMA.om β hβ2 := RingOfIntegers.ext (hy.trans hσω)
   rw [hyω] at hyP
   have hω := OMA.om_rel β hβ2
-  have h2P' : (2 : 𝓞 (OMA.S_mo_448562.SF OMA.f3)) ∈ P := by exact_mod_cast h2P
-  have h1 : (1 : 𝓞 (OMA.S_mo_448562.SF OMA.f3)) ∈ P := by
-    have e : (1 : 𝓞 (OMA.S_mo_448562.SF OMA.f3)) = (OMA.om β hβ2 - OMA.om β hβ2 ^ 2)
+  have h2P' : (2 : 𝓞 (SF OMA.f3)) ∈ P := by exact_mod_cast h2P
+  have h1 : (1 : 𝓞 (SF OMA.f3)) ∈ P := by
+    have e : (1 : 𝓞 (SF OMA.f3)) = (OMA.om β hβ2 - OMA.om β hβ2 ^ 2)
         - 2 * OMA.om β hβ2 + (OMA.om β hβ2 ^ 2 + OMA.om β hβ2 + 1) := by ring
     rw [e, hω, add_zero]
     exact P.sub_mem hyP (P.mul_mem_right (OMA.om β hβ2) h2P')
