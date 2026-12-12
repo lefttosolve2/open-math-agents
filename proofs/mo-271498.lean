@@ -1,11 +1,13 @@
 import OMAStatements.S_mo_271498
 
+open PowerSeries
+
 namespace OMA.P_mo_271498
 
 open Classical
 
 noncomputable def RSubring : Subring (PowerSeries ℂ) where
-  carrier := {f | (PowerSeries.constantCoeff f).im = 0}
+  carrier := {f | (constantCoeff f).im = 0}
   mul_mem' {a b} ha hb := by
     simp only [Set.mem_ofPred_eq, map_mul, Complex.mul_im] at ha hb ⊢
     rw [ha, hb]
@@ -17,34 +19,34 @@ noncomputable def RSubring : Subring (PowerSeries ℂ) where
 
 abbrev R := ↥RSubring
 
-lemma mem_R_iff (f : PowerSeries ℂ) : f ∈ RSubring ↔ (PowerSeries.constantCoeff f).im = 0 := Iff.rfl
+lemma mem_R_iff (f : PowerSeries ℂ) : f ∈ RSubring ↔ (constantCoeff f).im = 0 := Iff.rfl
 
-lemma mem_R_C_real (r : ℝ) : PowerSeries.C (r : ℂ) ∈ RSubring := by
-  rw [mem_R_iff, PowerSeries.constantCoeff_C, Complex.ofReal_im]
+lemma mem_R_C_real (r : ℝ) : C (r : ℂ) ∈ RSubring := by
+  rw [mem_R_iff, constantCoeff_C, Complex.ofReal_im]
 
 noncomputable def xX : R :=
-  ⟨PowerSeries.X, by rw [mem_R_iff, PowerSeries.constantCoeff_X, Complex.zero_im]⟩
+  ⟨X, by rw [mem_R_iff, constantCoeff_X, Complex.zero_im]⟩
 
 lemma isUnit_iff_coeff0_ne_zero (x : R) :
-    IsUnit x ↔ PowerSeries.constantCoeff x.1 ≠ 0 := by
+    IsUnit x ↔ constantCoeff x.1 ≠ 0 := by
   constructor
   · rintro ⟨u, rfl⟩ h
     have hu : (u.1 : PowerSeries ℂ) * (u⁻¹.1 : PowerSeries ℂ) = 1 :=
       congrArg Subtype.val u.mul_inv
-    have hc := congrArg PowerSeries.constantCoeff hu
+    have hc := congrArg constantCoeff hu
     rw [map_mul, map_one, h, zero_mul] at hc
     exact one_ne_zero hc.symm
   · intro h
-    have him : (PowerSeries.constantCoeff (x.1⁻¹)).im = 0 := by
-      rw [← PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.coeff_inv, if_pos rfl]
-      have hx0 : (PowerSeries.constantCoeff x.1).im = 0 := x.2
+    have him : (constantCoeff (x.1⁻¹)).im = 0 := by
+      rw [← coeff_zero_eq_constantCoeff, coeff_inv, if_pos rfl]
+      have hx0 : (constantCoeff x.1).im = 0 := x.2
       rw [Complex.inv_im, hx0, neg_zero, zero_div]
     refine isUnit_iff_exists_inv.mpr ⟨⟨x.1⁻¹, him⟩, Subtype.ext ?_⟩
     exact PowerSeries.mul_inv_cancel x.1 h
 
 instance : IsLocalRing R :=
   IsLocalRing.of_isUnit_or_isUnit_one_sub_self fun x => by
-    by_cases h : PowerSeries.constantCoeff x.1 = 0
+    by_cases h : constantCoeff x.1 = 0
     · right
       rw [isUnit_iff_coeff0_ne_zero]
       simp [h]
@@ -52,11 +54,11 @@ instance : IsLocalRing R :=
       exact (isUnit_iff_coeff0_ne_zero x).mpr h
 
 lemma mem_max_iff (x : R) :
-    x ∈ IsLocalRing.maximalIdeal R ↔ PowerSeries.constantCoeff x.1 = 0 := by
+    x ∈ IsLocalRing.maximalIdeal R ↔ constantCoeff x.1 = 0 := by
   rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_coeff0_ne_zero, not_not]
 
 lemma mem_max_pow_iff (d : ℕ) (x : R) :
-    x ∈ (IsLocalRing.maximalIdeal R) ^ d ↔ ∀ j < d, PowerSeries.coeff j x.1 = 0 := by
+    x ∈ (IsLocalRing.maximalIdeal R) ^ d ↔ ∀ j < d, coeff j x.1 = 0 := by
   constructor
   · intro hx
     induction d generalizing x with
@@ -66,15 +68,15 @@ lemma mem_max_pow_iff (d : ℕ) (x : R) :
       refine Submodule.mul_induction_on hx ?_ ?_
       · intro a ha b hb j hj
         rw [mem_max_iff] at ha
-        rw [Subring.coe_mul, PowerSeries.coeff_mul]
+        rw [Subring.coe_mul, coeff_mul]
         refine Finset.sum_eq_zero fun uv huv => ?_
         rw [Finset.HasAntidiagonal.mem_antidiagonal] at huv
         rcases eq_or_ne uv.1 0 with h0 | hne
-        · rw [h0, PowerSeries.coeff_zero_eq_constantCoeff, ha, zero_mul]
+        · rw [h0, coeff_zero_eq_constantCoeff, ha, zero_mul]
         · have hv : uv.2 < d := by omega
           rw [ih b hb uv.2 hv, mul_zero]
       · intro u v hu hv j hj
-        change PowerSeries.coeff j (u.1 + v.1) = 0
+        change coeff j (u.1 + v.1) = 0
         rw [map_add, hu j hj, hv j hj, add_zero]
   · intro h
     cases d with
@@ -82,23 +84,23 @@ lemma mem_max_pow_iff (d : ℕ) (x : R) :
     | succ d =>
       have hxX : xX ∈ IsLocalRing.maximalIdeal R := by
         rw [mem_max_iff]
-        exact PowerSeries.constantCoeff_X
-      let g : PowerSeries ℂ := PowerSeries.mk fun t => PowerSeries.coeff (t + (d + 1)) x.1
-      let y : R := ⟨PowerSeries.X * g, by
-        rw [mem_R_iff, map_mul, PowerSeries.constantCoeff_X, zero_mul, Complex.zero_im]⟩
+        exact constantCoeff_X
+      let g : PowerSeries ℂ := PowerSeries.mk fun t => coeff (t + (d + 1)) x.1
+      let y : R := ⟨X * g, by
+        rw [mem_R_iff, map_mul, constantCoeff_X, zero_mul, Complex.zero_im]⟩
       have hy : y ∈ IsLocalRing.maximalIdeal R := by
         rw [mem_max_iff]
-        change PowerSeries.constantCoeff (PowerSeries.X * g) = 0
-        rw [map_mul, PowerSeries.constantCoeff_X, zero_mul]
+        change constantCoeff (X * g) = 0
+        rw [map_mul, constantCoeff_X, zero_mul]
       have hxy : x = xX ^ d * y := by
         apply Subtype.ext
         ext j
         rw [Subring.coe_mul, SubmonoidClass.coe_pow]
-        change PowerSeries.coeff j x.1 =
-          PowerSeries.coeff j (PowerSeries.X ^ d * (PowerSeries.X * g))
-        have hmul : PowerSeries.X ^ d * (PowerSeries.X * g) = PowerSeries.X ^ (d + 1) * g := by
+        change coeff j x.1 =
+          coeff j (X ^ d * (X * g))
+        have hmul : X ^ d * (X * g) = X ^ (d + 1) * g := by
           rw [← mul_assoc, ← pow_succ]
-        rw [hmul, PowerSeries.coeff_X_pow_mul']
+        rw [hmul, coeff_X_pow_mul']
         split_ifs with hj
         · simp [g, Nat.sub_add_cancel hj]
         · exact h j (not_le.mp hj)
@@ -106,49 +108,49 @@ lemma mem_max_pow_iff (d : ℕ) (x : R) :
       exact Ideal.mul_mem_mul (Ideal.pow_mem_pow hxX d) hy
 
 lemma pow_succ_le_of_exists_coeff {I : Ideal R} {k : ℕ}
-    (hI_le : ∀ g ∈ I, ∀ j < k, PowerSeries.coeff j g.1 = 0)
-    (f₀ : R) (hf₀ : f₀ ∈ I) (hf₀k : PowerSeries.coeff k f₀.1 ≠ 0) :
+    (hI_le : ∀ g ∈ I, ∀ j < k, coeff j g.1 = 0)
+    (f₀ : R) (hf₀ : f₀ ∈ I) (hf₀k : coeff k f₀.1 ≠ 0) :
     (IsLocalRing.maximalIdeal R) ^ (k + 1) ≤ I := by
-  let u : PowerSeries ℂ := PowerSeries.mk fun t => PowerSeries.coeff (t + k) f₀.1
-  have hu0 : PowerSeries.constantCoeff u ≠ 0 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff]
+  let u : PowerSeries ℂ := PowerSeries.mk fun t => coeff (t + k) f₀.1
+  have hu0 : constantCoeff u ≠ 0 := by
+    rw [← coeff_zero_eq_constantCoeff]
     simpa [u] using hf₀k
-  have hf₀_eq : f₀.1 = PowerSeries.X ^ k * u := by
+  have hf₀_eq : f₀.1 = X ^ k * u := by
     ext j
-    rw [PowerSeries.coeff_X_pow_mul']
+    rw [coeff_X_pow_mul']
     split_ifs with hj
     · simp [u, Nat.sub_add_cancel hj]
     · exact hI_le f₀ hf₀ j (not_le.mp hj)
   intro y hy
   rw [mem_max_pow_iff] at hy
-  let v : PowerSeries ℂ := PowerSeries.mk fun t => PowerSeries.coeff (t + (k + 1)) y.1
-  have hy_eq : y.1 = PowerSeries.X ^ (k + 1) * v := by
+  let v : PowerSeries ℂ := PowerSeries.mk fun t => coeff (t + (k + 1)) y.1
+  have hy_eq : y.1 = X ^ (k + 1) * v := by
     ext j
-    rw [PowerSeries.coeff_X_pow_mul']
+    rw [coeff_X_pow_mul']
     split_ifs with hj
     · simp [v, Nat.sub_add_cancel hj]
     · exact hy j (not_le.mp hj)
-  let q : R := ⟨PowerSeries.X * v * u⁻¹, by
-    rw [mem_R_iff, map_mul, map_mul, PowerSeries.constantCoeff_X, zero_mul, zero_mul,
+  let q : R := ⟨X * v * u⁻¹, by
+    rw [mem_R_iff, map_mul, map_mul, constantCoeff_X, zero_mul, zero_mul,
       Complex.zero_im]⟩
   have hqf : y = q * f₀ := by
     apply Subtype.ext
     rw [Subring.coe_mul, hy_eq, hf₀_eq]
     dsimp [q]
-    calc PowerSeries.X ^ (k + 1) * v
-        = PowerSeries.X * v * (PowerSeries.X ^ k * (u⁻¹ * u)) := by
+    calc X ^ (k + 1) * v
+        = X * v * (X ^ k * (u⁻¹ * u)) := by
           rw [PowerSeries.inv_mul_cancel u hu0, mul_one]; ring
-      _ = PowerSeries.X * v * u⁻¹ * (PowerSeries.X ^ k * u) := by ring
+      _ = X * v * u⁻¹ * (X ^ k * u) := by ring
   rw [hqf]
   exact I.mul_mem_left q hf₀
 
 lemma sandwich_ideal {I : Ideal R} (hI_ne : I ≠ ⊥) (hI_max : I ≤ IsLocalRing.maximalIdeal R) :
-    ∃ k ≥ 1, ∃ f₀ ∈ I, PowerSeries.coeff k f₀.1 ≠ 0 ∧
+    ∃ k ≥ 1, ∃ f₀ ∈ I, coeff k f₀.1 ≠ 0 ∧
       (IsLocalRing.maximalIdeal R) ^ (k + 1) ≤ I ∧ I ≤ (IsLocalRing.maximalIdeal R) ^ k := by
-  have hex : ∃ k : ℕ, ∃ f ∈ I, PowerSeries.coeff k f.1 ≠ 0 := by
+  have hex : ∃ k : ℕ, ∃ f ∈ I, coeff k f.1 ≠ 0 := by
     obtain ⟨f, hf, hf0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI_ne
     have hf1 : f.1 ≠ 0 := fun h => hf0 (Subtype.ext h)
-    obtain ⟨k, hk⟩ : ∃ k, PowerSeries.coeff k f.1 ≠ 0 := by
+    obtain ⟨k, hk⟩ : ∃ k, coeff k f.1 ≠ 0 := by
       by_contra h
       push Not at h
       exact hf1 (PowerSeries.ext h)
@@ -156,15 +158,15 @@ lemma sandwich_ideal {I : Ideal R} (hI_ne : I ≠ ⊥) (hI_max : I ≤ IsLocalRi
   classical
   let k := Nat.find hex
   obtain ⟨f₀, hf₀, hf₀k⟩ := Nat.find_spec hex
-  have hI_le : ∀ g ∈ I, ∀ j < k, PowerSeries.coeff j g.1 = 0 := by
+  have hI_le : ∀ g ∈ I, ∀ j < k, coeff j g.1 = 0 := by
     intro g hg j hj
     by_contra hne
     exact Nat.find_min hex hj ⟨g, hg, hne⟩
   have hk1 : 1 ≤ k := by
     by_contra h
     have hk0 : k = 0 := by omega
-    change PowerSeries.coeff k f₀.1 ≠ 0 at hf₀k
-    rw [hk0, PowerSeries.coeff_zero_eq_constantCoeff] at hf₀k
+    change coeff k f₀.1 ≠ 0 at hf₀k
+    rw [hk0, coeff_zero_eq_constantCoeff] at hf₀k
     exact hf₀k ((mem_max_iff f₀).mp (hI_max hf₀))
   refine ⟨k, hk1, f₀, hf₀, hf₀k, pow_succ_le_of_exists_coeff hI_le f₀ hf₀ hf₀k, ?_⟩
   intro g hg
@@ -178,19 +180,19 @@ lemma max_pow_fg (d : ℕ) : ((IsLocalRing.maximalIdeal R) ^ d).FG := by
     exact ⟨{1}, by simp⟩
   | succ d =>
     let e0 : R := xX ^ (d + 1)
-    let e1 : R := ⟨PowerSeries.C Complex.I * PowerSeries.X ^ (d + 1), by
-      rw [mem_R_iff, map_mul, map_pow, PowerSeries.constantCoeff_X, zero_pow (Nat.succ_ne_zero d),
+    let e1 : R := ⟨C Complex.I * X ^ (d + 1), by
+      rw [mem_R_iff, map_mul, map_pow, constantCoeff_X, zero_pow (Nat.succ_ne_zero d),
         mul_zero, Complex.zero_im]⟩
     have he0 : e0 ∈ (IsLocalRing.maximalIdeal R) ^ (d + 1) := by
       rw [mem_max_pow_iff]
       intro j hj
-      change PowerSeries.coeff j (PowerSeries.X ^ (d + 1) : PowerSeries ℂ) = 0
-      rw [PowerSeries.coeff_X_pow, if_neg hj.ne]
+      change coeff j (X ^ (d + 1) : PowerSeries ℂ) = 0
+      rw [coeff_X_pow, if_neg hj.ne]
     have he1 : e1 ∈ (IsLocalRing.maximalIdeal R) ^ (d + 1) := by
       rw [mem_max_pow_iff]
       intro j hj
-      change PowerSeries.coeff j (PowerSeries.C Complex.I * PowerSeries.X ^ (d + 1)) = 0
-      rw [PowerSeries.coeff_C_mul_X_pow, if_neg hj.ne]
+      change coeff j (C Complex.I * X ^ (d + 1)) = 0
+      rw [coeff_C_mul_X_pow, if_neg hj.ne]
     refine ⟨({e0, e1} : Finset R), le_antisymm ?_ ?_⟩
     · rw [Ideal.span_le]
       intro z hz
@@ -199,34 +201,34 @@ lemma max_pow_fg (d : ℕ) : ((IsLocalRing.maximalIdeal R) ^ d).FG := by
       rcases hz with rfl | rfl <;> assumption
     · intro y hy
       rw [mem_max_pow_iff] at hy
-      let v : PowerSeries ℂ := PowerSeries.mk fun t => PowerSeries.coeff (t + (d + 1)) y.1
-      have hy_eq : y.1 = PowerSeries.X ^ (d + 1) * v := by
+      let v : PowerSeries ℂ := PowerSeries.mk fun t => coeff (t + (d + 1)) y.1
+      have hy_eq : y.1 = X ^ (d + 1) * v := by
         ext j
-        rw [PowerSeries.coeff_X_pow_mul']
+        rw [coeff_X_pow_mul']
         split_ifs with hj
         · simp [v, Nat.sub_add_cancel hj]
         · exact hy j (not_le.mp hj)
-      let c := PowerSeries.constantCoeff v
-      let q0 : R := ⟨PowerSeries.C (c.re : ℂ) + (v - PowerSeries.C c), by
-        rw [mem_R_iff, map_add, map_sub, PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_C]
+      let c := constantCoeff v
+      let q0 : R := ⟨C (c.re : ℂ) + (v - C c), by
+        rw [mem_R_iff, map_add, map_sub, constantCoeff_C, constantCoeff_C]
         change ((c.re : ℂ) + (c - c)).im = 0
         simp⟩
-      let q1 : R := ⟨PowerSeries.C (c.im : ℂ), mem_R_C_real c.im⟩
+      let q1 : R := ⟨C (c.im : ℂ), mem_R_C_real c.im⟩
       have hdecomp : y = q0 * e0 + q1 * e1 := by
         apply Subtype.ext
         change y.1 = q0.1 * e0.1 + q1.1 * e1.1
         rw [hy_eq]
         dsimp [q0, q1, e1]
-        have he0_val : e0.1 = PowerSeries.X ^ (d + 1) := rfl
+        have he0_val : e0.1 = X ^ (d + 1) := rfl
         rw [he0_val]
         have hc : (c.re : ℂ) + (c.im : ℂ) * Complex.I = c := Complex.re_add_im c
-        calc PowerSeries.X ^ (d + 1) * v
-            = PowerSeries.X ^ (d + 1) * (PowerSeries.C c + (v - PowerSeries.C c)) := by ring
-          _ = PowerSeries.X ^ (d + 1) *
-              (PowerSeries.C ((c.re : ℂ) + (c.im : ℂ) * Complex.I) + (v - PowerSeries.C c)) := by
+        calc X ^ (d + 1) * v
+            = X ^ (d + 1) * (C c + (v - C c)) := by ring
+          _ = X ^ (d + 1) *
+              (C ((c.re : ℂ) + (c.im : ℂ) * Complex.I) + (v - C c)) := by
               rw [hc]
-          _ = (PowerSeries.C (c.re : ℂ) + (v - PowerSeries.C c)) * PowerSeries.X ^ (d + 1) +
-              PowerSeries.C (c.im : ℂ) * (PowerSeries.C Complex.I * PowerSeries.X ^ (d + 1)) := by
+          _ = (C (c.re : ℂ) + (v - C c)) * X ^ (d + 1) +
+              C (c.im : ℂ) * (C Complex.I * X ^ (d + 1)) := by
               rw [map_add, map_mul]
               ring
       rw [hdecomp]
@@ -244,13 +246,13 @@ lemma isNoetherianRing_R : IsNoetherianRing R := by
   have hI_max : I ≤ IsLocalRing.maximalIdeal R := IsLocalRing.le_maximalIdeal htop
   obtain ⟨k, _, _, _, _, hlow, hup⟩ := sandwich_ideal hbot hI_max
   let rCast : ℝ →+* R :=
-    { toFun := fun r => ⟨PowerSeries.C (r : ℂ), mem_R_C_real r⟩
+    { toFun := fun r => ⟨C (r : ℂ), mem_R_C_real r⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun a b => Subtype.ext (by simp)
       map_zero' := Subtype.ext (by simp)
       map_add' := fun a b => Subtype.ext (by simp) }
   let S_ℂ : Submodule ℝ ℂ :=
-    { carrier := {z | ∃ g ∈ I, PowerSeries.coeff k g.1 = z}
+    { carrier := {z | ∃ g ∈ I, coeff k g.1 = z}
       add_mem' := fun ⟨g₁, hg₁, h₁⟩ ⟨g₂, hg₂, h₂⟩ =>
         ⟨g₁ + g₂, I.add_mem hg₁ hg₂, by simp [h₁, h₂]⟩
       zero_mem' := ⟨0, I.zero_mem, by simp⟩
@@ -259,7 +261,7 @@ lemma isNoetherianRing_R : IsNoetherianRing R := by
           simp [rCast, Subring.coe_mul, hz]⟩ }
   obtain ⟨T, hT⟩ := IsNoetherian.noetherian S_ℂ
   classical
-  have hchoose : ∀ z ∈ T, ∃ g ∈ I, PowerSeries.coeff k g.1 = z := fun z hz => by
+  have hchoose : ∀ z ∈ T, ∃ g ∈ I, coeff k g.1 = z := fun z hz => by
     have hzS : z ∈ S_ℂ := hT ▸ Submodule.subset_span hz
     exact hzS
   let gs : Finset R := T.attach.image fun z => (hchoose z.1 z.2).choose
@@ -274,7 +276,7 @@ lemma isNoetherianRing_R : IsNoetherianRing R := by
   · rw [Finset.coe_union, Ideal.span_union, sup_le_iff]
     exact ⟨Ideal.span_le.mpr hgs_sub, hM ▸ hlow⟩
   · intro g hg
-    have hgS : PowerSeries.coeff k g.1 ∈ S_ℂ := ⟨g, hg, rfl⟩
+    have hgS : coeff k g.1 ∈ S_ℂ := ⟨g, hg, rfl⟩
     rw [← hT, Submodule.mem_span_finset] at hgS
     obtain ⟨c, _, hc⟩ := hgS
     let g' : R := ∑ z ∈ T.attach, rCast (c z.1) * (hchoose z.1 z.2).choose
@@ -282,15 +284,15 @@ lemma isNoetherianRing_R : IsNoetherianRing R := by
       refine Ideal.sum_mem _ fun z _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ?_)
       simp only [gs, Finset.mem_coe, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists]
       exact ⟨z.1, z.2, rfl⟩
-    have hg'_coeff : PowerSeries.coeff k g'.1 = PowerSeries.coeff k g.1 := by
+    have hg'_coeff : coeff k g'.1 = coeff k g.1 := by
       rw [← hc]
       simp only [g', AddSubmonoidClass.coe_finsetSum, map_sum, Subring.coe_mul]
       dsimp [rCast]
       have hsum : ∀ (z : {x // x ∈ T}),
-          PowerSeries.coeff k (PowerSeries.C (c z.1 : ℂ) * ((hchoose z.1 z.2).choose).1) =
+          coeff k (C (c z.1 : ℂ) * ((hchoose z.1 z.2).choose).1) =
             c z.1 • z.1 := by
         intro z
-        rw [PowerSeries.coeff_C_mul, (hchoose z.1 z.2).choose_spec.2, Complex.real_smul]
+        rw [coeff_C_mul, (hchoose z.1 z.2).choose_spec.2, Complex.real_smul]
       simp_rw [hsum]
       exact Finset.sum_attach T fun x => c x • x
     have hdiff : g - g' ∈ (IsLocalRing.maximalIdeal R) ^ (k + 1) := by
@@ -316,10 +318,10 @@ lemma ringKrullDim_R : ringKrullDim R = 1 := by
     intro h
     have hx : xX ∈ IsLocalRing.maximalIdeal R := by
       rw [mem_max_iff]
-      exact PowerSeries.constantCoeff_X
+      exact constantCoeff_X
     rw [h, Ideal.mem_bot] at hx
-    have : PowerSeries.coeff 1 (PowerSeries.X : PowerSeries ℂ) = 0 := by
-      simpa [xX] using congrArg (fun z : R => PowerSeries.coeff 1 z.1) hx
+    have : coeff 1 (X : PowerSeries ℂ) = 0 := by
+      simpa [xX] using congrArg (fun z : R => coeff 1 z.1) hx
     simp at this
   have h1_le : (1 : WithBot ℕ∞) ≤ ringKrullDim R := by
     change ((1 : ℕ) : WithBot ℕ∞) ≤ Order.krullDim (PrimeSpectrum R)
@@ -388,11 +390,11 @@ lemma isAdicComplete_R : IsAdicComplete (IsLocalRing.maximalIdeal R) R := by
       exact h
     exact (mem_max_pow_iff (j + 1) x).mp hmem j (Nat.lt_succ_self j)
   · intro f hf
-    let L_ps : PowerSeries ℂ := PowerSeries.mk fun j => PowerSeries.coeff j (f (j + 1)).1
-    have hL_im : (PowerSeries.constantCoeff L_ps).im = 0 := by
-      rw [← PowerSeries.coeff_zero_eq_constantCoeff]
+    let L_ps : PowerSeries ℂ := PowerSeries.mk fun j => coeff j (f (j + 1)).1
+    have hL_im : (constantCoeff L_ps).im = 0 := by
+      rw [← coeff_zero_eq_constantCoeff]
       dsimp [L_ps]
-      rw [PowerSeries.coeff_mk, PowerSeries.coeff_zero_eq_constantCoeff]
+      rw [coeff_mk, coeff_zero_eq_constantCoeff]
       exact (f 1).2
     let L : R := ⟨L_ps, hL_im⟩
     refine ⟨L, fun n => ?_⟩
@@ -402,7 +404,7 @@ lemma isAdicComplete_R : IsAdicComplete (IsLocalRing.maximalIdeal R) R := by
       have h := hf (Nat.succ_le_of_lt hj)
       rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top] at h
       exact h
-    have hcoeff : PowerSeries.coeff j (f (j + 1)).1 = PowerSeries.coeff j (f n).1 := by
+    have hcoeff : coeff j (f (j + 1)).1 = coeff j (f n).1 := by
       have h0 := (mem_max_pow_iff (j + 1) (f (j + 1) - f n)).mp hfn j (Nat.lt_succ_self j)
       rw [AddSubgroupClass.coe_sub, map_sub, sub_eq_zero] at h0
       exact h0
@@ -411,12 +413,12 @@ lemma isAdicComplete_R : IsAdicComplete (IsLocalRing.maximalIdeal R) R := by
 
 lemma coeff_mul_of_mem_max_pow {d : ℕ} (r : R) {x : R}
     (hx : x ∈ (IsLocalRing.maximalIdeal R) ^ d) :
-    PowerSeries.coeff d (r.1 * x.1) =
-      PowerSeries.constantCoeff r.1 * PowerSeries.coeff d x.1 := by
-  rw [PowerSeries.coeff_mul]
-  have hx0 : ∀ j < d, PowerSeries.coeff j x.1 = 0 := (mem_max_pow_iff d x).mp hx
+    coeff d (r.1 * x.1) =
+      constantCoeff r.1 * coeff d x.1 := by
+  rw [coeff_mul]
+  have hx0 : ∀ j < d, coeff j x.1 = 0 := (mem_max_pow_iff d x).mp hx
   rw [Finset.sum_eq_single (0, d)]
-  · rw [PowerSeries.coeff_zero_eq_constantCoeff]
+  · rw [coeff_zero_eq_constantCoeff]
   · intro uv huv hne
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at huv
     have huv1 : uv.1 ≠ 0 := by
@@ -467,29 +469,29 @@ lemma length_max_pow (d : ℕ) (hd : 1 ≤ d) :
       LinearMap.quotKerEquivOfSurjective q hq_surj
     let π₀ : md →ₗ[R] (R ⧸ m) :=
       { toFun := fun x => Ideal.Quotient.mk m
-          ⟨PowerSeries.C ((PowerSeries.coeff d x.1.1).im : ℂ),
-            mem_R_C_real (PowerSeries.coeff d x.1.1).im⟩
+          ⟨C ((coeff d x.1.1).im : ℂ),
+            mem_R_C_real (coeff d x.1.1).im⟩
         map_add' := fun x y => by
           rw [← map_add]
           congr 1
           apply Subtype.ext
-          change PowerSeries.C (((PowerSeries.coeff d (x.1.1 + y.1.1)).im : ℂ)) =
-            PowerSeries.C (((PowerSeries.coeff d x.1.1).im : ℂ)) +
-              PowerSeries.C (((PowerSeries.coeff d y.1.1).im : ℂ))
+          change C (((coeff d (x.1.1 + y.1.1)).im : ℂ)) =
+            C (((coeff d x.1.1).im : ℂ)) +
+              C (((coeff d y.1.1).im : ℂ))
           rw [map_add, Complex.add_im, Complex.ofReal_add, map_add]
         map_smul' := fun r x => by
-          have hr_im : (PowerSeries.constantCoeff r.1).im = 0 := r.2
-          have hcoeff : (PowerSeries.coeff d (r.1 * x.1.1)).im =
-              (PowerSeries.constantCoeff r.1).re * (PowerSeries.coeff d x.1.1).im := by
+          have hr_im : (constantCoeff r.1).im = 0 := r.2
+          have hcoeff : (coeff d (r.1 * x.1.1)).im =
+              (constantCoeff r.1).re * (coeff d x.1.1).im := by
             rw [coeff_mul_of_mem_max_pow r x.2, Complex.mul_im, hr_im, zero_mul, add_zero]
-          change Ideal.Quotient.mk m ⟨PowerSeries.C ((PowerSeries.coeff d (r.1 * x.1.1)).im : ℂ), _⟩ =
+          change Ideal.Quotient.mk m ⟨C ((coeff d (r.1 * x.1.1)).im : ℂ), _⟩ =
             Ideal.Quotient.mk m r *
-              Ideal.Quotient.mk m ⟨PowerSeries.C ((PowerSeries.coeff d x.1.1).im : ℂ), _⟩
+              Ideal.Quotient.mk m ⟨C ((coeff d x.1.1).im : ℂ), _⟩
           rw [← map_mul]
           symm
           rw [Ideal.Quotient.mk_eq_mk_iff_sub_mem, mem_max_iff]
           rw [AddSubgroupClass.coe_sub, map_sub, Subring.coe_mul, map_mul,
-            PowerSeries.constantCoeff_C, PowerSeries.constantCoeff_C, hcoeff]
+            constantCoeff_C, constantCoeff_C, hcoeff]
           apply Complex.ext
           · simp [Complex.mul_re, hr_im]
           · simp [Complex.mul_im, hr_im] }
@@ -499,7 +501,7 @@ lemma length_max_pow (d : ℕ) (hd : 1 ≤ d) :
       have hx1 : x.1 ∈ m ^ (d + 1) := by
         have := congrArg Subtype.val hx
         exact (Ideal.Quotient.eq_zero_iff_mem).mp this
-      have hcd : PowerSeries.coeff d x.1.1 = 0 := (mem_max_pow_iff (d + 1) x.1).mp hx1 d (Nat.lt_succ_self d)
+      have hcd : coeff d x.1.1 = 0 := (mem_max_pow_iff (d + 1) x.1).mp hx1 d (Nat.lt_succ_self d)
       dsimp [π₀]
       simp only [hcd, Complex.zero_im, Complex.ofReal_zero, map_zero]
       rfl
@@ -510,43 +512,43 @@ lemma length_max_pow (d : ℕ) (hd : 1 ≤ d) :
       intro y
       obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective y
       let a_ps : PowerSeries ℂ :=
-        PowerSeries.C (((PowerSeries.constantCoeff r.1).re : ℂ) * Complex.I) * PowerSeries.X ^ d
+        C (((constantCoeff r.1).re : ℂ) * Complex.I) * X ^ d
       have ha_mem : a_ps ∈ RSubring := by
-        show (PowerSeries.constantCoeff a_ps).im = 0
+        show (constantCoeff a_ps).im = 0
         dsimp [a_ps]
-        rw [map_mul, map_pow, PowerSeries.constantCoeff_X, zero_pow hd0, mul_zero,
+        rw [map_mul, map_pow, constantCoeff_X, zero_pow hd0, mul_zero,
           Complex.zero_im]
       let a : R := ⟨a_ps, ha_mem⟩
       have ha : a ∈ md := by
         rw [show md = m ^ d from rfl, mem_max_pow_iff]
         intro j hj
-        change PowerSeries.coeff j a_ps = 0
+        change coeff j a_ps = 0
         dsimp [a_ps]
-        rw [PowerSeries.coeff_C_mul_X_pow, if_neg hj.ne]
+        rw [coeff_C_mul_X_pow, if_neg hj.ne]
       refine ⟨Submodule.Quotient.mk ⟨a, ha⟩, ?_⟩
       change π₀ ⟨a, ha⟩ = Ideal.Quotient.mk m r
       dsimp [π₀]
       rw [Ideal.Quotient.mk_eq_mk_iff_sub_mem, mem_max_iff]
-      have hcd : PowerSeries.coeff d a.1 =
-          ((PowerSeries.constantCoeff r.1).re : ℂ) * Complex.I := by
-        change PowerSeries.coeff d a_ps = _
+      have hcd : coeff d a.1 =
+          ((constantCoeff r.1).re : ℂ) * Complex.I := by
+        change coeff d a_ps = _
         dsimp [a_ps]
-        rw [PowerSeries.coeff_C_mul_X_pow, if_pos rfl]
-      have hr0 : ((PowerSeries.constantCoeff r.1).re : ℂ) = PowerSeries.constantCoeff r.1 := by
+        rw [coeff_C_mul_X_pow, if_pos rfl]
+      have hr0 : ((constantCoeff r.1).re : ℂ) = constantCoeff r.1 := by
         apply Complex.ext
         · simp
         · exact r.2.symm
-      rw [AddSubgroupClass.coe_sub, map_sub, PowerSeries.constantCoeff_C, hcd]
+      rw [AddSubgroupClass.coe_sub, map_sub, constantCoeff_C, hcd]
       simp [hr0]
     let xXd : R := xX ^ d
-    have hxXd_d : PowerSeries.coeff d xXd.1 = 1 := by
-      change PowerSeries.coeff d (PowerSeries.X ^ d : PowerSeries ℂ) = 1
-      rw [PowerSeries.coeff_X_pow, if_pos rfl]
+    have hxXd_d : coeff d xXd.1 = 1 := by
+      change coeff d (X ^ d : PowerSeries ℂ) = 1
+      rw [coeff_X_pow, if_pos rfl]
     have hxXd : xXd ∈ md := by
       rw [show md = m ^ d from rfl, mem_max_pow_iff]
       intro j hj
-      change PowerSeries.coeff j (PowerSeries.X ^ d : PowerSeries ℂ) = 0
-      rw [PowerSeries.coeff_X_pow, if_neg hj.ne]
+      change coeff j (X ^ d : PowerSeries ℂ) = 0
+      rw [coeff_X_pow, if_neg hj.ne]
     let ι₀ : R →ₗ[R] (md ⧸ LinearMap.ker q) :=
       { toFun := fun r => Submodule.Quotient.mk ⟨r * xXd, md.smul_mem r hxXd⟩
         map_add' := fun a b => by
@@ -588,13 +590,13 @@ lemma length_max_pow (d : ℕ) (hd : 1 ≤ d) :
       · intro z hz
         obtain ⟨⟨x, hx⟩, rfl⟩ := Submodule.Quotient.mk_surjective (p := LinearMap.ker q) z
         rw [LinearMap.mem_ker] at hz
-        have him : (PowerSeries.coeff d x.1).im = 0 := by
-          have hz' : (⟨PowerSeries.C ((PowerSeries.coeff d x.1).im : ℂ),
-              mem_R_C_real (PowerSeries.coeff d x.1).im⟩ : R) ∈ m :=
+        have him : (coeff d x.1).im = 0 := by
+          have hz' : (⟨C ((coeff d x.1).im : ℂ),
+              mem_R_C_real (coeff d x.1).im⟩ : R) ∈ m :=
             (Ideal.Quotient.eq_zero_iff_mem).mp hz
-          rw [mem_max_iff, PowerSeries.constantCoeff_C] at hz'
+          rw [mem_max_iff, constantCoeff_C] at hz'
           exact_mod_cast hz'
-        let r : R := ⟨PowerSeries.C (PowerSeries.coeff d x.1), him⟩
+        let r : R := ⟨C (coeff d x.1), him⟩
         refine ⟨Ideal.Quotient.mk m r, ?_⟩
         change Submodule.Quotient.mk (p := LinearMap.ker q) ⟨r * xXd, _⟩ =
           Submodule.Quotient.mk (p := LinearMap.ker q) ⟨x, hx⟩
@@ -616,10 +618,10 @@ lemma length_max_pow (d : ℕ) (hd : 1 ≤ d) :
         obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective y
         rw [LinearMap.mem_ker]
         change π₀ ⟨r * xXd, md.smul_mem r hxXd⟩ = 0
-        have hcd : PowerSeries.coeff d (r * xXd).1 = PowerSeries.constantCoeff r.1 := by
+        have hcd : coeff d (r * xXd).1 = constantCoeff r.1 := by
           rw [Subring.coe_mul, coeff_mul_of_mem_max_pow r hxXd, hxXd_d, mul_one]
         dsimp [π₀]
-        rw [Ideal.Quotient.eq_zero_iff_mem, mem_max_iff, PowerSeries.constantCoeff_C,
+        rw [Ideal.Quotient.eq_zero_iff_mem, mem_max_iff, constantCoeff_C,
           ← Subring.coe_mul, hcd, r.2, Complex.ofReal_zero]
     have hlen1 : Module.length R (R ⧸ m) = 1 :=
       Module.length_eq_one_iff.mpr (isSimpleModule_iff_quot_maximal.mpr
@@ -655,11 +657,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_271498.main := by
       have hx : (xX ^ (n + 1)) ∈ (IsLocalRing.maximalIdeal R) ^ (n + 1) := by
         rw [mem_max_pow_iff]
         intro j hj
-        change PowerSeries.coeff j (PowerSeries.X ^ (n + 1) : PowerSeries ℂ) = 0
-        rw [PowerSeries.coeff_X_pow, if_neg hj.ne]
+        change coeff j (X ^ (n + 1) : PowerSeries ℂ) = 0
+        rw [coeff_X_pow, if_neg hj.ne]
       rw [hn, Ideal.mem_bot] at hx
-      have h1 : PowerSeries.coeff (n + 1) (PowerSeries.X ^ (n + 1) : PowerSeries ℂ) = 0 := by
-        simpa [xX] using congrArg (fun z : R => PowerSeries.coeff (n + 1) z.1) hx
+      have h1 : coeff (n + 1) (X ^ (n + 1) : PowerSeries ℂ) = 0 := by
+        simpa [xX] using congrArg (fun z : R => coeff (n + 1) z.1) hx
       simp at h1
   obtain ⟨k, hk1, f₀, hf₀, hf₀k, _, hup⟩ := sandwich_ideal hI_ne hI_max
   have hpow_sandwich : ∀ n ≥ 1,
@@ -668,7 +670,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_271498.main := by
     intro n hn1
     constructor
     · have hf₀n : f₀ ^ n ∈ I ^ n := Ideal.pow_mem_pow hf₀ n
-      have hf₀n_le : ∀ g ∈ I ^ n, ∀ j < n * k, PowerSeries.coeff j g.1 = 0 := by
+      have hf₀n_le : ∀ g ∈ I ^ n, ∀ j < n * k, coeff j g.1 = 0 := by
         intro g hg j hj
         have hg_pow : g ∈ (IsLocalRing.maximalIdeal R) ^ (n * k) := by
           have : I ^ n ≤ ((IsLocalRing.maximalIdeal R) ^ k) ^ n := by
@@ -681,13 +683,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_271498.main := by
           rw [← pow_mul, mul_comm k n] at this
           exact this hg
         exact (mem_max_pow_iff (n * k) g).mp hg_pow j hj
-      have hf₀n_coeff : PowerSeries.coeff (n * k) (f₀ ^ n).1 ≠ 0 := by
-        have hu : PowerSeries.coeff (n * k) (f₀.1 ^ n) = (PowerSeries.coeff k f₀.1) ^ n := by
+      have hf₀n_coeff : coeff (n * k) (f₀ ^ n).1 ≠ 0 := by
+        have hu : coeff (n * k) (f₀.1 ^ n) = (coeff k f₀.1) ^ n := by
           clear hf₀n hf₀n_le hn1
           induction n with
           | zero => simp
           | succ m ihm =>
-            rw [Nat.succ_mul, pow_succ, pow_succ, PowerSeries.coeff_mul]
+            rw [Nat.succ_mul, pow_succ, pow_succ, coeff_mul]
             rw [Finset.sum_eq_single (m * k, k)]
             · rw [ihm]
             · intro uv huv hne
