@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos456_erdos_456_parts_i_R1
+open Finset
 
 -- Credit: @Oceanswave
 /-! Dual-`sInf` (`m`, `p`) elimination via Dirichlet's theorem and complement-density bridge
@@ -33,53 +34,53 @@ theorem OMA.solution : OMA.R_Erdos456_erdos_456_parts_i_R1.H1 := by
   have hN_M1 : M + 1 ≤ N := (le_max_right _ _).trans hN
   have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
   have hcount_eq : Nat.count (fun n => Erdos456.m n < Erdos456.p n) N =
-      ((Finset.range N).filter fun n => Erdos456.m n < Erdos456.p n).card := by
+      ((range N).filter fun n => Erdos456.m n < Erdos456.p n).card := by
     rw [Nat.count_eq_card_filter_range]
-  have hpart : ((Finset.range N).filter fun n => Erdos456.m n < Erdos456.p n).card +
-      ((Finset.range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card = N := by
-    simp only [Finset.card_filter, ← Finset.sum_add_distrib]
-    have h1 : ∀ x ∈ Finset.range N,
+  have hpart : ((range N).filter fun n => Erdos456.m n < Erdos456.p n).card +
+      ((range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card = N := by
+    simp only [card_filter, ← sum_add_distrib]
+    have h1 : ∀ x ∈ range N,
         (if Erdos456.m x < Erdos456.p x then 1 else 0) +
         (if ¬ (Erdos456.m x < Erdos456.p x) then 1 else 0) = 1 := by
       intro x _; split_ifs <;> omega
-    rw [Finset.sum_congr rfl h1, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
-  have hsub : ((Finset.range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)) ⊆
-      insert 0 ((Finset.range N).filter Bad) := by
+    rw [sum_congr rfl h1, sum_const, card_range, smul_eq_mul, mul_one]
+  have hsub : ((range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)) ⊆
+      insert 0 ((range N).filter Bad) := by
     intro n hn
-    rw [Finset.mem_filter] at hn
+    rw [mem_filter] at hn
     by_cases hn0 : n = 0
-    · subst hn0; exact Finset.mem_insert_self 0 _
-    · exact Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨hn.1, hbad_of_not_lt n (by omega) hn.2⟩)
-  have hcompl_le : ((Finset.range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card ≤
-      ((Finset.range N).filter Bad).card + 1 := by
-    have h1 := Finset.card_le_card hsub
-    have h2' := Finset.card_insert_le 0 ((Finset.range N).filter Bad)
+    · subst hn0; exact mem_insert_self 0 _
+    · exact mem_insert_of_mem (mem_filter.mpr ⟨hn.1, hbad_of_not_lt n (by omega) hn.2⟩)
+  have hcompl_le : ((range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card ≤
+      ((range N).filter Bad).card + 1 := by
+    have h1 := card_le_card hsub
+    have h2' := card_insert_le 0 ((range N).filter Bad)
     omega
   have hbad_bound := hN₀ N hN_N0
   rw [Real.dist_eq, hcount_eq]
-  have hle1 : (((Finset.range N).filter fun n => Erdos456.m n < Erdos456.p n).card : ℝ) / (N : ℝ) ≤ 1 := by
+  have hle1 : (((range N).filter fun n => Erdos456.m n < Erdos456.p n).card : ℝ) / (N : ℝ) ≤ 1 := by
     rw [div_le_one hN_pos]
-    exact_mod_cast (by omega : ((Finset.range N).filter fun n => Erdos456.m n < Erdos456.p n).card ≤ N)
+    exact_mod_cast (by omega : ((range N).filter fun n => Erdos456.m n < Erdos456.p n).card ≤ N)
   rw [abs_of_nonpos (by linarith)]
-  have hdiff : 1 - (((Finset.range N).filter fun n => Erdos456.m n < Erdos456.p n).card : ℝ) / (N : ℝ) =
-      (((Finset.range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) / (N : ℝ) := by
-    have hp_r : (((Finset.range N).filter fun n => Erdos456.m n < Erdos456.p n).card : ℝ) +
-        (((Finset.range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) = (N : ℝ) := by
+  have hdiff : 1 - (((range N).filter fun n => Erdos456.m n < Erdos456.p n).card : ℝ) / (N : ℝ) =
+      (((range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) / (N : ℝ) := by
+    have hp_r : (((range N).filter fun n => Erdos456.m n < Erdos456.p n).card : ℝ) +
+        (((range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) = (N : ℝ) := by
       exact_mod_cast hpart
     field_simp
     linarith
-  have hle_sum : (((Finset.range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) / (N : ℝ) ≤
+  have hle_sum : (((range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) / (N : ℝ) ≤
       1 / ((M + 1 : ℕ) : ℝ) + 1 / (N : ℝ) := by
-    have hc_r : (((Finset.range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) ≤
-        (((Finset.range N).filter Bad).card : ℝ) + 1 := by exact_mod_cast hcompl_le
-    have hb_r : ((M + 1 : ℕ) : ℝ) * (((Finset.range N).filter Bad).card : ℝ) ≤ (N : ℝ) := by
+    have hc_r : (((range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) ≤
+        (((range N).filter Bad).card : ℝ) + 1 := by exact_mod_cast hcompl_le
+    have hb_r : ((M + 1 : ℕ) : ℝ) * (((range N).filter Bad).card : ℝ) ≤ (N : ℝ) := by
       exact_mod_cast hbad_bound
     have hM1_pos : (0 : ℝ) < ((M + 1 : ℕ) : ℝ) := by positivity
-    have hdiv1 : (((Finset.range N).filter Bad).card : ℝ) / (N : ℝ) ≤ 1 / ((M + 1 : ℕ) : ℝ) := by
+    have hdiv1 : (((range N).filter Bad).card : ℝ) / (N : ℝ) ≤ 1 / ((M + 1 : ℕ) : ℝ) := by
       rw [div_le_div_iff₀ hN_pos hM1_pos]
       linarith
-    have hdiv2 : (((Finset.range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) / (N : ℝ) ≤
-        (((Finset.range N).filter Bad).card : ℝ) / (N : ℝ) + 1 / (N : ℝ) := by
+    have hdiv2 : (((range N).filter fun n => ¬ (Erdos456.m n < Erdos456.p n)).card : ℝ) / (N : ℝ) ≤
+        (((range N).filter Bad).card : ℝ) / (N : ℝ) + 1 / (N : ℝ) := by
       rw [← add_div]
       exact div_le_div_of_nonneg_right hc_r hN_pos.le
     linarith
