@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_260191
-set_option maxHeartbeats 0 in
 theorem OMA.solution : type_of% @OMA.S_mo_260191.main := by
   let r : Fin (2 + 1) → Fin 3 → Fin 3 → Bool := fun i x y =>
     if i = 0 then decide (x = y) else if i = 1 then decide (y - x = 1) else decide (y - x = 2)

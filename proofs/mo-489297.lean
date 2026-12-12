@@ -1,7 +1,5 @@
 import OMAStatements.S_mo_489297
-import Mathlib
 open OMA.S_mo_489297
-open scoped BigOperators
 theorem OMA.solution : type_of% @OMA.S_mo_489297.main := by
   intro n hn A
   have h (u w : H n) : lengthMark A (u+w)^2 - lengthMark A u^2 - lengthMark A w^2 = 2 * inner ℝ (period A u) (period A w) := by

@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_475837
-import Mathlib
 
 -- Shorter proof: @midnitefox.
 theorem OMA.solution : type_of% @OMA.S_mo_475837.main := by
@@ -11,7 +10,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_475837.main := by
   obtain ⟨k', hk'⟩ := h (j + 1) (by omega)
   have := hs.monotone (hs.lt_iff_lt.1 (show s k < s k' by rw [hk, hk']; nlinarith))
   refine ⟨k, ?_⟩
-  have : (s (k + 1) : ℝ) ≤ s k' := by exact_mod_cast this
-  have hd : (0 : ℝ) < d := by exact_mod_cast hd
+  have : (s (k + 1) : ℝ) ≤ s k' := mod_cast this
+  have hd : (0 : ℝ) < d := mod_cast hd
   rw [hk'] at this; rw [hk]; push_cast at *
   nlinarith

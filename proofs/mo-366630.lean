@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_366630
-import Mathlib.Algebra.BigOperators.Fin
 
 open SimpleGraph
 
@@ -10,7 +9,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_366630.main := by
   refine ⟨G, inferInstanceAs (DecidableRel (starGraph (0 : Fin (n * n + 1))).Adj), ?_, f, ?_, ?_⟩
   · intro v w hw
     have h := (isTree_starGraph (0 : Fin (n * n + 1))).isAcyclic
-    have hp := (h.isPath_iff_isTrail w).mpr hw
+    have hp := (h.isPath_iff_isTrail w).2 hw
     have := h.subsingleton_path v v
     have eq : (⟨w, hp⟩ : G.Path v v) = ⟨.nil, .nil⟩ := Subsingleton.elim _ _
     exact congrArg (fun p : G.Path v v => p.val.length) eq
