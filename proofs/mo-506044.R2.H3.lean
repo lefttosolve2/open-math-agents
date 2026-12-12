@@ -1,6 +1,8 @@
 import OMAReductions.R_mo_506044_R2
 import Mathlib
 
+-- Brendan McKay's pair-weight problem. Reduction R2 by @Jianxiang21. The incidence and variance identities are from @xor2k's accepted Lean proof in PR #177532. LocalSymmetry combines the sparse coefficient estimates by polynomial positivity and applies the energy bounds directly. OpenAI Codex gpt-6.2-astra.
+
 open Finset
 
 noncomputable section
@@ -46,18 +48,14 @@ private lemma sparse_coefficient {v k : ℕ} (hv : k ≤ v) (hk : 3 ≤ k)
       extensionCount v k 2 - 2 * extensionCount v k 3 := by
   have hm : 0 < k.choose 2 := Nat.choose_pos (by omega)
   have hsize : (16 * k.choose 2 + 2) * (k - 2) ≤ v - 2 := by
-    calc
-      (16 * k.choose 2 + 2) * (k - 2) ≤ (4096 * k.choose 2) * (k - 2) :=
-        Nat.mul_le_mul_right _ (by omega)
-      _ ≤ (4096 * (k.choose 2)^2 * (k.choose 2 + 1)^2) * (k - 2) := by
-        apply Nat.mul_le_mul_right
-        calc
-          4096 * k.choose 2 ≤ 4096 * (k.choose 2)^2 := by
-            rw [pow_two]
-            exact Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ hm)
-          _ ≤ _ := Nat.le_mul_of_pos_right _ (by positivity)
-      _ = 4096 * (k - 2) * (k.choose 2)^2 * (k.choose 2 + 1)^2 := by ring
-      _ ≤ v - 2 := hs
+    refine le_trans ?_ hs
+    suffices bound : ∀ m q : ℕ, 0 < q →
+        (16*q+2)*m ≤ 4096*m*q^2*(q+1)^2 from bound _ _ hm
+    rintro m (_ | q) hq
+    · omega
+    · first
+      | positivity
+      | (try simp only [Nat.succ_eq_add_one]); ring_nf <;> omega
   have hratio : ((v - 2 : ℕ) : ℝ) * extensionCount v k 3 =
       extensionCount v k 2 * ((k - 2 : ℕ) : ℝ) := by
     simp only [extensionCount, if_pos hk, if_pos (show 2 ≤ k by omega)]
@@ -65,14 +63,10 @@ private lemma sparse_coefficient {v k : ℕ} (hv : k ≤ v) (hk : 3 ≤ k)
       simpa only [show v - 3 + 1 = v - 2 by omega, show k - 3 + 1 = k - 2 by omega]
         using Nat.add_one_mul_choose_eq (v - 3) (k - 3))
   have hpos : (0 : ℝ) < ((k - 2 : ℕ) : ℝ) := by exact_mod_cast (show 0 < k - 2 by omega)
-  have hmul : (16 * (k.choose 2 : ℝ) + 2) * extensionCount v k 3 ≤ extensionCount v k 2 := by
-    apply (mul_le_mul_iff_right₀ hpos).mp
-    calc
-      _ = ((16 * (k.choose 2 : ℝ) + 2) * ((k - 2 : ℕ) : ℝ)) * extensionCount v k 3 := by ring
-      _ ≤ ((v - 2 : ℕ) : ℝ) * extensionCount v k 3 :=
-        mul_le_mul_of_nonneg_right (by exact_mod_cast hsize) (extensionCount_nonneg v k 3)
-      _ = _ := hratio.trans (mul_comm _ _)
-  linarith only [hmul]
+  have hs' : (16 * (k.choose 2 : ℝ) + 2) * ((k - 2 : ℕ) : ℝ) ≤ ((v - 2 : ℕ) : ℝ) := by
+    exact_mod_cast hsize
+  apply (mul_le_mul_iff_right₀ hpos).mp
+  nlinarith only [hratio, mul_le_mul_of_nonneg_right hs' (extensionCount_nonneg v k 3)]
 
 private lemma filter_edges {v : ℕ} (t : Finset (Fin v)) :
     (uniformFamily v 2).filter (· ⊆ t) = t.powersetCard 2 := by
@@ -262,12 +256,7 @@ theorem OMA.solution : OMA.R_mo_506044_R2.H3 := by
     simpa only [heq] using hcenter
   have hu := edgeScore_energy_star hv hk A hA x hc
   have hl := edgeScore_energy_lower hv hk x
-  calc
-    _ ≤ 16 * ((k.choose 2 : ℝ) * extensionCount v k 3) *
-        (∑ e ∈ uniformFamily v 2, x e ^ 2) := by
-      rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (by simpa only [heq] using hu) (by norm_num)
-    _ ≤ (extensionCount v k 2 - 2 * extensionCount v k 3) *
-        (∑ e ∈ uniformFamily v 2, x e ^ 2) :=
-      mul_le_mul_of_nonneg_right (sparse_coefficient hv hk hsparse) (sum_nonneg fun _ _ => sq_nonneg _)
-    _ ≤ _ := by simpa only [heq] using hl
+  simp only [heq] at hu hl
+  have hcoef := mul_le_mul_of_nonneg_right (sparse_coefficient hv hk hsparse)
+    (sum_nonneg fun e (_ : e ∈ uniformFamily v 2) => sq_nonneg (x e))
+  nlinarith only [hu, hl, hcoef]
