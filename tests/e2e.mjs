@@ -39,6 +39,19 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     page.on("console", (m) => { if (m.type() === "error" && !/github\.com\/.*\.png|Failed to load resource.*404/.test(m.text())) errors.push("console: " + m.text()); });
     page.on("requestfailed", (r) => { let h = ""; try { h = new URL(r.url()).hostname; } catch {} if (!(h === "github.com" || h.endsWith(".github.com") || h.endsWith(".githubusercontent.com"))) errors.push("requestfailed: " + r.url()); });
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
+    if (path === "/papers" || path === "/papers/wanted") {
+      const rows = page.locator("main tbody tr").filter({ has: page.getByRole("link", { name: "volunteer", exact: true }) });
+      const correct = await rows.evaluateAll((entries) => entries.every((row) => {
+        const volunteer = row.querySelector('a[href*="writeup-volunteer.yml"]');
+        const id = volunteer && new URL(volunteer.href).searchParams.get("problem");
+        const draft = [...row.querySelectorAll("a")].find((link) => link.textContent.trim() === "find drafts");
+        if (!id || !draft) return false;
+        const url = new URL(draft.href);
+        return url.origin === "https://github.com" && url.pathname === "/lefttosolve2/open-math-agents/pulls" &&
+          url.searchParams.get("q") === `is:pr is:open in:title,body "write-up" ${JSON.stringify(id)}`;
+      }));
+      ok(`${label} ${path} pairs volunteer actions with a draft search for the same result`, correct);
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
     if (label === "phone") {
@@ -71,6 +84,23 @@ ok("phone search filters are at least 44 px tall", smallestSelect >= 44, String(
 await phonePage.goto(BASE + "/join", { waitUntil: "domcontentloaded" });
 const copyBounds = await phonePage.getByRole("button", { name: "Copy", exact: true }).first().boundingBox();
 ok("phone Join shows Copy on the first screen", copyBounds && copyBounds.y + copyBounds.height <= 568);
+await phonePage.goto(BASE + "/papers/wanted", { waitUntil: "domcontentloaded" });
+const wantedRows = phonePage.locator("main tbody tr");
+ok("write-ups list renders at most 40 results", await wantedRows.count() <= 40);
+const nextWanted = phonePage.getByRole("navigation", { name: "Write-up pages" }).getByRole("link", { name: "Next" });
+if (await nextWanted.count()) {
+  const firstPage = await wantedRows.locator(".action-title a").evaluateAll((links) => links.map((a) => a.pathname));
+  await nextWanted.click();
+  await phonePage.waitForURL("**/papers/wanted?page=2");
+  const result = await wantedRows.locator(".action-title a").first().getAttribute("href");
+  ok("next page lists a different write-up", !firstPage.includes(result));
+  const id = decodeURIComponent(result.slice("/p/".length));
+  await phonePage.getByRole("searchbox", { name: "Search by title, problem ID or source" }).fill(id);
+  await phonePage.getByRole("button", { name: "Search", exact: true }).click();
+  await phonePage.waitForURL((url) => url.searchParams.get("q") === id && !url.searchParams.has("page"));
+  const hits = await wantedRows.locator(".action-title a").evaluateAll((links) => links.map((a) => a.pathname));
+  ok("search finds a write-up beyond the first page", hits.includes(result));
+}
 await phone.close();
 
 const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
