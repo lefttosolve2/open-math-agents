@@ -44,13 +44,15 @@ def normalized_decrement():
     variation_coefficient = 312500000000  # Pálsson's Lemma S13
     gradient_per_averaging = 6 * z**2 / prefix_weight
 
-    h = Q(29, 100000)
+    h = Q(35953, 100000000)
     s = charge + h
     assert 0 < charge == s - h < s < s + h < 1
     gap = 1 - s
-    right_gap = gap - h
-    curvature = 1 + Q(4, 3) * right_gap + Q(14, 9) * right_gap**2
-    integrated_weight = gap**2 / 4 + Q(7, 36) * gap**3
+    curvature = (1 + Q(4, 3) * gap + Q(14, 9) * gap**2
+                 + Q(140, 81) * gap**3 + Q(455, 243) * gap**4
+                 + Q(7, 27) * h**2)
+    integrated_weight = (gap**2 / 4 + Q(7, 36) * gap**3
+                         + Q(35, 216) * gap**4 + Q(91, 648) * gap**5)
     averaging_penalty = 9 / (h**2 * integrated_weight)
     averaging_coefficient = 200 * (
         variation_coefficient * gradient_per_averaging + packing * averaging_penalty
@@ -75,7 +77,7 @@ def upper_cube_root_decimal(value, digits):
 def main():
     delta = normalized_decrement()
     previous_delta = Q(3, 10**23)
-    assert delta > Q(1961, 10**21)
+    assert delta > Q(19619, 10**22)
     atan5_lo, atan5_hi = arctan_bounds(5)
     atan239_lo, atan239_hi = arctan_bounds(239)
     pi_lo = 16 * atan5_lo - 4 * atan239_hi
@@ -84,7 +86,7 @@ def main():
     assert 0 < coefficient and 0 < pi_lo < pi_hi
     upper = upper_cube_root_decimal(coefficient**3 * 4 * pi_hi / 3, 40)
     assert Q(upper) ** 3 < (Q(9, 10) - previous_delta) ** 3 * 4 * pi_lo / 3
-    previous_upper = Q("1.45079275861482267349324745185957")
+    previous_upper = Q("1.4507927586148226734839827109241405306946")
     assert Q(upper) < previous_upper
     print(json.dumps({"interval": ["1.4442", upper]}))
 

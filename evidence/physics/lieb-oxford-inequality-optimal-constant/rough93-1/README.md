@@ -1,9 +1,9 @@
 # A fixed-charge and lens bound for the Lieb–Oxford constant
 
-The exact enclosure is [1.4442, 1.4507927586148226734839827109241405306946].
+The exact enclosure is [1.4442, 1.4507927586148226734825734871064764000620].
 The lower endpoint is the BCC bound allowed by the problem.
 The upper computation builds on [PR #244474 by SimonkingCat](https://github.com/lefttosolve2/open-math-agents/pull/244474), head 1c0eff7a6c11d9706ea00a8672aef943c6cdfe24, and the cited analytic reduction of [Palsson, arXiv:2612.12980v1](https://arxiv.org/html/2612.12980v1).
-We keep its charge and lens geometry, increase the averaging step to 29/100000, and use two quadratic lower Taylor bounds. This improves the previous upper endpoint by about 9.26e-21. The analytic reduction is for mathematical review.
+This refinement keeps the charge and lens parameters, uses a fourth-order Taylor polynomial, and exploits symmetry of the triangular averaging weight. It lowers the previous draft endpoint by about $1.41\times10^{-21}$. The analytic reduction awaits mathematical review.
 
 ## Fixed-charge averaging estimate
 
@@ -22,24 +22,24 @@ Lemma S4 and Z′(u) = (2/3)∇q_u give
 The integral M(u) is positive and rational by substituting t = x^3
 in Eq. (S71).
 
-Set h = 29/100000 and s = u+h. From the proof of Lemma S9,
-Δ(t)/t^(2/3) is nondecreasing, so Δ(t) ≥ Δ(s) for s ≤ t < 1.
-The Taylor polynomial of t^(-4/3) about 1 gives
-(3/8)(t^(-4/3)-1) >= (1-t)/2 + (7/12)(1-t)^2 for 0<t<=1.
-The third derivative of t^(-4/3) is negative, so the third-order remainder for t<=1 is nonnegative.
-Writing x=1-s, integration on [s,1] gives
-Delta(s) <= J_E/(x^2/4 + 7x^3/36).
+Set h = 35953/100000000, s = u+h and x = 1-s. The ratio
+Δ(t)/t^(2/3) is nondecreasing by the proof of Lemma S9. Thus
+Δ(t) ≥ Δ(s) for s ≤ t < 1. For f(t)=t^(-4/3), the fourth-order Taylor
+polynomial at 1 is a lower bound on 0<t≤1, since the fifth derivative
+and the fifth power of (t-1) have the same sign. Define
+T(x)=1+4x/3+14x²/9+140x³/81+455x⁴/243. Integrating
+(3/8)(T(1-t)-1) from s to 1 gives
+W=x²/4+7x³/36+35x⁴/216+91x⁵/648, so Δ(s)≤J_E/W.
 
-The second-difference argument of Lemma S9 applies with step h, since
-s−h=u and s+h<1. The identity B″(t)=−(2/9)A_4(t) and monotonicity of A_4 give
-2B(s)−B(s−h)−B(s+h) ≤ (2/9)h² A_4(u).
-For t^(2/3) its corresponding second difference is at least
-(2/9)h²(s+h)^(-4/3), by integrating minus the second derivative
-against the nonnegative triangular weight on [s−h,s+h].
-Use B(t) ≤ I t^(2/3) at the endpoints and B(s) = I s^(2/3)−Δ(s).
-The same Taylor lower bound at s+h gives A_4(u) >= Q I-K J_E, where
-Q = 1 + (4/3)(x-h) + (14/9)(x-h)^2 and
-K = 9/[h^2 (x^2/4 + 7x^3/36)].
+As s−h=u and s+h<1, the second difference of B is at most
+(2/9)h² A_4(u), by B″(t)=−(2/9)A_4(t) and monotonicity.
+For t^(2/3) the same second difference is (2/9)h² times the
+average of f under the normalized triangular weight on [s−h,s+h].
+This weight has mean s and variance h²/6. Since f″(t)≥28/9 there,
+the average is at least f(s)+(14/9)(h²/6)≥T(x)+7h²/27.
+Using B(t)≤I t^(2/3) at the endpoints and
+B(s)=I s^(2/3)−Δ(s) shows A_4(u)≥Q I−K J_E for
+Q=T(x)+7h²/27 and K=9/(h²W).
 
 ## Lens estimate for the overlap energy
 
@@ -97,3 +97,5 @@ arithmetic is machine-checked by run.py, and the analytic refinement
 above is supplied for human review.
 
 The no-network sandbox reproduced the interval in 2 seconds on compute-01, job 832.
+
+The symmetric-weight checker passed the official compute-01 sandbox in job 950 (1 second).
