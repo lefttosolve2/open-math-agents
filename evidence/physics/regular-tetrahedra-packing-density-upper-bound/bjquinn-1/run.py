@@ -52,21 +52,6 @@ DATA = {
                    (591807451, 76897288),
                    (836693198, 573915123),
                    (846256281, 237898635)]),
-    (5, 1): (889, [(1000000000, 1000000000)]),
-    (4, 2): (937, [(1000000000, 1000000000)]),
-    (3, 3): (945, [(945000000, 212517570),
-                   (1000000000, 787482430)]),
-    (2, 4): (937, [(937506218, 176386067),
-                   (937789771, 195983355),
-                   (1000000000, 627630577)]),
-    (1, 5): (926, [(938656267, 437152788),
-                   (939930877, 123361975),
-                   (1000000000, 439485238)]),
-    (0, 6): (836, [(836000000, 334972),
-                   (836082569, 31432536),
-                   (882421533, 536572850),
-                   (885771947, 84330306),
-                   (1000000000, 347329335)]),
 }
 
 
@@ -108,7 +93,7 @@ def local_bounds():
     require(Q(2, 3)*Q("0.5773")-B > Q("0.188"))
     bounds = {(0, 1): 1-B, (0, 2): Q(1, 2)-B,
               (1, 1): Q(1, 2)-B, (2, 1): Q("0.188")}
-    for n in range(3, 7):
+    for n in range(3, 6):
         for w in range(1, n+1):
             c = n-w
             if (c, w) in bounds:
@@ -131,90 +116,93 @@ def local_bounds():
             bounds[c, w] = min(near, far)
             require(bounds[c, w] > 0)
     return [min(b for (c, w), b in bounds.items() if c+w <= n)
-            for n in range(1, 7)]
+            for n in range(1, 6)]
 
 
-def outer_surface(scale):
-    # q_i = ordered signed face distances, in units of R.
-    limit = Q("0.61")
-    def check(x, y, z):
-        require(3*scale**2*(x*x+y*y+z*z+(x+y+z)**2) < 4)
-
-    # All three nonpositive. The absolute sum is at most limit.
-    check(-limit, 0, 0)
-    # First two nonpositive, third in [0,1].
-    for x in (-limit, 0):
-        for y in (-limit, 0):
-            for z in (0, 1):
-                check(x, y, z)
-    # (-a,b,c) with 0<=b<=c and b+2c <= 2+1.03a.
-    for a in (Q(0), limit):
-        s = 2 + Q("1.03")*a
-        check(-a, 0, 0)
-        check(-a, 0, s/2)
-        check(-a, s/3, s/3)
-    require(Q("1.03")/4 >= Q("0.5")-Q("0.289")+Q("0.075")*limit)
-    require(Q("0.289") > 2*Q("0.075")*limit)
-    # Even at t=0.61, a cap covers more than G(t).
-    require((1-limit)/2 > A-Q("0.289")*limit+Q("0.075")*limit**2)
+def edge_score(t):
+    # Lower bound for F-2V/3 at nearest-edge distance t or less.
+    require(0 < t < 1)
+    scale = 10**12
+    z = Q(isqrt(int((1-t*t)*scale*scale)), scale)
+    return A/3-Q(".05002")*(1-z**3)-Q(".0321")*t**3+Q(".01249")*t**4
 
 
-def chord_coefficient(x):
-    # Tangent to G(x*z) at z=k, then Cauchy-Schwarz.
-    k = Q("0.289")*x/A
-    a = A-Q("0.075")*(x*k)**2
-    b = Q("0.289")*x-Q("0.15")*x*x*k
+def local_score():
+    d = local_bounds()
+    print("Local void fractions, rounded down in units of 1e-9:",
+          [int(x*10**9) for x in d])
+    display = (80400000, 30400000, 650200, 74700, 7843)
+    require(all(x >= Q(v, 10**8) for x, v in zip(d, display)))
+    require((Q(".05002")*9*P)**2 > 2)
+    require((Q(".0321")*18)**2*3 > 1)
+    require((Q(".01249")*36*U)**2 < 2)
+    require(4*Q(".01249") < 3*Q(".0321"))
+    k = Q(".226")
+    require(2*(P*k)**2 > 1)
+    require(1-Q(9, 8)*(k*k+(k/3)**2) > Q(".96")**2)
+    require(U*k/3 < Q(8, 3)*Q(".96"))
+    require(A/3-k**3/24 > Q(".0648"))
+    t = [Q(x, 10000) for x in (341, 471, 1696, 3489, 7394)]
+    small = Q(".0000317")
+    large = Q(".0017")
+    require(len(t) == len(d) == 5 and t == sorted(t))
+    require(all(x*u**3 >= small for x, u in zip(d, t)))
+    excess = (A-1)/3 + sum(min(Q(".0648"), edge_score(u)) for u in t)
+    require(3*excess > 2*large)
+    print("Six-piece score excess in billionths, rounded down:",
+          int(excess*10**9))
+    return small, large, t[-1]
+
+
+def chord_coefficient(r, m):
+    # Sphere of radius H about the point where multiplicity is tested.
+    H = min(4*r, Q("1.34")*(m-r))
+    require(2*r < m < Q(1, 2) and H > r and 2*H+2*r < Q(".816"))
+    require((Q(".5")-A)*Q("1.34") < Q(".408"))
+    require(Q(".204")*H >= Q(".16")*r)
+    require(Q(".16")*2*P > 1)
+    x = r/H
+    k = Q(".289")*x/A
+    a = A-Q(".075")*(x*k)**2
+    b = Q(".289")*x-Q(".15")*x*x*k
     require(0 < x < 1 and 0 < b < a)
     g = Q(isqrt(int(10**12*(a*a-b*b))), 10**6)
     require(g > 0 and g*g+b*b <= a*a)
+    require(Q(".408")*r/H >= g/2)
     return g
 
 
 def packing():
     angles()
-    delta = local_bounds()
-    print("Local void fractions, rounded down in units of 1e-9:",
-          [int(x*10**9) for x in delta])
-    display = (80400000, 30400000, 650200, 74700, 7843, 3638)
-    require(all(d >= Q(v, 10**8) for d, v in zip(delta, display)))
-    t = [Q(x, 10000) for x in (216, 298, 1072, 2205, 4673, 6036)]
-    void = Q("0.000008")
-    scale = Q("0.64")
-    outer_surface(scale)
-    require(len(delta) == len(t) == 6 and t == sorted(t))
-    require(t[-1] < Q("0.61") and 9*(scale*t[-1])**2 < 2)
-    require(all(d*u**3 >= void for d, u in zip(delta, t)))
-    area = 7*A + sum(-Q("0.289")*u+Q("0.075")*u*u for u in t)
-    print("Required area in millionths, rounded down:", int(area*10**6))
-    require(area > Q("1.000655"))
-
-    trim = Q("0.136")
-    require(Q("0.816")**2 < Q(2, 3))
-    vertex = Q("0.0438")
+    small, large, t = local_score()
+    trim = Q(".114")
+    scale = Q(".4714")
+    require(9*scale**2 < 2)
+    require(Q(".816")**2 < Q(2, 3))
+    vertex = Q(".0438")
     require((3*A-Q(1, 2))/2 > vertex)
     total, previous = 0, Q(0)
-    for j in range(1, 217):
-        r = Q(j, 4000)
+    for j in range(1, 324):
+        r = Q(j, 5000)
         R = scale*r
-        m = max(trim, Q("3.8")*r)
-        H = Q("0.816")*m
-        require(2*r < m < Q(1, 2) and R < H and H > r)
-        require(4*R < Q("0.816"))
-        g = chord_coefficient(r/(H-r))
-        length = 6*(1-2*m) - 8*r*(1-vertex)/g
+        m = max(trim, Q("2.8")*r)
+        require(R < Q(".816")*m)
+        g = chord_coefficient(r, m)
+        length = 6*(1-2*m)-8*r*(1-vertex)/g
         require(length > 0)
         total += length*(R**3-previous**3)
         previous = R
 
-    rho = t[-1]*previous
-    H0 = Q("0.816")*trim
-    require(2*rho < trim and H0 > rho)
-    g0 = chord_coefficient(rho/(H0-rho))
+    R, rho = previous, t*previous
+    mix = small/large
+    require(0 < mix < 1)
+    mult = 2*((1-mix)*rho/chord_coefficient(rho, trim)
+              + mix*R/chord_coefficient(R, trim))
     require(Q("1.415")**2 > 2)
-    beta = total*(4*P/3)*void*g0/(2*rho)*12/Q("1.415")
+    beta = total*(4*P/3)*small*12/(Q("1.415")*mult)
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
-    ceiling = Q("0.9999999")
+    ceiling = Q(3999999, 4000000)
     require(1/(1+beta) <= ceiling)
     print(json.dumps({"interval": ["4000/4671", str(ceiling)]}))
 
