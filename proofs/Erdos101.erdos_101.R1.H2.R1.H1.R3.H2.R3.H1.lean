@@ -5,24 +5,8 @@ open EuclideanGeometry
 
 namespace OMA.Fable
 
-theorem four_pts {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    [DecidablePred fun p : ℝ² => p ∈ L]
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
-    (S.filter (fun p => p ∈ L)).card = 4 := by
-  have he : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
-    ext p
-    simp [and_comm]
-  rw [← Set.ncard_coe_finset, he]
-  exact hL.2
-
-theorem line_thru {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²}
-    (hp : p ∈ L) (hq : q ∈ L) (hne : p ≠ q) : line[ℝ, p, q] = L := by
-  obtain ⟨⟨a, _, b, _, hab, rfl⟩, _⟩ := hL
-  have hcol : Collinear ℝ ({p, q, a, b} : Set ℝ²) :=
-    collinear_insert_insert_of_mem_affineSpan_pair hp hq
-  rw [hcol.affineSpan_eq_of_ne (by simp) (by simp) hne,
-    hcol.affineSpan_eq_of_ne (by simp) (by simp) hab]
+-- four_points and line_through are lemmas of the root reduction Erdos101.erdos_101.R1 (an imported ancestor).
+open OMA.R_Erdos101_erdos_101_R1 (four_points line_through)
 
 theorem pairs {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
     (hA : ∀ L ∈ A, L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
@@ -32,14 +16,14 @@ theorem pairs {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
   have hT : ∀ L ∈ A, (T L).card = 12 := by
     intro L hL
     simp only [T]
-    rw [Finset.offDiag_card, four_pts (hA L hL)]
+    rw [Finset.offDiag_card, four_points (hA L hL)]
   have hdisj : ∀ L ∈ A, ∀ L' ∈ A, L ≠ L' → Disjoint (T L) (T L') := by
     intro L hL L' hL' hne
     rw [Finset.disjoint_left]
     rintro ⟨x, y⟩ h1 h2
     simp only [T, Finset.mem_offDiag, Finset.mem_filter] at h1 h2
-    exact hne ((line_thru (hA L hL) h1.1.2 h1.2.1.2 h1.2.2).symm.trans
-      (line_thru (hA L' hL') h2.1.2 h2.2.1.2 h2.2.2))
+    exact hne ((line_through (hA L hL) h1.1.2 h1.2.1.2 h1.2.2).symm.trans
+      (line_through (hA L' hL') h2.1.2 h2.2.1.2 h2.2.2))
   have hsub : A.biUnion T ⊆ S.offDiag := by
     intro x hx
     rw [Finset.mem_biUnion] at hx

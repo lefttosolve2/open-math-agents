@@ -23,108 +23,8 @@ open MvPolynomial
 
 variable {k : Type*} [Field k]
 
-/-- Substitute `0` for the variables `X j` with `j < i`. -/
-noncomputable def kill (N i : ℕ) : MvPolynomial (Fin N) k →ₐ[k] MvPolynomial (Fin N) k :=
-  aeval fun j ↦ if (j : ℕ) < i then 0 else X j
-
-theorem kill_succ_comp (N i : ℕ) :
-    (kill (k := k) N (i + 1)).comp (kill N i) = kill N (i + 1) := by
-  apply MvPolynomial.algHom_ext
-  intro j
-  simp only [kill, AlgHom.comp_apply, aeval_X]
-  split_ifs with h1 h2 <;> simp_all
-  omega
-
-theorem ker_kill_le (N i : ℕ) :
-    RingHom.ker (kill (k := k) N i) ≤ RingHom.ker (kill (k := k) N (i + 1)) := by
-  intro f hf
-  rw [RingHom.mem_ker] at hf ⊢
-  rw [← kill_succ_comp, AlgHom.comp_apply]
-  erw [hf]
-  simp
-
-theorem height_ker_kill (N : ℕ) :
-    ∀ i ≤ N, (i : ℕ∞) ≤ (RingHom.ker (kill (k := k) N i)).height := by
-  intro i
-  induction i with
-  | zero => intro _; simp
-  | succ i ih =>
-    intro hi
-    have h1 := ih (by omega)
-    have : (RingHom.ker (kill (k := k) N i)).IsPrime := RingHom.ker_isPrime _
-    have : (RingHom.ker (kill (k := k) N (i + 1))).IsPrime := RingHom.ker_isPrime _
-    have hlt : RingHom.ker (kill (k := k) N i) < RingHom.ker (kill (k := k) N (i + 1)) := by
-      refine lt_of_le_of_ne (ker_kill_le N i) ?_
-      intro h
-      have hx : (X ⟨i, by omega⟩ : MvPolynomial (Fin N) k) ∈ RingHom.ker (kill (k := k) N (i + 1)) := by
-        rw [RingHom.mem_ker]; simp [kill]
-      rw [← h, RingHom.mem_ker] at hx
-      simp [kill, X_ne_zero] at hx
-    have := Ideal.height_add_one_le_of_lt_of_isPrime hlt
-    calc ((i + 1 : ℕ) : ℕ∞) = (i : ℕ∞) + 1 := by push_cast; rfl
-      _ ≤ (RingHom.ker (kill (k := k) N i)).height + 1 := by gcongr
-      _ ≤ _ := this
-
-theorem mem_ker_kill_N {N : ℕ} (f : MvPolynomial (Fin N) k) :
-    f ∈ RingHom.ker (kill (k := k) N N) ↔ constantCoeff f = 0 := by
-  have : kill (k := k) N N = aeval 0 := by
-    apply MvPolynomial.algHom_ext; intro j; simp [kill]
-  rw [RingHom.mem_ker, this, aeval_zero]
-  simp
-
-/-- Over an algebraically closed field, finitely many polynomials without constant term, fewer
-than the number of variables, have a common nonzero zero. -/
-theorem exists_common_zero [IsAlgClosed k] {N : ℕ} (s : Finset (MvPolynomial (Fin N) k))
-    (hs : s.card < N) (h0 : ∀ f ∈ s, constantCoeff f = 0) :
-    ∃ v : Fin N → k, v ≠ 0 ∧ ∀ f ∈ s, eval v f = 0 := by
-  by_contra hcon
-  push Not at hcon
-  set I : Ideal (MvPolynomial (Fin N) k) := Ideal.span (s : Set _)
-  set M := RingHom.ker (kill (k := k) N N)
-  have hM : M.IsPrime := RingHom.ker_isPrime _
-  have hIM : I ≤ M := by
-    rw [Ideal.span_le]
-    intro f hf
-    exact (mem_ker_kill_N f).mpr (h0 f hf)
-  -- every common zero of `I` is `0`
-  have hzero : ∀ v ∈ zeroLocus k I, v = 0 := by
-    intro v hv
-    by_contra hv0
-    obtain ⟨f, hf, hfv⟩ := hcon v hv0
-    apply hfv
-    have := (mem_zeroLocus_iff.mp hv) f (Ideal.subset_span hf)
-    simpa [aeval_eq_eval] using this
-  have hMrad : M ≤ I.radical := by
-    rw [← vanishingIdeal_zeroLocus_eq_radical (K := k)]
-    intro f hf v hv
-    rw [hzero v hv]
-    have := (mem_ker_kill_N f).mp hf
-    simpa [aeval_zero] using this
-  have hmin : M ∈ I.minimalPrimes := by
-    refine ⟨⟨hM, hIM⟩, fun q hq hqM ↦ ?_⟩
-    exact hMrad.trans ((Ideal.IsPrime.radical_le_iff hq.1).mpr hq.2)
-  have h1 := Ideal.height_le_card_of_mem_minimalPrimes_span_finset hmin
-  have h2 := height_ker_kill (k := k) N N le_rfl
-  have : ((N : ℕ) : ℕ∞) ≤ s.card := h2.trans h1
-  exact absurd (by exact_mod_cast this) (not_le.mpr hs)
-
-theorem exists_common_zero' [IsAlgClosed k] {σ : Type*} [Fintype σ]
-    (s : Finset (MvPolynomial σ k)) (hs : s.card < Fintype.card σ)
-    (h0 : ∀ f ∈ s, constantCoeff f = 0) :
-    ∃ v : σ → k, v ≠ 0 ∧ ∀ f ∈ s, eval v f = 0 := by
-  classical
-  set e := Fintype.equivFin σ
-  obtain ⟨w, hw0, hw⟩ := exists_common_zero (s.image (rename e))
-    (lt_of_le_of_lt Finset.card_image_le (by simpa using hs)) (by
-      intro f hf
-      obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hf
-      rw [constantCoeff_rename]; exact h0 g hg)
-  refine ⟨w ∘ e, ?_, ?_⟩
-  · intro h; apply hw0; funext j
-    have := congrFun h (e.symm j); simpa using this
-  · intro f hf
-    have := hw (rename e f) (Finset.mem_image_of_mem _ hf)
-    rwa [eval_rename] at this
+-- The common-zero lemma (Krull height of the kill ideals) is the root reduction R1's OMA.ZL.Artin2 one.
+open OMA.ZL.Artin2 (exists_common_zero')
 
 /-- The exponent of `x ^ j * y ^ l`. -/
 noncomputable def mono (j l : ℕ) : Fin 2 →₀ ℕ := Finsupp.single 0 j + Finsupp.single 1 l
@@ -303,114 +203,12 @@ theorem isotropic_gen {m : ℕ} {ι : Type*} [Fintype ι] (hι : 2 ^ m < Fintype
 
 end OMA.Artin2
 
-namespace OMA.Artin2K
-
-open MilnorK
-
-variable {F : Type*} [Field F]
-
-theorem add_self_eq_zero (x : MilnorK F 2) : x + x = 0 := by
-  have h2 : (2 : MilnorK F 2) = 0 := by exact_mod_cast natCast_eq_zero (F := F) 2
-  rw [← two_mul, h2, zero_mul]
-
-theorem neg_eq_self (x : MilnorK F 2) : -x = x := by
-  rw [neg_eq_iff_add_eq_zero, add_self_eq_zero]
-
-theorem of_sq (u : Fˣ) : of 2 (u ^ 2) = 0 := by
-  rw [of_pow, two_smul, add_self_eq_zero]
-
-theorem of_neg_one (hi : ∃ i : F, i * i = -1) : of 2 (-1 : Fˣ) = 0 := by
-  obtain ⟨i, hi⟩ := hi
-  have hi0 : i ≠ 0 := by
-    rintro rfl; simp at hi
-  have : (-1 : Fˣ) = (Units.mk0 i hi0) ^ 2 := by
-    ext; simp [sq, hi]
-  rw [this, of_sq]
-
-theorem of_neg (hi : ∃ i : F, i * i = -1) (a : Fˣ) : of 2 (-a) = of 2 a := by
-  rw [show -a = (-1) * a by simp, of_mul, of_neg_one hi, zero_add]
-
-theorem of_mul_self (hi : ∃ i : F, i * i = -1) (a : Fˣ) : of 2 a * of 2 a = 0 := by
-  by_cases ha : a = 1
-  · simp [ha]
-  have h1 : (1 : F) - a ≠ 0 := by
-    intro h; apply ha; apply Units.ext; show (a : F) = 1; linear_combination -h
-  have h2 : (1 : F) - (a⁻¹ : Fˣ) ≠ 0 := by
-    intro h; apply ha; apply Units.ext; show (a : F) = 1
-    have : ((a⁻¹ : Fˣ) : F) = 1 := by linear_combination -h
-    simpa using congrArg (fun z : F ↦ z⁻¹) this
-  set b := Units.mk0 _ h1
-  set c := Units.mk0 _ h2
-  have hb : of 2 a * of 2 b = 0 := of_mul_of_eq_zero 2 a b (by simp [b])
-  have hc : of 2 a⁻¹ * of 2 c = 0 := of_mul_of_eq_zero 2 a⁻¹ c (by simp [c])
-  have hc' : of 2 a * of 2 c = 0 := by
-    rw [of_inv, neg_eq_self] at hc; exact hc
-  have hneg : -a = b * c⁻¹ := by
-    have ha0 : (a : F) ≠ 0 := a.ne_zero
-    ext
-    simp only [Units.val_neg, Units.val_mul, b, c, Units.val_mk0, Units.val_inv_eq_inv_val]
-    field_simp
-    have : (a : F) - 1 ≠ 0 := by intro h; apply h1; linear_combination -h
-    field_simp
-    ring
-  have : of 2 a * of 2 (-a) = 0 := by
-    rw [hneg, of_mul, of_inv, neg_eq_self, mul_add, hb, hc', add_zero]
-  rwa [of_neg hi] at this
-
-theorem of_comm (hi : ∃ i : F, i * i = -1) (a b : Fˣ) : of 2 a * of 2 b = of 2 b * of 2 a := by
-  have h := of_mul_self hi (a * b)
-  rw [of_mul, add_mul, mul_add, mul_add, of_mul_self hi a, of_mul_self hi b, zero_add,
-    add_zero] at h
-  rw [← neg_eq_self (of 2 b * of 2 a)]
-  exact eq_neg_of_add_eq_zero_left h
-
-/-- `{s, t} = {e, s t}` when `s + t = e`. -/
-theorem steinberg2 (hi : ∃ i : F, i * i = -1) (s t e : Fˣ) (h : (s : F) + t = e) :
-    of 2 s * of 2 t = of 2 e * of 2 (s * t) := by
-  have hst : of 2 (s * e⁻¹) * of 2 (t * e⁻¹) = 0 :=
-    of_mul_of_eq_zero 2 _ _ (by
-      have he : (e : F) ≠ 0 := e.ne_zero
-      simp only [Units.val_mul, Units.val_inv_eq_inv_val]
-      field_simp; linear_combination h)
-  simp only [of_mul, of_inv, neg_eq_self] at hst
-  rw [add_mul, mul_add, mul_add, of_mul_self hi e, add_zero] at hst
-  rw [of_mul, mul_add, of_comm hi e s]
-  have h3 : of 2 s * of 2 t = -(of 2 s * of 2 e + of 2 e * of 2 t) :=
-    eq_neg_of_add_eq_zero_left (by rw [← add_assoc]; exact hst)
-  rw [h3, neg_eq_self]
-
-/-- If `e = a x² + b y²` then `{a, b} = {e, a b}`. -/
-theorem slot2 (hi : ∃ i : F, i * i = -1) (a b e : Fˣ) (x y : F) (h : (e : F) = a * x ^ 2 + b * y ^ 2) :
-    of 2 a * of 2 b = of 2 e * of 2 (a * b) := by
-  by_cases hx : x = 0
-  · have hy : y ≠ 0 := by rintro rfl; subst hx; simp at h
-    have he : e = b * (Units.mk0 y hy) ^ 2 := by ext; simp [h, hx]
-    rw [he, of_mul, of_sq, add_zero, of_mul, mul_add, of_mul_self hi, add_zero, of_comm hi]
-  by_cases hy : y = 0
-  · have he : e = a * (Units.mk0 x hx) ^ 2 := by ext; simp [h, hy]
-    rw [he, of_mul, of_sq, add_zero, of_mul, mul_add, of_mul_self hi, zero_add]
-  set s := a * (Units.mk0 x hx) ^ 2
-  set t := b * (Units.mk0 y hy) ^ 2
-  have hst := steinberg2 hi s t e (by simp [s, t, h])
-  have e1 : of 2 s = of 2 a := by simp only [s, of_mul, of_sq, add_zero]
-  have e2 : of 2 t = of 2 b := by simp only [t, of_mul, of_sq, add_zero]
-  have e3 : of 2 (s * t) = of 2 (a * b) := by
-    simp only [s, t, of_mul, of_sq, add_zero]
-  rw [e1, e2, e3] at hst
-  exact hst
-
-/-- If `u = x² + b z² ≠ 0` then `{u, b} = 0`. -/
-theorem norm_slot (hi : ∃ i : F, i * i = -1) (b u : Fˣ) (x z : F) (h : (u : F) = x ^ 2 + b * z ^ 2) :
-    of 2 u * of 2 b = 0 := by
-  have := slot2 hi b 1 u z x (by rw [h]; simp; ring)
-  rw [of_one, mul_zero, mul_one] at this
-  exact this.symm
-
-end OMA.Artin2K
+-- The degree-2 Milnor K-theory identities (add_self_eq_zero ... norm_slot) are the root reduction R1's
+-- OMA.ZL.Artin2K lemmas, used from there.
 
 namespace OMA.PfK
 
-open MilnorK OMA.Artin2K
+open MilnorK OMA.ZL.Artin2K
 
 variable {F : Type*} [Field F]
 
@@ -495,7 +293,7 @@ theorem norm_Qv (hi : ∃ i : F, i * i = -1) :
     have t2 : of 2 a * S l * of 2 w = 0 := by
       rw [hcomm.eq, mul_assoc]
       have hsplit : of 2 a * of 2 w = of 2 u₁ * of 2 w + of 2 u₂ * of 2 w := by
-        rw [ha, of_mul, of_mul, of_inv, OMA.Artin2K.neg_eq_self, add_mul, add_mul, hcw, zero_add]
+        rw [ha, of_mul, of_mul, of_inv, OMA.ZL.Artin2K.neg_eq_self, add_mul, add_mul, hcw, zero_add]
       rw [hsplit, mul_add, ← mul_assoc, ← mul_assoc, ih u₁ hu1, ih u₂ hu2, zero_mul, add_zero]
     rw [t1, t2, add_zero]
 
