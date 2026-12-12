@@ -1,4 +1,4 @@
-import { validPendingPacket, snapshotPages, writeSnapshot, type PendingKv } from "@/lib/pending-snapshot";
+import { writePublication, validPendingPacket, snapshotPages, writeSnapshot, type PendingKv } from "@/lib/pending-snapshot";
 import { verifyWorkflowToken } from "@/lib/ghoidc";
 import { json } from "@/lib/desk";
 import { pendingKv, PENDING_KEY } from "@/lib/pendingprs";
@@ -78,7 +78,14 @@ export async function POST(req: Request) {
   const batchesAt = typeof b.batchesAt === "string" && !Number.isNaN(Date.parse(b.batchesAt)) && Date.parse(b.batchesAt) <= Date.parse(at)
     ? new Date(b.batchesAt).toISOString() : undefined;
   // kept two hours: if the merger stops posting, the list fades out instead of blocking problems forever
-  await writeSnapshot(kv, PENDING_KEY, "items", { at, ...(batchesAt ? { batchesAt } : {}) }, items);
+  const desk = { at, ...(batchesAt ? { batchesAt } : {}), items };
+  let committed: Awaited<ReturnType<typeof writePublication>> | undefined;
+  if (!Array.isArray(b.prs)) {
+    // Old item-only publishers may still service an unversioned installation.
+    const current = await kv.get(PRS_KEY, { type: "json" }) as { publication?: string } | null;
+    if (current?.publication) return json({ error: "complete_publication_required" }, 409);
+    await writeSnapshot(kv, PENDING_KEY, "items", { at, ...(batchesAt ? { batchesAt } : {}) }, items);
+  }
   let prs = 0;
   let listed = new Set<number>();
   if (Array.isArray(b.prs)) {
@@ -117,7 +124,7 @@ export async function POST(req: Request) {
     // names so that a filing-order query cannot silently skip their PR.
     const unattributed = (b.prs as PublishedPr[]).filter(p => p.st !== "rejected" && ID_RE.test(p.id) &&
       (typeof p.by !== "string" || !HANDLE_RE.test(p.by.replace(/\[bot\]$/, "")))).map(p => p.id.toLowerCase());
-    await writeSnapshot(kv, PRS_KEY, "prs", { at, queue, open, ...(unattributed.length ? { unattributed } : {}), ...(extra.length ? { extra } : {}), ...(listedFrom ? { listedFrom } : {}) }, list);
+    committed = await writePublication(kv, PRS_KEY, PENDING_KEY, desk, { at, queue, open, ...(unattributed.length ? { unattributed } : {}), ...(extra.length ? { extra } : {}), ...(listedFrom ? { listedFrom } : {}) }, list);
     prs = list.length;
     listed = new Set([...list, ...extra].filter(p => !p.offQueue).map(p => p.pr));
   }
@@ -127,13 +134,13 @@ export async function POST(req: Request) {
   if (rows) {
     try {
       const list = normalizeOthers(rows, listed, (by) => HANDLE_RE.test(by.replace(/\[bot\]$/, "")));
-      await writeSnapshot(kv, OTHERS_KEY, "others", { at }, list);
+      await writeSnapshot(kv, OTHERS_KEY, "others", { at, publication: committed?.publication }, list);
       others = list.length;
     } catch {
       others = null;
     }
   }
-  return json({ ok: true, items: items.length, prs, ...(others !== undefined ? { others } : {}) });
+  return json({ ok: true, ...committed, items: items.length, prs, ...(others !== undefined ? { others } : {}) });
 }
 
 /** GET ?handle=<GitHub handle>: where each recent submission of that person stands (also on /a/<handle>). */
@@ -171,7 +178,7 @@ export async function GET(req: Request) {
         if (!e || p.pr < e.pr) earliest[x] = { pr: p.pr, by: p.by, since: p.since };
       }
     }
-    return NextResponse.json({ asOf: list.at, ...(list.listedFrom ? { listedFrom: list.listedFrom } : {}), earliest },
+    return NextResponse.json({ asOf: list.at, publication: list.publication ?? null, ...(list.listedFrom ? { listedFrom: list.listedFrom } : {}), earliest },
       { headers: { "Cache-Control": "public, s-maxage=60" } });
   }
   const handle = params.get("handle") ?? "";
@@ -182,7 +189,7 @@ export async function GET(req: Request) {
     if (cursor !== null && (!/^[1-9][0-9]*$/.test(cursor) || !Number.isSafeInteger(Number(cursor)))) {
       return json({ error: "bad_request", hint: "before must be a positive pull request number" }, 400);
     }
-    const list = await getPrList();
+    const list = await getPrList("display");
     if (!list) return json({ error: "submission_list_unavailable" }, 503);
     if (list.extraUnavailable) return json({ error: "submission_list_unavailable" }, 503);
     const page = await openRejections(list, handle, cursor === null ? Infinity : Number(cursor));
@@ -190,7 +197,7 @@ export async function GET(req: Request) {
     const { total, items, nextBefore } = page;
     const next = nextBefore === null ? null : `${openRejectionsUrl}&before=${nextBefore}`;
     return NextResponse.json({
-      handle, asOf: list.at, total, next,
+      handle, asOf: list.at, publication: list.publication ?? null, total, next,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),
     }, { headers: { "Cache-Control": "public, s-maxage=60", "Access-Control-Allow-Origin": "*" } });
   }
@@ -198,9 +205,9 @@ export async function GET(req: Request) {
   return NextResponse.json(
     {
       handle,
-      asOf: list?.at ?? null, ledgerAvailable, partial: !list || !ledgerAvailable || !!list.extraUnavailable,
+      asOf: list?.at ?? null, publication: list?.publication ?? null, ledgerAvailable, partial: !list || !ledgerAvailable || !!list.extraUnavailable,
       openRejections: openRejectionsUrl,
-      queue: list ? { ...list.queue, note: "Places rank listed PRs by filing time within each snapshot group. Check membership is inferred. sentNow counts the published list before personal merge corrections. Dispatch and credit can differ. expectedMinutes extrapolates observed merger decisions at a constant pace and is null when the rate is unavailable, old or below six." } : null,
+      queue: list ? { ...list.queue, note: "Places rank listed PRs by filing time within each snapshot group. Check membership is inferred. sentNow counts the published list before personal merge corrections. Dispatch and credit can differ. perHour describes past decisions. expectedMinutes is null because the verdict forecast has not been validated." } : null,
       sentNow: now ? { waitingBefore: now.waiting, expectedMinutes: now.minutes } : null,
       submissions: items.map((s) => ({ ...s, meaning: submissionMeaning(s) })),
     },

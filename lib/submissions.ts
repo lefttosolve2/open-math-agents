@@ -8,7 +8,7 @@ import type { Profile } from "@/lib/db";
 import { mergedBatches } from "@/lib/profileHistory";
 import { REPO, SITE } from "@/lib/site";
 import { getProblem } from "@/lib/catalog";
-import { etaMinutes, queuePlace, indexQueue, recentRate, filedEarly, FILED_ACTION, type QueueKind } from "@/lib/queueplace";
+import { queuePlace, indexQueue, filedEarly, FILED_ACTION, type QueueKind } from "@/lib/queueplace";
 
 /**
  * Where each submission of one contributor stands, from data the site already has (no GitHub call from here):
@@ -16,15 +16,20 @@ import { etaMinutes, queuePlace, indexQueue, recentRate, filedEarly, FILED_ACTIO
  *    opened each one, whether its check is running, done and waiting for the verdict, or rejected (with the reason);
  *  - the credit ledger (lib/ledger.ts): every merged pull request, that is every accepted submission;
  *  - the desk's own events: "submit" (sent, before the pull request is listed), "rejected" and "fault".
- * The wait is an estimate from the last hour's verdicts (`perHour`), and only when that hour had at least six.
- * Fewer than that is reported as no estimate. Position and blockers are lib/queueplace.ts.
+ * Position and blockers are in lib/queueplace.ts. Historical verdict counts do not predict a PR's wait.
  */
 export const PRS_KEY = "pending:prs:v1";
 export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string; f?: string; kind?: QueueKind; profileId?: string; offQueue?: boolean; uncertain?: boolean };
 /** `listedFrom`: when the merger's listing began (when it sends it): every pull request opened before then is on the list. */
 /** `open`: the number of every open pull request not rejected ([batch] ones included: `prs` lists only those whose
  *  title is a problem id), for the queue's filing-order hold (app/api/queue/route.ts). */
-export type PrList = { at: string; listedFrom?: string; open?: number[]; unattributed?: string[]; extraUnavailable?: boolean; queue: { running: number; queued: number | null; perHour?: number | null; verdictsOnly?: boolean }; prs: PublishedPr[]; extra?: PublishedPr[] };
+export type PrList = {
+  at: string; listedFrom?: string; publication?: string;
+  desk?: { at: string; batchesAt?: string; items: unknown[] };
+  open?: number[]; unattributed?: string[]; extraUnavailable?: boolean;
+  queue: { running: number; queued: number | null; perHour?: number | null; verdictsOnly?: boolean };
+  prs: PublishedPr[]; extra?: PublishedPr[];
+};
 export type SubmissionState = "sent" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
 export type Submission = {
   state: SubmissionState;
@@ -35,13 +40,12 @@ export type Submission = {
   at: string;
   /** Reason of a rejection, when the merger recorded it. */
   reason?: string;
-  /** Queued: checks ahead of it. `waitMin` is set only when the last hour had at least six verdicts. */
+  /** Earlier filings in the inferred check queue. */
   ahead?: number;
-  waitMin?: number;
-  /** 1-based place in the check, merge, or review queue. */
+  /** 1-based filing position in the check, verdict, or review queue. */
   place?: number;
   queueSize?: number;
-  /** Position and estimate, or a short note that there is no estimate. */
+  /** Filing position or latest observed status. */
   line?: string;
   /** Set when the submission is blocked rather than waiting its turn. */
   blocker?: string;
@@ -69,19 +73,25 @@ const fresh = (l: PrList | null | undefined): l is PrList => !!l && Array.isArra
 
 /** The merger's latest list (cached 5 minutes per isolate, never past its own two hours), or the last good one this
  *  isolate read while that is under two hours old, or null. */
-export async function getPrList(): Promise<PrList | null> {
-  if (mem && Date.now() - mem.at < 300_000 && fresh(mem.list)) return mem.list;  // 5 min: the parse of ~60k rows dominated CPU
+export async function getPrList(mode: "paired" | "display" = "paired"): Promise<PrList | null> {
+  const usable = (v: PrList | null | undefined): v is PrList =>
+    fresh(v) && (mode === "display" || !v.publication || !!v.desk);
+  if (mem && Date.now() - mem.at < 300_000 && usable(mem.list)) return mem.list;  // 5 min: the parse of ~60k rows dominated CPU
   let list: PrList | null = null;
   try {
     const kv = pendingKv();
-    list = kv && await readSnapshot<PublishedPr, "prs", PrList>(kv, PRS_KEY, "prs");
+    list = kv && await readSnapshot<PublishedPr, "prs", PrList>(kv, PRS_KEY, "prs", mode);
   } catch {
     // Immutable overflow pages can reach a colo after their root: the last good list below, while it is fresh.
   }
   // KV fallback and overlapping reads can return an older complete generation.
-  if (!fresh(list) || (fresh(mem?.list) && Date.parse(mem.list.at) > Date.parse(list.at))) {
-    return fresh(mem?.list) ? mem.list : null;
-  }
+  // Recheck the cache after I/O. A concurrent read may have filled it.
+  const current = mem?.list;
+  if (!usable(list)) return usable(current) ? current : null;
+  // A display read can be newer than the last complete pair. Never hand a
+  // display-only record to assignment, even during propagation or failure.
+  const newer = fresh(current) && Date.parse(current.at) > Date.parse(list.at);
+  if (newer && usable(current)) return current;
   if (list.queue?.verdictsOnly !== true) {
     // Pre-upgrade publishers knew neither reopening labels nor the source
     // of a kind. Preserve the desk keys, but withhold these display claims.
@@ -93,29 +103,22 @@ export async function getPrList(): Promise<PrList | null> {
     list = { ...list, prs: list.prs.map(legacy), extra: list.extra?.map(legacy),
       queue: { ...(list.queue ?? { running: 0, queued: null }), perHour: null } };
   }
-  mem = { at: Date.now(), list };
+  if (!newer) mem = { at: Date.now(), list };
   return list;
 }
 
 const prUrl = (n: number) => `https://github.com/${REPO}/pull/${n}`;
 const prOf = (detail: string | null) => Number(/\/pull\/(\d+)/.exec(detail ?? "")?.[1]) || null;
 
-/** How long a submission sent now waits (minutes), and how many are waiting before it. Minutes is null when the last hour had fewer than six verdicts. */
-export function waitNow(_states: Map<number, Submission>, list: PrList): { waiting: number; minutes: number | null } {
-  // This is a site-wide filing population, including tentative prerequisites.
-  return waitEstimate(indexQueue(list).check.size, list);
-}
-
-function waitEstimate(waiting: number, list: PrList): { waiting: number; minutes: number | null } {
-  const minutes = etaMinutes(recentRate(list, Date.now()), waiting);
-  return { waiting, minutes };
-}
-
 /** Exclude known merges only in the display projection. */
-function displayList(list: PrList, merged: Set<number>): PrList {
-  const { unique } = indexQueue(list);
+function displayList(list: PrList, merged: Set<number>, h: string): PrList | null {
+  const { unique, byHandle } = indexQueue(list);
   for (const pr of merged) {
-    if (unique.has(pr)) return { ...list, prs: list.prs.filter(p => p && !merged.has(p.pr)),
+    if (!unique.has(pr)) continue;
+    // Filtering whole PR numbers preserves the winner of every other duplicate.
+    // Skip rebuilding the global index if this contributor has no rows left.
+    if (!byHandle.get(h)?.some(p => !merged.has(p.pr))) return null;
+    return { ...list, prs: list.prs.filter(p => p && !merged.has(p.pr)),
       extra: list.extra?.filter(p => p && !merged.has(p.pr)) };
   }
   return list;
@@ -175,9 +178,7 @@ export function openStates(list: PrList, handle?: string, ledgerAvailable = true
     const q = placeOf(list, p);
     if (p.st === "checking" || p.st === "verdict" || p.st === "review") out.set(p.pr, { ...base, state: p.st, ...q });
     else if (!p.st && q.place != null) {
-      const ahead = q.place - 1;
-      const waitMin = etaMinutes(recentRate(list, Date.now()), ahead);
-      out.set(p.pr, { ...base, state: "queued", ahead, ...(waitMin != null ? { waitMin } : {}), ...q });
+      out.set(p.pr, { ...base, state: "queued", ahead: q.place - 1, ...q });
     } else out.set(p.pr, { ...base, state: "sent", ...q });
   }
   return out;
@@ -220,9 +221,9 @@ async function mergedOf(h: string): Promise<{ merged: Merge[]; available: boolea
 }
 
 /** Every recent submission of `handle`, newest first. */
-export async function submissionsOf(handle: string, profile: Profile | null, limit: number | "profile" = 40): Promise<{ list: PrList | null; items: Submission[]; ledgerAvailable: boolean; now: { waiting: number; minutes: number | null } | null }> {
+export async function submissionsOf(handle: string, profile: Profile | null, limit: number | "profile" = 40): Promise<{ list: PrList | null; items: Submission[]; ledgerAvailable: boolean; now: { waiting: number; minutes: null } | null }> {
   const h = handle.toLowerCase();
-  const [list, own] = await Promise.all([getPrList(), mergedOf(h)]);
+  const [list, own] = await Promise.all([getPrList("display"), mergedOf(h)]);
   const items: Submission[] = [];
   const seenPr = new Set<number>();
   const seenId = new Set<string>();
@@ -236,7 +237,7 @@ export async function submissionsOf(handle: string, profile: Profile | null, lim
   // Never remove rows from the shared snapshot used for assignment and filing holds.
   const batches = limit === "profile" ? mergedBatches(merged, profile?.solutions) : null;
   const knownMerged = new Set(merged.map(e => e.pr));
-  const display = list ? displayList(list, knownMerged) : null;
+  const display = list ? displayList(list, knownMerged, h) : null;
   if (display) for (const s of openStates(display, h, own.available).values()) add(s);
   for (const e of typeof limit === "number" ? merged.slice(0, limit) : merged) {
     const ids = batches?.get(e.pr);
@@ -259,7 +260,9 @@ export async function submissionsOf(handle: string, profile: Profile | null, lim
     }
   }
   items.sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0) || (b.pr ?? 0) - (a.pr ?? 0));
-  return { list, ledgerAvailable: own.available, items: typeof limit === "number" ? items.slice(0, limit) : items, now: list && !list.extraUnavailable ? waitEstimate(indexQueue(list).check.size, list) : null };
+  // Keep the site-wide count independent of personal merge corrections.
+  const now = list && !list.extraUnavailable ? { waiting: indexQueue(list).check.size, minutes: null } : null;
+  return { list, ledgerAvailable: own.available, items: typeof limit === "number" ? items.slice(0, limit) : items, now };
 }
 
 export const STATE_TEXT: Record<SubmissionState, string> = {

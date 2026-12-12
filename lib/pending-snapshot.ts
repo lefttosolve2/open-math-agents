@@ -6,7 +6,8 @@ export type PendingKv = {
 
 type Feed = "items" | "prs" | "others" | "extra";
 type Overflow = { generation: string; count: number };
-type Snapshot<T, F extends Feed> = { at: string; overflow?: Overflow; extra?: T[]; extraOverflow?: Overflow; extraUnavailable?: boolean } & Record<F, T[]>;
+type Desk = { at: string; batchesAt?: string; items: unknown[]; overflow?: Overflow };
+type Snapshot<T, F extends Feed> = { statusCount?: number; publication?: string; desk?: Desk; at: string; overflow?: Overflow; extra?: T[]; extraOverflow?: Overflow; extraUnavailable?: boolean } & Record<F, T[]>;
 const ROOT_ROWS = 20_000;
 const PAGE_ROWS = 4_000;
 const ROOT_TTL = 7_200;
@@ -58,6 +59,37 @@ export function validPendingPacket(items: unknown[], prs: unknown, states: Reado
   return true;
 }
 
+/**
+ * Commit both required feeds in one status root. The desk prefix travels
+ * inside this root, with any remaining files staged under immutable keys.
+ * The old desk key is a compatibility copy for readers predating the pair.
+ */
+export async function writePublication(
+  kv: PendingKv, statusKey: string, deskKey: string, desk: Desk,
+  metadata: { at: string; [k: string]: unknown }, prs: unknown[],
+) {
+  if (desk.at !== metadata.at) throw new Error("Different publication times");
+  const publication = crypto.randomUUID();
+  const part: Desk = { ...desk, items: desk.items.slice(0, PAGE_ROWS) };
+  if (desk.items.length > PAGE_ROWS) {
+    part.overflow = await writePages(kv, deskKey, desk.items, PAGE_ROWS, publication);
+  }
+  await writeSnapshot(kv, statusKey, "prs", {
+    ...metadata, publication, statusCount: prs.length, desk: { ...part, key: deskKey, count: desk.items.length },
+  }, prs);
+  // A legacy copy can lag. It must never determine the success of the
+  // authoritative commit, nor be paired with a versioned status snapshot.
+  let mirrored = true;
+  try {
+    if (part.overflow) {
+      const prior = await kv.get(deskKey, { type: "json", cacheTtl: 60 });
+      if (prior) await kv.put(`${deskKey}:${part.overflow.generation}:previous`, JSON.stringify(prior), { expirationTtl: ROOT_TTL });
+    }
+    await kv.put(deskKey, JSON.stringify({ ...part, publication }), { expirationTtl: ROOT_TTL });
+  } catch { mirrored = false; }
+  return { publication, mirrored };
+}
+
 export async function writeSnapshot<T>(
   kv: PendingKv, key: string, field: Feed, metadata: { at: string; queue?: unknown; [k: string]: unknown }, rows: T[],
 ) {
@@ -82,19 +114,24 @@ export async function writeSnapshot<T>(
     first = rows.slice(0, PAGE_ROWS);
     root = JSON.stringify({ ...metadata, [field]: first });
   }
-  if (rows.length > first.length) {
-    const overflow = await writePages(kv, key, rows, first.length);
-    // KV replicates keys independently. A cold reader that sees the root
-    // before one of its pages can still use the previous complete publication.
+  const id = typeof metadata.publication === "string" ? metadata.publication : undefined;
+  const overflow = rows.length > first.length ? await writePages(kv, key, rows, first.length, id) : undefined;
+  const generation = overflow?.generation ?? (field === "prs" ? id : undefined);
+  if (generation) {
+    // Even a small status list may depend on several required desk pages.
     const previous = await kv.get(key, { type: "json", cacheTtl: 60 });
-    if (previous) await kv.put(`${key}:${overflow.generation}:previous`, JSON.stringify(previous), { expirationTtl: ROOT_TTL });
-    root = JSON.stringify({ ...metadata, [field]: first, overflow });
+    // Refuse an overtaken request when a newer commit is already visible.
+    // KV has no compare-and-swap. Writers still need external serialization.
+    if (id && previous && Date.parse((previous as { at: string }).at) > Date.parse(metadata.at)) {
+      throw new Error("Superseded pending publication");
+    }
+    if (previous) await kv.put(`${key}:${generation}:previous`, JSON.stringify(previous), { expirationTtl: ROOT_TTL });
   }
+  if (overflow) root = JSON.stringify({ ...metadata, [field]: first, overflow });
   await kv.put(key, root, { expirationTtl: ROOT_TTL });
 }
 
-async function writePages<T>(kv: PendingKv, key: string, rows: T[], prefix: number) {
-  const generation = crypto.randomUUID();
+async function writePages<T>(kv: PendingKv, key: string, rows: T[], prefix: number, generation: string = crypto.randomUUID()) {
   for (let offset = prefix; offset < rows.length; offset += PAGE_ROWS) {
     const page = (offset - prefix) / PAGE_ROWS;
     const values = rows.slice(offset, offset + PAGE_ROWS);
@@ -111,21 +148,47 @@ async function* extras<T>(kv: PendingKv, key: string, root: { at: string; extra?
 }
 
 export async function readSnapshot<T, F extends Feed, S extends Snapshot<T, F>>(
-  kv: PendingKv, key: string, field: F,
+  kv: PendingKv, key: string, field: F, mode: "paired" | "display" = "paired",
 ): Promise<S | null> {
   const root = await kv.get(key, { type: "json", cacheTtl: 60 }) as S | null;
   if (!root) return null;
   try {
-    return await loadPages(kv, key, field, root);
+    return await loadPages(kv, key, field, root, mode);
   } catch (error) {
-    if (!root.overflow) throw error;
-    const previous = await kv.get(`${key}:${root.overflow.generation}:previous`, { type: "json", cacheTtl: 60 }) as S | null;
-    if (!previous || !(Date.now() - Date.parse(previous.at) < ROOT_TTL * 1000)) throw error;
-    return loadPages(kv, key, field, previous);
+    const generation = root.publication ?? root.overflow?.generation;
+    if (!generation || !/^[0-9a-f-]{36}$/.test(generation)) throw error;
+    const previous = await kv.get(`${key}:${generation}:previous`, { type: "json", cacheTtl: 60 }) as S | null;
+    // Never use an independently written legacy desk as rollback for a pair.
+    if (!previous || (root.publication && !previous.publication) ||
+        !(Date.parse(previous.at) <= Date.now() && Date.now() - Date.parse(previous.at) < ROOT_TTL * 1000)) throw error;
+    return loadPages(kv, key, field, previous, mode);
   }
 }
 
-async function loadPages<T, F extends Feed, S extends Snapshot<T, F>>(kv: PendingKv, key: string, field: F, root: S): Promise<S> {
+function validateRows<T, F extends Feed>(root: Snapshot<T, F>, field: F) {
+  if (!Array.isArray(root[field])) throw new Error("Missing pending rows");
+  if (field === "prs" && root.publication &&
+      (root.statusCount !== root[field].length + (root.overflow?.count ?? 0) ||
+       (root.overflow && root.overflow.generation !== root.publication))) {
+    throw new Error("Invalid status manifest");
+  }
+}
+
+async function loadPages<T, F extends Feed, S extends Snapshot<T, F>>(kv: PendingKv, key: string, field: F, root: S, mode: "paired" | "display"): Promise<S> {
+  validateRows(root, field);
+  if (field === "prs" && (root.publication !== undefined || root.desk !== undefined)) {
+    const desk = root.desk as Desk & { key: string; count: number };
+    if (!root.publication || !/^[0-9a-f-]{36}$/.test(root.publication) || !desk ||
+        (desk.overflow && desk.overflow.generation !== root.publication) ||
+        desk.at !== root.at || !Array.isArray(desk.items) || typeof desk.key !== "string" ||
+        !Number.isSafeInteger(desk.count) || desk.count !== desk.items.length + (desk.overflow?.count ?? 0)) {
+      throw new Error("Invalid pending pair");
+    }
+    // A profile never needs the desk. Discard its prefix so the display
+    // cache cannot be mistaken for a complete assignment snapshot.
+    if (mode === "display") delete root.desk;
+    else for await (const page of overflowPages<unknown, "items">(kv, desk.key, "items", desk, 4)) desk.items.push(...page);
+  }
   for await (const values of overflowPages<T, F>(kv, key, field, root, 4)) root[field].push(...values);
   if (field === "prs" && (root.extra !== undefined || root.extraOverflow)) {
     try {
@@ -145,6 +208,7 @@ async function loadPages<T, F extends Feed, S extends Snapshot<T, F>>(kv: Pendin
 export async function* snapshotPages<T, F extends Feed>(kv: PendingKv, key: string, field: F): AsyncGenerator<T[]> {
   const root = await kv.get(key, { type: "json", cacheTtl: 60 }) as Snapshot<T, F> | null;
   if (!root) return;
+  validateRows(root, field);
   if (root.extraUnavailable) throw new Error("Missing profile supplement");
   yield root[field];
   yield* overflowPages<T, F>(kv, key, field, root, 1);

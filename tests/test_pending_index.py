@@ -5,7 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 
 tool = Path(__file__).resolve().parents[1] / "tools/pending_index.py"
@@ -270,6 +270,89 @@ class PendingIndexTest(unittest.TestCase):
         groups=[json.loads(c.kwargs["body"])["variables"]["ids"] for c in api.request.call_args_list]
         self.assertEqual([group[0] for group in groups],["1","36"])
         self.assertEqual(len(self.rows()),70)
+
+    def seed_file_queue(self, desk, profiles=70):
+        rows = [dict(pr(i), id=str(i), baseRefName="main",
+                     title="proof: X" if i <= profiles else "Nonstandard")
+                for i in range(1, profiles + desk + 1)]
+        index.apply_page(self.db, "live", None, page(rows))
+        return rows
+
+    def test_profile_headroom_requires_explicit_opt_in_and_desk_saturation(self):
+        self.seed_file_queue(300)
+        api = Mock(remaining=500)
+        api.files.return_value = []  # Keep both queues full.
+        with patch.dict(index.os.environ, clear=True):
+            for setting in (None, "0", "true", "1"):
+                if setting is not None:
+                    index.os.environ["PENDING_INDEX_PROFILE_HEADROOM"] = setting
+                api.files.reset_mock()
+                index.refresh_file_titles(self.db, api)
+                groups = [c.args[0] for c in api.files.call_args_list]
+                self.assertEqual(len(groups), 9 if setting == "1" else 8)
+                desk = [int(i) for group in groups[:8] for i in group]
+                self.assertEqual(len(set(desk)), 280)
+                self.assertGreater(min(desk), 70)
+                if setting == "1":
+                    self.assertEqual(groups[-1], [str(i) for i in range(1, 36)])
+            # Seven desk groups already leave room for one profile group.
+            self.db.execute("DELETE FROM live WHERE pr > 315")
+            api.files.reset_mock()
+            index.refresh_file_titles(self.db, api)
+            self.assertEqual(api.files.call_count, 8)
+            self.assertEqual(api.files.call_args.args[0], [str(i) for i in range(36, 71)])
+
+    @patch.dict(index.os.environ, PENDING_INDEX_PROFILE_HEADROOM="1")
+    def test_extra_profile_failure_rotates_after_restart_and_recovers(self):
+        rows = self.seed_file_queue(280)
+        api = Mock(remaining=500)
+        def lookup(ids):
+            if ids[0] == "1" and api.files.call_count == 9:
+                raise index.Deferred("partial profile response")
+            return [dict(rows[int(i)-1], changedFiles=1,
+                         files={"nodes": [{"path": "proofs/Y.lean", "changeType": "ADDED"}]}) for i in ids]
+        api.files.side_effect = lookup
+        with contextlib.redirect_stderr(io.StringIO()):
+            index.refresh_file_titles(self.db, api)
+        self.assertEqual(api.files.call_count, 9)
+        self.assertEqual(sum(r["title"] == "Y" for r in self.rows()), 280)
+        self.assertFalse(any("kind" in r for r in self.rows() if r["number"] <= 70))
+        self.db.close()
+        self.db = index.open_index(self.db_path, "example/test")
+        for wave, first in [(2, "36"), (3, "1")]:
+            rows = self.seed_file_queue(280 * wave)
+            index.refresh_file_titles(self.db, api)
+            self.assertEqual(api.files.call_count, 9 * wave)
+            self.assertEqual(api.files.call_args.args[0][0], first)
+            self.assertEqual(sum(r.get("profileId") == "Y" for r in self.rows()), 35 * (wave - 1))
+        self.assertEqual(self.db.execute("SELECT min(pr) FROM file_titles").fetchone()[0], 71)
+        self.assertEqual(self.db.execute("SELECT max(pr) FROM profile_files").fetchone()[0], 70)
+
+    @patch.dict(index.os.environ, PENDING_INDEX_PROFILE_HEADROOM="1")
+    def test_extra_profile_request_respects_budget_and_deadline(self):
+        self.seed_file_queue(280)
+        api = index.GitHub("example/test", Path(self.temp.name))
+        reserved = api.root / "budget_low"
+        for guard in ("remaining", "deadline", "reserved", "recovered"):
+            api.remaining = 500
+            with self.subTest(guard=guard), patch.object(index.time, "monotonic", return_value=0) as clock, \
+                    patch.object(index.subprocess, "run") as run:
+                def respond(*args, **kwargs):
+                    remaining = 500
+                    if run.call_count == 8:
+                        if guard == "remaining":
+                            remaining = 199
+                        elif guard == "deadline":
+                            clock.return_value = 18
+                        elif guard == "reserved":
+                            reserved.touch()
+                    data = {"nodes": [], "rateLimit": {"remaining": remaining}}
+                    return Mock(returncode=0, stdout=json.dumps({"data": data}))
+                run.side_effect = respond
+                with contextlib.redirect_stderr(io.StringIO()):
+                    index.refresh_file_titles(self.db, api)
+                self.assertEqual(run.call_count, 9 if guard == "recovered" else 8)
+                reserved.unlink(missing_ok=True)
 
     def test_title_only_revision_and_legacy_kind(self):
         row=dict(pr(1),id="one",baseRefName="main",title="X")

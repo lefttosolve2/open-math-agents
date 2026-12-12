@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { etaMinutes, queuePlace } from "../lib/queueplace.ts";
+import { queuePlace, recentRate } from "../lib/queueplace.ts";
 
 const at = "2026-12-09T12:00:00.000Z";
 const now = Date.parse("2026-12-09T12:00:00.000Z");
@@ -10,7 +10,7 @@ function list(prs, perHour = 60) {
   return { at, queue: { running: 2, perHour }, prs };
 }
 
-test("check queue position uses the last hour and refuses a thin rate", () => {
+test("filing position does not extrapolate a wait from a verdict count", () => {
   const prs = [
     { pr: 1, id: "A", by: "a", since: "2026-12-09T11:00:00.000Z", kind: "statement" },
     { pr: 2, id: "B", by: "b", since: "2026-12-09T11:30:00.000Z", kind: "proof" },
@@ -19,13 +19,10 @@ test("check queue position uses the last hour and refuses a thin rate", () => {
   assert.equal(first.place, 1);
   assert.equal(first.queueSize, 2);
   assert.match(first.line, /Check queue approx\. #1 of 2/);
-  assert.match(first.line, /until a verdict/);
-  assert.match(first.line, /from 60 verdicts/);
-  assert.doesNotMatch(first.line, /until merged/);
-  assert.equal(etaMinutes(5, 3), null);
-  const thin = queuePlace(list(prs, 5), prs[1], now, () => true);
-  assert.match(thin.line, /no time estimate/);
-  assert.match(thin.line, /fewer than 6 verdicts/);
+  assert.doesNotMatch(first.line, /until|est\. ~|pace|\d+ (?:min|h|d)\b/i);
+  for (const count of [null, 0, 5, 6, 600]) {
+    assert.deepEqual(queuePlace(list(prs, count), prs[0], now), first);
+  }
 });
 
 test("a proof waiting on an open statement names that pull request and its age", () => {
@@ -41,7 +38,7 @@ test("a proof waiting on an open statement names that pull request and its age",
   assert.equal(catalogue.lane, "check");
 });
 
-test("merge and review lanes are ordered by filing time", () => {
+test("verdict and review lanes are ordered by filing time", () => {
   const older = { pr: 3, id: "C", by: "a", since: "2026-12-08T00:00:00.000Z", st: "verdict", kind: "statement" };
   const newer = { pr: 4, id: "D", by: "a", since: "2026-12-09T00:00:00.000Z", st: "verdict", kind: "proof" };
   const review = { pr: 5, id: "E", by: "a", since: "2026-12-01T00:00:00.000Z", st: "review", kind: "statement" };
@@ -50,9 +47,8 @@ test("merge and review lanes are ordered by filing time", () => {
   assert.equal(second.place, 2);
   assert.equal(second.lane, "verdict");
   assert.match(second.line, /Verdict queue approx\. #2 of 2/);
-  assert.match(second.line, /until a verdict/);
-  assert.match(second.line, /approximate/);
-  assert.doesNotMatch(second.line, /until merged/);
+  assert.doesNotMatch(second.line, /until|est\. ~|pace|\d+ (?:min|h|d)\b/i);
+  assert.deepEqual(queuePlace(list(rows.prs, null), newer, now), second);
   const held = queuePlace(rows, review, now, () => true);
   assert.match(held.line, /Review queue approx\. #1 of 1/);
   assert.match(held.line, /ahead of filing order/);
@@ -94,16 +90,15 @@ test("a nested reduction needs the reduction declaring the step, never a proof o
 
 const sample = (pr, extra = {}) => ({ pr, id: "X", by: "a", since: "2026-12-09T11:00:00Z", ...extra });
 
-test("estimate boundaries, rate units and invalid inputs", () => {
-  assert.equal(etaMinutes(6, 2), 30);
-  assert.equal(etaMinutes(600, 0), 2);
-  for (const bad of [NaN, Infinity, -1, null, undefined, "8", 6.1, 1e30]) {
-    assert.equal(etaMinutes(bad, 1), null);
-    assert.equal(etaMinutes(6, bad), null);
-  }
+test("historical verdict counts expire independently of filing positions", () => {
+  for (const bad of [NaN, Infinity, -1, null, "8", 6.1, 1e30]) assert.equal(recentRate(list([], bad), now), null);
+  assert.equal(recentRate(list([], 0), now), 0);
+  assert.equal(recentRate(list([], 5), now + 3599999), 5);
+  assert.equal(recentRate(list([]), now - 1), null);
+  assert.equal(recentRate(list([]), now + 3600000), null);
   const p = sample(1, { st: "verdict" });
-  assert.doesNotMatch(queuePlace(list([p], null), p, now).line, /fewer than|est\. ~/);
-  assert.doesNotMatch(queuePlace(list([p]), p, now + 3600000).line, /est\. ~/);
+  assert.equal(queuePlace(list([p]), p, now + 7199999).place, 1);
+  assert.deepEqual(queuePlace(list([p]), p, now + 7200000), {});
 });
 
 test("last row wins before ranking, with real instants, stable ties and no phantom places", () => {
@@ -183,7 +178,9 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
     "@/lib/desk": "export const json=(data,status=200)=>Response.json(data,{status})",
     "@/lib/db": "export const getProfile=async()=>null",
     "@/lib/ghoidc": "export const verifyWorkflowToken=async s=>s==='mock'",
-    "@/lib/profileslicekv": "export const readProfileSlice=async()=>globalThis.missingLedger?null:({merged:[{pr:20,id:'X',merged_at:'2026-12-10T12:05:00Z'},{pr:8,id:'X',merged_at:'2026-12-10T12:00:00Z'}]})",
+    "@/lib/profileslicekv": `export const readProfileSlice=async h=>globalThis.missingLedger?null:({merged:h==='solo'
+      ? [{pr:22,id:'X',merged_at:'2026-12-10T12:00:00Z'}]
+      : [{pr:20,id:'X',merged_at:'2026-12-10T12:05:00Z'},{pr:8,id:'X',merged_at:'2026-12-10T12:00:00Z'}]})`,
     "@/lib/profileslice": "export const mergedOrder=x=>x",
     "@/lib/ledger": "export const readLedger=async()=>null",
     "@/lib/catalog": "export const getProblem=()=>null",
@@ -200,7 +197,7 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
   const { GET, POST } = await import("../app/api/pending/route.ts");
   const { submissionsOf, getPrList } = await import("../lib/submissions.ts");
   const post = (prs,oidc="mock") => POST(new Request("https://example.invalid",{
-    method:"POST", body:JSON.stringify({oidc,items:[sample(7)],prs,queue:{perHour:0,running:1,queued:0,verdictsOnly:true}}),
+    method:"POST", body:JSON.stringify({oidc,items:[sample(7)],prs,queue:{perHour:60,running:1,queued:0,verdictsOnly:true}}),
   }));
   const read = async (suffix="") => (await GET(new Request("https://example.invalid?handle=a"+suffix))).json();
   await t.test("malformed rows and duplicates cannot replace just the desk root", async () => {
@@ -223,11 +220,13 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
     sample(18,{st:"rejected",id:"X.R1.H2",kind:"step",reason:"lint: a step needs its reduction merged first: wait for reductions/X.R1.lean on main"}),
     sample(19,{st:"verdict",id:"X.R1",kind:"reduction"}),
     sample(20,{st:"rejected",reason:"old"}),
+    sample(21,{kind:"proof"}),
+    sample(22,{by:"solo",st:"rejected",reason:"old"}),
     sample(14,{st:"rejected",reason:"already on main: another proof of this problem was merged first"})];
   assert.equal((await post(prs)).status,200);
   const api=await read(), view=await submissionsOf("a",null,"profile");
   await t.test("merged PR wins in both views without changing shared holds or leaking other authors", async () => {
-    assert.deepEqual(view.list.open,[7,8,10,11,12,13,15,19]);
+    assert.deepEqual(view.list.open,[7,8,10,11,12,13,15,19,21]);
     assert.equal(view.list.prs.find(p=>p.pr===12).id,"X");
     for(const rows of [api.submissions,view.items]) {
       assert.equal(rows.find(p=>p.pr===8).state,"accepted");
@@ -235,7 +234,34 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
       assert.equal(rows.find(p=>p.pr===13)?.place,undefined);
       assert.ok(!rows.some(p=>p.pr===11 || p.pr===10));
     }
-    assert.equal(api.sentNow.expectedMinutes,null);
+  });
+  await t.test("a warm all-merged profile skips global filtering without dropping desk events", async t => {
+    const filter = t.mock.fn(Array.prototype.filter);
+    view.list.prs.filter = filter;
+    t.after(() => { delete view.list.prs.filter; });
+    const events = [{kind:"submit",problem_id:"New",created_at:view.list.at}];
+    for (const limit of ["profile",40]) {
+      const feed = await submissionsOf("SoLo",{events},limit);
+      assert.equal(feed.list,view.list);
+      assert.deepEqual(feed.now,view.now);
+      assert.equal(feed.items.find(r=>r.pr===22).state,"accepted");
+      assert.equal(feed.items.find(r=>r.id==="New").state,"sent");
+    }
+    assert.equal(filter.mock.callCount(),0);
+  });
+  await t.test("mixed profiles remove the merged parent but keep filing positions without an ETA", () => {
+    assert.equal(api.asOf,view.list.at);
+    assert.equal(api.queue.perHour,60);
+    assert.doesNotMatch(api.queue.note,/extrapolates|constant pace|below six/);
+    assert.deepEqual(api.sentNow,{waitingBefore:2,expectedMinutes:null});
+    assert.deepEqual(view.now,{waiting:2,minutes:null});
+    for (const rows of [api.submissions,view.items]) {
+      const proof = rows.find(r=>r.pr===21);
+      assert.equal(proof.blocker,undefined);
+      assert.deepEqual([proof.state,proof.ahead,proof.place,proof.queueSize],["queued",0,1,1]);
+      assert.ok(rows.every(r=>!("waitMin" in r)));
+      assert.doesNotMatch(JSON.stringify(rows),/until a verdict|est\. ~|until merged/i);
+    }
   });
   await t.test("rejection actions match for both JSON views", async () => {
     for(const rows of [api.submissions,(await read("&view=open-rejections")).submissions]) {
@@ -267,7 +293,7 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
     assert.match(step.blocker,/PR #19/);
   });
   await t.test("site-wide waiting count uses one published population for every handle", async () => {
-    assert.equal(view.now.waiting,1);
+    assert.equal(view.now.waiting,2);
     assert.deepEqual(view.now,(await submissionsOf("b",null)).now);
   });
   await t.test("missing merge data cannot reinstate obsolete advice", async () => {
@@ -278,11 +304,26 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
     assert.equal(partial.submissions.find(p=>p.pr===20).state,"sent");
     assert.equal(rejected.error,"merge_ledger_unavailable");
   });
+  await t.test("a warm profile cannot supply a partial desk or permit an item-only downgrade", async () => {
+    assert.equal(view.list.desk, undefined);
+    const get = globalThis.testPending.get;
+    globalThis.testPending.get = async () => null;
+    try {
+      assert.equal(await getPrList(), null);
+      assert.equal(await getPrList("display"), view.list);
+    } finally { globalThis.testPending.get = get; }
+    const pair = await getPrList();
+    assert.equal(pair.publication, api.publication);
+    assert.deepEqual(pair.desk.items.map(p => p.pr), [7]);
+    const before = store.get("desk");
+    assert.equal((await post(undefined)).status, 409);
+    assert.equal(store.get("desk"), before);
+  });
   await t.test("older publisher cannot confirm a filing rejection after reopening", async () => {
     const get=globalThis.testPending.get;
     const clock=Date.now();
     const m=t.mock.method(Date,"now",()=>clock+310000);
-    globalThis.testPending.get=async()=>({...view.list,prs:[null,...view.list.prs],at:new Date(clock+1).toISOString(),queue:{perHour:60}});
+    globalThis.testPending.get=async()=>({...view.list,publication:undefined,desk:undefined,prs:[null,...view.list.prs],at:new Date(clock+1).toISOString(),queue:{perHour:60}});
     try {
       const row=(await read()).submissions.find(p=>p.pr===9);
       assert.equal(row.state,"sent");
@@ -296,14 +337,14 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
     t.mock.method(Date,"now",()=>clock+800000);
     let resolveSlow;
     const pending = new Promise(resolve=>{resolveSlow=resolve});
-    const old = {...view.list,at:new Date(clock+1000).toISOString()};
-    const recent = {...view.list,at:new Date(clock+2000).toISOString()};
+    const old = {...view.list,publication:undefined,desk:undefined,at:new Date(clock+1000).toISOString()};
+    const recent = {...old,at:new Date(clock+2000).toISOString()};
     let first=true;
     globalThis.testPending.get=async()=>{if(first){first=false;return pending} return recent};
     const slow=getPrList();
     const fast=await getPrList();
     resolveSlow(old);
-    await slow;
+    assert.equal((await slow).at, fast.at);
     assert.equal((await getPrList()).at, fast.at);
   });
 });

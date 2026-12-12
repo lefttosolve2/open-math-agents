@@ -6,12 +6,15 @@ ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
 REPO=sample/test; export ROOT REPO
 mkdir -p "$ROOT/work" "$ROOT/base/tools" "$ROOT/done"; cd "$ROOT/work"
 cp "$repo/tools/pending_states.py" "$repo/tools/pending_items.py" "$ROOT/base/tools/"
-sed -n '/^list_pending_pulls()/,/^}/p; /^publish_pending()/,/^}/p' "$repo/tools/merger_loop.sh" > publish.sh
+sed -n '/^list_pending_pulls()/,/^}/p; /^publish_pending()/,/^}/p;
+        /^publish_pending_once()/,/^}/p; /^pending_poll()/,/^}/p' "$repo/tools/merger_loop.sh" > publish.sh
 source publish.sh
+RELOAD=0 CHECK_RELOAD=0
 iso() { echo '2020-01-01T00:00:00Z'; }
 gh() {
   case "$2" in
     graphql)
+      if [[ $RELOAD == 1 ]]; then touch "$ROOT/reload-listed"; return 1; fi
       local first=1
       [[ " $* " != *" after=p100 "* ]] || first=0
       if (( first )); then
@@ -37,7 +40,15 @@ curl() {
     *" @recover_post.json "*)
       echo call >> "$ROOT/recovery_calls"
       cp "$ROOT/old_publication" recovered.jsonl ;;
-    *) cp pending_post.json "$ROOT/posted"; echo '{"ok":true}' ;;
+    *)
+      if [[ $CHECK_RELOAD == 1 ]]; then
+        # A replacement poller starts in a separate work directory during the POST.
+        ( RELOAD=1; pending_poll )
+        echo '{"ok":true,"mirrored":false}'
+      else
+        echo '{"ok":true}'
+      fi
+      cp pending_post.json "$ROOT/posted" ;;
   esac
 }
 awk 'BEGIN {for (i=1;i<=103;i++) printf "{\"number\":%d,\"title\":\"proof: p-%d\",\"created_at\":\"2021-01-01\",\"by\":\"submitter\",\"review\":%s}\n",i,i,(i==103?"true":"false")}' > "$ROOT/open"
@@ -160,3 +171,24 @@ jq -e '.prs[2].st == "rejected" and .prs[2].uncertain and .prs[2].reason == "his
 echo '2 # held' > "$ROOT/base/tools/merger_hold.txt"
 publish_pending
 jq -e '.prs[1].uncertain and .prs[1].st == "verdict"' "$ROOT/posted" >/dev/null
+
+# Test the real loop with one iteration per poller, without timers or network.
+sleep() {
+  echo "$1" >> "$ROOT/intervals"
+  END=0
+  # A competing poller still has the lock during the nested retry.
+  if [[ $RELOAD != 1 ]]; then ( flock -n 8 ) 8>>"$ROOT/pending-publish.lock"; fi
+}
+END=$(( $(date -u +%s) + 3600 ))
+rm "$ROOT/posted"
+( CHECK_RELOAD=1; pending_poll )
+[[ ! -e "$ROOT/reload-listed" && -s "$ROOT/posted" ]]
+grep -q 'publication lock unavailable' "$ROOT/merger_out.txt"
+rm "$ROOT/posted"
+( FAIL_PAGE=1; pending_poll )
+[[ ! -e "$ROOT/posted" ]]
+( pending_poll )
+[[ -s "$ROOT/posted" ]]
+[[ $(grep -c 'legacy desk mirror failed' "$ROOT/merger_out.txt") == 1 ]]
+printf '180\n900\n180\n900\n' | cmp - "$ROOT/intervals"
+echo 'Reload contention, mirror warning, retry and publication lock release passed.'

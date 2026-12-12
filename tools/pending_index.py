@@ -278,6 +278,10 @@ def refresh_file_titles(db, api):
         return
     groups_left = 8
     for table, field in (("file_titles", "file_node"), ("profile_files", "profile_node")):
+        # An operator can allow one separate profile request when the desk
+        # used all eight groups. Never extend the deadline or borrow a desk slot.
+        if table == "profile_files" and not groups_left and os.getenv("PENDING_INDEX_PROFILE_HEADROOM") == "1":
+            groups_left = 1
         if not groups_left or api.remaining < 200 or time.monotonic() + 8 > deadline:
             return
         # Only the existing desk lookup may serve both projections, never the reverse.
@@ -293,7 +297,7 @@ def refresh_file_titles(db, api):
         key = table + "_cursor"
         cursor = int(meta(db, key) or 0)
         pending = db.execute(query + " ORDER BY l.github_id <= ?, l.created, l.github_id LIMIT 35", (cursor,)).fetchall()
-        if len(pending) == 35:
+        if groups_left > 1 and len(pending) == 35:
             newest = db.execute(query + " ORDER BY l.created DESC, l.github_id DESC LIMIT 280").fetchall()
             seen = set(pending)
             pending.extend([r for r in newest if r not in seen][:245])

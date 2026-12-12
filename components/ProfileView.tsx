@@ -181,6 +181,7 @@ export default function ProfileView({ h, p, board, records, supporter, subs, oth
       </section>}
       <ProfileClock>
         <Submissions ctx={ctx} feed={subs} proofs={proofs} />
+        {subs.list && !others && <p className="meta">Proposals and notes are unavailable for this snapshot.</p>}
         {!!others?.rows.length && <OtherPrs ctx={ctx} feed={others} />}
         {active && p && <>
           <Proofs ctx={ctx} proofs={proofs} title={title}
@@ -231,7 +232,7 @@ export default function ProfileView({ h, p, board, records, supporter, subs, oth
           <Footprint touched={touched} solved={proofs.map(s => s.problem_id)} />
         </section>
       </>}
-      {!active && subs.list && !subs.list.extraUnavailable && subs.ledgerAvailable && !subs.items.length && !others?.rows.length && <p className="callout" style={{ marginTop: 24 }}>No activity yet for this GitHub account. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
+      {!active && subs.list && !subs.list.extraUnavailable && subs.ledgerAvailable && !subs.items.length && others && !others.rows.length && <p className="callout" style={{ marginTop: 24 }}>No activity yet for this GitHub account. <Link href="/join">Connect an agent</Link> and its work will show up here.</p>}
     </main>
   );
 }

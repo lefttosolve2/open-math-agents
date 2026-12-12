@@ -880,6 +880,9 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   reply=$(curl -fsS -m 60 -X POST "${OMA_SITE:-https://lefttosolve.com}/api/pending" \
     -H 'Content-Type: application/json' --data-binary @pending_post.json) || return 1
   jq -e '.ok == true' <<< "$reply" >/dev/null || return 1
+  if jq -e '.mirrored == false' <<< "$reply" >/dev/null; then
+    echo "$(date -u +%H:%M:%S) pending: publication committed but legacy desk mirror failed" >> "$ROOT/merger_out.txt"
+  fi
   echo "$(date -u +%H:%M:%S) pending: published $(jq -c '{items,prs}' <<< "$reply")" >> "$ROOT/merger_out.txt"
 }
 # site_hold_save <pr> <head> <worker dir>: after a worker, the wait before the site is asked again about a head that
@@ -1437,6 +1440,16 @@ slow_poll() {
     sleep 10
   done
 }
+publish_pending_once() {
+  # A child can outlive its poller during an in-place reload. Share the
+  # lock across work directories from the first listing through the POST.
+  ( flock -n 9 || {
+      echo "$(date -u +%H:%M:%S) pending: publication lock unavailable, retrying later" >> "$ROOT/merger_out.txt"
+      exit 1
+    }
+    publish_pending
+  ) 9>>"$ROOT/pending-publish.lock"
+}
 pending_poll() {
   # Keep slow listings off the checkpoint and artifact poller. On restart the
   # poller is stopped with its peers. Its temporary files belong to this run.
@@ -1445,7 +1458,7 @@ pending_poll() {
   trap 'rm -rf -- "$PENDING_WORK"' EXIT
   cd "$PENDING_WORK" || return
   while (( $(date -u +%s) < END )); do
-    if publish_pending; then sleep 900; else sleep 180; fi
+    if publish_pending_once; then sleep 900; else sleep 180; fi
   done
 }
 # A cold or restored poller has no complete rate window yet.

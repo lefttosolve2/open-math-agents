@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validPendingPacket, readSnapshot, snapshotPages, writeSnapshot } from "../lib/pending-snapshot.ts";
+import { validPendingPacket, readSnapshot, snapshotPages, writePublication, writeSnapshot } from "../lib/pending-snapshot.ts";
 import { takenRows } from "../lib/taken-core.ts";
 
 function memoryKv() {
@@ -184,4 +184,98 @@ test("profile supplements share one root for display and recovery but never join
   assert.deepEqual(degraded.prs,[{pr:5010}]);
   assert.ok(degraded.extraUnavailable && !degraded.extra);
   await assert.rejects(recover(), /Missing profile supplement/);
+});
+
+const publish = (kv, items, prs = items, time = at) =>
+  writePublication(kv, "status", "desk", { at: time, items }, { at: time }, prs);
+
+test("only the status commit changes the pair, even when a write fails", async () => {
+  const kv = memoryKv();
+  const a = await publish(kv, [1]);
+  const rows = Array.from({ length: 20_001 }, (_, i) => i + 2);
+  const writes = [];
+  const copy = () => {
+    const next = memoryKv();
+    for (const [k,v] of kv.values) next.values.set(k,v);
+    return next;
+  };
+  const full = copy();
+  await publish({ ...full, put(key, ...args) {
+    writes.push(key);
+    return full.put(key, ...args);
+  } }, rows);
+  const commit = writes.indexOf("status");
+  assert.ok(commit > 1 && writes.at(-1) === "desk");
+  for (let fail = 0; fail < writes.length; fail++) {
+    const interrupted = copy();
+    let i = 0;
+    const attempt = publish({ ...interrupted, put(key, ...args) {
+      if (i++ === fail) throw new Error("interrupted");
+      return interrupted.put(key, ...args);
+    } }, rows);
+    if (fail <= commit) await assert.rejects(attempt, /interrupted/);
+    else assert.equal((await attempt).mirrored, false);
+    const list = await readSnapshot(interrupted, "status", "prs");
+    assert.equal(list.publication === a.publication, fail <= commit);
+    assert.deepEqual(list.prs, fail <= commit ? [1] : rows);
+    assert.deepEqual(list.desk.items, list.prs);
+  }
+});
+
+test("both feeds fall back together on missing pages or a truncated manifest", async () => {
+  const kv = memoryKv();
+  const a = await publish(kv, ["hold"], ["first"]);
+  const b = await publish(kv, Array(4001).fill("new"), Array(20_001).fill("second"));
+  const root = await kv.get("status");
+  assert.equal(root.overflow.generation, b.publication);
+  for (const missing of ["desk:" + root.desk.overflow.generation + ":0", "status:" + b.publication + ":0"]) {
+    const reader = { ...kv, get: k => k === missing ? null : kv.get(k) };
+    const prior = await readSnapshot(reader, "status", "prs");
+    assert.equal(prior.publication, a.publication);
+    assert.deepEqual(prior.desk.items, ["hold"]);
+    assert.deepEqual(prior.prs, ["first"]);
+  }
+  const truncated = { ...kv, get: async () => ({ ...root, overflow: undefined }) };
+  await assert.rejects(snapshotPages(truncated, "status", "prs").next(), /Invalid status manifest/);
+  for (const mutate of [s => delete s.overflow, s => delete s.desk.overflow,
+    s => s.statusCount++, s => s.desk.count++, s => s.desk.at = "other",
+    s => s.desk.overflow.generation = a.publication, s => s.overflow.generation = a.publication]) {
+    const damaged = structuredClone(root);
+    mutate(damaged);
+    const reader = { ...kv, get: k => k === "status" ? damaged : kv.get(k) };
+    assert.equal((await readSnapshot(reader, "status", "prs")).publication, a.publication);
+  }
+});
+
+test("an incomplete pair never rolls back to an expired or unpaired list", async () => {
+  for (const legacy of [true, false]) {
+    const kv = memoryKv();
+    if (legacy) await writeSnapshot(kv, "status", "prs", { at }, [1]);
+    else await publish(kv, [1], [1], new Date(Date.now() - 7201_000).toISOString());
+    await publish(kv, Array(4001).fill(2), [2]);
+    const root = await kv.get("status");
+    kv.values.delete("desk:" + root.desk.overflow.generation + ":0");
+    await assert.rejects(readSnapshot(kv, "status", "prs"), /Missing pending page/);
+  }
+});
+
+test("a delayed upload cannot replace an already visible newer pair", async () => {
+  const kv = memoryKv();
+  const newer = await publish(kv, [2]);
+  await assert.rejects(publish(kv, [1], [1], new Date(Date.parse(at) - 1000).toISOString()), /Superseded/);
+  for (const key of ["status","desk"]) assert.equal((await kv.get(key)).publication, newer.publication);
+});
+
+test("display reads never fetch desk overflow or expose a partial desk", async () => {
+  const kv = memoryKv();
+  await publish(kv, Array(4001).fill("hold"), ["status"]);
+  const reads = [];
+  const reader = { ...kv, get(key) { reads.push(key); return kv.get(key); } };
+  const display = await readSnapshot(reader, "status", "prs", "display");
+  assert.deepEqual(reads, ["status"]);
+  assert.deepEqual(display.prs, ["status"]);
+  assert.equal(display.desk, undefined);
+  const pair = await readSnapshot(reader, "status", "prs");
+  assert.equal(display.publication, pair.publication);
+  assert.equal(pair.desk.items.length, 4001);
 });

@@ -3,7 +3,7 @@ import ProfileTime from "@/components/ProfileTime";
 import type { Profile } from "@/lib/db";
 import { REPO_URL } from "@/lib/site";
 import { recentRate } from "@/lib/queueplace";
-import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
+import { submissionMeaning, type Submission, type submissionsOf } from "@/lib/submissions";
 import { OTHER_LABELS, OTHERS_PER_AUTHOR } from "@/lib/otherprs-core";
 import type { OthersFeed } from "@/lib/otherprs";
 import { creditOf, groupActivity, paginate, profileHref, proofPr, scalar, states, submissionMatches,
@@ -13,12 +13,7 @@ type Context = { h: string; pages: ProfileQuery };
 type Section = "submissions" | "proofs" | "activity" | "notes";
 type Page = ReturnType<typeof paginate>;
 type Labels = Record<string, string>;
-export type SubmissionFeed = {
-  items: Submission[];
-  list: PrList | null;
-  now: { waiting: number; minutes: number | null } | null;
-  ledgerAvailable: boolean;
-};
+export type SubmissionFeed = Awaited<ReturnType<typeof submissionsOf>>;
 
 function Pager({ ctx, section, page }: { ctx: Context; section: Section; page: Page }) {
   const { current, last, start, rows, total } = page;
@@ -73,7 +68,6 @@ function Points({ proof }: { proof: Proof }) {
 
 const problem = (id: string) => <Link href={`/p/${encodeURIComponent(id)}`}>{id}</Link>;
 const prLink = (pr: number) => <a href={`${REPO_URL}/pull/${pr}`}>PR #{pr}</a>;
-const minutes = (m: number) => m < 90 ? `${m} min` : `${Math.round(m / 60)} h`;
 
 function SubmissionRow({ s, proofs }: { s: Submission; proofs: Map<string, Proof> }) {
   const targets = s.targets ?? [s.id];
@@ -108,7 +102,7 @@ function SubmissionRow({ s, proofs }: { s: Submission; proofs: Map<string, Proof
 export function Submissions({ ctx, feed, proofs }: { ctx: Context; feed: SubmissionFeed; proofs: Proof[] }) {
   const { h, pages } = ctx;
   const { items, list, now, ledgerAvailable } = feed;
-  const rate = list && recentRate(list, Date.now());
+  const decisions = list && recentRate(list, Date.now());
   const q = scalar(pages.q).trim().slice(0, 400);
   if (!items.length && !q) return <section id="submissions" className="panel profile-list">
     <h2>Submissions</h2>
@@ -131,12 +125,14 @@ export function Submissions({ ctx, feed, proofs }: { ctx: Context; feed: Submiss
         </form>
       </div>
       <p className="sub">{prs} linked {prs === 1 ? "PR" : "PRs"} · {items.length - prs} unmatched {items.length - prs === 1 ? "record" : "records"} · Each batch counts once. Totals cover the available history.</p>
+      {list && <p className="sub">Checker snapshot <ProfileTime iso={list.at} /> · Filing order cannot predict when a PR will get a verdict.</p>}
       {(!list || list.extraUnavailable || !ledgerAvailable) && <p className="callout">Partial results. {list?.extraUnavailable && "Some file details are unavailable. "}{!list && "Open PR snapshot unavailable. "}{!ledgerAvailable && "Merge ledger unavailable."}</p>}
       {controls}
       {filtered.some(s => s.state === "sent" && !s.pr) && <p className="sub">Sent · The checker has yet to link these desk records to a PR.</p>}
       {page.rows.map((s, i) => <SubmissionRow key={s.pr ?? s.id + s.at + i} s={s} proofs={credits} />)}
       <Pager ctx={ctx} section="submissions" page={page} />
-      <p className="sub">{list && <>Checker snapshot <ProfileTime iso={list.at} /> · </>}{now && <>Site-wide · {now.waiting} possible check queue {now.waiting === 1 ? "entry" : "entries"} before individual merge updates · {now.minutes != null && (rate ?? 0) >= 6 ? <>at that pace, est. ~{minutes(now.minutes)} until a verdict for a new submission, from {rate} observed merger decisions in the preceding hour</> : <>no time estimate {rate != null && rate < 6 ? "(fewer than 6 verdicts in the last hour)" : "(recent verdict rate unavailable)"}</>} · </>}
+      <p className="sub">{now && <>Site-wide · {now.waiting} possible check queue {now.waiting === 1 ? "entry" : "entries"} before individual merge updates · </>}
+        {decisions != null && <>{decisions} observed merger {decisions === 1 ? "decision" : "decisions"} in the hour before the snapshot · </>}
         <a href={`/api/pending?handle=${encodeURIComponent(h)}`}>Recent status JSON</a></p>
       <details><summary>How to read these counts</summary>
         <p>Sent means a desk record or an open PR with no confirmed processing stage. Positions describe filing time in the snapshot. Processing order does not establish credit. The checker refreshes roughly every 15 minutes. A completed check may still need a verdict. A merged PR can contain several proofs, statements or reductions. Each verified proof has its own points record below.</p>

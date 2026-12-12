@@ -28,14 +28,11 @@ export type QueuePlace = {
   place?: number;
   queueSize?: number;
   lane?: "check" | "verdict" | "review";
-  /** One line under the submission. An estimate names its source; otherwise it says why there is none. */
+  /** Observed status or filing position at the snapshot. */
   line?: string;
   /** Set when the submission is not simply waiting its turn. */
   blocker?: string;
 };
-
-const CHECK_MINUTES = 2;
-const MIN_VERDICTS = 6;
 
 const KIND_RE = /^(statements|reductions|proofs)\/([^/]+)\.lean$/;
 
@@ -46,14 +43,6 @@ export function kindOf(p: QueuePr): QueueKind | null {
   if (m[1] === "statements") return "statement";
   if (m[1] === "reductions") return "reduction";
   return /\.R[0-9]{1,2}\.H[1-4]$/.test(m[2]) ? "step" : "proof";
-}
-
-export function formatDuration(minutes: number): string {
-  if (minutes < 90) return `${minutes} min`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 48) return `${hours} h`;
-  const days = Math.round(hours / 24);
-  return `${days} d`;
 }
 
 function pendingFor(since: string, now: number): string | null {
@@ -68,26 +57,11 @@ function pendingFor(since: string, now: number): string | null {
   return `${mins} min`;
 }
 
-/** Minutes until this position is reached, or null when the last hour is too quiet to estimate. */
-export function etaMinutes(perHour: number | null | undefined, ahead: number): number | null {
-  if (perHour == null || !Number.isSafeInteger(perHour) || perHour < MIN_VERDICTS ||
-      !Number.isSafeInteger(ahead) || ahead < 0) return null;
-  const minutes = Math.round((ahead + 1) / (perHour / 60));
-  return Number.isSafeInteger(minutes) ? Math.max(CHECK_MINUTES, minutes) : null;
-}
-
-function etaClause(perHour: number | null | undefined, ahead: number): string {
-  const min = etaMinutes(perHour, ahead);
-  if (min == null) return perHour != null && Number.isSafeInteger(perHour) && perHour >= 0 && perHour < MIN_VERDICTS
-    ? "no time estimate (fewer than 6 verdicts in the last hour)"
-    : "no time estimate (recent verdict rate unavailable)";
-  return `at the same pace, est. ~${formatDuration(min)} until a verdict, from ${perHour} verdicts in the hour before the snapshot (approximate)`;
-}
-
 /** A full hour after publication even the end of the observation window is out of date. */
 export function recentRate(list: QueueList, now: number) {
   const age = now - Date.parse(list.at);
-  return age >= 0 && age < 3600_000 ? list.queue?.perHour : null;
+  const count = list.queue?.perHour;
+  return age >= 0 && age < 3600_000 && count != null && Number.isSafeInteger(count) && count >= 0 ? count : null;
 }
 
 type Indexed = {
@@ -209,8 +183,7 @@ export function queuePlace(
     if (early) return { blocker: decision };
     if (missing) return { blocker: "The checker reported a missing prerequisite. The snapshot identifies no open pull request with certainty. Check the required file on main and the PR verdict." };
   }
-  if (list.extraUnavailable) return { line: "The snapshot is incomplete. Position and timing are unavailable." };
-  const per = recentRate(list, now);
+  if (list.extraUnavailable) return { line: "The snapshot is incomplete. Filing position is unavailable." };
   if (p.st === "review") {
     const ahead = idx.review.get(p.pr);
     if (ahead == null) return {};
@@ -221,12 +194,12 @@ export function queuePlace(
     const ahead = idx.merge.get(p.pr);
     if (ahead == null) return {};
     return { lane: "verdict", place: ahead + 1, queueSize: idx.merge.size,
-      line: `Verdict queue approx. #${ahead+1} of ${idx.merge.size} by filing time in this snapshot · ${etaClause(per,ahead)}. Failed checks, priority and parallel workers can change processing order.` };
+      line: `Verdict queue approx. #${ahead+1} of ${idx.merge.size} by filing time in this snapshot. Failed checks, priority and parallel workers can change processing order.` };
   }
   const ahead = idx.check.get(p.pr);
   if (!p.st && ahead != null) {
     return { lane: "check", place: ahead + 1, queueSize: idx.check.size,
-      line: `Check queue approx. #${ahead+1} of ${idx.check.size} by filing time among recent unmarked PRs in this snapshot · ${etaClause(per,ahead)}. Actual check order and eligibility are unknown.` };
+      line: `Check queue approx. #${ahead+1} of ${idx.check.size} by filing time among recent unmarked PRs in this snapshot. Actual check order and eligibility are unknown.` };
   }
   return {};
 }
