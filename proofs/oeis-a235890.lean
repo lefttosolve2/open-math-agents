@@ -13,9 +13,9 @@ abbrev Row := Fin 6 → Fin 4
 def P (p q r s : Fin 4) : Prop :=
   medEq (p).val (q).val (r).val (s).val = true
 
+/-- Row s may follow row r: every block between them satisfies P. -/
 instance (p q r s : Fin 4) : Decidable (P p q r s) := by unfold P; infer_instance
 
-/-- Row s may follow row r: every block between them satisfies P. -/
 def rowOK (r s : Fin 6 → Fin 4) : Prop :=
   ∀ j j' : Fin 6, j'.val = j.val + 1 → P (r j) (r j') (s j) (s j')
 
@@ -195,26 +195,29 @@ lemma sumK_fin (f : ℕ → ℕ) : ∑ x : Fin 4, f x.val = sumK f := by
 /-- The code of a row: its entries as base-K digits, r 0 the most significant. -/
 def code (r : Row) : ℕ := (((((r 0).val * 4 + (r 1).val) * 4 + (r 2).val) * 4 + (r 3).val) * 4 + (r 4).val) * 4 + (r 5).val
 
+lemma bounds (r : Row) : (r 0).val < 4 ∧ (r 1).val < 4 ∧ (r 2).val < 4 ∧ (r 3).val < 4 ∧ (r 4).val < 4 ∧ (r 5).val < 4 :=
+  ⟨(r 0).isLt, (r 1).isLt, (r 2).isLt, (r 3).isLt, (r 4).isLt, (r 5).isLt⟩
+
 lemma code_lt (r : Row) : code r < 4096 := by
-  unfold code; have h0 := (r 0).isLt; have h1 := (r 1).isLt; have h2 := (r 2).isLt; have h3 := (r 3).isLt; have h4 := (r 4).isLt; have h5 := (r 5).isLt; omega
+  unfold code; obtain ⟨h0, h1, h2, h3, h4, h5⟩ := bounds r; omega
 
 lemma dig0 (r : Row) : code r / 1024 % 4 = (r 0).val := by
-  unfold code; have h0 := (r 0).isLt; have h1 := (r 1).isLt; have h2 := (r 2).isLt; have h3 := (r 3).isLt; have h4 := (r 4).isLt; have h5 := (r 5).isLt; omega
+  unfold code; obtain ⟨h0, h1, h2, h3, h4, h5⟩ := bounds r; omega
 
 lemma dig1 (r : Row) : code r / 256 % 4 = (r 1).val := by
-  unfold code; have h0 := (r 0).isLt; have h1 := (r 1).isLt; have h2 := (r 2).isLt; have h3 := (r 3).isLt; have h4 := (r 4).isLt; have h5 := (r 5).isLt; omega
+  unfold code; obtain ⟨h0, h1, h2, h3, h4, h5⟩ := bounds r; omega
 
 lemma dig2 (r : Row) : code r / 64 % 4 = (r 2).val := by
-  unfold code; have h0 := (r 0).isLt; have h1 := (r 1).isLt; have h2 := (r 2).isLt; have h3 := (r 3).isLt; have h4 := (r 4).isLt; have h5 := (r 5).isLt; omega
+  unfold code; obtain ⟨h0, h1, h2, h3, h4, h5⟩ := bounds r; omega
 
 lemma dig3 (r : Row) : code r / 16 % 4 = (r 3).val := by
-  unfold code; have h0 := (r 0).isLt; have h1 := (r 1).isLt; have h2 := (r 2).isLt; have h3 := (r 3).isLt; have h4 := (r 4).isLt; have h5 := (r 5).isLt; omega
+  unfold code; obtain ⟨h0, h1, h2, h3, h4, h5⟩ := bounds r; omega
 
 lemma dig4 (r : Row) : code r / 4 % 4 = (r 4).val := by
-  unfold code; have h0 := (r 0).isLt; have h1 := (r 1).isLt; have h2 := (r 2).isLt; have h3 := (r 3).isLt; have h4 := (r 4).isLt; have h5 := (r 5).isLt; omega
+  unfold code; obtain ⟨h0, h1, h2, h3, h4, h5⟩ := bounds r; omega
 
 lemma dig5 (r : Row) : code r % 4 = (r 5).val := by
-  unfold code; have h0 := (r 0).isLt; have h1 := (r 1).isLt; have h2 := (r 2).isLt; have h3 := (r 3).isLt; have h4 := (r 4).isLt; have h5 := (r 5).isLt; omega
+  unfold code; obtain ⟨h0, h1, h2, h3, h4, h5⟩ := bounds r; omega
 
 /-- Level 5 of the transfer: the entry x below r5, next to the previous entry p. -/
 def N5 (g : ℕ → ℕ) (r4 r5 : ℕ) (p acc : ℕ) : ℕ :=
@@ -281,62 +284,28 @@ lemma W0f : W 0 = t0 := by
   exact W_zero r
 
 /-- The table step W(1) = T W(0) at the row with code c. -/
-def stepB1 (c : ℕ) : Bool := Tn tab0 (c / 1024 % 4) (c / 256 % 4) (c / 64 % 4) (c / 16 % 4) (c / 4 % 4) (c % 4) == tab1 c
+def TD (g : ℕ → ℕ) (c : ℕ) : ℕ := Tn g (c / 1024 % 4) (c / 256 % 4) (c / 64 % 4) (c / 16 % 4) (c / 4 % 4) (c % 4)
+
+def stepB1 (c : ℕ) : Bool := TD tab0 c == tab1 c
 
 /-- The table step W(2) = T W(1) at the row with code c. -/
-def stepB2 (c : ℕ) : Bool := Tn tab1 (c / 1024 % 4) (c / 256 % 4) (c / 64 % 4) (c / 16 % 4) (c / 4 % 4) (c % 4) == tab2 c
+def stepB2 (c : ℕ) : Bool := TD tab1 c == tab2 c
 
 /-- The relation on the tables, at the row with code c. -/
-def relB (c : ℕ) : Bool := Tn tab2 (c / 1024 % 4) (c / 256 % 4) (c / 64 % 4) (c / 16 % 4) (c / 4 % 4) (c % 4) + 14 * tab1 c == 7 * tab2 c + 8 * tab0 c
+def relB (c : ℕ) : Bool := TD tab2 c + 14 * tab1 c == 7 * tab2 c + 8 * tab0 c
 
 /-- Every check on the row with code c: the table steps and the relation. -/
 def rowB (c : ℕ) : Bool := stepB1 c && stepB2 c && relB c
 
-lemma chunk0_ok : (List.range' 0 682).all rowB = true := by
-  decide +kernel
-
-lemma chunk1_ok : (List.range' 682 683).all rowB = true := by
-  decide +kernel
-
-lemma chunk2_ok : (List.range' 1365 683).all rowB = true := by
-  decide +kernel
-
-lemma chunk3_ok : (List.range' 2048 682).all rowB = true := by
-  decide +kernel
-
-lemma chunk4_ok : (List.range' 2730 683).all rowB = true := by
-  decide +kernel
-
-lemma chunk5_ok : (List.range' 3413 683).all rowB = true := by
+lemma chunks_ok : (List.range 4096).all rowB = true := by
   decide +kernel
 
 /-- The totals of the tables. -/
-def allB : Bool := (Ts tab0 == 4096) && (Ts tab1 == 4480) && (Ts tab2 == 5272)
-
-lemma all_ok : allB = true := by
-  decide +kernel
-
 lemma all_parts : True ∧ (Ts tab0 == 4096) = true ∧ (Ts tab1 == 4480) = true ∧ (Ts tab2 == 5272) = true := by
-  have h := all_ok
-  unfold allB at h
-  simp only [Bool.and_eq_true] at h
-  exact ⟨trivial, h.1.1, h.1.2, h.2⟩
+  refine ⟨trivial, ?_, ?_, ?_⟩ <;> decide +kernel
 
 lemma row_ok (c : ℕ) (hc : c < 4096) : stepB1 c = true ∧ stepB2 c = true ∧ relB c = true := by
-  have h : rowB c = true := by
-    by_cases h0 : c < 682
-    · exact List.all_eq_true.mp chunk0_ok c (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
-    by_cases h1 : c < 1365
-    · exact List.all_eq_true.mp chunk1_ok c (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
-    by_cases h2 : c < 2048
-    · exact List.all_eq_true.mp chunk2_ok c (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
-    by_cases h3 : c < 2730
-    · exact List.all_eq_true.mp chunk3_ok c (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
-    by_cases h4 : c < 3413
-    · exact List.all_eq_true.mp chunk4_ok c (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
-    by_cases h5 : c < 4096
-    · exact List.all_eq_true.mp chunk5_ok c (List.mem_range'_1.mpr ⟨by omega, by omega⟩)
-    omega
+  have h : rowB c = true := List.all_eq_true.mp chunks_ok c (List.mem_range.mpr hc)
   unfold rowB at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
@@ -347,7 +316,7 @@ lemma W1f : W 1 = t1 := by
   simp only [W0f, t0]
   rw [bridge]
   have h := (row_ok (code r) (code_lt r)).1
-  unfold stepB1 at h
+  unfold stepB1 TD at h
   rw [dig0 r, dig1 r, dig2 r, dig3 r, dig4 r, dig5 r] at h
   exact beq_iff_eq.mp h
 
@@ -357,13 +326,13 @@ lemma W2f : W 2 = t2 := by
   simp only [W1f, t1]
   rw [bridge]
   have h := (row_ok (code r) (code_lt r)).2.1
-  unfold stepB2 at h
+  unfold stepB2 TD at h
   rw [dig0 r, dig1 r, dig2 r, dig3 r, dig4 r, dig5 r] at h
   exact beq_iff_eq.mp h
 
 lemma rel_at (r : Row) : Tn tab2 (r 0).val (r 1).val (r 2).val (r 3).val (r 4).val (r 5).val + 14 * tab1 (code r) = 7 * tab2 (code r) + 8 * tab0 (code r) := by
   have h := (row_ok (code r) (code_lt r)).2.2
-  unfold relB at h
+  unfold relB TD at h
   rw [dig0 r, dig1 r, dig2 r, dig3 r, dig4 r, dig5 r] at h
   exact beq_iff_eq.mp h
 
