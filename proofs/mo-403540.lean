@@ -7,72 +7,44 @@ theorem OMA.solution : type_of% @OMA.S_mo_403540.main := by
   have hq2 : q * q = q := hq.isIdempotentElem.eq
   have hps : star p = p := hp.isSelfAdjoint.star_eq
   have hqs : star q = q := hq.isSelfAdjoint.star_eq
+  have assoc (a b c d : A) : a * b * (c * d) = a * (b * c) * d := by
+    simp only [mul_assoc]
+  have hs : star (1 - p) = 1 - p := by rw [star_sub, star_one, hps]
+  have hi : (1 - p) * (1 - p) = 1 - p := by
+    rw [sub_mul, one_mul, mul_sub, mul_one, hp2, sub_self, sub_zero]
   constructor
   · rintro ⟨u, hu, huq⟩
-    have h1 : star u * u = 1 := Unitary.star_mul_self_of_mem hu
-    have h2 : u * star u = 1 := Unitary.mul_star_self_of_mem hu
+    have h1 := Unitary.star_mul_self_of_mem hu
+    have h2 := Unitary.mul_star_self_of_mem hu
     refine ⟨⟨u * p, ?_, ?_⟩, ⟨u * (1 - p), ?_, ?_⟩⟩
-    · rw [star_mul, hps]
-      calc p * star u * (u * p) = p * (star u * u) * p := by noncomm_ring
-        _ = p := by rw [h1, mul_one, hp2]
-    · rw [star_mul, hps]
-      calc u * p * (p * star u) = u * (p * p) * star u := by noncomm_ring
-        _ = q := by rw [hp2, huq]
-    · rw [star_mul, star_sub, star_one, hps]
-      calc (1 - p) * star u * (u * (1 - p)) = (1 - p) * (star u * u) * (1 - p) := by noncomm_ring
-        _ = 1 - p := by rw [h1, mul_one, sub_mul, mul_sub, mul_sub, one_mul, mul_one, one_mul, hp2]; abel
-    · rw [star_mul, star_sub, star_one, hps]
-      calc u * (1 - p) * ((1 - p) * star u) = u * star u - u * p * star u
-            - u * p * star u + u * (p * p) * star u := by noncomm_ring
-        _ = 1 - q := by rw [hp2, h2, huq]; noncomm_ring
+    · rw [star_mul, hps, assoc, h1, mul_one, hp2]
+    · rw [star_mul, hps, assoc, hp2, huq]
+    · rw [star_mul, hs, assoc, h1, mul_one, hi]
+    · rw [star_mul, hs, assoc, hi, mul_sub, mul_one, sub_mul, h2, huq]
   · rintro ⟨⟨v, hvv, hvv'⟩, ⟨w, hww, hww'⟩⟩
-    have hv1 : v * (1 - p) = 0 := by
-      rw [← CStarRing.star_mul_self_eq_zero_iff, star_mul, star_sub, star_one, hps]
-      calc (1 - p) * star v * (v * (1 - p)) = (1 - p) * (star v * v) * (1 - p) := by noncomm_ring
-        _ = 0 := by rw [hvv]; simp only [sub_mul, mul_sub, one_mul, mul_one, hp2, sub_self, zero_mul, mul_zero, sub_zero]
-    have hv2 : (1 - q) * v = 0 := by
-      rw [← CStarRing.mul_star_self_eq_zero_iff, star_mul, star_sub, star_one, hqs]
-      calc (1 - q) * v * (star v * (1 - q)) = (1 - q) * (v * star v) * (1 - q) := by noncomm_ring
-        _ = 0 := by rw [hvv']; simp only [sub_mul, mul_sub, one_mul, mul_one, hq2, sub_self, zero_mul, mul_zero, sub_zero]
-    have hw1 : w * p = 0 := by
-      rw [← CStarRing.star_mul_self_eq_zero_iff, star_mul, hps]
-      calc p * star w * (w * p) = p * (star w * w) * p := by noncomm_ring
-        _ = 0 := by rw [hww]; simp only [sub_mul, mul_sub, one_mul, mul_one, hp2, sub_self, zero_mul, mul_zero, sub_zero]
-    have hw2 : q * w = 0 := by
-      rw [← CStarRing.mul_star_self_eq_zero_iff, star_mul, hqs]
-      calc q * w * (star w * q) = q * (w * star w) * q := by noncomm_ring
-        _ = 0 := by rw [hww']; simp only [sub_mul, mul_sub, one_mul, mul_one, hq2, sub_self, zero_mul, mul_zero, sub_zero]
-    have hvp : v * p = v := by
-      have := hv1; rw [mul_sub, mul_one, sub_eq_zero] at this; exact this.symm
-    have hqv : q * v = v := by
-      have := hv2; rw [sub_mul, one_mul, sub_eq_zero] at this; exact this.symm
-    -- cross terms
+    have right {x e : A} (he : star e = e) (h : e * (star x * x) = 0) : x * e = 0 := by
+      rw [← CStarRing.star_mul_self_eq_zero_iff, star_mul, he, assoc, h, zero_mul]
+    have left {x e : A} (he : star e = e) (h : e * (x * star x) = 0) : e * x = 0 := by
+      rw [← CStarRing.mul_star_self_eq_zero_iff, star_mul, he, assoc, h, zero_mul]
+    have hv1 : v * (1 - p) = 0 := right hs (by rw [hvv, sub_mul, one_mul, hp2, sub_self])
+    have hv2 : (1 - q) * v = 0 := left (by rw [star_sub, star_one, hqs])
+      (by rw [hvv', sub_mul, one_mul, hq2, sub_self])
+    have hw1 : w * p = 0 := right hps (by rw [hww, mul_sub, mul_one, hp2, sub_self])
+    have hw2 : q * w = 0 := left hqs (by rw [hww', mul_sub, mul_one, hq2, sub_self])
+    have hvp : v * p = v := (sub_eq_zero.mp (by simpa only [mul_sub, mul_one] using hv1)).symm
+    have hqv : q * v = v := (sub_eq_zero.mp (by simpa only [sub_mul, one_mul] using hv2)).symm
     have c1 : star v * w = 0 := by
       calc star v * w = star (q * v) * w := by rw [hqv]
-        _ = star v * (q * w) := by rw [star_mul, hqs, mul_assoc]
-        _ = 0 := by rw [hw2, mul_zero]
-    have c2 : star w * v = 0 := by
-      calc star w * v = star w * (q * v) := by rw [hqv]
-        _ = star (q * w) * v := by rw [star_mul, hqs, mul_assoc]
-        _ = 0 := by rw [hw2, star_zero, zero_mul]
+        _ = 0 := by simp [star_mul, hqs, mul_assoc, hw2]
+    have c2 : star w * v = 0 := by simpa [star_mul] using congrArg star c1
     have c3 : v * star w = 0 := by
       calc v * star w = (v * p) * star w := by rw [hvp]
         _ = v * star (w * p) := by rw [star_mul, hps, mul_assoc]
         _ = 0 := by rw [hw1, star_zero, mul_zero]
-    have c4 : w * star v = 0 := by
-      calc w * star v = w * star (v * p) := by rw [hvp]
-        _ = (w * p) * star v := by rw [star_mul, hps, mul_assoc]
-        _ = 0 := by rw [hw1, zero_mul]
-    refine ⟨v + w, ?_, ?_⟩
-    · rw [Unitary.mem_iff]
-      constructor
-      · calc star (v + w) * (v + w) = star v * v + star v * w + star w * v + star w * w := by
-              rw [star_add]; noncomm_ring
-          _ = 1 := by rw [hvv, c1, c2, hww]; noncomm_ring
-      · calc (v + w) * star (v + w) = v * star v + v * star w + w * star v + w * star w := by
-              rw [star_add]; noncomm_ring
-          _ = 1 := by rw [hvv', c3, c4, hww']; noncomm_ring
-    · calc (v + w) * p * star (v + w)
-          = (v * p) * star v + (v * p) * star w + (w * p) * star v + (w * p) * star w := by
-            rw [star_add]; noncomm_ring
-        _ = q := by rw [hvp, hw1, hvv', c3]; noncomm_ring
+    have c4 : w * star v = 0 := by simpa [star_mul] using congrArg star c3
+    refine ⟨v + w, Unitary.mem_iff.mpr ⟨?_, ?_⟩, ?_⟩
+    · simp only [star_add, mul_add, add_mul, hvv, c1, c2, hww]
+      abel
+    · simp only [star_add, mul_add, add_mul, hvv', c3, c4, hww']
+      abel
+    · simp only [add_mul, mul_add, star_add, hvp, hw1, zero_mul, hvv', c3, add_zero, zero_add]
