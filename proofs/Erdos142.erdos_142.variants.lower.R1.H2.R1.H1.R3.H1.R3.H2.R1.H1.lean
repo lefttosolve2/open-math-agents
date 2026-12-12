@@ -462,7 +462,6 @@ theorem h1_graph : ∀ (p : ℕ) [Fact p.Prime] (f : ZMod p → ℝ) (η : ℝ) 
 
 end Char
 
-
 section Family
 
 /-- `(∑ A)^4 ≤ n^3 ∑ A^4` (Cauchy-Schwarz twice). New in this file. -/
