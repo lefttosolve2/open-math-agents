@@ -30,16 +30,11 @@ lemma rho_nat (n : ℕ) : rho (n : ℚ) = (n : ℚ) * (2 : ℚ) ^ (padicValNat 3
   rw [padicValRat.of_nat, zpow_natCast]
 
 lemma rho_two : rho 2 = 2 := by
-  have h := rho_nat 2
-  have h2 : padicValNat 3 2 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-  rw [h2] at h
-  simpa using h
+  simpa [padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)] using rho_nat 2
 
 lemma rho_three : rho 3 = 6 := by
   have h := rho_nat 3
-  have h2 : padicValNat 3 3 = 1 := padicValNat_self
-  rw [h2] at h
-  norm_num at h
+  norm_num [padicValNat_self] at h
   exact h
 
 lemma pp_of_nonpos {x : ℚ} (h : x ≤ 0) : pp x = 0 := max_eq_right h
@@ -59,17 +54,13 @@ lemma key (x y : ℚ) :
     simp
   · have h : mm x y = x * rho y := by
       simp [mm, pp_of_nonpos hx, pp_of_nonneg hy.le, nn_of_nonneg hy.le, nn_of_nonpos hx, rho_zero]
-    have h2 : x * rho y ≤ 0 := by
-      have := mul_nonneg (neg_nonneg.mpr hx) (rho_pos hy).le
-      linarith
+    have h2 : x * rho y ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hx (rho_pos hy).le
     rw [h, pp_of_nonpos h2, nn_of_nonpos h2, pp_of_nonpos hx, pp_of_nonneg hy.le,
       nn_of_nonneg hy.le, nn_of_nonpos hx, rho_zero]
     simp
   · have h : mm x y = rho x * y := by
       simp [mm, pp_of_nonpos hy, pp_of_nonneg hx.le, nn_of_nonneg hx.le, nn_of_nonpos hy, rho_zero]
-    have h2 : rho x * y ≤ 0 := by
-      have := mul_nonneg (rho_pos hx).le (neg_nonneg.mpr hy)
-      linarith
+    have h2 : rho x * y ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (rho_pos hx).le hy
     rw [h, pp_of_nonpos h2, nn_of_nonpos h2, pp_of_nonpos hy, pp_of_nonneg hx.le,
       nn_of_nonneg hx.le, nn_of_nonpos hy, rho_zero]
     simp
@@ -81,11 +72,9 @@ lemma key (x y : ℚ) :
     simp
 
 lemma mm_assoc (x y z : ℚ) : mm (mm x y) z = mm x (mm y z) := by
-  have h1 := key x y
-  have h2 := key y z
   show pp (mm x y) * pp z + (nn (mm x y) * rho (pp z) + rho (pp (mm x y)) * nn z) =
     pp x * pp (mm y z) + (nn x * rho (pp (mm y z)) + rho (pp x) * nn (mm y z))
-  rw [h1.1, h1.2, h2.1, h2.2, rho_mul, rho_mul]
+  rw [(key x y).1, (key x y).2, (key y z).1, (key y z).2, rho_mul, rho_mul]
   ring
 
 lemma mm_comm (x y : ℚ) : mm x y = mm y x := by
@@ -101,16 +90,12 @@ lemma mm_lt {x y z : ℚ} (hxy : x < y) (hz : 0 < z) : mm x z < mm y z := by
   rcases le_or_gt y 0 with hy | hy
   · have hx : x ≤ 0 := hxy.le.trans hy
     rw [pp_of_nonpos hx, pp_of_nonpos hy, nn_of_nonpos hx, nn_of_nonpos hy]
-    have := mul_lt_mul_of_pos_right hxy hr
-    linarith
+    linarith [mul_lt_mul_of_pos_right hxy hr]
   · rcases le_or_gt x 0 with hx | hx
     · rw [pp_of_nonpos hx, pp_of_nonneg hy.le, nn_of_nonpos hx, nn_of_nonneg hy.le]
-      have h1 := mul_nonneg (neg_nonneg.mpr hx) hr.le
-      have h2 := mul_pos hy hz
-      linarith
+      nlinarith
     · rw [pp_of_nonneg hx.le, pp_of_nonneg hy.le, nn_of_nonneg hx.le, nn_of_nonneg hy.le]
-      have := mul_lt_mul_of_pos_right hxy hz
-      linarith
+      linarith [mul_lt_mul_of_pos_right hxy hz]
 
 end OMA.Aux461904
 
@@ -130,10 +115,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_461904.main := by
     rw [mm_pos_right x two_pos, rho_two]
     have := pp_add_nn x
     linarith
-  · intro x
-    exact ⟨x / 2, by ring⟩
-  · intro x y z hxy hz
-    exact mm_lt hxy hz
+  · exact fun x => ⟨x / 2, by ring⟩
+  · exact fun _ _ _ => mm_lt
   · intro x
     have hd : (0 : ℚ) < (x.den : ℚ) := by exact_mod_cast x.den_pos
     have hxd : x * (x.den : ℚ) = (x.num : ℚ) := Rat.mul_den_eq_num x
@@ -147,10 +130,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_461904.main := by
       obtain ⟨c, hc⟩ := Int.exists_eq_neg_ofNat hnum
       refine ⟨x.den, c * 2 ^ padicValNat 3 x.den, x.den_pos, Or.inr ?_⟩
       rw [mm_pos_right x hd, pp_of_nonpos hx.le, nn_of_nonpos hx.le, rho_nat]
-      have h3 : x * ((x.den : ℚ) * (2 : ℚ) ^ padicValNat 3 x.den) =
-          (x.num : ℚ) * (2 : ℚ) ^ padicValNat 3 x.den := by
-        rw [← mul_assoc, hxd]
-      rw [h3, hc]
+      rw [← mul_assoc, hxd, hc]
       push_cast
       ring
   · refine ⟨-1, ?_⟩
