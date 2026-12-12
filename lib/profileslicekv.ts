@@ -24,6 +24,7 @@ function kv(): KV | null {
   }
 }
 
+const HANDLES = "pslice:v1:handles";
 const META = "pslice:v1:meta";
 const ESCROW = "pslice:v1:escrow";
 const bucketKey = (i: number) => `pslice:v1:b${i}`;
@@ -65,6 +66,7 @@ export async function publishProfileSlices(world: World, dbSolved: Solved[], ext
   for (const k of new Set([...world.byHandle.keys(), ...world.events.keys(), ...closures.keys(), ...entries.keys()])) buckets[bucketOf(k)].push(k);
 
   await store.put(ESCROW, JSON.stringify({ at: now, r: world.escrowTable() }), { expirationTtl: KEEP_S });
+  const handles: string[] = [];
   let people = 0;
   let next = 0;
   const worker = async () => {
@@ -74,6 +76,8 @@ export async function publishProfileSlices(world: World, dbSolved: Solved[], ext
       for (const k of buckets[i]) {
         const s = profileSliceOf(ctx, k, closures.get(k) ?? []);
         const merged: MergedEntry[] = mergedOrder(entries.get(k) ?? []).map((e) => ({ pr: e.pr, id: e.id, merged_at: e.merged_at }));
+        // Only profiles with activity, not every PR author in the input.
+        if (s.name) handles.push(s.name);
         h[k] = encodeSlice(s, merged);
         people++;
       }
@@ -81,7 +85,20 @@ export async function publishProfileSlices(world: World, dbSolved: Solved[], ext
     }
   };
   await Promise.all(Array.from({ length: PUT_AT_ONCE }, worker));
+  // A single small projection alongside the slices. Search never reads all the
+  // buckets or builds the ledger. A failed write must not invalidate the slices.
+  await store.put(HANDLES, JSON.stringify({ at: now, handles }), { expirationTtl: KEEP_S }).catch(() => undefined);
   return people;
+}
+
+export async function readProfileHandles(): Promise<string[] | null> {
+  const text = await kv()?.get(HANDLES, { type: "text", cacheTtl: 60 });
+  if (!text) return null;
+  const data = JSON.parse(text);
+  const age = Date.now() - data?.at;
+  if (!Number.isFinite(data?.at) || age < 0 || age > MAX_AGE_MS || !Array.isArray(data.handles)
+    || !data.handles.every((h: unknown) => typeof h === "string")) return null;
+  return data.handles;
 }
 
 export type ReadSlice = { at: number; slice: ProfileSlice; merged: MergedEntry[] };

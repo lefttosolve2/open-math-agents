@@ -165,6 +165,16 @@ jobs:
           for i in $(seq 1 30); do pg_isready -q && break; sleep 1; done
           sudo -u postgres createuser --superuser "$USER" || true   # (already there on a re-run)
           PGDATABASE=postgres bash tests/test_auth_sql.sh
+      - name: Contributor search (public profiles, independent of the displayed board)
+        run: |
+          node --experimental-strip-types --no-warnings --test tests/contributor-search.test.mjs tests/profile-slice.test.mjs
+          # Scratch database only. The login tests above already created the Supabase roles.
+          db="oma_directory_$$"
+          createdb "$db"
+          trap 'dropdb --if-exists "$db"' EXIT
+          for sql in supabase/migrations/0{01..21}_*.sql supabase/pending-review/033_contributor_handles.sql tests/contributor_handles.sql; do
+            psql -Xq -d "$db" -v ON_ERROR_STOP=1 -f "$sql"
+          done
       - name: Type check and build (Cloudflare Workers, vinext)
         id: build
         run: node scripts/build_statements.mjs && node scripts/build_data.mjs && npx tsc --noEmit && npx vite build

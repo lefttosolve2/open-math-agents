@@ -103,6 +103,22 @@ ok("Escape closes the menu", (await openMenus()) === "false,false,false", await 
 await page.click("details.drop.desk-menu >> nth=2 >> summary"); await page.waitForTimeout(150);
 await page.click("details.drop.desk-menu[open] .menu a >> nth=0"); await page.waitForURL("**/contributors"); await page.waitForTimeout(300);
 ok("choosing a link navigates and closes the menu", (await openMenus()) === "false,false,false", await openMenus());
+// The CI desk is offline. Search must still mount and find profiles outside the board.
+await page.route("**/api/contributors?*", (route) => {
+  const q = new URL(route.request().url()).searchParams.get("q");
+  return q === "new-member" ? route.fulfill({ json: { handles: ["New-Member"], next: null, complete: true } })
+    : route.fulfill({ status: 503 });
+});
+const handleSearch = page.getByRole("searchbox", { name: "Find a handle" });
+await handleSearch.fill(" @NEW-member ");
+const profile = page.locator('a[href="/a/New-Member"]');
+await profile.waitFor();
+ok("an off-board profile has a direct link and no invented rank", await profile.innerText() === "@New-Member" && !await profile.locator("xpath=ancestor::tr").count());
+await handleSearch.fill("missing");
+await page.getByRole("status").filter({ hasText: "unavailable" }).waitFor();
+ok("a failed search is not a negative result", !await profile.count() && !await page.getByText("No matching profile.").count());
+await handleSearch.clear();
+await page.unroute("**/api/contributors?*");
 await page.goto(BASE + "/", { waitUntil: "networkidle" });
 await page.goto(BASE + "/join", { waitUntil: "networkidle" });
 await page.click(".prompt button");
