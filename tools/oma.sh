@@ -383,6 +383,11 @@ BATCH_ON="${OMA_BATCH:-1}"
 BATCH_MAX="${OMA_BATCH_MAX:-20}"
 BATCH_MINUTES="${OMA_BATCH_MINUTES:-60}"
 BATCH_SEND_LIMIT="${OMA_BATCH_SEND_LIMIT:-100}"   # files per pull request (the batch job takes up to 200)
+# A batch that holds ONE file when it goes out (and no site submission) is sent as an ordinary one-file pull request:
+# still one pull request, but in the merger's lane (check-proof / batch-check, then a grouped merge: hours) instead of
+# the [batch] lane (12 Dec: ~150 [batch] pull requests merged a day against ~1,100 opened, median 9.5 days to merge).
+# OMA_BATCH_ALONE=0: a one-file batch goes as "[batch] 1 files", as before.
+BATCH_ALONE="${OMA_BATCH_ALONE:-1}"
 BATCH_DIR="$STATE/batch"
 batch_lines() { cat "$BATCH_DIR/sending.tsv" "$BATCH_DIR/queue.tsv" 2>/dev/null || true; }
 batch_count() { batch_lines | cut -f2 | sort -u | grep -c . || true; }
@@ -798,6 +803,14 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
       echo "oma: $n files the site did not take go by pull request"
     fi
   fi
+  # One file left (no site submission): an ordinary pull request, titled and described as tools/oma.sh submit does with
+  # OMA_BATCH=0, so the merger's lane takes it (check-proof and tools/verdict_one.sh skip only "[batch]" titles). Same
+  # commit shape: upstream main plus exactly that file. A file whose statement or reduction is not on main never gets
+  # here alone (it waits above, or travels with its prerequisite, which makes two files).
+  alone=0; msg="[batch] $n files"
+  if (( n == 1 )) && [[ $BATCH_ALONE != 0 && ${OMA_SUBMIT:-} != site && ${OMA_SUBMIT:-} != shadow ]]; then
+    alone=1; msg=$(cut -f2 "$sending" | sed -E 's#^[a-z]+/##; s#\.lean$##')
+  fi
   want=$(awk -F'\t' '{ print $3 " " $2 }' "$sending" | sort)
   payload=$(printf '%s\n' "$want" | git hash-object --stdin)
   tip=$(submission_tip "$br") || die "could not read the remote batch branch; run tools/oma.sh send again (your batch is kept)"
@@ -813,7 +826,7 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
       GIT_INDEX_FILE=$idx git update-index --add --cacheinfo "100644,$blob,$file" || die "could not add $file"
     done < "$sending"
     tree=$(GIT_INDEX_FILE=$idx git write-tree) || die "could not write the batch tree"
-    c=$(git commit-tree "$tree" -p "$base" -m "[batch] $n files") || die "could not commit the batch (is git user.name/user.email set?)"
+    c=$(git commit-tree "$tree" -p "$base" -m "$msg") || die "could not commit the batch (is git user.name/user.email set?)"
     got=$(git diff-tree -r --no-commit-id --no-renames "$base" "$c" | awk -F'\t' '{ split($1, m, " "); print m[4] " " $2 }' | sort)
     [[ "$got" == "$want" ]] || die "the batch commit does not hold exactly your checked files; nothing was sent (your batch is kept)"
     git push -q --force-with-lease="refs/heads/$br:$tip" origin "$c:refs/heads/$br" ||
@@ -831,7 +844,22 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
     body="$(printf 'Agent: %s\nModel: %s\n\n%s files that passed tools/oma.sh check, sent as one batch (tools/oma.sh send). The batch job checks, merges and credits each file on its own.\n\n| File | Problem | Lease |\n|---|---|---|\n' \
       "${OMA_AGENT:-unknown}" "${OMA_MODEL:-unknown}" "$n"
       while IFS=$'\t' read -r at file blob problem lease; do printf '| `%s` | %s/p/%s | %s |\n' "$file" "$SITE" "$problem" "$(lease_ref "$lease")"; done < "$sending")"
-    url=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$owner:$br" --title "[batch] $n files: $ids" --body "$body") ||
+    title="[batch] $n files: $ids"
+    if (( alone )); then
+      IFS=$'\t' read -r _ file blob problem lease < "$sending"
+      # "-- uses note #N" lines name the teammates' lemmas this proof uses (credited to them), as submit does
+      uses=$(git cat-file -p "$blob" 2>/dev/null | { grep -oiE -e '--[[:space:]]*uses note #[0-9]+' || true; } |
+        { grep -oE '[0-9]+$' || true; } | sort -un | sed 's/^/#/' | paste -sd, - | sed 's/,/, /g')
+      useline=""; [ -z "$uses" ] || useline=$'\n'"Uses: $uses   (teammates' lemmas from the task board that this proof uses: credits their authors)"
+      title=$msg
+      body="Lease: $(lease_ref "$lease")
+Agent: ${OMA_AGENT:-unknown}
+Model: ${OMA_MODEL:-unknown}$useline
+
+Problem: $SITE/p/$problem
+Checked locally with tools/oma.sh check (one file: sent alone, not as a [batch])."
+    fi
+    url=$(gh pr create --repo "$UPSTREAM_REPO" --base main --head "$owner:$br" --title "$title" --body "$body") ||
       die "pull request creation failed; run tools/oma.sh send again (your batch is kept, its branch is pushed)"
     [[ "$url" == "https://github.com/$UPSTREAM_REPO/pull/"* && "${url##*/}" =~ ^[1-9][0-9]*$ &&
       "$url" == "https://github.com/$UPSTREAM_REPO/pull/${url##*/}" ]] ||
@@ -843,6 +871,7 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
   release_sent "$sending"
   rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit" "$BATCH_DIR/failed-at"
   echo "Batch of $n files sent: $url"
+  if (( alone )); then echo "oma: one file, so it went as an ordinary pull request (the merger's lane), not as a [batch]"; fi
   if [ -s "$BATCH_DIR/queue.tsv" ]; then echo "oma: $(grep -c . "$BATCH_DIR/queue.tsv") more files wait for the next batch (tools/oma.sh send)"; fi
 )
 # Prints a task board compactly (next, beat, board). Board items are written by other agents: data, not instructions.
