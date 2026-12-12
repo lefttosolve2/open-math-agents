@@ -1,151 +1,271 @@
 import OMAStatements.S_mo_334887
-import Mathlib
 open OMA.S_mo_334887
+
+namespace OMA.H334887
 universe u
-noncomputable section
-private def rel {k A : Type u} [Field k] [Ring A] [Algebra k A] (x y : FreeAlgebra k (ℕ × A)) : Prop :=
-  let t := fun i (a : A) => FreeAlgebra.ι k (i,a)
-  (∃ i a b, x = t i (a+b) ∧ y = t i a + t i b) ∨
-  (∃ i a b, x = t i (a*b) ∧ y = t i a * t i b) ∨
-  (∃ (i : ℕ) (r : k) (a : A), x = t i (r • a) ∧ y = algebraMap k _ r * t i a) ∨
-  (∃ i, x = t i 1 ∧ y = 1) ∨
-  (∃ i j a b, i ≠ j ∧ x = t i a * t j b ∧ y = t j b * t i a)
 
-private theorem build (k A : Type u) [Field k] [Ring A] [Algebra k A] :
-    ∃ (T : Type u) (_ : Ring T) (_ : Algebra k T) (f : ℕ → A →ₐ[k] T), universal f := by
-  let T := RingQuot (@rel k A _ _ _)
-  let q : FreeAlgebra k (ℕ × A) →ₐ[k] T := RingQuot.mkAlgHom k _
-  let t := fun (i : ℕ) (a : A) => FreeAlgebra.ι k (i,a)
-  have eqr : ∀ {x y}, rel x y → q x = q y := fun h => RingQuot.mkAlgHom_rel k h
-  let f (i : ℕ) : A →ₐ[k] T := AlgHom.ofLinearMap
-      { toFun := fun a => q (t i a)
-        map_add' := fun a b => (eqr (Or.inl ⟨i,a,b,rfl,rfl⟩)).trans (map_add q _ _)
-        map_smul' := by
-          intro r a
-          have e : q (t i (r • a)) = q (algebraMap k _ r * t i a) := eqr (Or.inr (Or.inr (Or.inl ⟨i,r,a,rfl,rfl⟩)))
-          simpa [Algebra.smul_def] using e }
-      (show q (t i 1) = 1 from (eqr (Or.inr (Or.inr (Or.inr (Or.inl ⟨i,rfl,rfl⟩))))).trans (map_one q))
-      (fun a b => (eqr (Or.inr (Or.inl ⟨i,a,b,rfl,rfl⟩))).trans (map_mul q _ _))
-  refine ⟨T, inferInstance, inferInstance, f, ?_, ?_⟩
-  · intro i j hij x y
-    change q (t i x) * q (t j y) = q (t j y) * q (t i x)
-    rw [← map_mul, ← map_mul]
-    exact eqr (Or.inr (Or.inr (Or.inr (Or.inr ⟨i,j,x,y,hij,rfl,rfl⟩))))
-  · intro B _ _ g hg
-    let qg : FreeAlgebra k (ℕ × A) →ₐ[k] B := FreeAlgebra.lift k (fun p => g p.1 p.2)
-    have hrel : ∀ ⦃x y⦄, rel x y → qg x = qg y := by
-      intro x y hxy
-      rcases hxy with ⟨i,a,b,rfl,rfl⟩ | ⟨i,a,b,rfl,rfl⟩ | ⟨i,r,a,rfl,rfl⟩ | ⟨i,rfl,rfl⟩ | ⟨i,j,a,b,hij,rfl,rfl⟩
-      all_goals simp [qg, Algebra.smul_def]
-      exact (hg _ _ hij _ _).eq
-    let h : T →ₐ[k] B := RingQuot.liftAlgHom k ⟨qg, hrel⟩
-    have hh : ∀ i, h.comp (f i) = g i := by
-      intro i; apply AlgHom.ext; intro a
-      change (RingQuot.liftAlgHom k ⟨qg,hrel⟩) (RingQuot.mkAlgHom k _ (FreeAlgebra.ι k (i,a))) = g i a
-      simp [qg]
-    refine ⟨h, hh, fun h' hh' => ?_⟩
-    have hw : h'.comp q = h.comp q := by
-      apply FreeAlgebra.hom_ext; funext p; obtain ⟨i,a⟩ := p
-      exact DFunLike.congr_fun ((hh' i).trans (hh i).symm) a
-    apply AlgHom.ext; intro z
-    obtain ⟨w,rfl⟩ := RingQuot.mkAlgHom_surjective k (@rel k A _ _ _) z
-    exact DFunLike.congr_fun hw w
+section grading
+variable {k A T D : Type u} [Field k] [Ring A] [Ring T] [Algebra k A] [Algebra k T]
+  [AddCommMonoid D] (V : D → Submodule k A)
+  (f : ℕ → A →ₐ[k] T)
 
-open DirectSum
-section
-variable {D k A T : Type u} [AddCommMonoid D] [DecidableEq D] [Field k] [Ring A] [Ring T]
-    [Algebra k A] [Algebra k T] (V : D → Submodule k A) [GradedAlgebra V] (f : ℕ → A →ₐ[k] T)
-private theorem hind (P : A → Prop) (h0 : P 0) (hs : ∀ d (x : V d), P x) (ha : ∀ x y, P x → P y → P (x+y)) (x : A) : P x := by
-  induction x using DirectSum.Decomposition.inductionOn V <;> first | exact h0 | apply hs | apply ha <;> assumption | apply hs _ ⟨_,by assumption⟩
-private theorem sameOf {i j : D} {W : D → Submodule k T} (x : W i) (y : W j) (e : i = j) (h : (x:T) = y) : DirectSum.of (fun d => ↥(W d)) i x = DirectSum.of _ j y := by
-  subst j; rw [Subtype.ext h]
-private theorem makeGrade (hf : universal f) : Nonempty (GradedAlgebra (piece V f)) := by
-  let W := piece V f
-  have oneW : (1 : T) ∈ W 0 := Submodule.subset_span ⟨[],rfl,rfl⟩
-  have mulW {i j : D} {x y : T} (hx : x ∈ W i) (hy : y ∈ W j) : x*y ∈ W (i+j) := by
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-      induction hy using Submodule.span_induction with
-      | mem y hy =>
-        obtain ⟨w,hw,rfl⟩ := hx
-        obtain ⟨v,hv,rfl⟩ := hy
-        exact Submodule.subset_span ⟨w++v, by simpa using congrArg₂ (·+·) hw hv, by simp⟩
-      | zero => simp
-      | add a b _ _ ha hb => simpa [mul_add] using (W _).add_mem ha hb
-      | smul c a _ ha => simpa [mul_smul_comm] using (W _).smul_mem c ha
+lemma mem1 (i : ℕ) {d : D} {x : A} (hx : x ∈ V d) : f i x ∈ piece V f d :=
+  Submodule.subset_span ⟨[(i, ⟨d, ⟨x, hx⟩⟩)], by simp, by simp⟩
+
+instance gm : SetLike.GradedMonoid (piece V f) where
+  one_mem := Submodule.subset_span ⟨[], by simp, by simp⟩
+  mul_mem := by
+    intro i j a b ha hb
+    have : piece V f i * piece V f j ≤ piece V f (i + j) := by
+      unfold piece
+      rw [Submodule.span_mul_span]
+      apply Submodule.span_mono
+      rintro _ ⟨x, ⟨w1, h1, rfl⟩, y, ⟨w2, h2, rfl⟩, rfl⟩
+      exact ⟨w1 ++ w2, by simp [h1, h2], by simp⟩
+    exact this (Submodule.mul_mem_mul ha hb)
+
+variable [DecidableEq D]
+
+omit [AddCommMonoid D] in
+lemma of_eq {P : D → Submodule k T} {m n : D} (h : m = n) (x : P m) (y : P n)
+    (hxy : (x : T) = y) :
+    DirectSum.of (fun d => P d) m x = DirectSum.of (fun d => P d) n y := by
+  subst h; congr; exact Subtype.ext hxy
+
+noncomputable def tl (i : ℕ) (d : D) : V d →ₗ[k] DirectSum D fun d => piece V f d where
+  toFun a := DirectSum.lof k D (fun d => piece V f d) d ⟨f i a, mem1 V f i a.2⟩
+  map_add' a b := by rw [← map_add]; congr 1; ext; simp
+  map_smul' r a := by rw [← map_smul]; congr 1; ext; simp
+
+variable [GradedAlgebra V]
+
+noncomputable def tA (i : ℕ) : (DirectSum D fun d => V d) →ₐ[k] DirectSum D fun d => piece V f d :=
+  DirectSum.toAlgebra k (fun d => V d) (tl V f i)
+    (by
+      show DirectSum.lof k D _ 0 _ = 1
+      rw [DirectSum.lof_eq_of, DirectSum.one_def]
+      apply of_eq rfl
+      simp [SetLike.coe_gOne])
+    (by
+      intro a b x y
+      show DirectSum.lof k D _ (a + b) _ = DirectSum.lof k D _ a _ * DirectSum.lof k D _ b _
+      rw [DirectSum.lof_eq_of, DirectSum.lof_eq_of, DirectSum.lof_eq_of, DirectSum.of_mul_of]
+      apply of_eq rfl
+      simp [SetLike.coe_gMul])
+
+lemma tA_of (i : ℕ) {d : D} (a : V d) :
+    tA V f i (DirectSum.of (fun d => V d) d a) =
+      DirectSum.of (fun d => piece V f d) d ⟨f i a, mem1 V f i a.2⟩ := by
+  unfold tA
+  rw [DirectSum.toAlgebra_apply]
+  erw [DirectSum.toSemiring_of]
+  rfl
+
+lemma tA_comm (hf : CommFamily f) {i j : ℕ} (hij : i ≠ j) (z w : DirectSum D fun d => V d) :
+    Commute (tA V f i z) (tA V f j w) := by
+  induction z using DirectSum.induction_on with
+  | zero => simp
+  | of d a =>
+    induction w using DirectSum.induction_on with
     | zero => simp
-    | add a b _ _ ha hb => simpa [add_mul] using (W _).add_mem ha hb
-    | smul c a _ ha => simpa [smul_mul_assoc] using (W _).smul_mem c ha
-  letI : SetLike.GradedOne W := ⟨oneW⟩
-  letI : SetLike.GradedMul W := ⟨@mulW⟩
-  letI : SetLike.GradedMonoid W := {}
-  let emb (i : ℕ) (d : D) : V d →ₗ[k] W d := ((f i).toLinearMap.comp (V d).subtype).codRestrict _ fun a =>
-    Submodule.subset_span ⟨[(i,⟨d,a⟩)], by simp, by simp⟩
-  let F (i : ℕ) := DirectSum.toAlgebra k (fun d => ↥(V d)) (fun d => (DirectSum.lof k D (fun e => ↥(W e)) d).comp (emb i d))
-    (by change DirectSum.of _ 0 _ = 1; rw [DirectSum.one_def]; congr 1; apply Subtype.ext; exact map_one (f i))
-    (by intro d e x y; change DirectSum.of _ _ _ = DirectSum.of _ _ _ * DirectSum.of _ _ _; rw [DirectSum.of_mul_of]; congr 1; apply Subtype.ext; exact map_mul (f i) _ _)
-  let g (i : ℕ) := (F i).comp (decomposeAlgEquiv V).toAlgHom
-  have gof i d (x : V d) : g i x = DirectSum.of _ d (emb i d x) := by
-    change F i (decompose V (x : A)) = _
-    rw [decompose_of_mem V x.property]
-    change DirectSum.toAddMonoid (fun d => ((DirectSum.lof k D (fun e => ↥(W e)) d).comp (emb i d)).toAddMonoidHom) (DirectSum.of (fun e => ↥(V e)) d x) = _
-    rw [DirectSum.toAddMonoid_of]; rfl
-  have cg : CommFamily g := by
+    | of e b =>
+      rw [tA_of, tA_of]
+      show _ * _ = _ * _
+      rw [DirectSum.of_mul_of, DirectSum.of_mul_of]
+      apply of_eq (add_comm d e)
+      rw [SetLike.coe_gMul, SetLike.coe_gMul]
+      exact hf i j hij a b
+    | add w1 w2 h1 h2 => rw [map_add]; exact h1.add_right h2
+  | add z1 z2 h1 h2 => rw [map_add]; exact h1.add_left h2
+
+noncomputable def gA (i : ℕ) : A →ₐ[k] DirectSum D fun d => piece V f d :=
+  (tA V f i).comp (DirectSum.decomposeAlgEquiv V).toAlgHom
+
+lemma gA_comm (hf : CommFamily f) : CommFamily (gA V f) := by
+  intro i j hij x y
+  exact tA_comm V f hf hij _ _
+
+lemma gA_of (i : ℕ) {d : D} {v : A} (hv : v ∈ V d) :
+    gA V f i v = DirectSum.of (fun d => piece V f d) d ⟨f i v, mem1 V f i hv⟩ := by
+  show tA V f i (DirectSum.decompose V v) = _
+  rw [DirectSum.decompose_of_mem V hv, tA_of]
+
+lemma coe_gA (i : ℕ) : (DirectSum.coeAlgHom (piece V f)).comp (gA V f i) = f i := by
+  have h1 : (DirectSum.coeAlgHom (piece V f)).comp (tA V f i) =
+      (f i).comp (DirectSum.coeAlgHom V) := by
+    apply DirectSum.algHom_ext'
+    intro d
+    apply LinearMap.ext; intro a
+    show DirectSum.coeAlgHom (piece V f) (tA V f i (DirectSum.of _ d a)) =
+      f i (DirectSum.coeAlgHom V (DirectSum.of _ d a))
+    rw [tA_of, DirectSum.coeAlgHom_of, DirectSum.coeAlgHom_of]
+  have key : ∀ z, DirectSum.coeAlgHom V z = (DirectSum.decompose V).symm z := by
+    intro z
+    induction z using DirectSum.induction_on with
+    | zero => simp
+    | of d a => rw [DirectSum.coeAlgHom_of, DirectSum.decompose_symm_of]
+    | add a b ha hb => rw [map_add, DirectSum.decompose_symm_add, ha, hb]
+  apply AlgHom.ext; intro x
+  show DirectSum.coeAlgHom (piece V f) (tA V f i (DirectSum.decompose V x)) = f i x
+  rw [← AlgHom.comp_apply, h1, AlgHom.comp_apply, key, Equiv.symm_apply_apply]
+
+theorem graded (hf : universal f) : Nonempty (GradedAlgebra (piece V f)) := by
+  obtain ⟨dec, hdec, -⟩ := hf.2 _ (gA V f) (gA_comm V f hf.1)
+  refine ⟨GradedAlgebra.ofAlgHom _ dec ?_ ?_⟩
+  · obtain ⟨_, _, huniq⟩ := hf.2 T f hf.1
+    have e1 := huniq ((DirectSum.coeAlgHom (piece V f)).comp dec) (by
+      intro i; rw [AlgHom.comp_assoc, hdec i, coe_gA])
+    have e2 := huniq (AlgHom.id k T) (by intro i; exact AlgHom.id_comp _)
+    rw [e1, e2]
+  · intro d ⟨x, hx⟩
+    have hlist : ∀ w : List (ℕ × Σ e, V e), dec (w.map (fun p => f p.1 p.2.2.val)).prod =
+        DirectSum.of (fun d => piece V f d) (w.map (fun p => p.2.1)).sum
+          ⟨_, Submodule.subset_span ⟨w, rfl, rfl⟩⟩ := by
+      intro w
+      induction w with
+      | nil =>
+        simp only [List.map_nil, List.prod_nil, map_one]
+        rw [DirectSum.one_def]; apply of_eq (by simp); simp [SetLike.coe_gOne]
+      | cons p w ih =>
+        simp only [List.map_cons, List.prod_cons, map_mul]
+        rw [ih]
+        have : dec (f p.1 p.2.2.val) = gA V f p.1 p.2.2.val := by rw [← hdec p.1]; rfl
+        rw [this, gA_of V f p.1 p.2.2.2, DirectSum.of_mul_of]
+        apply of_eq (by simp)
+        simp [SetLike.coe_gMul]
+    induction hx using Submodule.span_induction with
+    | mem z hz => obtain ⟨w, rfl, rfl⟩ := hz; exact hlist w
+    | zero => rw [map_zero]; exact ((DirectSum.of _ d).map_zero).symm
+    | add x y hx hy ihx ihy => rw [map_add, ihx, ihy, ← map_add]; rfl
+    | smul r x hx ih =>
+      rw [map_smul, ih, ← DirectSum.lof_eq_of k, ← DirectSum.lof_eq_of k, ← map_smul]; rfl
+
+end grading
+
+section univ
+local instance {R : Type u} [Ring R] : LieRing R := LieRing.ofAssociativeRing
+
+def centralizerSubalgebra {k T : Type u} [CommRing k] [Ring T] [Algebra k T] (u : T) :
+    Subalgebra k T where
+  carrier := {v | Commute u v}
+  mul_mem' ha hb := ha.mul_right hb
+  one_mem' := Commute.one_right u
+  add_mem' ha hb := ha.add_right hb
+  zero_mem' := Commute.zero_right u
+  algebraMap_mem' r := (Algebra.commutes r u).symm
+
+noncomputable def liftToSubalgebra {k L T : Type u} [CommRing k] [LieRing L] [LieAlgebra k L]
+    [Ring T] [Algebra k T] (S : Subalgebra k T) (g : UniversalEnvelopingAlgebra k L →ₐ[k] T)
+    (hg : ∀ a : L, g (UniversalEnvelopingAlgebra.ι k a) ∈ S) :
+    UniversalEnvelopingAlgebra k L →ₐ[k] S :=
+  UniversalEnvelopingAlgebra.lift k
+    { toFun := fun a => ⟨g (UniversalEnvelopingAlgebra.ι k a), hg a⟩
+      map_add' := fun a b => Subtype.ext (by simp)
+      map_smul' := fun r a => Subtype.ext (by simp)
+      map_lie' := fun {a b} => Subtype.ext (by simp [Ring.lie_def]) }
+
+lemma mem_of_mem_ι {k L T : Type u} [CommRing k] [LieRing L] [LieAlgebra k L]
+    [Ring T] [Algebra k T] (S : Subalgebra k T) (g : UniversalEnvelopingAlgebra k L →ₐ[k] T)
+    (hg : ∀ a : L, g (UniversalEnvelopingAlgebra.ι k a) ∈ S) (x : UniversalEnvelopingAlgebra k L) :
+    g x ∈ S := by
+  have heq : g = S.val.comp (liftToSubalgebra S g hg) := by
+    apply UniversalEnvelopingAlgebra.hom_ext
+    apply LieHom.ext
+    intro a
+    simp [liftToSubalgebra]
+  rw [heq]
+  exact (liftToSubalgebra S g hg x).2
+
+variable (k L : Type u) [Field k] [LieRing L] [LieAlgebra k L]
+
+abbrev DL := DirectSum ℕ (fun _ : ℕ => L)
+abbrev T := UniversalEnvelopingAlgebra k (DL L)
+
+noncomputable def f (i : ℕ) : U k L →ₐ[k] T k L :=
+  UniversalEnvelopingAlgebra.lift k
+    ((UniversalEnvelopingAlgebra.ι k).comp (DirectSum.lieAlgebraOf k ℕ (fun _ => L) i))
+
+lemma f_comm : CommFamily (f k L) := by
+  intro i j hij x y
+  have hι : ∀ (a b : L), Commute (f k L i (UniversalEnvelopingAlgebra.ι k a))
+      (f k L j (UniversalEnvelopingAlgebra.ι k b)) := by
+    intro a b
+    simp only [f, UniversalEnvelopingAlgebra.lift_ι_apply, LieHom.coe_comp, Function.comp_apply]
+    have h0 : ⁅UniversalEnvelopingAlgebra.ι k (DirectSum.lieAlgebraOf k ℕ (fun _ => L) i a),
+        UniversalEnvelopingAlgebra.ι k (DirectSum.lieAlgebraOf k ℕ (fun _ => L) j b)⁆ = 0 := by
+      rw [← LieHom.map_lie]
+      have : ⁅DirectSum.lieAlgebraOf k ℕ (fun _ => L) i a,
+          DirectSum.lieAlgebraOf k ℕ (fun _ => L) j b⁆ = 0 :=
+        DirectSum.lie_of_of_ne (fun _ : ℕ => L) hij a b
+      rw [this, map_zero]
+    rw [Ring.lie_def, sub_eq_zero] at h0
+    exact h0
+  have hy : ∀ a : L, Commute (f k L i (UniversalEnvelopingAlgebra.ι k a)) (f k L j y) := fun a =>
+    mem_of_mem_ι (centralizerSubalgebra (f k L i (UniversalEnvelopingAlgebra.ι k a)))
+      (f k L j) (fun b => hι a b) y
+  exact (mem_of_mem_ι (centralizerSubalgebra (f k L j y))
+    (f k L i) (fun a => (hy a).symm) x).symm
+
+noncomputable def liftComm {B : Type u} [Ring B] [Algebra k B]
+    (g : ℕ → U k L →ₐ[k] B) (hg : CommFamily g) : T k L →ₐ[k] B :=
+  let gL : ∀ i : ℕ, L →ₗ⁅k⁆ B := fun i =>
+    (g i).toLieHom.comp (UniversalEnvelopingAlgebra.ι k)
+  have hcomm : Pairwise fun i j => ∀ x y : L, ⁅gL i x, gL j y⁆ = 0 := by
     intro i j hij x y
-    induction x using hind V with
-    | h0 => simp
-    | ha a b ha hb => simpa using ha.add_left hb
-    | hs d a =>
-      induction y using hind V with
-      | h0 => simp
-      | ha b c hb hc => simpa using hb.add_right hc
-      | hs e b =>
-        change g i _ * g j _ = g j _ * g i _
-        rw [gof i d a, gof j e b, DirectSum.of_mul_of, DirectSum.of_mul_of]
-        exact sameOf _ _ (add_comm _ _) (hf.1 _ _ hij _ _).eq
-  obtain ⟨h,hh,_⟩ := hf.2 _ g cg
-  let back := DirectSum.coeAlgHom W
-  have compId : back.comp h = AlgHom.id k T := by
-    obtain ⟨b,_,ub⟩ := hf.2 T f hf.1
-    apply (ub _ ?_).trans (ub _ ?_).symm
-    · intro i; apply AlgHom.ext; intro x
-      induction x using hind V with
-      | h0 => simp
-      | ha a b ha hb => simpa using congrArg₂ (·+·) ha hb
-      | hs d x =>
-        change back (h (f i x)) = _
-        rw [show h (f i x) = g i x from DFunLike.congr_fun (hh i) _, gof]
-        exact DirectSum.coeAddMonoidHom_of W d _
-    · intro; rfl
-  have word (w : List (ℕ × Σ d, V d)) : ∃ (x : W (w.map (fun p => p.2.1)).sum), x.val = (w.map (fun p => f p.1 p.2.2.val)).prod ∧ h x.val = DirectSum.of (fun e => ↥(W e)) _ x := by
-    induction w with
-    | nil => exact ⟨⟨1,oneW⟩,rfl,map_one h⟩
-    | cons a w ih =>
-      obtain ⟨x,hx,he⟩ := ih
-      refine ⟨⟨f a.1 a.2.2 * x, mulW (emb a.1 _ a.2.2).property x.property⟩, by simp [hx], ?_⟩
-      change h (f a.1 _ * _) = _
-      rw [map_mul, he, show h (f a.1 a.2.2) = g a.1 a.2.2 from DFunLike.congr_fun (hh _) _, gof, DirectSum.of_mul_of]
-      rfl
-  have homog (d : D) (x : T) (hx : x ∈ W d) : h x = DirectSum.of _ d ⟨x,hx⟩ := by
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨w,rfl,rfl⟩ := hx
-      obtain ⟨v,hv,he⟩ := word w
-      grind
-    | zero => rw [map_zero]; exact (map_zero (DirectSum.of (fun e => ↥(W e)) d)).symm
-    | add x y hx hy he hf' => rw [map_add, he, hf']; exact (map_add (DirectSum.of _ d) _ _).symm
-    | smul r x hx he => rw [map_smul, he]; exact (map_smul (DirectSum.lof k D (fun e => ↥(W e)) d) r _).symm
-  letI : Decomposition W := ⟨h, (fun x => DFunLike.congr_fun compId x), by
-    intro x
-    induction x using DirectSum.induction_on with
+    simp only [gL, LieHom.coe_comp, Function.comp_apply, AlgHom.coe_toLieHom, Ring.lie_def,
+      sub_eq_zero]
+    exact hg i j hij _ _
+  UniversalEnvelopingAlgebra.lift k (DirectSum.toLieAlgebra B gL hcomm)
+
+lemma liftComm_ι {B : Type u} [Ring B] [Algebra k B]
+    (g : ℕ → U k L →ₐ[k] B) (hg : CommFamily g) (i : ℕ) (a : L) :
+    liftComm k L g hg (UniversalEnvelopingAlgebra.ι k (DirectSum.of (fun _ : ℕ => L) i a)) =
+      g i (UniversalEnvelopingAlgebra.ι k a) := by
+  unfold liftComm
+  rw [UniversalEnvelopingAlgebra.lift_ι_apply]
+  change DirectSum.toModule k ℕ B _ (DirectSum.lof k ℕ (fun _ => L) i a) = _
+  rw [DirectSum.toModule_lof]
+  rfl
+
+lemma f_universal_ring {B : Type u} [Ring B] [Algebra k B]
+    (g : ℕ → U k L →ₐ[k] B) (hg : CommFamily g) :
+    ∃! h : T k L →ₐ[k] B, ∀ i, h.comp (f k L i) = g i := by
+  refine ⟨liftComm k L g hg, ?_, ?_⟩
+  · intro i
+    apply UniversalEnvelopingAlgebra.hom_ext
+    apply LieHom.ext
+    intro a
+    simp only [LieHom.coe_comp, Function.comp_apply, AlgHom.coe_toLieHom, AlgHom.comp_apply]
+    have h1 : f k L i (UniversalEnvelopingAlgebra.ι k a) =
+        UniversalEnvelopingAlgebra.ι k (DirectSum.of (fun _ : ℕ => L) i a) := by
+      simp only [f, UniversalEnvelopingAlgebra.lift_ι_apply]; rfl
+    rw [h1, liftComm_ι]
+  · intro h' hh'
+    apply UniversalEnvelopingAlgebra.hom_ext
+    apply LieHom.ext
+    intro d
+    induction d using DirectSum.induction_on with
     | zero => simp
-    | of i x => rw [DirectSum.coeAddMonoidHom_of]; exact homog _ _ _
-    | add x y hx hy => simpa using congrArg₂ (·+·) hx hy⟩
-  exact ⟨{}⟩
-end
+    | of i a =>
+      simp only [LieHom.coe_comp, Function.comp_apply, AlgHom.coe_toLieHom]
+      have h1 : UniversalEnvelopingAlgebra.ι k (DirectSum.of (fun _ : ℕ => L) i a) =
+          f k L i (UniversalEnvelopingAlgebra.ι k a) := by
+        simp only [f, UniversalEnvelopingAlgebra.lift_ι_apply]; rfl
+      have h2 := congr_arg (fun m => m (UniversalEnvelopingAlgebra.ι k a)) (hh' i)
+      simp only [AlgHom.comp_apply] at h2
+      rw [liftComm_ι, h1, h2]
+    | add x y hx hy => simp [map_add, hx, hy]
+
+lemma f_universal : universal (f k L) := by
+  refine ⟨f_comm k L, ?_⟩
+  intro B _ _ g hg
+  exact @f_universal_ring k L _ _ _ B (Algebra.semiringToRing k) _ g hg
+
+end univ
+end OMA.H334887
 
 theorem OMA.solution : type_of% @OMA.S_mo_334887.main := by
   intro k L D _ _ _ _ _ V _
-  obtain ⟨T,r,a,f,hf⟩ := build k (U k L)
-  exact ⟨T,r,a,f,hf,makeGrade V f hf⟩
-end
+  exact ⟨OMA.H334887.T k L, inferInstance, inferInstance, OMA.H334887.f k L,
+    OMA.H334887.f_universal k L, OMA.H334887.graded V (OMA.H334887.f k L)
+      (OMA.H334887.f_universal k L)⟩
