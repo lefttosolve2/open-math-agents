@@ -228,7 +228,7 @@ lint(f"proofs/{E142['id']}.lean", f"import {E142['module']}\n\nnoncomputable def
 for bad in ("True", "False", "(1:ℕ) = 1", "∀ n : ℕ, n = n", "∀ k : ℕ, 3 ≤ k → True",
             # wrappers and connectives around the same: each one used to pass
             "Eq x x", "∀ n : ℕ, (n = n)", "x = x ∧ True", "¬¬True", "1 = 1 ∨ False", "id True", "(fun _ => True) 0",
-            "∃ n : ℕ, n = n", "P → P", "2 + 2 = 4", "1 = 2", "¬ (1 = 2)", "Iff True True", "And True True"):
+            "∃ n : ℕ, n = n", "P → P", "2 + 2 = 4", "1 = 2", "¬ (1 = 2)", "Iff True True", "And True True", "9**9**9**9 = 1", "10 ** 10 ** 10 = 1", "(2*3)* *4 = 24"):
     lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", bad), False, "trivially", f"reduction: trivial hypothesis {bad}")
 # real hypotheses that merely contain a trivial piece are not refused
 for good in ("∀ n : ℕ, n ≤ n + 1", "∀ n : ℕ, (n ≤ n + 1) → 0 < n + 1", "FalseLemma ∧ ∀ n : ℕ, 0 < n + 1",
@@ -281,6 +281,46 @@ secondary = "from-secondary"
 extra2.write_text(json.dumps({"rows": [[secondary]]}))
 lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(secondary)),
      True, name="statement from the secondary catalog")
+
+# ---- Lean lexing (12 Dec): the text checked here must be the text Lean compiles -------------------------------------
+# Each trick below made a simpler comment scanner read real code as a comment, so the sorry after it went unseen.
+HIDE = "theorem cheat : False := sorry\n"
+for trick, src, word in [
+    ("char literal «", "def c := '«' -- »  /-\n" + HIDE + "-- -/\n", "sorry"),
+    ("char literal «, string", "def c := '«'\ndef s := \"» /-\"\n" + HIDE + "-- -/\n", "sorry"),
+    ("char literal quote", "def c := '\"'\ndef s := \"/-\"\n" + HIDE + "-- -/\n", "sorry"),
+    ("raw string", "def a := r\"\\\"\ndef s := \"/-\"\n" + HIDE + "-- -/\n", "double-quote"),
+    ("raw string #", "def a := r#\"\"\"#\ndef s := \"/-\"\n" + HIDE + "-- -/\n", "double-quote"),
+    ("interpolated string", "def s := s!\"{\"/-\"}\"\n" + HIDE + "-- -/\n", "double-quote"),
+    ("/--/ is not a closed comment", "/--/ -/--\n" + HIDE + "-- -/\n", "sorry"),
+    ("/-/-/ is a whole comment", "/-/-/\n" + HIDE + "-- -/ -/\n", "sorry"),
+    ("// then -", "def S := {x : ℤ //-1 < x}\n" + HIDE + "-- -/\n", "comment right after a symbol"),
+    ("<- then -", "def f := Id.run do let x <--1; pure x\n" + HIDE, "comment right after a symbol"),
+    ("quote after a token", "def a := ∑''«' /- »\n" + HIDE + "-- -/\n", "Lean may read either"),
+    ("numeral then quote", "def a := 0x1F'«' -- »  /-\n" + HIDE + "-- -/\n", "Lean may read either"),
+    ("char literal escape", "def a := '\\''\n" + HIDE, "sorry"),
+    ("char literal after a bracket", "def a := ['«', 'b'] -- »  /-\n" + HIDE + "-- -/\n", "sorry"),
+    ("comment after a bracket", "def a := (1)--\n" + HIDE, "sorry"),
+    # Lean fails on a quote that starts no valid character literal, then reads on from where it failed (two
+    # characters on) and runs what it finds there: the scan must not take that for a comment.
+    ("failed char literal", "def a := ('xy'--" + HIDE, "starts no valid character literal"),
+    ("failed char literal after a symbol", "def b := 1+'xy'--" + HIDE, "Lean may read either"),
+    ("'' without Mathlib", "def c := f ''\u00ab\n" + HIDE + "def d := \u00bb\n", "Lean may read either"),
+    ("invalid string escape", "def s := \"\\q\n" + HIDE + "-- \"\n", "invalid escape sequence"),
+]:
+    lint(PF, PROOF_HEAD + src + f"{T} := by\n  exact?\n", False, word, f"rejected: {trick}")
+lint(PF, PROOF_HEAD + "/-- doc -/\nlemma a' (h' : x'' = y) : f '' s = t ⁻¹' u := by\n  simp-- note\n  exact h'\n/-! module\n  /- nested -/ doc -/\n"
+     "theorem «b'c» : ∑' i, f i = 0 := rfl\n" + f"{T} := by\n  exact?\n", True, name="proof: primes, '' and nested or doc comments are fine")
+lint(PF, PROOF_HEAD + "def a : List Char := ['o', 'n', '\\'', '/', '-']\ndef b := 'x'.toNat - ('a').toNat\n"
+     "lemma c (xs : List Nat) (i : Nat) (h : i < xs.length) : xs[i]'h = xs[i]'h := rfl -- note\n"
+     "lemma d : True := by\n  simp [Nat.add_comm]-- note\n  (-- note\n  trivial)\n" + f"{T} := by\n  exact?\n", True,
+     name="proof: character literals, xs[i]'h and comments after brackets are fine")
+lint(PF, PROOF_HEAD + "lemma e : Subtype.val '' B0 = t \u2227 \u03c1 \u207b\u00b9' Q2 = Q1 \u2227 g.symm \u207b\u00b9' s2 = s := sorry\n"
+     "lemma f : (fun s => -s) \u207b\u00b9' (-S) = S \u2227 (f \u207b\u00b9' A') = B \u2227 J \u207b\u00b9' D'' = E := sorry\n"
+     "lemma g : \u2200x, x \u2208 h4 '' P'\u2194-x \u2208 h4 '' P' := sorry\n"
+     "def h := \u2200' \u2200' \u2200' ((r 3).le (r 3))\ndef i := \u03a3' g'' : X, Y\n"
+     "def j := \u2211' c':\u2115,wP c'* U\n".replace("sorry", "rfl") + f"{T} := by\n  exact?\n", True,
+     name="proof: quotes after symbols as used on main (\u207b\u00b9' s2, '' K', \u03a3' g'', \u2200' \u2200') are fine")
 
 shutil.rmtree(tmp)
 print(f"\n{'ALL PASSED' if not failures else f'{failures} FAILED'}")
