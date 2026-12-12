@@ -36,8 +36,6 @@ theorem lex_cons {m : ℕ} (x y : Fin (m + 1) → Fin 2) :
     have he : x 0 = y 0 := hp 0 (Fin.succ_pos p)
     exact ht he p (fun i hi => hp i.succ (Fin.succ_lt_succ_iff.mpr hi))
 
-theorem lex_zero (x y : Fin 0 → Fin 2) : LexLE x y := fun p => p.elim0
-
 /-- The indicator letter of the row pair (r, s). -/
 def ltr (r s : Row) : Ltr := fun j =>
   if blk (r j.castSucc) (r j.succ) (s j.castSucc) (s j.succ) then 1 else 0
@@ -63,7 +61,7 @@ instance (q : St) (b : Ltr) (q' : St) : Decidable (Trans q b q') := by
   unfold Trans; infer_instance
 
 theorem acc_zero (q : St) (B : Fin 0 → Ltr) : Acc 0 q B :=
-  ⟨fun _ => q.1, rfl, fun i => i.elim0, fun _ _ => lex_zero _ _, funext fun i => i.elim0⟩
+  ⟨fun _ => q.1, rfl, fun i => i.elim0, fun _ _ p => p.elim0, funext fun i => i.elim0⟩
 
 theorem acc_succ (m : ℕ) (q : St) (b : Ltr) (B : Fin m → Ltr) :
     Acc (m + 1) q (Fin.cons b B) ↔ ∃ q', Trans q b q' ∧ Acc m q' B := by
@@ -314,30 +312,9 @@ def imgT : List (List ℕ) :=
 
 def img (t c : ℕ) : ℕ := (imgT.getD t []).getD c 0
 
-theorem img_ok_00 : ∀ a2 a3 b0 b1 b2 c0 c1 c2 c3 : Fin 2, ∀ g0 g1 g2 h0 h1 h2 : Bool,
-    Trans (![(0 : Fin 2), (0 : Fin 2), a2, a3], ![g0, g1, g2]) ![b0, b1, b2] (![c0, c1, c2, c3], ![h0, h1, h2]) ↔ (img (enc (![(0 : Fin 2), (0 : Fin 2), a2, a3], ![g0, g1, g2])) (encB ![b0, b1, b2])).testBit (enc (![c0, c1, c2, c3], ![h0, h1, h2])) = true := by
-  decide +kernel
-
-theorem img_ok_01 : ∀ a2 a3 b0 b1 b2 c0 c1 c2 c3 : Fin 2, ∀ g0 g1 g2 h0 h1 h2 : Bool,
-    Trans (![(0 : Fin 2), (1 : Fin 2), a2, a3], ![g0, g1, g2]) ![b0, b1, b2] (![c0, c1, c2, c3], ![h0, h1, h2]) ↔ (img (enc (![(0 : Fin 2), (1 : Fin 2), a2, a3], ![g0, g1, g2])) (encB ![b0, b1, b2])).testBit (enc (![c0, c1, c2, c3], ![h0, h1, h2])) = true := by
-  decide +kernel
-
-theorem img_ok_10 : ∀ a2 a3 b0 b1 b2 c0 c1 c2 c3 : Fin 2, ∀ g0 g1 g2 h0 h1 h2 : Bool,
-    Trans (![(1 : Fin 2), (0 : Fin 2), a2, a3], ![g0, g1, g2]) ![b0, b1, b2] (![c0, c1, c2, c3], ![h0, h1, h2]) ↔ (img (enc (![(1 : Fin 2), (0 : Fin 2), a2, a3], ![g0, g1, g2])) (encB ![b0, b1, b2])).testBit (enc (![c0, c1, c2, c3], ![h0, h1, h2])) = true := by
-  decide +kernel
-
-theorem img_ok_11 : ∀ a2 a3 b0 b1 b2 c0 c1 c2 c3 : Fin 2, ∀ g0 g1 g2 h0 h1 h2 : Bool,
-    Trans (![(1 : Fin 2), (1 : Fin 2), a2, a3], ![g0, g1, g2]) ![b0, b1, b2] (![c0, c1, c2, c3], ![h0, h1, h2]) ↔ (img (enc (![(1 : Fin 2), (1 : Fin 2), a2, a3], ![g0, g1, g2])) (encB ![b0, b1, b2])).testBit (enc (![c0, c1, c2, c3], ![h0, h1, h2])) = true := by
-  decide +kernel
-
 theorem img_ok' : ∀ a0 a1 a2 a3 b0 b1 b2 c0 c1 c2 c3 : Fin 2, ∀ g0 g1 g2 h0 h1 h2 : Bool,
     Trans (![a0, a1, a2, a3], ![g0, g1, g2]) ![b0, b1, b2] (![c0, c1, c2, c3], ![h0, h1, h2]) ↔ (img (enc (![a0, a1, a2, a3], ![g0, g1, g2])) (encB ![b0, b1, b2])).testBit (enc (![c0, c1, c2, c3], ![h0, h1, h2])) = true := by
-  intro a0 a1 a2 a3 b0 b1 b2 c0 c1 c2 c3 g0 g1 g2 h0 h1 h2
-  fin_cases a0 <;> fin_cases a1
-  · exact img_ok_00 a2 a3 b0 b1 b2 c0 c1 c2 c3 g0 g1 g2 h0 h1 h2
-  · exact img_ok_01 a2 a3 b0 b1 b2 c0 c1 c2 c3 g0 g1 g2 h0 h1 h2
-  · exact img_ok_10 a2 a3 b0 b1 b2 c0 c1 c2 c3 g0 g1 g2 h0 h1 h2
-  · exact img_ok_11 a2 a3 b0 b1 b2 c0 c1 c2 c3 g0 g1 g2 h0 h1 h2
+  decide +kernel
 
 theorem img_ok (q : St) (b : Ltr) (q' : St) :
     Trans q b q' ↔ (img (enc q) (encB b)).testBit (enc q') = true := by
@@ -428,7 +405,7 @@ theorem sum_ltr (f : Ltr → ℕ) : ∑ b : Ltr, f b = ∑ b0 : Fin 2, ∑ b1 : 
 
 /-- The tables of cnt at the first levels. -/
 def tb : List (List ℕ) :=
-  [[1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [(List.replicate 142 1).set 4 0,
    [4, 4, 3, 4, 0, 4, 4, 3, 4, 3, 4, 2, 4, 2, 4, 4, 4, 4, 4, 4, 4, 3, 3, 4, 4, 2, 4, 4, 4, 4, 2, 2, 1, 4, 4, 4, 4, 4, 4, 3, 4, 4, 4, 4, 4, 3, 3, 4, 4, 2, 2, 4, 3, 2, 2, 3, 4, 2, 2, 1, 4, 4, 4, 2, 2, 4, 2, 1, 2, 1, 4, 4, 4, 4, 4, 4, 4, 2, 4, 4, 4, 4, 2, 2, 3, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 1, 4, 4, 4, 2, 2, 2, 2, 2, 1, 4, 4, 4, 2, 2, 2, 2, 4, 4, 3, 4, 4, 4, 4, 4, 2, 4, 4, 4, 4, 4, 4, 2, 1, 4, 4, 2, 3, 4, 4, 4, 4],
    [15, 15, 9, 14, 0, 16, 15, 9, 14, 9, 14, 8, 14, 3, 16, 15, 16, 14, 11, 11, 15, 9, 9, 14, 14, 3, 14, 16, 12, 9, 3, 3, 1, 16, 16, 11, 15, 15, 11, 7, 16, 16, 12, 12, 15, 6, 8, 12, 11, 4, 3, 11, 7, 4, 4, 9, 14, 3, 3, 1, 16, 12, 10, 4, 4, 9, 4, 2, 3, 1, 16, 12, 16, 11, 9, 12, 11, 4, 16, 16, 11, 11, 3, 4, 7, 4, 3, 16, 12, 16, 9, 10, 12, 12, 9, 12, 9, 16, 11, 6, 1, 9, 12, 9, 4, 3, 4, 3, 3, 1, 12, 10, 10, 4, 4, 4, 3, 12, 11, 7, 16, 12, 10, 10, 11, 3, 11, 9, 10, 12, 9, 11, 4, 1, 9, 10, 4, 7, 16, 11, 11, 11],
    [54, 54, 31, 48, 0, 52, 54, 31, 48, 31, 48, 21, 48, 4, 54, 48, 56, 41, 25, 26, 54, 31, 31, 48, 48, 4, 48, 54, 30, 19, 4, 4, 1, 56, 48, 26, 49, 45, 25, 14, 56, 47, 28, 29, 47, 11, 16, 28, 25, 7, 4, 26, 14, 7, 7, 31, 48, 4, 4, 1, 56, 30, 22, 7, 7, 19, 8, 3, 4, 1, 49, 29, 49, 26, 17, 28, 26, 7, 54, 48, 25, 25, 4, 7, 14, 7, 4, 47, 28, 49, 17, 20, 28, 28, 17, 29, 17, 49, 26, 11, 1, 17, 28, 17, 7, 4, 7, 4, 4, 1, 29, 22, 22, 8, 7, 8, 4, 29, 26, 14, 48, 28, 20, 20, 25, 4, 26, 17, 20, 28, 17, 26, 7, 1, 17, 22, 8, 14, 48, 25, 26, 25],
@@ -587,7 +564,6 @@ theorem val12 : a 12 = 214130 := by rw [a_cnt, CT12 0 (by norm_num)]; rfl
 
 theorem val13 : a 13 = 396492 := by rw [a_cnt, CT13 0 (by norm_num)]; rfl
 
-theorem val14 : a 14 = 706695 := by rw [a_cnt, CT14 0 (by norm_num)]; rfl
 
 theorem recurrence (n : ℕ) (hn : 13 < n) : (a n : ℤ) = 10 * a (n - 1) - 45 * a (n - 2) + 120 * a (n - 3) - 210 * a (n - 4) + 252 * a (n - 5) - 210 * a (n - 6) + 120 * a (n - 7) - 45 * a (n - 8) + 10 * a (n - 9) - a (n - 10) := by
   rcases Nat.lt_or_ge n 14 with h | h
@@ -615,7 +591,7 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
   · obtain ⟨q, rfl⟩ : ∃ q, n = q + 14 := ⟨n - 14, by omega⟩
     have hr := recurrence (q + 14) (by omega)
     simp only [show q + 14 - 1 = q + 13 by omega, show q + 14 - 2 = q + 12 by omega, show q + 14 - 3 = q + 11 by omega, show q + 14 - 4 = q + 10 by omega, show q + 14 - 5 = q + 9 by omega, show q + 14 - 6 = q + 8 by omega, show q + 14 - 7 = q + 7 by omega, show q + 14 - 8 = q + 6 by omega, show q + 14 - 9 = q + 5 by omega, show q + 14 - 10 = q + 4 by omega] at hr ⊢
-    simp only [show ¬ q + 14 = 0 by omega, show ¬ q + 13 = 0 by omega, show ¬ q + 12 = 0 by omega, show ¬ q + 11 = 0 by omega, show ¬ q + 10 = 0 by omega, show ¬ q + 9 = 0 by omega, show ¬ q + 8 = 0 by omega, show ¬ q + 7 = 0 by omega, show ¬ q + 6 = 0 by omega, show ¬ q + 5 = 0 by omega, show ¬ q + 4 = 0 by omega, show 1 ≤ q + 14 by omega, show 2 ≤ q + 14 by omega, show 3 ≤ q + 14 by omega, show 4 ≤ q + 14 by omega, show 5 ≤ q + 14 by omega, show 6 ≤ q + 14 by omega, show 7 ≤ q + 14 by omega, show 8 ≤ q + 14 by omega, show 9 ≤ q + 14 by omega, show 10 ≤ q + 14 by omega, show ¬ q + 14 = 0 by omega, show ¬ q + 14 = 1 by omega, show ¬ q + 14 = 2 by omega, show ¬ q + 14 = 3 by omega, show ¬ q + 14 = 4 by omega, show ¬ q + 14 = 5 by omega, show ¬ q + 14 = 6 by omega, show ¬ q + 14 = 7 by omega, show ¬ q + 14 = 8 by omega, show ¬ q + 14 = 9 by omega, show ¬ q + 14 = 10 by omega, show ¬ q + 14 = 11 by omega, show ¬ q + 14 = 12 by omega, show ¬ q + 14 = 13 by omega, if_true, if_false]
+    simp only [show ¬ q + 14 = 0 by omega, show ¬ q + 13 = 0 by omega, show ¬ q + 12 = 0 by omega, show ¬ q + 11 = 0 by omega, show ¬ q + 10 = 0 by omega, show ¬ q + 9 = 0 by omega, show ¬ q + 8 = 0 by omega, show ¬ q + 7 = 0 by omega, show ¬ q + 6 = 0 by omega, show ¬ q + 5 = 0 by omega, show ¬ q + 4 = 0 by omega, show 1 ≤ q + 14 by omega, show 2 ≤ q + 14 by omega, show 3 ≤ q + 14 by omega, show 4 ≤ q + 14 by omega, show 5 ≤ q + 14 by omega, show 6 ≤ q + 14 by omega, show 7 ≤ q + 14 by omega, show 8 ≤ q + 14 by omega, show 9 ≤ q + 14 by omega, show 10 ≤ q + 14 by omega, show ¬ q + 14 = 0 by omega, show ¬ q + 14 = 1 by omega, show ¬ q + 14 = 2 by omega, show ¬ q + 14 = 3 by omega, show ¬ q + 14 = 4 by omega, show ¬ q + 14 = 5 by omega, show ¬ q + 14 = 6 by omega, show ¬ q + 14 = 7 by omega, show ¬ q + 14 = 8 by omega, show ¬ q + 14 = 10 by omega, show ¬ q + 14 = 11 by omega, show ¬ q + 14 = 12 by omega, show ¬ q + 14 = 13 by omega, if_true, if_false]
     rw [hr]
     ring
 
