@@ -12,19 +12,6 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.NormNum
 
-/-!
-# Integrality of OEIS A099940
-
-A formalization of the known Leudesdorf consequence recorded in OEIS A099940.
-The prime factors of n are handled using coprime odd-power sums, Faulhaber's
-formula, von Staudt-Clausen and Euler's theorem. The other prime factors of
-phi(n) are handled by explicit totatives and finite-product divisibility.
-
-Statement formalization: @LAPRAI, PR32424. The OEIS question is due to Leroy
-Quet; Benoit Cloitre identified the classical consequence in2004. Full source
-credits and historical references are supplied in the PR description.
--/
-
 namespace TotativeIntegrality
 
 open Finset
@@ -34,13 +21,13 @@ abbrev PInt (p : ℕ) [Fact p.Prime] (x : ℚ) : Prop :=
 
 variable {p : ℕ} [Fact p.Prime]
 
-def pint_int (z : ℤ) : PInt p (z : ℚ) :=
+def q0 (z : ℤ) : PInt p (z : ℚ) :=
   Int.padicValuation_le_one p z
 
-def pint_mul {x y : ℚ} (hx : PInt p x) (hy : PInt p y) : PInt p (x*y) :=
+def q1 {x y : ℚ} (hx : PInt p x) (hy : PInt p y) : PInt p (x*y) :=
   ((Rat.padicValuation p).map_mul x y).trans_le (mul_le_one' hx hy)
 
-def pint_inv_nat {q : ℕ} (hq : ¬p ∣ q) : PInt p (q : ℚ)⁻¹ := by
+def q2 {q : ℕ} (hq : ¬p ∣ q) : PInt p (q : ℚ)⁻¹ := by
   have hq0 : q ≠ 0 := by
     intro h
     subst q
@@ -48,19 +35,19 @@ def pint_inv_nat {q : ℕ} (hq : ¬p ∣ q) : PInt p (q : ℚ)⁻¹ := by
   apply Rat.padicValuation_le_one_iff.mpr
   simpa only [Rat.inv_natCast_den,if_neg hq0] using hq
 
-def pint_prime_quotient {q : ℕ} (hq : q.Prime) : PInt p ((p : ℚ)/q) := by
+def q3 {q : ℕ} (hq : q.Prime) : PInt p ((p : ℚ)/q) := by
   by_cases he : p=q
   · subst q
     have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
     rw [div_self hp0]
-    exact pint_int 1
+    exact q0 1
   · have hn : ¬p ∣ q := by
       intro hd
       exact he ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) hq).mp hd)
     simpa only [Int.cast_natCast,div_eq_mul_inv] using
-      pint_mul (pint_int p) (pint_inv_nat hn)
+      q1 (q0 p) (q2 hn)
 
-def pint_prime_mul_bernoulli (k : ℕ) :
+def q4 (k : ℕ) :
     PInt p ((p : ℚ)*bernoulli (2*k)) := by
   let Q := (range (2*k+2)).filter (fun q=>q.Prime ∧ (q-1) ∣ 2*k)
   obtain ⟨z,hz⟩ := Bernoulli.vonStaudt_clausen k
@@ -68,20 +55,20 @@ def pint_prime_mul_bernoulli (k : ℕ) :
   have hs : PInt p (∑ q∈Q, (p : ℚ)/q) := by
     apply (Rat.padicValuation p).map_sum_le
     intro q hq
-    exact pint_prime_quotient (mem_filter.mp hq).2.1
+    exact q3 (mem_filter.mp hq).2.1
   have he : bernoulli (2*k)=(z : ℚ)-∑ q∈Q, (1 : ℚ)/q := by linarith
   rw [he,mul_sub]
   apply (Rat.padicValuation p).map_sub_le
-  · exact pint_mul (pint_int p) (pint_int z)
+  · exact q1 (q0 p) (q0 z)
   · simpa only [PInt,Finset.mul_sum,mul_one_div] using hs
 
-def pint_nat_mul_bernoulli {m : ℕ} (hm : p ∣ m) (k : ℕ) :
+def q5 {m : ℕ} (hm : p ∣ m) (k : ℕ) :
     PInt p ((m : ℚ)*bernoulli (2*k)) := by
   obtain ⟨d,rfl⟩ := hm
-  have h := pint_mul (pint_int d) (pint_prime_mul_bernoulli (p:=p) k)
+  have h := q1 (q0 d) (q4 (p:=p) k)
   simpa only [PInt,Int.cast_natCast,Nat.cast_mul,mul_assoc,mul_comm,mul_left_comm] using h
 
-def pint_div_nat_of_dvd {a b : ℕ} (hb : b ≠ 0)
+def q6 {a b : ℕ} (hb : b ≠ 0)
     (h : p ^ b.factorization p  ∣  a) : PInt p ((a : ℚ)/b) := by
   obtain ⟨c,hc⟩ := h
   have he : b = p ^ b.factorization p * ordCompl[p] b :=
@@ -92,49 +79,47 @@ def pint_div_nat_of_dvd {a b : ℕ} (hb : b ≠ 0)
     have hbQ : (b : ℚ)=(p : ℚ)^b.factorization p*((ordCompl[p] b : ℕ) : ℚ) := by exact_mod_cast he
     rw [haQ,hbQ,mul_div_mul_left _ _ (pow_ne_zero _ hp0)]
   rw [hmul,div_eq_mul_inv]
-  exact pint_mul (by simpa only [Int.cast_natCast] using pint_int (p:=p) c)
-    (pint_inv_nat (Nat.not_dvd_ordCompl (Fact.out : p.Prime) hb))
+  exact q1 (by simpa only [Int.cast_natCast] using q0 (p:=p) c)
+    (q2 (Nat.not_dvd_ordCompl (Fact.out : p.Prime) hb))
 
-def add_two_le_two_pow {k : ℕ} (hk : 2 ≤ k) : k+2 ≤ 2^k := by
+def q7 {k : ℕ} (hk : 2 ≤ k) : k+2 ≤ 2^k := by
   induction k,hk using Nat.le_induction with
   | base => norm_num
   | succ k hk ih =>
     rw [pow_succ]
     omega
 
-def factorization_le_sub_two {b : ℕ} (hb : 3 ≤ b) : b.factorization p  ≤  b-2 := by
+def q8 {b : ℕ} (hb : 3 ≤ b) : b.factorization p  ≤  b-2 := by
   by_cases hv : b.factorization p ≤ 1
   · omega
-  have he := add_two_le_two_pow (by omega : 2 ≤ b.factorization p)
+  have he := q7 (by omega : 2 ≤ b.factorization p)
   have hp := Nat.pow_le_pow_left (Fact.out : p.Prime).two_le (b.factorization p)
   have hd : p ^ b.factorization p ≤ b :=
     Nat.le_of_dvd (by omega) (Nat.ordProj_dvd b p)
   omega
 
-def pint_pow_div {n b : ℕ} (hn : p ∣ n) (hb : 3 ≤ b) :
+def q9 {n b : ℕ} (hn : p ∣ n) (hb : 3 ≤ b) :
     PInt p ((n : ℚ)^(b-2)/b) := by
   have h1 : p ^ b.factorization p  ∣  p^(b-2) :=
-    pow_dvd_pow p (factorization_le_sub_two (p:=p) hb)
+    pow_dvd_pow p (q8 (p:=p) hb)
   have h2 : p^(b-2) ∣ n^(b-2) := pow_dvd_pow_of_dvd hn _
-  simpa only [Nat.cast_pow] using pint_div_nat_of_dvd (p:=p) (by omega) (h1.trans h2)
+  simpa only [Nat.cast_pow] using q6 (p:=p) (by omega) (h1.trans h2)
 
-def pint_two_pow_div {n b : ℕ} (hn : p ∣ n) (hb : 2 ≤ b) :
+def qa {n b : ℕ} (hn : p ∣ n) (hb : 2 ≤ b) :
     PInt p (2*(n : ℚ)^(b-2)/b) := by
   by_cases he : b=2
   · subst b
     norm_num [PInt]
-  · have hp := pint_pow_div hn (by omega : 3 ≤ b)
-    simpa only [Int.cast_ofNat,mul_div_assoc] using pint_mul (pint_int 2) hp
-
+  · have hp := q9 hn (by omega : 3 ≤ b)
+    simpa only [Int.cast_ofNat,mul_div_assoc] using q1 (q0 2) hp
 
 end TotativeIntegrality
-
 
 namespace TotativePowerSums
 
 open Finset
 
-def prime_prod_dvd_iff {s : Finset ℕ} (hs : ∀q∈s, q.Prime) (x : ℕ) :
+def qb {s : Finset ℕ} (hs : ∀q∈s, q.Prime) (x : ℕ) :
     (∏q∈s,q) ∣ x ↔ ∀q∈s,q ∣ x := by
   constructor
   · intro h q hq
@@ -148,21 +133,21 @@ def prime_prod_dvd_iff {s : Finset ℕ} (hs : ∀q∈s, q.Prime) (x : ℕ) :
       exact hab ((Nat.prime_dvd_prime_iff_eq (hs a ha) (hs b hb)).mp hd)
     · exact h
 
-def prod_dvd_indicator {s : Finset ℕ} (hs : ∀q∈s,q.Prime) (x : ℕ) :
+def qc {s : Finset ℕ} (hs : ∀q∈s,q.Prime) (x : ℕ) :
     (∏q∈s, if q ∣ x then (1:ℚ) else 0) =
       if (∏q∈s,q) ∣ x then 1 else 0 := by
   by_cases h : (∏q∈s,q) ∣ x
   · rw [if_pos h]
     apply prod_eq_one
     intro q hq
-    exact if_pos ((prime_prod_dvd_iff hs x).mp h q hq)
+    exact if_pos ((qb hs x).mp h q hq)
   · rw [if_neg h]
-    have hn : ¬∀q∈s,q ∣ x := fun hh => h ((prime_prod_dvd_iff hs x).mpr hh)
+    have hn : ¬∀q∈s,q ∣ x := fun hh => h ((qb hs x).mpr hh)
     push Not at hn
     obtain ⟨q,hq,hqx⟩ := hn
     exact prod_eq_zero hq (if_neg hqx)
 
-def coprime_indicator {n : ℕ} (hn : n ≠ 0) (x : ℕ) :
+def qd {n : ℕ} (hn : n ≠ 0) (x : ℕ) :
     (if x.Coprime n then (1:ℚ) else 0) =
       ∏q∈n.primeFactors,(1-(if q ∣ x then (1:ℚ) else 0)) := by
   by_cases hc : x.Coprime n
@@ -181,18 +166,18 @@ def coprime_indicator {n : ℕ} (hn : n ≠ 0) (x : ℕ) :
     apply prod_eq_zero (Nat.mem_primeFactors.mpr ⟨hq,hqn,hn⟩)
     simp [hqx]
 
-def coprime_indicator_expansion {n : ℕ} (hn : n ≠ 0) (x : ℕ) :
+def qe {n : ℕ} (hn : n ≠ 0) (x : ℕ) :
     (if x.Coprime n then (1:ℚ) else 0) =
       ∑t∈n.primeFactors.powerset, (-1:ℚ)^t.card *
         (if (∏q∈t,q) ∣ x then 1 else 0) := by
-  rw [coprime_indicator hn x,Finset.prod_sub]
+  rw [qd hn x,Finset.prod_sub]
   simp only [prod_const_one,mul_one]
   apply sum_congr rfl
   intro t ht
-  rw [prod_dvd_indicator (fun q hq =>
+  rw [qc (fun q hq =>
     Nat.prime_of_mem_primeFactors (mem_powerset.mp ht hq))]
 
-def coprime_sum_expansion {n : ℕ} (hn : n ≠ 0) (f : ℕ→ℚ) :
+def qf {n : ℕ} (hn : n ≠ 0) (f : ℕ→ℚ) :
     (∑x∈range n with x.Coprime n,f x) =
       ∑t∈n.primeFactors.powerset, (-1:ℚ)^t.card *
         ∑x∈range n with (∏q∈t,q) ∣ x,f x := by
@@ -203,7 +188,7 @@ def coprime_sum_expansion {n : ℕ} (hn : n ≠ 0) (f : ℕ→ℚ) :
         (if (∏q∈t,q) ∣ x then 1 else 0)) := by
       apply sum_congr rfl
       intro x hx
-      rw [coprime_indicator_expansion hn x]
+      rw [qe hn x]
     _ = _ := by
       simp only [mul_sum]
       rw [sum_comm]
@@ -214,7 +199,7 @@ def coprime_sum_expansion {n : ℕ} (hn : n ≠ 0) (f : ℕ→ℚ) :
       intro x hx
       split_ifs <;> simp <;> ring
 
-def sum_dvd_range {n d : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (f : ℕ→ℚ) :
+def qg {n d : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (f : ℕ→ℚ) :
     (∑x∈range n with d ∣ x,f x) = ∑k∈range (n/d),f (d*k) := by
   apply sum_bij (fun x _=>x/d)
   · intro x hx
@@ -236,13 +221,13 @@ def sum_dvd_range {n d : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (f : ℕ→ℚ) :
   · intro x hx
     exact congrArg f (Nat.mul_div_cancel' (mem_filter.mp hx).2).symm
 
-def sum_dvd_range_pow {n d : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (r : ℕ) :
+def qh {n d : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (r : ℕ) :
     (∑x∈range n with d ∣ x,(x:ℚ)^r) =
       (d:ℚ)^r * ∑k∈range (n/d),(k:ℚ)^r := by
-  rw [sum_dvd_range hd hd0, mul_sum]
+  rw [qg hd hd0, mul_sum]
   simp only [Nat.cast_mul,mul_pow]
 
-def scaled_power_identity {n d r i : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (hi : i ≤ r) :
+def qi {n d r i : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (hi : i ≤ r) :
     (d:ℚ)^r * ((n/d:ℕ):ℚ)^(r+1-i) =
       (n:ℚ)^(r+1-i) * ((d:ℚ)^i/d) := by
   have hdQ : (d:ℚ) ≠ 0 := by exact_mod_cast hd0.ne'
@@ -263,20 +248,20 @@ def scaled_power_identity {n d r i : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (hi : i �
       rw [hcancel]
     _ = ((n:ℚ)^(r+1-i)*((d:ℚ)^i/d))*d := by field_simp
 
-def bernoulliFactor (s : Finset ℕ) (i : ℕ) : ℚ :=
+def qj (s : Finset ℕ) (i : ℕ) : ℚ :=
   ∏q∈s,(1-(q:ℚ)^i/q)
 
-def bernoulliFactor_expansion (s : Finset ℕ) (i : ℕ) :
-    bernoulliFactor s i = ∑t∈s.powerset,(-1:ℚ)^t.card *
+def qk (s : Finset ℕ) (i : ℕ) :
+    qj s i = ∑t∈s.powerset,(-1:ℚ)^t.card *
       (((∏q∈t,q:ℕ):ℚ)^i/((∏q∈t,q:ℕ):ℚ)) := by
-  rw [bernoulliFactor,Finset.prod_sub]
+  rw [qj,Finset.prod_sub]
   simp only [prod_const_one,mul_one,prod_div_distrib,prod_pow,Nat.cast_prod]
 
-def coprime_power_faulhaber {n : ℕ} (hn : n ≠ 0) (r : ℕ) :
+def ql {n : ℕ} (hn : n ≠ 0) (r : ℕ) :
     (∑x∈range n with x.Coprime n,(x:ℚ)^r) =
       ∑i∈range (r+1), bernoulli i * ((r+1).choose i) *
-        (n:ℚ)^(r+1-i)/(r+1) * bernoulliFactor n.primeFactors i := by
-  rw [coprime_sum_expansion hn]
+        (n:ℚ)^(r+1-i)/(r+1) * qj n.primeFactors i := by
+  rw [qf hn]
   calc
     _ = ∑t∈n.primeFactors.powerset,∑i∈range (r+1),(-1:ℚ)^t.card *
         (bernoulli i * ((r+1).choose i) *
@@ -289,10 +274,10 @@ def coprime_power_faulhaber {n : ℕ} (hn : n ≠ 0) (r : ℕ) :
         (prod_dvd_prod_of_subset t n.primeFactors id hs).trans (Nat.prod_primeFactors_dvd n)
       have hd0 : 0 < (∏q∈t,q) := prod_pos (fun q hq=>
         (Nat.prime_of_mem_primeFactors (hs hq)).pos)
-      rw [sum_dvd_range_pow hd hd0, sum_range_pow,mul_sum,mul_sum]
+      rw [qh hd hd0, sum_range_pow,mul_sum,mul_sum]
       apply sum_congr rfl
       intro i hi
-      have he := scaled_power_identity hd hd0 (by simpa only [mem_range,Nat.lt_succ_iff] using hi)
+      have he := qi hd hd0 (by simpa only [mem_range,Nat.lt_succ_iff] using hi)
       calc
         _ = (-1:ℚ)^t.card * (bernoulli i * ((r+1).choose i) *
           (((∏q∈t,q:ℕ):ℚ)^r * ((n/(∏q∈t,q):ℕ):ℚ)^(r+1-i))/(r+1)) := by ring
@@ -301,22 +286,22 @@ def coprime_power_faulhaber {n : ℕ} (hn : n ≠ 0) (r : ℕ) :
       rw [sum_comm]
       apply sum_congr rfl
       intro i hi
-      rw [bernoulliFactor_expansion,mul_sum]
+      rw [qk,mul_sum]
       apply sum_congr rfl
       intro t ht
       ring
 
-def integralFactor (n i : ℕ) : ℤ :=
+def qm (n i : ℕ) : ℤ :=
   ∏q∈n.primeFactors,-(q:ℤ)*(∑k∈range (i-1),(q:ℤ)^k)
 
-def bernoulliFactor_zero {n : ℕ} (hn : n ≠ 0) :
-    bernoulliFactor n.primeFactors 0=(n.totient:ℚ)/n := by
+def qn {n : ℕ} (hn : n ≠ 0) :
+    qj n.primeFactors 0=(n.totient:ℚ)/n := by
   have hnQ : (n:ℚ) ≠ 0 := by exact_mod_cast hn
-  rw [bernoulliFactor,Nat.totient_eq_mul_prod_factors]
+  rw [qj,Nat.totient_eq_mul_prod_factors]
   simp only [pow_zero,one_div]
   field_simp
 
-def local_factor_identity {q i : ℕ} (hq : q ≠ 0) (hi : 1  ≤  i) :
+def qo {q i : ℕ} (hq : q ≠ 0) (hi : 1  ≤  i) :
     (1-(q:ℚ)^i/q) = (1-1/(q:ℚ)) *
       ((-(q:ℤ)*(∑k∈range (i-1),(q:ℤ)^k):ℤ):ℚ) := by
   have hqQ : (q:ℚ) ≠ 0 := by exact_mod_cast hq
@@ -327,30 +312,29 @@ def local_factor_identity {q i : ℕ} (hq : q ≠ 0) (hi : 1  ≤  i) :
   field_simp
   ring
 
-def bernoulliFactor_positive {n i : ℕ} (hn : n ≠ 0) (hi : 1  ≤  i) :
-    bernoulliFactor n.primeFactors i = (n.totient:ℚ)/n * (integralFactor n i:ℚ) := by
-  rw [←bernoulliFactor_zero hn]
-  simp only [integralFactor,bernoulliFactor,pow_zero,
+def qp {n i : ℕ} (hn : n ≠ 0) (hi : 1  ≤  i) :
+    qj n.primeFactors i = (n.totient:ℚ)/n * (qm n i:ℚ) := by
+  rw [←qn hn]
+  simp only [qm,qj,pow_zero,
     Int.cast_prod,Int.cast_mul,Int.cast_neg,Int.cast_sum,Int.cast_pow,Int.cast_natCast,
     ←prod_mul_distrib]
   apply prod_congr rfl
   intro q hq
   simpa only [one_div,Int.cast_mul,Int.cast_neg,Int.cast_sum,Int.cast_pow,Int.cast_natCast]
-    using local_factor_identity (Nat.prime_of_mem_primeFactors hq).ne_zero hi
+    using qo (Nat.prime_of_mem_primeFactors hq).ne_zero hi
 
-def prime_dvd_integralFactor {p n i : ℕ} (hp : p.Prime) (hn : n ≠ 0) (hd : p ∣ n) :
-    (p:ℤ) ∣ integralFactor n i := by
+def qq {p n i : ℕ} (hp : p.Prime) (hn : n ≠ 0) (hd : p ∣ n) :
+    (p:ℤ) ∣ qm n i := by
   have hmem := Nat.mem_primeFactors.mpr ⟨hp,hd,hn⟩
   apply dvd_trans _ (dvd_prod_of_mem (fun q:ℕ=>-(q:ℤ)*(∑k∈range (i-1),(q:ℤ)^k)) hmem)
   simpa only [neg_mul] using (dvd_neg.mpr (dvd_mul_right (p:ℤ) (∑k∈range (i-1),(p:ℤ)^k)))
 
-def integralFactor_one {n : ℕ} (hn : 1 < n) : integralFactor n 1=0 := by
+def qr {n : ℕ} (hn : 1 < n) : qm n 1=0 := by
   have hne : n.primeFactors.Nonempty := Nat.nonempty_primeFactors.mpr hn
   obtain ⟨q,hq⟩ := hne
-  unfold integralFactor
+  unfold qm
   apply prod_eq_zero hq
   norm_num
-
 
 end TotativePowerSums
 
@@ -360,18 +344,18 @@ open Finset TotativePowerSums
 
 variable {p : ℕ} [Fact p.Prime]
 
-def pint_integer_mul_bernoulli {z : ℤ} (hz : (p:ℤ) ∣ z) (k : ℕ) :
+def qs {z : ℤ} (hz : (p:ℤ) ∣ z) (k : ℕ) :
     PInt p ((z:ℚ)*bernoulli (2*k)) := by
   obtain ⟨d,rfl⟩ := hz
-  have h := pint_mul (pint_int d) (pint_prime_mul_bernoulli (p:=p) k)
+  have h := q1 (q0 d) (q4 (p:=p) k)
   simpa only [PInt,Int.cast_natCast,Int.cast_mul,mul_assoc,mul_comm,mul_left_comm] using h
 
-def faulhaberTerm (n r i : ℕ) : ℚ :=
+def qt (n r i : ℕ) : ℚ :=
   bernoulli i * ((r+1).choose i) * (n:ℚ)^(r+1-i)/(r+1) *
-    bernoulliFactor n.primeFactors i
+    qj n.primeFactors i
 
-def normalized_leading {n r : ℕ} (hn : n ≠ 0) (hr : 1 ≤ r) :
-    2*faulhaberTerm n r 0/((n:ℚ)*n.totient) = 2*(n:ℚ)^(r-1)/(r+1) := by
+def qu {n r : ℕ} (hn : n ≠ 0) (hr : 1 ≤ r) :
+    2*qt n r 0/((n:ℚ)*n.totient) = 2*(n:ℚ)^(r-1)/(r+1) := by
   have hnQ : (n:ℚ) ≠ 0 := by exact_mod_cast hn
   have hφQ : (n.totient:ℚ) ≠ 0 := by
     exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hn)).ne'
@@ -380,16 +364,16 @@ def normalized_leading {n r : ℕ} (hn : n ≠ 0) (hr : 1 ≤ r) :
     rw [←pow_add]
     congr 1
     omega
-  simp only [faulhaberTerm,bernoulli_zero,Nat.choose_zero_right,Nat.cast_one,
+  simp only [qt,bernoulli_zero,Nat.choose_zero_right,Nat.cast_one,
     Nat.sub_zero,one_mul]
-  rw [bernoulliFactor_zero hn,hp]
+  rw [qn hn,hp]
   field_simp <;> ring
 
-def normalized_positive {n r i : ℕ} (hn : n ≠ 0) (hi : 1  ≤  i)
+def qv {n r i : ℕ} (hn : n ≠ 0) (hi : 1  ≤  i)
     (hj : 2 ≤ r+1-i) :
-    2*faulhaberTerm n r i/((n:ℚ)*n.totient) =
+    2*qt n r i/((n:ℚ)*n.totient) =
       (2*(n:ℚ)^(r+1-i-2)/(r+1-i:ℕ)) * (r.choose i) *
-        ((integralFactor n i:ℚ)*bernoulli i) := by
+        ((qm n i:ℚ)*bernoulli i) := by
   have hnQ : (n:ℚ) ≠ 0 := by exact_mod_cast hn
   have hφQ : (n.totient:ℚ) ≠ 0 := by
     exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hn)).ne'
@@ -406,54 +390,52 @@ def normalized_positive {n r i : ℕ} (hn : n ≠ 0) (hi : 1  ≤  i)
     omega
   calc
     _ = ((((r+1).choose i:ℕ):ℚ)/(r+1)) *
-        (2*bernoulli i*(n:ℚ)^(r+1-i)*bernoulliFactor n.primeFactors i /
-          ((n:ℚ)*n.totient)) := by unfold faulhaberTerm; ring
+        (2*bernoulli i*(n:ℚ)^(r+1-i)*qj n.primeFactors i /
+          ((n:ℚ)*n.totient)) := by unfold qt; ring
     _ = _ := by
-      rw [hc,hp,bernoulliFactor_positive hn hi]
+      rw [hc,hp,qp hn hi]
       field_simp <;> ring
 
-def odd_power_sum_integral {n r : ℕ} (hn : 1 < n) (hd : p ∣ n) (hr : Odd r) :
+def qw {n r : ℕ} (hn : 1 < n) (hd : p ∣ n) (hr : Odd r) :
     PInt p (2*(∑x∈range n with x.Coprime n,(x:ℚ)^r)/((n:ℚ)*n.totient)) := by
   have hn0 : n ≠ 0 := by omega
   obtain ⟨t,ht⟩ := hr
   have hr1 : 1 ≤ r := by omega
   have he : 2*(∑x∈range n with x.Coprime n,(x:ℚ)^r)/((n:ℚ)*n.totient) =
-      ∑i∈range (r+1),2*faulhaberTerm n r i/((n:ℚ)*n.totient) := by
-    rw [coprime_power_faulhaber hn0]
-    simp only [faulhaberTerm,mul_sum,sum_div]
+      ∑i∈range (r+1),2*qt n r i/((n:ℚ)*n.totient) := by
+    rw [ql hn0]
+    simp only [qt,mul_sum,sum_div]
   rw [he]
   apply (Rat.padicValuation p).map_sum_le
   intro i hi
   have hir : i ≤ r := by simpa only [mem_range,Nat.lt_succ_iff] using hi
   by_cases hi0 : i=0
   · subst i
-    rw [normalized_leading hn0 hr1]
+    rw [qu hn0 hr1]
     have he : r+1-2=r-1 := by omega
-    simpa only [he,PInt,Nat.cast_add,Nat.cast_one] using pint_two_pow_div hd (by omega : 2 ≤ r+1)
+    simpa only [he,PInt,Nat.cast_add,Nat.cast_one] using qa hd (by omega : 2 ≤ r+1)
   by_cases hi1 : i=1
   · subst i
-    simp only [faulhaberTerm,bernoulliFactor_positive hn0 (by omega : 1 ≤ 1),
-      integralFactor_one hn,Nat.cast_zero,Int.cast_zero,mul_zero,zero_div,PInt,map_zero]
+    simp only [qt,qp hn0 (by omega : 1 ≤ 1),
+      qr hn,Nat.cast_zero,Int.cast_zero,mul_zero,zero_div,PInt,map_zero]
     exact zero_le_one
   rcases Nat.even_or_odd i with hei | hoi
   · obtain ⟨k,hk⟩ := hei
     have hik : i=2*k := by omega
     have hj : 2 ≤ r+1-i := by omega
-    rw [normalized_positive hn0 (by omega) hj]
-    have hB : PInt p ((integralFactor n i:ℚ)*bernoulli i) := by
+    rw [qv hn0 (by omega) hj]
+    have hB : PInt p ((qm n i:ℚ)*bernoulli i) := by
       rw [hik]
-      exact pint_integer_mul_bernoulli
-        (prime_dvd_integralFactor (Fact.out:p.Prime) hn0 hd) k
-    apply pint_mul _ hB
-    apply pint_mul (pint_two_pow_div hd hj)
-    simpa only [Int.cast_natCast] using pint_int (p:=p) (r.choose i)
-  · rw [faulhaberTerm,bernoulli_eq_zero_of_odd hoi (by omega)]
+      exact qs
+        (qq (Fact.out:p.Prime) hn0 hd) k
+    apply q1 _ hB
+    apply q1 (qa hd hj)
+    simpa only [Int.cast_natCast] using q0 (p:=p) (r.choose i)
+  · rw [qt,bernoulli_eq_zero_of_odd hoi (by omega)]
     simp only [zero_mul,mul_zero,zero_div,PInt,map_zero]
     exact zero_le_one
 
-
 end TotativeIntegrality
-
 
 namespace TotativeIntegrality
 
@@ -461,7 +443,7 @@ open Finset
 
 variable {p : ℕ} [Fact p.Prime]
 
-def primePower_dvd_of_pint {A B K : ℕ} (hB0 : B ≠ 0) (hB : p^K ∣ B)
+def qx {A B K : ℕ} (hB0 : B ≠ 0) (hB : p^K ∣ B)
     (h : PInt p ((A:ℚ)/B)) : p^K ∣ A := by
   let q : ℚ := (A:ℚ)/B
   have hq : ¬p ∣ q.den := Rat.padicValuation_le_one_iff.mp h
@@ -476,7 +458,7 @@ def primePower_dvd_of_pint {A B K : ℕ} (hB0 : B ≠ 0) (hB : p^K ∣ B)
   have hdN : p^K ∣ A*q.den := by exact_mod_cast hdZ'
   exact (((Fact.out:p.Prime).coprime_iff_not_dvd.mpr hq).pow_left K).dvd_of_dvd_mul_right hdN
 
-def erased_sum_mod (s : Finset ℕ) (m r : ℕ)
+def qy (s : Finset ℕ) (m r : ℕ)
     (he : ∀k∈s,(k:ZMod m)^(r+1)=1) :
     ((∑k∈s,∏j∈s.erase k,j:ℕ):ZMod m) =
       ((∏j∈s,j:ℕ):ZMod m)*((∑k∈s,k^r:ℕ):ZMod m) := by
@@ -491,18 +473,18 @@ def erased_sum_mod (s : Finset ℕ) (m r : ℕ)
       ring
     _ = _ := by rw [prod_erase_mul s (fun j:ℕ=>(j:ZMod m)) hk]
 
-def erased_sum_dvd (s : Finset ℕ) (m r : ℕ)
+def qz (s : Finset ℕ) (m r : ℕ)
     (he : ∀k∈s,(k:ZMod m)^(r+1)=1) (hd : m ∣ 2*(∑k∈s,k^r)) :
     m ∣ 2*(∑k∈s,∏j∈s.erase k,j) := by
   have hZ : (2:ZMod m)*((∑k∈s,k^r:ℕ):ZMod m)=0 := by
     simpa only [Nat.cast_mul,Nat.cast_ofNat] using (ZMod.natCast_eq_zero_iff _ _).mpr hd
   apply (ZMod.natCast_eq_zero_iff _ _).mp
-  rw [Nat.cast_mul,Nat.cast_ofNat,erased_sum_mod s m r he]
+  rw [Nat.cast_mul,Nat.cast_ofNat,qy s m r he]
   calc
     _ = ((∏j∈s,j:ℕ):ZMod m)*((2:ZMod m)*((∑k∈s,k^r:ℕ):ZMod m)) := by ring
     _ = 0 := by rw [hZ,mul_zero]
 
-def euler_even_exponent {m k : ℕ} (hm : 0 < m) (hc : k.Coprime m) :
+def qA {m k : ℕ} (hm : 0 < m) (hc : k.Coprime m) :
     (k:ZMod m)^(2*m.totient-1+1)=1 := by
   have hφ : 0 < m.totient := Nat.totient_pos.mpr hm
   have he : (k:ZMod m)^m.totient=1 := by
@@ -513,15 +495,14 @@ def euler_even_exponent {m k : ℕ} (hm : 0 < m) (hc : k.Coprime m) :
 
 end TotativeIntegrality
 
-
 namespace TotativeCounting
 
 open Finset
 
-def value_dvd_prod {s : Finset ℕ} {d a : ℕ} (ha : a∈s) (hd : d ∣ a) :
+def qB {s : Finset ℕ} {d a : ℕ} (ha : a∈s) (hd : d ∣ a) :
     d ∣ ∏j∈s,j := hd.trans (dvd_prod_of_mem id ha)
 
-def pair_dvd_prod {s : Finset ℕ} {a b : ℕ} (ha : a∈s) (hb : b∈s) (hab : a ≠ b) :
+def qC {s : Finset ℕ} {a b : ℕ} (ha : a∈s) (hb : b∈s) (hab : a ≠ b) :
     a*b ∣ ∏j∈s,j := by
   have hsub : ({a,b}:Finset ℕ)⊆s := by
     intro x hx
@@ -531,17 +512,17 @@ def pair_dvd_prod {s : Finset ℕ} {a b : ℕ} (ha : a∈s) (hb : b∈s) (hab : 
     · exact hb
   simpa [hab] using prod_dvd_prod_of_subset {a,b} s id hsub
 
-def two_mem_divides_erased_sum {s : Finset ℕ} {d a b : ℕ}
+def qD {s : Finset ℕ} {d a b : ℕ}
     (ha : a∈s) (hb : b∈s) (hab : a ≠ b) (hda : d ∣ a) (hdb : d ∣ b) :
     d ∣ ∑k∈s,∏j∈s.erase k,j := by
   apply dvd_sum
   intro k hk
   by_cases hka : k=a
   · subst k
-    exact value_dvd_prod (mem_erase.mpr ⟨hab.symm,hb⟩) hdb
-  · exact value_dvd_prod (mem_erase.mpr ⟨(Ne.symm hka),ha⟩) hda
+    exact qB (mem_erase.mpr ⟨hab.symm,hb⟩) hdb
+  · exact qB (mem_erase.mpr ⟨(Ne.symm hka),ha⟩) hda
 
-def three_mem_square_divides_erased_sum {s : Finset ℕ} {p a b c : ℕ}
+def qE {s : Finset ℕ} {p a b c : ℕ}
     (ha : a∈s) (hb : b∈s) (hc : c∈s)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hpa : p ∣ a) (hpb : p ∣ b) (hpc : p ∣ c) :
@@ -551,7 +532,7 @@ def three_mem_square_divides_erased_sum {s : Finset ℕ} {p a b c : ℕ}
   have hpairs {x y : ℕ} (hxy : x ≠ y) (hx : x∈s.erase k) (hy : y∈s.erase k)
       (hdx : p ∣ x) (hdy : p ∣ y) : p^2 ∣ ∏j∈s.erase k,j := by
     rw [pow_two]
-    exact (mul_dvd_mul hdx hdy).trans (pair_dvd_prod hx hy hxy)
+    exact (mul_dvd_mul hdx hdy).trans (qC hx hy hxy)
   by_cases hka : k=a
   · subst k
     exact hpairs hbc (mem_erase.mpr ⟨hab.symm,hb⟩)
@@ -563,7 +544,7 @@ def three_mem_square_divides_erased_sum {s : Finset ℕ} {p a b c : ℕ}
   exact hpairs hab (mem_erase.mpr ⟨(Ne.symm hka),ha⟩)
     (mem_erase.mpr ⟨(Ne.symm hkb),hb⟩) hpa hpb
 
-def three_powers_divides_erased_sum {s : Finset ℕ} {p K : ℕ}
+def qF {s : Finset ℕ} {p K : ℕ}
     (hp : 1 < p) (hK : 3 ≤ K) (h1 : p∈s) (h2 : p^(K-1)∈s) (h3 : p^K∈s) :
     p^K ∣ ∑k∈s,∏j∈s.erase k,j := by
   have hl : p < p^(K-1) := by
@@ -575,12 +556,12 @@ def three_powers_divides_erased_sum {s : Finset ℕ} {p K : ℕ}
   intro k hk
   by_cases hke : k=p^K
   · subst k
-    have hpair := pair_dvd_prod (mem_erase.mpr ⟨(hl.trans hu).ne,h1⟩)
+    have hpair := qC (mem_erase.mpr ⟨(hl.trans hu).ne,h1⟩)
       (mem_erase.mpr ⟨hu.ne,h2⟩) hl.ne
     simpa only [he] using hpair
-  · exact value_dvd_prod (mem_erase.mpr ⟨(Ne.symm hke),h3⟩) dvd_rfl
+  · exact qB (mem_erase.mpr ⟨(Ne.symm hke),h3⟩) dvd_rfl
 
-def two_units_of_large_quotient {q m : ℕ} (hq : q.Prime) (hq3 : 3 < q) (hm : 3 ≤ m) :
+def qG {q m : ℕ} (hq : q.Prime) (hq3 : 3 < q) (hm : 3 ≤ m) :
     ∃a b,2 ≤ a ∧ a < b ∧ b < 2*m ∧ a.Coprime (q*m) ∧ b.Coprime (q*m) := by
   have hm1 : (m-1).Coprime m :=
     (Nat.coprime_self_sub_left (by omega : 1 ≤ m)).mpr (Nat.coprime_one_left m)
@@ -617,7 +598,7 @@ def two_units_of_large_quotient {q m : ℕ} (hq : q.Prime) (hq3 : 3 < q) (hm : 3
     refine ⟨m-1,2*m-1,by omega,by omega,by omega,lift hm1 hq1,lift hm3 hq4⟩
   · exact ⟨m-1,m+1,by omega,by omega,by omega,lift hm1 hq1,lift hm2 hq2⟩
 
-def prime_dvd_prod_extract {p : ℕ} (hp : p.Prime) (s : Finset ℕ) (f : ℕ→ℕ)
+def qH {p : ℕ} (hp : p.Prime) (s : Finset ℕ) (f : ℕ→ℕ)
     (hd : p ∣ ∏q∈s,f q) : ∃q∈s,p ∣ f q := by
   induction s using Finset.induction_on with
   | empty => exact False.elim (hp.not_dvd_one (by simpa using hd))
@@ -628,15 +609,15 @@ def prime_dvd_prod_extract {p : ℕ} (hp : p.Prime) (s : Finset ℕ) (f : ℕ→
     · obtain ⟨q,hq,hqd⟩ := ih hds
       exact ⟨q,mem_insert_of_mem hq,hqd⟩
 
-def prime_of_totient_divisor {p n : ℕ} (hp : p.Prime) (hn : ¬p ∣ n) (hφ : p ∣ n.totient) :
+def qI {p n : ℕ} (hp : p.Prime) (hn : ¬p ∣ n) (hφ : p ∣ n.totient) :
     ∃q,q.Prime ∧ q ∣ n ∧ p ∣ q-1 := by
   rw [Nat.totient_eq_div_primeFactors_mul] at hφ
   rcases hp.dvd_mul.mp hφ with hd | hd
   · exact False.elim (hn (hd.trans (Nat.div_dvd_of_dvd (Nat.prod_primeFactors_dvd n))))
-  · obtain ⟨q,hq,hqd⟩ := prime_dvd_prod_extract hp n.primeFactors (fun q=>q-1) hd
+  · obtain ⟨q,hq,hqd⟩ := qH hp n.primeFactors (fun q=>q-1) hd
     exact ⟨q,Nat.prime_of_mem_primeFactors hq,Nat.dvd_of_mem_primeFactors hq,hqd⟩
 
-def twice_prime_lt {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hd : p ∣ q-1) :
+def qJ {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hd : p ∣ q-1) :
     2*p < q := by
   have hqpos : 0 < q := hq.pos
   have hq2 : q ≠ 2 := by
@@ -649,25 +630,25 @@ def twice_prime_lt {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hd
   have hle : 2*p ≤ q-1 := Nat.le_of_dvd (by have:=hq.two_le;omega) hdp
   omega
 
-def reducedResidues (n : ℕ) : Finset ℕ := (range n).filter (fun k=>k.Coprime n)
+def qK (n : ℕ) : Finset ℕ := (range n).filter (fun k=>k.Coprime n)
 
-def mem_reducedResidues {n k : ℕ} : k∈reducedResidues n ↔ k < n ∧ k.Coprime n := by
-  simp only [reducedResidues,mem_filter,mem_range]
+def qL {n k : ℕ} : k∈qK n ↔ k < n ∧ k.Coprime n := by
+  simp only [qK,mem_filter,mem_range]
 
-def unit_power_mem {p n K i : ℕ} (hp : p.Prime) (hn : 1 < n) (hpn : ¬p ∣ n)
-    (hK : p^K ∣ n.totient) (hi : i ≤ K) : p^i∈reducedResidues n := by
-  apply mem_reducedResidues.mpr
+def qM {p n K i : ℕ} (hp : p.Prime) (hn : 1 < n) (hpn : ¬p ∣ n)
+    (hK : p^K ∣ n.totient) (hi : i ≤ K) : p^i∈qK n := by
+  apply qL.mpr
   have hφ : 0 < n.totient := Nat.totient_pos.mpr (by omega)
   have hbound : p^K ≤ n.totient := Nat.le_of_dvd hφ hK
   have hpow : p^i ≤ p^K := Nat.pow_le_pow_right hp.pos hi
   exact ⟨lt_of_le_of_lt (hpow.trans hbound) (Nat.totient_lt n hn),
     (hp.coprime_iff_not_dvd.mpr hpn).pow_left i⟩
 
-def large_quotient_square {p q m : ℕ} (hp : p.Prime) (hq : q.Prime)
+def qN {p q m : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hqp : 2*p < q) (hm : 3 ≤ m) (hpn : ¬p ∣ q*m) :
-    p^2 ∣ ∑k∈reducedResidues (q*m),∏j∈(reducedResidues (q*m)).erase k,j := by
+    p^2 ∣ ∑k∈qK (q*m),∏j∈(qK (q*m)).erase k,j := by
   have hq3 : 3 < q := by have:=hp.two_le;omega
-  obtain ⟨a,b,ha2,hab,hb2m,hca,hcb⟩ := two_units_of_large_quotient hq hq3 hm
+  obtain ⟨a,b,ha2,hab,hb2m,hca,hcb⟩ := qG hq hq3 hm
   have hcp : p.Coprime (q*m) := hp.coprime_iff_not_dvd.mpr hpn
   have hmul {c : ℕ} (hc : c < 2*m) : p*c < q*m := by
     calc p*c  <  p*(2*m) := Nat.mul_lt_mul_of_pos_left hc hp.pos
@@ -675,86 +656,86 @@ def large_quotient_square {p q m : ℕ} (hp : p.Prime) (hq : q.Prime)
          _  <  q*m := Nat.mul_lt_mul_of_pos_right hqp (by omega)
   have hpa : p < p*a := by nlinarith [hp.pos]
   have hpab : p*a < p*b := Nat.mul_lt_mul_of_pos_left hab hp.pos
-  have hpa_mem : p*a∈reducedResidues (q*m) :=
-    mem_reducedResidues.mpr ⟨hmul (lt_trans hab hb2m),hcp.mul_left hca⟩
-  have hpb_mem : p*b∈reducedResidues (q*m) :=
-    mem_reducedResidues.mpr ⟨hmul hb2m,hcp.mul_left hcb⟩
-  have hp_mem : p∈reducedResidues (q*m) :=
-    mem_reducedResidues.mpr ⟨hpa.trans (hmul (lt_trans hab hb2m)),hcp⟩
-  exact three_mem_square_divides_erased_sum hp_mem hpa_mem hpb_mem
+  have hpa_mem : p*a∈qK (q*m) :=
+    qL.mpr ⟨hmul (lt_trans hab hb2m),hcp.mul_left hca⟩
+  have hpb_mem : p*b∈qK (q*m) :=
+    qL.mpr ⟨hmul hb2m,hcp.mul_left hcb⟩
+  have hp_mem : p∈qK (q*m) :=
+    qL.mpr ⟨hpa.trans (hmul (lt_trans hab hb2m)),hcp⟩
+  exact qE hp_mem hpa_mem hpb_mem
     hpa.ne (hpa.trans hpab).ne hpab.ne dvd_rfl (dvd_mul_right p a) (dvd_mul_right p b)
 
-def outside_high {p n K : ℕ} (hp : p.Prime) (hn : 1 < n) (hpn : ¬p ∣ n)
+def qO {p n K : ℕ} (hp : p.Prime) (hn : 1 < n) (hpn : ¬p ∣ n)
     (hK : p^K ∣ n.totient) (hK3 : 3 ≤ K) :
-    p^K ∣ ∑k∈reducedResidues n,∏j∈(reducedResidues n).erase k,j := by
-  apply three_powers_divides_erased_sum hp.one_lt hK3
-  · simpa only [pow_one] using unit_power_mem hp hn hpn hK (by omega : 1 ≤ K)
-  · exact unit_power_mem hp hn hpn hK (by omega : K-1 ≤ K)
-  · exact unit_power_mem hp hn hpn hK le_rfl
+    p^K ∣ ∑k∈qK n,∏j∈(qK n).erase k,j := by
+  apply qF hp.one_lt hK3
+  · simpa only [pow_one] using qM hp hn hpn hK (by omega : 1 ≤ K)
+  · exact qM hp hn hpn hK (by omega : K-1 ≤ K)
+  · exact qM hp hn hpn hK le_rfl
 
-def outside_two {n K : ℕ} (hn : 1 < n) (hpn : ¬2 ∣ n) (hK : 2^K ∣ n.totient) :
-    2^K ∣ 2*(∑k∈reducedResidues n,∏j∈(reducedResidues n).erase k,j) := by
+def qP {n K : ℕ} (hn : 1 < n) (hpn : ¬2 ∣ n) (hK : 2^K ∣ n.totient) :
+    2^K ∣ 2*(∑k∈qK n,∏j∈(qK n).erase k,j) := by
   by_cases h0 : K=0
   · subst K; simp
   by_cases h1 : K=1
   · subst K; simp
-  have hpred : 2^(K-1)∈reducedResidues n := unit_power_mem Nat.prime_two hn hpn hK (by omega)
-  have htop : 2^K∈reducedResidues n := unit_power_mem Nat.prime_two hn hpn hK le_rfl
+  have hpred : 2^(K-1)∈qK n := qM Nat.prime_two hn hpn hK (by omega)
+  have htop : 2^K∈qK n := qM Nat.prime_two hn hpn hK le_rfl
   have hlt : 2^(K-1) < 2^K := Nat.pow_lt_pow_right (by omega) (by omega)
-  have hd : 2^(K-1) ∣ ∑k∈reducedResidues n,∏j∈(reducedResidues n).erase k,j :=
-    two_mem_divides_erased_sum hpred htop hlt.ne dvd_rfl (pow_dvd_pow 2 (by omega))
+  have hd : 2^(K-1) ∣ ∑k∈qK n,∏j∈(qK n).erase k,j :=
+    qD hpred htop hlt.ne dvd_rfl (pow_dvd_pow 2 (by omega))
   have h := mul_dvd_mul (dvd_refl 2) hd
   simpa only [←pow_succ',Nat.sub_add_cancel (by omega : 1 ≤ K)] using h
 
-def prime_residue {q a : ℕ} (hq : q.Prime) (ha : 0 < a) (hlt : a < q) :
-    a∈reducedResidues q :=
-  mem_reducedResidues.mpr ⟨hlt,(Nat.coprime_of_lt_prime ha.ne' hlt hq).symm⟩
+def qQ {q a : ℕ} (hq : q.Prime) (ha : 0 < a) (hlt : a < q) :
+    a∈qK q :=
+  qL.mpr ⟨hlt,(Nat.coprime_of_lt_prime ha.ne' hlt hq).symm⟩
 
-def prime_case_one {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hlt : 2*p < q) :
-    p ∣ ∑k∈reducedResidues q,∏j∈(reducedResidues q).erase k,j := by
-  have hpa : p∈reducedResidues q := prime_residue hq hp.pos (by omega)
-  have hpb : p*2∈reducedResidues q := prime_residue hq (by nlinarith [hp.pos]) (by nlinarith)
-  exact two_mem_divides_erased_sum hpa hpb (by nlinarith [hp.pos]) dvd_rfl (dvd_mul_right p 2)
+def qR {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hlt : 2*p < q) :
+    p ∣ ∑k∈qK q,∏j∈(qK q).erase k,j := by
+  have hpa : p∈qK q := qQ hq hp.pos (by omega)
+  have hpb : p*2∈qK q := qQ hq (by nlinarith [hp.pos]) (by nlinarith)
+  exact qD hpa hpb (by nlinarith [hp.pos]) dvd_rfl (dvd_mul_right p 2)
 
-def prime_case_two {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hlt : 2*p^2 < q) :
-    p^2 ∣ ∑k∈reducedResidues q,∏j∈(reducedResidues q).erase k,j := by
+def qS {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hlt : 2*p^2 < q) :
+    p^2 ∣ ∑k∈qK q,∏j∈(qK q).erase k,j := by
   have hp2 := hp.two_le
-  have hpa : p∈reducedResidues q := prime_residue hq hp.pos (by nlinarith)
-  have hpb : p*2∈reducedResidues q := prime_residue hq (by nlinarith) (by nlinarith)
-  have hpc : p*3∈reducedResidues q := prime_residue hq (by nlinarith) (by nlinarith)
-  exact three_mem_square_divides_erased_sum hpa hpb hpc
+  have hpa : p∈qK q := qQ hq hp.pos (by nlinarith)
+  have hpb : p*2∈qK q := qQ hq (by nlinarith) (by nlinarith)
+  have hpc : p*3∈qK q := qQ hq (by nlinarith) (by nlinarith)
+  exact qE hpa hpb hpc
     (by nlinarith) (by nlinarith) (by nlinarith) dvd_rfl (dvd_mul_right p 2) (dvd_mul_right p 3)
 
-def twice_prime_residue {q a : ℕ} (hq : q.Prime) (ha : 0 < a) (hlt : a < q) (ho : Odd a) :
-    a∈reducedResidues (2*q) := by
-  apply mem_reducedResidues.mpr
+def qT {q a : ℕ} (hq : q.Prime) (ha : 0 < a) (hlt : a < q) (ho : Odd a) :
+    a∈qK (2*q) := by
+  apply qL.mpr
   exact ⟨by nlinarith,ho.coprime_two_right.mul_right
     (Nat.coprime_of_lt_prime ha.ne' hlt hq).symm⟩
 
-def twice_prime_case_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hlt : 2*p < q) :
-    p ∣ ∑k∈reducedResidues (2*q),∏j∈(reducedResidues (2*q)).erase k,j := by
+def qU {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hlt : 2*p < q) :
+    p ∣ ∑k∈qK (2*q),∏j∈(qK (2*q)).erase k,j := by
   have hpo : Odd p := hp.odd_of_ne_two hp2
-  have hpa : p∈reducedResidues (2*q) := twice_prime_residue hq hp.pos (by omega) hpo
+  have hpa : p∈qK (2*q) := qT hq hp.pos (by omega) hpo
   have hpc : (p*3).Coprime (2*q) := by
-    have hpC := (mem_reducedResidues.mp hpa).2
+    have hpC := (qL.mp hpa).2
     have h3q : (3:ℕ).Coprime q := (Nat.coprime_of_lt_prime (by omega) (by have:=hp.two_le;omega) hq).symm
     exact hpC.mul_left ((by decide : (3:ℕ).Coprime 2).mul_right h3q)
-  have hpb : p*3∈reducedResidues (2*q) := mem_reducedResidues.mpr ⟨by nlinarith [hp.pos],hpc⟩
-  exact two_mem_divides_erased_sum hpa hpb (by nlinarith [hp.pos]) dvd_rfl (dvd_mul_right p 3)
+  have hpb : p*3∈qK (2*q) := qL.mpr ⟨by nlinarith [hp.pos],hpc⟩
+  exact qD hpa hpb (by nlinarith [hp.pos]) dvd_rfl (dvd_mul_right p 3)
 
-def twice_prime_case_two {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hlt : 2*p^2 < q) :
-    p^2 ∣ ∑k∈reducedResidues (2*q),∏j∈(reducedResidues (2*q)).erase k,j := by
+def qV {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hlt : 2*p^2 < q) :
+    p^2 ∣ ∑k∈qK (2*q),∏j∈(qK (2*q)).erase k,j := by
   have hp3 : 3 ≤ p := by have:=hp.two_le;omega
   have hpo : Odd p := hp.odd_of_ne_two hp2
-  have hpa : p∈reducedResidues (2*q) := twice_prime_residue hq hp.pos (by nlinarith) hpo
-  have hpb : p*3∈reducedResidues (2*q) :=
-    twice_prime_residue hq (by nlinarith) (by nlinarith) (hpo.mul (by decide : Odd 3))
-  have hpc : p*5∈reducedResidues (2*q) :=
-    twice_prime_residue hq (by nlinarith) (by nlinarith) (hpo.mul (by decide : Odd 5))
-  exact three_mem_square_divides_erased_sum hpa hpb hpc
+  have hpa : p∈qK (2*q) := qT hq hp.pos (by nlinarith) hpo
+  have hpb : p*3∈qK (2*q) :=
+    qT hq (by nlinarith) (by nlinarith) (hpo.mul (by decide : Odd 3))
+  have hpc : p*5∈qK (2*q) :=
+    qT hq (by nlinarith) (by nlinarith) (hpo.mul (by decide : Odd 5))
+  exact qE hpa hpb hpc
     (by nlinarith) (by nlinarith) (by nlinarith) dvd_rfl (dvd_mul_right p 3) (dvd_mul_right p 5)
 
-def twice_primePower_lt {p q K : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime)
+def qW {p q K : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime)
     (hq2 : q ≠ 2) (hd : p^K ∣ q-1) : 2*p^K < q := by
   have hqpos : 0 < q := hq.pos
   have hc : (2:ℕ).Coprime p := (Nat.coprime_primes Nat.prime_two hp).mpr hp2.symm
@@ -763,12 +744,12 @@ def twice_primePower_lt {p q K : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Pri
   have hle : 2*p^K ≤ q-1 := Nat.le_of_dvd (by have:=hq.two_le;omega) hdp
   omega
 
-def outside_low {p n K : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 < n)
+def qX {p n K : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 < n)
     (hpn : ¬p ∣ n) (hK : p^K ∣ n.totient) (hK1 : 1 ≤ K) (hK2 : K ≤ 2) :
-    p^K ∣ ∑k∈reducedResidues n,∏j∈(reducedResidues n).erase k,j := by
+    p^K ∣ ∑k∈qK n,∏j∈(qK n).erase k,j := by
   have hφ : p ∣ n.totient := (dvd_pow_self p (by omega : K ≠ 0)).trans hK
-  obtain ⟨q,hq,hqn,hpqd⟩ := prime_of_totient_divisor hp hpn hφ
-  have hqp := twice_prime_lt hp hp2 hq hpqd
+  obtain ⟨q,hq,hqn,hpqd⟩ := qI hp hpn hφ
+  have hqp := qJ hp hp2 hq hpqd
   have hq2 : q ≠ 2 := by have:=hp.two_le;omega
   obtain ⟨m,rfl⟩ := hqn
   have hm0 : 0 < m := by
@@ -777,29 +758,28 @@ def outside_low {p n K : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 < n)
     simp only [he,mul_zero] at hn
     omega
   by_cases hm3 : 3 ≤ m
-  · exact (pow_dvd_pow p hK2).trans (large_quotient_square hp hq hqp hm3 hpn)
+  · exact (pow_dvd_pow p hK2).trans (qN hp hq hqp hm3 hpn)
   have hm : m=1 ∨ m=2 := by omega
   rcases hm with rfl | rfl
   · simp only [mul_one] at *
     have hd : p^K ∣ q-1 := by simpa only [Nat.totient_prime hq] using hK
     by_cases he : K=1
     · subst K
-      simpa only [pow_one] using prime_case_one hp hq hqp
+      simpa only [pow_one] using qR hp hq hqp
     have he : K=2 := by omega
     subst K
-    exact prime_case_two hp hq (twice_primePower_lt hp hp2 hq hq2 hd)
+    exact qS hp hq (qW hp hp2 hq hq2 hd)
   · have hφeq : (q*2).totient=q-1 := by
       rw [Nat.totient_mul (hq.odd_of_ne_two hq2).coprime_two_right,Nat.totient_prime hq]
       norm_num
     have hd : p^K ∣ q-1 := by rwa [hφeq] at hK
     by_cases he : K=1
     · subst K
-      simpa only [pow_one,mul_comm q 2] using twice_prime_case_one hp hp2 hq hqp
+      simpa only [pow_one,mul_comm q 2] using qU hp hp2 hq hqp
     have he : K=2 := by omega
     subst K
     simpa only [mul_comm q 2] using
-      twice_prime_case_two hp hp2 hq (twice_primePower_lt hp hp2 hq hq2 hd)
-
+      qV hp hp2 hq (qW hp hp2 hq hq2 hd)
 
 end TotativeCounting
 
@@ -809,8 +789,8 @@ open Finset TotativeIntegrality TotativePowerSums TotativeCounting
 
 variable {p : ℕ} [Fact p.Prime]
 
-def inside_prime {n K : ℕ} (hn : 1 < n) (hd : p ∣ n) (hB : p^K ∣ n*n.totient) :
-    p^K ∣ 2*(∑k∈reducedResidues n,∏j∈(reducedResidues n).erase k,j) := by
+def qY {n K : ℕ} (hn : 1 < n) (hd : p ∣ n) (hB : p^K ∣ n*n.totient) :
+    p^K ∣ 2*(∑k∈qK n,∏j∈(qK n).erase k,j) := by
   have hp : p.Prime := Fact.out
   have hn0 : n ≠ 0 := by omega
   have hφ : 0 < n.totient := Nat.totient_pos.mpr (by omega)
@@ -819,39 +799,39 @@ def inside_prime {n K : ℕ} (hn : 1 < n) (hd : p ∣ n) (hB : p^K ∣ n*n.totie
   have hφm : 0 < (p^K).totient := Nat.totient_pos.mpr hm
   let r := 2*(p^K).totient-1
   have hr : Odd r := ⟨(p^K).totient-1,by dsimp [r];omega⟩
-  have hint : PInt p (((2*(∑k∈reducedResidues n,k^r):ℕ):ℚ)/(n*n.totient:ℕ)) := by
-    simpa only [reducedResidues,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_sum,Nat.cast_pow] using
-      odd_power_sum_integral hn hd hr
-  have hS : p^K ∣ 2*(∑k∈reducedResidues n,k^r) :=
-    primePower_dvd_of_pint hB0 hB hint
-  apply erased_sum_dvd (reducedResidues n) (p^K) r _ hS
+  have hint : PInt p (((2*(∑k∈qK n,k^r):ℕ):ℚ)/(n*n.totient:ℕ)) := by
+    simpa only [qK,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_sum,Nat.cast_pow] using
+      qw hn hd hr
+  have hS : p^K ∣ 2*(∑k∈qK n,k^r) :=
+    qx hB0 hB hint
+  apply qz (qK n) (p^K) r _ hS
   intro k hk
-  have hkn : k.Coprime n := (mem_reducedResidues.mp hk).2
+  have hkn : k.Coprime n := (qL.mp hk).2
   have hkp : k.Coprime p := Nat.Coprime.of_dvd_right hd hkn
-  exact euler_even_exponent hm (hkp.pow_right K)
+  exact qA hm (hkp.pow_right K)
 
-def solution_internal {n : ℕ} (hn : 1 < n) :
-    n.totient*n ∣ 2*(∑k∈reducedResidues n,∏j∈(reducedResidues n).erase k,j) := by
+def qZ {n : ℕ} (hn : 1 < n) :
+    n.totient*n ∣ 2*(∑k∈qK n,∏j∈(qK n).erase k,j) := by
   apply (Nat.dvd_iff_prime_pow_dvd_dvd _ _).mpr
   intro p K hp hB
   letI : Fact p.Prime := ⟨hp⟩
   by_cases h0 : K=0
   · subst K; simp
   by_cases hpn : p ∣ n
-  · exact inside_prime hn hpn (by simpa only [mul_comm] using hB)
+  · exact qY hn hpn (by simpa only [mul_comm] using hB)
   have hcp : (p^K).Coprime n := (hp.coprime_iff_not_dvd.mpr hpn).pow_left K
   have hK : p^K ∣ n.totient := hcp.dvd_of_dvd_mul_right hB
   by_cases hp2 : p=2
   · subst p
-    exact outside_two hn hpn hK
+    exact qP hn hpn hK
   by_cases hK3 : 3 ≤ K
-  · exact dvd_mul_of_dvd_right (outside_high hp hn hpn hK hK3) 2
-  exact dvd_mul_of_dvd_right (outside_low hp hp2 hn hpn hK (by omega) (by omega)) 2
+  · exact dvd_mul_of_dvd_right (qO hp hn hpn hK hK3) 2
+  exact dvd_mul_of_dvd_right (qX hp hp2 hn hpn hK (by omega) (by omega)) 2
 
-def totatives_set_eq {n : ℕ} (hn : 1 < n) :
-    (Icc 1 n).filter (fun k=>k.Coprime n) = reducedResidues n := by
+def z0 {n : ℕ} (hn : 1 < n) :
+    (Icc 1 n).filter (fun k=>k.Coprime n) = qK n := by
   ext k
-  simp only [reducedResidues,mem_filter,mem_Icc,mem_range]
+  simp only [qK,mem_filter,mem_Icc,mem_range]
   constructor
   · rintro ⟨⟨hk1,hkn⟩,hc⟩
     have hne : k ≠ n := by
@@ -868,7 +848,7 @@ def totatives_set_eq {n : ℕ} (hn : 1 < n) :
       omega
     exact ⟨⟨by omega,by omega⟩,hc⟩
 
-def complete_solution : ∀n:ℕ,1 ≤ n→n.totient*n ∣
+def z1 : ∀n:ℕ,1 ≤ n→n.totient*n ∣
     2*(∑k∈(Icc 1 n).filter (fun k=>k.Coprime n),
       ∏j∈((Icc 1 n).filter (fun k=>k.Coprime n)).erase k,j) := by
   intro n hn
@@ -876,9 +856,8 @@ def complete_solution : ∀n:ℕ,1 ≤ n→n.totient*n ∣
   · subst n
     norm_num
   have hn2 : 1 < n := by omega
-  rw [totatives_set_eq hn2]
-  exact solution_internal hn2
-
+  rw [z0 hn2]
+  exact qZ hn2
 
 end TotativeProof
 
@@ -888,6 +867,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a099940.main := by
   · subst n
     norm_num
   have hn2 : 1 < n := by omega
-  have hset : OMA.S_oeis_a099940.totatives n=TotativeCounting.reducedResidues n :=
-    TotativeProof.totatives_set_eq hn2
-  simpa only [OMA.S_oeis_a099940.a056855,hset] using TotativeProof.solution_internal hn2
+  have hset : OMA.S_oeis_a099940.totatives n=TotativeCounting.qK n :=
+    TotativeProof.z0 hn2
+  simpa only [OMA.S_oeis_a099940.a056855,hset] using TotativeProof.qZ hn2
