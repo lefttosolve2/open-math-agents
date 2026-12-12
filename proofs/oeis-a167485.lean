@@ -870,95 +870,100 @@ private theorem sorted_divs (m : ℕ) (hm : 0 < m) :
 /-- Explicit divisor-prefix witnesses for all admissible targets below 88. -/
 theorem small_prefix (n : ℕ) (hn : n < 88) (h2 : n ≠ 2) (h5 : n ≠ 5) :
     ∃ m > 0, ∃ j : ℕ, (((Nat.divisors m).sort (· ≤ ·)).take j).sum = n := by
+  have wit (m j : ℕ) (hm : 0 < m := by decide)
+      (hj : (((Nat.divisors m).sort (· ≤ ·)).take j).sum = n := by
+        rw [sorted_divs _ (by decide)]; decide) :
+      ∃ m > 0, ∃ j : ℕ, (((Nat.divisors m).sort (· ≤ ·)).take j).sum = n :=
+    ⟨m, hm, j, hj⟩
   interval_cases n
-  · exact ⟨1, by decide, 0, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨1, by decide, 1, by rw [sorted_divs _ (by decide)]; decide⟩
+  · exact wit 1 0
+  · exact wit 1 1
   · contradiction
-  · exact ⟨2, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨3, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
+  · exact wit 2 2
+  · exact wit 3 2
   · contradiction
-  · exact ⟨5, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨4, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨7, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨15, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨12, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨21, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨6, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨9, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨13, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨8, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨12, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨30, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨10, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨42, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨19, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨18, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨20, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨57, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨14, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨36, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨46, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨30, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨12, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨102, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨29, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨16, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨21, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨42, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨62, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨84, by decide, 7, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨22, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨36, by decide, 7, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨37, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨18, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨27, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨63, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨20, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨50, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨43, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨66, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨52, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨129, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨33, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨75, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨40, by decide, 7, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨78, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨48, by decide, 8, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨220, by decide, 7, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨34, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨36, by decide, 8, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨28, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨49, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨60, by decide, 9, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨265, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨24, by decide, 8, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨132, by decide, 8, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨61, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨32, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨56, by decide, 7, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨117, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨54, by decide, 7, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨100, by decide, 7, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨67, by decide, 2, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨90, by decide, 9, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨84, by decide, 9, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨201, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨30, by decide, 8, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨98, by decide, 5, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨70, by decide, 7, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨190, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨48, by decide, 9, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨219, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨45, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨144, by decide, 10, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨57, by decide, 4, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨126, by decide, 9, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨108, by decide, 9, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨237, by decide, 3, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨44, by decide, 6, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨180, by decide, 11, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨120, by decide, 11, by rw [sorted_divs _ (by decide)]; decide⟩
-  · exact ⟨72, by decide, 10, by rw [sorted_divs _ (by decide)]; decide⟩
+  · exact wit 5 2
+  · exact wit 4 3
+  · exact wit 7 2
+  · exact wit 15 3
+  · exact wit 12 4
+  · exact wit 21 3
+  · exact wit 6 4
+  · exact wit 9 3
+  · exact wit 13 2
+  · exact wit 8 4
+  · exact wit 12 5
+  · exact wit 30 5
+  · exact wit 10 4
+  · exact wit 42 5
+  · exact wit 19 2
+  · exact wit 18 5
+  · exact wit 20 5
+  · exact wit 57 3
+  · exact wit 14 4
+  · exact wit 36 6
+  · exact wit 46 3
+  · exact wit 30 6
+  · exact wit 12 6
+  · exact wit 102 5
+  · exact wit 29 2
+  · exact wit 16 5
+  · exact wit 21 4
+  · exact wit 42 6
+  · exact wit 62 3
+  · exact wit 84 7
+  · exact wit 22 4
+  · exact wit 36 7
+  · exact wit 37 2
+  · exact wit 18 6
+  · exact wit 27 4
+  · exact wit 63 5
+  · exact wit 20 6
+  · exact wit 50 5
+  · exact wit 43 2
+  · exact wit 66 6
+  · exact wit 52 5
+  · exact wit 129 3
+  · exact wit 33 4
+  · exact wit 75 5
+  · exact wit 40 7
+  · exact wit 78 6
+  · exact wit 48 8
+  · exact wit 220 7
+  · exact wit 34 4
+  · exact wit 36 8
+  · exact wit 28 6
+  · exact wit 49 3
+  · exact wit 60 9
+  · exact wit 265 3
+  · exact wit 24 8
+  · exact wit 132 8
+  · exact wit 61 2
+  · exact wit 32 6
+  · exact wit 56 7
+  · exact wit 117 5
+  · exact wit 54 7
+  · exact wit 100 7
+  · exact wit 67 2
+  · exact wit 90 9
+  · exact wit 84 9
+  · exact wit 201 3
+  · exact wit 30 8
+  · exact wit 98 5
+  · exact wit 70 7
+  · exact wit 190 6
+  · exact wit 48 9
+  · exact wit 219 3
+  · exact wit 45 6
+  · exact wit 144 10
+  · exact wit 57 4
+  · exact wit 126 9
+  · exact wit 108 9
+  · exact wit 237 3
+  · exact wit 44 6
+  · exact wit 180 11
+  · exact wit 120 11
+  · exact wit 72 10
 end A167485Research
 
 namespace A167485Research

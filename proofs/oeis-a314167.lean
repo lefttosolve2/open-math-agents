@@ -94,6 +94,9 @@ def A (x y : ℤ) (s : Fin 12) : ℤ :=
   max (max (B x y s) (D x y s))
     (max (max (H x y s) (I x y s)) (max (J x y s) (K x y s)))
 
+lemma close {P : Prop}
+    (h : P := by simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega) : P := h
+
 lemma dZ_v0 : A 0 0 1 = 0 := by decide
 
 lemma dZ_pos (x y : ℤ) (s : Fin 12) (hne : (x, y, s) ≠ v0) : 1 ≤ A x y s := by
@@ -201,40 +204,40 @@ lemma exists_pred_0 (x y : ℤ) (hne : (x, y, 0) ≠ v0) :
   ·
     by_cases he0 : D (x + 1) (y + 0) 0 + 1 ≤ B x y 0 ∧ I (x + 1) (y + 0) 0 + 1 ≤ B x y 0 ∧ J (x + 1) (y + 0) 0 + 1 ≤ B x y 0 ∧ K (x + 1) (y + 0) 0 + 1 ≤ B x y 0
     · refine ⟨(x + 1, y + 0, 0), adj_edge x y 0 0 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 2), adj_edge x y 0 2 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 0 + 1 ≤ D x y 0 ∧ H (x + (-1)) (y + 0) 0 + 1 ≤ D x y 0 ∧ J (x + (-1)) (y + 0) 0 + 1 ≤ D x y 0 ∧ K (x + (-1)) (y + 0) 0 + 1 ≤ D x y 0
     · refine ⟨(x + (-1), y + 0, 0), adj_edge x y 0 0 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 2), adj_edge x y 0 2 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : D (x + 1) (y + 0) 0 + 1 ≤ H x y 0 ∧ I (x + 1) (y + 0) 0 + 1 ≤ H x y 0 ∧ J (x + 1) (y + 0) 0 + 1 ≤ H x y 0 ∧ K (x + 1) (y + 0) 0 + 1 ≤ H x y 0
     · refine ⟨(x + 1, y + 0, 0), adj_edge x y 0 0 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + (-1), 1), adj_edge x y 0 1 0 (-1) (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 0 + 1 ≤ I x y 0 ∧ H (x + (-1)) (y + 0) 0 + 1 ≤ I x y 0 ∧ J (x + (-1)) (y + 0) 0 + 1 ≤ I x y 0 ∧ K (x + (-1)) (y + 0) 0 + 1 ≤ I x y 0
     · refine ⟨(x + (-1), y + 0, 0), adj_edge x y 0 0 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + (-1), 1), adj_edge x y 0 1 0 (-1) (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 2 + 1 ≤ J x y 0 ∧ H (x + (-1)) (y + 0) 2 + 1 ≤ J x y 0 ∧ I (x + (-1)) (y + 0) 2 + 1 ≤ J x y 0 ∧ K (x + (-1)) (y + 0) 2 + 1 ≤ J x y 0
     · refine ⟨(x + (-1), y + 0, 2), adj_edge x y 0 2 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 2), adj_edge x y 0 2 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   · refine ⟨(x + 0, y + (-1), 1), adj_edge x y 0 1 0 (-1) (by decide) (by decide), ?_⟩
-    simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+    exact close
 lemma exists_pred_1 (x y : ℤ) (hne : (x, y, 1) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 1) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 1 := by
   have hxy0 : x ≠ 0 ∨ y ≠ 0 := by
@@ -243,480 +246,480 @@ lemma exists_pred_1 (x y : ℤ) (hne : (x, y, 1) ≠ v0) :
   ·
     by_cases he0 : H (x + 0) (y + 1) 0 + 1 ≤ B x y 1 ∧ I (x + 0) (y + 1) 0 + 1 ≤ B x y 1 ∧ K (x + 0) (y + 1) 0 + 1 ≤ B x y 1
     · refine ⟨(x + 0, y + 1, 0), adj_edge x y 1 0 0 1 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 1), adj_edge x y 1 1 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : H (x + 0) (y + 1) 0 + 1 ≤ D x y 1 ∧ I (x + 0) (y + 1) 0 + 1 ≤ D x y 1 ∧ K (x + 0) (y + 1) 0 + 1 ≤ D x y 1
     · refine ⟨(x + 0, y + 1, 0), adj_edge x y 1 0 0 1 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 1), adj_edge x y 1 1 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : D (x + 1) (y + 0) 1 + 1 ≤ H x y 1 ∧ I (x + 1) (y + 0) 1 + 1 ≤ H x y 1 ∧ J (x + 1) (y + 0) 1 + 1 ≤ H x y 1 ∧ K (x + 1) (y + 0) 1 + 1 ≤ H x y 1
     · refine ⟨(x + 1, y + 0, 1), adj_edge x y 1 1 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 3), adj_edge x y 1 3 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 1 + 1 ≤ I x y 1 ∧ H (x + (-1)) (y + 0) 1 + 1 ≤ I x y 1 ∧ J (x + (-1)) (y + 0) 1 + 1 ≤ I x y 1 ∧ K (x + (-1)) (y + 0) 1 + 1 ≤ I x y 1
     · refine ⟨(x + (-1), y + 0, 1), adj_edge x y 1 1 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 3), adj_edge x y 1 3 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   · refine ⟨(x + 0, y + 1, 0), adj_edge x y 1 0 0 1 (by decide) (by decide), ?_⟩
-    simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+    exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 3 + 1 ≤ K x y 1 ∧ D (x + (-1)) (y + 0) 3 + 1 ≤ K x y 1 ∧ H (x + (-1)) (y + 0) 3 + 1 ≤ K x y 1 ∧ J (x + (-1)) (y + 0) 3 + 1 ≤ K x y 1
     · refine ⟨(x + (-1), y + 0, 3), adj_edge x y 1 3 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 3), adj_edge x y 1 3 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_2 (x y : ℤ) (hne : (x, y, 2) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 2) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 2 := by
   rcases dZ_cases x y 2 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 1) (y + 0) 2 + 1 ≤ B x y 2 ∧ I (x + 1) (y + 0) 2 + 1 ≤ B x y 2 ∧ J (x + 1) (y + 0) 2 + 1 ≤ B x y 2 ∧ K (x + 1) (y + 0) 2 + 1 ≤ B x y 2
     · refine ⟨(x + 1, y + 0, 2), adj_edge x y 2 2 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 4), adj_edge x y 2 4 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 2 + 1 ≤ D x y 2 ∧ H (x + (-1)) (y + 0) 2 + 1 ≤ D x y 2 ∧ J (x + (-1)) (y + 0) 2 + 1 ≤ D x y 2 ∧ K (x + (-1)) (y + 0) 2 + 1 ≤ D x y 2
     · refine ⟨(x + (-1), y + 0, 2), adj_edge x y 2 2 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 4), adj_edge x y 2 4 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 1) (y + 0) 0 + 1 ≤ H x y 2 ∧ D (x + 1) (y + 0) 0 + 1 ≤ H x y 2 ∧ I (x + 1) (y + 0) 0 + 1 ≤ H x y 2 ∧ J (x + 1) (y + 0) 0 + 1 ≤ H x y 2
     · refine ⟨(x + 1, y + 0, 0), adj_edge x y 2 0 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 2), adj_edge x y 2 2 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 0 + 1 ≤ I x y 2 ∧ D (x + 0) (y + 0) 0 + 1 ≤ I x y 2 ∧ H (x + 0) (y + 0) 0 + 1 ≤ I x y 2 ∧ J (x + 0) (y + 0) 0 + 1 ≤ I x y 2
     · refine ⟨(x + 0, y + 0, 0), adj_edge x y 2 0 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 2), adj_edge x y 2 2 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   · refine ⟨(x + 0, y + 0, 4), adj_edge x y 2 4 0 0 (by decide) (by decide), ?_⟩
-    simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+    exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 0 + 1 ≤ K x y 2 ∧ D (x + 0) (y + 0) 0 + 1 ≤ K x y 2 ∧ H (x + 0) (y + 0) 0 + 1 ≤ K x y 2 ∧ J (x + 0) (y + 0) 0 + 1 ≤ K x y 2
     · refine ⟨(x + 0, y + 0, 0), adj_edge x y 2 0 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 0), adj_edge x y 2 0 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_3 (x y : ℤ) (hne : (x, y, 3) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 3) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 3 := by
   rcases dZ_cases x y 3 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 1) (y + 0) 1 + 1 ≤ B x y 3 ∧ H (x + 1) (y + 0) 1 + 1 ≤ B x y 3 ∧ I (x + 1) (y + 0) 1 + 1 ≤ B x y 3 ∧ K (x + 1) (y + 0) 1 + 1 ≤ B x y 3
     · refine ⟨(x + 1, y + 0, 1), adj_edge x y 3 1 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 3), adj_edge x y 3 3 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 1 + 1 ≤ D x y 3 ∧ H (x + 0) (y + 0) 1 + 1 ≤ D x y 3 ∧ I (x + 0) (y + 0) 1 + 1 ≤ D x y 3 ∧ K (x + 0) (y + 0) 1 + 1 ≤ D x y 3
     · refine ⟨(x + 0, y + 0, 1), adj_edge x y 3 1 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 3), adj_edge x y 3 3 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : D (x + 1) (y + 0) 3 + 1 ≤ H x y 3 ∧ I (x + 1) (y + 0) 3 + 1 ≤ H x y 3 ∧ J (x + 1) (y + 0) 3 + 1 ≤ H x y 3 ∧ K (x + 1) (y + 0) 3 + 1 ≤ H x y 3
     · refine ⟨(x + 1, y + 0, 3), adj_edge x y 3 3 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 5), adj_edge x y 3 5 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 3 + 1 ≤ I x y 3 ∧ H (x + (-1)) (y + 0) 3 + 1 ≤ I x y 3 ∧ J (x + (-1)) (y + 0) 3 + 1 ≤ I x y 3 ∧ K (x + (-1)) (y + 0) 3 + 1 ≤ I x y 3
     · refine ⟨(x + (-1), y + 0, 3), adj_edge x y 3 3 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 5), adj_edge x y 3 5 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 1 + 1 ≤ J x y 3 ∧ H (x + 0) (y + 0) 1 + 1 ≤ J x y 3 ∧ I (x + 0) (y + 0) 1 + 1 ≤ J x y 3 ∧ K (x + 0) (y + 0) 1 + 1 ≤ J x y 3
     · refine ⟨(x + 0, y + 0, 1), adj_edge x y 3 1 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 1), adj_edge x y 3 1 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 5 + 1 ≤ K x y 3 ∧ D (x + 0) (y + 0) 5 + 1 ≤ K x y 3 ∧ H (x + 0) (y + 0) 5 + 1 ≤ K x y 3 ∧ J (x + 0) (y + 0) 5 + 1 ≤ K x y 3
     · refine ⟨(x + 0, y + 0, 5), adj_edge x y 3 5 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 5), adj_edge x y 3 5 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_4 (x y : ℤ) (hne : (x, y, 4) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 4) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 4 := by
   rcases dZ_cases x y 4 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 1) (y + 0) 4 + 1 ≤ B x y 4 ∧ I (x + 1) (y + 0) 4 + 1 ≤ B x y 4 ∧ J (x + 1) (y + 0) 4 + 1 ≤ B x y 4 ∧ K (x + 1) (y + 0) 4 + 1 ≤ B x y 4
     · refine ⟨(x + 1, y + 0, 4), adj_edge x y 4 4 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 6), adj_edge x y 4 6 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 4 + 1 ≤ D x y 4 ∧ H (x + (-1)) (y + 0) 4 + 1 ≤ D x y 4 ∧ J (x + (-1)) (y + 0) 4 + 1 ≤ D x y 4 ∧ K (x + (-1)) (y + 0) 4 + 1 ≤ D x y 4
     · refine ⟨(x + (-1), y + 0, 4), adj_edge x y 4 4 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 6), adj_edge x y 4 6 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 2 + 1 ≤ H x y 4 ∧ D (x + 0) (y + 0) 2 + 1 ≤ H x y 4 ∧ J (x + 0) (y + 0) 2 + 1 ≤ H x y 4
     · refine ⟨(x + 0, y + 0, 2), adj_edge x y 4 2 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 4), adj_edge x y 4 4 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 2 + 1 ≤ I x y 4 ∧ D (x + 0) (y + 0) 2 + 1 ≤ I x y 4 ∧ J (x + 0) (y + 0) 2 + 1 ≤ I x y 4
     · refine ⟨(x + 0, y + 0, 2), adj_edge x y 4 2 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 4), adj_edge x y 4 4 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 6 + 1 ≤ J x y 4 ∧ H (x + 0) (y + 0) 6 + 1 ≤ J x y 4 ∧ I (x + 0) (y + 0) 6 + 1 ≤ J x y 4 ∧ K (x + 0) (y + 0) 6 + 1 ≤ J x y 4
     · refine ⟨(x + 0, y + 0, 6), adj_edge x y 4 6 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 6), adj_edge x y 4 6 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   · refine ⟨(x + 0, y + 0, 2), adj_edge x y 4 2 0 0 (by decide) (by decide), ?_⟩
-    simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+    exact close
 lemma exists_pred_5 (x y : ℤ) (hne : (x, y, 5) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 5) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 5 := by
   rcases dZ_cases x y 5 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 0) (y + 0) 3 + 1 ≤ B x y 5 ∧ H (x + 0) (y + 0) 3 + 1 ≤ B x y 5 ∧ I (x + 0) (y + 0) 3 + 1 ≤ B x y 5 ∧ K (x + 0) (y + 0) 3 + 1 ≤ B x y 5
     · refine ⟨(x + 0, y + 0, 3), adj_edge x y 5 3 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 5), adj_edge x y 5 5 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 3 + 1 ≤ D x y 5 ∧ H (x + (-1)) (y + 0) 3 + 1 ≤ D x y 5 ∧ I (x + (-1)) (y + 0) 3 + 1 ≤ D x y 5 ∧ K (x + (-1)) (y + 0) 3 + 1 ≤ D x y 5
     · refine ⟨(x + (-1), y + 0, 3), adj_edge x y 5 3 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 5), adj_edge x y 5 5 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : D (x + 1) (y + 0) 5 + 1 ≤ H x y 5 ∧ I (x + 1) (y + 0) 5 + 1 ≤ H x y 5 ∧ J (x + 1) (y + 0) 5 + 1 ≤ H x y 5 ∧ K (x + 1) (y + 0) 5 + 1 ≤ H x y 5
     · refine ⟨(x + 1, y + 0, 5), adj_edge x y 5 5 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 7), adj_edge x y 5 7 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 5 + 1 ≤ I x y 5 ∧ H (x + (-1)) (y + 0) 5 + 1 ≤ I x y 5 ∧ J (x + (-1)) (y + 0) 5 + 1 ≤ I x y 5 ∧ K (x + (-1)) (y + 0) 5 + 1 ≤ I x y 5
     · refine ⟨(x + (-1), y + 0, 5), adj_edge x y 5 5 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 7), adj_edge x y 5 7 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 3 + 1 ≤ J x y 5 ∧ H (x + (-1)) (y + 0) 3 + 1 ≤ J x y 5 ∧ I (x + (-1)) (y + 0) 3 + 1 ≤ J x y 5 ∧ K (x + (-1)) (y + 0) 3 + 1 ≤ J x y 5
     · refine ⟨(x + (-1), y + 0, 3), adj_edge x y 5 3 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 3), adj_edge x y 5 3 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 7 + 1 ≤ K x y 5 ∧ D (x + (-1)) (y + 0) 7 + 1 ≤ K x y 5 ∧ H (x + (-1)) (y + 0) 7 + 1 ≤ K x y 5 ∧ J (x + (-1)) (y + 0) 7 + 1 ≤ K x y 5
     · refine ⟨(x + (-1), y + 0, 7), adj_edge x y 5 7 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 7), adj_edge x y 5 7 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_6 (x y : ℤ) (hne : (x, y, 6) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 6) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 6 := by
   rcases dZ_cases x y 6 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 1) (y + 0) 6 + 1 ≤ B x y 6 ∧ I (x + 1) (y + 0) 6 + 1 ≤ B x y 6 ∧ J (x + 1) (y + 0) 6 + 1 ≤ B x y 6 ∧ K (x + 1) (y + 0) 6 + 1 ≤ B x y 6
     · refine ⟨(x + 1, y + 0, 6), adj_edge x y 6 6 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 8), adj_edge x y 6 8 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 6 + 1 ≤ D x y 6 ∧ H (x + (-1)) (y + 0) 6 + 1 ≤ D x y 6 ∧ J (x + (-1)) (y + 0) 6 + 1 ≤ D x y 6 ∧ K (x + (-1)) (y + 0) 6 + 1 ≤ D x y 6
     · refine ⟨(x + (-1), y + 0, 6), adj_edge x y 6 6 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 8), adj_edge x y 6 8 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 4 + 1 ≤ H x y 6 ∧ D (x + 0) (y + 0) 4 + 1 ≤ H x y 6 ∧ I (x + 0) (y + 0) 4 + 1 ≤ H x y 6 ∧ J (x + 0) (y + 0) 4 + 1 ≤ H x y 6
     · refine ⟨(x + 0, y + 0, 4), adj_edge x y 6 4 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 6), adj_edge x y 6 6 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 4 + 1 ≤ I x y 6 ∧ D (x + (-1)) (y + 0) 4 + 1 ≤ I x y 6 ∧ H (x + (-1)) (y + 0) 4 + 1 ≤ I x y 6 ∧ J (x + (-1)) (y + 0) 4 + 1 ≤ I x y 6
     · refine ⟨(x + (-1), y + 0, 4), adj_edge x y 6 4 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 6), adj_edge x y 6 6 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 8 + 1 ≤ J x y 6 ∧ H (x + (-1)) (y + 0) 8 + 1 ≤ J x y 6 ∧ I (x + (-1)) (y + 0) 8 + 1 ≤ J x y 6 ∧ K (x + (-1)) (y + 0) 8 + 1 ≤ J x y 6
     · refine ⟨(x + (-1), y + 0, 8), adj_edge x y 6 8 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 8), adj_edge x y 6 8 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 4 + 1 ≤ K x y 6 ∧ D (x + (-1)) (y + 0) 4 + 1 ≤ K x y 6 ∧ H (x + (-1)) (y + 0) 4 + 1 ≤ K x y 6 ∧ J (x + (-1)) (y + 0) 4 + 1 ≤ K x y 6
     · refine ⟨(x + (-1), y + 0, 4), adj_edge x y 6 4 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 4), adj_edge x y 6 4 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_7 (x y : ℤ) (hne : (x, y, 7) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 7) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 7 := by
   rcases dZ_cases x y 7 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 1) (y + 0) 5 + 1 ≤ B x y 7 ∧ H (x + 1) (y + 0) 5 + 1 ≤ B x y 7 ∧ I (x + 1) (y + 0) 5 + 1 ≤ B x y 7 ∧ K (x + 1) (y + 0) 5 + 1 ≤ B x y 7
     · refine ⟨(x + 1, y + 0, 5), adj_edge x y 7 5 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 7), adj_edge x y 7 7 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 5 + 1 ≤ D x y 7 ∧ H (x + 0) (y + 0) 5 + 1 ≤ D x y 7 ∧ I (x + 0) (y + 0) 5 + 1 ≤ D x y 7 ∧ K (x + 0) (y + 0) 5 + 1 ≤ D x y 7
     · refine ⟨(x + 0, y + 0, 5), adj_edge x y 7 5 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 7), adj_edge x y 7 7 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : D (x + 1) (y + 0) 7 + 1 ≤ H x y 7 ∧ I (x + 1) (y + 0) 7 + 1 ≤ H x y 7 ∧ J (x + 1) (y + 0) 7 + 1 ≤ H x y 7 ∧ K (x + 1) (y + 0) 7 + 1 ≤ H x y 7
     · refine ⟨(x + 1, y + 0, 7), adj_edge x y 7 7 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 9), adj_edge x y 7 9 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 7 + 1 ≤ I x y 7 ∧ H (x + (-1)) (y + 0) 7 + 1 ≤ I x y 7 ∧ J (x + (-1)) (y + 0) 7 + 1 ≤ I x y 7 ∧ K (x + (-1)) (y + 0) 7 + 1 ≤ I x y 7
     · refine ⟨(x + (-1), y + 0, 7), adj_edge x y 7 7 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 9), adj_edge x y 7 9 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 5 + 1 ≤ J x y 7 ∧ H (x + 0) (y + 0) 5 + 1 ≤ J x y 7 ∧ I (x + 0) (y + 0) 5 + 1 ≤ J x y 7 ∧ K (x + 0) (y + 0) 5 + 1 ≤ J x y 7
     · refine ⟨(x + 0, y + 0, 5), adj_edge x y 7 5 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 5), adj_edge x y 7 5 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 9 + 1 ≤ K x y 7 ∧ D (x + 0) (y + 0) 9 + 1 ≤ K x y 7 ∧ H (x + 0) (y + 0) 9 + 1 ≤ K x y 7 ∧ J (x + 0) (y + 0) 9 + 1 ≤ K x y 7
     · refine ⟨(x + 0, y + 0, 9), adj_edge x y 7 9 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 9), adj_edge x y 7 9 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_8 (x y : ℤ) (hne : (x, y, 8) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 8) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 8 := by
   rcases dZ_cases x y 8 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 1) (y + 0) 8 + 1 ≤ B x y 8 ∧ I (x + 1) (y + 0) 8 + 1 ≤ B x y 8 ∧ J (x + 1) (y + 0) 8 + 1 ≤ B x y 8 ∧ K (x + 1) (y + 0) 8 + 1 ≤ B x y 8
     · refine ⟨(x + 1, y + 0, 8), adj_edge x y 8 8 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 10), adj_edge x y 8 10 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 8 + 1 ≤ D x y 8 ∧ H (x + (-1)) (y + 0) 8 + 1 ≤ D x y 8 ∧ J (x + (-1)) (y + 0) 8 + 1 ≤ D x y 8 ∧ K (x + (-1)) (y + 0) 8 + 1 ≤ D x y 8
     · refine ⟨(x + (-1), y + 0, 8), adj_edge x y 8 8 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 10), adj_edge x y 8 10 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 1) (y + 0) 6 + 1 ≤ H x y 8 ∧ D (x + 1) (y + 0) 6 + 1 ≤ H x y 8 ∧ I (x + 1) (y + 0) 6 + 1 ≤ H x y 8 ∧ J (x + 1) (y + 0) 6 + 1 ≤ H x y 8
     · refine ⟨(x + 1, y + 0, 6), adj_edge x y 8 6 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 8), adj_edge x y 8 8 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 6 + 1 ≤ I x y 8 ∧ D (x + 0) (y + 0) 6 + 1 ≤ I x y 8 ∧ H (x + 0) (y + 0) 6 + 1 ≤ I x y 8 ∧ J (x + 0) (y + 0) 6 + 1 ≤ I x y 8
     · refine ⟨(x + 0, y + 0, 6), adj_edge x y 8 6 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 8), adj_edge x y 8 8 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 10 + 1 ≤ J x y 8 ∧ H (x + 0) (y + 0) 10 + 1 ≤ J x y 8 ∧ I (x + 0) (y + 0) 10 + 1 ≤ J x y 8 ∧ K (x + 0) (y + 0) 10 + 1 ≤ J x y 8
     · refine ⟨(x + 0, y + 0, 10), adj_edge x y 8 10 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 10), adj_edge x y 8 10 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 6 + 1 ≤ K x y 8 ∧ D (x + 0) (y + 0) 6 + 1 ≤ K x y 8 ∧ H (x + 0) (y + 0) 6 + 1 ≤ K x y 8 ∧ J (x + 0) (y + 0) 6 + 1 ≤ K x y 8
     · refine ⟨(x + 0, y + 0, 6), adj_edge x y 8 6 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 6), adj_edge x y 8 6 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_9 (x y : ℤ) (hne : (x, y, 9) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 9) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 9 := by
   rcases dZ_cases x y 9 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 0) (y + 0) 7 + 1 ≤ B x y 9 ∧ H (x + 0) (y + 0) 7 + 1 ≤ B x y 9 ∧ I (x + 0) (y + 0) 7 + 1 ≤ B x y 9 ∧ K (x + 0) (y + 0) 7 + 1 ≤ B x y 9
     · refine ⟨(x + 0, y + 0, 7), adj_edge x y 9 7 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 9), adj_edge x y 9 9 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 7 + 1 ≤ D x y 9 ∧ H (x + (-1)) (y + 0) 7 + 1 ≤ D x y 9 ∧ I (x + (-1)) (y + 0) 7 + 1 ≤ D x y 9 ∧ K (x + (-1)) (y + 0) 7 + 1 ≤ D x y 9
     · refine ⟨(x + (-1), y + 0, 7), adj_edge x y 9 7 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 9), adj_edge x y 9 9 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : D (x + 1) (y + 0) 9 + 1 ≤ H x y 9 ∧ I (x + 1) (y + 0) 9 + 1 ≤ H x y 9 ∧ J (x + 1) (y + 0) 9 + 1 ≤ H x y 9 ∧ K (x + 1) (y + 0) 9 + 1 ≤ H x y 9
     · refine ⟨(x + 1, y + 0, 9), adj_edge x y 9 9 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 11), adj_edge x y 9 11 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 9 + 1 ≤ I x y 9 ∧ H (x + (-1)) (y + 0) 9 + 1 ≤ I x y 9 ∧ J (x + (-1)) (y + 0) 9 + 1 ≤ I x y 9 ∧ K (x + (-1)) (y + 0) 9 + 1 ≤ I x y 9
     · refine ⟨(x + (-1), y + 0, 9), adj_edge x y 9 9 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 11), adj_edge x y 9 11 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 7 + 1 ≤ J x y 9 ∧ H (x + (-1)) (y + 0) 7 + 1 ≤ J x y 9 ∧ I (x + (-1)) (y + 0) 7 + 1 ≤ J x y 9 ∧ K (x + (-1)) (y + 0) 7 + 1 ≤ J x y 9
     · refine ⟨(x + (-1), y + 0, 7), adj_edge x y 9 7 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 7), adj_edge x y 9 7 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 11 + 1 ≤ K x y 9 ∧ D (x + (-1)) (y + 0) 11 + 1 ≤ K x y 9 ∧ H (x + (-1)) (y + 0) 11 + 1 ≤ K x y 9 ∧ J (x + (-1)) (y + 0) 11 + 1 ≤ K x y 9
     · refine ⟨(x + (-1), y + 0, 11), adj_edge x y 9 11 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 11), adj_edge x y 9 11 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_10 (x y : ℤ) (hne : (x, y, 10) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 10) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 10 := by
   rcases dZ_cases x y 10 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 1) (y + 0) 10 + 1 ≤ B x y 10 ∧ I (x + 1) (y + 0) 10 + 1 ≤ B x y 10 ∧ J (x + 1) (y + 0) 10 + 1 ≤ B x y 10 ∧ K (x + 1) (y + 0) 10 + 1 ≤ B x y 10
     · refine ⟨(x + 1, y + 0, 10), adj_edge x y 10 10 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 11), adj_edge x y 10 11 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 10 + 1 ≤ D x y 10 ∧ H (x + (-1)) (y + 0) 10 + 1 ≤ D x y 10 ∧ J (x + (-1)) (y + 0) 10 + 1 ≤ D x y 10 ∧ K (x + (-1)) (y + 0) 10 + 1 ≤ D x y 10
     · refine ⟨(x + (-1), y + 0, 10), adj_edge x y 10 10 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 11), adj_edge x y 10 11 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 8 + 1 ≤ H x y 10 ∧ D (x + 0) (y + 0) 8 + 1 ≤ H x y 10 ∧ I (x + 0) (y + 0) 8 + 1 ≤ H x y 10 ∧ J (x + 0) (y + 0) 8 + 1 ≤ H x y 10
     · refine ⟨(x + 0, y + 0, 8), adj_edge x y 10 8 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 10), adj_edge x y 10 10 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 8 + 1 ≤ I x y 10 ∧ D (x + (-1)) (y + 0) 8 + 1 ≤ I x y 10 ∧ H (x + (-1)) (y + 0) 8 + 1 ≤ I x y 10 ∧ J (x + (-1)) (y + 0) 8 + 1 ≤ I x y 10
     · refine ⟨(x + (-1), y + 0, 8), adj_edge x y 10 8 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 10), adj_edge x y 10 10 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 11 + 1 ≤ J x y 10 ∧ H (x + (-1)) (y + 0) 11 + 1 ≤ J x y 10 ∧ I (x + (-1)) (y + 0) 11 + 1 ≤ J x y 10 ∧ K (x + (-1)) (y + 0) 11 + 1 ≤ J x y 10
     · refine ⟨(x + (-1), y + 0, 11), adj_edge x y 10 11 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 11), adj_edge x y 10 11 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + (-1)) (y + 0) 8 + 1 ≤ K x y 10 ∧ D (x + (-1)) (y + 0) 8 + 1 ≤ K x y 10 ∧ H (x + (-1)) (y + 0) 8 + 1 ≤ K x y 10 ∧ J (x + (-1)) (y + 0) 8 + 1 ≤ K x y 10
     · refine ⟨(x + (-1), y + 0, 8), adj_edge x y 10 8 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 0, y + 0, 8), adj_edge x y 10 8 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 lemma exists_pred_11 (x y : ℤ) (hne : (x, y, 11) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, 11) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y 11 := by
   rcases dZ_cases x y 11 with h | h | h | h | h | h
   ·
     by_cases he0 : D (x + 1) (y + 0) 9 + 1 ≤ B x y 11 ∧ H (x + 1) (y + 0) 9 + 1 ≤ B x y 11 ∧ I (x + 1) (y + 0) 9 + 1 ≤ B x y 11 ∧ K (x + 1) (y + 0) 9 + 1 ≤ B x y 11
     · refine ⟨(x + 1, y + 0, 9), adj_edge x y 11 9 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 11), adj_edge x y 11 11 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 9 + 1 ≤ D x y 11 ∧ H (x + 0) (y + 0) 9 + 1 ≤ D x y 11 ∧ I (x + 0) (y + 0) 9 + 1 ≤ D x y 11 ∧ K (x + 0) (y + 0) 9 + 1 ≤ D x y 11
     · refine ⟨(x + 0, y + 0, 9), adj_edge x y 11 9 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 11), adj_edge x y 11 11 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 1) (y + 0) 10 + 1 ≤ H x y 11 ∧ D (x + 1) (y + 0) 10 + 1 ≤ H x y 11 ∧ I (x + 1) (y + 0) 10 + 1 ≤ H x y 11 ∧ J (x + 1) (y + 0) 10 + 1 ≤ H x y 11
     · refine ⟨(x + 1, y + 0, 10), adj_edge x y 11 10 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 11), adj_edge x y 11 11 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 10 + 1 ≤ I x y 11 ∧ D (x + 0) (y + 0) 10 + 1 ≤ I x y 11 ∧ H (x + 0) (y + 0) 10 + 1 ≤ I x y 11 ∧ J (x + 0) (y + 0) 10 + 1 ≤ I x y 11
     · refine ⟨(x + 0, y + 0, 10), adj_edge x y 11 10 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + (-1), y + 0, 11), adj_edge x y 11 11 (-1) 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 9 + 1 ≤ J x y 11 ∧ H (x + 0) (y + 0) 9 + 1 ≤ J x y 11 ∧ I (x + 0) (y + 0) 9 + 1 ≤ J x y 11 ∧ K (x + 0) (y + 0) 9 + 1 ≤ J x y 11
     · refine ⟨(x + 0, y + 0, 9), adj_edge x y 11 9 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 9), adj_edge x y 11 9 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
   ·
     by_cases he0 : B (x + 0) (y + 0) 10 + 1 ≤ K x y 11 ∧ D (x + 0) (y + 0) 10 + 1 ≤ K x y 11 ∧ H (x + 0) (y + 0) 10 + 1 ≤ K x y 11 ∧ J (x + 0) (y + 0) 10 + 1 ≤ K x y 11
     · refine ⟨(x + 0, y + 0, 10), adj_edge x y 11 10 0 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
     ·
       refine ⟨(x + 1, y + 0, 10), adj_edge x y 11 10 1 0 (by decide) (by decide), ?_⟩
-      simp only [A, B, D, H, I, J, K, L, M, N, O, P, Q] at *; omega
+      exact close
 
 lemma exists_pred (x y : ℤ) (s : Fin 12) (hne : (x, y, s) ≠ v0) :
     ∃ u : ℤ × ℤ × Fin 12, G.Adj u (x, y, s) ∧ A u.1 u.2.1 u.2.2 + 1 ≤ A x y s := by
