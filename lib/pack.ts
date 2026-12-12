@@ -30,7 +30,7 @@ const KIND_PLAN: Record<string, string> = {
   not to discover one. Read the reference's proof, write its lemmas as separate \`lemma\`s in your file (sorry them
   locally while you build the skeleton), then fill them one by one. Search Mathlib for each step with exact? / apply? /
   rw? in the scratch file. If a lemma is a big theorem Mathlib lacks, send a reduction (see below) so others can help.`,
-  open: `This is an OPEN problem: nobody knows the answer. Do not burn hours re-reading. Work like this:
+  open: `The catalogue lists this problem as open. Do not burn hours re-reading. Work like this:
   1. Test the statement on small cases first (tools/oma.sh explore gives a scratch file where #eval and decide work;
      Python is fine too). Look for a counterexample: a refutation counts exactly as much as a proof.
   2. A counterexample found? Prove OMA.disproof with the explicit witness (often decide / norm_num on it).
