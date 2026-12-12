@@ -1,32 +1,34 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R6_H2_R2_H1_R1
+import Mathlib.NumberTheory.LucasLehmer
+
+-- Reused by lts-wiki: OMA.R_Erdos1052_erdos_1052_R2_H2_R6_H2_R2_H1_R1.H1 states the same proposition as OMA.R_Erdos1052_erdos_1052_R2_H2_R6_H2_R2_H1_R2.H1,
+-- solved in proofs/Erdos1052.erdos_1052.R2.H2.R6.H2.R2.H1.R2.H1.lean (LTS c09ffbc). Not compiled here: LTS CI decides.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/c09ffbc500fa8680d3ab452df2485ec9079f6324/proofs/Erdos1052.erdos_1052.R2.H2.R6.H2.R2.H1.R2.H1.lean (via LTS Wiki)
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R6_H2_R2_H1_R1.H1 := by
-  unfold OMA.R_Erdos1052_erdos_1052_R2_H2_R6_H2_R2_H1_R1.H1
-  intro p a _hp hp3 hpow hd
-  generalize (p + 1).log2 = m at hpow
-  have hm3 : 3 ≤ m := by
-    by_contra h
-    have h22 : 2 ^ m ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h4 : (2 : ℕ) ^ 2 = 4 := by norm_num
+  intro p a hp hgt he hd
+  let n := (p + 1).log2
+  change p + 1 = 2 ^ n at he
+  have hm : mersenne n = p := by
+    unfold mersenne
     omega
-  have h1 : 2 ^ m ≡ 1 [MOD p] := by
-    rw [← hpow]
-    exact Nat.add_modEq_left
-  have h2 : 2 ^ a ≡ 2 ^ (a % m) [MOD p] := by
-    have e : (2 : ℕ) ^ a = (2 ^ m) ^ (a / m) * 2 ^ (a % m) := by
-      conv_lhs => rw [← Nat.div_add_mod a m]
-      rw [pow_add, pow_mul]
-    rw [e]
-    have := (h1.pow (a / m)).mul_right (2 ^ (a % m))
-    rw [one_pow, one_mul] at this
-    exact this
-  have h3 : 2 ^ a + 1 ≡ 2 ^ (a % m) + 1 [MOD p] := h2.add_right 1
-  have hd' : p ∣ 2 ^ (a % m) + 1 := (Nat.ModEq.dvd_iff h3 dvd_rfl).mp hd
-  have hlt : a % m < m := Nat.mod_lt _ (by omega)
-  have hb : 2 ^ (a % m) ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hc : 2 ^ m = 2 * 2 ^ (m - 1) := by
-    rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ m)]
-  have hd4 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have h4 : (2 : ℕ) ^ 2 = 4 := by norm_num
-  have hle := Nat.le_of_dvd (Nat.succ_pos _) hd'
+  have hn : n.Prime := Nat.Prime.of_mersenne (hm ▸ hp)
+  have hnodd : Odd n := hn.odd_of_ne_two (by
+    intro h
+    rw [h] at he
+    norm_num at he
+    omega)
+  have hperiod : (2 : ZMod p) ^ n = 1 := by
+    have h := congrArg (fun x : ℕ => (x : ZMod p)) he
+    simpa using h.symm
+  have hzero := (ZMod.natCast_eq_zero_iff _ _).2 hd
+  push_cast at hzero
+  have hneg : (2 : ZMod p) ^ a = -1 := eq_neg_of_add_eq_zero_left hzero
+  have hone : (1 : ZMod p) = -1 := calc
+    (1 : ZMod p) = ((2 : ZMod p) ^ n) ^ a := by simp [hperiod]
+    _ = ((2 : ZMod p) ^ a) ^ n := by rw [← pow_mul, Nat.mul_comm, pow_mul]
+    _ = -1 := by rw [hneg, hnodd.neg_one_pow]
+  have htwo : (2 : ZMod p) = 0 := by linear_combination hone
+  have hdiv : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).1 (by simpa using htwo)
+  have := Nat.le_of_dvd (by decide : 0 < 2) hdiv
   omega
