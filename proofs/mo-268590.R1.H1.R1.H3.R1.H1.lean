@@ -1,8 +1,11 @@
 import OMAReductions.R_mo_268590_R1_H1_R1_H3_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- Step mo-268590.R1.H1.R1.H3.R1.H1: hypothesis H1 of reduction mo-268590.R1.H1.R1.H3.R1
--- Credit: @shiahn112 (builds on the reduction framework by @parton69)
 -- H1 := LargeAt 3: no seven-digit shared-index palindrome in four consecutive bases b..b+3, b >= 72.
 -- Proof: digit relations between bases b+1 and b+2, then congruences in bases b and b+3,
 -- checked by a certificate over b = 12r+s (ray mode for r >= 12, exact mode for r = 6..11).
@@ -74,8 +77,8 @@ theorem pv_mod {q a b c d : ℕ} (ha : a < q) : pv q a b c d % q = a := by
   rw [this, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ha]
 
 /-- The top two digits determine the outer digit pair. -/
-theorem pv_digits_eq {q a b c d x y : ℕ} (hq : 0 < q) (ha : a < q) (hb : b < q) (hc : c < q)
-    (hd : d < q) (hy : y < q) (h : pv q a b c d / q^5 = q*x+y) : a = x ∧ b = y := by
+theorem pv_digits_eq {q a b c d x y : ℕ} (ha : a < q) (hb : b < q) (hc : c < q)
+    (hd : d < q) (hy : y < q) (h : pv q a b c d / q^5 = q*x+y) (hq : 0 < q := by omega) : a = x ∧ b = y := by
   rw [pv_top hq ha hb hc hd] at h
   have hm := congrArg (· % q) h
   simp only [Nat.mul_add_mod, Nat.mod_eq_of_lt hb, Nat.mod_eq_of_lt hy] at hm
@@ -192,7 +195,6 @@ theorem WRel {b x y m w X Y M W t : ℤ} (hb : 7 ≤ b) (hx : 1 ≤ x) (xB : x �
   have : u = t := by linarith
   subst this
   linarith
-
 
 end Pal7Sol
 
@@ -632,9 +634,7 @@ theorem deepOK_sound {R0 r : ℤ} {ex : Bool} (hr : R0 ≤ r) (hex : ex = true �
     set δ := dguess R0 ex _ _ with hδ
     have hmM : m - M = δ.ev r := by
       have : (m - M - δ.ev r)*((bv+1)^2*(bv+2)^2) = 0 := by ring_nf at hz' hnum ⊢; linarith
-      rcases mul_eq_zero.mp this with h0 | h0
-      · linarith
-      · linarith
+      rcases mul_eq_zero.mp this with h0 | h0 <;> linarith
     rw [hN] at hL hL2 hLd
     have b6 : 0 < bv^6 := by positivity
     have d6 : 0 < (bv+3)^6 := by positivity
@@ -771,7 +771,7 @@ theorem outer {q N : ℕ} (q2 : 2 ≤ q) (hp : NontrivPalindrome q N)
 theorem cast_pv (q a b c d : ℕ) : ((pv q a b c d : ℕ) : ℤ) = pvZ q a b c d := by
   simp only [pv, pvZ]; push_cast; ring
 
-theorem div_bounds (N q : ℕ) (hq : 0 < q) :
+theorem div_bounds (N q : ℕ) (hq : 0 < q := by positivity) :
     ((N / q : ℕ) : ℤ) * q ≤ N ∧ (N : ℤ) < ((N / q : ℕ) + 1) * q := by
   constructor
   · exact_mod_cast Nat.div_mul_le_self N q
@@ -786,7 +786,6 @@ theorem mod_dvd_sub {N q L : ℕ} (h : N % q = L) : (q : ℤ) ∣ (N : ℤ) - L 
   have : (N : ℤ) = q * (N / q : ℕ) + (N % q : ℕ) := by exact_mod_cast this.symm
   linarith
 
-set_option maxHeartbeats 2000000 in
 theorem core (R0 : ℤ) (ex : Bool) (b r s j e E t T N : ℕ) (hbdef : b = 12*r+s) (hs : s < 12)
     (r6 : 6 ≤ r) (hR : R0 ≤ r) (hex : ex = true → (r : ℤ) = R0) (g : gridOK R0 ex s = true)
     (hj0 : 0 < j) (j6 : j ≤ 6) (he : e ≤ 2) (hE : E ≤ 2) (ht : t ≤ 6) (hT : T ≤ 6)
@@ -812,9 +811,9 @@ theorem core (R0 : ℤ) (ex : Bool) (b r s j e E t T N : ℕ) (hbdef : b = 12*r+
     rw [this, Nat.add_mul_div_left _ _ (by norm_num)]; ring
   rw [xNform] at top
   rw [XNform] at next
-  have dB := pv_digits_eq (by omega) hx' hy' hm hw' (Nat.mod_lt _ (by omega))
+  have dB := pv_digits_eq hx' hy' hm hw' (Nat.mod_lt _ (by omega))
     (by rw [← hNB]; exact top)
-  have dC := pv_digits_eq (by omega) hX' hY' hM hW' (Nat.mod_lt _ (by omega))
+  have dC := pv_digits_eq hX' hY' hM hW' (Nat.mod_lt _ (by omega))
     (by rw [← hNC]; exact next)
   obtain ⟨rfl, rfl⟩ := dB
   obtain ⟨rfl, rfl⟩ := dC
@@ -897,8 +896,8 @@ theorem core (R0 : ℤ) (ex : Bool) (b r s j e E t T N : ℕ) (hbdef : b = 12*r+
   have bpos : 0 < b := by omega
   have hLd := mod_dvd_sub ob
   have hL2d := mod_dvd_sub oD
-  obtain ⟨Lb1, Lb2⟩ := div_bounds N (b^6) (by positivity)
-  obtain ⟨Ld1, Ld2⟩ := div_bounds N ((b+3)^6) (by positivity)
+  obtain ⟨Lb1, Lb2⟩ := div_bounds N (b^6)
+  obtain ⟨Ld1, Ld2⟩ := div_bounds N ((b+3)^6)
   generalize ((N / b^6 : ℕ) : ℤ) = Lz at hLd Lb1 Lb2
   generalize ((N / (b+3)^6 : ℕ) : ℤ) = L2z at hL2d Ld1 Ld2
   push_cast at Lb1 Lb2 Ld1 Ld2 hLd hL2d
@@ -919,52 +918,28 @@ end Pal7Sol
 
 namespace Pal7Sol
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_0 : gridOK 12 false 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_1 : gridOK 12 false 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_2 : gridOK 12 false 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_3 : gridOK 12 false 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_4 : gridOK 12 false 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_5 : gridOK 12 false 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_6 : gridOK 12 false 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_7 : gridOK 12 false 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_8 : gridOK 12 false 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_9 : gridOK 12 false 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_10 : gridOK 12 false 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gR_11 : gridOK 12 false 11 = true := by decide +kernel
 
 theorem gridR : ∀ s < 12, gridOK 12 false s = true := by
@@ -972,52 +947,28 @@ theorem gridR : ∀ s < 12, gridOK 12 false s = true := by
   interval_cases s
   exacts [gR_0, gR_1, gR_2, gR_3, gR_4, gR_5, gR_6, gR_7, gR_8, gR_9, gR_10, gR_11]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_0 : gridOK 6 true 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_1 : gridOK 6 true 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_2 : gridOK 6 true 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_3 : gridOK 6 true 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_4 : gridOK 6 true 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_5 : gridOK 6 true 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_6 : gridOK 6 true 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_7 : gridOK 6 true 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_8 : gridOK 6 true 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_9 : gridOK 6 true 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_10 : gridOK 6 true 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE6_11 : gridOK 6 true 11 = true := by decide +kernel
 
 theorem gridE6 : ∀ s < 12, gridOK 6 true s = true := by
@@ -1025,52 +976,28 @@ theorem gridE6 : ∀ s < 12, gridOK 6 true s = true := by
   interval_cases s
   exacts [gE6_0, gE6_1, gE6_2, gE6_3, gE6_4, gE6_5, gE6_6, gE6_7, gE6_8, gE6_9, gE6_10, gE6_11]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_0 : gridOK 7 true 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_1 : gridOK 7 true 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_2 : gridOK 7 true 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_3 : gridOK 7 true 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_4 : gridOK 7 true 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_5 : gridOK 7 true 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_6 : gridOK 7 true 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_7 : gridOK 7 true 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_8 : gridOK 7 true 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_9 : gridOK 7 true 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_10 : gridOK 7 true 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE7_11 : gridOK 7 true 11 = true := by decide +kernel
 
 theorem gridE7 : ∀ s < 12, gridOK 7 true s = true := by
@@ -1078,52 +1005,28 @@ theorem gridE7 : ∀ s < 12, gridOK 7 true s = true := by
   interval_cases s
   exacts [gE7_0, gE7_1, gE7_2, gE7_3, gE7_4, gE7_5, gE7_6, gE7_7, gE7_8, gE7_9, gE7_10, gE7_11]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_0 : gridOK 8 true 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_1 : gridOK 8 true 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_2 : gridOK 8 true 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_3 : gridOK 8 true 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_4 : gridOK 8 true 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_5 : gridOK 8 true 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_6 : gridOK 8 true 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_7 : gridOK 8 true 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_8 : gridOK 8 true 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_9 : gridOK 8 true 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_10 : gridOK 8 true 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE8_11 : gridOK 8 true 11 = true := by decide +kernel
 
 theorem gridE8 : ∀ s < 12, gridOK 8 true s = true := by
@@ -1131,52 +1034,28 @@ theorem gridE8 : ∀ s < 12, gridOK 8 true s = true := by
   interval_cases s
   exacts [gE8_0, gE8_1, gE8_2, gE8_3, gE8_4, gE8_5, gE8_6, gE8_7, gE8_8, gE8_9, gE8_10, gE8_11]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_0 : gridOK 9 true 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_1 : gridOK 9 true 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_2 : gridOK 9 true 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_3 : gridOK 9 true 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_4 : gridOK 9 true 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_5 : gridOK 9 true 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_6 : gridOK 9 true 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_7 : gridOK 9 true 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_8 : gridOK 9 true 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_9 : gridOK 9 true 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_10 : gridOK 9 true 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE9_11 : gridOK 9 true 11 = true := by decide +kernel
 
 theorem gridE9 : ∀ s < 12, gridOK 9 true s = true := by
@@ -1184,52 +1063,28 @@ theorem gridE9 : ∀ s < 12, gridOK 9 true s = true := by
   interval_cases s
   exacts [gE9_0, gE9_1, gE9_2, gE9_3, gE9_4, gE9_5, gE9_6, gE9_7, gE9_8, gE9_9, gE9_10, gE9_11]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_0 : gridOK 10 true 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_1 : gridOK 10 true 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_2 : gridOK 10 true 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_3 : gridOK 10 true 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_4 : gridOK 10 true 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_5 : gridOK 10 true 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_6 : gridOK 10 true 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_7 : gridOK 10 true 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_8 : gridOK 10 true 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_9 : gridOK 10 true 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_10 : gridOK 10 true 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE10_11 : gridOK 10 true 11 = true := by decide +kernel
 
 theorem gridE10 : ∀ s < 12, gridOK 10 true s = true := by
@@ -1237,52 +1092,28 @@ theorem gridE10 : ∀ s < 12, gridOK 10 true s = true := by
   interval_cases s
   exacts [gE10_0, gE10_1, gE10_2, gE10_3, gE10_4, gE10_5, gE10_6, gE10_7, gE10_8, gE10_9, gE10_10, gE10_11]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_0 : gridOK 11 true 0 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_1 : gridOK 11 true 1 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_2 : gridOK 11 true 2 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_3 : gridOK 11 true 3 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_4 : gridOK 11 true 4 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_5 : gridOK 11 true 5 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_6 : gridOK 11 true 6 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_7 : gridOK 11 true 7 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_8 : gridOK 11 true 8 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_9 : gridOK 11 true 9 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_10 : gridOK 11 true 10 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 def gE11_11 : gridOK 11 true 11 = true := by decide +kernel
 
 theorem gridE11 : ∀ s < 12, gridOK 11 true s = true := by
