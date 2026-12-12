@@ -1,58 +1,28 @@
 import OMAReductions.R_Erdos5_erdos_5_variants_pintz_R1
 import Mathlib
 
-open Real
-
 /-! The n-th prime is between n and 5 n log n for large n, so log p_n / log n tends to 1.
-The upper bound comes from the Chebyshev lower bound theta(x) >= x/2.
-Same proof as the merged Erdos5.erdos_5.variants.merikoski_measure.R1.H2 (PR #4060, this author).
-Credit: the lemma eventually_theta_ge_half is reused from the merged proof
-proofs/Erdos32.erdos_32.variants.ruzsa.lean by @mucoucah (PR #3525). -/
+Use the direct Chebyshev lower bound for prime counting. The argument after that bound
+is adapted from the existing proof and its counterpart in merikoski_measure.R1.H2 (PR #4060). -/
 
 open Filter Real
 open scoped Topology
 
 namespace OMA.P2bErdos5H2
 
-lemma eventually_theta_ge_half : ∀ᶠ x : ℝ in atTop, x / 2 ≤ Chebyshev.theta x := by
-  have hsqrt : sqrt =o[atTop] (id : ℝ → ℝ) := by
-    refine Asymptotics.isLittleO_iff.mpr fun ε hε => ?_
-    filter_upwards [eventually_ge_atTop ((1 / ε) ^ 2)] with x hx
-    have hx0 : 0 ≤ x := (sq_nonneg _).trans hx
-    have hh : 1 / ε ≤ sqrt x := le_sqrt_of_sq_le hx
-    have he : 1 ≤ ε * sqrt x := by
-      rw [div_le_iff₀ hε] at hh
-      simpa [mul_comm] using hh
-    simp only [id_eq, norm_eq_abs, abs_of_nonneg hx0,
-      abs_of_nonneg (sqrt_nonneg x)]
-    calc
-      sqrt x = 1 * sqrt x := (one_mul _).symm
-      _ ≤ (ε * sqrt x) * sqrt x :=
-        mul_le_mul_of_nonneg_right he (sqrt_nonneg x)
-      _ = ε * x := by rw [mul_assoc, mul_self_sqrt hx0]
-  have herr := (Chebyshev.isBigO_psi_sub_theta_sqrt.trans_isLittleO hsqrt).bound
-    (show (0 : ℝ) < 1 / 16 by norm_num)
+lemma pi_lower : ∀ᶠ x : ℝ in atTop, x / (2 * log x) ≤ (Nat.primeCounting ⌊x⌋₊ : ℝ) := by
   have hlog := Real.isLittleO_log_id_atTop.bound (show (0 : ℝ) < 1 / 32 by norm_num)
-  filter_upwards [herr, hlog, eventually_ge_atTop (32 : ℝ)] with x he hl hx
-  have hx0 : 0 ≤ x := by linarith
-  simp only [id_eq, norm_eq_abs, abs_of_nonneg hx0] at he hl
-  have hl' := (le_abs_self (log x)).trans hl
+  filter_upwards [hlog, eventually_ge_atTop (32 : ℝ)] with x hlog hx
+  have hx0 : 0 < x := by linarith
+  simp only [id_eq, norm_eq_abs, abs_of_nonneg hx0.le] at hlog
   have hlogadd : log (x + 2) ≤ log 2 + log x := by
-    rw [← log_mul (by norm_num) (by positivity)]
+    rw [← log_mul (by norm_num) hx0.ne']
     exact log_le_log (by positivity) (by linarith)
-  have hpsi := Chebyshev.psi_ge' hx0
-  have hdiff := (le_abs_self (Chebyshev.psi x - Chebyshev.theta x)).trans he
   have hprod := mul_le_mul_of_nonneg_left
     (show (2 / 3 : ℝ) ≤ log 2 by linarith [log_two_gt_d9]) (show 0 ≤ x - 1 by linarith)
-  linarith [log_two_lt_d9]
-
-lemma pi_lower : ∀ᶠ x : ℝ in atTop, x / (2 * log x) ≤ (Nat.primeCounting ⌊x⌋₊ : ℝ) := by
-  filter_upwards [eventually_theta_ge_half, eventually_ge_atTop (3 : ℝ)] with x hx hx3
-  have hlog : 0 < log x := log_pos (by linarith)
-  have h1 := Chebyshev.theta_le_psi x
-  have h2 := Chebyshev.psi_le_primeCounting_mul_log' x
-  rw [div_le_iff₀ (by positivity)]
-  nlinarith
+  rw [← div_div]
+  apply le_trans (div_le_div_of_nonneg_right ?_ (log_nonneg (by linarith))) (Chebyshev.pi_ge' (by linarith))
+  linarith [le_abs_self (log x), log_two_lt_d9]
 
 lemma tendsto_x : Tendsto (fun n : ℕ => 5 * (n : ℝ) * log n) atTop atTop := by
   have h1 : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
