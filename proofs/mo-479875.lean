@@ -16,7 +16,6 @@ an explicit continuous primitive `g = b₁ - Ψ : (Fin (n + 1) → ℝ) → ℝ`
 namespace OMA.P_mo_479875
 
 open OMA.S_mo_479875
-open scoped Topology
 
 private lemma continuous_cons_pair {k : ℕ} {α : Type*} [TopologicalSpace α]
     {f : α → ℝ} {g : α → Fin k → ℝ} (hf : Continuous f) (hg : Continuous g) :
@@ -25,10 +24,6 @@ private lemma continuous_cons_pair {k : ℕ} {α : Type*} [TopologicalSpace α]
   induction i using Fin.cases with
   | zero => simp only [Fin.cons_zero]; exact hf
   | succ j => simp only [Fin.cons_succ]; exact (continuous_apply j).comp hg
-
-private lemma continuous_cons {k : ℕ} :
-    Continuous (fun p : ℝ × (Fin k → ℝ) => (Fin.cons p.1 p.2 : Fin (k + 1) → ℝ)) :=
-  continuous_cons_pair continuous_fst continuous_snd
 
 private lemma continuous_tail {k : ℕ} :
     Continuous (fun x : Fin (k + 1) → ℝ => Fin.tail x) :=
@@ -92,10 +87,6 @@ private lemma face_cons_succ_succ {k : ℕ} (j : Fin (k + 1)) (t : ℝ) (x : Fin
     have h2 : ¬ j.1 + 1 = 0 := by omega
     rw [if_neg h1, if_neg h2]
     split_ifs <;> first | rfl | omega
-
-private lemma tail_face_succ_succ {k : ℕ} (j : Fin (k + 1)) (x : Fin (k + 2) → ℝ) :
-    Fin.cons ((face j.succ.succ x) 0) (Fin.tail (face j.succ.succ x)) = face j.succ.succ x :=
-  Fin.cons_self_tail _
 
 private lemma face_cons_tail_succ_succ {k : ℕ} (j : Fin (k + 1)) (v : ℝ) (x : Fin (k + 2) → ℝ) :
     Fin.cons v (Fin.tail (face j.succ.succ x)) = face j.succ.succ (Fin.cons v (Fin.tail x)) := by
@@ -262,6 +253,18 @@ private lemma intervalIntegral_add_sub_shift {f : ℝ → ℝ} (hf : Continuous 
   have hb := intervalIntegral.integral_add_adjacent_intervals (hint 0 1) (hint 1 (1 + x₀))
   linarith
 
+private lemma hasDerivAt_integral_shift {k : ℕ} (c : (Fin (k + 2) → ℝ) → ℝ)
+    (hc : Continuous c) (z : Fin (k + 1) → ℝ) (x : ℝ) :
+    HasDerivAt (fun s => ∫ u in (0 : ℝ)..s,
+      (c (Fin.cons (u + 1) z) - c (Fin.cons u z)))
+      (c (Fin.cons (x + 1) z) - c (Fin.cons x z)) x := by
+  let f : ℝ → ℝ := fun u => c (Fin.cons (u + 1) z) - c (Fin.cons u z)
+  have hf : Continuous f :=
+    (hc.comp (continuous_cons_pair (continuous_id.add continuous_const) continuous_const)).sub
+      (hc.comp (continuous_cons_pair continuous_id continuous_const))
+  simpa [f] using intervalIntegral.integral_hasDerivAt_right
+    (hf.intervalIntegrable 0 x) hf.aestronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt
+
 private lemma primitive_exists {n : ℕ} (c : (Fin (n + 2) → ℝ) → ℝ) (hc_cont : Continuous c)
     (hc_cocycle : coboundary c = 0) :
     ∃ g : (Fin (n + 1) → ℝ) → ℝ, Continuous g ∧ coboundary g = c := by
@@ -335,21 +338,7 @@ private lemma primitive_exists {n : ℕ} (c : (Fin (n + 2) → ℝ) → ℝ) (hc
   have hc₂_deriv : ∀ z : Fin (n + 1) → ℝ,
       HasDerivAt (fun s => c₂ (Fin.cons s z)) (D z) 0 := by
     intro z
-    have hfun : (fun s => c₂ (Fin.cons s z)) =
-        fun s => ∫ u in (0 : ℝ)..s, (c (Fin.cons (u + 1) z) - c (Fin.cons u z)) := by
-      ext s
-      rw [hc₂_eq (Fin.cons s z)]
-      simp [Fin.tail_cons]
-    rw [hfun]
-    let f : ℝ → ℝ := fun u => c (Fin.cons (u + 1) z) - c (Fin.cons u z)
-    have hf_cont : Continuous f :=
-      (hc_cont.comp (continuous_cons_pair (continuous_id.add continuous_const) continuous_const)).sub
-        (hc_cont.comp (continuous_cons_pair continuous_id continuous_const))
-    have hftc := intervalIntegral.integral_hasDerivAt_right
-      (hf_cont.intervalIntegrable 0 0)
-      hf_cont.aestronglyMeasurable.stronglyMeasurableAtFilter
-      hf_cont.continuousAt
-    simpa [f, D] using hftc
+    simpa [D, hc₂_eq] using hasDerivAt_integral_shift c hc_cont z 0
   have hD_eq : ∀ x : Fin (n + 2) → ℝ,
       c (Fin.cons (x 0 + 1) (Fin.tail x)) - c (Fin.cons (x 0) (Fin.tail x)) =
         ∑ j : Fin (n + 2), (-1 : ℝ) ^ (j : ℕ) * D (face j.succ x) := by
@@ -383,25 +372,9 @@ private lemma primitive_exists {n : ℕ} (c : (Fin (n + 2) → ℝ) → ℝ) (hc
       have hd1 : HasDerivAt (fun _ : ℝ => c₂ x) 0 0 := hasDerivAt_const (0 : ℝ) (c₂ x)
       have hd2 : HasDerivAt (fun s => c₂ (Fin.cons (s + x 0) (Fin.tail x)))
           (c (Fin.cons (x 0 + 1) (Fin.tail x)) - c (Fin.cons (x 0) (Fin.tail x))) 0 := by
-        have hcomp : HasDerivAt (fun s => c₂ (Fin.cons (s + x 0) (Fin.tail x)))
-            ((c (Fin.cons (0 + x 0 + 1) (Fin.tail x)) - c (Fin.cons (0 + x 0) (Fin.tail x))) * 1) 0 := by
-          have hfun2 : (fun s => c₂ (Fin.cons (s + x 0) (Fin.tail x))) =
-              fun s => ∫ u in (0 : ℝ)..(s + x 0),
-                (c (Fin.cons (u + 1) (Fin.tail x)) - c (Fin.cons u (Fin.tail x))) := by
-            ext s
-            rw [hc₂_eq (Fin.cons (s + x 0) (Fin.tail x))]
-            simp [Fin.tail_cons]
-          rw [hfun2]
-          let f : ℝ → ℝ := fun u => c (Fin.cons (u + 1) (Fin.tail x)) - c (Fin.cons u (Fin.tail x))
-          have hf_cont : Continuous f :=
-            (hc_cont.comp (continuous_cons_pair (continuous_id.add continuous_const) continuous_const)).sub
-              (hc_cont.comp (continuous_cons_pair continuous_id continuous_const))
-          have hftc := intervalIntegral.integral_hasDerivAt_right
-            (hf_cont.intervalIntegrable 0 (0 + x 0))
-            hf_cont.aestronglyMeasurable.stronglyMeasurableAtFilter
-            hf_cont.continuousAt
-          exact hftc.comp 0 ((hasDerivAt_id 0).add_const (x 0))
-        simpa using hcomp
+        simpa [D, hc₂_eq, Function.comp_def] using
+          (hasDerivAt_integral_shift c hc_cont (Fin.tail x) (0 + x 0)).comp 0
+            ((hasDerivAt_id 0).add_const (x 0))
       have hd3 : HasDerivAt
           (fun s => ∑ j : Fin (n + 2), (-1 : ℝ) ^ (j : ℕ) * c₂ (Fin.cons s (face j.succ x)))
           (∑ j : Fin (n + 2), (-1 : ℝ) ^ (j : ℕ) * D (face j.succ x)) 0 := by
