@@ -195,7 +195,7 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
   }});
   t.after(() => { hooks.deregister(); delete globalThis.testPending; delete globalThis.missingLedger; });
   const { GET, POST } = await import("../app/api/pending/route.ts");
-  const { submissionsOf, getPrList } = await import("../lib/submissions.ts");
+  const { submissionsOf, getPrList, openStates, openRejections, submissionMeaning } = await import("../lib/submissions.ts");
   const post = (prs,oidc="mock") => POST(new Request("https://example.invalid",{
     method:"POST", body:JSON.stringify({oidc,items:[sample(7)],prs,queue:{perHour:60,running:1,queued:0,verdictsOnly:true}}),
   }));
@@ -310,6 +310,24 @@ test("snapshot projection keeps the desk feed separate from profile inferences",
     for(const rows of [api.submissions,(await read("&view=open-rejections")).submissions]) {
       assert.match(rows.find(p=>p.pr===9).meaning,/new pull request/);
       assert.doesNotMatch(rows.find(p=>p.pr===14).meaning,/push a fixed/);
+    }
+  });
+  await t.test("tracker, profile and rejection pages withhold stale advice at the same boundary", async t => {
+    const clock = Date.parse(view.list.at);
+    let age = 1799999;
+    t.mock.method(Date, "now", () => clock + age);
+    const single = () => openStates(view.list, "A", true, 9);
+    assert.deepEqual([...single().keys()], [9]);
+    assert.equal(openStates(view.list, "b", true, 9).size, 0);
+    assert.equal(openStates(view.list, "a", true, 15).get(15).id, "Target");
+    assert.match(submissionMeaning(single().get(9)), /new pull request/);
+    age++;
+    const page = await openRejections(view.list, "a", Infinity);
+    for (const row of [single().get(9), openStates(view.list, "a").get(9), page.items.find(s => s.pr === 9)]) {
+      assert.equal(row.state, "rejected");
+      assert.equal(row.stale, true);
+      assert.ok(!row.reason && !row.blocker);
+      assert.match(submissionMeaning(row), /Older snapshot/);
     }
   });
   await t.test("review and verdict describe observations without a guaranteed disposition", () => {

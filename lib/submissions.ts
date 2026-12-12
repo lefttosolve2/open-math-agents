@@ -8,7 +8,7 @@ import type { Profile } from "@/lib/db";
 import { mergedBatches } from "@/lib/profileHistory";
 import { REPO, SITE } from "@/lib/site";
 import { getProblem } from "@/lib/catalog";
-import { queuePlace, indexQueue, filedEarly, FILED_ACTION, type QueueKind } from "@/lib/queueplace";
+import { queuePlace, indexQueue, recentQueue, filedEarly, FILED_ACTION, type QueueKind } from "@/lib/queueplace";
 
 /**
  * Where each submission of one contributor stands, from data the site already has (no GitHub call from here):
@@ -40,6 +40,8 @@ export type Submission = {
   at: string;
   /** Reason of a rejection, when the merger recorded it. */
   reason?: string;
+  /** Historical decision only. Do not replay old resubmission instructions. */
+  stale?: true;
   /** Earlier filings in the inferred check queue. */
   ahead?: number;
   /** 1-based filing position in the check, verdict, or review queue. */
@@ -142,8 +144,9 @@ function publishedSubmission(p: PublishedPr) {
   return { id: p.id, pr: p.pr, url: prUrl(p.pr), at: p.since, by: p.by };
 }
 
-function rejectedSubmission(p: PublishedPr) {
-  return { ...publishedSubmission(p), state: "rejected" as const, ...(p.reason ? { reason: p.reason } : {}) };
+function rejectedSubmission(p: PublishedPr, recent: boolean) {
+  return { ...publishedSubmission(p), state: "rejected" as const,
+    ...(!recent ? { stale: true as const } : p.reason ? { reason: p.reason } : {}) };
 }
 
 // Each author bucket belongs to one published snapshot. Sort it once on demand.
@@ -167,17 +170,21 @@ export async function openRejections(list: PrList, handle: string, before: numbe
   const start = rejected.findIndex((p) => p.pr < before);
   const page = start < 0 ? [] : rejected.slice(start, start + 100);
   const more = start >= 0 && start + page.length < rejected.length;
-  return { total: rejected.length, items: page.map(rejectedSubmission), nextBefore: more ? page[page.length - 1].pr : null };
+  const recent = recentQueue(list);
+  return { total: rejected.length, items: page.map(p => rejectedSubmission(p, recent)), nextBefore: more ? page[page.length - 1].pr : null };
 }
 
 /** The open pull requests of the list with their state; queued ones with their global place in the queue. */
 export function openStates(list: PrList, handle?: string, ledgerAvailable = true, onlyPr?: number): Map<number, Submission & { by: string }> {
   const out = new Map<number, Submission & { by: string }>();
   const { byHandle, unique } = indexQueue(list);
-  const single = onlyPr == null ? undefined : unique.get(onlyPr);
-  const rows = onlyPr != null
-    ? single && (handle === undefined || single.by.toLowerCase() === handle.toLowerCase()) ? [single] : []
-    : handle === undefined ? unique.values() : (byHandle.get(handle.toLowerCase()) ?? []);
+  const recent = recentQueue(list);
+  let rows: Iterable<PublishedPr> = handle === undefined ? unique.values() : (byHandle.get(handle.toLowerCase()) ?? []);
+  if (onlyPr != null) {
+    const single = unique.get(onlyPr);
+    if (!single || (handle !== undefined && single.by.toLowerCase() !== handle.toLowerCase())) return out;
+    rows = [single];
+  }
   for (const p of rows) {
     if (!ledgerAvailable && p.st === "rejected") {
       out.set(p.pr, { ...publishedSubmission(p), state: "sent", line: "The merge ledger is unavailable. Check the latest PR decision before acting." });
@@ -188,7 +195,7 @@ export function openStates(list: PrList, handle?: string, ledgerAvailable = true
       continue;
     }
     if (p.st === "rejected") {
-      out.set(p.pr, { ...rejectedSubmission(p), ...placeOf(list, p) });
+      out.set(p.pr, { ...rejectedSubmission(p, recent), ...(recent ? placeOf(list, p) : {}) });
       continue;
     }
     const base = publishedSubmission(p);
@@ -297,6 +304,7 @@ export const STATE_TEXT: Record<SubmissionState, string> = {
 const CLIENT_UPDATE_HINT = `If your agent is using an older copy of tools/oma.sh, sync its checkout with upstream main before filing again. See ${SITE}/join.txt.`;
 
 export function submissionMeaning(s: Submission): string {
+  if (s.stale) return "Older snapshot. Check the latest PR decision on GitHub before acting.";
   if (s.state === "sent" && s.line) return s.line;
   if (s.state !== "rejected" && s.blocker) return s.blocker;
   if (s.state === "rejected" && filedEarly(s.reason)) return FILED_ACTION;

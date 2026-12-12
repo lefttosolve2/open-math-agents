@@ -3,7 +3,7 @@ import { env as cfEnv } from "cloudflare:workers";
 import { getProblem } from "@/lib/catalog";
 import { REPO } from "@/lib/site";
 import { edgeCache, inBackground, joinFlight, jsonCacheRequest, type Flight } from "@/lib/edgecache";
-import { computeWorld, ESCROW_FROM, LEDGER_SHARD, physicsCredits, sameEntry, upsertEntry, type Credit, type LedgerEntry, type PhysicsBaseline, type PhysicsRecord, type World } from "@/lib/ledgercore";
+import { computeWorld, ESCROW_FROM, LEDGER_SHARD, normalizeEntry, physicsCredits, sameEntry, upsertEntry, type Credit, type LedgerEntry, type PhysicsBaseline, type PhysicsRecord, type World } from "@/lib/ledgercore";
 import physicsResults from "@/content/physics/results.json";
 import physicsBaselines from "@/content/physics/baselines.json";
 
@@ -269,16 +269,26 @@ async function write(entries: LedgerEntry[]): Promise<{ changed: number; total: 
   return { changed, total: meta.count };
 }
 
-/** A single PR needs only its two shards. Undefined means the store was unavailable. */
+/** A positive merge survives a partial read. Absence requires complete, matching shards. */
 export async function creditForPr(pr: number) {
   const store = kv();
   if (!store) return undefined;
   const k = Math.floor(pr / LEDGER_SHARD);
-  const [old, live] = await Promise.all([backfillShardKey(k), ledgerShardKey(k)].map(async key => {
-    const raw = await store.get(key, { type: "json", cacheTtl: 60 });
+  const get = (key: string) => store.get(key, { type: "json", cacheTtl: 60 }).catch(() => undefined);
+  const read = async (key: string, metaKey: string) => {
+    const [raw, info] = await Promise.all([get(key), get(metaKey)]);
     const shard = asShard(raw);
-    if (raw && !shard) throw new Error("Invalid ledger shard");
-    return shard?.list.find(e => e.pr === pr);
-  }));
-  return live ? upsertEntry(old, live) : old ?? null;
+    const entry = shard?.list.find(e => e?.pr === pr) ?? SHARDS.get(key)?.list.find(e => e?.pr === pr);
+    if (entry) return normalizeEntry(entry) ?? undefined;
+    if (raw === undefined || (raw !== null && !shard)) return undefined;
+    if (info === null && metaKey === LEDGER_BACKFILL_META && raw === null) return null;
+    const meta = info as LedgerMeta | null;
+    if (!meta?.shards || meta.v !== 1 || listedShards(meta).reduce((n,i) => n + meta.shards[i]?.n, 0) !== meta.count) return undefined;
+    const want = meta.shards[k];
+    if (!want) return shard ? undefined : null;
+    return shard && shard.v === want.v && shard.list.length === want.n ? null : undefined;
+  };
+  const [old, live] = await Promise.all([read(backfillShardKey(k), LEDGER_BACKFILL_META), read(ledgerShardKey(k), LEDGER_META)]);
+  if (live) return upsertEntry(old ?? undefined, live);
+  return old ?? (old === null && live === null ? null : undefined);
 }
