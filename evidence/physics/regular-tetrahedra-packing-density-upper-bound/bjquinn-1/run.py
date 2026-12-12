@@ -142,84 +142,116 @@ def derivative(x0,x1,y0,y1,r,solid):
     return (max(0,a-100)*C//r if H0 else 0),(c+100)*C//r+1
 
 
-def prove(h,L,atoms,limits):
-    # Check the full rank strip in the two plane thresholds.
+def prove(h,L,atoms,low,upper,bnd,delta,far=False):
+    # Check an entire nearest-distance band by interval subdivision.
     H=h*C//1000
     l=L*C//1000
     atoms=[(r*C//10000,p) for r,p in atoms]
-    last=0
+    mn=low*C//1000
+    mx=upper*C//1000
+    require(0<=mn<mx<=H<=C)
+    require(C%10000==0 and 0<=l<C and len(atoms)<=5)
+    require(all(0<r<=C and p>0 for r,p in atoms))
+    require(sum(p for r,p in atoms)<=15000)
     count=0
-    for t,bnd in limits:
-        stack=[(-t*C//1000,-last*C//1000,-t*C//1000,H)]
-        last=t
-        while stack:
-            x0,x1,y0,y1=stack.pop()
-            y0=max(y0,x0)
-            x1=min(x1,y1)
-            if x0>x1 or y0>y1:
-                continue
-            y2=0 if y0<=0<=y1 else min(y0*y0,y1*y1)
-            if 9*(x1*x1+y2)+6*min(x0*y1,x1*y1)>8*H*H:
-                continue
-            x=(x0+x1)//2
-            y=(y0+y1)//2
-            val=evaluate(x,y,C,True)-evaluate(x,y,l,True)
+    stack=[(-mx,0,-mx,H)]
+    while stack:
+        x0,x1,y0,y1=stack.pop()
+        y0=max(y0,x0)
+        x1=min(x1,y1)
+        if x0>x1 or y0>y1:
+            continue
+        near_min=8*x1*x1+max(0,-x1-3*y1)**2
+        near_max=8*x0*x0+max(0,-x0-3*y0)**2
+        if near_min>8*mx*mx or near_max<8*mn*mn:
+            continue
+        y2=0 if y0<=0<=y1 else min(y0*y0,y1*y1)
+        if not far and 9*(x1*x1+y2)+6*min(x0*y1,x1*y1)>8*H*H:
+            continue
+        x=(x0+x1)//2
+        y=(y0+y1)//2
+        val=evaluate(x,y,C,True)-evaluate(x,y,l,True)
+        for r,p in atoms:
+            val-=p*evaluate(x,y,r,False)//10000
+        val+=1000
+        count+=1
+        if delta:
+            # Charge the void in the concentric core only once.
+            z=min(l,max(mn,isqrt(near_min//8)))
+            val-=2*(PI-1)*delta*z**3//(10**6*C**3)
+        for i,j,k,m,z in ((x0,x1,y0,y1,x),(y0,y1,x0,x1,y)):
+            a,b=derivative(i,j,k,m,C,True)
+            c,d=derivative(i,j,k,m,l,True)
+            a-=d
+            b-=c
             for r,p in atoms:
-                val-=p*evaluate(x,y,r,False)//10000
-            val+=1000
-            count+=1
-            for i,j,k,m,z in ((x0,x1,y0,y1,x),(y0,y1,x0,x1,y)):
-                a,b=derivative(i,j,k,m,C,True)
-                c,d=derivative(i,j,k,m,l,True)
-                a-=d
-                b-=c
-                for r,p in atoms:
-                    c,d=derivative(i,j,k,m,r,False)
-                    a-=p*d//10000+1
-                    b-=p*c//10000
-                val+=max(a*(i-z),b*(j-z),0)//C+1
-            if val*10**6<=2*(PI-1)*bnd:
-                continue
-            if max(x1-x0,y1-y0)<4:
-                print('unresolved',h,t,bnd,x/C,y/C,val/(2*PI))
-                require(False)
-            if x1-x0>=y1-y0:
-                stack.extend([(x0,x,y0,y1),(x,x1,y0,y1)])
-            else:
-                stack.extend([(x0,x1,y0,y),(x0,x1,y,y1)])
-    print(h,'boxes',count,flush=True)
+                c,d=derivative(i,j,k,m,r,False)
+                a-=p*d//10000+1
+                b-=p*c//10000
+            val+=max(a*(i-z),b*(j-z),0)//C+1
+        if val*10**6<=2*(PI*bnd-abs(bnd)):
+            continue
+        if max(x1-x0,y1-y0)<4:
+            print('unresolved',h,low,upper,bnd,x/C,y/C,val/(2*PI))
+            require(False)
+        if x1-x0>=y1-y0:
+            stack.extend([(x0,x,y0,y1),(x,x1,y0,y1)])
+        else:
+            stack.extend([(x0,x1,y0,y),(x0,x1,y,y1)])
+    return count
 
 
 def local_bounds():
     three()
     require(abs(PI-P*S)<1 and abs(PI-U*S)<1)
     require(A < B < Q(".195914"))
-    d = [Q(".804"), Q(".304"), Q(".08")]
-    require(1-B >= d[0] and Q(1, 2)-B >= d[1])
-    data = [(810,660,[(7750,2510),(8000,4200)],
-             [(165,8850),(228,9100),(356,10700)],Q(".0036")),
-            (560,450,[(7012,8400)],
-             [(73,13580),(101,13600),(158,13730),(442,14075)],Q(".00031"))]
-    for h,l,atoms,limits,eps in data:
-        t = [Q(s,1000) for s,b in limits]
-        H = Q(h,1000)
-        require(0 < t[0] and t == sorted(t) and t[-1] < H <= 1)
-        require(len(d)==len(t) and all(u**3*x>=eps for u,x in zip(t,d)))
-        # The far case preserves all required pieces after cap replacement.
-        for j in range(len(t)):
-            score=A/3+(1-(t[j]/H)**3)/6
-            score+=sum(max(0,min(Q(".0648"),edge_score(u/H)))
-                       for i,u in enumerate(t) if i!=j)
-            require(score>Q(1,3)+2*eps/(3*H**3))
-        # Near case. Check the shell bound for every rank.
-        require(0<l<1000 and all(l*10<=r<=10000 and p>0 for r,p in atoms))
-        require(len(atoms)<=2 and C%10000==0 and all(b>0 for t,b in limits))
-        require(all(u[1]<=v[1] for u,v in zip(limits,limits[1:])))
-        prove(h,l,atoms,limits)
-        coeff=1-Q(l,1000)**3-sum(Q(p,10000) for r,p in atoms)
-        require(coeff>0 and (1-B)*coeff-sum(Q(b,10**6) for s,b in limits)>eps)
+    d = [804000, 304000, 80000]
+    require(1-B >= Q(d[0],10**6) and Q(1,2)-B >= Q(d[1],10**6))
+    cases=[
+        (850,[194,268,417],5800,[229,316,491],[-75600,-75600,-62000],[
+            (417,600,[(6350,361),(7900,4389),(8000,2789)],
+             [6130,6280,5970])]),
+        (662,[100,139,216,517],800,[152,210,327,781],
+         [-75000,-75000,-75000,-23000],[
+            (390,300,[(3200,93),(3650,144),(6600,6520),(6800,2094)],
+             [17420,17440,17470,17465]),
+            (450,410,[(4150,67),(4500,100),(6800,3550),(7150,4924)],
+             [13220,13280,13405,13135]),
+            (480,450,[(4500,75),(4900,137),(7150,4652),(7300,3669)],
+             [10965,11015,11145,10755]),
+            (517,500,[(5400,452),(7600,7924)],
+             [7390,7420,7500,6960])])]
+    for h,ranks,eps,u,bounds,tests in cases:
+        H=Q(h,1000)
+        t=[Q(x,1000) for x in ranks]
+        require(len(t)==len(d)==len(u)==len(bounds))
+        require(t==sorted(t) and 0<t[0] and t[-1]<H<=1)
+        require(all(x**3*y>=eps for x,y in zip(t,d)))
+        require(all(x<=H*Q(y,1000) for x,y in zip(t,u)))
+        count=0
+        # At radius H, treat one distant line or cap as a cap.
+        p=Q(142,100)
+        for j,w in enumerate(u):
+            count+=prove(1000,0,[(10000,14200)],0,w,bounds[j],0,True)
+            s=Q(w,1000)
+            cap=max((1-p)/2,(2-3*s+s**3)/4-p*(1-s)/2)
+            other=Q(sum(bounds)-bounds[j],10**6)
+            require(H**3*((1-A)*(1-p)-cap-other)>Q(eps,10**6))
+        print(len(d)+1,'pieces, far boxes',count,flush=True)
+        lo=0
+        for hi,l,atoms,values in tests:
+            require(len(values)==len(t) and lo<hi<=ranks[-1])
+            count=0
+            for u0,b in zip(ranks[:-1],values[:-1]):
+                count+=prove(h,l,atoms,0,u0,b,0)
+            count+=prove(h,l,atoms,lo,hi,values[-1],d[-1])
+            K=1-Q(l,1000)**3-sum(Q(p,10000) for r,p in atoms)
+            require(K>0 and 10**6*(1-B)*K-sum(values)>eps)
+            print(len(d)+1,'pieces, band',lo,hi,'boxes',count,flush=True)
+            lo=hi
+        require(lo==ranks[-1])
         d.append(eps)
-    return d
+    return [Q(x,10**6) for x in d]
 
 
 def edge_score(t):
@@ -233,7 +265,7 @@ def edge_score(t):
 def third_face(scale, t, small):
     """If the third plane cuts, use the common vertex and a cap test."""
     # The bound L is less than 2/(3*scale^2).
-    L = Q("1.441")
+    L = Q("1.463")
     require(3*scale**2*L < 2 and L > 1)
 
     def clearance(lo, hi, b):
@@ -244,8 +276,8 @@ def third_face(scale, t, small):
 
     # Low a: first face is a pure cap on radius s.
     prev = Q(0)
-    for h, r in [(100, 330), (190, 400), (270, 460),
-                 (330, 510), (360, 540)]:
+    for h, r in [(40, 343), (100, 374), (170, 418), (240, 465),
+                 (300, 508), (340, 541), (360, 560)]:
         hi, s = Q(h, 1000), Q(r, 1000)
         clearance(prev, hi, s)
         require(hi < s < t[-1] and 9*(scale*s)**2 < 2)
@@ -290,14 +322,14 @@ def third_face(scale, t, small):
             require(lower >= E)
         prev = hi
     require(prev == 1)
-    print("Three-plane cases checked:", 5+len(rows))
+    print("Three-plane cases checked:", 7+len(rows))
 
 
 def local_score(scale):
     d = local_bounds()
     print("Local void fractions, rounded down in units of 1e-9:",
           [int(x*10**9) for x in d])
-    display = (80400000, 30400000, 8000000, 360000, 31000)
+    display = (80400000, 30400000, 8000000, 580000, 80000)
     require(all(x >= Q(v, 10**8) for x, v in zip(d, display)))
     require((Q(".05002")*9*P)**2 > 2)
     require((Q(".0321")*18)**2*3 > 1)
@@ -308,9 +340,9 @@ def local_score(scale):
     require(1-Q(9, 8)*(k*k+(k/3)**2) > Q(".96")**2)
     require(U*k/3 < Q(8, 3)*Q(".96"))
     require(A/3-k**3/24 > Q(".0648"))
-    t = [Q(x, 10000) for x in (548, 758, 1182, 3323, 7524)]
-    small = Q(".000132")
-    large = Q(".0028")
+    t = [Q(x, 10000) for x in (712, 985, 1537, 3685, 7131)]
+    small = Q(".00029")
+    large = Q(".0043")
     require(len(t) == len(d) == 5 and t == sorted(t))
     require(all(x*u**3 >= small for x, u in zip(d, t)))
     excess = (A-1)/3 + sum(min(Q(".0648"), edge_score(u)) for u in t)
@@ -339,21 +371,51 @@ def chord_coefficient(r, m):
     return g
 
 
+def vertex_chord():
+    # All vertex tests have m>=2.6*r and H=2.65*r.
+    t=Q("2.65")
+    g=Q(".1662")
+    X=1/t
+    k=Q(".289")*X/A
+    a=A-Q(".075")*(X*k)**2
+    c=Q(".289")*X-Q(".15")*X*X*k
+    require(a>0 and a*a>=g*g+c*c)
+    require(Q(".708")**2>Q(1,2))
+    slope=Q(".408")*X-g/2
+    require(slope>0)
+    for j in range(100):
+        z0,z1=Q(j,100),Q(j+1,100)
+        # Axial coordinate is at least r*(b0+v), v=u+b.
+        b0=Q("1.6")+z0*z0/2
+        base=A-Q(1,2)+Q(".408")*b0*X-Q(".16")*(z1*X)**2
+        if base>=0:
+            continue
+        stop=min(2,-base/slope)
+        for v in [0,stop]:
+            cut=Q(".708")-(b0+v)/(t+z1)
+            require(-1<=cut<=1)
+            area=A*(1-cut)*(1-z1*X)**2/2
+            require(area>=g*v/2)
+    print("Vertex chord coefficient in millionths",int(g*10**6))
+    return g
+
+
 def packing():
     angles()
-    scale = Q(".68")
+    scale = Q(".675")
     small, large, t = local_score(scale)
-    trim = Q(".126")
+    trim = Q(".12")
     require(Q(".816")**2 < Q(2, 3))
     vertex = Q(".0438")
     require((3*A-Q(1, 2))/2 > vertex)
+    g = vertex_chord()
     total, previous = 0, Q(0)
-    for j in range(1, 320):
+    for j in range(1, 333):
         r = Q(j, 5000)
         R = scale*r
-        m = max(trim, Q("2.8")*r)
+        m = max(trim, Q("2.6")*r)
         require(R < Q(".816")*m and 4*R < Q(".816"))
-        g = chord_coefficient(r, m)
+        require(m >= Q("2.6")*r and m < Q(1,2) and 2*Q("3.65")*r < Q(".816"))
         length = 6*(1-2*m)-8*r*(1-vertex)/g
         require(length > 0)
         total += length*(R**3-previous**3)
@@ -368,7 +430,7 @@ def packing():
     beta = total*(4*P/3)*small*12/(Q("1.415")*mult)
     print("Packing deficit in units of 1e-12, rounded down:",
           int(10**12*beta/(1+beta)))
-    ceiling = Q(499999, 500000)
+    ceiling = Q(199999, 200000)
     require(1/(1+beta) <= ceiling)
     print(json.dumps({"interval": ["4000/4671", str(ceiling)]}))
 
