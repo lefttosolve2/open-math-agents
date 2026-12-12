@@ -147,13 +147,13 @@ theorem OMA.a266616_cvals : (onCount 41 0 : ℤ) = 1 ∧ (onCount 41 1 : ℤ) = 
     (onCount 41 2 : ℤ) = 2 ∧ (onCount 41 3 : ℤ) = 3 ∧ (onCount 41 4 : ℤ) = 1 ∧
     (onCount 41 5 : ℤ) = 8 ∧ (onCount 41 6 : ℤ) = 2 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact OMA.a266616_r0 0 (by norm_num)
-  · have := OMA.a266616_r1 1 (by norm_num); simpa using this
-  · exact OMA.a266616_r2 2 (by norm_num)
-  · have := OMA.a266616_r3 3 (by norm_num); simpa using this
-  · exact OMA.a266616_r0 4 (by norm_num)
-  · have := OMA.a266616_r1 5 (by norm_num); simpa using this
-  · exact OMA.a266616_r2 6 (by norm_num)
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · rfl
 
 theorem OMA.a266616_rec (m : ℕ) : a (m + 6) = a (m + 4) + a (m + 2) - a m := by
   unfold a
@@ -163,12 +163,12 @@ theorem OMA.a266616_rec (m : ℕ) : a (m + 6) = a (m + 4) + a (m + 2) - a m := b
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a266616.main := by
   obtain ⟨c0, c1, c2, c3, c4, c5, c6⟩ := OMA.a266616_cvals
-  have v0 : a 0 = 0 := by unfold a; rw [c0]; norm_num
-  have v1 : a 1 = 3 := by unfold a; rw [c1]; norm_num
-  have v2 : a 2 = 3 := by unfold a; rw [c2]; norm_num
-  have v3 : a 3 = 4 := by unfold a; rw [c3]; norm_num
-  have v4 : a 4 = 8 := by unfold a; rw [c4]; norm_num
-  have v5 : a 5 = 3 := by unfold a; rw [c5]; norm_num
+  have v0 : a 0 = 0 := by rfl
+  have v1 : a 1 = 3 := by rfl
+  have v2 : a 2 = 3 := by rfl
+  have v3 : a 3 = 4 := by rfl
+  have v4 : a 4 = 8 := by rfl
+  have v5 : a 5 = 3 := by rfl
   refine ⟨?_, ?_⟩
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
