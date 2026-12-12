@@ -69,34 +69,10 @@ private lemma dvd_mul_of_sub {n k : ℕ} {a C : ℤ} (hkn : k < n)
     (ha : (k : ℤ) ∣ a)
     (hC : (n : ℤ) ∣ ((n - k : ℕ) : ℤ) * C) :
     (n : ℤ) ∣ a * C := by
-  set m := n - k
-  have hm_pos : 0 < m := by omega
-  set d := Nat.gcd n m
-  have hd_pos : 0 < d := Nat.gcd_pos_of_pos_right n hm_pos
-  have hdn : d ∣ n := Nat.gcd_dvd_left n m
-  have hdm : d ∣ m := Nat.gcd_dvd_right n m
-  set n' := n / d
-  set m' := m / d
-  have hn_eq : n = d * n' := (Nat.mul_div_cancel' hdn).symm
-  have hm_eq : m = d * m' := (Nat.mul_div_cancel' hdm).symm
-  have hcop : Nat.Coprime n' m' := Nat.coprime_div_gcd_div_gcd hd_pos
-  have hd_dvd_k : d ∣ k := by
-    have hk_eq : k = n - m := by omega
-    rw [hk_eq]
-    exact Nat.dvd_sub hdn hdm
-  have hd_dvd_a : (d : ℤ) ∣ a := dvd_trans (Int.ofNat_dvd.mpr hd_dvd_k) ha
-  have hn'_dvd_m'C : (n' : ℤ) ∣ (m' : ℤ) * C := by
-    obtain ⟨q, hq⟩ := hC
-    rw [hn_eq, hm_eq] at hq
-    push_cast at hq
-    have hd_ne : (d : ℤ) ≠ 0 := by positivity
-    have hmul : (d : ℤ) * ((m' : ℤ) * C) = (d : ℤ) * ((n' : ℤ) * q) := by linarith
-    exact ⟨q, mul_left_cancel₀ hd_ne hmul⟩
-  have hcop_int : IsCoprime (n' : ℤ) (m' : ℤ) := Nat.isCoprime_iff_coprime.mpr hcop
-  have hn'_dvd_C : (n' : ℤ) ∣ C := hcop_int.dvd_of_dvd_mul_left hn'_dvd_m'C
-  rw [hn_eq]
-  push_cast
-  exact mul_dvd_mul hd_dvd_a hn'_dvd_C
+  have h := dvd_sub (dvd_mul_right (n : ℤ) C) hC
+  rw [← sub_mul, ← Nat.cast_sub (by omega : n - k ≤ n),
+    show n - (n - k) = k by omega] at h
+  exact h.trans (mul_dvd_mul ha (dvd_refl C))
 
 theorem solution : type_of% @OMA.S_oeis_a300732.main := by
   intro A hA0 hA1 hEq

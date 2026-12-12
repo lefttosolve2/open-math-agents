@@ -67,13 +67,8 @@ theorem charac (m n : ℕ) (hm : 3 ≤ m) (hn : 1 ≤ n) :
       simp only at hanti
       rw [div_le_div_iff₀ hkpos (by linarith)] at hanti
       have hm0 : (0 : ℝ) < m := by linarith
-      have e1 : (k : ℝ) * ((n : ℝ) + 1) < (m * Real.log k) * ((n : ℝ) + 1) :=
-        mul_lt_mul_of_pos_right hk (by linarith)
-      have e2 : (m : ℝ) * (Real.log k * ((n : ℝ) + 1)) ≤ m * (Real.log ((n : ℝ) + 1) * k) :=
-        mul_le_mul_of_nonneg_left hanti hm0.le
-      have e3 : (m : ℝ) * Real.log ((n : ℝ) + 1) * k ≤ ((n : ℝ) + 1) * k :=
-        mul_le_mul_of_nonneg_right h hkpos.le
-      nlinarith [e1, e2, e3]
+      nlinarith only [mul_lt_mul_of_pos_right hk (show 0 < (n : ℝ) + 1 by positivity),
+        mul_le_mul_of_nonneg_left hanti hm0.le, mul_le_mul_of_nonneg_right h hkpos.le]
 
 end A190952Aux
 
@@ -86,22 +81,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a190952.main := by
   have ht0 : 0 ≤ t := by positivity
   have ht2 : 2 ≤ t := by
     rw [ht, le_div_iff₀ hl]
-    have h1 := Real.log_le_sub_one_of_pos (show 0 < ((n : ℝ) + 1) / Real.exp 1 by positivity)
-    rw [Real.log_div (by positivity) (by positivity), Real.log_exp] at h1
-    have he2 : 2 ≤ Real.exp 1 := by
-      have := Real.add_one_le_exp (1 : ℝ)
-      linarith
-    have h3 : ((n : ℝ) + 1) / Real.exp 1 ≤ ((n : ℝ) + 1) / 2 := by
-      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-      nlinarith
-    linarith
+    have h1 := Real.log_le_sub_one_of_pos (show 0 < ((n : ℝ) + 1) / 2 by positivity)
+    rw [Real.log_div (by positivity) (by norm_num)] at h1
+    linarith [Real.log_two_lt_d9]
   have hset : {m : ℕ | 3 ≤ m ∧ a m ≤ n} = ↑(Finset.Icc 3 ⌊t⌋₊) := by
     ext m
-    simp only [Set.mem_setOf_eq, Finset.coe_Icc, Set.mem_Icc]
-    exact ⟨fun ⟨h3, h⟩ => ⟨h3, Nat.le_floor ((charac m n h3 hn).1 h)⟩, fun ⟨h3, h⟩ => ⟨h3, (charac m n h3 hn).2 (le_trans (Nat.cast_le.mpr h) (Nat.floor_le ht0))⟩⟩
-  rw [hset, Set.ncard_coe_finset, Nat.card_Icc]
+    simp only [Set.mem_setOf_eq, Finset.coe_Icc, Set.mem_Icc, Nat.le_floor_iff ht0]
+    exact and_congr_right fun hm => charac m n hm hn
+  rw [hset, Set.ncard_coe_finset, Nat.card_Icc, ← Int.natCast_floor_eq_floor ht0]
   have hF : 2 ≤ ⌊t⌋₊ := Nat.le_floor (mod_cast ht2)
-  have hfl : ⌊t⌋ = ((⌊t⌋₊ : ℕ) : ℤ) :=
-    Int.floor_eq_iff.2 ⟨mod_cast Nat.floor_le ht0, mod_cast Nat.lt_floor_add_one t⟩
-  rw [hfl]
   omega
