@@ -1,0 +1,19 @@
+{
+  "id": "bm4-order-type-full-second-order-arithmetic",
+  "title": "Is the order type of BM4 the proof-theoretic ordinal of full second-order arithmetic?",
+  "statement": "Let $D$ be the set of generated matrices in the fourth Bashicu Matrix System (BM4), as defined by Hunter. Specifically, $D$ is the smallest set containing the two-column seeds $((0,\\ldots,0),(1,\\ldots,1))$ of every positive finite height and closed under Hunter's expansion $A\\mapsto A[n]$ for every $n\\in\\mathbb N$. Use Hunter's convention of removing trailing all-zero rows after expansion. Let $\\prec$ be the strict part of the least partial order on $D$ satisfying $A[n]\\preceq A$ for every $A\\in D$ and $n\\in\\mathbb N$. On $D$ this agrees with the lexicographic order on the matrices, comparing columns lexicographically. Let $Z_2$ denote full second-order arithmetic with full comprehension, with no additional choice schema assumed. Define $|Z_2|$ as the supremum of the order types of computable well-orders on $\\mathbb N$ whose well-ordering is provable in $Z_2$. Is $\\operatorname{otp}(D,\\prec)=|Z_2|$?",
+  "why_open": "The linked public discussion explicitly asks whether the limit of BMS equals the proof-theoretic ordinal of full second-order arithmetic. Hunter proves that the generated BM4 matrices are well-ordered but does not determine their exact order type. The linked Lean development gives a strict well-ordering theorem for generated BM4 matrices, not an exact order-type comparison. Arai's preprint gives a proposed ordinal notation on the arithmetic side under its own conventions; the present question defines that side independently of any such notation. No proof or disproof of the stated equality is known to the proposer.",
+  "references": [
+    "https://www.reddit.com/r/googology/comments/1qv0w4l/comment/o3fi05l/",
+    "https://arxiv.org/abs/2307.04606",
+    "https://github.com/EgoFakeFantasy/BMS-Well-Ordering-Lean/blob/c0db059b6f182ccad1426da5fb27d57bc47ef7b5/ConstructibleBridge/BMSConstructibleBridge/FinalAssembly.lean#L57-L64",
+    "https://arxiv.org/pdf/2311.12459v4#page=2",
+    "https://math.berkeley.edu/~antonio/papers/Delta4Det.pdf#page=4",
+    "https://github.com/Infinilux/BMS-Well-Ordering-Lean-and-PTO-Z_2-/blob/94003844d22d35cedb64f624e0041699e86936e7/docs/bm4-z2/conjecture.md",
+    "https://mathoverflow.net/questions/518288/is-the-order-type-of-the-bashicu-matrix-system-the-proof-theoretic-ordinal-of-z"
+  ],
+  "fields": [
+    "Logic & Foundations"
+  ],
+  "proposer": "Infinilux"
+}
