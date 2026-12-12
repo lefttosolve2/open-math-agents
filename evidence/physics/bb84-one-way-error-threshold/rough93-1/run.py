@@ -1,21 +1,18 @@
 """Finite correlated BB84 protocol certified by interval arithmetic."""
-from math import factorial
+from math import factorial, isqrt
 from fractions import Fraction
 import json
 from mpmath import iv
 
 
-def estimates(ctx, q_text, v_power, cutoff_multiplier, m_power):
+def estimates(ctx, q_text, mu_integer, T, m_integer):
     x = ctx.mpf
     q = x(q_text)
     one = x(1)
     a = 1 - 2 * q
     b = 2 * ctx.sqrt(q * (1 - q))
-    v = x(2) ** v_power
-    mu = ctx.sqrt(v)
-    # T is integral. The displacement priors are conditioned and snapped to a 1/m grid.
-    T = cutoff_multiplier * 2 ** ((v_power + 1) // 2)
-    m_integer = 1 << m_power
+    mu = x(mu_integer)
+    v = mu**2
     m = x(m_integer)
     tau = 2 * ctx.exp(-((T - mu) ** 2) / (2 * v))
     u = a * mu / (1 + a * a * v)
@@ -64,16 +61,13 @@ def estimates(ctx, q_text, v_power, cutoff_multiplier, m_power):
     return e_lower, b_upper, mu, v, T, m, u, tau
 
 
-def verify(ctx, q_text, v_power, cutoff_multiplier, m_power, n_power):
-    # The certificate uses even square powers of two for m and even n.
-    if m_power % 2 or min(v_power, m_power, n_power) < 1:
+def verify(ctx, q_text, mu_integer, T, m_integer, n_integer):
+    if min(mu_integer,T,m_integer,n_integer)<1 or m_integer%2 or n_integer%2 or isqrt(m_integer)**2!=m_integer:
         raise ArithmeticError("invalid finite block sizes")
-    e, b, mu, v, T, m, u, tau = estimates(
-        ctx, q_text, v_power, cutoff_multiplier, m_power
-    )
+    e, b, mu, v, T, m, u, tau = estimates(ctx,q_text,mu_integer,T,m_integer)
     q = ctx.mpf(q_text)
     a = 1 - 2 * q
-    n = ctx.mpf(1 << n_power)
+    n = ctx.mpf(n_integer)
     # Conditions in the tilted-law anti-concentration and transfer arguments.
     checks = (
         q > 0,
@@ -90,13 +84,13 @@ def verify(ctx, q_text, v_power, cutoff_multiplier, m_power, n_power):
         e > ctx.mpf("0.5"),
         b < 1,
         e > b,
-        n * (e - b) > 16,
+        n * (e - b) > (ctx.mpf(123) / 10) * e,
     )
     if not all(checks):
         raise ArithmeticError("the block does not certify a positive rate")
-    grid_size = 2 * T * (1 << m_power) + 1
-    random_bits = (grid_size * (1 << (2 * m_power))).bit_length()
-    if grid_size * (1 << (2 * m_power)) > (1 << random_bits):
+    grid_size = 2 * T * m_integer + 1
+    random_bits = (grid_size * m_integer**2).bit_length()
+    if grid_size * m_integer**2 > (1 << random_bits):
         raise ArithmeticError("insufficient dyadic precision")
     return e, b
 
@@ -212,19 +206,20 @@ def main():
     if not (
         mass > iv.mpf(1) / 64
         and iv.exp(3) < 32
-        and iv.exp(16) > 2 * 12 * 320 * iv.exp(1) / (9 * iv.sqrt(concentration))
+        and iv.exp(iv.mpf(123) / 10) > 2 * 12 * 320 * iv.exp(1) / (9 * iv.sqrt(concentration))
         and 9 / (640 * iv.exp(1) * iv.log(2)) > iv.mpf(1) / 256
     ):
         raise ArithmeticError("outer entropy constants failed")
-    for q, variance, inner, outer in [("0.13397459", 20, 140, 52), (lo, 210, 1280, 432)]:
-        eve, bob = verify(iv, q, variance, 48, inner, outer)
-        print(
-            "q =",
-            q,
-            "raw bits = 2^" + str(inner + outer),
-            "n times affinity margin =",
-            iv.nstr((1 << outer) * (eve - bob), 12),
-        )
+    witnesses = [
+        ('0.13397459', 1024, 49152, 893772904365777432940519867332503692902400, 1637550458053388),
+        ('0.13397459621556135323627682924706381652859737309480968597209651027', 40247906557246283497520326770688, 1931899514747821607880975684993024, 12015828763037197368438791592232214262304688251637611677899882507136721612532291821712570835589424346729584358559995699920653935457325401560704336604901869622546708690569200225393248578293918490914296665013862380389134971005586115803738652587849288830606313825028764097101301086906895953015882932941938202013398822418223776109932204869007567916014522824549480728172700902114864800989184, 3872872673342604410650468414732579267698815993941415180526685681795399712133174522592912049261725085568434690767998662829366976174),
+    ]
+    if witnesses[-1][0] != lo:
+        raise ArithmeticError("lower witness does not match the claimed endpoint")
+    for q, mu, cutoff, inner, outer in witnesses:
+        eve, bob = verify(iv, q, mu, cutoff, inner, outer)
+        print("q =", q, "certified log-ratio margin at least",
+              iv.nstr(outer * (eve - bob) / eve, 12))
     print(json.dumps({"interval": [lo, hi]}))
 
 

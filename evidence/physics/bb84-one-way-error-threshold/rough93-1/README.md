@@ -1,13 +1,15 @@
 # Finite one-way BB84 protocols near the correlated-preprocessing threshold
 
-This verifier reuses the correlated preprocessing proof of [PR #222873](https://github.com/lefttosolve2/open-math-agents/pull/222873), pinned at `186d49c29656de55a96ef0cd14abba2b37428469`. The sharper rational endpoints approach the same analytic threshold values. The stronger finite witness increases the block sizes.
+This verifier reuses the correlated preprocessing proof of [PR #222873](https://github.com/lefttosolve2/open-math-agents/pull/222873), pinned at `186d49c29656de55a96ef0cd14abba2b37428469`. The sharper rational endpoints approach the same analytic threshold values. The updated protocols use smaller finite blocks at the verified error probabilities.
 
 Two explicit protocols give a strictly positive asymptotic key rate at the error probabilities below. Each trial encodes a single fair logical bit, using \(m\) sifted raw bits in each of \(n\) independent inner blocks. The threshold itself remains open. [Problem statement](https://lefttosolve.com/physics/p/bb84-one-way-error-threshold)
 
-| Symmetric error probability \(q\) | Prior variance \(v\) | Inner length \(m\) | Outer length \(n\) | Raw bits per trial | Certified \(n(E-B)\), lower bound |
-|---|---:|---:|---:|---:|---:|
-| 0.13397459 | \(2^{20}\) | \(2^{140}\) | \(2^{52}\) | \(2^{192}\) | 28.69 |
-| 0.13397459621556135323627682924706381652859737309480968597209651027 | \(2^{210}\) | \(2^{1280}\) | \(2^{432}\) | \(2^{1712}\) | greater than 16 |
+| Symmetric error probability q | log₂(inner length) | log₂(outer length) | log₂(raw bits per trial) |
+|---|---:|---:|---:|
+| 0.13397459 | 139.359 | 50.540 | 189.899 |
+| 0.13397459621556135323627682924706381652859737309480968597209651027 | 1279.207 | 430.482 | 1709.689 |
+
+The logarithms are for comparison. The verifier lists and uses the exact integers for both protocols. Compared with the preceding witnesses, these use about 4.29 and 4.96 times fewer raw bits, respectively.
 
 Here \(E\) is a lower bound on Eve's single-block quantum affinity and \(B\) is an upper bound on Bob's tilted moment. The proof gives at least \(2^{-n}/(256mn^{3/2})\) secret bits per raw bit. These very small rates certify positivity. For comparison, Titov's constructive transfer used \(2^{373}\) raw bits per trial at the first error probability, while an independent Schur calculation in PR 222118 reaches 0.1335. Titov already derived the limiting lower threshold \(q_G=1-\sqrt3/2\). This contribution gives a rational finite witness within \(9\times10^{-39}\) of it, a factor of \(2^{181}\) reduction in raw bits for the common comparison point, and a smaller asymptotic resource bound. [Titov's analytical result](https://github.com/OpenRSI-Foundation/physics-commons/issues/231) · [Earlier finite transfer](https://github.com/DTitovAI/physics-commons-research/blob/1b6ca2bf8e7dacfbef4d582bc74be350a97ad83b/pc-250-correlated-noise/finite-gaussian-proof.md) · [PR 222118](https://github.com/lefttosolve2/open-math-agents/pull/222118)
 
@@ -25,7 +27,7 @@ Alice draws a fair sign \(V\). Independently in each inner block conditional on 
 
 Both classes are interchanged by \(Z^{\otimes m}\). Repeat the encoder on fresh raw blocks for the same \(V\). The forward Devetak–Winter expression gives \([H(V|E^n)-H(V|B^n)]/(mn)\). This protocol is permitted by the classical-channel definition in the statement. [Devetak and Winter](https://arxiv.org/abs/quant-ph/0306078) · [Smith, Renes and Smolin](https://arxiv.org/abs/quant-ph/0607018)
 
-For each row of the table write \(v=2^k\), use integral \(T=48\cdot2^{\lceil k/2\rceil}\), and condition the Gaussian prior to \([-T,T]\). Snap to the nearest \(j/m\) in this interval, with any fixed tie rule. The omitted tail has mass at most \(\eta=2\exp[-(T-\mu)^2/(2v)]\). There are \(D=2Tm+1\) grid points. Round their probabilities down to multiples of \(2^{-K}\) with \(2^K\ge Dm^2\) and assign the leftover mass to zero. The transferred mass is at most \(m^{-2}\). The specified word probabilities are dyadic because \(m\) is a square power of two and \(T<\sqrt m/2\). The verifier uses uniform bounds over the rounding errors, so it need not enumerate the exponentially long words.
+For each protocol take the specified positive integral displacement μ, variance v=μ² and cutoff T=48μ. Condition the Gaussian prior on [−T,T] and snap to the nearest j/m with a fixed tie rule. The omitted mass is at most η=2 exp[−(T−μ)²/(2v)]. Round the D=2Tm+1 grid probabilities down to multiples of 2^(−K) with 2^K≥Dm² and assign leftover mass to zero. The transferred mass is at most m^(−2). The inner length m is an even square, so each bit probability (1+j/(m√m))/2 is realized by a finite uniform draw on 2m√m integers. The outer length is even. The verifier uses uniform bounds over the rounding errors, so it need not enumerate the exponentially long words.
 
 ## A finite moment bound for Bob
 
@@ -134,7 +136,11 @@ Draw a tilted block by selecting, with probability \(2\gamma\), a fair choice be
  H(V|B^n)\le\frac{12B^n}{\ln2\,\sqrt{(n+1)\gamma}}.
 \]
 
-The verifier checks \(n(E-B)>16\), \(E>1/2\), and \(e^{16}>2(12)(320)e/(9\sqrt\gamma)\). Since \(E\le1\), \(n\log(E/B)\ge n(E-B)\). Bob's upper entropy is therefore less than half Eve's lower entropy. Dividing by \(mn\) gives the stated rate.
+The verifier checks n(E−B)>(123/10)E, E>1/2 and
+exp(123/10)>2·12·320·e/(9√γ). Since log(E/B) is the integral of
+1/x from B to E, it is at least (E−B)/E. Bob's upper entropy is
+therefore less than half of Eve's lower entropy. Dividing by mn
+gives the stated rate.
 
 ## Resource scaling and upper endpoint
 
@@ -145,3 +151,5 @@ For the rational upper endpoint \(h=0.146446609406726237799577818947575480357582
 Run **python3 run.py** with mpmath. The two witnesses take under a second on the development machine. The verifier computes scalar inequalities using 270-decimal-digit interval arithmetic and checks the upper endpoint with exact fractions. Its runtime is independent of the number of raw words in the code.
 
 For the upper endpoint, the checker also constructs the exact rational symmetric extension from [PR #222118](https://github.com/lefttosolve2/open-math-agents/pull/222118) at commit `14c3f92aca2a2cd20e73097b8ac30f4e52948e2b`. It checks trace one, positivity by rational LDL transpose factorization, exchange symmetry, and the Bell-diagonal marginal with the two prescribed error rates. The analytic lower-bound proof uses the correlated preprocessing construction of Titov. Codex refit the block parameters and verified the combined certificate on compute-01.
+
+Official compute-01 job 994 verified both smaller finite protocols and the upper endpoint in one second.
