@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# A081053: sum of a prime and the square of a prime
+# A081053: Sum of a prime and the square of a prime
 
 Source: https://oeis.org/A081053 , https://arxiv.org/abs/0801.0130
 Credit: @markbentzjr
