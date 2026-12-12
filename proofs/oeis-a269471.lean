@@ -17,11 +17,8 @@ lemma card_cnt (N : ℕ) : ∀ (L : ℕ) (P : List ℕ → Bool),
   | 0, P => by
     rw [cnt]
     by_cases h : P [] = true
-    · rw [if_pos h]
-      rw [Finset.filter_true_of_mem (fun v _ => by simpa [List.ofFn_zero] using h)]
-      simp
-    · rw [if_neg h, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro v _; simpa [List.ofFn_zero] using h
+    · simp_all
+    · simp_all
   | L + 1, P => by
     rw [cnt, Finset.card_filter]
     have e := Finset.filter_piFinset_eq_map_consEquiv (fun _ : Fin (L + 1) => range N) (fun _ => True)
@@ -32,7 +29,7 @@ lemma card_cnt (N : ℕ) : ∀ (L : ℕ) (P : List ℕ → Bool),
     rw [← card_cnt N L (fun t => P (a :: t)), Finset.card_filter]
     apply Finset.sum_congr rfl
     intro t _
-    simp [List.ofFn_succ, Fin.consEquiv]
+    simp
 
 lemma cnt_congr (N L : ℕ) (P Q : List ℕ → Bool) (h : ∀ l, P l = Q l) : cnt N L P = cnt N L Q := by
   have : P = Q := funext h
@@ -46,7 +43,7 @@ lemma cnt_split (N : ℕ) : ∀ (L : ℕ) (P Q : List ℕ → Bool),
     (cnt N L (fun l => P l && Q l) : ℤ) + cnt N L (fun l => P l && !Q l) = cnt N L P
   | 0, P, Q => by
     simp only [cnt]
-    by_cases hP : P [] = true <;> by_cases hQ : Q [] = true <;> simp [hP, hQ]
+    grind
   | L + 1, P, Q => by
     simp only [cnt]
     push_cast
@@ -69,13 +66,8 @@ lemma good2 (h b : ℕ) (t : List ℕ) : good (h :: b :: t) ↔ good (b :: t) �
   · subst hb
     rw [List.singleton_append, List.isChain_cons]
     constructor
-    · rintro ⟨h1, h2⟩
-      refine ⟨h2, fun ⟨_, h3⟩ => h1 b ?_ rfl⟩
-      simp [h3]
-    · rintro ⟨h2, h3⟩
-      refine ⟨fun y hy => ?_, h2⟩
-      intro hby; subst hby
-      exact h3 ⟨rfl, by simpa using hy⟩
+    · grind
+    · aesop
   · simp [hb]
 
 lemma fr2 (h b : ℕ) (t : List ℕ) : fr (h :: b :: t) = if b = h then some b else fr (b :: t) := by

@@ -11,4 +11,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a255348.main) := fun h => by
     rcases hm with ⟨h0, h1, -⟩ | hs
     · simp at h1; omega
     · exact Nat.le_of_mem_primeFactors (hs Nat.prime_two.mem_primeFactors_self)
-  exact (by decide : (1 : ℕ) ≠ 2) (h.2.1 (ha1.trans ha2.symm))
+  grind

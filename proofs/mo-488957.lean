@@ -41,21 +41,12 @@ theorem three {X : Type*} (f : X → X) (hf : Function.Injective f) :
   refine ⟨c,fun x he => ?_⟩
   by_contra moved
   by_cases hx : x ∈ B
-  · have hh := ind x hx
-    by_cases hff : f (f x) ∈ B <;> simp [c,hx,hh,hff] at he
+  · grind
   by_cases hy : f x ∈ B
   · simp [c,hx,hy] at he
   by_cases hz : f (f x) ∈ B
   · simp [c,hx,hy,hz] at he
-  have ins : insert (f x) B ∈ S := by
-    intro y h hy'
-    rcases mem_insert_iff.mp h with rfl|h
-    · rcases mem_insert_iff.mp hy' with fixed|mem
-      · exact moved (hf fixed)
-      · exact hz mem
-    · rcases mem_insert_iff.mp hy' with eq|mem
-      · exact hx (hf eq ▸ h)
-      · exact ind y h mem
+  have ins : insert (f x) B ∈ S := by grind
   exact hy ((hB.le_of_ge ins (subset_insert _ _)) (mem_insert _ _))
 
 theorem partition_iff (A : Set X) : PartitionThick G A ↔ LocalFixed G A := by
@@ -68,8 +59,7 @@ theorem partition_iff (A : Set X) : PartitionThick G A ↔ LocalFixed G A := by
     let c (x : ↥A) := (eqv (d x.val)).castSucc
     obtain ⟨i,hi⟩ := h _ c
     obtain ⟨x,hx⟩ := hi (insert 1 F)
-    obtain ⟨ha,hc⟩ : ∃ ha : x ∈ A, c ⟨x,ha⟩ = i := by
-      simpa using hx 1 (Finset.mem_insert_self _ _)
+    obtain ⟨ha,hc⟩ : ∃ ha : x ∈ A, c ⟨x,ha⟩ = i := by simp_all
     refine ⟨x,ha,fun g hg => ?_⟩
     obtain ⟨hb,hk⟩ := hx g (Finset.mem_insert_of_mem hg)
     have hh := Fin.castSucc_injective _ (hc.trans hk.symm)
@@ -119,7 +109,7 @@ theorem fixed_iff_ultra (A : Set X) : LocalFixed G A ↔ InvariantAt G A := by
         rw [inv]
         exact hi
       filter_upwards [hi,hi'] with x hx hx'
-      exact sep x (hx.trans hx'.symm)
+      grind
     have all : ∀ᶠ x in (u:Filter X), ∀ g ∈ F, g • x = x :=
       (eventually_all_finset F).mpr fun g _ => fix g
     have someA : ∀ᶠ x in (u:Filter X), x ∈ A := ha
@@ -188,8 +178,7 @@ theorem fg (A : Set X) [Group.FG G] : PartitionThick G A ↔ ∃ x ∈ A, ∀ g 
     have hl : Subgroup.closure S ≤ MulAction.stabilizer G x :=
       (Subgroup.closure_le _).mpr (fun k hk => hfix _ (hfin.mem_toFinset.mpr hk))
     exact hl (hs ▸ Subgroup.mem_top g)
-  · rintro ⟨x,hx,hh⟩ F
-    exact ⟨x,hx,fun g _ => hh g⟩
+  · tauto
 
 theorem finite_subset (A : Set X) (hA : A.Finite) :
     PartitionThick G A ↔ ∃ x ∈ A, ∀ g : G, g • x = x := by
@@ -201,9 +190,8 @@ theorem finite_subset (A : Set X) (hA : A.Finite) :
     choose g moved using fun x : ↥A => no x.val x.property
     letI : Fintype A := hA.fintype
     obtain ⟨x,hx,hg⟩ := h (Finset.univ.image g)
-    exact moved ⟨x,hx⟩ (hg _ (Finset.mem_image_of_mem _ (Finset.mem_univ (⟨x,hx⟩ : ↥A))))
-  · rintro ⟨x,hx,hh⟩ F
-    exact ⟨x,hx,fun g _ => hh g⟩
+    aesop
+  · tauto
 
 end ExtraPart
 end ThickActions

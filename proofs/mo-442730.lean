@@ -50,14 +50,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_442730.main := by
     rw [nonsing_inv_mul_cancel_left (A := S) (h := hSu), mul_nonsing_inv_cancel_left (A := S) (h := hSu),
       ← Matrix.mul_assoc R R, hRR, hMdef]
     simp only [Matrix.mul_assoc]
-    rw [nonsing_inv_mul_cancel_left (A := S) (h := hSu), mul_nonsing_inv (A := S) (h := hSu), Matrix.mul_one]
+    simp_all
   · rintro X ⟨hXp, hXe⟩
     have hXt : Xᵀ = X := transpose_of_psd hXp
     rw [hXt] at hXe
     have hYp : (S * X * S).PosSemidef := congr_psd hXp S hSt
     have hYY : (S * X * S) * (S * X * S) = M := by
       rw [hMdef, ← hXe, ← hSS]
-      simp only [Matrix.mul_assoc]
+      grind
     have hY : S * X * S = R := (CFC.sqrt_unique hYY hYp.nonneg).symm
     calc X = S⁻¹ * (S * X * S) * S⁻¹ := by
           simp only [Matrix.mul_assoc]

@@ -13,14 +13,7 @@ private lemma coeff_cube_zmod3 (f : PowerSeries (ZMod 3)) (n : ℕ) :
     intro m
     set P : PowerSeries (ZMod 3) :=
       ∑ k ∈ range (m + 1), C (coeff k f) * X ^ k
-    have hdiff : ∀ k ≤ m, coeff k (f - P) = 0 := by
-      intro k hk
-      rw [map_sub, sub_eq_zero]
-      simp only [P, map_sum, coeff_C_mul, coeff_X_pow]
-      rw [sum_eq_single k]
-      · simp
-      · intro j _ hjk; rw [if_neg (Ne.symm hjk), mul_zero]
-      · intro hnot; exact absurd (Finset.mem_range.mpr (by omega)) hnot
+    have hdiff : ∀ k ≤ m, coeff k (f - P) = 0 := by aesop
     have hmul_zero : ∀ (g h : PowerSeries (ZMod 3)),
         (∀ k ≤ m, coeff k g = 0) →
         coeff m (g * h) = 0 := by
@@ -39,8 +32,7 @@ private lemma coeff_cube_zmod3 (f : PowerSeries (ZMod 3)) (n : ℕ) :
     have h3 : (3 : PowerSeries (ZMod 3)) = 0 := by
       have : (3 : ZMod 3) = 0 := by decide
       rw [← map_ofNat C 3, this, map_zero]
-    calc (a + b) ^ 3 = a ^ 3 + 3 * (a ^ 2 * b + a * b ^ 2) + b ^ 3 := by ring
-      _ = a ^ 3 + b ^ 3 := by rw [h3, zero_mul, add_zero]
+    grind
   have hfrob : ∀ (s : Finset ℕ) (g : ℕ → PowerSeries (ZMod 3)),
       (∑ k ∈ s, g k) ^ 3 = ∑ k ∈ s, (g k) ^ 3 := by
     intro s g
@@ -53,10 +45,8 @@ private lemma coeff_cube_zmod3 (f : PowerSeries (ZMod 3)) (n : ℕ) :
     coeff_X_pow]
   rw [sum_eq_single n]
   · simp [mul_comm]
-  · intro k _ hkn
-    rw [if_neg (by omega), mul_zero]
-  · intro hnot
-    exact absurd (Finset.mem_range.mpr (by omega)) hnot
+  · grind
+  · grind
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a245658.main := by
   intro a b A B hA hB _ hcube n
@@ -72,4 +62,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a245658.main := by
   rw [Int.ModEq] at heq
   norm_num at heq
   rw [heq]
-

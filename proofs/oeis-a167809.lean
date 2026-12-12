@@ -24,10 +24,7 @@ theorem pair_sum (S : Finset ℕ) (x : ℕ) (hx1 : 1 ≤ x) (hS : S ⊆ Ico 1 x)
     have h1 := mem_Ico.mp (hS hs); have h2 := mem_Ico.mp (hS ht)
     simp only at hst; omega
   have hTcard : T.card = S.card := card_image_of_injOn hinj
-  have hTsub : T ⊆ Ico 1 x := by
-    intro y hy
-    obtain ⟨t, ht, rfl⟩ := mem_image.mp hy
-    have := mem_Ico.mp (hS ht); exact mem_Ico.mpr ⟨by omega, by omega⟩
+  have hTsub : T ⊆ Ico 1 x := by grind
   have hdisj : Disjoint S T := by
     rw [disjoint_left]
     intro u hu huT
@@ -58,14 +55,8 @@ theorem card_ups (l : List DyckStep) (x : ℕ) :
     unfold ups at ih ⊢
     rw [range_add_one, filter_insert]
     by_cases h : l[x]? = some DyckStep.U
-    · rw [if_pos h, card_insert_of_notMem (by simp), ih, h]
-      simp
-    · rw [if_neg h, ih]
-      rcases hx : l[x]? with _ | s
-      · simp
-      · cases s
-        · exact absurd hx h
-        · simp
+    · grind
+    · grind
 
 /-- The 1-based positions of the up-steps of a Dyck word. -/
 def basis (p : DyckWord) : Finset ℕ :=
@@ -76,19 +67,10 @@ theorem mem_basis (p : DyckWord) (y : ℕ) :
   unfold basis ups
   simp only [mem_map, mem_filter, mem_range, Function.Embedding.coeFn_mk]
   constructor
-  · rintro ⟨j, ⟨_, hj⟩, rfl⟩
-    exact ⟨by omega, by simpa using hj⟩
-  · rintro ⟨hy, hj⟩
-    refine ⟨y - 1, ⟨?_, hj⟩, by omega⟩
-    by_contra hc
-    rw [List.getElem?_eq_none (by omega)] at hj
-    exact absurd hj (by simp)
+  · grind
+  · grind
 
-theorem length_eq (p : DyckWord) : (p : List DyckStep).length = 2 * p.semilength := by
-  have h1 := count_add (p : List DyckStep)
-  have h2 := p.count_U_eq_count_D
-  have h3 : p.semilength = (p : List DyckStep).count DyckStep.D := DyckWord.semilength_eq_count_D
-  omega
+theorem length_eq (p : DyckWord) : (p : List DyckStep).length = 2 * p.semilength := by simp
 
 theorem card_basis (p : DyckWord) : (basis p).card = p.semilength := by
   unfold basis
@@ -117,10 +99,8 @@ theorem filter_basis (p : DyckWord) (x : ℕ) (hx : x ≤ (p : List DyckStep).le
     ext y
     simp only [mem_filter, mem_map, Function.Embedding.coeFn_mk, ups, mem_range, mem_basis]
     constructor
-    · rintro ⟨⟨hy1, hy2⟩, hyx⟩
-      exact ⟨y - 1, ⟨by omega, hy2⟩, by omega⟩
-    · rintro ⟨j, ⟨hj, hjU⟩, rfl⟩
-      exact ⟨⟨by omega, by simpa using hjU⟩, by omega⟩
+    · grind
+    · grind
   rw [this, card_map]
 
 theorem admissible_basis (p : DyckWord) (hp : 0 < p.semilength) :
@@ -159,11 +139,11 @@ theorem admissible_basis (p : DyckWord) (hp : 0 < p.semilength) :
       rw [hS, mem_filter] at hy
       have := (basis_le p hy.1).1
       have hyx : y ≠ x := fun h => hxB (h ▸ hy.1)
-      exact mem_Ico.mpr ⟨this, by omega⟩
+      grind
     have hScard : x ≤ 2 * S.card := by
       rw [hS, filter_basis p x hxL]; exact half_le p x hxL
     obtain ⟨u, hu, v, hv, huv⟩ := pair_sum S x hx.1 hSsub hScard
-    exact ⟨u, (mem_filter.mp hu).1, v, (mem_filter.mp hv).1, huv⟩
+    grind
 
 theorem basis_injective (p q : DyckWord) (hpq : p.semilength = q.semilength)
     (h : basis p = basis q) : p = q := by
@@ -180,7 +160,7 @@ theorem basis_injective (p q : DyckWord) (hpq : p.semilength = q.semilength)
     rw [List.getElem?_eq_getElem hjl, List.getElem?_eq_getElem hjq] at hj ⊢
     simp only [Option.some.injEq] at hj ⊢
     cases hp' : (p : List DyckStep)[j] <;> cases hq' : (q : List DyckStep)[j] <;> simp_all
-  · rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+  · grind
 
 theorem two_mul_le_two_pow (n : ℕ) : 2 * n ≤ 2 ^ n := by
   induction n with
@@ -206,7 +186,7 @@ theorem catalan_le (n : ℕ) (hn : 1 ≤ n) : catalan n ≤ OMA.S_oeis_a167809.a
       have h2 := length_eq p.1
       rw [p.2] at h2
       have h3 : 2 * n ≤ 2 ^ n := two_mul_le_two_pow n
-      exact mem_Icc.mpr ⟨h1.1, by omega⟩
+      grind
     · rw [card_basis, p.2]
     · exact admissible_basis p.1 (by rw [p.2]; omega)
   · intro p _ q _ hpq
