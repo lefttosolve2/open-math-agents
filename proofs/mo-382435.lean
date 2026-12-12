@@ -7,21 +7,20 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
 open scoped BigOperators
 open Finset Polynomial
 
 namespace OMA.S_mo_382435
 
-private noncomputable def stirlingPoly (j : ℕ) : ℝ[X] :=
+private noncomputable def q0 (j : ℕ) : ℝ[X] :=
   ∑ k ∈ range j, monomial (k + 1)
     ((k.factorial : ℝ) * (j.stirlingSecond (k + 1) : ℝ))
 
-private theorem stirlingPoly_coeff (j k : ℕ) :
-    (stirlingPoly j).coeff (k + 1) =
+private theorem q1 (j k : ℕ) :
+    (q0 j).coeff (k + 1) =
       (k.factorial : ℝ) * (j.stirlingSecond (k + 1) : ℝ) := by
   classical
-  rw [stirlingPoly, finsetSum_coeff]
+  rw [q0, finsetSum_coeff]
   by_cases hk : k < j
   · rw [Finset.sum_eq_single_of_mem k (mem_range.mpr hk)]
     · simp
@@ -37,80 +36,80 @@ private theorem stirlingPoly_coeff (j k : ℕ) :
     have := mem_range.mp hi
     omega
 
-private noncomputable def differential : ℝ[X] →ₗ[ℝ] ℝ[X] :=
+private noncomputable def q2 : ℝ[X] →ₗ[ℝ] ℝ[X] :=
   (LinearMap.mulLeft ℝ (X * (1 + X))).comp derivative
 
-private theorem differential_apply (p : ℝ[X]) :
-    differential p = X * (1 + X) * p.derivative := rfl
+private theorem q3 (p : ℝ[X]) :
+    q2 p = X * (1 + X) * p.derivative := rfl
 
-private theorem differential_stirling (j : ℕ) :
-    differential (stirlingPoly (j + 1)) = stirlingPoly (j + 2) := by
+private theorem q4 (j : ℕ) :
+    q2 (q0 (j + 1)) = q0 (j + 2) := by
   apply Polynomial.ext
   intro k
-  rw [differential_apply]
+  rw [q3]
   cases k with
-  | zero => simp only [mul_assoc, coeff_X_mul_zero, stirlingPoly, finsetSum_coeff,
+  | zero => simp only [mul_assoc, coeff_X_mul_zero, q0, finsetSum_coeff,
       coeff_monomial_succ, sum_const_zero]
   | succ k =>
-    rw [show X * (1 + X) * (stirlingPoly (j + 1)).derivative =
-        X * (stirlingPoly (j + 1)).derivative +
-          X * (X * (stirlingPoly (j + 1)).derivative) by ring,
+    rw [show X * (1 + X) * (q0 (j + 1)).derivative =
+        X * (q0 (j + 1)).derivative +
+          X * (X * (q0 (j + 1)).derivative) by ring,
       coeff_add, coeff_X_mul, coeff_X_mul, coeff_derivative,
-      stirlingPoly_coeff, stirlingPoly_coeff, Nat.stirlingSecond_succ_succ (j + 1) k]
+      q1, q1, Nat.stirlingSecond_succ_succ (j + 1) k]
     cases k with
     | zero => simp [Nat.stirlingSecond_succ_zero, add_comm]
     | succ k =>
-      rw [coeff_X_mul, coeff_derivative, stirlingPoly_coeff, Nat.factorial_succ]
+      rw [coeff_X_mul, coeff_derivative, q1, Nat.factorial_succ]
       push_cast
       ring
 
-private noncomputable def weightedStirling (j : ℕ) : ℝ[X] :=
-  ((-2 : ℝ) ^ (j + 1) / ((j + 1).factorial : ℝ)) • stirlingPoly (j + 1)
+private noncomputable def q5 (j : ℕ) : ℝ[X] :=
+  ((-2 : ℝ) ^ (j + 1) / ((j + 1).factorial : ℝ)) • q0 (j + 1)
 
-private theorem differential_weighted (j : ℕ) :
-    (-2 : ℝ) • differential (weightedStirling j) =
-      ((j : ℝ) + 2) • weightedStirling (j + 1) := by
-  simp only [weightedStirling, LinearMap.map_smul, differential_stirling, smul_smul]
+private theorem q6 (j : ℕ) :
+    (-2 : ℝ) • q2 (q5 j) =
+      ((j : ℝ) + 2) • q5 (j + 1) := by
+  simp only [q5, LinearMap.map_smul, q4, smul_smul]
   congr 1
   rw [Nat.factorial_succ (j + 1), pow_succ (-2 : ℝ) (j + 1)]
   push_cast
   field_simp [Nat.factorial_ne_zero]
   ring
 
-private noncomputable def binomialTransform (b : ℕ → ℝ[X]) (n : ℕ) : ℝ[X] :=
+private noncomputable def q7 (b : ℕ → ℝ[X]) (n : ℕ) : ℝ[X] :=
   ∑ j ∈ range (n + 1), (n.choose j : ℝ) • b j
 
-private theorem binomialTransform_succ (b : ℕ → ℝ[X]) (n : ℕ) :
-    binomialTransform b (n + 1) =
-      binomialTransform b n + binomialTransform (fun j => b (j + 1)) n := by
+private theorem q8 (b : ℕ → ℝ[X]) (n : ℕ) :
+    q7 b (n + 1) =
+      q7 b n + q7 (fun j => b (j + 1)) n := by
   have hz : (n.choose (n + 1) : ℝ) • b (n + 1) = 0 := by
     simp
   have hbase :
       (∑ j ∈ range (n + 1), (n.choose (j + 1) : ℝ) • b (j + 1)) + b 0 =
-        binomialTransform b n := by
+        q7 b n := by
     calc
       _ = ∑ j ∈ range (n + 2), (n.choose j : ℝ) • b j := by
         rw [sum_range_succ' (fun j => (n.choose j : ℝ) • b j) (n + 1),
           Nat.choose_zero_right, Nat.cast_one, one_smul]
-      _ = _ := by rw [sum_range_succ, hz, add_zero, binomialTransform]
+      _ = _ := by rw [sum_range_succ, hz, add_zero, q7]
   calc
-    binomialTransform b (n + 1) =
+    q7 b (n + 1) =
         (∑ j ∈ range (n + 1), (n.choose (j + 1) : ℝ) • b (j + 1)) +
-          b 0 + binomialTransform (fun j => b (j + 1)) n := by
-      unfold binomialTransform
+          b 0 + q7 (fun j => b (j + 1)) n := by
+      unfold q7
       rw [sum_range_succ']
       simp only [Nat.choose_zero_right, Nat.cast_one, one_smul, Nat.choose_succ_succ,
         Nat.cast_add, add_smul, sum_add_distrib]
       abel
     _ = _ := by rw [hbase]
 
-private theorem binomialTransform_weight (b : ℕ → ℝ[X]) (n : ℕ) :
-    binomialTransform (fun j => ((j : ℝ) + 2) • b j) (n + 1) =
-      ((n : ℝ) + 3) • binomialTransform b (n + 1) -
-        ((n : ℝ) + 1) • binomialTransform b n := by
+private theorem q9 (b : ℕ → ℝ[X]) (n : ℕ) :
+    q7 (fun j => ((j : ℝ) + 2) • b j) (n + 1) =
+      ((n : ℝ) + 3) • q7 b (n + 1) -
+        ((n : ℝ) + 1) • q7 b n := by
   have hz : (n.choose (n + 1) : ℝ) • b (n + 1) = 0 := by
     simp
-  unfold binomialTransform
+  unfold q7
   rw [show (∑ j ∈ range (n + 1), (n.choose j : ℝ) • b j) =
       ∑ j ∈ range (n + 2), (n.choose j : ℝ) • b j by
         rw [sum_range_succ (fun j => (n.choose j : ℝ) • b j) (n + 1), hz, add_zero]]
@@ -126,77 +125,77 @@ private theorem binomialTransform_weight (b : ℕ → ℝ[X]) (n : ℕ) :
   congr 1
   linear_combination hchoose
 
-private theorem binomialTransform_differential (n : ℕ) :
-    (-2 : ℝ) • differential (binomialTransform weightedStirling n) =
-      binomialTransform (fun j => ((j : ℝ) + 2) • weightedStirling (j + 1)) n := by
-  unfold binomialTransform
+private theorem qa (n : ℕ) :
+    (-2 : ℝ) • q2 (q7 q5 n) =
+      q7 (fun j => ((j : ℝ) + 2) • q5 (j + 1)) n := by
+  unfold q7
   rw [map_sum, smul_sum]
   apply sum_congr rfl
   intro j _
-  rw [LinearMap.map_smul, smul_comm, differential_weighted]
+  rw [LinearMap.map_smul, smul_comm, q6]
 
-private theorem binomialTransform_recurrence (n : ℕ) :
-    ((n : ℝ) + 3) • binomialTransform weightedStirling (n + 2) =
-      (2 * ((n : ℝ) + 2)) • binomialTransform weightedStirling (n + 1) -
-        ((n : ℝ) + 1) • binomialTransform weightedStirling n +
-        (-2 : ℝ) • differential (binomialTransform weightedStirling (n + 1)) := by
-  rw [binomialTransform_differential,
-    binomialTransform_weight (fun j => weightedStirling (j + 1))]
-  have hnext := binomialTransform_succ weightedStirling (n + 1)
-  have hprev := binomialTransform_succ weightedStirling n
+private theorem qb (n : ℕ) :
+    ((n : ℝ) + 3) • q7 q5 (n + 2) =
+      (2 * ((n : ℝ) + 2)) • q7 q5 (n + 1) -
+        ((n : ℝ) + 1) • q7 q5 n +
+        (-2 : ℝ) • q2 (q7 q5 (n + 1)) := by
+  rw [qa,
+    q9 (fun j => q5 (j + 1))]
+  have hnext := q8 q5 (n + 1)
+  have hprev := q8 q5 n
   rw [eq_sub_of_add_eq' hnext.symm, eq_sub_of_add_eq' hprev.symm]
   module
 
-private theorem polynomial_first :
-    coefficientPolynomial 1 = binomialTransform weightedStirling 0 := by
-  simp [coefficientPolynomial, binomialTransform, weightedStirling, stirlingPoly,
+private theorem qc :
+    coefficientPolynomial 1 = q7 q5 0 := by
+  simp [coefficientPolynomial, q7, q5, q0,
     ← C_mul_X_pow_eq_monomial, Nat.stirlingSecond_self, smul_eq_C_mul, map_ofNat]
 
-private theorem two_differential (p : ℝ[X]) :
-    (2 : ℝ[X]) * X * (1 + X) * p.derivative = (2 : ℝ) • differential p := by
-  simp only [differential_apply, smul_eq_C_mul, map_ofNat, mul_assoc]
+private theorem qd (p : ℝ[X]) :
+    (2 : ℝ[X]) * X * (1 + X) * p.derivative = (2 : ℝ) • q2 p := by
+  simp only [q3, smul_eq_C_mul, map_ofNat, mul_assoc]
 
-private theorem polynomial_second :
-    coefficientPolynomial 2 = binomialTransform weightedStirling 1 := by
-  have hd := differential_weighted 0
-  rw [show weightedStirling 0 = coefficientPolynomial 1 by
-    simpa [binomialTransform] using polynomial_first.symm] at hd
+private theorem qe :
+    coefficientPolynomial 2 = q7 q5 1 := by
+  have hd := q6 0
+  rw [show q5 0 = coefficientPolynomial 1 by
+    simpa [q7] using qc.symm] at hd
   simp only [Nat.cast_zero, zero_add] at hd
   have hs :
-      binomialTransform (fun j => weightedStirling (j + 1)) 0 = weightedStirling 1 := by
-    simp [binomialTransform]
-  rw [binomialTransform_succ, hs, ← polynomial_first]
+      q7 (fun j => q5 (j + 1)) 0 = q5 1 := by
+    simp [q7]
+  rw [q8, hs, ← qc]
   calc
     coefficientPolynomial 2 =
         (2 : ℝ)⁻¹ • ((2 : ℝ) • coefficientPolynomial 1 -
-          (2 : ℝ) • differential (coefficientPolynomial 1)) := by
+          (2 : ℝ) • q2 (coefficientPolynomial 1)) := by
       rw [coefficientPolynomial.eq_3 0]
-      simp only [Nat.cast_zero, zero_add, mul_one, zero_smul, sub_zero, two_differential]
+      simp only [Nat.cast_zero, zero_add, mul_one, zero_smul, sub_zero, qd]
     _ = _ := by
       rw [sub_eq_add_neg, ← neg_smul, hd]
       module
 
-private theorem polynomial_correct (n : ℕ) :
-    coefficientPolynomial (n + 1) = binomialTransform weightedStirling n := by
+private theorem qf (n : ℕ) :
+    coefficientPolynomial (n + 1) = q7 q5 n := by
   induction n using Nat.twoStepInduction with
-  | zero => exact polynomial_first
-  | one => exact polynomial_second
+  | zero => exact qc
+  | one => exact qe
   | more n hprev hnext =>
     rw [show n + 2 + 1 = (n + 1) + 2 by omega, coefficientPolynomial, hnext, hprev,
-      Nat.cast_add, Nat.cast_one, two_differential, sub_eq_add_neg, ← neg_smul]
+      Nat.cast_add, Nat.cast_one, qd, sub_eq_add_neg, ← neg_smul]
     have h2 : (n : ℝ) + 1 + 1 = (n : ℝ) + 2 := by ring
     have h3 : (n : ℝ) + 1 + 2 = (n : ℝ) + 3 := by ring
     have hn : (n : ℝ) + 3 ≠ 0 := by positivity
-    rw [h2, h3, ← binomialTransform_recurrence, smul_smul, inv_mul_cancel₀ hn, one_smul]
+    rw [h2, h3, ← qb, smul_smul, inv_mul_cancel₀ hn, one_smul]
 
 end OMA.S_mo_382435
 
 open OMA.S_mo_382435 in
 theorem OMA.solution : type_of% @OMA.S_mo_382435.main := by
   intro n
-  rw [coefficient, polynomial_correct]
+  rw [coefficient, qf]
   congr 1
-  unfold binomialTransform weightedStirling stirlingPoly
+  unfold q7 q5 q0
   simp only [eval_finsetSum, eval_smul, eval_monomial]
   apply sum_congr rfl
   intro j _
