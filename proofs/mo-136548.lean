@@ -23,9 +23,25 @@ open scoped TensorProduct
 
 namespace OMA.Mo136548
 
+private noncomputable abbrev algW (p : ℕ) [Fact p.Prime] (k : Type*) [Field k] [CharP k p]
+    [Algebra (ZMod p) k] :
+    Algebra (WittVector p (ZMod p)) (WittVector p k) :=
+  (WittVector.map (algebraMap (ZMod p) k)).toAlgebra
+
+private noncomputable abbrev algR (p : ℕ) [Fact p.Prime] (k : Type*) [Field k] [CharP k p]
+    [Algebra (ZMod p) k] :
+    Algebra ℤ_[p] (WittVector p k) :=
+  ((WittVector.map (algebraMap (ZMod p) k)).comp
+    (WittVector.equiv p).symm.toRingHom).toAlgebra
+
+private abbrev rightAlg (R S M : Type*) [CommRing R] [CommRing S] [Algebra R S]
+    [CommRing M] [Algebra R M] :
+    Algebra S (M ⊗[R] S) :=
+  Algebra.TensorProduct.includeRight.toRingHom.toAlgebra
+
 section PerfectExt
 
-private lemma perfectRing_of_finite_ext (p : ℕ) [Fact p.Prime]
+private lemma pf (p : ℕ) [Fact p.Prime]
     (F E : Type) [Field F] [CharP F p] [PerfectRing F p]
     [Field E] [Algebra F E] [Module.Finite F E] :
     PerfectRing E p := by
@@ -64,7 +80,7 @@ end PerfectExt
 
 section WittBasis
 
-private lemma map_mem_span_p_pow {p : ℕ} [Fact p.Prime] {F E : Type}
+private lemma mm {p : ℕ} [Fact p.Prime] {F E : Type}
     [CommRing F] [CommRing E] (φ : F →+* E) {n : ℕ} {x : WittVector p F}
     (hx : x ∈ Ideal.span {(p : WittVector p F) ^ n}) :
     WittVector.map φ x ∈ Ideal.span {(p : WittVector p E) ^ n} := by
@@ -72,12 +88,12 @@ private lemma map_mem_span_p_pow {p : ℕ} [Fact p.Prime] {F E : Type}
   obtain ⟨u, rfl⟩ := hx
   exact ⟨WittVector.map φ u, by simp⟩
 
-private lemma constantCoeff_map {p : ℕ} [Fact p.Prime] {R S : Type*} [CommRing R] [CommRing S]
+private lemma cm {p : ℕ} [Fact p.Prime] {R S : Type*} [CommRing R] [CommRing S]
     (φ : R →+* S) (x : WittVector p R) :
     WittVector.constantCoeff (WittVector.map φ x) = φ (WittVector.constantCoeff x) := by
   rw [WittVector.constantCoeff_apply, WittVector.constantCoeff_apply, WittVector.map_coeff]
 
-private noncomputable def witt_linear_equiv (p : ℕ) [Fact p.Prime]
+private noncomputable def wl (p : ℕ) [Fact p.Prime]
     (F E : Type) [Field F] [CharP F p] [PerfectRing F p]
     [Field E] [CharP E p] [PerfectRing E p] [Algebra F E]
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι F E) :
@@ -143,7 +159,7 @@ private noncomputable def witt_linear_equiv (p : ℕ) [Fact p.Prime]
     have hSc' : S c' = 0 := (mul_eq_zero.mp hp_mul).resolve_left hp_ne
     have hcc := congr_arg WittVector.constantCoeff hSc'
     simp only [S, LinearMap.coe_mk, AddHom.coe_mk, map_zero, map_sum, Algebra.smul_def,
-      RingHom.algebraMap_toAlgebra, map_mul, constantCoeff_map] at hcc
+      RingHom.algebraMap_toAlgebra, map_mul, cm] at hcc
     have hlin : ∑ i, (c' i).coeff 0 • b i = 0 := by
       refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) hcc
       rw [Algebra.smul_def, WittVector.constantCoeff_apply, WittVector.constantCoeff_apply,
@@ -165,7 +181,7 @@ private noncomputable def witt_linear_equiv (p : ℕ) [Fact p.Prime]
           have hSr : WittVector.constantCoeff (S r) =
               ∑ i, b.repr (WittVector.constantCoeff w) i • b i := by
             simp only [S, LinearMap.coe_mk, AddHom.coe_mk, map_sum, Algebra.smul_def,
-              RingHom.algebraMap_toAlgebra, map_mul, constantCoeff_map]
+              RingHom.algebraMap_toAlgebra, map_mul, cm]
             refine Finset.sum_congr rfl fun i _ => ?_
             rw [WittVector.constantCoeff_apply, WittVector.constantCoeff_apply,
               WittVector.teichmuller_coeff_zero, WittVector.teichmuller_coeff_zero]
@@ -177,27 +193,27 @@ private noncomputable def witt_linear_equiv (p : ℕ) [Fact p.Prime]
     choose stepR stepW hstep using hex_step
     let seq : ℕ → (ι → WittVector p F) × WittVector p E :=
       Nat.rec (0, y) fun _ prev => (stepR prev.2, stepW prev.2)
-    let rSeq : ℕ → ι → WittVector p F := fun n => (seq (n + 1)).1
-    let ySeq : ℕ → WittVector p E := fun n => (seq n).2
-    have hySeq : ∀ n : ℕ, ySeq n - S (rSeq n) = (p : WittVector p E) * ySeq (n + 1) :=
-      fun n => hstep (ySeq n)
-    let sSeq : ℕ → ι → WittVector p F := fun n i =>
-      ∑ k ∈ Finset.range n, (p : WittVector p F) ^ k * rSeq k i
+    let qr : ℕ → ι → WittVector p F := fun n => (seq (n + 1)).1
+    let qy : ℕ → WittVector p E := fun n => (seq n).2
+    have hySeq : ∀ n : ℕ, qy n - S (qr n) = (p : WittVector p E) * qy (n + 1) :=
+      fun n => hstep (qy n)
+    let qs : ℕ → ι → WittVector p F := fun n i =>
+      ∑ k ∈ Finset.range n, (p : WittVector p F) ^ k * qr k i
     have hcauchy : ∀ i : ι, ∀ ⦃m n : ℕ⦄, m ≤ n →
-        sSeq m i ≡ sSeq n i [SMOD (Ideal.span {(p : WittVector p F)} ^ m)] := by
+        qs m i ≡ qs n i [SMOD (Ideal.span {(p : WittVector p F)} ^ m)] := by
       intro i m n hmn
       rw [SModEq.sub_mem, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-      have hdiff : sSeq m i - sSeq n i =
-          -(∑ k ∈ Finset.Ico m n, (p : WittVector p F) ^ k * rSeq k i) := by
-        simp only [sSeq, ← Finset.sum_range_add_sum_Ico _ hmn]
+      have hdiff : qs m i - qs n i =
+          -(∑ k ∈ Finset.Ico m n, (p : WittVector p F) ^ k * qr k i) := by
+        simp only [qs, ← Finset.sum_range_add_sum_Ico _ hmn]
         ring
       rw [hdiff, dvd_neg]
       refine Finset.dvd_sum fun k hk => ?_
       have hmk : m ≤ k := (Finset.mem_Ico.mp hk).1
       exact dvd_mul_of_dvd_left (pow_dvd_pow _ hmk) _
     have hex_c : ∀ i : ι, ∃ cᵢ : WittVector p F, ∀ n : ℕ,
-        cᵢ - sSeq n i ∈ Ideal.span {(p : WittVector p F) ^ n} := fun i => by
-      obtain ⟨cᵢ, hcᵢ⟩ := WittVector.isAdicCompleteIdealSpanP.prec' (fun n => sSeq n i)
+        cᵢ - qs n i ∈ Ideal.span {(p : WittVector p F) ^ n} := fun i => by
+      obtain ⟨cᵢ, hcᵢ⟩ := WittVector.isAdicCompleteIdealSpanP.prec' (fun n => qs n i)
         (fun {m n} hmn => by rw [Ideal.smul_eq_mul, Ideal.mul_top]; exact hcauchy i hmn)
       refine ⟨cᵢ, fun n => ?_⟩
       have h := hcᵢ n
@@ -205,33 +221,33 @@ private noncomputable def witt_linear_equiv (p : ℕ) [Fact p.Prime]
       simpa [neg_sub] using (Ideal.span {(p : WittVector p F) ^ n}).neg_mem h
     choose c hc_mod using hex_c
     refine ⟨c, ?_⟩
-    have hy_sum : ∀ n : ℕ, y - S (sSeq n) = (p : WittVector p E) ^ n * ySeq n := fun n => by
+    have hy_sum : ∀ n : ℕ, y - S (qs n) = (p : WittVector p E) ^ n * qy n := fun n => by
       induction n with
       | zero =>
-        have hs0 : sSeq 0 = 0 := by ext i; simp [sSeq]
-        simp [hs0, ySeq, seq]
+        have hs0 : qs 0 = 0 := by ext i; simp [qs]
+        simp [hs0, qy, seq]
       | succ k ih =>
-        have hs_succ : sSeq (k + 1) = sSeq k + (p : WittVector p F) ^ k • rSeq k := by
+        have hs_succ : qs (k + 1) = qs k + (p : WittVector p F) ^ k • qr k := by
           ext i
-          simp [sSeq, Finset.sum_range_succ, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+          simp [qs, Finset.sum_range_succ, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         rw [hs_succ, map_add, map_smul, ← sub_sub, ih]
-        have hmul : (p : WittVector p F) ^ k • S (rSeq k) =
-            (p : WittVector p E) ^ k * S (rSeq k) := by
+        have hmul : (p : WittVector p F) ^ k • S (qr k) =
+            (p : WittVector p E) ^ k * S (qr k) := by
           simp [Algebra.smul_def, RingHom.algebraMap_toAlgebra]
         rw [hmul, ← mul_sub, hySeq k, pow_succ']
         ring
     have hdiff_mod : ∀ n : ℕ, S c - y ∈ Ideal.span {(p : WittVector p E)} ^ n := fun n => by
       rw [Ideal.span_singleton_pow]
-      have h1 : S c - S (sSeq n) ∈ Ideal.span {(p : WittVector p E) ^ n} := by
+      have h1 : S c - S (qs n) ∈ Ideal.span {(p : WittVector p E) ^ n} := by
         rw [← map_sub]
         simp only [S, LinearMap.coe_mk, AddHom.coe_mk, Algebra.smul_def,
           RingHom.algebraMap_toAlgebra]
         refine Ideal.sum_mem _ fun i _ => Ideal.mul_mem_right _ _ ?_
-        exact map_mem_span_p_pow (algebraMap F E) (hc_mod i n)
-      have h2 : y - S (sSeq n) ∈ Ideal.span {(p : WittVector p E) ^ n} := by
+        exact mm (algebraMap F E) (hc_mod i n)
+      have h2 : y - S (qs n) ∈ Ideal.span {(p : WittVector p E) ^ n} := by
         rw [hy_sum n, Ideal.mem_span_singleton]
-        exact ⟨ySeq n, rfl⟩
-      have heq : S c - y = (S c - S (sSeq n)) - (y - S (sSeq n)) := by ring
+        exact ⟨qy n, rfl⟩
+      have heq : S c - y = (S c - S (qs n)) - (y - S (qs n)) := by ring
       rw [heq]
       exact Ideal.sub_mem _ h1 h2
     have := WittVector.isAdicCompleteIdealSpanP.haus' (S c - y) (fun n => by
@@ -239,14 +255,14 @@ private noncomputable def witt_linear_equiv (p : ℕ) [Fact p.Prime]
     exact sub_eq_zero.mp this
   exact LinearEquiv.ofBijective S ⟨hInj, hSurj⟩
 
-private lemma constantCoeff_witt_linear_equiv (p : ℕ) [Fact p.Prime]
+private lemma cw (p : ℕ) [Fact p.Prime]
     (F E : Type) [Field F] [CharP F p] [PerfectRing F p]
     [Field E] [CharP E p] [PerfectRing E p] [Algebra F E]
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι F E)
     (c : ι → WittVector p F) :
     letI : Algebra (WittVector p F) (WittVector p E) :=
       (WittVector.map (algebraMap F E)).toAlgebra
-    WittVector.constantCoeff (witt_linear_equiv p F E b c) =
+    WittVector.constantCoeff (wl p F E b c) =
       b.equivFun.symm (fun i => WittVector.constantCoeff (c i)) := by
   let _instA : Algebra (WittVector p F) (WittVector p E) :=
     (WittVector.map (algebraMap F E)).toAlgebra
@@ -260,27 +276,19 @@ end WittBasis
 
 section MainProof
 
-private noncomputable def baseChange_tensor (p : ℕ) [Fact p.Prime]
+private noncomputable def bc (p : ℕ) [Fact p.Prime]
     (k₁ k : Type) [Field k₁] [CharP k₁ p] [Algebra (ZMod p) k₁]
     [Field k] [CharP k p] [Algebra (ZMod p) k] :
-    letI := ((WittVector.map (algebraMap (ZMod p) k₁)).comp
-      (WittVector.equiv p).symm.toRingHom).toAlgebra
-    letI := ((WittVector.map (algebraMap (ZMod p) k)).comp
-      (WittVector.equiv p).symm.toRingHom).toAlgebra
-    letI : Algebra (WittVector p (ZMod p)) (WittVector p k₁) :=
-      (WittVector.map (algebraMap (ZMod p) k₁)).toAlgebra
-    letI : Algebra (WittVector p (ZMod p)) (WittVector p k) :=
-      (WittVector.map (algebraMap (ZMod p) k)).toAlgebra
+    letI := algR p k₁
+    letI := algR p k
+    letI := algW p k₁
+    letI := algW p k
     WittVector p k₁ ⊗[ℤ_[p]] WittVector p k ≃+*
       WittVector p k₁ ⊗[WittVector p (ZMod p)] WittVector p k := by
-  letI := ((WittVector.map (algebraMap (ZMod p) k₁)).comp
-    (WittVector.equiv p).symm.toRingHom).toAlgebra
-  letI := ((WittVector.map (algebraMap (ZMod p) k)).comp
-    (WittVector.equiv p).symm.toRingHom).toAlgebra
-  letI : Algebra (WittVector p (ZMod p)) (WittVector p k₁) :=
-    (WittVector.map (algebraMap (ZMod p) k₁)).toAlgebra
-  letI : Algebra (WittVector p (ZMod p)) (WittVector p k) :=
-    (WittVector.map (algebraMap (ZMod p) k)).toAlgebra
+  letI := algR p k₁
+  letI := algR p k
+  letI := algW p k₁
+  letI := algW p k
   let σ : ℤ_[p] ≃+* WittVector p (ZMod p) := (WittVector.equiv p).symm
   let T₁ := WittVector p k₁ ⊗[ℤ_[p]] WittVector p k
   let T₂ := WittVector p k₁ ⊗[WittVector p (ZMod p)] WittVector p k
@@ -382,12 +390,12 @@ private noncomputable def baseChange_tensor (p : ℕ) [Fact p.Prime]
     map_mul' := ψ₁.map_mul
     map_add' := ψ₁.map_add }
 
-private noncomputable def tensorFunEquiv
+private noncomputable def tf
     {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S] [CommRing M] [Algebra R M]
     {ι : Type*} [Fintype ι] [DecidableEq ι] (eM : (ι → R) ≃ₗ[R] M) :
-    letI : Algebra S (M ⊗[R] S) := Algebra.TensorProduct.includeRight.toRingHom.toAlgebra
+    letI := rightAlg R S M
     (ι → S) ≃ₗ[S] (M ⊗[R] S) := by
-  letI : Algebra S (M ⊗[R] S) := Algebra.TensorProduct.includeRight.toRingHom.toAlgebra
+  letI := rightAlg R S M
   let fwd : (ι → S) →ₗ[S] (M ⊗[R] S) :=
     { toFun := fun c => ∑ i, (eM (Pi.single i 1)) ⊗ₜ[R] (c i)
       map_add' := fun c₁ c₂ => by
@@ -398,7 +406,7 @@ private noncomputable def tensorFunEquiv
         change (eM (Pi.single i 1)) ⊗ₜ[R] (s * c i) =
           (1 ⊗ₜ[R] s) * ((eM (Pi.single i 1)) ⊗ₜ[R] (c i))
         simp [Algebra.TensorProduct.tmul_mul_tmul] }
-  let bwd_bilin : M →ₗ[R] (S →ₗ[R] (ι → S)) :=
+  let qb : M →ₗ[R] (S →ₗ[R] (ι → S)) :=
     { toFun := fun m =>
         { toFun := fun s i => algebraMap R S (eM.symm m i) * s
           map_add' := fun s₁ s₂ => by ext i; simp [mul_add]
@@ -409,17 +417,17 @@ private noncomputable def tensorFunEquiv
         rw [LinearMap.coe_mk, AddHom.coe_mk, map_smul, Pi.smul_apply, smul_eq_mul, map_mul]
         simp [Algebra.smul_def, mul_assoc] }
   let bwd : (M ⊗[R] S) →ₗ[S] (ι → S) :=
-    { toFun := TensorProduct.lift bwd_bilin
-      map_add' := (TensorProduct.lift bwd_bilin).map_add
+    { toFun := TensorProduct.lift qb
+      map_add' := (TensorProduct.lift qb).map_add
       map_smul' := fun s x => by
         induction x using TensorProduct.induction_on with
         | zero => simp
         | tmul m s' =>
-          change TensorProduct.lift bwd_bilin ((1 ⊗ₜ[R] s) * (m ⊗ₜ[R] s')) =
-            s • TensorProduct.lift bwd_bilin (m ⊗ₜ[R] s')
+          change TensorProduct.lift qb ((1 ⊗ₜ[R] s) * (m ⊗ₜ[R] s')) =
+            s • TensorProduct.lift qb (m ⊗ₜ[R] s')
           rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
           ext i
-          simp [bwd_bilin, mul_left_comm]
+          simp [qb, mul_left_comm]
         | add x y hx hy => simp [smul_add, map_add, hx, hy] }
   refine LinearEquiv.ofLinearMap fwd bwd ?_ ?_
   · ext x
@@ -427,7 +435,7 @@ private noncomputable def tensorFunEquiv
     | zero => simp
     | tmul m s =>
       simp only [LinearMap.comp_apply, LinearMap.id_apply, fwd, LinearMap.coe_mk, AddHom.coe_mk,
-        bwd, TensorProduct.lift.tmul, bwd_bilin]
+        bwd, TensorProduct.lift.tmul, qb]
       have hm : m = ∑ j, eM.symm m j • eM (Pi.single j 1) := by
         have hvec : eM.symm m = ∑ j, eM.symm m j • (Pi.single j 1 : ι → R) := by
           ext a; simp [Pi.single_apply]
@@ -440,7 +448,7 @@ private noncomputable def tensorFunEquiv
     | add x y hx hy => simp [map_add, hx, hy]
   · ext c i
     simp only [LinearMap.comp_apply, LinearMap.id_apply, bwd, LinearMap.coe_mk, AddHom.coe_mk,
-      fwd, map_sum, TensorProduct.lift.tmul, bwd_bilin, Finset.sum_apply]
+      fwd, map_sum, TensorProduct.lift.tmul, qb, Finset.sum_apply]
     rw [Finset.sum_eq_single i]
     · simp [eM.symm_apply_apply]
     · intro j _ hji
@@ -454,20 +462,14 @@ private noncomputable def mainEquiv (p : ℕ) [Fact p.Prime]
     [∀ i, Module.Finite k (l i)]
     (e : k₁ ⊗[ZMod p] k ≃+* Π i : Fin n, l i)
     (he : ∀ (c : k) (i : Fin n), (e (1 ⊗ₜ[ZMod p] c)) i = algebraMap k (l i) c) :
-    letI := ((WittVector.map (algebraMap (ZMod p) k₁)).comp
-      (WittVector.equiv p).symm.toRingHom).toAlgebra
-    letI := ((WittVector.map (algebraMap (ZMod p) k)).comp
-      (WittVector.equiv p).symm.toRingHom).toAlgebra
+    letI := algR p k₁
+    letI := algR p k
     WittVector p k₁ ⊗[ℤ_[p]] WittVector p k ≃+* Π i : Fin n, WittVector p (l i) := by
-  letI := ((WittVector.map (algebraMap (ZMod p) k₁)).comp
-    (WittVector.equiv p).symm.toRingHom).toAlgebra
-  letI := ((WittVector.map (algebraMap (ZMod p) k)).comp
-    (WittVector.equiv p).symm.toRingHom).toAlgebra
-  letI : Algebra (WittVector p (ZMod p)) (WittVector p k₁) :=
-    (WittVector.map (algebraMap (ZMod p) k₁)).toAlgebra
-  letI : Algebra (WittVector p (ZMod p)) (WittVector p k) :=
-    (WittVector.map (algebraMap (ZMod p) k)).toAlgebra
-  let eBC := baseChange_tensor p k₁ k
+  letI := algR p k₁
+  letI := algR p k
+  letI := algW p k₁
+  letI := algW p k
+  let eBC := bc p k₁ k
   haveI : PerfectField k₁ := PerfectField.ofFinite
   haveI : PerfectRing k₁ p := PerfectField.toPerfectRing p
   haveI : PerfectRing k p := PerfectField.toPerfectRing p
@@ -475,45 +477,44 @@ private noncomputable def mainEquiv (p : ℕ) [Fact p.Prime]
   haveI : PerfectRing (ZMod p) p := PerfectField.toPerfectRing p
   haveI : ∀ i, CharP (l i) p := fun i =>
     charP_of_injective_algebraMap (algebraMap k (l i)).injective p
-  haveI : ∀ i, PerfectRing (l i) p := fun i => perfectRing_of_finite_ext p k (l i)
+  haveI : ∀ i, PerfectRing (l i) p := fun i => pf p k (l i)
   classical
   let b₁ := Module.Free.chooseBasis (ZMod p) k₁
   let ι₁ := Module.Free.ChooseBasisIndex (ZMod p) k₁
   let bL := fun i => Module.Free.chooseBasis k (l i)
   let ιL := fun i => Module.Free.ChooseBasisIndex k (l i)
   let e₁ : (ι₁ → WittVector p (ZMod p)) ≃ₗ[WittVector p (ZMod p)] WittVector p k₁ :=
-    witt_linear_equiv p (ZMod p) k₁ b₁
+    wl p (ZMod p) k₁ b₁
   letI : ∀ i, Algebra (WittVector p k) (WittVector p (l i)) := fun i =>
     (WittVector.map (algebraMap k (l i))).toAlgebra
   let eL : ∀ i, (ιL i → WittVector p k) ≃ₗ[WittVector p k] WittVector p (l i) := fun i =>
-    witt_linear_equiv p k (l i) (bL i)
-  letI : Algebra (WittVector p k) (WittVector p k₁ ⊗[WittVector p (ZMod p)] WittVector p k) :=
-    Algebra.TensorProduct.includeRight.toRingHom.toAlgebra
-  letI : Algebra k (k₁ ⊗[ZMod p] k) := Algebra.TensorProduct.includeRight.toRingHom.toAlgebra
-  let e_dom : (ι₁ → WittVector p k) ≃ₗ[WittVector p k]
+    wl p k (l i) (bL i)
+  letI := rightAlg (WittVector p (ZMod p)) (WittVector p k) (WittVector p k₁)
+  letI := rightAlg (ZMod p) k k₁
+  let qd : (ι₁ → WittVector p k) ≃ₗ[WittVector p k]
       (WittVector p k₁ ⊗[WittVector p (ZMod p)] WittVector p k) :=
-    tensorFunEquiv e₁
-  let e_dom_k : (ι₁ → k) ≃ₗ[k] (k₁ ⊗[ZMod p] k) :=
-    tensorFunEquiv b₁.equivFun.symm
-  let eAlg : (k₁ ⊗[ZMod p] k) ≃ₐ[k] (Π i : Fin n, l i) :=
+    tf e₁
+  let qk : (ι₁ → k) ≃ₗ[k] (k₁ ⊗[ZMod p] k) :=
+    tf b₁.equivFun.symm
+  let qg : (k₁ ⊗[ZMod p] k) ≃ₐ[k] (Π i : Fin n, l i) :=
     { e with
       commutes' := fun c => by
         ext i
         exact he c i }
-  let e_pi_k : ((Σ i, ιL i) → k) ≃ₗ[k] (Π i : Fin n, l i) :=
+  let qv : ((Σ i, ιL i) → k) ≃ₗ[k] (Π i : Fin n, l i) :=
     (LinearEquiv.piCurry k (fun _ _ => k)).trans
       (LinearEquiv.piCongrRight fun i => (bL i).equivFun.symm)
-  let e_pi_W : ((Σ i, ιL i) → WittVector p k) ≃ₗ[WittVector p k] (Π i : Fin n, WittVector p (l i)) :=
+  let qw : ((Σ i, ιL i) → WittVector p k) ≃ₗ[WittVector p k] (Π i : Fin n, WittVector p (l i)) :=
     (LinearEquiv.piCurry (WittVector p k) (fun _ _ => WittVector p k)).trans
       (LinearEquiv.piCongrRight eL)
   have hcard : Fintype.card ι₁ = Fintype.card (Σ i, ιL i) := by
-    have hfin := (e_dom_k.trans (eAlg.toLinearEquiv.trans e_pi_k.symm)).finrank_eq
+    have hfin := (qk.trans (qg.toLinearEquiv.trans qv.symm)).finrank_eq
     simpa [Module.finrank_fintype_fun_eq_card] using hfin
-  let idxEquiv : ι₁ ≃ Σ i, ιL i := Fintype.equivOfCardEq hcard
-  let e_cod : (ι₁ → WittVector p k) ≃ₗ[WittVector p k] (Π i : Fin n, WittVector p (l i)) :=
-    (LinearEquiv.funCongrLeft (WittVector p k) (WittVector p k) idxEquiv.symm).trans e_pi_W
-  let e_cod_k : (ι₁ → k) ≃ₗ[k] (Π i : Fin n, l i) :=
-    (LinearEquiv.funCongrLeft k k idxEquiv.symm).trans e_pi_k
+  let qi : ι₁ ≃ Σ i, ιL i := Fintype.equivOfCardEq hcard
+  let qc : (ι₁ → WittVector p k) ≃ₗ[WittVector p k] (Π i : Fin n, WittVector p (l i)) :=
+    (LinearEquiv.funCongrLeft (WittVector p k) (WittVector p k) qi.symm).trans qw
+  let qj : (ι₁ → k) ≃ₗ[k] (Π i : Fin n, l i) :=
+    (LinearEquiv.funCongrLeft k k qi.symm).trans qv
   -- Construct `Φ : W₁ ⊗[W₀] W →+* Π i, WL i`
   let φ_left : k₁ →+* (Π i : Fin n, l i) :=
     e.toRingHom.comp Algebra.TensorProduct.includeLeftRingHom
@@ -573,9 +574,9 @@ private noncomputable def mainEquiv (p : ℕ) [Fact p.Prime]
           simp [w_left, w_right, Algebra.smul_def, RingHom.algebraMap_toAlgebra]
         | add x y hx hy => simp [smul_add, map_add, hx, hy] }
   let L : (ι₁ → WittVector p k) →ₗ[WittVector p k] (ι₁ → WittVector p k) :=
-    e_cod.symm.toLinearMap ∘ₗ Φ_lin ∘ₗ e_dom.toLinearMap
+    qc.symm.toLinearMap ∘ₗ Φ_lin ∘ₗ qd.toLinearMap
   let L_k : (ι₁ → k) →ₗ[k] (ι₁ → k) :=
-    e_cod_k.symm.toLinearMap ∘ₗ eAlg.toLinearEquiv.toLinearMap ∘ₗ e_dom_k.toLinearMap
+    qj.symm.toLinearMap ∘ₗ qg.toLinearEquiv.toLinearMap ∘ₗ qk.toLinearMap
   let M : Matrix ι₁ ι₁ (WittVector p k) :=
     LinearMap.toMatrix (Pi.basisFun (WittVector p k) ι₁) (Pi.basisFun (WittVector p k) ι₁) L
   let M_k : Matrix ι₁ ι₁ k :=
@@ -585,54 +586,54 @@ private noncomputable def mainEquiv (p : ℕ) [Fact p.Prime]
     simp only [M, M_k, Matrix.map_apply, LinearMap.toMatrix_apply, Pi.basisFun_apply,
       Pi.basisFun_repr]
     -- Show `constantCoeff ((L (Pi.single a 1)) j) = (L_k (Pi.single a 1)) j`
-    have hdom_a : e_dom (Pi.single a 1) =
+    have hdom_a : qd (Pi.single a 1) =
         (WittVector.teichmuller p (b₁ a)) ⊗ₜ[WittVector p (ZMod p)] 1 := by
-      simp only [e_dom, tensorFunEquiv, LinearEquiv.coe_ofLinearMap, LinearMap.coe_mk,
+      simp only [qd, tf, LinearEquiv.coe_ofLinearMap, LinearMap.coe_mk,
         AddHom.coe_mk, Pi.single_apply]
       change (∑ x, e₁ (Pi.single x 1) ⊗ₜ[WittVector p (ZMod p)] (if x = a then 1 else 0)) = _
       rw [Finset.sum_eq_single a]
-      · simp [e₁, witt_linear_equiv, Pi.single_apply]
+      · simp [e₁, wl, Pi.single_apply]
       · intro x _ hxa; simp [hxa]
       · intro ha; exact (ha (Finset.mem_univ a)).elim
-    have hPhi_a : Φ_lin (e_dom (Pi.single a 1)) =
+    have hPhi_a : Φ_lin (qd (Pi.single a 1)) =
         fun i => WittVector.teichmuller p ((e (b₁ a ⊗ₜ[ZMod p] 1)) i) := by
       rw [hdom_a]
       funext i
       dsimp only [Φ_lin, LinearMap.coe_mk, AddHom.coe_mk, Φ]
       rw [Algebra.TensorProduct.lift_tmul]
       simp [w_left, w_right, WittVector.map_teichmuller, φ_left]
-    have hdom_k_a : e_dom_k (Pi.single a 1) = (b₁ a) ⊗ₜ[ZMod p] 1 := by
-      dsimp only [e_dom_k, tensorFunEquiv]
+    have hdom_k_a : qk (Pi.single a 1) = (b₁ a) ⊗ₜ[ZMod p] 1 := by
+      dsimp only [qk, tf]
       rw [LinearEquiv.coe_ofLinearMap]
       dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
       rw [Finset.sum_eq_single a]
       · simp
       · intro x _ hxa; simp [hxa]
       · intro ha; exact (ha (Finset.mem_univ a)).elim
-    have hLk_a : L_k (Pi.single a 1) = e_cod_k.symm (e (b₁ a ⊗ₜ[ZMod p] 1)) := by
-      simp [L_k, hdom_k_a, eAlg]
-    rw [show L (Pi.single a 1) = e_cod.symm (Φ_lin (e_dom (Pi.single a 1))) from rfl, hPhi_a,
+    have hLk_a : L_k (Pi.single a 1) = qj.symm (e (b₁ a ⊗ₜ[ZMod p] 1)) := by
+      simp [L_k, hdom_k_a, qg]
+    rw [show L (Pi.single a 1) = qc.symm (Φ_lin (qd (Pi.single a 1))) from rfl, hPhi_a,
       hLk_a]
-    -- Compare `constantCoeff ((e_cod.symm v) j)` and `(e_cod_k.symm (fun i => constantCoeff (v i))) j`
+    -- Compare `constantCoeff ((qc.symm v) j)` and `(qj.symm (fun i => constantCoeff (v i))) j`
     let v : Π i : Fin n, WittVector p (l i) :=
       fun i => WittVector.teichmuller p ((e (b₁ a ⊗ₜ[ZMod p] 1)) i)
     have hcc_cod : ∀ w : Π i : Fin n, WittVector p (l i),
-        (fun idx => WittVector.constantCoeff (e_cod.symm w idx)) =
-          e_cod_k.symm (fun i => WittVector.constantCoeff (w i)) := fun w => by
-      apply e_cod_k.injective
+        (fun idx => WittVector.constantCoeff (qc.symm w idx)) =
+          qj.symm (fun i => WittVector.constantCoeff (w i)) := fun w => by
+      apply qj.injective
       ext i
-      rw [e_cod_k.apply_symm_apply]
-      have hw : w i = (e_cod (e_cod.symm w)) i := by rw [e_cod.apply_symm_apply]
+      rw [qj.apply_symm_apply]
+      have hw : w i = (qc (qc.symm w)) i := by rw [qc.apply_symm_apply]
       have hcc := congr_arg WittVector.constantCoeff hw
       rw [hcc]
-      dsimp only [e_cod, e_cod_k, e_pi_W, e_pi_k, eL]
+      dsimp only [qc, qj, qw, qv, eL]
       simp only [LinearEquiv.trans_apply, LinearEquiv.piCongrRight_apply,
-        LinearEquiv.piCurry_apply, LinearEquiv.funCongrLeft_apply, constantCoeff_witt_linear_equiv]
+        LinearEquiv.piCurry_apply, LinearEquiv.funCongrLeft_apply, cw]
       rfl
     exact congr_fun (hcc_cod v) j
   have hMk_unit : IsUnit M_k.det := by
     let e_L_k : (ι₁ → k) ≃ₗ[k] (ι₁ → k) :=
-      e_dom_k.trans (eAlg.toLinearEquiv.trans e_cod_k.symm)
+      qk.trans (qg.toLinearEquiv.trans qj.symm)
     have hunit_L : IsUnit L_k := by
       change IsUnit e_L_k.toLinearMap
       rw [Module.End.isUnit_iff]
@@ -653,12 +654,12 @@ private noncomputable def mainEquiv (p : ℕ) [Fact p.Prime]
     simpa [M] using h
   have hL_bij : Function.Bijective L := (Module.End.isUnit_iff L).mp hL_unit
   have hPhi_bij : Function.Bijective Φ := by
-    have h1 : Function.Bijective (e_cod.symm.toLinearMap ∘ₗ Φ_lin) := by
+    have h1 : Function.Bijective (qc.symm.toLinearMap ∘ₗ Φ_lin) := by
       have hcomp := hL_bij
-      change Function.Bijective ((e_cod.symm.toLinearMap ∘ₗ Φ_lin) ∘ e_dom) at hcomp
-      exact (Function.Bijective.of_comp_iff _ e_dom.bijective).mp hcomp
+      change Function.Bijective ((qc.symm.toLinearMap ∘ₗ Φ_lin) ∘ qd) at hcomp
+      exact (Function.Bijective.of_comp_iff _ qd.bijective).mp hcomp
     have h2 : Function.Bijective Φ_lin :=
-      (Function.Bijective.of_comp_iff' e_cod.symm.bijective _).mp h1
+      (Function.Bijective.of_comp_iff' qc.symm.bijective _).mp h1
     exact h2
   exact eBC.trans (RingEquiv.ofBijective Φ.toRingHom hPhi_bij)
 
