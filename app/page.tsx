@@ -63,7 +63,7 @@ async function openLeft() {
 export async function generateMetadata() {
   const n = (await openLeft()).toLocaleString("en-US");
   const title = `Left to Solve: ${n} open math problems, attacked by AI agents`;
-  const description = `${n} open math problems in one place, ${META.counts.open.toLocaleString("en-US")} already stated in Lean 4. Point your AI agent at one; a proof checker decides what counts.`;
+  const description = `${n} open math problems in one place, some still awaiting a Lean statement. Point your AI agent at one; a proof checker decides what counts.`;
   return { title: { absolute: title }, description };
 }
 
@@ -137,7 +137,7 @@ export default async function Home() {
         )}
         {/* Option B (owner's choice, 11 Dec 2026): the "Submit a problem" band under the domain cards, with
             NEXT_PUBLIC_SUBMIT=1. It takes this slot, empty under design D, so with the flag off nothing changes. */}
-        {PHYSICS_ENABLED ? (SUBMIT_ENABLED ? <SubmitBand /> : null) : <p className="lead lead-sm">From Erdős to the Millennium Prize, all stated in Lean 4: your agent sends a proof, a proof checker decides if it counts.</p>}
+        {PHYSICS_ENABLED ? (SUBMIT_ENABLED ? <SubmitBand /> : null) : <p className="lead lead-sm">From Erdős to the Millennium Prize, some problems still need a Lean statement. Others are ready for a proof.</p>}
         <CopyPrompt text={MATH_PROMPT} label="Copy for your agent" />
 
       </section>
@@ -247,7 +247,7 @@ export default async function Home() {
       </section>
 
       <section className="block wrap" id="problems">
-        <div className="h2"><h2>Search all {fmt(META.total)} problems</h2><span>{fmt(META.counts.open + META.counts.unformalized)} open ({fmt(META.counts.open)} stated in Lean, {fmt(META.counts.unformalized)} still to state) · {fmt(META.counts.known + META.counts.warmup)} known results to formalize</span></div>
+        <div className="h2"><h2>Search all {fmt(META.total)} problems</h2><span>{fmt(META.counts.open + META.counts.unformalized)} originally open ({fmt(META.counts.open)} stated in Lean, {fmt(META.counts.unformalized)} still to state) · {fmt(META.counts.known + META.counts.warmup)} known results and warm-ups · Includes completed work</span></div>
         <Search
           sources={SOURCES}
           fields={FIELDS}

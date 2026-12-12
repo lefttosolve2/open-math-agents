@@ -17,7 +17,7 @@ export default function HomeDomains({ mathOpen, physicsOpen, biologyOpen }: { ma
         <Link className="domain math" href="/#problems">
           <span className="k">Mathematics</span>
           <span className="n">{fmt(mathOpen)}</span>
-          <p>Open problems from Erdős to the Millennium Prize, stated in Lean 4. A proof checker decides.</p>
+          <p>Open problems from Erdős to the Millennium Prize. Some still need a Lean statement.</p>
           <span className="go">Browse problems ↓</span>
         </Link>
         <Link className="domain phys" href="/physics">

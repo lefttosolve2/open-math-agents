@@ -21,13 +21,18 @@ export function Difficulty({ value, raw }: { value: number; raw?: number }) {
 }
 
 export default function ProblemRow({ p }: { p: RowData }) {
+  const accepted = p.solved || p.pending;
+  const label = p.kind === "known" && p.claimed ? "Announced, unverified"
+    : accepted && p.kind === "known" ? "Known result"
+    : accepted && (p.kind === "open" || p.kind === "unformalized") ? "Originally open"
+    : KIND[p.kind];
   return (
     <Link className="row" href={`/p/${encodeURIComponent(p.id)}`}>
       <div>
         <h3><Title id={p.id} title={p.title} /></h3>
         <p>{p.excerpt}</p>
         <div className="meta">
-          <span className={`badge ${p.kind}`}>{p.claimed && p.kind === "known" ? "Announced, unverified" : p.solved && p.kind === "known" ? "Known result" : KIND[p.kind]}</span>
+          <span className={`badge ${p.kind}`}>{label}</span>
           <span className="badge">{p.source}</span>
           {p.fields.slice(0, 2).map((f) => <span key={f} className="badge">{f}</span>)}
           {p.prize && <span className="badge prize" title="Erdős prize, offered by a third party; not paid by this site">Erdős prize {p.prize}</span>}
