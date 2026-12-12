@@ -10,16 +10,19 @@ abbrev PS := PowerSeries (ZMod 2)
 abbrev LS := LaurentSeries (ZMod 2)
 
 noncomputable abbrev ofPS : PS →+* LS := HahnSeries.ofPowerSeries ℤ (ZMod 2)
-noncomputable abbrev polyToPS : P0 →+* PS := Polynomial.coeToPowerSeries.ringHom
-noncomputable abbrev polyToLS : P0 →+* LS := ofPS.comp polyToPS
+noncomputable abbrev q44 : P0 →+* PS := Polynomial.coeToPowerSeries.ringHom
+noncomputable abbrev polyToLS : P0 →+* LS := ofPS.comp q44
+private abbrev P00 : Type := Polynomial P0
+private noncomputable abbrev Xps : PS := PowerSeries.X
 
-private lemma polyToPS_injective : Function.Injective polyToPS := by
+
+private lemma q13 : Function.Injective q44 := by
   intro p q h
   ext n
   have := congrArg (PowerSeries.coeff n) h
-  simpa [polyToPS] using this
+  simpa [q44] using this
 
-private lemma ofPS_injective : Function.Injective ofPS :=
+private lemma q40 : Function.Injective ofPS :=
   HahnSeries.ofPowerSeries_injective
 
 private lemma two_eq_zero_LS : (2 : LS) = 0 := by
@@ -31,7 +34,7 @@ private lemma two_eq_zero_LS : (2 : LS) = 0 := by
 private lemma add_sq_LS (a b : LS) : (a + b) ^ 2 = a ^ 2 + b ^ 2 := by
   rw [add_sq, two_eq_zero_LS, zero_mul, zero_mul, add_zero]
 
-private lemma countable_polynomial {R : Type*} [Semiring R] [Countable R] :
+private lemma q12 {R : Type*} [Semiring R] [Countable R] :
     Countable (Polynomial R) := by
   let enc : Polynomial R → List R := fun p =>
     List.ofFn fun i : Fin (p.natDegree + 1) => p.coeff i
@@ -53,21 +56,21 @@ private lemma countable_polynomial {R : Type*} [Semiring R] [Countable R] :
         Polynomial.coeff_eq_zero_of_natDegree_lt hq]
   exact henc.countable
 
-private lemma exists_transcendental_PS :
-    ∃ s : PS, ∀ P : Polynomial P0, P ≠ 0 → P.eval₂ polyToPS s ≠ 0 := by
+private lemma q11 :
+    ∃ s : PS, ∀ P : P00, P ≠ 0 → P.eval₂ q44 s ≠ 0 := by
   classical
-  have : Countable P0 := countable_polynomial
-  have : Countable (Polynomial P0) := countable_polynomial
+  have : Countable P0 := q12
+  have : Countable (P00) := q12
   let Alg : Set PS :=
-    ⋃ (P : Polynomial P0) (_ : P ≠ 0), {x : PS | P.eval₂ polyToPS x = 0}
+    ⋃ (P : P00) (_ : P ≠ 0), {x : PS | P.eval₂ q44 x = 0}
   have hAlg : Alg.Countable := by
     refine Set.countable_iUnion fun P => Set.countable_iUnion fun hP => ?_
-    let Q : Polynomial PS := P.map polyToPS
+    let Q : Polynomial PS := P.map q44
     have hQ : Q ≠ 0 := by
       intro h0
       apply hP
-      exact Polynomial.map_injective polyToPS polyToPS_injective (by simpa [Q] using h0)
-    have hsub : {x : PS | P.eval₂ polyToPS x = 0} ⊆ (Q.roots.toFinset : Set PS) := by
+      exact Polynomial.map_injective q44 q13 (by simpa [Q] using h0)
+    have hsub : {x : PS | P.eval₂ q44 x = 0} ⊆ (Q.roots.toFinset : Set PS) := by
       intro x hx
       rw [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots hQ, Polynomial.IsRoot]
       simpa [Q, Polynomial.eval_map] using hx
@@ -94,26 +97,26 @@ private lemma exists_transcendental_PS :
   dsimp only [d] at hkk
   cases h : φ k k <;> simp [h] at hkk
 
-private noncomputable def sTrans : PS := Classical.choose exists_transcendental_PS
+private noncomputable def q14 : PS := Classical.choose q11
 
-private lemma hsTrans : ∀ P : Polynomial P0, P ≠ 0 → P.eval₂ polyToPS sTrans ≠ 0 :=
-  Classical.choose_spec exists_transcendental_PS
+private lemma hsTrans : ∀ P : P00, P ≠ 0 → P.eval₂ q44 q14 ≠ 0 :=
+  Classical.choose_spec q11
 
-private noncomputable def sLS : LS := ofPS sTrans
+private noncomputable def sLS : LS := ofPS q14
 
-private lemma eval₂_sLS_ne_zero {P : Polynomial P0} (hP : P ≠ 0) :
+private lemma eval₂_sLS_ne_zero {P : P00} (hP : P ≠ 0) :
     P.eval₂ polyToLS sLS ≠ 0 := by
-  have heq : P.eval₂ polyToLS sLS = ofPS (P.eval₂ polyToPS sTrans) := by
-    simpa [polyToLS, sLS] using (Polynomial.hom_eval₂ P polyToPS ofPS sTrans).symm
+  have heq : P.eval₂ polyToLS sLS = ofPS (P.eval₂ q44 q14) := by
+    simpa [polyToLS, sLS] using (Polynomial.hom_eval₂ P q44 ofPS q14).symm
   rw [heq]
   intro h0
-  exact hsTrans P hP (ofPS_injective (by simpa using h0))
+  exact hsTrans P hP (q40 (by simpa using h0))
 
-private lemma comp_X_sq_coeff_even (Q : Polynomial P0) (i : ℕ) :
+private lemma comp_X_sq_coeff_even (Q : P00) (i : ℕ) :
     (Q.comp (Polynomial.X ^ 2)).coeff (2 * i) = Q.coeff i := by
   rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def, Polynomial.finsetSum_coeff]
   have hterm : ∀ n : ℕ,
-      (Polynomial.C (Q.coeff n) * (Polynomial.X ^ 2 : Polynomial P0) ^ n).coeff (2 * i) =
+      (Polynomial.C (Q.coeff n) * (Polynomial.X ^ 2 : P00) ^ n).coeff (2 * i) =
         if n = i then Q.coeff i else 0 := by
     intro n
     rw [← pow_mul, Polynomial.coeff_C_mul_X_pow]
@@ -126,7 +129,7 @@ private lemma comp_X_sq_coeff_even (Q : Polynomial P0) (i : ℕ) :
   · rfl
   · exact (Polynomial.notMem_support_iff.mp hi).symm
 
-private lemma comp_X_sq_coeff_odd (Q : Polynomial P0) (i : ℕ) :
+private lemma comp_X_sq_coeff_odd (Q : P00) (i : ℕ) :
     (Q.comp (Polynomial.X ^ 2)).coeff (2 * i + 1) = 0 := by
   rw [Polynomial.comp_eq_sum_left, Polynomial.sum_def, Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero fun n _ => ?_
@@ -134,25 +137,25 @@ private lemma comp_X_sq_coeff_odd (Q : Polynomial P0) (i : ℕ) :
   have hne : 2 * i + 1 ≠ 2 * n := by omega
   simp [hne]
 
-private noncomputable def e2 : Polynomial P0 →+* LS :=
+private noncomputable def e2 : P00 →+* LS :=
   Polynomial.eval₂RingHom polyToLS (sLS ^ 2)
 
-private lemma e2_eq_eval₂ (Q : Polynomial P0) :
+private lemma e2_eq_eval₂ (Q : P00) :
     e2 Q = (Q.comp (Polynomial.X ^ 2)).eval₂ polyToLS sLS := by
   simp only [e2, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_comp, Polynomial.eval₂_X_pow]
 
-private lemma e2_ne_zero {Q : Polynomial P0} (hQ : Q ≠ 0) : e2 Q ≠ 0 := by
+private lemma e2_ne_zero {Q : P00} (hQ : Q ≠ 0) : e2 Q ≠ 0 := by
   rw [e2_eq_eval₂]
   apply eval₂_sLS_ne_zero
   intro h0
   apply hQ
   apply Polynomial.ext
   intro i
-  have := congrArg (fun f : Polynomial P0 => f.coeff (2 * i)) h0
+  have := congrArg (fun f : P00 => f.coeff (2 * i)) h0
   simpa [comp_X_sq_coeff_even] using this
 
-private noncomputable def KSub : Subfield LS where
-  carrier := {x : LS | ∃ P Q : Polynomial P0, Q ≠ 0 ∧ x * e2 Q = e2 P}
+private noncomputable def q0 : Subfield LS where
+  carrier := {x : LS | ∃ P Q : P00, Q ≠ 0 ∧ x * e2 Q = e2 P}
   zero_mem' := ⟨0, 1, one_ne_zero, by simp⟩
   one_mem' := ⟨1, 1, one_ne_zero, by simp⟩
   neg_mem' := by
@@ -184,25 +187,25 @@ private noncomputable def KSub : Subfield LS where
       refine ⟨Q, P, hP, ?_⟩
       rw [← h, inv_mul_cancel_left₀ hx]
 
-private noncomputable def XLS : LS := ofPS PowerSeries.X
+private noncomputable def XLS : LS := ofPS Xps
 
-private lemma XLS_ne_zero : XLS ≠ 0 := by
+private lemma q45 : XLS ≠ 0 := by
   intro h
-  have h1 : (PowerSeries.X : PS) = 0 := ofPS_injective (h.trans (map_zero ofPS).symm)
+  have h1 : (Xps : PS) = 0 := q40 (h.trans (map_zero ofPS).symm)
   have h2 := congrArg (PowerSeries.coeff 1) h1
   simp at h2
 
-private lemma XLS_mem_KSub : XLS ∈ KSub := by
+private lemma q46 : XLS ∈ q0 := by
   refine ⟨Polynomial.C Polynomial.X, 1, one_ne_zero, ?_⟩
-  simp [e2, polyToLS, polyToPS, XLS]
+  simp [e2, polyToLS, q44, XLS]
 
-private lemma sLS_sq_mem_KSub : sLS ^ 2 ∈ KSub := by
+private lemma q47 : sLS ^ 2 ∈ q0 := by
   refine ⟨Polynomial.X, 1, one_ne_zero, ?_⟩
   simp [e2]
 
-private lemma sLS_not_mem_KSub : sLS ∉ KSub := by
+private lemma sLS_not_mem_KSub : sLS ∉ q0 := by
   rintro ⟨P, Q, hQ, h⟩
-  let R : Polynomial P0 :=
+  let R : P00 :=
     Polynomial.X * Q.comp (Polynomial.X ^ 2) - P.comp (Polynomial.X ^ 2)
   have hR0 : R.eval₂ polyToLS sLS = 0 := by
     simp only [R, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_X, ← e2_eq_eval₂]
@@ -213,128 +216,128 @@ private lemma sLS_not_mem_KSub : sLS ∉ KSub := by
   apply hQ
   apply Polynomial.ext
   intro i
-  have hc := congrArg (fun f : Polynomial P0 => f.coeff (2 * i + 1)) hR
+  have hc := congrArg (fun f : P00 => f.coeff (2 * i + 1)) hR
   simp only [R, Polynomial.coeff_sub, Polynomial.coeff_X_mul, comp_X_sq_coeff_even,
     comp_X_sq_coeff_odd, sub_zero, Polynomial.coeff_zero] at hc
   exact hc
 
-private noncomputable def OSub : Subring KSub where
-  carrier := {x : KSub | (x : LS) ∈ Set.range ofPS}
+private noncomputable def q30 : Subring q0 where
+  carrier := {x : q0 | (x : LS) ∈ Set.range ofPS}
   zero_mem' := ⟨0, by simp⟩
   one_mem' := ⟨1, by simp⟩
   neg_mem' := by rintro x ⟨f, hf⟩; exact ⟨-f, by simp [hf]⟩
   add_mem' := by rintro x y ⟨f, hf⟩ ⟨g, hg⟩; exact ⟨f + g, by simp [hf, hg]⟩
   mul_mem' := by rintro x y ⟨f, hf⟩ ⟨g, hg⟩; exact ⟨f * g, by simp [hf, hg]⟩
 
-private noncomputable def psOfFun (a : OSub) : PS := Classical.choose a.2
+private noncomputable def psOfFun (a : q30) : PS := Classical.choose a.2
 
-private lemma ofPS_psOfFun (a : OSub) : ofPS (psOfFun a) = ((a : KSub) : LS) :=
+private lemma q42 (a : q30) : ofPS (psOfFun a) = ((a : q0) : LS) :=
   Classical.choose_spec a.2
 
-private noncomputable def psOf : OSub →+* PS where
+private noncomputable def q10 : q30 →+* PS where
   toFun := psOfFun
-  map_one' := ofPS_injective (by simp [ofPS_psOfFun])
-  map_mul' a b := ofPS_injective (by simp [ofPS_psOfFun])
-  map_zero' := ofPS_injective (by simp [ofPS_psOfFun])
-  map_add' a b := ofPS_injective (by simp [ofPS_psOfFun])
+  map_one' := q40 (by simp [q42])
+  map_mul' a b := q40 (by simp [q42])
+  map_zero' := q40 (by simp [q42])
+  map_add' a b := q40 (by simp [q42])
 
-private lemma ofPS_psOf (a : OSub) : ofPS (psOf a) = ((a : KSub) : LS) :=
-  ofPS_psOfFun a
+private lemma q41 (a : q30) : ofPS (q10 a) = ((a : q0) : LS) :=
+  q42 a
 
-private lemma psOf_injective : Function.Injective psOf := by
+private lemma psOf_injective : Function.Injective q10 := by
   intro a b h
-  have hLS : ((a : KSub) : LS) = ((b : KSub) : LS) := by
-    rw [← ofPS_psOf a, ← ofPS_psOf b, h]
+  have hLS : ((a : q0) : LS) = ((b : q0) : LS) := by
+    rw [← q41 a, ← q41 b, h]
   exact Subtype.ext (Subtype.ext hLS)
 
-private noncomputable def ϖ : OSub :=
-  ⟨⟨XLS, XLS_mem_KSub⟩, ⟨PowerSeries.X, rfl⟩⟩
+private noncomputable def ϖ : q30 :=
+  ⟨⟨XLS, q46⟩, ⟨Xps, rfl⟩⟩
 
-private lemma psOf_ϖ : psOf ϖ = PowerSeries.X :=
-  ofPS_injective (by simp [ofPS_psOf, ϖ, XLS])
+private lemma psOf_ϖ : q10 ϖ = Xps :=
+  q40 (by simp [q41, ϖ, XLS])
 
-private lemma isUnit_O_iff (a : OSub) :
-    IsUnit a ↔ PowerSeries.constantCoeff (psOf a) ≠ 0 := by
+private lemma q43 (a : q30) :
+    IsUnit a ↔ PowerSeries.constantCoeff (q10 a) ≠ 0 := by
   constructor
   · intro ha
-    have hps : IsUnit (psOf a) := ha.map psOf
+    have hps : IsUnit (q10 a) := ha.map q10
     exact (PowerSeries.isUnit_iff_constantCoeff.mp hps).ne_zero
   · intro hc
-    have hps : IsUnit (psOf a) :=
+    have hps : IsUnit (q10 a) :=
       PowerSeries.isUnit_iff_constantCoeff.mpr (isUnit_iff_ne_zero.mpr hc)
     obtain ⟨u, hu⟩ := hps
-    have ha0 : (a : KSub) ≠ 0 := by
+    have ha0 : (a : q0) ≠ 0 := by
       intro h0
-      have : psOf a = 0 := by
-        apply ofPS_injective
-        simp [ofPS_psOf, h0]
+      have : q10 a = 0 := by
+        apply q40
+        simp [q41, h0]
       rw [this, map_zero] at hc
       exact hc rfl
-    have hinv_eq : (((a : KSub)⁻¹ : KSub) : LS) = ofPS (↑u⁻¹ : PS) := by
-      have hmul : ((a : KSub) : LS) * ofPS (↑u⁻¹ : PS) = 1 := by
-        rw [← ofPS_psOf a, ← hu, ← map_mul, Units.mul_inv, map_one]
-      have haLS : ((a : KSub) : LS) ≠ 0 := by
+    have hinv_eq : (((a : q0)⁻¹ : q0) : LS) = ofPS (↑u⁻¹ : PS) := by
+      have hmul : ((a : q0) : LS) * ofPS (↑u⁻¹ : PS) = 1 := by
+        rw [← q41 a, ← hu, ← map_mul, Units.mul_inv, map_one]
+      have haLS : ((a : q0) : LS) ≠ 0 := by
         intro h0; exact ha0 (Subtype.ext h0)
-      calc (((a : KSub)⁻¹ : KSub) : LS) = ((a : KSub) : LS)⁻¹ := rfl
-        _ = ((a : KSub) : LS)⁻¹ * (((a : KSub) : LS) * ofPS (↑u⁻¹ : PS)) := by rw [hmul, mul_one]
+      calc (((a : q0)⁻¹ : q0) : LS) = ((a : q0) : LS)⁻¹ := rfl
+        _ = ((a : q0) : LS)⁻¹ * (((a : q0) : LS) * ofPS (↑u⁻¹ : PS)) := by rw [hmul, mul_one]
         _ = ofPS (↑u⁻¹ : PS) := inv_mul_cancel_left₀ haLS _
-    let b : OSub := ⟨(a : KSub)⁻¹, ⟨↑u⁻¹, hinv_eq.symm⟩⟩
+    let b : q30 := ⟨(a : q0)⁻¹, ⟨↑u⁻¹, hinv_eq.symm⟩⟩
     exact isUnit_iff_exists_inv.mpr ⟨b, Subtype.ext (mul_inv_cancel₀ ha0)⟩
 
 private lemma irreducible_ϖ : Irreducible ϖ := by
   refine ⟨?_, ?_⟩
-  · rw [isUnit_O_iff, psOf_ϖ, PowerSeries.constantCoeff_X]
+  · rw [q43, psOf_ϖ, PowerSeries.constantCoeff_X]
     exact not_not.mpr rfl
   · intro a b hab
     by_contra hnot
-    rw [not_or, isUnit_O_iff, isUnit_O_iff, not_not, not_not] at hnot
-    have ha1 : (1 : ℕ∞) ≤ (psOf a).order :=
+    rw [not_or, q43, q43, not_not, not_not] at hnot
+    have ha1 : (1 : ℕ∞) ≤ (q10 a).order :=
       PowerSeries.one_le_order_iff_constCoeff_eq_zero.mpr hnot.1
-    have hb1 : (1 : ℕ∞) ≤ (psOf b).order :=
+    have hb1 : (1 : ℕ∞) ≤ (q10 b).order :=
       PowerSeries.one_le_order_iff_constCoeff_eq_zero.mpr hnot.2
-    have hmul : (psOf ϖ).order = (psOf a).order + (psOf b).order := by
+    have hmul : (q10 ϖ).order = (q10 a).order + (q10 b).order := by
       rw [hab, map_mul, PowerSeries.order_mul]
     rw [psOf_ϖ, PowerSeries.order_X] at hmul
     have h2 : (2 : ℕ∞) ≤ 1 := by
       calc (2 : ℕ∞) = 1 + 1 := by norm_num
-        _ ≤ (psOf a).order + (psOf b).order := add_le_add ha1 hb1
+        _ ≤ (q10 a).order + (q10 b).order := add_le_add ha1 hb1
         _ = 1 := hmul.symm
     exact absurd h2 (by decide)
 
 private lemma hasUnitMulPow_O :
-    IsDiscreteValuationRing.HasUnitMulPowIrreducibleFactorization OSub := by
+    IsDiscreteValuationRing.HasUnitMulPowIrreducibleFactorization q30 := by
   refine ⟨ϖ, irreducible_ϖ, fun {a} ha => ?_⟩
-  have hpsa : psOf a ≠ 0 := fun h0 => ha (psOf_injective (by simpa using h0))
-  let n : ℕ := (psOf a).order.toNat
-  let u : PS := (psOf a).divXPowOrder
-  have hfac : (PowerSeries.X : PS) ^ n * u = psOf a :=
+  have hpsa : q10 a ≠ 0 := fun h0 => ha (psOf_injective (by simpa using h0))
+  let n : ℕ := (q10 a).order.toNat
+  let u : PS := (q10 a).divXPowOrder
+  have hfac : (Xps : PS) ^ n * u = q10 a :=
     PowerSeries.X_pow_order_mul_divXPowOrder
   have hu_const : PowerSeries.constantCoeff u ≠ 0 := by
     intro h0
     exact hpsa (PowerSeries.constantCoeff_divXPowOrder_eq_zero_iff.mp h0)
-  have hu_mem_K : ofPS u ∈ KSub := by
-    have hX : XLS ^ n * ofPS u = ((a : KSub) : LS) := by
-      rw [← ofPS_psOf a, ← hfac, map_mul, map_pow]; rfl
-    have heq : ofPS u = (XLS ^ n)⁻¹ * ((a : KSub) : LS) := by
-      rw [← hX, inv_mul_cancel_left₀ (pow_ne_zero n XLS_ne_zero)]
+  have hu_mem_K : ofPS u ∈ q0 := by
+    have hX : XLS ^ n * ofPS u = ((a : q0) : LS) := by
+      rw [← q41 a, ← hfac, map_mul, map_pow]; rfl
+    have heq : ofPS u = (XLS ^ n)⁻¹ * ((a : q0) : LS) := by
+      rw [← hX, inv_mul_cancel_left₀ (pow_ne_zero n q45)]
     rw [heq]
-    exact KSub.mul_mem (KSub.inv_mem (KSub.pow_mem XLS_mem_KSub n)) a.1.2
-  let uO : OSub := ⟨⟨ofPS u, hu_mem_K⟩, ⟨u, rfl⟩⟩
-  have hps_uO : psOf uO = u := ofPS_injective (ofPS_psOf uO)
-  have huO_unit : IsUnit uO := (isUnit_O_iff uO).mpr (by rwa [hps_uO])
+    exact q0.mul_mem (q0.inv_mem (q0.pow_mem q46 n)) a.1.2
+  let uO : q30 := ⟨⟨ofPS u, hu_mem_K⟩, ⟨u, rfl⟩⟩
+  have hps_uO : q10 uO = u := q40 (q41 uO)
+  have huO_unit : IsUnit uO := (q43 uO).mpr (by rwa [hps_uO])
   obtain ⟨uUnit, huUnit⟩ := huO_unit
   refine ⟨n, uUnit, ?_⟩
   apply psOf_injective
   rw [map_mul, map_pow, psOf_ϖ, huUnit, hps_uO]
   exact hfac
 
-private noncomputable instance instDVR_O : IsDiscreteValuationRing OSub :=
+private noncomputable instance instDVR_O : IsDiscreteValuationRing q30 :=
   IsDiscreteValuationRing.ofHasUnitMulPowIrreducibleFactorization hasUnitMulPow_O
 
-private lemma isFractionRing_O_KSub : IsFractionRing OSub KSub := by
-  have : FaithfulSMul OSub KSub :=
-    (faithfulSMul_iff_algebraMap_injective OSub KSub).mpr Subtype.val_injective
-  refine IsFractionRing.of_field OSub KSub fun z => ?_
+private lemma isFractionRing_O_KSub : IsFractionRing q30 q0 := by
+  have : FaithfulSMul q30 q0 :=
+    (faithfulSMul_iff_algebraMap_injective q30 q0).mpr Subtype.val_injective
+  refine IsFractionRing.of_field q30 q0 fun z => ?_
   by_cases hz : z = 0
   · exact ⟨0, 1, by simp [hz]⟩
   · have hzLS : (z : LS) ≠ 0 := fun h0 => hz (Subtype.ext h0)
@@ -343,7 +346,7 @@ private lemma isFractionRing_O_KSub : IsFractionRing OSub KSub := by
     · let m : ℕ := (z : LS).order.toNat
       have hm : (m : ℤ) = (z : LS).order := Int.toNat_of_nonneg hord
       have hmem : (z : LS) ∈ Set.range ofPS := by
-        refine ⟨PowerSeries.X ^ m * (z : LS).powerSeriesPart, ?_⟩
+        refine ⟨Xps ^ m * (z : LS).powerSeriesPart, ?_⟩
         rw [map_mul, HahnSeries.ofPowerSeries_X_pow, hm]
         exact hpart
       exact ⟨⟨z, hmem⟩, 1, by simp; rfl⟩
@@ -355,47 +358,49 @@ private lemma isFractionRing_O_KSub : IsFractionRing OSub KSub := by
           rw [XLS, ← map_pow, HahnSeries.ofPowerSeries_X_pow]
         rw [hXd, ← hpart, ← mul_assoc, HahnSeries.single_mul_single, hd, neg_add_cancel, mul_one]
         simp
-      have hnum_mem : ((ϖ ^ d : OSub) : KSub) * z ∈ OSub :=
+      have hnum_mem : ((ϖ ^ d : q30) : q0) * z ∈ q30 :=
         ⟨(z : LS).powerSeriesPart, hmul.symm⟩
-      have hden_ne : ((ϖ ^ d : OSub) : KSub) ≠ 0 := by
+      have hden_ne : ((ϖ ^ d : q30) : q0) ≠ 0 := by
         intro h0
         have hLS : XLS ^ d = 0 := by
-          calc XLS ^ d = ofPS (PowerSeries.X ^ d) := (map_pow ofPS PowerSeries.X d).symm
-            _ = ofPS (psOf (ϖ ^ d)) := congrArg ofPS (by rw [map_pow, psOf_ϖ])
-            _ = (((ϖ ^ d : OSub) : KSub) : LS) := ofPS_psOf (ϖ ^ d)
+          calc XLS ^ d = ofPS (Xps ^ d) := (map_pow ofPS Xps d).symm
+            _ = ofPS (q10 (ϖ ^ d)) := congrArg ofPS (by rw [map_pow, psOf_ϖ])
+            _ = (((ϖ ^ d : q30) : q0) : LS) := q41 (ϖ ^ d)
             _ = 0 := by rw [h0]; rfl
-        exact pow_ne_zero d XLS_ne_zero hLS
-      refine ⟨⟨((ϖ ^ d : OSub) : KSub) * z, hnum_mem⟩, ϖ ^ d, ?_⟩
-      change z = (((ϖ ^ d : OSub) : KSub) * z) / ((ϖ ^ d : OSub) : KSub)
+        exact pow_ne_zero d q45 hLS
+      refine ⟨⟨((ϖ ^ d : q30) : q0) * z, hnum_mem⟩, ϖ ^ d, ?_⟩
+      change z = (((ϖ ^ d : q30) : q0) * z) / ((ϖ ^ d : q30) : q0)
       rw [mul_div_cancel_left₀ z hden_ne]
 
-private lemma mem_maxIdeal_iff (a : OSub) :
-    a ∈ IsLocalRing.maximalIdeal OSub ↔ PowerSeries.constantCoeff (psOf a) = 0 := by
-  rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, isUnit_O_iff, not_not]
+private noncomputable abbrev MaxO : Ideal q30 := IsLocalRing.maximalIdeal q30
+
+private lemma mem_maxIdeal_iff (a : q30) :
+    a ∈ MaxO ↔ PowerSeries.constantCoeff (q10 a) = 0 := by
+  rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, q43, not_not]
 
 private lemma maxIdeal_eq_span_ϖ :
-    IsLocalRing.maximalIdeal OSub = Ideal.span {ϖ} := by
+    MaxO = Ideal.span {ϖ} := by
   ext a
   rw [mem_maxIdeal_iff, Ideal.mem_span_singleton]
   constructor
   · intro hc
     obtain ⟨f, hf⟩ := PowerSeries.X_dvd_iff.mpr hc
-    have hf_K : ofPS f ∈ KSub := by
-      have hmul : XLS * ofPS f = ((a : KSub) : LS) := by
-        rw [← ofPS_psOf a, hf, map_mul]; rfl
-      have heq : ofPS f = XLS⁻¹ * ((a : KSub) : LS) := by
-        rw [← hmul, inv_mul_cancel_left₀ XLS_ne_zero]
+    have hf_K : ofPS f ∈ q0 := by
+      have hmul : XLS * ofPS f = ((a : q0) : LS) := by
+        rw [← q41 a, hf, map_mul]; rfl
+      have heq : ofPS f = XLS⁻¹ * ((a : q0) : LS) := by
+        rw [← hmul, inv_mul_cancel_left₀ q45]
       rw [heq]
-      exact KSub.mul_mem (KSub.inv_mem XLS_mem_KSub) a.1.2
+      exact q0.mul_mem (q0.inv_mem q46) a.1.2
     refine ⟨⟨⟨ofPS f, hf_K⟩, ⟨f, rfl⟩⟩, ?_⟩
     apply psOf_injective
-    rw [map_mul, psOf_ϖ, show psOf ⟨⟨ofPS f, hf_K⟩, ⟨f, rfl⟩⟩ = f from ofPS_injective (ofPS_psOf _)]
+    rw [map_mul, psOf_ϖ, show q10 ⟨⟨ofPS f, hf_K⟩, ⟨f, rfl⟩⟩ = f from q40 (q41 _)]
     exact hf
   · rintro ⟨b, rfl⟩
     rw [map_mul, psOf_ϖ, map_mul, PowerSeries.constantCoeff_X, zero_mul]
 
-private noncomputable def K'Sub : Subfield LS where
-  carrier := {x : LS | ∃ a b : KSub, x = (a : LS) + (b : LS) * sLS}
+private noncomputable def q31 : Subfield LS where
+  carrier := {x : LS | ∃ a b : q0, x = (a : LS) + (b : LS) * sLS}
   zero_mem' := ⟨0, 0, by simp⟩
   one_mem' := ⟨1, 0, by simp⟩
   neg_mem' := by
@@ -406,7 +411,7 @@ private noncomputable def K'Sub : Subfield LS where
     exact ⟨a1 + a2, b1 + b2, by simp; ring⟩
   mul_mem' := by
     rintro x y ⟨a1, b1, rfl⟩ ⟨a2, b2, rfl⟩
-    let s2 : KSub := ⟨sLS ^ 2, sLS_sq_mem_KSub⟩
+    let s2 : q0 := ⟨sLS ^ 2, q47⟩
     refine ⟨a1 * a2 + b1 * b2 * s2, a1 * b2 + b1 * a2, ?_⟩
     simp only [Subfield.coe_add, Subfield.coe_mul, s2]
     ring
@@ -415,8 +420,8 @@ private noncomputable def K'Sub : Subfield LS where
     by_cases hx : (a : LS) + (b : LS) * sLS = 0
     · rw [hx, inv_zero]
       exact ⟨0, 0, by simp⟩
-    · let s2 : KSub := ⟨sLS ^ 2, sLS_sq_mem_KSub⟩
-      let c : KSub := a * a + b * b * s2
+    · let s2 : q0 := ⟨sLS ^ 2, q47⟩
+      let c : q0 := a * a + b * b * s2
       have hcLS : (c : LS) = ((a : LS) + (b : LS) * sLS) ^ 2 := by
         rw [add_sq_LS, mul_pow]
         simp only [c, s2, Subfield.coe_add, Subfield.coe_mul]
@@ -432,48 +437,48 @@ private noncomputable def K'Sub : Subfield LS where
         _ = (c : LS) * (c : LS)⁻¹ := by rw [hcLS]
         _ = 1 := mul_inv_cancel₀ hc0
 
-private noncomputable def KToK' : KSub →+* K'Sub where
+private noncomputable def KToK' : q0 →+* q31 where
   toFun a := ⟨(a : LS), a, 0, by simp⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
   map_add' _ _ := rfl
 
-private noncomputable instance instAlgKK' : Algebra KSub K'Sub := KToK'.toAlgebra
+private noncomputable instance instAlgKK' : Algebra q0 q31 := KToK'.toAlgebra
 
-private noncomputable instance instAlgOK' : Algebra OSub K'Sub :=
-  (KToK'.comp (algebraMap OSub KSub)).toAlgebra
+private noncomputable instance instAlgOK' : Algebra q30 q31 :=
+  (KToK'.comp (algebraMap q30 q0)).toAlgebra
 
-private instance instTowerOKK' : IsScalarTower OSub KSub K'Sub :=
+private instance instTowerOKK' : IsScalarTower q30 q0 q31 :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
 
-private noncomputable def yEl : K'Sub := ⟨sLS, 0, 1, by simp⟩
+private noncomputable def q15 : q31 := ⟨sLS, 0, 1, by simp⟩
 
-private noncomputable def sSqO : OSub :=
-  ⟨⟨sLS ^ 2, sLS_sq_mem_KSub⟩, ⟨sTrans ^ 2, by simp [sLS]⟩⟩
+private noncomputable def q16 : q30 :=
+  ⟨⟨sLS ^ 2, q47⟩, ⟨q14 ^ 2, by simp [sLS]⟩⟩
 
-private lemma yEl_sq : yEl ^ 2 = algebraMap OSub K'Sub sSqO := by
+private lemma yEl_sq : q15 ^ 2 = algebraMap q30 q31 q16 := by
   apply Subtype.ext
   rfl
 
 private lemma adjoin_yEl_eq_top :
-    IntermediateField.adjoin KSub ({yEl} : Set K'Sub) = ⊤ := by
+    IntermediateField.adjoin q0 ({q15} : Set q31) = ⊤ := by
   rw [eq_top_iff]
   rintro z -
   obtain ⟨a, b, hz⟩ := z.2
-  have hzeq : z = algebraMap KSub K'Sub a + algebraMap KSub K'Sub b * yEl :=
+  have hzeq : z = algebraMap q0 q31 a + algebraMap q0 q31 b * q15 :=
     Subtype.ext hz
   rw [hzeq]
   exact add_mem (IntermediateField.algebraMap_mem _ a)
     (mul_mem (IntermediateField.algebraMap_mem _ b)
-      (IntermediateField.subset_adjoin _ _ (Set.mem_singleton yEl)))
+      (IntermediateField.subset_adjoin _ _ (Set.mem_singleton q15)))
 
-private lemma module_finite_KK' : Module.Finite KSub K'Sub := by
-  have hspan : Submodule.span KSub ({(1 : K'Sub), yEl} : Set K'Sub) = ⊤ := by
+private lemma module_finite_KK' : Module.Finite q0 q31 := by
+  have hspan : Submodule.span q0 ({(1 : q31), q15} : Set q31) = ⊤ := by
     rw [eq_top_iff]
     rintro z -
     obtain ⟨a, b, hz⟩ := z.2
-    have hzeq : z = a • (1 : K'Sub) + b • yEl := by
+    have hzeq : z = a • (1 : q31) + b • q15 := by
       apply Subtype.ext
       change (z : LS) = (a : LS) * 1 + (b : LS) * sLS
       simpa using hz
@@ -485,37 +490,37 @@ private lemma module_finite_KK' : Module.Finite KSub K'Sub := by
   rw [← hspan]
   exact Submodule.fg_span (Set.toFinite _)
 
-private lemma yEl_isIntegral_O : IsIntegral OSub yEl := by
-  refine ⟨Polynomial.X ^ 2 - Polynomial.C sSqO, Polynomial.monic_X_pow_sub_C _ (by norm_num), ?_⟩
+private lemma yEl_isIntegral_O : IsIntegral q30 q15 := by
+  refine ⟨Polynomial.X ^ 2 - Polynomial.C q16, Polynomial.monic_X_pow_sub_C _ (by norm_num), ?_⟩
   simp [yEl_sq]
 
-private lemma lin_indep_K {a b : KSub}
+private lemma q21 {a b : q0}
     (h : (a : LS) + (b : LS) * sLS = 0) : a = 0 ∧ b = 0 := by
   have hb : b = 0 := by
     by_contra hb0
     have hbLS : (b : LS) ≠ 0 := fun h0 => hb0 (Subtype.ext h0)
-    have hs : sLS = (-(a * b⁻¹) : KSub) := by
+    have hs : sLS = (-(a * b⁻¹) : q0) := by
       apply mul_left_cancel₀ hbLS
       have h1 : (b : LS) * sLS = -(a : LS) := eq_neg_of_add_eq_zero_right h
       rw [h1]
       simp only [Subfield.coe_neg, Subfield.coe_mul, Subfield.coe_inv]
       field_simp [hbLS]
-    exact sLS_not_mem_KSub (hs ▸ (-(a * b⁻¹) : KSub).2)
+    exact sLS_not_mem_KSub (hs ▸ (-(a * b⁻¹) : q0).2)
   subst hb
   simp only [ZeroMemClass.coe_zero, zero_mul, add_zero] at h
   exact ⟨Subtype.ext h, rfl⟩
 
-private lemma minpoly_yEl :
-    minpoly KSub yEl = Polynomial.X ^ 2 - Polynomial.C (algebraMap OSub KSub sSqO) := by
-  let g : Polynomial KSub := Polynomial.X ^ 2 - Polynomial.C (algebraMap OSub KSub sSqO)
+private lemma q22 :
+    minpoly q0 q15 = Polynomial.X ^ 2 - Polynomial.C (algebraMap q30 q0 q16) := by
+  let g : Polynomial q0 := Polynomial.X ^ 2 - Polynomial.C (algebraMap q30 q0 q16)
   have hg_monic : g.Monic := Polynomial.monic_X_pow_sub_C _ (by norm_num)
-  have hg_eval : Polynomial.aeval yEl g = 0 := by
+  have hg_eval : Polynomial.aeval q15 g = 0 := by
     simp [g, yEl_sq, ← IsScalarTower.algebraMap_apply]
   have hg_deg : g.degree = (2 : ℕ) := by
     rw [Polynomial.degree_eq_natDegree hg_monic.ne_zero]
     congr 1
     exact Polynomial.natDegree_X_pow_sub_C
-  refine (minpoly.unique KSub yEl hg_monic hg_eval fun q hq0 hq_eval => ?_).symm
+  refine (minpoly.unique q0 q15 hg_monic hg_eval fun q hq0 hq_eval => ?_).symm
   by_contra hlt
   rw [not_le, hg_deg] at hlt
   have hnat : q.natDegree < 2 := Polynomial.natDegree_lt_iff_degree_lt hq0.ne_zero |>.mpr hlt
@@ -530,28 +535,28 @@ private lemma minpoly_yEl :
     rw [hq_eq] at hq_eval
     simp only [map_add, map_mul, Polynomial.aeval_C, Polynomial.aeval_X] at hq_eval
     exact congrArg Subtype.val hq_eval
-  obtain ⟨h0, h1⟩ := lin_indep_K hev
+  obtain ⟨h0, h1⟩ := q21 hev
   apply hq0.ne_zero
   rw [hq_eq, h0, h1]
   simp
 
-private lemma minpoly_yEl_coeffs (i : ℕ) :
-    (minpoly KSub yEl).coeff i ∈ Set.range (algebraMap OSub KSub) := by
-  rw [minpoly_yEl]
+private lemma q23 (i : ℕ) :
+    (minpoly q0 q15).coeff i ∈ Set.range (algebraMap q30 q0) := by
+  rw [q22]
   rcases i with _ | _ | _ | i
-  · exact ⟨-sSqO, by simp⟩
+  · exact ⟨-q16, by simp⟩
   · exact ⟨0, by simp⟩
   · exact ⟨1, by simp⟩
   · exact ⟨0, by simp⟩
 
-private lemma mem_Oy_iff (z : K'Sub) :
-    z ∈ Algebra.adjoin OSub ({yEl} : Set K'Sub) ↔
-      ∃ a b : OSub, z = algebraMap OSub K'Sub a + algebraMap OSub K'Sub b * yEl := by
+private lemma q19 (z : q31) :
+    z ∈ Algebra.adjoin q30 ({q15} : Set q31) ↔
+      ∃ a b : q30, z = algebraMap q30 q31 a + algebraMap q30 q31 b * q15 := by
   constructor
   · intro hz
-    let S : Subalgebra OSub K'Sub :=
-      { carrier := {w : K'Sub | ∃ a b : OSub,
-          w = algebraMap OSub K'Sub a + algebraMap OSub K'Sub b * yEl}
+    let S : Subalgebra q30 q31 :=
+      { carrier := {w : q31 | ∃ a b : q30,
+          w = algebraMap q30 q31 a + algebraMap q30 q31 b * q15}
         zero_mem' := ⟨0, 0, by simp⟩
         one_mem' := ⟨1, 0, by simp⟩
         add_mem' := by
@@ -559,18 +564,18 @@ private lemma mem_Oy_iff (z : K'Sub) :
           exact ⟨a1 + a2, b1 + b2, by simp; ring⟩
         mul_mem' := by
           rintro _ _ ⟨a1, b1, rfl⟩ ⟨a2, b2, rfl⟩
-          refine ⟨a1 * a2 + b1 * b2 * sSqO, a1 * b2 + b1 * a2, ?_⟩
-          calc (algebraMap OSub K'Sub a1 + algebraMap OSub K'Sub b1 * yEl) *
-                (algebraMap OSub K'Sub a2 + algebraMap OSub K'Sub b2 * yEl)
-              = algebraMap OSub K'Sub a1 * algebraMap OSub K'Sub a2 +
-                  algebraMap OSub K'Sub b1 * algebraMap OSub K'Sub b2 * yEl ^ 2 +
-                  (algebraMap OSub K'Sub a1 * algebraMap OSub K'Sub b2 +
-                    algebraMap OSub K'Sub b1 * algebraMap OSub K'Sub a2) * yEl := by ring
-            _ = algebraMap OSub K'Sub (a1 * a2 + b1 * b2 * sSqO) +
-                  algebraMap OSub K'Sub (a1 * b2 + b1 * a2) * yEl := by
+          refine ⟨a1 * a2 + b1 * b2 * q16, a1 * b2 + b1 * a2, ?_⟩
+          calc (algebraMap q30 q31 a1 + algebraMap q30 q31 b1 * q15) *
+                (algebraMap q30 q31 a2 + algebraMap q30 q31 b2 * q15)
+              = algebraMap q30 q31 a1 * algebraMap q30 q31 a2 +
+                  algebraMap q30 q31 b1 * algebraMap q30 q31 b2 * q15 ^ 2 +
+                  (algebraMap q30 q31 a1 * algebraMap q30 q31 b2 +
+                    algebraMap q30 q31 b1 * algebraMap q30 q31 a2) * q15 := by ring
+            _ = algebraMap q30 q31 (a1 * a2 + b1 * b2 * q16) +
+                  algebraMap q30 q31 (a1 * b2 + b1 * a2) * q15 := by
                 rw [yEl_sq]; simp [map_add, map_mul]
         algebraMap_mem' := fun a => ⟨a, 0, by simp⟩ }
-    have hle : Algebra.adjoin OSub ({yEl} : Set K'Sub) ≤ S :=
+    have hle : Algebra.adjoin q30 ({q15} : Set q31) ≤ S :=
       Algebra.adjoin_le (by
         rintro w hw
         rw [Set.mem_singleton_iff] at hw
@@ -579,12 +584,12 @@ private lemma mem_Oy_iff (z : K'Sub) :
     exact hle hz
   · rintro ⟨a, b, rfl⟩
     exact add_mem (Subalgebra.algebraMap_mem _ a)
-      (mul_mem (Subalgebra.algebraMap_mem _ b) (Algebra.subset_adjoin (Set.mem_singleton yEl)))
+      (mul_mem (Subalgebra.algebraMap_mem _ b) (Algebra.subset_adjoin (Set.mem_singleton q15)))
 
-private lemma sq_mem_KSub_of_mem_K'Sub (z : K'Sub) : (z : LS) ^ 2 ∈ KSub := by
+private lemma sq_mem_KSub_of_mem_K'Sub (z : q31) : (z : LS) ^ 2 ∈ q0 := by
   obtain ⟨a, b, hz⟩ := z.2
   rw [hz, add_sq_LS, mul_pow]
-  exact KSub.add_mem (KSub.pow_mem a.2 2) (KSub.mul_mem (KSub.pow_mem b.2 2) sLS_sq_mem_KSub)
+  exact q0.add_mem (q0.pow_mem a.2 2) (q0.mul_mem (q0.pow_mem b.2 2) q47)
 
 private lemma mem_range_ofPS_of_sq {z : LS} (hz2 : z ^ 2 ∈ Set.range ofPS) :
     z ∈ Set.range ofPS := by
@@ -602,82 +607,83 @@ private lemma mem_range_ofPS_of_sq {z : LS} (hz2 : z ^ 2 ∈ Set.range ofPS) :
     exact not_lt_of_ge hv2 h1
   exact (LaurentSeries.val_le_one_iff_eq_coe (ZMod 2) z).mp hv
 
-private lemma mem_integralClosure_iff (z : K'Sub) :
-    z ∈ integralClosure OSub K'Sub ↔ (z : LS) ∈ Set.range ofPS := by
+private lemma q20 (z : q31) :
+    z ∈ integralClosure q30 q31 ↔ (z : LS) ∈ Set.range ofPS := by
   constructor
   · intro hz
-    have hz2_int : IsIntegral OSub (z ^ 2) := hz.pow 2
-    let c : KSub := ⟨(z : LS) ^ 2, sq_mem_KSub_of_mem_K'Sub z⟩
-    have hc_eq : algebraMap KSub K'Sub c = z ^ 2 := Subtype.ext rfl
-    have hc_int : IsIntegral OSub c := by
+    have hz2_int : IsIntegral q30 (z ^ 2) := hz.pow 2
+    let c : q0 := ⟨(z : LS) ^ 2, sq_mem_KSub_of_mem_K'Sub z⟩
+    have hc_eq : algebraMap q0 q31 c = z ^ 2 := Subtype.ext rfl
+    have hc_int : IsIntegral q30 c := by
       obtain ⟨P, hP_monic, hP_eval⟩ := hz2_int
       refine ⟨P, hP_monic, ?_⟩
-      apply (show Function.Injective (algebraMap KSub K'Sub) from fun u v huv =>
-        Subtype.ext (congrArg (Subtype.val : K'Sub → LS) huv))
+      apply (show Function.Injective (algebraMap q0 q31) from fun u v huv =>
+        Subtype.ext (congrArg (Subtype.val : q31 → LS) huv))
       rw [map_zero, Polynomial.hom_eval₂, ← IsScalarTower.algebraMap_eq, hc_eq]
       exact hP_eval
-    have : IsFractionRing OSub KSub := isFractionRing_O_KSub
-    have hc_mem : c ∈ Set.range (algebraMap OSub KSub) :=
+    have : IsFractionRing q30 q0 := isFractionRing_O_KSub
+    have hc_mem : c ∈ Set.range (algebraMap q30 q0) :=
       IsIntegrallyClosed.isIntegral_iff.mp hc_int
     obtain ⟨w, hw⟩ := hc_mem
     have hz2_range : (z : LS) ^ 2 ∈ Set.range ofPS := by
-      refine ⟨psOf w, ?_⟩
-      rw [ofPS_psOf w]
+      refine ⟨q10 w, ?_⟩
+      rw [q41 w]
       exact congrArg Subtype.val hw
     exact mem_range_ofPS_of_sq hz2_range
   · rintro ⟨f, hf⟩
-    have hc_mem_O : (⟨(z : LS) ^ 2, sq_mem_KSub_of_mem_K'Sub z⟩ : KSub) ∈ OSub :=
+    have hc_mem_O : (⟨(z : LS) ^ 2, sq_mem_KSub_of_mem_K'Sub z⟩ : q0) ∈ q30 :=
       ⟨f ^ 2, by rw [map_pow, hf]⟩
-    let w : OSub := ⟨⟨(z : LS) ^ 2, sq_mem_KSub_of_mem_K'Sub z⟩, hc_mem_O⟩
+    let w : q30 := ⟨⟨(z : LS) ^ 2, sq_mem_KSub_of_mem_K'Sub z⟩, hc_mem_O⟩
     refine ⟨Polynomial.X ^ 2 - Polynomial.C w, Polynomial.monic_X_pow_sub_C _ (by norm_num), ?_⟩
-    have hsq : z ^ 2 = algebraMap OSub K'Sub w := Subtype.ext rfl
+    have hsq : z ^ 2 = algebraMap q30 q31 w := Subtype.ext rfl
     simp [hsq]
 
-private def ODom : Type := OSub
-private def KDom : Type := KSub
-private def K'Dom : Type := K'Sub
+private def q3 : Type := q30
+private def q4 : Type := q0
+private def q5 : Type := q31
 
-private noncomputable instance : CommRing ODom := inferInstanceAs (CommRing OSub)
-private instance : IsDomain ODom := inferInstanceAs (IsDomain OSub)
-private noncomputable instance : IsDiscreteValuationRing ODom :=
-  inferInstanceAs (IsDiscreteValuationRing OSub)
-private noncomputable instance : Field KDom := inferInstanceAs (Field KSub)
-private noncomputable instance : Field K'Dom := inferInstanceAs (Field K'Sub)
-private noncomputable instance : Algebra ODom KDom := inferInstanceAs (Algebra OSub KSub)
-private noncomputable instance : Algebra KDom K'Dom := inferInstanceAs (Algebra KSub K'Sub)
-private noncomputable instance : Algebra ODom K'Dom := inferInstanceAs (Algebra OSub K'Sub)
-private instance : IsScalarTower ODom KDom K'Dom :=
-  inferInstanceAs (IsScalarTower OSub KSub K'Sub)
+private noncomputable instance : CommRing q3 := inferInstanceAs (CommRing q30)
+private instance : IsDomain q3 := inferInstanceAs (IsDomain q30)
+private noncomputable instance : IsDiscreteValuationRing q3 :=
+  inferInstanceAs (IsDiscreteValuationRing q30)
+private noncomputable instance : Field q4 := inferInstanceAs (Field q0)
+private noncomputable instance : Field q5 := inferInstanceAs (Field q31)
+private noncomputable instance : Algebra q3 q4 := inferInstanceAs (Algebra q30 q0)
+private noncomputable instance : Algebra q4 q5 := inferInstanceAs (Algebra q0 q31)
+private noncomputable instance : Algebra q3 q5 := inferInstanceAs (Algebra q30 q31)
+private instance : IsScalarTower q3 q4 q5 :=
+  inferInstanceAs (IsScalarTower q30 q0 q31)
+private noncomputable abbrev MD : Ideal q3 := IsLocalRing.maximalIdeal q3
 
-private noncomputable def yDom : K'Dom := yEl
-private noncomputable def ϖDom : ODom := ϖ
+private noncomputable def q17 : q5 := q15
+private noncomputable def q18 : q3 := ϖ
 
-private def toOSub (a : ODom) : OSub := a
-private def ofOSub (a : OSub) : ODom := a
-private def toK'Sub (z : K'Dom) : K'Sub := z
-private def ofK'Sub (z : K'Sub) : K'Dom := z
+private def q6 (a : q3) : q30 := a
+private def q7 (a : q30) : q3 := a
+private def q8 (z : q5) : q31 := z
+private def q9 (z : q31) : q5 := z
 
 private lemma oy_quotient_equiv :
-    let m := IsLocalRing.maximalIdeal ODom
-    let Oy := Algebra.adjoin ODom ({yDom} : Set K'Dom)
-    Nonempty (((ODom ⧸ m) × (ODom ⧸ m)) ≃ₗ[ODom ⧸ m] Oy ⧸ Ideal.map (algebraMap ODom Oy) m) := by
+    let m := MD
+    let Oy := Algebra.adjoin q3 ({q17} : Set q5)
+    Nonempty (((q3 ⧸ m) × (q3 ⧸ m)) ≃ₗ[q3 ⧸ m] Oy ⧸ Ideal.map (algebraMap q3 Oy) m) := by
   intro m Oy
-  let yOy : Oy := ⟨yDom, Algebra.subset_adjoin (Set.mem_singleton yDom)⟩
-  let f : ((ODom ⧸ m) × (ODom ⧸ m)) →ₗ[ODom ⧸ m] Oy ⧸ Ideal.map (algebraMap ODom Oy) m :=
-    (LinearMap.fst (ODom ⧸ m) (ODom ⧸ m) (ODom ⧸ m)).smulRight (Ideal.Quotient.mk _ (1 : Oy)) +
-    (LinearMap.snd (ODom ⧸ m) (ODom ⧸ m) (ODom ⧸ m)).smulRight (Ideal.Quotient.mk _ yOy)
-  have hf_mk : ∀ a b : ODom,
+  let yOy : Oy := ⟨q17, Algebra.subset_adjoin (Set.mem_singleton q17)⟩
+  let f : ((q3 ⧸ m) × (q3 ⧸ m)) →ₗ[q3 ⧸ m] Oy ⧸ Ideal.map (algebraMap q3 Oy) m :=
+    (LinearMap.fst (q3 ⧸ m) (q3 ⧸ m) (q3 ⧸ m)).smulRight (Ideal.Quotient.mk _ (1 : Oy)) +
+    (LinearMap.snd (q3 ⧸ m) (q3 ⧸ m) (q3 ⧸ m)).smulRight (Ideal.Quotient.mk _ yOy)
+  have hf_mk : ∀ a b : q3,
       f (Ideal.Quotient.mk m a, Ideal.Quotient.mk m b) =
-        Ideal.Quotient.mk (Ideal.map (algebraMap ODom Oy) m)
-          (algebraMap ODom Oy a + algebraMap ODom Oy b * yOy) := by
+        Ideal.Quotient.mk (Ideal.map (algebraMap q3 Oy) m)
+          (algebraMap q3 Oy a + algebraMap q3 Oy b * yOy) := by
     intro a b
     dsimp only [f]
     rw [LinearMap.add_apply, LinearMap.smulRight_apply, LinearMap.smulRight_apply,
       LinearMap.fst_apply, LinearMap.snd_apply,
       Ideal.Quotient.mk_smul_mk_quotient_map_quotient,
       Ideal.Quotient.mk_smul_mk_quotient_map_quotient, mul_one, ← map_add]
-  have hm_span : m = Ideal.span {ϖDom} := maxIdeal_eq_span_ϖ
-  have hm_map : Ideal.map (algebraMap ODom Oy) m = Ideal.span {algebraMap ODom Oy ϖDom} := by
+  have hm_span : m = Ideal.span {q18} := maxIdeal_eq_span_ϖ
+  have hm_map : Ideal.map (algebraMap q3 Oy) m = Ideal.span {algebraMap q3 Oy q18} := by
     rw [hm_span, Ideal.map_span, Set.image_singleton]
   have hbij : Function.Bijective f := by
     constructor
@@ -688,63 +694,63 @@ private lemma oy_quotient_equiv :
       obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (p1 - q1)
       obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (p2 - q2)
       rw [← ha, ← hb, hf_mk] at hsub
-      have hmem : algebraMap ODom Oy a + algebraMap ODom Oy b * yOy ∈
-          Ideal.map (algebraMap ODom Oy) m :=
+      have hmem : algebraMap q3 Oy a + algebraMap q3 Oy b * yOy ∈
+          Ideal.map (algebraMap q3 Oy) m :=
         Ideal.Quotient.eq_zero_iff_mem.mp hsub
       rw [hm_map, Ideal.mem_span_singleton] at hmem
       obtain ⟨w, hw⟩ := hmem
-      obtain ⟨c, d, hcd⟩ := (mem_Oy_iff (toK'Sub w.1)).mp w.2
-      have hK' : algebraMap OSub K'Sub (toOSub a) + algebraMap OSub K'Sub (toOSub b) * yEl =
-          algebraMap OSub K'Sub (ϖ * c) + algebraMap OSub K'Sub (ϖ * d) * yEl := by
-        have hw1 : algebraMap OSub K'Sub (toOSub a) + algebraMap OSub K'Sub (toOSub b) * yEl =
-            algebraMap OSub K'Sub ϖ * toK'Sub w.1 := congrArg (fun u : Oy => toK'Sub u.1) hw
+      obtain ⟨c, d, hcd⟩ := (q19 (q8 w.1)).mp w.2
+      have hK' : algebraMap q30 q31 (q6 a) + algebraMap q30 q31 (q6 b) * q15 =
+          algebraMap q30 q31 (ϖ * c) + algebraMap q30 q31 (ϖ * d) * q15 := by
+        have hw1 : algebraMap q30 q31 (q6 a) + algebraMap q30 q31 (q6 b) * q15 =
+            algebraMap q30 q31 ϖ * q8 w.1 := congrArg (fun u : Oy => q8 u.1) hw
         rw [hw1, hcd, map_mul, map_mul]
         ring
-      have hLS : (((toOSub a - ϖ * c : OSub) : KSub) : LS) +
-          (((toOSub b - ϖ * d : OSub) : KSub) : LS) * sLS = 0 := by
-        have := congrArg (Subtype.val : K'Sub → LS) hK'
-        change (((toOSub a : KSub) : LS) + ((toOSub b : KSub) : LS) * sLS) =
-          (((ϖ * c : OSub) : KSub) : LS) + (((ϖ * d : OSub) : KSub) : LS) * sLS at this
-        change (((toOSub a : KSub) : LS) - (((ϖ * c : OSub) : KSub) : LS)) +
-          (((toOSub b : KSub) : LS) - (((ϖ * d : OSub) : KSub) : LS)) * sLS = 0
+      have hLS : (((q6 a - ϖ * c : q30) : q0) : LS) +
+          (((q6 b - ϖ * d : q30) : q0) : LS) * sLS = 0 := by
+        have := congrArg (Subtype.val : q31 → LS) hK'
+        change (((q6 a : q0) : LS) + ((q6 b : q0) : LS) * sLS) =
+          (((ϖ * c : q30) : q0) : LS) + (((ϖ * d : q30) : q0) : LS) * sLS at this
+        change (((q6 a : q0) : LS) - (((ϖ * c : q30) : q0) : LS)) +
+          (((q6 b : q0) : LS) - (((ϖ * d : q30) : q0) : LS)) * sLS = 0
         linear_combination this
-      obtain ⟨hca, hdb⟩ := lin_indep_K hLS
-      have ha_eq : toOSub a = ϖ * c := sub_eq_zero.mp (Subtype.ext hca)
-      have hb_eq : toOSub b = ϖ * d := sub_eq_zero.mp (Subtype.ext hdb)
+      obtain ⟨hca, hdb⟩ := q21 hLS
+      have ha_eq : q6 a = ϖ * c := sub_eq_zero.mp (Subtype.ext hca)
+      have hb_eq : q6 b = ϖ * d := sub_eq_zero.mp (Subtype.ext hdb)
       have ha_m : a ∈ m := by
         rw [hm_span, Ideal.mem_span_singleton]
-        exact ⟨ofOSub c, ha_eq⟩
+        exact ⟨q7 c, ha_eq⟩
       have hb_m : b ∈ m := by
         rw [hm_span, Ideal.mem_span_singleton]
-        exact ⟨ofOSub d, hb_eq⟩
+        exact ⟨q7 d, hb_eq⟩
       have hp1 : p1 - q1 = 0 := by rw [← ha, Ideal.Quotient.eq_zero_iff_mem]; exact ha_m
       have hp2 : p2 - q2 = 0 := by rw [← hb, Ideal.Quotient.eq_zero_iff_mem]; exact hb_m
       exact Prod.ext (sub_eq_zero.mp hp1) (sub_eq_zero.mp hp2)
     · intro x
       obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective x
-      obtain ⟨a, b, hab⟩ := (mem_Oy_iff (toK'Sub z.1)).mp z.2
-      refine ⟨(Ideal.Quotient.mk m (ofOSub a), Ideal.Quotient.mk m (ofOSub b)), ?_⟩
+      obtain ⟨a, b, hab⟩ := (q19 (q8 z.1)).mp z.2
+      refine ⟨(Ideal.Quotient.mk m (q7 a), Ideal.Quotient.mk m (q7 b)), ?_⟩
       rw [hf_mk]
       congr 1
       exact Subtype.ext hab.symm
   exact ⟨LinearEquiv.ofBijective f hbij⟩
 
 private lemma r_quotient_equiv :
-    let m := IsLocalRing.maximalIdeal ODom
-    let R := integralClosure ODom K'Dom
-    Nonempty ((ODom ⧸ m) ≃ₗ[ODom ⧸ m] R ⧸ Ideal.map (algebraMap ODom R) m) := by
+    let m := MD
+    let R := integralClosure q3 q5
+    Nonempty ((q3 ⧸ m) ≃ₗ[q3 ⧸ m] R ⧸ Ideal.map (algebraMap q3 R) m) := by
   intro m R
-  let f : (ODom ⧸ m) →ₗ[ODom ⧸ m] R ⧸ Ideal.map (algebraMap ODom R) m :=
+  let f : (q3 ⧸ m) →ₗ[q3 ⧸ m] R ⧸ Ideal.map (algebraMap q3 R) m :=
     LinearMap.id.smulRight (Ideal.Quotient.mk _ (1 : R))
-  have hf_mk : ∀ a : ODom,
+  have hf_mk : ∀ a : q3,
       f (Ideal.Quotient.mk m a) =
-        Ideal.Quotient.mk (Ideal.map (algebraMap ODom R) m) (algebraMap ODom R a) := by
+        Ideal.Quotient.mk (Ideal.map (algebraMap q3 R) m) (algebraMap q3 R a) := by
     intro a
     dsimp only [f]
     rw [LinearMap.smulRight_apply, LinearMap.id_apply,
       Ideal.Quotient.mk_smul_mk_quotient_map_quotient, mul_one]
-  have hm_span : m = Ideal.span {ϖDom} := maxIdeal_eq_span_ϖ
-  have hm_map : Ideal.map (algebraMap ODom R) m = Ideal.span {algebraMap ODom R ϖDom} := by
+  have hm_span : m = Ideal.span {q18} := maxIdeal_eq_span_ϖ
+  have hm_map : Ideal.map (algebraMap q3 R) m = Ideal.span {algebraMap q3 R q18} := by
     rw [hm_span, Ideal.map_span, Set.image_singleton]
   have hbij : Function.Bijective f := by
     constructor
@@ -752,59 +758,59 @@ private lemma r_quotient_equiv :
       have hsub : f (p - q) = 0 := by rw [map_sub, h, sub_self]
       obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (p - q)
       rw [← ha, hf_mk] at hsub
-      have hmem : algebraMap ODom R a ∈ Ideal.map (algebraMap ODom R) m :=
+      have hmem : algebraMap q3 R a ∈ Ideal.map (algebraMap q3 R) m :=
         Ideal.Quotient.eq_zero_iff_mem.mp hsub
       rw [hm_map, Ideal.mem_span_singleton] at hmem
       obtain ⟨w, hw⟩ := hmem
-      obtain ⟨fw, hfw⟩ := (mem_integralClosure_iff (toK'Sub w.1)).mp w.2
-      have hps : psOf (toOSub a) = PowerSeries.X * fw := by
-        apply ofPS_injective
-        have hw1 : (((toOSub a : KSub) : LS)) = XLS * (toK'Sub w.1 : LS) :=
-          congrArg (fun u : R => (toK'Sub u.1 : LS)) hw
-        rw [ofPS_psOf (toOSub a), map_mul, show ofPS PowerSeries.X = XLS from rfl, hfw]
+      obtain ⟨fw, hfw⟩ := (q20 (q8 w.1)).mp w.2
+      have hps : q10 (q6 a) = Xps * fw := by
+        apply q40
+        have hw1 : (((q6 a : q0) : LS)) = XLS * (q8 w.1 : LS) :=
+          congrArg (fun u : R => (q8 u.1 : LS)) hw
+        rw [q41 (q6 a), map_mul, show ofPS Xps = XLS from rfl, hfw]
         exact hw1
       have ha_m : a ∈ m := by
-        change toOSub a ∈ IsLocalRing.maximalIdeal OSub
+        change q6 a ∈ MaxO
         rw [mem_maxIdeal_iff, hps, map_mul, PowerSeries.constantCoeff_X, zero_mul]
       have hpq : p - q = 0 := by rw [← ha, Ideal.Quotient.eq_zero_iff_mem]; exact ha_m
       exact sub_eq_zero.mp hpq
     · intro x
       obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective x
-      obtain ⟨gz, hgz⟩ := (mem_integralClosure_iff (toK'Sub z.1)).mp z.2
-      let aO : OSub := if PowerSeries.constantCoeff gz = 0 then 0 else 1
-      have ha_const : PowerSeries.constantCoeff (psOf aO) = PowerSeries.constantCoeff gz := by
+      obtain ⟨gz, hgz⟩ := (q20 (q8 z.1)).mp z.2
+      let aO : q30 := if PowerSeries.constantCoeff gz = 0 then 0 else 1
+      have ha_const : PowerSeries.constantCoeff (q10 aO) = PowerSeries.constantCoeff gz := by
         have hZ : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
         rcases hZ (PowerSeries.constantCoeff gz) with hc | hc
         · simp [aO, hc]
         · simp [aO, hc]
-      have hdvd : (PowerSeries.X : PS) ∣ gz - psOf aO := by
+      have hdvd : (Xps : PS) ∣ gz - q10 aO := by
         rw [PowerSeries.X_dvd_iff, map_sub, ha_const, sub_self]
       obtain ⟨q, hq⟩ := hdvd
-      let a : ODom := ofOSub aO
-      have hq_K' : ofPS q ∈ K'Sub := by
-        have hmul : XLS * ofPS q = (toK'Sub (z - algebraMap ODom R a).1 : LS) := by
-          change XLS * ofPS q = (toK'Sub z.1 : LS) - ((aO : KSub) : LS)
-          rw [← hgz, ← ofPS_psOf aO, ← map_sub, hq, map_mul]; rfl
-        have heq : ofPS q = XLS⁻¹ * (toK'Sub (z - algebraMap ODom R a).1 : LS) := by
-          rw [← hmul, inv_mul_cancel_left₀ XLS_ne_zero]
+      let a : q3 := q7 aO
+      have hq_K' : ofPS q ∈ q31 := by
+        have hmul : XLS * ofPS q = (q8 (z - algebraMap q3 R a).1 : LS) := by
+          change XLS * ofPS q = (q8 z.1 : LS) - ((aO : q0) : LS)
+          rw [← hgz, ← q41 aO, ← map_sub, hq, map_mul]; rfl
+        have heq : ofPS q = XLS⁻¹ * (q8 (z - algebraMap q3 R a).1 : LS) := by
+          rw [← hmul, inv_mul_cancel_left₀ q45]
         rw [heq]
-        have hX_K' : XLS ∈ K'Sub := ⟨⟨XLS, XLS_mem_KSub⟩, 0, by simp⟩
-        exact K'Sub.mul_mem (K'Sub.inv_mem hX_K') (toK'Sub (z - algebraMap ODom R a).1).2
-      let wK' : K'Dom := ofK'Sub ⟨ofPS q, hq_K'⟩
-      have hwR : wK' ∈ R := (mem_integralClosure_iff (toK'Sub wK')).mpr ⟨q, rfl⟩
+        have hX_K' : XLS ∈ q31 := ⟨⟨XLS, q46⟩, 0, by simp⟩
+        exact q31.mul_mem (q31.inv_mem hX_K') (q8 (z - algebraMap q3 R a).1).2
+      let wK' : q5 := q9 ⟨ofPS q, hq_K'⟩
+      have hwR : wK' ∈ R := (q20 (q8 wK')).mpr ⟨q, rfl⟩
       let w : R := ⟨wK', hwR⟩
-      have hdiff : z - algebraMap ODom R a = algebraMap ODom R ϖDom * w := by
+      have hdiff : z - algebraMap q3 R a = algebraMap q3 R q18 * w := by
         apply Subtype.ext
-        change toK'Sub (z - algebraMap ODom R a).1 = toK'Sub (algebraMap ODom R ϖDom * w).1
+        change q8 (z - algebraMap q3 R a).1 = q8 (algebraMap q3 R q18 * w).1
         apply Subtype.ext
-        change (toK'Sub z.1 : LS) - ((aO : KSub) : LS) = XLS * ofPS q
-        rw [← hgz, ← ofPS_psOf aO, ← map_sub, hq, map_mul]; rfl
-      have hmem : z - algebraMap ODom R a ∈ Ideal.map (algebraMap ODom R) m := by
+        change (q8 z.1 : LS) - ((aO : q0) : LS) = XLS * ofPS q
+        rw [← hgz, ← q41 aO, ← map_sub, hq, map_mul]; rfl
+      have hmem : z - algebraMap q3 R a ∈ Ideal.map (algebraMap q3 R) m := by
         rw [hm_map, Ideal.mem_span_singleton]
         exact ⟨w, hdiff⟩
       refine ⟨Ideal.Quotient.mk m a, ?_⟩
       rw [hf_mk, Ideal.Quotient.eq]
-      simpa [neg_sub] using (Ideal.map (algebraMap ODom R) m).neg_mem hmem
+      simpa [neg_sub] using (Ideal.map (algebraMap q3 R) m).neg_mem hmem
   exact ⟨LinearEquiv.ofBijective f hbij⟩
 
 end OMA.P_mo_503170
@@ -812,22 +818,22 @@ end OMA.P_mo_503170
 open OMA.P_mo_503170
 
 theorem OMA.solution : type_of% @OMA.S_mo_503170.main := by
-  refine ⟨ODom, KDom, K'Dom, inferInstance, inferInstance, inferInstance,
+  refine ⟨q3, q4, q5, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, isFractionRing_O_KSub,
-    inferInstance, inferInstance, inferInstance, module_finite_KK', yDom,
-    adjoin_yEl_eq_top, yEl_isIntegral_O, minpoly_yEl_coeffs, ?_⟩
+    inferInstance, inferInstance, inferInstance, module_finite_KK', q17,
+    adjoin_yEl_eq_top, yEl_isIntegral_O, q23, ?_⟩
   dsimp only
   obtain ⟨eOy⟩ := oy_quotient_equiv
   obtain ⟨eR⟩ := r_quotient_equiv
-  have hfinR : Module.Finite (ODom ⧸ IsLocalRing.maximalIdeal ODom)
-      (integralClosure ODom K'Dom ⧸
-        Ideal.map (algebraMap ODom (integralClosure ODom K'Dom))
-          (IsLocalRing.maximalIdeal ODom)) :=
+  have hfinR : Module.Finite (q3 ⧸ MD)
+      (integralClosure q3 q5 ⧸
+        Ideal.map (algebraMap q3 (integralClosure q3 q5))
+          (MD)) :=
     Module.Finite.equiv eR
-  have hfinOy : Module.Finite (ODom ⧸ IsLocalRing.maximalIdeal ODom)
-      (Algebra.adjoin ODom ({yDom} : Set K'Dom) ⧸
-        Ideal.map (algebraMap ODom (Algebra.adjoin ODom ({yDom} : Set K'Dom)))
-          (IsLocalRing.maximalIdeal ODom)) :=
+  have hfinOy : Module.Finite (q3 ⧸ MD)
+      (Algebra.adjoin q3 ({q17} : Set q5) ⧸
+        Ideal.map (algebraMap q3 (Algebra.adjoin q3 ({q17} : Set q5)))
+          (MD)) :=
     Module.Finite.equiv eOy
   refine ⟨hfinR, hfinOy, ?_⟩
   rw [← eR.finrank_eq, ← eOy.finrank_eq, Module.finrank_prod, Module.finrank_self]
