@@ -1,0 +1,19 @@
+{
+  "id": "snub-square-identifying-code-density",
+  "title": "Minimum identifying-code density of the snub-square grid",
+  "statement": "Let $G$ have vertex set $\\mathbb Z^2$, all horizontal and vertical unit edges, and one diagonal in each unit square with lower-left corner $(i,j)$ for which $i+j$ is even. The diagonal joins $(i,j)$ to $(i+1,j+1)$ if $j$ is even, and $(i+1,j)$ to $(i,j+1)$ otherwise. This is the snub-square grid $3^2.4.3.4$. For a graph $G$, write $N[v]=\\{v\\}\\cup\\{u:u\\sim v\\}$. A set $C\\subseteq V(G)$ is an identifying code if $C\\cap N[v]$ is nonempty for every vertex $v$, and $C\\cap N[v]\\ne C\\cap N[w]$ whenever $v\\ne w$. For each vertex $o$, let $B_r(o)$ be the graph-distance ball. Define $\\rho^*(G)=\\inf_{C\\text{ identifying}}\\inf_{o\\in V(G)}\\limsup_{r\\to\\infty}|C\\cap B_r(o)|/|B_r(o)|$. Determine $\\rho^*(G)$.",
+  "why_open": "Sampaio (arXiv:2610.32192v4, November 2026) gives the interval [2/7,9/28] for the minimum density. The linked AI-assisted, computer-verified but not peer-reviewed preprint reports the improved lower bound 3183418181817/10000000000000. It does not establish equality or a better upper construction. The exact value remains unresolved in these sources.",
+  "references": [
+    "https://arxiv.org/abs/2610.32192v4",
+    "https://github.com/TimurAutomation/identifying-codes-archimedean/releases/tag/v1.0.0"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Rudini Sampaio"
+  ],
+  "year": 2026,
+  "proposer": "TimurAutomation"
+}
