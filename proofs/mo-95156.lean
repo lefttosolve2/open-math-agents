@@ -5,13 +5,22 @@ open Filter Topology NNReal in
 theorem OMA.solution : type_of% @OMA.S_mo_95156.main := by
   intro P Q f g F G a b hab hf hF hg hG hfu hgu hP hQ
   have hFG : ContractingWith (a * b) (F ∘ G) := ⟨hab, hF.comp hG⟩
-  have hfg : ∀ n, ContractingWith (a * b) (f n ∘ g n) := fun n => ⟨hab, (hf n).comp (hg n)⟩
-  obtain ⟨xs, hxs, hxsu⟩ : ∃ xs, Function.IsFixedPt (F ∘ G) xs ∧
-      ∀ y, Function.IsFixedPt (F ∘ G) y → y = xs :=
-    ⟨_, hFG.fixedPoint_isFixedPt, fun y hy => hFG.fixedPoint_unique hy⟩
-  choose xn hxn hxnu using fun n => (⟨_, (hfg n).fixedPoint_isFixedPt,
-    fun y hy => (hfg n).fixedPoint_unique hy⟩ : ∃ x, Function.IsFixedPt (f n ∘ g n) x ∧
-      ∀ y, Function.IsFixedPt (f n ∘ g n) y → y = x)
+  have H : ∀ f g : ℂ → ℂ, LipschitzWith a f → LipschitzWith b g →
+      ∃ x, ∀ v : ℂ × ℂ, (v.1 = f v.2 ∧ v.2 = g v.1) ↔ v = (x, g x) := by
+    intro f g hf hg
+    have hc : ContractingWith (a * b) (f ∘ g) := ⟨hab, hf.comp hg⟩
+    refine ⟨hc.fixedPoint _, fun ⟨v1, v2⟩ => ?_⟩
+    simp only [Prod.mk.injEq]
+    constructor
+    · rintro ⟨h1, h2⟩
+      have := hc.fixedPoint_unique (x := v1) (by show f (g v1) = v1; rw [← h2]; exact h1.symm)
+      exact ⟨this, by rw [h2, this]⟩
+    · rintro ⟨rfl, rfl⟩
+      exact ⟨hc.fixedPoint_isFixedPt.symm, rfl⟩
+  obtain ⟨xs, hs⟩ := H F G hF hG
+  choose xn hn using fun n => H (f n) (g n) (hf n) (hg n)
+  have hxs : F (G xs) = xs := ((hs _).2 rfl).1.symm
+  have hxn : ∀ n, f n (g n (xn n)) = xn n := fun n => ((hn n _).2 rfl).1.symm
   have hδ : (0:ℝ) < 1 - ((a * b : ℝ≥0) : ℝ) := by
     have : ((a * b : ℝ≥0) : ℝ) < 1 := by exact_mod_cast hab
     linarith
@@ -54,27 +63,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_95156.main := by
         have : (b:ℝ) * (ε / (2 * ((b:ℝ) + 1))) < ε / 2 := by
           rw [mul_div_assoc', div_lt_div_iff₀ (by positivity) (by positivity)]; nlinarith
         linarith
-  refine ⟨(xs, G xs), fun n => (xn n, g n (xn n)), ?_, ?_, h1.prodMk_nhds h2⟩
-  · rintro ⟨v1, v2⟩
-    simp only [Prod.mk.injEq]
-    constructor
-    · rintro ⟨h1, h2⟩
-      have hfix : Function.IsFixedPt (F ∘ G) v1 := by
-        show F (G v1) = v1
-        rw [← h2]; exact h1.symm
-      have := hxsu v1 hfix
-      exact ⟨this, by rw [h2, this]⟩
-    · rintro ⟨rfl, rfl⟩
-      exact ⟨hxs.symm, rfl⟩
-  · intro n v
-    obtain ⟨v1, v2⟩ := v
-    simp only [Prod.mk.injEq, hP, hQ]
-    constructor
-    · rintro ⟨h1, h2⟩
-      have hfix : Function.IsFixedPt (f n ∘ g n) v1 := by
-        show f n (g n v1) = v1
-        rw [← h2]; exact h1.symm
-      have := hxnu n v1 hfix
-      exact ⟨this, by rw [h2, this]⟩
-    · rintro ⟨rfl, rfl⟩
-      exact ⟨(hxn n).symm, rfl⟩
+  exact ⟨(xs, G xs), fun n => (xn n, g n (xn n)), hs, fun n v => by simp only [hP, hQ]; exact hn n v,
+    h1.prodMk_nhds h2⟩
