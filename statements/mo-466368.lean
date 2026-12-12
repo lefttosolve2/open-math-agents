@@ -1,24 +1,26 @@
 import Mathlib
 
 /-!
-# Lifting dyadic quadratic norms with an optimal failure certificate
-
+# A digit algorithm for dyadic quadratic norms and optimal approximation
 Source: https://mathoverflow.net/questions/466368 (Sebastian Monnet)
 Credit: @asternberg
 
-Use an integral quadratic basis 1,θ with trace T and norm P. In the
-ramified case take θ a uniformizer and p=P as base uniformizer. The
-break is t=min(2 v(2), 2 v(T)−1), using infinity for v(0). The two
-divisibilities and the nonvanishing test in scale express just these
-valuation conditions. In the unramified case T is a unit.
+Work in the Henselian discrete valuation ring R of the input field,
+with a finite residue field K of characteristic two. The chosen
+uniformizer p has 2 associated to p^e. Every field parameter d is
+represented by a fraction D/B. The norm of X+Y√d is X²−dY².
+All fraction field equalities and congruences below are written with
+denominators cleared. This includes nonintegral competitors.
 
-R is the valuation ring, K its residue field, ρ reduction. We prove the
-finite algorithm in this more general ring setting. A step from precision i
-to i+1 below the break, at the break and above it uses respectively one
-square root, one additive quadratic equation and one linear equation in K.
-Thus one pass to 2e+1 suffices. A unit up to that precision is determined
-modulo squares by the usual Hensel square criterion. Failure gives both
-the best possible precision and a witness already in hand.
+After removing a square from D B, match the remaining unit to a square
+one digit at a time, up to depth 2e. The resulting basis has norm form
+x²+Txy+Py². The proof constructs this basis and verifies its conversion
+to the original coordinates. For a ramified basis use the associated
+uniformizer q=P. A lift at any representative requires a residue square
+root before the break, one additive quadratic at the break and linear
+equations above it. The other branch uses unit trace and linear lifts.
+Thus 2e+1 digits suffice to decide, counting operations in local
+arithmetic and the indicated residue-field solves, without backtracking.
 -/
 
 namespace OMA.S_mo_466368
@@ -48,18 +50,54 @@ def stepLaw (ρ : R →+* K) (p T a : R) (t i : ℕ) (w : R × R) : Prop :=
     ((∃ z, good p T p a (i+1) z) ↔ ∃ c : R, A*(ρ c)^2+B*ρ c = D) ∧
     (i ≠ t → ∃ c : R, A*(ρ c)^2+B*ρ c = D)
 
+/-- For d = D/B in the fraction field, X = x/s and Y = y/s.
+This is the equation a = X² − dY² with denominators cleared. -/
+def isNorm (D B a : R) : Prop :=
+  ∃ x y s : R, s ≠ 0 ∧ a*B*s^2 = B*x^2 - D*y^2
+
+/-- Positive precision in the original basis. Both coordinates may be
+required nonzero. The denominator in the congruence is essential. -/
+def original (D B a p : R) (i : ℕ) (nonzero : Bool) : Prop :=
+  ∃ x y s : R, s ≠ 0 ∧ (nonzero = true → x ≠ 0 ∧ y ≠ 0) ∧
+    p^i*B*s^2 ∣ a*B*s^2 - (B*x^2-D*y^2)
+
+/-- A solvable digit test at depth 2e+1 gives a norm modulo squares for
+every successful witness and an actual preimage. Failure provides the
+optimal depth and excludes every better pair, even with denominators. -/
+def outcome (D B a p q T P : R) (e : ℕ) : Prop :=
+  (∀ w, good q T P a (2*e+1) w → ∃ z, IsUnit z ∧ normQ T P w = a*z^2) ∧
+  ((∃ w, good q T P a (2*e+1) w) ↔ isNorm D B a) ∧
+  ((∃ w, good q T P a (2*e+1) w) ∨
+    ∃ t : ℕ, 0 < t ∧ t ≤ 2*e ∧ (∃ w, good q T P a t w) ∧
+      original D B a p t true ∧ ¬ original D B a p (t+1) false ∧
+      ¬ ∃ w, good q T P a (t+1) w)
+
+/-- Each digit is computed by a residue equation. For ramification a
+quadratic with a linear term is needed only at the one break. -/
+def digitPass (ρ : R →+* K) (a q T P : R) (e : ℕ) :=
+  (P=q ∧ ∃ t : ℕ, 0 < t ∧ t ≤ 2*e ∧ scale ρ q T t ∧
+      ∀ i w, good q T q a i w → stepLaw ρ q T a t i w) ∨
+  (ρ T ≠ 0 ∧ (∃ x, ρ x ≠ 0 ∧ good q T P a 1 (x,0)) ∧
+      ∀ i : ℕ, 0 < i → ∀ x y, ρ x ≠ 0 → good q T P a i (x,y) →
+        ∃ r : K, (∀ c : R, good q T P a (i+1) (x,y+q^i*c) ↔ ρ c = r) ∧
+          ∃ c : R, good q T P a (i+1) (x,y+q^i*c))
+
 theorem main :
-    ∀ (R K : Type) [CommRing R] [IsDomain R] [Field K] [Finite K] [CharP K 2],
-    ∀ (ρ : R →+* K) (p T a : R), p ≠ 0 → Function.Surjective ρ →
-    (∀ x, ρ x = 0 ↔ p ∣ x) → ρ a ≠ 0 →
-    (∀ t : ℕ, 0 < t → scale ρ p T t →
-      (∀ (i : ℕ) (w : R × R), good p T p a i w → stepLaw ρ p T a t i w) ∧
-      ∀ n : ℕ, (∃ w, good p T p a n w) ∨
-        (t < n ∧ ∃ w, good p T p a t w ∧ ∀ z, ¬ good p T p a (t+1) z)) ∧
-    (ρ T ≠ 0 → ∀ P : R, (∃ x, ρ x ≠ 0 ∧ good p T P a 1 (x,0)) ∧
-      ∀ (i : ℕ), 0 < i → ∀ x y, ρ x ≠ 0 → good p T P a i (x,y) →
-        ∃ D : K, (∀ c : R, good p T P a (i+1) (x,y+p^i*c) ↔ ρ c = D) ∧
-          ∃ c : R, good p T P a (i+1) (x,y+p^i*c)) := by
+    ∀ (R K : Type) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+      [HenselianLocalRing R] [Field K] [Finite K] [CharP K 2],
+    ∀ (ρ : R →+* K) (p : R) (e : ℕ), Irreducible p → Function.Surjective ρ →
+      (∀ x, ρ x = 0 ↔ p ∣ x) → 0 < e → Associated (2:R) (p^e) →
+      (∀ (d u : R) (j : ℕ), j < e → p^(2*j) ∣ d-u^2 →
+        ∃ c : R, p^(2*j+1) ∣ d-(u+p^j*c)^2 ∧
+          (∀ v, p^(2*j+1) ∣ d-v^2 → p^(j+1) ∣ v-(u+p^j*c)) ∧
+          ((∃ v, p^(2*j+2) ∣ d-v^2) ↔ p^(2*j+2) ∣ d-(u+p^j*c)^2)) ∧
+      ∀ (D B a : R), D ≠ 0 → B ≠ 0 → ρ a ≠ 0 →
+        ∃ (g : R) (j : ℕ) (u T P q : R),
+          g ≠ 0 ∧ j ≤ e ∧ Associated p q ∧
+          D*B = g^2*(u^2-(p^j)^2*P) ∧ p^j*T=2*u ∧
+          (∀ w : R × R, B*(g*(p^j*w.1+u*w.2))^2 - D*(B*w.2)^2 =
+            B*(g*p^j)^2 * normQ T P w) ∧
+          digitPass ρ a q T P e ∧ outcome D B a p q T P e := by
   sorry
 
 end OMA.S_mo_466368
