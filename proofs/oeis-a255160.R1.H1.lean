@@ -99,308 +99,113 @@ private theorem count_eq (m : ℕ) : r m = countRepresentations m := by
     refine ⟨(x, y, z), mem_original.mpr ⟨⟨hx.trans (Nat.sqrt_le_self m),
       hy.trans (Nat.sqrt_le_self m), by omega⟩, hxy, hzp, by omega⟩, rfl⟩
 
+private theorem witnessed (m : ℕ) {n : ℕ} (positive : 0 < m := by decide)
+    (count : countRepresentations m = n := by decide +kernel) :
+    ∃ m : ℕ, 0 < m ∧ r m = n :=
+  ⟨m, positive, (count_eq m).trans count⟩
+
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 3000000 in
 theorem OMA.solution : OMA.R_oeis_a255160_R1.H1 := by
   intro n hn hp
   interval_cases n
-  · refine ⟨1, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨3, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨10, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨11, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨19, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨35, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨55, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨46, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨71, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨136, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨86, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨131, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨200, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨170, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨221, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨275, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨271, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨235, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨236, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨401, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨341, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨326, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨491, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨478, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨586, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨431, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨731, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨716, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨536, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨635, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨775, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨851, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨821, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨695, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1040, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨950, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1241, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1171, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1160, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1031, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1306, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1115, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1801, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1460, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1706, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1391, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1531, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1685, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1790, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1670, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2081, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1745, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2161, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2021, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨1976, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2330, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2350, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2216, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2645, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2615, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2480, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨3056, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2966, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2510, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2935, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨3491, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2840, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨3740, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2636, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4121, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨2900, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨3551, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4328, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨3890, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨3791, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨3071, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4856, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4006, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5531, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4706, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4265, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4625, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4001, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5045, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4331, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5240, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4226, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5681, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4526, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨4811, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5315, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5780, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨6806, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5735, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5021, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨6176, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨6815, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨5255, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨6866, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
-  · refine ⟨6305, by decide, ?_⟩
-    rw [count_eq]
-    decide +kernel
+  · exact witnessed 1
+  · exact witnessed 3
+  · exact witnessed 10
+  · exact witnessed 11
+  · exact witnessed 19
+  · exact witnessed 35
+  · exact witnessed 55
+  · exact witnessed 46
+  · exact witnessed 71
+  · exact witnessed 136
+  · exact witnessed 86
+  · exact witnessed 131
+  · exact witnessed 200
+  · exact witnessed 170
+  · exact witnessed 221
+  · exact witnessed 275
+  · exact witnessed 271
+  · exact witnessed 235
+  · exact witnessed 236
+  · exact witnessed 401
+  · exact witnessed 341
+  · exact witnessed 326
+  · exact witnessed 491
+  · exact witnessed 478
+  · exact witnessed 586
+  · exact witnessed 431
+  · exact witnessed 731
+  · exact witnessed 716
+  · exact witnessed 536
+  · exact witnessed 635
+  · exact witnessed 775
+  · exact witnessed 851
+  · exact witnessed 821
+  · exact witnessed 695
+  · exact witnessed 1040
+  · exact witnessed 950
+  · exact witnessed 1241
+  · exact witnessed 1171
+  · exact witnessed 1160
+  · exact witnessed 1031
+  · exact witnessed 1306
+  · exact witnessed 1115
+  · exact witnessed 1801
+  · exact witnessed 1460
+  · exact witnessed 1706
+  · exact witnessed 1391
+  · exact witnessed 1531
+  · exact witnessed 1685
+  · exact witnessed 1790
+  · exact witnessed 1670
+  · exact witnessed 2081
+  · exact witnessed 1745
+  · exact witnessed 2161
+  · exact witnessed 2021
+  · exact witnessed 1976
+  · exact witnessed 2330
+  · exact witnessed 2350
+  · exact witnessed 2216
+  · exact witnessed 2645
+  · exact witnessed 2615
+  · exact witnessed 2480
+  · exact witnessed 3056
+  · exact witnessed 2966
+  · exact witnessed 2510
+  · exact witnessed 2935
+  · exact witnessed 3491
+  · exact witnessed 2840
+  · exact witnessed 3740
+  · exact witnessed 2636
+  · exact witnessed 4121
+  · exact witnessed 2900
+  · exact witnessed 3551
+  · exact witnessed 4328
+  · exact witnessed 3890
+  · exact witnessed 3791
+  · exact witnessed 3071
+  · exact witnessed 4856
+  · exact witnessed 4006
+  · exact witnessed 5531
+  · exact witnessed 4706
+  · exact witnessed 4265
+  · exact witnessed 4625
+  · exact witnessed 4001
+  · exact witnessed 5045
+  · exact witnessed 4331
+  · exact witnessed 5240
+  · exact witnessed 4226
+  · exact witnessed 5681
+  · exact witnessed 4526
+  · exact witnessed 4811
+  · exact witnessed 5315
+  · exact witnessed 5780
+  · exact witnessed 6806
+  · exact witnessed 5735
+  · exact witnessed 5021
+  · exact witnessed 6176
+  · exact witnessed 6815
+  · exact witnessed 5255
+  · exact witnessed 6866
+  · exact witnessed 6305
