@@ -57,7 +57,7 @@ lemma count_identity (test : H1) (a b : ℕ) (ha : 0 < a) (hb : 0 < b)
     unfold piAB
     apply congrArg Set.ncard
     ext p
-    simp only [P, f, Finset.mem_coe, Finset.mem_filter, Nat.mem_primesLE]
+    simp only [P, f, Finset.mem_coe, Finset.mem_filter, Nat.mem_primesLE, Set.mem_setOf_eq]
     tauto
   have hp : P.card = Nat.primeCounting f := Nat.primesLE_card_eq_primeCounting f
   have ht : (∑ p ∈ P, (w p + (if p ∈ T a b then a * b else 0))) =
