@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_112010
 import Mathlib
+open OMA.S_mo_112010
 
 /-! The radial bridge area is strictly convex in one independent Gaussian midpoint. Invert its interval sublevels and differentiate the resulting normal masses. Credit: @seionwon. -/
 open Set MeasureTheory ProbabilityTheory Filter OMA.S_mo_112010
@@ -7,46 +8,46 @@ open scoped ENNReal NNReal Topology Interval unitInterval
 noncomputable section
 namespace OMA.P_mo_112010
 
-private theorem continuousBB : Continuous (fun p : OMA.S_mo_112010.Paths × ℝ => OMA.S_mo_112010.brownBridge p.1 p.2) := by
-  unfold OMA.S_mo_112010.brownBridge
+private theorem continuousBB : Continuous (fun p : Paths × ℝ => brownBridge p.1 p.2) := by
+  unfold brownBridge
   fun_prop
 
 private theorem complex_pair (a b : ℝ) : (⟨a,b⟩ : ℂ) = (a:ℂ)+(b:ℂ)*Complex.I := by
   apply Complex.ext <;> simp
 
-private theorem point_cont (x y : ℝ) (D : OMA.S_mo_112010.Data) (z : ℝ) :
-    Continuous (fun t => OMA.S_mo_112010.point x y D z t) := by
-  have hw (i : Fin 3) : Continuous (OMA.S_mo_112010.brownBridge (D.2.1 i)) := continuousBB.comp (continuous_const.prodMk continuous_id)
-  unfold OMA.S_mo_112010.point OMA.S_mo_112010.horizontal OMA.S_mo_112010.transverse OMA.S_mo_112010.residual OMA.S_mo_112010.tent
+private theorem point_cont (x y : ℝ) (D : Data) (z : ℝ) :
+    Continuous (fun t => point x y D z t) := by
+  have hw (i : Fin 3) : Continuous (brownBridge (D.2.1 i)) := continuousBB.comp (continuous_const.prodMk continuous_id)
+  unfold point horizontal transverse OMA.S_mo_112010.residual tent
   simp only [complex_pair]
   fun_prop
 
-private theorem area_meas (x y : ℝ) : Measurable (fun p : OMA.S_mo_112010.Data×ℝ => OMA.S_mo_112010.area x y p.1 p.2) := by
-  have hpr (i : Fin 3) : Measurable (fun p : (OMA.S_mo_112010.Data×ℝ)×ℝ => p.1.1.2.1 i) := by fun_prop
-  have hm (i : Fin 3) : Measurable (fun p : (OMA.S_mo_112010.Data×ℝ)×ℝ => OMA.S_mo_112010.brownBridge (p.1.1.2.1 i) p.2) :=
+private theorem area_meas (x y : ℝ) : Measurable (fun p : Data×ℝ => area x y p.1 p.2) := by
+  have hpr (i : Fin 3) : Measurable (fun p : (Data×ℝ)×ℝ => p.1.1.2.1 i) := by fun_prop
+  have hm (i : Fin 3) : Measurable (fun p : (Data×ℝ)×ℝ => brownBridge (p.1.1.2.1 i) p.2) :=
     continuousBB.measurable.comp ((hpr i).prodMk measurable_snd)
-  have hmid : Measurable OMA.S_mo_112010.nonzeroMid := by exact Measurable.ite (measurableSet_singleton 0) measurable_const measurable_id
-  have ang : Measurable (OMA.S_mo_112010.cosine x y) := by unfold OMA.S_mo_112010.cosine; split <;> fun_prop
-  have allm : Measurable (fun p : (OMA.S_mo_112010.Data×ℝ)×ℝ => ‖OMA.S_mo_112010.point x y p.1.1 p.1.2 p.2‖) := by
-    have hfixed (i : Fin 3) : Measurable (fun p : (OMA.S_mo_112010.Data×ℝ)×ℝ => OMA.S_mo_112010.brownBridge (p.1.1.2.1 i) (1/2)) :=
+  have hmid : Measurable nonzeroMid := by exact Measurable.ite (measurableSet_singleton 0) measurable_const measurable_id
+  have ang : Measurable (cosine x y) := by unfold cosine; split <;> fun_prop
+  have allm : Measurable (fun p : (Data×ℝ)×ℝ => ‖point x y p.1.1 p.1.2 p.2‖) := by
+    have hfixed (i : Fin 3) : Measurable (fun p : (Data×ℝ)×ℝ => brownBridge (p.1.1.2.1 i) (1/2)) :=
       continuousBB.measurable.comp ((hpr i).prodMk measurable_const)
-    unfold OMA.S_mo_112010.point OMA.S_mo_112010.horizontal OMA.S_mo_112010.transverse OMA.S_mo_112010.residual OMA.S_mo_112010.tent
+    unfold point horizontal transverse OMA.S_mo_112010.residual tent
     simp only [complex_pair]
     fun_prop
-  simp only [OMA.S_mo_112010.area,intervalIntegral.integral_of_le (zero_le_one' ℝ)]
+  simp only [area,intervalIntegral.integral_of_le (zero_le_one' ℝ)]
   exact allm.stronglyMeasurable.integral_prod_right'.measurable
 
-private theorem mix_point (x y : ℝ) (D : OMA.S_mo_112010.Data) (u v a b t : ℝ) (hab : a+b=1) :
-    OMA.S_mo_112010.point x y D (a*u+b*v) t = a • OMA.S_mo_112010.point x y D u t + b • OMA.S_mo_112010.point x y D v t := by
-  apply Complex.ext <;> simp only [OMA.S_mo_112010.point,Complex.add_re,Complex.add_im,Complex.real_smul,
+private theorem mix_point (x y : ℝ) (D : Data) (u v a b t : ℝ) (hab : a+b=1) :
+    point x y D (a*u+b*v) t = a • point x y D u t + b • point x y D v t := by
+  apply Complex.ext <;> simp only [point,Complex.add_re,Complex.add_im,Complex.real_smul,
     Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,add_zero]
-  · linear_combination -(OMA.S_mo_112010.horizontal x y D t)*hab
-  · linear_combination -(OMA.S_mo_112010.transverse x y D t)*hab
+  · linear_combination -(horizontal x y D t)*hab
+  · linear_combination -(transverse x y D t)*hab
 
-private theorem transverse_mid (x y : ℝ) (D : OMA.S_mo_112010.Data) : 0 < OMA.S_mo_112010.transverse x y D (1/2) := by
-  have h : OMA.S_mo_112010.nonzeroMid D.2.2 ≠ 0 := by unfold OMA.S_mo_112010.nonzeroMid; split <;> simp_all
-  have ht : OMA.S_mo_112010.tent (1/2)=1 := by norm_num [OMA.S_mo_112010.tent]
-  unfold OMA.S_mo_112010.transverse OMA.S_mo_112010.residual
+private theorem transverse_mid (x y : ℝ) (D : Data) : 0 < transverse x y D (1/2) := by
+  have h : nonzeroMid D.2.2 ≠ 0 := by unfold nonzeroMid; split <;> simp_all
+  have ht : tent (1/2)=1 := by norm_num [tent]
+  unfold transverse OMA.S_mo_112010.residual
   simp only [ht,one_mul,sub_self,zero_add]
   apply Real.sqrt_pos.mpr
   positivity
@@ -73,10 +74,10 @@ private theorem strict_mix {u v : ℂ} {a b : ℝ} (ha : 0<a) (hb : 0<b)
       exact hne (mul_left_cancel₀ (mul_pos hc ha).ne' hr)
   simpa [norm_smul,Real.norm_eq_abs,abs_of_pos ha,abs_of_pos hb] using norm_add_lt_of_not_sameRay hnot
 
-private theorem area_strict (x y : ℝ) (D : OMA.S_mo_112010.Data) : StrictConvexOn ℝ univ (OMA.S_mo_112010.area x y D) := by
+private theorem area_strict (x y : ℝ) (D : Data) : StrictConvexOn ℝ univ (area x y D) := by
   refine ⟨convex_univ,?_⟩
   intro u _ v _ hne a b ha hb hab
-  let P := OMA.S_mo_112010.point x y D
+  let P := point x y D
   have hc (z : ℝ) : Continuous (fun t => ‖P z t‖) := (point_cont _ _ _ _).norm
   change (∫ t in (0:ℝ)..1, ‖P (a*u+b*v) t‖) < a * (∫ t in (0:ℝ)..1, ‖P u t‖) + b*(∫ t in (0:ℝ)..1, ‖P v t‖)
   rw [← intervalIntegral.integral_const_mul,← intervalIntegral.integral_const_mul,← intervalIntegral.integral_add (f:=fun t => a*‖P u t‖) (g:=fun t => b*‖P v t‖)
@@ -88,38 +89,38 @@ private theorem area_strict (x y : ℝ) (D : OMA.S_mo_112010.Data) : StrictConve
     simpa [norm_smul,Real.norm_eq_abs,abs_of_pos ha,abs_of_pos hb] using norm_add_le (a • P u t) (b • P v t)
   · refine ⟨1/2,by norm_num,?_⟩
     rw [show P (a*u+b*v) (1/2) = _ from mix_point x y D u v a b _ hab]
-    apply strict_mix (u:=OMA.S_mo_112010.point x y D u (1/2)) (v:=OMA.S_mo_112010.point x y D v (1/2)) ha hb rfl (transverse_mid _ _ _)
-    simpa [P,OMA.S_mo_112010.point,OMA.S_mo_112010.tent] using hne
+    apply strict_mix (u:=point x y D u (1/2)) (v:=point x y D v (1/2)) ha hb rfl (transverse_mid _ _ _)
+    simpa [P,point,tent] using hne
 
-private theorem sublevel_compact (x y a : ℝ) (D : OMA.S_mo_112010.Data) : IsCompact {z | OMA.S_mo_112010.area x y D z ≤ a} := by
-  let P := OMA.S_mo_112010.point x y D
+private theorem sublevel_compact (x y a : ℝ) (D : Data) : IsCompact {z | area x y D z ≤ a} := by
+  let P := point x y D
   have hc (z : ℝ) : Continuous (fun t => ‖P z t‖) := (point_cont _ _ _ _).norm
-  have htent : Continuous OMA.S_mo_112010.tent := by unfold OMA.S_mo_112010.tent; fun_prop
-  let K := ∫ t in (0:ℝ)..1, OMA.S_mo_112010.tent t
-  have hnon (t : ℝ) (ht : t∈Icc 0 1) : 0≤OMA.S_mo_112010.tent t := by
-    unfold OMA.S_mo_112010.tent; rw [sub_nonneg, abs_le]; constructor <;> linarith [ht.1,ht.2]
+  have htent : Continuous tent := by unfold tent; fun_prop
+  let K := ∫ t in (0:ℝ)..1, tent t
+  have hnon (t : ℝ) (ht : t∈Icc 0 1) : 0≤tent t := by
+    unfold tent; rw [sub_nonneg, abs_le]; constructor <;> linarith [ht.1,ht.2]
   have hk : 0 < K := by
     have h := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt (f:=fun _ => (0:ℝ))
-      (g:=OMA.S_mo_112010.tent) zero_lt_one continuous_const.continuousOn htent.continuousOn
-      (fun t ht => hnon t ⟨ht.1.le,ht.2⟩) ⟨1/2,by norm_num,by norm_num [OMA.S_mo_112010.tent]⟩
+      (g:=tent) zero_lt_one continuous_const.continuousOn htent.continuousOn
+      (fun t ht => hnon t ⟨ht.1.le,ht.2⟩) ⟨1/2,by norm_num,by norm_num [tent]⟩
     simpa [K] using h
-  have bound (z : ℝ) : K*|z| ≤ OMA.S_mo_112010.area x y D z+OMA.S_mo_112010.area x y D 0 := by
-    change (∫ t in (0:ℝ)..1, OMA.S_mo_112010.tent t)*|z| ≤ (∫ t in (0:ℝ)..1, ‖P z t‖)+(∫ t in (0:ℝ)..1, ‖P 0 t‖)
+  have bound (z : ℝ) : K*|z| ≤ area x y D z+area x y D 0 := by
+    change (∫ t in (0:ℝ)..1, tent t)*|z| ≤ (∫ t in (0:ℝ)..1, ‖P z t‖)+(∫ t in (0:ℝ)..1, ‖P 0 t‖)
     rw [← intervalIntegral.integral_mul_const,← intervalIntegral.integral_add ((hc _).intervalIntegrable _ _) ((hc _).intervalIntegrable _ _)]
     apply intervalIntegral.integral_mono_on zero_le_one ((htent.mul continuous_const).intervalIntegrable _ _)
       (((hc _).add (hc _)).intervalIntegrable _ _)
     intro t ht
-    have id : P z t - P 0 t = ((OMA.S_mo_112010.tent t*z : ℝ):ℂ) := by apply Complex.ext <;> simp [P,OMA.S_mo_112010.point]
+    have id : P z t - P 0 t = ((tent t*z : ℝ):ℂ) := by apply Complex.ext <;> simp [P,point]
     have ineq := norm_sub_le (P z t) (P 0 t)
     simpa [id,abs_mul,abs_of_nonneg (hnon t ht)] using ineq
-  let M := (a+OMA.S_mo_112010.area x y D 0)/K
-  have hsub : {z | OMA.S_mo_112010.area x y D z ≤ a} ⊆ Icc (-M) M := by
+  let M := (a+area x y D 0)/K
+  have hsub : {z | area x y D z ≤ a} ⊆ Icc (-M) M := by
     intro z hz
     apply abs_le.mp
     apply (le_div_iff₀ hk).mpr
     rw [mul_comm]
-    exact (bound z).trans (by change OMA.S_mo_112010.area x y D z ≤ a at hz; linarith)
-  have hac : Continuous (OMA.S_mo_112010.area x y D) := continuousOn_univ.mp ((area_strict x y D).convexOn.continuousOn isOpen_univ)
+    exact (bound z).trans (by change area x y D z ≤ a at hz; linarith)
+  have hac : Continuous (area x y D) := continuousOn_univ.mp ((area_strict x y D).convexOn.continuousOn isOpen_univ)
   exact isCompact_Icc.of_isClosed_subset (isClosed_le hac continuous_const) hsub
 
 private theorem inverse_null {f : ℝ→ℝ} {S B : Set ℝ} {k : ℝ} (hk : 0<k)
@@ -200,71 +201,71 @@ private theorem convex_section_null {f : ℝ→ℝ} (hs : StrictConvexOn ℝ uni
   · exact Or.inl (Or.inl rfl)
   · exact Or.inr ⟨neg_lt_neg h,by simpa using hz⟩
 
-private instance : IsProbabilityMeasure OMA.S_mo_112010.normal := by unfold OMA.S_mo_112010.normal; infer_instance
-private instance {W : Measure OMA.S_mo_112010.Paths} [IsProbabilityMeasure W] : IsProbabilityMeasure (OMA.S_mo_112010.environment W) := by
-  unfold OMA.S_mo_112010.environment
+private instance : IsProbabilityMeasure normal := by unfold normal; infer_instance
+private instance {W : Measure Paths} [IsProbabilityMeasure W] : IsProbabilityMeasure (environment W) := by
+  unfold environment
   infer_instance
 
-private theorem section_eq (x y a : ℝ) (D : OMA.S_mo_112010.Data) :
-    OMA.S_mo_112010.sectionCDF (OMA.S_mo_112010.area x y D) a = OMA.S_mo_112010.normal {z | OMA.S_mo_112010.area x y D z ≤ a} := by
+private theorem section_eq (x y a : ℝ) (D : Data) :
+    sectionCDF (area x y D) a = normal {z | area x y D z ≤ a} := by
   classical
-  let f := OMA.S_mo_112010.area x y D
+  let f := area x y D
   let S := {z | f z≤a}
   have hc : IsCompact S := sublevel_compact x y a D
   have hv : Convex ℝ S := by simpa [S,f] using (area_strict x y D).convexOn.convex_le a
-  unfold OMA.S_mo_112010.sectionCDF
-  change (if S.Nonempty then OMA.S_mo_112010.normal (Icc (sInf S) (sSup S)) else 0) = OMA.S_mo_112010.normal S
+  unfold sectionCDF
+  change (if S.Nonempty then normal (Icc (sInf S) (sSup S)) else 0) = normal S
   split_ifs with h
-  · apply congrArg OMA.S_mo_112010.normal
+  · apply congrArg normal
     apply Set.Subset.antisymm
     · exact hv.ordConnected.out (hc.sInf_mem h) (hc.sSup_mem h)
     · intro z hz
       exact ⟨(hc.isGLB_sInf h).1 hz,(hc.isLUB_sSup h).1 hz⟩
   · rw [Set.not_nonempty_iff_eq_empty.mp h,measure_empty]
 
-private theorem area_ac (x y : ℝ) (W : Measure OMA.S_mo_112010.Paths) [IsProbabilityMeasure W] :
-    OMA.S_mo_112010.areaLaw x y W ≪ volume := by
+private theorem area_ac (x y : ℝ) (W : Measure Paths) [IsProbabilityMeasure W] :
+    areaLaw x y W ≪ volume := by
   refine Measure.AbsolutelyContinuous.mk fun B hm hB => ?_
-  unfold OMA.S_mo_112010.areaLaw
+  unfold areaLaw
   rw [Measure.map_apply (area_meas _ _) hm,Measure.prod_apply ((area_meas x y) hm)]
-  have hn : OMA.S_mo_112010.normal ≪ volume := gaussianReal_absolutelyContinuous 0 (by norm_num : (1/4:ℝ≥0) ≠ 0)
-  have hz (D : OMA.S_mo_112010.Data) : OMA.S_mo_112010.normal ((OMA.S_mo_112010.area x y D) ⁻¹' B)=0 :=
+  have hn : normal ≪ volume := gaussianReal_absolutelyContinuous 0 (by norm_num : (1/4:ℝ≥0) ≠ 0)
+  have hz (D : Data) : normal ((area x y D) ⁻¹' B)=0 :=
     hn (convex_section_null (area_strict x y D) (fun a => sublevel_compact x y a D) hB)
-  change (∫⁻ D, OMA.S_mo_112010.normal ((OMA.S_mo_112010.area x y D) ⁻¹' B) ∂OMA.S_mo_112010.environment W)=0
+  change (∫⁻ D, normal ((area x y D) ⁻¹' B) ∂environment W)=0
   simp [hz]
 
-private theorem window_mass (x y l u : ℝ) (W : Measure OMA.S_mo_112010.Paths) [IsProbabilityMeasure W] (h : l≤u) :
-    (∫⁻ D, OMA.S_mo_112010.sectionCDF (OMA.S_mo_112010.area x y D) u - OMA.S_mo_112010.sectionCDF (OMA.S_mo_112010.area x y D) l ∂OMA.S_mo_112010.environment W) =
-      OMA.S_mo_112010.areaLaw x y W (Ioc l u) := by
-  unfold OMA.S_mo_112010.areaLaw
+private theorem window_mass (x y l u : ℝ) (W : Measure Paths) [IsProbabilityMeasure W] (h : l≤u) :
+    (∫⁻ D, sectionCDF (area x y D) u - sectionCDF (area x y D) l ∂environment W) =
+      areaLaw x y W (Ioc l u) := by
+  unfold areaLaw
   rw [Measure.map_apply (area_meas x y) measurableSet_Ioc,Measure.prod_apply ((area_meas x y) measurableSet_Ioc)]
   apply lintegral_congr
   intro D
   rw [section_eq,section_eq]
-  let f := OMA.S_mo_112010.area x y D
+  let f := area x y D
   have hc : Continuous f := continuousOn_univ.mp ((area_strict x y D).convexOn.continuousOn isOpen_univ)
   have incl : {z | f z≤l} ⊆ {z | f z≤u} := fun _ hz => hz.trans h
   have hset : f ⁻¹' Ioc l u = {z | f z≤u} \ {z | f z≤l} := by ext z; simp [and_comm]
-  change OMA.S_mo_112010.normal {z | f z≤u} - OMA.S_mo_112010.normal {z | f z≤l} = OMA.S_mo_112010.normal (f ⁻¹' Ioc l u)
+  change normal {z | f z≤u} - normal {z | f z≤l} = normal (f ⁻¹' Ioc l u)
   rw [hset,measure_sdiff incl (hc.measurable measurableSet_Iic).nullMeasurableSet (measure_ne_top _ _)]
 
-theorem formula : ∀ (x y : ℝ) (W : Measure OMA.S_mo_112010.Paths), 0≤x → 0≤y → OMA.S_mo_112010.wiener W →
-    volume.withDensity (OMA.S_mo_112010.density x y W) = OMA.S_mo_112010.areaLaw x y W ∧ IsProbabilityMeasure (OMA.S_mo_112010.areaLaw x y W) := by
+theorem formula : ∀ (x y : ℝ) (W : Measure Paths), 0≤x → 0≤y → wiener W →
+    volume.withDensity (density x y W) = areaLaw x y W ∧ IsProbabilityMeasure (areaLaw x y W) := by
   intro x y W _ _ hW
   have := hW.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
-  let μ := OMA.S_mo_112010.areaLaw x y W
+  let μ := areaLaw x y W
   have : IsProbabilityMeasure μ := Measure.isProbabilityMeasure_map (area_meas x y).aemeasurable
   have hac : μ ≪ volume := area_ac x y W
   have : NullSingletonClass μ := ⟨fun z => hac (measure_singleton z)⟩
-  have hh : OMA.S_mo_112010.density x y W =ᵐ[volume] μ.rnDeriv volume := by
+  have hh : density x y W =ᵐ[volume] μ.rnDeriv volume := by
     filter_upwards [Besicovitch.ae_tendsto_rnDeriv μ volume] with a ha
-    have hr (n : ℕ) : 0<OMA.S_mo_112010.radius n := by dsimp [OMA.S_mo_112010.radius]; positivity
-    have ht : Tendsto OMA.S_mo_112010.radius atTop (𝓝[>] (0:ℝ)) := tendsto_nhdsWithin_iff.mpr
+    have hr (n : ℕ) : 0<radius n := by dsimp [radius]; positivity
+    have ht : Tendsto radius atTop (𝓝[>] (0:ℝ)) := tendsto_nhdsWithin_iff.mpr
       ⟨tendsto_one_div_add_atTop_nhds_zero_nat,Eventually.of_forall hr⟩
     have ht' := ha.comp ht
     apply Tendsto.limsup_eq
     apply ht'.congr (fun n => ?_)
-    change μ (Metric.closedBall a (OMA.S_mo_112010.radius n)) / volume (Metric.closedBall a (OMA.S_mo_112010.radius n)) = _
+    change μ (Metric.closedBall a (radius n)) / volume (Metric.closedBall a (radius n)) = _
     rw [Real.volume_closedBall,Real.closedBall_eq_Icc,window_mass _ _ _ _ _ (by linarith [hr n])]
     rw [measure_congr (Ioc_ae_eq_Icc (μ:=μ)).symm]
   exact ⟨(withDensity_congr_ae hh).trans (Measure.withDensity_rnDeriv_eq μ volume hac),inferInstance⟩
