@@ -1,6 +1,11 @@
 import OMAStatements.S_mo_446513
+import Mathlib.SetTheory.Cardinal.Free
 
-/-! Compose piecewise affine order automorphisms to interpolate the finite ordered tuples. -/
+/-!
+Credit: @rautej1. The interpolation by piecewise affine maps follows
+@Aryan-Poonacha (#91415) and @Interne52105110. Use the image of the free group on rational hinges
+to obtain a countable subgroup directly. Three hinges give a bounded bump.
+-/
 theorem OMA.solution : type_of% @OMA.S_mo_446513.main := by
   let hf (a r x : ℚ) : ℚ := if x ≤ a then x else a + r * (x - a)
   have b {a r x : ℚ} (h : x ≤ a) : hf a r x = x := if_pos h
@@ -33,30 +38,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_446513.main := by
     StrictMono.orderIsoOfRightInverse (hf p.1 p.2.1) (d p.1 p.2.2) (hf p.1 p.2.1⁻¹)
       (e p.1 p.2.2)
   have f (p : Idx) (x : ℚ) : G p x = hf p.1 p.2.1 x := rfl
-  let j (p : Idx) : Idx := (p.1, ⟨p.2.1⁻¹, inv_pos.mpr p.2.2⟩)
-  have q (p : Idx) : (G p)⁻¹ = G (j p) := by
-    refine inv_eq_of_mul_eq_one_right (DFunLike.ext _ _ fun x => ?_)
-    show hf p.1 p.2.1 (hf p.1 p.2.1⁻¹ x) = x
-    exact e p.1 p.2.2 x
-  let F (l : List Idx) : ℚ ≃o ℚ := (l.map G).prod
-  let U : Subgroup (ℚ ≃o ℚ) := {
-    carrier := Set.range F
-    mul_mem' := by
-      rintro _ _ ⟨l, rfl⟩ ⟨m, rfl⟩
-      exact ⟨l ++ m, by unfold F; rw [List.map_append, List.prod_append]⟩
-    one_mem' := ⟨[], rfl⟩
-    inv_mem' := by
-      rintro _ ⟨l, rfl⟩
-      refine ⟨(l.map j).reverse, ?_⟩
-      have h : (l.map j).map G = (l.map G).map (fun x => x⁻¹) := by
-        rw [List.map_map, List.map_map]
-        exact List.map_congr_left fun p _ => (q p).symm
-      unfold F
-      rw [List.prod_inv_reverse, List.map_reverse, h] }
-  have u (p : Idx) : G p ∈ U := ⟨[p], by unfold F; simp⟩
-  have v : Countable U := by
-    have h : Countable (Set.range F) := (Set.countable_range F).to_subtype
-    exact h
+  let F : FreeGroup Idx →* (ℚ ≃o ℚ) := FreeGroup.lift G
+  let U := F.range
+  have u (p : Idx) : G p ∈ U := ⟨FreeGroup.of p, by simp [F]⟩
+  have v : Countable U := (Set.countable_range F).to_subtype
   have w (n : ℕ) (s t : Fin n → ℚ) (hs : StrictMono s) (ht : StrictMono t) (k : ℕ) :
       ∃ g ∈ U, ∀ i : Fin n, i.val < k → g (s i) = t i := by
     induction k with
@@ -96,30 +81,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_446513.main := by
           rw [h1]
           ring
       · exact ⟨g, hg, fun i hi => hgk i (by have := i.isLt; omega)⟩
-  have z (x : ℚ) :
-      (x ≤ 0 ∧ hf 3 2 (hf 2 (1 / 4) (hf 0 2 x)) = x) ∨
-      (0 < x ∧ x ≤ 1 ∧ hf 3 2 (hf 2 (1 / 4) (hf 0 2 x)) = 2 * x) ∨
-      (1 < x ∧ x ≤ 3 ∧ hf 3 2 (hf 2 (1 / 4) (hf 0 2 x)) = (x + 3) / 2) ∨
-      (3 < x ∧ hf 3 2 (hf 2 (1 / 4) (hf 0 2 x)) = x) := by
-    rcases le_or_gt x 0 with h0 | h0
-    · have e1 : hf 0 2 x = x := b h0
-      have e2 : hf 2 (1 / 4) x = x := b (by linarith)
-      have e3 : hf 3 2 x = x := b (by linarith)
-      exact Or.inl ⟨h0, by rw [e1, e2, e3]⟩
-    · have e1 : hf 0 2 x = 2 * x := (c h0).trans (by ring)
-      rcases le_or_gt x 1 with h1 | h1
-      · have e2 : hf 2 (1 / 4) (2 * x) = 2 * x := b (by linarith)
-        have e3 : hf 3 2 (2 * x) = 2 * x := b (by linarith)
-        exact Or.inr (Or.inl ⟨h0, h1, by rw [e1, e2, e3]⟩)
-      · have e2 : hf 2 (1 / 4) (2 * x) = (x + 3) / 2 :=
-          (c (show (2 : ℚ) < 2 * x by linarith)).trans (by ring)
-        rcases le_or_gt x 3 with h3 | h3
-        · have e3 : hf 3 2 ((x + 3) / 2) = (x + 3) / 2 := b (by linarith)
-          exact Or.inr (Or.inr (Or.inl ⟨h1, h3, by rw [e1, e2, e3]⟩))
-        · have e3 : hf 3 2 ((x + 3) / 2) = x :=
-            (c (show (3 : ℚ) < (x + 3) / 2 by linarith)).trans (by ring)
-          exact Or.inr (Or.inr (Or.inr ⟨h3, by rw [e1, e2, e3]⟩))
-
   refine ⟨U, v, ?_, ?_⟩
   · intro n s t hs ht
     obtain ⟨g, hg, h⟩ := w n s t hs ht n
@@ -127,25 +88,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_446513.main := by
   · refine ⟨G (3, ⟨2, by norm_num⟩) * G (2, ⟨1 / 4, by norm_num⟩) * G (0, ⟨2, by norm_num⟩),
       U.mul_mem (U.mul_mem (u _) (u _)) (u _), 0, 3, by norm_num, ?_, ?_⟩
     · intro x hx
-      show hf 3 2 (hf 2 (1 / 4) (hf 0 2 x)) = x
-      rw [Set.mem_Ioo, not_and, not_lt] at hx
-      rcases z x with ⟨_, h⟩ | ⟨h0, h1, _⟩ | ⟨h1, h3, h⟩ | ⟨_, h⟩
-      · exact h
-      · have := hx h0
-        linarith
-      · have := hx (by linarith)
-        rw [h]
-        linarith
-      · exact h
+      change hf 3 2 (hf 2 (1 / 4) (hf 0 2 x)) = x
+      change ¬ (0 < x ∧ x < 3) at hx
+      have outside : x ≤ 0 ∨ 3 ≤ x := by
+        rcases le_or_gt x 0 with h | h
+        · exact Or.inl h
+        · exact Or.inr (le_of_not_gt fun h' => hx ⟨h,h'⟩)
+      simp only [hf]
+      rcases outside with h | h <;> split_ifs <;> linarith
     · intro x hx
-      show hf 3 2 (hf 2 (1 / 4) (hf 0 2 x)) ≠ x
-      obtain ⟨hx0, hx3⟩ := hx
-      rcases z x with ⟨h0, _⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩ | ⟨h3, _⟩
-      · linarith
-      · rw [h]
-        intro hh
-        linarith
-      · rw [h]
-        intro hh
-        linarith
-      · linarith
+      change hf 3 2 (hf 2 (1 / 4) (hf 0 2 x)) ≠ x
+      obtain ⟨lo,hi⟩ := hx
+      simp only [hf]
+      split_ifs <;> linarith
