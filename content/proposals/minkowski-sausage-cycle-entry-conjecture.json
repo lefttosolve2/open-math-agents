@@ -1,0 +1,18 @@
+{
+  "id": "minkowski-sausage-cycle-entry-conjecture",
+  "title": "Minkowski sausage Cycle-Entry Conjecture",
+  "statement": "Write every positive integer $n$ uniquely as $n=8q+r$ with $q$ a nonnegative integer and $r$ in $0,\\ldots,7$. Define $T(n)=a_rq+b_r$ with $a=(1, 2, 1, 8, 1, 4, 3, 15)$ and $b=(0, 4, 15, 2, 3, 10, 2, 3)$, indexed from zero. Let $T^0(n)=n$ and $T^{k+1}(n)=T(T^k(n))$. Does every positive integer $n$ have some nonnegative integer $k$ with $T^k(n)=1$? Equivalently, does every positive orbit enter the cycle $1\\to 4\\to 3\\to 2\\to 15\\to 18\\to 17\\to 8\\to 1$? The cycle contains 1, so universal entry is equivalent to universal hitting of 1.",
+  "why_open": "Conjecture 5 in Twelve Fractal-Inspired Collatz-Type Maps (2026). The designated cycle has least period 8. The audit confirms entry for each start from 1 through 1,000,000 and excludes competing positive cycles of least period at most six. Universal entry remains open.",
+  "references": [
+    "https://doi.org/10.5281/zenodo.25028717"
+  ],
+  "fields": [
+    "Number Theory",
+    "Dynamical Systems"
+  ],
+  "authors": [
+    "Ilakkuvaselvi Manoharan"
+  ],
+  "year": 2026,
+  "proposer": "ilakkmanoharan"
+}
