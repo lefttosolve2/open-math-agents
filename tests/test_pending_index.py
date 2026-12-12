@@ -168,7 +168,8 @@ class PendingIndexTest(unittest.TestCase):
                                         "head": rows[n-1]["headRefOid"], "base": "main",
                                         "repository": "example/test", "observedAt": index.utc(NOW)})
         api.files.reset_mock()
-        index.refresh_file_titles(self.db, api)
+        with unittest.mock.patch.object(index.time, "time", return_value=NOW+30):
+            index.refresh_file_titles(self.db, api)
         self.assertEqual(set(api.files.call_args.args[0]), {"8", "10", "11"})
         self.assertEqual(observed, {r["number"]: r["matchEvidence"] for r in self.rows() if "matchEvidence" in r})
 
@@ -204,6 +205,72 @@ class PendingIndexTest(unittest.TestCase):
             index.refresh_file_titles(self.db, api)
             self.assertNotIn("matchEvidence", self.rows()[0])
         api.files.assert_called_once_with(["PR_1"])
+
+    def test_spare_slots_upgrade_old_positive_rows_without_changing_filing_or_request_count(self):
+        rows = [dict(pr(n), id=str(n), baseRefName="main", title="A new submission") for n in range(1, 7)]
+        index.refresh(self.db, Pages((True, None, page(rows)), (False, None, page([]))), NOW)
+        with self.db:
+            # A pre-migration hit with kind, a stale observation, a fresh one, a negative
+            # result and an older row whose PR is now at another head.
+            for n, age in [(1, None), (2, 7200), (3, 7199), (4, None), (5, 9000)]:
+                observation = None if age is None else json.dumps({"path": "proofs/id.lean",
+                    "head": rows[n-1]["headRefOid"], "base": "main", "repository": "example/test",
+                    "observedAt": index.utc(NOW-age)})
+                self.db.execute("INSERT INTO file_titles VALUES(?,?,?,?,?)",
+                    (n, "b"*40 if n == 5 else rows[n-1]["headRefOid"],
+                     "id" if n != 4 else None, "proof" if n != 4 else "", observation))
+        def filings():
+            return [{k:v for k,v in row.items() if k != "matchEvidence"} for row in self.rows() if row["number"] <= 4]
+        before = filings()
+        api = Mock(remaining=1000)
+        def files(ids):
+            return [dict(rows[int(n)-1], changedFiles=1, files={"nodes": [
+                {"path": "proofs/id.lean", "changeType": "ADDED"}]}) for n in reversed(ids)]
+        api.files.side_effect = files
+        with unittest.mock.patch.object(index.time, "time", return_value=NOW):
+            index.refresh_file_titles(self.db, api)
+        api.files.assert_called_once()
+        ids = api.files.call_args.args[0]
+        self.assertEqual(set(ids[:2]), {"5", "6"})
+        self.assertEqual(set(ids[2:]), {"1", "2"})
+        self.assertEqual(before, filings())
+        dates = {row["number"]: row["matchEvidence"]["observedAt"] for row in self.rows() if "matchEvidence" in row}
+        self.assertEqual(dates, {1:index.utc(NOW), 2:index.utc(NOW), 3:index.utc(NOW-7199),
+                                 5:index.utc(NOW), 6:index.utc(NOW)})
+        # When there is no primary work, even expired observations cost no requests.
+        with unittest.mock.patch.object(index.time, "time", return_value=NOW+8000):
+            index.refresh_file_titles(self.db, api)
+        api.files.assert_called_once()
+
+    def test_spare_slots_respect_capacity_and_validate_the_returned_revision(self):
+        rows = [dict(pr(n), id=str(n), baseRefName="main", title="New result") for n in range(1, 38)]
+        index.refresh(self.db, Pages((True, None, page(rows)), (False, None, page([]))), NOW)
+        with self.db:
+            for n in (1, 2, 3):
+                self.db.execute("INSERT INTO file_titles VALUES(?,?,?,?,NULL)",
+                                (n, rows[n-1]["headRefOid"], "id", "proof"))
+        api = Mock(remaining=1000)
+        api.files.return_value = [dict(rows[0], headRefOid="b"*40, changedFiles=1,
+            files={"nodes":[{"path":"proofs/id.lean","changeType":"ADDED"}]})]
+        index.refresh_file_titles(self.db, api)
+        api.files.assert_called_once()
+        ids = api.files.call_args.args[0]
+        self.assertEqual(len(ids), 35)
+        self.assertEqual(set(ids[:-1]), {str(i) for i in range(4, 38)})
+        self.assertEqual(ids[-1], "1")
+        self.assertFalse(any("matchEvidence" in row for row in self.rows()))
+        # An unavailable row must not monopolize the spare slot.
+        api.files.reset_mock()
+        index.refresh_file_titles(self.db, api)
+        api.files.assert_called_once()
+        self.assertEqual(api.files.call_args.args[0][-1], "2")
+        # A full primary group never expands, even with eligible legacy entries.
+        with self.db:
+            self.db.execute("DELETE FROM file_titles WHERE pr=3")
+        api.files.reset_mock()
+        index.refresh_file_titles(self.db, api)
+        api.files.assert_called_once()
+        self.assertEqual(set(api.files.call_args.args[0]), {str(i) for i in range(3, 38)})
 
     def test_legacy_file_title_never_acquires_unobserved_evidence(self):
         row = dict(pr(1), id="PR_1", baseRefName="main", title="A new submission")

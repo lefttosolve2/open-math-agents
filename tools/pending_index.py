@@ -279,6 +279,25 @@ def refresh_file_titles(db, api):
         newest = db.execute(query + " ORDER BY l.created DESC, l.github_id DESC LIMIT 280").fetchall()
         seen = set(oldest)
         pending += [r for r in newest if r not in seen][:245]
+    # Fill only unused slots in the last existing request. Old positive cache
+    # entries from before the migration have a kind but no observation. A
+    # same-head hit also outlives the scout's two-hour evidence window.
+    # Never start another request for scouts or move a filing lookup back.
+    spare = -len(pending) % 35
+    renew = set()
+    if spare:
+        # Rotate past missing or unsuccessful lookups, wrapping at the end.
+        cursor = int(meta(db, "scout_cursor") or 0)
+        extra = db.execute("""
+            SELECT l.pr, f.head, json_extract(l.body, '$.file_node'), json_extract(l.body, '$.title')
+            FROM file_titles f JOIN live l ON l.pr=f.pr AND f.head=json_extract(l.body, '$.head')
+            WHERE f.kind IS NOT NULL AND json_extract(l.body, '$.file_node') IS NOT NULL
+              AND ((f.evidence IS NULL AND f.problem IS NOT NULL)
+                   OR json_extract(f.evidence, '$.observedAt') <= ?)
+            ORDER BY f.pr <= ?, f.pr LIMIT ?
+        """, (utc(time.time() - 7200), cursor, spare)).fetchall()
+        renew = {r[0] for r in extra}
+        pending.extend(extra)
     for start in range(0, len(pending), 35):
         if api.remaining < 200 or time.monotonic() + 8 > deadline:
             break
@@ -286,7 +305,10 @@ def refresh_file_titles(db, api):
         expected = {node: (n, head, title) for n, head, node, title in group}
         try:
             with db:
-                for row in api.files(list(expected)):
+                results = api.files(list(expected))
+                if group[-1][0] in renew:
+                    put(db, "scout_cursor", group[-1][0])
+                for row in results:
                     got = expected.get(row["id"]) if row else None
                     if not got or got[:2] != (row["number"], row["headRefOid"]):
                         continue
@@ -308,6 +330,11 @@ def refresh_file_titles(db, api):
                             if file["changeType"] == "ADDED" or match[1] == "proofs":
                                 problem = match[2]
                                 kind = file_kind(file["path"], got[2] or "") or ""
+                    if row["number"] in renew:
+                        # Optional observations must not change the filing ID or queue kind.
+                        db.execute("UPDATE file_titles SET evidence=? WHERE pr=? AND head=?",
+                                   (evidence, row["number"], row["headRefOid"]))
+                        continue
                     db.execute("INSERT OR REPLACE INTO file_titles(pr,head,problem,kind,evidence) VALUES (?,?,?,?,?)",
                                (row["number"], row["headRefOid"], problem, kind, evidence))
         except (Deferred, KeyError, TypeError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
