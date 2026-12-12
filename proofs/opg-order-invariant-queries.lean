@@ -1,6 +1,7 @@
 import OMAStatements.S_opg_order_invariant_queries
+open OMA.S_opg_order_invariant_queries
 
-namespace OMA.S_opg_order_invariant_queries.Disproof
+namespace Disproof
 
 open FirstOrder
 
@@ -111,16 +112,16 @@ private lemma holdsInGraph_equiv (ψ : (GraphLanguage 1).Sentence) :
           exact hswap (xs 0) }
   exact FirstOrder.Language.StrongHomClass.realize_sentence e ψ
 
-end OMA.S_opg_order_invariant_queries.Disproof
+end Disproof
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_opg_order_invariant_queries.main) := by
   intro h
-  obtain ⟨ψ, hψ⟩ := h 1 0 OMA.S_opg_order_invariant_queries.Disproof.phi
-    OMA.S_opg_order_invariant_queries.Disproof.isOrderInvariant_phi
-  have h0 := (hψ 2 ⊥ OMA.S_opg_order_invariant_queries.Disproof.labels₀
-    OMA.S_opg_order_invariant_queries.Disproof.hasTreewidthAtMost_bot_fin2 inferInstance).mp
-    OMA.S_opg_order_invariant_queries.Disproof.holds_phi_labels₀
-  have h1 := (OMA.S_opg_order_invariant_queries.Disproof.holdsInGraph_equiv ψ).mp h0
-  have h2 := (hψ 2 ⊥ OMA.S_opg_order_invariant_queries.Disproof.labels₁
-    OMA.S_opg_order_invariant_queries.Disproof.hasTreewidthAtMost_bot_fin2 inferInstance).mpr h1
-  exact OMA.S_opg_order_invariant_queries.Disproof.not_holds_phi_labels₁ h2
+  obtain ⟨ψ, hψ⟩ := h 1 0 Disproof.phi
+    Disproof.isOrderInvariant_phi
+  have h0 := (hψ 2 ⊥ Disproof.labels₀
+    Disproof.hasTreewidthAtMost_bot_fin2 inferInstance).mp
+    Disproof.holds_phi_labels₀
+  have h1 := (Disproof.holdsInGraph_equiv ψ).mp h0
+  have h2 := (hψ 2 ⊥ Disproof.labels₁
+    Disproof.hasTreewidthAtMost_bot_fin2 inferInstance).mpr h1
+  exact Disproof.not_holds_phi_labels₁ h2

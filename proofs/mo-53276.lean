@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_53276
 import Mathlib
+open OMA.S_mo_53276
 
 -- Adapted from the Apache-2.0 open batch PR #185994 by xor2k.
 
@@ -26,15 +27,15 @@ theorem measurable_sh (i : ℤ) : Measurable (sh i) := by
   unfold sh; fun_prop
 
 theorem coin_prob (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) :
-    IsProbabilityMeasure (OMA.S_mo_53276.coin p) := by
+    IsProbabilityMeasure (coin p) := by
   constructor
-  simp [OMA.S_mo_53276.coin]
+  simp [coin]
   rw [← ENNReal.ofReal_add h0 (by linarith)]
   simp
 
 theorem integral_g (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) :
-    ∫ b, g b ∂(OMA.S_mo_53276.coin p) = p := by
-  unfold OMA.S_mo_53276.coin
+    ∫ b, g b ∂(coin p) = p := by
+  unfold coin
   rw [integral_add_measure, integral_smul_measure, integral_smul_measure, integral_dirac,
     integral_dirac]
   · simp [g, ENNReal.toReal_ofReal h0]
@@ -42,13 +43,13 @@ theorem integral_g (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) :
   · exact Integrable.of_finite.smul_measure ENNReal.ofReal_ne_top
 
 theorem flip_not (p : ℝ) (hp : p ≠ 1/2) (y : ℤ → Bool) (hy : y ∈ A p) :
-    OMA.S_mo_53276.flip y ∉ A p := by
+    flip y ∉ A p := by
   intro hf
-  have h2 : Tendsto (fun n => avg (OMA.S_mo_53276.flip y) n) atTop (𝓝 (1 - p)) := by
-    have e : ∀ n : ℕ, 0 < n → avg (OMA.S_mo_53276.flip y) n = 1 - avg y n := by
+  have h2 : Tendsto (fun n => avg (flip y) n) atTop (𝓝 (1 - p)) := by
+    have e : ∀ n : ℕ, 0 < n → avg (flip y) n = 1 - avg y n := by
       intro n hn
       unfold avg
-      have : ∀ k, g ((OMA.S_mo_53276.flip y) k) = 1 - g (y k) := by
+      have : ∀ k, g ((flip y) k) = 1 - g (y k) := by
         intro k; simp [OMA.S_mo_53276.flip, g]; cases y k <;> simp
       simp only [this, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul,
         nsmul_eq_mul, mul_one, mul_sub]
@@ -61,23 +62,23 @@ theorem flip_not (p : ℝ) (hp : p ≠ 1/2) (y : ℤ → Bool) (hy : y ∈ A p) 
   apply hp; linarith
 
 theorem ae_A (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) (i : ℤ) :
-    ∀ᵐ x ∂(OMA.S_mo_53276.bern p), sh i x ∈ A p := by
+    ∀ᵐ x ∂(bern p), sh i x ∈ A p := by
   have _hc := coin_prob p h0 h1
-  have hb : IsProbabilityMeasure (OMA.S_mo_53276.bern p) := by
-    unfold OMA.S_mo_53276.bern; infer_instance
+  have hb : IsProbabilityMeasure (bern p) := by
+    unfold bern; infer_instance
   let X : ℕ → (ℤ → Bool) → ℝ := fun k x => g (x ((k : ℤ) + i))
   have hmeas : ∀ k, Measurable (X k) := fun k => measurable_g.comp (measurable_pi_apply _)
-  have hind : iIndepFun (fun (j : ℤ) (ω : ℤ → Bool) => g (ω j)) (OMA.S_mo_53276.bern p) :=
-    iIndepFun_infinitePi (P := fun _ => OMA.S_mo_53276.coin p) (X := fun _ => g)
+  have hind : iIndepFun (fun (j : ℤ) (ω : ℤ → Bool) => g (ω j)) (bern p) :=
+    iIndepFun_infinitePi (P := fun _ => coin p) (X := fun _ => g)
       (fun _ => measurable_g)
-  have hlaw : ∀ j : ℤ, (OMA.S_mo_53276.bern p).map (fun x => g (x j)) =
-      (OMA.S_mo_53276.coin p).map g := by
+  have hlaw : ∀ j : ℤ, (bern p).map (fun x => g (x j)) =
+      (coin p).map g := by
     intro j
-    unfold OMA.S_mo_53276.bern
+    unfold bern
     show Measure.map (g ∘ fun x : ℤ → Bool => x j) _ = _
     rw [← Measure.map_map measurable_g (measurable_pi_apply _),
-      Measure.infinitePi_map_eval (fun _ => OMA.S_mo_53276.coin p) j]
-  have hslln := strong_law_ae (μ := OMA.S_mo_53276.bern p) X
+      Measure.infinitePi_map_eval (fun _ => coin p) j]
+  have hslln := strong_law_ae (μ := bern p) X
     ((integrable_const (1 : ℝ)).mono' (hmeas 0).aestronglyMeasurable
       (ae_of_all _ (fun x => by simp [X, g]; split_ifs <;> simp)))
     (by
@@ -85,12 +86,12 @@ theorem ae_A (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) (i : ℤ) :
       exact hind.indepFun (by simpa using hab))
     (fun k => ⟨(hmeas k).aemeasurable, (hmeas 0).aemeasurable, by
       simp only [X]; rw [hlaw, hlaw]⟩)
-  have hint : (OMA.S_mo_53276.bern p)[X 0] = p := by
-    have := integral_map (μ := OMA.S_mo_53276.bern p) (φ := fun x : ℤ → Bool => x ((0 : ℕ) + i))
+  have hint : (bern p)[X 0] = p := by
+    have := integral_map (μ := bern p) (φ := fun x : ℤ → Bool => x ((0 : ℕ) + i))
       (f := g) (measurable_pi_apply _).aemeasurable measurable_g.aestronglyMeasurable
     rw [← this]
-    unfold OMA.S_mo_53276.bern
-    rw [Measure.infinitePi_map_eval (fun _ => OMA.S_mo_53276.coin p)]
+    unfold bern
+    rw [Measure.infinitePi_map_eval (fun _ => coin p)]
     exact integral_g p h0 h1
   filter_upwards [hslln] with x hx
   rw [hint] at hx
@@ -98,15 +99,15 @@ theorem ae_A (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) (i : ℤ) :
 
 theorem sol : ∀ p : ℝ, 0 ≤ p → p ≤ 1 → p ≠ 1/2 →
     ∃ ψ : (ℤ → Bool) → (ℤ → Bool), Measurable ψ ∧
-      (∀ x, ψ (OMA.S_mo_53276.shift x) = OMA.S_mo_53276.shift (ψ x)) ∧
-      Measure.map ψ (OMA.S_mo_53276.bern p) = OMA.S_mo_53276.bern p ∧
-      (∀ᵐ x ∂OMA.S_mo_53276.bern p, ∃ m n : ℤ, m ≤ n ∧
-        ∀ᵐ x' ∂OMA.S_mo_53276.bern p, (∀ i, m ≤ i → i ≤ n → x' i = x i) → ψ x' 0 = ψ x 0) ∧
-      ∀ᵐ x ∂OMA.S_mo_53276.bern p, ψ x = ψ (OMA.S_mo_53276.flip x) := by
+      (∀ x, ψ (shift x) = shift (ψ x)) ∧
+      Measure.map ψ (bern p) = bern p ∧
+      (∀ᵐ x ∂bern p, ∃ m n : ℤ, m ≤ n ∧
+        ∀ᵐ x' ∂bern p, (∀ i, m ≤ i → i ≤ n → x' i = x i) → ψ x' 0 = ψ x 0) ∧
+      ∀ᵐ x ∂bern p, ψ x = ψ (flip x) := by
   intro p h0 h1 hp
   classical
   let ψ : (ℤ → Bool) → (ℤ → Bool) := fun x i => if sh i x ∈ A p then x i else !(x i)
-  have hall : ∀ᵐ x ∂(OMA.S_mo_53276.bern p), ∀ i : ℤ, sh i x ∈ A p :=
+  have hall : ∀ᵐ x ∂(bern p), ∀ i : ℤ, sh i x ∈ A p :=
     ae_all_iff.2 (fun i => ae_A p h0 h1 i)
   have hid : ∀ x, (∀ i : ℤ, sh i x ∈ A p) → ψ x = x := by
     intro x hx; funext i; simp [ψ, hx i]
@@ -116,10 +117,10 @@ theorem sol : ∀ p : ℝ, 0 ≤ p → p ≤ 1 → p ≠ 1/2 →
       (measurable_pi_apply i) ((Measurable.of_discrete (f := fun b : Bool => !b)).comp (measurable_pi_apply i))
   · intro x
     funext i
-    have : sh i (OMA.S_mo_53276.shift x) = sh (i + 1) x := by
-      funext j; simp [sh, OMA.S_mo_53276.shift]; ring_nf
-    simp only [ψ, OMA.S_mo_53276.shift, this]
-  · have : ψ =ᵐ[OMA.S_mo_53276.bern p] id := by
+    have : sh i (shift x) = sh (i + 1) x := by
+      funext j; simp [sh, shift]; ring_nf
+    simp only [ψ, shift, this]
+  · have : ψ =ᵐ[bern p] id := by
       filter_upwards [hall] with x hx using hid x hx
     rw [Measure.map_congr this, Measure.map_id]
   · filter_upwards [hall] with x hx
@@ -130,8 +131,8 @@ theorem sol : ∀ p : ℝ, 0 ≤ p → p ≤ 1 → p ≠ 1/2 →
   · filter_upwards [hall] with x hx
     rw [hid x hx]
     funext i
-    have hn : sh i (OMA.S_mo_53276.flip x) ∉ A p := by
-      have : sh i (OMA.S_mo_53276.flip x) = OMA.S_mo_53276.flip (sh i x) := rfl
+    have hn : sh i (flip x) ∉ A p := by
+      have : sh i (flip x) = flip (sh i x) := rfl
       rw [this]; exact flip_not p hp _ (hx i)
     simp [ψ, hn, OMA.S_mo_53276.flip]
 

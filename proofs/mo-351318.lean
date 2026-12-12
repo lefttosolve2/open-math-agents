@@ -1,11 +1,12 @@
 import OMAStatements.S_mo_351318
 import Mathlib
+open OMA.S_mo_351318
 
 
 theorem Y351318_exp {n : ℕ} (a b x v : Fin n → ℝ) (t : ℝ) :
-    OMA.S_mo_351318.objective a b (x + t • v) = OMA.S_mo_351318.objective a b x +
-      t * OMA.S_mo_351318.linearChange a b x v + t ^ 2 * ∑ i, a i * v i ^ 2 := by
-  unfold OMA.S_mo_351318.objective OMA.S_mo_351318.linearChange
+    objective a b (x + t • v) = objective a b x +
+      t * linearChange a b x v + t ^ 2 * ∑ i, a i * v i ^ 2 := by
+  unfold objective linearChange
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro i _
@@ -14,14 +15,14 @@ theorem Y351318_exp {n : ℕ} (a b x v : Fin n → ℝ) (t : ℝ) :
 
 theorem Y351318_uniq {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m → ℝ)
     (a b : Fin n → ℝ) (ha : ∀ i, 0 < a i) (x y : Fin n → ℝ)
-    (hx : OMA.S_mo_351318.Candidate E f a b x) (hy : OMA.S_mo_351318.Candidate E f a b y)
+    (hx : Candidate E f a b x) (hy : Candidate E f a b y)
     (hz : ∀ i, x i = 0 ↔ y i = 0) : x = y := by
   have hv : E.mulVec (y - x) = 0 := by
     rw [Matrix.mulVec_sub, hx.1.1, hy.1.1, sub_self]
   have h1 := hx.2 (y - x) hv (fun i hi => by simp [hi, (hz i).1 hi])
   have h2 := hy.2 (y - x) hv (fun i hi => by simp [hi, (hz i).2 hi])
   have h3 : ∑ i, a i * (y - x) i ^ 2 = 0 := by
-    unfold OMA.S_mo_351318.linearChange at h1 h2
+    unfold linearChange at h1 h2
     have : ∑ i, a i * (y - x) i ^ 2 = (∑ i, 2 * (a i * y i - b i) * (y - x) i -
         ∑ i, 2 * (a i * x i - b i) * (y - x) i) / 2 := by
       rw [← Finset.sum_sub_distrib, Finset.sum_div]
@@ -41,7 +42,7 @@ theorem Y351318_uniq {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m →
 
 theorem Y351318_fin {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m → ℝ)
     (a b : Fin n → ℝ) (ha : ∀ i, 0 < a i) :
-    {x | OMA.S_mo_351318.Candidate E f a b x}.Finite := by
+    {x | Candidate E f a b x}.Finite := by
   classical
   apply Set.Finite.of_finite_image (f := fun x : Fin n → ℝ => Finset.univ.filter (fun i => x i = 0))
   · exact Set.toFinite _
@@ -52,10 +53,10 @@ theorem Y351318_fin {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m → 
     simpa using this
 
 theorem Y351318_cand {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m → ℝ)
-    (a b : Fin n → ℝ) (x : Fin n → ℝ) (hx : OMA.S_mo_351318.Feasible E f x)
-    (hmin : ∀ y, OMA.S_mo_351318.Feasible E f y →
-      OMA.S_mo_351318.objective a b x ≤ OMA.S_mo_351318.objective a b y) :
-    OMA.S_mo_351318.Candidate E f a b x := by
+    (a b : Fin n → ℝ) (x : Fin n → ℝ) (hx : Feasible E f x)
+    (hmin : ∀ y, Feasible E f y →
+      objective a b x ≤ objective a b y) :
+    Candidate E f a b x := by
   refine ⟨hx, ?_⟩
   intro v hv hsupp
   have hev : ∀ᶠ t in nhds (0 : ℝ), ∀ i, 0 ≤ x i + t * v i := by
@@ -67,7 +68,7 @@ theorem Y351318_cand {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m →
         have := lt_of_le_of_ne (hx.2 i) (Ne.symm h0); simpa using this
       have hc : Continuous (fun t : ℝ => x i + t * v i) := by fun_prop
       exact ((hc.tendsto 0).eventually_const_lt hpos).mono (fun t ht => ht.le)
-  have hloc : IsLocalMin (fun t : ℝ => OMA.S_mo_351318.objective a b (x + t • v)) 0 := by
+  have hloc : IsLocalMin (fun t : ℝ => objective a b (x + t • v)) 0 := by
     apply hev.mono
     intro t ht
     simp only [zero_smul, add_zero]
@@ -76,15 +77,15 @@ theorem Y351318_cand {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m →
     · rw [Matrix.mulVec_add, Matrix.mulVec_smul, hv, smul_zero, add_zero, hx.1]
     · intro i
       simpa using ht i
-  have hd : HasDerivAt (fun t : ℝ => OMA.S_mo_351318.objective a b (x + t • v))
-      (OMA.S_mo_351318.linearChange a b x v) 0 := by
-    have hfun : (fun t : ℝ => OMA.S_mo_351318.objective a b (x + t • v)) =
-        fun t => OMA.S_mo_351318.objective a b x + t * OMA.S_mo_351318.linearChange a b x v +
+  have hd : HasDerivAt (fun t : ℝ => objective a b (x + t • v))
+      (linearChange a b x v) 0 := by
+    have hfun : (fun t : ℝ => objective a b (x + t • v)) =
+        fun t => objective a b x + t * linearChange a b x v +
           t ^ 2 * ∑ i, a i * v i ^ 2 := by
       funext t; exact Y351318_exp a b x v t
     rw [hfun]
-    have := (((hasDerivAt_id (0 : ℝ)).mul_const (OMA.S_mo_351318.linearChange a b x v)).const_add
-      (OMA.S_mo_351318.objective a b x)).add
+    have := (((hasDerivAt_id (0 : ℝ)).mul_const (linearChange a b x v)).const_add
+      (objective a b x)).add
       ((hasDerivAt_pow 2 (0 : ℝ)).mul_const (∑ i, a i * v i ^ 2))
     exact this.congr_deriv (by simp)
   exact hloc.hasDerivAt_eq_zero hd
@@ -106,14 +107,14 @@ theorem Y351318_bound (A B M y : ℝ) (hA : 0 < A) (hM : 0 ≤ M)
 
 theorem Y351318_exists {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m → ℝ)
     (a b : Fin n → ℝ) (ha : ∀ i, 0 < a i) (x0 : Fin n → ℝ)
-    (hx0 : OMA.S_mo_351318.Feasible E f x0) :
-    ∃ x, OMA.S_mo_351318.Feasible E f x ∧ ∀ y, OMA.S_mo_351318.Feasible E f y →
-      OMA.S_mo_351318.objective a b x ≤ OMA.S_mo_351318.objective a b y := by
-  set C := OMA.S_mo_351318.objective a b x0
-  set K : Set (Fin n → ℝ) := {y | OMA.S_mo_351318.Feasible E f y ∧
-    OMA.S_mo_351318.objective a b y ≤ C}
-  have hcont : Continuous (fun y : Fin n → ℝ => OMA.S_mo_351318.objective a b y) := by
-    unfold OMA.S_mo_351318.objective; fun_prop
+    (hx0 : Feasible E f x0) :
+    ∃ x, Feasible E f x ∧ ∀ y, Feasible E f y →
+      objective a b x ≤ objective a b y := by
+  set C := objective a b x0
+  set K : Set (Fin n → ℝ) := {y | Feasible E f y ∧
+    objective a b y ≤ C}
+  have hcont : Continuous (fun y : Fin n → ℝ => objective a b y) := by
+    unfold objective; fun_prop
   have hclosed : IsClosed K := by
     apply IsClosed.inter
     · apply IsClosed.inter
@@ -144,7 +145,7 @@ theorem Y351318_exists {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m �
     have hsum : ∑ j, (a j * y j ^ 2 - 2 * b j * y j + b j ^ 2 / a j) ≤ C + D := by
       rw [Finset.sum_add_distrib]
       have := hy.2
-      unfold OMA.S_mo_351318.objective at this
+      unfold objective at this
       linarith
     have hi := Finset.single_le_sum (fun j _ => hu j) (Finset.mem_univ i) |>.trans hsum
     have hbi : 0 ≤ b i ^ 2 / a i := by have := ha i; positivity
@@ -156,7 +157,7 @@ theorem Y351318_exists {m n : ℕ} (E : Matrix (Fin m) (Fin n) ℝ) (f : Fin m �
   obtain ⟨x, hxK, hxmin⟩ := hK.exists_isMinOn ⟨x0, hx0, le_refl _⟩ hcont.continuousOn
   refine ⟨x, hxK.1, ?_⟩
   intro y hy
-  by_cases hyC : OMA.S_mo_351318.objective a b y ≤ C
+  by_cases hyC : objective a b y ≤ C
   · exact hxmin ⟨hy, hyC⟩
   · push Not at hyC
     exact le_trans hxK.2 hyC.le
