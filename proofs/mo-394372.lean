@@ -5,16 +5,7 @@ open OMA.S_mo_394372
 
 universe u
 
-private lemma subsingleton_measurableSet {α : Type*} [Subsingleton α] [MeasurableSpace α]
-    (s : Set α) : MeasurableSet s := by
-  rcases Set.eq_empty_or_nonempty s with rfl | ⟨x, hx⟩
-  · exact MeasurableSet.empty
-  · have : s = Set.univ := Set.eq_univ_iff_forall.mpr fun y => by
-      rwa [Subsingleton.elim y x]
-    rw [this]
-    exact MeasurableSet.univ
-
-private lemma main_proof :
+lemma mp :
     IsTestSpace PUnit.{u + 1} ∧
     ¬ @IsTestSpace (ULift.{u} (Fin 3)) ⊥ ∧
     ∀ (X Y : Type u) [MeasurableSpace X] [MeasurableSpace Y] (f : X → Y),
@@ -30,10 +21,10 @@ private lemma main_proof :
         invFun := fun _ => PUnit.unit
         left_inv := fun _ => rfl
         right_inv := fun y => Subtype.ext (funext fun x => PEmpty.elim x)
-        measurable_toFun := fun s _ => subsingleton_measurableSet _
-        measurable_invFun := fun s _ => subsingleton_measurableSet _ }
+        measurable_toFun := fun s _ => Subsingleton.measurableSet
+        measurable_invFun := fun s _ => Subsingleton.measurableSet }
   · rintro (h | ⟨I, S, ⟨e⟩⟩)
-    · rcases h with ⟨e⟩
+    · obtain ⟨e⟩ := h
       have hcard := Fintype.card_congr (@MeasurableEquiv.toEquiv _ _ ⊥ ⊥ e)
       simp at hcard
     · let x₀ : S := e ⟨0⟩
@@ -133,4 +124,4 @@ private lemma main_proof :
       rw [hpre_eq]
       exact hW.preimage hφ_meas
 
-theorem OMA.solution : type_of% @OMA.S_mo_394372.main := main_proof
+theorem OMA.solution : type_of% @OMA.S_mo_394372.main := mp

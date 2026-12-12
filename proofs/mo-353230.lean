@@ -27,32 +27,18 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_353230.main) := by
       nlinarith [sq_nonneg (v 0 - v 1), sq_nonneg (v 1 - v 2), sq_nonneg (v 0 - v 2)]
     have hs : v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 ≤ 0 := by
       by_contra hc; push Not at hc; nlinarith
-    have h0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-    have h1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-    have h2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-    ext i; fin_cases i <;> simp [h0, h1, h2]
+    ext i; fin_cases i <;> simp <;> nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
   have hnorm : specNorm S ≤ 9/10 := by
-    unfold specNorm
-    refine ContinuousLinearMap.opNorm_le_bound _ (by try norm_num) (fun x => ?_)
+    refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) (fun x => ?_)
     have hx := EuclideanSpace.real_norm_sq_eq x
     have hy := EuclideanSpace.real_norm_sq_eq (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) S x)
-    simp only [Fin.sum_univ_three] at hx hy
-    have k : ∀ i, (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) S x) i = (S *ᵥ (WithLp.ofLp x)) i := by
-      intro i; rw [← Matrix.ofLp_toEuclideanCLM]
-    have c0 : (S *ᵥ (WithLp.ofLp x)) 0 = (x 1 + x 2) / 2 := by
-      simp [S, mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-    have c1 : (S *ᵥ (WithLp.ofLp x)) 1 = (x 2 - x 0) / 2 := by
-      simp [S, mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-    have c2 : (S *ᵥ (WithLp.ofLp x)) 2 = (- x 0 - x 1) / 2 := by
-      simp [S, mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-    rw [k, k, k, c0, c1, c2] at hy
-    have hn := norm_nonneg x
-    have hn2 := norm_nonneg (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) S x)
-    have : ‖toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) S x‖ ^ 2 ≤ (9/10 * ‖x‖) ^ 2 := by
-      rw [mul_pow, hy, hx]
-      nlinarith [sq_nonneg (x 0 - x 1 + x 2), sq_nonneg (x 0 - x 1), sq_nonneg (x 1 - x 2), sq_nonneg (x 0 - x 2),
-        sq_nonneg (x 0 + x 1), sq_nonneg (x 1 + x 2), sq_nonneg (x 0 + x 2)]
-    nlinarith
+    have k : ∀ i, (toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) S x) i = (S *ᵥ (WithLp.ofLp x)) i :=
+      fun i => by rw [← Matrix.ofLp_toEuclideanCLM]
+    simp only [Fin.sum_univ_three, k] at hx hy
+    refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
+    rw [mul_pow, hy, hx]
+    simp [S, mulVec, dotProduct, Fin.sum_univ_three]
+    nlinarith [sq_nonneg (x 0 - x 1 + x 2)]
   obtain ⟨μ, ⟨v, hv0, hv⟩, -, hle⟩ := h 3 A S 1 hA hS hev hmax
   have hM : (A + S).map Complex.ofReal = !![0, 1, 1; 0, 0, 1; 0, 0, 0] := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [A, S] <;> norm_num
@@ -64,10 +50,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_353230.main) := by
   have hμ : μ = 0 := by
     by_contra hμ
     apply hv0
-    have h2 : v 2 = 0 := by simpa [hμ] using e2
-    have h1 : v 1 = 0 := by simpa [h2, hμ] using e1
-    have h0 : v 0 = 0 := by simpa [h1, h2, hμ] using e0
-    ext i; fin_cases i <;> simp [h0, h1, h2]
+    ext i; fin_cases i <;> simp_all
   subst hμ
   simp at hle
   linarith
