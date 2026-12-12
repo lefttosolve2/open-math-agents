@@ -20,69 +20,69 @@ import Mathlib.Tactic.Ring
 
 namespace RectFreeCounting
 
-def rectangleFree {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) : Prop :=
+def q1 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) : Prop :=
   ∀ i i' j j', i ≠ i' → j ≠ j' →
     ¬ (A i j = true ∧ A i j' = true ∧ A i' j = true ∧ A i' j' = true)
 
-def numberOfOnes {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) : ℕ :=
+def q2 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) : ℕ :=
   (Finset.univ.filter fun p : Fin n × Fin n => A p.1 p.2 = true).card
 
-def rowNeighbors {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
+def q3 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
     Finset (Fin n) := Finset.univ.filter fun j => A i j = true
 
-def rowDegree {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
-    ℕ := (rowNeighbors A i).card
+def q8 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
+    ℕ := (q3 A i).card
 
-theorem sum_rowDegree {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
-    ∑ i, rowDegree A i = numberOfOnes A := by
+theorem q45 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
+    ∑ i, q8 A i = q2 A := by
   classical
-  simp only [rowDegree, rowNeighbors, numberOfOnes, Finset.card_eq_sum_ones,
+  simp only [q8, q3, q2, Finset.card_eq_sum_ones,
     Finset.sum_filter, Fintype.sum_prod_type]
 
 /-- Distinct pairs of columns occurring together in different rows must be disjoint. -/
-theorem pair_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
-    (∑ i, rowDegree A i * (rowDegree A i - 1)) ≤ n * (n - 1) := by
+theorem q97 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
+    (∑ i, q8 A i * (q8 A i - 1)) ≤ n * (n - 1) := by
   classical
   have hd : (↑(Finset.univ : Finset (Fin n)) : Set (Fin n)).PairwiseDisjoint
-      (fun i => (rowNeighbors A i).offDiag) := by
+      (fun i => (q3 A i).offDiag) := by
     intro i _ i' _ hne
-    change Disjoint (rowNeighbors A i).offDiag (rowNeighbors A i').offDiag
+    change Disjoint (q3 A i).offDiag (q3 A i').offDiag
     rw [Finset.disjoint_left]
     intro p hp hp'
     obtain ⟨h1, h2, h3⟩ := Finset.mem_offDiag.mp hp
     obtain ⟨h4, h5, _⟩ := Finset.mem_offDiag.mp hp'
-    simp only [rowNeighbors, Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2 h4 h5
+    simp only [q3, Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2 h4 h5
     exact hA i i' p.1 p.2 hne h3 ⟨h1,h2,h4,h5⟩
-  have hs : Finset.univ.biUnion (fun i => (rowNeighbors A i).offDiag) ⊆
+  have hs : Finset.univ.biUnion (fun i => (q3 A i).offDiag) ⊆
       (Finset.univ : Finset (Fin n)).offDiag := by
     intro p hp
     obtain ⟨i, _, hi⟩ := Finset.mem_biUnion.mp hp
     exact Finset.offDiag_mono (Finset.subset_univ _) hi
   calc
-    (∑ i, rowDegree A i * (rowDegree A i - 1)) =
-        ∑ i, ((rowNeighbors A i).offDiag).card := by
+    (∑ i, q8 A i * (q8 A i - 1)) =
+        ∑ i, ((q3 A i).offDiag).card := by
       apply Finset.sum_congr rfl
       intro i _
       rw [Finset.offDiag_card]
-      unfold rowDegree
+      unfold q8
       rw [Nat.mul_sub_left_distrib, Nat.mul_one]
-    _ = (Finset.univ.biUnion fun i => (rowNeighbors A i).offDiag).card :=
+    _ = (Finset.univ.biUnion fun i => (q3 A i).offDiag).card :=
       (Finset.card_biUnion hd).symm
     _ ≤ ((Finset.univ : Finset (Fin n)).offDiag).card := Finset.card_le_card hs
     _ = n * (n - 1) := by simp [Finset.offDiag_card, Nat.mul_sub_left_distrib]
 
 /-- General linearized pair-counting bound, with integral tangent k. -/
 theorem tangent_bound {n k : ℕ} (hn : 1 ≤ n)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
-    2*k*numberOfOnes A ≤ n*(n-1)+n*k*(k+1) := by
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
+    2*k*q2 A ≤ n*(n-1)+n*k*(k+1) := by
   classical
   have hc (i : Fin n) :
-      (↑(rowDegree A i * (rowDegree A i - 1)) : ℤ) =
-        (↑(rowDegree A i) : ℤ) * ((↑(rowDegree A i) : ℤ) - 1) := by
-    by_cases h : rowDegree A i = 0
+      (↑(q8 A i * (q8 A i - 1)) : ℤ) =
+        (↑(q8 A i) : ℤ) * ((↑(q8 A i) : ℤ) - 1) := by
+    by_cases h : q8 A i = 0
     · simp [h]
     · rw [Nat.cast_mul, Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr h)] <;> simp
-  have hi := Int.ofNat_le.mpr (pair_bound A hA)
+  have hi := Int.ofNat_le.mpr (q97 A hA)
   rw [Nat.cast_sum, Nat.cast_mul, Nat.cast_sub hn, Nat.cast_one] at hi
   simp_rw [hc] at hi
   have hy (x : ℤ) : 0 ≤ x*(x-1) := by
@@ -90,27 +90,27 @@ theorem tangent_bound {n k : ℕ} (hn : 1 ≤ n)
     · exact mul_nonneg (by omega) (by omega)
     · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
   have hsum :
-      (∑ i : Fin n, (2*(k:ℤ)*(rowDegree A i:ℤ) - (k:ℤ)*((k:ℤ)+1))) ≤
-        ∑ i : Fin n, (rowDegree A i:ℤ)*((rowDegree A i:ℤ)-1) := by
+      (∑ i : Fin n, (2*(k:ℤ)*(q8 A i:ℤ) - (k:ℤ)*((k:ℤ)+1))) ≤
+        ∑ i : Fin n, (q8 A i:ℤ)*((q8 A i:ℤ)-1) := by
     apply Finset.sum_le_sum
     intro i _
-    nlinarith [hy ((rowDegree A i:ℤ) - (k:ℤ))]
+    nlinarith [hy ((q8 A i:ℤ) - (k:ℤ))]
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      ← Nat.cast_sum, sum_rowDegree] at hsum
-  have hInt : 2*(k:ℤ)*(numberOfOnes A:ℤ) ≤
+      ← Nat.cast_sum, q45] at hsum
+  have hInt : 2*(k:ℤ)*(q2 A:ℤ) ≤
       (n:ℤ)*((n:ℤ)-1)+(n:ℤ)*(k:ℤ)*((k:ℤ)+1) := by
     linarith [hsum.trans hi]
-  have hNat : ((2*k*numberOfOnes A:ℕ):ℤ) ≤
+  have hNat : ((2*k*q2 A:ℕ):ℤ) ≤
       ((n*(n-1)+n*k*(k+1):ℕ):ℤ) := by
     simpa [Nat.cast_mul, Nat.cast_add, Nat.cast_sub hn] using hInt
   exact Int.ofNat_le.mp hNat
 
 /-- At projective-plane parameter sizes, every rectangle-free board has at
 most n(q+1) ones. -/
-theorem projective_order_bound {n q : ℕ} (hsize : n = q*q+q+1)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
-    numberOfOnes A ≤ n * (q + 1) := by
+theorem q54 {n q : ℕ} (hsize : n = q*q+q+1)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
+    q2 A ≤ n * (q + 1) := by
   have hn : 1 ≤ n := by omega
   have h := tangent_bound (k := q+1) hn A hA
   have hsize' : n-1 = q*q+q := by omega
@@ -121,71 +121,71 @@ theorem projective_order_bound {n q : ℕ} (hsize : n = q*q+q+1)
   exact Nat.le_of_mul_le_mul_left h (by omega)
 
 
-def rectangleFreeRect {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) : Prop :=
+def q15 {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) : Prop :=
   ∀ i i' j j', i ≠ i' → j ≠ j' →
     ¬ (A i j = true ∧ A i j' = true ∧ A i' j = true ∧ A i' j' = true)
 
-def rowDegRect {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) (i : Fin m) :
+def q10 {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) (i : Fin m) :
     ℕ := (Finset.univ.filter fun j => A i j = true).card
 
-def colNeighbors {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) (s : Finset (Fin m))
+def q9 {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) (s : Finset (Fin m))
     (j : Fin n) : Finset (Fin m) := s.filter fun i => A i j = true
 
-def colDegree {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) (s : Finset (Fin m))
-    (j : Fin n) : ℕ := (colNeighbors A s j).card
+def q6 {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) (s : Finset (Fin m))
+    (j : Fin n) : ℕ := (q9 A s j).card
 
-theorem sum_colDegree {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) (s : Finset (Fin m)) :
-    (∑ j, colDegree A s j) = ∑ i ∈ s, rowDegRect A i := by
+theorem q93 {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool) (s : Finset (Fin m)) :
+    (∑ j, q6 A s j) = ∑ i ∈ s, q10 A i := by
   classical
-  simp only [rowDegRect, colDegree, colNeighbors, Finset.card_eq_sum_ones, Finset.sum_filter]
+  simp only [q10, q6, q9, Finset.card_eq_sum_ones, Finset.sum_filter]
   exact Finset.sum_comm
 
-theorem selected_pair_bound {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool)
-    (hA : rectangleFreeRect A) (s : Finset (Fin m)) :
-    (∑ j, colDegree A s j * (colDegree A s j - 1)) ≤ s.card * (s.card - 1) := by
+theorem q32 {m n : ℕ} (A : Matrix (Fin m) (Fin n) Bool)
+    (hA : q15 A) (s : Finset (Fin m)) :
+    (∑ j, q6 A s j * (q6 A s j - 1)) ≤ s.card * (s.card - 1) := by
   classical
   have hd : (↑(Finset.univ : Finset (Fin n)) : Set (Fin n)).PairwiseDisjoint
-      (fun j => (colNeighbors A s j).offDiag) := by
+      (fun j => (q9 A s j).offDiag) := by
     intro j _ j' _ hne
-    change Disjoint (colNeighbors A s j).offDiag (colNeighbors A s j').offDiag
+    change Disjoint (q9 A s j).offDiag (q9 A s j').offDiag
     rw [Finset.disjoint_left]
     intro p hp hp'
     obtain ⟨h1, h2, h3⟩ := Finset.mem_offDiag.mp hp
     obtain ⟨h4, h5, _⟩ := Finset.mem_offDiag.mp hp'
-    simp only [colNeighbors, Finset.mem_filter] at h1 h2 h4 h5
+    simp only [q9, Finset.mem_filter] at h1 h2 h4 h5
     exact hA p.1 p.2 j j' h3 hne ⟨h1.2,h4.2,h2.2,h5.2⟩
-  have hs : Finset.univ.biUnion (fun j => (colNeighbors A s j).offDiag) ⊆
+  have hs : Finset.univ.biUnion (fun j => (q9 A s j).offDiag) ⊆
       s.offDiag := by
     intro p hp
     obtain ⟨j, _, hj⟩ := Finset.mem_biUnion.mp hp
     exact Finset.offDiag_mono (Finset.filter_subset _ _) hj
   calc
-    (∑ j, colDegree A s j * (colDegree A s j - 1)) =
-        ∑ j, ((colNeighbors A s j).offDiag).card := by
+    (∑ j, q6 A s j * (q6 A s j - 1)) =
+        ∑ j, ((q9 A s j).offDiag).card := by
       apply Finset.sum_congr rfl
       intro j _
       rw [Finset.offDiag_card]
-      unfold colDegree
+      unfold q6
       rw [Nat.mul_sub_left_distrib, Nat.mul_one]
-    _ = (Finset.univ.biUnion fun j => (colNeighbors A s j).offDiag).card :=
+    _ = (Finset.univ.biUnion fun j => (q9 A s j).offDiag).card :=
       (Finset.card_biUnion hd).symm
     _ ≤ s.offDiag.card := Finset.card_le_card hs
     _ = s.card * (s.card - 1) := by simp [Finset.offDiag_card, Nat.mul_sub_left_distrib]
 
 /-- General tangent bound for arbitrary selected rows of any rectangular matrix. -/
-theorem selected_tangent_bound {m n k : ℕ}
-    (A : Matrix (Fin m) (Fin n) Bool) (hA : rectangleFreeRect A)
+theorem q22 {m n k : ℕ}
+    (A : Matrix (Fin m) (Fin n) Bool) (hA : q15 A)
     (s : Finset (Fin m)) (hpos : 1 ≤ s.card) :
-    2*k*(∑ i ∈ s, rowDegRect A i) ≤ s.card*(s.card-1)+n*k*(k+1) := by
+    2*k*(∑ i ∈ s, q10 A i) ≤ s.card*(s.card-1)+n*k*(k+1) := by
   classical
   have hc (j : Fin n) :
-      (↑(colDegree A s j * (colDegree A s j - 1)) : ℤ) =
-        (↑(colDegree A s j) : ℤ) * ((↑(colDegree A s j) : ℤ) - 1) := by
-    by_cases h : colDegree A s j = 0
+      (↑(q6 A s j * (q6 A s j - 1)) : ℤ) =
+        (↑(q6 A s j) : ℤ) * ((↑(q6 A s j) : ℤ) - 1) := by
+    by_cases h : q6 A s j = 0
     · simp [h]
     · rw [Nat.cast_mul, Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr h)]
       simp
-  have hi := Int.ofNat_le.mpr (selected_pair_bound A hA s)
+  have hi := Int.ofNat_le.mpr (q32 A hA s)
   rw [Nat.cast_sum, Nat.cast_mul, Nat.cast_sub hpos, Nat.cast_one] at hi
   simp_rw [hc] at hi
   have hy (x : ℤ) : 0 ≤ x*(x-1) := by
@@ -193,45 +193,45 @@ theorem selected_tangent_bound {m n k : ℕ}
     · exact mul_nonneg (by omega) (by omega)
     · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
   have hsum :
-      (∑ j : Fin n, (2*(k:ℤ)*(colDegree A s j:ℤ) - (k:ℤ)*((k:ℤ)+1))) ≤
-        ∑ j : Fin n, (colDegree A s j:ℤ)*((colDegree A s j:ℤ)-1) := by
+      (∑ j : Fin n, (2*(k:ℤ)*(q6 A s j:ℤ) - (k:ℤ)*((k:ℤ)+1))) ≤
+        ∑ j : Fin n, (q6 A s j:ℤ)*((q6 A s j:ℤ)-1) := by
     apply Finset.sum_le_sum
     intro j _
-    nlinarith [hy ((colDegree A s j:ℤ) - (k:ℤ))]
+    nlinarith [hy ((q6 A s j:ℤ) - (k:ℤ))]
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      ← Nat.cast_sum, sum_colDegree] at hsum
-  have hInt : 2*(k:ℤ)*(↑(∑ i ∈ s, rowDegRect A i):ℤ) ≤
+      ← Nat.cast_sum, q93] at hsum
+  have hInt : 2*(k:ℤ)*(↑(∑ i ∈ s, q10 A i):ℤ) ≤
       (s.card:ℤ)*((s.card:ℤ)-1)+(n:ℤ)*(k:ℤ)*((k:ℤ)+1) := by
     linarith [hsum.trans hi]
-  have hNat : ((2*k*(∑ i ∈ s, rowDegRect A i):ℕ):ℤ) ≤
+  have hNat : ((2*k*(∑ i ∈ s, q10 A i):ℕ):ℤ) ≤
       ((s.card*(s.card-1)+n*k*(k+1):ℕ):ℤ) := by
     simpa [Nat.cast_mul, Nat.cast_add, Nat.cast_sub hpos] using hInt
   exact Int.ofNat_le.mp hNat
 
 /-- If the tangent bound contradicts every selected row having at least k+1 ones,
 then some selected row has at most k ones. -/
-theorem exists_degree_le_of_tangent {m n k : ℕ}
-    (A : Matrix (Fin m) (Fin n) Bool) (hA : rectangleFreeRect A)
+theorem q33 {m n k : ℕ}
+    (A : Matrix (Fin m) (Fin n) Bool) (hA : q15 A)
     (s : Finset (Fin m)) (hpos : 1 ≤ s.card)
     (hlt : s.card*(s.card-1)+n*k*(k+1) < 2*k*(s.card*(k+1))) :
-    ∃ i ∈ s, rowDegRect A i ≤ k := by
+    ∃ i ∈ s, q10 A i ≤ k := by
   by_contra! h
-  have hsum : s.card*(k+1) ≤ ∑ i ∈ s, rowDegRect A i := by
+  have hsum : s.card*(k+1) ≤ ∑ i ∈ s, q10 A i := by
     calc
       _ = ∑ i ∈ s, (k+1) := by simp
       _ ≤ _ := Finset.sum_le_sum fun i hi => by have := h i hi; omega
   have hmul := Nat.mul_le_mul_left (2*k) hsum
-  exact (not_lt_of_ge (hmul.trans (selected_tangent_bound (k:=k) A hA s hpos))) hlt
+  exact (not_lt_of_ge (hmul.trans (q22 (k:=k) A hA s hpos))) hlt
 
 /-- Sharp unrestricted upper bound one below a projective-plane order.
 This only uses rectangle-freeness, not symmetry or existence of a plane. -/
-theorem projective_minus_one_bound {n q : ℕ} (hq : 0 < q) (hsize : n=q*q+q)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
-    numberOfOnes A ≤ q*q*q + 2*q*q := by
+theorem q38 {n q : ℕ} (hq : 0 < q) (hsize : n=q*q+q)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
+    q2 A ≤ q*q*q + 2*q*q := by
   classical
-  let high : Finset (Fin n) := Finset.univ.filter fun i => q < rowDegRect A i
-  have hA' : rectangleFreeRect A := hA
+  let high : Finset (Fin n) := Finset.univ.filter fun i => q < q10 A i
+  have hA' : q15 A := hA
   have hx : q*q+1-1=q*q := by omega
   have hH : high.card ≤ q*q := by
     by_contra! hh
@@ -243,14 +243,14 @@ theorem projective_minus_one_bound {n q : ℕ} (hq : 0 < q) (hsize : n=q*q+q)
         (q*q+1)*(q*q)+(q*q+q)*q*(q+1)+2*q := by ring
       rw [heq]
       omega
-    obtain ⟨i, hi, hle⟩ := exists_degree_le_of_tangent A hA' s (by omega) hlt
-    have hgt : q < rowDegRect A i := (Finset.mem_filter.mp (hsub hi)).2
+    obtain ⟨i, hi, hle⟩ := q33 A hA' s (by omega) hlt
+    have hgt : q < q10 A i := (Finset.mem_filter.mp (hsub hi)).2
     omega
   obtain ⟨s, hhs, hsU, hs⟩ :=
     Finset.exists_subsuperset_card_eq (t:=Finset.univ) (n:=q*q+1)
       (Finset.subset_univ high) (by omega) (by simp only [Finset.card_univ, Fintype.card_fin, hsize]; omega)
-  have hSel : (∑ i ∈ s, rowDegRect A i) ≤ q*(q*q+q+1) := by
-    have ht := selected_tangent_bound (k:=q) A hA' s (by omega)
+  have hSel : (∑ i ∈ s, q10 A i) ≤ q*(q*q+q+1) := by
+    have ht := q22 (k:=q) A hA' s (by omega)
     rw [hs, hx] at ht
     have heq : (q*q+1)*(q*q)+n*q*(q+1) = 2*q*(q*(q*q+q+1)) := by rw [hsize]; ring
     rw [heq] at ht
@@ -258,7 +258,7 @@ theorem projective_minus_one_bound {n q : ℕ} (hq : 0 < q) (hsize : n=q*q+q)
   have hRestCard : ((Finset.univ : Finset (Fin n)) \ s).card = q-1 := by
     rw [Finset.card_sdiff_of_subset hsU, Finset.card_univ, Fintype.card_fin, hs, hsize]
     omega
-  have hRest : (∑ i ∈ (Finset.univ : Finset (Fin n)) \ s, rowDegRect A i) ≤ (q-1)*q := by
+  have hRest : (∑ i ∈ (Finset.univ : Finset (Fin n)) \ s, q10 A i) ≤ (q-1)*q := by
     calc
       _ ≤ ∑ _i ∈ (Finset.univ : Finset (Fin n)) \ s, q := by
         apply Finset.sum_le_sum
@@ -267,10 +267,10 @@ theorem projective_minus_one_bound {n q : ℕ} (hq : 0 < q) (hsize : n=q*q+q)
         have him : i ∈ high := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hg⟩
         exact (Finset.mem_sdiff.mp hi).2 (hhs him)
       _ = _ := by simp [hRestCard]
-  have hTotal : (∑ i ∈ (Finset.univ : Finset (Fin n)) \ s, rowDegRect A i) +
-      (∑ i ∈ s, rowDegRect A i) = numberOfOnes A := by
-    rw [← sum_rowDegree]
-    exact Finset.sum_sdiff (f:=rowDegRect A) hsU
+  have hTotal : (∑ i ∈ (Finset.univ : Finset (Fin n)) \ s, q10 A i) +
+      (∑ i ∈ s, q10 A i) = q2 A := by
+    rw [← q45]
+    exact Finset.sum_sdiff (f:=q10 A) hsU
   have ht := Nat.add_le_add hRest hSel
   rw [hTotal] at ht
   have hEq : (q-1)*q+q*(q*q+q+1) = q*q*q+2*q*q := by
@@ -283,12 +283,12 @@ theorem projective_minus_one_bound {n q : ℕ} (hq : 0 < q) (hsize : n=q*q+q)
 
 
 
-def rowIndicator {n : ℕ} (B : Matrix (Fin n) (Fin n) Bool) (i j : Fin n) : ℕ :=
+def q58 {n : ℕ} (B : Matrix (Fin n) (Fin n) Bool) (i j : Fin n) : ℕ :=
   if B i j = true then 1 else 0
 
-theorem rowDegree_eq_indicator {n : ℕ} (B : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
-    rowDegree B i = ∑ j, rowIndicator B i j := by
-  simp only [rowDegree, rowNeighbors, Finset.card_eq_sum_ones, Finset.sum_filter, rowIndicator]
+theorem q55 {n : ℕ} (B : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
+    q8 B i = ∑ j, q58 B i j := by
+  simp only [q8, q3, Finset.card_eq_sum_ones, Finset.sum_filter, q58]
 
 end RectFreeCounting
 
@@ -301,93 +301,93 @@ def w {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i j : Fin n) : ℤ :=
   if A i j = true then 1 else 0
 
 def d {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) : ℤ :=
-  (rowDegree A i : ℤ)
+  (q8 A i : ℤ)
 
 def a {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) (j : Fin n) : ℤ :=
-  (colDegree A H j : ℤ)
+  (q6 A H j : ℤ)
 
 def c {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (j : Fin n) : ℤ :=
   a A univ j
 
 def E {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) : ℤ :=
-  (numberOfOnes A : ℤ)
+  (q2 A : ℤ)
 
-theorem d_sum {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
+theorem q94 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
     d A i = ∑ j, w A i j := by
   unfold d
-  rw [rowDegree_eq_indicator, Nat.cast_sum]
+  rw [q55, Nat.cast_sum]
   apply sum_congr rfl
   intro j _
-  by_cases h : A i j = true <;> simp [rowIndicator, w, h]
+  by_cases h : A i j = true <;> simp [q58, w, h]
 
-theorem a_sum {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) (j : Fin n) :
+theorem q101 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) (j : Fin n) :
     a A H j = ∑ i ∈ H, w A i j := by
-  unfold a colDegree colNeighbors
+  unfold a q6 q9
   rw [card_eq_sum_ones, Nat.cast_sum, sum_filter]
   apply sum_congr rfl
   intro i _
   by_cases h : A i j = true <;> simp [w, h]
 
-theorem c_sum {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (j : Fin n) :
-    c A j = ∑ i, w A i j := a_sum A univ j
+theorem q104 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (j : Fin n) :
+    c A j = ∑ i, w A i j := q101 A univ j
 
-theorem E_rows {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
+theorem q51 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
     ∑ i, d A i = E A := by
   unfold d E
-  rw [← Nat.cast_sum, sum_rowDegree]
+  rw [← Nat.cast_sum, q45]
 
-theorem E_cols {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
+theorem q96 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
     ∑ j, c A j = E A := by
-  rw [← E_rows]
-  simp_rw [c_sum, d_sum]
+  rw [← q51]
+  simp_rw [q104, q94]
   exact sum_comm
 
-theorem selected_sum {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) :
+theorem q82 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) :
     ∑ j, a A H j = ∑ i ∈ H, d A i := by
-  simp_rw [a_sum,d_sum]
+  simp_rw [q101,q94]
   exact sum_comm
 
-theorem transpose_free {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
-    rectangleFree A.transpose := by
+theorem q16 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
+    q1 A.transpose := by
   intro i i' j j' hi hj hr
   exact hA j j' i i' hj hi ⟨hr.1, hr.2.2.1, hr.2.1, hr.2.2.2⟩
 
-theorem transpose_d {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
+theorem q12 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
     d A.transpose i = c A i := by
-  rw [d_sum, c_sum]
+  rw [q94, q104]
   rfl
 
-theorem transpose_c {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
+theorem q24 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (i : Fin n) :
     c A.transpose i = d A i := by
-  rw [c_sum, d_sum]
+  rw [q104, q94]
   rfl
 
-theorem transpose_E {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
+theorem q34 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) :
     E A.transpose = E A := by
-  rw [← E_rows A.transpose, ← E_cols A]
-  simp_rw [transpose_d]
+  rw [← q51 A.transpose, ← q96 A]
+  simp_rw [q12]
 
-theorem a_nonneg {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) (j : Fin n) :
+theorem q105 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) (j : Fin n) :
     0 ≤ a A H j := Int.natCast_nonneg _
 
-theorem int_pair_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
-    (hA : rectangleFree A) (H : Finset (Fin n)) :
+theorem q68 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
+    (hA : q1 A) (H : Finset (Fin n)) :
     ∑ j, a A H j * (a A H j - 1) ≤ (H.card : ℤ) * ((H.card : ℤ) - 1) := by
   have hposcast (k : ℕ) : ((k*(k-1) : ℕ):ℤ) = (k:ℤ)*((k:ℤ)-1) := by
     by_cases hk : k = 0
     · simp [hk]
     · rw [Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
-  have hb := Int.ofNat_le.mpr (selected_pair_bound A hA H)
+  have hb := Int.ofNat_le.mpr (q32 A hA H)
   rw [Nat.cast_sum, hposcast] at hb
   simp_rw [hposcast] at hb
   exact hb
 
-theorem localNat {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+theorem q106 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (i : Fin n) :
-    ∑ j ∈ rowNeighbors A i, (colDegree A univ j - 1) ≤ n - 1 := by
+    ∑ j ∈ q3 A i, (q6 A univ j - 1) ≤ n - 1 := by
   classical
-  let S := rowNeighbors A i
-  let T (j : Fin n) := (colNeighbors A univ j).erase i
+  let S := q3 A i
+  let T (j : Fin n) := (q9 A univ j).erase i
   have hd : (↑S : Set (Fin n)).PairwiseDisjoint T := by
     intro j hj j' hj' hne
     change Disjoint (T j) (T j')
@@ -402,11 +402,11 @@ theorem localNat {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree
     intro k hk
     obtain ⟨j,_,hm⟩ := mem_biUnion.mp hk
     exact mem_erase.mpr ⟨(mem_erase.mp hm).1, mem_univ _⟩
-  have hcard (j : Fin n) (hj : j ∈ S) : (T j).card = colDegree A univ j - 1 := by
+  have hcard (j : Fin n) (hj : j ∈ S) : (T j).card = q6 A univ j - 1 := by
     apply card_erase_of_mem
     exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hj).2⟩
   calc
-    ∑ j ∈ rowNeighbors A i, (colDegree A univ j - 1) = ∑ j ∈ S, (T j).card := by
+    ∑ j ∈ q3 A i, (q6 A univ j - 1) = ∑ j ∈ S, (T j).card := by
       apply sum_congr rfl
       intro j hj
       exact (hcard j hj).symm
@@ -414,46 +414,46 @@ theorem localNat {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree
     _ ≤ ((univ : Finset (Fin n)).erase i).card := card_le_card hsub
     _ = n-1 := by rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
 
-theorem local_int {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+theorem q86 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (i : Fin n) :
     ∑ j, w A i j * (c A j - 1) ≤ (n : ℤ) - 1 := by
   classical
   have hn : 1 ≤ n := by have := i.isLt; omega
-  have hb := Int.ofNat_le.mpr (localNat A hA i)
+  have hb := Int.ofNat_le.mpr (q106 A hA i)
   rw [Nat.cast_sum, Nat.cast_sub hn, Nat.cast_one] at hb
-  have hc (j : Fin n) (hj : j ∈ rowNeighbors A i) :
-      ((colDegree A univ j - 1 : ℕ):ℤ) = c A j - 1 := by
-    have hmem : i ∈ colNeighbors A univ j := mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hj).2⟩
-    have hp : 1 ≤ colDegree A univ j := card_pos.mpr ⟨i,hmem⟩
+  have hc (j : Fin n) (hj : j ∈ q3 A i) :
+      ((q6 A univ j - 1 : ℕ):ℤ) = c A j - 1 := by
+    have hmem : i ∈ q9 A univ j := mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hj).2⟩
+    have hp : 1 ≤ q6 A univ j := card_pos.mpr ⟨i,hmem⟩
     rw [Nat.cast_sub hp, Nat.cast_one]
     rfl
-  rw [show (∑ j ∈ rowNeighbors A i, ((colDegree A univ j - 1 : ℕ):ℤ)) =
-      ∑ j ∈ rowNeighbors A i, (c A j - 1) from sum_congr rfl hc] at hb
-  unfold rowNeighbors at hb
+  rw [show (∑ j ∈ q3 A i, ((q6 A univ j - 1 : ℕ):ℤ)) =
+      ∑ j ∈ q3 A i, (c A j - 1) from sum_congr rfl hc] at hb
+  unfold q3 at hb
   rw [sum_filter] at hb
   convert hb using 1
   apply sum_congr rfl
   intro j _
   by_cases h : A i j = true <;> simp [w,h]
 
-theorem weighted_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
-    (hA : rectangleFree A) (H : Finset (Fin n)) (q : ℤ) :
+theorem q41 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
+    (hA : q1 A) (H : Finset (Fin n)) (q : ℤ) :
     q * (∑ i ∈ H, d A i) - (H.card : ℤ)*((n:ℤ)-1) ≤
       ∑ j, a A H j * (q+1-c A j) := by
   have hsum : ∑ i ∈ H, ∑ j, w A i j * (c A j - 1) ≤
-      ∑ _i ∈ H, ((n:ℤ)-1) := sum_le_sum fun i _ => local_int A hA i
+      ∑ _i ∈ H, ((n:ℤ)-1) := sum_le_sum fun i _ => q86 A hA i
   rw [sum_const, nsmul_eq_mul, sum_comm (s := H)] at hsum
-  simp_rw [← sum_mul, ← a_sum] at hsum
+  simp_rw [← sum_mul, ← q101] at hsum
   have hid : (∑ j, a A H j * (q+1-c A j)) =
       q*(∑ i ∈ H, d A i) - ∑ j, a A H j*(c A j-1) := by
-    rw [← selected_sum A H, mul_sum, ← sum_sub_distrib]
+    rw [← q82 A H, mul_sum, ← sum_sub_distrib]
     apply sum_congr rfl
     intro j _
     ring
   rw [hid]
   linarith
 
-theorem top_set {α : Type*} [Fintype α] (f : α → ℤ) (m : ℕ)
+theorem q87 {α : Type*} [Fintype α] (f : α → ℤ) (m : ℕ)
     (hm : m ≤ Fintype.card α) :
     ∃ H : Finset α, H.card = m ∧ ∀ i ∈ H, ∀ j ∉ H, f j ≤ f i := by
   classical
@@ -478,27 +478,27 @@ theorem top_set {α : Type*} [Fintype α] (f : α → ℤ) (m : ℕ)
   have he := sum_erase_add H f hi
   omega
 
-theorem int_mul_pred_nonneg (z : ℤ) : 0 ≤ z*(z-1) := by
+theorem q4 (z : ℤ) : 0 ≤ z*(z-1) := by
   by_cases h : 0 < z
   · exact mul_nonneg (by omega) (by omega)
   · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
 
-theorem twice_pos_excess (z : ℤ) : 2 * max (z-1) 0 ≤ z*(z-1) := by
+theorem q84 (z : ℤ) : 2 * max (z-1) 0 ≤ z*(z-1) := by
   by_cases hz : z ≤ 1
   · rw [max_eq_right (by omega)]
-    simpa using int_mul_pred_nonneg z
+    simpa using q4 z
   · rw [max_eq_left (by omega)]
     have h := mul_nonneg (show 0 ≤ z-2 by omega) (show 0 ≤ z-1 by omega)
     linarith [show (z-2)*(z-1) = z*(z-1)-2*(z-1) by ring]
 
-theorem deviation_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
-    (hA : rectangleFree A) (H : Finset (Fin n)) (r : ℤ) :
+theorem q13 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
+    (hA : q1 A) (H : Finset (Fin n)) (r : ℤ) :
     2*r*(∑ i ∈ H, d A i) - (n:ℤ)*r*(r+1) +
       ∑ j, (a A H j-r)*(a A H j-r-1) ≤ (H.card:ℤ)*((H.card:ℤ)-1) := by
   have he : (∑ j, a A H j*(a A H j-1)) =
       2*r*(∑ i ∈ H, d A i) - (n:ℤ)*r*(r+1) +
       ∑ j, (a A H j-r)*(a A H j-r-1) := by
-    rw [← selected_sum A H, mul_sum]
+    rw [← q82 A H, mul_sum]
     have hconst : (n:ℤ)*r*(r+1) =
         ∑ _j : Fin n, r*(r+1) := by simp [nsmul_eq_mul]; ring
     rw [hconst, ← sum_sub_distrib, ← sum_add_distrib]
@@ -506,28 +506,28 @@ theorem deviation_bound {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
     intro j _
     ring
   rw [← he]
-  exact int_pair_bound A hA H
+  exact q68 A hA H
 
-theorem sum_max_excess {α : Type*} [Fintype α] (z : α → ℤ) (U : ℤ)
+theorem q69 {α : Type*} [Fintype α] (z : α → ℤ) (U : ℤ)
     (hz : ∑ j, z j*(z j-1) ≤ U) :
     2*(∑ j, max (z j-1) 0) ≤ U := by
   have h : (∑ j, 2*max (z j-1) 0) ≤ ∑ j, z j*(z j-1) :=
-    sum_le_sum fun j _ => twice_pos_excess (z j)
+    sum_le_sum fun j _ => q84 (z j)
   rw [← mul_sum] at h
   exact h.trans hz
 
 
 
-theorem compl_card {α : Type*} [Fintype α] [DecidableEq α] (H : Finset α) :
+theorem q92 {α : Type*} [Fintype α] [DecidableEq α] (H : Finset α) :
     (((univ : Finset α) \ H).card : ℤ) = (Fintype.card α : ℤ) - (H.card : ℤ) := by
   rw [card_sdiff_of_subset (subset_univ _), card_univ,
     Nat.cast_sub (card_le_univ _)]
 
-theorem compl_card_fin {n : ℕ} (H : Finset (Fin n)) :
+theorem q42 {n : ℕ} (H : Finset (Fin n)) :
     (((univ : Finset (Fin n)) \ H).card : ℤ) = (n : ℤ) - H.card := by
-  simpa using compl_card H
+  simpa using q92 H
 
-theorem top_weight_lower {n m : ℕ} {q : ℤ}
+theorem q29 {n m : ℕ} {q : ℤ}
     (A : Matrix (Fin n) (Fin n) Bool)
     (H : Finset (Fin n)) (hc : H.card = m)
     (htop : ∀ i ∈ H, ∀ j ∉ H, d A j ≤ d A i)
@@ -547,35 +547,35 @@ theorem top_weight_lower {n m : ℕ} {q : ℤ}
     have hw : ∑ j ∈ univ \ H, d A j ≤ q*((n:ℤ)-(m:ℤ)) := by
       calc
         _ ≤ ∑ _j ∈ univ \ H, q := sum_le_sum hg
-        _ = _ := by rw [sum_const,nsmul_eq_mul,compl_card_fin,hc]; ring
+        _ = _ := by rw [sum_const,nsmul_eq_mul,q42,hc]; ring
     have he := sum_sdiff (subset_univ H) (f := d A)
-    rw [E_rows] at he
+    rw [q51] at he
     linarith
 
-theorem top_slack_four {n m : ℕ} {q : ℤ}
+theorem q27 {n m : ℕ} {q : ℤ}
     (hn : (n:ℤ)=q*q+q-3) (hm : (m:ℤ)=q*q-3*q+3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (H : Finset (Fin n)) (hc : H.card=m) :
     2*(q-3)*((∑ i ∈ H,d A i)-(q+1)*(m:ℤ)) +
       ∑ j, (a A H j-(q-3))*(a A H j-(q-3)-1) ≤ 6 := by
-  have hb := deviation_bound A hA H (q-3)
+  have hb := q13 A hA H (q-3)
   rw [hc] at hb
   have he : 2*(q-3)*((q+1)*(m:ℤ))-(n:ℤ)*(q-3)*(q-3+1) =
       (m:ℤ)*((m:ℤ)-1)-6 := by rw [hm,hn]; ring
   linarith
 
-theorem top_four_exact {n m : ℕ} {q : ℤ} (hq : 7 ≤ q)
+theorem q70 {n m : ℕ} {q : ℤ} (hq : 7 ≤ q)
     (hn : (n:ℤ)=q*q+q-3) (hm : (m:ℤ)=q*q-3*q+3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (H : Finset (Fin n)) (hc : H.card=m)
     (htop : ∀ i ∈ H, ∀ j ∉ H, d A j ≤ d A i)
     (hE : q*(n:ℤ)+(m:ℤ) ≤ E A) :
     (∑ i ∈ H,d A i)=(q+1)*(m:ℤ) ∧
       ∑ j, (a A H j-(q-3))*(a A H j-(q-3)-1) ≤ 6 := by
-  have hlo := top_weight_lower A H hc htop hE
-  have hb := top_slack_four hn hm A hA H hc
+  have hlo := q29 A H hc htop hE
+  have hb := q27 hn hm A hA H hc
   have hnon : 0 ≤ ∑ j, (a A H j-(q-3))*(a A H j-(q-3)-1) :=
-    sum_nonneg fun j _ => int_mul_pred_nonneg _
+    sum_nonneg fun j _ => q4 _
   have heq : (∑ i ∈ H,d A i)=(q+1)*(m:ℤ) := by
     by_contra hh
     have hgap : 1 ≤ (∑ i ∈ H,d A i)-(q+1)*(m:ℤ) := by omega
@@ -584,8 +584,8 @@ theorem top_four_exact {n m : ℕ} {q : ℤ} (hq : 7 ≤ q)
   rw [heq, sub_self, mul_zero, zero_add] at hb
   exact ⟨heq,hb⟩
 
-theorem high_cap {n m b : ℕ} {q k : ℤ} (hk : 0 ≤ k)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+theorem q46 {n m b : ℕ} {q k : ℤ} (hk : 0 ≤ k)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (hgap : ((m+b+1:ℕ):ℤ)*(((m+b+1:ℕ):ℤ)-1) <
       2*k*(q+1)*((m+b+1:ℕ):ℤ)-(n:ℤ)*k*(k+1)) :
     (((univ : Finset (Fin n)).filter fun i => q < d A i).card) ≤ m+b := by
@@ -602,44 +602,44 @@ theorem high_cap {n m b : ℕ} {q k : ℤ} (hk : 0 ≤ k)
         intro i hi
         have := (mem_filter.mp (hsub hi)).2
         omega
-  have hdev := deviation_bound A hA S k
+  have hdev := q13 A hA S k
   rw [hcard] at hdev
   have hnon : 0 ≤ ∑ j, (a A S j-k)*(a A S j-k-1) :=
-    sum_nonneg fun j _ => int_mul_pred_nonneg _
+    sum_nonneg fun j _ => q4 _
   have hmul := mul_le_mul_of_nonneg_left hsum (show 0 ≤ 2*k by omega)
   linarith
 
-theorem high_cap_four_parameter {n m : ℕ} {q : ℤ} (hq : 7 ≤ q)
+theorem q47 {n m : ℕ} {q : ℤ} (hq : 7 ≤ q)
     (hn : (n:ℤ)=q*q+q-3) (hm : (m:ℤ)=q*q-3*q+3) :
     ∃ b : ℕ, 3*((b:ℤ)+1)<2*q ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A →
+      ∀ A : Matrix (Fin n) (Fin n) Bool, q1 A →
         ((univ.filter fun i => q < d A i).card ≤ m+b) := by
   have hcases : q=7 ∨ q=8 ∨ q=9 ∨ 10≤q := by omega
   rcases hcases with he | he | he | hlarge
   · subst q
     refine ⟨2,by norm_num,?_⟩
     intro A hA
-    apply high_cap (k:=5) (by norm_num) A hA
+    apply q46 (k:=5) (by norm_num) A hA
     push_cast
     rw [hn,hm]
     norm_num
   · subst q
     refine ⟨3,by norm_num,?_⟩
     intro A hA
-    apply high_cap (k:=6) (by norm_num) A hA
+    apply q46 (k:=6) (by norm_num) A hA
     push_cast
     rw [hn,hm]
     norm_num
   · subst q
     refine ⟨1,by norm_num,?_⟩
     intro A hA
-    apply high_cap (k:=6) (by norm_num) A hA
+    apply q46 (k:=6) (by norm_num) A hA
     push_cast
     rw [hn,hm]
     norm_num
   · refine ⟨0,by omega,?_⟩
     intro A hA
-    apply high_cap (k:=q-3) (by omega) A hA
+    apply q46 (k:=q-3) (by omega) A hA
     push_cast
     rw [hn,hm]
     have heq :
@@ -648,18 +648,18 @@ theorem high_cap_four_parameter {n m : ℕ} {q : ℤ} (hq : 7 ≤ q)
         (q*q-3*q+3+0+1)*(q*q-3*q+3+0+1-1) = 2*q-18 := by ring
     linarith
 
-def deficit {α : Type*} [Fintype α] (f : α → ℤ) (q : ℤ) : ℤ :=
+def q5 {α : Type*} [Fintype α] (f : α → ℤ) (q : ℤ) : ℤ :=
   ∑ i,max (q-f i) 0
 
-theorem deficit_point {α : Type*} [Fintype α] (f : α → ℤ) (q : ℤ) (i : α) :
-    q-f i ≤ deficit f q := by
+theorem q30 {α : Type*} [Fintype α] (f : α → ℤ) (q : ℤ) (i : α) :
+    q-f i ≤ q5 f q := by
   have h : max (q-f i) 0 ≤ ∑ j, max (q-f j) 0 :=
     single_le_sum (f := fun j => max (q-f j) 0) (fun j _ => le_max_right _ _) (mem_univ i)
   exact (le_max_left _ _).trans h
 
-theorem deficit_identity {n : ℕ} (f : Fin n → ℤ) (q : ℤ)
+theorem q17 {n : ℕ} (f : Fin n → ℤ) (q : ℤ)
     (hmax : ∀ i, f i ≤ q+1) :
-    (∑ i,f i) = q*(n:ℤ) + (((univ.filter fun i => q < f i).card : ℕ):ℤ) - deficit f q := by
+    (∑ i,f i) = q*(n:ℤ) + (((univ.filter fun i => q < f i).card : ℕ):ℤ) - q5 f q := by
   classical
   have he (i : Fin n) : f i = q + (if q < f i then (1:ℤ) else 0) - max (q-f i) 0 := by
     by_cases h : q < f i
@@ -678,10 +678,10 @@ theorem deficit_identity {n : ℕ} (f : Fin n → ℤ) (q : ℤ)
         rw [← sum_filter,card_eq_sum_ones,Nat.cast_sum]
         simp
       rw [hc]
-      unfold deficit
+      unfold q5
       ring
 
-theorem top_four_profile {n m b : ℕ} {q : ℤ}
+theorem q52 {n m b : ℕ} {q : ℤ}
     (hmpos : 0 < m) (hmn : m < n)
     (A : Matrix (Fin n) (Fin n) Bool)
     (H : Finset (Fin n)) (hc : H.card=m)
@@ -689,7 +689,7 @@ theorem top_four_profile {n m b : ℕ} {q : ℤ}
     (hT : (∑ i ∈ H,d A i)=(q+1)*(m:ℤ))
     (hE : q*(n:ℤ)+(m:ℤ) ≤ E A)
     (hcap : ((univ.filter fun i => q < d A i).card) ≤ m+b) :
-    deficit (d A) q ≤ b ∧
+    q5 (d A) q ≤ b ∧
       ((∃ i,d A i > q+1) → ∀ i,q ≤ d A i) := by
   classical
   by_cases hall : ∀ i ∈ H, q+1 ≤ d A i
@@ -706,8 +706,8 @@ theorem top_four_profile {n m b : ℕ} {q : ℤ}
       by_cases hj : j∈H
       · rw [he j hj]
       · exact (htop i hi j hj).trans (le_of_eq (he i hi))
-    have hd := deficit_identity (d A) q hmax
-    rw [E_rows] at hd
+    have hd := q17 (d A) q hmax
+    rw [q51] at hd
     have hcap' : (((univ.filter fun i => q < d A i).card : ℕ):ℤ) ≤ (m:ℤ)+(b:ℤ) := by
       exact_mod_cast hcap
     refine ⟨by linarith, ?_⟩
@@ -719,14 +719,14 @@ theorem top_four_profile {n m b : ℕ} {q : ℤ}
       have := htop i hi j (mem_sdiff.mp hj).2
       omega
     have hsplit := sum_sdiff (subset_univ H) (f := d A)
-    rw [E_rows,hT] at hsplit
+    rw [q51,hT] at hsplit
     have hsum : q*((n:ℤ)-(m:ℤ)) ≤ ∑ j ∈ univ \ H,d A j := by linarith
     have he : ∀ j ∈ univ \ H,d A j=q := by
       intro j hj
       by_contra! hne
       have hlt : d A j < q := by have := hlow j hj; omega
       have h := sum_lt_sum hlow ⟨j,hj,hlt⟩
-      rw [sum_const,nsmul_eq_mul,compl_card_fin,hc] at h
+      rw [sum_const,nsmul_eq_mul,q42,hc] at h
       linarith
     have hrest : ((univ : Finset (Fin n)) \ H).Nonempty := by
       apply card_pos.mp
@@ -738,8 +738,8 @@ theorem top_four_profile {n m b : ℕ} {q : ℤ}
       · have ht := htop k hk j (mem_sdiff.mp hj).2
         rwa [he j hj] at ht
       · rw [he k (mem_sdiff.mpr ⟨mem_univ _,hk⟩)]
-    have hD : deficit (d A) q = 0 := by
-      unfold deficit
+    have hD : q5 (d A) q = 0 := by
+      unfold q5
       apply (sum_eq_zero_iff_of_nonneg (fun k _ => le_max_right _ _)).mpr
       intro k _
       exact max_eq_right (by have := hmin k; omega)
@@ -747,15 +747,15 @@ theorem top_four_profile {n m b : ℕ} {q : ℤ}
 
 -- A board whose columns all have degree at least q has no row above q+1
 -- at order n=q²+q-3.
-theorem local_forces_degree_cap {n : ℕ} {q : ℤ} (hq : 1≤q)
+theorem q48 {n : ℕ} {q : ℤ} (hq : 1≤q)
     (hn : (n:ℤ)=q*q+q-3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (hmin : ∀ j,q≤c A j) :
     ∀ i,d A i ≤ q+1 := by
   intro i
   have hmul : d A i*(q-1) ≤ (n:ℤ)-1 := by
-    rw [d_sum,sum_mul]
-    apply le_trans _ (local_int A hA i)
+    rw [q94,sum_mul]
+    apply le_trans _ (q86 A hA i)
     apply sum_le_sum
     intro j _
     apply mul_le_mul_of_nonneg_left
@@ -770,12 +770,12 @@ theorem local_forces_degree_cap {n : ℕ} {q : ℤ} (hq : 1≤q)
 
 
 
-theorem near_four_weighted_contradiction {n m b : ℕ} {q : ℤ}
+theorem q7 {n m b : ℕ} {q : ℤ}
     (hq : 2 ≤ q)
     (hn : (n:ℤ)=q*q+q-3)
     (hm : (m:ℤ)=q*q-3*q+3)
     (hb : 3*((b:ℤ)+1)<2*q)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (H : Finset (Fin n)) (hc : H.card=m)
     (hT : (q+1)*(m:ℤ) ≤ ∑ i ∈ H,d A i)
     (hdev : ∑ j,(a A H j-(q-3))*(a A H j-(q-3)-1)≤6)
@@ -789,10 +789,10 @@ theorem near_four_weighted_contradiction {n m b : ℕ} {q : ℤ}
   have hWmax (j : Fin n) : W j≤(b:ℤ)+1 := by unfold W; have := hcmin j; omega
   have hWsum : ∑ j,W j ≤ (n:ℤ)-(m:ℤ) := by
     unfold W
-    rw [sum_sub_distrib,sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin,E_cols]
+    rw [sum_sub_distrib,sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin,q96]
     linarith
   have hDsum : ∑ j, Δ j ≤ 3 := by
-    have h := sum_max_excess z 6 hdev
+    have h := q69 z 6 hdev
     change 2*(∑ j, Δ j)≤6 at h
     omega
   have ha (j : Fin n) : a A H j≤q-2+Δ j := by
@@ -810,7 +810,7 @@ theorem near_four_weighted_contradiction {n m b : ℕ} {q : ℤ}
   rw [sum_add_distrib,← mul_sum,← mul_sum] at hup
   have hmul1 := mul_le_mul_of_nonneg_left hWsum (show 0≤q-2 by omega)
   have hmul2 := mul_le_mul_of_nonneg_left hDsum (show 0≤(b:ℤ)+1 by omega)
-  have hlow := weighted_bound A hA H q
+  have hlow := q41 A hA H q
   change q*(∑ i ∈ H,d A i)-(H.card:ℤ)*((n:ℤ)-1)≤∑ j,a A H j*W j at hlow
   rw [hc] at hlow
   have hmul3 := mul_le_mul_of_nonneg_left hT (show 0≤q by omega)
@@ -818,11 +818,11 @@ theorem near_four_weighted_contradiction {n m b : ℕ} {q : ℤ}
   have heq' : 4*(m:ℤ)-(q-2)*((n:ℤ)-(m:ℤ))=2*q := by rw [hn,hm]; ring
   linarith
 
-theorem four_deletion_upper_ge_seven {n m : ℕ} {q : ℤ}
+theorem q31 {n m : ℕ} {q : ℤ}
     (hq : 7≤q)
     (hn : (n:ℤ)=q*q+q-3)
     (hm : (m:ℤ)=q*q-3*q+3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
     E A≤q*(n:ℤ)+(m:ℤ)-1 := by
   classical
   by_contra! hcontra
@@ -831,49 +831,49 @@ theorem four_deletion_upper_ge_seven {n m : ℕ} {q : ℤ}
   have hmpos : 0<m := by
     have h := mul_nonneg (show 0≤q by omega) (show 0≤q-3 by omega)
     nlinarith
-  obtain ⟨b,hb,hcap⟩ := high_cap_four_parameter hq hn hm
-  obtain ⟨H,hH,htop⟩ := top_set (d A) m (by simpa using hmn.le)
-  obtain ⟨hTex,hdev⟩ := top_four_exact hq hn hm A hA H hH htop hE
-  obtain ⟨hD,hhigh⟩ := top_four_profile hmpos hmn A H hH htop hTex hE (hcap A hA)
-  have hAT := transpose_free A hA
-  have hET : q*(n:ℤ)+(m:ℤ)≤E A.transpose := by rwa [transpose_E]
-  obtain ⟨J,hJ,htopJ⟩ := top_set (d A.transpose) m (by simpa using hmn.le)
-  obtain ⟨hTexJ,hdevJ⟩ := top_four_exact hq hn hm A.transpose hAT J hJ htopJ hET
-  obtain ⟨hDJ,hhighJ⟩ := top_four_profile hmpos hmn A.transpose J hJ htopJ hTexJ hET
+  obtain ⟨b,hb,hcap⟩ := q47 hq hn hm
+  obtain ⟨H,hH,htop⟩ := q87 (d A) m (by simpa using hmn.le)
+  obtain ⟨hTex,hdev⟩ := q70 hq hn hm A hA H hH htop hE
+  obtain ⟨hD,hhigh⟩ := q52 hmpos hmn A H hH htop hTex hE (hcap A hA)
+  have hAT := q16 A hA
+  have hET : q*(n:ℤ)+(m:ℤ)≤E A.transpose := by rwa [q34]
+  obtain ⟨J,hJ,htopJ⟩ := q87 (d A.transpose) m (by simpa using hmn.le)
+  obtain ⟨hTexJ,hdevJ⟩ := q70 hq hn hm A.transpose hAT J hJ htopJ hET
+  obtain ⟨hDJ,hhighJ⟩ := q52 hmpos hmn A.transpose J hJ htopJ hTexJ hET
       (hcap A.transpose hAT)
   have hminrow : ∀ i,q-(b:ℤ)≤d A i := by
     intro i
-    have hi := deficit_point (d A) q i
+    have hi := q30 (d A) q i
     omega
   have hmincol : ∀ j,q-(b:ℤ)≤c A j := by
     intro j
-    have hi := deficit_point (d A.transpose) q j
-    rw [transpose_d] at hi
+    have hi := q30 (d A.transpose) q j
+    rw [q12] at hi
     omega
   by_cases hcolmax : ∀ j,c A j≤q+1
-  · exact near_four_weighted_contradiction (by omega) hn hm hb A hA H hH
+  · exact q7 (by omega) hn hm hb A hA H hH
       (le_of_eq hTex.symm) hdev hE hmincol hcolmax
   · push Not at hcolmax
     have he : ∃ i,d A.transpose i>q+1 := by
       obtain ⟨j,hj⟩ := hcolmax
-      exact ⟨j,by rwa [transpose_d]⟩
+      exact ⟨j,by rwa [q12]⟩
     have hcolmin : ∀ j,q≤c A j := by
       intro j
       have := hhighJ he j
-      rwa [transpose_d] at this
-    have hrowmax := local_forces_degree_cap (by omega) hn A hA hcolmin
-    exact near_four_weighted_contradiction (by omega) hn hm hb A.transpose hAT J hJ
+      rwa [q12] at this
+    have hrowmax := q48 (by omega) hn A hA hcolmin
+    exact q7 (by omega) hn hm hb A.transpose hAT J hJ
       (le_of_eq hTexJ.symm) hdevJ hET
-      (fun i => by rw [transpose_c]; exact hminrow i)
-      (fun i => by rw [transpose_c]; exact hrowmax i)
+      (fun i => by rw [q24]; exact hminrow i)
+      (fun i => by rw [q24]; exact hrowmax i)
 
-theorem four_deletion_polynomial_ge_seven {n m : ℕ} {q : ℤ}
+theorem q18 {n m : ℕ} {q : ℤ}
     (hq : 7≤q)
     (hn : (n:ℤ)=q*q+q-3)
     (hm : (m:ℤ)=q*q-3*q+3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
     E A≤q^3+2*q^2-6*q+2 := by
-  have h := four_deletion_upper_ge_seven hq hn hm A hA
+  have h := q31 hq hn hm A hA
   rw [hn,hm] at h
   convert h using 1 <;> ring
 
@@ -901,7 +901,7 @@ def z {K : Type*} [Zero K] [One K] : Pt K → K
 def dot {K : Type*} [Field K] (u v : Pt K) : K :=
   x u * x v + y u * y v + z u * z v
 
-theorem eq_of_minors {K : Type*} [Field K] (u v : Pt K)
+theorem q40 {K : Type*} [Field K] (u v : Pt K)
     (hxy : x u * y v - y u * x v = 0)
     (hxz : x u * z v - z u * x v = 0)
     (hyz : y u * z v - z u * y v = 0) : u = v := by
@@ -912,7 +912,7 @@ theorem eq_of_minors {K : Type*} [Field K] (u v : Pt K)
   all_goals try constructor
   all_goals try first | exact (sub_eq_zero.mp hxy).symm | exact (sub_eq_zero.mp hxz).symm | exact (sub_eq_zero.mp hyz).symm
 
-private theorem annihilate_minors {K : Type*} [Field K]
+private theorem q25 {K : Type*} [Field K]
     (a b c d e f r s t R S T : K)
     (h1 : a*r+b*s+c*t = 0) (h2 : d*r+e*s+f*t = 0)
     (h3 : a*R+b*S+c*T = 0) (h4 : d*R+e*S+f*T = 0)
@@ -931,32 +931,32 @@ private theorem annihilate_minors {K : Type*} [Field K]
   exact ⟨(mul_eq_zero.mp hRS).resolve_left hD,
     (mul_eq_zero.mp hRT).resolve_left hD, (mul_eq_zero.mp hST).resolve_left hD⟩
 
-theorem unique_common_neighbor {K : Type*} [Field K] (u v w z' : Pt K)
+theorem q56 {K : Type*} [Field K] (u v w z' : Pt K)
     (huv : u ≠ v) (h1 : dot u w = 0) (h2 : dot v w = 0)
     (h3 : dot u z' = 0) (h4 : dot v z' = 0) : w = z' := by
   unfold dot at h1 h2 h3 h4
   by_cases hxy : x u * y v - y u * x v = 0
   · by_cases hxz : x u * z v - z u * x v = 0
     · have hyz : y u * z v - z u * y v ≠ 0 :=
-        fun h => huv (eq_of_minors u v hxy hxz h)
-      have h := annihilate_minors (y u) (z u) (x u) (y v) (z v) (x v)
+        fun h => huv (q40 u v hxy hxz h)
+      have h := q25 (y u) (z u) (x u) (y v) (z v) (x v)
         (y w) (z w) (x w) (y z') (z z') (x z')
         (by linear_combination h1) (by linear_combination h2)
         (by linear_combination h3) (by linear_combination h4) hyz
-      exact eq_of_minors w z' (by linear_combination -h.2.1)
+      exact q40 w z' (by linear_combination -h.2.1)
         (by linear_combination -h.2.2) h.1
-    · have h := annihilate_minors (x u) (z u) (y u) (x v) (z v) (y v)
+    · have h := q25 (x u) (z u) (y u) (x v) (z v) (y v)
         (x w) (z w) (y w) (x z') (z z') (y z')
         (by linear_combination h1) (by linear_combination h2)
         (by linear_combination h3) (by linear_combination h4) hxz
-      exact eq_of_minors w z' h.2.1 h.1 (by linear_combination -h.2.2)
-  · have h := annihilate_minors (x u) (y u) (z u) (x v) (y v) (z v)
+      exact q40 w z' h.2.1 h.1 (by linear_combination -h.2.2)
+  · have h := q25 (x u) (y u) (z u) (x v) (y v) (z v)
       (x w) (y w) (z w) (x z') (y z') (z z') h1 h2 h3 h4 hxy
-    exact eq_of_minors w z' h.1 h.2.1 h.2.2
+    exact q40 w z' h.1 h.2.1 h.2.2
 
 
 variable {K : Type*} [Field K] [Fintype K]
-private theorem card_param {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+private theorem q80 {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     (p : β → Prop) [DecidablePred p] (f : α → β) (hinj : Function.Injective f)
     (h : ∀ b : β, p b ↔ ∃ a : α, f a = b) :
     (Finset.univ.filter p).card = Fintype.card α := by
@@ -965,7 +965,7 @@ private theorem card_param {α β : Type*} [Fintype α] [Fintype β] [DecidableE
     simp [h]
   rw [hh, Finset.card_image_of_injective _ hinj, Finset.card_univ]
 
-private theorem linear_eq_iff {a b c : K} (hc : c ≠ 0) :
+private theorem q49 {a b c : K} (hc : c ≠ 0) :
     a + c * b = 0 ↔ b = -a / c := by
   rw [eq_div_iff hc, mul_comm b c]
   constructor
@@ -977,7 +977,7 @@ private theorem linear_eq_iff {a b c : K} (hc : c ≠ 0) :
     rw [h, add_neg_cancel]
 
 set_option maxHeartbeats 1000000 in
-theorem card_projective_line [DecidableEq K] (A B C : K)
+theorem q62 [DecidableEq K] (A B C : K)
     (h : A ≠ 0 ∨ B ≠ 0 ∨ C ≠ 0) :
     (Finset.univ.filter fun v : Pt K => A * x v + B * y v + C * z v = 0).card =
       Fintype.card K + 1 := by
@@ -994,7 +994,7 @@ theorem card_projective_line [DecidableEq K] (A B C : K)
         intro a b hab
         exact Sum.inr.inj hab
       rw [← Fintype.card_option]
-      apply card_param _ f hi
+      apply q80 _ f hi
       intro v
       cases v with
       | inl p => simp [x, y, hA, hB, hC, f]
@@ -1006,12 +1006,12 @@ theorem card_projective_line [DecidableEq K] (A B C : K)
         intro a b hab
         cases a <;> cases b <;> simpa [f] using hab
       rw [← Fintype.card_option]
-      apply card_param _ f hi
+      apply q80 _ f hi
       intro v
       cases v with
       | inl p =>
           rcases p with ⟨s, t⟩
-          simp only [x, y, z, mul_one, hC, zero_mul, add_zero, linear_eq_iff hB]
+          simp only [x, y, z, mul_one, hC, zero_mul, add_zero, q49 hB]
           constructor
           · intro hs
             exact ⟨some t, by simp [f, hs]⟩
@@ -1038,12 +1038,12 @@ theorem card_projective_line [DecidableEq K] (A B C : K)
       cases a <;> cases b <;> simp [f] at hab ⊢
       first | exact hab.1 | exact hab
     rw [← Fintype.card_option]
-    apply card_param _ f hi
+    apply q80 _ f hi
     intro v
     cases v with
     | inl p =>
         rcases p with ⟨s, t⟩
-        simp only [x, y, z, mul_one, linear_eq_iff hC]
+        simp only [x, y, z, mul_one, q49 hC]
         constructor
         · intro ht
           exact ⟨some s, by simp [f, ht]⟩
@@ -1058,7 +1058,7 @@ theorem card_projective_line [DecidableEq K] (A B C : K)
             intro o
             cases o <;> simp [f]
         | some t =>
-            simp only [x, y, z, mul_zero, mul_one, zero_add, linear_eq_iff hC]
+            simp only [x, y, z, mul_zero, mul_one, zero_add, q49 hC]
             constructor
             · intro ht
               exact ⟨none, by simp [f, ht]⟩
@@ -1066,9 +1066,9 @@ theorem card_projective_line [DecidableEq K] (A B C : K)
               cases o <;> simp [f] at ho
               exact ho.symm
 
-theorem card_neighbors [DecidableEq K] (u : Pt K) :
+theorem q91 [DecidableEq K] (u : Pt K) :
     (Finset.univ.filter fun v : Pt K => dot u v = 0).card = Fintype.card K + 1 := by
-  apply card_projective_line
+  apply q62
   cases u with
   | inl p => simp [x]
   | inr o => cases o <;> simp [x, y, z]
@@ -1080,30 +1080,30 @@ end ProjectiveBoard
 namespace ProjectiveBoard
 open RectFreeCounting
 
-def dotNeg {K : Type*} [Field K] (u v : Pt K) : K :=
+def q19 {K : Type*} [Field K] (u v : Pt K) : K :=
   x u * x v - y u * y v + z u * z v
 
-def flipY {K : Type*} [Field K] : Pt K → Pt K
+def q75 {K : Type*} [Field K] : Pt K → Pt K
   | .inl (a,b) => .inl (-a,b)
   | .inr (some t) => .inr (some (-t))
   | .inr none => .inr none
 
-theorem flipY_inj {K : Type*} [Field K] : Function.Injective (flipY (K := K)) := by
-  have hinv (u : Pt K) : flipY (flipY u) = u := by
-    rcases u with ⟨a,b⟩ | (_ | a) <;> simp [flipY]
+theorem q102 {K : Type*} [Field K] : Function.Injective (q75 (K := K)) := by
+  have hinv (u : Pt K) : q75 (q75 u) = u := by
+    rcases u with ⟨a,b⟩ | (_ | a) <;> simp [q75]
   intro a b h
   rw [← hinv a, ← hinv b, h]
 
-theorem signed_zero {K : Type*} [Field K] (u v : Pt K) :
-    dotNeg u v = 0 ↔ dot (flipY u) v = 0 := by
+theorem q35 {K : Type*} [Field K] (u v : Pt K) :
+    q19 u v = 0 ↔ dot (q75 u) v = 0 := by
   rcases u with ⟨a,b⟩ | (_ | a)
-  · simp [dotNeg, dot, flipY, x,y,z, neg_mul, sub_eq_add_neg]
-  · simp [dotNeg, dot, flipY, x,y,z]
-  · simp only [dotNeg,dot,flipY,x,y,z,zero_mul,one_mul,zero_add,zero_sub,neg_mul]
+  · simp [q19, dot, q75, x,y,z, neg_mul, sub_eq_add_neg]
+  · simp [q19, dot, q75, x,y,z]
+  · simp only [q19,dot,q75,x,y,z,zero_mul,one_mul,zero_add,zero_sub,neg_mul]
     constructor <;> intro h <;> linear_combination -h
 
-theorem signed_symm {K : Type*} [Field K] (u v : Pt K) : dotNeg u v = dotNeg v u := by
-  unfold dotNeg
+theorem q88 {K : Type*} [Field K] (u v : Pt K) : q19 u v = q19 v u := by
+  unfold q19
   ring
 
 
@@ -1111,30 +1111,30 @@ open RectangleResearch Finset
 
 noncomputable def si {K : Type*} [Field K] (u v : Pt K) : ℤ := by
   classical
-  exact if dotNeg u v=0 then 1 else 0
+  exact if q19 u v=0 then 1 else 0
 
-theorem si_symm {K : Type*} [Field K] (u v : Pt K) : si u v = si v u := by
+theorem q107 {K : Type*} [Field K] (u v : Pt K) : si u v = si v u := by
   unfold si
-  rw [signed_symm u v]
+  rw [q88 u v]
 
-theorem si_row_sum {K : Type*} [Field K] [Fintype K] (u : Pt K) :
+theorem q98 {K : Type*} [Field K] [Fintype K] (u : Pt K) :
     (∑ v,si u v) = (Fintype.card K:ℤ)+1 := by
   classical
-  have h : (univ.filter fun v : Pt K => dotNeg u v = 0) =
-      univ.filter (fun v : Pt K => dot (flipY u) v = 0) := by
+  have h : (univ.filter fun v : Pt K => q19 u v = 0) =
+      univ.filter (fun v : Pt K => dot (q75 u) v = 0) := by
     ext v
-    simp [signed_zero]
-  have hcount : (univ.filter fun v : Pt K => dotNeg u v = 0).card = Fintype.card K+1 := by
+    simp [q35]
+  have hcount : (univ.filter fun v : Pt K => q19 u v = 0).card = Fintype.card K+1 := by
     rw [h]
-    exact card_neighbors (flipY u)
+    exact q91 (q75 u)
   have hc := congrArg (fun x : ℕ => (x:ℤ)) hcount
   rw [card_eq_sum_ones,Nat.cast_sum,Nat.cast_add,Nat.cast_one,sum_filter] at hc
   convert hc using 1
   apply sum_congr rfl
   intro v _
-  by_cases ht : dotNeg u v=0 <;> simp [si,ht]
+  by_cases ht : q19 u v=0 <;> simp [si,ht]
 
-theorem principal_count {α : Type*} [Fintype α] [DecidableEq α]
+theorem q89 {α : Type*} [Fintype α] [DecidableEq α]
     (f : α → α → ℤ) (h : ∀ i j,f i j=f j i) (r : ℤ)
     (hreg : ∀ i,∑ j,f i j=r)
     (D : Finset α) :
@@ -1161,15 +1161,15 @@ theorem principal_count {α : Type*} [Fintype α] [DecidableEq α]
     intro j _
     exact h j i
   simp_rw [hreg,sum_const,nsmul_eq_mul] at h1 h2
-  have hc : (S.card:ℤ) = (Fintype.card α:ℤ)-(D.card:ℤ) := compl_card D
+  have hc : (S.card:ℤ) = (Fintype.card α:ℤ)-(D.card:ℤ) := q92 D
   change (∑ i ∈ S,∑ j ∈ S,f i j)=_
   rw [hc] at h1
   linarith
 
-theorem principal_projective {K : Type*} [Field K] [Fintype K]
+theorem q11 {K : Type*} [Field K] [Fintype K]
     (D : Finset (Pt K)) (n : ℕ)
     (hn : n=Fintype.card K*Fintype.card K+Fintype.card K+1-D.card) :
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
+    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ q1 B ∧
       E B =
       ((Fintype.card K:ℤ)*(Fintype.card K:ℤ)+(Fintype.card K:ℤ)+1)*
         ((Fintype.card K:ℤ)+1) -
@@ -1183,42 +1183,42 @@ theorem principal_projective {K : Type*} [Field K] [Fintype K]
     unfold S
     rw [card_sdiff_of_subset (subset_univ _),card_univ,hP,hn]
   let e : Fin n ≃ ↥S := (Fintype.equivFinOfCardEq hc).symm
-  let B : Matrix (Fin n) (Fin n) Bool := fun i j => decide (dotNeg (e i).val (e j).val=0)
+  let B : Matrix (Fin n) (Fin n) Bool := fun i j => decide (q19 (e i).val (e j).val=0)
   refine ⟨B,?_,?_,?_⟩
   · apply Matrix.IsSymm.ext
     intro i j
-    change decide (dotNeg (e j).val (e i).val=0)=decide (dotNeg (e i).val (e j).val=0)
-    rw [signed_symm (e j).val (e i).val]
+    change decide (q19 (e j).val (e i).val=0)=decide (q19 (e i).val (e j).val=0)
+    rw [q88 (e j).val (e i).val]
   · intro i i' j j' hii hjj hr
     have heinj : Function.Injective (fun i => (e i).val) :=
       fun _ _ he => e.injective (Subtype.ext he)
-    have hp : flipY (e i).val ≠ flipY (e i').val :=
-      fun h => hii (heinj (flipY_inj h))
-    have hw := unique_common_neighbor (flipY (e i).val) (flipY (e i').val)
+    have hp : q75 (e i).val ≠ q75 (e i').val :=
+      fun h => hii (heinj (q102 h))
+    have hw := q56 (q75 (e i).val) (q75 (e i').val)
         (e j).val (e j').val hp
-        ((signed_zero _ _).mp (of_decide_eq_true hr.1))
-        ((signed_zero _ _).mp (of_decide_eq_true hr.2.2.1))
-        ((signed_zero _ _).mp (of_decide_eq_true hr.2.1))
-        ((signed_zero _ _).mp (of_decide_eq_true hr.2.2.2))
+        ((q35 _ _).mp (of_decide_eq_true hr.1))
+        ((q35 _ _).mp (of_decide_eq_true hr.2.2.1))
+        ((q35 _ _).mp (of_decide_eq_true hr.2.1))
+        ((q35 _ _).mp (of_decide_eq_true hr.2.2.2))
     exact hjj (heinj hw)
-  · rw [←E_rows B]
-    simp_rw [d_sum]
+  · rw [←q51 B]
+    simp_rw [q94]
     have heq (i j : Fin n) : w B i j = si (e i).val (e j).val := by
       unfold w si
-      change (if decide (dotNeg (e i).val (e j).val=0)=true then (1:ℤ) else 0) = _
+      change (if decide (q19 (e i).val (e j).val=0)=true then (1:ℤ) else 0) = _
       simp
     simp_rw [heq]
     have hi (u : ↥S) : (∑ j : Fin n,si u.val (e j).val)=∑ j ∈ S,si u.val j := by
       rw [Equiv.sum_comp e (fun v : ↥S => si u.val v.val),sum_coe_sort]
     simp_rw [hi]
     rw [Equiv.sum_comp e (fun u : ↥S => ∑ j ∈ S,si u.val j),sum_coe_sort S (fun i => ∑ j ∈ S,si i j)]
-    have hcount := principal_count (fun u v : Pt K => si u v)
-      si_symm ((Fintype.card K:ℤ)+1) si_row_sum D
+    have hcount := q89 (fun u v : Pt K => si u v)
+      q107 ((Fintype.card K:ℤ)+1) q98 D
     rw [hP] at hcount
     push_cast at hcount
     exact hcount
 
-theorem four_deleted_points {K : Type*} [Field K] [Fintype K] :
+theorem q72 {K : Type*} [Field K] [Fintype K] :
     ∃ D : Finset (Pt K), D.card=4 ∧ (∑ i ∈ D,∑ j ∈ D,si i j)=9 := by
   classical
   let p1 : Pt K := .inl (0,0)
@@ -1231,20 +1231,20 @@ theorem four_deleted_points {K : Type*} [Field K] [Fintype K] :
   have h1234 : p1 ∉ ({p2,p3,p4} : Finset (Pt K)) := by simp [p1,p2,p3,p4]
   refine ⟨D,?_,?_⟩
   · simp [D,card_insert_of_notMem h1234,card_insert_of_notMem h234,card_insert_of_notMem h34]
-  · simp [D,sum_insert h1234,sum_insert h234,sum_insert h34,si,dotNeg,x,y,z,p1,p2,p3,p4]
+  · simp [D,sum_insert h1234,sum_insert h234,sum_insert h34,si,q19,x,y,z,p1,p2,p3,p4]
 
 /-- The symmetric lower bound at four below a projective-plane order. -/
-theorem four_deletion_lower (K : Type*) [Field K] [Fintype K] :
+theorem q73 (K : Type*) [Field K] [Fintype K] :
     let q := Fintype.card K
     let n := q*q+q-3
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
+    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ q1 B ∧
        E B=(q:ℤ)^3+2*(q:ℤ)^2-6*(q:ℤ)+2 := by
   let q := Fintype.card K
   let n := q*q+q-3
   have hq : 2≤q := Fintype.one_lt_card
-  obtain ⟨D,hD,h9⟩ := four_deleted_points (K := K)
+  obtain ⟨D,hD,h9⟩ := q72 (K := K)
   have hn : n=q*q+q+1-D.card := by rw [hD]; dsimp [n]; omega
-  obtain ⟨B,hs,hf,hE⟩ := principal_projective D n hn
+  obtain ⟨B,hs,hf,hE⟩ := q11 D n hn
   refine ⟨B,hs,hf,?_⟩
   rw [hE,hD,h9]
   simp only [Nat.cast_ofNat]
@@ -1256,8 +1256,8 @@ namespace RectangleResearch
 open RectFreeCounting Finset
 
 /-- For a top set near its lower target, all selected rows have degree at least q,
-and the total deficit below q comes from unselected rows. -/
-theorem relaxed_profile {n m b : ℕ} {q u : ℤ}
+and the total q5 below q comes from unselected rows. -/
+theorem q59 {n m b : ℕ} {q u : ℤ}
     (hu : 0≤u) (hmu : u<(m:ℤ)) (hlu : u<(n:ℤ)-(m:ℤ))
     (A : Matrix (Fin n) (Fin n) Bool)
     (H : Finset (Fin n)) (hc : H.card=m)
@@ -1269,17 +1269,17 @@ theorem relaxed_profile {n m b : ℕ} {q u : ℤ}
     let k := (R.filter fun i => q<d A i).card
     (∀ i∈H,q≤d A i) ∧ (∀ j∈R,d A j≤q+1) ∧
     k≤b ∧ (0<k → ∀ i∈H,q+1≤d A i) ∧
-    deficit (d A) q≤(∑ i∈H,d A i)-(q+1)*(m:ℤ)+(k:ℤ) := by
+    q5 (d A) q≤(∑ i∈H,d A i)-(q+1)*(m:ℤ)+(k:ℤ) := by
   classical
   let R := (univ : Finset (Fin n)) \ H
   let K := R.filter fun i => q<d A i
   let k := K.card
   change (∀ i∈H,q≤d A i) ∧ (∀ j∈R,d A j≤q+1) ∧
     k≤b ∧ (0<k → ∀ i∈H,q+1≤d A i) ∧
-    deficit (d A) q≤(∑ i∈H,d A i)-(q+1)*(m:ℤ)+(k:ℤ)
-  have hcardR : (R.card:ℤ)=(n:ℤ)-(m:ℤ) := by rw [compl_card_fin H,hc]
+    q5 (d A) q≤(∑ i∈H,d A i)-(q+1)*(m:ℤ)+(k:ℤ)
+  have hcardR : (R.card:ℤ)=(n:ℤ)-(m:ℤ) := by rw [q42 H,hc]
   have hsplit : (∑ j∈R,d A j)+(∑ i∈H,d A i)=E A := by
-    rw [←E_rows]
+    rw [←q51]
     exact sum_sdiff (subset_univ H)
   have hRestLow : q*((n:ℤ)-(m:ℤ))-u≤∑ j∈R,d A j := by linarith
   have htopmin : ∀ i∈H,q≤d A i := by
@@ -1328,8 +1328,8 @@ theorem relaxed_profile {n m b : ℕ} {q u : ℤ}
       rw [card_union_of_disjoint hdis,hc] at hh
       change m+k≤_ at hh
       omega
-  have hsumD : deficit (d A) q=∑ j∈R,max (q-d A j) 0 := by
-    unfold deficit
+  have hsumD : q5 (d A) q=∑ j∈R,max (q-d A j) 0 := by
+    unfold q5
     have hd := sum_sdiff (subset_univ H) (f := fun j=>max (q-d A j) 0)
     have hz : (∑ j∈H,max (q-d A j) 0)=0 := by
       apply sum_eq_zero
@@ -1341,7 +1341,7 @@ theorem relaxed_profile {n m b : ℕ} {q u : ℤ}
     unfold k K
     rw [card_eq_sum_ones,Nat.cast_sum,sum_filter]
     simp
-  have hRestId : (∑ j∈R,d A j)=q*((n:ℤ)-(m:ℤ))+(k:ℤ)-deficit (d A) q := by
+  have hRestId : (∑ j∈R,d A j)=q*((n:ℤ)-(m:ℤ))+(k:ℤ)-q5 (d A) q := by
     calc
       (∑ j∈R,d A j)=∑ j∈R,(q+(if q<d A j then (1:ℤ) else 0)-max (q-d A j) 0) := by
         apply sum_congr rfl
@@ -1357,8 +1357,8 @@ theorem relaxed_profile {n m b : ℕ} {q u : ℤ}
         ring
   exact ⟨htopmin,hRestMax,hkcap,hK,by linarith⟩
 
-theorem local_deficit_neighbor {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
-    (hA : rectangleFree A) (q : ℤ) (i : Fin n) :
+theorem q23 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
+    (hA : q1 A) (q : ℤ) (i : Fin n) :
     d A i*(q-1)-(∑ j,w A i j*max (q-c A j) 0)≤(n:ℤ)-1 := by
   have hpoint (j : Fin n) :
       w A i j*(q-1)-w A i j*max (q-c A j) 0≤w A i j*(c A j-1) := by
@@ -1368,23 +1368,23 @@ theorem local_deficit_neighbor {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
       linarith
     · simp [w,hj]
   have h := sum_le_sum (fun j (_ : j∈(univ : Finset (Fin n))) => hpoint j)
-  rw [sum_sub_distrib,←sum_mul,←d_sum] at h
-  exact h.trans (local_int A hA i)
+  rw [sum_sub_distrib,←sum_mul,←q94] at h
+  exact h.trans (q86 A hA i)
 
-theorem local_deficit_total {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
-    (hA : rectangleFree A) (q : ℤ) (i : Fin n) :
-    d A i*(q-1)-deficit (c A) q≤(n:ℤ)-1 := by
-  have hp : (∑ j,w A i j*max (q-c A j) 0)≤deficit (c A) q := by
-    unfold deficit
+theorem q36 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
+    (hA : q1 A) (q : ℤ) (i : Fin n) :
+    d A i*(q-1)-q5 (c A) q≤(n:ℤ)-1 := by
+  have hp : (∑ j,w A i j*max (q-c A j) 0)≤q5 (c A) q := by
+    unfold q5
     apply sum_le_sum
     intro j _
     by_cases hj : A i j=true <;> simp [w,hj]
-  linarith [local_deficit_neighbor A hA q i]
+  linarith [q23 A hA q i]
 
-theorem large_count_deficit {n : ℕ} {q : ℤ} (hq : 1≤q)
+theorem q74 {n : ℕ} {q : ℤ} (hq : 1≤q)
     (hn : (n:ℤ)=q*q+q-3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
-    2*((univ.filter fun i => q+1<d A i).card:ℤ)≤(q-1)*deficit (c A) q := by
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
+    2*((univ.filter fun i => q+1<d A i).card:ℤ)≤(q-1)*q5 (c A) q := by
   classical
   let L := (univ : Finset (Fin n)).filter fun i => q+1<d A i
   let δ (j : Fin n) := max (q-c A j) 0
@@ -1392,7 +1392,7 @@ theorem large_count_deficit {n : ℕ} {q : ℤ} (hq : 1≤q)
   have hlocal (i : Fin n) (hi : i∈L) : 2≤∑ j,w A i j*δ j := by
     have hd : q+2≤d A i := by have := (mem_filter.mp hi).2; omega
     have hp := mul_le_mul_of_nonneg_right hd (show 0≤q-1 by omega)
-    have h := local_deficit_neighbor A hA q i
+    have h := q23 A hA q i
     change d A i*(q-1)-(∑ j,w A i j*δ j)≤(n:ℤ)-1 at h
     rw [hn] at h
     have heq : (q+2)*(q-1)=q*q+q-2 := by ring
@@ -1402,14 +1402,14 @@ theorem large_count_deficit {n : ℕ} {q : ℤ} (hq : 1≤q)
       _=∑ _i∈L,(2:ℤ) := by rw [sum_const,nsmul_eq_mul]; ring
       _≤_ := sum_le_sum hlocal
   rw [sum_comm (s:=L)] at hlo
-  simp_rw [←sum_mul,←a_sum] at hlo
+  simp_rw [←sum_mul,←q101] at hlo
   have hsub (j : Fin n) : a A L j≤c A j := by
-    rw [a_sum,c_sum]
+    rw [q101,q104]
     apply sum_le_sum_of_subset_of_nonneg (subset_univ _)
     intro i _ _
     by_cases h : A i j=true <;> simp [w,h]
-  have hup : (∑ j,a A L j*δ j)≤(q-1)*deficit (c A) q := by
-    unfold deficit
+  have hup : (∑ j,a A L j*δ j)≤(q-1)*q5 (c A) q := by
+    unfold q5
     rw [mul_sum]
     apply sum_le_sum
     intro j _
@@ -1422,44 +1422,44 @@ theorem large_count_deficit {n : ℕ} {q : ℤ} (hq : 1≤q)
       exact mul_le_mul_of_nonneg_right ((hsub j).trans hmin) (hδ j)
   exact hlo.trans hup
 
-theorem large_degree_cap {n : ℕ} {q : ℤ}
+theorem q85 {n : ℕ} {q : ℤ}
     (hq : 4≤q) (hn : (n:ℤ)=q*q+q-3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
-    (hD : deficit (c A) q≤3) :
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
+    (hD : q5 (c A) q≤3) :
     ∀ i,d A i≤q+2 := by
   intro i
   by_contra! hbad
-  have hb := local_deficit_total A hA q i
+  have hb := q36 A hA q i
   have hp := mul_le_mul_of_nonneg_right (show q+3≤d A i by omega) (show 0≤q-1 by omega)
   rw [hn] at hb
   have he : (q+3)*(q-1)=q*q+2*q-3 := by ring
   linarith
 
-theorem deficit_forced {n : ℕ} {q : ℤ}
+theorem q71 {n : ℕ} {q : ℤ}
     (hq : 1≤q) (hn : (n:ℤ)=q*q+q-3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (hex : ∃ i,q+1<d A i) :
-    2≤deficit (c A) q := by
+    2≤q5 (c A) q := by
   obtain ⟨i,hi⟩:=hex
   have hp := mul_le_mul_of_nonneg_right (show q+2≤d A i by omega) (show 0≤q-1 by omega)
-  have hb := local_deficit_total A hA q i
+  have hb := q36 A hA q i
   rw [hn] at hb
   have he : (q+2)*(q-1)=q*q+q-2 := by ring
   linarith
 
-theorem deficit_transpose {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (q : ℤ) :
-    deficit (d A.transpose) q=deficit (c A) q := by
-  unfold deficit
-  simp_rw [transpose_d]
+theorem q44 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (q : ℤ) :
+    q5 (d A.transpose) q=q5 (c A) q := by
+  unfold q5
+  simp_rw [q12]
 
-theorem deficit_transpose_col {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (q : ℤ) :
-    deficit (c A.transpose) q=deficit (d A) q := by
-  unfold deficit
-  simp_rw [transpose_c]
+theorem q14 {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) (q : ℤ) :
+    q5 (c A.transpose) q=q5 (d A) q := by
+  unfold q5
+  simp_rw [q24]
 
 /-- If every selected row is already high and their total excess over q+1
 is at most 1, there can be at most one row of degree above q+1. -/
-theorem large_count_one {n m : ℕ} {q : ℤ}
+theorem q90 {n m : ℕ} {q : ℤ}
     (A : Matrix (Fin n) (Fin n) Bool) (H : Finset (Fin n)) (hc : H.card=m)
     (hHI : ∀ i∈H,q+1≤d A i)
     (hOut : ∀ j∈((univ : Finset (Fin n)) \ H),d A j≤q+1)
@@ -1490,13 +1490,13 @@ theorem large_count_one {n m : ℕ} {q : ℤ}
 
 
 
-theorem signed_weight_upper {n m : ℕ} {q D K U : ℤ}
+theorem q37 {n m : ℕ} {q D K U : ℤ}
     (hq : 2≤q) (hDnon : 0≤D)
     (A : Matrix (Fin n) (Fin n) Bool)
     (H : Finset (Fin n))
     (hE : q*(n:ℤ)+(m:ℤ)≤E A)
     (hmax : ∀ j,c A j≤q+2)
-    (hD : deficit (c A) q≤D)
+    (hD : q5 (c A) q≤D)
     (hK : ((univ.filter fun j=>q+1<c A j).card:ℤ)≤K)
     (hU : ∑ j,max (a A H j-(q-3)-1) 0≤U) :
     (∑ j,a A H j*(q+1-c A j))≤(q-2)*((n:ℤ)-(m:ℤ)+K)+(D+1)*U := by
@@ -1520,15 +1520,15 @@ theorem signed_weight_upper {n m : ℕ} {q D K U : ℤ}
     simp_rw [hP]
     rw [sum_add_distrib,hcard]
     unfold W
-    rw [sum_sub_distrib,sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin,E_cols]
+    rw [sum_sub_distrib,sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin,q96]
     linarith
   have hPmax (j : Fin n) : P j≤D+1 := by
-    have hh:=deficit_point (c A) q j
+    have hh:=q30 (c A) q j
     unfold P W
     apply max_le <;> omega
   have hpoint (j : Fin n) :
       a A H j*W j≤(q-2)*P j+(D+1)*δ j := by
-    have h1 := mul_le_mul_of_nonneg_left (le_max_left (W j) 0) (a_nonneg A H j)
+    have h1 := mul_le_mul_of_nonneg_left (le_max_left (W j) 0) (q105 A H j)
     have ha : a A H j≤q-2+δ j := by
       have h := le_max_left (a A H j-(q-3)-1) 0
       unfold δ
@@ -1548,52 +1548,52 @@ theorem signed_weight_upper {n m : ℕ} {q D K U : ℤ}
   change (D+1)*(∑ j,δ j)≤(D+1)*U at h2
   exact hs.trans (add_le_add h1 h2)
 
-theorem small_cap_parameters {n m : ℕ} {q : ℤ}
+theorem q63 {n m : ℕ} {q : ℤ}
     (hq : 4≤q) (hq6 : q≤6)
     (hn : (n:ℤ)=q*q+q-3) (hm : (m:ℤ)=q*q-3*q+3) :
     ∃ (b : ℕ) (u : ℤ),
       (q=4∧b=0∧u=3 ∨ (q=5∨q=6)∧b=1∧u=1) ∧
-      (∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A →
+      (∀ A : Matrix (Fin n) (Fin n) Bool, q1 A →
         (univ.filter fun i=>q<d A i).card≤m+b) := by
   have hcases : q=4∨q=5∨q=6 := by omega
   rcases hcases with he | he | he
   · subst q
     refine ⟨0,3,Or.inl ⟨rfl,rfl,rfl⟩,?_⟩
     intro A hA
-    apply high_cap (k:=2) (by norm_num) A hA
+    apply q46 (k:=2) (by norm_num) A hA
     push_cast
     rw [hn,hm]
     norm_num
   · subst q
     refine ⟨1,1,Or.inr ⟨Or.inl rfl,rfl,rfl⟩,?_⟩
     intro A hA
-    apply high_cap (k:=3) (by norm_num) A hA
+    apply q46 (k:=3) (by norm_num) A hA
     push_cast
     rw [hn,hm]
     norm_num
   · subst q
     refine ⟨1,1,Or.inr ⟨Or.inr rfl,rfl,rfl⟩,?_⟩
     intro A hA
-    apply high_cap (k:=4) (by norm_num) A hA
+    apply q46 (k:=4) (by norm_num) A hA
     push_cast
     rw [hn,hm]
     norm_num
 
-theorem top_four_bounded {n m : ℕ} {q u : ℤ}
+theorem q53 {n m : ℕ} {q u : ℤ}
     (hq : 4≤q) (hu : 0≤u)
     (hu' : 6<2*(q-3)*(u+1))
     (hn : (n:ℤ)=q*q+q-3) (hm : (m:ℤ)=q*q-3*q+3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A)
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A)
     (H : Finset (Fin n)) (hc : H.card=m)
     (htop : ∀ i∈H,∀ j∉H,d A j≤d A i)
     (hE : q*(n:ℤ)+(m:ℤ)≤E A) :
     (q+1)*(m:ℤ)≤(∑ i∈H,d A i) ∧
     (∑ i∈H,d A i)≤(q+1)*(m:ℤ)+u ∧
     (∑ j,(a A H j-(q-3))*(a A H j-(q-3)-1))≤6 := by
-  have hlo := top_weight_lower A H hc htop hE
-  have hb := top_slack_four hn hm A hA H hc
+  have hlo := q29 A H hc htop hE
+  have hb := q27 hn hm A hA H hc
   have hnon : 0≤∑ j,(a A H j-(q-3))*(a A H j-(q-3)-1) :=
-    sum_nonneg fun j _=>int_mul_pred_nonneg _
+    sum_nonneg fun j _=>q4 _
   have hprod := mul_nonneg (show 0≤2*(q-3) by omega)
       (show 0≤(∑ i∈H,d A i)-(q+1)*(m:ℤ) by linarith)
   have hup : (∑ i∈H,d A i)≤(q+1)*(m:ℤ)+u := by
@@ -1603,15 +1603,15 @@ theorem top_four_bounded {n m : ℕ} {q u : ℤ}
     linarith
   exact ⟨hlo,hup,by linarith⟩
 
-theorem four_deletion_small_upper {n m : ℕ} {q : ℤ}
+theorem q43 {n m : ℕ} {q : ℤ}
     (hq : 4≤q) (hq6 : q≤6)
     (hn : (n:ℤ)=q*q+q-3) (hm : (m:ℤ)=q*q-3*q+3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
     E A≤q*(n:ℤ)+(m:ℤ)-1 := by
   classical
   by_contra! hcontra
   have hE : q*(n:ℤ)+(m:ℤ)≤E A := by omega
-  obtain ⟨b,u,hpar,hcap⟩:=small_cap_parameters hq hq6 hn hm
+  obtain ⟨b,u,hpar,hcap⟩:=q63 hq hq6 hn hm
   have hcase : (q=4∧b=0∧u=3) ∨ (q=5∧b=1∧u=1) ∨ (q=6∧b=1∧u=1) := by
     rcases hpar with h | ⟨h,hb,hu⟩
     · exact Or.inl h
@@ -1630,71 +1630,71 @@ theorem four_deletion_small_upper {n m : ℕ} {q : ℤ}
   have hmn : m<n := by omega
   have hb : 3*((b:ℤ)+1)<2*q := by omega
   have hub : u+(b:ℤ)≤3 := by omega
-  have hAT:=transpose_free A hA
-  have hET : q*(n:ℤ)+(m:ℤ)≤E A.transpose := by rwa [transpose_E]
-  obtain ⟨H,hH,htop⟩:=top_set (d A) m (by simpa using hmn.le)
-  obtain ⟨J,hJ,htopJ⟩:=top_set (d A.transpose) m (by simpa using hmn.le)
-  obtain ⟨hTlo,hThi,hdev⟩:=top_four_bounded hq hu hu' hn hm A hA H hH htop hE
-  obtain ⟨hTloJ,hThiJ,hdevJ⟩:=top_four_bounded hq hu hu' hn hm A.transpose hAT J hJ htopJ hET
-  have hNoLarge (X : Matrix (Fin n) (Fin n) Bool) (hX : rectangleFree X)
+  have hAT:=q16 A hA
+  have hET : q*(n:ℤ)+(m:ℤ)≤E A.transpose := by rwa [q34]
+  obtain ⟨H,hH,htop⟩:=q87 (d A) m (by simpa using hmn.le)
+  obtain ⟨J,hJ,htopJ⟩:=q87 (d A.transpose) m (by simpa using hmn.le)
+  obtain ⟨hTlo,hThi,hdev⟩:=q53 hq hu hu' hn hm A hA H hH htop hE
+  obtain ⟨hTloJ,hThiJ,hdevJ⟩:=q53 hq hu hu' hn hm A.transpose hAT J hJ htopJ hET
+  have hNoLarge (X : Matrix (Fin n) (Fin n) Bool) (hX : q1 X)
       (hEX : q*(n:ℤ)+(m:ℤ)≤E X)
       (L : Finset (Fin n)) (hL : L.card=m)
       (hTL : (q+1)*(m:ℤ)≤∑ i∈L,d X i)
       (hdevL : ∑ j,(a X L j-(q-3))*(a X L j-(q-3)-1)≤6)
       (hmax : ∀ j,c X j≤q+1) : False := by
-    have hmaxT : ∀ j,d X.transpose j≤q+1 := by simpa only [transpose_d] using hmax
-    have hcapT := hcap X.transpose (transpose_free X hX)
-    have hdi := deficit_identity (d X.transpose) q hmaxT
-    rw [E_rows,transpose_E,deficit_transpose] at hdi
+    have hmaxT : ∀ j,d X.transpose j≤q+1 := by simpa only [q12] using hmax
+    have hcapT := hcap X.transpose (q16 X hX)
+    have hdi := q17 (d X.transpose) q hmaxT
+    rw [q51,q34,q44] at hdi
     have hcapI : ((univ.filter fun j=>q<d X.transpose j).card:ℤ)≤(m:ℤ)+(b:ℤ) := by exact_mod_cast hcapT
-    have hD : deficit (c X) q≤b := by linarith
+    have hD : q5 (c X) q≤b := by linarith
     have hmin (j : Fin n) : q-(b:ℤ)≤c X j := by
-      have := deficit_point (c X) q j
+      have := q30 (c X) q j
       omega
-    exact near_four_weighted_contradiction (by omega) hn hm hb X hX L hL hTL hdevL hEX hmin hmax
+    exact q7 (by omega) hn hm hb X hX L hL hTL hdevL hEX hmin hmax
   by_cases hcolmax : ∀ j,c A j≤q+1
   · exact hNoLarge A hA hE H hH hTlo hdev hcolmax
   by_cases hrowmax : ∀ i,d A i≤q+1
   · exact hNoLarge A.transpose hAT hET J hJ hTloJ hdevJ
-      (fun i=>by rw [transpose_c]; exact hrowmax i)
+      (fun i=>by rw [q24]; exact hrowmax i)
   push Not at hrowmax hcolmax
-  have hcolmaxT : ∃ j,q+1<d A.transpose j := by simpa only [transpose_d] using hcolmax
-  have hDcolLo := deficit_forced (by omega) hn A hA hrowmax
-  have hDrowLo := deficit_forced (by omega) hn A.transpose hAT hcolmaxT
-  rw [deficit_transpose_col] at hDrowLo
+  have hcolmaxT : ∃ j,q+1<d A.transpose j := by simpa only [q12] using hcolmax
+  have hDcolLo := q71 (by omega) hn A hA hrowmax
+  have hDrowLo := q71 (by omega) hn A.transpose hAT hcolmaxT
+  rw [q14] at hDrowLo
   let R := (univ : Finset (Fin n)) \ H
   let S := (univ : Finset (Fin n)) \ J
   let k := (R.filter fun i=>q<d A i).card
   let kJ := (S.filter fun i=>q<d A.transpose i).card
-  obtain ⟨hminH,hmaxR,hk,hallH,hDrow⟩:=relaxed_profile hu hmul hl A H hH htop hThi hE (hcap A hA)
-  obtain ⟨hminJ,hmaxS,hkJ,hallJ,hDcol⟩:=relaxed_profile hu hmul hl A.transpose J hJ htopJ hThiJ hET
+  obtain ⟨hminH,hmaxR,hk,hallH,hDrow⟩:=q59 hu hmul hl A H hH htop hThi hE (hcap A hA)
+  obtain ⟨hminJ,hmaxS,hkJ,hallJ,hDcol⟩:=q59 hu hmul hl A.transpose J hJ htopJ hThiJ hET
       (hcap A.transpose hAT)
   change k≤b at hk
   change kJ≤b at hkJ
   change 0<kJ→∀ i∈J,q+1≤d A.transpose i at hallJ
-  change deficit (d A) q≤(∑ i∈H,d A i)-(q+1)*(m:ℤ)+(k:ℤ) at hDrow
-  change deficit (d A.transpose) q≤(∑ i∈J,d A.transpose i)-(q+1)*(m:ℤ)+(kJ:ℤ) at hDcol
-  rw [deficit_transpose] at hDcol
+  change q5 (d A) q≤(∑ i∈H,d A i)-(q+1)*(m:ℤ)+(k:ℤ) at hDrow
+  change q5 (d A.transpose) q≤(∑ i∈J,d A.transpose i)-(q+1)*(m:ℤ)+(kJ:ℤ) at hDcol
+  rw [q44] at hDcol
   have hkI : (k:ℤ)≤b := by exact_mod_cast hk
   have hkJI : (kJ:ℤ)≤b := by exact_mod_cast hkJ
-  have hDrowUp : deficit (d A) q≤u+b := by linarith
-  have hDcolUp : deficit (c A) q≤u+b := by linarith
+  have hDrowUp : q5 (d A) q≤u+b := by linarith
+  have hDcolUp : q5 (c A) q≤u+b := by linarith
   have hmaxC : ∀ j,c A j≤q+2 := by
-    have h := large_degree_cap hq hn A.transpose hAT (by rw [deficit_transpose_col]; linarith)
-    simpa only [transpose_d] using h
+    have h := q85 hq hn A.transpose hAT (by rw [q14]; linarith)
+    simpa only [q12] using h
   let t := (∑ i∈H,d A i)-(q+1)*(m:ℤ)
   have htlo : 2-(b:ℤ)≤t := by dsimp [t]; linarith
   have htup : t≤u := by dsimp [t]; linarith
-  have hslack := top_slack_four hn hm A hA H hH
+  have hslack := q27 hn hm A hA H hH
   change 2*(q-3)*t+(∑ j,(a A H j-(q-3))*(a A H j-(q-3)-1))≤6 at hslack
   have hdelta : (∑ j,max (a A H j-(q-3)-1) 0)≤1 := by
     have hcoef : 4≤2*(q-3)*t := by
       rcases hcase with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ <;>
         norm_num at htlo ⊢ <;> omega
     have hsum : (∑ j,(a A H j-(q-3))*(a A H j-(q-3)-1))≤2 := by linarith
-    have h := sum_max_excess (fun j=>a A H j-(q-3)) 2 hsum
+    have h := q69 (fun j=>a A H j-(q-3)) 2 hsum
     omega
-  have hweighted := weighted_bound A hA H q
+  have hweighted := q41 A hA H q
   rw [hH] at hweighted
   have hloEq : q*(∑ i∈H,d A i)-(m:ℤ)*((n:ℤ)-1)=4*(m:ℤ)+q*t := by
     unfold t
@@ -1706,17 +1706,17 @@ theorem four_deletion_small_upper {n m : ℕ} {q : ℤ}
     have hu3 : u=3 := by omega
     have hN : (n:ℤ)=17 := by rw [hn,he]; norm_num
     have hM : (m:ℤ)=7 := by rw [hm,he]; norm_num
-    have hcnt := large_count_deficit (by omega) hn A.transpose hAT
-    rw [deficit_transpose_col] at hcnt
-    simp_rw [transpose_d] at hcnt
+    have hcnt := q74 (by omega) hn A.transpose hAT
+    rw [q14] at hcnt
+    simp_rw [q12] at hcnt
     have hK : ((univ.filter fun j=>q+1<c A j).card:ℤ)≤4 := by
       rw [he] at hcnt
       norm_num at hcnt
-      have hh : deficit (d A) q≤3 := hDrowUp.trans hub
+      have hh : q5 (d A) q≤3 := hDrowUp.trans hub
       rw [he] at hh ⊢
       norm_num at hh ⊢
       omega
-    have hup := signed_weight_upper (by omega) (by norm_num : (0:ℤ)≤3) A H hE
+    have hup := q37 (by omega) (by norm_num : (0:ℤ)≤3) A H hE
         hmaxC (hDcolUp.trans hub) hK hdelta
     rw [he,hN,hM] at hup
     rw [he,hM] at hweighted
@@ -1725,7 +1725,7 @@ theorem four_deletion_small_upper {n m : ℕ} {q : ℤ}
     omega
   · have hb1 : b=1 := by omega
     have hu1 : u=1 := by omega
-    have hDcol2 : deficit (c A) q≤2 := by rw [hb1,hu1] at hDcolUp; simpa using hDcolUp
+    have hDcol2 : q5 (c A) q≤2 := by rw [hb1,hu1] at hDcolUp; simpa using hDcolUp
     have hkjpos : 0<kJ := by
       by_contra! hh
       have hkj0 : kJ=0 := by omega
@@ -1733,10 +1733,10 @@ theorem four_deletion_small_upper {n m : ℕ} {q : ℤ}
       rw [hu1] at hThiJ
       norm_num at hDcol
       linarith
-    have hKnat := large_count_one A.transpose J hJ (hallJ hkjpos) hmaxS (by simpa [hu1] using hThiJ)
-    simp_rw [transpose_d] at hKnat
+    have hKnat := q90 A.transpose J hJ (hallJ hkjpos) hmaxS (by simpa [hu1] using hThiJ)
+    simp_rw [q12] at hKnat
     have hK : ((univ.filter fun j=>q+1<c A j).card:ℤ)≤1 := by exact_mod_cast hKnat
-    have hup := signed_weight_upper (by omega) (by norm_num : (0:ℤ)≤2) A H hE hmaxC hDcol2 hK hdelta
+    have hup := q37 (by omega) (by norm_num : (0:ℤ)≤2) A H hE hmaxC hDcol2 hK hdelta
     have ht : 1≤t := by rw [hb1] at htlo; simpa using htlo
     have h56 : q=5∨q=6 := by omega
     rcases h56 with he5 | he6
@@ -1755,15 +1755,15 @@ theorem four_deletion_small_upper {n m : ℕ} {q : ℤ}
 
 
 
-theorem nine_profiles (A : Matrix (Fin 9) (Fin 9) Bool) (hA : rectangleFree A)
+theorem q76 (A : Matrix (Fin 9) (Fin 9) Bool) (hA : q1 A)
     (hE : 30≤E A) : (∀ j,c A j=3∨c A j=4) ∧ E A=30 := by
-  have h := deviation_bound A hA univ 3
+  have h := q13 A hA univ 3
   change 2*3*(∑ i,d A i)-(9:ℤ)*3*(3+1)+
       (∑ j,(c A j-3)*(c A j-3-1))≤
       ((univ : Finset (Fin 9)).card:ℤ)*(((univ : Finset (Fin 9)).card:ℤ)-1) at h
-  rw [E_rows,card_univ,Fintype.card_fin] at h
+  rw [q51,card_univ,Fintype.card_fin] at h
   norm_num at h
-  have hnon (j : Fin 9) : 0≤(c A j-3)*(c A j-3-1) := int_mul_pred_nonneg _
+  have hnon (j : Fin 9) : 0≤(c A j-3)*(c A j-3-1) := q4 _
   have hsum : 0≤∑ j,(c A j-3)*(c A j-3-1) := sum_nonneg fun j _=>hnon j
   have hzero : (∑ j,(c A j-3)*(c A j-3-1))=0 := by linarith
   have hs := (sum_eq_zero_iff_of_nonneg (fun j _=>hnon j)).mp hzero
@@ -1772,29 +1772,29 @@ theorem nine_profiles (A : Matrix (Fin 9) (Fin 9) Bool) (hA : rectangleFree A)
   have he := hs j (mem_univ j)
   rcases mul_eq_zero.mp he with hh | hh <;> omega
 
-theorem nine_upper (A : Matrix (Fin 9) (Fin 9) Bool) (hA : rectangleFree A) :
+theorem q99 (A : Matrix (Fin 9) (Fin 9) Bool) (hA : q1 A) :
     E A≤29 := by
   classical
   by_contra! hh
   have hE : 30≤E A := by omega
-  obtain ⟨hc,hEeq⟩ := nine_profiles A hA hE
-  have hAT := transpose_free A hA
-  have hET : 30≤E A.transpose := by rwa [transpose_E]
-  obtain ⟨hrow,_⟩ := nine_profiles A.transpose hAT hET
+  obtain ⟨hc,hEeq⟩ := q76 A hA hE
+  have hAT := q16 A hA
+  have hET : 30≤E A.transpose := by rwa [q34]
+  obtain ⟨hrow,_⟩ := q76 A.transpose hAT hET
   have hr (i : Fin 9) : d A i=3∨d A i=4 := by
     have h := hrow i
-    rwa [transpose_c] at h
+    rwa [q24] at h
   let H : Finset (Fin 9) := univ.filter fun i=>3<d A i
   have hmax (i : Fin 9) : d A i≤3+1 := by have := hr i; omega
-  have hD : deficit (d A) 3=0 := by
-    unfold deficit
+  have hD : q5 (d A) 3=0 := by
+    unfold q5
     apply sum_eq_zero
     intro i _
     apply max_eq_right
     have := hr i
     omega
-  have hid := deficit_identity (d A) 3 hmax
-  rw [E_rows,hEeq,hD] at hid
+  have hid := q17 (d A) 3 hmax
+  rw [q51,hEeq,hD] at hid
   change (30:ℤ)=3*(9:ℤ)+(H.card:ℤ)-0 at hid
   have hH : H.card=3 := by omega
   have hT : (∑ i∈H,d A i)=12 := by
@@ -1806,29 +1806,29 @@ theorem nine_upper (A : Matrix (Fin 9) (Fin 9) Bool) (hA : rectangleFree A) :
         have := hr i
         omega
       _=_ := by rw [sum_const,nsmul_eq_mul,hH]; norm_num
-  have hdev := top_slack_four (q:=3) (by norm_num : (9:ℤ)=3*3+3-3)
+  have hdev := q27 (q:=3) (by norm_num : (9:ℤ)=3*3+3-3)
       (by norm_num : (3:ℤ)=3*3-3*3+3) A hA H hH
   norm_num at hdev
-  exact near_four_weighted_contradiction (q:=3) (b:=0) (by norm_num)
+  exact q7 (q:=3) (b:=0) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) A hA H hH
     (by rw [hT]; norm_num) hdev (by norm_num; exact hE)
     (fun j=>by have := hc j; omega) (fun j=>by have := hc j; omega)
 
-theorem three_upper (A : Matrix (Fin 3) (Fin 3) Bool) (hA : rectangleFree A) :
+theorem q95 (A : Matrix (Fin 3) (Fin 3) Bool) (hA : q1 A) :
     E A≤6 := by
   have h := RectFreeCounting.tangent_bound (k:=2) (by decide : 1≤3) A hA
-  change 4*numberOfOnes A≤24 at h
+  change 4*q2 A≤24 at h
   unfold E
   omega
 
-theorem four_deletion_upper_all {n m : ℕ} {q : ℤ}
+theorem q50 {n m : ℕ} {q : ℤ}
     (hq : 2≤q) (hn : (n:ℤ)=q*q+q-3) (hm : (m:ℤ)=q*q-3*q+3)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
     E A≤q^3+2*q^2-6*q+2 := by
   by_cases h7 : 7≤q
-  · exact four_deletion_polynomial_ge_seven h7 hn hm A hA
+  · exact q18 h7 hn hm A hA
   by_cases h4 : 4≤q
-  · have hb := four_deletion_small_upper h4 (by omega) hn hm A hA
+  · have hb := q43 h4 (by omega) hn hm A hA
     rw [hn,hm] at hb
     convert hb using 1 <;> ring
   have hcases : q=2∨q=3 := by omega
@@ -1837,12 +1837,12 @@ theorem four_deletion_upper_all {n m : ℕ} {q : ℤ}
     have hN : n=3 := by norm_num at hn; omega
     subst n
     norm_num
-    exact three_upper A hA
+    exact q95 A hA
   · subst q
     have hN : n=9 := by norm_num at hn; omega
     subst n
     norm_num
-    exact nine_upper A hA
+    exact q99 A hA
 
 end RectangleResearch
 
@@ -1850,12 +1850,12 @@ namespace ProjectiveBoard
 open RectFreeCounting RectangleResearch
 
 /-- The exact Zarankiewicz value and the symmetric extremizer at n=q²+q−3. -/
-theorem four_deletion_exact_finite_field (K : Type*) [Field K] [Fintype K] :
+theorem q21 (K : Type*) [Field K] [Fintype K] :
     let q := Fintype.card K
     let n := q*q+q-3
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
+    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ q1 B ∧
       E B=(q:ℤ)^3+2*(q:ℤ)^2-6*(q:ℤ)+2 ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A → numberOfOnes A ≤ numberOfOnes B := by
+      ∀ A : Matrix (Fin n) (Fin n) Bool, q1 A → q2 A ≤ q2 B := by
   let q := Fintype.card K
   let n := q*q+q-3
   let m := q*q+3-3*q
@@ -1877,10 +1877,10 @@ theorem four_deletion_exact_finite_field (K : Type*) [Field K] [Fintype K] :
     rw [Nat.cast_sub hqm,Nat.cast_add,Nat.cast_mul,Nat.cast_mul]
     norm_num
     ring
-  obtain ⟨B,hs,hf,hE⟩ := four_deletion_lower K
+  obtain ⟨B,hs,hf,hE⟩ := q73 K
   refine ⟨B,hs,hf,hE,?_⟩
   intro A hA
-  have hub := four_deletion_upper_all hqi hn hm A hA
+  have hub := q50 hqi hn hm A hA
   rw [← hE] at hub
   exact Int.ofNat_le.mp hub
 
@@ -1889,44 +1889,44 @@ end ProjectiveBoard
 namespace RectangleResearch
 open RectFreeCounting Finset
 
-theorem peel_from_gap {n m : ℕ} {q k : ℤ} (hk : 0≤k)
+theorem q77 {n m : ℕ} {q k : ℤ} (hk : 0≤k)
     (hmn : m≤n)
     (gap : (m:ℤ)*((m:ℤ)-1)+(n:ℤ)*k*(k+1)<2*k*(q+1)*(m:ℤ))
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
     E A≤q*(n:ℤ)+(m:ℤ)-1 := by
   by_contra! hh
   have hE : q*(n:ℤ)+(m:ℤ)≤E A := by omega
-  obtain ⟨H,hH,htop⟩:=top_set (d A) m (by simpa using hmn)
-  have hlo:=top_weight_lower A H hH htop hE
-  have hdev:=deviation_bound A hA H k
+  obtain ⟨H,hH,htop⟩:=q87 (d A) m (by simpa using hmn)
+  have hlo:=q29 A H hH htop hE
+  have hdev:=q13 A hA H k
   rw [hH] at hdev
   have hp:=mul_le_mul_of_nonneg_left hlo (show 0≤2*k by omega)
   have hnon : 0≤∑ j,(a A H j-k)*(a A H j-k-1) :=
-    sum_nonneg fun j _=>int_mul_pred_nonneg _
+    sum_nonneg fun j _=>q4 _
   linarith
 
-theorem two_deletion_upper {n m : ℕ} {q : ℤ} (hq : 2≤q)
+theorem q78 {n m : ℕ} {q : ℤ} (hq : 2≤q)
     (hn : (n:ℤ)=q*q+q-1) (hm : (m:ℤ)=q*q-q+1)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
     E A≤q^3+2*q^2-2*q := by
   have hgap : (m:ℤ)*((m:ℤ)-1)+(n:ℤ)*(q-1)*(q-1+1)<2*(q-1)*(q+1)*(m:ℤ) := by
     rw [hn,hm]
     have heq : 2*(q-1)*(q+1)*(q*q-q+1) -
         ((q*q-q+1)*(q*q-q+1-1)+(q*q+q-1)*(q-1)*(q-1+1))=2*(q-1) := by ring
     linarith
-  have hb := peel_from_gap (k:=q-1) (by omega) (by omega) hgap A hA
+  have hb := q77 (k:=q-1) (by omega) (by omega) hgap A hA
   rw [hn,hm] at hb
   convert hb using 1 <;> ring
 
-theorem ten_profiles (A : Matrix (Fin 10) (Fin 10) Bool) (hA : rectangleFree A)
+theorem q83 (A : Matrix (Fin 10) (Fin 10) Bool) (hA : q1 A)
     (hE : 35≤E A) : (∀ j,c A j=3∨c A j=4) ∧ E A=35 := by
-  have h:=deviation_bound A hA univ 3
+  have h:=q13 A hA univ 3
   change 2*3*(∑ i,d A i)-(10:ℤ)*3*(3+1)+
       (∑ j,(c A j-3)*(c A j-3-1))≤
       ((univ : Finset (Fin 10)).card:ℤ)*(((univ : Finset (Fin 10)).card:ℤ)-1) at h
-  rw [E_rows,card_univ,Fintype.card_fin] at h
+  rw [q51,card_univ,Fintype.card_fin] at h
   norm_num at h
-  have hnon (j : Fin 10) : 0≤(c A j-3)*(c A j-3-1) := int_mul_pred_nonneg _
+  have hnon (j : Fin 10) : 0≤(c A j-3)*(c A j-3-1) := q4 _
   have hsum : 0≤∑ j,(c A j-3)*(c A j-3-1) := sum_nonneg fun j _=>hnon j
   have hzero : (∑ j,(c A j-3)*(c A j-3-1))=0 := by linarith
   have hs := (sum_eq_zero_iff_of_nonneg (fun j _=>hnon j)).mp hzero
@@ -1935,29 +1935,29 @@ theorem ten_profiles (A : Matrix (Fin 10) (Fin 10) Bool) (hA : rectangleFree A)
   have he:=hs j (mem_univ j)
   rcases mul_eq_zero.mp he with hh | hh <;> omega
 
-theorem ten_upper (A : Matrix (Fin 10) (Fin 10) Bool) (hA : rectangleFree A) :
+theorem q103 (A : Matrix (Fin 10) (Fin 10) Bool) (hA : q1 A) :
     E A≤34 := by
   classical
   by_contra! hh
   have hE : 35≤E A := by omega
-  obtain ⟨hc,hEeq⟩:=ten_profiles A hA hE
-  have hAT:=transpose_free A hA
-  have hET : 35≤E A.transpose := by rwa [transpose_E]
-  obtain ⟨hrow,_⟩:=ten_profiles A.transpose hAT hET
+  obtain ⟨hc,hEeq⟩:=q83 A hA hE
+  have hAT:=q16 A hA
+  have hET : 35≤E A.transpose := by rwa [q34]
+  obtain ⟨hrow,_⟩:=q83 A.transpose hAT hET
   have hr (i : Fin 10) : d A i=3∨d A i=4 := by
     have h:=hrow i
-    rwa [transpose_c] at h
+    rwa [q24] at h
   let H : Finset (Fin 10) := univ.filter fun i=>3<d A i
   have hmax (i : Fin 10) : d A i≤3+1 := by have := hr i; omega
-  have hD : deficit (d A) 3=0 := by
-    unfold deficit
+  have hD : q5 (d A) 3=0 := by
+    unfold q5
     apply sum_eq_zero
     intro i _
     apply max_eq_right
     have := hr i
     omega
-  have hid:=deficit_identity (d A) 3 hmax
-  rw [E_rows,hEeq,hD] at hid
+  have hid:=q17 (d A) 3 hmax
+  rw [q51,hEeq,hD] at hid
   change (35:ℤ)=3*(10:ℤ)+(H.card:ℤ)-0 at hid
   have hH : H.card=5 := by omega
   have hT : (∑ i∈H,d A i)=20 := by
@@ -1973,36 +1973,36 @@ theorem ten_upper (A : Matrix (Fin 10) (Fin 10) Bool) (hA : rectangleFree A) :
   have hW (j : Fin 10) : W j=0∨W j=1 := by unfold W; have:=hc j; omega
   have hsumW : (∑ j,W j)=5 := by
     unfold W
-    rw [sum_sub_distrib,sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin,E_cols,hEeq]
+    rw [sum_sub_distrib,sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin,q96,hEeq]
     norm_num
-  have hWeighted := weighted_bound A hA H 3
+  have hWeighted := q41 A hA H 3
   change 3*(∑ i∈H,d A i)-(H.card:ℤ)*(10-1)≤∑ j,a A H j*W j at hWeighted
   rw [hT,hH] at hWeighted
   norm_num at hWeighted
   have hpoint (j : Fin 10) : 4*(a A H j*W j)-6*W j≤a A H j*(a A H j-1) := by
     rcases hW j with he | he
     · rw [he]
-      simpa using int_mul_pred_nonneg (a A H j)
+      simpa using q4 (a A H j)
     · rw [he]
-      have h:=int_mul_pred_nonneg (a A H j-2)
+      have h:=q4 (a A H j-2)
       linarith [show (a A H j-2)*(a A H j-2-1)=a A H j*(a A H j-1)-4*a A H j+6 by ring]
   have hsum:=sum_le_sum (fun j (_ : j∈(univ : Finset (Fin 10)))=>hpoint j)
   rw [sum_sub_distrib,←mul_sum,←mul_sum,hsumW] at hsum
-  have hPair:=int_pair_bound A hA H
+  have hPair:=q68 A hA H
   rw [hH] at hPair
   norm_num at hPair
   linarith
 
-theorem four_upper (A : Matrix (Fin 4) (Fin 4) Bool) (hA : rectangleFree A) :
+theorem q100 (A : Matrix (Fin 4) (Fin 4) Bool) (hA : q1 A) :
     E A≤9 := by
   have h:=RectFreeCounting.tangent_bound (k:=2) (by decide : 1≤4) A hA
-  change 4*numberOfOnes A≤36 at h
+  change 4*q2 A≤36 at h
   unfold E
   omega
 
-theorem three_deletion_upper {n m : ℕ} {q : ℤ} (hq : 2≤q)
+theorem q64 {n m : ℕ} {q : ℤ} (hq : 2≤q)
     (hn : (n:ℤ)=q*q+q-2) (hm : (m:ℤ)=q*q-2*q+2)
-    (A : Matrix (Fin n) (Fin n) Bool) (hA : rectangleFree A) :
+    (A : Matrix (Fin n) (Fin n) Bool) (hA : q1 A) :
     E A≤q^3+2*q^2-4*q+1 := by
   by_cases hlarge : 4≤q
   · have hgap : (m:ℤ)*((m:ℤ)-1)+(n:ℤ)*(q-2)*(q-2+1)<2*(q-2)*(q+1)*(m:ℤ) := by
@@ -2010,7 +2010,7 @@ theorem three_deletion_upper {n m : ℕ} {q : ℤ} (hq : 2≤q)
       have heq : 2*(q-2)*(q+1)*(q*q-2*q+2)-
           ((q*q-2*q+2)*(q*q-2*q+2-1)+(q*q+q-2)*(q-2)*(q-2+1))=2*(q-3) := by ring
       linarith
-    have hb:=peel_from_gap (k:=q-2) (by omega) (by omega) hgap A hA
+    have hb:=q77 (k:=q-2) (by omega) (by omega) hgap A hA
     rw [hn,hm] at hb
     convert hb using 1 <;> ring
   have hcases : q=2∨q=3 := by omega
@@ -2019,19 +2019,19 @@ theorem three_deletion_upper {n m : ℕ} {q : ℤ} (hq : 2≤q)
     have hN : n=4 := by norm_num at hn; omega
     subst n
     norm_num
-    exact four_upper A hA
+    exact q100 A hA
   · subst q
     have hN : n=10 := by norm_num at hn; omega
     subst n
     norm_num
-    exact ten_upper A hA
+    exact q103 A hA
 
 end RectangleResearch
 
 namespace ProjectiveBoard
 open RectFreeCounting RectangleResearch Finset
 
-theorem two_deleted_points {K : Type*} [Field K] [Fintype K] :
+theorem q79 {K : Type*} [Field K] [Fintype K] :
     ∃ D : Finset (Pt K), D.card=2 ∧ (∑ i∈D,∑ j∈D,si i j)=3 := by
   classical
   let p3 : Pt K := .inr none
@@ -2040,9 +2040,9 @@ theorem two_deleted_points {K : Type*} [Field K] [Fintype K] :
   have h34 : p3 ∉ ({p4} : Finset (Pt K)) := by simp [p3,p4]
   refine ⟨D,?_,?_⟩
   · simp [D,card_insert_of_notMem h34]
-  · simp [D,sum_insert h34,si,dotNeg,x,y,z,p3,p4]
+  · simp [D,sum_insert h34,si,q19,x,y,z,p3,p4]
 
-theorem three_deleted_points {K : Type*} [Field K] [Fintype K] :
+theorem q65 {K : Type*} [Field K] [Fintype K] :
     ∃ D : Finset (Pt K), D.card=3 ∧ (∑ i∈D,∑ j∈D,si i j)=6 := by
   classical
   let p1 : Pt K := .inl (0,0)
@@ -2053,22 +2053,22 @@ theorem three_deleted_points {K : Type*} [Field K] [Fintype K] :
   have h123 : p1 ∉ ({p2,p3} : Finset (Pt K)) := by simp [p1,p2,p3]
   refine ⟨D,?_,?_⟩
   · simp [D,card_insert_of_notMem h123,card_insert_of_notMem h23]
-  · simp [D,sum_insert h123,sum_insert h23,si,dotNeg,x,y,z,p1,p2,p3]
+  · simp [D,sum_insert h123,sum_insert h23,si,q19,x,y,z,p1,p2,p3]
 
-theorem two_deletion_exact_finite_field (K : Type*) [Field K] [Fintype K] :
+theorem q26 (K : Type*) [Field K] [Fintype K] :
     let q:=Fintype.card K
     let n:=q*q+q-1
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
+    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ q1 B ∧
       E B=(q:ℤ)^3+2*(q:ℤ)^2-2*(q:ℤ) ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A→numberOfOnes A≤numberOfOnes B := by
+      ∀ A : Matrix (Fin n) (Fin n) Bool, q1 A→q2 A≤q2 B := by
   let q:=Fintype.card K
   let n:=q*q+q-1
   let m:=q*q+1-q
   have hq : 2≤q := Fintype.one_lt_card
   have hqi : 2≤(q:ℤ) := by exact_mod_cast hq
-  obtain ⟨D,hD,h3⟩:=two_deleted_points (K:=K)
+  obtain ⟨D,hD,h3⟩:=q79 (K:=K)
   have hn' : n=q*q+q+1-D.card := by rw [hD]; dsimp [n]; omega
-  obtain ⟨B,hs,hf,hE⟩:=principal_projective D n hn'
+  obtain ⟨B,hs,hf,hE⟩:=q11 D n hn'
   have hE' : E B=(q:ℤ)^3+2*(q:ℤ)^2-2*(q:ℤ) := by
     rw [hE,hD,h3]
     push_cast
@@ -2084,24 +2084,24 @@ theorem two_deletion_exact_finite_field (K : Type*) [Field K] [Fintype K] :
     rw [Nat.cast_sub (by nlinarith [Nat.mul_le_mul_left q hq] : q≤q*q+1),Nat.cast_add,Nat.cast_mul]
     norm_num
     ring
-  have hb:=two_deletion_upper hqi hn hm A hA
+  have hb:=q78 hqi hn hm A hA
   rw [←hE'] at hb
   exact Int.ofNat_le.mp hb
 
-theorem three_deletion_exact_finite_field (K : Type*) [Field K] [Fintype K] :
+theorem q20 (K : Type*) [Field K] [Fintype K] :
     let q:=Fintype.card K
     let n:=q*q+q-2
-    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
+    ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ q1 B ∧
       E B=(q:ℤ)^3+2*(q:ℤ)^2-4*(q:ℤ)+1 ∧
-      ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A→numberOfOnes A≤numberOfOnes B := by
+      ∀ A : Matrix (Fin n) (Fin n) Bool, q1 A→q2 A≤q2 B := by
   let q:=Fintype.card K
   let n:=q*q+q-2
   let m:=q*q+2-2*q
   have hq : 2≤q := Fintype.one_lt_card
   have hqi : 2≤(q:ℤ) := by exact_mod_cast hq
-  obtain ⟨D,hD,h6⟩:=three_deleted_points (K:=K)
+  obtain ⟨D,hD,h6⟩:=q65 (K:=K)
   have hn' : n=q*q+q+1-D.card := by rw [hD]; dsimp [n]; omega
-  obtain ⟨B,hs,hf,hE⟩:=principal_projective D n hn'
+  obtain ⟨B,hs,hf,hE⟩:=q11 D n hn'
   have hE' : E B=(q:ℤ)^3+2*(q:ℤ)^2-4*(q:ℤ)+1 := by
     rw [hE,hD,h6]
     push_cast
@@ -2117,46 +2117,46 @@ theorem three_deletion_exact_finite_field (K : Type*) [Field K] [Fintype K] :
     rw [Nat.cast_sub (by nlinarith [Nat.mul_le_mul_left q hq] : 2*q≤q*q+2),Nat.cast_add,Nat.cast_mul,Nat.cast_mul]
     norm_num
     ring
-  have hb:=three_deletion_upper hqi hn hm A hA
+  have hb:=q64 hqi hn hm A hA
   rw [←hE'] at hb
   exact Int.ofNat_le.mp hb
 
 
 
-def optimalAt (n : ℕ) : Prop :=
-  ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ rectangleFree B ∧
-    ∀ A : Matrix (Fin n) (Fin n) Bool, rectangleFree A → numberOfOnes A≤numberOfOnes B
+def q28 (n : ℕ) : Prop :=
+  ∃ B : Matrix (Fin n) (Fin n) Bool, B.IsSymm ∧ q1 B ∧
+    ∀ A : Matrix (Fin n) (Fin n) Bool, q1 A → q2 A≤q2 B
 
-theorem zero_deletion_optimal (K : Type*) [Field K] [Fintype K] :
-    optimalAt (Fintype.card K*Fintype.card K+Fintype.card K+1) := by
+theorem q60 (K : Type*) [Field K] [Fintype K] :
+    q28 (Fintype.card K*Fintype.card K+Fintype.card K+1) := by
   let q:=Fintype.card K
   let n:=q*q+q+1
-  obtain ⟨B,hs,hf,hE⟩:=principal_projective (∅ : Finset (Pt K)) n (by simp [n,q])
+  obtain ⟨B,hs,hf,hE⟩:=q11 (∅ : Finset (Pt K)) n (by simp [n,q])
   have hW : E B=(n:ℤ)*((q:ℤ)+1) := by
     rw [hE]
     simp [n,q]
   refine ⟨B,hs,hf,?_⟩
   intro A hA
-  have hb := projective_order_bound (q:=q) (rfl : n=q*q+q+1) A hA
+  have hb := q54 (q:=q) (rfl : n=q*q+q+1) A hA
   have hb' : E A≤(n:ℤ)*((q:ℤ)+1) := by unfold E; exact_mod_cast hb
   rw [←hW] at hb'
   exact Int.ofNat_le.mp hb'
 
-theorem one_deleted_point {K : Type*} [Field K] [Fintype K] :
+theorem q81 {K : Type*} [Field K] [Fintype K] :
     ∃ D : Finset (Pt K), D.card=1 ∧ (∑ i∈D,∑ j∈D,si i j)=1 := by
   classical
   let v : Pt K := .inl (1,0)
   refine ⟨{v},by simp,?_⟩
   rw [sum_singleton,sum_singleton]
-  simp [v,si,dotNeg,x,y,z]
+  simp [v,si,q19,x,y,z]
 
-theorem one_deletion_optimal (K : Type*) [Field K] [Fintype K] :
-    optimalAt (Fintype.card K*Fintype.card K+Fintype.card K) := by
+theorem q66 (K : Type*) [Field K] [Fintype K] :
+    q28 (Fintype.card K*Fintype.card K+Fintype.card K) := by
   let q:=Fintype.card K
   let n:=q*q+q
-  obtain ⟨D,hD,h1⟩:=one_deleted_point (K:=K)
+  obtain ⟨D,hD,h1⟩:=q81 (K:=K)
   have hn : n=q*q+q+1-D.card := by rw [hD]; rfl
-  obtain ⟨B,hs,hf,hE⟩:=principal_projective D n hn
+  obtain ⟨B,hs,hf,hE⟩:=q11 D n hn
   have hW : E B=(q:ℤ)*(q:ℤ)*(q:ℤ)+2*(q:ℤ)*(q:ℤ) := by
     rw [hE,hD,h1]
     push_cast
@@ -2164,53 +2164,53 @@ theorem one_deletion_optimal (K : Type*) [Field K] [Fintype K] :
   refine ⟨B,hs,hf,?_⟩
   intro A hA
   have hq : 0<q := Fintype.card_pos
-  have hb:=projective_minus_one_bound hq (rfl : n=q*q+q) A hA
+  have hb:=q38 hq (rfl : n=q*q+q) A hA
   have hb' : E A≤(q:ℤ)*(q:ℤ)*(q:ℤ)+2*(q:ℤ)*(q:ℤ) := by unfold E; exact_mod_cast hb
   rw [←hW] at hb'
   exact Int.ofNat_le.mp hb'
 
-theorem two_deletion_optimal (K : Type*) [Field K] [Fintype K] :
-    optimalAt (Fintype.card K*Fintype.card K+Fintype.card K-1) := by
-  obtain ⟨B,hs,hf,_,hm⟩:=two_deletion_exact_finite_field K
+theorem q67 (K : Type*) [Field K] [Fintype K] :
+    q28 (Fintype.card K*Fintype.card K+Fintype.card K-1) := by
+  obtain ⟨B,hs,hf,_,hm⟩:=q26 K
   exact ⟨B,hs,hf,hm⟩
 
-theorem three_deletion_optimal (K : Type*) [Field K] [Fintype K] :
-    optimalAt (Fintype.card K*Fintype.card K+Fintype.card K-2) := by
-  obtain ⟨B,hs,hf,_,hm⟩:=three_deletion_exact_finite_field K
+theorem q57 (K : Type*) [Field K] [Fintype K] :
+    q28 (Fintype.card K*Fintype.card K+Fintype.card K-2) := by
+  obtain ⟨B,hs,hf,_,hm⟩:=q20 K
   exact ⟨B,hs,hf,hm⟩
 
-theorem four_deletion_optimal (K : Type*) [Field K] [Fintype K] :
-    optimalAt (Fintype.card K*Fintype.card K+Fintype.card K-3) := by
-  obtain ⟨B,hs,hf,_,hm⟩:=four_deletion_exact_finite_field K
+theorem q61 (K : Type*) [Field K] [Fintype K] :
+    q28 (Fintype.card K*Fintype.card K+Fintype.card K-3) := by
+  obtain ⟨B,hs,hf,_,hm⟩:=q21 K
   exact ⟨B,hs,hf,hm⟩
 
-theorem five_families_finite_field (K : Type*) [Field K] [Fintype K]
+theorem q39 (K : Type*) [Field K] [Fintype K]
     (h : ℕ) (hh : h≤4) :
-    optimalAt (Fintype.card K*Fintype.card K+Fintype.card K+1-h) := by
+    q28 (Fintype.card K*Fintype.card K+Fintype.card K+1-h) := by
   let q:=Fintype.card K
-  change optimalAt (q*q+q+1-h)
+  change q28 (q*q+q+1-h)
   have hcase : h=0∨h=1∨h=2∨h=3∨h=4 := by omega
   rcases hcase with rfl | rfl | rfl | rfl | rfl
   · rw [show q*q+q+1-0=q*q+q+1 by omega]
-    exact zero_deletion_optimal K
+    exact q60 K
   · rw [show q*q+q+1-1=q*q+q by omega]
-    exact one_deletion_optimal K
+    exact q66 K
   · rw [show q*q+q+1-2=q*q+q-1 by omega]
-    exact two_deletion_optimal K
+    exact q67 K
   · rw [show q*q+q+1-3=q*q+q-2 by omega]
-    exact three_deletion_optimal K
+    exact q57 K
   · rw [show q*q+q+1-4=q*q+q-3 by omega]
-    exact four_deletion_optimal K
+    exact q61 K
 
 theorem five_families_prime_power (p k h : ℕ) (hp : p.Prime) (hk : 0<k) (hh : h≤4) :
-    optimalAt (p^k*p^k+p^k+1-h) := by
+    q28 (p^k*p^k+p^k+1-h) := by
   classical
   letI : Fact p.Prime:=⟨hp⟩
   letI : Fintype (GaloisField p k):=Fintype.ofFinite _
   have hc : Fintype.card (GaloisField p k)=p^k := by
     rw [←Nat.card_eq_fintype_card]
     exact GaloisField.card p k (by omega)
-  have ht := five_families_finite_field (GaloisField p k) h hh
+  have ht := q39 (GaloisField p k) h hh
   rw [hc] at ht
   exact ht
 
