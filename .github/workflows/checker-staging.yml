@@ -6,8 +6,10 @@ on:
       - .github/workflows/checker-staging.yml
       - .github/workflows/check-proof.yml
       - tools/check.sh
+      - tools/check_step_twin.py
       - tools/lint.py
       - tools/oma_stage.lean
+      - tools/oma_guard.lean
       - tools/proof_checkout.py
       - tests/test_check_staging.py
   pull_request:
@@ -26,8 +28,10 @@ jobs:
             /data/catalog.json
             /data/extra.json
             /tools/check.sh
+            /tools/check_step_twin.py
             /tools/lint.py
             /tools/oma_stage.lean
+            /tools/oma_guard.lean
             /tools/proof_checkout.py
             /tests/test_check_staging.py
       - name: Install the pinned Lean toolchain

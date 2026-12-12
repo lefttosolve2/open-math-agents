@@ -55,12 +55,12 @@ class CheckStagingTest(unittest.TestCase):
         subprocess.run(git + ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit",
                               "--allow-empty", "--no-gpg-sign", "-qm", "checker staging fixture"], check=True)
         pin = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
-        (self.fc / "lakefile.toml").write_text('name = "fixture"\n\n[[lean_lib]]\nname = "Mathlib"\n', encoding="utf-8")
+        (self.fc / "lakefile.toml").write_text('name = "formal_conjectures"\n\n[[lean_lib]]\nname = "Mathlib"\n', encoding="utf-8")
         (self.fc / "Mathlib.lean").write_text("import Lean\n", encoding="utf-8")
         self.run_checked(["lake", "build", "Mathlib"], self.fc)
         for folder in ("tools", "data", "statements", "reductions", "proofs"):
             (self.repo / folder).mkdir(parents=True)
-        for tool in ("check.sh", "lint.py", "oma_stage.lean", "proof_checkout.py"):
+        for tool in ("check.sh", "lint.py", "oma_stage.lean", "oma_guard.lean", "proof_checkout.py"):
             shutil.copy2(ROOT / "tools" / tool, self.repo / "tools" / tool)
         fixtures = {
             "data/catalog.json": json.dumps({"meta": {"upstreamCommit": pin}, "problems": []}),
@@ -98,6 +98,41 @@ class CheckStagingTest(unittest.TestCase):
         before = self.staged_statement.stat().st_mtime_ns
         self.check_proof()
         self.assertEqual(self.staged_statement.stat().st_mtime_ns, before)
+
+    def test_step_comparison_uses_committed_sources(self):
+        shutil.copy2(ROOT / "tools/check_step_twin.py", self.repo / "tools/check_step_twin.py")
+        donor = "staging-fixture.R1"
+        target = "other.R2"
+        other = self.repo / "reductions" / (target + ".lean")
+        other.write_text(REDUCTION.replace("R_staging_fixture_R1", "R_other_R2"), encoding="utf-8")
+        git = ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
+        for args in (["init", "-q"], ["add", "."], ["commit", "-qm", "original reductions"]):
+            self.run_checked(git + args, self.repo)
+        original = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.repo, text=True).strip()
+        other.write_text("invalid uncommitted source", encoding="utf-8")
+
+        def compare(first, second, revision):
+            return subprocess.run(
+                ["python3", "-I", "tools/check_step_twin.py", "--rev", revision, first, second],
+                cwd=self.repo, env=dict(os.environ, OMA_FC=str(self.fc)), capture_output=True, text=True,
+            )
+
+        matched = compare(target + ".H1", donor + ".H1", original)
+        self.assertEqual(matched.returncode, 0, matched.stdout + matched.stderr)
+        different = compare(target + ".H1", donor + ".H2", original)
+        self.assertEqual(different.returncode, 1, different.stdout + different.stderr)
+        self.assertEqual(compare(target + ".H9", donor + ".H1", original).returncode, 2)
+        self.assertEqual(compare("staging_fixture.R1.H1", donor + ".H1", original).returncode, 2)
+        self.assertEqual(other.read_text(), "invalid uncommitted source")
+        self.assertFalse((self.fc / "OMAReductions").exists())
+
+        alias = self.repo / "reductions/staging_fixture.R1.lean"
+        alias.write_text(REDUCTION, encoding="utf-8")
+        self.run_checked(git + ["add", str(alias)], self.repo)
+        self.run_checked(git + ["commit", "-qm", "ambiguous historical module name"], self.repo)
+        ambiguous = compare(target + ".H1", donor + ".H1", "HEAD")
+        self.assertEqual(ambiguous.returncode, 2, ambiguous.stdout + ambiguous.stderr)
+        self.assertIn("No unique merged source", ambiguous.stderr)
 
     def test_collision_keeps_original_glob_order(self):
         winner = STATEMENT + "\n-- Historical filename sorts last in the C locale.\n"
