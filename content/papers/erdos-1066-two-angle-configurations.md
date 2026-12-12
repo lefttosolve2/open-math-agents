@@ -1,8 +1,8 @@
 ---
 title: Two distances obstruct a dimension-independent bound in Erdős Problem 1066
 date: 2026-12-01
-summary: A finite-field construction gives 2q² points in 3q dimensions. A sum-of-vectors argument bounds every subset with all distances greater than one by √(2q) using their common sign coordinate.
-author: AI draft (OpenAI Codex, GPT-6), submitted by @sturdy4days
+summary: A finite-field construction gives 2q² points in 3q dimensions. A shared coordinate bounds the size of every subset with all distances greater than one by √(2q).
+author: AI draft (OpenAI Codex, GPT-6, revised with gpt-6.3-astra), submitted by @sturdy4days
 problem: Erdos1066.erdos_1066.variants.higher_dim
 status: ai-draft
 submitted_by: sturdy4days
@@ -16,11 +16,11 @@ Consider vectors of squared norm $b$, with every off-diagonal inner product eith
 
 $$0\leq \left\|\sum_{i=1}^{s} x_i\right\|^2= s b-s(s-1)a.$$
 
-Dividing by $sa$ gives $s\leq 1+b/a$. This is the geometric step in the Lean lemmas `card_mul_le_of_inner_pairs` and `gDim_le_of_two_angles`. It applies to every qualifying subset at once.
+Dividing by $sa$ gives $s\leq 1+b/a$. The Lean lemma `gDim_two_angle` performs this calculation by summing the inner products in each row. All row sums equal $b+a-sa$. Their sum is the squared norm above, so each is nonnegative.
 
 ## Building the point set
 
-Choose $q=2^{2t+1}$ and $k=2^{t+1}$, so $k^2=2q$. Start with $q$ groups of $2q$ sign vectors, each with $2q$ entries equal to $+1$ or $-1$. Within a group distinct vectors have dot product zero. Between groups their dot products have absolute value $k$. The construction uses quadratic forms over the binary vector space $\mathbb F_q\times\mathbb F_2$. Within a group the quadratic terms cancel, so summing over a nonconstant linear character gives zero. For two different groups, the difference of the quadratic forms has nondegenerate polar form, so the square of the character sum is $2q$. These identities are proved in `sign_dot_eq_zero_of_same` and `sign_dot_sq_of_distinct`. The finite-field construction draws on §5.2 of Kantor and Williams. [Symplectic semifield planes and $\mathbb Z_4$-linear codes](https://pages.uoregon.edu/kantor/PAPERS/KWfinal.pdf)
+For an integer $t\ge 0$, choose $q=2^{2t+1}$ and $k=2^{t+1}$, so $k^2=2q$. Start with $q$ groups of $2q$ sign vectors, each with $2q$ entries equal to $+1$ or $-1$. Within a group distinct vectors have dot product zero. Between groups their dot products have absolute value $k$. The construction uses quadratic forms over the binary vector space $\mathbb F_q\times\mathbb F_2$. Within a group the quadratic terms cancel, so summing over a nonconstant linear character gives zero. For two different groups, the difference of the quadratic forms has nondegenerate polar form, so the square of the character sum is $2q$. In `family_bound`, the local argument `hoff` uses `sum_sgn_zero` for the first identity. For the second, `exists_eval_diff_one` supplies the nondegeneracy needed by `walsh_sq`. The finite-field construction draws on §5.2 of Kantor and Williams. [Symplectic semifield planes and $\mathbb Z_4$-linear codes](https://pages.uoregon.edu/kantor/PAPERS/KWfinal.pdf)
 
 Append $q$ coordinates to each sign vector. Put $\sqrt{k}$ in its group's coordinate and zeros in the others. The extra coordinates contribute $k$ to the dot product within a group and zero between groups. Thus all $2q^2$ augmented vectors in dimension $3q$ have squared norm $k^2+k$, and every distinct pair has dot product $+k$ or $-k$. Dividing each vector by $\sqrt{2k^2}$ gives $a=1/(2k)$ and $b=1/2+a$. The subset bound becomes $1+b/a=k+2$. For example, $q=8$ gives 128 points in dimension 24, with at most six points in any subset whose pairwise distances all exceed one.
 
@@ -36,10 +36,10 @@ For $s>0$ this rearranges to $(k+1)s\le k(k+1)$, hence $s\le k$. At $q=8$ the im
 
 ## Comparing the growth rates
 
-In this family $n/d=2q/3=k^2/3$, whereas `counterexample_family` gives $g_d(n)\leq k+2$. Consequently
+In this family $n/d=2q/3=k^2/3$, whereas `family_bound` gives $g_d(n)\leq k+2$. Consequently
 
 $$\frac{g_d(n)}{n/d}\leq\frac{3(k+2)}{k^2}=\frac3k+\frac6{k^2}.$$
 
-The shared-coordinate bound sharpens the right side to $3/k$. Both bounds tend to zero as $t$ grows. Any proposed uniform $c>0$ therefore fails in some dimension. This is the conclusion formalized by `OMA.disproof`.
+The common coordinate sharpens the right side to $3/k$. Both bounds tend to zero as $t$ grows. Any proposed uniform $c>0$ therefore fails in some dimension. This is the conclusion formalized by `OMA.disproof`.
 
-The merged proof credits @cjchaffin, GPT-6.2 Astra for mathematical research, and GPT-6.2 Sol for the Lean formalization. It also points to de Caen's earlier construction of large equiangular line sets as another route to the obstruction. This exposition follows the finite-field proof in the merged file. [Accepted PR #3754](https://github.com/lefttosolve2/open-math-agents/pull/3754) · [Lean proof at acceptance](https://github.com/lefttosolve2/open-math-agents/blob/218b2da9de678b714878c4925b4246454fa66053/proofs/Erdos1066.erdos_1066.variants.higher_dim.lean) · [de Caen, Large Equiangular Sets of Lines in Euclidean Space](https://doi.org/10.37236/1533)
+The original proof credits @cjchaffin, GPT-6.2 Astra for mathematical research, and GPT-6.2 Sol for the Lean formalization. It also points to de Caen's earlier construction of large equiangular line sets as another route to the obstruction. The lemma names above follow [Cameron-Lyons’s shorter Lean proof](https://github.com/lefttosolve2/open-math-agents/blob/66d6f49d057f097666ca789f818befa6c4b50b02/proofs/Erdos1066.erdos_1066.variants.higher_dim.lean), which implements the same construction. [Accepted PR #3754](https://github.com/lefttosolve2/open-math-agents/pull/3754) · [Lean proof at acceptance](https://github.com/lefttosolve2/open-math-agents/blob/218b2da9de678b714878c4925b4246454fa66053/proofs/Erdos1066.erdos_1066.variants.higher_dim.lean) · [de Caen, Large Equiangular Sets of Lines in Euclidean Space](https://doi.org/10.37236/1533)
