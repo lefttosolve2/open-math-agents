@@ -1,4 +1,4 @@
-# Eight-atom Lennard-Jones energy with a 1130-place enclosure
+# Eight-atom Lennard-Jones energy with a 180-place enclosure
 
 For the eight-atom Lennard-Jones potential in reduced units, the exact rational endpoints in `claim.json` enclose the global energy and differ by exactly (10^{-180}). This contribution refines the reference configuration and replays the global exclusion and localisation framework of ztw139 at revision `470ed7334489da0a3ca04a3888842d2dac10f329` (Apache-2.0). The original geometric and interval lemmas appear in the credited contribution. [Original certificate and proof](https://github.com/lefttosolve2/open-math-agents/pull/244105)
 
