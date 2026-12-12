@@ -1,4 +1,8 @@
 import OMAReductions.R_mo_511219_R1
+set_option maxHeartbeats 6000000 in
+section
+set_option maxRecDepth 120000 in
+section
 
 /-! Log-concavity of the distance-shell coefficients of a fan and its single-flip neighbors.
 The original question is https://mathoverflow.net/questions/511219 .
@@ -110,7 +114,7 @@ theorem inv_peel (r : ℕ) : (1-X)*invSeries (r+1) = invSeries r := by
 theorem coeff_shift (s : PowerSeries ℤ) (i k : ℕ) :
     coeff k (X^i*s)=shift (fun d => coeff d s) i k := coeff_X_pow_mul' s i k
 
-theorem scalar_fan (m k : ℕ) (hk : k ≤ m+1) :
+theorem scalar_fan (m k : ℕ) (hk : k ≤ m+1 := by omega) :
     ((m:ℤ)+1)*F (m+3) k = ((m:ℤ)+1-k)*binRow m k := by
   by_cases h : k ≤ m
   · simpa [Nat.cast_sub (show k ≤ m+1 by omega), binRow] using uncancel m k h
@@ -127,13 +131,13 @@ theorem coeff_fan {v k : ℕ} (hv : 3 ≤ v) (hk : k ≤ v-2) : coeff k (fs v)=F
   rw [f, map_sub, coeff_inv]
   cases k with
   | zero =>
-    have u := scalar_fan m 0 (by omega)
+    have u := scalar_fan m 0
     simp [binRow] at u ⊢
     apply mul_left_cancel₀ (show (m:ℤ)+1 ≠ 0 by positivity)
     simpa using u.symm
   | succ t =>
     rw [coeff_succ_X_mul,coeff_inv]
-    have h := scalar_fan m (t+1) (by omega)
+    have h := scalar_fan m (t+1)
     have raw := Nat.choose_succ_right_eq (m+(t+1)) t
     rw [show m+(t+1)-t=m+1 by omega] at raw
     have c : binRow m (t+1) * ((t:ℤ)+1) = binRow (m+1) t * ((m:ℤ)+1) := by
@@ -156,53 +160,6 @@ theorem coeff_pair {n j s : ℕ} (hl : 3 ≤ j) (hr : j+3 ≤ n)
 theorem fan_step (m : ℕ) : fs (m+2)=(1-X)*fs (m+3) := by
   unfold fs
   rw [show m+2-1=m+1 by omega,show m+3-1=(m+1)+1 by omega, ←inv_peel (m+1)]
-  ring
-
-theorem product_fs {m j : ℕ} (hj : 1 ≤ j) (hr : j+1 ≤ m+3) :
-    fs j * fs (m+3-j)=(1-2*X)^2*invSeries (m+1) := by
-  unfold fs
-  have h : invSeries (m+1)=invSeries (j-1)*invSeries (m+3-j-1) := by
-    unfold invSeries
-    rw [←Units.val_mul, ←invOneSubPow_add, show j-1+(m+3-j-1)=m+1 by omega]
-  rw [h]
-  ring
-
-theorem closed {m j s : ℕ} (hs : 2 ≤ s) (hl : s+1 ≤ j) (hr : j+s+1 ≤ m+3) :
-    N (m+3) j s = F (m+3) s + shift (binRow m) 2 s -
-      4*shift (binRow m) 3 s +4*shift (binRow m) 4 s := by
-  let a := fs (m+3)
-  let b := fs (m+2)
-  let c := fs j*fs (m+3-j)
-  have ca : ∀ u ≤ s, coeff u a=F (m+3) u :=
-    fun u hu => coeff_fan (by omega) (by omega)
-  have cb : ∀ u ≤ s, coeff u b=F (m+2) u :=
-    fun u hu => coeff_fan (by omega) (by omega)
-  have cc : ∀ u < s, coeff u c=P (m+3) j u :=
-    fun u hu => coeff_pair (by omega) (by omega) (by omega) (by omega)
-  have x1 (y : PowerSeries ℤ) : coeff s (X*y)=coeff (s-1) y := by
-    simpa [shift, show 1 ≤ s by omega] using coeff_shift y 1 s
-  have x2 (y : PowerSeries ℤ) : coeff s (X^2*y)=coeff (s-2) y := by
-    simpa [shift,hs] using coeff_shift y 2 s
-  let y := X*a+b+X*b-(X^2*b+X^2*b)-X*c+X^2*c
-  have cy : coeff s y = N (m+3) j s := by
-    simp only [y, map_add,map_sub,x1,x2,N,shift,if_pos (show 1 ≤ s by omega),if_pos hs,
-      show m+3-1=m+2 by omega, ca (s-1) (by omega), cb s le_rfl, cb (s-1) (by omega), cb (s-2) (by omega),
-      cc (s-1) (by omega), cc (s-2) (by omega), two_mul]
-  have ba : b=(1-X)*a := fan_step m
-  have cb' : c=(1-2*X)*b := by
-    rw [show c=(1-2*X)^2*invSeries (m+1) from product_fs (by omega) (by omega)]
-    change _ = (1-2*X)*((1-2*X)*invSeries (m+1))
-    ring
-  have yy : y=a+X^2*c := by dsimp only [y]; rw [cb',ba]; ring
-  have expandX : X^2*c = X^2*invSeries (m+1) -
-      ((X^3*invSeries (m+1) + X^3*invSeries (m+1))+
-       (X^3*invSeries (m+1) + X^3*invSeries (m+1))) +
-      ((X^4*invSeries (m+1) + X^4*invSeries (m+1))+
-       (X^4*invSeries (m+1) + X^4*invSeries (m+1))) := by
-    rw [show c=(1-2*X)^2*invSeries (m+1) from product_fs (by omega) (by omega)]
-    ring
-  rw [←cy,yy,expandX]
-  simp only [map_add,map_sub,ca _ le_rfl,coeff_shift,coeff_inv]
   ring
 
 end AssocInterior
@@ -268,8 +225,6 @@ def den (m k : ℤ) := (m+1)*falling4 (m+k)
 def num (m k : ℤ) := (m+1-k)*falling4 (m+k) +
   (m+1)*k*(k-1)*((m+k-2)*(m+k-3) -4*(k-2)*(m+k-3) +4*(k-2)*(k-3))
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem gap (q z : ℕ) :
   let k := (q:ℤ)+3
   let m := 2*k+1+z
@@ -314,32 +269,6 @@ theorem den_pos {m k : ℕ} (h : 4 ≤ m+k) : 0 < den m k := by
   have : (4:ℤ) ≤ (m:ℤ)+k := by exact_mod_cast h
   exact mul_pos (by positivity) (mul_pos (mul_pos (mul_pos (by omega) (by omega)) (by omega)) (by omega))
 
-theorem scaled {m j k : ℕ} (hk : 2 ≤ k) (hl : k+1 ≤ j) (hr : j+k+1 ≤ m+3) :
-    den m k*N (m+3) j k=num m k*binRow m k := by
-  let x := (m:ℤ)+k
-  let c := binRow m k
-  let d (s : ℕ) := shift (binRow m) s k
-  have e1 : x*d 1=(k:ℤ)*c := by simpa [d,x,c,shift] using drop_binom m 0 k
-  have e2 : (x-1)*d 2=((k:ℤ)-1)*d 1 := drop_binom m 1 k
-  have e3 : (x-2)*d 3=((k:ℤ)-2)*d 2 := drop_binom m 2 k
-  have e4 : (x-3)*d 4=((k:ℤ)-3)*d 3 := drop_binom m 3 k
-  have d2 : x*(x-1)*d 2=(k:ℤ)*(k-1)*c := by
-    linear_combination x*e2 + ((k:ℤ)-1)*e1
-  have d3 : x*(x-1)*(x-2)*d 3=(k:ℤ)*(k-1)*(k-2)*c := by
-    linear_combination x*(x-1)*e3 + ((k:ℤ)-2)*d2
-  have d4 : falling4 x*d 4=(k:ℤ)*(k-1)*(k-2)*(k-3)*c := by
-    unfold falling4
-    linear_combination x*(x-1)*(x-2)*e4 + ((k:ℤ)-3)*d3
-  have f := scalar_fan m k (by omega)
-  rw [closed hk hl hr]
-  change ((m:ℤ)+1)*falling4 x*(F (m+3) k+d 2-4*d 3+4*d 4) =
-    (((m:ℤ)+1-k)*falling4 x +
-    ((m:ℤ)+1)*k*(k-1)*((x-2)*(x-3)-4*(k-2)*(x-3)+4*(k-2)*(k-3)))*c
-  change ((m:ℤ)+1)*F (m+3) k = ((m:ℤ)+1-k)*c at f
-  unfold falling4 at *
-  linear_combination x*(x-1)*(x-2)*(x-3)*f + ((m:ℤ)+1)*(x-2)*(x-3)*d2 -
-    4*((m:ℤ)+1)*(x-3)*d3 + 4*((m:ℤ)+1)*d4
-
 end AssocInterior
 
 end
@@ -368,12 +297,12 @@ theorem crossing {m s : ℕ} (hs : 2 ≤ s) (hm : s ≤ m) :
   · obtain ⟨a,rfl⟩ : ∃ a,m=a+1 := ⟨m-1,by omega⟩
     obtain ⟨u,rfl⟩ : ∃ u,s=u+3 := ⟨s-3,by omega⟩
     simp only [shift,if_pos (show 3 ≤ u+3 by omega),Nat.add_sub_cancel,Nat.cast_add,Nat.cast_one,Nat.cast_ofNat]
-    have f := scalar_fan a u (by omega)
+    have f := scalar_fan a u
     have row := prev_row a u
     apply mul_left_cancel₀ (show (a:ℤ)+1 ≠ 0 by positivity)
     linear_combination ((a:ℤ)+1+u)*f + ((a:ℤ)+1-u)*row
 
-theorem outer_scaled {m k : ℕ} (hk : 2 ≤ k) (hm : k ≤ m) :
+theorem outer_scaled {m k : ℕ} (hk : 2 ≤ k) (hm : k ≤ m := by dsimp [m]; omega) :
     den m k*N (m+3) 2 k=numerator m k*binRow m k := by
   let x := (m:ℤ)+k
   let c := binRow m k
@@ -387,7 +316,7 @@ theorem outer_scaled {m k : ℕ} (hk : 2 ≤ k) (hm : k ≤ m) :
     linear_combination x*(x-1)*e3 + ((k:ℤ)-2)*d2
   have e := crossing hk hm
   change (x-3)*shift (F (m+2)) 3 k = ((m:ℤ)-k+3)*d 3 at e
-  have f := scalar_fan m k (by omega)
+  have f := scalar_fan m k
   rw [outer_closed hk hm]
   change ((m:ℤ)+1)*falling4 x*(F (m+3) k - shift (F (m+2)) 3 k) =
     (((m:ℤ)+1-k)*falling4 x - ((m:ℤ)+1)*(m-k+3)*k*(k-1)*(k-2))*c
@@ -396,8 +325,6 @@ theorem outer_scaled {m k : ℕ} (hk : 2 ≤ k) (hm : k ≤ m) :
   linear_combination x*(x-1)*(x-2)*(x-3)*f - ((m:ℤ)+1)*x*(x-1)*(x-2)*e -
     ((m:ℤ)+1)*(m-k+3)*d3
 
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 10000 in
 theorem gap (q z : ℕ) :
   let k := (q:ℤ)+3
   let m := k+1+z
@@ -419,8 +346,6 @@ namespace AssocBracket
 
 def margin (m k : ℤ) := 2*numerator m k-num m k
 
-set_option maxHeartbeats 3000000 in
-set_option maxRecDepth 10000 in
 theorem upper_cert (q z : ℕ) :
     let k := (q:ℤ)+3
     let m := k+2+z
@@ -430,8 +355,6 @@ theorem upper_cert (q z : ℕ) :
   ring_nf
   positivity
 
-set_option maxHeartbeats 3000000 in
-set_option maxRecDepth 10000 in
 theorem summand_cert (q z : ℕ) :
     let k := (q:ℤ)+3
     let m := k+2+z
@@ -442,8 +365,6 @@ theorem summand_cert (q z : ℕ) :
   ring_nf
   positivity
 
-set_option maxHeartbeats 3000000 in
-set_option maxRecDepth 10000 in
 theorem lower_cert (q z : ℕ) :
     let k := (q:ℤ)+3
     let m := k+2+z
@@ -455,7 +376,6 @@ theorem lower_cert (q z : ℕ) :
   ring_nf
   positivity
 
-set_option maxHeartbeats 1000000 in
 theorem positive_cert (q z : ℕ) :
     let k := (q:ℤ)+2
     let m := k+1+z
@@ -576,7 +496,7 @@ theorem cat_rule (i : ℕ) : ((i:ℤ)+2)*cat (i+1)=2*(2*i+1)*cat i := by
   apply mul_left_cancel₀ (show (i:ℤ)+1 ≠ 0 by positivity)
   linear_combination h
 
-theorem cat_ge_three {i : ℕ} (large : 4 ≤ i) : 3*cat i ≤ cat (i+1) := by
+theorem cat_ge_three {i : ℕ} (large : 4 ≤ i := by omega) : 3*cat i ≤ cat (i+1) := by
   have h : ((i:ℤ)+2)*3 ≤ 2*(2*i+1) := by omega
   have b := mul_le_mul_of_nonneg_right h (cat_nonneg i)
   apply (le_of_mul_le_mul_left · (show 0 < (i:ℤ)+2 by positivity))
@@ -584,7 +504,7 @@ theorem cat_ge_three {i : ℕ} (large : 4 ≤ i) : 3*cat i ≤ cat (i+1) := by
   exact b
 
 theorem top_F (i : ℕ) : F (i+3) i=cat i := by
-  have a := scalar_fan i i (by omega)
+  have a := scalar_fan i i
   have c := succ_mul_catalan_eq_centralBinom i
   apply mul_left_cancel₀ (show (i:ℤ)+1≠0 by positivity)
   simp only [add_sub_cancel_left,one_mul] at a
@@ -697,7 +617,6 @@ def weight (m k : ℕ) : ℤ := F (m+1) (k-2)
 def virtual (m k : ℕ) : ℤ := N (m+3) 2 k+weight m k
 def term (m k a : ℕ) : ℤ := AssocTail.cat (a-2)*shift (F (m+2-a)) a k
 
-
 end AssocBracket
 
 end
@@ -723,7 +642,7 @@ theorem weight_scaled {m k : ℕ} (hk : 2 ≤ k) (hm : k ≤ m) :
   let m:=a+2
   let k:=u+2
   let x:ℤ:=m+k
-  have fan:=scalar_fan a u (by omega)
+  have fan:=scalar_fan a u
   have r0:=prev_row a u
   have r1:=prev_row (a+1) u
   push_cast at r1
@@ -783,7 +702,7 @@ theorem row_pos (m k : ℕ) : 0 < binRow m k := by
   unfold binRow
   exact_mod_cast Nat.choose_pos (Nat.le_add_left ..)
 
-theorem virtual_pos {m k : ℕ} (hk : 2 ≤ k) (hm : k+1 ≤ m) (large : 4 ≤ m) : 0 < virtual m k := by
+theorem virtual_pos {m k : ℕ} (large : 4 ≤ m := by omega) (hk : 2 ≤ k := by omega) (hm : k+1 ≤ m := by omega) : 0 < virtual m k := by
   obtain ⟨q,rfl⟩ : ∃q,k=q+2 := ⟨k-2,by omega⟩
   obtain ⟨z,rfl⟩ : ∃z,m=(q+2)+1+z := ⟨m-((q+2)+1),by omega⟩
   have cert := positive_cert q z
@@ -899,13 +818,13 @@ section
 open AssocShell AssocInterior
 namespace AssocBracket
 
-theorem term_ratio {m k a : ℕ} (ha : 2≤ a) (hak : a<k) (hm : k+2≤ m) :
+theorem term_ratio {m k a : ℕ} (ha : 2≤ a) (hm : k+2≤ m) (hak : a<k := by omega) :
     ((m:ℤ)-k+1)*((k:ℤ)-a)*term m k a =
     ((m:ℤ)-k)*((m:ℤ)+k-2*a-1)*term m (k-1) a := by
   obtain ⟨s,rfl⟩ : ∃s,m=a+s+1 := ⟨m-a-1,by omega⟩
   obtain ⟨t,rfl⟩ : ∃t,k=a+t+1 := ⟨k-a-1,by omega⟩
-  have rc:=scalar_fan s (t+1) (by omega)
-  have rp:=scalar_fan s t (by omega)
+  have rc:=scalar_fan s (t+1)
+  have rp:=scalar_fan s t
   have rb:=bin_succ s t
   simp only [term,shift,show a≤ a+t+1 by omega,if_true,show a+t+1-1=a+t by omega,
     show a≤ a+t by omega,show a+s+1+2-a=s+3 by omega,show a+t+1-a=t+1 by omega,
@@ -915,13 +834,6 @@ theorem term_ratio {m k a : ℕ} (ha : 2≤ a) (hak : a<k) (hm : k+2≤ m) :
   linear_combination (s-t+1:ℤ)*(t+1)*AssocTail.cat (a-2)*rc -
     (s-t:ℤ)*(s+t+1)*AssocTail.cat (a-2)*rp -
     (s-t+1:ℤ)*(s-t)*AssocTail.cat (a-2)*rb
-
-private theorem nn (m k a : ℕ) : 0 ≤ term m k a := by
-  apply mul_nonneg (AssocTail.cat_nonneg _)
-  unfold shift
-  split_ifs
-  · exact positive_F _ _
-  · exact le_rfl
 
 private theorem cross_ratios {da db na nb wa wb va vb : ℤ} (pa : 0<da) (pb : 0<db)
     (pva : 0≤va) (pvb : 0≤vb) (a : da*wa=na*va) (b : db*wb=nb*vb)
@@ -945,19 +857,19 @@ theorem term_ordered {m k a b : ℕ} (hk : 3≤ k) (hm : k+2≤ m) (ha : 2≤ a)
     have q : 0≤M-K := by dsimp [M,K];omega
     have r : 0≤M-K-1 := by dsimp [M,K];omega
     have t : 0≤B-A := by dsimp [B,A];omega
-    refine cross_ratios (mul_pos p pa) (mul_pos p pb) (nn m (k-1) a) (nn m (k-1) b)
-      (term_ratio ha (by omega) hm) (term_ratio (by omega) inside hm) ?_
+    refine cross_ratios (mul_pos p pa) (mul_pos p pb) (term_nn m (k-1) a) (term_nn m (k-1) b)
+      (term_ratio ha hm) (term_ratio (by omega) hm inside) ?_
     change (M-K)*(M+K-2*A-1)*((M-K+1)*(K-B))≤(M-K)*(M+K-2*B-1)*((M-K+1)*(K-A))
     have h:=mul_nonneg (mul_nonneg q p.le) (mul_nonneg r t)
     linarith only [show 0≤(M-K)*(M-K+1)*(M-K-1)*(B-A) by simpa only [mul_assoc] using h]
   · have z : term m (k-1) b=0 := by simp [term,shift,show ¬b≤ k-1 by omega]
     rw [z,mul_zero]
-    exact mul_nonneg (nn ..) (nn ..)
+    exact mul_nonneg (term_nn ..) (term_nn ..)
 
 theorem prev_term_two_pos {m k : ℕ} (hk : 3≤ k) (hm : k+2≤ m) : 0<term m (k-1) 2 := by
   obtain ⟨s,rfl⟩ : ∃s,m=s+3 := ⟨m-3,by omega⟩
   obtain ⟨t,rfl⟩ : ∃t,k=t+3 := ⟨k-3,by omega⟩
-  have raw:=scalar_fan s t (by omega)
+  have raw:=scalar_fan s t
   have p : 0<binRow s t := by
     unfold binRow
     exact_mod_cast (Nat.choose_pos (show t ≤ s+t by omega))
@@ -979,7 +891,7 @@ namespace AssocFirstReturn
 
 private def conv (v u : ℕ) : ℤ := ∑ s∈range (u+1), cat s*F (v-s-1) (u-s)
 
-private theorem pascal {v u : ℕ} (bound : u+3≤v) :
+private theorem pascal {v u : ℕ} (bound : u+3≤v := by omega) :
     F (v+1) (u+1)=F v (u+1)+F (v+1) u := by
   let m := v-2
   have e := row_step m u (by dsimp [m]; omega)
@@ -1009,7 +921,7 @@ private theorem conv_pascal {v u : ℕ} (bound : u+4≤v) :
     apply sum_congr rfl
     intro s hs
     have small := mem_range.mp hs
-    have step := pascal (v:=v-s-1) (u:=u-s) (by omega)
+    have step := pascal (v:=v-s-1) (u:=u-s)
     rw [show v-s-1+1=v+1-s-1 by omega,show u-s+1=u+1-s by omega] at step
     rw [step,mul_add]
   rw [main]
@@ -1024,7 +936,7 @@ theorem first_return {v u : ℕ} (bound : u+3≤v) :
     induction v, bound using Nat.le_induction with
     | base => exact diagonal _
     | succ v bound inner =>
-      rw [conv_pascal (by omega),inner,outer (by omega),pascal (by omega)]
+      rw [conv_pascal (by omega),inner,outer (by omega),pascal]
 
 end AssocFirstReturn
 
@@ -1036,7 +948,7 @@ section
 open Finset AssocShell
 namespace AssocBracket
 
-theorem term_sum {m k : ℕ} (lower : 2 ≤ k) (upper : k ≤ m-2) :
+theorem term_sum {m k : ℕ} (lower : 2 ≤ k) (upper : k ≤ m-2 := by omega) :
     ∑ a∈Icc 2 m,term m k a=weight m k := by
   have km : k ≤ m := by omega
   have restricted : ∑ a∈Icc 2 k,term m k a = ∑ a∈Icc 2 m,term m k a := by
@@ -1061,14 +973,14 @@ theorem term_sum {m k : ℕ} (lower : 2 ≤ k) (upper : k ≤ m-2) :
 
 private def tail (m k j : ℕ) : ℤ := ∑ a∈(Icc 2 m).filter (j ≤ ·),term m k a
 
-private theorem tail_step {m j : ℕ} (k : ℕ) (lo : 2 ≤ j) (hi : j ≤ m) :
+private theorem tail_step {m j : ℕ} (k : ℕ) (lo : 2 ≤ j) (hi : j ≤ m := by omega) :
     tail m k j = term m k j + tail m k (j+1) := by
   have same : (Icc 2 m).filter (j ≤ ·) = insert j ((Icc 2 m).filter (j+1 ≤ ·)) := by
     ext a
     simp only [mem_filter,mem_insert,mem_Icc]
     omega
-  have nn : j∉(Icc 2 m).filter (j+1 ≤ ·) := fun h => by have hh := (mem_filter.mp h).2;omega
-  exact (congrArg (fun S : Finset ℕ => ∑a∈S,term m k a) same).trans (sum_insert nn)
+  have term_nn : j∉(Icc 2 m).filter (j+1 ≤ ·) := fun h => by have hh := (mem_filter.mp h).2;omega
+  exact (congrArg (fun S : Finset ℕ => ∑a∈S,term m k a) same).trans (sum_insert term_nn)
 
 theorem tail_representation {m k j : ℕ} (lower : 2 ≤ k) (upper : k ≤ m-2)
     (left : 2 ≤ j) (middle : 2*j ≤ m+3) :
@@ -1087,8 +999,8 @@ theorem tail_representation {m k j : ℕ} (lower : 2 ≤ k) (upper : k ≤ m-2)
     have eq : N (m+3) (j+1) k-N (m+3) j k = term m k j-term m k (m+2-j) := by
       simpa only [term,show m+3-j-1=m+2-j by omega,show m+3-j-3=m+2-j-2 by omega,
         show m+2-(m+2-j)=j by omega] using ear
-    have t1 := tail_step (m:=m) k left (by omega)
-    have t2 := tail_step (m:=m) (j:=m+2-j) k (by omega) (by omega)
+    have t1 := tail_step (m:=m) k left
+    have t2 := tail_step (m:=m) (j:=m+2-j) k (by omega)
     rw [show m+2-j+1=m+3-j by omega] at t2
     rw [show m+3-(j+1)=m+2-j by omega]
     linarith [ih (by omega)]
@@ -1102,7 +1014,6 @@ section
 open AssocShell AssocInterior AssocOuter
 namespace AssocBracket
 
-set_option maxHeartbeats 1000000 in
 theorem margin_pos (q z : ℕ) :
     let k := (q:ℤ)+2
     let m := k+2+z
@@ -1112,7 +1023,7 @@ theorem margin_pos (q z : ℕ) :
   ring_nf
   positivity
 
-theorem near_pos {m j k : ℕ} (hk : 2 ≤ k) (hm : k+2 ≤ m) (hj : 2 ≤ j) (hh : 2*j ≤ m+3) :
+theorem near_pos {m j k : ℕ} (hj : 2 ≤ j) (hh : 2*j ≤ m+3) (hk : 2 ≤ k := by omega) (hm : k+2 ≤ m := by omega) :
     0 < N (m+3) j k := by
   obtain ⟨q,rfl⟩ : ∃q,k=q+2 := ⟨k-2,by omega⟩
   obtain ⟨z,rfl⟩ : ∃z,m=(q+2)+2+z := ⟨m-((q+2)+2),by omega⟩
@@ -1240,7 +1151,7 @@ section
 open AssocShell AssocInterior
 namespace AssocBracket
 
-theorem row_brackets {m j k : ℕ} (hk : 3 ≤ k) (hm : k+2 ≤ m) (hj : 2 ≤ j) (hh : 2*j ≤ m+3) :
+theorem row_brackets {m j k : ℕ} (hk : 3 ≤ k) (hj : 2 ≤ j) (hh : 2*j ≤ m+3) (hm : k+2 ≤ m := by omega) :
     N (m+3) j k*virtual m (k-1) ≤ N (m+3) j (k-1)*virtual m k ∧
     N (m+3) j (k-1)*virtual m (k+1) < N (m+3) j k*virtual m k := by
   let S:=Finset.Icc 2 m
@@ -1248,20 +1159,20 @@ theorem row_brackets {m j k : ℕ} (hk : 3 ≤ k) (hm : k+2 ≤ m) (hj : 2 ≤ j
   let w:=term m k
   let V:=virtual m
   have large : 4 ≤ m := by omega
-  have pos:=virtual_pos (m:=m) (k:=k) (by omega) (by omega) large
-  have prevp:=virtual_pos (m:=m) (k:=k-1) (by omega) (by omega) large
+  have pos:=virtual_pos (m:=m) (k:=k) large
+  have prevp:=virtual_pos (m:=m) (k:=k-1) large
   have nv : ∀a∈S,0 ≤ v a := fun _ _ => term_nn ..
   have nw : ∀a∈S,0 ≤ w a := fun _ _ => term_nn ..
   have ordered : ∀a∈S,∀b∈S,a≤b → w a*v b≤v a*w b := by
     intro a ha b hb hab
     exact term_ordered hk hm (Finset.mem_Icc.mp ha).1 hab (Finset.mem_Icc.mp hb).2
-  have vtotal : ∑a∈S,v a=weight m (k-1) := term_sum (by omega) (by omega)
-  have wtotal : ∑a∈S,w a=weight m k := term_sum (by omega) (by omega)
+  have vtotal : ∑a∈S,v a=weight m (k-1) := term_sum (by omega)
+  have wtotal : ∑a∈S,w a=weight m k := term_sum (by omega)
   have sc:=scalar_brackets hk hm
   let D:=((m:ℤ)-k+1)*(k-2)
   let A:=((m:ℤ)-k)*(m+k-5)
   have scale : D*w 2=A*v 2 := by
-    have h := term_ratio (m:=m) (k:=k) (a:=2) (by omega) (by omega) hm
+    have h := term_ratio (m:=m) (k:=k) (a:=2) (by omega) hm
     dsimp only [D,A,w,v]
     convert h using 1 <;> ring
   have Dp : 0 < D := mul_pos (by omega) (by omega)
@@ -1292,11 +1203,11 @@ theorem row_brackets {m j k : ℕ} (hk : 3 ≤ k) (hm : k+2 ≤ m) (hj : 2 ≤ j
 theorem regular {m j k : ℕ} (_large : 22 ≤ m) (hj : 2 ≤ j) (hh : 2*j ≤ m+3)
     (hk : 3 ≤ k) (hm : k+3 ≤ m) :
     N (m+3) j (k-1)*N (m+3) j (k+1) < N (m+3) j k^2 := by
-  have current:=row_brackets (m:=m) (k:=k) hk (by omega) hj hh
-  have next:=row_brackets (m:=m) (k:=k+1) (by omega) (by omega) hj hh
+  have current:=row_brackets (m:=m) (k:=k) hk hj hh
+  have next:=row_brackets (m:=m) (k:=k+1) (by omega) hj hh
   rw [Nat.add_sub_cancel] at next
-  apply interlace (near_pos (by omega) (by omega) hj hh).le (near_pos (by omega) (by omega) hj hh).le
-    (virtual_pos (by omega) (by omega) (by omega)) current.2 next.1 (virtual_pos (by omega) (by omega) (by omega))
+  apply interlace (near_pos hj hh).le (near_pos hj hh).le
+    (virtual_pos) current.2 next.1 (virtual_pos)
 
 end AssocBracket
 
@@ -1306,7 +1217,7 @@ section
 
 namespace AssocShell
 
-theorem ballot_two (m : ℕ) (hm : 2 ≤ m) :
+theorem ballot_two (m : ℕ) (hm : 2 ≤ m := by omega) :
     2*F (m+3) 2 = ((m:ℤ)-1)*(m+2) := by
   have ua := uncancel m 2 hm
   rw [Nat.cast_sub (show 2 ≤ m+1 by omega)] at ua
@@ -1360,8 +1271,8 @@ theorem second_shell {m j : ℕ} (hm : 12 ≤ m) (hj : 2 ≤ j) (hr : j+2 ≤ m+
   have hm' : (12:ℤ) ≤ m := by exact_mod_cast hm
   have ba : 0 ≤ (m:ℤ)^2+3*m-2 := by nlinarith [sq_nonneg (m:ℤ)]
   have square := mul_self_le_mul_self ba base
-  have q := ballot_two (m+1) (by omega)
-  have q' := ballot_two m (by omega)
+  have q := ballot_two (m+1)
+  have q' := ballot_two m
   have c := ballot_three m (by omega)
   have upper : 6*N (m+4) j 3 ≤ ((m:ℤ)-2)*(m+2)*(m+3) +
         3*(m*(m+3 : ℤ))+3*(((m:ℤ)-1)*(m+2))-6*m := by
@@ -1447,8 +1358,6 @@ private def checkRow (n : ℕ) : Bool := (List.range (n/2+1)).all fun j =>
   2 > j || (List.range (n-2)).all fun k =>
     1 > k || decide (quickN n j (k-1) * quickN n j (k+1) ≤ quickN n j k ^ 2)
 
-set_option maxRecDepth 120000 in
-set_option maxHeartbeats 2000000 in
 private theorem rows24 : ∀ n : Fin 25, checkRow n.val = true := by decide +kernel
 
 theorem small_gons (n j k : ℕ) (hn : n ≤ 24) (hj : 2 ≤ j) (hr : 2*j ≤ n)
@@ -1486,9 +1395,9 @@ theorem endpoint {m : ℕ} (hm : 3 ≤ m) :
       dead (by dsimp [m]; omega : 3 ≤ m+1) (by dsimp [m]; omega : m+1-3 < m),
       dead (by dsimp [m]; omega : 3 ≤ m+1) (by dsimp [m]; omega : m+1-3 < a)]
     ring
-  have fs : ((m:ℤ)+1)*F (m+3) m=binRow m m := by simpa using scalar_fan m m (by omega)
+  have fs : ((m:ℤ)+1)*F (m+3) m=binRow m m := by simpa using scalar_fan m m
   have prev : (m:ℤ)*F (a+3) a=binRow a a := by
-    simpa [m] using scalar_fan a a (by omega)
+    simpa [m] using scalar_fan a a
   have row := prev_row a a
   have step := bin_succ m a
   have step' := bin_succ m m
@@ -1501,7 +1410,6 @@ theorem endpoint {m : ℕ} (hm : 3 ≤ m) :
   apply mul_left_cancel₀ (show (m:ℤ)+1 ≠ 0 by positivity)
   linear_combination (2*(m:ℤ)-1)*(2*m+1)*fs-((m:ℤ)+1)*(2*m+1)*twice+((m:ℤ)-2)*step'
 
-set_option maxHeartbeats 1000000 in
 theorem final_gap (q : ℕ) :
     let m := (q:ℤ)+3
     0 < (m+1)*(m+m)*numerator m m^2*den m (m-1)*((2*m-1)*(2*m+1)) -
@@ -1544,9 +1452,9 @@ private theorem stable {m k : ℕ} (hk : 3 ≤ k) (hm : k < m) :
   obtain ⟨z,rfl⟩ : ∃ z,m=(t+3)+1+z := ⟨m-((t+3)+1),by omega⟩
   let m := (t+3)+1+z
   change N (m+3) 2 (t+2)*N (m+3) 2 (t+4)<N (m+3) 2 (t+3)^2
-  have h0 := outer_scaled (m:=m) (k:=t+3) (by omega) (by dsimp [m]; omega)
-  have hl := outer_scaled (m:=m) (k:=t+2) (by omega) (by dsimp [m]; omega)
-  have hr' := outer_scaled (m:=m) (k:=t+4) (by omega) (by dsimp [m]; omega)
+  have h0 := outer_scaled (m:=m) (k:=t+3) (by omega)
+  have hl := outer_scaled (m:=m) (k:=t+2) (by omega)
+  have hr' := outer_scaled (m:=m) (k:=t+4) (by omega)
   have bp := bin_succ m (t+2)
   have bn := bin_succ m (t+3)
   have upper := AssocOuter.gap t z
@@ -1581,7 +1489,7 @@ private theorem terminal {m : ℕ} (hm : 3 ≤ m) :
   obtain ⟨t,rfl⟩ : ∃ t,m=t+3 := ⟨m-3,by omega⟩
   let m := t+3
   have h0 := outer_scaled (m:=m) (k:=m) (by dsimp [m]; omega) le_rfl
-  have hl := outer_scaled (m:=m) (k:=t+2) (by omega) (by dsimp [m]; omega)
+  have hl := outer_scaled (m:=m) (k:=t+2) (by omega)
   have hr := endpoint (m:=m) (by dsimp [m]; omega)
   have bp := bin_succ m (t+2)
   have bn := bin_succ m m
@@ -1664,7 +1572,7 @@ theorem Q_top (a b : ℕ) : Q a b (a+b)=cat a*cat b := by
     · rw [dead (by omega : b < a+b-i),mul_zero]
   · simp
 
-theorem Q_upper {a b k r : ℕ} (shifted : k+r=a+b) :
+theorem Q_upper {a b k r : ℕ} (shifted : k+r=a+b := by omega) :
     Q a b k ≤ ((r:ℤ)+1)*(cat a*cat b) := by
   let s := (Finset.range (k+1)).filter (fun i => k-b ≤ i ∧ i ≤ a)
   have sub : s ⊆ Finset.Icc (k-b) a := fun i hi => Finset.mem_Icc.mpr (Finset.mem_filter.mp hi).2
@@ -1834,12 +1742,12 @@ theorem last_three (q a b : ℕ) (h : a+b=q+8) :
     v (q+8)*v (q+10) < v (q+9)^2 := by
   dsimp only
   rw [data12 q a b h,data11 q a b h,data10 q a b h,data9 q a b h,data8 q a b h]
-  apply endpoint_gaps (cat_ge_three (i:=q+10) (by omega)) (cat_le_four _) (cat_ge_three (i:=q+9) (by omega)) (cat_le_four _)
-    (cat_ge_three (i:=q+8) (by omega)) (cat_pos _) (cat_pos _) (mul_nonneg (cat_nonneg _) (cat_nonneg _))
+  apply endpoint_gaps (cat_ge_three (i:=q+10)) (cat_le_four _) (cat_ge_three (i:=q+9)) (cat_le_four _)
+    (cat_ge_three (i:=q+8)) (cat_pos _) (cat_pos _) (mul_nonneg (cat_nonneg _) (cat_nonneg _))
   · simpa only [h] using cat_product a b
   · exact Q_lower_last (by omega)
-  · exact Q_upper (r:=1) (by omega)
-  · exact Q_upper (r:=2) (by omega)
+  · exact Q_upper (r:=1)
+  · exact Q_upper (r:=2)
 
 end AssocTail
 

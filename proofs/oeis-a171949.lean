@@ -17,7 +17,7 @@ private theorem multiple {n : ℕ} (h : P n) : 4 ∣ n := by
   exact (Nat.prime_two.pow_dvd_iff_le_factorization (n := n) (by omega)).2
     (show 2 ≤ n.factorization 2 by omega)
 
-private theorem block_flip {q : ℕ} (hq : 0 < q) : P (4*q) ↔ ¬ P q := by
+private theorem block_flip {q : ℕ} (hq : 0 < q := by omega) : P (4*q) ↔ ¬ P q := by
   have hv : (4*q).factorization 2 = 2 + q.factorization 2 := by
     rw [Nat.factorization_mul (by decide) hq.ne', Finsupp.add_apply]
     rw [show 4 = 2^2 by decide, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
@@ -45,7 +45,7 @@ private theorem position (n : ℕ) : losing n ↔ P n := by
       rcases move with h | rfl
       · have := multiple hm'
         omega
-      · have off := (block_flip (q := q) (by omega)).1 hn
+      · have off := (block_flip (q := q)).1 hn
         exact off (by simpa using hm')
 
 -- Count the positive losing positions up to and including n.
@@ -63,21 +63,10 @@ private theorem block_count (n : ℕ) : tally (4*n) + tally n = n := by
     change tally (4*(n+1)) + tally (n+1) = n+1
     rw [Nat.mul_succ, step (4*n+3), step (4*n+2), step (4*n+1), step (4*n), step n]
     have toggle : trailing (4*n+3+1) ↔ ¬ trailing (n+1) := by
-      simpa [P, Nat.mul_succ, Nat.add_assoc] using block_flip (q := n+1) (by omega)
+      simpa [P, Nat.mul_succ, Nat.add_assoc] using block_flip (q := n+1)
     simp only [if_neg (off (4*n+1) (by omega)), if_neg (off (4*n+1+1) (by omega)),
       if_neg (off (4*n+2+1) (by omega)), toggle]
     split_ifs <;> omega
-
-private theorem count_at_powers (j : ℕ) :
-    5 * (tally (4^j) : ℤ) = (4 : ℤ)^j - (-1)^j := by
-  induction j with
-  | zero => simp [tally, Nat.count_succ, trailing]
-  | succ j ih =>
-    have h := block_count (4^j)
-    rw [← pow_succ'] at h
-    have hz : (tally (4^(j+1)) : ℤ) + tally (4^j) = (4 : ℤ)^j := by exact_mod_cast h
-    rw [pow_succ (4 : ℤ), pow_succ (-1 : ℤ)]
-    linarith
 
 private theorem unbounded : {n | trailing n}.Infinite := by
   classical

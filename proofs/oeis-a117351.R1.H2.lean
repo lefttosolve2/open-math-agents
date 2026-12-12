@@ -15,20 +15,20 @@ import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.SelbergSieve
 import Mathlib.Tactic
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a117351.lean (author @deetilya)
 -- The declarations below are copied verbatim from that merged proof (all of it; only its final theorem OMA.solution is renamed to OMA.rootSolution_oeis_a117351), followed by this step's proof.
 
 /-
 SPDX-License-Identifier: Apache-2.0
 Formal statement by romechenko (upstream commit bc0f92743449cef30a69d44d6ae7588455063bbe).
-Proof from @thejaytang (PR #193086, commit 41e0fc5f8fbea39c934e45eedc789c66ab97eb38).
 Source: https://github.com/lefttosolve2/open-math-agents/blob/41e0fc5f8fbea39c934e45eedc789c66ab97eb38/proofs/oeis-a117351.lean
 Changes: added source attribution and normalized line endings and addressed Lean linter warnings.
 -/
 
-
--- Original proof by @mariebks, from the Left to Solve submission at
 -- https://github.com/mariebks/open-math-agents/blob/4e785f1738bb5bfd00a4d9f2121dc7de4872d4d8/proofs/oeis-a117351.lean
 
 /-!
@@ -57,10 +57,6 @@ def pairNu (h p : ℕ) : ℝ := if p ∣ h then 1 else 2
 def pairFactor (h p : ℕ) : ℝ :=
   (1 - pairNu h p / (p : ℝ))⁻¹
 
-/-- The factor occurring when absolute values double the Selberg weights. -/
-def unsignedFactor (h p : ℕ) : ℝ :=
-  1 + 2 * pairNu h p / ((p : ℝ) - pairNu h p)
-
 def mertensProduct (P : Finset ℕ) : ℝ := ∏ p ∈ P, oneFactor p
 
 def pairProduct (P : Finset ℕ) (h : ℕ) : ℝ := ∏ p ∈ P, pairFactor h p
@@ -78,9 +74,6 @@ def smallDivisorCorrection (P : Finset ℕ) (h cutoff : ℕ) : ℝ :=
 
 def largeDivisorCorrection (P : Finset ℕ) (h cutoff : ℕ) : ℝ :=
   ∏ p ∈ P.filter (fun p => p ∣ h ∧ cutoff < p), oneFactor p
-
-def unsignedProduct (P : Finset ℕ) (h : ℕ) : ℝ :=
-  ∏ p ∈ P, unsignedFactor h p
 
 /-- The slightly smaller unsigned product occurring in direct Bonferroni
 tail estimates. -/
@@ -181,94 +174,10 @@ lemma pairFactor_pos {h p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   have : pairNu h p / (p : ℝ) < 1 := (div_lt_one hp0).2 hlt
   positivity
 
-lemma pairFactor_mul_localCorrection_ge_sq {h p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) :
-    oneFactor p ^ 2 ≤ pairFactor h p * (if p ∣ h then oneFactor p else 1) := by
-  have hp1 : 1 < p := hp.one_lt
-  by_cases hd : p ∣ h
-  · simp only [hd, if_pos, pairNu, pairFactor]
-    rw [oneFactor]
-    simp [one_div, pow_two]
-  · simp only [hd, if_false, pairNu, pairFactor, mul_one]
-    rw [oneFactor]
-    have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-    have hp3 : (3 : ℝ) ≤ p := by
-      exact_mod_cast ((hp.two_le.eq_or_lt).resolve_left hp2.symm)
-    have hbase : 0 < 1 - (p : ℝ)⁻¹ := by
-      have hpcast : (0 : ℝ) < p := by exact_mod_cast hp.pos
-      have hinv : (p : ℝ)⁻¹ < 1 := by
-        rw [inv_eq_one_div]
-        exact (div_lt_one hpcast).2 (by exact_mod_cast hp1)
-      linarith
-    have hpair : 0 < 1 - 2 / (p : ℝ) := by
-      rw [sub_pos, div_lt_one hp0]
-      linarith
-    rw [inv_pow]
-    apply (inv_le_inv₀ (sq_pos_of_pos hbase) hpair).2
-    rw [sq]
-    field_simp
-    nlinarith
-
 lemma divisorCorrection_eq_product_ite (P : Finset ℕ) (h : ℕ) :
     divisorCorrection P h =
       ∏ p ∈ P, if p ∣ h then oneFactor p else 1 := by
   rw [divisorCorrection, prod_filter]
-
-/-- The pair-sieve Euler product, after paying only for primes dividing the
-shift, dominates the square of the ordinary Mertens product. -/
-theorem mertensProduct_sq_le_pair_mul_correction (P : Finset ℕ) (h : ℕ)
-    (hprime : ∀ p ∈ P, p.Prime) (hodd : ∀ p ∈ P, p ≠ 2) :
-    mertensProduct P ^ 2 ≤ pairProduct P h * divisorCorrection P h := by
-  rw [mertensProduct, pairProduct, divisorCorrection_eq_product_ite]
-  calc
-    (∏ p ∈ P, oneFactor p) ^ 2 =
-        ∏ p ∈ P, oneFactor p ^ 2 := by rw [prod_pow]
-    _ ≤ ∏ p ∈ P, pairFactor h p *
-        (if p ∣ h then oneFactor p else 1) := by
-      apply prod_le_prod
-      · intro p hp
-        positivity
-      · intro p hp
-        exact pairFactor_mul_localCorrection_ge_sq (hprime p hp) (hodd p hp)
-    _ = (∏ p ∈ P, pairFactor h p) *
-        ∏ p ∈ P, if p ∣ h then oneFactor p else 1 := by
-      rw [prod_mul_distrib]
-
-lemma unsignedFactor_le_pairFactor_sq {h p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) :
-    unsignedFactor h p ≤ pairFactor h p ^ 2 := by
-  let x : ℝ := pairNu h p / p
-  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hx0 : 0 ≤ x := div_nonneg (pairNu_pos h p).le hp0.le
-  have hx1 : x < 1 := (div_lt_one hp0).2 (pairNu_lt (h := h) hp hp2)
-  have hden : (0 : ℝ) < 1 - x := sub_pos.2 hx1
-  have hrewrite : unsignedFactor h p = 1 + 2 * x / (1 - x) := by
-    rw [unsignedFactor]
-    dsimp [x]
-    field_simp
-  rw [hrewrite, pairFactor]
-  change 1 + 2 * x / (1 - x) ≤ (1 - x)⁻¹ ^ 2
-  rw [inv_pow, inv_eq_one_div]
-  apply (le_div_iff₀ (sq_pos_of_pos hden)).2
-  field_simp [ne_of_gt hden]
-  nlinarith [sq_nonneg x]
-
-/-- The absolute-value (doubled-weight) Euler product costs at most the
-square of the reciprocal pair-density product. -/
-theorem unsignedProduct_le_pairProduct_sq (P : Finset ℕ) (h : ℕ)
-    (hprime : ∀ p ∈ P, p.Prime) (hodd : ∀ p ∈ P, p ≠ 2) :
-    unsignedProduct P h ≤ pairProduct P h ^ 2 := by
-  rw [unsignedProduct, pairProduct, ← prod_pow]
-  apply prod_le_prod
-  · intro p hp
-    have hlocal := pairNu_pos h p
-    have hpcast : (0 : ℝ) < p := by exact_mod_cast (hprime p hp).pos
-    rw [unsignedFactor]
-    have hden : 0 < (p : ℝ) - pairNu h p := sub_pos.2 <|
-      pairNu_lt (h := h) (hprime p hp) (hodd p hp)
-    positivity
-  · intro p hp
-    exact unsignedFactor_le_pairFactor_sq (hprime p hp) (hodd p hp)
 
 lemma simpleUnsignedFactor_le_pairFactor_sq {h p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -297,19 +206,6 @@ theorem simpleUnsignedProduct_le_pairProduct_sq (P : Finset ℕ) (h : ℕ)
       (mul_nonneg (by norm_num) (pairNu_pos h p).le) hp0.le
   · intro p hp
     exact simpleUnsignedFactor_le_pairFactor_sq (hprime p hp) (hodd p hp)
-
-theorem oddPrimes_mertens_sq_le_pair_mul_correction (z h : ℕ) :
-    mertensProduct (oddPrimesLE z) ^ 2 ≤
-      pairProduct (oddPrimesLE z) h * divisorCorrection (oddPrimesLE z) h :=
-  mertensProduct_sq_le_pair_mul_correction _ _
-    (fun _ hp => prime_of_mem_oddPrimesLE hp)
-    (fun _ hp => ne_two_of_mem_oddPrimesLE hp)
-
-theorem oddPrimes_simpleUnsigned_le_pair_sq (z h : ℕ) :
-    simpleUnsignedProduct (oddPrimesLE z) h ≤ pairProduct (oddPrimesLE z) h ^ 2 :=
-  simpleUnsignedProduct_le_pairProduct_sq _ _
-    (fun _ hp => prime_of_mem_oddPrimesLE hp)
-    (fun _ hp => ne_two_of_mem_oddPrimesLE hp)
 
 lemma pairDensity_local_le {h p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) :
     1 - pairNu h p / (p : ℝ) ≤
@@ -377,20 +273,6 @@ lemma oneFactor_le_exp_two_div {p : ℕ} (hp : p.Prime) :
     _ = 2 / (p : ℝ) + 1 := by ring
     _ ≤ Real.exp (2 / (p : ℝ)) := Real.add_one_le_exp _
 
-/-- A logarithm-free exponential correction bound.  A cutoff argument can
-bound the displayed reciprocal sum separately for small and large prime
-divisors of `h`. -/
-theorem divisorCorrection_le_exp_sum (P : Finset ℕ) (h : ℕ)
-    (hprime : ∀ p ∈ P, p.Prime) :
-    divisorCorrection P h ≤
-      Real.exp (∑ p ∈ P.filter (fun p => p ∣ h), 2 / (p : ℝ)) := by
-  rw [divisorCorrection, Real.exp_sum]
-  apply prod_le_prod
-  · intro p hp
-    exact (oneFactor_pos (hprime p (mem_filter.mp hp).1).one_lt).le
-  · intro p hp
-    exact oneFactor_le_exp_two_div (hprime p (mem_filter.mp hp).1)
-
 lemma divisorCorrection_eq_small_mul_large (P : Finset ℕ) (h cutoff : ℕ) :
     divisorCorrection P h = smallDivisorCorrection P h cutoff *
       largeDivisorCorrection P h cutoff := by
@@ -429,28 +311,6 @@ theorem smallDivisorCorrection_le_mertens_cutoff (P : Finset ℕ)
     exact (oneFactor_pos (hprime p (mem_filter.mp hp).1).one_lt).le
   · intro p hp _
     exact one_le_oneFactor (prime_of_mem_oddPrimesLE hp).one_lt
-
-/-- The direct unsigned Bonferroni product is controlled by the elementary
-prime reciprocal sum, with no Mertens theorem in this layer. -/
-theorem simpleUnsignedProduct_le_exp_sum (P : Finset ℕ) (h : ℕ)
-    (hprime : ∀ p ∈ P, p.Prime) :
-    simpleUnsignedProduct P h ≤
-      Real.exp (∑ p ∈ P, 4 / (p : ℝ)) := by
-  rw [simpleUnsignedProduct, Real.exp_sum]
-  apply prod_le_prod
-  · intro p hp
-    have hp0 : (0 : ℝ) < p := by exact_mod_cast (hprime p hp).pos
-    exact add_nonneg zero_le_one <| div_nonneg
-      (mul_nonneg (by norm_num) (pairNu_pos h p).le) hp0.le
-  · intro p hp
-    have hp0 : (0 : ℝ) < p := by exact_mod_cast (hprime p hp).pos
-    have hfrac : 2 * pairNu h p / (p : ℝ) ≤ 4 / (p : ℝ) := by
-      apply (div_le_div_iff₀ hp0 hp0).2
-      nlinarith [pairNu_le_two h p]
-    calc
-      1 + 2 * pairNu h p / (p : ℝ) ≤ 1 + 4 / (p : ℝ) := by linarith
-      _ = 4 / (p : ℝ) + 1 := by ring
-      _ ≤ Real.exp (4 / (p : ℝ)) := Real.add_one_le_exp _
 
 lemma pairFactor_le_oneFactor_cube {h p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) : pairFactor h p ≤ oneFactor p ^ 3 := by
@@ -557,18 +417,6 @@ theorem largeDivisorCorrection_le_exp (P : Finset ℕ) (h cutoff : ℕ)
           2 / (p : ℝ)) := by rw [Real.exp_sum]
     _ ≤ Real.exp (2 * (P.filter (fun p => p ∣ h ∧ cutoff < p)).card / cutoff) :=
       Real.exp_le_exp.mpr (sum_large_divisor_reciprocals_le P h cutoff hcut)
-
-/-- A crude fully elementary correction bound.  The sharper application can
-split this product at a logarithmic cutoff before using this lemma. -/
-theorem divisorCorrection_le_two_pow_card (P : Finset ℕ) (h : ℕ)
-    (hprime : ∀ p ∈ P, p.Prime) :
-    divisorCorrection P h ≤ (2 : ℝ) ^ (P.filter fun p => p ∣ h).card := by
-  rw [divisorCorrection, ← prod_const]
-  apply prod_le_prod
-  · intro p hp
-    exact (oneFactor_pos (hprime p (mem_filter.mp hp).1).one_lt).le
-  · intro p hp
-    exact oneFactor_le_two (hprime p (mem_filter.mp hp).1).one_lt
 
 end
 
@@ -1035,7 +883,7 @@ private theorem location (r c : ℕ) :
   rw [diagonal_succ]
   split <;> omega
 
-theorem earlier_diagonal {r c i j : ℕ} (h : r+c < i+j) : position r c < position i j := by
+theorem earlier_diagonal {r c i j : ℕ} (h : r+c < i+j := by omega) : position r c < position i j := by
   have hm : Monotone diagonalStart := monotone_nat_of_le_succ fun n => by rw [diagonal_succ]; omega
   exact ((location r c).2.trans_le (hm h)).trans_le (location i j).1
 
@@ -1072,7 +920,7 @@ theorem row_prime_odd {A : ℕ → ℕ → ℕ} (g : Greedy A) (r k : ℕ) :
   rw [sum_range_succ]
   omega
 
-theorem tail_even {A : ℕ → ℕ → ℕ} (g : Greedy A) {c : ℕ} (r : ℕ) (hc : 2 ≤ c) :
+theorem tail_even {A : ℕ → ℕ → ℕ} (g : Greedy A) {c : ℕ} (r : ℕ) (hc : 2 ≤ c := by omega) :
     A r c % 2 = 0 := by
   obtain ⟨k,rfl⟩ : ∃ k,c=k+2 := ⟨c-2,by omega⟩
   have h₁ := (row_prime_odd g r k).2
@@ -1117,7 +965,6 @@ theorem before_first_row_bound {i j r : ℕ} (h : position i j < position r 0) :
 theorem before_third_row_bound {i j r : ℕ} (h : position i j < position r 2) : i ≤ r+2 := by
   by_contra! hh
   exact (earlier_diagonal (show r+2 < i+j by omega)).not_gt h
-
 
 end GreedyPrimeArray
 
@@ -1194,11 +1041,6 @@ theorem exists_prime_composite_extension_gt (U V B : ℕ) (hUV : U ≠ V) :
     rcases (Nat.dvd_prime hprime).mp hq_dvd with hq1 | heq
     · exact hq.ne_one hq1
     · omega
-
-/-- Unboundedness-free form convenient when only positivity is needed. -/
-theorem exists_prime_composite_extension (U V : ℕ) (hUV : U ≠ V) :
-    ∃ x : ℕ, 0 < x ∧ (U + x).Prime ∧ 2 ≤ V + x ∧ ¬ (V + x).Prime :=
-  exists_prime_composite_extension_gt U V 0 hUV
 
 end GreedyPrimeArray
 
@@ -1314,21 +1156,6 @@ theorem exists_eligible_of_boundary_or_ne (A : ArrayFn) (r c : ℕ)
     · intro _
       exact ⟨hc2, hc⟩
 
-/-- Once row/column-prefix separation is known for the canonical array, the
-full greedy leastness property follows immediately. -/
-theorem canonical_greedy
-    (separate : ∀ r c, 0 < r → 0 < c →
-      rowPrefix canonical r c ≠ colPrefix canonical r c) :
-    Greedy canonical := by
-  intro r c
-  apply canonical_least
-  apply exists_eligible_of_boundary_or_ne
-  by_cases hr : r = 0
-  · exact Or.inl hr
-  by_cases hc : c = 0
-  · exact Or.inr (Or.inl hc)
-  exact Or.inr (Or.inr (separate r c (Nat.pos_of_ne_zero hr) (Nat.pos_of_ne_zero hc)))
-
 end GreedyPrimeArray
 
 /-! Local consequences of a valid prefix of the canonical construction. -/
@@ -1417,7 +1244,7 @@ theorem separate_far {t r c : ℕ} (h : ValidBefore t)
     rowPrefix canonical r c ≠ colPrefix canonical r c := by
   have hrowCell : position r (c-1) < t := by
     rw [← hcell]
-    exact earlier_diagonal (by omega)
+    exact earlier_diagonal
   have hrow : (rowPrefix canonical r c).Prime := by
     have := (h r (c-1) hrowCell).2.2.1 (by omega)
     change (rowPrefix canonical r (c-1) + canonical r (c-1)).Prime at this
@@ -1425,21 +1252,21 @@ theorem separate_far {t r c : ℕ} (h : ValidBefore t)
     simpa [show c-1+1=c by omega] using this
   by_cases hr1 : r = 1
   · subst r
-    have htop : position 0 c < t := by rw [← hcell]; exact earlier_diagonal (by omega)
+    have htop : position 0 c < t := by rw [← hcell]; exact earlier_diagonal
     have heven := tail_even_of_valid h hc htop
     have hcol : colPrefix canonical 1 c = canonical 0 c := by simp [colPrefix]
     intro heq
     rw [heq, hcol] at hrow
     rcases hrow.eq_two_or_odd with hp2 | hpodd
     · have hne : canonical 0 c ≠ canonical 0 1 :=
-        ((h 0 c htop).2.1 0 1 (earlier_diagonal (by omega))).symm
+        ((h 0 c htop).2.1 0 1 (earlier_diagonal)).symm
       rw [canonical_zero_one] at hne
       omega
     · omega
   · have hr2 : 2 ≤ r := by omega
     have hcolCell : position (r-1) c < t := by
       rw [← hcell]
-      exact earlier_diagonal (by omega)
+      exact earlier_diagonal
     have hnprime : ¬ (colPrefix canonical r c).Prime := by
       have := (h (r-1) c hcolCell).2.2.2 (by omega)
       change 2 ≤ colPrefix canonical (r-1) c + canonical (r-1) c ∧
@@ -1578,10 +1405,10 @@ theorem distinct_column_lower {t r c : ℕ} (h : ValidBefore t)
 theorem separate_first_column_large {t r : ℕ} (hr : 14 ≤ r)
     (h : ValidBefore t) (hcell : position r 1 = t) :
     rowPrefix canonical r 1 ≠ colPrefix canonical r 1 := by
-  have hcur : position r 0 < t := by rw [← hcell]; exact earlier_diagonal (by omega)
+  have hcur : position r 0 < t := by rw [← hcell]; exact earlier_diagonal
   have hub := first_column_linear_bound (by omega : 3 ≤ r) h hcur
   have hlow := distinct_column_lower h (r := r) (c := 1)
-    (fun i hi => by rw [← hcell]; exact earlier_diagonal (by omega))
+    (fun i hi => by rw [← hcell]; exact earlier_diagonal)
   have hrow : rowPrefix canonical r 1 = canonical r 0 := by simp [rowPrefix]
   intro heq
   have heq' : canonical r 0 = colPrefix canonical r 1 := hrow.symm.trans heq
@@ -1718,11 +1545,8 @@ theorem col_six_of_checks (all_valid : ∀ k : Fin 23, valid k = true)
       exact agrees all_valid inverse_valid (positions ⟨i,mem_range.mp hi⟩)
     _ = 115 := total
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 4000000 in
 private theorem certified : ∀ k : Fin 23, valid k = true := by decide +kernel
 
-set_option maxRecDepth 10000 in
 private theorem inverses : ∀ m : Fin 41,
     indexOf m < 23 → (cell (indexOf m)).value=m := by decide +kernel
 
@@ -1733,7 +1557,6 @@ theorem early_separation {r : ℕ} (hr : 0 < r) (ht : r < 6) :
 
 theorem col_six : colPrefix canonical 6 1 = 115 := by
   apply col_six_of_checks certified inverses <;> decide +kernel
-
 
 end GreedyPrimeArray.Prefix
 
@@ -1746,7 +1569,7 @@ open OMA.S_oeis_a117351 Finset
 theorem separate_first_column_middle {t r : ℕ} (hr6 : 6 ≤ r) (hr14 : r < 14)
     (h : ValidBefore t) (hcell : position r 1 = t) :
     rowPrefix canonical r 1 ≠ colPrefix canonical r 1 := by
-  have hcur : position r 0 < t := by rw [← hcell]; exact earlier_diagonal (by omega)
+  have hcur : position r 0 < t := by rw [← hcell]; exact earlier_diagonal
   have hub := first_column_linear_bound (by omega : 3 ≤ r) h hcur
   have hmono : colPrefix canonical 6 1 ≤ colPrefix canonical r 1 := by
     apply sum_le_sum_of_subset_of_nonneg (range_mono hr6)
@@ -1788,10 +1611,6 @@ theorem canonical_admissible : ∀ r c, Eligible canonical r c (canonical r c) :
 theorem canonical_is_greedy : Greedy canonical := by
   intro r c
   exact canonical_least ⟨canonical r c, canonical_admissible r c⟩
-
-theorem exists_greedy_array : ∃ A : ℕ → ℕ → ℕ, Greedy A :=
-  ⟨canonical, canonical_is_greedy⟩
-
 
 end GreedyPrimeArray
 
@@ -1871,7 +1690,6 @@ theorem separated_centers {K N w : ℕ} (_hw : 0 < w) (f e : ℕ → ℕ)
   dsimp
   omega
 
-
 end GreedyPrimeArray
 
 /-! Counting holes among the odd ranks and the even values outside the first
@@ -1929,7 +1747,6 @@ theorem outside_first_column (e : ℕ → ℕ) (start t upper gap : ℕ)
     obtain ⟨i,hi,rfl⟩ := mem_image.mp hx
     exact mem_range.mpr (hbound i hi)
 
-
 end GreedyPrimeArray
 
 namespace GreedyPrimeArray
@@ -1970,9 +1787,9 @@ theorem even_entry_of_even_sums {A : ℕ → ℕ → ℕ} {r : ℕ}
   omega
 
 theorem first_col_lt_future {A : ℕ → ℕ → ℕ} (g : Greedy A) {r s : ℕ}
-    (hr : 3 ≤ r) (hrs : r<s) (hev : firstSum A r % 2 = 0) (hs : A s 0 % 2 = 0) :
+    (hrs : r<s) (hev : firstSum A r % 2 = 0) (hs : A s 0 % 2 = 0) (hr : 3 ≤ r := by omega) :
     A r 0 < A s 0 := by
-  have hor : position r 0 < position s 0 := earlier_diagonal (by omega)
+  have hor : position r 0 < position s 0 := earlier_diagonal
   have hd := (g s 0).1.2.1 r 0 hor
   by_contra! hle
   have hlt : A s 0 < A r 0 := by omega
@@ -2007,7 +1824,6 @@ theorem rank_holes_prime_bound {A : ℕ → ℕ → ℕ} (g : Greedy A) {r : ℕ
   calc
     holes.card = (holes.image shift).card := (card_image_of_injective _ hinj).symm
     _ ≤ _ := card_le_card hsub
-
 
 end GreedyPrimeArray
 
@@ -2070,7 +1886,6 @@ theorem few_small_third_entries {A : ℕ → ℕ → ℕ} (g : Greedy A)
     small.card = (small.image (fun r => A r 2)).card := (card_image_of_injective _ hinj).symm
     _ ≤ _ := card_le_card hsub
 
-
 end GreedyPrimeArray
 
 namespace GreedyPrimeArray
@@ -2079,55 +1894,13 @@ open Filter Topology
 
 noncomputable def primeScale (n : ℕ) : ℝ := n / Real.log n
 
-theorem primeScale_pos {n : ℕ} (hn : 2≤n) : 0 < primeScale n := by
-  unfold primeScale
-  exact div_pos (by positivity) (Real.log_pos (by exact_mod_cast (show 1<n by omega)))
-
-/-- The same normalization works throughout any fixed proportional interval. -/
-theorem primeScale_compare {n m k : ℕ} (hn : 2 ≤ n) (hl : n ≤ m) (hu : m ≤ k*n) :
-    primeScale m ≤ k*primeScale n := by
-  have hln : 0 < Real.log n := Real.log_pos (by exact_mod_cast (show 1<n by omega))
-  have hlogs : Real.log (n:ℝ) ≤ Real.log (m:ℝ) :=
-    Real.log_le_log (by positivity) (by exact_mod_cast hl)
-  have hm : (m:ℝ) ≤ (k:ℝ)*n := by exact_mod_cast hu
-  unfold primeScale
-  calc
-    (m:ℝ) / Real.log m ≤ (m:ℝ) / Real.log n :=
-      div_le_div_of_nonneg_left (by positivity) hln hlogs
-    _ ≤ ((k:ℝ)*n) / Real.log n := div_le_div_of_nonneg_right hm hln.le
-    _ = _ := by ring
-
-/-- On any fixed integer multiple of a growing block width, a constant
-multiple of the prime-counting scale eventually fits inside one block. -/
-theorem primeScale_lt_block (C : ℝ) {q : ℕ} (hq : 0<q) :
-    ∀ᶠ t : ℕ in atTop, C*primeScale (q*t) < t := by
-  have ht : Tendsto (fun t : ℕ => Real.log (t:ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [ht.eventually_gt_atTop (max 0 (C*(q:ℝ))),
-    eventually_ge_atTop (2:ℕ)] with t hbig ht2
-  have htt : (0:ℝ)<t := by positivity
-  have hmul : t ≤ q*t := by nlinarith [Nat.mul_le_mul_right t hq]
-  have hlog := Real.log_le_log htt (show (t:ℝ)≤(q*t:ℕ) by exact_mod_cast hmul)
-  have hden : 0 < Real.log ((q*t:ℕ):ℝ) := by linarith [le_max_left 0 (C*(q:ℝ))]
-  have hc : C*(q:ℝ) < Real.log ((q*t:ℕ):ℝ) := by linarith [le_max_right 0 (C*(q:ℝ))]
-  unfold primeScale
-  rw [← mul_div_assoc,div_lt_iff₀ hden,Nat.cast_mul]
-  rw [Nat.cast_mul] at hc
-  nlinarith [mul_lt_mul_of_pos_right hc htt]
-
-
 end GreedyPrimeArray
 
 namespace GreedyPrimeArray
 
 open Finset Filter
 
-/-- The uniform short-interval form of the one-prime sieve. -/
-def IntervalSieveBound : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ᶠ w : ℕ in atTop, ∀ a,
-    ((primeWindow a w).card : ℝ) ≤ C*primeScale w
-
-theorem first_front_count {A : ℕ → ℕ → ℕ} (g : Greedy A) {r : ℕ} (hr : 2 ≤ r) :
+theorem first_front_count {A : ℕ → ℕ → ℕ} (g : Greedy A) {r : ℕ} (hr : 2 ≤ r := by omega) :
     A r 0/2 ≤ r + (primeWindow (firstSum A r) (A r 0)).card := by
   have h := card_le_card_sdiff_add_card (s:=range (A r 0/2)) (t:=prefixImage (oddRank A) r)
   have hw := rank_holes_prime_bound g hr
@@ -2145,7 +1918,7 @@ theorem first_front_lower {A : ℕ → ℕ → ℕ} (g : Greedy A) (R : ℕ) (hR
     induction t with
     | zero => omega
     | succ t ih =>
-      have hlt := first_col_lt_future g (r:=R+t) (s:=R+t+1) (by omega) (by omega)
+      have hlt := first_col_lt_future g (r:=R+t) (s:=R+t+1) (by omega)
         (heven (R+t) (by omega)) (hp (i:=R+t+1) (by omega))
       have hprev := hp (i:=R+t) (by omega)
       have hnext := hp (i:=R+t+1) (by omega)
@@ -2154,47 +1927,6 @@ theorem first_front_lower {A : ℕ → ℕ → ℕ} (g : Greedy A) (R : ℕ) (hR
       omega
   intro r hr
   simpa [Nat.add_sub_of_le hr] using h (r-R)
-
-/-- The estimate at the actual frontier, made uniform on row indices.
-The crude linear upper bound is derived from the sieve itself. -/
-theorem first_front_estimate {A : ℕ → ℕ → ℕ} (g : Greedy A)
-    (sieve : IntervalSieveBound) (R : ℕ) (hR : 3 ≤ R)
-    (heven : ∀ r ≥ R, firstSum A r%2=0) :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ r : ℕ in atTop,
-      r ≤ A r 0 ∧ A r 0 ≤ 4*r ∧
-        ((primeWindow (firstSum A r) (A r 0)).card : ℝ) ≤ C*primeScale r := by
-  obtain ⟨C,hC,hbound⟩ := sieve
-  have hlow := first_front_lower g R hR heven
-  have hge : ∀ᶠ r : ℕ in atTop, r ≤ A r 0 := by
-    filter_upwards [eventually_ge_atTop (2*R)] with r hr
-    have := hlow r (by omega)
-    omega
-  have ht : Tendsto (fun r => A r 0) atTop atTop := tendsto_atTop_mono' _ hge tendsto_id
-  have hlog : Tendsto (fun r => Real.log (A r 0:ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp ht)
-  refine ⟨4*C, by positivity, ?_⟩
-  filter_upwards [hge,ht.eventually hbound,hlog.eventually_gt_atTop (8*C),
-    eventually_ge_atTop (3:ℕ)] with r hr hwin hlogs hr3
-  have hcount := first_front_count g (r:=r) (by omega)
-  have he1 : A r 0 ≤ 2*(r+(primeWindow (firstSum A r) (A r 0)).card)+1 := by omega
-  have hw := hwin (firstSum A r)
-  have hlogpos : 0 < Real.log (A r 0:ℝ) := by linarith
-  have hf : C*primeScale (A r 0) ≤ (A r 0:ℝ)/8 := by
-    unfold primeScale
-    rw [← mul_div_assoc,div_le_iff₀ hlogpos]
-    nlinarith [mul_nonneg (show 0 ≤ (A r 0:ℝ) by positivity) (sub_nonneg.mpr hlogs.le)]
-  have he2 : A r 0 ≤ 4*r := by
-    have hl : (A r 0:ℝ) ≤ 2*((r:ℝ)+(primeWindow (firstSum A r) (A r 0)).card)+1 := by exact_mod_cast he1
-    have : (A r 0:ℝ) ≤ 4*(r:ℝ) := by
-      have h3 : (3:ℝ) ≤ r := by exact_mod_cast hr3
-      linarith
-    exact_mod_cast this
-  refine ⟨hr,he2,hw.trans ?_⟩
-  have hs := primeScale_compare (k:=4) (by omega : 2 ≤ r) hr he2
-  norm_num at hs
-  calc C*primeScale (A r 0) ≤ C*(4*primeScale r) := mul_le_mul_of_nonneg_left hs hC.le
-       _ = _ := by ring
-
 
 end GreedyPrimeArray
 
@@ -2215,7 +1947,7 @@ theorem outside_budget {A : ℕ → ℕ → ℕ} (g : Greedy A) (R cut : ℕ) (h
   let rows := Ico R t
   have hp {r : ℕ} (hr : R ≤ r) : A r 0%2=0 :=
     even_entry_of_even_sums (hev r hr) (hev (r+1) (by omega))
-  have hcap : e t ≤ t+w := first_front_count g (r:=t) (by omega)
+  have hcap : e t ≤ t+w := first_front_count g (r:=t)
   have hinj : Set.InjOn e rows := by
     intro i hi j hj he
     have hpi := hp (mem_Ico.mp hi).1
@@ -2225,7 +1957,7 @@ theorem outside_budget {A : ℕ → ℕ → ℕ} (g : Greedy A) (R cut : ℕ) (h
   have hmax : ∀ i ∈ rows, e i < t+w+1 := by
     intro i hi
     obtain ⟨hir,hit⟩ := mem_Ico.mp hi
-    have hlt := first_col_lt_future g (r:=i) (s:=t) (by omega) hit (hev i hir) (hp ht)
+    have hlt := first_col_lt_future g (r:=i) (s:=t) hit (hev i hir) (hp ht)
     dsimp [e] at *
     omega
   have hmiss := outside_first_column e R t (t+w+1) (R+1+w) hinj hmax (by omega) (by omega)
@@ -2258,7 +1990,6 @@ theorem holes_at_row {A : ℕ → ℕ → ℕ} (g : Greedy A) (R r : ℕ) (hR : 
   have h₃ := first_front_lower g R hR hev r hr
   omega
 
-
 end GreedyPrimeArray
 
 namespace GreedyPrimeArray
@@ -2272,65 +2003,6 @@ structure RowBounds (A : ℕ → ℕ → ℕ) (N : ℕ) (d : ℝ) : Prop where
     ((range r \ prefixImage (oddRank A) r).card : ℝ) ≤ d
   firstBelow : ∀ r, N ≤ r → r ≤ 2*N+2 → (A r 0:ℝ) ≤ 2*r+d
   firstAbove : ∀ r, N ≤ r → r ≤ 2*N+2 → (2:ℝ)*r ≤ A r 0+d
-
-private theorem one_le_scale {n : ℕ} (hn : 2 ≤ n) : 1 ≤ primeScale n := by
-  unfold primeScale
-  rw [le_div_iff₀ (Real.log_pos (by exact_mod_cast (show 1 < n by omega)))]
-  linarith [Real.log_le_sub_one_of_pos (show (0:ℝ) < n by positivity)]
-
-theorem eventual_row_bounds {A : ℕ → ℕ → ℕ} (g : Greedy A) (sieve : IntervalSieveBound)
-    {R : ℕ} (hR : 3 ≤ R) (heven : ∀ r ≥ R, firstSum A r%2=0) :
-    ∃ B : ℝ, 0 < B ∧ ∀ᶠ N : ℕ in atTop, RowBounds A N (B*primeScale N) := by
-  obtain ⟨C,hC,hf⟩ := first_front_estimate g sieve R hR heven
-  obtain ⟨T,hT⟩ := eventually_atTop.mp hf
-  let B : ℝ := 1010*C+2*R+4
-  refine ⟨B,by dsimp [B]; positivity,?_⟩
-  filter_upwards [eventually_ge_atTop (max R T)] with N hN
-  have hRN : R ≤ N := by omega
-  have hTN : T ≤ N := by omega
-  have hn : 2 ≤ N := by omega
-  have hu := one_le_scale hn
-  have hb {r : ℕ} (hl : N ≤ r) (hr : r ≤ 501*N) :
-      ((primeWindow (firstSum A r) (A r 0)).card : ℝ) ≤ (501*C)*primeScale N := by
-    have hw := (hT r (by omega)).2.2
-    have hs := primeScale_compare (k:=501) hn hl hr
-    norm_num at hs
-    calc
-      _ ≤ C*primeScale r := hw
-      _ ≤ C*(501*primeScale N) := mul_le_mul_of_nonneg_left hs hC.le
-      _ = _ := by ring
-  have hX : (0:ℝ) ≤ primeScale N := by linarith
-  have hRX : (R:ℝ) ≤ R*primeScale N := le_mul_of_one_le_right (by positivity) hu
-  have hCX : 0 ≤ C*primeScale N := mul_nonneg hC.le hX
-  constructor
-  · let t := (1000*N)/2+1
-    have hl : N ≤ t := by dsimp [t]; omega
-    have hr : t ≤ 501*N := by dsimp [t]; omega
-    have h := outside_budget g R (1000*N) hR heven (hRN.trans hl)
-    have h' : ((outsideEvens A (1000*N)).card:ℝ) ≤ R+1+
-        ((primeWindow (firstSum A t) (A t 0)).card:ℝ) := by exact_mod_cast h
-    dsimp [B]
-    nlinarith [hb hl hr]
-  · intro r hl hr
-    have h := holes_at_row g R r hR (hRN.trans hl) heven
-    have h' : ((range r \ prefixImage (oddRank A) r).card:ℝ) ≤ 
-        ((primeWindow (firstSum A r) (A r 0)).card:ℝ)+R := by exact_mod_cast h
-    dsimp [B]
-    nlinarith [hb hl (by omega : r ≤ 501*N)]
-  · intro r hl hr
-    have h := first_front_count g (r:=r) (by omega)
-    have hn' : A r 0 ≤ 2*(r+(primeWindow (firstSum A r) (A r 0)).card)+1 := by omega
-    have h' : (A r 0:ℝ) ≤ 2*((r:ℝ)+(primeWindow (firstSum A r) (A r 0)).card)+1 := by
-      exact_mod_cast hn'
-    dsimp [B]
-    nlinarith [hb hl (by omega : r ≤ 501*N)]
-  · intro r hl _
-    have h := first_front_lower g R hR heven r (hRN.trans hl)
-    have hn' : 2*r ≤ A r 0+2*R := by omega
-    have h' : (2:ℝ)*r ≤ A r 0+2*R := by exact_mod_cast hn'
-    dsimp [B]
-    nlinarith
-
 
 end GreedyPrimeArray
 
@@ -2415,7 +2087,6 @@ theorem select_prime_centers {A : ℕ → ℕ → ℕ} (g : Greedy A) {N K w : �
     · rwa [← hP]
     · intro j hj
       exact (earlier j (by have := (hlocal i).2; omega)).trans_le hlo
-
 
 end GreedyPrimeArray
 
@@ -2532,49 +2203,6 @@ theorem cardSum_le_bad_add_pairCost (sets : List (Finset α)) (bad : Finset α)
     (Nat.add_le_add_right hu (pairCost sets))
 
 omit [DecidableEq α] in
-lemma cardSum_lower_of_forall (sets : List (Finset α)) (single : ℕ)
-    (h : ∀ s ∈ sets, single ≤ s.card) :
-    sets.length * single ≤ cardSum sets := by
-  induction sets with
-  | nil => simp
-  | cons s sets ih =>
-      have hs := h s (by simp)
-      have ht := ih (fun t ht => h t (by simp [ht]))
-      rw [List.length_cons, cardSum_cons]
-      rw [Nat.add_mul]
-      omega
-
-lemma sum_inter_le_length_mul (s : Finset α) (sets : List (Finset α))
-    (pair : ℕ) (h : ∀ t ∈ sets, (s ∩ t).card ≤ pair) :
-    (sets.map fun t => (s ∩ t).card).sum ≤ sets.length * pair := by
-  induction sets with
-  | nil => simp
-  | cons t sets ih =>
-      simp only [List.map_cons, List.sum_cons, List.length_cons]
-      have ht := h t (by simp)
-      have hs := ih (fun u hu => h u (by simp [hu]))
-      rw [Nat.add_mul]
-      omega
-
-lemma pairCost_le_sq_mul (sets : List (Finset α)) (pair : ℕ)
-    (h : sets.Pairwise fun s t => (s ∩ t).card ≤ pair) :
-    pairCost sets ≤ sets.length ^ 2 * pair := by
-  induction sets with
-  | nil => simp
-  | cons s sets ih =>
-      simp only [List.pairwise_cons] at h
-      rw [pairCost_cons, List.length_cons]
-      have hhead := sum_inter_le_length_mul s sets pair
-        h.1
-      have htail := ih h.2
-      calc
-        (sets.map fun t => (s ∩ t).card).sum + pairCost sets
-            ≤ sets.length * pair + sets.length ^ 2 * pair :=
-          Nat.add_le_add hhead htail
-        _ ≤ (sets.length + 1) ^ 2 * pair := by nlinarith
-        _ = (sets.length + 1) ^ 2 * pair := rfl
-
-omit [DecidableEq α] in
 lemma cardSum_cast_lower (sets : List (Finset α)) (a : ℝ)
     (h : ∀ s ∈ sets, a ≤ (s.card : ℝ)) :
     (sets.length : ℝ) * a ≤ (cardSum sets : ℝ) := by
@@ -2616,19 +2244,6 @@ lemma pairCost_cast_le_sq_mul (sets : List (Finset α)) (a : ℝ)
       nlinarith [sq_nonneg (sets.length : ℝ),
         mul_nonneg (sq_nonneg (sets.length : ℝ)) ha]
 
-/-- Fully numerical fixed-family contradiction.  The square is a harmless
-upper bound for the number of unordered pairs and keeps the interface simple. -/
-theorem no_family_of_card_bounds (sets : List (Finset α)) (bad : Finset α)
-    (single pair : ℕ)
-    (hsub : ∀ s ∈ sets, s ⊆ bad)
-    (hsingle : ∀ s ∈ sets, single ≤ s.card)
-    (hpair : sets.Pairwise fun s t => (s ∩ t).card ≤ pair)
-    (hgap : bad.card + sets.length ^ 2 * pair < sets.length * single) : False := by
-  have hlower := cardSum_lower_of_forall sets single hsingle
-  have hupper₁ := cardSum_le_bad_add_pairCost sets bad hsub
-  have hupper₂ := pairCost_le_sq_mul sets pair hpair
-  omega
-
 /-- Real-scaled wrapper matching asymptotic estimates.  Upstream arguments
 choose a fixed `K`, then a sufficiently large scale so that `eps` is small. -/
 theorem no_family_of_scaled_bounds (sets : List (Finset α)) (bad : Finset α)
@@ -2649,32 +2264,6 @@ theorem no_family_of_scaled_bounds (sets : List (Finset α)) (bad : Finset α)
   have hlen : (0 : ℝ) ≤ sets.length := by positivity
   nlinarith [mul_pos hscale (sub_pos.mpr hgap)]
 
-/-- Eventual fixed-`K` wrapper.  In the analytic application, `C` is the
-exceptional-set `O` constant, `c` is the single-set lower-bound constant, and
-`eps` is chosen from the pairwise `o` estimate after fixing `K`. -/
-theorem no_eventual_fixed_family
-    (K : ℕ) (c C eps : ℝ)
-    (sets : ℕ → List (Finset α)) (bad : ℕ → Finset α) (scale : ℕ → ℝ)
-    (heps : 0 ≤ eps)
-    (hgap : C + (K : ℝ) ^ 2 * eps < K * c)
-    (hlen : ∀ᶠ n in atTop, (sets n).length = K)
-    (hscale : ∀ᶠ n in atTop, 0 < scale n)
-    (hsub : ∀ᶠ n in atTop, ∀ s ∈ sets n, s ⊆ bad n)
-    (hsingle : ∀ᶠ n in atTop, ∀ s ∈ sets n,
-      c * scale n ≤ (s.card : ℝ))
-    (hbad : ∀ᶠ n in atTop, ((bad n).card : ℝ) ≤ C * scale n)
-    (hpair : ∀ᶠ n in atTop, (sets n).Pairwise fun s t =>
-      ((s ∩ t).card : ℝ) ≤ eps * scale n) : False := by
-  have hfalse : ∀ᶠ _n : ℕ in atTop, False := by
-    filter_upwards [hlen, hscale, hsub, hsingle, hbad, hpair] with
-      n hnlen hnscale hnsub hnsingle hnbad hnpair
-    apply no_family_of_scaled_bounds (sets n) (bad n) c C eps (scale n)
-      hnscale heps hnsub hnsingle hnbad hnpair
-    simpa [hnlen] using hgap
-  rw [eventually_atTop] at hfalse
-  obtain ⟨n, hn⟩ := hfalse
-  exact hn n le_rfl
-
 end GreedyPrimeArray.TranslateUnion
 
 namespace GreedyPrimeArray
@@ -2684,81 +2273,6 @@ open Finset Filter
 def LowerTranslateBound : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ᶠ N : ℕ in atTop, ∀ P, P%2=1 → P ≤ 9*N →
     c*primeScale N ≤ ((primeTranslates N P).card:ℝ)
-
-def PairTranslateBound : Prop :=
-  ∀ eps : ℝ, 0 < eps → ∀ᶠ N : ℕ in atTop, ∀ P Q, P%2=1 → Q%2=1 →
-    P < Q → Q ≤ 9*N → (((primeTranslates N P) ∩ (primeTranslates N Q)).card:ℝ) ≤ eps*primeScale N
-
-theorem no_eventual_even {A : ℕ → ℕ → ℕ} (g : Greedy A) (sieve : IntervalSieveBound)
-    (low : LowerTranslateBound) (pairs : PairTranslateBound) (start : ℕ) :
-    ¬∀ r ≥ start, firstSum A r%2=0 := by
-  classical
-  intro tail
-  let R := max start 3
-  have hR : 3 ≤ R := le_max_right _ _
-  have hev : ∀ r ≥ R, firstSum A r%2=0 := fun r hr => tail r ((le_max_left _ _).trans hr)
-  obtain ⟨B,hB,hbounds⟩ := eventual_row_bounds g sieve hR hev
-  obtain ⟨c,hc,hlow⟩ := low
-  obtain ⟨K,hK⟩ := exists_nat_gt ((B+2)/c)
-  have hgap : B+2 < (K:ℝ)*c := (div_lt_iff₀ hc).mp hK
-  have hKposR : (0:ℝ) < K := by by_contra! h; nlinarith [mul_nonpos_of_nonpos_of_nonneg h hc.le]
-  have hKpos : 0 < K := by exact_mod_cast hKposR
-  let eps : ℝ := 1/(K:ℝ)^2
-  have heps : 0 < eps := by dsimp [eps]; positivity
-  have heq : (K:ℝ)^2*eps=1 := by dsimp [eps]; field_simp
-  let q := 3*K
-  have hq : 0 < q := by dsimp [q]; positivity
-  have ht : Tendsto (fun w : ℕ => q*w) atTop atTop :=
-    tendsto_atTop_mono' _ (Eventually.of_forall fun w => by
-      change w ≤ q*w
-      nlinarith [Nat.mul_le_mul_right w hq]) tendsto_id
-  let cap := (range R).sup fun i => A i 0
-  have hfalse : ∀ᶠ w : ℕ in atTop, False := by
-    filter_upwards [ht.eventually hbounds,ht.eventually hlow,ht.eventually (pairs eps heps),
-      ht.eventually_ge_atTop (max (max R 10) (cap+1)),primeScale_lt_block (3*B) hq,
-      eventually_ge_atTop (1:ℕ)] with w hb hl hp hlarge hsmall hw
-    let N := q*w
-    change RowBounds A N (B*primeScale N) at hb
-    have hnR : R ≤ N := by change _ ≤ N at hlarge; omega
-    have hn10 : 10 ≤ N := by change _ ≤ N at hlarge; omega
-    have hncap : cap < N := by change _ ≤ N at hlarge; omega
-    have hwN : 3*w ≤ N := by dsimp [N,q]; nlinarith [Nat.mul_le_mul_right w hKpos]
-    have hwidth : 3*(B*primeScale N) < w := by simpa [mul_assoc,N] using hsmall
-    have hpar {r : ℕ} (hr : R ≤ r) : A r 0%2=0 :=
-      even_entry_of_even_sums (hev r hr) (hev (r+1) (by omega))
-    have hbound : A (2*N+2) 0 < 5*N := by
-      have hbnd := hb.firstBelow (2*N+2) (by omega) le_rfl
-      have hr : (3:ℝ)*w ≤ N := by exact_mod_cast hwN
-      have hn : (10:ℝ) ≤ N := by exact_mod_cast hn10
-      have ha : (A (2*N+2) 0:ℝ) < 5*N := by push_cast at hbnd; linarith
-      exact_mod_cast ha
-    have hearly : ∀ i ≤ 2*N+2, A i 0 < 5*N := by
-      intro i hi
-      by_cases hinit : i < R
-      · have hx : A i 0 ≤ cap := le_sup (f:=fun j => A j 0) (mem_range.mpr hinit)
-        omega
-      · rcases hi.eq_or_lt with he|hlt
-        · simpa [he] using hbound
-        · exact (first_col_lt_future g (r:=i) (s:=2*N+2) (by omega) hlt
-            (hev i (by omega)) (hpar (by omega))).trans hbound
-    obtain ⟨family⟩ := select_prime_centers g (N:=N) (K:=K) (w:=w) rfl hw hKpos hb hwidth
-      (fun i hi => hpar (hnR.trans hi)) hearly
-    let sets := List.ofFn (fun i => primeTranslates N (family.center i))
-    apply TranslateUnion.no_family_of_scaled_bounds sets (outsideEvens A (1000*N))
-      c B eps (primeScale N) (primeScale_pos (by omega)) heps.le
-    · intro s hs
-      obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hs
-      exact family.charged i
-    · intro s hs
-      obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hs
-      exact hl _ (family.odd i) (family.bound i)
-    · exact hb.outside
-    · apply List.pairwise_ofFn.mpr
-      intro i j hij
-      exact hp _ _ (family.odd i) (family.odd j) (family.sorted hij) (family.bound j)
-    · simpa [sets,heq] using (show B+1 < (K:ℝ)*c by linarith)
-  exact hfalse.exists.elim (fun _ h => h)
-
 
 end GreedyPrimeArray
 
@@ -2874,18 +2388,6 @@ theorem primePairs_card_le (X h z : ℕ) :
     _ ≤ z + (pairSurvivors X h z).card :=
       Nat.add_le_add hsmall (card_le_card hlarge)
 
-/-- Lean-native uniform interval-bound interface required by the array proof. -/
-def UniformIntervalBound (C : ℝ) : Prop :=
-  ∀ᶠ X : ℕ in atTop, ∀ a : ℕ,
-    ((intervalPrimes a X).card : ℝ) ≤ C * primeScale X
-
-/-- Lean-native uniform `o(X/log X)` prime-pair interface. -/
-def UniformPairLittleO : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ X : ℕ in atTop, ∀ h : ℕ,
-    0 < h → h ≤ X →
-      ((primePairs X h).card : ℝ) ≤ ε * primeScale X
-
-
 end GreedyPrimeArray.Sieve
 
 namespace GreedyPrimeArray
@@ -2908,28 +2410,6 @@ theorem intersect_card_le_prime_pairs {N P Q : ℕ} (hPQ : P < Q) (hQ : Q ≤ 9*
     rwa [show P+v+(Q-P)=Q+v by omega]
   have hinj : Function.Injective (fun v : ℕ => P+v) := fun _ _ h => Nat.add_left_cancel h
   exact ((card_image_of_injective both hinj).symm).trans_le (card_le_card sub)
-
-theorem pair_bound_of_uniform (pairs : Sieve.UniformPairLittleO) : PairTranslateBound := by
-  intro eps heps
-  have ht : Tendsto (fun N : ℕ => 1010*N) atTop atTop :=
-    tendsto_atTop_mono' _ (Eventually.of_forall fun N => by change N ≤ 1010*N; omega) tendsto_id
-  filter_upwards [ht.eventually (pairs (eps/1010) (by positivity)),eventually_ge_atTop (2:ℕ)]
-    with N hp hN
-  intro P Q _ _ hPQ hQ
-  have hh := hp (Q-P) (by omega) (by omega)
-  have hs := primeScale_compare (k:=1010) hN (by omega : N ≤ 1010*N) le_rfl
-  have hcard : (((primeTranslates N P) ∩ (primeTranslates N Q)).card:ℝ) ≤ 
-      (Sieve.primePairs (1010*N) (Q-P)).card := by exact_mod_cast intersect_card_le_prime_pairs hPQ hQ
-  norm_num at hs
-  calc
-    _ ≤ _ := hcard
-    _ ≤ (eps/1010)*primeScale (1010*N) := hh
-    _ ≤ (eps/1010)*(1010*primeScale N) := mul_le_mul_of_nonneg_left hs (by positivity)
-    _ = _ := by ring
-
-theorem interval_bound_of_uniform {C : ℝ} (hC : 0 < C) (hu : Sieve.UniformIntervalBound C) :
-    IntervalSieveBound := ⟨C,hC,hu⟩
-
 
 end GreedyPrimeArray
 
@@ -2971,8 +2451,8 @@ theorem no_eventual_odd {A : ℕ → ℕ → ℕ} (g : Greedy A) (R : ℕ) :
   have hinj : Function.Injective (fun j => A 0 (j+2)/2) := by
     intro j k he
     change A 0 (j+2)/2=A 0 (k+2)/2 at he
-    have h1 := tail_even g 0 (c:=j+2) (by omega)
-    have h2 := tail_even g 0 (c:=k+2) (by omega)
+    have h1 := tail_even g 0 (c:=j+2)
+    have h2 := tail_even g 0 (c:=k+2)
     have hval : A 0 (j+2)=A 0 (k+2) := by omega
     have hpair := greedy_injective g (a₁:=(0,j+2)) (a₂:=(0,k+2)) hval
     have hc : j+2=k+2 := congrArg Prod.snd hpair
@@ -2990,7 +2470,7 @@ theorem no_eventual_odd {A : ℕ → ℕ → ℕ} (g : Greedy A) (R : ℕ) :
     obtain ⟨j,_,rfl⟩ := mem_image.mp hx
     obtain ⟨i,hi,he⟩ := mem_image.mp hy
     have pi := hpar (mem_Ico.mp hi).1
-    have pj := tail_even g 0 (c:=j+2) (by omega)
+    have pj := tail_even g 0 (c:=j+2)
     have hval : A i 0=A 0 (j+2) := by omega
     have hpair := greedy_injective g (a₁:=(i,0)) (a₂:=(0,j+2)) hval
     have hc : (0:ℕ)=j+2 := congrArg Prod.snd hpair
@@ -3017,7 +2497,6 @@ theorem no_eventual_odd {A : ℕ → ℕ → ℕ} (g : Greedy A) (R : ℕ) :
   rw [he,hf] at hc
   have hst : s≤t := by dsimp [t]; omega
   omega
-
 
 end GreedyPrimeArray
 
@@ -3071,7 +2550,6 @@ theorem permutation_of_even_tail_impossible {A : ℕ → ℕ → ℕ} (g : Greed
     omega
   obtain ⟨i,j,hij⟩ := hfound
   exact ⟨(i,j),hij,fun p hp => greedy_injective g (hp.trans hij.symm)⟩
-
 
 end GreedyPrimeArray
 
@@ -3276,14 +2754,6 @@ theorem lowerTranslateBound : LowerTranslateBound := by
     exact mem_filter.mpr ⟨mem_Icc.mpr ⟨hl,hu⟩,Nat.even_iff.mp he,hprime⟩
   simpa [primeScale] using (hb P hodd hP).trans (by exact_mod_cast card_le_card sub)
 
-theorem permutation_of_sieve {A : ℕ → ℕ → ℕ} (g : Greedy A) {C : ℝ} (hC : 0 < C)
-    (single : Sieve.UniformIntervalBound C) (pairs : Sieve.UniformPairLittleO) :
-    ∀ m : ℕ, 0 < m → ∃! p : ℕ × ℕ, A p.1 p.2=m :=
-  permutation_of_even_tail_impossible g
-    (no_eventual_even g (interval_bound_of_uniform hC single) lowerTranslateBound
-      (pair_bound_of_uniform pairs))
-
-
 end GreedyPrimeArray
 
 namespace GreedyPrimeArray
@@ -3327,7 +2797,7 @@ theorem profile_from_window {N R : ℕ} (hR : 3 ≤ R) (hRN : R ≤ N)
         ((primeWindow (firstSum canonical r) (canonical r 0)).card:ℝ)+R := by exact_mod_cast h
     linarith [hwin hl (by omega : r ≤ 501*N)]
   · intro r hl hr
-    have h := first_front_count g (r:=r) (by omega)
+    have h := first_front_count g (r:=r)
     have hn : canonical r 0 ≤ 2*(r+(primeWindow (firstSum canonical r) (canonical r 0)).card)+1 := by omega
     have h' : (canonical r 0:ℝ) ≤ 2*((r:ℝ)+(primeWindow (firstSum canonical r) (canonical r 0)).card)+1 := by
       exact_mod_cast hn
@@ -3365,7 +2835,7 @@ theorem impossible_finite_family {R N K w : ℕ} (hR : 3 ≤ R) (hRN : R ≤ N)
       omega
     · rcases hi.eq_or_lt with he|hlt
       · simpa [he] using hbound
-      · exact (first_col_lt_future g (r:=i) (s:=2*N+2) (by omega) hlt
+      · exact (first_col_lt_future g (r:=i) (s:=2*N+2) hlt
           (hev i (by omega)) (hpar (by omega))).trans hbound
   obtain ⟨family⟩ := select_prime_centers g hN hw hK hb hwidth
     (fun i hi => hpar (hRN.trans hi)) hearly
@@ -3383,7 +2853,6 @@ theorem impossible_finite_family {R N K w : ℕ} (hR : 3 ≤ R) (hRN : R ≤ N)
     intro i j hij
     simpa using hhi _ _ (family.sorted hij) (family.bound j)
   · simpa [sets] using gap
-
 
 end GreedyPrimeArray
 
@@ -3488,7 +2957,6 @@ theorem lower (sample : Finset α) (all : Finset β) (marks : α → Finset β)
     simpa [h] using mul_nonpos_of_nonneg_of_nonpos (hw x hx)
       (Int.cast_nonpos.mpr hz : ((term _ _ : ℤ):ℝ) ≤ 0)
 
-
 end GreedyPrimeArray.TruncatedSieve
 
 /-! An exponential bound for truncating the formal inclusion–exclusion
@@ -3526,7 +2994,6 @@ theorem truncated_product_bound {α : Type*} [DecidableEq α] (P : Finset α)
     linarith [mul_le_mul_of_nonneg_right hratio hprod,
       mul_assoc (1/(2:ℝ)^k) ((2:ℝ)^s.card) (∏ p ∈ s, d p)]
 
-
 end GreedyPrimeArray.TruncatedSieve
 
 namespace GreedyPrimeArray.TruncatedSieve
@@ -3544,9 +3011,7 @@ private theorem stratify {β : Type*} [DecidableEq β] (P : Finset β) (k : ℕ)
   simp_rw [eqf,sum_filter]
   rw [sum_comm]
   refine sum_congr rfl fun s _ => ?_
-  by_cases h : s.card ≤ k
-  · simp [h,mem_range]
-  · simp [h,mem_range]
+  by_cases h : s.card ≤ k <;> simp [h,mem_range]
 
 /-- The observed count on each subset is approximated with error at most
 two to the number of local conditions. The loss after truncation is uniform
@@ -3602,7 +3067,6 @@ theorem sift_with_two_residues {α β : Type*} [DecidableEq β]
   have hsum := (hmain.trans he)
   rw [sum_add_distrib,← mul_sum,stratify, sum_const,card_range,nsmul_eq_mul] at hsum
   exact hsum.trans (add_le_add_left (mul_le_mul_of_nonneg_left (truncated_product_bound P d hd L) hX) _)
-
 
 end GreedyPrimeArray.TruncatedSieve
 
@@ -3663,7 +3127,6 @@ theorem prod_rootCount (S : Finset ℕ) (hs : ∀ p ∈ S, p.Prime) (h : ℕ) :
       intro q hq
       exact (Nat.coprime_primes hprime (hrest q hq)).mpr (fun e => hp (e ▸ hq))
     simp only [prod_insert hp,mul_rootCount hcop,prime_rootCount hprime,ih hrest]
-
 
 end GreedyPrimeArray.Residues
 
@@ -3735,7 +3198,6 @@ theorem tally_error {m : ℕ} (hm : 0 < m) (h X : ℕ) :
     nlinarith [mul_le_mul_of_nonneg_right d bp]
   rw [abs_le]
   constructor <;> linarith
-
 
 end GreedyPrimeArray.Residues
 
@@ -3821,7 +3283,6 @@ theorem pairSurvivors_explicit (X h z k : ℕ) :
   rw [sum_boole] at hu
   exact (by exact_mod_cast card_le_card hsub :
     ((pairSurvivors X h z).card:ℝ) ≤ (((range (X+1)).filter (fun x => pairMarks P h x=∅)).card:ℝ)).trans hu
-
 
 end GreedyPrimeArray.Sieve
 
@@ -3913,7 +3374,6 @@ theorem intervalSurvivors_explicit (a X z k : ℕ) :
   exact (by exact_mod_cast card_le_card hsub :
     ((intervalSurvivors a X z).card:ℝ) ≤ (((Ioc a (a+X)).filter (fun x => intervalMarks P x=∅)).card:ℝ)).trans bound
 
-
 end GreedyPrimeArray.Sieve
 
 /-! Dyadic bands for the elementary two-prime sieve. All powers in the
@@ -3928,25 +3388,6 @@ def level (t : ℕ) := 2^(t^6)
 
 theorem endpoint_mono : Monotone endpoint := fun _ _ h =>
   Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_left h _)
-
-theorem exists_band (T X : ℕ) (h : endpoint T ≤ X) :
-    ∃ t ≥ T, endpoint t ≤ X ∧ X < endpoint (t+1) := by
-  have ex : ∃ t : ℕ, X < endpoint (t+1) := by
-    refine ⟨X, (Nat.lt_pow_self (a:=2) (n:=X) (by decide)).trans_le ?_⟩
-    apply Nat.pow_le_pow_right (by decide)
-    have := Nat.le_self_pow (a:=X+1) (n:=8) (by decide)
-    omega
-  let n := Nat.find ex
-  have hu : X < endpoint (n+1) := Nat.find_spec ex
-  have hn : T ≤ n := by
-    by_contra! ht
-    exact (not_lt_of_ge ((endpoint_mono ht).trans h)) hu
-  refine ⟨n,hn,?_,hu⟩
-  by_cases hz : n=0
-  · rw [hz]
-    exact (endpoint_mono (Nat.zero_le T)).trans h
-  · have hpred : n-1 < Nat.find ex := by change n-1 < n; omega
-    simpa [Nat.sub_add_cancel (Nat.pos_of_ne_zero hz)] using le_of_not_gt (Nat.find_min ex hpred)
 
 theorem log_le_band {t X : ℕ} (ht : 1 ≤ t) (hl : endpoint t ≤ X)
     (hu : X < endpoint (t+1)) : Real.log (X:ℝ) ≤ 256*(t:ℝ)^8 := by
@@ -3992,97 +3433,7 @@ theorem small_prime_bound {t X : ℕ} (ht : 8 ≤ t) (hx : endpoint t ≤ X) :
   rw [← pow_add]
   exact (Nat.pow_le_pow_right (by decide : 0 < 2) he).trans hx
 
-
 end GreedyPrimeArray.Bands
-
-namespace GreedyPrimeArray.Sieve
-
-open Filter Finset Bands
-
-/-- The two Euler products at a single level per band. The first estimate
-allows a cubic power of the band parameter beyond the natural target decay. -/
-def BandEulerBounds : Prop :=
-  ∀ᶠ t : ℕ in atTop, ∀ h, 0 < h → h < endpoint (t+1) →
-    ((oddPrimes (level t)).prod (fun p => (1:ℝ)-pairDensity h p)) ≤ 1/(t:ℝ)^9 ∧
-    ((oddPrimes (level t)).prod (fun p => (1:ℝ)+2*pairDensity h p)) ≤ 2^t
-
-private theorem population_bound (z : ℕ) : (oddPrimes z).card ≤ z+1 := by
-  calc
-    _ ≤ (range (z+1)).card := by
-      apply card_le_card
-      intro p hp
-      exact mem_range.mpr (Nat.lt_succ_of_le (Nat.mem_primesLE.mp (mem_of_mem_erase hp)).1)
-    _ = _ := card_range _
-
-theorem eventually_dyadic_errors (eps : ℝ) (he : 0 < eps) :
-    ∀ᶠ t : ℕ in atTop,
-      (2/(t:ℝ)^9 + 4/(2:ℝ)^t) * (256*(t:ℝ)^8) ≤ eps := by
-  have h₁ : Tendsto (fun t:ℕ => 1/(t:ℝ)) atTop (nhds 0) := tendsto_one_div_atTop_nhds_zero_nat
-  have h₂ := tendsto_pow_const_div_const_pow_of_one_lt 8 (by norm_num : (1:ℝ)<2)
-  have h₃ := (h₁.const_mul 512).add (h₂.const_mul 1024)
-  have hsmall := h₃.eventually_lt_const (by simpa using he)
-  filter_upwards [hsmall,eventually_ge_atTop (1:ℕ)] with t h ht
-  have hp : (t:ℝ) ≠ 0 := by exact_mod_cast (show t≠0 by omega)
-  have eq : (2/(t:ℝ)^9 + 4/(2:ℝ)^t) * (256*(t:ℝ)^8) =
-      512*(1/(t:ℝ))+1024*((t:ℝ)^8/2^t) := by field_simp; ring
-  rw [eq]
-  exact h.le
-
-theorem uniformPairs_of_bands (weights : BandEulerBounds) : UniformPairLittleO := by
-  intro eps he
-  obtain ⟨T,hT⟩ := eventually_atTop.mp (weights.and (eventually_dyadic_errors eps he))
-  filter_upwards [eventually_ge_atTop (endpoint (max T 8))] with X hX
-  obtain ⟨t,ht,hlo,hhi⟩ := exists_band _ _ hX
-  have ht8 : 8 ≤ t := by omega
-  have htt := hT t (by omega)
-  intro h hh hcap
-  obtain ⟨hsign,habs⟩ := htt.1 h hh (hcap.trans_lt hhi)
-  let z := level t
-  let p := (oddPrimes z).card
-  let err : ℝ := (2*t+1:ℕ)*((2:ℝ)*(p+1))^(2*t)
-  have h2 : (0:ℝ) < 2^t := by positivity
-  have hz : (z:ℝ) ≤ (X:ℝ)/2^t := by
-    rw [le_div_iff₀ h2]
-    exact_mod_cast small_prime_bound ht8 hlo
-  have herr : err ≤ (X:ℝ)/2^t := by
-    rw [le_div_iff₀ h2]
-    dsimp [err]
-    exact_mod_cast remainder_bound ht8 hlo (population_bound z)
-  have ht0 : (0:ℝ) < t := by exact_mod_cast (show 0 < t by omega)
-  have hx1 : 2 ≤ X := by
-    have hb := endpoint_mono (show 1 ≤ t by omega)
-    change 2 ≤ endpoint t at hb
-    exact hb.trans hlo
-  have hx2 : (1:ℝ) ≤ X := by exact_mod_cast (show 1 ≤ X by omega)
-  have hre : (1/(2:ℝ)^(2*t)) * (2:ℝ)^t = 1/(2:ℝ)^t := by
-    rw [show 2*t=t+t by omega,pow_add]; field_simp
-  have hprod := mul_le_mul_of_nonneg_left habs (by positivity : 0 ≤ 1/(2:ℝ)^(2*t))
-  rw [hre] at hprod
-  have hsift := pairSurvivors_explicit X h z t
-  have hpair : ((primePairs X h).card:ℝ) ≤ z + ((pairSurvivors X h z).card:ℝ) := by
-    exact_mod_cast primePairs_card_le X h z
-  have htot : ((primePairs X h).card:ℝ) ≤ (X:ℝ)*(2/(t:ℝ)^9+4/(2:ℝ)^t) := by
-    have ha := add_le_add hsign hprod
-    have hu := mul_le_mul_of_nonneg_left ha (by positivity : (0:ℝ) ≤ (X+1:ℕ))
-    have hc : (X+1:ℕ) ≤ 2*(X:ℝ) := by push_cast; linarith
-    have hv := mul_le_mul_of_nonneg_right hc (by positivity : 0 ≤ 1/(t:ℝ)^9+1/(2:ℝ)^t)
-    change _ ≤ (X+1:ℕ)*_ + err at hsift
-    calc
-      _ ≤ (z:ℝ) + ((pairSurvivors X h z).card:ℝ) := hpair
-      _ ≤ ((X:ℝ)/2^t) + (((X+1:ℕ):ℝ)*_ + err) := add_le_add hz hsift
-      _ ≤ ((X:ℝ)/2^t) + (2*(X:ℝ)*(1/(t:ℝ)^9+1/(2:ℝ)^t) + ((X:ℝ)/2^t)) :=
-        add_le_add_right (add_le_add (hu.trans hv) herr) _
-      _ = _ := by ring
-  have hp := Real.log_pos (by exact_mod_cast (show 1 < X by omega) : (1:ℝ)<X)
-  have hlog := log_le_band (by omega : 1 ≤ t) hlo hhi
-  have ha := (mul_le_mul_of_nonneg_left hlog (by positivity : 0 ≤ 2/(t:ℝ)^9+4/(2:ℝ)^t)).trans htt.2
-  unfold primeScale
-  rw [← mul_div_assoc,le_div_iff₀ hp]
-  nlinarith [mul_le_mul_of_nonneg_right htot hp.le,
-    mul_le_mul_of_nonneg_left ha (by positivity : (0:ℝ) ≤ X)]
-
-
-end GreedyPrimeArray.Sieve
 
 namespace GreedyPrimeArray.Sieve
 
@@ -4163,7 +3514,6 @@ theorem eventually_exp_small (j : ℕ) :
   apply one_div_le_one_div_of_le (by positivity)
   exact le_of_lt (by simpa using (div_lt_iff₀ (by positivity : (0:ℝ)<2^t)).mp ht)
 
-
 end GreedyPrimeArray.Sieve
 
 namespace GreedyPrimeArray.Sieve
@@ -4223,7 +3573,6 @@ theorem variableCounts_of_euler (hb : VariableEulerBounds) : VariablePrimeCounts
         exact add_le_add_right (mul_le_mul_of_nonneg_left herr₂ (by norm_num)) _
       _ = _ := by ring
 
-
 end GreedyPrimeArray.Sieve
 
 namespace GreedyPrimeArray.Bands
@@ -4231,7 +3580,7 @@ namespace GreedyPrimeArray.Bands
 /-- A block of `3s^5` bands of equal width, on a single sieve scale. -/
 def blockSize (s : ℕ) := 3*s^5*endpoint (s^2)
 
-theorem block_lower {s : ℕ} (hs : 1 ≤ s) : endpoint (s^2) ≤ blockSize s := by
+theorem block_lower {s : ℕ} (hs : 1 ≤ s := by omega) : endpoint (s^2) ≤ blockSize s := by
   have h1 := Nat.pow_pos (n:=5) hs
   unfold blockSize
   nlinarith [Nat.mul_le_mul_right (endpoint (s^2)) (by omega : 1 ≤ 3*s^5)]
@@ -4255,7 +3604,7 @@ theorem poly_le_block {s : ℕ} (hs : 8 ≤ s) : s^12 ≤ blockSize s := by
     ring_nf
     omega
   rw [← pow_mul] at hpow
-  exact (hpow.trans (Nat.pow_le_pow_right (by decide : 0<2) he)).trans (block_lower (by omega))
+  exact (hpow.trans (Nat.pow_le_pow_right (by decide : 0<2) he)).trans (block_lower)
 
 theorem aux_block_comparisons {A D B c s n w : ℝ} (hs : 1 ≤ s) (hn : s^12 ≤ n)
     (hsize : 3*s^5*w=n) (hc : 0<c)
@@ -4280,7 +3629,6 @@ theorem aux_block_comparisons {A D B c s n w : ℝ} (hs : 1 ≤ s) (hn : s^12 �
     calc
       (D+B)*n/s^12 = (256*(D+B)*n)/(256*s^12) := by ring
       _ < _ := div_lt_div_of_pos_right hG (by positivity)
-
 
 end GreedyPrimeArray.Bands
 
@@ -4322,7 +3670,7 @@ theorem no_even_tail_of_variable_counts (counts : Sieve.VariablePrimeCounts) (st
   have hsize : 3*s^5*w = N := rfl
   have hsizeR : (3:ℝ)*(s:ℝ)^5*w = N := by exact_mod_cast hsize
   have hNpos : (0:ℝ)<N := by exact_mod_cast (show 0<N by omega)
-  have hlo : endpoint t ≤ N := block_lower (by omega)
+  have hlo : endpoint t ≤ N := block_lower
   have hhi : 4000*N < endpoint (t+1) := block_upper hs
   have hRN : R ≤ N := by omega
   have hcap : cap<N := by omega
@@ -4372,7 +3720,6 @@ theorem permutation_of_variable_euler (he : Sieve.VariableEulerBounds) :
     type_of% @OMA.S_oeis_a117351.main :=
   ⟨canonical,canonical_is_greedy,permutation_of_even_tail_impossible canonical_is_greedy
     (no_even_tail_of_variable_counts (Sieve.variableCounts_of_euler he))⟩
-
 
 end GreedyPrimeArray
 
@@ -4521,11 +3868,6 @@ theorem eventual_upper_of_poly_mertens
       _ ≤ (2 : ℝ) ^ t := by
         nlinarith [show (0 : ℝ) < 128 ^ 6 by positivity]
 
-def BandEulerBounds : Prop :=
-  ∀ᶠ t : ℕ in atTop, ∀ h : ℕ, 0 < h → h < bandHeight t →
-    pairDensity (oddPrimesLE (bandZ t)) h ≤ 1 / (t : ℝ) ^ 9 ∧
-    simpleUnsignedProduct (oddPrimesLE (bandZ t)) h ≤ (2 : ℝ) ^ t
-
 def VariableBandEulerBounds : Prop :=
   ∀ᶠ t : ℕ in atTop,
     oneDensity (oddPrimesLE (bandZ t)) ≤ 243 / (t : ℝ) ^ 6 ∧
@@ -4618,46 +3960,6 @@ private lemma correction_le_three_mul {t h : ℕ} (ht : 2 ≤ t)
   exact (mul_le_mul hs hl
     hlarge0 hmertens0).trans (by nlinarith [hsmall])
 
-theorem bandEulerBounds_of_mertens (hm : MertensBandHypotheses) :
-    BandEulerBounds := by
-  filter_upwards [eventually_ge_atTop 243, hm.lower, hm.upper.1, hm.upper.2]
-    with t ht hdensity hsmall hunsigned
-  intro h hh hheight
-  have hcorr := correction_le_three_mul (by omega) hh hheight hsmall
-  have hpair := oddPrimes_pairDensity_bound (bandZ t) h
-  have hdensity0 : 0 ≤ oneDensity (oddPrimesLE (bandZ t)) := by
-    rw [oneDensity]
-    apply prod_nonneg
-    intro p hp
-    have hp1 : (1 : ℝ) < p := by
-      exact_mod_cast (prime_of_mem_oddPrimesLE hp).one_lt
-    have : (p : ℝ)⁻¹ < 1 := by
-      rw [inv_eq_one_div]
-      exact (div_lt_one (by positivity)).2 hp1
-    linarith
-  have hcorr0 : 0 ≤ divisorCorrection (oddPrimesLE (bandZ t)) h := by
-    rw [divisorCorrection]
-    exact prod_nonneg fun p hp =>
-      (oneFactor_pos (prime_of_mem_oddPrimesLE (mem_filter.mp hp).1).one_lt).le
-  constructor
-  · calc
-      pairDensity (oddPrimesLE (bandZ t)) h ≤
-          oneDensity (oddPrimesLE (bandZ t)) ^ 2 *
-            divisorCorrection (oddPrimesLE (bandZ t)) h := hpair
-      _ ≤ (9 / (t : ℝ) ^ 6) ^ 2 * (3 * t) := by
-        exact mul_le_mul (pow_le_pow_left₀ hdensity0 hdensity 2) hcorr
-          hcorr0 (sq_nonneg _)
-      _ ≤ 1 / (t : ℝ) ^ 9 := by
-        have ht0 : (0 : ℝ) < t := by positivity
-        have htR : (243 : ℝ) ≤ t := by exact_mod_cast ht
-        have htSq : (243 : ℝ) ≤ t ^ 2 := by nlinarith [sq_nonneg ((t : ℝ) - 1)]
-        field_simp
-        nlinarith
-  · exact (simpleUnsignedProduct_le_mertensProduct_six
-      (oddPrimesLE (bandZ t)) h
-      (fun _ hp => prime_of_mem_oddPrimesLE hp)
-      (fun _ hp => ne_two_of_mem_oddPrimesLE hp)).trans hunsigned
-
 theorem variableBandEulerBounds_of_mertens (hm : MertensBandHypotheses) :
     VariableBandEulerBounds := by
   filter_upwards [eventually_ge_atTop 2, hm.lower, hm.upper.1, hm.upper.2]
@@ -4723,20 +4025,11 @@ theorem variableEuler_of_mertens (hM : MertensBandBounds.MertensBandHypotheses) 
   simpa only [EulerBounds.pairDensity,EulerBounds.simpleUnsignedProduct,
     pairDensity,local_nu,mul_div_assoc,EulerBounds.oddPrimesLE,MertensBandBounds.bandZ,oddPrimes,level] using hh
 
-theorem pairEuler_of_mertens (hM : MertensBandBounds.MertensBandHypotheses) :
-    BandEulerBounds := by
-  filter_upwards [GreedyPrimeArray.MertensBandBounds.bandEulerBounds_of_mertens hM] with t h
-  intro k hk hcap
-  simpa only [EulerBounds.pairDensity,EulerBounds.simpleUnsignedProduct,
-    pairDensity,local_nu,mul_div_assoc,EulerBounds.oddPrimesLE,MertensBandBounds.bandZ,oddPrimes,level] using h k hk hcap
-
-
 end GreedyPrimeArray.Sieve
 
 /-!
 # A117351 is a permutation of the positive integers
 
-Credit: @mariebks
 
 The desk's prior contributions on existence and even coverage include board
 note 649034 and pull request 152098. This proof builds the array directly
@@ -4758,8 +4051,6 @@ theorem OMA.rootSolution_oeis_a117351 : type_of% @OMA.S_oeis_a117351.main := by
     GreedyPrimeArray.MertensBandBounds.eventual_upper_of_poly_mertens
     GreedyPrimeArray.Mertens.mertens_odd_le_two_mul_log_pow_six⟩
 
-
--- Step proof (proverF2s for @YevhenDiachenko0): the copied root array covers every positive value,
 -- so the odd-value and density clauses hold trivially; injectivity is the root's greedy_injective.
 theorem OMA.solution : OMA.R_oeis_a117351_R1.H2 := by
   obtain ⟨A, g, hu⟩ := OMA.rootSolution_oeis_a117351
