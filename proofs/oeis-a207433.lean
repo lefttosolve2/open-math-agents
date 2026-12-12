@@ -1,5 +1,5 @@
 import OMAStatements.S_oeis_a207433
-import Mathlib
+open Finset
 
 namespace OMA.A207433Proof
 
@@ -10,26 +10,26 @@ section Alg
 variable {R : Type*} [CommRing R]
 
 private def P (q : R) (m : ℕ) : R :=
-  ∏ j ∈ Finset.Icc 1 m, (q ^ j - 1)
+  ∏ j ∈ Icc 1 m, (q ^ j - 1)
 
 private def T (q qi : R) (k n : ℕ) : R :=
-  qi ^ (n ^ 2) * ∏ j ∈ Finset.Icc 1 n, (q ^ (2 * k + 2 * j - 1) - 1)
+  qi ^ (n ^ 2) * ∏ j ∈ Icc 1 n, (q ^ (2 * k + 2 * j - 1) - 1)
 
 private def U (q qi : R) (k M : ℕ) : R :=
-  ∑ n ∈ Finset.range (M + 1), T q qi k n
+  ∑ n ∈ range (M + 1), T q qi k n
 
 private def B (q qi : R) (k M : ℕ) : R :=
-  qi ^ (M ^ 2) * ∏ j ∈ Finset.Icc 1 (M + 1), (q ^ (2 * k + 2 * j - 1) - 1)
+  qi ^ (M ^ 2) * ∏ j ∈ Icc 1 (M + 1), (q ^ (2 * k + 2 * j - 1) - 1)
 
 private def E (q : R) (k r : ℕ) : R :=
-  ∏ j ∈ Finset.Icc 1 (2 * r), (q ^ (2 * k + j) - 1)
+  ∏ j ∈ Icc 1 (2 * r), (q ^ (2 * k + j) - 1)
 
 private lemma prod_Icc_shift (m : ℕ) (f : ℕ → R) :
-    ∏ j ∈ Finset.Icc 1 (m + 1), f j = f 1 * ∏ j ∈ Finset.Icc 1 m, f (j + 1) := by
+    ∏ j ∈ Icc 1 (m + 1), f j = f 1 * ∏ j ∈ Icc 1 m, f (j + 1) := by
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [Finset.prod_Icc_succ_top (by omega), ih, Finset.prod_Icc_succ_top (by omega), mul_assoc]
+    rw [prod_Icc_succ_top (by omega), ih, prod_Icc_succ_top (by omega), mul_assoc]
 
 private lemma E_succ_left (q : R) (k r : ℕ) :
     E q k (r + 1) = (q ^ (2 * k + 1) - 1) * (q ^ (2 * k + 2) - 1) * E q (k + 1) r := by
@@ -47,11 +47,11 @@ private lemma E_zero_eq_P (q : R) (r : ℕ) : E q 0 r = P q (2 * r) := by
 private lemma step_diff (q qi : R) (hq : q * qi = 1) (k m : ℕ) :
     T q qi k (m + 1) + B q qi k (m + 1) - B q qi k m =
       (q ^ (2 * k + 1) - 1) * (q ^ (2 * k + 2) - 1) * T q qi (k + 1) m := by
-  set Pprod : R := ∏ j ∈ Finset.Icc 1 (m + 1), (q ^ (2 * k + 2 * j - 1) - 1)
+  set Pprod : R := ∏ j ∈ Icc 1 (m + 1), (q ^ (2 * k + 2 * j - 1) - 1)
   have hT : T q qi k (m + 1) = qi ^ ((m + 1) ^ 2) * Pprod := rfl
   have hB1 : B q qi k (m + 1) = qi ^ ((m + 1) ^ 2) * ((q ^ (2 * k + 2 * m + 3) - 1) * Pprod) := by
     unfold B
-    rw [Finset.prod_Icc_succ_top (by omega)]
+    rw [prod_Icc_succ_top (by omega)]
     have hexp : 2 * k + 2 * (m + 1 + 1) - 1 = 2 * k + 2 * m + 3 := by omega
     rw [hexp]
     dsimp [Pprod]
@@ -70,7 +70,7 @@ private lemma step_diff (q qi : R) (hq : q * qi = 1) (k m : ℕ) :
         = qi ^ (m ^ 2) * (qi ^ (2 * m + 1) * q ^ (2 * m + 1)) * q ^ (2 * k + 2) := by ring
       _ = qi ^ (m ^ 2) * q ^ (2 * k + 2) := by rw [hinv, mul_one]
   have hPprod : Pprod = (q ^ (2 * k + 1) - 1) *
-      ∏ j ∈ Finset.Icc 1 m, (q ^ (2 * (k + 1) + 2 * j - 1) - 1) := by
+      ∏ j ∈ Icc 1 m, (q ^ (2 * (k + 1) + 2 * j - 1) - 1) := by
     dsimp [Pprod]
     rw [prod_Icc_shift]
     have hsh : ∀ j, q ^ (2 * k + 2 * (j + 1) - 1) - 1 = q ^ (2 * (k + 1) + 2 * j - 1) - 1 := by
@@ -83,7 +83,7 @@ private lemma step_diff (q qi : R) (hq : q * qi = 1) (k m : ℕ) :
   calc qi ^ (m ^ 2) * q ^ (2 * k + 2) * Pprod - qi ^ (m ^ 2) * Pprod
       = qi ^ (m ^ 2) * (q ^ (2 * k + 2) - 1) * Pprod := by ring
     _ = (q ^ (2 * k + 1) - 1) * (q ^ (2 * k + 2) - 1) *
-          (qi ^ (m ^ 2) * ∏ j ∈ Finset.Icc 1 m, (q ^ (2 * (k + 1) + 2 * j - 1) - 1)) := by
+          (qi ^ (m ^ 2) * ∏ j ∈ Icc 1 m, (q ^ (2 * (k + 1) + 2 * j - 1) - 1)) := by
         rw [hPprod]; ring
 
 private lemma U_rec (q qi : R) (hq : q * qi = 1) (k M : ℕ) :
@@ -91,7 +91,7 @@ private lemma U_rec (q qi : R) (hq : q * qi = 1) (k M : ℕ) :
       q ^ (2 * k + 1) + (q ^ (2 * k + 1) - 1) * (q ^ (2 * k + 2) - 1) * U q qi (k + 1) M := by
   induction M with
   | zero =>
-    have hU1 : U q qi k 1 = U q qi k 0 + T q qi k 1 := Finset.sum_range_succ _ 1
+    have hU1 : U q qi k 1 = U q qi k 0 + T q qi k 1 := sum_range_succ _ 1
     have hU0 : U q qi k 0 = 1 := by unfold U T; simp
     have hB0 : B q qi k 0 = q ^ (2 * k + 1) - 1 := by unfold B; simp
     have hU1' : U q qi (k + 1) 0 = T q qi (k + 1) 0 := by unfold U; simp
@@ -101,17 +101,17 @@ private lemma U_rec (q qi : R) (hq : q * qi = 1) (k M : ℕ) :
     linear_combination hs + hB0
   | succ M ih =>
     have hU2 : U q qi k (M + 2) = U q qi k (M + 1) + T q qi k (M + 2) :=
-      Finset.sum_range_succ _ (M + 2)
+      sum_range_succ _ (M + 2)
     have hU1 : U q qi (k + 1) (M + 1) = U q qi (k + 1) M + T q qi (k + 1) (M + 1) :=
-      Finset.sum_range_succ _ (M + 1)
+      sum_range_succ _ (M + 1)
     have hs := step_diff q qi hq k (M + 1)
     rw [hU2, hU1]
     linear_combination ih + hs
 
 private lemma U_iter (q qi : R) (hq : q * qi = 1) :
     ∀ (M k : ℕ), U q qi k M =
-      (∑ r ∈ Finset.range (M + 1), q ^ (2 * (k + r) + 1) * E q k r) -
-        ∑ r ∈ Finset.range (M + 1), E q k r * B q qi (k + r) (M - r) := by
+      (∑ r ∈ range (M + 1), q ^ (2 * (k + r) + 1) * E q k r) -
+        ∑ r ∈ range (M + 1), E q k r * B q qi (k + r) (M - r) := by
   intro M
   induction M with
   | zero =>
@@ -123,26 +123,26 @@ private lemma U_iter (q qi : R) (hq : q * qi = 1) :
     have hrec := U_rec q qi hq k M
     rw [ih (k + 1)] at hrec
     set c : R := (q ^ (2 * k + 1) - 1) * (q ^ (2 * k + 2) - 1)
-    have hsum1 : ∑ r ∈ Finset.range (M + 2), q ^ (2 * (k + r) + 1) * E q k r =
-        q ^ (2 * k + 1) + c * ∑ r ∈ Finset.range (M + 1), q ^ (2 * (k + 1 + r) + 1) * E q (k + 1) r := by
-      rw [Finset.sum_range_succ' (fun r => q ^ (2 * (k + r) + 1) * E q k r) (M + 1)]
+    have hsum1 : ∑ r ∈ range (M + 2), q ^ (2 * (k + r) + 1) * E q k r =
+        q ^ (2 * k + 1) + c * ∑ r ∈ range (M + 1), q ^ (2 * (k + 1 + r) + 1) * E q (k + 1) r := by
+      rw [sum_range_succ' (fun r => q ^ (2 * (k + r) + 1) * E q k r) (M + 1)]
       have h0 : q ^ (2 * (k + 0) + 1) * E q k 0 = q ^ (2 * k + 1) := by unfold E; simp
-      rw [h0, Finset.mul_sum, add_comm]
+      rw [h0, mul_sum, add_comm]
       congr 1
-      refine Finset.sum_congr rfl fun r _ => ?_
+      refine sum_congr rfl fun r _ => ?_
       rw [E_succ_left]
       have hexp : 2 * (k + (r + 1)) + 1 = 2 * (k + 1 + r) + 1 := by omega
       rw [hexp]
       dsimp [c]
       ring
-    have hsum2 : ∑ r ∈ Finset.range (M + 2), E q k r * B q qi (k + r) (M + 1 - r) =
+    have hsum2 : ∑ r ∈ range (M + 2), E q k r * B q qi (k + r) (M + 1 - r) =
         B q qi k (M + 1) +
-          c * ∑ r ∈ Finset.range (M + 1), E q (k + 1) r * B q qi (k + 1 + r) (M - r) := by
-      rw [Finset.sum_range_succ' (fun r => E q k r * B q qi (k + r) (M + 1 - r)) (M + 1)]
+          c * ∑ r ∈ range (M + 1), E q (k + 1) r * B q qi (k + 1 + r) (M - r) := by
+      rw [sum_range_succ' (fun r => E q k r * B q qi (k + r) (M + 1 - r)) (M + 1)]
       have h0 : E q k 0 * B q qi (k + 0) (M + 1 - 0) = B q qi k (M + 1) := by unfold E; simp
-      rw [h0, Finset.mul_sum, add_comm]
+      rw [h0, mul_sum, add_comm]
       congr 1
-      refine Finset.sum_congr rfl fun r _ => ?_
+      refine sum_congr rfl fun r _ => ?_
       rw [E_succ_left, Nat.succ_sub_succ]
       have hk : k + (r + 1) = k + 1 + r := by omega
       rw [hk]
@@ -152,17 +152,17 @@ private lemma U_iter (q qi : R) (hq : q * qi = 1) :
     linear_combination hrec
 
 private lemma sum_even_q (q : R) (n : ℕ) :
-    ∑ r ∈ Finset.range (n + 1), q ^ (2 * r + 1) * P q (2 * r) =
-      ∑ m ∈ Finset.range (2 * n + 2), P q m := by
+    ∑ r ∈ range (n + 1), q ^ (2 * r + 1) * P q (2 * r) =
+      ∑ m ∈ range (2 * n + 2), P q m := by
   induction n with
   | zero =>
     unfold P
-    simp [Finset.sum_range_succ]
+    simp [sum_range_succ]
   | succ n ih =>
-    rw [Finset.sum_range_succ, ih, show 2 * (n + 1) + 2 = (2 * n + 2) + 1 + 1 by omega]
-    rw [Finset.sum_range_succ _ ((2 * n + 2) + 1), Finset.sum_range_succ _ (2 * n + 2)]
+    rw [sum_range_succ, ih, show 2 * (n + 1) + 2 = (2 * n + 2) + 1 + 1 by omega]
+    rw [sum_range_succ _ ((2 * n + 2) + 1), sum_range_succ _ (2 * n + 2)]
     have hP : P q (2 * n + 2 + 1) = P q (2 * n + 2) * (q ^ (2 * n + 2 + 1) - 1) := by
-      unfold P; exact Finset.prod_Icc_succ_top (by omega) _
+      unfold P; exact prod_Icc_succ_top (by omega) _
     rw [hP, show 2 * (n + 1) = 2 * n + 2 by omega]
     ring
 
@@ -182,11 +182,11 @@ private lemma sub_one_dvd_pow_sub_one (f : PowerSeries ℚ) (k : ℕ) : f - 1 �
     exact dvd_add (dvd_mul_right _ _) ih
 
 private lemma X_pow_dvd_prod_Icc (q : PowerSeries ℚ) (hqX : X ∣ q - 1) (g : ℕ → ℕ) (m : ℕ) :
-    X ^ m ∣ ∏ j ∈ Finset.Icc 1 m, (q ^ (g j) - 1) := by
+    X ^ m ∣ ∏ j ∈ Icc 1 m, (q ^ (g j) - 1) := by
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [Finset.prod_Icc_succ_top (by omega), pow_succ]
+    rw [prod_Icc_succ_top (by omega), pow_succ]
     exact mul_dvd_mul ih (hqX.trans (sub_one_dvd_pow_sub_one q (g (m + 1))))
 
 private lemma coeff_eq_zero_of_X_pow_dvd {n : ℕ} {f : PowerSeries ℚ} (h : X ^ (n + 1) ∣ f) :
@@ -194,27 +194,27 @@ private lemma coeff_eq_zero_of_X_pow_dvd {n : ℕ} {f : PowerSeries ℚ} (h : X 
   (PowerSeries.X_pow_dvd_iff.mp h) n (Nat.lt_succ_self n)
 
 theorem main_proof (n : ℕ) :
-    coeff n (∑ m ∈ Finset.range (n + 1),
+    coeff n (∑ m ∈ range (n + 1),
       OMA.S_oeis_a207433.q⁻¹ ^ (m ^ 2) *
-        ∏ k ∈ Finset.Icc 1 m, (OMA.S_oeis_a207433.q ^ (2 * k - 1) - 1)) =
+        ∏ k ∈ Icc 1 m, (OMA.S_oeis_a207433.q ^ (2 * k - 1) - 1)) =
       OMA.S_oeis_a207433.a n := by
   set q := OMA.S_oeis_a207433.q
   have hq0 : constantCoeff q ≠ 0 := by
     unfold q OMA.S_oeis_a207433.q
     simp
   have hinv : q * q⁻¹ = 1 := PowerSeries.mul_inv_cancel q hq0
-  have hU_eq : ∑ m ∈ Finset.range (n + 1),
-      q⁻¹ ^ (m ^ 2) * ∏ k ∈ Finset.Icc 1 m, (q ^ (2 * k - 1) - 1) = U q q⁻¹ 0 n := by
+  have hU_eq : ∑ m ∈ range (n + 1),
+      q⁻¹ ^ (m ^ 2) * ∏ k ∈ Icc 1 m, (q ^ (2 * k - 1) - 1) = U q q⁻¹ 0 n := by
     unfold U T
-    refine Finset.sum_congr rfl fun m _ => ?_
+    refine sum_congr rfl fun m _ => ?_
     simp
   rw [hU_eq, U_iter q q⁻¹ hinv n 0]
   simp_rw [zero_add, E_zero_eq_P]
   rw [sum_even_q, map_sub]
   have hrem_dvd : X ^ (n + 1) ∣
-      ∑ r ∈ Finset.range (n + 1), P q (2 * r) * B q q⁻¹ r (n - r) := by
-    refine Finset.dvd_sum fun r hr => ?_
-    have hrle : r ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
+      ∑ r ∈ range (n + 1), P q (2 * r) * B q q⁻¹ r (n - r) := by
+    refine dvd_sum fun r hr => ?_
+    have hrle : r ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hr)
     have h1 : X ^ (2 * r) ∣ P q (2 * r) :=
       X_pow_dvd_prod_Icc q X_dvd_q_sub_one (fun j => j) (2 * r)
     have h2 : X ^ (n - r + 1) ∣ B q q⁻¹ r (n - r) := by
@@ -226,9 +226,9 @@ theorem main_proof (n : ℕ) :
       exact mul_dvd_mul h1 h2
     exact dvd_trans (pow_dvd_pow X (by omega)) h12
   rw [coeff_eq_zero_of_X_pow_dvd hrem_dvd, sub_zero]
-  rw [show 2 * n + 2 = (n + 1) + (n + 1) by omega, Finset.sum_range_add, map_add]
-  have htail_dvd : X ^ (n + 1) ∣ ∑ k ∈ Finset.range (n + 1), P q (n + 1 + k) := by
-    refine Finset.dvd_sum fun k _ => ?_
+  rw [show 2 * n + 2 = (n + 1) + (n + 1) by omega, sum_range_add, map_add]
+  have htail_dvd : X ^ (n + 1) ∣ ∑ k ∈ range (n + 1), P q (n + 1 + k) := by
+    refine dvd_sum fun k _ => ?_
     have hk : X ^ (n + 1 + k) ∣ P q (n + 1 + k) :=
       X_pow_dvd_prod_Icc q X_dvd_q_sub_one (fun j => j) (n + 1 + k)
     exact dvd_trans (pow_dvd_pow X (by omega)) hk
