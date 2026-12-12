@@ -43,9 +43,6 @@ noncomputable def commuteCLM : C(X, P →L[ℝ] V) →L[ℝ] (P →L[ℝ] C(X, V
       change ‖commute g‖ ≤ 1 * ‖g‖
       simpa only [one_mul] using norm_commute_le g)
 
-lemma commuteCLM_apply (g : C(X, P →L[ℝ] V)) (v : P) (x : X) :
-    commuteCLM g v x = g x v := rfl
-
 lemma hasFDerivAt_continuousMap
     (f : P → C(X, V)) (df : P → P →L[ℝ] C(X, V))
     (hdf : Continuous df)
@@ -278,21 +275,6 @@ namespace OMA.S_mo_452872
 open MeasureTheory Set
 open scoped Topology ContDiff NNReal
 
-lemma interactionBall_add (d : ℕ) (ε : ℝ) (x a : Torus d) :
-    interactionBall d ε (x + a) = (fun y : Torus d => y + a) '' interactionBall d ε x := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨y - a, ?_, by simp⟩
-    change (∑ i, (dist ((y - a) i) (x i)) ^ 2) ≤ ε ^ 2
-    change (∑ i, (dist (y i) ((x + a) i)) ^ 2) ≤ ε ^ 2 at hy
-    have hh : ∀ i, dist ((y - a) i) (x i) = dist (y i) ((x + a) i) := by
-      intro i
-      simpa using (dist_add_right (y i - a i) (x i) (a i)).symm
-    simpa only [hh] using hy
-  · rintro ⟨z, hz, rfl⟩
-    simpa only [interactionBall, mem_ofPred_eq, Pi.add_apply, dist_add_right] using hz
-
 lemma interactionBall_closed (d : ℕ) (ε : ℝ) (x : Torus d) :
     IsClosed (interactionBall d ε x) := by
   apply isClosed_le
@@ -308,18 +290,6 @@ lemma integrable_sine_difference (d : ℕ) (ε : ℝ) (u : State d) (x : Torus d
   · exact (Real.continuous_sin.comp_aestronglyMeasurable
       ((Lp.aestronglyMeasurable u).sub aestronglyMeasurable_const)).restrict
   · exact Filter.Eventually.of_forall (fun y => by simpa only [Real.norm_eq_abs] using Real.abs_sin_le_one (u y - u x))
-
-lemma norm_interaction_le (d : ℕ) (ε σ : ℝ) (u : State d) (x : Torus d) :
-    ‖interaction d ε σ u x‖ ≤
-      |(σ * ε ^ (d + 2))⁻¹| * (volume : Measure (Torus d)).real (interactionBall d ε x) := by
-  rw [interaction, norm_mul, Real.norm_eq_abs]
-  apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-  have h := norm_integral_le_of_norm_le_const
-    (μ := (volume : Measure (Torus d)).restrict (interactionBall d ε x))
-    (f := fun y => Real.sin (u y - u x))
-    (Filter.Eventually.of_forall (fun y => by
-      simpa only [Real.norm_eq_abs] using Real.abs_sin_le_one (u y - u x)))
-  simpa using h
 
 lemma sine_pair_lipschitz (a b c d : ℝ) :
     |Real.sin (a - b) - Real.sin (c - d)| ≤ |a - c| + |b - d| := by
@@ -428,38 +398,6 @@ lemma norm_derivative_sub_le (d : ℕ) (ε σ : ℝ) (u v du dv : State d)
       dsimp [K, M]
       ring
 
-lemma solution_unique (d : ℕ) (ε σ : ℝ) (u v : ℝ → State d)
-    (hu : IsSolution d ε σ u) (hv : IsSolution d ε σ v)
-    (hzero : u 0 = v 0) : ∀ t ∈ Ici (0 : ℝ), u t = v t := by
-  classical
-  let U : ℝ → State d := fun t => if h : t ∈ Ici (0 : ℝ) then
-    Classical.choose (hu.2 t h) else 0
-  let V : ℝ → State d := fun t => if h : t ∈ Ici (0 : ℝ) then
-    Classical.choose (hv.2 t h) else 0
-  have hU : ∀ t (ht : t ∈ Ici (0 : ℝ)),
-      HasDerivWithinAt u (U t) (Ici 0) t ∧
-      ∀ᵐ x ∂(volume : Measure (Torus d)), U t x = interaction d ε σ (u t) x := by
-    intro t ht
-    simpa only [U, dif_pos ht] using Classical.choose_spec (hu.2 t ht)
-  have hV : ∀ t (ht : t ∈ Ici (0 : ℝ)),
-      HasDerivWithinAt v (V t) (Ici 0) t ∧
-      ∀ᵐ x ∂(volume : Measure (Torus d)), V t x = interaction d ε σ (v t) x := by
-    intro t ht
-    simpa only [V, dif_pos ht] using Classical.choose_spec (hv.2 t ht)
-  intro t ht
-  have heq := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
-    (f := fun s => u s - v s) (f' := fun s => U s - V s)
-    (K := 2 * |(σ * ε ^ (d + 2))⁻¹| * (volume : Measure (Torus d)).real univ)
-    (a := 0) (b := t)
-    ((hu.1.sub hv.1).mono (fun s hs => hs.1))
-    (fun s hs => ((hU s hs.1).1.sub (hV s hs.1).1).mono
-      (Ici_subset_Ici.mpr hs.1))
-    (sub_eq_zero.mpr hzero)
-    (fun s hs => norm_derivative_sub_le d ε σ (u s) (v s) (U s) (V s)
-      (hU s hs.1).2 (hV s hs.1).2)
-    t ⟨ht, le_rfl⟩
-  exact sub_eq_zero.mp heq
-
 noncomputable def ballAverage (d : ℕ) (ε : ℝ) (u : C(Torus d, ℝ)) : C(Torus d, ℝ) where
   toFun := fun x => ∫ z in interactionBall d ε 0, u (z + x)
   continuous_toFun := continuous_parametric_integral_of_continuous
@@ -503,21 +441,6 @@ noncomputable def continuousInteraction (d : ℕ) (ε σ : ℝ)
       (f := fun x z : Torus d => Real.sin (u (z + x) - u x)) (by fun_prop)
       (interactionBall_closed d ε 0).isCompact)
 
-lemma continuousInteraction_norm_le (d : ℕ) (ε σ : ℝ) (u : C(Torus d, ℝ)) :
-    ‖continuousInteraction d ε σ u‖ ≤
-      |(σ * ε ^ (d + 2))⁻¹| * (volume : Measure (Torus d)).real (interactionBall d ε 0) := by
-  apply (ContinuousMap.norm_le _ (mul_nonneg (abs_nonneg _) measureReal_nonneg)).mpr
-  intro x
-  change ‖(σ * ε ^ (d + 2))⁻¹ * _‖ ≤ _
-  rw [norm_mul, Real.norm_eq_abs]
-  apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
-  have h := norm_integral_le_of_norm_le_const
-    (μ := (volume : Measure (Torus d)).restrict (interactionBall d ε 0))
-    (f := fun z => Real.sin (u (z + x) - u x))
-    (Filter.Eventually.of_forall (fun z => by
-      simpa only [Real.norm_eq_abs] using Real.abs_sin_le_one (u (z + x) - u x)))
-  simpa using h
-
 lemma continuousInteraction_norm_sub_le (d : ℕ) (ε σ : ℝ) (u v : C(Torus d, ℝ)) :
     ‖continuousInteraction d ε σ u - continuousInteraction d ε σ v‖ ≤
       (2 * |(σ * ε ^ (d + 2))⁻¹| *
@@ -546,37 +469,6 @@ lemma continuousInteraction_norm_sub_le (d : ℕ) (ε σ : ℝ) (u v : C(Torus d
   simp only [Measure.real, Measure.restrict_apply_univ]
   ring_nf
   exact le_rfl
-
-lemma exists_continuous_curve (d : ℕ) (ε σ T : ℝ) (hT : 0 < T)
-    (u₀ : C(Torus d, ℝ)) : ∃ γ : ℝ → C(Torus d, ℝ), γ 0 = u₀ ∧
-      ∀ t ∈ Icc (-T) T,
-        HasDerivWithinAt γ (continuousInteraction d ε σ (γ t)) (Icc (-T) T) t := by
-  let M : ℝ≥0 := ⟨|(σ * ε ^ (d + 2))⁻¹| *
-    (volume : Measure (Torus d)).real (interactionBall d ε 0), by positivity⟩
-  let K : ℝ≥0 := 2 * M
-  let a : ℝ≥0 := M * ⟨T, hT.le⟩ + 1
-  let t₀ : Icc (-T) T := ⟨0, by constructor <;> linarith⟩
-  have hK : LipschitzWith K (continuousInteraction d ε σ) := by
-    apply LipschitzWith.of_dist_le_mul
-    intro u v
-    simp only [dist_eq_norm]
-    change ‖continuousInteraction d ε σ u - continuousInteraction d ε σ v‖ ≤
-      (2 * (|(σ * ε ^ (d + 2))⁻¹| *
-        (volume : Measure (Torus d)).real (interactionBall d ε 0))) * ‖u - v‖
-    simpa only [mul_assoc] using continuousInteraction_norm_sub_le d ε σ u v
-  have hp : IsPicardLindelof (fun _ : ℝ => continuousInteraction d ε σ) t₀ u₀ a 0 M K := by
-    constructor
-    · intro t ht
-      exact hK.lipschitzOnWith
-    · intro v hv
-      exact continuousOn_const
-    · intro t ht v hv
-      exact continuousInteraction_norm_le d ε σ v
-    · simp only [t₀, sub_zero, zero_sub, neg_neg, max_self, NNReal.coe_add,
-        NNReal.coe_mul, NNReal.coe_one, a]
-      change (M : ℝ) * T ≤ (M : ℝ) * T + 1 - 0
-      linarith
-  exact hp.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
 
 lemma continuousInteraction_toLp (d : ℕ) (ε σ : ℝ) (f : C(Torus d, ℝ)) :
     ∀ᵐ x ∂(volume : Measure (Torus d)),
@@ -619,41 +511,6 @@ lemma solution_eq_curve_on (d : ℕ) (ε σ T : ℝ) (hT : 0 ≤ T)
     (fun s hs => norm_derivative_sub_le d ε σ (u s) (v s) (U s) (dv s)
       (hU s hs.1).2 (hveq s hs)) t ht
 
-lemma exists_continuous_representative (d : ℕ) (ε σ : ℝ) (u : ℝ → State d)
-    (hu : IsSolution d ε σ u) (u₀ : C(Torus d, ℝ))
-    (hu₀ : ∀ᵐ x ∂(volume : Measure (Torus d)), u₀ x = u 0 x) :
-    ∀ T ∈ Ici (0 : ℝ), ∃ f : C(Torus d, ℝ), ∀ᵐ x ∂(volume : Measure (Torus d)), f x = u T x := by
-  intro T hT
-  change 0 ≤ T at hT
-  obtain ⟨γ, hγ0, hγ⟩ := exists_continuous_curve d ε σ (T + 1) (by linarith : 0 < T + 1) u₀
-  let L : C(Torus d, ℝ) →L[ℝ] State d := ContinuousMap.toLp 1 (volume : Measure (Torus d)) ℝ
-  have hd : ∀ t ∈ Icc (0 : ℝ) T, HasDerivAt γ (continuousInteraction d ε σ (γ t)) t := by
-    intro t ht
-    exact (hγ t (by constructor <;> linarith [ht.1, ht.2])).hasDerivAt
-      (Icc_mem_nhds (by linarith [ht.1]) (by linarith [ht.2]))
-  have hzero : u 0 = L (γ 0) := by
-    rw [hγ0]
-    apply Lp.ext
-    filter_upwards [hu₀, ContinuousMap.coeFn_toLp (μ := (volume : Measure (Torus d)))
-      (𝕜 := ℝ) (p := 1) u₀] with x hx hy
-    exact hx.symm.trans hy.symm
-  have hEq := solution_eq_curve_on d ε σ T hT u (fun t => L (γ t))
-    (fun t => L (continuousInteraction d ε σ (γ t))) hu
-    (by
-      apply L.continuous.comp_continuousOn
-      exact fun t ht => (hd t ht).continuousAt.continuousWithinAt)
-    (fun t ht => L.hasFDerivAt.comp_hasDerivAt t (hd t ⟨ht.1, ht.2.le⟩))
-    (fun t ht => by
-      have hF := ContinuousMap.coeFn_toLp (μ := (volume : Measure (Torus d)))
-        (𝕜 := ℝ) (p := 1) (continuousInteraction d ε σ (γ t))
-      filter_upwards [hF, continuousInteraction_toLp d ε σ (γ t)] with x hx hy
-      exact hx.trans hy.symm)
-    hzero T ⟨hT, le_rfl⟩
-  refine ⟨γ T, ?_⟩
-  have hf := ContinuousMap.coeFn_toLp (μ := (volume : Measure (Torus d))) (𝕜 := ℝ) (p := 1) (γ T)
-  rw [hEq]
-  exact hf.symm
-
 noncomputable def phaseExponential (d : ℕ) (u : C(Torus d, ℝ)) : C(Torus d, ℂ) :=
   NormedSpace.exp (Complex.I • (Complex.ofRealCLM.compLeftContinuous ℝ (Torus d)) u)
 
@@ -663,12 +520,6 @@ lemma phaseExponential_apply (d : ℕ) (u : C(Torus d, ℝ)) (x : Torus d) :
     (ContinuousMap.evalCLM ℝ x).continuous
     (Complex.I • (Complex.ofRealCLM.compLeftContinuous ℝ (Torus d)) u)
   simpa [phaseExponential, ← Complex.exp_eq_exp_ℂ, smul_eq_mul, mul_comm] using h
-
-lemma phaseExponential_contDiff (d : ℕ) : ContDiff ℝ ∞ (phaseExponential d) := by
-  have hexp : ContDiff ℝ ∞ (NormedSpace.exp : C(Torus d, ℂ) → C(Torus d, ℂ)) :=
-    (show AnalyticOnNhd ℝ NormedSpace.exp Set.univ from
-      fun x _ => NormedSpace.exp_analytic x).contDiff
-  exact hexp.comp ((Complex.ofRealCLM.compLeftContinuous ℝ (Torus d)).contDiff.const_smul Complex.I)
 
 noncomputable def sineMap (d : ℕ) (u : C(Torus d, ℝ)) : C(Torus d, ℝ) :=
   (Complex.imCLM.compLeftContinuous ℝ (Torus d)) (phaseExponential d u)
@@ -685,12 +536,6 @@ lemma cosineMap_apply (d : ℕ) (u : C(Torus d, ℝ)) (x : Torus d) : cosineMap 
   change (phaseExponential d u x).re = _
   rw [phaseExponential_apply, Complex.exp_ofReal_mul_I]
   simp [Complex.sin_ofReal_re, Complex.cos_ofReal_re]
-
-lemma sineMap_contDiff (d : ℕ) : ContDiff ℝ ∞ (sineMap d) :=
-  (Complex.imCLM.compLeftContinuous ℝ (Torus d)).contDiff.comp (phaseExponential_contDiff d)
-
-lemma cosineMap_contDiff (d : ℕ) : ContDiff ℝ ∞ (cosineMap d) :=
-  (Complex.reCLM.compLeftContinuous ℝ (Torus d)).contDiff.comp (phaseExponential_contDiff d)
 
 lemma continuousInteraction_eq (d : ℕ) (ε σ : ℝ) (u : C(Torus d, ℝ)) :
     continuousInteraction d ε σ u = (σ * ε ^ (d + 2))⁻¹ •
@@ -711,16 +556,6 @@ lemma continuousInteraction_eq (d : ℕ) (ε σ : ℝ) (u : C(Torus d, ℝ)) :
       (interactionBall_closed d ε 0).isCompact
   rw [integral_sub (hs.mul_const _) (hc.mul_const _), integral_mul_const, integral_mul_const]
   ring
-
-lemma continuousInteraction_contDiff (d : ℕ) (ε σ : ℝ) :
-    ContDiff ℝ ∞ (continuousInteraction d ε σ) := by
-  have heq : continuousInteraction d ε σ = fun u => (σ * ε ^ (d + 2))⁻¹ •
-      (cosineMap d u * ballAverageCLM d ε (sineMap d u) -
-        sineMap d u * ballAverageCLM d ε (cosineMap d u)) :=
-    funext (continuousInteraction_eq d ε σ)
-  rw [heq]
-  exact (((cosineMap_contDiff d).mul ((ballAverageCLM d ε).contDiff.comp (sineMap_contDiff d))).sub
-    ((sineMap_contDiff d).mul ((ballAverageCLM d ε).contDiff.comp (cosineMap_contDiff d)))).const_smul _
 
 section Paths
 variable {J : Type} [TopologicalSpace J] [CompactSpace J] [LocallyCompactSpace J] [Nonempty J]
