@@ -1,6 +1,8 @@
 import OMAReductions.R_oeis_a372485_R1
-
-
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 10000 in
+section
 
 open Filter Finset
 open scoped Topology
@@ -231,60 +233,6 @@ private lemma p_adjacent_ne (n : ℕ) : p (n + 1) ≠ p n := by
   rw [Nat.cast_succ, add_eq_left] at hi
   exact one_ne_zero hi
 
-private lemma dyadic_ratio {P : ℕ → Prop} (M : ℕ) (b : ℕ → ℕ) (c : ℝ)
-    (hc : 0 < c)
-    (hblock : ∀ m, P (b m) ∧ 2 ^ (M + m) ≤ b m ∧ b m < 2 ^ (M + m + 1))
-    (hunique : ∀ m n, P n → 2 ^ (M + m) ≤ n → n < 2 ^ (M + m + 1) → n = b m)
-    (hlim : Tendsto (fun m => (b m : ℝ) / (2 : ℝ) ^ (M + m)) atTop (𝓝 c)) :
-    Tendsto (fun n : ℕ => (Nat.nth P n : ℝ) / Nat.nth P (n - 1)) atTop (𝓝 2) := by
-  classical
-  have hmono : StrictMono b := strictMono_nat_of_lt_succ fun m =>
-    (hblock m).2.2.trans_le (by simpa [Nat.add_assoc] using (hblock (m + 1)).2.1)
-  have hinf : (Set.ofPred P).Infinite :=
-    (Set.infinite_range_of_injective hmono.injective).mono (by
-      rintro _ ⟨m, rfl⟩
-      exact (hblock m).1)
-  have hgap (m n : ℕ) (hl : b m < n) (hr : n < b (m + 1)) : ¬ P n := by
-    intro hn
-    by_cases ht : n < 2 ^ (M + m + 1)
-    · have := hunique m n hn ((hblock m).2.1.trans hl.le) ht
-      omega
-    · have := hunique (m + 1) n hn (by simpa [Nat.add_assoc] using le_of_not_gt ht)
-        (hr.trans (hblock (m + 1)).2.2)
-      omega
-  let K := Nat.count P (b 0)
-  have hb (m : ℕ) : Nat.nth P (K + m) = b m := by
-    induction m with
-    | zero => simpa [K] using Nat.nth_count (hblock 0).1
-    | succ m ih =>
-      have hl : b m < Nat.nth P (K + (m + 1)) := by
-        rw [← ih]
-        exact Nat.nth_strictMono hinf (by omega)
-      have hle : Nat.nth P (K + (m + 1)) ≤ b (m + 1) := by
-        apply (Nat.isLeast_nth_of_infinite hinf _).2
-        refine ⟨(hblock _).1, fun k hk => ?_⟩
-        calc
-          Nat.nth P k ≤ Nat.nth P (K + m) := Nat.nth_monotone hinf (by omega)
-          _ < b (m + 1) := ih ▸ hmono (Nat.lt_succ_self m)
-      by_contra! hne
-      exact hgap m _ hl (lt_of_le_of_ne hle hne) (Nat.nth_mem_of_infinite hinf _)
-  have hratio : Tendsto (fun m => (b (m + 1) : ℝ) / b m) atTop (𝓝 2) := by
-    have hs := hlim.comp (tendsto_add_atTop_nat 1)
-    have hh := (hs.div hlim hc.ne').const_mul (2 : ℝ)
-    rw [div_self hc.ne', mul_one] at hh
-    apply hh.congr
-    intro m
-    dsimp
-    have hb0 : (b m : ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.ne_of_gt ((Nat.two_pow_pos _).trans_le (hblock m).2.1))
-    rw [show M + (m + 1) = (M + m) + 1 by omega, pow_succ]
-    field_simp
-  rw [← tendsto_add_atTop_iff_nat (K + 1)]
-  apply hratio.congr
-  intro m
-  rw [show m + (K + 1) = K + (m + 1) by omega, show K + (m + 1) - 1 = K + m by omega]
-  rw [hb, hb]
-
 private noncomputable def dy (j : ℤ) : ℝ := (1 / 2 : ℝ) ^ j
 
 private lemma dy_pos (j : ℤ) : 0 < dy j := zpow_pos (by norm_num) _
@@ -443,14 +391,14 @@ private lemma scaled_continuous {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2) {t : ℝ}
   filter_upwards [hh, hh'] with z hz hz' j
   exact bound_term hr hz.le hz'.le j
 
-private lemma profile_continuous {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2) {t : ℝ}
-    (ht : 1 / 2 < t) (ht' : t < 4) : ContinuousAt (profile r) t := by
+private lemma profile_continuous {r : ℕ} {t : ℝ}
+    (ht : 1 / 2 < t) (ht' : t < 4) (hr : 1 ≤ r ∧ r ≤ 2 := by decide) : ContinuousAt (profile r) t := by
   exact (scaled_continuous hr ht ht').comp' (f := fun t : ℝ => ((0 : ℝ),t)) (by fun_prop)
 
 private lemma geom_tendsto : Tendsto geom atTop (𝓝 0) :=
   tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
 
-private lemma scaled_uniform {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2) :
+private lemma scaled_uniform {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2 := by decide) :
     TendstoUniformlyOn (fun m t => scaled r (geom m) t) (profile r) atTop (Set.Icc 1 2) := by
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
@@ -460,7 +408,7 @@ private lemma scaled_uniform {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2) :
   intro t ht
   have h₁ : 1 / 2 < t := by linarith [ht.1]
   have h₂ : t < 4 := by linarith [ht.2]
-  have hc := ((profile_continuous hr h₁ h₂).comp'
+  have hc := ((profile_continuous h₁ h₂ hr).comp'
     (f := fun z : ℝ × ℝ => z.2) (x := (0,t)) continuousAt_snd).dist
     (scaled_continuous hr h₁ h₂)
   exact hc.eventually (gt_mem_nhds (by simpa [profile] using hε))
@@ -471,7 +419,7 @@ private lemma D_ne_zero (n : ℕ) : D n ≠ 0 := by
   unfold D
   exact mul_ne_zero (by norm_num) (sub_ne_zero.mpr (by exact_mod_cast p_adjacent_ne n))
 
-private lemma loc_iff (n : ℕ) (hn : 1 ≤ n) :
+private lemma loc_iff (n : ℕ) (hn : 1 ≤ n := by omega) :
     IsLoc n ↔ D (n - 1) < 0 ∧ 0 < D n := by
   have hn' : n - 1 + 1 = n := by omega
   simp only [IsLoc, hn, true_and, D, hn', gt_iff_lt]
@@ -526,7 +474,7 @@ private lemma grid_tsum (r m n : ℕ) (hn : 2 ≤ n) :
   rw [scaled, ← h_inj.tsum_eq h_support, ← tsum_mul_left]
   exact tsum_congr (fun j => term_on_grid r m n j hn)
 
-private lemma kernel_diff (n : ℕ) (x : ℝ) (hn : 1 ≤ n) :
+private lemma kernel_diff (n : ℕ) (x : ℝ) (hn : 1 ≤ n := by omega) :
     kernel (n + 1) x - kernel n x =
       x * (1 - (n + 1) * x) * (1 - x) ^ (n - 1) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n-1, by omega⟩
@@ -536,7 +484,7 @@ private lemma kernel_diff (n : ℕ) (x : ℝ) (hn : 1 ≤ n) :
 private lemma kernel_diff_diff (n : ℕ) (x : ℝ) (hn : 1 ≤ n) :
     (kernel (n + 2) x - kernel (n + 1) x) - (kernel (n + 1) x - kernel n x) =
       x ^ 2 * ((n + 2) * x - 2) * (1 - x) ^ (n - 1) := by
-  rw [kernel_diff (n + 1) x (by omega), kernel_diff n x hn]
+  rw [kernel_diff (n + 1) x, kernel_diff n x hn]
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n-1, by omega⟩
   simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one, pow_succ (1 - x) (k)]
   ring
@@ -559,7 +507,7 @@ private lemma scaled_D (m n : ℕ) (hn : 2 ≤ n) :
   congr 1
   apply tsum_congr
   intro j
-  rw [kernel_diff _ _ (by omega)]
+  rw [kernel_diff _ _]
   ring
 
 private lemma scaled_DD (m n : ℕ) (hn : 2 ≤ n) :
@@ -663,8 +611,6 @@ private def CellSigns (k : ℕ) (w : List ℚ) : Prop :=
   (28 ≤ k → k < 36 → variationCore 2 k w + 1/100000 < -polyCoeffCore 2 (center k) 0 w) ∧
   (35 ≤ k → variationCore 1 k w + 1/100000 < -polyCoeffCore 1 (center k) 0 w)
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_0 : CellSigns 0 (expRow (center 0)) := by
   rw [show expRow (center 0) = rowOfInts [84, 921360083, 3035391380788, 174223746394934, 1319938431878300, 3633095693590096, 6027516647500915,
     7763708294044088, 8811190778801730, 9386794329696233, 9688547016811236, 9843041713216123, 9921210467083170, 9960527328953587,
@@ -673,8 +619,6 @@ private lemma cell_0 : CellSigns 0 (expRow (center 0)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_1 : CellSigns 1 (expRow (center 1)) := by
   rw [show expRow (center 1) = rowOfInts [38, 617606133, 2485168271079, 157644164848544, 1255564274931970, 3543394241305875, 5952641633179214,
     7715336436720854, 8783698786229420, 9372138916079594, 9680980795394426, 9839197525913598, 9919272919883591, 9959554668700550,
@@ -683,8 +627,6 @@ private lemma cell_1 : CellSigns 1 (expRow (center 1)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_2 : CellSigns 2 (expRow (center 2)) := by
   rw [show expRow (center 2) = rowOfInts [17, 413993771, 2034683690106, 142642339089992, 1194329682667189, 3455907525769737, 5878696731223440,
     7667265960708187, 8756292572035349, 9357506383666166, 9673420482779707, 9835354839953509, 9917335751074218, 9958582103429255,
@@ -693,8 +635,6 @@ private lemma cell_2 : CellSigns 2 (expRow (center 2)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_3 : CellSigns 3 (expRow (center 3)) := by
   rw [show expRow (center 3) = rowOfInts [7, 277508324, 1665858109876, 129068125804798, 1136081536707636, 3370580864936523, 5805670387592223,
     7619494988247061, 8728971868580532, 9342896696731948, 9665866074352517, 9831513654749461, 9915398960581170, 9957609633130428,
@@ -703,8 +643,6 @@ private lemma cell_3 : CellSigns 3 (expRow (center 3)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_4 : CellSigns 4 (expRow (center 4)) := by
   rw [show expRow (center 4) = rowOfInts [3, 186019392, 1363889264820, 116785669703953, 1080674186348286, 3287360926865626, 5733551191770787,
     7572021653277800, 8701736409060992, 9328309819608774, 9658317565502146, 9827673969715354, 9913462548330583, 9956637257794734,
@@ -713,8 +651,6 @@ private lemma cell_4 : CellSigns 4 (expRow (center 4)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_5 : CellSigns 5 (expRow (center 5)) := by
   rw [show expRow (center 5) = rowOfInts [1, 124692527, 1116658084901, 105672043838526, 1027969084352859, 3206195696386698, 5662327874988067,
     7524844101367185, 8674585927505208, 9313745716684105, 9650774951621300, 9823835784265379, 9911526514248606, 9955664977412901,
@@ -723,8 +659,6 @@ private lemma cell_5 : CellSigns 5 (expRow (center 5)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_6 : CellSigns 6 (expRow (center 6)) := by
   rw [show expRow (center 6) = rowOfInts [0, 83583901, 914242314781, 95616019305434, 977834440513499, 3127034442588532, 5591989308455905,
     7477960489636114, 8647520158771576, 9299204352401124, 9643238228106280, 9819999097813766, 9909590858261341, 9954692791975723,
@@ -733,8 +667,6 @@ private lemma cell_6 : CellSigns 6 (expRow (center 6)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_7 : CellSigns 7 (expRow (center 7)) := by
   rw [show expRow (center 7) = rowOfInts [0, 56027964, 748518298877, 86516952031206, 930144892106634, 3049827687110582, 5522524501630191,
     7431368986687567, 8620538838545708, 9284685691258348, 9635707390357108, 9816163909775100, 9907655580294966, 9953720701473868,
@@ -743,8 +675,6 @@ private lemma cell_7 : CellSigns 7 (expRow (center 7)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_8 : CellSigns 8 (expRow (center 8)) := by
   rw [show expRow (center 8) = rowOfInts [0, 37556667, 612834950532, 78283775492257, 884781190420869, 2974527173217390, 5453922600493494,
     7385067772534966, 8593641703337960, 9270189697809840, 9628182433777338, 9812330219564196, 9905720680275674, 9952748705898130,
@@ -753,8 +683,6 @@ private lemma cell_8 : CellSigns 8 (expRow (center 8)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_9 : CellSigns 9 (expRow (center 9)) := by
   rw [show expRow (center 9) = rowOfInts [0, 25174987, 501746820561, 70834089290520, 841629902573100, 2901085835636544, 5386172885859247,
     7339055038531327, 8566828490480753, 9255716336665005, 9620663353773986, 9808498026596095, 9903786158129673, 9951776805239178,
@@ -763,8 +691,6 @@ private lemma cell_9 : CellSigns 9 (expRow (center 9)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_10 : CellSigns 10 (expRow (center 10)) := by
   rw [show expRow (center 10) = rowOfInts [0, 16875298, 410795552253, 64093334462563, 800583127867203, 2829457771141324, 5319264771696670,
     7293328987298364, 8540098938126165, 9241265572488501, 9613150145757906, 9804667330286069, 9901852013783057, 9950804999487747,
@@ -773,8 +699,6 @@ private lemma cell_10 : CellSigns 10 (expRow (center 10)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_11 : CellSigns 11 (expRow (center 11)) := by
   rw [show expRow (center 11) = rowOfInts [0, 11311850, 336330951857, 57994047268421, 761538227986099, 2759598209859727, 5253187803476758,
     7247887832656334, 8513452785243053, 9226837370000098, 9605642805143286, 9800838130049492, 9899918247162190, 9949833288634634,
@@ -783,8 +707,6 @@ private lemma cell_11 : CellSigns 11 (expRow (center 11)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_12 : CellSigns 12 (expRow (center 12)) := by
   rw [show expRow (center 12) = rowOfInts [0, 7582560, 275364493497, 52475183991813, 724397570342514, 2691463487291823, 5187931656538870,
     7202729799554353, 8486889771614991, 9212431693974703, 9598141327348081, 9797010425302216, 9897984858193195, 9948861672670510,
@@ -793,8 +715,6 @@ private lemma cell_12 : CellSigns 12 (expRow (center 12)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_13 : CellSigns 13 (expRow (center 13)) := by
   rw [show expRow (center 13) = rowOfInts [0, 5082742, 225449379132, 47481509994114, 689068283946622, 2625011017018060, 5123486134477248,
     7157853124001107, 8460409637837350, 9198048509242222, 9590645707793703, 9793184215460072, 9896051846802401, 9947890151586113,
@@ -803,8 +723,6 @@ private lemma cell_13 : CellSigns 13 (expRow (center 13)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_14 : CellSigns 14 (expRow (center 14)) := by
   rw [show expRow (center 14) = rowOfInts [0, 3407064, 184582339957, 42963046907523, 655462027180242, 2560199264081291, 5059841167547938,
     7113256052995665, 8434012125314762, 9183687780687411, 9583155941905260, 9789359499939306, 9894119212915961, 9946918725372178,
@@ -813,8 +731,6 @@ private lemma cell_14 : CellSigns 14 (expRow (center 14)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_15 : CellSigns 15 (expRow (center 15)) := by
   rw [show expRow (center 15) = rowOfInts [0, 2283823, 151123238198, 38874572434761, 623494766896733, 2496987719026135, 4996986811095375,
     7068936844459280, 8407696976258867, 9169349473249910, 9575672025111250, 9785536278156267, 9892186956460232, 9945947394019445,
@@ -823,8 +739,6 @@ private lemma cell_15 : CellSigns 15 (expRow (center 15)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_16 : CellSigns 16 (expRow (center 16)) := by
   rw [show expRow (center 16) = rowOfInts [0, 1530892, 123729242617, 35175167749121, 593086568294384, 2435336872579194, 4934913243998509,
     7024893767167204, 8381463933685581, 9155033551924098, 9568193952843986, 9781714549527596, 9890255077361521, 9944976157518652,
@@ -833,8 +747,6 @@ private lemma cell_16 : CellSigns 16 (expRow (center 16)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_17 : CellSigns 17 (expRow (center 17)) := by
   rw [show expRow (center 17) = rowOfInts [0, 1026187, 101300935986, 31827807965096, 564161395037770, 2375208190954575, 4873610767136171,
     6981125100681241, 8355312741412638, 9140739981758888, 9560721720539163, 9777894313470097, 9888323575546090, 9944005015860602,
@@ -843,8 +755,6 @@ private lemma cell_17 : CellSigns 17 (expRow (center 17)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_18 : CellSigns 18 (expRow (center 18)) := by
   rw [show expRow (center 18) = rowOfInts [0, 687874, 82938191607, 28798991580882, 536646919127299, 2316564091768873, 4813069801871628,
     6937629135282178, 8329243144057087, 9126468727857999, 9553255323636044, 9774075569400927, 9886392450940274, 9943033969035909,
@@ -853,8 +763,6 @@ private lemma cell_18 : CellSigns 18 (expRow (center 18)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_19 : CellSigns 19 (expRow (center 19)) := by
   rw [show expRow (center 19) = rowOfInts [0, 461095, 67904048073, 26058405184084, 510474340041542, 2259367920551102, 4753280888555904,
     6894404171903409, 8303254887032804, 9112219755379454, 9545794757577511, 9770258316737349, 9884461703470425, 9942063017035441,
@@ -863,8 +771,6 @@ private lemma cell_19 : CellSigns 19 (expRow (center 19)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_20 : CellSigns 20 (expRow (center 20)) := by
   rw [show expRow (center 20) = rowOfInts [0, 309081, 55595132416, 23578620064902, 485578212700098, 2203583927832334, 4694234685049656,
     6851448522064249, 8277347716547998, 9097993029535675, 9538340017810068, 9766442554896848, 9882531333062782, 9941092159849815,
@@ -873,8 +779,6 @@ private lemma cell_20 : CellSigns 20 (expRow (center 20)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_21 : CellSigns 21 (expRow (center 21)) := by
   rw [show expRow (center 21) = rowOfInts [0, 207183, 45517444630, 21334817700376, 461896283816798, 2149177246801199, 4635921965263419,
     6808760507804200, 8251521379602791, 9083788515593456, 9530891099783591, 9762628283297267, 9880601339643852, 9940121397469901,
@@ -883,8 +787,6 @@ private lemma cell_21 : CellSigns 21 (expRow (center 21)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_22 : CellSigns 22 (expRow (center 22)) := by
   rw [show expRow (center 22) = rowOfInts [0, 138879, 37266531720, 19304541362276, 439369336234071, 2096113871510974, 4578333617716132,
     6766338461617273, 8225775623986641, 9069606178873818, 9523447998951755, 9758815501356547, 9878671723139966, 9939150729886316,
@@ -893,8 +795,6 @@ private lemma cell_22 : CellSigns 22 (expRow (center 22)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_23 : CellSigns 23 (expRow (center 23)) := by
   rw [show expRow (center 23) = rowOfInts [0, 93093, 30511255580, 17467471362611, 417941040849198, 2044360635624734, 4521460644111296,
     6724180726386894, 8200110198275928, 9055445984751868, 9516010710771539, 9755004208492922, 9876742483477470, 9938180157089868,
@@ -903,8 +803,6 @@ private lemma cell_23 : CellSigns 23 (expRow (center 23)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_24 : CellSigns 24 (expRow (center 24)) := by
   rw [show expRow (center 24) = rowOfInts [0, 62402, 24980503258, 15805221687362, 397557815762212, 1993885191685343, 4465294157931066,
     6682285655321132, 8174524851831504, 9041307898656888, 9508579230703593, 9751194404124851, 9874813620582851, 9937209679071304,
@@ -913,8 +811,6 @@ private lemma cell_24 : CellSigns 24 (expRow (center 24)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_25 : CellSigns 25 (expRow (center 25)) := by
   rw [show expRow (center 25) = rowOfInts [0, 41829, 20452306245, 14301155983078, 378168692293248, 1944655990897222, 4409825383047743,
     6640651611888499, 8149019334796346, 9027191886071960, 9501153554212235, 9747386087670959, 9872885134382420, 9936239295821308,
@@ -923,8 +819,6 @@ private lemma cell_25 : CellSigns 25 (expRow (center 25)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_26 : CellSigns 26 (expRow (center 26)) := by
   rw [show expRow (center 26) = rowOfInts [0, 28039, 16744932094, 12940221054658, 359725187534294, 1896642263407346, 4355045652352396,
     6599276969753847, 8123593398092908, 9013097912534230, 9493733676765019, 9743579258550223, 9870957024802691, 9935269007330754,
@@ -933,8 +827,6 @@ private lemma cell_26 : CellSigns 26 (expRow (center 26)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_27 : CellSigns 27 (expRow (center 27)) := by
   rw [show expRow (center 27) = rowOfInts [0, 18795, 13709590863, 11708796207911, 342181183116660, 1849813999073041, 4300946406400613,
     6558160112714975, 8098246793420742, 8999025943634535, 9486319593833282, 9739773916181658, 9869029291770069, 9934298813590265,
@@ -943,8 +835,6 @@ private lemma cell_27 : CellSigns 27 (expRow (center 27)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_28 : CellSigns 28 (expRow (center 28)) := by
   rw [show expRow (center 28) = rowOfInts [0, 12598, 11224463652, 10594556929076, 325492809891033, 1804141928704700, 4247519192075180,
     6517299434639447, 8072979273254333, 8984975945017491, 9478911300891837, 9735970059984695, 9867101935211097, 9933328714590653,
@@ -953,8 +843,6 @@ private lemma cell_28 : CellSigns 28 (expRow (center 28)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_29 : CellSigns 29 (expRow (center 29)) := by
   rw [show expRow (center 29) = rowOfInts [0, 8445, 9189813578, 9586351536940, 309618338231768, 1759597505771606, 4194755661265157,
     6476693339401769, 8047790590840317, 8970947882381353, 9471508793418972, 9732167689378866, 9865174955052144, 9932358710322606,
@@ -963,8 +851,6 @@ private lemma cell_29 : CellSigns 29 (expRow (center 29)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_30 : CellSigns 30 (expRow (center 30)) := by
   rw [show expRow (center 30) = rowOfInts [0, 5661, 7523982992, 8674089573070, 294518073691072, 1716152888559380, 4142647569561490,
     6436340240821254, 8022680500195176, 8956941721477929, 9464112066896625, 9728366803783993, 9863248351219782, 9931388800776938,
@@ -973,8 +859,6 @@ private lemma cell_30 : CellSigns 30 (expRow (center 30)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_31 : CellSigns 31 (expRow (center 31)) := by
   rw [show expRow (center 31) = rowOfInts [0, 3794, 6160116261, 7848640813109, 280154257742216, 1673780922768023, 4091186774968867,
     6396238562599765, 7997648756103093, 8942957428112385, 9456721116810204, 9724567402620123, 9861322123640473, 9930418985944340,
@@ -983,8 +867,6 @@ private lemma cell_31 : CellSigns 31 (expRow (center 31)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_32 : CellSigns 32 (expRow (center 32)) := by
   rw [show expRow (center 32) = rowOfInts [0, 2543, 5043476625, 7101743888425, 266490973363553, 1632455124539575, 4040365236633401,
     6356386738260516, 7972695114113200, 8928994968143503, 9449335938648518, 9720769485307468, 9859396272240755, 9929449265815627,
@@ -993,8 +875,6 @@ private lemma cell_32 : CellSigns 32 (expRow (center 32)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_33 : CellSigns 33 (expRow (center 33)) := by
   rw [show expRow (center 33) = rowOfInts [0, 1705, 4129249415, 6425923603555, 253494055227249, 1592149663904899, 3990175013586367,
     6316783211086427, 7947819330537390, 8915054307483139, 9441956527904144, 9716973051266592, 9857470796947116, 9928479640381554,
@@ -1003,8 +883,6 @@ private lemma cell_33 : CellSigns 33 (expRow (center 33)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_34 : CellSigns 34 (expRow (center 34)) := by
   rw [show expRow (center 34) = rowOfInts [0, 1142, 3380743483, 5814416121937, 241131004268168, 1552839348639021, 3940608263503250,
     6277426434059767, 7923021162447944, 8901135412096542, 9434582880072938, 9713178099918096, 9855545697686187, 9927510109632812,
@@ -1013,8 +891,6 @@ private lemma cell_34 : CellSigns 34 (expRow (center 34)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_35 : CellSigns 35 (expRow (center 35)) := by
   rw [show expRow (center 35) = rowOfInts [0, 766, 2767918658, 5261101271160, 229370906419288, 1514499608515258, 3891657241478576,
     6238314869801434, 7898300367674950, 8887238248001985, 9427214990654391, 9709384630683060, 9853620974384486, 9926540673560159,
@@ -1023,8 +899,6 @@ private lemma cell_35 : CellSigns 35 (expRow (center 35)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_36 : CellSigns 36 (expRow (center 36)) := by
   rw [show expRow (center 36) = rowOfInts [0, 513, 2266180127, 4760441290222, 218184355310426, 1477106479947962, 3843314298815493,
     6199446990510907, 7873656704804247, 8873362781270795, 9419852855151633, 9705592642982475, 9851696626968609, 9925571332154413,
@@ -1033,8 +907,6 @@ private lemma cell_36 : CellSigns 36 (expRow (center 36)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_37 : CellSigns 37 (expRow (center 37)) := by
   rw [show expRow (center 37) = rowOfInts [0, 344, 1855391362, 4307425405756, 207543378736996, 1440636591014524, 3795571881830883,
     6160821277906763, 7849089933174910, 8859508978027441, 9412496469071000, 9701802136237872, 9849772655365102, 9924602085406270,
@@ -1043,8 +915,6 @@ private lemma cell_37 : CellSigns 37 (expRow (center 37)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_38 : CellSigns 38 (expRow (center 38)) := by
   rw [show expRow (center 38) = rowOfInts [0, 230, 1519065967, 3897519682527, 197421368714927, 1405067146847179, 3748422530674976,
     6122436223167171, 7824599812876803, 8845676804449056, 9405145827922582, 9698013109870820, 9847849059500653, 9923632933306552,
@@ -1053,8 +923,6 @@ private lemma cell_38 : CellSigns 38 (expRow (center 38)) := by
   unfold CellSigns
   decide +kernel
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
 private lemma cell_39 : CellSigns 39 (expRow (center 39)) := by
   rw [show expRow (center 39) = rowOfInts [0, 154, 1243706023, 3526621646282, 187793014946842, 1370375915385423, 3701858878165688,
     6084290326871071, 7800186104748439, 8831866226765691, 9397800927219975, 9694225563303113, 9845925839301774, 9922663875845892,
@@ -1501,8 +1369,8 @@ private lemma evaluated_close (r k : ℕ) {δ : ℝ} (hδ : |δ| ≤ 1/80) :
   exact sum_le_sum (fun i hi =>
     mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hδ _) (abs_nonneg _))
 
-private lemma cell_cover (a b : ℕ) (hab : a < b) (hb : b ≤ 40) {t : ℝ}
-    (ht : t ∈ Set.Icc (1 + (a : ℝ)/40) (1 + (b : ℝ)/40)) :
+private lemma cell_cover (a b : ℕ) {t : ℝ}
+    (ht : t ∈ Set.Icc (1 + (a : ℝ)/40) (1 + (b : ℝ)/40) := by constructor <;> norm_num <;> linarith [ht.1,ht.2]) (hab : a < b := by decide) (hb : b ≤ 40 := by decide) :
     ∃ k : Fin 40, a ≤ k.val ∧ k.val < b ∧ |t - (center k : ℝ)| ≤ 1/80 := by
   let s := 40 * (t-1)
   have ha : (a : ℝ) ≤ s := by dsimp [s]; linarith [ht.1]
@@ -1536,9 +1404,9 @@ private lemma certified_error {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2) (k : Fin 40) 
   exact (abs_add_le _ _).trans ((add_le_add (profile_approx hr (center_mem k) ht hδ)
     (evaluated_close r k hδ)).trans_eq (add_comm _ _))
 
-private lemma certified_neg {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2) (k : Fin 40) {t : ℝ}
+private lemma certified_neg {r : ℕ} (k : Fin 40) {t : ℝ}
     (ht : t ∈ Set.Icc 1 2) (hδ : |t - (center k : ℝ)| ≤ 1/80)
-    (h : variation r k + 1/100000 < -polyCoeff r (center k) 0) :
+    (h : variation r k + 1/100000 < -polyCoeff r (center k) 0) (hr : 1 ≤ r ∧ r ≤ 2 := by decide) :
     profile r t < -(1/1000000) := by
   have h' : (variation r k : ℝ) + 1/100000 < -(polyCoeff r (center k) 0 : ℝ) := by
     simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Rat.cast_neg] using
@@ -1546,9 +1414,9 @@ private lemma certified_neg {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2) (k : Fin 40) {t
   have hb := (abs_le.mp (certified_error hr k ht hδ)).2
   linarith
 
-private lemma certified_pos {r : ℕ} (hr : 1 ≤ r ∧ r ≤ 2) (k : Fin 40) {t : ℝ}
+private lemma certified_pos {r : ℕ} (k : Fin 40) {t : ℝ}
     (ht : t ∈ Set.Icc 1 2) (hδ : |t - (center k : ℝ)| ≤ 1/80)
-    (h : variation r k + 1/100000 < polyCoeff r (center k) 0) :
+    (h : variation r k + 1/100000 < polyCoeff r (center k) 0) (hr : 1 ≤ r ∧ r ≤ 2 := by decide) :
     (1/1000000) < profile r t := by
   have h' : (variation r k : ℝ) + 1/100000 < (polyCoeff r (center k) 0 : ℝ) := by
     simpa only [Rat.cast_add, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Rat.cast_neg] using
@@ -1566,35 +1434,35 @@ private structure Signs (f g : ℝ → ℝ) (e : ℝ) : Prop where
 private lemma profile_signs : Signs (profile 1) (profile 2) (1 / 1000000) := by
   constructor
   · intro t ht
-    obtain ⟨k, _, hk, hδ⟩ := cell_cover 0 10 (by decide) (by decide)
+    obtain ⟨k, _, hk, hδ⟩ := cell_cover 0 10
       (t := t) (by norm_num; exact ht)
-    exact certified_neg (by decide) k ⟨ht.1, by linarith [ht.2]⟩ hδ ((sign_check k).1 hk)
+    exact certified_neg k ⟨ht.1, by linarith [ht.2]⟩ hδ ((sign_check k).1 hk)
   · intro t ht
-    obtain ⟨k, hl, hu, hδ⟩ := cell_cover 8 16 (by decide) (by decide)
-      (t := t) (by constructor <;> norm_num <;> linarith [ht.1,ht.2])
-    exact certified_pos (by decide) k ⟨by linarith [ht.1], by linarith [ht.2]⟩ hδ
+    obtain ⟨k, hl, hu, hδ⟩ := cell_cover 8 16
+      (t := t)
+    exact certified_pos k ⟨by linarith [ht.1], by linarith [ht.2]⟩ hδ
       ((sign_check k).2.1 hl hu)
   · intro t ht
-    obtain ⟨k, hl, hu, hδ⟩ := cell_cover 14 30 (by decide) (by decide)
-      (t := t) (by constructor <;> norm_num <;> linarith [ht.1,ht.2])
-    exact certified_pos (by decide) k ⟨by linarith [ht.1], by linarith [ht.2]⟩ hδ
+    obtain ⟨k, hl, hu, hδ⟩ := cell_cover 14 30
+      (t := t)
+    exact certified_pos k ⟨by linarith [ht.1], by linarith [ht.2]⟩ hδ
       ((sign_check k).2.2.1 hl hu)
   · intro t ht
-    obtain ⟨k, hl, hu, hδ⟩ := cell_cover 28 36 (by decide) (by decide)
-      (t := t) (by constructor <;> norm_num <;> linarith [ht.1,ht.2])
-    exact certified_neg (by decide) k ⟨by linarith [ht.1], by linarith [ht.2]⟩ hδ
+    obtain ⟨k, hl, hu, hδ⟩ := cell_cover 28 36
+      (t := t)
+    exact certified_neg k ⟨by linarith [ht.1], by linarith [ht.2]⟩ hδ
       ((sign_check k).2.2.2.1 hl hu)
   · intro t ht
-    obtain ⟨k, hl, _, hδ⟩ := cell_cover 35 40 (by decide) (by decide)
-      (t := t) (by constructor <;> norm_num <;> linarith [ht.1,ht.2])
-    exact certified_neg (by decide) k ⟨by linarith [ht.1], ht.2⟩ hδ
+    obtain ⟨k, hl, _, hδ⟩ := cell_cover 35 40
+      (t := t)
+    exact certified_neg k ⟨by linarith [ht.1], ht.2⟩ hδ
       ((sign_check k).2.2.2.2 hl)
 
 private lemma eventual_signs :
     ∀ᶠ m in atTop, Signs (scaled 1 (geom m)) (scaled 2 (geom m)) 0 := by
-  have h₁ := (Metric.tendstoUniformlyOn_iff.mp (scaled_uniform (r := 1) (by decide)))
+  have h₁ := (Metric.tendstoUniformlyOn_iff.mp (scaled_uniform (r := 1)))
     (1 / 1000000) (by norm_num)
-  have h₂ := (Metric.tendstoUniformlyOn_iff.mp (scaled_uniform (r := 2) (by decide)))
+  have h₂ := (Metric.tendstoUniformlyOn_iff.mp (scaled_uniform (r := 2)))
     (1 / 1000000) (by norm_num)
   have hbound {u v t : ℝ} (hu : 1 ≤ u) (hv : v ≤ 2) (ht : t ∈ Set.Icc u v) :
       t ∈ Set.Icc (1 : ℝ) 2 := ⟨hu.trans ht.1, ht.2.trans hv⟩
@@ -1693,10 +1561,10 @@ private lemma grid_crossing (m : ℕ) (hm : 1 ≤ m) (hsmall : geom m ≤ 1 / 20
     have hnot := Nat.find_min hN (m := b-1) (by dsimp [b] at hbl ⊢; omega)
     have hle : 2 ^ m ≤ b - 1 := by omega
     exact lt_of_le_of_ne (le_of_not_gt (fun h => hnot ⟨hle,h⟩)) (D_ne_zero _)
-  have hbloc : IsLoc b := (loc_iff b (by omega)).2 ⟨hbp,hb.2⟩
+  have hbloc : IsLoc b := (loc_iff b).2 ⟨hbp,hb.2⟩
   have hwind (n : ℕ) (hL : IsLoc n) (hn₀ : 2 ^ m ≤ n) (hn₁ : n < 2 ^ (m+1)) :
       5/4 < t n ∧ t n < 7/5 := by
-    have hcross := (loc_iff n (by omega)).mp hL
+    have hcross := (loc_iff n).mp hL
     have hn : 2 ^ m < n := lt_of_le_of_ne hn₀ (by intro he; rw [he] at h0; linarith [hcross.2])
     have htp : t n = t (n-1) + geom m := by rw [← hstep, Nat.sub_add_cancel (by omega)]
     have ht₀ : 1 ≤ t n := (geom_scale_low _ _).2 hn₀
@@ -1717,7 +1585,7 @@ private lemma grid_crossing (m : ℕ) (hm : 1 ≤ m) (hsmall : geom m ≤ 1 / 20
     exact ⟨hnl,hnu⟩
   refine ⟨⟨b, ⟨hbloc,hb.1,hbu⟩, ?_⟩, hwind⟩
   rintro n ⟨hL,hn₀,hn₁⟩
-  have hcross := (loc_iff n (by omega)).mp hL
+  have hcross := (loc_iff n).mp hL
   have hnu := (hwind n hL hn₀ hn₁).2
   have hbn : b ≤ n := Nat.find_min' hN ⟨hn₀,hcross.2⟩
   by_contra! hne
@@ -1736,7 +1604,7 @@ private lemma min_root :
       StrictMonoOn (profile 1) (Set.Icc (6/5) (7/5)) := by
   have hcont : ContinuousOn (profile 1) (Set.Icc (6/5) (7/5)) := by
     intro t ht
-    exact (profile_continuous (by decide) (by linarith [ht.1])
+    exact (profile_continuous (by linarith [ht.1])
       (by linarith [ht.2])).continuousWithinAt
   have hm : StrictMonoOn (profile 1) (Set.Icc (6/5) (7/5)) := by
     apply strictMonoOn_of_deriv_pos (convex_Icc _ _) hcont
@@ -1753,82 +1621,6 @@ private lemma min_root :
     (show 0 ∈ Set.Icc (profile 1 (6/5)) (profile 1 (7/5)) from ⟨hl.le,hu.le⟩)
   exact ⟨c, ⟨lt_of_le_of_ne hc.1 (by rintro rfl; linarith),
     lt_of_le_of_ne hc.2 (by rintro rfl; linarith)⟩, hcz,hm⟩
-
-private theorem conclusion :
-    Tendsto (fun n : ℕ => (Nat.nth IsLoc n : ℝ) / Nat.nth IsLoc (n - 1)) atTop (𝓝 2) := by
-  classical
-  have hsmall : ∀ᶠ m in atTop, geom m ≤ 1/20 :=
-    (geom_tendsto.eventually (gt_mem_nhds (show (0 : ℝ) < 1/20 by norm_num))).mono
-      (fun _ h => h.le)
-  obtain ⟨M,hM⟩ := eventually_atTop.mp (eventually_ge_atTop (1 : ℕ) |>.and
-    (hsmall.and eventual_signs))
-  have hMs (m : ℕ) := hM (M+m) (Nat.le_add_right _ _)
-  have hg (m : ℕ) := grid_crossing (M+m) (hMs m).1 (hMs m).2.1 (hMs m).2.2
-  choose b hb huniq using fun m => (hg m).1
-  obtain ⟨c,hc,hcz,hmono⟩ := min_root
-  refine dyadic_ratio M b c (by linarith [hc.1]) hb
-    (fun m n hn hl hu => huniq m n ⟨hn,hl,hu⟩) ?_
-  have hshift : Tendsto (fun m : ℕ => M+m) atTop atTop := by
-    simpa [Nat.add_comm] using tendsto_add_atTop_nat M
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  let l : ℝ := max (6/5) (c-ε/2)
-  let u : ℝ := min (7/5) (c+ε/2)
-  have hlc : l < c := max_lt_iff.mpr ⟨hc.1,by linarith⟩
-  have hcu : c < u := lt_min_iff.mpr ⟨hc.2,by linarith⟩
-  have hl : l ∈ Set.Icc (6/5) (7/5) := ⟨le_max_left _ _, hlc.le.trans hc.2.le⟩
-  have hu : u ∈ Set.Icc (6/5) (7/5) := ⟨hc.1.le.trans hcu.le, min_le_left _ _⟩
-  have hfl : profile 1 l < 0 := hcz ▸ hmono hl ⟨hc.1.le,hc.2.le⟩ hlc
-  have hfu : 0 < profile 1 u := hcz ▸ hmono ⟨hc.1.le,hc.2.le⟩ hu hcu
-  let d := min (-profile 1 l) (profile 1 u)
-  have hd : 0 < d := lt_min_iff.mpr ⟨neg_pos.mpr hfl,hfu⟩
-  have hclose := hshift.eventually
-    ((Metric.tendstoUniformlyOn_iff.mp (scaled_uniform (r := 1) (by decide))) d hd)
-  have hstep := (geom_tendsto.comp hshift).eventually (gt_mem_nhds (show 0 < ε/2 by linarith))
-  filter_upwards [hclose, hstep] with m hm hs
-  have hbwin := (hg m).2 (b m) (hb m).1 (hb m).2.1 (hb m).2.2
-  let t := (b m : ℝ) * geom (M+m)
-  let w := ((b m - 1 : ℕ) : ℝ) * geom (M+m)
-  have htwo : (2 : ℕ) ≤ 2 ^ (M+m) := by
-    simpa using (Nat.pow_le_pow_right Nat.zero_lt_two (hMs m).1)
-  have hbn : 2 ≤ b m := htwo.trans (hb m).2.1
-  have htw : t = w + geom (M+m) := by
-    dsimp [t,w]
-    rw [Nat.cast_sub (by omega)]
-    push_cast
-    ring
-  have ht' : t ∈ Set.Icc (6/5) (7/5) := ⟨by linarith [hbwin.1],hbwin.2.le⟩
-  have hw' : w ∈ Set.Icc (6/5) (7/5) := ⟨by linarith [hbwin.1,(hMs m).2.1],
-    by linarith [hbwin.2,geom_pos (M+m)]⟩
-  have hbprev : 2 ≤ b m - 1 := by
-    have hbl : 2 ^ (M+m) < b m := by
-      apply lt_of_le_of_ne (hb m).2.1
-      intro he
-      have heq : t = 1 := by
-        simp [t, ← he, geom_inv_pow]
-      linarith [hbwin.1]
-    omega
-  have hsg := (loc_iff (b m) (by omega)).mp (hb m).1
-  have hc_t := hm t ⟨by linarith [ht'.1], by linarith [ht'.2]⟩
-  have hc_w := hm w ⟨by linarith [hw'.1], by linarith [hw'.2]⟩
-  rw [Real.dist_eq, abs_lt, scaled_D _ _ hbn] at hc_t
-  rw [Real.dist_eq, abs_lt, scaled_D _ _ hbprev] at hc_w
-  have hlt : l < t := by
-    by_contra! h
-    have hf := hmono.monotoneOn ht' hl h
-    have hpos := mul_pos (inv_pos.mpr (geom_pos (M+m))) hsg.2
-    linarith [hc_t.1, (min_le_left (-profile 1 l) (profile 1 u) : d ≤ -profile 1 l)]
-  have hwu : w < u := by
-    by_contra! h
-    have hf := hmono.monotoneOn hu hw' h
-    have hneg := mul_neg_of_pos_of_neg (inv_pos.mpr (geom_pos (M+m))) hsg.1
-    linarith [hc_w.2, (min_le_right (-profile 1 l) (profile 1 u) : d ≤ profile 1 u)]
-  change geom (M + m) < ε/2 at hs
-  change dist ((b m : ℝ) / 2 ^ (M+m)) c < ε
-  rw [div_eq_mul_inv, ← geom_inv_pow, Real.dist_eq, abs_lt]
-  change -ε < t-c ∧ t-c < ε
-  exact ⟨by linarith [le_max_right (6/5 : ℝ) (c-ε/2)],
-    by linarith [min_le_right (7/5 : ℝ) (c+ε/2)]⟩
 
 private lemma abs_exp_sub_exp_le_of_le {a b u : ℝ} (ha : a ≤ u) (hb : b ≤ u) :
     |Real.exp a - Real.exp b| ≤ Real.exp u * |a - b| := by
@@ -1868,7 +1660,6 @@ private lemma poly_exp_bound (y : ℝ) (hy : 0 ≤ y) :
   rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h2
   exact h2
 
-set_option maxHeartbeats 800000 in
 private lemma term1_lip {h t : ℝ} (hh0 : 0 < h) (hh1 : h ≤ 1 / 20)
     (ht1 : 6 / 5 ≤ t) (ht2 : t ≤ 7 / 5) (j : ℤ) :
     |term 1 (h, t) j - term 1 (0, t) j| ≤ h * (100000000 * geom j.natAbs) := by
@@ -2061,7 +1852,7 @@ private lemma profile1_lower_slope {x y : ℝ} (hx : x ∈ Set.Icc (6 / 5 : ℝ)
   · simp
   have hcont : ContinuousOn (profile 1) (Set.Icc x y) := by
     intro t ht
-    exact (profile_continuous (by decide) (by linarith [hx.1, ht.1])
+    exact (profile_continuous (by linarith [hx.1, ht.1])
       (by linarith [hy.2, ht.2])).continuousWithinAt
   have hdiff : ∀ t ∈ Set.Ioo x y, HasDerivAt (profile 1) (profile 2 t) t := by
     intro t ht
@@ -2129,7 +1920,7 @@ theorem h2_proved : OMA.R_oeis_a372485_R1.H2 := by
         have heq : t = 1 := by simp [t, ← he, geom_inv_pow]
         linarith [hbwin.1]
       omega
-    have hsg := (loc_iff (b m) (by omega)).mp (hb m).1
+    have hsg := (loc_iff (b m)).mp (hb m).1
     have hst_pos : 0 < scaled 1 (geom (M + m)) t := by
       rw [scaled_D (M + m) (b m) hbn]
       exact mul_pos (inv_pos.mpr (geom_pos _)) hsg.2

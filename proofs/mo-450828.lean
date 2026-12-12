@@ -1,4 +1,6 @@
 import OMAStatements.S_mo_450828
+set_option maxHeartbeats 4000000 in
+section
 
 /-!
 Disproof of the affirmative claim `main` of mo-450828 (is `(g, δ)` necessarily a Lie bialgebra when
@@ -46,7 +48,6 @@ def x0 : Fin 3 → Fin 3 → Fin 3 → ℝ := fun i a b =>
   else if i = 1 ∧ a = 2 ∧ b = 1 then 1
   else 0
 
-set_option maxHeartbeats 4000000 in
 theorem c0_lie : IsLieAlgebraCoeffs c0 := by
   unfold IsLieAlgebraCoeffs
   refine ⟨?_, ?_⟩
@@ -60,7 +61,6 @@ theorem r0_biv : IsBivector r0 := by
   intro a b
   fin_cases a <;> fin_cases b <;> simp [r0]
 
-set_option maxHeartbeats 4000000 in
 /-- `[r, r] = 0` for `r = e_0 ∧ e_1`. -/
 theorem schouten0 : ∀ a b d, schoutenBracket c0 r0 r0 a b d = 0 := by
   intro a b d
@@ -71,7 +71,6 @@ theorem r0_ybe : IsYangBaxter c0 r0 := by
   intro i a b d
   simp [adTrivector, schouten0]
 
-set_option maxHeartbeats 4000000 in
 theorem d0_cocycle : IsOneCocycle c0 d0 := by
   unfold IsOneCocycle IsBivectorMap
   refine ⟨?_, ?_⟩
@@ -81,13 +80,11 @@ theorem d0_cocycle : IsOneCocycle c0 d0 := by
     fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
       simp [adBivector, c0, d0, Fin.sum_univ_three]
 
-set_option maxHeartbeats 4000000 in
 theorem xi0 : xi c0 r0 d0 = x0 := by
   funext i a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
     simp [xi, adBivector, c0, r0, d0, x0, Fin.sum_univ_three]
 
-set_option maxHeartbeats 4000000 in
 theorem x0_bialg : IsLieBialgebra c0 x0 := by
   unfold IsLieBialgebra IsOneCocycle IsBivectorMap DualJacobi
   refine ⟨⟨?_, ?_⟩, ?_⟩

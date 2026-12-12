@@ -86,12 +86,6 @@ open MaxCutGames.Foundations
 def language (input : List Bool) : Prop :=
   ∃ formula, BinaryEncoding.decodeFormula input = some formula ∧ formula.Satisfiable
 end MaxCutGames.BinaryLanguage
-namespace MaxCutGames.Integration.BinaryLinear
-end MaxCutGames.Integration.BinaryLinear
-namespace MaxCutGames.Integration.TranslationTarget
-open MaxCutGames.Foundations
-open Target
-end MaxCutGames.Integration.TranslationTarget
 namespace MaxCutGames.Foundations.Complexity
 def encodeWord (n : Nat) : List Bool := List.replicate n true ++ [false]
 def encodeWords : List Nat → List Bool
@@ -107,11 +101,6 @@ open Turing
 also makes the disjoint union of all physical tape alphabets finite. -/
 def FiniteAlphabet (M : FinTM2) : Prop := ∀ k, Finite (M.Γ k)
 end MaxCutGames.Foundations.Complexity.MachineFiniteAlphabet
-namespace MaxCutGames.Explicit.MachineOutputContract
-open MaxCutGames.Foundations
-open Target
-open scoped BigOperators
-end MaxCutGames.Explicit.MachineOutputContract
 end OAI
 end
 
@@ -158,10 +147,7 @@ theorem stepAuxStackLength {K : Type} {Γ : K → Type} {Λ σ : Type} [Decidabl
   induction stmt generalizing state tapes with
   | push j f next ih =>
       have changed : ((Function.update tapes j (f state :: tapes j)) k).length ≤
-          (tapes k).length + 1 := by
-        by_cases same : k = j
-        · subst k; simp
-        · simp [Function.update, same]
+          (tapes k).length + 1 := by grind
       have h := ih state (Function.update tapes j (f state :: tapes j))
       simp only [Turing.TM2.stepAux, statementPushBound]
       omega
@@ -170,10 +156,7 @@ theorem stepAuxStackLength {K : Type} {Γ : K → Type} {Λ σ : Type} [Decidabl
         ih (f state (tapes j).head?) tapes
   | pop j f next ih =>
       have changed : ((Function.update tapes j (tapes j).tail) k).length ≤
-          (tapes k).length := by
-        by_cases same : k = j
-        · subst k; simp
-        · simp [Function.update, same]
+          (tapes k).length := by grind
       have h := ih (f state (tapes j).head?) (Function.update tapes j (tapes j).tail)
       simp only [Turing.TM2.stepAux, statementPushBound]
       omega
@@ -200,9 +183,7 @@ private theorem iterateSizeBound_inline_Runtime {α : Type} (f : α → α) (siz
   | zero => simp
   | succ n ih =>
       have hs := oneStep ((f^[n]) x)
-      have bound : size (f ((f^[n]) x)) ≤ size x + (n + 1) * C := by
-        rw [Nat.add_mul, Nat.one_mul]
-        omega
+      have bound : size (f ((f^[n]) x)) ≤ size x + (n + 1) * C := by grind
       simpa only [Function.iterate_succ_apply'] using bound
 /-- Resource growth along the actual iterated transition witness. -/
 theorem executionSizeBound {σ : Type} (step : σ → Option σ) (size : σ → Nat) (C : Nat)
@@ -628,10 +609,6 @@ def tapes (source : ∀ k, List (Alphabet ΓA ΓB ΓC k)) :
     tapes source (.inl b) = source (.inr (.inl b)) := rfl
 @[simp] theorem tapes_third (source : ∀ k, List (Alphabet ΓA ΓB ΓC k)) (c : C) :
     tapes source (.inr (.inr c)) = source (.inr (.inr c)) := rfl
-theorem tapes_involutive (source : ∀ k, List (Alphabet ΓA ΓB ΓC k)) :
-    tapes (tapes source) = source := by
-  funext k
-  rcases k with a | b | c <;> rfl
 def configuration (c : Cfg (Alphabet ΓA ΓB ΓC) Λ σ) :
     Cfg (Alphabet ΓB ΓA ΓC) Λ σ where
   l := c.l
@@ -1422,26 +1399,8 @@ theorem stepAux_pushWord (dst : K) (word : List (Γ dst))
     rw [ih]
     simp only [Function.update_self, Function.update_idem, List.reverse_cons,
       List.append_assoc, List.singleton_append]
-omit [DecidableEq K] in
-theorem statementPushBound_pushWord (dst : K) (word : List (Γ dst))
-    (continuation : TM2.Stmt Γ Λ σ) :
-    Runtime.statementPushBound (pushWord dst word continuation) =
-      word.length + Runtime.statementPushBound continuation := by
-  induction word with
-  | nil => simp [pushWord]
-  | cons symbol word ih =>
-    simp only [pushWord, Runtime.statementPushBound, ih, List.length_cons]
-    omega
 end PushWord
 end MaxCutGames.Reduction.MachineSubstitution
-namespace MaxCutGames.Reduction.MachineReverse
-open Turing
-end MaxCutGames.Reduction.MachineReverse
-namespace MaxCutGames.Foundations.Complexity.MachineControl
-open Turing.TM2
-variable {K Λ Λ' σ σ' : Type} {Γ : K → Type}
-variable [DecidableEq K]
-end MaxCutGames.Foundations.Complexity.MachineControl
 namespace MaxCutGames.Foundations.Complexity.MachineStackSwap
 open Turing.TM2
 variable {A B C Λ σ : Type}
@@ -1461,11 +1420,6 @@ end
 -- MODULE OAI.Computability.MaxCut.Machines.Machine
 section
 namespace OAI
-namespace MaxCutGames.Foundations.Hastad.SourceMachine
-open Turing
-open MaxCutGames.Foundations.Complexity
-variable {K Λ σ : Type} [DecidableEq K]
-end MaxCutGames.Foundations.Hastad.SourceMachine
 namespace MaxCutGames.Foundations.Complexity.MachineDrain
 open Turing
 variable {K Λ σ : Type} [DecidableEq K]
@@ -1507,16 +1461,6 @@ variable (localInstruction : ∀ command, (LocalLabel command → Λ) → Option
 variable {Data : Type} (result : Command → Data → Data) (cost : Command → Data → Nat)
 variable [DecidableEq K]
 end MaxCutGames.Foundations.Complexity.MachineFiniteSequence
-namespace MaxCutGames.Foundations.Complexity.MachineDrainMany
-open Turing MachineComposition
-variable {K Λ σ : Type} [DecidableEq K]
-end MaxCutGames.Foundations.Complexity.MachineDrainMany
-namespace MaxCutGames.Foundations.Hastad.SourceRuntimeFinish
-open Turing Complexity
-variable {K Λ σ : Type} [DecidableEq K]
-variable [Fintype K]
-open scoped BigOperators
-end MaxCutGames.Foundations.Hastad.SourceRuntimeFinish
 end OAI
 end
 
@@ -2324,28 +2268,12 @@ theorem totalRename_satisfiable_iff (input : List Bool) :
   exact (BinaryOccurrenceRename.renamed_satisfiable_iff (totalParsed input)).trans
     (totalParsed_satisfiable_iff input)
 end MaxCutGames.BinaryLanguage
-namespace MaxCutGames.Explicit.MachineOutputContract
-open MaxCutGames.Foundations
-open Target
-open scoped BigOperators
-namespace SimpleBipartite
-end SimpleBipartite
-namespace BinaryGapReduction
-end BinaryGapReduction
-end MaxCutGames.Explicit.MachineOutputContract
 end OAI
 end
 
 -- MODULE OAI.Computability.MaxCut.Machines.Runtime2
 section
 namespace OAI
-namespace MaxCutGames.Foundations.PCP.AlphabetTable.Runtime
-open Turing
-open MaxCutGames.Foundations.Complexity
-end MaxCutGames.Foundations.PCP.AlphabetTable.Runtime
-namespace MaxCutGames.Foundations.PCP.AlphabetTable
-open MaxCutGames.Foundations.Complexity
-end MaxCutGames.Foundations.PCP.AlphabetTable
 namespace MaxCutGames.Foundations.Complexity.MachineStateEquiv
 open Turing.TM2
 variable {K Λ σ τ : Type} {Γ : K → Type}
@@ -2438,7 +2366,7 @@ theorem trace_iff (e : σ ≃ τ) (source : Λ → Stmt Γ Λ σ) (n : Nat)
     change ((MachineComposition.advance (step source))^[n] (some a)).map (configuration e) =
       (some b).map (configuration e)
     exact h
-  · exact congrArg (Option.map (configuration e))
+  · grind
 theorem trace (e : σ ≃ τ) (source : Λ → Stmt Γ Λ σ) (n : Nat)
     (a b : Cfg Γ Λ σ)
     (run : (MachineComposition.advance (step source))^[n] (some a) = some b) :
@@ -2446,23 +2374,6 @@ theorem trace (e : σ ≃ τ) (source : Λ → Stmt Γ Λ σ) (n : Nat)
       (some (configuration e a)) = some (configuration e b) :=
   (trace_iff e source n a b).2 run
 end MaxCutGames.Foundations.Complexity.MachineStateEquiv
-namespace MaxCutGames.Foundations.Complexity.MachineUnaryEqualityBit
-open Turing
-open MachineComposition
-variable {K Λ A : Type} [DecidableEq K]
-end MaxCutGames.Foundations.Complexity.MachineUnaryEqualityBit
-namespace MaxCutGames.Foundations.Complexity.PoweringMachineRow
-open Turing
-open MaxCutGames.Foundations.PCP
-section Chains
-variable {K Λ σ : Type} {N : Nat}
-variable [DecidableEq K]
-end Chains
-section Block
-variable {K Λ σ : Type} {N M : Nat}
-variable [DecidableEq K]
-end Block
-end MaxCutGames.Foundations.Complexity.PoweringMachineRow
 end OAI
 end
 
@@ -2634,9 +2545,7 @@ private theorem clauses_inverse_aux_inline_MachineBinaryValidatorMachine (fuel :
               obtain ⟨clause, rest, hinput, hrest⟩ := clause_inverse input haccepted
               have hlength := congrArg List.length hinput
               simp only [List.length_append] at hlength
-              have henough : rest.length < fuel := by
-                simp only [List.length_cons] at enough
-                omega
+              have henough : rest.length < fuel := by grind
               obtain ⟨clauses, hclauses⟩ := ih rest henough hrest
               refine ⟨clause :: clauses, ?_⟩
               simp [clausesBits, hinput, hclauses]
@@ -2927,10 +2836,6 @@ inductive Label
 
 protected abbrev Label.enumList : List Label := [.scan, .copyOut, .copyBack, .compare]
 
-protected theorem Label.enumList_getElem?_ctorIdx_eq (x : Label) :
-    Label.enumList[x.ctorIdx]? = some x := by
-  cases x <;> rfl
-
 protected theorem Label.enumList_nodup : Label.enumList.Nodup := by decide
 
 instance : Fintype Label where
@@ -3013,12 +2918,9 @@ theorem compareTrace (tape : Fin 5 → K) (distinct : Function.Injective tape)
     rw [backForward] at transported
     simpa only [MachineStateEquiv.configuration, scanStateEquiv, Equiv.coe_fn_mk, BinaryNameMachine.clean,
       clean, afterScan, finalBase, MaxCutGames.Reduction.MachineTransfer.tapesAt] using transported
-  have afterScanKey : afterScan (tape 1) = key := by
-    simpa [afterScan, finalBase, hd 1 2 (by decide), hd 1 0 (by decide)] using keyWord
-  have afterScanCopy : afterScan (tape 3) = [] := by
-    simpa [afterScan, finalBase, hd 3 2 (by decide), hd 3 0 (by decide)] using copyEmpty
-  have afterScanScratch : afterScan (tape 4) = [] := by
-    simpa [afterScan, finalBase, hd 4 2 (by decide), hd 4 0 (by decide)] using scratchEmpty
+  have afterScanKey : afterScan (tape 1) = key := by grind
+  have afterScanCopy : afterScan (tape 3) = [] := by grind
+  have afterScanScratch : afterScan (tape 4) = [] := by grind
   have copyRun : (advance (TM2.step program))^[2 * (key.length + 1)]
       (some ⟨some (labels .copyOut), clean ambient, afterScan⟩) =
       some ⟨some (labels .compare), clean ambient, afterCopy⟩ := by
@@ -3028,8 +2930,7 @@ theorem compareTrace (tape : Fin 5 → K) (distinct : Function.Injective tape)
       (atLabels .copyOut) (atLabels .copyBack) afterScan afterScanScratch
       (ambient, false, none) none
     simpa only [afterScanKey, afterScanCopy, List.append_nil, clean, afterCopy] using h
-  have candidateWord : afterCopy (tape 2) = bits.reverse := by
-    simp [afterCopy, afterScan, hd 2 3 (by decide)]
+  have candidateWord : afterCopy (tape 2) = bits.reverse := by grind
   have copiedWord : afterCopy (tape 3) = key := by simp [afterCopy]
   have restored : MaxCutGames.Reduction.MachineTransfer.tapesAt (tape 2) (tape 3)
       afterCopy [] [] = finalBase := by
@@ -3068,29 +2969,6 @@ theorem compareTrace (tape : Fin 5 → K) (distinct : Function.Injective tape)
     rw [backForward] at transported
     simpa only [MachineStateEquiv.configuration, compareStateEquiv, Equiv.coe_fn_mk, clean] using transported
   exact joinTrace_inline_MachineBinaryNameCompare (joinTrace_inline_MachineBinaryNameCompare scanRun copyRun) comparisonRun
-
-/-- Linear runtime in the extracted candidate and stored key lengths. -/
-def compareInTime (tape : Fin 5 → K) (distinct : Function.Injective tape)
-    (labels : Label → Λ) (equalExit differentExit malformedExit : Option Λ)
-    (program : Λ → TM2.Stmt (Alphabet (K := K)) Λ (State A))
-    (atLabels : ∀ l, program (labels l) =
-      instruction tape labels equalExit differentExit malformedExit l)
-    (base : K → List Bool) (bits suffix key : List Bool)
-    (canonical : BinaryNameMachine.canonical bits = true)
-    (sourceWord : base (tape 0) = BinaryNameMachine.frame bits ++ suffix)
-    (keyWord : base (tape 1) = key)
-    (candidateEmpty : base (tape 2) = []) (copyEmpty : base (tape 3) = [])
-    (scratchEmpty : base (tape 4) = []) (ambient : A) :
-    StateTransition.EvalsToInTime (TM2.step program)
-      ⟨some (labels .scan), clean ambient, base⟩
-      (some ⟨if bits.reverse = key then equalExit else differentExit,
-        clean ambient, Function.update base (tape 0) suffix⟩)
-      (2 * bits.length + 3 * key.length + 4) where
-  steps := steps bits.length key.length
-  evals_in_steps := compareTrace tape distinct labels equalExit differentExit malformedExit
-    program atLabels base bits suffix key canonical sourceWord keyWord
-    candidateEmpty copyEmpty scratchEmpty ambient
-  steps_le_m := steps_le bits.length key.length
 
 /-- Concrete finite machine; exit labels 0, 1, 2 mean equal, different, malformed. -/
 def machine : FinTM2 where
@@ -3382,7 +3260,7 @@ theorem searchTrace (tokens : List Token) (key suffix counter : List Bool)
           List.replicate_zero, List.nil_append] using first
       · have remaining : key ∈ payloads tokens := by
           rcases List.mem_cons.mp present with equal | remaining
-          · exact False.elim (same equal.symm)
+          · grind
           · exact remaining
         have increment : (advance (TM2.step program))^[1]
             (some ⟨some (labels .increment), clean ambient,
@@ -3401,30 +3279,9 @@ theorem searchTrace (tokens : List Token) (key suffix counter : List Bool)
           rw [List.replicate_succ']
           simp only [List.append_assoc, List.singleton_append]
         have indexEq : (token.2 :: payloads tokens).idxOf key =
-            (payloads tokens).idxOf key + 1 := by
-          exact List.idxOf_cons_ne (payloads tokens) same
+            (payloads tokens).idxOf key + 1 := by grind
         simpa only [steps, same, ite_false, stream_cons, List.append_assoc, afterMatch,
           payloads_cons, indexEq, counterEq] using full
-
-/-- Explicit polynomial bound for the actual successful run. -/
-def searchInTime (tokens : List Token) (key suffix counter : List Bool)
-    (canonical : ∀ token ∈ tokens, BinaryNameMachine.canonical token.2 = true)
-    (present : key ∈ payloads tokens)
-    (keyWord : base (tape 1) = key.reverse)
-    (candidateEmpty : base (tape 2) = []) (copyEmpty : base (tape 3) = [])
-    (scratchEmpty : base (tape 4) = []) :
-    StateTransition.EvalsToInTime (TM2.step program)
-      ⟨some (labels .sign), clean ambient,
-        tapesAt (tape 0) (tape 5) base (stream tokens ++ suffix) counter⟩
-      (some ⟨foundExit, clean ambient,
-        tapesAt (tape 0) (tape 5) base (stream (afterMatch tokens key) ++ suffix)
-          (List.replicate ((payloads tokens).idxOf key) true ++ counter)⟩)
-      ((3 * key.length + 7) * (stream tokens).length) where
-  steps := steps tokens key
-  evals_in_steps := searchTrace tape distinct labels foundExit missingExit malformedExit
-    program atLabels base ambient tokens key suffix counter canonical present keyWord
-      candidateEmpty copyEmpty scratchEmpty
-  steps_le_m := steps_le_stream tokens key
 
 end Program
 
@@ -3612,8 +3469,7 @@ theorem literalTrace (tape : Fin 9 → K) (distinct : Function.Injective tape)
     simp [instruction, readSign, TM2.stepAux, clean, BinaryNameCompare.clean,
       cursor, he 7, hd 0 7 (by decide), s₁]
   have s₁cursor : s₁ (tape 0) = BinaryNameMachine.frame bits ++ suffix := by simp [s₁]
-  have s₁key : s₁ (tape 2) = [] := by
-    simp [s₁, hd 2 0 (by decide), hd 2 7 (by decide), he 2]
+  have s₁key : s₁ (tape 2) = [] := by grind
   have keyRun : (advance (TM2.step program))^[bits.length + 1]
       (some ⟨some (labels .scanKey), clean ambient sign, s₁⟩) =
       some ⟨some (labels .copyOut), clean ambient sign, s₂⟩ := by
@@ -3641,11 +3497,8 @@ theorem literalTrace (tape : Fin 9 → K) (distinct : Function.Injective tape)
     rw [backForward] at transported
     simpa only [MachineStateEquiv.configuration, e, BinaryNameCompare.scanStateEquiv, Equiv.coe_fn_mk,
       BinaryNameMachine.clean, clean, BinaryNameCompare.clean, s₂, tapesAt] using transported
-  have s₂permanent : s₂ (tape 1) = BinaryNameSearch.stream tokens := by
-    simpa [s₂, s₁, hd 1 0 (by decide), hd 1 2 (by decide), hd 1 7 (by decide)] using permanent
-  have s₂empty (i : Fin 9) (hi : i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6) : s₂ (tape i) = [] := by
-    rcases hi with rfl | rfl | rfl | rfl <;>
-      simp [s₂, s₁, hd, he]
+  have s₂permanent : s₂ (tape 1) = BinaryNameSearch.stream tokens := by grind
+  have s₂empty (i : Fin 9) (hi : i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6) : s₂ (tape i) = [] := by grind
   have copyRun : (advance (TM2.step program))^[2 * ((BinaryNameSearch.stream tokens).length + 1)]
       (some ⟨some (labels .copyOut), clean ambient sign, s₂⟩) =
       some ⟨some (labels (.search .sign)), clean ambient sign, s₃⟩ := by
@@ -3656,10 +3509,8 @@ theorem literalTrace (tape : Fin 9 → K) (distinct : Function.Injective tape)
       (s₂empty 6 (by simp)) ((ambient, sign), false, none) none
     simpa only [s₂permanent, s₂empty 3 (by simp), List.append_nil,
       clean, BinaryNameCompare.clean, s₃] using h
-  have s₃key : s₃ (tape 2) = bits.reverse := by
-    simp [s₃, s₂, hd 2 3 (by decide)]
-  have s₃counter : s₃ (tape 7) = [false] := by
-    simp [s₃, s₂, s₁, hd 7 3 (by decide), hd 7 2 (by decide), hd 7 0 (by decide)]
+  have s₃key : s₃ (tape 2) = bits.reverse := by grind
+  have s₃counter : s₃ (tape 7) = [false] := by grind
   have s₃stream : s₃ (tape 3) = BinaryNameSearch.stream tokens := by simp [s₃]
   have searchRun : (advance (TM2.step program))^[BinaryNameSearch.steps tokens bits]
       (some ⟨some (labels (.search .sign)), clean ambient sign, s₃⟩) =
@@ -3684,8 +3535,7 @@ theorem literalTrace (tape : Fin 9 → K) (distinct : Function.Injective tape)
     have h := MachineDrain.drainTrace (tape 3) (labels .drainSearch)
       (some (labels .drainKey)) program (atLabels .drainSearch) s₄ tail
       ((ambient, sign), false, none) none
-    have initial : Function.update s₄ (tape 3) tail = s₄ := by
-      rw [← s₄stream]; exact Function.update_eq_self _ _
+    have initial : Function.update s₄ (tape 3) tail = s₄ := by grind
     simpa only [initial, clean, BinaryNameCompare.clean, s₅] using h
   have s₅key : s₅ (tape 2) = bits.reverse := by
     simp [s₅, s₄, tapesAt, hd 2 3 (by decide), hd 2 7 (by decide), s₃key]
@@ -3695,8 +3545,7 @@ theorem literalTrace (tape : Fin 9 → K) (distinct : Function.Injective tape)
     have h := MachineDrain.drainTrace (tape 2) (labels .drainKey)
       (some (labels .emitIndex)) program (atLabels .drainKey) s₅ bits.reverse
       ((ambient, sign), false, none) none
-    have initial : Function.update s₅ (tape 2) bits.reverse = s₅ := by
-      rw [← s₅key]; exact Function.update_eq_self _ _
+    have initial : Function.update s₅ (tape 2) bits.reverse = s₅ := by grind
     simpa only [initial, List.length_reverse, clean, BinaryNameCompare.clean, s₆] using h
   have s₆index : s₆ (tape 7) = encodeWord (index tokens bits) := by
     simp [s₆, s₅, s₄, hd 7 2 (by decide), hd 7 3 (by decide)]
@@ -3741,32 +3590,6 @@ theorem literalTrace (tape : Fin 9 → K) (distinct : Function.Injective tape)
               simp [s₈, s₇, s₆, s₅, s₄, s₃, s₂, s₁, tapesAt, hd, he 7]
             · simp [s₈, s₇, s₆, s₅, s₄, s₃, s₂, s₁, tapesAt, h8, h0, h2, h3, h7]
   simpa only [steps, tail, finalTapes] using full
-
-/-- Polynomial resource bound attached to the proved literal execution. -/
-def literalInTime (tape : Fin 9 → K) (distinct : Function.Injective tape)
-    (labels : Label → Λ) (exit malformed : Option Λ)
-    (program : Λ → TM2.Stmt (Alphabet (K := K)) Λ (State A))
-    (atLabels : ∀ l, program (labels l) = instruction tape labels exit malformed l)
-    (base : K → List Bool) (tokens : List BinaryNameSearch.Token)
-    (sign : Bool) (bits suffix : List Bool)
-    (canonical : BinaryNameMachine.canonical bits = true)
-    (tokensCanonical : ∀ token ∈ tokens, BinaryNameMachine.canonical token.2 = true)
-    (present : bits ∈ BinaryNameSearch.payloads tokens)
-    (cursor : base (tape 0) = sign :: (BinaryNameMachine.frame bits ++ suffix))
-    (permanent : base (tape 1) = BinaryNameSearch.stream tokens)
-    (empty : ∀ i : Fin 9, 2 ≤ i.val → i.val ≤ 7 → base (tape i) = [])
-    (ambient : A) :
-    StateTransition.EvalsToInTime (TM2.step program)
-      ⟨some (labels .readSign), clean ambient, base⟩
-      (some ⟨exit, clean ambient,
-        Function.update (Function.update base (tape 0) suffix) (tape 8)
-          ((outputWord tokens bits sign).reverse ++ base (tape 8))⟩)
-      (3 * ((BinaryNameSearch.stream tokens).length + bits.length) ^ 2 +
-        13 * ((BinaryNameSearch.stream tokens).length + bits.length) + 9) where
-  steps := steps tokens bits
-  evals_in_steps := literalTrace tape distinct labels exit malformed program atLabels base
-    tokens sign bits suffix canonical tokensCanonical present cursor permanent empty ambient
-  steps_le_m := steps_le tokens bits present
 
 end MaxCutGames.BinaryLiteralMachine
 
@@ -3882,22 +3705,6 @@ theorem steps_le (tokens input : List Token) (included : ∀ token ∈ input, to
       simp only [steps, List.length_cons]
       nlinarith
 
-theorem steps_le_cubic (tokens input : List Token)
-    (included : ∀ token ∈ input, token ∈ tokens)
-    (countBound : input.length ≤ (BinaryNameSearch.stream tokens).length) :
-    steps tokens input ≤
-      12 * (BinaryNameSearch.stream tokens).length ^ 3 +
-      26 * (BinaryNameSearch.stream tokens).length ^ 2 +
-      11 * (BinaryNameSearch.stream tokens).length + 1 := by
-  calc
-    steps tokens input ≤
-        perLiteralBound (BinaryNameSearch.stream tokens).length * input.length + 1 :=
-      steps_le tokens input included
-    _ ≤ perLiteralBound (BinaryNameSearch.stream tokens).length *
-        (BinaryNameSearch.stream tokens).length + 1 :=
-      Nat.add_le_add_right (Nat.mul_le_mul_left _ countBound) _
-    _ = _ := by unfold perLiteralBound; ring
-
 variable {K Λ A : Type} [DecidableEq K]
 
 abbrev Alphabet (_ : K) := Bool
@@ -3958,12 +3765,6 @@ theorem loopTapes_cursor (tape : Fin 11 → K) (distinct : Function.Injective ta
   have hd (i j : Fin 11) (hne : i ≠ j) : tape i ≠ tape j := fun h => hne (distinct h)
   simp [loopTapes, hd]
 
-theorem loopTapes_output (tape : Fin 11 → K) (distinct : Function.Injective tape)
-    (base : K → List Bool) (cursor output variableCounter clauses : List Bool) :
-    loopTapes tape base cursor output variableCounter clauses (tape 8) = output := by
-  have hd (i j : Fin 11) (hne : i ≠ j) : tape i ≠ tape j := fun h => hne (distinct h)
-  simp [loopTapes, hd]
-
 theorem loopTapes_variables (tape : Fin 11 → K) (distinct : Function.Injective tape)
     (base : K → List Bool) (cursor output variableCounter clauses : List Bool) :
     loopTapes tape base cursor output variableCounter clauses (tape 9) = variableCounter := by
@@ -4010,12 +3811,6 @@ private theorem update_clauses_inline_MachineBinaryRenameLoop (tape : Fin 11 →
     Function.update (loopTapes tape base cursor output variableCounter clauses) (tape 10) replacement =
       loopTapes tape base cursor output variableCounter replacement := by
   simp [loopTapes]
-
-theorem loopTapes_other (tape : Fin 11 → K) (base : K → List Bool)
-    (cursor output variableCounter clauses : List Bool) (k : K)
-    (h0 : k ≠ tape 0) (h8 : k ≠ tape 8) (h9 : k ≠ tape 9) (h10 : k ≠ tape 10) :
-    loopTapes tape base cursor output variableCounter clauses k = base k := by
-  simp [loopTapes, h0, h8, h9, h10]
 
 @[simp] theorem stepAux_finish (exit : Option Λ) (state : State A) (base : K → List Bool) :
     TM2.stepAux (finish exit) state base =
@@ -4207,26 +4002,6 @@ theorem triplesTrace (tokens input : List Token) (count : Nat)
   have h := loopTrace tape distinct labels done malformed program atLabels base ambient
     tokens input 0 output variableCounter clauses tokensCanonical included permanent empty
   simpa only [length_eq, finalSlot_triples, completedClauses_triples] using h
-
-/-- The machine's bit-length bound includes every peek, literal run, and tally. -/
-def triplesInTime (tokens input : List Token) (count : Nat)
-    (length_eq : input.length = 3 * count) (output variableCounter clauses : List Bool)
-    (tokensCanonical : ∀ t ∈ tokens, BinaryNameMachine.canonical t.2 = true)
-    (included : ∀ t ∈ input, t ∈ tokens)
-    (permanent : base (tape 1) = BinaryNameSearch.stream tokens)
-    (empty : ∀ i : Fin 11, 2 ≤ i.val → i.val ≤ 7 → base (tape i) = []) :
-    StateTransition.EvalsToInTime (TM2.step program)
-      ⟨some (labels .entry), clean ambient 0,
-        loopTapes tape base (BinaryNameSearch.stream input) output variableCounter clauses⟩
-      (some ⟨done, clean ambient 0,
-        loopTapes tape base [] ((outputBody tokens input).reverse ++ output)
-          (List.replicate (3 * count) true ++ variableCounter)
-          (List.replicate count true ++ clauses)⟩)
-      (perLiteralBound (BinaryNameSearch.stream tokens).length * input.length + 1) where
-  steps := steps tokens input
-  evals_in_steps := triplesTrace tape distinct labels done malformed program atLabels base ambient
-    tokens input count length_eq output variableCounter clauses tokensCanonical included permanent empty
-  steps_le_m := steps_le tokens input included
 
 end MaxCutGames.BinaryRenameLoop
 
@@ -4676,26 +4451,6 @@ theorem payload_index (F : Formula) (name : Nat) :
       (sourceNames F).idxOf name := by
   rw [tokens_payloads, BinaryOccurrenceRename.idxOf_binary_payloads]
 
-theorem token_payload_mem (cs : List Clause) (literal : Literal)
-    (mem : literal ∈ literals cs) :
-    literal.name.bits ∈ BinaryNameSearch.payloads (tokens cs) := by
-  apply List.mem_map.mpr
-  refine ⟨token literal, ?_, rfl⟩
-  exact List.mem_map.mpr ⟨literal, mem, rfl⟩
-
-theorem payloadSize_tokens (cs : List Clause) :
-    BinaryNameSearch.payloadSize (tokens cs) = BinaryEncoding.namesBitSize cs := by
-  induction cs with
-  | nil => rfl
-  | cons c cs ih =>
-      simp only [tokens, literals_cons, List.map_cons,
-        BinaryNameSearch.payloadSize_cons, token, Nat.size_eq_bits_len,
-        BinaryEncoding.namesBitSize_cons] at *
-      simpa only [BinaryEncoding.clauseNameSize, BinaryFormula.clauseNames,
-        List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
-        Nat.add_zero, Nat.add_assoc] using congrArg
-        (fun tail => (c)[0].name.size + ((c)[1].name.size + ((c)[2].name.size + tail))) ih
-
 def outputLiteral (names : List Nat) (literal : Literal) : List Bool :=
   Complexity.encodeWord (names.idxOf literal.name) ++
     Complexity.encodeWord (if literal.positive then 1 else 0)
@@ -4800,12 +4555,6 @@ def tapes (variableTape clauses destination : K) (base : K → List Bool)
     tapes variableTape clauses destination base variableCounter clauseCounter output destination =
       output := by
   simp [tapes]
-
-theorem tapes_other (variableTape clauses destination k : K)
-    (kv : k ≠ variableTape) (kc : k ≠ clauses) (kd : k ≠ destination)
-    (base : K → List Bool) (variableCounter clauseCounter output : List Bool) :
-    tapes variableTape clauses destination base variableCounter clauseCounter output k = base k := by
-  simp [tapes, kv, kc, kd]
 
 private theorem update_variables_inline_MachineBinaryHeaderMachine (variableTape clauses destination : K)
     (vc : variableTape ≠ clauses) (vd : variableTape ≠ destination) (base : K → List Bool)
@@ -4956,19 +4705,6 @@ theorem headerTrace (n m : Nat) (body : List Bool) (register : Option Bool) :
   simpa only [encodeWord, List.append_assoc, List.singleton_append,
     List.cons_append, List.nil_append] using full
 
-def headerInTime (n m : Nat) (body : List Bool) (register : Option Bool) :
-    StateTransition.EvalsToInTime (TM2.step program)
-      ⟨some clauseStart, (ambient, register),
-        tapes variableTape clauses destination base (List.replicate n true) (List.replicate m true) body⟩
-      (some ⟨exit, (ambient, none),
-        tapes variableTape clauses destination base [] [] (encodeWord n ++ encodeWord m ++ body)⟩)
-      (n + m + 4) where
-  steps := n + m + 4
-  evals_in_steps := headerTrace variableTape clauses destination vc vd cd
-    clauseStart clauseLoop variableStart variableLoop exit program
-    atClauseStart atClauseLoop atVariableStart atVariableLoop base ambient n m body register
-  steps_le_m := Nat.le_refl _
-
 end Placement
 
 abbrev ConcreteTape := Fin 3
@@ -5004,17 +4740,6 @@ theorem haltList_eq (body : List Bool) :
   congr 1
   funext k
   fin_cases k <;> simp [machine, tapes]
-
-/-- Genuine staged execution of the concrete four-label finite machine. -/
-def machineInTime (n m : Nat) (body : List Bool) :
-    StateTransition.EvalsToInTime machine.step (start n m body)
-      (some (haltList machine (encodeWord n ++ encodeWord m ++ body))) (n + m + 4) := by
-  rw [haltList_eq]
-  exact headerInTime (0 : ConcreteTape) 1 2 (by decide) (by decide) (by decide)
-    (0 : ConcreteLabel) 1 2 3 none concreteProgram
-    (by simp [concreteProgram]) (by simp [concreteProgram])
-    (by simp [concreteProgram]) (by simp [concreteProgram])
-    (fun _ => []) () n m body none
 
 theorem machine_finiteAlphabet (k : machine.K) : Finite (machine.Γ k) := by
   change Finite Bool

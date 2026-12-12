@@ -1,4 +1,6 @@
 import OMAReductions.R_oeis_a002387_R2_H2_R1
+set_option maxHeartbeats 8000000 in
+section
 
 /-!
 Proof of the leaf `oeis-a002387.R2.H2.R1.H1`.
@@ -38,8 +40,8 @@ private lemma pe_abs (u0 : ℚ) (u : ℝ) (hu : 0 ≤ u) (hu0 : u ≤ u0) :
           rwa [abs_mul, abs_of_nonneg hu] at this
       _ ≤ |(c : ℝ)| + (u0 : ℝ) * (peQ (cs.map abs) u0 : ℝ) := by gcongr
 
-private lemma pe_dom (q0 : ℚ) (cs : List ℚ) (u0 : ℚ) (u : ℝ) (hu : 0 ≤ u) (hu0 : u ≤ u0)
-    (hc : 0 < q0 - u0 * peQ (cs.map abs) u0) : 0 < (q0 : ℝ) + u * pe cs u := by
+private lemma pe_dom (q0 : ℚ) (cs : List ℚ) (u0 : ℚ) (u : ℝ) (hu : 0 ≤ u) (hu0 : u ≤ u0 := by push_cast; linarith)
+    (hc : 0 < q0 - u0 * peQ (cs.map abs) u0 := by decide +kernel) : 0 < (q0 : ℝ) + u * pe cs u := by
   have h := pe_abs u0 u hu hu0 cs
   have h0 : 0 ≤ (peQ (cs.map abs) u0 : ℝ) := (abs_nonneg _).trans h
   have hc' : (0 : ℝ) < q0 - u0 * peQ (cs.map abs) u0 := by exact_mod_cast hc
@@ -50,8 +52,6 @@ private lemma pe_dom (q0 : ℚ) (cs : List ℚ) (u0 : ℚ) (u : ℝ) (hu : 0 ≤
     linarith
   linarith
 
-
-set_option maxHeartbeats 8000000 in
 private lemma sign6_id (u : ℝ) (h1 : 1 - u ≠ 0) (h2 : 1 + u ≠ 0) :
     (2*u - (∑ i ∈ Finset.range 16, (u^(i+1)/(i+1) - (-u)^(i+1)/(i+1))) + 2*u^17/(1-u) - ((1 / 24 : ℝ) * (2*u)^2 * (1/(1+u)^2 - 1/(1-u)^2) + (-7 / 960 : ℝ) * (2*u)^4 * (1/(1+u)^4 - 1/(1-u)^4) + (31 / 8064 : ℝ) * (2*u)^6 * (1/(1+u)^6 - 1/(1-u)^6) + (-127 / 30720 : ℝ) * (2*u)^8 * (1/(1+u)^8 - 1/(1-u)^8) + (511 / 67584 : ℝ) * (2*u)^10 * (1/(1+u)^10 - 1/(1-u)^10) + (-1414477 / 67092480 : ℝ) * (2*u)^12 * (1/(1+u)^12 - 1/(1-u)^12))) * ((1-u)^13*(1+u)^12) = - u^15 * (((114674 / 3 : ℚ) : ℝ) + u * pe [(-114674 / 3 : ℚ), (2111006 / 15 : ℚ), (-2111036 / 15 : ℚ), (14319958 / 105 : ℚ), (-14317438 / 105 : ℚ), (125804594 / 3465 : ℚ), (-126261974 / 3465 : ℚ), (926108 / 385 : ℚ), (-756708 / 385 : ℚ), (-469516 / 455 : ℚ), (19066 / 455 : ℚ), (6720668 / 4095 : ℚ), (-234188 / 4095 : ℚ), (-2601428 / 1365 : ℚ), (78908 / 1365 : ℚ), (443836 / 273 : ℚ), (-11404 / 273 : ℚ), (-1301336 / 1287 : ℚ), (27206 / 1287 : ℚ), (319702 / 715 : ℚ), (-5102 / 715 : ℚ), (-8674 / 65 : ℚ), (94 / 65 : ℚ), (362 / 15 : ℚ), (-2 / 15 : ℚ), (-2 : ℚ)] u) := by
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, pe]
@@ -59,20 +59,18 @@ private lemma sign6_id (u : ℝ) (h1 : 1 - u ≠ 0) (h2 : 1 + u ≠ 0) :
   push_cast
   ring
 
-set_option maxHeartbeats 8000000 in
 private lemma sign6 (u : ℝ) (hu : 0 < u) (hu0 : u ≤ (1 / 2048 : ℝ)) :
     2*u - (∑ i ∈ Finset.range 16, (u^(i+1)/(i+1) - (-u)^(i+1)/(i+1))) + 2*u^17/(1-u) - ((1 / 24 : ℝ) * (2*u)^2 * (1/(1+u)^2 - 1/(1-u)^2) + (-7 / 960 : ℝ) * (2*u)^4 * (1/(1+u)^4 - 1/(1-u)^4) + (31 / 8064 : ℝ) * (2*u)^6 * (1/(1+u)^6 - 1/(1-u)^6) + (-127 / 30720 : ℝ) * (2*u)^8 * (1/(1+u)^8 - 1/(1-u)^8) + (511 / 67584 : ℝ) * (2*u)^10 * (1/(1+u)^10 - 1/(1-u)^10) + (-1414477 / 67092480 : ℝ) * (2*u)^12 * (1/(1+u)^12 - 1/(1-u)^12)) < 0 := by
   have h1 : 0 < 1 - u := by linarith
   have h2 : 0 < 1 + u := by linarith
   have hM : 0 < (1-u)^13*(1+u)^12 := by positivity
-  have hQ := pe_dom (114674 / 3 : ℚ) [(-114674 / 3 : ℚ), (2111006 / 15 : ℚ), (-2111036 / 15 : ℚ), (14319958 / 105 : ℚ), (-14317438 / 105 : ℚ), (125804594 / 3465 : ℚ), (-126261974 / 3465 : ℚ), (926108 / 385 : ℚ), (-756708 / 385 : ℚ), (-469516 / 455 : ℚ), (19066 / 455 : ℚ), (6720668 / 4095 : ℚ), (-234188 / 4095 : ℚ), (-2601428 / 1365 : ℚ), (78908 / 1365 : ℚ), (443836 / 273 : ℚ), (-11404 / 273 : ℚ), (-1301336 / 1287 : ℚ), (27206 / 1287 : ℚ), (319702 / 715 : ℚ), (-5102 / 715 : ℚ), (-8674 / 65 : ℚ), (94 / 65 : ℚ), (362 / 15 : ℚ), (-2 / 15 : ℚ), (-2 : ℚ)] (1 / 2048 : ℚ) u hu.le (by push_cast; linarith) (by decide +kernel)
+  have hQ := pe_dom (114674 / 3 : ℚ) [(-114674 / 3 : ℚ), (2111006 / 15 : ℚ), (-2111036 / 15 : ℚ), (14319958 / 105 : ℚ), (-14317438 / 105 : ℚ), (125804594 / 3465 : ℚ), (-126261974 / 3465 : ℚ), (926108 / 385 : ℚ), (-756708 / 385 : ℚ), (-469516 / 455 : ℚ), (19066 / 455 : ℚ), (6720668 / 4095 : ℚ), (-234188 / 4095 : ℚ), (-2601428 / 1365 : ℚ), (78908 / 1365 : ℚ), (443836 / 273 : ℚ), (-11404 / 273 : ℚ), (-1301336 / 1287 : ℚ), (27206 / 1287 : ℚ), (319702 / 715 : ℚ), (-5102 / 715 : ℚ), (-8674 / 65 : ℚ), (94 / 65 : ℚ), (362 / 15 : ℚ), (-2 / 15 : ℚ), (-2 : ℚ)] (1 / 2048 : ℚ) u hu.le
   have hid := sign6_id u h1.ne' h2.ne'
   have hs : 0 < u^15 * (((114674 / 3 : ℚ) : ℝ) + u * pe [(-114674 / 3 : ℚ), (2111006 / 15 : ℚ), (-2111036 / 15 : ℚ), (14319958 / 105 : ℚ), (-14317438 / 105 : ℚ), (125804594 / 3465 : ℚ), (-126261974 / 3465 : ℚ), (926108 / 385 : ℚ), (-756708 / 385 : ℚ), (-469516 / 455 : ℚ), (19066 / 455 : ℚ), (6720668 / 4095 : ℚ), (-234188 / 4095 : ℚ), (-2601428 / 1365 : ℚ), (78908 / 1365 : ℚ), (443836 / 273 : ℚ), (-11404 / 273 : ℚ), (-1301336 / 1287 : ℚ), (27206 / 1287 : ℚ), (319702 / 715 : ℚ), (-5102 / 715 : ℚ), (-8674 / 65 : ℚ), (94 / 65 : ℚ), (362 / 15 : ℚ), (-2 / 15 : ℚ), (-2 : ℚ)] u) := by positivity
   by_contra hc; push Not at hc
   have hh := mul_nonneg hc hM.le
   rw [hid] at hh
   linarith
-set_option maxHeartbeats 8000000 in
 private lemma sign7_id (u : ℝ) (h1 : 1 - u ≠ 0) (h2 : 1 + u ≠ 0) :
     (2*u - (∑ i ∈ Finset.range 18, (u^(i+1)/(i+1) - (-u)^(i+1)/(i+1))) - 2*u^19/(1-u) - ((1 / 24 : ℝ) * (2*u)^2 * (1/(1+u)^2 - 1/(1-u)^2) + (-7 / 960 : ℝ) * (2*u)^4 * (1/(1+u)^4 - 1/(1-u)^4) + (31 / 8064 : ℝ) * (2*u)^6 * (1/(1+u)^6 - 1/(1-u)^6) + (-127 / 30720 : ℝ) * (2*u)^8 * (1/(1+u)^8 - 1/(1-u)^8) + (511 / 67584 : ℝ) * (2*u)^10 * (1/(1+u)^10 - 1/(1-u)^10) + (-1414477 / 67092480 : ℝ) * (2*u)^12 * (1/(1+u)^12 - 1/(1-u)^12) + (8191 / 98304 : ℝ) * (2*u)^14 * (1/(1+u)^14 - 1/(1-u)^14))) * ((1-u)^15*(1+u)^14) =  u^17 * (((237036478 / 255 : ℚ) : ℝ) + u * pe [(-237036478 / 255 : ℚ), (9947835752 / 1785 : ℚ), (-9947839322 / 1785 : ℚ), (79656890048 / 8415 : ℚ), (-79656654428 / 8415 : ℚ), (45445582922 / 8415 : ℚ), (-45447114452 / 8415 : ℚ), (105236368814 / 109395 : ℚ), (-105156729254 / 109395 : ℚ), (26305348996 / 765765 : ℚ), (-27838410526 / 765765 : ℚ), (2956568 / 765 : ℚ), (106492 / 765 : ℚ), (-4449862 / 765 : ℚ), (-144728 / 765 : ℚ), (56154968 / 8415 : ℚ), (1605592 / 8415 : ℚ), (-345280924 / 58905 : ℚ), (-8502506 / 58905 : ℚ), (33012818 / 8415 : ℚ), (680842 / 8415 : ℚ), (-71811902 / 36465 : ℚ), (-1191028 / 36465 : ℚ), (2383508 / 3315 : ℚ), (29812 / 3315 : ℚ), (-46024 / 255 : ℚ), (-386 / 255 : ℚ), (474 / 17 : ℚ), (2 / 17 : ℚ), (-2 : ℚ)] u) := by
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, pe]
@@ -80,13 +78,12 @@ private lemma sign7_id (u : ℝ) (h1 : 1 - u ≠ 0) (h2 : 1 + u ≠ 0) :
   push_cast
   ring
 
-set_option maxHeartbeats 8000000 in
 private lemma sign7 (u : ℝ) (hu : 0 < u) (hu0 : u ≤ (1 / 2048 : ℝ)) :
     2*u - (∑ i ∈ Finset.range 18, (u^(i+1)/(i+1) - (-u)^(i+1)/(i+1))) - 2*u^19/(1-u) - ((1 / 24 : ℝ) * (2*u)^2 * (1/(1+u)^2 - 1/(1-u)^2) + (-7 / 960 : ℝ) * (2*u)^4 * (1/(1+u)^4 - 1/(1-u)^4) + (31 / 8064 : ℝ) * (2*u)^6 * (1/(1+u)^6 - 1/(1-u)^6) + (-127 / 30720 : ℝ) * (2*u)^8 * (1/(1+u)^8 - 1/(1-u)^8) + (511 / 67584 : ℝ) * (2*u)^10 * (1/(1+u)^10 - 1/(1-u)^10) + (-1414477 / 67092480 : ℝ) * (2*u)^12 * (1/(1+u)^12 - 1/(1-u)^12) + (8191 / 98304 : ℝ) * (2*u)^14 * (1/(1+u)^14 - 1/(1-u)^14)) > 0 := by
   have h1 : 0 < 1 - u := by linarith
   have h2 : 0 < 1 + u := by linarith
   have hM : 0 < (1-u)^15*(1+u)^14 := by positivity
-  have hQ := pe_dom (237036478 / 255 : ℚ) [(-237036478 / 255 : ℚ), (9947835752 / 1785 : ℚ), (-9947839322 / 1785 : ℚ), (79656890048 / 8415 : ℚ), (-79656654428 / 8415 : ℚ), (45445582922 / 8415 : ℚ), (-45447114452 / 8415 : ℚ), (105236368814 / 109395 : ℚ), (-105156729254 / 109395 : ℚ), (26305348996 / 765765 : ℚ), (-27838410526 / 765765 : ℚ), (2956568 / 765 : ℚ), (106492 / 765 : ℚ), (-4449862 / 765 : ℚ), (-144728 / 765 : ℚ), (56154968 / 8415 : ℚ), (1605592 / 8415 : ℚ), (-345280924 / 58905 : ℚ), (-8502506 / 58905 : ℚ), (33012818 / 8415 : ℚ), (680842 / 8415 : ℚ), (-71811902 / 36465 : ℚ), (-1191028 / 36465 : ℚ), (2383508 / 3315 : ℚ), (29812 / 3315 : ℚ), (-46024 / 255 : ℚ), (-386 / 255 : ℚ), (474 / 17 : ℚ), (2 / 17 : ℚ), (-2 : ℚ)] (1 / 2048 : ℚ) u hu.le (by push_cast; linarith) (by decide +kernel)
+  have hQ := pe_dom (237036478 / 255 : ℚ) [(-237036478 / 255 : ℚ), (9947835752 / 1785 : ℚ), (-9947839322 / 1785 : ℚ), (79656890048 / 8415 : ℚ), (-79656654428 / 8415 : ℚ), (45445582922 / 8415 : ℚ), (-45447114452 / 8415 : ℚ), (105236368814 / 109395 : ℚ), (-105156729254 / 109395 : ℚ), (26305348996 / 765765 : ℚ), (-27838410526 / 765765 : ℚ), (2956568 / 765 : ℚ), (106492 / 765 : ℚ), (-4449862 / 765 : ℚ), (-144728 / 765 : ℚ), (56154968 / 8415 : ℚ), (1605592 / 8415 : ℚ), (-345280924 / 58905 : ℚ), (-8502506 / 58905 : ℚ), (33012818 / 8415 : ℚ), (680842 / 8415 : ℚ), (-71811902 / 36465 : ℚ), (-1191028 / 36465 : ℚ), (2383508 / 3315 : ℚ), (29812 / 3315 : ℚ), (-46024 / 255 : ℚ), (-386 / 255 : ℚ), (474 / 17 : ℚ), (2 / 17 : ℚ), (-2 : ℚ)] (1 / 2048 : ℚ) u hu.le
   have hid := sign7_id u h1.ne' h2.ne'
   have hs : 0 < u^17 * (((237036478 / 255 : ℚ) : ℝ) + u * pe [(-237036478 / 255 : ℚ), (9947835752 / 1785 : ℚ), (-9947839322 / 1785 : ℚ), (79656890048 / 8415 : ℚ), (-79656654428 / 8415 : ℚ), (45445582922 / 8415 : ℚ), (-45447114452 / 8415 : ℚ), (105236368814 / 109395 : ℚ), (-105156729254 / 109395 : ℚ), (26305348996 / 765765 : ℚ), (-27838410526 / 765765 : ℚ), (2956568 / 765 : ℚ), (106492 / 765 : ℚ), (-4449862 / 765 : ℚ), (-144728 / 765 : ℚ), (56154968 / 8415 : ℚ), (1605592 / 8415 : ℚ), (-345280924 / 58905 : ℚ), (-8502506 / 58905 : ℚ), (33012818 / 8415 : ℚ), (680842 / 8415 : ℚ), (-71811902 / 36465 : ℚ), (-1191028 / 36465 : ℚ), (2383508 / 3315 : ℚ), (29812 / 3315 : ℚ), (-46024 / 255 : ℚ), (-386 / 255 : ℚ), (474 / 17 : ℚ), (2 / 17 : ℚ), (-2 : ℚ)] u) := by positivity
   by_contra hc; push Not at hc
@@ -127,7 +124,7 @@ private lemma step_setup (N : ℕ) (hN : 1023 ≤ N) : ∃ y u : ℝ, 0 < y ∧ 
     push_cast
     field_simp
 
-private lemma log_pair (u : ℝ) (hu : 0 < u) (hu1 : u < 1) (n : ℕ) :
+private lemma log_pair (u : ℝ) (hu : 0 < u) (n : ℕ) (hu1 : u < 1 := by linarith) :
     |(∑ i ∈ Finset.range n, u ^ (i + 1) / (i + 1)) + log (1 - u)| ≤ u ^ (n + 1) / (1 - u) ∧
     |(∑ i ∈ Finset.range n, (-u) ^ (i + 1) / (i + 1)) + log (1 + u)| ≤ u ^ (n + 1) / (1 - u) := by
   have hua : |u| < 1 := by rw [abs_of_pos hu]; exact hu1
@@ -138,7 +135,6 @@ private lemma log_pair (u : ℝ) (hu : 0 < u) (hu1 : u < 1) (n : ℕ) :
   rw [abs_neg, abs_of_pos hu, sub_neg_eq_add] at h2
   exact ⟨h1, h2⟩
 
-set_option maxHeartbeats 4000000 in
 private lemma step6 (N : ℕ) (hN : 1023 ≤ N) : a6 (N + 1) < a6 N := by
   obtain ⟨y, u, hy, hu, hu0, hyu, hp, hm, hh⟩ := step_setup N hN
   have h1 : 0 < 1 + u := by linarith
@@ -146,7 +142,7 @@ private lemma step6 (N : ℕ) (hN : 1023 ≤ N) : a6 (N + 1) < a6 N := by
   have hC : C6 (y * (1 + u)) - C6 (y * (1 - u)) = ((1 / 24 : ℝ) * (2*u)^2 * (1/(1+u)^2 - 1/(1-u)^2) + (-7 / 960 : ℝ) * (2*u)^4 * (1/(1+u)^4 - 1/(1-u)^4) + (31 / 8064 : ℝ) * (2*u)^6 * (1/(1+u)^6 - 1/(1-u)^6) + (-127 / 30720 : ℝ) * (2*u)^8 * (1/(1+u)^8 - 1/(1-u)^8) + (511 / 67584 : ℝ) * (2*u)^10 * (1/(1+u)^10 - 1/(1-u)^10) + (-1414477 / 67092480 : ℝ) * (2*u)^12 * (1/(1+u)^12 - 1/(1-u)^12)) := by
     simp only [C6, pw y u (1 + u) hy hyu h1, pw y u (1 - u) hy hyu h2]
     ring
-  obtain ⟨hA, hB⟩ := log_pair u hu (by linarith) 16
+  obtain ⟨hA, hB⟩ := log_pair u hu 16
   obtain ⟨a1, b1⟩ := abs_le.mp hA
   obtain ⟨a2, b2⟩ := abs_le.mp hB
   have hsum := Finset.sum_sub_distrib (s := Finset.range 16)
@@ -159,7 +155,6 @@ private lemma step6 (N : ℕ) (hN : 1023 ≤ N) : a6 (N + 1) < a6 N := by
   rw [hp, hm, hh, hl1, hl2]
   linarith
 
-set_option maxHeartbeats 4000000 in
 private lemma step7 (N : ℕ) (hN : 1023 ≤ N) : a7 N < a7 (N + 1) := by
   obtain ⟨y, u, hy, hu, hu0, hyu, hp, hm, hh⟩ := step_setup N hN
   have h1 : 0 < 1 + u := by linarith
@@ -167,7 +162,7 @@ private lemma step7 (N : ℕ) (hN : 1023 ≤ N) : a7 N < a7 (N + 1) := by
   have hC : C7 (y * (1 + u)) - C7 (y * (1 - u)) = ((1 / 24 : ℝ) * (2*u)^2 * (1/(1+u)^2 - 1/(1-u)^2) + (-7 / 960 : ℝ) * (2*u)^4 * (1/(1+u)^4 - 1/(1-u)^4) + (31 / 8064 : ℝ) * (2*u)^6 * (1/(1+u)^6 - 1/(1-u)^6) + (-127 / 30720 : ℝ) * (2*u)^8 * (1/(1+u)^8 - 1/(1-u)^8) + (511 / 67584 : ℝ) * (2*u)^10 * (1/(1+u)^10 - 1/(1-u)^10) + (-1414477 / 67092480 : ℝ) * (2*u)^12 * (1/(1+u)^12 - 1/(1-u)^12) + (8191 / 98304 : ℝ) * (2*u)^14 * (1/(1+u)^14 - 1/(1-u)^14)) := by
     simp only [C7, C6, pw y u (1 + u) hy hyu h1, pw y u (1 - u) hy hyu h2]
     ring
-  obtain ⟨hA, hB⟩ := log_pair u hu (by linarith) 18
+  obtain ⟨hA, hB⟩ := log_pair u hu 18
   obtain ⟨a1, b1⟩ := abs_le.mp hA
   obtain ⟨a2, b2⟩ := abs_le.mp hB
   have hsum := Finset.sum_sub_distrib (s := Finset.range 18)
@@ -190,10 +185,10 @@ private lemma a7_chain (j : ℕ) : a7 2048 ≤ a7 (2048 + j) := by
   | zero => simp
   | succ j ih => exact ih.trans (step7 (2048 + j) (by omega)).le
 
-private lemma inv_pow_le (x : ℝ) (hx : 1 ≤ x) (k : ℕ) (hk : k ≠ 0) : 1 / x ^ k ≤ 1 / x :=
+private lemma inv_pow_le (x : ℝ) (hx : 1 ≤ x) (k : ℕ) (hk : k ≠ 0 := by norm_num) : 1 / x ^ k ≤ 1 / x :=
   one_div_le_one_div_of_le (by linarith) (le_self_pow₀ hx hk)
 
-private lemma tails (N : ℕ) (hN : 1 ≤ N) :
+private lemma tails (N : ℕ) (hN : 1 ≤ N := by omega) :
     eulerMascheroniConstant - 1 / (N : ℝ) ≤ a6 N ∧ a7 N ≤ eulerMascheroniConstant + 1 / (N : ℝ) := by
   have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
   have hx : (1 : ℝ) ≤ (N : ℝ) + 1 / 2 := by linarith
@@ -202,13 +197,13 @@ private lemma tails (N : ℕ) (hN : 1 ≤ N) :
   have hq : 1 / (24 * (N : ℝ) ^ 2) ≤ 1 / 24 * (1 / (N : ℝ)) := by
     rw [one_div_mul_one_div]
     exact one_div_le_one_div_of_le (by positivity) (by nlinarith)
-  have t2 := inv_pow_le _ hx 2 (by norm_num)
-  have t4 := inv_pow_le _ hx 4 (by norm_num)
-  have t6 := inv_pow_le _ hx 6 (by norm_num)
-  have t8 := inv_pow_le _ hx 8 (by norm_num)
-  have t10 := inv_pow_le _ hx 10 (by norm_num)
-  have t12 := inv_pow_le _ hx 12 (by norm_num)
-  have t14 := inv_pow_le _ hx 14 (by norm_num)
+  have t2 := inv_pow_le _ hx 2
+  have t4 := inv_pow_le _ hx 4
+  have t6 := inv_pow_le _ hx 6
+  have t8 := inv_pow_le _ hx 8
+  have t10 := inv_pow_le _ hx 10
+  have t12 := inv_pow_le _ hx 12
+  have t14 := inv_pow_le _ hx 14
   have p2 : 0 ≤ 1 / ((N : ℝ) + 1 / 2) ^ 2 := by positivity
   have p4 : 0 ≤ 1 / ((N : ℝ) + 1 / 2) ^ 4 := by positivity
   have p6 : 0 ≤ 1 / ((N : ℝ) + 1 / 2) ^ 6 := by positivity
@@ -224,7 +219,7 @@ private lemma gamma_le_a6 : eulerMascheroniConstant ≤ a6 2048 := by
   push Not at h
   have hpos : 0 < eulerMascheroniConstant - a6 2048 := by linarith
   obtain ⟨j, hj⟩ := exists_nat_gt (1 / (eulerMascheroniConstant - a6 2048))
-  have h1 := (tails (2048 + j) (by omega)).1
+  have h1 := (tails (2048 + j)).1
   have h2 := a6_chain j
   have hj' := (div_lt_iff₀ hpos).mp hj
   have h3 : 1 / ((2048 + j : ℕ) : ℝ) < eulerMascheroniConstant - a6 2048 := by
@@ -238,7 +233,7 @@ private lemma a7_le_gamma : a7 2048 ≤ eulerMascheroniConstant := by
   push Not at h
   have hpos : 0 < a7 2048 - eulerMascheroniConstant := by linarith
   obtain ⟨j, hj⟩ := exists_nat_gt (1 / (a7 2048 - eulerMascheroniConstant))
-  have h1 := (tails (2048 + j) (by omega)).2
+  have h1 := (tails (2048 + j)).2
   have h2 := a7_chain j
   have hj' := (div_lt_iff₀ hpos).mp hj
   have h3 : 1 / ((2048 + j : ℕ) : ℝ) < a7 2048 - eulerMascheroniConstant := by
@@ -318,9 +313,9 @@ private lemma taylorExp_eq_sum (N : ℕ) (x : ℚ) :
     rw [taylorExp, Finset.sum_range_succ, Rat.cast_add, Rat.cast_div, Rat.cast_pow,
       Rat.cast_natCast, ih]
 
-private lemma exp_rat_bounds (x : ℚ) (hx : |x| ≤ 1) (N : ℕ) (hN : 0 < N) (lo hi : ℚ)
-    (hlo : lo < taylorExp N x - |x| ^ N * ((N + 1 : ℚ) / (N.factorial * N)))
-    (hhi : taylorExp N x + |x| ^ N * ((N + 1 : ℚ) / (N.factorial * N)) < hi) :
+private lemma exp_rat_bounds (x : ℚ) (N : ℕ) (lo hi : ℚ) (hx : |x| ≤ 1 := by decide +kernel) (hN : 0 < N := by norm_num)
+    (hlo : lo < taylorExp N x - |x| ^ N * ((N + 1 : ℚ) / (N.factorial * N)) := by decide +kernel)
+    (hhi : taylorExp N x + |x| ^ N * ((N + 1 : ℚ) / (N.factorial * N)) < hi := by decide +kernel) :
     (lo : ℝ) < exp (x : ℝ) ∧ exp (x : ℝ) < (hi : ℝ) := by
   have hb := Real.exp_bound (show |(x : ℝ)| ≤ 1 by exact_mod_cast hx) hN
   rw [← taylorExp_eq_sum] at hb
@@ -344,10 +339,10 @@ private lemma x_bounds (m : ℕ) :
   obtain ⟨tb6, tb7⟩ := t_bounds
   have tb6' : ((hs 11 0 : ℚ) : ℝ) - (C6Q (4097 / 2) : ℝ) - 8 ≤ (tHi : ℝ) := by exact_mod_cast tb6
   have tb7' : (tLo : ℝ) ≤ ((hs 11 0 : ℚ) : ℝ) - (C7Q (4097 / 2) : ℝ) - 8 := by exact_mod_cast tb7
-  have he := exp_rat_bounds 1 (by decide +kernel) 50 (by norm_num) eLo eHi (by decide +kernel) (by decide +kernel)
+  have he := exp_rat_bounds 1 50 eLo eHi
   rw [Rat.cast_one] at he
-  have hxl := exp_rat_bounds (-tHi) (by decide +kernel) 36 (by norm_num) xLo 1 (by decide +kernel) (by decide +kernel)
-  have hxh := exp_rat_bounds (-tLo) (by decide +kernel) 36 (by norm_num) 0 xHi (by decide +kernel) (by decide +kernel)
+  have hxl := exp_rat_bounds (-tHi) 36 xLo 1
+  have hxh := exp_rat_bounds (-tLo) 36 0 xHi
   rw [Rat.cast_neg] at hxl hxh
   have heLo0 : (0 : ℝ) ≤ eLo := by exact_mod_cast (show (0 : ℚ) ≤ eLo by decide +kernel)
   have hxLo0 : (0 : ℝ) ≤ xLo := by exact_mod_cast (show (0 : ℚ) ≤ xLo by decide +kernel)
@@ -443,30 +438,6 @@ private lemma shape (n : ℕ) (h13 : 13 < n) (h100 : n ≤ 100) : ∃ K : ℕ,
     exact ⟨c1'.trans hsq, hhi.trans c2'⟩
 
 private lemma sq_exp (t : ℝ) : exp (2 * t) = exp t ^ 2 := by rw [two_mul, exp_add, sq]
-
-private lemma leaf1 (n k : ℕ) (h13 : 13 < n) (h100 : n ≤ 100)
-    (hmid : ((k : ℝ) + 1 / 2) ^ 2 ≤ exp (2 * ((n : ℝ) - eulerMascheroniConstant)))
-    (hstrip : exp (2 * ((n : ℝ) - eulerMascheroniConstant)) < (k : ℝ) ^ 2 + k + 1 / 3) : False := by
-  obtain ⟨K, hK⟩ := shape n h13 h100
-  rw [sq_exp] at hmid hstrip
-  have hx0 : 0 < exp ((n : ℝ) - eulerMascheroniConstant) := exp_pos _
-  generalize exp ((n : ℝ) - eulerMascheroniConstant) = x at hK hmid hstrip hx0
-  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
-  have hkx : (k : ℝ) + 1 / 2 ≤ x := by
-    by_contra hc
-    push Not at hc
-    nlinarith [mul_pos (sub_pos.mpr hc) (by linarith : (0 : ℝ) < k + 1 / 2 + x)]
-  rcases hK with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have hkK : k < K := by exact_mod_cast (show (k : ℝ) < K by linarith)
-    have hkK' : (k : ℝ) + 1 ≤ K := by exact_mod_cast hkK
-    have e1 : (K : ℝ) ^ 2 < x ^ 2 := by gcongr
-    have e2 : ((k : ℝ) + 1) ^ 2 ≤ (K : ℝ) ^ 2 := by gcongr
-    nlinarith
-  · have hkK : k < K + 1 := by exact_mod_cast (show (k : ℝ) < K + 1 by linarith)
-    have hkK' : (k : ℝ) ≤ K := by exact_mod_cast Nat.lt_succ_iff.mp hkK
-    have e2 : (k : ℝ) ^ 2 ≤ (K : ℝ) ^ 2 := by gcongr
-    nlinarith
 
 private lemma leaf2 (n k : ℕ) (h13 : 13 < n) (h100 : n ≤ 100)
     (hlow : (k : ℝ) ^ 2 + k + 1 / 3 - 1 / (27 * ((k : ℝ) + 1) ^ 2) <

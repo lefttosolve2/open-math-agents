@@ -1,7 +1,6 @@
 import OMAReductions.R_oeis_a181199_R1
 import Mathlib
 
-
 open Polynomial
 
 namespace OMA181199
@@ -96,9 +95,6 @@ lemma pint0_derivative (p : ℚ[X]) : pint0 p.derivative = p - C (p.eval 0) := b
   · rw [derivative_pint0, derivative_sub, derivative_C, sub_zero]
   · rw [pint0_eval_zero, eval_sub, eval_C, sub_self]
 
-lemma pint1_zero : pint1 0 = 0 := by
-  simp [pint1, pint0_zero]
-
 lemma pint1_add (p q : ℚ[X]) : pint1 (p + q) = pint1 p + pint1 q := by
   simp only [pint1, pint0_add, eval_add, map_add]; ring
 
@@ -191,11 +187,6 @@ noncomputable def mono1 (m : ℕ) : ℚ[X] := C (1 / (m.factorial : ℚ)) * (1 -
 
 lemma Km_zero (p : ℚ[X]) : Km 0 p = pint0 p := rfl
 lemma Km_succ (m : ℕ) (p : ℚ[X]) : Km (m + 1) p = pint0 (Km m p) := rfl
-lemma Km_succ_in (m : ℕ) (p : ℚ[X]) : Km (m + 1) p = Km m (pint0 p) := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [Km_succ, ih, ← Km_succ]
-
 lemma KmT_zero (p : ℚ[X]) : KmT 0 p = pint1 p := rfl
 lemma KmT_succ (m : ℕ) (p : ℚ[X]) : KmT (m + 1) p = pint1 (KmT m p) := rfl
 lemma KmT_succ_in (m : ℕ) (p : ℚ[X]) : KmT (m + 1) p = KmT m (pint1 p) := by
@@ -674,9 +665,6 @@ lemma U3_symm (m a b c : ℕ) : U3 m a b c = U3 m c b a := by
 lemma U4_symm (m a b c d : ℕ) : U4 m a b c d = U4 m d c b a := by
   unfold U4; rw [J4_symm]
 
-lemma U5_symm (m a b c d e : ℕ) : U5 m a b c d e = U5 m e d c b a := by
-  unfold U5; rw [J5_symm]
-
 lemma U3_ibp0 (m a b c : ℕ) : U3 m (a + 1) b c + U3 m a (b + 1) c = U1 m (a + 1) * U2 m (b + 1) c := by
   unfold U3 U2 U1
   have h := J3_ibp0 (m + a) (m + b) (m + c)
@@ -787,7 +775,6 @@ lemma U5_euler (m a b c d e : ℕ) :
       (((m + e : ℕ) : ℚ) + 1) * J5 (m + a) (m + b) (m + c) (m + d) (m + e + 1)) =
       ((m + 2).factorial : ℚ) ^ 5 * J5 (m + a) (m + b) (m + c) (m + d) (m + e) := by rw [h]
   push_cast at h1; simp only [Nat.add_assoc] at h1 ⊢; linarith
-
 
 lemma elim3_0 {c0 c1 c2 x0 x1 x2 re r0 r1 : ℚ}
     (he : c0 * x0 - c1 * x1 + c2 * x2 = re) (h0 : x0 + x1 = r0) (h1 : x1 + x2 = r1) :
@@ -1178,18 +1165,6 @@ lemma eval_U5_3_2_1_2_3 (m : ℕ) : U5 m 3 2 1 2 3 = ((437248*(m : ℚ)^10 + 110
   apply mul_left_cancel₀ (by positivity : (((m : ℚ) + 2 + 1) + ((m : ℚ) + 2 + 1) + ((m : ℚ) + 1 + 1) + ((m : ℚ) + 2 + 1) + ((m : ℚ) + 3 + 1)) ≠ 0)
   rw [mul_zero, mul_sub, h]; field_simp; ring
 
-lemma H1_from_U (m : ℕ) (a3_n a3_n1 : ℚ)
-    (ha3_n : a3_n = (1 / (2 * (2 * (m : ℚ) + 3)) - 1) + 4 * U3 m 2 0 2)
-    (ha3_n1 : a3_n1 = (1 / (2 * (2 * (m : ℚ) + 5)) - 1) / ((m : ℚ) + 3) ^ 3 + 4 * U3 m 3 1 3) :
-    let n : ℚ := (m : ℚ) + 2
-    6 * (n + 1) ^ 3 * (2 * n - 1) * (2 * n + 1) * (3 * n + 1) * (3 * n + 2) * a3_n1 +
-      2 * (n + 1) ^ 2 * (2 * n - 1) * (2 * n + 1) * a3_n - (7 * n + 1) = 0 := by
-  intro n
-  dsimp only [n]
-  rw [ha3_n, ha3_n1, eval_U3_3_1_3 m]
-  field_simp
-  ring
-
 lemma H2_from_U (m : ℕ) (a3_n a5_n a5_n1 : ℚ)
     (ha3_n : a3_n = (1 / (2 * (2 * (m : ℚ) + 3)) - 1) + 4 * U3 m 2 0 2)
     (ha5_n : a5_n =
@@ -1235,102 +1210,15 @@ lemma H2_from_U (m : ℕ) (a3_n a5_n a5_n1 : ℚ)
   field_simp
   ring
 
-
-def kQ (x : ℚ) : ℚ := 24*(x+1)^4*(x+2)^2*(2*x+1)*(2*x+3)*(3*x+1)*(3*x+2)*(3*x+4)*(3*x+5)*(4*x+3)*(4*x+7)
 def kD (k : ℚ) : ℚ := 24*(k+1)^4*(2*k-1)^2*(2*k+1)^2*(3*k+1)*(3*k+2)*(4*k-1)*(4*k+1)*(4*k+3)
 def kA (k : ℚ) : ℚ := 12608*k^9 + 55376*k^8 + 107088*k^7 + 131892*k^6 + 126792*k^5 + 58923*k^4 + 463*k^3 - 7385*k^2 - 1791*k - 126
 def kB (k : ℚ) : ℚ := -4*(k+1)^2*(2*k-1)*(2*k+1)*(25216*k^8 + 9888*k^7 - 14496*k^6 + 11208*k^5 + 23832*k^4 + 7383*k^3 - 1522*k^2 - 939*k - 90)
-def kE (k : ℚ) : ℚ := 6*(k+1)^4*(2*k-1)*(2*k+1)*(3*k+1)*(3*k+2)
-def kF (k : ℚ) : ℚ := 5*(5*k+1)*(5*k+2)*(5*k+3)*(5*k+4)*(7*k+1)
-def kG (k : ℚ) : ℚ := 10*(k+1)^2*(2*k-1)*(2*k+1)*(5*k+1)*(5*k+2)*(5*k+3)*(5*k+4)
-def kP (k : ℚ) : ℚ := 5*(5*k+1)*(5*k+2)*(5*k+3)*(5*k+4)
-def kc3 (x : ℚ) : ℚ := 3*(x + 2)^2*(2*x + 3)*(2*x + 5)^2*(3*x + 7)*(3*x + 8)*(4*x + 9)*(4*x + 11)*(137855872*x^11 + 860969696*x^10 + 2047036856*x^9 + 2032587274*x^8 - 24192441*x^7 - 1894061166*x^6 - 1671661480*x^5 - 524330624*x^4 + 36004789*x^3 + 62751860*x^2 + 13865604*x + 927360)*(x + 3)^4
-def kc2 (x : ℚ) : ℚ := (x + 2)^2*(2*x + 3)*(717088749346816*x^21 + 14962008250398720*x^20 + 139665528127686656*x^19 + 760770273998231808*x^18 + 2616700630350746208*x^17 + 5556799141672247640*x^16 + 5462710847171622988*x^15 - 6080171043591548610*x^14 - 31771892184486994333*x^13 - 54791308745183340309*x^12 - 46634308960957698567*x^11 - 1215620047630796049*x^10 + 48833460779191449763*x^9 + 65692918122110754573*x^8 + 47097079083848116511*x^7 + 19628106098287909191*x^6 + 3499276436019940446*x^5 - 850259283025327524*x^4 - 685802053101717288*x^3 - 180089041888657440*x^2 - 22603977271411200*x - 1104708217536000)
-def kc1 (x : ℚ) : ℚ := 15*(2*x + 1)*(5*x + 6)*(5*x + 7)*(5*x + 8)*(5*x + 9)*(9113927409664*x^19 + 166164038596608*x^18 + 1357324488921088*x^17 + 6541981632511232*x^16 + 20586994844739808*x^15 + 44061606220301336*x^14 + 64302800289940820*x^13 + 61042725728660150*x^12 + 30740208891967721*x^11 - 3351043407516635*x^10 - 17410620603191989*x^9 - 12634296322883951*x^8 - 4487751704725767*x^7 - 793918042456325*x^6 - 54713722756179*x^5 + 42448206362469*x^4 + 50327965592874*x^3 + 21777752002716*x^2 + 4014999151560*x + 257403484800)
-def kc0 (x : ℚ) : ℚ := 25*(2*x - 1)^2*(2*x + 1)*(4*x - 1)*(4*x + 1)*(5*x + 1)*(5*x + 2)*(5*x + 3)*(5*x + 4)*(5*x + 6)*(5*x + 7)*(5*x + 8)*(5*x + 9)*(137855872*x^11 + 2377384288*x^10 + 18238806776*x^9 + 81945774178*x^8 + 238738633847*x^7 + 471293180347*x^6 + 638861237719*x^5 + 588363536007*x^4 + 354332674386*x^3 + 128320688700*x^2 + 23068181160*x + 1077753600)
-def kpH2_2 (x : ℚ) : ℚ := 3*(x + 1)^4*(x + 2)^4*(2*x + 1)*(3*x + 1)*(3*x + 2)*(3*x + 4)*(3*x + 5)*(4*x + 3)*(137855872*x^11 + 860969696*x^10 + 2047036856*x^9 + 2032587274*x^8 - 24192441*x^7 - 1894061166*x^6 - 1671661480*x^5 - 524330624*x^4 + 36004789*x^3 + 62751860*x^2 + 13865604*x + 927360)
-def kpH2_1 (x : ℚ) : ℚ := -5*(x + 1)^4*(3*x + 1)*(3*x + 2)*(5*x + 6)*(5*x + 7)*(5*x + 8)*(5*x + 9)*(28674021376*x^15 + 375939881984*x^14 + 1964986260480*x^13 + 4777925826112*x^12 + 2922798698312*x^11 - 12453490192272*x^10 - 32195281159906*x^9 - 26324146027664*x^8 + 9481612113453*x^7 + 35319791386607*x^6 + 27397379244922*x^5 + 8003939289642*x^4 - 714097691091*x^3 - 1018989945369*x^2 - 223654143546*x - 15025681440)
-def kpH2_0 (x : ℚ) : ℚ := -25*(x + 2)^2*(2*x + 3)*(3*x + 4)*(3*x + 5)*(4*x + 7)*(5*x + 1)*(5*x + 2)*(5*x + 3)*(5*x + 4)*(5*x + 6)*(5*x + 7)*(5*x + 8)*(5*x + 9)*(137855872*x^11 + 2377384288*x^10 + 18238806776*x^9 + 81945774178*x^8 + 238738633847*x^7 + 471293180347*x^6 + 638861237719*x^5 + 588363536007*x^4 + 354332674386*x^3 + 128320688700*x^2 + 23068181160*x + 1077753600)
-def kpH1_1 (x : ℚ) : ℚ := -2*(x + 1)^4*(x + 3)^2*(2*x + 5)*(3*x + 1)*(3*x + 2)*(4*x + 3)*(25216*x^8 + 413344*x^7 + 2948128*x^6 + 11964616*x^5 + 30276712*x^4 + 49051351*x^3 + 49864152*x^2 + 29208609*x + 7584192)*(137855872*x^11 + 860969696*x^10 + 2047036856*x^9 + 2032587274*x^8 - 24192441*x^7 - 1894061166*x^6 - 1671661480*x^5 - 524330624*x^4 + 36004789*x^3 + 62751860*x^2 + 13865604*x + 927360)
-def kpH1_0 (x : ℚ) : ℚ := 10*(x + 2)^2*(2*x + 3)*(3*x + 4)*(3*x + 5)*(4*x + 7)*(5*x + 6)*(5*x + 7)*(5*x + 8)*(5*x + 9)*(25216*x^8 + 9888*x^7 - 14496*x^6 + 11208*x^5 + 23832*x^4 + 7383*x^3 - 1522*x^2 - 939*x - 90)*(137855872*x^11 + 2377384288*x^10 + 18238806776*x^9 + 81945774178*x^8 + 238738633847*x^7 + 471293180347*x^6 + 638861237719*x^5 + 588363536007*x^4 + 354332674386*x^3 + 128320688700*x^2 + 23068181160*x + 1077753600)
-def kpX2 (x : ℚ) : ℚ := 3*(x + 1)^4*(2*x + 1)*(3*x + 1)*(3*x + 2)*(3*x + 4)*(3*x + 5)*(4*x + 3)*(12608*x^9 + 282320*x^8 + 2808656*x^7 + 16305812*x^6 + 60931064*x^5 + 152081579*x^4 + 253629927*x^3 + 272501577*x^2 + 171055665*x + 47750472)*(137855872*x^11 + 860969696*x^10 + 2047036856*x^9 + 2032587274*x^8 - 24192441*x^7 - 1894061166*x^6 - 1671661480*x^5 - 524330624*x^4 + 36004789*x^3 + 62751860*x^2 + 13865604*x + 927360)
-def kpX1 (x : ℚ) : ℚ := -15*(x + 2)^2*(2*x + 3)*(3*x + 1)*(3*x + 2)*(3*x + 4)*(3*x + 5)*(4*x + 7)*(5*x + 6)*(5*x + 7)*(5*x + 8)*(5*x + 9)*(12608*x^7 - 7664*x^6 - 5888*x^5 + 7444*x^4 + 2356*x^3 - 599*x^2 - 184*x - 9)*(137855872*x^11 + 2377384288*x^10 + 18238806776*x^9 + 81945774178*x^8 + 238738633847*x^7 + 471293180347*x^6 + 638861237719*x^5 + 588363536007*x^4 + 354332674386*x^3 + 128320688700*x^2 + 23068181160*x + 1077753600)
-
-lemma kout_ha3 (x : ℚ) : kQ x * kc3 x = kpH2_2 x * kD (x + 2) := by unfold kQ kc3 kpH2_2 kD; ring
-lemma kout_ha2 (x : ℚ) : -kQ x * kc2 x = kpH2_1 x * kD (x + 1) - kpH2_2 x * kD (x + 2) := by unfold kQ kc2 kpH2_1 kpH2_2 kD; ring
-lemma kout_ha1 (x : ℚ) : -kQ x * kc1 x = kpH2_0 x * kD x - kpH2_1 x * kD (x + 1) := by unfold kQ kc1 kpH2_0 kpH2_1 kD; ring
-lemma kout_ha0 (x : ℚ) : kQ x * kc0 x = -kpH2_0 x * kD x := by unfold kQ kc0 kpH2_0 kD; ring
-lemma kout_hT2 (x : ℚ) : kpH1_1 x * kE (x + 1) - kpH2_2 x * kB (x + 2) = 0 := by unfold kpH1_1 kE kpH2_2 kB; ring
-lemma kout_hT1 (x : ℚ) : kpH1_0 x * kE x + kpH1_1 x * kG (x + 1) - kpH2_1 x * kB (x + 1) = 0 := by unfold kpH1_0 kE kpH1_1 kG kpH2_1 kB; ring
-lemma kout_hT0 (x : ℚ) : kpH1_0 x * kG x - kpH2_0 x * kB x = 0 := by unfold kpH1_0 kG kpH2_0 kB; ring
-lemma kout_hX2 (x : ℚ) : kpX2 x * (x + 2) ^ 4 - kpH2_2 x * kA (x + 2) = 0 := by unfold kpX2 kpH2_2 kA; ring
-lemma kout_hX1 (x : ℚ) : kpX1 x * (x + 1) ^ 4 - kpX2 x * kP (x + 1) - kpH1_1 x * kF (x + 1) - kpH2_1 x * kA (x + 1) = 0 := by unfold kpX1 kpX2 kP kpH1_1 kF kpH2_1 kA; ring
-lemma kout_hX0 (x : ℚ) : -kpX1 x * kP x - kpH1_0 x * kF x - kpH2_0 x * kA x = 0 := by unfold kpX1 kP kpH1_0 kF kpH2_0 kA; ring
-
-lemma Koutschan_elim_abstract
-    (Q pH2_2 pH2_1 pH2_0 pH1_1 pH1_0 pX2 pX1 : ℚ)
-    {D0 D1 D2 A0 A1 A2 B0 B1 B2 E0 E1 F0 F1 G0 G1 P0 P1 c3 c2 c1 c0 x1 x2
-      a0 a1 a2 a3 t0 t1 t2 u0 u1 u2 : ℚ}
-    (hQ : Q ≠ 0)
-    (hX1 : x1 * u1 - P0 * u0 = 0)
-    (hX2 : x2 * u2 - P1 * u1 = 0)
-    (hH1_0 : E0 * t1 - F0 * u0 + G0 * t0 = 0)
-    (hH1_1 : E1 * t2 - F1 * u1 + G1 * t1 = 0)
-    (hH2_0 : D0 * (a1 - a0) - A0 * u0 - B0 * t0 = 0)
-    (hH2_1 : D1 * (a2 - a1) - A1 * u1 - B1 * t1 = 0)
-    (hH2_2 : D2 * (a3 - a2) - A2 * u2 - B2 * t2 = 0)
-    (ha3 : Q * c3 = pH2_2 * D2)
-    (ha2 : -Q * c2 = pH2_1 * D1 - pH2_2 * D2)
-    (ha1 : -Q * c1 = pH2_0 * D0 - pH2_1 * D1)
-    (ha0 : Q * c0 = -pH2_0 * D0)
-    (hT2 : pH1_1 * E1 - pH2_2 * B2 = 0)
-    (hT1 : pH1_0 * E0 + pH1_1 * G1 - pH2_1 * B1 = 0)
-    (hT0 : pH1_0 * G0 - pH2_0 * B0 = 0)
-    (hX2c : pX2 * x2 - pH2_2 * A2 = 0)
-    (hX1c : pX1 * x1 - pX2 * P1 - pH1_1 * F1 - pH2_1 * A1 = 0)
-    (hX0c : -pX1 * P0 - pH1_0 * F0 - pH2_0 * A0 = 0) :
-    c3 * a3 - c2 * a2 - c1 * a1 + c0 * a0 = 0 := by
-  apply mul_left_cancel₀ hQ
-  rw [mul_zero]
-  linear_combination
-    pH2_2 * hH2_2 + pH2_1 * hH2_1 + pH2_0 * hH2_0 + pH1_1 * hH1_1 + pH1_0 * hH1_0 +
-    pX2 * hX2 + pX1 * hX1 +
-    a3 * ha3 + a2 * ha2 + a1 * ha1 + a0 * ha0 -
-    t2 * hT2 - t1 * hT1 - t0 * hT0 -
-    u2 * hX2c - u1 * hX1c - u0 * hX0c
-
-lemma Koutschan_of_H1_H2 (n : ℕ) (X T a : ℕ → ℚ)
-    (hX1 : ((n : ℚ) + 1) ^ 4 * X (n + 1) - kP (n : ℚ) * X n = 0)
-    (hX2 : ((n : ℚ) + 2) ^ 4 * X (n + 2) - kP ((n : ℚ) + 1) * X (n + 1) = 0)
-    (hH1_0 : kE (n : ℚ) * T (n + 1) - kF (n : ℚ) * X n + kG (n : ℚ) * T n = 0)
-    (hH1_1 : kE ((n : ℚ) + 1) * T (n + 2) - kF ((n : ℚ) + 1) * X (n + 1) + kG ((n : ℚ) + 1) * T (n + 1) = 0)
-    (hH2_0 : kD (n : ℚ) * (a (n + 1) - a n) - kA (n : ℚ) * X n - kB (n : ℚ) * T n = 0)
-    (hH2_1 : kD ((n : ℚ) + 1) * (a (n + 2) - a (n + 1)) - kA ((n : ℚ) + 1) * X (n + 1) - kB ((n : ℚ) + 1) * T (n + 1) = 0)
-    (hH2_2 : kD ((n : ℚ) + 2) * (a (n + 3) - a (n + 2)) - kA ((n : ℚ) + 2) * X (n + 2) - kB ((n : ℚ) + 2) * T (n + 2) = 0) :
-    kc3 (n : ℚ) * a (n + 3) - kc2 (n : ℚ) * a (n + 2) - kc1 (n : ℚ) * a (n + 1) + kc0 (n : ℚ) * a n = 0 := by
-  exact Koutschan_elim_abstract (kQ (n : ℚ)) (kpH2_2 (n : ℚ)) (kpH2_1 (n : ℚ)) (kpH2_0 (n : ℚ))
-    (kpH1_1 (n : ℚ)) (kpH1_0 (n : ℚ)) (kpX2 (n : ℚ)) (kpX1 (n : ℚ))
-    (by unfold kQ; positivity) hX1 hX2 hH1_0 hH1_1 hH2_0 hH2_1 hH2_2
-    (kout_ha3 (n : ℚ)) (kout_ha2 (n : ℚ)) (kout_ha1 (n : ℚ)) (kout_ha0 (n : ℚ))
-    (kout_hT2 (n : ℚ)) (kout_hT1 (n : ℚ)) (kout_hT0 (n : ℚ))
-    (kout_hX2 (n : ℚ)) (kout_hX1 (n : ℚ)) (kout_hX0 (n : ℚ))
-
 /-! ### Part B1: Q[X] psgn identities and discrete asymptotic engine -/
 
 noncomputable def psgn (p : ℚ[X]) : ℚ[X] := pint0 p - pint1 p
 
-lemma psgn_add (p q : ℚ[X]) : psgn (p + q) = psgn p + psgn q := by
-  simp only [psgn, pint0_add, pint1_add]; ring
-
 lemma psgn_sub (p q : ℚ[X]) : psgn (p - q) = psgn p - psgn q := by
   simp only [psgn, pint0_sub, pint1_sub]; ring
-
-lemma psgn_neg (p : ℚ[X]) : psgn (-p) = -psgn p := by
-  have h := psgn_add p (-p)
-  rw [add_neg_cancel] at h
-  have h0 : psgn 0 = 0 := by simp [psgn, pint0_zero, pint1_zero]
-  rw [h0] at h
-  exact eq_neg_of_add_eq_zero_right h.symm
 
 lemma psgn_C_mul (c : ℚ) (p : ℚ[X]) : psgn (C c * p) = C c * psgn p := by
   simp only [psgn, pint0_C_mul, pint1_C_mul]; ring
@@ -1411,14 +1299,6 @@ lemma Km_C_mul (m : ℕ) (c : ℚ) (p : ℚ[X]) : Km m (C c * p) = C c * Km m p 
 
 lemma KmT_C_mul (m : ℕ) (c : ℚ) (p : ℚ[X]) : KmT m (C c * p) = C c * KmT m p := by
   rw [← Polynomial.smul_eq_C_mul, KmT_smul, Polynomial.smul_eq_C_mul]
-
-lemma Km_neg (m : ℕ) (p : ℚ[X]) : Km m (-p) = -Km m p := by
-  have h := Km_smul m (-1 : ℚ) p
-  simpa using h
-
-lemma KmT_neg (m : ℕ) (p : ℚ[X]) : KmT m (-p) = -KmT m p := by
-  have h := KmT_smul m (-1 : ℚ) p
-  simpa using h
 
 lemma P3_poly_eq (m : ℕ) :
     pint01 (Km m 1 * (-psgn (Km m (-psgn (KmT m 1))))) =
@@ -1705,22 +1585,6 @@ lemma Kstep_conv_left (m M a b : ℕ) (hb : b ≤ M) :
     · rw [if_neg h1, zero_mul, if_neg (by omega)]
   rw [Finset.sum_congr rfl h1, ← Finset.sum_filter]
   congr 1; ext t; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]; omega
-
-lemma Kstep_conv (a b M x y : ℕ) (hy : y ≤ M) :
-    ∑ t ∈ Finset.range M, Kstep a x t * Kstep b t y = Kstep (a + b + 1) x y := by
-  induction b generalizing y with
-  | zero => exact Kstep_conv_right a M x y hy
-  | succ b ih =>
-    have h1 : ∀ t ∈ Finset.range M, Kstep a x t * Kstep (b + 1) t y =
-        ∑ u ∈ Finset.range y, Kstep a x t * Kstep b t u := by
-      intro t _; change Kstep a x t * (∑ u ∈ Finset.range y, Kstep b t u) = _
-      rw [Finset.mul_sum]
-    rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-    have h2 : ∀ u ∈ Finset.range y, ∑ t ∈ Finset.range M, Kstep a x t * Kstep b t u = Kstep (a + b + 1) x u := by
-      intro u hu; exact ih u (by have := Finset.mem_range.mp hu; omega)
-    rw [Finset.sum_congr rfl h2]
-    have hidx : a + (b + 1) + 1 = (a + b + 1) + 1 := by omega
-    rw [hidx]; rfl
 
 lemma sum_range_choose_eq (m N : ℕ) :
     ∑ d ∈ Finset.range N, (d.choose m : ℚ) = (N.choose (m + 1) : ℚ) := by
@@ -3792,7 +3656,6 @@ lemma HasLead_C4_disc (m : ℕ) :
   have hne : ((m : ℚ) + 2) ≠ 0 := by positivity
   field_simp; ring
 
-
 /-! ### Part B2: Combinatorics, Cauchy-Binet, Pfaffians (H=3, 5), and Final Glue -/
 
 def ValidH (H n : ℕ) (f : Fin H × Fin n → ℕ) : Prop :=
@@ -3943,7 +3806,7 @@ lemma StrictMap_card (H n M : ℕ) :
       exact congrArg Fin.val hk
     · exact himg
 
-lemma HasLead_WeakMap (H n : ℕ) (hHn : 1 ≤ H * n) :
+lemma HasLead_WeakMap (H n : ℕ) (hHn : 1 ≤ H * n := by omega) :
     HasLead (H * n) (fun M => ((WeakMap H n M).card : ℚ)) ((aH H n : ℚ) / ((H * n).factorial : ℚ)) := by
   classical
   have hS : HasLead (H * n) (fun M => ((StrictMap H n M).card : ℚ))
@@ -5213,7 +5076,6 @@ lemma sgnH_five (x : Fin 5 → ℕ) : sgnH 5 x = Pf5 x := by
     have h := Pf5_swap x a b hab_ne
     rw [hfix] at h; linarith
 
-
 /-! ### F5 helper, 15-term Pfaffian collapse for H = 5, and final glue -/
 
 def F5 (m M : ℕ) (g : (Fin 5 → ℕ) → (Fin 5 → ℕ) → ℚ) : ℚ :=
@@ -5626,7 +5488,7 @@ lemma WeakMap_five_eq (m M : ℕ) :
 lemma aH_three_formula (m : ℕ) :
     ((m + 2).factorial : ℚ) ^ 3 * ((aH 3 (m + 2) : ℚ) / ((3 * (m + 2)).factorial : ℚ)) =
       (1 / (2 * (2 * (m : ℚ) + 3)) - 1) + 4 * U3 m 2 0 2 := by
-  have h1 := HasLead_WeakMap 3 (m + 2) (by omega)
+  have h1 := HasLead_WeakMap 3 (m + 2)
   have hC2 := HasLead_C2_disc m
   have hV1 := HasLead_V1_disc m
   have hP3 := HasLead_P3_disc m
@@ -5650,31 +5512,6 @@ lemma aH_three_formula (m : ℕ) :
   rw [hm0]
   field_simp [hf, h23]; all_goals ring
 
-lemma aH_three_formula_succ (m : ℕ) :
-    ((m + 2).factorial : ℚ) ^ 3 * ((aH 3 (m + 3) : ℚ) / ((3 * (m + 3)).factorial : ℚ)) =
-      (1 / (2 * (2 * (m : ℚ) + 5)) - 1) / ((m : ℚ) + 3) ^ 3 + 4 * U3 m 3 1 3 := by
-  have h := aH_three_formula (m + 1)
-  have hfac : ((m + 3).factorial : ℚ) = ((m : ℚ) + 3) * ((m + 2).factorial : ℚ) := by
-    rw [Nat.factorial_succ]; push_cast; ring
-  have hne : ((m : ℚ) + 3) ≠ 0 := by positivity
-  have h25 : (2 * (m : ℚ) + 5) ≠ 0 := by positivity
-  have hU : U3 (m + 1) 2 0 2 = ((m : ℚ) + 3) ^ 3 * U3 m 3 1 3 := by
-    unfold U3
-    have ha : m + 1 + 2 = m + 3 := by omega
-    have hb : m + 1 + 0 = m + 1 := by omega
-    rw [ha, hb, hfac]; ring
-  rw [show m + 1 + 2 = m + 3 by omega] at h
-  rw [hfac, hU] at h
-  push_cast at h
-  have h' : ((m : ℚ) + 3) ^ 3 * (((m + 2).factorial : ℚ) ^ 3 * ((aH 3 (m + 3) : ℚ) / ((3 * (m + 3)).factorial : ℚ))) =
-      ((m : ℚ) + 3) ^ 3 * ((1 / (2 * (2 * (m : ℚ) + 5)) - 1) / ((m : ℚ) + 3) ^ 3 + 4 * U3 m 3 1 3) := by
-    calc ((m : ℚ) + 3) ^ 3 * (((m + 2).factorial : ℚ) ^ 3 * ((aH 3 (m + 3) : ℚ) / ((3 * (m + 3)).factorial : ℚ)))
-        = (((m : ℚ) + 3) * ((m + 2).factorial : ℚ)) ^ 3 * ((aH 3 (m + 3) : ℚ) / ((3 * (m + 3)).factorial : ℚ)) := by ring
-      _ = (1 / (2 * (2 * ((m : ℚ) + 1) + 3)) - 1) + 4 * (((m : ℚ) + 3) ^ 3 * U3 m 3 1 3) := h
-      _ = ((m : ℚ) + 3) ^ 3 * ((1 / (2 * (2 * (m : ℚ) + 5)) - 1) / ((m : ℚ) + 3) ^ 3 + 4 * U3 m 3 1 3) := by
-          field_simp [hne, h25]; all_goals ring
-  exact mul_left_cancel₀ (pow_ne_zero 3 hne) h'
-
 lemma aH_five_formula (m : ℕ) :
     ((m + 2).factorial : ℚ) ^ 5 * ((aH 5 (m + 2) : ℚ) / ((5 * (m + 2)).factorial : ℚ)) =
       (1 / 8 : ℚ) * (-1 / (2 * (m : ℚ) + 3)) ^ 2
@@ -5684,7 +5521,7 @@ lemma aH_five_formula (m : ℕ) :
           - 8 * U4 m 1 2 1 1
           + (4 / ((m : ℚ) + 2)) * (U4 m 2 1 0 1 + U4 m 1 2 1 0))
       + (4 * U3 m 2 0 2 - 16 * U4 m 2 0 1 2 + 16 * U5 m 2 1 0 1 2) := by
-  have h1 := HasLead_WeakMap 5 (m + 2) (by omega)
+  have h1 := HasLead_WeakMap 5 (m + 2)
   have hC2 := HasLead_C2_disc m
   have hV1 := HasLead_V1_disc m
   have hP3 := HasLead_P3_disc m
@@ -5933,68 +5770,6 @@ noncomputable def Tseq (n : ℕ) : ℚ :=
 
 noncomputable def a5seq (n : ℕ) : ℚ := (aH 5 n : ℚ)
 
-lemma Xseq_rec (n : ℕ) : ((n : ℚ) + 1) ^ 4 * Xseq (n + 1) - kP (n : ℚ) * Xseq n = 0 := by
-  unfold Xseq kP
-  have h5 : ((5 * (n + 1)).factorial : ℚ) =
-      (5 * (n : ℚ) + 5) * (5 * (n : ℚ) + 4) * (5 * (n : ℚ) + 3) * (5 * (n : ℚ) + 2) * (5 * (n : ℚ) + 1) *
-        ((5 * n).factorial : ℚ) := by
-    rw [show 5 * (n + 1) = 5 * n + 5 by omega,
-        Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ]
-    push_cast; ring
-  have h1 : ((n + 1).factorial : ℚ) = ((n : ℚ) + 1) * (n.factorial : ℚ) := by
-    rw [Nat.factorial_succ]; push_cast; ring
-  rw [h5, h1]
-  have hf : (n.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  have hn1 : ((n : ℚ) + 1) ≠ 0 := by positivity
-  field_simp [hf, hn1]; ring
-
-lemma H1_one :
-    kE (1 : ℚ) * Tseq 2 - kF (1 : ℚ) * Xseq 1 + kG (1 : ℚ) * Tseq 1 = 0 := by
-  unfold kE kF kG Tseq Xseq
-  rw [aH_one_eq_one 3, aH_two_eq_one 3]
-  norm_num [Nat.factorial]
-
-lemma H1_ge2 (m : ℕ) :
-    kE ((m + 2 : ℕ) : ℚ) * Tseq (m + 3) - kF ((m + 2 : ℕ) : ℚ) * Xseq (m + 2) + kG ((m + 2 : ℕ) : ℚ) * Tseq (m + 2) = 0 := by
-  have hU := H1_from_U m _ _ (aH_three_formula m) (aH_three_formula_succ m)
-  dsimp only at hU
-  have h5fac : ((5 * (m + 3)).factorial : ℚ) =
-      (5 * ((m : ℚ) + 2) + 5) * (5 * ((m : ℚ) + 2) + 4) * (5 * ((m : ℚ) + 2) + 3) *
-        (5 * ((m : ℚ) + 2) + 2) * (5 * ((m : ℚ) + 2) + 1) * ((5 * (m + 2)).factorial : ℚ) := by
-    rw [show 5 * (m + 3) = 5 * (m + 2) + 5 by omega,
-        Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ, Nat.factorial_succ]
-    push_cast; ring
-  have h1fac : ((m + 3).factorial : ℚ) = ((m : ℚ) + 3) * ((m + 2).factorial : ℚ) := by
-    rw [Nat.factorial_succ]; push_cast; ring
-  have hf1 : ((m + 2).factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hf3 : ((3 * (m + 2)).factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hf3s : ((3 * (m + 3)).factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hm0 : (0 : ℚ) ≤ (m : ℚ) := Nat.cast_nonneg m
-  have hm3 : ((m : ℚ) + 3) ≠ 0 := by linarith
-  push_cast
-  have hmul :
-      kE ((m : ℚ) + 2) * Tseq (m + 3) - kF ((m : ℚ) + 2) * Xseq (m + 2) + kG ((m : ℚ) + 2) * Tseq (m + 2) =
-      (5 * (5 * ((m : ℚ) + 2) + 1) * (5 * ((m : ℚ) + 2) + 2) * (5 * ((m : ℚ) + 2) + 3) *
-        (5 * ((m : ℚ) + 2) + 4) * ((5 * (m + 2)).factorial : ℚ) / ((m + 2).factorial : ℚ) ^ 5) *
-      (6 * (((m : ℚ) + 2) + 1) ^ 3 * (2 * ((m : ℚ) + 2) - 1) * (2 * ((m : ℚ) + 2) + 1) *
-        (3 * ((m : ℚ) + 2) + 1) * (3 * ((m : ℚ) + 2) + 2) *
-          (((m + 2).factorial : ℚ) ^ 3 * ((aH 3 (m + 3) : ℚ) / ((3 * (m + 3)).factorial : ℚ))) +
-        2 * (((m : ℚ) + 2) + 1) ^ 2 * (2 * ((m : ℚ) + 2) - 1) * (2 * ((m : ℚ) + 2) + 1) *
-          (((m + 2).factorial : ℚ) ^ 3 * ((aH 3 (m + 2) : ℚ) / ((3 * (m + 2)).factorial : ℚ))) -
-        (7 * ((m : ℚ) + 2) + 1)) := by
-    unfold kE kF kG Tseq Xseq
-    rw [h5fac, h1fac]
-    field_simp [hf1, hf3, hf3s, hm3]
-    ring
-  rw [hmul, hU, mul_zero]
-
-lemma H1_all (n : ℕ) (hn : 1 ≤ n) :
-    kE (n : ℚ) * Tseq (n + 1) - kF (n : ℚ) * Xseq n + kG (n : ℚ) * Tseq n = 0 := by
-  rcases eq_or_lt_of_le hn with rfl | hgt
-  · exact H1_one
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-    exact H1_ge2 m
-
 lemma H2_one :
     kD (1 : ℚ) * (a5seq 2 - a5seq 1) - kA (1 : ℚ) * Xseq 1 - kB (1 : ℚ) * Tseq 1 = 0 := by
   unfold kD kA kB a5seq Xseq Tseq
@@ -6049,7 +5824,7 @@ lemma H2_ge2 (m : ℕ) :
     all_goals ring
   rw [hmul, hU', mul_zero]
 
-lemma H2_all (n : ℕ) (hn : 1 ≤ n) :
+lemma H2_all (n : ℕ) (hn : 1 ≤ n := by omega) :
     kD (n : ℚ) * (a5seq (n + 1) - a5seq n) - kA (n : ℚ) * Xseq n - kB (n : ℚ) * Tseq n = 0 := by
   rcases eq_or_lt_of_le hn with rfl | hgt
   · exact H2_one
@@ -6060,34 +5835,6 @@ lemma aH_five_eq_a (n : ℕ) : aH 5 n = OMA.S_oeis_a181199.a n := by
   classical
   unfold aH OMA.S_oeis_a181199.a
   congr 1
-
-theorem main_proof : type_of% @OMA.S_oeis_a181199.main := by
-  intro n hn
-  have hX2 : ((n : ℚ) + 2) ^ 4 * Xseq (n + 2) - kP ((n : ℚ) + 1) * Xseq (n + 1) = 0 := by
-    have h := Xseq_rec (n + 1)
-    push_cast at h
-    rw [show (n : ℚ) + 1 + 1 = (n : ℚ) + 2 by ring] at h
-    exact h
-  have hH1_1 : kE ((n : ℚ) + 1) * Tseq (n + 2) - kF ((n : ℚ) + 1) * Xseq (n + 1) + kG ((n : ℚ) + 1) * Tseq (n + 1) = 0 := by
-    have h := H1_all (n + 1) (by omega)
-    push_cast at h
-    exact h
-  have hH2_1 : kD ((n : ℚ) + 1) * (a5seq (n + 2) - a5seq (n + 1)) - kA ((n : ℚ) + 1) * Xseq (n + 1) - kB ((n : ℚ) + 1) * Tseq (n + 1) = 0 := by
-    have h := H2_all (n + 1) (by omega)
-    push_cast at h
-    exact h
-  have hH2_2 : kD ((n : ℚ) + 2) * (a5seq (n + 3) - a5seq (n + 2)) - kA ((n : ℚ) + 2) * Xseq (n + 2) - kB ((n : ℚ) + 2) * Tseq (n + 2) = 0 := by
-    have h := H2_all (n + 2) (by omega)
-    push_cast at h
-    exact h
-  have hq := Koutschan_of_H1_H2 n Xseq Tseq a5seq
-    (Xseq_rec n) hX2 (H1_all n hn) hH1_1 (H2_all n hn) hH2_1 hH2_2
-  unfold kc3 kc2 kc1 kc0 a5seq at hq
-  simp_rw [aH_five_eq_a] at hq
-  apply Int.cast_injective (α := ℚ)
-  simp only [Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_pow,
-    Int.cast_natCast, Int.cast_ofNat, Int.cast_zero]
-  exact hq
 
 theorem h2_proved : OMA.R_oeis_a181199_R1.H2 := by
   classical
