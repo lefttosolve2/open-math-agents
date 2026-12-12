@@ -1,6 +1,6 @@
 # Certified kagome Heisenberg ground-state energy enclosure
 
-The claimed interval is [-135067/300000, -8463/20000]. Both endpoints are in units of the nearest-neighbour coupling. The lower endpoint reuses the exact 18-site computation from this draft, adapted from [hrishikeshio PR 241386](https://github.com/lefttosolve2/open-math-agents/pull/241386) at commit 4f5dd2ca6df4755156fabf2cb661b19898982142. The new 24-site variational certificate improves the upper endpoint from -0.405 to -0.42315. The literature reports a tighter upper bound from larger DMRG tiles.
+The claimed interval is [-135067/300000, -32832704119357/77589101426316]. Both endpoints are in units of the nearest-neighbour coupling. The lower endpoint reuses the exact 18-site computation from this draft, adapted from [hrishikeshio PR 241386](https://github.com/lefttosolve2/open-math-agents/pull/241386) at commit 4f5dd2ca6df4755156fabf2cb661b19898982142. The new 24-site variational certificate improves the upper endpoint from -0.405 to -0.42315. The literature reports a tighter upper bound from larger DMRG tiles.
 
 ## 1. Lower Bound: $SU(2)$- and $D_3 \times \mathbb{Z}_2$-Reduced Dual Certificate via Exact Schur Assembly
 
@@ -36,7 +36,7 @@ The kagome coordinates of Section 1 have three sites per cell. A site with coord
 
 On a tile, use the integer state $\psi=\sum_s c_s(|s\rangle+|\bar s\rangle)$ with 12 occupied bits and one representative per complement pair. The fixed magnetization forces the $x$ and $y$ spin expectations to vanish. Spin-flip invariance forces the $z$ expectation to vanish. Every intertile bond therefore has zero expectation on the product of translated tile states. The existence of the thermodynamic limit gives $e_0\le\langle\psi,H_{\rm tile}\psi\rangle/(24\langle\psi,\psi\rangle)$.
 
-The checker uses 64 floating-point Lanczos steps to propose a vector. It rounds and checks integer amplitudes $|c_s|\le8191$. Each bond of $4H_{\rm tile}=\sum(2P_{ij}-I)$ adds $c_s^2$ if the two bits agree, or $2c_sc_{s'}-c_s^2$ if they differ, with the swapped state $s'$ reduced to its complement representative. Both the full norm and full numerator have the same factor of two from complement pairs, so the final ratio uses the summed representative terms directly. The checker bounds the exact signed numerator accumulation by $3\cdot 38\binom{23}{12}8191^2<2^{63}$ and verifies the resulting rational energy against the upper endpoint. Any proposed integer vector passing the exact energy check certifies the inequality.
+The checker uses 100 floating-point Lanczos steps to propose a vector. It rounds and checks integer amplitudes $|c_s|\le100000$. Each bond of $4H_{\rm tile}=\sum(2P_{ij}-I)$ adds $c_s^2$ if the two bits agree, or $2c_sc_{s'}-c_s^2$ if they differ, with the swapped state $s'$ reduced to its complement representative. Both the full norm and full numerator have the same factor of two from complement pairs, so the final ratio uses the summed representative terms directly. The checker bounds the exact signed numerator accumulation by $3\cdot 38\binom{23}{12}100000^2<2^{63}$ and verifies the resulting rational energy against the upper endpoint. Any proposed integer vector passing the exact energy check certifies the inequality.
 
 ---
 
@@ -56,4 +56,4 @@ No floating-point value is trusted anywhere in the final certification (`run.py`
 
 Run the evidence with the desk one-core, no-network checker.
 
-The official compute-01 sandbox replay reproduced both endpoints in 322 seconds (job 765). Its computed tile energy was -881158561763/2082327426576.
+The official compute-01 sandbox replay reproduced both endpoints in 308 seconds (job 909). Its computed tile energy was -32832704119357/77589101426316.

@@ -875,7 +875,7 @@ def certify_upper_bound():
     # Floating-point Lanczos only proposes an integer vector. The exact
     # evaluator below checks its norm and Rayleigh quotient independently.
     padded = np.zeros(size+1,dtype=np.float64)
-    order = 64
+    order = 100
     basis = np.empty((order,size),dtype=np.float64)
     tridiagonal = np.zeros((order,order),dtype=np.float64)
     initial = np.random.default_rng(93).standard_normal(size)
@@ -902,7 +902,7 @@ def certify_upper_bound():
     del basis,padded
     max_amp = float(np.max(np.abs(proposal)))
     require(math.isfinite(max_amp) and max_amp>0, "Empty Lanczos proposal")
-    cap = 8191
+    cap = 100000
     coeff = np.rint(proposal*(cap/max_amp)).astype(np.int64)
     require(bool(np.all((coeff>=-cap)&(coeff<=cap))), "Integer coefficient exceeded bound")
     require(3*len(edges)*size*cap**2 < (1<<63), "Rayleigh evaluation could overflow")
@@ -918,16 +918,19 @@ def certify_upper_bound():
           file=sys.stderr,flush=True)
 
 
+    return upper
+
+
 def main():
     t0 = time.time()
     sites, auts = build_c18_star3()
     weighted_orbs = decode_and_verify_p6m(sites, auts)
-    certify_upper_bound()
+    upper = certify_upper_bound()
     certify_lower_bound(sites, auts, weighted_orbs)
 
     e_lo = 2 * Fraction(LAM0_NUM, LAM0_DEN) - Fraction(1, 2)
     e_lo_str = f"{e_lo.numerator}/{e_lo.denominator}"
-    e_hi_str = f"{E_HI_NUM}/{E_HI_DEN}"
+    e_hi_str = str(upper)
     print(f"[done] Certified e_0 in [{e_lo_str}, {e_hi_str}] in {time.time()-t0:.2f}s.",
           file=sys.stderr, flush=True)
     print(json.dumps({"interval": [e_lo_str, e_hi_str]}))
