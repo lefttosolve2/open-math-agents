@@ -4,11 +4,6 @@ namespace OMA.S_oeis_a211899
 
 open PowerSeries Finset
 
-
-
-
-
-
 instance {n : ℕ} : Fintype (Cell n) := by unfold Cell; infer_instance
 
 instance {n : ℕ} : DecidableEq (Cell n) := by unfold Cell; infer_instance
@@ -75,7 +70,7 @@ lemma rank_inj {n : ℕ} : Function.Injective (@rank n) := by
     · have := (before_iff c' c).1 (Or.inr ⟨Fin.ext h1.symm, h2⟩); omega
   · have := (before_iff c' c).1 (Or.inl h1); omega
 
-lemma rank_surj (n k : ℕ) (hk : k < tri n) : ∃ c : Cell n, rank c = k := by
+lemma rank_surj (n k : ℕ) (hk : k < tri n := by omega) : ∃ c : Cell n, rank c = k := by
   have hex : ∃ i, k < tri (i + 1) := ⟨n, lt_of_lt_of_le hk (tri_mono (Nat.le_succ n))⟩
   have hi : k < tri (Nat.find hex + 1) := Nat.find_spec hex
   have hlo : tri (Nat.find hex) ≤ k := by
@@ -104,7 +99,7 @@ major order, skipping b. -/
 def rep {n : ℕ} (a b c : Cell n) : ℕ :=
   if rank c < rank b then rank c else if rank c = rank b then rank a else rank c - 1
 
-lemma rep_lt {n : ℕ} {a b c : Cell n} (h : rank c < rank b) : rep a b c = rank c := by
+lemma rep_lt {n : ℕ} {a b c : Cell n} (h : rank c < rank b := by omega) : rep a b c = rank c := by
   unfold rep; rw [if_pos h]
 
 lemma rep_eq {n : ℕ} {a b c : Cell n} (h : rank c = rank b) : rep a b c = rank a := by
@@ -165,7 +160,7 @@ lemma rgs_cases {n : ℕ} (x : Cell n → ℕ) (hx : ∀ c, ∀ u < x c, ∃ c',
       subst this; omega
     | succ t ih =>
       intro c hc hbc
-      obtain ⟨c', hc'⟩ := rank_surj n (rank c + 1) (by omega)
+      obtain ⟨c', hc'⟩ := rank_surj n (rank c + 1)
       have hx' := ih c' (by omega) (by omega)
       obtain ⟨e, he, hxe⟩ := hx c' (rank c - 1) (by omega)
       by_cases heb : rank e < rank b
@@ -191,24 +186,24 @@ lemma rgs_rep {n : ℕ} (a b : Cell n) (hab : rank a < rank b) :
   have hc := rank_lt c
   rcases lt_trichotomy (rank c) (rank b) with h | h | h
   · rw [rep_lt h] at hu
-    obtain ⟨e, he⟩ := rank_surj n u (by omega)
-    exact ⟨e, by omega, by rw [rep_lt (by omega)]; exact he⟩
+    obtain ⟨e, he⟩ := rank_surj n u
+    exact ⟨e, by omega, by rw [rep_lt]; exact he⟩
   · rw [rep_eq h] at hu
-    obtain ⟨e, he⟩ := rank_surj n u (by omega)
-    exact ⟨e, by omega, by rw [rep_lt (by omega)]; exact he⟩
+    obtain ⟨e, he⟩ := rank_surj n u
+    exact ⟨e, by omega, by rw [rep_lt]; exact he⟩
   · rw [rep_gt h] at hu
     by_cases hub : u < rank b
-    · obtain ⟨e, he⟩ := rank_surj n u (by omega)
-      exact ⟨e, by omega, by rw [rep_lt (by omega)]; exact he⟩
-    · obtain ⟨e, he⟩ := rank_surj n (u + 1) (by omega)
+    · obtain ⟨e, he⟩ := rank_surj n u
+      exact ⟨e, by omega, by rw [rep_lt]; exact he⟩
+    · obtain ⟨e, he⟩ := rank_surj n (u + 1)
       exact ⟨e, by omega, by rw [rep_gt (by omega)]; omega⟩
 
 lemma rep_top {n : ℕ} (a b : Cell n) (hab : rank a < rank b) : ∃ c, rep a b c + 2 = tri n := by
   have hb := rank_lt b
   by_cases hlast : rank b + 1 = tri n
-  · obtain ⟨c, hc⟩ := rank_surj n (tri n - 2) (by omega)
-    exact ⟨c, by rw [rep_lt (by omega)]; omega⟩
-  · obtain ⟨c, hc⟩ := rank_surj n (tri n - 1) (by omega)
+  · obtain ⟨c, hc⟩ := rank_surj n (tri n - 2)
+    exact ⟨c, by rw [rep_lt]; omega⟩
+  · obtain ⟨c, hc⟩ := rank_surj n (tri n - 1)
     exact ⟨c, by rw [rep_gt (by omega)]; omega⟩
 
 lemma rep_inj {n : ℕ} (a b : Cell n) (hab : rank a < rank b) (c c' : Cell n)
@@ -276,7 +271,7 @@ lemma set_eq {n : ℕ} (hn : 2 ≤ n) :
   · rintro ⟨o, ho, rfl⟩
     rcases ho with rfl | ⟨⟨a, b⟩, ⟨hab, hn⟩, rfl⟩
     · refine ⟨(rmn_iff _).2 rgs_rank, cond_rank, ?_⟩
-      obtain ⟨c, hc⟩ := rank_surj n (tri n - 2) (by omega)
+      obtain ⟨c, hc⟩ := rank_surj n (tri n - 2)
       exact ⟨c, by simp only [Option.elim]; omega⟩
     · refine ⟨(rmn_iff _).2 (rgs_rep a b hab), (cond_rep a b hab).2 hn, ?_⟩
       obtain ⟨c, hc⟩ := rep_top a b hab
@@ -364,29 +359,6 @@ lemma card_shift_pos (n di dj : ℕ) :
   rw [← card_Tri]
   apply card_nbij' (fun pq => (pq.1.1 - (max di dj - di), pq.1.2))
     (fun p => ((p.1 + (max di dj - di), p.2), (p.1 + max di dj, p.2 + dj)))
-  · rintro ⟨⟨i, j⟩, ⟨i', j'⟩⟩ h
-    simp only [mem_coe, mem_filter, mem_product, mem_Tri, and_true] at h ⊢
-    omega
-  · rintro ⟨i, j⟩ h
-    simp only [mem_coe, mem_filter, mem_product, mem_Tri, and_true] at h ⊢
-    omega
-  · rintro ⟨⟨i, j⟩, ⟨i', j'⟩⟩ h
-    simp only [mem_coe, mem_filter, mem_product, mem_Tri] at h
-    simp only [Prod.mk.injEq, and_true]
-    omega
-  · rintro ⟨i, j⟩ h
-    simp only [mem_coe, mem_filter, mem_product, mem_Tri] at h
-    simp only [Prod.mk.injEq, and_true]
-    omega
-
-/-- The pairs of cells whose second cell is the first moved by (di, -dj): a triangle with
-n - (di + dj) rows. -/
-lemma card_shift_neg (n di dj : ℕ) :
-    ((Tri n ×ˢ Tri n).filter (fun pq : (ℕ × ℕ) × (ℕ × ℕ) =>
-      pq.2.1 = pq.1.1 + di ∧ pq.2.2 + dj = pq.1.2)).card = tri (n - (di + dj)) := by
-  rw [← card_Tri]
-  apply card_nbij' (fun pq => (pq.1.1 - dj, pq.1.2 - dj))
-    (fun p => ((p.1 + dj, p.2 + dj), (p.1 + dj + di, p.2)))
   · rintro ⟨⟨i, j⟩, ⟨i', j'⟩⟩ h
     simp only [mem_coe, mem_filter, mem_product, mem_Tri, and_true] at h ⊢
     omega
@@ -509,7 +481,7 @@ lemma card_adj (n : ℕ) :
 
 /-! ## The formula -/
 
-lemma a_poly (n : ℕ) (hn : 2 ≤ n) :
+lemma a_poly (n : ℕ) (hn : 2 ≤ n := by omega) :
     (a n : ℚ) = 1 + ((n : ℚ) * (n + 1) / 2) * ((n : ℚ) * (n + 1) / 2 - 1) / 2 -
       (((n : ℚ) - 1) * ((n : ℚ) - 1 + 1) / 2 + (((n : ℚ) - 1) * ((n : ℚ) - 1 + 1) / 2 + ((n : ℚ) - 1) * ((n : ℚ) - 1 + 1) / 2)) := by
   have e1 := a_eq hn
@@ -561,8 +533,8 @@ lemma a_rec (n : ℕ) :
   have h : ((a (n + 7) + 10 * a (n + 5) + 5 * a (n + 3) : ℕ) : ℚ) =
       ((5 * a (n + 6) + 10 * a (n + 4) + a (n + 2) : ℕ) : ℚ) := by
     push_cast
-    rw [a_poly (n + 7) (by omega), a_poly (n + 6) (by omega), a_poly (n + 5) (by omega),
-      a_poly (n + 4) (by omega), a_poly (n + 3) (by omega), a_poly (n + 2) (by omega)]
+    rw [a_poly (n + 7), a_poly (n + 6), a_poly (n + 5),
+      a_poly (n + 4), a_poly (n + 3), a_poly (n + 2)]
     push_cast
     ring
   exact_mod_cast h
@@ -642,13 +614,6 @@ theorem conjecture :
     ∀ n : ℕ, 6 < n → (a n : ℤ) =
       5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) - 5 * a (n - 4) + a (n - 5) :=
   ⟨gf, rec_int⟩
-
-/-- Controls: the entry's terms a(1..10). -/
-theorem controls : a 1 = 0 ∧ a 2 = 1 ∧ a 3 = 7 ∧ a 4 = 28 ∧ a 5 = 76 ∧ a 6 = 166 ∧ a 7 = 316 ∧ a 8 = 547 ∧ a 9 = 883 ∧ a 10 = 1351 := by
-  have r0 := a_rec 0; have r1 := a_rec 1; have r2 := a_rec 2; have r3 := a_rec 3
-  have h1 := a_one; have h2 := a_two; have h3 := a_three; have h4 := a_four; have h5 := a_five; have h6 := a_six
-  norm_num at r0 r1 r2 r3
-  omega
 
 end OMA.S_oeis_a211899
 

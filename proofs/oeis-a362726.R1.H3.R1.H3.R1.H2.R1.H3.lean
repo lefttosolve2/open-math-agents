@@ -284,7 +284,6 @@ namespace OMA.P726H1
 
 open Finset OMA.SisterSeed OMA.SisterRank1 OMA.SisterKappa OMA.S_oeis_a362726
 
-
 theorem prod_add_cube {ι R : Type*} [CommRing R] [DecidableEq ι] (a b : ι → R) (t : R)
     (ht : t ^ 3 = 0) : ∀ s : Finset ι, (∀ i ∈ s, a i * b i = 1) →
     2 * ∏ i ∈ s, (a i + t) = (∏ i ∈ s, a i) *
@@ -576,7 +575,6 @@ theorem a_sum5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (ν : ZMod (p ^ 5))
     simp [OMA.SisterKappa.tt_def, Nat.choose_eq_zero_of_lt (by omega : p * k - 1 < p * k),
       Nat.choose_eq_zero_of_lt (by omega : k - 1 < k)]
 
-
 theorem phi_eq5_of_bsum5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (ν : ZMod (p ^ 5))
     (hν : (Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 5) p = (p : ZMod (p ^ 5)) * ν)
     (hB : ∀ N : ℕ, 0 < N → ∑ j ∈ (range (p * N + 1)).filter (fun j => ¬ p ∣ j), (((Classical.choose OMA.SisterKappa.tt_ex) (p * N) j : ℕ) : ZMod (p ^ 5)) =
@@ -603,8 +601,6 @@ theorem phi_eq5_of_bsum5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (ν : ZMod (p ^
     ring
   simp only [OMA.SisterKappa.Phi_def, OMA.SisterKappa.ee_def]
   linear_combination hA.trans hA'
-
-
 
 /-- sum_(i < L, p not| i) 1/i^2 in ZMod n. -/
 def hs (n p L : ℕ) : ZMod n := ∑ i ∈ (range L).filter (fun i => ¬ p ∣ i), (((i : ℕ) : ZMod n)⁻¹) ^ 2
@@ -918,9 +914,6 @@ theorem b_sum5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p)
   linear_combination (((p * N : ℕ) : ZMod (p ^ 5)) + (p : ZMod (p ^ 5)) * (N : ZMod (p ^ 5))) * X * hpn +
     (N : ZMod (p ^ 5)) ^ 2 * hl - (N : ZMod (p ^ 5)) ^ 2 * (p : ZMod (p ^ 5)) ^ 2 * e * hν
 
-
-
-
 theorem prefix_pair {R : Type*} [CommRing R] (a b : ℕ → R) (n : ℕ) :
     ∑ l ∈ range n, (b l * ∑ i ∈ range l, a i + a l * ∑ i ∈ range l, b i) =
       (∑ l ∈ range n, a l) * (∑ l ∈ range n, b l) - ∑ l ∈ range n, a l * b l := by
@@ -1017,8 +1010,6 @@ theorem w4_B (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) :
   rcases mul_eq_zero.mp h2B with h | h
   · exact absurd h (two_ne p hp h7)
   · exact h
-
-
 
 /-- alternating binomial transform -/
 def Fop (p : ℕ) (b : ℕ → ZMod p) (n : ℕ) : ZMod p :=
@@ -1237,8 +1228,6 @@ theorem w4_C (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) :
     linear_combination x ^ 2 * hT + x ^ 2 * (Hh p l + h + x) * hH + x ^ 2 * hQ
   rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, hA, hB, S4, hS] at h2S
   linear_combination -h2S
-
-
 
 theorem cA (n : ℕ) : (Classical.choose OMA.SisterRank1.cc_ex n : ℤ) = ((OMA.S_oeis_a362726.A208675 n : ℕ) : ℤ) := by
   rw [OMA.SisterRank1.cc_def]
@@ -1271,121 +1260,9 @@ end
 section
 
 namespace OMA.P726H2
+open OMA.P726H1 (prod_add_cube inv_add_nil3 two_unit reflect_sum s3_zero p_s3 blk_shift3 blk2_3 hs k_cong3 hs_map inv_block2 hh_shift3 filt_p prefix_pair tri_sum tri_reflect tri_pos cast_refl two_ne w4_A w4_B Fop Hh Tt F_diff F_one unit_lt absorb_sum F_R2 F_R1 F_H F_T F_Tinv F_main choose_pm1 F_pm1 shift_sum w4_A' rhs_conv T_closed w4_C)
 
 open Finset OMA.SisterSeed OMA.SisterRank1 OMA.SisterKappa OMA.S_oeis_a362726
-
-
-theorem prod_add_cube {ι R : Type*} [CommRing R] [DecidableEq ι] (a b : ι → R) (t : R)
-    (ht : t ^ 3 = 0) : ∀ s : Finset ι, (∀ i ∈ s, a i * b i = 1) →
-    2 * ∏ i ∈ s, (a i + t) = (∏ i ∈ s, a i) *
-      (2 + 2 * t * ∑ i ∈ s, b i + t ^ 2 * ((∑ i ∈ s, b i) ^ 2 - ∑ i ∈ s, b i ^ 2)) := by
-  intro s
-  induction s using Finset.induction_on with
-  | empty => intro _; simp
-  | insert j s hj ih =>
-    intro hab
-    have ih' := ih (fun i hi => hab i (mem_insert_of_mem hi))
-    have hj1 := hab j (mem_insert_self j s)
-    rw [prod_insert hj, prod_insert hj, sum_insert hj, sum_insert hj]
-    linear_combination (a j + t) * ih' -
-      t * (∏ i ∈ s, a i) * (2 + 2 * t * ∑ i ∈ s, b i) * hj1 +
-      (∏ i ∈ s, a i) * ((∑ i ∈ s, b i) ^ 2 - ∑ i ∈ s, b i ^ 2) * ht
-
-theorem inv_add_nil3 {n : ℕ} (u e : ZMod n) (hu : u * u⁻¹ = 1) (he : e ^ 3 = 0) :
-    (u + e)⁻¹ = u⁻¹ - e * u⁻¹ ^ 2 + e ^ 2 * u⁻¹ ^ 3 := by
-  apply ZMod.inv_eq_of_mul_eq_one
-  linear_combination (1 - e * u⁻¹ + e ^ 2 * u⁻¹ ^ 2) * hu + u⁻¹ ^ 3 * he
-
-theorem two_unit (p E : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) : IsUnit (2 : ZMod (p ^ E)) := by
-  have hc : Nat.Coprime 2 (p ^ E) :=
-    Nat.Coprime.pow_right E ((Nat.coprime_primes Nat.prime_two hp).mpr (by omega))
-  have := (ZMod.isUnit_iff_coprime 2 (p ^ E)).mpr hc
-  simpa using this
-
-theorem reflect_sum {M : Type*} [AddCommMonoid M] (p Y : ℕ) (hpY : p ∣ Y) (f : ℕ → M) :
-    ∑ i ∈ (range Y).filter (fun i => ¬ p ∣ i), f (Y - i) =
-      ∑ i ∈ (range Y).filter (fun i => ¬ p ∣ i), f i := by
-  have h := reflect_gen (M := Multiplicative M) p Y hpY (fun i => Multiplicative.ofAdd (f i))
-  have := congrArg Multiplicative.toAdd h
-  simpa only [toAdd_prod, toAdd_ofAdd] using this
-
-/-- sum_(i < pk, p not| i) 1/i^3 = 0 mod p^2, p >= 7. -/
-theorem s3_zero (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (k : ℕ) :
-    ∑ l ∈ (range (p * k)).filter (fun l => ¬ p ∣ l), (((l : ℕ) : ZMod (p ^ 2))⁻¹) ^ 3 = 0 := by
-  set S := (range (p * k)).filter (fun l => ¬ p ∣ l) with hS
-  have hY : p ∣ p * k := dvd_mul_right p k
-  have hz2 : (p : ZMod (p ^ 2)) ^ 2 = 0 := pow_self_zero p 2
-  have hrefl := reflect_sum p (p * k) hY (fun i => (((i : ℕ) : ZMod (p ^ 2))⁻¹) ^ 3)
-  rw [← hS] at hrefl
-  have hterm : ∀ i ∈ S, (((p * k - i : ℕ) : ZMod (p ^ 2))⁻¹) ^ 3 =
-      -(((i : ℕ) : ZMod (p ^ 2))⁻¹) ^ 3 - 3 * (k : ZMod (p ^ 2)) *
-        ((p : ZMod (p ^ 2)) * (((i : ℕ) : ZMod (p ^ 2))⁻¹) ^ 4) := by
-    intro i hi
-    have hi1 := mem_range.mp (mem_filter.mp hi).1
-    have hu0 := unit_nat p 2 i hp (mem_filter.mp hi).2
-    have hu : (-(i : ZMod (p ^ 2))) * (-(i : ZMod (p ^ 2)))⁻¹ = 1 := by
-      rw [inv_neg' _ hu0, neg_mul_neg, hu0]
-    rw [Nat.cast_sub hi1.le, show ((p * k : ℕ) : ZMod (p ^ 2)) - i = -(i : ZMod (p ^ 2)) + p * k by
-        push_cast; ring,
-      inv_add_nil _ _ hu (by rw [mul_pow, hz2, zero_mul]), inv_neg' _ hu0]
-    linear_combination (-3 * (k : ZMod (p ^ 2)) ^ 2 * (((i : ℕ) : ZMod (p ^ 2))⁻¹) ^ 5 -
-      (p : ZMod (p ^ 2)) * (k : ZMod (p ^ 2)) ^ 3 * (((i : ℕ) : ZMod (p ^ 2))⁻¹) ^ 6) * hz2
-  have hp4 := p_kills p 2 k 4 hp (by norm_num) (by norm_num) (by omega)
-  rw [show (2 : ℕ) - 1 = 1 from rfl, pow_one, ← hS] at hp4
-  rw [sum_congr rfl hterm, sum_sub_distrib, sum_neg_distrib, ← mul_sum, ← mul_sum, hp4] at hrefl
-  apply (two_unit p 2 hp (by omega)).mul_right_eq_zero.mp
-  linear_combination -hrefl
-
-theorem p_s3 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (k : ℕ) :
-    (p : ZMod (p ^ 3)) *
-      ∑ l ∈ (range (p * k)).filter (fun l => ¬ p ∣ l), (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 3 = 0 := by
-  have := lift p 3 2 hp (by norm_num)
-    (∑ l ∈ (range (p * k)).filter (fun l => ¬ p ∣ l), (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 3) 0 (by
-      rw [map_sum, map_zero, ← s3_zero p hp h7 k]
-      apply sum_congr rfl
-      intro l hl
-      rw [map_pow, cast_inv p 3 2 l hp (by norm_num) (mem_filter.mp hl).2])
-  rw [show (3 : ℕ) - 2 = 1 from rfl, pow_one, mul_zero] at this
-  exact this
-
-theorem blk_shift3 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (a : ℕ) :
-    ∑ l ∈ (range p).filter (fun l => ¬ p ∣ l), ((((p * a + l : ℕ)) : ZMod (p ^ 3))⁻¹) ^ 2 =
-      (Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 3) p := by
-  have hz : (p : ZMod (p ^ 3)) ^ 3 = 0 := pow_self_zero p 3
-  have h3 := p_s3 p hp h7 1
-  have h4 := p_kills p 3 1 4 hp (by norm_num) (by norm_num) (by omega)
-  rw [mul_one] at h3 h4
-  rw [show (3 : ℕ) - 1 = 2 from rfl] at h4
-  have key : ∀ l ∈ (range p).filter (fun l => ¬ p ∣ l),
-      ((((p * a + l : ℕ)) : ZMod (p ^ 3))⁻¹) ^ 2 =
-        (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 -
-          2 * (a : ZMod (p ^ 3)) * ((p : ZMod (p ^ 3)) * (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 3) +
-          3 * (a : ZMod (p ^ 3)) ^ 2 * ((p : ZMod (p ^ 3)) ^ 2 * (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 4) := by
-    intro l hl
-    have hu := unit_nat p 3 l hp (mem_filter.mp hl).2
-    rw [show (((p * a + l : ℕ)) : ZMod (p ^ 3)) = (l : ZMod (p ^ 3)) + (p : ZMod (p ^ 3)) * a by
-        push_cast; ring,
-      inv_add_nil3 _ _ hu (by rw [mul_pow, hz, zero_mul])]
-    linear_combination (-2 * (a : ZMod (p ^ 3)) ^ 3 * (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 5 +
-      (p : ZMod (p ^ 3)) * (a : ZMod (p ^ 3)) ^ 4 * (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 6) * hz
-  rw [sum_congr rfl key, sum_add_distrib, sum_sub_distrib, ← mul_sum, ← mul_sum, ← mul_sum, ← mul_sum, h3, h4,
-    mul_zero, mul_zero, sub_zero, add_zero]
-  exact (OMA.SisterKappa.hinvsq_def _ _).symm
-
-theorem blk2_3 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) : ∀ k : ℕ,
-    ∑ i ∈ (range (p * k)).filter (fun i => ¬ p ∣ i), (((i : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 =
-      (k : ZMod (p ^ 3)) * (Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 3) p
-  | 0 => by simp
-  | k + 1 => by
-    have IH := blk2_3 p hp h7 k
-    have hb : ∑ l ∈ range p, (if ¬ p ∣ p * k + l then
-        ((((p * k + l : ℕ)) : ZMod (p ^ 3))⁻¹) ^ 2 else 0) = (Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 3) p := by
-      rw [← blk_shift3 p hp h7 k, sum_filter]
-      apply sum_congr rfl; intro l _
-      simp only [Nat.dvd_add_right (dvd_mul_right p k)]
-    rw [sum_filter] at IH ⊢
-    rw [mul_add, mul_one, sum_range_add, IH, hb]
-    push_cast; ring
 
 theorem sq_prod5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (ν : ZMod (p ^ 5))
     (hν : (Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 5) p = (p : ZMod (p ^ 5)) * ν) (k : ℕ) (x : ZMod (p ^ 5)) :
@@ -1566,7 +1443,6 @@ theorem a_sum5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (ν : ZMod (p ^ 5))
     simp [OMA.SisterKappa.tt_def, Nat.choose_eq_zero_of_lt (by omega : p * k - 1 < p * k),
       Nat.choose_eq_zero_of_lt (by omega : k - 1 < k)]
 
-
 theorem phi_eq5_of_bsum5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (ν : ZMod (p ^ 5))
     (hν : (Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 5) p = (p : ZMod (p ^ 5)) * ν)
     (hB : ∀ N : ℕ, 0 < N → ∑ j ∈ (range (p * N + 1)).filter (fun j => ¬ p ∣ j), (((Classical.choose OMA.SisterKappa.tt_ex) (p * N) j : ℕ) : ZMod (p ^ 5)) =
@@ -1594,78 +1470,6 @@ theorem phi_eq5_of_bsum5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (ν : ZMod (p ^
   simp only [OMA.SisterKappa.Phi_def, OMA.SisterKappa.ee_def]
   linear_combination hA.trans hA'
 
-
-
-/-- sum_(i < L, p not| i) 1/i^2 in ZMod n. -/
-def hs (n p L : ℕ) : ZMod n := ∑ i ∈ (range L).filter (fun i => ¬ p ∣ i), (((i : ℕ) : ZMod n)⁻¹) ^ 2
-
-theorem k_cong3 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (N : ℕ) (hN : 0 < N) (x : ℕ) :
-    2 * ((((p * N - 1).choose x) ^ 2 * (p * N + x).choose x : ℕ) : ZMod (p ^ 3)) =
-      (((Classical.choose OMA.SisterKappa.kap_ex) N (x / p) : ℕ) : ZMod (p ^ 3)) *
-        (2 - 2 * ((p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3))) * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p (x + 1) +
-          ((p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3))) ^ 2 *
-            ((Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p (x + 1) ^ 2 - 3 * hs (p ^ 3) p (x + 1))) := by
-  have hz : (p : ZMod (p ^ 3)) ^ 3 = 0 := pow_self_zero p 3
-  have A1 := congrArg (fun z : ℤ => (z : ZMod (p ^ 3))) (choose_sub_id p N hN hp.pos x)
-  have A2 := congrArg (fun z : ℤ => (z : ZMod (p ^ 3))) (choose_add_id p N x)
-  simp only [Int.cast_mul, Int.cast_prod, Int.cast_natCast, Int.cast_sub, Int.cast_add] at A1 A2
-  set S := (range (x + 1)).filter (fun i => ¬ p ∣ i) with hS
-  have hHdef : (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p (x + 1) = ∑ i ∈ S, ((i : ℕ) : ZMod (p ^ 3))⁻¹ := by rw [hS, OMA.SisterKappa.hh_def]
-  have hSdef : hs (p ^ 3) p (x + 1) = ∑ i ∈ S, (((i : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 := by rw [hS]; rfl
-  rw [hHdef, hSdef]
-  set H := ∑ i ∈ S, ((i : ℕ) : ZMod (p ^ 3))⁻¹ with hH
-  set Q2 := ∑ i ∈ S, (((i : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 with hQ2
-  set F := ∏ i ∈ S, ((i : ℕ) : ZMod (p ^ 3)) with hF
-  set PN := ∏ i ∈ S, ((p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) - (i : ZMod (p ^ 3))) with hPNd
-  set PP := ∏ i ∈ S, ((p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) + (i : ZMod (p ^ 3))) with hPPd
-  set Pm := ∏ i ∈ S, (-((i : ℕ) : ZMod (p ^ 3))) with hPm
-  have hFu : IsUnit F := isUnit_F p 3 (x + 1) hp
-  have h2u := two_unit p 3 hp h5
-  set t := (p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) with htd
-  have ht : t ^ 3 = 0 := by rw [htd, mul_pow, hz, zero_mul]
-  set Z := H ^ 2 - Q2 with hZ
-  have hPN : 2 * PN = Pm * (2 - 2 * t * H + t ^ 2 * Z) := by
-    have := prod_add_cube (fun i : ℕ => -((i : ℕ) : ZMod (p ^ 3)))
-      (fun i : ℕ => -((i : ℕ) : ZMod (p ^ 3))⁻¹) t ht S (by
-        intro i hi
-        rw [neg_mul_neg]; exact unit_nat p 3 i hp (mem_filter.mp hi).2)
-    simp only [sum_neg_distrib, neg_sq] at this
-    rw [hPNd, show ∏ i ∈ S, ((p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) - (i : ZMod (p ^ 3))) =
-      ∏ i ∈ S, (-((i : ℕ) : ZMod (p ^ 3)) + t) from
-        prod_congr rfl (fun i _ => by rw [htd]; ring), this]
-    rw [hZ]; ring
-  have hPP : 2 * PP = F * (2 + 2 * t * H + t ^ 2 * Z) := by
-    have := prod_add_cube (fun i : ℕ => ((i : ℕ) : ZMod (p ^ 3)))
-      (fun i : ℕ => ((i : ℕ) : ZMod (p ^ 3))⁻¹) t ht S (by
-        intro i hi
-        exact unit_nat p 3 i hp (mem_filter.mp hi).2)
-    rw [hPPd, show ∏ i ∈ S, ((p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) + (i : ZMod (p ^ 3))) =
-      ∏ i ∈ S, (((i : ℕ) : ZMod (p ^ 3)) + t) from
-        prod_congr rfl (fun i _ => by rw [htd]; ring), this]
-  have hPm2 : Pm ^ 2 = F ^ 2 := by
-    rw [hPm, hF, ← prod_pow, ← prod_pow]
-    apply prod_congr rfl; intro i _; ring
-  simp only [OMA.SisterKappa.kap_def]
-  push_cast
-  apply ((h2u.pow 2).mul (hFu.pow 3)).mul_left_cancel
-  set C1 := (((N - 1).choose (x / p) : ℕ) : ZMod (p ^ 3))
-  set C2 := (((N + x / p).choose (x / p) : ℕ) : ZMod (p ^ 3))
-  set Cs := (((p * N - 1).choose x : ℕ) : ZMod (p ^ 3))
-  set Ca := (((p * N + x).choose x : ℕ) : ZMod (p ^ 3))
-  set a := 2 - 2 * t * H + t ^ 2 * Z
-  set b := 2 + 2 * t * H + t ^ 2 * Z
-  linear_combination 8 * (Cs * F + C1 * PN) * (Ca * F) * A1 + 8 * C1 ^ 2 * PN ^ 2 * A2 +
-    C1 ^ 2 * C2 * ((2 * PN + Pm * a) * (2 * PP) * hPN + (Pm * a) ^ 2 * hPP + a ^ 2 * F * b * hPm2) +
-    C1 ^ 2 * C2 * F ^ 3 * (8 * H * Q2 + t * (2 * Z ^ 2 - 4 * Z * Q2) - 2 * t ^ 2 * H * Z ^ 2 + t ^ 3 * Z ^ 3) * ht
-
-theorem hs_map (p : ℕ) (hp : p.Prime) (E w : ℕ) (hwE : w ≤ E) (L : ℕ) :
-    ZMod.castHom (pow_dvd_pow p hwE) (ZMod (p ^ w)) (hs (p ^ E) p L) = hs (p ^ w) p L := by
-  unfold hs
-  rw [map_sum]
-  apply sum_congr rfl
-  intro l hl
-  rw [map_pow, cast_inv p E w l hp hwE (mem_filter.mp hl).2]
-
 theorem hs_img (p E L : ℕ) (hp : p.Prime) (h : p ∣ p ^ E) :
     ZMod.castHom h (ZMod p) (hs (p ^ E) p L) = ∑ l ∈ range L, ((l : ZMod p)⁻¹) ^ 2 := by
   unfold hs
@@ -1676,54 +1480,6 @@ theorem hs_img (p E L : ℕ) (hp : p.Prime) (h : p ∣ p ^ E) :
   intro l _ hne hdvd
   apply hne
   rw [(ZMod.natCast_eq_zero_iff l p).mpr hdvd, ZMod.inv_zero]; ring
-
-/-- sum_(i < pk, p not| i) 1/i = 0 in ZMod p^2 (p >= 5). -/
-theorem inv_block2 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (k : ℕ) :
-    ∑ i ∈ (range (p * k)).filter (fun i => ¬ p ∣ i), ((i : ℕ) : ZMod (p ^ 2))⁻¹ = 0 := by
-  set S := (range (p * k)).filter (fun i => ¬ p ∣ i) with hS
-  have hY : p ∣ p * k := dvd_mul_right p k
-  have hz : (p : ZMod (p ^ 2)) ^ 2 = 0 := pow_self_zero p 2
-  have hrefl := reflect_sum p (p * k) hY (fun i => ((i : ℕ) : ZMod (p ^ 2))⁻¹)
-  rw [← hS] at hrefl
-  have e : ∀ i ∈ S, ((p * k - i : ℕ) : ZMod (p ^ 2))⁻¹ =
-      -((i : ℕ) : ZMod (p ^ 2))⁻¹ - (k : ZMod (p ^ 2)) * ((p : ZMod (p ^ 2)) * (((i : ℕ) : ZMod (p ^ 2))⁻¹) ^ 2) := by
-    intro i hi
-    have hi1 := mem_range.mp (mem_filter.mp hi).1
-    have hu0 := unit_nat p 2 i hp (mem_filter.mp hi).2
-    have hu : (-(i : ZMod (p ^ 2))) * (-(i : ZMod (p ^ 2)))⁻¹ = 1 := by
-      rw [inv_neg' _ hu0, neg_mul_neg, hu0]
-    rw [Nat.cast_sub hi1.le, show ((p * k : ℕ) : ZMod (p ^ 2)) - i = -(i : ZMod (p ^ 2)) + p * k by push_cast; ring,
-      inv_add_nil _ _ hu (by rw [mul_pow, hz, zero_mul]), inv_neg' _ hu0]
-    ring
-  rw [sum_congr rfl e] at hrefl
-  have C := p_kills p 2 k 2 hp (by norm_num) (by norm_num) (by omega)
-  rw [show (2 : ℕ) - 1 = 1 from rfl, pow_one, ← hS] at C
-  simp only [sum_sub_distrib, sum_neg_distrib, ← mul_sum] at hrefl
-  apply (two_unit p 2 hp h5).mul_left_cancel
-  linear_combination -hrefl - (k : ZMod (p ^ 2)) * C
-
-theorem hh_shift3 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (q l : ℕ) :
-    (p : ZMod (p ^ 3)) * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p (p * q + l) =
-      (p : ZMod (p ^ 3)) * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l - (p : ZMod (p ^ 3)) ^ 2 * (q : ZMod (p ^ 3)) * hs (p ^ 3) p l := by
-  have hz : (p : ZMod (p ^ 2)) ^ 2 = 0 := pow_self_zero p 2
-  have key : (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 2) p (p * q + l) = (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 2) p l - (p : ZMod (p ^ 2)) * (q : ZMod (p ^ 2)) * hs (p ^ 2) p l := by
-    simp only [OMA.SisterKappa.hh_def]; unfold hs
-    rw [sum_filter, sum_filter, sum_filter, sum_range_add, ← sum_filter, inv_block2 p hp h5 q, zero_add,
-      mul_sum, ← sum_sub_distrib]
-    apply sum_congr rfl
-    intro j _
-    simp only [Nat.dvd_add_right (dvd_mul_right p q)]
-    split_ifs with hj
-    · ring
-    · have hu := unit_nat p 2 j hp hj
-      rw [show ((p * q + j : ℕ) : ZMod (p ^ 2)) = (j : ZMod (p ^ 2)) + p * q by push_cast; ring,
-        inv_add_nil _ _ hu (by rw [mul_pow, hz, zero_mul])]
-  have := lift p 3 2 hp (by norm_num) ((Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p (p * q + l))
-    ((Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l - (p : ZMod (p ^ 3)) * (q : ZMod (p ^ 3)) * hs (p ^ 3) p l) (by
-      rw [hh_map p hp 3 2 (by norm_num), map_sub, map_mul, map_mul, map_natCast, map_natCast,
-        hh_map p hp 3 2 (by norm_num), hs_map p hp 3 2 (by norm_num), key])
-  rw [show (3 : ℕ) - 2 = 1 from rfl, pow_one] at this
-  rw [this]; ring
 
 theorem hs_shift3 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (q l : ℕ) :
     (p : ZMod (p ^ 3)) ^ 2 * hs (p ^ 3) p (p * q + l) = (p : ZMod (p ^ 3)) ^ 2 * hs (p ^ 3) p l := by
@@ -1740,495 +1496,10 @@ theorem hs_shift3 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (q l : ℕ) :
     rw [ZMod.natCast_self, zero_mul, zero_add])
   rwa [show (3 : ℕ) - 1 = 2 from rfl] at this
 
-theorem filt_p (p : ℕ) (g : ℕ → ZMod p) (hg : ∀ l : ℕ, (l : ZMod p) = 0 → g l = 0) :
-    ∑ l ∈ (range p).filter (fun l => ¬ p ∣ l), g l = ∑ l ∈ range p, g l := by
-  apply sum_filter_of_ne
-  intro l _ hne hd
-  exact hne (hg l ((ZMod.natCast_eq_zero_iff l p).mpr hd))
-
 /-- The inner B-sum mod p^3, from the three weight-4 harmonic sums being 0 mod p. -/
-theorem b_z3 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) (N : ℕ) (hN : 0 < N)
-    (hA : ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 3 * ∑ i ∈ range l, (i : ZMod p)⁻¹ = 0)
-    (hB : ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 2 * ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 2 = 0)
-    (hC : ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 2 * (∑ i ∈ range l, (i : ZMod p)⁻¹) ^ 2 = 0) :
-    ∑ j ∈ (range (p * N + 1)).filter (fun j => ¬ p ∣ j),
-      (((p * N : ℕ) : ZMod (p ^ 3)) - ((j : ℕ) : ZMod (p ^ 3))) *
-        ((((p * N - 1).choose (j - 1)) ^ 2 * (p * N + (j - 1)).choose (j - 1) : ℕ) : ZMod (p ^ 3)) *
-        ((((j : ℕ) : ZMod (p ^ 3)))⁻¹) ^ 3 =
-      (∑ q ∈ range N, (((Classical.choose OMA.SisterKappa.kap_ex) N q : ℕ) : ZMod (p ^ 3))) *
-        (-((Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 3) p) + (p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) * (Classical.choose OMA.SisterKappa.CC_ex) (p ^ 3) p) := by
-  have := Fact.mk hp
-  have h5 : 5 ≤ p := by omega
-  have hz : (p : ZMod (p ^ 3)) ^ 3 = 0 := pow_self_zero p 3
-  have h : p ∣ p ^ 3 := dvd_pow_self p (by norm_num)
-  have h3 := p_s3 p hp h7 1
-  rw [mul_one] at h3
-  have h4 := p_kills p 3 1 4 hp (by norm_num) (by norm_num) (by omega)
-  rw [mul_one, show (3 : ℕ) - 1 = 2 from rfl] at h4
-  have hA3 : (p : ZMod (p ^ 3)) ^ 2 * ∑ l ∈ (range p).filter (fun l => ¬ p ∣ l),
-      (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 3 * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l = 0 := by
-    have := kill1 p 3 hp (by norm_num) h (∑ l ∈ (range p).filter (fun l => ¬ p ∣ l),
-      (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 3 * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l) (by
-      rw [map_sum, ← hA]
-      refine (sum_congr rfl (fun l hl => ?_)).trans (filt_p p _ (fun l hl => ?_))
-      · rw [map_mul, map_pow, cinv _ _ _ h (coprime_of_not_dvd hp (mem_filter.mp hl).2 3), hh_img p 3 l hp h]
-      · rw [hl, ZMod.inv_zero]; ring)
-    rwa [show (3 : ℕ) - 1 = 2 from rfl] at this
-  have hB3 : (p : ZMod (p ^ 3)) ^ 2 * ∑ l ∈ (range p).filter (fun l => ¬ p ∣ l),
-      (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 * hs (p ^ 3) p l = 0 := by
-    have := kill1 p 3 hp (by norm_num) h (∑ l ∈ (range p).filter (fun l => ¬ p ∣ l),
-      (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 * hs (p ^ 3) p l) (by
-      rw [map_sum, ← hB]
-      refine (sum_congr rfl (fun l hl => ?_)).trans (filt_p p _ (fun l hl => ?_))
-      · rw [map_mul, map_pow, cinv _ _ _ h (coprime_of_not_dvd hp (mem_filter.mp hl).2 3), hs_img p 3 l hp h]
-      · rw [hl, ZMod.inv_zero]; ring)
-    rwa [show (3 : ℕ) - 1 = 2 from rfl] at this
-  have hC3 : (p : ZMod (p ^ 3)) ^ 2 * ∑ l ∈ (range p).filter (fun l => ¬ p ∣ l),
-      (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l ^ 2 = 0 := by
-    have := kill1 p 3 hp (by norm_num) h (∑ l ∈ (range p).filter (fun l => ¬ p ∣ l),
-      (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l ^ 2) (by
-      rw [map_sum, ← hC]
-      refine (sum_congr rfl (fun l hl => ?_)).trans (filt_p p _ (fun l hl => ?_))
-      · rw [map_mul, map_pow, map_pow, cinv _ _ _ h (coprime_of_not_dvd hp (mem_filter.mp hl).2 3), hh_img p 3 l hp h]
-      · rw [hl, ZMod.inv_zero]; ring)
-    rwa [show (3 : ℕ) - 1 = 2 from rfl] at this
-  rw [filter_succ, sum_filter, sum_mul_blocks _ p N, sum_mul, Nat.cast_mul p N]
-  apply sum_congr rfl
-  intro q _
-  simp only [Nat.dvd_add_right (dvd_mul_right p q)]
-  rw [← sum_filter]
-  have key : ∀ l ∈ (range p).filter (fun l => ¬ p ∣ l),
-      2 * (((p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) - ((p * q + l : ℕ) : ZMod (p ^ 3))) *
-        ((((p * N - 1).choose (p * q + l - 1)) ^ 2 * (p * N + (p * q + l - 1)).choose (p * q + l - 1) : ℕ) :
-          ZMod (p ^ 3)) *
-        ((((p * q + l : ℕ) : ZMod (p ^ 3)))⁻¹) ^ 3) =
-      (((Classical.choose OMA.SisterKappa.kap_ex) N q : ℕ) : ZMod (p ^ 3)) *
-        ((-2) * (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 +
-          2 * (p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) * (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 3 +
-          2 * (p : ZMod (p ^ 3)) * (N : ZMod (p ^ 3)) * ((((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l) +
-          4 * (p : ZMod (p ^ 3)) * (q : ZMod (p ^ 3)) * (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 3 +
-          (-6 * (p : ZMod (p ^ 3)) ^ 2 * (q : ZMod (p ^ 3)) * ((N : ZMod (p ^ 3)) + (q : ZMod (p ^ 3)))) *
-            (((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 4 +
-          (-2 * (p : ZMod (p ^ 3)) ^ 2 * (N : ZMod (p ^ 3)) * ((N : ZMod (p ^ 3)) + 2 * (q : ZMod (p ^ 3)))) *
-            ((((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 3 * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l) +
-          ((p : ZMod (p ^ 3)) ^ 2 * (3 * (N : ZMod (p ^ 3)) ^ 2 - 2 * (N : ZMod (p ^ 3)) * (q : ZMod (p ^ 3)))) *
-            ((((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 * hs (p ^ 3) p l) +
-          (-(p : ZMod (p ^ 3)) ^ 2 * (N : ZMod (p ^ 3)) ^ 2) *
-            ((((l : ℕ) : ZMod (p ^ 3))⁻¹) ^ 2 * (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l ^ 2)) := by
-    intro l hl
-    have hnd := (mem_filter.mp hl).2
-    have hl0 : 1 ≤ l := Nat.pos_of_ne_zero (fun h => hnd (h ▸ dvd_zero p))
-    have hlp : l < p := mem_range.mp (mem_filter.mp hl).1
-    have hu := unit_nat p 3 l hp hnd
-    have hd : (p * q + l - 1) / p = q := by
-      rw [show p * q + l - 1 = p * q + (l - 1) by omega, Nat.mul_add_div hp.pos,
-        Nat.div_eq_of_lt (by omega), add_zero]
-    have hx : p * q + l - 1 + 1 = p * q + l := by omega
-    have hc : ((p * q + l : ℕ) : ZMod (p ^ 3)) = ((l : ℕ) : ZMod (p ^ 3)) + (p : ZMod (p ^ 3)) * q := by
-      push_cast; ring
-    have hk := k_cong3 p hp h5 N hN (p * q + l - 1)
-    rw [hd, hx] at hk
-    have hs1 := hh_shift3 p hp h5 q l
-    have hs2 := hs_shift3 p hp h5 q l
-    rw [hc, inv_add_nil3 _ _ hu (by rw [mul_pow, hz, zero_mul])]
-    set H := (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p (p * q + l)
-    set S := hs (p ^ 3) p (p * q + l)
-    set H0 := (Classical.choose OMA.SisterKappa.hh_ex) (p ^ 3) p l
-    set S0 := hs (p ^ 3) p l
-    set K := (((Classical.choose OMA.SisterKappa.kap_ex) N q : ℕ) : ZMod (p ^ 3))
-    set Kc := ((((p * N - 1).choose (p * q + l - 1)) ^ 2 * (p * N + (p * q + l - 1)).choose (p * q + l - 1) : ℕ) :
-          ZMod (p ^ 3))
-    set v := (((l : ℕ) : ZMod (p ^ 3)))⁻¹
-    set L := ((l : ℕ) : ZMod (p ^ 3))
-    set P := (p : ZMod (p ^ 3))
-    set n := (N : ZMod (p ^ 3))
-    set Q := (q : ZMod (p ^ 3))
-    linear_combination (P * n - (L + P * Q)) * (v - P * Q * v ^ 2 + (P * Q) ^ 2 * v ^ 3) ^ 3 * hk +
-      K * ((P * n - (L + P * Q)) * (v - P * Q * v ^ 2 + (P * Q) ^ 2 * v ^ 3) ^ 3) *
-        (-2 * n + n ^ 2 * (P * H + P * H0 - P ^ 2 * Q * S0)) * hs1 +
-      K * ((P * n - (L + P * Q)) * (v - P * Q * v ^ 2 + (P * Q) ^ 2 * v ^ 3) ^ 3) * (-3 * n ^ 2) * hs2 -
-      K * v ^ 2 * (1 - P * Q * v + P ^ 2 * Q ^ 2 * v ^ 2) ^ 3 *
-        (2 - 2 * n * (P * H0 - P ^ 2 * Q * S0) + n ^ 2 * ((P * H0 - P ^ 2 * Q * S0) ^ 2 - 3 * P ^ 2 * S0)) * hu +
-      K * (- 4 * n ^ 2 * Q * v ^ 3 * S0 + n ^ 3 * v ^ 3 * H0 ^ 2 - 2 * P * n ^ 3 * Q * v ^ 3 * H0 * S0 + P ^ 2 * n ^ 3 * Q ^ 2 * v ^ 3 * S0 ^ 2 - 3 * n ^ 3 * v ^ 3 * S0 + 6 * n ^ 2 * Q * v ^ 4 * H0 + 3 * P * n ^ 2 * Q ^ 2 * v ^ 4 * S0 - 3 * P * n ^ 3 * Q * v ^ 4 * H0 ^ 2 + 6 * P ^ 2 * n ^ 3 * Q ^ 2 * v ^ 4 * H0 * S0 - 3 * P ^ 3 * n ^ 3 * Q ^ 3 * v ^ 4 * S0 ^ 2 + 9 * P * n ^ 3 * Q * v ^ 4 * S0 + 12 * n * Q ^ 2 * v ^ 5 - 12 * P * n ^ 2 * Q ^ 2 * v ^ 5 * H0 + 9 * P ^ 2 * n ^ 2 * Q ^ 3 * v ^ 5 * S0 + 6 * P ^ 2 * n ^ 3 * Q ^ 2 * v ^ 5 * H0 ^ 2 - 12 * P ^ 3 * n ^ 3 * Q ^ 3 * v ^ 5 * H0 * S0 + 6 * P ^ 4 * n ^ 3 * Q ^ 4 * v ^ 5 * S0 ^ 2 - 18 * P ^ 2 * n ^ 3 * Q ^ 2 * v ^ 5 * S0 - 14 * P * n * Q ^ 3 * v ^ 6 + 14 * P ^ 2 * n ^ 2 * Q ^ 3 * v ^ 6 * H0 - 17 * P ^ 3 * n ^ 2 * Q ^ 4 * v ^ 6 * S0 - 7 * P ^ 3 * n ^ 3 * Q ^ 3 * v ^ 6 * H0 ^ 2 + 14 * P ^ 4 * n ^ 3 * Q ^ 4 * v ^ 6 * H0 * S0 - 7 * P ^ 5 * n ^ 3 * Q ^ 5 * v ^ 6 * S0 ^ 2 + 21 * P ^ 3 * n ^ 3 * Q ^ 3 * v ^ 6 * S0 + 12 * P ^ 2 * n * Q ^ 4 * v ^ 7 - 12 * P ^ 3 * n ^ 2 * Q ^ 4 * v ^ 7 * H0 + 21 * P ^ 4 * n ^ 2 * Q ^ 5 * v ^ 7 * S0 + 6 * P ^ 4 * n ^ 3 * Q ^ 4 * v ^ 7 * H0 ^ 2 - 12 * P ^ 5 * n ^ 3 * Q ^ 5 * v ^ 7 * H0 * S0 + 6 * P ^ 6 * n ^ 3 * Q ^ 6 * v ^ 7 * S0 ^ 2 - 18 * P ^ 4 * n ^ 3 * Q ^ 4 * v ^ 7 * S0 - 6 * P ^ 3 * n * Q ^ 5 * v ^ 8 + 6 * P ^ 4 * n ^ 2 * Q ^ 5 * v ^ 8 * H0 - 12 * P ^ 5 * n ^ 2 * Q ^ 6 * v ^ 8 * S0 - 3 * P ^ 5 * n ^ 3 * Q ^ 5 * v ^ 8 * H0 ^ 2 + 6 * P ^ 6 * n ^ 3 * Q ^ 6 * v ^ 8 * H0 * S0 - 3 * P ^ 7 * n ^ 3 * Q ^ 7 * v ^ 8 * S0 ^ 2 + 9 * P ^ 5 * n ^ 3 * Q ^ 5 * v ^ 8 * S0 + 2 * P ^ 4 * n * Q ^ 6 * v ^ 9 - 2 * P ^ 5 * n ^ 2 * Q ^ 6 * v ^ 9 * H0 + 5 * P ^ 6 * n ^ 2 * Q ^ 7 * v ^ 9 * S0 + P ^ 6 * n ^ 3 * Q ^ 6 * v ^ 9 * H0 ^ 2 - 2 * P ^ 7 * n ^ 3 * Q ^ 7 * v ^ 9 * H0 * S0 + P ^ 8 * n ^ 3 * Q ^ 8 * v ^ 9 * S0 ^ 2 - 3 * P ^ 6 * n ^ 3 * Q ^ 6 * v ^ 9 * S0 + 4 * n * Q ^ 2 * v ^ 3 * S0 + 2 * n ^ 2 * Q * v ^ 3 * H0 ^ 2 - 4 * P * n ^ 2 * Q ^ 2 * v ^ 3 * H0 * S0 + 2 * P ^ 2 * n ^ 2 * Q ^ 3 * v ^ 3 * S0 ^ 2 + 6 * n * Q ^ 2 * v ^ 4 * H0 - 6 * P * n * Q ^ 3 * v ^ 4 * S0 - 3 * P * n ^ 2 * Q ^ 2 * v ^ 4 * H0 ^ 2 + 6 * P ^ 2 * n ^ 2 * Q ^ 3 * v ^ 4 * H0 * S0 - 3 * P ^ 3 * n ^ 2 * Q ^ 4 * v ^ 4 * S0 ^ 2 + 2 * Q ^ 3 * v ^ 5 - 2 * P * n * Q ^ 3 * v ^ 5 * H0 + 2 * P ^ 2 * n * Q ^ 4 * v ^ 5 * S0 + P ^ 2 * n ^ 2 * Q ^ 3 * v ^ 5 * H0 ^ 2 - 2 * P ^ 3 * n ^ 2 * Q ^ 4 * v ^ 5 * H0 * S0 + P ^ 4 * n ^ 2 * Q ^ 5 * v ^ 5 * S0 ^ 2 + 2 * P * Q ^ 4 * v ^ 6 - 2 * P ^ 2 * n * Q ^ 4 * v ^ 6 * H0 + 2 * P ^ 3 * n * Q ^ 5 * v ^ 6 * S0 + P ^ 3 * n ^ 2 * Q ^ 4 * v ^ 6 * H0 ^ 2 - 2 * P ^ 4 * n ^ 2 * Q ^ 5 * v ^ 6 * H0 * S0 + P ^ 5 * n ^ 2 * Q ^ 6 * v ^ 6 * S0 ^ 2 - 6 * P ^ 2 * Q ^ 5 * v ^ 7 + 6 * P ^ 3 * n * Q ^ 5 * v ^ 7 * H0 - 6 * P ^ 4 * n * Q ^ 6 * v ^ 7 * S0 - 3 * P ^ 4 * n ^ 2 * Q ^ 5 * v ^ 7 * H0 ^ 2 + 6 * P ^ 5 * n ^ 2 * Q ^ 6 * v ^ 7 * H0 * S0 - 3 * P ^ 6 * n ^ 2 * Q ^ 7 * v ^ 7 * S0 ^ 2 + 4 * P ^ 3 * Q ^ 6 * v ^ 8 - 4 * P ^ 4 * n * Q ^ 6 * v ^ 8 * H0 + 4 * P ^ 5 * n * Q ^ 7 * v ^ 8 * S0 + 2 * P ^ 5 * n ^ 2 * Q ^ 6 * v ^ 8 * H0 ^ 2 - 4 * P ^ 6 * n ^ 2 * Q ^ 7 * v ^ 8 * H0 * S0 + 2 * P ^ 7 * n ^ 2 * Q ^ 8 * v ^ 8 * S0 ^ 2 - 2 * P ^ 4 * Q ^ 7 * v ^ 9 + 2 * P ^ 5 * n * Q ^ 7 * v ^ 9 * H0 - 2 * P ^ 6 * n * Q ^ 8 * v ^ 9 * S0 - P ^ 6 * n ^ 2 * Q ^ 7 * v ^ 9 * H0 ^ 2 + 2 * P ^ 7 * n ^ 2 * Q ^ 8 * v ^ 9 * H0 * S0 - P ^ 8 * n ^ 2 * Q ^ 9 * v ^ 9 * S0 ^ 2 + 2 * n ^ 2 * Q * v ^ 2 * H0 * S0 - P * n ^ 2 * Q ^ 2 * v ^ 2 * S0 ^ 2) * hz
-  apply (two_unit p 3 hp h5).mul_left_cancel
-  rw [mul_sum, sum_congr rfl key, ← mul_sum]
-  simp only [sum_add_distrib, ← mul_sum]
-  simp only [OMA.SisterKappa.hinvsq_def, OMA.SisterKappa.CC_def]
-  rw [sum_add_distrib]
-  linear_combination (((Classical.choose OMA.SisterKappa.kap_ex) N q : ℕ) : ZMod (p ^ 3)) * (4 * (q : ZMod (p ^ 3)) * h3 -
-    6 * (q : ZMod (p ^ 3)) * ((N : ZMod (p ^ 3)) + (q : ZMod (p ^ 3))) * h4 -
-    2 * (N : ZMod (p ^ 3)) * ((N : ZMod (p ^ 3)) + 2 * (q : ZMod (p ^ 3))) * hA3 +
-    (3 * (N : ZMod (p ^ 3)) ^ 2 - 2 * (N : ZMod (p ^ 3)) * (q : ZMod (p ^ 3))) * hB3 -
-    (N : ZMod (p ^ 3)) ^ 2 * hC3)
+alias b_z3 := OMA.P726H1.b_z3
 
-theorem b_sum5 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p)
-    (hA : ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 3 * ∑ i ∈ range l, (i : ZMod p)⁻¹ = 0)
-    (hB : ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 2 * ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 2 = 0)
-    (hC : ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 2 * (∑ i ∈ range l, (i : ZMod p)⁻¹) ^ 2 = 0) (ν : ZMod (p ^ 5))
-    (hν : (Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 5) p = (p : ZMod (p ^ 5)) * ν) (N : ℕ) (hN : 0 < N) :
-    ∑ j ∈ (range (p * N + 1)).filter (fun j => ¬ p ∣ j), (((Classical.choose OMA.SisterKappa.tt_ex) (p * N) j : ℕ) : ZMod (p ^ 5)) =
-      (p : ZMod (p ^ 5)) ^ 3 * (N : ZMod (p ^ 5)) ^ 2 *
-        (∑ q ∈ range N, (((Classical.choose OMA.SisterKappa.kap_ex) N q : ℕ) : ZMod (p ^ 5))) *
-        (-ν + (N : ZMod (p ^ 5)) * (Classical.choose OMA.SisterKappa.CC_ex) (p ^ 5) p) := by
-  have term : ∀ j ∈ (range (p * N + 1)).filter (fun j => ¬ p ∣ j),
-      (((Classical.choose OMA.SisterKappa.tt_ex) (p * N) j : ℕ) : ZMod (p ^ 5)) = ((p * N : ℕ) : ZMod (p ^ 5)) ^ 2 *
-        ((((p * N : ℕ) : ZMod (p ^ 5)) - ((j : ℕ) : ZMod (p ^ 5))) *
-          ((((p * N - 1).choose (j - 1)) ^ 2 * (p * N + (j - 1)).choose (j - 1) : ℕ) : ZMod (p ^ 5)) *
-          ((((j : ℕ) : ZMod (p ^ 5)))⁻¹) ^ 3) := by
-    intro j hj
-    have hnd := (mem_filter.mp hj).2
-    have hj0 : 0 < j := Nat.pos_of_ne_zero (fun h => hnd (h ▸ dvd_zero p))
-    have hu := unit_nat p 5 j hp hnd
-    have h := congrArg (fun z : ℤ => (z : ZMod (p ^ 5))) (t_id (p * N) j (Nat.mul_pos hp.pos hN) hj0)
-    simp only [Int.cast_mul, Int.cast_pow, Int.cast_sub, Int.cast_natCast] at h
-    simp only [OMA.SisterKappa.tt_def]
-    set T := ((((p * N).choose j * (p * N - 1).choose j * (p * N + j - 1).choose j : ℕ)) : ZMod (p ^ 5))
-    set J := ((j : ℕ) : ZMod (p ^ 5))
-    linear_combination (J⁻¹) ^ 3 * h - T * (J ^ 2 * (J⁻¹) ^ 2 + J * J⁻¹ + 1) * hu
-  rw [sum_congr rfl term, ← mul_sum]
-  set X := ∑ j ∈ (range (p * N + 1)).filter (fun j => ¬ p ∣ j),
-      ((((p * N : ℕ) : ZMod (p ^ 5)) - ((j : ℕ) : ZMod (p ^ 5))) *
-          ((((p * N - 1).choose (j - 1)) ^ 2 * (p * N + (j - 1)).choose (j - 1) : ℕ) : ZMod (p ^ 5)) *
-          ((((j : ℕ) : ZMod (p ^ 5)))⁻¹) ^ 3) with hX
-  set e := ∑ q ∈ range N, (((Classical.choose OMA.SisterKappa.kap_ex) N q : ℕ) : ZMod (p ^ 5)) with he
-  have hmap : ZMod.castHom (pow_dvd_pow p (by norm_num : 3 ≤ 5)) (ZMod (p ^ 3)) X =
-      ZMod.castHom (pow_dvd_pow p (by norm_num : 3 ≤ 5)) (ZMod (p ^ 3))
-        (e * (-((Classical.choose OMA.SisterKappa.hinvsq_ex) (p ^ 5) p) + (p : ZMod (p ^ 5)) * (N : ZMod (p ^ 5)) * (Classical.choose OMA.SisterKappa.CC_ex) (p ^ 5) p)) := by
-    rw [hX, he, map_mul, map_add, map_neg, map_mul, map_mul, map_natCast, map_natCast,
-      h2_map p hp 5 3 (by norm_num), CC_map p hp 5 3 (by norm_num), map_sum, map_sum]
-    simp only [map_natCast]
-    rw [← b_z3 p hp h7 N hN hA hB hC]
-    apply sum_congr rfl
-    intro j hj
-    rw [map_mul, map_mul, map_sub, map_natCast, map_natCast, map_natCast, map_pow,
-      cast_inv p 5 3 j hp (by norm_num) (mem_filter.mp hj).2]
-  have hl := lift p 5 3 hp (by norm_num) X _ hmap
-  rw [show (5 : ℕ) - 3 = 2 from rfl] at hl
-  have hpn : ((p * N : ℕ) : ZMod (p ^ 5)) = (p : ZMod (p ^ 5)) * (N : ZMod (p ^ 5)) := by push_cast; ring
-  linear_combination (((p * N : ℕ) : ZMod (p ^ 5)) + (p : ZMod (p ^ 5)) * (N : ZMod (p ^ 5))) * X * hpn +
-    (N : ZMod (p ^ 5)) ^ 2 * hl - (N : ZMod (p ^ 5)) ^ 2 * (p : ZMod (p ^ 5)) ^ 2 * e * hν
-
-
-
-
-theorem prefix_pair {R : Type*} [CommRing R] (a b : ℕ → R) (n : ℕ) :
-    ∑ l ∈ range n, (b l * ∑ i ∈ range l, a i + a l * ∑ i ∈ range l, b i) =
-      (∑ l ∈ range n, a l) * (∑ l ∈ range n, b l) - ∑ l ∈ range n, a l * b l := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_range_succ, ih, sum_range_succ a, sum_range_succ b, sum_range_succ (fun l => a l * b l)]
-    ring
-
-theorem tri_sum {M : Type*} [AddCommMonoid M] (f : ℕ → ℕ → M) (n : ℕ) :
-    ∑ l ∈ range n, ∑ i ∈ range l, f i l =
-      ∑ x ∈ (range n ×ˢ range n).filter (fun x => x.1 < x.2), f x.1 x.2 := by
-  rw [sum_filter, sum_product_right]
-  refine sum_congr rfl (fun l hl => ?_)
-  have hr : range l = (range n).filter (fun i => i < l) := by
-    ext i; simp only [mem_range, mem_filter] at hl ⊢; omega
-  rw [hr, sum_filter]
-
-theorem tri_reflect {M : Type*} [AddCommMonoid M] (p : ℕ) (g : ℕ → ℕ → M) :
-    ∑ x ∈ (range p ×ˢ range p).filter (fun x => 0 < x.1 ∧ x.1 < x.2), g x.1 x.2 =
-      ∑ x ∈ (range p ×ˢ range p).filter (fun x => 0 < x.1 ∧ x.1 < x.2), g (p - x.2) (p - x.1) := by
-  apply sum_nbij' (fun x => (p - x.2, p - x.1)) (fun x => (p - x.2, p - x.1))
-  · intro x hx; simp only [mem_filter, mem_product, mem_range] at hx ⊢; omega
-  · intro x hx; simp only [mem_filter, mem_product, mem_range] at hx ⊢; omega
-  · intro x hx; simp only [mem_filter, mem_product, mem_range] at hx
-    ext <;> simp <;> omega
-  · intro x hx; simp only [mem_filter, mem_product, mem_range] at hx
-    ext <;> simp <;> omega
-  · intro x hx; simp only [mem_filter, mem_product, mem_range] at hx
-    simp only
-    rw [show p - (p - x.1) = x.1 by omega, show p - (p - x.2) = x.2 by omega]
-
-theorem tri_pos {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → ℕ → M) (h0 : ∀ l, f 0 l = 0) :
-    ∑ x ∈ (range n ×ˢ range n).filter (fun x => x.1 < x.2), f x.1 x.2 =
-      ∑ x ∈ (range n ×ˢ range n).filter (fun x => 0 < x.1 ∧ x.1 < x.2), f x.1 x.2 := by
-  symm
-  apply sum_subset
-  · intro x hx; simp only [mem_filter] at hx ⊢; exact ⟨hx.1, hx.2.2⟩
-  · intro x hx hn
-    simp only [mem_filter, not_and] at hx hn
-    have : x.1 = 0 := by by_contra h; exact hn hx.1 (Nat.pos_of_ne_zero h) hx.2
-    rw [this, h0]
-
-theorem cast_refl (p x : ℕ) (hx : x ≤ p) : (((p - x : ℕ) : ℕ) : ZMod p) = -(x : ZMod p) := by
-  rw [Nat.cast_sub hx, ZMod.natCast_self, zero_sub]
-
-theorem two_ne (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  have := Nat.le_of_dvd two_pos h'
-  omega
-
-theorem w4_A (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) :
-    ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 3 * ∑ i ∈ range l, (i : ZMod p)⁻¹ = 0 := by
-  have := Fact.mk hp
-  have hpp := prefix_pair (fun i => ((i : ZMod p)⁻¹)) (fun i => ((i : ZMod p)⁻¹) ^ 3) p
-  simp only at hpp
-  have S1 := inv_pow_sum p 1 (by omega)
-  have S3 := inv_pow_sum p 3 (by omega)
-  have S4 := inv_pow_sum p 4 (by omega)
-  simp only [pow_one] at S1
-  rw [show ∑ l ∈ range p, (l : ZMod p)⁻¹ * (l : ZMod p)⁻¹ ^ 3 = ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 4 from
-    sum_congr rfl (fun l _ => by ring), S1, S3, S4, sum_add_distrib] at hpp
-  set A := ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 3 * ∑ i ∈ range l, (i : ZMod p)⁻¹ with hA
-  have hA' : ∑ l ∈ range p, (l : ZMod p)⁻¹ * ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 3 = A := by
-    simp only [hA, mul_sum]
-    rw [tri_sum (fun i l => (l : ZMod p)⁻¹ * ((i : ZMod p)⁻¹) ^ 3),
-      tri_sum (fun i l => ((l : ZMod p)⁻¹) ^ 3 * (i : ZMod p)⁻¹),
-      tri_pos p (fun i l => (l : ZMod p)⁻¹ * ((i : ZMod p)⁻¹) ^ 3) (fun l => by simp),
-      tri_pos p (fun i l => ((l : ZMod p)⁻¹) ^ 3 * (i : ZMod p)⁻¹) (fun l => by simp),
-      tri_reflect p (fun i l => (l : ZMod p)⁻¹ * ((i : ZMod p)⁻¹) ^ 3)]
-    refine sum_congr rfl (fun x hx => ?_)
-    simp only [mem_filter, mem_product, mem_range] at hx
-    rw [cast_refl p x.1 (by omega), cast_refl p x.2 (by omega), inv_neg, inv_neg]
-    ring
-  rw [hA'] at hpp
-  have h2A : 2 * A = 0 := by linear_combination hpp
-  rcases mul_eq_zero.mp h2A with h | h
-  · exact absurd h (two_ne p hp h7)
-  · exact h
-
-theorem w4_B (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) :
-    ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 2 * ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 2 = 0 := by
-  have := Fact.mk hp
-  have hpp := prefix_pair (fun i => ((i : ZMod p)⁻¹) ^ 2) (fun i => ((i : ZMod p)⁻¹) ^ 2) p
-  simp only at hpp
-  have S2 := inv_pow_sum p 2 (by omega)
-  have S4 := inv_pow_sum p 4 (by omega)
-  rw [show ∑ l ∈ range p, (l : ZMod p)⁻¹ ^ 2 * (l : ZMod p)⁻¹ ^ 2 = ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 4 from
-    sum_congr rfl (fun l _ => by ring), S2, S4, sum_add_distrib] at hpp
-  set B := ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 2 * ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 2
-  have h2B : 2 * B = 0 := by linear_combination hpp
-  rcases mul_eq_zero.mp h2B with h | h
-  · exact absurd h (two_ne p hp h7)
-  · exact h
-
-
-
-/-- alternating binomial transform -/
-def Fop (p : ℕ) (b : ℕ → ZMod p) (n : ℕ) : ZMod p :=
-  ∑ j ∈ range n, (-1) ^ j * ((n.choose (j + 1) : ℕ) : ZMod p) * b (j + 1)
-
-/-- H_k = sum_(1<=i<=k) 1/i -/
-def Hh (p : ℕ) (k : ℕ) : ZMod p := ∑ i ∈ range k, ((i + 1 : ℕ) : ZMod p)⁻¹
-
-/-- T_k = sum_(1<=i<=k) H_i / i -/
-def Tt (p : ℕ) (k : ℕ) : ZMod p := ∑ i ∈ range k, Hh p (i + 1) * ((i + 1 : ℕ) : ZMod p)⁻¹
-
-theorem F_diff (p : ℕ) (b : ℕ → ZMod p) (n : ℕ) :
-    Fop p b (n + 1) = Fop p b n +
-      ∑ j ∈ range (n + 1), (-1) ^ j * ((n.choose j : ℕ) : ZMod p) * b (j + 1) := by
-  unfold Fop
-  have hc : ∀ j ∈ range (n + 1), (-1 : ZMod p) ^ j * (((n + 1).choose (j + 1) : ℕ) : ZMod p) * b (j + 1) =
-      (-1) ^ j * ((n.choose j : ℕ) : ZMod p) * b (j + 1) +
-        (-1) ^ j * ((n.choose (j + 1) : ℕ) : ZMod p) * b (j + 1) := by
-    intro j _; rw [Nat.choose_succ_succ', Nat.cast_add]; ring
-  rw [sum_congr rfl hc, sum_add_distrib,
-    sum_range_succ (fun j => (-1 : ZMod p) ^ j * ((n.choose (j + 1) : ℕ) : ZMod p) * b (j + 1)) n,
-    Nat.choose_succ_self, Nat.cast_zero, mul_zero, zero_mul, add_zero]
-  ring
-
-theorem F_one (p n : ℕ) : Fop p (fun _ => 1) (n + 1) = 1 := by
-  have h := Int.alternating_sum_range_choose (n := n + 1)
-  rw [if_neg (Nat.succ_ne_zero n), sum_range_succ'] at h
-  have h' := congrArg (Int.cast : ℤ → ZMod p) h
-  push_cast at h'
-  simp only [Nat.choose_zero_right, Nat.cast_one, mul_one] at h'
-  have hn : ∑ j ∈ range (n + 1), (-1 : ZMod p) ^ (j + 1) * (((n + 1).choose (j + 1) : ℕ) : ZMod p) =
-      -∑ j ∈ range (n + 1), (-1 : ZMod p) ^ j * (((n + 1).choose (j + 1) : ℕ) : ZMod p) := by
-    rw [← sum_neg_distrib]; exact sum_congr rfl (fun j _ => by ring)
-  rw [hn] at h'
-  unfold Fop
-  simp only [mul_one]
-  linear_combination -h'
-
-theorem unit_lt (p : ℕ) [Fact p.Prime] (k : ℕ) (h0 : 0 < k) (hk : k < p) : ((k : ℕ) : ZMod p) ≠ 0 := by
-  intro h
-  rw [ZMod.natCast_eq_zero_iff] at h
-  exact absurd (Nat.le_of_dvd h0 h) (by omega)
-
-theorem absorb_sum (p : ℕ) [Fact p.Prime] (g : ℕ → ZMod p) (n : ℕ) (hn : n + 1 < p) :
-    ∑ j ∈ range (n + 1), (-1) ^ j * ((n.choose j : ℕ) : ZMod p) * (g (j + 1) * ((j + 1 : ℕ) : ZMod p)⁻¹) =
-      ((n + 1 : ℕ) : ZMod p)⁻¹ * Fop p g (n + 1) := by
-  unfold Fop
-  rw [mul_sum]
-  refine sum_congr rfl (fun j hj => ?_)
-  have hj' := mem_range.mp hj
-  have hc := congrArg (Nat.cast : ℕ → ZMod p) (Nat.add_one_mul_choose_eq n j)
-  simp only [Nat.cast_mul] at hc
-  have e1 := mul_inv_cancel₀ (unit_lt p (n + 1) (by omega) hn)
-  have e2 := mul_inv_cancel₀ (unit_lt p (j + 1) (by omega) (by omega))
-  linear_combination (-1 : ZMod p) ^ j * g (j + 1) *
-    ((((n + 1 : ℕ) : ZMod p))⁻¹ * (((j + 1 : ℕ) : ZMod p))⁻¹ * hc -
-      ((n.choose j : ℕ) : ZMod p) * (((j + 1 : ℕ) : ZMod p))⁻¹ * e1 +
-      (((n + 1 : ℕ) : ZMod p))⁻¹ * (((n + 1).choose (j + 1) : ℕ) : ZMod p) * e2)
-
-theorem F_R2 (p : ℕ) (c : ℕ → ZMod p) (n : ℕ) :
-    Fop p (fun k => ∑ i ∈ range k, c (i + 1)) (n + 1) =
-      ∑ j ∈ range (n + 1), (-1) ^ j * ((n.choose j : ℕ) : ZMod p) * c (j + 1) := by
-  rw [F_diff]
-  have hsplit : ∑ j ∈ range (n + 1), (-1 : ZMod p) ^ j * ((n.choose j : ℕ) : ZMod p) *
-        ∑ i ∈ range (j + 1), c (i + 1) =
-      ∑ j ∈ range (n + 1), (-1 : ZMod p) ^ j * ((n.choose j : ℕ) : ZMod p) * ∑ i ∈ range j, c (i + 1) +
-      ∑ j ∈ range (n + 1), (-1 : ZMod p) ^ j * ((n.choose j : ℕ) : ZMod p) * c (j + 1) := by
-    rw [← sum_add_distrib]; exact sum_congr rfl (fun j _ => by rw [sum_range_succ]; ring)
-  have hshift : ∑ j ∈ range (n + 1), (-1 : ZMod p) ^ j * ((n.choose j : ℕ) : ZMod p) *
-        ∑ i ∈ range j, c (i + 1) = -Fop p (fun k => ∑ i ∈ range k, c (i + 1)) n := by
-    rw [sum_range_succ', sum_range_zero, mul_zero, add_zero]
-    unfold Fop
-    rw [← sum_neg_distrib]; exact sum_congr rfl (fun j _ => by ring)
-  rw [hsplit, hshift]; ring
-
-theorem F_R1 (p : ℕ) [Fact p.Prime] (b : ℕ → ZMod p) : ∀ n, n < p →
-    Fop p (fun k => b k * ((k : ℕ) : ZMod p)⁻¹) n =
-      ∑ m ∈ range n, ((m + 1 : ℕ) : ZMod p)⁻¹ * Fop p b (m + 1) := by
-  intro n
-  induction n with
-  | zero => intro _; simp [Fop]
-  | succ n ih =>
-    intro hn
-    rw [F_diff, ih (by omega), sum_range_succ (fun m => ((m + 1 : ℕ) : ZMod p)⁻¹ * Fop p b (m + 1)) n]
-    congr 1
-    exact absorb_sum p b n hn
-
-theorem F_H (p : ℕ) [Fact p.Prime] (r : ℕ) (hr : r + 1 < p) :
-    Fop p (Hh p) (r + 1) = ((r + 1 : ℕ) : ZMod p)⁻¹ := by
-  refine (F_R2 p (fun k => ((k : ℕ) : ZMod p)⁻¹) r).trans ?_
-  have h := absorb_sum p (fun _ => 1) r hr
-  rw [F_one, mul_one] at h
-  simp only [one_mul] at h
-  exact h
-
-theorem F_T (p : ℕ) [Fact p.Prime] (r : ℕ) (hr : r + 1 < p) :
-    Fop p (Tt p) (r + 1) = (((r + 1 : ℕ) : ZMod p)⁻¹) ^ 2 := by
-  refine (F_R2 p (fun k => Hh p k * ((k : ℕ) : ZMod p)⁻¹) r).trans ?_
-  have h := absorb_sum p (Hh p) r hr
-  rw [F_H p r hr] at h
-  rw [sq]; exact h
-
-theorem F_Tinv (p : ℕ) [Fact p.Prime] (m : ℕ) (hm : m + 1 < p) :
-    Fop p (fun k => Tt p k * ((k : ℕ) : ZMod p)⁻¹) (m + 1) =
-      ∑ r ∈ range (m + 1), (((r + 1 : ℕ) : ZMod p)⁻¹) ^ 3 := by
-  refine (F_R1 p (Tt p) (m + 1) (by omega)).trans ?_
-  refine sum_congr rfl (fun r hr => ?_)
-  rw [F_T p r (by have := mem_range.mp hr; omega)]; ring
-
-theorem F_main (p : ℕ) [Fact p.Prime] (n : ℕ) (hn : n < p) :
-    Fop p (fun k => Tt p k * ((k : ℕ) : ZMod p)⁻¹ * ((k : ℕ) : ZMod p)⁻¹) n =
-      ∑ m ∈ range n, ((m + 1 : ℕ) : ZMod p)⁻¹ * ∑ r ∈ range (m + 1), (((r + 1 : ℕ) : ZMod p)⁻¹) ^ 3 := by
-  refine (F_R1 p (fun k => Tt p k * ((k : ℕ) : ZMod p)⁻¹) n hn).trans ?_
-  refine sum_congr rfl (fun m hm => ?_)
-  rw [F_Tinv p m (by have := mem_range.mp hm; omega)]
-
-theorem choose_pm1 (p : ℕ) [hp : Fact p.Prime] : ∀ k, k < p →
-    (-1 : ZMod p) ^ k * (((p - 1).choose k : ℕ) : ZMod p) = 1 := by
-  have hp1 := hp.out.pos
-  intro k
-  induction k with
-  | zero => intro _; simp
-  | succ k ih =>
-    intro hk
-    have ihk := ih (by omega)
-    have hc := congrArg (Nat.cast : ℕ → ZMod p) (Nat.choose_succ_right_eq (p - 1) k)
-    rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (show k ≤ p - 1 by omega),
-      Nat.cast_sub (show 1 ≤ p by omega), ZMod.natCast_self] at hc
-    have u := unit_lt p (k + 1) (by omega) hk
-    push_cast at u hc
-    have key : ((-1 : ZMod p) ^ (k + 1) * (((p - 1).choose (k + 1) : ℕ) : ZMod p) - 1) * ((k : ZMod p) + 1) = 0 := by
-      linear_combination (-1 : ZMod p) ^ (k + 1) * hc + ((k : ZMod p) + 1) * ihk
-    rcases mul_eq_zero.mp key with h | h
-    · exact sub_eq_zero.mp h
-    · exact absurd h u
-
-theorem F_pm1 (p : ℕ) [hp : Fact p.Prime] (g : ℕ → ZMod p) (h0 : g 0 = 0) :
-    Fop p g (p - 1) = -∑ l ∈ range p, g l := by
-  have hpos := hp.out.pos
-  rw [show range p = range (p - 1 + 1) by rw [Nat.sub_add_cancel hpos], sum_range_succ', h0, add_zero,
-    ← sum_neg_distrib]
-  unfold Fop
-  refine sum_congr rfl (fun j hj => ?_)
-  have hch := choose_pm1 p (j + 1) (by have := mem_range.mp hj; omega)
-  linear_combination (-g (j + 1)) * hch
-
-theorem shift_sum {R : Type*} [CommRing R] (f : ℕ → R) (h0 : f 0 = 0) (n : ℕ) :
-    ∑ r ∈ range n, f (r + 1) = ∑ i ∈ range n, f i + f n := by
-  have h1 := sum_range_succ' f n
-  have h2 := sum_range_succ f n
-  rw [h0, add_zero] at h1
-  rw [← h1, h2]
-
-theorem w4_A' (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) :
-    ∑ l ∈ range p, (l : ZMod p)⁻¹ * ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 3 = 0 := by
-  have := Fact.mk hp
-  have hpp := prefix_pair (fun i => ((i : ZMod p)⁻¹)) (fun i => ((i : ZMod p)⁻¹) ^ 3) p
-  simp only at hpp
-  have S1 := inv_pow_sum p 1 (by omega)
-  have S3 := inv_pow_sum p 3 (by omega)
-  have S4 := inv_pow_sum p 4 (by omega)
-  simp only [pow_one] at S1
-  rw [show ∑ l ∈ range p, (l : ZMod p)⁻¹ * (l : ZMod p)⁻¹ ^ 3 = ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 4 from
-    sum_congr rfl (fun l _ => by ring), S1, S3, S4, sum_add_distrib, w4_A p hp h7] at hpp
-  linear_combination hpp
-
-theorem rhs_conv (p : ℕ) [hp : Fact p.Prime] :
-    ∑ m ∈ range (p - 1), ((m + 1 : ℕ) : ZMod p)⁻¹ * ∑ r ∈ range (m + 1), (((r + 1 : ℕ) : ZMod p)⁻¹) ^ 3 =
-      ∑ l ∈ range p, (l : ZMod p)⁻¹ * ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 3 +
-        ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 4 := by
-  have hpos := hp.out.pos
-  rw [show range p = range (p - 1 + 1) by rw [Nat.sub_add_cancel hpos], sum_range_succ',
-    sum_range_succ' (fun l => ((l : ZMod p)⁻¹) ^ 4)]
-  simp only [Nat.cast_zero, inv_zero, zero_mul, add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-    zero_pow]
-  rw [← sum_add_distrib]
-  refine sum_congr rfl (fun m _ => ?_)
-  rw [shift_sum (fun i => ((i : ZMod p)⁻¹) ^ 3) (by simp) (m + 1)]
-  ring
-
-theorem T_closed (p : ℕ) (k : ℕ) :
-    2 * Tt p k = Hh p k ^ 2 + ∑ i ∈ range k, (((i + 1 : ℕ) : ZMod p)⁻¹) ^ 2 := by
-  induction k with
-  | zero => simp [Tt, Hh]
-  | succ k ih =>
-    have hT : Tt p (k + 1) = Tt p k + Hh p (k + 1) * ((k + 1 : ℕ) : ZMod p)⁻¹ := sum_range_succ _ k
-    have hH : Hh p (k + 1) = Hh p k + ((k + 1 : ℕ) : ZMod p)⁻¹ := sum_range_succ _ k
-    rw [hT, hH, sum_range_succ (fun i => (((i + 1 : ℕ) : ZMod p)⁻¹) ^ 2) k]
-    linear_combination ih
-
-theorem w4_C (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) :
-    ∑ l ∈ range p, ((l : ZMod p)⁻¹) ^ 2 * (∑ i ∈ range l, (i : ZMod p)⁻¹) ^ 2 = 0 := by
-  have := Fact.mk hp
-  have hA := w4_A p hp h7
-  have hB := w4_B p hp h7
-  have hA' := w4_A' p hp h7
-  have S4 := inv_pow_sum p 4 (by omega)
-  have hS : ∑ l ∈ range p, Tt p l * (l : ZMod p)⁻¹ * (l : ZMod p)⁻¹ = 0 := by
-    have E := (F_pm1 p (fun k => Tt p k * ((k : ℕ) : ZMod p)⁻¹ * ((k : ℕ) : ZMod p)⁻¹) (by simp)).symm.trans
-      (F_main p (p - 1) (by omega))
-    rw [rhs_conv, hA', S4] at E
-    linear_combination -E
-  have h2S : 2 * ∑ l ∈ range p, Tt p l * (l : ZMod p)⁻¹ * (l : ZMod p)⁻¹ =
-      ∑ l ∈ range p, (((l : ZMod p)⁻¹) ^ 2 * (∑ i ∈ range l, (i : ZMod p)⁻¹) ^ 2 +
-        2 * (((l : ZMod p)⁻¹) ^ 3 * ∑ i ∈ range l, (i : ZMod p)⁻¹) +
-        ((l : ZMod p)⁻¹) ^ 2 * ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 2 + 2 * ((l : ZMod p)⁻¹) ^ 4) := by
-    rw [mul_sum]
-    refine sum_congr rfl (fun l _ => ?_)
-    have hT := T_closed p l
-    have hH : Hh p l = ∑ i ∈ range l, (i : ZMod p)⁻¹ + (l : ZMod p)⁻¹ :=
-      shift_sum (fun i => ((i : ℕ) : ZMod p)⁻¹) (by simp) l
-    have hQ : ∑ i ∈ range l, (((i + 1 : ℕ) : ZMod p)⁻¹) ^ 2 = ∑ i ∈ range l, ((i : ZMod p)⁻¹) ^ 2 + ((l : ZMod p)⁻¹) ^ 2 :=
-      shift_sum (fun i => (((i : ℕ) : ZMod p)⁻¹) ^ 2) (by simp) l
-    set x := (l : ZMod p)⁻¹
-    set h := ∑ i ∈ range l, (i : ZMod p)⁻¹
-    linear_combination x ^ 2 * hT + x ^ 2 * (Hh p l + h + x) * hH + x ^ 2 * hQ
-  rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, hA, hB, S4, hS] at h2S
-  linear_combination -h2S
-
-
+alias b_sum5 := OMA.P726H1.b_sum5
 
 theorem tele {R : Type*} [CommRing R] (a : ℕ → R) (x : R) (m : ℕ) :
     ∑ k ∈ range m, x * (∏ j ∈ range k, (1 - x * a j)) * a k = 1 - ∏ j ∈ range m, (1 - x * a j) := by
@@ -2714,7 +1985,6 @@ theorem bpm1 (p : ℕ) (hp : p.Prime) (h7 : 7 ≤ p) : Classical.choose OMA.Sist
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun k _ => by ring)]
   norm_num
   linear_combination h1 - h2 - hT2
-
 
 theorem term {R : Type*} [CommRing R] (P s sg z w b b1 g g1 e e1 G0 Gm B0 Bm C : R) (hP3 : P ^ 3 = 0)
     (hz : (P - s) * z = 1) (hC : 5 * C = B0 + 2 * Bm) (hw : 5 * w = 1)

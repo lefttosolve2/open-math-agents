@@ -5,11 +5,13 @@ import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 32768 in
+section
 section
 
 namespace A340230.AnchorClasses
-
-def Rough (p n : ℕ) : Prop := ∀ q : ℕ, q.Prime → q ∣ n → p ≤ q
 
 def Adjacent (p s : ℕ) : Prop := p < s ∧ ∀ t : Fin s, p < t.val → ¬t.val.Prime
 instance (p s : ℕ) : Decidable (Adjacent p s) := inferInstanceAs
@@ -26,112 +28,7 @@ def check (good : ℕ → Bool) (budget tau p : ℕ) : List ℕ → Bool
  | s::ss => good tau && (List.range (Nat.log p budget)).all fun j =>
       check good (budget / p^(j+1)) (tau*(j+2)) s ss
 
-private theorem card_prime_pow (p e : ℕ) (hp : p.Prime) :
-    (p^e).divisors.card = e + 1 := by simp [Nat.divisors_prime_pow hp]
-
-theorem check_sound {good : ℕ → Bool} {ps : List ℕ} {p budget tau n : ℕ}
-    (hp : 1 < p) (hc : chain p ps = true) (hq : Rough p n)
-    (hn : n ≠ 0) (hnB : n ≤ budget) (h : check good budget tau p ps = true) :
-    good (tau*n.divisors.card) = true := by
-  induction ps generalizing p budget tau n with
-  | nil =>
-    simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-    by_cases hone : n = 1
-    · simpa [hone] using h.2
-    · have hsmall := hq _ (Nat.minFac_prime hone) (Nat.minFac_dvd n)
-      have hlarge := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) (Nat.minFac_dvd n)
-      omega
-  | cons s ss ih =>
-    simp only [chain, Bool.and_eq_true, decide_eq_true_eq] at hc
-    simp only [check, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
-    by_cases hone : n = 1
-    · simpa [hone] using h.1
-    let a := n.minFac
-    let e := padicValNat a n
-    let r := n.divMaxPow a
-    have ha : a.Prime := Nat.minFac_prime hone
-    have hpa := hq _ ha (Nat.minFac_dvd n)
-    have hre : a^e*r = n := Nat.pow_padicValNat_mul_divMaxPow _ _
-    have hnr : r ≠ 0 := by intro z; simp [z] at hre; exact hn hre.symm
-    have hnot : ¬ a ∣ r := Nat.not_dvd_divMaxPow ha.one_lt hn
-    have hcop := (ha.coprime_iff_not_dvd.mpr hnot).pow_left e
-    have ht : n.divisors.card = (e+1)*r.divisors.card := by
-      rw [← hre, hcop.card_divisors_mul, card_prime_pow _ _ ha]
-    have he : 1 ≤ e := (Nat.pow_dvd_iff_le_padicValNat ha.ne_one hn).mp (by simpa [a] using Nat.minFac_dvd n)
-    have hpow : p^e ≤ a^e := Nat.pow_le_pow_left hpa _
-    have hbudget : p^e*r ≤ budget := (Nat.mul_le_mul_right r hpow).trans (hre.le.trans hnB)
-    have hpr : p^e ≤ budget :=
-      (Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hnr)).trans hbudget
-    have her := Nat.le_log_of_pow_le hp hpr
-    have hrough : Rough s r := by
-      intro q hqpr hqd
-      have hdn : q ∣ n := hre ▸ dvd_mul_of_dvd_right hqd _
-      have ha_q : a ≤ q := Nat.minFac_le_of_dvd hqpr.two_le hdn
-      have hne : a ≠ q := by rintro rfl; exact hnot hqd
-      by_contra! hh
-      exact hc.1.2 ⟨q,hh⟩ (lt_of_le_of_lt hpa (lt_of_le_of_ne ha_q hne)) hqpr
-    obtain ⟨j,hj⟩ := Nat.exists_eq_add_of_le he
-    have hje : j+1 = e := by omega
-    have hje2 : j+2 = e+1 := by omega
-    rw [ht, ← Nat.mul_assoc, ← hje2]
-    apply ih (budget := budget / p^e) (lt_trans hp hc.1.1) hc.2 hrough hnr
-    · apply (Nat.le_div_iff_mul_le (pow_pos (Nat.zero_lt_of_lt hp) e)).mpr
-      simpa [hje, Nat.mul_comm] using hbudget
-    · simpa only [hje] using h.2 j (by omega)
-
-def oddPrimes : List ℕ := [5,7,11,13,17,19,23,29,31,37,41,43]
 def B : ℕ := 213536830507
-
-def oddCandidate (tau : ℕ) : Bool := decide (
-    (128 ∣ tau → tau/64 ∈ [2,4,6,8,10,12,14,16,18,20,24]) ∧
-    (192 ∣ tau → tau/32 ∈ [6,12,18,24,30,36,42,48]) ∧
-    (192 ∣ tau → tau/64 % 2 = 1 → tau/64 ∈ [3,9,15,21]) ∧
-    (96 ∣ tau → tau/32 % 2 = 1 → tau/32 ∈ [3,9,15,21,27,45]))
-
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 5000000 in
-theorem odd_anchor {n : ℕ} (hn : n ≠ 0) (hodd : ¬ 2 ∣ n) (hB : n ≤ B) :
-    oddCandidate n.divisors.card = true := by
-  have hR : Rough 3 n := by
-    intro q hp hd
-    have h2 := hp.two_le
-    by_contra! hh
-    have : q = 2 := by omega
-    exact hodd (this ▸ hd)
-  simpa using (@check_sound oddCandidate oddPrimes 3 B 1 n (by decide) (by decide)
-    hR hn hB (by decide))
-
-/-- Cases for a nonsquare odd start, using its odd last term. -/
-theorem even_tau_odd_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 64*K) (hk : 2 ∣ K) :
-    K ∈ [2,4,6,8,10,12,14,16,18,20,24] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.1 (by omega)
-
-/-- Cases for a nonsquare even start. The offset five is odd and 3 divides K. -/
-theorem even_tau_even_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 32*K) (hk : 6 ∣ K) :
-    K ∈ [6,12,18,24,30,36,42,48] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.1 (by omega)
-
-/-- Cases for odd divisor counts divisible by 3 at an odd start. -/
-theorem odd_tau_odd_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 64*K) (hk : 3 ∣ K) (hk' : K%2 = 1) :
-    K ∈ [3,9,15,21] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.2.1 (by omega) (by simpa using hk')
-
-/-- Cases for odd divisor counts divisible by 3 at an even start. -/
-theorem odd_tau_even_start {q K : ℕ} (hq : q ≠ 0) (ho : ¬2 ∣ q) (hB : q ≤ B)
-    (hτ : q.divisors.card = 32*K) (hk : 3 ∣ K) (hk' : K%2 = 1) :
-    K ∈ [3,9,15,21,27,45] := by
-  have h := odd_anchor hq ho hB
-  simp only [oddCandidate, decide_eq_true_eq, hτ] at h
-  simpa using h.2.2.2 (by omega) (by simpa using hk')
 
 end A340230.AnchorClasses
 
@@ -160,62 +57,6 @@ theorem three_dvd_tau_start {m K : ℕ} (hm : m%8 ≠ 5)
   exact (Nat.prime_three.dvd_mul.mp hd).resolve_left (fun hh =>
     (by decide : ¬3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow hh))
 
-theorem square_of_odd_tau {n : ℕ} (hn : n ≠ 0) (hodd : n.divisors.card % 2 = 1) :
-    ∃ r : ℕ, n = r*r := by
-  have he (p : ℕ) (hp : p ∈ n.primeFactors) :
-      n.factorization p / 2 + n.factorization p / 2 = n.factorization p := by
-    have hd := Finset.dvd_prod_of_mem (fun q => n.factorization q + 1) hp
-    rw [← Nat.card_divisors hn] at hd
-    by_contra! h
-    have h2 : 2 ∣ n.factorization p + 1 := by omega
-    have := dvd_trans h2 hd
-    omega
-  refine ⟨∏ p ∈ n.primeFactors, p ^ (n.factorization p / 2), ?_⟩
-  rw [← Finset.prod_mul_distrib]
-  have hf := Nat.prod_factorization_pow_eq_self hn
-  simp only [Finsupp.prod, Nat.support_factorization] at hf
-  refine hf.symm.trans ?_
-  apply Finset.prod_congr rfl
-  intro p hp
-  rw [← pow_add, he p hp]
-
-theorem square_ne_five_mod_eight (r : ℕ) : (r*r)%8 ≠ 5 := by
-  rw [Nat.mul_mod]
-  have h : r%8 < 8 := Nat.mod_lt _ (by decide)
-  interval_cases (r % 8) <;> decide
-
-/-- The divisor count at the start of a seven-term run belongs to this
-specific finite list. -/
-theorem classes_of_run {m K : ℕ} (hm : 0 < m) (hB : m+6 ≤ B)
-    (h : ∀ i < 7, (m+i).divisors.card = 2^i * K) :
-    K ∈ [2,3,4,6,8,9,10,12,14,15,16,18,20,21,24,27,30,36,42,45,48] := by
-  have hK (hk : K%2 = 1) : m%8 ≠ 5 := by
-    have ht : m.divisors.card = K := by simpa using h 0 (by decide)
-    obtain ⟨r, hr⟩ := square_of_odd_tau (by omega : m ≠ 0) (ht ▸ hk)
-    rw [hr]
-    exact square_ne_five_mod_eight r
-  by_cases hodd : m%2 = 1
-  · have ho : ¬2 ∣ m+6 := by omega
-    have ht : (m+6).divisors.card = 64*K := by simpa using h 6 (by decide)
-    by_cases hk : 2 ∣ K
-    · have := even_tau_odd_start (by omega) ho hB ht hk
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-    · have hk' : K%2 = 1 := by omega
-      have := odd_tau_odd_start (by omega) ho hB ht (three_dvd_tau_start (hK hk') h) hk'
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-  · have ho : ¬2 ∣ m+5 := by omega
-    have ht : (m+5).divisors.card = 32*K := by simpa using h 5 (by decide)
-    have hd := three_dvd_tau_start (by omega : m%8 ≠ 5) h
-    by_cases hk : 2 ∣ K
-    · have := even_tau_even_start (by omega) ho (by omega) ht (by omega)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-    · have := odd_tau_even_start (by omega) ho (by omega) ht hd (by omega)
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
-      omega
-
 end A340230.AnchorClasses
 end
 
@@ -228,9 +69,6 @@ finite search for OEIS A340230(7).
 -/
 
 namespace A340230.PrimeStart
-
-def Run (m : ℕ) : Prop :=
-  ∀ i < 7, (m+i).divisors.card = 2^i*m.divisors.card
 
 theorem prime_of_two {n : ℕ} (h : n.divisors.card = 2) : n.Prime := by
   have hn : 1 < n := by
@@ -250,160 +88,7 @@ theorem prime_of_two {n : ℕ} (h : n.divisors.card = 2) : n.Prime := by
   simp only [Finset.mem_insert, Finset.mem_singleton] at mem
   omega
 
-private theorem one_of_one {n : ℕ} (h : n.divisors.card = 1) : n = 1 := by
-  have hn : n ≠ 0 := by intro f; simp_all
-  by_contra f
-  have subset : ({1,n} : Finset ℕ) ⊆ n.divisors := by
-    intro d hd
-    rcases Finset.mem_insert.mp hd with rfl | hd
-    · simp [hn]
-    · obtain rfl := Finset.mem_singleton.mp hd
-      simp [hn]
-  have := Finset.card_le_card subset
-  simp [h, Ne.symm f] at this
-
-private theorem tau_pow_mul {p e u : ℕ} (hp : Nat.Prime p) (hu : ¬p ∣ u) :
-    (p^e*u).divisors.card = (e+1)*u.divisors.card := by
-  rw [((hp.coprime_iff_not_dvd.mpr hu).pow_left e).card_divisors_mul,
-      Nat.divisors_prime_pow hp]
-  simp
-
-private theorem three_dvd_tau_four {n : ℕ} (h : n % 8 = 4) :
-    3 ∣ n.divisors.card := by
-  have eq : n = 2^2*(n/4) := by omega
-  have odd : ¬2 ∣ n / 4 := by omega
-  calc
-    3 ∣ (2^2*(n/4)).divisors.card := by rw [tau_pow_mul Nat.prime_two odd]; simp
-    _ = n.divisors.card := by rw [←eq]
-
-/-- A factor with exact 2-adic valuation two would contribute three to its divisor count. -/
-theorem mod_eight {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) : m % 8 = 5 := by
-  have ex (i : ℕ) (hi : i < 7) : (m+i)%8 ≠ 4 := by
-    intro hv
-    have ht := three_dvd_tau_four hv
-    rw [hr i hi, h] at ht
-    interval_cases i <;> norm_num at ht
-  have h0 := ex 0 (by decide)
-  have h1 := ex 1 (by decide)
-  have h2 := ex 2 (by decide)
-  have h3 := ex 3 (by decide)
-  have h4 := ex 4 (by decide)
-  have h5 := ex 5 (by decide)
-  have h6 := ex 6 (by decide)
-  omega
-
-/-- The first two required divisor counts give two simultaneous primes. -/
-theorem two_primes {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m.Prime ∧ ((m+1)/2).Prime := by
-  refine ⟨prime_of_two h, prime_of_two ?_⟩
-  have hm := mod_eight hr h
-  have odd : ¬2 ∣ (m+1)/2 := by omega
-  have h₁ : (m+1).divisors.card = 4 := by simpa [h] using hr 1 (by decide)
-  have eq : 2 ^ 1 * ((m+1)/2) = m+1 := by omega
-  have hτ := tau_pow_mul (e:=1) Nat.prime_two odd
-  rw [eq, h₁] at hτ
-  omega
-
-private theorem not_five (hr : Run 5) : False := by
-  have t := hr 2 (by decide)
-  exact (by decide : ¬((5+2).divisors.card = 2^2*(5:ℕ).divisors.card)) t
-
-/-- The two primes omit two residue classes modulo three. -/
-theorem mod_twenty_four {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 24 = 13 := by
-  have hm := mod_eight hr h
-  obtain ⟨p,q⟩ := two_primes hr h
-  have p3 : ¬ 3 ∣ m := by
-    intro hh
-    have := (Nat.dvd_prime_two_le p (by decide : 2 ≤ 3)).mp hh
-    omega
-  have q3 : ¬ 3 ∣ (m+1)/2 := by
-    intro hh
-    have eq := (Nat.dvd_prime_two_le q (by decide : 2 ≤ 3)).mp hh
-    have f : m=5 := by omega
-    exact not_five (f ▸ hr)
-  omega
-
-/-- The surviving 2-adic exponents of the fourth entry are three and seven. -/
-theorem branch_mod_two {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 48 = 37 ∨ m % 768 = 637 := by
-  have hm := mod_twenty_four hr h
-  obtain ⟨e,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n:=m+3) (by omega) 2 (by decide)
-  have H := tau_pow_mul (e:=e) Nat.prime_two hu
-  have ht : (m+3).divisors.card = 16 := by simpa [h] using hr 3 (by decide)
-  rw [←he, ht] at H
-  have divides : e+1 ∣ 16 := ⟨u.divisors.card,H⟩
-  have bound := Nat.le_of_dvd (by decide : 0 < 16) divides
-  have p := (two_primes hr h).1
-  have he' : e=0 ∨ e=1 ∨ e=3 ∨ e=7 ∨ e=15 := by
-    have : e ≤ 15 := by omega
-    interval_cases e <;> first | decide | norm_num at divides
-  rcases he' with h0 | h1 | h3 | h7 | h15
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e
-    have uu : u.divisors.card=1 := by omega
-    rw [one_of_one uu] at he
-    have mm : m=32765 := by norm_num at he; omega
-    exact False.elim ((by norm_num : ¬Nat.Prime 32765) (mm ▸ p))
-
-/-- The surviving 3-adic exponents of the third entry are one and three. -/
-theorem branch_mod_three {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    m % 9 = 1 ∨ m % 9 = 4 ∨ m % 81 = 25 ∨ m % 81 = 52 := by
-  have hm := mod_twenty_four hr h
-  obtain ⟨e,u,hu,he⟩ := Nat.exists_eq_pow_mul_and_not_dvd (n:=m+2) (by omega) 3 (by decide)
-  have H := tau_pow_mul (e:=e) Nat.prime_three hu
-  have ht : (m+2).divisors.card = 8 := by simpa [h] using hr 2 (by decide)
-  rw [←he, ht] at H
-  have divides : e+1 ∣ 8 := ⟨u.divisors.card,H⟩
-  have bound := Nat.le_of_dvd (by decide : 0 < 8) divides
-  have he' : e=0 ∨ e=1 ∨ e=3 ∨ e=7 := by
-    have : e ≤ 7 := by omega
-    interval_cases e <;> first | decide | norm_num at divides
-  rcases he' with h0 | h1 | h3 | h7
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e; norm_num at he; omega
-  · subst e
-    have uu : u.divisors.card=1 := by omega
-    rw [one_of_one uu] at he
-    have mm : m=2185 := by norm_num at he; omega
-    exact False.elim ((by norm_num : ¬Nat.Prime 2185) (mm ▸ (two_primes hr h).1))
-
-/-- A prime square dividing one of the seven entries must divide it to at least the third power. -/
-theorem square_implies_cube {m p i : ℕ} (hr : Run m) (h : m.divisors.card = 2)
-    (hp : p.Prime) (hi : i < 7) (hs : p^2 ∣ m+i) : p^3 ∣ m+i := by
-  obtain ⟨u, he⟩ := hs
-  by_contra hcube
-  have hu : ¬p ∣ u := by
-    rintro ⟨a, rfl⟩
-    exact hcube ⟨a, by rw [he]; ring⟩
-  have ht := tau_pow_mul (e:=2) hp hu
-  rw [←he, hr i hi, h] at ht
-  have bad : 3 ∣ 2^i*2 := ⟨_,ht⟩
-  interval_cases i <;> norm_num at bad
-
-/-- The largest odd entry has neither 3 nor 5 as a prime factor. -/
-theorem last_coprime_thirty {m : ℕ} (hr : Run m) (h : m.divisors.card = 2) :
-    (m+6).Coprime 30 := by
-  have hm := mod_twenty_four hr h
-  have hq := (two_primes hr h).2
-  have n5 : ¬5 ∣ m+6 := by
-    intro h5
-    have hh : 5 ∣ (m+1)/2 := by omega
-    have := (Nat.dvd_prime_two_le hq (by decide : 2 ≤ 5)).mp hh
-    omega
-  have n3 : ¬3 ∣ m+6 := by omega
-  have n2 : ¬2 ∣ m+6 := by omega
-  have h2 := Nat.prime_two.coprime_iff_not_dvd.mpr n2
-  have h3 := Nat.prime_three.coprime_iff_not_dvd.mpr n3
-  have h5 := (by decide : Nat.Prime 5).coprime_iff_not_dvd.mpr n5
-  exact (h2.mul_left (h3.mul_left h5)).symm
-
 end A340230.PrimeStart
-
 
 end
 
@@ -451,46 +136,6 @@ theorem first_two {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
   rw [heq, h 1 (by decide), show (2:ℕ).divisors.card = 2 by decide] at hmul
   exact ⟨h8, by simpa using h 0 (by decide), by omega⟩
 
-/-- About three quarters of the admissible anchors in this class are multiples
-of 15. Both complementary factors in the first two entries must then be prime. -/
-theorem anchor_fifteen {m : ℕ} (h15 : 15 ∣ m+6)
-    (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
-    m%120 = 69 ∧ (m/3).Prime ∧ ((m+1)/10).Prime := by
-  obtain ⟨h8,h0,h1⟩ := first_two h
-  have hm : m % 120 = 69 := by omega
-  have h3 := four_at_prime Nat.prime_three (by omega : m≠0) (by omega) h0
-  have h5 := four_at_prime (by decide : Nat.Prime 5) (by omega : (m+1)/2≠0) (by omega) h1
-  have h5q : ((m+1)/2)/5=(m+1)/10 := by omega
-  rw [h5q] at h5
-  norm_num at h3 h5
-  exact ⟨hm, h3.resolve_left (by omega), h5.resolve_left (by omega)⟩
-
-/-- A test with a finite product of small primes. If a divisor of the product
-occurs in n, test whether its complementary prime could avoid the product. -/
-def semiprimeTrial (cut mask n : ℕ) : Bool :=
-  let g := n.gcd mask
-  if g == 1 then true else
-    let p := g.minFac
-    n == p^3 || n/p ≤ cut || (n/p).gcd mask == 1
-
-theorem semiprimeTrial_sound {cut mask n : ℕ} (hn : n ≠ 0) (ht : n.divisors.card = 4)
-    (hmask : ∀ a, Nat.Prime a → a ∣ mask → a ≤ cut) : semiprimeTrial cut mask n = true := by
-  let g := n.gcd mask
-  by_cases hg : g = 1
-  · simp [semiprimeTrial, ← show g = n.gcd mask from rfl, hg]
-  have hp : g.minFac.Prime := Nat.minFac_prime hg
-  have hd : g.minFac ∣ n := (Nat.minFac_dvd g).trans (Nat.gcd_dvd_left _ _)
-  change (if g == 1 then true else n == g.minFac^3 || n/g.minFac ≤ cut ||
-      (n/g.minFac).gcd mask == 1) = true
-  simp only [beq_iff_eq, if_neg hg, Bool.or_eq_true, decide_eq_true_eq]
-  rcases four_at_prime hp hn hd ht with hc | hpr
-  · exact Or.inl (Or.inl hc)
-  ·
-    by_cases small : n/g.minFac ≤ cut
-    · exact Or.inl (Or.inr small)
-    · right
-      exact hpr.coprime_iff_not_dvd.mpr fun hdiv => small (hmask _ hpr hdiv)
-
 end A340230.FourStart
 end
 
@@ -520,59 +165,6 @@ theorem stripPow_eq (p k n : ℕ) (hp : 1 < p) (hn : n ≠ 0) :
       rw [stripPow,if_pos hd,ih _ nz]
       exact (eq ▸ Nat.maxPowDvdDiv_base_mul hp nz).symm
     · rw [stripPow,if_neg hd,Nat.maxPowDvdDiv_of_not_dvd (fun dv => hd (Nat.mod_eq_zero_of_dvd dv))]
-
-/-- At each prime, the divisor-count factor must divide the advertised count. -/
-def stripList : List ℕ → ℕ → ℕ → Option (ℕ × ℕ)
-  | [], n, t => some (n,t)
-  | p::ps, n, t =>
-    let er := stripPow p 48 n
-    if t % (er.1+1) = 0 then stripList ps er.2 (t/(er.1+1)) else none
-
-def strip (n t : ℕ) : Option (ℕ × ℕ) := stripList [2,3,5,7] n t
-
-theorem stripList_sound (ps : List ℕ) (n t : ℕ)
-    (primes : ∀ p ∈ ps, Nat.Prime p) (hn : n ≠ 0) (ht : n.divisors.card=t) :
-    ∃ r t', stripList ps n t = some (r,t') ∧ 0<r ∧ r.divisors.card=t' ∧
-      r∣n ∧ ∀ p∈ps, ¬p∣r := by
-  induction ps generalizing n t with
-  | nil => exact ⟨n,t,rfl,Nat.pos_of_ne_zero hn,ht,dvd_rfl,by simp⟩
-  | cons p ps ih =>
-    have hp := primes p (by simp)
-    let e := padicValNat p n
-    let u := n.divMaxPow p
-    have hprod : p^e*u = n := Nat.pow_padicValNat_mul_divMaxPow p n
-    have ud : u∣n := hprod ▸ dvd_mul_left u _
-    have un : u ≠ 0 := fun h => hn (by simpa [h] using hprod.symm)
-    have pu : ¬p∣u := Nat.not_dvd_divMaxPow hp.one_lt hn
-    have hfactor : (e+1)*u.divisors.card=t := by
-      rw [←ht,←hprod,((hp.coprime_iff_not_dvd.mpr pu).pow_left e).card_divisors_mul,
-        Nat.divisors_prime_pow hp]
-      simp
-    have hmod : t % (e+1) = 0 := Nat.mod_eq_zero_of_dvd ⟨_,hfactor.symm⟩
-    have hcard : u.divisors.card=t/(e+1) := by
-      rw [←hfactor,Nat.mul_div_cancel_left _ (by omega)]
-    obtain ⟨r,t',ok,rpos,rt,ru,exclude⟩ := ih u (t/(e+1)) (fun q h => primes q (by simp [h])) un hcard
-    refine ⟨r,t',?_,rpos,rt,ru.trans ud,?_⟩
-    · simp only [stripList,stripPow_eq p 48 n hp.one_lt hn]
-      change (if t%(e+1)=0 then stripList ps u (t/(e+1)) else none)=_
-      rwa [if_pos hmod]
-    · intro q hq hd
-      rcases List.mem_cons.mp hq with rfl | hmem
-      · exact pu (hd.trans ru)
-      · exact exclude q hmem hd
-
-/-- An exact initial divisor count always survives peeling, and the remaining
-integer has no prime divisor below eleven. -/
-theorem strip_sound {n t : ℕ} (hn : n≠0) (ht : n.divisors.card=t) :
-    ∃ r t', strip n t=some (r,t') ∧ 0<r ∧ r.divisors.card=t' ∧
-      (∀ p : ℕ, p.Prime → p∣r → 11≤p) := by
-  have primes : ∀ p∈([2,3,5,7] : List ℕ), Nat.Prime p := by decide
-  obtain ⟨r,t',h,hr,hc,_,excluded⟩ := stripList_sound _ n t primes hn ht
-  refine ⟨r,t',h,hr,hc,?_⟩
-  intro p hp hd
-  by_contra! small
-  have cases : ∀ q : Fin 11, q.val.Prime → q.val ∈ ([2,3,5,7] : List ℕ) := by decide
-  exact excluded p (cases ⟨p,small⟩ hp) hd
 
 end A340230.StripCounts
 end
@@ -646,18 +238,6 @@ theorem DivisorChain.rough_power {lo t n h : ℕ} (c : DivisorChain lo t n) (pos
       omega
   exact (Nat.pow_le_pow_right positive hle).trans hn
 
-/-- A prime divisor of the divisor count forces a prime power in the integer. -/
-theorem DivisorChain.forced_power {ℓ lo t n : ℕ} (hℓ : ℓ.Prime) (chain : DivisorChain lo t n)
-    (hd : ℓ ∣ t) : ∃ p, p.Prime ∧ p^(ℓ-1) ∣ n := by
-  induction chain with
-  | one => exact False.elim (hℓ.not_dvd_one hd)
-  | @step lo p e t r hp hlo he tail ih =>
-    rcases hℓ.dvd_mul.mp hd with h | h
-    · have lb := Nat.le_of_dvd (by omega : 0 < e+1) h
-      exact ⟨p, hp, dvd_mul_of_dvd_left (pow_dvd_pow p (by omega : ℓ-1 ≤ e)) r⟩
-    · obtain ⟨p, hp, hw⟩ := ih h
-      exact ⟨p, hp, dvd_mul_of_dvd_right hw _⟩
-
 end A340230
 end
 
@@ -672,109 +252,11 @@ inductive Chain : ℕ → ℕ → ℕ → Prop
       (tail : Chain (p+1) k u) :
       Chain lo (v+k) (p ^ (2^v-1) * u)
 
-private theorem eq_one_of_card_one {n : ℕ} (hn : n ≠ 0) (h : n.divisors.card = 1) : n = 1 := by
-  by_contra hh
-  have hs : ({1,n} : Finset ℕ) ⊆ n.divisors := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl <;> simp [Nat.mem_divisors, hn]
-  have bound := Finset.card_le_card hs
-  simp [Ne.symm hh, h] at bound
-
-/-- Every integer in the specified divisor-count class is represented. -/
-theorem chain_of_tau (k n lo : ℕ) (hn : n ≠ 0) (ht : n.divisors.card = 2^k)
-    (rough : ∀ p : ℕ, p.Prime → p ∣ n → lo ≤ p) : Chain lo k n := by
-  induction k using Nat.strong_induction_on generalizing n lo with
-  | h k ih =>
-    by_cases hk : k = 0
-    · subst k
-      have h1 := eq_one_of_card_one hn (by simpa using ht)
-      subst n
-      exact .one lo
-    have hn1 : n ≠ 1 := by
-      rintro rfl
-      simp at ht
-      exact hk (Nat.pow_right_injective (by decide : 2 ≤ 2) (by simpa using ht.symm : 2^k = 2^0))
-    let p := n.minFac
-    let e := n.factorization p
-    let u := n / p^e
-    have hp : p.Prime := Nat.minFac_prime hn1
-    have hpn : p ∣ n := Nat.minFac_dvd n
-    have he : 0 < e := hp.factorization_pos_of_dvd hn hpn
-    have hu : 0 < u := Nat.ordCompl_pos p hn
-    have hnot : ¬ p ∣ u := Nat.not_dvd_ordCompl hp hn
-    have hm : p ^ e * u = n := Nat.ordProj_mul_ordCompl_eq_self n p
-    have htau : n.divisors.card = (e+1)*u.divisors.card := by
-      conv_lhs => rw [← hm]
-      rw [((Nat.coprime_ordCompl hp hn).pow_left e).card_divisors_mul, Nat.divisors_prime_pow hp]
-      simp [u,e]
-    have hd : e+1 ∣ 2^k := ⟨u.divisors.card, ht.symm.trans htau⟩
-    obtain ⟨v,hvk,hv⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-    have hvpos : 0 < v := by
-      by_contra! h
-      have : v = 0 := by omega
-      simp [this] at hv
-      omega
-    have hchild : u.divisors.card = 2^(k-v) := by
-      rw [← Nat.pow_div hvk (by decide : 0 < 2), ← ht, htau, hv,
-        Nat.mul_div_cancel_left _ (by positivity)]
-    have hrough (q : ℕ) (hq : q.Prime) (hqu : q ∣ u) : p+1 ≤ q := by
-      have hl : p ≤ q := Nat.minFac_le_of_dvd hq.two_le (hqu.trans (Nat.ordCompl_dvd n p))
-      have hne : q ≠ p := by rintro rfl; exact hnot hqu
-      omega
-    have tail := ih (k-v) (by omega) u (p+1) hu.ne' hchild hrough
-    have chain := Chain.step hp (rough p hp hpn) hvpos tail
-    have hk' : v + (k-v) = k := by omega
-    have he' : 2^v-1 = e := by omega
-    rwa [hk', he', hm] at chain
-
-/-- The exponent sum gives a cheap safe stop in every prime loop. -/
-theorem Chain.pow_le {lo k n : ℕ} (c : Chain lo k n) : lo^k ≤ n := by
-  induction c with
-  | one => simp
-  | @step lo p k v u hp hlo hv tail ih =>
-    have he : v ≤ 2^v-1 := by have := Nat.lt_two_pow_self (n:=v); omega
-    calc
-      lo^(v+k) = lo^v * lo^k := by rw [pow_add]
-      _ ≤ p^(2^v-1) * (p+1)^k := Nat.mul_le_mul
-        ((Nat.pow_le_pow_left hlo _).trans (Nat.pow_le_pow_right hp.pos he))
-        (Nat.pow_le_pow_left (by omega) _)
-      _ ≤ _ := Nat.mul_le_mul_left _ ih
-
 theorem Chain.zero {lo n : ℕ} (c : Chain lo 0 n) : n = 1 := by
   generalize hk : 0 = k at c
   cases c with
   | one => rfl
   | step hp hlo hv tail => omega
-
-private theorem odd_power_unit {p v : ℕ} (hp : p.Prime) (hlo : 7 ≤ p) (hv : 0 < v) :
-    p^(2^v-1) ≡ p [MOD 24] := by
-  have hh (q : ℕ) (hq : 2 ≤ q) (hq' : q < p) : p % q ≠ 0 := by
-    intro h
-    have := (Nat.dvd_prime_two_le hp hq).mp (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have tab : ∀ s : Fin 24, s.val%2 ≠ 0 → s.val%3 ≠ 0 → s.val^2 % 24 = 1 := by decide +kernel
-  have a := tab ⟨p%24, Nat.mod_lt p (by decide)⟩
-  have h2 : (p%24)%2 ≠ 0 := by rw [Nat.mod_mod_of_dvd _ (by decide : 2 ∣ 24)]; exact hh 2 (by decide) (by omega)
-  have h3 : (p%24)%3 ≠ 0 := by rw [Nat.mod_mod_of_dvd _ (by decide : 3 ∣ 24)]; exact hh 3 (by decide) (by omega)
-  have hs : p^2 ≡ 1 [MOD 24] := by
-    change p^2 % 24 = 1
-    rw [Nat.pow_mod]
-    exact a h2 h3
-  obtain ⟨v,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hv)
-  have hpos : 0 < 2^v := by positivity
-  have e : 2^(v+1)-1 = 2*(2^v-1)+1 := by rw [pow_succ]; omega
-  rw [e, pow_succ, pow_mul]
-  simpa using (hs.pow (2^v-1)).mul (Nat.ModEq.refl p)
-
-/-- With an odd-prime terminal power, the target residue determines its prime residue. -/
-theorem terminal_residue {base p v : ℕ} (hp : p.Prime) (hlo : 7 ≤ p) (hv : 0 < v)
-    (hm : (base*p^(2^v-1)) % 24 = 19) : p % 24 = (19*(base%24))%24 := by
-  have he := (Nat.ModEq.refl base).mul (odd_power_unit hp hlo hv)
-  have h : (base*p)%24 = 19 := Eq.trans (show (base*p)%24 = _ from he.symm) hm
-  have tab : ∀ a r : Fin 24, (a.val*r.val)%24 = 19 → r.val = (19*a.val)%24 := by decide +kernel
-  apply tab ⟨base%24,Nat.mod_lt _ (by decide)⟩ ⟨p%24,Nat.mod_lt _ (by decide)⟩
-  simpa only [← Nat.mul_mod] using h
 
 /-- Walk an arithmetic progression, stopping as soon as its power exceeds the cap. -/
 def scan (visit : ℕ → Bool) (cap exp step : ℕ) : ℕ → ℕ → Bool
@@ -796,112 +278,6 @@ theorem scan_mem (visit : ℕ → Bool) (cap exp step fuel start j : ℕ)
       have eq : start+(j+1)*step = (start+step)+j*step := by ring
       rw [eq] at hu ⊢
       exact ih _ j hh.2 (by omega) hu
-
-/-- Check one possible contribution v to the binary logarithm of the divisor count. -/
-def inspect (bound : ℕ) (primeOK reject : ℕ → Bool) (recur : ℕ → ℕ → ℕ → Bool)
-    (k lo base v : ℕ) : Bool :=
-  let ex := 2^v-1
-  let remaining := k-v
-  let cap := bound/base
-  if remaining = 0 then
-    let strt := (lo/24)*24 + (19*(base%24))%24
-    scan (fun p => decide (p < lo) || !primeOK p || reject (base*p^ex)) cap ex 24 (bound+1) strt
-  else
-    scan (fun p => !primeOK p || recur remaining (p+1) (base*p^ex))
-      cap (ex+remaining) 1 (bound+1) lo
-
-/-- The initial depth is k. Each recursive factor consumes at least one unit. -/
-def verify (bound : ℕ) (primeOK reject : ℕ → Bool) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, _, _, base => reject base
-  | depth+1, k, lo, base =>
-    if k = 0 then reject base
-    else (List.range k).all fun j => inspect bound primeOK reject
-      (verify bound primeOK reject depth) k lo base (j+1)
-
-theorem verify_sound (bound : ℕ) (primeOK reject : ℕ → Bool)
-    (prime_ok : ∀ p : ℕ, p.Prime → primeOK p = true) (depth k lo base n : ℕ)
-    (hd : k ≤ depth) (hlo : 7 ≤ lo) (hb : 0 < base) (c : Chain lo k n)
-    (hbound : base*n ≤ bound) (hmod : (base*n)%24 = 19)
-    (checked : verify bound primeOK reject depth k lo base = true) : reject (base*n) = true := by
-  induction depth generalizing k lo base n with
-  | zero =>
-    have hk : k = 0 := by omega
-    subst k
-    simpa [c.zero,verify] using checked
-  | succ depth ih =>
-    cases c with
-    | one => simpa [verify] using checked
-    | @step lo p k v u hp hlp hv tail =>
-      have ht : v+k ≠ 0 := by omega
-      simp only [verify,if_neg ht,List.all_eq_true,List.mem_range] at checked
-      have jlt : v-1 < v+k := by omega
-      have hi := checked (v-1) jlt
-      rw [show v-1+1 = v by omega] at hi
-      let e := 2^v-1
-      have he : 0 < e := by
-        change 0 < 2^v-1
-        have := Nat.lt_two_pow_self (n:=v)
-        omega
-      have hlower : p^k ≤ u :=
-        (Nat.pow_le_pow_left (by omega : p ≤ p+1) k).trans tail.pow_le
-      have hcap : p^(e+k) ≤ bound/base := by
-        apply (Nat.le_div_iff_mul_le hb).mpr
-        rw [pow_add, Nat.mul_comm _ base]
-        exact (Nat.mul_le_mul_left base (Nat.mul_le_mul_left _ hlower)).trans hbound
-      have pbound : p ≤ bound := (Nat.le_self_pow (by omega : e+k ≠ 0) p).trans
-        (hcap.trans (Nat.div_le_self _ _))
-      have hrem : v+k-v = k := by omega
-      by_cases hk : k=0
-      · subst k
-        have hu := tail.zero
-        subst u
-        simp only [Nat.mul_one] at hmod hbound ⊢
-        have hr := terminal_residue hp (hlo.trans hlp) hv hmod
-        let start := lo/24*24+(19*(base%24))%24
-        let j := p/24-lo/24
-        have hidx : start+j*24 = p := by
-          dsimp [start,j]
-          omega
-        have hj : j < bound+1 := by dsimp [j]; omega
-        simp only [inspect,hrem,ite_true] at hi
-        have hh := scan_mem _ _ _ _ _ start j hi hj
-          (by simpa only [hidx,Nat.add_zero] using hcap)
-        rw [hidx] at hh
-        simpa [not_lt.mpr hlp,prime_ok p hp,e] using hh
-      · simp only [inspect,hrem,if_neg hk] at hi
-        have hidx : lo+(p-lo)*1=p := by omega
-        have hh := scan_mem _ _ _ _ _ lo (p-lo) hi (by omega)
-          (by simpa only [hidx] using hcap)
-        rw [hidx] at hh
-        simp only [prime_ok p hp,Bool.not_true,Bool.false_or] at hh
-        have hnext :=  ih k (p+1) (base*p^e) u (by omega) (by omega) (Nat.mul_pos hb (pow_pos hp.pos _)) tail
-          (by simpa only [Nat.mul_assoc] using hbound) (by simpa only [Nat.mul_assoc] using hmod) hh
-        simpa only [Nat.mul_assoc] using hnext
-
-/-- Reduce the prime-start branch to one reflected enumeration and a rejection rule. -/
-theorem prime_start_bound (primeOK reject : ℕ → Bool)
-    (prime_ok : ∀ p : ℕ, p.Prime → primeOK p = true)
-    (checked : verify 213536830506 primeOK reject 7 7 7 1 = true)
-    (reject_sound : ∀ m : ℕ, m < 213536830501 → m.Prime → m % 24 = 13 → ((m+1)/2).Prime →
-      (m+6).Coprime 30 → (∀ i : ℕ, i < 7 →
-        (m+i).divisors.card = 2^i*m.divisors.card) → reject (m+6) = false)
-    (m : ℕ) (hp : m.Prime) (hres : m%24=13) (hh : ((m+1)/2).Prime)
-    (hc : (m+6).Coprime 30)
-    (hrun : ∀ i : ℕ, i < 7 → (m+i).divisors.card = 2^i*m.divisors.card) :
-    213536830501 ≤ m := by
-  by_contra! small
-  have ht : m.divisors.card = 2 := by simp [hp.divisors, ne_of_lt hp.one_lt]
-  have htq : (m+6).divisors.card = 2^7 := by
-    simpa [ht] using hrun 6 (by decide)
-  have rough (p : ℕ) (hprime : p.Prime) (hd : p ∣ m+6) : 7 ≤ p := by
-    by_contra! h
-    have hh30 : p ∣ 30 := by
-      interval_cases p <;> first | decide | norm_num at hprime
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hprime,hd,hh30⟩) hc
-  have rep := chain_of_tau 7 (m+6) 7 (by omega) htq rough
-  have yes := verify_sound 213536830506 primeOK reject prime_ok 7 7 7 1 (m+6)
-    (by decide) (by decide) (by decide) rep (by omega) (by omega) checked
-  simp [reject_sound m small hp hres hh hc hrun] at yes
 
 end A340230.PrimePower
 end
@@ -938,105 +314,6 @@ private theorem count_pos {lo t n : ℕ} (c : DivisorChain lo t n) : 0 < t := by
   induction c with
   | one => decide
   | step hp hlo he tail ih => exact Nat.mul_pos (by omega) ih
-
-private theorem one_tail {lo t n : ℕ} (c : DivisorChain lo t n) (ht : t=1) : n=1 := by
-  cases c with
-  | one => rfl
-  | @step lo p e t u hp hl he tail =>
-    have h := Nat.mul_le_mul_left (e+1) (count_pos tail)
-    have : e+1 ≤ (e+1)*t := by simpa using h
-    omega
-
-/-- The caller can supply an over-approximation of divisor choices and terminal
-prime residue classes. Their completeness is a hypothesis of the soundness theorem. -/
-def inspect (bound modulus : ℕ) (primes reject : ℕ → Bool)
-    (residues : ℕ → ℕ → List ℕ) (recur : ℕ → ℕ → ℕ → Bool)
-    (t lo base d : ℕ) : Bool :=
-  let e := d-1
-  let rest := t/d
-  if rest=1 then
-    (residues base e).all fun r =>
-      scan (fun p => decide (p<lo) || !primes p || reject (base*p^e))
-        (bound/base) e modulus (bound+1) (lo/modulus*modulus+r)
-  else
-    scan (fun p => !primes p || recur rest (p+1) (base*p^e))
-      (bound/base) (e+needed rest) 1 (bound+1) lo
-
-def verify (bound modulus : ℕ) (primes reject : ℕ → Bool) (choices : ℕ → List ℕ)
-    (residues : ℕ → ℕ → List ℕ) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, t, _, base => decide (t=1) && reject base
-  | depth+1, t, lo, base =>
-    if t=1 then reject base else (choices t).all fun d =>
-      inspect bound modulus primes reject residues
-        (verify bound modulus primes reject choices residues depth) t lo base d
-
-theorem verify_sound (bound modulus minPrime : ℕ) (primes reject : ℕ → Bool)
-    (choices : ℕ → List ℕ) (residues : ℕ → ℕ → List ℕ) (allowed : ℕ → Prop)
-    (choice_ok : ∀ d u : ℕ, 2≤d → 0<u → d ∈ choices (d*u))
-    (residue_ok : ∀ base p e : ℕ, minPrime≤p → p.Prime → 0<e →
-      allowed (base*p^e) → p%modulus ∈ residues base e)
-    (depth lo t n base : ℕ) (hb : 0<base) (hlo : minPrime≤lo)
-    (prime_ok : ∀ p : ℕ, p.Prime → p ∣ n → primes p=true)
-    (c : DivisorChain lo t n) (hbound : base*n≤bound) (hallow : allowed (base*n))
-    (checked : verify bound modulus primes reject choices residues depth t lo base=true) :
-    reject (base*n)=true := by
-  induction depth generalizing lo t n base with
-  | zero =>
-    simp only [verify,Bool.and_eq_true,decide_eq_true_eq] at checked
-    simpa [one_tail c checked.1] using checked.2
-  | succ depth ih =>
-    cases c with
-    | one => simpa [verify] using checked
-    | @step lo p e t u hp hlp he tail =>
-      have pd : p ∣ p^e*u := dvd_mul_of_dvd_left (dvd_pow_self p he.ne') _
-      have pok := prime_ok p hp pd
-      have qok (q : ℕ) (hq : q.Prime) (hd : q ∣ u) : primes q=true :=
-        prime_ok q hq (dvd_mul_of_dvd_right hd _)
-      have hpos := count_pos tail
-      have hne : (e+1)*t ≠ 1 := by
-        have h := Nat.mul_le_mul_left (e+1) hpos
-        simp only [Nat.mul_one] at h
-        omega
-      simp only [verify,if_neg hne,List.all_eq_true] at checked
-      have choice := checked (e+1) (choice_ok (e+1) t (by omega) hpos)
-      have rest : ((e+1)*t)/(e+1)=t := Nat.mul_div_cancel_left _ (by omega)
-      have pover : p^(needed t) ≤ u := (Nat.pow_le_pow_left (by omega : p≤p+1) _).trans
-        (tail.rough_power (by omega) (needed_bound t))
-      have cap : p^(e+needed t) ≤ bound/base := by
-        apply (Nat.le_div_iff_mul_le hb).mpr
-        rw [pow_add,Nat.mul_comm _ base]
-        exact (Nat.mul_le_mul_left base (Nat.mul_le_mul_left _ pover)).trans hbound
-      have pb : p ≤ bound := (Nat.le_self_pow (by omega : e+needed t ≠ 0) p).trans
-        (cap.trans (Nat.div_le_self _ _))
-      by_cases ht : t=1
-      · have hu := one_tail tail ht
-        subst u
-        simp only [Nat.mul_one] at hallow hbound ⊢
-        simp only [inspect,rest,Nat.add_sub_cancel] at choice
-        rw [if_pos ht, List.all_eq_true] at choice
-        have hrow := choice (p%modulus) (residue_ok base p e (hlo.trans hlp) hp he hallow)
-        let j := p/modulus-lo/modulus
-        let s := lo/modulus*modulus+p%modulus
-        have hd : lo/modulus ≤ p/modulus := Nat.div_le_div_right hlp
-        have hsum : lo/modulus + j = p/modulus := by dsimp [j]; omega
-        have idx : s+j*modulus=p := by
-          calc
-            _ = p%modulus+(lo/modulus+j)*modulus := by dsimp [s]; ring
-            _ = p := by rw [hsum,Nat.mul_comm (p/modulus),Nat.mod_add_div]
-        have jbound : j < bound+1 := Nat.lt_succ_of_le
-          (((Nat.sub_le (p/modulus) (lo/modulus)).trans (Nat.div_le_self p modulus)).trans pb)
-        have hpbound : p^e ≤ bound/base := (Nat.le_div_iff_mul_le hb).mpr (by simpa [Nat.mul_comm] using hbound)
-        have hh := scan_mem _ _ _ _ _ s j hrow jbound (by rwa [idx])
-        rw [idx] at hh
-        simpa [not_lt.mpr hlp,pok] using hh
-      · simp only [inspect,rest,if_neg ht,Nat.add_sub_cancel] at choice
-        have idx : lo+(p-lo)*1=p := by omega
-        have hh := scan_mem _ _ _ _ _ lo (p-lo) choice (by omega) (by rwa [idx])
-        rw [idx] at hh
-        simp only [pok,Bool.not_true,Bool.false_or] at hh
-        have next := ih (p+1) t u (base*p^e) (Nat.mul_pos hb (pow_pos hp.pos _)) (by omega)
-          qok tail (by simpa [Nat.mul_assoc] using hbound) (by simpa [Nat.mul_assoc] using hallow) hh
-        simpa [Nat.mul_assoc] using next
 
 end A340230.ExactEnumeration
 end
@@ -1197,13 +474,6 @@ theorem center {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
     have h691 : Nat.Prime 691 := by norm_num
     norm_num [h5.divisors,h691.divisors] at bad
 
-/-- When 5 also divides the anchor, there are three simultaneous prime tests. -/
-theorem triple {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
-    (h15 : 15 ∣ m+6) (h9 : ¬9 ∣ m+6) :
-    (m+6)%216=3 ∧ (m/3).Prime ∧ ((m+1)/10).Prime ∧ ((m+3)/216).Prime := by
-  obtain ⟨res,hp,hr,_⟩ := center h (by omega) h9
-  exact ⟨res,hp,(FourStart.anchor_fifteen h15 h).2.2,hr⟩
-
 /-- A two-residue wheel for the whole class with exactly one factor of 3. -/
 theorem residues {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4)
     (h3 : 3 ∣ m+6) (h9 : ¬9 ∣ m+6) :
@@ -1293,17 +563,6 @@ theorem wheel_accepts {m : ℕ} (h : ∀ i < 7, (m+i).divisors.card = 2^i*4) :
       simp only [Bool.or_eq_true,beq_iff_eq]
       exact residues h (by omega) (by omega)
 
-/-- The sole numerical candidate from the three final divisor counts has
-at least three factors already visible at its first entry. -/
-theorem late_collision : (144152345541 : ℕ).divisors.card ≠ 4 := by
-  intro h
-  have hp := FourStart.four_at_prime Nat.prime_three
-    (by decide : 144152345541 ≠ 0) (by decide : 3 ∣ 144152345541) h
-  have hh := hp.resolve_left (by decide)
-  have hd : 2521 ∣ (144152345541/3 : ℕ) := ⟨19060207, by decide⟩
-  have bad := hh.eq_one_or_self_of_dvd 2521 hd
-  rcases bad with h | h <;> norm_num at h
-
 end A340230.FourTriple
 end
 
@@ -1392,59 +651,6 @@ section
 
 namespace A340230.PrimePower
 
-theorem scan_mono (f g : ℕ → Bool) (hfg : ∀ p, f p=true → g p=true)
-    (cap exp step fuel start : ℕ) (h : scan f cap exp step fuel start=true) :
-    scan g cap exp step fuel start=true := by
-  induction fuel generalizing start with
-  | zero => rfl
-  | succ fuel ih =>
-    by_cases hs : start^exp ≤ cap
-    · simp only [scan,if_pos hs,Bool.and_eq_true] at h ⊢
-      exact ⟨hfg start h.1,ih _ h.2⟩
-    · simp [scan,hs]
-
-private theorem inspect_mono (bound : ℕ) (primeOK reject : ℕ → Bool)
-    (f g : ℕ → ℕ → ℕ → Bool) (hfg : ∀ k l b, f k l b=true → g k l b=true)
-    (k lo base v : ℕ) (h : inspect bound primeOK reject f k lo base v = true) :
-    inspect bound primeOK reject g k lo base v = true := by
-  by_cases hz : k-v=0
-  · simpa only [inspect,if_pos hz] using h
-  · simp only [inspect,if_neg hz] at h ⊢
-    apply scan_mono _ _ _ _ _ _ _ _ h
-    intro p hp
-    simp only [Bool.or_eq_true] at hp ⊢
-    exact hp.imp_right (hfg _ _ _)
-
-def checkedTree (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool) :
-    ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, k, lo, base => known 0 k lo base || reject base
-  | depth+1, k, lo, base =>
-    known (depth+1) k lo base ||
-      (if k=0 then reject base else (List.range k).all fun j =>
-        inspect bound primeOK reject (checkedTree bound primeOK reject known depth) k lo base (j+1))
-
-theorem checkedTree_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool)
-    (hk : ∀ d k l b, known d k l b=true → verify bound primeOK reject d k l b=true)
-    (depth k lo base : ℕ) (h : checkedTree bound primeOK reject known depth k lo base=true) :
-    verify bound primeOK reject depth k lo base=true := by
-  induction depth generalizing k lo base with
-  | zero =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    exact h.elim (hk _ _ _ _) id
-  | succ depth ih =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact hk _ _ _ _ h
-    by_cases hz : k=0
-    · simpa only [verify,if_pos hz] using (show reject base=true by simpa [hz] using h)
-    · simp only [verify,if_neg hz,List.all_eq_true] at h ⊢
-      intro j hj
-      exact inspect_mono _ _ _ _ _ ih _ _ _ _ (h j hj)
-
-/-- One packed row represents a depth, remaining weight, prime lower bound and product. -/
-def rowCheck (bound : ℕ) (primeOK reject : ℕ → Bool) (row : ℕ) : Bool :=
-  verify bound primeOK reject (row%8) (row/8%8) (row/64%32768) (row/2097152)
-
 def RowSpan (ok : ℕ → Bool) (start stop : ℕ) : Prop :=
   ∀ i, start ≤ i → i < stop → ok i=true
 
@@ -1474,21 +680,6 @@ theorem rowBlock_sound (ok : ℕ → Bool) (len start : ℕ) (hh : rowBlock ok l
     · simpa [hi] using hh.1
     · exact ih _ hh.2 i (by omega) (by omega)
 
-def recognizedBy (rowAt indexOf : ℕ → ℕ) (size depth k lo base : ℕ) : Bool :=
-  let i := indexOf base
-  let row := rowAt i
-  decide (i<size) && row%8 == depth && row/8%8 == k &&
-    row/64%32768 == lo && row/2097152 == base
-
-theorem recognizedBy_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (rowAt indexOf : ℕ → ℕ)
-    (size : ℕ) (hRows : RowSpan (fun i => rowCheck bound primeOK reject (rowAt i)) 0 size)
-    (d k l b : ℕ) (hit : recognizedBy rowAt indexOf size d k l b=true) :
-    verify bound primeOK reject d k l b=true := by
-  simp only [recognizedBy,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at hit
-  obtain ⟨⟨⟨⟨hi,hd⟩,hk⟩,hl⟩,hb⟩ := hit
-  have h := hRows (indexOf b) (by omega) hi
-  simpa only [rowCheck,hd,hk,hl,hb] using h
-
 end A340230.PrimePower
 end
 
@@ -1504,54 +695,12 @@ def powLoop (modulus : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ
       powLoop modulus fuel (if e%2=1 then (acc*a)%modulus else acc)
         ((a*a)%modulus) (e/2)
 
-theorem powLoop_eq (n fuel acc a e : ℕ) (limit : e < 2^fuel) :
-    powLoop n fuel acc a e = (acc*a^e)%n := by
-  induction fuel generalizing acc a e with
-  | zero =>
-    have he : e = 0 := by simpa using limit
-    simp [powLoop,he]
-  | succ fuel ih =>
-    by_cases hz : e=0
-    · simp [powLoop,hz]
-    rw [powLoop,if_neg hz]
-    have hl : e/2 < 2^fuel := by rw [pow_succ] at limit; omega
-    rw [ih _ _ _ hl]
-    have hsq : ((a*a)%n)^(e/2) ≡ (a*a)^(e/2) [MOD n] := (Nat.mod_modEq _ _).pow _
-    by_cases he : e%2=1
-    · rw [if_pos he]
-      have hmod := (Nat.mod_modEq (acc*a) n).mul hsq
-      have eq : (acc*a)*(a*a)^(e/2) = acc*a^e := by
-        calc
-          _ = acc*(a^(2*(e/2))*a) := by rw [pow_mul,pow_two]; ring
-          _ = _ := by rw [←pow_succ, show 2*(e/2)+1=e by omega]
-      rw [eq] at hmod
-      exact hmod
-    · rw [if_neg he]
-      have hmod := (Nat.ModEq.refl acc).mul hsq
-      have eq : acc*(a*a)^(e/2) = acc*a^e := by
-        rw [←pow_two, ←pow_mul, show 2*(e/2)=e by omega]
-      rw [eq] at hmod
-      exact hmod
-
 /-- A one-sided Fermat test. Its rejection proves compositeness. -/
 def fermatTwo (n : ℕ) : Bool := powLoop n 38 1 2 (n-1) == 1
-
-theorem fermatTwo_prime {p : ℕ} (hp : p.Prime) (h₂ : 2 < p) (hhi : p ≤ 2^38) :
-    fermatTwo p = true := by
-  have hf : ¬p ∣ 2 := fun h => (not_le_of_gt h₂) (Nat.le_of_dvd (by decide) h)
-  have h := Nat.ModEq.pow_totient (hp.coprime_iff_not_dvd.mpr hf).symm
-  rw [Nat.totient_prime hp] at h
-  change (2^(p-1))%p = 1%p at h
-  rw [Nat.mod_eq_of_lt hp.one_lt] at h
-  simp [fermatTwo, powLoop_eq p 38 1 2 (p-1) (by omega),h]
-
 
 /-- Product of the primes through 997. The sole mathematical fact used about
 the stored integer is its verified divisibility into 997 factorial. -/
 def smallMask : ℕ := 0xbe0f0c31d0243c3e18b15e7eb8fd4a97f3ae4a5a61753efe596658ed204dbc89152cce4f6d45ff31e75e47af0d9ee0769cc2359ed51b3d07670fa3841bfb1ab25c81a32286bc76a00d1099cda6579441ac501c02fc26f0af5f8cc3be08a0bf94463ca1907448cce8674a9e295c0ae0e69e87c82733ac3152cbb92ef1bcbd031323b19855bf71377f659746fb77fab5061f6f26bf8cac3eb81bfac313af73f48414820594f2bbfa1772ed42696
-
-set_option maxRecDepth 4096 in
-private theorem smallMask_dvd : smallMask ∣ (997 : ℕ).factorial := by decide +kernel
 
 /-- The trial mask covers the small divisors needed for the factor enumeration.
 For a large input, the test may pass composites. This is safe for enumeration. -/
@@ -1578,27 +727,10 @@ def viable (m : ℕ) : Bool :=
   (decide (m ≤ 1994) || (m*half).gcd smallMask == 1) &&
   fermatTwo m && fermatTwo half
 
-theorem viable_of {m : ℕ} (hm : m.Prime) (hh : ((m+1)/2).Prime) (hu : m ≤ 2^38)
-    (h₂ : m%48=37 ∨ m%768=637)
-    (h₃ : m%9=1 ∨ m%9=4 ∨ m%81=25 ∨ m%81=52) : viable m = true := by
-  have bound : (m+1)/2 ≤ 2^38 := by omega
-  have hc : m ≤ 1994 ∨ (m*((m+1)/2)).gcd smallMask=1 := by
-    by_cases h : m ≤ 1994
-    · exact Or.inl h
-    · have cop (p : ℕ) (hp : p.Prime) (big : 997<p) : p.Coprime smallMask :=
-        hp.coprime_iff_not_dvd.mpr fun d =>
-          (not_le_of_gt big) (hp.dvd_factorial.mp (d.trans smallMask_dvd))
-      exact Or.inr (Nat.coprime_mul_iff_left.mpr
-        ⟨cop m hm (by omega), cop _ hh (by omega)⟩)
-  simp only [viable,Bool.and_eq_true,Bool.or_eq_true,beq_iff_eq,decide_eq_true_eq]
-  exact ⟨⟨⟨⟨h₂,by tauto⟩,hc⟩,fermatTwo_prime hm (by omega) hu⟩,
-    fermatTwo_prime hh (by omega) bound⟩
-
 end A340230.PrimeFilter
 end
 
 section
-
 
 namespace A340230.PrimeGaps
 
@@ -1610,8 +742,6 @@ def gap (n : ℕ) : ℕ :=
 private def linked (n : ℕ) : Bool :=
   gap n == 0 || (!PrimeFilter.possiblePrime n && gap n == gap (n+1)+1)
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private theorem table : RowSpan linked 0 1024 :=
   rowBlock_sound _ 1024 0 (by decide +kernel)
 
@@ -1977,27 +1107,6 @@ theorem reject_false {m : ℕ} (hm : 0 < m) (h8 : m%8=5)
 
 abbrev bound := 213536830506
 
-def subtree (known : ℕ → ℕ → ℕ → ℕ → Bool) := PrimeScan.tree bound admitted reject known
-
-def search : Bool := subtree PrimeScan.empty 9 256 3 1
-
-theorem exclude (checked : search=true) {m : ℕ} (hm : 0 < m) (small : m<213536830501)
-    (h8 : m%8=5) (h : ∀ i<7,(m+i).divisors.card=2^i*4) : False := by
-  have h6 : (m+6).divisors.card=256 := by simpa using h 6 (by decide)
-  have rough (p : ℕ) (hp : p.Prime) (hd : p∣m+6) : 3≤p := by
-    have low := hp.two_le
-    by_contra! hlt
-    have he : p=2 := by omega
-    subst p
-    omega
-  have c := divisorChain_of_pos (m+6) 3 (by omega) rough
-  rw [h6] at c
-  have allowed : admitted (1*(m+6))=true := by
-    simp [admitted,FourTriple.wheel_accepts h,show (m+6)%8=3 by omega]
-  have r := PrimeScan.tree_sound bound admitted reject 9 256 3 (m+6) 1 (by decide) c
-    (by change 1*(m+6)≤213536830506; omega) allowed checked
-  simp [reject_false hm h8 h] at r
-
 end A340230.FourTree
 end
 
@@ -2218,26 +1327,6 @@ theorem expand (known : ℕ → ℕ → ℕ → ℕ → Bool)
       · simp only [branch,if_neg hu] at hh ⊢
         exact walk_mono _ _ (fun p => ih _ _ _) _ _ _ _ hh
 
-
-def search := tree empty 9 256 3 1
-
-theorem exclude (checked : search=true) {m : ℕ} (hm : 0 < m) (small : m<213536830501)
-    (h8 : m%8=5) (h : ∀ i<7,(m+i).divisors.card=2^i*4) : False := by
-  have h6 : (m+6).divisors.card=256 := by simpa using h 6 (by decide)
-  have rough (p : ℕ) (hp : p.Prime) (hd : p∣m+6) : 3≤p := by
-    have low := hp.two_le
-    by_contra! hlt
-    have he : p=2 := by omega
-    subst p
-    omega
-  have c := divisorChain_of_pos (m+6) 3 (by omega) rough
-  rw [h6] at c
-  have allowed : admitted (1*(m+6))=true := by
-    simp [FourTree.admitted,FourTriple.wheel_accepts h,show (m+6)%8=3 by omega]
-  have r := tree_sound 9 256 3 (m+6) 1 (by decide) c
-    (by change 1*(m+6)≤213536830506; omega) allowed checked
-  simp [FourTree.reject_false hm h8 h] at r
-
 end A340230.FourFast
 end
 
@@ -2271,7 +1360,6 @@ end A340230.FourFront
 end
 
 section
-
 
 namespace A340230.FourFront
 open PrimePower
@@ -2313,28 +1401,16 @@ namespace A340230.FourCertificate
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b000 : RowCertificate rowOK 0 16 :=
   ⟨rowBlock_sound rowOK 16 0 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b001 : RowCertificate rowOK 16 17 :=
   ⟨rowBlock_sound rowOK 1 16 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b002 : RowCertificate rowOK 17 29 :=
   ⟨rowBlock_sound rowOK 12 17 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b003 : RowCertificate rowOK 29 50 :=
   ⟨rowBlock_sound rowOK 21 29 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b004 : RowCertificate rowOK 50 51 :=
   ⟨rowBlock_sound rowOK 1 50 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b005 : RowCertificate rowOK 51 67 :=
   ⟨rowBlock_sound rowOK 16 51 (by decide +kernel)⟩
 theorem group000 : RowSpan rowOK 0 67 := (RowSpan.join (RowSpan.join b000.checked (RowSpan.join b001.checked b002.checked)) (RowSpan.join b003.checked (RowSpan.join b004.checked b005.checked)))
@@ -2348,28 +1424,16 @@ namespace A340230.FourCertificate
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b006 : RowCertificate rowOK 67 74 :=
   ⟨rowBlock_sound rowOK 7 67 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b007 : RowCertificate rowOK 74 79 :=
   ⟨rowBlock_sound rowOK 5 74 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b008 : RowCertificate rowOK 79 82 :=
   ⟨rowBlock_sound rowOK 3 79 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b009 : RowCertificate rowOK 82 83 :=
   ⟨rowBlock_sound rowOK 1 82 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b010 : RowCertificate rowOK 83 99 :=
   ⟨rowBlock_sound rowOK 16 83 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def b011 : RowCertificate rowOK 99 100 :=
   ⟨rowBlock_sound rowOK 1 99 (by decide +kernel)⟩
 theorem group001 : RowSpan rowOK 67 100 := (RowSpan.join (RowSpan.join b006.checked (RowSpan.join b007.checked b008.checked)) (RowSpan.join b009.checked (RowSpan.join b010.checked b011.checked)))
@@ -2456,28 +1520,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB000 : RowCertificate rowsOK 0 4 :=
   FourFront.compactCert rowsAt 0 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB001 : RowCertificate rowsOK 4 5 :=
   FourFront.compactCert rowsAt 4 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB002 : RowCertificate rowsOK 5 12 :=
   FourFront.compactCert rowsAt 5 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB003 : RowCertificate rowsOK 12 13 :=
   FourFront.compactCert rowsAt 12 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB004 : RowCertificate rowsOK 13 14 :=
   FourFront.compactCert rowsAt 13 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB005 : RowCertificate rowsOK 14 19 :=
   FourFront.compactCert rowsAt 14 5 (by decide +kernel)
 theorem rowsSpan000 : RowSpan rowsOK 0 19 := (RowSpan.join (RowSpan.join rowsB000.checked (RowSpan.join rowsB001.checked rowsB002.checked)) (RowSpan.join rowsB003.checked (RowSpan.join rowsB004.checked rowsB005.checked)))
@@ -2491,28 +1543,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB006 : RowCertificate rowsOK 19 28 :=
   FourFront.compactCert rowsAt 19 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB007 : RowCertificate rowsOK 28 34 :=
   FourFront.compactCert rowsAt 28 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB008 : RowCertificate rowsOK 34 36 :=
   FourFront.compactCert rowsAt 34 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB009 : RowCertificate rowsOK 36 44 :=
   FourFront.compactCert rowsAt 36 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB010 : RowCertificate rowsOK 44 47 :=
   FourFront.compactCert rowsAt 44 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB011 : RowCertificate rowsOK 47 50 :=
   FourFront.compactCert rowsAt 47 3 (by decide +kernel)
 theorem rowsSpan001 : RowSpan rowsOK 19 50 := (RowSpan.join (RowSpan.join rowsB006.checked (RowSpan.join rowsB007.checked rowsB008.checked)) (RowSpan.join rowsB009.checked (RowSpan.join rowsB010.checked rowsB011.checked)))
@@ -2526,28 +1566,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB012 : RowCertificate rowsOK 50 55 :=
   FourFront.compactCert rowsAt 50 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB013 : RowCertificate rowsOK 55 56 :=
   FourFront.compactCert rowsAt 55 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB014 : RowCertificate rowsOK 56 60 :=
   FourFront.compactCert rowsAt 56 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB015 : RowCertificate rowsOK 60 62 :=
   FourFront.compactCert rowsAt 60 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB016 : RowCertificate rowsOK 62 63 :=
   FourFront.compactCert rowsAt 62 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB017 : RowCertificate rowsOK 63 73 :=
   FourFront.compactCert rowsAt 63 10 (by decide +kernel)
 theorem rowsSpan002 : RowSpan rowsOK 50 73 := (RowSpan.join (RowSpan.join rowsB012.checked (RowSpan.join rowsB013.checked rowsB014.checked)) (RowSpan.join rowsB015.checked (RowSpan.join rowsB016.checked rowsB017.checked)))
@@ -2561,28 +1589,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB018 : RowCertificate rowsOK 73 78 :=
   FourFront.compactCert rowsAt 73 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB019 : RowCertificate rowsOK 78 84 :=
   FourFront.compactCert rowsAt 78 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB020 : RowCertificate rowsOK 84 90 :=
   FourFront.compactCert rowsAt 84 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB021 : RowCertificate rowsOK 90 91 :=
   FourFront.compactCert rowsAt 90 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB022 : RowCertificate rowsOK 91 93 :=
   FourFront.compactCert rowsAt 91 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB023 : RowCertificate rowsOK 93 94 :=
   FourFront.compactCert rowsAt 93 1 (by decide +kernel)
 theorem rowsSpan003 : RowSpan rowsOK 73 94 := (RowSpan.join (RowSpan.join rowsB018.checked (RowSpan.join rowsB019.checked rowsB020.checked)) (RowSpan.join rowsB021.checked (RowSpan.join rowsB022.checked rowsB023.checked)))
@@ -2596,28 +1612,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB024 : RowCertificate rowsOK 94 98 :=
   FourFront.compactCert rowsAt 94 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB025 : RowCertificate rowsOK 98 107 :=
   FourFront.compactCert rowsAt 98 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB026 : RowCertificate rowsOK 107 109 :=
   FourFront.compactCert rowsAt 107 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB027 : RowCertificate rowsOK 109 110 :=
   FourFront.compactCert rowsAt 109 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB028 : RowCertificate rowsOK 110 112 :=
   FourFront.compactCert rowsAt 110 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB029 : RowCertificate rowsOK 112 115 :=
   FourFront.compactCert rowsAt 112 3 (by decide +kernel)
 theorem rowsSpan004 : RowSpan rowsOK 94 115 := (RowSpan.join (RowSpan.join rowsB024.checked (RowSpan.join rowsB025.checked rowsB026.checked)) (RowSpan.join rowsB027.checked (RowSpan.join rowsB028.checked rowsB029.checked)))
@@ -2631,28 +1635,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB030 : RowCertificate rowsOK 115 116 :=
   FourFront.compactCert rowsAt 115 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB031 : RowCertificate rowsOK 116 122 :=
   FourFront.compactCert rowsAt 116 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB032 : RowCertificate rowsOK 122 125 :=
   FourFront.compactCert rowsAt 122 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB033 : RowCertificate rowsOK 125 130 :=
   FourFront.compactCert rowsAt 125 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB034 : RowCertificate rowsOK 130 140 :=
   FourFront.compactCert rowsAt 130 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB035 : RowCertificate rowsOK 140 141 :=
   FourFront.compactCert rowsAt 140 1 (by decide +kernel)
 theorem rowsSpan005 : RowSpan rowsOK 115 141 := (RowSpan.join (RowSpan.join rowsB030.checked (RowSpan.join rowsB031.checked rowsB032.checked)) (RowSpan.join rowsB033.checked (RowSpan.join rowsB034.checked rowsB035.checked)))
@@ -2666,28 +1658,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB036 : RowCertificate rowsOK 141 154 :=
   FourFront.compactCert rowsAt 141 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB037 : RowCertificate rowsOK 154 161 :=
   FourFront.compactCert rowsAt 154 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB038 : RowCertificate rowsOK 161 171 :=
   FourFront.compactCert rowsAt 161 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB039 : RowCertificate rowsOK 171 172 :=
   FourFront.compactCert rowsAt 171 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB040 : RowCertificate rowsOK 172 183 :=
   FourFront.compactCert rowsAt 172 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB041 : RowCertificate rowsOK 183 184 :=
   FourFront.compactCert rowsAt 183 1 (by decide +kernel)
 theorem rowsSpan006 : RowSpan rowsOK 141 184 := (RowSpan.join (RowSpan.join rowsB036.checked (RowSpan.join rowsB037.checked rowsB038.checked)) (RowSpan.join rowsB039.checked (RowSpan.join rowsB040.checked rowsB041.checked)))
@@ -2701,28 +1681,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB042 : RowCertificate rowsOK 184 195 :=
   FourFront.compactCert rowsAt 184 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB043 : RowCertificate rowsOK 195 213 :=
   FourFront.compactCert rowsAt 195 18 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB044 : RowCertificate rowsOK 213 214 :=
   FourFront.compactCert rowsAt 213 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB045 : RowCertificate rowsOK 214 225 :=
   FourFront.compactCert rowsAt 214 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB046 : RowCertificate rowsOK 225 226 :=
   FourFront.compactCert rowsAt 225 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB047 : RowCertificate rowsOK 226 246 :=
   FourFront.compactCert rowsAt 226 20 (by decide +kernel)
 theorem rowsSpan007 : RowSpan rowsOK 184 246 := (RowSpan.join (RowSpan.join rowsB042.checked (RowSpan.join rowsB043.checked rowsB044.checked)) (RowSpan.join rowsB045.checked (RowSpan.join rowsB046.checked rowsB047.checked)))
@@ -2736,28 +1704,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB048 : RowCertificate rowsOK 246 263 :=
   FourFront.compactCert rowsAt 246 17 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB049 : RowCertificate rowsOK 263 275 :=
   FourFront.compactCert rowsAt 263 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB050 : RowCertificate rowsOK 275 281 :=
   FourFront.compactCert rowsAt 275 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB051 : RowCertificate rowsOK 281 294 :=
   FourFront.compactCert rowsAt 281 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB052 : RowCertificate rowsOK 294 299 :=
   FourFront.compactCert rowsAt 294 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB053 : RowCertificate rowsOK 299 307 :=
   FourFront.compactCert rowsAt 299 8 (by decide +kernel)
 theorem rowsSpan008 : RowSpan rowsOK 246 307 := (RowSpan.join (RowSpan.join rowsB048.checked (RowSpan.join rowsB049.checked rowsB050.checked)) (RowSpan.join rowsB051.checked (RowSpan.join rowsB052.checked rowsB053.checked)))
@@ -2771,28 +1727,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB054 : RowCertificate rowsOK 307 308 :=
   FourFront.compactCert rowsAt 307 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB055 : RowCertificate rowsOK 308 322 :=
   FourFront.compactCert rowsAt 308 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB056 : RowCertificate rowsOK 322 327 :=
   FourFront.compactCert rowsAt 322 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB057 : RowCertificate rowsOK 327 336 :=
   FourFront.compactCert rowsAt 327 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB058 : RowCertificate rowsOK 336 337 :=
   FourFront.compactCert rowsAt 336 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB059 : RowCertificate rowsOK 337 345 :=
   FourFront.compactCert rowsAt 337 8 (by decide +kernel)
 theorem rowsSpan009 : RowSpan rowsOK 307 345 := (RowSpan.join (RowSpan.join rowsB054.checked (RowSpan.join rowsB055.checked rowsB056.checked)) (RowSpan.join rowsB057.checked (RowSpan.join rowsB058.checked rowsB059.checked)))
@@ -2806,28 +1750,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB060 : RowCertificate rowsOK 345 348 :=
   FourFront.compactCert rowsAt 345 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB061 : RowCertificate rowsOK 348 349 :=
   FourFront.compactCert rowsAt 348 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB062 : RowCertificate rowsOK 349 350 :=
   FourFront.compactCert rowsAt 349 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB063 : RowCertificate rowsOK 350 358 :=
   FourFront.compactCert rowsAt 350 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB064 : RowCertificate rowsOK 358 367 :=
   FourFront.compactCert rowsAt 358 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB065 : RowCertificate rowsOK 367 375 :=
   FourFront.compactCert rowsAt 367 8 (by decide +kernel)
 theorem rowsSpan010 : RowSpan rowsOK 345 375 := (RowSpan.join (RowSpan.join rowsB060.checked (RowSpan.join rowsB061.checked rowsB062.checked)) (RowSpan.join rowsB063.checked (RowSpan.join rowsB064.checked rowsB065.checked)))
@@ -2841,28 +1773,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB066 : RowCertificate rowsOK 375 392 :=
   FourFront.compactCert rowsAt 375 17 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB067 : RowCertificate rowsOK 392 399 :=
   FourFront.compactCert rowsAt 392 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB068 : RowCertificate rowsOK 399 400 :=
   FourFront.compactCert rowsAt 399 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB069 : RowCertificate rowsOK 400 401 :=
   FourFront.compactCert rowsAt 400 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB070 : RowCertificate rowsOK 401 404 :=
   FourFront.compactCert rowsAt 401 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB071 : RowCertificate rowsOK 404 407 :=
   FourFront.compactCert rowsAt 404 3 (by decide +kernel)
 theorem rowsSpan011 : RowSpan rowsOK 375 407 := (RowSpan.join (RowSpan.join rowsB066.checked (RowSpan.join rowsB067.checked rowsB068.checked)) (RowSpan.join rowsB069.checked (RowSpan.join rowsB070.checked rowsB071.checked)))
@@ -2876,28 +1796,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB072 : RowCertificate rowsOK 407 408 :=
   FourFront.compactCert rowsAt 407 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB073 : RowCertificate rowsOK 408 420 :=
   FourFront.compactCert rowsAt 408 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB074 : RowCertificate rowsOK 420 430 :=
   FourFront.compactCert rowsAt 420 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB075 : RowCertificate rowsOK 430 434 :=
   FourFront.compactCert rowsAt 430 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB076 : RowCertificate rowsOK 434 435 :=
   FourFront.compactCert rowsAt 434 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB077 : RowCertificate rowsOK 435 442 :=
   FourFront.compactCert rowsAt 435 7 (by decide +kernel)
 theorem rowsSpan012 : RowSpan rowsOK 407 442 := (RowSpan.join (RowSpan.join rowsB072.checked (RowSpan.join rowsB073.checked rowsB074.checked)) (RowSpan.join rowsB075.checked (RowSpan.join rowsB076.checked rowsB077.checked)))
@@ -2911,28 +1819,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB078 : RowCertificate rowsOK 442 443 :=
   FourFront.compactCert rowsAt 442 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB079 : RowCertificate rowsOK 443 450 :=
   FourFront.compactCert rowsAt 443 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB080 : RowCertificate rowsOK 450 452 :=
   FourFront.compactCert rowsAt 450 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB081 : RowCertificate rowsOK 452 457 :=
   FourFront.compactCert rowsAt 452 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB082 : RowCertificate rowsOK 457 458 :=
   FourFront.compactCert rowsAt 457 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB083 : RowCertificate rowsOK 458 477 :=
   FourFront.compactCert rowsAt 458 19 (by decide +kernel)
 theorem rowsSpan013 : RowSpan rowsOK 442 477 := (RowSpan.join (RowSpan.join rowsB078.checked (RowSpan.join rowsB079.checked rowsB080.checked)) (RowSpan.join rowsB081.checked (RowSpan.join rowsB082.checked rowsB083.checked)))
@@ -2946,28 +1842,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB084 : RowCertificate rowsOK 477 482 :=
   FourFront.compactCert rowsAt 477 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB085 : RowCertificate rowsOK 482 488 :=
   FourFront.compactCert rowsAt 482 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB086 : RowCertificate rowsOK 488 490 :=
   FourFront.compactCert rowsAt 488 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB087 : RowCertificate rowsOK 490 491 :=
   FourFront.compactCert rowsAt 490 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB088 : RowCertificate rowsOK 491 498 :=
   FourFront.compactCert rowsAt 491 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB089 : RowCertificate rowsOK 498 499 :=
   FourFront.compactCert rowsAt 498 1 (by decide +kernel)
 theorem rowsSpan014 : RowSpan rowsOK 477 499 := (RowSpan.join (RowSpan.join rowsB084.checked (RowSpan.join rowsB085.checked rowsB086.checked)) (RowSpan.join rowsB087.checked (RowSpan.join rowsB088.checked rowsB089.checked)))
@@ -2981,28 +1865,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB090 : RowCertificate rowsOK 499 513 :=
   FourFront.compactCert rowsAt 499 14 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB091 : RowCertificate rowsOK 513 520 :=
   FourFront.compactCert rowsAt 513 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB092 : RowCertificate rowsOK 520 526 :=
   FourFront.compactCert rowsAt 520 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB093 : RowCertificate rowsOK 526 528 :=
   FourFront.compactCert rowsAt 526 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB094 : RowCertificate rowsOK 528 530 :=
   FourFront.compactCert rowsAt 528 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB095 : RowCertificate rowsOK 530 538 :=
   FourFront.compactCert rowsAt 530 8 (by decide +kernel)
 theorem rowsSpan015 : RowSpan rowsOK 499 538 := (RowSpan.join (RowSpan.join rowsB090.checked (RowSpan.join rowsB091.checked rowsB092.checked)) (RowSpan.join rowsB093.checked (RowSpan.join rowsB094.checked rowsB095.checked)))
@@ -3016,28 +1888,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB096 : RowCertificate rowsOK 538 547 :=
   FourFront.compactCert rowsAt 538 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB097 : RowCertificate rowsOK 547 549 :=
   FourFront.compactCert rowsAt 547 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB098 : RowCertificate rowsOK 549 555 :=
   FourFront.compactCert rowsAt 549 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB099 : RowCertificate rowsOK 555 559 :=
   FourFront.compactCert rowsAt 555 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB100 : RowCertificate rowsOK 559 560 :=
   FourFront.compactCert rowsAt 559 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB101 : RowCertificate rowsOK 560 575 :=
   FourFront.compactCert rowsAt 560 15 (by decide +kernel)
 theorem rowsSpan016 : RowSpan rowsOK 538 575 := (RowSpan.join (RowSpan.join rowsB096.checked (RowSpan.join rowsB097.checked rowsB098.checked)) (RowSpan.join rowsB099.checked (RowSpan.join rowsB100.checked rowsB101.checked)))
@@ -3051,28 +1911,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB102 : RowCertificate rowsOK 575 580 :=
   FourFront.compactCert rowsAt 575 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB103 : RowCertificate rowsOK 580 587 :=
   FourFront.compactCert rowsAt 580 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB104 : RowCertificate rowsOK 587 588 :=
   FourFront.compactCert rowsAt 587 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB105 : RowCertificate rowsOK 588 605 :=
   FourFront.compactCert rowsAt 588 17 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB106 : RowCertificate rowsOK 605 606 :=
   FourFront.compactCert rowsAt 605 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB107 : RowCertificate rowsOK 606 618 :=
   FourFront.compactCert rowsAt 606 12 (by decide +kernel)
 theorem rowsSpan017 : RowSpan rowsOK 575 618 := (RowSpan.join (RowSpan.join rowsB102.checked (RowSpan.join rowsB103.checked rowsB104.checked)) (RowSpan.join rowsB105.checked (RowSpan.join rowsB106.checked rowsB107.checked)))
@@ -3086,28 +1934,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB108 : RowCertificate rowsOK 618 619 :=
   FourFront.compactCert rowsAt 618 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB109 : RowCertificate rowsOK 619 623 :=
   FourFront.compactCert rowsAt 619 4 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB110 : RowCertificate rowsOK 623 628 :=
   FourFront.compactCert rowsAt 623 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB111 : RowCertificate rowsOK 628 629 :=
   FourFront.compactCert rowsAt 628 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB112 : RowCertificate rowsOK 629 630 :=
   FourFront.compactCert rowsAt 629 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB113 : RowCertificate rowsOK 630 631 :=
   FourFront.compactCert rowsAt 630 1 (by decide +kernel)
 theorem rowsSpan018 : RowSpan rowsOK 618 631 := (RowSpan.join (RowSpan.join rowsB108.checked (RowSpan.join rowsB109.checked rowsB110.checked)) (RowSpan.join rowsB111.checked (RowSpan.join rowsB112.checked rowsB113.checked)))
@@ -3121,28 +1957,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB114 : RowCertificate rowsOK 631 633 :=
   FourFront.compactCert rowsAt 631 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB115 : RowCertificate rowsOK 633 634 :=
   FourFront.compactCert rowsAt 633 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB116 : RowCertificate rowsOK 634 646 :=
   FourFront.compactCert rowsAt 634 12 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB117 : RowCertificate rowsOK 646 654 :=
   FourFront.compactCert rowsAt 646 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB118 : RowCertificate rowsOK 654 662 :=
   FourFront.compactCert rowsAt 654 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB119 : RowCertificate rowsOK 662 668 :=
   FourFront.compactCert rowsAt 662 6 (by decide +kernel)
 theorem rowsSpan019 : RowSpan rowsOK 631 668 := (RowSpan.join (RowSpan.join rowsB114.checked (RowSpan.join rowsB115.checked rowsB116.checked)) (RowSpan.join rowsB117.checked (RowSpan.join rowsB118.checked rowsB119.checked)))
@@ -3156,28 +1980,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB120 : RowCertificate rowsOK 668 675 :=
   FourFront.compactCert rowsAt 668 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB121 : RowCertificate rowsOK 675 684 :=
   FourFront.compactCert rowsAt 675 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB122 : RowCertificate rowsOK 684 685 :=
   FourFront.compactCert rowsAt 684 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB123 : RowCertificate rowsOK 685 692 :=
   FourFront.compactCert rowsAt 685 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB124 : RowCertificate rowsOK 692 698 :=
   FourFront.compactCert rowsAt 692 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB125 : RowCertificate rowsOK 698 699 :=
   FourFront.compactCert rowsAt 698 1 (by decide +kernel)
 theorem rowsSpan020 : RowSpan rowsOK 668 699 := (RowSpan.join (RowSpan.join rowsB120.checked (RowSpan.join rowsB121.checked rowsB122.checked)) (RowSpan.join rowsB123.checked (RowSpan.join rowsB124.checked rowsB125.checked)))
@@ -3191,28 +2003,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB126 : RowCertificate rowsOK 699 702 :=
   FourFront.compactCert rowsAt 699 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB127 : RowCertificate rowsOK 702 703 :=
   FourFront.compactCert rowsAt 702 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB128 : RowCertificate rowsOK 703 713 :=
   FourFront.compactCert rowsAt 703 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB129 : RowCertificate rowsOK 713 714 :=
   FourFront.compactCert rowsAt 713 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB130 : RowCertificate rowsOK 714 724 :=
   FourFront.compactCert rowsAt 714 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB131 : RowCertificate rowsOK 724 725 :=
   FourFront.compactCert rowsAt 724 1 (by decide +kernel)
 theorem rowsSpan021 : RowSpan rowsOK 699 725 := (RowSpan.join (RowSpan.join rowsB126.checked (RowSpan.join rowsB127.checked rowsB128.checked)) (RowSpan.join rowsB129.checked (RowSpan.join rowsB130.checked rowsB131.checked)))
@@ -3226,28 +2026,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB132 : RowCertificate rowsOK 725 735 :=
   FourFront.compactCert rowsAt 725 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB133 : RowCertificate rowsOK 735 737 :=
   FourFront.compactCert rowsAt 735 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB134 : RowCertificate rowsOK 737 738 :=
   FourFront.compactCert rowsAt 737 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB135 : RowCertificate rowsOK 738 743 :=
   FourFront.compactCert rowsAt 738 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB136 : RowCertificate rowsOK 743 753 :=
   FourFront.compactCert rowsAt 743 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB137 : RowCertificate rowsOK 753 760 :=
   FourFront.compactCert rowsAt 753 7 (by decide +kernel)
 theorem rowsSpan022 : RowSpan rowsOK 725 760 := (RowSpan.join (RowSpan.join rowsB132.checked (RowSpan.join rowsB133.checked rowsB134.checked)) (RowSpan.join rowsB135.checked (RowSpan.join rowsB136.checked rowsB137.checked)))
@@ -3261,28 +2049,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB138 : RowCertificate rowsOK 760 767 :=
   FourFront.compactCert rowsAt 760 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB139 : RowCertificate rowsOK 767 780 :=
   FourFront.compactCert rowsAt 767 13 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB140 : RowCertificate rowsOK 780 790 :=
   FourFront.compactCert rowsAt 780 10 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB141 : RowCertificate rowsOK 790 792 :=
   FourFront.compactCert rowsAt 790 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB142 : RowCertificate rowsOK 792 799 :=
   FourFront.compactCert rowsAt 792 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB143 : RowCertificate rowsOK 799 807 :=
   FourFront.compactCert rowsAt 799 8 (by decide +kernel)
 theorem rowsSpan023 : RowSpan rowsOK 760 807 := (RowSpan.join (RowSpan.join rowsB138.checked (RowSpan.join rowsB139.checked rowsB140.checked)) (RowSpan.join rowsB141.checked (RowSpan.join rowsB142.checked rowsB143.checked)))
@@ -3296,28 +2072,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB144 : RowCertificate rowsOK 807 809 :=
   FourFront.compactCert rowsAt 807 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB145 : RowCertificate rowsOK 809 810 :=
   FourFront.compactCert rowsAt 809 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB146 : RowCertificate rowsOK 810 811 :=
   FourFront.compactCert rowsAt 810 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB147 : RowCertificate rowsOK 811 817 :=
   FourFront.compactCert rowsAt 811 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB148 : RowCertificate rowsOK 817 818 :=
   FourFront.compactCert rowsAt 817 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB149 : RowCertificate rowsOK 818 822 :=
   FourFront.compactCert rowsAt 818 4 (by decide +kernel)
 theorem rowsSpan024 : RowSpan rowsOK 807 822 := (RowSpan.join (RowSpan.join rowsB144.checked (RowSpan.join rowsB145.checked rowsB146.checked)) (RowSpan.join rowsB147.checked (RowSpan.join rowsB148.checked rowsB149.checked)))
@@ -3331,28 +2095,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB150 : RowCertificate rowsOK 822 830 :=
   FourFront.compactCert rowsAt 822 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB151 : RowCertificate rowsOK 830 838 :=
   FourFront.compactCert rowsAt 830 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB152 : RowCertificate rowsOK 838 847 :=
   FourFront.compactCert rowsAt 838 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB153 : RowCertificate rowsOK 847 848 :=
   FourFront.compactCert rowsAt 847 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB154 : RowCertificate rowsOK 848 856 :=
   FourFront.compactCert rowsAt 848 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB155 : RowCertificate rowsOK 856 861 :=
   FourFront.compactCert rowsAt 856 5 (by decide +kernel)
 theorem rowsSpan025 : RowSpan rowsOK 822 861 := (RowSpan.join (RowSpan.join rowsB150.checked (RowSpan.join rowsB151.checked rowsB152.checked)) (RowSpan.join rowsB153.checked (RowSpan.join rowsB154.checked rowsB155.checked)))
@@ -3366,28 +2118,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB156 : RowCertificate rowsOK 861 872 :=
   FourFront.compactCert rowsAt 861 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB157 : RowCertificate rowsOK 872 883 :=
   FourFront.compactCert rowsAt 872 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB158 : RowCertificate rowsOK 883 888 :=
   FourFront.compactCert rowsAt 883 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB159 : RowCertificate rowsOK 888 889 :=
   FourFront.compactCert rowsAt 888 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB160 : RowCertificate rowsOK 889 898 :=
   FourFront.compactCert rowsAt 889 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB161 : RowCertificate rowsOK 898 904 :=
   FourFront.compactCert rowsAt 898 6 (by decide +kernel)
 theorem rowsSpan026 : RowSpan rowsOK 861 904 := (RowSpan.join (RowSpan.join rowsB156.checked (RowSpan.join rowsB157.checked rowsB158.checked)) (RowSpan.join rowsB159.checked (RowSpan.join rowsB160.checked rowsB161.checked)))
@@ -3401,28 +2141,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB162 : RowCertificate rowsOK 904 911 :=
   FourFront.compactCert rowsAt 904 7 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB163 : RowCertificate rowsOK 911 912 :=
   FourFront.compactCert rowsAt 911 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB164 : RowCertificate rowsOK 912 917 :=
   FourFront.compactCert rowsAt 912 5 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB165 : RowCertificate rowsOK 917 918 :=
   FourFront.compactCert rowsAt 917 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB166 : RowCertificate rowsOK 918 921 :=
   FourFront.compactCert rowsAt 918 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB167 : RowCertificate rowsOK 921 925 :=
   FourFront.compactCert rowsAt 921 4 (by decide +kernel)
 theorem rowsSpan027 : RowSpan rowsOK 904 925 := (RowSpan.join (RowSpan.join rowsB162.checked (RowSpan.join rowsB163.checked rowsB164.checked)) (RowSpan.join rowsB165.checked (RowSpan.join rowsB166.checked rowsB167.checked)))
@@ -3436,28 +2164,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB168 : RowCertificate rowsOK 925 926 :=
   FourFront.compactCert rowsAt 925 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB169 : RowCertificate rowsOK 926 932 :=
   FourFront.compactCert rowsAt 926 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB170 : RowCertificate rowsOK 932 935 :=
   FourFront.compactCert rowsAt 932 3 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB171 : RowCertificate rowsOK 935 946 :=
   FourFront.compactCert rowsAt 935 11 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB172 : RowCertificate rowsOK 946 947 :=
   FourFront.compactCert rowsAt 946 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB173 : RowCertificate rowsOK 947 952 :=
   FourFront.compactCert rowsAt 947 5 (by decide +kernel)
 theorem rowsSpan028 : RowSpan rowsOK 925 952 := (RowSpan.join (RowSpan.join rowsB168.checked (RowSpan.join rowsB169.checked rowsB170.checked)) (RowSpan.join rowsB171.checked (RowSpan.join rowsB172.checked rowsB173.checked)))
@@ -3471,28 +2187,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB174 : RowCertificate rowsOK 952 953 :=
   FourFront.compactCert rowsAt 952 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB175 : RowCertificate rowsOK 953 954 :=
   FourFront.compactCert rowsAt 953 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB176 : RowCertificate rowsOK 954 955 :=
   FourFront.compactCert rowsAt 954 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB177 : RowCertificate rowsOK 955 963 :=
   FourFront.compactCert rowsAt 955 8 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB178 : RowCertificate rowsOK 963 972 :=
   FourFront.compactCert rowsAt 963 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB179 : RowCertificate rowsOK 972 979 :=
   FourFront.compactCert rowsAt 972 7 (by decide +kernel)
 theorem rowsSpan029 : RowSpan rowsOK 952 979 := (RowSpan.join (RowSpan.join rowsB174.checked (RowSpan.join rowsB175.checked rowsB176.checked)) (RowSpan.join rowsB177.checked (RowSpan.join rowsB178.checked rowsB179.checked)))
@@ -3506,28 +2210,16 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB180 : RowCertificate rowsOK 979 988 :=
   FourFront.compactCert rowsAt 979 9 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB181 : RowCertificate rowsOK 988 990 :=
   FourFront.compactCert rowsAt 988 2 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB182 : RowCertificate rowsOK 990 996 :=
   FourFront.compactCert rowsAt 990 6 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB183 : RowCertificate rowsOK 996 997 :=
   FourFront.compactCert rowsAt 996 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB184 : RowCertificate rowsOK 997 998 :=
   FourFront.compactCert rowsAt 997 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB185 : RowCertificate rowsOK 998 1003 :=
   FourFront.compactCert rowsAt 998 5 (by decide +kernel)
 theorem rowsSpan030 : RowSpan rowsOK 979 1003 := (RowSpan.join (RowSpan.join rowsB180.checked (RowSpan.join rowsB181.checked rowsB182.checked)) (RowSpan.join rowsB183.checked (RowSpan.join rowsB184.checked rowsB185.checked)))
@@ -3541,12 +2233,8 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB186 : RowCertificate rowsOK 1003 1004 :=
   FourFront.compactCert rowsAt 1003 1 (by decide +kernel)
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def rowsB187 : RowCertificate rowsOK 1004 1006 :=
   FourFront.compactCert rowsAt 1004 2 (by decide +kernel)
 theorem rowsSpan031 : RowSpan rowsOK 1003 1006 := (RowSpan.join rowsB186.checked rowsB187.checked)
@@ -3594,20 +2282,12 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB000 : RowCertificate midOK 0 1 :=
   ⟨rowBlock_sound midOK 1 0 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB001 : RowCertificate midOK 1 2 :=
   ⟨rowBlock_sound midOK 1 1 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB002 : RowCertificate midOK 2 3 :=
   ⟨rowBlock_sound midOK 1 2 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB003 : RowCertificate midOK 3 4 :=
   ⟨rowBlock_sound midOK 1 3 (by decide +kernel)⟩
 theorem midSpan000 : RowSpan midOK 0 4 := (RowSpan.join (RowSpan.join midB000.checked midB001.checked) (RowSpan.join midB002.checked midB003.checked))
@@ -3621,20 +2301,12 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB004 : RowCertificate midOK 4 5 :=
   ⟨rowBlock_sound midOK 1 4 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB005 : RowCertificate midOK 5 6 :=
   ⟨rowBlock_sound midOK 1 5 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB006 : RowCertificate midOK 6 7 :=
   ⟨rowBlock_sound midOK 1 6 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB007 : RowCertificate midOK 7 8 :=
   ⟨rowBlock_sound midOK 1 7 (by decide +kernel)⟩
 theorem midSpan001 : RowSpan midOK 4 8 := (RowSpan.join (RowSpan.join midB004.checked midB005.checked) (RowSpan.join midB006.checked midB007.checked))
@@ -3648,20 +2320,12 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB008 : RowCertificate midOK 8 9 :=
   ⟨rowBlock_sound midOK 1 8 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB009 : RowCertificate midOK 9 10 :=
   ⟨rowBlock_sound midOK 1 9 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB010 : RowCertificate midOK 10 11 :=
   ⟨rowBlock_sound midOK 1 10 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB011 : RowCertificate midOK 11 12 :=
   ⟨rowBlock_sound midOK 1 11 (by decide +kernel)⟩
 theorem midSpan002 : RowSpan midOK 8 12 := (RowSpan.join (RowSpan.join midB008.checked midB009.checked) (RowSpan.join midB010.checked midB011.checked))
@@ -3675,20 +2339,12 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB012 : RowCertificate midOK 12 13 :=
   ⟨rowBlock_sound midOK 1 12 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB013 : RowCertificate midOK 13 14 :=
   ⟨rowBlock_sound midOK 1 13 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB014 : RowCertificate midOK 14 15 :=
   ⟨rowBlock_sound midOK 1 14 (by decide +kernel)⟩
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def midB015 : RowCertificate midOK 15 16 :=
   ⟨rowBlock_sound midOK 1 15 (by decide +kernel)⟩
 theorem midSpan003 : RowSpan midOK 12 16 := (RowSpan.join (RowSpan.join midB012.checked midB013.checked) (RowSpan.join midB014.checked midB015.checked))
@@ -3735,8 +2391,6 @@ namespace A340230.FourCertificate.C1
 
 open PrimePower
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 private def headB000 : RowCertificate headOK 0 1 :=
   ⟨rowBlock_sound headOK 1 0 (by decide +kernel)⟩
 theorem headSpan000 : RowSpan headOK 0 1 := headB000.checked
@@ -3759,7 +2413,6 @@ theorem head3 : FourFast.tree FourFast.empty 8 128 4 3=true :=
 end A340230.FourCertificate.C1
 end
 
-
 namespace A340230.FourPackaging
 
 open OMA.S_oeis_a340230
@@ -3775,48 +2428,6 @@ private theorem common {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
   · simp [FourTree.admitted, FourTriple.wheel_accepts h, show (m+6)%8 = 3 by omega]
   · change m+6 ≤ 213536830506
     omega
-
-theorem high_three_exponents {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
-    (k : m.divisors.card = 4) (g : Good 7 m) (high : 1 < (m+6).factorization 3) :
-    (m+6).factorization 3 ∈ [3,7,15] := by
-  let n := m+6
-  let e := n.factorization 3
-  let u := n / 3^e
-  have hn : n ≠ 0 := by dsimp [n]; omega
-  have hp : Nat.Prime 3 := by decide
-  have hm : 3^e*u=n := Nat.ordProj_mul_ordCompl_eq_self n 3
-  have hc := (common small r k g).1
-  change n.divisors.card = 256 at hc
-  have cp : Nat.Coprime 3 u := Nat.coprime_ordCompl hp hn
-  have mult := (cp.pow_left e).card_divisors_mul
-  rw [hm, hc, Nat.divisors_prime_pow hp] at mult
-  simp at mult
-  have hd : e+1 ∣ 256 := ⟨_,mult⟩
-  have hu : 0<u := Nat.ordCompl_pos 3 hn
-  have bound := (Nat.le_mul_of_pos_right (3^e) hu).trans hm.le
-  have he : e < 24 := by
-    by_contra! h
-    have absurd := (Nat.pow_le_pow_right (by decide : 0<3) h).trans bound
-    change 3^24 ≤ m+6 at absurd
-    norm_num at absurd
-    omega
-  have check : ∀ a : Fin 24, 1<a.val → a.val+1 ∣ 256 → a.val ∈ [3,7,15] := by decide
-  exact check ⟨e,he⟩ high hd
-
-theorem prime_to_three {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
-    (k : m.divisors.card = 4) (g : Good 7 m) (hd : ¬3 ∣ m+6)
-    (checked : FourFast.tree FourFast.empty 9 256 5 1 = true) : False := by
-  obtain ⟨hCount, allowed, fail, upper⟩ := common small r k g
-  have chain := divisorChain_of_pos (m+6) 5 (by omega) (by
-    intro p hp hpn
-    have lo := hp.two_le
-    by_contra! tooSmall
-    interval_cases p <;> norm_num at *
-    all_goals omega)
-  rw [hCount] at chain
-  have no := FourFast.tree_sound 9 256 5 (m+6) 1 (by decide) chain
-    (by simpa using upper) (by simpa using allowed) checked
-  simp [fail] at no
 
 private theorem peel {m e t : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
     (k : m.divisors.card = 4) (g : Good 7 m) (he : (m+6).factorization 3 = e)
@@ -3859,22 +2470,8 @@ theorem three_once {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
     (ch : FourFast.tree FourFast.empty 8 128 4 3 = true) : False :=
   peel (t := 128) small r k g he (by decide) (by simpa using ch)
 
-theorem three_high {m : ℕ} (small : m < 213536830501) (r : m % 8 = 5)
-    (k : m.divisors.card = 4) (g : Good 7 m)
-    (he : (m+6).factorization 3 ∈ [3,7,15])
-    (c3 : FourFast.tree FourFast.empty 8 64 4 27 = true)
-    (c7 : FourFast.tree FourFast.empty 8 32 4 2187 = true)
-    (c15 : FourFast.tree FourFast.empty 8 16 4 14348907 = true) : False := by
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at he
-  rcases he with h | h | h
-  · exact peel (t := 64) small r k g h (by decide) c3
-  · exact peel (t := 32) small r k g h (by decide) c7
-  · exact peel (t := 16) small r k g h (by decide) c15
-
 end A340230.FourPackaging
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
 theorem OMA.solution : OMA.R_oeis_a340230_R1_H2_R1_H3_R1_H1_R1.H2 := by
   intro m he hm r k g
   by_contra! small

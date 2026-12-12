@@ -10,24 +10,24 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 
 namespace OMA.Helpers
 
-theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ) (h : p - 1 = L.prod) (h1 : a ^ (p - 1) = 1)
-    (hL : ∀ q ∈ L, q.Prime) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1) : p.Prime := by
+theorem lcert {p : ℕ} (a : ZMod p) (L : List ℕ)
+    (hL : ∀ q ∈ L, q.Prime) (h : p - 1 = L.prod := by norm_num) (h1 : a ^ (p - 1) = 1 := by reduce_mod_char) (h2 : ∀ q ∈ L, a ^ ((p - 1) / q) ≠ 1 := by simp; reduce_mod_char; decide) : p.Prime := by
   refine lucas_primality p a h1 fun q hq hd => ?_
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp (h ▸ hd)
   rw [(Nat.prime_dvd_prime_iff_eq hq (hL x hx)).mp hqx]
   exact h2 x hx
 
 private theorem prime_813402229 : Nat.Prime 813402229 :=
-  lcert 6 [2, 2, 3, 37, 1831987] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 6 [2, 2, 3, 37, 1831987] (by norm_num)
 
 private theorem prime_2523228945996153559 : Nat.Prime 2523228945996153559 :=
-  lcert 3 [2, 3, 43, 383, 31393, 813402229] (by norm_num) (by reduce_mod_char) (by simp [prime_813402229] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 3 [2, 3, 43, 383, 31393, 813402229] (by simp [prime_813402229] <;> norm_num)
 
 private theorem prime_4126631533969610752526181761 : Nat.Prime 4126631533969610752526181761 :=
-  lcert 3 [2, 2, 2, 2, 2, 2, 2, 5, 101, 25301, 2523228945996153559] (by norm_num) (by reduce_mod_char) (by simp [prime_2523228945996153559] <;> norm_num) (by simp; reduce_mod_char; decide)
+  lcert 3 [2, 2, 2, 2, 2, 2, 2, 5, 101, 25301, 2523228945996153559] (by simp [prime_2523228945996153559] <;> norm_num)
 
 private theorem prime_2498798957 : Nat.Prime 2498798957 :=
-  lcert 2 [2, 2, 41, 167, 91237] (by norm_num) (by reduce_mod_char) (by norm_num) (by simp; reduce_mod_char; decide)
+  lcert 2 [2, 2, 41, 167, 91237] (by norm_num)
 
 private theorem k_step {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (E : (2 ^ m + 1) * (1 + 3 ^ e) * ∏ p ∈ P, (p + 1) = 2 ^ (m + 1) * 3 ^ e * ∏ p ∈ P, p)

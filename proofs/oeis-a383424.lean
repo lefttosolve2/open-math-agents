@@ -2,7 +2,6 @@ import OMAStatements.S_oeis_a383424
 
 -- Problem: A383424: Indices k such that A003849(k) = 1 and A383422(k) = 1.
 -- Upstream: formal-conjectures statements/oeis-a383424.lean:0 (declaration OMA.S_oeis_a383424.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 -- Proof idea: let s = sqrt 5, psi = (s - 1)/2, g n = floor (n * psi), x k = fract ((k + 1) * (5 - s)/10).
 -- By induction on prefixes, A003849(k) = 0 iff g (k + 2) = g (k + 1) + 1, and since the Lucas word is
@@ -102,8 +101,8 @@ theorem x_pos (W : Wd) (k : ℕ) : 0 < W.x k := by
   exact lt_of_le_of_ne hge (Ne.symm hne0)
 
 theorem x_shift (W : Wd) (k d : ℕ) (c : ℤ)
-    (hlo : (c : ℝ) < W.x k + (d : ℝ) * ((5 - W.s) / 10))
-    (hhi : W.x k + (d : ℝ) * ((5 - W.s) / 10) < (c : ℝ) + 1) :
+    (hlo : (c : ℝ) < W.x k + (d : ℝ) * ((5 - W.s) / 10) := by push_cast; linarith [s_lo W, s_hi W])
+    (hhi : W.x k + (d : ℝ) * ((5 - W.s) / 10) < (c : ℝ) + 1 := by push_cast; linarith [s_lo W, s_hi W]) :
     W.x (k + d) = W.x k + (d : ℝ) * ((5 - W.s) / 10) - (c : ℝ) := by
   obtain ⟨C, hC⟩ := x_floor W k
   apply x_eq_of W (k + d) (C + c)
@@ -121,7 +120,7 @@ theorem g_lt (W : Wd) (n : ℕ) : (n : ℝ) * ((W.s - 1) / 2) < (W.g n : ℝ) + 
   rw [W.hg n]
   exact Nat.lt_floor_add_one _
 
-theorem g_lt' (W : Wd) (n : ℕ) (hn : 0 < n) : (W.g n : ℝ) < (n : ℝ) * ((W.s - 1) / 2) := by
+theorem g_lt' (W : Wd) (n : ℕ) (hn : 0 < n := by omega) : (W.g n : ℝ) < (n : ℝ) * ((W.s - 1) / 2) := by
   rcases lt_or_eq_of_le (g_le W n) with h | h
   · exact h
   · exfalso
@@ -176,7 +175,7 @@ theorem g_two' (W : Wd) : W.g (0 + 2) = 1 :=
 
 theorem g_key (W : Wd) (m : ℕ) :
     W.g (m + 1 + W.g (m + 1)) = m ∧ W.g (m + 2 + W.g (m + 1)) = m + 1 := by
-  have h1 := g_lt' W (m + 1) (by omega)
+  have h1 := g_lt' W (m + 1)
   have h2 := g_lt W (m + 1)
   push_cast at h1 h2
   have hp := psi_pos W
@@ -444,7 +443,7 @@ theorem doubleOnes_SB (W : Wd) (m : ℕ) :
       show 2 * m - W.g (m + 1) = P0 by omega]
     have hP0R : (P0 : ℝ) + (W.g (m + 1) : ℝ) = 2 * (m : ℝ) := by exact_mod_cast hP0
     have hP0R' : (P0 : ℝ) = 2 * (m : ℝ) - (W.g (m + 1) : ℝ) := by linarith
-    have h1 := g_lt' W (m + 1) (by omega)
+    have h1 := g_lt' W (m + 1)
     have h2 := g_lt W (m + 1)
     push_cast at h1 h2
     have F1 := psi_to_phi' W h1
@@ -504,7 +503,7 @@ theorem doubleOnes_SB (W : Wd) (m : ℕ) :
         hbl1, List.append_assoc]
       rfl
     · have hBm : B W m = 0 := by unfold B; rw [if_pos hi]
-      have h3 := g_lt' W (m + 2) (by omega)
+      have h3 := g_lt' W (m + 2)
       rw [hi] at h3
       push_cast at h3
       have F3 := psi_to_phi' W h3
@@ -530,14 +529,10 @@ theorem A383422_eq_BL (W : Wd) (k : ℕ) : A383422 k = W.bl k := by
 
 -- Part 3: Express both A003849 and A383422 in terms of x k
 
-theorem A383422_eq_zero_iff (W : Wd) (k : ℕ) : A383422 k = 0 ↔ W.x k < W.s / 5 := by
-  rw [A383422_eq_BL W, W.hbl]
-  split_ifs with h <;> simp [h]
-
 theorem B_zero_iff (W : Wd) (k : ℕ) :
     B W k = 0 ↔ 1 - (W.s - 1) / 2 < ((k : ℝ) + 1) * ((W.s - 1) / 2) - (W.g (k + 1) : ℝ) := by
   have a2 := g_lt W (k + 1)
-  have b1 := g_lt' W (k + 2) (by omega)
+  have b1 := g_lt' W (k + 2)
   push_cast at a2 b1
   have hp1 := psi_lt_one W
   unfold B
@@ -560,7 +555,7 @@ theorem B_zero_iff (W : Wd) (k : ℕ) :
     rw [if_pos heq]
 
 theorem frac_of_region (W : Wd) (k j : ℕ)
-    (hlo : 2 * (j : ℝ) / 10 < W.x k) (hhi : W.x k < (2 * (j : ℝ) + 2) / 10) :
+    (hlo : 2 * (j : ℝ) / 10 < W.x k := by push_cast; linarith) (hhi : W.x k < (2 * (j : ℝ) + 2) / 10 := by push_cast; linarith) :
     ((k : ℝ) + 1) * ((W.s - 1) / 2) - (W.g (k + 1) : ℝ) = (j : ℝ) + 1 - 5 * W.x k := by
   obtain ⟨C, hC⟩ := x_floor W k
   have hT : (W.g (k + 1) : ℤ) = 2 * ((k : ℤ) + 1) - 5 * C - (j : ℤ) - 1 := by
@@ -579,9 +574,6 @@ theorem frac_of_region (W : Wd) (k j : ℕ)
 theorem x_lt_one (W : Wd) (k : ℕ) : W.x k < 1 := by
   rw [W.hx]
   exact Int.fract_lt_one _
-
-theorem A383422_zero_or_one (W : Wd) (k : ℕ) : A383422 k = 0 ∨ A383422 k = 1 := by
-  rw [A383422_eq_BL W, W.hbl]; split_ifs <;> simp
 
 theorem A003849_zero_or_one (W : Wd) (k : ℕ) : A003849 k = 0 ∨ A003849 k = 1 := by
   rw [A003849_eq_B W]; unfold B; split_ifs <;> simp
@@ -621,34 +613,34 @@ theorem A003849_eq_zero_iff (W : Wd) (k : ℕ) :
   have hne8 : W.x k ≠ (8 : ℝ) / 10 := by
     have h := x_ne W k 8 0; push_cast at h; intro e; exact h (by linarith)
   rcases lt_or_gt_of_ne hne2 with c1 | c1
-  · have hf := frac_of_region W k 0 (by push_cast; linarith) (by push_cast; linarith)
+  · have hf := frac_of_region W k 0
     push_cast at hf
     constructor
     · intro hA
       exact Or.inl ⟨by linarith, by linarith⟩
     · rintro (⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩) <;> linarith
   · rcases lt_or_gt_of_ne hne4 with c2 | c2
-    · have hf := frac_of_region W k 1 (by push_cast; linarith) (by push_cast; linarith)
+    · have hf := frac_of_region W k 1
       push_cast at hf
       constructor
       · intro hA
         exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
       · rintro (⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩) <;> linarith
     · rcases lt_or_gt_of_ne hne6 with c3 | c3
-      · have hf := frac_of_region W k 2 (by push_cast; linarith) (by push_cast; linarith)
+      · have hf := frac_of_region W k 2
         push_cast at hf
         constructor
         · intro hA
           exact Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith⟩))
         · rintro (⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩) <;> linarith
       · rcases lt_or_gt_of_ne hne8 with c4 | c4
-        · have hf := frac_of_region W k 3 (by push_cast; linarith) (by push_cast; linarith)
+        · have hf := frac_of_region W k 3
           push_cast at hf
           constructor
           · intro hA
             exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith⟩)))
           · rintro (⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩) <;> linarith
-        · have hf := frac_of_region W k 4 (by push_cast; linarith) (by push_cast; linarith)
+        · have hf := frac_of_region W k 4
           push_cast at hf
           constructor
           · intro hA
@@ -718,7 +710,7 @@ def P (k : ℕ) : Prop := A003849 k = 1 ∧ A383422 k = 1
 instance P_dec : DecidablePred P :=
   fun k => inferInstanceAs (Decidable (A003849 k = 1 ∧ A383422 k = 1))
 
-theorem P_eq_fin (k : ℕ) (hk : k < 76) : P k ↔ (fibIter 9).getD k 0 = 1 ∧ (lucasIter 8).getD k 0 = 1 := by
+theorem P_eq_fin (k : ℕ) (hk : k < 76 := by omega) : P k ↔ (fibIter 9).getD k 0 = 1 ∧ (lucasIter 8).getD k 0 = 1 := by
   unfold P
   have hf : (fibIter 9).length = 89 := by decide
   have hl : (lucasIter 8).length = 76 := by decide
@@ -752,7 +744,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
     · 
       refine ⟨8, by simp, ?_, ?_⟩
       · rw [P_iff_reg W]
-        have hxd := x_shift W k 8 (2) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        have hxd := x_shift W k 8 (2)
         push_cast at hxd
         exact Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩)
       · intro j hj1 hj2 hjG hPj
@@ -760,19 +752,19 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
           simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
         rw [P_iff_reg W] at hPj
         rcases hjcases with rfl | rfl | rfl
-        · have hxj := x_shift W k 1 (0) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        · have hxj := x_shift W k 1 (0)
           push_cast at hxj
           rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
           · linarith [s_lo W, s_hi W]
           · linarith [s_lo W, s_hi W]
           · linarith [s_lo W, s_hi W]
-        · have hxj := x_shift W k 4 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        · have hxj := x_shift W k 4 (1)
           push_cast at hxj
           rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
           · linarith [s_lo W, s_hi W]
           · linarith [s_lo W, s_hi W]
           · linarith [s_lo W, s_hi W]
-        · have hxj := x_shift W k 6 (2) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        · have hxj := x_shift W k 6 (2)
           push_cast at hxj
           rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
           · linarith [s_lo W, s_hi W]
@@ -781,7 +773,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
     · 
       refine ⟨5, by simp, ?_, ?_⟩
       · rw [P_iff_reg W]
-        have hxd := x_shift W k 5 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        have hxd := x_shift W k 5 (1)
         push_cast at hxd
         exact Or.inr (Or.inr (⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩))
       · intro j hj1 hj2 hjG hPj
@@ -789,13 +781,13 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
           simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
         rw [P_iff_reg W] at hPj
         rcases hjcases with rfl | rfl
-        · have hxj := x_shift W k 1 (0) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        · have hxj := x_shift W k 1 (0)
           push_cast at hxj
           rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
           · linarith [s_lo W, s_hi W]
           · linarith [s_lo W, s_hi W]
           · linarith [s_lo W, s_hi W]
-        · have hxj := x_shift W k 4 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        · have hxj := x_shift W k 4 (1)
           push_cast at hxj
           rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
           · linarith [s_lo W, s_hi W]
@@ -808,7 +800,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
     · 
       refine ⟨3, by simp, ?_, ?_⟩
       · rw [P_iff_reg W]
-        have hxd := x_shift W k 3 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        have hxd := x_shift W k 3 (1)
         push_cast at hxd
         exact Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩
       · intro j hj1 hj2 hjG hPj
@@ -816,7 +808,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
           simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
         rw [P_iff_reg W] at hPj
         subst hjcases
-        have hxj := x_shift W k 1 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        have hxj := x_shift W k 1 (1)
         push_cast at hxj
         rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
         · linarith [s_lo W, s_hi W]
@@ -829,7 +821,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
       · 
         refine ⟨8, by simp, ?_, ?_⟩
         · rw [P_iff_reg W]
-          have hxd := x_shift W k 8 (2) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+          have hxd := x_shift W k 8 (2)
           push_cast at hxd
           exact Or.inr (Or.inr (⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩))
         · intro j hj1 hj2 hjG hPj
@@ -837,19 +829,19 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
             simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
           rw [P_iff_reg W] at hPj
           rcases hjcases with rfl | rfl | rfl
-          · have hxj := x_shift W k 1 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+          · have hxj := x_shift W k 1 (1)
             push_cast at hxj
             rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
             · linarith [s_lo W, s_hi W]
             · linarith [s_lo W, s_hi W]
             · linarith [s_lo W, s_hi W]
-          · have hxj := x_shift W k 4 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+          · have hxj := x_shift W k 4 (1)
             push_cast at hxj
             rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
             · linarith [s_lo W, s_hi W]
             · linarith [s_lo W, s_hi W]
             · linarith [s_lo W, s_hi W]
-          · have hxj := x_shift W k 6 (2) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+          · have hxj := x_shift W k 6 (2)
             push_cast at hxj
             rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
             · linarith [s_lo W, s_hi W]
@@ -858,7 +850,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
       · 
         refine ⟨7, by simp, ?_, ?_⟩
         · rw [P_iff_reg W]
-          have hxd := x_shift W k 7 (2) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+          have hxd := x_shift W k 7 (2)
           push_cast at hxd
           exact Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩)
         · intro j hj1 hj2 hjG hPj
@@ -866,19 +858,19 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
             simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
           rw [P_iff_reg W] at hPj
           rcases hjcases with rfl | rfl | rfl
-          · have hxj := x_shift W k 1 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+          · have hxj := x_shift W k 1 (1)
             push_cast at hxj
             rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
             · linarith [s_lo W, s_hi W]
             · linarith [s_lo W, s_hi W]
             · linarith [s_lo W, s_hi W]
-          · have hxj := x_shift W k 4 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+          · have hxj := x_shift W k 4 (1)
             push_cast at hxj
             rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
             · linarith [s_lo W, s_hi W]
             · linarith [s_lo W, s_hi W]
             · linarith [s_lo W, s_hi W]
-          · have hxj := x_shift W k 6 (2) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+          · have hxj := x_shift W k 6 (2)
             push_cast at hxj
             rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
             · linarith [s_lo W, s_hi W]
@@ -891,7 +883,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
     · 
       refine ⟨3, by simp, ?_, ?_⟩
       · rw [P_iff_reg W]
-        have hxd := x_shift W k 3 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        have hxd := x_shift W k 3 (1)
         push_cast at hxd
         exact Or.inr (Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩)
       · intro j hj1 hj2 hjG hPj
@@ -899,7 +891,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
           simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
         rw [P_iff_reg W] at hPj
         subst hjcases
-        have hxj := x_shift W k 1 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        have hxj := x_shift W k 1 (1)
         push_cast at hxj
         rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
         · linarith [s_lo W, s_hi W]
@@ -908,7 +900,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
     · 
       refine ⟨2, by simp, ?_, ?_⟩
       · rw [P_iff_reg W]
-        have hxd := x_shift W k 2 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        have hxd := x_shift W k 2 (1)
         push_cast at hxd
         exact Or.inl ⟨by linarith [s_lo W, s_hi W], by linarith [s_lo W, s_hi W]⟩
       · intro j hj1 hj2 hjG hPj
@@ -916,7 +908,7 @@ theorem next_gap (W : Wd) (k : ℕ) (hk : P k) :
           simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hjG; omega
         rw [P_iff_reg W] at hPj
         subst hjcases
-        have hxj := x_shift W k 1 (1) (by push_cast; linarith [s_lo W, s_hi W]) (by push_cast; linarith [s_lo W, s_hi W])
+        have hxj := x_shift W k 1 (1)
         push_cast at hxj
         rcases hPj with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩
         · linarith [s_lo W, s_hi W]
@@ -928,7 +920,7 @@ theorem P_infinite (W : Wd) : (Set.ofPred P).Infinite := by
   intro m
   induction m with
   | zero =>
-    have hk0 : P 1 := by rw [P_eq_fin 1 (by omega)]; decide
+    have hk0 : P 1 := by rw [P_eq_fin 1]; decide
     obtain ⟨d, hdG, hdP, _⟩ := next_gap W 1 hk0
     have hdpos : 0 < d := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hdG; omega
@@ -1026,51 +1018,51 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a383424.main := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hd
     rcases hd with rfl | rfl | rfl | rfl | rfl
     · refine gap_mem_of_witness W 17 2 (by omega) ?_ ?_ ?_
-      · rw [P_eq_fin 17 (by omega)]; decide
-      · rw [P_eq_fin (17 + 2) (by omega)]; decide
+      · rw [P_eq_fin 17]; decide
+      · rw [P_eq_fin (17 + 2)]; decide
       · intro j hj1 hj2
         have hj : j = 1 := by omega
-        subst hj; rw [P_eq_fin (17 + 1) (by omega)]; decide
+        subst hj; rw [P_eq_fin (17 + 1)]; decide
     · refine gap_mem_of_witness W 6 3 (by omega) ?_ ?_ ?_
-      · rw [P_eq_fin 6 (by omega)]; decide
-      · rw [P_eq_fin (6 + 3) (by omega)]; decide
+      · rw [P_eq_fin 6]; decide
+      · rw [P_eq_fin (6 + 3)]; decide
       · intro j hj1 hj2
         have hj : j = 1 ∨ j = 2 := by omega
         rcases hj with rfl | rfl
-        · rw [P_eq_fin (6 + 1) (by omega)]; decide
-        · rw [P_eq_fin (6 + 2) (by omega)]; decide
+        · rw [P_eq_fin (6 + 1)]; decide
+        · rw [P_eq_fin (6 + 2)]; decide
     · refine gap_mem_of_witness W 1 5 (by omega) ?_ ?_ ?_
-      · rw [P_eq_fin 1 (by omega)]; decide
-      · rw [P_eq_fin (1 + 5) (by omega)]; decide
+      · rw [P_eq_fin 1]; decide
+      · rw [P_eq_fin (1 + 5)]; decide
       · intro j hj1 hj2
         have hj : j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by omega
         rcases hj with rfl | rfl | rfl | rfl
-        · rw [P_eq_fin (1 + 1) (by omega)]; decide
-        · rw [P_eq_fin (1 + 2) (by omega)]; decide
-        · rw [P_eq_fin (1 + 3) (by omega)]; decide
-        · rw [P_eq_fin (1 + 4) (by omega)]; decide
+        · rw [P_eq_fin (1 + 1)]; decide
+        · rw [P_eq_fin (1 + 2)]; decide
+        · rw [P_eq_fin (1 + 3)]; decide
+        · rw [P_eq_fin (1 + 4)]; decide
     · refine gap_mem_of_witness W 67 7 (by omega) ?_ ?_ ?_
-      · rw [P_eq_fin 67 (by omega)]; decide
-      · rw [P_eq_fin (67 + 7) (by omega)]; decide
+      · rw [P_eq_fin 67]; decide
+      · rw [P_eq_fin (67 + 7)]; decide
       · intro j hj1 hj2
         have hj : j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 := by omega
         rcases hj with rfl | rfl | rfl | rfl | rfl | rfl
-        · rw [P_eq_fin (67 + 1) (by omega)]; decide
-        · rw [P_eq_fin (67 + 2) (by omega)]; decide
-        · rw [P_eq_fin (67 + 3) (by omega)]; decide
-        · rw [P_eq_fin (67 + 4) (by omega)]; decide
-        · rw [P_eq_fin (67 + 5) (by omega)]; decide
-        · rw [P_eq_fin (67 + 6) (by omega)]; decide
+        · rw [P_eq_fin (67 + 1)]; decide
+        · rw [P_eq_fin (67 + 2)]; decide
+        · rw [P_eq_fin (67 + 3)]; decide
+        · rw [P_eq_fin (67 + 4)]; decide
+        · rw [P_eq_fin (67 + 5)]; decide
+        · rw [P_eq_fin (67 + 6)]; decide
     · refine gap_mem_of_witness W 19 8 (by omega) ?_ ?_ ?_
-      · rw [P_eq_fin 19 (by omega)]; decide
-      · rw [P_eq_fin (19 + 8) (by omega)]; decide
+      · rw [P_eq_fin 19]; decide
+      · rw [P_eq_fin (19 + 8)]; decide
       · intro j hj1 hj2
         have hj : j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 := by omega
         rcases hj with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-        · rw [P_eq_fin (19 + 1) (by omega)]; decide
-        · rw [P_eq_fin (19 + 2) (by omega)]; decide
-        · rw [P_eq_fin (19 + 3) (by omega)]; decide
-        · rw [P_eq_fin (19 + 4) (by omega)]; decide
-        · rw [P_eq_fin (19 + 5) (by omega)]; decide
-        · rw [P_eq_fin (19 + 6) (by omega)]; decide
-        · rw [P_eq_fin (19 + 7) (by omega)]; decide
+        · rw [P_eq_fin (19 + 1)]; decide
+        · rw [P_eq_fin (19 + 2)]; decide
+        · rw [P_eq_fin (19 + 3)]; decide
+        · rw [P_eq_fin (19 + 4)]; decide
+        · rw [P_eq_fin (19 + 5)]; decide
+        · rw [P_eq_fin (19 + 6)]; decide
+        · rw [P_eq_fin (19 + 7)]; decide
