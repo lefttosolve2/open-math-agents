@@ -1463,79 +1463,82 @@ private lemma wCount_eq_fast (k : Fin 5) (c1 : Fin (k.1 + 3)) :
   rw [h1, sum_fin_eq_foldl_range ((k.1 + 1) ^ 5) (fun code => if isSurjFast (k.1 + 1) code then inner code else 0)]
   congr 1; funext acc code; dsimp only [inner]; split_ifs <;> simp
 
-private lemma wCount_ok_1_0 : wCountFast 1 0 = 0 := by decide
-private lemma wCount_ok_1_1 : wCountFast 1 1 = 0 := by decide
-private lemma wCount_ok_1_2 : wCountFast 1 2 = 1 := by decide
-private lemma wCount_ok_2_0 : wCountFast 2 0 = 2 := by decide
-private lemma wCount_ok_2_1 : wCountFast 2 1 = 20 := by decide
-private lemma wCount_ok_2_2 : wCountFast 2 2 = 44 := by decide
-private lemma wCount_ok_2_3 : wCountFast 2 3 = 26 := by decide
-private lemma wCount_ok_3_0_p0 : wCountRange 3 0 0 64 = 7 := by decide
-private lemma wCount_ok_3_0_p1 : wCountRange 3 0 64 64 = 13 := by decide
-private lemma wCount_ok_3_0_p2 : wCountRange 3 0 128 64 = 12 := by decide
-private lemma wCount_ok_3_0_p3 : wCountRange 3 0 192 51 = 4 := by decide
+private lemma wcR (a b c d v : ℕ) (h : wCountRange a b c d = v := by decide) : wCountRange a b c d = v := h
+private lemma wcF (a b v : ℕ) (h : wCountFast a b = v := by decide) : wCountFast a b = v := h
+
+private def wCount_ok_1_0 := wcF 1 0 0
+private def wCount_ok_1_1 := wcF 1 1 0
+private def wCount_ok_1_2 := wcF 1 2 1
+private def wCount_ok_2_0 := wcF 2 0 2
+private def wCount_ok_2_1 := wcF 2 1 20
+private def wCount_ok_2_2 := wcF 2 2 44
+private def wCount_ok_2_3 := wcF 2 3 26
+private def wCount_ok_3_0_p0 := wcR 3 0 0 64 7
+private def wCount_ok_3_0_p1 := wcR 3 0 64 64 13
+private def wCount_ok_3_0_p2 := wcR 3 0 128 64 12
+private def wCount_ok_3_0_p3 := wcR 3 0 192 51 4
 private lemma wCount_ok_3_0 : wCountFast 3 0 = 36 := by
   rw [wCountFast_eq_range, show (3 ^ 5 : ℕ) = 243 from rfl]
   rw [show (243 : ℕ) = 192 + 51 from rfl, wCountRange_add 3 0 0 192 51]
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 3 0 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 3 0 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_3_0_p0, wCount_ok_3_0_p1, wCount_ok_3_0_p2, wCount_ok_3_0_p3]
-private lemma wCount_ok_3_1_p0 : wCountRange 3 1 0 64 = 45 := by decide
-private lemma wCount_ok_3_1_p1 : wCountRange 3 1 64 64 = 63 := by decide
-private lemma wCount_ok_3_1_p2 : wCountRange 3 1 128 64 = 59 := by decide
-private lemma wCount_ok_3_1_p3 : wCountRange 3 1 192 51 = 31 := by decide
+private def wCount_ok_3_1_p0 := wcR 3 1 0 64 45
+private def wCount_ok_3_1_p1 := wcR 3 1 64 64 63
+private def wCount_ok_3_1_p2 := wcR 3 1 128 64 59
+private def wCount_ok_3_1_p3 := wcR 3 1 192 51 31
 private lemma wCount_ok_3_1 : wCountFast 3 1 = 198 := by
   rw [wCountFast_eq_range, show (3 ^ 5 : ℕ) = 243 from rfl]
   rw [show (243 : ℕ) = 192 + 51 from rfl, wCountRange_add 3 1 0 192 51]
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 3 1 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 3 1 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_3_1_p0, wCount_ok_3_1_p1, wCount_ok_3_1_p2, wCount_ok_3_1_p3]
-private lemma wCount_ok_3_2_p0 : wCountRange 3 2 0 64 = 96 := by decide
-private lemma wCount_ok_3_2_p1 : wCountRange 3 2 64 64 = 115 := by decide
-private lemma wCount_ok_3_2_p2 : wCountRange 3 2 128 64 = 110 := by decide
-private lemma wCount_ok_3_2_p3 : wCountRange 3 2 192 51 = 71 := by decide
+private def wCount_ok_3_2_p0 := wcR 3 2 0 64 96
+private def wCount_ok_3_2_p1 := wcR 3 2 64 64 115
+private def wCount_ok_3_2_p2 := wcR 3 2 128 64 110
+private def wCount_ok_3_2_p3 := wcR 3 2 192 51 71
 private lemma wCount_ok_3_2 : wCountFast 3 2 = 392 := by
   rw [wCountFast_eq_range, show (3 ^ 5 : ℕ) = 243 from rfl]
   rw [show (243 : ℕ) = 192 + 51 from rfl, wCountRange_add 3 2 0 192 51]
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 3 2 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 3 2 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_3_2_p0, wCount_ok_3_2_p1, wCount_ok_3_2_p2, wCount_ok_3_2_p3]
-private lemma wCount_ok_3_3_p0 : wCountRange 3 3 0 64 = 85 := by decide
-private lemma wCount_ok_3_3_p1 : wCountRange 3 3 64 64 = 93 := by decide
-private lemma wCount_ok_3_3_p2 : wCountRange 3 3 128 64 = 91 := by decide
-private lemma wCount_ok_3_3_p3 : wCountRange 3 3 192 51 = 65 := by decide
+private def wCount_ok_3_3_p0 := wcR 3 3 0 64 85
+private def wCount_ok_3_3_p1 := wcR 3 3 64 64 93
+private def wCount_ok_3_3_p2 := wcR 3 3 128 64 91
+private def wCount_ok_3_3_p3 := wcR 3 3 192 51 65
 private lemma wCount_ok_3_3 : wCountFast 3 3 = 334 := by
   rw [wCountFast_eq_range, show (3 ^ 5 : ℕ) = 243 from rfl]
   rw [show (243 : ℕ) = 192 + 51 from rfl, wCountRange_add 3 3 0 192 51]
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 3 3 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 3 3 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_3_3_p0, wCount_ok_3_3_p1, wCount_ok_3_3_p2, wCount_ok_3_3_p3]
-private lemma wCount_ok_3_4_p0 : wCountRange 3 4 0 64 = 27 := by decide
-private lemma wCount_ok_3_4_p1 : wCountRange 3 4 64 64 = 28 := by decide
-private lemma wCount_ok_3_4_p2 : wCountRange 3 4 128 64 = 28 := by decide
-private lemma wCount_ok_3_4_p3 : wCountRange 3 4 192 51 = 21 := by decide
+private def wCount_ok_3_4_p0 := wcR 3 4 0 64 27
+private def wCount_ok_3_4_p1 := wcR 3 4 64 64 28
+private def wCount_ok_3_4_p2 := wcR 3 4 128 64 28
+private def wCount_ok_3_4_p3 := wcR 3 4 192 51 21
 private lemma wCount_ok_3_4 : wCountFast 3 4 = 104 := by
   rw [wCountFast_eq_range, show (3 ^ 5 : ℕ) = 243 from rfl]
   rw [show (243 : ℕ) = 192 + 51 from rfl, wCountRange_add 3 4 0 192 51]
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 3 4 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 3 4 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_3_4_p0, wCount_ok_3_4_p1, wCount_ok_3_4_p2, wCount_ok_3_4_p3]
-private lemma wCount_ok_4_0_p0 : wCountRange 4 0 0 64 = 0 := by decide
-private lemma wCount_ok_4_0_p1 : wCountRange 4 0 64 64 = 5 := by decide
-private lemma wCount_ok_4_0_p2 : wCountRange 4 0 128 64 = 3 := by decide
-private lemma wCount_ok_4_0_p3 : wCountRange 4 0 192 64 = 5 := by decide
-private lemma wCount_ok_4_0_p4 : wCountRange 4 0 256 64 = 8 := by decide
-private lemma wCount_ok_4_0_p5 : wCountRange 4 0 320 64 = 3 := by decide
-private lemma wCount_ok_4_0_p6 : wCountRange 4 0 384 64 = 5 := by decide
-private lemma wCount_ok_4_0_p7 : wCountRange 4 0 448 64 = 5 := by decide
-private lemma wCount_ok_4_0_p8 : wCountRange 4 0 512 64 = 5 := by decide
-private lemma wCount_ok_4_0_p9 : wCountRange 4 0 576 64 = 5 := by decide
-private lemma wCount_ok_4_0_p10 : wCountRange 4 0 640 64 = 3 := by decide
-private lemma wCount_ok_4_0_p11 : wCountRange 4 0 704 64 = 8 := by decide
-private lemma wCount_ok_4_0_p12 : wCountRange 4 0 768 64 = 5 := by decide
-private lemma wCount_ok_4_0_p13 : wCountRange 4 0 832 64 = 3 := by decide
-private lemma wCount_ok_4_0_p14 : wCountRange 4 0 896 64 = 5 := by decide
-private lemma wCount_ok_4_0_p15 : wCountRange 4 0 960 64 = 0 := by decide
+private def wCount_ok_4_0_p0 := wcR 4 0 0 64 0
+private def wCount_ok_4_0_p1 := wcR 4 0 64 64 5
+private def wCount_ok_4_0_p2 := wcR 4 0 128 64 3
+private def wCount_ok_4_0_p3 := wcR 4 0 192 64 5
+private def wCount_ok_4_0_p4 := wcR 4 0 256 64 8
+private def wCount_ok_4_0_p5 := wcR 4 0 320 64 3
+private def wCount_ok_4_0_p6 := wcR 4 0 384 64 5
+private def wCount_ok_4_0_p7 := wcR 4 0 448 64 5
+private def wCount_ok_4_0_p8 := wcR 4 0 512 64 5
+private def wCount_ok_4_0_p9 := wcR 4 0 576 64 5
+private def wCount_ok_4_0_p10 := wcR 4 0 640 64 3
+private def wCount_ok_4_0_p11 := wcR 4 0 704 64 8
+private def wCount_ok_4_0_p12 := wcR 4 0 768 64 5
+private def wCount_ok_4_0_p13 := wcR 4 0 832 64 3
+private def wCount_ok_4_0_p14 := wcR 4 0 896 64 5
+private def wCount_ok_4_0_p15 := wcR 4 0 960 64 0
 private lemma wCount_ok_4_0 : wCountFast 4 0 = 68 := by
   rw [wCountFast_eq_range, show (4 ^ 5 : ℕ) = 1024 from rfl]
   rw [show (1024 : ℕ) = 960 + 64 from rfl, wCountRange_add 4 0 0 960 64]
@@ -1554,22 +1557,22 @@ private lemma wCount_ok_4_0 : wCountFast 4 0 = 68 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 4 0 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 4 0 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_4_0_p0, wCount_ok_4_0_p1, wCount_ok_4_0_p2, wCount_ok_4_0_p3, wCount_ok_4_0_p4, wCount_ok_4_0_p5, wCount_ok_4_0_p6, wCount_ok_4_0_p7, wCount_ok_4_0_p8, wCount_ok_4_0_p9, wCount_ok_4_0_p10, wCount_ok_4_0_p11, wCount_ok_4_0_p12, wCount_ok_4_0_p13, wCount_ok_4_0_p14, wCount_ok_4_0_p15]
-private lemma wCount_ok_4_1_p0 : wCountRange 4 1 0 64 = 4 := by decide
-private lemma wCount_ok_4_1_p1 : wCountRange 4 1 64 64 = 32 := by decide
-private lemma wCount_ok_4_1_p2 : wCountRange 4 1 128 64 = 20 := by decide
-private lemma wCount_ok_4_1_p3 : wCountRange 4 1 192 64 = 25 := by decide
-private lemma wCount_ok_4_1_p4 : wCountRange 4 1 256 64 = 42 := by decide
-private lemma wCount_ok_4_1_p5 : wCountRange 4 1 320 64 = 16 := by decide
-private lemma wCount_ok_4_1_p6 : wCountRange 4 1 384 64 = 28 := by decide
-private lemma wCount_ok_4_1_p7 : wCountRange 4 1 448 64 = 27 := by decide
-private lemma wCount_ok_4_1_p8 : wCountRange 4 1 512 64 = 27 := by decide
-private lemma wCount_ok_4_1_p9 : wCountRange 4 1 576 64 = 28 := by decide
-private lemma wCount_ok_4_1_p10 : wCountRange 4 1 640 64 = 16 := by decide
-private lemma wCount_ok_4_1_p11 : wCountRange 4 1 704 64 = 42 := by decide
-private lemma wCount_ok_4_1_p12 : wCountRange 4 1 768 64 = 25 := by decide
-private lemma wCount_ok_4_1_p13 : wCountRange 4 1 832 64 = 20 := by decide
-private lemma wCount_ok_4_1_p14 : wCountRange 4 1 896 64 = 32 := by decide
-private lemma wCount_ok_4_1_p15 : wCountRange 4 1 960 64 = 4 := by decide
+private def wCount_ok_4_1_p0 := wcR 4 1 0 64 4
+private def wCount_ok_4_1_p1 := wcR 4 1 64 64 32
+private def wCount_ok_4_1_p2 := wcR 4 1 128 64 20
+private def wCount_ok_4_1_p3 := wcR 4 1 192 64 25
+private def wCount_ok_4_1_p4 := wcR 4 1 256 64 42
+private def wCount_ok_4_1_p5 := wcR 4 1 320 64 16
+private def wCount_ok_4_1_p6 := wcR 4 1 384 64 28
+private def wCount_ok_4_1_p7 := wcR 4 1 448 64 27
+private def wCount_ok_4_1_p8 := wcR 4 1 512 64 27
+private def wCount_ok_4_1_p9 := wcR 4 1 576 64 28
+private def wCount_ok_4_1_p10 := wcR 4 1 640 64 16
+private def wCount_ok_4_1_p11 := wcR 4 1 704 64 42
+private def wCount_ok_4_1_p12 := wcR 4 1 768 64 25
+private def wCount_ok_4_1_p13 := wcR 4 1 832 64 20
+private def wCount_ok_4_1_p14 := wcR 4 1 896 64 32
+private def wCount_ok_4_1_p15 := wcR 4 1 960 64 4
 private lemma wCount_ok_4_1 : wCountFast 4 1 = 388 := by
   rw [wCountFast_eq_range, show (4 ^ 5 : ℕ) = 1024 from rfl]
   rw [show (1024 : ℕ) = 960 + 64 from rfl, wCountRange_add 4 1 0 960 64]
@@ -1588,22 +1591,22 @@ private lemma wCount_ok_4_1 : wCountFast 4 1 = 388 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 4 1 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 4 1 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_4_1_p0, wCount_ok_4_1_p1, wCount_ok_4_1_p2, wCount_ok_4_1_p3, wCount_ok_4_1_p4, wCount_ok_4_1_p5, wCount_ok_4_1_p6, wCount_ok_4_1_p7, wCount_ok_4_1_p8, wCount_ok_4_1_p9, wCount_ok_4_1_p10, wCount_ok_4_1_p11, wCount_ok_4_1_p12, wCount_ok_4_1_p13, wCount_ok_4_1_p14, wCount_ok_4_1_p15]
-private lemma wCount_ok_4_2_p0 : wCountRange 4 2 0 64 = 16 := by decide
-private lemma wCount_ok_4_2_p1 : wCountRange 4 2 64 64 = 78 := by decide
-private lemma wCount_ok_4_2_p2 : wCountRange 4 2 128 64 = 50 := by decide
-private lemma wCount_ok_4_2_p3 : wCountRange 4 2 192 64 = 51 := by decide
-private lemma wCount_ok_4_2_p4 : wCountRange 4 2 256 64 = 88 := by decide
-private lemma wCount_ok_4_2_p5 : wCountRange 4 2 320 64 = 34 := by decide
-private lemma wCount_ok_4_2_p6 : wCountRange 4 2 384 64 = 63 := by decide
-private lemma wCount_ok_4_2_p7 : wCountRange 4 2 448 64 = 58 := by decide
-private lemma wCount_ok_4_2_p8 : wCountRange 4 2 512 64 = 58 := by decide
-private lemma wCount_ok_4_2_p9 : wCountRange 4 2 576 64 = 63 := by decide
-private lemma wCount_ok_4_2_p10 : wCountRange 4 2 640 64 = 34 := by decide
-private lemma wCount_ok_4_2_p11 : wCountRange 4 2 704 64 = 88 := by decide
-private lemma wCount_ok_4_2_p12 : wCountRange 4 2 768 64 = 51 := by decide
-private lemma wCount_ok_4_2_p13 : wCountRange 4 2 832 64 = 50 := by decide
-private lemma wCount_ok_4_2_p14 : wCountRange 4 2 896 64 = 78 := by decide
-private lemma wCount_ok_4_2_p15 : wCountRange 4 2 960 64 = 16 := by decide
+private def wCount_ok_4_2_p0 := wcR 4 2 0 64 16
+private def wCount_ok_4_2_p1 := wcR 4 2 64 64 78
+private def wCount_ok_4_2_p2 := wcR 4 2 128 64 50
+private def wCount_ok_4_2_p3 := wcR 4 2 192 64 51
+private def wCount_ok_4_2_p4 := wcR 4 2 256 64 88
+private def wCount_ok_4_2_p5 := wcR 4 2 320 64 34
+private def wCount_ok_4_2_p6 := wcR 4 2 384 64 63
+private def wCount_ok_4_2_p7 := wcR 4 2 448 64 58
+private def wCount_ok_4_2_p8 := wcR 4 2 512 64 58
+private def wCount_ok_4_2_p9 := wcR 4 2 576 64 63
+private def wCount_ok_4_2_p10 := wcR 4 2 640 64 34
+private def wCount_ok_4_2_p11 := wcR 4 2 704 64 88
+private def wCount_ok_4_2_p12 := wcR 4 2 768 64 51
+private def wCount_ok_4_2_p13 := wcR 4 2 832 64 50
+private def wCount_ok_4_2_p14 := wcR 4 2 896 64 78
+private def wCount_ok_4_2_p15 := wcR 4 2 960 64 16
 private lemma wCount_ok_4_2 : wCountFast 4 2 = 876 := by
   rw [wCountFast_eq_range, show (4 ^ 5 : ℕ) = 1024 from rfl]
   rw [show (1024 : ℕ) = 960 + 64 from rfl, wCountRange_add 4 2 0 960 64]
@@ -1622,22 +1625,22 @@ private lemma wCount_ok_4_2 : wCountFast 4 2 = 876 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 4 2 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 4 2 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_4_2_p0, wCount_ok_4_2_p1, wCount_ok_4_2_p2, wCount_ok_4_2_p3, wCount_ok_4_2_p4, wCount_ok_4_2_p5, wCount_ok_4_2_p6, wCount_ok_4_2_p7, wCount_ok_4_2_p8, wCount_ok_4_2_p9, wCount_ok_4_2_p10, wCount_ok_4_2_p11, wCount_ok_4_2_p12, wCount_ok_4_2_p13, wCount_ok_4_2_p14, wCount_ok_4_2_p15]
-private lemma wCount_ok_4_3_p0 : wCountRange 4 3 0 64 = 24 := by decide
-private lemma wCount_ok_4_3_p1 : wCountRange 4 3 64 64 = 92 := by decide
-private lemma wCount_ok_4_3_p2 : wCountRange 4 3 128 64 = 60 := by decide
-private lemma wCount_ok_4_3_p3 : wCountRange 4 3 192 64 = 53 := by decide
-private lemma wCount_ok_4_3_p4 : wCountRange 4 3 256 64 = 92 := by decide
-private lemma wCount_ok_4_3_p5 : wCountRange 4 3 320 64 = 36 := by decide
-private lemma wCount_ok_4_3_p6 : wCountRange 4 3 384 64 = 71 := by decide
-private lemma wCount_ok_4_3_p7 : wCountRange 4 3 448 64 = 62 := by decide
-private lemma wCount_ok_4_3_p8 : wCountRange 4 3 512 64 = 62 := by decide
-private lemma wCount_ok_4_3_p9 : wCountRange 4 3 576 64 = 71 := by decide
-private lemma wCount_ok_4_3_p10 : wCountRange 4 3 640 64 = 36 := by decide
-private lemma wCount_ok_4_3_p11 : wCountRange 4 3 704 64 = 92 := by decide
-private lemma wCount_ok_4_3_p12 : wCountRange 4 3 768 64 = 53 := by decide
-private lemma wCount_ok_4_3_p13 : wCountRange 4 3 832 64 = 60 := by decide
-private lemma wCount_ok_4_3_p14 : wCountRange 4 3 896 64 = 92 := by decide
-private lemma wCount_ok_4_3_p15 : wCountRange 4 3 960 64 = 24 := by decide
+private def wCount_ok_4_3_p0 := wcR 4 3 0 64 24
+private def wCount_ok_4_3_p1 := wcR 4 3 64 64 92
+private def wCount_ok_4_3_p2 := wcR 4 3 128 64 60
+private def wCount_ok_4_3_p3 := wcR 4 3 192 64 53
+private def wCount_ok_4_3_p4 := wcR 4 3 256 64 92
+private def wCount_ok_4_3_p5 := wcR 4 3 320 64 36
+private def wCount_ok_4_3_p6 := wcR 4 3 384 64 71
+private def wCount_ok_4_3_p7 := wcR 4 3 448 64 62
+private def wCount_ok_4_3_p8 := wcR 4 3 512 64 62
+private def wCount_ok_4_3_p9 := wcR 4 3 576 64 71
+private def wCount_ok_4_3_p10 := wcR 4 3 640 64 36
+private def wCount_ok_4_3_p11 := wcR 4 3 704 64 92
+private def wCount_ok_4_3_p12 := wcR 4 3 768 64 53
+private def wCount_ok_4_3_p13 := wcR 4 3 832 64 60
+private def wCount_ok_4_3_p14 := wcR 4 3 896 64 92
+private def wCount_ok_4_3_p15 := wcR 4 3 960 64 24
 private lemma wCount_ok_4_3 : wCountFast 4 3 = 980 := by
   rw [wCountFast_eq_range, show (4 ^ 5 : ℕ) = 1024 from rfl]
   rw [show (1024 : ℕ) = 960 + 64 from rfl, wCountRange_add 4 3 0 960 64]
@@ -1656,22 +1659,22 @@ private lemma wCount_ok_4_3 : wCountFast 4 3 = 980 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 4 3 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 4 3 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_4_3_p0, wCount_ok_4_3_p1, wCount_ok_4_3_p2, wCount_ok_4_3_p3, wCount_ok_4_3_p4, wCount_ok_4_3_p5, wCount_ok_4_3_p6, wCount_ok_4_3_p7, wCount_ok_4_3_p8, wCount_ok_4_3_p9, wCount_ok_4_3_p10, wCount_ok_4_3_p11, wCount_ok_4_3_p12, wCount_ok_4_3_p13, wCount_ok_4_3_p14, wCount_ok_4_3_p15]
-private lemma wCount_ok_4_4_p0 : wCountRange 4 4 0 64 = 16 := by decide
-private lemma wCount_ok_4_4_p1 : wCountRange 4 4 64 64 = 53 := by decide
-private lemma wCount_ok_4_4_p2 : wCountRange 4 4 128 64 = 35 := by decide
-private lemma wCount_ok_4_4_p3 : wCountRange 4 4 192 64 = 28 := by decide
-private lemma wCount_ok_4_4_p4 : wCountRange 4 4 256 64 = 48 := by decide
-private lemma wCount_ok_4_4_p5 : wCountRange 4 4 320 64 = 19 := by decide
-private lemma wCount_ok_4_4_p6 : wCountRange 4 4 384 64 = 40 := by decide
-private lemma wCount_ok_4_4_p7 : wCountRange 4 4 448 64 = 33 := by decide
-private lemma wCount_ok_4_4_p8 : wCountRange 4 4 512 64 = 33 := by decide
-private lemma wCount_ok_4_4_p9 : wCountRange 4 4 576 64 = 40 := by decide
-private lemma wCount_ok_4_4_p10 : wCountRange 4 4 640 64 = 19 := by decide
-private lemma wCount_ok_4_4_p11 : wCountRange 4 4 704 64 = 48 := by decide
-private lemma wCount_ok_4_4_p12 : wCountRange 4 4 768 64 = 28 := by decide
-private lemma wCount_ok_4_4_p13 : wCountRange 4 4 832 64 = 35 := by decide
-private lemma wCount_ok_4_4_p14 : wCountRange 4 4 896 64 = 53 := by decide
-private lemma wCount_ok_4_4_p15 : wCountRange 4 4 960 64 = 16 := by decide
+private def wCount_ok_4_4_p0 := wcR 4 4 0 64 16
+private def wCount_ok_4_4_p1 := wcR 4 4 64 64 53
+private def wCount_ok_4_4_p2 := wcR 4 4 128 64 35
+private def wCount_ok_4_4_p3 := wcR 4 4 192 64 28
+private def wCount_ok_4_4_p4 := wcR 4 4 256 64 48
+private def wCount_ok_4_4_p5 := wcR 4 4 320 64 19
+private def wCount_ok_4_4_p6 := wcR 4 4 384 64 40
+private def wCount_ok_4_4_p7 := wcR 4 4 448 64 33
+private def wCount_ok_4_4_p8 := wcR 4 4 512 64 33
+private def wCount_ok_4_4_p9 := wcR 4 4 576 64 40
+private def wCount_ok_4_4_p10 := wcR 4 4 640 64 19
+private def wCount_ok_4_4_p11 := wcR 4 4 704 64 48
+private def wCount_ok_4_4_p12 := wcR 4 4 768 64 28
+private def wCount_ok_4_4_p13 := wcR 4 4 832 64 35
+private def wCount_ok_4_4_p14 := wcR 4 4 896 64 53
+private def wCount_ok_4_4_p15 := wcR 4 4 960 64 16
 private lemma wCount_ok_4_4 : wCountFast 4 4 = 544 := by
   rw [wCountFast_eq_range, show (4 ^ 5 : ℕ) = 1024 from rfl]
   rw [show (1024 : ℕ) = 960 + 64 from rfl, wCountRange_add 4 4 0 960 64]
@@ -1690,22 +1693,22 @@ private lemma wCount_ok_4_4 : wCountFast 4 4 = 544 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 4 4 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 4 4 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_4_4_p0, wCount_ok_4_4_p1, wCount_ok_4_4_p2, wCount_ok_4_4_p3, wCount_ok_4_4_p4, wCount_ok_4_4_p5, wCount_ok_4_4_p6, wCount_ok_4_4_p7, wCount_ok_4_4_p8, wCount_ok_4_4_p9, wCount_ok_4_4_p10, wCount_ok_4_4_p11, wCount_ok_4_4_p12, wCount_ok_4_4_p13, wCount_ok_4_4_p14, wCount_ok_4_4_p15]
-private lemma wCount_ok_4_5_p0 : wCountRange 4 5 0 64 = 4 := by decide
-private lemma wCount_ok_4_5_p1 : wCountRange 4 5 64 64 = 12 := by decide
-private lemma wCount_ok_4_5_p2 : wCountRange 4 5 128 64 = 8 := by decide
-private lemma wCount_ok_4_5_p3 : wCountRange 4 5 192 64 = 6 := by decide
-private lemma wCount_ok_4_5_p4 : wCountRange 4 5 256 64 = 10 := by decide
-private lemma wCount_ok_4_5_p5 : wCountRange 4 5 320 64 = 4 := by decide
-private lemma wCount_ok_4_5_p6 : wCountRange 4 5 384 64 = 9 := by decide
-private lemma wCount_ok_4_5_p7 : wCountRange 4 5 448 64 = 7 := by decide
-private lemma wCount_ok_4_5_p8 : wCountRange 4 5 512 64 = 7 := by decide
-private lemma wCount_ok_4_5_p9 : wCountRange 4 5 576 64 = 9 := by decide
-private lemma wCount_ok_4_5_p10 : wCountRange 4 5 640 64 = 4 := by decide
-private lemma wCount_ok_4_5_p11 : wCountRange 4 5 704 64 = 10 := by decide
-private lemma wCount_ok_4_5_p12 : wCountRange 4 5 768 64 = 6 := by decide
-private lemma wCount_ok_4_5_p13 : wCountRange 4 5 832 64 = 8 := by decide
-private lemma wCount_ok_4_5_p14 : wCountRange 4 5 896 64 = 12 := by decide
-private lemma wCount_ok_4_5_p15 : wCountRange 4 5 960 64 = 4 := by decide
+private def wCount_ok_4_5_p0 := wcR 4 5 0 64 4
+private def wCount_ok_4_5_p1 := wcR 4 5 64 64 12
+private def wCount_ok_4_5_p2 := wcR 4 5 128 64 8
+private def wCount_ok_4_5_p3 := wcR 4 5 192 64 6
+private def wCount_ok_4_5_p4 := wcR 4 5 256 64 10
+private def wCount_ok_4_5_p5 := wcR 4 5 320 64 4
+private def wCount_ok_4_5_p6 := wcR 4 5 384 64 9
+private def wCount_ok_4_5_p7 := wcR 4 5 448 64 7
+private def wCount_ok_4_5_p8 := wcR 4 5 512 64 7
+private def wCount_ok_4_5_p9 := wcR 4 5 576 64 9
+private def wCount_ok_4_5_p10 := wcR 4 5 640 64 4
+private def wCount_ok_4_5_p11 := wcR 4 5 704 64 10
+private def wCount_ok_4_5_p12 := wcR 4 5 768 64 6
+private def wCount_ok_4_5_p13 := wcR 4 5 832 64 8
+private def wCount_ok_4_5_p14 := wcR 4 5 896 64 12
+private def wCount_ok_4_5_p15 := wcR 4 5 960 64 4
 private lemma wCount_ok_4_5 : wCountFast 4 5 = 120 := by
   rw [wCountFast_eq_range, show (4 ^ 5 : ℕ) = 1024 from rfl]
   rw [show (1024 : ℕ) = 960 + 64 from rfl, wCountRange_add 4 5 0 960 64]
@@ -1724,55 +1727,55 @@ private lemma wCount_ok_4_5 : wCountFast 4 5 = 120 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 4 5 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 4 5 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_4_5_p0, wCount_ok_4_5_p1, wCount_ok_4_5_p2, wCount_ok_4_5_p3, wCount_ok_4_5_p4, wCount_ok_4_5_p5, wCount_ok_4_5_p6, wCount_ok_4_5_p7, wCount_ok_4_5_p8, wCount_ok_4_5_p9, wCount_ok_4_5_p10, wCount_ok_4_5_p11, wCount_ok_4_5_p12, wCount_ok_4_5_p13, wCount_ok_4_5_p14, wCount_ok_4_5_p15]
-private lemma wCount_ok_5_0_p0 : wCountRange 5 0 0 64 = 0 := by decide
-private lemma wCount_ok_5_0_p1 : wCountRange 5 0 64 64 = 0 := by decide
-private lemma wCount_ok_5_0_p2 : wCountRange 5 0 128 64 = 0 := by decide
-private lemma wCount_ok_5_0_p3 : wCountRange 5 0 192 64 = 2 := by decide
-private lemma wCount_ok_5_0_p4 : wCountRange 5 0 256 64 = 1 := by decide
-private lemma wCount_ok_5_0_p5 : wCountRange 5 0 320 64 = 0 := by decide
-private lemma wCount_ok_5_0_p6 : wCountRange 5 0 384 64 = 1 := by decide
-private lemma wCount_ok_5_0_p7 : wCountRange 5 0 448 64 = 0 := by decide
-private lemma wCount_ok_5_0_p8 : wCountRange 5 0 512 64 = 1 := by decide
-private lemma wCount_ok_5_0_p9 : wCountRange 5 0 576 64 = 0 := by decide
-private lemma wCount_ok_5_0_p10 : wCountRange 5 0 640 64 = 1 := by decide
-private lemma wCount_ok_5_0_p11 : wCountRange 5 0 704 64 = 2 := by decide
-private lemma wCount_ok_5_0_p12 : wCountRange 5 0 768 64 = 0 := by decide
-private lemma wCount_ok_5_0_p13 : wCountRange 5 0 832 64 = 0 := by decide
-private lemma wCount_ok_5_0_p14 : wCountRange 5 0 896 64 = 1 := by decide
-private lemma wCount_ok_5_0_p15 : wCountRange 5 0 960 64 = 1 := by decide
-private lemma wCount_ok_5_0_p16 : wCountRange 5 0 1024 64 = 0 := by decide
-private lemma wCount_ok_5_0_p17 : wCountRange 5 0 1088 64 = 1 := by decide
-private lemma wCount_ok_5_0_p18 : wCountRange 5 0 1152 64 = 0 := by decide
-private lemma wCount_ok_5_0_p19 : wCountRange 5 0 1216 64 = 0 := by decide
-private lemma wCount_ok_5_0_p20 : wCountRange 5 0 1280 64 = 1 := by decide
-private lemma wCount_ok_5_0_p21 : wCountRange 5 0 1344 64 = 1 := by decide
-private lemma wCount_ok_5_0_p22 : wCountRange 5 0 1408 64 = 1 := by decide
-private lemma wCount_ok_5_0_p23 : wCountRange 5 0 1472 64 = 1 := by decide
-private lemma wCount_ok_5_0_p24 : wCountRange 5 0 1536 64 = 0 := by decide
-private lemma wCount_ok_5_0_p25 : wCountRange 5 0 1600 64 = 1 := by decide
-private lemma wCount_ok_5_0_p26 : wCountRange 5 0 1664 64 = 1 := by decide
-private lemma wCount_ok_5_0_p27 : wCountRange 5 0 1728 64 = 2 := by decide
-private lemma wCount_ok_5_0_p28 : wCountRange 5 0 1792 64 = 0 := by decide
-private lemma wCount_ok_5_0_p29 : wCountRange 5 0 1856 64 = 0 := by decide
-private lemma wCount_ok_5_0_p30 : wCountRange 5 0 1920 64 = 1 := by decide
-private lemma wCount_ok_5_0_p31 : wCountRange 5 0 1984 64 = 0 := by decide
-private lemma wCount_ok_5_0_p32 : wCountRange 5 0 2048 64 = 1 := by decide
-private lemma wCount_ok_5_0_p33 : wCountRange 5 0 2112 64 = 0 := by decide
-private lemma wCount_ok_5_0_p34 : wCountRange 5 0 2176 64 = 1 := by decide
-private lemma wCount_ok_5_0_p35 : wCountRange 5 0 2240 64 = 0 := by decide
-private lemma wCount_ok_5_0_p36 : wCountRange 5 0 2304 64 = 0 := by decide
-private lemma wCount_ok_5_0_p37 : wCountRange 5 0 2368 64 = 3 := by decide
-private lemma wCount_ok_5_0_p38 : wCountRange 5 0 2432 64 = 0 := by decide
-private lemma wCount_ok_5_0_p39 : wCountRange 5 0 2496 64 = 0 := by decide
-private lemma wCount_ok_5_0_p40 : wCountRange 5 0 2560 64 = 1 := by decide
-private lemma wCount_ok_5_0_p41 : wCountRange 5 0 2624 64 = 0 := by decide
-private lemma wCount_ok_5_0_p42 : wCountRange 5 0 2688 64 = 1 := by decide
-private lemma wCount_ok_5_0_p43 : wCountRange 5 0 2752 64 = 0 := by decide
-private lemma wCount_ok_5_0_p44 : wCountRange 5 0 2816 64 = 1 := by decide
-private lemma wCount_ok_5_0_p45 : wCountRange 5 0 2880 64 = 2 := by decide
-private lemma wCount_ok_5_0_p46 : wCountRange 5 0 2944 64 = 0 := by decide
-private lemma wCount_ok_5_0_p47 : wCountRange 5 0 3008 64 = 0 := by decide
-private lemma wCount_ok_5_0_p48 : wCountRange 5 0 3072 53 = 0 := by decide
+private def wCount_ok_5_0_p0 := wcR 5 0 0 64 0
+private def wCount_ok_5_0_p1 := wcR 5 0 64 64 0
+private def wCount_ok_5_0_p2 := wcR 5 0 128 64 0
+private def wCount_ok_5_0_p3 := wcR 5 0 192 64 2
+private def wCount_ok_5_0_p4 := wcR 5 0 256 64 1
+private def wCount_ok_5_0_p5 := wcR 5 0 320 64 0
+private def wCount_ok_5_0_p6 := wcR 5 0 384 64 1
+private def wCount_ok_5_0_p7 := wcR 5 0 448 64 0
+private def wCount_ok_5_0_p8 := wcR 5 0 512 64 1
+private def wCount_ok_5_0_p9 := wcR 5 0 576 64 0
+private def wCount_ok_5_0_p10 := wcR 5 0 640 64 1
+private def wCount_ok_5_0_p11 := wcR 5 0 704 64 2
+private def wCount_ok_5_0_p12 := wcR 5 0 768 64 0
+private def wCount_ok_5_0_p13 := wcR 5 0 832 64 0
+private def wCount_ok_5_0_p14 := wcR 5 0 896 64 1
+private def wCount_ok_5_0_p15 := wcR 5 0 960 64 1
+private def wCount_ok_5_0_p16 := wcR 5 0 1024 64 0
+private def wCount_ok_5_0_p17 := wcR 5 0 1088 64 1
+private def wCount_ok_5_0_p18 := wcR 5 0 1152 64 0
+private def wCount_ok_5_0_p19 := wcR 5 0 1216 64 0
+private def wCount_ok_5_0_p20 := wcR 5 0 1280 64 1
+private def wCount_ok_5_0_p21 := wcR 5 0 1344 64 1
+private def wCount_ok_5_0_p22 := wcR 5 0 1408 64 1
+private def wCount_ok_5_0_p23 := wcR 5 0 1472 64 1
+private def wCount_ok_5_0_p24 := wcR 5 0 1536 64 0
+private def wCount_ok_5_0_p25 := wcR 5 0 1600 64 1
+private def wCount_ok_5_0_p26 := wcR 5 0 1664 64 1
+private def wCount_ok_5_0_p27 := wcR 5 0 1728 64 2
+private def wCount_ok_5_0_p28 := wcR 5 0 1792 64 0
+private def wCount_ok_5_0_p29 := wcR 5 0 1856 64 0
+private def wCount_ok_5_0_p30 := wcR 5 0 1920 64 1
+private def wCount_ok_5_0_p31 := wcR 5 0 1984 64 0
+private def wCount_ok_5_0_p32 := wcR 5 0 2048 64 1
+private def wCount_ok_5_0_p33 := wcR 5 0 2112 64 0
+private def wCount_ok_5_0_p34 := wcR 5 0 2176 64 1
+private def wCount_ok_5_0_p35 := wcR 5 0 2240 64 0
+private def wCount_ok_5_0_p36 := wcR 5 0 2304 64 0
+private def wCount_ok_5_0_p37 := wcR 5 0 2368 64 3
+private def wCount_ok_5_0_p38 := wcR 5 0 2432 64 0
+private def wCount_ok_5_0_p39 := wcR 5 0 2496 64 0
+private def wCount_ok_5_0_p40 := wcR 5 0 2560 64 1
+private def wCount_ok_5_0_p41 := wcR 5 0 2624 64 0
+private def wCount_ok_5_0_p42 := wcR 5 0 2688 64 1
+private def wCount_ok_5_0_p43 := wcR 5 0 2752 64 0
+private def wCount_ok_5_0_p44 := wcR 5 0 2816 64 1
+private def wCount_ok_5_0_p45 := wcR 5 0 2880 64 2
+private def wCount_ok_5_0_p46 := wcR 5 0 2944 64 0
+private def wCount_ok_5_0_p47 := wcR 5 0 3008 64 0
+private def wCount_ok_5_0_p48 := wcR 5 0 3072 53 0
 private lemma wCount_ok_5_0 : wCountFast 5 0 = 30 := by
   rw [wCountFast_eq_range, show (5 ^ 5 : ℕ) = 3125 from rfl]
   rw [show (3125 : ℕ) = 3072 + 53 from rfl, wCountRange_add 5 0 0 3072 53]
@@ -1824,55 +1827,55 @@ private lemma wCount_ok_5_0 : wCountFast 5 0 = 30 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 5 0 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 5 0 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_5_0_p0, wCount_ok_5_0_p1, wCount_ok_5_0_p2, wCount_ok_5_0_p3, wCount_ok_5_0_p4, wCount_ok_5_0_p5, wCount_ok_5_0_p6, wCount_ok_5_0_p7, wCount_ok_5_0_p8, wCount_ok_5_0_p9, wCount_ok_5_0_p10, wCount_ok_5_0_p11, wCount_ok_5_0_p12, wCount_ok_5_0_p13, wCount_ok_5_0_p14, wCount_ok_5_0_p15, wCount_ok_5_0_p16, wCount_ok_5_0_p17, wCount_ok_5_0_p18, wCount_ok_5_0_p19, wCount_ok_5_0_p20, wCount_ok_5_0_p21, wCount_ok_5_0_p22, wCount_ok_5_0_p23, wCount_ok_5_0_p24, wCount_ok_5_0_p25, wCount_ok_5_0_p26, wCount_ok_5_0_p27, wCount_ok_5_0_p28, wCount_ok_5_0_p29, wCount_ok_5_0_p30, wCount_ok_5_0_p31, wCount_ok_5_0_p32, wCount_ok_5_0_p33, wCount_ok_5_0_p34, wCount_ok_5_0_p35, wCount_ok_5_0_p36, wCount_ok_5_0_p37, wCount_ok_5_0_p38, wCount_ok_5_0_p39, wCount_ok_5_0_p40, wCount_ok_5_0_p41, wCount_ok_5_0_p42, wCount_ok_5_0_p43, wCount_ok_5_0_p44, wCount_ok_5_0_p45, wCount_ok_5_0_p46, wCount_ok_5_0_p47, wCount_ok_5_0_p48]
-private lemma wCount_ok_5_1_p0 : wCountRange 5 1 0 64 = 0 := by decide
-private lemma wCount_ok_5_1_p1 : wCountRange 5 1 64 64 = 0 := by decide
-private lemma wCount_ok_5_1_p2 : wCountRange 5 1 128 64 = 0 := by decide
-private lemma wCount_ok_5_1_p3 : wCountRange 5 1 192 64 = 14 := by decide
-private lemma wCount_ok_5_1_p4 : wCountRange 5 1 256 64 = 7 := by decide
-private lemma wCount_ok_5_1_p5 : wCountRange 5 1 320 64 = 0 := by decide
-private lemma wCount_ok_5_1_p6 : wCountRange 5 1 384 64 = 6 := by decide
-private lemma wCount_ok_5_1_p7 : wCountRange 5 1 448 64 = 0 := by decide
-private lemma wCount_ok_5_1_p8 : wCountRange 5 1 512 64 = 6 := by decide
-private lemma wCount_ok_5_1_p9 : wCountRange 5 1 576 64 = 0 := by decide
-private lemma wCount_ok_5_1_p10 : wCountRange 5 1 640 64 = 6 := by decide
-private lemma wCount_ok_5_1_p11 : wCountRange 5 1 704 64 = 12 := by decide
-private lemma wCount_ok_5_1_p12 : wCountRange 5 1 768 64 = 0 := by decide
-private lemma wCount_ok_5_1_p13 : wCountRange 5 1 832 64 = 1 := by decide
-private lemma wCount_ok_5_1_p14 : wCountRange 5 1 896 64 = 6 := by decide
-private lemma wCount_ok_5_1_p15 : wCountRange 5 1 960 64 = 6 := by decide
-private lemma wCount_ok_5_1_p16 : wCountRange 5 1 1024 64 = 0 := by decide
-private lemma wCount_ok_5_1_p17 : wCountRange 5 1 1088 64 = 6 := by decide
-private lemma wCount_ok_5_1_p18 : wCountRange 5 1 1152 64 = 0 := by decide
-private lemma wCount_ok_5_1_p19 : wCountRange 5 1 1216 64 = 0 := by decide
-private lemma wCount_ok_5_1_p20 : wCountRange 5 1 1280 64 = 6 := by decide
-private lemma wCount_ok_5_1_p21 : wCountRange 5 1 1344 64 = 6 := by decide
-private lemma wCount_ok_5_1_p22 : wCountRange 5 1 1408 64 = 6 := by decide
-private lemma wCount_ok_5_1_p23 : wCountRange 5 1 1472 64 = 6 := by decide
-private lemma wCount_ok_5_1_p24 : wCountRange 5 1 1536 64 = 0 := by decide
-private lemma wCount_ok_5_1_p25 : wCountRange 5 1 1600 64 = 6 := by decide
-private lemma wCount_ok_5_1_p26 : wCountRange 5 1 1664 64 = 6 := by decide
-private lemma wCount_ok_5_1_p27 : wCountRange 5 1 1728 64 = 12 := by decide
-private lemma wCount_ok_5_1_p28 : wCountRange 5 1 1792 64 = 0 := by decide
-private lemma wCount_ok_5_1_p29 : wCountRange 5 1 1856 64 = 0 := by decide
-private lemma wCount_ok_5_1_p30 : wCountRange 5 1 1920 64 = 6 := by decide
-private lemma wCount_ok_5_1_p31 : wCountRange 5 1 1984 64 = 0 := by decide
-private lemma wCount_ok_5_1_p32 : wCountRange 5 1 2048 64 = 6 := by decide
-private lemma wCount_ok_5_1_p33 : wCountRange 5 1 2112 64 = 0 := by decide
-private lemma wCount_ok_5_1_p34 : wCountRange 5 1 2176 64 = 7 := by decide
-private lemma wCount_ok_5_1_p35 : wCountRange 5 1 2240 64 = 0 := by decide
-private lemma wCount_ok_5_1_p36 : wCountRange 5 1 2304 64 = 0 := by decide
-private lemma wCount_ok_5_1_p37 : wCountRange 5 1 2368 64 = 18 := by decide
-private lemma wCount_ok_5_1_p38 : wCountRange 5 1 2432 64 = 0 := by decide
-private lemma wCount_ok_5_1_p39 : wCountRange 5 1 2496 64 = 0 := by decide
-private lemma wCount_ok_5_1_p40 : wCountRange 5 1 2560 64 = 6 := by decide
-private lemma wCount_ok_5_1_p41 : wCountRange 5 1 2624 64 = 0 := by decide
-private lemma wCount_ok_5_1_p42 : wCountRange 5 1 2688 64 = 6 := by decide
-private lemma wCount_ok_5_1_p43 : wCountRange 5 1 2752 64 = 0 := by decide
-private lemma wCount_ok_5_1_p44 : wCountRange 5 1 2816 64 = 7 := by decide
-private lemma wCount_ok_5_1_p45 : wCountRange 5 1 2880 64 = 14 := by decide
-private lemma wCount_ok_5_1_p46 : wCountRange 5 1 2944 64 = 0 := by decide
-private lemma wCount_ok_5_1_p47 : wCountRange 5 1 3008 64 = 0 := by decide
-private lemma wCount_ok_5_1_p48 : wCountRange 5 1 3072 53 = 0 := by decide
+private def wCount_ok_5_1_p0 := wcR 5 1 0 64 0
+private def wCount_ok_5_1_p1 := wcR 5 1 64 64 0
+private def wCount_ok_5_1_p2 := wcR 5 1 128 64 0
+private def wCount_ok_5_1_p3 := wcR 5 1 192 64 14
+private def wCount_ok_5_1_p4 := wcR 5 1 256 64 7
+private def wCount_ok_5_1_p5 := wcR 5 1 320 64 0
+private def wCount_ok_5_1_p6 := wcR 5 1 384 64 6
+private def wCount_ok_5_1_p7 := wcR 5 1 448 64 0
+private def wCount_ok_5_1_p8 := wcR 5 1 512 64 6
+private def wCount_ok_5_1_p9 := wcR 5 1 576 64 0
+private def wCount_ok_5_1_p10 := wcR 5 1 640 64 6
+private def wCount_ok_5_1_p11 := wcR 5 1 704 64 12
+private def wCount_ok_5_1_p12 := wcR 5 1 768 64 0
+private def wCount_ok_5_1_p13 := wcR 5 1 832 64 1
+private def wCount_ok_5_1_p14 := wcR 5 1 896 64 6
+private def wCount_ok_5_1_p15 := wcR 5 1 960 64 6
+private def wCount_ok_5_1_p16 := wcR 5 1 1024 64 0
+private def wCount_ok_5_1_p17 := wcR 5 1 1088 64 6
+private def wCount_ok_5_1_p18 := wcR 5 1 1152 64 0
+private def wCount_ok_5_1_p19 := wcR 5 1 1216 64 0
+private def wCount_ok_5_1_p20 := wcR 5 1 1280 64 6
+private def wCount_ok_5_1_p21 := wcR 5 1 1344 64 6
+private def wCount_ok_5_1_p22 := wcR 5 1 1408 64 6
+private def wCount_ok_5_1_p23 := wcR 5 1 1472 64 6
+private def wCount_ok_5_1_p24 := wcR 5 1 1536 64 0
+private def wCount_ok_5_1_p25 := wcR 5 1 1600 64 6
+private def wCount_ok_5_1_p26 := wcR 5 1 1664 64 6
+private def wCount_ok_5_1_p27 := wcR 5 1 1728 64 12
+private def wCount_ok_5_1_p28 := wcR 5 1 1792 64 0
+private def wCount_ok_5_1_p29 := wcR 5 1 1856 64 0
+private def wCount_ok_5_1_p30 := wcR 5 1 1920 64 6
+private def wCount_ok_5_1_p31 := wcR 5 1 1984 64 0
+private def wCount_ok_5_1_p32 := wcR 5 1 2048 64 6
+private def wCount_ok_5_1_p33 := wcR 5 1 2112 64 0
+private def wCount_ok_5_1_p34 := wcR 5 1 2176 64 7
+private def wCount_ok_5_1_p35 := wcR 5 1 2240 64 0
+private def wCount_ok_5_1_p36 := wcR 5 1 2304 64 0
+private def wCount_ok_5_1_p37 := wcR 5 1 2368 64 18
+private def wCount_ok_5_1_p38 := wcR 5 1 2432 64 0
+private def wCount_ok_5_1_p39 := wcR 5 1 2496 64 0
+private def wCount_ok_5_1_p40 := wcR 5 1 2560 64 6
+private def wCount_ok_5_1_p41 := wcR 5 1 2624 64 0
+private def wCount_ok_5_1_p42 := wcR 5 1 2688 64 6
+private def wCount_ok_5_1_p43 := wcR 5 1 2752 64 0
+private def wCount_ok_5_1_p44 := wcR 5 1 2816 64 7
+private def wCount_ok_5_1_p45 := wcR 5 1 2880 64 14
+private def wCount_ok_5_1_p46 := wcR 5 1 2944 64 0
+private def wCount_ok_5_1_p47 := wcR 5 1 3008 64 0
+private def wCount_ok_5_1_p48 := wcR 5 1 3072 53 0
 private lemma wCount_ok_5_1 : wCountFast 5 1 = 188 := by
   rw [wCountFast_eq_range, show (5 ^ 5 : ℕ) = 3125 from rfl]
   rw [show (3125 : ℕ) = 3072 + 53 from rfl, wCountRange_add 5 1 0 3072 53]
@@ -1924,55 +1927,55 @@ private lemma wCount_ok_5_1 : wCountFast 5 1 = 188 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 5 1 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 5 1 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_5_1_p0, wCount_ok_5_1_p1, wCount_ok_5_1_p2, wCount_ok_5_1_p3, wCount_ok_5_1_p4, wCount_ok_5_1_p5, wCount_ok_5_1_p6, wCount_ok_5_1_p7, wCount_ok_5_1_p8, wCount_ok_5_1_p9, wCount_ok_5_1_p10, wCount_ok_5_1_p11, wCount_ok_5_1_p12, wCount_ok_5_1_p13, wCount_ok_5_1_p14, wCount_ok_5_1_p15, wCount_ok_5_1_p16, wCount_ok_5_1_p17, wCount_ok_5_1_p18, wCount_ok_5_1_p19, wCount_ok_5_1_p20, wCount_ok_5_1_p21, wCount_ok_5_1_p22, wCount_ok_5_1_p23, wCount_ok_5_1_p24, wCount_ok_5_1_p25, wCount_ok_5_1_p26, wCount_ok_5_1_p27, wCount_ok_5_1_p28, wCount_ok_5_1_p29, wCount_ok_5_1_p30, wCount_ok_5_1_p31, wCount_ok_5_1_p32, wCount_ok_5_1_p33, wCount_ok_5_1_p34, wCount_ok_5_1_p35, wCount_ok_5_1_p36, wCount_ok_5_1_p37, wCount_ok_5_1_p38, wCount_ok_5_1_p39, wCount_ok_5_1_p40, wCount_ok_5_1_p41, wCount_ok_5_1_p42, wCount_ok_5_1_p43, wCount_ok_5_1_p44, wCount_ok_5_1_p45, wCount_ok_5_1_p46, wCount_ok_5_1_p47, wCount_ok_5_1_p48]
-private lemma wCount_ok_5_2_p0 : wCountRange 5 2 0 64 = 0 := by decide
-private lemma wCount_ok_5_2_p1 : wCountRange 5 2 64 64 = 0 := by decide
-private lemma wCount_ok_5_2_p2 : wCountRange 5 2 128 64 = 0 := by decide
-private lemma wCount_ok_5_2_p3 : wCountRange 5 2 192 64 = 40 := by decide
-private lemma wCount_ok_5_2_p4 : wCountRange 5 2 256 64 = 20 := by decide
-private lemma wCount_ok_5_2_p5 : wCountRange 5 2 320 64 = 0 := by decide
-private lemma wCount_ok_5_2_p6 : wCountRange 5 2 384 64 = 15 := by decide
-private lemma wCount_ok_5_2_p7 : wCountRange 5 2 448 64 = 0 := by decide
-private lemma wCount_ok_5_2_p8 : wCountRange 5 2 512 64 = 15 := by decide
-private lemma wCount_ok_5_2_p9 : wCountRange 5 2 576 64 = 0 := by decide
-private lemma wCount_ok_5_2_p10 : wCountRange 5 2 640 64 = 15 := by decide
-private lemma wCount_ok_5_2_p11 : wCountRange 5 2 704 64 = 30 := by decide
-private lemma wCount_ok_5_2_p12 : wCountRange 5 2 768 64 = 0 := by decide
-private lemma wCount_ok_5_2_p13 : wCountRange 5 2 832 64 = 5 := by decide
-private lemma wCount_ok_5_2_p14 : wCountRange 5 2 896 64 = 15 := by decide
-private lemma wCount_ok_5_2_p15 : wCountRange 5 2 960 64 = 15 := by decide
-private lemma wCount_ok_5_2_p16 : wCountRange 5 2 1024 64 = 0 := by decide
-private lemma wCount_ok_5_2_p17 : wCountRange 5 2 1088 64 = 15 := by decide
-private lemma wCount_ok_5_2_p18 : wCountRange 5 2 1152 64 = 0 := by decide
-private lemma wCount_ok_5_2_p19 : wCountRange 5 2 1216 64 = 0 := by decide
-private lemma wCount_ok_5_2_p20 : wCountRange 5 2 1280 64 = 15 := by decide
-private lemma wCount_ok_5_2_p21 : wCountRange 5 2 1344 64 = 15 := by decide
-private lemma wCount_ok_5_2_p22 : wCountRange 5 2 1408 64 = 15 := by decide
-private lemma wCount_ok_5_2_p23 : wCountRange 5 2 1472 64 = 15 := by decide
-private lemma wCount_ok_5_2_p24 : wCountRange 5 2 1536 64 = 0 := by decide
-private lemma wCount_ok_5_2_p25 : wCountRange 5 2 1600 64 = 15 := by decide
-private lemma wCount_ok_5_2_p26 : wCountRange 5 2 1664 64 = 15 := by decide
-private lemma wCount_ok_5_2_p27 : wCountRange 5 2 1728 64 = 30 := by decide
-private lemma wCount_ok_5_2_p28 : wCountRange 5 2 1792 64 = 0 := by decide
-private lemma wCount_ok_5_2_p29 : wCountRange 5 2 1856 64 = 0 := by decide
-private lemma wCount_ok_5_2_p30 : wCountRange 5 2 1920 64 = 15 := by decide
-private lemma wCount_ok_5_2_p31 : wCountRange 5 2 1984 64 = 0 := by decide
-private lemma wCount_ok_5_2_p32 : wCountRange 5 2 2048 64 = 15 := by decide
-private lemma wCount_ok_5_2_p33 : wCountRange 5 2 2112 64 = 0 := by decide
-private lemma wCount_ok_5_2_p34 : wCountRange 5 2 2176 64 = 20 := by decide
-private lemma wCount_ok_5_2_p35 : wCountRange 5 2 2240 64 = 0 := by decide
-private lemma wCount_ok_5_2_p36 : wCountRange 5 2 2304 64 = 0 := by decide
-private lemma wCount_ok_5_2_p37 : wCountRange 5 2 2368 64 = 45 := by decide
-private lemma wCount_ok_5_2_p38 : wCountRange 5 2 2432 64 = 0 := by decide
-private lemma wCount_ok_5_2_p39 : wCountRange 5 2 2496 64 = 0 := by decide
-private lemma wCount_ok_5_2_p40 : wCountRange 5 2 2560 64 = 15 := by decide
-private lemma wCount_ok_5_2_p41 : wCountRange 5 2 2624 64 = 0 := by decide
-private lemma wCount_ok_5_2_p42 : wCountRange 5 2 2688 64 = 15 := by decide
-private lemma wCount_ok_5_2_p43 : wCountRange 5 2 2752 64 = 0 := by decide
-private lemma wCount_ok_5_2_p44 : wCountRange 5 2 2816 64 = 20 := by decide
-private lemma wCount_ok_5_2_p45 : wCountRange 5 2 2880 64 = 40 := by decide
-private lemma wCount_ok_5_2_p46 : wCountRange 5 2 2944 64 = 0 := by decide
-private lemma wCount_ok_5_2_p47 : wCountRange 5 2 3008 64 = 0 := by decide
-private lemma wCount_ok_5_2_p48 : wCountRange 5 2 3072 53 = 0 := by decide
+private def wCount_ok_5_2_p0 := wcR 5 2 0 64 0
+private def wCount_ok_5_2_p1 := wcR 5 2 64 64 0
+private def wCount_ok_5_2_p2 := wcR 5 2 128 64 0
+private def wCount_ok_5_2_p3 := wcR 5 2 192 64 40
+private def wCount_ok_5_2_p4 := wcR 5 2 256 64 20
+private def wCount_ok_5_2_p5 := wcR 5 2 320 64 0
+private def wCount_ok_5_2_p6 := wcR 5 2 384 64 15
+private def wCount_ok_5_2_p7 := wcR 5 2 448 64 0
+private def wCount_ok_5_2_p8 := wcR 5 2 512 64 15
+private def wCount_ok_5_2_p9 := wcR 5 2 576 64 0
+private def wCount_ok_5_2_p10 := wcR 5 2 640 64 15
+private def wCount_ok_5_2_p11 := wcR 5 2 704 64 30
+private def wCount_ok_5_2_p12 := wcR 5 2 768 64 0
+private def wCount_ok_5_2_p13 := wcR 5 2 832 64 5
+private def wCount_ok_5_2_p14 := wcR 5 2 896 64 15
+private def wCount_ok_5_2_p15 := wcR 5 2 960 64 15
+private def wCount_ok_5_2_p16 := wcR 5 2 1024 64 0
+private def wCount_ok_5_2_p17 := wcR 5 2 1088 64 15
+private def wCount_ok_5_2_p18 := wcR 5 2 1152 64 0
+private def wCount_ok_5_2_p19 := wcR 5 2 1216 64 0
+private def wCount_ok_5_2_p20 := wcR 5 2 1280 64 15
+private def wCount_ok_5_2_p21 := wcR 5 2 1344 64 15
+private def wCount_ok_5_2_p22 := wcR 5 2 1408 64 15
+private def wCount_ok_5_2_p23 := wcR 5 2 1472 64 15
+private def wCount_ok_5_2_p24 := wcR 5 2 1536 64 0
+private def wCount_ok_5_2_p25 := wcR 5 2 1600 64 15
+private def wCount_ok_5_2_p26 := wcR 5 2 1664 64 15
+private def wCount_ok_5_2_p27 := wcR 5 2 1728 64 30
+private def wCount_ok_5_2_p28 := wcR 5 2 1792 64 0
+private def wCount_ok_5_2_p29 := wcR 5 2 1856 64 0
+private def wCount_ok_5_2_p30 := wcR 5 2 1920 64 15
+private def wCount_ok_5_2_p31 := wcR 5 2 1984 64 0
+private def wCount_ok_5_2_p32 := wcR 5 2 2048 64 15
+private def wCount_ok_5_2_p33 := wcR 5 2 2112 64 0
+private def wCount_ok_5_2_p34 := wcR 5 2 2176 64 20
+private def wCount_ok_5_2_p35 := wcR 5 2 2240 64 0
+private def wCount_ok_5_2_p36 := wcR 5 2 2304 64 0
+private def wCount_ok_5_2_p37 := wcR 5 2 2368 64 45
+private def wCount_ok_5_2_p38 := wcR 5 2 2432 64 0
+private def wCount_ok_5_2_p39 := wcR 5 2 2496 64 0
+private def wCount_ok_5_2_p40 := wcR 5 2 2560 64 15
+private def wCount_ok_5_2_p41 := wcR 5 2 2624 64 0
+private def wCount_ok_5_2_p42 := wcR 5 2 2688 64 15
+private def wCount_ok_5_2_p43 := wcR 5 2 2752 64 0
+private def wCount_ok_5_2_p44 := wcR 5 2 2816 64 20
+private def wCount_ok_5_2_p45 := wcR 5 2 2880 64 40
+private def wCount_ok_5_2_p46 := wcR 5 2 2944 64 0
+private def wCount_ok_5_2_p47 := wcR 5 2 3008 64 0
+private def wCount_ok_5_2_p48 := wcR 5 2 3072 53 0
 private lemma wCount_ok_5_2 : wCountFast 5 2 = 490 := by
   rw [wCountFast_eq_range, show (5 ^ 5 : ℕ) = 3125 from rfl]
   rw [show (3125 : ℕ) = 3072 + 53 from rfl, wCountRange_add 5 2 0 3072 53]
@@ -2024,55 +2027,55 @@ private lemma wCount_ok_5_2 : wCountFast 5 2 = 490 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 5 2 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 5 2 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_5_2_p0, wCount_ok_5_2_p1, wCount_ok_5_2_p2, wCount_ok_5_2_p3, wCount_ok_5_2_p4, wCount_ok_5_2_p5, wCount_ok_5_2_p6, wCount_ok_5_2_p7, wCount_ok_5_2_p8, wCount_ok_5_2_p9, wCount_ok_5_2_p10, wCount_ok_5_2_p11, wCount_ok_5_2_p12, wCount_ok_5_2_p13, wCount_ok_5_2_p14, wCount_ok_5_2_p15, wCount_ok_5_2_p16, wCount_ok_5_2_p17, wCount_ok_5_2_p18, wCount_ok_5_2_p19, wCount_ok_5_2_p20, wCount_ok_5_2_p21, wCount_ok_5_2_p22, wCount_ok_5_2_p23, wCount_ok_5_2_p24, wCount_ok_5_2_p25, wCount_ok_5_2_p26, wCount_ok_5_2_p27, wCount_ok_5_2_p28, wCount_ok_5_2_p29, wCount_ok_5_2_p30, wCount_ok_5_2_p31, wCount_ok_5_2_p32, wCount_ok_5_2_p33, wCount_ok_5_2_p34, wCount_ok_5_2_p35, wCount_ok_5_2_p36, wCount_ok_5_2_p37, wCount_ok_5_2_p38, wCount_ok_5_2_p39, wCount_ok_5_2_p40, wCount_ok_5_2_p41, wCount_ok_5_2_p42, wCount_ok_5_2_p43, wCount_ok_5_2_p44, wCount_ok_5_2_p45, wCount_ok_5_2_p46, wCount_ok_5_2_p47, wCount_ok_5_2_p48]
-private lemma wCount_ok_5_3_p0 : wCountRange 5 3 0 64 = 0 := by decide
-private lemma wCount_ok_5_3_p1 : wCountRange 5 3 64 64 = 0 := by decide
-private lemma wCount_ok_5_3_p2 : wCountRange 5 3 128 64 = 0 := by decide
-private lemma wCount_ok_5_3_p3 : wCountRange 5 3 192 64 = 60 := by decide
-private lemma wCount_ok_5_3_p4 : wCountRange 5 3 256 64 = 30 := by decide
-private lemma wCount_ok_5_3_p5 : wCountRange 5 3 320 64 = 0 := by decide
-private lemma wCount_ok_5_3_p6 : wCountRange 5 3 384 64 = 20 := by decide
-private lemma wCount_ok_5_3_p7 : wCountRange 5 3 448 64 = 0 := by decide
-private lemma wCount_ok_5_3_p8 : wCountRange 5 3 512 64 = 20 := by decide
-private lemma wCount_ok_5_3_p9 : wCountRange 5 3 576 64 = 0 := by decide
-private lemma wCount_ok_5_3_p10 : wCountRange 5 3 640 64 = 20 := by decide
-private lemma wCount_ok_5_3_p11 : wCountRange 5 3 704 64 = 40 := by decide
-private lemma wCount_ok_5_3_p12 : wCountRange 5 3 768 64 = 0 := by decide
-private lemma wCount_ok_5_3_p13 : wCountRange 5 3 832 64 = 10 := by decide
-private lemma wCount_ok_5_3_p14 : wCountRange 5 3 896 64 = 20 := by decide
-private lemma wCount_ok_5_3_p15 : wCountRange 5 3 960 64 = 20 := by decide
-private lemma wCount_ok_5_3_p16 : wCountRange 5 3 1024 64 = 0 := by decide
-private lemma wCount_ok_5_3_p17 : wCountRange 5 3 1088 64 = 20 := by decide
-private lemma wCount_ok_5_3_p18 : wCountRange 5 3 1152 64 = 0 := by decide
-private lemma wCount_ok_5_3_p19 : wCountRange 5 3 1216 64 = 0 := by decide
-private lemma wCount_ok_5_3_p20 : wCountRange 5 3 1280 64 = 20 := by decide
-private lemma wCount_ok_5_3_p21 : wCountRange 5 3 1344 64 = 20 := by decide
-private lemma wCount_ok_5_3_p22 : wCountRange 5 3 1408 64 = 20 := by decide
-private lemma wCount_ok_5_3_p23 : wCountRange 5 3 1472 64 = 20 := by decide
-private lemma wCount_ok_5_3_p24 : wCountRange 5 3 1536 64 = 0 := by decide
-private lemma wCount_ok_5_3_p25 : wCountRange 5 3 1600 64 = 20 := by decide
-private lemma wCount_ok_5_3_p26 : wCountRange 5 3 1664 64 = 20 := by decide
-private lemma wCount_ok_5_3_p27 : wCountRange 5 3 1728 64 = 40 := by decide
-private lemma wCount_ok_5_3_p28 : wCountRange 5 3 1792 64 = 0 := by decide
-private lemma wCount_ok_5_3_p29 : wCountRange 5 3 1856 64 = 0 := by decide
-private lemma wCount_ok_5_3_p30 : wCountRange 5 3 1920 64 = 20 := by decide
-private lemma wCount_ok_5_3_p31 : wCountRange 5 3 1984 64 = 0 := by decide
-private lemma wCount_ok_5_3_p32 : wCountRange 5 3 2048 64 = 20 := by decide
-private lemma wCount_ok_5_3_p33 : wCountRange 5 3 2112 64 = 0 := by decide
-private lemma wCount_ok_5_3_p34 : wCountRange 5 3 2176 64 = 30 := by decide
-private lemma wCount_ok_5_3_p35 : wCountRange 5 3 2240 64 = 0 := by decide
-private lemma wCount_ok_5_3_p36 : wCountRange 5 3 2304 64 = 0 := by decide
-private lemma wCount_ok_5_3_p37 : wCountRange 5 3 2368 64 = 60 := by decide
-private lemma wCount_ok_5_3_p38 : wCountRange 5 3 2432 64 = 0 := by decide
-private lemma wCount_ok_5_3_p39 : wCountRange 5 3 2496 64 = 0 := by decide
-private lemma wCount_ok_5_3_p40 : wCountRange 5 3 2560 64 = 20 := by decide
-private lemma wCount_ok_5_3_p41 : wCountRange 5 3 2624 64 = 0 := by decide
-private lemma wCount_ok_5_3_p42 : wCountRange 5 3 2688 64 = 20 := by decide
-private lemma wCount_ok_5_3_p43 : wCountRange 5 3 2752 64 = 0 := by decide
-private lemma wCount_ok_5_3_p44 : wCountRange 5 3 2816 64 = 30 := by decide
-private lemma wCount_ok_5_3_p45 : wCountRange 5 3 2880 64 = 60 := by decide
-private lemma wCount_ok_5_3_p46 : wCountRange 5 3 2944 64 = 0 := by decide
-private lemma wCount_ok_5_3_p47 : wCountRange 5 3 3008 64 = 0 := by decide
-private lemma wCount_ok_5_3_p48 : wCountRange 5 3 3072 53 = 0 := by decide
+private def wCount_ok_5_3_p0 := wcR 5 3 0 64 0
+private def wCount_ok_5_3_p1 := wcR 5 3 64 64 0
+private def wCount_ok_5_3_p2 := wcR 5 3 128 64 0
+private def wCount_ok_5_3_p3 := wcR 5 3 192 64 60
+private def wCount_ok_5_3_p4 := wcR 5 3 256 64 30
+private def wCount_ok_5_3_p5 := wcR 5 3 320 64 0
+private def wCount_ok_5_3_p6 := wcR 5 3 384 64 20
+private def wCount_ok_5_3_p7 := wcR 5 3 448 64 0
+private def wCount_ok_5_3_p8 := wcR 5 3 512 64 20
+private def wCount_ok_5_3_p9 := wcR 5 3 576 64 0
+private def wCount_ok_5_3_p10 := wcR 5 3 640 64 20
+private def wCount_ok_5_3_p11 := wcR 5 3 704 64 40
+private def wCount_ok_5_3_p12 := wcR 5 3 768 64 0
+private def wCount_ok_5_3_p13 := wcR 5 3 832 64 10
+private def wCount_ok_5_3_p14 := wcR 5 3 896 64 20
+private def wCount_ok_5_3_p15 := wcR 5 3 960 64 20
+private def wCount_ok_5_3_p16 := wcR 5 3 1024 64 0
+private def wCount_ok_5_3_p17 := wcR 5 3 1088 64 20
+private def wCount_ok_5_3_p18 := wcR 5 3 1152 64 0
+private def wCount_ok_5_3_p19 := wcR 5 3 1216 64 0
+private def wCount_ok_5_3_p20 := wcR 5 3 1280 64 20
+private def wCount_ok_5_3_p21 := wcR 5 3 1344 64 20
+private def wCount_ok_5_3_p22 := wcR 5 3 1408 64 20
+private def wCount_ok_5_3_p23 := wcR 5 3 1472 64 20
+private def wCount_ok_5_3_p24 := wcR 5 3 1536 64 0
+private def wCount_ok_5_3_p25 := wcR 5 3 1600 64 20
+private def wCount_ok_5_3_p26 := wcR 5 3 1664 64 20
+private def wCount_ok_5_3_p27 := wcR 5 3 1728 64 40
+private def wCount_ok_5_3_p28 := wcR 5 3 1792 64 0
+private def wCount_ok_5_3_p29 := wcR 5 3 1856 64 0
+private def wCount_ok_5_3_p30 := wcR 5 3 1920 64 20
+private def wCount_ok_5_3_p31 := wcR 5 3 1984 64 0
+private def wCount_ok_5_3_p32 := wcR 5 3 2048 64 20
+private def wCount_ok_5_3_p33 := wcR 5 3 2112 64 0
+private def wCount_ok_5_3_p34 := wcR 5 3 2176 64 30
+private def wCount_ok_5_3_p35 := wcR 5 3 2240 64 0
+private def wCount_ok_5_3_p36 := wcR 5 3 2304 64 0
+private def wCount_ok_5_3_p37 := wcR 5 3 2368 64 60
+private def wCount_ok_5_3_p38 := wcR 5 3 2432 64 0
+private def wCount_ok_5_3_p39 := wcR 5 3 2496 64 0
+private def wCount_ok_5_3_p40 := wcR 5 3 2560 64 20
+private def wCount_ok_5_3_p41 := wcR 5 3 2624 64 0
+private def wCount_ok_5_3_p42 := wcR 5 3 2688 64 20
+private def wCount_ok_5_3_p43 := wcR 5 3 2752 64 0
+private def wCount_ok_5_3_p44 := wcR 5 3 2816 64 30
+private def wCount_ok_5_3_p45 := wcR 5 3 2880 64 60
+private def wCount_ok_5_3_p46 := wcR 5 3 2944 64 0
+private def wCount_ok_5_3_p47 := wcR 5 3 3008 64 0
+private def wCount_ok_5_3_p48 := wcR 5 3 3072 53 0
 private lemma wCount_ok_5_3 : wCountFast 5 3 = 680 := by
   rw [wCountFast_eq_range, show (5 ^ 5 : ℕ) = 3125 from rfl]
   rw [show (3125 : ℕ) = 3072 + 53 from rfl, wCountRange_add 5 3 0 3072 53]
@@ -2124,55 +2127,55 @@ private lemma wCount_ok_5_3 : wCountFast 5 3 = 680 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 5 3 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 5 3 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_5_3_p0, wCount_ok_5_3_p1, wCount_ok_5_3_p2, wCount_ok_5_3_p3, wCount_ok_5_3_p4, wCount_ok_5_3_p5, wCount_ok_5_3_p6, wCount_ok_5_3_p7, wCount_ok_5_3_p8, wCount_ok_5_3_p9, wCount_ok_5_3_p10, wCount_ok_5_3_p11, wCount_ok_5_3_p12, wCount_ok_5_3_p13, wCount_ok_5_3_p14, wCount_ok_5_3_p15, wCount_ok_5_3_p16, wCount_ok_5_3_p17, wCount_ok_5_3_p18, wCount_ok_5_3_p19, wCount_ok_5_3_p20, wCount_ok_5_3_p21, wCount_ok_5_3_p22, wCount_ok_5_3_p23, wCount_ok_5_3_p24, wCount_ok_5_3_p25, wCount_ok_5_3_p26, wCount_ok_5_3_p27, wCount_ok_5_3_p28, wCount_ok_5_3_p29, wCount_ok_5_3_p30, wCount_ok_5_3_p31, wCount_ok_5_3_p32, wCount_ok_5_3_p33, wCount_ok_5_3_p34, wCount_ok_5_3_p35, wCount_ok_5_3_p36, wCount_ok_5_3_p37, wCount_ok_5_3_p38, wCount_ok_5_3_p39, wCount_ok_5_3_p40, wCount_ok_5_3_p41, wCount_ok_5_3_p42, wCount_ok_5_3_p43, wCount_ok_5_3_p44, wCount_ok_5_3_p45, wCount_ok_5_3_p46, wCount_ok_5_3_p47, wCount_ok_5_3_p48]
-private lemma wCount_ok_5_4_p0 : wCountRange 5 4 0 64 = 0 := by decide
-private lemma wCount_ok_5_4_p1 : wCountRange 5 4 64 64 = 0 := by decide
-private lemma wCount_ok_5_4_p2 : wCountRange 5 4 128 64 = 0 := by decide
-private lemma wCount_ok_5_4_p3 : wCountRange 5 4 192 64 = 50 := by decide
-private lemma wCount_ok_5_4_p4 : wCountRange 5 4 256 64 = 25 := by decide
-private lemma wCount_ok_5_4_p5 : wCountRange 5 4 320 64 = 0 := by decide
-private lemma wCount_ok_5_4_p6 : wCountRange 5 4 384 64 = 15 := by decide
-private lemma wCount_ok_5_4_p7 : wCountRange 5 4 448 64 = 0 := by decide
-private lemma wCount_ok_5_4_p8 : wCountRange 5 4 512 64 = 15 := by decide
-private lemma wCount_ok_5_4_p9 : wCountRange 5 4 576 64 = 0 := by decide
-private lemma wCount_ok_5_4_p10 : wCountRange 5 4 640 64 = 15 := by decide
-private lemma wCount_ok_5_4_p11 : wCountRange 5 4 704 64 = 30 := by decide
-private lemma wCount_ok_5_4_p12 : wCountRange 5 4 768 64 = 0 := by decide
-private lemma wCount_ok_5_4_p13 : wCountRange 5 4 832 64 = 10 := by decide
-private lemma wCount_ok_5_4_p14 : wCountRange 5 4 896 64 = 15 := by decide
-private lemma wCount_ok_5_4_p15 : wCountRange 5 4 960 64 = 15 := by decide
-private lemma wCount_ok_5_4_p16 : wCountRange 5 4 1024 64 = 0 := by decide
-private lemma wCount_ok_5_4_p17 : wCountRange 5 4 1088 64 = 15 := by decide
-private lemma wCount_ok_5_4_p18 : wCountRange 5 4 1152 64 = 0 := by decide
-private lemma wCount_ok_5_4_p19 : wCountRange 5 4 1216 64 = 0 := by decide
-private lemma wCount_ok_5_4_p20 : wCountRange 5 4 1280 64 = 15 := by decide
-private lemma wCount_ok_5_4_p21 : wCountRange 5 4 1344 64 = 15 := by decide
-private lemma wCount_ok_5_4_p22 : wCountRange 5 4 1408 64 = 15 := by decide
-private lemma wCount_ok_5_4_p23 : wCountRange 5 4 1472 64 = 15 := by decide
-private lemma wCount_ok_5_4_p24 : wCountRange 5 4 1536 64 = 0 := by decide
-private lemma wCount_ok_5_4_p25 : wCountRange 5 4 1600 64 = 15 := by decide
-private lemma wCount_ok_5_4_p26 : wCountRange 5 4 1664 64 = 15 := by decide
-private lemma wCount_ok_5_4_p27 : wCountRange 5 4 1728 64 = 30 := by decide
-private lemma wCount_ok_5_4_p28 : wCountRange 5 4 1792 64 = 0 := by decide
-private lemma wCount_ok_5_4_p29 : wCountRange 5 4 1856 64 = 0 := by decide
-private lemma wCount_ok_5_4_p30 : wCountRange 5 4 1920 64 = 15 := by decide
-private lemma wCount_ok_5_4_p31 : wCountRange 5 4 1984 64 = 0 := by decide
-private lemma wCount_ok_5_4_p32 : wCountRange 5 4 2048 64 = 15 := by decide
-private lemma wCount_ok_5_4_p33 : wCountRange 5 4 2112 64 = 0 := by decide
-private lemma wCount_ok_5_4_p34 : wCountRange 5 4 2176 64 = 25 := by decide
-private lemma wCount_ok_5_4_p35 : wCountRange 5 4 2240 64 = 0 := by decide
-private lemma wCount_ok_5_4_p36 : wCountRange 5 4 2304 64 = 0 := by decide
-private lemma wCount_ok_5_4_p37 : wCountRange 5 4 2368 64 = 45 := by decide
-private lemma wCount_ok_5_4_p38 : wCountRange 5 4 2432 64 = 0 := by decide
-private lemma wCount_ok_5_4_p39 : wCountRange 5 4 2496 64 = 0 := by decide
-private lemma wCount_ok_5_4_p40 : wCountRange 5 4 2560 64 = 15 := by decide
-private lemma wCount_ok_5_4_p41 : wCountRange 5 4 2624 64 = 0 := by decide
-private lemma wCount_ok_5_4_p42 : wCountRange 5 4 2688 64 = 15 := by decide
-private lemma wCount_ok_5_4_p43 : wCountRange 5 4 2752 64 = 0 := by decide
-private lemma wCount_ok_5_4_p44 : wCountRange 5 4 2816 64 = 25 := by decide
-private lemma wCount_ok_5_4_p45 : wCountRange 5 4 2880 64 = 50 := by decide
-private lemma wCount_ok_5_4_p46 : wCountRange 5 4 2944 64 = 0 := by decide
-private lemma wCount_ok_5_4_p47 : wCountRange 5 4 3008 64 = 0 := by decide
-private lemma wCount_ok_5_4_p48 : wCountRange 5 4 3072 53 = 0 := by decide
+private def wCount_ok_5_4_p0 := wcR 5 4 0 64 0
+private def wCount_ok_5_4_p1 := wcR 5 4 64 64 0
+private def wCount_ok_5_4_p2 := wcR 5 4 128 64 0
+private def wCount_ok_5_4_p3 := wcR 5 4 192 64 50
+private def wCount_ok_5_4_p4 := wcR 5 4 256 64 25
+private def wCount_ok_5_4_p5 := wcR 5 4 320 64 0
+private def wCount_ok_5_4_p6 := wcR 5 4 384 64 15
+private def wCount_ok_5_4_p7 := wcR 5 4 448 64 0
+private def wCount_ok_5_4_p8 := wcR 5 4 512 64 15
+private def wCount_ok_5_4_p9 := wcR 5 4 576 64 0
+private def wCount_ok_5_4_p10 := wcR 5 4 640 64 15
+private def wCount_ok_5_4_p11 := wcR 5 4 704 64 30
+private def wCount_ok_5_4_p12 := wcR 5 4 768 64 0
+private def wCount_ok_5_4_p13 := wcR 5 4 832 64 10
+private def wCount_ok_5_4_p14 := wcR 5 4 896 64 15
+private def wCount_ok_5_4_p15 := wcR 5 4 960 64 15
+private def wCount_ok_5_4_p16 := wcR 5 4 1024 64 0
+private def wCount_ok_5_4_p17 := wcR 5 4 1088 64 15
+private def wCount_ok_5_4_p18 := wcR 5 4 1152 64 0
+private def wCount_ok_5_4_p19 := wcR 5 4 1216 64 0
+private def wCount_ok_5_4_p20 := wcR 5 4 1280 64 15
+private def wCount_ok_5_4_p21 := wcR 5 4 1344 64 15
+private def wCount_ok_5_4_p22 := wcR 5 4 1408 64 15
+private def wCount_ok_5_4_p23 := wcR 5 4 1472 64 15
+private def wCount_ok_5_4_p24 := wcR 5 4 1536 64 0
+private def wCount_ok_5_4_p25 := wcR 5 4 1600 64 15
+private def wCount_ok_5_4_p26 := wcR 5 4 1664 64 15
+private def wCount_ok_5_4_p27 := wcR 5 4 1728 64 30
+private def wCount_ok_5_4_p28 := wcR 5 4 1792 64 0
+private def wCount_ok_5_4_p29 := wcR 5 4 1856 64 0
+private def wCount_ok_5_4_p30 := wcR 5 4 1920 64 15
+private def wCount_ok_5_4_p31 := wcR 5 4 1984 64 0
+private def wCount_ok_5_4_p32 := wcR 5 4 2048 64 15
+private def wCount_ok_5_4_p33 := wcR 5 4 2112 64 0
+private def wCount_ok_5_4_p34 := wcR 5 4 2176 64 25
+private def wCount_ok_5_4_p35 := wcR 5 4 2240 64 0
+private def wCount_ok_5_4_p36 := wcR 5 4 2304 64 0
+private def wCount_ok_5_4_p37 := wcR 5 4 2368 64 45
+private def wCount_ok_5_4_p38 := wcR 5 4 2432 64 0
+private def wCount_ok_5_4_p39 := wcR 5 4 2496 64 0
+private def wCount_ok_5_4_p40 := wcR 5 4 2560 64 15
+private def wCount_ok_5_4_p41 := wcR 5 4 2624 64 0
+private def wCount_ok_5_4_p42 := wcR 5 4 2688 64 15
+private def wCount_ok_5_4_p43 := wcR 5 4 2752 64 0
+private def wCount_ok_5_4_p44 := wcR 5 4 2816 64 25
+private def wCount_ok_5_4_p45 := wcR 5 4 2880 64 50
+private def wCount_ok_5_4_p46 := wcR 5 4 2944 64 0
+private def wCount_ok_5_4_p47 := wcR 5 4 3008 64 0
+private def wCount_ok_5_4_p48 := wcR 5 4 3072 53 0
 private lemma wCount_ok_5_4 : wCountFast 5 4 = 530 := by
   rw [wCountFast_eq_range, show (5 ^ 5 : ℕ) = 3125 from rfl]
   rw [show (3125 : ℕ) = 3072 + 53 from rfl, wCountRange_add 5 4 0 3072 53]
@@ -2224,55 +2227,55 @@ private lemma wCount_ok_5_4 : wCountFast 5 4 = 530 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 5 4 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 5 4 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_5_4_p0, wCount_ok_5_4_p1, wCount_ok_5_4_p2, wCount_ok_5_4_p3, wCount_ok_5_4_p4, wCount_ok_5_4_p5, wCount_ok_5_4_p6, wCount_ok_5_4_p7, wCount_ok_5_4_p8, wCount_ok_5_4_p9, wCount_ok_5_4_p10, wCount_ok_5_4_p11, wCount_ok_5_4_p12, wCount_ok_5_4_p13, wCount_ok_5_4_p14, wCount_ok_5_4_p15, wCount_ok_5_4_p16, wCount_ok_5_4_p17, wCount_ok_5_4_p18, wCount_ok_5_4_p19, wCount_ok_5_4_p20, wCount_ok_5_4_p21, wCount_ok_5_4_p22, wCount_ok_5_4_p23, wCount_ok_5_4_p24, wCount_ok_5_4_p25, wCount_ok_5_4_p26, wCount_ok_5_4_p27, wCount_ok_5_4_p28, wCount_ok_5_4_p29, wCount_ok_5_4_p30, wCount_ok_5_4_p31, wCount_ok_5_4_p32, wCount_ok_5_4_p33, wCount_ok_5_4_p34, wCount_ok_5_4_p35, wCount_ok_5_4_p36, wCount_ok_5_4_p37, wCount_ok_5_4_p38, wCount_ok_5_4_p39, wCount_ok_5_4_p40, wCount_ok_5_4_p41, wCount_ok_5_4_p42, wCount_ok_5_4_p43, wCount_ok_5_4_p44, wCount_ok_5_4_p45, wCount_ok_5_4_p46, wCount_ok_5_4_p47, wCount_ok_5_4_p48]
-private lemma wCount_ok_5_5_p0 : wCountRange 5 5 0 64 = 0 := by decide
-private lemma wCount_ok_5_5_p1 : wCountRange 5 5 64 64 = 0 := by decide
-private lemma wCount_ok_5_5_p2 : wCountRange 5 5 128 64 = 0 := by decide
-private lemma wCount_ok_5_5_p3 : wCountRange 5 5 192 64 = 22 := by decide
-private lemma wCount_ok_5_5_p4 : wCountRange 5 5 256 64 = 11 := by decide
-private lemma wCount_ok_5_5_p5 : wCountRange 5 5 320 64 = 0 := by decide
-private lemma wCount_ok_5_5_p6 : wCountRange 5 5 384 64 = 6 := by decide
-private lemma wCount_ok_5_5_p7 : wCountRange 5 5 448 64 = 0 := by decide
-private lemma wCount_ok_5_5_p8 : wCountRange 5 5 512 64 = 6 := by decide
-private lemma wCount_ok_5_5_p9 : wCountRange 5 5 576 64 = 0 := by decide
-private lemma wCount_ok_5_5_p10 : wCountRange 5 5 640 64 = 6 := by decide
-private lemma wCount_ok_5_5_p11 : wCountRange 5 5 704 64 = 12 := by decide
-private lemma wCount_ok_5_5_p12 : wCountRange 5 5 768 64 = 0 := by decide
-private lemma wCount_ok_5_5_p13 : wCountRange 5 5 832 64 = 5 := by decide
-private lemma wCount_ok_5_5_p14 : wCountRange 5 5 896 64 = 6 := by decide
-private lemma wCount_ok_5_5_p15 : wCountRange 5 5 960 64 = 6 := by decide
-private lemma wCount_ok_5_5_p16 : wCountRange 5 5 1024 64 = 0 := by decide
-private lemma wCount_ok_5_5_p17 : wCountRange 5 5 1088 64 = 6 := by decide
-private lemma wCount_ok_5_5_p18 : wCountRange 5 5 1152 64 = 0 := by decide
-private lemma wCount_ok_5_5_p19 : wCountRange 5 5 1216 64 = 0 := by decide
-private lemma wCount_ok_5_5_p20 : wCountRange 5 5 1280 64 = 6 := by decide
-private lemma wCount_ok_5_5_p21 : wCountRange 5 5 1344 64 = 6 := by decide
-private lemma wCount_ok_5_5_p22 : wCountRange 5 5 1408 64 = 6 := by decide
-private lemma wCount_ok_5_5_p23 : wCountRange 5 5 1472 64 = 6 := by decide
-private lemma wCount_ok_5_5_p24 : wCountRange 5 5 1536 64 = 0 := by decide
-private lemma wCount_ok_5_5_p25 : wCountRange 5 5 1600 64 = 6 := by decide
-private lemma wCount_ok_5_5_p26 : wCountRange 5 5 1664 64 = 6 := by decide
-private lemma wCount_ok_5_5_p27 : wCountRange 5 5 1728 64 = 12 := by decide
-private lemma wCount_ok_5_5_p28 : wCountRange 5 5 1792 64 = 0 := by decide
-private lemma wCount_ok_5_5_p29 : wCountRange 5 5 1856 64 = 0 := by decide
-private lemma wCount_ok_5_5_p30 : wCountRange 5 5 1920 64 = 6 := by decide
-private lemma wCount_ok_5_5_p31 : wCountRange 5 5 1984 64 = 0 := by decide
-private lemma wCount_ok_5_5_p32 : wCountRange 5 5 2048 64 = 6 := by decide
-private lemma wCount_ok_5_5_p33 : wCountRange 5 5 2112 64 = 0 := by decide
-private lemma wCount_ok_5_5_p34 : wCountRange 5 5 2176 64 = 11 := by decide
-private lemma wCount_ok_5_5_p35 : wCountRange 5 5 2240 64 = 0 := by decide
-private lemma wCount_ok_5_5_p36 : wCountRange 5 5 2304 64 = 0 := by decide
-private lemma wCount_ok_5_5_p37 : wCountRange 5 5 2368 64 = 18 := by decide
-private lemma wCount_ok_5_5_p38 : wCountRange 5 5 2432 64 = 0 := by decide
-private lemma wCount_ok_5_5_p39 : wCountRange 5 5 2496 64 = 0 := by decide
-private lemma wCount_ok_5_5_p40 : wCountRange 5 5 2560 64 = 6 := by decide
-private lemma wCount_ok_5_5_p41 : wCountRange 5 5 2624 64 = 0 := by decide
-private lemma wCount_ok_5_5_p42 : wCountRange 5 5 2688 64 = 6 := by decide
-private lemma wCount_ok_5_5_p43 : wCountRange 5 5 2752 64 = 0 := by decide
-private lemma wCount_ok_5_5_p44 : wCountRange 5 5 2816 64 = 11 := by decide
-private lemma wCount_ok_5_5_p45 : wCountRange 5 5 2880 64 = 22 := by decide
-private lemma wCount_ok_5_5_p46 : wCountRange 5 5 2944 64 = 0 := by decide
-private lemma wCount_ok_5_5_p47 : wCountRange 5 5 3008 64 = 0 := by decide
-private lemma wCount_ok_5_5_p48 : wCountRange 5 5 3072 53 = 0 := by decide
+private def wCount_ok_5_5_p0 := wcR 5 5 0 64 0
+private def wCount_ok_5_5_p1 := wcR 5 5 64 64 0
+private def wCount_ok_5_5_p2 := wcR 5 5 128 64 0
+private def wCount_ok_5_5_p3 := wcR 5 5 192 64 22
+private def wCount_ok_5_5_p4 := wcR 5 5 256 64 11
+private def wCount_ok_5_5_p5 := wcR 5 5 320 64 0
+private def wCount_ok_5_5_p6 := wcR 5 5 384 64 6
+private def wCount_ok_5_5_p7 := wcR 5 5 448 64 0
+private def wCount_ok_5_5_p8 := wcR 5 5 512 64 6
+private def wCount_ok_5_5_p9 := wcR 5 5 576 64 0
+private def wCount_ok_5_5_p10 := wcR 5 5 640 64 6
+private def wCount_ok_5_5_p11 := wcR 5 5 704 64 12
+private def wCount_ok_5_5_p12 := wcR 5 5 768 64 0
+private def wCount_ok_5_5_p13 := wcR 5 5 832 64 5
+private def wCount_ok_5_5_p14 := wcR 5 5 896 64 6
+private def wCount_ok_5_5_p15 := wcR 5 5 960 64 6
+private def wCount_ok_5_5_p16 := wcR 5 5 1024 64 0
+private def wCount_ok_5_5_p17 := wcR 5 5 1088 64 6
+private def wCount_ok_5_5_p18 := wcR 5 5 1152 64 0
+private def wCount_ok_5_5_p19 := wcR 5 5 1216 64 0
+private def wCount_ok_5_5_p20 := wcR 5 5 1280 64 6
+private def wCount_ok_5_5_p21 := wcR 5 5 1344 64 6
+private def wCount_ok_5_5_p22 := wcR 5 5 1408 64 6
+private def wCount_ok_5_5_p23 := wcR 5 5 1472 64 6
+private def wCount_ok_5_5_p24 := wcR 5 5 1536 64 0
+private def wCount_ok_5_5_p25 := wcR 5 5 1600 64 6
+private def wCount_ok_5_5_p26 := wcR 5 5 1664 64 6
+private def wCount_ok_5_5_p27 := wcR 5 5 1728 64 12
+private def wCount_ok_5_5_p28 := wcR 5 5 1792 64 0
+private def wCount_ok_5_5_p29 := wcR 5 5 1856 64 0
+private def wCount_ok_5_5_p30 := wcR 5 5 1920 64 6
+private def wCount_ok_5_5_p31 := wcR 5 5 1984 64 0
+private def wCount_ok_5_5_p32 := wcR 5 5 2048 64 6
+private def wCount_ok_5_5_p33 := wcR 5 5 2112 64 0
+private def wCount_ok_5_5_p34 := wcR 5 5 2176 64 11
+private def wCount_ok_5_5_p35 := wcR 5 5 2240 64 0
+private def wCount_ok_5_5_p36 := wcR 5 5 2304 64 0
+private def wCount_ok_5_5_p37 := wcR 5 5 2368 64 18
+private def wCount_ok_5_5_p38 := wcR 5 5 2432 64 0
+private def wCount_ok_5_5_p39 := wcR 5 5 2496 64 0
+private def wCount_ok_5_5_p40 := wcR 5 5 2560 64 6
+private def wCount_ok_5_5_p41 := wcR 5 5 2624 64 0
+private def wCount_ok_5_5_p42 := wcR 5 5 2688 64 6
+private def wCount_ok_5_5_p43 := wcR 5 5 2752 64 0
+private def wCount_ok_5_5_p44 := wcR 5 5 2816 64 11
+private def wCount_ok_5_5_p45 := wcR 5 5 2880 64 22
+private def wCount_ok_5_5_p46 := wcR 5 5 2944 64 0
+private def wCount_ok_5_5_p47 := wcR 5 5 3008 64 0
+private def wCount_ok_5_5_p48 := wcR 5 5 3072 53 0
 private lemma wCount_ok_5_5 : wCountFast 5 5 = 220 := by
   rw [wCountFast_eq_range, show (5 ^ 5 : ℕ) = 3125 from rfl]
   rw [show (3125 : ℕ) = 3072 + 53 from rfl, wCountRange_add 5 5 0 3072 53]
@@ -2324,55 +2327,55 @@ private lemma wCount_ok_5_5 : wCountFast 5 5 = 220 := by
   rw [show (192 : ℕ) = 128 + 64 from rfl, wCountRange_add 5 5 0 128 64]
   rw [show (128 : ℕ) = 64 + 64 from rfl, wCountRange_add 5 5 0 64 64]
   simp only [Nat.zero_add, Nat.reduceAdd, wCount_ok_5_5_p0, wCount_ok_5_5_p1, wCount_ok_5_5_p2, wCount_ok_5_5_p3, wCount_ok_5_5_p4, wCount_ok_5_5_p5, wCount_ok_5_5_p6, wCount_ok_5_5_p7, wCount_ok_5_5_p8, wCount_ok_5_5_p9, wCount_ok_5_5_p10, wCount_ok_5_5_p11, wCount_ok_5_5_p12, wCount_ok_5_5_p13, wCount_ok_5_5_p14, wCount_ok_5_5_p15, wCount_ok_5_5_p16, wCount_ok_5_5_p17, wCount_ok_5_5_p18, wCount_ok_5_5_p19, wCount_ok_5_5_p20, wCount_ok_5_5_p21, wCount_ok_5_5_p22, wCount_ok_5_5_p23, wCount_ok_5_5_p24, wCount_ok_5_5_p25, wCount_ok_5_5_p26, wCount_ok_5_5_p27, wCount_ok_5_5_p28, wCount_ok_5_5_p29, wCount_ok_5_5_p30, wCount_ok_5_5_p31, wCount_ok_5_5_p32, wCount_ok_5_5_p33, wCount_ok_5_5_p34, wCount_ok_5_5_p35, wCount_ok_5_5_p36, wCount_ok_5_5_p37, wCount_ok_5_5_p38, wCount_ok_5_5_p39, wCount_ok_5_5_p40, wCount_ok_5_5_p41, wCount_ok_5_5_p42, wCount_ok_5_5_p43, wCount_ok_5_5_p44, wCount_ok_5_5_p45, wCount_ok_5_5_p46, wCount_ok_5_5_p47, wCount_ok_5_5_p48]
-private lemma wCount_ok_5_6_p0 : wCountRange 5 6 0 64 = 0 := by decide
-private lemma wCount_ok_5_6_p1 : wCountRange 5 6 64 64 = 0 := by decide
-private lemma wCount_ok_5_6_p2 : wCountRange 5 6 128 64 = 0 := by decide
-private lemma wCount_ok_5_6_p3 : wCountRange 5 6 192 64 = 4 := by decide
-private lemma wCount_ok_5_6_p4 : wCountRange 5 6 256 64 = 2 := by decide
-private lemma wCount_ok_5_6_p5 : wCountRange 5 6 320 64 = 0 := by decide
-private lemma wCount_ok_5_6_p6 : wCountRange 5 6 384 64 = 1 := by decide
-private lemma wCount_ok_5_6_p7 : wCountRange 5 6 448 64 = 0 := by decide
-private lemma wCount_ok_5_6_p8 : wCountRange 5 6 512 64 = 1 := by decide
-private lemma wCount_ok_5_6_p9 : wCountRange 5 6 576 64 = 0 := by decide
-private lemma wCount_ok_5_6_p10 : wCountRange 5 6 640 64 = 1 := by decide
-private lemma wCount_ok_5_6_p11 : wCountRange 5 6 704 64 = 2 := by decide
-private lemma wCount_ok_5_6_p12 : wCountRange 5 6 768 64 = 0 := by decide
-private lemma wCount_ok_5_6_p13 : wCountRange 5 6 832 64 = 1 := by decide
-private lemma wCount_ok_5_6_p14 : wCountRange 5 6 896 64 = 1 := by decide
-private lemma wCount_ok_5_6_p15 : wCountRange 5 6 960 64 = 1 := by decide
-private lemma wCount_ok_5_6_p16 : wCountRange 5 6 1024 64 = 0 := by decide
-private lemma wCount_ok_5_6_p17 : wCountRange 5 6 1088 64 = 1 := by decide
-private lemma wCount_ok_5_6_p18 : wCountRange 5 6 1152 64 = 0 := by decide
-private lemma wCount_ok_5_6_p19 : wCountRange 5 6 1216 64 = 0 := by decide
-private lemma wCount_ok_5_6_p20 : wCountRange 5 6 1280 64 = 1 := by decide
-private lemma wCount_ok_5_6_p21 : wCountRange 5 6 1344 64 = 1 := by decide
-private lemma wCount_ok_5_6_p22 : wCountRange 5 6 1408 64 = 1 := by decide
-private lemma wCount_ok_5_6_p23 : wCountRange 5 6 1472 64 = 1 := by decide
-private lemma wCount_ok_5_6_p24 : wCountRange 5 6 1536 64 = 0 := by decide
-private lemma wCount_ok_5_6_p25 : wCountRange 5 6 1600 64 = 1 := by decide
-private lemma wCount_ok_5_6_p26 : wCountRange 5 6 1664 64 = 1 := by decide
-private lemma wCount_ok_5_6_p27 : wCountRange 5 6 1728 64 = 2 := by decide
-private lemma wCount_ok_5_6_p28 : wCountRange 5 6 1792 64 = 0 := by decide
-private lemma wCount_ok_5_6_p29 : wCountRange 5 6 1856 64 = 0 := by decide
-private lemma wCount_ok_5_6_p30 : wCountRange 5 6 1920 64 = 1 := by decide
-private lemma wCount_ok_5_6_p31 : wCountRange 5 6 1984 64 = 0 := by decide
-private lemma wCount_ok_5_6_p32 : wCountRange 5 6 2048 64 = 1 := by decide
-private lemma wCount_ok_5_6_p33 : wCountRange 5 6 2112 64 = 0 := by decide
-private lemma wCount_ok_5_6_p34 : wCountRange 5 6 2176 64 = 2 := by decide
-private lemma wCount_ok_5_6_p35 : wCountRange 5 6 2240 64 = 0 := by decide
-private lemma wCount_ok_5_6_p36 : wCountRange 5 6 2304 64 = 0 := by decide
-private lemma wCount_ok_5_6_p37 : wCountRange 5 6 2368 64 = 3 := by decide
-private lemma wCount_ok_5_6_p38 : wCountRange 5 6 2432 64 = 0 := by decide
-private lemma wCount_ok_5_6_p39 : wCountRange 5 6 2496 64 = 0 := by decide
-private lemma wCount_ok_5_6_p40 : wCountRange 5 6 2560 64 = 1 := by decide
-private lemma wCount_ok_5_6_p41 : wCountRange 5 6 2624 64 = 0 := by decide
-private lemma wCount_ok_5_6_p42 : wCountRange 5 6 2688 64 = 1 := by decide
-private lemma wCount_ok_5_6_p43 : wCountRange 5 6 2752 64 = 0 := by decide
-private lemma wCount_ok_5_6_p44 : wCountRange 5 6 2816 64 = 2 := by decide
-private lemma wCount_ok_5_6_p45 : wCountRange 5 6 2880 64 = 4 := by decide
-private lemma wCount_ok_5_6_p46 : wCountRange 5 6 2944 64 = 0 := by decide
-private lemma wCount_ok_5_6_p47 : wCountRange 5 6 3008 64 = 0 := by decide
-private lemma wCount_ok_5_6_p48 : wCountRange 5 6 3072 53 = 0 := by decide
+private def wCount_ok_5_6_p0 := wcR 5 6 0 64 0
+private def wCount_ok_5_6_p1 := wcR 5 6 64 64 0
+private def wCount_ok_5_6_p2 := wcR 5 6 128 64 0
+private def wCount_ok_5_6_p3 := wcR 5 6 192 64 4
+private def wCount_ok_5_6_p4 := wcR 5 6 256 64 2
+private def wCount_ok_5_6_p5 := wcR 5 6 320 64 0
+private def wCount_ok_5_6_p6 := wcR 5 6 384 64 1
+private def wCount_ok_5_6_p7 := wcR 5 6 448 64 0
+private def wCount_ok_5_6_p8 := wcR 5 6 512 64 1
+private def wCount_ok_5_6_p9 := wcR 5 6 576 64 0
+private def wCount_ok_5_6_p10 := wcR 5 6 640 64 1
+private def wCount_ok_5_6_p11 := wcR 5 6 704 64 2
+private def wCount_ok_5_6_p12 := wcR 5 6 768 64 0
+private def wCount_ok_5_6_p13 := wcR 5 6 832 64 1
+private def wCount_ok_5_6_p14 := wcR 5 6 896 64 1
+private def wCount_ok_5_6_p15 := wcR 5 6 960 64 1
+private def wCount_ok_5_6_p16 := wcR 5 6 1024 64 0
+private def wCount_ok_5_6_p17 := wcR 5 6 1088 64 1
+private def wCount_ok_5_6_p18 := wcR 5 6 1152 64 0
+private def wCount_ok_5_6_p19 := wcR 5 6 1216 64 0
+private def wCount_ok_5_6_p20 := wcR 5 6 1280 64 1
+private def wCount_ok_5_6_p21 := wcR 5 6 1344 64 1
+private def wCount_ok_5_6_p22 := wcR 5 6 1408 64 1
+private def wCount_ok_5_6_p23 := wcR 5 6 1472 64 1
+private def wCount_ok_5_6_p24 := wcR 5 6 1536 64 0
+private def wCount_ok_5_6_p25 := wcR 5 6 1600 64 1
+private def wCount_ok_5_6_p26 := wcR 5 6 1664 64 1
+private def wCount_ok_5_6_p27 := wcR 5 6 1728 64 2
+private def wCount_ok_5_6_p28 := wcR 5 6 1792 64 0
+private def wCount_ok_5_6_p29 := wcR 5 6 1856 64 0
+private def wCount_ok_5_6_p30 := wcR 5 6 1920 64 1
+private def wCount_ok_5_6_p31 := wcR 5 6 1984 64 0
+private def wCount_ok_5_6_p32 := wcR 5 6 2048 64 1
+private def wCount_ok_5_6_p33 := wcR 5 6 2112 64 0
+private def wCount_ok_5_6_p34 := wcR 5 6 2176 64 2
+private def wCount_ok_5_6_p35 := wcR 5 6 2240 64 0
+private def wCount_ok_5_6_p36 := wcR 5 6 2304 64 0
+private def wCount_ok_5_6_p37 := wcR 5 6 2368 64 3
+private def wCount_ok_5_6_p38 := wcR 5 6 2432 64 0
+private def wCount_ok_5_6_p39 := wcR 5 6 2496 64 0
+private def wCount_ok_5_6_p40 := wcR 5 6 2560 64 1
+private def wCount_ok_5_6_p41 := wcR 5 6 2624 64 0
+private def wCount_ok_5_6_p42 := wcR 5 6 2688 64 1
+private def wCount_ok_5_6_p43 := wcR 5 6 2752 64 0
+private def wCount_ok_5_6_p44 := wcR 5 6 2816 64 2
+private def wCount_ok_5_6_p45 := wcR 5 6 2880 64 4
+private def wCount_ok_5_6_p46 := wcR 5 6 2944 64 0
+private def wCount_ok_5_6_p47 := wcR 5 6 3008 64 0
+private def wCount_ok_5_6_p48 := wcR 5 6 3072 53 0
 private lemma wCount_ok_5_6 : wCountFast 5 6 = 38 := by
   rw [wCountFast_eq_range, show (5 ^ 5 : ℕ) = 3125 from rfl]
   rw [show (3125 : ℕ) = 3072 + 53 from rfl, wCountRange_add 5 6 0 3072 53]
