@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_300245
+open Polynomial
 
 noncomputable section
 
@@ -118,57 +119,57 @@ private def tClassIso (e : R ≃+* S) : TClassIso R S where
       simpa only [Equiv.symm_apply_apply] using h'
 
 private def cusp : Subring (Polynomial ℚ) where
-  carrier := {p | (Polynomial.derivative p).eval 0 = 0}
+  carrier := {p | (derivative p).eval 0 = 0}
   zero_mem' := by simp
   one_mem' := by simp
   add_mem' := by
     intro p q hp hq
-    change (Polynomial.derivative p).eval 0 = 0 at hp
-    change (Polynomial.derivative q).eval 0 = 0 at hq
-    change (Polynomial.derivative (p + q)).eval 0 = 0
-    rw [Polynomial.derivative_add, Polynomial.eval_add, hp, hq, add_zero]
+    change (derivative p).eval 0 = 0 at hp
+    change (derivative q).eval 0 = 0 at hq
+    change (derivative (p + q)).eval 0 = 0
+    rw [derivative_add, eval_add, hp, hq, add_zero]
   mul_mem' := by
     intro p q hp hq
-    change (Polynomial.derivative p).eval 0 = 0 at hp
-    change (Polynomial.derivative q).eval 0 = 0 at hq
-    change (Polynomial.derivative (p * q)).eval 0 = 0
-    simp only [Polynomial.derivative_mul, Polynomial.eval_add, Polynomial.eval_mul, hp, hq,
+    change (derivative p).eval 0 = 0 at hp
+    change (derivative q).eval 0 = 0 at hq
+    change (derivative (p * q)).eval 0 = 0
+    simp only [derivative_mul, eval_add, eval_mul, hp, hq,
       zero_mul, mul_zero, add_zero]
   neg_mem' := by
     intro p hp
-    change (Polynomial.derivative p).eval 0 = 0 at hp
-    change (Polynomial.derivative (-p)).eval 0 = 0
-    rw [Polynomial.derivative_neg, Polynomial.eval_neg, hp, neg_zero]
+    change (derivative p).eval 0 = 0 at hp
+    change (derivative (-p)).eval 0 = 0
+    rw [derivative_neg, eval_neg, hp, neg_zero]
 
 private abbrev ExampleDomain := MvPolynomial ℕ ↥cusp
 
 private def square : ↥cusp :=
-  ⟨Polynomial.X ^ 2, by
-    change (Polynomial.derivative ((Polynomial.X : Polynomial ℚ) ^ 2)).eval 0 = 0
+  ⟨X ^ 2, by
+    change (derivative ((X : Polynomial ℚ) ^ 2)).eval 0 = 0
     simp⟩
 
 private def cube : ↥cusp :=
-  ⟨Polynomial.X ^ 3, by
-    change (Polynomial.derivative ((Polynomial.X : Polynomial ℚ) ^ 3)).eval 0 = 0
+  ⟨X ^ 3, by
+    change (derivative ((X : Polynomial ℚ) ^ 3)).eval 0 = 0
     simp⟩
 
 private theorem cusp_pow_relation : cube ^ 2 = square ^ 2 * square := by
   apply Subtype.ext
-  change ((Polynomial.X : Polynomial ℚ) ^ 3) ^ 2 =
-    (Polynomial.X ^ 2) ^ 2 * Polynomial.X ^ 2
+  change ((X : Polynomial ℚ) ^ 3) ^ 2 =
+    (X ^ 2) ^ 2 * X ^ 2
   ring
 
 private theorem cusp_not_dvd : ¬ square ∣ cube := by
   rintro ⟨q, hq⟩
   have hp := congrArg (fun p : ↥cusp => (p : Polynomial ℚ)) hq
-  change (Polynomial.X : Polynomial ℚ) ^ 3 = Polynomial.X ^ 2 * (q : Polynomial ℚ) at hp
-  have hX : (q : Polynomial ℚ) = Polynomial.X := by
-    apply mul_left_cancel₀ (pow_ne_zero 2 Polynomial.X_ne_zero)
+  change (X : Polynomial ℚ) ^ 3 = X ^ 2 * (q : Polynomial ℚ) at hp
+  have hX : (q : Polynomial ℚ) = X := by
+    apply mul_left_cancel₀ (pow_ne_zero 2 X_ne_zero)
     calc
-      _ = (Polynomial.X : Polynomial ℚ) ^ 3 := hp.symm
+      _ = (X : Polynomial ℚ) ^ 3 := hp.symm
       _ = _ := by ring
   have hn := q.property
-  change (Polynomial.derivative (q : Polynomial ℚ)).eval 0 = 0 at hn
+  change (derivative (q : Polynomial ℚ)).eval 0 = 0 at hn
   rw [hX] at hn
   simp at hn
 
