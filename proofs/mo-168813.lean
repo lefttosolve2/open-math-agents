@@ -2,68 +2,74 @@ import OMAStatements.S_mo_168813
 
 open Finset Matrix SimpleGraph OMA.S_mo_168813
 
+private noncomputable abbrev q0 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (k : Fin n) :
+    Fin n → ℝ := lapEigenvector G k
+
+private noncomputable abbrev q1 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (k : Fin n) :
+    ℝ := lapEigenvalues G k
+
 private lemma lapEigenvector_dotProduct {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (k l : Fin n) :
-    lapEigenvector G k ⬝ᵥ lapEigenvector G l = if k = l then 1 else 0 := by
+    q0 G k ⬝ᵥ q0 G l = if k = l then 1 else 0 := by
   have h := orthonormal_iff_ite.mp (G.isHermitian_lapMatrix ℝ).eigenvectorBasis.orthonormal k l
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm] at h
   exact h
 
 private lemma lapMatrix_mulVec_eigenvector {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (k : Fin n) :
-    G.lapMatrix ℝ *ᵥ lapEigenvector G k = lapEigenvalues G k • lapEigenvector G k :=
+    G.lapMatrix ℝ *ᵥ q0 G k = q1 G k • q0 G k :=
   (G.isHermitian_lapMatrix ℝ).mulVec_eigenvectorBasis k
 
 private lemma lapEigenvalues_eq_quadForm {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (k : Fin n) :
-    lapEigenvalues G k = lapEigenvector G k ⬝ᵥ (G.lapMatrix ℝ *ᵥ lapEigenvector G k) := by
+    q1 G k = q0 G k ⬝ᵥ (G.lapMatrix ℝ *ᵥ q0 G k) := by
   have h := (G.isHermitian_lapMatrix ℝ).eigenvalues_eq k
-  simpa [lapEigenvalues, lapEigenvector] using h
+  simpa [q1, q0, lapEigenvalues, lapEigenvector] using h
 
 private lemma lapEigenvalues_nonneg {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (k : Fin n) :
-    0 ≤ lapEigenvalues G k := by
+    0 ≤ q1 G k := by
   rw [lapEigenvalues_eq_quadForm, ← Matrix.toLinearMap₂'_apply', G.lapMatrix_toLinearMap₂' ℝ]
   positivity
 
 private lemma lapEigenvalues_eq_zero_iff_const {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (hconn : G.Connected) (k : Fin n) :
-    lapEigenvalues G k = 0 ↔ ∀ i j : Fin n, lapEigenvector G k i = lapEigenvector G k j := by
+    q1 G k = 0 ↔ ∀ i j : Fin n, q0 G k i = q0 G k j := by
   constructor
   · intro hk i j
-    have hmul : G.lapMatrix ℝ *ᵥ lapEigenvector G k = 0 := by
+    have hmul : G.lapMatrix ℝ *ᵥ q0 G k = 0 := by
       rw [lapMatrix_mulVec_eigenvector, hk, zero_smul]
     exact (G.lapMatrix_mulVec_eq_zero_iff_forall_reachable.mp hmul) i j (hconn i j)
   · intro hconst
-    have hmul : G.lapMatrix ℝ *ᵥ lapEigenvector G k = 0 :=
+    have hmul : G.lapMatrix ℝ *ᵥ q0 G k = 0 :=
       G.lapMatrix_mulVec_eq_zero_iff_forall_reachable.mpr fun i j _ => hconst i j
     rw [lapEigenvalues_eq_quadForm, hmul, dotProduct_zero]
 
 private lemma exists_unique_zero_eigenvalue {n : ℕ} (hn : 1 ≤ n) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (hconn : G.Connected) :
     ∃ k₀ : Fin n,
-      lapEigenvalues G k₀ = 0 ∧
-      (∀ k : Fin n, k ≠ k₀ → 0 < lapEigenvalues G k) ∧
-      (∀ k : Fin n, k ≠ k₀ → ∑ i : Fin n, lapEigenvector G k i = 0) := by
+      q1 G k₀ = 0 ∧
+      (∀ k : Fin n, k ≠ k₀ → 0 < q1 G k) ∧
+      (∀ k : Fin n, k ≠ k₀ → ∑ i : Fin n, q0 G k i = 0) := by
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   have hdet : (G.lapMatrix ℝ).det = 0 := G.det_lapMatrix_eq_zero
   rw [(G.isHermitian_lapMatrix ℝ).det_eq_prod_eigenvalues] at hdet
   obtain ⟨k₀, _, hk₀⟩ := Finset.prod_eq_zero_iff.mp hdet
-  have hk₀_eq : lapEigenvalues G k₀ = 0 := hk₀
+  have hk₀_eq : q1 G k₀ = 0 := hk₀
   have hconst₀ := (lapEigenvalues_eq_zero_iff_const G hconn k₀).mp hk₀_eq
-  set c : ℝ := lapEigenvector G k₀ ⟨0, hn⟩
+  set c : ℝ := q0 G k₀ ⟨0, hn⟩
   have hc_ne : c ≠ 0 := by
     intro hc
     have h1 := lapEigenvector_dotProduct G k₀ k₀
     simp only [↓reduceIte, dotProduct] at h1
-    have hzero : ∀ i : Fin n, lapEigenvector G k₀ i = 0 := fun i => (hconst₀ i ⟨0, hn⟩).trans hc
+    have hzero : ∀ i : Fin n, q0 G k₀ i = 0 := fun i => (hconst₀ i ⟨0, hn⟩).trans hc
     simp [hzero] at h1
-  have hsum : ∀ k : Fin n, k ≠ k₀ → ∑ i : Fin n, lapEigenvector G k i = 0 := by
+  have hsum : ∀ k : Fin n, k ≠ k₀ → ∑ i : Fin n, q0 G k i = 0 := by
     intro k hk
     have horth := lapEigenvector_dotProduct G k₀ k
     simp only [hk.symm, ↓reduceIte, dotProduct] at horth
-    have hrew : ∑ i : Fin n, lapEigenvector G k₀ i * lapEigenvector G k i =
-        c * ∑ i : Fin n, lapEigenvector G k i := by
+    have hrew : ∑ i : Fin n, q0 G k₀ i * q0 G k i =
+        c * ∑ i : Fin n, q0 G k i := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [hconst₀ i ⟨0, hn⟩]
@@ -74,9 +80,9 @@ private lemma exists_unique_zero_eigenvalue {n : ℕ} (hn : 1 ≤ n) (G : Simple
   refine lt_of_le_of_ne (lapEigenvalues_nonneg G k) (Ne.symm ?_)
   intro hk0
   have hconst := (lapEigenvalues_eq_zero_iff_const G hconn k).mp hk0
-  set d : ℝ := lapEigenvector G k ⟨0, hn⟩
-  have hsum_k : ∑ i : Fin n, lapEigenvector G k i = (n : ℝ) * d := by
-    calc ∑ i : Fin n, lapEigenvector G k i
+  set d : ℝ := q0 G k ⟨0, hn⟩
+  have hsum_k : ∑ i : Fin n, q0 G k i = (n : ℝ) * d := by
+    calc ∑ i : Fin n, q0 G k i
         = ∑ _i : Fin n, d := Finset.sum_congr rfl fun i _ => hconst i ⟨0, hn⟩
       _ = (n : ℝ) * d := by simp
   have hd : d = 0 := by
@@ -86,7 +92,7 @@ private lemma exists_unique_zero_eigenvalue {n : ℕ} (hn : 1 ≤ n) (G : Simple
     exact (mul_eq_zero.mp h0).resolve_left hn0
   have h1 := lapEigenvector_dotProduct G k k
   simp only [↓reduceIte, dotProduct] at h1
-  have hzero : ∀ i : Fin n, lapEigenvector G k i = 0 := fun i => (hconst i ⟨0, hn⟩).trans hd
+  have hzero : ∀ i : Fin n, q0 G k i = 0 := fun i => (hconst i ⟨0, hn⟩).trans hd
   simp [hzero] at h1
 
 private def walkEnergy {n : ℕ} {G : SimpleGraph (Fin n)} (z : Fin n → ℝ) :
@@ -196,39 +202,39 @@ private lemma walkEnergy_le_quadForm {n : ℕ} (G : SimpleGraph (Fin n)) [Decida
 
 private lemma effRes_le_dist {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hconn : G.Connected) {k₀ : Fin n}
-    (hpos : ∀ k : Fin n, k ≠ k₀ → 0 < lapEigenvalues G k) (u w : Fin n) :
+    (hpos : ∀ k : Fin n, k ≠ k₀ → 0 < q1 G k) (u w : Fin n) :
     ∑ k ∈ Finset.univ.erase k₀,
-      (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k ≤
+      (q0 G k u - q0 G k w) ^ 2 / q1 G k ≤
         (G.dist u w : ℝ) := by
   set S : Finset (Fin n) := Finset.univ.erase k₀
   set c : Fin n → ℝ := fun k =>
-    (lapEigenvector G k u - lapEigenvector G k w) / lapEigenvalues G k
-  set z : Fin n → ℝ := fun i => ∑ k ∈ S, c k * lapEigenvector G k i
+    (q0 G k u - q0 G k w) / q1 G k
+  set z : Fin n → ℝ := fun i => ∑ k ∈ S, c k * q0 G k i
   set R : ℝ := ∑ k ∈ S,
-    (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k
+    (q0 G k u - q0 G k w) ^ 2 / q1 G k
   have hz_diff : z u - z w = R := by
     simp only [z, R, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
     simp only [c]
     ring
-  have hz_eq : z = ∑ k ∈ S, c k • lapEigenvector G k := by
+  have hz_eq : z = ∑ k ∈ S, c k • q0 G k := by
     ext i
     simp [z, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   have hLz : G.lapMatrix ℝ *ᵥ z =
-      ∑ k ∈ S, (lapEigenvector G k u - lapEigenvector G k w) • lapEigenvector G k := by
+      ∑ k ∈ S, (q0 G k u - q0 G k w) • q0 G k := by
     rw [hz_eq, Matrix.mulVec_sum]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Matrix.mulVec_smul, lapMatrix_mulVec_eigenvector, smul_smul]
-    have hμ : lapEigenvalues G k ≠ 0 := ne_of_gt (hpos k (Finset.ne_of_mem_erase hk))
+    have hμ : q1 G k ≠ 0 := ne_of_gt (hpos k (Finset.ne_of_mem_erase hk))
     simp only [c, div_mul_cancel₀ _ hμ]
   have hquad : z ⬝ᵥ (G.lapMatrix ℝ *ᵥ z) = R := by
     rw [hLz, hz_eq, sum_dotProduct]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [dotProduct_sum]
     have hinner : ∀ l ∈ S,
-        (c k • lapEigenvector G k) ⬝ᵥ
-          ((lapEigenvector G l u - lapEigenvector G l w) • lapEigenvector G l) =
-          if k = l then (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k
+        (c k • q0 G k) ⬝ᵥ
+          ((q0 G l u - q0 G l w) • q0 G l) =
+          if k = l then (q0 G k u - q0 G k w) ^ 2 / q1 G k
           else 0 := by
       intro l _
       rw [smul_dotProduct, dotProduct_smul, lapEigenvector_dotProduct]
@@ -259,23 +265,23 @@ private lemma dist_le_diam {n : ℕ} (G : SimpleGraph (Fin n)) (u w : Fin n) :
   Finset.le_sup (f := fun p : Fin n × Fin n => G.dist p.1 p.2) (Finset.mem_univ (u, w))
 
 private lemma exists_algConn_eigenvalue {n : ℕ} (hn : 2 ≤ n) (G : SimpleGraph (Fin n))
-    [DecidableRel G.Adj] {k₀ : Fin n} (hk₀ : lapEigenvalues G k₀ = 0)
-    (hpos : ∀ k : Fin n, k ≠ k₀ → 0 < lapEigenvalues G k) :
-    ∃ k₁ : Fin n, k₁ ≠ k₀ ∧ lapEigenvalues G k₁ = algConn G ∧ 0 < algConn G ∧
-      ∀ k : Fin n, k ≠ k₀ → algConn G ≤ lapEigenvalues G k := by
+    [DecidableRel G.Adj] {k₀ : Fin n} (hk₀ : q1 G k₀ = 0)
+    (hpos : ∀ k : Fin n, k ≠ k₀ → 0 < q1 G k) :
+    ∃ k₁ : Fin n, k₁ ≠ k₀ ∧ q1 G k₁ = algConn G ∧ 0 < algConn G ∧
+      ∀ k : Fin n, k ≠ k₀ → algConn G ≤ q1 G k := by
   set S : Finset (Fin n) := Finset.univ.erase k₀
   have hS_ne : S.Nonempty := by
     rw [← Finset.card_pos, Finset.card_erase_of_mem (Finset.mem_univ k₀), Finset.card_univ,
       Fintype.card_fin]
     omega
-  set T : Finset ℝ := S.image (lapEigenvalues G)
+  set T : Finset ℝ := S.image (q1 G)
   have hT_ne : T.Nonempty := hS_ne.image _
   set m : ℝ := T.min' hT_ne
   have hm_mem : m ∈ T := Finset.min'_mem T hT_ne
   obtain ⟨k₁, hk₁_mem, hk₁_eq⟩ := Finset.mem_image.mp hm_mem
   have hk₁_ne : k₁ ≠ k₀ := Finset.ne_of_mem_erase hk₁_mem
   have hm_pos : 0 < m := hk₁_eq ▸ hpos k₁ hk₁_ne
-  have hset : {x : ℝ | 0 < x ∧ ∃ k : Fin n, lapEigenvalues G k = x} = (T : Set ℝ) := by
+  have hset : {x : ℝ | 0 < x ∧ ∃ k : Fin n, q1 G k = x} = (T : Set ℝ) := by
     ext x
     simp only [Set.mem_ofPred_eq, Finset.mem_coe, T, Finset.mem_image, S, Finset.mem_erase,
       Finset.mem_univ, and_true]
@@ -303,7 +309,7 @@ private lemma moharMcKay_le_diam {n : ℕ} (hn : 2 ≤ n) (G : SimpleGraph (Fin 
   obtain ⟨k₀, hk₀, hpos, hsum⟩ := exists_unique_zero_eigenvalue (by omega) G hconn
   obtain ⟨k₁, hk₁_ne, hk₁_eq, halg_pos, _⟩ := exists_algConn_eigenvalue hn G hk₀ hpos
   have huniv : (Finset.univ : Finset (Fin n)).Nonempty := ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
-  set f : Fin n → ℝ := lapEigenvector G k₁
+  set f : Fin n → ℝ := q0 G k₁
   obtain ⟨u, _, hu⟩ := Finset.exists_max_image Finset.univ f huniv
   obtain ⟨w, _, hw⟩ := Finset.exists_min_image Finset.univ f huniv
   set c : ℝ := (f u + f w) / 2
@@ -336,31 +342,31 @@ private lemma moharMcKay_le_diam {n : ℕ} (hn : 2 ≤ n) (G : SimpleGraph (Fin 
     have hnc : 0 ≤ (n : ℝ) * c ^ 2 := by positivity
     linarith
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-  have h4 : 4 / ((n : ℝ) * algConn G) ≤ M ^ 2 / lapEigenvalues G k₁ := by
+  have h4 : 4 / ((n : ℝ) * algConn G) ≤ M ^ 2 / q1 G k₁ := by
     rw [hk₁_eq, div_le_div_iff₀ (mul_pos hn_pos halg_pos) halg_pos]
     nlinarith
-  have hsingle : M ^ 2 / lapEigenvalues G k₁ ≤
+  have hsingle : M ^ 2 / q1 G k₁ ≤
       ∑ k ∈ Finset.univ.erase k₀,
-        (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k :=
+        (q0 G k u - q0 G k w) ^ 2 / q1 G k :=
     Finset.single_le_sum
-      (f := fun k => (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k)
+      (f := fun k => (q0 G k u - q0 G k w) ^ 2 / q1 G k)
       (fun k hk => div_nonneg (sq_nonneg _) (le_of_lt (hpos k (Finset.ne_of_mem_erase hk))))
       (Finset.mem_erase.mpr ⟨hk₁_ne, Finset.mem_univ k₁⟩)
   have hdiam : moharMcKayBound G ≤ (diam G : ℝ) :=
     calc moharMcKayBound G
         = 4 / ((n : ℝ) * algConn G) := rfl
-      _ ≤ M ^ 2 / lapEigenvalues G k₁ := h4
+      _ ≤ M ^ 2 / q1 G k₁ := h4
       _ ≤ ∑ k ∈ Finset.univ.erase k₀,
-            (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k := hsingle
+            (q0 G k u - q0 G k w) ^ 2 / q1 G k := hsingle
       _ ≤ (G.dist u w : ℝ) := effRes_le_dist G hconn hpos u w
       _ ≤ (diam G : ℝ) := Nat.cast_le.mpr (dist_le_diam G u w)
   exact ⟨halg_pos, hdiam, Nat.ceil_le.mpr hdiam⟩
 
 private lemma filter_pos_eq_erase {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    {k₀ : Fin n} (hk₀ : lapEigenvalues G k₀ = 0)
-    (hpos : ∀ k : Fin n, k ≠ k₀ → 0 < lapEigenvalues G k) :
+    {k₀ : Fin n} (hk₀ : q1 G k₀ = 0)
+    (hpos : ∀ k : Fin n, k ≠ k₀ → 0 < q1 G k) :
     open Classical in
-    Finset.univ.filter (fun k => 0 < lapEigenvalues G k) = Finset.univ.erase k₀ := by
+    Finset.univ.filter (fun k => 0 < q1 G k) = Finset.univ.erase k₀ := by
   classical
   ext k
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true]
@@ -376,53 +382,53 @@ private lemma kirchhoff_le_diam {n : ℕ} (hn : 2 ≤ n) (G : SimpleGraph (Fin n
   classical
   obtain ⟨k₀, hk₀, hpos, hsum⟩ := exists_unique_zero_eigenvalue (by omega) G hconn
   set S : Finset (Fin n) := Finset.univ.erase k₀
-  have hfilt : Finset.univ.filter (fun k => 0 < lapEigenvalues G k) = S :=
+  have hfilt : Finset.univ.filter (fun k => 0 < q1 G k) = S :=
     filter_pos_eq_erase G hk₀ hpos
   have hdouble : ∀ k ∈ S,
-      ∑ u : Fin n, ∑ w : Fin n, (lapEigenvector G k u - lapEigenvector G k w) ^ 2 =
+      ∑ u : Fin n, ∑ w : Fin n, (q0 G k u - q0 G k w) ^ 2 =
         2 * (n : ℝ) := by
     intro k hk
-    have hsk : ∑ u : Fin n, lapEigenvector G k u = 0 := hsum k (Finset.ne_of_mem_erase hk)
-    have hsq : ∑ u : Fin n, lapEigenvector G k u ^ 2 = 1 := by
+    have hsk : ∑ u : Fin n, q0 G k u = 0 := hsum k (Finset.ne_of_mem_erase hk)
+    have hsq : ∑ u : Fin n, q0 G k u ^ 2 = 1 := by
       have h1 := lapEigenvector_dotProduct G k k
       simp only [↓reduceIte, dotProduct] at h1
       simpa only [sq] using h1
     have hexp : ∀ u w : Fin n,
-        (lapEigenvector G k u - lapEigenvector G k w) ^ 2 =
-          lapEigenvector G k u ^ 2 - 2 * lapEigenvector G k u * lapEigenvector G k w +
-            lapEigenvector G k w ^ 2 := fun u w => by ring
+        (q0 G k u - q0 G k w) ^ 2 =
+          q0 G k u ^ 2 - 2 * q0 G k u * q0 G k w +
+            q0 G k w ^ 2 := fun u w => by ring
     simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-    have h1 : ∑ u : Fin n, ∑ _w : Fin n, lapEigenvector G k u ^ 2 = (n : ℝ) := by
+    have h1 : ∑ u : Fin n, ∑ _w : Fin n, q0 G k u ^ 2 = (n : ℝ) := by
       simp [← Finset.mul_sum, hsq]
     have h2 : ∑ u : Fin n, ∑ w : Fin n,
-        2 * lapEigenvector G k u * lapEigenvector G k w = 0 := by
+        2 * q0 G k u * q0 G k w = 0 := by
       have : ∀ u : Fin n,
-          ∑ w : Fin n, 2 * lapEigenvector G k u * lapEigenvector G k w =
-            (2 * lapEigenvector G k u) * ∑ w : Fin n, lapEigenvector G k w := fun u => by
+          ∑ w : Fin n, 2 * q0 G k u * q0 G k w =
+            (2 * q0 G k u) * ∑ w : Fin n, q0 G k w := fun u => by
         rw [Finset.mul_sum]
       simp_rw [this, hsk, mul_zero, Finset.sum_const_zero]
-    have h3 : ∑ _u : Fin n, ∑ w : Fin n, lapEigenvector G k w ^ 2 = (n : ℝ) := by
+    have h3 : ∑ _u : Fin n, ∑ w : Fin n, q0 G k w ^ 2 = (n : ℝ) := by
       simp [hsq]
     rw [h1, h2, h3]
     ring
   let R : Fin n → Fin n → ℝ := fun u w =>
-    ∑ k ∈ S, (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k
+    ∑ k ∈ S, (q0 G k u - q0 G k w) ^ 2 / q1 G k
   have hsum_R : ∑ u : Fin n, ∑ w : Fin n, R u w =
-      2 * (n : ℝ) * ∑ k ∈ S, (1 / lapEigenvalues G k) := by
+      2 * (n : ℝ) * ∑ k ∈ S, (1 / q1 G k) := by
     simp only [R]
     calc ∑ u : Fin n, ∑ w : Fin n,
-            ∑ k ∈ S, (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k
+            ∑ k ∈ S, (q0 G k u - q0 G k w) ^ 2 / q1 G k
         = ∑ u : Fin n, ∑ k ∈ S, ∑ w : Fin n,
-            (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k := by
+            (q0 G k u - q0 G k w) ^ 2 / q1 G k := by
           refine Finset.sum_congr rfl fun u _ => Finset.sum_comm
       _ = ∑ k ∈ S, ∑ u : Fin n, ∑ w : Fin n,
-            (lapEigenvector G k u - lapEigenvector G k w) ^ 2 / lapEigenvalues G k :=
+            (q0 G k u - q0 G k w) ^ 2 / q1 G k :=
           Finset.sum_comm
-      _ = ∑ k ∈ S, (2 * (n : ℝ)) * (1 / lapEigenvalues G k) := by
+      _ = ∑ k ∈ S, (2 * (n : ℝ)) * (1 / q1 G k) := by
           refine Finset.sum_congr rfl fun k hk => ?_
           simp_rw [← Finset.sum_div]
           rw [hdouble k hk, mul_one_div]
-      _ = 2 * (n : ℝ) * ∑ k ∈ S, (1 / lapEigenvalues G k) := by
+      _ = 2 * (n : ℝ) * ∑ k ∈ S, (1 / q1 G k) := by
           rw [Finset.mul_sum]
   have hsum_R_le : ∑ u : Fin n, ∑ w : Fin n, R u w ≤
       (n : ℝ) * ((n : ℝ) - 1) * (diam G : ℝ) := by
@@ -441,7 +447,7 @@ private lemma kirchhoff_le_diam {n : ℕ} (hn : 2 ≤ n) (G : SimpleGraph (Fin n
     calc ∑ u : Fin n, ∑ w : Fin n, R u w
         ≤ ∑ _u : Fin n, ((n : ℝ) - 1) * (diam G : ℝ) := Finset.sum_le_sum fun u _ => hstep u
       _ = (n : ℝ) * ((n : ℝ) - 1) * (diam G : ℝ) := by simp [mul_assoc]
-  have hkb : kirchhoffBound G = (2 / ((n : ℝ) - 1)) * ∑ k ∈ S, (1 / lapEigenvalues G k) := by
+  have hkb : kirchhoffBound G = (2 / ((n : ℝ) - 1)) * ∑ k ∈ S, (1 / q1 G k) := by
     unfold kirchhoffBound
     congr 1
     exact Finset.sum_congr (by convert hfilt) fun _ _ => rfl
@@ -451,9 +457,9 @@ private lemma kirchhoff_le_diam {n : ℕ} (hn : 2 ≤ n) (G : SimpleGraph (Fin n
     linarith
   have hdiam : kirchhoffBound G ≤ (diam G : ℝ) := by
     rw [hkb]
-    have hprod : 2 * (n : ℝ) * ∑ k ∈ S, (1 / lapEigenvalues G k) ≤
+    have hprod : 2 * (n : ℝ) * ∑ k ∈ S, (1 / q1 G k) ≤
         (n : ℝ) * ((n : ℝ) - 1) * (diam G : ℝ) := hsum_R ▸ hsum_R_le
-    have hmul : 2 * ∑ k ∈ S, (1 / lapEigenvalues G k) ≤ ((n : ℝ) - 1) * (diam G : ℝ) := by
+    have hmul : 2 * ∑ k ∈ S, (1 / q1 G k) ≤ ((n : ℝ) - 1) * (diam G : ℝ) := by
       nlinarith
     rw [div_mul_eq_mul_div, div_le_iff₀ hn1_pos]
     linarith
@@ -462,38 +468,38 @@ private lemma kirchhoff_le_diam {n : ℕ} (hn : 2 ≤ n) (G : SimpleGraph (Fin n
 private lemma strict_improvement_of_mult_ge_two {n : ℕ} (hn : 3 ≤ n) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (hconn : G.Connected)
     (hmult : ∃ k₁ k₂ : Fin n, k₁ ≠ k₂ ∧
-      lapEigenvalues G k₁ = algConn G ∧ lapEigenvalues G k₂ = algConn G) :
+      q1 G k₁ = algConn G ∧ q1 G k₂ = algConn G) :
     moharMcKayBound G < kirchhoffBound G := by
   classical
   obtain ⟨k₀, hk₀, hpos, _⟩ := exists_unique_zero_eigenvalue (by omega) G hconn
   obtain ⟨_, _, _, halg_pos, _⟩ := exists_algConn_eigenvalue (by omega) G hk₀ hpos
   obtain ⟨k₁, k₂, hne, hk₁, hk₂⟩ := hmult
-  set S : Finset (Fin n) := Finset.univ.filter (fun k => 0 < lapEigenvalues G k)
+  set S : Finset (Fin n) := Finset.univ.filter (fun k => 0 < q1 G k)
   have hk₁_mem : k₁ ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk₁ ▸ halg_pos⟩
   have hk₂_mem : k₂ ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk₂ ▸ halg_pos⟩
   have hsub : ({k₁, k₂} : Finset (Fin n)) ⊆ S := by
     intro k hk
     simp only [Finset.mem_insert, Finset.mem_singleton] at hk
     rcases hk with rfl | rfl <;> assumption
-  have hsum_ge : 2 / algConn G ≤ ∑ k ∈ S, (1 / lapEigenvalues G k) := by
+  have hsum_ge : 2 / algConn G ≤ ∑ k ∈ S, (1 / q1 G k) := by
     calc 2 / algConn G
-        = 1 / lapEigenvalues G k₁ + 1 / lapEigenvalues G k₂ := by rw [hk₁, hk₂]; ring
-      _ = ∑ k ∈ ({k₁, k₂} : Finset (Fin n)), (1 / lapEigenvalues G k) :=
-          (Finset.sum_pair (f := fun k => 1 / lapEigenvalues G k) hne).symm
-      _ ≤ ∑ k ∈ S, (1 / lapEigenvalues G k) :=
+        = 1 / q1 G k₁ + 1 / q1 G k₂ := by rw [hk₁, hk₂]; ring
+      _ = ∑ k ∈ ({k₁, k₂} : Finset (Fin n)), (1 / q1 G k) :=
+          (Finset.sum_pair (f := fun k => 1 / q1 G k) hne).symm
+      _ ≤ ∑ k ∈ S, (1 / q1 G k) :=
           Finset.sum_le_sum_of_subset_of_nonneg hsub fun k hk _ =>
             div_nonneg zero_le_one (le_of_lt (Finset.mem_filter.mp hk).2)
   have hn_ge : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
   have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := by linarith
   have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
-  have hkb_eq : kirchhoffBound G = (2 / ((n : ℝ) - 1)) * ∑ k ∈ S, (1 / lapEigenvalues G k) := by
+  have hkb_eq : kirchhoffBound G = (2 / ((n : ℝ) - 1)) * ∑ k ∈ S, (1 / q1 G k) := by
     unfold kirchhoffBound
     congr 1
   have hkb_ge : 4 / (((n : ℝ) - 1) * algConn G) ≤ kirchhoffBound G := by
     rw [hkb_eq]
     calc 4 / (((n : ℝ) - 1) * algConn G)
         = (2 / ((n : ℝ) - 1)) * (2 / algConn G) := by rw [div_mul_div_comm]; ring
-      _ ≤ (2 / ((n : ℝ) - 1)) * ∑ k ∈ S, (1 / lapEigenvalues G k) :=
+      _ ≤ (2 / ((n : ℝ) - 1)) * ∑ k ∈ S, (1 / q1 G k) :=
           mul_le_mul_of_nonneg_left hsum_ge (by positivity)
   have hstrict : 4 / ((n : ℝ) * algConn G) < 4 / (((n : ℝ) - 1) * algConn G) := by
     rw [div_lt_div_iff₀ (mul_pos hn_pos halg_pos) (mul_pos hn1_pos halg_pos)]
@@ -516,9 +522,9 @@ private lemma complete_graph_bounds {n : ℕ} (hn : 3 ≤ n) :
     · subst huv; exact SimpleGraph.Reachable.refl u
     · exact SimpleGraph.Adj.reachable huv
   obtain ⟨k₀, hk₀, hpos, hsum⟩ := exists_unique_zero_eigenvalue (by omega) G hconn
-  have heig_top : ∀ k : Fin n, k ≠ k₀ → lapEigenvalues G k = (n : ℝ) := by
+  have heig_top : ∀ k : Fin n, k ≠ k₀ → q1 G k = (n : ℝ) := by
     intro k hk
-    have hmul_n : G.lapMatrix ℝ *ᵥ lapEigenvector G k = (n : ℝ) • lapEigenvector G k := by
+    have hmul_n : G.lapMatrix ℝ *ᵥ q0 G k = (n : ℝ) • q0 G k := by
       ext v
       rw [SimpleGraph.lapMatrix_mulVec_apply, Pi.smul_apply, smul_eq_mul]
       have hnb : G.neighborFinset v = Finset.univ.erase v := by
@@ -527,8 +533,8 @@ private lemma complete_graph_bounds {n : ℕ} (hn : 3 ≤ n) :
       have hdeg : G.degree v = n - 1 := by
         rw [← SimpleGraph.card_neighborFinset_eq_degree, hnb,
           Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ, Fintype.card_fin]
-      have hsum_erase : ∑ u ∈ G.neighborFinset v, lapEigenvector G k u =
-          -lapEigenvector G k v := by
+      have hsum_erase : ∑ u ∈ G.neighborFinset v, q0 G k u =
+          -q0 G k v := by
         rw [hnb]
         have htot := hsum k hk
         rw [← Finset.add_sum_erase _ _ (Finset.mem_univ v)] at htot
@@ -543,21 +549,21 @@ private lemma complete_graph_bounds {n : ℕ} (hn : 3 ≤ n) :
     rw [← hk₁_eq, heig_top k₁ hk₁_ne]
   have hmohar : moharMcKayBound G = 4 / (n : ℝ) ^ 2 := by
     rw [moharMcKayBound, halg, sq]
-  have hfilt : Finset.univ.filter (fun k => 0 < lapEigenvalues G k) = Finset.univ.erase k₀ :=
+  have hfilt : Finset.univ.filter (fun k => 0 < q1 G k) = Finset.univ.erase k₀ :=
     filter_pos_eq_erase G hk₀ hpos
   have hn_ge : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
   have hn_ne : (n : ℝ) ≠ 0 := by linarith
   have hn1_ne : (n : ℝ) - 1 ≠ 0 := by linarith
   have hkirch : kirchhoffBound G = 2 / (n : ℝ) := by
     have hkb_eq : kirchhoffBound G =
-        (2 / ((n : ℝ) - 1)) * ∑ k ∈ Finset.univ.erase k₀, (1 / lapEigenvalues G k) := by
+        (2 / ((n : ℝ) - 1)) * ∑ k ∈ Finset.univ.erase k₀, (1 / q1 G k) := by
       unfold kirchhoffBound
       congr 1
       exact Finset.sum_congr (by convert hfilt) fun _ _ => rfl
     rw [hkb_eq]
-    have hsum_inv : ∑ k ∈ Finset.univ.erase k₀, (1 / lapEigenvalues G k) =
+    have hsum_inv : ∑ k ∈ Finset.univ.erase k₀, (1 / q1 G k) =
         ((n : ℝ) - 1) * (1 / (n : ℝ)) := by
-      calc ∑ k ∈ Finset.univ.erase k₀, (1 / lapEigenvalues G k)
+      calc ∑ k ∈ Finset.univ.erase k₀, (1 / q1 G k)
           = ∑ _k ∈ Finset.univ.erase k₀, (1 / (n : ℝ)) :=
             Finset.sum_congr rfl fun k hk => by rw [heig_top k (Finset.ne_of_mem_erase hk)]
         _ = ((Finset.univ.erase k₀).card : ℝ) * (1 / (n : ℝ)) := by simp
