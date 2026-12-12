@@ -1,5 +1,5 @@
 import OMAStatements.S_mo_255880
-import Mathlib
+open Finset
 
 theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
   intro α _ _ p hp hsum k hk m M hM
@@ -19,7 +19,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
   have hps : ∀ i, p i ≤ s := by
     intro i
     have h1 : p i ^ 2 ≤ ∑ j, p j ^ 2 :=
-      Finset.single_le_sum (f := fun j => p j ^ 2) (fun j _ => sq_nonneg (p j)) (Finset.mem_univ i)
+      single_le_sum (f := fun j => p j ^ 2) (fun j _ => sq_nonneg (p j)) (mem_univ i)
     rw [← hs2] at h1
     by_contra hc
     have hc' : s < p i := lt_of_not_ge hc
@@ -47,14 +47,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
       _ = p i - p i ^ 2 / (2 * s) := by ring
   have hS : ∑ i, p i * Real.exp (-(M : ℝ) * p i) ≤ 1 - s / 2 := by
     calc ∑ i, p i * Real.exp (-(M : ℝ) * p i) ≤ ∑ i, (p i - p i ^ 2 / (2 * s)) :=
-          Finset.sum_le_sum (fun i _ => hA i)
+          sum_le_sum (fun i _ => hA i)
       _ = 1 - (∑ i, p i ^ 2) / (2 * s) := by
-          rw [Finset.sum_sub_distrib, hsum, ← Finset.sum_div]
+          rw [sum_sub_distrib, hsum, ← sum_div]
       _ = 1 - s / 2 := by
           rw [← hs2]
           field_simp
   have h0 : 0 ≤ ∑ i, p i * Real.exp (-(M : ℝ) * p i) :=
-    Finset.sum_nonneg (fun i _ => mul_nonneg (hp i) (Real.exp_pos _).le)
+    sum_nonneg (fun i _ => mul_nonneg (hp i) (Real.exp_pos _).le)
   have hfin : (∑ i, p i * Real.exp (-(M : ℝ) * p i)) ^ m ≤ Real.exp (-((m : ℝ) * s) / 2) := by
     have h1 : ∑ i, p i * Real.exp (-(M : ℝ) * p i) ≤ Real.exp (-s / 2) := by
       have := Real.add_one_le_exp (-s / 2)
@@ -67,20 +67,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
           ring
   refine le_trans ?_ hfin
   rw [Fintype.sum_pow, ← (Fin.appendEquiv m M).sum_comp, Fintype.sum_prod_type]
-  apply Finset.sum_le_sum
+  apply sum_le_sum
   intro g _
   have hRnn : 0 ≤ ∏ i, (p (g i) * Real.exp (-(M : ℝ) * p (g i))) :=
-    Finset.prod_nonneg (fun i _ => mul_nonneg (hp _) (Real.exp_pos _).le)
-  have hPnn : 0 ≤ ∏ j, p (g j) := Finset.prod_nonneg (fun j _ => hp _)
+    prod_nonneg (fun i _ => mul_nonneg (hp _) (Real.exp_pos _).le)
+  have hPnn : 0 ≤ ∏ j, p (g j) := prod_nonneg (fun j _ => hp _)
   by_cases hg : Function.Injective g
   · have hterm : ∀ h : Fin M → α,
         (if Function.Injective (Fin.appendEquiv m M (g, h)) then
           ∏ j, p (Fin.appendEquiv m M (g, h) j) else 0) ≤
-        (∏ j, p (g j)) * ∏ j, (if h j ∈ Finset.univ.image g then 0 else p (h j)) := by
+        (∏ j, p (g j)) * ∏ j, (if h j ∈ univ.image g then 0 else p (h j)) := by
       intro h
       have hnn : 0 ≤ (∏ j, p (g j)) *
-          ∏ j, (if h j ∈ Finset.univ.image g then 0 else p (h j)) := by
-        refine mul_nonneg hPnn (Finset.prod_nonneg (fun j _ => ?_))
+          ∏ j, (if h j ∈ univ.image g then 0 else p (h j)) := by
+        refine mul_nonneg hPnn (prod_nonneg (fun j _ => ?_))
         split_ifs
         · exact le_rfl
         · exact hp _
@@ -91,52 +91,52 @@ theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
           show ∏ j, p (Fin.append g h j) = _
           rw [Fin.prod_univ_add]
           simp only [Fin.append_left, Fin.append_right]
-        have e2 : ∀ j, (if h j ∈ Finset.univ.image g then 0 else p (h j)) = p (h j) := by
+        have e2 : ∀ j, (if h j ∈ univ.image g then 0 else p (h j)) = p (h j) := by
           intro j
-          have hnm : h j ∉ Finset.univ.image g := by
+          have hnm : h j ∉ univ.image g := by
             intro hmem
-            obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hmem
+            obtain ⟨i, _, hi⟩ := mem_image.mp hmem
             exact hdis i j hi
           rw [if_neg hnm]
-        rw [e1, Finset.prod_congr rfl (fun j _ => e2 j)]
+        rw [e1, prod_congr rfl (fun j _ => e2 j)]
       · exact hnn
-    have hq : ∑ i, (if i ∈ Finset.univ.image g then 0 else p i) = 1 - ∑ j, p (g j) := by
-      have h1 : ∀ i, (if i ∈ Finset.univ.image g then 0 else p i) =
-          p i - (if i ∈ Finset.univ.image g then p i else 0) := by
+    have hq : ∑ i, (if i ∈ univ.image g then 0 else p i) = 1 - ∑ j, p (g j) := by
+      have h1 : ∀ i, (if i ∈ univ.image g then 0 else p i) =
+          p i - (if i ∈ univ.image g then p i else 0) := by
         intro i
         split_ifs <;> ring
-      rw [Finset.sum_congr rfl (fun i _ => h1 i), Finset.sum_sub_distrib, hsum,
-        Fintype.sum_ite_mem, Finset.sum_image (fun a _ b _ hab => hg hab)]
-    have hq0 : 0 ≤ ∑ i, (if i ∈ Finset.univ.image g then 0 else p i) := by
-      refine Finset.sum_nonneg (fun i _ => ?_)
+      rw [sum_congr rfl (fun i _ => h1 i), sum_sub_distrib, hsum,
+        Fintype.sum_ite_mem, sum_image (fun a _ b _ hab => hg hab)]
+    have hq0 : 0 ≤ ∑ i, (if i ∈ univ.image g then 0 else p i) := by
+      refine sum_nonneg (fun i _ => ?_)
       split_ifs
       · exact le_rfl
       · exact hp _
-    have hpow : (∑ i, (if i ∈ Finset.univ.image g then 0 else p i)) ^ M ≤
+    have hpow : (∑ i, (if i ∈ univ.image g then 0 else p i)) ^ M ≤
         ∏ j, Real.exp (-(M : ℝ) * p (g j)) := by
-      have h1 : ∑ i, (if i ∈ Finset.univ.image g then 0 else p i) ≤
+      have h1 : ∑ i, (if i ∈ univ.image g then 0 else p i) ≤
           Real.exp (-(∑ j, p (g j))) := by
         rw [hq]
         have := Real.add_one_le_exp (-(∑ j, p (g j)))
         linarith
-      calc (∑ i, (if i ∈ Finset.univ.image g then 0 else p i)) ^ M
+      calc (∑ i, (if i ∈ univ.image g then 0 else p i)) ^ M
           ≤ Real.exp (-(∑ j, p (g j))) ^ M := pow_le_pow_left₀ hq0 h1 M
         _ = Real.exp (∑ j, -(M : ℝ) * p (g j)) := by
-            rw [← Real.exp_nat_mul, ← Finset.mul_sum]
+            rw [← Real.exp_nat_mul, ← mul_sum]
             congr 1
             ring
         _ = ∏ j, Real.exp (-(M : ℝ) * p (g j)) := Real.exp_sum _ _
     calc (∑ h : Fin M → α, if Function.Injective (Fin.appendEquiv m M (g, h)) then
             ∏ j, p (Fin.appendEquiv m M (g, h) j) else 0)
         ≤ ∑ h : Fin M → α,
-            (∏ j, p (g j)) * ∏ j, (if h j ∈ Finset.univ.image g then 0 else p (h j)) :=
-          Finset.sum_le_sum (fun h _ => hterm h)
-      _ = (∏ j, p (g j)) * (∑ i, (if i ∈ Finset.univ.image g then 0 else p i)) ^ M := by
-          rw [← Finset.mul_sum, Fintype.sum_pow]
+            (∏ j, p (g j)) * ∏ j, (if h j ∈ univ.image g then 0 else p (h j)) :=
+          sum_le_sum (fun h _ => hterm h)
+      _ = (∏ j, p (g j)) * (∑ i, (if i ∈ univ.image g then 0 else p i)) ^ M := by
+          rw [← mul_sum, Fintype.sum_pow]
       _ ≤ (∏ j, p (g j)) * ∏ j, Real.exp (-(M : ℝ) * p (g j)) :=
           mul_le_mul_of_nonneg_left hpow hPnn
       _ = ∏ i, (p (g i) * Real.exp (-(M : ℝ) * p (g i))) := by
-          rw [Finset.prod_mul_distrib]
+          rw [prod_mul_distrib]
   · have hz : ∀ h : Fin M → α,
         (if Function.Injective (Fin.appendEquiv m M (g, h)) then
           ∏ j, p (Fin.appendEquiv m M (g, h) j) else 0) = 0 := by
@@ -145,5 +145,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_255880.main := by
       intro hinj
       have hinj' : Function.Injective (Fin.append g h) := hinj
       exact hg (Fin.append_injective_iff.mp hinj').1
-    rw [Finset.sum_congr rfl (fun h _ => hz h), Finset.sum_const_zero]
+    rw [sum_congr rfl (fun h _ => hz h), sum_const_zero]
     exact hRnn
