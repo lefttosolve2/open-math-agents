@@ -2,17 +2,19 @@ import OMAReductions.R_Erdos1052_erdos_1052_R49_H2_R1_H4_R1
 import Mathlib
 
 /-
-A two-step consequence of weak abc for the one-repeated-prime branch.
+A path bound as a consequence of weak abc for the one-repeated-prime branch.
 Credit: @steven-khimba. The abc input is an explicit hypothesis, motivated by
 OpenAI, The abc conjecture (11 December 2026), Theorem A with epsilon one.
 For X + b = 2^i z^j w and X a power of 2 or z, divide by g = gcd(X,b).
 The primitive radical divides 2 z (b/g) w. Multiplying the resulting
 bound by g costs at most the factor already saved from (b/g)^2.
 
-Write X+1 = u q and q+1 = D w, D = 2^i z^j. Applying this estimate
-to X+(u+1) gives D^4 <= 1024 K X^3, where K includes the factor
-(2 * 1269)^2 from smooth_shift. Thus above an explicit threshold
-every such D has D^5 <= X^4. No primality of q is needed.
+Starting with X+1 = u*q, follow any path of odd successor factors.
+At each step X+b = u*q with 0 < b <= u, where u is the product of
+preceding quotients. For D = 2^i z^j dividing u*(q+1), use the shift
+X+(b+u) to give (2*q*D)^2 <= 576 K X^3. Here K includes (2*1269)^2.
+Above a fixed threshold this gives (2*q*D)^5 <= X^8 at EVERY depth.
+In particular D | q+1 implies D^2 <= 2*q*D, so D^5 <= X^4.
 The remaining two questions concern the larger component only.
 -/
 
@@ -75,73 +77,76 @@ lemma smooth_shift (habc : H1) :
         (by nlinarith)
     _ = _ := by rw [ht]; ring
 
-/-- Binary component dominant, with restricted second successors. -/
+/-- Binary component dominant, with restricted successor paths. -/
 def H2 : Prop :=
   ∃ B : ℕ, ∀ n z : ℕ, Erdos1052.IsUnitaryPerfect n → z < 1269 →
     (∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z) →
     3 ≤ n.factorization z →
     let X := 2 ^ n.factorization 2
     z ^ n.factorization z ≤ X →
-    (∀ q i j : ℕ, q ∣ X + 1 → 2 ^ i * z ^ j ∣ q + 1 →
-      (2 ^ i * z ^ j) ^ 5 ≤ X ^ 4) → X ≤ B
+    (∀ q u b i j : ℕ, 2 ≤ q → 0 < b → b ≤ u → X + b = u * q →
+      2 ^ i * z ^ j ∣ u * (q + 1) → (2 * q * (2 ^ i * z ^ j)) ^ 5 ≤ X ^ 8) → X ≤ B
 
-/-- Repeated odd component dominant, with restricted second successors. -/
+/-- Repeated odd component dominant, with restricted successor paths. -/
 def H3 : Prop :=
   ∃ B : ℕ, ∀ n z : ℕ, Erdos1052.IsUnitaryPerfect n → z < 1269 →
     (∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = z) →
     3 ≤ n.factorization z →
     let X := z ^ n.factorization z
     2 ^ n.factorization 2 < X →
-    (∀ q i j : ℕ, q ∣ X + 1 → 2 ^ i * z ^ j ∣ q + 1 →
-      (2 ^ i * z ^ j) ^ 5 ≤ X ^ 4) → X ≤ B
+    (∀ q u b i j : ℕ, 2 ≤ q → 0 < b → b ≤ u → X + b = u * q →
+      2 ^ i * z ^ j ∣ u * (q + 1) → (2 * q * (2 ^ i * z ^ j)) ^ 5 ≤ X ^ 8) → X ≤ B
 
-lemma second_shift {X D q K : ℕ} (hx : 0 < X) (_hd : 0 < D)
-    (hu : q ∣ X + 1) (hw : D ∣ q + 1)
-    (bound : ∀ b w : ℕ, 0 < b → X + b = D * w → X ≤ K * (b * w) ^ 2) :
-    D ^ 4 ≤ 1024 * K * X ^ 3 := by
-  obtain ⟨u, hq⟩ := hu
-  obtain ⟨w, he⟩ := hw
-  have hp : 0 < u := Nat.pos_of_ne_zero (by intro h; simp [h] at hq)
-  have hpq : 0 < q := Nat.pos_of_ne_zero (by intro h; simp [h] at hq)
-  have h1 : X + (u + 1) = D * (u * w) := by
-    calc
-      _ = (q + 1) * u := by rw [add_mul, one_mul, ← hq]; omega
-      _ = _ := by rw [he]; ring
-  have hu' : u ≤ X + 1 := by rw [hq]; exact Nat.le_mul_of_pos_left u hpq
-  have h2 : D * (u * w) ≤ 4 * X := by omega
-  have hw' : 0 < w := Nat.pos_of_ne_zero (by intro h; simp [h] at he)
-  have h3 : D * u ≤ 4 * X := by
-    rw [← mul_assoc] at h2
-    exact le_trans (Nat.le_mul_of_pos_right _ hw') h2
-  have h4 : D * (u + 1) ≤ 8 * X := by
-    have := Nat.le_mul_of_pos_right D hp
-    rw [mul_add, mul_one]
+/-- If X+b=u*q with 0<b<=u and q+1=k*r, k>=2, the same invariant
+holds at r. This is the induction step for arbitrary successor paths. -/
+lemma follow_edge {X b u q k r : ℕ} (hb : 0 < b) (hu : b ≤ u)
+    (he : X + b = u * q) (hk : 2 ≤ k) (hr : q + 1 = k * r) :
+    0 < b + u ∧ b + u ≤ u * k ∧ X + (b + u) = (u * k) * r := by
+  refine ⟨by omega, ?_, ?_⟩
+  · have := Nat.mul_le_mul_left u hk
     omega
-  have h5 : D ^ 2 * ((u + 1) * (u * w)) ≤ 32 * X ^ 2 := by
+  · rw [mul_assoc, ← hr, mul_add, mul_one, ← he, add_assoc]
+
+/-- D may include powers from all the preceding quotients u as well. -/
+lemma path_shift {X D q u b K : ℕ} (hx : 0 < X) (hq : 2 ≤ q)
+    (hb : 0 < b) (hu : b ≤ u) (he : X + b = u * q) (hd : D ∣ u * (q + 1))
+    (bound : ∀ t w : ℕ, 0 < t → X + t = D * w → X ≤ K * (t * w) ^ 2) :
+    (2 * q * D) ^ 2 ≤ 576 * K * X ^ 3 := by
+  obtain ⟨w, hw⟩ := hd
+  have h1 : X + (b + u) = D * w := by
+    rw [← hw, mul_add, mul_one, ← he, add_assoc]
+  have h2 := Nat.mul_le_mul_left u hq
+  have h3 : D * w ≤ 3 * X := by omega
+  have h4 : 2 * q * (b + u) ≤ 8 * X := by
     calc
-      _ = (D * (u + 1)) * (D * (u * w)) := by ring
-      _ ≤ (8 * X) * (4 * X) := Nat.mul_le_mul h4 h2
+      _ ≤ 2 * q * (2 * u) := Nat.mul_le_mul_left _ (by omega)
+      _ = 4 * (u * q) := by ring
+      _ ≤ _ := by omega
+  have h5 : 2 * q * D * ((b + u) * w) ≤ 24 * X ^ 2 := by
+    calc
+      _ = (2 * q * (b + u)) * (D * w) := by ring
+      _ ≤ (8 * X) * (3 * X) := Nat.mul_le_mul h4 h3
       _ = _ := by ring
   apply Nat.le_of_mul_le_mul_right _ hx
   calc
-    _ ≤ D ^ 4 * (K * ((u + 1) * (u * w)) ^ 2) :=
+    _ ≤ (2 * q * D) ^ 2 * (K * ((b + u) * w) ^ 2) :=
       Nat.mul_le_mul_left _ (bound _ _ (by omega) h1)
-    _ = K * (D ^ 2 * ((u + 1) * (u * w))) ^ 2 := by ring
-    _ ≤ K * (32 * X ^ 2) ^ 2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h5 _)
+    _ = K * (2 * q * D * ((b + u) * w)) ^ 2 := by ring
+    _ ≤ K * (24 * X ^ 2) ^ 2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h5 _)
     _ = _ := by ring
 
-lemma cutoff {X D C : ℕ} (h : D ^ 4 ≤ C * X ^ 3) (hx : C ^ 5 < X) :
-    D ^ 5 ≤ X ^ 4 := by
+lemma path_cutoff {X Y C : ℕ} (h : Y ^ 2 ≤ C * X ^ 3) (hx : C ^ 5 < X) :
+    Y ^ 5 ≤ X ^ 8 := by
   by_contra! hbad
   have hp : 0 < X := by omega
   have ht := Nat.pow_le_pow_left h 5
-  have hl := Nat.pow_lt_pow_left hbad (by decide : 4 ≠ 0)
+  have hl := Nat.pow_lt_pow_left hbad (by decide : 2 ≠ 0)
   have hg : C ^ 5 * X ^ 15 < X * X ^ 15 :=
     Nat.mul_lt_mul_of_pos_right hx (by positivity)
   have eq : (C * X ^ 3) ^ 5 = C ^ 5 * X ^ 15 := by ring
   rw [eq] at ht
-  have e1 : (D ^ 4) ^ 5 = (D ^ 5) ^ 4 := by ring
-  have e2 : X * X ^ 15 = (X ^ 4) ^ 4 := by ring
+  have e1 : (Y ^ 2) ^ 5 = (Y ^ 5) ^ 2 := by ring
+  have e2 : X * X ^ 15 = (X ^ 8) ^ 2 := by ring
   rw [e1] at ht
   rw [e2] at hg
   exact (not_lt_of_ge ht) (hg.trans hl)
@@ -332,15 +337,15 @@ lemma size_bound {n z B : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R49_H2_R1_H4_R1.H2 := by
   rintro habc ⟨B,hB⟩ ⟨C,hC⟩
   obtain ⟨K,hK⟩ := smooth_shift habc
-  let L := (1024*K)^5 + B + C
+  let L := (576*K)^5 + B + C
   refine (Set.finite_Iic ((L+2)^(L+3))).subset ?_
   rintro n ⟨hn,z,hz,ho,he⟩
   have hz0 := ((ho z).mpr rfl).1.pos
   have good : ∀ X : ℕ, 0 < X → (∃ h : ℕ, X = 2 ^ h ∨ X = z ^ h) →
-      L < X → ∀ q i j : ℕ, q ∣ X + 1 → 2 ^ i * z ^ j ∣ q + 1 →
-      (2 ^ i * z ^ j) ^ 5 ≤ X ^ 4 := by
-    intro X hx hpow hlarge q i j hq hd
-    exact cutoff (second_shift hx (by positivity) hq hd
+      L < X → ∀ q u b i j : ℕ, 2 ≤ q → 0 < b → b ≤ u → X + b = u * q →
+      2 ^ i * z ^ j ∣ u * (q + 1) → (2 * q * (2 ^ i * z ^ j)) ^ 5 ≤ X ^ 8 := by
+    intro X hx hpow hlarge q u b i j hq hb hu heq hd
+    exact path_cutoff (path_shift hx hq hb hu heq hd
       (fun b w hb hw => hK z X b i j w hz0 hz hx hb hpow hw)) (by unfold L at hlarge; omega)
   change n ≤ _
   apply size_bound hn ho (B := L)
