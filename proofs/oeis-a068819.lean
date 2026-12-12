@@ -318,106 +318,106 @@ private lemma asc_mono (n a b : ℕ) (hab : a ≤ b) :
 private lemma small (n k : ℕ) (hn : 3 < n) (h100 : n < 100)
     (smallest : ∀ p : ℕ, p.Prime → n < p → k ≤ p-n-1) :
     (n+1).ascFactorial k ∣ n.factorial := by
-  have one (p : ℕ) (hp : p.Prime) (gt : n < p)
-      (d : (n+1).ascFactorial (p-n-1) ∣ n.factorial) :=
+  have one (p : ℕ) (hp : p.Prime := by decide) (gt : n < p := by decide)
+      (d : (n+1).ascFactorial (p-n-1) ∣ n.factorial := by decide +kernel) :=
     (asc_mono n k (p-n-1) (smallest p hp gt)).trans d
   interval_cases n
-  · exact one 5 (by decide) (by decide) (by decide +kernel)
-  · exact one 7 (by decide) (by decide) (by decide +kernel)
-  · exact one 7 (by decide) (by decide) (by decide +kernel)
-  · exact one 11 (by decide) (by decide) (by decide +kernel)
-  · exact one 11 (by decide) (by decide) (by decide +kernel)
-  · exact one 11 (by decide) (by decide) (by decide +kernel)
-  · exact one 11 (by decide) (by decide) (by decide +kernel)
-  · exact one 13 (by decide) (by decide) (by decide +kernel)
-  · exact one 13 (by decide) (by decide) (by decide +kernel)
-  · exact one 17 (by decide) (by decide) (by decide +kernel)
-  · exact one 17 (by decide) (by decide) (by decide +kernel)
-  · exact one 17 (by decide) (by decide) (by decide +kernel)
-  · exact one 17 (by decide) (by decide) (by decide +kernel)
-  · exact one 19 (by decide) (by decide) (by decide +kernel)
-  · exact one 19 (by decide) (by decide) (by decide +kernel)
-  · exact one 23 (by decide) (by decide) (by decide +kernel)
-  · exact one 23 (by decide) (by decide) (by decide +kernel)
-  · exact one 23 (by decide) (by decide) (by decide +kernel)
-  · exact one 23 (by decide) (by decide) (by decide +kernel)
-  · exact one 29 (by decide) (by decide) (by decide +kernel)
-  · exact one 29 (by decide) (by decide) (by decide +kernel)
-  · exact one 29 (by decide) (by decide) (by decide +kernel)
-  · exact one 29 (by decide) (by decide) (by decide +kernel)
-  · exact one 29 (by decide) (by decide) (by decide +kernel)
-  · exact one 29 (by decide) (by decide) (by decide +kernel)
-  · exact one 31 (by decide) (by decide) (by decide +kernel)
-  · exact one 31 (by decide) (by decide) (by decide +kernel)
-  · exact one 37 (by decide) (by decide) (by decide +kernel)
-  · exact one 37 (by decide) (by decide) (by decide +kernel)
-  · exact one 37 (by decide) (by decide) (by decide +kernel)
-  · exact one 37 (by decide) (by decide) (by decide +kernel)
-  · exact one 37 (by decide) (by decide) (by decide +kernel)
-  · exact one 37 (by decide) (by decide) (by decide +kernel)
-  · exact one 41 (by decide) (by decide) (by decide +kernel)
-  · exact one 41 (by decide) (by decide) (by decide +kernel)
-  · exact one 41 (by decide) (by decide) (by decide +kernel)
-  · exact one 41 (by decide) (by decide) (by decide +kernel)
-  · exact one 43 (by decide) (by decide) (by decide +kernel)
-  · exact one 43 (by decide) (by decide) (by decide +kernel)
-  · exact one 47 (by decide) (by decide) (by decide +kernel)
-  · exact one 47 (by decide) (by decide) (by decide +kernel)
-  · exact one 47 (by decide) (by decide) (by decide +kernel)
-  · exact one 47 (by decide) (by decide) (by decide +kernel)
-  · exact one 53 (by decide) (by decide) (by decide +kernel)
-  · exact one 53 (by decide) (by decide) (by decide +kernel)
-  · exact one 53 (by decide) (by decide) (by decide +kernel)
-  · exact one 53 (by decide) (by decide) (by decide +kernel)
-  · exact one 53 (by decide) (by decide) (by decide +kernel)
-  · exact one 53 (by decide) (by decide) (by decide +kernel)
-  · exact one 59 (by decide) (by decide) (by decide +kernel)
-  · exact one 59 (by decide) (by decide) (by decide +kernel)
-  · exact one 59 (by decide) (by decide) (by decide +kernel)
-  · exact one 59 (by decide) (by decide) (by decide +kernel)
-  · exact one 59 (by decide) (by decide) (by decide +kernel)
-  · exact one 59 (by decide) (by decide) (by decide +kernel)
-  · exact one 61 (by decide) (by decide) (by decide +kernel)
-  · exact one 61 (by decide) (by decide) (by decide +kernel)
-  · exact one 67 (by decide) (by decide) (by decide +kernel)
-  · exact one 67 (by decide) (by decide) (by decide +kernel)
-  · exact one 67 (by decide) (by decide) (by decide +kernel)
-  · exact one 67 (by decide) (by decide) (by decide +kernel)
-  · exact one 67 (by decide) (by decide) (by decide +kernel)
-  · exact one 67 (by decide) (by decide) (by decide +kernel)
-  · exact one 71 (by decide) (by decide) (by decide +kernel)
-  · exact one 71 (by decide) (by decide) (by decide +kernel)
-  · exact one 71 (by decide) (by decide) (by decide +kernel)
-  · exact one 71 (by decide) (by decide) (by decide +kernel)
-  · exact one 73 (by decide) (by decide) (by decide +kernel)
-  · exact one 73 (by decide) (by decide) (by decide +kernel)
-  · exact one 79 (by decide) (by decide) (by decide +kernel)
-  · exact one 79 (by decide) (by decide) (by decide +kernel)
-  · exact one 79 (by decide) (by decide) (by decide +kernel)
-  · exact one 79 (by decide) (by decide) (by decide +kernel)
-  · exact one 79 (by decide) (by decide) (by decide +kernel)
-  · exact one 79 (by decide) (by decide) (by decide +kernel)
-  · exact one 83 (by decide) (by decide) (by decide +kernel)
-  · exact one 83 (by decide) (by decide) (by decide +kernel)
-  · exact one 83 (by decide) (by decide) (by decide +kernel)
-  · exact one 83 (by decide) (by decide) (by decide +kernel)
-  · exact one 89 (by decide) (by decide) (by decide +kernel)
-  · exact one 89 (by decide) (by decide) (by decide +kernel)
-  · exact one 89 (by decide) (by decide) (by decide +kernel)
-  · exact one 89 (by decide) (by decide) (by decide +kernel)
-  · exact one 89 (by decide) (by decide) (by decide +kernel)
-  · exact one 89 (by decide) (by decide) (by decide +kernel)
-  · exact one 97 (by decide) (by decide) (by decide +kernel)
-  · exact one 97 (by decide) (by decide) (by decide +kernel)
-  · exact one 97 (by decide) (by decide) (by decide +kernel)
-  · exact one 97 (by decide) (by decide) (by decide +kernel)
-  · exact one 97 (by decide) (by decide) (by decide +kernel)
-  · exact one 97 (by decide) (by decide) (by decide +kernel)
-  · exact one 97 (by decide) (by decide) (by decide +kernel)
-  · exact one 97 (by decide) (by decide) (by decide +kernel)
-  · exact one 101 (by decide) (by decide) (by decide +kernel)
-  · exact one 101 (by decide) (by decide) (by decide +kernel)
-  · exact one 101 (by decide) (by decide) (by decide +kernel)
+  · exact one 5
+  · exact one 7
+  · exact one 7
+  · exact one 11
+  · exact one 11
+  · exact one 11
+  · exact one 11
+  · exact one 13
+  · exact one 13
+  · exact one 17
+  · exact one 17
+  · exact one 17
+  · exact one 17
+  · exact one 19
+  · exact one 19
+  · exact one 23
+  · exact one 23
+  · exact one 23
+  · exact one 23
+  · exact one 29
+  · exact one 29
+  · exact one 29
+  · exact one 29
+  · exact one 29
+  · exact one 29
+  · exact one 31
+  · exact one 31
+  · exact one 37
+  · exact one 37
+  · exact one 37
+  · exact one 37
+  · exact one 37
+  · exact one 37
+  · exact one 41
+  · exact one 41
+  · exact one 41
+  · exact one 41
+  · exact one 43
+  · exact one 43
+  · exact one 47
+  · exact one 47
+  · exact one 47
+  · exact one 47
+  · exact one 53
+  · exact one 53
+  · exact one 53
+  · exact one 53
+  · exact one 53
+  · exact one 53
+  · exact one 59
+  · exact one 59
+  · exact one 59
+  · exact one 59
+  · exact one 59
+  · exact one 59
+  · exact one 61
+  · exact one 61
+  · exact one 67
+  · exact one 67
+  · exact one 67
+  · exact one 67
+  · exact one 67
+  · exact one 67
+  · exact one 71
+  · exact one 71
+  · exact one 71
+  · exact one 71
+  · exact one 73
+  · exact one 73
+  · exact one 79
+  · exact one 79
+  · exact one 79
+  · exact one 79
+  · exact one 79
+  · exact one 79
+  · exact one 83
+  · exact one 83
+  · exact one 83
+  · exact one 83
+  · exact one 89
+  · exact one 89
+  · exact one 89
+  · exact one 89
+  · exact one 89
+  · exact one 89
+  · exact one 97
+  · exact one 97
+  · exact one 97
+  · exact one 97
+  · exact one 97
+  · exact one 97
+  · exact one 97
+  · exact one 97
+  · exact one 101
+  · exact one 101
+  · exact one 101
 
 end Arith07
 
